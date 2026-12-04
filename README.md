@@ -9,8 +9,8 @@ A growing personal collection of browser games originally created with Perchance
 | File | Purpose |
 | --- | --- |
 | `index.html` | Master arcade launcher: game cards, search, categories, favourites, direct play and optional embedded/fullscreen player. |
-| `bens-demonstar_offline.html` | **Ben's DemonStar** — arcade space shooter with missions, bosses, power-ups and permanent hangar upgrades. |
-| `bens-word-modo-gold-offline.html` | **Ben's Word Modo Gold** — crossword-style word puzzle inspired by Word Mojo Gold. |
+| `demonstar-offline.html` | **Ben's DemonStar** — arcade space shooter with missions, bosses, power-ups and permanent hangar upgrades. |
+| `word-modo-gold-offline.html` | **Ben's Word Modo Gold** — crossword-style word puzzle inspired by Word Mojo Gold. |
 
 Each game is a separate HTML file containing its own gameplay code, interface and assets as exported or adapted for offline use. The launcher links to these files; it does not contain the games themselves.
 
