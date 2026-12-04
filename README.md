@@ -11,6 +11,7 @@ A growing personal collection of browser games originally created with Perchance
 | `index.html` | Master arcade launcher: game cards, search, categories, favourites, direct play and optional embedded/fullscreen player. |
 | `demonstar-offline.html` | **Ben's DemonStar** — arcade space shooter with missions, bosses, power-ups and permanent hangar upgrades. |
 | `word-mojo-gold-offline.html` | **Ben's Word Mojo Gold** — crossword-style word puzzle inspired by Word Mojo Gold. |
+| `nexus-command-offline.html` | **Nexus Command** — sci-fi real-time army auto-battler with campaign missions, unit unlocks and sandbox mode. |
 
 Each game is a separate HTML file containing its own gameplay code, interface and assets as exported or adapted for offline use. The launcher links to these files; it does not contain the games themselves.
 
