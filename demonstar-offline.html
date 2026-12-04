@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>NEONSTAR — Tiger Squadron (offline)</title>
+<title>DemonStar — Tiger Squadron (offline)</title>
 <style>
   :root{
     --cyan:#22e6ff; --magenta:#ff3df0; --gold:#ffd34d; --green:#51ff9e;
@@ -124,48 +124,7 @@
 </head>
 <body>
 
-<div id="app">
-  <main id="stageWrap" aria-label="Ben's DemonStar game">
-    <canvas id="gameCv" width="960" height="600" aria-label="Space shooter playfield"></canvas>
-    <div id="hud" hidden>
-      <div id="hudTop">
-        <div id="hudLeft">
-          <div class="barRow"><span class="barLabel">HULL</span><div class="bar hull"><div id="hullFill"></div><span id="hullText"></span></div></div>
-          <div class="barRow"><span class="barLabel">SHLD</span><div class="bar shield"><div id="shieldFill"></div></div></div>
-          <div id="powerPips"></div>
-        </div>
-        <div id="hudMid"><div id="levelLabel"></div><div id="scoreLabel"></div></div>
-        <div id="hudRight"><div id="creditsLabel"></div><div id="bombLabel"></div></div>
-      </div>
-      <div id="bossBarWrap" hidden><div id="bossName"></div><div id="bossBar"><div id="bossFill"></div></div></div>
-      <div id="overdriveTag" hidden>OVERDRIVE</div><div id="lowHpVignette" hidden></div>
-    </div>
-    <div id="banner" hidden></div><div id="bannerSub" hidden></div>
-    <div id="toastCtn" aria-live="polite"></div>
-    <div id="touchControls" hidden><button id="bombBtn" type="button" aria-label="Bomb">💣</button><button id="pauseBtn" type="button" aria-label="Pause">Ⅱ</button></div>
-    <section class="overlay" id="titleScreen">
-      <div class="titleInner">
-        <div class="kicker">TIGER SQUADRON</div>
-        <h1 class="gameTitle"><span class="neon-cyan">DEMON</span><span class="neon-magenta">STAR</span></h1>
-        <div class="subtitle">BEN'S DEMONSTAR • ARCADE SPACE SHOOTER</div>
-        <div class="titleBtns"><button class="btn primary big" id="launchBtn">▶ LAUNCH MISSION</button><button class="btn big" id="hangarBtn">HANGAR & UPGRADES</button><button class="btn" id="howtoBtn">HOW TO PLAY</button></div>
-        <div class="titleRow"><button class="btn small" id="muteBtn">🔊 SOUND: ON</button><button class="btn small" id="fsBtn">FULLSCREEN</button></div>
-        <div class="titleStats" id="titleStats"></div>
-        <div class="titleRow" style="margin-top:12px"><button class="btn small" id="offlineBtn">DOWNLOAD OFFLINE</button><button class="btn small danger" id="resetSaveBtn">RESET SAVE</button></div>
-        <div class="hint">WASD / arrows or drag to move • Q / Space: bomb • P / Esc: pause</div>
-      </div>
-    </section>
-    <section class="overlay" id="hangarScreen" hidden><div class="panel"><div class="panelHead"><h2>HANGAR</h2><div class="creditsBig" id="hangarCredits"></div></div><p class="hangarSub">Spend salvage on permanent ship upgrades.</p><div id="upgradeGrid"></div><div class="panelFoot"><button class="btn primary" id="hangarLaunchBtn">LAUNCH</button><button class="btn" id="hangarCloseBtn">BACK</button><button class="btn danger small" id="hangarWipeBtn">WIPE SAVE</button></div></div></section>
-    <section class="overlay" id="storyScreen" hidden><div class="panel storyPanel"><div class="kicker" id="storyKicker"></div><h2 id="storyTitle"></h2><div class="storyTag" id="storyLevelTag"></div><div class="storyText" id="storyText"></div><div class="storyRow"><button class="btn" id="storySkipBtn">SKIP TEXT</button><button class="btn primary" id="storyBeginBtn">BEGIN MISSION</button></div></div></section>
-    <section class="overlay" id="draftScreen" hidden><div class="panel"><div class="kicker" id="draftKicker"></div><h2>CHOOSE A RUN UPGRADE</h2><div id="draftCards"></div><button class="btn" id="draftSkipBtn">SKIP FOR 150 SALVAGE</button></div></section>
-    <section class="overlay" id="levelShopScreen" hidden><div class="panel"><div class="kicker" id="levelShopKicker"></div><div class="panelHead"><h2>FIELD HANGAR</h2><div class="creditsBig" id="levelShopCredits"></div></div><p class="hangarSub" id="levelShopInfo"></p><div id="levelShopGrid"></div><div class="panelFoot"><button class="btn primary" id="levelShopContinueBtn">CONTINUE</button></div></div></section>
-    <section class="overlay" id="pauseScreen" hidden><div class="panel narrow"><h2>PAUSED</h2><div class="statsBox" id="pauseStats"></div><div class="pauseBtns"><button class="btn primary" id="resumeBtn">RESUME</button><button class="btn" id="pauseMuteBtn">🔊 SOUND: ON</button><button class="btn danger" id="quitRunBtn">QUIT TO TITLE</button></div></div></section>
-    <section class="overlay" id="gameOverScreen" hidden><div class="panel narrow"><h2 id="gameOverTitle">SHIP DESTROYED</h2><div class="statsBox" id="gameOverStats"></div><div class="pauseBtns"><button class="btn primary" id="retryBtn">RETRY</button><button class="btn" id="goHangarBtn">HANGAR</button><button class="btn" id="goTitleBtn">TITLE</button></div></div></section>
-    <section class="overlay" id="victoryScreen" hidden><div class="panel narrow"><h2>VICTORY</h2><div class="statsBox" id="victoryStats"></div><div class="pauseBtns"><button class="btn primary" id="victoryContinueBtn">CONTINUE ENDLESS</button><button class="btn" id="victoryHangarBtn">HANGAR</button></div></div></section>
-    <section class="overlay" id="howtoScreen" hidden><div class="panel"><h2>HOW TO PLAY</h2><div class="howtoGrid"><div><b>Move:</b> WASD, arrow keys, or drag your ship with mouse/touch.</div><div><b>Bomb:</b> Q or Space, or tap the bomb button.</div><div><b>Pause:</b> P, Escape, or the pause button.</div><div><b>Progress:</b> Collect salvage and power-ups, defeat bosses, and purchase permanent upgrades in the hangar.</div></div><div class="panelFoot"><button class="btn" id="howtoCloseBtn">BACK</button></div></div></section>
-  </main>
-  <div id="sideNote">BEN'S DEMONSTAR • TIGER SQUADRON</div>
-</div>
+
 
 <script type="module">
 // ===== src/save.js =====
@@ -3692,7 +3651,7 @@ function toggleFullscreen() {
   else document.exitFullscreen();
 }
 // ---------- Offline download: single self-contained .html, playable with no internet ----------
-// Online build fetches the prebuilt src/neonstar-offline.html artifact.
+// Online build fetches the prebuilt src/demonstar-offline.html artifact.
 // Inside the offline file itself (file://), the fetch fails and we fall back to
 // saving a copy of the current document — so the button works in both places.
 async function downloadOffline() {
@@ -3703,7 +3662,7 @@ async function downloadOffline() {
     sfx.ui();
     let blob = null;
     try {
-      const res = await fetch("src/neonstar-offline.html", { cache: "no-store" });
+      const res = await fetch("src/demonstar-offline.html", { cache: "no-store" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       blob = await res.blob();
     } catch (fetchErr) {
@@ -3714,12 +3673,12 @@ async function downloadOffline() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "neonstar-offline.html";
+    a.download = "demonstar-offline.html";
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 5000);
-    toast("⬇ neonstar-offline.html saved — double-click to play offline");
+    toast("⬇ demonstar-offline.html saved — double-click to play offline");
   } catch (err) {
     console.error(err);
     toast("Offline download failed — still playable online");

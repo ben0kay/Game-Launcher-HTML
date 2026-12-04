@@ -132,6 +132,14 @@
   #campCard .resStat .v{font-size:20px;font-weight:800;color:#f8fafc;}
   #campCard .resWin{color:#4ade80;} #campCard .resLose{color:#fb4d6d;}
   #campCard .creditsLine{font-size:15px;font-weight:800;color:#fbbf24;margin:6px 0;}
+  #campCard .rosterBox{background:#101a2c;border:1px solid #223145;border-radius:10px;padding:10px 12px;margin:8px 0 12px;}
+  #campCard .rosterChips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+  #campCard .rosterChip{display:inline-flex;align-items:center;gap:6px;background:#16233a;border:1px solid #2c425f;border-radius:20px;padding:5px 10px;font-size:12px;color:#e8eef5;}
+  #campCard .rosterChip i{width:8px;height:8px;border-radius:50%;display:inline-block;}
+  #campCard .rosterChip b{color:#fbbf24;}
+  #campCard .rulesBox{background:#101a2c;border:1px solid #223145;border-radius:10px;padding:10px 14px;margin:4px 0 12px;}
+  #campCard .rulesBox ul{margin:6px 0 2px;padding-left:20px;font-size:13px;color:#b6c5d8;line-height:1.55;}
+  #campCard .rulesBox li{margin-bottom:4px;} #campCard .rulesBox b{color:#f8fafc;}
   ::-webkit-scrollbar{width:9px;} ::-webkit-scrollbar-thumb{background:#1e3a5f;border-radius:5px;} ::-webkit-scrollbar-track{background:#0b1220;}
   @media (max-width:1100px) and (min-width:861px){ #left{width:250px;min-width:250px;} #right{width:280px;min-width:280px;} }
   @media (max-width:860px){
@@ -164,7 +172,7 @@
     <div id="campTop">
       <span id="topLevel">LEVEL 4/8</span>
       <span id="topMission">Steel Rain</span>
-      <span id="topCredits" title="Credits — earn more by winning levels">◆ 2930</span>
+      <span id="topCredits" title="Credits — earn more by winning levels">◆ 390</span>
     </div>
     <div id="battleControls">
       <button id="buildBtn" class="tbtn" title="Back to deploy">🛠 DEPLOY</button>
@@ -198,7 +206,7 @@
         <div class="sectT">DEPLOYMENT BUDGET</div>
         <div id="budgetTxt">◆ 0 / 700</div>
         <div id="budgetBar"><div id="budgetFill" style="width: 0%; background: linear-gradient(90deg, rgb(14, 165, 233), rgb(34, 211, 238));"></div></div>
-        <div class="hint campaignOnly">Paint your blue army on the field, then press FIGHT.</div>
+        <div class="hint campaignOnly">Paint your blue army on the field, then press FIGHT. Army value must stay under budget — erasing refunds in full, and over budget blocks FIGHT.</div>
         <div class="hint sandboxOnly">Unlimited — pick a faction below, paint any side, then FIGHT.</div>
       </div>
       <div class="sect sandboxOnly" id="factionSect">
@@ -248,7 +256,7 @@
         <div id="menuCard">
           <div id="menuLogo">⬢ NEXUS COMMAND</div>
           <div id="menuSub">Massive real-time auto-battles — paint armies, press FIGHT.</div>
-          <div id="menuProgress">Campaign progress: Level 4/8 • ◆ 2930 credits</div>
+          <div id="menuProgress">Campaign progress: Level 4/8 • ◆ 390 credits</div>
           <button id="menuCampaignBtn" class="mbtn primary"><b>🎖 CAMPAIGN</b><span id="menuCampDetail">Level 4/8 — continue the fight</span></button>
           <button id="menuSandboxBtn" class="mbtn"><b>🧪 SANDBOX</b><span>Free battle — all units, unlimited</span></button>
           <button id="menuUnitsBtn" class="mbtn"><b>📖 UNITS</b><span>All 22 units + defenses, counters &amp; stats</span></button>
@@ -3052,11 +3060,17 @@ window.UI = {
       grid+='<button class="'+cls+'" '+(locked?'disabled':'onclick="window.UI.startLevel('+i+')"')+'><b>'+(locked?'🔒':(done?'✅ ':'▶ '))+'L'+(i+1)+' — '+lvls[i].name+'</b><span>'+(locked?'win previous to unlock':('◆'+lvls[i].budget+' • '+lvls[i].briefing.slice(0,52)+'…'))+'</span></button>';
     }
     const hasBattlefield=window.Battle&&window.Battle.units&&window.Battle.units.some(u=>u.alive);
+    const curIdx=Math.min(C.level,lvls.length-1);
     this.showCamp(
       '<div class="campKicker">🎖 NEXUS CAMPAIGN</div><h2>Choose your battle</h2>'+
       '<div class="campDesc">The Horde answers to <b>Nexus Prime</b>. Fight east across 8 battlefields, earn credits, and recruit new units for the push. Paint your blue army on the field with the left-panel brushes — no pre-placed troops.</div>'+
-      '<div class="creditsLine">◆ '+C.credits+' credits • progress level '+Math.min(C.level+1,lvls.length)+'/'+lvls.length+(C.completed?' • 🏆 COMPLETE':'')+'</div>'+
+      '<div class="creditsLine">◆ '+C.credits+' credits • '+C.unlocked.length+' units in roster • progress level '+Math.min(C.level+1,lvls.length)+'/'+lvls.length+(C.completed?' • 🏆 COMPLETE':'')+'</div>'+
       '<div class="lvlGrid">'+grid+'</div>'+
+      '<div class="rulesBox"><div class="campKicker">📏 LIMITS & RULES</div><ul>'+
+      '<li><b>Credits ◆</b> — earned per win (+◆120 salvage on defeat). Buys <b>permanent unit unlocks</b> in the shop. No purchase limit: anything you can afford, each unit once, yours forever.</li>'+
+      '<li><b>Deployment budget</b> — each level caps your fielded army value (current level: <b>◆'+lvls[curIdx].budget+'</b>). Unit price tags count against it. Erasing refund in full; over budget blocks FIGHT.</li>'+
+      '<li><b>Roster</b> — locked units cannot be painted. Walls & towers are always available and also count against the deployment budget.</li>'+
+      '</ul></div>'+
       '<div class="campRow">'+(hasBattlefield&&window.Game.phase!=='over'?'<button class="tbtn primary" onclick="window.UI.closeShopToDeploy()">⚔ RETURN TO BATTLEFIELD</button>':'')+'<button class="tbtn" onclick="window.UI.openShop(\'hub\')">🛒 RECRUITMENT SHOP</button>'+
       (C.completed||C.level>0?'<button class="tbtn" onclick="window.UI.campaignReset()">↻ RESET PROGRESS</button>':'')+
       '<button class="tbtn" onclick="window.UI.showMenu(false)">☰ MAIN MENU</button></div>'
@@ -3071,9 +3085,17 @@ window.UI = {
     const byTier={1:[],2:[],3:[],4:[],5:[]};
     for(const k of Object.keys(window.Modes.SHOP_COSTS)){ const d=window.UNIT_DEFS[k]; if(d) byTier[d.tier].push(k); }
     const tierNames={1:'TIER I',2:'TIER II',3:'TIER III',4:'TIER IV — ARMOR',5:'TIER V — TITANS'};
+    // current roster — what the player already owns and can paint
+    const tierCols={1:'#9ca3af',2:'#60a5fa',3:'#a78bfa',4:'#f59e0b',5:'#ef4444'};
+    const roster=C.unlocked.map(k=>window.UNIT_DEFS[k]).filter(Boolean).sort((a,b)=>a.cost-b.cost);
     let html='<div class="campKicker">🛒 RECRUITMENT SHOP</div><h2>Recruit new units</h2>'+
       '<div class="campDesc">Credits are earned by winning levels (+◆120 salvage on defeat). Unlocked units become paintable in every later level.</div>'+
-      '<div class="creditsLine">◆ '+C.credits+' credits</div><div class="shopGrid2">';
+      '<div class="creditsLine">◆ '+C.credits+' credits</div>'+
+      '<div class="rosterBox"><div class="campKicker">🎖 YOUR ROSTER — '+roster.length+' UNIT'+(roster.length===1?'':'S')+'</div>'+
+      '<div class="rosterChips">'+roster.map(d=>'<span class="rosterChip"><i style="background:'+tierCols[d.tier]+'"></i>'+d.name+' <b>◆'+d.cost+'</b></span>').join('')+'</div>'+
+      '<div class="hint" style="margin-top:6px;">+ walls & towers always available to paint</div></div>'+
+      '<div class="hint" style="margin:0 0 4px;">Unlocks are permanent — each unit bought once, no purchase limit. What you can field per battle is capped by that level\'s deployment budget.</div>'+
+      '<div class="shopGrid2">';
     for(let t=1;t<=5;t++){
       if(!byTier[t].length) continue;
       html+='<div class="shopTier" style="grid-column:1/-1;font-size:11px;font-weight:800;color:#7dd3fc;letter-spacing:1.5px;">'+tierNames[t]+'</div>';

@@ -167,7 +167,33 @@ table.scores th{color:#ffe9a8; letter-spacing:1px; font-size:11px;}
 #bonusInput{flex:1; padding:9px 12px; border-radius:10px; border:1px solid #ffffff44; background:#0d1030; color:#fff; font-size:15px; font-weight:700; text-transform:uppercase; text-align:center;}
 @media (max-width:760px){
   .logoTile{width:46px; height:46px; font-size:28px;}
-  #board{gap:3px;} .tile{width:44px; height:52px; font-size:22px;}
+  #app{padding:10px 8px 8px;}
+  #gameMain{gap:10px; margin-top:10px;}
+  #boardWrap{padding:8px; width:100%; max-width:100%;}
+  #board{gap:3px; width:100%;}
+  .cell{font-size:clamp(15px, 4.6vw, 20px); touch-action:manipulation; border-radius:6px;}
+  .cell.legal::before{width:30%; height:30%;}
+  #side{width:100%; max-width:520px;}
+  #rack{flex-wrap:nowrap; justify-content:flex-start; overflow-x:auto; padding:6px 2px 10px; -webkit-overflow-scrolling:touch; scrollbar-width:thin;}
+  #rack .tile{flex:0 0 auto;}
+  .tile{width:50px; height:58px; font-size:24px;}
+  .btn{min-height:44px;}
+  .btn.small{min-height:40px; padding:8px 14px;}
+  #hud{gap:8px; padding:8px;}
+  .hudBox{min-width:76px; padding:4px 10px;}
+}
+/* sticky thumb bar: primary actions always in reach on touch phones */
+#touchBar{display:none;}
+@media (pointer:coarse), (max-width:760px){
+  #touchBar{display:flex; gap:8px; align-items:stretch; position:sticky; bottom:0; z-index:40;
+    background:linear-gradient(180deg,#232a6ef2,#191346f5); border:1px solid #ffffff2e; border-radius:14px;
+    padding:8px; margin-top:10px; box-shadow:0 10px 28px #000b;
+    padding-bottom:calc(8px + env(safe-area-inset-bottom));}
+  #touchBar .btn{min-height:52px;}
+  #tbPlay{flex:1; font-size:17px;}
+  #tbSel{min-width:58px; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:20px;
+    color:#4a2c04; background:linear-gradient(180deg,#fff6d8,#ffd873 40%,var(--gold2)); border:2px solid #7c520c; border-radius:12px;}
+  #tbSel.none{color:#aab0e8; background:#0d1030cc; border:1px dashed #ffffff44; font-size:12px; font-weight:700;}
 }
 /* legal placement dots + hint highlights */
 .cell.legal{box-shadow:inset 0 0 0 3px #7cfc9055, inset 0 2px 0 #ffffffaa;}
@@ -200,14 +226,20 @@ table.scores th{color:#ffe9a8; letter-spacing:1px; font-size:11px;}
     <div class="modeCard" id="cardRelaxed" role="button" tabindex="0">
       <h3>Relaxed Mode</h3>
       <p>No clock, no pressure. Hit each round target at your own pace. Perfect for coffee-break puzzling.</p>
-      <div class="best" id="bestRelaxed">Best: 130</div>
+      <div class="best" id="bestRelaxed">Best: 0</div>
       <span class="playBtn"><button class="btn" data-mode="relaxed">Play Relaxed</button></span>
     </div>
     <div class="modeCard" id="cardChallenge" role="button" tabindex="0">
       <h3>Challenge Campaign</h3>
       <p>20 hand-built levels against the clock. Bigger targets, longer words, rising pressure — earn 3 stars per level.</p>
-      <div class="best" id="bestChallenge">Stars: 2 / 60 — Level 20</div>
+      <div class="best" id="bestChallenge">Stars: 0 / 60 — Level 1</div>
       <span class="playBtn"><button class="btn blue" id="campBtn">Play Campaign</button></span>
+    </div>
+    <div class="modeCard" id="cardSprint" role="button" tabindex="0">
+      <h3>Sprint Mode</h3>
+      <p>90 seconds, one board, a big 9-tile rack. No targets — just score as fast as you can.</p>
+      <div class="best" id="bestSprint">Best: 0</div>
+      <span class="playBtn"><button class="btn" data-mode="sprint">Play Sprint</button></span>
     </div>
     <div class="modeCard" id="cardEndless" role="button" tabindex="0">
       <h3>Endless Mode</h3>
@@ -238,7 +270,7 @@ table.scores th{color:#ffe9a8; letter-spacing:1px; font-size:11px;}
   <div id="gameMain">
     <div id="boardWrap"><div id="board"></div><div id="boardLegend"><b>★ gold square</b> = start your first word here &nbsp;·&nbsp; <b style="color:#7cfc90;">green dots</b> = squares touching your crossword — good connection points, though the full placement must still form valid words</div></div>
     <div id="side">
-      <div class="panel"><h4>LETTER RACK — tap, then tap board (or drag)</h4><div id="rack"></div></div>
+      <div class="panel"><h4>LETTER RACK — tap a letter, then tap a glowing square (or drag)</h4><div id="rack"></div></div>
       <div class="panel">
         <div class="btnRow">
           <button class="btn small blue" id="shuffleBtn" title="Shuffle rack (S)">Shuffle</button>
@@ -255,9 +287,14 @@ table.scores th{color:#ffe9a8; letter-spacing:1px; font-size:11px;}
           <button class="btn small ghost" id="hintBtn" title="Suggest a word (H)">Hint</button>
         </div>
       </div>
-      <div id="msg" class="">Dictionary loaded — 315,103 words. Good luck!</div>
+      <div id="msg" class="">Offline copy saved — open bens-word-mojo-gold-offline.html anywhere, no internet needed.</div>
       <div id="lastWords"></div>
     </div>
+  </div>
+  <div id="touchBar">
+    <button class="btn small blue" id="tbRecall" title="Take back unplayed tiles">Recall</button>
+    <div id="tbSel" class="none">pick a letter</div>
+    <button class="btn" id="tbPlay">PLAY WORD</button>
   </div>
 </section>
 </div><div class="overlay" id="pauseOverlay" hidden=""><div class="modal">
@@ -271,9 +308,14 @@ table.scores th{color:#ffe9a8; letter-spacing:1px; font-size:11px;}
   <h2>How to Play</h2>
   <div class="howto">
   <p><b>Goal:</b> reach the <b>target score</b> each round by laying words on the board. Rounds get harder — targets rise and timers shrink.</p>
+  <p><b>Game modes:</b></p>
+  <p><b>Relaxed</b> — no clock at all. Hit each round target (120, then +80 per round) at your own pace with a 7-tile rack. The board refreshes every other round.</p>
+  <p><b>Challenge Campaign</b> — 20 timed levels, each with its own target and clock. You get a bigger <b>9-tile rack</b> so longer, higher-bonus words are in reach. Earn 1–3 stars per finished level to unlock the next; later levels pay double length bonus. Hints cost 5 seconds here.</p>
+  <p><b>Sprint</b> — a single 90-second blitz on one board with a 9-tile rack. No targets and no rounds: every word scores, and your best total is saved. Pure speed.</p>
+  <p><b>Endless</b> — one ever-growing board with steeply rising targets and trickier letter deals from level 4. 7-tile rack. How many levels can you survive?</p>
   <p><b>Connecting words — the key rule:</b> after your first word, every new word must sit in <b>one straight line with no empty gaps</b>, and at least one of your new tiles must touch the crossword <b>directly above, below, or beside</b> a locked golden tile — diagonal corners do NOT count. Locked letters may sit in the middle of your word. Valid examples with CAT on the board: add S after the T to make CATS; add C and H to make CATCH; add FISH to make CATFISH; with PLAY on the board, add RE in front to make REPLAY — or RE in front and ING behind in the same turn for REPLAYING; stack T above the A of CAT and B below it to cross through with TAB. You may also lay a word alongside the crossword, but then every side word it creates must be valid too.</p>
   <p><b>Green dots</b> mark squares touching your crossword — handy connection points. They don't guarantee a placement: the full word plus every side word it creates must still be real dictionary words, and a rejected placement tells you exactly why (not connected, diagonal-only, gap, crooked line, or which word failed).</p>
-  <p><b>Placing:</b> tap a rack tile, then tap a board square — or <b>drag</b> tiles onto the board. Tap a placed tile to lift it back. Your first word must cover the <b>center star</b>. After that, every word must <b>touch</b> the crossword in one straight line.</p>
+  <p><b>Placing:</b> tap a rack letter, then tap a glowing board square — or <b>drag</b> tiles onto the board. On phones the <b>PLAY WORD</b> bar sticks to the bottom so scoring is always one thumb-tap away, and tapping an empty square with no letter picked places your first rack letter in one tap. Tap a gold tile you just placed to lift it back. Your first word must cover the <b>center star</b>. After that, every word must <b>touch</b> the crossword in one straight line.</p>
   <p><b>Scoring:</b> letters carry Scrabble-style points. Blue squares double the letter, orange triples it, pink doubles the word, purple triples it. Long words earn length bonuses: 5+ letters +10, 6+ +25, 7+ +50, 8+ +80.</p>
   <p><b>Bonus squares:</b> glowing gold squares hide <b>bonus letters</b>. Score a word covering one to pocket its letter. Collect <b>3 or more</b> to unlock the <b>Bonus Round</b>: unscramble your letters into the longest word you can for a huge payout.</p>
   <p><b>Buttons:</b> Shuffle mixes the rack. Recall lifts unplayed tiles. Exchange swaps tiles for fresh ones. Undo takes back your last scored word.</p>
@@ -318,7 +360,6 @@ table.scores th{color:#ffe9a8; letter-spacing:1px; font-size:11px;}
 <script>
 
 "use strict";
-
 /* ============ DICTIONARY ============ */
 const FALLBACK_WORDS = ("aa ab ad ae ag ah ai al am an ar as at aw ax ay ba be bi bo by de do ed ef eh el em en er es et ew ex fa fe gi go ha he hi hm ho id if in is it jo ka ki la li lo ma me mi mm mo mu my na ne no nu od oe of oh oi om on op or os ow ox oy pa pe pi qi re sh si so ta ti to uh um un up us ut we wo xi xu ya ye yo za " +
 "apple banana orange grape lemon melon berry peach pear plum kiwi mango water bread cheese house mouse horse sheep green blue red black white table chair light night play word cross mojo bonus twist lucky skill brain think smart clever quick quiet quack zebra youth magic charm spell quest sword shield dragon knight castle tower garden forest river ocean beach stone rock gold silver bronze pearl coral shell wave tide sail boat road path trail star moon sun sky cloud rain snow wind fire earth heart mind soul hand eye ear foot head game tile board score round short long great small large happy funny sunny honey money lucky crazy dream smilestone along alone above after again agent agree ahead alarm album alert alike alive allow alone along aloud alpha altar alter amber amend angel anger angle ankle apart april arena argue arise armor aroma array arrow aside asset attic audio audit avoid awake award aware bacon badge badly baker basic beach beard beast begin belly bench berry birth black blade blame blank blast blend bless blind block blood bloom blues board bonus boost booth bound brain brand brave bread break brick bride brief bring broad broke brown brush build bunch burst cabin cable candy carry catch cause chain chair charm chart chase cheap check cheese chest chief child choir choose civil claim class clean clear clerk click cliff climb clock close cloth cloud coach coast color comet comic comma coral could count court cover crack craft crash crazy cream crime cross crowd crown daily dance death delay depth diary dirty dizzy doubt dozen draft drain drama dream dress drink drive eager early earth eight elbow elder elect elite empty enemy enjoy enter entry equal error essay event every exact exist extra faint faith false fancy father fault favor feast fence fever fiber field fifty fight final first flame flash fleet flesh float floor flour fluid focus force forth forty forum found frame fresh front frost fruit funny giant given glass globe glory gloves grade grain grand grant grape grass great green greet grief group grove guard guess guest guide habit happy heart heavy hello honey honor horse hotel house human hurry ideal image index inner input issue ivory jewel joint judge juice knife knock known label labor large laugh layer learn least leave legal lemon level light limit liver local logic loose lover lower lucky lunch magic major maker march match maybe mayor meant medal media merry metal merry miami minus minor minus mixed model money month moral motor mount mouse mouth movie music nasty never night noble noise north novel nurse ocean offer often older olive onion opera order other ought outer owner paint panel paper party peace penny phase phone photo piano piece pilot pitch place plain plane plant plate point pound power press price pride prime print prize proof proud prove queen quick quiet quite radio raise range rapid ratio reach ready refer renew reply rider right river roast robot rock roman rough round route royal rural salad scale scene score sense serve seven shall shape share sharp sheep sheet shelf shell shift shine shirt shock short shout shown sight silly since sixth sixty skill skirt sleep slice slide small smart smile smoke snake solar solid solve sorry sound south space spare speak speed spell spend spice split spoke sport staff stage stair stand start state steam steel steep stick still stock stone stood store storm story strip style sugar sunny super sweet table taken taste teach teeth thank their theme there thick thing think third those three threw throw thumb tiger tight tired title today token tooth topic total touch tough tower town trace track trade trail train treat trend trial tribe trick truck truly trust truth twice twist uncle under union unite until upper upset urban usual valid value video visit vital voice voter waste watch water weave wheel where which while white whole whose woman women world worry worth would wound write wrong wrote yield young youth").split(/\s+/);
@@ -429,7 +470,8 @@ const store = {
   set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} },
   del(k){ try{ localStorage.removeItem(k);}catch(e){} }
 };
-let highs = store.get("wmg_highs_v1", {relaxed:0, challenge:0, endless:0});
+let highs = store.get("wmg_highs_v1", {relaxed:0, challenge:0, endless:0, sprint:0});
+if(highs.sprint==null) highs.sprint=0;
 let stats = store.get("wmg_stats_v1", {games:0, words:0, bestWord:"", bestWordPts:0, totalScore:0, bonusWins:0});
 function saveHighs(){ store.set("wmg_highs_v1", highs); }
 function saveStats(){ store.set("wmg_stats_v1", stats); }
@@ -440,7 +482,7 @@ function clearSave(){ store.del("wmg_save_v1"); }
 /* ============ STATE ============ */
 const N = 11, CTR = 5;
 const G = { inGame:false, paused:false, mode:"relaxed", round:1, score:0, target:120, timeLeft:0, timerId:null,
-  board:[], rack:[], placed:[], history:[], bonusLetters:[], selRack:-1, over:false, bonusBest:0, exchSel:{}, bonusTimeLeft:0, bonusTimerId:null, bonusLettersRound:[], level:0, long2:false, hintCells:[], hintCooldownUntil:0 };
+  board:[], rack:[], placed:[], history:[], bonusLetters:[], selRack:-1, over:false, bonusBest:0, exchSel:{}, bonusTimeLeft:0, bonusTimerId:null, bonusLettersRound:[], level:0, long2:false, hintCells:[], hintCooldownUntil:0, rackSize:7 };
 
 /* ============ CHALLENGE CAMPAIGN: 20 levels ============ */
 const LEVELS = [
@@ -469,8 +511,8 @@ let campaign = store.get("wmg_campaign_v1", {stars:[], unlocked:1});
 function saveCampaign(){ store.set("wmg_campaign_v1", campaign); }
 function levelStars(score, target){ if(score>=Math.round(target*1.7)) return 3; if(score>=Math.round(target*1.3)) return 2; return 1; }
 function emptyBoard(){ const b=[]; for(let r=0;r<N;r++){ const row=[]; for(let c=0;c<N;c++) row.push({letter:"", mult:null, star:false}); b.push(row);} return b; }
-function targetFor(mode, round){ if(mode==="challenge") return LEVELS[Math.min(G.level, LEVELS.length-1)].target; if(mode==="relaxed") return 120+(round-1)*80; return 120+Math.round((round-1)*110 + Math.pow(round-1,1.6)*22); }
-function timeFor(mode, round){ if(mode!=="challenge") return 0; return LEVELS[Math.min(G.level, LEVELS.length-1)].time; }
+function targetFor(mode, round){ if(mode==="sprint") return 250; if(mode==="challenge") return LEVELS[Math.min(G.level, LEVELS.length-1)].target; if(mode==="relaxed") return 120+(round-1)*80; return 120+Math.round((round-1)*110 + Math.pow(round-1,1.6)*22); }
+function timeFor(mode, round){ if(mode==="sprint") return 90; if(mode!=="challenge") return 0; return LEVELS[Math.min(G.level, LEVELS.length-1)].time; }
 
 /* ============ BOARD GEN ============ */
 function genBoard(keepLocked){
@@ -560,9 +602,11 @@ function renderRack(){
   });
   updateSubmitState();
 }
-function updateSubmitState(){ document.getElementById("submitBtn").disabled = G.placed.length===0; document.getElementById("recallBtn").disabled = G.placed.length===0; }
+function updateSubmitState(){ document.getElementById("submitBtn").disabled = G.placed.length===0; document.getElementById("recallBtn").disabled = G.placed.length===0;
+  if(typeof updateTouchBar==="function") updateTouchBar(); }
 function renderHUD(animate){
-  roundLbl.textContent = (G.mode==="relaxed"?"Round ":"Level ")+G.round;
+  if(G.mode==="sprint") roundLbl.textContent="Sprint";
+  else roundLbl.textContent = (G.mode==="relaxed"?"Round ":"Level ")+G.round;
   modeLbl.textContent = G.mode.toUpperCase();
   targetLbl.textContent = "Target "+G.target;
   const pct=Math.min(100, Math.round(G.score/G.target*100));
@@ -571,14 +615,14 @@ function renderHUD(animate){
   let pips=""; for(let i=0;i<3;i++) pips += (i<n)?'<span style="color:#ffe9a8">★</span>':'<span style="color:#5a5f9e">☆</span>';
   if(G.bonusLetters.length>3) pips += ' <span style="color:#ffe9a8">+'+(G.bonusLetters.length-3)+"</span>";
   pipsEl.innerHTML=pips;
-  timerBox.hidden = G.mode!=="challenge";
-  if(G.mode==="challenge"){ timerLbl.textContent=G.timeLeft; timerBox.classList.toggle("low", G.timeLeft<=20); }
+  timerBox.hidden = !(G.mode==="challenge"||G.mode==="sprint");
+  document.getElementById("targetBarWrap").style.display = G.mode==="sprint" ? "none" : "";
+  if(G.mode==="challenge"||G.mode==="sprint"){ timerLbl.textContent=G.timeLeft; timerBox.classList.toggle("low", G.timeLeft<=20); }
   if(animate){ countUp(scoreLbl, G.score); } else scoreLbl.textContent=G.score;
 }
 let countToken=0;
 function countUp(el, to){ const id=++countToken; const from=parseInt(el.textContent)||0; if(from===to){el.textContent=to;return;} const steps=14; let i=0;
   const iv=setInterval(function(){ i++; el.textContent=Math.round(from+(to-from)*i/steps); if(i>=steps){clearInterval(iv); if(id===countToken) el.textContent=to;} },40); }
-
 /* ============ VALIDATION + SCORING ============ */
 function boardHasLocked(){ for(let r=0;r<N;r++) for(let c=0;c<N;c++){ const b=G.board[r][c]; if(b.letter && !isFresh(r,c)) return true; } return false; }
 /* did the placement only brush the crossword diagonally? (common confusion: diagonals don't count) */
@@ -701,11 +745,10 @@ function doSubmit(){
   if(stars>0){ SFX.star(); confetti(60); floatScore("★ +"+stars+" bonus letter"+(stars>1?"s":"")); setMsg("Brilliant! "+s.total+" pts for "+names+" — bonus letter"+(stars>1?"s":"")+" collected ("+G.bonusLetters.length+")!","good"); }
   else if(s.total>=50){ SFX.great(); confetti(50); setMsg("Superb! "+names+" scores "+s.total+" pts!","good"); }
   else { SFX.good(); confetti(18); setMsg(names+" — "+s.total+" pts. Target: "+G.target+".","good"); }
-  const overTarget = G.score>=G.target;
   refreshCells(); renderRack(); renderHUD(true); saveGame();
   if(a.words.some(function(w){return w.main && w.str.length>=7;})) floatScore("+"+s.total);
   else floatScore("+"+s.total);
-  if(overTarget){ setTimeout(function(){ roundComplete(); }, 900); }
+  if(G.mode!=="sprint" && G.score>=G.target){ setTimeout(function(){ roundComplete(); }, 900); }
 }
 function recallTiles(silent){ if(!G.placed.length) return;
   G.placed.forEach(function(p){ G.board[p.r][p.c].letter=""; G.rack[p.rackIdx]=p.letter; });
@@ -792,17 +835,18 @@ function startGame(mode, save, level){
   G.inGame=true; G.over=false; G.paused=false; G.mode=mode; G.placed=[]; G.selRack=-1; G.history=[]; G.hintCells=[];
   G.level = (mode==="challenge") ? (level||0) : 0;
   G.long2 = (mode==="challenge") ? LEVELS[Math.min(G.level, LEVELS.length-1)].long2 : false;
+  G.rackSize = (mode==="challenge"||mode==="sprint") ? 9 : 7;
   if(save){ G.round=save.round; G.score=save.score; G.target=save.target; G.board=save.board; G.rack=save.rack; G.bonusLetters=save.bonusLetters||[]; G.timeLeft=save.timeLeft||timeFor(mode,save.round);
     if(mode==="challenge"){ G.level=save.level||0; G.long2=LEVELS[Math.min(G.level,LEVELS.length-1)].long2; } }
   else { G.round = (mode==="challenge") ? G.level+1 : 1; G.score=0; G.target=targetFor(mode,1); G.board=genBoard(false);
-    G.rack=drawLetters(7, mode==="endless", mode==="challenge"?G.level:(mode==="endless"?1:0)); G.bonusLetters=[]; G.timeLeft=timeFor(mode,1); }
+    G.rack=drawLetters(G.rackSize, mode==="endless", mode==="challenge"?G.level:(mode==="endless"?1:0)); G.bonusLetters=[]; G.timeLeft=timeFor(mode,1); }
   stopTimer();
   showScreen("game");
   renderBoard(); renderRack(); renderHUD(false); updateMuteUI();
   lastEl.textContent=""; hideAllOverlays();
-  setMsg(mode==="challenge" ? ("Level "+G.round+" “"+LEVELS[G.level].name+"” — reach "+G.target+" pts in "+G.timeLeft+"s!"+(G.long2?" Long words pay DOUBLE length bonus!":"")) : "Place your first word across the center star.");
+  setMsg(mode==="challenge" ? ("Level "+G.round+" “"+LEVELS[G.level].name+"” — reach "+G.target+" pts in "+G.timeLeft+"s!"+(G.long2?" Long words pay DOUBLE length bonus!":"")) : mode==="sprint" ? "90 seconds on the clock — score as much as you can with your 9-tile rack!" : "Place your first word across the center star.");
   stats.games++; saveStats();
-  if(mode==="challenge") startTimer();
+  if(mode==="challenge"||mode==="sprint") startTimer();
   saveGame(); SFX.click(); startMusic();
 }
 function nextRound(){
@@ -816,7 +860,7 @@ function nextRound(){
     G.level++; G.round=G.level+1;
     const L=LEVELS[G.level]; G.target=L.target; G.long2=L.long2; G.timeLeft=L.time;
     G.placed=[]; G.selRack=-1; G.hintCells=[];
-    G.board=genBoard(false); G.rack=drawLetters(7, false, G.level); G.bonusLetters=[];
+    G.board=genBoard(false); G.rack=drawLetters(G.rackSize, false, G.level); G.bonusLetters=[];
     stopTimer(); startTimer();
     renderBoard(); renderRack(); renderHUD(false);
     const nm="“"+L.name+"”";
@@ -828,7 +872,7 @@ function nextRound(){
   G.placed=[]; G.selRack=-1; G.hintCells=[];
   if(G.mode!=="endless"){ const keep = G.mode==="relaxed" && G.round%2===0; G.board = keep ? genBoard(true) : genBoard(false); }
   else { G.board=genBoard(true); }
-  G.rack=drawLetters(7, G.mode==="endless"&&G.round>=4, G.mode==="endless"?G.round:0);
+  G.rack=drawLetters(G.rackSize, G.mode==="endless"&&G.round>=4, G.mode==="endless"?G.round:0);
   G.timeLeft=timeFor(G.mode, G.round);
   stopTimer(); if(G.mode==="challenge") startTimer();
   renderBoard(); renderRack(); renderHUD(false);
@@ -863,8 +907,18 @@ function roundComplete(){
   if(G.score>(highs[G.mode]||0)){ highs[G.mode]=G.score; saveHighs(); }
   refreshMenu();
 }
-function gameOver(win, reason){
+function sprintFinish(){
   if(G.over) return; G.over=true; stopTimer();
+  SFX.over(); clearSave();
+  if(G.score>(highs.sprint||0)){ highs.sprint=G.score; saveHighs(); }
+  refreshMenu();
+  document.getElementById("overTitle").textContent="Time's Up!";
+  document.getElementById("overScore").textContent=G.score;
+  document.getElementById("overInfo").textContent="90-second sprint over with "+G.score+" pts. Words played: "+stats.words+". Best word: "+(stats.bestWord||"—")+".";
+  document.getElementById("overStars").textContent = G.score>=400 ? "***" : (G.score>=150 ? "**" : "*");
+  showOverlay("overOverlay");
+}
+function gameOver(win, reason){  if(G.over) return; G.over=true; stopTimer();
   SFX.over(); clearSave();
   if(G.score>(highs[G.mode]||0)){ highs[G.mode]=G.score; saveHighs(); }
   refreshMenu();
@@ -881,6 +935,7 @@ function startTimer(){ stopTimer(); renderHUD(false);
     G.timeLeft--;
     if(G.timeLeft<=10 && G.timeLeft>0) SFX.tick();
     if(G.timeLeft<=0){ G.timeLeft=0; renderHUD(false);
+      if(G.mode==="sprint"){ sprintFinish(); return; }
       if(G.score>=G.target){ roundComplete(); } else { gameOver(false, "Time ran out " + (G.mode==="challenge" ? ("on level "+G.round+" (“"+LEVELS[G.level].name+"”) ") : ("in round "+G.round+" ")) + "with "+G.score+" / "+G.target+" pts. "); }
       return; }
     renderHUD(false);
@@ -956,84 +1011,130 @@ function finishBonus(){
   showOverlay("roundOverlay");
   G.bonusLetters=[];
 }
-
-/* ============ PLACEMENT INTERACTION ============ */
+/* ============ PLACEMENT INTERACTION (tap + drag, mobile-tuned) ============ */
+function buzz(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+let suppressBoardClickUntil=0, suppressRackClickUntil=0;
 function rackLetterAt(i){ return (i>=0 && i<G.rack.length) ? G.rack[i] : null; }
+function firstRackIdx(){ for(let i=0;i<G.rack.length;i++){ if(G.rack[i]!=null) return i; } return -1; }
 function placeTile(rackIdx, r, c){
   const ch=rackLetterAt(rackIdx);
   if(ch==null){ setMsg("That tile is already on the board.","bad"); return false; }
   if(r<0||c<0||r>=N||c>=N) return false;
-  if(G.board[r][c].letter){ setMsg("That square is taken.","bad"); SFX.bad(); return false; }
+  if(G.board[r][c].letter){ setMsg("That square is taken.","bad"); buzz(40); SFX.bad(); return false; }
   if(G.placed.length===0) snapshot(); // pre-word state for Undo (board clean, rack full)
   G.board[r][c].letter=ch;
   G.rack[rackIdx]=null;
   G.placed.push({r:r, c:c, letter:ch, rackIdx:rackIdx});
-  if(G.selRack===rackIdx) G.selRack=-1;
-  SFX.place(); refreshCells(); renderRack();
+  if(G.selRack===rackIdx) G.selRack=rackIdx;
+  buzz(15); SFX.place(); refreshCells(); renderRack();
   return true;
 }
 function liftTile(r,c){
   for(let i=0;i<G.placed.length;i++){ const p=G.placed[i];
     if(p.r===r&&p.c===c){ G.board[r][c].letter=""; G.rack[p.rackIdx]=p.letter; G.placed.splice(i,1);
-      SFX.lift(); refreshCells(); renderRack(); setMsg("Tile lifted back to the rack."); return true; } }
+      G.selRack=p.rackIdx;
+      buzz(10); SFX.lift(); refreshCells(); renderRack(); setMsg("Tile lifted back to the rack."); return true; } }
   return false;
+}
+function updateTouchBar(){
+  const sel=document.getElementById("tbSel"), play=document.getElementById("tbPlay"), rec=document.getElementById("tbRecall");
+  if(!sel||!play) return;
+  const ch=rackLetterAt(G.selRack);
+  if(ch!=null){ sel.classList.remove("none"); sel.textContent=ch.toUpperCase(); }
+  else { sel.classList.add("none"); sel.textContent = G.placed.length ? G.placed.length+" placed" : "pick a letter"; }
+  play.disabled = G.placed.length===0;
+  play.style.opacity = G.placed.length===0 ? 0.55 : 1;
+  if(rec) rec.disabled = G.placed.length===0;
 }
 boardEl.addEventListener("click", function(e){
   if(!G.inGame || G.paused || G.over) return;
+  if(Date.now()<suppressBoardClickUntil) return;
   const cell=e.target.closest(".cell"); if(!cell) return;
   const r=+cell.dataset.r, c=+cell.dataset.c;
   if(G.board[r][c].letter){ liftTile(r,c); return; }
-  if(G.selRack>=0 && rackLetterAt(G.selRack)!=null){ if(placeTile(G.selRack,r,c)){ autoSelectNext(); } return; }
-  // no tile selected: select first available rack tile
-  for(let i=0;i<G.rack.length;i++){ if(G.rack[i]!=null){ G.selRack=i; SFX.pick(); renderRack(); setMsg("Selected "+G.rack[i].toUpperCase()+" — tap a square to place it."); break; } }
+  // empty square: place selected tile, or one-tap place the first rack letter
+  if(G.selRack>=0 && rackLetterAt(G.selRack)!=null){ if(placeTile(G.selRack,r,c)){ autoSelectNext(); guideAfterPlace(); } return; }
+  const fi=firstRackIdx();
+  if(fi>=0){ G.selRack=fi; SFX.pick(); renderRack();
+    if(placeTile(fi,r,c)){ autoSelectNext(); guideAfterPlace(); } }
 });
+function guideAfterPlace(){
+  const left=G.placed.length;
+  if(G.rack.every(function(x){return x==null;})) setMsg("All letters placed — hit PLAY WORD to score!", "good");
+  else setMsg("Placed "+left+" — keep tapping glowing squares, then PLAY WORD.", "good");
+}
 function autoSelectNext(){ for(let i=0;i<G.rack.length;i++){ if(G.rack[i]!=null){ G.selRack=i; renderRack(); return; } } G.selRack=-1; renderRack(); }
 rackEl.addEventListener("click", function(e){
   if(!G.inGame || G.paused || G.over) return;
+  if(Date.now()<suppressRackClickUntil) return;
   const t=e.target.closest(".tile"); if(!t) return;
   const i=+t.dataset.i;
-  if(G.selRack===i){ G.selRack=-1; SFX.click(); }
-  else { G.selRack=i; SFX.pick(); }
-  renderRack();
+  if(G.selRack===i){ G.selRack=-1; SFX.click(); setMsg("Letter put down — pick a letter, then tap a glowing square."); }
+  else { G.selRack=i; SFX.pick(); setMsg((G.rack[i]||"").toUpperCase()+" picked — tap a glowing square to place it."); }
+  buzz(8); renderRack();
 });
-/* drag & drop with pointer ghost */
+/* drag & drop with finger-offset ghost + jitter threshold + drop highlight */
+function dragGhost(letter){
+  const ghost=document.createElement("div"); ghost.className="tile ghostDrag";
+  ghost.textContent=(letter||"").toUpperCase();
+  const s=document.createElement("span"); s.className="p"; s.textContent=letter?letterPts(letter):""; ghost.appendChild(s);
+  document.body.appendChild(ghost); return ghost;
+}
+function markDrop(x, y){
+  boardEl.querySelectorAll(".dropHint").forEach(function(x){x.classList.remove("dropHint");});
+  if(x==null) return null;
+  const el=document.elementFromPoint(x, y);
+  const cell=el?(el.closest?el.closest(".cell"):null):null;
+  if(cell && !G.board[+cell.dataset.r][+cell.dataset.c].letter) cell.classList.add("dropHint");
+  return cell;
+}
 let drag=null;
 rackEl.addEventListener("pointerdown", function(e){
   const t=e.target.closest(".tile"); if(!t || !G.inGame || G.paused || G.over) return;
-  const i=+t.dataset.i;
-  const ghost=document.createElement("div"); ghost.className="tile ghostDrag";
-  ghost.textContent=(G.rack[i]||"").toUpperCase();
-  const s=document.createElement("span"); s.className="p"; s.textContent=letterPts(G.rack[i]||"a"); ghost.appendChild(s);
-  document.body.appendChild(ghost);
-  drag={rackIdx:i, ghost:ghost, moved:false};
-  const move=function(ev){ if(!drag) return; drag.moved=true;
-    drag.ghost.style.left=(ev.clientX-26)+"px"; drag.ghost.style.top=(ev.clientY-30)+"px";
-    const el=document.elementFromPoint(ev.clientX, ev.clientY);
-    boardEl.querySelectorAll(".dropHint").forEach(function(x){x.classList.remove("dropHint");});
-    if(el){ const cell=el.closest?el.closest(".cell"):null; if(cell && !G.board[+cell.dataset.r][+cell.dataset.c].letter) cell.classList.add("dropHint"); }
+  const i=+t.dataset.i; if(rackLetterAt(i)==null) return;
+  if(e.cancelable && e.pointerType==="touch"){ try{e.preventDefault();}catch(_){} }
+  const sx=e.clientX, sy=e.clientY;
+  const ghost=dragGhost(G.rack[i]);
+  ghost.style.left=(sx-26)+"px"; ghost.style.top=(sy-72)+"px";
+  drag={rackIdx:i, ghost:ghost, sx:sx, sy:sy, active:false};
+  const move=function(ev){ if(!drag) return;
+    const dx=ev.clientX-drag.sx, dy=ev.clientY-drag.sy;
+    if(!drag.active && Math.hypot(dx,dy)<10) return;
+    drag.active=true;
+    drag.ghost.style.left=(ev.clientX-26)+"px"; drag.ghost.style.top=(ev.clientY-72)+"px";
+    markDrop(ev.clientX, ev.clientY-24);
   };
-  const up=function(ev){ document.removeEventListener("pointermove",move); document.removeEventListener("pointerup",up);
-    if(drag){ drag.ghost.remove();
-      const el=document.elementFromPoint(ev.clientX, ev.clientY);
+  const end=function(ev){ document.removeEventListener("pointermove",move); document.removeEventListener("pointerup",end); document.removeEventListener("pointercancel",end);
+    if(drag){ const wasActive=drag.active;
+      drag.ghost.remove();
       boardEl.querySelectorAll(".dropHint").forEach(function(x){x.classList.remove("dropHint");});
-      if(drag.moved && el){ const cell=el.closest?el.closest(".cell"):null;
+      if(wasActive){ suppressRackClickUntil=Date.now()+350;
+        const el=document.elementFromPoint(ev.clientX, ev.clientY-24);
+        const cell=el?(el.closest?el.closest(".cell"):null):null;
         if(cell && !G.paused && !G.over){ const r=+cell.dataset.r, c=+cell.dataset.c;
-          if(!G.board[r][c].letter){ placeTile(drag.rackIdx,r,c); autoSelectNext(); } } }
+          if(!G.board[r][c].letter){ G.selRack=drag.rackIdx; if(placeTile(drag.rackIdx,r,c)){ autoSelectNext(); guideAfterPlace(); } } }
+      }
       drag=null; } };
-  document.addEventListener("pointermove",move); document.addEventListener("pointerup",up);
+  document.addEventListener("pointermove",move); document.addEventListener("pointerup",end); document.addEventListener("pointercancel",end);
 });
 boardEl.addEventListener("pointerdown", function(e){
   const cell=e.target.closest(".cell"); if(!cell) return;
   const r=+cell.dataset.r, c=+cell.dataset.c;
   if(!G.board[r][c].letter || !isFresh(r,c) || !G.inGame || G.paused || G.over) return;
-  const ghost=document.createElement("div"); ghost.className="tile ghostDrag"; ghost.textContent=G.board[r][c].letter.toUpperCase();
-  document.body.appendChild(ghost);
-  const info={r:r,c:c,ghost:ghost};
-  const move=function(ev){ info.moved=true; info.ghost.style.left=(ev.clientX-26)+"px"; info.ghost.style.top=(ev.clientY-30)+"px"; };
-  const up=function(){ document.removeEventListener("pointermove",move); document.removeEventListener("pointerup",up);
-    info.ghost.remove(); if(info.moved) liftTile(info.r, info.c); };
-  document.addEventListener("pointermove",move); document.addEventListener("pointerup",up);
+  const sx=e.clientX, sy=e.clientY;
+  const ghost=dragGhost(G.board[r][c].letter);
+  ghost.style.left=(sx-26)+"px"; ghost.style.top=(sy-72)+"px";
+  const info={r:r,c:c,ghost:ghost,sx:sx,sy:sy,active:false};
+  const move=function(ev){ const dx=ev.clientX-info.sx, dy=ev.clientY-info.sy;
+    if(!info.active && Math.hypot(dx,dy)<12) return;
+    info.active=true; info.ghost.style.left=(ev.clientX-26)+"px"; info.ghost.style.top=(ev.clientY-72)+"px"; };
+  const up=function(){ document.removeEventListener("pointermove",move); document.removeEventListener("pointerup",up); document.removeEventListener("pointercancel",up);
+    info.ghost.remove();
+    if(info.active){ suppressBoardClickUntil=Date.now()+350; liftTile(info.r, info.c); } };
+  document.addEventListener("pointermove",move); document.addEventListener("pointerup",up); document.addEventListener("pointercancel",up);
 });
+document.getElementById("tbPlay").onclick=function(){ if(!G.inGame||G.paused||G.over) return; buzz(12); SFX.click(); doSubmit(); };
+document.getElementById("tbRecall").onclick=function(){ if(!G.inGame||G.paused||G.over) return; buzz(8); recallTiles(); };
 
 /* ============ BUTTONS ============ */
 document.getElementById("submitBtn").onclick=function(){ SFX.click(); doSubmit(); };
@@ -1110,7 +1211,7 @@ function useHint(){
 document.getElementById("hintBtn").onclick=function(){ useHint(); };
 function openPause(){
   if(!G.inGame || G.over) return;
-  G.paused=true; document.getElementById("pauseInfo").textContent = G.mode==="challenge" ? ("Level "+G.round+" “"+LEVELS[G.level].name+"” — Score "+G.score+" / "+G.target+", "+G.timeLeft+"s left.") : ("Mode: "+G.mode+" — Round "+G.round+" — Score "+G.score+" / "+G.target+".");
+  G.paused=true; document.getElementById("pauseInfo").textContent = G.mode==="challenge" ? ("Level "+G.round+" “"+LEVELS[G.level].name+"” — Score "+G.score+" / "+G.target+", "+G.timeLeft+"s left.") : G.mode==="sprint" ? ("Sprint — Score "+G.score+" with "+G.timeLeft+"s left. No targets, just points!") : ("Mode: "+G.mode+" — Round "+G.round+" — Score "+G.score+" / "+G.target+".");
   syncSwitches(); showOverlay("pauseOverlay"); SFX.click();
 }
 function closePause(){ G.paused=false; hideOverlay("pauseOverlay"); SFX.click(); }
@@ -1122,10 +1223,11 @@ document.getElementById("quitBtn").onclick=function(){ SFX.click(); quitToMenu()
 document.getElementById("pauseHowBtn").onclick=function(){ SFX.click(); showOverlay("howOverlay"); };
 function quitToMenu(){ G.paused=false; G.inGame=false; stopTimer(); saveGame(); hideAllOverlays(); showScreen("menu"); refreshMenu(); }
 document.querySelectorAll("[data-mode]").forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); SFX.click(); ac(); startGame(b.dataset.mode, null); }; });
-["cardRelaxed","cardEndless"].forEach(function(id){
+["cardRelaxed","cardEndless","cardSprint"].forEach(function(id){
   const el=document.getElementById(id);
-  el.addEventListener("click", function(e){ if(e.target.closest("button")) return; const m=id==="cardRelaxed"?"relaxed":"endless"; ac(); startGame(m, null); });
-  el.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ const m=id==="cardRelaxed"?"relaxed":"endless"; ac(); startGame(m, null); } });
+  const modes={cardRelaxed:"relaxed",cardEndless:"endless",cardSprint:"sprint"};
+  el.addEventListener("click", function(e){ if(e.target.closest("button")) return; ac(); startGame(modes[id], null); });
+  el.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ ac(); startGame(modes[id], null); } });
 });
 (function(){ const el=document.getElementById("cardChallenge");
   const open=function(){ ac(); renderLevels(); showOverlay("levelsOverlay"); };
@@ -1138,7 +1240,8 @@ function offlineParts(){
   let styleEl=null, scriptEl=null, i;
   for(i=0;i<styles.length;i++){ if(styles[i].textContent.indexOf("--gold1")>=0){ styleEl=styles[i]; break; } }
   const scripts = Array.prototype.slice.call(document.querySelectorAll("script"));
-  for(i=0;i<scripts.length;i++){ if(scripts[i].textContent.indexOf("drawLetters")>=0 && scripts[i].textContent.indexOf("buildOfflineHTML")>=0){ scriptEl=scripts[i]; break; } }
+  for(i=0;i<scripts.length;i++){ if(scripts[i].id==="wmgGame" && scripts[i].textContent.indexOf("buildOfflineHTML")>=0){ scriptEl=scripts[i]; break; } }
+  for(i=0;i<scripts.length && !scriptEl;i++){ if(scripts[i].textContent.indexOf("drawLetters")>=0 && scripts[i].textContent.indexOf("buildOfflineHTML")>=0){ scriptEl=scripts[i]; break; } }
   if(!styleEl || !scriptEl) return null;
   const ovIds = ["pauseOverlay","howOverlay","scoresOverlay","roundOverlay","bonusOverlay","overOverlay","exchangeOverlay","levelsOverlay"];
   let ov = "";
@@ -1209,6 +1312,7 @@ function renderScores(){
     '<table class="scores"><tr><th>MODE</th><th>BEST SCORE</th></tr>'+
     "<tr><td>Relaxed</td><td>"+(highs.relaxed||0)+"</td></tr>"+
     "<tr><td>Challenge</td><td>"+(highs.challenge||0)+"</td></tr>"+
+    "<tr><td>Sprint</td><td>"+(highs.sprint||0)+"</td></tr>"+
     "<tr><td>Endless</td><td>"+(highs.endless||0)+"</td></tr></table>"+
     '<table class="scores"><tr><th>STAT</th><th>VALUE</th></tr>'+
     "<tr><td>Games played</td><td>"+stats.games+"</td></tr>"+
@@ -1220,6 +1324,7 @@ function renderScores(){
 function refreshMenu(){
   document.getElementById("bestRelaxed").textContent="Best: "+(highs.relaxed||0);
   document.getElementById("bestEndless").textContent="Best: "+(highs.endless||0);
+  document.getElementById("bestSprint").textContent="Best: "+(highs.sprint||0);
   document.getElementById("bestChallenge").textContent="Stars: "+campaignStars()+" / "+(LEVELS.length*3)+" — Level "+(campaign.unlocked||1);
   document.getElementById("continueBtn").hidden = !loadSave();
   updateMuteUI();
