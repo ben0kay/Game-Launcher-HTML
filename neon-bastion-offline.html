@@ -1,0 +1,2461 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEON BASTION — offline</title><style>html,body{margin:0;padding:0;background:#04060d;} 
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; height:100%; background:#04060d; overflow:hidden; font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace; }
+  body { text-align:left; color:#cfe9ff; }
+  #wrap { position:fixed; inset:0; }
+  #gameCanvas { position:absolute; inset:0; width:100%; height:100%; display:block; cursor:crosshair; background:#04060d; }
+  #topbar { position:absolute; top:0; left:0; right:0; display:flex; gap:8px; align-items:center; padding:8px 10px; background:linear-gradient(180deg, rgba(4,10,22,0.95), rgba(4,10,22,0.55) 80%, transparent); pointer-events:none; z-index:5; flex-wrap:wrap; }
+  #topbar .pill { pointer-events:auto; background:rgba(8,18,34,0.9); border:1px solid rgba(77,225,255,0.25); border-radius:8px; padding:5px 10px; font-size:12px; white-space:nowrap; }
+  #topbar .pill b { color:#fff; }
+  #topbar .warn { border-color:rgba(255,80,80,0.6)!important; color:#ff9a9a!important; }
+  #topbar .btn { cursor:pointer; user-select:none; }
+  #topbar .btn:hover { background:rgba(30,60,100,0.9); }
+  #wavePill { border-color:rgba(255,80,120,0.5)!important; }
+  #msg { position:absolute; top:64px; left:50%; transform:translateX(-50%); font-size:22px; font-weight:800; letter-spacing:2px; color:#fff; text-shadow:0 0 18px #4de1ff, 0 2px 8px #000; z-index:6; pointer-events:none; text-align:center; }
+  #submsg { position:absolute; top:96px; left:50%; transform:translateX(-50%); font-size:12px; color:#9fd8ff; z-index:6; pointer-events:none; }
+  #buildbar { position:absolute; left:0; right:180px; bottom:0; display:flex; gap:6px; padding:8px 10px; overflow-x:auto; background:linear-gradient(0deg, rgba(4,10,22,0.96), rgba(4,10,22,0.4)); z-index:5; scrollbar-width:thin; }
+  .bcard { min-width:86px; max-width:96px; background:rgba(10,22,40,0.92); border:1px solid rgba(90,140,200,0.3); border-radius:10px; padding:6px; cursor:pointer; text-align:center; flex-shrink:0; }
+  .bcard:hover { border-color:#4de1ff; background:rgba(18,40,70,0.95); }
+  .bcard.sel { border-color:#7dff5e; box-shadow:0 0 12px rgba(125,255,94,0.4); }
+  .bcard.locked { opacity:0.38; filter:grayscale(0.8); }
+  .bcard .ic { font-size:20px; line-height:1; }
+  .bcard .nm { font-size:10px; color:#fff; margin-top:2px; min-height:22px; }
+  .bcard .ct { font-size:10px; color:#9fd8ff; }
+  .bcard .hk { font-size:9px; color:#5a7a9a; }
+  #side { position:absolute; right:0; top:52px; bottom:170px; width:172px; background:rgba(5,12,24,0.92); border-left:1px solid rgba(77,225,255,0.2); z-index:5; display:flex; flex-direction:column; }
+  #sideTabs { display:flex; }
+  #sideTabs div { flex:1; text-align:center; font-size:11px; padding:7px 2px; cursor:pointer; border-bottom:2px solid transparent; color:#8fb8d8; }
+  #sideTabs div.on { color:#fff; border-color:#4de1ff; background:rgba(20,50,90,0.5); }
+  #sideBody { flex:1; overflow-y:auto; padding:8px; font-size:11px; }
+  #sideBody .row { background:rgba(12,26,48,0.8); border:1px solid rgba(90,140,200,0.25); border-radius:8px; padding:6px; margin-bottom:6px; }
+  #sideBody button { width:100%; background:#12345a; color:#fff; border:1px solid #4de1ff; border-radius:6px; padding:5px; cursor:pointer; font-size:11px; margin-top:4px; }
+  #sideBody button:disabled { opacity:0.4; }
+  #sideBody button:hover:not(:disabled) { background:#1a5a8a; }
+  #minimapWrap { position:absolute; right:8px; bottom:8px; width:156px; z-index:6; }
+  #minimap { width:148px; height:148px; border:1px solid rgba(77,225,255,0.4); border-radius:8px; background:#04080f; display:block; }
+  #hint { position:absolute; left:10px; bottom:136px; font-size:11px; color:#7fa8c8; z-index:5; background:rgba(4,10,20,0.7); padding:6px 8px; border-radius:8px; max-width:300px; pointer-events:none; }
+  #tooltip { position:absolute; pointer-events:none; background:rgba(4,12,26,0.96); border:1px solid #4de1ff; border-radius:8px; padding:8px; font-size:11px; max-width:250px; z-index:20; display:none; }
+  .overlay { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(2,5,12,0.82); backdrop-filter: blur(6px); z-index:50; }
+  .panel { width:min(620px, 92vw); max-height:88vh; overflow-y:auto; background:linear-gradient(180deg, #0a1628, #060c18); border:1px solid rgba(77,225,255,0.4); border-radius:16px; padding:28px; box-shadow:0 0 60px rgba(77,225,255,0.15); }
+  .panel h1 { margin:0; font-size:34px; letter-spacing:4px; color:#fff; text-shadow:0 0 24px #4de1ff; }
+  .panel h1 span { color:#ff4d9e; text-shadow:0 0 24px #ff4d9e; }
+  .panel p { color:#9fc6e8; font-size:13px; line-height:1.5; }
+  .panel .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 0; }
+  .kbd { background:#16283f; border:1px solid #3a5a7a; border-radius:4px; padding:1px 6px; font-size:11px; color:#fff; }
+  .bigbtn { display:inline-block; background:linear-gradient(90deg,#0e5a7a,#a02060); color:#fff; border:none; border-radius:10px; padding:12px 28px; font-size:16px; font-weight:800; letter-spacing:2px; cursor:pointer; margin-top:10px; }
+  .bigbtn:hover { filter:brightness(1.2); }
+  .ghostbtn { display:inline-block; background:transparent; color:#9fd8ff; border:1px solid rgba(77,225,255,0.4); border-radius:10px; padding:10px 18px; font-size:13px; font-weight:700; letter-spacing:1px; cursor:pointer; margin:10px 6px 0 6px; }
+  .ghostbtn:hover { background:rgba(77,225,255,0.12); color:#fff; }
+  .overlay.menuBg { background:
+      radial-gradient(ellipse at 50% 30%, rgba(30,80,140,0.25), transparent 60%),
+      repeating-linear-gradient(0deg, rgba(77,225,255,0.05) 0 1px, transparent 1px 36px),
+      repeating-linear-gradient(90deg, rgba(77,225,255,0.05) 0 1px, transparent 1px 36px),
+      rgba(2,5,12,0.9); }
+  .menuPanel { text-align:center; animation:menuIn .35s ease-out; }
+  @keyframes menuIn { from { transform:translateY(14px); opacity:0; } to { transform:none; opacity:1; } }
+  .menuPanel .ver { font-size:10px; letter-spacing:4px; color:#5a7a9a; }
+  .menuPanel .title { font-size:46px; letter-spacing:8px; margin:4px 0; animation:titleGlow 2.6s ease-in-out infinite; }
+  @keyframes titleGlow { 0%,100% { text-shadow:0 0 24px #4de1ff; } 50% { text-shadow:0 0 44px #4de1ff, 0 0 90px #ff4d9e; } }
+  .tagline { color:#9fc6e8; font-size:13px; margin-bottom:6px; }
+  .menuBtns { margin:8px 0 4px 0; }
+  .menuBtns .bigbtn { margin-right:6px; }
+  .fldLabel { font-size:11px; color:#8fb8d8; text-align:left; margin-bottom:4px; }
+  .menuPanel select, .menuPanel input[type=text] { width:100%; }
+  .featRow { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:14px 0 4px 0; }
+  .feat { background:rgba(12,26,48,0.8); border:1px solid rgba(90,140,200,0.25); border-radius:10px; padding:8px 4px; }
+  .feat b { display:block; font-size:12px; color:#fff; }
+  .feat span { font-size:10px; color:#8fb8d8; }
+  .howto { margin-top:12px; text-align:left; background:rgba(8,18,34,0.7); border:1px solid rgba(90,140,200,0.25); border-radius:10px; padding:10px 12px; font-size:12px; }
+  .howto summary { cursor:pointer; font-weight:800; letter-spacing:2px; color:#fff; font-size:12px; }
+  .howto p { margin:8px 0 0 0; }
+  .menuFoot { display:flex; justify-content:space-between; font-size:11px; color:#8fb8d8; margin-top:12px; }
+  #codexTabs div.on { color:#fff!important; border-color:#4de1ff!important; background:rgba(20,50,90,0.5); }
+  #codexBody .row { background:rgba(12,26,48,0.8); border:1px solid rgba(90,140,200,0.25); border-radius:8px; padding:6px; margin-bottom:6px; }
+  #campLevels .row { background:rgba(12,26,48,0.8); border:1px solid rgba(90,140,200,0.25); border-radius:8px; padding:8px; margin-bottom:8px; text-align:left; }
+  #campLevels .row button { width:100%; background:#12345a; color:#fff; border:1px solid #4de1ff; border-radius:6px; padding:6px; cursor:pointer; font-size:12px; margin-top:6px; }
+  #campLevels .row button:hover { background:#1a5a8a; }
+  #campLevels .row.done { border-color:rgba(125,255,94,0.5); }
+  #campLevels .row.locked { opacity:0.55; }
+  select, input[type=text] { background:#0c1a30; color:#fff; border:1px solid #3a5a7a; border-radius:6px; padding:6px; }
+  #fps { position:absolute; left:8px; top:52px; font-size:10px; color:#4a6a8a; z-index:5; pointer-events:none; }
+  @media (max-width:760px){ #side{ display:none; } #buildbar{ right:0; bottom:160px; } #minimapWrap{ bottom:8px; } }
+</style></head><body><div id="wrap">
+  <canvas id="gameCanvas"></canvas>
+  <div id="topbar">
+    <div class="pill" id="metalPill">◈ <b id="metalV">0</b> <span style="opacity:.6" id="metalCapV"></span></div>
+    <div class="pill" id="crysPill">💠 <b id="crysV">0</b> <span style="opacity:.6" id="crysCapV"></span></div>
+    <div class="pill">⚙ <b id="compV">0</b></div>
+    <div class="pill">✎ <b id="rpV">0</b></div>
+    <div class="pill" id="powPill">⚡ <b id="powV"></b></div>
+    <div class="pill" id="wavePill">WAVE <b id="waveV">0</b> <span id="waveStateV" style="opacity:.7"></span></div>
+    <div class="pill">⬢ CORE <b id="coreV">-</b></div>
+    <div class="pill btn" id="skipBtn" title="Start next wave now">⏭ WAVE</div>
+    <div class="pill btn" id="pauseBtn">⏸</div>
+    <div class="pill btn" id="homeBtn" title="Quit to main menu">🏠</div>
+    <div class="pill btn" id="codexBtn" title="Open codex">📖</div>
+    <div class="pill btn" id="muteBtn">🔊</div>
+    <div class="pill btn" id="helpBtn">?</div>
+    <div class="pill btn" id="centerBtn" title="Center on unit (F)">◎</div>
+  </div>
+  <div id="fps"></div>
+  <div id="msg"></div>
+  <div id="submsg"></div>
+  <div id="buildbar"></div>
+  <div id="side">
+    <div id="sideTabs"><div data-t="res" class="on">RES</div><div data-t="unit">UNIT</div><div data-t="info">INFO</div></div>
+    <div id="sideBody"></div>
+  </div>
+  <div id="minimapWrap"><canvas id="minimap" width="148" height="148"></canvas></div>
+  <div id="hint">Click a building below (or <span class="kbd">1-9</span>) then click map to place · <span class="kbd">RMB</span> cancel · <span class="kbd">X</span> bulldoze · <span class="kbd">F</span> recenter · <span class="kbd">Space</span> fire</div>
+  <div id="tooltip"></div>
+
+  <div class="overlay menuBg" id="menu">
+    <div class="panel menuPanel">
+      <div class="ver">NEON GRID DEFENCE · v1.1</div>
+      <h1 class="title">NEON <span>BASTION</span></h1>
+      <div class="tagline">Raise a living industrial fortress. Hold the CPU core against the swarm.</div>
+      <div class="menuBtns">
+        <button class="bigbtn" id="startBtn">▶ DEPLOY BASTION</button>
+        <button class="ghostbtn" id="campBtn">⚔ CAMPAIGN</button>
+        <button class="ghostbtn" id="codexMenuBtn">📖 CODEX</button>
+      </div>
+      <div class="menuBtns">
+        <button class="ghostbtn" id="dlBtn" disabled="">💾 DOWNLOAD OFFLINE</button>
+        <button class="ghostbtn" id="menuMuteBtn">🔊 SOUND ON</button>
+      </div>
+      <div id="dlStatus" style="font-size:11px;color:#8fb8d8;min-height:14px">Packing bastion…</div>
+      <div class="grid2">
+        <div><div class="fldLabel">DIFFICULTY</div>
+          <select id="diffSel"><option value="easy">Easy — relaxed</option><option value="normal" selected="">Normal — intended</option><option value="hard">Hard — brutal</option></select></div>
+        <div><div class="fldLabel">MAP SEED (blank = random)</div>
+          <input type="text" id="seedInput" placeholder="e.g. 1337"></div>
+      </div>
+      <div class="featRow">
+        <div class="feat"><b>⬢ Core</b><span>defend it</span></div>
+        <div class="feat"><b>⚡ Power</b><span>relays + batteries</span></div>
+        <div class="feat"><b>⛏ Industry</b><span>mine · refine · fabricate</span></div>
+        <div class="feat"><b>☠ Waves</b><span>all sides · boss / 5</span></div>
+      </div>
+      <details class="howto">
+        <summary>HOW TO PLAY</summary>
+        <p>Move with <span class="kbd">WASD</span>/<span class="kbd">←↑↓→</span>, aim with the mouse, hold <span class="kbd">click</span>/<span class="kbd">Space</span> to fire. Pick a building below (or <span class="kbd">1-9</span>), click the map to place, <span class="kbd">RMB</span> cancels, <span class="kbd">X</span> bulldozes. Wheel zooms out to command the whole theatre; <span class="kbd">F</span> recenters, <span class="kbd">P</span> pauses.</p>
+        <p>Build near your unit or your power relays. Miners go on glowing deposits (<b style="color:#2ee6a8">metal</b> / <b style="color:#b565ff">crystal</b>). Towers need power coverage (green links) plus global energy — add reactors and batteries or they brown out. Hauler drones from a Drone Bay double mining income. Research Engineering → Ballistics → Quantum to unlock cannons, artillery, SAMs and storm coils. Air ignores walls; siege outranges turrets — answer with artillery and interceptors.</p>
+      </details>
+      <div class="menuFoot"><span id="menuBest">Best: wave 2</span><span>Tip: ⏭ skips the build phase for a head start.</span></div>
+      <p style="font-size:11px;opacity:.7" id="bestLine" hidden="">Best: wave 2</p>
+    </div>
+  </div>
+
+  <div class="overlay" id="pauseMenu" hidden="">
+    <div class="panel" style="text-align:center; max-width:420px">
+      <h1 style="font-size:26px">⏸ PAUSED</h1>
+      <p id="pauseStats" style="opacity:.8"></p>
+      <button class="bigbtn" id="resumeBtn">▶ RESUME</button><br>
+      <button class="ghostbtn" id="restartBtn">↻ RESTART RUN</button>
+      <button class="ghostbtn" id="quitBtn">■ QUIT TO MENU</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="campMenu" hidden="">
+    <div class="panel" style="max-width:560px">
+      <h1 style="font-size:26px">⚔ CAMPAIGN</h1>
+      <p style="font-size:12px">Six operations, each mostly waves — and each introduces a new hostile you will keep meeting afterwards. Clear a level to unlock the next.</p>
+      <div id="campLevels"></div>
+      <button class="ghostbtn" id="campBackBtn">← BACK</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="codex" hidden="">
+    <div class="panel" style="max-width:640px">
+      <h1 style="font-size:26px">📖 CODEX</h1>
+      <div id="sideTabs2" style="display:flex;gap:4px;margin-bottom:8px">
+        <div id="codexTabs" style="display:flex;width:100%">
+          <div data-t="guide" class="on" style="flex:1;text-align:center;font-size:11px;padding:7px 2px;cursor:pointer;border-bottom:2px solid transparent;color:#8fb8d8">GUIDE</div>
+          <div data-t="build" style="flex:1;text-align:center;font-size:11px;padding:7px 2px;cursor:pointer;border-bottom:2px solid transparent;color:#8fb8d8">BUILDINGS</div>
+          <div data-t="foe" style="flex:1;text-align:center;font-size:11px;padding:7px 2px;cursor:pointer;border-bottom:2px solid transparent;color:#8fb8d8">ENEMIES</div>
+          <div data-t="res" style="flex:1;text-align:center;font-size:11px;padding:7px 2px;cursor:pointer;border-bottom:2px solid transparent;color:#8fb8d8">RESEARCH</div>
+        </div>
+      </div>
+      <div id="codexBody" style="max-height:52vh;overflow-y:auto;font-size:11px;text-align:left"></div>
+      <button class="ghostbtn" id="codexCloseBtn">CLOSE</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="winScreen" hidden="">
+    <div class="panel" style="text-align:center">
+      <h1 id="winTitle" style="font-size:28px">LEVEL <span>CLEARED</span></h1>
+      <p id="winStats"></p>
+      <button class="bigbtn" id="nextLevelBtn">▶ NEXT LEVEL</button><br>
+      <button class="ghostbtn" id="winReplayBtn">↻ REPLAY</button>
+      <button class="ghostbtn" id="winMenuBtn">■ MENU</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="overScreen" hidden="">
+    <div class="panel" style="text-align:center">
+      <h1 id="overTitle">CORE <span>DESTROYED</span></h1>
+      <p id="overStats"></p>
+      <button class="bigbtn" id="retryBtn">↻ REBUILD</button><br>
+      <button class="ghostbtn" id="overMenuBtn">■ MENU</button>
+    </div>
+  </div>
+</div><script type="module">
+// ---- src/config.js ----
+// NEON BASTION balance config
+export const WORLD_SIZE = 3200;
+export const GRID = 32;
+
+export const BUILDINGS = {
+  wall:      { name:"Aegis Wall", icon:"▦", desc:"Cheap armored block. Ground enemies must chew through it.", cat:"def", cells:1, hp:450, cost:{metal:6}, power:0, vision:110, score:1 },
+  found:     { name:"Fortress Slab", icon:"▩", desc:"3x3 armored foundation. Huge HP chunk for mazes and districts.", cat:"def", cells:3, hp:1400, cost:{metal:32}, power:0, vision:140, score:3 },
+  pylon:     { name:"Relay Pylon", icon:"⌁", desc:"+380 power coverage. Links distant outposts to the grid.", cat:"pow", cells:1, hp:180, cost:{metal:18}, power:0, vision:220, coverage:380, score:2 },
+  solar:     { name:"Solar Array", icon:"☀", desc:"Produces 26 power. Fragile, no upkeep.", cat:"pow", cells:2, hp:260, cost:{metal:35}, powerGen:26, vision:220, coverage:340, score:3 },
+  miner:     { name:"Extractor", icon:"⛏", desc:"Mines metal / crystal beneath it. Needs deposit. Drones haul the yield.", cat:"ind", cells:2, hp:320, cost:{metal:45}, powerUse:5, vision:200, mineRate:3.4, score:4 },
+  depot:     { name:"Storage Depot", icon:"▤", desc:"+600 metal, +300 crystal cap. Drones unload here.", cat:"ind", cells:2, hp:340, cost:{metal:45}, powerUse:2, vision:200, score:3 },
+  battery:   { name:"Flux Battery", icon:"▮", desc:"+220 energy storage. Buffers brownouts.", cat:"pow", cells:2, hp:260, cost:{metal:30, crystal:12}, powerUse:0, vision:180, energyCap:220, score:3 },
+  laser:     { name:"Laser Spire", icon:"⌖", desc:"Instant beam. Great vs heavy. Hits air + ground.", cat:"def", cells:2, hp:380, cost:{metal:55, crystal:12}, powerUse:10, vision:360, range:330, dmg:20, rate:1.25, score:5 },
+  minigun:   { name:"Shredder", icon:"⋔", desc:"8/s hail. Shreds swarms. Weak vs air.", cat:"def", cells:2, hp:320, cost:{metal:45}, powerUse:6, vision:320, range:270, dmg:7, rate:8, score:4 },
+  cannon:    { name:"Siege Cannon", icon:"◎", desc:"Heavy splash shells. Ground only. Unlock: Engineering.", cat:"def", cells:2, hp:430, cost:{metal:85, crystal:18}, powerUse:12, vision:340, range:350, dmg:48, rate:0.7, splash:70, score:6, req:"eng" },
+  cryo:      { name:"Cryo Projector", icon:"❄", desc:"Slows enemies 55% in cone. Supports kill-zones. Unlock: Engineering.", cat:"def", cells:2, hp:300, cost:{metal:65, crystal:22}, powerUse:10, vision:300, range:250, dmg:4, rate:1.0, slow:0.45, score:5, req:"eng" },
+  arty:      { name:"Longbow Artillery", icon:"✸", desc:"700 range, huge splash. Min range 160. Ground only. Unlock: Ballistics.", cat:"def", cells:3, hp:520, cost:{metal:160, crystal:55}, powerUse:20, vision:380, range:700, minRange:160, dmg:95, rate:0.28, splash:120, score:9, req:"bal" },
+  aa:        { name:"Skyrend SAM", icon:"⇶", desc:"Missiles. 3x vs AIR. Can barely hit ground. Unlock: Ballistics.", cat:"def", cells:2, hp:360, cost:{metal:110, crystal:45}, powerUse:14, vision:420, range:430, dmg:34, rate:1.5, airOnly:true, score:7, req:"bal" },
+  reactor:   { name:"Fusion Reactor", icon:"◉", desc:"Produces 130 power. Powers a district. Unlock: Ballistics.", cat:"pow", cells:3, hp:650, cost:{metal:210, crystal:85}, powerGen:130, vision:260, coverage:420, score:8, req:"bal" },
+  refinery:  { name:"Refinery", icon:"⬣", desc:"+30% global mining each (max 3). Unlock: Ballistics.", cat:"ind", cells:3, hp:520, cost:{metal:160, crystal:45}, powerUse:15, vision:240, score:7, req:"bal" },
+  lab:       { name:"Research Lab", icon:"✎", desc:"+1.2 research/s. Unlock: Engineering.", cat:"ind", cells:3, hp:420, cost:{metal:110, crystal:55}, powerUse:12, vision:240, score:6, req:"eng" },
+  dronebay:  { name:"Drone Bay", icon:"⦿", desc:"Houses 3 hauler drones. Boosts mining massively. Unlock: Quantum.", cat:"ind", cells:3, hp:470, cost:{metal:130, crystal:35}, powerUse:10, vision:260, drones:3, score:7, req:"qua" },
+  factory:   { name:"Nanofab", icon:"⚙", desc:"Prints 1 component / 6s from 12 metal. Unlock: Quantum.", cat:"ind", cells:3, hp:560, cost:{metal:210, crystal:110}, powerUse:26, vision:240, score:8, req:"qua" },
+  repair:    { name:"Repair Bay", icon:"✚", desc:"Heals nearby structures 12 HP/s. Unlock: Engineering.", cat:"ind", cells:2, hp:340, cost:{metal:85, crystal:22}, powerUse:8, vision:220, repair:12, repairRange:260, score:5, req:"eng" },
+  tesla:     { name:"Storm Coil", icon:"⚡", desc:"Chain lightning, 5 targets, air+ground. Unlock: Quantum.", cat:"def", cells:3, hp:620, cost:{metal:320, crystal:160, comp:22}, powerUse:32, vision:380, range:370, dmg:44, rate:0.8, chains:5, score:12, req:"qua" },
+  core:      { name:"CPU Core", icon:"⬢", desc:"Must survive. Provides 55 power, storage, vision.", cat:"sys", cells:4, hp:6000, powerGen:55, vision:520, coverage:460, score:99 },
+};
+
+export const BUILD_ORDER = ["wall","found","pylon","solar","miner","depot","battery","laser","minigun","cannon","cryo","repair","lab","arty","aa","reactor","refinery","dronebay","factory","tesla"];
+
+export const RESEARCH = {
+  eng: { name:"Engineering", icon:"🔧", cost:{rp:40, metal:80}, desc:"Unlocks Cannon, Cryo, Lab, Repair Bay. +15% wall HP." },
+  bal: { name:"Ballistics", icon:"🎯", cost:{rp:120, metal:200, crystal:60}, desc:"Unlocks Artillery, SAM, Reactor, Refinery. +15% tower damage.", req:"eng" },
+  qua: { name:"Quantum Grid", icon:"⚛", cost:{rp:300, metal:400, crystal:180}, desc:"Unlocks Storm Coil, Nanofab, Drone Bay. +25% power output.", req:"bal" },
+  over1: { name:"Overclock I", icon:"⚡", cost:{rp:90, metal:150, crystal:40}, desc:"+15% all tower damage.", req:"eng" },
+  over2: { name:"Overclock II", icon:"⚡", cost:{rp:220, metal:300, crystal:120}, desc:"+15% all tower damage.", req:"bal" },
+  hull1: { name:"Aegis Plating", icon:"🛡", cost:{rp:80, metal:160}, desc:"+40% wall + core HP.", req:"eng" },
+  mining1: { name:"Deep Drilling", icon:"⛏", cost:{rp:70, metal:120}, desc:"+30% mining rate.", req:"eng" },
+  mining2: { name:"Matter Sifting", icon:"💠", cost:{rp:200, metal:260, crystal:100}, desc:"+30% mining rate.", req:"bal" },
+};
+
+export const ENEMIES = {
+  skitter:  { name:"Skitter", hp:22, speed:135, dmg:6, range:26, r:9, metal:2, rp:1, air:false, color:"#ff4d6d", score:1 },
+  crawler:  { name:"Crawler", hp:52, speed:78, dmg:13, range:30, r:12, metal:4, rp:1, air:false, color:"#ff9f1c", score:2 },
+  spitter:  { name:"Spitter", hp:40, speed:68, dmg:9, range:270, r:12, metal:6, rp:2, air:false, ranged:true, color:"#b565ff", score:3 },
+  wasp:     { name:"Wasp", hp:28, speed:148, dmg:8, range:28, r:10, metal:5, rp:2, air:true, color:"#4de1ff", score:3 },
+  splitter: { name:"Splitter", hp:135, speed:56, dmg:16, range:32, r:16, metal:10, rp:3, air:false, splits:"skitter", splitN:3, color:"#7dff5e", score:4 },
+  bruiser:  { name:"Bruiser", hp:460, speed:42, dmg:45, range:44, r:20, metal:22, rp:6, air:false, siege:true, color:"#ff2e88", score:6 },
+  siege:    { name:"Bombard", hp:230, speed:36, dmg:65, range:520, r:16, metal:26, rp:7, air:false, ranged:true, siegeBuilding:true, color:"#ffe14d", score:6 },
+  boss:     { name:"Leviathan", hp:3400, speed:34, dmg:110, range:60, r:32, metal:200, rp:60, air:false, siege:true, boss:true, color:"#ff0044", score:20 },
+  hornet:   { name:"Hornet", hp:70, speed:120, dmg:14, range:220, r:11, metal:10, rp:3, air:true, ranged:true, color:"#5e9dff", score:4 },
+};
+
+export const PLAYER = {
+  hp: 240, speed: 275, dmg: 14, rate: 6.5, range: 430, bulletSpeed: 900,
+  upgrades: {
+    dmg:    { name:"+25% gun damage", base:{metal:60, crystal:10}, scale:1.7, max:8 },
+    rate:   { name:"+12% fire rate", base:{metal:60, crystal:10}, scale:1.7, max:8 },
+    hp:     { name:"+40 max HP + full heal", base:{metal:50}, scale:1.6, max:10 },
+    speed:  { name:"+8% move speed", base:{metal:40}, scale:1.6, max:6 },
+    regen:  { name:"+1.2 HP/s regen", base:{metal:70, crystal:20}, scale:1.8, max:6 },
+    multi:  { name:"+1 projectile (spread)", base:{metal:200, crystal:100}, scale:3.2, max:3 },
+    magnet: { name:"+60% pickup radius", base:{metal:40}, scale:1.6, max:4 },
+  }
+};
+
+export const WAVE_BASE_TIME = 32; // build phase
+export const CORE_POS = { x: WORLD_SIZE/2, y: WORLD_SIZE/2 };
+
+// Campaign: each level is mostly waves; each introduces a new hostile seen from then on.
+export const CAMPAIGN = [
+  { name:"First Contact", sub:"Hold the line", waves:6, seed:1337, diff:0.8, bonus:{metal:60},
+    allowed:["skitter","crawler"], unlock:{}, intros:[],
+    brief:"Boot camp. Only skitters and crawlers — learn to build walls, miners and lasers, then hold 6 waves." },
+  { name:"Acid Rain", sub:"Ranged threat", waves:8, seed:4242, diff:0.9, bonus:{metal:60, crystal:10},
+    allowed:["skitter","crawler","spitter"], unlock:{spitter:2},
+    intros:[{wave:2,type:"spitter",text:"Spitters fire corrosive globs from range — spread out and return fire."}],
+    brief:"A new hostile spits acid from afar. Cryo and cannons (Engineering) answer it. Survive 8 waves." },
+  { name:"Airborne", sub:"Death from above", waves:10, seed:777, diff:1.0, bonus:{metal:60, crystal:15},
+    allowed:["skitter","crawler","spitter","wasp"], unlock:{wasp:2},
+    intros:[{wave:2,type:"wasp",text:"WASPS IGNORE WALLS. Research Ballistics and raise Skyrend SAMs."}],
+    brief:"The swarm takes wing. Walls mean nothing now — you need Flak, lasers and teslas. Hold 10 waves." },
+  { name:"Division", sub:"It multiplies", waves:10, seed:9001, diff:1.05, bonus:{metal:80, crystal:20},
+    allowed:["skitter","crawler","spitter","wasp","splitter","bruiser"], unlock:{splitter:3, bruiser:7},
+    intros:[{wave:3,type:"splitter",text:"Splitters burst into skitters when killed — bring splash damage."},{wave:7,type:"bruiser",text:"Bruisers smash through walls. Concentrate everything."}],
+    brief:"Splitters multiply your problems and bruisers flatten districts. Survive 10 waves." },
+  { name:"Long Guns", sub:"Outranged", waves:12, seed:555, diff:1.1, bonus:{metal:100, crystal:30},
+    allowed:["skitter","crawler","spitter","wasp","hornet","splitter","bruiser","siege"], unlock:{hornet:6, siege:7},
+    intros:[{wave:6,type:"hornet",text:"Hornets sting from the sky at range — SAMs and teslas."},{wave:7,type:"siege",text:"Bombards outgun your turrets. Answer with Longbow artillery."}],
+    brief:"Hornets harass from the air while Bombards shell you beyond turret range. Hold 12 waves." },
+  { name:"Leviathan", sub:"The deep one", waves:15, seed:666, diff:1.25, bonus:{metal:120, crystal:40},
+    allowed:["skitter","crawler","spitter","wasp","hornet","splitter","bruiser","siege","boss"], unlock:{boss:5},
+    intros:[{wave:5,type:"boss",text:"LEVIATHAN. Everything you have, all at once — and keep a second line."}],
+    brief:"Everything you have faced, plus the deep one at waves 5, 10 and 15. Endure." },
+];
+
+export function campUnlocked(){
+  try{ const v=JSON.parse(localStorage.getItem("neonBastionCamp")||"[]"); return Array.isArray(v)?v:[]; }catch(e){ return []; }
+}
+export function campComplete(idx){
+  try{
+    const v=campUnlocked();
+    if(!v.includes(idx)){ v.push(idx); localStorage.setItem("neonBastionCamp",JSON.stringify(v)); }
+  }catch(e){}
+}
+
+// ---- src/worldgen.js ----
+// Procedural battlefield: obstacles, metal/crystal deposits
+
+function mulberry32(seed){ let a=seed>>>0; return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+export function generateWorld(seed){
+  const rand = mulberry32(seed);
+  const W = WORLD_SIZE;
+  const obstacles = []; // {x,y,r,hp,maxHp,kind}
+  const metals = [];    // {x,y,r,amount,kind:'metal'|'crystal'}
+  const N_OBS = 90, N_METAL = 46, N_CRYSTAL = 26;
+
+  const cx = CORE_POS.x, cy = CORE_POS.y;
+  const clearR = 430;
+
+  function farFromCore(x,y,r){ const dx=x-cx, dy=y-cy; return Math.hypot(dx,dy) > clearR + r; }
+
+  // obstacles: rock spires / wreckage
+  let tries=0;
+  while(obstacles.length < N_OBS && tries < 3000){
+    tries++;
+    const x = 120 + rand()*(W-240), y = 120 + rand()*(W-240);
+    if(!farFromCore(x,y,60)) continue;
+    const r = 26 + rand()*66;
+    // avoid overlapping deposits too much later; allow some overlap
+    let ok=true;
+    for(const o of obstacles){ const d=Math.hypot(o.x-x,o.y-y); if(d < o.r+r+18){ ok=false; break; } }
+    if(!ok) continue;
+    const kind = rand()<0.55?"rock":(rand()<0.5?"wreck":"spire");
+    obstacles.push({ x,y,r, hp: 300+r*4, maxHp: 300+r*4, kind, seed: rand()*1000 });
+  }
+
+  // deposits: clustered
+  function scatter(n, kind){
+    const pts=[];
+    let t=0;
+    while(pts.length<n && t<6000){
+      t++;
+      const x=140+rand()*(W-280), y=140+rand()*(W-280);
+      if(!farFromCore(x,y,40)) continue;
+      // keep out of obstacle centers
+      let inside=false;
+      for(const o of obstacles){ if(Math.hypot(o.x-x,o.y-y) < o.r+10){ inside=true; break; } }
+      if(inside) continue;
+      // cluster bonus: prefer near existing of same kind (creates veins)
+      pts.push({ x, y, r: kind==="metal"? 26+rand()*30 : 22+rand()*24, amount: kind==="metal"? 1200+rand()*1800 : 700+rand()*1100, kind, rich: rand()<0.18 });
+    }
+    return pts;
+  }
+  metals.push(...scatter(N_METAL,"metal"));
+  metals.push(...scatter(N_CRYSTAL,"crystal"));
+
+  // guarantee starter deposits near core
+  const starterAngles=[0.3,1.7,3.1,4.4,5.5];
+  for(let i=0;i<5;i++){
+    const a=starterAngles[i]+rand()*0.4;
+    const d= 520+rand()*260;
+    const x=cx+Math.cos(a)*d, y=cy+Math.sin(a)*d;
+    metals.push({x,y,r:34,amount:1600,kind: i===4?"crystal":"metal", rich:false, starter:true});
+  }
+
+  // occupancy grid for build blocking: 0 free, 1 blocked(obstacle)
+  const gw = Math.ceil(W/GRID);
+  const blocked = new Uint8Array(gw*gw);
+  const gidx=(gx,gy)=>gy*gw+gx;
+  for(const o of obstacles){
+    const x0=Math.max(0,Math.floor((o.x-o.r)/GRID)), x1=Math.min(gw-1,Math.floor((o.x+o.r)/GRID));
+    const y0=Math.max(0,Math.floor((o.y-o.r)/GRID)), y1=Math.min(gw-1,Math.floor((o.y+o.r)/GRID));
+    for(let gy=y0;gy<=y1;gy++) for(let gx=x0;gx<=x1;gx++){
+      const wx=gx*GRID+GRID/2, wy=gy*GRID+GRID/2;
+      if(Math.hypot(wx-o.x,wy-o.y) < o.r+6) blocked[gidx(gx,gy)]=1;
+    }
+  }
+
+  return { seed, obstacles, deposits: metals, blocked, gw };
+}
+
+export function depositAt(world, x, y){
+  let best=null, bd=1e9;
+  for(const d of world.deposits){
+    if(d.amount<=0) continue;
+    const dist=Math.hypot(d.x-x,d.y-y);
+    if(dist < d.r+30 && dist<bd){ bd=dist; best=d; }
+  }
+  return best;
+}
+
+// ---- src/audio.js ----
+// Tiny WebAudio synth SFX — no assets
+let ctx=null, master=null, muted=false;
+function ensure(){
+  if(ctx) { if(ctx.state==="suspended") ctx.resume(); return; }
+  try{
+    ctx = new (window.AudioContext||window.webkitAudioContext)();
+    master = ctx.createGain(); master.gain.value=0.28; master.connect(ctx.destination);
+  }catch(e){}
+}
+export function setMuted(m){ muted=m; if(master) master.gain.value = m?0:0.28; }
+export function isMuted(){ return muted; }
+function env(g,t0,a,peak,dur){
+  g.gain.setValueAtTime(0.0001,t0);
+  g.gain.exponentialRampToValueAtTime(Math.max(0.001,peak),t0+a);
+  g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+}
+function osc(type,f0,f1,t0,dur,peak=0.5){
+  if(!ctx||muted) return;
+  const o=ctx.createOscillator(), g=ctx.createGain();
+  o.type=type; o.frequency.setValueAtTime(f0,t0);
+  if(f1&&f1!==f0) o.frequency.exponentialRampToValueAtTime(Math.max(1,f1),t0+dur);
+  env(g,t0,0.005,peak,dur);
+  o.connect(g); g.connect(master); o.start(t0); o.stop(t0+dur+0.05);
+}
+function noise(t0,dur,peak=0.4,lp=3000){
+  if(!ctx||muted) return;
+  const len=Math.max(1,(dur*ctx.sampleRate)|0);
+  const buf=ctx.createBuffer(1,len,ctx.sampleRate);
+  const d=buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
+  const s=ctx.createBufferSource(); s.buffer=buf;
+  const f=ctx.createBiquadFilter(); f.type="lowpass"; f.frequency.value=lp;
+  const g=ctx.createGain(); env(g,t0,0.004,peak,dur);
+  s.connect(f); f.connect(g); g.connect(master); s.start(t0);
+}
+export const sfx = {
+  unlock(){ ensure(); if(!ctx||muted)return; const t=ctx.currentTime; osc("sine",440,880,t,0.25,0.4); osc("sine",660,1320,t+0.08,0.25,0.3); },
+  shoot(){ ensure(); if(!ctx||muted)return; const t=ctx.currentTime; osc("square",880,320,t,0.07,0.12); },
+  pshoot(){ ensure(); if(!ctx||muted)return; const t=ctx.currentTime; osc("sawtooth",1400,500,t,0.06,0.07); },
+  laser(){ ensure(); if(!ctx||muted)return; const t=ctx.currentTime; osc("sawtooth",1800,300,t,0.12,0.08); },
+  boom(big=1){ ensure(); if(!ctx||muted)return; const t=ctx.currentTime; noise(t,0.3*big+0.15,0.5,900); osc("sine",120,30,t,0.35*big,0.6); },
+  hit(){ ensure(); if(!ctx||muted)return; const t=ctx.currentTime; noise(t,0.06,0.15,4000); },
+  build(){ ensure(); if(!ctx||muted)return; const t=ctx.currentTime; osc("triangle",220,440,t,0.15,0.35); osc("triangle",330,660,t+0.06,0.15,0.25); },
+  bad(){ ensure(); if(!ctx||muted)return; const t=ctx.currentTime; osc("square",160,90,t,0.2,0.25); },
+  wave(){ ensure(); if(!ctx||muted)return; const t=ctx.currentTime; osc("sawtooth",110,220,t,0.5,0.3); osc("sawtooth",165,330,t+0.15,0.5,0.25); },
+  pick(){ ensure(); if(!ctx||muted)return; const t=ctx.currentTime; osc("sine",1200,1800,t,0.06,0.12); },
+  research(){ ensure(); if(!ctx||muted)return; const t=ctx.currentTime; osc("sine",520,1040,t,0.3,0.3); },
+  tesla(){ ensure(); if(!ctx||muted)return; const t=ctx.currentTime; noise(t,0.18,0.3,6000); osc("sawtooth",2400,200,t,0.15,0.15); },
+};
+window.addEventListener("pointerdown", ensure, {passive:true});
+window.addEventListener("keydown", ensure);
+
+// ---- src/engine.js ----
+// NEON BASTION simulation engine
+
+let UID = 1;
+
+export class Game {
+  constructor(world, opts={}){
+    this.world = world;
+    this.time = 0;
+    this.over = false; this.won = false;
+    this.paused = false;
+    this.difficulty = opts.difficulty || "normal";
+    this.diffMult = this.difficulty==="easy"?0.7 : this.difficulty==="hard"?1.45 : 1.0;
+    this.seed = world.seed;
+    // campaign mode
+    this.mode = opts.mode || "endless";
+    this.levelIdx = opts.levelIdx ?? -1;
+    this.level = opts.level || null;
+    if(this.mode==="campaign" && this.level){
+      this.diffMult = this.level.diff;
+      this.wavesToWin = this.level.waves;
+    } else {
+      this.wavesToWin = Infinity;
+    }
+
+    const diffBonus = this.difficulty==="easy" ? {metal:150, crystal:50} : this.difficulty==="hard" ? {metal:60, crystal:5} : {metal:110, crystal:25};
+    if(this.level && this.level.bonus){ for(const k in this.level.bonus) diffBonus[k]=(diffBonus[k]||0)+this.level.bonus[k]; }
+    this.res = { metal: diffBonus.metal, crystal: diffBonus.crystal, comp:0, rp:0, energy:60 };
+    this.caps = { metal:600, crystal:250, energy:160 };
+    this.tech = new Set();
+    this.playerUp = { dmg:0, rate:0, hp:0, speed:0, regen:0, multi:0, magnet:0 };
+    this.stats = { kills:0, mined:0, built:0, wavesCleared:0 };
+
+    this.buildings=[]; this.enemies=[]; this.projs=[]; this.parts=[]; this.beams=[]; this.drones=[]; this.pickups=[];
+    this.floaters=[];
+
+    this.wave=0; this.waveState="build"; this.buildT = this.mode==="campaign" ? 30 : 45; this.spawnQueue=[]; this.spawnT=0; this.betweenT=0;
+    this.brownout=1; this.powerProd=0; this.powerUse=0;
+    this.factoryT=0;
+    this.core=null;
+
+    // spatial hash
+    this.hashCell=96;
+    this.hashW=Math.ceil(WORLD_SIZE/this.hashCell);
+    this.eHash=new Map(); this.bHash=new Map();
+
+    this.player = {
+      x: CORE_POS.x+110, y: CORE_POS.y+60, vx:0, vy:0, r:14,
+      hp: PLAYER.hp, maxHp: PLAYER.hp, aim:0, fireCd:0, alive:true, respawnT:0,
+      regenAcc:0, magnetR:130,
+    };
+    this.recalcPlayer();
+
+    this.placeCore();
+    // starter walls ring (broken) + solar + miner handled by UI? auto-place core only; give starter pylon? Keep minimal.
+    this.msg=null; this.msgT=0;
+    this.updatePower(true);
+  }
+
+  // ---------- helpers ----------
+  announce(t, dur=3){ this.msg=t; this.msgT=dur; }
+  hasTech(id){ return this.tech.has(id); }
+  towerDmgMult(){ let m=1; if(this.tech.has("bal"))m*=1.15; if(this.tech.has("over1"))m*=1.15; if(this.tech.has("over2"))m*=1.15; return m; }
+  mineMult(){ let m=1; if(this.tech.has("mining1"))m*=1.3; if(this.tech.has("mining2"))m*=1.3; const refs=this.buildings.filter(b=>b.kind==="refinery").length; m*=Math.pow(1.3,Math.min(3,refs)); return m; }
+  powerGenMult(){ return this.tech.has("qua")?1.25:1; }
+  wallHpMult(){ return this.tech.has("hull1")?1.4:1; }
+
+  costOf(kind){
+    const b=BUILDINGS[kind]; const c={...b.cost};
+    // mild inflation per existing copy (4% each) to discourage spam, capped
+    const n=this.buildings.filter(x=>x.kind===kind).length;
+    const infl=Math.min(2.2, 1+n*0.045);
+    for(const k in c) c[k]=Math.ceil(c[k]*infl);
+    return c;
+  }
+  canAfford(cost){
+    for(const k in cost){ if((this.res[k]??0) < cost[k]) return false; }
+    // caps not relevant for spend
+    return true;
+  }
+  pay(cost){ for(const k in cost) this.res[k]-=cost[k]; }
+
+  sizeOf(kind){ return BUILDINGS[kind].cells*GRID; }
+
+  buildingAt(x,y,pad=0){
+    for(const b of this.buildings){ const h=b.size/2+pad; if(Math.abs(b.x-x)<h && Math.abs(b.y-y)<h) return b; }
+    return null;
+  }
+
+  isBlockedCell(cx,gy){ return this.world.blocked[gy*this.world.gw+cx]===1; }
+
+  canPlace(kind, x, y){
+    const def=BUILDINGS[kind];
+    if(this.over) return {ok:false, why:"Game over"};
+    const s=def.cells*GRID, h=s/2;
+    if(x-h<8||y-h<8||x+h>WORLD_SIZE-8||y+h>WORLD_SIZE-8) return {ok:false, why:"Out of bounds"};
+    // overlap buildings
+    for(const b of this.buildings){ const hb=b.size/2; if(Math.abs(b.x-x)<hb+h-2 && Math.abs(b.y-y)<hb+h-2) return {ok:false, why:"Occupied"}; }
+    // obstacle overlap (circle vs rect approx)
+    for(const o of this.world.obstacles){
+      const nx=Math.max(x-h,Math.min(o.x,x+h)), ny=Math.max(y-h,Math.min(o.y,y+h));
+      if(Math.hypot(nx-o.x,ny-o.y) < o.r-4) return {ok:false, why:"Blocked by wreckage"};
+    }
+    // grid blocked quick check center + corners
+    const pts=[[x,y],[x-h+4,y-h+4],[x+h-4,y-h+4],[x-h+4,y+h-4],[x+h-4,y+h-4]];
+    for(const [px,py] of pts){
+      const gx=Math.floor(px/GRID), gy=Math.floor(py/GRID);
+      if(gx<0||gy<0||gx>=this.world.gw||gy>=this.world.gw) return {ok:false,why:"Out of bounds"};
+      // allow building on blocked only if obstacle check passed? blocked grid is obstacle raster — reject
+      if(this.world.blocked[gy*this.world.gw+gx]===1){
+        // verify it's really an obstacle (not just edge) — already checked circles, but keep strict
+        return {ok:false, why:"Terrain blocked"};
+      }
+    }
+    if(kind==="miner"){
+      const d=depositAt(this.world,x,y);
+      if(!d) return {ok:false, why:"Must be placed on a resource deposit (teal = metal, violet = crystal)"};
+    }
+    // proximity: within 700 of player OR within coverage of existing network
+    const p=this.player;
+    const nearPlayer=Math.hypot(p.x-x,p.y-y)<750;
+    let nearGrid=false;
+    for(const b of this.buildings){ const cov=this.coverageOf(b); if(cov>0 && Math.hypot(b.x-x,b.y-y)<cov+120){ nearGrid=true; break; } }
+    if(this.buildings.length>1 && !nearPlayer && !nearGrid) return {ok:false, why:"Too far — expand power relays or move unit closer"};
+    const cost=this.costOf(kind);
+    if(!this.canAfford(cost)) return {ok:false, why:"Insufficient resources"};
+    if(def.req && !this.tech.has(def.req)) return {ok:false, why:"Requires research: "+def.req};
+    return {ok:true, cost};
+  }
+
+  placeBuilding(kind, x, y, free=false){
+    const chk=this.canPlace(kind,x,y);
+    if(!free && !chk.ok) return chk;
+    const def=BUILDINGS[kind];
+    if(!free){ this.pay(chk.cost); }
+    const s=def.cells*GRID;
+    const b={ id:UID++, kind, x, y, size:s, hp:def.hp*(kind==="wall"||kind==="core"?this.wallHpMult():1), maxHp:def.hp*(kind==="wall"||kind==="core"?this.wallHpMult():1),
+      cool:0, buffer:0, prog:0, flash:0, target:null, slowPulse:0, droneT:0, powered:true, angle:0 };
+    if(kind==="core"){ this.core=b; }
+    this.buildings.push(b);
+    this.stats.built++;
+    this.updatePower(true);
+    this.burst(x,y,def.cat==="def"?"#4de1ff":"#7dff5e",14,160);
+    if(!free) sfx.build();
+    return {ok:true, b};
+  }
+
+  demolish(b){
+    const i=this.buildings.indexOf(b); if(i<0) return;
+    if(b.kind==="core") return;
+    this.buildings.splice(i,1);
+    const c=BUILDINGS[b.kind].cost||{};
+    for(const k in c) this.res[k]=Math.min(this.caps[k]??9999,(this.res[k]??0)+Math.floor(c[k]*0.5));
+    this.burst(b.x,b.y,"#8899aa",12,120);
+    this.updatePower(true);
+  }
+
+  placeCore(){
+    const s=BUILDINGS.core.cells*GRID;
+    const b={id:UID++,kind:"core",x:CORE_POS.x,y:CORE_POS.y,size:s,hp:BUILDINGS.core.hp,maxHp:BUILDINGS.core.hp,cool:0,buffer:0,prog:0,flash:0,powered:true,angle:0};
+    this.buildings.push(b); this.core=b;
+  }
+
+  coverageOf(b){
+    const d=BUILDINGS[b.kind];
+    return d.coverage||0;
+  }
+
+  // ---------- power ----------
+  updatePower(force){
+    let prod=0, use=0, ecap=160;
+    for(const b of this.buildings){
+      const d=BUILDINGS[b.kind];
+      if(d.powerGen) prod+=d.powerGen*this.powerGenMult();
+      if(d.powerUse) use+=d.powerUse;
+      if(d.energyCap) ecap+=d.energyCap;
+    }
+    // core storage handled via caps
+    let mcap=600, ccap=250;
+    for(const b of this.buildings){ if(b.kind==="depot"){ mcap+=600; ccap+=300; } }
+    if(this.core&&this.core.hp>0){ /* core level could add */ }
+    this.caps.metal=mcap; this.caps.crystal=ccap; this.caps.energy=ecap;
+    this.powerProd=prod; this.powerUse=use;
+    this.res.metal=Math.min(this.res.metal,mcap); this.res.crystal=Math.min(this.res.crystal,ccap); this.res.energy=Math.min(this.res.energy,ecap);
+    // coverage powered flags (local)
+    const hubs=this.buildings.filter(b=>this.coverageOf(b)>0);
+    for(const b of this.buildings){
+      const d=BUILDINGS[b.kind];
+      if(this.coverageOf(b)>0 || d.powerGen){ b.powered=true; continue; }
+      let ok=false;
+      for(const h of hubs){ if(Math.hypot(h.x-b.x,h.y-b.y) < this.coverageOf(h)+b.size/2){ ok=true; break; } }
+      // core-adjacent starter: within core coverage anyway since core is hub
+      b.powered=ok;
+      if(!ok && (b.kind==="wall"||b.kind==="found")) b.powered=true; // walls passive
+    }
+  }
+
+  // ---------- research ----------
+  doResearch(id, RESEARCH_TBL){
+    const R=RESEARCH_TBL[id];
+    if(!R||this.tech.has(id)) return false;
+    if(R.req && !this.tech.has(R.req)) return false;
+    for(const k in R.cost){ const need=R.cost[k]; const have=k==="rp"?this.res.rp:this.res[k]; if((have??0)<need) return false; }
+    for(const k in R.cost){ if(k==="rp") this.res.rp-=R.cost[k]; else this.res[k]-=R.cost[k]; }
+    this.tech.add(id);
+    if(id==="hull1"){ for(const b of this.buildings){ if(b.kind==="wall"||b.kind==="core"){ b.maxHp*=1.4; b.hp*=1.4; } } }
+    sfx.research();
+    this.announce(R.name+" researched",3);
+    this.updatePower(true);
+    return true;
+  }
+
+  upgradePlayer(key){
+    const U=PLAYER.upgrades[key];
+    if(!U) return false;
+    const lvl=this.playerUp[key]||0;
+    if(lvl>=U.max) return false;
+    const cost={};
+    for(const k in U.base) cost[k]=Math.ceil(U.base[k]*Math.pow(U.scale,lvl));
+    if(!this.canAfford(cost)) return false;
+    this.pay(cost);
+    this.playerUp[key]=lvl+1;
+    this.recalcPlayer();
+    sfx.research();
+    return true;
+  }
+  playerUpCost(key){
+    const U=PLAYER.upgrades[key]; const lvl=this.playerUp[key]||0;
+    const cost={}; for(const k in U.base) cost[k]=Math.ceil(U.base[k]*Math.pow(U.scale,lvl));
+    return {cost, lvl, max:U.max};
+  }
+  recalcPlayer(){
+    const u=this.playerUp;
+    this.player.maxHp=PLAYER.hp*(1+0.35*(u.hp||0));
+    if(this.player.hp>this.player.maxHp) this.player.hp=this.player.maxHp;
+    this.player.speed=PLAYER.speed*(1+0.08*(u.speed||0));
+    this.player.dmg=PLAYER.dmg*(1+0.25*(u.dmg||0));
+    this.player.rate=PLAYER.rate*(1+0.12*(u.rate||0));
+    this.player.regen=(u.regen||0)*1.2;
+    this.player.shots=1+(u.multi||0);
+    this.player.magnetR=130*(1+0.6*(u.magnet||0));
+  }
+
+  // ---------- waves ----------
+  typeAllowed(t,n){
+    if(this.mode!=="campaign"||!this.level) return true;
+    const L=this.level;
+    if(L.allowed && !L.allowed.includes(t)) return false;
+    const need=(L.unlock&&L.unlock[t])||1;
+    return n>=need;
+  }
+
+  waveComp(n){
+    // returns array of [type,count]
+    const q=[];
+    const diff=this.diffMult;
+    const add=(t,c)=>{ if(c>0 && this.typeAllowed(t,n)) q.push([t,Math.round(c*diff)]); };
+    if(n===1){ add("skitter",24); add("crawler",10); }
+    else if(n===2){ add("skitter",30); add("crawler",16); add("wasp",8); add("spitter",5); }
+    else if(n===3){ add("skitter",28); add("crawler",20); add("spitter",9); add("wasp",12); add("splitter",4); }
+    else if(n===4){ add("splitter",7); add("skitter",28); add("crawler",20); add("spitter",10); add("wasp",14); }
+    else {
+      const s=Math.min(70, 18+n*3.2);
+      add("skitter", s); add("crawler", 12+n*2.2); add("spitter", 5+n*1.1);
+      add("wasp", 7+n*1.1); add("hornet", n>=6? 4+n*0.7:0);
+      add("splitter", 3+n*0.7); add("bruiser", n>=5? (n-3)*0.9:0); add("siege", n>=7? (n-5)*0.6:0);
+      if(n%5===0) add("boss", Math.floor(n/5));
+      if(n>12){ add("bruiser", (n-12)*0.8); add("siege",(n-12)*0.5); }
+    }
+    if(!q.length) q.push(["skitter",Math.round(10*diff)]);
+    return q;
+  }
+
+  startWave(){
+    this.wave++;
+    const comp=this.waveComp(this.wave);
+    // build spawn queue: interleave, assign directions
+    const dirs=this.pickDirs();
+    this.spawnQueue=[];
+    // expand counts into individual spawns shuffled
+    let pool=[];
+    for(const [t,c] of comp) for(let i=0;i<c;i++) pool.push(t);
+    // shuffle
+    for(let i=pool.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [pool[i],pool[j]]=[pool[j],pool[i]]; }
+    // assign spawn points along edges per direction cluster
+    let di=0;
+    for(const t of pool){
+      const dir=dirs[di%dirs.length]; di++;
+      this.spawnQueue.push({type:t, dir});
+    }
+    this.waveState="spawning";
+    this.spawnT=0;
+    if(this.mode==="campaign"&&this.level){
+      const intro=(this.level.intros||[]).find(i=>i.wave===this.wave);
+      if(intro){
+        const E=ENEMIES[intro.type];
+        this.announce("⚠ NEW HOSTILE: "+(E?E.name:intro.type).toUpperCase(),4);
+        this.floater(this.core.x,this.core.y-90,intro.text||"","#ffb14d");
+      } else {
+        this.announce("WAVE "+this.wave+" / "+this.wavesToWin+" INCOMING",3);
+      }
+    } else {
+      this.announce("WAVE "+this.wave+" INCOMING",3);
+    }
+    sfx.wave();
+  }
+
+  pickDirs(){
+    const ndir = this.wave<3?2 : this.wave<6?3:4;
+    const base=Math.random()*Math.PI*2;
+    const dirs=[];
+    for(let i=0;i<ndir;i++) dirs.push(base + i*(Math.PI*2/ndir) + (Math.random()-0.5)*0.5);
+    return dirs;
+  }
+  spawnPos(dir){
+    const W=WORLD_SIZE, m=90;
+    const x=CORE_POS.x+Math.cos(dir)*(W/2-m), y=CORE_POS.y+Math.sin(dir)*(W/2-m);
+    return {x:Math.max(m,Math.min(W-m,x))+(Math.random()-0.5)*160, y:Math.max(m,Math.min(W-m,y))+(Math.random()-0.5)*160};
+  }
+
+  hpScale(){
+    const w=this.wave;
+    return (1 + w*0.22 + w*w*0.016) * this.diffMult;
+  }
+  dmgScale(){ return (1+this.wave*0.055)*Math.sqrt(this.diffMult); }
+
+  spawnEnemy(type, x, y){
+    const E=ENEMIES[type];
+    const hp=E.hp*this.hpScale()*(E.boss? (1+this.wave*0.04):1);
+    this.enemies.push({ id:UID++, type, x, y, vx:0, vy:0, r:E.r, hp, maxHp:hp,
+      speed:E.speed*(0.9+Math.random()*0.2)*(E.boss?1:1+Math.min(0.25,this.wave*0.008)),
+      dmg:E.dmg*this.dmgScale(), range:E.range, cool:Math.random()*1, slowUntil:0, slowF:1, flash:0, wob:Math.random()*10, air:!!E.air });
+  }
+
+  // ---------- combat helpers ----------
+  burst(x,y,color,n=12,speed=160,life=0.6,size=3){
+    for(let i=0;i<n;i++){
+      if(this.parts.length>900) return;
+      const a=Math.random()*Math.PI*2, s=speed*(0.3+Math.random()*0.7);
+      this.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:life*(0.5+Math.random()*0.5),maxLife:life,size:size*(0.6+Math.random()*0.8),color,drag:3,ring:false});
+    }
+  }
+  ring(x,y,color,maxR=70,life=0.4){
+    if(this.parts.length>900) return;
+    this.parts.push({x,y,vx:0,vy:0,life,maxLife:life,size:maxR,color,drag:0,ring:true});
+  }
+  beam(x1,y1,x2,y2,color,width=3,life=0.18){
+    if(this.beams.length>220) this.beams.shift();
+    this.beams.push({x1,y1,x2,y2,color,width,life,maxLife:life});
+  }
+  floater(x,y,text,color="#fff"){
+    if(this.floaters.length>60) this.floaters.shift();
+    this.floaters.push({x,y,text,color,life:1.1});
+  }
+
+  damageBuilding(b, dmg){
+    if(this.over||!b||b.hp<=0) return;
+    b.hp-=dmg; b.flash=0.12;
+    if(b.hp<=0){
+      b.hp=0;
+      const i=this.buildings.indexOf(b); if(i>=0) this.buildings.splice(i,1);
+      this.burst(b.x,b.y,"#ff5a3c",26,260,0.8,4); this.ring(b.x,b.y,"#ff7a3c",90,0.5);
+      this.floater(b.x,b.y-20,"DESTROYED","#ff6b6b");
+      sfx.boom(1.2);
+      if(b.kind==="core"){ this.gameOver(); }
+      this.updatePower(true);
+    }
+  }
+  damageEnemy(e, dmg){
+    if(e.hp<=0) return;
+    e.hp-=dmg; e.flash=0.08;
+    if(e.hp<=0){
+      e.dead=true;
+      const E=ENEMIES[e.type];
+      this.stats.kills++;
+      this.res.metal=Math.min(this.caps.metal,this.res.metal+E.metal);
+      this.res.rp+=E.rp;
+      this.stats.mined+=0;
+      this.burst(e.x,e.y,E.color, e.type==="boss"?60:12, e.type==="boss"?320:200, 0.6, 3);
+      this.ring(e.x,e.y,E.color, e.type==="boss"?160:44, 0.4);
+      if(e.type==="boss"){ sfx.boom(2); this.announce("LEVIATHAN DESTROYED  +"+E.metal+" metal",3); this.shake=14; }
+      // splitter
+      if(E.splits){ for(let i=0;i<E.splitN;i++){ const a=Math.random()*Math.PI*2; this.spawnEnemy(E.splits, e.x+Math.cos(a)*14, e.y+Math.sin(a)*14); const ne=this.enemies[this.enemies.length-1]; ne.hp*=0.7; } }
+      else if(e.type==="splitter"){ for(let i=0;i<3;i++){ const a=Math.random()*Math.PI*2; this.spawnEnemy("skitter", e.x+Math.cos(a)*14, e.y+Math.sin(a)*14);} }
+      // pickups: 30% as orb
+      if(Math.random()<0.5 && this.pickups.length<120){
+        this.pickups.push({x:e.x,y:e.y,vx:(Math.random()-0.5)*120,vy:(Math.random()-0.5)*120,val:Math.ceil(E.metal*0.6),kind:"metal",life:22});
+      }
+      if(Math.random()<0.12) this.pickups.push({x:e.x,y:e.y,vx:0,vy:0,val:8+E.rp,kind:"heal",life:18});
+    }
+  }
+  damagePlayer(dmg){
+    const p=this.player; if(!p.alive||this.over) return;
+    p.hp-=dmg; p.flash=0.15;
+    if(p.hp<=0){ p.hp=0; p.alive=false; p.respawnT=5; this.burst(p.x,p.y,"#4de1ff",40,300,0.9,4); this.ring(p.x,p.y,"#4de1ff",120,0.6); sfx.boom(1.5); this.shake=10; this.announce("UNIT DESTROYED — respawn in 5s",3); }
+  }
+
+  winLevel(){
+    if(this.over) return;
+    this.over=true; this.won=true; this.waveState="won";
+    this.announce("LEVEL CLEARED",4);
+    if(this.mode==="campaign" && this.levelIdx>=0){
+      try{
+        const v=JSON.parse(localStorage.getItem("neonBastionCamp")||"[]");
+        if(!v.includes(this.levelIdx)){ v.push(this.levelIdx); localStorage.setItem("neonBastionCamp",JSON.stringify(v)); }
+      }catch(e){}
+    }
+    sfx.unlock();
+    this.burst(this.core.x,this.core.y,"#7dff5e",60,300,1.0,4);
+    this.ring(this.core.x,this.core.y,"#7dff5e",260,0.8);
+  }
+
+  gameOver(){
+    if(this.over) return;
+    this.over=true; this.won=false;
+    this.burst(this.core.x,this.core.y,"#ffffff",120,420,1.4,5);
+    this.ring(this.core.x,this.core.y,"#ff0044",320,1.2);
+    sfx.boom(2.5);
+    try{ const best=+(localStorage.getItem("neonBastionBest")||0); if(this.wave>best) localStorage.setItem("neonBastionBest",String(this.wave)); }catch(e){}
+  }
+
+  // ---------- spatial hash ----------
+  rebuildHash(){
+    this.eHash.clear(); this.bHash.clear();
+    const c=this.hashCell;
+    for(const e of this.enemies){ if(e.dead) continue; const k=((e.x/c)|0)+((e.y/c)|0)*this.hashW; let a=this.eHash.get(k); if(!a){a=[];this.eHash.set(k,a);} a.push(e); }
+    for(const b of this.buildings){ const k=((b.x/c)|0)+((b.y/c)|0)*this.hashW; let a=this.bHash.get(k); if(!a){a=[];this.bHash.set(k,a);} a.push(b); }
+  }
+  forEachEnemyNear(x,y,r,fn){
+    const c=this.hashCell, hw=this.hashW;
+    const x0=Math.max(0,((x-r)/c)|0), x1=Math.min(hw-1,((x+r)/c)|0);
+    const y0=Math.max(0,((y-r)/c)|0), y1=Math.min(hw-1,((y+r)/c)|0);
+    for(let gy=y0;gy<=y1;gy++) for(let gx=x0;gx<=x1;gx++){
+      const a=this.eHash.get(gx+gy*hw); if(!a) continue;
+      for(const e of a){ if(e.dead) continue; const dx=e.x-x, dy=e.y-y; if(dx*dx+dy*dy<(r+e.r)*(r+e.r)) if(fn(e)==="break") return; }
+    }
+  }
+  nearestBuilding(x,y,maxR,filter){
+    let best=null,bd=maxR*maxR;
+    const c=this.hashCell,hw=this.hashW;
+    const x0=Math.max(0,((x-maxR)/c)|0),x1=Math.min(hw-1,((x+maxR)/c)|0);
+    const y0=Math.max(0,((y-maxR)/c)|0),y1=Math.min(hw-1,((y+maxR)/c)|0);
+    for(let gy=y0;gy<=y1;gy++) for(let gx=x0;gx<=x1;gx++){
+      const a=this.bHash.get(gx+gy*hw); if(!a) continue;
+      for(const b of a){ if(filter&&!filter(b)) continue; const dx=b.x-x,dy=b.y-y,d=dx*dx+dy*dy; if(d<bd){bd=d;best=b;} }
+    }
+    // fallback full scan if hash missed due to large building? hash cell 96, buildings up to 128 — center cell covers; ok
+    return best;
+  }
+
+  nearestEnemy(x,y,range,airOk,groundOk){
+    let best=null,bd=range*range;
+    const c=this.hashCell,hw=this.hashW;
+    const x0=Math.max(0,((x-range)/c)|0),x1=Math.min(hw-1,((x+range)/c)|0);
+    const y0=Math.max(0,((y-range)/c)|0),y1=Math.min(hw-1,((y+range)/c)|0);
+    for(let gy=y0;gy<=y1;gy++) for(let gx=x0;gx<=x1;gx++){
+      const a=this.eHash.get(gx+gy*hw); if(!a) continue;
+      for(const e of a){
+        if(e.dead) continue;
+        if(e.air && !airOk) continue;
+        if(!e.air && !groundOk) continue;
+        const dx=e.x-x,dy=e.y-y,d=dx*dx+dy*dy;
+        if(d<bd){bd=d;best=e;}
+      }
+    }
+    return best;
+  }
+
+  // ---------- main update ----------
+  update(dt, input){
+    if(this.paused||this.over) { this.updateFx(dt); return; }
+    dt=Math.min(dt,0.05);
+    this.time+=dt;
+    if(this.msgT>0) this.msgT-=dt;
+    this.shake=Math.max(0,(this.shake||0)-dt*30);
+
+    // wave state machine
+    if(this.waveState==="build"){
+      this.buildT-=dt;
+      if(this.buildT<=0) this.startWave();
+    } else if(this.waveState==="spawning"){
+      this.spawnT-=dt;
+      const interval=Math.max(0.03, 0.34 - this.wave*0.015);
+      if(this.spawnT<=0 && this.spawnQueue.length){
+        this.spawnT=interval;
+        // spawn batch scaling with wave
+        const batch=Math.min(16, 2+((this.wave/2)|0));
+        for(let i=0;i<batch && this.spawnQueue.length;i++){
+          const s=this.spawnQueue.shift();
+          const p=this.spawnPos(s.dir);
+          this.spawnEnemy(s.type,p.x,p.y);
+        }
+      }
+      if(!this.spawnQueue.length) this.waveState="active";
+    } else if(this.waveState==="active"){
+      if(!this.enemies.length){ this.waveState="build"; this.stats.wavesCleared++; this.buildT=WAVE_BASE_TIME*Math.max(0.55,1-this.wave*0.02); this.onWaveClear(); }
+    }
+
+    this.rebuildHash();
+    this.updatePlayer(dt,input);
+    this.updateEconomy(dt);
+    this.updateTowers(dt);
+    this.updateEnemies(dt);
+    this.updateProjs(dt);
+    this.updateDrones(dt);
+    this.updatePickups(dt);
+    this.updateFx(dt);
+
+    // power periodic
+    this.powT=(this.powT||0)-dt;
+    if(this.powT<=0){ this.powT=0.5; this.updatePower(); this.updateEnergy(0.5); }
+
+    // cull dead
+    if(this.enemies.length){ this.enemies=this.enemies.filter(e=>!e.dead); }
+  }
+
+  onWaveClear(){
+    if(this.mode==="campaign" && this.wave>=this.wavesToWin){ this.winLevel(); return; }
+    const bonusM=40+this.wave*12, bonusR=12+this.wave*3;
+    this.res.metal=Math.min(this.caps.metal,this.res.metal+bonusM);
+    this.res.crystal=Math.min(this.caps.crystal,this.res.crystal+Math.floor(bonusM*0.3));
+    this.res.rp+=bonusR;
+    this.announce("WAVE "+this.wave+" CLEARED  +"+bonusM+" metal  +"+bonusR+" RP",3);
+    sfx.unlock();
+  }
+
+  updateEnergy(dt){
+    // called every 0.5s with dt~0.5
+    const net=this.powerProd-this.powerUse;
+    this.res.energy=Math.max(0,Math.min(this.caps.energy,this.res.energy+net*dt));
+    if(this.powerUse<=0) this.brownout=1;
+    else if(net>=0) this.brownout=1;
+    else {
+      if(this.res.energy>0) this.brownout=1; // discharging
+      else this.brownout=Math.max(0.3,this.powerProd/Math.max(1,this.powerUse));
+    }
+  }
+
+  updateEconomy(dt){
+    const mm=this.mineMult();
+    // mining
+    for(const b of this.buildings){
+      if(b.kind!=="miner"||!b.powered&&Math.random()<0.5) continue;
+      const eff=(b.powered?1:0.3)*this.brownout;
+      if(eff<=0.01) continue;
+      // find deposit under center
+      let dep=b._dep;
+      if(!dep||dep.amount<=0) { dep=depositAt(this.world,b.x,b.y); b._dep=dep; }
+      if(!dep) continue;
+      const rate=BUILDINGS.miner.mineRate*mm*eff*(dep.rich?1.6:1)*(dep.kind==="crystal"?0.55:1);
+      const got=Math.min(rate*dt, dep.amount);
+      dep.amount-=got;
+      // 55% direct, 45% to buffer for drones
+      const direct=got*0.55, toBuf=got-got*0.55;
+      if(dep.kind==="metal"){ this.res.metal=Math.min(this.caps.metal,this.res.metal+direct); }
+      else { this.res.crystal=Math.min(this.caps.crystal,this.res.crystal+direct); }
+      b.buffer=Math.min(80,b.buffer+toBuf);
+      b._lastKind=dep.kind;
+      this.stats.mined+=got;
+      if(dep.amount<=0){ b._dep=null; }
+    }
+    // lab
+    let labs=0;
+    for(const b of this.buildings) if(b.kind==="lab"&&(b.powered)) labs++;
+    if(labs) this.res.rp+=1.2*labs*this.brownout*dt;
+    // factory
+    for(const b of this.buildings){
+      if(b.kind!=="factory") continue;
+      if(!b.powered||this.brownout<0.5) continue;
+      if(this.res.comp>=999) continue;
+      if(b.prog<=0){ if(this.res.metal>=12){ this.res.metal-=12; b.prog=0.0001; } else continue; }
+      b.prog+=dt/6;
+      if(b.prog>=1){ b.prog=0; this.res.comp=Math.min(999,this.res.comp+1); this.floater(b.x,b.y-50,"+1 COMP","#7dff5e"); }
+    }
+    // repair bays
+    for(const b of this.buildings){
+      if(b.kind!=="repair"||!b.powered) continue;
+      const R=BUILDINGS.repair.repairRange;
+      let healed=false;
+      for(const o of this.buildings){
+        if(o.hp>=o.maxHp||o===b) continue;
+        const d=Math.hypot(o.x-b.x,o.y-b.y);
+        if(d<R){ o.hp=Math.min(o.maxHp,o.hp+BUILDINGS.repair.repair*this.brownout*dt); healed=true; }
+      }
+      if(healed && Math.random()<dt*4) this.beam(b.x,b.y,b.x+(Math.random()-0.5)*R,b.y+(Math.random()-0.5)*R,"#7dff5e",2,0.2);
+    }
+    // player regen
+    const p=this.player;
+    if(p.alive && p.regen>0 && p.hp<p.maxHp){ p.hp=Math.min(p.maxHp,p.hp+p.regen*dt); }
+    // player auto-repair aura (costs metal)
+    if(p.alive){
+      const nb=this.nearestBuilding(p.x,p.y,200,bb=>bb.hp<bb.maxHp*0.999&&bb.kind!=="core"||(bb.kind==="core"&&bb.hp<bb.maxHp));
+      // cheaper: scan via hash already; use nearestBuilding
+      if(nb && this.res.metal>1){
+        const need=nb.maxHp-nb.hp, rate=Math.min(25*dt,need);
+        const cost=rate*0.05;
+        if(this.res.metal>=cost){ this.res.metal-=cost; nb.hp+=rate; if(Math.random()<dt*6) this.parts.push({x:nb.x+(Math.random()-0.5)*nb.size,y:nb.y+(Math.random()-0.5)*nb.size,vx:0,vy:-20,life:0.4,maxLife:0.4,size:2.5,color:"#7dff5e",drag:1,ring:false}); }
+      }
+    }
+  }
+
+  updatePlayer(dt,input){
+    const p=this.player;
+    if(!p.alive){ p.respawnT-=dt; if(p.respawnT<=0){ p.alive=true; p.hp=p.maxHp; p.x=this.core.x+90; p.y=this.core.y+60; p.vx=p.vy=0; this.burst(p.x,p.y,"#4de1ff",20,200,0.6,3);} return; }
+    let mx=0,my=0;
+    if(input.left)mx-=1; if(input.right)mx+=1; if(input.up)my-=1; if(input.down)my+=1;
+    const l=Math.hypot(mx,my)||1; mx/=l; my/=l;
+    const acc=1400;
+    p.vx+=mx*acc*dt; p.vy+=my*acc*dt;
+    const fr=Math.pow(0.0015,dt); // friction
+    if(!mx) p.vx*=Math.pow(0.0005,dt); else p.vx*=Math.pow(0.01,dt);
+    if(!my) p.vy*=Math.pow(0.0005,dt);
+    const sp=Math.hypot(p.vx,p.vy), max=p.speed;
+    if(sp>max){ p.vx*=max/sp; p.vy*=max/sp; }
+    p.x=Math.max(20,Math.min(WORLD_SIZE-20,p.x+p.vx*dt));
+    p.y=Math.max(20,Math.min(WORLD_SIZE-20,p.y+p.vy*dt));
+    // obstacle pushout
+    for(const o of this.world.obstacles){
+      const dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy);
+      if(d<o.r+p.r&&d>0.01){ p.x=o.x+dx/d*(o.r+p.r); p.y=o.y+dy/d*(o.r+p.r); }
+    }
+    // aim
+    p.aim=Math.atan2(input.mwy-p.y,input.mwx-p.x);
+    p.fireCd-=dt;
+    if(input.fire && p.fireCd<=0){
+      const interval=1/p.rate;
+      p.fireCd=interval;
+      const n=p.shots;
+      for(let i=0;i<n;i++){
+        const spread=(n>1)? (i-(n-1)/2)*0.11 : (Math.random()-0.5)*0.03;
+        const a=p.aim+spread;
+        this.projs.push({x:p.x+Math.cos(a)*20,y:p.y+Math.sin(a)*20,vx:Math.cos(a)*p.bulletSpeed+ p.vx*0.4,vy:Math.sin(a)*p.bulletSpeed+p.vy*0.4,
+          dmg:p.dmg,r:4,life:p.range/p.bulletSpeed,splash:0,airOk:true,groundOk:true,kind:"bullet",color:"#4de1ff",fromPlayer:true});
+      }
+      p.vx-=Math.cos(p.aim)*14; p.vy-=Math.sin(p.aim)*14;
+      this.parts.push({x:p.x+Math.cos(p.aim)*24,y:p.y+Math.sin(p.aim)*24,vx:Math.cos(p.aim)*120,vy:Math.sin(p.aim)*120,life:0.12,maxLife:0.12,size:5,color:"#bff6ff",drag:2,ring:false});
+      if(Math.random()<0.5) sfx.shoot();
+    }
+    p.flash=Math.max(0,(p.flash||0)-dt);
+  }
+
+  updateTowers(dt){
+    const dmgM=this.towerDmgMult();
+    for(const b of this.buildings){
+      b.cool-=dt; b.flash=Math.max(0,b.flash-dt);
+      const def=BUILDINGS[b.kind];
+      if(!def.range) continue;
+      const eff=(b.powered?1:0.25)*this.brownout;
+      if(eff<0.15) continue;
+      const range=def.range;
+      const airOk = (b.kind==="cannon"||b.kind==="arty") ? false : true;
+      const groundOk = def.airOnly ? false : true;
+      const needAir = def.airOnly;
+      // acquire (cache target briefly)
+      let tgt=b.target;
+      if(!tgt||tgt.dead||tgt.hp<=0||Math.hypot(tgt.x-b.x,tgt.y-b.y)>range+30||(tgt.air&&!airOk)||(!tgt.air&&!groundOk)){
+        tgt=this.nearestEnemy(b.x,b.y,range,airOk,groundOk);
+        // airOnly towers prefer air; ground towers already filter
+        b.target=tgt;
+      }
+      if(!tgt) continue;
+      if(needAir && !tgt.air){
+        // allow ground at 25% — check if any air nearby first
+        const air=this.nearestEnemy(b.x,b.y,range,true,false);
+        if(air){ b.target=air; tgt=air; } // else keep ground at reduced
+      }
+      const dist=Math.hypot(tgt.x-b.x,tgt.y-b.y);
+      if(def.minRange&&dist<def.minRange) continue;
+      b.angle=Math.atan2(tgt.y-b.y,tgt.x-b.x);
+      if(b.cool>0) continue;
+      const interval=(1/def.rate)/Math.max(0.3,eff);
+      // fire
+      if(b.kind==="laser"){
+        b.cool=interval;
+        const d=def.dmg*dmgM*eff*(tgt.air?0.7:1);
+        this.damageEnemy(tgt,d);
+        this.beam(b.x,b.y,tgt.x,tgt.y, tgt.air?"#66e0ff":"#ff4d5e",3.5,0.24);
+        this.burst(tgt.x,tgt.y,"#ff6b81",3,120,0.3,2);
+        if(Math.random()<0.3) sfx.laser();
+      } else if(b.kind==="cryo"){
+        b.cool=interval;
+        tgt.slowUntil=this.time+2.2; tgt.slowF=Math.min(tgt.slowF||1,def.slow);
+        this.damageEnemy(tgt,def.dmg*dmgM);
+        this.beam(b.x,b.y,tgt.x,tgt.y,"#9be8ff",8,0.3);
+        this.burst(tgt.x,tgt.y,"#bff3ff",4,60,0.5,3);
+      } else if(b.kind==="tesla"){
+        b.cool=interval;
+        // chain
+        let cur=tgt, hitSet=new Set(), px=b.x, py=b.y;
+        const dmg=def.dmg*dmgM*eff;
+        for(let i=0;i<def.chains;i++){
+          if(!cur||cur.dead) break;
+          hitSet.add(cur);
+          this.damageEnemy(cur, dmg*(i===0?1:0.75));
+          this.beam(px,py,cur.x,cur.y,"#c07dff",3,0.28);
+          this.burst(cur.x,cur.y,"#c07dff",5,160,0.4,2.5);
+          px=cur.x; py=cur.y;
+          // next nearest unhit within 220
+          let best=null,bd=220*220;
+          const c=this.hashCell,hw=this.hashW;
+          const x0=Math.max(0,((px-220)/c)|0),x1=Math.min(hw-1,((px+220)/c)|0);
+          const y0=Math.max(0,((py-220)/c)|0),y1=Math.min(hw-1,((py+220)/c)|0);
+          for(let gy=y0;gy<=y1;gy++)for(let gx=x0;gx<=x1;gx++){const a=this.eHash.get(gx+gy*hw); if(!a)continue; for(const e of a){ if(e.dead||hitSet.has(e))continue; const dx=e.x-px,dy=e.y-py,d=dx*dx+dy*dy; if(d<bd){bd=d;best=e;}}}
+          cur=best;
+        }
+        sfx.tesla();
+      } else if(b.kind==="minigun"){
+        b.cool=interval;
+        const a=Math.atan2(tgt.y-b.y,tgt.x-b.x)+(Math.random()-0.5)*0.09;
+        const sp=750;
+        this.projs.push({x:b.x,y:b.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,dmg:def.dmg*dmgM*eff*(tgt.air?0.5:1),r:3.5,life:range/sp,splash:0,airOk:true,groundOk:true,kind:"tracer",color:"#ffe14d",fromPlayer:false});
+        if(Math.random()<0.4) sfx.pshoot();
+      } else if(b.kind==="cannon"){
+        b.cool=interval;
+        const a=Math.atan2(tgt.y-b.y,tgt.x-b.x);
+        const sp=420;
+        this.burst(b.x+Math.cos(a)*22,b.y+Math.sin(a)*22,"#ffb14d",5,160,0.25,3);
+        this.projs.push({x:b.x,y:b.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,dmg:def.dmg*dmgM*eff,r:6,life:range/sp+0.3,splash:def.splash,airOk:false,groundOk:true,kind:"shell",color:"#ff9f1c",fromPlayer:false});
+        sfx.hit();
+      } else if(b.kind==="arty"){
+        b.cool=interval;
+        this.burst(b.x,b.y,"#ff7a3c",8,200,0.3,3.5);
+        // lobbed: direct damage on arrival via splash
+        const tx=tgt.x+(Math.random()-0.5)*40, ty=tgt.y+(Math.random()-0.5)*40;
+        const t=dist/520+0.4;
+        this.projs.push({x:b.x,y:b.y,sx:b.x,sy:b.y,tx,ty,t,age:0,dmg:def.dmg*dmgM*eff,r:7,life:t+0.2,splash:def.splash,airOk:false,groundOk:true,kind:"artyshell",color:"#ff5a3c",fromPlayer:false,arc:true});
+        sfx.boom(0.5);
+      } else if(b.kind==="aa"){
+        b.cool=interval;
+        const a=Math.atan2(tgt.y-b.y,tgt.x-b.x)+(Math.random()-0.5)*0.15;
+        const sp=620;
+        const mult=tgt.air?3:0.4;
+        this.projs.push({x:b.x,y:b.y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,dmg:def.dmg*dmgM*eff*mult,r:5,life:range/sp+0.3,splash:30,airOk:true,groundOk:true,kind:"missile",color:"#4de1ff",fromPlayer:false,homing:tgt});
+        if(Math.random()<0.5) sfx.pshoot();
+      }
+    }
+  }
+
+  updateEnemies(dt){
+    const p=this.player;
+    for(const e of this.enemies){
+      if(e.dead) continue;
+      e.cool-=dt; e.flash=Math.max(0,e.flash-dt); e.wob+=dt*6;
+      const E=ENEMIES[e.type];
+      let slowM=1;
+      if(this.time<e.slowUntil) slowM=e.slowF||0.5;
+      const sp=e.speed*slowM;
+      // targeting
+      let tx=this.core.x, ty=this.core.y, tgtB=null, tgtP=false;
+      if(e.air){
+        // flying: nearest of player/tower/core
+        const nb=this.nearestBuilding(e.x,e.y,420,bb=>true);
+        const dp=p.alive?Math.hypot(p.x-e.x,p.y-e.y):1e9;
+        const db=nb?Math.hypot(nb.x-e.x,nb.y-e.y):1e9;
+        const dc=Math.hypot(this.core.x-e.x,this.core.y-e.y);
+        if(E.ranged){
+          // hornet: strafe + shoot
+          if(dp<db&&dp<dc){ tx=p.x; ty=p.y; tgtP=dp<E.range; }
+          else if(db<dc){ tgtB=nb; tx=nb.x; ty=nb.y; }
+          else { tx=this.core.x; ty=this.core.y; }
+        } else {
+          if(dp<260){ tx=p.x; ty=p.y; tgtP=dp<e.range+8; }
+          else if(nb&&db<300){ tgtB=nb; tx=nb.x; ty=nb.y; }
+        }
+      } else {
+        if(E.siegeBuilding){
+          // bombard: attack nearest building from range
+          const nb=this.nearestBuilding(e.x,e.y,700,bb=>true);
+          if(nb){ const d=Math.hypot(nb.x-e.x,nb.y-e.y); if(d<E.range){ tgtB=nb; tx=nb.x; ty=nb.y; } else { tx=nb.x; ty=nb.y; } }
+        } else if(E.ranged){
+          const nb=this.nearestBuilding(e.x,e.y,420,bb=>true);
+          const dp=p.alive?Math.hypot(p.x-e.x,p.y-e.y):1e9;
+          const db=nb?Math.hypot(nb.x-e.x,nb.y-e.y):1e9;
+          if(dp<300||db<300){
+            if(dp<db){ tx=p.x; ty=p.y; tgtP=dp<E.range; } else { tgtB=nb; tx=nb.x; ty=nb.y; }
+          }
+        } else {
+          // melee: check blocker in front + nearby player/tower
+          const dp=p.alive?Math.hypot(p.x-e.x,p.y-e.y):1e9;
+          if(dp<120){ tx=p.x; ty=p.y; tgtP=dp<e.range+e.r; }
+          else {
+            const nb=this.nearestBuilding(e.x,e.y,e.r+64,bb=>!bb.air);
+            if(nb){ tgtB=nb; tx=nb.x; ty=nb.y; }
+            else {
+              // player aggro radius
+              if(dp<280){ tx=p.x; ty=p.y; }
+            }
+          }
+        }
+      }
+      const dx=tx-e.x, dy=ty-e.y, d=Math.hypot(dx,dy)||1;
+      let wantAttack=false;
+      if(tgtB){
+        const rr=e.range + tgtB.size/2;
+        if(d<rr) wantAttack=true;
+      } else if(tgtP){
+        wantAttack=true;
+      } else if(!e.air && d < e.range+30 && (tx===this.core.x)){
+        // reached core building
+        const cb=this.core; const rr=e.range+cb.size/2;
+        if(d<rr){ tgtB=cb; wantAttack=true; }
+      } else if(e.air && d< e.range+40 && tx===this.core.x){
+        tgtB=this.core; wantAttack=d<e.range+this.core.size/2;
+      }
+
+      if(wantAttack){
+        // attack cooldown
+        if(e.cool<=0){
+          e.cool = E.ranged? 1.6 : 1.0;
+          if(E.ranged){
+            const a=Math.atan2(ty-e.y,tx-e.x);
+            const sp2=340;
+            this.projs.push({x:e.x,y:e.y,vx:Math.cos(a)*sp2,vy:Math.sin(a)*sp2,dmg:e.dmg,r:5,life:E.range/sp2+0.4,splash:0,airOk:false,groundOk:true,kind:"espit",color:E.color,fromEnemy:true,hitPlayer:true,hitBuilding:true});
+          } else {
+            if(tgtB) this.damageBuilding(tgtB,e.dmg);
+            else if(tgtP) this.damagePlayer(e.dmg);
+            this.burst(e.x+dx/d*16,e.y+dy/d*16,"#ffffff",4,120,0.3,2);
+          }
+          // boss spawns
+          if(e.type==="boss" && Math.random()<0.35){
+            for(let i=0;i<3;i++){ const a=Math.random()*Math.PI*2; this.spawnEnemy(Math.random()<0.5?"skitter":"wasp", e.x+Math.cos(a)*40, e.y+Math.sin(a)*40); }
+          }
+        }
+      } else {
+        // move
+        let mx=dx/d, my=dy/d;
+        // cheap separation: push away from overlapping neighbors in same hash cell
+        {
+          const c=this.hashCell, hw=this.hashW;
+          const gx=Math.max(0,Math.min(hw-1,((e.x/c)|0))), gy=Math.max(0,Math.min(hw-1,((e.y/c)|0)));
+          const a=this.eHash.get(gx+gy*hw);
+          if(a&&a.length>1){
+            let sx=0, sy=0, n=0;
+            for(let k=0;k<a.length&&n<5;k++){ const o=a[k]; if(o===e||o.dead) continue; const ox=e.x-o.x, oy=e.y-o.y, od2=ox*ox+oy*oy; if(od2<900&&od2>0.01){ const od=Math.sqrt(od2); sx+=ox/od*(30-od)/30; sy+=oy/od*(30-od)/30; n++; } }
+            if(n){ mx+=sx*0.7; my+=sy*0.7; const l=Math.hypot(mx,my)||1; mx/=l; my/=l; }
+          }
+        }
+        // obstacle avoidance (ground only)
+        if(!e.air){
+          // steer around obstacles
+          for(const o of this.world.obstacles){
+            const ox=e.x-o.x, oy=e.y-o.y, od=Math.hypot(ox,oy);
+            if(od<o.r+40&&od>1){ const push=(o.r+40-od)/40; const px=ox/od, py=oy/od; mx+=px*push*1.6; my+=py*push*1.6; }
+          }
+          // wall/building avoidance handled by attacking; add slight tangent to slide around
+          if(tgtB==null){
+            const nb=this.nearestBuilding(e.x+mx*60,e.y+my*60,70,null);
+            if(nb){ const side=(e.id%2===0)?1:-1; const tx2=-my*side, ty2=mx*side; mx=mx*0.4+tx2*0.6; my=my*0.4+ty2*0.6; const l=Math.hypot(mx,my)||1; mx/=l; my/=l; }
+          }
+        }
+        e.vx=mx*sp; e.vy=my*sp;
+        e.x+=e.vx*dt; e.y+=e.vy*dt;
+        e.x=Math.max(10,Math.min(WORLD_SIZE-10,e.x)); e.y=Math.max(10,Math.min(WORLD_SIZE-10,e.y));
+        if(!e.air){
+          for(const o of this.world.obstacles){
+            const ox=e.x-o.x,oy=e.y-o.y,od=Math.hypot(ox,oy);
+            if(od<o.r+e.r&&od>0.01){ e.x=o.x+ox/od*(o.r+e.r); e.y=o.y+oy/od*(o.r+e.r); }
+          }
+        }
+      }
+    }
+  }
+
+  updateProjs(dt){
+    const arr=this.projs;
+    for(let i=arr.length-1;i>=0;i--){
+      const pr=arr[i];
+      pr.life-=dt;
+      if(pr.life<=0){ 
+        if(pr.splash) this.explode(pr.x,pr.y,pr.dmg,pr.splash,pr.fromEnemy,pr.fromPlayer);
+        arr.splice(i,1); continue;
+      }
+      if(pr.arc){
+        pr.age+=dt;
+        const k=Math.min(1,pr.age/pr.t);
+        pr.x=pr.sx+(pr.tx-pr.sx)*k; pr.y=pr.sy+(pr.ty-pr.sy)*k;
+        if(k>=1){ this.explode(pr.x,pr.y,pr.dmg,pr.splash,false,false); this.burst(pr.x,pr.y,"#ff7a3c",16,220,0.6,3); this.ring(pr.x,pr.y,"#ff9f1c",pr.splash,0.4); sfx.boom(0.8); arr.splice(i,1); continue; }
+      } else {
+        if(pr.homing && !pr.homing.dead && pr.homing.hp>0){
+          const a=Math.atan2(pr.homing.y-pr.y,pr.homing.x-pr.x);
+          const cur=Math.atan2(pr.vy,pr.vx);
+          let da=((a-cur+Math.PI*3)%(Math.PI*2))-Math.PI;
+          const na=cur+Math.max(-3*dt,Math.min(3*dt,da));
+          const s=Math.hypot(pr.vx,pr.vy);
+          pr.vx=Math.cos(na)*s; pr.vy=Math.sin(na)*s;
+        }
+        pr.x+=pr.vx*dt; pr.y+=pr.vy*dt;
+        // trail
+        if((pr.kind==="missile"||pr.kind==="shell")&&Math.random()<0.5) this.parts.push({x:pr.x,y:pr.y,vx:0,vy:0,life:0.3,maxLife:0.3,size:3,color:pr.color,drag:1,ring:false});
+      }
+      // collide
+      if(pr.fromEnemy){
+        // hits player + buildings
+        const p=this.player;
+        if(p.alive && Math.hypot(p.x-pr.x,p.y-pr.y)<p.r+pr.r){ this.damagePlayer(pr.dmg); this.burst(pr.x,pr.y,pr.color,6,140,0.4,2); arr.splice(i,1); continue; }
+        const b=this.nearestBuilding(pr.x,pr.y,40,null);
+        if(b && Math.abs(b.x-pr.x)<b.size/2+pr.r && Math.abs(b.y-pr.y)<b.size/2+pr.r){ this.damageBuilding(b,pr.dmg); this.burst(pr.x,pr.y,pr.color,6,140,0.4,2); arr.splice(i,1); continue; }
+      } else {
+        // friendly: hits enemies
+        let hit=null;
+        this.forEachEnemyNear(pr.x,pr.y,26,(e)=>{
+          if(!pr.airOk&&e.air) return; if(!pr.groundOk&&!e.air) return;
+          const dx=e.x-pr.x,dy=e.y-pr.y;
+          if(dx*dx+dy*dy<(e.r+pr.r)*(e.r+pr.r)){ hit=e; return "break"; }
+        });
+        if(hit){
+          if(pr.splash){ this.explode(pr.x,pr.y,pr.dmg,pr.splash,false,pr.fromPlayer); arr.splice(i,1); continue; }
+          this.damageEnemy(hit,pr.dmg);
+          this.burst(pr.x,pr.y,pr.color,3,100,0.25,2);
+          arr.splice(i,1); continue;
+        }
+      }
+    }
+  }
+  explode(x,y,dmg,radius,fromEnemy,fromPlayer){
+    this.burst(x,y,"#ff9f1c",18,260,0.6,3.5); this.burst(x,y,"#ff4d5e",10,180,0.5,3); this.ring(x,y,"#ffb14d",radius,0.45);
+    this.shake=Math.min(12,(this.shake||0)+3);
+    if(fromEnemy){
+      const p=this.player;
+      if(p.alive&&Math.hypot(p.x-x,p.y-y)<radius) this.damagePlayer(dmg*0.7);
+      for(const b of this.buildings){ if(Math.hypot(b.x-x,b.y-y)<radius+b.size/2) this.damageBuilding(b,dmg); }
+    } else {
+      this.forEachEnemyNear(x,y,radius,(e)=>{ if(e.air) return; const d=Math.hypot(e.x-x,e.y-y); const fall=1-Math.min(0.7,d/(radius+1)*0.7); this.damageEnemy(e,dmg*fall); });
+      // small shake + sound throttled
+      if(Math.random()<0.4) sfx.boom(0.6);
+    }
+  }
+
+  updateDrones(dt){
+    // ensure drone count
+    let want=0;
+    for(const b of this.buildings) if(b.kind==="dronebay"&&b.powered) want+=BUILDINGS.dronebay.drones;
+    want=Math.min(24,want);
+    // spawn
+    const bays=this.buildings.filter(b=>b.kind==="dronebay");
+    while(this.drones.length<want && bays.length){
+      const bay=bays[(Math.random()*bays.length)|0];
+      this.drones.push({x:bay.x,y:bay.y,tx:bay.x,ty:bay.y,state:"idle",load:0,loadKind:"metal",t:Math.random()*2,home:bay});
+    }
+    if(this.drones.length>want) this.drones.length=want;
+    // update
+    for(const d of this.drones){
+      d.t-=dt;
+      const sp=260;
+      if(d.state==="idle"){
+        if(d.t<=0){
+          // find miner with buffer
+          let best=null,bb=0;
+          for(const b of this.buildings){ if(b.kind==="miner"&&b.buffer>12){ const dd=Math.hypot(b.x-d.x,b.y-d.y); if(!best||b.buffer>bb){best=b;bb=b.buffer;} } }
+          if(best){ d.state="toMiner"; d.target=best; }
+          else d.t=1+Math.random();
+        }
+      } else if(d.state==="toMiner"){
+        const b=d.target;
+        if(!b||b.hp<=0){ d.state="idle"; d.t=0.5; continue; }
+        const dx=b.x-d.x,dy=b.y-d.y,dd=Math.hypot(dx,dy)||1;
+        d.x+=dx/dd*sp*dt; d.y+=dy/dd*sp*dt;
+        if(dd<26){ const take=Math.min(25,b.buffer); b.buffer-=take; d.load=take; d.loadKind=b._lastKind||"metal"; d.state="toBase"; 
+          // choose depot/core nearest
+          let best=this.core,bd=1e18;
+          for(const o of this.buildings){ if(o.kind==="depot"||o.kind==="core"){ const dd2=Math.hypot(o.x-b.x,o.y-b.y); if(dd2<bd){bd=dd2;best=o;} } }
+          d.dest=best;
+        }
+      } else if(d.state==="toBase"){
+        const B=d.dest;
+        if(!B||B.hp<=0){ d.state="idle"; continue; }
+        const dx=B.x-d.x,dy=B.y-d.y,dd=Math.hypot(dx,dy)||1;
+        d.x+=dx/dd*sp*dt; d.y+=dy/dd*sp*dt;
+        if(dd<30){
+          if(d.loadKind==="metal") this.res.metal=Math.min(this.caps.metal,this.res.metal+d.load);
+          else this.res.crystal=Math.min(this.caps.crystal,this.res.crystal+d.load);
+          d.load=0; d.state="idle"; d.t=0.3+Math.random()*0.5;
+          if(Math.random()<0.3) sfx.pick();
+        }
+      }
+    }
+  }
+
+  updatePickups(dt){
+    const p=this.player;
+    for(let i=this.pickups.length-1;i>=0;i--){
+      const o=this.pickups[i];
+      o.life-=dt;
+      if(o.life<=0){ this.pickups.splice(i,1); continue; }
+      o.x+=o.vx*dt; o.y+=o.vy*dt; o.vx*=Math.pow(0.02,dt); o.vy*=Math.pow(0.02,dt);
+      if(o.kind==="heal"){
+        if(p.alive&&Math.hypot(p.x-o.x,p.y-o.y)<p.magnetR){ const dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy)||1; o.x+=dx/d*320*dt; o.y+=dy/d*320*dt; if(d<22){ p.hp=Math.min(p.maxHp,p.hp+o.val); this.floater(p.x,p.y-24,"+"+o.val+" HP","#7dff5e"); sfx.pick(); this.pickups.splice(i,1); } }
+        continue;
+      }
+      // metal orbs magnet to player, else drift to core slowly? just magnet to player, expire -> auto to stock? expire adds 50%
+      const d=Math.hypot(p.x-o.x,p.y-o.y);
+      if(p.alive&&d<p.magnetR){ const dx=p.x-o.x,dy=p.y-o.y,dd=Math.max(1,d); const s=380; o.x+=dx/dd*s*dt; o.y+=dy/dd*s*dt; if(d<20){ this.res.metal=Math.min(this.caps.metal,this.res.metal+o.val); this.floater(o.x,o.y,"+"+o.val,"#4de1ff"); sfx.pick(); this.pickups.splice(i,1); } }
+      else if(o.life<2){ // auto-collect at expiry
+        this.res.metal=Math.min(this.caps.metal,this.res.metal+Math.ceil(o.val*0.5)); this.pickups.splice(i,1);
+      }
+    }
+  }
+
+  updateFx(dt){
+    for(let i=this.parts.length-1;i>=0;i--){ const a=this.parts[i]; a.life-=dt; if(a.life<=0){ this.parts.splice(i,1); continue; } if(!a.ring){ a.x+=a.vx*dt; a.y+=a.vy*dt; const d=Math.pow(0.1,a.drag*dt); a.vx*=d; a.vy*=d; } }
+    for(let i=this.beams.length-1;i>=0;i--){ const b=this.beams[i]; b.life-=dt; if(b.life<=0) this.beams.splice(i,1); }
+    for(let i=this.floaters.length-1;i>=0;i--){ const f=this.floaters[i]; f.life-=dt; f.y-=28*dt; if(f.life<=0) this.floaters.splice(i,1); }
+  }
+}
+
+// ---- src/render.js ----
+// Neon vector renderer
+
+export class Renderer {
+  constructor(canvas, game){
+    this.cv=canvas; this.ctx=canvas.getContext("2d");
+    this.game=game;
+    this.cam={x:game.core.x,y:game.core.y,z:1};
+    this.minimap=document.getElementById("minimap");
+    this.mmctx=this.minimap?this.minimap.getContext("2d"):null;
+    this.gridCache=document.createElement("canvas");
+    this.buildGridCache();
+    this.bgLow=document.createElement("canvas");
+    this.buildBgLow();
+  }
+  buildGridCache(){
+    const S=512, c=this.gridCache; c.width=S; c.height=S;
+    const g=c.getContext("2d");
+    g.fillStyle="#060a14"; g.fillRect(0,0,S,S);
+    g.strokeStyle="rgba(60,120,180,0.16)"; g.lineWidth=1;
+    for(let i=0;i<=S;i+=32){ g.beginPath(); g.moveTo(i+0.5,0); g.lineTo(i+0.5,S); g.stroke(); g.beginPath(); g.moveTo(0,i+0.5); g.lineTo(S,i+0.5); g.stroke(); }
+    g.strokeStyle="rgba(90,200,255,0.07)";
+    for(let i=0;i<=S;i+=128){ g.beginPath(); g.moveTo(i,0); g.lineTo(i,S); g.stroke(); g.beginPath(); g.moveTo(0,i); g.lineTo(S,i,S); g.stroke(); }
+  }
+  buildBgLow(){
+    // single-draw far-zoom background (grid too fine to resolve anyway)
+    const S=1024, c=this.bgLow; c.width=S; c.height=S;
+    const g=c.getContext("2d");
+    g.fillStyle="#060a14"; g.fillRect(0,0,S,S);
+    g.strokeStyle="rgba(60,120,180,0.22)"; g.lineWidth=1;
+    for(let i=0;i<=S;i+=32){ g.beginPath(); g.moveTo(i+0.5,0); g.lineTo(i+0.5,S); g.stroke(); g.beginPath(); g.moveTo(0,i+0.5); g.lineTo(S,i+0.5,S); g.stroke(); }
+  }
+
+  worldToScreen(x,y){
+    const r=this.cv.getBoundingClientRect();
+    return { x:(x-this.cam.x)*this.cam.z + r.width/2, y:(y-this.cam.y)*this.cam.z + r.height/2 };
+  }
+  screenToWorld(sx,sy){
+    const r=this.cv.getBoundingClientRect();
+    return { x:(sx-r.width/2)/this.cam.z + this.cam.x, y:(sy-r.height/2)/this.cam.z + this.cam.y };
+  }
+
+  render(input, ghost){
+    const ctx=this.ctx, game=this.game;
+    // adaptive resolution: drop backing-store scale when frames run long
+    if(this._rt===undefined){ this._rt=8; this._dprCap=1.5; }
+    const wantDpr=Math.min(this._dprCap,window.devicePixelRatio||1);
+    const dpr=wantDpr;
+    const t0=performance.now();
+    const W=this.cv.clientWidth, H=this.cv.clientHeight;
+    if(this.cv.width!==W*dpr||this.cv.height!==H*dpr){ this.cv.width=W*dpr; this.cv.height=H*dpr; }
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    // bg
+    ctx.fillStyle="#04060d"; ctx.fillRect(0,0,W,H);
+    const z=this.cam.z;
+    ctx.save();
+    ctx.translate(W/2,H/2); ctx.scale(z,z); ctx.translate(-this.cam.x,-this.cam.y);
+    if(game.shake>0){ ctx.translate((Math.random()-0.5)*game.shake,(Math.random()-0.5)*game.shake); }
+
+    this.drawTerrain(ctx);
+    this.drawDeposits(ctx);
+    this.drawObstacles(ctx);
+    this.drawPowerLinks(ctx);
+    this.drawBuildings(ctx, game.time);
+    this.drawDrones(ctx);
+    this.drawPickups(ctx);
+    this.drawEnemies(ctx);
+    this.drawProjectiles(ctx);
+    this.drawPlayer(ctx, input);
+    this.drawParticles(ctx);
+    this.drawBeams(ctx);
+    if(ghost) this.drawGhost(ctx,ghost);
+    this.drawFloaters(ctx);
+    ctx.restore();
+
+    if(this.cam.z>=0.5) this.drawVignette(ctx,W,H);
+    if(this.mmctx && (!this._mmT || game.time-this._mmT>0.3)){ this._mmT=game.time; this.drawMinimap(); }
+    const dt=performance.now()-t0;
+    this._rt=this._rt*0.95+dt*0.05;
+    if(this._rt>22&&this._dprCap>1.0){ this._dprCap=1.0; this._vig=null; }
+    else if(this._rt<11&&this._dprCap<1.5){ this._dprCap=1.5; this._vig=null; }
+  }
+
+  drawTerrain(ctx){
+    const z=this.cam.z;
+    const viewW=this.cv.clientWidth/z, viewH=this.cv.clientHeight/z;
+    const x0=Math.max(0,this.cam.x-viewW/2-50), x1=Math.min(WORLD_SIZE,this.cam.x+viewW/2+50);
+    const y0=Math.max(0,this.cam.y-viewH/2-50), y1=Math.min(WORLD_SIZE,this.cam.y+viewH/2+50);
+    // base
+    ctx.fillStyle="#070c18"; ctx.fillRect(x0,y0,x1-x0,y1-y0);
+    if(512*z<220){
+      // far zoom: one stretched low-res grid instead of dozens of tiles
+      ctx.globalAlpha=0.95;
+      ctx.drawImage(this.bgLow,0,0,WORLD_SIZE,WORLD_SIZE);
+      ctx.globalAlpha=1;
+    } else {
+      // grid tiles from cache
+      const S=512;
+      const gx0=Math.floor(x0/S)*S, gy0=Math.floor(y0/S)*S;
+      ctx.globalAlpha=0.9;
+      for(let gy=gy0;gy<x1;gy+=S) for(let gx=gx0;gx<x1;gx+=S){ if(gx>=WORLD_SIZE||gy>=WORLD_SIZE) continue; ctx.drawImage(this.gridCache,gx,gy,S,S); }
+      ctx.globalAlpha=1;
+    }
+    // world border
+    ctx.strokeStyle="rgba(255,60,100,0.5)"; ctx.lineWidth=6;
+    ctx.strokeRect(0,0,WORLD_SIZE,WORLD_SIZE);
+    // core clearing ring
+    const cx=WORLD_SIZE/2, cy=WORLD_SIZE/2;
+    ctx.strokeStyle="rgba(77,225,255,0.12)"; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.arc(cx,cy,430,0,Math.PI*2); ctx.stroke();
+  }
+
+  drawDeposits(ctx){
+    const game=this.game;
+    const vx=this.cam.x, vy=this.cam.y, vr=Math.max(this.cv.clientWidth,this.cv.clientHeight)/this.cam.z*0.75+120;
+    for(const d of game.world.deposits){
+      if(d.amount<=0) continue;
+      const dx=d.x-vx, dy=d.y-vy;
+      if(dx*dx+dy*dy>vr*vr) continue;
+      const isM=d.kind==="metal";
+      const col=isM?"#2ee6a8":"#b565ff";
+      const pulse=0.75+0.25*Math.sin(game.time*2+d.x*0.01);
+      ctx.save(); ctx.translate(d.x,d.y);
+      ctx.globalAlpha=0.16*pulse+0.1;
+      ctx.fillStyle=col;
+      ctx.beginPath(); ctx.arc(0,0,d.r,0,Math.PI*2); ctx.fill();
+      ctx.globalAlpha=0.9;
+      ctx.strokeStyle=col; ctx.lineWidth=2;
+      // crystalline shards
+      const n=5;
+      for(let i=0;i<n;i++){
+        const a=(i/n)*Math.PI*2 + d.x*0.01;
+        const rr=d.r*0.55;
+        const px=Math.cos(a)*rr*0.5, py=Math.sin(a)*rr*0.5;
+        ctx.save(); ctx.translate(px,py); ctx.rotate(a+game.time*0.15);
+        ctx.strokeStyle=col; ctx.globalAlpha=0.85;
+        ctx.strokeRect(-5,-8,10,16);
+        ctx.restore();
+      }
+      if(d.rich){ ctx.fillStyle="#fff"; ctx.font="11px monospace"; ctx.textAlign="center"; ctx.fillText("RICH",0,-d.r-6); }
+      ctx.restore();
+    }
+  }
+
+  drawObstacles(ctx){
+    const game=this.game;
+    for(const o of game.world.obstacles){
+      const dx=o.x-this.cam.x, dy=o.y-this.cam.y;
+      if(Math.abs(dx)>1200/this.cam.z||Math.abs(dy)>900/this.cam.z) continue;
+      ctx.save(); ctx.translate(o.x,o.y);
+      if(o.kind==="rock"){
+        ctx.fillStyle="#101828"; ctx.strokeStyle="#3a4a6b"; ctx.lineWidth=2;
+        ctx.beginPath();
+        const n=7;
+        for(let i=0;i<n;i++){ const a=i/n*Math.PI*2+o.seed; const rr=o.r*(0.8+0.2*Math.sin(o.seed+i*2.3)); const px=Math.cos(a)*rr, py=Math.sin(a)*rr; i?ctx.lineTo(px,py):ctx.moveTo(px,py); }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle="rgba(120,180,255,0.25)"; ctx.lineWidth=1;
+        ctx.beginPath(); ctx.arc(0,0,o.r*0.55,0,Math.PI*2); ctx.stroke();
+      } else if(o.kind==="wreck"){
+        ctx.strokeStyle="#54627f"; ctx.lineWidth=3;
+        ctx.rotate(o.seed);
+        ctx.strokeRect(-o.r*0.6,-o.r*0.35,o.r*1.2,o.r*0.7);
+        ctx.strokeStyle="rgba(255,120,80,0.5)"; ctx.lineWidth=1.5;
+        ctx.beginPath(); ctx.moveTo(-o.r*0.6,0); ctx.lineTo(o.r*0.6,0); ctx.stroke();
+        ctx.fillStyle="rgba(255,120,80,0.7)"; ctx.font="12px monospace"; ctx.textAlign="center";
+        ctx.fillText("✕",0,4);
+      } else {
+        ctx.strokeStyle="#4a5a8a"; ctx.fillStyle="#0d1528"; ctx.lineWidth=2;
+        ctx.beginPath();
+        ctx.moveTo(0,-o.r); ctx.lineTo(o.r*0.7,o.r*0.6); ctx.lineTo(-o.r*0.7,o.r*0.6); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle="rgba(77,225,255,0.4)";
+        ctx.beginPath(); ctx.moveTo(0,-o.r); ctx.lineTo(0,o.r*0.6); ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  drawPowerLinks(ctx){
+    const game=this.game;
+    ctx.save();
+    ctx.globalCompositeOperation="lighter";
+    const hubs=game.buildings.filter(b=>(BUILDINGS[b.kind].coverage||0)>0);
+    ctx.lineWidth=1.5;
+    for(const b of game.buildings){
+      if(b.kind==="wall"||b.kind==="found") continue;
+      if(!b.powered) continue;
+      let best=null,bd=1e18;
+      for(const h of hubs){ if(h===b) continue; const d=Math.hypot(h.x-b.x,h.y-b.y); if(d<bd){bd=d;best=h;} }
+      if(!best) continue;
+      const cov=BUILDINGS[best.kind].coverage||0;
+      if(bd>cov+b.size/2+40) continue;
+      const a=0.10+0.08*Math.sin(game.time*3+b.x*0.05);
+      ctx.strokeStyle=b.powered?`rgba(80,255,170,${0.25+a})`:`rgba(255,80,80,0.3)`;
+      ctx.setLineDash([6,6]); ctx.lineDashOffset=-game.time*30;
+      ctx.beginPath(); ctx.moveTo(best.x,best.y); ctx.lineTo(b.x,b.y); ctx.stroke();
+      ctx.setLineDash([]);
+      // moving pulse
+      const t=(game.time*0.7+b.id*0.13)%1;
+      const px=best.x+(b.x-best.x)*t, py=best.y+(b.y-best.y)*t;
+      ctx.fillStyle="rgba(120,255,190,0.9)";
+      ctx.fillRect(px-1.5,py-1.5,3,3);
+    }
+    ctx.restore();
+  }
+
+  drawBuildings(ctx,t){
+    const game=this.game;
+    for(const b of game.buildings){
+      const dx=b.x-this.cam.x, dy=b.y-this.cam.y;
+      const R=Math.max(b.size, 700);
+      if(Math.abs(dx)>1100/this.cam.z+R||Math.abs(dy)>800/this.cam.z+R) {
+        if(b.kind!=="core"){ /* still need coverage? skip */ }
+      }
+      const def=BUILDINGS[b.kind];
+      const h=b.size/2;
+      const unpow=!b.powered;
+      ctx.save(); ctx.translate(b.x,b.y);
+      // shadow/base
+      ctx.fillStyle="rgba(0,0,0,0.45)";
+      ctx.fillRect(-h,-h+4,b.size,b.size);
+      // foundation
+      const baseCol = b.kind==="core"?"#0e2233": unpow? "#1a1420" : "#0c1626";
+      ctx.fillStyle=baseCol;
+      ctx.fillRect(-h,-h,b.size,b.size);
+      ctx.lineWidth=2;
+      ctx.strokeStyle= b.kind==="core"?"#4de1ff": unpow?"#5a3a3a": this.catColor(def.cat);
+      if(b.flash>0){ ctx.strokeStyle="#ffffff"; }
+      ctx.strokeRect(-h,-h,b.size,b.size);
+      ctx.strokeStyle="rgba(255,255,255,0.08)"; ctx.lineWidth=1;
+      ctx.strokeRect(-h+4,-h+4,b.size-8,b.size-8);
+
+      // kind-specific glyphs
+      ctx.lineWidth=2;
+      const tt=t*1.2+b.id;
+      if(b.kind==="wall"){
+        ctx.strokeStyle=unpow?"#6b4a4a":"#5e7ea6";
+        ctx.strokeRect(-h+5,-h+5,b.size-10,b.size-10);
+        ctx.beginPath(); ctx.moveTo(-h+5,-h+5); ctx.lineTo(h-5,h-5); ctx.moveTo(h-5,-h+5); ctx.lineTo(-h+5,h-5); ctx.stroke();
+      } else if(b.kind==="found"){
+        ctx.strokeStyle="#7d8aa0";
+        ctx.strokeRect(-h+4,-h+4,b.size-8,b.size-8);
+        ctx.strokeStyle="rgba(125,138,160,0.5)"; ctx.lineWidth=1;
+        for(let i=-h+12;i<h-8;i+=12){ ctx.beginPath(); ctx.moveTo(-h+4,i); ctx.lineTo(h-4,i); ctx.stroke(); }
+        ctx.fillStyle="#9fb2c8";
+        for(const [bx,by] of [[-h+8,-h+8],[h-8,-h+8],[-h+8,h-8],[h-8,h-8]]){ ctx.beginPath(); ctx.arc(bx,by,2.5,0,Math.PI*2); ctx.fill(); }
+      } else if(b.kind==="core"){
+        // rotating hex core
+        ctx.save();
+        ctx.rotate(t*0.3);
+        ctx.strokeStyle="#4de1ff"; ctx.lineWidth=3;
+        ctx.beginPath(); for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; const px=Math.cos(a)*34, py=Math.sin(a)*34; i?ctx.lineTo(px,py):ctx.moveTo(px,py);} ctx.closePath(); ctx.stroke();
+        ctx.rotate(-t*0.6);
+        ctx.strokeStyle="#ff4d9e"; ctx.lineWidth=2;
+        ctx.beginPath(); for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; const px=Math.cos(a)*22, py=Math.sin(a)*22; i?ctx.lineTo(px,py):ctx.moveTo(px,py);} ctx.closePath(); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle="#dffaff"; ctx.beginPath(); ctx.arc(0,0,8+2*Math.sin(t*4),0,Math.PI*2); ctx.fill();
+        ctx.fillStyle="#4de1ff"; ctx.font="bold 11px monospace"; ctx.textAlign="center"; ctx.fillText("CPU",0,h-8);
+      } else if(b.kind==="solar"){
+        ctx.strokeStyle="#ffe14d";
+        for(let i=-1;i<=1;i++){ ctx.beginPath(); ctx.moveTo(i*12-6,-h+8); ctx.lineTo(i*12+6,h-8); ctx.stroke(); }
+        ctx.fillStyle="rgba(255,225,77,0.25)"; ctx.fillRect(-h+4,-h+4,b.size-8,b.size-8);
+      } else if(b.kind==="miner"){
+        ctx.strokeStyle="#2ee6a8";
+        ctx.save(); ctx.rotate(t*0.8);
+        ctx.beginPath(); ctx.arc(0,0,12,0,Math.PI*1.4); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle="#2ee6a8"; ctx.fillRect(-3,-3,6,6);
+        if(b.buffer>1){ ctx.fillStyle="#2ee6a8"; ctx.fillRect(-h+4,h-8, (b.size-8)*Math.min(1,b.buffer/80),4); }
+      } else if(b.kind==="pylon"){
+        ctx.strokeStyle="#50ffaa"; ctx.beginPath(); ctx.moveTo(0,-h+4); ctx.lineTo(0,h-4); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0,0,6+2*Math.sin(tt*3),0,Math.PI*2); ctx.stroke();
+        ctx.strokeStyle="rgba(80,255,170,0.25)"; ctx.beginPath(); ctx.arc(0,0,(def.coverage||380)*0.12,0,Math.PI*2); ctx.stroke();
+      } else if(b.kind==="laser"){
+        ctx.save(); ctx.rotate(b.angle||0);
+        ctx.strokeStyle=unpow?"#555":"#ff4d5e"; ctx.lineWidth=3;
+        ctx.beginPath(); ctx.moveTo(-8,0); ctx.lineTo(14,0); ctx.stroke();
+        ctx.restore();
+        ctx.strokeStyle="#ff4d5e"; ctx.beginPath(); ctx.arc(0,0,9,0,Math.PI*2); ctx.stroke();
+        ctx.fillStyle="#ff8a9e"; ctx.beginPath(); ctx.arc(0,0,3,0,Math.PI*2); ctx.fill();
+      } else if(b.kind==="minigun"){
+        ctx.save(); ctx.rotate(b.angle||0);
+        ctx.strokeStyle="#ffe14d"; ctx.lineWidth=2;
+        for(let i=-1;i<=1;i++){ ctx.beginPath(); ctx.moveTo(0,i*5); ctx.lineTo(18,i*5); ctx.stroke(); }
+        ctx.restore();
+        ctx.strokeStyle="#ffe14d"; ctx.strokeRect(-8,-8,16,16);
+      } else if(b.kind==="cannon"){
+        ctx.save(); ctx.rotate(b.angle||0);
+        ctx.strokeStyle="#ff9f1c"; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(20,0); ctx.stroke();
+        ctx.lineWidth=2; ctx.strokeStyle="#fff"; ctx.beginPath(); ctx.moveTo(20,-4); ctx.lineTo(20,4); ctx.stroke();
+        ctx.restore();
+        ctx.strokeStyle="#ff9f1c"; ctx.beginPath(); ctx.arc(0,0,12,0,Math.PI*2); ctx.stroke();
+      } else if(b.kind==="cryo"){
+        ctx.strokeStyle="#9be8ff"; ctx.beginPath(); ctx.arc(0,0,12,0,Math.PI*2); ctx.stroke();
+        ctx.fillStyle="rgba(155,232,255,0.4)"; ctx.beginPath(); ctx.arc(Math.cos(b.angle||0)*8,Math.sin(b.angle||0)*8,5,0,Math.PI*2); ctx.fill();
+      } else if(b.kind==="arty"){
+        ctx.save(); ctx.rotate(b.angle||0);
+        ctx.strokeStyle="#ff5a3c"; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(-10,0); ctx.lineTo(22,0); ctx.stroke();
+        ctx.restore();
+        ctx.strokeStyle="#ff5a3c"; ctx.strokeRect(-14,-14,28,28);
+      } else if(b.kind==="aa"){
+        ctx.save(); ctx.rotate(b.angle||0);
+        ctx.strokeStyle="#4de1ff"; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(16,-8); ctx.moveTo(0,0); ctx.lineTo(16,8); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle="#4de1ff"; ctx.beginPath(); ctx.arc(0,0,4,0,Math.PI*2); ctx.fill();
+      } else if(b.kind==="reactor"){
+        ctx.strokeStyle="#ffb14d"; ctx.lineWidth=3;
+        ctx.save(); ctx.rotate(t*1.5);
+        ctx.beginPath(); ctx.arc(0,0,18,0,Math.PI*1.6); ctx.stroke();
+        ctx.beginPath(); ctx.arc(0,0,11,0,Math.PI*1.2+2); ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle="#fff2c8"; ctx.beginPath(); ctx.arc(0,0,5,0,Math.PI*2); ctx.fill();
+      } else if(b.kind==="tesla"){
+        ctx.strokeStyle="#c07dff"; ctx.lineWidth=2.5;
+        ctx.beginPath(); ctx.arc(0,0,16,0,Math.PI*2); ctx.stroke();
+        ctx.beginPath();
+        let px=0,py=-14;
+        ctx.moveTo(px,py);
+        for(let i=0;i<4;i++){ px+=(Math.random()-0.5)*2; py+=7; ctx.lineTo(px+(Math.random()-0.5)*8,py); }
+        ctx.stroke();
+        ctx.fillStyle="#e8c8ff"; ctx.beginPath(); ctx.arc(0,-14,3,0,Math.PI*2); ctx.fill();
+      } else if(b.kind==="lab"||b.kind==="factory"||b.kind==="refinery"||b.kind==="dronebay"||b.kind==="repair"||b.kind==="depot"||b.kind==="battery"){
+        ctx.fillStyle=this.catColor(def.cat); ctx.font="bold 16px monospace"; ctx.textAlign="center"; ctx.textBaseline="middle";
+        ctx.fillText(def.icon||"◻",0,1);
+        if(b.kind==="factory"&&b.prog>0){ ctx.fillStyle="#7dff5e"; ctx.fillRect(-h+4,h-8,(b.size-8)*b.prog,4); }
+        if(b.kind==="battery"){ const f=game.res.energy/game.caps.energy; ctx.fillStyle="#50ffaa"; ctx.fillRect(-h+4,h-8,(b.size-8)*f,4); }
+      }
+
+      // hp bar if damaged
+      if(b.hp<b.maxHp){
+        const f=Math.max(0,b.hp/b.maxHp);
+        ctx.fillStyle="rgba(0,0,0,0.6)"; ctx.fillRect(-h,-h-9,b.size,5);
+        ctx.fillStyle=f>0.5?"#7dff5e":f>0.25?"#ffb14d":"#ff4d5e";
+        ctx.fillRect(-h,-h-9,b.size*f,5);
+      }
+      // unpowered icon
+      if(unpow){ ctx.fillStyle="#ff6b6b"; ctx.font="bold 12px monospace"; ctx.textAlign="center"; ctx.fillText("!",0,-h-12); }
+      ctx.restore();
+    }
+  }
+  catColor(cat){ return cat==="def"?"#ff5a7a":cat==="pow"?"#ffe14d":cat==="ind"?"#2ee6a8":"#4de1ff"; }
+
+  // Batched high-count enemies: view-culled, color-grouped, one fill/stroke per group.
+  drawEnemies(ctx){
+    const game=this.game, TAU=Math.PI*2;
+    const showHp=this.cam.z>0.45;
+    const z=this.cam.z, vw=this.cv.clientWidth/z, vh=this.cv.clientHeight/z;
+    const x0=this.cam.x-vw/2-40, x1=this.cam.x+vw/2+40, y0=this.cam.y-vh/2-40, y1=this.cam.y+vh/2+40;
+    const rings=new Map(), dots=new Map(), ticks=new Map();
+    const push=(m,k,x,y,r)=>{ let a=m.get(k); if(!a){a=[];m.set(k,a);} a.push(x,y,r); };
+    const pushTick=(m,k,ax,ay,bx,by)=>{ let a=m.get(k); if(!a){a=[];m.set(k,a);} a.push(ax,ay,bx,by); };
+    ctx.beginPath();
+    let hasBodies=false;
+    const airBodies=[];
+    for(const e of game.enemies){
+      if(e.x<x0||e.x>x1||e.y<y0||e.y>y1) continue;
+      const E=ENEMIES[e.type];
+      const col=e.flash>0?"#ffffff":E.color;
+      const x=e.x, y=e.y, r=e.r;
+      if(e.type==="boss"){
+        if(hasBodies){ ctx.fillStyle="rgba(10,16,30,0.9)"; ctx.fill(); ctx.beginPath(); hasBodies=false; }
+        ctx.fillStyle="rgba(10,16,30,0.95)"; ctx.strokeStyle=col; ctx.lineWidth=2.5;
+        ctx.beginPath();
+        for(let i=0;i<8;i++){ const aa=i/8*TAU; const rr=r*(0.92+0.08*Math.sin(i*2.3)); const px=x+Math.cos(aa)*rr, py=y+Math.sin(aa)*rr; i?ctx.lineTo(px,py):ctx.moveTo(px,py); }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle=col; ctx.beginPath(); ctx.arc(x,y,8,0,TAU); ctx.fill();
+        ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(x,y,3,0,TAU); ctx.fill();
+        if(e.hp<e.maxHp){ const w=64,f=Math.max(0,e.hp/e.maxHp); ctx.fillStyle="rgba(0,0,0,0.55)"; ctx.fillRect(x-w/2,y-r-10,w,4); ctx.fillStyle=E.color; ctx.fillRect(x-w/2,y-r-10,w*f,4); }
+        continue;
+      }
+      if(e.type==="bruiser"){
+        if(hasBodies){ ctx.fillStyle="rgba(10,16,30,0.9)"; ctx.fill(); ctx.beginPath(); hasBodies=false; }
+        ctx.fillStyle="rgba(10,16,30,0.9)"; ctx.strokeStyle=col; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.rect(x-r,y-r*0.7,r*2,r*1.4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle=col; ctx.fillRect(x-4,y-4,8,8);
+        if(showHp&&e.hp<e.maxHp){ const w=r*2,f=Math.max(0,e.hp/e.maxHp); ctx.fillStyle="rgba(0,0,0,0.55)"; ctx.fillRect(x-w/2,y-r-8,w,3); ctx.fillStyle=E.color; ctx.fillRect(x-w/2,y-r-8,w*f,3); }
+        continue;
+      }
+      if(e.air){
+        airBodies.push(x,y,r*0.7);
+        const a=e.wob*0.7, dx=Math.cos(a)*(r+3), dy=Math.sin(a)*(r+3);
+        pushTick(ticks,col,x-dx,y-dy,x+dx,y+dy);
+        pushTick(ticks,col,x-dy,y+dx,x+dy,y-dx);
+        push(rings,col,x,y,r*0.7);
+      } else {
+        ctx.moveTo(x+r,y); ctx.arc(x,y,r,0,TAU); hasBodies=true;
+        push(rings,col,x,y,r);
+        const il=1/(Math.hypot(e.vx,e.vy)||1);
+        if(il<1){ const nx=e.vx*il, ny=e.vy*il; pushTick(ticks,col,x+nx*r,y+ny*r,x+nx*(r+5),y+ny*(r+5)); }
+        if(e.type==="splitter"||e.type==="spitter"||e.type==="siege") push(dots,col,x,y,2.5);
+      }
+      if(showHp&&e.hp<e.maxHp){
+        const w=Math.max(14,r*2), f=Math.max(0,e.hp/e.maxHp);
+        ctx.fillStyle="rgba(0,0,0,0.55)"; ctx.fillRect(x-w/2,y-r-8,w,3);
+        ctx.fillStyle=E.color; ctx.fillRect(x-w/2,y-r-8,w*f,3);
+      }
+      if(showHp&&game.time<e.slowUntil) push(rings,"#9be8ff",x,y,r+3);
+    }
+    if(hasBodies){ ctx.fillStyle="rgba(10,16,30,0.9)"; ctx.fill(); }
+    if(airBodies.length){
+      ctx.beginPath();
+      for(let i=0;i<airBodies.length;i+=3){ const x=airBodies[i],y=airBodies[i+1],r=airBodies[i+2]; ctx.moveTo(x+r,y); ctx.arc(x,y,r,0,TAU); }
+      ctx.fillStyle="#0a1420"; ctx.fill();
+    }
+    for(const [col,a] of rings){ ctx.strokeStyle=col; ctx.lineWidth=1.5; ctx.beginPath(); for(let i=0;i<a.length;i+=3){ const x=a[i],y=a[i+1],r=a[i+2]; ctx.moveTo(x+r,y); ctx.arc(x,y,r,0,TAU); } ctx.stroke(); }
+    for(const [col,a] of ticks){ ctx.strokeStyle=col; ctx.lineWidth=1.5; ctx.beginPath(); for(let i=0;i<a.length;i+=4){ ctx.moveTo(a[i],a[i+1]); ctx.lineTo(a[i+2],a[i+3]); } ctx.stroke(); }
+    for(const [col,a] of dots){ ctx.fillStyle=col; ctx.beginPath(); for(let i=0;i<a.length;i+=3){ const x=a[i],y=a[i+1],r=a[i+2]; ctx.moveTo(x+r,y); ctx.arc(x,y,r,0,TAU); } ctx.fill(); }
+    ctx.lineWidth=1;
+  }
+
+  drawProjectiles(ctx){
+    const game=this.game;
+    ctx.save(); ctx.globalCompositeOperation="lighter";
+    for(const p of game.projs){
+      if(p.arc){
+        const k=Math.min(1,p.age/p.t);
+        const h=Math.sin(k*Math.PI)*90;
+        ctx.strokeStyle=p.color; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.arc(p.x,p.y-h*0.1,4+k*4,0,Math.PI*2); ctx.stroke();
+        ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x,p.y-h*0.2,3,0,Math.PI*2); ctx.fill();
+        // target marker
+        ctx.strokeStyle="rgba(255,90,60,0.5)"; ctx.beginPath(); ctx.arc(p.tx,p.ty,8+4*Math.sin(game.time*10),0,Math.PI*2); ctx.stroke();
+      } else {
+        ctx.strokeStyle=p.color; ctx.lineWidth=p.kind==="shell"?4:2;
+        ctx.beginPath(); ctx.moveTo(p.x-p.vx*0.03,p.y-p.vy*0.03); ctx.lineTo(p.x,p.y); ctx.stroke();
+        ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(p.x,p.y,p.kind==="shell"?3:2,0,Math.PI*2); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  drawPlayer(ctx,input){
+    const game=this.game, p=game.player;
+    if(!p.alive){
+      ctx.save(); ctx.fillStyle="rgba(255,80,120,0.8)"; ctx.font="bold 14px monospace"; ctx.textAlign="center";
+      ctx.fillText("RESPAWN "+Math.ceil(p.respawnT),p.x,p.y-20); ctx.restore(); return;
+    }
+    ctx.save(); ctx.translate(p.x,p.y);
+    // thruster
+    const mv=Math.hypot(p.vx,p.vy);
+    if(mv>40){ ctx.fillStyle="rgba(77,225,255,0.6)"; ctx.beginPath(); ctx.moveTo(-12,6); ctx.lineTo(-12-mv*0.05,0); ctx.lineTo(-12,-6); ctx.closePath(); ctx.fill(); }
+    ctx.rotate(p.aim);
+    // hull
+    ctx.fillStyle="#0b1c2e"; ctx.strokeStyle="#4de1ff"; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.moveTo(18,0); ctx.lineTo(-10,11); ctx.lineTo(-5,0); ctx.lineTo(-10,-11); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle="#bff6ff"; ctx.beginPath(); ctx.arc(2,0,4,0,Math.PI*2); ctx.fill();
+    // gun
+    ctx.strokeStyle="#dffaff"; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(6,0); ctx.lineTo(24,0); ctx.stroke();
+    ctx.restore();
+    // range ring when placing? show player range faintly
+    // hp bar
+    const w=44, f=p.hp/p.maxHp;
+    ctx.fillStyle="rgba(0,0,0,0.6)"; ctx.fillRect(p.x-w/2,p.y-26,w,5);
+    ctx.fillStyle=f>0.5?"#4de1ff":f>0.25?"#ffb14d":"#ff4d5e"; ctx.fillRect(p.x-w/2,p.y-26,w*Math.max(0,f),5);
+    // aim line
+    ctx.save(); ctx.globalAlpha=0.25; ctx.strokeStyle="#4de1ff"; ctx.setLineDash([4,8]);
+    ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p.x+Math.cos(p.aim)*120,p.y+Math.sin(p.aim)*120); ctx.stroke(); ctx.restore();
+  }
+
+  drawDrones(ctx){
+    const game=this.game;
+    ctx.save();
+    for(const d of game.drones){
+      ctx.save(); ctx.translate(d.x,d.y);
+      ctx.strokeStyle=d.load>0?"#ffe14d":"#50ffaa"; ctx.lineWidth=1.5;
+      ctx.rotate(game.time*4+d.x*0.01);
+      ctx.strokeRect(-5,-5,10,10);
+      ctx.restore();
+      if(d.load>0){ ctx.fillStyle=d.loadKind==="crystal"?"#b565ff":"#2ee6a8"; ctx.fillRect(d.x-2,d.y-9,4,4); }
+      // link to target
+      if(d.state!=="idle"&&d.target){ ctx.strokeStyle="rgba(80,255,170,0.2)"; ctx.beginPath(); ctx.moveTo(d.x,d.y); ctx.lineTo(d.target.x,d.target.y); ctx.stroke(); }
+    }
+    ctx.restore();
+  }
+  drawPickups(ctx){
+    const game=this.game;
+    ctx.save(); ctx.globalCompositeOperation="lighter";
+    for(const o of game.pickups){
+      const pulse=0.7+0.3*Math.sin(game.time*6+o.x);
+      if(o.kind==="heal"){ ctx.fillStyle=`rgba(125,255,94,${pulse})`; ctx.beginPath(); ctx.arc(o.x,o.y,6,0,Math.PI*2); ctx.fill(); ctx.fillStyle="#fff"; ctx.font="9px monospace"; ctx.textAlign="center"; ctx.fillText("+",o.x,o.y+3); }
+      else { ctx.fillStyle=`rgba(77,225,255,${pulse})`; ctx.beginPath(); ctx.arc(o.x,o.y,4,0,Math.PI*2); ctx.fill(); ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(o.x,o.y,1.5,0,Math.PI*2); ctx.fill(); }
+    }
+    ctx.restore();
+  }
+  drawParticles(ctx){
+    const game=this.game;
+    ctx.save(); ctx.globalCompositeOperation="lighter";
+    for(const a of game.parts){
+      const f=Math.max(0,a.life/a.maxLife);
+      if(a.ring){
+        ctx.globalAlpha=f*0.9; ctx.strokeStyle=a.color; ctx.lineWidth=2.5*f+0.5;
+        ctx.beginPath(); ctx.arc(a.x,a.y,a.size*(1-f*0.7),0,Math.PI*2); ctx.stroke();
+      } else {
+        ctx.globalAlpha=f;
+        ctx.fillStyle=a.color;
+        ctx.fillRect(a.x-a.size/2,a.y-a.size/2,a.size,a.size);
+      }
+    }
+    ctx.restore(); ctx.globalAlpha=1;
+  }
+  drawBeams(ctx){
+    const game=this.game;
+    ctx.save(); ctx.globalCompositeOperation="lighter";
+    for(const b of game.beams){
+      const f=Math.max(0,b.life/b.maxLife);
+      ctx.globalAlpha=f;
+      ctx.strokeStyle=b.color; ctx.lineWidth=b.width*f+1;
+      // jagged for tesla-ish
+      if(b.color==="#c07dff"){
+        ctx.beginPath(); ctx.moveTo(b.x1,b.y1);
+        const segs=5;
+        for(let i=1;i<segs;i++){ const t=i/segs; const px=b.x1+(b.x2-b.x1)*t+(Math.random()-0.5)*14, py=b.y1+(b.y2-b.y1)*t+(Math.random()-0.5)*14; ctx.lineTo(px,py); }
+        ctx.lineTo(b.x2,b.y2); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.moveTo(b.x1,b.y1); ctx.lineTo(b.x2,b.y2); ctx.stroke();
+        ctx.strokeStyle="#ffffff"; ctx.lineWidth=1;
+        ctx.beginPath(); ctx.moveTo(b.x1,b.y1); ctx.lineTo(b.x2,b.y2); ctx.stroke();
+      }
+    }
+    ctx.restore(); ctx.globalAlpha=1;
+  }
+  drawGhost(ctx,ghost){
+    const game=this.game;
+    const {kind,x,y}=ghost;
+    const def=BUILDINGS[kind]; if(!def) return;
+    const chk=game.canPlace(kind,x,y);
+    const h=def.cells*32/2;
+    ctx.save();
+    ctx.globalAlpha=0.55;
+    ctx.fillStyle=chk.ok?"rgba(80,255,170,0.25)":"rgba(255,60,60,0.25)";
+    ctx.fillRect(x-h,y-h,h*2,h*2);
+    ctx.strokeStyle=chk.ok?"#50ffaa":"#ff4d5e"; ctx.lineWidth=2;
+    ctx.strokeRect(x-h,y-h,h*2,h*2);
+    if(def.range){ ctx.strokeStyle="rgba(255,255,255,0.35)"; ctx.setLineDash([8,8]); ctx.beginPath(); ctx.arc(x,y,def.range,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]); }
+    if(def.coverage){ ctx.strokeStyle="rgba(80,255,170,0.35)"; ctx.setLineDash([6,6]); ctx.beginPath(); ctx.arc(x,y,def.coverage,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]); }
+    if(def.minRange){ ctx.strokeStyle="rgba(255,90,60,0.4)"; ctx.beginPath(); ctx.arc(x,y,def.minRange,0,Math.PI*2); ctx.stroke(); }
+    ctx.globalAlpha=1;
+    ctx.fillStyle=chk.ok?"#7dffb0":"#ff8080"; ctx.font="12px monospace"; ctx.textAlign="center";
+    if(!chk.ok) ctx.fillText(chk.why,x,y-h-10);
+    ctx.restore();
+  }
+  drawFloaters(ctx){
+    const game=this.game;
+    ctx.save(); ctx.font="bold 12px monospace"; ctx.textAlign="center";
+    for(const f of game.floaters){ ctx.globalAlpha=Math.min(1,f.life); ctx.fillStyle=f.color; ctx.fillText(f.text,f.x,f.y); }
+    ctx.restore(); ctx.globalAlpha=1;
+  }
+
+  drawVignette(ctx,W,H){
+    if(!this._vig || this._vigW!==W || this._vigH!==H){
+      const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*0.45,W/2,H/2,Math.max(W,H)*0.75);
+      g.addColorStop(0,"rgba(0,0,0,0)"); g.addColorStop(1,"rgba(0,0,10,0.5)");
+      this._vig=g; this._vigW=W; this._vigH=H;
+    }
+    ctx.fillStyle=this._vig; ctx.fillRect(0,0,W,H);
+  }
+
+  drawMinimap(){
+    const game=this.game, c=this.mmctx;
+    if(!c) return;
+    const S=148;
+    c.clearRect(0,0,S,S);
+    c.fillStyle="rgba(4,8,18,0.9)"; c.fillRect(0,0,S,S);
+    const k=S/WORLD_SIZE;
+    c.fillStyle="rgba(22,38,66,0.5)"; c.fillRect(0,0,S,S);
+    for(const d of game.world.deposits){ if(d.amount<=0) continue; c.fillStyle=d.kind==="metal"?"#2ee6a8":"#b565ff"; c.fillRect(d.x*k-1,d.y*k-1,2,2); }
+    for(const b of game.buildings){ c.fillStyle=b.kind==="core"?"#4de1ff":b.kind==="wall"?"#5e7ea6":BUILDINGS[b.kind].cat==="def"?"#ff5a7a":BUILDINGS[b.kind].cat==="pow"?"#ffe14d":"#2ee6a8"; const s=Math.max(2,b.size*k); c.fillRect(b.x*k-s/2,b.y*k-s/2,s,s); }
+    for(const e of game.enemies){ c.fillStyle=e.air?"#4de1ff":"#ff4d5e"; c.fillRect(e.x*k-1,e.y*k-1,2,2); }
+    if(game.player.alive){ c.fillStyle="#fff"; c.beginPath(); c.arc(game.player.x*k,game.player.y*k,3,0,Math.PI*2); c.fill(); }
+    // view rect
+    const vw=this.cv.clientWidth/this.cam.z*k, vh=this.cv.clientHeight/this.cam.z*k;
+    c.strokeStyle="rgba(255,255,255,0.6)"; c.strokeRect(this.cam.x*k-vw/2,this.cam.y*k-vh/2,vw,vh);
+  }
+}
+
+// ---- src/main.js ----
+// NEON BASTION boot + input + UI
+
+const canvas = document.getElementById("gameCanvas");
+const tooltip = document.getElementById("tooltip");
+
+let game=null, renderer=null, running=false;
+let ghost=null; // {kind,x,y}
+let bulldoze=false;
+let sideTab="res";
+let freePan={x:0,y:0,active:false};
+
+const input={ left:false,right:false,up:false,down:false,fire:false,mwx:0,mwy:0,mx:0,my:0 };
+
+function fmt(n){ if(n>=1000) return (n/1000).toFixed(n>=10000?0:1)+"k"; return Math.floor(n).toString(); }
+function costStr(c){ return Object.entries(c).map(([k,v])=>{ const ic=k==="metal"?"◈":k==="crystal"?"💠":k==="comp"?"⚙":"✎"; return `${ic}${v}`; }).join(" "); }
+
+function newGame(mode="endless", levelIdx=-1){
+  const diffSel=document.getElementById("diffSel");
+  const seedRaw=document.getElementById("seedInput").value.trim();
+  let level=null;
+  if(mode==="campaign"){
+    level=CAMPAIGN[levelIdx];
+    if(!level) return;
+  }
+  const seed = level ? level.seed : (seedRaw===""? (Math.random()*1e9)|0 : (parseInt(seedRaw)||0));
+  const world=generateWorld(seed);
+  game=new Game(world,{difficulty:diffSel?diffSel.value:"normal", mode, levelIdx, level});
+  renderer=new Renderer(canvas,game);
+  renderer.cam.x=game.core.x; renderer.cam.y=game.core.y; renderer.cam.z=1.0;
+  ghost=null; bulldoze=false; freePan={x:0,y:0,active:false};
+  document.getElementById("menu").hidden=true;
+  document.getElementById("overScreen").hidden=true;
+  document.getElementById("pauseMenu").hidden=true;
+  document.getElementById("winScreen").hidden=true;
+  document.getElementById("campMenu").hidden=true;
+  document.getElementById("codex").hidden=true;
+  document.getElementById("pauseBtn").textContent="⏸";
+  running=true;
+  buildBar(); sideBody();
+  if(game.mode==="campaign"&&game.level) game.announce(game.level.name.toUpperCase()+" — "+game.level.waves+" WAVES",4);
+  else game.announce("DEFEND THE CPU CORE",3);
+  window.__bastion={get game(){return game;},get renderer(){return renderer;},get input(){return input;},newGame,selectBuild:(k)=>selectBuild(k)};
+}
+
+// ---------- build bar ----------
+function buildBar(){
+  const bar=document.getElementById("buildbar"); bar.innerHTML="";
+  BUILD_ORDER.forEach((kind,i)=>{
+    const def=BUILDINGS[kind];
+    const el=document.createElement("div"); el.className="bcard"; el.dataset.kind=kind;
+    const locked=def.req&&!(game&&game.hasTech(def.req));
+    if(locked) el.classList.add("locked");
+    if(ghost&&ghost.kind===kind) el.classList.add("sel");
+    el.innerHTML=`<div class="ic">${def.icon}</div><div class="nm">${def.name}</div><div class="ct">${costStr(game?game.costOf(kind):def.cost)}</div><div class="hk">${i<9?(i+1):""} ${def.req?"🔒"+def.req:""}</div>`;
+    el.onclick=()=>{ selectBuild(kind); };
+    el.onmouseenter=(e)=>showTip(e,`<b>${def.name}</b><br>${def.desc}<br><br>Cost: ${costStr(game.costOf(kind))}<br>HP ${def.hp}${def.range?`<br>Range ${def.range}`:""}${def.powerUse?`<br>Uses ${def.powerUse}⚡`:def.powerGen?`<br>Makes ${def.powerGen}⚡`:""}`);
+    el.onmouseleave=hideTip;
+    bar.appendChild(el);
+  });
+  // bulldoze card
+  const b=document.createElement("div"); b.className="bcard"+(bulldoze?" sel":"");
+  b.innerHTML=`<div class="ic">✕</div><div class="nm">Bulldoze</div><div class="ct">refund 50%</div><div class="hk">X</div>`;
+  b.onclick=()=>{ bulldoze=!bulldoze; ghost=null; buildBar(); };
+  bar.appendChild(b);
+}
+function selectBuild(kind){
+  const def=BUILDINGS[kind];
+  if(def.req&&!game.hasTech(def.req)){ sfx.bad(); game.announce("Requires research: "+def.req,2); return; }
+  if(ghost&&ghost.kind===kind){ ghost=null; } else { ghost={kind,x:0,y:0}; bulldoze=false; }
+  buildBar(); sfx.pick();
+}
+
+// ---------- side panel ----------
+function sideBody(){
+  const body=document.getElementById("sideBody"); body.innerHTML="";
+  document.querySelectorAll("#sideTabs div").forEach(d=>d.classList.toggle("on",d.dataset.t===sideTab));
+  if(sideTab==="res"){
+    for(const [id,R] of Object.entries(RESEARCH)){
+      const owned=game.hasTech(id);
+      const locked=R.req&&!game.hasTech(R.req);
+      const div=document.createElement("div"); div.className="row";
+      div.innerHTML=`<b>${R.icon} ${R.name}</b>${owned?' <span style="color:#7dff5e">✓</span>':""}<br><span style="color:#9fc6e8">${R.desc}</span><br><span style="color:#ffe14d">${costStr(R.cost)}</span>${locked?`<br><span style="color:#ff8080">Requires ${R.req}</span>`:""}`;
+      if(!owned){ const btn=document.createElement("button"); btn.textContent="RESEARCH"; btn.disabled=locked||!canAffordR(R.cost); btn.onclick=()=>{ if(game.doResearch(id,RESEARCH)){ buildBar(); sideBody(); } else sfx.bad(); }; div.appendChild(btn); }
+      body.appendChild(div);
+    }
+  } else if(sideTab==="unit"){
+    const p=game.player;
+    const div0=document.createElement("div"); div0.className="row";
+    div0.innerHTML=`<b>◈ Combat Unit</b><br>HP ${Math.ceil(p.hp)}/${p.maxHp}<br>DMG ${p.dmg.toFixed(1)} · ${(p.rate).toFixed(1)}/s · SPD ${Math.round(p.speed)}`;
+    body.appendChild(div0);
+    for(const [key,U] of Object.entries(PLAYER.upgrades)){
+      const {cost,lvl,max}=game.playerUpCost(key);
+      const div=document.createElement("div"); div.className="row";
+      div.innerHTML=`<b>${U.name}</b> <span style="opacity:.6">Lv ${lvl}/${max}</span><br><span style="color:#ffe14d">${lvl>=max?"MAX":costStr(cost)}</span>`;
+      if(lvl<max){ const btn=document.createElement("button"); btn.textContent="UPGRADE"; btn.disabled=!game.canAfford(cost); btn.onclick=()=>{ if(game.upgradePlayer(key)) sideBody(); else sfx.bad(); }; div.appendChild(btn); }
+      body.appendChild(div);
+    }
+  } else {
+    const div=document.createElement("div"); div.className="row";
+    const core=game.core;
+    div.innerHTML=`<b>⬢ Bastion status</b><br>Buildings: ${game.buildings.length}<br>Kills: ${game.stats.kills}<br>Mined: ${Math.round(game.stats.mined)}<br>Power: ${Math.round(game.powerProd)}⚡ / ${Math.round(game.powerUse)}⚡<br>Efficiency: ${Math.round(game.brownout*100)}%<br>Drones: ${game.drones.length}<br><br><span style="color:#8fb8d8">Towers need power coverage (green links) + global energy. Brownout = slow fire. Batteries buffer deficits.<br><br>Miners output 55% directly, 45% via hauler drones to depots. No drones = lost ore.<br><br>Air ignores walls — build Skyrend SAMs. Siege outranges turrets — answer with artillery.</span>`;
+    body.appendChild(div);
+    const d2=document.createElement("div"); d2.className="row";
+    d2.innerHTML=`<b>Controls</b><br><span class="kbd">WASD</span> move · mouse aim · <span class="kbd">LMB</span> fire/place<br><span class="kbd">1-9</span> quick build · <span class="kbd">X</span> bulldoze<br><span class="kbd">F</span> follow unit · wheel zoom<br><span class="kbd">P</span>/<span class="kbd">Esc</span> pause`;
+    body.appendChild(d2);
+    const d3=document.createElement("div"); d3.className="row";
+    const rb=document.createElement("button"); rb.textContent="↻ RESTART RUN"; rb.onclick=()=>{ if(confirm("Restart the run?")) newGame(); }; d3.appendChild(rb);
+    body.appendChild(d3);
+  }
+}
+function canAffordR(c){ for(const k in c){ const have=k==="rp"?game.res.rp:game.res[k]; if((have??0)<c[k]) return false; } return true; }
+
+// ---------- tooltip ----------
+function showTip(e,html){ tooltip.innerHTML=html; tooltip.style.display="block"; const r=document.getElementById("wrap").getBoundingClientRect(); tooltip.style.left=(e.clientX-r.left+14)+"px"; tooltip.style.top=(e.clientY-r.top+10)+"px"; }
+function hideTip(){ tooltip.style.display="none"; }
+
+// ---------- input ----------
+window.addEventListener("keydown",(e)=>{
+  if(e.target.tagName==="INPUT"||e.target.tagName==="SELECT") return;
+  const k=e.key.toLowerCase();
+  if(k==="arrowleft"||k==="a") input.left=true;
+  if(k==="arrowright"||k==="d") input.right=true;
+  if(k==="arrowup"||k==="w") input.up=true;
+  if(k==="arrowdown"||k==="s") input.down=true;
+  if(k===" ") { input.fire=true; e.preventDefault(); }
+  if(k==="escape"){ if(ghost){ghost=null;bulldoze=false;buildBar();} else togglePause(); }
+  if(k==="p") togglePause();
+  if(k==="x"){ bulldoze=!bulldoze; ghost=null; buildBar(); }
+  if(k==="f"){ freePan.active=false; }
+  if(k>="1"&&k<="9"){ const idx=+k-1; if(BUILD_ORDER[idx]) selectBuild(BUILD_ORDER[idx]); }
+  if(k==="m") toggleMute();
+});
+window.addEventListener("keyup",(e)=>{
+  const k=e.key.toLowerCase();
+  if(k==="arrowleft"||k==="a") input.left=false;
+  if(k==="arrowright"||k==="d") input.right=false;
+  if(k==="arrowup"||k==="w") input.up=false;
+  if(k==="arrowdown"||k==="s") input.down=false;
+  if(k===" ") input.fire=false;
+});
+canvas.addEventListener("mousemove",(e)=>{
+  const r=canvas.getBoundingClientRect();
+  input.mx=e.clientX-r.left; input.my=e.clientY-r.top;
+  const w=renderer.screenToWorld(input.mx,input.my);
+  input.mwx=w.x; input.mwy=w.y;
+  if(ghost){ const s=BUILDINGS[ghost.kind].cells*32; ghost.x=Math.round(w.x/8)*8; ghost.y=Math.round(w.y/8)*8; }
+  // tooltip follows when placing
+});
+canvas.addEventListener("mousedown",(e)=>{
+  if(!game||!running) return;
+  if(e.button===1){ freePan.drag=true; freePan.sx=e.clientX; freePan.sy=e.clientY; freePan.cx=renderer.cam.x; freePan.cy=renderer.cam.y; e.preventDefault(); return; }
+  if(e.button===2){ ghost=null; bulldoze=false; buildBar(); return; }
+  if(e.button===0){
+    if(bulldoze){
+      const w=renderer.screenToWorld(input.mx,input.my);
+      const b=game.buildingAt(w.x,w.y,4);
+      if(b&&b.kind!=="core"){ game.demolish(b); sfx.hit(); } else sfx.bad();
+      return;
+    }
+    if(ghost){
+      const r=game.placeBuilding(ghost.kind,ghost.x,ghost.y);
+      if(!r.ok){ sfx.bad(); game.announce(r.why,2); }
+      else { if(!e.shiftKey){ /* keep ghost for drag-build walls */ if(ghost.kind!=="wall"&&ghost.kind!=="pylon") { /* keep selected for convenience */ } } buildBar(); }
+      return;
+    }
+    input.fire=true;
+  }
+});
+window.addEventListener("mouseup",(e)=>{ if(e.button===0) input.fire=false; if(e.button===1&&freePan) freePan.drag=false; });
+canvas.addEventListener("contextmenu",(e)=>e.preventDefault());
+canvas.addEventListener("wheel",(e)=>{ if(!renderer) return; const z0=renderer.cam.z; const z1=Math.max(0.22,Math.min(2.5,z0*(e.deltaY>0?0.9:1.1))); renderer.cam.z=z1; e.preventDefault(); },{passive:false});
+canvas.addEventListener("mousemove",(e)=>{
+  if(freePan.drag&&renderer){
+    const dx=(e.clientX-freePan.sx)/renderer.cam.z, dy=(e.clientY-freePan.sy)/renderer.cam.z;
+    renderer.cam.x=freePan.cx-dx; renderer.cam.y=freePan.cy-dy;
+    freePan.active=true;
+  }
+});
+
+function togglePause(force){
+  if(!game||game.over) return;
+  game.paused = force!==undefined?force:!game.paused;
+  document.getElementById("pauseBtn").textContent=game.paused?"▶":"⏸";
+  const pm=document.getElementById("pauseMenu");
+  if(pm){
+    pm.hidden=!game.paused;
+    if(game.paused){
+      const s=document.getElementById("pauseStats");
+      if(s) s.textContent=`Wave ${game.wave} · ${game.stats.kills} kills · ${game.buildings.length} structures · core ${Math.max(0,Math.ceil(game.core.hp))} HP`;
+    }
+  }
+}
+function toggleMute(){ setMuted(!isMuted()); document.getElementById("muteBtn").textContent=isMuted()?"🔇":"🔊"; }
+function refreshBest(){ try{ const best=localStorage.getItem("neonBastionBest"); const t="Best: wave "+(best||"—"); const a=document.getElementById("bestLine"); if(a) a.textContent=t; const b=document.getElementById("menuBest"); if(b) b.textContent=t; }catch(e){} }
+
+function quitToMenu(){
+  if(!confirm("Abandon this run and return to menu?")) return;
+  document.getElementById("pauseMenu").hidden=true;
+  document.getElementById("winScreen").hidden=true;
+  document.getElementById("overScreen").hidden=true;
+  refreshBest(); running=false; game=null;
+  document.getElementById("menu").hidden=false;
+}
+
+document.getElementById("pauseBtn").onclick=()=>togglePause();
+document.getElementById("muteBtn").onclick=()=>{ toggleMute(); const mb=document.getElementById("menuMuteBtn"); if(mb) mb.textContent=isMuted()?"🔇 SOUND OFF":"🔊 SOUND ON"; };
+document.getElementById("helpBtn").onclick=()=>{ sideTab="info"; sideBody(); if(game) game.announce("Build with the bar below · defend the core · see UNIT tab for upgrades",3); };
+document.getElementById("centerBtn").onclick=()=>{ freePan.active=false; };
+document.getElementById("skipBtn").onclick=()=>{ if(game&&game.waveState==="build"){ game.buildT=0.1; } };
+document.getElementById("homeBtn").onclick=()=>quitToMenu();
+document.getElementById("codexBtn").onclick=()=>openCodex(true);
+document.getElementById("startBtn").onclick=()=>{ newGame("endless"); };
+document.getElementById("retryBtn").onclick=()=>{ if(game) newGame(game.mode, game.levelIdx); else newGame("endless"); };
+document.getElementById("overMenuBtn").onclick=()=>quitToMenu();
+document.getElementById("resumeBtn").onclick=()=>togglePause(false);
+document.getElementById("restartBtn").onclick=()=>{ if(confirm("Restart the run?")){ newGame(game?game.mode:"endless", game?game.levelIdx:-1); } };
+document.getElementById("quitBtn").onclick=()=>quitToMenu();
+document.getElementById("campBtn").onclick=()=>{ renderCampaign(); document.getElementById("campMenu").hidden=false; };
+document.getElementById("campBackBtn").onclick=()=>{ document.getElementById("campMenu").hidden=true; };
+document.getElementById("codexMenuBtn").onclick=()=>openCodex(false);
+document.getElementById("codexCloseBtn").onclick=()=>closeCodex();
+document.getElementById("nextLevelBtn").onclick=()=>{ if(game) newGame("campaign", game.levelIdx+1); };
+document.getElementById("winReplayBtn").onclick=()=>{ if(game) newGame(game.mode, game.levelIdx); };
+document.getElementById("winMenuBtn").onclick=()=>quitToMenu();
+document.getElementById("dlBtn").onclick=()=>downloadOffline();
+document.getElementById("menuMuteBtn").onclick=()=>{ toggleMute(); document.getElementById("muteBtn").textContent=isMuted()?"🔇":"🔊"; document.getElementById("menuMuteBtn").textContent=isMuted()?"🔇 SOUND OFF":"🔊 SOUND ON"; };
+document.querySelectorAll("#sideTabs div").forEach(d=>d.onclick=()=>{ sideTab=d.dataset.t; sideBody(); });
+try{ const best=localStorage.getItem("neonBastionBest"); if(best) document.getElementById("bestLine").textContent="Best: wave "+best; }catch(e){}
+
+// minimap click-to-move camera
+document.getElementById("minimap").addEventListener("mousedown",(e)=>{
+  if(!game||!renderer) return;
+  const r=e.target.getBoundingClientRect();
+  const px=(e.clientX-r.left)/r.width, py=(e.clientY-r.top)/r.height;
+  renderer.cam.x=px*WORLD_SIZE; renderer.cam.y=py*WORLD_SIZE;
+  freePan.active=true;
+});
+
+// ---------- campaign ----------
+function renderCampaign(){
+  const wrap=document.getElementById("campLevels"); wrap.innerHTML="";
+  const done=campUnlocked();
+  CAMPAIGN.forEach((L,i)=>{
+    const unlocked = i===0 || done.includes(i-1) || done.includes(i);
+    const finished = done.includes(i);
+    const div=document.createElement("div"); div.className="row lvlRow"+(finished?" done":"")+(unlocked?"":" locked");
+    div.innerHTML=`<b>${i+1}. ${L.name}</b> <span style="opacity:.6">${L.sub} · ${L.waves} waves</span>${finished?' <span style="color:#7dff5e">✓</span>':""}<br><span style="color:#9fc6e8">${L.brief}</span>`;
+    if(unlocked){
+      const btn=document.createElement("button"); btn.textContent=finished?"REPLAY":"PLAY";
+      btn.onclick=()=>newGame("campaign",i); div.appendChild(btn);
+    } else {
+      const s=document.createElement("div"); s.style.cssText="font-size:11px;color:#ff8080;margin-top:4px"; s.textContent="🔒 Clear level "+i+" to unlock"; div.appendChild(s);
+    }
+    wrap.appendChild(div);
+  });
+}
+
+// ---------- codex ----------
+let codexTab="guide", codexFromGame=false;
+function enemyIntroLevel(type){
+  for(let i=0;i<CAMPAIGN.length;i++){ if((CAMPAIGN[i].allowed||[]).includes(type)) return `Campaign ${i+1} · ${CAMPAIGN[i].name}`; }
+  return "Endless mode";
+}
+function openCodex(fromGame){
+  codexFromGame = !!(fromGame && game && running && !game.over);
+  if(codexFromGame && !game.paused) togglePause(true);
+  document.getElementById("codex").hidden=false;
+  renderCodex();
+}
+function closeCodex(){
+  document.getElementById("codex").hidden=true;
+  if(codexFromGame && game && !game.over && game.paused) togglePause(false);
+  codexFromGame=false;
+}
+function renderCodex(){
+  document.querySelectorAll("#codexTabs div").forEach(d=>d.classList.toggle("on",d.dataset.t===codexTab));
+  const body=document.getElementById("codexBody"); body.innerHTML="";
+  const catName={def:"DEFENCES",pow:"POWER GRID",ind:"INDUSTRY",sys:"CORE"};
+  if(codexTab==="guide"){
+    body.innerHTML=`<div class="row"><b>◈ Goal</b><br>Your <b style="color:#4de1ff">CPU core</b> must survive. Enemies attack from all sides in escalating waves. Endless mode never stops; campaign levels end after N waves.</div>
+    <div class="row"><b>◈ Controls</b><br><span class="kbd">WASD</span>/arrows move · mouse aims · <span class="kbd">click</span>/<span class="kbd">Space</span> fires · wheel zooms (0.22x–2.5x), middle-drag pans, minimap jumps. <span class="kbd">1-9</span> quick-build, <span class="kbd">X</span> bulldoze, <span class="kbd">F</span> follow, <span class="kbd">P</span> pause.</div>
+    <div class="row"><b>⚡ Power</b><br>Towers and industry consume energy; solar arrays and fusion reactors produce it. Buildings must sit inside power coverage (green links from relays/generators/core). Batteries store surplus — deficits drain the store, then brownout slows everything to 30%.</div>
+    <div class="row"><b>⛏ Industry</b><br>Extractors mine <b style="color:#2ee6a8">metal</b>/<b style="color:#b565ff">crystal</b> deposits (55% direct, 45% hauled by Drone Bay haulers — no drones, lost ore). Depots raise storage caps. Refineries boost all mining +30% each. Nanofabs print components for tier-3 tech. Labs generate research.</div>
+    <div class="row"><b>☠ Tactics</b><br>Air ignores walls — build Skyrend SAMs. Bombards outrange turrets — answer with Longbow artillery. Splitters need splash. Slow (cryo) + kill-zone stacks multiplicatively. Your unit's gun and pickups reward active play. ⏭ skips build phase.</div>`;
+  } else if(codexTab==="build"){
+    for(const cat of ["def","pow","ind"]){
+      const h=document.createElement("div"); h.style.cssText="font-size:12px;color:#fff;letter-spacing:2px;margin:8px 0 4px 0"; h.textContent=catName[cat]; body.appendChild(h);
+      for(const k of BUILD_ORDER){
+        const d=BUILDINGS[k]; if(d.cat!==cat) continue;
+        const stats=[`HP ${d.hp}`, d.range?`RNG ${d.range}`:"", d.dmg?`DMG ${d.dmg}${d.rate?`@${d.rate}/s`:""}`:"", d.splash?`SPL ${d.splash}`:"", d.powerUse?`⚡${d.powerUse}`:"", d.powerGen?`+${d.powerGen}⚡`:"", d.mineRate?`⛏${d.mineRate}/s`:"", d.drones?`✈${d.drones}`:"", d.req?("🔒"+d.req):""].filter(Boolean).join(" · ");
+        const div=document.createElement("div"); div.className="row";
+        div.innerHTML=`<b>${d.icon} ${d.name}</b> <span style="color:#ffe14d">${costStr(d.cost)}</span><br><span style="color:#9fc6e8">${d.desc}</span><br><span style="opacity:.75">${stats}</span>`;
+        body.appendChild(div);
+      }
+    }
+  } else if(codexTab==="foe"){
+    for(const [k,E] of Object.entries(ENEMIES)){
+      const traits=[E.air?"AIR":"GROUND", E.ranged?"RANGED":"MELEE", E.splits?("SPLITS→"+E.splitN):"", E.siegeBuilding?"SIEGE":"", E.boss?"BOSS":""].filter(Boolean).join(" · ");
+      const div=document.createElement("div"); div.className="row";
+      div.innerHTML=`<b><span style="color:${E.color}">●</span> ${E.name}</b> <span style="opacity:.6">${traits}</span><br><span style="color:#9fc6e8">HP ${E.hp} · SPD ${E.speed} · DMG ${E.dmg} · pays ◈${E.metal} ✎${E.rp}</span><br><span style="opacity:.75">First seen: ${enemyIntroLevel(k)}</span>`;
+      body.appendChild(div);
+    }
+  } else {
+    for(const [id,R] of Object.entries(RESEARCH)){
+      const div=document.createElement("div"); div.className="row";
+      div.innerHTML=`<b>${R.icon} ${R.name}</b> ${R.req?`<span style="opacity:.6">needs ${R.req}</span>`:""}<br><span style="color:#9fc6e8">${R.desc}</span><br><span style="color:#ffe14d">${costStr(R.cost)}</span>`;
+      body.appendChild(div);
+    }
+    const h=document.createElement("div"); h.style.cssText="font-size:12px;color:#fff;letter-spacing:2px;margin:8px 0 4px 0"; h.textContent="UNIT UPGRADES"; body.appendChild(h);
+    for(const [key,U] of Object.entries(PLAYER.upgrades)){
+      const div=document.createElement("div"); div.className="row";
+      div.innerHTML=`<b>${U.name}</b> <span style="opacity:.6">max Lv${U.max}</span><br><span style="color:#ffe14d">${costStr(U.base)} ×${U.scale}/lvl</span>`;
+      body.appendChild(div);
+    }
+  }
+}
+document.querySelectorAll("#codexTabs div").forEach(d=>d.onclick=()=>{ codexTab=d.dataset.t; renderCodex(); });
+
+// ---------- offline download ----------
+async function buildOfflineHTML(){
+  const files=["src/config.js","src/worldgen.js","src/audio.js","src/engine.js","src/render.js","src/main.js"];
+  const parts=[];
+  for(const f of files){
+    const t=await (await fetch(f)).text();
+    parts.push(`// ---- ${f} ----\n`+t.split("\n").filter(l=>!/^\s*import\s+.+\s+from\s+["']/.test(l)).join("\n"));
+  }
+  const styleTxt=[...document.querySelectorAll("style")].filter(s=>s.textContent.includes("#gameCanvas")).map(s=>s.textContent).join("\n");
+  const wrap=document.getElementById("wrap").cloneNode(true);
+  wrap.querySelectorAll("script").forEach(s=>s.remove());
+  wrap.querySelector("#menu").hidden=false;
+  for(const id of ["overScreen","pauseMenu","winScreen","campMenu","codex"]) { const e=wrap.querySelector("#"+id); if(e) e.hidden=true; }
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEON BASTION — offline</title><style>html,body{margin:0;padding:0;background:#04060d;} ${styleTxt}</style></head><body>${wrap.outerHTML}<script type="module">\n${parts.join("\n")}\n<\/script></body></html>`;
+}
+async function downloadOffline(){
+  const btn=document.getElementById("dlBtn"), st=document.getElementById("dlStatus");
+  try{
+    if(btn) btn.disabled=true;
+    if(st) st.textContent="Packing bastion…";
+    const html=await buildOfflineHTML();
+    if(!html.includes("NEON BASTION")||!html.includes("class Game")) throw new Error("bundle incomplete");
+    const blob=new Blob([html],{type:"text/html"});
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob); a.download="neon-bastion-offline.html";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    if(st) st.textContent="Saved — open the file in any browser, no internet needed.";
+  }catch(err){ if(st) st.textContent="Offline pack failed here (unsaved preview?): "+err.message; }
+  if(btn) btn.disabled=false;
+}
+
+// ---------- HUD ----------
+let hudT=0;
+function hud(){
+  if(!game) return;
+  document.getElementById("metalV").textContent=fmt(game.res.metal);
+  document.getElementById("metalCapV").textContent="/"+fmt(game.caps.metal);
+  document.getElementById("crysV").textContent=fmt(game.res.crystal);
+  document.getElementById("crysCapV").textContent="/"+fmt(game.caps.crystal);
+  document.getElementById("compV").textContent=fmt(game.res.comp);
+  document.getElementById("rpV").textContent=fmt(game.res.rp);
+  const net=game.powerProd-game.powerUse;
+  document.getElementById("powV").textContent=`${Math.round(game.powerProd)}/${Math.round(game.powerUse)} (${net>=0?"+":""}${Math.round(net)}) ${Math.round(game.res.energy)}/${Math.round(game.caps.energy)} ${Math.round(game.brownout*100)}%`;
+  document.getElementById("powPill").classList.toggle("warn",game.brownout<0.9);
+  document.getElementById("waveV").textContent=game.mode==="campaign"?`${game.wave}/${game.wavesToWin}`:game.wave;
+  document.getElementById("waveStateV").textContent=game.mode==="campaign"&&game.level?game.level.name:game.waveState==="build"?`next in ${Math.ceil(game.buildT)}s`:game.waveState==="spawning"?"incoming!":game.waveState==="won"?"cleared!":game.enemies.length?`${game.enemies.length} left`:"";
+  document.getElementById("coreV").textContent=game.core?Math.ceil(game.core.hp)+"":"-";
+  document.getElementById("msg").textContent=game.paused?"⏸ PAUSED":game.msgT>0?game.msg:"";
+  if(game.over){
+    if(game.won){
+      const ws=document.getElementById("winScreen");
+      if(ws.hidden){
+        ws.hidden=false;
+        const L=game.level;
+        document.getElementById("winTitle").textContent=(L?L.name.toUpperCase():"BASTION")+" — CLEARED";
+        document.getElementById("winStats").textContent=`${game.stats.kills} kills · ${game.stats.wavesCleared} waves · core at ${Math.max(0,Math.ceil(game.core.hp))} HP`;
+        const nx=document.getElementById("nextLevelBtn");
+        const hasNext=game.mode==="campaign"&&CAMPAIGN[game.levelIdx+1];
+        nx.style.display=hasNext?"":"none";
+        if(hasNext) nx.textContent="▶ NEXT: "+CAMPAIGN[game.levelIdx+1].name;
+      }
+    } else if(document.getElementById("overScreen").hidden){
+      document.getElementById("overScreen").hidden=false;
+      document.getElementById("overStats").textContent=`Survived ${game.wave} waves · ${game.stats.kills} kills · ${game.buildings.length} structures stood`;
+      try{ const best=+(localStorage.getItem("neonBastionBest")||0); if(game.wave>best) localStorage.setItem("neonBastionBest",String(game.wave)); }catch(e){}
+      refreshBest();
+    }
+  }
+}
+
+// ---------- main loop ----------
+let last=performance.now(), acc=0, fpsA=0, fpsN=0, fpsT=0;
+function frame(now){
+  requestAnimationFrame(frame);
+  if(!game||!renderer||!running) return;
+  let dt=(now-last)/1000; last=now;
+  if(dt>0.25) dt=0.25;
+  fpsA+=1/dt; fpsN++; fpsT+=dt;
+  if(fpsT>0.5){ document.getElementById("fps").textContent=Math.round(fpsA/fpsN)+" fps · "+game.enemies.length+" enemies · "+game.parts.length+" fx"; fpsA=0;fpsN=0;fpsT=0; }
+  if(!game.paused&&!game.over){
+    acc+=dt;    const step=1/60;
+    let n=0;
+    while(acc>=step&&n<3){ game.update(step,input); acc-=step; n++; }
+    if(n===3) acc=0;
+    // camera follow
+    if(!freePan.active){
+      const look=0.14;
+      const tx=game.player.x+(input.mwx-game.player.x)*look;
+      const ty=game.player.y+(input.mwy-game.player.y)*look;
+      renderer.cam.x+=(tx-renderer.cam.x)*Math.min(1,dt*5);
+      renderer.cam.y+=(ty-renderer.cam.y)*Math.min(1,dt*5);
+    }
+    renderer.cam.x=Math.max(0,Math.min(WORLD_SIZE,renderer.cam.x));
+    renderer.cam.y=Math.max(0,Math.min(WORLD_SIZE,renderer.cam.y));
+    hudT-=dt; if(hudT<=0){ hudT=0.15; hud(); sideRefresh(); }
+  } else if(game.over){
+    hudT-=dt; if(hudT<=0){ hudT=0.3; hud(); }
+  }
+  renderer.render(input,ghost);
+  // update ghost pos from last mouse (in case camera moved)
+  if(ghost){ const w=renderer.screenToWorld(input.mx,input.my); ghost.x=Math.round(w.x/8)*8; ghost.y=Math.round(w.y/8)*8; }
+}
+let sideRT=0;
+function sideRefresh(){
+  sideRT+=0.15;
+  if(sideRT>2){ sideRT=0; sideBody(); buildBar(); }
+}
+
+requestAnimationFrame(frame);
+// show best
+refreshBest();
+
+</script></body></html>
