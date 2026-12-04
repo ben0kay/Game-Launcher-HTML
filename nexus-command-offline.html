@@ -1,0 +1,3376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Nexus Command — Offline</title>
+<style>
+
+  html,body{margin:0;height:100%;background:#07090d;color:#e8eef5;font-family:Rajdhani,'Segoe UI',system-ui,sans-serif;overflow:hidden;overscroll-behavior:none;font-size:15px;}
+  #mobileBar{display:none;}
+  #battleCanvas{touch-action:none;user-select:none;-webkit-user-select:none;}
+  #canvasWrap{touch-action:none;overflow:hidden;}
+  #app{display:flex;flex-direction:column;height:100vh;}
+  #topbar{display:flex;align-items:center;gap:12px;padding:8px 14px;background:linear-gradient(180deg,#0f172a,#0b1220);border-bottom:1px solid #26344d;flex-wrap:wrap;}
+  #logo{font-weight:800;letter-spacing:2px;font-size:18px;color:#22d3ee;} #logo span{color:#f8fafc;}
+  #campTop{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;}
+  #topLevel{background:#422006;color:#fde68a;border:1px solid #b45309;padding:3px 10px;border-radius:20px;letter-spacing:1px;font-size:13px;}
+  #topMission{color:#f8fafc;font-size:16px;}
+  #topCredits{color:#fbbf24;font-size:15px;}
+  #battleControls{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+  #speedBtns{display:flex;gap:3px;}
+  .tbtn,#speedBtns button{background:#16233a;border:1px solid #2c425f;color:#dbe6f3;padding:7px 12px;border-radius:7px;cursor:pointer;font-family:inherit;font-weight:700;font-size:13px;letter-spacing:0.5px;}
+  #speedBtns button.sel,.tbtn.sel{background:#0ea5e9;border-color:#7dd3fc;color:#04121f;}
+  .tbtn:hover{border-color:#38bdf8;color:#fff;}
+  .tbtn.primary{background:linear-gradient(180deg,#ef4444,#b91c1c);border-color:#fca5a5;color:#fff;font-size:14px;padding:7px 16px;}
+  #topStats{display:flex;gap:8px;align-items:center;margin-left:auto;font-size:14px;color:#9fb0c3;} .dot.blue{color:#38bdf8;} .dot.red{color:#fb4d6d;}
+  #phaseEl{background:#1e293b;padding:4px 10px;border-radius:5px;color:#f8fafc;font-weight:800;letter-spacing:1px;font-size:13px;}
+  #mainRow{flex:1;display:flex;min-height:0;}
+  #left{width:300px;min-width:300px;overflow-y:auto;background:#0b1220;border-right:1px solid #1e293b;padding:10px;}
+  #right{width:320px;min-width:320px;overflow-y:auto;background:#0b1220;border-left:1px solid #1e293b;padding:10px;}
+  #canvasWrap{flex:1;position:relative;min-width:0;background:#000;}
+  #battleCanvas{position:absolute;inset:0;cursor:crosshair;display:block;}
+  .sect{margin-bottom:12px;background:#101a2c;border:1px solid #223145;border-radius:10px;padding:10px 12px;}
+  .sectT{font-size:12px;letter-spacing:2px;color:#7dd3fc;font-weight:800;margin-bottom:8px;}
+  #budgetSect #budgetTxt{font-size:22px;font-weight:800;color:#f8fafc;}
+  #budgetBar{height:10px;background:#1e293b;border-radius:5px;overflow:hidden;margin:6px 0;}
+  #budgetFill{height:100%;width:0%;background:linear-gradient(90deg,#0ea5e9,#22d3ee);transition:width 0.15s;}
+  .hint{font-size:13px;color:#9fb0c3;line-height:1.4;}
+  #factionPick{display:grid;grid-template-columns:1fr 1fr;gap:6px;} #factionPick button{padding:8px;border-radius:7px;font-weight:800;background:#16233a;border:1px solid #2c425f;color:#dbe6f3;cursor:pointer;font-size:13px;} #factionPick button.sel{outline:2px solid currentColor;} #factionPick .blue{border-color:#38bdf8;color:#7dd3fc;} #factionPick .blue.sel{background:#0c2a3d;color:#fff;} #factionPick .red{border-color:#fb4d6d;color:#fda4af;} #factionPick .red.sel{background:#3d0c1a;color:#fff;} #factionPick .green{border-color:#4ade80;color:#86efac;} #factionPick .green.sel{background:#0c2a1a;color:#fff;} #factionPick .gold{border-color:#fbbf24;color:#fde68a;} #factionPick .gold.sel{background:#2a200c;color:#fff;}
+  #formPick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;}
+  #formPick button{background:#16233a;border:1px solid #2c425f;color:#dbe6f3;border-radius:7px;padding:7px;cursor:pointer;font-weight:700;font-size:13px;}
+  #formPick button.sel{background:#0ea5e9;color:#04121f;border-color:#7dd3fc;}
+  .rowBtns{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  .rowBtns .tbtn{padding:9px 6px;}
+  #paletteCtn{display:flex;flex-direction:column;gap:6px;max-height:none;}
+  .tierHead{font-size:12px;font-weight:800;letter-spacing:1px;margin-top:8px;color:#e2e8f0;border-bottom:1px solid #223145;padding-bottom:3px;}
+  .card{background:#16233a;border:1px solid #2c425f;border-radius:8px;padding:8px 9px;cursor:pointer;}
+  .card:hover{border-color:#38bdf8;}
+  .card.sel{border-color:#22d3ee;background:#0c2a3d;box-shadow:0 0 0 1px #22d3ee;}
+  .cname{font-weight:800;font-size:14px;color:#f1f5f9;}
+  .cmeta{display:flex;gap:10px;font-size:13px;color:#bae6fd;margin-top:2px;}
+  .cmeta.dim{color:#9fb0c3;}
+  .cost{color:#fbbf24;font-weight:800;}
+  .cdesc{font-size:13px;color:#a9bccd;line-height:1.45;margin-top:3px;}
+  .ccounter{font-size:12px;color:#f0abfc;margin-top:2px;}
+  .card.locked{opacity:0.65;border-style:dashed;} .card.locked .cname{color:#fca5a5;}
+  #miniCanvas{width:100%;border:1px solid #334155;border-radius:6px;background:#000;}
+  #battleLog{font-size:13px;line-height:1.45;max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;color:#b6c5d8;}
+  #missionBody .campHead{font-size:16px;margin-bottom:6px;color:#f8fafc;}
+  #missionBody .campBrief{font-size:14px;color:#d3dee9;background:#0f172a;border:1px solid #223145;border-radius:8px;padding:8px 10px;margin-bottom:8px;line-height:1.55;}
+  #missionBody .campBrief .dim{color:#9fb0c3;}
+  #missionBody .campObj{font-size:13px;color:#fde68a;margin-bottom:8px;line-height:1.4;}
+  #missionBody .campBtns{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;}
+  #missionBody .campBtns .tbtn{flex:1;min-width:120px;text-align:center;}
+  #missionBody .linkBtn{background:none;border:none;color:#7dd3fc;cursor:pointer;font-size:12px;text-decoration:underline;padding:4px 0;}
+  #shopCtn .shopCredits{font-size:15px;font-weight:800;color:#fbbf24;margin-bottom:6px;}
+  #shopCtn .shopGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  #shopCtn .shopTier{grid-column:1/-1;font-size:11px;font-weight:800;color:#7dd3fc;letter-spacing:1.5px;margin-top:6px;}
+  #shopCtn .shopItem{background:#16233a;border:1px solid #2c425f;border-radius:8px;padding:7px 8px;font-size:13px;display:flex;flex-direction:column;gap:3px;}
+  #shopCtn .shopItem.owned{border-color:#4ade80;opacity:0.8;}
+  #shopCtn .shopItem b{font-size:13px;}
+  #shopCtn .shopItem .tbtn{padding:6px;font-size:12px;}
+  #shopCtn .shopItem .tbtn:disabled{opacity:0.45;cursor:default;}
+  label{font-size:13px;color:#9fb0c3;display:block;margin:3px 0;}
+  input[type=range]{width:100%;accent-color:#0ea5e9;}
+  #hintBar{position:absolute;bottom:0;left:0;right:0;text-align:center;font-size:12px;color:#cbd5e1;background:rgba(2,6,23,0.72);padding:4px;pointer-events:none;letter-spacing:0.3px;}
+  #endBanner{position:absolute;top:18px;left:50%;transform:translateX(-50%);background:rgba(2,6,23,0.92);border:1px solid #38bdf8;border-radius:10px;padding:14px 22px;text-align:center;max-width:90%;z-index:15;} #endText{font-size:20px;font-weight:800;margin-bottom:8px;color:#f8fafc;}
+  body[data-mode="campaign"] .sandboxOnly{display:none !important;}
+  body[data-mode="sandbox"] .campaignOnly{display:none !important;}
+  #menuOverlay{position:absolute;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,0.82);backdrop-filter:blur(3px);padding:16px;}
+  #menuOverlay[hidden]{display:none;}
+  #menuCard{width:min(440px,94vw);background:#0b1424;border:1px solid #38bdf8;border-radius:16px;padding:26px 24px;text-align:center;box-shadow:0 0 60px rgba(56,189,248,0.25);}
+  #menuLogo{font-size:30px;font-weight:800;letter-spacing:3px;color:#22d3ee;}
+  #menuSub{font-size:14px;color:#9fb0c3;margin:6px 0 4px;line-height:1.4;}
+  #menuProgress{font-size:14px;color:#fde68a;margin-bottom:14px;}
+  .mbtn{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;background:#16233a;border:1px solid #2c425f;color:#e8eef5;border-radius:10px;padding:12px 14px;cursor:pointer;margin-bottom:10px;font-family:inherit;}
+  .mbtn b{font-size:17px;letter-spacing:1px;} .mbtn span{font-size:13px;color:#9fb0c3;}
+  .mbtn:hover{border-color:#38bdf8;} .mbtn.primary{background:linear-gradient(180deg,#134e6a,#0b2a3d);border-color:#38bdf8;}
+  .mbtn.primary b{color:#fff;}
+  #unitsOverlay{position:absolute;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,0.85);padding:16px;}
+  #unitsOverlay[hidden]{display:none;}
+  #unitsCard{width:min(640px,96vw);max-height:92%;display:flex;flex-direction:column;background:#0b1424;border:1px solid #38bdf8;border-radius:14px;overflow:hidden;}
+  #unitsHead{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:#0f172a;font-weight:800;font-size:16px;letter-spacing:1px;}
+  #unitsBody{overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:6px;}
+  #unitsBody .tierHead{margin-top:10px;}
+  #unitsBody .card{cursor:default;} #unitsBody .card:hover{border-color:#2c425f;}
+  /* campaign: hide the right sidebar entirely during levels/deploy/fight for max map view */
+  body[data-mode="campaign"] #right{display:none !important;}
+  body[data-mode="campaign"] #mobileBar #mMapBtn{display:none !important;}
+  /* typewriter story beat — top corner of the map */
+  #storyType{position:absolute;top:10px;right:12px;z-index:18;max-width:min(400px,60vw);background:rgba(2,6,23,0.82);border:1px solid #334155;border-left:3px solid #22d3ee;border-radius:8px;padding:8px 12px;font-size:13px;line-height:1.5;color:#dbeafe;pointer-events:auto;cursor:pointer;}
+  #storyType[hidden]{display:none;}
+  #storyCaret{color:#22d3ee;animation:blink 0.9s steps(1) infinite;font-weight:800;}
+  @keyframes blink{50%{opacity:0;}}
+  #campToast{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);z-index:18;background:rgba(2,6,23,0.9);border:1px solid #38bdf8;border-radius:8px;padding:8px 16px;font-size:13px;color:#f8fafc;max-width:90%;text-align:center;}
+  #campToast[hidden]{display:none;}
+  /* campaign hub / shop / results full-map screens */
+  #campOverlay{position:absolute;inset:0;z-index:35;display:flex;align-items:center;justify-content:center;background:rgba(2,6,23,0.78);backdrop-filter:blur(3px);padding:16px;overflow-y:auto;}
+  #campOverlay[hidden]{display:none;}
+  #campCard{width:min(700px,96vw);max-height:94%;overflow-y:auto;background:#0b1424;border:1px solid #38bdf8;border-radius:16px;padding:22px 22px 18px;box-shadow:0 0 60px rgba(56,189,248,0.22);}
+  #campCard .campKicker{font-size:12px;letter-spacing:2px;color:#7dd3fc;font-weight:800;margin-bottom:4px;}
+  #campCard h2{margin:2px 0 8px;font-size:24px;letter-spacing:1px;color:#f8fafc;}
+  #campCard .campDesc{font-size:14px;color:#b6c5d8;line-height:1.55;margin-bottom:12px;}
+  #campCard .lvlGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0 14px;}
+  #campCard .lvlBtn{background:#16233a;border:1px solid #2c425f;border-radius:10px;padding:10px;cursor:pointer;color:#e8eef5;font-family:inherit;text-align:left;}
+  #campCard .lvlBtn b{display:block;font-size:14px;}
+  #campCard .lvlBtn span{font-size:12px;color:#9fb0c3;}
+  #campCard .lvlBtn.cur{border-color:#22d3ee;background:#0c2a3d;box-shadow:0 0 0 1px #22d3ee;}
+  #campCard .lvlBtn.done{border-color:#4ade80;}
+  #campCard .lvlBtn.locked{opacity:0.45;cursor:default;}
+  #campCard .lvlBtn:not(.locked):hover{border-color:#38bdf8;}
+  #campCard .campRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+  #campCard .campRow .tbtn{flex:1;min-width:140px;text-align:center;padding:11px 10px;}
+  #campCard .shopGrid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0;}
+  #campCard .shopItem2{background:#16233a;border:1px solid #2c425f;border-radius:10px;padding:9px 10px;font-size:13px;display:flex;flex-direction:column;gap:4px;}
+  #campCard .shopItem2.owned{border-color:#4ade80;}
+  #campCard .shopItem2 b{font-size:13px;color:#f1f5f9;}
+  #campCard .shopItem2 .tbtn{padding:7px;font-size:12px;}
+  #campCard .resStats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;}
+  #campCard .resStat{background:#101a2c;border:1px solid #223145;border-radius:10px;padding:10px 12px;}
+  #campCard .resStat .k{font-size:11px;letter-spacing:1.5px;color:#7dd3fc;font-weight:800;}
+  #campCard .resStat .v{font-size:20px;font-weight:800;color:#f8fafc;}
+  #campCard .resWin{color:#4ade80;} #campCard .resLose{color:#fb4d6d;}
+  #campCard .creditsLine{font-size:15px;font-weight:800;color:#fbbf24;margin:6px 0;}
+  ::-webkit-scrollbar{width:9px;} ::-webkit-scrollbar-thumb{background:#1e3a5f;border-radius:5px;} ::-webkit-scrollbar-track{background:#0b1220;}
+  @media (max-width:1100px) and (min-width:861px){ #left{width:250px;min-width:250px;} #right{width:280px;min-width:280px;} }
+  @media (max-width:860px){
+    #logo{font-size:14px;letter-spacing:1px;}
+    #topbar{gap:8px;padding:6px 8px;}
+    #campTop{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;}
+    #battleControls{flex-wrap:wrap;}
+    #topStats{font-size:12px;gap:6px;margin-left:0;}
+    .tbtn,#speedBtns button{min-height:40px;font-size:13px;padding:8px 12px;}
+    .mbtn{min-height:56px;} .mbtn b{font-size:16px;}
+    #mainRow{position:relative;}
+    #left,#right{position:absolute;top:0;bottom:0;z-index:30;max-height:100%;box-shadow:0 0 24px rgba(0,0,0,.65);transition:transform .18s ease-out;}
+    #left{left:0;width:min(300px,84vw);min-width:0;transform:translateX(-106%);}
+    #right{right:0;width:min(320px,86vw);min-width:0;transform:translateX(106%);}
+    #left.open,#right.open{transform:none;}
+    #mobileBar{display:flex;position:absolute;top:8px;left:8px;right:8px;z-index:20;gap:8px;pointer-events:none;}
+    #mobileBar button{pointer-events:auto;background:rgba(2,6,23,.88);border:1px solid #38bdf8;color:#fff;border-radius:8px;padding:10px 12px;font-weight:800;font-size:13px;font-family:inherit;min-height:42px;cursor:pointer;}
+    #mobileBar button.sel{background:#0ea5e9;border-color:#7dd3fc;}
+    #hintBar{display:none;}
+    #endBanner{left:8px;right:8px;transform:none;}
+  }
+
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <button id="menuBtn" class="tbtn" title="Main menu">☰ MENU</button>
+    <div id="logo">⬢ NEXUS <span>COMMAND</span></div>
+    <div id="campTop">
+      <span id="topLevel">LEVEL 4/8</span>
+      <span id="topMission">Steel Rain</span>
+      <span id="topCredits" title="Credits — earn more by winning levels">◆ 2930</span>
+    </div>
+    <div id="battleControls">
+      <button id="buildBtn" class="tbtn" title="Back to deploy">🛠 DEPLOY</button>
+      <button id="fightBtn" class="tbtn primary" title="Start battle (F)">⚔ FIGHT</button>
+      <button id="pauseBtn" class="tbtn">▶ RESUME</button>
+      <div id="speedBtns">
+        <button data-s="0.5">0.5×</button>
+        <button data-s="1" class="">1×</button>
+        <button data-s="2">2×</button>
+        <button data-s="4">4×</button>
+      </div>
+      <button id="unitsBtn" class="tbtn" title="Unit guide">📖 UNITS</button>
+    </div>
+    <div id="topStats">
+      <span id="phaseEl">MENU</span>
+      <span class="dot blue">●</span><span id="blueCount">0 blue</span>
+      <span class="dot red">●</span><span id="redCount">0 red</span>
+    </div>
+  </header>
+
+  <div id="mainRow">
+    <aside id="left">
+      <div class="sect campaignOnly" id="campNavSect">
+        <div class="sectT">CAMPAIGN</div>
+        <div class="rowBtns" style="grid-template-columns:1fr 1fr;">
+          <button id="campHubBtn" class="tbtn">🗺 LEVELS</button>
+          <button id="campShopBtn" class="tbtn">🛒 SHOP</button>
+        </div>
+      </div>
+      <div class="sect" id="budgetSect">
+        <div class="sectT">DEPLOYMENT BUDGET</div>
+        <div id="budgetTxt">◆ 0 / 700</div>
+        <div id="budgetBar"><div id="budgetFill" style="width: 0%; background: linear-gradient(90deg, rgb(14, 165, 233), rgb(34, 211, 238));"></div></div>
+        <div class="hint campaignOnly">Paint your blue army on the field, then press FIGHT.</div>
+        <div class="hint sandboxOnly">Unlimited — pick a faction below, paint any side, then FIGHT.</div>
+      </div>
+      <div class="sect sandboxOnly" id="factionSect">
+        <div class="sectT">PAINT FACTION</div>
+        <div id="factionPick">
+          <button data-f="blue" class="sel blue">BLUE</button>
+          <button data-f="red" class="red">RED</button>
+          <button data-f="green" class="green">GREEN</button>
+          <button data-f="gold" class="gold">GOLD</button>
+        </div>
+      </div>
+      <div class="sect">
+        <div class="sectT">BRUSH • <span id="brushVal">8</span> UNITS PER STROKE</div>
+        <input id="brushRange" type="range" min="1" max="40" value="8" style="width:100%">
+        <div id="formPick">
+          <button data-f="circle" class="sel">◯ Circle</button>
+          <button data-f="line">━ Line</button>
+          <button data-f="box">▦ Box</button>
+          <button data-f="scatter">✦ Scatter</button>
+        </div>
+        <button id="eraseBtn" class="tbtn" style="width:100%;margin-top:6px;">🧹 ERASE MODE</button>
+      </div>
+      <div class="sect rowBtns">
+        <button id="autoBlueBtn" class="tbtn">⚡ Auto-deploy</button>
+        <button id="clearBlueBtn" class="tbtn">✕ Clear troops</button>
+        <button id="autoRedBtn" class="tbtn sandboxOnly">⚡ Auto enemy</button>
+        <button id="clearRedBtn" class="tbtn sandboxOnly">✕ Clear enemy</button>
+      </div>
+      <div class="sect">
+        <div class="sectT">UNIT ROSTER — CLICK TO PAINT</div>
+        <div id="paletteCtn"></div>
+      </div>
+    </aside>
+
+    <div id="canvasWrap">
+      <canvas id="battleCanvas" width="911" height="911" style="width: 911px; height: 911px;"></canvas>
+      <div id="storyType" hidden=""><span id="storyText"></span><span id="storyCaret">▌</span></div>
+      <div id="campToast" hidden=""></div>
+      <div id="endBanner" hidden=""><div id="endText"></div><button class="tbtn primary" onclick="document.getElementById('endBanner').hidden=true">CONTINUE OBSERVING</button></div>
+      <div id="hintBar">Left-drag: paint • Right-drag / WASD: pan • Wheel: zoom • SPACE: pause • F: fight • Zoom out for tactical view</div>
+      <div id="mobileBar">
+        <button id="mUnitsBtn">☰ UNITS</button>
+        <button id="mMapBtn">🎖 MISSION</button>
+        <button id="panModeBtn">✋ PAN: OFF</button>
+      </div>
+      <div id="menuOverlay">
+        <div id="menuCard">
+          <div id="menuLogo">⬢ NEXUS COMMAND</div>
+          <div id="menuSub">Massive real-time auto-battles — paint armies, press FIGHT.</div>
+          <div id="menuProgress">Campaign progress: Level 4/8 • ◆ 2930 credits</div>
+          <button id="menuCampaignBtn" class="mbtn primary"><b>🎖 CAMPAIGN</b><span id="menuCampDetail">Level 4/8 — continue the fight</span></button>
+          <button id="menuSandboxBtn" class="mbtn"><b>🧪 SANDBOX</b><span>Free battle — all units, unlimited</span></button>
+          <button id="menuUnitsBtn" class="mbtn"><b>📖 UNITS</b><span>All 22 units + defenses, counters &amp; stats</span></button>
+          <button id="menuOfflineBtn" class="mbtn"><b>⬇ OFFLINE</b><span>Preparing file…</span></button>
+        </div>
+      </div>
+      <div id="unitsOverlay" hidden="">
+        <div id="unitsCard">
+          <div id="unitsHead"><span>📖 UNIT GUIDE — all units &amp; defenses</span><button id="unitsCloseBtn" class="tbtn">✕ CLOSE</button></div>
+          <div id="unitsBody"></div>
+        </div>
+      </div>
+      <div id="campOverlay" hidden="">
+        <div id="campCard"></div>
+      </div>
+    </div>
+
+    <aside id="right">
+      <div class="sect campaignOnly" id="missionSect">
+        <div class="sectT">🎖 MISSION</div>
+        <div id="missionBody" hidden=""></div>
+      </div>
+      <div class="sect campaignOnly" id="shopSect">
+        <div class="sectT">RECRUIT NEW UNITS</div>
+        <div id="shopCtn" hidden=""></div>
+      </div>
+      <div class="sect sandboxOnly" id="sandboxSect">
+        <div class="sectT">🧪 SANDBOX</div>
+        <div class="hint">Free battle. Paint BLUE vs RED (or all four), then FIGHT. Last side standing wins.</div>
+        <button id="regenBtn" class="tbtn" style="width:100%;margin-top:6px;">🌍 NEW MAP</button>
+        <button id="clearAllBtn" class="tbtn" style="width:100%;margin-top:6px;">✕ Clear everything</button>
+      </div>
+      <div class="sect"><div class="sectT">MINIMAP</div><canvas id="miniCanvas" width="220" height="220"></canvas></div>
+      <div class="sect"><div class="sectT">BATTLE LOG</div><div id="battleLog"></div></div>
+    </aside>
+  </div>
+</div>
+<script>
+
+/* ===== src/config.js ===== */
+// Massive RTS — unit roster, buildings, balance
+window.RTS_CONFIG = window.RTS_CONFIG || {};
+(function(){
+const U = {};
+function def(o){ U[o.key]=o; return o; }
+
+// TIER 1 — chaff
+def({key:'militia', name:'Militia Blade', tier:1, cost:10, hp:60, speed:100, range:24, dmg:7, reload:0.9, projSpeed:0, aoe:0, size:7, air:false, canHitAir:false, moveType:'inf', armor:'light', weapon:'melee', shape:'blade', desc:'Cheap melee swarm. Fodder, screens archers.', bonus:{vsInf:1.2}});
+def({key:'pikeman', name:'Pikeman Phalanx', tier:1, cost:18, hp:105, speed:82, range:38, dmg:11, reload:1.1, projSpeed:0, aoe:0, size:7, air:false, canHitAir:false, moveType:'inf', armor:'medium', weapon:'pike', shape:'pike', desc:'Long spears. Hard counter to cavalry & buggies.', bonus:{vsCav:3.2, vsVehicle:1.6}});
+def({key:'archer', name:'Arc Archer', tier:1, cost:22, hp:42, speed:92, range:270, dmg:9, reload:1.6, projSpeed:420, aoe:0, size:6, air:false, canHitAir:false, moveType:'inf', armor:'light', weapon:'arrow', shape:'bow', desc:'Cheap massed arrows. Melts unarmored.', bonus:{vsInf:1.4}});
+
+// TIER 2
+def({key:'marksman', name:'Marksman', tier:2, cost:38, hp:70, speed:94, range:350, dmg:17, reload:1.5, projSpeed:1200, aoe:0, size:6, air:false, canHitAir:false, moveType:'inf', armor:'light', weapon:'bullet', shape:'rifle', desc:'Long rifle. Accurate, outranges archers.', bonus:{vsInf:1.8}});
+def({key:'cavalry', name:'Raider Bike', tier:2, cost:58, hp:150, speed:225, range:26, dmg:19, reload:0.8, projSpeed:0, aoe:0, size:10, air:false, canHitAir:false, moveType:'vehicle', armor:'light', weapon:'melee', shape:'bike', desc:'Very fast. Butchers archers & artillery.', bonus:{vsRanged:2.4, vsArtillery:2.0}});
+def({key:'elite', name:'Vanguard Elite', tier:2, cost:72, hp:240, speed:96, range:150, dmg:11, reload:0.45, projSpeed:900, aoe:0, size:8, air:false, canHitAir:false, moveType:'inf', armor:'medium', weapon:'bullet', shape:'elite', desc:'Rapid-fire guard. Holds the line.', bonus:{vsInf:1.3}});
+def({key:'havoc', name:'Havoc Rocket', tier:2, cost:95, hp:85, speed:88, range:390, dmg:42, reload:3.2, projSpeed:380, aoe:55, size:7, air:false, canHitAir:true, moveType:'inf', armor:'light', weapon:'rocket', shape:'rocket', desc:'Splash rockets. Counters vehicles, can hit air.', bonus:{vsVehicle:2.0, vsHeavy:1.8, vsAir:1.5}});
+
+// TIER 3 — assault infantry & fast vehicles
+def({key:'heavy', name:'Juggernaut Assault', tier:3, cost:120, hp:520, speed:64, range:95, dmg:26, reload:1.0, projSpeed:700, aoe:40, size:10, air:false, canHitAir:false, moveType:'inf', armor:'heavy', weapon:'shotgun', shape:'heavy', desc:'Shotgun cone. Eats militia & cavalry.', bonus:{vsInf:2.0, vsCav:2.0}});
+def({key:'pulse', name:'Heliarch Prism', tier:3, cost:135, hp:115, speed:84, range:310, dmg:26, reload:1.7, projSpeed:0, aoe:0, size:7, air:false, canHitAir:true, moveType:'inf', armor:'light', weapon:'laser', shape:'prism', desc:'Energy lance. Ignores shields, zaps air.', bonus:{vsShield:3.0, vsAir:1.6}});
+def({key:'buggy', name:'Dune Buggy', tier:3, cost:85, hp:190, speed:250, range:230, dmg:9, reload:0.35, projSpeed:800, aoe:0, size:10, air:false, canHitAir:false, moveType:'vehicle', armor:'light', weapon:'bullet', shape:'buggy', desc:'Fast harass. Kites melee.', bonus:{vsInf:1.3}});
+def({key:'artillery', name:'Basilisk Artillery', tier:4, cost:190, hp:130, speed:70, range:750, minRange:160, dmg:130, reload:5.5, projSpeed:0, aoe:95, size:12, air:false, canHitAir:false, moveType:'vehicle', armor:'medium', weapon:'shell', shape:'arty', desc:'Extreme range death. Needs screening. Weak up close.', bonus:{vsCluster:1.0, vsHeavy:1.5}});
+def({key:'lighttank', name:'Scarab Light Tank', tier:4, cost:155, hp:480, speed:155, range:330, dmg:34, reload:1.4, projSpeed:650, aoe:35, size:13, air:false, canHitAir:false, moveType:'vehicle', armor:'medium', weapon:'cannon', shape:'ltank', desc:'Fast light armor. Raids flanks & artillery.', bonus:{vsInf:1.5, vsArtillery:1.6}});
+def({key:'tank', name:'Crusader Standard Tank', tier:4, cost:240, hp:880, speed:122, range:355, dmg:58, reload:1.9, projSpeed:620, aoe:45, size:15, air:false, canHitAir:false, moveType:'vehicle', armor:'medium', weapon:'cannon', shape:'mtank', desc:'Main battle tank. Holds the line, anchors pushes.', bonus:{vsInf:1.4, vsMedium:1.3}});
+def({key:'aa', name:'Skywarden AA', tier:3, cost:145, hp:230, speed:110, range:440, dmg:18, reload:0.6, projSpeed:950, aoe:20, size:11, air:false, canHitAir:true, moveType:'vehicle', armor:'medium', weapon:'flak', shape:'aa', desc:'Shreds aircraft. Weak vs tanks.', bonus:{vsAir:3.5}});
+
+// TIER 4 — armor battalion & air support
+def({key:'heavytank', name:'Paladin Heavy Tank', tier:4, cost:330, hp:1250, speed:98, range:370, dmg:78, reload:2.2, projSpeed:600, aoe:60, size:17, air:false, canHitAir:false, moveType:'vehicle', armor:'heavy', weapon:'cannon', shape:'htank', desc:'Armored fist. Crushes mid-tier.', bonus:{vsMedium:1.6, vsInf:1.4}});
+def({key:'td', name:'Lancer Destroyer', tier:4, cost:290, hp:720, speed:120, range:540, dmg:145, reload:3.4, projSpeed:900, aoe:30, size:15, air:false, canHitAir:false, moveType:'vehicle', armor:'medium', weapon:'railgun', shape:'td', desc:'Long railgun. Counters heavies & dreadnaughts.', bonus:{vsHeavy:2.6, vsDread:2.2}});
+def({key:'fighter', name:'Wasp Fighter', tier:4, cost:125, hp:130, speed:390, range:310, dmg:13, reload:0.5, projSpeed:1100, aoe:0, size:9, air:true, canHitAir:true, moveType:'air', armor:'light', weapon:'bullet', shape:'fighter', desc:'Fast interceptor. Hunts bombers, strafes ground.', bonus:{vsAir:2.2}});
+def({key:'bomber', name:'Condor Bomber', tier:4, cost:310, hp:320, speed:215, range:0, dmg:220, reload:4.0, projSpeed:0, aoe:130, size:13, air:true, canHitAir:false, moveType:'air', armor:'medium', weapon:'bomb', shape:'bomber', desc:'Carpet bombs. Devastates clustered ground.', bonus:{vsGround:2.0}});
+def({key:'aegis', name:'Aegis Shield Gen', tier:4, cost:260, hp:420, speed:78, range:200, dmg:8, reload:1.0, projSpeed:800, aoe:0, size:12, air:false, canHitAir:false, moveType:'vehicle', armor:'medium', weapon:'bullet', shape:'aegis', aura:{type:'shield', radius:220, reduction:0.45}, desc:'Projects shield: -45% damage to nearby allies.', bonus:{}});
+def({key:'praetor', name:'Praetor Commander', tier:4, cost:370, hp:850, speed:92, range:380, dmg:32, reload:0.7, projSpeed:1000, aoe:0, size:11, air:false, canHitAir:true, moveType:'inf', armor:'heavy', weapon:'bullet', shape:'cmdr', aura:{type:'command', radius:260, dmgMult:1.25, speedMult:1.12}, desc:'+25% damage, +12% speed aura. Strong rifle.', bonus:{vsInf:1.2}});
+
+// TIER 5
+def({key:'dread', name:'Leviathan Dreadnaught', tier:5, cost:950, hp:4800, speed:56, range:460, dmg:160, reload:2.8, projSpeed:550, aoe:85, size:26, air:false, canHitAir:false, moveType:'vehicle', armor:'heavy', weapon:'cannon', shape:'dread', desc:'Enormous siege tank. Twin cannons + MGs.', bonus:{vsMedium:2.0, vsInf:1.8}, extraGuns:2});
+def({key:'strider', name:'Colossus Strider', tier:5, cost:1150, hp:3900, speed:78, range:500, dmg:95, reload:1.1, projSpeed:0, aoe:25, size:24, air:false, canHitAir:true, moveType:'walker', armor:'heavy', weapon:'beam', shape:'strider', desc:'Towering mech. Beam + rocket barrage, steps over trees.', bonus:{vsHeavy:1.8, vsAir:1.4}});
+
+window.UNIT_DEFS = U;
+window.UNIT_LIST = Object.values(U).sort((a,b)=>a.cost-b.cost);
+
+// Buildings (fortress / offense / defense)
+window.BUILDINGS = {
+  hq:{key:'hq', name:'Headquarters', cost:0, hp:3000, size:34, armor:'structure', shape:'hq', desc:'Destroy it to win assault.'},
+  wall:{key:'wall', name:'Aegis Wall', cost:15, hp:900, size:14, armor:'structure', shape:'wall', desc:'Cheap, tough. Funnels enemies.'},
+  mgturret:{key:'mgturret', name:'MG Turret', cost:120, hp:450, size:13, range:320, dmg:10, reload:0.25, weapon:'bullet', desc:'Rapid vs infantry.'},
+  cannon:{key:'cannon', name:'Cannon Turret', cost:260, hp:650, size:15, range:420, dmg:70, reload:2.0, weapon:'cannon', aoe:55, desc:'Splash vs vehicles.'},
+  aaturret:{key:'aaturret', name:'Flak Turret', cost:220, hp:520, size:14, range:460, dmg:16, reload:0.5, weapon:'flak', canHitAir:true, desc:'Air defense.'},
+  artyturret:{key:'artyturret', name:'Longbow Artillery', cost:420, hp:500, size:16, range:800, minRange:180, dmg:150, reload:5.0, weapon:'shell', aoe:100, desc:'Ultra-long siege gun.'},
+  barracks:{key:'barracks', name:'Barracks', cost:300, hp:800, size:22, desc:'Unlocks infantry production.'},
+  factory:{key:'factory', name:'War Factory', cost:500, hp:1100, size:26, desc:'Unlocks vehicles.'},
+};
+
+window.RESEARCH = [
+  {key:'dmg1', name:'Overcharge Rounds I', cost:400, desc:'+12% damage', apply:{dmg:1.12}},
+  {key:'dmg2', name:'Overcharge Rounds II', cost:900, desc:'+15% damage', apply:{dmg:1.15}},
+  {key:'armor1', name:'Nano Plating I', cost:400, desc:'+15% HP', apply:{hp:1.15}},
+  {key:'armor2', name:'Nano Plating II', cost:900, desc:'+20% HP', apply:{hp:1.20}},
+  {key:'speed1', name:'Ion Drives', cost:500, desc:'+10% speed & range', apply:{speed:1.10, range:1.08}},
+  {key:'shield1', name:'Shield Harmonics', cost:650, desc:'Aegis/cover stronger', apply:{shield:1.3}},
+];
+
+window.FACTION_COLORS = {
+  blue:{main:'#38bdf8', dark:'#0c4a6e', glow:'#7dd3fc', name:'Azure Legion'},
+  red:{main:'#fb4d6d', dark:'#7f1d2e', glow:'#fda4af', name:'Crimson Horde'},
+  green:{main:'#4ade80', dark:'#14532d', glow:'#86efac', name:'Verdant Swarm'},
+  gold:{main:'#fbbf24', dark:'#78350f', glow:'#fde68a', name:'Solar Dynasty'},
+};
+
+})();
+
+/* ===== src/terrain.js ===== */
+// Procedural battlefield: tiles, generation, queries
+(function(){
+'use strict';
+
+// Tile codes: 0 plain,1 forest,2 hill,3 mountain/impass,4 water,5 bridge,6 road,7 marsh,8 cliff,9 sand/rubble
+window.Terrain = {
+  W: 96, H: 96, TS: 48, // 96x96 tiles *48px = 4608px world
+  tiles: null,
+  seed: 1,
+  opts: {forest:0.5, water:0.5, hills:0.5, roads:true},
+  heights: null,
+
+  worldSize(){ return this.W*this.TS; },
+
+  idx(tx,ty){ return ty*this.W+tx; },
+
+  inBounds(tx,ty){ return tx>=0&&ty>=0&&tx<this.W&&ty<this.H; },
+
+  tileAtPx(x,y){
+    const tx=Math.floor(x/this.TS), ty=Math.floor(y/this.TS);
+    if(!this.inBounds(tx,ty)) return 3;
+    return this.tiles[this.idx(tx,ty)];
+  },
+
+  heightAtPx(x,y){
+    const tx=Math.floor(x/this.TS), ty=Math.floor(y/this.TS);
+    if(!this.inBounds(tx,ty)) return 0;
+    return this.heights[this.idx(tx,ty)];
+  },
+
+  isBlockedFor(tx,ty,moveType,air){
+    if(air) return false;
+    if(!this.inBounds(tx,ty)) return true;
+    const t=this.tiles[this.idx(tx,ty)];
+    if(t===3||t===8) return true; // mountain/cliff
+    if(t===4) return true; // water (bridges are 5)
+    if(t===1 && moveType==='vehicle') return false; // passable but slow
+    return false;
+  },
+  blockedPx(x,y,moveType,air){
+    if(air) return false;
+    const t=this.tileAtPx(x,y);
+    if(t===3||t===8||t===4) return true;
+    return false;
+  },
+  moveCostMult(x,y,moveType){
+    const t=this.tileAtPx(x,y);
+    if(moveType==='air') return 1;
+    if(t===6) return 0.72; // road fast (less time = lower mult? we use speed mult)
+    if(t===7) return 1.85; // marsh slow
+    if(t===1) return moveType==='vehicle'?1.7:1.25;
+    if(t===2) return 1.3;
+    if(t===5) return 1.0;
+    if(t===9) return 1.05;
+    return 1.0;
+  },
+  speedMult(x,y,moveType){ // >1 faster
+    const t=this.tileAtPx(x,y);
+    if(moveType==='air') return 1;
+    if(moveType==='walker' && t===1) return 1.0; // strider ignores forest penalty
+    if(t===6) return 1.38;
+    if(t===7) return 0.55;
+    if(t===1) return moveType==='vehicle'?0.58:0.82;
+    if(t===2) return 0.78;
+    return 1.0;
+  },
+  coverMult(x,y){ // damage taken mult for ground
+    const t=this.tileAtPx(x,y);
+    if(t===1) return 0.72; // forest cover
+    if(t===7) return 0.9;
+    if(t===2) return 0.85;
+    return 1.0;
+  },
+  rangeBonus(x,y){
+    const t=this.tileAtPx(x,y);
+    if(t===2) return 1.22; // hills shoot farther
+    return 1.0;
+  },
+  dmgBonus(x,y){
+    const t=this.tileAtPx(x,y);
+    if(t===2) return 1.15;
+    return 1.0;
+  },
+  blocksVision(x1,y1,x2,y2){
+    // cheap: if midpoint in forest and dist>180, chance to block? For perf, hills don't block, forest gives evasion handled in combat.
+    return false;
+  },
+
+  // --- generation ---
+  mulberry(seed){ let a=seed>>>0; return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; },
+
+  genNoise(seed, w, h, octaves, freq){
+    const rand=this.mulberry(seed);
+    const grids=[];
+    let f=freq;
+    for(let o=0;o<octaves;o++){
+      const gw=Math.ceil(w/f)+2, gh=Math.ceil(h/f)+2;
+      const g=new Float32Array(gw*gh);
+      for(let i=0;i<g.length;i++) g[i]=rand();
+      grids.push({g,gw,gh,f});
+      f=Math.max(1,Math.floor(f/2));
+    }
+    const out=new Float32Array(w*h);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      let v=0, amp=0.5, tot=0;
+      for(const gr of grids){
+        const fx=x/gr.f, fy=y/gr.f;
+        const x0=Math.floor(fx), y0=Math.floor(fy);
+        const tx=fx-x0, ty=fy-y0;
+        const sx=tx*tx*(3-2*tx), sy=ty*ty*(3-2*ty);
+        const i00=(y0)*gr.gw+x0, i10=i00+1, i01=i00+gr.gw, i11=i01+1;
+        const a=gr.g[i00%gr.g.length], b=gr.g[i10%gr.g.length], c=gr.g[i01%gr.g.length], d=gr.g[i11%gr.g.length];
+        const n=a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy;
+        v+=n*amp; tot+=amp; amp*=0.5;
+      }
+      out[y*w+x]=v/tot;
+    }
+    return out;
+  },
+
+  generate(seed, opts){
+    opts=opts||{};
+    this.seed=seed>>>0;
+    this.opts={forest:opts.forest??0.5, water:opts.water??0.5, hills:opts.hills??0.5, roads:opts.roads??true, mountains:opts.mountains??0.5};
+    const W=this.W,H=this.H;
+    const elev=this.genNoise(seed, W,H,4,16);
+    const moist=this.genNoise(seed+101, W,H,3,18);
+    const t=new Uint8Array(W*H);
+    const hgt=new Float32Array(W*H);
+    const fT=0.52 - this.opts.forest*0.10;
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+      const i=y*W+x;
+      let e=elev[i]; // 0..1
+      // edge falloff to keep deploy zones open plains
+      const ex=Math.min(x,W-1-x)/W, ey=Math.min(y,H-1-y)/H;
+      const edge=Math.min(ex,ey); // 0 at border
+      // keep borders a bit flatter
+      hgt[i]=e;
+      let tile=0;
+      const m=moist[i];
+      if(e>0.78+ (1-this.opts.mountains)*0.08) tile=3; // mountain
+      else if(e>0.68) tile=2; // hill ring
+      else if(e<0.30 - (this.opts.water-0.5)*0.12) tile=4; // water lowlands
+      else if(m>fT && e<0.72 && e>0.34) tile=1; // forest
+      else if(m>0.72 && e<0.5) tile=7; // marsh
+      else tile=0;
+      // hills noise overlay
+      if(tile===0 && e>0.60) tile=2;
+      t[i]=tile;
+    }
+    // rivers: carve 1-2 winding rivers horizontally/vertically with bridges
+    const rand=this.mulberry(seed+999);
+    const rivers = this.opts.water<0.15 ? 0 : (this.opts.water>0.75?2:1);
+    const bridgeSpots=[];
+    for(let r=0;r<rivers;r++){
+      let x = Math.floor(W*(0.25+rand()*0.5));
+      let y=0;
+      const wig=rand()*10;
+      const path=[];
+      for(y=0;y<H;y++){
+        x+=Math.floor((rand()-0.5)*3);
+        x=Math.max(2,Math.min(W-3,x));
+        // carve width 2
+        for(let dx=-1;dx<=1;dx++){
+          const xx=x+dx;
+          if(this.inBoundsRaw(xx,y,W,H)){
+            const ii=y*W+xx;
+            if(t[ii]!==3) { t[ii]=4; hgt[ii]=0.2; }
+          }
+        }
+        path.push({x,y});
+      }
+      // bridges: 2-3 per river where road crosses
+      const nb=2+Math.floor(rand()*2);
+      for(let b=0;b<nb;b++){
+        const py=Math.floor(H*(0.2+0.6*(b/nb)+rand()*0.08));
+        const px=path[py].x;
+        for(let dx=-2;dx<=2;dx++)for(let dy=-1;dy<=1;dy++){
+          const xx=px+dx, yy=py+dy;
+          if(xx>=0&&yy>=0&&xx<W&&yy<H) { t[yy*W+xx]=5; }
+        }
+        // extend the deck east/west until both ends reach dry land: river mouths
+        // often border lakes, and a deck that ends in water strands armies mid-crossing
+        for(const dir of [-1,1]){
+          for(let s=3;s<=9;s++){
+            const xx=px+dir*s;
+            if(xx<1||xx>=W-1) break;
+            let anyWater=false;
+            for(let dy=-1;dy<=1;dy++){ if(t[(py+dy)*W+xx]===4) anyWater=true; }
+            if(!anyWater) break;
+            for(let dy=-1;dy<=1;dy++){
+              const ii=(py+dy)*W+xx;
+              if(t[ii]===4) t[ii]=5;
+            }
+          }
+        }
+        bridgeSpots.push({x:px,y:py});
+      }
+    }
+    // roads: connect bridge spots + horizontal highway
+    if(this.opts.roads){
+      // main east-west road at mid + north-south
+      const midY=Math.floor(H*0.5), midX=Math.floor(W*0.5);
+      for(let x=2;x<W-2;x++){
+        for(let dy=-1;dy<=0;dy++){
+          const yy=midY+dy;
+          const ii=yy*W+x;
+          if(t[ii]===0||t[ii]===1||t[ii]===7||t[ii]===2) t[ii]=6;
+        }
+      }
+      for(let y=2;y<H-2;y++){
+        for(let dx=-1;dx<=0;dx++){
+          const xx=midX+dx;
+          const ii=y*W+xx;
+          if(t[ii]===0||t[ii]===1||t[ii]===7||t[ii]===2) t[ii]=6;
+        }
+      }
+      // connect bridges via short roads — already overlapping mostly
+    }
+    // clear spawn zones (left/right 8 cols) to plains + a few roads
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+      if(x<7||x>=W-7){
+        const i=y*W+x;
+        if(t[i]===4||t[i]===3||t[i]===8) t[i]=0;
+        if(t[i]===1&&((x+y)%3===0)) t[i]=0;
+      }
+    }
+    // cliffs: turn some mountain borders into cliff
+    for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+      const i=y*W+x;
+      if(t[i]===3){
+        // if adjacent to non-mountain, 30% become cliff edge (still blocked)
+        let adjOpen=false;
+        for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){ if(t[(y+dy)*W+(x+dx)]!==3) adjOpen=true; }
+        if(adjOpen && ((x*7+y*13+seed)%10)<3) t[i]=8;
+      }
+    }
+    // guarantee west-east ground connectivity: grow stepping-stone islets across
+    // whatever still separates the deploy zones (huge lakes, massifs), so armies
+    // can always physically reach each other — no more cross-map stalemates
+    this.tiles=t; this.heights=hgt;
+    this.ensurePassage();
+    this.bridges=bridgeSpots;
+    this.bridgePx=(bridgeSpots||[]).map(b=>({x:(b.x+0.5)*this.TS, y:(b.y+0.5)*this.TS}));
+    // shorelines: plain tiles adjacent to water become sand
+    for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+      const i=y*W+x;
+      if(t[i]===0||t[i]===1||t[i]===7){
+        let nearWater=false;
+        for(let dy=-1;dy<=1&&!nearWater;dy++)for(let dx=-1;dx<=1;dx++){
+          if(t[(y+dy)*W+(x+dx)]===4){ nearWater=true; break; }
+        }
+        if(nearWater && ((x*31+y*17+seed)%7)<2) t[i]=9;
+      }
+    }
+    // fill pinhole water gaps at deck ends: a 1-2 tile gap between deck and
+    // shore strands whole crossings, so fuse deck-edge water that has dry land behind it
+    for(let pass=0;pass<2;pass++){
+      const fills=[];
+      for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+        const i=y*W+x;
+        if(t[i]!==4) continue;
+        if(t[i-1]===5&&t[i+1]!==4&&t[i+1]!==5) fills.push(i);
+        else if(t[i+1]===5&&t[i-1]!==4&&t[i-1]!==5) fills.push(i);
+      }
+      if(!fills.length) break;
+      for(const i of fills) t[i]=5;
+    }
+    return t;
+  },
+  // grow stepping-stone islets until the west deploy zone connects to the east
+  // one over ground (bridges count as ground). Runs at generation; only fires
+  // on maps where lakes/massifs would otherwise make battles unresolvable.
+  ensurePassage(){
+    const W=this.W,H=this.H,t=this.tiles;
+    const pass=i=>{ const c=t[i]; return c!==3&&c!==8&&c!==4; };
+    const seen=new Uint8Array(W*H);
+    const q=new Int32Array(W*H);
+    let guard=0;
+    while(guard++<40){
+      seen.fill(0);
+      let qh=0, qt=0;
+      for(let y=0;y<H;y++)for(let x=0;x<3;x++){ const i=y*W+x; if(pass(i)){ seen[i]=1; q[qt++]=i; } }
+      let reached=false;
+      while(qh<qt){
+        const i=q[qh++], x=i%W, y=(i/W)|0;
+        if(x>=W-3){ reached=true; break; }
+        for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+          if(!dx&&!dy) continue;
+          const xx=x+dx, yy=y+dy;
+          if(xx<0||yy<0||xx>=W||yy>=H) continue;
+          const ii=yy*W+xx;
+          if(!seen[ii]&&pass(ii)){ seen[ii]=1; q[qt++]=ii; }
+        }
+      }
+      if(reached) return;
+      // nearest blocked tile touching the reachable region (east-most wins ties)
+      let bx=-1, by=-1, bs=Infinity;
+      for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
+        const i=y*W+x;
+        if(pass(i)) continue;
+        let adj=false;
+        for(let dy=-1;dy<=1&&!adj;dy++)for(let dx=-1;dx<=1;dx++){
+          if(!dx&&!dy) continue;
+          const xx=x+dx, yy=y+dy;
+          if(xx<0||yy<0||xx>=W||yy>=H) continue;
+          if(seen[yy*W+xx]){ adj=true; break; }
+        }
+        if(!adj) continue;
+        const s=(W-1-x)+((x*13+y*7)%5)*0.5;
+        if(s<bs){ bs=s; bx=x; by=y; }
+      }
+      if(bx<0) return; // nowhere to grow (shouldn't happen)
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+        const xx=bx+dx, yy=by+dy;
+        if(xx<1||yy<1||xx>=W-1||yy>=H-1) continue;
+        const ii=yy*W+xx, c=t[ii];
+        if(c===4||c===3||c===8) t[ii]=0;
+      }
+    }
+  },
+
+  nearestBridge(x,y){
+    if(!this.bridgePx||!this.bridgePx.length) return null;
+    let best=null,bd=Infinity;
+    for(const b of this.bridgePx){ const dx=b.x-x,dy=b.y-y,d=dx*dx+dy*dy; if(d<bd){bd=d;best=b;} }
+    return best;
+  },
+  inBoundsRaw(x,y,W,H){ return x>=0&&y>=0&&x<W&&y<H; },
+
+  randomOpenPoint(rand, margin, forAir){
+    for(let tries=0;tries<60;tries++){
+      const x=margin+rand()*(this.worldSize()-margin*2);
+      const y=margin+rand()*(this.worldSize()-margin*2);
+      if(forAir) return {x,y};
+      if(!this.blockedPx(x,y,'inf',false)) return {x,y};
+    }
+    return {x:this.worldSize()/2, y:this.worldSize()/2};
+  },
+
+  // --- flow fields: BFS distance-to-goal over the tile grid, one per goal cell.
+  // Units whose straight line to their objective is blocked follow the field
+  // downhill instead of magnet-pulling into the obstacle. Fields are cached by
+  // goal cell and shared by every unit heading to the same objective.
+  _flowCache:{},
+  clearFlow(){ this._flowCache={}; },
+  flowFor(gx,gy){
+    const W=this.W,H=this.H;
+    let cx=Math.floor(gx/this.TS), cy=Math.floor(gy/this.TS);
+    cx=Math.max(0,Math.min(W-1,cx)); cy=Math.max(0,Math.min(H-1,cy));
+    // goal inside a blocked tile (e.g. ordered into water): nudge to nearest open
+    if(this.tiles[cy*W+cx]===3||this.tiles[cy*W+cx]===8||this.tiles[cy*W+cx]===4){
+      let found=null;
+      for(let r=1;r<=6&&!found;r++){
+        for(let dy=-r;dy<=r&&!found;dy++)for(let dx=-r;dx<=r;dx++){
+          const xx=cx+dx, yy=cy+dy;
+          if(xx<0||yy<0||xx>=W||yy>=H) continue;
+          const t=this.tiles[yy*W+xx];
+          if(t!==3&&t!==8&&t!==4){ found={x:xx,y:yy}; break; }
+        }
+      }
+      if(found){ cx=found.x; cy=found.y; }
+    }
+    const key=cx+','+cy;
+    if(this._flowCache[key]) return this._flowCache[key];
+    const INF=1e9;
+    const dist=new Int32Array(W*H).fill(INF);
+    // BFS (uniform cost: forest/marsh slowdowns are handled by local steering)
+    const qx=new Int32Array(W*H), qy=new Int32Array(W*H);
+    let qh=0, qt=0;
+    dist[cy*W+cx]=0; qx[qt]=cx; qy[qt]=cy; qt++;
+    while(qh<qt){
+      const x=qx[qh], y=qy[qh]; qh++;
+      const nd=dist[y*W+x]+1;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+        if(!dx&&!dy) continue;
+        const xx=x+dx, yy=y+dy;
+        if(xx<0||yy<0||xx>=W||yy>=H) continue;
+        const t=this.tiles[yy*W+xx];
+        if(t===3||t===8||t===4) continue; // mountain/cliff/water (bridges stay 5: passable)
+        const ii=yy*W+xx;
+        if(dist[ii]>nd){ dist[ii]=nd; qx[qt]=xx; qy[qt]=yy; qt++; }
+      }
+    }
+    const field={dist:dist, gx:cx, gy:cy};
+    this._flowCache[key]=field;
+    // bound the cache (goals change rarely, but never leak)
+    const keys=Object.keys(this._flowCache);
+    if(keys.length>12) delete this._flowCache[keys[0]];
+    return field;
+  },
+
+  // downhill direction of the field at a pixel pos; null at goal/unreachable
+  flowDir(px,py,field){
+    const W=this.W,H=this.H;
+    const cx=Math.floor(px/this.TS), cy=Math.floor(py/this.TS);
+    if(cx<0||cy<0||cx>=W||cy>=H) return null;
+    const cur=field.dist[cy*W+cx];
+    if(cur===1e9||cur<=0) return null;
+    let best=cur, bx=0, by=0;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+      if(!dx&&!dy) continue;
+      const xx=cx+dx, yy=cy+dy;
+      if(xx<0||yy<0||xx>=W||yy>=H) continue;
+      const d=field.dist[yy*W+xx];
+      if(d<best){ best=d; bx=dx; by=dy; }
+    }
+    if(best>=cur) return null;
+    const L=Math.hypot(bx,by)||1;
+    return {x:bx/L, y:by/L};
+  },
+
+  findDeployPoint(faction, rand){
+    // blue left, red right
+    const ws=this.worldSize();
+    const xBase = faction==='blue'? ws*0.12 : ws*0.88;
+    for(let t=0;t<40;t++){
+      const x=xBase+(rand()-0.5)*ws*0.14;
+      const y=ws*0.15+rand()*ws*0.7;
+      if(!this.blockedPx(x,y,'inf',false)) return {x,y};
+    }
+    return {x:xBase, y:ws/2};
+  }
+};
+})();
+
+/* ===== src/engine.js ===== */
+// Battle simulation core — thousands of units, spatial hash, projectiles, auras
+(function(){
+'use strict';
+let UID=1;
+
+const ARMOR_MULT = {
+  // attacker weapon vs armor — counters
+  melee:{light:1.15, medium:1.0, heavy:0.7, structure:0.7},
+  pike:{light:1.2, medium:1.1, heavy:0.8, structure:0.6},
+  arrow:{light:1.25, medium:0.85, heavy:0.5, structure:0.35},
+  bullet:{light:1.2, medium:1.0, heavy:0.75, structure:0.6},
+  shotgun:{light:1.6, medium:1.1, heavy:0.8, structure:0.6},
+  rocket:{light:1.1, medium:1.3, heavy:1.4, structure:1.5},
+  cannon:{light:1.3, medium:1.4, heavy:1.1, structure:1.4},
+  railgun:{light:1.0, medium:1.4, heavy:2.0, structure:1.8},
+  shell:{light:1.4, medium:1.4, heavy:1.3, structure:1.7},
+  laser:{light:1.2, medium:1.2, heavy:1.2, structure:1.0},
+  beam:{light:1.3, medium:1.4, heavy:1.6, structure:1.5},
+  flak:{light:1.2, medium:1.1, heavy:0.8, structure:0.5},
+  bomb:{light:1.5, medium:1.5, heavy:1.4, structure:1.6},
+};
+
+window.Battle = {
+  units:[], projs:[], parts:[], beams:[], wrecks:[], texts:[],
+  grid:new Map(), CELL:72,
+  time:0, paused:false, speed:1,
+  factionMods:{},
+  stats:{},
+  objectives:{}, // faction -> {x,y} attack point
+  hqByFaction:{},
+  maxParts:1600, maxProjs:900, maxWrecks:450,
+  shake:0,
+  kills:{},
+
+  reset(){
+    this.units.length=0; this.projs.length=0; this.parts.length=0;
+    this.beams.length=0; this.wrecks.length=0; this.texts.length=0;
+    this.grid.clear(); this.time=0; UID=1;
+    this._flowCache={}; if(window.Terrain) window.Terrain.clearFlow();
+    this.factionMods={blue:{dmg:1,hp:1,speed:1,range:1,shield:1}, red:{dmg:1,hp:1,speed:1,range:1,shield:1}, green:{dmg:1,hp:1,speed:1,range:1,shield:1}, gold:{dmg:1,hp:1,speed:1,range:1,shield:1}};
+    this.stats={blue:{kills:0,lost:0,dealt:0}, red:{kills:0,lost:0,dealt:0}, green:{kills:0,lost:0,dealt:0}, gold:{kills:0,lost:0,dealt:0}};
+    this.objectives={}; this.hqByFaction={}; this.shake=0; this.kills={};
+  },
+
+  ensureFaction(f){ if(!this.factionMods[f]) this.factionMods[f]={dmg:1,hp:1,speed:1,range:1,shield:1}; if(!this.stats[f]) this.stats[f]={kills:0,lost:0,dealt:0}; },
+
+  spawnUnit(key, faction, x, y, opts){
+    opts=opts||{};
+    const def = window.UNIT_DEFS[key] || window.BUILDINGS[key];
+    if(!def) return null;
+    this.ensureFaction(faction);
+    const m=this.factionMods[faction];
+    const hpBase=(def.hp||100)*(m.hp||1)*(opts.hpMult||1);
+    const u={
+      id:UID++, defKey:key, def:def,
+      x:x, y:y, vx:0, vy:0, rot: faction==='blue'?Math.PI/2: -Math.PI/2,
+      faction:faction,
+      hp:hpBase, maxHp:hpBase,
+      radius:def.size||8,
+      speed:(def.speed||80)*(m.speed||1),
+      range:(def.range||100)*(m.range||1),
+      dmg:(def.dmg||10)*(m.dmg||1),
+      reloadBase:def.reload||1.2,
+      cooldown:Math.random()*1.0,
+      retarget:Math.random()*0.4,
+      auraTick:Math.random()*0.5,
+      targetId:0, tx:x, ty:y, hasOrder:false,
+      air:!!def.air, canHitAir:!!def.canHitAir,
+      moveType:def.moveType||'inf',
+      armor:def.armor||'medium',
+      weapon:def.weapon||'bullet',
+      aoe:def.aoe||0,
+      alive:true,
+      isBuilding:!!opts.isBuilding || !!window.BUILDINGS[key],
+      shield:0, dmgMul:1, // from auras
+      altitude: def.air? 26+Math.random()*10 : 0,
+      bobPhase: Math.random()*6.28,
+      stuck:0, wanderA:Math.random()*6.28,
+      fireFlash:0, spawnT:0.4,
+      sepX:0, sepY:0,
+    };
+    if(def.aura){ u.isAura=true; u.auraDef=def.aura; }
+    if(u.isBuilding){ u.speed=0; u.tx=x; u.ty=y; }
+    this.units.push(u);
+    if(key==='hq') this.hqByFaction[faction]=u;
+    return u;
+  },
+
+  orderMove(faction, x, y){
+    for(const u of this.units){ if(u.faction===faction && u.alive && !u.isBuilding){ u.tx=x; u.ty=y; u.hasOrder=true; } }
+  },
+
+  cellKey(cx,cy){ return cx*100000+cy; },
+
+  rebuildGrid(){
+    this.grid.clear();
+    const C=this.CELL;
+    for(const u of this.units){
+      if(!u.alive) continue;
+      const cx=Math.floor(u.x/C), cy=Math.floor(u.y/C);
+      const k=cx*4096+cy+32768*4096; // safe-ish
+      // use string? numbers risk collision; use cx,cy tuple map with int key
+      const key=(cx+512)*2048+(cy+512);
+      let arr=this.grid.get(key);
+      if(!arr){ arr=[]; this.grid.set(key,arr); }
+      arr.push(u);
+    }
+  },
+
+  queryRadius(x,y,r, out){
+    out.length=0;
+    const C=this.CELL;
+    const x0=Math.floor((x-r)/C), x1=Math.floor((x+r)/C);
+    const y0=Math.floor((y-r)/C), y1=Math.floor((y+r)/C);
+    for(let cx=x0;cx<=x1;cx++)for(let cy=y0;cy<=y1;cy++){
+      const key=(cx+512)*2048+(cy+512);
+      const arr=this.grid.get(key);
+      if(arr) for(let i=0;i<arr.length;i++){ const u=arr[i]; const dx=u.x-x, dy=u.y-y; if(dx*dx+dy*dy<=r*r) out.push(u); }
+    }
+    return out;
+  },
+
+  findTarget(u, scratch){
+    // staggered retarget handled by caller
+    const mods=this.factionMods[u.faction];
+    let best=null, bestD2=Infinity;
+    let vision = u.range * (window.Terrain.rangeBonus(u.x,u.y)) * 1.6 + 120;
+    if(u.weapon==='shell'||u.weapon==='bomb') vision=Math.max(vision, u.range*1.1);
+    vision=Math.min(vision, 950);
+    if(u.air) vision=Math.max(vision, 700);
+    this.queryRadius(u.x,u.y,vision,scratch);
+    const uAir=u.air;
+    for(let i=0;i<scratch.length;i++){
+      const e=scratch[i];
+      if(!e.alive||e.faction===u.faction) continue;
+      if(e.air && !u.canHitAir && u.weapon!=='laser' && u.weapon!=='beam') {
+        // only AA/fighters/pulse/commander/strider can hit air
+        continue;
+      }
+      if(!e.air && u.weapon==='bomb' && !u.air) continue;
+      // stealth in forest: halve detection unless close
+      let d2=(e.x-u.x)*(e.x-u.x)+(e.y-u.y)*(e.y-u.y);
+      if(!e.air && !u.air){
+        const et=window.Terrain.tileAtPx(e.x,e.y);
+        if(et===1 && d2>170*170) d2*=2.2; // harder to see in forest
+      }
+      if(d2<bestD2){ bestD2=d2; best=e; }
+    }
+    // objective fallback: HQ / rally point
+    return best;
+  },
+
+  // sample the straight-line path: blocked by water/mountain/cliff anywhere along it?
+  // Always probes the water right ahead of the unit too, so a shoreline at the
+  // unit's feet counts even when the far line looks clear.
+  segBlocked(x1,y1,x2,y2){
+    const T=window.Terrain;
+    const dx=x2-x1, dy=y2-y1;
+    const d=Math.hypot(dx,dy);
+    if(d<1) return {blocked:false,water:false};
+    const check=(x,y)=>{
+      if(T.blockedPx(x,y,'inf',false)) return {blocked:true,water:T.tileAtPx(x,y)===4};
+      return null;
+    };
+    if(d>50){
+      const L=d, nx=dx/L, ny=dy/L;
+      const hit=check(x1+nx*40,y1+ny*40);
+      if(hit) return hit;
+    }
+    const steps=Math.min(10,Math.max(3,Math.floor(d/160)));
+    let water=false;
+    for(let i=1;i<=steps;i++){
+      const t=i/steps;
+      const x=x1+dx*t, y=y1+dy*t;
+      if(T.blockedPx(x,y,'inf',false)){
+        if(T.tileAtPx(x,y)===4) water=true;
+        return {blocked:true,water};
+      }
+    }
+    return {blocked:false,water:false};
+  },
+
+  // flow field for a faction's current goal, cached (objectives/orders are static)
+  flowForFaction(faction, gx, gy){
+    this._flowCache=this._flowCache||{};
+    const cx=Math.floor(gx/window.Terrain.TS), cy=Math.floor(gy/window.Terrain.TS);
+    const key=faction+'@'+cx+','+cy;
+    if(!this._flowCache[key]) this._flowCache[key]=window.Terrain.flowFor(gx,gy);
+    return this._flowCache[key];
+  },
+
+  // radius-aware passability: center plus the LEADING edge in the direction of travel.
+  // (Side-agnostic checks freeze units that stand near a shore; only the front matters.)
+  circleFree(x,y,r,dx,dy){
+    const T=window.Terrain;
+    if(T.blockedPx(x,y,'inf',false)) return false;
+    if(r>9&&dx!==undefined&&(dx||dy)){
+      const L=Math.hypot(dx,dy)||1, nx=dx/L, ny=dy/L;
+      const lx=x+nx*r, ly=y+ny*r;
+      if(T.blockedPx(lx,ly,'inf',false)) return false;
+      const m=r*0.6, px=-ny, py=nx;
+      if(T.blockedPx(lx+px*m,ly+py*m,'inf',false)) return false;
+      if(T.blockedPx(lx-px*m,ly-py*m,'inf',false)) return false;
+    }
+    return true;
+  },
+
+  damageUnit(target, amount, sourceFaction, weapon, srcX, srcY){
+    if(!target.alive) return;
+    const T=window.Terrain;
+    let mult=1;
+    const am=ARMOR_MULT[weapon]; if(am) mult*= (am[target.armor]||1);
+    // cover
+    if(!target.air) mult*= T.coverMult(target.x,target.y);
+    // shield aura
+    if(target.shield>0) mult*= (1-target.shield);
+    // research shield strength already baked into target.shield value
+    // def-specific bonuses applied by caller via bonusMult param? we fold here via source lookup — pass weapon only; caller pre-multiplies amount
+    target.hp-=amount*mult;
+    if(sourceFaction && this.stats[sourceFaction]){ this.stats[sourceFaction].dealt+=amount*mult; }
+    // sparks
+    if(this.parts.length<this.maxParts && Math.random()<0.35){
+      this.spawnParticle(target.x+(Math.random()-0.5)*8, target.y+(Math.random()-0.5)*8, (Math.random()-0.5)*60, (Math.random()-0.5)*60, 0.35, 2+Math.random()*2, weapon==='laser'||weapon==='beam'?'#7df9ff':'#ffd166', 'spark');
+    }
+    if(target.hp<=0){
+      target.alive=false; target.hp=0;
+      this.onKill(target, sourceFaction, weapon);
+    }
+  },
+
+  bonusMult(attDef, target){
+    let m=1;
+    const b=attDef.bonus||{};
+    if(target.air && b.vsAir) m*=b.vsAir;
+    if(!target.air){
+      if(target.armor==='heavy' && b.vsHeavy) m*=b.vsHeavy;
+      if(target.armor==='medium' && b.vsMedium) m*=b.vsMedium;
+      if(target.moveType==='vehicle' && b.vsVehicle) m*=b.vsVehicle;
+      if((target.defKey==='cavalry'||target.defKey==='buggy') && b.vsCav) m*=b.vsCav;
+      if(target.isBuilding && b.vsCluster!==undefined){} // no-op
+      if(target.defKey==='dread'||target.defKey==='strider'){ if(b.vsDread) m*=b.vsDread; }
+      if(b.vsInf && (target.armor==='light'||target.moveType==='inf')) m*=b.vsInf;
+      if(b.vsRanged && (target.defKey==='archer'||target.defKey==='marksman'||target.defKey==='havoc'||target.defKey==='pulse'||target.defKey==='artillery')) m*=b.vsRanged;
+      if(b.vsArtillery && target.defKey==='artillery') m*=b.vsArtillery;
+      if(b.vsGround && !target.air) m*=b.vsGround;
+    }
+    return m;
+  },
+
+  onKill(u, byFaction, weapon){
+    if(this.stats[u.faction]) this.stats[u.faction].lost++;
+    if(byFaction && this.stats[byFaction]) this.stats[byFaction].kills++;
+    // explosion scale by size
+    const big = u.radius>=16;
+    const huge = u.radius>=24;
+    this.explode(u.x, u.y, u.air, big?1.6:1.0, huge?2.2:1.0, u.faction);
+    // wreck for ground vehicles/structures
+    if(!u.air && this.wrecks.length<this.maxWrecks){
+      if(u.moveType==='vehicle'||u.moveType==='walker'||u.isBuilding||u.radius>=10){
+        this.wrecks.push({x:u.x,y:u.y,rot:Math.random()*6.28,shape:u.def.shape||'box',faction:u.faction,size:u.radius,life:45,burn: (u.moveType!=='inf'&&Math.random()<0.7)?8:0});
+      } else {
+        // infantry leaves small debris briefly
+        if(this.wrecks.length<this.maxWrecks) this.wrecks.push({x:u.x,y:u.y,rot:Math.random()*6.28,shape:'corpse',faction:u.faction,size:5,life:12,burn:0});
+      }
+    }
+    if(u.defKey==='hq'){
+      this.texts.push({x:u.x,y:u.y-40,txt:'HQ DESTROYED',life:4,color:'#ff3355',size:26});
+      this.shake=Math.min(20,this.shake+14);
+    }
+  },
+
+  explode(x,y,air,s,q,faction){
+    const n = air?10: Math.floor(10*s*q)+6;
+    for(let i=0;i<n && this.parts.length<this.maxParts;i++){
+      const a=Math.random()*6.28, sp=(40+Math.random()*160)*s;
+      const col = Math.random()<0.3?'#3a3a3a': (Math.random()<0.5?'#ff9f1c':'#ffbf69');
+      this.parts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:0.4+Math.random()*0.7,max:1.0,size:(2+Math.random()*4)*s,color:col,type:'fire',drag:2.2});
+    }
+    // smoke
+    for(let i=0;i<6*s && this.parts.length<this.maxParts;i++){
+      const a=Math.random()*6.28, sp=10+Math.random()*40;
+      this.parts.push({x:x+(Math.random()-0.5)*10,y:y+(Math.random()-0.5)*10,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-18,life:1.2+Math.random()*1.4,max:2.4,size:(6+Math.random()*8)*s,color:'rgba(40,40,46,0.55)',type:'smoke',drag:0.6,grow:6});
+    }
+    // flash beam
+    if(this.beams.length<220) this.beams.push({x1:x-8*s,y1:y,x2:x+8*s,y2:y,life:0.12,max:0.12,color:'#fff3b0',width:3+q*2,glow:true});
+    this.shake=Math.min(16,this.shake+ (q>1.5?5:1.2)*s);
+  },
+
+  spawnParticle(x,y,vx,vy,life,size,color,type){
+    if(this.parts.length>=this.maxParts) return;
+    this.parts.push({x:x,y:y,vx:vx,vy:vy,life:life,max:life,size:size,color:color,type:type||'spark',drag:1.0});
+  },
+
+  fireWeapon(u, target){
+    const def=u.def;
+    const T=window.Terrain;
+    const dx=target.x-u.x, dy=target.y-u.y;
+    const dist=Math.hypot(dx,dy)||1;
+    const rangeEff=u.range*T.rangeBonus(u.x,u.y);
+    // face
+    u.rot=Math.atan2(dy,dx);
+    u.fireFlash=0.12;
+    let dmg=u.dmg*this.bonusMult(def,target)*T.dmgBonus(u.x,u.y)*u.dmgMul;
+    const w=u.weapon;
+    if(w==='melee'||w==='pike'){
+      // instant
+      this.damageUnit(target,dmg,u.faction,w,u.x,u.y);
+      if(this.beams.length<240 && Math.random()<0.5) this.beams.push({x1:u.x,y1:u.y,x2:target.x,y2:target.y,life:0.08,max:0.08,color:'#ffffff',width:1.5});
+      this.spawnParticle(target.x,target.y,(Math.random()-0.5)*80,(Math.random()-0.5)*80,0.3,2.5,'#e0e0e0','spark');
+    } else if(w==='laser'){
+      this.damageUnit(target,dmg,u.faction,w,u.x,u.y);
+      this.beams.push({x1:u.x,y1:u.y,x2:target.x,y2:target.y,life:0.22,max:0.22,color:'#4cc9f0',width:2.5,glow:true});
+      if(target.hp>0 && Math.random()<0.4){
+        // chain to nearby enemy
+        const nb=this._scratch||(this._scratch=[]);
+        this.queryRadius(target.x,target.y,110,nb);
+        for(const e of nb){ if(e.alive&&e.faction!==u.faction&&e!==target){ this.damageUnit(e,dmg*0.5,u.faction,w,target.x,target.y); this.beams.push({x1:target.x,y1:target.y,x2:e.x,y2:e.y,life:0.18,max:0.18,color:'#4cc9f0',width:1.5,glow:true}); break; } }
+      }
+    } else if(w==='beam'){
+      // strider beam + rockets
+      this.damageUnit(target,dmg,u.faction,w,u.x,u.y);
+      this.beams.push({x1:u.x,y1:u.y,x2:target.x,y2:target.y,life:0.3,max:0.3,color:'#ff5d8f',width:4,glow:true});
+      // rocket barrage every 3rd shot
+      if((u._shots=(u._shots||0)+1)%3===0 && this.projs.length<this.maxProjs){
+        for(let k=0;k<3;k++){
+          this.projs.push({x:u.x,y:u.y,vx:0,vy:0,tx:target.x+(Math.random()-0.5)*90,ty:target.y+(Math.random()-0.5)*90,t:0,dur:0.9,dmg:u.dmg*0.5,faction:u.faction,weapon:'rocket',aoe:50,targetId:target.id,arc:'lob',trail:0});
+        }
+      }
+    } else if(w==='bomb'){
+      // bombers auto-drop when over enemies — handled in movement; direct fire not used
+    } else if(w==='shell'){
+      if(this.projs.length<this.maxProjs){
+        this.projs.push({x:u.x,y:u.y,vx:0,vy:0,tx:target.x,ty:target.y,t:0,dur:Math.min(1.6,0.5+dist/700),dmg:dmg,faction:u.faction,weapon:'shell',aoe:u.aoe||80,trail:0});
+        // muzzle smoke
+        this.spawnParticle(u.x,u.y,0,-20,0.8,7,'rgba(200,200,200,0.5)','smoke');
+      }
+      this.shake=Math.min(12,this.shake+0.6);
+    } else if(w==='rocket'){
+      if(this.projs.length<this.maxProjs){
+        const sp=def.projSpeed||380;
+        const nx=dx/dist, ny=dy/dist;
+        this.projs.push({x:u.x,y:u.y,vx:nx*sp,vy:ny*sp,dmg:dmg,faction:u.faction,weapon:'rocket',aoe:u.aoe||50,life:2.2,targetId:target.id,speed:sp,trail:0,turn:2.6});
+      }
+    } else {
+      // bullets/arrows/cannon/flak/railgun/shotgun
+      const sp=def.projSpeed||800;
+      if(this.projs.length<this.maxProjs){
+        const spread = w==='shotgun'?0.14: (w==='arrow'?0.06:0.03);
+        const n = w==='shotgun'?4:1;
+        for(let k=0;k<n;k++){
+          const a=Math.atan2(dy,dx)+(Math.random()-0.5)*spread*2;
+          const d2=k===0?dmg:dmg*0.6;
+          this.projs.push({x:u.x+Math.cos(a)*u.radius,y:u.y+Math.sin(a)*u.radius,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,dmg:d2,faction:u.faction,weapon:w,aoe:u.aoe||0,life:dist/sp+0.35,speed:sp,trail:w==='railgun'?1:0,radius:w==='railgun'?3:2});
+        }
+        // dreadnaught extra MGs
+        if(def.extraGuns && Math.random()<0.6){
+          const a2=Math.atan2(dy,dx)+0.4;
+          this.projs.push({x:u.x,y:u.y,vx:Math.cos(a2)*900,vy:Math.sin(a2)*900,dmg:dmg*0.25,faction:u.faction,weapon:'bullet',aoe:0,life:1.0,speed:900,trail:0});
+        }
+      }
+      if(w==='cannon'){ this.spawnParticle(u.x,u.y,Math.cos(u.rot)*-30,Math.sin(u.rot)*-30,0.4,5,'rgba(220,220,220,0.6)','smoke'); this.shake=Math.min(10,this.shake+0.25); }
+    }
+    u.cooldown=u.reloadBase*(0.92+Math.random()*0.16);
+  },
+
+  updateAuras(){
+    // collect providers
+    const shields=[], cmds=[];
+    for(const u of this.units){ if(!u.alive||!u.isAura) continue; if(u.defKey==='aegis') shields.push(u); else if(u.defKey==='praetor') cmds.push(u); }
+    if(shields.length===0 && cmds.length===0){
+      for(const u of this.units){ u.shield=0; u.dmgMul=1; }
+      return;
+    }
+    for(const u of this.units){
+      if(!u.alive){ continue; }
+      let sh=0, dm=1, sp=1;
+      // check shields (friendly)
+      for(const s of shields){
+        if(s.faction!==u.faction||!s.alive) continue;
+        const dx=u.x-s.x, dy=u.y-s.y;
+        const r=s.auraDef.radius;
+        if(dx*dx+dy*dy<r*r){ const m=this.factionMods[u.faction]; const base=s.auraDef.reduction*(m.shield||1); if(base>sh) sh=base; break; }
+      }
+      for(const c of cmds){
+        if(c.faction!==u.faction||!c.alive) continue;
+        const dx=u.x-c.x, dy=u.y-c.y, r=c.auraDef.radius;
+        if(dx*dx+dy*dy<r*r){ dm=c.auraDef.dmgMult; break; }
+      }
+      u.shield=Math.min(0.7,sh); u.dmgMul=dm;
+    }
+  },
+
+  _scratch:[], _scratch2:[], _scratch3:[],
+
+  update(dt){
+    // dt seconds (already scaled)
+    this.time+=dt;
+    const T=window.Terrain;
+    this.rebuildGrid();
+    if((this._auraT=(this._auraT||0)+dt)>0.4){ this._auraT=0; this.updateAuras(); }
+    // per-faction centroids of mobile forces (1-tick fresh): no-target units
+    // hunt the nearest enemy force, so split armies always re-converge instead
+    // of parking on opposite objectives in a permanent stalemate
+    const cent=this.centroid={};
+    for(const cu of this.units){
+      if(!cu.alive||cu.isBuilding) continue;
+      const c=cent[cu.faction]||(cent[cu.faction]={x:0,y:0,n:0});
+      c.x+=cu.x; c.y+=cu.y; c.n++;
+    }
+    for(const f in cent){ cent[f].x/=cent[f].n; cent[f].y/=cent[f].n; }
+
+    const scratch=this._scratch, scratch2=this._scratch2;
+    const ws=T.worldSize();
+    // --- units ---
+    const n=this.units.length;
+    for(let i=0;i<n;i++){
+      const u=this.units[i];
+      if(!u.alive) continue;
+      if(u.spawnT>0) u.spawnT-=dt;
+      if(u.fireFlash>0) u.fireFlash-=dt;
+      if(u.cooldown>0) u.cooldown-=dt;
+      u.bobPhase+=dt*3;
+      if(u.isBuilding){
+        // turrets acquire + fire
+        u.retarget-=dt;
+        let tgt=null;
+        if(u.retarget<=0){
+          u.retarget=0.35+Math.random()*0.2;
+          tgt=this.findTarget(u,scratch);
+          u.targetId=tgt?tgt.id:0;
+          u._tgt=tgt||null;
+        } else tgt=u._tgt&&u._tgt.alive?u._tgt:null;
+        // buildings with no weapon (wall/hq/barracks) skip
+        if(u.def.range && tgt && u.cooldown<=0){
+          const d=Math.hypot(tgt.x-u.x,tgt.y-u.y);
+          const maxR=u.range*T.rangeBonus(u.x,u.y);
+          const minR=u.def.minRange||0;
+          if(d<=maxR&&d>=minR) this.fireWeapon(u,tgt);
+        }
+        continue;
+      }
+      // --- target acquisition (staggered, with hysteresis so units don't flip-flop) ---
+      u.retarget-=dt;
+      let tgt=u._tgt;
+      if(u.retarget<=0){
+        u.retarget=0.3+Math.random()*0.25;
+        const nb=this.findTarget(u,scratch);
+        if(nb){
+          if(tgt&&tgt.alive){
+            const od=Math.hypot(tgt.x-u.x,tgt.y-u.y);
+            const nd=Math.hypot(nb.x-u.x,nb.y-u.y);
+            // stick with current target unless the new one is clearly closer
+            tgt=(od<nd*1.2)?tgt:nb;
+          } else tgt=nb;
+        }
+        u._tgt=tgt||null; u.targetId=tgt?tgt.id:0;
+      } else { if(tgt&&!tgt.alive){ tgt=null; u._tgt=null; u.targetId=0; } }
+      // validate range-visibility for current target
+      let distToTgt=Infinity;
+      if(tgt){
+        const dx=tgt.x-u.x, dy=tgt.y-u.y;
+        distToTgt=Math.hypot(dx,dy);
+        const maxR=u.range*T.rangeBonus(u.x,u.y);
+        const minR=u.def.minRange||0;
+        const inRange = distToTgt<=maxR && distToTgt>=minR*0.7;
+        if(inRange && u.cooldown<=0 && u.spawnT<=0){
+          // forest accuracy penalty: chance to hold fire? just fire with reduced dmg via cover already
+          this.fireWeapon(u,tgt);
+        }
+      }
+      // --- movement decision ---
+      let mvx=0, mvy=0, wantMove=true, holdPos=false;
+      const maxR=u.range*T.rangeBonus(u.x,u.y);
+      // personal spread so armies sharing one objective don't pile onto a single point
+      const spreadOX=Math.cos(u.id*2.399)*130, spreadOY=Math.sin(u.id*2.399)*130;
+      // march target: hunt the nearest enemy force; fall back to orders/objectives
+      let march=null, marchBase=null;
+      if(!u.air&&!tgt){
+        let bd=Infinity, bx=null, by=null;
+        const cent=this.centroid||{};
+        for(const f in cent){
+          if(f===u.faction||!cent[f].n) continue;
+          const c=cent[f];
+          const dd=(c.x-u.x)*(c.x-u.x)+(c.y-u.y)*(c.y-u.y);
+          if(dd<bd){ bd=dd; bx=c.x; by=c.y; }
+        }
+        if(bx!==null){ march={x:bx+spreadOX,y:by+spreadOY}; marchBase={x:bx,y:by}; }
+        else if(u.hasOrder){ march={x:u.tx,y:u.ty}; marchBase=march; }
+        else { const o=this.objectives[u.faction]; if(o){ march={x:o.x+spreadOX,y:o.y+spreadOY}; marchBase=o; } }
+      }
+      // global route: if the straight line to the march target is blocked,
+      // follow the faction's flow field downhill (routes over bridges, around
+      // lakes and massifs). Combat targets always use direct local steering.
+      let flowDir=null;
+      if(march){
+        const seg=this.segBlocked(u.x,u.y,march.x,march.y);
+        if(seg.blocked){
+          const fl=this.flowForFaction(u.faction,marchBase.x,marchBase.y);
+          if(fl) flowDir=window.Terrain.flowDir(u.x,u.y,fl);
+        }
+      }
+      if(u.air && u.defKey==='bomber'){
+        // bombers: fly toward nearest ground cluster / objective, drop bombs periodically
+        let gx=null, gy=null;
+        if(tgt){ gx=tgt.x; gy=tgt.y; }
+        else { const o=this.objectives[u.faction]; if(o){gx=o.x;gy=o.y;} else {gx=u.tx;gy=u.ty;} }
+        if(gx!==null){
+          const dx=gx-u.x, dy=gy-u.y, d=Math.hypot(dx,dy)||1;
+          mvx=dx/d; mvy=dy/d;
+          // drop bomb if over enemies
+          u._bombT=(u._bombT||0)-dt;
+          if(u._bombT<=0){
+            this.queryRadius(u.x,u.y,120,scratch2);
+            let anyGround=false;
+            for(const e of scratch2){ if(e.alive&&e.faction!==u.faction&&!e.air){ anyGround=true; break; } }
+            if(anyGround){
+              u._bombT=u.reloadBase;
+              const dmg=u.dmg*this.bonusMult(u.def,{air:false,armor:'medium'})*u.dmgMul;
+              this.explode(u.x,u.y,false,1.2,1.6,u.faction);
+              // AoE damage
+              this.queryRadius(u.x,u.y,u.aoe||130,scratch2);
+              for(const e of scratch2){ if(e.alive&&e.faction!==u.faction&&!e.air){ this.damageUnit(e,dmg,u.faction,'bomb',u.x,u.y);} }
+              // crater particles
+              for(let k=0;k<8;k++) this.spawnParticle(u.x+(Math.random()-0.5)*60,u.y+(Math.random()-0.5)*60,(Math.random()-0.5)*40,(Math.random()-0.5)*40,0.9,4,'#5b4a3a','smoke');
+            } else if(d<60){ u._bombT=0.3; }
+          }
+        }
+      } else if(tgt){
+        const dx=tgt.x-u.x, dy=tgt.y-u.y;
+        const d=distToTgt;
+        const minR=u.def.minRange||0;
+        if(d<=maxR*0.92 && d>=minR){
+          // in range: hold (artillery holds, melee charges)
+          if(u.weapon==='melee'||u.weapon==='pike'){ mvx=dx/(d||1); mvy=dy/(d||1); }
+          else if(u.weapon==='shell'){ wantMove=false; }
+          else {
+            // steady firing stance: hold ground, separation still declumps the line
+            holdPos=true;
+            if(d<maxR*0.35){ mvx+=-dx/(d||1)*0.7; mvy+=-dy/(d||1)*0.7; }
+          }
+        } else if(d<minR){
+          mvx=-dx/(d||1); mvy=-dy/(d||1);
+        } else {
+          mvx=dx/(d||1); mvy=dy/(d||1);
+        }
+      } else {
+        // no target: march (enemy force, else order/objective), else drift
+        let gx=null, gy=null;
+        if(march){ gx=march.x; gy=march.y; }
+        if(gx===null){ // drift toward center / enemy side
+          gx = u.faction==='blue'? ws*0.75 : ws*0.25; gy=ws/2+Math.sin(u.id)*400;
+        }
+        const dx=gx-u.x, dy=gy-u.y, d=Math.hypot(dx,dy);
+        if(d>40){ mvx=dx/d; mvy=dy/d; }
+        else { wantMove=false; if(u.hasOrder&&march&&marchBase===march) u.hasOrder=false; }
+      }
+      // flow-field override: blocked straight line → follow the global route
+      // (holds for orders AND objectives; combat targets always steer direct)
+      if(flowDir && !u.air && !tgt){ mvx=flowDir.x; mvy=flowDir.y; wantMove=true; holdPos=false; }
+      if(!wantMove){ mvx=0; mvy=0; }
+      // separation (skip buildings)
+      let sepx=0, sepy=0;
+      if(!u.air){
+        this.queryRadius(u.x,u.y,u.radius+22,scratch2);
+        for(let k=0;k<scratch2.length;k++){
+          const o=scratch2[k];
+          if(o===u||!o.alive||o.air) continue;
+          const dx=u.x-o.x, dy=u.y-o.y;
+          const rr=u.radius+o.radius+4;
+          const d2=dx*dx+dy*dy;
+          if(d2<rr*rr&&d2>0.01){
+            const d=Math.sqrt(d2);
+            const push=(rr-d)/rr* (u.moveType==='vehicle'?1.4:1.0);
+            sepx+=dx/d*push; sepy+=dy/d*push;
+          }
+        }
+      } else {
+        // air separation larger
+        this.queryRadius(u.x,u.y,60,scratch2);
+        for(let k=0;k<scratch2.length;k++){
+          const o=scratch2[k];
+          if(o===u||!o.alive||!o.air) continue;
+          const dx=u.x-o.x, dy=u.y-o.y, d2=dx*dx+dy*dy;
+          if(d2<2500&&d2>0.01){ const d=Math.sqrt(d2); sepx+=dx/d*0.8; sepy+=dy/d*0.8; }
+        }
+      }
+      // combine
+      let dxm=mvx+sepx*1.6, dym=mvy+sepy*1.6;
+      let dl=Math.hypot(dxm,dym);
+      // steady firing stance: ignore tiny drift so ranged lines don't wiggle
+      if(holdPos&&dl<0.6){ dxm=0; dym=0; dl=0; }
+      if(dl>0.01){
+        dxm/=dl; dym/=dl;
+        // committed unstick sidestep (set by progress tracking below)
+        if(u.unsT>this.time){ dxm=Math.cos(u.unsA); dym=Math.sin(u.unsA); }
+        let sp=u.speed*T.speedMult(u.x,u.y,u.moveType);
+        // praetor speed aura: apply if dmgMul active (same radius) — approximate
+        if(u.dmgMul>1) sp*=1.12;
+        let nx=u.x+dxm*sp*dt, ny=u.y+dym*sp*dt;
+        if(!u.air && !this.circleFree(nx,ny,u.radius,dxm,dym)){
+          // whisker steering: probe rotated headings, take the first free one.
+          // The deflection side is STICKY per unit: re-trying the same side every
+          // tick turns shoreline vibration into steady circumnavigation.
+          const base=Math.atan2(dym,dxm);
+          const dirn=(u.whS!==undefined)?u.whS:((u.id%2===0)?1:-1);
+          let found=false;
+          const offs=[0.5,1.0,1.6,2.4];
+          for(let oi=0;oi<offs.length&&!found;oi++){
+            const off=offs[oi];
+            for(let s=0;s<2;s++){
+              const side=(s===0?dirn:-dirn);
+              const a=base+off*side;
+              const tx2=u.x+Math.cos(a)*sp*dt, ty2=u.y+Math.sin(a)*sp*dt;
+              if(this.circleFree(tx2,ty2,u.radius,Math.cos(a),Math.sin(a))){ dxm=Math.cos(a); dym=Math.sin(a); nx=tx2; ny=ty2; u.whS=side; found=true; break; }
+            }
+          }
+          if(!found){
+            // last resort: axis slide, else wait (crowd will shift)
+            if(this.circleFree(nx,u.y,u.radius,dxm,0)){ ny=u.y; }
+            else if(this.circleFree(u.x,ny,u.radius,0,dym)){ nx=u.x; }
+            else { nx=u.x; ny=u.y; }
+          }
+        }
+        // clamp
+        nx=Math.max(10,Math.min(ws-10,nx)); ny=Math.max(10,Math.min(ws-10,ny));
+        u.vx=(nx-u.x)/Math.max(dt,0.001); u.vy=(ny-u.y)/Math.max(dt,0.001);
+        u.x=nx; u.y=ny;
+        if(dl>0.2 && (Math.abs(mvx)>0.05||Math.abs(mvy)>0.05)) u.rot=Math.atan2(dym,dxm);
+      } else { u.vx*=0.9; u.vy*=0.9; }
+      // progress-based unstick: want to move but barely displacing → sidestep briefly
+      u._stT=(u._stT||0)+dt;
+      if(u._stT>0.5){
+        u._stT=0;
+        const px=(u._stX===undefined)?u.x:u._stX, py=(u._stY===undefined)?u.y:u._stY;
+        const moved=Math.hypot(u.x-px,u.y-py);
+        u._stX=u.x; u._stY=u.y;
+        const want=(dl>0.01)&&wantMove&&!u.air;
+        if(want&&moved<6){ u.stuck=(u.stuck||0)+0.5; }
+        else u.stuck=0;
+        if(u.stuck>0.5&&!(u.unsT>this.time)){
+          const baseA=Math.atan2(dym,dxm);
+          // forward-biased sidestep: escape ALONG the obstacle, not back into it
+          const side=((u.whS!==undefined)?u.whS:((u.id%2===0)?1:-1));
+          // trap memory: stuck in the same spot repeatedly = concave pocket,
+          // so flip the circumnavigation side and commit to a long escape
+          u.trapLog=u.trapLog||[];
+          let revisits=0;
+          for(const p of u.trapLog){ if(this.time-p.t<30&&(u.x-p.x)*(u.x-p.x)+(u.y-p.y)*(u.y-p.y)<200*200) revisits++; }
+          u.trapLog.push({x:u.x,y:u.y,t:this.time});
+          if(u.trapLog.length>4) u.trapLog.shift();
+          if(revisits>=2){
+            u.whS=-side;
+            u.unsA=baseA+u.whS*(0.7+Math.random()*0.5);
+            u.unsT=this.time+2.5;
+            u.trapLog.length=0;
+          } else {
+            u.unsA=baseA+side*(0.7+Math.random()*0.5);
+            u.unsT=this.time+1.0;
+          }
+          u.stuck=0;
+        }
+      }
+    }
+    // --- projectiles ---
+    const P=this.projs;
+    for(let i=P.length-1;i>=0;i--){
+      const p=P[i];
+      if(p.weapon==='shell'){
+        p.t+=dt;
+        p.trail+=dt;
+        // smoke trail
+        if(p.trail>0.06 && this.parts.length<this.maxParts){ p.trail=0; this.parts.push({x:p.x,y:p.y,vx:0,vy:-12,life:0.7,max:0.7,size:4,color:'rgba(180,180,180,0.5)',type:'smoke',drag:1}); }
+        const k=Math.min(1,p.t/p.dur);
+        const sx=p.x+(p.tx-p.x)*0; // store start? we stored current; need start — store sx on first tick
+        if(p.sx===undefined){ p.sx=p.x; p.sy=p.y; }
+        p.x=p.sx+(p.tx-p.sx)*k; p.y=p.sy+(p.ty-p.sy)*k;
+        if(k>=1){
+          // impact
+          this.explode(p.tx,p.ty,false,1.0,1.3,p.faction);
+          this.queryRadius(p.tx,p.ty,p.aoe,scratch);
+          for(const e of scratch){ if(!e.alive||e.faction===p.faction) continue; if(e.air) continue; const d=Math.hypot(e.x-p.tx,e.y-p.ty); const fall=1-Math.min(0.7,d/(p.aoe*1.2)); this.damageUnit(e,p.dmg*fall,p.faction,'shell',p.tx,p.ty); }
+          P.splice(i,1);
+        }
+        continue;
+      }
+      if(p.arc==='lob'){
+        p.t+=dt;
+        if(p.trail!==undefined){}
+        if(p.t>=p.dur){
+          this.explode(p.tx,p.ty,false,0.8,1.0,p.faction);
+          this.queryRadius(p.tx,p.ty,p.aoe,scratch);
+          for(const e of scratch){ if(!e.alive||e.faction===p.faction||e.air) continue; const d=Math.hypot(e.x-p.tx,e.y-p.ty); const fall=1-Math.min(0.6,d/(p.aoe*1.3)); this.damageUnit(e,p.dmg*fall,p.faction,'rocket',p.tx,p.ty); }
+          P.splice(i,1);
+        }
+        continue;
+      }
+      // direct movers with optional homing (rockets)
+      if(p.weapon==='rocket'&&p.targetId){
+        let tgt=null;
+        // find by id scan? use grid query near predicted? cheap: search units for id (cache map occasionally)
+        // linear scan over nearby instead
+        this.queryRadius(p.x,p.y,420,scratch);
+        let bd=Infinity;
+        for(const e of scratch){ if(!e.alive||e.id!==p.targetId) continue; tgt=e; break; }
+        // if target lost, keep straight
+        if(tgt){
+          const want=Math.atan2(tgt.y-p.y,tgt.x-p.x);
+          const cur=Math.atan2(p.vy,p.vx);
+          let diff=((want-cur+Math.PI*3)%(Math.PI*2))-Math.PI;
+          const maxTurn=(p.turn||2.5)*dt;
+          const na=cur+Math.max(-maxTurn,Math.min(maxTurn,diff));
+          const sp=p.speed||380;
+          p.vx=Math.cos(na)*sp; p.vy=Math.sin(na)*sp;
+        }
+        // trail
+        if(this.parts.length<this.maxParts && Math.random()<0.7) this.parts.push({x:p.x,y:p.y,vx:(Math.random()-0.5)*20,vy:(Math.random()-0.5)*20,life:0.4,max:0.4,size:3,color:'#ffb703',type:'fire',drag:1});
+      }
+      if(p.weapon==='railgun' && this.parts.length<this.maxParts && Math.random()<0.5) this.parts.push({x:p.x,y:p.y,vx:0,vy:0,life:0.2,max:0.2,size:4,color:'#80ffdb',type:'spark',drag:1});
+      const px0=p.x, py0=p.y;
+      p.x+=p.vx*dt; p.y+=p.vy*dt;
+      p.life-=dt;
+      let hit=false;
+      // swept-segment collide: no tunneling even on large timesteps / fast shells
+      const stepX=p.x-px0, stepY=p.y-py0;
+      const stepLen=Math.hypot(stepX,stepY);
+      this.queryRadius((px0+p.x)/2,(py0+p.y)/2,14+stepLen/2,scratch);
+      for(let k=0;k<scratch.length;k++){
+        const e=scratch[k];
+        if(!e.alive||e.faction===p.faction) continue;
+        if(e.air && !(p.weapon==='flak'||p.weapon==='bullet'||p.weapon==='laser'||p.weapon==='railgun'||p.weapon==='rocket')) continue;
+        if(!e.air && p.weapon==='flak'){ /* flak can still hit ground weakly */ }
+        // closest approach of movement segment to unit center
+        const rr=e.radius+4;
+        let cxd=e.x-px0, cyd=e.y-py0;
+        if(stepLen>0.001){
+          let tt=(cxd*stepX+cyd*stepY)/(stepLen*stepLen);
+          tt=tt<0?0:(tt>1?1:tt);
+          cxd-=stepX*tt; cyd-=stepY*tt;
+        }
+        if(cxd*cxd+cyd*cyd<rr*rr){ 
+          let dm=p.dmg;
+          if(p.weapon==='rocket') dm*=this.bonusMult({bonus:window.UNIT_DEFS.havoc?{vsVehicle:2.0,vsHeavy:1.8}:{}},e)*0.5+0.5; // rockets already carry bonus? keep simple
+          this.damageUnit(e,dm,p.faction,p.weapon,p.x,p.y);
+          if(p.aoe>0){
+            this.explode(p.x,p.y,false,0.6,0.9,p.faction);
+            this.queryRadius(p.x,p.y,p.aoe,scratch2);
+            for(const e2 of scratch2){ if(!e2.alive||e2.faction===p.faction||e2===e||e2.air) continue; const d=Math.hypot(e2.x-p.x,e2.y-p.y); const fall=1-Math.min(0.65,d/(p.aoe*1.2)); this.damageUnit(e2,dm*0.6*fall,p.faction,p.weapon,p.x,p.y); }
+          }
+          hit=true; break;
+        }
+      }
+      if(hit||p.life<=0||p.x<0||p.y<0||p.x>ws||p.y>ws){ P.splice(i,1); }
+    }
+    // --- particles / beams / wrecks / texts ---
+    for(let i=this.parts.length-1;i>=0;i--){
+      const q=this.parts[i];
+      q.life-=dt;
+      if(q.life<=0){ this.parts.splice(i,1); continue; }
+      const dr=1/(1+(q.drag||0)*dt);
+      q.vx*=dr; q.vy*=dr;
+      q.x+=q.vx*dt; q.y+=q.vy*dt;
+      if(q.grow) q.size+=q.grow*dt;
+      if(q.type==='fire'){ q.vy-=30*dt; }
+    }
+    for(let i=this.beams.length-1;i>=0;i--){ const b=this.beams[i]; b.life-=dt; if(b.life<=0) this.beams.splice(i,1); }
+    for(let i=this.wrecks.length-1;i>=0;i--){ const w=this.wrecks[i]; w.life-=dt; if(w.burn>0) w.burn-=dt; if(w.life<=0) this.wrecks.splice(i,1); else if(w.burn>0 && Math.random()<0.25 && this.parts.length<this.maxParts){ this.parts.push({x:w.x+(Math.random()-0.5)*w.size,y:w.y+(Math.random()-0.5)*w.size,vx:(Math.random()-0.5)*10,vy:-25,life:0.9,max:0.9,size:5+Math.random()*4,color:'rgba(30,30,34,0.5)',type:'smoke',drag:0.5}); if(Math.random()<0.3) this.parts.push({x:w.x,y:w.y,vx:0,vy:-10,life:0.3,max:0.3,size:4,color:'#ff9f1c',type:'fire',drag:1}); } }
+    for(let i=this.texts.length-1;i>=0;i--){ const t=this.texts[i]; t.life-=dt; t.y-=20*dt; if(t.life<=0) this.texts.splice(i,1); }
+    if(this.shake>0) this.shake=Math.max(0,this.shake-dt*22);
+
+    // cleanup dead (keep array bounded): sweep occasionally
+    if((this._sweep=(this._sweep||0)+1)%90===0){
+      if(this.units.length>2600){
+        this.units=this.units.filter(u=>u.alive);
+      } else {
+        // compact rarely to keep indices fresh
+        let w=0;
+        for(let r=0;r<this.units.length;r++){ if(this.units[r].alive) this.units[w++]=this.units[r]; }
+        // keep dead briefly? we drop immediately for perf but wrecks already spawned
+        this.units.length=w;
+      }
+    }
+  },
+
+  countByFaction(){
+    const c={};
+    for(const u of this.units){ if(!u.alive) continue; c[u.faction]=(c[u.faction]||0)+1; }
+    return c;
+  },
+  armyValue(faction){
+    let v=0;
+    for(const u of this.units){ if(u.alive&&u.faction===faction&&!u.isBuilding) v+=u.def.cost||0; }
+    return v;
+  }
+};
+})();
+
+/* ===== src/renderer.js ===== */
+// Renderer — terrain sprites, units, effects, minimap, day/night
+(function(){
+'use strict';
+const TAU=Math.PI*2;
+window.Camera = {x:2304, y:2304, zoom:0.55, min:0.12, max:3.2};
+window.DayNight = {t:0.32, auto:false, speed:0.01}; // 0=day,1=night
+
+const R = window.Renderer = {
+  canvas:null, ctx:null, W:0, H:0,
+  sprites:{}, treeSeeds:[],
+  dpr:1,
+
+  init(id){
+    this.canvas=document.getElementById(id);
+    this.ctx=this.canvas.getContext('2d');
+    this.resize();
+    window.addEventListener('resize',()=>this.resize());
+    this.makeSprites();
+  },
+  resize(){
+    const c=this.canvas;
+    const r=c.parentElement.getBoundingClientRect();
+    this.dpr=Math.min(2,window.devicePixelRatio||1);
+    this.W=Math.max(300,r.width); this.H=Math.max(300,r.height);
+    c.width=this.W*this.dpr; c.height=this.H*this.dpr;
+    c.style.width=this.W+'px'; c.style.height=this.H+'px';
+  },
+
+  makeSprites(){
+    const S=64;
+    const mk=(fn)=>{ const c=document.createElement('canvas'); c.width=c.height=S; const g=c.getContext('2d'); fn(g,S); return c; };
+    const noise=(g,S,base,n,cols)=>{ g.fillStyle=base; g.fillRect(0,0,S,S); for(let i=0;i<n;i++){ g.fillStyle=cols[(Math.random()*cols.length)|0]; const s=1+Math.random()*3; g.globalAlpha=0.25+Math.random()*0.3; g.fillRect(Math.random()*S,Math.random()*S,s,s);} g.globalAlpha=1; };
+    this.sprites.plain=mk((g,S)=>{ noise(g,S,'#4a7c3f',90,['#527f42','#416f38','#5a8a48','#3e6e35']); });
+    this.sprites.forest=mk((g,S)=>{ noise(g,S,'#2f5b2e',110,['#274d27','#3a6b35','#223f22']); });
+    this.sprites.hill=mk((g,S)=>{ noise(g,S,'#7a7a5e',90,['#86866a','#6e6e54','#8f8f74']); // dry highland
+      g.strokeStyle='rgba(0,0,0,0.15)'; for(let i=0;i<3;i++){ g.beginPath(); g.arc(S/2,S/2,8+i*9,0,TAU); g.stroke(); } });
+    this.sprites.water=mk((g,S)=>{ const gr=g.createLinearGradient(0,0,S,S); gr.addColorStop(0,'#1e5f8a'); gr.addColorStop(1,'#164a6e'); g.fillStyle=gr; g.fillRect(0,0,S,S); g.strokeStyle='rgba(255,255,255,0.18)'; for(let i=0;i<4;i++){ g.beginPath(); const y=Math.random()*S; g.moveTo(0,y); g.bezierCurveTo(S*0.3,y+6,S*0.6,y-6,S,y); g.stroke(); } });
+    this.sprites.bridge=mk((g,S)=>{ g.fillStyle='#1e5f8a'; g.fillRect(0,0,S,S); g.fillStyle='#8a6f4d'; g.fillRect(0,6,S,S-12); g.fillStyle='#6e573d'; for(let x=4;x<S;x+=10) g.fillRect(x,6,3,S-12); g.fillStyle='#4a3826'; g.fillRect(0,4,S,3); g.fillRect(0,S-7,S,3); });
+    this.sprites.road=mk((g,S)=>{ noise(g,S,'#6b6257',70,['#746b5e','#5f574c']); g.fillStyle='#7d7466'; g.fillRect(0,S*0.28,S,S*0.44); g.fillStyle='#e8d44d'; g.fillRect(0,S*0.48,S,2); });
+    this.sprites.marsh=mk((g,S)=>{ noise(g,S,'#4d6b5e',100,['#436055','#587a68','#3a5049']); g.fillStyle='rgba(60,120,140,0.35)'; for(let i=0;i<5;i++){ g.beginPath(); g.ellipse(Math.random()*S,Math.random()*S,6+Math.random()*8,3+Math.random()*4,0,0,TAU); g.fill(); } });
+    this.sprites.mountain=mk((g,S)=>{ noise(g,S,'#5c5c66',80,['#6a6a76','#4c4c56']); g.fillStyle='#787884'; g.beginPath(); g.moveTo(S/2,6); g.lineTo(S-8,S-10); g.lineTo(8,S-10); g.closePath(); g.fill(); g.fillStyle='#e8e8ee'; g.beginPath(); g.moveTo(S/2,6); g.lineTo(S/2+10,30); g.lineTo(S/2-10,30); g.closePath(); g.fill(); });
+    this.sprites.cliff=mk((g,S)=>{ noise(g,S,'#5a4a44',80,['#6a5a52','#4a3d38']); g.fillStyle='rgba(0,0,0,0.35)'; g.fillRect(0,0,S,10); g.fillStyle='rgba(255,255,255,0.12)'; g.fillRect(0,10,S,4); });
+    this.sprites.sand=mk((g,S)=>{ noise(g,S,'#9a8a5e',70,['#a89868','#8a7a52']); });
+  },
+
+  worldToScreen(x,y,out){
+    const cam=window.Camera;
+    out.x=(x-cam.x)*cam.zoom+this.W/2;
+    out.y=(y-cam.y)*cam.zoom+this.H/2;
+    return out;
+  },
+
+  render(){
+    const ctx=this.ctx, cam=window.Camera, Terr=window.Terrain, B=window.Battle;
+    ctx.setTransform(this.dpr,0,0,this.dpr,0,0);
+    // bg
+    ctx.fillStyle='#0b0e14'; ctx.fillRect(0,0,this.W,this.H);
+    const shx=(Math.random()-0.5)*B.shake*2, shy=(Math.random()-0.5)*B.shake*2;
+    ctx.save();
+    ctx.translate(this.W/2+shx,this.H/2+shy);
+    ctx.scale(cam.zoom,cam.zoom);
+    ctx.translate(-cam.x,-cam.y);
+
+    // visible tile range
+    const TS=Terr.TS;
+    const x0=Math.max(0,Math.floor((cam.x-this.W/2/cam.zoom)/TS)-1);
+    const x1=Math.min(Terr.W-1,Math.ceil((cam.x+this.W/2/cam.zoom)/TS)+1);
+    const y0=Math.max(0,Math.floor((cam.y-this.H/2/cam.zoom)/TS)-1);
+    const y1=Math.min(Terr.H-1,Math.ceil((cam.y+this.H/2/cam.zoom)/TS)+1);
+    const sp=this.sprites;
+    // terrain
+    const lodFlat = cam.zoom<0.5;
+    const flatCols={0:'#47763c',1:'#2c522b',2:'#7a7a5e',3:'#6a6a76',4:'#1e5f8a',5:'#8a6f4d',6:'#6b6257',7:'#4d6b5e',8:'#5a4a44',9:'#9a8a5e'};
+    for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){
+      const t=Terr.tiles[ty*Terr.W+tx];
+      const px=tx*TS, py=ty*TS;
+      if(lodFlat){ ctx.fillStyle=flatCols[t]||'#47763c'; ctx.fillRect(px,py,TS,TS); continue; }
+      let img=sp.plain;
+      if(t===1) img=sp.forest; else if(t===2) img=sp.hill; else if(t===3) img=sp.mountain;
+      else if(t===4) img=sp.water; else if(t===5) img=sp.bridge; else if(t===6) img=sp.road;
+      else if(t===7) img=sp.marsh; else if(t===8) img=sp.cliff; else if(t===9) img=sp.sand;
+      ctx.drawImage(img,px,py,TS,TS);
+    }
+    // water shimmer
+    if(cam.zoom>0.5){
+      ctx.fillStyle='rgba(255,255,255,0.05)';
+      const tt=performance.now()/1000;
+      for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){
+        if(Terr.tiles[ty*Terr.W+tx]===4){
+          const px=tx*TS, py=ty*TS;
+          const off=Math.sin(tt*1.2+tx*0.7+ty)*6;
+          ctx.fillRect(px+8+off,py+TS*0.4,22,2);
+        }
+      }
+    }
+    // forest canopy + hill rocks + marsh tufts (only when zoomed in enough)
+    if(cam.zoom>0.5){
+      for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){
+        const t=Terr.tiles[ty*Terr.W+tx];
+        const px=tx*TS, py=ty*TS;
+        const h=((tx*73856093)^(ty*19349663)^window.Terrain.seed)>>>0;
+        const r1=(h%100)/100, r2=((h>>7)%100)/100, r3=((h>>13)%100)/100;
+        if(t===1){
+          // 3 trees per tile, deterministic
+          for(let k=0;k<3;k++){
+            const rx=px+8+r1*32+(k*13)%24, ry=py+8+r2*20+(k*17)%26;
+            const s=9+r3*7;
+            ctx.fillStyle='rgba(0,0,0,0.3)';
+            ctx.beginPath(); ctx.ellipse(rx+2,ry+3,s*0.7,s*0.45,0,0,TAU); ctx.fill();
+            ctx.fillStyle=k%2?'#1e4023':'#26522b';
+            ctx.beginPath(); ctx.arc(rx,ry,s*0.55,0,TAU); ctx.fill();
+            ctx.fillStyle='#35753c';
+            ctx.beginPath(); ctx.arc(rx-s*0.15,ry-s*0.15,s*0.3,0,TAU); ctx.fill();
+          }
+        } else if(t===2){
+          if(r1>0.6){ ctx.fillStyle='rgba(0,0,0,0.25)'; ctx.fillRect(px+10+r2*24,py+10+r3*24,10,6); ctx.fillStyle='#8d8d7a'; ctx.fillRect(px+9+r2*24,py+8+r3*24,10,6); }
+        } else if(t===7){
+          ctx.strokeStyle='#5d8a6a'; ctx.lineWidth=1.5;
+          for(let k=0;k<3;k++){ const rx=px+6+r1*36, ry=py+6+r3*36; ctx.beginPath(); ctx.moveTo(rx,ry); ctx.lineTo(rx-2,ry-7); ctx.moveTo(rx+3,ry); ctx.lineTo(rx+4,ry-6); ctx.stroke(); }
+        }
+      }
+    }
+
+    // wrecks under units
+    for(const w of B.wrecks){
+      if(w.x<(cam.x-this.W/2/cam.zoom-60)||w.x>(cam.x+this.W/2/cam.zoom+60)) continue;
+      if(w.y<(cam.y-this.H/2/cam.zoom-60)||w.y>(cam.y+this.H/2/cam.zoom+60)) continue;
+      ctx.save(); ctx.translate(w.x,w.y); ctx.rotate(w.rot);
+      const fade=Math.min(1,w.life/8);
+      ctx.globalAlpha=0.85*fade+0.15;
+      if(w.shape==='corpse'){
+        ctx.fillStyle='#2a2f36'; ctx.beginPath(); ctx.arc(0,0,w.size,0,TAU); ctx.fill();
+      } else {
+        ctx.fillStyle='rgba(0,0,0,0.4)'; ctx.fillRect(-w.size,-w.size*0.7,w.size*2,w.size*1.4);
+        ctx.fillStyle='#23262c'; this.unitHull(w.shape,w.size,ctx,'#3a3f47','#15171b');
+        if(w.burn>0){ ctx.fillStyle='#ff7b00'; ctx.globalAlpha=0.8*fade; ctx.beginPath(); ctx.arc(0,0,3+Math.random()*3,0,TAU); ctx.fill(); ctx.globalAlpha=0.85*fade+0.15; }
+      }
+      ctx.restore();
+    }
+    ctx.globalAlpha=1;
+
+    // aegis shield bubbles (under units)
+    if(cam.zoom>0.5){
+      for(const u of B.units){
+        if(!u.alive||!u.isAura||u.defKey!=='aegis') continue;
+        if(Math.abs(u.x-cam.x)>this.W/2/cam.zoom+260) continue;
+        if(Math.abs(u.y-cam.y)>this.H/2/cam.zoom+260) continue;
+        const r=u.auraDef.radius;
+        const g=ctx.createRadialGradient(u.x,u.y,r*0.7,u.x,u.y,r);
+        g.addColorStop(0,'rgba(76,201,240,0)');
+        g.addColorStop(0.85,'rgba(76,201,240,0.10)');
+        g.addColorStop(1,'rgba(76,201,240,0.30)');
+        ctx.fillStyle=g; ctx.beginPath(); ctx.arc(u.x,u.y,r,0,TAU); ctx.fill();
+        ctx.strokeStyle='rgba(76,201,240,0.35)'; ctx.lineWidth=2; ctx.setLineDash([10,8]);
+        ctx.beginPath(); ctx.arc(u.x,u.y,r,performance.now()/4000,performance.now()/4000+TAU); ctx.stroke(); ctx.setLineDash([]);
+      }
+    }
+
+    // units
+    const tactical = cam.zoom<0.38;
+    // sort: ground then air
+    // draw shadows first
+    if(!tactical){
+      ctx.fillStyle='rgba(0,0,0,0.30)';
+      for(const u of B.units){
+        if(!u.alive) continue;
+        if(Math.abs(u.x-cam.x)>this.W/2/cam.zoom+80) continue;
+        if(Math.abs(u.y-cam.y)>this.H/2/cam.zoom+80) continue;
+        const sh = u.air? 10+u.altitude*0.25 : u.radius*0.5;
+        ctx.beginPath(); ctx.ellipse(u.x+(u.air?8:3),u.y+(u.air?8:3),u.radius*0.9, u.radius*0.55, u.rot,0,TAU); ctx.fill();
+      }
+    }
+    for(const u of B.units){
+      if(!u.alive) continue;
+      if(Math.abs(u.x-cam.x)>this.W/2/cam.zoom+100) continue;
+      if(Math.abs(u.y-cam.y)>this.H/2/cam.zoom+100) continue;
+      if(tactical){ this.drawTactical(u,ctx); continue; }
+      this.drawUnit(u,ctx);
+    }
+
+    // projectiles
+    ctx.save();
+    ctx.globalCompositeOperation='lighter';
+    for(const p of B.projs){
+      if(Math.abs(p.x-cam.x)>this.W/2/cam.zoom+40) continue;
+      if(Math.abs(p.y-cam.y)>this.H/2/cam.zoom+40) continue;
+      if(p.weapon==='shell'||p.arc==='lob'){
+        // incoming marker
+        ctx.strokeStyle='rgba(255,80,80,0.7)'; ctx.lineWidth=1.5;
+        ctx.beginPath(); ctx.arc(p.tx,p.ty,8+((performance.now()/120)%10),0,TAU); ctx.stroke();
+        ctx.fillStyle='#ffd166'; ctx.beginPath(); ctx.arc(p.x,p.y,3,0,TAU); ctx.fill();
+      } else if(p.weapon==='arrow'){
+        ctx.strokeStyle='#d8c690'; ctx.lineWidth=2;
+        const a=Math.atan2(p.vy,p.vx);
+        ctx.beginPath(); ctx.moveTo(p.x-Math.cos(a)*6,p.y-Math.sin(a)*6); ctx.lineTo(p.x,p.y); ctx.stroke();
+      } else if(p.weapon==='railgun'){
+        ctx.strokeStyle='#80ffdb'; ctx.lineWidth=3;
+        const a=Math.atan2(p.vy,p.vx);
+        ctx.beginPath(); ctx.moveTo(p.x-Math.cos(a)*14,p.y-Math.sin(a)*14); ctx.lineTo(p.x,p.y); ctx.stroke();
+        ctx.fillStyle='#ffffff'; ctx.beginPath(); ctx.arc(p.x,p.y,2.5,0,TAU); ctx.fill();
+      } else if(p.weapon==='rocket'){
+        ctx.fillStyle='#ffb703'; ctx.beginPath(); ctx.arc(p.x,p.y,3,0,TAU); ctx.fill();
+        ctx.fillStyle='rgba(255,150,0,0.5)'; ctx.beginPath(); ctx.arc(p.x-p.vx*0.02,p.y-p.vy*0.02,4.5,0,TAU); ctx.fill();
+      } else if(p.weapon==='cannon'){
+        ctx.fillStyle='#ffe66d'; ctx.beginPath(); ctx.arc(p.x,p.y,3.2,0,TAU); ctx.fill();
+      } else if(p.weapon==='flak'){
+        ctx.fillStyle='#ff70a6'; ctx.beginPath(); ctx.arc(p.x,p.y,2.6,0,TAU); ctx.fill();
+      } else {
+        ctx.fillStyle=p.weapon==='laser'?'#4cc9f0':'#fff3b0';
+        ctx.beginPath(); ctx.arc(p.x,p.y,2.2,0,TAU); ctx.fill();
+      }
+    }
+    // beams
+    for(const b of B.beams){
+      const a=Math.max(0,b.life/b.max);
+      ctx.globalAlpha=a;
+      ctx.strokeStyle=b.color; ctx.lineWidth=b.width||2;
+      if(b.glow){ ctx.shadowColor=b.color; ctx.shadowBlur=12; }
+      ctx.beginPath(); ctx.moveTo(b.x1,b.y1); ctx.lineTo(b.x2,b.y2); ctx.stroke();
+      ctx.shadowBlur=0;
+    }
+    ctx.globalAlpha=1;
+    // particles
+    ctx.globalCompositeOperation='source-over';
+    for(const q of B.parts){
+      const a=Math.max(0,q.life/q.max);
+      if(q.type==='smoke'){ ctx.fillStyle=q.color; ctx.globalAlpha=a*0.6; ctx.beginPath(); ctx.arc(q.x,q.y,q.size,0,TAU); ctx.fill(); }
+      else { ctx.globalAlpha=a; ctx.fillStyle=q.color; ctx.beginPath(); ctx.arc(q.x,q.y,q.size*a+0.5,0,TAU); ctx.fill(); }
+    }
+    ctx.globalAlpha=1;
+    ctx.restore();
+
+    // floating texts
+    ctx.textAlign='center';
+    for(const t of B.texts){
+      ctx.globalAlpha=Math.min(1,t.life);
+      ctx.font='bold '+t.size+'px Rajdhani,sans-serif';
+      ctx.fillStyle=t.color; ctx.strokeStyle='black'; ctx.lineWidth=4;
+      ctx.strokeText(t.txt,t.x,t.y); ctx.fillText(t.txt,t.x,t.y);
+    }
+    ctx.globalAlpha=1;
+
+    // deploy preview / paint cursor handled by UI overlay div
+    ctx.restore();
+
+    // day/night + vignette (screen space)
+    const dn=window.DayNight;
+    if(dn.t>0.02){
+      ctx.fillStyle='rgba(8,12,44,'+(dn.t*0.55).toFixed(3)+')';
+      ctx.fillRect(0,0,this.W,this.H);
+      // night lights: unit glows
+      if(dn.t>0.35){
+        ctx.save(); ctx.globalCompositeOperation='lighter';
+        for(const u of B.units){
+          if(!u.alive) continue;
+          const sx=(u.x-cam.x)*cam.zoom+this.W/2, sy=(u.y-cam.y)*cam.zoom+this.H/2;
+          if(sx<-20||sy<-20||sx>this.W+20||sy>this.H+20) continue;
+          if(u.fireFlash>0){ const g=ctx.createRadialGradient(sx,sy,0,sx,sy,26); g.addColorStop(0,'rgba(255,220,120,0.5)'); g.addColorStop(1,'rgba(255,220,120,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(sx,sy,26,0,TAU); ctx.fill(); }
+        }
+        ctx.restore();
+      }
+    }
+    // vignette
+    const vg=ctx.createRadialGradient(this.W/2,this.H/2,Math.min(this.W,this.H)*0.42,this.W/2,this.H/2,Math.max(this.W,this.H)*0.72);
+    vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,0.42)');
+    ctx.fillStyle=vg; ctx.fillRect(0,0,this.W,this.H);
+  },
+
+  factionMain(f){ return (window.FACTION_COLORS[f]||window.FACTION_COLORS.blue).main; },
+  factionDark(f){ return (window.FACTION_COLORS[f]||window.FACTION_COLORS.blue).dark; },
+
+  drawTactical(u,ctx){
+    const c=this.factionMain(u.faction);
+    ctx.save(); ctx.translate(u.x,u.y);
+    const s=Math.max(6,u.radius*0.9);
+    ctx.fillStyle=u.air?'rgba(20,20,26,0.8)':'rgba(10,12,16,0.8)';
+    ctx.strokeStyle=c; ctx.lineWidth=2;
+    if(u.air){ // diamond for air
+      ctx.beginPath(); ctx.moveTo(0,-s); ctx.lineTo(s*0.8,0); ctx.lineTo(0,s); ctx.lineTo(-s*0.8,0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if(u.isBuilding){ ctx.fillRect(-s,-s,s*2,s*2); ctx.strokeRect(-s,-s,s*2,s*2); }
+    else if(u.radius>=20){ // big: square
+      ctx.fillRect(-s,-s*0.7,s*2,s*1.4); ctx.strokeRect(-s,-s*0.7,s*2,s*1.4);
+    } else {
+      ctx.beginPath(); ctx.arc(0,0,s*0.7,0,TAU); ctx.fill(); ctx.stroke();
+    }
+    // hp pip
+    const w=s*1.6, hpc=u.hp/u.maxHp;
+    ctx.fillStyle='rgba(0,0,0,0.7)'; ctx.fillRect(-w/2,s+2,w,3);
+    ctx.fillStyle=hpc>0.5?'#4ade80':(hpc>0.25?'#fbbf24':'#ef4444'); ctx.fillRect(-w/2,s+2,w*hpc,3);
+    ctx.restore();
+  },
+
+  unitHull(shape,size,ctx,main,dark){
+    // drawn centered, facing +x. caller has rotated.
+    switch(shape){
+      case 'blade': ctx.fillStyle=main; ctx.beginPath(); ctx.arc(0,0,size*0.7,0,TAU); ctx.fill(); ctx.fillStyle=dark; ctx.fillRect(0,-1.5,size*1.1,3); break;
+      case 'pike': ctx.fillStyle=main; ctx.beginPath(); ctx.arc(0,0,size*0.7,0,TAU); ctx.fill(); ctx.strokeStyle='#d6d3d1'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(-4,0); ctx.lineTo(size*1.6,0); ctx.stroke(); break;
+      case 'bow': ctx.fillStyle=main; ctx.beginPath(); ctx.moveTo(size*0.8,0); ctx.lineTo(-size*0.4,size*0.6); ctx.lineTo(-size*0.4,-size*0.6); ctx.closePath(); ctx.fill(); break;
+      case 'rifle': ctx.fillStyle=main; ctx.fillRect(-size*0.6,-size*0.4,size*1.2,size*0.8); ctx.fillStyle=dark; ctx.fillRect(size*0.3,-1,size,2); break;
+      case 'bike': ctx.fillStyle=dark; ctx.fillRect(-size,-size*0.35,size*2,size*0.7); ctx.fillStyle=main; ctx.fillRect(-size*0.5,-size*0.5,size,size); ctx.fillStyle='#111'; ctx.beginPath(); ctx.arc(-size*0.7,0,3,0,TAU); ctx.arc(size*0.7,0,3,0,TAU); ctx.fill(); break;
+      case 'elite': ctx.fillStyle=main; ctx.beginPath(); for(let i=0;i<6;i++){ const a=i/6*TAU; const px=Math.cos(a)*size*0.8, py=Math.sin(a)*size*0.8; i?ctx.lineTo(px,py):ctx.moveTo(px,py);} ctx.closePath(); ctx.fill(); ctx.fillStyle=dark; ctx.beginPath(); ctx.arc(0,0,size*0.35,0,TAU); ctx.fill(); break;
+      case 'rocket': ctx.fillStyle=main; ctx.fillRect(-size*0.6,-size*0.6,size*1.2,size*1.2); ctx.fillStyle='#1c1917'; for(let i=-1;i<=1;i++){ ctx.beginPath(); ctx.arc(size*0.2,i*size*0.35,2.5,0,TAU); ctx.fill(); } break;
+      case 'heavy': ctx.fillStyle=main; ctx.fillRect(-size*0.7,-size*0.7,size*1.4,size*1.4); ctx.strokeStyle='#fde68a'; ctx.lineWidth=2; ctx.strokeRect(-size*0.7,-size*0.7,size*1.4,size*1.4); break;
+      case 'prism': ctx.fillStyle=main; ctx.beginPath(); ctx.moveTo(size,0); ctx.lineTo(-size*0.6,size*0.7); ctx.lineTo(-size*0.6,-size*0.7); ctx.closePath(); ctx.fill(); ctx.fillStyle='#e0f2fe'; ctx.beginPath(); ctx.arc(0,0,size*0.3,0,TAU); ctx.fill(); break;
+      case 'buggy': ctx.fillStyle=main; ctx.beginPath(); ctx.moveTo(size,0); ctx.lineTo(0,size*0.7); ctx.lineTo(-size,size*0.4); ctx.lineTo(-size,-size*0.4); ctx.lineTo(0,-size*0.7); ctx.closePath(); ctx.fill(); break;
+      case 'arty': ctx.fillStyle=dark; ctx.fillRect(-size,-size*0.6,size*1.4,size*1.2); ctx.fillStyle=main; ctx.fillRect(0,-2,size*1.5,4); ctx.beginPath(); ctx.arc(0,0,size*0.4,0,TAU); ctx.fill(); break;
+      case 'ltank': case 'htank': case 'td': case 'dread':
+        ctx.fillStyle='#1c1c1e'; ctx.fillRect(-size,-size*0.75,size*2,size*0.4); ctx.fillRect(-size,size*0.35,size*2,size*0.4);
+        ctx.fillStyle=main; ctx.fillRect(-size*0.8,-size*0.45,size*1.6,size*0.9);
+        ctx.fillStyle=dark; ctx.fillRect(-size*0.2,-size*0.3,size*0.9,size*0.6); ctx.fillRect(size*0.5,-1.5,size*0.9,3);
+        if(shape==='dread'){ ctx.fillRect(-size*0.7,-1.5,size*0.5,3); ctx.fillStyle='#fde68a'; ctx.fillRect(-size*0.6,-size*0.2,4,4); }
+        break;
+      case 'mtank':
+        ctx.fillStyle='#1c1c1e'; ctx.fillRect(-size,-size*0.8,size*2,size*0.35); ctx.fillRect(-size,size*0.45,size*2,size*0.35);
+        ctx.fillStyle='#3a3f47'; ctx.fillRect(-size,-size*0.45,size*2,size*0.15); ctx.fillRect(-size,size*0.3,size*2,size*0.15);
+        ctx.fillStyle=main; ctx.fillRect(-size*0.75,-size*0.4,size*1.5,size*0.8);
+        ctx.fillStyle=dark; ctx.beginPath(); ctx.arc(size*0.1,0,size*0.32,0,TAU); ctx.fill(); ctx.fillRect(size*0.2,-1.5,size*1.0,3);
+        ctx.fillStyle='rgba(255,255,255,0.35)'; ctx.fillRect(-size*0.75,-size*0.4,size*1.5,2);
+        break;
+      case 'aa': ctx.fillStyle=main; ctx.beginPath(); ctx.arc(0,0,size*0.7,0,TAU); ctx.fill(); ctx.strokeStyle=dark; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(size, -4); ctx.moveTo(0,0); ctx.lineTo(size,4); ctx.stroke(); break;
+      case 'fighter': ctx.fillStyle=main; ctx.beginPath(); ctx.moveTo(size*1.2,0); ctx.lineTo(-size*0.6,size*0.8); ctx.lineTo(-size*0.3,0); ctx.lineTo(-size*0.6,-size*0.8); ctx.closePath(); ctx.fill(); break;
+      case 'bomber': ctx.fillStyle=main; ctx.beginPath(); ctx.moveTo(size,0); ctx.lineTo(-size,size*0.9); ctx.lineTo(-size*0.6,0); ctx.lineTo(-size,-size*0.9); ctx.closePath(); ctx.fill(); ctx.fillStyle=dark; ctx.fillRect(-size*0.2,-size*0.25,size*0.9,size*0.5); break;
+      case 'aegis': ctx.fillStyle=dark; ctx.beginPath(); ctx.arc(0,0,size*0.8,0,TAU); ctx.fill(); ctx.strokeStyle='#4cc9f0'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(0,0,size*0.8,0,TAU); ctx.stroke(); ctx.fillStyle='#caf0f8'; ctx.beginPath(); ctx.arc(0,0,size*0.3,0,TAU); ctx.fill(); break;
+      case 'cmdr': ctx.fillStyle=main; ctx.beginPath(); for(let i=0;i<5;i++){ const a=-Math.PI/2+i/5*TAU; const a2=a+TAU/10; ctx.lineTo(Math.cos(a)*size,Math.sin(a)*size); ctx.lineTo(Math.cos(a2)*size*0.45,Math.sin(a2)*size*0.45);} ctx.closePath(); ctx.fill(); break;
+      case 'strider': ctx.strokeStyle=dark; ctx.lineWidth=3; for(let i=0;i<4;i++){ const a=(i/4)*TAU+0.4; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(Math.cos(a)*size*1.3,Math.sin(a)*size*1.3); ctx.stroke(); } ctx.fillStyle=main; ctx.beginPath(); ctx.arc(0,0,size*0.55,0,TAU); ctx.fill(); ctx.fillStyle='#fecdd3'; ctx.beginPath(); ctx.arc(size*0.2,0,3,0,TAU); ctx.fill(); break;
+      case 'hq': ctx.fillStyle=dark; ctx.fillRect(-size,-size,size*2,size*2); ctx.fillStyle=main; ctx.fillRect(-size*0.7,-size*0.7,size*1.4,size*1.4); ctx.fillStyle='#fff'; ctx.fillRect(-4,-4,8,8); break;
+      case 'wall': ctx.fillStyle='#78716c'; ctx.fillRect(-size,-size,size*2,size*2); ctx.fillStyle='#57534e'; ctx.fillRect(-size,-2,size*2,4); break;
+      default: ctx.fillStyle=main; ctx.beginPath(); ctx.arc(0,0,size*0.7,0,TAU); ctx.fill();
+    }
+  },
+
+  drawUnit(u,ctx){
+    const main=this.factionMain(u.faction), dark=this.factionDark(u.faction);
+    ctx.save();
+    const yOff = u.air? -u.altitude*0.6 : 0;
+    ctx.translate(u.x,u.y+yOff);
+    // commander aura ring
+    if(u.isAura&&u.defKey==='praetor'){
+      ctx.strokeStyle='rgba(251,191,36,0.5)'; ctx.lineWidth=1.5; ctx.setLineDash([6,6]);
+      ctx.beginPath(); ctx.arc(0,0,26,0,TAU); ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.rotate(u.rot);
+    // metallic base
+    ctx.fillStyle='rgba(255,255,255,0.10)';
+    this.unitHull(u.def.shape||'box',u.radius,ctx,'#2b2f36','#101216');
+    // faction accents
+    this.unitHull(u.def.shape||'box',u.radius,ctx,main,dark);
+    // barrel flash
+    if(u.fireFlash>0){
+      ctx.fillStyle='rgba(255,240,180,0.95)';
+      ctx.beginPath(); ctx.arc(u.radius*0.9,0,3+u.fireFlash*20,0,TAU); ctx.fill();
+    }
+    ctx.restore();
+    // hp bar (damaged or big or selected)
+    const frac=u.hp/u.maxHp;
+    if(frac<0.999||u.radius>=16){
+      const w=Math.max(18,u.radius*2), h=u.radius>=16?4:3;
+      const sx=u.x-w/2, sy=u.y+yOff-u.radius-9;
+      ctx.fillStyle='rgba(0,0,0,0.65)'; ctx.fillRect(sx,sy,w,h);
+      ctx.fillStyle=frac>0.55?'#4ade80':(frac>0.28?'#facc15':'#ef4444');
+      ctx.fillRect(sx,sy,w*frac,h);
+      if(u.shield>0){ ctx.fillStyle='rgba(76,201,240,0.9)'; ctx.fillRect(sx,sy+h,w*u.shield*0.4,1.5); }
+    }
+    // spawn fade ring
+    if(u.spawnT>0){
+      ctx.strokeStyle='rgba(255,255,255,'+(u.spawnT*1.5).toFixed(2)+')'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.arc(u.x,u.y,u.radius+4+(0.4-u.spawnT)*20,0,TAU); ctx.stroke();
+    }
+  },
+
+  // ---- minimap ----
+  mini:null, mctx:null,
+  initMini(id){ this.mini=document.getElementById(id); this.mctx=this.mini.getContext('2d'); },
+  renderMini(){
+    if(!this.mini) return;
+    const g=this.mctx, S=this.mini.width, Terr=window.Terrain, B=window.Battle, cam=window.Camera;
+    g.clearRect(0,0,S,S);
+    // terrain thumb: sample every 2 tiles
+    const step=2, n=Terr.W/step;
+    const cell=S/n;
+    for(let ty=0;ty<n;ty++)for(let tx=0;tx<n;tx++){
+      const t=Terr.tiles[(ty*step)*Terr.W+(tx*step)];
+      let c='#3d6b35';
+      if(t===4) c='#1d4e79'; else if(t===5) c='#8a6f4d'; else if(t===3) c='#6b6b76'; else if(t===8) c='#5a4a44';
+      else if(t===2) c='#7a7a5e'; else if(t===6) c='#6b6257'; else if(t===7) c='#436055'; else if(t===1) c='#24471f';
+      g.fillStyle=c; g.fillRect(tx*cell,ty*cell,cell+0.5,cell+0.5);
+    }
+    const ws=Terr.worldSize(), k=S/ws;
+    for(const u of B.units){
+      if(!u.alive) continue;
+      g.fillStyle=this.factionMain(u.faction);
+      const s=u.radius>=20?3:2;
+      g.fillRect(u.x*k-s/2,u.y*k-s/2,s,s);
+    }
+    // camera rect
+    g.strokeStyle='#fff'; g.lineWidth=1;
+    const vw=this.W/cam.zoom*k, vh=this.H/cam.zoom*k;
+    g.strokeRect(cam.x*k-vw/2,cam.y*k-vh/2,vw,vh);
+  }
+};
+})();
+
+/* ===== src/modes.js ===== */
+// Game modes: setups, AI armies, fortress waves, conquest meta
+(function(){
+'use strict';
+function RNG(seed){ let a=seed>>>0; return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+window.Modes = {
+  conquest:null, fortress:null,
+
+  randomArmy(budget, faction, rand, tierCap, allowKeys){
+    tierCap=tierCap||5;
+    let pool=window.UNIT_LIST.filter(d=>d.tier<=tierCap && d.cost<=Math.max(60,budget*0.45));
+    if(allowKeys) pool=pool.filter(d=>allowKeys.includes(d.key));
+    if(!pool.length) pool=window.UNIT_LIST.filter(d=>d.cost<=Math.max(60,budget*0.45));
+    // weight cheap hordes + a few big toys
+    const weights=pool.map(d=>(1/Math.pow(d.cost,0.85))*(d.tier<=2?1.7:1)*(d.key==='artillery'?0.5:1));
+    let tot=0; for(const w of weights) tot+=w;
+    const cum=[]; let acc=0; for(const w of weights){ acc+=w/tot; cum.push(acc); }
+    const pick=()=>{ const r=rand(); for(let i=0;i<cum.length;i++) if(r<=cum[i]) return pool[i]; return pool[pool.length-1]; };
+    const comp=[];
+    let left=budget, guard=0, bigCount=0;
+    while(left>20 && guard++<3000){
+      const d=pick();
+      if(d.cost>left) continue;
+      if(d.cost>300 && (bigCount>budget/900 || rand()<0.82)) continue; // cap titans
+      if(d.cost>300) bigCount++;
+      // combined-arms: ensure AA + support appear vs air/heavy
+      comp.push(d.key); left-=d.cost;
+    }
+    // sprinkle support if missing and budget allowed
+    if(budget>=800 && left>260 && rand()<0.8){ comp.push('aegis'); }
+    if(budget>=1000 && left>370 && rand()<0.6){ comp.push('praetor'); }
+    return {comp, spent:budget-left};
+  },
+
+  deployList(comp, faction, cx, cy, spread, rand){
+    const B=window.Battle;
+    for(const key of comp){
+      const x=cx+(rand()-0.5)*spread, y=cy+(rand()-0.5)*spread*1.4;
+      const xx=Math.max(20,Math.min(window.Terrain.worldSize()-20,x));
+      const yy=Math.max(20,Math.min(window.Terrain.worldSize()-20,y));
+      if(window.Terrain.blockedPx(xx,yy,'inf',!!(window.UNIT_DEFS[key]&&window.UNIT_DEFS[key].air))) continue;
+      B.spawnUnit(key,faction,xx,yy);
+    }
+  },
+
+  // tight, parade-ground formations: units grouped by type into dense
+  // battalion blocks arranged around (cx,cy). Much tighter than deployList.
+  deployTight(comp, faction, cx, cy, rand){
+    const B=window.Battle, T=window.Terrain;
+    const ws=T.worldSize();
+    const groups={};
+    for(const key of comp){ (groups[key]=groups[key]||[]).push(key); }
+    const keys=Object.keys(groups).sort((a,b)=>{
+      const da=window.UNIT_DEFS[a], db=window.UNIT_DEFS[b];
+      return (da?da.cost:0)-(db?db.cost:0);
+    });
+    if(!keys.length) return;
+    const cols=Math.max(1,Math.ceil(Math.sqrt(keys.length)));
+    const rows=Math.ceil(keys.length/cols);
+    const blockStep=200; // distance between battalion blocks
+    const trySpawn=(key,x,y)=>{
+      const def=window.UNIT_DEFS[key];
+      const air=!!(def&&def.air);
+      let px=Math.max(24,Math.min(ws-24,x));
+      let py=Math.max(24,Math.min(ws-24,y));
+      if(!T.blockedPx(px,py,'inf',air)){ B.spawnUnit(key,faction,px,py); return; }
+      // small spiral search for nearest open ground so blocks survive near water
+      for(let r=24;r<=200;r+=24){
+        for(let k=0;k<8;k++){
+          const a=k/8*Math.PI*2;
+          const tx=Math.max(24,Math.min(ws-24,px+Math.cos(a)*r));
+          const ty=Math.max(24,Math.min(ws-24,py+Math.sin(a)*r));
+          if(!T.blockedPx(tx,ty,'inf',air)){ B.spawnUnit(key,faction,tx,ty); return; }
+        }
+      }
+    };
+    keys.forEach((k,gi)=>{
+      const arr=groups[k];
+      const def=window.UNIT_DEFS[k]||{size:10};
+      const gx=(gi%cols-(cols-1)/2)*blockStep;
+      const gy=(Math.floor(gi/cols)-(rows-1)/2)*blockStep;
+      // heavies/titans: single file line; infantry: dense grid
+      const gap=Math.max((def.size||10)*2.5, def.size>=20?64:24);
+      const perRow=def.size>=20?1:Math.ceil(Math.sqrt(arr.length));
+      arr.forEach((key,i)=>{
+        const rx=(i%perRow-(perRow-1)/2)*gap;
+        const ry=(Math.floor(i/perRow)-(Math.ceil(arr.length/perRow)-1)/2)*gap;
+        const jx=(rand()-0.5)*8, jy=(rand()-0.5)*8;
+        trySpawn(key,cx+gx+rx+jx,cy+gy+ry+jy);
+      });
+    });
+  },
+
+  placeBuilding(key, faction, x, y){
+    // nudge to open ground so towers never spawn inside water/mountains
+    const T=window.Terrain;
+    let px=x, py=y;
+    if(T.blockedPx(px,py,'inf',false)){
+      let found=false;
+      for(let r=40;r<=320&&!found;r+=40){
+        for(let k=0;k<10;k++){
+          const a=k/10*Math.PI*2;
+          const tx=x+Math.cos(a)*r, ty=y+Math.sin(a)*r;
+          if(!T.blockedPx(tx,ty,'inf',false)){ px=tx; py=ty; found=true; break; }
+        }
+      }
+      if(!found) return null;
+    }
+    return window.Battle.spawnUnit(key,faction,px,py);
+  },
+
+  // fortified red camp: turrets + optional wall arc facing the blue side
+  fortify(faction, cx, cy, turrets, walls){
+    turrets=turrets||[];
+    for(let i=0;i<turrets.length;i++){
+      const a=(i/Math.max(1,turrets.length))*Math.PI*2+0.5;
+      this.placeBuilding(turrets[i],faction,cx+Math.cos(a)*170,cy+Math.sin(a)*170);
+    }
+    if(walls){
+      for(let i=0;i<10;i++){
+        const a=Math.PI*0.6+(i/9)*Math.PI*0.8; // arc toward blue (west)
+        this.placeBuilding('wall',faction,cx+Math.cos(a)*260,cy+Math.sin(a)*260);
+      }
+    }
+  },
+
+  setupSkirmish(budget){
+    const B=window.Battle;
+    B.reset();
+    const seed=(Math.random()*1e9)|0;
+    window.Terrain.generate(seed, window.Game.mapOpts);
+    window.Renderer.makeSprites();
+    const rand=RNG(seed^0x9e37);
+    // red AI army
+    const red=this.randomArmy(budget,'red',rand,5);
+    const ws=window.Terrain.worldSize();
+    this.deployList(red.comp,'red',ws*0.82,ws*0.5,ws*0.22,rand);
+    // red forward outpost: the enemy uses defense towers too
+    this.fortify('red',ws*0.82,ws*0.5,['mgturret','mgturret','cannon'],true);
+    B.objectives={blue:{x:ws*0.85,y:ws*0.5}, red:{x:ws*0.15,y:ws*0.5}};
+    return red;
+  },
+
+  setupOffense(){
+    const B=window.Battle;
+    B.reset();
+    const seed=(Math.random()*1e9)|0;
+    window.Terrain.generate(seed, window.Game.mapOpts);
+    const ws=window.Terrain.worldSize();
+    const rand=RNG(seed^1234);
+    // red fortress on right
+    const hx=ws*0.82, hy=ws*0.5;
+    B.spawnUnit('hq','red',hx,hy,{isBuilding:true});
+    const turrets=['cannon','cannon','mgturret','mgturret','aaturret','artyturret'];
+    for(let i=0;i<turrets.length;i++){
+      const a=(i/turrets.length)*Math.PI*2;
+      B.spawnUnit(turrets[i],'red',hx+Math.cos(a)*150,hy+Math.sin(a)*150,{isBuilding:true});
+    }
+    for(let i=0;i<14;i++){ // walls ring
+      const a=i/14*Math.PI*2;
+      B.spawnUnit('wall','red',hx+Math.cos(a)*230,hy+Math.sin(a)*230,{isBuilding:true});
+    }
+    const garrison=this.randomArmy(1800,'red',rand,4);
+    this.deployList(garrison.comp,'red',hx-80,hy,260,rand);
+    B.objectives={blue:{x:hx,y:hy}, red:{x:ws*0.15,y:ws*0.5}};
+    return {hx,hy};
+  },
+
+  setupDefense(){
+    const B=window.Battle;
+    B.reset();
+    const seed=(Math.random()*1e9)|0;
+    window.Terrain.generate(seed, window.Game.mapOpts);
+    const ws=window.Terrain.worldSize();
+    const rand=RNG(seed^777);
+    const hx=ws*0.18, hy=ws*0.5;
+    B.spawnUnit('hq','blue',hx,hy,{isBuilding:true});
+    const turrets=['cannon','mgturret','mgturret','aaturret'];
+    for(let i=0;i<turrets.length;i++){
+      const a=(i/turrets.length)*Math.PI*2;
+      B.spawnUnit(turrets[i],'blue',hx+Math.cos(a)*150,hy+Math.sin(a)*150,{isBuilding:true});
+    }
+    for(let i=0;i<12;i++){ const a=i/12*Math.PI*2; B.spawnUnit('wall','blue',hx+Math.cos(a)*230,hy+Math.sin(a)*230,{isBuilding:true}); }
+    // big red assault (no blue army pre-placed; player builds it via budget in UI build phase)
+    const assault=this.randomArmy(window.Game.budget*1.6,'red',rand,5);
+    this.deployList(assault.comp,'red',ws*0.85,ws*0.5,ws*0.2,rand);
+    B.objectives={blue:{x:hx,y:hy}, red:{x:hx,y:hy}};
+    return {hx,hy};
+  },
+
+  setupFortress(){
+    const B=window.Battle;
+    B.reset();
+    const seed=(Math.random()*1e9)|0;
+    window.Terrain.generate(seed, Object.assign({},window.Game.mapOpts,{water:0.35}));
+    const ws=window.Terrain.worldSize();
+    const hx=ws*0.5, hy=ws*0.55;
+    B.spawnUnit('hq','blue',hx,hy,{isBuilding:true});
+    B.objectives={red:{x:hx,y:hy}, blue:{x:hx,y:hy}};
+    this.fortress={wave:0, mass:600, massRate:26, between:18, timer:14, active:false, maxWaves:15, killsAtWaveStart:0};
+    return {hx,hy};
+  },
+
+  fortressUpdate(dt){
+    const F=this.fortress; if(!F) return;
+    const B=window.Battle;
+    F.timer-=dt;
+    F.mass+=F.massRate*dt*0.2;
+    if(F.timer<=0 && !F.active){
+      F.wave++;
+      F.active=true;
+      const ws=window.Terrain.worldSize();
+      const rand=RNG((Date.now()%100000)+F.wave*7919);
+      const budget=500+F.wave*420+Math.pow(F.wave,1.7)*60;
+      const tierCap=F.wave<3?2:(F.wave<6?3:(F.wave<10?4:5));
+      const comp=this.randomArmy(budget,'red',rand,tierCap).comp;
+      // bombers from wave 6
+      const edge=F.wave%4;
+      let sx,sy;
+      if(edge===0){sx=ws*0.06;sy=ws*0.5;} else if(edge===1){sx=ws*0.94;sy=ws*0.5;} else if(edge===2){sx=ws*0.5;sy=ws*0.06;} else {sx=ws*0.5;sy=ws*0.94;}
+      this.deployList(comp,'red',sx,sy,300,rand);
+      B.texts.push({x:ws/2,y:ws*0.3,txt:'WAVE '+F.wave,life:3,color:'#fbbf24',size:34});
+      F.active=true;
+    }
+    // wave cleared?
+    if(F.active){
+      let reds=0;
+      for(const u of B.units) if(u.alive&&u.faction==='red') reds++;
+      if(reds===0){
+        F.active=false; F.timer=F.between;
+        F.mass+=150+F.wave*40; // reward
+        B.texts.push({x:window.Terrain.worldSize()/2,y:window.Terrain.worldSize()*0.35,txt:'WAVE CLEARED  +'+Math.floor(150+F.wave*40)+' MASS',life:3,color:'#4ade80',size:22});
+        if(F.wave>=F.maxWaves){ window.Game.phase='over'; window.Game.result='Victory — all '+F.maxWaves+' waves repelled!'; }
+      }
+    }
+    // defeat?
+    const hq=B.hqByFaction.blue;
+    if(hq&&!hq.alive){ window.Game.phase='over'; window.Game.result='Defeat — HQ destroyed on wave '+F.wave; }
+  },
+
+  // ---- conquest ----
+  newConquest(){
+    const rand=RNG((Math.random()*1e9)|0);
+    const nodes=[];
+    const pos=[[0.2,0.3],[0.4,0.25],[0.62,0.28],[0.82,0.3],[0.25,0.55],[0.45,0.5],[0.65,0.52],[0.85,0.55],[0.3,0.8],[0.52,0.78],[0.72,0.8],[0.9,0.8]];
+    const links=[[0,1],[1,2],[2,3],[0,4],[1,4],[1,5],[2,5],[2,6],[3,6],[3,7],[4,5],[5,6],[6,7],[4,8],[5,8],[5,9],[6,9],[6,10],[7,10],[7,11],[8,9],[9,10],[10,11]];
+    for(let i=0;i<12;i++){
+      nodes.push({id:i,x:pos[i][0],y:pos[i][1],owner:i===0?'blue':(i>8?'red':'neutral'),army:i===0?800:(i>8?900:300+((rand()*500)|0)),name:['Haven','Duskfield','Ember Pass','Iron Gate','Mirewood','Karst Hollow','Sunspire','Cinder Coast','Frostmere','Obsidian','Thornvale','Stormcrown'][i]});
+    }
+    this.conquest={nodes,links,mass:900,research:{},selected:0,turn:1,log:['Conquest begun. Capture Stormcrown to win.']};
+    return this.conquest;
+  },
+
+  conquestAttack(nodeId){
+    // player attacks adjacent enemy/neutral node: resolve as playable skirmish
+    const C=this.conquest;
+    const node=C.nodes[nodeId];
+    const myNodes=C.nodes.filter(n=>n.owner==='blue');
+    const adjacent=C.links.some(([a,b])=>(a===nodeId&&C.nodes[b].owner==='blue')||(b===nodeId&&C.nodes[a].owner==='blue'));
+    if(!adjacent) return {ok:false,msg:'Must attack adjacent to your territory.'};
+    if(node.owner==='blue') return {ok:false,msg:'Already yours.'};
+    const atk=Math.min(2200, 600+myNodes.length*250 + (C.mass*0.5));
+    // launch battle in background: setup field, deploy abstract armies as real units
+    const B=window.Battle;
+    B.reset();
+    const seed=(Math.random()*1e9)|0;
+    window.Terrain.generate(seed, window.Game.mapOpts);
+    const ws=window.Terrain.worldSize();
+    const rand=RNG(seed^55);
+    const atkComp=this.randomArmy(Math.min(C.mass+600,2400),'blue',rand,5).comp;
+    const defComp=this.randomArmy(node.army,'red',rand,5).comp;
+    this.deployList(atkComp,'blue',ws*0.15,ws*0.5,ws*0.2,rand);
+    this.deployList(defComp,'red',ws*0.82,ws*0.5,ws*0.2,rand);
+    B.objectives={blue:{x:ws*0.85,y:ws*0.5},red:{x:ws*0.15,y:ws*0.5}};
+    C.pendingBattle={nodeId,atkCost:Math.min(C.mass,1200)};
+    C.mass=Math.max(0,C.mass-Math.min(C.mass,600));
+    return {ok:true};
+  },
+
+  conquestResolve(win){
+    const C=this.conquest; if(!C||!C.pendingBattle) return;
+    const n=C.nodes[C.pendingBattle.nodeId];
+    if(win){ n.owner='blue'; n.army=500; C.mass+=350; C.log.unshift('Captured '+n.name+'! +350 mass.'); }
+    else { n.army=Math.max(300,n.army-250); C.log.unshift('Assault on '+n.name+' failed. Garrison weakened.'); }
+    C.pendingBattle=null; C.turn++;
+    // enemy expansion
+    for(const nd of C.nodes){
+      if(nd.owner==='red' && Math.random()<0.3){
+        const nb=C.links.filter(([a,b])=>a===nd.id||b===nd.id).map(([a,b])=>a===nd.id?b:a);
+        const tgt=C.nodes[nb[(Math.random()*nb.length)|0]];
+        if(tgt&&tgt.owner==='neutral'){ tgt.owner='red'; C.log.unshift('Enemy seized '+tgt.name+'.'); break; }
+      }
+      if(nd.owner!=='neutral') nd.army+=60;
+    }
+    C.mass+=220;
+    // win/lose
+    if(C.nodes.every(nd=>nd.owner==='blue')){ C.won=true; }
+  },
+
+  // ---- campaign: 8 hand-tuned levels, unlock-to-recruit shop ----
+  // story = subtle arc beat shown with a typewriter in the map corner
+  CAMPAIGN_LEVELS:[
+    {name:'First Contact', briefing:'Scout force ahead. Only militia doctrine is authorized — prove yourself.', story:'03:14 — the frontier relay goes silent. Command hands you a militia company and one order: find out why.', budget:700, enemy:550, tierCap:2, towers:[]},
+    {name:'Pike Wall', briefing:'The Horde fields disciplined pike blocks. Bring ranged fire.', story:'Survivors speak of pike blocks marching in perfect silence. Something out there is organizing the Horde.', budget:950, enemy:1000, tierCap:2, towers:[]},
+    {name:'Crossfire Alley', briefing:'Enemy MG towers guard the pass. Artillery or cavalry flanks will crack them.', story:'The pass guns track on their own — no crews, no orders. Just red lenses, watching.', budget:1250, enemy:1350, tierCap:3, towers:['mgturret','mgturret']},
+    {name:'Steel Rain', briefing:'Rocket troops and cannon towers rain death. Skywardens and armor advised.', story:'Intercepted signal, fragment recovered: “NEXUS PRIME AWAKENS.” The rockets fall harder now.', budget:1650, enemy:1950, tierCap:3, towers:['mgturret','mgturret','cannon']},
+    {name:'Death From Above', briefing:'Bombers inbound, flak umbrella active. Own the sky before the ground.', story:'Their bombers fly without pilots. You order the flak up anyway — and think about who taught machines to hate.', budget:2200, enemy:2500, tierCap:4, towers:['aaturret','aaturret','mgturret']},
+    {name:'Siegebreaker', briefing:'A fortified artillery park. Fast armor to close, shields to endure.', story:'A captured officer whispers it before going dark: Prime promises the Horde a world without hunger. Without us.', budget:2900, enemy:3400, tierCap:4, towers:['cannon','cannon','aaturret','artyturret'], walls:true},
+    {name:'Titan Vanguard', briefing:'A Dreadnaught walks with them. Bring Lancer destroyers and everything else.', story:'The ground trembles. A Dreadnaught walks — and behind it, every banner you failed to stop.', budget:3700, enemy:4400, tierCap:5, towers:['cannon','aaturret','artyturret','mgturret','mgturret'], walls:true},
+    {name:'Nexus Prime', briefing:'Their Prime HQ. Destroy it and end the war. No mercy, Commander.', story:'This is it — the Prime core. End it tonight, and the silence finally means peace.', budget:4600, enemy:5400, tierCap:5, towers:['cannon','cannon','aaturret','aaturret','artyturret','mgturret'], walls:true, hq:true},
+  ],
+  SHOP_COSTS:{marksman:150, cavalry:200, elite:260, havoc:300, buggy:200, heavy:340, pulse:360, aa:420, fighter:450, lighttank:480, artillery:600, tank:650, aegis:700, td:800, bomber:850, heavytank:900, praetor:950, dread:1600, strider:1900},
+  CAMPAIGN_SAVE_KEY:'nexusCampaignV1',
+  campaign:null,
+
+  newCampaign(){
+    let saved=null;
+    try{ saved=JSON.parse(localStorage.getItem(this.CAMPAIGN_SAVE_KEY)||'null'); }catch(e){}
+    if(saved&&saved.unlocked&&saved.unlocked.length) this.campaign=saved;
+    else this.campaign={level:0, credits:500, unlocked:['militia','pikeman','archer']};
+    return this.campaign;
+  },
+  saveCampaign(){ try{ localStorage.setItem(this.CAMPAIGN_SAVE_KEY,JSON.stringify(this.campaign)); }catch(e){} },
+  resetCampaign(){ this.campaign={level:0, credits:500, unlocked:['militia','pikeman','archer']}; this.saveCampaign(); },
+  shopCost(key){ return this.SHOP_COSTS[key]||null; },
+  buyCampaignUnit(key){
+    const C=this.campaign; if(!C||C.unlocked.includes(key)) return {ok:false};
+    const cost=this.shopCost(key); if(cost==null) return {ok:false};
+    if(C.credits<cost) return {ok:false, msg:'Need ◆'+cost+' (have ◆'+C.credits+')'};
+    C.credits-=cost; C.unlocked.push(key); this.saveCampaign();
+    return {ok:true};
+  },
+  setupCampaignLevel(idx){
+    const B=window.Battle;
+    const L=this.CAMPAIGN_LEVELS[Math.min(idx,this.CAMPAIGN_LEVELS.length-1)];
+    B.reset();
+    const seed=(Math.random()*1e9)|0;
+    window.Terrain.generate(seed, window.Game.mapOpts);
+    window.Renderer.makeSprites();
+    const rand=RNG(seed^0xca9);
+    const ws=window.Terrain.worldSize();
+    const red=this.randomArmy(L.enemy,'red',rand,L.tierCap);
+    // tight battalion blocks — no scattered skirmish line
+    this.deployTight(red.comp,'red',ws*0.82,ws*0.5,rand);
+    const rcx=ws*0.82, rcy=ws*0.5;
+    if(L.hq){
+      B.spawnUnit('hq','red',rcx,rcy,{isBuilding:true});
+      this.fortify('red',rcx,rcy,L.towers,false);
+      for(let i=0;i<14;i++){ const a=i/14*Math.PI*2; this.placeBuilding('wall','red',rcx+Math.cos(a)*240,rcy+Math.sin(a)*240); }
+      B.objectives={blue:{x:rcx,y:rcy}, red:{x:ws*0.15,y:ws*0.5}};
+    } else {
+      this.fortify('red',rcx,rcy,L.towers,!!L.walls);
+      B.objectives={blue:{x:ws*0.85,y:ws*0.5}, red:{x:ws*0.15,y:ws*0.5}};
+    }
+    window.Game.budget=L.budget;
+    return L;
+  },
+  campaignReward(idx){ return 350+(idx+1)*150; },
+  campaignResolve(win){
+    const C=this.campaign; if(!C) return null;
+    const idx=Math.min(C.level,this.CAMPAIGN_LEVELS.length-1);
+    if(win){
+      const reward=this.campaignReward(idx);
+      C.credits+=reward;
+      C.level=Math.min(C.level+1,this.CAMPAIGN_LEVELS.length-1);
+      if(idx>=this.CAMPAIGN_LEVELS.length-1) C.completed=true;
+      this.saveCampaign();
+      return {reward, completed:!!C.completed, final:idx>=this.CAMPAIGN_LEVELS.length-1};
+    }
+    C.credits+=120; this.saveCampaign(); // consolation salvage
+    return {reward:120, completed:false, final:false};
+  },
+};
+})();
+
+/* ===== src/ui.js ===== */
+// UI: menu + campaign + sandbox, palette/painting/camera/loop/HUD, mission/shop, unit guide
+(function(){
+'use strict';
+window.Game = {
+  mode:'campaign', phase:'build', budget:700, unlimited:false, menuOpen:true,
+  paintFaction:'blue', brushUnit:'militia', brushSize:8, formation:'circle',
+  erasing:false, buildKey:null,
+  mapOpts:{forest:0.5, water:0.5, hills:0.5, roads:true, mountains:0.5},
+  result:'',
+};
+
+const $=id=>document.getElementById(id);
+
+function fmt(n){ return n>=1000?(n/1000).toFixed(1)+'k':''+Math.floor(n); }
+
+window.UI = {
+  painting:false, panning:false, lastMX:0,lastMY:0,
+  keys:{}, fps:60, _acc:0,
+
+  init(){
+    this.buildPalette();
+    this.bindTop();
+    this.bindCanvas();
+    this.bindPanels();
+    this.bindMobile();
+    this.bindMenu();
+    window.Renderer.init('battleCanvas');
+    window.Renderer.initMini('miniCanvas');
+    // backdrop map behind the menu
+    window.Battle.reset();
+    window.Terrain.generate((Math.random()*1e9)|0, window.Game.mapOpts);
+    window.Camera.x=window.Terrain.worldSize()/2; window.Camera.y=window.Terrain.worldSize()/2; window.Camera.zoom=0.35;
+    document.body.dataset.mode='campaign';
+    this.showMenu(true);
+    requestAnimationFrame(t=>this.loop(t));
+    setInterval(()=>this.refreshHUD(),300);
+  },
+
+  // ---------- menu ----------
+  bindMenu(){
+    $('menuCampaignBtn').onclick=()=>this.startCampaign();
+    $('menuSandboxBtn').onclick=()=>this.startSandbox();
+    $('menuUnitsBtn').onclick=()=>this.openUnits();
+    $('menuBtn').onclick=()=>this.showMenu(false);
+    $('unitsBtn').onclick=()=>this.openUnits();
+    $('unitsCloseBtn').onclick=()=>this.closeUnits();
+    $('unitsOverlay').addEventListener('click',e=>{ if(e.target.id==='unitsOverlay') this.closeUnits(); });
+    const hb=$('campHubBtn'); if(hb) hb.onclick=()=>this.openCampaignHub();
+    const sb=$('campShopBtn'); if(sb) sb.onclick=()=>this.openShop('deploy');
+    const st=$('storyType'); if(st) st.onclick=()=>this.finishStoryType();
+    const ob=$('menuOfflineBtn'); if(ob) ob.onclick=()=>this.downloadOffline();
+  },
+  menuSave(){
+    try{
+      const s=JSON.parse(localStorage.getItem(window.Modes.CAMPAIGN_SAVE_KEY)||'null');
+      if(s&&s.unlocked&&s.unlocked.length) return s;
+    }catch(e){}
+    return {level:0, credits:500};
+  },
+  showMenu(first){
+    window.Game.menuOpen=true;
+    window.Battle.paused=true;
+    this.hideCamp(); this.stopStoryType();
+    const s=this.menuSave();
+    const lvls=window.Modes.CAMPAIGN_LEVELS.length;
+    $('menuProgress').textContent='Campaign progress: Level '+Math.min(s.level+1,lvls)+'/'+lvls+' • ◆ '+s.credits+' credits';
+    $('menuCampDetail').textContent='Level '+Math.min(s.level+1,lvls)+'/'+lvls+' — continue the fight';
+    $('menuOverlay').hidden=false;
+    this.refreshHUD();
+  },
+  hideMenu(){
+    window.Game.menuOpen=false;
+    $('menuOverlay').hidden=true;
+    if(window.Game.phase==='build'&&window.Game.mode!=='campaign') window.Battle.paused=false;
+    // campaign unpauses via its own screens (hub/shop/deploy control it)
+    if(window.Game.mode==='campaign'&&!this._campScreen) window.Battle.paused=false;
+  },
+  startCampaign(){ this.hideMenu(); this.setMode('campaign'); },
+  startSandbox(){ this.hideMenu(); this.setMode('sandbox'); this.hideCamp(); this.stopStoryType(); },
+
+  // ---------- offline download (single self-contained .html, no internet needed) ----------
+  async buildOfflineHTML(){
+    // our own <style> block only — never the platform's head styles
+    let css='';
+    const own=document.getElementById('gameStyles');
+    if(own) css+=own.textContent+'\n';
+    else document.querySelectorAll('body > style').forEach(s=>{ css+=s.textContent+'\n'; });
+    // our own game scripts in load order (skip anything the platform injected).
+    // NOTE: the platform rewrites src="src/..." to absolute URLs at load time,
+    // so match any script whose path contains /src/ and re-fetch it relatively.
+    const srcs=[...document.querySelectorAll('script[src]')]
+      .map(s=>{
+        const abs=s.getAttribute('src');
+        let rel=abs;
+        try{ rel=new URL(abs, document.baseURI).pathname.replace(/^\//,''); }catch(e){}
+        return {rel, abs};
+      })
+      .filter(s=>s.rel&&/(^|\/)src\//.test(s.rel));
+    if(!srcs.length) throw new Error('no game scripts found');
+    let js='';
+    for(const {rel, abs} of srcs){
+      let txt=null, err=null;
+      for(const url of [rel, abs]){
+        try{
+          const r=await fetch(url);
+          if(!r.ok) throw new Error('HTTP '+r.status);
+          txt=await r.text(); break;
+        }catch(e){ err=e; }
+      }
+      if(txt==null) throw new Error('could not read '+rel+' ('+(err&&err.message||err)+')');
+      js+='\n/* ===== '+rel+' ===== */\n'+txt;
+    }
+    // serialize the live app shell, scrubbed back to boot state (init() rebuilds the rest)
+    const app=document.getElementById('app').cloneNode(true);
+    const scrub=(sel,hidden)=>{
+      const el=app.querySelector(sel);
+      if(el){ el.innerHTML=''; if(hidden) el.hidden=true; }
+    };
+    scrub('#battleLog'); scrub('#paletteCtn'); scrub('#unitsBody');
+    scrub('#missionBody',true); scrub('#shopCtn',true);
+    for(const sel of ['#campOverlay','#storyType','#campToast','#endBanner','#unitsOverlay'])
+      { const el=app.querySelector(sel); if(el) el.hidden=true; }
+    const menu=app.querySelector('#menuOverlay'); if(menu) menu.hidden=false;
+    // NOTE: script open/close tags below are built via string concatenation so the
+    // literal tag sequence never appears in this file's own source — this very
+    // function gets inlined into the bundle, and a literal end-tag in a JS
+    // string would terminate the bundle's script block early and break boot.
+    const openTag='<scr'+'ipt>', closeTag='</scr'+'ipt>';
+    const html='<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'+
+      '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">\n'+
+      '<title>Nexus Command — Offline</title>\n<style>\n'+css+'</style>\n</head>\n<body>\n'+
+      app.outerHTML+'\n'+openTag+'\n'+js+'\n'+closeTag+'\n</body>\n</html>\n';
+    return {html, files:srcs.map(s=>s.rel)};
+  },
+  async downloadOffline(){
+    const btn=$('menuOfflineBtn');
+    const label=btn?btn.querySelector('span'):null;
+    const orig=label?label.textContent:null;
+    try{
+      if(label) label.textContent='Preparing file…';
+      const {html}=await this.buildOfflineHTML();
+      const blob=new Blob([html],{type:'text/html'});
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download='nexus-command-offline.html';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(()=>URL.revokeObjectURL(a.href),8000);
+      if(label) label.textContent=orig;
+      this.log('Offline copy downloaded ('+Math.round(blob.size/1024)+' KB) — open it anywhere, no internet needed.');
+    }catch(e){
+      if(label&&orig) label.textContent=orig;
+      this.log('Offline download failed ('+(e&&e.message||e)+'). Try again after saving (src files need a save to download).');
+    }
+  },
+
+  // ---------- units guide ----------
+  openUnits(){
+    this.renderUnits();
+    $('unitsOverlay').hidden=false;
+  },
+  closeUnits(){ $('unitsOverlay').hidden=true; },
+  renderUnits(){
+    const box=$('unitsBody'); if(!box) return;
+    const tiers={1:[],2:[],3:[],4:[],5:[]};
+    for(const d of window.UNIT_LIST) tiers[d.tier].push(d);
+    const tierNames={1:'TIER I — Militia',2:'TIER II — Regulars',3:'TIER III — Assault',4:'TIER IV — Armor',5:'TIER V — Titans'};
+    const tierCols={1:'#9ca3af',2:'#60a5fa',3:'#a78bfa',4:'#f59e0b',5:'#ef4444'};
+    let html='';
+    for(let t=1;t<=5;t++){
+      html+='<div class="tierHead"><span style="color:'+tierCols[t]+'">◆ '+tierNames[t]+'</span></div>';
+      for(const d of tiers[t]){
+        html+='<div class="card"><div class="cname">'+d.name+'</div>'+
+          '<div class="cmeta"><span class="cost">◆ '+d.cost+'</span><span>HP '+d.hp+'</span></div>'+
+          '<div class="cmeta dim"><span>DMG '+d.dmg+'</span><span>RNG '+d.range+'</span><span>SPD '+d.speed+'</span></div>'+
+          '<div class="cdesc">'+d.desc+'</div>'+
+          (this.counterHint(d)?'<div class="ccounter">'+this.counterHint(d)+'</div>':'')+'</div>';
+      }
+    }
+    html+='<div class="tierHead"><span style="color:#4ade80">◆ DEFENSES — towers & walls</span></div>';
+    for(const k of ['wall','mgturret','cannon','aaturret','artyturret']){
+      const d=window.BUILDINGS[k];
+      html+='<div class="card"><div class="cname">'+d.name+'</div>'+
+        '<div class="cmeta"><span class="cost">◆ '+d.cost+'</span><span>HP '+d.hp+'</span></div>'+
+        '<div class="cmeta dim"><span>DMG '+(d.dmg||'—')+'</span><span>RNG '+(d.range||'—')+'</span></div>'+
+        '<div class="cdesc">'+d.desc+'</div></div>';
+    }
+    box.innerHTML=html;
+  },
+
+  // ---------- palette ----------
+  buildPalette(){
+    const ctn=$('paletteCtn'); if(!ctn) return; ctn.innerHTML='';
+    const camp=window.Game.mode==='campaign'?window.Modes.campaign:null;
+    const tiers={1:[],2:[],3:[],4:[],5:[]};
+    for(const d of window.UNIT_LIST) tiers[d.tier].push(d);
+    const tierNames={1:'TIER I — Militia',2:'TIER II — Regulars',3:'TIER III — Assault',4:'TIER IV — Armor',5:'TIER V — Titans'};
+    const tierCols={1:'#9ca3af',2:'#60a5fa',3:'#a78bfa',4:'#f59e0b',5:'#ef4444'};
+    for(let t=1;t<=5;t++){
+      const h=document.createElement('div'); h.className='tierHead'; h.innerHTML='<span style="color:'+tierCols[t]+'">◆ '+tierNames[t]+'</span>';
+      ctn.appendChild(h);
+      for(const d of tiers[t]){
+        const locked=camp&&!camp.unlocked.includes(d.key);
+        const el=document.createElement('div');
+        el.className='card'+(window.Game.brushUnit===d.key?' sel':'')+(locked?' locked':'');
+        el.dataset.key=d.key;
+        if(locked){
+          const price=window.Modes.shopCost(d.key);
+          el.innerHTML='<div class="cname">🔒 '+d.name+'</div>'+
+            '<div class="cmeta"><span class="cost">unlock ◆ '+(price==null?'—':price)+'</span><span>TIER '+d.tier+'</span></div>'+
+            '<div class="cdesc">'+d.desc+'</div>';
+          el.title='Win levels to earn credits, then recruit this unit (right panel)';
+          el.onclick=()=>{ this.log(d.name+' is locked — recruit it in RECRUIT (◆'+(price==null?'?':price)+').'); };
+        } else {
+          el.innerHTML='<div class="cname">'+d.name+'</div>'+
+            '<div class="cmeta"><span class="cost">◆ '+d.cost+'</span><span>HP '+d.hp+'</span></div>'+
+            '<div class="cmeta dim"><span>DMG '+d.dmg+'</span><span>RNG '+d.range+'</span><span>SPD '+d.speed+'</span></div>'+
+            '<div class="cdesc">'+d.desc+'</div>'+
+            '<div class="ccounter">'+this.counterHint(d)+'</div>';
+          el.title=d.desc;
+          el.onclick=()=>{ window.Game.brushUnit=d.key; window.Game.erasing=false; this.buildPalette(); this.syncBuildButtons(); };
+        }
+        ctn.appendChild(el);
+      }
+    }
+    const dh=document.createElement('div'); dh.className='tierHead';
+    dh.innerHTML='<span style="color:#4ade80">◆ DEFENSES — towers & walls</span>';
+    ctn.appendChild(dh);
+    for(const k of ['wall','mgturret','cannon','aaturret','artyturret']){
+      const d=window.BUILDINGS[k];
+      const el=document.createElement('div');
+      el.className='card'+(window.Game.brushUnit===k?' sel':'');
+      el.dataset.key=k;
+      el.innerHTML='<div class="cname">'+d.name+'</div>'+
+        '<div class="cmeta"><span class="cost">◆ '+d.cost+'</span><span>HP '+d.hp+'</span></div>'+
+        '<div class="cmeta dim"><span>DMG '+(d.dmg||'—')+'</span><span>RNG '+(d.range||'—')+'</span></div>'+
+        '<div class="cdesc">'+d.desc+'</div>';
+      el.title=d.desc;
+      el.onclick=()=>{ window.Game.brushUnit=k; window.Game.erasing=false; this.buildPalette(); this.syncBuildButtons(); };
+      ctn.appendChild(el);
+    }
+  },
+  counterHint(d){
+    const b=d.bonus||{};
+    if(b.vsCav) return '⚔ counters cavalry';
+    if(b.vsAir&&d.key!=='fighter') return '⚔ counters air';
+    if(b.vsHeavy) return '⚔ counters heavies';
+    if(b.vsDread) return '⚔ titan-hunter';
+    if(b.vsVehicle) return '⚔ counters vehicles';
+    if(b.vsRanged) return '⚔ counters ranged';
+    if(b.vsInf&&b.vsInf>=1.8) return '⚔ shreds infantry';
+    if(d.key==='artillery') return '⚔ siege — keep screened';
+    if(d.key==='aegis') return '✚ shield aura';
+    if(d.key==='praetor') return '✚ damage aura';
+    if(d.key==='bomber') return '✚ carpet bombs';
+    if(d.aura) return '✚ aura support';
+    return '';
+  },
+
+  bindTop(){
+    $('fightBtn').onclick=()=>this.startBattle();
+    $('buildBtn').onclick=()=>this.backToBuild();
+    $('pauseBtn').onclick=()=>this.togglePause();
+    document.querySelectorAll('#speedBtns button').forEach(b=>{ b.onclick=()=>this.setSpeed(parseFloat(b.dataset.s)); });
+    window.addEventListener('keydown',e=>{
+      if(e.target.tagName==='INPUT') return;
+      if(e.key==='Escape'){ this.closeUnits(); return; }
+      if(window.Game.menuOpen||!$('unitsOverlay').hidden) return;
+      if(window.Game.mode==='campaign'&&$('campOverlay')&&!$('campOverlay').hidden) return;
+      if(e.code==='Space'){ e.preventDefault(); this.togglePause(); }
+      if(e.key==='1') this.setSpeed(1);
+      if(e.key==='2') this.setSpeed(2);
+      if(e.key==='4') this.setSpeed(4);
+      if(e.key==='0') this.setSpeed(0.5);
+      if(e.key==='f'||e.key==='F') this.startBattle();
+    });
+  },
+
+  bindPanels(){
+    const br=$('brushRange'); if(br) br.oninput=e=>{ window.Game.brushSize=parseInt(e.target.value); $('brushVal').textContent=window.Game.brushSize; };
+    document.querySelectorAll('#formPick button').forEach(b=>{ b.onclick=()=>{ window.Game.formation=b.dataset.f; this.syncFaction(); }; });
+    document.querySelectorAll('#factionPick button').forEach(b=>{ b.onclick=()=>{ window.Game.paintFaction=b.dataset.f; this.syncFaction(); }; });
+    const er=$('eraseBtn'); if(er) er.onclick=()=>{ window.Game.erasing=!window.Game.erasing; this.syncFaction(); };
+    $('autoBlueBtn').onclick=()=>this.autoBuild('blue');
+    $('clearBlueBtn').onclick=()=>this.clearFaction('blue');
+    $('autoRedBtn').onclick=()=>this.autoBuild('red');
+    $('clearRedBtn').onclick=()=>this.clearFaction('red');
+    const rg=$('regenBtn'); if(rg) rg.onclick=()=>this.regenSandbox();
+    const ca=$('clearAllBtn'); if(ca) ca.onclick=()=>{
+      window.Battle.units=window.Battle.units.filter(u=>!(u.alive&&u.defKey!=='hq'));
+      this.refreshHUD();
+    };
+    this.syncFaction();
+  },
+
+  syncFaction(){
+    document.querySelectorAll('#factionPick button').forEach(b=>b.classList.toggle('sel',b.dataset.f===window.Game.paintFaction));
+    document.querySelectorAll('#formPick button').forEach(b=>b.classList.toggle('sel',b.dataset.f===window.Game.formation));
+    const er=$('eraseBtn'); if(er) er.classList.toggle('sel',window.Game.erasing);
+    this.syncBuildButtons();
+  },
+  syncBuildButtons(){
+    document.querySelectorAll('#paletteCtn .card').forEach(c=>c.classList.toggle('sel',c.dataset.key===window.Game.brushUnit));
+  },
+
+  // ---------- modes ----------
+  setMode(mode){
+    window.Game.mode=mode; window._resOwned={};
+    document.body.dataset.mode=mode;
+    window.Battle.reset();
+    window.Game.phase='build'; window.Game.result='';
+    window.Battle.paused=false;
+    $('endBanner').hidden=true;
+    if(mode==='campaign'){
+      window.Game.unlimited=false;
+      window.Game.paintFaction='blue';
+      window.Modes.newCampaign();
+      if(!window.Modes.campaign.unlocked.includes(window.Game.brushUnit)) window.Game.brushUnit='militia';
+      this.buildPalette();
+      this._campView='brief';
+      this.renderMission(); this.renderShop();
+      $('autoBlueBtn').textContent='⚡ Auto-deploy';
+      $('clearBlueBtn').textContent='✕ Clear troops';
+      // No pre-placed blues: player paints their own army with the brush tools.
+      // Open the campaign hub first (level pick -> shop -> deploy).
+      window.Game.phase='build'; window.Battle.paused=true;
+      this.openCampaignHub();
+      this.log('Campaign opened — pick a level, recruit, then paint your blue army.');
+    } else {
+      window.Game.unlimited=true;
+      window.Game.paintFaction='blue';
+      window.Terrain.generate((Math.random()*1e9)|0, window.Game.mapOpts);
+      window.Renderer.makeSprites();
+      const ws=window.Terrain.worldSize();
+      window.Camera.x=ws/2; window.Camera.y=ws/2;
+      window.Game.brushUnit='militia';
+      this.buildPalette();
+      $('autoBlueBtn').textContent='⚡ Auto Blue';
+      $('clearBlueBtn').textContent='✕ Clear Blue';
+      this.log('Sandbox: paint BLUE vs RED (or all four factions), press FIGHT. Last side standing wins.');
+    }
+    this.refreshHUD(); this.syncFaction();
+  },
+
+  regenSandbox(){
+    if(window.Game.mode!=='sandbox') return;
+    window.Battle.reset();
+    window.Terrain.generate((Math.random()*1e9)|0, window.Game.mapOpts);
+    window.Renderer.makeSprites();
+    window.Game.phase='build'; window.Battle.paused=false;
+    $('endBanner').hidden=true;
+    this.refreshHUD();
+    this.log('New map generated. Paint your armies.');
+  },
+
+  spentOf(faction){
+    let s=0;
+    for(const u of window.Battle.units) if(u.alive&&u.faction===faction&&!u.isBuilding) s+=u.def.cost||0;
+    for(const u of window.Battle.units) if(u.alive&&u.faction===faction&&u.isBuilding&&u.defKey!=='hq') s+=(window.BUILDINGS[u.defKey]?window.BUILDINGS[u.defKey].cost:0)||0;
+    return s;
+  },
+
+  autoBuild(faction){
+    faction=faction||'blue';
+    if(window.Game.mode==='campaign'&&faction!=='blue') return;
+    const G=window.Game;
+    const seed=(Math.random()*1e9)|0;
+    let rseed=seed^0x51ab;
+    const rand=()=>{ rseed|=0; rseed=rseed+0x6D2B79F5|0; let t=Math.imul(rseed^rseed>>>15,1|rseed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
+    const budget=G.mode==='campaign'?G.budget:2000;
+    const army=window.Modes.randomArmy(budget,faction,rand,5,
+      (G.mode==='campaign'&&window.Modes.campaign)?window.Modes.campaign.unlocked:null);
+    const ws=window.Terrain.worldSize();
+    const cx=faction==='blue'?ws*0.15:(faction==='red'?ws*0.85:ws*0.5);
+    window.Modes.deployList(army.comp,faction,cx,ws*0.5,ws*0.18,rand);
+    this.refreshHUD();
+  },
+
+  clearFaction(faction){
+    window.Battle.units=window.Battle.units.filter(u=>!(u.alive&&u.faction===faction&&u.defKey!=='hq'));
+    this.refreshHUD();
+  },
+
+  startBattle(){
+    if(window.Game.menuOpen||!$('unitsOverlay').hidden) return;
+    if(window.Game.mode==='campaign'&&$('campOverlay')&&!$('campOverlay').hidden) return;
+    const G=window.Game, B=window.Battle;
+    if(G.phase==='battle') return;
+    if(G.mode==='campaign'){
+      const spent=this.spentOf('blue');
+      if(spent>G.budget){ this.log('Over budget! Remove ◆'+(spent-G.budget)+' of units.'); return; }
+      if(spent<50){ this.log('Paint some units first (or press Auto-deploy).'); return; }
+    } else {
+      const counts=B.countByFaction();
+      const sides=Object.keys(counts).filter(f=>(counts[f]||0)>0);
+      const total=Object.values(counts).reduce((a,b)=>a+b,0);
+      if(total<10){ this.log('Paint some units first (or press Auto Blue / Auto enemy).'); return; }
+      if(sides.length<2){ this.log('Paint at least two sides (e.g. BLUE vs RED) or press Auto enemy.'); return; }
+    }
+    G.phase='battle'; B.paused=false; window._battleStarted=false;
+    B._startedWith=B.countByFaction();
+    B._startTime=B.time;
+    // remember which campaign level this battle is for (results screen)
+    if(G.mode==='campaign'){
+      this._lastLevel=this._pendingLevel!=null?this._pendingLevel:Math.min(window.Modes.campaign.level,window.Modes.CAMPAIGN_LEVELS.length-1);
+      this.hideCamp();
+    }
+    const ws=window.Terrain.worldSize();
+    if(!B.objectives.blue) B.objectives={blue:{x:ws*0.85,y:ws*0.5},red:{x:ws*0.15,y:ws*0.5}};
+    $('endBanner').hidden=true;
+    this.log('Battle started — SPACE pauses, 1/2/4 speed, drag to pan, wheel to zoom.');
+  },
+  backToBuild(silent){
+    if(window.Game.menuOpen) return;
+    window.Game.phase='build'; $('endBanner').hidden=true;
+    if(window.Game.mode==='campaign') this.hideCamp();
+    if(!silent) this.refreshHUD();
+  },
+  togglePause(){ window.Battle.paused=!window.Battle.paused; this.refreshHUD(); },
+  setSpeed(s){ window.Battle.speed=s; window.Battle.paused=false; this.refreshHUD(); },
+
+  log(msg){
+    const el=$('battleLog'); if(el){
+      const d=document.createElement('div'); d.textContent='› '+msg;
+      el.prepend(d);
+      while(el.children.length>24) el.lastChild.remove();
+    }
+    // right bar (with the battle log) is hidden in campaign — toast instead
+    if(window.Game.mode==='campaign'){
+      const t=$('campToast');
+      if(t){ t.textContent=msg; t.hidden=false; clearTimeout(this._toastT); this._toastT=setTimeout(()=>{ t.hidden=true; },3200); }
+    }
+  },
+
+  bindMobile(){
+    const L=$('left'), R=$('right');
+    const mu=$('mUnitsBtn'), mm=$('mMapBtn'), pan=$('panModeBtn');
+    if(mu) mu.onclick=()=>{ L.classList.toggle('open'); R.classList.remove('open'); };
+    if(mm) mm.onclick=()=>{ R.classList.toggle('open'); L.classList.remove('open'); };
+    if(pan) pan.onclick=()=>{
+      this.touchPan=!this.touchPan;
+      pan.textContent=this.touchPan?'✋ PAN: ON':'✋ PAN: OFF';
+      pan.classList.toggle('sel',!!this.touchPan);
+    };
+    if('ontouchstart' in window || (navigator.maxTouchPoints||0)>0){
+      const hb=$('hintBar');
+      if(hb) hb.textContent='1 finger: paint • PAN button to move • 2 fingers: move + pinch zoom • zoom out for tactics';
+    }
+  },
+
+  // ---------- canvas interaction (mouse + touch) ----------
+  bindCanvas(){
+    const cv=$('battleCanvas');
+    cv.addEventListener('contextmenu',e=>e.preventDefault());
+    this._ptrs=new Map(); this._pinch=null; this.touchPan=false;
+    const zoomAt=(cx,cy,f)=>{
+      const cam=window.Camera;
+      const r=cv.getBoundingClientRect();
+      const wx=cam.x+(cx-r.left-r.width/2)/cam.zoom, wy=cam.y+(cy-r.top-r.height/2)/cam.zoom;
+      cam.zoom=Math.max(cam.min,Math.min(cam.max,cam.zoom*f));
+      cam.x=wx-(cx-r.left-r.width/2)/cam.zoom; cam.y=wy-(cy-r.top-r.height/2)/cam.zoom;
+      this.clampCam();
+    };
+    const startPan=e=>{ this.panning=true; this.painting=false; this._lastP={x:e.clientX,y:e.clientY}; cv.style.cursor='grabbing'; };
+    const wantPanMouse=e=>(e.button===2||e.button===1||window.Game.phase==='battle'&&!e.shiftKey);
+    cv.addEventListener('pointerdown',e=>{
+      e.preventDefault();
+      const L=document.getElementById('left'), R=document.getElementById('right');
+      if(L) L.classList.remove('open'); if(R) R.classList.remove('open');
+      try{ cv.setPointerCapture(e.pointerId); }catch(_){}
+      this._ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(this._ptrs.size===2){
+        const p=[...this._ptrs.values()];
+        this._pinch={d:Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1, mx:(p[0].x+p[1].x)/2, my:(p[0].y+p[1].y)/2};
+        this.painting=false; this.panning=false; cv.style.cursor='move';
+        return;
+      }
+      if(e.pointerType==='mouse'){
+        if(wantPanMouse(e)) startPan(e);
+        else { this.painting=true; this.panning=false; this.paintAt(e); }
+      } else {
+        if(window.Game.phase!=='build') startPan(e);
+        else if(this.touchPan) startPan(e);
+        else { this.painting=true; this.panning=false; this.paintAt(e); }
+      }
+    });
+    cv.addEventListener('pointermove',e=>{
+      const cam=window.Camera;
+      if(this._ptrs.has(e.pointerId)) this._ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(this._ptrs.size===2&&this._pinch){
+        const p=[...this._ptrs.values()];
+        const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)||1;
+        const mx=(p[0].x+p[1].x)/2, my=(p[0].y+p[1].y)/2;
+        zoomAt(mx,my,d/this._pinch.d);
+        cam.x-=(mx-this._pinch.mx)/cam.zoom; cam.y-=(my-this._pinch.my)/cam.zoom;
+        this.clampCam();
+        this._pinch={d:d, mx:mx, my:my};
+        return;
+      }
+      if(this._ptrs.size>1) return;
+      if(this.panning){
+        const dx=e.clientX-this._lastP.x, dy=e.clientY-this._lastP.y;
+        this._lastP={x:e.clientX,y:e.clientY};
+        cam.x-=dx/cam.zoom; cam.y-=dy/cam.zoom; this.clampCam(); return;
+      }
+      if(this.painting&&this._ptrs.size>0) this.paintAt(e);
+      if(e.pointerType===undefined||e.pointerType==='mouse'){
+        const r=cv.getBoundingClientRect();
+        const R=window.Renderer;
+        const wx=cam.x+((e.clientX-r.left)-R.W/2)/cam.zoom;
+        const wy=cam.y+((e.clientY-r.top)-R.H/2)/cam.zoom;
+        window._hover={x:wx,y:wy};
+      }
+    });
+    const endPtr=e=>{
+      this._ptrs.delete(e.pointerId);
+      if(this._ptrs.size<2) this._pinch=null;
+      if(this._ptrs.size===0){
+        const wasActive=this.painting||this.panning;
+        this.painting=false; this.panning=false;
+        cv.style.cursor='crosshair';
+        if(wasActive) this.refreshHUD();
+      } else if(this._ptrs.size===1){
+        const p=[...this._ptrs.values()][0];
+        this._lastP={x:p.x,y:p.y}; this.panning=true; this.painting=false;
+      }
+    };
+    cv.addEventListener('pointerup',endPtr);
+    cv.addEventListener('pointercancel',endPtr);
+    cv.addEventListener('wheel',e=>{
+      e.preventDefault();
+      zoomAt(e.clientX,e.clientY,Math.pow(1.0015,-e.deltaY));
+    },{passive:false});
+    const miniGo=e=>{
+      const m=$('miniCanvas'), r=m.getBoundingClientRect();
+      const cx=(e.clientX!==undefined?e.clientX:(e.touches&&e.touches[0]?e.touches[0].clientX:0));
+      const cy=(e.clientY!==undefined?e.clientY:(e.touches&&e.touches[0]?e.touches[0].clientY:0));
+      const fx=(cx-r.left)/r.width, fy=(cy-r.top)/r.height;
+      const ws=window.Terrain.worldSize();
+      window.Camera.x=fx*ws; window.Camera.y=fy*ws; this.clampCam();
+    };
+    $('miniCanvas').addEventListener('pointerdown',miniGo);
+    window.addEventListener('keydown',e=>{ this.keys[e.key.toLowerCase()]=true; });
+    window.addEventListener('keyup',e=>{ this.keys[e.key.toLowerCase()]=false; });
+  },
+  clampCam(){
+    const ws=window.Terrain.worldSize(), cam=window.Camera;
+    cam.x=Math.max(-200,Math.min(ws+200,cam.x)); cam.y=Math.max(-200,Math.min(ws+200,cam.y));
+  },
+
+  paintAt(e){
+    const G=window.Game, B=window.Battle;
+    if(G.menuOpen||!$('unitsOverlay').hidden) return;
+    if(G.mode==='campaign'&&$('campOverlay')&&!$('campOverlay').hidden) return;
+    const cv=$('battleCanvas'), r=cv.getBoundingClientRect();
+    const R=window.Renderer, cam=window.Camera;
+    const wx=cam.x+((e.clientX-r.left)-R.W/2)/cam.zoom;
+    const wy=cam.y+((e.clientY-r.top)-R.H/2)/cam.zoom;
+    if(wx<0||wy<0||wx>window.Terrain.worldSize()||wy>window.Terrain.worldSize()) return;
+    if(G.phase!=='build') return;
+    const faction=G.mode==='sandbox'?G.paintFaction:'blue';
+    if(G.erasing){ this.eraseAt(wx,wy); return; }
+    const key=G.brushUnit, def=window.UNIT_DEFS[key]||window.BUILDINGS[key];
+    if(!def) return;
+    if(G.mode==='campaign'&&this.spentOf('blue')+def.cost>G.budget){ return; }
+    const isBld=!!window.BUILDINGS[key];
+    const pts=isBld?[{x:wx,y:wy}]:this.formationPoints(wx,wy,G.brushSize,G.formation,def);
+    for(const p of pts){
+      if(G.mode==='campaign'&&this.spentOf('blue')+def.cost>G.budget) break;
+      if(window.Terrain.blockedPx(p.x,p.y,'inf',!!(def.air))) continue;
+      B.spawnUnit(key,faction,p.x,p.y);
+      if(isBld) break;
+    }
+    this.refreshHUDfast();
+  },
+
+  formationPoints(cx,cy,n,form,def){
+    const pts=[]; const gap=Math.max(def.size*2.4,22);
+    if(form==='scatter'||n===1){ for(let i=0;i<n;i++) pts.push({x:cx+(Math.random()-0.5)*gap*2,y:cy+(Math.random()-0.5)*gap*2}); }
+    else if(form==='line'){ for(let i=0;i<n;i++) pts.push({x:cx+(i-(n-1)/2)*gap,y:cy+(Math.random()-0.5)*8}); }
+    else if(form==='box'){ const s=Math.ceil(Math.sqrt(n)); for(let i=0;i<n;i++) pts.push({x:cx+((i%s)-(s-1)/2)*gap,y:cy+((Math.floor(i/s))-(s-1)/2)*gap}); }
+    else {
+      for(let i=0;i<n;i++){ const a=i/n*Math.PI*2; const rr=n===1?0:gap*Math.ceil(n/8); pts.push({x:cx+Math.cos(a)*rr+(Math.random()-0.5)*8,y:cy+Math.sin(a)*rr+(Math.random()-0.5)*8}); }
+    }
+    return pts;
+  },
+
+  eraseAt(wx,wy){
+    const B=window.Battle;
+    const faction=window.Game.mode==='sandbox'?window.Game.paintFaction:'blue';
+    const rad=40+window.Game.brushSize*14;
+    for(const u of B.units){
+      if(!u.alive) continue;
+      if(u.defKey==='hq') continue;
+      if(u.faction!==faction) continue;
+      const dx=u.x-wx, dy=u.y-wy;
+      if(dx*dx+dy*dy<rad*rad){ u.alive=false; }
+    }
+    B.units=B.units.filter(u=>u.alive);
+  },
+
+  // ---------- mission + shop: sidebar mirror (right bar is hidden in campaign) ----------
+  renderMission(){
+    const C=window.Modes.campaign; if(!C) return;
+    const lvls=window.Modes.CAMPAIGN_LEVELS;
+    const idx=Math.min(C.level,lvls.length-1);
+    const L=lvls[idx];
+    const view=this._campView||'brief';
+    const body=$('missionBody'); if(body){
+      let head='';
+      if(view==='win'&&C.completed) head='<div class="campHead">🏆 <b>CAMPAIGN COMPLETE</b></div>';
+      else if(view==='win') head='<div class="campHead">✅ <b>LEVEL '+(idx)+' CLEARED</b></div>';
+      else if(view==='lose') head='<div class="campHead">💥 <b>DEFEAT</b></div>';
+      else head='<div class="campHead"><b>LEVEL '+(idx+1)+'/'+lvls.length+' — '+L.name+'</b></div>';
+      const obj=L.hq?'Objective: destroy the enemy HQ.':(L.towers&&L.towers.length?'Objective: wipe out all red forces and their '+L.towers.length+' towers.':'Objective: wipe out all red forces.');
+      body.innerHTML=head+'<div class="campBrief">'+L.briefing+'<br><span class="dim">Budget ◆'+L.budget+' • Enemy ~◆'+L.enemy+'</span></div>'+
+        '<div class="campObj">'+obj+'</div>';
+    }
+    this.renderTopbar();
+  },
+  renderTopbar(){
+    const tl=$('topLevel'), tm=$('topMission'), tc=$('topCredits');
+    if(window.Game.mode==='campaign'){
+      const C=window.Modes.campaign||this.menuSave();
+      const lvls=window.Modes.CAMPAIGN_LEVELS;
+      const lvl=C&&C.level!=null?C.level:0;
+      const idx=Math.min(lvl,lvls.length-1);
+      if(tl){ tl.textContent='LEVEL '+(idx+1)+'/'+lvls.length; tl.style.display=''; }
+      if(tm){ tm.textContent=lvls[idx].name; tm.style.display=''; }
+      if(tc){ tc.textContent='◆ '+(C.credits!=null?C.credits:500); tc.style.display=''; }
+    } else {
+      if(tl){ tl.textContent='SANDBOX'; tl.style.display=''; }
+      if(tm){ tm.textContent='Free battle — all units'; tm.style.display=''; }
+      if(tc){ tc.style.display='none'; }
+    }
+  },
+  renderShop(){
+    const C=window.Modes.campaign; if(!C) return;
+    const box=$('shopCtn'); if(box){
+      const byTier={1:[],2:[],3:[],4:[],5:[]};
+      for(const k of Object.keys(window.Modes.SHOP_COSTS)){ const d=window.UNIT_DEFS[k]; if(d) byTier[d.tier].push(k); }
+      let html='<div class="shopCredits">◆ '+C.credits+' credits</div><div class="shopGrid">';
+      for(let t=1;t<=5;t++){
+        if(!byTier[t].length) continue;
+        html+='<div class="shopTier">TIER '+t+'</div>';
+        for(const k of byTier[t]){
+          const d=window.UNIT_DEFS[k], owned=C.unlocked.includes(k), cost=window.Modes.shopCost(k);
+          html+='<div class="shopItem'+(owned?' owned':'')+'"><b>'+d.name+'</b><span>◆'+cost+'</span>'+
+            (owned?'<button class="tbtn" disabled>OWNED</button>':'<button class="tbtn" '+(C.credits>=cost?'':'disabled')+' onclick="window.UI.campaignBuy(\''+k+'\')">BUY</button>')+'</div>';
+        }
+      }
+      html+='</div>';
+      box.innerHTML=html;
+    }
+    this.renderTopbar();
+  },
+  campaignBuy(key, from){
+    const r=window.Modes.buyCampaignUnit(key);
+    if(!r.ok){ this.log(r.msg||'Cannot buy that unit.'); return; }
+    this.log(window.UNIT_DEFS[key].name+' unlocked!');
+    this.buildPalette(); this.renderShop();
+    if(this._campScreen==='shop'||from==='overlay') this.openShop(this._shopReturn||'hub');
+  },
+
+  // ---------- campaign screens: hub -> shop -> deploy -> results ----------
+  hideCamp(){ const o=$('campOverlay'); if(o) o.hidden=true; this._campScreen=null; },
+  showCamp(html){
+    const o=$('campOverlay'), c=$('campCard');
+    if(!o||!c) return;
+    c.innerHTML=html; o.hidden=false;
+    c.scrollTop=0;
+    this._campScreen=this._campScreen||'hub';
+  },
+  openCampaignHub(){
+    if(window.Game.mode!=='campaign') return;
+    if(!window.Modes.campaign) window.Modes.newCampaign();
+    const C=window.Modes.campaign;
+    const lvls=window.Modes.CAMPAIGN_LEVELS;
+    this._campScreen='hub';
+    window.Battle.paused=true;
+    this.stopStoryType();
+    let grid='';
+    for(let i=0;i<lvls.length;i++){
+      const locked=i>C.level, done=i<C.level||(C.completed&&i===lvls.length-1&&C.level>=lvls.length-1);
+      const cur=i===Math.min(C.level,lvls.length-1)&&!C.completed;
+      const cls='lvlBtn'+(locked?' locked':'')+(done?' done':'')+(cur?' cur':'');
+      grid+='<button class="'+cls+'" '+(locked?'disabled':'onclick="window.UI.startLevel('+i+')"')+'><b>'+(locked?'🔒':(done?'✅ ':'▶ '))+'L'+(i+1)+' — '+lvls[i].name+'</b><span>'+(locked?'win previous to unlock':('◆'+lvls[i].budget+' • '+lvls[i].briefing.slice(0,52)+'…'))+'</span></button>';
+    }
+    const hasBattlefield=window.Battle&&window.Battle.units&&window.Battle.units.some(u=>u.alive);
+    this.showCamp(
+      '<div class="campKicker">🎖 NEXUS CAMPAIGN</div><h2>Choose your battle</h2>'+
+      '<div class="campDesc">The Horde answers to <b>Nexus Prime</b>. Fight east across 8 battlefields, earn credits, and recruit new units for the push. Paint your blue army on the field with the left-panel brushes — no pre-placed troops.</div>'+
+      '<div class="creditsLine">◆ '+C.credits+' credits • progress level '+Math.min(C.level+1,lvls.length)+'/'+lvls.length+(C.completed?' • 🏆 COMPLETE':'')+'</div>'+
+      '<div class="lvlGrid">'+grid+'</div>'+
+      '<div class="campRow">'+(hasBattlefield&&window.Game.phase!=='over'?'<button class="tbtn primary" onclick="window.UI.closeShopToDeploy()">⚔ RETURN TO BATTLEFIELD</button>':'')+'<button class="tbtn" onclick="window.UI.openShop(\'hub\')">🛒 RECRUITMENT SHOP</button>'+
+      (C.completed||C.level>0?'<button class="tbtn" onclick="window.UI.campaignReset()">↻ RESET PROGRESS</button>':'')+
+      '<button class="tbtn" onclick="window.UI.showMenu(false)">☰ MAIN MENU</button></div>'
+    );
+    this.renderMission(); this.renderShop(); this.refreshHUD();
+  },
+  openShop(ret){
+    if(window.Game.mode!=='campaign') return;
+    const C=window.Modes.campaign; if(!C) return;
+    this._campScreen='shop'; this._shopReturn=ret||'hub';
+    window.Battle.paused=true;
+    const byTier={1:[],2:[],3:[],4:[],5:[]};
+    for(const k of Object.keys(window.Modes.SHOP_COSTS)){ const d=window.UNIT_DEFS[k]; if(d) byTier[d.tier].push(k); }
+    const tierNames={1:'TIER I',2:'TIER II',3:'TIER III',4:'TIER IV — ARMOR',5:'TIER V — TITANS'};
+    let html='<div class="campKicker">🛒 RECRUITMENT SHOP</div><h2>Recruit new units</h2>'+
+      '<div class="campDesc">Credits are earned by winning levels (+◆120 salvage on defeat). Unlocked units become paintable in every later level.</div>'+
+      '<div class="creditsLine">◆ '+C.credits+' credits</div><div class="shopGrid2">';
+    for(let t=1;t<=5;t++){
+      if(!byTier[t].length) continue;
+      html+='<div class="shopTier" style="grid-column:1/-1;font-size:11px;font-weight:800;color:#7dd3fc;letter-spacing:1.5px;">'+tierNames[t]+'</div>';
+      for(const k of byTier[t]){
+        const d=window.UNIT_DEFS[k], owned=C.unlocked.includes(k), cost=window.Modes.shopCost(k);
+        const afford=C.credits>=cost;
+        html+='<div class="shopItem2'+(owned?' owned':'')+'"><b>'+(owned?'✅ ':'')+d.name+'</b><span style="color:#fbbf24;font-weight:800;">◆ '+cost+'</span>'+
+          '<span style="font-size:12px;color:#9fb0c3;">'+d.desc+'</span>'+
+          (owned?'<button class="tbtn" disabled>OWNED</button>':'<button class="tbtn'+(afford?' primary':'')+'" '+(afford?'':'disabled')+' onclick="window.UI.campaignBuy(\''+k+'\',\'overlay\')">BUY</button>')+'</div>';
+      }
+    }
+    html+='</div><div class="campRow">';
+    if(this._shopReturn==='deploy') html+='<button class="tbtn primary" onclick="window.UI.closeShopToDeploy()">✔ DONE — TO DEPLOY</button>';
+    else if(this._shopReturn&&this._shopReturn.startsWith('level:')) html+='<button class="tbtn primary" onclick="window.UI.startLevel('+this._shopReturn.slice(6)+')">✔ DONE — DEPLOY L'+(parseInt(this._shopReturn.slice(6))+1)+'</button>';
+    else html+='<button class="tbtn primary" onclick="window.UI.openCampaignHub()">✔ DONE — LEVELS</button>';
+    html+='<button class="tbtn" onclick="window.UI.openCampaignHub()">🗺 LEVELS</button></div>';
+    this.showCamp(html);
+  },
+  closeShopToDeploy(){ this.hideCamp(); window.Battle.paused=false; this.refreshHUD(); },
+  startLevel(idx){
+    const C=window.Modes.campaign;
+    idx=Math.max(0,Math.min(idx,window.Modes.CAMPAIGN_LEVELS.length-1));
+    if(idx>C.level) return; // locked
+    this._pendingLevel=idx;
+    // hub -> shop -> deploy: pre-generate once, then DONE drops into deploy without regen
+    if(this._campScreen==='hub'){
+      this._shopReturn='level:'+idx;
+      this.openShop('level:'+idx);
+      // pre-generate the map behind the shop so DONE drops straight into deploy
+      window.Modes.setupCampaignLevel(idx);
+      this._deployReadyFor=idx;
+      this._campaignSetupCommon(true);
+      return;
+    }
+    if(this._campScreen==='shop'&&this._deployReadyFor===idx){
+      this._deployReadyFor=null;
+      this._campaignSetupCommon(false);
+      return;
+    }
+    this._deployReadyFor=null;
+    window.Modes.setupCampaignLevel(idx);
+    this._campaignSetupCommon(false);
+  },
+  _campaignSetupCommon(silentBehindShop){
+    if(!window.Modes.campaign.unlocked.includes(window.Game.brushUnit)) window.Game.brushUnit='militia';
+    this.buildPalette();
+    $('endBanner').hidden=true;
+    window.Game.phase='build'; window.Game.result=''; this._campView='brief';
+    window.Battle.paused=silentBehindShop?true:false;
+    // center camera on blue deploy zone
+    try{
+      const ws=window.Terrain.worldSize();
+      window.Camera.x=ws*0.35; window.Camera.y=ws*0.5; window.Camera.zoom=Math.min(window.Camera.zoom||0.5,0.6);
+    }catch(e){}
+    this.renderMission(); this.renderShop(); this.refreshHUD();
+    if(silentBehindShop) return; // stay on shop screen; DONE will deploy
+    this.hideCamp();
+    const idx=Math.min(window.Modes.campaign.level,window.Modes.CAMPAIGN_LEVELS.length-1);
+    // if launched via shop for a specific level, prefer that level's story
+    const li=this._pendingLevel!=null?this._pendingLevel:idx;
+    this._lastLevel=li;
+    const L=window.Modes.CAMPAIGN_LEVELS[li];
+    window.Battle.paused=false;
+    this.playStory('L'+(li+1)+' — '+L.name+': '+(L.story||L.briefing));
+    this.log('Level '+(li+1)+': '+L.name+' — paint your blue army (◆'+L.budget+'), then FIGHT. '+L.briefing);
+  },
+  campaignNext(){
+    const C=window.Modes.campaign;
+    // route through the shop before the next level deploys
+    this._deployReadyFor=null;
+    this._campScreen='hub';
+    this.startLevel(Math.min(C.level,window.Modes.CAMPAIGN_LEVELS.length-1));
+  },
+  campaignRetry(){
+    const C=window.Modes.campaign;
+    this._pendingLevel=Math.min(C.level,window.Modes.CAMPAIGN_LEVELS.length-1);
+    window.Modes.setupCampaignLevel(this._pendingLevel);
+    this._campaignSetupCommon(false);
+  },
+  campaignReset(){
+    window.Modes.resetCampaign();
+    this._pendingLevel=0;
+    this.openCampaignHub();
+    this.log('Campaign reset. Level 1.');
+  },
+  campaignFight(){
+    this.startBattle();
+  },
+  // typewriter story beat in the map corner
+  playStory(text){
+    const box=$('storyType'), el=$('storyText');
+    if(!box||!el) return;
+    this.stopStoryType();
+    box.hidden=false;
+    el.textContent='';
+    let i=0;
+    this._storyFull=text;
+    this._storyTimer=setInterval(()=>{
+      i+=2;
+      el.textContent=text.slice(0,i);
+      if(i>=text.length){ this.finishStoryType(true); }
+    },28);
+    clearTimeout(this._storyHideT);
+    this._storyHideT=setTimeout(()=>{ if(box&&el.textContent===text) box.hidden=true; },14000);
+  },
+  finishStoryType(done){
+    if(this._storyTimer){ clearInterval(this._storyTimer); this._storyTimer=null; }
+    const box=$('storyType'), el=$('storyText');
+    if(box&&el&&this._storyFull&&!done){ el.textContent=this._storyFull; }
+    clearTimeout(this._storyHideT);
+    this._storyHideT=setTimeout(()=>{ if($('storyType')) $('storyType').hidden=true; },9000);
+  },
+  stopStoryType(){
+    if(this._storyTimer){ clearInterval(this._storyTimer); this._storyTimer=null; }
+    clearTimeout(this._storyHideT);
+    const box=$('storyType'); if(box) box.hidden=true;
+    this._storyFull=null;
+  },
+
+  // ---------- loop ----------
+  _last:0,
+  loop(t){
+    requestAnimationFrame(tt=>this.loop(tt));
+    const dt0=Math.min(0.1,(t-this._last)/1000||0.016);
+    this._last=t;
+    this.fps=this.fps*0.95+(1/Math.max(dt0,1e-4))*0.05;
+    const cam=window.Camera, sp=900/cam.zoom*dt0;
+    if(this.keys['w']||this.keys['arrowup']) cam.y-=sp;
+    if(this.keys['s']||this.keys['arrowdown']) cam.y+=sp;
+    if(this.keys['a']||this.keys['arrowleft']) cam.x-=sp;
+    if(this.keys['d']||this.keys['arrowright']) cam.x+=sp;
+    if(this.keys['w']||this.keys['a']||this.keys['s']||this.keys['d']) this.clampCam();
+
+    const B=window.Battle;
+    const simDt=dt0*(B.paused?0:B.speed);
+    if(simDt>0){
+      if(window.Game.phase==='battle'&&!window.Game.menuOpen){
+        const steps=Math.min(6,Math.max(1,Math.round(B.speed)));
+        const h=simDt/steps;
+        for(let s=0;s<steps;s++){
+          B.update(Math.min(0.05,h));
+          if(window.Game.phase==='battle') this.checkEnd();
+          if(window.Game.phase==='over') break;
+        }
+      }
+    }
+    window.Renderer.render();
+    if((this._miniT=(this._miniT||0)+dt0)>0.25){ this._miniT=0; window.Renderer.renderMini(); }
+    this.drawPreview();
+  },
+
+  drawPreview(){
+    if(window.Game.phase!=='build'||window.Game.menuOpen||!$('unitsOverlay').hidden) return;
+    if(window.Game.mode==='campaign'&&$('campOverlay')&&!$('campOverlay').hidden) return;
+    if(!window._hover) return;
+    const R=window.Renderer, cam=window.Camera;
+    const ctx=R.ctx;
+    ctx.save();
+    ctx.setTransform(R.dpr,0,0,R.dpr,0,0);
+    const sx=(window._hover.x-cam.x)*cam.zoom+R.W/2, sy=(window._hover.y-cam.y)*cam.zoom+R.H/2;
+    const col=window.Game.erasing?'#ef4444':(window.Game.mode==='sandbox'?(window.FACTION_COLORS[window.Game.paintFaction]||{main:'#38bdf8'}).main:'#38bdf8');
+    ctx.strokeStyle=col;
+    ctx.lineWidth=1.5; ctx.setLineDash([5,4]);
+    ctx.beginPath(); ctx.arc(sx,sy,(40+window.Game.brushSize*14)*cam.zoom,0,Math.PI*2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  },
+
+  checkEnd(){
+    const G=window.Game, B=window.Battle;
+    if(G.phase!=='battle') return;
+    if(G.mode==='campaign'){
+      if(!window.Modes.campaign) return;
+      const counts=B.countByFaction();
+      const nb=counts.blue||0, nr=counts.red||0;
+      const hr=B.hqByFaction.red;
+      const tMad=(B.time-(B._startTime||0));
+      const redDead=nr===0||(hr&&!hr.alive);
+      if(tMad>8&&(nb===0||redDead)){
+        const win=redDead&&nb>0;
+        const res=window.Modes.campaignResolve(win)||{reward:0};
+        this._campView=win?'win':'lose';
+        G.phase='over';
+        G.result=win?('Victory — '+(res.final?'CAMPAIGN COMPLETE!':'Level cleared! +◆'+res.reward)):('Defeat — salvaged +◆'+res.reward+'. Rebuild and retry!');
+        this.renderMission(); this.renderShop();
+        this.showResults(win,res);
+      }
+    } else {
+      const counts=B.countByFaction();
+      const factions=Object.keys(counts).filter(f=>(counts[f]||0)>0);
+      const started=B._startedWith||{};
+      const hadBoth=Object.keys(started).filter(f=>(started[f]||0)>0).length>=2;
+      const tMad=(B.time-(B._startTime||0));
+      if(tMad>8&&B.units.length>10&&factions.length===1&&(hadBoth||true)){
+        G.phase='over';
+        const f=factions[0];
+        const fname=(window.FACTION_COLORS[f]||{name:f}).name;
+        G.result=(f==='blue'?'Victory — ':'')+fname+' dominates the field.';
+        this.showEnd();
+      }
+    }
+    if(G.phase==='battle'){ window._battleStarted=true; }
+  },
+  showResults(win,res){
+    const B=window.Battle;
+    const C=window.Modes.campaign;
+    this._campScreen='results';
+    window.Battle.paused=true;
+    this.stopStoryType();
+    const li=this._lastLevel!=null?this._lastLevel:Math.min(C.level,window.Modes.CAMPAIGN_LEVELS.length-1)-(win?1:0);
+    const L=window.Modes.CAMPAIGN_LEVELS[Math.max(0,Math.min(li,window.Modes.CAMPAIGN_LEVELS.length-1))];
+    const started=B._startedWith||{};
+    const counts=B.countByFaction();
+    const dur=Math.max(0,B.time-(B._startTime||0));
+    const mm=Math.floor(dur/60), ss=Math.floor(dur%60);
+    const blueStart=started.blue||0, redStart=started.red||0;
+    const blueLeft=counts.blue||0, redLeft=counts.red||0;
+    const blueLost=Math.max(0,blueStart-blueLeft);
+    const redKilled=Math.max(0,redStart-redLeft);
+    const reward=res?res.reward:0;
+    const isFinal=!!(res&&res.final)||!!(res&&res.completed);
+    const title=win?(isFinal?'🏆 CAMPAIGN COMPLETE!':'✅ VICTORY'):('💥 DEFEAT');
+    const sub=win?('Level '+(Math.max(0,li)+1)+' — '+L.name+' cleared.'):('Level '+(Math.max(0,li)+1)+' — '+L.name+'. Your force was wiped out.');
+    const storyAfter=win?(isFinal?'The Prime core goes dark. Across the frontier, red lenses blink out one by one. Dawn breaks — and it is quiet. You did it, Commander.':(L.name==='First Contact'?'The relay is yours. But the silence was only the beginning.':'The field is yours. The push east continues.')):'Salvage crews recover ◆'+reward+'. Rebuild, recruit, and try again.';
+    let btns='';
+    if(win&&isFinal) btns='<button class="tbtn primary" onclick="window.UI.openCampaignHub()">🗺 CAMPAIGN MAP</button><button class="tbtn" onclick="window.UI.campaignReset()">↻ PLAY AGAIN</button>';
+    else if(win) btns='<button class="tbtn primary" onclick="window.UI.campaignNext()">▶ NEXT LEVEL</button><button class="tbtn" onclick="window.UI.openShop(\'hub\')">🛒 SHOP (◆ '+C.credits+')</button><button class="tbtn" onclick="window.UI.openCampaignHub()">🗺 LEVELS</button>';
+    else btns='<button class="tbtn primary" onclick="window.UI.campaignRetry()">↻ RETRY LEVEL</button><button class="tbtn" onclick="window.UI.openShop(\'hub\')">🛒 SHOP (◆ '+C.credits+')</button><button class="tbtn" onclick="window.UI.openCampaignHub()">🗺 LEVELS</button>';
+    this.showCamp(
+      '<div class="campKicker">'+(win?'AFTER-ACTION REPORT':'BATTLE REPORT')+'</div>'+
+      '<h2 class="'+(win?'resWin':'resLose')+'">'+title+'</h2>'+
+      '<div class="campDesc"><b>'+sub+'</b><br>'+storyAfter+'</div>'+
+      '<div class="creditsLine">'+(win?'+◆'+reward+' credits — balance ◆ '+C.credits:'+◆'+reward+' salvage — balance ◆ '+C.credits)+'</div>'+
+      '<div class="resStats">'+
+      '<div class="resStat"><div class="k">TIME</div><div class="v">'+mm+':'+String(ss).padStart(2,'0')+'</div></div>'+
+      '<div class="resStat"><div class="k">BLUE SURVIVORS</div><div class="v">'+blueLeft+' / '+blueStart+'</div></div>'+
+      '<div class="resStat"><div class="k">RED DESTROYED</div><div class="v">'+redKilled+' / '+redStart+'</div></div>'+
+      '<div class="resStat"><div class="k">BLUE LOST</div><div class="v">'+blueLost+'</div></div>'+
+      '</div>'+
+      '<div class="campRow">'+btns+'</div>'
+    );
+    this.log(window.Game.result);
+    this.refreshHUD();
+  },
+  showEnd(){
+    // sandbox keeps the small banner; campaign uses the full results screen
+    if(window.Game.mode==='campaign') return;
+    const b=$('endBanner'); b.hidden=false;
+    $('endText').textContent=window.Game.result;
+  },
+
+  refreshHUD(){
+    const B=window.Battle, G=window.Game;
+    const bc=$('blueCount'); if(bc) bc.textContent=(B.countByFaction().blue||0)+' blue';
+    const rc=$('redCount'); if(rc) rc.textContent=(B.countByFaction().red||0)+' red';
+    const ph=$('phaseEl');
+    if(ph){
+      const p=G.phase==='build'?'DEPLOY':(G.phase==='battle'?(B.paused?'PAUSED':'BATTLE'):'OVER');
+      ph.textContent=G.menuOpen?'MENU':(p+' • '+G.mode.toUpperCase());
+    }
+    const pb=$('pauseBtn'); if(pb) pb.textContent=B.paused?'▶ RESUME':'⏸ PAUSE';
+    document.querySelectorAll('#speedBtns button').forEach(x=>x.classList.toggle('sel',parseFloat(x.dataset.s)===B.speed&&!B.paused));
+    if(G.mode==='sandbox'||G.unlimited){
+      const s=this.spentOf('blue')+this.spentOf('red')+this.spentOf('green')+this.spentOf('gold');
+      const bf=$('budgetFill'); if(bf){ bf.style.width='100%'; bf.style.background='linear-gradient(90deg,#4ade80,#22d3ee)'; }
+      const bt=$('budgetTxt'); if(bt) bt.textContent='◆ '+fmt(s)+' • unlimited';
+    } else {
+      const s=this.spentOf('blue');
+      const bf=$('budgetFill'); if(bf){ bf.style.width=Math.min(100,s/G.budget*100)+'%'; bf.style.background=s>G.budget?'#ef4444':'linear-gradient(90deg,#0ea5e9,#22d3ee)'; }
+      const bt=$('budgetTxt'); if(bt) bt.textContent='◆ '+fmt(s)+' / '+fmt(G.budget);
+    }
+    this.renderTopbar();
+  },
+  refreshHUDfast(){
+    const G=window.Game;
+    if(G.mode==='sandbox'||G.unlimited){
+      const s=this.spentOf('blue')+this.spentOf('red')+this.spentOf('green')+this.spentOf('gold');
+      const bf=$('budgetFill'); if(bf){ bf.style.width='100%'; bf.style.background='linear-gradient(90deg,#4ade80,#22d3ee)'; }
+      const bt=$('budgetTxt'); if(bt) bt.textContent='◆ '+fmt(s)+' • unlimited';
+    } else {
+      const s=this.spentOf('blue');
+      const bf=$('budgetFill'); if(bf){ bf.style.width=Math.min(100,s/G.budget*100)+'%'; bf.style.background=s>G.budget?'#ef4444':'linear-gradient(90deg,#0ea5e9,#22d3ee)'; }
+      const bt=$('budgetTxt'); if(bt) bt.textContent='◆ '+fmt(s)+' / '+fmt(G.budget);
+    }
+    const bc=$('blueCount'); if(bc) bc.textContent=(window.Battle.countByFaction().blue||0)+' blue';
+    const rc=$('redCount'); if(rc) rc.textContent=(window.Battle.countByFaction().red||0)+' red';
+  }
+};
+})();
+
+/* ===== src/main.js ===== */
+(function boot(){
+  function go(){ try{ window.UI.init(); }catch(e){ console.error(e); var el=document.getElementById('battleLog'); if(el) el.textContent='Boot error: '+e.message+' '+e.stack; } }
+  if(document.readyState==='loading') window.addEventListener('DOMContentLoaded',go);
+  else go();
+})();
+
+</script>
+</body>
+</html>
