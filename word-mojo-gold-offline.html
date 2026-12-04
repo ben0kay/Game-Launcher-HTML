@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bens Word Modo Gold edition</title>
+<title>bens word mojo gold</title>
 <style>
 :root{
   --gold1:#ffe9a8; --gold2:#f5b942; --gold3:#b97a1a;
@@ -192,9 +192,9 @@ table.scores th{color:#ffe9a8; letter-spacing:1px; font-size:11px;}
 </style></head>
 <body><div id="app">
 <section id="screen-menu" class="screen">
-  <div class="logoRow" id="logoMain"><div class="logoTile">M</div><div class="logoTile">O</div><div class="logoTile">D</div><div class="logoTile">O</div></div>
+  <div class="logoRow" id="logoMain"><div class="logoTile">M</div><div class="logoTile">O</div><div class="logoTile">J</div><div class="logoTile">O</div></div>
   <div class="logoSub">B E N S &nbsp; W O R D</div>
-  <div><span class="goldBadge">G O L D &nbsp; E D I T I O N</span></div>
+  <div><span class="goldBadge">G O L D</span></div>
   <p class="tagline">Drop golden tiles. Weave crosswords. Chase the target. Crack the bonus anagram.</p>
   <div class="modeCards">
     <div class="modeCard" id="cardRelaxed" role="button" tabindex="0">
@@ -236,7 +236,7 @@ table.scores th{color:#ffe9a8; letter-spacing:1px; font-size:11px;}
     <button class="btn small ghost iconBtn" id="muteBtn" title="Sound on/off" style="opacity: 1;">S</button>
   </div>
   <div id="gameMain">
-    <div id="boardWrap"><div id="board"></div><div id="boardLegend"><b>★ gold square</b> = start your first word here &nbsp;·&nbsp; <b style="color:#7cfc90;">green dots</b> = legal squares touching your crossword</div></div>
+    <div id="boardWrap"><div id="board"></div><div id="boardLegend"><b>★ gold square</b> = start your first word here &nbsp;·&nbsp; <b style="color:#7cfc90;">green dots</b> = squares touching your crossword — good connection points, though the full placement must still form valid words</div></div>
     <div id="side">
       <div class="panel"><h4>LETTER RACK — tap, then tap board (or drag)</h4><div id="rack"></div></div>
       <div class="panel">
@@ -271,7 +271,8 @@ table.scores th{color:#ffe9a8; letter-spacing:1px; font-size:11px;}
   <h2>How to Play</h2>
   <div class="howto">
   <p><b>Goal:</b> reach the <b>target score</b> each round by laying words on the board. Rounds get harder — targets rise and timers shrink.</p>
-  <p><b>Connecting words — the key rule:</b> after your first word, every new word must sit in <b>one straight line</b> and touch the crossword <b>directly above, below, or beside</b> a locked golden tile — diagonal corners do NOT count, and there must be <b>no empty gaps</b> between your tiles. Look for the <b style="color:#7cfc90;">green dots</b>: those squares all touch your crossword and are always legal. Example: with CAT on the board, you can hang E below the A to make CA + ET, extend with S to make CATS, or cross through the T with a tall word — but a word floating one square away is illegal.</p>
+  <p><b>Connecting words — the key rule:</b> after your first word, every new word must sit in <b>one straight line with no empty gaps</b>, and at least one of your new tiles must touch the crossword <b>directly above, below, or beside</b> a locked golden tile — diagonal corners do NOT count. Locked letters may sit in the middle of your word. Valid examples with CAT on the board: add S after the T to make CATS; add C and H to make CATCH; add FISH to make CATFISH; with PLAY on the board, add RE in front to make REPLAY — or RE in front and ING behind in the same turn for REPLAYING; stack T above the A of CAT and B below it to cross through with TAB. You may also lay a word alongside the crossword, but then every side word it creates must be valid too.</p>
+  <p><b>Green dots</b> mark squares touching your crossword — handy connection points. They don't guarantee a placement: the full word plus every side word it creates must still be real dictionary words, and a rejected placement tells you exactly why (not connected, diagonal-only, gap, crooked line, or which word failed).</p>
   <p><b>Placing:</b> tap a rack tile, then tap a board square — or <b>drag</b> tiles onto the board. Tap a placed tile to lift it back. Your first word must cover the <b>center star</b>. After that, every word must <b>touch</b> the crossword in one straight line.</p>
   <p><b>Scoring:</b> letters carry Scrabble-style points. Blue squares double the letter, orange triples it, pink doubles the word, purple triples it. Long words earn length bonuses: 5+ letters +10, 6+ +25, 7+ +50, 8+ +80.</p>
   <p><b>Bonus squares:</b> glowing gold squares hide <b>bonus letters</b>. Score a word covering one to pocket its letter. Collect <b>3 or more</b> to unlock the <b>Bonus Round</b>: unscramble your letters into the longest word you can for a huge payout.</p>
@@ -593,8 +594,21 @@ function onlyDiagonalTouch(){
 }
 function connectMsg(){
   flashLegal();
-  const d = onlyDiagonalTouch() ? "So close — that only touches the crossword diagonally, which doesn't count. " : "";
-  return d + "Not connected: tiles must form one straight line directly above, below or beside golden tiles — no gaps, no diagonals. Follow the green dots.";
+  if(onlyDiagonalTouch()) return "Diagonal doesn't count: those tiles only brush a corner of your crossword. Shift so a tile sits directly above, below or beside a golden tile — follow the green dots.";
+  return "Not connected: at least one of your tiles must sit directly above, below or beside a golden tile. Green dots mark every square touching your crossword.";
+}
+/* Core connection rule: at least one FRESH tile must directly neighbour a
+   LOCKED tile in a cardinal direction. Checked per tile and in all four
+   directions, so it holds for extensions at either end (CAT+CATCH, PLAY+REPLAY),
+   crossings through locked letters, and alongside placements alike. */
+function placementTouchesLocked(){
+  for(let i=0;i<G.placed.length;i++){ const p=G.placed[i];
+    if(p.r>0 && G.board[p.r-1][p.c].letter && !isFresh(p.r-1,p.c)) return true;
+    if(p.r<N-1 && G.board[p.r+1][p.c].letter && !isFresh(p.r+1,p.c)) return true;
+    if(p.c>0 && G.board[p.r][p.c-1].letter && !isFresh(p.r,p.c-1)) return true;
+    if(p.c<N-1 && G.board[p.r][p.c+1].letter && !isFresh(p.r,p.c+1)) return true;
+  }
+  return false;
 }
 function analyzePlacement(){
   const placed = G.placed;
@@ -608,8 +622,8 @@ function analyzePlacement(){
     else return {ok:false, reason:"Tiles must form one straight word."};
   } else if(rKeys.length===1) dir="h";
   else if(cKeys.length===1) dir="v";
-  else return {ok:false, reason:"Tiles must sit in one straight row or column."};
-  // contiguity along main axis (locked tiles may fill gaps)
+  else return {ok:false, reason:"Those tiles aren't in one straight line — a word must occupy a single row or column. Tap placed tiles to lift them and re-lay in line."};
+  // no empty squares within the placed span (locked letters may fill gaps)
   if(dir==="h"){ const r=+rKeys[0]; let cs=placed.map(function(p){return p.c;}); const lo=Math.min.apply(null,cs), hi=Math.max.apply(null,cs);
     for(let c=lo;c<=hi;c++){ if(!G.board[r][c].letter) return {ok:false, reason:"No gaps allowed — fill every square between your tiles."}; } }
   if(dir==="v"){ const c=+cKeys[0]; let rs=placed.map(function(p){return p.r;}); const lo=Math.min.apply(null,rs), hi=Math.max.apply(null,rs);
@@ -620,16 +634,9 @@ function analyzePlacement(){
     if(!covers) return {ok:false, reason:"Your first word must cover the center star."};
     if(dir==="single") return {ok:false, reason:"First word needs at least 2 letters."};
   } else {
-    if(dir==="single"){ const p=placed[0]; const touch = (p.r>0&&G.board[p.r-1][p.c].letter&&!isFresh(p.r-1,p.c))||(p.r<N-1&&G.board[p.r+1][p.c].letter&&!isFresh(p.r+1,p.c))||(p.c>0&&G.board[p.r][p.c-1].letter&&!isFresh(p.r,p.c-1))||(p.c<N-1&&G.board[p.r][p.c+1].letter&&!isFresh(p.r,p.c+1));
-      if(!touch) return {ok:false, reason:connectMsg()}; }
-    else { let touches=false;
-      if(dir==="h"){ const r=+rKeys[0]; let cs=placed.map(function(p){return p.c;}); const lo=Math.min.apply(null,cs), hi=Math.max.apply(null,cs);
-        for(let c=lo;c<=hi;c++){ const b=G.board[r][c]; if(!isFresh(r,c) && b.letter){touches=true;break;}
-          if((r>0&&G.board[r-1][c].letter)||(r<N-1&&G.board[r+1][c].letter)){touches=true;break;} } }
-      else { const c=+cKeys[0]; let rs=placed.map(function(p){return p.r;}); const lo=Math.min.apply(null,rs), hi=Math.max.apply(null,rs);
-        for(let r=lo;r<=hi;r++){ const b=G.board[r][c]; if(!isFresh(r,c) && b.letter){touches=true;break;}
-          if((c>0&&G.board[r][c-1].letter)||(c<N-1&&G.board[r][c+1].letter)){touches=true;break;} } }
-      if(!touches) return {ok:false, reason:connectMsg()}; }
+    // after the first turn, at least one fresh tile must directly neighbour a
+    // locked tile (checked per tile, all four directions, any orientation)
+    if(!placementTouchesLocked()) return {ok:false, reason:connectMsg()};
   }
   // collect words
   const words=[];
@@ -649,7 +656,10 @@ function analyzePlacement(){
   }
   for(let i=0;i<words.length;i++){ const w=words[i].str.toLowerCase();
     if(w.length<2) return {ok:false, reason:"Words need at least 2 letters."};
-    if(!validWord(w)) return {ok:false, reason:"«"+words[i].str.toUpperCase()+"» is not in the dictionary.", bad:words[i].str}; }
+    if(!validWord(w)){
+      if(words[i].main) return {ok:false, reason:"«"+words[i].str.toUpperCase()+"» isn't in the dictionary — try a different word.", bad:words[i].str};
+      return {ok:false, reason:"Cross word «"+words[i].str.toUpperCase()+"» isn't valid — every side word your tiles create must also be a real word. Re-lay to fix that crossing.", bad:words[i].str};
+    } }
   return {ok:true, words:words, dir:dir};
 }
 function lengthBonus(len){ let b = len>=8 ? 80 : len===7 ? 50 : len===6 ? 25 : len>=5 ? 10 : 0; return (G.long2 && b>0) ? b*2 : b; }
@@ -1142,7 +1152,7 @@ function buildOfflineHTML(){
   if(!P) throw "no-parts";
   const words = Array.from(DICT).join("\n");
   if(words.indexOf("</scr"+"ipt")>=0) throw "bad-words";
-  return "<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>Bens Word Modo Gold edition</title>\n<style>"
+  return "<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>bens word mojo gold</title>\n<style>"
     + P.style + "</style></head>\n<body>" + P.app + P.overlays + P.canvas
     + "\n<script>window.EMBEDDED_WORDS=" + JSON.stringify(words) + ";<" + "/script>\n<script>\n"
     + P.script + "</" + "script>\n</body></html>";
@@ -1155,11 +1165,11 @@ function downloadOffline(btn){
     const blob = new Blob([html], {type: "text/html"});
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "bens-word-modo-gold-offline.html";
+    a.download = "bens-word-mojo-gold-offline.html";
     document.body.appendChild(a); a.click();
     setTimeout(function(){ try{ URL.revokeObjectURL(a.href); }catch(e){} a.remove(); }, 4000);
     btn.textContent = "Saved! (" + (blob.size/1048576).toFixed(1) + " MB)";
-    setMsg("Offline copy saved — open bens-word-modo-gold-offline.html anywhere, no internet needed.");
+    setMsg("Offline copy saved — open bens-word-mojo-gold-offline.html anywhere, no internet needed.");
   }catch(e){ btn.textContent = "Download failed"; }
   setTimeout(function(){ btn.disabled = false; btn.textContent = old; }, 3000);
 }
@@ -1249,7 +1259,7 @@ function floatScore(txt){ const d=document.createElement("div"); d.className="fl
   d.style.left=(innerWidth/2-40+Math.random()*80)+"px"; d.style.top=(innerHeight*0.35)+"px";
   document.body.appendChild(d); setTimeout(function(){d.remove();},1450); }
 /* ============ LOGO + INIT ============ */
-(function logo(){ const el=document.getElementById("logoMain"); "MODO".split("").forEach(function(ch){ const d=document.createElement("div"); d.className="logoTile"; d.textContent=ch; el.appendChild(d); }); })();
+(function logo(){ const el=document.getElementById("logoMain"); "MOJO".split("").forEach(function(ch){ const d=document.createElement("div"); d.className="logoTile"; d.textContent=ch; el.appendChild(d); }); })();
 buildHintIndex();
 refreshMenu(); syncSwitches(); updateMuteUI();
 window.WMG = {G:G, LEVELS:LEVELS, startGame:startGame, restartGame:restartGame, doSubmit:doSubmit, validWord:validWord, analyze:analyzePlacement, openBonus:openBonus, findHint:findHint, useHint:useHint, buildOfflineHTML:buildOfflineHTML, downloadOffline:downloadOffline, placeTile:placeTile, liftTile:liftTile, recallTiles:recallTiles, undoWord:undoWord, shuffleRack:shuffleRack, renderRack:renderRack, refreshCells:refreshCells, renderBoard:renderBoard, renderHUD:renderHUD, nextRound:nextRound, roundComplete:roundComplete, renderLevels:renderLevels, get dictSize(){return DICT.size;}};
