@@ -9,16 +9,21 @@ A growing personal collection of browser games originally created with Perchance
 | File | Purpose |
 | --- | --- |
 | `index.html` | Master arcade launcher: game cards, search, categories, favourites, direct play and optional embedded/fullscreen player. |
-| `demonstar-offline.html` | **Ben's DemonStar** — arcade space shooter with missions, bosses, power-ups and permanent hangar upgrades. |
-| `word-mojo-gold-offline.html` | **Ben's Word Mojo Gold** — crossword-style word puzzle inspired by Word Mojo Gold. |
-| `nexus-command-offline.html` | **Nexus Command** — sci-fi real-time army auto-battler with campaign missions, unit unlocks and sandbox mode. |
+| `games/demonstar-offline.html` | **Ben's DemonStar** — A neon arcade space shooter with missions, bosses and permanent hangar upgrades. |
+| `games/bens-word-mojo-gold-offline.html` | **Ben's Word Mojo Gold** — Build crosswords, chase target scores and crack bonus anagrams. |
+| `games/nexus-command-offline.html` | **Nexus Command** — Deploy sci-fi armies and watch massive real-time battles unfold. Campaign missions, unit unlocks and sandbox battles. |
+| `games/castle-wars-kingdoms-rise.html` | **Castle Wars: Kingdoms Rise** — Build your kingdom, manage resources and play powerful cards to defeat a rival castle. |
+| `games/dark-signal-rogue-sector-offline.html` | **Dark Signal: Rogue Sector** — Pilot a combat mech across mysterious forest worlds. This export may require a fresh offline build. |
+| `games/neon-bastion-offline.html` | **Neon Bastion** — Build an industrial fortress, connect power and resources, and defend your CPU core against waves. |
+| `games/planetfall-offline.html` | **Planetfall** — Command Terran forces against the Hive in large sci-fi invasion auto-battles across alien worlds. |
+| `games/stellar-bastion-offline.html` | **Stellar Bastion** — Defend a space core with specialized towers, upgrades and tactical defenses against hostile fleets. |
 
 Each game is a separate HTML file containing its own gameplay code, interface and assets as exported or adapted for offline use. The launcher links to these files; it does not contain the games themselves.
 
 ## Adding a game
 
-1. Add the new game HTML file to the repository root.
-2. Register it in the `GAMES` array inside `index.html` using a unique stable ID, title, category, description, relative filename and cover theme (or optional screenshot path).
+1. Add the new game HTML file to the `games/` folder.
+2. Register it in the `GAMES` array inside `index.html` using a unique stable ID, title, category, description, relative `games/filename.html` path and cover theme (or optional screenshot path).
 3. Keep the filename and link consistent, and verify the game loads directly and from the launcher.
 4. Commit to `main`. GitHub Pages publishes from the root of this branch automatically.
 
@@ -33,8 +38,13 @@ Each game is a separate HTML file containing its own gameplay code, interface an
 - Verify filename case, JavaScript syntax, required DOM elements and browser runtime where possible. Do not claim live gameplay has been tested if only static checks were performed.
 - Keep this README and the launcher catalogue up to date as the collection grows.
 
+## Export compatibility
+
+- DemonStar: the new export again lacked its entire game interface. The previous canvas, HUD and menus were restored without modifying the new embedded script.
+- Dark Signal: the supplied file is a Perchance page export with external scripts and missing relative assets, not a verified standalone offline build. Replace it with a genuine self-contained export when available, keeping the same filename.
+
 ## Running and sharing
 
-Open `index.html` locally with the game HTML files in the same folder, or use the GitHub Pages link above. Local browser restrictions may affect storage or embedding; direct play is available as a fallback. The public website is the preferred way to share the collection: the same URL continues to work as new games are added.
+Open `index.html` locally with the game HTML files in the adjacent `games/` folder, or use the GitHub Pages link above. Local browser restrictions may affect storage or embedding; direct play is available as a fallback. The public website is the preferred way to share the collection: the same URL continues to work as new games are added.
 
 GitHub Pages configuration: **Deploy from a branch → main → / (root)**. Check the repository's Actions tab for deployment status.
