@@ -396,6 +396,9 @@ class World{
       if((x-bx)**2+(y-by)**2<100&&t!==T.DEEP&&t!==T.WATER){if(t===T.MEADOW||t===T.FOREST)t=T.ROCK;}
       this.tiles[this.idx(x,y)]=t;
     }
+    // precomputed per-tile art variant (render hot loop reads, never computes)
+    if(!this.tileVar||this.tileVar.length!==S*S)this.tileVar=new Uint8Array(S*S);
+    for(let y=0;y<S;y++)for(let x=0;x<S;x++)this.tileVar[y*S+x]=(x*7+y*13)%11;
     // props
     this.props.length=0;this.monoliths=monoSites;
     const addProp=(x,y,type,extra={})=>{
@@ -566,17 +569,29 @@ function paintTile(ti,v,phase){
     g.beginPath();g.moveTo(-28,0);g.lineTo(0,13);g.stroke();}
   return c;
 }
-function drawTileCached(g,ti,x,y,sx,sy,t){
-  const v=(x*7+y*13)%11;
+function drawTileCached(g,ti,v,x,y,sx,sy,t){
+  // v = precomputed tile variant (world.tileVar); key is a small int, no strings
   const phase=(ti===0||ti===1)?(((t*0.7+x*0.13+y*0.1)|0)&1):0;
-  const key=ti+'_'+(v<0?v+11:v)+'_'+phase;
+  const key=ti*22+v*2+phase;
   let c=tileCache[key];
-  if(!c){c=paintTile(ti,(v<0?v+11:v),phase);tileCache[key]=c;}
+  if(!c){c=paintTile(ti,v,phase);tileCache[key]=c;}
   g.drawImage(c,sx-34,sy-20);
 }
 
 // ---- cached prop sprites (one-time shadowBlur/gradient cost, then blits) ----
 const propCache={};
+const propBounds={}; // key -> tight {x,y,w,h} blit rect (cuts transparent overdraw)
+function propTight(c){
+  const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;
+  let x0=c.width,y0=c.height,x1=-1,y1=-1;
+  for(let y=0;y<c.height;y+=2)for(let x=0;x<c.width;x+=2){
+    if(d[(y*c.width+x)*4+3]>8){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
+  }
+  if(x1<0)return {x:0,y:0,w:c.width,h:c.height};
+  const pad=4;
+  x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(c.width-1,x1+pad);y1=Math.min(c.height-1,y1+pad);
+  return {x:x0,y:y0,w:x1-x0+1,h:y1-y0+1};
+}
 function propKey(p){
   if(p.type==='bloomBush')return 'bloomBush_'+(p.regrow>0?'E':'F');
   if(p.type==='cacheChest'||p.type==='podCache')return p.type+'_'+(p.looted?'E':'F');
@@ -596,9 +611,11 @@ function drawPropCached(g,p,sx,sy,t){
     fake.sway=1.3;fake.hitFlash=0;
     drawPropShape(g2,fake,80,132,0.6,false);
     propCache[key]=c;
+    propBounds[key]=propTight(c);
   }
   const sway=(p.type==='fanFern'||p.type==='bulbTree'||p.type==='sporeStalk')?Math.sin(t*1.6+p.sway)*2:0;
-  g.drawImage(c,sx-80+sway,sy-132);
+  const B=propBounds[key]||{x:0,y:0,w:160,h:160};
+  g.drawImage(c,B.x,B.y,B.w,B.h,sx-80+B.x+sway,sy-132+B.y,B.w,B.h);
   // cheap live overlays (no shadowBlur, no gradients)
   if(p.type==='crystal'){
     const pl=0.5+0.5*Math.sin(t*2.4+p.sway);
@@ -1000,11 +1017,16 @@ function drawCreature(g,sx,sy,c,t){
 // Fractured Horizons — main game engine (isometric survival sandbox)
 
 const $=id=>document.getElementById(id);
-const canvas=$('game'), ctx=canvas.getContext('2d');
+const canvas=$('game'), ctx=canvas.getContext('2d',{alpha:false});
 const mini=$('mini'), mg=mini.getContext('2d');
 const bigMap=$('bigMap'), bg=bigMap.getContext('2d');
 let DPR=1, VW=0, VH=0;
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);VW=innerWidth;VH=innerHeight;canvas.width=VW*DPR;canvas.height=VH*DPR;canvas.style.width=VW+'px';canvas.style.height=VH+'px';ctx.setTransform(DPR,0,0,DPR,0,0);}
+let starArr=[];
+let skyKey='', skyGrad=null, fogGrad=null;
+const lightCv=document.createElement('canvas'), lctx=lightCv.getContext('2d');
+function sizeLight(){lightCv.width=Math.max(2,(VW/2)|0);lightCv.height=Math.max(2,(VH/2)|0);}
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);VW=innerWidth;VH=innerHeight;canvas.width=VW*DPR;canvas.height=VH*DPR;canvas.style.width=VW+'px';canvas.style.height=VH+'px';ctx.setTransform(DPR,0,0,DPR,0,0);
+sizeLight();skyKey='';starArr=[];for(let i=0;i<90;i++)starArr.push({fx:((i*173+679)%1000)/1000,fy:((i*311)%600)/1000,ph:i});}
 addEventListener('resize',resize);resize();
 
 // ---------------- AUDIO ----------------
@@ -1098,7 +1120,7 @@ function floater(x,y,txt,c='#fff'){G.floats.push({x,y,txt,c,t:0});if(G.floats.le
 function burst(x,y,n,c,spd=3,life=0.6,sz=3){
   for(let i=0;i<n;i++){const a=Math.random()*6.28,s=spd*(0.4+Math.random());
     G.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.5,t:0,life:life*(0.6+Math.random()*0.8),c,sz:sz*(0.6+Math.random())});}
-  if(G.parts.length>700)G.parts.splice(0,G.parts.length-700);
+  if(G.parts.length>420)G.parts.splice(0,G.parts.length-420);
 }
 function toast(msg,cls='',ms=2600){
   const d=document.createElement('div');d.className='toast '+cls;d.innerHTML=msg;
@@ -1579,11 +1601,11 @@ function demolishAim(){
 }
 function tryDash(){
   const p=G.player;if(!p||p.dashCD>0||p.energy<12)return;
-  const dx=(G.keys.KeyD||G.keys.ArrowRight?1:0)-(G.keys.KeyA||G.keys.ArrowLeft?1:0);
-  const dy=(G.keys.KeyS||G.keys.ArrowDown?1:0)-(G.keys.KeyW||G.keys.ArrowUp?1:0);
-  let mx=dx,my=dy;
-  if(!mx&&!my){mx=p.face;my=0;}
-  const m=Math.hypot(mx,my);mx/=m;my/=m;
+  const ix=(G.keys.KeyD||G.keys.ArrowRight?1:0)-(G.keys.KeyA||G.keys.ArrowLeft?1:0);
+  const iy=(G.keys.KeyS||G.keys.ArrowDown?1:0)-(G.keys.KeyW||G.keys.ArrowUp?1:0);
+  let mx,my;
+  if(ix||iy)[mx,my]=screenDirToWorld(ix,iy);
+  else{mx=p.face;my=-p.face;const m=Math.hypot(mx,my)||1;mx/=m;my/=m;} // screen-horizontal dash
   p.vx=mx*13;p.vy=my*13;p.dashT=0.18;p.dashCD=1.1;p.energy-=12;SFX.dash();
   burst(p.x,p.y,8,'#5ff2ff',3,0.4,3);
 }
@@ -1781,6 +1803,15 @@ function screenToWorld(sx,sy){
   const a=ix/32, b=iy/16;
   return {x:(a+b)/2, y:(b-a)/2};
 }
+// Screen-space input (mx:+right on screen, my:+down on screen) -> normalized
+// world-space velocity dir. Inverts the iso projection (sx=(x-y)*32,
+// sy=(x+y)*16) so pressing Left moves left on screen, Up moves up, etc.
+function screenDirToWorld(mx,my){
+  const wx=mx/64+my/32, wy=my/32-mx/64;
+  const m=Math.hypot(wx,wy);
+  if(m<1e-6)return [0,0];
+  return [wx/m,wy/m];
+}
 function placeGhost(){
   const gh=G.buildGhost;if(!gh)return;
   const p=G.player,kind=gh.kind,B=BUILDINGS[kind];
@@ -1868,8 +1899,8 @@ function update(dt){
   if(G.time>=24){G.time-=24;G.day++;toast(`◈ <b>Sol ${G.day}</b> — the horizon fractures again`,'',2600);}
   // input move
   const L=G.keys.KeyA||G.keys.ArrowLeft,R=G.keys.KeyD||G.keys.ArrowRight,U=G.keys.KeyW||G.keys.ArrowUp,D=G.keys.KeyS||G.keys.ArrowDown;
-  let mx=(R?1:0)-(L?1:0),my=(D?1:0)-(U?1:0);
-  if(mx||my){const m=Math.hypot(mx,my);mx/=m;my/=m;}
+  // Screen-relative input: Left = left on screen, Up = up on screen, etc.
+  let [mx,my]=screenDirToWorld((R?1:0)-(L?1:0),(D?1:0)-(U?1:0));
   const sprint=(G.keys.ShiftLeft||G.keys.ShiftRight)&&p.energy>1&&(mx||my);
   let spd=5.1*(sprint?1.5:1);
   if(p.equip.mod==='mod_sprint')spd*=1.08;
@@ -2139,14 +2170,13 @@ function ambFx(dt){
     const p=G.player;
     G.parts.push({x:p.x+(Math.random()-0.5)*22,y:p.y+(Math.random()-0.5)*14-2,vx:0.3+Math.random()*0.5,vy:-0.2-Math.random()*0.3,t:0,life:3+Math.random()*3,c:isNight()?'rgba(140,180,255,.5)':'rgba(140,255,210,.45)',sz:1.5+Math.random()*1.5,drift:true});
   }
-  if(G.parts.length>700)G.parts.splice(0,G.parts.length-700);
+  if(G.parts.length>420)G.parts.splice(0,G.parts.length-420);
 }
 
 // ---------------- RENDER ----------------
 function w2s(x,y){
-  const [ix,iy]=iso(x,y);
-  const [ccx,ccy]=iso(G.cam.x,G.cam.y);
-  let sx=ix-ccx+VW/2, sy=iy-ccy+VH/2;
+  const cx=G.cam.x,cy=G.cam.y;
+  let sx=(x-y-cx+cy)*32+VW/2, sy=(x+y-cx-cy)*16+VH/2;
   if(G.shake>0){sx+=(Math.random()-0.5)*G.shake*10;sy+=(Math.random()-0.5)*G.shake*10;}
   return [sx,sy];
 }
@@ -2154,19 +2184,25 @@ function render(t){
   // sky gradient
   const ll=lightLevel();
   const night=isNight();
-  const grd=ctx.createLinearGradient(0,0,0,VH);
-  if(ll>0.7){grd.addColorStop(0,'#0b2038');grd.addColorStop(0.5,'#0e2c44');grd.addColorStop(1,'#0a1a2c');}
-  else if(ll>0.4){grd.addColorStop(0,'#131a3e');grd.addColorStop(0.55,'#1c2a52');grd.addColorStop(1,'#0c1428');}
-  else{grd.addColorStop(0,'#030613');grd.addColorStop(0.6,'#0a1230');grd.addColorStop(1,'#05070f');}
-  ctx.fillStyle=grd;ctx.fillRect(0,0,VW,VH);
-  // stars at night
+  // sky gradient (cached: only rebuilt on light-branch or resize change)
+  const skyBranch=ll>0.7?2:ll>0.4?1:0;
+  const skyK=skyBranch+'_'+VW+'x'+VH;
+  if(skyK!==skyKey){skyKey=skyK;
+    const grd=ctx.createLinearGradient(0,0,0,VH);
+    if(skyBranch===2){grd.addColorStop(0,'#0b2038');grd.addColorStop(0.5,'#0e2c44');grd.addColorStop(1,'#0a1a2c');}
+    else if(skyBranch===1){grd.addColorStop(0,'#131a3e');grd.addColorStop(0.55,'#1c2a52');grd.addColorStop(1,'#0c1428');}
+    else{grd.addColorStop(0,'#030613');grd.addColorStop(0.6,'#0a1230');grd.addColorStop(1,'#05070f');}
+    skyGrad=grd;
+    fogGrad=ctx.createLinearGradient(0,VH*0.7,0,VH);
+    fogGrad.addColorStop(0,'rgba(60,180,160,0)');fogGrad.addColorStop(1,'rgba(60,180,160,.08)');
+  }
+  ctx.fillStyle=skyGrad;ctx.fillRect(0,0,VW,VH);
+  // stars at night (positions precomputed in resize())
   if(ll<0.5){
-    ctx.fillStyle=`rgba(255,255,255,${(0.5-ll)*1.2})`;
-    const seed=7;
-    for(let i=0;i<90;i++){
-      const sx2=((i*173+seed*97)%VW),sy2=((i*311)%(VH*0.6));
-      const tw=0.4+0.6*Math.abs(Math.sin(t*1.5+i));
-      ctx.globalAlpha=(0.5-ll)*tw;ctx.fillRect(sx2,sy2,2,2);
+    ctx.fillStyle='#fff';
+    for(const s of starArr){
+      ctx.globalAlpha=(0.5-ll)*(0.4+0.6*Math.abs(Math.sin(t*1.5+s.ph)));
+      ctx.fillRect(s.fx*VW,s.fy*VH,2,2);
     }
     ctx.globalAlpha=1;
   }
@@ -2175,14 +2211,14 @@ function render(t){
   const [pcx,pcy]=iso(G.cam.x,G.cam.y);
   const x0=Math.floor(G.cam.x-VW/64-3),x1=Math.ceil(G.cam.x+VW/64+3);
   const y0=Math.floor(G.cam.y-VH/32-4),y1=Math.ceil(G.cam.y+VH/32+4);
-  // ground (cached diamonds)
+  // ground (cached diamonds; inline iso math — hot loop, no allocs)
   for(let y=Math.max(0,y0);y<Math.min(world.size,y1);y++){
+    const yw=y*world.size;
     for(let x=Math.max(0,x0);x<Math.min(world.size,x1);x++){
-      const ti=world.tiles[y*world.size+x];
-      const [ix,iy]=iso(x,y);
-      const sx=ix-pcx+VW/2, sy=iy-pcy+VH/2;
+      const ti=world.tiles[yw+x];
+      const sx=(x-y)*32-pcx+VW/2, sy=(x+y)*16-pcy+VH/2;
       if(sx<-80||sy<-60||sx>VW+80||sy>VH+60)continue;
-      drawTileCached(ctx,ti,x,y,sx,sy,t);
+      drawTileCached(ctx,ti,world.tileVar[yw+x],x,y,sx,sy,t);
     }
   }
   // floors first
@@ -2192,66 +2228,71 @@ function render(t){
     if(sx<-100||sy<-100||sx>VW+100||sy>VH+100)continue;
     drawBuildingShape(ctx,b,sx,sy,t);
   }
-  // collect sorted drawables
+  // collect sorted drawables (flat records, no per-frame closures)
   const draws=[];
   for(const pr of world.props){
     if(pr.dead)continue;
     if(pr.x<x0-2||pr.x>x1+2||pr.y<y0-3||pr.y>y1+3)continue;
-    draws.push({s:pr.x+pr.y,f:()=>{const [sx,sy]=w2s(pr.x,pr.y);drawPropCached(ctx,pr,sx,sy,t);
-      if(pr.hitFlash>0){ctx.globalAlpha=Math.min(1,pr.hitFlash*4);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(sx,sy-16,14,0,6.29);ctx.fill();ctx.globalAlpha=1;}
-      if(pr.hp<pr.maxHp&&pr.hp<1e8){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(sx-16,sy-58,32,4);ctx.fillStyle='#ffd27b';ctx.fillRect(sx-16,sy-58,32*Math.max(0,pr.hp/pr.maxHp),4);}
-      // interact ring
-      if(G.interactTarget&&G.interactTarget.ref===pr){ctx.strokeStyle='rgba(95,242,255,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(sx,sy,24,11,0,0,6.29);ctx.stroke();}
-    }});
+    draws.push({s:pr.x+pr.y,k:0,ref:pr});
   }
   for(const b of G.buildings){
     if(b.kind==='floor')continue;
     if(b.x<x0-2||b.x>x1+2||b.y<y0-3||b.y>y1+3)continue;
-    draws.push({s:b.x+b.y+0.01,f:()=>{const [sx,sy]=w2s(b.x,b.y);drawBuildingShape(ctx,b,sx,sy,t);
-      if(G.interactTarget&&G.interactTarget.ref===b){ctx.strokeStyle='rgba(93,255,160,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(sx,sy,28,13,0,0,6.29);ctx.stroke();}
-      if(b.hp<b.maxHp){/* bar drawn in shape for walls; generic: */ }
-    }});
+    draws.push({s:b.x+b.y+0.01,k:1,ref:b});
   }
   for(const k of G.pickups){
     if(k.x<x0-1||k.x>x1+1||k.y<y0-1||k.y>y1+1)continue;
-    draws.push({s:k.x+k.y+0.02,f:()=>{
-      const [sx,sy]=w2s(k.x,k.y-0.15+Math.sin(t*4+k.x)*0.06);
-      ctx.font='17px serif';ctx.textAlign='center';
-      ctx.shadowColor='rgba(95,242,255,.8)';ctx.shadowBlur=6;
-      ctx.fillText(ITEMS[k.id]?.icon||'•',sx,sy);ctx.shadowBlur=0;
-      if(k.n>1){ctx.fillStyle='#fff';ctx.font='bold 10px sans-serif';ctx.fillText('×'+k.n,sx+10,sy);}
-    }});
+    draws.push({s:k.x+k.y+0.02,k:2,ref:k});
   }
   for(const c of G.creatures){
     if(c.dead)continue;
-    draws.push({s:c.x+c.y+0.03,f:()=>{const [sx,sy]=w2s(c.x,c.y);drawCreature(ctx,sx,sy,c,t);}});
+    draws.push({s:c.x+c.y+0.03,k:3,ref:c});
   }
   // player
-  draws.push({s:p.x+p.y+0.04,f:()=>{
-    if(G.over)return;
-    const [sx,sy]=w2s(p.x,p.y);
-    const w=weapon();
-    drawPlayerShape(ctx,sx,sy,{face:p.face,walkPh:p.walkPh,moving:p.moving,dash:p.dashT>0?1:0,swingT:Math.max(0,p.swingT),gun:!!w.ranged,aimLocal:p.aimLocal});
-    if(p.hurtT>0){ctx.fillStyle=`rgba(255,60,80,${p.hurtT})`;ctx.beginPath();ctx.arc(sx,sy-24,16,0,6.29);ctx.fill();}
-    // aim indicator
-    // aim indicator (project world aim dir into screen space)
-    {const [ax2,ay2]=w2s(p.x+Math.cos(p.aim)*1.6,p.y+Math.sin(p.aim)*1.6);
-    ctx.strokeStyle='rgba(95,242,255,.25)';ctx.lineWidth=1.5;
-    ctx.beginPath();ctx.moveTo(sx,sy-30);ctx.lineTo(ax2,ay2-30);ctx.stroke();}
-  }});
+  draws.push({s:p.x+p.y+0.04,k:4,ref:null});
   // projectiles on top
   for(const pr of G.projs){
-    draws.push({s:pr.x+pr.y+0.05,f:()=>{
-      const [sx,sy]=w2s(pr.x,pr.y);
-      const c=pr.kind==='glob'?'#c07bff':'#5ff2ff';
-      ctx.fillStyle=c;ctx.shadowColor=c;ctx.shadowBlur=12;
-      ctx.beginPath();ctx.arc(sx,sy,pr.kind==='glob'?5:3.5,0,6.29);ctx.fill();
-      ctx.shadowBlur=0;ctx.strokeStyle=c;ctx.globalAlpha=.5;ctx.lineWidth=2;
-      ctx.beginPath();ctx.moveTo(sx-pr.vx*0.05,sy-pr.vy*0.05);ctx.lineTo(sx,sy);ctx.stroke();ctx.globalAlpha=1;
-    }});
+    draws.push({s:pr.x+pr.y+0.05,k:5,ref:pr});
   }
   draws.sort((a,b)=>a.s-b.s);
-  for(const d of draws)d.f();
+  for(const d of draws){
+    const o=d.ref;
+    if(d.k===0){
+      const [sx,sy]=w2s(o.x,o.y);drawPropCached(ctx,o,sx,sy,t);
+      if(o.hitFlash>0){ctx.globalAlpha=Math.min(1,o.hitFlash*4);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(sx,sy-16,14,0,6.29);ctx.fill();ctx.globalAlpha=1;}
+      if(o.hp<o.maxHp&&o.hp<1e8){ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(sx-16,sy-58,32,4);ctx.fillStyle='#ffd27b';ctx.fillRect(sx-16,sy-58,32*Math.max(0,o.hp/o.maxHp),4);}
+      // interact ring
+      if(G.interactTarget&&G.interactTarget.ref===o){ctx.strokeStyle='rgba(95,242,255,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(sx,sy,24,11,0,0,6.29);ctx.stroke();}
+    }else if(d.k===1){
+      const [sx,sy]=w2s(o.x,o.y);drawBuildingShape(ctx,o,sx,sy,t);
+      if(G.interactTarget&&G.interactTarget.ref===o){ctx.strokeStyle='rgba(93,255,160,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(sx,sy,28,13,0,0,6.29);ctx.stroke();}
+    }else if(d.k===2){
+      const [sx,sy]=w2s(o.x,o.y-0.15+Math.sin(t*4+o.x)*0.06);
+      // cached icon blit (pre-rendered glow) instead of per-frame shadowed text
+      const ic=itemIcon(o.id,ITEMS[o.id]?.icon);
+      ctx.drawImage(ic,sx-13,sy-25,26,26);
+      if(o.n>1){ctx.fillStyle='#fff';ctx.font='bold 10px sans-serif';ctx.textAlign='center';ctx.fillText('×'+o.n,sx+10,sy-4);}
+    }else if(d.k===3){
+      const [sx,sy]=w2s(o.x,o.y);drawCreature(ctx,sx,sy,o,t);
+    }else if(d.k===4){
+      if(G.over)continue;
+      const [sx,sy]=w2s(p.x,p.y);
+      const w=weapon();
+      drawPlayerShape(ctx,sx,sy,{face:p.face,walkPh:p.walkPh,moving:p.moving,dash:p.dashT>0?1:0,swingT:Math.max(0,p.swingT),gun:!!w.ranged,aimLocal:p.aimLocal});
+      if(p.hurtT>0){ctx.fillStyle=`rgba(255,60,80,${p.hurtT})`;ctx.beginPath();ctx.arc(sx,sy-24,16,0,6.29);ctx.fill();}
+      // aim indicator (project world aim dir into screen space)
+      {const [ax2,ay2]=w2s(p.x+Math.cos(p.aim)*1.6,p.y+Math.sin(p.aim)*1.6);
+      ctx.strokeStyle='rgba(95,242,255,.25)';ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(sx,sy-30);ctx.lineTo(ax2,ay2-30);ctx.stroke();}
+    }else{
+      const [sx,sy]=w2s(o.x,o.y);
+      const c=o.kind==='glob'?'#c07bff':'#5ff2ff';
+      ctx.fillStyle=c;ctx.shadowColor=c;ctx.shadowBlur=12;
+      ctx.beginPath();ctx.arc(sx,sy,o.kind==='glob'?5:3.5,0,6.29);ctx.fill();
+      ctx.shadowBlur=0;ctx.strokeStyle=c;ctx.globalAlpha=.5;ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(sx-o.vx*0.05,sy-o.vy*0.05);ctx.lineTo(sx,sy);ctx.stroke();ctx.globalAlpha=1;
+    }
+  }
   // ghost
   if(G.buildGhost){
     const gx=Math.floor(G.mouse.wx)+0.5,gy=Math.floor(G.mouse.wy)+0.5;
@@ -2281,19 +2322,23 @@ function render(t){
     ctx.fillStyle=f.c;ctx.fillText(f.txt,sx,sy);
   }
   ctx.globalAlpha=1;
-  // ---- lighting ----
+  // ---- lighting (lights computed at half-res, GPU-upscaled; math matches direct) ----
   // night darken
   const dark=1-ll;
   if(dark>0.03){
     ctx.fillStyle=`rgba(6,10,30,${dark*0.55})`;ctx.fillRect(0,0,VW,VH);
-    // lights punch holes
-    ctx.save();ctx.globalCompositeOperation='lighter';
+    // lights punch holes: rendered into a half-res buffer, then added back.
+    // The buffer holds lights ONLY (transparent elsewhere) so its alpha can
+    // never occlude the dimmed scene underneath during the additive blit.
+    lctx.setTransform(lightCv.width/VW,0,0,lightCv.height/VH,0,0);
+    lctx.clearRect(0,0,VW,VH);
+    lctx.globalCompositeOperation='lighter';
     const addLight=(wx,wy,r,inten,c)=>{
       const [sx,sy]=w2s(wx,wy-0.8);
       if(sx<-r||sy<-r||sx>VW+r||sy>VH+r)return;
-      const g2=ctx.createRadialGradient(sx,sy,4,sx,sy,r);
+      const g2=lctx.createRadialGradient(sx,sy,4,sx,sy,r);
       g2.addColorStop(0,c||`rgba(255,190,110,${0.5*inten})`);g2.addColorStop(1,'rgba(0,0,0,0)');
-      ctx.fillStyle=g2;ctx.beginPath();ctx.arc(sx,sy,r,0,6.29);ctx.fill();
+      lctx.fillStyle=g2;lctx.beginPath();lctx.arc(sx,sy,r,0,6.29);lctx.fill();
     };
     for(const b of G.buildings){
       if(b.kind==='campfire')addLight(b.x,b.y,150+Math.sin(t*9)*12,1);
@@ -2303,16 +2348,16 @@ function render(t){
       if(b.kind==='turret')addLight(b.x,b.y,60,0.5,'rgba(255,110,120,.4)');
     }
     // player visor lamp
-    {const [sx,sy]=w2s(p.x,p.y-1);const g2=ctx.createRadialGradient(sx,sy,4,sx,sy,170);
+    {const [sx,sy]=w2s(p.x,p.y-1);const g2=lctx.createRadialGradient(sx,sy,4,sx,sy,170);
       g2.addColorStop(0,'rgba(160,220,255,.28)');g2.addColorStop(1,'rgba(0,0,0,0)');
-      ctx.fillStyle=g2;ctx.beginPath();ctx.arc(sx,sy,170,0,6.29);ctx.fill();}
+      lctx.fillStyle=g2;lctx.beginPath();lctx.arc(sx,sy,170,0,6.29);lctx.fill();}
+    ctx.save();ctx.globalCompositeOperation='lighter';
+    ctx.drawImage(lightCv,0,0,VW,VH);
     ctx.restore();
   }
   // biome fog tint at edges? subtle spore fog
   if(!night){
-    const fg=ctx.createLinearGradient(0,VH*0.7,0,VH);
-    fg.addColorStop(0,'rgba(60,180,160,0)');fg.addColorStop(1,'rgba(60,180,160,.08)');
-    ctx.fillStyle=fg;ctx.fillRect(0,0,VW,VH);
+    ctx.fillStyle=fogGrad;ctx.fillRect(0,0,VW,VH);
   }
   // crosshair follows mouse
   const ch=$('crosshair');
@@ -2354,12 +2399,12 @@ function drawTileFast(ti,x,y,sx,sy,t){
     ctx.beginPath();ctx.moveTo(sx-TW/2+4,sy);ctx.lineTo(sx,sy+TH/2-3);ctx.stroke();}
 }
 // minimap
-let miniT=0,miniImg=null,miniBase=null;
+let miniT=0,miniImg=null,miniBase=null,miniTmp=null;
 function drawMini(){
   miniT--;
   const S=world.size;
   if(miniT<=0){
-    miniT=30;
+    miniT=90;
     const w=144,h=144;
     if(!miniImg)miniImg=mg.createImageData(w,h);
     for(let j=0;j<h;j++)for(let i=0;i<w;i++){
@@ -2371,10 +2416,10 @@ function drawMini(){
       else if(ti===6){r=74;g2=43;b=53;}else if(ti===7){r=58;g2=44;b=102;}else{r=54;g2=64;b=90;}
       const k=(j*w+i)*4;miniImg.data[k]=r;miniImg.data[k+1]=g2;miniImg.data[k+2]=b;miniImg.data[k+3]=255;
     }
-    const tmp=document.createElement('canvas');tmp.width=144;tmp.height=144;
-    tmp.getContext('2d').putImageData(miniImg,0,0);
+    if(!miniTmp){miniTmp=document.createElement('canvas');miniTmp.width=144;miniTmp.height=144;}
+    miniTmp.getContext('2d').putImageData(miniImg,0,0);
     if(!miniBase){miniBase=document.createElement('canvas');miniBase.width=344;miniBase.height=344;}
-    const mb=miniBase.getContext('2d');mb.imageSmoothingEnabled=false;mb.clearRect(0,0,344,344);mb.drawImage(tmp,0,0,344,344);
+    const mb=miniBase.getContext('2d');mb.imageSmoothingEnabled=false;mb.clearRect(0,0,344,344);mb.drawImage(miniTmp,0,0,344,344);
   }
   if(miniBase)mg.drawImage(miniBase,0,0);
   const sc=344/world.size;
