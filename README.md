@@ -1,14 +1,17 @@
-# Ben's Arcade — Game Launcher HTML
+# Ben's Homepage — Games & Browser Tools
 
-A growing personal collection of browser games originally created with Perchance's AI game coder. This repository provides a single, shareable arcade website where friends can browse and play the games without installing anything.
+A personal browser-based hub for games, applications and future tools. Ben's Arcade is the dedicated game section, with a growing collection of browser games originally created with Perchance's AI game coder. Friends can browse and play without installing anything.
 
-**Play online:** https://ben0kay.github.io/Game-Launcher-HTML/
+**Homepage:** https://ben0kay.github.io/Game-Launcher-HTML/
+
+**Games:** https://ben0kay.github.io/Game-Launcher-HTML/arcade.html
 
 ## Repository structure
 
 | File | Purpose |
 | --- | --- |
-| `index.html` | Master arcade launcher: game cards, search, categories, favourites, direct play and optional embedded/fullscreen player. |
+| `index.html` | Main homepage and navigation hub. Add future section links here. |
+| `arcade.html` | Ben's Arcade: game cards, search, categories, favourites, direct play and optional embedded/fullscreen player. |
 | `games/demonstar-offline.html` | **Ben's DemonStar** — A neon arcade space shooter with missions, bosses and permanent hangar upgrades. |
 | `games/bens-word-mojo-gold-offline.html` | **Ben's Word Mojo Gold** — Build crosswords, chase target scores and crack bonus anagrams. |
 | `games/nexus-command-offline.html` | **Nexus Command** — Deploy sci-fi armies and watch massive real-time battles unfold. Campaign missions, unit unlocks and sandbox battles. |
@@ -23,9 +26,13 @@ Each game is a separate HTML file containing its own gameplay code, interface an
 ## Adding a game
 
 1. Add the new game HTML file to the `games/` folder.
-2. Register it in the `GAMES` array inside `index.html` using a unique stable ID, title, category, description, relative `games/filename.html` path and cover theme (or optional screenshot path).
+2. Register it in the `GAMES` array inside `arcade.html` using a unique stable ID, title, category, description, relative `games/filename.html` path and cover theme (or optional screenshot path).
 3. Keep the filename and link consistent, and verify the game loads directly and from the launcher.
 4. Commit to `main`. GitHub Pages publishes from the root of this branch automatically.
+
+## Adding another section
+
+Create a standalone page (or a dedicated subfolder for a larger application), then link to it from the homepage's `.sections` grid. Include a Home link using the correct relative path. Do not put non-game tools in the arcade catalogue. Keep all existing game URLs and storage keys stable.
 
 ## Guidance for future AI contributors
 
@@ -45,6 +52,6 @@ Each game is a separate HTML file containing its own gameplay code, interface an
 
 ## Running and sharing
 
-Open `index.html` locally with the game HTML files in the adjacent `games/` folder, or use the GitHub Pages link above. Local browser restrictions may affect storage or embedding; direct play is available as a fallback. The public website is the preferred way to share the collection: the same URL continues to work as new games are added.
+Open `index.html` locally for the homepage, then choose Games, or open `arcade.html` directly with the game HTML files in the adjacent `games/` folder. The GitHub Pages links above provide the hosted versions. Local browser restrictions may affect storage or embedding; direct play is available as a fallback. The public website is the preferred way to share the collection: the same URL continues to work as new games are added.
 
 GitHub Pages configuration: **Deploy from a branch → main → / (root)**. Check the repository's Actions tab for deployment status.
