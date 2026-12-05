@@ -8,7 +8,10 @@
 <style>
 :root{--bg:#0a0e18;--panel:#131c2b;--line:#29374b;--text:#eef3fc;--muted:#a6b4ca;--accent:#9ce9d4}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% 0,#202e46,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,a{font:inherit}button{cursor:pointer}a{color:inherit}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}[hidden]{display:none!important}
-.shell{max-width:1150px;margin:auto;padding:0 clamp(18px,5vw,58px) 36px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px 0;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.05em}.mark{width:39px;height:39px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(140deg,#9ce9d4,#7897f0);color:#10212c;font-size:21px}.small{font-size:12px;color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;color:var(--accent)}.hero{margin:30px 0 34px;padding:clamp(25px,5vw,51px);border:1px solid #34465f;border-radius:22px;background:linear-gradient(110deg,#18283b,#20334a 70%,#293d56);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;inset:0 0 0 65%;background:repeating-linear-gradient(135deg,transparent 0 24px,#9ce9d414 25px 26px,transparent 27px 52px);mask-image:linear-gradient(90deg,transparent,#000);pointer-events:none}h1{font-size:clamp(38px,6vw,67px);letter-spacing:-.045em;line-height:1.05;margin:12px 0}p{margin:0;color:var(--muted)}.hero p{max-width:510px}.stats{margin-top:22px;color:#c5d6e7;font-size:13px}.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}h2{font-size:23px;margin:0}.controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:13px}.search{flex:1;min-width:180px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px 14px}.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.chip{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 15px}.chip[aria-pressed="true"]{background:#233d43;color:#dcfff4;border-color:#639b94}.chip:hover{color:white}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:20px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .18s,border-color .18s}.card:hover{transform:translateY(-3px);border-color:#63758a}.cover{position:relative;height:205px;overflow:hidden;display:grid;place-items:center;isolation:isolate}.cover svg{position:absolute;width:100%;height:100%;inset:0}.cover.space{background:radial-gradient(ellipse at 55% 30%,#25376e,#100f2b 55%,#050914)}.cover.word{background:radial-gradient(ellipse at 50% 20%,#7253a3,#292050 55%,#141a38)}.cover.battle{background:#172b30}.cover.castle,.cover.mech,.cover.fortress,.cover.planet,.cover.stellar{background:#172637}.cover.embervale{background:#1c3e37}.cover.fractured{background:#122d42}.cover.generic{background:linear-gradient(145deg,#263d54,#15202f)}.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.fav{position:absolute;top:11px;right:11px;z-index:2;background:#0a1426e8;border:1px solid #ffffff30;border-radius:10px;width:41px;height:41px;color:#ffdc83;font-size:23px}.fav:hover{background:#28334b}.body{padding:20px;display:flex;flex-direction:column;gap:8px;flex:1}.tag{color:var(--accent);text-transform:uppercase;letter-spacing:.12em;font-weight:800;font-size:10px}.body h3{font-size:22px;line-height:1.25;margin:0;overflow-wrap:anywhere}.body p{font-size:14px;flex:1;overflow-wrap:anywhere}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;border:1px solid #3a4c64;background:#202d41;color:var(--text);font-weight:650;border-radius:10px;padding:10px 14px}.btn:hover{background:#314561}.play{flex:1;background:var(--accent);color:#0e2728;border-color:var(--accent)}.play:hover{background:#c0f6e8}.empty{border:1px dashed #40536c;border-radius:16px;padding:34px;text-align:center}.foot{margin-top:35px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:12px}.player{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:#070b13;min-height:0}.playerbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}.playerbar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.player-actions{display:flex;gap:8px;flex-wrap:wrap}.player iframe{flex:1;min-height:0;width:100%;border:0;background:#070b13}.hint{padding:6px 15px;font-size:12px;color:var(--muted);background:#101827}.player:fullscreen{width:100%;height:100%}.game-icon{font-size:65px}@media(max-width:600px){.top,.playerbar{flex-wrap:wrap}.hero{margin:22px 0}.cover{height:185px}.playerbar .btn{padding:7px 10px}.playerbar strong{width:100%}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.shell{max-width:1150px;margin:auto;padding:0 clamp(18px,5vw,58px) 36px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px 0;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.05em}.mark{width:39px;height:39px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(140deg,#9ce9d4,#7897f0);color:#10212c;font-size:21px}.small{font-size:12px;color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;color:var(--accent)}.hero{margin:30px 0 34px;padding:clamp(25px,5vw,51px);border:1px solid #34465f;border-radius:22px;background:linear-gradient(110deg,#18283b,#20334a 70%,#293d56);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;inset:0 0 0 65%;background:repeating-linear-gradient(135deg,transparent 0 24px,#9ce9d414 25px 26px,transparent 27px 52px);mask-image:linear-gradient(90deg,transparent,#000);pointer-events:none}h1{font-size:clamp(38px,6vw,67px);letter-spacing:-.045em;line-height:1.05;margin:12px 0}p{margin:0;color:var(--muted)}.hero p{max-width:510px}.stats{margin-top:22px;color:#c5d6e7;font-size:13px}.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}h2{font-size:23px;margin:0}.controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:13px}.search{flex:1;min-width:180px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px 14px}.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.chip{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 15px}.chip[aria-pressed="true"]{background:#233d43;color:#dcfff4;border-color:#639b94}.chip:hover{color:white}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:20px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .18s,border-color .18s}.card:hover{transform:translateY(-3px);border-color:#63758a}.cover{position:relative;height:205px;overflow:hidden;display:grid;place-items:center;isolation:isolate}.cover svg{position:absolute;width:100%;height:100%;inset:0}.cover.space{background:radial-gradient(ellipse at 55% 30%,#25376e,#100f2b 55%,#050914)}.cover.word{background:radial-gradient(ellipse at 50% 20%,#7253a3,#292050 55%,#141a38)}.cover.battle{background:#172b30}.cover.castle,.cover.mech,.cover.fortress,.cover.planet,.cover.stellar{background:#172637}.cover.embervale{background:#1c3e37}.cover.fractured{background:#122d42}.cover.forge{background:#0b243c}.cover.generic{background:linear-gradient(145deg,#263d54,#15202f)}.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.fav{position:absolute;top:11px;right:11px;z-index:2;background:#0a1426e8;border:1px solid #ffffff30;border-radius:10px;width:41px;height:41px;color:#ffdc83;font-size:23px}.fav:hover{background:#28334b}.body{padding:20px;display:flex;flex-direction:column;gap:8px;flex:1}.tag{color:var(--accent);text-transform:uppercase;letter-spacing:.12em;font-weight:800;font-size:10px}.body h3{font-size:22px;line-height:1.25;margin:0;overflow-wrap:anywhere}.body p{font-size:14px;flex:1;overflow-wrap:anywhere}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;border:1px solid #3a4c64;background:#202d41;color:var(--text);font-weight:650;border-radius:10px;padding:10px 14px}.btn:hover{background:#314561}.play{flex:1;background:var(--accent);color:#0e2728;border-color:var(--accent)}.play:hover{background:#c0f6e8}.empty{border:1px dashed #40536c;border-radius:16px;padding:34px;text-align:center}.foot{margin-top:35px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:12px}.player{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:#070b13;min-height:0}.playerbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}.playerbar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.player-actions{display:flex;gap:8px;flex-wrap:wrap}.player iframe{flex:1;min-height:0;width:100%;border:0;background:#070b13}.hint{padding:6px 15px;font-size:12px;color:var(--muted);background:#101827}.player:fullscreen{width:100%;height:100%}.game-icon{font-size:65px}@media(max-width:600px){.top,.playerbar{flex-wrap:wrap}.hero{margin:22px 0}.cover{height:185px}.playerbar .btn{padding:7px 10px}.playerbar strong{width:100%}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.dev-details{border-top:1px solid var(--line);margin-top:8px;padding-top:12px;display:grid;gap:9px}.dev-details .btn{font-size:12px;padding:7px 10px}.dev-entry{display:grid;gap:6px}.dev-password{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dev-password code{font-size:12px;overflow-wrap:anywhere;min-width:0;flex:1}.dev-details a{overflow-wrap:anywhere}
+.controls select{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-width:100%}.controls select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.meta-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.updated-badge{font-size:10px;font-weight:750;border:1px solid #47766f;background:#203b3b;color:#b6f4df;border-radius:5px;padding:2px 6px}.last-played{font-size:12px;color:var(--muted)}.grid.compact{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}.grid.compact .cover{height:112px}.grid.compact .body{padding:13px;gap:5px}.grid.compact .body h3{font-size:17px}.grid.compact .body>p{display:none}.grid.compact .actions{margin-top:6px;gap:5px}.grid.compact .actions .btn{padding:7px 8px;font-size:12px}.grid.compact .fav{width:32px;height:32px;font-size:18px;top:8px;right:8px}.info-dialog{width:min(680px,calc(100% - 28px));max-height:90vh;overflow:auto;padding:0;color:var(--text);background:var(--panel);border:1px solid #40536c;border-radius:18px;box-shadow:0 20px 80px #0008}.info-dialog::backdrop{background:#050911c9}.info-dialog .cover{height:230px}.info-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line)}.info-body{padding:24px;display:grid;gap:14px}.info-body h2{font-size:28px;line-height:1.2}.info-body h3{font-size:18px;margin:0}.info-body p{line-height:1.7}.info-body ul{margin:0;padding-left:22px;color:var(--muted)}.info-body .actions{margin-top:0}.info-content{display:grid;gap:8px}@media(max-width:600px){.info-dialog .cover{height:160px}.info-body{padding:17px}.controls select{flex:1}.grid.compact{grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}}
+.info-dialog{width:min(780px,calc(100% - 28px))}.info-head{position:sticky;top:0;z-index:4;background:var(--panel)}.info-body{gap:16px}.info-body #info-summary{font-size:15px;max-width:68ch}.info-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:2px 0 6px}.info-stat{display:flex;flex-direction:column;gap:2px;background:#101a29;border:1px solid var(--line);border-radius:10px;padding:12px 9px;text-align:center}.info-stat strong{font-size:25px;line-height:1.15;color:var(--accent);font-variant-numeric:tabular-nums}.info-stat span{font-size:11px;color:var(--muted)}.info-content{gap:14px;padding-top:12px;border-top:1px solid var(--line)}.info-body .info-content>h3{font-size:21px}.info-groups{display:grid;gap:12px}.info-group{background:#101927;border:1px solid var(--line);border-radius:12px;padding:17px 18px}.info-group h4{font-size:16px;line-height:1.35;color:var(--accent);margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line);letter-spacing:.01em}.info-body .info-group ul{display:grid;gap:12px;padding-left:18px;line-height:1.6;font-size:14px}.info-group li::marker{color:#78b9aa}.info-group li strong{display:block;color:var(--text);font-size:14px;font-weight:700;line-height:1.45;margin-bottom:2px}.info-group li span{display:block;color:var(--muted)}.info-body .info-group ul>li+li{padding-top:10px;border-top:1px solid #29374b80}@media(max-width:600px){.info-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.info-stat strong{font-size:22px}.info-group{padding:13px}.info-body .info-group ul{font-size:13px;gap:10px}}
 </style>
 </head>
 <body>
@@ -16,13 +19,14 @@
 <header class="top"><div class="brand"><span class="mark" aria-hidden="true">✦</span><div>BEN'S ARCADE<div class="small" style="font-weight:400;letter-spacing:0">Personal game collection</div></div></div><nav aria-label="Main navigation" style="display:flex;align-items:center;gap:8px"><a class="btn" href="index.html">← Home</a><span class="small" aria-current="page">Games</span></nav></header>
 <section class="hero"><div class="eyebrow">The game collection</div><h1>Choose your adventure.</h1><p>A growing collection of browser games. From fast-paced action to classic word puzzles, pick a game and jump straight in.</p><div class="stats" id="stats"></div></section>
 <div class="heading"><h2>All games</h2><span class="small" id="count" aria-live="polite"></span></div>
-<div class="controls"><input class="search" id="search" type="search" placeholder="Search games..." aria-label="Search games"></div>
+<div class="controls"><input class="search" id="search" type="search" placeholder="Search games..." aria-label="Search games"><select id="sort" aria-label="Sort games"><option value="default">Sort: Default</option><option value="az">Title: A–Z</option><option value="za">Title: Z–A</option><option value="updated">Recently updated</option><option value="oldest">Oldest updated</option><option value="played">Last played</option></select><button class="btn" id="view-toggle" type="button" aria-pressed="false">Compact view</button><button class="btn" id="developer-toggle" type="button" aria-pressed="false">Developer mode: Off</button></div><p class="small" id="developer-note" hidden>Perchance development details are public. Project matches are inferred; missing passwords are not confirmed account saves.</p>
 <div class="filters" id="filters" aria-label="Filter games"></div>
 <div class="grid" id="grid"></div>
 <div class="empty" id="empty" hidden><strong>No matching games</strong><p>Try a different search or category.</p><button class="btn" id="reset" style="margin-top:15px">Clear filters</button></div>
-<noscript><p>JavaScript is required for the library. Open the games directly:</p><p><a href="games/demonstar-offline.html">Ben's DemonStar</a> · <a href="games/bens-word-mojo-gold-offline.html">Ben's Word Mojo Gold</a> · <a href="games/nexus-command-offline.html">Nexus Command</a> · <a href="games/castle-wars-kingdoms-rise.html">Castle Wars: Kingdoms Rise</a> · <a href="games/dark-signal-rogue-sector-offline.html">Dark Signal: Rogue Sector</a> · <a href="games/neon-bastion-offline.html">Neon Bastion</a> · <a href="games/planetfall-offline.html">Planetfall</a> · <a href="games/stellar-bastion-offline.html">Stellar Bastion</a> · <a href="games/embervale-offline.html">Embervale</a> · <a href="games/fractured-horizons-offline.html">Fractured Horizons</a></p></noscript>
-<footer class="foot"><span>BEN'S ARCADE • Game launcher v1.3</span><span>Play locally or host online · Play opens each game in its own tab</span></footer>
+<noscript><p>JavaScript is required for the library. Open the games directly:</p><p><a href="games/demonstar-offline.html">Ben's DemonStar</a> · <a href="games/bens-word-mojo-gold-offline.html">Ben's Word Mojo Gold</a> · <a href="games/nexus-command-offline.html">Nexus Command</a> · <a href="games/castle-wars-kingdoms-rise.html">Castle Wars: Kingdoms Rise</a> · <a href="games/dark-signal-rogue-sector-offline.html">Dark Signal: Rogue Sector</a> · <a href="games/neon-bastion-offline.html">Neon Bastion</a> · <a href="games/planetfall-offline.html">Planetfall</a> · <a href="games/stellar-bastion-offline.html">Stellar Bastion</a> · <a href="games/embervale-offline.html">Embervale</a> · <a href="games/fractured-horizons-offline.html">Fractured Horizons</a> · <a href="games/stellar-forge-offline.html">Stellar Forge</a></p></noscript>
+<footer class="foot"><span>BEN'S ARCADE • Game launcher v1.6</span><span>Play locally or host online · Play opens each game in its own tab</span></footer>
 </main>
+<dialog class="info-dialog" id="game-info" aria-labelledby="info-title"><div class="info-head"><span class="eyebrow">Game information</span><button class="btn" id="info-close" type="button" autofocus>Close ✕</button></div><div id="info-art" class="cover" aria-hidden="true"></div><div class="info-body"><span class="tag" id="info-category"></span><h2 id="info-title"></h2><div class="meta-line" id="info-meta"></div><h3>Overview</h3><p id="info-summary"></p><div class="info-stats" id="info-stats" hidden></div><section class="info-content" id="info-contents" hidden><h3>Game contents</h3><div class="info-groups" id="info-list"></div></section><div class="actions"><a class="btn play" id="info-play" target="_blank" rel="noopener">▶ Play game</a></div></div></dialog>
 <section class="player" id="player" aria-label="Game player" hidden>
 <div class="playerbar"><button class="btn" id="back">← Library</button><strong id="playing"></strong><div class="player-actions"><a class="btn" id="direct" target="_blank" rel="noopener">Open separately ↗</a><button class="btn" id="fullscreen">Fullscreen</button></div></div>
 <div class="hint" id="hint">If the game does not load or save correctly inside the launcher, use Open separately. Returning to the library closes the active game.</div>
@@ -39,7 +43,10 @@ const GAMES = [
     "category": "Action",
     "description": "A neon arcade space shooter with missions, bosses and permanent hangar upgrades.",
     "file": "games/demonstar-offline.html",
-    "theme": "space"
+    "theme": "space",
+    "updatedAt": "2026-12-04T20:23:43Z",
+    "summary": "Fight through hostile waves and bosses in a neon arcade space shooter, completing missions and improving your spacecraft with permanent hangar upgrades between runs.",
+    "contents": []
   },
   {
     "id": "word-modo",
@@ -47,7 +54,10 @@ const GAMES = [
     "category": "Puzzle",
     "description": "Build crosswords, chase target scores and crack bonus anagrams.",
     "file": "games/bens-word-mojo-gold-offline.html",
-    "theme": "word"
+    "theme": "word",
+    "updatedAt": "2026-12-04T20:23:43Z",
+    "summary": "Arrange letters to build crosswords, work toward target scores and solve bonus anagrams. Each puzzle offers a chance to improve your score.",
+    "contents": []
   },
   {
     "id": "nexus-command",
@@ -55,7 +65,10 @@ const GAMES = [
     "category": "Strategy",
     "description": "Deploy sci-fi armies and watch massive real-time battles unfold. Campaign missions, unit unlocks and sandbox battles.",
     "file": "games/nexus-command-offline.html",
-    "theme": "battle"
+    "theme": "battle",
+    "updatedAt": "2026-12-04T20:23:43Z",
+    "summary": "Deploy sci-fi armies and watch large real-time battles unfold. Progress through campaign missions, unlock units and experiment with custom sandbox engagements.",
+    "contents": []
   },
   {
     "id": "castle-wars",
@@ -63,7 +76,87 @@ const GAMES = [
     "category": "Strategy",
     "description": "Build your kingdom, manage resources and play powerful cards to defeat a rival castle.",
     "file": "games/castle-wars-kingdoms-rise.html",
-    "theme": "castle"
+    "theme": "castle",
+    "updatedAt": "2026-12-04T20:23:43Z",
+    "summary": "Balance resources, develop your kingdom and use powerful cards to overcome a rival castle. Choose how to build and defend your realm.",
+    "contents": [
+      {
+        "title": "Gameplay & game modes",
+        "items": [
+          "Game modes — Single-player Hero's Quest against an AI warlord, with three difficulty settings (Squire, Knight and Warlord), plus local two-player shared-screen battles with open hands.",
+          "Victory conditions — Raise your castle to 100 or reduce your rival's castle to zero. Walls normally absorb incoming damage first; certain attacks bypass them entirely.",
+          "Turn-based card play — Manage a six-card hand, receive income at the start of your turn, then play one affordable card or discard one to draw a replacement. Some rare effects grant an extra turn.",
+          "Three resources — Bricks, weapons and crystals fund construction, military actions and magic. Builders, soldiers and mages generate their respective resources each turn.",
+          "Match customization — Name your warlords, select both civilizations, choose from eight banner colors and pick your battlefield before starting a match."
+        ]
+      },
+      {
+        "title": "Card catalogue",
+        "items": [
+          "109 unique cards — 40 Common, 34 Rare, 27 Epic and 8 Legendary cards, drawn from a weighted pool that includes civilization-exclusive cards.",
+          "Construction (18 cards) — Build and reinforce walls and castles using palisades, stone walls, guard towers, citadels, great bastions and the legendary Skykeep Crown.",
+          "Military (20 cards) — Launch militia, swordsmen, knights, cavalry, mercenaries and ranged attacks; recruit soldiers and garrison archers.",
+          "Siege (10 cards) — Use battering rams, ballistae, catapults, trebuchets, bombards, sappers and sabotage to breach defenses and damage the enemy kingdom.",
+          "Magic (22 cards) — Cast fireballs, lightning, frost, meteors, earthquakes, necromancy and dragon magic; heal your castle or manipulate turns with Chronomancy.",
+          "Economy (14 cards) — Harvest materials, recruit workers, develop trade and settlements, and grow income through cards such as Silk Road, Grand Academy and Golden Age.",
+          "Defense (13 cards) — Raise shield walls and iron gates, restore castle health, station archers, repair buildings and improve long-term protection.",
+          "Special (12 cards) — Steal resources, disrupt enemy production, assassinate defenders, spread plague or unleash powerful effects such as Miracle, Grand Tithe and Armageddon."
+        ]
+      },
+      {
+        "title": "Civilizations & factions",
+        "items": [
+          "Seven playable civilizations — Choose both your own and your rival's kingdom. Each has distinct castle architecture, starting bonuses, recurring benefits, building affinities and exclusive cards.",
+          "Iron Legion — Durable fortifications and recurring wall repairs. Exclusive cards: Ironclad Phalanx, Iron Siegery and Anvil of Kings.",
+          "Woodland Dominion — Powerful garrison archers, recurring archer recruitment and productive farms. Exclusive cards: Ancient Ents, Thornweald Call and Elderroot Keep.",
+          "Emerald Necropolis — Stronger troop assaults and additional soldiers over time. Five exclusive cards: Raise Skeletons, Soul Crypt, Grave Tide, Soul Harvest and Charnel Garden.",
+          "Sand Empire — Enhanced economy, recurring resource deliveries and stronger marketplaces. Exclusive cards: Sand Devil, Grand Bazaar and Sandstorm Veil.",
+          "Frostborn — Stronger ice magic, recurring crystal income and enhanced mage spires. Exclusive cards: Glacial Grasp, Winter's Veil and Glacier March.",
+          "Ember Forge — Stronger siege engines, recurring weapons income and improved foundries. Exclusive cards: Magma Surge, Forge Titan and Ash Vanguard.",
+          "Rosepetal Court — Improved castle restoration, stronger temples and recurring castle growth. Exclusive cards: Fairy Godmother, Unicorn Charge and Royal Grand Ball."
+        ]
+      },
+      {
+        "title": "Kingdom building & combat",
+        "items": [
+          "Living settlements — Eight building types: farmsteads, marketplaces, barracks, archery ranges, watchtowers, temples, mage spires and foundries. Maintain up to six active buildings per kingdom and upgrade them to level three.",
+          "Settlement warfare — Buildings have their own health and can be damaged or destroyed. Troops can raid economic buildings, siege can batter military defenses, and magic can damage sacred and arcane structures. Repair damaged buildings with appropriate cards.",
+          "Garrison combat — Station up to 12 archers to weaken incoming troop assaults. Ranged attacks and certain special cards can eliminate enemy archers."
+        ]
+      },
+      {
+        "title": "Battlefields & weather",
+        "items": [
+          "10 battlefields — Emerald Valley, Sunset Bastion, Frostfall Peaks, Ashen Volcano, Autumn Highlands, Stormbreaker Coast, Enchanted Forest, Forgotten Marsh, Ancient Desert and Floating Kingdoms.",
+          "Dynamic weather — Six conditions: clear skies, heavy rain, arcane storms, heatwaves, deep frost and thick fog. Weather changes every few rounds and affects spell damage, ranged combat, siege and resource production."
+        ]
+      },
+      {
+        "title": "Presentation & reference tools",
+        "items": [
+          "Animated kingdoms and battles — Castles visibly grow and crumble, settlements develop, villagers move, and cards trigger animated troops, siege projectiles, spells, weather effects and synthesized battle sounds.",
+          "Player reference tools — In-game instructions, a full card catalogue organized by school, civilization and rarity information, a battle log and end-of-match statistics."
+        ]
+      }
+    ],
+    "infoStats": [
+      {
+        "value": "109",
+        "label": "Cards"
+      },
+      {
+        "value": "7",
+        "label": "Civilizations"
+      },
+      {
+        "value": "10",
+        "label": "Battlefields"
+      },
+      {
+        "value": "8",
+        "label": "Building types"
+      }
+    ]
   },
   {
     "id": "dark-signal",
@@ -71,7 +164,10 @@ const GAMES = [
     "category": "Action",
     "description": "Pilot a combat mech across mysterious alien worlds, complete sector objectives, collect upgrades and defeat powerful bosses.",
     "file": "games/dark-signal-rogue-sector-offline.html",
-    "theme": "mech"
+    "theme": "mech",
+    "updatedAt": "2026-12-05T03:04:19Z",
+    "summary": "Pilot a combat mech through mysterious alien worlds, complete sector objectives and collect upgrades. Face powerful bosses along the way.",
+    "contents": []
   },
   {
     "id": "neon-bastion",
@@ -79,7 +175,10 @@ const GAMES = [
     "category": "Strategy",
     "description": "Build an industrial fortress, connect power and resources, and defend your CPU core against waves.",
     "file": "games/neon-bastion-offline.html",
-    "theme": "fortress"
+    "theme": "fortress",
+    "updatedAt": "2026-12-05T03:00:22Z",
+    "summary": "Construct an industrial fortress, connect power and resource systems and strengthen your defenses. Protect the central CPU core against incoming waves.",
+    "contents": []
   },
   {
     "id": "planetfall",
@@ -87,7 +186,10 @@ const GAMES = [
     "category": "Strategy",
     "description": "Command Terran forces against the Hive in large sci-fi invasion auto-battles across alien worlds.",
     "file": "games/planetfall-offline.html",
-    "theme": "planet"
+    "theme": "planet",
+    "updatedAt": "2026-12-04T20:23:43Z",
+    "summary": "Command Terran forces in a sci-fi invasion against the Hive. Deploy your armies and observe large-scale automated battles across alien worlds.",
+    "contents": []
   },
   {
     "id": "stellar-bastion",
@@ -95,7 +197,10 @@ const GAMES = [
     "category": "Strategy",
     "description": "Defend a space core with specialized towers, upgrades and tactical defenses against hostile fleets.",
     "file": "games/stellar-bastion-offline.html",
-    "theme": "stellar"
+    "theme": "stellar",
+    "updatedAt": "2026-12-04T20:23:43Z",
+    "summary": "Protect a space core against hostile fleets. Combine specialized towers, upgrades and tactical defenses to withstand incoming enemies.",
+    "contents": []
   },
   {
     "id": "embervale",
@@ -103,7 +208,10 @@ const GAMES = [
     "category": "Survival",
     "description": "Explore a pixel-art fantasy wilderness, gather supplies, craft gear and survive monsters after dark.",
     "file": "games/embervale-offline.html",
-    "theme": "embervale"
+    "theme": "embervale",
+    "updatedAt": "2026-12-05T06:34:54Z",
+    "summary": "Explore a procedural pixel-art fantasy wilderness, gather supplies and craft equipment to survive. Prepare for the monsters that emerge after dark.",
+    "contents": []
   },
   {
     "id": "fractured-horizons",
@@ -111,10 +219,98 @@ const GAMES = [
     "category": "Survival",
     "description": "Survive a crash on an alien world, gather resources, craft equipment and repair a distress beacon to call for rescue.",
     "file": "games/fractured-horizons-offline.html",
-    "theme": "fractured"
+    "theme": "fractured",
+    "updatedAt": "2026-12-05T06:34:54Z",
+    "summary": "Stranded on an alien world after a crash, gather resources, craft equipment and build to survive. Work toward repairing a distress beacon and calling for rescue.",
+    "contents": []
+  },
+  {
+    "id": "stellar-forge",
+    "title": "Stellar Forge",
+    "category": "Simulation",
+    "description": "Build an interplanetary idle empire: mine and refine resources, manage colonies and fleets, and launch science expeditions.",
+    "file": "games/stellar-forge-offline.html",
+    "theme": "forge",
+    "updatedAt": "2026-12-05T06:34:49Z",
+    "summary": "Build a persistent interplanetary empire by mining and refining materials, expanding colonies and managing fleets. Launch science expeditions and develop your economy over time.",
+    "contents": []
   }
 ];
+// Public owner-supplied Perchance credentials; never use personal account passwords here.
+const DEVELOPMENT = {
+  "neonstar": [
+    [
+      "ekf90lpzsv#edit:new",
+      "IPwuzTOSYbh1DWhBqM9M"
+    ]
+  ],
+  "word-modo": [
+    [
+      "eb0jixt0h9#edit",
+      "VozVJZ5v1QH9gqNfVZnv"
+    ]
+  ],
+  "nexus-command": [
+    [
+      "0gwznrrf4p#edit:new",
+      "PUv5T5wi7FqHXSNDkBvD"
+    ],
+    [
+      "z7h1vql7ub#edit:new",
+      "hPLavtbOWllAQkLEZEAH"
+    ]
+  ],
+  "castle-wars": [
+    [
+      "o7qitltagk#edit:new",
+      "uHR9bKyofhWTJ8eT4XKe"
+    ]
+  ],
+  "dark-signal": [
+    [
+      "knreq3azwr#edit",
+      "M23PRq7XH5bfDOPJSqIv"
+    ]
+  ],
+  "neon-bastion": [
+    [
+      "pjdi06heta#edit:new",
+      null
+    ]
+  ],
+  "planetfall": [
+    [
+      "uti01djigd#edit",
+      "IbMJZEwxUVYOyOVzSyT9"
+    ]
+  ],
+  "stellar-bastion": [
+    [
+      "bjq3fhz8vm#edit",
+      "75SpnYDueoCmqlZoTBvF"
+    ]
+  ],
+  "embervale": [
+    [
+      "xib42cr3jl#edit",
+      null
+    ]
+  ],
+  "fractured-horizons": [
+    [
+      "xbseisk58s#edit",
+      null
+    ]
+  ],
+  "stellar-forge": [
+    [
+      "mo8a9g9t2x#edit",
+      "BgX8apguC7wBGmPY20N0"
+    ]
+  ]
+};
 const ART = {
+forge: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="forgeGlow"><stop stop-color="#275e8a"/><stop offset="1" stop-color="#071426"/></radialGradient><linearGradient id="forgeWorld" x2="1" y2="1"><stop stop-color="#66c6d7"/><stop offset=".55" stop-color="#326b9a"/><stop offset="1" stop-color="#182b59"/></linearGradient></defs><rect width="480" height="240" fill="url(#forgeGlow)"/><g fill="#d3f5ff"><circle cx="39" cy="42" r="1.5"/><circle cx="105" cy="88" r="1"/><circle cx="176" cy="22" r="1.3"/><circle cx="288" cy="43" r="1"/><circle cx="410" cy="26" r="1.8"/><circle cx="447" cy="144" r="1.2"/><circle cx="82" cy="202" r="1.4"/></g><circle cx="239" cy="116" r="79" fill="url(#forgeWorld)" stroke="#93e3f1" stroke-opacity=".65" stroke-width="2"/><path d="M183 66l24 15 12 32-24 21-22-9 8-27M241 47l25 22-10 23 23 21-18 31-32-7-15 23M278 165l-21 20-23-10-18 16" stroke="#b8fff0" stroke-width="6" opacity=".35" fill="none"/><ellipse cx="239" cy="117" rx="150" ry="34" transform="rotate(-21 239 117)" fill="none" stroke="#6ee7ff" stroke-width="3" opacity=".8"/><ellipse cx="239" cy="117" rx="160" ry="40" transform="rotate(-21 239 117)" fill="none" stroke="#fbd58a" stroke-width="1.3" stroke-dasharray="5 9" opacity=".55"/><g transform="translate(374 66)" fill="#d4f5ff" stroke="#6ee7ff" stroke-width="2"><path d="M-39 0L-12-10 4-24 17-8 39 0 17 8 4 24-12 10Z" fill="#2d647d"/><path d="M-11 0H15" stroke="#ffdc86" stroke-width="4"/><circle r="5" fill="#a5faff"/></g><g transform="translate(112 174)"><path d="M0-22L22-12V12L0 22-22 12V-12Z" fill="#24455e" stroke="#9af3ff" stroke-width="2"/><circle r="10" fill="#ffcd6e"/><path d="M-33 0H-49M33 0H49M0-30V-43" stroke="#7ce5ff" stroke-width="3"/></g><circle cx="365" cy="177" r="24" fill="#c8895f" stroke="#f0c996" stroke-width="2"/><path d="M347 172l14-8 15 12-4 10-16-2Z" fill="#e7b382" opacity=".7"/></svg>',
 embervale: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="emberSky" x2="0" y2="1"><stop stop-color="#193e43"/><stop offset="1" stop-color="#718a58"/></linearGradient></defs><rect width="480" height="240" fill="url(#emberSky)"/><circle cx="371" cy="56" r="39" fill="#f0bc78" opacity=".8"/><path d="M0 139L69 80 126 145 220 69 313 147 403 86 480 153V240H0Z" fill="#304c47"/><path d="M0 187Q130 149 240 181T480 159V240H0Z" fill="#1b342f"/><g fill="#163d35"><path d="M35 198L58 119 82 198ZM91 202L115 103 142 202ZM341 190L366 108 391 190ZM393 198L422 120 449 198Z"/></g><g stroke="#ae8c58" stroke-width="2"><path d="M190 192V140L238 106 289 140V192Z" fill="#7c563b"/><path d="M182 143L238 99 297 143" fill="none" stroke="#d1b375" stroke-width="10"/><rect x="222" y="159" width="32" height="33" fill="#302e25"/><rect x="256" y="150" width="18" height="20" fill="#e9c77b"/></g><path d="M0 212Q120 195 244 214T480 204V240H0Z" fill="#263b2e"/><path d="M143 201l8-20 8 20 12 3-14 5-5 15-9-15-13-4z" fill="#efad57"/></svg>',
 fractured: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="fractSky" x2="0" y2="1"><stop stop-color="#081a38"/><stop offset="1" stop-color="#17606c"/></linearGradient></defs><rect width="480" height="240" fill="url(#fractSky)"/><g fill="#b9f9ff"><circle cx="50" cy="44" r="2"/><circle cx="123" cy="22" r="1.5"/><circle cx="247" cy="43" r="2"/><circle cx="447" cy="36" r="1.5"/></g><circle cx="353" cy="56" r="45" fill="#7bc7cc" opacity=".45"/><circle cx="353" cy="56" r="34" fill="#284a7a"/><path d="M0 165L83 109 156 147 231 95 323 144 401 115 480 164V240H0Z" fill="#193949"/><path d="M0 201L75 171 142 197 235 162 331 200 412 171 480 187V240H0Z" fill="#0b2634"/><g stroke="#a6f7f9" stroke-width="3" fill="#35586d"><path d="M159 196l21-52 50-19 35 27 13 44Z"/><path d="M180 144l27 32 57-24"/><path d="M206 177l-4 19M244 168l18 28"/></g><path d="M232 127l17-32 10 32" fill="#e4af76"/><path d="M338 176V79" stroke="#6af5f2" stroke-width="5"/><circle cx="338" cy="77" r="11" fill="#91fbff"/><circle cx="338" cy="77" r="24" fill="none" stroke="#79eaff" stroke-width="2" opacity=".55"/><path d="M338 54V18M315 77h-18M361 77h18" stroke="#79eaff" opacity=".6" stroke-width="2"/></svg>',
 castle: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="480" height="240" fill="#34283e"/><circle cx="345" cy="55" r="34" fill="#d8b574" opacity=".8"/><path d="M0 160L75 108 152 167 250 117 350 155 480 112V240H0Z" fill="#514457"/><path d="M0 200Q120 160 240 200T480 190V240H0Z" fill="#242d37"/><g fill="#ac9174" stroke="#e8c89a" stroke-width="2"><path d="M136 181V92H150V78H165V92H180V78H195V92H207V181Z"/><path d="M273 181V92H287V78H302V92H317V78H332V92H344V181Z"/><path d="M202 181V119H218V108H235V119H250V108H267V119H279V181Z"/><path d="M224 181V156Q240 135 256 156V181Z" fill="#3e3242"/></g><path d="M171 78V42L207 52 171 64M309 78V42L345 52 309 64" fill="#e88f69" stroke="#eac08e" stroke-width="2"/></svg>',
@@ -128,14 +324,76 @@ space: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hid
 word: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="tile" x2="0" y2="1"><stop stop-color="#fff2b4"/><stop offset=".48" stop-color="#f7cc66"/><stop offset="1" stop-color="#c08a30"/></linearGradient><pattern id="board" width="48" height="48" patternUnits="userSpaceOnUse"><rect x="2" y="2" width="44" height="44" rx="5" fill="#8884d0" fill-opacity=".08" stroke="#bdb1e6" stroke-opacity=".13"/></pattern></defs><rect x="72" y="0" width="336" height="240" fill="url(#board)"/><g fill="#b77dec" opacity=".5"><rect x="122" y="50" width="44" height="44" rx="5"/><rect x="314" y="146" width="44" height="44" rx="5"/></g><g transform="translate(119 98)" font-family="Georgia,serif" font-weight="bold" font-size="28" text-anchor="middle" fill="#33224b"><g><rect x="0" width="46" height="46" rx="6" fill="url(#tile)" stroke="#fff2b4"/><text x="23" y="32">W</text></g><g transform="translate(48 0)"><rect width="46" height="46" rx="6" fill="url(#tile)" stroke="#fff2b4"/><text x="23" y="32">O</text></g><g transform="translate(96 0)"><rect width="46" height="46" rx="6" fill="url(#tile)" stroke="#fff2b4"/><text x="23" y="32">R</text></g><g transform="translate(144 0)"><rect width="46" height="46" rx="6" fill="url(#tile)" stroke="#fff2b4"/><text x="23" y="32">D</text></g><g transform="translate(192 0)"><rect width="46" height="46" rx="6" fill="url(#tile)" stroke="#fff2b4"/><text x="23" y="32">S</text></g><g transform="translate(48 -48)"><rect width="46" height="46" rx="6" fill="url(#tile)" stroke="#fff2b4"/><text x="23" y="32">M</text></g><g transform="translate(48 48)"><rect width="46" height="46" rx="6" fill="url(#tile)" stroke="#fff2b4"/><text x="23" y="32">J</text></g><g transform="translate(48 96)"><rect width="46" height="46" rx="6" fill="url(#tile)" stroke="#fff2b4"/><text x="23" y="32">O</text></g></g></svg>'
 };
 const $=id=>document.getElementById(id);
-let category="All",active=null,lastFocus=null;
+let category="All",active=null,lastFocus=null,developerMode=false;
+const devKey="bens-arcade-developer-mode-v1";
+try{developerMode=localStorage.getItem(devKey)==="true";}catch{}
 const key="bens-arcade-favourites-v1";
 let favourites=new Set();
 try { const saved=JSON.parse(localStorage.getItem(key)||"[]"); if(Array.isArray(saved)) favourites=new Set(saved.filter(x=>typeof x==="string")); } catch {}
+const prefKey="bens-arcade-library-preferences-v1", historyKey="bens-arcade-last-played-v1";
+const sortOptions=["default","az","za","updated","oldest","played"];
+let sortMode="default",compact=false,history={},infoGame=null,infoPlayed=false;
+try{const p=JSON.parse(localStorage.getItem(prefKey)||"{}");if(sortOptions.includes(p.sort))sortMode=p.sort;compact=p.compact===true;}catch{}
+function readHistory(){try{const h=JSON.parse(localStorage.getItem(historyKey)||"{}");if(h&&typeof h==="object"&&!Array.isArray(h))for(const g of GAMES){if(Number.isFinite(h[g.id])&&h[g.id]>0)history[g.id]=Math.max(history[g.id]||0,h[g.id]);}}catch{}}
+readHistory();
+function savePrefs(){try{localStorage.setItem(prefKey,JSON.stringify({sort:sortMode,compact}));}catch{}}
+function recordPlay(g){readHistory();history[g.id]=Date.now();try{localStorage.setItem(historyKey,JSON.stringify(history));}catch{}}
+function dateLabel(t){return new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric"}).format(t);}
+function lastPlayed(g){return history[g.id]?"Last played: "+dateLabel(history[g.id]):"Last played: not yet tracked";}
+function updateTime(g){return Date.parse(g.updatedAt)||0;}
+function recent(g){const age=Date.now()-updateTime(g);return updateTime(g)>0&&age>=0&&age<7*86400000;}
+function gameMeta(g,showDate=false){const row=el("div","meta-line");if(recent(g))row.append(el("span","updated-badge","Recently updated"));if(showDate&&updateTime(g))row.append(el("span","small","Updated: "+dateLabel(updateTime(g))));row.append(el("span","last-played",lastPlayed(g)));return row;}
+function compareGames(a,b){const title=a.title.localeCompare(b.title);switch(sortMode){case "az":return title;case "za":return -title;case "updated":return updateTime(b)-updateTime(a)||title;case "oldest":return (updateTime(a)||Infinity)-(updateTime(b)||Infinity)||title;case "played":return (history[b.id]||0)-(history[a.id]||0)||title;default:return 0;}}
+function refreshPlayed(g){const node=document.querySelector('[data-played-id="'+g.id+'"]');if(node)node.textContent=lastPlayed(g);if(infoGame===g)$("info-meta").replaceChildren(gameMeta(g,true));}
+function launchTracked(g){recordPlay(g);refreshPlayed(g);if($("game-info").open)infoPlayed=true;else if(sortMode==="played")requestAnimationFrame(render);}
+function bindPlay(a,g){a.addEventListener("click",()=>launchTracked(g));a.addEventListener("auxclick",e=>{if(e.button===1)launchTracked(g);});}
+// Both legacy flat bullet arrays and grouped {title,items} entries are supported.
+function makeInfoBullet(item){
+ const li=el("li");const split=item.indexOf(" — ");
+ if(split>0){li.append(el("strong","",item.slice(0,split)),el("span","",item.slice(split+3)));}else li.textContent=item;
+ return li;
+}
+function renderInfoContents(g){
+ const stats=(Array.isArray(g.infoStats)?g.infoStats:[]).filter(x=>x&&typeof x.value==="string"&&typeof x.label==="string");
+ $("info-stats").hidden=!stats.length;
+ $("info-stats").replaceChildren(...stats.map(x=>{const tile=el("div","info-stat");tile.append(el("strong","",x.value),el("span","",x.label));return tile;}));
+ const contents=Array.isArray(g.contents)?g.contents:[],groups=[];
+ for(const item of contents){
+  if(typeof item==="string"){const last=groups[groups.length-1];if(last&&!last.title)last.items.push(item);else groups.push({title:"",items:[item]});}
+  else if(item&&Array.isArray(item.items)){const items=item.items.filter(x=>typeof x==="string"&&x.trim());if(items.length)groups.push({title:typeof item.title==="string"?item.title:"",items});}
+ }
+ $("info-contents").hidden=!groups.length;
+ $("info-list").replaceChildren(...groups.map(group=>{
+  const section=el("div","info-group");if(group.title)section.append(el("h4","",group.title));
+  const list=el("ul");list.append(...group.items.map(makeInfoBullet));section.append(list);return section;
+ }));
+}
+function openInfo(g){infoGame=g;infoPlayed=false;const art=$("info-art");art.className="cover "+(ART[g.theme]?g.theme:"generic");art.innerHTML=ART[g.theme]||"";if(g.cover){const img=el("img");img.src=g.cover;img.alt="";img.addEventListener("error",()=>img.remove());art.append(img);}
+$("info-category").textContent=g.category;$("info-title").textContent=g.title;$("info-summary").textContent=g.summary||g.description;$("info-meta").replaceChildren(gameMeta(g,true));
+renderInfoContents(g);
+$("info-play").href=g.file;$("game-info").showModal();}
 const categories=["All",...new Set(GAMES.map(g=>g.category)),"Favourites"];
 function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
 function save(){try{localStorage.setItem(key,JSON.stringify([...favourites]));}catch{}}
 function drawFilters(){ $("filters").replaceChildren(...categories.map(c=>{const b=el("button","chip",c==="Favourites"?"★ Favourites":c);b.type="button";b.setAttribute("aria-pressed",String(c===category));b.addEventListener("click",()=>{category=c;render();});return b;}));}
+function makeDevelopment(g){
+ const panel=el("div","dev-details");panel.append(el("span","tag","Perchance development"));
+ const entries=DEVELOPMENT[g.id]||[];
+ entries.forEach(([path,password],i)=>{
+  const entry=el("div","dev-entry");
+  const link=el("a","btn",entries.length>1?"Edit in Perchance — Version "+(i+1)+" ↗":"Edit in Perchance ↗");
+  link.href="https://perchance.org/"+path;link.target="_blank";link.rel="noopener noreferrer";entry.append(link);
+  if(password){
+   const row=el("div","dev-password"), value=el("code","",password),copy=el("button","btn","Copy password");
+   copy.type="button";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(password);copy.textContent="Copied";}catch{copy.textContent="Select and copy code";}});
+   row.append(value,copy);entry.append(row);
+  }else entry.append(el("span","small","No password recorded"));
+  if(g.id==="nexus-command")entry.append(el("span","small","Version/password pairing inferred"));
+  panel.append(entry);
+ });
+ if(["dark-signal","neon-bastion","nexus-command"].includes(g.id))panel.append(el("span","small","Project match unverified"));
+ return panel;
+}
 function makeCard(g){
  const card=el("article","card"), cover=el("div","cover "+(ART[g.theme]?g.theme:"generic"));
  if(ART[g.theme])cover.innerHTML=ART[g.theme];else cover.append(el("span","game-icon","✦"));
@@ -143,13 +401,24 @@ function makeCard(g){
  const fav=el("button","fav",favourites.has(g.id)?"★":"☆");fav.type="button";fav.setAttribute("aria-label","Favourite "+g.title);fav.setAttribute("aria-pressed",String(favourites.has(g.id)));fav.title="Toggle favourite";
  fav.addEventListener("click",()=>{if(favourites.has(g.id))favourites.delete(g.id);else favourites.add(g.id);save();if(category==="Favourites")render();else{fav.textContent=favourites.has(g.id)?"★":"☆";fav.setAttribute("aria-pressed",String(favourites.has(g.id)));}});
  cover.append(fav);const body=el("div","body"),actions=el("div","actions");
- const play=el("a","btn play","▶ Play game");play.href=g.file;play.target="_blank";play.rel="noopener";
+ const play=el("a","btn play","▶ Play game");play.href=g.file;play.target="_blank";play.rel="noopener";bindPlay(play,g);
  const direct=el("button","btn","Embed");direct.type="button";direct.title="Play inside the launcher (optional)";direct.setAttribute("aria-label","Embed "+g.title);direct.addEventListener("click",()=>openGame(g,direct));
- actions.append(play,direct);body.append(el("span","tag",g.category),el("h3","",g.title),el("p","",g.description),actions);card.append(cover,body);return card;
+ const info=el("button","btn","Info");info.type="button";info.setAttribute("aria-label","Information about "+g.title);info.addEventListener("click",()=>openInfo(g));
+ const meta=gameMeta(g);meta.querySelector(".last-played").dataset.playedId=g.id;
+ actions.append(play,info,direct);body.append(el("span","tag",g.category),el("h3","",g.title),meta,el("p","",g.description),actions);if(developerMode)body.append(makeDevelopment(g));card.append(cover,body);return card;
 }
-function render(){drawFilters();const q=$("search").value.trim().toLowerCase();const shown=GAMES.filter(g=>(category==="All"||category===g.category||(category==="Favourites"&&favourites.has(g.id)))&&[g.title,g.category,g.description].join(" ").toLowerCase().includes(q));$("grid").replaceChildren(...shown.map(makeCard));$("empty").hidden=shown.length>0;$("count").textContent=shown.length+" of "+GAMES.length+" games";$("stats").textContent=GAMES.length+" games · "+new Set(GAMES.map(g=>g.category)).size+" categories · No installation needed";}
-function openGame(g,trigger){active=g;lastFocus=trigger;$("playing").textContent=g.title;$("direct").href=g.file;$("frame").title=g.title;$("library").hidden=true;$("player").hidden=false;$("frame").src=g.file;$("back").focus();}
-function closeGame(){if(!active)return;if(document.fullscreenElement=== $("player")&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});$("frame").removeAttribute("src");$("player").hidden=true;$("library").hidden=false;active=null;if(lastFocus&&lastFocus.isConnected)lastFocus.focus();}
+function render(){$("sort").value=sortMode;$("grid").classList.toggle("compact",compact);$("view-toggle").setAttribute("aria-pressed",String(compact));$("view-toggle").textContent=compact?"Large view":"Compact view";$("developer-toggle").setAttribute("aria-pressed",String(developerMode));$("developer-toggle").textContent="Developer mode: "+(developerMode?"On":"Off");$("developer-note").hidden=!developerMode;drawFilters();const q=$("search").value.trim().toLowerCase();const shown=GAMES.filter(g=>(category==="All"||category===g.category||(category==="Favourites"&&favourites.has(g.id)))&&[g.title,g.category,g.description].join(" ").toLowerCase().includes(q)).sort(compareGames);$("grid").replaceChildren(...shown.map(makeCard));$("empty").hidden=shown.length>0;$("count").textContent=shown.length+" of "+GAMES.length+" games";$("stats").textContent=GAMES.length+" games · "+new Set(GAMES.map(g=>g.category)).size+" categories · No installation needed";}
+function openGame(g,trigger){recordPlay(g);refreshPlayed(g);active=g;lastFocus=trigger;$("playing").textContent=g.title;$("direct").href=g.file;$("frame").title=g.title;$("library").hidden=true;$("player").hidden=false;$("frame").src=g.file;$("back").focus();}
+function closeGame(){if(!active)return;if(document.fullscreenElement=== $("player")&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});$("frame").removeAttribute("src");$("player").hidden=true;$("library").hidden=false;active=null;if(sortMode==="played"){const focusId=lastFocus?.getAttribute("aria-label");render();const replacement=[...$("grid").querySelectorAll("button")].find(b=>b.getAttribute("aria-label")===focusId);if(replacement)replacement.focus();}else if(lastFocus&&lastFocus.isConnected)lastFocus.focus();}
+$("sort").addEventListener("change",()=>{sortMode=$("sort").value;savePrefs();render();});
+$("view-toggle").addEventListener("click",()=>{compact=!compact;savePrefs();render();});
+$("info-close").addEventListener("click",()=>$("game-info").close());
+$("game-info").addEventListener("close",()=>{infoGame=null;if(infoPlayed&&sortMode==="played")render();infoPlayed=false;});
+$("info-play").addEventListener("click",()=>{if(infoGame)launchTracked(infoGame);});
+$("info-play").addEventListener("auxclick",e=>{if(e.button===1&&infoGame)launchTracked(infoGame);});
+$("direct").addEventListener("click",()=>{if(active){recordPlay(active);refreshPlayed(active);}});
+window.addEventListener("storage",e=>{if(e.key===historyKey){readHistory();if(!$("game-info").open&&!active)render();else if(infoGame)refreshPlayed(infoGame);}});
+$("developer-toggle").addEventListener("click",()=>{developerMode=!developerMode;try{localStorage.setItem(devKey,String(developerMode));}catch{}render();});
 $("search").addEventListener("input",render);$("reset").addEventListener("click",()=>{category="All";$("search").value="";render();$("search").focus();});$("back").addEventListener("click",closeGame);
 const full=$("fullscreen");full.hidden=!$("player").requestFullscreen;
 full.addEventListener("click",async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();}else{await $("player").requestFullscreen();}}catch{$("hint").textContent="Fullscreen is not available here. Try opening the game separately.";}});document.addEventListener("fullscreenchange",()=>{full.textContent=document.fullscreenElement?"Exit fullscreen":"Fullscreen";});render();
