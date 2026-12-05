@@ -10,6 +10,7 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 
 | File | Purpose |
 | --- | --- |
+| `AGENTS.md` | Mandatory game-integration standard for AI contributors. |
 | `index.html` | Main homepage and navigation hub. Add future section links here. |
 | `arcade.html` | Ben's Arcade: game cards, search, categories, favourites, direct play and optional embedded/fullscreen player. |
 | `games/demonstar-offline.html` | **Ben's DemonStar** — A neon arcade space shooter with missions, bosses and permanent hangar upgrades. |
@@ -23,25 +24,21 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 | `games/embervale-offline.html` | **Embervale** — Explore a procedural pixel-art fantasy wilderness, gather and craft, and survive monsters after dark. |
 | `games/fractured-horizons-offline.html` | **Fractured Horizons** — Survive an alien crash, gather materials, craft and build, then repair a distress beacon to call for rescue. |
 | `games/stellar-forge-offline.html` | **Stellar Forge** — Manage a persistent idle space empire, expand across worlds, refine materials, run science expeditions and oversee fleets and colonies. |
-
 | `games/rts-movement-lab.html` | **RTS Movement Lab** — Test real C# army movement algorithms with deterministic scenarios, live diagnostics and comparative benchmarks. |
 | `games/terra-ascendant-offline.html` | **Terra Ascendant** — Guide humanity from Earth into the orbital era, balancing industry, resources, society and scientific progress. |
 | `games/snooker-club-offline.html` | **Snooker Club** — Play local two-player snooker or solo practice drills with 2D and 3D views, fine aiming and cue-ball spin. |
 
 Each game is a separate HTML file containing its own gameplay code, interface and assets as exported or adapted for offline use. The launcher links to these files; it does not contain the games themselves.
 
-## Adding a game
+## Adding or updating a game
 
-1. Add the new game HTML file to the `games/` folder.
-2. Register it in the `GAMES` array inside `arcade.html` using a unique stable ID, title, category, description, relative `games/filename.html` path and cover theme (or optional screenshot path).
-3. Keep the filename and link consistent, and verify the game loads directly and from the launcher.
-4. Commit to `main`. GitHub Pages publishes from the root of this branch automatically.
+Follow the complete [game-integration standard in AGENTS.md](AGENTS.md). Every new game should receive a catalogue entry, representative cover artwork, short description, category, detailed grouped Info profile, relevant quick statistics, supplied Perchance editor links, correct update timestamp, noscript link and README inventory entry. Inspect the export and verify the integration before committing to main. Preserve existing gameplay and saves.
 
 ## Arcade browsing and game information
 
 - Sort by catalogue order, title, update date or last played. Compact view and sorting preferences are stored locally in the browser.
 - The last-played date records launches through the arcade (including embedded play), not verified gameplay duration or direct visits outside the launcher.
-- Each game entry in `GAMES` supports `updatedAt` (ISO 8601 date/time of its most recent game-file update), `summary` (expanded overview) and `contents` (array of feature bullet strings, empty until authored). The Info dialog hides its contents section when the array is empty. For detailed game profiles, prefer grouped entries in `contents` using `{title, items: ["Feature name — Description", ...]}`; plain strings remain supported. Feature names preceding an em dash are rendered in bold above their descriptions. Optional `infoStats` entries use `{value: "109", label: "Cards"}` for a quick overview above the sections. Castle Wars is the reference example.
+- Each game entry in `GAMES` supports `updatedAt` (ISO 8601 date/time of its most recent game-file update), `summary` (expanded overview) and `contents` (array of feature bullet strings, populated during integration unless explicitly deferred). The Info dialog hides its contents section when the array is empty. For detailed game profiles, prefer grouped entries in `contents` using `{title, items: ["Feature name — Description", ...]}`; plain strings remain supported. Feature names preceding an em dash are rendered in bold above their descriptions. Optional `infoStats` entries use `{value: "109", label: "Cards"}` for a quick overview above the sections. Castle Wars and Stellar Forge are the reference examples.
 - On adding or replacing a game export, update that game's `updatedAt` to the actual export/update date; do not change other games' dates when editing the launcher. The Recently updated badge expires seven days after that timestamp. Current dates were initialized from repository game-file commit history.
 - Keep existing IDs, paths, development metadata and browser storage keys stable.
 
