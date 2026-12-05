@@ -27,6 +27,7 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 | `games/rts-movement-lab.html` | **RTS Movement Lab** — Test real C# army movement algorithms with deterministic scenarios, live diagnostics and comparative benchmarks. |
 | `games/terra-ascendant-offline.html` | **Terra Ascendant** — Guide humanity from Earth into the orbital era, balancing industry, resources, society and scientific progress. |
 | `games/snooker-club-offline.html` | **Snooker Club** — Play local two-player snooker or solo practice drills with 2D and 3D views, fine aiming and cue-ball spin. |
+| `games/starfall-frontier-offline.html` | **Starfall Frontier** — Pilot your own spacecraft through an open-world galaxy. Fight rival factions, mine asteroids, salvage wrecks and upgrade your ship. |
 
 Each game is a separate HTML file containing its own gameplay code, interface and assets as exported or adapted for offline use. The launcher links to these files; it does not contain the games themselves.
 
@@ -67,6 +68,8 @@ Create a standalone page (or a dedicated subfolder for a larger application), th
 - Stellar Forge: added its existing standalone HTML export to the Arcade catalogue. The export contains its own interface and bundled gameplay scripts. Google Fonts are optional and have local font fallbacks; gameplay code was not modified.
 
 - RTS Movement Lab, Terra Ascendant and Snooker Club: registered their uploaded HTML exports and owner-provided Perchance edit links (no passwords supplied). HTML structure inspected; browser runtime and offline behavior remain unverified. The Movement Lab export references an external runtime loader and may require network access.
+
+- Starfall Frontier: registered the standalone export with its own cover, detailed grouped Info profile and supplied Perchance development metadata. Inspected the interface, eight bundled scripts, profile save implementation and game startup; no external script URLs were found. Browser runtime and offline operation have not been tested.
 
 ## Verification
 
