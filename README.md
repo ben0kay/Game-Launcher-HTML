@@ -16,7 +16,7 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 | `games/bens-word-mojo-gold-offline.html` | **Ben's Word Mojo Gold** — Build crosswords, chase target scores and crack bonus anagrams. |
 | `games/nexus-command-offline.html` | **Nexus Command** — Deploy sci-fi armies and watch massive real-time battles unfold. Campaign missions, unit unlocks and sandbox battles. |
 | `games/castle-wars-kingdoms-rise.html` | **Castle Wars: Kingdoms Rise** — Build your kingdom, manage resources and play powerful cards to defeat a rival castle. |
-| `games/dark-signal-rogue-sector-offline.html` | **Dark Signal: Rogue Sector** — Pilot a combat mech across mysterious forest worlds. This export may require a fresh offline build. |
+| `games/dark-signal-rogue-sector-offline.html` | **Dark Signal: Rogue Sector** — Pilot a combat mech across mysterious alien worlds, complete sector objectives, collect upgrades and defeat powerful bosses. |
 | `games/neon-bastion-offline.html` | **Neon Bastion** — Build an industrial fortress, connect power and resources, and defend your CPU core against waves. |
 | `games/planetfall-offline.html` | **Planetfall** — Command Terran forces against the Hive in large sci-fi invasion auto-battles across alien worlds. |
 | `games/stellar-bastion-offline.html` | **Stellar Bastion** — Defend a space core with specialized towers, upgrades and tactical defenses against hostile fleets. |
@@ -48,7 +48,8 @@ Create a standalone page (or a dedicated subfolder for a larger application), th
 ## Export compatibility
 
 - DemonStar: the new export again lacked its entire game interface. The previous canvas, HUD and menus were restored without modifying the new embedded script.
-- Dark Signal: the supplied file is a Perchance page export with external scripts and missing relative assets, not a verified standalone offline build. Replace it with a genuine self-contained export when available, keeping the same filename.
+- Dark Signal: replaced with a substantially larger standalone export containing the interface, bundled gameplay script and embedded assets. Escaped a literal closing script tag in the offline-export helper so the browser can parse the complete gameplay script. Static syntax checks passed; live gameplay testing remains outstanding.
+- Neon Bastion: the refreshed export resets the initial best-wave display to a placeholder; the existing saved-score lookup remains in place.
 
 ## Running and sharing
 
