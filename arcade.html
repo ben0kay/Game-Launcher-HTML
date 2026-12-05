@@ -10,6 +10,7 @@
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% 0,#202e46,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,a{font:inherit}button{cursor:pointer}a{color:inherit}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}[hidden]{display:none!important}
 .shell{max-width:1150px;margin:auto;padding:0 clamp(18px,5vw,58px) 36px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px 0;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.05em}.mark{width:39px;height:39px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(140deg,#9ce9d4,#7897f0);color:#10212c;font-size:21px}.small{font-size:12px;color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;color:var(--accent)}.hero{margin:30px 0 34px;padding:clamp(25px,5vw,51px);border:1px solid #34465f;border-radius:22px;background:linear-gradient(110deg,#18283b,#20334a 70%,#293d56);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;inset:0 0 0 65%;background:repeating-linear-gradient(135deg,transparent 0 24px,#9ce9d414 25px 26px,transparent 27px 52px);mask-image:linear-gradient(90deg,transparent,#000);pointer-events:none}h1{font-size:clamp(38px,6vw,67px);letter-spacing:-.045em;line-height:1.05;margin:12px 0}p{margin:0;color:var(--muted)}.hero p{max-width:510px}.stats{margin-top:22px;color:#c5d6e7;font-size:13px}.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}h2{font-size:23px;margin:0}.controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:13px}.search{flex:1;min-width:180px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px 14px}.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.chip{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 15px}.chip[aria-pressed="true"]{background:#233d43;color:#dcfff4;border-color:#639b94}.chip:hover{color:white}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:20px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .18s,border-color .18s}.card:hover{transform:translateY(-3px);border-color:#63758a}.cover{position:relative;height:205px;overflow:hidden;display:grid;place-items:center;isolation:isolate}.cover svg{position:absolute;width:100%;height:100%;inset:0}.cover.space{background:radial-gradient(ellipse at 55% 30%,#25376e,#100f2b 55%,#050914)}.cover.word{background:radial-gradient(ellipse at 50% 20%,#7253a3,#292050 55%,#141a38)}.cover.battle{background:#172b30}.cover.castle,.cover.mech,.cover.fortress,.cover.planet,.cover.stellar{background:#172637}.cover.embervale{background:#1c3e37}.cover.fractured{background:#122d42}.cover.forge{background:#0b243c}.cover.generic{background:linear-gradient(145deg,#263d54,#15202f)}.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.fav{position:absolute;top:11px;right:11px;z-index:2;background:#0a1426e8;border:1px solid #ffffff30;border-radius:10px;width:41px;height:41px;color:#ffdc83;font-size:23px}.fav:hover{background:#28334b}.body{padding:20px;display:flex;flex-direction:column;gap:8px;flex:1}.tag{color:var(--accent);text-transform:uppercase;letter-spacing:.12em;font-weight:800;font-size:10px}.body h3{font-size:22px;line-height:1.25;margin:0;overflow-wrap:anywhere}.body p{font-size:14px;flex:1;overflow-wrap:anywhere}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;border:1px solid #3a4c64;background:#202d41;color:var(--text);font-weight:650;border-radius:10px;padding:10px 14px}.btn:hover{background:#314561}.play{flex:1;background:var(--accent);color:#0e2728;border-color:var(--accent)}.play:hover{background:#c0f6e8}.empty{border:1px dashed #40536c;border-radius:16px;padding:34px;text-align:center}.foot{margin-top:35px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:12px}.player{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:#070b13;min-height:0}.playerbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}.playerbar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.player-actions{display:flex;gap:8px;flex-wrap:wrap}.player iframe{flex:1;min-height:0;width:100%;border:0;background:#070b13}.hint{padding:6px 15px;font-size:12px;color:var(--muted);background:#101827}.player:fullscreen{width:100%;height:100%}.game-icon{font-size:65px}@media(max-width:600px){.top,.playerbar{flex-wrap:wrap}.hero{margin:22px 0}.cover{height:185px}.playerbar .btn{padding:7px 10px}.playerbar strong{width:100%}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .dev-details{border-top:1px solid var(--line);margin-top:8px;padding-top:12px;display:grid;gap:9px}.dev-details .btn{font-size:12px;padding:7px 10px}.dev-entry{display:grid;gap:6px}.dev-password{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dev-password code{font-size:12px;overflow-wrap:anywhere;min-width:0;flex:1}.dev-details a{overflow-wrap:anywhere}
+.controls select{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-width:100%}.controls select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.meta-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.updated-badge{font-size:10px;font-weight:750;border:1px solid #47766f;background:#203b3b;color:#b6f4df;border-radius:5px;padding:2px 6px}.last-played{font-size:12px;color:var(--muted)}.grid.compact{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}.grid.compact .cover{height:112px}.grid.compact .body{padding:13px;gap:5px}.grid.compact .body h3{font-size:17px}.grid.compact .body>p{display:none}.grid.compact .actions{margin-top:6px;gap:5px}.grid.compact .actions .btn{padding:7px 8px;font-size:12px}.grid.compact .fav{width:32px;height:32px;font-size:18px;top:8px;right:8px}.info-dialog{width:min(680px,calc(100% - 28px));max-height:90vh;overflow:auto;padding:0;color:var(--text);background:var(--panel);border:1px solid #40536c;border-radius:18px;box-shadow:0 20px 80px #0008}.info-dialog::backdrop{background:#050911c9}.info-dialog .cover{height:230px}.info-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line)}.info-body{padding:24px;display:grid;gap:14px}.info-body h2{font-size:28px;line-height:1.2}.info-body h3{font-size:18px;margin:0}.info-body p{line-height:1.7}.info-body ul{margin:0;padding-left:22px;color:var(--muted)}.info-body .actions{margin-top:0}.info-content{display:grid;gap:8px}@media(max-width:600px){.info-dialog .cover{height:160px}.info-body{padding:17px}.controls select{flex:1}.grid.compact{grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}}
 </style>
 </head>
 <body>
@@ -17,13 +18,14 @@
 <header class="top"><div class="brand"><span class="mark" aria-hidden="true">✦</span><div>BEN'S ARCADE<div class="small" style="font-weight:400;letter-spacing:0">Personal game collection</div></div></div><nav aria-label="Main navigation" style="display:flex;align-items:center;gap:8px"><a class="btn" href="index.html">← Home</a><span class="small" aria-current="page">Games</span></nav></header>
 <section class="hero"><div class="eyebrow">The game collection</div><h1>Choose your adventure.</h1><p>A growing collection of browser games. From fast-paced action to classic word puzzles, pick a game and jump straight in.</p><div class="stats" id="stats"></div></section>
 <div class="heading"><h2>All games</h2><span class="small" id="count" aria-live="polite"></span></div>
-<div class="controls"><input class="search" id="search" type="search" placeholder="Search games..." aria-label="Search games"><button class="btn" id="developer-toggle" type="button" aria-pressed="false">Developer mode: Off</button></div><p class="small" id="developer-note" hidden>Perchance development details are public. Project matches are inferred; missing passwords are not confirmed account saves.</p>
+<div class="controls"><input class="search" id="search" type="search" placeholder="Search games..." aria-label="Search games"><select id="sort" aria-label="Sort games"><option value="default">Sort: Default</option><option value="az">Title: A–Z</option><option value="za">Title: Z–A</option><option value="updated">Recently updated</option><option value="oldest">Oldest updated</option><option value="played">Last played</option></select><button class="btn" id="view-toggle" type="button" aria-pressed="false">Compact view</button><button class="btn" id="developer-toggle" type="button" aria-pressed="false">Developer mode: Off</button></div><p class="small" id="developer-note" hidden>Perchance development details are public. Project matches are inferred; missing passwords are not confirmed account saves.</p>
 <div class="filters" id="filters" aria-label="Filter games"></div>
 <div class="grid" id="grid"></div>
 <div class="empty" id="empty" hidden><strong>No matching games</strong><p>Try a different search or category.</p><button class="btn" id="reset" style="margin-top:15px">Clear filters</button></div>
 <noscript><p>JavaScript is required for the library. Open the games directly:</p><p><a href="games/demonstar-offline.html">Ben's DemonStar</a> · <a href="games/bens-word-mojo-gold-offline.html">Ben's Word Mojo Gold</a> · <a href="games/nexus-command-offline.html">Nexus Command</a> · <a href="games/castle-wars-kingdoms-rise.html">Castle Wars: Kingdoms Rise</a> · <a href="games/dark-signal-rogue-sector-offline.html">Dark Signal: Rogue Sector</a> · <a href="games/neon-bastion-offline.html">Neon Bastion</a> · <a href="games/planetfall-offline.html">Planetfall</a> · <a href="games/stellar-bastion-offline.html">Stellar Bastion</a> · <a href="games/embervale-offline.html">Embervale</a> · <a href="games/fractured-horizons-offline.html">Fractured Horizons</a> · <a href="games/stellar-forge-offline.html">Stellar Forge</a></p></noscript>
-<footer class="foot"><span>BEN'S ARCADE • Game launcher v1.5</span><span>Play locally or host online · Play opens each game in its own tab</span></footer>
+<footer class="foot"><span>BEN'S ARCADE • Game launcher v1.6</span><span>Play locally or host online · Play opens each game in its own tab</span></footer>
 </main>
+<dialog class="info-dialog" id="game-info" aria-labelledby="info-title"><div class="info-head"><span class="eyebrow">Game information</span><button class="btn" id="info-close" type="button" autofocus>Close ✕</button></div><div id="info-art" class="cover" aria-hidden="true"></div><div class="info-body"><span class="tag" id="info-category"></span><h2 id="info-title"></h2><div class="meta-line" id="info-meta"></div><h3>Overview</h3><p id="info-summary"></p><section class="info-content" id="info-contents" hidden><h3>Game contents</h3><ul id="info-list"></ul></section><div class="actions"><a class="btn play" id="info-play" target="_blank" rel="noopener">▶ Play game</a></div></div></dialog>
 <section class="player" id="player" aria-label="Game player" hidden>
 <div class="playerbar"><button class="btn" id="back">← Library</button><strong id="playing"></strong><div class="player-actions"><a class="btn" id="direct" target="_blank" rel="noopener">Open separately ↗</a><button class="btn" id="fullscreen">Fullscreen</button></div></div>
 <div class="hint" id="hint">If the game does not load or save correctly inside the launcher, use Open separately. Returning to the library closes the active game.</div>
@@ -40,7 +42,10 @@ const GAMES = [
     "category": "Action",
     "description": "A neon arcade space shooter with missions, bosses and permanent hangar upgrades.",
     "file": "games/demonstar-offline.html",
-    "theme": "space"
+    "theme": "space",
+    "updatedAt": "2026-12-04T20:23:43Z",
+    "summary": "Fight through hostile waves and bosses in a neon arcade space shooter, completing missions and improving your spacecraft with permanent hangar upgrades between runs.",
+    "contents": []
   },
   {
     "id": "word-modo",
@@ -48,7 +53,10 @@ const GAMES = [
     "category": "Puzzle",
     "description": "Build crosswords, chase target scores and crack bonus anagrams.",
     "file": "games/bens-word-mojo-gold-offline.html",
-    "theme": "word"
+    "theme": "word",
+    "updatedAt": "2026-12-04T20:23:43Z",
+    "summary": "Arrange letters to build crosswords, work toward target scores and solve bonus anagrams. Each puzzle offers a chance to improve your score.",
+    "contents": []
   },
   {
     "id": "nexus-command",
@@ -56,7 +64,10 @@ const GAMES = [
     "category": "Strategy",
     "description": "Deploy sci-fi armies and watch massive real-time battles unfold. Campaign missions, unit unlocks and sandbox battles.",
     "file": "games/nexus-command-offline.html",
-    "theme": "battle"
+    "theme": "battle",
+    "updatedAt": "2026-12-04T20:23:43Z",
+    "summary": "Deploy sci-fi armies and watch large real-time battles unfold. Progress through campaign missions, unlock units and experiment with custom sandbox engagements.",
+    "contents": []
   },
   {
     "id": "castle-wars",
@@ -64,7 +75,10 @@ const GAMES = [
     "category": "Strategy",
     "description": "Build your kingdom, manage resources and play powerful cards to defeat a rival castle.",
     "file": "games/castle-wars-kingdoms-rise.html",
-    "theme": "castle"
+    "theme": "castle",
+    "updatedAt": "2026-12-04T20:23:43Z",
+    "summary": "Balance resources, develop your kingdom and use powerful cards to overcome a rival castle. Choose how to build and defend your realm.",
+    "contents": []
   },
   {
     "id": "dark-signal",
@@ -72,7 +86,10 @@ const GAMES = [
     "category": "Action",
     "description": "Pilot a combat mech across mysterious alien worlds, complete sector objectives, collect upgrades and defeat powerful bosses.",
     "file": "games/dark-signal-rogue-sector-offline.html",
-    "theme": "mech"
+    "theme": "mech",
+    "updatedAt": "2026-12-05T03:04:19Z",
+    "summary": "Pilot a combat mech through mysterious alien worlds, complete sector objectives and collect upgrades. Face powerful bosses along the way.",
+    "contents": []
   },
   {
     "id": "neon-bastion",
@@ -80,7 +97,10 @@ const GAMES = [
     "category": "Strategy",
     "description": "Build an industrial fortress, connect power and resources, and defend your CPU core against waves.",
     "file": "games/neon-bastion-offline.html",
-    "theme": "fortress"
+    "theme": "fortress",
+    "updatedAt": "2026-12-05T03:00:22Z",
+    "summary": "Construct an industrial fortress, connect power and resource systems and strengthen your defenses. Protect the central CPU core against incoming waves.",
+    "contents": []
   },
   {
     "id": "planetfall",
@@ -88,7 +108,10 @@ const GAMES = [
     "category": "Strategy",
     "description": "Command Terran forces against the Hive in large sci-fi invasion auto-battles across alien worlds.",
     "file": "games/planetfall-offline.html",
-    "theme": "planet"
+    "theme": "planet",
+    "updatedAt": "2026-12-04T20:23:43Z",
+    "summary": "Command Terran forces in a sci-fi invasion against the Hive. Deploy your armies and observe large-scale automated battles across alien worlds.",
+    "contents": []
   },
   {
     "id": "stellar-bastion",
@@ -96,7 +119,10 @@ const GAMES = [
     "category": "Strategy",
     "description": "Defend a space core with specialized towers, upgrades and tactical defenses against hostile fleets.",
     "file": "games/stellar-bastion-offline.html",
-    "theme": "stellar"
+    "theme": "stellar",
+    "updatedAt": "2026-12-04T20:23:43Z",
+    "summary": "Protect a space core against hostile fleets. Combine specialized towers, upgrades and tactical defenses to withstand incoming enemies.",
+    "contents": []
   },
   {
     "id": "embervale",
@@ -104,7 +130,10 @@ const GAMES = [
     "category": "Survival",
     "description": "Explore a pixel-art fantasy wilderness, gather supplies, craft gear and survive monsters after dark.",
     "file": "games/embervale-offline.html",
-    "theme": "embervale"
+    "theme": "embervale",
+    "updatedAt": "2026-12-05T06:34:54Z",
+    "summary": "Explore a procedural pixel-art fantasy wilderness, gather supplies and craft equipment to survive. Prepare for the monsters that emerge after dark.",
+    "contents": []
   },
   {
     "id": "fractured-horizons",
@@ -112,7 +141,10 @@ const GAMES = [
     "category": "Survival",
     "description": "Survive a crash on an alien world, gather resources, craft equipment and repair a distress beacon to call for rescue.",
     "file": "games/fractured-horizons-offline.html",
-    "theme": "fractured"
+    "theme": "fractured",
+    "updatedAt": "2026-12-05T06:34:54Z",
+    "summary": "Stranded on an alien world after a crash, gather resources, craft equipment and build to survive. Work toward repairing a distress beacon and calling for rescue.",
+    "contents": []
   },
   {
     "id": "stellar-forge",
@@ -120,7 +152,10 @@ const GAMES = [
     "category": "Simulation",
     "description": "Build an interplanetary idle empire: mine and refine resources, manage colonies and fleets, and launch science expeditions.",
     "file": "games/stellar-forge-offline.html",
-    "theme": "forge"
+    "theme": "forge",
+    "updatedAt": "2026-12-05T06:34:49Z",
+    "summary": "Build a persistent interplanetary empire by mining and refining materials, expanding colonies and managing fleets. Launch science expeditions and develop your economy over time.",
+    "contents": []
   }
 ];
 // Public owner-supplied Perchance credentials; never use personal account passwords here.
@@ -217,6 +252,27 @@ try{developerMode=localStorage.getItem(devKey)==="true";}catch{}
 const key="bens-arcade-favourites-v1";
 let favourites=new Set();
 try { const saved=JSON.parse(localStorage.getItem(key)||"[]"); if(Array.isArray(saved)) favourites=new Set(saved.filter(x=>typeof x==="string")); } catch {}
+const prefKey="bens-arcade-library-preferences-v1", historyKey="bens-arcade-last-played-v1";
+const sortOptions=["default","az","za","updated","oldest","played"];
+let sortMode="default",compact=false,history={},infoGame=null,infoPlayed=false;
+try{const p=JSON.parse(localStorage.getItem(prefKey)||"{}");if(sortOptions.includes(p.sort))sortMode=p.sort;compact=p.compact===true;}catch{}
+function readHistory(){try{const h=JSON.parse(localStorage.getItem(historyKey)||"{}");if(h&&typeof h==="object"&&!Array.isArray(h))for(const g of GAMES){if(Number.isFinite(h[g.id])&&h[g.id]>0)history[g.id]=Math.max(history[g.id]||0,h[g.id]);}}catch{}}
+readHistory();
+function savePrefs(){try{localStorage.setItem(prefKey,JSON.stringify({sort:sortMode,compact}));}catch{}}
+function recordPlay(g){readHistory();history[g.id]=Date.now();try{localStorage.setItem(historyKey,JSON.stringify(history));}catch{}}
+function dateLabel(t){return new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric"}).format(t);}
+function lastPlayed(g){return history[g.id]?"Last played: "+dateLabel(history[g.id]):"Last played: not yet tracked";}
+function updateTime(g){return Date.parse(g.updatedAt)||0;}
+function recent(g){const age=Date.now()-updateTime(g);return updateTime(g)>0&&age>=0&&age<7*86400000;}
+function gameMeta(g,showDate=false){const row=el("div","meta-line");if(recent(g))row.append(el("span","updated-badge","Recently updated"));if(showDate&&updateTime(g))row.append(el("span","small","Updated: "+dateLabel(updateTime(g))));row.append(el("span","last-played",lastPlayed(g)));return row;}
+function compareGames(a,b){const title=a.title.localeCompare(b.title);switch(sortMode){case "az":return title;case "za":return -title;case "updated":return updateTime(b)-updateTime(a)||title;case "oldest":return (updateTime(a)||Infinity)-(updateTime(b)||Infinity)||title;case "played":return (history[b.id]||0)-(history[a.id]||0)||title;default:return 0;}}
+function refreshPlayed(g){const node=document.querySelector('[data-played-id="'+g.id+'"]');if(node)node.textContent=lastPlayed(g);if(infoGame===g)$("info-meta").replaceChildren(gameMeta(g,true));}
+function launchTracked(g){recordPlay(g);refreshPlayed(g);if($("game-info").open)infoPlayed=true;else if(sortMode==="played")requestAnimationFrame(render);}
+function bindPlay(a,g){a.addEventListener("click",()=>launchTracked(g));a.addEventListener("auxclick",e=>{if(e.button===1)launchTracked(g);});}
+function openInfo(g){infoGame=g;infoPlayed=false;const art=$("info-art");art.className="cover "+(ART[g.theme]?g.theme:"generic");art.innerHTML=ART[g.theme]||"";if(g.cover){const img=el("img");img.src=g.cover;img.alt="";img.addEventListener("error",()=>img.remove());art.append(img);}
+$("info-category").textContent=g.category;$("info-title").textContent=g.title;$("info-summary").textContent=g.summary||g.description;$("info-meta").replaceChildren(gameMeta(g,true));
+const contents=Array.isArray(g.contents)?g.contents:[];$("info-contents").hidden=!contents.length;$("info-list").replaceChildren(...contents.map(item=>el("li","",item)));
+$("info-play").href=g.file;$("game-info").showModal();}
 const categories=["All",...new Set(GAMES.map(g=>g.category)),"Favourites"];
 function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
 function save(){try{localStorage.setItem(key,JSON.stringify([...favourites]));}catch{}}
@@ -246,13 +302,23 @@ function makeCard(g){
  const fav=el("button","fav",favourites.has(g.id)?"★":"☆");fav.type="button";fav.setAttribute("aria-label","Favourite "+g.title);fav.setAttribute("aria-pressed",String(favourites.has(g.id)));fav.title="Toggle favourite";
  fav.addEventListener("click",()=>{if(favourites.has(g.id))favourites.delete(g.id);else favourites.add(g.id);save();if(category==="Favourites")render();else{fav.textContent=favourites.has(g.id)?"★":"☆";fav.setAttribute("aria-pressed",String(favourites.has(g.id)));}});
  cover.append(fav);const body=el("div","body"),actions=el("div","actions");
- const play=el("a","btn play","▶ Play game");play.href=g.file;play.target="_blank";play.rel="noopener";
+ const play=el("a","btn play","▶ Play game");play.href=g.file;play.target="_blank";play.rel="noopener";bindPlay(play,g);
  const direct=el("button","btn","Embed");direct.type="button";direct.title="Play inside the launcher (optional)";direct.setAttribute("aria-label","Embed "+g.title);direct.addEventListener("click",()=>openGame(g,direct));
- actions.append(play,direct);body.append(el("span","tag",g.category),el("h3","",g.title),el("p","",g.description),actions);if(developerMode)body.append(makeDevelopment(g));card.append(cover,body);return card;
+ const info=el("button","btn","Info");info.type="button";info.setAttribute("aria-label","Information about "+g.title);info.addEventListener("click",()=>openInfo(g));
+ const meta=gameMeta(g);meta.querySelector(".last-played").dataset.playedId=g.id;
+ actions.append(play,info,direct);body.append(el("span","tag",g.category),el("h3","",g.title),meta,el("p","",g.description),actions);if(developerMode)body.append(makeDevelopment(g));card.append(cover,body);return card;
 }
-function render(){$("developer-toggle").setAttribute("aria-pressed",String(developerMode));$("developer-toggle").textContent="Developer mode: "+(developerMode?"On":"Off");$("developer-note").hidden=!developerMode;drawFilters();const q=$("search").value.trim().toLowerCase();const shown=GAMES.filter(g=>(category==="All"||category===g.category||(category==="Favourites"&&favourites.has(g.id)))&&[g.title,g.category,g.description].join(" ").toLowerCase().includes(q));$("grid").replaceChildren(...shown.map(makeCard));$("empty").hidden=shown.length>0;$("count").textContent=shown.length+" of "+GAMES.length+" games";$("stats").textContent=GAMES.length+" games · "+new Set(GAMES.map(g=>g.category)).size+" categories · No installation needed";}
-function openGame(g,trigger){active=g;lastFocus=trigger;$("playing").textContent=g.title;$("direct").href=g.file;$("frame").title=g.title;$("library").hidden=true;$("player").hidden=false;$("frame").src=g.file;$("back").focus();}
-function closeGame(){if(!active)return;if(document.fullscreenElement=== $("player")&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});$("frame").removeAttribute("src");$("player").hidden=true;$("library").hidden=false;active=null;if(lastFocus&&lastFocus.isConnected)lastFocus.focus();}
+function render(){$("sort").value=sortMode;$("grid").classList.toggle("compact",compact);$("view-toggle").setAttribute("aria-pressed",String(compact));$("view-toggle").textContent=compact?"Large view":"Compact view";$("developer-toggle").setAttribute("aria-pressed",String(developerMode));$("developer-toggle").textContent="Developer mode: "+(developerMode?"On":"Off");$("developer-note").hidden=!developerMode;drawFilters();const q=$("search").value.trim().toLowerCase();const shown=GAMES.filter(g=>(category==="All"||category===g.category||(category==="Favourites"&&favourites.has(g.id)))&&[g.title,g.category,g.description].join(" ").toLowerCase().includes(q)).sort(compareGames);$("grid").replaceChildren(...shown.map(makeCard));$("empty").hidden=shown.length>0;$("count").textContent=shown.length+" of "+GAMES.length+" games";$("stats").textContent=GAMES.length+" games · "+new Set(GAMES.map(g=>g.category)).size+" categories · No installation needed";}
+function openGame(g,trigger){recordPlay(g);refreshPlayed(g);active=g;lastFocus=trigger;$("playing").textContent=g.title;$("direct").href=g.file;$("frame").title=g.title;$("library").hidden=true;$("player").hidden=false;$("frame").src=g.file;$("back").focus();}
+function closeGame(){if(!active)return;if(document.fullscreenElement=== $("player")&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});$("frame").removeAttribute("src");$("player").hidden=true;$("library").hidden=false;active=null;if(sortMode==="played"){const focusId=lastFocus?.getAttribute("aria-label");render();const replacement=[...$("grid").querySelectorAll("button")].find(b=>b.getAttribute("aria-label")===focusId);if(replacement)replacement.focus();}else if(lastFocus&&lastFocus.isConnected)lastFocus.focus();}
+$("sort").addEventListener("change",()=>{sortMode=$("sort").value;savePrefs();render();});
+$("view-toggle").addEventListener("click",()=>{compact=!compact;savePrefs();render();});
+$("info-close").addEventListener("click",()=>$("game-info").close());
+$("game-info").addEventListener("close",()=>{infoGame=null;if(infoPlayed&&sortMode==="played")render();infoPlayed=false;});
+$("info-play").addEventListener("click",()=>{if(infoGame)launchTracked(infoGame);});
+$("info-play").addEventListener("auxclick",e=>{if(e.button===1&&infoGame)launchTracked(infoGame);});
+$("direct").addEventListener("click",()=>{if(active){recordPlay(active);refreshPlayed(active);}});
+window.addEventListener("storage",e=>{if(e.key===historyKey){readHistory();if(!$("game-info").open&&!active)render();else if(infoGame)refreshPlayed(infoGame);}});
 $("developer-toggle").addEventListener("click",()=>{developerMode=!developerMode;try{localStorage.setItem(devKey,String(developerMode));}catch{}render();});
 $("search").addEventListener("input",render);$("reset").addEventListener("click",()=>{category="All";$("search").value="";render();$("search").focus();});$("back").addEventListener("click",closeGame);
 const full=$("fullscreen");full.hidden=!$("player").requestFullscreen;
