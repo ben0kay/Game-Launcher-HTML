@@ -1,10 +1,3 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
-<title>Fractured Horizons</title>
 <style>
 :root{
   --cy:#5ff2ff; --cy-dim:#2aa8bc; --bg0:#060b16; --bg1:#0b1628;
@@ -84,6 +77,8 @@ body{text-align:left}
 .eqSlot b{display:block;font-size:10px;color:var(--cy);letter-spacing:.06em}
 #craftPanel{left:12px;bottom:12px;width:380px;max-height:72vh;display:none;flex-direction:column}
 #craftPanel.open{display:flex}
+#codexPanel{left:12px;bottom:12px;width:380px;max-height:72vh;display:none;flex-direction:column;z-index:60}
+#codexPanel.open{display:flex}
 #buildPanel{left:12px;bottom:12px;width:380px;max-height:72vh;display:none;flex-direction:column}
 #buildPanel.open{display:flex}
 .tabRow{display:flex;gap:6px;padding:10px 14px 0;flex-wrap:wrap}
@@ -115,7 +110,7 @@ body{text-align:left}
 #titleCard h1{margin:0;font-size:clamp(30px,6vw,52px);letter-spacing:.08em;background:linear-gradient(180deg,#fff,#5ff2ff 60%,#7a5dff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 40px rgba(95,242,255,.25)}
 #titleCard h2{margin:6px 0 0;font-size:12px;letter-spacing:.4em;color:var(--cy);text-transform:uppercase}
 #titleCard p{color:#a9c6d8;font-size:14px;line-height:1.6}
-#seedRow{display:flex;gap:8px;justify-content:center;margin:14px 0}
+#seedRow{display:flex;gap:8px;justify-content:center;margin:14px 0;flex-wrap:wrap}
 #seedInput{background:rgba(255,255,255,.06);border:1px solid var(--line);color:#fff;border-radius:8px;padding:8px 12px;width:180px;text-align:center;letter-spacing:.1em}
 .bigBtn{background:linear-gradient(180deg,#27d8f5,#0f7e95);border:1px solid #9df3ff;color:#03202a;font-weight:800;letter-spacing:.06em;border-radius:12px;padding:13px 30px;font-size:16px;cursor:pointer;box-shadow:0 6px 30px rgba(95,242,255,.35)}
 .bigBtn:hover{filter:brightness(1.1)} .ghostBtn{background:transparent;border:1px solid var(--line);color:var(--cy);border-radius:12px;padding:11px 20px;cursor:pointer}
@@ -133,16 +128,23 @@ body{text-align:left}
 #hintToast{position:absolute;bottom:150px;left:50%;transform:translateX(-50%);z-index:19;pointer-events:none}
 kbd{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-bottom-width:2px;border-radius:5px;padding:0 6px;font-size:11px;font-family:inherit}
 #touchUI{position:absolute;inset:auto 0 0 0;z-index:25;display:none;justify-content:space-between;padding:0 14px 78px;pointer-events:none}
+#invTools{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+#invTools button{background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--cy);border-radius:8px;padding:5px 10px;font-size:11px;cursor:pointer}
+#invTools button:hover{background:rgba(95,242,255,.15)}
+#invCount{font-size:11px;color:var(--mut);margin-left:auto}
+#craftSearch{background:rgba(255,255,255,.06);border:1px solid var(--line);color:#fff;border-radius:8px;padding:7px 10px;width:calc(100% - 28px);margin:10px 14px 0;font-size:12px}
+#craftSearch::placeholder{color:var(--mut)}
+#profileList{max-height:220px;overflow:auto;margin-top:10px;text-align:left}
+#profileNameInput{background:rgba(255,255,255,.06);border:1px solid var(--line);color:#fff;border-radius:8px;padding:8px 12px;width:200px;text-align:center;letter-spacing:.06em}
+#itemTip{position:fixed;z-index:100;max-width:280px;background:rgba(8,18,34,.97);border:1px solid var(--cy);border-radius:10px;padding:10px 12px;font-size:12px;color:var(--txt);box-shadow:0 10px 30px rgba(0,0,0,.6);display:none;pointer-events:none;line-height:1.45}
 @media (pointer:coarse){#crosshair{display:none !important}}
 #joy{width:110px;height:110px;border-radius:50%;background:rgba(95,242,255,.08);border:1px solid var(--line);pointer-events:auto;position:relative}
 #joyKnob{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(95,242,255,.35);border:1px solid var(--cy)}
 #touchBtns{display:flex;gap:10px;pointer-events:auto}
 #touchBtns button{width:58px;height:58px;border-radius:50%;background:var(--panel);border:1px solid var(--line);color:var(--cy);font-size:20px}
-@media (max-width:760px){ #objPanel{display:none} #mini{width:110px;height:110px} #stats{min-width:200px} #craftPanel,#buildPanel{width:min(350px,94vw)}
+@media (max-width:760px){ #objPanel{display:none} #mini{width:110px;height:110px} #stats{min-width:200px} #craftPanel,#buildPanel,#codexPanel{width:min(350px,94vw)}
   #hotbar{max-width:94vw;overflow-x:auto;padding:6px} #hotbar .slot{width:42px;height:42px;flex:0 0 auto} #quickHint{display:none} #touchUI{display:flex;padding-bottom:104px} #sideBtns{bottom:200px} }
 </style>
-</head>
-<body>
 
 <div id="app">
 <canvas id="game"></canvas>
@@ -168,24 +170,28 @@ kbd{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border
 <div id="buildBar"></div>
 <div id="hintToast"></div>
 
-<div id="hotbarWrap"><div id="hotbar"></div><div id="quickHint"><b>WASD</b> move · <b>Mouse</b> aim · <b>LMB</b> use tool / attack · <b>E</b> interact · <b>Tab</b> bag · <b>Q</b> craft · <b>B</b> build · <b>Space</b> dash</div></div>
+<div id="hotbarWrap"><div id="hotbar"></div><div id="quickHint"><b>WASD</b> move · <b>Mouse</b> aim · <b>LMB</b> use tool / attack · <b>E</b> interact · <b>Tab</b> bag · <b>Q</b> craft · <b>B</b> build · <b>C</b> index · <b>Space</b> dash</div></div>
 
 <div id="sideBtns">
   <button class="sbtn" id="menuBtn" title="Menu (Esc)">☰</button>
   <button class="sbtn" id="invBtn" title="Inventory (Tab)">🎒</button>
   <button class="sbtn" id="craftBtn" title="Crafting (Q)">⚒</button>
   <button class="sbtn" id="buildBtn" title="Build (B)">🏗</button>
+  <button class="sbtn" id="codexBtn" title="Game index (C)">📖</button>
   <button class="sbtn" id="mapBtn" title="Map (M)">🗺</button>
   <button class="sbtn" id="helpBtn" title="Help (H)">?</button>
   <button class="sbtn" id="muteBtn" title="Sound">🔊</button>
 </div>
 
 <div id="invPanel" class="panelModal"><div class="pHead"><h3>🎒 Survival Pack</h3><button data-close="invPanel">✕</button></div>
-<div class="pBody"><div id="equipRow"></div><div id="invGrid"></div>
-<div style="font-size:11px;color:var(--mut);margin-top:10px">Click: select / place · Right-click: eat / use · <kbd>1-8</kbd> hotbar is top row. Drag not needed.</div></div></div>
+<div class="pBody"><div id="equipRow"></div><div id="invTools"><button id="sortBtn" title="Sort pack by type then name">✨ Sort</button><button id="stackBtn" title="Merge partial stacks">📦 Stack</button><button id="depositBtn" title="Move matching stacks into nearby crates">📥 Deposit matching</button><span id="invCount"></span></div><div id="invGrid"></div>
+<div style="font-size:11px;color:var(--mut);margin-top:10px">Click: select / place · crate open: click pack item = store · Right-click: eat / use · <kbd>1-8</kbd> hotbar is top row.</div></div></div>
 
 <div id="craftPanel" class="panelModal"><div class="pHead"><h3>⚒ Fabrication</h3><button data-close="craftPanel">✕</button></div>
-<div class="tabRow" id="craftTabs"></div><div class="pBody" id="craftList"></div></div>
+<input id="craftSearch" placeholder="Search recipes or materials…" /><div class="tabRow" id="craftTabs"></div><div class="pBody" id="craftList"></div></div>
+
+<div id="codexPanel" class="panelModal"><div class="pHead"><h3>📖 Expedition Index</h3><button data-close="codexPanel">✕</button></div>
+<div class="tabRow" id="codexTabs"></div><div class="pBody" id="codexList"></div></div>
 
 <div id="buildPanel" class="panelModal"><div class="pHead"><h3>🏗 Structures</h3><button data-close="buildPanel">✕</button></div>
 <div class="pBody" id="buildList"></div></div>
@@ -194,7 +200,7 @@ kbd{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border
 <div class="pBody" style="font-size:13px;line-height:1.65;color:#b9d6e6">
 <p><b style="color:var(--cy)">You are Dr. Ilsa Vane, xenobotanist.</b> Your colony ship <i>Meridian</i> broke apart over Kepler-141e. Escape pod 7 put you down in the Crash Basin with 3 days of rations and a multitool.</p>
 <p>◈ <b>Survive:</b> keep <b style="color:#ff8d9a">health</b>, <b style="color:#ffe27b">food</b> and <b style="color:var(--cy)">energy</b> up. Eat <b>bloomfruit / grilled bites</b>, sleep near a campfire to regen.</p>
-<p>◈ <b>Harvest:</b> aim with mouse, <kbd>LMB</kbd> swings your tool. Fibre ferns, timber, regolith and crystals all glow faintly when harvestable. <kbd>E</kbd> picks up / loots / talks to terminals.</p>
+<p>◈ <b>Harvest:</b> aim with mouse, <kbd>LMB</kbd> swings your tool. Fibre ferns, timber, regolith and crystals all glow faintly when harvestable. Cobalt, obsidian and relics need a <b>bore drill / plasma hatchet (1.8×)</b>; void geodes need a <b>phase cutter (2.8×)</b>. Better tools also yield bonus drops. <kbd>E</kbd> picks up / loots / talks to terminals.</p>
 <p>◈ <b>Fight:</b> crawlers hunt at night. Dash with <kbd>Space</kbd> (i-frames). Melee arcs hit 3 tiles; pulse weapons fire bolts. Turrets help hold a camp.</p>
 <p>◈ <b>Craft (<kbd>Q</kbd>):</b> bandages → axe → pulse pistol → alloy gear. Some recipes need a <b>workbench</b> or <b>bio-furnace</b> nearby.</p>
 <p>◈ <b>Build (<kbd>B</kbd>):</b> pick a ghost, <kbd>LMB</kbd> place, <kbd>R</kbd> rotate, <kbd>Esc</kbd> cancel. Walls + campfire = safe-ish nights.</p>
@@ -203,14 +209,18 @@ kbd{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border
 </div></div>
 
 <div id="storePanel" class="panelModal"><div class="pHead"><h3 id="storeTitle">📦 Crate</h3><button data-close="storePanel">✕</button></div>
-<div class="pBody"><div style="font-size:12px;color:var(--mut)" id="storeHint"></div><div id="storeGrid"></div></div></div>
+<div class="pBody"><div style="font-size:12px;color:var(--mut)" id="storeHint"></div><div style="display:flex;gap:6px;margin:8px 0"><button class="craftBtn" id="storeDepositBtn" style="flex:1">📥 Deposit matching</button><button class="craftBtn" id="storeWithdrawBtn" style="flex:1">📤 Take all stacks</button></div><div id="storeGrid"></div></div></div>
 
 <div id="menuPanel" class="panelModal"><div class="pHead"><h3>☰ Menu</h3><button id="menuClose">✕</button></div>
 <div class="pBody"><div id="menuMeta"></div>
 <button class="menuBtn" id="resumeBtn">▶ Resume</button>
 <button class="menuBtn" id="saveBtn">💾 Save now</button>
+<button class="menuBtn" id="menuExportBtn">⤓ Export world file</button>
+<button class="menuBtn" id="menuImportBtn">⤒ Import world file</button>
+<input type="file" id="menuImportFile" accept=".json,application/json" hidden />
 <button class="menuBtn" id="menuHelpBtn">? Field manual</button>
-<button class="menuBtn danger" id="toTitleBtn">🏠 Save & main menu</button>
+<button class="menuBtn" id="menuCodexBtn">📖 Game index</button>
+<button class="menuBtn danger" id="toTitleBtn">🏠 Save & worlds menu</button>
 </div></div>
 
 <div id="lootPanel" class="panelModal"><div class="pHead"><h3 id="lootTitle">✦ Cache</h3><button data-close="lootPanel">✕</button></div>
@@ -226,17 +236,19 @@ kbd{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border
 <div id="titleScreen"><div id="titleCard">
 <h2>Kepler-141e · Emergency Landing</h2><h1>FRACTURED<br>HORIZONS</h1>
 <p>An isometric sci-fi survival sandbox. Harvest alien forests, dodge night crawlers, raise a lit camp against the dark, and rebuild a distress beacon from wreckage.</p>
-<div id="seedRow"><input id="seedInput" placeholder="SEED — e.g. MERIDIAN" /><button class="ghostBtn" id="seedDice" title="Random seed">🎲</button></div>
+<div id="seedRow"><input id="profileNameInput" placeholder="EXPEDITION — e.g. VANE-1" /><input id="seedInput" placeholder="SEED — e.g. MERIDIAN" /><button class="ghostBtn" id="seedDice" title="Random seed">🎲</button></div>
 <div><button class="bigBtn" id="startBtn">▼ &nbsp;DROP POD&nbsp; ▼</button></div>
-<div id="loadBtnRow"><button class="ghostBtn" id="continueBtn" hidden>Continue — Sol <span id="contSol">1</span></button><button class="ghostBtn" id="newBtn">Fresh landing</button></div>
-<div style="font-size:11px;color:var(--mut);text-align:center">Offline copy — progress saves locally in this browser</div>
-<p style="font-size:11px;color:var(--mut)">WASD + mouse · headphones recommended · autosaves locally</p>
+<div id="loadBtnRow"><button class="ghostBtn" id="continueBtn" hidden>Continue <b><span id="contName"></span></b> — Sol <span id="contSol">1</span></button><button class="ghostBtn" id="newBtn">Fresh landing</button><button class="ghostBtn" id="titleImportBtn">⤒ Import world</button><input type="file" id="titleImportFile" accept=".json,application/json" hidden /></div>
+<div id="profileList"></div>
+<div style="display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap"><button class="ghostBtn" id="titleCodexBtn">📖 Game index</button><p style="font-size:12px;opacity:.75">Offline copy — you are running it.</p></div>
+<p style="font-size:11px;color:var(--mut)">WASD + mouse · headphones recommended · autosaves locally · worlds survive future updates</p>
 </div></div>
+<div id="itemTip"></div>
 </div>
 
 <script>
 
-/* ===== src/core.js ===== */
+/* ---- src/core.js ---- */
 // Fractured Horizons — core data, utils, noise
 const TILE = 0; // placeholder
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -264,32 +276,66 @@ function strSeed(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt
 
 // ---------- ITEMS ----------
 const ITEMS={
-  fiber:{name:"Xenofiber",icon:"🌿",type:"res",stack:99,desc:"Springy teal tendrils. Cordage for everything."},
-  timber:{name:"Chitin-timber",icon:"🪵",type:"res",stack:99,desc:"Woody stalks from bulb trees. Sturdy and light."},
-  regolith:{name:"Regolith",icon:"🪨",type:"res",stack:99,desc:"Fractured basalt. Basic construction mass."},
-  ferrite:{name:"Ferrite ore",icon:"🟠",type:"res",stack:99,desc:"Rust-red ore. Smelts into useful metal."},
-  crystal:{name:"Voltaic crystal",icon:"💎",type:"res",stack:99,desc:"Humming violet crystal. Stores charge."},
-  biomass:{name:"Biomass",icon:"🍖",type:"res",stack:99,desc:"Edible-but-wiggly alien protein. Cook it."},
-  chitin:{name:"Crawler chitin",icon:"🐚",type:"res",stack:99,desc:"Hard plates. Great laminar armor."},
-  scrap:{name:"Ship scrap",icon:"🔩",type:"res",stack:99,desc:"Meridian hull fragments. Precious tech."},
-  alloy:{name:"Ion alloy",icon:"🔷",type:"res",stack:99,desc:"Smelted ferrite + crystal. Glows faintly."},
-  cell:{name:"Energy cell",icon:"🔋",type:"res",stack:20,desc:"Ammo for pulse weapons & turrets."},
-  circuit:{name:"Logic shard",icon:"🟪",type:"res",stack:20,desc:"Salvaged alien computation. Warm to touch."},
-  core:{name:"Behemoth core",icon:"🟣",type:"res",stack:5,desc:"A still-beating reactor heart. Legendary."},
-  bloomfruit:{name:"Bloomfruit",icon:"🍒",type:"food",stack:20,food:28,desc:"Sweet sac-fruit. Restores 28 food."},
-  grilled:{name:"Char-grilled bites",icon:"🍢",type:"food",stack:20,food:55,desc:"Cooked biomass. Restores 55 food."},
-  bandage:{name:"Nano bandage",icon:"🩹",type:"use",stack:10,heal:55,desc:"Foam bandage. Restores 55 HP. [Right-click to use]"},
-  medkit:{name:"Trauma kit",icon:"💊",type:"use",stack:5,heal:110,desc:"Full wound closure. Restores 110 HP."},
-  multitool:{name:"Survival multitool",icon:"🔧",type:"tool",stack:1,dmg:9,harvest:1,rate:0.42,melee:true,desc:"Pod emergency tool. Weak but versatile."},
-  plasma_axe:{name:"Plasma hatchet",icon:"🪓",type:"tool",stack:1,dmg:24,harvest:2.4,rate:0.34,melee:true,desc:"Superheated edge. Harvests 2.4×, hits hard."},
-  pulse_pistol:{name:"Pulse pistol",icon:"🔫",type:"gun",stack:1,dmg:17,rate:0.24,ranged:true,ammo:"cell",desc:"Rebuilt sidearm. Fires cell bolts. Needs energy cells."},
-  arc_rifle:{name:"Arc rifle",icon:"🎯",type:"gun",stack:1,dmg:34,rate:0.5,ranged:true,ammo:"cell",desc:"Long-arc coils. Heavy bolts, slow cycle."},
-  suit_patched:{name:"Patched suit",icon:"🦺",type:"suit",stack:1,armor:0,equip:"suit",desc:"Torn Meridian suit. No protection."},
-  suit_weave:{name:"Weave suit",icon:"🥋",type:"suit",stack:1,armor:3,equip:"suit",desc:"Chitin-laminate. −3 dmg per hit."},
-  suit_warden:{name:"Warden plate",icon:"🛡️",type:"suit",stack:1,armor:6,equip:"suit",desc:"Alloy plate. −6 dmg per hit. Glows."},
-  mod_sprint:{name:"Servo tendons",icon:"👟",type:"mod",stack:1,equip:"mod",desc:"Leg servos: −40% sprint cost, +8% speed."},
-  mod_regen:{name:"Med-weave",icon:"💚",type:"mod",stack:1,equip:"mod",desc:"Slow HP regen (+1/s near campfire +2/s)."},
-  mod_magnet:{name:"Tractor charm",icon:"🧲",type:"mod",stack:1,equip:"mod",desc:"+70% pickup radius."},
+  fiber:{grp:"life",name:"Xenofiber",icon:"🌿",type:"res",stack:99,desc:"Springy teal tendrils. Cordage for everything."},
+  timber:{grp:"life",name:"Chitin-timber",icon:"🪵",type:"res",stack:99,desc:"Woody stalks from bulb trees. Sturdy and light."},
+  regolith:{grp:"ore",name:"Regolith",icon:"🪨",type:"res",stack:99,desc:"Fractured basalt. Basic construction mass."},
+  ferrite:{grp:"ore",name:"Ferrite ore",icon:"🟠",type:"res",stack:99,desc:"Rust-red ore. Smelts into useful metal."},
+  crystal:{grp:"ore",name:"Voltaic crystal",icon:"💎",type:"res",stack:99,desc:"Humming violet crystal. Stores charge."},
+  biomass:{grp:"life",name:"Biomass",icon:"🍖",type:"res",stack:99,desc:"Edible-but-wiggly alien protein. Cook it."},
+  chitin:{grp:"life",name:"Crawler chitin",icon:"🐚",type:"res",stack:99,desc:"Hard plates. Great laminar armor."},
+  scrap:{grp:"tech",name:"Ship scrap",icon:"🔩",type:"res",stack:99,desc:"Meridian hull fragments. Precious tech."},
+  alloy:{grp:"tech",name:"Ion alloy",icon:"🔷",type:"res",stack:99,desc:"Smelted ferrite + crystal. Glows faintly."},
+  cell:{grp:"tech",name:"Energy cell",icon:"🔋",type:"res",stack:20,desc:"Ammo for pulse weapons & turrets."},
+  circuit:{grp:"tech",name:"Logic shard",icon:"🟪",type:"res",stack:20,desc:"Salvaged alien computation. Warm to touch."},
+  core:{grp:"tech",name:"Behemoth core",icon:"🟣",type:"res",stack:5,desc:"A still-beating reactor heart. Legendary."},
+  copper:{grp:"ore",name:"Copper ore",icon:"🟤",type:"res",stack:99,desc:"Soft conductive ore. Wiring, coils and tools."},
+  nickel:{grp:"ore",name:"Nickel ore",icon:"🥈",type:"res",stack:99,desc:"Pale tough metal. Hard-wearing armor and drills."},
+  cobalt:{grp:"ore",name:"Cobalt ore",icon:"🟦",type:"res",stack:99,desc:"Deep-blue hard ore. Needs a real cutting tool. Cuts like starlight."},
+  sulfur:{grp:"ore",name:"Brimstone sulfur",icon:"🟡",type:"res",stack:99,desc:"Acrid yellow crust. Cells, medicine, fertilizer."},
+  silica:{grp:"ore",name:"Silica sand",icon:"⏳",type:"res",stack:99,desc:"Glassy grains. Smelts into panes and circuits."},
+  carbon:{grp:"ore",name:"Carbon lump",icon:"⬛",type:"res",stack:99,desc:"Dense black deposit. Filters, cells, composites."},
+  salt:{grp:"ore",name:"Mineral salt",icon:"🧂",type:"res",stack:99,desc:"Sharp white crystals. Preserves food, mixes salves."},
+  obsidian:{grp:"ore",name:"Obsidian shard",icon:"🗡️",type:"res",stack:99,desc:"Volcanic glass. Cruel edge. Needs a strong tool to split."},
+  glowcrystal:{grp:"ore",name:"Luminous crystal",icon:"💠",type:"res",stack:99,desc:"Cyan glow-crystal. Steady clean light and charge."},
+  sunshard:{grp:"ore",name:"Sunshard",icon:"☀️",type:"res",stack:99,desc:"A trapped dawn. Fierce energy. Hard to crack open."},
+  voidopal:{grp:"ore",name:"Void opal",icon:"✨",type:"res",stack:20,desc:"Impossibly rare. Drinks the light. Endgame armor and research."},
+  relic:{grp:"ore",name:"Relic fragment",icon:"🗿",type:"res",stack:20,desc:"Old Ones' machined fragment. Decode it into logic."},
+  resin:{grp:"life",name:"Alien resin",icon:"🍯",type:"res",stack:99,desc:"Sticky amber sap. Bonds walls, armor and wounds alike."},
+  glowcap:{grp:"life",name:"Glowcap flesh",icon:"🍄",type:"food",stack:20,food:18,desc:"Moon-pale mushroom. Restores 18 food. Cooks well."},
+  puffspore:{grp:"life",name:"Medicinal spores",icon:"🌫️",type:"res",stack:99,desc:"Downy spore-puffs. The base of every good salve."},
+  tidepetal:{grp:"life",name:"Tidebloom petals",icon:"🌸",type:"food",stack:20,food:20,desc:"Briny-sweet petals. Restores 20 food."},
+  thornfruit:{grp:"life",name:"Thornfruit",icon:"🍈",type:"food",stack:20,food:30,desc:"Spiny desert fruit. Restores 30 food. Greenhouses grow it."},
+  moss:{grp:"life",name:"Mire moss",icon:"🟢",type:"res",stack:99,desc:"Spongy glowing moss. Packs wounds, feeds plots."},
+  amber:{grp:"life",name:"Amber sap",icon:"🧡",type:"res",stack:99,desc:"Fossilized sun-sap. Rare. Closes the worst wounds."},
+  silk:{grp:"life",name:"Mite silk",icon:"🕸️",type:"res",stack:99,desc:"Gossamer mite thread. Light, strong, weavable."},
+  gland:{grp:"life",name:"Spitter gland",icon:"🧪",type:"res",stack:99,desc:"Humming bio-battery. Overcharges cells, quickens blood."},
+  coral:{grp:"life",name:"Reef coral",icon:"🪸",type:"res",stack:99,desc:"Glass-hard shore coral. Builds pylons and bonded walls."},
+  glass:{grp:"tech",name:"Glass pane",icon:"🪟",type:"res",stack:99,desc:"Smelted silica. Pylons, greenhouses, decoded logic."},
+  coil:{grp:"tech",name:"Copper coil",icon:"🔌",type:"res",stack:99,desc:"Wound copper. Pylons, launchers, fine tech."},
+  bloomfruit:{grp:"life",name:"Bloomfruit",icon:"🍒",type:"food",stack:20,food:28,desc:"Sweet sac-fruit. Restores 28 food."},
+  grilled:{grp:"supply",name:"Char-grilled bites",icon:"🍢",type:"food",stack:20,food:55,desc:"Cooked biomass. Restores 55 food."},
+  bandage:{grp:"supply",name:"Nano bandage",icon:"🩹",type:"use",stack:10,heal:55,desc:"Foam bandage. Restores 55 HP. [Right-click to use]"},
+  medkit:{grp:"supply",name:"Trauma kit",icon:"💊",type:"use",stack:5,heal:110,desc:"Full wound closure. Restores 110 HP."},
+  multitool:{grp:"gear",name:"Survival multitool",icon:"🔧",type:"tool",stack:1,dmg:9,harvest:1,rate:0.42,melee:true,desc:"Pod emergency tool. Weak but versatile."},
+  plasma_axe:{grp:"gear",name:"Plasma hatchet",icon:"🪓",type:"tool",stack:1,dmg:24,harvest:2.4,rate:0.34,melee:true,desc:"Superheated edge. Harvests 2.4×, hits hard."},
+  pulse_pistol:{grp:"gear",name:"Pulse pistol",icon:"🔫",type:"gun",stack:1,dmg:17,rate:0.24,ranged:true,ammo:"cell",desc:"Rebuilt sidearm. Fires cell bolts. Needs energy cells."},
+  arc_rifle:{grp:"gear",name:"Arc rifle",icon:"🎯",type:"gun",stack:1,dmg:34,rate:0.5,ranged:true,ammo:"cell",desc:"Long-arc coils. Heavy bolts, slow cycle."},
+  suit_patched:{grp:"gear",name:"Patched suit",icon:"🦺",type:"suit",stack:1,armor:0,equip:"suit",desc:"Torn Meridian suit. No protection."},
+  suit_weave:{grp:"gear",name:"Weave suit",icon:"🥋",type:"suit",stack:1,armor:3,equip:"suit",desc:"Chitin-laminate. −3 dmg per hit."},
+  suit_warden:{grp:"gear",name:"Warden plate",icon:"🛡️",type:"suit",stack:1,armor:6,equip:"suit",desc:"Alloy plate. −6 dmg per hit. Glows."},
+  mod_sprint:{grp:"gear",name:"Servo tendons",icon:"👟",type:"mod",stack:1,equip:"mod",desc:"Leg servos: −40% sprint cost, +8% speed."},
+  mod_regen:{grp:"gear",name:"Med-weave",icon:"💚",type:"mod",stack:1,equip:"mod",desc:"Slow HP regen (+1/s near campfire +2/s)."},
+  mod_magnet:{grp:"gear",name:"Tractor charm",icon:"🧲",type:"mod",stack:1,equip:"mod",desc:"+70% pickup radius."},
+  bore_drill:{grp:"gear",name:"Bore drill",icon:"⛏️",type:"tool",stack:1,dmg:20,harvest:2.0,rate:0.38,melee:true,desc:"Copper-headed rotary drill. Harvests 2.0×, cracks hard ores (needs 1.8)."},
+  phase_cutter:{grp:"gear",name:"Phase cutter",icon:"⚔️",type:"tool",stack:1,dmg:38,harvest:3.2,rate:0.40,melee:true,desc:"Void-tuned edge. Harvests 3.2×, cracks void geodes (needs 2.8)."},
+  shard_launcher:{grp:"gear",name:"Shard launcher",icon:"💥",type:"gun",stack:1,dmg:26,rate:0.30,ranged:true,ammo:"cell",desc:"Hurls obsidian splinters on a cell pulse. Heavy and loud."},
+  suit_trekker:{grp:"gear",name:"Trekker rig",icon:"🎒",type:"suit",stack:1,armor:4,equip:"suit",desc:"Silk-and-resin trail armor. −4 dmg per hit."},
+  suit_aegis:{grp:"gear",name:"Aegis plate",icon:"🔰",type:"suit",stack:1,armor:8,equip:"suit",desc:"Nickel-obsidian-void shell. −8 dmg per hit. The best there is."},
+  salve:{grp:"supply",name:"Spore salve",icon:"🩺",type:"use",stack:10,heal:80,desc:"Moss-and-spore poultice. Restores 80 HP. [Right-click to use]"},
+  amber_poultice:{grp:"supply",name:"Amber poultice",icon:"💛",type:"use",stack:5,heal:140,desc:"Sun-sap wound seal. Restores 140 HP."},
+  adrenal_shot:{grp:"supply",name:"Adrenal shot",icon:"💉",type:"use",stack:5,heal:30,desc:"Gland-stim kick. Restores 30 HP fast. Cheap battlefield fix."},
+  trail_ration:{grp:"supply",name:"Trail ration",icon:"🥓",type:"food",stack:20,food:55,desc:"Salted thornfruit travel food. Restores 55 food."},
+  petal_meal:{grp:"supply",name:"Petal roast",icon:"🍲",type:"food",stack:20,food:40,desc:"Tidepetal + glowcap roast. Restores 40 food."},
 };
 function itemName(id){return ITEMS[id]?.name||id;}
 // ---------- RECIPES ----------
@@ -307,6 +353,21 @@ const RECIPES=[
  {id:"mod_regen",cat:"Tech",cost:{fiber:4,biomass:3,crystal:2},needBench:true,desc:"Regen weave."},
  {id:"mod_magnet",cat:"Tech",cost:{scrap:2,crystal:3},needBench:true,desc:"Tractor charm."},
  {id:"alloy",cat:"Tech",cost:{ferrite:2,crystal:1},needFire:true,n:2,desc:"Smelt 2 ferrite + 1 crystal → 2 alloy. Needs furnace/campfire nearby."},
+ {id:"glass",cat:"Tech",cost:{silica:3},needFire:true,n:2,desc:"Smelt 3 silica sand → 2 glass panes. Pylons, greenhouses, armor."},
+ {id:"coil",cat:"Tech",cost:{copper:3},needBench:true,n:2,desc:"Wind 3 copper ore → 2 coils. Pylons and launchers."},
+ {id:"cell",sub:"brimstone",cat:"Tech",cost:{sulfur:2,carbon:1},needFire:true,n:4,desc:"Brimstone cook: sulfur + carbon → 4 cells. An alternative to cracking crystal."},
+ {id:"cell",sub:"overcharge",cat:"Tech",cost:{sunshard:1,gland:1,crystal:1},needBench:true,n:6,desc:"Overcharge a sunshard with gland current → 6 cells."},
+ {id:"circuit",sub:"decoded",cat:"Tech",cost:{relic:1,glass:1},needBench:true,n:2,desc:"Decode an Old Ones' fragment with glass optics → 2 logic shards."},
+ {id:"bore_drill",cat:"Tools",cost:{copper:4,timber:2,nickel:2},needBench:true,desc:"2.0× harvest rotary drill. Cracks cobalt, obsidian, relics (needs 1.8)."},
+ {id:"phase_cutter",cat:"Tools",cost:{alloy:4,cobalt:4,glowcrystal:2,circuit:1},needBench:true,desc:"3.2× void-tuned cutter, 38 melee. Cracks void geodes (needs 2.8)."},
+ {id:"shard_launcher",cat:"Tools",cost:{obsidian:4,cobalt:2,coil:2,circuit:1},needBench:true,desc:"Ranged shard-hurler. 26 dmg. Uses energy cells."},
+ {id:"suit_trekker",cat:"Tools",cost:{chitin:3,silk:3,resin:2,amber:1},needBench:true,desc:"Trail armor −4. Silk, resin and a drop of amber."},
+ {id:"suit_aegis",cat:"Tools",cost:{nickel:5,obsidian:2,glass:2,voidopal:1},needBench:true,desc:"Endgame plate −8. The void opal drinks the killing blow."},
+ {id:"salve",cat:"Survival",cost:{puffspore:2,moss:2,salt:1},desc:"+80 HP spore-and-moss salve. No station needed."},
+ {id:"amber_poultice",cat:"Survival",cost:{amber:2,puffspore:2,bandage:1},needBench:true,desc:"+140 HP sun-sap wound seal."},
+ {id:"adrenal_shot",cat:"Survival",cost:{gland:2,silk:1},desc:"+30 HP gland-stim. Cheap, fast, no station."},
+ {id:"trail_ration",cat:"Survival",cost:{thornfruit:2,salt:1},needFire:true,n:2,desc:"Salted desert travel food. 2 × 55 food. Greenhouses grow thornfruit."},
+ {id:"petal_meal",cat:"Survival",cost:{tidepetal:2,glowcap:1},needFire:true,n:2,desc:"Shore-and-shroom roast. 2 × 40 food."},
  {id:"cell",cat:"Tech",cost:{crystal:2},needBench:true,n:3,desc:"Crack 2 crystals → 3 cells."},
  {id:"circuit",cat:"Tech",cost:{alloy:2,crystal:2},needBench:true,desc:"Alien-compatible logic."},
 ];
@@ -322,9 +383,96 @@ const BUILDINGS={
   farm:{name:"Hydro plot",icon:"🌱",cost:{regolith:3,fiber:4,biomass:1},hp:200,desc:"Grows bloomfruit over time. [E] harvest.",cat:"Outpost",interact:"farm"},
   lamp:{name:"Arc lamp",icon:"💡",cost:{scrap:1,crystal:1},hp:120,desc:"Bright clean light. Keeps crawlers wary.",cat:"Outpost",light:150},
   turret:{name:"Sentry turret",icon:"🤖",cost:{scrap:4,alloy:2,crystal:2,cell:2},hp:380,desc:"Auto-fires cells at hostiles. [E] load cells.",cat:"Defense",interact:"turret"},
+  resinwall:{name:"Resin-bonded wall",icon:"🟩",cost:{resin:4,carbon:2,coral:1},hp:560,blocks:true,desc:"Living composite barrier. Tougher than scrap. R to rotate.",cat:"Base"},
+  arc_pylon:{name:"Arc pylon",icon:"🗼",cost:{glass:2,coil:2,glowcrystal:1,coral:1},hp:200,desc:"Tall clean light. Keeps crawlers wary over a wide radius.",light:220,cat:"Outpost"},
+  greenhouse:{name:"Greenhouse dome",icon:"🏡",cost:{regolith:4,glass:2,moss:2,sulfur:1},hp:240,desc:"Warm glass dome. Grows thornfruit over time. [E] harvest.",cat:"Outpost",interact:"greenhouse"},
   beacon:{name:"Distress beacon",icon:"📡",cost:{scrap:8,alloy:6,circuit:2,cell:4},hp:800,desc:"FINAL: repair to call rescue.",cat:"Quest",interact:"beacon",quest:true},
 };
-const BUILD_ORDER=["campfire","floor","wall","door","workbench","furnace","storage","farm","lamp","turret","beacon"];
+const BUILD_ORDER=["campfire","floor","wall","door","resinwall","workbench","furnace","storage","farm","greenhouse","lamp","arc_pylon","turret","beacon"];
+// ---------- shared catalogue helpers (used by inventory / crafting / tooltips) ----------
+// Keep content entries in ITEMS/RECIPES/BUILDINGS only; helpers below derive the rest so
+// future resources automatically appear in tooltips, sorting and the Mats guide.
+const SAVE_VERSION = 2;
+const ITEM_TYPE_ORDER = {gun:0, tool:1, suit:2, mod:3, use:4, food:5, res:6};
+const ITEM_SOURCES = {
+  fiber:"Fan ferns + bulb trees (forest / meadow) · mites drop fibre",
+  timber:"Bulb trees (Hollow Forest) · crash debris",
+  regolith:"Grey boulders (meadow / rock / crash ring)",
+  ferrite:"Rust veins (Fracture Crags / Ashfall) · pod debris",
+  crystal:"Violet crystals (Chime Fields / ruins) · spitters drop crystals",
+  biomass:"Spore stalks · mites + crawlers drop biomass",
+  chitin:"Crawler drops (night) · smash nests",
+  scrap:"Scrap piles (ruins / crash) · pod caches + debris",
+  alloy:"Smelt at campfire / furnace: 2 ferrite + 1 crystal = 2 alloy",
+  cell:"Crack at workbench: 2 crystal = 3 cells · crystals / scrap / caches",
+  circuit:"Fabricate at workbench: 2 alloy + 2 crystal · monolith caches",
+  core:"Abyssal Behemoth (Sol 3+ nights) · rare in 3rd monolith cache",
+  bloomfruit:"Bloom bushes (forage) · hydro plots grow more",
+  grilled:"Cook at campfire / furnace: 2 biomass = grilled bites",
+  bandage:"Fabricate: 3 fiber (Survival)",
+  medkit:"Fabricate at workbench: bandage + 2 biomass + 1 crystal",
+  multitool:"Starting tool — pod emergency kit",
+  plasma_axe:"Fabricate at workbench: timber + ferrite + fiber",
+  pulse_pistol:"Fabricate at workbench: scrap + crystal + ferrite",
+  arc_rifle:"Fabricate at workbench: alloy + crystal + circuit",
+  suit_patched:"Starting suit — no protection",
+  suit_weave:"Fabricate: fiber + chitin",
+  suit_warden:"Fabricate at workbench: alloy + chitin + crystal",
+  mod_sprint:"Fabricate at workbench: scrap + chitin + crystal",
+  mod_regen:"Fabricate at workbench: fiber + biomass + crystal",
+  mod_magnet:"Fabricate at workbench: scrap + crystal",
+  copper:"Copper veins (meadow / rock / forest) · bore drills love it",
+  nickel:"Nickel veins (Fracture Crags rock) · tough pale metal",
+  cobalt:"Cobalt veins (Ashfall volcanic, needs 1.8+ tool) · deep blue",
+  sulfur:"Sulfur vents (Ashfall / shores) · acrid yellow crust",
+  silica:"Silica drifts (shores / Chime Fields) · glassy grains",
+  carbon:"Carbon deposits (forest / rock) · dense black lumps",
+  salt:"Salt flats (shores) · sharp white crystals",
+  obsidian:"Obsidian spires (Ashfall, needs 1.8+ tool) · volcanic glass",
+  glowcrystal:"Lumen crystals (Chime Fields) · steady cyan glow",
+  sunshard:"Sunshard clusters (Ashfall rare, needs 1.8+ tool) · trapped dawn",
+  voidopal:"Void geodes (Chime Fields / ruins rare, needs 2.8 phase cutter) · drinks light",
+  relic:"Relic shards (Old Ones' Rings, needs 1.8+ tool) · decode into logic",
+  resin:"Resin trees (Hollow Forest) · sticky amber sap",
+  glowcap:"Glowcap clusters (forest / meadow) · moon-pale mushrooms, edible",
+  puffspore:"Puffballs (spore stands) · downy medicinal spores",
+  tidepetal:"Tideblooms (shores, regrows) · briny-sweet petals",
+  thornfruit:"Thorn cacti (rock) · spiny desert fruit · greenhouses grow it",
+  moss:"Mire moss (meadow / shores) · spongy glowing moss",
+  amber:"Amber snags (forest rare) · fossilized sun-sap",
+  silk:"Mite drops · gossamer thread",
+  gland:"Spitter drops · humming bio-battery",
+  coral:"Reef coral (shores) · glass-hard",
+  glass:"Smelt at campfire / furnace: 3 silica = 2 panes",
+  coil:"Wind at workbench: 3 copper = 2 coils",
+  bore_drill:"Fabricate at workbench: copper + timber + nickel",
+  phase_cutter:"Fabricate at workbench: alloy + cobalt + glowcrystal + circuit",
+  shard_launcher:"Fabricate at workbench: obsidian + cobalt + coil + circuit",
+  suit_trekker:"Fabricate at workbench: chitin + silk + resin + amber",
+  suit_aegis:"Fabricate at workbench: nickel + obsidian + glass + void opal",
+  salve:"Mix: puffspore + moss + salt (Survival)",
+  amber_poultice:"Fabricate at workbench: amber + puffspore + bandage",
+  adrenal_shot:"Mix: spitter glands + mite silk (Survival)",
+  trail_ration:"Cook at campfire / furnace: thornfruit + salt",
+  petal_meal:"Cook at campfire / furnace: tidepetal + glowcap",
+};
+function itemSource(id){ return ITEM_SOURCES[id] || "Salvaged in the wilds"; }
+function itemUses(id){
+  const recipes=[], buildings=[];
+  for(const r of RECIPES){ if(r.cost && r.cost[id]) recipes.push(r.id); }
+  for(const bid of Object.keys(BUILDINGS)){ const b=BUILDINGS[bid]; if(b.cost && b.cost[id]) buildings.push(bid); }
+  return {recipes, buildings};
+}
+function itemStatLine(id){
+  const d=ITEMS[id]; if(!d) return "";
+  if(d.type==="gun") return `DMG ${d.dmg} · ${(d.rate||0.3).toFixed(2)}s cycle · uses cells`;
+  if(d.type==="tool") return `DMG ${d.dmg}${d.harvest?` · ${d.harvest}× harvest`:""} · ${(d.rate||0.4).toFixed(2)}s swing`;
+  if(d.type==="suit") return d.armor?`Armor −${d.armor} per hit`:"No armor";
+  if(d.type==="mod") return d.desc || "";
+  if(d.type==="food") return `+${d.food} food`;
+  if(d.type==="use") return `+${d.heal} HP`;
+  return `Stack ${d.stack||1}`;
+}
 // objectives chain
 const OBJECTIVES=[
  {id:"wake",text:"Salvage the pod cache [E]",check:s=>s.flags.lootedPod},
@@ -339,8 +487,9 @@ const OBJECTIVES=[
 ];
 const BIOME_NAMES={water:"GLASS SEA",shore:"SHIVER SHORE",meadow:"BLOOM MEADOW",forest:"HOLLOW FOREST",rock:"FRACTURE CRAGS",volcanic:"ASHFALL",crystal:"CHIME FIELDS",ruin:"OLD ONES' RING",crash:"CRASH BASIN"};
 
-/* ===== src/world.js ===== */
+/* ---- src/world.js ---- */
 // Fractured Horizons — procedural world generation
+
 const T={DEEP:0,WATER:1,SHORE:2,MEADOW:3,FOREST:4,ROCK:5,VOLC:6,CRYSTAL:7,RUIN:8};
 class World{
   constructor(){this.size=288;this.tiles=new Uint8Array(this.size*this.size);this.props=[];this.chests=[];this.monoliths=[];this.beaconPad={x:0,y:0};this.crash={x:0,y:0};this.seed=1;}
@@ -499,7 +648,159 @@ class World{
       const x=Math.round(cx+Math.cos(a)*d),y=Math.round(cy+Math.sin(a)*d);
       if(this.inB(x,y)&&this.walkAt(x,y))this.props.push({x:x+0.5,y:y+0.5,type:'bloomBush',hp:12,maxHp:12,regrow:0,sway:rnd()*6});
     }
+    // ---- second-pass: new resources on EMPTY tiles only (independent RNG) ----
+    // Existing props above are untouched (same rnd stream, same tiles), so old
+    // saves keep their uids; new content only fills gaps with fresh uids.
+    this.scatterNewResources(cx,cy);
+    this.assignUids();
     this.buildSolidGrid();
+  }
+  scatterNewResources(cx,cy){
+    const nrnd=mulberry(this.seed^0xC0FFEE);
+    const occupied=new Set();
+    for(const p of this.props)occupied.add(Math.floor(p.x)+','+Math.floor(p.y));
+    const S=this.size;
+    for(let y=2;y<S-2;y++)for(let x=2;x<S-2;x++){
+      if(occupied.has(x+','+y))continue;
+      const t=this.tiles[y*S+x];
+      if(t===T.DEEP||t===T.WATER)continue;
+      if(!this.walkAt(x,y))continue;
+      const dc=Math.hypot(x-cx,y-cy);
+      if(dc<8)continue; // keep landing clearing readable
+      const r=nrnd();
+      const put=(type,extra)=>{
+        this.props.push(Object.assign({x:x+0.5,y:y+0.5,type,hp:20,maxHp:20,sway:nrnd()*6.28},extra||{}));
+        occupied.add(x+','+y);
+      };
+      if(t===T.FOREST){
+        if(r<0.022)put('resinTree',{hp:40,maxHp:40,solid:true});
+        else if(r<0.044)put('glowcapCluster',{hp:14,maxHp:14});
+        else if(r<0.059)put('carbonDeposit',{hp:24,maxHp:24,solid:true});
+        else if(r<0.069)put('copperVein',{hp:26,maxHp:26,solid:true});
+        else if(r<0.077)put('puffball',{hp:10,maxHp:10});
+        else if(r<0.080)put('amberSnag',{hp:30,maxHp:30,solid:true});
+      }else if(t===T.MEADOW){
+        if(r<0.018)put('copperVein',{hp:26,maxHp:26,solid:true});
+        else if(r<0.032)put('mossPatch',{hp:12,maxHp:12});
+        else if(r<0.041)put('glowcapCluster',{hp:14,maxHp:14});
+        else if(r<0.050)put('carbonDeposit',{hp:24,maxHp:24,solid:true});
+        else if(r<0.055)put('puffball',{hp:10,maxHp:10});
+      }else if(t===T.ROCK){
+        if(r<0.020)put('copperVein',{hp:28,maxHp:28,solid:true});
+        else if(r<0.038)put('nickelVein',{hp:34,maxHp:34,solid:true});
+        else if(r<0.049)put('thornCactus',{hp:16,maxHp:16,solid:true});
+        else if(r<0.059)put('carbonDeposit',{hp:26,maxHp:26,solid:true});
+        else if(r<0.066)put('silicaDeposit',{hp:18,maxHp:18});
+      }else if(t===T.VOLC){
+        if(r<0.034)put('sulfurVent',{hp:18,maxHp:18});
+        else if(r<0.052)put('obsidianSpire',{hp:38,maxHp:38,solid:true,need:1.8});
+        else if(r<0.066)put('cobaltVein',{hp:40,maxHp:40,solid:true,need:1.8});
+        else if(r<0.074)put('sunshardCluster',{hp:36,maxHp:36,solid:true,need:1.8});
+      }else if(t===T.CRYSTAL){
+        if(r<0.038)put('lumenCrystal',{hp:30,maxHp:30,solid:true});
+        else if(r<0.058)put('silicaDeposit',{hp:18,maxHp:18});
+        else if(r<0.060)put('voidGeode',{hp:60,maxHp:60,solid:true,need:2.8});
+      }else if(t===T.RUIN){
+        if(r<0.018)put('relicShard',{hp:34,maxHp:34,solid:true,need:1.8});
+        else if(r<0.028)put('silicaDeposit',{hp:18,maxHp:18});
+        else if(r<0.030)put('voidGeode',{hp:60,maxHp:60,solid:true,need:2.8});
+      }else if(t===T.SHORE){
+        if(r<0.030)put('saltFlat',{hp:16,maxHp:16});
+        else if(r<0.054)put('silicaDeposit',{hp:18,maxHp:18});
+        else if(r<0.070)put('tidebloom',{hp:12,maxHp:12,regrow:0});
+        else if(r<0.082)put('reefCoral',{hp:24,maxHp:24,solid:true});
+        else if(r<0.091)put('sulfurVent',{hp:18,maxHp:18});
+      }
+    }
+    // guarantee progression-critical rares exist on every seed (runs ONCE, after the tile pass)
+    const LODE={cobaltVein:{hp:40,maxHp:40,solid:true,need:1.8},obsidianSpire:{hp:38,maxHp:38,solid:true,need:1.8},sunshardCluster:{hp:36,maxHp:36,solid:true,need:1.8},voidGeode:{hp:60,maxHp:60,solid:true,need:2.8},relicShard:{hp:34,maxHp:34,solid:true,need:1.8},amberSnag:{hp:30,maxHp:30,solid:true},nickelVein:{hp:34,maxHp:34,solid:true}};
+    const lode=(type,count,ok)=>{
+      for(let n=0;n<count;n++)for(let tr=0;tr<60;tr++){
+        const x=8+((nrnd()*(S-16))|0),y=8+((nrnd()*(S-16))|0);
+        if(occupied.has(x+','+y))continue;
+        const tt=this.tiles[y*S+x];
+        if(tt===T.DEEP||tt===T.WATER||!this.walkAt(x,y))continue;
+        if(Math.hypot(x-cx,y-cy)<24)continue;
+        if(!ok(tt))continue;
+        this.props.push(Object.assign({x:x+0.5,y:y+0.5,type,sway:nrnd()*6.28},LODE[type]));
+        occupied.add(x+','+y);
+        break;
+      }
+    };
+    lode('cobaltVein',4,tt=>tt===T.VOLC||tt===T.ROCK);
+    lode('obsidianSpire',3,tt=>tt===T.VOLC||tt===T.ROCK);
+    lode('sunshardCluster',2,tt=>tt===T.VOLC||tt===T.ROCK);
+    lode('nickelVein',3,tt=>tt===T.ROCK);
+    lode('voidGeode',2,tt=>tt===T.CRYSTAL||tt===T.RUIN);
+    lode('relicShard',2,tt=>tt===T.RUIN||tt===T.CRYSTAL);
+    lode('amberSnag',2,tt=>tt===T.FOREST);
+  }
+  // Stable identifiers: uid derives from tile + type (+monolith ring), NOT from
+  // generation order. Adding future resources/scenery only appends new uids, so
+  // old saves still resolve. Unknown uids in saves are ignored; new props default alive.
+  assignUids(){
+    const seen=new Map();
+    for(const p of this.props){
+      const tx=Math.floor(p.x), ty=Math.floor(p.y);
+      let base=`${tx}_${ty}_${p.type}`;
+      if(p.monoIdx) base+=`_m${p.monoIdx}`;
+      let uid=base, n=1;
+      while(seen.has(uid)){ n++; uid=`${base}_${n}`; }
+      seen.set(uid,1);
+      p.uid=uid;
+    }
+    this.uidMap=new Map(this.props.map(p=>[p.uid,p]));
+  }
+  propByUid(uid){ if(this.uidMap) return this.uidMap.get(uid); return this.props.find(p=>p.uid===uid); }
+  // Collect only changed props (dead/looted/damaged/regrowing/loot-changed) keyed by uid.
+  // Lootable chests/caches always persist their current loot (even partially looted),
+  // otherwise a reload would respawn full loot. ~30 such props per world: negligible size.
+  collectDiffs(){
+    const out={};
+    for(const p of this.props){
+      const d={}; let dirty=false;
+      if(p.dead){ d.d=1; dirty=true; }
+      if(p.looted){ d.l=1; dirty=true; }
+      if(p.regrowT>0){ d.rt=Math.ceil(p.regrowT); dirty=true; }
+      if(p.hp!=null && p.maxHp!=null && p.maxHp<1e8 && p.hp<p.maxHp && p.hp>0){ d.hp=Math.ceil(p.hp); dirty=true; }
+      if(p.regrow>0){ d.rg=1; dirty=true; }
+      const isLootable=(p.type==='cacheChest'||p.type==='podCache'||p.type==='podDebris');
+      if(p.loot && Object.keys(p.loot).length){
+        if(dirty || isLootable){ d.loot={...p.loot}; dirty=true; }
+      } else if(p.loot && (dirty || isLootable)){ d.loot={...p.loot}; dirty=true; }
+      if(dirty) out[p.uid]=d;
+    }
+    return out;
+  }
+  applyDiffs(diffs){
+    if(!diffs) return;
+    for(const uid of Object.keys(diffs)){
+      const p=this.uidMap ? this.uidMap.get(uid) : null;
+      if(!p) continue; // future-proof: terrain/content changed — ignore stale uid
+      const d=diffs[uid];
+      if(d.d) p.dead=true;
+      if(d.l) p.looted=true;
+      if(d.rt) p.regrowT=d.rt;
+      if(d.hp!=null && p.maxHp<1e8) p.hp=Math.min(d.hp,p.maxHp);
+      if(d.rg) p.regrow=1;
+      if(d.loot) p.loot={...d.loot};
+    }
+    this.buildSolidGrid();
+  }
+  // Legacy v1 saves stored prop indices (deadProps/looted/regrow arrays). Map them
+  // onto current uids so old worlds survive the upgrade.
+  applyLegacyIndices(legacy){
+    if(!legacy) return null;
+    const diffs={};
+    const mark=(i,patch)=>{
+      const p=this.props[i];
+      if(!p || !p.uid) return;
+      Object.assign(diffs[p.uid]=diffs[p.uid]||{}, patch);
+    };
+    if(legacy.deadProps) for(const i of legacy.deadProps) mark(i,{d:1});
+    if(legacy.looted) for(const i of legacy.looted) mark(i,{l:1});
+    if(legacy.regrow) for(const r of legacy.regrow) mark(r.i,{d:1, rt:r.t});
+    return diffs;
   }
   propAt(x,y,rad=0.5){
     let best=null,bd=1e9;
@@ -531,7 +832,7 @@ class World{
 }
 function blend(a,b,t){return a+(b-a)*t;}
 
-/* ===== src/art.js ===== */
+/* ---- src/art.js ---- */
 // Fractured Horizons — procedural isometric art
 const TW=64, TH=32;
 const PAL={
@@ -603,6 +904,7 @@ function propTight(c){
 }
 function propKey(p){
   if(p.type==='bloomBush')return 'bloomBush_'+(p.regrow>0?'E':'F');
+  if(p.type==='tidebloom')return 'tidebloom_'+(p.regrow>0?'E':'F');
   if(p.type==='cacheChest'||p.type==='podCache')return p.type+'_'+(p.looted?'E':'F');
   return p.type;
 }
@@ -615,6 +917,8 @@ function drawPropCached(g,p,sx,sy,t){
     const fake=Object.assign({},p,{squash:0});
     if(fake.type==='bloomBush'&&key.endsWith('E'))fake.regrow=1;
     if(fake.type==='bloomBush'&&key.endsWith('F'))fake.regrow=0;
+    if(fake.type==='tidebloom'&&key.endsWith('E'))fake.regrow=1;
+    if(fake.type==='tidebloom'&&key.endsWith('F'))fake.regrow=0;
     if(key.endsWith('E')&&(fake.type==='cacheChest'||fake.type==='podCache'))fake.looted=true;
     if(key.endsWith('F')&&(fake.type==='cacheChest'||fake.type==='podCache'))fake.looted=false;
     fake.sway=1.3;fake.hitFlash=0;
@@ -622,7 +926,7 @@ function drawPropCached(g,p,sx,sy,t){
     propCache[key]=c;
     propBounds[key]=propTight(c);
   }
-  const sway=(p.type==='fanFern'||p.type==='bulbTree'||p.type==='sporeStalk')?Math.sin(t*1.6+p.sway)*2:0;
+  const sway=(p.type==='fanFern'||p.type==='bulbTree'||p.type==='sporeStalk'||p.type==='resinTree'||p.type==='glowcapCluster'||p.type==='tidebloom'||p.type==='thornCactus'||p.type==='mossPatch'||p.type==='reefCoral'||p.type==='puffball')?Math.sin(t*1.6+p.sway)*2:0;
   const B=propBounds[key]||{x:0,y:0,w:160,h:160};
   g.drawImage(c,B.x,B.y,B.w,B.h,sx-80+B.x+sway,sy-132+B.y,B.w,B.h);
   // cheap live overlays (no shadowBlur, no gradients)
@@ -637,6 +941,21 @@ function drawPropCached(g,p,sx,sy,t){
     const bl=0.5+0.5*Math.sin(t*4+p.sway);
     g.fillStyle=`rgba(255,93,110,${0.6+0.4*bl})`;
     g.beginPath();g.arc(sx+Math.sin(t*2)*2,sy-14,2.5,0,6.29);g.fill();
+  }else if(p.type==='lumenCrystal'){
+    const pl=0.5+0.5*Math.sin(t*2.8+p.sway);
+    g.fillStyle=`rgba(125,249,255,${0.3+0.4*pl})`;
+    g.beginPath();g.arc(sx+sway,sy-36,3+2.5*pl,0,6.29);g.fill();
+  }else if(p.type==='sunshardCluster'){
+    const pl=0.5+0.5*Math.sin(t*3.2+p.sway);
+    g.fillStyle=`rgba(255,190,90,${0.3+0.4*pl})`;
+    g.beginPath();g.arc(sx+sway,sy-38,3+2*pl,0,6.29);g.fill();
+  }else if(p.type==='voidGeode'){
+    const pl=0.5+0.5*Math.sin(t*2.2+p.sway);
+    g.fillStyle=`rgba(192,123,255,${0.25+0.35*pl})`;
+    g.beginPath();g.arc(sx+sway,sy-20,4+2*pl,0,6.29);g.fill();
+  }else if(p.type==='glowcapCluster'){
+    g.fillStyle=`rgba(184,255,216,${0.25+0.2*Math.sin(t*3+p.sway)})`;
+    g.beginPath();g.arc(sx+sway,sy-16,5,0,6.29);g.fill();
   }else if(p.type==='escapePod'){
     const bl=0.5+0.5*Math.sin(t*4);
     g.fillStyle=`rgba(255,93,110,${0.5+0.5*bl})`;
@@ -819,6 +1138,199 @@ function drawPropShape(g,p,sx,sy,t,isNight){
       g.fillStyle='#5ff2ff';g.font='11px sans-serif';g.textAlign='center';
       g.fillText('◈ BEACON SITE',0,-30+Math.sin(t*2)*2);
       break;}
+    // ---- new harvestable scenery (cheap paths, no per-frame allocation) ----
+    case 'copperVein':{
+      ell(g,0,0,20,8,'rgba(0,0,0,.35)');
+      g.fillStyle='#4a3a34';poly(g,[[-17,0],[-9,-18],[4,-14],[16,-4],[17,0]]);
+      g.fillStyle='#6b5238';poly(g,[[-9,-18],[4,-14],[0,-6],[-10,-7]]);
+      g.strokeStyle='#d08a4e';g.shadowColor='#c46a2d';g.shadowBlur=8;g.lineWidth=2;
+      g.beginPath();g.moveTo(-8,-11);g.lineTo(-2,-5);g.moveTo(2,-13);g.lineTo(8,-6);g.stroke();g.shadowBlur=0;
+      pulseDot(g,-4,-8,t,'#f0a860');pulseDot(g,6,-6,t+2,'#c46a2d');
+      break;}
+    case 'nickelVein':{
+      ell(g,0,0,20,8,'rgba(0,0,0,.35)');
+      g.fillStyle='#3f444c';poly(g,[[-17,0],[-9,-18],[4,-14],[16,-4],[17,0]]);
+      g.fillStyle='#5c6470';poly(g,[[-9,-18],[4,-14],[0,-6],[-10,-7]]);
+      g.strokeStyle='#e8eef4';g.shadowColor='#aebdcc';g.shadowBlur=7;g.lineWidth=2;
+      g.beginPath();g.moveTo(-9,-12);g.lineTo(-1,-6);g.moveTo(1,-12);g.lineTo(9,-6);g.stroke();g.shadowBlur=0;
+      pulseDot(g,0,-9,t,'#ffffff');
+      break;}
+    case 'cobaltVein':{
+      ell(g,0,0,20,8,'rgba(0,0,0,.35)');
+      g.fillStyle='#2c2c44';poly(g,[[-17,0],[-9,-20],[4,-15],[16,-4],[17,0]]);
+      g.fillStyle='#3d3d60';poly(g,[[-9,-20],[4,-15],[0,-7],[-10,-8]]);
+      g.fillStyle='#4d7dff';g.shadowColor='#4d7dff';g.shadowBlur=10;
+      g.beginPath();g.moveTo(-8,-14);g.lineTo(-3,-6);g.lineTo(-6,-4);g.closePath();g.fill();
+      g.beginPath();g.moveTo(3,-15);g.lineTo(9,-7);g.lineTo(4,-5);g.closePath();g.fill();
+      g.shadowBlur=0;
+      pulseDot(g,0,-11,t,'#8fa8ff');
+      break;}
+    case 'sulfurVent':{
+      ell(g,0,0,20,8,'rgba(0,0,0,.35)');
+      g.fillStyle='#6b6238';poly(g,[[-16,0],[-10,-10],[0,-14],[12,-8],[16,0]]);
+      g.fillStyle='#a89a3d';poly(g,[[-8,-10],[0,-14],[2,-8],[-6,-6]]);
+      g.fillStyle='#ffe14d';g.shadowColor='#ffe14d';g.shadowBlur=8;
+      for(let i=0;i<3;i++){g.beginPath();g.arc(-6+i*6,-8-((t*2+i)%2),1.8,0,6.29);g.fill();}
+      g.shadowBlur=0;
+      break;}
+    case 'silicaDeposit':{
+      ell(g,0,0,18,7,'rgba(0,0,0,.3)');
+      g.fillStyle='#b8ad90';poly(g,[[-14,0],[-6,-8],[4,-10],[12,-3],[14,0]]);
+      g.fillStyle='#efe8d0';poly(g,[[-6,-8],[4,-10],[2,-5],[-4,-4]]);
+      g.fillStyle='rgba(255,255,255,.9)';
+      g.beginPath();g.arc(-2,-7+Math.sin(t*3)*1,1.4,0,6.29);g.fill();
+      g.beginPath();g.arc(5,-5-Math.sin(t*2)*1,1.2,0,6.29);g.fill();
+      break;}
+    case 'carbonDeposit':{
+      ell(g,0,0,20,8,'rgba(0,0,0,.4)');
+      g.fillStyle='#23232b';poly(g,[[-16,0],[-8,-13],[3,-11],[14,-4],[16,0]]);
+      g.fillStyle='#3a3a46';poly(g,[[-8,-13],[3,-11],[0,-5],[-8,-5]]);
+      g.fillStyle='rgba(180,190,210,.5)';poly(g,[[-5,-10],[-2,-13],[1,-10]]);
+      break;}
+    case 'saltFlat':{
+      ell(g,0,0,20,7,'rgba(0,0,0,.3)');
+      g.fillStyle='#d8dee6';poly(g,[[-16,0],[-10,-5],[0,-7],[10,-5],[16,0]]);
+      g.fillStyle='#ffffff';g.shadowColor='#fff';g.shadowBlur=6;
+      for(let i=0;i<4;i++){const fx=-12+i*7;g.fillRect(fx-1.5,-11-((i*5)%4),3,5+((i*5)%4));}
+      g.shadowBlur=0;
+      break;}
+    case 'obsidianSpire':{
+      ell(g,0,0,18,7,'rgba(0,0,0,.4)');
+      g.fillStyle='#15151f';poly(g,[[-10,0],[-6,-30],[0,-12]]);
+      g.fillStyle='#1e1e2e';poly(g,[[-1,0],[4,-40],[10,0]]);
+      g.fillStyle='#2c2c44';poly(g,[[7,0],[12,-24],[16,0]]);
+      g.strokeStyle='#8a5cff';g.shadowColor='#8a5cff';g.shadowBlur=8;g.lineWidth=1.5;
+      g.beginPath();g.moveTo(4,-36);g.lineTo(5,-12);g.stroke();g.shadowBlur=0;
+      pulseDot(g,4,-30,t,'#b89aff');
+      break;}
+    case 'lumenCrystal':{
+      ell(g,0,0,20,8,'rgba(0,0,0,.35)');
+      const pl=0.75+0.25*Math.sin(t*2.8+p.sway);
+      g.shadowColor='#37e2f2';g.shadowBlur=12*pl;
+      g.fillStyle='#2f7d8c';poly(g,[[-12,0],[-8,-26],[-2,-8]]);
+      g.fillStyle='#4dc8dc';poly(g,[[-2,0],[2,-34],[8,0]]);
+      g.fillStyle='#2a5a66';poly(g,[[8,0],[12,-20],[16,0]]);
+      g.fillStyle='rgba(220,255,255,.9)';poly(g,[[-4,-8],[2,-30],[4,-10]]);
+      g.shadowBlur=0;
+      const gr=g.createRadialGradient(0,-8,2,0,-8,40*pl);
+      gr.addColorStop(0,'rgba(125,249,255,.28)');gr.addColorStop(1,'transparent');
+      g.fillStyle=gr;g.beginPath();g.arc(0,-8,40*pl,0,6.29);g.fill();
+      break;}
+    case 'sunshardCluster':{
+      ell(g,0,0,20,8,'rgba(0,0,0,.35)');
+      const pl=0.75+0.25*Math.sin(t*3.2+p.sway);
+      g.shadowColor='#ffb347';g.shadowBlur=14*pl;
+      g.fillStyle='#8c5a1d';poly(g,[[-12,0],[-7,-28],[0,-9]]);
+      g.fillStyle='#e89a2d';poly(g,[[-1,0],[4,-38],[10,0]]);
+      g.fillStyle='#fff0c8';poly(g,[[3,-32],[5,-36],[7,-30]]);
+      g.shadowBlur=0;
+      const gr=g.createRadialGradient(0,-10,2,0,-10,44*pl);
+      gr.addColorStop(0,'rgba(255,180,80,.3)');gr.addColorStop(1,'transparent');
+      g.fillStyle=gr;g.beginPath();g.arc(0,-10,44*pl,0,6.29);g.fill();
+      break;}
+    case 'voidGeode':{
+      ell(g,0,0,22,9,'rgba(0,0,0,.45)');
+      g.fillStyle='#2c2340';poly(g,[[-20,0],[-12,-14],[-2,-18],[10,-12],[20,0]]);
+      g.fillStyle='#1a1428';poly(g,[[-10,-4],[-4,-14],[4,-14],[10,-4]]);
+      const pl=0.5+0.5*Math.sin(t*2.2+p.sway);
+      g.fillStyle=`rgba(120,60,200,${0.7+0.3*pl})`;g.shadowColor='#c07bff';g.shadowBlur=14;
+      g.beginPath();g.ellipse(0,-9,6,4.5,0,0,6.29);g.fill();g.shadowBlur=0;
+      g.fillStyle='rgba(255,255,255,.9)';
+      g.beginPath();g.arc(-2+Math.sin(t)*1.5,-10,1.1,0,6.29);g.fill();
+      g.beginPath();g.arc(3-Math.sin(t*1.3),-8,0.8,0,6.29);g.fill();
+      break;}
+    case 'relicShard':{
+      ell(g,0,0,20,8,'rgba(0,0,0,.4)');
+      g.save();g.rotate(0.12);
+      const grd=g.createLinearGradient(-10,0,10,0);
+      grd.addColorStop(0,'#2c3646');grd.addColorStop(.5,'#4a5c74');grd.addColorStop(1,'#232c3a');
+      g.fillStyle=grd;poly(g,[[-9,0],[-9,-40],[9,-36],[9,0]]);
+      g.fillStyle='#5ff2ff';g.shadowColor='#5ff2ff';g.shadowBlur=8;
+      g.fillRect(-6,-28,12,2);g.fillRect(-6,-18,12,2);
+      g.shadowBlur=0;g.restore();
+      break;}
+    case 'resinTree':{
+      ell(g,0,0,22,9,'rgba(0,0,0,.35)');
+      g.fillStyle='#3a2c22';g.fillRect(-3,-34,6,34);
+      g.strokeStyle='#221812';g.lineWidth=2;
+      g.beginPath();g.moveTo(0,-8);g.lineTo(-12+sway,-22);g.moveTo(0,-14);g.lineTo(12+sway,-26);g.stroke();
+      bulb(g,-13+sway,-30,9,'#ffcf5d','#a86a1d',t,p);
+      bulb(g,13+sway,-34,11,'#ffb347','#8c5a1d',t+2,p);
+      bulb(g,1+sway*1.4,-44,8,'#ff9a3d','#7c4a12',t+4,p);
+      g.fillStyle='rgba(60,120,70,.85)';
+      g.beginPath();g.ellipse(-8,-16,10,4,-0.4,0,6.29);g.fill();
+      g.beginPath();g.ellipse(8,-20,9,4,0.4,0,6.29);g.fill();
+      break;}
+    case 'glowcapCluster':{
+      ell(g,0,0,18,6,'rgba(0,0,0,.3)');
+      for(const [dx,hh,rr] of [[-9,14,5],[0,20,6.5],[9,15,5]]){
+        g.fillStyle='#cfc4ae';g.fillRect(dx-2,-hh+4,4,hh-2);
+        g.fillStyle='#e8f4e0';g.shadowColor='#8fffc8';g.shadowBlur=8;
+        g.beginPath();g.ellipse(dx+sway*0.4,-hh,rr,rr*0.6,0,Math.PI,0);g.fill();g.shadowBlur=0;
+        g.fillStyle='#8fffc8';g.beginPath();g.arc(dx+sway*0.4-rr*0.3,-hh-2,1.4,0,6.29);g.fill();
+      }
+      break;}
+    case 'puffball':{
+      ell(g,0,0,12,5,'rgba(0,0,0,.3)');
+      g.strokeStyle='#8a8aa0';g.lineWidth=3;g.lineCap='round';
+      for(const dx of [-6,0,6]){
+        g.beginPath();g.moveTo(dx,0);g.quadraticCurveTo(dx+sway,-10,dx+sway*1.4,-16-Math.abs(dx)*0.5);g.stroke();
+        const px=dx+sway*1.4,py=-16-Math.abs(dx)*0.5;
+        g.fillStyle='rgba(232,232,255,.95)';
+        g.beginPath();g.arc(px,py,4.5,0,6.29);g.fill();
+        g.fillStyle='rgba(255,255,255,.9)';g.beginPath();g.arc(px-1.5,py-1.5,1.4,0,6.29);g.fill();
+      }
+      break;}
+    case 'tidebloom':{
+      ell(g,0,0,18,7,'rgba(0,0,0,.32)');
+      g.fillStyle='#1d4a44';
+      for(let i=0;i<5;i++){g.beginPath();g.ellipse(-10+i*5,-6-(i%2)*4,9,7,i*0.5,0,6.29);g.fill();}
+      g.fillStyle='#2a7d72';
+      for(let i=0;i<4;i++){g.beginPath();g.ellipse(-8+i*6,-10-(i%3)*3,6,5,i,0,6.29);g.fill();}
+      const blooms=p.regrow>0?0:3;
+      for(let i=0;i<blooms;i++){
+        const fx=-10+i*8+sway*0.3,fy=-12-(i%2)*6;
+        g.fillStyle='#ff9ecf';g.shadowColor='#ff9ecf';g.shadowBlur=8;
+        g.beginPath();g.arc(fx,fy,3.6+Math.sin(t*3+i)*0.5,0,6.29);g.fill();g.shadowBlur=0;
+        g.fillStyle='#fff';g.beginPath();g.arc(fx-1,fy-1,1,0,6.29);g.fill();
+      }
+      break;}
+    case 'thornCactus':{
+      ell(g,0,0,14,6,'rgba(0,0,0,.3)');
+      g.fillStyle='#2a7d4a';
+      g.beginPath();g.ellipse(0,-16+sway*0.3,7,16,0,0,6.29);g.fill();
+      g.fillStyle='#3fae62';
+      g.beginPath();g.ellipse(-5,-12+sway*0.3,4,9,0.3,0,6.29);g.fill();
+      g.strokeStyle='#e8f4d8';g.lineWidth=1;
+      for(let i=0;i<4;i++){const yy=-24+i*6;g.beginPath();g.moveTo(-6,yy);g.lineTo(-9,yy);g.moveTo(6,yy);g.lineTo(9,yy);g.stroke();}
+      g.fillStyle='#ff6b8d';g.shadowColor='#ff6b8d';g.shadowBlur=6;
+      g.beginPath();g.arc(sway*0.3,-32,3.2,0,6.29);g.fill();g.shadowBlur=0;
+      break;}
+    case 'mossPatch':{
+      ell(g,0,0,18,7,'rgba(0,0,0,.3)');
+      g.fillStyle='#1d5c38';
+      g.beginPath();g.ellipse(0,-3,17,6,0,0,6.29);g.fill();
+      g.fillStyle='#3fd68a';g.shadowColor='#5dffa0';g.shadowBlur=6;
+      for(let i=0;i<5;i++){const fx=-12+i*6+sway*0.3;g.beginPath();g.arc(fx,-5-((i*7)%4),2.2,0,6.29);g.fill();}
+      g.shadowBlur=0;
+      break;}
+    case 'amberSnag':{
+      ell(g,0,0,18,7,'rgba(0,0,0,.35)');
+      g.fillStyle='#3a322a';poly(g,[[-4,0],[-6,-30],[2,-32],[4,0]]);
+      g.strokeStyle='#241d16';g.lineWidth=2;
+      g.beginPath();g.moveTo(-2,-16);g.lineTo(-12,-24);g.stroke();
+      bulb(g,-3,-24,5,'#ffb347','#8c5a1d',t,p);
+      bulb(g,1,-32,6,'#ffcf5d','#a86a1d',t+2,p);
+      break;}
+    case 'reefCoral':{
+      ell(g,0,0,18,7,'rgba(0,0,0,.32)');
+      g.strokeStyle='#c44a6e';g.lineWidth=4;g.lineCap='round';
+      for(const [bx,hh,ln] of [[-8,10,-6],[0,16,-8],[8,12,-4]]){
+        g.beginPath();g.moveTo(bx,0);g.quadraticCurveTo(bx+sway*0.5,-hh/2,bx+sway*0.7,-hh);g.stroke();
+        g.fillStyle='#ff7d9e';g.shadowColor='#ff7d9e';g.shadowBlur=6;
+        g.beginPath();g.arc(bx+sway*0.7,-hh,2.6,0,6.29);g.fill();g.shadowBlur=0;
+      }
+      break;}
     default: ell(g,0,0,14,6,'rgba(0,0,0,.3)');
   }
   // harvestable shimmer
@@ -849,9 +1361,31 @@ function drawBuildingShape(g,b,sx,sy,t){
     g.strokeStyle='rgba(95,242,255,.35)';g.lineWidth=1.5;
     g.beginPath();g.moveTo(-32,0);g.lineTo(0,-16);g.lineTo(32,0);g.lineTo(0,16);g.closePath();g.fill();g.stroke();
     g.strokeStyle='rgba(255,255,255,.12)';g.beginPath();g.moveTo(-16,-8);g.lineTo(16,8);g.moveTo(16,-8);g.lineTo(-16,8);g.stroke();
-  }else if(k==='wall'||k==='door'){
+  }else if(k==='arc_pylon'){
+    g.fillStyle='#2c2c3e';g.fillRect(-3,-52,6,52);
+    g.fillStyle='#3d3d5c';g.beginPath();g.ellipse(0,0,10,5,0,0,6.29);g.fill();
+    g.fillStyle='#5a4a8c';rbox(g,-8,-56,16,6,2);
+    const grA=g.createRadialGradient(0,-58,2,0,-58,95);
+    grA.addColorStop(0,'rgba(220,180,255,.85)');grA.addColorStop(0.4,'rgba(192,123,255,.28)');grA.addColorStop(1,'transparent');
+    g.fillStyle=grA;g.beginPath();g.arc(0,-58,95,0,6.29);g.fill();
+    g.fillStyle='#f0e0ff';g.shadowColor='#c07bff';g.shadowBlur=16;g.beginPath();g.arc(0,-58,6,0,6.29);g.fill();g.shadowBlur=0;
+    if(b.hp<b.maxHp)hpBar(g,0,-68,b.hp/b.maxHp);
+  }else if(k==='greenhouse'){
+    g.fillStyle='#2c3a2e';g.beginPath();g.moveTo(-24,0);g.lineTo(0,-12);g.lineTo(24,0);g.lineTo(0,12);g.closePath();g.fill();
+    g.strokeStyle='#5dffa0';g.lineWidth=1.5;g.stroke();
+    const grG=b.growth||0;
+    for(let i=0;i<3;i++)for(let j=0;j<2;j++){
+      const fx=-12+i*12,fy=-3+j*6;
+      g.strokeStyle='#7dd88a';g.lineWidth=2;g.beginPath();g.moveTo(fx,fy);g.lineTo(fx,fy-6-8*grG);g.stroke();
+      if(grG>0.6){g.fillStyle='#ff9a3d';g.beginPath();g.arc(fx,fy-8-8*grG,3,0,6.29);g.fill();}
+    }
+    g.strokeStyle='rgba(180,240,255,.65)';g.lineWidth=2;
+    g.beginPath();g.arc(0,-6,20,Math.PI,0);g.stroke();
+    g.fillStyle='rgba(180,240,255,.10)';g.beginPath();g.arc(0,-6,20,Math.PI,0);g.fill();
+    if(b.hp<b.maxHp)hpBar(g,0,-34,b.hp/b.maxHp);
+  }else if(k==='resinwall'||k==='wall'||k==='door'){
     const rot=b.rot%2===1;
-    g.fillStyle='#5a6b7a';
+    if(k==='resinwall'){g.fillStyle='#5c7a4e';}else{g.fillStyle='#5a6b7a';}
     if(!rot){poly(g,[[-32,0],[-32,-34],[32,-34],[32,0]]);}else{poly(g,[[-8,4],[-8,-40],[8,-40],[8,4]]);}
     g.fillStyle='#3c4754';
     if(!rot){poly(g,[[-32,-34],[32,-34],[32,-28],[-32,-28]]);} 
@@ -1022,8 +1556,10 @@ function drawCreature(g,sx,sy,c,t){
   g.restore();
 }
 
-/* ===== src/main.js ===== */
+/* ---- src/main.js ---- */
 // Fractured Horizons — main game engine (isometric survival sandbox)
+
+
 
 const $=id=>document.getElementById(id);
 const canvas=$('game'), ctx=canvas.getContext('2d',{alpha:false});
@@ -1092,7 +1628,8 @@ function ambient(dt){
 const world=new World();
 const G={
   started:false, over:false, win:false, paused:false,
-  seed:'MERIDIAN', time:8.0, day:1, tGlobal:0,
+  seed:'MERIDIAN', profileId:null, profileName:'', playT:0,
+  time:8.0, day:1, tGlobal:0,
   cam:{x:0,y:0}, mouse:{sx:0,sy:0,wx:0,wy:0,down:false,rdown:false},
   keys:{}, player:null, creatures:[], projs:[], parts:[], floats:[], pickups:[],
   buildings:[], bId:1, sel:0, invSel:-1, buildGhost:null, buildRot:0,
@@ -1137,56 +1674,144 @@ function toast(msg,cls='',ms=2600){
   while($('toasts').children.length>4)$('toasts').firstChild.remove();
 }
 
-// ---------------- WORLD GEN / START ----------------
-function startGame(seed,fresh){
-  G.seed=(seed||'MERIDIAN').toUpperCase().slice(0,16)||'MERIDIAN';
+// ---------------- WORLD PROFILES + SAVE ----------------
+// Multi-profile saves: index at fh_profiles_v2, each world at fh_world_<id>.
+// World changes persist as uid-keyed diffs (see world.collectDiffs), so future
+// content additions never shift old worlds. Legacy fh_save_v1 auto-migrates.
+const PROFILE_INDEX_KEY='fh_profiles_v2';
+const LEGACY_KEY='fh_save_v1';
+const worldKey=id=>`fh_world_${id}`;
+function newProfileId(){ return Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36); }
+function getIndex(){
+  try{
+    const raw=localStorage.getItem(PROFILE_INDEX_KEY);
+    if(!raw) return {activeId:null, profiles:[]};
+    const o=JSON.parse(raw);
+    if(!o || !Array.isArray(o.profiles)) return {activeId:null, profiles:[]};
+    return o;
+  }catch(e){ return {activeId:null, profiles:[]}; }
+}
+function setIndex(idx){
+  try{ localStorage.setItem(PROFILE_INDEX_KEY, JSON.stringify(idx)); }catch(e){}
+}
+function touchIndex(updated){
+  const idx=getIndex();
+  const i=idx.profiles.findIndex(p=>p.id===G.profileId);
+  const entry={id:G.profileId, name:G.profileName||('Sol '+G.day), seed:G.seed, day:G.day, playT:Math.round(G.playT||0), updatedAt:Date.now()};
+  if(i>=0) idx.profiles[i]={...idx.profiles[i], ...entry, ...(updated||{})};
+  else idx.profiles.unshift(entry);
+  idx.activeId=G.profileId;
+  setIndex(idx);
+}
+function readWorldSave(id){
+  try{
+    const raw=localStorage.getItem(worldKey(id));
+    if(!raw) return null;
+    return JSON.parse(raw);
+  }catch(e){ return null; }
+}
+function applyWorldSave(s){
+  G.profileId=s.id||G.profileId;
+  G.profileName=s.name||G.profileName||'Expedition';
+  G.seed=s.seed; world.gen(s.seed);
+  // v2 uid diffs (preferred) — unknown uids ignored, new content defaults alive
+  if(s.props) world.applyDiffs(s.props);
+  else if(s.deadProps||s.looted||s.regrow){ const d=world.applyLegacyIndices(s); if(d) world.applyDiffs(d); }
+  G.player=Object.assign(newPlayer(world.crash.x,world.crash.y),s.player);
+  if(!Array.isArray(G.player.inv)||!G.player.inv.length) G.player.inv=Array(28).fill(null);
+  while(G.player.inv.length<28) G.player.inv.push(null);
+  G.player.inv=G.player.inv.slice(0,28);
+  G.buildings=Array.isArray(s.buildings)?s.buildings:[];
+  G.bId=s.bId||100;
+  for(const b of G.buildings){ b.craftPulse=0; b.openPulse=0; b.cd=0; if(b.kind==='storage'&&!Array.isArray(b.inv)) b.inv=Array(20).fill(null); }
+  G.time=(s.time??8); G.day=(s.day??1); G.playT=(s.playT||0);
+  G.flags=s.flags||{}; G.stats=Object.assign({kills:0,harvested:0,fiberGathered:0},s.stats||{});
+  G.creatures=[];G.projs=[];G.parts=[];G.floats=[];G.pickups=[];G.defense=null;G.behemoth=null;
+  world.buildSolidGrid();
+}
+function enterWorld(){
+  $('titleScreen').style.display='none';G.started=true;G.over=false;G.win=false;G.paused=false;
+  clearInputs();
+  refreshObjectives();refreshInv();refreshCraft();refreshBuild();
+}
+function startGame(seed,fresh,profileName){
+  const rawSeed=(seed||'MERIDIAN').toUpperCase().slice(0,16)||'MERIDIAN';
+  G.seed=rawSeed;
   world.gen(G.seed);
   G.player=newPlayer(world.crash.x+0.5,world.crash.y+3.5);
   G.player.respawn={x:world.crash.x+0.5,y:world.crash.y+3.5};
   G.creatures=[];G.projs=[];G.parts=[];G.floats=[];G.pickups=[];G.buildings=[];G.bId=1;
-  G.time=8;G.day=1;G.tGlobal=0;G.flags={};G.stats={kills:0,harvested:0,fiberGathered:0};G.defense=null;G.behemoth=null;
+  G.time=8;G.day=1;G.tGlobal=0;G.playT=0;G.flags={};G.stats={kills:0,harvested:0,fiberGathered:0};G.defense=null;G.behemoth=null;
   give(G.player,'fiber',3);give(G.player,'bloomfruit',2);give(G.player,'bandage',1);
   G.player.equip.weapon='multitool';G.player.toolInst={id:'multitool',n:1};
-  $('titleScreen').style.display='none';G.started=true;G.over=false;G.win=false;G.paused=false;
-  clearInputs();
-  // starter campfire near pod? no — objective to build
-  refreshObjectives();refreshInv();refreshCraft();refreshBuild();
+  // new named profile for this landing
+  const idx=getIndex();
+  const n=idx.profiles.length+1;
+  G.profileId=newProfileId();
+  G.profileName=(profileName||'').trim().slice(0,28)||(`Expedition ${n}`);
+  enterWorld();
   toast(`◈ Escape pod down — <b>Crash Basin</b>. Seed <b>${G.seed}</b>`,'',3200);
   setTimeout(()=>toast('Harvest glowing <b>ferns</b> — aim + <b>LMB</b>. Press <b>H</b> for manual', '',3400),3400);
   saveGame();
+  refreshProfileList();
+}
+function loadProfile(id){
+  const s=readWorldSave(id);
+  if(!s) return false;
+  try{
+    applyWorldSave(s);
+    enterWorld();
+    const idx=getIndex(); idx.activeId=id; setIndex(idx);
+    toast(`◈ Suit restored — <b>${escapeHtml(G.profileName)}</b> · <b>Sol ${G.day}</b>`,'',2600);
+    return true;
+  }catch(e){ console.error('load failed',e); return false; }
 }
 function continueGame(){
+  // Back-compat: load active profile, else newest, else legacy single save.
+  const idx=getIndex();
+  if(idx.activeId && readWorldSave(idx.activeId)) return loadProfile(idx.activeId);
+  if(idx.profiles.length){
+    const sorted=[...idx.profiles].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+    for(const p of sorted) if(readWorldSave(p.id)) return loadProfile(p.id);
+  }
   try{
-    const s=JSON.parse(localStorage.getItem('fh_save_v1'));
-    if(!s)return false;
-    G.seed=s.seed;world.gen(s.seed);
-    // apply dead props
-    if(s.deadProps)for(const i of s.deadProps){if(world.props[i])world.props[i].dead=true;}
-    if(s.looted)for(const i of s.looted){if(world.props[i])world.props[i].looted=true;}
-    if(s.regrow)for(const r of s.regrow){const p=world.props[r.i];if(p){p.dead=true;p.regrowT=r.t;}}
-    G.player=Object.assign(newPlayer(world.crash.x,world.crash.y),s.player);
-    G.player.inv=s.player.inv||Array(28).fill(null);
-    G.buildings=s.buildings||[];G.bId=s.bId||100;
-    for(const b of G.buildings){b.craftPulse=0;b.openPulse=0;}
-    G.time=s.time??8;G.day=s.day??1;G.flags=s.flags||{};G.stats=s.stats||{kills:0,harvested:0,fiberGathered:0};
-    $('titleScreen').style.display='none';G.started=true;G.over=false;G.paused=false;
-    clearInputs();
-    refreshObjectives();refreshInv();refreshCraft();refreshBuild();
-    toast(`◈ Suit restored — <b>Sol ${G.day}</b>`,'',2600);
-    return true;
-  }catch(e){return false;}
+    const s=JSON.parse(localStorage.getItem(LEGACY_KEY));
+    if(s&&s.seed){
+      // migrate legacy into a named profile (index-based diffs -> uid diffs)
+      G.seed=s.seed; world.gen(s.seed);
+      const d=world.applyLegacyIndices(s); if(d) world.applyDiffs(d);
+      G.player=Object.assign(newPlayer(world.crash.x,world.crash.y),s.player);
+      G.player.inv=s.player.inv||Array(28).fill(null);
+      G.buildings=s.buildings||[];G.bId=s.bId||100;
+      for(const b of G.buildings){b.craftPulse=0;b.openPulse=0;}
+      G.time=s.time??8;G.day=s.day??1;G.playT=0;G.flags=s.flags||{};G.stats=s.stats||{kills:0,harvested:0,fiberGathered:0};
+      G.profileId=newProfileId(); G.profileName=(`Legacy ${s.seed}`).slice(0,28)||'Legacy world';
+      enterWorld(); saveGame(); refreshProfileList();
+      toast(`◈ Legacy save migrated — <b>Sol ${G.day}</b>`,'good',2600);
+      return true;
+    }
+  }catch(e){}
+  return false;
 }
 function saveGame(){
-  if(!G.started||!G.player)return;
+  if(!G.started||!G.player||!G.profileId) return;
   try{
-    const deadProps=[],looted=[],regrow=[];
-    world.props.forEach((p,i)=>{if(p.dead&&p.regrowT>0)regrow.push({i,t:p.regrowT});else if(p.dead)deadProps.push(i);if(p.looted)looted.push(i);});
-    localStorage.setItem('fh_save_v1',JSON.stringify({seed:G.seed,time:G.time,day:G.day,
+    const props=world.collectDiffs();
+    const data={v:SAVE_VERSION, id:G.profileId, name:G.profileName, seed:G.seed,
+      time:G.time, day:G.day, playT:Math.round(G.playT||0),
       player:{x:G.player.x,y:G.player.y,hp:G.player.hp,food:G.player.food,energy:G.player.energy,inv:G.player.inv,equip:G.player.equip,toolInst:G.player.toolInst,respawn:G.player.respawn,maxHp:G.player.maxHp},
-      buildings:G.buildings.map(b=>({...b,craftPulse:0,openPulse:0})),bId:G.bId,flags:G.flags,stats:G.stats}));
-    const cb=$('continueBtn');if(cb){cb.hidden=false;$('contSol').textContent=G.day;}
-  }catch(e){}
+      buildings:G.buildings.map(b=>{const c={...b};c.craftPulse=0;c.openPulse=0;delete c.cd;return c;}),
+      bId:G.bId, flags:G.flags, stats:G.stats, props};
+    localStorage.setItem(worldKey(G.profileId), JSON.stringify(data));
+    touchIndex();
+    refreshProfileList(true);
+  }catch(e){
+    console.error('save failed',e);
+    toast('⚠ Save failed — storage full? Export your world to back it up.','bad',3600);
+  }
 }
+function escapeHtml(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtPlayT(sec){ sec|=0; const h=(sec/3600)|0,m=((sec%3600)/60)|0; return h?`${h}h ${m}m`:`${m}m`; }
 
 // ---------------- INPUT ----------------
 addEventListener('keydown',e=>{
@@ -1197,6 +1822,7 @@ addEventListener('keydown',e=>{
   if(e.code==='Tab'){togglePanel('invPanel');e.preventDefault();}
   if(e.code==='KeyQ'){togglePanel('craftPanel');}
   if(e.code==='KeyB'){togglePanel('buildPanel');}
+  if(e.code==='KeyC'){togglePanel('codexPanel');}
   if(e.code==='KeyH'||e.code==='F1'){togglePanel('helpPanel');}
   if(e.code==='KeyM'){toggleBigMap();}
   if(e.code==='Escape'){
@@ -1246,36 +1872,34 @@ $('crosshair').style.display='block';
 // ---------------- UI ----------------
 function togglePanel(id){
   const el=$(id);const was=el.classList.contains('open');
-  closeAllPanels();if(!was){el.classList.add('open');SFX.ui();if(id==='craftPanel')refreshCraft();if(id==='buildPanel')refreshBuild();}
+  closeAllPanels();if(!was){el.classList.add('open');SFX.ui();if(id==='craftPanel')refreshCraft();if(id==='buildPanel')refreshBuild();if(id==='codexPanel')refreshCodex();}
 }
-function closeAllPanels(){for(const id of ['invPanel','craftPanel','buildPanel','helpPanel','storePanel','lootPanel'])$(id).classList.remove('open');for(const b of document.querySelectorAll('.sbtn'))b.classList.remove('on');}
-function anyPanelOpen(){return ['invPanel','craftPanel','buildPanel','helpPanel','storePanel','lootPanel'].some(id=>$(id).classList.contains('open'));}
+function closeAllPanels(){for(const id of ['invPanel','craftPanel','buildPanel','codexPanel','helpPanel','storePanel','lootPanel'])$(id).classList.remove('open');for(const b of document.querySelectorAll('.sbtn'))b.classList.remove('on');hideTip();}
+function anyPanelOpen(){return ['invPanel','craftPanel','buildPanel','codexPanel','helpPanel','storePanel','lootPanel'].some(id=>$(id).classList.contains('open'));}
 function clearInputs(){G.keys={};G.joyPow=0;G.mouse.down=false;G.mouse.clicked=false;G.mouse.rdown=false;}
 function openMenu(){
   if(!G.started||G.over)return;
   closeAllPanels();$('bigMapWrap').classList.remove('open');
   G.buildGhost=null;$('buildBar').style.display='none';
   clearInputs();G.paused=true;
-  $('menuMeta').innerHTML=`Seed <b>${G.seed}</b> · <b>Sol ${G.day}</b> · ${G.stats.kills} kills`;
+  $('menuMeta').innerHTML=`<b>${escapeHtml(G.profileName||'Expedition')}</b> · Seed <b>${escapeHtml(G.seed)}</b> · <b>Sol ${G.day}</b> · ${G.stats.kills} kills · ${fmtPlayT(G.playT||0)}`;
   $('menuPanel').classList.add('open');$('menuBtn').classList.add('on');SFX.ui();
 }
 function closeMenu(){$('menuPanel').classList.remove('open');$('menuBtn').classList.remove('on');G.paused=false;SFX.ui();}
-function refreshContinue(){
-  try{const s=JSON.parse(localStorage.getItem('fh_save_v1'));
-    if(s&&s.seed){$('continueBtn').hidden=false;$('contSol').textContent=s.day||1;}
-    else $('continueBtn').hidden=true;
-  }catch(e){$('continueBtn').hidden=true;}
-}
+function refreshContinue(){ refreshProfileList(true); }
 function goToTitle(){
-  saveGame();refreshContinue();closeMenu();clearInputs();
+  saveGame();closeMenu();clearInputs();
   G.paused=false;G.buildGhost=null;$('buildBar').style.display='none';
   $('seedInput').value=G.seed||'';
+  if($('profileNameInput')&&G.profileName) $('profileNameInput').value=G.profileName;
+  refreshProfileList();
   $('titleScreen').style.display='flex';SFX.ui();
 }
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{$(b.dataset.close).classList.remove('open');SFX.ui();});
 $('invBtn').onclick=()=>togglePanel('invPanel');
 $('craftBtn').onclick=()=>togglePanel('craftPanel');
 $('buildBtn').onclick=()=>togglePanel('buildPanel');
+$('codexBtn').onclick=()=>togglePanel('codexPanel');
 $('helpBtn').onclick=()=>togglePanel('helpPanel');
 $('mapBtn').onclick=()=>toggleBigMap();
 $('muteBtn').onclick=()=>{muted=!muted;$('muteBtn').textContent=muted?'🔇':'🔊';};
@@ -1285,13 +1909,20 @@ function toggleBigMap(){const w=$('bigMapWrap');w.classList.toggle('open');if(w.
 $('menuBtn').onclick=()=>{$('menuPanel').classList.contains('open')?closeMenu():openMenu();};
 $('menuClose').onclick=()=>closeMenu();
 $('resumeBtn').onclick=()=>closeMenu();
-$('saveBtn').onclick=()=>{saveGame();toast('💾 Saved — Sol '+G.day,'good');SFX.ui();};
+$('saveBtn').onclick=()=>{saveGame();toast(`💾 Saved <b>${escapeHtml(G.profileName||'')}</b> — Sol `+G.day,'good');SFX.ui();};
 $('menuHelpBtn').onclick=()=>{closeMenu();$('helpPanel').classList.add('open');};
+$('menuCodexBtn').onclick=()=>{closeMenu();togglePanel('codexPanel');};
+$('titleCodexBtn').onclick=()=>{togglePanel('codexPanel');};
 $('toTitleBtn').onclick=()=>goToTitle();
-$('startBtn').onclick=()=>{ac();const s=$('seedInput').value.trim()||('KEPLER-'+((Math.random()*9000+1000)|0));startGame(s,true);};
+$('menuExportBtn').onclick=()=>{exportActiveProfile();};
+$('menuImportBtn').onclick=()=>{if($('menuImportFile'))$('menuImportFile').click();};
+$('menuImportFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)importProfileFile(f);e.target.value='';};
+$('startBtn').onclick=()=>{ac();const s=$('seedInput').value.trim()||('KEPLER-'+((Math.random()*9000+1000)|0));const nm=$('profileNameInput')?$('profileNameInput').value:'';startGame(s,true,nm);};
 $('seedDice').onclick=()=>{$('seedInput').value='KEPLER-'+((Math.random()*9000+1000)|0);SFX.ui();};
-$('newBtn').onclick=()=>{localStorage.removeItem('fh_save_v1');$('continueBtn').hidden=true;$('seedInput').value='';$('seedInput').focus();};
+$('newBtn').onclick=()=>{if($('profileNameInput'))$('profileNameInput').value='';$('seedInput').value='';$('seedInput').focus();toast('Name your expedition, pick a seed, then Drop.','',2200);};
 $('continueBtn').onclick=()=>{if(!continueGame())toast('No save found','bad');};
+$('titleImportBtn').onclick=()=>{if($('titleImportFile'))$('titleImportFile').click();};
+$('titleImportFile').onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)importProfileFile(f);e.target.value='';};
 $('offlineDl')?.addEventListener('click', downloadOfflineCopy);
 async function downloadOfflineCopy(){
   const btn=$('offlineDl');
@@ -1321,7 +1952,24 @@ $('respawnBtn').onclick=()=>respawn();
 $('winBtn').onclick=()=>{$('winScreen').classList.remove('open');};
 $('lootAllBtn').onclick=()=>lootAll();
 (function initTitle(){
-  try{const s=JSON.parse(localStorage.getItem('fh_save_v1'));if(s&&s.seed){$('continueBtn').hidden=false;$('contSol').textContent=s.day||1;$('seedInput').value=s.seed;}}catch(e){}
+  // one-time legacy migration so old single saves appear as a profile
+  try{
+    const raw=localStorage.getItem(LEGACY_KEY);
+    const idx0=getIndex();
+    if(raw && idx0.profiles.length===0){
+      const s=JSON.parse(raw);
+      if(s&&s.seed) continueGame();
+      // continueGame migrates + saves + shows world; if it started, don't show title init
+      if(G.started){ refreshProfileList(); return; }
+    }
+  }catch(e){}
+  refreshProfileList(true);
+  // seed the inputs from the most recent world for convenience
+  try{
+    const idx=getIndex();
+    const top=[...idx.profiles].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0))[0];
+    if(top){ if($('seedInput'))$('seedInput').value=top.seed||''; if($('profileNameInput'))$('profileNameInput').value=''; }
+  }catch(e){}
   if('ontouchstart' in window)$('touchUI').style.display='flex';
 })();
 
@@ -1335,12 +1983,150 @@ function slotCanvas(slot,item){
     slot.appendChild(c);
     const ct=document.createElement('span');ct.className='ct';ct.textContent=item.n>1?item.n:'';slot.appendChild(ct);}
 }
+// ---- rich item tooltips (source + uses from shared catalogue) ----
+function itemTipHtml(id){
+  const d=ITEMS[id]; if(!d) return escapeHtml(id);
+  const stat=itemStatLine(id);
+  const src=itemSource(id);
+  const u=itemUses(id);
+  const useNames=[
+    ...u.recipes.map(r=>`${ITEMS[r]?.icon||'⚒'} ${ITEMS[r]?.name||r}${RECIPES.find(x=>x.id===r)?.cost?.[id]?` ×${RECIPES.find(x=>x.id===r).cost[id]}`:''}`),
+    ...u.buildings.map(b=>`${BUILDINGS[b]?.icon||'🏗'} ${BUILDINGS[b]?.name||b}`),
+  ];
+  if(id==='cell') useNames.push('🔫 pulse weapons (ammo)', '🤖 sentry turret (ammo)');
+  const uses=useNames.length?useNames.slice(0,6).join('<br>· ') + (useNames.length>6?`<br><span style="opacity:.7">+${useNames.length-6} more…</span>`:'') : '—';
+  return `<div style="font-size:13px"><b>${d.icon} ${escapeHtml(d.name)}</b> <span style="color:var(--mut)">×${G.player?count(G.player,id):''}</span></div>`
+    + (stat?`<div style="font-size:11px;color:var(--cy);margin-top:2px">${escapeHtml(stat)}</div>`:'')
+    + `<div style="font-size:12px;margin-top:4px;color:#c6dcea">${escapeHtml(d.desc||'')}</div>`
+    + `<div style="font-size:11px;margin-top:6px"><span style="color:var(--good)">◈ Found:</span> ${escapeHtml(src)}</div>`
+    + `<div style="font-size:11px;margin-top:2px"><span style="color:var(--warn)">◈ Used for:</span><br>· ${uses}</div>`
+    + `<div style="font-size:10px;color:var(--mut);margin-top:6px">Right-click: eat / use / equip · Click: select / move</div>`;
+}
+function showTip(html,x,y){
+  let tip=$('itemTip');
+  if(!tip) return;
+  tip.innerHTML=html; tip.style.display='block';
+  const pad=12;
+  const r=tip.getBoundingClientRect();
+  let lx=x+16, ly=y+12;
+  if(lx+r.width>innerWidth-pad) lx=x-r.width-12;
+  if(ly+r.height>innerHeight-pad) ly=y-r.height-12;
+  tip.style.left=Math.max(pad,lx)+'px'; tip.style.top=Math.max(pad,ly)+'px';
+}
+function hideTip(){ const t=$('itemTip'); if(t) t.style.display='none'; }
+function bindTip(el,id){
+  if(!el||!id||!ITEMS[id]) return;
+  el.addEventListener('mouseenter',e=>showTip(itemTipHtml(id),e.clientX,e.clientY));
+  el.addEventListener('mousemove',e=>{ const t=$('itemTip'); if(t&&t.style.display==='block') showTip(itemTipHtml(id),e.clientX,e.clientY); });
+  el.addEventListener('mouseleave',hideTip);
+}
+function freeSpaceFor(id,n){
+  const def=ITEMS[id]; if(!def) return 0;
+  let space=0;
+  for(const s of G.player.inv){
+    if(s&&s.id===id) space+=Math.max(0,(def.stack||1)-s.n);
+    else if(!s) space+=(def.stack||1);
+  }
+  return space;
+}
+function stackInv(){
+  const p=G.player; if(!p) return;
+  // merge partial stacks
+  for(let i=0;i<p.inv.length;i++){
+    const a=p.inv[i]; if(!a) continue;
+    const def=ITEMS[a.id]; if(!def||def.stack<=1) continue;
+    for(let j=i+1;j<p.inv.length;j++){
+      const b=p.inv[j]; if(!b||b.id!==a.id) continue;
+      const t=Math.min(def.stack-a.n,b.n); a.n+=t; b.n-=t;
+      if(b.n<=0) p.inv[j]=null;
+      if(a.n>=def.stack) break;
+    }
+  }
+  // compact toward front but keep hotbar grouping stable (just remove gaps)
+  const items=p.inv.filter(Boolean);
+  while(items.length<p.inv.length) items.push(null);
+  p.inv=items;
+  refreshInv(); SFX.ui(); toast('📦 Stacked matching items','',1400);
+}
+function sortInv(){
+  const p=G.player; if(!p) return;
+  stackInvSilent();
+  const items=p.inv.filter(Boolean);
+  const ord=t=>ITEM_TYPE_ORDER[ITEMS[t.id]?.type]??9;
+  items.sort((a,b)=>ord(a)-ord(b) || (ITEMS[a.id]?.name||a.id).localeCompare(ITEMS[b.id]?.name||b.id) || b.n-a.n);
+  while(items.length<p.inv.length) items.push(null);
+  p.inv=items;
+  refreshInv(); SFX.craft(); toast('✨ Pack sorted — tools first, resources by name','good',1600);
+}
+function stackInvSilent(){
+  const p=G.player;
+  for(let i=0;i<p.inv.length;i++){
+    const a=p.inv[i]; if(!a) continue;
+    const def=ITEMS[a.id]; if(!def||def.stack<=1) continue;
+    for(let j=i+1;j<p.inv.length;j++){
+      const b=p.inv[j]; if(!b||b.id!==a.id) continue;
+      const t=Math.min(def.stack-a.n,b.n); a.n+=t; b.n-=t;
+      if(b.n<=0) p.inv[j]=null;
+      if(a.n>=def.stack) break;
+    }
+  }
+  const items=p.inv.filter(Boolean);
+  while(items.length<p.inv.length) items.push(null);
+  p.inv=items;
+}
+function nearestStorages(x,y,r=7){
+  const out=[];
+  for(const b of G.buildings){
+    if(b.kind!=='storage') continue;
+    if(((b.x-x)**2+(b.y-y)**2)<r*r) out.push(b);
+  }
+  return out;
+}
+function depositMatching(){
+  const p=G.player; if(!p) return;
+  const open=($('storePanel').classList.contains('open')&&storeB&&storeB.inv)?[storeB]:nearestStorages(p.x,p.y,7);
+  if(!open.length){ toast('No cache crate within range — build one [B]','bad',2200); return; }
+  let moved=0;
+  for(let i=0;i<p.inv.length;i++){
+    const s=p.inv[i]; if(!s) continue;
+    for(const st of open){
+      if(!st.inv) st.inv=Array(20).fill(null);
+      const has=st.inv.some(t=>t&&t.id===s.id);
+      if(!has) continue;
+      // move as much as fits (merge first, then empty slots)
+      let left=s.n;
+      for(const t of st.inv){ if(t&&t.id===s.id){ const cap=(ITEMS[s.id].stack||99)-t.n; const k=Math.min(cap,left); t.n+=k; left-=k; if(!left) break; } }
+      for(let k=0;k<st.inv.length&&left>0;k++){
+        if(!st.inv[k]){ const cap=(ITEMS[s.id].stack||99); const put=Math.min(cap,left); st.inv[k]={id:s.id,n:put}; left-=put; }
+      }
+      const took=s.n-left;
+      if(took>0){ s.n-=took; if(s.n<=0) p.inv[i]=null; moved+=took; }
+      if(!p.inv[i]) break;
+    }
+  }
+  refreshInv(); renderStore();
+  if(moved) { SFX.pickup(); toast(`📦 Deposited <b>${moved}</b> matching items into ${open.length>1?open.length+' crates':'crate'}`,'good',2000); saveGame(); }
+  else toast('Nothing matching — crate holds none of your pack types yet','',2200);
+}
+function withdrawAllStorage(){
+  if(!storeB||!storeB.inv) return;
+  let moved=0;
+  for(let i=0;i<storeB.inv.length;i++){
+    const s=storeB.inv[i]; if(!s) continue;
+    if(give(G.player,s.id,s.n)===0){ storeB.inv[i]=null; moved+=s.n; }
+    else break;
+  }
+  renderStore(); refreshInv();
+  if(moved){ SFX.loot(); toast(`Took <b>${moved}</b> from crate`,'good',1500); }
+  else toast('Pack full!','bad',1500);
+}
 function refreshHotbar(){
   const hb=$('hotbar');hb.innerHTML='';
   for(let i=0;i<8;i++){
     const d=document.createElement('div');d.className='slot'+(i===G.sel?' sel':'');
     const it=G.player.inv[i];slotCanvas(d,it);
     const k=document.createElement('span');k.className='key';k.textContent=i+1;d.appendChild(k);
+    if(it) bindTip(d,it.id);
     d.onclick=()=>{if(G.invSel>=0){swapInv(G.invSel,i);G.invSel=-1;}else G.sel=i;refreshHotbar();refreshInv();SFX.ui();};
     d.oncontextmenu=e=>{e.preventDefault();useSlot(i);};
     hb.appendChild(d);
@@ -1348,12 +2134,25 @@ function refreshHotbar(){
 }
 function refreshInv(){
   if(!G.player)return;refreshHotbar();
+  // toolbar counts
+  const invCount=G.player.inv.filter(Boolean).length;
+  const depBtn=$('depositBtn');
+  if(depBtn){
+    const near=nearestStorages(G.player.x,G.player.y,7).length;
+    const open=$('storePanel').classList.contains('open');
+    depBtn.textContent=`📥 Deposit matching${open?' (crate)':near?` (${near} near)`:''}`;
+  }
+  const cnt=$('invCount'); if(cnt) cnt.textContent=`${invCount}/28`;
   const gr=$('invGrid');gr.innerHTML='';
   G.player.inv.forEach((it,i)=>{
     const d=document.createElement('div');d.className='slot'+(i===G.invSel?' sel':'')+(i===G.sel?' sel':'');
     slotCanvas(d,it);
-    d.title=it?`${ITEMS[it.id]?.name} ×${it.n}\n${ITEMS[it.id]?.desc||''}`:'empty';
-    d.onclick=()=>{
+    if(it) bindTip(d,it.id);
+    d.onclick=(e)=>{
+      // storage open: click pack item = quick-store whole stack (shift = single?)
+      if($('storePanel').classList.contains('open')&&storeB&&it&&G.invSel<0){
+        quickStore(i); return;
+      }
       if(G.invSel<0){if(it){G.invSel=i;SFX.ui();}else{G.sel=Math.min(i,7);refreshHotbar();}}
       else{if(G.invSel===i)G.invSel=-1;else swapInv(G.invSel,i);G.invSel=-1;}
       refreshInv();
@@ -1366,10 +2165,11 @@ function refreshInv(){
   const mk=(label,key,cur)=>{
     const d=document.createElement('div');d.className='eqSlot';
     d.innerHTML=`<b>${label}</b>${cur?ITEMS[cur]?.icon+'<br>'+ITEMS[cur]?.name:'<span style="opacity:.5">— empty —<br>click item</span>'}`;
-    d.title=cur?ITEMS[cur]?.desc:'';
+    if(cur) bindTip(d,cur);
     d.onclick=()=>{
       if(G.invSel>=0){
         const it=G.player.inv[G.invSel];
+        if(!it){ G.invSel=-1; refreshInv(); return; }
         const ok=key==='weapon'?['tool','gun'].includes(ITEMS[it.id]?.type):ITEMS[it.id]?.equip===key;
         if(ok){const old=G.player.equip[key];G.player.equip[key]=it.id;G.player.inv[G.invSel]=old?{id:old,n:1}:null;
           if(key==='weapon')G.player.toolInst=G.player.inv[G.invSel]?null:{id:it.id,n:1};
@@ -1387,11 +2187,38 @@ function refreshInv(){
   mk('🦺 SUIT','suit',G.player.equip.suit);
   mk('◈ MODULE','mod',G.player.equip.mod);
 }
+function quickStore(i){
+  const s=G.player.inv[i]; if(!s||!storeB) return;
+  if(!storeB.inv) storeB.inv=Array(20).fill(null);
+  let left=s.n;
+  for(const t of storeB.inv){ if(t&&t.id===s.id){ const cap=(ITEMS[s.id].stack||99)-t.n; const k=Math.min(cap,left); t.n+=k; left-=k; if(!left) break; } }
+  for(let k=0;k<storeB.inv.length&&left>0;k++){ if(!storeB.inv[k]){ const cap=(ITEMS[s.id].stack||99); const put=Math.min(cap,left); storeB.inv[k]={id:s.id,n:put}; left-=put; } }
+  if(left>=s.n){ toast('Crate full!','bad',1500); return; }
+  if(left<=0) G.player.inv[i]=null; else s.n=left;
+  SFX.ui(); renderStore(); refreshInv();
+}
 function swapInv(a,b){
   const p=G.player;if(a===b)return;
-  const t=p.inv[a];p.inv[a]=p.inv[b];p.inv[b]=t;
+  const A=p.inv[a],B=p.inv[b];
+  // quick-stack: same stackable item merges instead of swapping
+  if(A&&B&&A.id===B.id){
+    const def=ITEMS[A.id];
+    if(def&&def.stack>1&&A.n<def.stack){
+      const t=Math.min(def.stack-A.n,B.n); A.n+=t; B.n-=t;
+      if(B.n<=0) p.inv[b]=null;
+      if(a<8||b<8)refreshHotbar();
+      return;
+    }
+  }
+  p.inv[a]=B; p.inv[b]=A;
   if(a<8||b<8)refreshHotbar();
 }
+// toolbar wiring (elements are added in index.html; guard for offline bundles)
+if($('sortBtn')) $('sortBtn').onclick=()=>sortInv();
+if($('stackBtn')) $('stackBtn').onclick=()=>stackInv();
+if($('depositBtn')) $('depositBtn').onclick=()=>depositMatching();
+if($('storeDepositBtn')) $('storeDepositBtn').onclick=()=>depositMatching();
+if($('storeWithdrawBtn')) $('storeWithdrawBtn').onclick=()=>withdrawAllStorage();
 function useSlot(i){
   const p=G.player,s=p.inv[i];if(!s)return;
   const d=ITEMS[s.id];
@@ -1426,7 +2253,7 @@ function useSelected(){
   else if(s&&(ITEMS[s.id].type==='use'))healItem(G.sel);
 }
 // crafting UI
-let craftCat='Survival';
+let craftCat='Survival', craftQuery='';
 function nearFire(x,y,r=8){
   for(const b of G.buildings)if((b.kind==='campfire'||b.kind==='furnace')&&((b.x-x)**2+(b.y-y)**2)<r*r)return true;
   return false;
@@ -1435,56 +2262,293 @@ function nearBench(x,y,r=8){
   for(const b of G.buildings)if(b.kind==='workbench'&&((b.x-x)**2+(b.y-y)**2)<r*r)return true;
   return false;
 }
+function maxCraftable(r){
+  let m=99;
+  for(const [id,n] of Object.entries(r.cost||{})){
+    if(n<=0) continue;
+    m=Math.min(m, Math.floor(count(G.player,id)/n));
+  }
+  if(!isFinite(m)) m=1;
+  return Math.max(0,Math.min(50,m));
+}
+function recipeMatches(r,q){
+  if(!q) return true;
+  q=q.toLowerCase();
+  const def=ITEMS[r.id];
+  const hay=`${def?.name||r.id} ${r.id} ${r.sub||''} ${r.desc||''} ${def?.desc||''} ${Object.keys(r.cost||{}).map(k=>ITEMS[k]?.name||k).join(' ')}`.toLowerCase();
+  return q.split(/\s+/).every(w=>hay.includes(w));
+}
 function refreshCraft(){
   const tabs=$('craftTabs');tabs.innerHTML='';
-  for(const c of ['Survival','Tools','Tech']){
+  for(const c of ['Survival','Tools','Tech','All','Mats']){
     const b=document.createElement('button');b.textContent=c;b.className=c===craftCat?'on':'';
     b.onclick=()=>{craftCat=c;refreshCraft();SFX.ui();};tabs.appendChild(b);
   }
+  const sb=$('craftSearch'); if(sb && sb.value!==craftQuery) sb.value=craftQuery;
   const L=$('craftList');L.innerHTML='';
+  if(craftCat==='Mats'){ renderMatsGuide(L); return; }
   const fire=nearFire(G.player.x,G.player.y),bench=nearBench(G.player.x,G.player.y);
   if(!bench){const d=document.createElement('div');d.style.cssText='font-size:12px;color:var(--mut)';d.innerHTML='🔧 Build a <b>Workbench [B]</b> to unlock Tools & Tech.';L.appendChild(d);}
   if(!fire){const d=document.createElement('div');d.style.cssText='font-size:12px;color:var(--mut)';d.innerHTML='🔥 Stand near a <b>Campfire / Furnace</b> to cook & smelt.';L.appendChild(d);}
+  let shown=0;
   for(const r of RECIPES){
-    if(r.noCraft||r.cat!==craftCat)continue;
+    if(r.noCraft) continue;
+    if(craftCat!=='All' && r.cat!==craftCat) continue;
+    if(!recipeMatches(r,craftQuery)) continue;
+    shown++;
     const def=ITEMS[r.id];
     const needB=r.needBench&&!bench,needF=r.needFire&&!fire;
-    let can=!needB&&!needF;
     const costs=Object.entries(r.cost||{});
-    for(const [id,n] of costs)if(count(G.player,id)<n)can=false;
+    const missing=costs.filter(([id,n])=>count(G.player,id)<n);
+    const maxN=maxCraftable(r);
+    let can=!needB&&!needF&&missing.length===0;
     const div=document.createElement('div');div.className='recipe';
-    div.innerHTML=`<h5>${def.icon} ${def.name}${r.n?` ×${r.n}`:''}</h5><p>${r.desc||def.desc}</p>`;
+    const h5=document.createElement('h5');
+    h5.innerHTML=`${def.icon} ${escapeHtml(def.name)}${r.sub?` <span style="font-size:10px;color:var(--crys)">· ${escapeHtml(r.sub)}</span>`:''}${r.n?` ×${r.n}`:''} <span style="font-size:10px;color:var(--mut);font-weight:400">×${maxN} available</span>`;
+    h5.style.cursor='help';
+    h5.addEventListener('mouseenter',e=>showTip(itemTipHtml(r.id),e.clientX,e.clientY));
+    h5.addEventListener('mousemove',e=>showTip(itemTipHtml(r.id),e.clientX,e.clientY));
+    h5.addEventListener('mouseleave',hideTip);
+    div.appendChild(h5);
+    const pd=document.createElement('p'); pd.textContent=r.desc||def.desc; div.appendChild(pd);
     const cc=document.createElement('div');cc.className='cost';
-    for(const [id,n] of costs){const h=count(G.player,id)>=n;const s=document.createElement('span');s.className='chip '+(h?'has':'lack');s.textContent=`${ITEMS[id].icon} ${n} ${ITEMS[id].name} (${count(G.player,id)})`;cc.appendChild(s);}
+    for(const [id,n] of costs){
+      const have=count(G.player,id);
+      const s=document.createElement('span');s.className='chip '+(have>=n?'has':'lack');
+      s.textContent=`${ITEMS[id].icon} ${n} ${ITEMS[id].name} (${have})`;
+      s.style.cursor='help';
+      s.addEventListener('mouseenter',e=>showTip(itemTipHtml(id),e.clientX,e.clientY));
+      s.addEventListener('mousemove',e=>showTip(itemTipHtml(id),e.clientX,e.clientY));
+      s.addEventListener('mouseleave',hideTip);
+      cc.appendChild(s);
+    }
     if(needB){const s=document.createElement('span');s.className='chip lack';s.textContent='🛠 needs workbench';cc.appendChild(s);}
     if(needF){const s=document.createElement('span');s.className='chip lack';s.textContent='🔥 needs fire';cc.appendChild(s);}
     div.appendChild(cc);
-    const btn=document.createElement('button');btn.className='craftBtn';btn.textContent='Fabricate';btn.disabled=!can;
-    btn.onclick=()=>craftItem(r.id);
-    div.appendChild(btn);L.appendChild(div);
+    if(missing.length){
+      const miss=document.createElement('div');
+      miss.style.cssText='font-size:11px;color:var(--bad);margin:2px 0 6px';
+      miss.innerHTML='⚠ Missing: '+missing.map(([id,n])=>`${ITEMS[id].icon} ${ITEMS[id].name} — need ${n}, have ${count(G.player,id)} <span style="color:var(--mut)">(${escapeHtml(itemSource(id))})</span>`).join(' · ');
+      div.appendChild(miss);
+    }
+    const row=document.createElement('div'); row.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
+    const mkBtn=(label,n)=>{
+      const btn=document.createElement('button');btn.className='craftBtn';
+      btn.textContent=label; btn.disabled=!can||maxN<=0||n>maxN;
+      btn.title=n>1?`Craft ${n}× (${(r.n||1)*n} ${def.name})`:`Fabricate 1× ${def.name}`;
+      btn.onclick=()=>craftItem(r.id,n,r.sub);
+      return btn;
+    };
+    row.appendChild(mkBtn('Fabricate ×1',1));
+    if(maxN>=2) row.appendChild(mkBtn('×5',Math.min(5,maxN)));
+    if(maxN>1) row.appendChild(mkBtn(`Max (×${maxN})`,maxN));
+    if(!can){
+      const why=document.createElement('span');
+      why.style.cssText='font-size:11px;color:var(--mut);align-self:center';
+      why.textContent=needB?'— needs workbench':needF?'— needs fire':(maxN<=0?'— gather materials':'');
+      row.appendChild(why);
+    }
+    div.appendChild(row);L.appendChild(div);
+  }
+  if(!shown){
+    const d=document.createElement('div');d.style.cssText='font-size:12px;color:var(--mut);padding:8px 0';
+    d.textContent=craftQuery?`No recipes match “${craftQuery}”.`:'No recipes here yet.';
+    L.appendChild(d);
   }
 }
-function craftItem(id){
-  const r=RECIPES.find(x=>x.id===id);if(!r)return;
+function renderMatsGuide(L){
+  const q=(craftQuery||'').toLowerCase();
+  const ids=Object.keys(ITEMS).filter(id=>{
+    if(!q) return true;
+    const hay=`${ITEMS[id].name} ${id} ${ITEMS[id].desc} ${itemSource(id)}`.toLowerCase();
+    return q.split(/\s+/).every(w=>hay.includes(w));
+  });
+  const hint=document.createElement('div');
+  hint.style.cssText='font-size:12px;color:var(--mut);margin-bottom:6px';
+  hint.innerHTML='◈ Where to find everything — hover any item for details. Click a material to see its tooltip pinned in chat.';
+  L.appendChild(hint);
+  for(const id of ids){
+    const d=ITEMS[id];
+    const u=itemUses(id);
+    const div=document.createElement('div');div.className='recipe';
+    const h=document.createElement('h5');
+    h.innerHTML=`${d.icon} ${escapeHtml(d.name)} <span style="font-size:10px;color:var(--mut)">you: ${count(G.player,id)}</span>`;
+    h.style.cursor='help';
+    h.addEventListener('mouseenter',e=>showTip(itemTipHtml(id),e.clientX,e.clientY));
+    h.addEventListener('mousemove',e=>showTip(itemTipHtml(id),e.clientX,e.clientY));
+    h.addEventListener('mouseleave',hideTip);
+    div.appendChild(h);
+    const p1=document.createElement('p'); p1.style.margin='2px 0';
+    p1.innerHTML=`<span style="color:var(--good)">◈ Found:</span> ${escapeHtml(itemSource(id))}`;
+    div.appendChild(p1);
+    const useNames=[...u.recipes.map(r=>ITEMS[r]?.name||r),...u.buildings.map(b=>BUILDINGS[b]?.name||b)];
+    if(id==='cell') useNames.push('pulse weapons + turret (ammo)');
+    const p2=document.createElement('p'); p2.style.margin='2px 0'; p2.style.color='var(--mut)';
+    p2.innerHTML=`<span style="color:var(--warn)">◈ Used for:</span> ${useNames.length?escapeHtml(useNames.join(' · ')):'—'}`;
+    div.appendChild(p2);
+    L.appendChild(div);
+  }
+  if(!ids.length){
+    const d=document.createElement('div');d.style.cssText='font-size:12px;color:var(--mut)';
+    d.textContent=`No materials match “${craftQuery}”.`; L.appendChild(d);
+  }
+}
+// ---------------- CODEX (game index) ----------------
+// Read-only reference over the shared catalogues (ITEMS/RECIPES/BUILDINGS/CTYPES).
+// Works before landing too (no G.player dependency — counts shown only in-game).
+let codexTab='ores';
+const CODEX_TABS=[
+  ['ores','⛏ Ores',()=>codexIds(['ore']).length],
+  ['life','🌿 Flora',()=>codexIds(['life']).length],
+  ['gear','⚒ Gear',()=>codexIds(['gear','tech','supply']).length],
+  ['craft','🧪 Crafting',()=>RECIPES.length],
+  ['foes','👾 Entities',()=>Object.keys(CTYPES).length],
+  ['base','🏗 Structures',()=>BUILD_ORDER.length],
+];
+function codexIds(grps){ return Object.keys(ITEMS).filter(id=>grps.includes(ITEMS[id].grp)); }
+function refreshCodex(){
+  const tabs=$('codexTabs'); if(!tabs) return; tabs.innerHTML='';
+  for(const [id,label,countFn] of CODEX_TABS){
+    const b=document.createElement('button');b.textContent=`${label} (${countFn()})`;b.className=id===codexTab?'on':'';
+    b.onclick=()=>{codexTab=id;refreshCodex();SFX.ui();};tabs.appendChild(b);
+  }
+  const L=$('codexList');L.innerHTML='';
+  const have=id=>(G.player?count(G.player,id):null);
+  if(codexTab==='craft'){
+    for(const cat of ['Survival','Tools','Tech']){
+      const rs=RECIPES.filter(r=>r.cat===cat); if(!rs.length) continue;
+      const h=document.createElement('div');h.style.cssText='font-size:11px;letter-spacing:.15em;color:var(--cy);margin:10px 0 4px';h.textContent='— '+cat.toUpperCase()+' —';L.appendChild(h);
+      for(const r of rs){
+        const def=ITEMS[r.id]||{icon:'⚒',name:r.id};
+        const div=document.createElement('div');div.className='recipe';
+        const h5=document.createElement('h5');
+        h5.innerHTML=`${def.icon} ${escapeHtml(def.name)}${r.sub?` <span style="font-size:10px;color:var(--crys)">· ${escapeHtml(r.sub)}</span>`:''}${r.n?` ×${r.n}`:''}${have(r.id)!=null?` <span style="font-size:10px;color:var(--mut)">you: ${have(r.id)}</span>`:''}`;
+        h5.style.cursor='help';
+        h5.addEventListener('mouseenter',e=>showTip(itemTipHtml(r.id),e.clientX,e.clientY));
+        h5.addEventListener('mousemove',e=>showTip(itemTipHtml(r.id),e.clientX,e.clientY));
+        h5.addEventListener('mouseleave',hideTip);
+        div.appendChild(h5);
+        if(r.desc){const pd=document.createElement('p');pd.textContent=r.desc;div.appendChild(pd);}
+        const cc=document.createElement('div');cc.className='cost';
+        for(const [k,n] of Object.entries(r.cost||{})){
+          const hv=have(k);const s=document.createElement('span');
+          s.className='chip '+(hv==null?'':hv>=n?'has':'lack');
+          s.textContent=`${ITEMS[k]?.icon||'·'} ${n} ${ITEMS[k]?.name||k}${hv==null?'':` (${hv})`}`;
+          s.style.cursor='help';
+          s.addEventListener('mouseenter',e=>showTip(itemTipHtml(k),e.clientX,e.clientY));
+          s.addEventListener('mousemove',e=>showTip(itemTipHtml(k),e.clientX,e.clientY));
+          s.addEventListener('mouseleave',hideTip);
+          cc.appendChild(s);
+        }
+        if(r.needBench||r.needFire){const s=document.createElement('span');s.className='chip lack';s.textContent=(r.needBench?'🛠 workbench':'')+(r.needBench&&r.needFire?' + ':'')+(r.needFire?'🔥 fire':'');cc.appendChild(s);}
+        div.appendChild(cc);L.appendChild(div);
+      }
+    }
+    const note=document.createElement('div');note.style.cssText='font-size:11px;color:var(--mut);padding:6px 0';
+    note.textContent='Read-only index — open Fabrication [Q] in-game to craft.';L.appendChild(note);
+    return;
+  }
+  if(codexTab==='foes'){
+    for(const [type,d] of Object.entries(CTYPES)){
+      const div=document.createElement('div');div.className='recipe';
+      div.innerHTML=`<h5>${d.icon||'👾'} ${escapeHtml(d.name||type)}</h5>`
+        +`<p style="color:var(--cy);font-size:11px">HP ${d.hp} · DMG ${d.dmg}${d.ranged?' (ranged)':''} · SPD ${d.speed}</p>`
+        +`<p>${escapeHtml(d.desc||'')}</p>`
+        +`<p><span style="color:var(--good)">◈ Habitat:</span> ${escapeHtml(d.habitat||'—')}</p>`;
+      const cc=document.createElement('div');cc.className='cost';
+      const lbl=document.createElement('span');lbl.style.cssText='font-size:11px;color:var(--warn)';lbl.textContent='◈ Drops:';cc.appendChild(lbl);
+      for(const id of (d.drops||[])){
+        const s=document.createElement('span');s.className='chip';s.textContent=`${ITEMS[id]?.icon||'·'} ${ITEMS[id]?.name||id}`;
+        s.style.cursor='help';
+        s.addEventListener('mouseenter',e=>showTip(itemTipHtml(id),e.clientX,e.clientY));
+        s.addEventListener('mousemove',e=>showTip(itemTipHtml(id),e.clientX,e.clientY));
+        s.addEventListener('mouseleave',hideTip);
+        cc.appendChild(s);
+      }
+      div.appendChild(cc);L.appendChild(div);
+    }
+    return;
+  }
+  if(codexTab==='base'){
+    for(const bid of BUILD_ORDER){
+      const b=BUILDINGS[bid]; if(!b) continue;
+      const div=document.createElement('div');div.className='recipe';
+      div.innerHTML=`<h5>${b.icon} ${escapeHtml(b.name)}</h5><p>${escapeHtml(b.desc||'')}</p>`
+        +`<p style="font-size:11px;color:var(--mut)">HP ${b.hp}${b.light?` · light ${b.light}`:''}${b.interact?` · [E] ${escapeHtml(b.interact)}`:''}</p>`;
+      const cc=document.createElement('div');cc.className='cost';
+      for(const [k,n] of Object.entries(b.cost||{})){
+        const hv=have(k);const s=document.createElement('span');
+        s.className='chip '+(hv==null?'':hv>=n?'has':'lack');
+        s.textContent=`${ITEMS[k]?.icon||'·'} ${n} ${ITEMS[k]?.name||k}${hv==null?'':` (${hv})`}`;
+        s.style.cursor='help';
+        s.addEventListener('mouseenter',e=>showTip(itemTipHtml(k),e.clientX,e.clientY));
+        s.addEventListener('mousemove',e=>showTip(itemTipHtml(k),e.clientX,e.clientY));
+        s.addEventListener('mouseleave',hideTip);
+        cc.appendChild(s);
+      }
+      div.appendChild(cc);L.appendChild(div);
+    }
+    const note=document.createElement('div');note.style.cssText='font-size:11px;color:var(--mut);padding:6px 0';
+    note.textContent='Read-only index — open Build [B] in-game to place structures.';L.appendChild(note);
+    return;
+  }
+  const grps=codexTab==='ores'?['ore']:codexTab==='life'?['life']:['gear','tech','supply'];
+  for(const id of codexIds(grps)){
+    const d=ITEMS[id];const u=itemUses(id);
+    const div=document.createElement('div');div.className='recipe';
+    const h5=document.createElement('h5');
+    h5.innerHTML=`${d.icon} ${escapeHtml(d.name)} <span style="font-size:10px;color:var(--mut)">${escapeHtml(itemStatLine(id))}${have(id)!=null?` · you: ${have(id)}`:''}</span>`;
+    h5.style.cursor='help';
+    h5.addEventListener('mouseenter',e=>showTip(itemTipHtml(id),e.clientX,e.clientY));
+    h5.addEventListener('mousemove',e=>showTip(itemTipHtml(id),e.clientX,e.clientY));
+    h5.addEventListener('mouseleave',hideTip);
+    div.appendChild(h5);
+    const p1=document.createElement('p');p1.style.margin='2px 0';
+    p1.innerHTML=`<span style="color:var(--good)">◈ Found:</span> ${escapeHtml(itemSource(id))}`;
+    div.appendChild(p1);
+    const useNames=[...u.recipes.map(r=>ITEMS[r]?.name||r),...u.buildings.map(b=>BUILDINGS[b]?.name||b)];
+    if(id==='cell') useNames.push('pulse weapons + turret (ammo)');
+    const p2=document.createElement('p');p2.style.margin='2px 0';p2.style.color='var(--mut)';
+    p2.innerHTML=`<span style="color:var(--warn)">◈ Used for:</span> ${useNames.length?escapeHtml(useNames.slice(0,5).join(' · '))+(useNames.length>5?'…':''):'—'}`;
+    div.appendChild(p2);L.appendChild(div);
+  }
+}
+function craftItem(id,qty=1,sub){
+  const r=RECIPES.find(x=>x.id===id&&x.sub===sub);if(!r)return;
+  qty=Math.max(1,Math.min(50,qty|0||1));
   if(r.needBench&&!nearBench(G.player.x,G.player.y))return toast('Needs workbench nearby','bad');
   if(r.needFire&&!nearFire(G.player.x,G.player.y))return toast('Needs campfire/furnace nearby','bad');
-  for(const [k,n] of Object.entries(r.cost||{}))if(count(G.player,k)<n)return toast('Missing materials','bad');
-  for(const [k,n] of Object.entries(r.cost||{}))take(G.player,k,n);
-  give(G.player,id,r.n||1);
+  const maxN=maxCraftable(r);
+  if(maxN<=0){
+    const miss=Object.entries(r.cost||{}).filter(([k,n])=>count(G.player,k)<n)
+      .map(([k,n])=>`${ITEMS[k].name} (${count(G.player,k)}/${n} — ${itemSource(k)})`).join(', ');
+    return toast(`Missing materials: ${miss}`,'bad',3000);
+  }
+  qty=Math.min(qty,maxN);
+  // free-space guard so bulk crafts never silently spill (unless already spilling)
+  const outN=(r.n||1)*qty;
+  if(freeSpaceFor(id,outN)<outN && count(G.player,id)===0){
+    // allow partial: clamp to what fits
+    const fits=Math.floor(freeSpaceFor(id,9999)/(r.n||1));
+    if(fits<=0) return toast('Pack full — free a slot first','bad');
+    qty=Math.min(qty,fits);
+  }
+  for(let i=0;i<qty;i++) for(const [k,n] of Object.entries(r.cost||{})) take(G.player,k,n);
+  give(G.player,id,outN);
   const b=G.buildings.find(b=>b.kind==='workbench'&&((b.x-G.player.x)**2+(b.y-G.player.y)**2)<64);if(b)b.craftPulse=1;
   SFX.craft();burst(G.player.x,G.player.y-0.5,14,'#5ff2ff',2.5,0.6,3);
-  toast(`Fabricated <b>${ITEMS[id].icon} ${ITEMS[id].name}</b>`,'good');
+  toast(`Fabricated <b>${ITEMS[id].icon} ${ITEMS[id].name}</b> ×${outN}`,'good');
   if(id==='bandage')G.flags.craftedBandage=true;
   if(id==='pulse_pistol'||id==='arc_rifle')G.flags.gotGun=true;
   // auto-equip: guns swap straight into the weapon slot, tools fill it if empty
-  if(ITEMS[id].type==='gun'){
+  if(qty===1&&ITEMS[id].type==='gun'){
     take(G.player,id,1);
     const old=G.player.equip.weapon;
     G.player.equip.weapon=id;
     if(old)give(G.player,old,1);
     toast('Auto-equipped weapon — <b>LMB</b> fires (uses cells)','',2200);
-  }else if(ITEMS[id].type==='tool'&&!G.player.equip.weapon){take(G.player,id,1);G.player.equip.weapon=id;}
-  refreshInv();refreshCraft();refreshObjectives();
+  }else if(qty===1&&ITEMS[id].type==='tool'&&!G.player.equip.weapon){take(G.player,id,1);G.player.equip.weapon=id;}
+  refreshInv();refreshCraft();refreshObjectives();saveGame();
 }
 // build UI
 function refreshBuild(){
@@ -1497,9 +2561,9 @@ function refreshBuild(){
       const div=document.createElement('div');div.className='recipe';
       let can=true;const costs=Object.entries(b.cost);
       for(const [k,n] of costs)if(count(G.player,k)<n)can=false;
-      div.innerHTML=`<h5>${b.icon} ${b.name}</h5><p>${b.desc}</p>`;
+      div.innerHTML=`<h5>${b.icon} ${escapeHtml(b.name)}</h5><p>${escapeHtml(b.desc)}</p>`;
       const cc=document.createElement('div');cc.className='cost';
-      for(const [k,n] of costs){const h2=count(G.player,k)>=n;const s=document.createElement('span');s.className='chip '+(h2?'has':'lack');s.textContent=`${ITEMS[k].icon} ${n} (${count(G.player,k)})`;cc.appendChild(s);}
+      for(const [k,n] of costs){const h2=count(G.player,k)>=n;const s=document.createElement('span');s.className='chip '+(h2?'has':'lack');s.textContent=`${ITEMS[k].icon} ${n} (${count(G.player,k)})`;s.style.cursor='help';s.addEventListener('mouseenter',e=>showTip(itemTipHtml(k),e.clientX,e.clientY));s.addEventListener('mousemove',e=>showTip(itemTipHtml(k),e.clientX,e.clientY));s.addEventListener('mouseleave',hideTip);cc.appendChild(s);}
       div.appendChild(cc);
       const btn=document.createElement('button');btn.className='craftBtn';btn.textContent=can?'Place [B]':'Need mats';btn.disabled=!can;
       btn.onclick=()=>{startGhost(id);$('buildPanel').classList.remove('open');};
@@ -1514,22 +2578,35 @@ function startGhost(kind){
 }
 // storage / loot
 let storeB=null, lootProp=null;
-function openStorage(b){storeB=b;$('storeTitle').textContent=`📦 ${BUILDINGS[b.kind]?.name||'Storage'}`;$('storeHint').textContent='Shared camp storage. Click to move between pack & crate.';renderStore();$('storePanel').classList.add('open');}
+function openStorage(b){storeB=b;$('storeTitle').textContent=`📦 ${BUILDINGS[b.kind]?.name||'Storage'}`;$('storeHint').textContent='Click a crate stack to take all · click a pack item to store · Deposit moves matching stacks.';storeB.openPulse=1;renderStore();$('storePanel').classList.add('open');}
 function renderStore(){
   if(!storeB)storeB={inv:Array(20).fill(null)};
   if(!storeB.inv)storeB.inv=Array(20).fill(null);
   const gr=$('storeGrid');gr.innerHTML='';
-  // player row first? show crate slots; click moves
+  // crate slots: click takes the ENTIRE stack (merges into pack)
   storeB.inv.forEach((it,i)=>{
     const d=document.createElement('div');d.className='slot';slotCanvas(d,it);
-    d.title=it?ITEMS[it.id].name:'empty crate slot — click pack item below? (use pack grid)';
+    if(it) bindTip(d,it.id);
     d.onclick=()=>{
-      if(it){if(give(G.player,it.id,it.n)===0){storeB.inv[i]=null;SFX.pickup();renderStore();refreshInv();}}
-      else if(G.invSel>=0&&G.player.inv[G.invSel]){storeB.inv[i]=G.player.inv[G.invSel];G.player.inv[G.invSel]=null;G.invSel=-1;SFX.ui();renderStore();refreshInv();}
+      if(it){
+        // take entire stack
+        if(give(G.player,it.id,it.n)===0){storeB.inv[i]=null;SFX.pickup();renderStore();refreshInv();saveGame();}
+        else toast('Pack full!','bad');
+      }
+      else if(G.invSel>=0&&G.player.inv[G.invSel]){
+        const src=G.player.inv[G.invSel];
+        // merge if same type exists, else place into this slot
+        let placed=false;
+        for(const t of storeB.inv){ if(t&&t.id===src.id&&(ITEMS[src.id].stack||99)>t.n){ const k=Math.min((ITEMS[src.id].stack||99)-t.n,src.n); t.n+=k; src.n-=k; if(src.n<=0){G.player.inv[G.invSel]=null;placed=true;break;} } }
+        if(!G.player.inv[G.invSel]){ /* fully merged */ }
+        else if(!placed){ storeB.inv[i]=G.player.inv[G.invSel]; G.player.inv[G.invSel]=null; }
+        G.invSel=-1;SFX.ui();renderStore();refreshInv();saveGame();
+      }
     };
+    d.oncontextmenu=e=>{e.preventDefault();if(it){if(give(G.player,it.id,it.n)===0){storeB.inv[i]=null;renderStore();refreshInv();}}};
     gr.appendChild(d);
   });
-  const h=document.createElement('div');h.style.cssText='font-size:11px;color:var(--mut);margin-top:8px';h.textContent='Tip: select a pack item (click it), then click a crate slot to store. Click a filled crate slot to withdraw.';gr.appendChild(h);
+  const h=document.createElement('div');h.style.cssText='font-size:11px;color:var(--mut);margin-top:8px';h.textContent='Tip: pack item click = quick-store · crate click = take entire stack · Deposit matching pulls from nearby crates too.';gr.appendChild(h);
 }
 function openLoot(p){lootProp=p;$('lootTitle').textContent=p.type==='cacheChest'?'✦ Alien Cache':p.type==='podCache'?'◈ Pod Cache':'◈ Debris';renderLoot();$('lootPanel').classList.add('open');}
 function renderLoot(){
@@ -1538,7 +2615,7 @@ function renderLoot(){
   for(const [id,n] of Object.entries(loot)){
     if(n<=0)continue;
     const d=document.createElement('div');d.className='slot';slotCanvas(d,{id,n});
-    d.title=`${ITEMS[id].name} ×${n} — click to take`;
+    bindTip(d,id);
     d.onclick=()=>{takeLoot(id);};
     gr.appendChild(d);
   }
@@ -1546,14 +2623,18 @@ function renderLoot(){
 }
 function takeLoot(id){
   const n=lootProp.loot[id]||0;if(n<=0)return;
-  if(give(G.player,id,n)===0){lootProp.loot[id]=0;SFX.loot();renderLoot();refreshInv();checkLootFlags();}
+  // take entire stack
+  if(give(G.player,id,n)===0){lootProp.loot[id]=0;SFX.loot();renderLoot();refreshInv();checkLootFlags();saveGame();}
   else toast('Pack full!','bad');
 }
 function lootAll(){
   if(!lootProp)return;
-  for(const [id,n] of Object.entries(lootProp.loot||{})){if(n>0){give(G.player,id,n);lootProp.loot[id]=0;}}
-  SFX.loot();lootProp.looted=true;checkLootFlags();$('lootPanel').classList.remove('open');refreshInv();
-  burst(G.player.x,G.player.y,10,'#5dffa0',2,0.5,3);
+  let moved=0;
+  for(const [id,n] of Object.entries(lootProp.loot||{})){if(n>0){ if(give(G.player,id,n)===0){lootProp.loot[id]=0;moved+=n;} }}
+  SFX.loot();if(Object.values(lootProp.loot||{}).every(v=>!(v>0))) lootProp.looted=true;
+  checkLootFlags();$('lootPanel').classList.remove('open');refreshInv();saveGame();
+  if(moved) burst(G.player.x,G.player.y,10,'#5dffa0',2,0.5,3);
+  else toast('Pack full — nothing taken','bad');
 }
 function checkLootFlags(){
   if(lootProp&&(lootProp.type==='podCache'||lootProp.type==='podDebris'))G.flags.lootedPod=true;
@@ -1580,6 +2661,10 @@ function tryInteract(){
     if(b.kind==='storage')openStorage(b);
     else if(b.kind==='farm'){
       if((b.growth||0)>=1){const y=2+((Math.random()*2)|0);give(p,'bloomfruit',y);b.growth=0;SFX.pickup();floater(b.x,b.y-1,`+${y} bloomfruit`,'#ff6b8d');refreshInv();}
+      else toast('Ripening... '+Math.round((b.growth||0)*100)+'%','',1400);
+    }
+    else if(b.kind==='greenhouse'){
+      if((b.growth||0)>=1){const y=2+((Math.random()*2)|0);give(p,'thornfruit',y);b.growth=0;SFX.pickup();floater(b.x,b.y-1,`+${y} thornfruit`,'#7dff8a');refreshInv();}
       else toast('Ripening... '+Math.round((b.growth||0)*100)+'%','',1400);
     }
     else if(b.kind==='workbench'){$('craftPanel').classList.add('open');refreshCraft();}
@@ -1634,10 +2719,10 @@ function refreshObjectives(){
 
 // ---------------- CREATURES ----------------
 const CTYPES={
-  mite:{hp:22,dmg:0,speed:2.2,r:0.35,passive:true,xp:0},
-  crawler:{hp:48,dmg:12,speed:3.6,r:0.4},
-  spitter:{hp:60,dmg:10,speed:2.4,r:0.42,ranged:true},
-  behemoth:{hp:650,dmg:28,speed:2.9,r:0.8},
+  mite:{hp:22,dmg:0,speed:2.2,r:0.35,passive:true,xp:0,name:"Dust mite",icon:"🪲",habitat:"Everywhere (day)",drops:["biomass","fiber","silk"],desc:"Skittish grazer. Flees when hurt. Mites spin the silk every expedition needs."},
+  crawler:{hp:48,dmg:12,speed:3.6,r:0.4,name:"Night crawler",icon:"🦂",habitat:"Night + nest packs",drops:["chitin","biomass"],desc:"Pack hunter with chitin plates. Burn its nest to thin the area for a while."},
+  spitter:{hp:60,dmg:10,speed:2.4,r:0.42,ranged:true,name:"Volt spitter",icon:"👾",habitat:"Crystal stands",drops:["crystal","biomass","gland"],desc:"Spits voltaic globs. Its gland overcharges energy cells and quickens blood."},
+  behemoth:{hp:650,dmg:28,speed:2.9,r:0.8,name:"Abyssal Behemoth",icon:"🐲",habitat:"Sol 3+ nights (roams)",drops:["core","alloy","circuit","crystal","voidopal"],desc:"A walking reactor. Kill it for a Behemoth core — and a void opal it swallowed."},
 };
 function spawnCreature(type,x,y){
   const d=CTYPES[type];
@@ -1681,7 +2766,7 @@ function solidAt(x,y){
   if(found)return found;
   for(const b of G.buildings){const B=BUILDINGS[b.kind];if(!B||!B.blocks)continue;
     if(b.kind==='door'&&b.open)continue;
-    if(b.kind==='wall'&&b.rot%2===0){if(Math.abs(x-b.x)<0.9&&Math.abs(y-b.y)<0.45)return b;}
+    if((b.kind==='wall'||b.kind==='resinwall')&&b.rot%2===0){if(Math.abs(x-b.x)<0.9&&Math.abs(y-b.y)<0.45)return b;}
     else if(Math.abs(x-b.x)<0.45&&Math.abs(y-b.y)<0.45)return b;}
   return null;
 }
@@ -1720,6 +2805,13 @@ function tryAttack(dt){
         const ang=Math.atan2(pr.y-p.y,pr.x-p.x);
         let da=Math.abs(((ang-p.aim+Math.PI*3)%(Math.PI*2))-Math.PI);
         if(da<1.1){
+          const need=needTool(pr);
+          if(need>0&&harvestMult()<need){
+            hitAny=true;
+            burst(pr.x,pr.y-0.5,3,'#8fa3b8',1.5,0.3,2);
+            if(hardTipT<=0){hardTipT=3;toast(`⛏ Too hard — needs a <b>${need>=2.8?'phase cutter':'bore drill / plasma hatchet'}</b> (${need}× harvest)`,'bad',2400);}
+            continue;
+          }
           pr.hp-=w.dmg*(w.harvest&&isHarvestable(pr.type)?1:1);
           pr.hitFlash=0.15;hitAny=true;
           burst(pr.x,pr.y-0.5,5,propColor(pr.type),2.5,0.4,3);
@@ -1740,13 +2832,16 @@ function tryAttack(dt){
     if(!hitAny){/* whoosh */ noiseBurst(0.06,0.04,2000);}
   }
 }
-function isHarvestable(t){return ['bulbTree','fanFern','sporeStalk','bloomBush','regolith','ferrite','crystal','scrapPile','nest','podDebris'].includes(t);}
-function propColor(t){return {bulbTree:'#37f2d4',fanFern:'#2fe8b8',sporeStalk:'#c07bff',bloomBush:'#ff6b8d',regolith:'#8d8794',ferrite:'#ff9a4d',crystal:'#c07bff',scrapPile:'#8fa3b8',nest:'#ff5d6e',podDebris:'#a8b4c4'}[t]||'#fff';}
+function isHarvestable(t){return ['bulbTree','fanFern','sporeStalk','bloomBush','regolith','ferrite','crystal','scrapPile','nest','podDebris','copperVein','nickelVein','cobaltVein','sulfurVent','silicaDeposit','carbonDeposit','saltFlat','obsidianSpire','lumenCrystal','sunshardCluster','voidGeode','relicShard','resinTree','glowcapCluster','puffball','tidebloom','thornCactus','mossPatch','amberSnag','reefCoral'].includes(t);}
+function propColor(t){return {bulbTree:'#37f2d4',fanFern:'#2fe8b8',sporeStalk:'#c07bff',bloomBush:'#ff6b8d',regolith:'#8d8794',ferrite:'#ff9a4d',crystal:'#c07bff',scrapPile:'#8fa3b8',nest:'#ff5d6e',podDebris:'#a8b4c4',copperVein:'#d08a4e',nickelVein:'#c0c8d0',cobaltVein:'#4d7dff',sulfurVent:'#ffe14d',silicaDeposit:'#e8e0c8',carbonDeposit:'#5a5a66',saltFlat:'#ffffff',obsidianSpire:'#3a3a4e',lumenCrystal:'#7df9ff',sunshardCluster:'#ffb347',voidGeode:'#c07bff',relicShard:'#8fa3b8',resinTree:'#ffb347',glowcapCluster:'#b8ffd8',puffball:'#e8e8ff',tidebloom:'#ff9ecf',thornCactus:'#7dff8a',mossPatch:'#5dffa0',amberSnag:'#ff9a3d',reefCoral:'#ff7d9e'}[t]||'#fff';}
+function needTool(pr){return pr.need||0;}
+let hardTipT=0;
 function harvestMult(){const w=weapon();return w.harvest||1;}
+function harvestBonus(){const m=harvestMult();return m>=2.8?2:m>=1.8?1:0;}
 function breakProp(pr){
   if(pr.dead)return;pr.dead=true;
   const m=harvestMult(),p=G.player;
-  const bonus=m>=2?1:0;
+  const bonus=harvestBonus();
   const drop=(id,n)=>{for(let i=0;i<n;i++)dropPickup(id,1,pr.x,pr.y);};
   switch(pr.type){
     case 'fanFern':drop('fiber',2+((Math.random()*2)|0)+bonus);G.stats.fiberGathered+=2;break;
@@ -1760,6 +2855,27 @@ function breakProp(pr){
     case 'podDebris':{const L=pr.loot||{scrap:2};for(const [k,v] of Object.entries(L))drop(k,v);pr.looted=true;pr.loot={};G.flags.lootedPod=true;break;}
     case 'nest':drop('chitin',2+((Math.random()*2)|0));drop('biomass',2);pr.regrowT=420;toast('Nest burned out — fewer crawlers here for a while','good',2200);break;
     case 'cacheChest':{const L=pr.loot||{};for(const [k,v] of Object.entries(L))if(v>0)drop(k,v);pr.looted=true;pr.loot={};G.flags.lootedMono=true;refreshObjectives();break;}
+    // ---- new resources (bonus scales with tool tier) ----
+    case 'copperVein':drop('copper',2+((Math.random()*2)|0)+bonus);break;
+    case 'nickelVein':drop('nickel',2+((Math.random()*2)|0)+bonus);break;
+    case 'cobaltVein':drop('cobalt',2+((Math.random()*2)|0)+bonus);SFX.crystal();break;
+    case 'sulfurVent':drop('sulfur',2+((Math.random()*3)|0)+bonus);break;
+    case 'silicaDeposit':drop('silica',3+((Math.random()*2)|0)+bonus);break;
+    case 'carbonDeposit':drop('carbon',2+((Math.random()*3)|0)+bonus);break;
+    case 'saltFlat':drop('salt',3+((Math.random()*3)|0)+bonus);break;
+    case 'obsidianSpire':drop('obsidian',2+((Math.random()*2)|0)+bonus);if(Math.random()<0.15)drop('ferrite',1);break;
+    case 'lumenCrystal':drop('glowcrystal',2+((Math.random()*2)|0)+bonus);if(Math.random()<0.15)drop('cell',1);SFX.crystal();break;
+    case 'sunshardCluster':drop('sunshard',1+((Math.random()*2)|0)+bonus);SFX.crystal();break;
+    case 'voidGeode':drop('voidopal',1+bonus);if(Math.random()<0.5)drop('crystal',1+bonus);SFX.crystal();toast('✦ <b>Void opal</b> — it drinks the light','rare',2600);break;
+    case 'relicShard':drop('relic',1+((Math.random()*2)|0)+bonus);break;
+    case 'resinTree':drop('timber',2+((Math.random()*2)|0)+(bonus?1:0));drop('resin',2+((Math.random()*2)|0)+bonus);break;
+    case 'glowcapCluster':drop('glowcap',2+((Math.random()*2)|0)+bonus);break;
+    case 'puffball':drop('puffspore',2+((Math.random()*2)|0)+bonus);if(Math.random()<0.5)drop('biomass',1);break;
+    case 'tidebloom':drop('tidepetal',2+((Math.random()*2)|0)+bonus);pr.regrowT=200;break;
+    case 'thornCactus':drop('thornfruit',2+((Math.random()*2)|0)+bonus);break;
+    case 'mossPatch':drop('moss',2+((Math.random()*3)|0)+bonus);break;
+    case 'amberSnag':drop('amber',1+((Math.random()*2)|0)+bonus);drop('timber',1);SFX.crystal();break;
+    case 'reefCoral':drop('coral',2+((Math.random()*2)|0)+bonus);break;
   }
   G.stats.harvested++;
   burst(pr.x,pr.y-0.5,12,propColor(pr.type),3,0.6,4);
@@ -1781,10 +2897,10 @@ function killCreature(c){
   const p=G.player;
   burst(c.x,c.y-0.5,16,c.type==='spitter'?'#c07bff':'#ff5d6e',4,0.7,4);
   noiseBurst(0.2,0.16,500);
-  if(c.type==='mite'){dropPickup('biomass',1,c.x,c.y);if(Math.random()<0.6)dropPickup('fiber',1,c.x,c.y);}
+  if(c.type==='mite'){dropPickup('biomass',1,c.x,c.y);if(Math.random()<0.6)dropPickup('fiber',1,c.x,c.y);if(Math.random()<0.35)dropPickup('silk',1,c.x,c.y);}
   if(c.type==='crawler'){dropPickup('chitin',1+((Math.random()*2)|0),c.x,c.y);dropPickup('biomass',1,c.x,c.y);}
-  if(c.type==='spitter'){dropPickup('crystal',1+((Math.random()*2)|0),c.x,c.y);dropPickup('biomass',1,c.x,c.y);}
-  if(c.type==='behemoth'){dropPickup('core',1,c.x,c.y);dropPickup('alloy',4,c.x,c.y);dropPickup('circuit',2,c.x,c.y);dropPickup('crystal',3,c.x,c.y);
+  if(c.type==='spitter'){dropPickup('crystal',1+((Math.random()*2)|0),c.x,c.y);dropPickup('biomass',1,c.x,c.y);if(Math.random()<0.6)dropPickup('gland',1,c.x,c.y);}
+  if(c.type==='behemoth'){dropPickup('core',1,c.x,c.y);dropPickup('alloy',4,c.x,c.y);dropPickup('circuit',2,c.x,c.y);dropPickup('crystal',3,c.x,c.y);dropPickup('voidopal',1,c.x,c.y);
     toast('☠ <b>BEHEMOTH DOWN</b> — reactor core secured','rare',4000);SFX.win();G.behemoth=null;$('hudBoss').style.display='none';}
   floater(c.x,c.y-1,'+kill','#5dffa0');
   // objective: gotGun already; kills not tracked as objective
@@ -1829,7 +2945,7 @@ function placeGhost(){
   if(!ghostValid(kind,gx,gy)){toast(kind==='beacon'?'Beacon must rise within the <b>marked ring</b> (follow ◆)':'Blocked — find clear ground','bad',1800);return;}
   for(const [id,n] of Object.entries(B.cost))if(count(p,id)<n)return;
   for(const [id,n] of Object.entries(B.cost))take(p,id,n);
-  const b={id:G.bId++,kind,x:Math.round(gx)+0.0,y:Math.round(gy)+0.0,rot:G.buildRot,hp:B.hp,maxHp:B.hp,open:false,growth:kind==='farm'?1:0,ammo:kind==='turret'?4:0,done:false,craftPulse:0,openPulse:0,inv:kind==='storage'?Array(20).fill(null):null};
+  const b={id:G.bId++,kind,x:Math.round(gx)+0.0,y:Math.round(gy)+0.0,rot:G.buildRot,hp:B.hp,maxHp:B.hp,open:false,growth:(kind==='farm'||kind==='greenhouse')?1:0,ammo:kind==='turret'?4:0,done:false,craftPulse:0,openPulse:0,inv:kind==='storage'?Array(20).fill(null):null};
   // snap floor/wall to tile center
   b.x=Math.floor(gx)+0.5;b.y=Math.floor(gy)+0.5;
   G.buildings.push(b);
@@ -1975,6 +3091,7 @@ function update(dt){
       for(const c of G.creatures){if(c.dead)continue;if(Math.hypot(c.x-pr.x,c.y-(pr.y))<0.55){damageCreature(c,pr.dmg,pr.x-pr.vx*0.1,pr.y-pr.vy*0.1);hit=true;break;}}
       if(hit){G.projs.splice(i,1);continue;}
       for(const pr2 of world.props){if(pr2.dead||pr2.hp>1e8)continue;if(pr2.type==='monolith'||pr2.type==='beaconPad')continue;
+        if(needTool(pr2)>1){continue;} // bolts can't crack hard ores — use the right tool
         if((pr2.x-pr.x)**2+(pr2.y-pr.y)**2<0.45){pr2.hp-=10;pr2.hitFlash=0.15;if(pr2.hp<=0)breakProp(pr2);burst(pr.x,pr.y,4,'#5ff2ff',2,0.3,2);hit=true;break;}}
       if(hit)G.projs.splice(i,1);
     }
@@ -1983,6 +3100,7 @@ function update(dt){
   for(const b of G.buildings){
     b.craftPulse=Math.max(0,(b.craftPulse||0)-dt*2);b.openPulse=Math.max(0,(b.openPulse||0)-dt*2);
     if(b.kind==='farm'&&(b.growth||0)<1)b.growth=Math.min(1,(b.growth||0)+dt/150);
+    if(b.kind==='greenhouse'&&(b.growth||0)<1)b.growth=Math.min(1,(b.growth||0)+dt/150);
     if(b.kind==='turret')turretTick(b,dt);
     // slow self-repair when no hostiles press the camp
     if(b.hp<b.maxHp){
@@ -1995,8 +3113,8 @@ function update(dt){
   for(let i=G.buildings.length-1;i>=0;i--)if(G.buildings[i].dead)G.buildings.splice(i,1);
   // props regrow
   for(const pr of world.props){
-    if(pr.dead&&pr.regrowT>0){pr.regrowT-=dt;if(pr.regrowT<=0){pr.dead=false;pr.hp=pr.maxHp;if(pr.type==='bloomBush')pr.regrow=0;}}
-    if(pr.type==='bloomBush'&&!pr.dead&&pr.regrow>0)pr.regrow-=dt;
+    if(pr.dead&&pr.regrowT>0){pr.regrowT-=dt;if(pr.regrowT<=0){pr.dead=false;pr.hp=pr.maxHp;if(pr.type==='bloomBush'||pr.type==='tidebloom')pr.regrow=0;}}
+    if((pr.type==='bloomBush'||pr.type==='tidebloom')&&!pr.dead&&pr.regrow>0)pr.regrow-=dt;
     if(pr.hitFlash>0)pr.hitFlash-=dt;
   }
   // particles / floats
@@ -2008,8 +3126,10 @@ function update(dt){
   G.shake=Math.max(0,G.shake-dt*3);
   // HUD throttle
   hudT-=dt;if(hudT<=0){hudT=0.15;updateHUD();}
+  if(hardTipT>0)hardTipT-=dt;
   ambFx(dt);
-  // autosave
+  // autosave (reliable: uid diffs + playtime)
+  G.playT=(G.playT||0)+dt;
   G.saveT-=dt;if(G.saveT<=0){G.saveT=25;saveGame();}
   refreshObjectivesThrottled();
 }
@@ -2028,7 +3148,7 @@ function moveCollide(p,dx,dy){
   for(const b of G.buildings){
     const B=BUILDINGS[b.kind];if(!B||!B.blocks)continue;
     if(b.kind==='door'&&b.open)continue;
-    if(b.kind==='wall'&&b.rot%2===0){if(Math.abs(nx-b.x)<0.95&&Math.abs(ny-b.y)<0.5)return;}
+    if((b.kind==='wall'||b.kind==='resinwall')&&b.rot%2===0){if(Math.abs(nx-b.x)<0.95&&Math.abs(ny-b.y)<0.5)return;}
     else{if(Math.abs(nx-b.x)<0.5&&Math.abs(ny-b.y)<0.5)return;}
     if(b.kind==='floor')continue;
   }
@@ -2125,7 +3245,7 @@ function updateCreatures(dt){
     }
     // lamp repel (weak)
     let repel=0;
-    for(const b of G.buildings){if((b.kind==='lamp'||b.kind==='campfire')&&((b.x-c.x)**2+(b.y-c.y)**2)<9&&c.type==='crawler'){const a=Math.atan2(c.y-b.y,c.x-b.x);mvx+=Math.cos(a)*1.5;mvy+=Math.sin(a)*1.5;}}
+    for(const b of G.buildings){if((b.kind==='lamp'||b.kind==='arc_pylon'||b.kind==='campfire')&&((b.x-c.x)**2+(b.y-c.y)**2)<9&&c.type==='crawler'){const a=Math.atan2(c.y-b.y,c.x-b.x);mvx+=Math.cos(a)*1.5;mvy+=Math.sin(a)*1.5;}}
     // integrate with knockback decay
     c.x+=(mvx+c.vx)*dt;c.y+=(mvy+c.vy)*dt;c.vx*=0.9;c.vy*=0.9;
     if(!world.walkAt(c.x|0,c.y|0)){c.x-=(mvx+c.vx)*dt*2;c.y-=(mvy+c.vy)*dt*2;}
@@ -2167,7 +3287,7 @@ function findInteract(){
   for(const b of G.buildings){
     const d=(b.x-p.x)**2+(b.y-p.y)**2;
     if(d<3.2*3.2&&d<bd){bd=d;kind='b';ref=b;
-      label=b.kind==='storage'?'📦 Crate [E]':b.kind==='farm'?((b.growth>=1)?'🌱 Harvest [E]':'🌱 Growing...'):b.kind==='workbench'?'🛠 Workbench [E]':b.kind==='furnace'?'♨ Furnace [E]':b.kind==='door'?'🚪 Door [E]':b.kind==='turret'?`🤖 Turret (${b.ammo||0} cells) [E]`:b.kind==='beacon'?'📡 Beacon [E] — start pulse':b.kind==='campfire'?'🔥 Rest (set spawn) [E]':'';}
+      label=b.kind==='storage'?'📦 Crate [E]':b.kind==='farm'?((b.growth>=1)?'🌱 Harvest [E]':'🌱 Growing...'):b.kind==='greenhouse'?((b.growth>=1)?'🏡 Harvest thornfruit [E]':'🏡 Growing...'):b.kind==='workbench'?'🛠 Workbench [E]':b.kind==='furnace'?'♨ Furnace [E]':b.kind==='door'?'🚪 Door [E]':b.kind==='turret'?`🤖 Turret (${b.ammo||0} cells) [E]`:b.kind==='beacon'?'📡 Beacon [E] — start pulse':b.kind==='campfire'?'🔥 Rest (set spawn) [E]':b.kind==='arc_pylon'?'🗼 Arc pylon — clean light':'';}
   }
   G.interactTarget=kind?{kind,ref}:null;
   const tip=$('interactTip');
@@ -2353,6 +3473,7 @@ function render(t){
       if(b.kind==='campfire')addLight(b.x,b.y,150+Math.sin(t*9)*12,1);
       if(b.kind==='furnace')addLight(b.x,b.y,100,0.8);
       if(b.kind==='lamp')addLight(b.x,b.y,190,1,'rgba(140,240,255,.5)');
+      if(b.kind==='arc_pylon')addLight(b.x,b.y,220,1,'rgba(200,160,255,.55)');
       if(b.kind==='beacon')addLight(b.x,b.y,220,1,b.done?'rgba(93,255,160,.5)':'rgba(255,190,110,.4)');
       if(b.kind==='turret')addLight(b.x,b.y,60,0.5,'rgba(255,110,120,.4)');
     }
@@ -2480,10 +3601,125 @@ function updateHUD(){
  // attack on click edge for build (avoid auto-repeat except holding)
 canvas.addEventListener('mousedown',()=>{/* placement handled edge-triggered in tryAttack */});
 
+// ---------------- PROFILES / SAVE MANAGEMENT ----------------
+function refreshProfileList(silent){
+  const list=$('profileList'); if(!list) return;
+  const idx=getIndex();
+  const profiles=[...idx.profiles].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+  list.innerHTML='';
+  const contBtn=$('continueBtn');
+  if(!profiles.length){
+    if(contBtn) contBtn.hidden=true;
+    const d=document.createElement('div');
+    d.style.cssText='font-size:12px;color:var(--mut);padding:6px 0';
+    d.textContent='No expeditions yet — name one above and drop.';
+    list.appendChild(d);
+    return;
+  }
+  // hero continue = most recent
+  const top=profiles[0];
+  if(contBtn){ contBtn.hidden=false; $('contSol').textContent=top.day||1; $('contName').textContent=top.name||top.seed||''; }
+  for(const p of profiles){
+    const card=document.createElement('div');
+    card.style.cssText='display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:10px;padding:8px 10px;margin:6px 0;text-align:left';
+    const info=document.createElement('div');
+    info.style.cssText='flex:1;min-width:0';
+    const dt=p.updatedAt?new Date(p.updatedAt).toLocaleString(undefined,{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'}):'';
+    info.innerHTML=`<div style="font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><b>${escapeHtml(p.name||'Expedition')}</b></div>`
+      +`<div style="font-size:11px;color:var(--mut)">Seed ${escapeHtml(p.seed||'')} · Sol ${p.day||1} · ${fmtPlayT(p.playT||0)} · ${escapeHtml(dt)}</div>`;
+    card.appendChild(info);
+    const play=document.createElement('button'); play.className='ghostBtn'; play.style.padding='6px 10px'; play.textContent='▶ Play';
+    play.onclick=()=>{ if(!loadProfile(p.id)) toast('World file missing — it may have been cleared','bad'); };
+    card.appendChild(play);
+    const exp=document.createElement('button'); exp.className='ghostBtn'; exp.style.padding='6px 8px'; exp.title='Export world file (backup / share)';
+    exp.textContent='⤓'; exp.onclick=(e)=>{e.stopPropagation();exportProfile(p.id);};
+    card.appendChild(exp);
+    const ren=document.createElement('button'); ren.className='ghostBtn'; ren.style.padding='6px 8px'; ren.title='Rename';
+    ren.textContent='✎'; ren.onclick=(e)=>{e.stopPropagation();renameProfile(p.id);};
+    card.appendChild(ren);
+    const del=document.createElement('button'); del.className='ghostBtn'; del.style.padding='6px 8px'; del.title='Delete world (keeps exported files)';
+    del.textContent='🗑'; del.style.borderColor='rgba(255,93,110,.4)';
+    del.onclick=(e)=>{e.stopPropagation();deleteProfile(p.id);};
+    card.appendChild(del);
+    list.appendChild(card);
+  }
+  if(!silent && $('titleScreen').style.display!=='none'){/* list refreshed */}
+}
+function deleteProfile(id){
+  const idx=getIndex();
+  const p=idx.profiles.find(x=>x.id===id);
+  if(!confirm(`Delete “${p?.name||id}” (Sol ${p?.day||1})? Export first if you want a backup.`)) return;
+  try{ localStorage.removeItem(worldKey(id)); }catch(e){}
+  idx.profiles=idx.profiles.filter(x=>x.id!==id);
+  if(idx.activeId===id) idx.activeId=null;
+  setIndex(idx);
+  if(G.profileId===id && G.started){ saveGame(); }
+  if(G.profileId===id){ G.profileId=null; }
+  refreshProfileList(); SFX.ui(); toast('World deleted','',1800);
+}
+function renameProfile(id){
+  const idx=getIndex();
+  const p=idx.profiles.find(x=>x.id===id);
+  const cur=p?.name||'';
+  const next=prompt('Expedition name:',cur);
+  if(next==null) return;
+  const name=next.trim().slice(0,28)||cur;
+  if(p) p.name=name;
+  setIndex(idx);
+  // also patch the world file itself so exports carry the name
+  try{
+    const raw=localStorage.getItem(worldKey(id));
+    if(raw){ const s=JSON.parse(raw); s.name=name; localStorage.setItem(worldKey(id),JSON.stringify(s)); }
+  }catch(e){}
+  if(G.profileId===id){ G.profileName=name; }
+  refreshProfileList(); SFX.ui();
+}
+function downloadFile(name,text){
+  const blob=new Blob([text],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),8000);
+}
+function exportProfile(id){
+  const pid=id||G.profileId;
+  if(!pid) return toast('No world to export','bad');
+  const s=readWorldSave(pid);
+  if(!s) return toast('World file missing','bad');
+  const safe=(s.name||s.seed||'world').replace(/[^a-z0-9-_]+/gi,'-').slice(0,40)||'world';
+  downloadFile(`fractured-horizons-${safe}-sol${s.day||1}.json`, JSON.stringify(s));
+  toast(`⤓ Exported <b>${escapeHtml(s.name||'world')}</b> — keep it to restore later`,'good',2600);
+}
+function exportActiveProfile(){ exportProfile(G.profileId); }
+function importProfileFile(file){
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const s=JSON.parse(String(rd.result||''));
+      if(!s||!s.seed||!s.player||!Array.isArray(s.buildings)) throw new Error('not a Fractured Horizons world');
+      // assign a fresh id so imports never overwrite an existing expedition
+      const nid=newProfileId();
+      s.id=nid;
+      s.name=String(s.name||`Imported ${s.seed}`).slice(0,28);
+      s.playT=s.playT||0;
+      if(!s.props && (s.deadProps||s.looted||s.regrow)){
+        // legacy single-save pasted in: convert on load; store as-is and let applyWorldSave handle it
+      }
+      if(s.v!==SAVE_VERSION) s.v=SAVE_VERSION;
+      localStorage.setItem(worldKey(nid), JSON.stringify(s));
+      const idx=getIndex();
+      idx.profiles.unshift({id:nid,name:s.name,seed:s.seed,day:s.day||1,playT:s.playT,updatedAt:Date.now()});
+      idx.activeId=nid; setIndex(idx);
+      refreshProfileList();
+      toast(`⤒ Imported <b>${escapeHtml(s.name)}</b> — press Play`,'good',3000);
+    }catch(e){ console.error(e); toast('Import failed — not a valid world file','bad',3000); }
+  };
+  rd.readAsText(file);
+}
+// crafting search wiring (input lives in index.html craft panel)
+if($('craftSearch')) $('craftSearch').addEventListener('input',e=>{ craftQuery=e.target.value||''; refreshCraft(); });
+
 requestAnimationFrame(frame);
-window.FH={G,world,startGame,give,count,take,refreshBuild,refreshCraft,refreshInv,spawnCreature,startDefense,hurtPlayer};
+window.FH={G,world,startGame,loadProfile,give,count,take,refreshBuild,refreshCraft,refreshCodex,refreshInv,spawnCreature,startDefense,hurtPlayer,exportProfile,importProfileFile,sortInv,stackInv,depositMatching,craftItem,maxCraftable,itemSource,itemUses};
 
 </script>
-
-</body>
-</html>
