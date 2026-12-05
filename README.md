@@ -33,6 +33,14 @@ Each game is a separate HTML file containing its own gameplay code, interface an
 3. Keep the filename and link consistent, and verify the game loads directly and from the launcher.
 4. Commit to `main`. GitHub Pages publishes from the root of this branch automatically.
 
+## Arcade browsing and game information
+
+- Sort by catalogue order, title, update date or last played. Compact view and sorting preferences are stored locally in the browser.
+- The last-played date records launches through the arcade (including embedded play), not verified gameplay duration or direct visits outside the launcher.
+- Each game entry in `GAMES` supports `updatedAt` (ISO 8601 date/time of its most recent game-file update), `summary` (expanded overview) and `contents` (array of feature bullet strings, empty until authored). The Info dialog hides its contents section when the array is empty.
+- On adding or replacing a game export, update that game's `updatedAt` to the actual export/update date; do not change other games' dates when editing the launcher. The Recently updated badge expires seven days after that timestamp. Current dates were initialized from repository game-file commit history.
+- Keep existing IDs, paths, development metadata and browser storage keys stable.
+
 ## Adding another section
 
 Create a standalone page (or a dedicated subfolder for a larger application), then link to it from the homepage's `.sections` grid. Include a Home link using the correct relative path. Do not put non-game tools in the arcade catalogue. Keep all existing game URLs and storage keys stable.
