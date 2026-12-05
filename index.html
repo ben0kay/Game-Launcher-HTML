@@ -4,137 +4,56 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
-<title>Ben's Arcade | Game Launcher</title>
+<title>Ben's Homepage</title>
 <style>
 :root{--bg:#0a0e18;--panel:#131c2b;--line:#29374b;--text:#eef3fc;--muted:#a6b4ca;--accent:#9ce9d4}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% 0,#202e46,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,a{font:inherit}button{cursor:pointer}a{color:inherit}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}[hidden]{display:none!important}
-.shell{max-width:1150px;margin:auto;padding:0 clamp(18px,5vw,58px) 36px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px 0;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.05em}.mark{width:39px;height:39px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(140deg,#9ce9d4,#7897f0);color:#10212c;font-size:21px}.small{font-size:12px;color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;color:var(--accent)}.hero{margin:30px 0 34px;padding:clamp(25px,5vw,51px);border:1px solid #34465f;border-radius:22px;background:linear-gradient(110deg,#18283b,#20334a 70%,#293d56);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;inset:0 0 0 65%;background:repeating-linear-gradient(135deg,transparent 0 24px,#9ce9d414 25px 26px,transparent 27px 52px);mask-image:linear-gradient(90deg,transparent,#000);pointer-events:none}h1{font-size:clamp(38px,6vw,67px);letter-spacing:-.045em;line-height:1.05;margin:12px 0}p{margin:0;color:var(--muted)}.hero p{max-width:510px}.stats{margin-top:22px;color:#c5d6e7;font-size:13px}.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}h2{font-size:23px;margin:0}.controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:13px}.search{flex:1;min-width:180px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px 14px}.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.chip{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 15px}.chip[aria-pressed="true"]{background:#233d43;color:#dcfff4;border-color:#639b94}.chip:hover{color:white}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:20px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .18s,border-color .18s}.card:hover{transform:translateY(-3px);border-color:#63758a}.cover{position:relative;height:205px;overflow:hidden;display:grid;place-items:center;isolation:isolate}.cover svg{position:absolute;width:100%;height:100%;inset:0}.cover.space{background:radial-gradient(ellipse at 55% 30%,#25376e,#100f2b 55%,#050914)}.cover.word{background:radial-gradient(ellipse at 50% 20%,#7253a3,#292050 55%,#141a38)}.cover.battle{background:#172b30}.cover.castle,.cover.mech,.cover.fortress,.cover.planet,.cover.stellar{background:#172637}.cover.generic{background:linear-gradient(145deg,#263d54,#15202f)}.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.fav{position:absolute;top:11px;right:11px;z-index:2;background:#0a1426e8;border:1px solid #ffffff30;border-radius:10px;width:41px;height:41px;color:#ffdc83;font-size:23px}.fav:hover{background:#28334b}.body{padding:20px;display:flex;flex-direction:column;gap:8px;flex:1}.tag{color:var(--accent);text-transform:uppercase;letter-spacing:.12em;font-weight:800;font-size:10px}.body h3{font-size:22px;line-height:1.25;margin:0;overflow-wrap:anywhere}.body p{font-size:14px;flex:1;overflow-wrap:anywhere}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;border:1px solid #3a4c64;background:#202d41;color:var(--text);font-weight:650;border-radius:10px;padding:10px 14px}.btn:hover{background:#314561}.play{flex:1;background:var(--accent);color:#0e2728;border-color:var(--accent)}.play:hover{background:#c0f6e8}.empty{border:1px dashed #40536c;border-radius:16px;padding:34px;text-align:center}.foot{margin-top:35px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:12px}.player{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:#070b13;min-height:0}.playerbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}.playerbar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.player-actions{display:flex;gap:8px;flex-wrap:wrap}.player iframe{flex:1;min-height:0;width:100%;border:0;background:#070b13}.hint{padding:6px 15px;font-size:12px;color:var(--muted);background:#101827}.player:fullscreen{width:100%;height:100%}.game-icon{font-size:65px}@media(max-width:600px){.top,.playerbar{flex-wrap:wrap}.hero{margin:22px 0}.cover{height:185px}.playerbar .btn{padding:7px 10px}.playerbar strong{width:100%}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% 0,#202e46,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit;text-decoration:none}a:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+.shell{max-width:1150px;margin:auto;padding:0 clamp(18px,5vw,58px) 36px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:24px 0;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.05em}
+.mark{width:39px;height:39px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(140deg,#9ce9d4,#7897f0);color:#10212c;font-size:21px}
+.small{font-size:12px;color:var(--muted)}
+nav{display:flex;align-items:center;gap:8px}
+nav a{padding:8px 14px;border:1px solid transparent;border-radius:9px;color:var(--muted);font-weight:650}
+nav a:hover,nav a[aria-current]{color:var(--text);background:#202d41;border-color:var(--line)}
+.hero{margin:30px 0 34px;padding:clamp(25px,5vw,51px);border:1px solid #34465f;border-radius:22px;background:linear-gradient(110deg,#18283b,#20334a 70%,#293d56);position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;inset:0 0 0 65%;background:repeating-linear-gradient(135deg,transparent 0 24px,#9ce9d414 25px 26px,transparent 27px 52px);mask-image:linear-gradient(90deg,transparent,#000);pointer-events:none}
+.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;color:var(--accent)}
+h1{font-size:clamp(38px,6vw,67px);letter-spacing:-.045em;line-height:1.05;margin:12px 0}
+h2{font-size:23px;margin:0 0 16px}h3{font-size:25px;margin:6px 0}
+p{margin:0;color:var(--muted)}.hero p{max-width:550px}
+.sections{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
+.tile{display:flex;align-items:center;gap:24px;padding:clamp(20px,4vw,32px);min-height:190px;background:linear-gradient(135deg,#172a3b,var(--panel));border:1px solid var(--line);border-radius:16px;transition:transform .18s,border-color .18s}
+.tile:hover{transform:translateY(-3px);border-color:var(--accent)}
+.tile-icon{display:grid;place-items:center;flex:0 0 80px;height:80px;background:#203d49;border:1px solid #406971;border-radius:16px;color:var(--accent)}
+.tile-icon svg{width:50px;height:50px}
+.tile-copy{flex:1;min-width:0}.cta{display:inline-flex;align-items:center;gap:8px;color:#0e2728;background:var(--accent);font-weight:750;border-radius:9px;padding:9px 15px;margin-top:16px}
+.foot{margin-top:35px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:12px}
+@media(max-width:480px){.tile{align-items:flex-start;gap:14px}.tile-icon{flex-basis:54px;height:54px}.tile-icon svg{width:34px;height:34px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<main class="shell" id="library">
-<header class="top"><div class="brand"><span class="mark" aria-hidden="true">✦</span><div>BEN'S ARCADE<div class="small" style="font-weight:400;letter-spacing:0">Personal game collection</div></div></div><span class="small">LIBRARY / 01</span></header>
-<section class="hero"><div class="eyebrow">The game collection</div><h1>Choose your adventure.</h1><p>A growing collection of browser games. From fast-paced action to classic word puzzles, pick a game and jump straight in.</p><div class="stats" id="stats"></div></section>
-<div class="heading"><h2>All games</h2><span class="small" id="count" aria-live="polite"></span></div>
-<div class="controls"><input class="search" id="search" type="search" placeholder="Search games..." aria-label="Search games"></div>
-<div class="filters" id="filters" aria-label="Filter games"></div>
-<div class="grid" id="grid"></div>
-<div class="empty" id="empty" hidden><strong>No matching games</strong><p>Try a different search or category.</p><button class="btn" id="reset" style="margin-top:15px">Clear filters</button></div>
-<noscript><p>JavaScript is required for the library. Open the games directly:</p><p><a href="games/demonstar-offline.html">Ben's DemonStar</a> · <a href="games/bens-word-mojo-gold-offline.html">Ben's Word Mojo Gold</a> · <a href="games/nexus-command-offline.html">Nexus Command</a> · <a href="games/castle-wars-kingdoms-rise.html">Castle Wars: Kingdoms Rise</a> · <a href="games/dark-signal-rogue-sector-offline.html">Dark Signal: Rogue Sector</a> · <a href="games/neon-bastion-offline.html">Neon Bastion</a> · <a href="games/planetfall-offline.html">Planetfall</a> · <a href="games/stellar-bastion-offline.html">Stellar Bastion</a></p></noscript>
-<footer class="foot"><span>BEN'S ARCADE • Game launcher v1.1</span><span>Play locally or host online · Play opens each game in its own tab</span></footer>
-</main>
-<section class="player" id="player" aria-label="Game player" hidden>
-<div class="playerbar"><button class="btn" id="back">← Library</button><strong id="playing"></strong><div class="player-actions"><a class="btn" id="direct" target="_blank" rel="noopener">Open separately ↗</a><button class="btn" id="fullscreen">Fullscreen</button></div></div>
-<div class="hint" id="hint">If the game does not load or save correctly inside the launcher, use Open separately. Returning to the library closes the active game.</div>
-<iframe id="frame" title="Game" allow="fullscreen; autoplay" allowfullscreen></iframe>
+<div class="shell">
+<header class="top">
+<a class="brand" href="index.html"><span class="mark" aria-hidden="true">✦</span><span>BEN'S HOMEPAGE</span></a>
+<nav aria-label="Main navigation"><a href="index.html" aria-current="page">Home</a><a href="arcade.html">Games</a></nav>
+</header>
+<main>
+<section class="hero"><div class="eyebrow">Personal hub</div><h1>Welcome to Ben's Homepage.</h1><p>A place for browser games, useful applications and personal projects.</p></section>
+<section aria-labelledby="sections-title"><h2 id="sections-title">Explore</h2>
+<div class="sections">
+<!-- Add new application or tool links as additional tiles here. -->
+<a class="tile" href="arcade.html">
+<span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 19h24c7 0 11 5 13 12l4 14c2 8-6 12-12 6l-9-9H24l-9 9C9 57 1 53 3 45l4-14c2-7 6-12 13-12Z"/><path d="M17 32h14M24 25v14"/><circle cx="45" cy="29" r="2" fill="currentColor"/><circle cx="51" cy="36" r="2" fill="currentColor"/></svg></span>
+<div class="tile-copy"><div class="eyebrow">Browser games</div><h3>Ben's Arcade</h3><p>Browse the game library, discover new adventures and play directly in your browser.</p><span class="cta">Open Games <span aria-hidden="true">→</span></span></div>
+</a>
+</div>
 </section>
-<script>
-"use strict";
-// Add future games here. Keep IDs unique and use games/ paths relative to index.html.
-// Optional: set cover to a relative screenshot path; otherwise the theme artwork is used.
-const GAMES = [
-  {
-    "id": "neonstar",
-    "title": "Ben's DemonStar",
-    "category": "Action",
-    "description": "A neon arcade space shooter with missions, bosses and permanent hangar upgrades.",
-    "file": "games/demonstar-offline.html",
-    "theme": "space"
-  },
-  {
-    "id": "word-modo",
-    "title": "Ben's Word Mojo Gold",
-    "category": "Puzzle",
-    "description": "Build crosswords, chase target scores and crack bonus anagrams.",
-    "file": "games/bens-word-mojo-gold-offline.html",
-    "theme": "word"
-  },
-  {
-    "id": "nexus-command",
-    "title": "Nexus Command",
-    "category": "Strategy",
-    "description": "Deploy sci-fi armies and watch massive real-time battles unfold. Campaign missions, unit unlocks and sandbox battles.",
-    "file": "games/nexus-command-offline.html",
-    "theme": "battle"
-  },
-  {
-    "id": "castle-wars",
-    "title": "Castle Wars: Kingdoms Rise",
-    "category": "Strategy",
-    "description": "Build your kingdom, manage resources and play powerful cards to defeat a rival castle.",
-    "file": "games/castle-wars-kingdoms-rise.html",
-    "theme": "castle"
-  },
-  {
-    "id": "dark-signal",
-    "title": "Dark Signal: Rogue Sector",
-    "category": "Action",
-    "description": "Pilot a combat mech across mysterious forest worlds. This export may require a fresh offline build.",
-    "file": "games/dark-signal-rogue-sector-offline.html",
-    "theme": "mech"
-  },
-  {
-    "id": "neon-bastion",
-    "title": "Neon Bastion",
-    "category": "Strategy",
-    "description": "Build an industrial fortress, connect power and resources, and defend your CPU core against waves.",
-    "file": "games/neon-bastion-offline.html",
-    "theme": "fortress"
-  },
-  {
-    "id": "planetfall",
-    "title": "Planetfall",
-    "category": "Strategy",
-    "description": "Command Terran forces against the Hive in large sci-fi invasion auto-battles across alien worlds.",
-    "file": "games/planetfall-offline.html",
-    "theme": "planet"
-  },
-  {
-    "id": "stellar-bastion",
-    "title": "Stellar Bastion",
-    "category": "Strategy",
-    "description": "Defend a space core with specialized towers, upgrades and tactical defenses against hostile fleets.",
-    "file": "games/stellar-bastion-offline.html",
-    "theme": "stellar"
-  }
-];
-const ART = {
-castle: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="480" height="240" fill="#34283e"/><circle cx="345" cy="55" r="34" fill="#d8b574" opacity=".8"/><path d="M0 160L75 108 152 167 250 117 350 155 480 112V240H0Z" fill="#514457"/><path d="M0 200Q120 160 240 200T480 190V240H0Z" fill="#242d37"/><g fill="#ac9174" stroke="#e8c89a" stroke-width="2"><path d="M136 181V92H150V78H165V92H180V78H195V92H207V181Z"/><path d="M273 181V92H287V78H302V92H317V78H332V92H344V181Z"/><path d="M202 181V119H218V108H235V119H250V108H267V119H279V181Z"/><path d="M224 181V156Q240 135 256 156V181Z" fill="#3e3242"/></g><path d="M171 78V42L207 52 171 64M309 78V42L345 52 309 64" fill="#e88f69" stroke="#eac08e" stroke-width="2"/></svg>',
-mech: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="480" height="240" fill="#14282b"/><circle cx="365" cy="65" r="55" fill="#79a68e" opacity=".24"/><g fill="#243f39"><path d="M0 190L45 70 90 190Z M70 190L130 45 190 190Z M315 190L365 70 415 190Z M380 190L440 40 480 190Z"/></g><path d="M0 185Q240 158 480 185V240H0Z" fill="#101d24"/><g fill="#576f78" stroke="#a7d9dc" stroke-width="2"><path d="M193 93L212 69H270L288 93 275 143H207Z"/><path d="M213 143L235 143 225 193 202 193Z M247 143H270L280 193H257Z"/><rect x="171" y="99" width="24" height="52" rx="6"/><rect x="285" y="92" width="21" height="48" rx="5"/><rect x="282" y="126" width="56" height="13" rx="4"/></g><path d="M222 86H261L254 104H229Z" fill="#7df9ff"/><path d="M338 132H397" stroke="#ff758d" stroke-width="3"/><circle cx="240" cy="122" r="7" fill="#b5ffdb"/></svg>',
-fortress: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="480" height="240" fill="#101f32"/><g stroke="#4f7f93" opacity=".25"><path d="M0 0V240"/><path d="M24 0V240"/><path d="M48 0V240"/><path d="M72 0V240"/><path d="M96 0V240"/><path d="M120 0V240"/><path d="M144 0V240"/><path d="M168 0V240"/><path d="M192 0V240"/><path d="M216 0V240"/><path d="M240 0V240"/><path d="M264 0V240"/><path d="M288 0V240"/><path d="M312 0V240"/><path d="M336 0V240"/><path d="M360 0V240"/><path d="M384 0V240"/><path d="M408 0V240"/><path d="M432 0V240"/><path d="M456 0V240"/><path d="M0 0H480"/><path d="M0 24H480"/><path d="M0 48H480"/><path d="M0 72H480"/><path d="M0 96H480"/><path d="M0 120H480"/><path d="M0 144H480"/><path d="M0 168H480"/><path d="M0 192H480"/><path d="M0 216H480"/></g><g fill="none" stroke="#39d8ec" stroke-width="2"><path d="M240 120H140V68H84 M240 120H340V68H396 M240 120V185H140 M240 185H340"/></g><g fill="#253d53" stroke="#7beeff" stroke-width="2"><rect x="212" y="92" width="56" height="56" rx="7"/><rect x="115" y="44" width="50" height="48" rx="4"/><rect x="315" y="44" width="50" height="48" rx="4"/><rect x="113" y="163" width="54" height="44" rx="4"/><rect x="313" y="163" width="54" height="44" rx="4"/></g><circle cx="240" cy="120" r="18" fill="#40d9ea" opacity=".7"/><g fill="#f0c66c" stroke="#fff1a7"><circle cx="84" cy="68" r="12"/><circle cx="396" cy="68" r="12"/></g><g fill="#e26a8a"><path d="M36 135l8 7-8 7-8-7z"/><path d="M60 145l8 7-8 7-8-7z"/><path d="M414 155l8 7-8 7-8-7z"/><path d="M440 165l8 7-8 7-8-7z"/></g></svg>',
-planet: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="480" height="240" fill="#221b31"/><circle cx="240" cy="145" r="112" fill="#6a3c58" stroke="#b5798c" stroke-width="2"/><path d="M146 132L183 86 225 96 240 129 208 154 171 149Z M263 164L285 119 330 114 348 151 317 196 275 184Z" fill="#956b79" opacity=".55"/><g fill="#6bd7ff" stroke="#caf3ff"><path d="M60 42l12 6-12 6 3-6z"/><path d="M86 42l12 6-12 6 3-6z"/><path d="M112 42l12 6-12 6 3-6z"/><path d="M60 64l12 6-12 6 3-6z"/><path d="M86 64l12 6-12 6 3-6z"/><path d="M112 64l12 6-12 6 3-6z"/><path d="M60 86l12 6-12 6 3-6z"/><path d="M86 86l12 6-12 6 3-6z"/></g><g fill="#fa8ea8" stroke="#ffb6c7"><path d="M340 42l-9 7 9 7-3-7z"/><path d="M364 42l-9 7 9 7-3-7z"/><path d="M388 42l-9 7 9 7-3-7z"/><path d="M412 42l-9 7 9 7-3-7z"/><path d="M340 68l-9 7 9 7-3-7z"/><path d="M364 68l-9 7 9 7-3-7z"/><path d="M388 68l-9 7 9 7-3-7z"/><path d="M412 68l-9 7 9 7-3-7z"/><path d="M340 94l-9 7 9 7-3-7z"/><path d="M364 94l-9 7 9 7-3-7z"/><path d="M388 94l-9 7 9 7-3-7z"/><path d="M412 94l-9 7 9 7-3-7z"/><path d="M340 120l-9 7 9 7-3-7z"/><path d="M364 120l-9 7 9 7-3-7z"/><path d="M388 120l-9 7 9 7-3-7z"/></g><path d="M118 111L183 142M354 105L289 140" stroke="#b0eaff" stroke-width="2" stroke-dasharray="8 8"/></svg>',
-stellar: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="480" height="240" fill="#111b35"/><g fill="#b8d6ff" opacity=".7"><circle cx="11" cy="7" r="1.8"/><circle cx="82" cy="50" r="0.8"/><circle cx="153" cy="93" r="0.8"/><circle cx="224" cy="136" r="0.8"/><circle cx="295" cy="179" r="1.8"/><circle cx="366" cy="222" r="0.8"/><circle cx="437" cy="25" r="0.8"/><circle cx="28" cy="68" r="0.8"/><circle cx="99" cy="111" r="1.8"/><circle cx="170" cy="154" r="0.8"/><circle cx="241" cy="197" r="0.8"/><circle cx="312" cy="0" r="0.8"/><circle cx="383" cy="43" r="1.8"/><circle cx="454" cy="86" r="0.8"/><circle cx="45" cy="129" r="0.8"/><circle cx="116" cy="172" r="0.8"/><circle cx="187" cy="215" r="1.8"/><circle cx="258" cy="18" r="0.8"/><circle cx="329" cy="61" r="0.8"/><circle cx="400" cy="104" r="0.8"/><circle cx="471" cy="147" r="1.8"/><circle cx="62" cy="190" r="0.8"/><circle cx="133" cy="233" r="0.8"/><circle cx="204" cy="36" r="0.8"/><circle cx="275" cy="79" r="1.8"/><circle cx="346" cy="122" r="0.8"/><circle cx="417" cy="165" r="0.8"/><circle cx="8" cy="208" r="0.8"/><circle cx="79" cy="11" r="1.8"/><circle cx="150" cy="54" r="0.8"/><circle cx="221" cy="97" r="0.8"/><circle cx="292" cy="140" r="0.8"/><circle cx="363" cy="183" r="1.8"/><circle cx="434" cy="226" r="0.8"/><circle cx="25" cy="29" r="0.8"/></g><path d="M0 120H100L162 75 240 120 318 165H480" fill="none" stroke="#6087b9" stroke-width="25" opacity=".25"/><g fill="#2c4b72" stroke="#90eaff" stroke-width="2"><rect x="85" y="60" width="30" height="30" rx="4"/><path d="M100 75l-18 -18" stroke-width="5"/><rect x="147" y="115" width="30" height="30" rx="4"/><path d="M162 130l-18 -18" stroke-width="5"/><rect x="225" y="51" width="30" height="30" rx="4"/><path d="M240 66l-18 -18" stroke-width="5"/><rect x="303" y="95" width="30" height="30" rx="4"/><path d="M318 110l-18 -18" stroke-width="5"/><rect x="370" y="150" width="30" height="30" rx="4"/><path d="M385 165l-18 -18" stroke-width="5"/></g><g transform="translate(240 175)"><path d="M0-29L25-14V14L0 29-25 14V-14Z" fill="#396590" stroke="#b6f5ff" stroke-width="3"/><circle r="13" fill="#7cecff"/></g><path d="M240 66L205 35M318 110L380 75M100 75L43 108" stroke="#f28bf6" stroke-width="3"/></svg>',
-
-battle: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="battleground" x2="0" y2="1"><stop stop-color="#263c40"/><stop offset="1" stop-color="#101d24"/></linearGradient><pattern id="battlegrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#77b7bd" stroke-opacity=".12"/></pattern><g id="bunit"><rect x="-9" y="-6" width="18" height="12" rx="3" fill="currentColor" opacity=".8" stroke="#dcf7ff" stroke-width=".6"/><rect x="-5" y="-4" width="10" height="8" rx="2" fill="#172c3a"/><path d="M0 0H13" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></g></defs><rect width="480" height="240" fill="url(#battleground)"/><rect width="480" height="240" fill="url(#battlegrid)"/><path d="M0 190Q90 130 160 174T290 140T480 55" stroke="#536f65" stroke-width="46" opacity=".45" fill="none"/><path d="M0 190Q90 130 160 174T290 140T480 55" stroke="#81937a" stroke-width="2" stroke-dasharray="9 9" opacity=".5" fill="none"/><g fill="#3f5752" stroke="#829487" opacity=".8"><path d="M42 28l32-12 34 26-21 24-40-5z"/><path d="M325 170l34-20 45 14 8 35-49 16-31-12z"/><path d="M177 6l22 8 10 27-40 6-12-24z"/></g><g color="#46c9f5"><use href="#bunit" transform="translate(83 96)"/><use href="#bunit" transform="translate(83 125)"/><use href="#bunit" transform="translate(83 154)"/><use href="#bunit" transform="translate(116 82)"/><use href="#bunit" transform="translate(116 112)"/><use href="#bunit" transform="translate(116 142)"/><use href="#bunit" transform="translate(116 172)"/><use href="#bunit" transform="translate(150 96)"/><use href="#bunit" transform="translate(150 126)"/><use href="#bunit" transform="translate(150 156)"/><use href="#bunit" transform="translate(182 111)"/><use href="#bunit" transform="translate(182 141)"/><path d="M48 110l-18 10v25l18 10 18-10v-25z" fill="#174a6c" stroke="#7be0ff" stroke-width="2"/></g><g color="#f36c70"><use href="#bunit" transform="translate(392 75) rotate(180)"/><use href="#bunit" transform="translate(392 105) rotate(180)"/><use href="#bunit" transform="translate(392 135) rotate(180)"/><use href="#bunit" transform="translate(392 165) rotate(180)"/><use href="#bunit" transform="translate(358 90) rotate(180)"/><use href="#bunit" transform="translate(358 120) rotate(180)"/><use href="#bunit" transform="translate(358 150) rotate(180)"/><use href="#bunit" transform="translate(324 76) rotate(180)"/><use href="#bunit" transform="translate(324 106) rotate(180)"/><use href="#bunit" transform="translate(324 136) rotate(180)"/><use href="#bunit" transform="translate(292 92) rotate(180)"/><use href="#bunit" transform="translate(292 122) rotate(180)"/><path d="M433 110l-18 10v25l18 10 18-10v-25z" fill="#793c43" stroke="#ffa6a6" stroke-width="2"/></g><g stroke-linecap="round" stroke-width="2"><path d="M199 111l36-8M196 140l30-5M161 155l57-11" stroke="#82eaff"/><path d="M279 92l-31 12M280 123l-27 6M311 138l-40 15" stroke="#ffad8c"/></g><g transform="translate(242 119)" fill="#ffdb8d"><path d="M0-19l4 13 13-5-8 12 13 5-15 2 1 14-10-12-12 10 4-14-13-6 14-2z" opacity=".8"/><circle r="5" fill="#fff6cf"/></g></svg>',
-space: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="ship" x2="0" y2="1"><stop stop-color="#b4fcff"/><stop offset="1" stop-color="#5171b9"/></linearGradient><radialGradient id="planet"><stop stop-color="#563d93"/><stop offset="1" stop-color="#151731"/></radialGradient></defs><g fill="#a5defa" opacity=".8"><circle cx="35" cy="40" r="1.5"/><circle cx="88" cy="104" r="2"/><circle cx="170" cy="32" r="1.3"/><circle cx="300" cy="46" r="1.6"/><circle cx="410" cy="29" r="2"/><circle cx="449" cy="149" r="1.4"/><circle cx="335" cy="177" r="1.5"/><circle cx="72" cy="204" r="1.5"/><circle cx="190" cy="186" r="1"/></g><circle cx="377" cy="100" r="58" fill="url(#planet)" stroke="#8669b9" stroke-opacity=".4"/><ellipse cx="377" cy="100" rx="83" ry="17" transform="rotate(-23 377 100)" fill="none" stroke="#a58ee4" stroke-opacity=".48" stroke-width="2"/><g stroke="#25e7fd" opacity=".55" stroke-width="2"><path d="M112 150v-38M150 79V54M305 146v-39M319 51V27"/></g><g transform="translate(240 125)"><path d="M-16 42L-8 86L0 53L8 86L16 42" fill="#ef4cff" opacity=".8"/><path d="M-10 42L0 72L10 42" fill="#c4fcff"/><path d="M0-70L19-9L62 34L17 24L0 44L-17 24L-62 34L-19-9Z" fill="url(#ship)" stroke="#c2fcff" stroke-width="2"/><path d="M0-45L10-4L0 8L-10-4Z" fill="#1b315e" stroke="#36efff"/><path d="M-52 29L-35 8M52 29L35 8" stroke="#f65dce" stroke-width="4"/></g></svg>',
-word: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="tile" x2="0" y2="1"><stop stop-color="#fff2b4"/><stop offset=".48" stop-color="#f7cc66"/><stop offset="1" stop-color="#c08a30"/></linearGradient><pattern id="board" width="48" height="48" patternUnits="userSpaceOnUse"><rect x="2" y="2" width="44" height="44" rx="5" fill="#8884d0" fill-opacity=".08" stroke="#bdb1e6" stroke-opacity=".13"/></pattern></defs><rect x="72" y="0" width="336" height="240" fill="url(#board)"/><g fill="#b77dec" opacity=".5"><rect x="122" y="50" width="44" height="44" rx="5"/><rect x="314" y="146" width="44" height="44" rx="5"/></g><g transform="translate(119 98)" font-family="Georgia,serif" font-weight="bold" font-size="28" text-anchor="middle" fill="#33224b"><g><rect x="0" width="46" height="46" rx="6" fill="url(#tile)" stroke="#fff2b4"/><text x="23" y="32">W</text></g><g transform="translate(48 0)"><rect width="46" height="46" rx="6" fill="url(#tile)" stroke="#fff2b4"/><text x="23" y="32">O</text></g><g transform="translate(96 0)"><rect width="46" height="46" rx="6" fill="url(#tile)" stroke="#fff2b4"/><text x="23" y="32">R</text></g><g transform="translate(144 0)"><rect width="46" height="46" rx="6" fill="url(#tile)" stroke="#fff2b4"/><text x="23" y="32">D</text></g><g transform="translate(192 0)"><rect width="46" height="46" rx="6" fill="url(#tile)" stroke="#fff2b4"/><text x="23" y="32">S</text></g><g transform="translate(48 -48)"><rect width="46" height="46" rx="6" fill="url(#tile)" stroke="#fff2b4"/><text x="23" y="32">M</text></g><g transform="translate(48 48)"><rect width="46" height="46" rx="6" fill="url(#tile)" stroke="#fff2b4"/><text x="23" y="32">J</text></g><g transform="translate(48 96)"><rect width="46" height="46" rx="6" fill="url(#tile)" stroke="#fff2b4"/><text x="23" y="32">O</text></g></g></svg>'
-};
-const $=id=>document.getElementById(id);
-let category="All",active=null,lastFocus=null;
-const key="bens-arcade-favourites-v1";
-let favourites=new Set();
-try { const saved=JSON.parse(localStorage.getItem(key)||"[]"); if(Array.isArray(saved)) favourites=new Set(saved.filter(x=>typeof x==="string")); } catch {}
-const categories=["All",...new Set(GAMES.map(g=>g.category)),"Favourites"];
-function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
-function save(){try{localStorage.setItem(key,JSON.stringify([...favourites]));}catch{}}
-function drawFilters(){ $("filters").replaceChildren(...categories.map(c=>{const b=el("button","chip",c==="Favourites"?"★ Favourites":c);b.type="button";b.setAttribute("aria-pressed",String(c===category));b.addEventListener("click",()=>{category=c;render();});return b;}));}
-function makeCard(g){
- const card=el("article","card"), cover=el("div","cover "+(ART[g.theme]?g.theme:"generic"));
- if(ART[g.theme])cover.innerHTML=ART[g.theme];else cover.append(el("span","game-icon","✦"));
- if(g.cover){const img=el("img");img.src=g.cover;img.alt="";img.loading="lazy";img.addEventListener("error",()=>img.remove());cover.append(img);}
- const fav=el("button","fav",favourites.has(g.id)?"★":"☆");fav.type="button";fav.setAttribute("aria-label","Favourite "+g.title);fav.setAttribute("aria-pressed",String(favourites.has(g.id)));fav.title="Toggle favourite";
- fav.addEventListener("click",()=>{if(favourites.has(g.id))favourites.delete(g.id);else favourites.add(g.id);save();if(category==="Favourites")render();else{fav.textContent=favourites.has(g.id)?"★":"☆";fav.setAttribute("aria-pressed",String(favourites.has(g.id)));}});
- cover.append(fav);const body=el("div","body"),actions=el("div","actions");
- const play=el("a","btn play","▶ Play game");play.href=g.file;play.target="_blank";play.rel="noopener";
- const direct=el("button","btn","Embed");direct.type="button";direct.title="Play inside the launcher (optional)";direct.setAttribute("aria-label","Embed "+g.title);direct.addEventListener("click",()=>openGame(g,direct));
- actions.append(play,direct);body.append(el("span","tag",g.category),el("h3","",g.title),el("p","",g.description),actions);card.append(cover,body);return card;
-}
-function render(){drawFilters();const q=$("search").value.trim().toLowerCase();const shown=GAMES.filter(g=>(category==="All"||category===g.category||(category==="Favourites"&&favourites.has(g.id)))&&[g.title,g.category,g.description].join(" ").toLowerCase().includes(q));$("grid").replaceChildren(...shown.map(makeCard));$("empty").hidden=shown.length>0;$("count").textContent=shown.length+" of "+GAMES.length+" games";$("stats").textContent=GAMES.length+" games · "+new Set(GAMES.map(g=>g.category)).size+" categories · No installation needed";}
-function openGame(g,trigger){active=g;lastFocus=trigger;$("playing").textContent=g.title;$("direct").href=g.file;$("frame").title=g.title;$("library").hidden=true;$("player").hidden=false;$("frame").src=g.file;$("back").focus();}
-function closeGame(){if(!active)return;if(document.fullscreenElement=== $("player")&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});$("frame").removeAttribute("src");$("player").hidden=true;$("library").hidden=false;active=null;if(lastFocus&&lastFocus.isConnected)lastFocus.focus();}
-$("search").addEventListener("input",render);$("reset").addEventListener("click",()=>{category="All";$("search").value="";render();$("search").focus();});$("back").addEventListener("click",closeGame);
-const full=$("fullscreen");full.hidden=!$("player").requestFullscreen;
-full.addEventListener("click",async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();}else{await $("player").requestFullscreen();}}catch{$("hint").textContent="Fullscreen is not available here. Try opening the game separately.";}});document.addEventListener("fullscreenchange",()=>{full.textContent=document.fullscreenElement?"Exit fullscreen":"Fullscreen";});render();
-</script>
+</main>
+<footer class="foot"><span>BEN'S HOMEPAGE</span><span>Games, applications &amp; projects</span></footer>
+</div>
 </body>
 </html>
