@@ -37,6 +37,8 @@ Follow the complete [game-integration standard in AGENTS.md](AGENTS.md). Every n
 
 ## Arcade browsing and game information
 
+- Cinematic cover artwork can be stored in `assets/covers/` as optimized local WebP images and registered using a game's optional `cover` field. Starfall Frontier uses generated cinematic key art; the original SVG remains its fallback.
+
 - Sort by catalogue order, title, update date or last played. Compact view and sorting preferences are stored locally in the browser.
 - The last-played date records launches through the arcade (including embedded play), not verified gameplay duration or direct visits outside the launcher.
 - Each game entry in `GAMES` supports `updatedAt` (ISO 8601 date/time of its most recent game-file update), `summary` (expanded overview) and `contents` (array of feature bullet strings, populated during integration unless explicitly deferred). The Info dialog hides its contents section when the array is empty. For detailed game profiles, prefer grouped entries in `contents` using `{title, items: ["Feature name — Description", ...]}`; plain strings remain supported. Feature names preceding an em dash are rendered in bold above their descriptions. Optional `infoStats` entries use `{value: "109", label: "Cards"}` for a quick overview above the sections. Castle Wars and Stellar Forge are the reference examples.
