@@ -24,6 +24,10 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 | `games/fractured-horizons-offline.html` | **Fractured Horizons** — Survive an alien crash, gather materials, craft and build, then repair a distress beacon to call for rescue. |
 | `games/stellar-forge-offline.html` | **Stellar Forge** — Manage a persistent idle space empire, expand across worlds, refine materials, run science expeditions and oversee fleets and colonies. |
 
+| `games/rts-movement-lab.html` | **RTS Movement Lab** — Test real C# army movement algorithms with deterministic scenarios, live diagnostics and comparative benchmarks. |
+| `games/terra-ascendant-offline.html` | **Terra Ascendant** — Guide humanity from Earth into the orbital era, balancing industry, resources, society and scientific progress. |
+| `games/snooker-club-offline.html` | **Snooker Club** — Play local two-player snooker or solo practice drills with 2D and 3D views, fine aiming and cue-ball spin. |
+
 Each game is a separate HTML file containing its own gameplay code, interface and assets as exported or adapted for offline use. The launcher links to these files; it does not contain the games themselves.
 
 ## Adding a game
@@ -64,6 +68,8 @@ Create a standalone page (or a dedicated subfolder for a larger application), th
 - Embervale: the uploaded offline copy contained only the normalize stylesheet and embedded the complete UI code inside inert editor metadata. Restored the actual game stylesheet, embedded the title art as a data URL, recovered the UI startup script and made its download action point to the already-standalone file. The embedded gameplay modules are otherwise unchanged.
 - Fractured Horizons: wrapped the standalone style, DOM and script in proper HTML/head/body elements with a title, charset and viewport; its gameplay script was left intact.
 - Stellar Forge: added its existing standalone HTML export to the Arcade catalogue. The export contains its own interface and bundled gameplay scripts. Google Fonts are optional and have local font fallbacks; gameplay code was not modified.
+
+- RTS Movement Lab, Terra Ascendant and Snooker Club: registered their uploaded HTML exports and owner-provided Perchance edit links (no passwords supplied). HTML structure inspected; browser runtime and offline behavior remain unverified. The Movement Lab export references an external runtime loader and may require network access.
 
 ## Verification
 
