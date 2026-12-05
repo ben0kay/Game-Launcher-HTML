@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terra Ascendant — offline copy</title>
+<!-- Terra Ascendant offline bundle, built 2026-12-05. Single file: no internet needed. -->
+<style>
+/* Terra Ascendant — mission-control theme */
+:root{
+  --bg0:#04070f; --bg1:#0a1222; --pane:rgba(13,24,42,.82); --pane2:rgba(20,34,58,.9);
+  --line:rgba(110,190,255,.16); --cyan:#5fdcff; --cyan2:#2aa8dd; --teal:#4ef0c0;
+  --gold:#ffd27a; --bad:#ff6b7a; --warn:#ffb84d; --good:#52e6a0;
+  --tx:#dceaff; --mut:#8aa3c2; --mono:ui-monospace,"Cascadia Code","JetBrains Mono",Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; color:var(--tx); text-align:left;
+  font-family:"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:
+    radial-gradient(1200px 700px at 20% -10%, rgba(50,120,255,.18), transparent 60%),
+    radial-gradient(900px 600px at 90% 10%, rgba(0,220,200,.10), transparent 60%),
+    radial-gradient(1400px 900px at 50% 120%, rgba(90,40,180,.14), transparent 60%),
+    linear-gradient(180deg,var(--bg1),var(--bg0));
+  min-height:100vh; overflow-x:hidden;
+}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(rgba(140,200,255,.14) 1px, transparent 1px);background-size:26px 26px;}
+a{color:var(--cyan)}
+#app{max-width:1560px;margin:0 auto;padding:10px 12px 40px}
+/* header */
+header{display:flex;align-items:center;gap:12px;padding:8px 4px}
+.logo{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:26px;
+  background:linear-gradient(135deg,#12325e,#0a1a33);border:1px solid var(--line);box-shadow:0 0 24px rgba(80,180,255,.35)}
+header h1{font-size:20px;margin:0;letter-spacing:.14em;font-weight:800}
+header h1 small{display:block;font-size:11px;letter-spacing:.28em;color:var(--cyan);font-weight:600}
+.hdr-right{margin-left:auto;display:flex;gap:8px;align-items:center}
+/* ticker */
+#ticker{display:flex;gap:8px;overflow-x:auto;padding:8px 10px;background:var(--pane);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(8px);scrollbar-width:thin}
+.tick{white-space:nowrap;font-family:var(--mono);font-size:12px;padding:5px 10px;border:1px solid var(--line);border-radius:20px;background:rgba(10,25,45,.6)}
+.tick b{color:var(--cyan)} .tick i{font-style:normal;margin-left:6px;font-size:11px}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+.tick-year{white-space:nowrap;font-family:var(--mono);font-size:12px;color:var(--gold);padding:5px 10px;border:1px solid rgba(255,210,122,.35);border-radius:20px;background:rgba(60,40,5,.4)}
+/* layout */
+#layout{display:grid;grid-template-columns:340px 1fr 84px;gap:12px;margin-top:12px;align-items:start}
+@media(max-width:1080px){#layout{grid-template-columns:300px 1fr 72px}}
+@media(max-width:860px){
+  #layout{grid-template-columns:1fr;}
+  #leftCol{order:2} #panelWrap{order:1} #rail{order:3;position:sticky;bottom:8px;flex-direction:row!important;overflow-x:auto;z-index:30}
+  .rail-btn{min-width:64px}
+}
+/* left */
+#leftCol{display:flex;flex-direction:column;gap:12px}
+.pane,.earth-card{background:var(--pane);border:1px solid var(--line);border-radius:16px;padding:14px;backdrop-filter:blur(10px);box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.earth-card{padding:10px}
+#earthCanvas{width:100%;height:300px;display:block;border-radius:12px;background:radial-gradient(circle at 50% 40%, #0b1e3a, #02040a 75%);cursor:grab;border:1px solid var(--line)}
+.earth-ctl{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.bar-row{display:grid;grid-template-columns:110px 1fr 64px;gap:8px;align-items:center;font-size:12px;margin:6px 0}
+.bar{height:10px;background:rgba(255,255,255,.08);border-radius:6px;overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+.bar.big{height:14px}.bar.mini{height:6px;margin-top:4px}
+.fill{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--cyan2),var(--cyan));transition:width .5s}
+.fill.good{background:linear-gradient(90deg,#1f9d63,var(--good))}.fill.warn{background:linear-gradient(90deg,#b97a1a,var(--warn))}
+.fill.bad{background:linear-gradient(90deg,#a11f2e,var(--bad))}
+.bar-row b{font-family:var(--mono);font-size:11px;text-align:right}
+/* center */
+#panel{min-height:560px}
+/* Fixed: keep selector simple for v1 */
+#panelWrap{display:flex;flex-direction:column;gap:12px}
+.grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:12px}
+@media(max-width:1100px){.grid2{grid-template-columns:1fr}}
+h2{font-size:15px;letter-spacing:.08em;margin:2px 0 10px} h2 small{color:var(--mut);font-weight:400}
+h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin:14px 0 8px}
+.muted{color:var(--mut);font-size:12.5px;line-height:1.5}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:640px){.stat-grid{grid-template-columns:repeat(2,1fr)}}
+.stat{background:rgba(10,25,45,.6);border:1px solid var(--line);border-radius:12px;padding:10px}
+.stat small{color:var(--mut);display:block;font-size:11px;letter-spacing:.06em}
+.stat b{font-family:var(--mono);font-size:14px} .stat i{display:block;font-style:normal;font-size:11px;color:var(--mut)}
+.tip{font-family:inherit!important;font-size:11.5px!important;font-weight:400;line-height:1.4}
+.era-track{display:flex;gap:6px;margin:8px 0}
+.era{flex:1;text-align:center;font-size:20px;background:rgba(10,25,45,.6);border:1px solid var(--line);border-radius:10px;padding:6px 2px}
+.era small{display:block;font-size:9.5px;letter-spacing:.04em;color:var(--tx)}
+.era em{display:block;font-style:normal;font-size:9px;color:var(--warn)}
+.era.on{box-shadow:0 0 14px rgba(90,220,255,.25);border-color:rgba(90,220,255,.5)}
+.era.lock{opacity:.55;filter:grayscale(.6)}
+.obj-list{display:flex;flex-direction:column;gap:5px}
+.obj{background:rgba(10,25,45,.55);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:12.5px}
+.obj small{color:var(--mut);margin-left:8px} .obj.done{border-color:rgba(82,230,160,.5);color:var(--good)}
+.alerts{display:flex;flex-direction:column;gap:6px}
+.alert{font-size:12.5px;padding:8px 10px;border-radius:10px;border:1px solid}
+.alert.bad{background:rgba(120,10,20,.35);border-color:rgba(255,107,122,.5)}
+.alert.warn{background:rgba(120,70,5,.3);border-color:rgba(255,184,77,.5)}
+.ok-line{font-size:12.5px;color:var(--good);background:rgba(20,80,50,.3);border:1px solid rgba(82,230,160,.4);padding:8px 10px;border-radius:10px}
+.quick{display:flex;flex-wrap:wrap;gap:6px}
+/* cards */
+.cards{display:flex;flex-direction:column;gap:8px}
+.card{background:rgba(10,25,45,.6);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.card.owned{border-color:rgba(82,230,160,.35)}
+.card.locked{opacity:.75}
+.card-h{display:flex;gap:10px;align-items:center;padding:10px;cursor:pointer}
+.c-ic{font-size:24px;filter:drop-shadow(0 0 6px rgba(90,220,255,.5))}
+.c-tt{flex:1} .c-tt b{font-size:13.5px} .c-tt i{font-style:normal;color:var(--gold);font-family:var(--mono);margin-left:6px}
+.c-tt small{display:block;color:var(--mut);font-size:11.5px}
+.c-act{display:flex;gap:6px}
+.card-b{display:none;padding:0 10px 10px 44px}
+.card.open .card-b,.card .card-b{display:block}
+.io-row{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.io{font-family:var(--mono);font-size:11px;background:rgba(255,255,255,.06);border:1px solid var(--line);padding:2px 7px;border-radius:12px}
+.io.out{border-color:rgba(82,230,160,.4);color:var(--good)} .io.in{border-color:rgba(255,184,77,.35);color:var(--warn)}
+.cost-row{font-size:12px;margin-top:4px}
+.cost{font-family:var(--mono);font-size:11.5px;padding:2px 6px;border-radius:8px;margin-right:4px;border:1px solid}
+.cost.ok{background:rgba(20,80,50,.35);border-color:rgba(82,230,160,.4)}
+.cost.lack{background:rgba(120,10,20,.35);border-color:rgba(255,107,122,.5)}
+.lock{color:var(--warn);font-size:11.5px}
+.flavor{color:var(--mut);font-style:italic;font-size:11.5px;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12px;background:rgba(30,60,100,.5);border:1px solid var(--line);padding:4px 10px;border-radius:16px}
+/* resources */
+.res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:1100px){.res-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.res-grid{grid-template-columns:1fr}}
+.res{display:flex;gap:8px;background:rgba(10,25,45,.55);border:1px solid var(--line);border-radius:10px;padding:8px}
+.r-ic{font-size:22px} .r-tx{flex:1} .r-tx b{font-size:12.5px} .r-tx small{color:var(--mut);font-family:var(--mono);font-size:11px;display:block}
+/* buttons */
+.btn{background:linear-gradient(180deg,#1c4d7e,#12325a);border:1px solid rgba(120,210,255,.45);color:#eaf6ff;border-radius:10px;padding:8px 14px;font-size:13px;cursor:pointer;box-shadow:0 2px 12px rgba(40,140,255,.25);transition:.15s}
+.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 4px 18px rgba(80,200,255,.4)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:5px 10px;font-size:12px}
+.btn.ghost{background:rgba(20,40,70,.5)} .btn.danger{background:linear-gradient(180deg,#7e1c2a,#4a0f18);border-color:rgba(255,107,122,.5)}
+.btn.active{outline:2px solid var(--cyan)}
+.btn.q{display:flex;flex-direction:column;align-items:flex-start;font-size:12px}
+.btn.q small{font-family:var(--mono);opacity:.8}
+.btn-row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+input#resSearch{background:rgba(5,12,24,.8);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:6px 10px;font-size:13px;margin-left:8px}
+/* right rail */
+#rail{display:flex;flex-direction:column;gap:8px;position:sticky;top:10px}
+.rail-btn{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--pane);border:1px solid var(--line);border-radius:14px;padding:10px 4px;cursor:pointer;color:var(--tx);backdrop-filter:blur(8px)}
+.rail-btn:hover{border-color:var(--cyan)}
+.rail-btn.active{background:linear-gradient(180deg,rgba(40,110,180,.7),rgba(15,40,75,.9));border-color:var(--cyan);box-shadow:0 0 16px rgba(90,220,255,.35)}
+.rb-ic{font-size:22px} .rb-tx{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.rail-btn.active .rb-tx{color:var(--cyan)}
+.rb-dot{position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold);opacity:0}
+/* log */
+.log{display:flex;flex-direction:column;gap:4px;max-height:420px;overflow:auto}
+.log-row{display:flex;gap:10px;font-size:12px;background:rgba(10,25,45,.5);border:1px solid var(--line);padding:6px 10px;border-radius:8px}
+.log-row span:first-child{font-family:var(--mono);color:var(--cyan);white-space:nowrap}
+/* toasts + modal */
+#toasts{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:99;align-items:center}
+.toast{background:rgba(10,25,45,.95);border:1px solid var(--cyan);padding:9px 16px;border-radius:24px;font-size:13px;box-shadow:0 4px 24px rgba(0,0,0,.5);animation:pop .3s}
+.toast.good{border-color:var(--good)} .toast.warn{border-color:var(--warn)}
+.toast.out{opacity:0;transform:translateY(8px);transition:.4s}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+#modalWrap{position:fixed;inset:0;background:rgba(2,5,12,.7);display:grid;place-items:center;z-index:100;padding:16px}
+#modalWrap[hidden]{display:none}
+#modal{background:var(--pane2);border:1px solid var(--cyan);border-radius:16px;max-width:560px;width:100%;padding:18px;max-height:84vh;overflow:auto}
+#modalClose{float:right}
+footer{color:var(--mut);font-size:11.5px;text-align:center;margin-top:18px;letter-spacing:.04em}
+/* ——— Deep industry (v2) ——— */
+.mk{font-size:10px;font-family:var(--mono);background:rgba(95,220,255,.15);border:1px solid rgba(95,220,255,.5);color:var(--cyan);padding:1px 7px;border-radius:10px;margin-left:6px}
+.size{font-size:10px;font-family:var(--mono);background:rgba(255,210,122,.12);border:1px solid rgba(255,210,122,.4);color:var(--gold);padding:1px 6px;border-radius:10px;margin-left:4px}
+.status-dot{font-size:10.5px;font-family:var(--mono);margin-left:6px;padding:1px 8px;border-radius:10px;border:1px solid}
+.status-dot.run{color:var(--good);border-color:rgba(82,230,160,.5);background:rgba(20,80,50,.3)}
+.status-dot.starved{color:var(--warn);border-color:rgba(255,184,77,.5);background:rgba(120,70,5,.3)}
+.status-dot.paused{color:var(--mut);border-color:var(--line)}
+.status-dot.idle{color:var(--mut);border-color:var(--line)}
+.prio{color:var(--gold);margin-left:4px}
+.ctl-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.bottleneck{font-size:12px;color:var(--warn);background:rgba(120,70,5,.25);border:1px solid rgba(255,184,77,.4);border-radius:8px;padding:5px 9px;margin-top:6px}
+.card.paused{opacity:.65}
+.chain-scroll{display:flex;flex-direction:column;gap:8px}
+.chain{background:rgba(10,25,45,.55);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.chain-h{font-size:12px;letter-spacing:.08em;margin-bottom:6px}
+.chain-stages{display:flex;align-items:stretch;gap:4px;overflow-x:auto;padding-bottom:4px}
+.stage{background:rgba(5,12,24,.6);border:1px solid var(--line);border-radius:8px;padding:5px 7px;white-space:nowrap}
+.stage small{display:block;color:var(--mut);font-size:10px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.flow-arrow{color:var(--cyan);align-self:center;font-weight:700}
+.fchip{display:inline-flex;gap:4px;align-items:center;font-family:var(--mono);font-size:11px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:12px;padding:2px 8px;margin:1px 2px}
+.fchip.low{border-color:rgba(255,184,77,.6);color:var(--warn)}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.stat-table{width:100%;border-collapse:collapse;font-size:12px;font-family:var(--mono)}
+.stat-table th{font-family:inherit;text-align:right;padding:7px 10px;color:var(--cyan);font-size:11px;letter-spacing:.06em;background:rgba(10,25,45,.8);white-space:nowrap}
+.stat-table th:first-child,.stat-table td:first-child{text-align:left;font-family:inherit}
+.stat-table td{padding:6px 10px;border-top:1px solid rgba(110,190,255,.08);text-align:right;white-space:nowrap}
+.stat-table td:first-child{white-space:normal}
+.slider-row{display:flex;gap:8px;align-items:center}
+.slider-row input[type=range]{width:130px;accent-color:var(--cyan)}
+.slider-row b{min-width:38px;text-align:right}
+.res-in{width:90px;background:rgba(5,12,24,.8);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:5px 8px;font-family:var(--mono);font-size:12px}
+input#indSearch{background:rgba(5,12,24,.8);border:1px solid var(--line);color:var(--tx);border-radius:8px;padding:6px 10px;font-size:13px;margin-left:8px}
+/* offline download box (overview + settings entry point) */
+.offline-box{background:linear-gradient(135deg,rgba(28,77,126,.55),rgba(10,25,45,.7));border:1px solid rgba(95,220,255,.45);border-radius:12px;padding:12px;font-size:12.5px;line-height:1.55;box-shadow:0 0 18px rgba(80,180,255,.18)}
+.offline-box small{color:var(--mut)}
+
+</style>
+</head>
+<body>
+
+<div id="app">
+  <header>
+    <div class="logo">🌍</div>
+    <h1>TERRA ASCENDANT<small>PLANETARY COMMAND · 2026+</small></h1>
+    <div class="hdr-right">
+      <button class="btn sm" data-speed="0" title="Pause">⏸</button>
+      <button class="btn sm active" data-speed="1" title="1x — 2 game-hours per second">1×</button>
+      <button class="btn sm" data-speed="2" title="2x">2×</button>
+      <button class="btn sm" data-speed="4" title="4x">4×</button>
+    </div>
+  </header>
+
+  <div id="ticker">…initializing planetary uplink…</div>
+
+  <div id="layout">
+    <div id="leftCol">
+      <div class="earth-card">
+        <canvas id="earthCanvas"></canvas>
+        <div class="earth-ctl">
+          <button class="btn sm active" data-emode="0">☀️ Day</button>
+          <button class="btn sm" data-emode="1">🌙 Night</button>
+          <button class="btn sm" data-emode="2">🔗 Infra</button>
+        </div>
+        <div id="objMini" style="margin-top:8px"></div>
+      </div>
+      <div class="pane">
+        <h2>🌐 VITAL SIGNS</h2>
+        <div id="leftStats"></div>
+      </div>
+      <div class="pane">
+        <h2>📡 STEWARD'S NOTE</h2>
+        <p class="muted">You guide <b>all of humanity</b> — not a nation. Expand mines, keep the lights on, feed 8.2B people, fund science, house the boom, then reach for orbit. The Moon, Mars and the stars are catalogued and waiting for Phase 2+.</p>
+      </div>
+    </div>
+
+    <div id="panelWrap">
+      <div id="panel"><div class="pane">…</div></div>
+    </div>
+
+    <nav id="rail" aria-label="Modules"></nav>
+  </div>
+
+  <footer>TERRA ASCENDANT · Phase 1 — Earth &amp; Early Orbital · autosaves locally · offline progress 16h · expandable catalogues in src/</footer>
+</div>
+
+<div id="toasts"></div>
+<div id="modalWrap" hidden=""><div id="modal"><button class="btn sm" id="modalClose">✕</button><div id="modalBody"></div></div></div>
+
+
+
+<style>html{color-scheme:dark}</style>
+
+<script type="module">
+// Terra Ascendant — RESOURCE catalogue
+// Add new resources here. They auto-appear in UI, saves, ticker and offline sim.
+// `price` = auto-sell value in credits per unit (omitted = cannot be auto-sold).
+const RESOURCES = [
+  // ——— Civic / economy ———
+  { id:"credits", name:"Credits", icon:"◈", cat:"economy", ticker:true, unit:"₡", cap:50000, start:1200, desc:"Global economic output. Earned from taxes, trade and finance. Spent on construction and upkeep." },
+  { id:"science", name:"Research", icon:"🔬", cat:"science", ticker:true, unit:" RP", cap:5000, start:120, desc:"Scientific output from labs and universities. Spent on technologies." },
+  { id:"energy", name:"Energy", icon:"⚡", cat:"energy", ticker:true, unit:" GW", cap:500, start:60, desc:"Stored grid buffer. Plants generate it; everything consumes it. A deficit cripples industry." },
+  { id:"food", name:"Food", icon:"🌾", cat:"sustenance", ticker:true, unit:" Mt", cap:2000, start:420, price:0.5, desc:"Feeds population. Farms, hydroponics, ranches and fisheries produce it." },
+  { id:"water", name:"Water", icon:"💧", cat:"sustenance", ticker:true, unit:" km³", cap:2000, start:600, price:0.2, desc:"Fresh water for people, farms and industry. Pumps and desalination produce it." },
+  { id:"housing", name:"Housing", icon:"🏠", cat:"civic", ticker:false, unit:" cap", cap:20000000000, start:0, desc:"Housing capacity (computed from districts). Population cannot thrive above it." },
+
+  // ——— Raw natural resources (Earth) ———
+  { id:"iron_ore", name:"Iron Ore", icon:"⛏️", cat:"raw", ticker:false, unit:" t", cap:5000, start:120, price:0.8, desc:"Foundation of steel. Crush → concentrate → smelt for best yields." },
+  { id:"copper_ore", name:"Copper Ore", icon:"🟤", cat:"raw", ticker:false, unit:" t", cap:3000, start:60, price:1.0, desc:"Essential for wiring, electronics and the energy transition." },
+  { id:"bauxite", name:"Bauxite", icon:"🪨", cat:"raw", ticker:false, unit:" t", cap:3000, start:40, price:0.9, desc:"Aluminum-bearing ore. Refine to alumina, then smelt." },
+  { id:"coal", name:"Coal", icon:"⚫", cat:"raw", ticker:true, unit:" t", cap:5000, start:200, price:0.7, desc:"Dense fossil fuel. Wash it, bake it into coke for metallurgy." },
+  { id:"crude_oil", name:"Crude Oil", icon:"🛢️", cat:"raw", ticker:false, unit:" bbl", cap:5000, start:150, price:1.2, desc:"Refined into fuel, plastics and chemicals." },
+  { id:"natural_gas", name:"Natural Gas", icon:"🔥", cat:"raw", ticker:false, unit:" m³", cap:5000, start:120, price:0.8, desc:"Cleaner-burning fuel and chemical feedstock." },
+  { id:"silicon", name:"Silicon", icon:"⏳", cat:"raw", ticker:false, unit:" t", cap:3000, start:40, price:1.1, desc:"From silica sand. Glass, chips and solar panels." },
+  { id:"timber", name:"Timber", icon:"🌲", cat:"raw", ticker:false, unit:" m³", cap:3000, start:80, price:0.6, desc:"Renewable construction material. Saw into lumber." },
+  { id:"limestone", name:"Limestone", icon:"⛰️", cat:"raw", ticker:false, unit:" t", cap:3000, start:30, price:0.6, desc:"Flux for furnaces, feed for cement and concrete." },
+  { id:"lithium_ore", name:"Lithium Ore", icon:"🔋", cat:"raw", ticker:false, unit:" t", cap:1500, start:15, price:3.0, desc:"Battery metal. The bottleneck of electrification." },
+  { id:"uranium_ore", name:"Uranium Ore", icon:"☢️", cat:"raw", ticker:false, unit:" t", cap:1500, start:10, price:4.0, desc:"Nuclear fuel precursor. Enormous energy density." },
+  { id:"rare_earth", name:"Rare Earths", icon:"✨", cat:"raw", ticker:false, unit:" t", cap:1500, start:12, price:5.0, desc:"Neodymium, dysprosium and friends. Magnets, lasers, chips." },
+  { id:"nickel_ore", name:"Nickel Ore", icon:"🥈", cat:"raw", ticker:false, unit:" t", cap:1500, start:8, price:2.4, desc:"Stainless and superalloy ingredient. Needed for spacecraft." },
+
+  // ——— Beneficiated intermediates (crushing / washing / concentration) ———
+  { id:"iron_concentrate", name:"Iron Concentrate", icon:"🧲", cat:"processed", ticker:false, unit:" t", cap:3000, start:20, price:1.2, desc:"Crushed, washed and concentrated iron ore. Feeds the blast furnace." },
+  { id:"copper_concentrate", name:"Copper Concentrate", icon:"🟠", cat:"processed", ticker:false, unit:" t", cap:2000, start:12, price:1.6, desc:"Beneficiated copper ore. Feeds the electrorefinery." },
+  { id:"coke", name:"Coke", icon:"⬛", cat:"processed", ticker:false, unit:" t", cap:3000, start:20, price:1.0, desc:"Baked coal. Hotter and cleaner than raw coal for furnaces." },
+  { id:"alumina", name:"Alumina", icon:"⚪", cat:"processed", ticker:false, unit:" t", cap:2000, start:10, price:1.8, desc:"Refined aluminum oxide from bauxite. Smelts efficiently." },
+  { id:"lumber", name:"Lumber", icon:"🪵", cat:"processed", ticker:false, unit:" m³", cap:3000, start:30, price:0.9, desc:"Sawn timber. Construction and manufacturing." },
+
+  // ——— Chemical intermediates ———
+  { id:"chemicals", name:"Chemicals", icon:"🧪", cat:"processed", ticker:false, unit:" t", cap:2000, start:10, price:2.5, desc:"Industrial chemicals from oil and gas. Fertilizer, composites, labs." },
+  { id:"fertilizer", name:"Fertilizer", icon:"🌱", cat:"processed", ticker:false, unit:" t", cap:2000, start:10, price:1.5, desc:"Boosts agriculture. Agri-domes consume it for huge yields." },
+
+  // ——— Processed materials ———
+  { id:"steel", name:"Steel", icon:"🏗️", cat:"processed", ticker:true, unit:" t", cap:5000, start:60, price:3.0, desc:"Iron + coal in a mill, or pig iron in a BOF. Every structure needs it." },
+  { id:"pig_iron", name:"Pig Iron", icon:"🔩", cat:"processed", ticker:false, unit:" t", cap:2000, start:10, price:2.0, desc:"Blast-furnace iron. Refined into steel in the BOF." },
+  { id:"copper", name:"Copper", icon:"🔶", cat:"processed", ticker:false, unit:" t", cap:3000, start:25, price:3.5, desc:"Smelted copper for grid, motors and electronics." },
+  { id:"copper_wire", name:"Copper Wire", icon:"🔌", cat:"processed", ticker:false, unit:" t", cap:2000, start:5, price:3.2, desc:"Drawn wire. Electronics, motors, avionics, assembly." },
+  { id:"aluminum", name:"Aluminum", icon:"⬜", cat:"processed", ticker:false, unit:" t", cap:3000, start:20, price:3.2, desc:"Smelted bauxite or alumina. Light, corrosion-proof." },
+  { id:"cement", name:"Cement", icon:"🧱", cat:"processed", ticker:false, unit:" t", cap:3000, start:40, price:1.5, desc:"Concrete backbone of housing and dams." },
+  { id:"concrete", name:"Concrete", icon:"🏛️", cat:"processed", ticker:false, unit:" t", cap:2000, start:10, price:2.2, desc:"Cement + water + limestone. Arcologies and megastructures." },
+  { id:"glass", name:"Glass", icon:"🔍", cat:"processed", ticker:false, unit:" t", cap:2000, start:15, price:2.0, desc:"From silicon. Buildings, solar, labs." },
+  { id:"refined_fuel", name:"Refined Fuel", icon:"⛽", cat:"processed", ticker:false, unit:" bbl", cap:3000, start:30, price:2.5, desc:"Kerosene, diesel, rocket propellant precursor." },
+  { id:"plastic", name:"Plastic", icon:"🧴", cat:"processed", ticker:false, unit:" t", cap:3000, start:20, price:2.0, desc:"From crude. Ubiquitous manufacturing input." },
+  { id:"uranium_fuel", name:"Uranium Fuel", icon:"🟢", cat:"processed", ticker:false, unit:" rods", cap:1000, start:4, price:12, desc:"Enriched fuel rods for fission plants." },
+  { id:"semiconductor", name:"Semiconductors", icon:"💾", cat:"processed", ticker:false, unit:" wafers", cap:2000, start:8, price:8, desc:"Etched silicon + rare earths. The brain of everything." },
+  { id:"electronics", name:"Electronics", icon:"📱", cat:"processed", ticker:false, unit:" units", cap:2000, start:10, price:10, desc:"Assembled devices and control systems." },
+  { id:"machinery", name:"Machinery", icon:"⚙️", cat:"processed", ticker:false, unit:" units", cap:2000, start:12, price:9, desc:"Industrial equipment that amplifies all construction." },
+  { id:"steel_parts", name:"Steel Parts", icon:"🔧", cat:"processed", ticker:false, unit:" units", cap:2000, start:5, price:3.5, desc:"Machined castings. Assembly plants turn them into machinery." },
+  { id:"battery", name:"Batteries", icon:"🔋", cat:"processed", ticker:false, unit:" packs", cap:2000, start:5, price:9, desc:"Lithium packs for grid storage, vehicles and tools." },
+
+  // ——— Advanced / space-age materials ———
+  { id:"steel_alloy", name:"Superalloy", icon:"🛡️", cat:"processed", ticker:true, unit:" t", cap:1500, start:0, price:8, desc:"Steel + nickel + rare earths. Spacecraft, arcologies, megastructures." },
+  { id:"composites", name:"Composites", icon:"🌀", cat:"processed", ticker:false, unit:" t", cap:1000, start:0, price:12, desc:"Carbon composites. Light, strong — orbital structures demand them." },
+  { id:"avionics", name:"Avionics", icon:"🎛️", cat:"processed", ticker:false, unit:" units", cap:1000, start:0, price:15, desc:"Flight computers and sensors. Every spacecraft needs them." },
+
+  // ——— Space (early) ———
+  { id:"satellite_data", name:"Satellite Data", icon:"📡", cat:"space", ticker:false, unit:" TB", cap:5000, start:0, desc:"Earth observation + comms throughput. Boosts science and economy." },
+  { id:"rocket_parts", name:"Rocket Parts", icon:"🚀", cat:"space", ticker:false, unit:" sets", cap:500, start:0, desc:"Assembled launch hardware for the orbital program." },
+];
+
+const RESOURCE_MAP = Object.fromEntries(RESOURCES.map(r => [r.id, r]));
+const CATS = {
+  economy:{name:"Economy", icon:"◈"}, science:{name:"Science", icon:"🔬"},
+  energy:{name:"Energy", icon:"⚡"}, sustenance:{name:"Life Support", icon:"🌾"},
+  civic:{name:"Society", icon:"🏠"}, raw:{name:"Natural Resources", icon:"⛏️"},
+  processed:{name:"Processed Materials", icon:"🏗️"}, space:{name:"Space", icon:"🚀"},
+};
+
+
+// Terra Ascendant — BUILDING catalogue (data-driven recipes)
+// Every entry auto-generates UI, costs, production, employment and save logic.
+// rates are PER UNIT PER SECOND at 1x (Mk I). Upgrades multiply throughput.
+// power>0 generates GW, power<0 consumes. `size` is a display badge (S/M/L/XL).
+const BUILDINGS = [
+  // ═══ MINING ═══
+  { id:"iron_mine", name:"Iron Mine", icon:"⛏️", sector:"Mining", size:"M", desc:"Open-pit + autonomous haulers.", flavor:"The backbone of civilization.", cost:{credits:140}, upkeep:{credits:0.25}, outputs:{iron_ore:0.55}, jobs:18, power:-1.2 },
+  { id:"copper_mine", name:"Copper Mine", icon:"🟤", sector:"Mining", size:"M", desc:"Porphyry extraction.", cost:{credits:160}, upkeep:{credits:0.3}, outputs:{copper_ore:0.38}, jobs:16, power:-1.4 },
+  { id:"bauxite_mine", name:"Bauxite Mine", icon:"🪨", sector:"Mining", size:"M", desc:"Tropical laterite pits.", cost:{credits:170}, upkeep:{credits:0.3}, outputs:{bauxite:0.34}, jobs:14, power:-1.3 },
+  { id:"coal_mine", name:"Coal Mine", icon:"⚫", sector:"Mining", size:"M", desc:"Longwall + reclamation.", cost:{credits:120}, upkeep:{credits:0.22}, outputs:{coal:0.7}, jobs:20, power:-0.9 },
+  { id:"oil_well", name:"Oil Field", icon:"🛢️", sector:"Mining", size:"M", desc:"Pumpjacks and offshore rigs.", cost:{credits:220}, upkeep:{credits:0.4}, outputs:{crude_oil:0.5}, jobs:15, power:-1.6 },
+  { id:"gas_field", name:"Gas Field", icon:"🔥", sector:"Mining", size:"M", desc:"Shale + conventional wells.", cost:{credits:200}, upkeep:{credits:0.35}, outputs:{natural_gas:0.55}, jobs:13, power:-1.4 },
+  { id:"silicon_quarry", name:"Silica Quarry", icon:"⏳", sector:"Mining", size:"S", desc:"High-purity quartz sand.", cost:{credits:150}, upkeep:{credits:0.28}, outputs:{silicon:0.62}, jobs:12, power:-1.1 },
+  { id:"limestone_quarry", name:"Limestone Quarry", icon:"⛰️", sector:"Mining", size:"S", desc:"Flux and cement feed. Keeps furnaces happy.", cost:{credits:140}, upkeep:{credits:0.22}, outputs:{limestone:0.5}, jobs:14, power:-1.0 },
+  { id:"lithium_mine", name:"Lithium Brine", icon:"🔋", sector:"Mining", size:"M", desc:"Salt-flat evaporation + DLE.", cost:{credits:320, machinery:2}, upkeep:{credits:0.5}, outputs:{lithium_ore:0.16}, jobs:12, power:-2.0, requiresTech:"battery_tech" },
+  { id:"uranium_mine", name:"Uranium Mine", icon:"☢️", sector:"Mining", size:"M", desc:"Shielded ISR extraction.", cost:{credits:420, machinery:4}, upkeep:{credits:0.7}, outputs:{uranium_ore:0.12}, jobs:10, power:-2.2, requiresTech:"fission" },
+  { id:"rare_earth_mine", name:"Rare Earth Mine", icon:"✨", sector:"Mining", size:"M", desc:"Ion-adsorption clays.", cost:{credits:380, machinery:3}, upkeep:{credits:0.65}, outputs:{rare_earth:0.13}, jobs:11, power:-2.4, requiresTech:"advanced_materials" },
+  { id:"nickel_mine", name:"Nickel Mine", icon:"🥈", sector:"Mining", size:"M", desc:"Laterite nickel for stainless and superalloys.", cost:{credits:480, machinery:4}, upkeep:{credits:0.8}, outputs:{nickel_ore:0.13}, jobs:12, power:-2.4, requiresTech:"advanced_materials" },
+  { id:"water_pump", name:"Water Works", icon:"💧", sector:"Mining", size:"M", desc:"Pumping + desalination trains.", cost:{credits:130}, upkeep:{credits:0.2}, outputs:{water:7.5}, jobs:10, power:-1.2 },
+
+  // ═══ FORESTRY ═══
+  { id:"timber_camp", name:"Forestry Camp", icon:"🌲", sector:"Forestry", size:"S", desc:"Managed sustainable forestry.", cost:{credits:90}, upkeep:{credits:0.15}, outputs:{timber:0.55}, jobs:14, power:-0.5 },
+  { id:"sustainable_forest", name:"Timber Plantation", icon:"🌲", sector:"Forestry", size:"L", desc:"Fast-rotation plantations. Bulk renewable timber.", cost:{credits:260}, upkeep:{credits:0.3}, outputs:{timber:0.85}, jobs:10, power:-0.4, requiresTech:"agr_1" },
+  { id:"sawmill", name:"Sawmill", icon:"🪵", sector:"Forestry", size:"S", desc:"Saws timber into graded lumber.", cost:{credits:180, steel:6}, upkeep:{credits:0.3}, inputs:{timber:0.7}, outputs:{lumber:0.62}, jobs:12, power:-1.5 },
+
+  // ═══ AGRICULTURE ═══
+  { id:"wheat_farm", name:"Breadbasket Farm", icon:"🌾", sector:"Agriculture", size:"M", desc:"10 km² of staple crops.", cost:{credits:110, timber:6}, upkeep:{credits:0.18}, outputs:{food:2.6}, inputs:{water:1.4}, jobs:22, power:-0.6 },
+  { id:"ranch", name:"Livestock Ranch", icon:"🐄", sector:"Agriculture", size:"M", desc:"Protein + dairy.", cost:{credits:180, timber:10}, upkeep:{credits:0.3}, outputs:{food:1.8}, inputs:{water:1.6}, jobs:16, power:-0.5, requiresTech:"agr_2" },
+  { id:"fishery", name:"Aquaculture Bay", icon:"🐟", sector:"Agriculture", size:"M", desc:"Offshore kelp + fish pens.", cost:{credits:160}, upkeep:{credits:0.28}, outputs:{food:2.0}, jobs:14, power:-0.9 },
+  { id:"hydroponics", name:"Vertical Hydroponics", icon:"🥬", sector:"Agriculture", size:"M", desc:"Stacked LED grow halls. Huge yield, thirsty + hungry for power.", cost:{credits:520, glass:8, electronics:4}, upkeep:{credits:0.8}, outputs:{food:6.5}, inputs:{water:2.0}, jobs:12, power:-4.5, requiresTech:"vertical_farming" },
+  { id:"agri_dome", name:"Agri-Dome", icon:"🌱", sector:"Agriculture", size:"L", desc:"Fertilizer-fed climate domes. The pinnacle of Earth farming.", cost:{credits:800, glass:14, steel:16, electronics:6}, upkeep:{credits:1.0}, outputs:{food:7.5}, inputs:{water:2.0, fertilizer:0.25}, jobs:14, power:-5.0, requiresTech:"synthetic_fertilizer" },
+
+  // ═══ ENERGY ═══
+  { id:"coal_plant", name:"Coal Plant", icon:"🏭", sector:"Energy", size:"L", desc:"Supercritical boiler.", cost:{credits:260, steel:12}, upkeep:{credits:0.4}, inputs:{coal:0.55}, outputs:{}, jobs:18, power:17 },
+  { id:"gas_plant", name:"Gas Turbine", icon:"🔥", sector:"Energy", size:"L", desc:"Combined-cycle, fast ramping.", cost:{credits:300, steel:10, machinery:2}, upkeep:{credits:0.45}, inputs:{natural_gas:0.5}, outputs:{}, jobs:14, power:18 },
+  { id:"oil_plant", name:"Oil Generator", icon:"🛢️", sector:"Energy", size:"M", desc:"Peaker units.", cost:{credits:240, steel:8}, upkeep:{credits:0.4}, inputs:{refined_fuel:0.25}, power:11, jobs:10 },
+  { id:"solar_farm", name:"Solar Array", icon:"☀️", sector:"Energy", size:"M", desc:"Bifacial PV + trackers.", cost:{credits:280, glass:10, semiconductor:3}, upkeep:{credits:0.2}, outputs:{}, jobs:8, power:10 },
+  { id:"wind_farm", name:"Wind Park", icon:"💨", sector:"Energy", size:"L", desc:"Offshore 15 MW turbines.", cost:{credits:320, steel:14, copper:6}, upkeep:{credits:0.25}, power:11, jobs:9, requiresTech:"wind_opt" },
+  { id:"hydro_dam", name:"Hydro Dam", icon:"🌊", sector:"Energy", size:"XL", desc:"Pumped-storage giant.", cost:{credits:650, cement:30, steel:20, machinery:6}, upkeep:{credits:0.5}, power:26, jobs:16, requiresTech:"grid_storage" },
+  { id:"nuclear_plant", name:"Fission Plant", icon:"☢️", sector:"Energy", size:"XL", desc:"Gen-III+ reactor. Burns enriched rods.", cost:{credits:1400, steel:60, cement:50, machinery:14, electronics:10}, upkeep:{credits:1.6}, inputs:{uranium_fuel:0.05}, power:55, jobs:22, requiresTech:"fission" },
+
+  // ═══ BENEFICIATION (crushing / washing / concentration) ═══
+  { id:"iron_crusher", name:"Iron Crusher", icon:"🧲", sector:"Processing", size:"S", desc:"Crush → wash → concentrate iron ore (90% recovery).", cost:{credits:220, steel:8}, upkeep:{credits:0.35}, inputs:{iron_ore:0.8}, outputs:{iron_concentrate:0.72}, jobs:10, power:-2.0, requiresTech:"beneficiation" },
+  { id:"copper_crusher", name:"Copper Concentrator", icon:"🟠", sector:"Processing", size:"S", desc:"Froth flotation for copper ore (90% recovery).", cost:{credits:240, steel:8}, upkeep:{credits:0.4}, inputs:{copper_ore:0.7}, outputs:{copper_concentrate:0.63}, jobs:10, power:-2.2, requiresTech:"beneficiation" },
+  { id:"coke_oven", name:"Coke Oven", icon:"⬛", sector:"Processing", size:"M", desc:"Bakes coal into metallurgical coke.", cost:{credits:300, steel:10}, upkeep:{credits:0.45}, inputs:{coal:0.7}, outputs:{coke:0.5}, jobs:12, power:-2.2, requiresTech:"metallurgy" },
+
+  // ═══ CHEMICAL ═══
+  { id:"alumina_refinery", name:"Alumina Refinery", icon:"⚪", sector:"Chemical", size:"M", desc:"Bayer process: bauxite → alumina.", cost:{credits:420, steel:10}, upkeep:{credits:0.6}, inputs:{bauxite:0.6, water:1.2}, outputs:{alumina:0.5}, jobs:12, power:-3.0, requiresTech:"chem_processing" },
+  { id:"chemical_plant", name:"Chemical Plant", icon:"🧪", sector:"Chemical", size:"L", desc:"Cracks oil and gas into chemicals + extra plastic.", cost:{credits:650, steel:16, glass:8}, upkeep:{credits:0.9}, inputs:{crude_oil:0.4, natural_gas:0.3, water:0.5}, outputs:{chemicals:0.5, plastic:0.15}, jobs:16, power:-4.0, requiresTech:"chem_processing" },
+  { id:"fertilizer_plant", name:"Fertilizer Plant", icon:"🌱", sector:"Chemical", size:"M", desc:"Haber-Bosch + blending. Feeds the agri-domes.", cost:{credits:450, steel:12}, upkeep:{credits:0.7}, inputs:{chemicals:0.2, natural_gas:0.2}, outputs:{fertilizer:0.35}, jobs:12, power:-2.5, requiresTech:"synthetic_fertilizer" },
+
+  // ═══ METALLURGY (smelting / casting / refining) ═══
+  { id:"blast_furnace", name:"Blast Furnace", icon:"🔥", sector:"Processing", size:"XL", desc:"Concentrate + coke + limestone → pig iron. The heart of steel.", cost:{credits:700, steel:24, cement:16, machinery:4}, upkeep:{credits:1.0}, inputs:{iron_concentrate:0.7, coke:0.3, limestone:0.15}, outputs:{pig_iron:0.7}, jobs:22, power:-6.0, requiresTech:"metallurgy" },
+  { id:"bof_plant", name:"BOF Steelworks", icon:"🏗️", sector:"Processing", size:"XL", desc:"Basic-oxygen furnace: pig iron → steel at top yield.", cost:{credits:800, steel:20, machinery:6}, upkeep:{credits:1.1}, inputs:{pig_iron:0.6, limestone:0.1}, outputs:{steel:0.62}, jobs:20, power:-5.5, requiresTech:"metallurgy" },
+  { id:"copper_refinery", name:"Electrorefinery", icon:"🔶", sector:"Processing", size:"M", desc:"Electrolytic refining of concentrate → pure copper.", cost:{credits:520, steel:12, machinery:2}, upkeep:{credits:0.8}, inputs:{copper_concentrate:0.6}, outputs:{copper:0.58}, jobs:14, power:-3.5, requiresTech:"metallurgy" },
+  { id:"aluminum_works", name:"Aluminum Works", icon:"⬜", sector:"Processing", size:"L", desc:"Smelts alumina efficiently (better than raw bauxite).", cost:{credits:560, machinery:4}, upkeep:{credits:0.85}, inputs:{alumina:0.5}, outputs:{aluminum:0.48}, jobs:14, power:-4.5, requiresTech:"chem_processing" },
+  { id:"concrete_batch", name:"Concrete Batch Plant", icon:"🏛️", sector:"Processing", size:"M", desc:"Cement + water + limestone → structural concrete.", cost:{credits:380, steel:10}, upkeep:{credits:0.5}, inputs:{cement:0.35, water:0.5, limestone:0.12}, outputs:{concrete:0.55}, jobs:12, power:-2.0, requiresTech:"reinforced_concrete" },
+
+  // ═══ LEGACY PROCESSING (still valid Tier-1 paths) ═══
+  { id:"steel_mill", name:"Steel Mill", icon:"🏗️", sector:"Processing", size:"L", desc:"Blast + electric arc. Simple direct route: ore + coal → steel.", cost:{credits:380, cement:12}, upkeep:{credits:0.6}, inputs:{iron_ore:0.6, coal:0.3}, outputs:{steel:0.5}, jobs:20, power:-3.2 },
+  { id:"copper_smelter", name:"Copper Smelter", icon:"🔶", sector:"Processing", size:"M", desc:"Flash smelting. Simple direct route.", cost:{credits:340}, upkeep:{credits:0.55}, inputs:{copper_ore:0.5}, outputs:{copper:0.42}, jobs:16, power:-3.0 },
+  { id:"aluminum_smelter", name:"Aluminum Smelter", icon:"⬜", sector:"Processing", size:"M", desc:"Hall–Héroult cells on raw bauxite.", cost:{credits:420, machinery:3}, upkeep:{credits:0.7}, inputs:{bauxite:0.55}, outputs:{aluminum:0.4}, jobs:15, power:-4.2 },
+  { id:"refinery", name:"Oil Refinery", icon:"⛽", sector:"Processing", size:"L", desc:"Distillation + cracking.", cost:{credits:480, steel:16}, upkeep:{credits:0.75}, inputs:{crude_oil:0.6}, outputs:{refined_fuel:0.4, plastic:0.25}, jobs:18, power:-2.8 },
+  { id:"cement_plant", name:"Cement Works", icon:"🧱", sector:"Processing", size:"M", desc:"Rotary kilns.", cost:{credits:260}, upkeep:{credits:0.45}, inputs:{coal:0.2}, outputs:{cement:0.6}, jobs:15, power:-2.2 },
+  { id:"glass_works", name:"Glass Works", icon:"🔍", sector:"Processing", size:"M", desc:"Float glass lines.", cost:{credits:300}, upkeep:{credits:0.5}, inputs:{silicon:0.45}, outputs:{glass:0.5}, jobs:13, power:-2.4 },
+  { id:"enrichment_plant", name:"Enrichment Plant", icon:"🟢", sector:"Processing", size:"L", desc:"Centrifuge cascades.", cost:{credits:900, machinery:8, electronics:8}, upkeep:{credits:1.2}, inputs:{uranium_ore:0.18}, outputs:{uranium_fuel:0.09}, jobs:12, power:-5.0, requiresTech:"fission" },
+  { id:"chip_fab", name:"Chip Fab", icon:"💾", sector:"Processing", size:"L", desc:"5 nm cleanroom.", cost:{credits:1100, steel:20, glass:14, machinery:8}, upkeep:{credits:1.5}, inputs:{silicon:0.35, rare_earth:0.08}, outputs:{semiconductor:0.28}, jobs:18, power:-5.5, requiresTech:"semiconductors" },
+
+  // ═══ ADVANCED MANUFACTURING (alloys / machining / assembly) ═══
+  { id:"alloy_works", name:"Superalloy Works", icon:"🛡️", sector:"Manufacturing", size:"L", desc:"Vacuum-arc remelting: steel + nickel + rare earths → superalloy.", cost:{credits:950, steel:24, machinery:8, electronics:6}, upkeep:{credits:1.3}, inputs:{steel:0.4, nickel_ore:0.12, rare_earth:0.04}, outputs:{steel_alloy:0.38}, jobs:20, power:-6.0, requiresTech:"alloy_tech" },
+  { id:"wire_mill", name:"Wire Mill", icon:"🔌", sector:"Manufacturing", size:"S", desc:"Draws copper into high-purity wire.", cost:{credits:380, steel:10, machinery:2}, upkeep:{credits:0.55}, inputs:{copper:0.4}, outputs:{copper_wire:0.38}, jobs:12, power:-2.5, requiresTech:"machining" },
+  { id:"machine_shop", name:"Precision Machine Shop", icon:"🔧", sector:"Manufacturing", size:"M", desc:"CNC machining: steel → precision parts.", cost:{credits:550, steel:14, machinery:4}, upkeep:{credits:0.8}, inputs:{steel:0.4}, outputs:{steel_parts:0.36}, jobs:18, power:-3.5, requiresTech:"machining" },
+  { id:"assembly_plant", name:"Assembly Plant", icon:"🏭", sector:"Manufacturing", size:"L", desc:"Lights-out assembly: parts + wire + electronics → machinery.", cost:{credits:750, steel:18, electronics:8}, upkeep:{credits:1.0}, inputs:{steel_parts:0.25, copper_wire:0.15, electronics:0.06}, outputs:{machinery:0.42}, jobs:22, power:-4.0, requiresTech:"automation_2" },
+  { id:"composites_plant", name:"Composites Plant", icon:"🌀", sector:"Manufacturing", size:"L", desc:"Autoclaves weave plastic + chemicals into carbon composite.", cost:{credits:900, machinery:8, electronics:6}, upkeep:{credits:1.2}, inputs:{plastic:0.3, chemicals:0.2, rare_earth:0.03}, outputs:{composites:0.25}, jobs:16, power:-5.0, requiresTech:"composites_tech" },
+  { id:"avionics_works", name:"Avionics Works", icon:"🎛️", sector:"Manufacturing", size:"M", desc:"Radiation-hardened flight computers and sensors.", cost:{credits:850, semiconductor:10, machinery:4}, upkeep:{credits:1.1}, inputs:{semiconductor:0.2, copper_wire:0.15, rare_earth:0.03}, outputs:{avionics:0.18}, jobs:16, power:-4.5, requiresTech:"automation_2" },
+
+  // ═══ LEGACY MANUFACTURING ═══
+  { id:"machine_factory", name:"Machine Works", icon:"⚙️", sector:"Manufacturing", size:"M", desc:"Lathes, presses, robots. Direct route to machinery.", cost:{credits:450, steel:18}, upkeep:{credits:0.7}, inputs:{steel:0.4, copper:0.15}, outputs:{machinery:0.3}, jobs:24, power:-3.0, requiresTech:"automation_1" },
+  { id:"electronics_factory", name:"Electronics Plant", icon:"📱", sector:"Manufacturing", size:"M", desc:"SMT assembly.", cost:{credits:620, semiconductor:10, plastic:10}, upkeep:{credits:0.9}, inputs:{semiconductor:0.22, plastic:0.2, copper:0.12}, outputs:{electronics:0.32}, jobs:26, power:-3.4, requiresTech:"semiconductors" },
+  { id:"battery_plant", name:"Gigafactory", icon:"🔋", sector:"Manufacturing", size:"L", desc:"Cell + pack lines.", cost:{credits:800, machinery:8, electronics:6}, upkeep:{credits:1.1}, inputs:{lithium_ore:0.14, copper:0.12, plastic:0.1}, outputs:{battery:0.24}, jobs:24, power:-4.0, requiresTech:"battery_tech" },
+  { id:"construction_yard", name:"Construction Yard", icon:"🚧", sector:"Manufacturing", size:"M", desc:"Prefab modules. Cuts all building costs.", cost:{credits:500, steel:16, cement:16}, upkeep:{credits:0.6}, inputs:{steel:0.15, cement:0.15, timber:0.15}, outputs:{}, jobs:20, power:-2.0, discount:0.02 },
+
+  // ═══ SOCIETY / SCIENCE / ECONOMY ═══
+  { id:"housing_district", name:"Housing District", icon:"🏙️", sector:"Society", size:"L", desc:"+0.22B housing, parks + clinics.", cost:{credits:420, steel:14, cement:18, glass:6}, upkeep:{credits:0.5}, housing:220000000, jobs:18, power:-2.6, qol:2 },
+  { id:"arcology", name:"Arcology Spire", icon:"🌆", sector:"Society", size:"XL", desc:"+0.6B housing in one self-contained tower.", cost:{credits:1500, concrete:40, steel_alloy:12, glass:16}, upkeep:{credits:2.0}, housing:600000000, jobs:40, power:-6.0, qol:8, requiresTech:"arcology" },
+  { id:"hospital", name:"Care Hospital", icon:"🏥", sector:"Society", size:"M", desc:"Raises health + happiness.", cost:{credits:550, electronics:6, machinery:4}, upkeep:{credits:0.9}, jobs:30, power:-3.0, qol:4 },
+  { id:"research_lab", name:"Research Lab", icon:"🔬", sector:"Science", size:"M", desc:"Core science engine.", cost:{credits:380, glass:8, electronics:4}, upkeep:{credits:0.7}, outputs:{science:0.9}, jobs:22, power:-2.8 },
+  { id:"university", name:"Global University", icon:"🎓", sector:"Science", size:"L", desc:"Graduates + breakthroughs.", cost:{credits:950, steel:20, glass:12, electronics:8}, upkeep:{credits:1.4}, outputs:{science:2.4}, jobs:35, power:-4.2, qol:3, requiresTech:"higher_ed" },
+  { id:"data_center", name:"Data Center", icon:"🖥️", sector:"Science", size:"L", desc:"AI training + cloud.", cost:{credits:700, semiconductor:10, battery:6}, upkeep:{credits:1.0}, outputs:{science:1.1}, jobs:12, power:-6.0, requiresTech:"semiconductors", creditsPerSec:0.9 },
+  { id:"financial_hub", name:"Financial Hub", icon:"💹", sector:"Economy", size:"M", desc:"Capital markets.", cost:{credits:600, electronics:6}, upkeep:{credits:0.6}, outputs:{}, jobs:28, power:-2.0, creditsPerSec:2.8 },
+  { id:"trade_port", name:"Trade Port", icon:"🚢", sector:"Economy", size:"L", desc:"Automated container terminal.", cost:{credits:520, steel:18, machinery:6}, upkeep:{credits:0.7}, outputs:{}, jobs:22, power:-2.4, creditsPerSec:2.0 },
+
+  // ═══ EARLY SPACE (Phase 1) ═══
+  { id:"launch_pad", name:"Launch Complex", icon:"🚀", sector:"Space", size:"XL", desc:"Builds rocket hardware + flies missions.", cost:{credits:1500, steel:40, electronics:14, refined_fuel:20}, upkeep:{credits:2.0}, inputs:{refined_fuel:0.2, electronics:0.08}, outputs:{rocket_parts:0.12}, jobs:30, power:-6.0, requiresTech:"orbital_mechanics" },
+  { id:"mission_control", name:"Mission Control", icon:"🛰️", sector:"Space", size:"L", desc:"Operates satellites. Converts parts + science into orbital data.", cost:{credits:1200, electronics:12, glass:10}, upkeep:{credits:1.8}, inputs:{rocket_parts:0.05, science:0.4}, outputs:{satellite_data:0.5}, jobs:26, power:-5.0, requiresTech:"orbital_mechanics" },
+  { id:"orbital_yard", name:"Orbital Yard", icon:"🌌", sector:"Space", size:"XL", desc:"Assembles megastructure segments from superalloys + composites + avionics.", cost:{credits:4000, steel_alloy:30, composites:20, avionics:10, machinery:20}, upkeep:{credits:4.0}, inputs:{steel_alloy:0.15, composites:0.1, avionics:0.05, machinery:0.1}, outputs:{rocket_parts:0.3, satellite_data:0.4}, jobs:40, power:-12.0, requiresTech:"orbital_construction" },
+];
+
+const SECTORS = ["Mining","Forestry","Agriculture","Energy","Processing","Chemical","Manufacturing","Society","Science","Economy","Space"];
+
+
+// Terra Ascendant — TECHNOLOGY catalogue
+// effects: {type:'mult', target:'sector:X'|buildingId|'*', value:1.25}
+// `target:"sector:X"` matches any building whose sector === X (generic, incl. new sectors).
+// unlock is implicit via building.requiresTech.
+const TECHS = [
+  { id:"mining_1", name:"Autonomous Hauling", icon:"⛏️", cost:60, era:0, desc:"+30% all mining yields. Self-driving trucks.", effects:[{type:"mult", target:"sector:Mining", value:1.3}] },
+  { id:"mining_2", name:"Deep Drilling", icon:"🛢️", cost:280, era:0, req:["mining_1"], desc:"+35% mining yields. Ultra-deep bores.", effects:[{type:"mult", target:"sector:Mining", value:1.35}] },
+  { id:"agr_1", name:"Precision Agriculture", icon:"🌾", cost:70, era:0, desc:"+30% farm output. Drones + soil AI.", effects:[{type:"mult", target:"sector:Agriculture", value:1.3}] },
+  { id:"agr_2", name:"Genomic Crops", icon:"🧬", cost:320, era:0, req:["agr_1"], desc:"+35% agriculture, unlocks Ranch.", effects:[{type:"mult", target:"sector:Agriculture", value:1.35}] },
+  { id:"vertical_farming", name:"Vertical Farms", icon:"🥬", cost:450, era:0, req:["agr_1"], desc:"Unlocks Vertical Hydroponics.", effects:[] },
+  { id:"solar_eff", name:"Perovskite Cells", icon:"☀️", cost:120, era:0, desc:"+40% solar output.", effects:[{type:"mult", target:"solar_farm", value:1.4}] },
+  { id:"wind_opt", name:"Offshore Wind", icon:"💨", cost:200, era:0, desc:"Unlocks Wind Park +25% energy.", effects:[{type:"mult", target:"sector:Energy", value:1.15}] },
+  { id:"grid_storage", name:"Grid-Scale Storage", icon:"🔋", cost:380, era:0, req:["solar_eff"], desc:"Unlocks Hydro Dam, +10% energy, batteries cheaper.", effects:[{type:"mult", target:"sector:Energy", value:1.1}] },
+  { id:"higher_ed", name:"Open Universities", icon:"🎓", cost:150, era:0, desc:"Unlocks University. +20% science.", effects:[{type:"mult", target:"sector:Science", value:1.2}] },
+  { id:"semiconductors", name:"EUV Lithography", icon:"💾", cost:520, era:0, req:["higher_ed"], desc:"Unlocks Chip Fab, Electronics, Data Center.", effects:[] },
+  { id:"automation_1", name:"Factory Automation", icon:"🤖", cost:300, era:0, req:["higher_ed"], desc:"Unlocks Machine Works. +20% manufacturing. Enables Mk II upgrades.", effects:[{type:"mult", target:"sector:Manufacturing", value:1.2}] },
+  { id:"advanced_materials", name:"Advanced Materials", icon:"🧪", cost:420, era:0, req:["automation_1"], desc:"Unlocks Rare Earth + Nickel mines. +15% processing.", effects:[{type:"mult", target:"sector:Processing", value:1.15}] },
+  // ——— Industrial depth branch ———
+  { id:"beneficiation", name:"Ore Beneficiation", icon:"⚒️", cost:180, era:0, req:["mining_1"], desc:"Crushing, washing, concentration. Unlocks ore crushers.", effects:[{type:"mult", target:"sector:Processing", value:1.1}] },
+  { id:"metallurgy", name:"Blast Metallurgy", icon:"🔥", cost:380, era:0, req:["beneficiation"], desc:"Coke ovens, blast furnace, BOF, electrorefinery — far better metal yields.", effects:[{type:"mult", target:"sector:Processing", value:1.1}] },
+  { id:"chem_processing", name:"Chemical Processing", icon:"🧪", cost:350, era:0, req:["higher_ed"], desc:"Unlocks Alumina Refinery, Aluminum Works, Chemical Plant.", effects:[{type:"mult", target:"sector:Chemical", value:1.2}] },
+  { id:"synthetic_fertilizer", name:"Synthetic Fertilizer", icon:"🌱", cost:420, era:0, req:["chem_processing","agr_1"], desc:"+25% agriculture. Unlocks Fertilizer Plant + Agri-Dome.", effects:[{type:"mult", target:"sector:Agriculture", value:1.25}] },
+  { id:"reinforced_concrete", name:"Reinforced Concrete", icon:"🏛️", cost:400, era:0, req:["chem_processing"], desc:"Unlocks Concrete Batch Plant. Modern construction.", effects:[] },
+  { id:"machining", name:"Precision Machining", icon:"🔧", cost:500, era:0, req:["automation_1"], desc:"Unlocks Wire Mill + Machine Shop. +10% manufacturing.", effects:[{type:"mult", target:"sector:Manufacturing", value:1.1}] },
+  { id:"alloy_tech", name:"Superalloys", icon:"🛡️", cost:700, era:0, req:["advanced_materials","metallurgy"], desc:"Unlocks Superalloy Works. Iron, nickel and rare earths become spacecraft.", effects:[] },
+  { id:"composites_tech", name:"Composite Structures", icon:"🧵", cost:750, era:0, req:["chem_processing","advanced_materials"], desc:"Unlocks Composites Plant. Plastics + chemicals become orbital-grade.", effects:[] },
+  { id:"automation_2", name:"Lights-Out Automation", icon:"🦾", cost:900, era:0, req:["automation_1","semiconductors"], desc:"Unlocks Assembly Plant + Avionics. +15% manufacturing. Enables Mk III.", effects:[{type:"mult", target:"sector:Manufacturing", value:1.15}] },
+  { id:"arcology", name:"Arcology Design", icon:"🌆", cost:1100, era:0, req:["reinforced_concrete","alloy_tech"], desc:"Unlocks the Arcology Spire: 0.6B housing per tower.", effects:[] },
+  // ——— Energy / space ———
+  { id:"battery_tech", name:"Solid-State Batteries", icon:"🔋", cost:480, era:0, req:["semiconductors"], desc:"Unlocks Lithium + Gigafactory.", effects:[] },
+  { id:"fission", name:"Gen-IV Fission", icon:"☢️", cost:650, era:0, req:["advanced_materials"], desc:"Unlocks Uranium chain + Fission Plant.", effects:[] },
+  { id:"ai_assist", name:"Planetary AI", icon:"🧠", cost:800, era:0, req:["semiconductors","automation_1"], desc:"+25% EVERYTHING. Global coordinator.", effects:[{type:"mult", target:"*", value:1.25}] },
+  { id:"orbital_mechanics", name:"Orbital Mechanics", icon:"🚀", cost:900, era:1, req:["ai_assist","fission"], desc:"Unlocks Launch Complex + Mission Control. Phase-1 space.", effects:[] },
+  { id:"orbital_construction", name:"Orbital Construction", icon:"🌌", cost:1800, era:1, req:["orbital_mechanics","composites_tech","alloy_tech"], desc:"Unlocks the Orbital Yard: superalloys + composites + avionics become megastructures.", effects:[] },
+  { id:"closed_loop", name:"Closed-Loop Life Support", icon:"🌿", cost:1400, era:1, req:["orbital_mechanics"], desc:"Future Lunar base prerequisite. (Phase 2 teaser — researchable, unlocks nothing yet.)", effects:[] },
+];
+
+const ERAS = [
+  { id:0, name:"Planetary Stewardship", icon:"🌍", desc:"Stabilize Earth: food, energy, industry, science." },
+  { id:1, name:"Early Orbital", icon:"🛰️", desc:"Satellites, launch cadence, orbital data economy." },
+  { id:2, name:"Lunar Return", icon:"🌙", desc:"Phase 2 — locked. Finish orbital program to prepare.", locked:true },
+  { id:3, name:"Mars Frontier", icon:"🔴", desc:"Phase 3 — locked.", locked:true },
+  { id:4, name:"Interstellar", icon:"✨", desc:"Phase 4 — locked.", locked:true },
+];
+
+
+// Terra Ascendant — LOCATIONS, SPACECRAFT, OBJECTIVES, flavor content
+// Future phases add entries here; UI renders locked ones as teasers automatically.
+const LOCATIONS = [
+  { id:"earth", name:"Earth", icon:"🌍", status:"active", phase:1, desc:"Cradle of humanity. 8.2B souls, full industrial base. All Phase-1 play happens here.", bonus:"All production normal." },
+  { id:"leo", name:"Low Earth Orbit", icon:"🛰️", status:"unlockable", phase:1, requiresTech:"orbital_mechanics", desc:"Early stations + constellations. Satellite data boosts science (+1%/10 TB stored, max +25%) and economy.", bonus:"Each Mission Control links Earth to orbit." },
+  { id:"moon", name:"Moon", icon:"🌙", status:"locked", phase:2, desc:"Phase 2: Artemis-style outposts, regolith mining, far-side telescopes." },
+  { id:"mars", name:"Mars", icon:"🔴", status:"locked", phase:3, desc:"Phase 3: self-sustaining colonies, terraforming preliminaries." },
+  { id:"outer", name:"Outer System", icon:"♃", status:"locked", phase:3, desc:"Phase 3: Belt mining, Jovian energy." },
+  { id:"interstellar", name:"Interstellar", icon:"✨", status:"locked", phase:4, desc:"Phase 4: probes, then arks to nearby stars." },
+];
+
+const SPACECRAFT = [
+  { id:"sounding", name:"Sounding Rocket", icon:"🎈", status:"available", cost:{credits:200, rocket_parts:1}, desc:"Suborbital hop. +40 RP, +1 milestone progress.", reward:{science:40} },
+  { id:"comsat", name:"Comsat Constellation", icon:"📡", status:"available", requiresTech:"orbital_mechanics", cost:{credits:600, rocket_parts:3, electronics:6}, desc:"Deploys 24 sats. Permanent +0.4 science/s and +0.8 ₡/s.", reward:{} },
+  { id:"crew_capsule", name:"Crewed Capsule", icon:"🧑‍🚀", status:"available", requiresTech:"orbital_mechanics", cost:{credits:1200, rocket_parts:6, battery:4}, desc:"First crew to orbit. Huge happiness + QoL celebration.", reward:{science:300, happiness:3} },
+  { id:"lunar_flyby", name:"Lunar Flyby", icon:"🌙", status:"locked", phase:2, cost:{credits:5000}, desc:"Phase 2: loop the Moon and return. Requires Lunar program." },
+  { id:"mars_transit", name:"Mars Transit", icon:"🔴", status:"locked", phase:3, cost:{credits:20000}, desc:"Phase 3." },
+];
+
+const OBJECTIVES = [
+  { id:"obj_power", title:"Stabilize the Grid", hint:"Own 3 energy buildings", check:s=>countSector(s,"Energy")>=3, reward:{credits:300} },
+  { id:"obj_mine", title:"Industrial Base", hint:"Own 8 mining buildings", check:s=>countSector(s,"Mining")>=8, reward:{credits:400, science:40} },
+  { id:"obj_food", title:"Breadbasket", hint:"Stockpile 600 food", check:s=>amt(s,"food")>=600, reward:{science:60} },
+  { id:"obj_steel", title:"Steel Age", hint:"Stockpile 80 steel", check:s=>amt(s,"steel")>=80, reward:{credits:500} },
+  { id:"obj_lab", title:"Enlightenment", hint:"Build a Research Lab", check:s=>(s.buildings["research_lab"]||0)>=1, reward:{science:80} },
+  { id:"obj_tech3", title:"Renaissance", hint:"Research 3 technologies", check:s=>Object.keys(s.techs).length>=3, reward:{credits:600, science:100} },
+  { id:"obj_housing", title:"Roofs for All", hint:"Housing capacity ≥ 8.8B", check:s=>housingCap(s)>=8.8e9, reward:{credits:700} },
+  { id:"obj_pop", title:"Baby Boom", hint:"Population ≥ 8.6B", check:s=>s.pop>=8.6e9, reward:{science:200} },
+  { id:"obj_chip", title:"Silicon Awakening", hint:"Build a Chip Fab", check:s=>(s.buildings["chip_fab"]||0)>=1, reward:{credits:900} },
+  { id:"obj_nuclear", title:"Atom Tamed", hint:"Commission a Fission Plant", check:s=>(s.buildings["nuclear_plant"]||0)>=1, reward:{science:300} },
+  { id:"obj_orbit", title:"To Orbit", hint:"Research Orbital Mechanics", check:s=>!!s.techs["orbital_mechanics"], reward:{credits:1500, science:300} },
+  { id:"obj_launch", title:"Liftoff", hint:"Build a Launch Complex", check:s=>(s.buildings["launch_pad"]||0)>=1, reward:{science:400} },
+  { id:"obj_benef", title:"Beneficiation", hint:"Build an ore crusher", check:s=>((s.buildings["iron_crusher"]||0)+(s.buildings["copper_crusher"]||0))>=1, reward:{science:150} },
+  { id:"obj_steel2", title:"Integrated Steel", hint:"Build a Blast Furnace", check:s=>(s.buildings["blast_furnace"]||0)>=1, reward:{credits:800, science:150} },
+  { id:"obj_alloy", title:"Alloy Age", hint:"Stockpile 20 superalloy", check:s=>amt(s,"steel_alloy")>=20, reward:{credits:1200} },
+  { id:"obj_chem", title:"Chemical Industry", hint:"Build a Chemical Plant", check:s=>(s.buildings["chemical_plant"]||0)>=1, reward:{science:200} },
+  { id:"obj_assembly", title:"Lights-Out Factory", hint:"Build an Assembly Plant or Avionics Works", check:s=>((s.buildings["assembly_plant"]||0)+(s.buildings["avionics_works"]||0))>=1, reward:{credits:1000, science:200} },
+  { id:"obj_yard", title:"Megastructure Seed", hint:"Build an Orbital Yard", check:s=>(s.buildings["orbital_yard"]||0)>=1, reward:{credits:2500, science:500} },
+];
+
+function amt(s,id){ return s.resources[id]||0; }
+function countSector(s, sector){
+  // dynamic import avoided: engine passes building defs via s._defs
+  let n=0; for (const [id,c] of Object.entries(s.buildings)) { if ((s._defs[id]||{}).sector===sector) n+=c; }
+  return n;
+}
+function housingCap(s){ return s._housingCap||0; }
+
+const TIPS = [
+  "Energy deficit halves all industry. Watch the ⚡ balance first.",
+  "Steel needs iron + coal. Build mines before mills.",
+  "Hydroponics feeds megacities but drinks power — pair with solar + storage.",
+  "Trade Ports and Financial Hubs turn jobs into credits.",
+  "Research Labs first — tech multipliers snowball everything.",
+  "Housing caps growth. Keep capacity ~5% above population.",
+  "Offline progress accrues up to 16h at 60% efficiency.",
+  "Satellites boost the whole planet. Aim for orbit by 2040.",
+  "Crush ore before smelting: crushers + furnaces beat raw-ore mills.",
+  "Coke + limestone + concentrate: the blast furnace rewards the full chain.",
+  "Sell surplus production in the Industry tab — keep reserves for building.",
+  "Starved factory? Check Industry → bottlenecks: build the limiting input first.",
+  "Mk II/III upgrades multiply a facility's throughput without new land.",
+  "Superalloys, composites and avionics turn early iron, copper and oil into spacecraft.",
+];
+
+
+// Terra Ascendant — INDUSTRY catalogue: production chains, facility levels, trade presets
+// Chains are visual groupings of resource IDs; the engine reads BUILDINGS for real I/O.
+const CHAINS = [
+  { id:"steel_chain", name:"Steel Chain", icon:"🏗️", stages:[
+    { name:"Extract", items:["iron_ore","coal","limestone"] },
+    { name:"Beneficiate", items:["iron_concentrate","coke"] },
+    { name:"Smelt", items:["pig_iron"] },
+    { name:"Cast & Roll", items:["steel"] },
+    { name:"Machine", items:["steel_parts"] },
+    { name:"Alloy", items:["steel_alloy"] },
+  ]},
+  { id:"copper_chain", name:"Copper Chain", icon:"🔶", stages:[
+    { name:"Extract", items:["copper_ore"] },
+    { name:"Concentrate", items:["copper_concentrate"] },
+    { name:"Refine", items:["copper"] },
+    { name:"Draw", items:["copper_wire"] },
+    { name:"Assemble", items:["electronics","avionics"] },
+  ]},
+  { id:"aluminum_chain", name:"Aluminum Chain", icon:"⬜", stages:[
+    { name:"Extract", items:["bauxite"] },
+    { name:"Refine", items:["alumina"] },
+    { name:"Smelt", items:["aluminum"] },
+  ]},
+  { id:"chemical_chain", name:"Chemical & Fuel Chain", icon:"🧪", stages:[
+    { name:"Extract", items:["crude_oil","natural_gas","water"] },
+    { name:"Process", items:["chemicals","refined_fuel","plastic"] },
+    { name:"Upgrade", items:["fertilizer","composites","uranium_fuel"] },
+  ]},
+  { id:"construction_chain", name:"Construction Chain", icon:"🏛️", stages:[
+    { name:"Harvest", items:["timber","limestone"] },
+    { name:"Mill", items:["lumber","cement"] },
+    { name:"Batch", items:["concrete","glass"] },
+    { name:"Build", items:["machinery","battery"] },
+  ]},
+  { id:"space_chain", name:"Space & Megastructures", icon:"🚀", stages:[
+    { name:"Advanced mats", items:["steel_alloy","composites","avionics"] },
+    { name:"Hardware", items:["rocket_parts","semiconductor"] },
+    { name:"Operations", items:["satellite_data"] },
+  ]},
+];
+
+// Facility upgrade levels: throughput, power and upkeep scale; jobs scale mildly.
+const LEVELS = [
+  { name:"Mk I", mult:1, power:1, jobs:1 },
+  { name:"Mk II", mult:1.9, power:1.6, jobs:1.3 },
+  { name:"Mk III", mult:3.2, power:2.6, jobs:1.7 },
+];
+// Tech required to reach each level (index = level-1). Level 1 always available.
+const LEVEL_REQ = [null, "automation_1", "automation_2"];
+const LEVEL_SCIENCE = [0, 150, 300]; // extra science cost per upgrade tier
+
+// Trade presets applied from the Industry tab.
+const TRADE_PRESETS = {
+  stockpile: { name:"Stockpile all", desc:"Sell nothing. Hoard for expansion.", pct:0 },
+  balanced: { name:"Balanced", desc:"Sell 25% of output, keep reserves.", pct:25 },
+  surplus: { name:"Sell surplus", desc:"Sell 50% of output above reserves.", pct:50 },
+  aggressive: { name:"Aggressive", desc:"Sell 80% of output. Fast credits, thin buffers.", pct:80 },
+};
+
+
+// Terra Ascendant — core simulation engine (tick, pop model, saves, offline)
+// Deep-industry systems: facility levels (Mk I-III), pause/priority, auto-sell trade
+// with reserves, per-resource production stats, bottleneck tracking.
+
+const SAVE_KEY = "terra_ascendant_save_v1";
+const GAME_HOURS_PER_SEC = 2; // 1 real sec = 2 game hours at 1x
+const OFFLINE_CAP_H = 16, OFFLINE_EFF = 0.6;
+
+const BDEF = Object.fromEntries(BUILDINGS.map(b => [b.id, b]));
+const TDEF = Object.fromEntries(TECHS.map(t => [t.id, t]));
+
+function fmt(n){
+  if (n==null || isNaN(n)) return "0";
+  const neg = n<0; n=Math.abs(n);
+  let s;
+  if (n>=1e12) s=(n/1e12).toFixed(2)+"T";
+  else if (n>=1e9) s=(n/1e9).toFixed(2)+"B";
+  else if (n>=1e6) s=(n/1e6).toFixed(2)+"M";
+  else if (n>=1e3) s=(n/1e3).toFixed(1)+"K";
+  else if (n>=100) s=n.toFixed(0);
+  else if (n>=10) s=n.toFixed(1);
+  else s=n.toFixed(2);
+  return (neg?"-":"")+s;
+}
+function fmtRate(n){ return (n>=0?"+":"")+fmt(n)+"/s"; }
+function fmtYear(y){ const yr=Math.floor(y); const m=Math.floor((y-yr)*12); const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]; return `${MN[m]} ${yr}`; }
+
+function defaultTrade(){
+  const t={};
+  for (const r of RESOURCES){
+    if (!r.price) continue;
+    const frac = (r.id==="food"||r.id==="water") ? 0.4 : 0.25;
+    t[r.id]={ pct:0, reserve:Math.floor((r.cap||1000)*frac) };
+  }
+  return t;
+}
+
+function newGame(){
+  const resources={};
+  for (const r of RESOURCES) resources[r.id]=r.start||0;
+  return {
+    version:2, savedAt:Date.now(), year:2026.0, tick:0,
+    resources,
+    buildings:{ iron_mine:4, copper_mine:2, coal_mine:3, oil_well:1, gas_field:1, silicon_quarry:1, timber_camp:2, water_pump:3, wheat_farm:4, fishery:1, coal_plant:2, gas_plant:1, solar_farm:2, steel_mill:2, copper_smelter:1, cement_plant:1, glass_works:1, research_lab:1, housing_district:2, financial_hub:1, limestone_quarry:1, sawmill:1 },
+    techs:{}, levels:{}, paused:{}, priority:{}, trade:defaultTrade(),
+    totals:{ made:{}, used:{}, sold:{}, earned:0 },
+    pop:8200000000, happiness:62, housingCap:8400000000,
+    jobs:0, workforce:3690000000, employment:0.86, qol:40,
+    energyProd:0, energyCons:1, energySat:1, foodSat:1, waterSat:1,
+    rates:{}, soldRate:{}, bottle:{}, objectivesDone:[], log:[], launches:0, sats:0,
+    settings:{speed:1}, _defs:BDEF, _housingCap:8400000000,
+    stats:{earned:0, built:0}, muted:false,
+  };
+}
+
+// ——— facility levels / pause / priority / trade ———
+function levelOf(s,id){ return (s.levels&&s.levels[id])||1; }
+function thrpt(s,id){ const L=LEVELS[levelOf(s,id)-1]||LEVELS[0]; return L.mult; }
+function powerMult(s,id){ const L=LEVELS[levelOf(s,id)-1]||LEVELS[0]; return L.power; }
+function jobsMult(s,id){ const L=LEVELS[levelOf(s,id)-1]||LEVELS[0]; return L.jobs; }
+function upgradeCost(s,id){
+  const lvl=levelOf(s,id); if (lvl>=LEVELS.length) return null;
+  const d=BDEF[id]; const n=s.buildings[id]||0; const disc=discountOf(s);
+  const out={};
+  for (const [k,v] of Object.entries(d.cost||{})) out[k]=Math.ceil(v*Math.pow(1.6,n)*(1-disc)*1.5*lvl);
+  out.science=(LEVEL_SCIENCE[lvl]||150);
+  return out;
+}
+function upgradeReq(s,id){
+  const lvl=levelOf(s,id);
+  const req=LEVEL_REQ[lvl]; // req to go from lvl -> lvl+1
+  if (!req) return null;
+  return s.techs[req] ? null : req;
+}
+function upgradeBuilding(s,id){
+  const lvl=levelOf(s,id); if (lvl>=LEVELS.length) return {ok:false};
+  const need=LEVEL_REQ[lvl]; if (need && !s.techs[need]) return {ok:false, need};
+  const cost=upgradeCost(s,id);
+  if(!canAfford(s,cost)) return {ok:false, cost};
+  for(const [k,v] of Object.entries(cost)) s.resources[k]=(s.resources[k]||0)-v;
+  s.levels[id]=lvl+1;
+  pushLog(s, `⬆ ${BDEF[id].name} upgraded to ${(LEVELS[lvl]||{}).name||("Mk "+(lvl+1))}`);
+  return {ok:true, cost};
+}
+function togglePause(s,id){ s.paused[id]=!s.paused[id]; if(!s.paused[id]) delete s.paused[id]; }
+function togglePriority(s,id){ s.priority[id]=!s.priority[id]; if(!s.priority[id]) delete s.priority[id]; }
+function setTrade(s,resId,pct,reserve){
+  if(!s.trade[resId]) s.trade[resId]={pct:0,reserve:0};
+  if (pct!=null) s.trade[resId].pct=Math.max(0,Math.min(90,Math.round(pct)));
+  if (reserve!=null) s.trade[resId].reserve=Math.max(0,Math.floor(reserve));
+}
+function applyTradePreset(s,pct){
+  for (const k of Object.keys(s.trade)) s.trade[k].pct=pct;
+}
+function priceOf(resId){ return (RESOURCE_MAP[resId]||{}).price||0; }
+
+function housingCapOf(s){
+  let cap = 8000000000;
+  for (const [id,c] of Object.entries(s.buildings)){
+    const d=BDEF[id]; if (d && d.housing) cap += d.housing*c;
+  }
+  return cap;
+}
+function jobsOf(s){
+  let j = s.pop*0.38; // private service economy baseline
+  for (const [id,c] of Object.entries(s.buildings)){ const d=BDEF[id]; if(d&&d.jobs) j += d.jobs*c*jobsMult(s,id)*1e6*2.2; }
+  return j;
+}
+function multFor(s, buildingId){
+  const d=BDEF[buildingId]; let m=1;
+  for (const tid of Object.keys(s.techs)){
+    const t=TDEF[tid]; if(!t||!t.effects) continue;
+    for (const e of t.effects){
+      if (e.type!=="mult") continue;
+      if (e.target==="*") m*=e.value;
+      else if (typeof e.target==="string" && e.target.startsWith("sector:")){
+        if (d && d.sector===e.target.slice(7)) m*=e.value;
+      }
+      else if (e.target===buildingId) m*=e.value;
+    }
+  }
+  return m;
+}
+function discountOf(s){
+  const n = s.buildings["construction_yard"]||0;
+  return Math.min(0.4, n*0.02);
+}
+function buildingCost(s, id){
+  const d=BDEF[id]; const n=s.buildings[id]||0; const disc=discountOf(s);
+  const out={};
+  for (const [k,v] of Object.entries(d.cost||{})) out[k]=Math.ceil(v*Math.pow(1.6,n)*(1-disc));
+  return out;
+}
+function canAfford(s, cost){
+  if (!cost) return false;
+  for (const [k,v] of Object.entries(cost)) if ((s.resources[k]||0)<v-1e-9) return false;
+  return true;
+}
+function techAvailable(s, t){
+  if (s.techs[t.id]) return false;
+  for (const r of (t.req||[])) if (!s.techs[r]) return false;
+  return true;
+}
+
+function tick(s, dt){
+  // dt = real seconds (already scaled by speed outside)
+  s.tick++;
+  const gameHours = dt*GAME_HOURS_PER_SEC;
+  s.year += gameHours/8760;
+  s._defs = BDEF; s._housingCap = housingCapOf(s); s.housingCap = s._housingCap;
+  const R = s.resources;
+  if (!s.totals) s.totals={made:{},used:{},sold:{},earned:0};
+  if (!s.trade) s.trade=defaultTrade();
+  const T=s.totals;
+
+  // priority ordering: ★ buildings consume inputs first
+  const entries = Object.entries(s.buildings).filter(([,c])=>c>0);
+  entries.sort((a,b)=>((s.priority[b[0]]?1:0)-(s.priority[a[0]]?1:0)));
+
+  // --- energy balance first (plants produce independent of inputs partially) ---
+  let prod=0, cons=0;
+  for (const [id,c] of entries){
+    const d=BDEF[id]; if(!d) continue;
+    if (s.paused[id]) continue;
+    const m=multFor(s,id), th=thrpt(s,id), pm=powerMult(s,id);
+    if (d.power>0){
+      let ok=1;
+      if (d.inputs) for (const [k,v] of Object.entries(d.inputs)){
+        const need=v*c*th*m*dt; const have=R[k]||0;
+        if (need>0 && have<need) ok=Math.min(ok, have/need);
+      }
+      prod += d.power*c*pm*(d.inputs? (0.25+0.75*ok):1) * (d.sector==="Energy"? energyTechMult(s):1);
+    } else if (d.power<0) cons += -d.power*c*pm;
+  }
+  const popB = s.pop/1e9;
+  cons += popB*2.4;
+  s.energyProd=prod; s.energyCons=cons;
+  s.energySat = cons<=0?1:Math.min(1, prod/Math.max(0.001,cons));
+  const energyEff = 0.45+0.55*s.energySat;
+
+  // --- orbital bonus ---
+  const satBonus = 1 + Math.min(0.25, (R.satellite_data||0)/400);
+
+  // --- per-building production ---
+  const inRate={}, outRate={};
+  s.bottle = {};
+  for (const [id,c] of entries){
+    const d=BDEF[id]; if(!d) continue;
+    if (s.paused[id]){ s.bottle[id]={paused:true, eff:0, limiting:null}; continue; }
+    const th=thrpt(s,id);
+    const m=multFor(s,id)*energyEff*(d.sector==="Science"?satBonus:1);
+    let scale=1, limiting=null;
+    if (d.inputs) for (const [k,v] of Object.entries(d.inputs)){
+      const need=v*c*th*m*dt; if (need<=0) continue;
+      const have=R[k]||0;
+      if (have<need){ const r=have/Math.max(1e-9,need); if (r<scale){scale=r; limiting=k;} }
+      if (scale<=0){scale=0;break;}
+    }
+    s.bottle[id]={ eff:scale, limiting:scale<0.999?limiting:null, paused:false, priority:!!s.priority[id], level:levelOf(s,id) };
+    if (scale<=0) continue;
+    const eff = m*scale;
+    if (d.inputs) for (const [k,v] of Object.entries(d.inputs)){
+      const use=v*c*th*eff*dt; R[k]=Math.max(0,(R[k]||0)-use);
+      inRate[k]=(inRate[k]||0)+use/dt;
+      T.used[k]=(T.used[k]||0)+use;
+    }
+    if (d.outputs) for (const [k,v] of Object.entries(d.outputs)){
+      let gain=v*c*th*eff*dt;
+      const cap=(RESOURCE_MAP[k]?RESOURCE_MAP[k].cap:1e9)||1e9;
+      R[k]=Math.min(cap,(R[k]||0)+gain);
+      outRate[k]=(outRate[k]||0)+gain/dt;
+      T.made[k]=(T.made[k]||0)+gain;
+    }
+    if (d.creditsPerSec) { const g2=d.creditsPerSec*c*energyEff*satBonus*dt; R.credits=Math.min(RESOURCE_MAP.credits.cap,(R.credits||0)+g2); outRate.credits=(outRate.credits||0)+g2/dt; T.made.credits=(T.made.credits||0)+g2; }
+    if (d.upkeep && d.upkeep.credits){ const u=d.upkeep.credits*c*powerMult(s,id)*dt; R.credits=Math.max(0,(R.credits||0)-u); }
+  }
+
+  // grid buffer follows surplus/deficit
+  const netE = (prod-cons);
+  R.energy=Math.max(0,Math.min(RESOURCE_MAP.energy.cap,(R.energy||0)+netE*dt*0.4));
+
+  // --- population consumes food/water ---
+  const foodNeed=popB*1.15*dt, waterNeed=popB*2.0*dt;
+  const foodHave=R.food||0, waterHave=R.water||0;
+  R.food=Math.max(0,foodHave-foodNeed); R.water=Math.max(0,waterHave-waterNeed);
+  T.used.food=(T.used.food||0)+foodNeed; T.used.water=(T.used.water||0)+waterNeed;
+  s.foodSat = foodNeed>0?Math.min(1,(foodHave+ (outRate.food||0)*dt)/Math.max(1e-9,foodNeed)):1;
+  s.waterSat = waterNeed>0?Math.min(1,(waterHave+(outRate.water||0)*dt)/Math.max(1e-9,waterNeed)):1;
+
+  // --- auto-sell trade (configurable % of gross output, never below reserve) ---
+  s.soldRate={};
+  let salesEarned=0;
+  for (const [resId,pol] of Object.entries(s.trade)){
+    const price=priceOf(resId); if (!price || !pol || !pol.pct) continue;
+    const made=(outRate[resId]||0)*dt; if (made<=0) continue;
+    const want=made*(pol.pct/100);
+    const avail=(R[resId]||0)-(pol.reserve||0);
+    if (avail<=0) continue;
+    const sell=Math.min(want, avail);
+    if (sell<=0) continue;
+    R[resId]-=sell;
+    const earn=sell*price;
+    R.credits=Math.min(RESOURCE_MAP.credits.cap,(R.credits||0)+earn);
+    salesEarned+=earn;
+    T.sold[resId]=(T.sold[resId]||0)+sell;
+    T.earned+=earn;
+    s.soldRate[resId]=(s.soldRate[resId]||0)+sell/dt;
+  }
+  if (salesEarned>0) T.made.credits=(T.made.credits||0)+salesEarned;
+
+  // net rates for display
+  s.rates={}; for (const r of RESOURCES) s.rates[r.id]=(outRate[r.id]||0)-(inRate[r.id]||0)-(s.soldRate[r.id]||0);
+  s.rates.food=(outRate.food||0)-(inRate.food||0)-(s.soldRate.food||0)-popB*1.15; s.rates.water=(outRate.water||0)-(inRate.water||0)-(s.soldRate.water||0)-popB*2.0;
+  s.rates.energy=netE;
+  // gross / consumption breakdown for the Industry statistics table
+  s.madeRate={...outRate};
+  s.usedRate={...inRate};
+  s.usedRate.food=(inRate.food||0)+popB*1.15; s.usedRate.water=(inRate.water||0)+popB*2.0;
+
+  // --- economy: taxes ---
+  const happyF=0.5+0.5*(s.happiness/100);
+  const taxIncome=(2.0+popB*1.2)*happyF*Math.max(0.4,s.employment)*energyEff*satBonus;
+  R.credits=Math.min(RESOURCE_MAP.credits.cap,(R.credits||0)+taxIncome*dt);
+  s.rates.credits=(s.rates.credits||0)+taxIncome - upkeepPerSec(s);
+  s.stats.earned+=taxIncome*dt;
+
+  // --- population dynamics ---
+  const housingCov=Math.min(1.2, s.housingCap/Math.max(1,s.pop));
+  const foodF=Math.min(1,s.foodSat), waterF=Math.min(1,s.waterSat);
+  const starving = (foodHave<=0.01 && s.rates.food<0) || (waterHave<=0.01 && s.rates.water<0);
+  let growth = 0.0000000045;
+  growth *= (0.3+0.7*foodF)*(0.4+0.6*waterF)*(0.4+0.6*Math.min(1,housingCov))*happyF;
+  if (s.pop>s.housingCap) growth -= 0.000000004;
+  if (starving) growth -= 0.000000012;
+  s.pop=Math.max(1000000000, Math.min(30000000000, s.pop*(1+growth*gameHours)));
+
+  // --- employment / happiness / qol ---
+  s.workforce=s.pop*0.45; s.jobs=jobsOf(s);
+  const targetEmp=Math.min(1, s.jobs/Math.max(1,s.workforce));
+  s.employment += (targetEmp-s.employment)*Math.min(1,dt*0.2);
+  let qolBase=34;
+  for (const [id,c] of Object.entries(s.buildings)){ const d=BDEF[id]; if(d&&d.qol) qolBase+=d.qol*c; }
+  qolBase+= (s.sats||0)*1.5;
+  s.qol += (Math.min(95,qolBase)-s.qol)*Math.min(1,dt*0.05);
+  const happyTarget=Math.max(5,Math.min(98,
+    30 + foodF*18 + waterF*8 + Math.min(1,housingCov)*12 + s.employment*12 + (s.qol/100)*20 - (s.energySat<0.85?10:0)
+  ));
+  s.happiness += (happyTarget-s.happiness)*Math.min(1,dt*0.08);
+
+  // objectives
+  for (const o of OBJECTIVES){
+    if (!s.objectivesDone.includes(o.id)){
+      try{ if(o.check(s)){ s.objectivesDone.push(o.id);
+        for(const [k,v] of Object.entries(o.reward||{})) R[k]=Math.min((RESOURCE_MAP[k]?RESOURCE_MAP[k].cap:1e9)||1e9,(R[k]||0)+v);
+        pushLog(s, `✔ Objective complete: ${o.title}`);
+      }}catch(e){}
+    }
+  }
+  return {inRate,outRate,taxIncome,salesEarned};
+}
+function energyTechMult(s){
+  let m=1;
+  for (const tid of Object.keys(s.techs)){ const t=TDEF[tid]; if(!t)continue;
+    for(const e of (t.effects||[])) if(e.type==="mult"){
+      if(e.target==="sector:Energy") m*=e.value;
+    }}
+  if (s.techs["ai_assist"]) m*=1.25;
+  return m;
+}
+function upkeepPerSec(s){ let u=0; for(const [id,c] of Object.entries(s.buildings)){const d=BDEF[id]; if(d&&d.upkeep&&d.upkeep.credits) u+=d.upkeep.credits*c*powerMult(s,id);} return u; }
+
+function buyBuilding(s, id){
+  const cost=buildingCost(s,id);
+  if(!canAfford(s,cost)) return {ok:false, cost};
+  for(const [k,v] of Object.entries(cost)) s.resources[k]-=v;
+  s.buildings[id]=(s.buildings[id]||0)+1; s.stats.built++;
+  return {ok:true, cost};
+}
+function buyTech(s, id){
+  const t=TDEF[id]; if(!t||s.techs[id]) return {ok:false};
+  if(!techAvailable(s,t)) return {ok:false};
+  if((s.resources.science||0)<t.cost) return {ok:false};
+  s.resources.science-=t.cost; s.techs[id]=true;
+  pushLog(s, `⚛ Researched: ${t.name}`);
+  return {ok:true};
+}
+function pushLog(s, msg){
+  s.log.unshift({t:s.year, msg});
+  if (s.log.length>120) s.log.length=120;
+}
+
+// ——— saves ———
+function save(s){
+  try{ s.savedAt=Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(serialize(s))); }catch(e){}
+}
+function serialize(s){
+  const { _defs,_housingCap,rates,madeRate,usedRate,soldRate,bottle,energyProd,energyCons,energySat,foodSat,waterSat,workforce,jobs,employment,housingCap,...rest } = s;
+  return rest;
+}
+function load(){
+  try{
+    const raw=localStorage.getItem(SAVE_KEY);
+    if(!raw) return null;
+    const d=JSON.parse(raw); const g=newGame();
+    Object.assign(g,d);
+    g.version=2;
+    g._defs=BDEF; g.rates=g.rates||{}; g.soldRate=g.soldRate||{}; g.bottle=g.bottle||{};
+    g.madeRate=g.madeRate||{}; g.usedRate=g.usedRate||{};
+    if(!g.levels) g.levels={}; if(!g.paused) g.paused={}; if(!g.priority) g.priority={};
+    if(!g.totals) g.totals={made:{},used:{},sold:{},earned:0};
+    if(!g.trade) g.trade=defaultTrade();
+    else { const def=defaultTrade(); for (const k of Object.keys(def)) if(!g.trade[k]) g.trade[k]=def[k]; }
+    return g;
+  }catch(e){ return null; }
+}
+function offlineGains(s){
+  const elapsed=Math.min(OFFLINE_CAP_H*3600, Math.max(0,(Date.now()-(s.savedAt||Date.now()))/1000));
+  if (elapsed<60) return null;
+  const before=JSON.stringify(s.resources); const y0=s.year, p0=s.pop;
+  const step=5; let t=0;
+  while(t<elapsed){ const dt=Math.min(step, elapsed-t); tickScaled(s, dt*OFFLINE_EFF); t+=dt; if(t>OFFLINE_CAP_H*3600+10) break; }
+  s.savedAt=Date.now();
+  const gained={};
+  const after=s.resources;
+  const b=JSON.parse(before);
+  for(const k of Object.keys(after)) { const d=(after[k]||0)-(b[k]||0); if(Math.abs(d)>0.01) gained[k]=d; }
+  return {seconds:elapsed, gained, popGain:s.pop-p0, yearGain:s.year-y0};
+}
+function tickScaled(s, dt){ tick(s, Math.min(dt,30)); }
+function exportSave(s){
+  return JSON.stringify(serialize({...s, savedAt:Date.now()}));
+}
+function importSave(json){
+  const d=JSON.parse(json); const g=newGame(); Object.assign(g,d); g._defs=BDEF;
+  if(!g.levels) g.levels={}; if(!g.paused) g.paused={}; if(!g.priority) g.priority={};
+  if(!g.totals) g.totals={made:{},used:{},sold:{},earned:0};
+  if(!g.trade) g.trade=defaultTrade();
+  return g;
+}
+
+
+// Terra Ascendant — interactive Earth renderer (2D canvas, screenshot-safe)
+// Orthographic globe: gradient oceans, vector continents, ice caps, clouds,
+// night-side city lights scaled by development, orbital ring + launch arcs.
+function createEarth(canvas){
+  const ctx = canvas.getContext("2d");
+  const S = {
+    rot: -1.6, tilt: 0.41, auto: true, mode: 0, // 0 day, 1 night, 2 infra
+    clouds: 0, infra: 0.25, nightMix: 0.35,
+    drag:false, lx:0, targetRot:-1.6,
+  };
+  // Simplified continent polygons as [lon,lat] (degrees). Coarse but recognizable.
+  const LAND = [
+    // North America
+    [[-168,66],[-158,71],[-140,70],[-125,72],[-110,73],[-95,72],[-85,70],[-75,72],[-65,62],[-55,52],[-65,50],[-75,45],[-70,42],[-75,35],[-80,32],[-80,25],[-90,20],[-97,16],[-105,20],[-110,24],[-117,33],[-125,40],[-125,49],[-132,56],[-150,60],[-168,66]],
+    // Greenland
+    [[-58,64],[-52,60],[-44,60],[-40,65],[-45,70],[-55,72],[-60,70],[-58,64]],
+    // South America
+    [[-79,9],[-70,11],[-60,8],[-50,0],[-40,-3],[-35,-8],[-40,-20],[-48,-28],[-58,-38],[-65,-48],[-70,-55],[-75,-50],[-72,-40],[-70,-28],[-75,-15],[-80,-5],[-79,9]],
+    // Europe
+    [[-9,36],[-9,43],[-2,48],[-5,50],[0,52],[8,55],[8,58],[18,60],[25,65],[32,70],[40,68],[45,60],[40,55],[30,55],[28,60],[20,55],[12,54],[5,50],[-2,44],[-9,36]],
+    // Africa
+    [[-17,15],[-10,5],[-5,5],[0,6],[8,4],[12,0],[14,-10],[20,-18],[26,-28],[32,-29],[36,-22],[40,-12],[48,-2],[52,2],[48,11],[40,15],[35,18],[30,32],[20,33],[10,34],[0,36],[-9,32],[-15,25],[-17,15]],
+    // Asia
+    [[40,68],[55,72],[75,73],[95,76],[115,77],[130,72],[150,70],[160,70],[178,68],[178,62],[160,60],[155,52],[142,45],[140,35],[128,34],[122,28],[110,20],[108,12],[100,8],[98,12],[92,20],[85,20],[78,8],[72,20],[60,25],[55,26],[50,30],[44,32],[40,38],[35,36],[30,36],[28,42],[35,45],[40,50],[40,60],[40,68]],
+    // SE Asia islands + Japan
+    [[95,5],[100,0],[105,-5],[115,-2],[120,0],[125,2],[130,-3],[135,-4],[140,-6],[140,0],[132,4],[125,8],[120,12],[112,15],[105,10],[100,8],[95,5]],
+    [[130,31],[133,34],[138,35],[141,40],[142,45],[140,42],[137,37],[132,33],[130,31]],
+    // Australia
+    [[114,-22],[112,-28],[115,-35],[120,-34],[128,-32],[135,-35],[140,-38],[146,-39],[150,-37],[153,-30],[153,-25],[146,-19],[142,-15],[136,-12],[130,-12],[124,-15],[114,-22]],
+  ];
+  const CITIES = [];
+  // deterministic pseudo-random cities on land (rejection sample by rough land test)
+  let seed = 7;
+  const rnd = ()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
+  function landTest(lon,lat){
+    // coarse bounding test against polygons via point-in-poly for a few key boxes
+    // simpler: accept points and rely on visual plausibility near continents
+    return true;
+  }
+  const CITY_SPOTS = [
+    [-74,40],[-118,34],[-87,41],[-95,29],[-99,19],[-46,-23],[-58,-34],[18,-33],[28,41],[2,48],[13,52],[30,59],[-1,51],[37,55],[55,25],[77,28],[72,19],[90,22],[100,13],[114,22],[121,31],[116,39],[127,37],[139,35],[144,-37],[151,-33],[115,-32],[11,45],[44,41],[3,36],[36,-1],[31,30],[35,32],[51,35],[59,36],[78,32],[-36,63],[-43,-22],[-70,-33],[-77,-12],[-99,39],[-122,37],[-112,33],[-84,10],[-79,9],[9,4],[24,60],[-6,54],[19,52],[21,41],[23,32],[47,29],[17,32],[12,42],[-8,38],[7,46],[46,24],[39,21],[67,24],[80,7],[96,16],[103,1],[106,-6],[120,14],[113,23],[118,24],[129,33],[141,43],[135,34],[126,37],[122,37],[108,34],[104,30],[98,24],[91,23],[87,26],[82,27],[76,30],[70,22],[73,33],[60,24],[58,23],[44,12],[43,11],[38,15],[32,15],[29,31],[27,37],[26,38],[36,36],[34,31],[33,39],[30,41],[28,45],[32,53],[37,56],[48,30],[44,40],[40,48],[47,55],[55,56],[60,56],[66,48],[71,42],[76,43],[82,55],[88,56],[94,56],[99,57],[104,58],[109,60],[113,62],[120,62],[128,64],[135,67],[142,68],[150,64],[158,60],[166,62],[174,64],[-52,47],[-63,44],[-71,46],[-79,43],[-76,39],[-81,25],[-90,14],[-96,17],[-104,21],[-111,26],[-116,31],[-121,36],[-123,46],[-130,55],[-140,60],[-150,61],[-135,57],[-125,49],[-117,41],[-109,37],[-104,29],[-97,26],[-90,21],[-83,28],[-76,32],[-68,47],[-60,55],[-65,60],[-70,62],[-78,62],[-85,66],[-92,66],[-100,68],[-110,68],[-120,70],[-130,70],[-140,70],[-150,71],[-160,70],[-168,66],[-64,-31],[-57,-38],[-62,-41],[-68,-50],[-71,-54],[-73,-37],[-72,-30],[-70,-23],[-66,-15],[-60,-10],[-55,-5],[-50,0],[-44,-3],[-38,-6],[-35,-9],[-41,-22],[-47,-25],[-52,-32],[-48,-28],[8,50],[14,50],[20,54],[26,58],[16,58],[5,58],[0,57],[-4,50],[6,45],[10,43],[15,40],[20,40],[24,38],[28,37],[34,39],[40,42],[46,42],[50,40],[54,38],[58,36],[61,32],[54,26],[52,24],[50,26],[48,30],[46,31],[44,33],[42,35],[39,36],[37,32],[35,33],[33,31],[31,29],[29,27],[27,25],[31,23],[35,24],[39,25],[43,27],[47,27],[50,29],[53,32],[56,34],[59,36],[62,38],[66,40],[70,42],[74,44],[78,46],[82,48],[86,50],[90,52],[94,54],[98,56],[102,58],[106,60],[110,62],[114,64],[118,66],[122,68],[126,70],[130,72],[134,74],[138,76],[142,74],[146,72],[150,70],[154,68],[158,66],[162,64],[166,62],[170,60],[174,58],[178,56],[-20,64],[-22,66],[-25,70],[-30,68],[-35,65],[-40,62],[-45,60],[-50,59],[-54,58],[-58,55],[-61,52],[-64,50],[-68,48],[-72,46],[-75,44],[-78,42],[-80,38],[-82,34],[-84,30],[-86,26],[-88,22],[-90,18],[-92,14],[-94,10],[-96,6],[-98,2],[-100,-2],[-102,-6],[-104,-10],[-106,-14],[-108,-18],[-110,-22],[-112,-26],[-114,-30],[-116,-34],[-118,-38],[-120,-42],[-122,-46],[-124,-50],[-126,-54],[-128,-58],[-130,-62],
+  ];
+  // clean the one bad entry with unicode minus
+  const spots = CITY_SPOTS.map(([lo,la])=>({lon:lo,lat:la})).filter(p=>isFinite(p.lon)&&isFinite(p.lat));
+
+  function project(lon,lat,W,H,R,cx,cy){
+    const lo=(lon*Math.PI/180)+S.rot, la=lat*Math.PI/180;
+    const x=Math.cos(la)*Math.sin(lo), y=Math.sin(la)*Math.cos(S.tilt)-Math.cos(la)*Math.cos(lo)*Math.sin(S.tilt), z=Math.sin(la)*Math.sin(S.tilt)+Math.cos(la)*Math.cos(lo)*Math.cos(S.tilt);
+    return {x:cx+x*R, y:cy-y*R, z};
+  }
+  function resize(){
+    const dpr=Math.min(2, window.devicePixelRatio||1);
+    const r=canvas.getBoundingClientRect();
+    canvas.width=Math.max(200,r.width*dpr); canvas.height=Math.max(200,r.height*dpr);
+  }
+  window.addEventListener("resize", resize); resize();
+
+  canvas.addEventListener("pointerdown", e=>{S.drag=true;S.lx=e.clientX;S.auto=false;canvas.setPointerCapture(e.pointerId);});
+  canvas.addEventListener("pointermove", e=>{ if(S.drag){ S.targetRot+=(e.clientX-S.lx)*0.005; S.lx=e.clientX; } });
+  canvas.addEventListener("pointerup", ()=>{S.drag=false; setTimeout(()=>S.auto=true, 4000);});
+
+  let t=0;
+  const myGenE = (window.__terraGen||0);
+  function frame(){
+    if (myGenE !== window.__terraGen) return; // stale globe from hot reload — stop
+    t+=0.016;
+    S.clouds+=0.0009;
+    if (S.auto) S.targetRot+=0.0009;
+    S.rot += (S.targetRot-S.rot)*0.08;
+    const W=canvas.width,H=canvas.height;
+    ctx.clearRect(0,0,W,H);
+    const cx=W/2, cy=H/2, R=Math.min(W,H)*0.36;
+    // space glow
+    const g0=ctx.createRadialGradient(cx,cy,R*0.8,cx,cy,R*1.5);
+    g0.addColorStop(0,"rgba(40,120,255,0.16)"); g0.addColorStop(1,"rgba(0,0,0,0)");
+    ctx.fillStyle=g0; ctx.fillRect(0,0,W,H);
+    // ocean sphere
+    const oc=ctx.createRadialGradient(cx-R*0.4,cy-R*0.4,R*0.1,cx,cy,R);
+    const night = S.mode===1?0.85:(S.mode===2?0.25:S.nightMix);
+    oc.addColorStop(0,"#1c5f9e"); oc.addColorStop(0.55,"#123e6e"); oc.addColorStop(1,"#050d1d");
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.clip();
+    ctx.fillStyle=oc; ctx.fillRect(cx-R,cy-R,R*2,R*2);
+    // graticule
+    ctx.strokeStyle="rgba(120,200,255,0.08)"; ctx.lineWidth=1;
+    for(let lo=-180;lo<180;lo+=20){ ctx.beginPath(); for(let la=-90;la<=90;la+=4){ const p=project(lo+S.clouds*200,la,W,H,R,cx,cy); if(p.z>0){ if(la===-90)ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y);} } ctx.stroke(); }
+    // continents
+    for (const poly of LAND){
+      ctx.beginPath();
+      let started=false, vis=false;
+      for (const [lo,la] of poly){
+        const p=project(lo,la,W,H,R,cx,cy);
+        if (p.z>0.02){ if(!started){ctx.moveTo(p.x,p.y);started=true;} else ctx.lineTo(p.x,p.y); vis=true; }
+        else { started=false; }
+      }
+      if (vis){
+        const grad=ctx.createLinearGradient(cx-R,cy-R,cx+R,cy+R);
+        grad.addColorStop(0,"#3f7a3a"); grad.addColorStop(0.5,"#2c5a34"); grad.addColorStop(1,"#1d3d28");
+        ctx.fillStyle=grad; ctx.globalAlpha=0.96; ctx.fill(); ctx.globalAlpha=1;
+        ctx.strokeStyle="rgba(150,255,170,0.25)"; ctx.lineWidth=Math.max(1,R*0.004); ctx.stroke();
+      }
+    }
+    // ice caps
+    ctx.fillStyle="rgba(240,248,255,0.92)";
+    for (const la of [78,82,86]){ ctx.beginPath();
+      for(let lo=-180;lo<=180;lo+=6){ const p=project(lo,la,W,H,R,cx,cy); if(p.z>0){ ctx.lineTo(p.x,p.y);} }
+      ctx.closePath(); ctx.globalAlpha=0.85; ctx.fill(); ctx.globalAlpha=1; }
+    ctx.beginPath();
+    for(let lo=-180;lo<=180;lo+=6){ const p=project(lo,-80,W,H,R,cx,cy); if(p.z>0) ctx.lineTo(p.x,p.y); }
+    ctx.closePath(); ctx.globalAlpha=0.8; ctx.fill(); ctx.globalAlpha=1;
+
+    // clouds (translucent arcs)
+    ctx.strokeStyle="rgba(255,255,255,0.20)"; ctx.lineCap="round";
+    for(let i=0;i<14;i++){
+      const la=-50+ (i*8)%100, loBase=(i*47+t*8)%360-180;
+      ctx.lineWidth=R*(0.02+0.02*Math.abs(Math.sin(i*3+t)));
+      ctx.beginPath();
+      for(let k=0;k<=12;k++){ const p=project(loBase+k*5+S.clouds*400, la+Math.sin(i+k)*4, W,H,R,cx,cy); if(p.z>0.05){ if(k===0)ctx.moveTo(p.x,p.y); else ctx.lineTo(p.x,p.y);} }
+      ctx.stroke();
+    }
+    // night terminator shading
+    if (night>0.02){
+      const sh=ctx.createLinearGradient(cx+R,cy,cx-R,cy);
+      sh.addColorStop(0,"rgba(2,6,20,0)"); sh.addColorStop(1,`rgba(2,6,20,${night})`);
+      ctx.fillStyle=sh; ctx.fillRect(cx-R,cy-R,R*2,R*2);
+    }
+    // city lights — density follows infra
+    const n = Math.floor(spots.length*(0.25+S.infra*0.75));
+    for(let i=0;i<n;i++){
+      const c=spots[(i*7)%spots.length];
+      const p=project(c.lon,c.lat,W,H,R,cx,cy);
+      if(p.z>0.08){
+        const tw=0.5+0.5*Math.sin(t*3+i*1.7);
+        ctx.fillStyle=`rgba(255,220,130,${0.35+0.55*tw*(0.3+S.infra)})`;
+        const s2=(W>600?2.2:1.6)*(0.7+S.infra*0.8);
+        ctx.beginPath(); ctx.arc(p.x,p.y,s2,0,7); ctx.fill();
+        if (S.mode===2 && i%9===0){ // infra links
+          const c2=spots[(i*13+5)%spots.length]; const p2=project(c2.lon,c2.lat,W,H,R,cx,cy);
+          if(p2.z>0.08){ ctx.strokeStyle="rgba(80,220,255,0.35)"; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(p2.x,p2.y); ctx.stroke(); }
+        }
+      }
+    }
+    // orbital ring (grows with space progress)
+    if (S.infra>0.05){
+      ctx.save(); ctx.translate(cx,cy); ctx.rotate(-0.35);
+      ctx.strokeStyle=`rgba(90,220,255,${0.15+S.infra*0.5})`; ctx.lineWidth=Math.max(1.5,R*0.008);
+      ctx.setLineDash([R*0.08,R*0.05]);
+      ctx.beginPath(); ctx.ellipse(0,0,R*1.25,R*0.42,0,0,7); ctx.stroke();
+      ctx.setLineDash([]);
+      // satellite blip
+      const a=t*0.7;
+      const sx=Math.cos(a)*R*1.25, sy=Math.sin(a)*R*0.42;
+      ctx.fillStyle="#9feaff"; ctx.beginPath(); ctx.arc(sx,sy,Math.max(2,R*0.015),0,7); ctx.fill();
+      ctx.restore();
+    }
+    // atmosphere rim
+    ctx.restore();
+    ctx.strokeStyle="rgba(120,200,255,0.55)"; ctx.lineWidth=Math.max(2,W*0.004);
+    ctx.beginPath(); ctx.arc(cx,cy,R,0,7); ctx.stroke();
+    ctx.strokeStyle="rgba(120,200,255,0.15)"; ctx.lineWidth=Math.max(4,W*0.008);
+    ctx.beginPath(); ctx.arc(cx,cy,R*1.03,0,7); ctx.stroke();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  return S;
+}
+
+
+// Terra Ascendant — UI layer (mission-control theme, right icon rail)
+// Deep-industry: Industry tab (chains, stats, trade, bottlenecks),
+// facility levels / pause / priority on Build cards, dynamic objective counts.
+// resource -> buildings that produce it (for bottleneck suggestions)
+const PRODUCERS = {};
+for (const b of BUILDINGS) for (const k of Object.keys(b.outputs||{})) { (PRODUCERS[k]=PRODUCERS[k]||[]).push(b); }
+
+function createUI(game, earthState, actions){
+  const el = (id)=>document.getElementById(id);
+  let tab="overview", sectorFilter="All", resSearch="", indSearch="", earthMode=0;
+
+  const rail = el("rail");
+  const TABS = [
+    {id:"overview", icon:"🌍", name:"Overview"},
+    {id:"resources", icon:"📦", name:"Stores"},
+    {id:"build", icon:"🏗️", name:"Build"},
+    {id:"industry", icon:"🏭", name:"Industry"},
+    {id:"research", icon:"🔬", name:"Research"},
+    {id:"society", icon:"👥", name:"Society"},
+    {id:"economy", icon:"💹", name:"Economy"},
+    {id:"space", icon:"🚀", name:"Space"},
+    {id:"log", icon:"📜", name:"Log"},
+    {id:"settings", icon:"⚙️", name:"System"},
+  ];
+  rail.innerHTML = TABS.map(t=>`<button class="rail-btn${t.id===tab?" active":""}" data-tab="${t.id}" title="${t.name}"><span class="rb-ic">${t.icon}</span><span class="rb-tx">${t.name}</span><span class="rb-dot" id="dot-${t.id}"></span></button>`).join("");
+  rail.addEventListener("click", e=>{
+    const b=e.target.closest("[data-tab]"); if(!b) return;
+    tab=b.dataset.tab;
+    rail.querySelectorAll(".rail-btn").forEach(x=>x.classList.toggle("active", x.dataset.tab===tab));
+    renderPanel();
+  });
+
+  document.querySelectorAll("[data-emode]").forEach(b=>b.addEventListener("click", ()=>{
+    earthMode=parseInt(b.dataset.emode,10); earthState.mode=earthMode;
+    document.querySelectorAll("[data-emode]").forEach(x=>x.classList.toggle("active", x===b));
+  }));
+
+  document.querySelectorAll("[data-speed]").forEach(b=>b.addEventListener("click", ()=>{
+    game.settings.speed=parseFloat(b.dataset.speed);
+    document.querySelectorAll("[data-speed]").forEach(x=>x.classList.toggle("active", parseFloat(x.dataset.speed)===game.settings.speed));
+  }));
+
+  function toast(msg, kind=""){
+    const c=el("toasts"); const d=document.createElement("div");
+    d.className="toast "+kind; d.textContent=msg; c.appendChild(d);
+    setTimeout(()=>{d.classList.add("out"); setTimeout(()=>d.remove(),400);}, 3400);
+  }
+  function modal(html){
+    el("modalBody").innerHTML=html; el("modalWrap").hidden=false;
+  }
+  el("modalClose").addEventListener("click", ()=>el("modalWrap").hidden=true);
+  el("modalWrap").addEventListener("click", e=>{ if(e.target.id==="modalWrap") el("modalWrap").hidden=true; });
+
+  // delegations for dynamic panel
+  el("panel").addEventListener("click", e=>{
+    const buy=e.target.closest("[data-buy]");
+    if(buy){ const r=buyBuilding(game, buy.dataset.buy); if(!r.ok) toast("Insufficient resources","warn"); else { toast(`${BDEF[buy.dataset.buy].icon} ${BDEF[buy.dataset.buy].name} online`); actions.save(); } renderAll(true); return; }
+    const buy5=e.target.closest("[data-buy5]");
+    if(buy5){ let n=0; for(let i=0;i<5;i++){ if(buyBuilding(game, buy5.dataset.buy5).ok) n++; else break; } if(!n) toast("Insufficient resources","warn"); else toast(`+${n} ${BDEF[buy5.dataset.buy5].name}`); actions.save(); renderAll(true); return; }
+    const upg=e.target.closest("[data-upgrade]");
+    if(upg){ actions.upgrade(upg.dataset.upgrade); renderAll(true); return; }
+    const pau=e.target.closest("[data-pause]");
+    if(pau){ actions.pause(pau.dataset.pause); renderAll(true); return; }
+    const pri=e.target.closest("[data-prio]");
+    if(pri){ actions.priority(pri.dataset.prio); renderAll(true); return; }
+    const tech=e.target.closest("[data-tech]");
+    if(tech){ const r=buyTech(game, tech.dataset.tech); if(!r.ok) toast("Need more Research or prerequisites","warn"); else { toast(`⚛ ${TDEF[tech.dataset.tech].name} researched`,"good"); actions.save(); } renderAll(true); return; }
+    const craft=e.target.closest("[data-craft]");
+    if(craft){ actions.craft(craft.dataset.craft); renderAll(true); return; }
+    const dl=e.target.closest("[data-dl]");
+    if(dl){ actions.downloadOffline(); return; }
+    const exp=e.target.closest("[data-expand]");
+    if(exp){ exp.parentElement.parentElement.classList.toggle("open"); return; }
+    const sf=e.target.closest("[data-sector]");
+    if(sf){ sectorFilter=sf.dataset.sector; renderPanel(); return; }
+    const em=e.target.closest("[data-emode2]");
+    if(em){ earthMode=parseInt(em.dataset.emode2,10); earthState.mode=earthMode; renderPanel(); return; }
+    const pre=e.target.closest("[data-preset]");
+    if(pre){ const p=TRADE_PRESETS[pre.dataset.preset]; if(p){ actions.tradePreset(p.pct); toast(`${p.name}: sell ${p.pct}%`); } renderAll(true); return; }
+    const ess=e.target.closest("[data-essentials]");
+    if(ess){ protectEssentials(); renderAll(true); return; }
+  });
+  el("panel").addEventListener("input", e=>{
+    if(e.target.id==="resSearch"){ resSearch=e.target.value.toLowerCase(); renderPanel(); }
+    if(e.target.id==="indSearch"){ indSearch=e.target.value.toLowerCase(); renderPanel(); }
+    if(e.target.dataset.tradePct){
+      const res=e.target.dataset.tradePct;
+      actions.trade(res, parseFloat(e.target.value), null);
+      const lab=document.getElementById("pctlab-"+res); if(lab) lab.textContent=e.target.value+"%";
+    }
+  });
+  el("panel").addEventListener("change", e=>{
+    if(e.target.dataset.tradePct){ actions.save(); renderAll(true); }
+    if(e.target.dataset.tradeRes){
+      actions.trade(e.target.dataset.tradeRes, null, parseFloat(e.target.value)||0);
+      actions.save(); renderPanel();
+    }
+  });
+  function protectEssentials(){
+    for (const [k,v] of [["food",800],["water",800],["steel",300],["refined_fuel",100]]) {
+      if(game.trade[k]) game.trade[k].reserve=v;
+    }
+    toast("🛡️ Essentials protected: food/water reserves raised","good");
+    actions.save();
+  }
+
+  function ticker(){
+    const g=game;
+    const items=[
+      ["◈", fmt(g.resources.credits), fmtRate(g.rates.credits||0), "Credits"],
+      ["🔬", fmt(g.resources.science), fmtRate(g.rates.science||0), "Research"],
+      ["⚡", `${fmt(g.energyProd)} / ${fmt(g.energyCons)}`, g.energySat>=0.99?"stable":(g.energySat>=0.85?"strained":"DEFICIT"), "Energy GW"],
+      ["🌾", fmt(g.resources.food), fmtRate(g.rates.food||0), "Food"],
+      ["💧", fmt(g.resources.water), fmtRate(g.rates.water||0), "Water"],
+      ["🏗️", fmt(g.resources.steel), fmtRate(g.rates.steel||0), "Steel"],
+      ["🛡️", fmt(g.resources.steel_alloy||0), fmtRate(g.rates.steel_alloy||0), "Superalloy"],
+      ["😊", Math.round(g.happiness)+"%", Math.round(g.employment*100)+"% emp", "Happiness"],
+      ["👥", fmt(g.pop), "+"+fmt(popGrowPerSec(g))+"/s", "Population"],
+    ];
+    el("ticker").innerHTML = `<span class="tick-year">${fmtYear(g.year)} · Y${Math.floor(g.year)}</span>` + items.map(([ic,v,r,t])=>
+      `<span class="tick" title="${t}"><b>${ic}</b> ${v} <i class="${String(r).includes("-")||String(r).includes("DEFICIT")?"neg":"pos"}">${r}</i></span>`).join("");
+  }
+  function popGrowPerSec(g){ return g.pop*0.0000000045*2*0.7; }
+
+  function statusBars(){
+    const g=game;
+    const rows=[
+      ["😊 Happiness", g.happiness, g.happiness>=70?"good":g.happiness>=45?"warn":"bad"],
+      ["💼 Employment", g.employment*100, g.employment>=0.9?"good":"warn"],
+      ["🏠 Housing", Math.min(100,g.housingCap/Math.max(1,g.pop)*100), g.housingCap>=g.pop?"good":"bad", `${fmt(g.pop)} / ${fmt(g.housingCap)}`],
+      ["⚡ Grid", g.energySat*100, g.energySat>=0.99?"good":g.energySat>=0.85?"warn":"bad", `${fmt(g.energyProd)} / ${fmt(g.energyCons)} GW`],
+      ["🌾 Food", Math.min(100,(g.resources.food/800)*100+ (g.rates.food>=0?25:0)), g.rates.food>=0?"good":"warn"],
+      ["💧 Water", Math.min(100,(g.resources.water/800)*100+(g.rates.water>=0?25:0)), g.rates.water>=0?"good":"warn"],
+      ["🌟 Quality of life", g.qol, "good"],
+    ];
+    return rows.map(([n,v,c,sub])=>`<div class="bar-row"><span>${n}</span><div class="bar"><div class="fill ${c}" style="width:${Math.max(2,Math.min(100,v))}%"></div></div><b>${sub||Math.round(v)+"%"}</b></div>`).join("");
+  }
+
+  function infraLevel(){
+    let b=0; for(const c of Object.values(game.buildings)) b+=c;
+    return Math.min(1, 0.15 + b/260 + Object.keys(game.techs).length/80 + (game.sats||0)/40);
+  }
+
+  function renderLeft(){
+    earthState.infra = infraLevel();
+    el("leftStats").innerHTML = statusBars();
+    const total=(window.__OBJ||[]).length||12, done=game.objectivesDone.length;
+    el("objMini").innerHTML = `<b>◈ Objectives ${done}/${total}</b><div class="bar"><div class="fill good" style="width:${done/Math.max(1,total)*100}%"></div></div>`;
+  }
+
+  function costHtml(cost){
+    return Object.entries(cost||{}).map(([k,v])=>{
+      const have=game.resources[k]||0; const ok=have>=v;
+      const r=RESOURCE_MAP[k]||{icon:"?",name:k};
+      return `<span class="cost ${ok?"ok":"lack"}" title="${r.name}: ${fmt(have)} / ${fmt(v)}">${r.icon} ${fmt(v)}</span>`;
+    }).join(" ");
+  }
+
+  function statusOf(id){
+    if (game.paused[id]) return ["paused","⏸ paused"];
+    const b=game.bottle[id];
+    if (b && b.eff!=null && b.eff<0.99 && !b.paused) return ["starved",`⚠ ${Math.round(b.eff*100)}%`];
+    if ((game.buildings[id]||0)>0) return ["run","● run"];
+    return ["idle","○ idle"];
+  }
+
+  function buildingCard(b){
+    const n=game.buildings[b.id]||0;
+    const locked=b.requiresTech && !game.techs[b.requiresTech];
+    const cost=buildingCost(game,b.id);
+    const afford=canAfford(game,cost);
+    const m=multFor(game,b.id), th=thrpt(game,b.id), pm=powerMult(game,b.id);
+    const lvl=levelOf(game,b.id);
+    const [stCls,stTx]=statusOf(b.id);
+    let io=[];
+    if(b.power>0) io.push(`<span class="io">⚡ +${(b.power*pm).toFixed(0)} GW</span>`);
+    if(b.power<0) io.push(`<span class="io">⚡ ${(b.power*pm).toFixed(1)} GW</span>`);
+    for(const [k,v] of Object.entries(b.inputs||{})) io.push(`<span class="io in">−${(v*th).toFixed(2)}/s ${(RESOURCE_MAP[k]||{}).icon||k}</span>`);
+    for(const [k,v] of Object.entries(b.outputs||{})) io.push(`<span class="io out">+${(v*th*m).toFixed(2)}/s ${(RESOURCE_MAP[k]||{}).icon||k}</span>`);
+    if(b.creditsPerSec) io.push(`<span class="io out">+${b.creditsPerSec.toFixed(1)} ₡/s</span>`);
+    if(b.housing) io.push(`<span class="io out">+${fmt(b.housing)} 🏠</span>`);
+    if(b.jobs) io.push(`<span class="io">👥 +${b.jobs}M jobs</span>`);
+    if(b.discount) io.push(`<span class="io out">−2% build cost ea.</span>`);
+    if(b.qol) io.push(`<span class="io out">+${b.qol} QoL</span>`);
+    // upgrade
+    let upgHtml="";
+    if (n>0){
+      const uc=upgradeCost(game,b.id);
+      if (!uc) upgHtml=`<span class="chip">⬆ MAX</span>`;
+      else {
+        const need=LEVEL_REQ[lvl]; // to go lvl -> lvl+1
+        const needOk=!need || game.techs[need];
+        upgHtml=`<button class="btn sm ghost" data-upgrade="${b.id}" ${(!needOk||!canAfford(game,uc))?"disabled":""} title="${needOk?("Cost: "+Object.entries(uc).map(([k,v])=>`${(RESOURCE_MAP[k]||{icon:k}).icon} ${fmt(v)}`).join(" ")):("Requires "+((TDEF[need]||{}).name||need))}">⬆ ${(LEVELS[lvl]||{name:"Mk "+(lvl+1)}).name}</button>`;
+      }
+    }
+    const bl=game.bottle[b.id];
+    const blHtml=(bl&&bl.limiting&&!bl.paused&&n>0)?`<div class="bottleneck">⚠ short on ${(RESOURCE_MAP[bl.limiting]||{icon:"?",name:bl.limiting}).icon} ${(RESOURCE_MAP[bl.limiting]||{}).name||bl.limiting} (${Math.round((bl.eff||0)*100)}% output)</div>`:"";
+    return `<div class="card ${locked?"locked":""}${n>0?" owned":""}${game.paused[b.id]?" paused":""}">
+      <div class="card-h" data-expand><span class="c-ic">${b.icon}</span>
+        <span class="c-tt"><b>${b.name}</b> <i>×${n}</i>${b.size?`<span class="size">${b.size}</span>`:""}${n>0?`<span class="mk">${(LEVELS[lvl-1]||{}).name||"Mk "+lvl}</span>`:""}<span class="status-dot ${stCls}">${stTx}</span>${game.priority[b.id]?'<span class="prio">★</span>':""}<small>${b.sector} · ${b.desc}</small></span>
+        <span class="c-act"><button class="btn sm" data-buy="${b.id}" ${locked||!afford?"disabled":""}>Build</button><button class="btn sm ghost" data-buy5="${b.id}" ${locked?"disabled":""}>+5</button></span>
+      </div>
+      <div class="card-b"><div class="io-row">${io.join("")}</div>
+        <div class="cost-row">Cost: ${costHtml(cost)}${locked?` <span class="lock">🔒 requires ${(TDEF[b.requiresTech]||{}).name||b.requiresTech}</span>`:""}</div>
+        ${n>0?`<div class="ctl-row">${upgHtml}<button class="btn sm ghost" data-pause="${b.id}">${game.paused[b.id]?"▶ Resume":"⏸ Pause"}</button><button class="btn sm ghost ${game.priority[b.id]?"active":""}" data-prio="${b.id}" title="Priority: consumes scarce inputs first">★ Priority</button></div>`:""}
+        ${blHtml}
+        ${b.flavor?`<div class="flavor">${b.flavor}</div>`:""}
+      </div>
+    </div>`;
+  }
+
+  function chainHtml(){
+    return `<div class="chain-scroll">${CHAINS.map(ch=>`
+      <div class="chain"><div class="chain-h">${ch.icon} ${ch.name}</div>
+      <div class="chain-stages">${ch.stages.map((st,i)=>`
+        ${i>0?'<span class="flow-arrow">→</span>':""}
+        <div class="stage"><small>${st.name}</small>
+        ${st.items.map(rid=>{ const r=RESOURCE_MAP[rid]||{icon:"?",name:rid}; const v=game.resources[rid]||0; const net=(game.rates[rid]||0);
+          return `<span class="fchip ${net<0&&v<(r.cap||1e9)*0.1?"low":""}" title="${r.name}: ${fmt(v)} (${fmtRate(net)})">${r.icon}<b>${fmt(v)}</b></span>`; }).join("")}
+        </div>`).join("")}
+      </div></div>`).join("")}</div>`;
+  }
+
+  function bottleneckHtml(){
+    const rows=Object.entries(game.bottle||{})
+      .filter(([id,b])=>!b.paused && b.limiting && (game.buildings[id]||0)>0)
+      .map(([id,b])=>({id, b, n:game.buildings[id], score:(1-(b.eff||0))*game.buildings[id]}))
+      .sort((a,c)=>c.score-a.score).slice(0,6);
+    const pausedN=Object.keys(game.paused||{}).length, prioN=Object.keys(game.priority||{}).length;
+    let h=`<div class="muted">⏸ ${pausedN} paused · ★ ${prioN} prioritized — priority facilities consume scarce inputs first.</div>`;
+    if(!rows.length) return h+`<div class="ok-line">✓ No input bottlenecks. Every facility runs at full rate.</div>`;
+    return h+rows.map(({id,b,n})=>{
+      const d=BDEF[id]||{name:id,icon:"?"};
+      const lim=RESOURCE_MAP[b.limiting]||{icon:"?",name:b.limiting};
+      const sug=(PRODUCERS[b.limiting]||[]).filter(p=>!(p.requiresTech&&!game.techs[p.requiresTech])).slice(0,2).map(p=>p.name).join(" / ")||"more supply";
+      return `<div class="alert warn">⚠ <b>${d.icon} ${d.name} ×${n}</b> at ${Math.round((b.eff||0)*100)}% — short on ${lim.icon} ${lim.name}. <small>Fix: ${sug}</small></div>`;
+    }).join("");
+  }
+
+  function statsTableHtml(){
+    const list=RESOURCES.filter(r=>{
+      const v=game.resources[r.id]||0, mk=(game.madeRate||{})[r.id]||0, uk=(game.usedRate||{})[r.id]||0;
+      if (indSearch && !(r.name.toLowerCase().includes(indSearch)||r.id.includes(indSearch))) return false;
+      return v>0.005||mk>0.0005||uk>0.0005;
+    });
+    return `<div class="tbl-wrap"><table class="stat-table"><thead><tr><th>Resource</th><th title="Gross production per second">Gross/s</th><th title="Consumption per second (recipes + population)">Used/s</th><th title="Auto-sold per second">Sold/s</th><th title="Net stockpile change per second">Net/s</th><th>Stock</th></tr></thead><tbody>
+      ${list.map(r=>{
+        const mk=(game.madeRate||{})[r.id]||0, uk=(game.usedRate||{})[r.id]||0, sd=(game.soldRate||{})[r.id]||0, net=game.rates[r.id]||0;
+        const v=game.resources[r.id]||0;
+        return `<tr><td>${r.icon} ${r.name}</td><td class="pos">+${fmt(mk)}</td><td>−${fmt(uk)}</td><td>${sd>0.0005?fmt(sd):"—"}</td><td class="${net>=0?"pos":"neg"}">${fmtRate(net)}</td><td>${fmt(v)}<div class="bar mini"><div class="fill ${(v/(r.cap||1))*100>90?"warn":"good"}" style="width:${Math.min(100,(v/(r.cap||1))*100)}%"></div></div></td></tr>`;
+      }).join("")}
+    </tbody></table></div>
+    <div class="muted">💰 Lifetime trade income: <b class="pos">+${fmt((game.totals||{}).earned||0)} ₡</b> · Totals track gross output, consumption and sales since founding (incl. offline).</div>`;
+  }
+
+  function tradeTableHtml(){
+    const list=RESOURCES.filter(r=>r.price && (!(indSearch) || r.name.toLowerCase().includes(indSearch)||r.id.includes(indSearch)));
+    return `<div class="btn-row">${Object.entries(TRADE_PRESETS).map(([k,p])=>`<button class="btn sm ghost" data-preset="${k}" title="${p.desc}">${p.name} ${p.pct}%</button>`).join("")}<button class="btn sm ghost" data-essentials title="Raise food/water/steel/fuel reserves">🛡️ Protect essentials</button></div>
+    <div class="tbl-wrap"><table class="stat-table trade"><thead><tr><th>Resource</th><th>Price</th><th>Sell % of output</th><th>Reserve (min stock)</th><th>Income/s</th></tr></thead><tbody>
+    ${list.map(r=>{
+      const pol=(game.trade||{})[r.id]||{pct:0,reserve:0};
+      const inc=((game.soldRate||{})[r.id]||0)*r.price;
+      return `<tr><td>${r.icon} ${r.name}<br><small class="muted">stock ${fmt(game.resources[r.id]||0)}</small></td>
+        <td>${r.price} ₡</td>
+        <td><div class="slider-row"><input type="range" min="0" max="90" step="5" value="${pol.pct||0}" data-trade-pct="${r.id}"><b id="pctlab-${r.id}">${pol.pct||0}%</b></div></td>
+        <td><input type="number" min="0" step="10" value="${pol.reserve||0}" data-trade-res="${r.id}" class="res-in"></td>
+        <td class="${inc>0?"pos":""}">${inc>0.005?("+"+fmt(inc)+" ₡"):"—"}</td></tr>`;
+    }).join("")}
+    </tbody></table></div>
+    <div class="muted">Sales execute only above the reserve. Reserves protect construction + population. Percentages apply to <b>gross output</b>, so factories keep running while skimming profit.</div>`;
+  }
+
+  function renderPanel(){
+    const p=el("panel"); const g=game;
+    const totalObjs=(window.__OBJ||[]).length;
+    if(tab==="overview"){
+      const eraProg=Math.min(100, Object.keys(g.techs).length/TECHS.length*55 + Math.min(30,(g.sats||0)*6) + Math.min(15, g.pop/9e9*5));
+      p.innerHTML=`
+      <div class="grid2">
+        <div class="pane">
+          <h2>🌍 Planetary Overview <small>Phase 1 · Earth 2026+</small></h2>
+          <div class="era-track">${ERAS.map((e,i)=>`<div class="era ${i<2?"on":"lock"}" title="${e.desc}">${e.icon}<small>${e.name}</small>${e.locked?'<em>Phase '+({2:2,3:3,4:4}[e.id]||2)+'</em>':''}</div>`).join("")}</div>
+          <div class="bar-row"><span>Terran Development Index</span><div class="bar big"><div class="fill good" style="width:${eraProg}%"></div></div><b>${Math.round(eraProg)}%</b></div>
+          <div class="stat-grid">
+            <div class="stat"><small>Population</small><b>${fmt(g.pop)}</b><i>${g.rates.food>=0&&g.housingCap>g.pop?"growing":"constrained"}</i></div>
+            <div class="stat"><small>Grid</small><b>${fmt(g.energyProd)} / ${fmt(g.energyCons)} GW</b><i>${g.energySat>=0.99?"stable":"deficit "+Math.round(g.energySat*100)+"%"}</i></div>
+            <div class="stat"><small>Economy</small><b>${fmt(g.resources.credits)} ₡</b><i>${fmtRate(g.rates.credits||0)}</i></div>
+            <div class="stat"><small>Research</small><b>${fmt(g.resources.science)} RP</b><i>${fmtRate(g.rates.science||0)}</i></div>
+            <div class="stat"><small>Orbital assets</small><b>${g.sats||0} sats · ${g.launches||0} launches</b><i>${fmt(g.resources.satellite_data||0)} TB data</i></div>
+            <div class="stat"><small>Trade income</small><b>+${fmt((g.totals||{}).earned||0)} ₡</b><i>lifetime sales</i></div>
+            <div class="stat"><small>Tip</small><b class="tip">${TIPS[g.tick%TIPS.length]}</b></div>
+          </div>
+          <h3>◈ Objectives — your first decades (${g.objectivesDone.length}/${totalObjs})</h3>
+          <div class="obj-list">${(window.__OBJ||[]).map(o=>`<div class="obj ${g.objectivesDone.includes(o.id)?"done":""}"><span>${g.objectivesDone.includes(o.id)?"✔":"○"} <b>${o.title}</b><small>${o.hint}</small></span></div>`).join("")}</div>
+        </div>
+        <div class="pane">
+          <h2>🛰️ Earth Systems</h2>
+          <div class="btn-row">
+            <button class="btn sm ${earthMode===0?"active":""}" data-emode2="0">☀️ Day</button>
+            <button class="btn sm ${earthMode===1?"active":""}" data-emode2="1">🌙 Night lights</button>
+            <button class="btn sm ${earthMode===2?"active":""}" data-emode2="2">🔗 Infrastructure</button>
+          </div>
+          <p class="muted">Drag the globe to rotate. City lights brighten as you industrialize; the orbital ring grows with your space program. Night view shows illuminated civilization, infrastructure view shows trade links.</p>
+          <h3>⚠️ Alerts</h3>
+          <div class="alerts">${alerts().join("")||'<div class="ok-line">✓ All systems nominal. Keep expanding.</div>'}</div>
+          <h3>⚡ Quick build</h3>
+          <div class="quick">${["wheat_farm","coal_plant","solar_farm","iron_mine","iron_crusher","steel_mill","research_lab","housing_district"].map(id=>{const b=BDEF[id]; if(!b) return ""; const c=buildingCost(game,id); return `<button class="btn q" data-buy="${id}" ${!canAfford(game,c)?"disabled":""}>${b.icon} ${b.name}<small>${Object.entries(c).map(([k,v])=>`${(RESOURCE_MAP[k]||{}).icon||k}${fmt(v)}`).join(" ")}</small></button>`;}).join("")}</div>
+          <h3>📥 Play offline</h3>
+          <div class="offline-box">Take humanity with you — grab a <b>single-file copy</b> of the game that runs with no internet.<br><button class="btn" data-dl style="margin-top:8px">📥 Download offline copy</button><br><small>Saves live inside that file's browser storage · free updates by re-downloading</small></div>
+        </div>
+      </div>`;
+    }
+    else if(tab==="resources"){
+      p.innerHTML=`<div class="pane"><h2>📦 Stockpiles <input id="resSearch" placeholder="filter…  (e.g. uranium)" value="${resSearch}"></h2>
+      ${Object.entries(CATS).map(([cat,c])=>{
+        const list=RESOURCES.filter(r=>r.cat===cat && (r.name.toLowerCase().includes(resSearch)||r.id.includes(resSearch)));
+        if(!list.length) return "";
+        return `<h3>${c.icon} ${c.name}</h3><div class="res-grid">${list.map(r=>{
+          const v=g.resources[r.id]||0, cap=r.cap, rate=g.rates[r.id]||0;
+          const pct=Math.min(100, v/cap*100);
+          return `<div class="res" title="${r.desc}"><span class="r-ic">${r.icon}</span><span class="r-tx"><b>${r.name}</b><small>${fmt(v)} / ${fmt(cap)} ${r.unit} · <i class="${rate>=0?"pos":"neg"}">${fmtRate(rate)}</i></small><div class="bar mini"><div class="fill ${pct>90?"warn":"good"}" style="width:${pct}%"></div></div></span></div>`;
+        }).join("")}</div>`;
+      }).join("")}</div>`;
+      const s=el("resSearch"); if(s){ s.focus(); s.setSelectionRange(s.value.length,s.value.length); }
+    }
+    else if(tab==="build"){
+      p.innerHTML=`<div class="pane"><h2>🏗️ Construction <small class="muted">costs scale ×1.6 each · Construction Yards −2% each (max −40%) · ⬆ upgrades multiply throughput</small></h2>
+      <div class="btn-row">${["All",...SECTORS].map(s2=>`<button class="btn sm ${sectorFilter===s2?"active":""}" data-sector="${s2}">${s2}</button>`).join("")}</div>
+      ${SECTORS.filter(s2=>sectorFilter==="All"||sectorFilter===s2).map(s2=>`<h3>${s2}</h3><div class="cards">${BUILDINGS.filter(b=>b.sector===s2).map(buildingCard).join("")}</div>`).join("")}</div>`;
+    }
+    else if(tab==="industry"){
+      p.innerHTML=`<div class="pane"><h2>🏭 Industrial Economy <small class="muted">chains · flows · trade · bottlenecks</small></h2>
+      <h3>⛓ Production chains — early ores feed spacecraft</h3>${chainHtml()}
+      <div class="muted">Read left → right: extract → beneficiate → smelt/refine → cast → machine → assemble → orbit. Starved links glow <b>amber</b> in the bottlenecks panel below.</div>
+      <h3>🚦 Bottlenecks & automation</h3><div class="alerts">${bottleneckHtml()}</div>
+      <h3>📊 Production statistics <small class="muted">gross · used · sold · net</small></h3>${statsTableHtml()}
+      <h3>💹 Trade policy — sell % of output, keep reserves <input id="indSearch" placeholder="filter…" value="${indSearch}"></h3>${tradeTableHtml()}
+      </div>`;
+      const s=el("indSearch"); if(s && document.activeElement===s){ s.focus(); s.setSelectionRange(s.value.length,s.value.length); }
+    }
+    else if(tab==="research"){
+      const avail=TECHS.filter(t=>!g.techs[t.id]), done=TECHS.filter(t=>g.techs[t.id]);
+      p.innerHTML=`<div class="pane"><h2>🔬 Research <small class="muted">${fmt(g.resources.science)} RP available</small></h2>
+      <h3>Available (${avail.length})</h3><div class="cards">${avail.map(t=>{
+        const ok=techAvailable(g,t) && g.resources.science>=t.cost;
+        return `<div class="card ${techAvailable(g,t)?"":"locked"}"><div class="card-h"><span class="c-ic">${t.icon}</span><span class="c-tt"><b>${t.name}</b><small>Era ${t.era} · ${t.desc}</small></span><span class="c-act"><button class="btn sm" data-tech="${t.id}" ${ok?"":"disabled"}>⚛ ${fmt(t.cost)} RP</button></span></div>
+        <div class="card-b"><small class="muted">Requires: ${(t.req||[]).map(r=>(TDEF[r]||{}).name||r).join(", ")||"—"}</small></div></div>`;
+      }).join("")||'<div class="ok-line">✓ All Phase-1 science complete. Lunar program awaits Phase 2.</div>'}</div>
+      <h3>Researched (${done.length})</h3><div class="chips">${done.map(t=>`<span class="chip">${t.icon} ${t.name}</span>`).join("")}</div></div>`;
+    }
+    else if(tab==="society"){
+      p.innerHTML=`<div class="pane"><h2>👥 Society — ${fmt(g.pop)} souls</h2>
+      <div class="stat-grid">
+        <div class="stat"><small>Happiness</small><b>${Math.round(g.happiness)}%</b><i>${g.happiness>=70?"content":g.happiness>=50?"uneasy":"unrest risk"}</i></div>
+        <div class="stat"><small>Employment</small><b>${Math.round(g.employment*100)}%</b><i>${fmt(g.jobs)} / ${fmt(g.workforce)} jobs</i></div>
+        <div class="stat"><small>Housing</small><b>${fmt(g.housingCap)}</b><i>${g.housingCap>=g.pop?"surplus "+fmt(g.housingCap-g.pop):"DEFICIT "+fmt(g.pop-g.housingCap)}</i></div>
+        <div class="stat"><small>Quality of life</small><b>${Math.round(g.qol)}</b><i>hospitals + universities + orbit</i></div>
+      </div>
+      <h3>Happiness recipe</h3><div class="muted">🍞 food ${(g.foodSat*100)|0}% · 💧 water ${(g.waterSat*100)|0}% · 🏠 housing ${Math.min(100,Math.round(g.housingCap/g.pop*100))}% · 💼 jobs ${Math.round(g.employment*100)}% · ⚡ grid ${Math.round(g.energySat*100)}% · 🌟 QoL ${Math.round(g.qol)}</div>
+      <h3>Society buildings</h3><div class="cards">${BUILDINGS.filter(b=>["Society","Science"].includes(b.sector)).map(buildingCard).join("")}</div></div>`;
+    }
+    else if(tab==="economy"){
+      p.innerHTML=`<div class="pane"><h2>💹 Economy — ${fmt(g.resources.credits)} ₡ (${fmtRate(g.rates.credits||0)})</h2>
+      <div class="muted">Taxes scale with population × happiness × employment × energy. Financial Hubs, Trade Ports and Data Centers add direct income. <b>Auto-sales</b> from the Industry tab add trade income on top — lifetime sales so far <b class="pos">+${fmt((g.totals||{}).earned||0)} ₡</b>. Satellite data boosts everything up to +25%.</div>
+      <div class="cards">${BUILDINGS.filter(b=>b.sector==="Economy"||b.sector==="Science").map(buildingCard).join("")}</div></div>`;
+    }
+    else if(tab==="space"){
+      const canOrbit=!!g.techs["orbital_mechanics"];
+      p.innerHTML=`<div class="pane"><h2>🚀 Space Program <small>${canOrbit?"ORBITAL ERA":"reach Orbital Mechanics to begin"}</small></h2>
+      <div class="muted">Spacecraft are the payoff of the whole industrial stack: superalloys (steel + nickel + rare earths), composites (plastic + chemicals) and avionics (chips + wire). Early mines stay relevant all the way to orbit.</div>
+      <h3>Launch hardware</h3><div class="cards">${BUILDINGS.filter(b=>b.sector==="Space").map(buildingCard).join("")}</div>
+      <h3>Missions</h3><div class="cards">${SPACECRAFT.map(s2=>{
+        const lock=s2.status==="locked"||(s2.requiresTech&&!g.techs[s2.requiresTech]);
+        return `<div class="card ${lock?"locked":""}"><div class="card-h"><span class="c-ic">${s2.icon}</span><span class="c-tt"><b>${s2.name}</b><small>${s2.desc}</small></span><span class="c-act"><button class="btn sm" data-craft="${s2.id}" ${lock?"disabled":""}>Launch</button></span></div><div class="card-b"><div class="cost-row">Cost: ${Object.entries(s2.cost||{}).map(([k,v])=>`${(RESOURCE_MAP[k]||{}).icon||k} ${fmt(v)}`).join(" ")||"—"}${lock?' <span class="lock">🔒 '+(s2.phase?('Phase '+s2.phase):(TDEF[s2.requiresTech]||{}).name||"locked")+'</span>':""}</div></div></div>`;
+      }).join("")}</div>
+      <h3>Destinations</h3><div class="cards">${LOCATIONS.map(l=>`<div class="card ${l.status!=="active"&&l.status!=="unlockable"?"locked":""}"><div class="card-h"><span class="c-ic">${l.icon}</span><span class="c-tt"><b>${l.name}</b><small>${l.desc}</small></span><span class="c-act"><span class="chip">${l.status==="locked"?"🔒 Phase "+l.phase:(l.status==="unlockable"?(g.techs[l.requiresTech]?"● active":"○ needs "+((TDEF[l.requiresTech]||{}).name||"")):"● active")}</span></span></div></div>`).join("")}</div></div>`;
+    }
+    else if(tab==="log"){
+      p.innerHTML=`<div class="pane"><h2>📜 Planetary Log</h2><div class="log">${g.log.map(l=>`<div class="log-row"><span>${fmtYear(l.t)}</span><span>${l.msg}</span></div>`).join("")||"<div class='muted'>Nothing yet — history is being written.</div>"}</div></div>`;
+    }
+    else if(tab==="settings"){
+      p.innerHTML=`<div class="pane"><h2>⚙️ System</h2>
+      <div class="grid2"><div>
+        <h3>Save</h3>
+        <div class="btn-row"><button class="btn" id="btnSave">💾 Save now</button><button class="btn ghost" id="btnExport">📤 Export</button><button class="btn ghost" id="btnImport">📥 Import</button><button class="btn" id="btnOffline">🌐 Offline copy</button><button class="btn danger" id="btnReset">☢ Reset</button></div>
+        <p class="muted">Autosaves every 15s. Offline progress up to 16h at 60%. Export copies a JSON backup to clipboard. <b>Offline copy</b> downloads the whole game as one file that runs without internet.</p>
+        <h3>Help</h3><p class="muted">Core loop: <b>mines → crushers → furnaces → mills → factories → labs → tech → housing → population → taxes → orbit</b>. Keep ⚡ surplus, 🏠 above 👥, 🌾 positive. Research multiplies everything. Objectives guide your first century. Detail in the <b>Industry</b> tab: chains, bottlenecks, stats, trade.</p>
+      </div><div>
+        <h3>About / roadmap</h3><p class="muted"><b>Terra Ascendant v2 — Deep Industry + Early Orbital.</b> All content is data-driven (see src/ catalogues). Phase 2 adds the Moon, Phase 3 Mars + outer system, Phase 4 interstellar — locked cards above already reserve their slots.</p>
+        <h3>Display</h3><div class="btn-row"><button class="btn sm" id="btnWipe">🧹 Clear toasts</button></div>
+      </div></div></div>`;
+      el("btnSave").onclick=()=>{actions.save(); toast("💾 Saved","good");};
+      el("btnExport").onclick=()=>{actions.export();};
+      el("btnImport").onclick=()=>{actions.import();};
+      el("btnOffline").onclick=()=>{actions.downloadOffline();};
+      el("btnReset").onclick=()=>{ if(confirm("Restart humanity? This erases the save.")) actions.reset(); };
+      const w=el("btnWipe"); if(w) w.onclick=()=>el("toasts").innerHTML="";
+    }
+    const affordTech=TECHS.some(t=>techAvailable(game,t)&&game.resources.science>=t.cost);
+    setDot("research", affordTech);
+    const starved=Object.values(game.bottle||{}).some(b=>b.limiting&&!b.paused);
+    setDot("industry", starved);
+  }
+  function setDot(id,on){ const d=document.getElementById("dot-"+id); if(d) d.style.opacity=on?1:0; }
+  function alerts(){
+    const g=game, a=[];
+    if(g.energySat<0.9){ a.push(`<div class="alert warn">⚡ Grid tight ${(g.energySat*100)|0}% — industry at ${(45+g.energySat*55)|0}%. Build power plants.</div>`); if(g.energySat<0.75) a.push(`<div class="alert bad">⚡ ENERGY DEFICIT — everything slowed. Add generation NOW.</div>`); }
+    if(g.rates.food<0&&g.resources.food<200) a.push(`<div class="alert warn">🌾 Food reserves falling (${fmt(g.resources.food)}). Build farms / hydroponics.</div>`);
+    if(g.rates.water<0&&g.resources.water<200) a.push(`<div class="alert warn">💧 Water low. Build Water Works.</div>`);
+    if(g.housingCap<g.pop) a.push(`<div class="alert bad">🏠 Overcrowded! Deficit ${fmt(g.pop-g.housingCap)}. Build Housing Districts.</div>`);
+    if(g.employment<0.8) a.push(`<div class="alert warn">💼 Unemployment ${Math.round((1-g.employment)*100)}%. Build anything — jobs raise taxes + happiness.</div>`);
+    const bl=Object.entries(g.bottle||{}).filter(([id,b])=>b.limiting&&!b.paused&&(g.buildings[id]||0)>0).sort((x,y)=>((1-(y[1].eff||0))*(g.buildings[y[0]]||0))-((1-(x[1].eff||0))*(g.buildings[x[0]]||0)))[0];
+    if(bl){ const d=BDEF[bl[0]]||{name:bl[0]}; const lim=RESOURCE_MAP[bl[1].limiting]||{icon:"?"}; a.push(`<div class="alert warn">🏭 Bottleneck: ${d.icon||""} ${d.name} starved of ${lim.icon} — see Industry tab.</div>`); }
+    return a;
+  }
+  function renderAll(force){
+    ticker(); renderLeft();
+    if(force || tab==="overview" || tab==="industry" || (game.tick%2===0)) renderPanel(), ticker();
+  }
+  return { renderAll, renderPanel, ticker, toast, modal, setTab:(t)=>{tab=t; rail.querySelectorAll(".rail-btn").forEach(x=>x.classList.toggle("active",x.dataset.tab===t)); renderPanel();} };
+}
+
+function showOfflineModal(game, info, modalFn){
+  if(!info) return;
+  const rows=Object.entries(info.gained).slice(0,10).map(([k,v])=>{
+    const r=RESOURCE_MAP[k]||{icon:"?",name:k};
+    return `<div class="log-row"><span>${r.icon} ${r.name}</span><span class="${v>=0?"pos":"neg"}">${v>=0?"+":""}${fmt(v)}</span></div>`;
+  }).join("");
+  modalFn(`<h2>🌙 Welcome back, Steward</h2>
+    <p class="muted">While you were away, Earth turned for <b>${(info.seconds/3600).toFixed(1)}h</b> at 60% efficiency (${fmtYear(game.year)}).</p>
+    <div class="log">${rows||"<div class='muted'>Stockpiles stable.</div>"}</div>
+    <p class="muted">Population ${info.popGain>=0?"+":""}${fmt(info.popGain)} · Objectives ${game.objectivesDone.length}/${(window.__OBJ||[]).length}</p>`);
+}
+
+
+// Terra Ascendant — boot + game loop
+window.__OBJ = OBJECTIVES;
+
+// kill stacked loops from hot re-injection (preview re-runs modules without unloading)
+if (window.__terraIVs) for (const id of window.__terraIVs) clearInterval(id);
+window.__terraIVs = [];
+window.__terraGen = (window.__terraGen||0)+1;
+const myGen = window.__terraGen;
+
+let game = load() || newGame();
+game._defs = game._defs || {};
+// offline
+let offlineInfo = null;
+try{ offlineInfo = offlineGains(game); }catch(e){ console.warn("offline sim skipped", e); }
+
+const canvas = document.getElementById("earthCanvas");
+const earthState = createEarth(canvas);
+
+const actions = {
+  save(){ save(game); },
+  reset(){ window.__terraNoSave=true; try{localStorage.removeItem(SAVE_KEY);}catch(e){} location.reload(); },
+  export(){
+    const s = exportSave(game);
+    (navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>ui.toast("📤 Save copied to clipboard","good")).catch(()=>{ ui.modal(`<h2>📤 Save export</h2><textarea style="width:100%;height:180px">${s.replace(/</g,"&lt;")}</textarea><p class="muted">Copy this JSON to back up your civilization.</p>`); });
+  },
+  import(){
+    ui.modal(`<h2>📥 Import save</h2><textarea id="impBox" style="width:100%;height:160px" placeholder='Paste save JSON here'></textarea><div class="btn-row"><button class="btn" id="doImp">Import</button></div>`);
+    document.getElementById("doImp").onclick=()=>{
+      try{ const v=document.getElementById("impBox").value; game=importSave(v); save(game); location.reload(); }
+      catch(e){ ui.toast("Invalid save data","warn"); }
+    };
+  },
+  craft(id){
+    const m = SPACECRAFT.find(s=>s.id===id); if(!m) return;
+    for(const [k,v] of Object.entries(m.cost||{})) if((game.resources[k]||0)<v){ ui.toast("Insufficient resources","warn"); return; }
+    for(const [k,v] of Object.entries(m.cost||{})) game.resources[k]-=v;
+    game.launches=(game.launches||0)+1;
+    if(id==="comsat"){ game.sats=(game.sats||0)+1; game.resources.science=Math.min(5000,game.resources.science+0); toast2(`📡 Constellation deployed (${game.sats} sats): +0.4 RP/s, +0.8 ₡/s`); }
+    else if(id==="sounding"){ game.resources.science=Math.min(5000,(game.resources.science||0)+40); toast2("🎈 Sounding rocket: +40 RP"); }
+    else if(id==="crew_capsule"){ game.resources.science=Math.min(5000,(game.resources.science||0)+300); game.happiness=Math.min(98,game.happiness+3); toast2("🧑‍🚀 Crew to orbit! The planet celebrates (+3 😊, +300 RP)","good"); }
+    game.log.unshift({t:game.year, msg:`🚀 Mission flown: ${m.name}`});
+    save(game);
+  },
+  upgrade(id){
+    const r = upgradeBuilding(game, id);
+    if(!r.ok){ ui.toast(r.need ? `Requires research first` : "Insufficient resources", "warn"); }
+    else { ui.toast(`⬆ Upgrade complete`,"good"); save(game); }
+  },
+  pause(id){ togglePause(game, id); },
+  priority(id){ togglePriority(game, id); },
+  trade(resId, pct, reserve){ setTrade(game, resId, pct, reserve); },
+  tradePreset(pct){ applyTradePreset(game, pct); save(game); },
+  downloadOffline(){ downloadOfflineCopy((msg, kind)=>ui.toast("📥 " + msg, kind||"")); },
+};
+function toast2(m,k){ ui.toast(m,k); }
+
+const ui = createUI(game, earthState, actions);
+window.__game = game;
+window.__terraOffline = { build: buildOfflineHtml };
+
+// comsat passive income applied in loop via pseudo-buildings
+window.__terraIVs.push(setInterval(()=>{ // 100ms simulation heartbeat
+  if (myGen!==window.__terraGen) return;
+  const sp = game.settings.speed||1;
+  if(sp>0){ tick(game, 0.1*sp);
+    // comsat trickle
+    const n=game.sats||0;
+    if(n>0){ game.resources.science=Math.min(5000,(game.resources.science||0)+0.4*n*0.1*sp); game.resources.credits=Math.min(50000,(game.resources.credits||0)+0.8*n*0.1*sp); }
+  }
+},100));
+
+window.__terraIVs.push(setInterval(()=>{ if(myGen===window.__terraGen) ui.renderAll(false); }, 500));
+window.__terraIVs.push(setInterval(()=>{ if(myGen===window.__terraGen) save(game); }, 15000));
+window.addEventListener("beforeunload", ()=>{ if(!window.__terraNoSave) save(game); });
+
+// first paint + offline modal
+ui.renderAll(true);
+if(offlineInfo && (offlineInfo.seconds>300)) showOfflineModal(game, offlineInfo, (h)=>ui.modal(h));
+console.log("[Terra Ascendant] boot ok", {year:game.year, pop:game.pop});
+
+</script>
+</body>
+</html>

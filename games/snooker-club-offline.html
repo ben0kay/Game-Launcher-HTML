@@ -1,0 +1,3238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snooker Club — Offline</title>
+<style>
+
+  :root{
+    --gold:#d8b45f; --felt:#2e7d46; --panel:rgba(12,14,12,.82);
+    --panel2:rgba(20,24,20,.92); --txt:#f2ede2; --mut:#b9b2a2;
+    --acc:#e8c33a; --bad:#e05252;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    background:#070605;color:var(--txt);text-align:center;min-height:100vh;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:10px 12px 26px}
+  /* ---------- menu ---------- */
+  #menu{padding:26px 10px}
+  .logo{font-size:clamp(30px,5vw,52px);letter-spacing:2px;margin:6px 0 2px;font-weight:800}
+  .logo span{color:var(--acc)}
+  .sub{color:var(--mut);margin:0 0 18px}
+  .menu-card{
+    display:inline-block;background:var(--panel2);border:1px solid #3a3324;border-radius:14px;
+    padding:26px 30px;box-shadow:0 18px 60px rgba(0,0,0,.6), inset 0 0 60px rgba(216,180,95,.05);
+    max-width:520px;width:100%;
+  }
+  .menu-card h2{margin:0 0 14px;font-size:20px;color:var(--gold)}
+  .btn{
+    display:inline-block;background:linear-gradient(180deg,#3a3a32,#23231f);color:var(--txt);
+    border:1px solid #5a5138;border-radius:10px;padding:11px 22px;font-size:16px;cursor:pointer;margin:6px;
+    transition:transform .08s, box-shadow .15s, background .15s;
+  }
+  .btn:hover{box-shadow:0 0 0 2px rgba(216,180,95,.35), 0 6px 18px rgba(0,0,0,.5);transform:translateY(-1px)}
+  .btn:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
+  .btn.primary{background:linear-gradient(180deg,#3f7a4a,#245c2c);border-color:#7fc78d;font-weight:700}
+  .btn.gold{background:linear-gradient(180deg,#8a6d1c,#5c4a10);border-color:var(--gold);font-weight:700}
+  .btn.danger{background:linear-gradient(180deg,#7a2f2f,#4a1a1a);border-color:#c77f7f}
+  .btn.big{font-size:19px;padding:13px 34px}
+  .names{display:flex;gap:10px;margin:12px 0 4px}
+  .names label{flex:1;font-size:13px;color:var(--mut);text-align:left}
+  .names input{width:100%;margin-top:4px;padding:9px 10px;border-radius:8px;border:1px solid #554d36;background:#141311;color:var(--txt);font-size:15px}
+  .hint{font-size:13px;color:var(--mut);margin-top:12px;line-height:1.5}
+  /* ---------- game layout ---------- */
+  #game{padding-bottom:20px}
+  .hud{display:flex;gap:8px;align-items:stretch;justify-content:center;flex-wrap:wrap;margin:4px 0 8px}
+  .pcard{
+    flex:1 1 180px;max-width:300px;background:var(--panel);border:2px solid #3a3324;border-radius:12px;
+    padding:8px 12px;text-align:left;opacity:.75;transition:all .2s;min-width:170px;
+  }
+  .pcard.active{opacity:1;border-color:var(--acc);box-shadow:0 0 18px rgba(232,195,58,.25)}
+  .pcard .nm{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pcard .sc{font-size:30px;font-weight:800;line-height:1.05}
+  .pcard .br{font-size:12px;color:var(--mut);min-height:15px}
+  .pcard .fr{font-size:12px;color:var(--gold)}
+  .midbox{flex:0 1 300px;display:flex;flex-direction:column;gap:6px;justify-content:center;min-width:220px}
+  .pills{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+  .pill{background:#201d14;border:1px solid #5a5138;border-radius:20px;padding:4px 12px;font-size:13px;font-weight:600}
+  #turnBanner{font-size:15px;background:var(--panel);border-radius:10px;padding:6px 10px;border:1px solid #3a3324}
+  #foulBanner{background:#4a1414;border:1px solid var(--bad);color:#ffd9d9;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:600}
+  #breakBig{font-size:13px;color:var(--acc);font-weight:700;min-height:16px}
+  .stage{position:relative;margin:0 auto;max-width:1180px}
+  #tableCanvas{
+    width:100%;height:min(62vh,640px);min-height:340px;display:block;border-radius:14px;
+    box-shadow:0 24px 80px rgba(0,0,0,.7), 0 0 0 1px #3a2f1c;cursor:crosshair;touch-action:none;
+    background:#0d0b08;
+  }
+  #toast{
+    position:absolute;left:50%;top:14px;transform:translateX(-50%);background:rgba(10,10,8,.92);
+    border:1px solid var(--gold);border-radius:10px;padding:8px 18px;font-size:14px;max-width:90%;
+    box-shadow:0 8px 30px rgba(0,0,0,.6);z-index:5;
+  }
+  #toast.pop{animation:pop .25s ease-out}
+  @keyframes pop{from{transform:translateX(-50%) scale(.92);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+  .controls{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .powerbox{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid #3a3324;border-radius:10px;padding:8px 12px}
+  .powerbox span{white-space:nowrap}
+  .meter{width:150px;height:12px;background:#111;border-radius:6px;overflow:hidden;border:1px solid #444}
+  #powerFill{height:100%;width:55%;background:linear-gradient(90deg,#57b25e,#e8c33a 60%,#e05252);transition:width .08s}
+  input[type=range]{accent-color:var(--acc)}
+  .ctl-group{display:flex;gap:6px;align-items:center;background:var(--panel);border:1px solid #3a3324;border-radius:10px;padding:6px 10px}
+  .ctl-group .btn{margin:0;padding:8px 12px;font-size:14px}
+  #statusLine{color:var(--mut);font-size:13px;margin-top:8px;min-height:18px}
+  #cueHint{color:#8f887a;font-size:12px;margin-top:2px}
+  .lower{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .hist{background:var(--panel);border:1px solid #3a3324;border-radius:10px;padding:8px 14px;text-align:left;max-width:560px;flex:1 1 300px;min-height:80px}
+  .hist h3{margin:2px 0 6px;font-size:13px;color:var(--gold);letter-spacing:1px}
+  #historyList{list-style:none;margin:0;padding:0;font-size:13px;max-height:150px;overflow:auto}
+  #historyList li{padding:3px 0;border-bottom:1px dotted #33302a;color:#ddd6c6}
+  #historyList li.foul{color:#ff9c9c}
+  .menubtns{display:flex;gap:6px;flex-wrap:wrap;align-content:flex-start;justify-content:center}
+  .menubtns .btn{font-size:13px;padding:9px 14px}
+  /* ---------- spin widget ---------- */
+  .spinbox{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid #3a3324;border-radius:10px;padding:8px 12px}
+  #spinBall{position:relative;width:74px;height:74px;border-radius:50%;flex:0 0 74px;cursor:crosshair;touch-action:none;
+    background:radial-gradient(circle at 35% 30%, #ffffff 0%, #f1ead9 35%, #cfc4ab 70%, #8f846c 100%);
+    border:2px solid #5a5138;box-shadow:inset -4px -6px 12px rgba(0,0,0,.35), 0 4px 14px rgba(0,0,0,.5)}
+  #spinBall.hot{border-color:var(--acc);box-shadow:inset -4px -6px 12px rgba(0,0,0,.35), 0 0 14px rgba(232,195,58,.45)}
+  #spinCrossH{position:absolute;left:6%;right:6%;top:50%;height:1px;background:rgba(90,80,60,.5)}
+  #spinCrossV{position:absolute;top:6%;bottom:6%;left:50%;width:1px;background:rgba(90,80,60,.5)}
+  #spinDot{position:absolute;width:14px;height:14px;border-radius:50%;background:#c02020;border:2px solid #fff;
+    left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 1px 5px rgba(0,0,0,.6);pointer-events:none}
+  .spinmeta{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+  #spinLabel{font-size:13px;font-weight:700;color:var(--acc);min-height:16px}
+  .spinrow{display:flex;gap:6px}
+  .spinrow .btn{margin:0;font-size:12px;padding:7px 10px}
+  /* ---------- practice list ---------- */
+  #practiceList{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+  .scen{display:flex;gap:10px;align-items:center;text-align:left;background:#100f0d;color:var(--txt);
+    border:1px solid #554d36;border-radius:10px;padding:10px 12px;cursor:pointer;font-size:13px;line-height:1.45}
+  .scen:hover{border-color:var(--gold);background:#171410}
+  .scen-ic{font-size:26px}
+  .scen-tx{flex:1}
+  .scen-tx i{color:var(--mut);font-style:normal;font-size:12px}
+  .scen-goal{color:var(--acc)}
+  .scen-rec{font-size:12px;color:var(--mut);white-space:nowrap}
+  /* ---------- modals ---------- */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:50;padding:14px}
+  .modal[hidden]{display:none}
+  .sheet{background:#171511;border:1px solid #5a5138;border-radius:14px;padding:20px 22px;max-width:560px;width:100%;max-height:88vh;overflow:auto;text-align:left;box-shadow:0 24px 80px rgba(0,0,0,.7)}
+  .sheet h2{margin:0 0 10px;color:var(--gold)}
+  .sheet .row{display:flex;gap:10px;margin:8px 0;align-items:center;flex-wrap:wrap}
+  .sheet label{font-size:14px;flex:1 1 200px}
+  .sheet input[type=text]{width:100%;padding:8px;border-radius:8px;border:1px solid #554d36;background:#100f0d;color:var(--txt)}
+  .sheet select{background:#100f0d;color:var(--txt);border:1px solid #554d36;border-radius:8px;padding:7px}
+  .rules-body{font-size:14px;line-height:1.6;color:#e5ddcb}
+  .rules-body b{color:var(--acc)}
+  .rules-body table{border-collapse:collapse;margin:8px 0}
+  .rules-body td{border:1px solid #554d36;padding:3px 10px;font-size:13px}
+  #frameOverModal .sheet{text-align:center}
+  #frameOverTitle{font-size:26px;margin:4px 0}
+  #frameOverSub{color:var(--mut);margin-bottom:12px}
+  @media (max-width:640px){
+    .pcard{min-width:44vw}.sc{font-size:24px!important}
+    #tableCanvas{height:52vh;min-height:300px}
+    .meter{width:100px}
+    .powerbox{flex-wrap:wrap;justify-content:center}
+    .spinbox{flex-wrap:wrap;justify-content:center}
+  }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- ================= MAIN MENU ================= -->
+  <section id="menu">
+    <div class="logo">🎱 SNOOKER <span>CLUB</span></div>
+    <p class="sub">Local two-player snooker · full rules · 2D &amp; 3D table</p>
+    <div class="menu-card">
+      <h2>FRAME UP</h2>
+      <div class="names">
+        <label>Player 1<input id="p1nameM" type="text" maxlength="14" value="Player 1"></label>
+        <label>Player 2<input id="p2nameM" type="text" maxlength="14" value="Player 2"></label>
+      </div>
+      <div>
+        <button class="btn primary big" id="playBtn">▶ &nbsp;Play</button>
+      </div>
+      <div>
+        <button class="btn" id="settingsBtn">⚙ Settings</button>
+        <button class="btn" id="rulesBtn">📖 Rules</button>
+      </div>
+      <p class="hint">Move mouse to aim · mouse-wheel sets power · drag to orbit the 3D camera · <b>Space</b> or <b>Shoot</b> to strike. New: cue-tip spin, fine aim (<b>F</b>) and practice drills. Best experienced on desktop.</p>
+    </div>
+    <div class="menu-card" style="margin-top:12px">
+      <h2>🎯 PRACTICE TABLE</h2>
+      <p class="hint" style="margin-top:0">Solo drills: long pots, screw-back, follow-through, swerve, clearances and break-offs — with success tracking.</p>
+      <button class="btn gold big" id="practiceBtn">🎯 &nbsp;Practice</button>
+    </div>
+    <div class="menu-card" style="margin-top:12px">
+      <h2>💾 PLAY OFFLINE</h2>
+      <p class="hint" style="margin-top:0">Download a single <b>.html</b> file of the full game (2P + practice). No internet needed afterwards — double-click it or host it statically.</p>
+      <button class="btn big" id="offlineBtn" disabled="">⬇ &nbsp;Download offline copy</button>
+      <p class="hint" id="offlineStatus">⏳ Building offline file…</p>
+    </div>
+  </section>
+
+  <!-- ================= GAME ================= -->
+  <section id="game" hidden="">
+    <div class="hud">
+      <div class="pcard active" id="p1card">
+        <div class="nm" id="p1nameHUD">Player 1</div>
+        <div class="sc" id="p1score">0</div>
+        <div class="br" id="p1breakHUD">best 0</div>
+        <div class="fr" id="p1framesHUD">frames 0</div>
+      </div>
+      <div class="midbox">
+        <div class="pills">
+          <span class="pill" id="targetPill" style="background: rgb(163, 36, 36);">On: Red</span>
+          <span class="pill" id="remainPill">Remaining 147</span>
+          <span class="pill" id="framePill">Frame 1</span>
+        </div>
+        <div id="turnBanner"><b>Player 1</b> to play</div>
+        <div id="foulBanner" hidden=""></div>
+        <div id="breakBig"></div>
+      </div>
+      <div class="pcard" id="p2card">
+        <div class="nm" id="p2nameHUD">Player 2</div>
+        <div class="sc" id="p2score">0</div>
+        <div class="br" id="p2breakHUD">best 0</div>
+        <div class="fr" id="p2framesHUD">frames 0</div>
+      </div>
+    </div>
+
+    <div class="stage">
+      <canvas id="tableCanvas" width="50" height="50"></canvas>
+      <div id="toast" hidden=""></div>
+    </div>
+
+    <div class="controls">
+      <div class="powerbox" id="shootBar">
+        <span style="font-size:13px">Power <b id="powerLabel">55%</b></span>
+        <input type="range" id="powerRange" min="5" max="100" value="55">
+        <div class="meter"><div id="powerFill" style="width: 55%;"></div></div>
+        <button class="btn primary" id="shootBtn">⏵ Shoot (Space)</button>
+      </div>
+      <div class="spinbox" id="spinBox" title="Cue-tip strike point: drag the dot. Up = follow, down = draw/screw, sides = swerve.">
+        <div id="spinBall"><div id="spinCrossH"></div><div id="spinCrossV"></div><div id="spinDot" style="left: 50%; top: 50%;"></div></div>
+        <div class="spinmeta">
+          <div id="spinLabel">Centre ball</div>
+          <div class="spinrow">
+            <button class="btn" id="spinResetBtn" title="Back to centre ball">Centre</button>
+            <button class="btn" id="fineAimBtn" title="Precision aiming (F)">🎯 Fine aim: off</button>
+          </div>
+        </div>
+      </div>
+      <div class="powerbox" id="placeBar" hidden="">
+        <button class="btn gold" id="placeBtn">✓ Place cue ball</button>
+        <button class="btn" id="cancelPlaceBtn">?</button>
+      </div>
+      <div class="ctl-group">
+        <button class="btn" id="camToggleBtn">⇄ 2D view</button>
+        <span id="camLabel" class="pill">3D</span>
+        <button class="btn" id="rotLeftBtn" title="Orbit left">⟲</button>
+        <button class="btn" id="rotRightBtn" title="Orbit right">⟳</button>
+        <button class="btn" id="zoomOutBtn" title="Zoom out">−</button>
+        <button class="btn" id="zoomInBtn" title="Zoom in">+</button>
+      </div>
+    </div>
+    <div id="statusLine">Welcome to Snooker — Red to play.</div>
+    <div id="cueHint">Aim with mouse · wheel = power · ←/→ nudge · F = fine aim · spin via cue-tip dot · Space / Shoot.</div>
+
+    <div class="lower">
+      <div class="hist">
+        <h3>SHOT HISTORY</h3>
+        <ul id="historyList"></ul>
+      </div>
+      <div class="menubtns">
+        <button class="btn" id="menuBtn">☰ Menu</button>
+        <button class="btn" id="settingsBtn2">⚙ Settings</button>
+        <button class="btn" id="rulesBtn2">📖 Rules</button>
+        <button class="btn" id="newFrameBtn">↺ Restart frame</button>
+        <button class="btn" id="newMatchBtn">★ New match</button>
+      </div>
+    </div>
+  </section>
+</div><div class="modal" id="settingsModal" hidden="">
+  <div class="sheet">
+    <h2>⚙ Settings</h2>
+    <div class="row"><label>Player 1 name<input id="p1name" type="text" maxlength="14"></label></div>
+    <div class="row"><label>Player 2 name<input id="p2name" type="text" maxlength="14"></label></div>
+    <div class="row"><label>Camera
+      <select id="camModeSel"><option value="3d">3D perspective</option><option value="2d">2D overhead</option></select>
+    </label></div>
+    <div class="row"><label><input type="checkbox" id="aimGuideChk"> Aim guideline (cue-ball direction)</label></div>
+    <div class="row"><label><input type="checkbox" id="objGuideChk"> Object-ball direction indicator</label></div>
+    <div class="row"><label><input type="checkbox" id="ghostChk"> Ghost-ball marker</label></div>
+    <div class="row"><label><input type="checkbox" id="soundChk"> Sound effects</label></div>
+    <div class="row"><label>Volume <input type="range" id="volRange" min="0" max="1" step="0.05" style="width:100%"></label></div>
+    <div class="row"><label>Cloth
+      <select id="feltSel">
+        <option value="tournament">Tournament green</option>
+        <option value="club">Club green</option>
+        <option value="midnight">Midnight blue</option>
+        <option value="bordeaux">Bordeaux</option>
+      </select>
+    </label></div>
+    <div class="row"><label>Wood
+      <select id="woodSel">
+        <option value="mahogany">Mahogany</option>
+        <option value="walnut">Walnut</option>
+        <option value="ebony">Ebony</option>
+      </select>
+    </label></div>
+    <div class="row">
+      <button class="btn primary" id="saveSettingsBtn">Save</button>
+      <button class="btn" id="closeSettingsBtn">Cancel</button>
+      <button class="btn danger" id="resetSettingsBtn">Reset</button>
+    </div>
+  </div>
+</div><div class="modal" id="rulesModal" hidden="">
+  <div class="sheet">
+    <h2>📖 How to play</h2>
+    <div class="rules-body">
+      <p><b>Goal.</b> Score more points than your opponent by potting balls in the correct order.</p>
+      <p><b>Order of play.</b> Alternate <b>red (1)</b> then any <b>colour</b>, until the reds are gone — then the colours in order: <b>yellow (2), green (3), brown (4), blue (5), pink (6), black (7)</b>. Potted colours are respotted (except in the final sequence).</p>
+      <table>
+        <tbody><tr><td>🔴 Red</td><td><b>1</b></td><td>🟡 Yellow</td><td><b>2</b></td></tr>
+        <tr><td>🟢 Green</td><td><b>3</b></td><td>🟤 Brown</td><td><b>4</b></td></tr>
+        <tr><td>🔵 Blue</td><td><b>5</b></td><td>🩷 Pink</td><td><b>6</b></td></tr>
+        <tr><td>⚫ Black</td><td><b>7</b></td><td></td><td></td></tr>
+      </tbody></table>
+      <p><b>Fouls</b> (wrong first contact, potting the wrong ball, no contact, potting the cue ball) award <b>4–7 points to your opponent</b> — the value of the highest ball involved, minimum 4 — and end your turn. Potting the cue ball gives <b>ball in hand in the D</b>.</p>
+      <p><b>Controls.</b> Move the mouse to aim · mouse-wheel (or slider) sets power · drag orbits the 3D camera, Shift+wheel zooms · <b>Space</b> or <b>Shoot</b> strikes · switch 2D/3D any time. Glowing balls are your legal targets.</p>
+      <p><b>Spin.</b> The cue-tip dot sets strike point: <b>up = follow-through, down = draw/screw-back, sides = swerve</b> (curves the cue ball and throws it off cushions). The aim line bends to preview swerve.</p>
+      <p><b>Fine aim.</b> Press <b>F</b> (or the button) for damped precision aiming; <b>←/→</b> nudge the aim, <b>Shift</b> makes nudges and power steps coarser/finer.</p>
+      <p><b>Practice.</b> Solo drills from the main menu — pots, screw-back, follow, swerve, clearances, break-offs — with attempt tracking and gold position zones.</p>
+      <p><b>Frame end.</b> The frame ends on the final black (or a foul on it). Level scores trigger a <b>respotted-black decider</b>. Restart the frame or start a new match any time.</p>
+    </div>
+    <div class="row"><button class="btn primary" id="closeRulesBtn">Got it</button></div>
+  </div>
+</div><div class="modal" id="practiceModal" hidden="">
+  <div class="sheet">
+    <h2>🎯 Practice drills</h2>
+    <p class="hint" style="margin-top:0">Solo table, your rules relaxed: no opponent, you always continue. Spin dot, fine aim and zone targets included.</p>
+    <div id="practiceList"></div>
+    <div class="row"><button class="btn" id="practiceCloseBtn">Back</button></div>
+  </div>
+</div><div class="modal" id="frameOverModal" hidden="">
+  <div class="sheet">
+    <h2 id="frameOverTitle">Player wins!</h2>
+    <p id="frameOverSub"></p>
+    <button class="btn primary" id="frameOverRematchBtn">↺ Next frame</button>
+    <button class="btn" id="frameOverMenuBtn">☰ Menu</button>
+  </div>
+</div>
+<script id="offline-bundle">
+/* ===== src/config.js ===== */
+/* =========================================================================
+ * config.js — data-driven catalogues (table types, ball sets, game modes,
+ * cosmetics). Nothing snooker-specific is hardcoded into physics/rendering;
+ * they consume these tables. Future games (8-ball, 9-ball…) add entries here.
+ * ========================================================================= */
+
+const TABLES = {
+  snooker12ft: {
+    id: "snooker12ft",
+    label: "Championship 12ft",
+    playW: 100,          // virtual units, 2:1 ratio
+    playH: 50,
+    ballR: 0.92,
+    pocketCornerR: 2.35,
+    pocketMiddleR: 2.05,
+    pocketVisualR: 2.5,
+    cushionRest: 0.72,   // cushion restitution
+    ballRest: 0.94,      // ball-ball restitution
+    rollingFriction: 7.2,// units / s^2  (deceleration)
+    stopEpsilon: 0.06,
+    maxPower: 46,        // launch speed units/s at 100%
+    // spin model tunables (Phase 2): swerve curve, follow/draw kick, cushion side-throw
+    swerveK: 0.55,       // lateral accel per unit sidespin per unit speed
+    followKick: 0.7,     // post-contact kick per unit vertical spin per impact speed
+    sideThrow: 0.2,      // cushion tangential throw per unit sidespin
+    railW: 4.2,          // wooden surround width (visual)
+    cushionW: 2.2,
+    baulkLineX: -100/2 + 100/5, // 1/5 from baulk end (x = -30)
+    // standard snooker spots in table coords: x in [-50,50], z in [-25,25]
+    // +x is toward the black end (top of table on screen when yaw=0)
+    spots: {
+      black:  { x:  32.5, z: 0 },
+      pink:   { x:  12.5, z: 0 },
+      blue:   { x:   0.0, z: 0 },
+      brown:  { x: -30.0, z: 0 },
+      yellow: { x: -30.0, z: -8.9 },
+      green:  { x: -30.0, z:  8.9 },
+    },
+    dRadius: 8.9,
+  },
+  club10ft: {
+    id: "club10ft", label: "Club 10ft", playW: 100, playH: 50, ballR: 1.0,
+    pocketCornerR: 2.6, pocketMiddleR: 2.3, pocketVisualR: 2.7,
+    cushionRest: 0.7, ballRest: 0.93, rollingFriction: 7.6, stopEpsilon: 0.07,
+    maxPower: 46, swerveK: 0.55, followKick: 0.7, sideThrow: 0.2,
+    railW: 4.2, cushionW: 2.2, baulkLineX: -30,
+    spots: {
+      black: { x: 32.5, z: 0 }, pink: { x: 12.5, z: 0 }, blue: { x: 0, z: 0 },
+      brown: { x: -30, z: 0 }, yellow: { x: -30, z: -8.9 }, green: { x: -30, z: 8.9 },
+    },
+    dRadius: 8.9,
+  },
+};
+
+const BALL_SETS = {
+  snooker: {
+    id: "snooker",
+    balls: [
+      { id: "cue",    label: "Cue",   color: "#f6f2e8", points: 0, isCue: true },
+      { id: "red",    label: "Red",   color: "#c02020", points: 1, count: 15 },
+      { id: "yellow", label: "Yellow", color: "#e8c33a", points: 2 },
+      { id: "green",  label: "Green",  color: "#1e7a3c", points: 3 },
+      { id: "brown",  label: "Brown",  color: "#7a4a22", points: 4 },
+      { id: "blue",   label: "Blue",   color: "#2456c8", points: 5 },
+      { id: "pink",   label: "Pink",   color: "#e87a9a", points: 6 },
+      { id: "black",  label: "Black",  color: "#191919", points: 7 },
+    ],
+  },
+  // Future: eightball, nineball, englishpool … (physics/renderer unchanged)
+};
+
+const GAME_MODES = {
+  snooker2p: {
+    id: "snooker2p", label: "Snooker · Local 2P",
+    tableId: "snooker12ft", ballSetId: "snooker",
+    players: 2, kind: "snooker",
+  },
+  practice: {
+    id: "practice", label: "Practice (solo)",
+    tableId: "snooker12ft", ballSetId: "snooker",
+    players: 1, kind: "snooker-practice",
+  },
+};
+
+const COSMETICS = {
+  felts: [
+    { id: "tournament", label: "Tournament green",  felt: "#2e7d46", feltDark: "#1d5c31", line: "rgba(255,255,255,.55)" },
+    { id: "club",       label: "Club green",        felt: "#357a3d", feltDark: "#245c2c", line: "rgba(255,255,255,.5)" },
+    { id: "midnight",   label: "Midnight blue",     felt: "#2b5d8a", feltDark: "#1c4265", line: "rgba(255,255,255,.5)" },
+    { id: "bordeaux",   label: "Bordeaux",          felt: "#7a2f3a", feltDark: "#57202a", line: "rgba(255,255,255,.45)" },
+  ],
+  woods: [
+    { id: "mahogany", label: "Mahogany", c1: "#5a2f18", c2: "#3c1e0e", trim: "#c9a45c" },
+    { id: "walnut",   label: "Walnut",   c1: "#4a3220", c2: "#2c1d11", trim: "#d0b36a" },
+    { id: "ebony",    label: "Ebony",    c1: "#2e2a28", c2: "#161414", trim: "#b9b9c9" },
+  ],
+  cueSpots: [ // unlockable-cue foundation (cosmetic only for now)
+    { id: "classic", label: "Classic Ash", shaft: "#d9b988", butt: "#4a2410" },
+    { id: "onyx",    label: "Onyx",       shaft: "#c8b190", butt: "#151515" },
+  ],
+};
+
+const DEFAULT_SETTINGS = {
+  playerNames: ["Player 1", "Player 2"],
+  cameraMode: "3d",          // '2d' | '3d'
+  camYaw: 0.0,               // radians, orbit around table
+  camPitch: 0.94,            // radians elevation (~54°)
+  camZoom: 1.0,              // 0.55 .. 2.2
+  showAimGuide: true,        // cue-ball initial direction line
+  showObjectGuide: true,     // predicted object-ball direction
+  showGhostBall: true,
+  soundOn: true,
+  volume: 0.7,
+  feltId: "tournament",
+  woodId: "mahogany",
+  framesToWin: 1,
+};
+
+function getTable(id) { return TABLES[id] || TABLES.snooker12ft; }
+function getBallSet(id) { return BALL_SETS[id] || BALL_SETS.snooker; }
+function getMode(id) { return GAME_MODES[id] || GAME_MODES.snooker2p; }
+function getFelt(id) { return COSMETICS.felts.find(f => f.id === id) || COSMETICS.felts[0]; }
+function getWood(id) { return COSMETICS.woods.find(w => w.id === id) || COSMETICS.woods[0]; }
+
+
+/* ===== src/storage.js ===== */
+/* storage.js — settings + persistent storage (localStorage-backed). */
+
+const KEY = "snooker2p.settings.v1";
+
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+const store = {
+  settings: clone(DEFAULT_SETTINGS),
+  load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        this.settings = Object.assign(clone(DEFAULT_SETTINGS), parsed);
+      }
+    } catch { /* private mode etc. — use defaults */ }
+    return this.settings;
+  },
+  save() {
+    try { localStorage.setItem(KEY, JSON.stringify(this.settings)); } catch {}
+  },
+  reset() {
+    this.settings = clone(DEFAULT_SETTINGS);
+    this.save();
+  },
+};
+
+
+/* ===== src/audio.js ===== */
+/* =========================================================================
+ * audio.js — AudioManager. All sounds are procedurally synthesized with
+ * WebAudio (no assets, no backend). One shared system for the whole game.
+ * ========================================================================= */
+
+class AudioManager {
+  constructor(settings) {
+    this.settings = settings;
+    this.ctx = null;
+    this.master = null;
+  }
+  ensure() {
+    if (this.ctx) { if (this.ctx.state === "suspended") this.ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    this.ctx = new AC();
+    this.master = this.ctx.createGain();
+    this.master.gain.value = this.settings.soundOn ? this.settings.volume : 0;
+    this.master.connect(this.ctx.destination);
+  }
+  setVolume(v) {
+    if (this.master) this.master.gain.value = this.settings.soundOn ? v : 0;
+  }
+  setEnabled(on) {
+    if (this.master) this.master.gain.value = on ? this.settings.volume : 0;
+  }
+  /** short filtered noise "click" — ball hits. intensity 0..1 */
+  click(intensity = 0.5, bright = 1) {
+    if (!this.settings.soundOn) return;
+    this.ensure(); if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const dur = 0.07 + 0.03 * intensity;
+    const buf = this.ctx.createBuffer(1, Math.max(1, (dur * this.ctx.sampleRate) | 0), this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) {
+      const k = 1 - i / d.length;
+      d[i] = (Math.random() * 2 - 1) * k * k;
+    }
+    const src = this.ctx.createBufferSource(); src.buffer = buf;
+    const f = this.ctx.createBiquadFilter(); f.type = "bandpass";
+    f.frequency.value = 2200 + bright * 1600; f.Q.value = 1.1;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.5 * Math.min(1, 0.15 + intensity), t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    src.connect(f); f.connect(g); g.connect(this.master);
+    src.start(t); src.stop(t + dur + 0.02);
+  }
+  ballHit(intensity) { this.click(Math.min(1, intensity), 1.0); }
+  cushionHit(intensity) { this.click(Math.min(1, intensity * 0.8), 0.35); }
+  cueStrike(power01) {
+    if (!this.settings.soundOn) return;
+    this.ensure(); if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const o = this.ctx.createOscillator(); o.type = "triangle";
+    o.frequency.setValueAtTime(340, t);
+    o.frequency.exponentialRampToValueAtTime(120, t + 0.08);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.35 * (0.3 + power01), t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+    o.connect(g); g.connect(this.master);
+    o.start(t); o.stop(t + 0.14);
+    this.click(0.25 + power01 * 0.5, 1.4);
+  }
+  pocket() {
+    if (!this.settings.soundOn) return;
+    this.ensure(); if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    // soft wooden "thock" + rattle
+    const o = this.ctx.createOscillator(); o.type = "sine";
+    o.frequency.setValueAtTime(210, t);
+    o.frequency.exponentialRampToValueAtTime(70, t + 0.22);
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.5, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+    o.connect(g); g.connect(this.master);
+    o.start(t); o.stop(t + 0.32);
+    this.click(0.35, 0.25);
+  }
+  foul() {
+    if (!this.settings.soundOn) return;
+    this.ensure(); if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const o = this.ctx.createOscillator(); o.type = "sawtooth";
+    o.frequency.setValueAtTime(160, t);
+    o.frequency.linearRampToValueAtTime(110, t + 0.25);
+    const f = this.ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 600;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(0.16, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+    o.connect(f); f.connect(g); g.connect(this.master);
+    o.start(t); o.stop(t + 0.32);
+  }
+  applause() {
+    if (!this.settings.soundOn) return;
+    this.ensure(); if (!this.ctx) return;
+    for (let i = 0; i < 5; i++) setTimeout(() => this.click(0.3, 0.8), i * 90);
+  }
+}
+
+
+/* ===== src/physics.js ===== */
+/* =========================================================================
+ * physics.js — generic fixed-step ball physics engine.
+ * No snooker/pool rules here: just bodies, impulses, cushions, pockets.
+ * Deterministic fixed-step simulation, independent of render framerate.
+ *
+ * Coordinate space: x in [-playW/2, playW/2], z in [-playH/2, playH/2].
+ * +x points to the "top" (black) end. y is up (only used by renderer).
+ * ========================================================================= */
+
+const STEP_DT = 1 / 240;
+
+function pocketPositions(table) {
+  const hw = table.playW / 2, hh = table.playH / 2;
+  const drop = 0.7; // pockets sit slightly outside the playfield
+  return [
+    { x: -hw - drop, z: -hh - drop, corner: true  }, // bottom-left (baulk-left)
+    { x:  0,        z: -hh - drop * 1.6, corner: false }, // middle-left
+    { x:  hw + drop, z: -hh - drop, corner: true  }, // top-left?? (x+)
+    { x: -hw - drop, z:  hh + drop, corner: true  },
+    { x:  0,        z:  hh + drop * 1.6, corner: false },
+    { x:  hw + drop, z:  hh + drop, corner: true  },
+  ];
+}
+
+/** Create a body. Spin: spinX = side (-1..1), spinY = vertical (+follow/-draw). */
+function makeBody(o) {
+  return Object.assign({ x: 0, z: 0, vx: 0, vz: 0, active: true, potted: false, spinX: 0, spinY: 0 }, o);
+}
+
+class PhysicsEngine {
+  constructor(table) {
+    this.table = table;
+    this.bodies = [];
+    this.events = []; // drained per step batch: {type, ...}
+    this.onEvent = null;
+    this._pockets = pocketPositions(table);
+  }
+  setTable(table) { this.table = table; this._pockets = pocketPositions(table); }
+  setBodies(bodies) { this.bodies = bodies; }
+  emit(ev) { this.events.push(ev); if (this.onEvent) this.onEvent(ev); }
+  drainEvents() { const e = this.events; this.events = []; return e; }
+
+  speed(b) { return Math.hypot(b.vx, b.vz); }
+  allStopped(eps) {
+    const e = eps ?? this.table.stopEpsilon;
+    for (const b of this.bodies) {
+      if (!b.active || b.potted) continue;
+      if (Math.hypot(b.vx, b.vz) > e) return false;
+    }
+    return true;
+  }
+  stopAll() { for (const b of this.bodies) { b.vx = 0; b.vz = 0; } }
+
+  /** Apply a cue impulse to body (shared human/AI execution path).
+   *  spin = {x: side -1..1, y: vertical +follow/-draw}; stored on the body. */
+  strike(body, dirX, dirZ, power01, spin) {
+    const sp = power01 * this.table.maxPower;
+    const l = Math.hypot(dirX, dirZ) || 1;
+    body.vx = (dirX / l) * sp;
+    body.vz = (dirZ / l) * sp;
+    body.spinX = spin ? Math.max(-1, Math.min(1, spin.x || 0)) : 0;
+    body.spinY = spin ? Math.max(-1, Math.min(1, spin.y || 0)) : 0;
+  }
+
+  /** Advance simulation by frameDt seconds using fixed substeps. */
+  update(frameDt) {
+    const dt = Math.min(frameDt, 0.05);
+    this._acc = (this._acc || 0) + dt;
+    let n = 0;
+    while (this._acc >= STEP_DT && n < 24) {
+      this.step(STEP_DT);
+      this._acc -= STEP_DT;
+      n++;
+    }
+    if (n === 24) this._acc = 0;
+  }
+
+  step(dt) {
+    const T = this.table;
+    // 1. integrate + rolling friction (+ spin: swerve, follow/draw, decay)
+    for (const b of this.bodies) {
+      if (!b.active || b.potted) continue;
+      const sp = Math.hypot(b.vx, b.vz);
+      if (sp > 0) {
+        // sidespin swerve: lateral accel proportional to spin and pace
+        if (b.spinX && sp > 0.5) {
+          const sw = (T.swerveK ?? 0.55) * b.spinX * sp;
+          const px = -b.vz / sp, pz = b.vx / sp; // left-hand perpendicular
+          b.vx += px * sw * dt;
+          b.vz += pz * sw * dt;
+        }
+        const sp2 = Math.hypot(b.vx, b.vz);
+        // follow/draw modifies effective rolling resistance
+        const fricScale = Math.max(0.65, Math.min(1.35, 1 - 0.18 * (b.spinY || 0)));
+        const dec = T.rollingFriction * fricScale * dt;
+        // small quadratic drag for realism at pace + linear rolling resistance
+        const drag = 0.12 * sp2 * dt;
+        const ns = Math.max(0, sp2 - dec - drag);
+        if (ns < T.stopEpsilon && sp2 < 0.6) {
+          b.vx = 0; b.vz = 0; b.spinX = 0; b.spinY = 0;
+        } else {
+          b.vx *= ns / sp2; b.vz *= ns / sp2;
+          // spin bleeds off: topspin grips into natural roll quickly,
+          // backspin (draw) slides and persists much longer
+          const dX = Math.exp(-1.1 * dt);
+          const dY = Math.exp(-(b.spinY < 0 ? 0.55 : 1.6) * dt);
+          b.spinX *= dX; b.spinY *= dY;
+          if (Math.abs(b.spinX) < 0.01) b.spinX = 0;
+          if (Math.abs(b.spinY) < 0.01) b.spinY = 0;
+        }
+        b.x += b.vx * dt;
+        b.z += b.vz * dt;
+      } else if (b.spinX || b.spinY) {
+        b.spinX = 0; b.spinY = 0;
+      }
+    }
+    // 2. pockets (capture before cushions so fast balls near jaws drop)
+    for (const b of this.bodies) {
+      if (!b.active || b.potted) continue;
+      for (const p of this._pockets) {
+        const rr = (p.corner ? T.pocketCornerR : T.pocketMiddleR);
+        const dx = b.x - p.x, dz = b.z - p.z;
+        if (dx * dx + dz * dz < rr * rr * 0.62) {
+          b.potted = true; b.active = false; b.vx = 0; b.vz = 0;
+          b.pocketedAt = { x: p.x, z: p.z, corner: p.corner };
+          this.emit({ type: "pocket", body: b });
+          break;
+        }
+      }
+    }
+    // 3. cushions (with gaps at pocket mouths so balls can enter)
+    const hw = T.playW / 2, hh = T.playH / 2, R = T.ballR;
+    const gapC = T.pocketCornerR * 1.55, gapM = T.pocketMiddleR * 1.7;
+    for (const b of this.bodies) {
+      if (!b.active || b.potted) continue;
+      const nearPocketMouth = (px, pz, gap) => {
+        const dx = Math.abs(b.x - px), dz = Math.abs(b.z - pz);
+        return dx < gap && dz < gap;
+      };
+      const inCornerGap =
+        nearPocketMouth(-hw, -hh, gapC) || nearPocketMouth(hw, -hh, gapC) ||
+        nearPocketMouth(-hw, hh, gapC) || nearPocketMouth(hw, hh, gapC);
+      const inMiddleGap =
+        nearPocketMouth(0, -hh, gapM) || nearPocketMouth(0, hh, gapM);
+
+      // left/right rails (z = ±hh)
+      if (b.z < -hh + R || b.z > hh - R) {
+        const isMid = Math.abs(b.x) < gapM;
+        if (!(inCornerGap || (inMiddleGap && isMid))) {
+          const bounce = (sign) => {
+            b.z = sign < 0 ? -hh + R : hh - R;
+            const vnIn = Math.abs(b.vz);
+            b.vz = -b.vz * T.cushionRest;
+            // sidespin throws the rebound along the rail; draw kills it, follow livens it
+            const th = T.sideThrow ?? 0.3;
+            b.vx += (b.spinX || 0) * vnIn * th;
+            const live = Math.max(0.4, Math.min(1.5, 1 + 0.25 * (b.spinY || 0)));
+            b.vx *= live * 0.985;
+            if (vnIn * T.cushionRest > 0.8) this.emit({ type: "cushion", body: b, speed: Math.abs(b.vz) });
+            else if (Math.abs(b.vz) < T.stopEpsilon) b.vz = 0;
+            b.spinX *= 0.6;
+          };
+          if (b.z < -hh + R && b.vz < 0) bounce(-1);
+          else if (b.z > hh - R && b.vz > 0) bounce(1);
+        }
+      }
+      // top/bottom rails (x = ±hw) — only corner pockets interrupt these rails
+      if (b.x < -hw + R || b.x > hw - R) {
+        const edgeX = b.x < 0 ? -hw : hw;
+        const nearCornerX = Math.abs(Math.abs(b.z) - hh) < gapC;
+        if (!(nearCornerX && Math.abs(b.x - edgeX) < gapC)) {
+          const bounceX = (sign) => {
+            b.x = sign < 0 ? -hw + R : hw - R;
+            const vnIn = Math.abs(b.vx);
+            b.vx = -b.vx * T.cushionRest;
+            // sidespin throws the rebound along the rail; draw kills it, follow livens it
+            const th = T.sideThrow ?? 0.3;
+            b.vz += (b.spinX || 0) * vnIn * th;
+            const live = Math.max(0.4, Math.min(1.5, 1 + 0.25 * (b.spinY || 0)));
+            b.vz *= live * 0.985;
+            if (vnIn * T.cushionRest > 0.8) this.emit({ type: "cushion", body: b, speed: Math.abs(b.vx) });
+            else if (Math.abs(b.vx) < T.stopEpsilon) b.vx = 0;
+            b.spinX *= 0.6;
+          };
+          if (b.x < -hw + R && b.vx < 0) bounceX(-1);
+          else if (b.x > hw - R && b.vx > 0) bounceX(1);
+        }
+      }
+      // hard outer containment — balls can never leave the table volume
+      const ox = hw + 3.2, oz = hh + 3.2;
+      if (b.x < -ox) { b.x = -ox; b.vx = Math.abs(b.vx) * 0.4; }
+      if (b.x > ox) { b.x = ox; b.vx = -Math.abs(b.vx) * 0.4; }
+      if (b.z < -oz) { b.z = -oz; b.vz = Math.abs(b.vz) * 0.4; }
+      if (b.z > oz) { b.z = oz; b.vz = -Math.abs(b.vz) * 0.4; }
+    }
+    // 4. ball-ball collisions (impulse + positional de-penetration)
+    const bs = this.bodies;
+    for (let i = 0; i < bs.length; i++) {
+      const a = bs[i];
+      if (!a.active || a.potted) continue;
+      for (let j = i + 1; j < bs.length; j++) {
+        const c = bs[j];
+        if (!c.active || c.potted) continue;
+        const dx = c.x - a.x, dz = c.z - a.z;
+        const minD = T.ballR * 2;
+        const d2 = dx * dx + dz * dz;
+        if (d2 > 0.000001 && d2 < minD * minD) {
+          const d = Math.sqrt(d2);
+          const nx = dx / d, nz = dz / d;
+          const overlap = minD - d;
+          // split correction, cue slightly lighter feel
+          a.x -= nx * overlap * 0.5; a.z -= nz * overlap * 0.5;
+          c.x += nx * overlap * 0.5; c.z += nz * overlap * 0.5;
+          const rvx = c.vx - a.vx, rvz = c.vz - a.vz;
+          const vn = rvx * nx + rvz * nz;
+          if (vn < 0) {
+            // remember the striker's travel direction for follow/draw kick
+            const spinner = Math.abs(a.spinY || 0) >= Math.abs(c.spinY || 0) ? a : c;
+            const pvx = spinner.vx, pvz = spinner.vz;
+            const e = T.ballRest;
+            const imp = -(1 + e) * vn / 2;
+            a.vx -= imp * nx; a.vz -= imp * nz;
+            c.vx += imp * nx; c.vz += imp * nz;
+            // follow/draw: spinning ball kicks forward/back along its incoming path
+            if (spinner && Math.abs(spinner.spinY || 0) > 0.05) {
+              const pl = Math.hypot(pvx, pvz);
+              if (pl > 0.5) {
+                const fk = T.followKick ?? 0.7;
+                let kick = spinner.spinY * Math.abs(vn) * fk;
+                kick = Math.max(-16, Math.min(16, kick));
+                spinner.vx += (pvx / pl) * kick;
+                spinner.vz += (pvz / pl) * kick;
+                spinner.spinY *= 0.45; // most screw/follow spent in the contact
+              }
+            }
+            // tiny tangential damping (throw) for realism
+            a.vx *= 0.999; a.vz *= 0.999; c.vx *= 0.999; c.vz *= 0.999;
+            const impact = Math.abs(vn);
+            if (impact > 0.7) {
+              this.emit({ type: "ball", a, b: c, speed: impact });
+              if (!this._firstContact) this._firstContact = { a, b: c };
+            }
+          }
+        } else if (d2 <= 0.000001) {
+          // exact overlap failsafe: nudge apart deterministically
+          const ang = ((i * 7 + j * 13) % 20) / 20 * Math.PI * 2;
+          a.x -= Math.cos(ang) * minD * 0.26; a.z -= Math.sin(ang) * minD * 0.26;
+          c.x += Math.cos(ang) * minD * 0.26; c.z += Math.sin(ang) * minD * 0.26;
+        }
+      }
+    }
+  }
+
+  /** Track first ball-to-ball contact of the current shot. */
+  beginShot() { this._firstContact = null; this.events = []; }
+  firstContact() { return this._firstContact || null; }
+
+  /** Resolve any residual overlaps (spawn safety). Runs few relaxation passes. */
+  separateAll() {
+    const T = this.table;
+    for (let k = 0; k < 8; k++) {
+      let moved = false;
+      for (let i = 0; i < this.bodies.length; i++) {
+        const a = this.bodies[i];
+        if (!a.active || a.potted) continue;
+        for (let j = i + 1; j < this.bodies.length; j++) {
+          const c = this.bodies[j];
+          if (!c.active || c.potted) continue;
+          const dx = c.x - a.x, dz = c.z - a.z;
+          const minD = T.ballR * 2 - 0.001;
+          const d2 = dx * dx + dz * dz;
+          if (d2 < minD * minD && d2 > 1e-9) {
+            const d = Math.sqrt(d2), nx = dx / d, nz = dz / d, ov = (minD - d) / 2;
+            a.x -= nx * ov; a.z -= nz * ov; c.x += nx * ov; c.z += nz * ov;
+            moved = true;
+          }
+        }
+      }
+      if (!moved) break;
+    }
+  }
+}
+
+
+/* ===== src/rules.js ===== */
+/* =========================================================================
+ * rules.js — Snooker rules engine (pure logic, no DOM, no physics).
+ * Consumes ball bodies + shot reports, produces scoring/turn/foul outcomes.
+ * Other games (8-ball…) would be sibling engines with the same interface:
+ *   startFrame(), onShotStart(), adjudicate(shot) -> outcome
+ * ========================================================================= */
+
+const POINTS = { red: 1, yellow: 2, green: 3, brown: 4, blue: 5, pink: 6, black: 7 };
+
+/**
+ * shot = {
+ *   firstHit: body|null,        // first ball contacted (from physics)
+ *   potted: body[],             // balls potted this shot (excluding cue bookkeeping)
+ *   cuePotted: boolean,
+ *   cueMoved: boolean,
+ * }
+ */
+class SnookerRules {
+  constructor() {
+    this.reset();
+  }
+  reset() {
+    this.redsRemaining = 15;
+    this.phase = "red";        // 'red' | 'colour-choice' | 'sequence' | 'done'
+    this.seqIndex = 0;         // index into SEQ when phase==='sequence'
+    this.SEQ = ["yellow", "green", "brown", "blue", "pink", "black"];
+    this.freeBall = false;
+    this.onBlackFinal = false;
+  }
+  setReds(n) {
+    this.redsRemaining = n;
+    if (n > 0) this.phase = "red";
+    else if (this.phase === "red") { this.phase = "sequence"; this.seqIndex = 1; /* yellow cleared? no—full seq */ this.seqIndex = 0; }
+  }
+
+  /** Human target description for HUD. */
+  targetLabel() {
+    if (this.phase === "red") return "Red";
+    if (this.phase === "colour-choice") return "Any colour";
+    if (this.phase === "sequence") {
+      const c = this.SEQ[this.seqIndex];
+      return c[0].toUpperCase() + c.slice(1) + (this.isFinalBlack() ? " (final)" : "");
+    }
+    return "—";
+  }
+  targetPoints() {
+    if (this.phase === "red") return 1;
+    if (this.phase === "sequence") return POINTS[this.SEQ[this.seqIndex]];
+    return 0;
+  }
+  isFinalBlack() {
+    return this.phase === "sequence" && this.seqIndex === this.SEQ.length - 1 &&
+      this.redsRemaining === 0;
+  }
+  /** Remaining points on the table (standard max computation). */
+  remainingPoints(redsLeft, coloursOnTable) {
+    let rem = redsLeft * 8; // red + black ideal
+    if (redsLeft === 0) {
+      let started = false;
+      for (const c of this.SEQ) {
+        if (coloursOnTable.includes(c)) { rem += POINTS[c]; started = true; }
+        else if (started) break;
+      }
+      // if mid sequence after colour-choice oddity, fall back to sum
+      if (!started) rem = coloursOnTable.reduce((s, c) => s + POINTS[c], 0);
+    } else {
+      rem += 2 + 3 + 4 + 5 + 6 + 7;
+    }
+    return rem;
+  }
+
+  onShotStart() { /* hook for miss-rule extensions */ }
+
+  /**
+   * Adjudicate a finished shot. Returns outcome:
+   * { foul:null|{reason, penalty}, pottedPoints, continueBreak, nextPhase,
+   *   respot:[body...], endFrame:boolean, winnerByBlack... }
+   */
+  adjudicate(shot) {
+    const potted = shot.potted.filter(b => b.kind !== "cue");
+    const pottedKinds = potted.map(b => b.kind); // 'red' | 'colour'
+    const pottedIds = potted.map(b => b.id);
+    let foul = null;
+    let scored = 0;
+    const respot = [];
+    const penaltyFor = (...vals) => Math.max(4, ...vals);
+
+    const first = shot.firstHit; // body or null
+    const firstKind = first ? first.kind : null;
+    const firstPoints = first ? (first.kind === "red" ? 1 : (POINTS[first.id] || 4)) : 0;
+
+    const fail = (reason, penalty) => ({ foul: { reason, penalty } });
+
+    // --- cue ball potted (in-off) is always a foul ---
+    if (shot.cuePotted) {
+      const involved = [4, firstPoints, ...potted.map(b => b.kind === "red" ? 1 : POINTS[b.id] || 4)];
+      foul = fail("In-off — cue ball potted", penaltyFor(...involved)).foul;
+    }
+    // --- no contact at all ---
+    if (!foul && !first) {
+      const t = this.targetPoints() || 4;
+      foul = fail("No contact with any ball", Math.max(4, t)).foul;
+    }
+
+    if (this.phase === "red") {
+      if (!foul) {
+        if (firstKind !== "red") {
+          foul = fail(`Wrong first contact — ${label(first)} hit, Red required`, penaltyFor(firstPoints, 4)).foul;
+        } else if (pottedKinds.includes("colour")) {
+          const hi = Math.max(...potted.filter(b => b.kind === "colour").map(b => POINTS[b.id]));
+          foul = fail("Foul — colour potted when on Red", penaltyFor(hi, 4)).foul;
+        } else {
+          const reds = potted.filter(b => b.kind === "red");
+          scored = reds.length * 1;
+          this.redsRemaining = Math.max(0, this.redsRemaining - reds.length);
+          if (reds.length > 0) {
+            this.phase = this.redsRemaining > 0 || true ? "colour-choice" : "colour-choice";
+            // even with 0 reds left, next is a colour-choice, then sequence
+          }
+        }
+      }
+      if (foul) {
+        // potted reds on a foul stay down; colours respot
+        this.phase = this.redsRemaining > 0 ? "red" : "colour-choice";
+      } else if (scored === 0 && potted.length === 0) {
+        // no pot: back to red, turn passes (handled by match via continueBreak=false)
+      } else if (scored > 0) {
+        // stay on colour-choice
+      }
+      // any colours potted (legally impossible here) respot
+      for (const b of potted) if (b.kind === "colour") respot.push(b);
+      // reds potted on foul stay potted
+      if (foul) for (const b of potted) if (b.kind === "red") {
+        this.redsRemaining = Math.max(0, this.redsRemaining - 0); // already decremented? no—foul reds:
+      }
+      if (foul) {
+        // count reds potted on the foul as off the table
+        const reds = potted.filter(b => b.kind === "red").length;
+        this.redsRemaining = Math.max(0, this.redsRemaining - reds);
+        if (this.redsRemaining === 0 && this.phase === "red") this.phase = "colour-choice";
+      }
+    } else if (this.phase === "colour-choice") {
+      const colPots = potted.filter(b => b.kind === "colour");
+      const redPots = potted.filter(b => b.kind === "red");
+      if (!foul) {
+        if (firstKind !== "colour") {
+          foul = fail(`Wrong first contact — ${label(first)} hit, colour required`, penaltyFor(firstPoints, 4)).foul;
+        } else if (redPots.length > 0) {
+          foul = fail("Foul — red potted when on a colour", 4).foul;
+        } else if (colPots.length > 1) {
+          const hi = Math.max(...colPots.map(b => POINTS[b.id]));
+          foul = fail("Foul — more than one colour potted", penaltyFor(hi, 4)).foul;
+        } else if (colPots.length === 1) {
+          // legal, but first-hit colour must match potted colour? Standard: yes must be nominated.
+          // We relax nomination: any single colour is legal if first hit is a colour.
+          // Stricter classic: first-hit colour must equal potted colour — enforce it.
+          if (first && first.id !== colPots[0].id) {
+            foul = fail(`Foul — hit ${label(first)} but potted ${label(colPots[0])}`, penaltyFor(POINTS[colPots[0].id], firstPoints)).foul;
+          } else {
+            scored = POINTS[colPots[0].id];
+          }
+        } else {
+          scored = 0; // no pot, no foul — turn passes
+        }
+      }
+      // the attempted colour always respots (unless it was the final black)
+      for (const b of colPots) respot.push(b);
+      if (foul) {
+        for (const b of redPots) { /* reds stay down */ this.redsRemaining = Math.max(0, this.redsRemaining - 1); }
+      }
+      // next phase
+      if (this.redsRemaining > 0) this.phase = "red";
+      else { this.phase = "sequence"; this.seqIndex = 0; }
+    } else if (this.phase === "sequence") {
+      const want = this.SEQ[this.seqIndex];
+      const colPots = potted.filter(b => b.kind === "colour");
+      const redPots = potted.filter(b => b.kind === "red");
+      const finalBlack = this.isFinalBlack();
+      if (!foul) {
+        if (redPots.length > 0) {
+          foul = fail("Foul — red potted in the colours sequence", 4).foul;
+        } else if (firstKind !== "colour" || (first && first.id !== want)) {
+          foul = fail(`Wrong first contact — ${label(first)} hit, ${cap(want)} required`, penaltyFor(firstPoints, POINTS[want])).foul;
+        } else if (colPots.length > 1 || (colPots.length === 1 && colPots[0].id !== want)) {
+          const hi = colPots.length ? Math.max(...colPots.map(b => POINTS[b.id])) : POINTS[want];
+          foul = fail("Foul — wrong colour potted", penaltyFor(hi, POINTS[want])).foul;
+        } else if (colPots.length === 1 && colPots[0].id === want) {
+          scored = POINTS[want];
+          if (!finalBlack) respot.push(colPots[0]); // colours respot until final black
+          else {
+            // final black potted legally → frame over
+            this.phase = "done";
+          }
+          if (this.phase !== "done") this.seqIndex = Math.min(this.seqIndex + 1, this.SEQ.length - 1);
+          if (this.SEQ[this.seqIndex] === "black" && this.seqIndex === this.SEQ.length - 1 && this.phase !== "done") {
+            // will be final black next if reds are gone (they are in sequence)
+          }
+        } else {
+          scored = 0;
+        }
+      }
+      if (foul) {
+        for (const b of colPots) respot.push(b);
+        // on final-black foul the frame may end (handled by match via scores)
+      }
+    }
+
+    const continueBreak = !foul && scored > 0;
+    return { foul, pottedPoints: scored, continueBreak, respot, phase: this.phase };
+  }
+}
+
+function label(b) { if (!b) return "nothing"; return b.id === "cue" ? "cue ball" : (b.id[0].toUpperCase() + b.id.slice(1)); }
+function cap(s) { return s[0].toUpperCase() + s.slice(1); }
+
+
+/* ===== src/match.js ===== */
+/* =========================================================================
+ * match.js — scoring + match management + player/turn controller.
+ * Owns: players, scores, current break, frames won, whose turn, ball-in-hand,
+ * frame-over detection. Uses the rules engine for adjudication.
+ * ========================================================================= */
+
+class MatchManager {
+  constructor(settings) {
+    this.settings = settings;
+    this.resetMatch();
+  }
+  resetMatch() {
+    const names = this.settings.playerNames || ["Player 1", "Player 2"];
+    this.players = [
+      { name: names[0] || "Player 1", score: 0, frames: 0, break: 0, highBreak: 0 },
+      { name: names[1] || "Player 2", score: 0, frames: 0, highBreak: 0, break: 0 },
+    ];
+    this.frameNumber = 1;
+    this.resetFrame();
+  }
+  resetFrame() {
+    this.players[0].score = 0; this.players[1].score = 0;
+    this.players[0].break = 0; this.players[1].break = 0;
+    this.current = 0;
+    this.ballInHand = false;       // cue placement required (after in-off)
+    this.frameOver = false;
+    this.frameWinner = -1;
+    this.lastFoul = null;
+    this.history = [];             // compact shot history entries
+    this.needsRespotBlack = false;
+  }
+  activePlayer() { return this.players[this.current]; }
+  otherPlayer() { return this.players[1 - this.current]; }
+
+  startShot() {
+    this.lastFoul = null;
+  }
+
+  /**
+   * Apply a rules outcome to scores/turns. Returns summary for UI.
+   * outcome from rules.adjudicate + context {cuePotted, finalBlackFoul...}
+   */
+  applyOutcome({ outcome, rules, redsLeft, coloursOnTable, scores }) {
+    const me = this.activePlayer(), op = this.otherPlayer();
+    let msg, switchPlayer = false;
+
+    if (outcome.foul) {
+      const pen = outcome.foul.penalty;
+      op.score += pen;
+      me.break = 0;
+      this.lastFoul = { ...outcome.foul, by: me.name };
+      this.history.unshift(`${me.name} — FOUL (${outcome.foul.reason}, +${pen} to ${op.name})`);
+      // in-off → ball in hand for opponent
+      this.ballInHand = !!this._cuePottedFlag;
+      // foul always passes turn
+      this.current = 1 - this.current;
+      msg = `Foul: ${outcome.foul.reason}. +${pen} to ${this.activePlayer().name}.`;
+    } else if (outcome.pottedPoints > 0) {
+      me.score += outcome.pottedPoints;
+      me.break += outcome.pottedPoints;
+      me.highBreak = Math.max(me.highBreak, me.break);
+      this.ballInHand = false;
+      this.history.unshift(`${me.name} potted ${outcome.pottedPoints} (${rules.targetLabelBefore ?? ""}${""}) +${outcome.pottedPoints} — break ${me.break}`);
+      msg = `${me.name} +${outcome.pottedPoints}.`;
+      // continue break → same player
+    } else {
+      me.break = 0;
+      this.ballInHand = false;
+      this.history.unshift(`${me.name} — no pot`);
+      this.current = 1 - this.current;
+      switchPlayer = true;
+      msg = `No pot — ${this.activePlayer().name} to play.`;
+    }
+    if (this.history.length > 30) this.history.length = 30;
+    return { msg, switchPlayer };
+  }
+
+  /** End-of-frame check. Returns {over, winner} — winner index or -1 draw. */
+  checkFrameEnd(rules) {
+    if (rules.phase === "done") {
+      const [a, b] = [this.players[0].score, this.players[1].score];
+      if (a === b) {
+        // respotted black decider: reset to shootout state (handled by caller)
+        return { over: false, tied: true };
+      }
+      return { over: true, winner: a > b ? 0 : 1 };
+    }
+    return { over: false };
+  }
+
+  /** Called on final-black foul with unequal scores → frame ends immediately. */
+  checkFinalBlackFoul(rules, wasFinalBlack) {
+    if (wasFinalBlack) {
+      const [a, b] = [this.players[0].score, this.players[1].score];
+      if (a !== b) return { over: true, winner: a > b ? 0 : 1 };
+      return { over: false, tied: true };
+    }
+    return { over: false };
+  }
+
+  remainingPoints(rules, redsLeft, coloursOnTable) {
+    return rules.remainingPoints(redsLeft, coloursOnTable);
+  }
+}
+
+
+/* ===== src/renderer.js ===== */
+/* =========================================================================
+ * renderer.js — Rendering + camera system. Canvas2D with two modes:
+ *   '2d' — traditional overhead orthographic view
+ *   '3d' — perspective orbit view (yaw / pitch / zoom)
+ * Both draw the EXACT same bodies[] — views never fork the simulation.
+ * ========================================================================= */
+
+
+function hexRGB(h) {
+  h = h.replace("#", "");
+  if (h.length === 3) h = h.split("").map(c => c + c).join("");
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+}
+function shade(hex, f) {
+  const [r, g, b] = hexRGB(hex);
+  const m = v => Math.max(0, Math.min(255, Math.round(v * f)));
+  return `rgb(${m(r)},${m(g)},${m(b)})`;
+}
+function mix(h1, h2, t) {
+  const a = hexRGB(h1), b = hexRGB(h2);
+  const m = i => Math.round(a[i] + (b[i] - a[i]) * t);
+  return `rgb(${m(0)},${m(1)},${m(2)})`;
+}
+
+class Renderer {
+  constructor(canvas, table, settings) {
+    this.cv = canvas;
+    this.ctx = canvas.getContext("2d");
+    this.table = table;
+    this.settings = settings;
+    this.mode = settings.cameraMode || "3d";
+    this.yaw = settings.camYaw ?? 0;
+    this.pitch = settings.camPitch ?? 0.94;
+    this.zoom = settings.camZoom ?? 1.0;
+    this.cuePull = 0;          // 0 rest .. 1 full draw (animated)
+    this.cueStrike = 0;        // strike anim timer
+    this.time = 0;
+    this.resize();
+    window.addEventListener("resize", () => this.resize());
+  }
+  setTable(t) { this.table = t; }
+  resize() {
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    const r = this.cv.getBoundingClientRect();
+    const w = Math.max(50, r.width), h = Math.max(50, r.height);
+    this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.w = w; this.h = h;
+  }
+
+  /* ---------- camera ---------- */
+  camParams() {
+    const T = this.table;
+    const dist = 118 / Math.max(0.45, Math.min(2.4, this.zoom));
+    const az = this.yaw, el = Math.max(0.18, Math.min(1.45, this.pitch));
+    const tx = 0, ty = 0, tz = 0;
+    const cx = tx + dist * Math.cos(el) * Math.cos(az);
+    const cy = dist * Math.sin(el);
+    const cz = tz + dist * Math.cos(el) * Math.sin(az);
+    return { C: [cx, cy, cz], T: [tx, ty, tz], dist };
+  }
+  project(x, y, z, out) {
+    // pinhole lookAt; returns {sx, sy, pz(depth), s(scale)}
+    const { C, T } = this.camParams();
+    let fx = T[0] - C[0], fy = T[1] - C[1], fz = T[2] - C[2];
+    const fl = Math.hypot(fx, fy, fz); fx /= fl; fy /= fl; fz /= fl;
+    // right = normalize(cross(f, up=(0,1,0))) = (-fz, 0, fx)
+    let rrX = -fz, rrY = 0, rrZ = fx;
+    const rl = Math.hypot(rrX, rrZ) || 1; rrX /= rl; rrZ /= rl;
+    // u = cross(r, f)
+    const uX = rrY * fz - rrZ * fy, uY = rrZ * fx - rrX * fz, uZ = rrX * fy - rrY * fx;
+    const vx = x - C[0], vy = y - C[1], vz = z - C[2];
+    const px = vx * rrX + vz * rrZ;
+    const py = vx * uX + vy * uY + vz * uZ;
+    const pz = vx * fx + vy * fy + vz * fz;
+    const focal = Math.min(this.w, this.h) * 1.28;
+    const zz = Math.max(8, pz);
+    const s = focal / zz;
+    return { sx: this.w / 2 + px * s, sy: this.h / 2 - py * s, pz: zz, s };
+  }
+
+  /* ---------- main ---------- */
+  render(frame) {
+    this.time += 1 / 60;
+    this.resizeIfNeeded();
+    const { ctx, w, h } = this;
+    ctx.clearRect(0, 0, w, h);
+    this.drawHallBG();
+    if (this.mode === "2d") this.render2D(frame);
+    else this.render3D(frame);
+  }
+  resizeIfNeeded() {
+    const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+    const r = this.cv.getBoundingClientRect();
+    if (Math.abs(r.width * dpr - this.cv.width) > 2 || Math.abs(r.height * dpr - this.cv.height) > 2) this.resize();
+  }
+
+  drawHallBG() {
+    const { ctx, w, h } = this;
+    const g = ctx.createRadialGradient(w / 2, h * 0.42, 10, w / 2, h * 0.5, Math.max(w, h) * 0.75);
+    g.addColorStop(0, "#2b2118");
+    g.addColorStop(0.45, "#1a140f");
+    g.addColorStop(1, "#070605");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    // faint overhead lamp glow
+    const lg = ctx.createRadialGradient(w / 2, h * 0.30, 5, w / 2, h * 0.30, Math.max(w, h) * 0.5);
+    lg.addColorStop(0, "rgba(255,230,170,0.10)");
+    lg.addColorStop(1, "rgba(255,230,170,0)");
+    ctx.fillStyle = lg;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  felt() { return getFelt(this.settings.feltId); }
+  wood() { return getWood(this.settings.woodId); }
+
+  /* ================= 2D OVERHEAD ================= */
+  view2D() {
+    const T = this.table;
+    const pad = T.railW + T.cushionW + 3;
+    const s = Math.min(this.w / (T.playW + pad * 2), this.h / (T.playH + pad * 2));
+    return { s, cx: this.w / 2, cy: this.h / 2, X: x => this.w / 2 + x * s, Y: z => this.h / 2 + z * s };
+  }
+  render2D(frame) {
+    const { ctx } = this;
+    const T = this.table, felt = this.felt(), wood = this.wood();
+    const v = this.view2D(), s = v.s;
+    const hw = T.playW / 2, hh = T.playH / 2;
+    const rail = T.railW, cush = T.cushionW;
+
+    // table drop shadow
+    ctx.save();
+    ctx.fillStyle = "rgba(0,0,0,.55)";
+    roundRect(ctx, v.X(-hw - cush - rail) + 6, v.Y(-hh - cush - rail) + 12,
+      (T.playW + (cush + rail) * 2) * s, (T.playH + (cush + rail) * 2) * s, 18);
+    ctx.fill(); ctx.restore();
+
+    // wooden surround
+    const woodG = ctx.createLinearGradient(0, v.Y(-hh - cush - rail), 0, v.Y(hh + cush + rail));
+    woodG.addColorStop(0, wood.c1); woodG.addColorStop(0.5, wood.c2); woodG.addColorStop(1, wood.c1);
+    ctx.fillStyle = woodG;
+    roundRect(ctx, v.X(-hw - cush - rail), v.Y(-hh - cush - rail),
+      (T.playW + (cush + rail) * 2) * s, (T.playH + (cush + rail) * 2) * s, 16);
+    ctx.fill();
+    ctx.strokeStyle = wood.trim; ctx.lineWidth = 2; ctx.stroke();
+    // diamond sights along the rails
+    ctx.fillStyle = "rgba(230,200,130,.9)";
+    for (let i = 1; i < 8; i++) {
+      const t = i / 8;
+      const x = -hw - cush - rail + (T.playW + (cush + rail) * 2) * t;
+      for (const zz of [-hh - cush - rail / 2, hh + cush + rail / 2]) {
+        ctx.beginPath(); ctx.arc(v.X(x), v.Y(zz), Math.max(1.6, s * 0.28), 0, 7); ctx.fill();
+      }
+    }
+    for (let i = 1; i < 4; i++) {
+      const t = i / 4;
+      const z = -hh - cush - rail + (T.playH + (cush + rail) * 2) * t;
+      for (const xx of [-hw - cush - rail / 2, hw + cush + rail / 2]) {
+        ctx.beginPath(); ctx.arc(v.X(xx), v.Y(z), Math.max(1.6, s * 0.28), 0, 7); ctx.fill();
+      }
+    }
+
+    // cushions
+    ctx.fillStyle = shade(felt.feltDark, 0.75);
+    roundRect(ctx, v.X(-hw - cush), v.Y(-hh - cush), (T.playW + cush * 2) * s, (T.playH + cush * 2) * s, 10);
+    ctx.fill();
+    // cloth
+    const fg = ctx.createLinearGradient(0, v.Y(-hh), 0, v.Y(hh));
+    fg.addColorStop(0, felt.felt); fg.addColorStop(0.5, mix(felt.felt, "#ffffff", 0.06)); fg.addColorStop(1, felt.feltDark);
+    ctx.fillStyle = fg;
+    ctx.fillRect(v.X(-hw), v.Y(-hh), T.playW * s, T.playH * s);
+    // cloth nap noise (subtle)
+    ctx.save();
+    ctx.globalAlpha = 0.05;
+    for (let i = 0; i < 130; i++) {
+      const px = v.X(-hw) + Math.random() * T.playW * s, py = v.Y(-hh) + Math.random() * T.playH * s;
+      ctx.fillStyle = Math.random() < 0.5 ? "#000" : "#fff";
+      ctx.fillRect(px, py, 1.4, 1.4);
+    }
+    ctx.restore();
+
+    // markings: baulk line + D + spots
+    ctx.strokeStyle = felt.line; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.moveTo(v.X(T.baulkLineX), v.Y(-hh)); ctx.lineTo(v.X(T.baulkLineX), v.Y(hh)); ctx.stroke();
+    ctx.beginPath();
+    const dR = T.dRadius * s;
+    ctx.arc(v.X(T.baulkLineX), v.Y(0), dR, Math.PI / 2, Math.PI * 1.5);
+    ctx.stroke();
+    ctx.fillStyle = "rgba(255,255,255,.6)";
+    for (const k of Object.keys(T.spots)) {
+      const p = T.spots[k];
+      ctx.beginPath(); ctx.arc(v.X(p.x), v.Y(p.z), 1.6, 0, 7); ctx.fill();
+    }
+
+    // pockets
+    for (const p of pocketPositions(T)) {
+      const r = (p.corner ? T.pocketVisualR : T.pocketVisualR * 0.92) * s;
+      const px = v.X(p.x), py = v.Y(p.z);
+      const g = ctx.createRadialGradient(px - r * 0.2, py - r * 0.2, r * 0.1, px, py, r);
+      g.addColorStop(0, "#000"); g.addColorStop(0.75, "#050505"); g.addColorStop(1, "#3a2c18");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(px, py, r, 0, 7); ctx.fill();
+      ctx.strokeStyle = "rgba(201,164,92,.8)"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(px, py, r, 0, 7); ctx.stroke();
+    }
+
+    // practice drill zone (under balls)
+    if (frame.zone) this.drawZone2D(frame.zone, v);
+
+    // aim guides (under balls)
+    this.drawGuides2D(frame, v);
+
+    // ball shadows
+    for (const b of frame.bodies) {
+      if (b.potted || !b.active) continue;
+      ctx.fillStyle = "rgba(0,0,0,.35)";
+      ctx.beginPath();
+      ctx.ellipse(v.X(b.x) + s * 0.28, v.Y(b.z) + s * 0.42, T.ballR * s * 0.95, T.ballR * s * 0.72, 0, 0, 7);
+      ctx.fill();
+    }
+    // balls
+    const order = [...frame.bodies].filter(b => !b.potted && b.active);
+    for (const b of order) this.drawBall2D(b, v.X(b.x), v.Y(b.z), T.ballR * s, frame);
+
+    // cue stick
+    if (frame.cue) this.drawCue2D(frame, v);
+    // ball-in-hand ghost
+    if (frame.placeGhost) {
+      ctx.save();
+      ctx.strokeStyle = "#fff"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(v.X(frame.placeGhost.x), v.Y(frame.placeGhost.z), T.ballR * s, 0, 7); ctx.stroke();
+      ctx.restore();
+    }
+    // target highlight ring
+    if (frame.targetRing) {
+      const b = frame.targetRing;
+      ctx.save();
+      ctx.strokeStyle = "rgba(255,235,150,.9)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(v.X(b.x), v.Y(b.z), T.ballR * s + 3.5, 0, 7); ctx.stroke();
+      ctx.restore();
+    }
+  }
+  drawZone2D(zone, v) {
+    const { ctx } = this;
+    const pulse = 0.10 + 0.05 * Math.sin(this.time * 3);
+    ctx.save();
+    ctx.fillStyle = `rgba(232,195,58,${pulse})`;
+    ctx.strokeStyle = "rgba(232,195,58,.8)"; ctx.lineWidth = 1.6; ctx.setLineDash([6, 4]);
+    const x = v.X(Math.min(zone.x1, zone.x2)), y = v.Y(Math.min(zone.z1, zone.z2));
+    const w = Math.abs(zone.x2 - zone.x1) * v.s, h = Math.abs(zone.z2 - zone.z1) * v.s;
+    ctx.fillRect(x, y, w, h); ctx.strokeRect(x, y, w, h);
+    ctx.restore();
+  }
+  drawBall2D(b, px, py, r, frame) {
+    const { ctx } = this;
+    const isTarget = frame.targetIds && frame.targetIds.has(b.uid);
+    if (isTarget) {
+      ctx.fillStyle = "rgba(255,225,130,.30)";
+      ctx.beginPath(); ctx.arc(px, py, r + 3.5, 0, 7); ctx.fill();
+      ctx.strokeStyle = "rgba(255,225,130,.85)"; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(px, py, r + 3.5, 0, 7); ctx.stroke();
+    }
+    const lx = px - r * 0.38, ly = py - r * 0.42;
+    const g = ctx.createRadialGradient(lx, ly, r * 0.1, px, py, r * 1.05);
+    g.addColorStop(0, mix(b.color, "#ffffff", 0.75));
+    g.addColorStop(0.35, mix(b.color, "#ffffff", 0.18));
+    g.addColorStop(0.8, b.color);
+    g.addColorStop(1, shade(b.color, 0.45));
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(px, py, r, 0, 7); ctx.fill();
+    // specular
+    ctx.fillStyle = "rgba(255,255,255,.85)";
+    ctx.beginPath(); ctx.ellipse(lx, ly, r * 0.20, r * 0.13, -0.6, 0, 7); ctx.fill();
+    // coloured balls: small white pip like real snooker numbering dot
+    if (!b.isCue) {
+      ctx.fillStyle = "rgba(255,255,255,.9)";
+      ctx.beginPath(); ctx.arc(px + r * 0.28, py + r * 0.24, Math.max(1, r * 0.12), 0, 7); ctx.fill();
+    } else {
+      ctx.fillStyle = "rgba(190,60,50,.9)";
+      ctx.beginPath(); ctx.arc(px + r * 0.25, py - r * 0.2, Math.max(1, r * 0.09), 0, 7); ctx.fill();
+    }
+    ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(px, py, r, 0, 7); ctx.stroke();
+  }
+  drawGuides2D(frame, v) {
+    const { ctx, settings } = this;
+    const g = frame.guide;
+    if (!g || !g.visible) return;
+    ctx.save();
+    if (settings.showAimGuide) {
+      ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 1.6;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      if (g.path && g.path.length > 1) {
+        g.path.forEach((p, i) => { i ? ctx.lineTo(v.X(p.x), v.Y(p.z)) : ctx.moveTo(v.X(p.x), v.Y(p.z)); });
+      } else {
+        ctx.moveTo(v.X(g.x1), v.Y(g.z1)); ctx.lineTo(v.X(g.x2), v.Y(g.z2));
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    if (g.ghost && settings.showGhostBall) {
+      const legal = !g.obj || !frame.targetIds || frame.targetIds.has(g.obj.ball.uid);
+      ctx.strokeStyle = legal ? "rgba(255,255,255,.5)" : "rgba(255,110,110,.75)";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(v.X(g.ghost.x), v.Y(g.ghost.z), this.table.ballR * v.s, 0, 7); ctx.stroke();
+    }
+    if (g.obj && settings.showObjectGuide) {
+      const legal = !frame.targetIds || frame.targetIds.has(g.obj.ball.uid);
+      ctx.strokeStyle = legal ? "rgba(255,220,120,.85)" : "rgba(255,110,110,.85)";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(v.X(g.obj.x1), v.Y(g.obj.z1)); ctx.lineTo(v.X(g.obj.x2), v.Y(g.obj.z2)); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  drawCue2D(frame, v) {
+    const { ctx } = this;
+    const c = frame.cue; // {bx,bz,dx,dz,pull}
+    const T = this.table;
+    const back = 2.2 + c.pull * 9;
+    const len = 34;
+    const ang = Math.atan2(c.dz, c.dx);
+    const x0 = v.X(c.bx - c.dx * back), y0 = v.Y(c.bz - c.dz * back);
+    const x1 = v.X(c.bx - c.dx * (back + len)), y1 = v.Y(c.bz - c.dz * (back + len));
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "rgba(0,0,0,.3)"; ctx.lineWidth = 5 * v.s * 0.5 + 2;
+    ctx.beginPath(); ctx.moveTo(x0 + 3, y0 + 4); ctx.lineTo(x1 + 3, y1 + 4); ctx.stroke();
+    const grad = ctx.createLinearGradient(x0, y0, x1, y1);
+    grad.addColorStop(0, "#e8c898"); grad.addColorStop(0.55, "#c99a5e"); grad.addColorStop(1, "#3a1c0c");
+    ctx.strokeStyle = grad; ctx.lineWidth = Math.max(2.5, T.ballR * v.s * 0.42);
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.fillStyle = "#3b6ea5";
+    ctx.beginPath(); ctx.arc(x0, y0, Math.max(2, T.ballR * v.s * 0.22), 0, 7); ctx.fill();
+    ctx.restore();
+  }
+
+  /* ================= 3D PERSPECTIVE ================= */
+  render3D(frame) {
+    const { ctx } = this;
+    const T = this.table, felt = this.felt(), wood = this.wood();
+    const hw = T.playW / 2, hh = T.playH / 2;
+    const rail = T.railW, cush = T.cushionW;
+    const yTop = 0, yRail = 2.35, yCush = 1.55;
+
+    const P = (x, y, z) => this.project(x, y, z);
+    // table shadow on floor
+    {
+      const c = P(0, -3.4, 0);
+      ctx.fillStyle = "rgba(0,0,0,.5)";
+      ctx.beginPath();
+      ctx.ellipse(c.sx, c.sy + 10, (T.playW + rail * 2) * c.s * 0.52, (T.playH + rail * 2 + 6) * c.s * 0.52, 0, 0, 7);
+      ctx.fill();
+    }
+    const quad = (pts, fill) => {
+      ctx.fillStyle = fill; ctx.beginPath();
+      pts.forEach((p, i) => { const q = P(p[0], p[1], p[2]); i ? ctx.lineTo(q.sx, q.sy) : ctx.moveTo(q.sx, q.sy); });
+      ctx.closePath(); ctx.fill();
+    };
+
+    // wooden surround: outer box top + sides
+    const ox = hw + cush + rail, oz = hh + cush + rail;
+    const ix = hw + cush, iz = hh + cush;
+    // side skirts (extruded down)
+    quad([[-ox, yRail, -oz], [ox, yRail, -oz], [ox, -3.2, -oz], [-ox, -3.2, -oz]], shade(wood.c2, 0.55));
+    quad([[-ox, yRail, oz], [ox, yRail, oz], [ox, -3.2, oz], [-ox, -3.2, oz]], shade(wood.c2, 0.8));
+    quad([[-ox, yRail, -oz], [-ox, yRail, oz], [-ox, -3.2, oz], [-ox, -3.2, -oz]], shade(wood.c2, 0.4));
+    quad([[ox, yRail, -oz], [ox, yRail, oz], [ox, -3.2, oz], [ox, -3.2, -oz]], shade(wood.c2, 0.65));
+    // rail top (frame with hole) — draw 4 strips
+    const railTop = ctx.createLinearGradient(0, 0, this.w, this.h);
+    railTop.addColorStop(0, wood.c1); railTop.addColorStop(0.5, mix(wood.c1, wood.c2, 0.6)); railTop.addColorStop(1, wood.c1);
+    quad([[-ox, yRail, -oz], [ox, yRail, -oz], [ox, yRail, -iz], [-ox, yRail, -iz]], railTop);
+    quad([[-ox, yRail, iz], [ox, yRail, iz], [ox, yRail, oz], [-ox, yRail, oz]], railTop);
+    quad([[-ox, yRail, -iz], [-ix, yRail, -iz], [-ix, yRail, iz], [-ox, yRail, iz]], railTop);
+    quad([[ix, yRail, -iz], [ox, yRail, -iz], [ox, yRail, iz], [ix, yRail, iz]], railTop);
+
+    // cushions (inner ring, slightly lower)
+    const cx0 = hw, cz0 = hh;
+    const cushCol = shade(felt.feltDark, 0.8);
+    quad([[-cx0 - cush, yCush, -cz0 - cush], [cx0 + cush, yCush, -cz0 - cush], [cx0, yCush, -cz0], [-cx0, yCush, -cz0]], cushCol);
+    quad([[-cx0 - cush, yCush, cz0 + cush], [cx0 + cush, yCush, cz0 + cush], [cx0, yCush, cz0], [-cx0, yCush, cz0]], cushCol);
+    quad([[-cx0 - cush, yCush, -cz0 - cush], [-cx0 - cush, yCush, cz0 + cush], [-cx0, yCush, cz0], [-cx0, yCush, -cz0]], cushCol);
+    quad([[cx0 + cush, yCush, -cz0 - cush], [cx0 + cush, yCush, cz0 + cush], [cx0, yCush, cz0], [cx0, yCush, -cz0]], cushCol);
+
+    // cloth
+    {
+      const a = P(-hw, yTop, -hh), b = P(hw, yTop, -hh), c = P(hw, yTop, hh), d = P(-hw, yTop, hh);
+      const g = ctx.createLinearGradient(a.sx, a.sy, c.sx, c.sy);
+      g.addColorStop(0, shade(felt.felt, 1.06)); g.addColorStop(0.5, felt.felt); g.addColorStop(1, felt.feltDark);
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.lineTo(c.sx, c.sy); ctx.lineTo(d.sx, d.sy);
+      ctx.closePath(); ctx.fill();
+      // baulk line + D
+      ctx.strokeStyle = felt.line; ctx.lineWidth = 1.3;
+      const l1 = P(T.baulkLineX, yTop + 0.02, -hh), l2 = P(T.baulkLineX, yTop + 0.02, hh);
+      ctx.beginPath(); ctx.moveTo(l1.sx, l1.sy); ctx.lineTo(l2.sx, l2.sy); ctx.stroke();
+      // D arc (opening toward the baulk end, -x)
+      ctx.beginPath();
+      for (let k = 0; k <= 24; k++) {
+        const ang = Math.PI / 2 + (k / 24) * Math.PI; // from +z around -x to -z
+        const q = P(T.baulkLineX + Math.cos(ang) * T.dRadius, yTop + 0.02, Math.sin(ang) * T.dRadius);
+        k ? ctx.lineTo(q.sx, q.sy) : ctx.moveTo(q.sx, q.sy);
+      }
+      ctx.stroke();
+    }
+
+    // pockets (drawn over cloth, under balls)
+    for (const p of pocketPositions(T)) {
+      const q = P(p.x, yTop + 0.05, p.z);
+      const r = (p.corner ? T.pocketVisualR : T.pocketVisualR * 0.92) * q.s;
+      const g = ctx.createRadialGradient(q.sx, q.sy, r * 0.1, q.sx, q.sy, r);
+      g.addColorStop(0, "#000"); g.addColorStop(0.8, "#030303"); g.addColorStop(1, "rgba(120,90,40,.9)");
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(q.sx, q.sy, r, 0, 7); ctx.fill();
+      ctx.strokeStyle = "rgba(201,164,92,.7)"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(q.sx, q.sy, r, 0, 7); ctx.stroke();
+    }
+
+    // practice drill zone on the cloth
+    if (frame.zone) {
+      const z = frame.zone, y = 0.1;
+      const p1 = P(Math.min(z.x1, z.x2), y, Math.min(z.z1, z.z2));
+      const p2 = P(Math.max(z.x1, z.x2), y, Math.min(z.z1, z.z2));
+      const p3 = P(Math.max(z.x1, z.x2), y, Math.max(z.z1, z.z2));
+      const p4 = P(Math.min(z.x1, z.x2), y, Math.max(z.z1, z.z2));
+      const pulse = 0.10 + 0.05 * Math.sin(this.time * 3);
+      ctx.save();
+      ctx.fillStyle = `rgba(232,195,58,${pulse})`;
+      ctx.strokeStyle = "rgba(232,195,58,.8)"; ctx.lineWidth = 1.6; ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.moveTo(p1.sx, p1.sy); ctx.lineTo(p2.sx, p2.sy); ctx.lineTo(p3.sx, p3.sy); ctx.lineTo(p4.sx, p4.sy);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+
+    // guides on cloth
+    this.drawGuides3D(frame, P);
+
+    // balls: depth sort far → near
+    const vis = frame.bodies.filter(b => !b.potted && b.active).map(b => {
+      const q = P(b.x, T.ballR, b.z);
+      return { b, ...q };
+    }).sort((a, b2) => b2.pz - a.pz);
+
+    // shadows first
+    for (const o of vis) {
+      const gnd = P(o.b.x + 0.9, yTop + 0.03, o.b.z + 1.4);
+      ctx.fillStyle = "rgba(0,0,0,.38)";
+      ctx.beginPath();
+      ctx.ellipse(gnd.sx, gnd.sy, T.ballR * gnd.s * 0.95, T.ballR * gnd.s * 0.55, 0, 0, 7);
+      ctx.fill();
+    }
+    for (const o of vis) {
+      const r = T.ballR * o.s;
+      const isT = frame.targetIds && frame.targetIds.has(o.b.uid);
+      if (isT) {
+        ctx.fillStyle = "rgba(255,225,130,.30)";
+        ctx.beginPath(); ctx.arc(o.sx, o.sy, r + 3, 0, 7); ctx.fill();
+        ctx.strokeStyle = "rgba(255,225,130,.85)"; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(o.sx, o.sy, r + 3, 0, 7); ctx.stroke();
+      }
+      const lx = o.sx - r * 0.38, ly = o.sy - r * 0.44;
+      const g = ctx.createRadialGradient(lx, ly, r * 0.08, o.sx, o.sy, r * 1.02);
+      g.addColorStop(0, mix(o.b.color, "#ffffff", 0.8));
+      g.addColorStop(0.35, mix(o.b.color, "#ffffff", 0.2));
+      g.addColorStop(0.8, o.b.color);
+      g.addColorStop(1, shade(o.b.color, 0.4));
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(o.sx, o.sy, r, 0, 7); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,.9)";
+      ctx.beginPath(); ctx.ellipse(lx, ly, r * 0.20, r * 0.12, -0.6, 0, 7); ctx.fill();
+      // floor reflection streak under glossy balls
+      ctx.strokeStyle = "rgba(0,0,0,.3)"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(o.sx, o.sy, r, 0, 7); ctx.stroke();
+    }
+
+    // cue stick in perspective
+    if (frame.cue) this.drawCue3D(frame, P, yTop);
+
+    if (frame.placeGhost) {
+      const q = P(frame.placeGhost.x, yTop + 0.1, frame.placeGhost.z);
+      ctx.save();
+      ctx.strokeStyle = "#fff"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.arc(q.sx, q.sy, T.ballR * q.s, 0, 7); ctx.stroke();
+      ctx.restore();
+    }
+  }
+  drawGuides3D(frame, P) {
+    const { ctx, settings } = this;
+    const g = frame.guide;
+    if (!g || !g.visible) return;
+    ctx.save();
+    const y = 0.12;
+    if (settings.showAimGuide) {
+      ctx.strokeStyle = "rgba(255,255,255,.8)"; ctx.lineWidth = 1.8; ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      if (g.path && g.path.length > 1) {
+        g.path.forEach((p, i) => { const q = P(p.x, y, p.z); i ? ctx.lineTo(q.sx, q.sy) : ctx.moveTo(q.sx, q.sy); });
+      } else {
+        const a = P(g.x1, y, g.z1), b = P(g.x2, y, g.z2);
+        ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    if (g.ghost && settings.showGhostBall) {
+      const legal = !g.obj || !frame.targetIds || frame.targetIds.has(g.obj.ball.uid);
+      const q = P(g.ghost.x, y, g.ghost.z);
+      ctx.strokeStyle = legal ? "rgba(255,255,255,.55)" : "rgba(255,110,110,.8)"; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(q.sx, q.sy, this.table.ballR * q.s, 0, 7); ctx.stroke();
+    }
+    if (g.obj && settings.showObjectGuide) {
+      const legal = !frame.targetIds || frame.targetIds.has(g.obj.ball.uid);
+      const a = P(g.obj.x1, y, g.obj.z1), b = P(g.obj.x2, y, g.obj.z2);
+      ctx.strokeStyle = legal ? "rgba(255,220,120,.9)" : "rgba(255,110,110,.9)"; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  drawCue3D(frame, P, yTop) {
+    const { ctx } = this;
+    const c = frame.cue, T = this.table;
+    const back = 2.4 + c.pull * 10;
+    const len = 36;
+    // cue floats slightly above cloth, tip near ball height
+    const tipX = c.bx - c.dx * (T.ballR + 0.35 + back * 0.12), tipZ = c.bz - c.dz * (T.ballR + 0.35 + back * 0.12);
+    const tipY = T.ballR * 1.15 + back * 0.16;
+    const endX = c.bx - c.dx * (back + len), endZ = c.bz - c.dz * (back + len);
+    const endY = tipY + len * 0.16;
+    // shadow
+    {
+      const a = P(tipX, yTop + 0.05, tipZ), b = P(endX, yTop + 0.05, endZ);
+      ctx.save();
+      ctx.strokeStyle = "rgba(0,0,0,.3)"; ctx.lineWidth = 5; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(a.sx + 4, a.sy + 5); ctx.lineTo(b.sx + 4, b.sy + 5); ctx.stroke();
+      ctx.restore();
+    }
+    const a = P(tipX, tipY, tipZ), b = P(endX, endY, endZ);
+    const grad = ctx.createLinearGradient(a.sx, a.sy, b.sx, b.sy);
+    grad.addColorStop(0, "#ecd3a0"); grad.addColorStop(0.5, "#c99a5e"); grad.addColorStop(1, "#2c1408");
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = Math.max(3, T.ballR * a.s * 0.5);
+    ctx.beginPath(); ctx.moveTo(a.sx, a.sy); ctx.lineTo(b.sx, b.sy); ctx.stroke();
+    // tip
+    ctx.fillStyle = "#3b6ea5";
+    ctx.beginPath(); ctx.arc(a.sx, a.sy, Math.max(2, T.ballR * a.s * 0.26), 0, 7); ctx.fill();
+    ctx.restore();
+  }
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+
+/* ===== src/input.js ===== */
+/* =========================================================================
+ * input.js — Shot input + execution. Mouse aim, power, guides, cue motion.
+ * Human players and future AI share executeShot() — same code path.
+ * Camera orbit (drag) and ball-in-hand placement live here too.
+ * ========================================================================= */
+
+class InputController {
+  constructor(canvas, renderer, engine, settings, audio) {
+    this.cv = canvas;
+    this.renderer = renderer;
+    this.engine = engine;
+    this.settings = settings;
+    this.audio = audio;
+    this.aimX = 1; this.aimZ = 0;   // unit direction
+    this.power = 0.55;
+    this.spin = { x: 0, y: 0 };   // cue-tip strike: x = side (-left/+right), y = vertical (+top/follow/-bottom/draw)
+    this.fineAim = false;        // precision aiming: damped mouse + extended guide
+    this.canShoot = true;
+    this.ballInHand = false;        // placement mode
+    this.placePos = null;
+    this.onShoot = null;            // (dirX, dirZ, power) => void
+    this.onCamera = null;           // () => void (camera changed)
+    this._drag = null;
+    this._moved = 0;
+    this.bind();
+  }
+
+  setAim(x, z) {
+    const l = Math.hypot(x, z) || 1;
+    this.aimX = x / l; this.aimZ = z / l;
+  }
+
+  bind() {
+    const cv = this.cv;
+    cv.addEventListener("contextmenu", e => e.preventDefault());
+    cv.addEventListener("pointerdown", e => {
+      try { cv.setPointerCapture(e.pointerId); } catch { /* synthetic/touch edge */ }
+      this._drag = { x0: e.clientX, y0: e.clientY, yaw: this.renderer.yaw, pitch: this.renderer.pitch, button: e.button };
+      this._moved = 0;
+    });
+    cv.addEventListener("pointermove", e => {
+      if (this._drag) {
+        const dx = e.clientX - this._drag.x0, dy = e.clientY - this._drag.y0;
+        this._moved = Math.max(this._moved, Math.abs(dx) + Math.abs(dy));
+        // Drag orbits camera in 3D; in 2D drag does nothing (aim follows mouse anyway)
+        if (this.renderer.mode === "3d" && this._moved > 4) {
+          this.renderer.yaw = this._drag.yaw + dx * 0.006;
+          this.renderer.pitch = Math.max(0.18, Math.min(1.45, this._drag.pitch + dy * 0.004));
+          this.settings.camYaw = this.renderer.yaw; this.settings.camPitch = this.renderer.pitch;
+          if (this.onCamera) this.onCamera();
+        }
+        return;
+      }
+      this.aimFromScreen(e.clientX, e.clientY);
+    });
+    cv.addEventListener("pointerup", e => {
+      const wasDrag = this._moved > 6;
+      this._drag = null;
+      if (!wasDrag && this.ballInHand) this.aimFromScreen(e.clientX, e.clientY, true);
+    });
+    cv.addEventListener("wheel", e => {
+      e.preventDefault();
+      // wheel = fine aim in 2D? No — wheel adjusts power (primary), shift+wheel zooms
+      if (e.shiftKey) {
+        this.renderer.zoom = clamp(this.renderer.zoom * (e.deltaY < 0 ? 1.08 : 0.93), 0.55, 2.3);
+        this.settings.camZoom = this.renderer.zoom;
+        if (this.onCamera) this.onCamera();
+      } else {
+        this.power = clamp(this.power - Math.sign(e.deltaY) * 0.03, 0.05, 1);
+        const slider = document.getElementById("powerRange");
+        if (slider) slider.value = String(Math.round(this.power * 100));
+        this.updatePowerUI();
+      }
+    }, { passive: false });
+
+    window.addEventListener("keydown", e => {
+      const tag = (document.activeElement && document.activeElement.tagName) || "";
+      const typing = tag === "INPUT" || tag === "TEXTAREA";
+      if (typing) return;
+      if ((e.code === "Space" || e.code === "Enter") && !e.repeat) { e.preventDefault(); this.tryShoot(); return; }
+      if ((e.key === "f" || e.key === "F") && !e.repeat) { this.fineAim = !this.fineAim; return; }
+      if (e.code === "ArrowUp") {
+        e.preventDefault();
+        this.power = clamp(this.power + (e.shiftKey ? 0.01 : 0.03), 0.05, 1); this.syncSlider();
+      }
+      if (e.code === "ArrowDown") {
+        e.preventDefault();
+        this.power = clamp(this.power - (e.shiftKey ? 0.01 : 0.03), 0.05, 1); this.syncSlider();
+      }
+      if (e.code === "ArrowLeft" || e.code === "ArrowRight") {
+        e.preventDefault();
+        const step = (e.shiftKey ? 0.009 : 0.0009) * (e.code === "ArrowLeft" ? 1 : -1);
+        const a = Math.atan2(this.aimZ, this.aimX) + step;
+        this.setAim(Math.cos(a), Math.sin(a));
+      }
+      if (e.key === "c" || e.key === "C") { /* camera toggle handled by UI */ }
+    });
+  }
+  syncSlider() {
+    const slider = document.getElementById("powerRange");
+    if (slider) slider.value = String(Math.round(this.power * 100));
+    this.updatePowerUI();
+  }
+  updatePowerUI() {
+    const fill = document.getElementById("powerFill");
+    const lab = document.getElementById("powerLabel");
+    if (fill) fill.style.width = `${Math.round(this.power * 100)}%`;
+    if (lab) lab.textContent = `${Math.round(this.power * 100)}%`;
+  }
+
+  /** Convert a screen point to table plane, then aim / place. */
+  aimFromScreen(clientX, clientY, isClick = false) {
+    const cue = this.cueBall();
+    const r = this.cv.getBoundingClientRect();
+    const sx = clientX - r.left, sy = clientY - r.top;
+    if (this.ballInHand) {
+      const p = this.screenToTable(sx, sy);
+      if (p) {
+        if (this.isLegalPlacement(p.x, p.z)) this.placePos = p;
+        else this.placePos = p; // show anyway (renderer ghost turns red if illegal)
+      }
+      return;
+    }
+    if (!cue || cue.potted || !cue.active) return;
+    const p = this.screenToTable(sx, sy);
+    if (!p) return;
+    const dx = p.x - cue.x, dz = p.z - cue.z;
+    const dist = Math.hypot(dx, dz);
+    if (dist < 1.2) return;
+    if (this.fineAim) {
+      // precision mode: ease the aim toward the pointer instead of snapping
+      const want = Math.atan2(dz, dx), cur = Math.atan2(this.aimZ, this.aimX);
+      let d = want - cur;
+      while (d > Math.PI) d -= Math.PI * 2;
+      while (d < -Math.PI) d += Math.PI * 2;
+      const a = cur + d * 0.22;
+      this.setAim(Math.cos(a), Math.sin(a));
+    } else {
+      this.setAim(dx, dz);
+    }
+  }
+
+  cueBall() { return this.engine.bodies.find(b => b.isCue); }
+
+  screenToTable(sx, sy) {
+    const R = this.renderer, T = this.engine.table;
+    if (R.mode === "2d") {
+      const v = R.view2D();
+      return { x: (sx - v.cx) / v.s, z: (sy - v.cy) / v.s };
+    }
+    // 3D: unproject ray onto y = ballR plane
+    const { C, T: TT } = R.camParams();
+    let fx = TT[0] - C[0], fy = TT[1] - C[1], fz = TT[2] - C[2];
+    const fl = Math.hypot(fx, fy, fz); fx /= fl; fy /= fl; fz /= fl;
+    let rrX = -fz, rrZ = fx;
+    const rl = Math.hypot(rrX, rrZ) || 1; rrX /= rl; rrZ /= rl;
+    const uX = -rrZ * fy, uY = rrZ * fx - rrX * fz, uZ = rrX * fy;
+    const focal = Math.min(R.w, R.h) * 1.28;
+    const px = (sx - R.w / 2) / focal, py = -(sy - R.h / 2) / focal;
+    let dx = fx + rrX * px + uX * py, dy = fy + uY * py, dz = fz + rrZ * px + uZ * py;
+    const dl = Math.hypot(dx, dy, dz) || 1; dx /= dl; dy /= dl; dz /= dl;
+    const planeY = T.ballR;
+    if (Math.abs(dy) < 1e-5) return null;
+    const t = (planeY - C[1]) / dy;
+    if (t < 0) return null;
+    return { x: C[0] + dx * t, z: C[2] + dz * t };
+  }
+
+  isLegalPlacement(x, z) {
+    const T = this.engine.table;
+    // must be inside the D (baulk semicircle)
+    const inD = x <= T.baulkLineX + 0.01 &&
+      Math.hypot(x - T.baulkLineX, z) <= T.dRadius - T.ballR;
+    if (!inD) return false;
+    for (const b of this.engine.bodies) {
+      if (b.isCue || b.potted || !b.active) continue;
+      if (Math.hypot(b.x - x, b.z - z) < T.ballR * 2 + 0.05) return false;
+    }
+    return true;
+  }
+
+  placeCueBall() {
+    const cue = this.cueBall();
+    if (!cue || !this.placePos) return false;
+    if (!this.isLegalPlacement(this.placePos.x, this.placePos.z)) return false;
+    cue.x = this.placePos.x; cue.z = this.placePos.z;
+    cue.vx = 0; cue.vz = 0; cue.potted = false; cue.active = true;
+    this.engine.separateAll();
+    this.ballInHand = false;
+    this.placePos = null;
+    return true;
+  }
+
+  /** The ONE shot path used by humans and (future) AI. */
+  tryShoot() {
+    if (!this.canShoot) return false;
+    const cue = this.cueBall();
+    if (!cue || cue.potted || !cue.active) return false;
+    if (Math.hypot(cue.vx, cue.vz) > 0.01) return false;
+    this.audio.cueStrike(this.power);
+    this.engine.beginShot();
+    this.engine.strike(cue, this.aimX, this.aimZ, this.power, this.spin);
+    this.renderer.cueStrike = 1; // trigger cue animation
+    if (this.onShoot) this.onShoot(this.aimX, this.aimZ, this.power, { ...this.spin });
+    return true;
+  }
+
+  setSpin(x, y) {
+    this.spin.x = Math.max(-1, Math.min(1, x));
+    this.spin.y = Math.max(-1, Math.min(1, y));
+  }
+
+  spinName() {
+    const { x, y } = this.spin;
+    if (Math.abs(x) < 0.12 && Math.abs(y) < 0.12) return "Centre ball";
+    const v = y > 0.12 ? "Top" : y < -0.12 ? "Back" : "";
+    const h = x < -0.12 ? "left" : x > 0.12 ? "right" : "";
+    const combo = (v ? v : "") + (v && h ? " + " : "") + (h ? (h === "left" ? "Left" : "Right") : "");
+    if (!v && h) return (h === "left" ? "Left" : "Right") + " side";
+    if (v === "Top" && !h) return "Follow";
+    if (v === "Back" && !h) return "Draw (screw)";
+    return combo || "Centre ball";
+  }
+
+  /* ---- aim guide raycast (pure geometry, 2D table space) ---- */
+  computeGuide(targetIds) {
+    const cue = this.cueBall();
+    if (!cue || cue.potted || !cue.active) return { visible: false };
+    const T = this.engine.table;
+    const dx = this.aimX, dz = this.aimZ;
+    let bestT = Infinity, hitBall = null;
+    for (const b of this.engine.bodies) {
+      if (b === cue || b.potted || !b.active) continue;
+      const ox = b.x - cue.x, oz = b.z - cue.z;
+      const proj = ox * dx + oz * dz;
+      if (proj <= 0) continue;
+      const perp2 = ox * ox + oz * oz - proj * proj;
+      const rr = T.ballR * 2;
+      if (perp2 > rr * rr) continue;
+      const t = proj - Math.sqrt(Math.max(0, rr * rr - perp2));
+      if (t < bestT) { bestT = t; hitBall = b; }
+    }
+    // cushion distance
+    const hw = T.playW / 2, hh = T.playH / 2;
+    let tC = Infinity;
+    if (dx > 1e-6) tC = Math.min(tC, (hw - T.ballR - cue.x) / dx);
+    if (dx < -1e-6) tC = Math.min(tC, (-hw + T.ballR - cue.x) / dx);
+    if (dz > 1e-6) tC = Math.min(tC, (hh - T.ballR - cue.z) / dz);
+    if (dz < -1e-6) tC = Math.min(tC, (-hh + T.ballR - cue.z) / dz);
+    if (tC < 0) tC = Infinity;
+    const tEnd = Math.min(bestT, tC, 60);
+    const ex = cue.x + dx * tEnd, ez = cue.z + dz * tEnd;
+    let ghost = null, obj = null;
+    if (hitBall && bestT < tC) {
+      ghost = { x: cue.x + dx * bestT, z: cue.z + dz * bestT };
+      let ox = hitBall.x - ghost.x, oz = hitBall.z - ghost.z;
+      const l = Math.hypot(ox, oz) || 1; ox /= l; oz /= l;
+      const L = 9;
+      obj = { x1: hitBall.x, z1: hitBall.z, x2: hitBall.x + ox * L, z2: hitBall.z + oz * L, ball: hitBall };
+    }
+    // sidespin bends the cue ball's path — preview the curve with a quick
+    // forward simulation (same friction/swerve model, cue ball only).
+    let path = null;
+    if (Math.abs(this.spin.x) > 0.05) {
+      path = this.simulateSwerve(cue, Math.min(bestT, tC));
+    }
+    return { visible: true, x1: cue.x, z1: cue.z, x2: ex, z2: ez, ghost, obj, path };
+  }
+
+  /* Swerve preview: integrate the cue ball alone with current spin/power.
+   * Stops at first-ball contact distance, cushion, pocket, or max length. */
+  simulateSwerve(cue, stopDist) {
+    const T = this.engine.table;
+    const sw = T.swerveK ?? 0.55;
+    let v0 = this.power * T.maxPower;
+    let px = cue.x, pz = cue.z;
+    let vx = this.aimX * v0, vz = this.aimZ * v0;
+    let spinX = this.spin.x, spinY = this.spin.y;
+    const hw = T.playW / 2 - T.ballR, hh = T.playH / 2 - T.ballR;
+    const pts = [{ x: px, z: pz }];
+    const dt = 1 / 120;
+    let travelled = 0;
+    for (let i = 0; i < 600; i++) {
+      const sp = Math.hypot(vx, vz);
+      if (sp < 1) break;
+      if (spinX && sp > 0.5) {
+        const a = sw * spinX * sp;
+        vx += (-vz / sp) * a * dt;
+        vz += (vx / sp) * a * dt;
+      }
+      const sp2 = Math.hypot(vx, vz) || 1;
+      const fricScale = Math.max(0.65, Math.min(1.35, 1 - 0.18 * spinY));
+      const ns = Math.max(0, sp2 - T.rollingFriction * fricScale * dt - 0.12 * sp2 * dt);
+      vx *= ns / sp2; vz *= ns / sp2;
+      spinX *= Math.exp(-1.1 * dt);
+      spinY *= Math.exp(-(spinY < 0 ? 0.55 : 1.6) * dt);
+      px += vx * dt; pz += vz * dt;
+      travelled += ns * dt;
+      if (i % 4 === 0) pts.push({ x: px, z: pz });
+      if (travelled >= stopDist) { pts.push({ x: px, z: pz }); break; }
+      if (px < -hw || px > hw || pz < -hh || pz > hh) { pts.push({ x: px, z: pz }); break; }
+      let pocketed = false;
+      for (const p of this.engine._pockets) {
+        const rr = (p.corner ? T.pocketCornerR : T.pocketMiddleR);
+        if ((px - p.x) ** 2 + (pz - p.z) ** 2 < rr * rr * 0.62) { pocketed = true; break; }
+      }
+      if (pocketed) { pts.push({ x: px, z: pz }); break; }
+      if (travelled > 70) break;
+    }
+    return pts.length > 2 ? pts : null;
+  }
+}
+
+function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+
+/* ===== src/practice.js ===== */
+/* =========================================================================
+ * practice.js — Practice scenarios (solo drills). Data-driven catalogue +
+ * session state. Uses the same physics/rules engine as match play.
+ *
+ * A scenario defines: balls on the table, the rules state to install, an
+ * optional target zone, and an onShotEnd verdict. The host (main.js) provides
+ * the `api` bridge: { engine, table, rules, buildCustom(specs),
+ * buildStandard(), find(id), toast(msg) }.
+ * ========================================================================= */
+
+const LS_KEY = "snooker2p.practice.v1";
+
+function loadRecords() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch { /* private mode */ }
+  return {};
+}
+function saveRecords(rec) {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(rec)); } catch {}
+}
+
+/* Ball spec shorthand for setups: [id, x, z].
+ * 'cue' = cue ball; colour ids = yellow/green/brown/blue/pink/black;
+ * 'redN' = reds. The host maps these to full bodies. */
+const SCENARIOS = [
+  {
+    id: "long-pot", name: "Long Pot", icon: "🎯", level: "Beginner",
+    desc: "A straight pot into the middle pocket. Centre ball, medium pace.",
+    goal: "Pot the red.",
+    balls: [["cue", 0, -10], ["red1", 0, 8]],
+    rules: { reds: 1, phase: "red" },
+    verify(api, s) {
+      const red = api.find("red1");
+      if (s.cuePotted) return fail("In-off! Keep the cue ball on the table.");
+      if (s.foul) return fail("Foul — " + s.foul.reason + ". Try again.");
+      if (red && red.potted) return success("Clean long pot — nicely struck.");
+      return neutral("No pot — watch the contact point and pace.");
+    },
+  },
+  {
+    id: "screw-back", name: "Screw Back", icon: "↩️", level: "Intermediate",
+    desc: "Strike LOW on the cue ball (drag the spin dot down) to pot and pull the cue back.",
+    goal: "Pot the red and finish inside the gold zone.",
+    balls: [["cue", 0, -10], ["red1", 0, 8]],
+    rules: { reds: 1, phase: "red" },
+    zone: { x1: -12, z1: -25, x2: 12, z2: -4 },
+    hint: "Set spin to full bottom, firm pace (70%+).",
+    verify(api, s) {
+      const red = api.find("red1"), cue = api.cueBall();
+      if (s.foul && !red.potted) return fail("Foul — " + s.foul.reason + ".");
+      if (!(red && red.potted)) return neutral("Red still up. Pot it first, spin second.");
+      if (cue && inZone(cue, this.zone)) return success("Screw back executed — cue returned to the zone!");
+      return neutral("Potted! Now add more bottom spin to drag the cue back.");
+    },
+  },
+  {
+    id: "follow-through", name: "Follow Through", icon: "➡️", level: "Intermediate",
+    desc: "Strike HIGH on the cue ball (drag the spin dot up) to follow through past the red.",
+    goal: "Pot the red and finish inside the gold zone.",
+    balls: [["cue", 0, -12], ["red1", 0, 4]],
+    rules: { reds: 1, phase: "red" },
+    zone: { x1: -12, z1: 6, x2: 12, z2: 25 },
+    hint: "Set spin to full top, firm pace (70%+).",
+    verify(api, s) {
+      const red = api.find("red1"), cue = api.cueBall();
+      if (s.foul && !red.potted) return fail("Foul — " + s.foul.reason + ".");
+      if (!(red && red.potted)) return neutral("Red still up. Find the pot first.");
+      if (cue && inZone(cue, this.zone)) return success("Perfect follow-through into position!");
+      return neutral("Potted! Add more top spin to run through into the zone.");
+    },
+  },
+  {
+    id: "swerve-around", name: "Swerve Around", icon: "🌀", level: "Advanced",
+    desc: "The blue blocks the straight road to the gold zone. Bend around it with full side spin — straight shots die on the blocker.",
+    goal: "Reach the gold zone without touching the blue.",
+    balls: [["cue", 0, -16], ["blue", 0, 2]],
+    rules: { reds: 0, phase: "colour-choice" },
+    zone: { x1: -12, z1: 4, x2: 12, z2: 22 },
+    hint: "Full LEFT or RIGHT side, medium pace — watch the bending guide line.",
+    verify(api, s) {
+      const cue = api.cueBall(), blue = api.find("blue");
+      const start = api.startPos("blue");
+      const moved = start && blue ? Math.hypot(blue.x - start.x, blue.z - start.z) : 99;
+      if (moved > 0.3) return neutral("You touched the blocker — bend wider around it.");
+      if (cue && inZone(cue, this.zone)) return success("Swerve executed — around the blocker and into position!");
+      if (s.foul) return fail("Foul (" + s.foul.reason + ") — try again.");
+      return neutral("Clean miss, but short of the zone — a touch more pace.");
+    },
+  },
+  {
+    id: "colour-clearance", name: "Colour Clearance", icon: "🌈", level: "Intermediate",
+    desc: "Clear yellow, green and brown in order, off their spots. Firm pace carries the long pots.",
+    goal: "Pot all 3 colours in sequence (3 successful shots).",
+    balls: [["cue", -38, 0], ["yellow", -30, -8.9], ["green", -30, 8.9], ["brown", -30, 0]],
+    rules: { reds: 0, phase: "sequence", seqIndex: 0, seq: ["yellow", "green", "brown"] },
+    verify(api, s, session) {
+      if (s.foul) { session.progress = 0; return fail("Foul (" + s.foul.reason + ") — clearance restarts."); }
+      if (s.pottedPoints > 0) {
+        session.progress++;
+        if (session.progress >= 3) return success("Clearance complete — three colours, no mistakes!");
+        return neutral(`Lovely — ${3 - session.progress} to go.`);
+      }
+      return neutral("No pot. Take your time over each colour.");
+    },
+  },
+  {
+    id: "breakoff", name: "Break-off", icon: "💥", level: "Beginner",
+    desc: "Split the pack off a full rack without fouling.",
+    goal: "Firm contact with the pack (1+ reds moved), no foul.",
+    standard: true,
+    hint: "Firm break (80%+) into the pack — miss the pink and blue on the way.",
+    verify(api, s) {
+      if (s.foul) return fail("Foul on the break (" + s.foul.reason + ").");
+      const moved = api.displacedReds(2.0);
+      if (moved >= 1) return success(`Good contact — ${moved} red${moved > 1 ? "s" : ""} moved, no foul!`);
+      return neutral("Too soft — put more pace into the pack.");
+    },
+  },
+];
+
+function inZone(b, z) {
+  return b.x >= Math.min(z.x1, z.x2) && b.x <= Math.max(z.x1, z.x2) &&
+         b.z >= Math.min(z.z1, z.z2) && b.z <= Math.max(z.z1, z.z2);
+}
+function fail(message) { return { verdict: "fail", message }; }
+function success(message) { return { verdict: "success", message }; }
+function neutral(message) { return { verdict: "neutral", message }; }
+
+class PracticeSession {
+  constructor(api, scenarioId) {
+    this.api = api;
+    this.records = loadRecords();
+    this.setScenario(scenarioId || SCENARIOS[0].id);
+  }
+  setScenario(id) {
+    this.scenario = SCENARIOS.find(s => s.id === id) || SCENARIOS[0];
+    this.attempts = 0;
+    this.successes = 0;
+    this.streak = 0;
+    this.progress = 0;
+    this.lastVerdict = null;
+  }
+  get record() {
+    return this.records[this.scenario.id] || { completions: 0, bestStreak: 0 };
+  }
+  reset() {
+    const api = this.api, sc = this.scenario;
+    this.progress = 0;
+    this.lastVerdict = null;
+    if (sc.standard) api.buildStandard();
+    else api.buildCustom(sc.balls);
+    // install rules state
+    const r = sc.rules || {};
+    api.rules.redsRemaining = r.reds ?? 15;
+    api.rules.phase = r.phase || "red";
+    api.rules.seqIndex = r.seqIndex ?? 0;
+    if (r.seq) api.rules.SEQ = [...r.seq];
+    else api.rules.SEQ = ["yellow", "green", "brown", "blue", "pink", "black"];
+    api.rules.freeBall = false;
+    api.snapshot();
+    if (sc.aim) api.input.setAim(sc.aim[0], sc.aim[1]);
+    else api.input.setAim(1, 0.055);
+  }
+  zone() { return this.scenario.zone || null; }
+  banner() {
+    const rec = this.record;
+    return `${this.scenario.icon} <b>${this.scenario.name}</b> · ${this.scenario.goal} ` +
+      `· Attempt ${this.attempts + 1} · ✅ ${this.successes}` +
+      (rec.bestStreak > 1 ? ` · 🔥 best ${rec.bestStreak}` : "");
+  }
+  /** Called by the host after each finished shot. */
+  onShotEnd(s) {
+    this.attempts++;
+    const v = this.scenario.verify(this.api, s, this) || neutral("Shot played.");
+    this.lastVerdict = v;
+    if (v.verdict === "success") {
+      this.successes++;
+      this.streak++;
+      const rec = this.record;
+      rec.completions = (rec.completions || 0) + 1;
+      rec.bestStreak = Math.max(rec.bestStreak || 0, this.streak);
+      this.records[this.scenario.id] = rec;
+      saveRecords(this.records);
+    } else if (v.verdict === "fail") {
+      this.streak = 0;
+    }
+    return v;
+  }
+}
+
+
+/* ===== src/ui.js ===== */
+/* =========================================================================
+ * ui.js — User interface: menus, HUD, history, toasts, settings, rules.
+ * No physics or rules decisions here; it renders state handed to it.
+ * ========================================================================= */
+
+class UIManager {
+  constructor(settings, onAction) {
+    this.s = settings;
+    this.onAction = onAction; // (name, payload) => void
+    this.el = {};
+    ["menu", "game", "settingsModal", "rulesModal", "frameOverModal",
+     "p1card", "p2card", "p1score", "p2score", "p1break", "p2break",
+     "targetPill", "remainPill", "framePill", "turnBanner", "powerRange",
+     "powerFill", "powerLabel", "historyList", "toast", "foulBanner",
+     "cueHint", "camLabel", "breakBig", "spinBall", "spinDot", "spinLabel",
+     "fineAimBtn", "practiceModal", "practiceList"
+    ].forEach(id => { this.el[id] = document.getElementById(id); });
+    this.bind();
+    this.syncSettingsUI();
+  }
+  bind() {
+    const A = (id, fn) => { const e = document.getElementById(id); if (e) e.addEventListener("click", fn); };
+    A("playBtn", () => this.act("play"));
+    A("settingsBtn", () => this.openSettings());
+    A("settingsBtn2", () => this.openSettings());
+    A("rulesBtn", () => this.openRules());
+    A("rulesBtn2", () => this.openRules());
+    A("closeSettingsBtn", () => this.closeSettings());
+    A("closeRulesBtn", () => this.closeRules());
+    A("saveSettingsBtn", () => this.saveSettings());
+    A("resetSettingsBtn", () => this.act("reset-settings"));
+    A("shootBtn", () => this.act("shoot"));
+    A("camToggleBtn", () => this.act("toggle-camera"));
+    A("rotLeftBtn", () => this.act("rot", { d: -0.25 }));
+    A("rotRightBtn", () => this.act("rot", { d: 0.25 }));
+    A("zoomInBtn", () => this.act("zoom", { d: 1.15 }));
+    A("zoomOutBtn", () => this.act("zoom", { d: 1 / 1.15 }));
+    A("menuBtn", () => this.act("to-menu"));
+    A("newFrameBtn", () => this.act("new-frame"));
+    A("newMatchBtn", () => this.act("new-match"));
+    A("frameOverRematchBtn", () => this.act("new-frame"));
+    A("frameOverMenuBtn", () => this.act("to-menu"));
+    A("placeBtn", () => this.act("place"));
+    A("cancelPlaceBtn", () => this.act("cancel-place"));
+    A("spinResetBtn", () => this.act("spin", { x: 0, y: 0 }));
+    A("fineAimBtn", () => this.act("fine-aim"));
+    A("practiceBtn", () => this.act("practice"));
+    A("practiceCloseBtn", () => this.hidePracticeModal());
+    A("offlineBtn", () => this.act("offline"));
+    this.bindSpinBall();
+    const pr = this.el.powerRange;
+    if (pr) pr.addEventListener("input", () => this.act("power", { v: pr.value / 100 }));
+    const camSel = document.getElementById("camModeSel");
+    if (camSel) camSel.addEventListener("change", () => this.act("camera-mode", { mode: camSel.value }));
+    ["aimGuideChk", "objGuideChk", "ghostChk", "soundChk"].forEach(id => {
+      const e = document.getElementById(id);
+      if (e) e.addEventListener("change", () => this.saveSettings(true));
+    });
+    ["volRange", "feltSel", "woodSel", "p1name", "p2name"].forEach(id => {
+      const e = document.getElementById(id);
+      if (e) {
+        e.addEventListener("change", () => this.saveSettings(true));
+        e.addEventListener("input", () => { if (id === "volRange") this.saveSettings(true); });
+      }
+    });
+  }
+  act(name, payload) { if (this.onAction) this.onAction(name, payload); }
+
+  showMenu() { this.el.menu.hidden = false; this.el.game.hidden = true; }
+  showGame() { this.el.menu.hidden = true; this.el.game.hidden = false; }
+
+  openSettings() { this.syncSettingsUI(); this.el.settingsModal.hidden = false; }
+  closeSettings() { this.el.settingsModal.hidden = true; }
+  openRules() { this.el.rulesModal.hidden = false; }
+  closeRules() { this.el.rulesModal.hidden = true; }
+
+  /* ---- cue-tip spin widget ---- */
+  bindSpinBall() {
+    const el = this.el.spinBall;
+    if (!el || el._bound) return;
+    el._bound = true;
+    const set = e => {
+      const r = el.getBoundingClientRect();
+      const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      let x = (e.clientX - cx) / (r.width / 2);
+      let y = -(e.clientY - cy) / (r.height / 2);
+      const l = Math.hypot(x, y);
+      if (l > 1) { x /= l; y /= l; }
+      this.act("spin", { x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 });
+    };
+    el.addEventListener("pointerdown", e => {
+      try { el.setPointerCapture(e.pointerId); } catch { /* synthetic events */ }
+      el._drag = true; set(e);
+    });
+    el.addEventListener("pointermove", e => { if (el._drag) set(e); });
+    el.addEventListener("pointerup", () => { el._drag = false; });
+    el.addEventListener("dblclick", () => this.act("spin", { x: 0, y: 0 }));
+  }
+  setSpin(x, y, name) {
+    const ball = this.el.spinBall, dot = this.el.spinDot, lab = this.el.spinLabel;
+    if (dot && ball) {
+      const r = ball.getBoundingClientRect();
+      // position by fraction of radius (CSS transform keeps it centred)
+      dot.style.left = `${50 + x * 38}%`;
+      dot.style.top = `${50 - y * 38}%`;
+    }
+    if (lab) lab.textContent = name || "Centre ball";
+    if (ball) ball.classList.toggle("hot", Math.hypot(x, y) > 0.12);
+  }
+  setFineAim(on) {
+    const b = this.el.fineAimBtn;
+    if (b) { b.textContent = on ? "🎯 Fine aim: ON" : "🎯 Fine aim: off"; b.classList.toggle("gold", !!on); }
+  }
+
+  /* ---- practice scenario picker ---- */
+  showPracticeModal(scenarios, records) {
+    const m = this.el.practiceModal, list = this.el.practiceList;
+    if (!m || !list) return;
+    list.innerHTML = "";
+    scenarios.forEach(sc => {
+      const rec = records[sc.id] || { completions: 0, bestStreak: 0 };
+      const b = document.createElement("button");
+      b.className = "scen";
+      b.innerHTML = `<span class="scen-ic">${sc.icon}</span>
+        <span class="scen-tx"><b>${sc.name}</b> <i>${sc.level}</i><br>${sc.desc}<br>
+        <span class="scen-goal">Goal: ${sc.goal}</span></span>
+        <span class="scen-rec">${rec.completions ? `✅ ${rec.completions}${rec.bestStreak > 1 ? ` · 🔥${rec.bestStreak}` : ""}` : ""}</span>`;
+      b.addEventListener("click", () => this.act("practice-pick", { id: sc.id }));
+      list.appendChild(b);
+    });
+    m.hidden = false;
+  }
+  hidePracticeModal() { if (this.el.practiceModal) this.el.practiceModal.hidden = true; }
+
+  syncSettingsUI() {
+    const s = this.s, g = id => document.getElementById(id);
+    if (g("p1name")) g("p1name").value = s.playerNames[0];
+    if (g("p2name")) g("p2name").value = s.playerNames[1];
+    if (g("camModeSel")) g("camModeSel").value = s.cameraMode;
+    if (g("aimGuideChk")) g("aimGuideChk").checked = s.showAimGuide;
+    if (g("objGuideChk")) g("objGuideChk").checked = s.showObjectGuide;
+    if (g("ghostChk")) g("ghostChk").checked = s.showGhostBall;
+    if (g("soundChk")) g("soundChk").checked = s.soundOn;
+    if (g("volRange")) g("volRange").value = s.volume;
+    if (g("feltSel")) g("feltSel").value = s.feltId;
+    if (g("woodSel")) g("woodSel").value = s.woodId;
+  }
+  saveSettings(silent) {
+    const g = id => document.getElementById(id);
+    this.s.playerNames = [g("p1name").value.trim() || "Player 1", g("p2name").value.trim() || "Player 2"];
+    this.s.cameraMode = g("camModeSel").value;
+    this.s.showAimGuide = g("aimGuideChk").checked;
+    this.s.showObjectGuide = g("objGuideChk").checked;
+    this.s.showGhostBall = g("ghostChk").checked;
+    this.s.soundOn = g("soundChk").checked;
+    this.s.volume = parseFloat(g("volRange").value);
+    this.s.feltId = g("feltSel").value;
+    this.s.woodId = g("woodSel").value;
+    this.act("settings", { silent: !!silent });
+    if (!silent) this.closeSettings();
+  }
+
+  toast(msg, ms = 2600) {
+    const t = this.el.toast;
+    t.textContent = msg;
+    t.hidden = false;
+    t.classList.remove("pop"); void t.offsetWidth; t.classList.add("pop");
+    clearTimeout(this._tt);
+    this._tt = setTimeout(() => { t.hidden = true; }, ms);
+  }
+  foulBanner(text) {
+    const f = this.el.foulBanner;
+    if (!text) { f.hidden = true; return; }
+    f.textContent = text;
+    f.hidden = false;
+  }
+
+  updateHUD(st) {
+    // st: {players, current, targetLabel, remaining, frameNo, break, canShoot, ballInHand, camMode, power, placed}
+    const [p1, p2] = st.players;
+    this.el.p1score.textContent = p1.score;
+    this.el.p2score.textContent = p2.score;
+    const n1 = document.getElementById("p1nameHUD"), n2 = document.getElementById("p2nameHUD");
+    if (n1) n1.textContent = p1.name; if (n2) n2.textContent = p2.name;
+    const b1 = document.getElementById("p1breakHUD"), b2 = document.getElementById("p2breakHUD");
+    if (b1) b1.textContent = p1.break > 0 ? `break ${p1.break}` : `best ${p1.highBreak || 0}`;
+    if (b2) b2.textContent = p2.break > 0 ? `break ${p2.break}` : `best ${p2.highBreak || 0}`;
+    const f1 = document.getElementById("p1framesHUD"), f2 = document.getElementById("p2framesHUD");
+    if (f1) f1.textContent = `frames ${p1.frames}`;
+    if (f2) f2.textContent = `frames ${p2.frames}`;
+    this.el.p1card.classList.toggle("active", st.current === 0);
+    this.el.p2card.classList.toggle("active", st.current === 1);
+    this.el.targetPill.textContent = `On: ${st.targetLabel}`;
+    this.el.targetPill.style.background = st.targetColor || "#8a6d1c";
+    this.el.remainPill.textContent = `Remaining ${st.remaining}`;
+    this.el.framePill.textContent = `Frame ${st.frameNo}`;
+    const turn = st.players[st.current].name;
+    this.el.turnBanner.innerHTML = st.ballInHand
+      ? `<b>${turn}</b> — ball in hand: click inside the <b>D</b> to place, then <b>Place</b>`
+      : `<b>${turn}</b> to play`;
+    this.el.breakBig.textContent = st.players[st.current].break > 0 ? `Break ${st.players[st.current].break}` : "";
+    this.el.camLabel.textContent = st.camMode === "2d" ? "2D" : "3D";
+    document.getElementById("camToggleBtn").textContent = st.camMode === "2d" ? "⇄ 3D view" : "⇄ 2D view";
+    const shoot = document.getElementById("shootBtn");
+    shoot.disabled = !st.canShoot;
+    shoot.textContent = st.ballsMoving ? "Balls moving…" : (st.ballInHand ? "Place ball first" : "⏵ Shoot (Space)");
+    document.getElementById("placeBar").hidden = !st.ballInHand;
+    document.getElementById("shootBar").hidden = !!st.ballInHand;
+    const hint = this.el.cueHint;
+    if (st.ballInHand) hint.textContent = "Placement mode — click in the D. Drag orbits the 3D camera · Shift+wheel zooms.";
+    else hint.textContent = "Aim with mouse · wheel = power · ←/→ nudge · F = fine aim · spin via cue-tip dot · Space / Shoot.";
+  }
+
+  renderHistory(list) {
+    const ul = this.el.historyList;
+    ul.innerHTML = "";
+    list.slice(0, 12).forEach(h => {
+      const li = document.createElement("li");
+      li.textContent = h;
+      if (h.includes("FOUL")) li.className = "foul";
+      ul.appendChild(li);
+    });
+  }
+
+  showFrameOver({ winnerName, draw, p1, p2, frameNo }) {
+    const m = this.el.frameOverModal;
+    document.getElementById("frameOverTitle").textContent = draw ? "Frame drawn" : `${winnerName} wins frame ${frameNo}!`;
+    document.getElementById("frameOverSub").textContent = `${p1.name} ${p1.score} — ${p2.score} ${p2.name}`;
+    m.hidden = false;
+  }
+  hideFrameOver() { this.el.frameOverModal.hidden = true; }
+}
+
+
+/* ===== src/offline.js ===== */
+/* =========================================================================
+ * offline.js — build a single self-contained HTML file of the game so it can
+ * be downloaded from the main menu and played fully offline (file:// or any
+ * static host). No dependencies: the online page fetches its own src/*.js
+ * modules (same-origin relative URLs) and inlines them; the offline copy
+ * re-saves itself from its own bundled <script> so the button keeps working
+ * without a network.
+ * ========================================================================= */
+
+const MODULES_IN_ORDER = [
+  "src/config.js",
+  "src/storage.js",
+  "src/audio.js",
+  "src/physics.js",
+  "src/rules.js",
+  "src/match.js",
+  "src/renderer.js",
+  "src/input.js",
+  "src/practice.js",
+  "src/ui.js",
+  "src/offline.js",
+  "src/main.js",
+];
+
+const MODAL_IDS = ["settingsModal", "rulesModal", "practiceModal", "frameOverModal"];
+
+function stripModule(src) {
+  // Our modules only use single-line `import ...;` statements — drop them.
+  // (No dynamic imports / import.meta anywhere in the game code.)
+  let out = src.replace(/^\s*import\s+[^;]+;\s*$/gm, "");
+  // Strip `export` from declarations: `export const/function/class/...` -> plain.
+  out = out.replace(/^(\s*)export\s+default\s+/gm, "$1");
+  out = out.replace(/^(\s*)export\s+(?=const |let |var |function |async function |class )/gm, "$1");
+  return out;
+}
+
+function gameCSS() {
+  const styles = [...document.querySelectorAll("style")];
+  const ours = styles.find(s => s.textContent.includes("--gold") && s.textContent.includes("#tableCanvas"))
+    || styles.find(s => s.textContent.includes("--gold"));
+  return ours ? ours.textContent : "";
+}
+
+function cleanBodyHTML() {
+  const wrap = document.querySelector(".wrap");
+  let html = wrap ? wrap.outerHTML : document.body.innerHTML;
+  for (const id of MODAL_IDS) {
+    const m = document.getElementById(id);
+    if (m) html += m.outerHTML;
+  }
+  // Reset to boot state so the saved file always opens on the main menu.
+  html = html.replace(/<section id="game"(?![^>]*\bhidden\b)/, '<section id="game" hidden');
+  html = html.replace(/<section id="menu"\s+hidden/, '<section id="menu"');
+  for (const id of MODAL_IDS) {
+    const re = new RegExp(`(<div[^>]*id="${id}"(?![^>]*\\bhidden\\b)[^>]*)(>)`);
+    html = html.replace(re, "$1 hidden$2");
+  }
+  // Never inline module script tags (the bundle replaces them).
+  html = html.replace(/<script[^>]*src="src\/[^"]*"[^>]*>\s*<\/script>\s*/g, "");
+  return html;
+}
+
+function buildDocument(css, bodyHTML, bundleJS) {
+  const safeJS = bundleJS.replace(/<\/script/gi, "<\\/script");
+  return "<!DOCTYPE html>\n"
+    + '<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+    + '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+    + "<title>Snooker Club \u2014 Offline</title>\n"
+    + "<style>\n" + css + "\n</style>\n</head>\n<body>\n"
+    + bodyHTML + '\n<script id="offline-bundle">\n' + safeJS + "\n<\/script>\n</body>\n</html>\n";
+}
+
+async function fetchOnlineBundle() {
+  const parts = [];
+  for (const path of MODULES_IN_ORDER) {
+    const res = await fetch(path);
+    if (!res.ok) throw new Error(`HTTP ${res.status} for ${path}`);
+    parts.push(`/* ===== ${path} ===== */\n` + stripModule(await res.text()));
+  }
+  return parts.join("\n\n");
+}
+
+function triggerDownload(html, filename) {
+  const blob = new Blob([html], { type: "text/html" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 4000);
+}
+
+/** Build the standalone HTML (online fetch path, with offline re-save fallback). */
+async function buildOfflineHTML() {
+  const css = gameCSS();
+  if (!css) throw new Error("game stylesheet not found");
+  const bodyHTML = cleanBodyHTML();
+  let bundleJS = null;
+  try {
+    bundleJS = await fetchOnlineBundle();
+  } catch (err) {
+    // Already offline (file://): re-save from our own bundled script.
+    const existing = document.getElementById("offline-bundle");
+    if (existing && existing.textContent.trim().length > 10000) {
+      bundleJS = existing.textContent;
+    } else {
+      throw err;
+    }
+  }
+  return buildDocument(css, bodyHTML, bundleJS);
+}
+
+/** Click handler: builds the file and downloads it. Returns {ok, ...}. */
+async function downloadOffline() {
+  const html = await buildOfflineHTML();
+  triggerDownload(html, "snooker-club-offline.html");
+  return { ok: true, bytes: html.length };
+}
+
+
+/* ===== src/main.js ===== */
+/* =========================================================================
+ * main.js — bootstrap + game loop. Wires the modules together:
+ * config → storage → audio → physics → rules → match → input → renderer → ui
+ * ========================================================================= */
+
+
+
+
+
+
+
+
+
+
+
+const settings = store.load();
+const mode = getMode("snooker2p");
+const table = getTable(mode.tableId);
+
+const canvas = document.getElementById("tableCanvas");
+const renderer = new Renderer(canvas, table, settings);
+renderer.mode = settings.cameraMode;
+renderer.yaw = settings.camYaw ?? Math.PI;
+renderer.pitch = settings.camPitch ?? 0.9;
+renderer.zoom = settings.camZoom ?? 1.0;
+
+const engine = new PhysicsEngine(table);
+const rules = new SnookerRules();
+const match = new MatchManager(settings);
+const audio = new AudioManager(settings);
+const input = new InputController(canvas, renderer, engine, settings, audio);
+
+/* ---------------- ball setup ---------------- */
+let uidc = 0;
+const COLOUR_ORDER = ["yellow", "green", "brown", "blue", "pink", "black"];
+const COLOUR_HEX = {
+  yellow: "#e8c33a", green: "#1e7a3c", brown: "#7a4a22",
+  blue: "#2456c8", pink: "#e87a9a", black: "#232323",
+};
+
+function buildFrame() {
+  uidc = 0;
+  const bodies = [];
+  const R = table.ballR;
+  // cue ball in the D
+  // cue ball in the D, wide of the blue so the break-off can reach the pack
+  bodies.push(makeBody({
+    uid: uidc++, id: "cue", kind: "cue", isCue: true, color: "#f6f2e8",
+    x: table.baulkLineX - 5, z: -5.5,
+  }));
+  // 15 reds: triangle behind pink toward black (+x), apex near pink
+  const apexX = table.spots.pink.x + R * 2 + 0.35;
+  let n = 0;
+  for (let row = 0; row < 5 && n < 15; row++) {
+    for (let k = 0; k <= row && n < 15; k++) {
+      const x = apexX + row * (R * 2 * 0.88);
+      const z = (k - row / 2) * (R * 2 + 0.04);
+      bodies.push(makeBody({ uid: uidc++, id: "red" + (n + 1), kind: "red", baseId: "red", color: "#c02020", x, z }));
+      n++;
+    }
+  }
+  // colours on spots
+  for (const c of COLOUR_ORDER) {
+    const s = table.spots[c];
+    bodies.push(makeBody({ uid: uidc++, id: c, kind: "colour", baseId: c, color: COLOUR_HEX[c], x: s.x, z: s.z }));
+  }
+  engine.setBodies(bodies);
+  engine.separateAll();
+  return bodies;
+}
+
+function activeReds() { return engine.bodies.filter(b => b.kind === "red" && b.active && !b.potted); }
+function activeColours() { return engine.bodies.filter(b => b.kind === "colour" && b.active && !b.potted); }
+function cueBall() { return engine.bodies.find(b => b.isCue); }
+
+/* ---------------- respot ---------------- */
+function isFree(x, z, ignore) {
+  for (const b of engine.bodies) {
+    if (b === ignore || b.potted || !b.active) continue;
+    if (Math.hypot(b.x - x, b.z - z) < table.ballR * 2 + 0.03) return false;
+  }
+  const hw = table.playW / 2, hh = table.playH / 2;
+  return x > -hw && x < hw && z > -hh && z < hh;
+}
+function respotBody(b) {
+  const spot = table.spots[b.baseId] || table.spots[b.id] || { x: 32.5, z: 0 };
+  const cands = [{ x: spot.x, z: spot.z }];
+  // highest-value vacant spot fallback
+  const byVal = [...COLOUR_ORDER].sort((a, c2) => POINTS[c2] - POINTS[a]);
+  for (const c of byVal) {
+    const s = table.spots[c];
+    if (Math.hypot(s.x - spot.x, s.z - spot.z) > 0.01) cands.push({ x: s.x, z: s.z });
+  }
+  // spiral around own spot
+  for (let r = table.ballR * 2 + 0.1; r < 9; r += table.ballR) {
+    for (let a = 0; a < 12; a++) {
+      const t = a / 12 * Math.PI * 2;
+      cands.push({ x: spot.x + Math.cos(t) * r, z: spot.z + Math.sin(t) * r * 0.7 });
+    }
+  }
+  // top cushion fallback
+  for (let z = -8; z <= 8; z += 1.2) cands.push({ x: table.playW / 2 - 4, z });
+  for (const c of cands) {
+    if (isFree(c.x, c.z, b)) {
+      b.x = c.x; b.z = c.z; b.vx = 0; b.vz = 0;
+      b.potted = false; b.active = true;
+      engine.separateAll();
+      return true;
+    }
+  }
+  return false;
+}
+
+/* ---------------- targets / remaining ---------------- */
+function targetIds() {
+  const set = new Set();
+  if (rules.phase === "red") {
+    for (const b of activeReds()) set.add(b.uid);
+  } else if (rules.phase === "colour-choice") {
+    for (const b of activeColours()) set.add(b.uid);
+  } else if (rules.phase === "sequence") {
+    const want = rules.SEQ[rules.seqIndex];
+    for (const b of activeColours()) if ((b.baseId || b.id) === want) set.add(b.uid);
+  }
+  return set;
+}
+function targetColor() {
+  if (rules.phase === "red") return "#a32424";
+  if (rules.phase === "colour-choice") return "#8a6d1c";
+  const want = rules.SEQ[rules.seqIndex];
+  return { yellow: "#8a7414", green: "#1e7a3c", brown: "#7a4a22", blue: "#2456c8", pink: "#c05a7c", black: "#333333" }[want] || "#8a6d1c";
+}
+function remainingPoints() {
+  const reds = activeReds().length;
+  const cols = activeColours().map(b => b.baseId || b.id);
+  return rules.remainingPoints(reds, cols);
+}
+
+/* ---------------- practice (solo drills) ---------------- */
+let practice = null;          // PracticeSession | null
+let practiceStartSnap = null; // Map uid -> {x,z} at drill reset (displacement goals)
+
+const practiceApi = {
+  engine, table, rules, input,
+  cueBall,
+  find: id => engine.bodies.find(b => b.id === id),
+  buildStandard() { buildFrame(); },
+  buildCustom(specs) {
+    uidc = 0;
+    const bodies = specs.map(([id, x, z]) => {
+      if (id === "cue") {
+        return makeBody({ uid: uidc++, id: "cue", kind: "cue", isCue: true, color: "#f6f2e8", x, z });
+      }
+      if (COLOUR_HEX[id]) {
+        return makeBody({ uid: uidc++, id, kind: "colour", baseId: id, color: COLOUR_HEX[id], x, z });
+      }
+      // redN
+      return makeBody({ uid: uidc++, id, kind: "red", baseId: "red", color: "#c02020", x, z });
+    });
+    engine.setBodies(bodies);
+    engine.separateAll();
+  },
+  snapshot() {
+    practiceStartSnap = new Map(engine.bodies.map(b => [b.uid, { x: b.x, z: b.z }]));
+  },
+  startPos: id => {
+    const b = engine.bodies.find(x => x.id === id);
+    const s = b && practiceStartSnap.get(b.uid);
+    return s ? { x: s.x, z: s.z } : null;
+  },
+  displacedReds(min) {
+    if (!practiceStartSnap) return 0;
+    let n = 0;
+    for (const b of engine.bodies) {
+      if (b.kind !== "red" || b.potted || !b.active) continue;
+      const s = practiceStartSnap.get(b.uid);
+      if (s && Math.hypot(b.x - s.x, b.z - s.z) > min) n++;
+    }
+    return n;
+  },
+};
+
+function resetShotState() {
+  shotInProgress = false;
+  match.ballInHand = false;
+  input.ballInHand = false;
+  input.placePos = null;
+  ui.hideFrameOver();
+  ui.foulBanner(null);
+}
+
+function startPractice(id) {
+  practice = new PracticeSession(practiceApi, id);
+  ui.hidePracticeModal();
+  ui.showGame(); renderer.resize();
+  match.resetFrame();
+  match.frameNumber = 1;
+  match.players[0].name = settings.playerNames[0] || "Player 1";
+  match.players[1].name = "—";
+  match.current = 0;
+  decider = false;
+  resetShotState();
+  practice.reset();
+  ui.renderHistory([]);
+  ui.toast(`${practice.scenario.icon} ${practice.scenario.name} — ${practice.scenario.goal}`, 3400);
+  if (practice.scenario.hint) setTimeout(() => ui.toast("💡 " + practice.scenario.hint, 3600), 3500);
+  statusMsg = practice.scenario.goal;
+}
+
+function resetDrill() {
+  if (!practice || shotInProgress || !engine.allStopped()) {
+    if (shotInProgress || !engine.allStopped()) ui.toast("Wait for the balls to stop first.");
+    return;
+  }
+  match.resetFrame();
+  match.players[0].name = settings.playerNames[0] || "Player 1";
+  match.players[1].name = "—";
+  match.current = 0;
+  resetShotState();
+  practice.reset();
+  ui.renderHistory(match.history);
+  statusMsg = practice.scenario.goal + " (table reset)";
+}
+
+function exitPractice() {
+  practice = null;
+  match.resetMatch();
+  match.frameNumber = 1;
+  newFrame();
+}
+
+/* ---------------- shot lifecycle ---------------- */
+let shotInProgress = false;
+let statusMsg = "Welcome to Snooker — Red to play.";
+let decider = false;
+
+input.onShoot = () => {
+  match.startShot();
+  match._cuePottedFlag = false;
+  shotInProgress = true;
+  statusMsg = "";
+  ui.foulBanner(null);
+};
+
+engine.onEvent = ev => {
+  if (ev.type === "ball") audio.ballHit(Math.min(1, ev.speed / 22));
+  else if (ev.type === "cushion") audio.cushionHit(Math.min(1, ev.speed / 18));
+  else if (ev.type === "pocket") audio.pocket();
+};
+
+function finishShot() {
+  shotInProgress = false;
+  const evs = engine.drainEvents();
+  const pockets = evs.filter(e => e.type === "pocket").map(e => e.body);
+  const cuePotted = pockets.some(b => b.isCue);
+  const potted = pockets.filter(b => !b.isCue);
+  // first ball the CUE ball touched
+  let firstHit = null;
+  for (const e of evs) {
+    if (e.type === "ball" && (e.a.isCue || e.b.isCue)) {
+      firstHit = e.a.isCue ? e.b : e.a;
+      break;
+    }
+  }
+  const wasFinalBlack = rules.isFinalBlack();
+  const targetBefore = rules.targetLabel();
+  const outcome = rules.adjudicate({ firstHit, potted, cuePotted, cueMoved: true });
+  match._cuePottedFlag = cuePotted;
+
+  // respot colours (cue ball handled via ball-in-hand)
+  for (const b of outcome.respot) {
+    if (!b.isCue) { b.potted = false; b.active = false; respotBody(b); }
+  }
+  // reds potted on a foul stay down (already inactive) — nothing to do
+  // cue ball: stays down until placed
+  if (cuePotted) match.ballInHand = true;
+
+  const s0 = match.players[0].score, s1 = match.players[1].score;
+  const res = match.applyOutcome({ outcome, rules, redsLeft: activeReds().length, coloursOnTable: [], scores: null });
+
+  if (practice) {
+    // solo drill: never pass the turn, never award the (absent) opponent
+    match.current = 0;
+    match.players[0].score = s0; match.players[1].score = s1;
+    match.players[0].break = 0; match.players[1].break = 0;
+    if (outcome.foul) {
+      audio.foul();
+      ui.foulBanner(`FOUL — ${outcome.foul.reason} (no penalty in practice)`);
+      ui.toast(`Foul: ${outcome.foul.reason}. No penalty in practice — shoot again.`, 3000);
+      statusMsg = `Foul — ${practice.scenario.goal}`;
+      if (match.ballInHand) {
+        input.ballInHand = true;
+        input.placePos = { x: table.baulkLineX - 4, z: 0 };
+      }
+    } else {
+      ui.foulBanner(null);
+    }
+    const v = practice.onShotEnd({
+      outcome, firstHit, potted, cuePotted,
+      foul: outcome.foul, pottedPoints: outcome.pottedPoints,
+    });
+    match.history.unshift(`${practice.scenario.name}: ${v.message}`);
+    if (match.history.length > 30) match.history.length = 30;
+    ui.renderHistory(match.history);
+    statusMsg = v.message;
+    if (v.verdict === "success") { audio.applause(); ui.toast("✅ " + v.message, 3200); }
+    return;
+  }
+
+  // fix history label with pre-shot target
+  if (match.history.length && outcome.pottedPoints > 0) {
+    match.history[0] = `${match.players[match.current].name} potted ${targetBefore} +${outcome.pottedPoints} — break ${match.players[match.current].break}`;
+  }
+
+  if (outcome.foul) {
+    audio.foul();
+    ui.foulBanner(`FOUL — ${outcome.foul.reason} (+${outcome.foul.penalty} to ${match.activePlayer().name})`);
+    ui.toast(`Foul: ${outcome.foul.reason}. +${outcome.foul.penalty} to ${match.activePlayer().name}.`, 3400);
+    statusMsg = `Foul — ${match.activePlayer().name} to play${match.ballInHand ? " (ball in hand)" : ""}.`;
+    if (match.ballInHand) {
+      input.ballInHand = true;
+      const cue = cueBall();
+      input.placePos = { x: table.baulkLineX - 4, z: 0 };
+    }
+  } else if (outcome.pottedPoints > 0) {
+    statusMsg = `${match.activePlayer().name} +${outcome.pottedPoints} — ${rules.targetLabel()} to play.`;
+    if (rules.phase === "done") { /* handled below */ }
+  } else {
+    statusMsg = res.msg;
+  }
+
+  // frame-end checks
+  if (rules.phase === "done" && !outcome.foul) {
+    const chk = match.checkFrameEnd(rules);
+    if (chk.tied) startDecider();
+    else if (chk.over) endFrame(chk.winner);
+  } else if (wasFinalBlack && outcome.foul) {
+    const chk = match.checkFinalBlackFoul(rules, true);
+    if (chk.tied) startDecider();
+    else if (chk.over) {
+      for (const b of outcome.respot) { /* already respotted */ }
+      endFrame(chk.winner);
+    }
+  }
+  // decider resolution: any legal pot of the black wins, any foul loses.
+  // (on foul, match.current has already passed to the opponent — they win)
+  if (decider && !match.frameOver) {
+    if (outcome.foul) endFrame(match.current);
+    else if (outcome.pottedPoints === 7) endFrame(match.current);
+  }
+  ui.renderHistory(match.history);
+}
+
+function startDecider() {
+  decider = true;
+  ui.toast("Scores level — respotted black decider!", 3200);
+  // leave only black + cue
+  for (const b of engine.bodies) {
+    if (b.isCue) continue;
+    if ((b.baseId || b.id) === "black") { b.potted = false; b.active = false; respotBody(b); }
+    else { b.potted = true; b.active = false; }
+  }
+  rules.phase = "sequence"; rules.seqIndex = 5;
+  const cue = cueBall();
+  cue.potted = true; cue.active = false;
+  match.ballInHand = true;
+  input.ballInHand = true;
+  input.placePos = { x: table.baulkLineX - 4, z: 0 };
+  statusMsg = "Respotted black — pot to win!";
+}
+
+function endFrame(winner) {
+  match.frameOver = true;
+  match.frameWinner = winner;
+  if (winner >= 0) {
+    match.players[winner].frames++;
+    match.players[winner].break = 0;
+    audio.applause();
+  }
+  ui.showFrameOver({
+    winnerName: winner >= 0 ? match.players[winner].name : "",
+    draw: winner < 0,
+    p1: match.players[0], p2: match.players[1], frameNo: match.frameNumber,
+  });
+}
+
+function newFrame() {
+  buildFrame();
+  rules.reset();
+  decider = false;
+  shotInProgress = false;
+  match.resetFrame();
+  match.players[0].name = settings.playerNames[0];
+  match.players[1].name = settings.playerNames[1];
+  input.ballInHand = false; input.placePos = null;
+  input.setAim(1, 0.055);
+  input.power = 0.55; input.syncSlider();
+  ui.hideFrameOver();
+  ui.foulBanner(null);
+  ui.renderHistory(match.history);
+  statusMsg = `${match.activePlayer().name} to break — Red to play.`;
+}
+
+/* ---------------- UI actions ---------------- */
+async function handleOfflineDownload() {
+  const btn = document.getElementById("offlineBtn");
+  const status = document.getElementById("offlineStatus");
+  const say = msg => { if (status) { status.hidden = false; status.textContent = msg; } };
+  if (btn) btn.disabled = true;
+  try {
+    say("⏳ Building offline file…");
+    let res = null;
+    try {
+      const mod = await import("./offline.js");
+      res = await mod.downloadOffline();
+    } catch (impErr) {
+      // Offline copy (single-file, file://): dynamic import has no src/ to
+      // fetch — fall back to the inlined builder globals from the bundle.
+      const fallback = typeof downloadOffline === "function" ? downloadOffline : null;
+      if (!fallback) throw impErr;
+      res = await fallback();
+    }
+    const kb = res && res.bytes ? ` (${Math.round(res.bytes / 1024)} KB)` : "";
+    say(`✅ Downloaded snooker-club-offline.html${kb} — double-click it to play anywhere, no internet needed.`);
+    ui.toast("✅ Offline copy downloaded — play it anywhere!", 3200);
+  } catch (err) {
+    console.error("[offline] download failed", err);
+    say("❌ Couldn't build the offline file (network needed once to bundle). Stay online and try again.");
+    ui.toast("❌ Offline download failed — see note under the button.", 3200);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+const ui = new UIManager(settings, (name, p) => {
+  if (name === "play") {
+    const m1 = document.getElementById("p1nameM"), m2 = document.getElementById("p2nameM");
+    if (m1 && m1.value.trim()) settings.playerNames[0] = m1.value.trim().slice(0, 14);
+    if (m2 && m2.value.trim()) settings.playerNames[1] = m2.value.trim().slice(0, 14);
+    match.players[0].name = settings.playerNames[0];
+    match.players[1].name = settings.playerNames[1];
+    store.save(); ui.syncSettingsUI();
+    statusMsg = `${match.activePlayer().name} to break — Red to play.`;
+    ui.showGame(); renderer.resize();
+  }
+  else if (name === "to-menu") { if (practice) exitPractice(); ui.showMenu(); }
+  else if (name === "shoot") {
+    if (match.ballInHand) { ui.toast("Place the cue ball in the D first."); return; }
+    input.tryShoot();
+  }
+  else if (name === "place") {
+    if (input.placeCueBall()) {
+      match.ballInHand = false;
+      ui.toast(`${match.activePlayer().name} placed the cue ball.`);
+      statusMsg = `${match.activePlayer().name} to play — ${rules.targetLabel()}.`;
+    } else ui.toast("Illegal placement — must be inside the D and not touching another ball.");
+  }
+  else if (name === "cancel-place") { /* stays in hand; must place */ ui.toast("You must place the cue ball to continue."); }
+  else if (name === "power") { input.power = Math.max(0.05, Math.min(1, p.v)); input.updatePowerUI(); }
+  else if (name === "spin") {
+    input.setSpin(p.x, p.y);
+    ui.setSpin(input.spin.x, input.spin.y, input.spinName());
+  }
+  else if (name === "fine-aim") {
+    input.fineAim = !input.fineAim;
+    ui.setFineAim(input.fineAim);
+    ui.toast(input.fineAim
+      ? "🎯 Fine aim ON — mouse eases the aim, ←/→ nudge precisely."
+      : "Fine aim off.", 2200);
+  }
+  else if (name === "practice") {
+    ui.showPracticeModal(SCENARIOS, practice ? practice.records : loadRecords());
+  }
+  else if (name === "practice-pick") { startPractice(p.id); }
+  else if (name === "offline") { void handleOfflineDownload(); }
+  else if (name === "toggle-camera") {
+    settings.cameraMode = settings.cameraMode === "2d" ? "3d" : "2d";
+    renderer.mode = settings.cameraMode;
+    document.getElementById("camModeSel").value = settings.cameraMode;
+    store.save();
+  }
+  else if (name === "camera-mode") { settings.cameraMode = p.mode; renderer.mode = p.mode; store.save(); }
+  else if (name === "rot") { renderer.yaw += p.d; settings.camYaw = renderer.yaw; store.save(); }
+  else if (name === "zoom") {
+    renderer.zoom = Math.max(0.55, Math.min(2.3, renderer.zoom * p.d));
+    settings.camZoom = renderer.zoom; store.save();
+  }
+  else if (name === "settings") {
+    renderer.mode = settings.cameraMode;
+    renderer.yaw = settings.camYaw; renderer.pitch = settings.camPitch; renderer.zoom = settings.camZoom;
+    audio.setEnabled(settings.soundOn); audio.setVolume(settings.volume);
+    match.players[0].name = settings.playerNames[0];
+    match.players[1].name = settings.playerNames[1];
+    store.save();
+    if (!p.silent) ui.toast("Settings saved.");
+  }
+  else if (name === "reset-settings") {
+    const names = [...settings.playerNames];
+    Object.assign(settings, JSON.parse(JSON.stringify(DEFAULT_SETTINGS)));
+    settings.playerNames = names;
+    store.save();
+    renderer.mode = settings.cameraMode;
+    renderer.yaw = settings.camYaw; renderer.pitch = settings.camPitch; renderer.zoom = settings.camZoom;
+    audio.setEnabled(settings.soundOn); audio.setVolume(settings.volume);
+    ui.syncSettingsUI();
+    ui.toast("Settings reset to defaults (names kept).");
+  }
+  else if (name === "new-frame") { if (practice) resetDrill(); else { match.frameNumber++; newFrame(); } }
+  else if (name === "new-match") {
+    if (practice) exitPractice();
+    match.resetMatch();
+    match.frameNumber = 1;
+    newFrame();
+    ui.toast("New match started.");
+  }
+});
+input.onCamera = () => store.save();
+
+// Debug / playtest handle (used by automated checks; harmless in production).
+window.__snooker = {
+  engine, rules, match, input, renderer, settings,
+  respotBody, activeReds, activeColours, cueBall, newFrame, buildFrame,
+  get practice() { return practice; }, startPractice, resetDrill, exitPractice, SCENARIOS,
+};
+
+/* ---------------- frame data for renderer ---------------- */
+function targetBallForRing() {
+  if (rules.phase === "sequence") {
+    const want = rules.SEQ[rules.seqIndex];
+    return activeColours().find(b => (b.baseId || b.id) === want) || null;
+  }
+  return null;
+}
+function buildFrame2D() {
+  const rolling = !engine.allStopped();
+  const cue = cueBall();
+  const showCue = !rolling && !shotInProgress && cue && !cue.potted && cue.active && !match.ballInHand && !match.frameOver;
+  const guide = (showCue && (settings.showAimGuide || settings.showObjectGuide))
+    ? input.computeGuide(targetIds()) : { visible: false };
+  // cue pull animates toward power
+  const target = showCue ? (0.15 + input.power * 0.85) * 0.35 : 0;
+  renderer.cuePull += (target - renderer.cuePull) * 0.12;
+  if (renderer.cueStrike > 0) renderer.cueStrike = Math.max(0, renderer.cueStrike - 0.12);
+  const pull = renderer.cuePull + renderer.cueStrike * 1.2;
+  return {
+    bodies: engine.bodies,
+    targetIds: targetIds(),
+    targetRing: targetBallForRing(),
+    guide,
+    cue: showCue ? { bx: cue.x, bz: cue.z, dx: input.aimX, dz: input.aimZ, pull } : null,
+    placeGhost: match.ballInHand && input.placePos ? input.placePos : null,
+    zone: practice ? practice.zone() : null,
+  };
+}
+
+/* ---------------- main loop ---------------- */
+buildFrame();
+rules.reset();
+// menu name fields follow saved settings
+{ const m1 = document.getElementById("p1nameM"), m2 = document.getElementById("p2nameM");
+  if (m1) m1.value = settings.playerNames[0]; if (m2) m2.value = settings.playerNames[1]; }
+input.setAim(1, 0.055);
+input.syncSlider();
+ui.renderHistory([]);
+ui.showMenu();
+
+let last = performance.now();
+let hudT = 0;
+let lastFineAim = false;
+function loop(now) {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  engine.update(dt);
+  if (shotInProgress && engine.allStopped()) finishShot();
+  renderer.render(buildFrame2D());
+  hudT += dt;
+  if (hudT > 0.12) {
+    hudT = 0;
+    const rolling = !engine.allStopped() || shotInProgress;
+    ui.updateHUD({
+      players: match.players,
+      current: match.current,
+      targetLabel: match.frameOver ? "Frame over" : rules.targetLabel(),
+      targetColor: targetColor(),
+      remaining: remainingPoints(),
+      frameNo: match.frameNumber,
+      camMode: renderer.mode,
+      canShoot: !rolling && !match.ballInHand && !match.frameOver,
+      ballsMoving: rolling,
+      ballInHand: match.ballInHand,
+      power: input.power,
+    });
+    // spin + fine-aim widget sync (F key can toggle outside button clicks)
+    ui.setSpin(input.spin.x, input.spin.y, input.spinName());
+    if (input.fineAim !== lastFineAim) {
+      lastFineAim = input.fineAim;
+      ui.setFineAim(input.fineAim);
+    }
+    if (practice) {
+      document.getElementById("turnBanner").innerHTML = practice.banner();
+    }
+    const st = document.getElementById("statusLine");
+    if (st && !match.frameOver) st.textContent = statusMsg;
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+</script>
+</body>
+</html>
