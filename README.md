@@ -37,7 +37,7 @@ Follow the complete [game-integration standard in AGENTS.md](AGENTS.md). Every n
 
 ## Arcade browsing and game information
 
-- Cinematic generated or owner-approved key art is the default cover standard (see AGENTS.md). Store optimized local WebP assets in `assets/covers/<game-id>.webp` and register the `cover` field. Starfall Frontier, Snooker Club, Terra Ascendant, Fractured Horizons, Stellar Forge, RTS Movement Lab, Planetfall, Stellar Bastion and Embervale use cinematic artwork with their original SVGs retained as fallbacks.
+- Cinematic generated or owner-approved key art is the default cover standard (see AGENTS.md). Store optimized local WebP assets in `assets/covers/<game-id>.webp` and register the `cover` field. Starfall Frontier, Snooker Club, Terra Ascendant, Fractured Horizons, Stellar Forge, RTS Movement Lab, Planetfall, Stellar Bastion, Embervale, Castle Wars: Kingdoms Rise, Dark Signal: Rogue Sector and Neon Bastion use cinematic artwork with their original SVGs retained as fallbacks.
 
 - Sort by catalogue order, title, update date or last played. Compact view and sorting preferences are stored locally in the browser.
 - The last-played date records launches through the arcade (including embedded play), not verified gameplay duration or direct visits outside the launcher.
