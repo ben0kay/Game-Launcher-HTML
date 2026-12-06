@@ -729,6 +729,95 @@ const GAMES = [
         "value": "6",
         "label": "Campaign levels"
       }
+    ],
+    "ideas": [
+      {
+        "title": "Phase 1 — Frontier terrain & industrial outposts",
+        "items": [
+          "Extend the existing seeded world generator with reusable biome and region definitions; retain the current map as the default. Add crystalline badlands, ruined industrial districts and volcanic plains with distinctive ground colors, rock formations and deposit distributions in the established neon top-down style.",
+          "Add rare, discoverable points of interest: abandoned mining camps, damaged relay pylons, derelict storage caches and dormant machinery. Let the combat unit salvage or repair them using the existing interaction and resource systems.",
+          "Create meaningful outpost locations with clusters of metal and crystal deposits farther from the CPU Core, natural defensive choke points and clear space for extractors, depots and defenses.",
+          "Offer an optional map overview before deployment with biome, seed and resource abundance controls; campaign missions retain authored settings and endless mode retains its existing default behavior.",
+          "Ensure the generator guarantees viable starting deposits, enough buildable space and reachable attack routes. Test fixed-seed reproducibility, map rendering, obstruction placement and early-wave survival."
+        ]
+      },
+      {
+        "title": "Phase 2 — Connected power grids & fortress districts",
+        "items": [
+          "Build on Relay Pylons, Solar Arrays, Fusion Reactors, Flux Batteries and the existing coverage calculation. Introduce an optional advanced power-grid ruleset in which connected power districts share generation, consumption and storage; retain the current simpler rules as Classic.",
+          "Give isolated outposts the ability to operate independently when they have local generation. A destroyed relay must only disconnect the affected network, not disable every unrelated structure.",
+          "Add three power priorities (essential, defense, industry) and a manual shutdown control for individual consumers. During shortages, shed low-priority demand before disabling crucial defenses.",
+          "Add a toggleable grid overlay with subtle district colors, connection lines, generation versus demand, battery charge and isolated-building warnings. Reuse the existing HUD and power link renderer rather than redesigning the interface.",
+          "Introduce a larger transmission relay and an armored substation as optional later research unlocks, with meaningful cost, coverage and durability tradeoffs.",
+          "Rebuild connections on topology changes or bounded intervals, not per structure per frame. Test relay destruction, battery depletion, rebuilding, reconnection and Classic campaign compatibility."
+        ]
+      },
+      {
+        "title": "Phase 3 — Industrial production & logistics",
+        "items": [
+          "Extend Extractors, Storage Depots, Drone Bays, Refineries and Nanofabs into a modest production-chain system. Keep metal, crystal, components and research as the principal currencies; avoid introducing a dozen new resources at once.",
+          "Add an optional advanced refinery that turns raw metal into alloy plates, a crystal processor that creates energy cells and an assembly plant that combines plates and cells into advanced components. Retain the existing Nanofab recipe and existing purchase costs.",
+          "Use a shared recipe catalogue with inputs, outputs, duration, power demand, storage limits and unlock requirements. New industrial chains should serve new advanced equipment rather than making starter turrets harder to build.",
+          "Extend hauler logic to support prioritized delivery to depots or production buildings, with visible cargo and clear status for full storage, idle drones, depleted deposits and missing power.",
+          "Add salvage recovery from destroyed structures or defeated heavy enemies and a reclamation facility that recycles recovered material without duplicating resources.",
+          "Add a compact industry panel showing production, consumption and bottlenecks. Test resource conservation, full depots, destroyed destinations, drone rerouting, brownouts and sustained late-game throughput."
+        ]
+      },
+      {
+        "title": "Phase 4 — Defensive architecture & turret specialization",
+        "items": [
+          "Expand the shared BUILDINGS catalogue with reinforced wall segments, deployable gates, shield emitters and an armored command bunker; preserve Aegis Walls and Fortress Slabs as inexpensive early defenses.",
+          "Introduce a small set of distinct new turrets: a short-range flame projector for swarms, a precision railgun for armored targets, a point-defense interceptor for incoming hostile projectiles and a long-cooldown plasma mortar for clustered ground targets.",
+          "Allow selected existing towers to receive one of two sidegrade modules. Examples: Laser Spire focusing lens versus wider target coverage, Shredder sustained fire versus armor penetration, Longbow Artillery larger blast versus faster cycling. Avoid making every upgrade an unconditional damage increase.",
+          "Add per-tower targeting priorities such as nearest, strongest, air-first and siege-first where compatible with the weapon. Display range and minimum range for selected structures.",
+          "Add drag placement for walls and optional reusable small defense blueprints with clear placement previews, total costs and no free duplication.",
+          "Reuse existing projectile, beam, splash and spatial-query systems. Balance range, footprints, power, damage and research requirements; test target eligibility, gates, projectiles, wall interactions and existing tower behavior."
+        ]
+      },
+      {
+        "title": "Phase 5 — Enemy doctrines, raids & evolving waves",
+        "items": [
+          "Extend the existing waveComp, spawn queue, typeAllowed and campaign introduction system into data-driven encounter templates: swarm flood, siege line, aerial raid, mixed escort, flanking attack and short recovery wave.",
+          "Introduce a limited new roster with clearly telegraphed roles: Sapper attacks barriers, Leech targets exposed energy infrastructure, Brood Carrier releases light enemies, and Shellback resists frontal damage. Give each a counter using existing or new defenses.",
+          "Give selected waves a primary assault direction and secondary raid direction. Display approximate threat composition and direction during the preparation phase so the player can respond.",
+          "Add optional objective events such as defending a remote extractor, rescuing a stranded supply drone or destroying a temporary enemy beacon, with bounded rewards that do not gate normal campaign progression.",
+          "Keep the six existing campaign levels and their unlock ordering. In endless mode, choose varied encounter templates within a wave budget rather than simply increasing all counts forever.",
+          "Cap live enemies and secondary spawns, use existing spatial hashing and stagger expensive target decisions. Test wave completion, enemy eligibility, spawn cleanup and fairness on different map seeds."
+        ]
+      },
+      {
+        "title": "Phase 6 — Combat unit equipment & mobile support",
+        "items": [
+          "Extend the seven existing personal upgrade tracks with an optional loadout screen integrated into the Unit side panel; preserve the default weapon and current movement, aiming and firing controls.",
+          "Add interchangeable weapons such as a scatter cannon, piercing rail rifle, short-range arc projector and missile launcher, with different range, cadence and accuracy. Keep the existing gun a viable generalist.",
+          "Add one active utility slot with choices such as a temporary shield, emergency repair pulse, short dash or deployable sensor beacon. Show cooldowns and give each ability a distinct tactical purpose.",
+          "Introduce a support hangar that deploys a limited number of repair or combat drones. Keep these separate from existing mining haulers in role and capacity, and make losses recoverable through production.",
+          "Allow the player to assign simple support orders (follow, defend selected location, return), not full RTS micromanagement. Reuse current target and movement helpers with bounded updates.",
+          "Balance equipment and support costs against fortress investment, avoid compulsory player combat upgrades, and test switching weapons, cooldowns, destroyed drones and campaign resets."
+        ]
+      },
+      {
+        "title": "Phase 7 — Advanced research & monumental defenses",
+        "items": [
+          "Grow Engineering, Ballistics and Quantum Grid into a compact branching research tree with optional industry, defense, energy and combat-unit paths. Preserve the original eight research IDs and effects.",
+          "Add later projects such as advanced metallurgy, distributed power control, automated logistics and shield harmonics, each unlocking specific equipment or bounded modifiers rather than stacking unlimited global damage bonuses.",
+          "Introduce two expensive multi-stage late-game projects: a Bastion Shield Nexus that protects a local district and an orbital defense uplink that grants a limited commander strike. Use alloy plates, energy cells or components only if Phase 3 exists; otherwise provide costs in existing resources.",
+          "Build projects through shared stage definitions with clear resource reservations, power requirements, construction progress and cancellation/refund rules. Do not consume inputs twice on interruption or reload.",
+          "Give each project meaningful vulnerabilities and upkeep, with cooldowns or localized effects rather than permanent invulnerability. Make them optional tools for long endless runs and later missions.",
+          "Test unlock prerequisites, resource accounting, destruction and rebuilding, UI accessibility and compatibility with all original campaign levels."
+        ]
+      },
+      {
+        "title": "Phase 8 — Expanded campaign, bosses & long-term challenge",
+        "items": [
+          "Preserve the original six campaign missions and add a second six-mission operation: Broken Relay, Crystal Frontier, Siege District, Blackout, Broodfall and Last Bastion. Use authored seeds, briefings, resource constraints and distinct objectives rather than merely higher enemy health.",
+          "Support scenario objectives through reusable definitions: protect an outpost for several waves, repair a dormant installation, survive a scheduled power disruption, or defend multiple marked facilities in addition to the CPU Core.",
+          "Add three distinct late bosses alongside Leviathan: a shielded siege organism with vulnerable phases, an airborne carrier with limited escorts and a burrowing colossus that telegraphs emerging threats. Every boss should offer readable warning effects and multiple viable defense strategies.",
+          "Introduce optional endless challenge modifiers and difficulty presets such as scarce deposits, accelerated raids or reduced starting power, with separate best records so the existing endless record is preserved.",
+          "Add a post-run report with waves cleared, resources mined, most effective towers, damage sustained and destroyed structures. Consider optional between-wave checkpoints using versioned save data without modifying existing campaign unlock or best-wave keys.",
+          "Extend the Codex and campaign selection through the shared catalogues, document how to author new scenarios, and test old progress migration, restart, victory, defeat, offline export, performance and both original and expanded campaign paths."
+        ]
+      }
     ]
   },
   {
