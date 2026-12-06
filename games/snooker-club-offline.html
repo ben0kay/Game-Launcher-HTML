@@ -4851,7 +4851,7 @@ function makeHumanEntrant(name, emoji) {
  * Keyed by stable roster ids, so the original eight keep their history.
  * ========================================================================= */
 
-const KEY = "snooker.rivals.v1";
+const RIVALS_STORAGE_KEY = "snooker.rivals.v1";
 const MAX_RECENT = 8;
 
 function blankRec() {
@@ -4867,7 +4867,7 @@ function blankRec() {
 
 function loadRivals() {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(RIVALS_STORAGE_KEY);
     if (!raw) return {};
     const r = JSON.parse(raw);
     return (r && typeof r === "object") ? r : {};
@@ -4875,7 +4875,7 @@ function loadRivals() {
 }
 
 function saveRivals(r) {
-  try { localStorage.setItem(KEY, JSON.stringify(r)); } catch {}
+  try { localStorage.setItem(RIVALS_STORAGE_KEY, JSON.stringify(r)); } catch {}
 }
 
 function getRivalRec(all, id) {
@@ -4923,11 +4923,11 @@ function rivalWinPct(rec) {
  * achievements, lifetime statistics and trophies.
  * Pure logic + localStorage; the host (main.js) owns all DOM, the renderer
  * owns all presentation. Career state never touches match flow — main.js
- * calls recordShot/recordFrame/addEarnings at the existing hook points and
+ * calls recordShot/recordCareerFrame/addEarnings at the existing hook points and
  * toasts whatever unlocks come back.
  * ========================================================================= */
 
-const KEY = "snookerCareerV1";
+const CAREER_STORAGE_KEY = "snookerCareerV1";
 
 /* ---------------- unlockable cues (perks are real, applied in input.js) ----------------
  * grip: fraction of side-spin absorbed at strike (steadier cueing, less swerve)
@@ -5009,7 +5009,7 @@ function getCue(id) { return CUES.find(c => c.id === id) || CUES[0]; }
 function getVenue(id) { return VENUES.find(v => v.id === id) || VENUES[0]; }
 function getAchievement(id) { return ACHIEVEMENTS.find(a => a.id === id); }
 
-function blankStats() {
+function blankCareerStats() {
   return {
     shots: 0, pots: 0, points: 0, fouls: 0,
     framesW: 0, framesL: 0, bestBreak: 0,
@@ -5025,7 +5025,7 @@ function blankCareer(name = "You", emoji = "🙂") {
     name, emoji, earnings: 0,
     cueId: "house", cuesOwned: ["house"],
     venueId: "local", venuesOwned: ["local"],
-    stats: blankStats(),
+    stats: blankCareerStats(),
     achievements: {}, // id -> timestamp
     trophies: [],     // {name, format, date, venue}
     history: [],      // compact event results, newest-first (max 20): {name, format, won, date}
@@ -5034,10 +5034,10 @@ function blankCareer(name = "You", emoji = "🙂") {
 
 function loadCareer() {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(CAREER_STORAGE_KEY);
     if (!raw) return blankCareer();
     const c = Object.assign(blankCareer(), JSON.parse(raw));
-    c.stats = Object.assign(blankStats(), c.stats || {});
+    c.stats = Object.assign(blankCareerStats(), c.stats || {});
     if (!Array.isArray(c.cuesOwned) || !c.cuesOwned.length) c.cuesOwned = ["house"];
     if (!Array.isArray(c.restsOwned) || !c.restsOwned.length) c.restsOwned = ["standard"];
     if (!Array.isArray(c.chalksOwned) || !c.chalksOwned.length) c.chalksOwned = ["standard"];
@@ -5053,7 +5053,7 @@ function loadCareer() {
 }
 
 function saveCareer(c) {
-  try { localStorage.setItem(KEY, JSON.stringify(c)); } catch { /* private mode */ }
+  try { localStorage.setItem(CAREER_STORAGE_KEY, JSON.stringify(c)); } catch { /* private mode */ }
 }
 
 /** Equipped cue perks (multipliers the shot path applies). */
@@ -5108,7 +5108,7 @@ function recordShot(c, { pots = 0, points = 0, foul = false, breakNow = 0 } = {}
  * After a frame ends. `youWon`: the profile player won; `foulsByYou`: your
  * fouls this frame; `venueId`: where it was played; `mode`: tourney|vsai|local.
  */
-function recordFrame(c, { youWon, breakBest = 0, foulsByYou = 0, venueId = null, mode = "local", opponentId = null } = {}) {
+function recordCareerFrame(c, { youWon, breakBest = 0, foulsByYou = 0, venueId = null, mode = "local", opponentId = null } = {}) {
   const s = c.stats;
   if (venueId) s.venuesPlayed[venueId] = (s.venuesPlayed[venueId] || 0) + 1;
   if (breakBest > s.bestBreak) s.bestBreak = breakBest;
@@ -5922,7 +5922,7 @@ function getSeasonDef(id) {
 
 /* ---------------- season state ---------------- */
 
-function blankStats() {
+function blankSeasonStats() {
   return {
     points: 0, earnings: 0, titles: 0, runnerUp: 0,
     bestBreak: 0, framesW: 0, framesL: 0,
@@ -5945,7 +5945,7 @@ function blankSeason(seasonNo = 1) {
       points: 0,
       prizeApplied: false,
     })),
-    stats: blankStats(),
+    stats: blankSeasonStats(),
     rankHistory: [], // {eventId, elo, when}
     milestones: [],  // milestone labels hit
   };
@@ -5975,7 +5975,7 @@ function ensureSeasonShape(s) {
       };
     });
   }
-  s.stats = Object.assign(blankStats(), s.stats || {});
+  s.stats = Object.assign(blankSeasonStats(), s.stats || {});
   if (!Array.isArray(s.rankHistory)) s.rankHistory = [];
   if (!Array.isArray(s.milestones)) s.milestones = [];
   return s;
