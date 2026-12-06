@@ -39,7 +39,7 @@ Follow the complete [game-integration standard in AGENTS.md](AGENTS.md). Every n
 
 ## Arcade browsing and game information
 
-- Cinematic generated or owner-approved key art is the default cover standard (see AGENTS.md). Store optimized local WebP assets in `assets/covers/<game-id>.webp` and register the `cover` field. Sixteen games use cinematic artwork with SVG fallbacks; Galactic Foundry currently uses a dedicated SVG cover.
+- Cinematic generated or owner-approved key art is the default cover standard (see AGENTS.md). Store optimized local WebP assets in `assets/covers/<game-id>.webp` and register the `cover` field. The arcade’s seventeen games use cinematic artwork with SVG fallbacks.
 
 - Sort by catalogue order, title, update date or last played. Compact view and sorting preferences are stored locally in the browser.
 - The last-played date records launches through the arcade (including embedded play), not verified gameplay duration or direct visits outside the launcher.
@@ -92,7 +92,7 @@ Create a standalone page (or a dedicated subfolder for a larger application), th
 
 No browser smoke test performed. Uploaded gameplay was retained; repairs concern export markup, script parsing and local storage identifier collisions only.
 
-- Galactic Foundry: standalone HTML export registered with grouped Info, a 24-phase expansion roadmap (Phases 2–25; Phase 1 is implemented) and the supplied Perchance URL. Source inspected; browser play and offline behavior untested. Dedicated SVG cover used pending cinematic artwork. The export's Download Offline Copy action references a Perchance-relative path that may not resolve on GitHub Pages.
+- Galactic Foundry: standalone HTML export registered with grouped Info, a 24-phase expansion roadmap (Phases 2–25; Phase 1 is implemented) and the supplied Perchance URL. Source inspected; browser play and offline behavior untested. Cinematic WebP cover added with the original SVG retained as a fallback. The export's Download Offline Copy action references a Perchance-relative path that may not resolve on GitHub Pages.
 
 ## Verification
 
