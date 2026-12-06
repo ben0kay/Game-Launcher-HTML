@@ -546,7 +546,81 @@ const GAMES = [
         ]
       }
     ],
-    "cover": "assets/covers/fractured-horizons.webp"
+    "cover": "assets/covers/fractured-horizons.webp",
+    "ideas": [
+      {
+        "title": "Phase 1 — Expedition tools & exploration rewards",
+        "items": [
+          "Expand the existing minimap and world map with player-placed waypoints, discovered landmarks, a distance indicator and a toggleable compass. Save markers per world; never reveal undiscovered terrain automatically.",
+          "Add a craftable survey scanner that briefly detects nearby rare deposits, wreckage and creature nests, using a modest energy-cell cost or cooldown. Reuse the existing item, recipe and prop catalogues.",
+          "Introduce several small seeded points of interest: crashed survey drones, abandoned field camps, sealed supply pods and ancient observation pillars. Give each distinct visuals and modest themed loot using existing resources.",
+          "Add an exploration journal for discovered landmarks and first-time resource finds, linked to the existing Codex. Keep it optional and prevent duplicate discovery rewards when chunks unload or profiles reload."
+        ]
+      },
+      {
+        "title": "Phase 2 — Outpost construction & quality of life",
+        "items": [
+          "Extend BUILDINGS with reinforced gates, windows, walkable paths, a field bed, larger cargo lockers, decorative habitat pieces and a repair station. Reuse existing placement, rotation, collision and building art conventions.",
+          "Add a repair interaction that consumes appropriate existing materials, a clear damaged-building indicator and a safe dismantle preview with balanced partial refunds. Preserve all existing structures and their inventories.",
+          "Improve construction with a repeat-placement option for walls and deck plates, a placement cost preview and clearly indicated blocked tiles. Maintain keyboard and touch controls.",
+          "Give storage crates optional names, add a nearby-storage ingredient view and allow crafting from nearby containers only when explicitly enabled. Handle ingredient deductions atomically and keep full inventories from losing items."
+        ]
+      },
+      {
+        "title": "Phase 3 — Alien weather & hazardous expeditions",
+        "items": [
+          "Add a lightweight seeded weather catalogue: ordinary rain, electrical storms, ashfall and luminous spore fog. Use biome-appropriate chances, short durations and restrained cached visual effects.",
+          "Introduce localized volcanic heat vents, spore pockets and electrical crystal fields with readable warning effects and modest exposure penalties. Keep the crash basin and normal early-game routes safe.",
+          "Add a few craftable protective suit modules and consumables that reduce specific environmental effects, using existing sulfur, glass, moss and crystal resources. Make protection optional for ordinary exploration.",
+          "Show current conditions and hazards through the existing HUD and Codex; persist weather state where necessary and offer a reduced-effects setting. Do not add excessive survival meters or make weather an unavoidable death spiral."
+        ]
+      },
+      {
+        "title": "Phase 4 — Wildlife ecology & field research",
+        "items": [
+          "Extend the existing creature catalogue with a small set of distinct alien animals, such as a burrowing scavenger, a marsh grazer, a crystal-shelled herbivore and a nocturnal pack hunter. Reuse the existing spawn, combat, loot and sprite systems.",
+          "Give selected existing dinosaurs and alien creatures simple behaviors such as grazing, fleeing, defending nests or following nearby herd members. Use capped local checks instead of simulating wildlife across the whole map.",
+          "Introduce a small research station and optional field observations: identify species, collect samples and complete Codex entries for practical recipe unlocks. Use existing creature drops and relic fragments rather than many new currencies.",
+          "Add a limited wildlife feeding and taming foundation for one peaceful species, with a simple follow/stay command and persistent identity. Keep it optional, prevent unlimited companion stacking and avoid changing existing hostile or boss encounters."
+        ]
+      },
+      {
+        "title": "Phase 5 — Energy & small-scale automation",
+        "items": [
+          "Introduce optional solar collectors, crystal generators and battery banks with simple radius-based power coverage. Existing lamps, farms, furnaces and cell-fed turrets must keep their original behavior without a grid.",
+          "Add powered variants such as an automated greenhouse, ore processor and improved sentry. Use existing materials, timed production queues and clearly displayed input/output rates.",
+          "Add a small resource extractor that works only on valid nearby deposits, respects resource availability and stores limited output. Avoid unlimited free material production or replacing manual harvesting completely.",
+          "Use one reusable machine definition and production system, update distant machines with coarse bounded timers, persist queues and buffers, and prevent duplicate output on reload. Keep the interface compact and make power generation optional."
+        ]
+      },
+      {
+        "title": "Phase 6 — Ancient complexes & underground expeditions",
+        "items": [
+          "Add a reusable entrance and small instanced-area system for Old Ones' ruins, abandoned research bunkers and crystal caverns. Start with three distinct layouts and reuse isometric controls, combat and art.",
+          "Populate these locations with themed salvage, locked rooms, environmental puzzles, existing robotic enemies and a few new guardian variants. Include guaranteed exits and clearly signposted difficulty.",
+          "Use a shared encounter and loot catalogue to add optional miniboss objectives and unique sidegrade rewards, such as an energy shield module or precision pulse weapon. Keep existing roaming bosses and their recipes relevant.",
+          "Persist cleared rooms, opened caches and entrance locations; support saving or safely returning to the surface from an instance. Place new entrances in unexplored areas or use safe migration rules for established worlds."
+        ]
+      },
+      {
+        "title": "Phase 7 — Mobility & remote outposts",
+        "items": [
+          "Add a craftable light survey rover as an optional midgame upgrade, with faster travel over open ground, modest cargo capacity and energy-cell consumption. Use a reusable mount/vehicle definition and clear enter/exit controls.",
+          "Keep cliffs, solid props and water blocked where appropriate; allow ordinary walking and combat to work exactly as before. Use simple vehicle collision and avoid adding complex driving physics.",
+          "Add buildable relay stations and an optional fast-travel link between discovered, activated outposts. Require a meaningful material investment and disallow travel during combat or the beacon defense.",
+          "Save rover position, cargo, fuel and relay activation per world. Prevent stranded players, inventory duplication and movement through blocked terrain; keep distant outposts inexpensive to simulate."
+        ]
+      },
+      {
+        "title": "Phase 8 — After the distress signal",
+        "items": [
+          "Preserve the original 60-second beacon defense and rescue victory, then offer an optional continuation chapter in the existing sandbox: the Meridian signal reveals other wrecks and an ancient planetary network.",
+          "Add a reusable mission catalogue with optional salvage recovery, signal triangulation, specimen collection and remote outpost defense objectives. Introduce a small chain of authored missions with clear goals and existing-resource rewards.",
+          "Add a few late-game sidegrade recipes and an optional repeatable defense contract with escalating but capped difficulty, using the current turret, enemy and beacon defense foundations.",
+          "Conclude with an optional expedition to a major Old Ones' facility, using the instance foundation if available or a surface landmark otherwise. Preserve all completed rescue flags, free exploration and world profiles; avoid requiring a new world or resetting progress."
+        ]
+      }
+    ]
   },
   {
     "id": "stellar-forge",
