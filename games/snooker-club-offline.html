@@ -281,6 +281,8 @@
   /* menu buttons must respond instantly, even before the game module loads */
   button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .menu-item{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  #tableCanvas.aim-locked{box-shadow:inset 0 0 60px rgba(0,0,0,.55), 0 2px 0 rgba(0,0,0,.6), 0 0 0 2px rgba(232,195,58,.65), 0 0 26px rgba(232,195,58,.35);cursor:default}
+  #lockBtn.locked{border-color:var(--neon-hi);box-shadow:0 0 16px rgba(226,164,90,.5), inset 0 1px 0 rgba(235,205,150,.14)}
   .modal{overscroll-behavior:contain}
   .menu-list{max-width:470px;margin:8px auto 0;display:flex;flex-direction:column;gap:10px}
   .menu-item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;
@@ -586,7 +588,10 @@
         <span style="font-size:13px">Power <b id="powerLabel">55%</b></span>
         <input type="range" id="powerRange" min="5" max="100" value="55">
         <div class="meter"><div id="powerFill" style="width: 55%;"></div></div>
-        <button class="btn primary" id="shootBtn">⏵ Shoot (Space)</button>
+        <button class="btn primary" id="shootBtn">⏵ Shoot</button>
+        <button class="btn" id="lockBtn" title="Freeze the aim (left-click the table does the same). Unlock to re-aim.">🔒 Lock aim</button>
+        <button class="btn" id="aimLeftBtn" title="Nudge aim left (same as ←)">◀</button>
+        <button class="btn" id="aimRightBtn" title="Nudge aim right (same as →)">▶</button>
       </div>
       <div class="spinbox" id="spinBox" title="Cue-tip strike point: drag the dot. Up = follow, down = draw/screw, sides = swerve.">
         <div id="spinBall"><div id="spinCrossH"></div><div id="spinCrossV"></div><div id="spinDot" style="left: 50%; top: 50%;"></div></div>
@@ -612,7 +617,7 @@
       </div>
     </div>
     <div id="statusLine">Welcome to Snooker — Red to play.</div>
-    <div id="cueHint">Aim with mouse · wheel = power · ←/→ nudge · F = fine aim · spin via cue-tip dot · Space / Shoot.</div>
+    <div id="cueHint">Move to aim · click table (or Lock) to freeze · wheel = power · ◀ ▶ / ←/→ nudge · F = fine aim · spin via cue-tip dot · Shoot / Space.</div>
 
     <div class="lower">
       <div class="hist">
@@ -700,7 +705,7 @@
         <tr><td>⚫ Black</td><td><b>7</b></td><td></td><td></td></tr>
       </tbody></table>
       <p><b>Fouls</b> (wrong first contact, potting the wrong ball, no contact, potting the cue ball) award <b>4–7 points to your opponent</b> — the value of the highest ball involved, minimum 4 — and end your turn. Potting the cue ball gives <b>ball in hand in the D</b>.</p>
-      <p><b>Controls.</b> Move the mouse to aim · mouse-wheel (or slider) sets power · drag orbits the camera, Shift+wheel zooms · <b>Space</b> or <b>Shoot</b> strikes · switch Top/Orbit any time (Top is a locked overhead preset). Glowing balls are your legal targets.</p>
+      <p><b>Controls.</b> Move the mouse to aim · <b>left-click the table (or Lock aim) to freeze the cue</b> — then <b>Shoot</b> with the mouse (Space works too) · <b>Unlock</b> (button, right-click, L or Esc) to adjust again · mouse-wheel sets power, drag orbits the 3D camera, Shift+wheel zooms · switch Top/Orbit any time (Top is a locked overhead preset). Glowing balls are your legal targets.</p>
       <p><b>Spin.</b> The cue-tip dot sets strike point: <b>up = follow-through, down = draw/screw-back, sides = swerve</b> (curves the cue ball and throws it off cushions). The aim line bends to preview swerve.</p>
       <p><b>Fine aim.</b> Press <b>F</b> (or the button) for damped precision aiming; <b>←/→</b> nudge the aim, <b>Shift</b> makes nudges and power steps coarser/finer.</p>
       <p><b>Practice.</b> Solo drills from the main menu — the original six, a 14-lesson academy (thin cuts to full clearances) with bronze/silver/gold stars, seeded daily/weekly challenges and a scenario editor for your own layouts — with attempt tracking, spin demos and gold position zones.</p>
@@ -3115,15 +3120,27 @@ class Renderer {
       const r = T.ballR * o.s;
       const isT = frame.targetIds && frame.targetIds.has(o.b.uid);
       if (isT) {
+        // soft shine behind legal targets — no ring outline
         ctx.save();
-        ctx.shadowColor = "rgba(255,215,120,.9)"; ctx.shadowBlur = 10;
-        ctx.fillStyle = "rgba(255,226,140,.32)";
-        ctx.beginPath(); ctx.arc(o.sx, o.sy, r + 3, 0, 7); ctx.fill();
+        const glowR = r * 2.1;
+        const grad = ctx.createRadialGradient(o.sx, o.sy, r * 0.5, o.sx, o.sy, glowR);
+        grad.addColorStop(0, "rgba(255,226,150,.30)");
+        grad.addColorStop(0.55, "rgba(255,220,140,.12)");
+        grad.addColorStop(1, "rgba(255,220,140,0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(o.sx, o.sy, glowR, 0, 7); ctx.fill();
         ctx.restore();
-        ctx.strokeStyle = "rgba(255,230,150,.9)"; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.arc(o.sx, o.sy, r + 3, 0, 7); ctx.stroke();
       }
       paintBall(ctx, o.sx, o.sy, r, o.b.color, o.b.isCue, this._bounce, this.rollOf(o.b), lampAngFor(o.sx, o.sy), o.b.num, o.b.stripe);
+      if (isT) {
+        // specular glint on the ball itself — the "shine", no outline circle
+        ctx.save();
+        ctx.strokeStyle = "rgba(255,252,240,.60)";
+        ctx.lineWidth = Math.max(1, r * 0.13);
+        ctx.lineCap = "round";
+        ctx.beginPath(); ctx.arc(o.sx, o.sy, r * 0.58, Math.PI * 1.02, Math.PI * 1.42); ctx.stroke();
+        ctx.restore();
+      }
       const sp = Math.hypot(o.b.vx || 0, o.b.vz || 0);
       if (sp > 20) { // pace streak in screen space
         const prev = this._prevScr.get(o.b);
@@ -3152,17 +3169,7 @@ class Renderer {
       paintBall(ctx, fall.sx, fall.sy, r, a.color, a.isCue, this._bounce, k * 5, lampAngFor(fall.sx, fall.sy), a.num, a.stripe);
       ctx.restore();
     }
-    // final-black target ring (was 2D-only; now drawn in the one pipeline)
-    if (frame.targetRing) {
-      const b = frame.targetRing;
-      const q = P(b.x, T.ballR, b.z);
-      const r = T.ballR * q.s + 3;
-      ctx.save();
-      ctx.shadowColor = "rgba(255,210,120,.8)"; ctx.shadowBlur = 8;
-      ctx.strokeStyle = "rgba(255,236,160,.95)"; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(q.sx, q.sy, r, 0, 7); ctx.stroke();
-      ctx.restore();
-    }
+    // (removed: final-black target ring — the soft target shine above already marks it)
 
     if (frame.cue) this.drawCue3D(frame, P, yTop);
 
@@ -3334,11 +3341,30 @@ class InputController {
     this.ballInHand = false;        // placement mode
     this.freePlacement = false;     // 8-ball: ball in hand anywhere (not just the D)
     this.placePos = null;
+    this.aimLocked = false;         // click-to-lock: frozen aim for mouse-only shooting
+    this._lockSuppress = false;     // set while the scenario editor is tap-placing
+    this._editorPlacing = false;    // set by main.js during editor tap-place
+    this.onLockChange = null;       // (locked) => void, wired by main.js for HUD
     this.onShoot = null;            // (dirX, dirZ, power) => void
     this.onCamera = null;           // () => void (camera changed)
     this._drag = null;
     this._moved = 0;
     this.bind();
+  }
+
+  lockAim() {
+    if (this.aimLocked || this.ballInHand) return;
+    this.aimLocked = true;
+    if (this.onLockChange) { try { this.onLockChange(true); } catch {} }
+  }
+  unlockAim() {
+    if (!this.aimLocked) return;
+    this.aimLocked = false;
+    if (this.onLockChange) { try { this.onLockChange(false); } catch {} }
+  }
+  toggleAimLock() {
+    if (this.aimLocked) this.unlockAim();
+    else this.lockAim();
   }
 
   setAim(x, z) {
@@ -3368,12 +3394,20 @@ class InputController {
         }
         return;
       }
+      if (this.aimLocked) return; // frozen: Unlock (button / right-click / Esc / L) to re-aim
       this.aimFromScreen(e.clientX, e.clientY);
     });
     cv.addEventListener("pointerup", e => {
       const wasDrag = this._moved > 6;
+      const btn = e.button;
       this._drag = null;
-      if (!wasDrag && this.ballInHand) this.aimFromScreen(e.clientX, e.clientY, true);
+      if (!wasDrag && this.ballInHand) { this.aimFromScreen(e.clientX, e.clientY, true); return; }
+      if (btn === 2) { this.unlockAim(); return; } // right-click always unlocks
+      if (wasDrag || this._lockSuppress || this._editorPlacing) return;
+      if (this.ballInHand || !this.canShoot) return;
+      if (this.aimLocked) return; // already locked: use Unlock to re-aim (no accidental moves)
+      try { if (!this.engine.allStopped()) return; } catch {}
+      this.lockAim();
     });
     cv.addEventListener("wheel", e => {
       e.preventDefault();
@@ -3402,6 +3436,8 @@ class InputController {
         this.tryShoot(); return;
       }
       if ((e.key === "f" || e.key === "F") && !e.repeat) { this.fineAim = !this.fineAim; return; }
+      if (e.code === "Escape" && !e.repeat) { this.unlockAim(); return; }
+      if ((e.key === "l" || e.key === "L") && !e.repeat) { this.toggleAimLock(); return; }
       if (e.code === "ArrowUp") {
         e.preventDefault();
         this.power = clamp(this.power + (e.shiftKey ? 0.01 : 0.03), 0.05, 1); this.syncSlider();
@@ -3433,6 +3469,7 @@ class InputController {
 
   /** Convert a screen point to table plane, then aim / place. */
   aimFromScreen(clientX, clientY, isClick = false) {
+    if (this.aimLocked && !this.ballInHand && !isClick) return; // frozen aim
     const cue = this.cueBall();
     const r = this.cv.getBoundingClientRect();
     const sx = clientX - r.left, sy = clientY - r.top;
@@ -3534,6 +3571,7 @@ class InputController {
     }
     this.engine.strike(cue, this.aimX, this.aimZ, power, spin);
     this.renderer.cueStrike = 1; // trigger cue animation
+    this.unlockAim(); // next visit starts unlocked — lock each shot deliberately
     if (this.onShoot) this.onShoot(this.aimX, this.aimZ, this.power, { ...this.spin });
     return true;
   }
@@ -7195,6 +7233,9 @@ class UIManager {
     A("saveSettingsBtn", () => this.saveSettings());
     A("resetSettingsBtn", () => this.act("reset-settings"));
     A("shootBtn", () => this.act("shoot"));
+    A("lockBtn", () => this.act("toggle-lock"));
+    A("aimLeftBtn", () => this.act("nudge", { d: -1 }));
+    A("aimRightBtn", () => this.act("nudge", { d: 1 }));
     A("camToggleBtn", () => this.act("toggle-camera"));
     A("rotLeftBtn", () => this.act("rot", { d: -0.25 }));
     A("rotRightBtn", () => this.act("rot", { d: 0.25 }));
@@ -7293,6 +7334,17 @@ class UIManager {
   setFineAim(on) {
     const b = this.el.fineAimBtn;
     if (b) { b.textContent = on ? "🎯 Fine aim: ON" : "🎯 Fine aim: off"; b.classList.toggle("gold", !!on); }
+  }
+  setAimLocked(locked) {
+    const b = document.getElementById("lockBtn");
+    if (b) {
+      b.textContent = locked ? "🔓 Unlock" : "🔒 Lock aim";
+      b.classList.toggle("locked", !!locked);
+      b.classList.toggle("gold", !!locked);
+    }
+    const cv = document.getElementById("tableCanvas");
+    if (cv) cv.classList.toggle("aim-locked", !!locked);
+    this._lastLock = locked;
   }
 
   /* ---- practice scenario picker ---- */
@@ -7409,12 +7461,14 @@ class UIManager {
     document.getElementById("camToggleBtn").textContent = st.camMode === "2d" ? "⇄ Orbit view" : "⇄ Top view";
     const shoot = document.getElementById("shootBtn");
     shoot.disabled = !st.canShoot;
-    shoot.textContent = st.ballsMoving ? "Balls moving…" : (st.ballInHand ? "Place ball first" : "⏵ Shoot (Space)");
+    shoot.textContent = st.ballsMoving ? "Balls moving…" : (st.ballInHand ? "Place ball first" : (st.aimLocked ? "⏵ Shoot ✓" : "⏵ Shoot"));
+    if (st.aimLocked !== this._lastLock) this.setAimLocked(!!st.aimLocked);
     document.getElementById("placeBar").hidden = !st.ballInHand;
     document.getElementById("shootBar").hidden = !!st.ballInHand;
     const hint = this.el.cueHint;
     if (st.ballInHand) hint.textContent = "Placement mode — click in the D. Drag orbits the 3D camera · Shift+wheel zooms.";
-    else hint.textContent = "Aim with mouse · wheel = power · ←/→ nudge · F = fine aim · spin via cue-tip dot · Space / Shoot.";
+    else if (st.aimLocked) hint.textContent = "Locked ✓ — click Shoot (or Space). Unlock / right-click / Esc / L to re-aim. ◀ ▶ nudge · drag orbits · wheel = power.";
+    else hint.textContent = "Move to aim · click table (or Lock) to freeze · wheel = power · ◀ ▶ / ←/→ nudge · F = fine aim · spin via cue-tip dot · Shoot / Space.";
   }
 
   renderHistory(list) {
@@ -8233,6 +8287,7 @@ function hideLayoutEditor() {
   const m = document.getElementById("layoutModal");
   if (m) m.hidden = true;
   editorArmed = null;
+  try { input._editorPlacing = false; } catch {}
 }
 function blankDraft() {
   return {
@@ -8751,6 +8806,7 @@ function newFrame() {
   }
   input.ballInHand = false; input.placePos = null;
   input.freePlacement = false;
+  try { input.unlockAim(); } catch {}
   input.setAim(1, 0.055);
   input.power = 0.55; input.syncSlider();
   if (isEightGame()) {
@@ -9603,6 +9659,7 @@ function onUIAction(name, p) {
     }
     ai.active = false; ai.token++; ai.pending = false; ai.statusText = null;
     input.canShoot = true;
+    try { input.unlockAim(); } catch {}
     if (practice) exitPractice(); ui.showMenu(); renderAIMenu(); updateTourneyPreview(); updateCareerPreview();
     applyVenue(career.venueId, 0);
   }
@@ -9614,6 +9671,28 @@ function onUIAction(name, p) {
     if (match.ballInHand || input.ballInHand) { ui.toast(isEightGame() ? "Ball in hand — click anywhere to place the cue ball." : "Ball in hand — click inside the D to place the cue ball."); return; }
     if (!engine.allStopped()) { ui.toast("Wait for the balls to stop rolling."); return; }
     if (!input.tryShoot()) ui.toast("No shot from here — place the cue ball first.");
+  }
+  else if (name === "toggle-lock") {
+    if (replayPl.playing) { return; }
+    if (match.frameOver) return;
+    if (match.ballInHand || input.ballInHand) { ui.toast("Place the cue ball first."); return; }
+    if (!engine.allStopped() || shotInProgress) { ui.toast("Wait for the balls to stop rolling."); return; }
+    if (isAITurn()) { ui.toast("Hold on — the opponent is at the table."); return; }
+    input.toggleAimLock();
+    ui.setAimLocked(input.aimLocked);
+    if (input.aimLocked) {
+      statusMsg = "Locked — Shoot when ready, or Unlock to re-aim.";
+      ui.toast("🔒 Aim locked — Shoot when ready.", 1600);
+    } else {
+      ui.toast("🔓 Unlocked — move to re-aim.", 1600);
+    }
+  }
+  else if (name === "nudge") {
+    if (replayPl.playing || match.frameOver) return;
+    if (match.ballInHand || input.ballInHand) return;
+    const s = (p && p.d < 0 ? 1 : -1) * 0.0012; // matches ←/→ keys; works locked or not
+    const a = Math.atan2(input.aimZ, input.aimX) + s;
+    input.setAim(Math.cos(a), Math.sin(a));
   }
   else if (name === "place") {
     if (replayPl.playing) { replayExit(); return; }
@@ -9723,6 +9802,8 @@ function onUIAction(name, p) {
   }
 }
 const ui = new UIManager(settings, onUIAction);
+input.onLockChange = (locked) => { try { ui.setAimLocked(locked); } catch {} };
+try { ui.setAimLocked(false); } catch {}
 document.getElementById("aiPlayBtn")?.addEventListener("click", () => onUIAction("play-ai"));
 document.getElementById("tourneyBtn")?.addEventListener("click", () => openTourney(tourney.current ? "event" : "setup"));
 document.getElementById("tourneyResumeBtn")?.addEventListener("click", () => openTourney("event"));
@@ -10438,6 +10519,7 @@ document.getElementById("edTapPlaceBtn")?.addEventListener("click", () => {
     type = nid;
   }
   editorArmed = type;
+  try { input._editorPlacing = true; } catch {}
   hideLayoutEditor();
   ui.showGame(); renderer.resize();
   try { practiceApi.buildCustom(editorDraft.balls); practiceApi.snapshot(); } catch {}
@@ -10461,6 +10543,7 @@ canvas.addEventListener("pointerup", e => {
     renderEditorBalls();
     ui.toast(editorArmed + " placed at (" + x + ", " + z + ").", 2200);
     editorArmed = null;
+    try { input._editorPlacing = false; } catch {}
   } catch (err) { console.warn("[editor] tap-place failed", err); }
 });
 setInterval(() => {
@@ -10521,14 +10604,6 @@ setInterval(() => {
   };
 
 /* ---------------- frame data for renderer ---------------- */
-function targetBallForRing() {
-  if (isEightGame()) return null;
-  if (rules.phase === "sequence") {
-    const want = rules.SEQ[rules.seqIndex];
-    return activeColours().find(b => (b.baseId || b.id) === want) || null;
-  }
-  return null;
-}
 function buildViewFrame() {
   const rolling = !engine.allStopped();
   const cue = cueBall();
@@ -10545,7 +10620,6 @@ function buildViewFrame() {
   return {
     bodies: engine.bodies,
     targetIds: targetIds(),
-    targetRing: targetBallForRing(),
     guide,
     cue: showCue ? { bx: cue.x, bz: cue.z, dx: input.aimX, dz: input.aimZ, pull: renderer.cuePull, strike: renderer.cueStrike } : null,
     placeGhost: match.ballInHand && input.placePos ? input.placePos : null,
@@ -10620,6 +10694,7 @@ function loop(now) {
       power: input.power,
       thinking: ai.statusText,
       p1ava: avatarForSide(0), p2ava: avatarForSide(1),
+      aimLocked: input.aimLocked,
     });
     // spin + fine-aim widget sync (F key can toggle outside button clicks)
     ui.setSpin(input.spin.x, input.spin.y, input.spinName());
