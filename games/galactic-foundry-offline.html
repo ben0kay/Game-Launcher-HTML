@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Galactic Foundry — idle space mining game. Playable fully offline.">
+<title>Galactic Foundry — offline</title>
+<style>
+/* Galactic Foundry — styles. Portrait-mobile-first, premium idle-game look. */
+:root {
+  --bg: #050914;
+  --panel: #101c44;
+  --panel2: #0c1533;
+  --card: #1a2960;
+  --card2: #22337a;
+  --cyan: #35e0ff;
+  --cyan-dim: #1e9fc4;
+  --gold: #ffd94d;
+  --txt: #e8f4ff;
+  --mut: #8fa0c8;
+  --danger: #ff5c7a;
+  --r: 16px;
+  --nav-h: 64px;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--txt);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  overflow: hidden; text-align: left;
+  user-select: none; -webkit-user-select: none;
+}
+#app { position: relative; width: 100%; height: 100vh; height: 100dvh; min-height: 600px; overflow: hidden; }
+/* galaxy */
+#galaxy-wrap { position: absolute; inset: 0; }
+#galaxy { width: 100%; height: 100%; display: block; }
+/* HUD top-left */
+#hud {
+  position: absolute; top: max(10px, env(safe-area-inset-top)); left: 10px;
+  background: linear-gradient(180deg, rgba(16,28,68,.92), rgba(10,18,46,.88));
+  border: 1px solid rgba(53,224,255,.35); border-radius: 14px;
+  padding: 8px 12px; min-width: 132px; cursor: pointer;
+  box-shadow: 0 0 18px rgba(53,224,255,.18), inset 0 0 24px rgba(53,224,255,.06);
+  backdrop-filter: blur(6px); z-index: 5; line-height: 1.25;
+}
+#hud .h-cash { font-weight: 800; font-size: 17px; color: #fff; text-shadow: 0 0 12px rgba(53,224,255,.6); }
+#hud .h-sub { font-size: 12px; color: var(--mut); display: flex; gap: 8px; }
+#hud .h-sub b { color: var(--gold); }
+/* right rail */
+#rail {
+  position: absolute; right: 8px; top: 84px; display: flex; flex-direction: column; gap: 10px; z-index: 5;
+}
+#rail button {
+  width: 40px; height: 40px; border-radius: 12px; border: 1px solid rgba(53,224,255,.35);
+  background: linear-gradient(180deg, rgba(26,41,96,.95), rgba(12,21,51,.95)); color: var(--cyan);
+  font-size: 18px; cursor: pointer; box-shadow: 0 0 12px rgba(53,224,255,.15);
+}
+#rail button:active { transform: scale(.94); }
+/* bottom nav */
+#bottom-nav {
+  position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  display: flex; background: rgba(5,9,20,.92); border-top: 1px solid rgba(53,224,255,.25);
+  backdrop-filter: blur(10px); z-index: 8;
+}
+.nav-btn {
+  flex: 1; background: none; border: none; color: #6d7ea8; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-size: 9.5px; font-weight: 600; letter-spacing: .02em;
+}
+.nav-btn .nav-ic { width: 24px; height: 24px; display: block; }
+.nav-btn .nav-ic svg { width: 100%; height: 100%; }
+.nav-btn.on { color: var(--cyan); text-shadow: 0 0 10px rgba(53,224,255,.7); }
+.nav-btn.on .nav-ic { filter: drop-shadow(0 0 6px rgba(53,224,255,.8)); }
+/* bottom sheet */
+#sheet {
+  position: absolute; left: 0; right: 0; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom));
+  height: 52%; max-height: 52%; z-index: 7;
+  background: linear-gradient(180deg, #16235c 0%, #0d1739 18%, #0a1230 100%);
+  border-top: 2px solid var(--cyan); border-left: 1px solid rgba(53,224,255,.25); border-right: 1px solid rgba(53,224,255,.25);
+  border-radius: 22px 22px 0 0; box-shadow: 0 -8px 40px rgba(53,224,255,.25);
+  display: flex; flex-direction: column; overflow: hidden;
+  transition: transform .25s ease, height .25s ease, max-height .25s ease;
+}
+#sheet.full { height: 86%; max-height: 86%; }
+#sheet.closed { transform: translateY(112%); }
+#sheet-handle { padding: 8px 0 2px; cursor: grab; touch-action: none; text-align: center; }
+#sheet-handle::before { content: ""; display: inline-block; width: 52px; height: 5px; border-radius: 3px; background: rgba(53,224,255,.5); }
+#sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 2px 14px 8px; }
+#sheet-title { font-weight: 800; letter-spacing: .08em; font-size: 15px; }
+#sheet-head .hbtns { display: flex; gap: 8px; }
+#sheet-head .hbtns button {
+  width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(53,224,255,.5);
+  background: rgba(53,224,255,.08); color: var(--cyan); font-size: 15px; cursor: pointer;
+}
+#sheet-body { overflow-y: auto; overscroll-behavior: contain; padding: 0 12px 16px; -webkit-overflow-scrolling: touch; }
+/* rows */
+.subtabs { display: flex; align-items: center; gap: 8px; position: sticky; top: 0; padding: 4px 0 10px; background: linear-gradient(180deg, #141f55, #101a45); z-index: 2; }
+.subtab { flex: 1; border: 1px solid rgba(53,224,255,.3); background: rgba(53,224,255,.06); color: var(--mut); border-radius: 10px; padding: 7px 0; font-weight: 800; font-size: 12px; letter-spacing: .06em; cursor: pointer; }
+.subtab.on { color: #04121a; background: var(--cyan); box-shadow: 0 0 14px rgba(53,224,255,.6); }
+.inc { font-size: 11px; color: var(--gold); font-weight: 700; white-space: nowrap; }
+.rows { display: flex; flex-direction: column; gap: 8px; }
+.rowwrap { background: linear-gradient(180deg, var(--card2), var(--card)); border: 1px solid rgba(53,224,255,.22); border-radius: 14px; overflow: hidden; }
+.row { width: 100%; display: flex; align-items: center; gap: 10px; background: none; border: none; color: var(--txt); padding: 9px 12px; cursor: pointer; text-align: left; }
+.row-name { flex: 1; font-weight: 700; font-size: 14px; }
+.row-qty { color: var(--cyan); font-weight: 800; font-size: 14px; }
+.row-val { color: #fff; font-weight: 700; font-size: 13px; min-width: 62px; text-align: right; }
+.res-ic {
+  width: 34px; height: 34px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 900; color: #081226; flex: none;
+  background: linear-gradient(135deg, var(--b), var(--a));
+  box-shadow: inset 0 2px 4px rgba(255,255,255,.5), inset 0 -3px 6px rgba(0,0,0,.35), 0 0 10px color-mix(in srgb, var(--a) 60%, transparent);
+  text-shadow: 0 1px 0 rgba(255,255,255,.5);
+}
+.shape-crystal { clip-path: polygon(50% 0, 100% 35%, 80% 100%, 20% 100%, 0 35%); border-radius: 0; }
+.shape-shard { clip-path: polygon(20% 0, 100% 20%, 80% 100%, 0 80%); border-radius: 0; }
+/* sell box */
+.sellbox { border-top: 1px solid rgba(53,224,255,.2); padding: 10px 12px 12px; background: rgba(0,0,0,.22); }
+.sell-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 8px; }
+.sell-btns { display: flex; gap: 6px; margin-bottom: 8px; }
+.autosell { display: block; font-size: 12px; color: var(--mut); }
+.autosell input { width: 100%; accent-color: var(--cyan); }
+/* buttons */
+.btn {
+  border: 1px solid rgba(53,224,255,.5); background: rgba(53,224,255,.08); color: var(--txt);
+  border-radius: 12px; padding: 9px 14px; font-weight: 800; font-size: 13px; cursor: pointer;
+}
+.btn.primary { background: linear-gradient(180deg, #3ee6ff, #14a8d6); color: #04121a; border-color: transparent; box-shadow: 0 0 16px rgba(53,224,255,.5); }
+.btn.ghost { background: transparent; }
+.btn.small { padding: 8px 10px; font-size: 11.5px; }
+.btn.tiny { padding: 7px 9px; font-size: 11px; flex: 1; }
+.btn.big { width: 100%; padding: 13px; font-size: 15px; }
+.btn:disabled { opacity: .45; }
+.btn.danger { border-color: var(--danger); color: var(--danger); }
+/* planet */
+.p-head { display: flex; gap: 10px; align-items: center; margin: 2px 0 8px; }
+.p-dot { width: 40px; height: 40px; border-radius: 50%; flex: none; background: radial-gradient(circle at 35% 30%, #fff, var(--c) 45%, #0b1030 100%); box-shadow: 0 0 16px var(--c2, var(--c)); border: 2px solid rgba(53,224,255,.5); }
+.comp { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.chip { font-size: 11px; border: 1px solid rgba(53,224,255,.3); border-radius: 20px; padding: 3px 9px; color: var(--txt); background: rgba(53,224,255,.06); display: inline-flex; gap: 5px; align-items: center; }
+.chip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.storow { display: flex; gap: 8px; margin-bottom: 8px; }
+.sto { flex: 1; background: rgba(0,0,0,.3); border: 1px solid rgba(53,224,255,.2); border-radius: 12px; padding: 7px 4px; text-align: center; }
+.sto span { display: block; font-size: 10px; color: var(--mut); }
+.sto b { font-size: 14px; }
+.sto b.ok { color: #7dff9b; } .sto b.warn { color: var(--gold); }
+.warnbox { background: rgba(255,217,77,.1); border: 1px solid rgba(255,217,77,.4); color: #ffe9a8; border-radius: 10px; padding: 7px 10px; font-size: 12px; margin-bottom: 8px; }
+.buymode { display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--mut); margin-bottom: 8px; }
+.buymode .btn { flex: none; min-width: 52px; }
+.uprow { display: flex; gap: 10px; align-items: center; background: linear-gradient(180deg, var(--card2), var(--card)); border: 1px solid rgba(53,224,255,.22); border-radius: 14px; padding: 9px 10px; margin-bottom: 8px; }
+.uprow.dim { opacity: .75; }
+.up-ic { width: 38px; height: 38px; border-radius: 11px; background: rgba(53,224,255,.1); border: 1px solid rgba(53,224,255,.3); display: flex; align-items: center; justify-content: center; font-size: 19px; flex: none; }
+.up-mid { flex: 1; min-width: 0; }
+.up-mid b { font-size: 13px; }
+.lv { color: var(--cyan); font-size: 11px; }
+.hint { font-size: 11.5px; color: var(--mut); }
+.muted { color: var(--mut); } .small { font-size: 11.5px; } .tiny { font-size: 11px; }
+.cy { color: var(--cyan); }
+/* locked / placeholders */
+.lockedbox { text-align: center; background: rgba(0,0,0,.25); border: 1px dashed rgba(53,224,255,.35); border-radius: 14px; padding: 16px 12px; margin: 8px 0; }
+.lockedbox.big { padding: 22px 14px; }
+.lockbig { font-size: 30px; }
+.pill { display: inline-block; margin-top: 8px; font-size: 10.5px; color: var(--cyan); border: 1px solid rgba(53,224,255,.4); padding: 3px 10px; border-radius: 20px; }
+.pcards { display: flex; gap: 8px; justify-content: center; margin: 10px 0; flex-wrap: wrap; }
+.pcard { background: var(--card); border: 1px solid rgba(53,224,255,.25); border-radius: 10px; padding: 8px 10px; font-size: 11px; min-width: 96px; }
+.pcard b { display: block; font-size: 11.5px; } .pcard span { color: var(--mut); }
+.pcard.dim { opacity: .6; }
+.boostnote { font-size: 11.5px; color: var(--mut); margin-bottom: 8px; }
+.ms-hero { display: flex; gap: 10px; align-items: center; background: linear-gradient(180deg, var(--card2), var(--card)); border: 1px solid rgba(53,224,255,.3); padding: 10px; border-radius: 14px; margin-bottom: 8px; }
+.ms-ic { font-size: 30px; }
+/* main menu */
+#menu {
+  position: absolute; inset: 0; z-index: 15;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  background: radial-gradient(ellipse at 50% 30%, rgba(20,36,100,.55), rgba(4,7,20,.88) 75%);
+  backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+  transition: opacity .3s ease;
+}
+#menu.hidden { opacity: 0; pointer-events: none; }
+.menu-inner { padding: 24px; max-width: 340px; animation: menuin .5s ease both; }
+@keyframes menuin { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.menu-kicker { font-size: 10px; letter-spacing: .28em; color: var(--cyan); font-weight: 700; margin-bottom: 10px; }
+.menu-title {
+  margin: 0 0 8px; font-size: 52px; line-height: .95; font-weight: 900; letter-spacing: .04em;
+  background: linear-gradient(180deg, #fff 10%, #9be9ff 45%, #35e0ff 60%, #1e6fd6 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 22px rgba(53,224,255,.45));
+  animation: titlepulse 3.2s ease-in-out infinite;
+}
+@keyframes titlepulse { 0%,100% { filter: drop-shadow(0 0 18px rgba(53,224,255,.35)); } 50% { filter: drop-shadow(0 0 30px rgba(53,224,255,.6)); } }
+.menu-sub { color: var(--mut); font-size: 13px; margin: 0 0 20px; }
+.menu-btns { display: flex; flex-direction: column; gap: 10px; }
+.menu-btns .btn { width: 100%; padding: 13px; font-size: 14px; }
+.menu-foot { margin-top: 18px; font-size: 11px; color: var(--mut); line-height: 1.7; }
+/* modal + toast */
+#modal-ctn:empty { display: none; }
+.modal-bg { position: absolute; inset: 0; background: rgba(3,6,18,.7); z-index: 20; display: flex; align-items: center; justify-content: center; padding: 18px; }
+.modal { background: linear-gradient(180deg, #182764, #0d1739); border: 1px solid var(--cyan); border-radius: 18px; padding: 18px; max-width: 420px; width: 100%; box-shadow: 0 0 40px rgba(53,224,255,.35); }
+.modal h3 { margin: 0 0 8px; letter-spacing: .06em; }
+.modal .mrow { display: flex; gap: 8px; margin-top: 12px; }
+.statgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0 12px; }
+.statgrid div { background: rgba(0,0,0,.3); border-radius: 10px; padding: 8px; }
+.statgrid span { display: block; font-size: 10px; color: var(--mut); }
+.how { font-size: 13px; line-height: 1.7; padding-left: 18px; }
+#toast-ctn { position: absolute; bottom: calc(var(--nav-h) + 56%); left: 0; right: 0; display: flex; justify-content: center; z-index: 30; pointer-events: none; }
+.toast { background: rgba(8,14,36,.95); border: 1px solid var(--cyan); border-radius: 20px; padding: 8px 16px; font-size: 13px; font-weight: 700; box-shadow: 0 0 20px rgba(53,224,255,.4); }
+/* desktop: center column, galaxy full-bleed */
+@media (min-width: 700px) {
+  #sheet { left: 50%; transform: translateX(-50%); width: 520px; border-radius: 22px; margin-bottom: 8px; }
+  #sheet.closed { transform: translate(-50%, 112%); }
+  #hud { left: calc(50% - 260px); }
+  #rail { right: calc(50% - 300px); }
+  #bottom-nav { justify-content: center; }
+  #bottom-nav .nav-btn { max-width: 110px; }
+}
+html,body{margin:0;background:#050914}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="galaxy-wrap"><canvas id="galaxy"></canvas></div>
+
+  <div id="hud" title="Open resources">
+    <div class="h-cash"><span id="cash-val">$60</span></div>
+    <div class="h-sub"><span>◆ <b id="cred-val">0</b></span><span>◉ <b id="gal-val">$60</b></span></div>
+  </div>
+
+  <div id="rail">
+    <button data-act="menu" aria-label="Main menu"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 11l8-6 8 6v9h-5v-5h-6v5H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+    <button data-act="settings" aria-label="Settings"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 8.5A3.5 3.5 0 1 0 12 15.5 3.5 3.5 0 0 0 12 8.5z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <button data-act="stats" aria-label="Statistics"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <button data-act="help" aria-label="Help"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M9 9c0-1.7 1.3-3 3-3s3 1.3 3 3c0 2-3 2.5-3 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="18" r="1.4" fill="currentColor"/></svg></button>
+  </div>
+
+  <div id="sheet" class="closed">
+    <div id="sheet-handle"></div>
+    <div id="sheet-head">
+      <span id="sheet-title">RESOURCES</span>
+      <span class="hbtns">
+        <button id="sheet-expand" aria-label="Expand">▴</button>
+        <button id="sheet-close" aria-label="Close">✕</button>
+      </span>
+    </div>
+    <div id="sheet-body"></div>
+  </div>
+
+  <nav id="bottom-nav"></nav>
+  <div id="toast-ctn"></div>
+  <div id="modal-ctn"></div>
+
+  <div id="menu">
+    <div class="menu-inner">
+      <div class="menu-kicker">ARK FOUNDRY-1 · DEEP SPACE MINING CO.</div>
+      <h1 class="menu-title">GALACTIC<br>FOUNDRY</h1>
+      <p class="menu-sub">Twelve worlds. One mothership. Infinite ore.</p>
+      <div class="menu-btns">
+        <button class="btn primary big" id="menu-play">New Expedition</button>
+        <button class="btn" id="menu-how">How to Play</button>
+        <button class="btn" id="menu-download">Download Offline Copy</button>
+      </div>
+      <div class="menu-foot">v1 · progress autosaves in this browser<br><span id="menu-saveinfo"></span></div>
+    </div>
+  </div>
+</div>
+<style> html { color-scheme: dark; } body { text-align: left; } </style>
+<script>
+"use strict";
+
+/* ================= src/data.js ================= */
+/* Galactic Foundry — shared data catalogues (data.js)
+   All content lives here with stable unique ids. Systems reference ids only.
+   Adding future planets/resources = append entries, no system changes. */
+
+const SAVE_VERSION = 1;
+
+const RESOURCES = [
+  { id:"copper",  name:"Copper",    short:"Cu", value:6,       color:"#ff7a59", color2:"#ffc46b", shape:"shard",   blurb:"Soft conductive metal. The backbone of early expansion." },
+  { id:"iron",    name:"Iron",      short:"Fe", value:14,      color:"#8fb7d8", color2:"#e8f2ff", shape:"cube",    blurb:"Reliable structural metal." },
+  { id:"lead",    name:"Lead",      short:"Pb", value:28,      color:"#7d8494", color2:"#c9cfdd", shape:"cube",    blurb:"Dense and easy to smelt." },
+  { id:"silica",  name:"Silica",    short:"Si", value:55,      color:"#7ef0d4", color2:"#d8fff3", shape:"crystal", blurb:"Glass-grade crystal sand." },
+  { id:"aluminium", name:"Aluminium", short:"Al", value:92,    color:"#d3dbe8", color2:"#ffffff", shape:"ingot",   blurb:"Light orbital construction metal." },
+  { id:"silver",  name:"Silver",    short:"Ag", value:190,     color:"#cfe3ff", color2:"#ffffff", shape:"crystal", blurb:"Bright precious metal." },
+  { id:"aurum",   name:"Aurum",     short:"Au", value:540,     color:"#ffd94d", color2:"#fff3b0", shape:"ingot",   blurb:"Dense solar gold." },
+  { id:"cobalt",  name:"Cobalt",    short:"Co", value:1450,    color:"#4d7dff", color2:"#9dc0ff", shape:"crystal", blurb:"Electric-blue reactor metal." },
+  { id:"titanite",name:"Titanite",  short:"Ti", value:4300,    color:"#ff9d5c", color2:"#ffe0b8", shape:"shard",   blurb:"Ultra-strong aerospace crystal." },
+  { id:"uranite", name:"Uranite",   short:"U",  value:14500,   color:"#7dff6b", color2:"#d6ffd0", shape:"crystal", blurb:"Humming reactor ore. Handle carefully." },
+  { id:"voidrium",name:"Voidrium",  short:"Vd", value:56000,   color:"#b06bff", color2:"#ecd9ff", shape:"shard",   blurb:"Impossible dark-matter condensate." },
+  { id:"novalith",name:"Novalith",  short:"Nv", value:215000,  color:"#ff5ca8", color2:"#ffd1e8", shape:"crystal", blurb:"Star-heart gem. Worth a fleet." },
+];
+
+const RES_MAP = Object.fromEntries(RESOURCES.map(r => [r.id, r]));
+
+/* Planets: cost = unlock price, dist = world units from mothership (affects trip time),
+   baseRate = ore units/sec at mine lv0, baseSpeed, baseCargo.
+   comp = ore mix weights. angle = placement degrees. */
+const PLANETS = [
+  { id:"cinder", name:"Cinder", cost:0, dist:195, angle:205, size:34,
+    palette:{ base:"#c96b4a", dark:"#5e2a1e", light:"#ffc9a1", atmo:"#ff9d6b", route:"#ff9d6b" },
+    ring:false, craters:7, baseRate:1.0, baseSpeed:52, baseCargo:24,
+    comp:[{res:"copper",w:72},{res:"iron",w:28}],
+    blurb:"A scorched starter world, rich in surface copper." },
+  { id:"dunevia", name:"Dunevia", cost:700, dist:268, angle:160, size:30,
+    palette:{ base:"#d8a75a", dark:"#7a5222", light:"#ffe6b3", atmo:"#ffd94d", route:"#ffd94d" },
+    ring:false, craters:5, baseRate:2.4, baseSpeed:58, baseCargo:42,
+    comp:[{res:"iron",w:58},{res:"lead",w:30},{res:"silica",w:12}],
+    blurb:"Wind-carved dunes with shallow iron seams." },
+  { id:"karst", name:"Karst", cost:8000, dist:338, angle:118, size:32,
+    palette:{ base:"#8a7f8e", dark:"#3d3742", light:"#d9d2e0", atmo:"#b9a8ff", route:"#b9a8ff" },
+    ring:false, craters:9, baseRate:4.5, baseSpeed:62, baseCargo:70,
+    comp:[{res:"lead",w:52},{res:"silica",w:32},{res:"aluminium",w:16}],
+    blurb:"Hollow limestone caverns glittering with silica." },
+  { id:"zephira", name:"Zephira", cost:65000, dist:412, angle:78, size:36,
+    palette:{ base:"#5cc8c0", dark:"#1e5654", light:"#c2fff8", atmo:"#5cf2e2", route:"#5cf2e2" },
+    ring:true, craters:4, baseRate:8.0, baseSpeed:66, baseCargo:110,
+    comp:[{res:"silica",w:46},{res:"aluminium",w:36},{res:"silver",w:18}],
+    blurb:"A teal ringed world with glassy shallows." },
+  { id:"ferron", name:"Ferron", cost:520000, dist:492, angle:38, size:34,
+    palette:{ base:"#b0513f", dark:"#521f18", light:"#ffb59d", atmo:"#ff6b5c", route:"#ff6b5c" },
+    ring:false, craters:8, baseRate:13, baseSpeed:70, baseCargo:170,
+    comp:[{res:"aluminium",w:48},{res:"silver",w:34},{res:"aurum",w:18}],
+    blurb:"Rust-red forges hide silver veins." },
+  { id:"argentos", name:"Argentos", cost:4200000, dist:572, angle:0, size:38,
+    palette:{ base:"#9fb4d8", dark:"#3a4a6b", light:"#ffffff", atmo:"#9dc0ff", route:"#9dc0ff" },
+    ring:false, craters:6, baseRate:21, baseSpeed:74, baseCargo:260,
+    comp:[{res:"silver",w:50},{res:"aurum",w:32},{res:"cobalt",w:18}],
+    blurb:"Mirror-bright ice plates over silver seas." },
+  { id:"aurelia", name:"Aurelia", cost:32000000, dist:657, angle:-32, size:40,
+    palette:{ base:"#d8a83c", dark:"#6b4a12", light:"#fff0b8", atmo:"#ffd94d", route:"#ffcf4d" },
+    ring:true, craters:5, baseRate:33, baseSpeed:78, baseCargo:400,
+    comp:[{res:"aurum",w:52},{res:"cobalt",w:32},{res:"titanite",w:16}],
+    blurb:"Golden storms. Cobalt lightning." },
+  { id:"cobalta", name:"Cobalta", cost:240000000, dist:747, angle:-68, size:38,
+    palette:{ base:"#3f6fe0", dark:"#16294f", light:"#a9c6ff", atmo:"#4d9dff", route:"#4d9dff" },
+    ring:false, craters:7, baseRate:52, baseSpeed:82, baseCargo:620,
+    comp:[{res:"cobalt",w:54},{res:"titanite",w:30},{res:"uranite",w:16}],
+    blurb:"Deep-blue reactor world, always storming." },
+  { id:"titanreach", name:"Titan Reach", cost:1800000000, dist:842, angle:-108, size:42,
+    palette:{ base:"#c97b3c", dark:"#4f2a12", light:"#ffd9a8", atmo:"#ff9d5c", route:"#ff9d5c" },
+    ring:true, craters:10, baseRate:80, baseSpeed:86, baseCargo:950,
+    comp:[{res:"titanite",w:55},{res:"uranite",w:29},{res:"voidrium",w:16}],
+    blurb:"Shattered giant. Titanite shards orbit the surface." },
+  { id:"uranhollow", name:"Uran Hollow", cost:14000000000, dist:942, angle:-145, size:40,
+    palette:{ base:"#5ec95c", dark:"#1d4a22", light:"#c6ffc2", atmo:"#7dff6b", route:"#7dff6b" },
+    ring:false, craters:8, baseRate:120, baseSpeed:90, baseCargo:1450,
+    comp:[{res:"uranite",w:56},{res:"voidrium",w:28},{res:"novalith",w:16}],
+    blurb:"It hums. Green auroras, endless night." },
+  { id:"voidmaw", name:"Void Maw", cost:110000000000, dist:1047, angle:-178, size:44,
+    palette:{ base:"#6b3fd8", dark:"#221244", light:"#d3b8ff", atmo:"#b06bff", route:"#b06bff" },
+    ring:true, craters:4, baseRate:180, baseSpeed:94, baseCargo:2200,
+    comp:[{res:"voidrium",w:60},{res:"novalith",w:26},{res:"uranite",w:14}],
+    blurb:"A violet wound in space. It pulls light inward." },
+  { id:"novalis", name:"Novalis Prime", cost:900000000000, dist:1155, angle:145, size:46,
+    palette:{ base:"#e04d8e", dark:"#52132f", light:"#ffc2de", atmo:"#ff5ca8", route:"#ff5ca8" },
+    ring:true, craters:6, baseRate:270, baseSpeed:98, baseCargo:3300,
+    comp:[{res:"novalith",w:55},{res:"voidrium",w:30},{res:"aurum",w:15}],
+    blurb:"The star-heart. The reason the Foundry exists." },
+];
+
+const PLANET_MAP = Object.fromEntries(PLANETS.map(p => [p.id, p]));
+
+/* Upgrade tracks: three independent attributes per planet. */
+const UPGRADE_TRACKS = [
+  { id:"mine",  name:"Mining Rig", short:"Mine", icon:"mine",
+    desc:"+15% rate / level",
+    mult:1.15, baseFrac:0.35, growth:1.38, baseMin:25 },
+  { id:"speed", name:"Ship Engine", short:"Speed", icon:"speed",
+    desc:"+8% speed / level",
+    mult:1.08, baseFrac:0.30, growth:1.34, baseMin:20 },
+  { id:"cargo", name:"Cargo Hold", short:"Cargo", icon:"cargo",
+    desc:"+22% capacity / level",
+    mult:1.22, baseFrac:0.32, growth:1.31, baseMin:22 },
+];
+
+/* Future content catalogues (placeholders, wired for expansion). */
+const ALLOYS = [
+  { id:"bronze", name:"Bronze Plate", value:120, recipe:{ copper:4, iron:2 } },
+  { id:"steel", name:"Steel Beam", value:480, recipe:{ iron:5, silica:3 } },
+];
+const PROJECTS = [
+  { id:"p1", name:"Orbital Crane", cost:{}, effect:"+10% cargo everywhere", locked:false },
+];
+const MANAGERS = [];
+const BOOSTS = [];
+
+function planetUpgradeBase(planet, trackId) {
+  const t = UPGRADE_TRACKS.find(t => t.id === trackId);
+  return Math.max(t.baseMin, planet.cost * t.baseFrac + t.baseMin);
+}
+function upgradeCost(planet, trackId, level) {
+  const base = planetUpgradeBase(planet, trackId);
+  const t = UPGRADE_TRACKS.find(t => t.id === trackId);
+  return Math.ceil(base * Math.pow(t.growth, level));
+}
+/* Bulk cost for buying n levels starting at level. */
+function bulkCost(planet, trackId, level, n) {
+  const base = planetUpgradeBase(planet, trackId);
+  const t = UPGRADE_TRACKS.find(t => t.id === trackId);
+  let total = 0;
+  for (let i = 0; i < n; i++) total += base * Math.pow(t.growth, level + i);
+  return Math.ceil(total);
+}
+/* Max affordable levels (capped). */
+function maxAffordable(planet, trackId, level, cash, cap = 200) {
+  const base = planetUpgradeBase(planet, trackId);
+  const t = UPGRADE_TRACKS.find(t => t.id === trackId);
+  let total = 0, n = 0;
+  while (n < cap) {
+    const c = base * Math.pow(t.growth, level + n);
+    if (total + c > cash) break;
+    total += c; n++;
+  }
+  return { n, total: Math.ceil(total) };
+}
+
+/* ================= src/sim.js ================= */
+/* Galactic Foundry — simulation (sim.js)
+   Pure game logic, no DOM, no canvas. Tick-driven, deterministic.
+   Rendering (render.js) and interface (ui.js) only read from this. */
+
+const SAVE_KEY = "gf-save-v1";
+const OFFLINE_CAP_S = 8 * 3600;
+
+/* Central modifier registry — future boosts/projects/managers write here. */
+const MODS = {
+  mineMult: 1, shipSpeedMult: 1, cargoMult: 1, valueMult: 1,
+  planetMine: {}, // per-planet extra mults, e.g. { cinder: 1 }
+};
+
+function defaultState() {
+  const planets = {};
+  for (const p of PLANETS) {
+    const unlocked = p.cost === 0;
+    planets[p.id] = {
+      unlocked, mine: 0, speed: 0, cargo: 0,
+      store: {},            // local planet stockpile {resId: qty}
+      ship: unlocked ? freshShip() : null, // {phase:'toPlanet'|'toBase', t:0..1, load:{}}
+      lifetime: 0,
+    };
+  }
+  const inv = {};
+  const autoSell = {};
+  for (const r of RESOURCES) { inv[r.id] = 0; autoSell[r.id] = 0; }
+  return {
+    v: SAVE_VERSION, cash: 60, credits: 0,
+    inv, autoSell, planets,
+    stats: { earned: 0, mined: 0, delivered: 0, playtime: 0 },
+    createdAt: Date.now(), lastSeen: Date.now(),
+    selRes: "copper",
+  };
+}
+
+function freshShip() { return { phase: "toPlanet", t: 0, load: {}, wait: 0 }; }
+
+/* ---- derived numbers ---- */
+function mineRate(planetDef, lv) {
+  const t = UPGRADE_TRACKS[0];
+  const per = MODS.planetMine[planetDef.id] || 1;
+  return planetDef.baseRate * Math.pow(t.mult, lv) * MODS.mineMult * per;
+}
+function shipSpeed(planetDef, lv) {
+  const t = UPGRADE_TRACKS[1];
+  return planetDef.baseSpeed * Math.pow(t.mult, lv) * MODS.shipSpeedMult;
+}
+function cargoCap(planetDef, lv) {
+  const t = UPGRADE_TRACKS[2];
+  return Math.floor(planetDef.baseCargo * Math.pow(t.mult, lv) * MODS.cargoMult);
+}
+function tripTime(planetDef, speedLv) {
+  return (2 * planetDef.dist) / Math.max(1, shipSpeed(planetDef, speedLv));
+}
+function throughput(planetDef, st) {
+  const tt = tripTime(planetDef, st.speed);
+  return cargoCap(planetDef, st.cargo) / Math.max(0.001, tt);
+}
+function storeTotal(st) {
+  let s = 0; for (const k in st.store) s += st.store[k]; return s;
+}
+function shipLoadTotal(ship) {
+  let s = 0; if (!ship) return 0;
+  for (const k in ship.load) s += ship.load[k]; return s;
+}
+
+function galaxyValue(state) {
+  let v = state.cash;
+  for (const r of RESOURCES) v += (state.inv[r.id] || 0) * r.value * MODS.valueMult;
+  for (const pid in state.planets) {
+    const st = state.planets[pid];
+    for (const k in st.store) v += (st.store[k] || 0) * (RES_MAP[k]?.value || 0) * 0.5;
+  }
+  return v;
+}
+
+/* ---- core tick (dt seconds) ---- */
+function tick(state, dt) {
+  if (dt <= 0) return;
+  state.stats.playtime += dt;
+  for (const def of PLANETS) {
+    const st = state.planets[def.id];
+    if (!st.unlocked) continue;
+    // 1) mine into local store, split by composition
+    const rate = mineRate(def, st.mine);
+    const totalW = def.comp.reduce((a, c) => a + c.w, 0);
+    for (const c of def.comp) {
+      const add = rate * dt * (c.w / totalW);
+      st.store[c.res] = (st.store[c.res] || 0) + add;
+      state.stats.mined += add;
+    }
+    st.lifetime += rate * dt;
+    // 2) ship shuttle
+    if (!st.ship) st.ship = freshShip();
+    const ship = st.ship;
+    const speed = shipSpeed(def, st.speed);
+    const cap = cargoCap(def, st.cargo);
+    const legTime = def.dist / Math.max(1, speed); // one-way seconds
+    if (ship.phase === "toPlanet") {
+      ship.t += dt / Math.max(0.01, legTime);
+      if (ship.t >= 1) {
+        // load up to capacity, proportionally across stored ores
+        ship.t = 1;
+        const avail = storeTotal(st);
+        if (avail >= 1) {
+          const take = Math.min(cap, avail);
+          let taken = 0;
+          const ids = Object.keys(st.store).filter(k => st.store[k] > 0.0001);
+          // take in composition order, proportionally
+          for (const k of ids) {
+            if (taken >= take) break;
+            const share = st.store[k] / avail;
+            const want = Math.min(st.store[k], take * share + (take - taken) / ids.length * 0.5);
+            const got = Math.min(st.store[k], Math.max(0, Math.min(want, take - taken)));
+            st.store[k] -= got; taken += got;
+            ship.load[k] = (ship.load[k] || 0) + got;
+          }
+          // mop rounding
+          if (taken < take - 0.001) {
+            for (const k of ids) {
+              if (taken >= take) break;
+              const extra = Math.min(st.store[k], take - taken);
+              st.store[k] -= extra; taken += extra;
+              ship.load[k] = (ship.load[k] || 0) + extra;
+            }
+          }
+          ship.phase = "toBase"; ship.t = 0;
+        } else {
+          ship.wait = (ship.wait || 0) + dt; // idle at planet, rendered hovering
+        }
+      }
+    } else {
+      ship.t += dt / Math.max(0.01, legTime);
+      if (ship.t >= 1) {
+        // deliver: auto-sell % instantly, rest to inventory
+        ship.t = 0; ship.phase = "toPlanet"; ship.wait = 0;
+        for (const k of Object.keys(ship.load)) {
+          const qty = ship.load[k] || 0;
+          if (qty <= 0) continue;
+          const pct = Math.min(100, Math.max(0, state.autoSell[k] || 0));
+          const sellQty = qty * pct / 100;
+          const keepQty = qty - sellQty;
+          if (keepQty > 0) state.inv[k] = (state.inv[k] || 0) + keepQty;
+          if (sellQty > 0) {
+            const gain = sellQty * (RES_MAP[k]?.value || 0) * MODS.valueMult;
+            state.cash += gain; state.stats.earned += gain;
+          }
+          state.stats.delivered += qty;
+        }
+        ship.load = {};
+      }
+    }
+  }
+}
+
+/* ---- actions ---- */
+function buyPlanet(state, pid) {
+  const def = PLANET_MAP[pid];
+  const st = state.planets[pid];
+  if (!def || !st || st.unlocked) return { ok: false };
+  if (state.cash < def.cost) return { ok: false, need: def.cost - state.cash };
+  state.cash -= def.cost;
+  st.unlocked = true; st.ship = freshShip();
+  return { ok: true };
+}
+function buyUpgrade(state, pid, trackId, qty = 1) {
+  const def = PLANET_MAP[pid];
+  const st = state.planets[pid];
+  if (!def || !st?.unlocked) return { ok: false };
+  const lv = trackId === "mine" ? st.mine : trackId === "speed" ? st.speed : st.cargo;
+  let n = qty, cost = 0;
+  if (qty === "MAX") {
+    const r = maxAffordable(def, trackId, lv, state.cash);
+    if (r.n < 1) return { ok: false };
+    n = r.n; cost = r.total;
+  } else {
+    cost = bulkCost(def, trackId, lv, n);
+    if (state.cash < cost) return { ok: false, need: cost - state.cash };
+  }
+  state.cash -= cost;
+  if (trackId === "mine") st.mine += n;
+  else if (trackId === "speed") st.speed += n;
+  else st.cargo += n;
+  return { ok: true, n, cost };
+}
+function sellResource(state, resId, frac = 1) {
+  const have = state.inv[resId] || 0;
+  if (have <= 0) return { ok: false };
+  const qty = Math.floor(have * frac);
+  const q = frac >= 1 ? have : qty;
+  if (q <= 0) return { ok: false };
+  const gain = q * (RES_MAP[resId]?.value || 0) * MODS.valueMult;
+  state.inv[resId] = have - q;
+  state.cash += gain; state.stats.earned += gain;
+  return { ok: true, qty: q, gain };
+}
+function deliveryRateEstimate(state, pid) {
+  // measured delivery throughput limited by mining (units/sec actually arriving)
+  const def = PLANET_MAP[pid];
+  const st = state.planets[pid];
+  if (!st?.unlocked) return 0;
+  return Math.min(mineRate(def, st.mine), throughput(def, st));
+}
+
+/* ---- save / load / offline ---- */
+function save(state) {
+  try {
+    state.lastSeen = Date.now();
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  } catch (e) { /* storage full/blocked */ }
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return { state: defaultState(), offlineGain: null };
+    const data = JSON.parse(raw);
+    const state = migrate(data);
+    // offline progression: simplified throughput simulation
+    const now = Date.now();
+    const elapsed = Math.min(OFFLINE_CAP_S, Math.max(0, (now - (state.lastSeen || now)) / 1000));
+    let offlineGain = null;
+    if (elapsed > 30) {
+      const before = state.cash;
+      const beforeInv = { ...state.inv };
+      // simulate in 5s chunks (cap iterations for huge lists)
+      const step = 5;
+      for (let t = 0; t < elapsed; t += step) tick(state, Math.min(step, elapsed - t));
+      // cash out a report
+      let delivered = 0;
+      for (const r of RESOURCES) delivered += ((state.inv[r.id] || 0) - (beforeInv[r.id] || 0)) * r.value;
+      offlineGain = { seconds: Math.floor(elapsed), cash: state.cash - before, delivered };
+    }
+    state.lastSeen = now;
+    return { state, offlineGain };
+  } catch (e) {
+    return { state: defaultState(), offlineGain: null };
+  }
+}
+function migrate(data) {
+  const fresh = defaultState();
+  if (!data || typeof data !== "object") return fresh;
+  // v0/v1: shallow-merge known fields, add missing planets/resources
+  const out = { ...fresh, ...data, v: SAVE_VERSION };
+  out.inv = { ...fresh.inv, ...(data.inv || {}) };
+  out.autoSell = { ...fresh.autoSell, ...(data.autoSell || {}) };
+  out.stats = { ...fresh.stats, ...(data.stats || {}) };
+  out.planets = { ...fresh.planets };
+  for (const p of PLANETS) {
+    out.planets[p.id] = { ...fresh.planets[p.id], ...((data.planets || {})[p.id] || {}) };
+    out.planets[p.id].store = { ...((data.planets || {})[p.id]?.store || {}) };
+    if (out.planets[p.id].unlocked && !out.planets[p.id].ship) out.planets[p.id].ship = freshShip();
+  }
+  for (const r of RESOURCES) {
+    if (typeof out.inv[r.id] !== "number" || !isFinite(out.inv[r.id])) out.inv[r.id] = 0;
+  }
+  if (typeof out.cash !== "number" || !isFinite(out.cash)) out.cash = 60;
+  return out;
+}
+function resetSave() {
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
+  return defaultState();
+}
+
+/* ---- formatting ---- */
+const SUF = [["T", 1e12], ["B", 1e9], ["M", 1e6], ["K", 1e3]];
+function fmt(n) {
+  if (!isFinite(n)) return "—";
+  if (n < 0) return "-" + fmt(-n);
+  if (n < 1000) {
+    if (n >= 100) return n.toFixed(n % 1 === 0 ? 0 : 0);
+    if (n >= 10) return (Math.floor(n * 10) / 10).toString();
+    return (Math.floor(n * 100) / 100).toString();
+  }
+  for (const [s, v] of SUF) if (n >= v) {
+    const x = n / v;
+    return (x >= 100 ? x.toFixed(1 - (x >= 1000 ? 0 : 0)).replace(/\.0$/, "") : x >= 10 ? x.toFixed(1).replace(/\.0$/, "") : x.toFixed(2).replace(/\.?0+$/, "")) + s;
+  }
+  return n.toFixed(0);
+}
+function fmtMoney(n) { return "$" + fmt(n); }
+function fmtRate(n) { return fmt(n) + "/s"; }
+
+/* ================= src/render.js ================= */
+/* Galactic Foundry — galaxy renderer (render.js)
+   Canvas 2D procedural art: nebulae, stars, mothership, planets, routes, ships.
+   No external images. Seeded per-planet features rotate subtly over time. */
+
+function mulberry(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+
+function planetPos(def) {
+  const a = def.angle * Math.PI / 180;
+  return { x: Math.cos(a) * def.dist, y: Math.sin(a) * def.dist * 1.28 };
+}
+
+class GalaxyView {
+  constructor(canvas) {
+    this.cv = canvas;
+    this.ctx = canvas.getContext("2d");
+    this.cam = { x: 0, y: 60, zoom: 1 };
+    this.targetZoom = 1;
+    this.stars = [];
+    this.shipsVisual = {};
+    this.time = 0;
+    this.selected = null;
+    this.onTap = null;
+    this.resize();
+    this.makeStars();
+    this.bindInput();
+  }
+  resize() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const r = this.cv.parentElement.getBoundingClientRect();
+    this.w = Math.max(50, r.width); this.h = Math.max(50, r.height);
+    this.cv.width = this.w * dpr; this.cv.height = this.h * dpr;
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.fit();
+  }
+  fit() {
+    // fit ~1350 world radius into view; portrait-friendly
+    const need = 1380;
+    const z = Math.min(this.w, this.h) / (need * 2) * 2.1;
+    this.baseZoom = Math.max(0.28, Math.min(1.1, z));
+    if (!this.userZoomed) { this.cam.zoom = this.baseZoom; this.targetZoom = this.baseZoom; }
+  }
+  makeStars() {
+    const rnd = mulberry(1337);
+    this.stars = [];
+    for (let i = 0; i < 420; i++) {
+      this.stars.push({ x: (rnd() - 0.5) * 3400, y: (rnd() - 0.5) * 3400, r: rnd() * 1.5 + 0.3, tw: rnd() * 6.28, sp: 0.3 + rnd() * 0.7, c: rnd() });
+    }
+  }
+  worldToScreen(x, y) {
+    return { x: (x - this.cam.x) * this.cam.zoom + this.w / 2, y: (y - this.cam.y) * this.cam.zoom + this.h / 2 };
+  }
+  screenToWorld(x, y) {
+    return { x: (x - this.w / 2) / this.cam.zoom + this.cam.x, y: (y - this.h / 2) / this.cam.zoom + this.cam.y };
+  }
+  bindInput() {
+    const el = this.cv;
+    let down = null, moved = 0, pinch = null;
+    el.style.touchAction = "none";
+    el.addEventListener("pointerdown", e => {
+      el.setPointerCapture(e.pointerId);
+      if (!down) { down = { x: e.clientX, y: e.clientY, cx: this.cam.x, cy: this.cam.y }; moved = 0; }
+      else if (down && !pinch) { pinch = { d: Math.hypot(e.clientX - down.x, e.clientY - down.y), z: this.targetZoom }; }
+    });
+    el.addEventListener("pointermove", e => {
+      if (pinch && e.isPrimary === false) { /* ignore second finger move complexity */ }
+      if (!down) return;
+      const dx = e.clientX - down.x, dy = e.clientY - down.y;
+      moved = Math.max(moved, Math.abs(dx) + Math.abs(dy));
+      if (e.isPrimary) {
+        this.cam.x = down.cx - dx / this.cam.zoom;
+        this.cam.y = down.cy - dy / this.cam.zoom;
+        this.clampCam();
+      }
+    });
+    const up = e => {
+      if (down && moved < 8 && e.isPrimary) this.handleTap(e);
+      if (e.isPrimary) { down = null; pinch = null; }
+    };
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", () => { down = null; pinch = null; });
+    el.addEventListener("wheel", e => {
+      e.preventDefault();
+      const f = Math.exp(-e.deltaY * 0.0012);
+      this.zoomAt(e.offsetX, e.offsetY, this.targetZoom * f);
+    }, { passive: false });
+    // pinch via touch events
+    let lastDist = 0;
+    el.addEventListener("touchmove", e => {
+      if (e.touches.length === 2) {
+        e.preventDefault();
+        const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        if (lastDist) {
+          const r = el.getBoundingClientRect();
+          this.zoomAt((e.touches[0].clientX + e.touches[1].clientX) / 2 - r.left, (e.touches[0].clientY + e.touches[1].clientY) / 2 - r.top, this.targetZoom * (d / lastDist));
+        }
+        lastDist = d;
+      }
+    }, { passive: false });
+    el.addEventListener("touchend", () => { lastDist = 0; });
+  }
+  zoomAt(sx, sy, z) {
+    z = Math.max(this.baseZoom * 0.55, Math.min(3.2, z));
+    const before = this.screenToWorld(sx, sy);
+    this.targetZoom = z; this.userZoomed = true;
+    this.cam.zoom += (z - this.cam.zoom) * 0.9;
+    const after = this.screenToWorld(sx, sy);
+    this.cam.x += before.x - after.x; this.cam.y += before.y - after.y;
+    this.clampCam();
+  }
+  clampCam() {
+    const m = 1350;
+    this.cam.x = Math.max(-m, Math.min(m, this.cam.x));
+    this.cam.y = Math.max(-m, Math.min(m, this.cam.y));
+  }
+  handleTap(e) {
+    const r = this.cv.getBoundingClientRect();
+    const sx = e.clientX - r.left, sy = e.clientY - r.top;
+    // find nearest planet within radius
+    let best = null, bestD = 1e9;
+    for (const def of PLANETS) {
+      const p = planetPos(def);
+      const s = this.worldToScreen(p.x, p.y);
+      const d = Math.hypot(s.x - sx, s.y - sy);
+      const rr = Math.max(30, def.size * this.cam.zoom + 12);
+      if (d < rr && d < bestD) { best = def; bestD = d; }
+    }
+    if (best) { if (this.onTap) this.onTap(best.id); return; }
+    // mothership tap?
+    const ms = this.worldToScreen(0, 0);
+    if (Math.hypot(ms.x - sx, ms.y - sy) < 42 && this.onTap) this.onTap("__mothership");
+  }
+
+  draw(state, dt) {
+    this.time += dt;
+    // smooth zoom
+    this.cam.zoom += (this.targetZoom - this.cam.zoom) * Math.min(1, dt * 8);
+    const { ctx, w, h } = this;
+    // bg
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, "#070b22"); bg.addColorStop(0.5, "#0a1230"); bg.addColorStop(1, "#050914");
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+    // nebulae (screen-space, drift slightly with cam for parallax)
+    this.nebula(-w * 0.25 - this.cam.x * 0.04 * this.cam.zoom, h * 0.2 - this.cam.y * 0.04 * this.cam.zoom, Math.min(w, h) * 0.55, "rgba(112,60,255,0.20)", "rgba(112,60,255,0)");
+    this.nebula(w * 0.75 - this.cam.x * 0.06 * this.cam.zoom, -h * 0.05 - this.cam.y * 0.06 * this.cam.zoom, Math.min(w, h) * 0.7, "rgba(0,229,255,0.13)", "rgba(0,229,255,0)");
+    this.nebula(w * 0.3 - this.cam.x * 0.03 * this.cam.zoom, h * 0.85 - this.cam.y * 0.03 * this.cam.zoom, Math.min(w, h) * 0.6, "rgba(255,60,150,0.13)", "rgba(255,60,150,0)");
+    // stars with parallax
+    for (const s of this.stars) {
+      const sx = (s.x * 0.35 - this.cam.x * 0.35) * this.cam.zoom + w / 2;
+      const sy = (s.y * 0.35 - this.cam.y * 0.35) * this.cam.zoom + h / 2;
+      if (sx < -10 || sy < -10 || sx > w + 10 || sy > h + 10) continue;
+      const tw = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(this.time * 1.6 + s.tw));
+      ctx.globalAlpha = tw * 0.9;
+      ctx.fillStyle = s.c > 0.85 ? "#bfe9ff" : s.c > 0.7 ? "#ffe6c2" : "#ffffff";
+      ctx.beginPath(); ctx.arc(sx, sy, s.r * (0.7 + this.cam.zoom * 0.3), 0, 6.29); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    const t = this.time;
+    // routes
+    ctx.save();
+    ctx.lineWidth = Math.max(1, 1.6 * this.cam.zoom);
+    ctx.setLineDash([7, 9]);
+    ctx.lineDashOffset = -t * 14;
+    for (const def of PLANETS) {
+      const st = state.planets[def.id];
+      if (!st?.unlocked) continue;
+      const p = planetPos(def);
+      const a = this.worldToScreen(0, 0), b = this.worldToScreen(p.x, p.y);
+      ctx.strokeStyle = def.palette.route + "88";
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    ctx.restore();
+    // locked silhouettes routes (faint)
+    ctx.save();
+    ctx.strokeStyle = "rgba(120,140,190,0.16)";
+    ctx.setLineDash([3, 8]);
+    ctx.lineWidth = 1;
+    for (const def of PLANETS) {
+      const st = state.planets[def.id];
+      if (st?.unlocked) continue;
+      const p = planetPos(def);
+      const a = this.worldToScreen(0, 0), b = this.worldToScreen(p.x, p.y);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    ctx.restore();
+    // planets (far to near)
+    const order = [...PLANETS].sort((a, b) => b.dist - a.dist);
+    for (const def of order) {
+      const st = state.planets[def.id];
+      const p = planetPos(def);
+      const s = this.worldToScreen(p.x, p.y);
+      if (s.x < -140 || s.y < -140 || s.x > w + 140 || s.y > h + 140) continue;
+      const r = Math.max(6, def.size * this.cam.zoom);
+      this.drawPlanet(s.x, s.y, r, def, st, t);
+    }
+    // mothership (far to near)
+    const m = this.worldToScreen(0, 0);
+    this.drawMothership(m.x, m.y, Math.max(0.6, Math.min(1.05, this.cam.zoom)) * 0.85, t);
+    // ships
+    for (const def of PLANETS) {
+      const st = state.planets[def.id];
+      if (!st?.unlocked || !st.ship) continue;
+      this.drawShip(state, def, st, t);
+    }
+    // labels
+    this.drawLabels(state);
+    // selection ring
+    if (this.selected && this.selected !== "__mothership") {
+      const def = PLANETS.find(p => p.id === this.selected);
+      if (def) {
+        const p = planetPos(def); const s = this.worldToScreen(p.x, p.y);
+        const r = Math.max(8, def.size * this.cam.zoom) + 10;
+        ctx.save();
+        ctx.strokeStyle = "#35e0ff"; ctx.lineWidth = 2;
+        ctx.shadowColor = "#35e0ff"; ctx.shadowBlur = 14;
+        ctx.setLineDash([6, 5]); ctx.lineDashOffset = -t * 20;
+        ctx.beginPath(); ctx.arc(s.x, s.y, r, 0, 6.29); ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+
+  nebula(x, y, r, c0, c1) {
+    const { ctx } = this;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, c0); g.addColorStop(1, c1);
+    ctx.fillStyle = g;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+
+  drawPlanet(x, y, r, def, st, t) {
+    const { ctx } = this;
+    const locked = !st?.unlocked;
+    const rnd = mulberry(hashStr(def.id));
+    // atmosphere glow
+    ctx.save();
+    if (!locked) {
+      ctx.shadowColor = def.palette.atmo;
+      ctx.shadowBlur = r * 0.9;
+    }
+    // body
+    const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
+    if (locked) { g.addColorStop(0, "#2a3352"); g.addColorStop(0.7, "#161c33"); g.addColorStop(1, "#0b0f22"); }
+    else { g.addColorStop(0, def.palette.light); g.addColorStop(0.35, def.palette.base); g.addColorStop(1, def.palette.dark); }
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 6.29); ctx.fill();
+    ctx.shadowBlur = 0;
+    // surface bands (stylized)
+    ctx.save();
+    ctx.beginPath(); ctx.arc(x, y, r, 0, 6.29); ctx.clip();
+    if (!locked) {
+      ctx.globalAlpha = 0.28;
+      for (let i = 0; i < 3; i++) {
+        const yy = y - r + (i + 0.7) * (2 * r / 3.4) + Math.sin(t * 0.4 + i + hashStr(def.id)) * 1.5;
+        ctx.fillStyle = def.palette.dark;
+        ctx.beginPath(); ctx.ellipse(x, yy, r * 1.05, r * 0.22, 0.15 * (i - 1), 0, 6.29); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      // craters (rotate slowly)
+      const rot = t * 0.03 + hashStr(def.id) % 6;
+      for (let i = 0; i < def.craters; i++) {
+        const a = rnd() * 6.28 + rot * (0.3 + (i % 3) * 0.2);
+        const d = rnd() * r * 0.72;
+        const cx = x + Math.cos(a) * d, cy = y + Math.sin(a) * d * 0.9;
+        const cr = r * (0.08 + rnd() * 0.13);
+        ctx.fillStyle = "rgba(0,0,0,0.28)";
+        ctx.beginPath(); ctx.arc(cx, cy, cr, 0, 6.29); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.20)";
+        ctx.beginPath(); ctx.arc(cx - cr * 0.25, cy - cr * 0.3, cr * 0.55, 0, 6.29); ctx.fill();
+      }
+      // mineral speckles tinted by composition
+      const cols = [def.palette.atmo, def.palette.light, "#ffffff"];
+      for (let i = 0; i < 14; i++) {
+        const a = rnd() * 6.28 - rot * 0.7;
+        const d = rnd() * r * 0.85;
+        const px = x + Math.cos(a) * d, py = y + Math.sin(a) * d;
+        ctx.fillStyle = cols[i % cols.length];
+        ctx.globalAlpha = 0.5;
+        const s2 = Math.max(1, r * 0.035);
+        ctx.save(); ctx.translate(px, py); ctx.rotate(a);
+        ctx.fillRect(-s2, -s2 * 0.5, s2 * 2, s2);
+        ctx.restore(); ctx.globalAlpha = 1;
+      }
+      // terminator shadow
+      const sh = ctx.createLinearGradient(x - r, y - r, x + r, y + r);
+      sh.addColorStop(0.55, "rgba(0,0,10,0)");
+      sh.addColorStop(1, "rgba(0,0,15,0.5)");
+      ctx.fillStyle = sh;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      // specular highlight
+      ctx.fillStyle = "rgba(255,255,255,0.35)";
+      ctx.beginPath(); ctx.ellipse(x - r * 0.38, y - r * 0.44, r * 0.28, r * 0.14, -0.6, 0, 6.29); ctx.fill();
+    } else {
+      ctx.fillStyle = "rgba(120,150,220,0.10)";
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
+      // padlock glyph (vector, no emoji)
+      const s = Math.max(8, r * 0.42);
+      ctx.strokeStyle = "rgba(170,190,240,0.9)";
+      ctx.lineWidth = Math.max(1.5, s * 0.12);
+      const bw = s * 0.9, bh = s * 0.7;
+      ctx.beginPath();
+      ctx.arc(x, y - s * 0.08, s * 0.28, Math.PI, 0);
+      ctx.stroke();
+      ctx.fillStyle = "rgba(170,190,240,0.9)";
+      ctx.beginPath(); ctx.roundRect(x - bw / 2, y - s * 0.08, bw, bh, s * 0.1); ctx.fill();
+      ctx.fillStyle = "#1a2340";
+      ctx.beginPath(); ctx.arc(x, y + s * 0.14, s * 0.09, 0, 6.29); ctx.fill();
+      ctx.fillRect(x - s * 0.03, y + s * 0.14, s * 0.06, s * 0.2);
+    }
+    ctx.restore();
+    // ring
+    if (!locked && def.ring) {
+      ctx.save();
+      ctx.strokeStyle = def.palette.atmo + "aa";
+      ctx.lineWidth = Math.max(1.5, r * 0.09);
+      ctx.globalAlpha = 0.75;
+      ctx.beginPath(); ctx.ellipse(x, y, r * 1.45, r * 0.42, -0.35, 0, 6.29); ctx.stroke();
+      ctx.globalAlpha = 0.3;
+      ctx.lineWidth = Math.max(1, r * 0.04);
+      ctx.beginPath(); ctx.ellipse(x, y, r * 1.65, r * 0.5, -0.35, 0, 6.29); ctx.stroke();
+      ctx.restore();
+    }
+    // rim light
+    ctx.save();
+    ctx.strokeStyle = locked ? "rgba(130,150,200,0.25)" : def.palette.atmo + "cc";
+    ctx.lineWidth = Math.max(1, r * 0.05);
+    ctx.beginPath(); ctx.arc(x, y, r - 0.5, 0, 6.29); ctx.stroke();
+    ctx.restore();
+    ctx.restore();
+  }
+
+  drawMothership(x, y, s, t) {
+    const { ctx } = this;
+    const bob = Math.sin(t * 1.2) * 3;
+    y += bob;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    // glow
+    ctx.shadowColor = "#35e0ff"; ctx.shadowBlur = 26;
+    // side pods
+    for (const d of [-1, 1]) {
+      const g = ctx.createLinearGradient(d * 34, 0, d * 14, 0);
+      g.addColorStop(0, "#1c2b5e"); g.addColorStop(1, "#8fd8ff");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.roundRect(d * 34 - 9, -16, 18, 44, 8);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      // engine lights
+      ctx.fillStyle = "#35e0ff";
+      ctx.globalAlpha = 0.7 + 0.3 * Math.sin(t * 6 + d);
+      ctx.beginPath(); ctx.arc(d * 34, 32, 4, 0, 6.29); ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.shadowColor = "#35e0ff"; ctx.shadowBlur = 26;
+      // pod dome
+      ctx.fillStyle = "#d9f4ff";
+      ctx.beginPath(); ctx.arc(d * 34, -18, 7, 0, 6.29); ctx.fill();
+    }
+    // main hull
+    const hg = ctx.createLinearGradient(0, -44, 0, 40);
+    hg.addColorStop(0, "#f2fbff"); hg.addColorStop(0.35, "#9fd4f2"); hg.addColorStop(0.7, "#3d5a8a"); hg.addColorStop(1, "#16224a");
+    ctx.fillStyle = hg;
+    ctx.beginPath();
+    ctx.roundRect(-17, -42, 34, 84, 16);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    // cockpit dome
+    const cg = ctx.createRadialGradient(-5, -26, 2, 0, -22, 16);
+    cg.addColorStop(0, "#ffffff"); cg.addColorStop(0.5, "#aee9ff"); cg.addColorStop(1, "#2a6f9e");
+    ctx.fillStyle = cg;
+    ctx.beginPath(); ctx.arc(0, -22, 13, 0, 6.29); ctx.fill();
+    ctx.strokeStyle = "rgba(53,224,255,0.9)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, -22, 13, 0, 6.29); ctx.stroke();
+    // hull stripes / windows
+    ctx.fillStyle = "#0b1430";
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath(); ctx.arc(0, 2 + i * 11, 5, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "rgba(53,224,255,0.85)";
+      ctx.beginPath(); ctx.arc(-1.5, 0.5 + i * 11, 2, 0, 6.29); ctx.fill();
+      ctx.fillStyle = "#0b1430";
+    }
+    // bottom engine glow
+    const eg = ctx.createRadialGradient(0, 46, 1, 0, 46, 18);
+    const flick = 0.6 + 0.4 * Math.sin(t * 9);
+    eg.addColorStop(0, `rgba(120,240,255,${0.9 * flick})`);
+    eg.addColorStop(1, "rgba(53,160,255,0)");
+    ctx.fillStyle = eg;
+    ctx.beginPath(); ctx.arc(0, 46, 18, 0, 6.29); ctx.fill();
+    // blinking beacon
+    ctx.fillStyle = (Math.sin(t * 3) > 0.4) ? "#ff5c7a" : "#7a1025";
+    ctx.beginPath(); ctx.arc(0, -38, 3, 0, 6.29); ctx.fill();
+    ctx.restore();
+  }
+
+  drawShip(state, def, st, t) {
+    const { ctx } = this;
+    const p = planetPos(def);
+    const a = this.worldToScreen(0, 0), b = this.worldToScreen(p.x, p.y);
+    const ship = st.ship;
+    let k;
+    if (ship.phase === "toPlanet") k = ship.t;
+    else k = 1 - ship.t;
+    // ease: ships linger slightly at ends
+    const px = a.x + (b.x - a.x) * k, py = a.y + (b.y - a.y) * k;
+    const ang = Math.atan2((ship.phase === "toPlanet" ? b.y - a.y : a.y - b.y), (ship.phase === "toPlanet" ? b.x - a.x : a.x - b.x));
+    const hasLoad = Object.values(ship.load || {}).some(v => v > 0.5);
+    ctx.save();
+    ctx.translate(px, py);
+    // trail
+    ctx.strokeStyle = hasLoad ? def.palette.atmo : "rgba(140,180,255,0.6)";
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.55;
+    ctx.beginPath(); ctx.moveTo(-Math.cos(ang) * 16, -Math.sin(ang) * 16);
+    ctx.lineTo(-Math.cos(ang) * 30, -Math.sin(ang) * 30); ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.rotate(ang);
+    ctx.shadowColor = hasLoad ? def.palette.atmo : "#7fb8ff";
+    ctx.shadowBlur = 8;
+    const s = Math.max(0.7, Math.min(1.2, this.cam.zoom));
+    ctx.scale(s, s);
+    ctx.fillStyle = "#dfeeff";
+    ctx.beginPath();
+    ctx.moveTo(9, 0); ctx.lineTo(-6, -5.5); ctx.lineTo(-3, 0); ctx.lineTo(-6, 5.5);
+    ctx.closePath(); ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = hasLoad ? def.palette.atmo : "#35e0ff";
+    ctx.beginPath(); ctx.arc(-4, 0, 2.2, 0, 6.29); ctx.fill();
+    ctx.restore();
+  }
+
+  drawLabels(state) {
+    const { ctx, w } = this;
+    ctx.save();
+    ctx.textAlign = "center";
+    for (const def of PLANETS) {
+      const st = state.planets[def.id];
+      const p = planetPos(def);
+      const s = this.worldToScreen(p.x, p.y);
+      if (s.x < -80 || s.y < -40 || s.x > this.w + 80 || s.y > this.h + 40) continue;
+      const r = Math.max(6, def.size * this.cam.zoom);
+      ctx.font = `600 ${Math.max(10, Math.min(13, 11 * this.cam.zoom + 3))}px system-ui`;
+      // pill bg
+      const label = def.name;
+      const tw = ctx.measureText(label).width + 16;
+      const ly = s.y + r + 14;
+      ctx.fillStyle = "rgba(8,14,36,0.72)";
+      ctx.beginPath(); ctx.roundRect(s.x - tw / 2, ly - 11, tw, 20, 10); ctx.fill();
+      ctx.fillStyle = st?.unlocked ? "#e8f4ff" : "#8fa0c8";
+      ctx.fillText(label, s.x, ly + 3);
+      if (!st?.unlocked) {
+        ctx.font = `700 11px system-ui`;
+        ctx.fillStyle = "#ffd94d";
+        ctx.fillText(this.shortMoney(def.cost), s.x, ly + 19);
+      }
+    }
+    ctx.restore();
+  }
+  shortMoney(n) {
+    const f = (v, d) => v.toFixed(d).replace(/\.0+$/, "");
+    if (n >= 1e12) return "$" + f(n / 1e12, n >= 1e14 ? 0 : 1) + "T";
+    if (n >= 1e9) return "$" + f(n / 1e9, n >= 1e11 ? 0 : 1) + "B";
+    if (n >= 1e6) return "$" + f(n / 1e6, n >= 1e8 ? 0 : 1) + "M";
+    if (n >= 1e3) return "$" + f(n / 1e3, n >= 1e5 ? 0 : 1) + "K";
+    return "$" + n;
+  }
+}
+
+/* ================= src/ui.js ================= */
+/* Galactic Foundry — interface (ui.js). Bottom-sheet UI, HUD, panels. */
+
+const TABS = [
+  { id: "resources", name: "Resources", icon: "res" },
+  { id: "production", name: "Production", icon: "prod" },
+  { id: "projects", name: "Projects", icon: "proj" },
+  { id: "managers", name: "Managers", icon: "mgr" },
+  { id: "boosts", name: "Boosts", icon: "boost" },
+  { id: "mothership", name: "Mothership", icon: "ship" },
+];
+
+const ICONS = {
+  res: '<svg viewBox="0 0 24 24"><path d="M12 2 20 9l-8 13L4 9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 9h16M12 2l-4 7 4 13 4-13z" fill="none" stroke="currentColor" stroke-width="1.2" opacity=".7"/></svg>',
+  prod: '<svg viewBox="0 0 24 24"><path d="M4 20V10l5 3v-3l5 3V6h6v14z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  proj: '<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="6" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="18" r="2.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 7l3 8M16 7l-3 8M8.5 6h7" stroke="currentColor" stroke-width="1.5"/></svg>',
+  mgr: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c1.4-3.6 4-5 7-5s5.6 1.4 7 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  boost: '<svg viewBox="0 0 24 24"><path d="M13 2 5 13h5l-1 9 8-11h-5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  ship: '<svg viewBox="0 0 24 24"><path d="M12 2c3 2 4 5 4 8l3 4-4-1c-.6 2-1.6 4-3 6-1.4-2-2.4-4-3-6l-4 1 3-4c0-3 1-6 4-8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="9" r="1.6" fill="currentColor"/></svg>',
+};
+
+function iconSVG(kind) { return ICONS[kind] || ICONS.res; }
+
+/* Monochrome gameplay glyphs (original SVG, no emoji). */
+const GLYPHS = {
+  mine: '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M13 4l7 7-2 2-7-7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M11 6L4 13l4 7 2-4-2-3 4-5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+  speed: '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 2c3 2 4 5 4 8l3 4-4-1c-.6 2-1.6 4-3 6-1.4-2-2.4-4-3-6l-4 1 3-4c0-3 1-6 4-8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="9" r="1.4" fill="currentColor"/></svg>',
+  cargo: '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 3v9m0 0l8-4.5M12 12L4 7.5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" width="26" height="26"><rect x="6" y="10" width="12" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
+  ship: '<svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 2c3 2 4 5 4 8l3 4-4-1c-.6 2-1.6 4-3 6-1.4-2-2.4-4-3-6l-4 1 3-4c0-3 1-6 4-8z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="9" r="1.6" fill="currentColor"/></svg>',
+  galaxy: '<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><ellipse cx="12" cy="12" rx="10" ry="4" fill="none" stroke="currentColor" stroke-width="1.4" transform="rotate(-20 12 12)"/></svg>',
+  home: '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 11l8-6 8 6v9h-5v-5h-6v5H4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  skin: '<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" opacity=".45"/></svg>',
+  bolt: '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M13 2 5 13h5l-1 9 8-11h-5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
+  target: '<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+  cash: '<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v10M9 9.5c0-1 1.3-1.8 3-1.8s3 .8 3 1.8-1 1.6-3 2.2-3 1.2-3 2.8 1.3 1.8 3 1.8 3-.8 3-1.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  flask: '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M10 3h4M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+};
+function glyph(name) { return GLYPHS[name] || GLYPHS.target; }
+
+let S = null, VIEW = null, API = null;
+let activeTab = null;         // null = sheet closed
+let sheetMode = "half";       // half | full
+let buyMode = 1;              // 1 | 10 | 'MAX'
+let resSub = "ores";
+let planetId = null;
+let sellSel = null;           // selected resource for sell detail
+
+function initUI(state, view, api, opts = {}) {
+  S = state; VIEW = view; API = api;
+  MENU.onPlay = opts.onPlay || null;
+  buildNav();
+  bindChrome();
+  bindMenu();
+  VIEW.onTap = onGalaxyTap;
+  closeSheet();
+  refreshHUD();
+  showMenu(!!opts.hasSave);
+}
+
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+/* ---------- chrome ---------- */
+function buildNav() {
+  const nav = $("bottom-nav");
+  nav.innerHTML = TABS.map(t =>
+    `<button class="nav-btn" data-tab="${t.id}" aria-label="${t.name}">
+       <span class="nav-ic">${iconSVG(t.icon)}</span>
+       <span class="nav-lb">${t.name}</span>
+     </button>`).join("");
+  nav.querySelectorAll(".nav-btn").forEach(b =>
+    b.addEventListener("click", () => openTab(b.dataset.tab)));
+}
+function bindChrome() {
+  $("sheet-close").addEventListener("click", closeSheet);
+  $("sheet-expand").addEventListener("click", () => {
+    sheetMode = sheetMode === "half" ? "full" : "half";
+    applySheetMode();
+  });
+  $("sheet-handle").addEventListener("click", () => {
+    sheetMode = sheetMode === "half" ? "full" : "half";
+    applySheetMode();
+  });
+  // drag handle to expand/collapse
+  const sheet = $("sheet");
+  let sy = 0, sm = null, dragging = false;
+  $("sheet-handle").addEventListener("pointerdown", e => { dragging = true; sy = e.clientY; sm = sheetMode; e.target.setPointerCapture(e.pointerId); });
+  $("sheet-handle").addEventListener("pointermove", e => {
+    if (!dragging) return;
+    if (sy - e.clientY > 60 && sm === "half") { sheetMode = "full"; applySheetMode(); dragging = false; }
+    if (e.clientY - sy > 60 && sm === "full") { sheetMode = "half"; applySheetMode(); dragging = false; }
+  });
+  $("sheet-handle").addEventListener("pointerup", () => dragging = false);
+  document.querySelectorAll("#rail button").forEach(b =>
+    b.addEventListener("click", () => onRail(b.dataset.act)));
+  $("hud").addEventListener("click", () => openTab("resources"));
+}
+
+function onRail(act) {
+  if (act === "settings") return showModal(settingsHTML());
+  if (act === "stats") return showModal(statsHTML());
+  if (act === "menu") return showMenu(hasProgress());
+  showModal(howHTML());
+}
+function howHTML() {
+  return `<h3>How to play</h3>
+    <p class="muted">Drag the galaxy to pan · scroll / pinch to zoom · tap a planet to manage it.</p>
+    <ul class="how">
+      <li><b>Mine</b> — rigs fill each planet's local store.</li>
+      <li><b>Haul</b> — cargo ships ferry ore to the mothership. Long trips + small holds = bottleneck.</li>
+      <li><b>Sell</b> — only delivered ore can be sold. Set auto-sell % to keep a stock for future factories.</li>
+      <li><b>Expand</b> — unlock all 12 worlds, from Cinder to Novalis Prime.</li>
+    </ul>
+    <button class="btn primary" data-close>Got it</button>`;
+}
+
+function onGalaxyTap(id) {
+  if (id === "__mothership") { openTab("mothership"); return; }
+  planetId = id; activeTab = "__planet";
+  VIEW.selected = id;
+  markNav(); openSheet(planetTitle(id));
+  renderSheetBody();
+}
+
+/* ---------- sheet open/close ---------- */
+function openTab(tab) {
+  if (activeTab === tab && !$("sheet").classList.contains("closed")) { closeSheet(); return; }
+  activeTab = tab; planetId = null; VIEW.selected = null;
+  markNav(); openSheet(TABS.find(t => t.id === tab)?.name || tab);
+  renderSheetBody();
+}
+function closeSheet() {
+  activeTab = null; planetId = null;
+  if (VIEW) VIEW.selected = null;
+  $("sheet").classList.add("closed");
+  markNav();
+}
+function openSheet(title) {
+  $("sheet").classList.remove("closed");
+  $("sheet-title").textContent = title;
+  if (sheetMode === "half") { /* keep */ }
+  applySheetMode();
+}
+function applySheetMode() {
+  const sh = $("sheet");
+  sh.classList.toggle("full", sheetMode === "full");
+  $("sheet-expand").textContent = sheetMode === "full" ? "▾" : "▴";
+}
+function markNav() {
+  document.querySelectorAll(".nav-btn").forEach(b =>
+    b.classList.toggle("on", b.dataset.tab === activeTab));
+}
+function planetTitle(pid) {
+  const d = PLANET_MAP[pid];
+  return d ? d.name.toUpperCase() : "PLANET";
+}
+
+/* ---------- main menu ---------- */
+const MENU = { onPlay: null };
+const OFFLINE_FILE = "src/offline/galactic-foundry-offline.html";
+function hasProgress() {
+  if (!S) return false;
+  if ((S.stats.playtime || 0) > 60 || (S.stats.earned || 0) > 0) return true;
+  return PLANETS.some(p => S.planets[p.id]?.unlocked && p.id !== "cinder");
+}
+function showMenu(hasSave) {
+  const m = $("menu");
+  if (!m) return;
+  $("menu-play").textContent = (hasSave || hasProgress()) ? "Continue Mining" : "New Expedition";
+  const n = PLANETS.filter(p => S?.planets[p.id]?.unlocked).length;
+  $("menu-saveinfo").textContent = (hasSave || hasProgress())
+    ? `saved fleet · ${n} / ${PLANETS.length} worlds · ${fmtMoney(galaxyValue(S))}`
+    : "a fresh galaxy awaits its founder";
+  m.classList.remove("hidden");
+}
+function hideMenu() {
+  const m = $("menu");
+  if (!m || m.classList.contains("hidden")) return;
+  m.classList.add("hidden");
+  if (MENU.onPlay) { const f = MENU.onPlay; MENU.onPlay = null; f(); }
+}
+function bindMenu() {
+  $("menu-play").addEventListener("click", hideMenu);
+  $("menu-how").addEventListener("click", () => showModal(howHTML()));
+  $("menu-download").addEventListener("click", downloadOffline);
+}
+async function downloadOffline() {
+  toast("Preparing offline copy…");
+  try {
+    const r = await fetch(OFFLINE_FILE);
+    if (!r.ok) throw new Error("http " + r.status);
+    const blob = await r.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "galactic-foundry-offline.html";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    toast("Offline copy downloading — open it in any browser, no internet needed.");
+  } catch (err) {
+    toast("Couldn't fetch the offline file — save the generator, then retry.");
+  }
+}
+
+/* ---------- HUD ---------- */
+function refreshHUD() {
+  $("cash-val").textContent = fmtMoney(S.cash);
+  $("cred-val").textContent = fmt(S.credits);
+  $("gal-val").textContent = fmtMoney(galaxyValue(S));
+}
+
+/* ---------- sheet body ---------- */
+function renderSheetBody() {
+  const body = $("sheet-body");
+  if (!activeTab) return;
+  if (activeTab === "resources") body.innerHTML = resHTML();
+  else if (activeTab === "production") body.innerHTML = placeholderHTML("PRODUCTION", "Smelters & fabricators", "Alloy smelting and item crafting arrive in the next expansion. Stockpile ores now — early ingots will pay for the machines.", [["Bronze Plate", "Cu+Fe"], ["Steel Beam", "Fe+Si"], ["Circuit", "??"]]);
+  else if (activeTab === "projects") body.innerHTML = placeholderHTML("PROJECTS", "Research grid", "Permanent galaxy-wide upgrades. The lab is still calibrating — check back after the mining loop feels rich.", [["Orbital Crane", "+cargo"], ["Deep Drill", "+mine"], ["Ion Drive", "+speed"]]);
+  else if (activeTab === "managers") body.innerHTML = placeholderHTML("MANAGERS", "Crew recruitment", "Hire crew to boost planets and smelters. Recruitment opens once your fleet spans 3 worlds.", [["Jill — mine ×4", "★★★★★"], ["Rosemary — all-mine", "★★★★"], ["Kier — ship ×3", "★★★★"]]);
+  else if (activeTab === "boosts") body.innerHTML = boostsHTML();
+  else if (activeTab === "mothership") body.innerHTML = mothershipHTML();
+  else if (activeTab === "__planet") body.innerHTML = planetHTML(planetId);
+  bindSheet(body);
+  refreshDynamic();
+}
+
+function bindSheet(body) {
+  body.querySelectorAll("[data-act]").forEach(el =>
+    el.addEventListener("click", onSheetAct));
+  body.querySelectorAll("input[type=range][data-auto]").forEach(r =>
+    r.addEventListener("input", () => {
+      S.autoSell[r.dataset.auto] = Number(r.value);
+      const lab = body.querySelector(`[data-autolab="${r.dataset.auto}"]`);
+      if (lab) lab.textContent = r.value + "%";
+      API.dirty();
+    }));
+  const bm = body.querySelectorAll("[data-buy]");
+  bm.forEach(b => b.addEventListener("click", () => {
+    buyMode = b.dataset.buy === "MAX" ? "MAX" : Number(b.dataset.buy);
+    renderSheetBody();
+  }));
+  const subs = body.querySelectorAll("[data-sub]");
+  subs.forEach(b => b.addEventListener("click", () => { resSub = b.dataset.sub; sellSel = null; renderSheetBody(); }));
+}
+
+/* sheet actions (event delegation target) */
+function onSheetAct(e) {
+  const el = e.currentTarget;
+  const act = el.dataset.act;
+  if (act === "unlock") {
+    const r = buyPlanet(S, el.dataset.pid);
+    toast(r.ok ? `${PLANET_MAP[el.dataset.pid].name} joined the Foundry!` : `Need ${fmtMoney(el.dataset.need || 0)} more`);
+    API.dirty(); renderSheetBody();
+  } else if (act === "up") {
+    const q = buyMode === "MAX" ? "MAX" : buyMode;
+    const r = buyUpgrade(S, el.dataset.pid, el.dataset.track, q);
+    if (!r.ok) toast("Not enough cash");
+    API.dirty(); renderSheetBody();
+  } else if (act === "sub") { resSub = el.dataset.sub; renderSheetBody(); }
+  else if (act === "sellpick") { sellSel = sellSel === el.dataset.res ? null : el.dataset.res; renderSheetBody(); }
+  else if (act === "sell") {
+    const frac = Number(el.dataset.frac);
+    const r = sellResource(S, el.dataset.res, frac);
+    toast(r.ok ? `Sold ${fmt(r.qty)} for ${fmtMoney(r.gain)}` : "Nothing to sell");
+    API.dirty(); renderSheetBody();
+  } else if (act === "sellall-res") {
+    const r = sellResource(S, el.dataset.res, 1);
+    toast(r.ok ? `Sold for ${fmtMoney(r.gain)}` : "Nothing to sell");
+    API.dirty(); renderSheetBody();
+  } else if (act === "close-modal") closeModal();
+  else if (act === "reset") {
+    if (el.dataset.armed) { API.reset(); closeModal(); closeSheet(); toast("New galaxy started"); }
+    else { el.dataset.armed = "1"; el.textContent = "Tap again to confirm wipe"; }
+  } else if (act === "tab") openTab(el.dataset.tab);
+}
+
+/* ---------- resources tab ---------- */
+function resHTML() {
+  const incom = incomePerSec();
+  let h = `<div class="subtabs">
+      ${["ores", "alloys", "items"].map(s => `<button class="subtab ${resSub === s ? "on" : ""}" data-sub="${s}">${s.toUpperCase()}</button>`).join("")}
+      <span class="inc">≈${fmtMoney(incom)}/s</span>
+    </div>`;
+  if (resSub === "ores") {
+    h += `<div class="rows">` + RESOURCES.map(r => {
+      const have = S.inv[r.id] || 0;
+      const open = sellSel === r.id;
+      return `<div class="rowwrap">
+        <button class="row" data-act="sellpick" data-res="${r.id}">
+          ${resIconHTML(r)}
+          <span class="row-name">${r.name}</span>
+          <span class="row-qty" data-rqty="${r.id}">${fmt(have)}</span>
+          <span class="row-val">${fmtMoney(r.value)}</span>
+        </button>
+        ${open ? sellDetailHTML(r, have) : ""}
+      </div>`;
+    }).join("") + `</div>
+    <p class="hint">Only <b>delivered</b> ore can be sold. Set auto-sell to skim income while keeping stock for future factories.</p>`;
+  } else if (resSub === "alloys") {
+    h += `<div class="lockedbox"><div class="lockbig cy">${glyph("lock")}</div>
+      <b>Alloy Smelter — offline</b>
+      <p class="muted">Smelt ores into bronze, steel and beyond in the Production update. Your stockpiles carry over.</p>
+      <button class="btn ghost" data-act="tab" data-tab="production">Preview Production</button></div>`;
+  } else {
+    h += `<div class="lockedbox"><div class="lockbig cy">${glyph("lock")}</div>
+      <b>Item Fabricator — offline</b>
+      <p class="muted">Circuits, lenses and starship parts arrive after alloys. Hoard wisely.</p>
+      <button class="btn ghost" data-act="tab" data-tab="production">Preview Production</button></div>`;
+  }
+  return h;
+}
+function sellDetailHTML(r, have) {
+  const pct = S.autoSell[r.id] || 0;
+  return `<div class="sellbox">
+    <div class="sell-top"><b>${esc(r.name)}</b><span class="muted">${fmt(have)} × ${fmtMoney(r.value)} = <b class="cy">${fmtMoney(have * r.value)}</b></span></div>
+    <div class="sell-btns">
+      <button class="btn tiny" data-act="sell" data-res="${r.id}" data-frac="0.1">10%</button>
+      <button class="btn tiny" data-act="sell" data-res="${r.id}" data-frac="0.25">25%</button>
+      <button class="btn tiny" data-act="sell" data-res="${r.id}" data-frac="0.5">50%</button>
+      <button class="btn tiny primary" data-act="sell" data-res="${r.id}" data-frac="1">SELL ALL</button>
+    </div>
+    <label class="autosell">Auto-sell incoming <b data-autolab="${r.id}">${pct}%</b>
+      <input type="range" min="0" max="100" step="1" value="${pct}" data-auto="${r.id}">
+    </label>
+    <p class="muted tiny">${esc(r.blurb)}</p>
+  </div>`;
+}
+function incomePerSec() {
+  // value of ore arriving per sec (after auto-sell split it still counts as value)
+  let v = 0;
+  for (const def of PLANETS) {
+    const st = S.planets[def.id];
+    if (!st?.unlocked) continue;
+    const d = deliveryRateEstimate(S, def.id);
+    const totW = def.comp.reduce((a, c) => a + c.w, 0);
+    for (const c of def.comp) v += d * (c.w / totW) * (RES_MAP[c.res]?.value || 0);
+  }
+  return v;
+}
+
+/* ---------- planet panel ---------- */
+function planetHTML(pid) {
+  const def = PLANET_MAP[pid];
+  if (!def) return "";
+  const st = S.planets[pid];
+  if (!st.unlocked) {
+    const afford = S.cash >= def.cost;
+    return `<div class="p-head">
+        <span class="p-dot" style="--c:${def.palette.base}"></span>
+        <div><b>${esc(def.name)}</b><div class="muted small">${esc(def.blurb)}</div></div>
+      </div>
+      <div class="comp">${def.comp.map(c => `<span class="chip">${esc(RES_MAP[c.res].name)} ${Math.round(c.w / def.comp.reduce((a, x) => a + x.w, 0) * 100)}%</span>`).join("")}</div>
+      <div class="lockedbox"><div class="lockbig cy">${glyph("lock")}</div>
+        <b>Undiscovered world</b>
+        <p class="muted">Send a survey fleet to claim its ${esc(RES_MAP[def.comp[0].res].name).toLowerCase()} deposits.<br>Distance ${def.dist} · Rate ${fmtRate(def.baseRate)}</p>
+        <button class="btn primary big" data-act="unlock" data-pid="${def.id}" ${afford ? "" : "disabled"}>UNLOCK · ${fmtMoney(def.cost)}</button>
+        ${afford ? "" : `<div class="muted tiny">Need ${fmtMoney(def.cost - S.cash)} more</div>`}
+      </div>`;
+  }
+  const mr = mineRate(def, st.mine);
+  const tp = throughput(def, st);
+  const dl = Math.min(mr, tp);
+  const bottleneck = mr > tp * 1.05;
+  const stored = storeTotal(st);
+  const shipL = shipLoadTotal(st.ship);
+  const trip = tripTime(def, st.speed);
+  const totW = def.comp.reduce((a, c) => a + c.w, 0);
+  return `
+  <div class="p-head">
+    <span class="p-dot" style="--c:${def.palette.base};--c2:${def.palette.atmo}"></span>
+    <div><b>${esc(def.name)}</b>
+      <div class="muted small">Mine ${fmtRate(mr)} · Delivered ${fmtRate(dl)} · Round-trip ${fmt(trip)}s</div>
+    </div>
+  </div>
+  <div class="comp">${def.comp.map(c => `<span class="chip" style="border-color:${RES_MAP[c.res].color}55"><i style="background:${RES_MAP[c.res].color}"></i>${esc(RES_MAP[c.res].name)} ${Math.round(c.w / totW * 100)}%</span>`).join("")}</div>
+  <div class="storow">
+    <div class="sto"><span>Local store</span><b data-store>${fmt(stored)}</b></div>
+    <div class="sto"><span>En route</span><b>${fmt(shipL)} / ${fmt(cargoCap(def, st.cargo))}</b></div>
+    <div class="sto"><span>Bottleneck</span><b class="${bottleneck ? "warn" : "ok"}">${bottleneck ? "HAUL" : "FLOW"}</b></div>
+  </div>
+  ${bottleneck ? `<div class="warnbox">⚠ Rigs outpace the freighter — upgrade <b>Ship Engine</b> or <b>Cargo Hold</b>.</div>` : ""}
+  ${stored > cargoCap(def, st.cargo) * 8 ? `<div class="warnbox">⚠ Stockpile growing — ship can't keep up. Consider speed + cargo.</div>` : ""}
+  <div class="buymode">Buy: ${[1, 10, "MAX"].map(m => `<button class="btn tiny ${String(buyMode) === String(m) ? "primary" : ""}" data-buy="${m}">${m === "MAX" ? "MAX" : "×" + m}</button>`).join("")}</div>
+  ${UPGRADE_TRACKS.map(t => upRowHTML(def, st, t)).join("")}
+  <p class="hint">Distance ${def.dist} · freighter ${fmt(shipSpeed(def, st.speed))} u/s · hold ${fmt(cargoCap(def, st.cargo))}</p>`;
+}
+function upRowHTML(def, st, t) {
+  const lv = t.id === "mine" ? st.mine : t.id === "speed" ? st.speed : st.cargo;
+  const q = buyMode === "MAX" ? maxAffordable(def, t.id, lv, S.cash).n : buyMode;
+  const cost = buyMode === "MAX" ? maxAffordable(def, t.id, lv, S.cash).total : bulkCost(def, t.id, lv, q);
+  const cur = t.id === "mine" ? fmtRate(mineRate(def, lv)) : t.id === "speed" ? fmt(shipSpeed(def, lv)) + " u/s" : fmt(cargoCap(def, lv));
+  const nxt = t.id === "mine" ? fmtRate(mineRate(def, lv + Math.max(1, q))) : t.id === "speed" ? fmt(shipSpeed(def, lv + Math.max(1, q))) + " u/s" : fmt(cargoCap(def, lv + Math.max(1, q)));
+  const afford = S.cash >= cost && q > 0;
+  return `<div class="uprow">
+    <div class="up-ic">${glyph(t.icon)}</div>
+    <div class="up-mid"><b>${t.name} <span class="lv">Lv ${lv}</span></b>
+      <div class="muted small">${cur} → <span class="cy">${q > 0 ? nxt : cur}</span> · ${t.desc}</div>
+    </div>
+    <button class="btn small ${afford ? "primary" : ""}" data-act="up" data-pid="${def.id}" data-track="${t.id}" ${afford ? "" : "disabled"}>${q > 0 ? `+${q} · ${fmtMoney(cost)}` : "MAX"}</button>
+  </div>`;
+}
+
+/* ---------- placeholders / other tabs ---------- */
+function placeholderHTML(title, sub, text, cards) {
+  return `<div class="lockedbox big">
+    <div class="lockbig cy">${glyph("lock")}</div><b>${esc(sub)}</b>
+    <p class="muted">${esc(text)}</p>
+    <div class="pcards">${cards.map(c => `<div class="pcard dim"><b>${esc(c[0])}</b><span>${esc(c[1])}</span></div>`).join("")}</div>
+    <span class="pill">Expansion content — core mining loop first</span>
+  </div>`;
+}
+function boostsHTML() {
+  const rows = [
+    ["bolt", "MINE BOOST", "×1.2 mine rate, all planets, 1h"],
+    ["target", "PLANET BOOST", "×10 mine + ship + cargo, one planet, 5m"],
+    ["cash", "CASH WINDFALL", "The Ark sends a supply pod"],
+    ["flask", "PRODUCTION BOOST", "×10 smelter speed, 5m"],
+  ];
+  return `<div class="boostnote">Boosts arrive with the live-ops update. Early founders keep every stockpile.</div>` +
+    rows.map(r => `<div class="uprow dim"><div class="up-ic">${glyph(r[0])}</div>
+      <div class="up-mid"><b>${r[1]}</b><div class="muted small">${r[2]}</div></div>
+      <button class="btn small" disabled>Soon</button></div>`).join("");
+}
+function mothershipHTML() {
+  const n = PLANETS.filter(p => S.planets[p.id].unlocked).length;
+  return `<div class="ms-hero">
+      <div class="ms-ic cy">${glyph("ship")}</div>
+      <div><b>ARK “FOUNDRY-1”</b><div class="muted small">${n} / ${PLANETS.length} worlds linked · galaxy ${fmtMoney(galaxyValue(S))}</div></div>
+    </div>
+    <div class="uprow"><div class="up-ic">${glyph("galaxy")}</div><div class="up-mid"><b>SELL GALAXY</b><div class="muted small">Prestige for precious credits — unlocks after 6 worlds</div></div>
+      <button class="btn small" disabled>Locked</button></div>
+    <div class="uprow"><div class="up-ic">${glyph("home")}</div><div class="up-mid"><b>NEW ROOM</b><div class="muted small">Engineering / Aeronautical / Packaging wings</div></div>
+      <button class="btn small" disabled>Soon</button></div>
+    <div class="uprow"><div class="up-ic">${glyph("skin")}</div><div class="up-mid"><b>HULL SKINS</b><div class="muted small">Cosmetic fleet liveries</div></div>
+      <button class="btn small" disabled>Soon</button></div>
+    <p class="hint">Tip: tap the mothership in the galaxy to open this panel. Tap any planet to manage its rigs.</p>`;
+}
+
+/* ---------- HUD-driven dynamic refresh (cheap text updates) ---------- */
+function refreshDynamic() {
+  const body = $("sheet-body");
+  if (!body || !activeTab) return;
+  body.querySelectorAll("[data-rqty]").forEach(el => {
+    el.textContent = fmt(S.inv[el.dataset.rqty] || 0);
+  });
+  const st = body.querySelector("[data-store]");
+  if (st && planetId && S.planets[planetId]) st.textContent = fmt(storeTotal(S.planets[planetId]));
+}
+
+/* ---------- modal / toast ---------- */
+function showModal(html) {
+  $("modal-ctn").innerHTML = `<div class="modal-bg" data-act="close-modal"><div class="modal" onclick="event.stopPropagation()">${html}</div></div>`;
+  $("modal-ctn").querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", closeModal));
+  $("modal-ctn").querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", onSheetAct));
+}
+function closeModal() { $("modal-ctn").innerHTML = ""; }
+function settingsHTML() {
+  const mins = Math.floor((S.stats.playtime || 0) / 60);
+  return `<h3>Settings</h3>
+    <p class="muted">Galactic Foundry v1 · autosaves locally · offline progress up to 8h.</p>
+    <div class="uprow"><div class="up-mid"><b>Playtime</b><div class="muted small">${mins} min · earned ${fmtMoney(S.stats.earned)}</div></div></div>
+    <div class="mrow"><button class="btn primary" data-close>Done</button>
+    <button class="btn danger" data-act="reset">Wipe save</button></div>`;
+}
+function statsHTML() {
+  const n = PLANETS.filter(p => S.planets[p.id].unlocked).length;
+  return `<h3>Fleet statistics</h3>
+    <div class="statgrid">
+      <div><span>Cash</span><b>${fmtMoney(S.cash)}</b></div>
+      <div><span>Galaxy value</span><b>${fmtMoney(galaxyValue(S))}</b></div>
+      <div><span>Worlds</span><b>${n} / ${PLANETS.length}</b></div>
+      <div><span>Mined</span><b>${fmt(S.stats.mined)}</b></div>
+      <div><span>Delivered</span><b>${fmt(S.stats.delivered)}</b></div>
+      <div><span>Earned</span><b>${fmtMoney(S.stats.earned)}</b></div>
+    </div>
+    <button class="btn primary" data-close>Close</button>`;
+}
+function offlineHTML(g) {
+  const hrs = Math.floor(g.seconds / 3600), mins = Math.floor((g.seconds % 3600) / 60);
+  return `<h3>Welcome back, Founder</h3>
+    <p class="muted">Your freighters kept flying for ${hrs > 0 ? hrs + "h " : ""}${mins}m while you were away.</p>
+    <div class="statgrid"><div><span>Delivered value</span><b>${fmtMoney(g.delivered + g.cash)}</b></div>
+    <div><span>Cash gained</span><b class="cy">+${fmtMoney(g.cash)}</b></div></div>
+    <button class="btn primary" data-close>Collect</button>`;
+}
+let toastT = 0;
+function toast(msg) {
+  const c = $("toast-ctn");
+  c.innerHTML = `<div class="toast">${esc(msg)}</div>`;
+  clearTimeout(toastT);
+  toastT = setTimeout(() => c.innerHTML = "", 2200);
+}
+
+/* resource icon: layered gradient gem built with CSS */
+function resIconHTML(r) {
+  return `<span class="res-ic shape-${r.shape}" style="--a:${r.color};--b:${r.color2}" title="${esc(r.name)}">${r.short}</span>`;
+}
+
+/* ================= src/main.js ================= */
+/* Galactic Foundry — boot (main.js). Sim loop separated from render + UI. */
+
+let state, view;
+let last = performance.now();
+let acc = 0;
+let saveT = 0;
+let hudT = 0;
+const SIM_STEP = 0.1; // 10 Hz fixed sim
+
+boot();
+
+function boot() {
+  let hadSave = false;
+  try { hadSave = !!localStorage.getItem(SAVE_KEY); } catch (e) { /* private mode */ }
+  const res = load();
+  state = res.state;
+  let pendingOffline = null;
+  if (res.offlineGain && (res.offlineGain.cash > 1 || res.offlineGain.delivered > 1)) {
+    pendingOffline = offlineHTML(res.offlineGain);
+  }
+  const cv = document.getElementById("galaxy");
+  view = new GalaxyView(cv);
+  window.addEventListener("resize", () => view.resize());
+  initUI(state, view, {
+    dirty() { saveSoon(); refreshHUD(); },
+    reset() { state = resetSave(); save(state); location.reload(); },
+  }, {
+    hasSave: hadSave,
+    onPlay() {
+      // show the welcome-back report after the menu clears, not under it
+      if (pendingOffline) { const h = pendingOffline; pendingOffline = null; setTimeout(() => showModal(h), 350); }
+    },
+  });
+  save(state);
+  window.__gf = { state: () => state, view, loadSave: load };
+  requestAnimationFrame(frame);
+}
+
+function saveSoon() { saveT = 0; }
+
+function frame(now) {
+  let dt = (now - last) / 1000;
+  last = now;
+  if (dt > 1) dt = 1; // tab was hidden
+  acc += dt;
+  let n = 0;
+  while (acc >= SIM_STEP && n < 20) { tick(state, SIM_STEP); acc -= SIM_STEP; n++; }
+  view.draw(state, Math.min(dt, 0.05));
+  // throttled UI + autosave
+  hudT += dt; saveT += dt;
+  if (hudT > 0.25) { hudT = 0; refreshHUD(); refreshDynamic(); }
+  if (saveT > 5) { saveT = 0; save(state); }
+  requestAnimationFrame(frame);
+}
+
+// autosave on hide
+document.addEventListener("visibilitychange", () => { if (document.hidden) save(state); });
+window.addEventListener("beforeunload", () => save(state));
+
+</script>
+</body>
+</html>
