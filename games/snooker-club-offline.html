@@ -277,7 +277,11 @@
   .hero-pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
   .hero-pills span{background:rgba(26,16,9,.85);border:1px solid var(--line-soft);border-radius:20px;padding:6px 15px;font-size:12.5px;font-weight:600;color:var(--mut);box-shadow:0 6px 18px rgba(0,0,0,.4)}
   .hero-pills .newpill{border-color:rgba(226,164,90,.6);color:var(--neon-hi);box-shadow:0 0 16px rgba(226,164,90,.25);background:linear-gradient(180deg,rgba(64,38,16,.9),rgba(26,17,10,.9))}
-  .hero-pills .newpill b{background:linear-gradient(180deg,#ffe2b0,#d99a4e);color:#2a1604;border-radius:8px;padding:1px 7px;font-size:11px;margin-left:4px}
+ .hero-pills .newpill b{background:linear-gradient(180deg,#ffe2b0,#d99a4e);color:#2a1604;border-radius:8px;padding:1px 7px;font-size:11px;margin-left:4px}
+  /* menu buttons must respond instantly, even before the game module loads */
+  button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .menu-item{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .modal{overscroll-behavior:contain}
   .menu-list{max-width:470px;margin:8px auto 0;display:flex;flex-direction:column;gap:10px}
   .menu-item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;
     background:linear-gradient(180deg, rgba(48,28,14,.96), rgba(22,12,6,.97));
@@ -509,27 +513,27 @@
       <div class="hero-pills"><span>⚡ Quick Match</span><span>🎯 Practice</span><span>🃏 My Career</span><span>💾 Offline</span><span>🕯️ House rules</span></div>
     </div>
     <div class="menu-list">
-      <button class="menu-item" id="quickBtn">
+      <button type="button" class="menu-item" id="quickBtn">
         <span class="mi">⚡</span>
         <span class="mt"><b>Quick Match</b><small>Local frame on this device, or a match against the computer.</small></span>
         <span class="go">›</span>
       </button>
-      <button class="menu-item" id="practiceBtn">
+      <button type="button" class="menu-item" id="practiceBtn">
         <span class="mi">🎯</span>
         <span class="mt"><b>Practice</b><small>Solo drills, a 14-lesson academy, daily challenges and your own layouts.</small></span>
         <span class="go">›</span>
       </button>
-      <button class="menu-item" id="careerBtn">
+      <button type="button" class="menu-item" id="careerBtn">
         <span class="mi">🃏</span>
         <span class="mt"><b>My Career</b><small id="careerPreview"><b>£0</b> · 🏆 0 titles · best 0<br>🗓️ S2 0 pts · 0 titles<br>🎱 House Cue · 📍 The Local Club</small></span>
         <span class="go">›</span>
       </button>
-      <button class="menu-item" id="offlineBtn" disabled="">
+      <button type="button" class="menu-item" id="offlineBtn" disabled="">
         <span class="mi">💾</span>
         <span class="mt"><b>Download offline copy</b><small id="offlineStatus">⏳ Building offline file…</small></span>
         <span class="go">›</span>
       </button>
-      <button class="menu-item" id="houseBtn">
+      <button type="button" class="menu-item" id="houseBtn">
         <span class="mi">🕯️</span>
         <span class="mt"><b>House rules</b><small>Table settings, how to play, and the fine print.</small></span>
         <span class="go">›</span>
@@ -4885,7 +4889,7 @@ function rivalWinPct(rec) {
  * toasts whatever unlocks come back.
  * ========================================================================= */
 
-const CAREER_STORAGE_KEY = "snookerCareerV1";
+const KEY = "snookerCareerV1";
 
 /* ---------------- unlockable cues (perks are real, applied in input.js) ----------------
  * grip: fraction of side-spin absorbed at strike (steadier cueing, less swerve)
@@ -4992,7 +4996,7 @@ function blankCareer(name = "You", emoji = "🙂") {
 
 function loadCareer() {
   try {
-    const raw = localStorage.getItem(CAREER_STORAGE_KEY);
+    const raw = localStorage.getItem(KEY);
     if (!raw) return blankCareer();
     const c = Object.assign(blankCareer(), JSON.parse(raw));
     c.stats = Object.assign(blankStats(), c.stats || {});
@@ -5011,7 +5015,7 @@ function loadCareer() {
 }
 
 function saveCareer(c) {
-  try { localStorage.setItem(CAREER_STORAGE_KEY, JSON.stringify(c)); } catch { /* private mode */ }
+  try { localStorage.setItem(KEY, JSON.stringify(c)); } catch { /* private mode */ }
 }
 
 /** Equipped cue perks (multipliers the shot path applies). */
@@ -8161,9 +8165,9 @@ function exitPractice() {
 /* ---- practice hub (Classic / Academy / Daily / My layouts) ---- */
 function openPracticeHub(tab) {
   practiceTab = tab || practiceTab || "classic";
-  renderPracticeHub();
   const m = document.getElementById("practiceModal");
   if (m) m.hidden = false;
+  try { renderPracticeHub(); } catch (err) { console.error("[practice] hub render failed", err); }
 }
 function scenarioRowHTML(sc, records) {
   const rec = records[sc.id] || { completions: 0, bestStreak: 0 };
@@ -9052,7 +9056,7 @@ function openTourney(tab) {
   tourney.tab = tab || (tourney.current ? "event" : "setup");
   const m = document.getElementById("tourneyModal");
   if (m) m.hidden = false;
-  renderTourney();
+  try { renderTourney(); } catch (err) { console.error("[tourney] render failed", err); }
 }
 function closeTourney() {
   const m = document.getElementById("tourneyModal");
@@ -9984,9 +9988,9 @@ function updateCareerPreview() {
 }
 function openCareer(tab) {
   if (tab) careerUI.tab = tab;
-  renderCareer();
   const m = document.getElementById("careerModal");
   if (m) m.hidden = false;
+  try { renderCareer(); } catch (err) { console.error("[career] render failed", err); }
 }
 function closeCareer() {
   const m = document.getElementById("careerModal");
@@ -10235,7 +10239,7 @@ document.getElementById("replayViewBtn")?.addEventListener("click", function() {
 });
 document.getElementById("presentModal")?.addEventListener("click", () => ui.hidePresent());
 document.getElementById("frameOverScoreBtn")?.addEventListener("click", () => { try { ui.openScore(scorecardHTML(scorecard)); } catch (e) {} });
-document.getElementById("careerBtn")?.addEventListener("click", () => { updateCareerPreview(); openCareer("season"); });
+document.getElementById("careerBtn")?.addEventListener("click", () => { try { updateCareerPreview(); } catch (e) {} openCareer("season"); });
 document.getElementById("careerCloseBtn")?.addEventListener("click", closeCareer);
 document.getElementById("careerTabs")?.addEventListener("click", e => {
   const b = e.target.closest("[data-ctab]");
@@ -10555,13 +10559,13 @@ rules.reset();
 // menu name fields follow saved settings
 { const m1 = document.getElementById("p1nameM"), m2 = document.getElementById("p2nameM");
   if (m1) m1.value = settings.playerNames[0]; if (m2) m2.value = settings.playerNames[1]; }
-renderAIMenu();
+try { renderAIMenu(); } catch (err) { console.error("[boot] AI menu failed", err); }
 if (!["snooker12ft", "clubCasual", "compTight", "academyPractice", "club10ft"].includes(settings.tableId)) settings.tableId = "snooker12ft";
 try { applyTable(settings.tableId); } catch {}
 tourney.setup.name = settings.humanName || settings.playerNames[0] || "You";
-updateTourneyPreview();
+try { updateTourneyPreview(); } catch (err) { console.error("[boot] tourney preview failed", err); }
 applyVenue(career.venueId, 0);
-updateCareerPreview();
+try { updateCareerPreview(); } catch (err) { console.error("[boot] career preview failed", err); }
 try { if (season) { refreshAvailability(season, career); saveSeason(season); } } catch {}
 input.setAim(1, 0.055);
 input.syncSlider();
