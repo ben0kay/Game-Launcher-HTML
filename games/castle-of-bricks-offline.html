@@ -10,14 +10,9 @@ html{margin:0;padding:0;width:100%;height:100%;box-sizing:border-box}*,*:before,
 #levelLabel { font-weight:bold; font-size:13px; color:#ffe9a3; min-width:170px; }
 #coinsLabel { font-size:13px; background:#2a1a08; border:1px solid #8a6a2a; padding:3px 8px; border-radius:12px; }
 #coinsLabel.all { background:#1d4a22; border-color:#7dff8a; color:#d6ffd6; }
-#pieceBar { display:flex; gap:4px; flex-wrap:wrap; flex:1; min-width:200px; }
-.pieceBtn { display:flex; flex-direction:column; align-items:center; background:#232c47; border:2px solid #3a4666; border-radius:6px; padding:2px 4px; cursor:pointer; color:#e8dcc0; font-size:10px; }
-.pieceBtn.active { border-color:#ffd257; background:#3a2f18; box-shadow:0 0 8px #ffd25766; }
-.pieceBtn.empty { opacity:0.45; }
-.pieceBtn canvas { image-rendering: pixelated; }
 .toolBtn, .miniBtn { background:#232c47; color:#e8dcc0; border:2px solid #3a4666; border-radius:6px; padding:5px 9px; cursor:pointer; font-size:13px; font-family:inherit; }
 .toolBtn.active { border-color:#7dff8a; background:#1d3a22; }
-.toolBtn:hover, .miniBtn:hover, .pieceBtn:hover { border-color:#ffd257; }
+.toolBtn:hover, .miniBtn:hover { border-color:#ffd257; }
 #wrap { position:relative; width:100%; max-width:960px; margin:0 auto; }
 #game { width:100%; height:auto; display:block; background:#000; border:3px solid #3a4666; border-radius:8px; image-rendering:pixelated; image-rendering:crisp-edges; cursor:crosshair; touch-action:none; }
 #hintBar { text-align:center; font-size:12px; color:#b9c4de; min-height:18px; margin:4px 0; }
@@ -68,11 +63,9 @@ body { text-align:left; }
 #levelLabel { color:#1c1c20; background:#c9c9c9; border:1px solid #55555e; border-radius:4px; padding:2px 8px; }
 #coinsLabel { background:#c9c9c9; border-color:#55555e; color:#1c1c20; }
 #coinsLabel.all { background:#3f8e3f; border-color:#1c5e1c; color:#fff; }
-.pieceBtn { background:#c9c9c9; border-color:#55555e; color:#1c1c20; }
-.pieceBtn.active { border-color:#7e1f3a; background:#e8a0b4; box-shadow:0 0 8px #cf3f6688; }
 .toolBtn, .miniBtn { background:#c9c9c9; color:#1c1c20; border-color:#55555e; }
 .toolBtn.active { border-color:#1c5e1c; background:#8fd08f; }
-.toolBtn:hover, .miniBtn:hover, .pieceBtn:hover { border-color:#7e1f3a; }
+.toolBtn:hover, .miniBtn:hover { border-color:#7e1f3a; }
 .panel { background:#c9c9c9; border-color:#55555e; color:#1c1c20; }
 .panel h1, .panel h2 { color:#7e1f3a; text-shadow:1px 1px 0 #fff; }
 .panel .sub, .dim { color:#3f3f46; }
@@ -92,14 +85,13 @@ body { text-align:left; }
   <div id="topbar">
     <span id="levelLabel">1/15</span>
     <span id="coinsLabel">🪙 0/4</span>
-    <div id="pieceBar"><span class="dim" style="font-size: 12px;">no blocks — find the red caches!</span></div>
     <button id="toolBuildBtn" class="toolBtn active" title="Build (Tab)">🧱</button>
     <button id="toolHammerBtn" class="toolBtn" title="Hammer: smash cracked + destroy one red square (Tab / right-click)">🔨</button>
     <button id="rotBtn" class="toolBtn" title="Rotate (Q/E / wheel)">⟳</button>
     <button id="restartBtn" class="toolBtn" title="Restart (R)">↺</button>
     <button id="menuBtn" class="toolBtn" title="Menu (Esc)">☰</button>
     <button id="soundBtn" class="toolBtn" title="Sound">🔊</button>
-    <button id="musicBtn" class="toolBtn" title="Music" style="opacity: 1;">🎵</button>
+    <button id="musicBtn" class="toolBtn" title="Music" style="opacity: 0.5;">🚫</button>
   </div>
   <div id="testBar" hidden="">🧪 TEST MODE — win/lose will not save. <button id="testBackBtn" class="miniBtn">← Back to editor</button></div>
   <div id="wrap">
@@ -116,7 +108,7 @@ body { text-align:left; }
           <button id="dlBtn" class="bigBtn secondary" disabled="">Packing...</button>
           <button id="wipeBtn" class="bigBtn secondary">🗑 Erase save</button>
         </div>
-        <div class="sub">Move: A/D · Jump: Space · Place: left-click · Smash: right-click / 🔨 · Rotate: wheel or Q/E · 1–8 pieces · R restart</div>
+        <div class="sub">Move: A/D · Jump: Space · Place: left-click · Smash: right-click / 🔨 · Rotate: wheel or Q/E · R restart</div>
       </div>
     </div>
     <div id="levelSelect" class="overlay" hidden="">
@@ -133,10 +125,11 @@ body { text-align:left; }
         <h2>❓ How to Play</h2>
         <div class="helpList">
           <div>◀ ▶ / <kbd>A</kbd><kbd>D</kbd> move · <kbd>Space</kbd> jump (hold = higher). You can build <b>while running and jumping</b>.</div>
-          <div>🟥 <b>Blocks:</b> there is NO inventory — red blocks lie in the level. Walk over one to pocket it (<b>you carry ONE at a time</b>), then pick a block (click or <kbd>1</kbd>–<kbd>8</kbd>) and LEFT-CLICK to place. Green ghost = fits, red = blocked. Every ledge must be <b>jumped</b> onto — walking never climbs.</div>
+          <div>🟥 <b>Blocks:</b> there is NO inventory — red blocks lie in the level. Walk over one to pocket it (<b>you carry ONE at a time</b>), then LEFT-CLICK to place it. Green ghost = fits, red = blocked. When your hands are empty the ghost is gone. Every ledge must be <b>jumped</b> onto — walking never climbs.</div>
           <div>🔨 <b>Hammer:</b> smash <b>grey cracked bricks</b>, or smash your own red blocks <b>one square at a time</b>. Smashed red is gone for good — no refund. Right-click always smashes.</div>
           <div>🪙 Grab <b>every coin</b> to open the blue swirl, then touch it. <kbd>R</kbd> restarts instantly if stuck.</div>
           <div>👺 Stomp goblins from above — touching them any other way hurts. Spikes always hurt. Brass plates open gates; floating slabs glide.</div>
+          <div>🔥 <b>Red sparks</b> destroy <b>anything</b> instantly — you, goblins, and any red block placed on them. 🔷 <b>Blue sparks</b> are safe to touch, but red blocks placed on them flash white, then crumble after a few seconds — no refund.</div>
         </div>
         <div class="rowBtns"><button id="helpBackBtn" class="miniBtn">← Back</button></div>
       </div>
@@ -173,6 +166,8 @@ body { text-align:left; }
       <button data-brush="destr">🟫 Cracked</button>
       <button data-brush="wood">🪵 Wood</button>
       <button data-brush="spikes">🔺 Spikes</button>
+      <button data-brush="rspark">🔥 Red sparks</button>
+      <button data-brush="bspark">🔷 Blue sparks</button>
       <button data-brush="erase">⌫ Erase tile</button>
       <button data-brush="coin">🪙 Coin</button>
       <button data-brush="spawn">🧍 Spawn</button>
@@ -223,6 +218,8 @@ const T = {
   DESTR: 2,   // destructible by mouse (hammer)
   WOOD: 3,    // permanent wooden platform
   SPIKE: 4,   // hazard, non-solid overlay (sits in cell)
+  RSPARK: 5,  // red sparks: destroy anything instantly (player, goblin, placed blocks)
+  BSPARK: 6,  // blue sparks: safe to touch, but red blocks placed on them get a short fuse, flash, then crumble
 };
 const TILE_INFO = {
   0: { name: 'Empty', solid: false },
@@ -230,6 +227,8 @@ const TILE_INFO = {
   2: { name: 'Cracked bricks', solid: true },
   3: { name: 'Wood platform', solid: true },
   4: { name: 'Spikes', solid: false },
+  5: { name: 'Red sparks', solid: false },
+  6: { name: 'Blue sparks', solid: false },
 };
 function inBounds(tx, ty) {
   return tx >= 0 && ty >= 0 && tx < COLS && ty < ROWS;
@@ -718,6 +717,9 @@ function overlapR(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y
 
 
 // Grid-based build + destroy. Placed cells tracked individually; hammer removes one cell, no refund.
+// Blue-spark fuses: cells placed on blue sparks get an expiry timestamp (game time);
+// the engine breaks them when it passes (no refund), and they flash while fused.
+const BLUE_FUSE_T = 2.5;
 class Builder {
   constructor() {
     this.inv = {};          // pid -> count
@@ -726,6 +728,7 @@ class Builder {
     this.placed = [];       // {pid, rot, cells:[{x,y}]}
     this.placedSet = new Set(); // "x,y"
     this.ghost = null;      // {x,y,cells,ok,reason}
+    this.fused = new Map(); // "x,y" -> game-time expiry (blue sparks)
   }
   load(inv) {
     this.inv = { ...inv };
@@ -733,8 +736,9 @@ class Builder {
       this.sel = Object.keys(this.inv).find(k => this.inv[k] > 0) || 'single';
     }
     this.rot = 0; this.tool = 'build'; this.placed = []; this.placedSet = new Set();
+    this.fused = new Map();
   }
-  grant(pid, n) { this.inv[pid] = (this.inv[pid] || 0) + n; if ((this.inv[pid] > 0) && this.sel === 'single' && pid !== 'single') {} }
+  grant(pid, n) { this.inv[pid] = (this.inv[pid] || 0) + n; this.sel = pid; this.rot = 0; }
   solidRects() {
     const out = [];
     for (const key of this.placedSet) {
@@ -745,14 +749,21 @@ class Builder {
   }
   updateGhost(mtx, mty, level, playerRect, enemies, collectibles, mechanisms) {
     if (this.tool !== 'build') { this.ghost = null; return; }
+    // One block at a time, no inventory UI: the carried block is always the
+    // selection. Hands empty -> no ghost preview at all.
+    if ((this.inv[this.sel] || 0) <= 0) {
+      const nxt = Object.keys(this.inv).find(k => this.inv[k] > 0);
+      if (!nxt) { this.ghost = null; return; }
+      this.sel = nxt;
+    }
     const cells = pieceCellsAt(this.sel, this.rot, mtx, mty);
     let ok = true, reason = '';
-    if ((this.inv[this.sel] || 0) <= 0) { ok = false; reason = 'none left'; }
-    else if (!cells.length) { ok = false; reason = 'empty'; }
+    if (!cells.length) { ok = false; reason = 'empty'; }
     else for (const c of cells) {
       if (!inBounds(c.x, c.y)) { ok = false; reason = 'out of bounds'; break; }
       const tv = level.tiles[c.y][c.x];
-      if (tv !== T.EMPTY && !(tv === T.SPIKE)) { ok = false; reason = 'blocked'; break; }
+      // sparks never block placement: red burns the cells on placement, blue starts their fuse
+      if (tv !== T.EMPTY && tv !== T.SPIKE && tv !== T.RSPARK && tv !== T.BSPARK) { ok = false; reason = 'blocked'; break; }
       if (tv === T.SPIKE) { ok = false; reason = 'spikes'; break; }
       if (this.placedSet.has(c.x + ',' + c.y)) { ok = false; reason = 'occupied'; break; }
       // doors / movers
@@ -792,7 +803,7 @@ class Builder {
     }
     this.ghost = { x: mtx, y: mty, cells, ok, reason };
   }
-  tryPlace(level, fx, sfx) {
+  tryPlace(level, fx, sfx, now = 0) {
     const g = this.ghost;
     if (!g || !g.ok) { sfx.invalid(); return false; }
     for (const c of g.cells) this.placedSet.add(c.x + ',' + c.y);
@@ -807,6 +818,29 @@ class Builder {
     fx.burst(x0 + 16, y0 + 8, 8, { colors: ['#ef7ba0', '#cf3f66'], speed: 90, grav: 500 });
     fx.placeFlash(x0, y0, (Math.max(...xs) - Math.min(...xs) + 1) * TILE, 0);
     sfx.place();
+    // sparks: red destroys overlapping cells instantly (no refund); blue starts their fuse
+    let sizzling = null, zapped = 0;
+    for (const c of g.cells) {
+      const tv = inBounds(c.x, c.y) ? level.tiles[c.y][c.x] : T.EMPTY;
+      const key = c.x + ',' + c.y;
+      if (tv === T.RSPARK) {
+        if (this.placedSet.delete(key)) {
+          const idx = this.placed.findIndex(p => p.cells.some(k => k.x === c.x && k.y === c.y));
+          if (idx >= 0) {
+            const pc = this.placed[idx];
+            pc.cells = pc.cells.filter(k => !(k.x === c.x && k.y === c.y));
+            if (!pc.cells.length) this.placed.splice(idx, 1);
+          }
+          fx.poof(c.x * TILE + 16, c.y * TILE + 16);
+          zapped++;
+        }
+      } else if (tv === T.BSPARK) {
+        this.fused.set(key, now + BLUE_FUSE_T);
+        if (!sizzling) sizzling = c;
+      }
+    }
+    if (zapped > 0) { sfx.destroy(); fx.addShake(3); }
+    if (sizzling) fx.floatText(sizzling.x * TILE + 16, sizzling.y * TILE - 6, 'unstable!', '#7bd7ff');
     return true;
   }
   // hammer: destructible tile or ONE placed cell at tile.
@@ -817,6 +851,7 @@ class Builder {
     const key = tx + ',' + ty;
     if (this.placedSet.has(key)) {
       this.placedSet.delete(key);
+      this.fused.delete(key);
       const idx = this.placed.findIndex(p => p.cells.some(c => c.x === tx && c.y === ty));
       if (idx >= 0) {
         const pc = this.placed[idx];
@@ -851,6 +886,11 @@ class Builder {
 // - You carry ONE block at a time: walk over a red cache to pocket it, place or
 //   smash it, then come back for the next. Caches with count>1 pay out 1 per touch.
 // - Smashed red bricks are gone for good: hammering removes ONE cell, no refund.
+// - Hazards: spikes kill on touch and block placement. Red sparks (T.RSPARK)
+//   destroy ANYTHING instantly — player, goblins, and placed blocks (placing
+//   onto them burns the cells, no refund). Blue sparks (T.BSPARK) are safe to
+//   touch but red blocks placed on them get a 2.5s fuse: they flash, then
+//   crumble (no refund). Both paintable in the editor (rspark/bspark brushes).
 // - The max jump: standing hops clear a flat 1-gap; full sprint clears a flat
 //   2-gap and up-1-over-1 — and NEVER up-1-over-2 (a standing jump at a
 //   2-wide platform one tile up always bonks the far face, so bridge stones
@@ -924,7 +964,7 @@ const LEVELS = [];
 }
 // 5 — square
 {
-  const L = base('Block Party', 'New block: 2x2 BLOCK. Grab it (key 4 selects it) — one block neatly helps plug the gap.', {});
+  const L = base('Block Party', 'New block: 2x2 BLOCK. Walk over it to pocket it — one block neatly plugs the gap.', {});
   floor(L.tiles, 15);
   plat(L.tiles, 1, 12, 12); plat(L.tiles, 17, 12, 12);
   fillRect(L.tiles, 1, 13, 1, 2, T.STONE); fillRect(L.tiles, 28, 13, 1, 2, T.STONE);
@@ -971,7 +1011,7 @@ const LEVELS = [];
 }
 // 8 — S and Z as ready-made staircases
 {
-  const L = base('Serpentine', 'New blocks: STEP (S, key 7) and ZIG (Z, key 8). They ARE staircases — lay them down and hop up!', {});
+  const L = base('Serpentine', 'New blocks: STEP (S) and ZIG (Z). They ARE staircases — pocket one, lay it down and hop up!', {});
   floor(L.tiles, 15);
   plat(L.tiles, 14, 12, 7);
   L.spawn = { tx: 2, ty: 14 }; L.exit = { tx: 26, ty: 14 };
@@ -1126,6 +1166,7 @@ LEVELS.forEach((L, i) => { L.id = i + 1; });
 
 
 
+
 // Game: owns canvas, loop, input, level state, rendering.
 class Game {
   constructor(canvas, opts = {}) {
@@ -1263,7 +1304,7 @@ class Game {
     return out;
   }
   allSolids() { return this.solidsFor(null); }
-  place() { this.builder.updateGhost(this.mouse.tx, this.mouse.ty, this.level, this.player, this.enemies, this.items, this.mech); if (this.builder.tryPlace(this.level, this.fx, SFX)) this.onChange(); else this.onChange(); }
+  place() { this.builder.updateGhost(this.mouse.tx, this.mouse.ty, this.level, this.player, this.enemies, this.items, this.mech); if (this.builder.tryPlace(this.level, this.fx, SFX, this.time)) this.onChange(); else this.onChange(); }
   hammer(tx, ty) { if (this.builder.hammerAt(tx, ty, this.level, this.fx, SFX)) { this.onChange(); } }
   start() { if (this.running) return; this.running = true; this._last = performance.now(); const loop = t => { if (!this.running) return; let dt = (t - this._last) / 1000; this._last = t; dt = Math.min(dt, 1 / 30); if (!this.paused) this.update(dt); this.render(); this._raf = requestAnimationFrame(loop); }; this._raf = requestAnimationFrame(loop); }
   stop() { this.running = false; cancelAnimationFrame(this._raf); }
@@ -1311,9 +1352,18 @@ class Game {
     this.enemies.update(dt, r => this.solidsFor(r));
     // ghost preview
     if (this.mouse.inside) this.builder.updateGhost(this.mouse.tx, this.mouse.ty, this.level, this.player, this.enemies, this.items, this.mech);
-    // spikes
+    // spikes + red sparks kill the player on touch (blue sparks are safe to touch)
     if (this.hitSpikes()) return this.die();
+    if (this.hitRedSparks()) return this.die();
     if (this.player.y > ROWS * TILE + 60) return this.die(true);
+    // red sparks destroy goblins too
+    for (const e of this.enemies.list) {
+      if (!e.dead && this.tileAt(e.x + e.w / 2, e.y + e.h / 2) === T.RSPARK) {
+        e.dead = true; e.deadT = 0;
+        this.fx.burst(e.x + e.w / 2, e.y + 10, 14, { colors: ['#ff5a2a', '#c92a1a', '#ffd257'] });
+        SFX.destroy();
+      }
+    }
     // enemies collision
     for (const e of this.enemies.list) {
       if (e.dead) continue;
@@ -1358,6 +1408,16 @@ class Game {
         this.onChange();
       }
     }
+    // blue-spark fuses: flash, then crumble (no refund)
+    if (this.builder.fused.size) {
+      for (const [key, exp] of this.builder.fused) {
+        if (this.time >= exp) {
+          this.builder.fused.delete(key);
+          const [tx, ty] = key.split(',').map(Number);
+          if (this.builder.placedSet.has(key)) this.builder.hammerAt(tx, ty, this.level, this.fx, SFX);
+        }
+      }
+    }
     // exit
     const ex = this.mech.exit;
     if (ex && this.items.remaining === 0) {
@@ -1373,6 +1433,10 @@ class Game {
     if (this.dustT <= 0) { this.dustT = 0.4 + Math.random() * 0.8; this.fx.parts.push({ x: Math.random() * COLS * TILE, y: Math.random() * ROWS * TILE, vx: 8 + Math.random() * 12, vy: -6 - Math.random() * 8, life: 0, max: 2.5, size: 1.5, color: '#ffffff', grav: -4 }); }
     this.fx.update(dt);
   }
+  tileAt(px, py) {
+    const tx = Math.floor(px / TILE), ty = Math.floor(py / TILE);
+    return inBounds(tx, ty) ? this.level.tiles[ty][tx] : T.EMPTY;
+  }
   hitSpikes() {
     const p = this.player;
     const x0 = Math.floor(p.x / TILE), x1 = Math.floor((p.x + p.w) / TILE);
@@ -1382,6 +1446,20 @@ class Game {
       if (this.level.tiles[ty][tx] === T.SPIKE) {
         // forgiving hitbox
         const sx = tx * TILE + 6, sy = ty * TILE + 12, sw = TILE - 12, sh = TILE - 12;
+        if (p.x < sx + sw && p.x + p.w > sx && p.y < sy + sh && p.y + p.h > sy) return true;
+      }
+    }
+    return false;
+  }
+  hitRedSparks() {
+    const p = this.player;
+    const x0 = Math.floor(p.x / TILE), x1 = Math.floor((p.x + p.w) / TILE);
+    const y0 = Math.floor(p.y / TILE), y1 = Math.floor((p.y + p.h) / TILE);
+    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
+      if (!inBounds(tx, ty)) continue;
+      if (this.level.tiles[ty][tx] === T.RSPARK) {
+        // wispy flames: slightly forgiving hitbox
+        const sx = tx * TILE + 8, sy = ty * TILE + 8, sw = TILE - 16, sh = TILE - 8;
         if (p.x < sx + sw && p.x + p.w > sx && p.y < sy + sh && p.y + p.h > sy) return true;
       }
     }
@@ -1435,6 +1513,8 @@ class Game {
       else if (v === T.DESTR) this.destr(ctx, px, py, x, y);
       else if (v === T.WOOD) this.wood(ctx, px, py);
       else if (v === T.SPIKE) this.spikes(ctx, px, py);
+      else if (v === T.RSPARK) this.sparkTile(ctx, px, py, true);
+      else if (v === T.BSPARK) this.sparkTile(ctx, px, py, false);
     }
   }
   stone(ctx, px, py, x, y) {
@@ -1478,6 +1558,26 @@ class Game {
     ctx.strokeRect(px + 5, py + 5, TILE - 10, TILE - 10);
     ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(px + 7, py + 7, 4, 4);
   }
+  sparkTile(ctx, px, py, red) {
+    // scorched base + three flickering spark bolts
+    ctx.fillStyle = '#23232a'; ctx.fillRect(px, py, TILE, TILE);
+    const t = this.time * (red ? 13 : 7) + px * 0.7;
+    for (let i = 0; i < 3; i++) {
+      const x0 = px + 7 + i * 9;
+      const flick = Math.sin(t + i * 2.1) * 0.5 + 0.5;
+      const h = (red ? 13 : 9) + flick * (red ? 11 : 7);
+      const by = py + 30;
+      ctx.fillStyle = red ? (i === 1 ? '#ff5a2a' : '#c92a1a') : (i === 1 ? '#7bd7ff' : '#2a7ac9');
+      ctx.beginPath();
+      ctx.moveTo(x0 - 3, by); ctx.lineTo(x0 + 1, by - h * 0.45);
+      ctx.lineTo(x0 - 2, by - h * 0.6); ctx.lineTo(x0 + 2, by - h);
+      ctx.lineTo(x0 + 4, by - h * 0.5); ctx.lineTo(x0 + 3, by);
+      ctx.closePath(); ctx.fill();
+      // bright core
+      ctx.fillStyle = red ? `rgba(255,215,120,${0.35 + flick * 0.5})` : `rgba(220,245,255,${0.35 + flick * 0.5})`;
+      ctx.fillRect(x0, by - h * 0.7, 2, h * 0.55);
+    }
+  }
   spikes(ctx, px, py) {
     // grey steel teeth on a dark base
     ctx.fillStyle = '#2b2b30'; ctx.fillRect(px, py + 24, TILE, 8);
@@ -1501,6 +1601,14 @@ class Game {
       ctx.fillRect(px + 1, py + 1, 3, TILE - 2);
       ctx.fillStyle = '#8e2440'; ctx.fillRect(px + 4, py + 14, TILE - 8, 2);
       ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(px + 4, py + 4, 5, 5);
+      // blue-spark fuse: flash faster as the crumble nears
+      if (this.builder.fused.has(key)) {
+        const left = this.builder.fused.get(key) - this.time;
+        const rate = left < 1 ? 26 : 12;
+        if (Math.sin(this.time * rate + tx * 3) > 0) {
+          ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillRect(px + 1, py + 1, TILE - 2, TILE - 2);
+        }
+      }
     }
   }
   drawGhost(ctx) {
@@ -1508,11 +1616,18 @@ class Game {
     if (!g || !this.mouse.inside || this.builder.tool !== 'build') return;
     for (const c of g.cells) {
       if (c.x < 0 || c.y < 0 || c.x >= COLS || c.y >= ROWS) continue;
+      let fill = g.ok ? '#7dff8a' : '#ff5a5a', stroke = g.ok ? '#2fa33f' : '#a32f2f';
+      if (g.ok) {
+        // warn about spark tiles: orange = burns instantly, light blue = temporary
+        const tv = this.level.tiles[c.y][c.x];
+        if (tv === T.RSPARK) { fill = '#ff7b2a'; stroke = '#a33a1f'; }
+        else if (tv === T.BSPARK) { fill = '#7bd7ff'; stroke = '#1f6ea3'; }
+      }
       ctx.globalAlpha = 0.55;
-      ctx.fillStyle = g.ok ? '#7dff8a' : '#ff5a5a';
+      ctx.fillStyle = fill;
       ctx.fillRect(c.x * TILE + 1, c.y * TILE + 1, TILE - 2, TILE - 2);
       ctx.globalAlpha = 1;
-      ctx.strokeStyle = g.ok ? '#2fa33f' : '#a32f2f'; ctx.lineWidth = 2;
+      ctx.strokeStyle = stroke; ctx.lineWidth = 2;
       ctx.strokeRect(c.x * TILE + 1, c.y * TILE + 1, TILE - 2, TILE - 2);
     }
     // hammer highlight
@@ -1567,17 +1682,29 @@ class Game {
     }
   }
   drawPickups(ctx) {
-    // loose red blocks lying in the level: walk over to pocket them
+    // pocketable red blocks, drawn as the actual piece shape in brick red
     for (const p of this.items.pickups) {
       if (p.taken) continue;
       const bob = Math.sin(p.phase) * 3;
-      const y = p.y - 8 + bob;
-      ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(p.x - 11, p.y + 12, 22, 3);
-      ctx.fillStyle = '#7e1f3a'; ctx.fillRect(p.x - 11, y - 6, 22, 20);
-      ctx.fillStyle = '#cf3f66'; ctx.fillRect(p.x - 10, y - 5, 20, 18);
-      ctx.fillStyle = '#ef7ba0'; ctx.fillRect(p.x - 10, y - 5, 20, 3);
-      ctx.fillStyle = '#fff'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
-      ctx.fillText('+' + p.count, p.x, y + 9);
+      const cells = (PIECES[p.piece] && PIECES[p.piece].cells) || [[1]];
+      const w = cells[0].length, h = cells.length;
+      const s = Math.max(4, Math.min(11, Math.floor(24 / w), Math.floor(18 / h)));
+      const bw = w * s, bh = h * s;
+      const ox = Math.round(p.x - bw / 2), oy = Math.round(p.y - 8 + bob - bh / 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.25)';
+      ctx.fillRect(ox - 2, p.y + 11, bw + 4, 3);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        if (!cells[y][x]) continue;
+        ctx.fillStyle = '#7e1f3a'; ctx.fillRect(ox + x * s, oy + y * s, s, s);
+        ctx.fillStyle = '#cf3f66'; ctx.fillRect(ox + x * s + 1, oy + y * s + 1, s - 2, s - 2);
+        ctx.fillStyle = '#ef7ba0'; ctx.fillRect(ox + x * s + 1, oy + y * s + 1, s - 2, 2);
+      }
+      if ((p.count || 1) > 1) {
+        ctx.fillStyle = '#4a0f22';
+        ctx.fillRect(ox + bw - 9, oy + bh - 8, 16, 12);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center';
+        ctx.fillText('×' + p.count, ox + bw, oy + bh + 1);
+      }
     }
   }
   drawExit(ctx) {
@@ -1701,7 +1828,7 @@ class UI {
     this.game = game; this.levels = levels;
     this.opts = opts;
     this.el = {};
-    ['topbar', 'levelLabel', 'coinsLabel', 'pieceBar', 'toolBuildBtn', 'toolHammerBtn', 'rotBtn',
+    ['topbar', 'levelLabel', 'coinsLabel', 'toolBuildBtn', 'toolHammerBtn', 'rotBtn',
      'restartBtn', 'menuBtn', 'soundBtn', 'musicBtn', 'menu', 'playBtn', 'levelsBtn', 'editorBtn',
      'helpBtn', 'dlBtn', 'wipeBtn', 'levelSelect', 'levelGrid', 'customGrid', 'lsBackBtn',
      'help', 'helpBackBtn', 'winModal', 'winTitle', 'winSub', 'nextBtn', 'replayBtn', 'winMenuBtn',
@@ -1827,36 +1954,6 @@ class UI {
     this.el.coinsLabel.classList.toggle('all', rem === 0 && tot > 0);
     this.el.toolBuildBtn.classList.toggle('active', g.builder.tool === 'build');
     this.el.toolHammerBtn.classList.toggle('active', g.builder.tool === 'hammer');
-    // pieces
-    this.el.pieceBar.innerHTML = '';
-    PIECE_ORDER.forEach((pid, idx) => {
-      const n = g.builder.inv[pid] || 0;
-      if (!(n > 0) && !(pid in (g.level?.startPieces || {}))) {
-        // still show locked silhouettes for discoverability? show only if ever relevant
-        if (!Object.keys(g.builder.inv).includes(pid)) return;
-      }
-      const b = document.createElement('button');
-      b.className = 'pieceBtn' + (g.builder.sel === pid && g.builder.tool === 'build' ? ' active' : '') + (n <= 0 ? ' empty' : '');
-      b.title = `${PIECES[pid].name} (${PIECE_HOTKEYS[pid]}) — ${PIECES[pid].desc}`;
-      const cv = document.createElement('canvas'); cv.width = 44; cv.height = 28;
-      drawPieceIcon(cv, pid, n > 0 ? PIECES[pid].color : '#555');
-      const lb = document.createElement('span'); lb.textContent = `${PIECE_HOTKEYS[pid]} ×${n}`;
-      b.append(cv, lb);
-      b.onclick = () => { if (n > 0) { g.builder.sel = pid; g.builder.tool = 'build'; SFX.select(); this.refreshHUD(); } };
-      this.el.pieceBar.appendChild(b);
-    });
-    if (!this.el.pieceBar.children.length) {
-      const s = document.createElement('span');
-      s.className = 'dim'; s.style.fontSize = '12px'; s.textContent = 'no blocks — find the red caches!';
-      this.el.pieceBar.appendChild(s);
-    } else {
-      const carried = Object.values(g.builder.inv).reduce((a, b) => a + (b || 0), 0);
-      if (carried > 0) {
-        const s = document.createElement('span');
-        s.className = 'dim'; s.style.fontSize = '12px'; s.textContent = '· hands full (1/1)';
-        this.el.pieceBar.appendChild(s);
-      }
-    }
   }
 }
 function drawPieceIcon(cv, pid, color) {
@@ -2021,8 +2118,8 @@ class Editor {
       return;
     }
     const b = this.brush;
-    if (b === 'stone' || b === 'destr' || b === 'wood' || b === 'spikes') {
-      d.tiles[ty][tx] = b === 'stone' ? T.STONE : b === 'destr' ? T.DESTR : b === 'wood' ? T.WOOD : T.SPIKE;
+    if (b === 'stone' || b === 'destr' || b === 'wood' || b === 'spikes' || b === 'rspark' || b === 'bspark') {
+      d.tiles[ty][tx] = b === 'stone' ? T.STONE : b === 'destr' ? T.DESTR : b === 'wood' ? T.WOOD : b === 'spikes' ? T.SPIKE : b === 'rspark' ? T.RSPARK : T.BSPARK;
     } else if (b === 'erase') d.tiles[ty][tx] = T.EMPTY;
     else if (b === 'coin') { if (!d.coins.some(c => c.tx === tx && c.ty === ty)) d.coins.push({ tx, ty }); }
     else if (b === 'spawn') d.spawn = { tx, ty };
@@ -2076,6 +2173,11 @@ class Editor {
       else if (v === T.DESTR) { ctx.fillStyle = '#8a5a34'; ctx.fillRect(px, py, TILE, TILE); ctx.fillStyle = '#3d2412'; ctx.fillRect(px + 8, py + 8, 16, 2); ctx.fillRect(px + 8, py + 16, 16, 2); }
       else if (v === T.WOOD) { ctx.fillStyle = '#7a4f28'; ctx.fillRect(px, py, TILE, TILE); }
       else if (v === T.SPIKE) { ctx.fillStyle = '#222'; ctx.fillRect(px, py, TILE, TILE); ctx.fillStyle = '#aab'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(px + i * 8, py + 32); ctx.lineTo(px + i * 8 + 4, py + 12); ctx.lineTo(px + i * 8 + 8, py + 32); ctx.fill(); } }
+      else if (v === T.RSPARK || v === T.BSPARK) {
+        ctx.fillStyle = '#23232a'; ctx.fillRect(px, py, TILE, TILE);
+        ctx.fillStyle = v === T.RSPARK ? '#ff5a2a' : '#7bd7ff';
+        for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(px + 5 + i * 9, py + 30); ctx.lineTo(px + 9 + i * 9, py + 12); ctx.lineTo(px + 13 + i * 9, py + 30); ctx.fill(); }
+      }
       else { ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.strokeRect(px + 0.5, py + 0.5, TILE, TILE); }
     }
     const dot = (tx, ty, color, label) => {
