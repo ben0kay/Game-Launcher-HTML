@@ -48,7 +48,7 @@ Follow the complete [game-integration standard in AGENTS.md](AGENTS.md). Every n
 
 ### Developer expansion ideas
 
-In Developer Mode, every game has an **Ideas** button. It opens a shared modal with proposed development phases, a standard preservation instruction, and a copyable prompt per phase (including the instruction, game title and full bullets). Use `ideas: [{title, items}]` in the catalogue; games without a roadmap display an empty state. DemonStar, Word Mojo Gold, Castle of Bricks, Fractured Horizons and Snooker Club have phased expansion roadmaps. See AGENTS.md for the authoring standard.
+In Developer Mode, every game has an **Ideas** button. It opens a shared modal with proposed development phases, a standard preservation instruction, and a copyable prompt per phase (including the instruction, game title and full bullets). Use `ideas: [{title, items}]` in the catalogue; games without a roadmap display an empty state. DemonStar, Word Mojo Gold, Castle of Bricks, Fractured Horizons, Snooker Club and Starfall Frontier have phased expansion roadmaps. Starfall Frontier has ten detailed phases based on the owner's newer export and original Vector Space Shooter design; the roadmap does not modify the playable export. See AGENTS.md for the authoring standard.
 
 ## Adding another section
 
