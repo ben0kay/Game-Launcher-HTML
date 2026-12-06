@@ -89,6 +89,7 @@ Create a standalone page (or a dedicated subfolder for a larger application), th
 - dark-signal-rogue-sector-offline.html: repaired; syntax passed.
 - fractured-horizons-offline.html: repaired; syntax passed.
 - snooker-club-offline.html: repaired; syntax passed.
+- Snooker Club (December 6, 2026 export): fixed duplicate module-scoped storage identifier declarations in the flattened offline bundle and separated career/season statistics helpers and career/tournament frame-recording functions. Existing localStorage key strings and gameplay remain unchanged. Full bundle syntax and mocked-DOM startup/menu handlers passed; real browser and live deployment remain unverified.
 
 No browser smoke test performed. Uploaded gameplay was retained; repairs concern export markup, script parsing and local storage identifier collisions only.
 
