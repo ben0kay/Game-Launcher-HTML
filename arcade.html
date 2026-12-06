@@ -14,6 +14,38 @@
 .info-dialog{width:min(780px,calc(100% - 28px))}.info-head{position:sticky;top:0;z-index:4;background:var(--panel)}.info-body{gap:16px}.info-body #info-summary{font-size:15px;max-width:68ch}.info-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:2px 0 6px}.info-stat{display:flex;flex-direction:column;gap:2px;background:#101a29;border:1px solid var(--line);border-radius:10px;padding:12px 9px;text-align:center}.info-stat strong{font-size:25px;line-height:1.15;color:var(--accent);font-variant-numeric:tabular-nums}.info-stat span{font-size:11px;color:var(--muted)}.info-content{gap:14px;padding-top:12px;border-top:1px solid var(--line)}.info-body .info-content>h3{font-size:21px}.info-groups{display:grid;gap:12px}.info-group{background:#101927;border:1px solid var(--line);border-radius:12px;padding:17px 18px}.info-group h4{font-size:16px;line-height:1.35;color:var(--accent);margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line);letter-spacing:.01em}.info-body .info-group ul{display:grid;gap:12px;padding-left:18px;line-height:1.6;font-size:14px}.info-group li::marker{color:#78b9aa}.info-group li strong{display:block;color:var(--text);font-size:14px;font-weight:700;line-height:1.45;margin-bottom:2px}.info-group li span{display:block;color:var(--muted)}.info-body .info-group ul>li+li{padding-top:10px;border-top:1px solid #29374b80}@media(max-width:600px){.info-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.info-stat strong{font-size:22px}.info-group{padding:13px}.info-body .info-group ul{font-size:13px;gap:10px}}
 /* Developer-only expansion ideas */
 .ideas-intro{background:#101927;border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:8px}.ideas-intro p{font-size:14px;color:var(--muted);margin:0}.ideas-phase-head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}.ideas-phase-head h4{flex:1;min-width:180px;border:0;margin:0;padding:0}.ideas-phase-head .btn{font-size:12px;padding:8px 12px;white-space:nowrap}.ideas-phase li{line-height:1.65}.ideas-fallback{width:100%;min-height:140px;font:inherit;font-size:13px;background:#101927;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical}.ideas-status{min-height:1.2em;color:var(--accent);font-size:12px}
+
+/* Phone compact mode: two cards per row and minimal browsing chrome. */
+@media(max-width:600px){
+ .shell:has(.grid.compact){padding:0 10px 20px}
+ .shell:has(.grid.compact) .top{padding:9px 0;gap:6px;flex-wrap:nowrap}
+ .shell:has(.grid.compact) .brand{gap:7px;font-size:12px}
+ .shell:has(.grid.compact) .mark{width:30px;height:30px;font-size:17px}
+ .shell:has(.grid.compact) .brand .small,.shell:has(.grid.compact) nav>.small{display:none}
+ .shell:has(.grid.compact) nav .btn{padding:5px 9px;font-size:12px}
+ .shell:has(.grid.compact) .hero{display:none}
+ .shell:has(.grid.compact) .heading{margin:9px 0 6px}
+ .shell:has(.grid.compact) .heading h2{font-size:17px}
+ .shell:has(.grid.compact) .controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:7px}
+ .shell:has(.grid.compact) .controls>*{min-width:0;width:100%;padding:7px 8px;font-size:12px;line-height:1.3;min-height:32px}
+ .shell:has(.grid.compact) .filters{flex-wrap:nowrap;overflow-x:auto;gap:5px;margin-bottom:8px;padding-bottom:4px}
+ .shell:has(.grid.compact) .chip{flex:none;white-space:nowrap;font-size:11px;padding:5px 9px}
+ .grid.compact{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ .grid.compact .card{min-width:0;border-radius:9px}
+ .grid.compact .cover{height:auto;aspect-ratio:2/1;min-height:0}
+ .grid.compact .fav{width:30px;height:30px;top:4px;right:4px;font-size:17px;border-radius:7px}
+ .grid.compact .body{padding:6px;gap:3px;min-width:0}
+ .grid.compact .tag{font-size:9px;letter-spacing:.06em}
+ .grid.compact .body h3{font-size:13px;line-height:1.2;min-height:2.4em}
+ .grid.compact .meta-line{gap:3px;min-width:0}
+ .grid.compact .updated-badge{font-size:9px;padding:0 4px}
+ .grid.compact .last-played{font-size:10px}
+ .grid.compact .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin-top:auto;padding-top:3px}
+ .grid.compact .actions .btn{font-size:11px;padding:5px 2px;gap:2px;min-width:0;min-height:32px;border-radius:6px}
+ .grid.compact .actions .play{grid-column:1/-1}
+ .grid.compact .dev-details{min-width:0;padding-top:6px;margin-top:4px;gap:5px}
+ .grid.compact .dev-details .btn{font-size:11px;padding:5px;overflow-wrap:anywhere}
+}
 </style>
 </head>
 <body>
@@ -26,7 +58,7 @@
 <div class="grid" id="grid"></div>
 <div class="empty" id="empty" hidden><strong>No matching games</strong><p>Try a different search or category.</p><button class="btn" id="reset" style="margin-top:15px">Clear filters</button></div>
 <noscript><p>JavaScript is required for the library. Open the games directly:</p><p><a href="games/demonstar-offline.html">Ben's DemonStar</a> · <a href="games/bens-word-mojo-gold-offline.html">Ben's Word Mojo Gold</a> · <a href="games/nexus-command-offline.html">Nexus Command</a> · <a href="games/castle-wars-kingdoms-rise.html">Castle Wars: Kingdoms Rise</a> · <a href="games/dark-signal-rogue-sector-offline.html">Dark Signal: Rogue Sector</a> · <a href="games/neon-bastion-offline.html">Neon Bastion</a> · <a href="games/planetfall-offline.html">Planetfall</a> · <a href="games/stellar-bastion-offline.html">Stellar Bastion</a> · <a href="games/embervale-offline.html">Embervale</a> · <a href="games/fractured-horizons-offline.html">Fractured Horizons</a> · <a href="games/stellar-forge-offline.html">Stellar Forge</a> · <a href="games/rts-movement-lab.html">RTS Movement Lab</a> · <a href="games/terra-ascendant-offline.html">Terra Ascendant</a> · <a href="games/snooker-club-offline.html">Snooker Club</a> · <a href="games/starfall-frontier-offline.html">Starfall Frontier</a> · <a href="games/castle-of-bricks-offline.html">Castle of Bricks</a></p><p><a href="games/galactic-foundry-offline.html">Galactic Foundry</a></p></noscript>
-<footer class="foot"><span>BEN'S ARCADE • Game launcher v1.10</span><span>Play locally or host online · Play opens each game in its own tab</span></footer>
+<footer class="foot"><span>BEN'S ARCADE • Game launcher v1.11</span><span>Play locally or host online · Play opens each game in its own tab</span></footer>
 </main>
 <dialog class="info-dialog" id="game-info" aria-labelledby="info-title"><div class="info-head"><span class="eyebrow">Game information</span><button class="btn" id="info-close" type="button" autofocus>Close ✕</button></div><div id="info-art" class="cover" aria-hidden="true"></div><div class="info-body"><span class="tag" id="info-category"></span><h2 id="info-title"></h2><div class="meta-line" id="info-meta"></div><h3>Overview</h3><p id="info-summary"></p><div class="info-stats" id="info-stats" hidden></div><section class="info-content" id="info-contents" hidden><h3>Game contents</h3><div class="info-groups" id="info-list"></div></section><div class="actions"><a class="btn play" id="info-play" target="_blank" rel="noopener">▶ Play game</a></div></div></dialog>
 <dialog class="info-dialog" id="game-ideas" aria-labelledby="ideas-title"><div class="info-head"><span class="eyebrow">Developer · Expansion ideas</span><button class="btn" id="ideas-close" type="button" autofocus>Close ✕</button></div><div class="info-body"><h2 id="ideas-title"></h2><p class="small">Proposed future development phases, not existing gameplay. Copy one phase at a time into your coding AI.</p><section class="ideas-intro"><h3>Standard instruction for every phase</h3><p id="ideas-preamble"></p><span class="small">Automatically included when you copy any phase.</span></section><div id="ideas-list" class="info-groups"></div><div id="ideas-status" class="ideas-status" role="status" aria-live="polite"></div><textarea id="ideas-fallback" class="ideas-fallback" aria-label="Copyable phase prompt" readonly hidden></textarea></div></dialog>
