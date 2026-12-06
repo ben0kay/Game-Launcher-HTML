@@ -48,9 +48,82 @@ const GAMES = [
     "file": "games/demonstar-offline.html",
     "theme": "space",
     "updatedAt": "2026-12-06T01:02:12Z",
-    "summary": "Fight through hostile waves and bosses in a neon arcade space shooter, completing missions and improving your spacecraft with permanent hangar upgrades between runs.",
-    "contents": [],
-    "cover": "assets/covers/neonstar.webp"
+    "summary": "Pilot Tiger Squadron's strike fighter through five increasingly dangerous sectors, collect salvage and switch between three weapon families, then defeat giant capital-ship bosses. Choose temporary run upgrades and spend banked salvage on permanent improvements before your next sortie. Clear the Abyss Gate to unlock an escalating endless continuation.",
+    "contents": [
+      {
+        "title": "Campaign & missions",
+        "items": [
+          "Nebula Drift — Break the pirate blockade and defeat Dreadnought VEX-9.",
+          "Crimson Belt — Fight hostile mining fleets and the spiral attacks of Helix Warden.",
+          "Hollow Storm — Battle through an ion storm and destroy the Leviathan Carrier.",
+          "Void Foundry — Assault automated shipbuilding forces and the rotating Forge Mandala.",
+          "Abyss Gate — Confront the Abyss Seraph to shut down the source signal.",
+          "Endless echoes — Continue after the fifth-sector victory against increasingly powerful versions of the campaign fleets and bosses."
+        ]
+      },
+      {
+        "title": "Weapons & ship combat",
+        "items": [
+          "Red Cannon — Focused cannon fire with a continuous forward beam from weapon level 2.",
+          "Green Spread — Wide-angle minigun streams for covering groups of enemies.",
+          "Blue Lasers — Parallel laser streams for concentrating damage.",
+          "Five power levels — Collect matching coloured power-ups to strengthen the fitted weapon, or switch families by collecting a different colour. Hull damage can reduce weapon power.",
+          "Defensive systems — Regenerating shields, hull health, limited screen-clearing bombs, repair and shield pickups, plus temporary Overdrive."
+        ]
+      },
+      {
+        "title": "Hostile fleets & encounters",
+        "items": [
+          "42 enemy and hazard definitions — Includes small swarmers, agile attackers, gunships, support craft, colossal warships, scripted units and three asteroid sizes.",
+          "Special formations — Raider packs, elite Warden screens, multi-car supply trains and paired Vanguard miniboss encounters.",
+          "Capital-ship bosses — Five distinct boss designs with multi-phase attack patterns, including spirals, fans, rings, beams and summoned reinforcements.",
+          "Escalating threat — Later sectors introduce tougher enemy pools, stronger elite variants and more dangerous attack patterns."
+        ]
+      },
+      {
+        "title": "Hangar & permanent progression",
+        "items": [
+          "14 upgrade tracks — Improve hull, shields, movement speed, cannon damage, fire rate, side guns, homing missiles, wingman drones, critical hits, starting weapon power, pickup attraction, salvage earnings, bomb capacity and hull regeneration.",
+          "Salvage economy — Collect credits and valuable caches from enemies; boss victories also award banked salvage. Earned salvage is retained after defeat.",
+          "Field Hangar — Purchase permanent improvements between cleared sectors or visit the main hangar before launching another run."
+        ]
+      },
+      {
+        "title": "Run upgrades & replayability",
+        "items": [
+          "12 run modifiers — Includes Overclocked Coils, Heavy Caliber, Lance Rounds, Kill-Chip, Slipstream, Ablative Plating, Aegis Cell, Tractor Surge, Greed Protocol, Extra Ordnance, Nanite Swarm and Adrenal Core.",
+          "Upgrade drafts — Choose one of three randomly offered run-lasting bonuses between sectors or skip the choice for 150 salvage.",
+          "Risk and reward — Collect drifting power-ups and high-value drops from heavy enemies while avoiding bullets, beams and collisions."
+        ]
+      },
+      {
+        "title": "Controls, presentation & saves",
+        "items": [
+          "Arcade controls — Move with WASD, arrow keys or mouse/touch dragging; firing is automatic. Use Q or Space for bombs and P or Escape to pause.",
+          "Presentation — Painted sector backdrops and enemy artwork, carrier takeoff sequence, story briefings, explosions, sound effects and optional fullscreen.",
+          "Local records — Permanent upgrades, salvage balance, total kills, runs, best sector and high score are saved in the browser. Active runs are not resumable save files."
+        ]
+      }
+    ],
+    "cover": "assets/covers/neonstar.webp",
+    "infoStats": [
+      {
+        "value": "5",
+        "label": "Story sectors"
+      },
+      {
+        "value": "3",
+        "label": "Weapon families"
+      },
+      {
+        "value": "14",
+        "label": "Permanent upgrade tracks"
+      },
+      {
+        "value": "12",
+        "label": "Run modifiers"
+      }
+    ]
   },
   {
     "id": "word-modo",
@@ -65,36 +138,38 @@ const GAMES = [
       {
         "title": "Core crossword gameplay",
         "items": [
-          "Connected words — Place a first word across the central star, then extend or cross existing golden tiles. Every new main and side word must pass dictionary validation.",
-          "Tile scoring — Scrabble-style letter values, double/triple letter and word squares, and increasingly valuable bonuses for words of five or more letters.",
-          "Bonus anagrams — Collect hidden bonus letters from gold squares and build the longest valid word in a separate bonus round.",
-          "Rack management — Shuffle, recall, exchange tiles, undo where allowed and use hints. Play with mouse, keyboard or touch; mobile has a sticky play-word bar."
+          "Connected words — Build an 11 × 11 crossword, starting across the central star. Extend or cross existing tiles; every new main and side word must pass dictionary validation.",
+          "Tile scoring — Scrabble-style letter values, double/triple letter and word squares, and main-word length bonuses of +10, +25, +50 and +80 for words of 5, 6, 7 and 8+ letters respectively.",
+          "Bonus anagrams — Collect at least three hidden bonus letters from gold squares to unlock a separate round and build the longest valid word for bonus points.",
+          "Rack management — Shuffle, recall, exchange tiles, undo where allowed and use hints. Play with mouse, keyboard or touch; mobile has a sticky play-word bar.",
+          "Placement assistance — Green connection markers, placement hints and specific validation feedback help identify gaps, disconnected words and invalid crosswords."
         ]
       },
       {
         "title": "Solo play & progression",
         "items": [
-          "Relaxed — No timer; meet rising round targets with a seven-letter rack.",
-          "Challenge Campaign — 20 authored timed levels with nine-tile racks, up to three stars per level and tougher late-game scoring targets.",
+          "Relaxed — No timer; start at a 120-point target with a seven-letter rack, increase the target by 80 per round and refresh the board every other round.",
+          "Challenge Campaign — 20 authored timed levels from First Steps to Mojo Legend, nine-tile racks, targets from 60 to 750 points and up to three stars per level. Selected levels double length bonuses; hints cost five seconds.",
           "Sprint — Score as much as possible in 90 seconds with a nine-letter rack.",
-          "Endless — Keep one growing crossword alive as target scores rise and letter deals become more challenging."
+          "Endless — Keep one growing crossword alive with a seven-letter rack as score targets rise and letter deals become more challenging from round four."
         ]
       },
       {
         "title": "Rivals & tournament",
         "items": [
           "Eight AI rivals — Pippa Lane, Zara Kim, Victor Vega, Barnaby Brooks, Prof. Edwin Hart, Zola Amara, Mabel Kane and Gage Cole, each with distinct skill, speed and vocabulary characteristics.",
-          "Duel — Six turns per side on a shared board, with 45 seconds per turn. Gold squares give immediate points instead of a bonus round.",
+          "Duel — Six turns per side on a shared board, with 45 seconds per turn. Gold squares award +15 points immediately instead of a bonus round.",
           "Blitz — A 60-second head-to-head scoring race against an AI on a simulated board.",
-          "Season 1 tournament — Qualifiers, quarterfinal, semifinal and final lead to a Grand Final against Mabel Kane. Drawn matches replay; quitting a tournament duel forfeits it."
+          "Season 1 tournament — Eight club regulars appear in simulated qualifiers; you enter the quarterfinal against seven main contenders, then advance through the semifinal and final to face Mabel Kane in the Grand Final. Drawn matches replay; quitting a tournament duel forfeits it.",
+          "Rival personalities — Difficulty, thinking speed, vocabulary, word length preferences and individual dialogue vary by opponent."
         ]
       },
       {
         "title": "Presentation & persistence",
         "items": [
           "Arcade presentation — Gold tiles, purple board, animated scoring, combo effects, music and sound effects.",
-          "Progress records — Local high scores, statistics, campaign stars, rival records, tournament progress and resumable solo games.",
-          "Embedded dictionary — The current in-game status reports 315,103 words. The exported file includes a large bundled word list and offline gameplay code."
+          "Progress records — Local high scores, games and words played, best word, campaign stars and unlocks, rival results and tournament statistics (titles, finals, attempts and best stage) are saved. Solo games can be resumed; active AI matches and tournament brackets are not saved.",
+          "Embedded dictionary — The exported file includes a large bundled word list; the in-game initial status reports 315,103 words, with the loaded count refreshed by the dictionary loader."
         ]
       }
     ],
