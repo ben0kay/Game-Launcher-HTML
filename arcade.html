@@ -25,7 +25,7 @@
 <div class="filters" id="filters" aria-label="Filter games"></div>
 <div class="grid" id="grid"></div>
 <div class="empty" id="empty" hidden><strong>No matching games</strong><p>Try a different search or category.</p><button class="btn" id="reset" style="margin-top:15px">Clear filters</button></div>
-<noscript><p>JavaScript is required for the library. Open the games directly:</p><p><a href="games/demonstar-offline.html">Ben's DemonStar</a> · <a href="games/bens-word-mojo-gold-offline.html">Ben's Word Mojo Gold</a> · <a href="games/nexus-command-offline.html">Nexus Command</a> · <a href="games/castle-wars-kingdoms-rise.html">Castle Wars: Kingdoms Rise</a> · <a href="games/dark-signal-rogue-sector-offline.html">Dark Signal: Rogue Sector</a> · <a href="games/neon-bastion-offline.html">Neon Bastion</a> · <a href="games/planetfall-offline.html">Planetfall</a> · <a href="games/stellar-bastion-offline.html">Stellar Bastion</a> · <a href="games/embervale-offline.html">Embervale</a> · <a href="games/fractured-horizons-offline.html">Fractured Horizons</a> · <a href="games/stellar-forge-offline.html">Stellar Forge</a> · <a href="games/rts-movement-lab.html">RTS Movement Lab</a> · <a href="games/terra-ascendant-offline.html">Terra Ascendant</a> · <a href="games/snooker-club-offline.html">Snooker Club</a> · <a href="games/starfall-frontier-offline.html">Starfall Frontier</a> · <a href="games/castle-of-bricks-offline.html">Castle of Bricks</a></p></noscript>
+<noscript><p>JavaScript is required for the library. Open the games directly:</p><p><a href="games/demonstar-offline.html">Ben's DemonStar</a> · <a href="games/bens-word-mojo-gold-offline.html">Ben's Word Mojo Gold</a> · <a href="games/nexus-command-offline.html">Nexus Command</a> · <a href="games/castle-wars-kingdoms-rise.html">Castle Wars: Kingdoms Rise</a> · <a href="games/dark-signal-rogue-sector-offline.html">Dark Signal: Rogue Sector</a> · <a href="games/neon-bastion-offline.html">Neon Bastion</a> · <a href="games/planetfall-offline.html">Planetfall</a> · <a href="games/stellar-bastion-offline.html">Stellar Bastion</a> · <a href="games/embervale-offline.html">Embervale</a> · <a href="games/fractured-horizons-offline.html">Fractured Horizons</a> · <a href="games/stellar-forge-offline.html">Stellar Forge</a> · <a href="games/rts-movement-lab.html">RTS Movement Lab</a> · <a href="games/terra-ascendant-offline.html">Terra Ascendant</a> · <a href="games/snooker-club-offline.html">Snooker Club</a> · <a href="games/starfall-frontier-offline.html">Starfall Frontier</a> · <a href="games/castle-of-bricks-offline.html">Castle of Bricks</a></p><p><a href="games/galactic-foundry-offline.html">Galactic Foundry</a></p></noscript>
 <footer class="foot"><span>BEN'S ARCADE • Game launcher v1.10</span><span>Play locally or host online · Play opens each game in its own tab</span></footer>
 </main>
 <dialog class="info-dialog" id="game-info" aria-labelledby="info-title"><div class="info-head"><span class="eyebrow">Game information</span><button class="btn" id="info-close" type="button" autofocus>Close ✕</button></div><div id="info-art" class="cover" aria-hidden="true"></div><div class="info-body"><span class="tag" id="info-category"></span><h2 id="info-title"></h2><div class="meta-line" id="info-meta"></div><h3>Overview</h3><p id="info-summary"></p><div class="info-stats" id="info-stats" hidden></div><section class="info-content" id="info-contents" hidden><h3>Game contents</h3><div class="info-groups" id="info-list"></div></section><div class="actions"><a class="btn play" id="info-play" target="_blank" rel="noopener">▶ Play game</a></div></div></dialog>
@@ -1468,10 +1468,114 @@ const GAMES = [
         ]
       }
     ]
-  }
+  },
+{
+  "id": "galactic-foundry",
+  "title": "Galactic Foundry",
+  "category": "Simulation",
+  "description": "Mine distant planets, balance freighter logistics and reinvest ore sales into an expanding space-mining operation.",
+  "file": "games/galactic-foundry-offline.html",
+  "theme": "foundry",
+  "updatedAt": "2026-12-06T17:05:00Z",
+  "summary": "Command Ark Foundry-1 and build an idle mining network across twelve worlds. Upgrade mining rigs, ship engines and cargo holds to balance extraction against delivery capacity, then sell delivered ores to finance new worlds.",
+  "infoStats": [
+    {
+      "value": "12",
+      "label": "Worlds"
+    },
+    {
+      "value": "12",
+      "label": "Ores"
+    },
+    {
+      "value": "3",
+      "label": "Upgrade tracks"
+    },
+    {
+      "value": "8h",
+      "label": "Offline cap"
+    }
+  ],
+  "contents": [
+    {
+      "title": "Mining & expansion",
+      "items": [
+        "Planet catalogue — Unlock twelve worlds from Cinder to Novalis Prime, each with distinct mineral mixes and distances.",
+        "Resources — Extract copper, iron, silica and progressively rarer ores including Voidrium and Novalith."
+      ]
+    },
+    {
+      "title": "Logistics & economy",
+      "items": [
+        "Freighters — Ships physically shuttle between planets and the mothership, carrying limited cargo.",
+        "Upgrades — Improve mining rate, ship speed and cargo capacity with single, ten-level or maximum purchases.",
+        "Sales — Sell delivered ore in batches or configure per-resource automatic selling."
+      ]
+    },
+    {
+      "title": "Interface & persistence",
+      "items": [
+        "Galaxy map — Pan and zoom an animated map with selectable planets, routes and ships.",
+        "Progress — Local autosaves and up to eight hours of offline simulation.",
+        "Expansion readiness — Production, projects, managers, boosts and prestige are currently placeholders, not playable systems."
+      ]
+    }
+  ],
+  "ideas": [
+    {
+      "title": "Phase 1 — Smelting",
+      "items": [
+        "Activate the existing Production and Alloys tabs with reusable recipe and machine catalogues.",
+        "Add timed smelting, input reservation, queues and Bronze Plate and Steel Beam recipes; show shortages and output inventory.",
+        "Integrate alloy sales and offline progress; preserve existing ore stockpiles and save keys."
+      ]
+    },
+    {
+      "title": "Phase 2 — Fabrication",
+      "items": [
+        "Introduce item recipes that combine alloys and ores, such as circuits, lenses and engine parts.",
+        "Add unlockable fabrication slots and production rates, with clear input/output previews.",
+        "Allow manual sales and configurable stock reserves; balance recipes against raw ore sales."
+      ]
+    },
+    {
+      "title": "Phase 3 — Research projects",
+      "items": [
+        "Activate a branching project grid with prerequisites and resource costs.",
+        "Implement Orbital Crane, Deep Drill and Ion Drive using the shared modifier registry.",
+        "Persist completed research and show effect previews without changing the established bottom-sheet layout."
+      ]
+    },
+    {
+      "title": "Phase 4 — Crew and logistics",
+      "items": [
+        "Add recruitable managers with mining, speed, cargo and production bonuses.",
+        "Allow assignment and reassignment with transparent stacking rules.",
+        "Add fleet overview and bottleneck indicators; keep crew bonuses compatible with offline simulation."
+      ]
+    },
+    {
+      "title": "Phase 5 — Mothership progression",
+      "items": [
+        "Implement galaxy-sale prestige after a suitable milestone, with a clear confirmation and reward preview.",
+        "Add permanent engineering, aeronautical and packaging rooms purchased with credits.",
+        "Specify exactly which progress resets and which persists; test save migration and prevent accidental resets."
+      ]
+    },
+    {
+      "title": "Phase 6 — Expanded galaxy",
+      "items": [
+        "Extend the planet and ore catalogues with additional worlds, distinct mineral compositions and new recipes.",
+        "Add optional survey milestones and mining contracts using existing resources and logistics.",
+        "Rebalance progression and validate offline simulation at higher ship speeds."
+      ]
+    }
+  ]
+}
 ];
 // Public owner-supplied Perchance credentials; never use personal account passwords here.
 const DEVELOPMENT = {
+  "galactic-foundry": [["2kwi3wvnq5", null]],
   "neonstar": [
     [
       "338dxv9fws#edit",
@@ -1565,6 +1669,7 @@ const DEVELOPMENT = {
 };
 
 const ART = {
+foundry: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="gfspace"><stop stop-color="#274b88"/><stop offset="1" stop-color="#050914"/></radialGradient><radialGradient id="gfplanet" cx=".3" cy=".3"><stop stop-color="#ffc9a1"/><stop offset="1" stop-color="#763622"/></radialGradient></defs><rect width="480" height="240" fill="url(#gfspace)"/><circle cx="92" cy="105" r="72" fill="url(#gfplanet)"/><circle cx="392" cy="62" r="40" fill="#439eae"/><ellipse cx="392" cy="62" rx="65" ry="14" fill="none" stroke="#9ef8f4" transform="rotate(-22 392 62)"/><path d="M92 105L245 120 392 62" stroke="#65eaff" stroke-dasharray="5 7" fill="none"/><g fill="#b9d9eb" stroke="#35e0ff" stroke-width="2"><rect x="230" y="75" width="30" height="90" rx="12"/><rect x="207" y="102" width="16" height="50" rx="7"/><rect x="267" y="102" width="16" height="50" rx="7"/><circle cx="245" cy="90" r="9" fill="#35e0ff"/></g><g fill="#e8f4ff"><path d="M158 105l12 6-12 6 3-6z"/><path d="M326 82l12 6-12 6 3-6z"/></g><text x="240" y="210" fill="#dff9ff" font-size="23" font-weight="bold" text-anchor="middle">GALACTIC FOUNDRY</text></svg>',
 bricks: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="480" height="240" fill="#172239"/><path d="M25 240V75Q65 10 105 75V240M375 240V75Q415 10 455 75V240" fill="#465268" stroke="#758096" stroke-width="8"/><g fill="#b34444" stroke="#ff9f77" stroke-width="2"><rect x="90" y="183" width="50" height="32"/><rect x="140" y="151" width="50" height="32"/><rect x="190" y="119" width="50" height="32"/><rect x="240" y="87" width="50" height="32"/><rect x="290" y="87" width="50" height="32"/></g><g fill="#f6ca55" stroke="#fff0a2" stroke-width="2"><circle cx="162" cy="127" r="12"/><circle cx="212" cy="95" r="12"/><circle cx="312" cy="61" r="12"/></g><ellipse cx="410" cy="90" rx="25" ry="44" fill="#1a8ad4" stroke="#8cecff" stroke-width="6"/></svg>',
 starfall: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="480" height="240" fill="#080e20"/><ellipse cx="354" cy="72" rx="158" ry="82" transform="rotate(-28 354 72)" fill="#38245a" opacity=".32"/><ellipse cx="91" cy="202" rx="154" ry="65" fill="#124c61" opacity=".27"/><g fill="#bed9f2"><circle cx="19" cy="13" r="1.6" opacity="0.85"/><circle cx="102" cy="60" r="0.7" opacity="0.4"/><circle cx="185" cy="107" r="0.7" opacity="0.4"/><circle cx="268" cy="154" r="0.7" opacity="0.85"/><circle cx="351" cy="201" r="0.7" opacity="0.4"/><circle cx="434" cy="8" r="0.7" opacity="0.4"/><circle cx="37" cy="55" r="1.6" opacity="0.85"/><circle cx="120" cy="102" r="0.7" opacity="0.4"/><circle cx="203" cy="149" r="0.7" opacity="0.4"/><circle cx="286" cy="196" r="0.7" opacity="0.85"/><circle cx="369" cy="3" r="0.7" opacity="0.4"/><circle cx="452" cy="50" r="0.7" opacity="0.4"/><circle cx="55" cy="97" r="1.6" opacity="0.85"/><circle cx="138" cy="144" r="0.7" opacity="0.4"/><circle cx="221" cy="191" r="0.7" opacity="0.4"/><circle cx="304" cy="238" r="0.7" opacity="0.85"/><circle cx="387" cy="45" r="0.7" opacity="0.4"/><circle cx="470" cy="92" r="0.7" opacity="0.4"/><circle cx="73" cy="139" r="1.6" opacity="0.85"/><circle cx="156" cy="186" r="0.7" opacity="0.4"/><circle cx="239" cy="233" r="0.7" opacity="0.4"/><circle cx="322" cy="40" r="0.7" opacity="0.85"/><circle cx="405" cy="87" r="0.7" opacity="0.4"/><circle cx="8" cy="134" r="0.7" opacity="0.4"/><circle cx="91" cy="181" r="1.6" opacity="0.85"/><circle cx="174" cy="228" r="0.7" opacity="0.4"/><circle cx="257" cy="35" r="0.7" opacity="0.4"/><circle cx="340" cy="82" r="0.7" opacity="0.85"/><circle cx="423" cy="129" r="0.7" opacity="0.4"/><circle cx="26" cy="176" r="0.7" opacity="0.4"/><circle cx="109" cy="223" r="1.6" opacity="0.85"/><circle cx="192" cy="30" r="0.7" opacity="0.4"/><circle cx="275" cy="77" r="0.7" opacity="0.4"/><circle cx="358" cy="124" r="0.7" opacity="0.85"/><circle cx="441" cy="171" r="0.7" opacity="0.4"/><circle cx="44" cy="218" r="0.7" opacity="0.4"/><circle cx="127" cy="25" r="1.6" opacity="0.85"/><circle cx="210" cy="72" r="0.7" opacity="0.4"/></g><g stroke="#b8a184" stroke-width="1.5" fill="#413b40"><path d="M28 53l19-17 25 7 9 21-14 24-27-5-17-15Z"/><path d="M381 171l23-19 25 11 12 24-17 26-29-3-19-20Z"/><path d="M100 187l15-11 20 7 5 17-17 12-21-9Z"/></g><g transform="translate(223 122) rotate(-23)"><path d="M-48-13L-112-3 -49 1 -93 12 -45 12" fill="#49bccc" opacity=".35"/><path d="M-41-11L-80-4 -41 1 -66 9 -41 11" fill="#6ff7e6" opacity=".75"/><path d="M65 0L-12-25 -26-45 -46-32 -32-7 -32 7 -46 32 -26 45 -12 25Z" fill="#7b98aa" stroke="#d4e9ef" stroke-width="2"/><path d="M54 0L-22-13 -37 0 -22 13Z" fill="#1a3546" stroke="#67e6d6" stroke-width="2"/><path d="M-12-25L-25-32 -35-26M-12 25L-25 32 -35 26" fill="none" stroke="#6ff7e6" stroke-width="4"/><path d="M35-14h44M35 14h44" stroke="#87ffef" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(383 52) rotate(155)" fill="#854f43" stroke="#ed9977" stroke-width="1.4"><path d="M34 0L-10-13 -21-24 -26-11 -18 0 -26 11 -21 24 -10 13Z"/><path d="M-27 0H-44" stroke="#ff8d63" stroke-width="4"/></g><g stroke="#ff9d77" stroke-width="2.2" stroke-linecap="round"><path d="M341 77l-22 11M312 93l-14 7"/></g><g stroke="#63dfd4" opacity=".6" fill="none"><circle cx="223" cy="122" r="81" stroke-dasharray="4 9"/><path d="M223 32v12M223 200v12M132 122h12M302 122h12"/></g></svg>',
 movementlab: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="labgrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" stroke="#34506a" stroke-width="1" fill="none"/></pattern></defs><rect width="480" height="240" fill="#101d2c"/><rect width="480" height="240" fill="url(#labgrid)"/><path d="M240 0V240" stroke="#7b9bb4" stroke-dasharray="6 6" opacity=".6"/><g fill="#5aaaff" stroke="#a7d6ff" stroke-width="1"><circle cx="52" cy="60" r="6"/><circle cx="74" cy="60" r="6"/><circle cx="96" cy="60" r="6"/><circle cx="118" cy="60" r="6"/><circle cx="140" cy="60" r="6"/><circle cx="162" cy="60" r="6"/><circle cx="52" cy="89" r="6"/><circle cx="74" cy="89" r="6"/><circle cx="96" cy="89" r="6"/><circle cx="118" cy="89" r="6"/><circle cx="140" cy="89" r="6"/><circle cx="162" cy="89" r="6"/><circle cx="52" cy="118" r="6"/><circle cx="74" cy="118" r="6"/><circle cx="96" cy="118" r="6"/><circle cx="118" cy="118" r="6"/><circle cx="140" cy="118" r="6"/><circle cx="162" cy="118" r="6"/><circle cx="52" cy="147" r="6"/><circle cx="74" cy="147" r="6"/><circle cx="96" cy="147" r="6"/><circle cx="118" cy="147" r="6"/><circle cx="140" cy="147" r="6"/><circle cx="162" cy="147" r="6"/><circle cx="52" cy="176" r="6"/><circle cx="74" cy="176" r="6"/><circle cx="96" cy="176" r="6"/><circle cx="118" cy="176" r="6"/><circle cx="140" cy="176" r="6"/><circle cx="162" cy="176" r="6"/></g><g fill="#f06c72" stroke="#ffc3bd" stroke-width="1"><circle cx="316" cy="60" r="6"/><circle cx="338" cy="60" r="6"/><circle cx="360" cy="60" r="6"/><circle cx="382" cy="60" r="6"/><circle cx="404" cy="60" r="6"/><circle cx="426" cy="60" r="6"/><circle cx="316" cy="89" r="6"/><circle cx="338" cy="89" r="6"/><circle cx="360" cy="89" r="6"/><circle cx="382" cy="89" r="6"/><circle cx="404" cy="89" r="6"/><circle cx="426" cy="89" r="6"/><circle cx="316" cy="118" r="6"/><circle cx="338" cy="118" r="6"/><circle cx="360" cy="118" r="6"/><circle cx="382" cy="118" r="6"/><circle cx="404" cy="118" r="6"/><circle cx="426" cy="118" r="6"/><circle cx="316" cy="147" r="6"/><circle cx="338" cy="147" r="6"/><circle cx="360" cy="147" r="6"/><circle cx="382" cy="147" r="6"/><circle cx="404" cy="147" r="6"/><circle cx="426" cy="147" r="6"/><circle cx="316" cy="176" r="6"/><circle cx="338" cy="176" r="6"/><circle cx="360" cy="176" r="6"/><circle cx="382" cy="176" r="6"/><circle cx="404" cy="176" r="6"/><circle cx="426" cy="176" r="6"/></g><g stroke="#9ce9d4" stroke-width="2" fill="none"><path d="M175 88H218L208 80M218 88L208 96M305 150H262L272 142M262 150L272 158"/><path d="M24 207H76L91 197 108 218 127 188 142 208 168 203 189 214 222 192"/></g><text x="24" y="30" fill="#9ce9d4" font-size="13" font-family="monospace">SIM60 / C#</text></svg>',
