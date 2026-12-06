@@ -94,7 +94,7 @@ body { text-align:left; }
     <span id="coinsLabel">🪙 0/4</span>
     <div id="pieceBar"><span class="dim" style="font-size: 12px;">no blocks — find the red caches!</span></div>
     <button id="toolBuildBtn" class="toolBtn active" title="Build (Tab)">🧱</button>
-    <button id="toolHammerBtn" class="toolBtn" title="Hammer: smash cracked + remove placed (Tab / right-click)">🔨</button>
+    <button id="toolHammerBtn" class="toolBtn" title="Hammer: smash cracked + destroy one red square (Tab / right-click)">🔨</button>
     <button id="rotBtn" class="toolBtn" title="Rotate (Q/E / wheel)">⟳</button>
     <button id="restartBtn" class="toolBtn" title="Restart (R)">↺</button>
     <button id="menuBtn" class="toolBtn" title="Menu (Esc)">☰</button>
@@ -122,7 +122,7 @@ body { text-align:left; }
     <div id="levelSelect" class="overlay" hidden="">
       <div class="panel">
         <h2>🗺 Choose a Hall</h2>
-        <div id="levelGrid"><button class="lvlBtn" title="1. First Steps"><span>1</span></button><button class="lvlBtn done" title="2. Plank Walk">★<small>2</small></button><button class="lvlBtn" title="3. Smash Day"><span>3</span></button><button class="lvlBtn locked" title="4. Up &amp; Over (locked)" disabled=""><span>4</span></button><button class="lvlBtn locked" title="5. Block Party (locked)" disabled=""><span>5</span></button><button class="lvlBtn locked" title="6. Corner Work (locked)" disabled=""><span>6</span></button><button class="lvlBtn locked" title="7. Forked Path (locked)" disabled=""><span>7</span></button><button class="lvlBtn locked" title="8. Serpentine (locked)" disabled=""><span>8</span></button><button class="lvlBtn locked" title="9. Goblins! (locked)" disabled=""><span>9</span></button><button class="lvlBtn locked" title="10. Fire Floor (locked)" disabled=""><span>10</span></button><button class="lvlBtn locked" title="11. Lever &amp; Gate (locked)" disabled=""><span>11</span></button><button class="lvlBtn locked" title="12. Supply Run (locked)" disabled=""><span>12</span></button><button class="lvlBtn locked" title="13. The Tower (locked)" disabled=""><span>13</span></button><button class="lvlBtn locked" title="14. The Vault (locked)" disabled=""><span>14</span></button><button class="lvlBtn locked" title="15. Grand Hall (locked)" disabled=""><span>15</span></button></div>
+        <div id="levelGrid"><button class="lvlBtn" title="1. First Steps"><span>1</span></button><button class="lvlBtn done" title="2. Plank Walk">★<small>2</small></button><button class="lvlBtn" title="3. Smash Day"><span>3</span></button><button class="lvlBtn done" title="4. Up &amp; Over">★<small>4</small></button><button class="lvlBtn" title="5. Block Party"><span>5</span></button><button class="lvlBtn" title="6. Corner Work"><span>6</span></button><button class="lvlBtn" title="7. Forked Path"><span>7</span></button><button class="lvlBtn" title="8. Serpentine"><span>8</span></button><button class="lvlBtn" title="9. Goblins!"><span>9</span></button><button class="lvlBtn" title="10. Fire Floor"><span>10</span></button><button class="lvlBtn" title="11. Lever &amp; Gate"><span>11</span></button><button class="lvlBtn" title="12. Supply Run"><span>12</span></button><button class="lvlBtn done" title="13. The Tower">★<small>13</small></button><button class="lvlBtn" title="14. The Vault"><span>14</span></button><button class="lvlBtn done" title="15. Grand Hall">★<small>15</small></button></div>
         <h2 style="margin-top:10px">🛠 Custom Levels</h2>
         <div id="customGrid"><p class="dim">No custom levels yet — open the Editor and build one!</p></div>
         <div class="rowBtns"><button id="lsBackBtn" class="miniBtn">← Back</button></div>
@@ -133,8 +133,8 @@ body { text-align:left; }
         <h2>❓ How to Play</h2>
         <div class="helpList">
           <div>◀ ▶ / <kbd>A</kbd><kbd>D</kbd> move · <kbd>Space</kbd> jump (hold = higher). You can build <b>while running and jumping</b>.</div>
-          <div>🟥 <b>Blocks:</b> there is NO inventory — red blocks lie in the level. Walk over one to pocket it, then pick a block (click or <kbd>1</kbd>–<kbd>8</kbd>) and LEFT-CLICK to place. Green ghost = fits, red = blocked.</div>
-          <div>🔨 <b>Hammer:</b> smash <b>grey cracked bricks</b>, or click your own red blocks to remove the <b>whole piece</b> and pocket it again. Right-click always smashes.</div>
+          <div>🟥 <b>Blocks:</b> there is NO inventory — red blocks lie in the level. Walk over one to pocket it (<b>you carry ONE at a time</b>), then pick a block (click or <kbd>1</kbd>–<kbd>8</kbd>) and LEFT-CLICK to place. Green ghost = fits, red = blocked. Every ledge must be <b>jumped</b> onto — walking never climbs.</div>
+          <div>🔨 <b>Hammer:</b> smash <b>grey cracked bricks</b>, or smash your own red blocks <b>one square at a time</b>. Smashed red is gone for good — no refund. Right-click always smashes.</div>
           <div>🪙 Grab <b>every coin</b> to open the blue swirl, then touch it. <kbd>R</kbd> restarts instantly if stuck.</div>
           <div>👺 Stomp goblins from above — touching them any other way hurts. Spikes always hurt. Brass plates open gates; floating slabs glide.</div>
         </div>
@@ -302,18 +302,28 @@ function pieceSize(pid, rot) {
 
 /* src/core/physics.js */
 // Precise, forgiving arcade platforming physics (puzzle-first, not precision-hard).
+// Envelope (2026-12-06): a STANDING jump can NOT skip a 2-wide platform one tile
+// up (up-1-over-2 always bonks the far face; only a blind sub-2px walk-off
+// trick can spill over — same residual class as the old physics, no cue and no
+// margin to stop on a 1-wide). Standing hops clear a flat 1-gap; full sprint
+// clears a flat 2-gap and up-1-over-1. Sprint + perfect coyote-edge timing can
+// stretch a flat 3-gap; 4-gaps always need a bridge.
+// Feel: floaty hang (low gravity + near-symmetric fall) with a low apex
+// (~1.05 tiles, so 2-high walls are unmountable). There is NO auto-step:
+// every ledge, even 1-high, must be jumped onto. Blocks do the climbing.
 const PHYS = {
   moveSpeed: 235,
   airControl: 0.85,
   accelGround: 2600,
-  accelAir: 1700,
-  gravity: 2000,
-  gravityFallMult: 1.25,
-  jumpVel: 390, // low hop: clears just over ONE tile — blocks do the climbing
-  jumpCutMult: 0.45, // releasing jump halves upward velocity
+  accelAir: 2000,
+  gravity: 2100, // floaty: long hang, soft landing; apex tuned so the
+  // up-1-over-2 walk-off cheat window stays at the old accepted ~1.5px
+  gravityFallMult: 1.05, // near-symmetric fall (was 1.3 snappy)
+  jumpVel: 367, // max hop: ~33.5px high (clears ONE tile, never two)
+  jumpCutMult: 0.5, // releasing jump halves upward velocity
   coyote: 0.10,
   buffer: 0.14,
-  maxFall: 720,
+  maxFall: 680,
 };
 // Axis-separated AABB vs solid-rect-list mover. body={x,y,w,h,vx,vy,onGround}
 // solids: array of {x,y,w,h} (tiles + placed + doors + movers)
@@ -707,7 +717,7 @@ function overlapR(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y
 /* src/core/builder.js */
 
 
-// Grid-based build + destroy. Placed pieces stored as entities for refund/removal.
+// Grid-based build + destroy. Placed cells tracked individually; hammer removes one cell, no refund.
 class Builder {
   constructor() {
     this.inv = {};          // pid -> count
@@ -799,21 +809,23 @@ class Builder {
     sfx.place();
     return true;
   }
-  // hammer: destructible tile or placed piece at tile
+  // hammer: destructible tile or ONE placed cell at tile.
+  // Smashing your own red bricks destroys just that single cell — no refund.
   hammerAt(tx, ty, level, fx, sfx) {
     if (!inBounds(tx, ty)) return false;
-    // placed first (whole piece refund)
+    // placed cells first (single cell only, never the whole piece, never refunded)
     const key = tx + ',' + ty;
     if (this.placedSet.has(key)) {
+      this.placedSet.delete(key);
       const idx = this.placed.findIndex(p => p.cells.some(c => c.x === tx && c.y === ty));
       if (idx >= 0) {
-        const [pc] = this.placed.splice(idx, 1);
-        for (const c of pc.cells) this.placedSet.delete(c.x + ',' + c.y);
-        this.inv[pc.pid] = (this.inv[pc.pid] || 0) + 1;
-        fx.poof(tx * TILE + 16, ty * TILE + 16);
-        sfx.destroy();
-        return true;
+        const pc = this.placed[idx];
+        pc.cells = pc.cells.filter(c => !(c.x === tx && c.y === ty));
+        if (!pc.cells.length) this.placed.splice(idx, 1);
       }
+      fx.poof(tx * TILE + 16, ty * TILE + 16);
+      sfx.destroy();
+      return true;
     }
     if (level.tiles[ty][tx] === T.DESTR) {
       level.tiles[ty][tx] = T.EMPTY;
@@ -836,7 +848,16 @@ class Builder {
 //  torches[{tx,ty}] optional}
 // Design rules (Castle of Elite style):
 // - NO starting inventory anywhere. Every usable block is a red pickup in the level.
-// - The hop clears just over ONE tile, so climbs are built from 1-high steps.
+// - You carry ONE block at a time: walk over a red cache to pocket it, place or
+//   smash it, then come back for the next. Caches with count>1 pay out 1 per touch.
+// - Smashed red bricks are gone for good: hammering removes ONE cell, no refund.
+// - The max jump: standing hops clear a flat 1-gap; full sprint clears a flat
+//   2-gap and up-1-over-1 — and NEVER up-1-over-2 (a standing jump at a
+//   2-wide platform one tile up always bonks the far face, so bridge stones
+//   can't be skipped; apex ~1.05 tiles, so 2-high walls are unmountable).
+//   Sprint + frame-perfect coyote timing can stretch a flat 3-gap, but 4+
+//   gaps always need a bridge. There is NO auto-step: every ledge, even
+//   1-high, must be jumped onto. Blocks do the climbing.
 function base(name, hint, startPieces = {}) {
   const tiles = withBorder(makeEmptyGrid());
   return { name, hint, startPieces: { ...startPieces }, tiles, spawn: { tx: 2, ty: 13 }, coins: [], exit: { tx: 26, ty: 13 }, enemies: [], pickups: [], switches: [], doors: [], movers: [], torches: [] };
@@ -855,12 +876,18 @@ const LEVELS = [];
 }
 // 2 — first build: blocks lie in the level, grab them
 {
-  const L = base('Plank Walk', 'Red blocks lie around the castle — walk over one to pocket it! Then LEFT-CLICK to place. Bridge the gap!', {});
+  const L = base('Plank Walk', 'Red blocks lie around the castle — walk over one to pocket it (you carry ONE at a time, so ferry more as needed!). LEFT-CLICK places. Right-click smashes one red square — gone for good!', {});
   floor(L.tiles, 15);
   plat(L.tiles, 1, 12, 12); plat(L.tiles, 17, 12, 12);
   fillRect(L.tiles, 1, 13, 1, 2, T.STONE); fillRect(L.tiles, 28, 13, 1, 2, T.STONE);
   L.spawn = { tx: 2, ty: 11 }; L.exit = { tx: 26, ty: 11 };
-  L.pickups = [{ tx: 4, ty: 11, piece: 'single', count: 5 }];
+  L.pickups = [
+    { tx: 4, ty: 11, piece: 'single', count: 1 },
+    { tx: 5, ty: 11, piece: 'single', count: 1 },
+    { tx: 6, ty: 11, piece: 'single', count: 1 },
+    { tx: 7, ty: 11, piece: 'single', count: 1 },
+    { tx: 8, ty: 11, piece: 'single', count: 1 },
+  ];
   L.coins = [{ tx: 13, ty: 10 }, { tx: 14, ty: 10 }, { tx: 15, ty: 10 }, { tx: 16, ty: 10 }];
   L.torches = [{ tx: 3, ty: 11 }, { tx: 26, ty: 11 }];
   LEVELS.push(L);
@@ -885,8 +912,14 @@ const LEVELS = [];
   plat(L.tiles, 20, 11, 6);
   fillRect(L.tiles, 19, 11, 1, 1, T.STONE);
   L.spawn = { tx: 2, ty: 14 }; L.exit = { tx: 25, ty: 10 };
-  L.pickups = [{ tx: 4, ty: 14, piece: 'single', count: 4 }, { tx: 7, ty: 14, piece: 'tribar', count: 1 }];
-  L.coins = [{ tx: 8, ty: 13 }, { tx: 13, ty: 12 }, { tx: 15, ty: 9 }, { tx: 22, ty: 10 }];
+  L.pickups = [
+    { tx: 3, ty: 14, piece: 'single', count: 1 },
+    { tx: 4, ty: 14, piece: 'single', count: 1 },
+    { tx: 5, ty: 14, piece: 'single', count: 1 },
+    { tx: 6, ty: 14, piece: 'single', count: 1 },
+    { tx: 15, ty: 10, piece: 'tribar', count: 1 },
+  ];
+  L.coins = [{ tx: 8, ty: 13 }, { tx: 12, ty: 12 }, { tx: 15, ty: 9 }, { tx: 22, ty: 10 }];
   LEVELS.push(L);
 }
 // 5 — square
@@ -896,7 +929,12 @@ const LEVELS = [];
   plat(L.tiles, 1, 12, 12); plat(L.tiles, 17, 12, 12);
   fillRect(L.tiles, 1, 13, 1, 2, T.STONE); fillRect(L.tiles, 28, 13, 1, 2, T.STONE);
   L.spawn = { tx: 2, ty: 11 }; L.exit = { tx: 26, ty: 11 };
-  L.pickups = [{ tx: 4, ty: 11, piece: 'square', count: 1 }, { tx: 7, ty: 11, piece: 'single', count: 3 }];
+  L.pickups = [
+    { tx: 4, ty: 11, piece: 'square', count: 1 },
+    { tx: 5, ty: 11, piece: 'single', count: 1 },
+    { tx: 6, ty: 11, piece: 'single', count: 1 },
+    { tx: 7, ty: 11, piece: 'single', count: 1 },
+  ];
   L.coins = [{ tx: 10, ty: 10 }, { tx: 14, ty: 10 }, { tx: 16, ty: 10 }, { tx: 22, ty: 10 }];
   LEVELS.push(L);
 }
@@ -906,7 +944,12 @@ const LEVELS = [];
   floor(L.tiles, 15);
   fillRect(L.tiles, 22, 12, 7, 3, T.STONE);
   L.spawn = { tx: 2, ty: 14 }; L.exit = { tx: 25, ty: 11 };
-  L.pickups = [{ tx: 4, ty: 14, piece: 'single', count: 2 }, { tx: 6, ty: 14, piece: 'domino', count: 1 }, { tx: 8, ty: 14, piece: 'L', count: 1 }];
+  L.pickups = [
+    { tx: 4, ty: 14, piece: 'single', count: 1 },
+    { tx: 5, ty: 14, piece: 'single', count: 1 },
+    { tx: 6, ty: 14, piece: 'domino', count: 1 },
+    { tx: 8, ty: 14, piece: 'L', count: 1 },
+  ];
   L.coins = [{ tx: 6, ty: 13 }, { tx: 17, ty: 13 }, { tx: 25, ty: 10 }];
   LEVELS.push(L);
 }
@@ -917,14 +960,18 @@ const LEVELS = [];
   fillRect(L.tiles, 12, 14, 1, 1, T.STONE); fillRect(L.tiles, 17, 14, 1, 1, T.STONE);
   fillRect(L.tiles, 13, 14, 4, 1, T.SPIKE);
   L.spawn = { tx: 2, ty: 14 }; L.exit = { tx: 26, ty: 14 };
-  L.pickups = [{ tx: 4, ty: 14, piece: 'tribar', count: 1 }, { tx: 6, ty: 14, piece: 'single', count: 2 }];
+  L.pickups = [
+    { tx: 4, ty: 14, piece: 'tribar', count: 1 },
+    { tx: 5, ty: 14, piece: 'single', count: 1 },
+    { tx: 6, ty: 14, piece: 'single', count: 1 },
+  ];
   L.coins = [{ tx: 13, ty: 12 }, { tx: 14, ty: 12 }, { tx: 15, ty: 12 }, { tx: 16, ty: 12 }];
   L.torches = [{ tx: 5, ty: 14 }, { tx: 24, ty: 14 }];
   LEVELS.push(L);
 }
 // 8 — S and Z as ready-made staircases
 {
-  const L = base('Serpentine', 'New blocks: STEP (S, key 7) and ZIG (Z, key 8). They ARE staircases — lay them down and walk up!', {});
+  const L = base('Serpentine', 'New blocks: STEP (S, key 7) and ZIG (Z, key 8). They ARE staircases — lay them down and hop up!', {});
   floor(L.tiles, 15);
   plat(L.tiles, 14, 12, 7);
   L.spawn = { tx: 2, ty: 14 }; L.exit = { tx: 26, ty: 14 };
@@ -939,7 +986,12 @@ const LEVELS = [];
   plat(L.tiles, 6, 14, 5, T.WOOD); plat(L.tiles, 19, 14, 5, T.WOOD);
   L.spawn = { tx: 2, ty: 14 };
   L.enemies = [{ tx: 14, ty: 14, range: 5 }];
-  L.pickups = [{ tx: 4, ty: 14, piece: 'single', count: 4 }];
+  L.pickups = [
+    { tx: 2, ty: 14, piece: 'single', count: 1 },
+    { tx: 3, ty: 14, piece: 'single', count: 1 },
+    { tx: 4, ty: 14, piece: 'single', count: 1 },
+    { tx: 5, ty: 14, piece: 'single', count: 1 },
+  ];
   L.coins = [{ tx: 8, ty: 13 }, { tx: 14, ty: 13 }, { tx: 16, ty: 13 }, { tx: 21, ty: 13 }];
   L.exit = { tx: 26, ty: 14 };
   LEVELS.push(L);
@@ -952,7 +1004,10 @@ const LEVELS = [];
   fillRect(L.tiles, 10, 14, 10, 1, T.SPIKE);
   L.movers = [{ tx: 6, ty: 14, w: 3, h: 1, dx: 12, dy: 0, period: 6 }];
   L.spawn = { tx: 2, ty: 14 }; L.exit = { tx: 26, ty: 14 };
-  L.pickups = [{ tx: 4, ty: 14, piece: 'single', count: 2 }];
+  L.pickups = [
+    { tx: 3, ty: 14, piece: 'single', count: 1 },
+    { tx: 4, ty: 14, piece: 'single', count: 1 },
+  ];
   L.coins = [{ tx: 12, ty: 13 }, { tx: 15, ty: 13 }, { tx: 18, ty: 13 }];
   LEVELS.push(L);
 }
@@ -964,7 +1019,10 @@ const LEVELS = [];
   L.doors = [{ tx: 15, ty: 12, w: 1, h: 3, channel: 'a' }];
   L.switches = [{ tx: 8, ty: 14, channel: 'a' }];
   L.spawn = { tx: 2, ty: 14 }; L.exit = { tx: 26, ty: 14 };
-  L.pickups = [{ tx: 4, ty: 14, piece: 'single', count: 2 }];
+  L.pickups = [
+    { tx: 3, ty: 14, piece: 'single', count: 1 },
+    { tx: 4, ty: 14, piece: 'single', count: 1 },
+  ];
   L.coins = [{ tx: 5, ty: 13 }, { tx: 8, ty: 12 }, { tx: 18, ty: 13 }, { tx: 22, ty: 13 }];
   L.torches = [{ tx: 15, ty: 9 }, { tx: 26, ty: 14 }];
   LEVELS.push(L);
@@ -977,7 +1035,10 @@ const LEVELS = [];
   fillRect(L.tiles, 12, 13, 1, 2, T.STONE); fillRect(L.tiles, 26, 11, 1, 4, T.STONE);
   L.spawn = { tx: 2, ty: 14 }; L.exit = { tx: 25, ty: 9 };
   L.pickups = [
-    { tx: 6, ty: 13, piece: 'single', count: 4 },
+    { tx: 5, ty: 13, piece: 'single', count: 1 },
+    { tx: 6, ty: 13, piece: 'single', count: 1 },
+    { tx: 7, ty: 13, piece: 'single', count: 1 },
+    { tx: 8, ty: 13, piece: 'single', count: 1 },
     { tx: 14, ty: 11, piece: 'tribar', count: 1 },
     { tx: 22, ty: 9, piece: 'square', count: 1 },
   ];
@@ -986,11 +1047,18 @@ const LEVELS = [];
 }
 // 13 — tower of 1-high hops (single assists the wide gap)
 {
-  const L = base('The Tower', 'Climb the old tower one block at a time. Grab every cache — blocks bridge the wide gap. Climb each step before laying the next!', {});
+  const L = base('The Tower', 'Climb the old tower one block at a time. Grab every cache — you carry ONE, so ferry them! Hop up each step — lay the next only after climbing the first!', {});
   floor(L.tiles, 15);
   plat(L.tiles, 1, 14, 6); plat(L.tiles, 7, 13, 7); plat(L.tiles, 15, 12, 6); plat(L.tiles, 7, 11, 6);
   L.spawn = { tx: 2, ty: 13 }; L.exit = { tx: 9, ty: 10 };
-  L.pickups = [{ tx: 3, ty: 13, piece: 'L', count: 1 }, { tx: 4, ty: 13, piece: 'T', count: 1 }, { tx: 5, ty: 13, piece: 'square', count: 1 }, { tx: 6, ty: 13, piece: 'single', count: 3 }];
+  L.pickups = [
+    { tx: 2, ty: 13, piece: 'single', count: 1 },
+    { tx: 3, ty: 13, piece: 'single', count: 1 },
+    { tx: 4, ty: 13, piece: 'L', count: 1 },
+    { tx: 5, ty: 13, piece: 'T', count: 1 },
+    { tx: 6, ty: 13, piece: 'square', count: 1 },
+    { tx: 8, ty: 13, piece: 'single', count: 1 },
+  ];
   L.coins = [{ tx: 11, ty: 10 }, { tx: 17, ty: 11 }, { tx: 11, ty: 9 }];
   L.torches = [{ tx: 2, ty: 13 }, { tx: 16, ty: 11 }];
   LEVELS.push(L);
@@ -1004,7 +1072,14 @@ const LEVELS = [];
   fillRect(L.tiles, 16, 15, 5, 1, T.SPIKE);
   L.enemies = [{ tx: 23, ty: 14, range: 3 }];
   L.spawn = { tx: 2, ty: 14 }; L.exit = { tx: 26, ty: 14 };
-  L.pickups = [{ tx: 4, ty: 14, piece: 'single', count: 4 }, { tx: 6, ty: 14, piece: 'domino', count: 1 }, { tx: 8, ty: 14, piece: 'square', count: 1 }];
+  L.pickups = [
+    { tx: 3, ty: 14, piece: 'single', count: 1 },
+    { tx: 4, ty: 14, piece: 'single', count: 1 },
+    { tx: 5, ty: 14, piece: 'single', count: 1 },
+    { tx: 6, ty: 14, piece: 'single', count: 1 },
+    { tx: 7, ty: 14, piece: 'domino', count: 1 },
+    { tx: 8, ty: 14, piece: 'square', count: 1 },
+  ];
   L.coins = [{ tx: 5, ty: 13 }, { tx: 13, ty: 13 }, { tx: 18, ty: 12 }, { tx: 24, ty: 13 }];
   LEVELS.push(L);
 }
@@ -1020,13 +1095,14 @@ const LEVELS = [];
   L.doors = [{ tx: 21, ty: 12, w: 1, h: 3, channel: 'a' }];
   L.switches = [{ tx: 17, ty: 14, channel: 'a' }];
   L.movers = [{ tx: 24, ty: 14, w: 2, h: 1, dx: 0, dy: -5, period: 7 }];
-  L.enemies = [{ tx: 18, ty: 14, range: 2 }];
+  L.enemies = [{ tx: 19, ty: 14, range: 1 }];
   L.pickups = [
-    { tx: 2, ty: 14, piece: 'single', count: 4 },
-    { tx: 3, ty: 14, piece: 'tribar', count: 1 },
+    { tx: 2, ty: 14, piece: 'tribar', count: 1 },
+    { tx: 3, ty: 14, piece: 'single', count: 1 },
     { tx: 4, ty: 14, piece: 'L', count: 1 },
     { tx: 5, ty: 14, piece: 'T', count: 1 },
     { tx: 6, ty: 14, piece: 'S', count: 1 },
+    { tx: 7, ty: 14, piece: 'single', count: 1 },
     { tx: 4, ty: 13, piece: 'square', count: 1 },
   ];
   plat(L.tiles, 22, 8, 6);
@@ -1218,11 +1294,19 @@ class Game {
         else this.player.x = m.x + m.w;
       }
     }
-    // player physics
-    const jumpEvt = this.player.update(dt, this.input, null);
-    if (jumpEvt === 'jump') SFX.jump();
+    // player physics — substepped (<=1/120s steps) so jump height/feel is
+    // identical at 30/60/120fps. (Single big steps taxed apex ~7px at 30fps,
+    // which ate the whole margin between "stairs work" and "gap cheats fail".)
     const solids = this.allSolids();
-    const res = moveBodyAxis(this.player, dt, solids);
+    const n = Math.max(1, Math.ceil(dt / (1 / 120)));
+    const h = dt / n;
+    let jumpEvt = null;
+    for (let i = 0; i < n; i++) {
+      const e = this.player.update(h, this.input, null);
+      if (e === 'jump' && !jumpEvt) jumpEvt = e;
+      moveBodyAxis(this.player, h, solids);
+    }
+    if (jumpEvt === 'jump') SFX.jump();
     // enemies
     this.enemies.update(dt, r => this.solidsFor(r));
     // ghost preview
@@ -1235,7 +1319,7 @@ class Game {
       if (e.dead) continue;
       if (overlap(this.player, e)) {
         const stomp = this.player.vy > 120 && (this.player.y + this.player.h) - e.y < 14;
-        if (stomp) { e.dead = true; e.deadT = 0; this.player.vy = -380; this.fx.burst(e.x + 12, e.y + 8, 12, { colors: ['#8be08b', '#3fa33f', '#e8ffe8'] }); SFX.stomp(); this.fx.floatText(e.x + 12, e.y - 6, '+POP!'); }
+        if (stomp) { e.dead = true; e.deadT = 0; this.player.vy = -400; this.fx.burst(e.x + 12, e.y + 8, 12, { colors: ['#8be08b', '#3fa33f', '#e8ffe8'] }); SFX.stomp(); this.fx.floatText(e.x + 12, e.y - 6, '+POP!'); }
         else return this.die();
       }
     }
@@ -1249,16 +1333,28 @@ class Game {
         if (this.items.remaining === 0) { SFX.portal(); this.fx.floatText(this.mech.exit.x + 16, this.mech.exit.y - 8, 'PORTAL OPEN!'); }
       }
     }
-    // pickups
+    // pickups — you can carry only ONE block at a time; the rest stay put
+    // until your hands are empty. Multi-count caches (custom levels) pay out
+    // one block per touch.
     for (const p of this.items.pickups) {
       if (p.taken) continue;
       p.phase += dt * 3;
       const dx = p.x - (this.player.x + this.player.w / 2), dy = p.y - (this.player.y + this.player.h / 2);
       if (dx * dx + dy * dy < 40 * 40) {
-        p.taken = true; this.builder.grant(p.piece, p.count);
+        const carried = Object.values(this.builder.inv).reduce((a, b) => a + (b || 0), 0);
+        if (carried >= 1) {
+          if (this.time - (this._fullT || -9) > 1.6) {
+            this._fullT = this.time;
+            this.fx.floatText(p.x, p.y - 14, 'Hands full!');
+          }
+          continue;
+        }
+        if ((p.count || 1) > 1) p.count--;
+        else p.taken = true;
+        this.builder.grant(p.piece, 1);
         this.fx.sparkle(p.x, p.y); SFX.pickup();
         const nm = (Game._pieceNames && Game._pieceNames[p.piece]) || p.piece;
-        this.fx.floatText(p.x, p.y - 14, `+${p.count} ${nm}`);
+        this.fx.floatText(p.x, p.y - 14, `+1 ${nm}`);
         this.onChange();
       }
     }
@@ -1567,23 +1663,13 @@ class Game {
   }
 }
 function moveBodyAxis(body, dt, solids) {
-  // inline axis resolution that also sets onGround (uses shared helper but tracks ground)
+  // inline axis resolution that also sets onGround (uses shared helper but tracks ground).
+  // NOTE: no auto-step — even a 1-high ledge must be jumped onto. Walking into
+  // any wall just stops (hitWall), never climbs.
   const res = { hitWall: false, hitHead: false, landed: false };
-  const wasGround = body.onGround;
   body.x += body.vx * dt;
   for (const s of solids) {
     if (overlap(body, s)) {
-      // auto-step: walk up obstructions up to one block high (stairs!).
-      // Grounded-only: prevents ratcheting up vertical walls while airborne.
-      const rise = (body.y + body.h) - s.y;
-      if (wasGround && body.vx !== 0 && rise > 0 && rise <= 34) {
-        // narrow center probe: the next step of a staircase may loom over the
-        // current one — only a genuinely blocked headroom stops the climb
-        const probe = { x: body.x + body.w * 0.2, y: s.y - body.h, w: body.w * 0.6, h: body.h };
-        let blocked = false;
-        for (const o of solids) { if (o === s) continue; if (overlap(probe, o)) { blocked = true; break; } }
-        if (!blocked) { body.y = s.y - body.h; body.vy = 0; body.onGround = true; continue; }
-      }
       if (body.vx > 0) body.x = s.x - body.w;
       else if (body.vx < 0) body.x = s.x + s.w;
       else { const a = (s.x + s.w) - body.x, b = (body.x + body.w) - s.x; body.x += a < b ? a : -b; }
@@ -1763,6 +1849,13 @@ class UI {
       const s = document.createElement('span');
       s.className = 'dim'; s.style.fontSize = '12px'; s.textContent = 'no blocks — find the red caches!';
       this.el.pieceBar.appendChild(s);
+    } else {
+      const carried = Object.values(g.builder.inv).reduce((a, b) => a + (b || 0), 0);
+      if (carried > 0) {
+        const s = document.createElement('span');
+        s.className = 'dim'; s.style.fontSize = '12px'; s.textContent = '· hands full (1/1)';
+        this.el.pieceBar.appendChild(s);
+      }
     }
   }
 }

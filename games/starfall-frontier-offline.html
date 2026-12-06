@@ -16,6 +16,7 @@
   .bar{height:10px;background:#101722;border-radius:4px;margin-top:3px;overflow:hidden;}
   .bar>div{height:100%;width:100%;border-radius:4px;transition:width 0.15s;}
   #hullFill{background:linear-gradient(90deg,#ff7a5e,#ffc46a);}
+  #fuelFill{background:linear-gradient(90deg,#2e9fd8,#8ff7ff);}
   #shieldFill{background:linear-gradient(90deg,#2e9fd8,#8ff7ff);}
   #energyFill{background:linear-gradient(90deg,#a855f7,#e0aaff);}
   #statusRow{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;}
@@ -29,10 +30,11 @@
   #speedEl{margin-top:4px;font-size:11px;color:#9fb8d8;}
   #mapBox{position:absolute;top:12px;right:12px;text-align:right;}
   #minimap{border-radius:8px;box-shadow:0 0 12px rgba(0,0,0,0.6);}
-  #btnRow{margin-top:6px;display:flex;gap:6px;justify-content:flex-end;pointer-events:auto;}
+  #btnRow{margin-top:6px;display:flex;flex-direction:column;gap:6px;align-items:flex-end;pointer-events:auto;}
+  /* module rail: buttons stack vertically down the right edge — future modules append here */
   .iconBtn{background:rgba(4,10,20,0.8);border:1px solid rgba(120,180,220,0.4);color:#dceaff;border-radius:6px;padding:4px 9px;font-size:14px;cursor:pointer;}
   .iconBtn:hover{background:rgba(30,50,80,0.9);}
-  #feed{position:absolute;left:12px;top:120px;font-size:12.5px;text-shadow:0 1px 3px #000;max-width:300px;}
+  #feed{position:absolute;left:12px;top:208px;font-size:12.5px;text-shadow:0 1px 3px #000;max-width:300px;}
   #feed div{margin-bottom:3px;background:rgba(4,10,20,0.55);border-radius:4px;padding:2px 7px;display:inline-block;}
   #hintBar{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);text-align:center;font-size:13px;}
   #hintBar div{background:rgba(10,30,40,0.85);border:1px solid rgba(111,247,230,0.5);border-radius:8px;padding:6px 14px;margin-top:5px;display:inline-block;color:#bdf7ec;}
@@ -77,6 +79,23 @@
   .shipCard{background:rgba(255,255,255,0.03);border:1px solid rgba(120,180,220,0.2);border-radius:8px;padding:10px;text-align:center;font-size:12px;}
   .shipCard img{height:84px;max-width:100%;object-fit:contain;}
   .shipCard.elite{border-color:rgba(255,106,106,0.6);}
+  /* ---------- Inventory (big loadout screen) ---------- */
+  .invGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:8px 0;}
+  .invCell{background:rgba(255,255,255,0.04);border:1px solid rgba(120,180,220,0.25);border-radius:8px;padding:10px 6px;text-align:center;font-size:12px;line-height:1.5;}
+  .invCell .invIcon{font-size:22px;}
+  .loadout{display:flex;gap:10px;align-items:stretch;margin:8px 0;}
+  .slotCol{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0;}
+  .loadShip{flex:0 0 auto;text-align:center;align-self:center;max-width:34%;}
+  .loadShip img{width:150px;max-width:100%;object-fit:contain;}
+  .modSlot{background:rgba(255,255,255,0.04);border:1px solid rgba(120,180,220,0.35);border-radius:8px;padding:7px 10px;font-size:12px;cursor:pointer;text-align:left;color:#dceaff;width:100%;}
+  .modSlot:hover{border-color:#6ff7e6;}
+  .modSlot.sel{border-color:#ffd76a;color:#ffd76a;}
+  .modSlot.future{border-style:dashed;opacity:0.55;cursor:default;}
+  .modSlot.future:hover{border-color:rgba(120,180,220,0.35);}
+  .modSlot .arw{color:#6ff7e6;font-weight:bold;}
+  /* ---------- Update log ---------- */
+  .logList{margin:6px 0 0;padding-left:20px;font-size:13px;line-height:1.7;color:#c6d6ea;}
+  .logList li{margin-bottom:4px;}
   /* death */
   #deathScreen .panel{text-align:center;max-width:480px;border-color:rgba(255,90,90,0.5);}
   #deathScreen h1{color:#ff6a6a;text-shadow:0 0 18px rgba(255,60,60,0.5);}
@@ -104,6 +123,7 @@
   .bar{height:10px;background:#101722;border-radius:4px;margin-top:3px;overflow:hidden;}
   .bar>div{height:100%;width:100%;border-radius:4px;transition:width 0.15s;}
   #hullFill{background:linear-gradient(90deg,#ff7a5e,#ffc46a);}
+  #fuelFill{background:linear-gradient(90deg,#2e9fd8,#8ff7ff);}
   #shieldFill{background:linear-gradient(90deg,#2e9fd8,#8ff7ff);}
   #energyFill{background:linear-gradient(90deg,#a855f7,#e0aaff);}
   #statusRow{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;}
@@ -117,10 +137,11 @@
   #speedEl{margin-top:4px;font-size:11px;color:#9fb8d8;}
   #mapBox{position:absolute;top:12px;right:12px;text-align:right;}
   #minimap{border-radius:8px;box-shadow:0 0 12px rgba(0,0,0,0.6);}
-  #btnRow{margin-top:6px;display:flex;gap:6px;justify-content:flex-end;pointer-events:auto;}
+  #btnRow{margin-top:6px;display:flex;flex-direction:column;gap:6px;align-items:flex-end;pointer-events:auto;}
+  /* module rail: buttons stack vertically down the right edge — future modules append here */
   .iconBtn{background:rgba(4,10,20,0.8);border:1px solid rgba(120,180,220,0.4);color:#dceaff;border-radius:6px;padding:4px 9px;font-size:14px;cursor:pointer;}
   .iconBtn:hover{background:rgba(30,50,80,0.9);}
-  #feed{position:absolute;left:12px;top:120px;font-size:12.5px;text-shadow:0 1px 3px #000;max-width:300px;}
+  #feed{position:absolute;left:12px;top:208px;font-size:12.5px;text-shadow:0 1px 3px #000;max-width:300px;}
   #feed div{margin-bottom:3px;background:rgba(4,10,20,0.55);border-radius:4px;padding:2px 7px;display:inline-block;}
   #hintBar{position:absolute;bottom:64px;left:50%;transform:translateX(-50%);text-align:center;font-size:13px;}
   #hintBar div{background:rgba(10,30,40,0.85);border:1px solid rgba(111,247,230,0.5);border-radius:8px;padding:6px 14px;margin-top:5px;display:inline-block;color:#bdf7ec;}
@@ -165,6 +186,23 @@
   .shipCard{background:rgba(255,255,255,0.03);border:1px solid rgba(120,180,220,0.2);border-radius:8px;padding:10px;text-align:center;font-size:12px;}
   .shipCard img{height:84px;max-width:100%;object-fit:contain;}
   .shipCard.elite{border-color:rgba(255,106,106,0.6);}
+  /* ---------- Inventory (big loadout screen) ---------- */
+  .invGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin:8px 0;}
+  .invCell{background:rgba(255,255,255,0.04);border:1px solid rgba(120,180,220,0.25);border-radius:8px;padding:10px 6px;text-align:center;font-size:12px;line-height:1.5;}
+  .invCell .invIcon{font-size:22px;}
+  .loadout{display:flex;gap:10px;align-items:stretch;margin:8px 0;}
+  .slotCol{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0;}
+  .loadShip{flex:0 0 auto;text-align:center;align-self:center;max-width:34%;}
+  .loadShip img{width:150px;max-width:100%;object-fit:contain;}
+  .modSlot{background:rgba(255,255,255,0.04);border:1px solid rgba(120,180,220,0.35);border-radius:8px;padding:7px 10px;font-size:12px;cursor:pointer;text-align:left;color:#dceaff;width:100%;}
+  .modSlot:hover{border-color:#6ff7e6;}
+  .modSlot.sel{border-color:#ffd76a;color:#ffd76a;}
+  .modSlot.future{border-style:dashed;opacity:0.55;cursor:default;}
+  .modSlot.future:hover{border-color:rgba(120,180,220,0.35);}
+  .modSlot .arw{color:#6ff7e6;font-weight:bold;}
+  /* ---------- Update log ---------- */
+  .logList{margin:6px 0 0;padding-left:20px;font-size:13px;line-height:1.7;color:#c6d6ea;}
+  .logList li{margin-bottom:4px;}
   /* death */
   #deathScreen .panel{text-align:center;max-width:480px;border-color:rgba(255,90,90,0.5);}
   #deathScreen h1{color:#ff6a6a;text-shadow:0 0 18px rgba(255,60,60,0.5);}
@@ -179,51 +217,64 @@
   }
 </style>
 
-<canvas id="gameCanvas" width="1531" height="963" style="width: 1531px; height: 963px;"></canvas>
+<canvas id="gameCanvas" width="1526" height="677" style="width: 1526px; height: 677px;"></canvas>
 
 <div id="hud" hidden="">
   <div id="topLeft">
     <div class="barWrap">
-      <div class="barLabel"><span>HULL</span><span id="hullTxt">130/130</span></div>
-      <div class="bar"><div id="hullFill" style="width: 100%;"></div></div>
-      <div class="barLabel" style="margin-top:4px"><span>SHIELD</span><span id="shieldTxt">90/90</span></div>
-      <div class="bar"><div id="shieldFill" style="width: 100%;"></div></div>
+      <div class="barLabel"><span>HULL</span><span id="hullTxt"></span></div>
+      <div class="bar"><div id="hullFill"></div></div>
+      <div class="barLabel" style="margin-top:4px"><span>SHIELD</span><span id="shieldTxt"></span></div>
+      <div class="bar"><div id="shieldFill"></div></div>
       <div class="barLabel" style="margin-top:4px"><span>ENERGY / BOOST</span></div>
-      <div class="bar"><div id="energyFill" style="width: 100%;"></div></div>
+      <div class="bar"><div id="energyFill"></div></div>
+      <div class="barLabel" style="margin-top:4px"><span>HEAT</span><span id="heatTxt"></span></div>
+      <div class="bar"><div id="heatFill" style="background:linear-gradient(90deg,#ff9a3c,#ff3b3b)"></div></div>
+      <div class="barLabel" style="margin-top:4px"><span>O2 · LIFE SUPPORT</span><span id="o2Txt"></span></div>
+      <div class="bar"><div id="o2Fill" style="background:linear-gradient(90deg,#2e9fd8,#bdf7ec)"></div></div>
+      <div class="barLabel" style="margin-top:4px"><span>FUEL</span><span id="fuelTxt"></span></div>
+      <div class="bar"><div id="fuelFill"></div></div>
     </div>
     <div id="statusRow">
-      <span class="pill" id="creditsEl">⛁ 120</span>
+      <span class="pill" id="powerEl">🔋 BAL</span>
+      <span class="pill" id="creditsEl">⛁ 0</span>
       <span class="pill" id="salvageEl">⚙ 0</span>
       <span class="pill" id="rocketsEl" hidden="">🚀 0</span>
-      <span class="pill" id="killEl">☠ 2</span>
+      <span class="pill" id="killEl">☠ 0</span>
     </div>
   </div>
   <div id="sectorBox">
-    <div id="sectorEl">◈ Frontier (neutral) · Brackbourne Haven II · ☠1  [0, 0]</div>
+    <div id="sectorEl">◈ Frontier</div>
+    <div id="edgeWarn" hidden="" style="margin-top:4px;background:rgba(10,60,60,0.9);border:1px solid #6ff7e6;border-radius:8px;padding:5px 14px;font-size:12px;color:#bdf7ec;"></div>
+    <div id="sectorBanner" hidden="" style="margin-top:6px;background:rgba(8,20,30,0.92);border:1px solid rgba(111,247,230,0.5);border-radius:10px;padding:8px 14px;font-size:12px;max-width:380px;text-align:left;line-height:1.5;"></div>
     <div id="bossWarn" hidden="">👑 CAPITAL SIGNATURE DETECTED</div>
-    <div id="speedEl">3 m/s</div>
+    <div id="speedEl"></div>
   </div>
   <div id="mapBox">
     <canvas id="minimap" width="160" height="160"></canvas>
     <div id="btnRow">
       <button class="iconBtn" id="scanBtn" title="Scan for discoveries (T)">◉</button>
       <button class="iconBtn" id="invBtn" title="Inventory (I)">🎒</button>
+      <button class="iconBtn" id="interiorBtn" title="Ship interior (X)">🚶</button>
+      <button class="iconBtn" id="journeyBtn" title="Journey log (J)">📖</button>
       <button class="iconBtn" id="mapBtn" title="Galaxy map (G)">🌌</button>
       <button class="iconBtn" id="menuBtn" title="Save &amp; quit to menu">⏏</button>
       <button class="iconBtn" id="helpBtn" title="Help (H)">?</button>
       <button class="iconBtn" id="muteBtn" title="Mute (M)">🔊</button>
     </div>
   </div>
-  <div id="feed"><div style="color:#ffd76a">☠ Rust Rebels miner destroyed  (+16 cr)</div><div style="color:#ffd76a">☠ Rust Rebels miner destroyed  (+23 cr)</div><div style="color:#9fe8ff">🌌 Entered Brackbourne Haven II — Haven · threat 1/9</div><div style="color:#6ff7e6">🚀 Welcome to Pilot — universe #166380944</div><div style="color:#ff9a5e">⚔ Rust Rebels vs Corp Syndicate detected nearby</div></div>
+  <div id="feed"></div>
   <div id="hintBar"></div>
   <div id="dockPrompt" hidden=""></div>
   <div id="toast">Packing offline copy…</div>
   <div id="minerals">
-    <span class="minchip">Ferrite: <b id="min-ferrite">4</b></span>
-    <span class="minchip">Carbon: <b id="min-carbon">2</b></span>
+    <span class="minchip">Ferrite: <b id="min-ferrite">0</b></span>
+    <span class="minchip">Carbon: <b id="min-carbon">0</b></span>
     <span class="minchip">Silica: <b id="min-silica">0</b></span>
     <span class="minchip">Titanium: <b id="min-titanium">0</b></span>
     <span class="minchip">Aetherium: <b id="min-aether">0</b></span>
+    <span class="minchip">Platinum: <b id="min-platinum">0</b></span>
+    <span class="minchip">Voidglass: <b id="min-voidglass">0</b></span>
     <span class="minchip">Biomass: <b id="min-biomass">0</b></span>
   </div>
 </div>
@@ -235,7 +286,7 @@
     <div class="lore">The frontier is burning. Rust Rebel warbands raid Corp convoys, cold Simulant intelligences calculate their silent wars, the living Swarm devours the rim, and the ancient Automated still patrol dead empires. You fly independent — mine the rocks, loot the wrecks, pick your fights, and build your ship into a legend.</div>
     <h3 style="margin:10px 0 0;font-size:14px;letter-spacing:2px;color:#6ff7e6">— PILOTS &amp; UNIVERSES —</h3>
     <div id="profilePane">
-      <div id="profileList"><div class="shopRow"><div><b>Pilot</b> <span class="dim">universe #166380944 · 0m played</span></div><span><button class="buyBtn" data-cont="pmxb1aoj79txs">Continue</button> <button class="buyBtn" data-del="pmxb1aoj79txs">✕</button></span></div></div>
+      <div id="profileList"><div class="shopRow"><div><b>Pilot</b> <span class="dim">universe #71859364 · 1m played</span></div><span><button class="buyBtn" data-cont="pmxb4wh6db10q">Continue</button> <button class="buyBtn" data-del="pmxb4wh6db10q">✕</button></span></div><div class="shopRow"><div><b>Verify</b> <span class="dim">universe #12345 · 10m played</span></div><span><button class="buyBtn" data-cont="pmxbd7geual05">Continue</button> <button class="buyBtn" data-del="pmxbd7geual05">✕</button></span></div></div>
       <button class="ghostBtn" id="newPilotBtn">+ New pilot</button>
     </div>
     <div id="newPane" hidden="">
@@ -248,11 +299,13 @@
     <h3 style="margin:10px 0 0;font-size:14px;letter-spacing:2px;color:#6ff7e6">— STARTING CHASSIS —</h3>
     <div style="margin-top:10px">
       <button class="ghostBtn" id="shipIndexBtn">🛈 Ship Index</button>
+      <button class="ghostBtn" id="logBtn">📝 Updates</button>
       <button class="ghostBtn" id="offlineBtn">⬇ Offline copy</button>
     </div>
     <div class="chassisRow" id="chassisRow"><div class="chassis-card" data-chassis="shard"><h3>Shard</h3><div class="stat">3 mounts · 2 equip</div><p>Needle-fast interceptor. Fragile, evasive, triple light mounts.</p><div class="stat">starter</div></div><div class="chassis-card sel" data-chassis="fighter"><h3>Fighter</h3><div class="stat">3 mounts · 3 equip</div><p>Balanced frontier workhorse. Guns, grit and cargo space.</p><div class="stat">starter</div></div><div class="chassis-card" data-chassis="bastion"><h3>Bastion</h3><div class="stat">3 mounts · 3 equip</div><p>Flying anvil. Slow, brutal, shrugs off cannon fire.</p><div class="stat">unlock ⛁800</div></div><div class="chassis-card" data-chassis="prospector"><h3>Prospector</h3><div class="stat">3 mounts · 3 equip</div><p>Mining rig with survey suite. Cracks rocks fast, sees far.</p><div class="stat">unlock ⛁2500</div></div><div class="chassis-card" data-chassis="vanguard"><h3>Vanguard</h3><div class="stat">3 mounts · 3 equip</div><p>Combat-tuned hunter. +damage, hungry for kills.</p><div class="stat">unlock ⛁4500</div></div><div class="chassis-card" data-chassis="pathfinder"><h3>Pathfinder</h3><div class="stat">2 mounts · 4 equip</div><p>Deep-space explorer. Vast sensors, huge equipment bay.</p><div class="stat">unlock ⛁6000</div></div></div>
     <div class="controls">
-      <b>WASD</b> thrust &nbsp; <b>Mouse</b> aim &nbsp; <b>LMB</b> fire &nbsp; <b>RMB / F</b> mining beam &nbsp; <b>Shift</b> boost &nbsp; <b>E</b> dock / loot &nbsp; <b>I</b> inventory &nbsp; <b>H</b> help &nbsp; <b>M</b> mute<br>
+      <b>WASD</b> thrust (burns fuel) &nbsp; <b>Mouse</b> aim &nbsp; <b>LMB</b> fire &nbsp; <b>RMB / F</b> mining beam &nbsp; <b>Shift</b> boost &nbsp; <b>E</b> dock / loot &nbsp; <b>I</b> inventory &nbsp; <b>J</b> journey &nbsp; <b>H</b> help &nbsp; <b>M</b> mute<br>
+      Cross the glowing sector edge to jump to the next sector — deeper sectors are more dangerous. Watch heat, O2 and fuel: press <b>X</b> to walk your ship's interior and work the consoles.
       Dock at stations to repair, sell minerals and outfit weapons, armour, shields, engines.
       Unlock chassis, equipment, prototypes and faction tech. Progress autosaves — resume your universe anytime.
     </div>
@@ -275,8 +328,10 @@
       <div id="weaponShop"></div>
       <h3 class="dockH">UPGRADES</h3>
       <div id="upgradeShop"></div>
-      <div class="dockBtns">
-        <button id="repairBtn">🔧 Repair to full</button>
+      <div class="dim" id="dockFuel" style="margin:6px 0"></div>
+    <div class="dockBtns">
+        <button id="repairBtn">🔧 Repair hull</button>
+        <button id="refuelBtn">⛽ Refuel</button>
         <button id="sellBtn">💰 Sell all cargo</button>
       </div>
     </div>
@@ -301,16 +356,23 @@
 </div>
 
 <div id="invOverlay" class="overlay" hidden="">
-  <div class="panel" style="max-width:680px;max-height:92vh;overflow-y:auto">
-    <h1 style="font-size:20px">🎒 INVENTORY</h1>
+  <div class="panel" style="max-width:860px;max-height:92vh;overflow-y:auto">
+    <h1 style="font-size:20px">🎒 INVENTORY &amp; LOADOUT</h1>
     <div class="slots" style="margin-top:8px">
-      <button class="slotBtn" id="invTabCargo">Cargo</button>
-      <button class="slotBtn" id="invTabModules">Modules</button>
-      <button class="slotBtn" id="invTabWeapons">Weapons</button>
-      <button class="slotBtn" id="invTabAmmo">Ammo &amp; Ordnance</button>
+      <button class="slotBtn" id="invTabCargo">Cargo Hold</button>
+      <button class="slotBtn" id="invTabModules">Ship Modules</button>
     </div>
     <div id="invBody"></div>
     <div class="dockBtns"><button class="bigBtn" id="closeInv" style="font-size:14px">Close (I)</button></div>
+  </div>
+</div>
+
+<div id="logOverlay" class="overlay" hidden="">
+  <div class="panel" style="max-width:680px;max-height:92vh;overflow-y:auto">
+    <h1 style="font-size:20px">📝 UPDATE LOG</h1>
+    <div class="dim">What's new in Starfall Frontier — newest first. For pilots and developers alike.</div>
+    <div id="logBody"></div>
+    <div class="dockBtns"><button class="bigBtn" id="closeLog" style="font-size:14px">Close</button></div>
   </div>
 </div>
 
@@ -320,6 +382,15 @@
     <div class="dim">Every hull in the frontier — yours to fly, theirs to fear.</div>
     <div id="shipBody"></div>
     <div class="dockBtns"><button class="bigBtn" id="closeShips" style="font-size:14px">Close</button></div>
+  </div>
+</div>
+
+<div id="journeyOverlay" class="overlay" hidden="">
+  <div class="panel" style="max-width:680px;max-height:92vh;overflow-y:auto">
+    <h1 style="font-size:20px">📖 JOURNEY</h1>
+    <div class="dim">Each sector edge jumps you forward into a fresh map with a new seed. Danger rises the deeper you go.</div>
+    <div id="journeyBody"></div>
+    <div class="dockBtns"><button class="bigBtn" id="closeJourney" style="font-size:14px">Close (J)</button></div>
   </div>
 </div>
 
@@ -351,9 +422,15 @@
       <tr><td><kbd>RMB / F</kbd></td><td>Mining beam — hold on an asteroid</td></tr>
       <tr><td><kbd>Shift</kbd></td><td>Boost (drains energy)</td></tr>
       <tr><td><kbd>E</kbd></td><td>Dock at stations / salvage derelicts &amp; POIs (◈ marker)</td></tr>
-      <tr><td><kbd>I</kbd></td><td>Inventory — cargo, modules, weapons, ammo &amp; ordnance</td></tr>
+      <tr><td><kbd>I</kbd></td><td>Inventory &amp; loadout — cargo hold grid, weapon mounts, ship modules</td></tr>
+      <tr><td><kbd>X</kbd> / 🚶</td><td>Ship interior — walk the deck (WASD/arrows), work consoles with <kbd>E</kbd> (time freezes aboard)</td></tr>
+      <tr><td><kbd>V</kbd></td><td>Vent heat (weapons offline briefly) — or use the reactor console inside</td></tr>
+      <tr><td><kbd>P</kbd></td><td>Cycle reactor power: Balanced / Assault / Aegis — or use the reactor console inside</td></tr>
       <tr><td><kbd>T</kbd> / ◉</td><td>Sensor scan — reveal hidden discoveries</td></tr>
       <tr><td><kbd>B</kbd></td><td>Deploy claim beacon (reveals sector, marks map)</td></tr>
+      <tr><td><kbd>J</kbd></td><td>Journey log — sector briefing, storyline, travelled sectors</td></tr>
+      <tr><td>Edge</td><td>Fly past the glowing sector boundary to JUMP forward (costs 15 fuel, map reloads)</td></tr>
+      <tr><td>⛽</td><td>Thrust burns fuel — refuel docked, loot fuel cells, refine Carbon (Refinery module is 5x faster)</td></tr>
       <tr><td><kbd>G</kbd> / 🌌</td><td>Galaxy map — discovered sectors, waypoint</td></tr>
       <tr><td><kbd>H</kbd> / <kbd>Esc</kbd></td><td>This panel</td></tr>
       <tr><td><kbd>M</kbd></td><td>Mute</td></tr>
@@ -364,6 +441,7 @@
     <button class="bigBtn" id="closeHelp">Close</button>
   </div>
 </div>
+
 
 
 
@@ -646,9 +724,15 @@ const MINERALS = {
   silica:   { name:"Silica",    color:"#7ae2ff", price:14, w:20 },
   titanium: { name:"Titanium",  color:"#e8b34b", price:26, w:12 },
   aether:   { name:"Aetherium", color:"#c084fc", price:60, w:5 },
+  platinum: { name:"Platinum", color:"#e6edf5", price:120, w:0 }, // deep sectors only (danger-gated)
+  voidglass:{ name:"Voidglass", color:"#ff3bd2", price:180, w:0 }, // deepest sectors only
   biomass:  { name:"Biomass",   color:"#8dff7a", price:18, w:0 }, // alien salvage only
 };
-function mineralForTerritory(faction, rng){
+function mineralForTerritory(faction, rng, danger){
+  danger=danger|0;
+  // rare deep-sector minerals peel off the top end (older saves with danger 0 behave exactly as before)
+  if(danger>=6 && rng()<0.06) return "voidglass";
+  if(danger>=4 && rng()<0.12) return "platinum";
   const r = rng()*100;
   if(faction==="alien") return r<30?"biomass": r<55?"carbon": r<75?"ferrite": r<88?"silica": r<96?"titanium":"aether";
   if(faction==="simulant") return r<30?"silica": r<55?"ferrite": r<72?"titanium": r<86?"carbon":"aether";
@@ -700,6 +784,8 @@ const EQUIP = {
   drone_bay:     { name:"Drone Bay", desc:"Survey drones auto-ping hidden POIs +40 pickup range.", price:0, blueprint:"drone_bay", cost:[[2200,0]], fx:{ping:1, magnet:40} },
   overdrive:     { name:"Overdrive Coils", desc:"+16% speed.", price:1500, fx:{speed:0.16} },
   nanohull:      { name:"Nanohull Weave", desc:"+1.2 hull regen/s.", price:1200, fx:{regen:1.2} },
+  fuel_tank:     { name:"Fuel Tank", desc:"+70 max fuel. Range is life out here.", price:900, fx:{fuel:70} },
+  refinery:      { name:"Refinery", desc:"Auto-refines Carbon into fuel (fast). Emergency refining without it is 5x slower.", price:1300, fx:{refinery:1} },
   mining_coil:   { name:"Mining Coil", desc:"+60% mining beam damage.", price:1400, fx:{mine:0.6} },
   cargo_rig:     { name:"Cargo Rig", desc:"+50% salvage, +30 pickup range.", price:900, fx:{salvage:0.5, magnet:30} },
   phase_shield:  { name:"PHASE SHIELD (prototype)", desc:"+110 max shield, faster recharge.", price:0, blueprint:"phase_shield", cost:[[2600,40,"silica"]], fx:{shield:110, shieldRate:4} },
@@ -1099,14 +1185,20 @@ function drawShipBaseScaled(g, faction, cls){
       g.fillStyle="#222"; for(const p of [[-6,-16],[-6,16],[10,0]]){ g.fillRect(p[0]-2,p[1]-2,4,4); }
     } else {
       const ACC = PLAYER_ACCENT[cls]||glow;
+      // dark outer trim underlay (reads as armor lip around the silhouette)
+      hullPoly(scalePts(HP,1.07),"#141a20");
       hullPoly(HP);
       hullPoly(scalePts(HP,0.62),"#7d8b94");
+      // glowing center spine
+      panelLines(g,[ [[MX+3,0],[NX-1,0]] ],ACC);
       trimPoly([[NX,0],[NX-7,-2.5],[NX-7,2.5]], ACC);
-      // canopy near nose
+      // canopy near nose + glint
       poly(g,[[NX-4,0],[NX-9,-2.6],[NX-9,2.6]],"#0c2b30",ACC,1);
       glowDot(g,NX-7,0,3,ACC);
-      // engines at tail
+      glowDot(g,NX-7.5,-1,1.1,"rgba(255,255,255,0.9)");
+      // engines at tail (teal wash + chassis-tinted core)
       glowDot(g,MX+2,0,4.5,"rgba(111,247,230,0.85)");
+      glowDot(g,MX+2,0,2.2,ACC);
       g.fillStyle="#ff7a1a"; g.fillRect(MX-1,-MY*0.5-1,4,2); g.fillRect(MX-1,MY*0.5-1,4,2);
       // hardpoint barrels forward of midship (heavies get a third)
       g.strokeStyle="#1c2226"; g.lineWidth=2.4;
@@ -1114,6 +1206,51 @@ function drawShipBaseScaled(g, faction, cls){
       for(let bi=0;bi<nBar;bi++){ const by=(bi-(nBar-1)/2)*MY*0.55;
         g.beginPath(); g.moveTo(NX*0.15,by); g.lineTo(NX*0.15+9,by); g.stroke(); }
       panelLines(g,[ [[MX*0.6,-MY*0.6],[MX*0.6,MY*0.6]] ],"rgba(0,0,0,0.55)");
+      // per-chassis fittings so no two hulls read alike
+      if(visCls==="drone"){
+        // Shard: swept tail fins + twin engine glints + nose spike
+        poly(g,[[MX+2,-1],[MX-9,-MY-5],[MX-9,-2]],ACC);
+        poly(g,[[MX+2,1],[MX-9,2],[MX-9,MY+5]],ACC);
+        glowDot(g,MX+3,2.6,1.8,ACC); glowDot(g,MX+3,-2.6,1.8,ACC);
+        g.strokeStyle=ACC; g.lineWidth=1.4;
+        g.beginPath(); g.moveTo(NX,0); g.lineTo(NX+6,0); g.stroke();
+      } else if(visCls==="miner"){
+        // Prospector: survey dish ring + headlamp + ore-tank glints
+        g.strokeStyle=ACC; g.lineWidth=1.3;
+        g.beginPath(); g.arc(2,MY-3,5.5,0,7); g.stroke();
+        g.beginPath(); g.moveTo(2,MY-3); g.lineTo(2,MY+3); g.stroke();
+        glowDot(g,NX-1,0,2.4,"rgba(255,255,255,0.95)");
+        glowDot(g,-4,15,2,ACC); glowDot(g,-4,-15,2,ACC);
+      } else if(visCls==="gunship"){
+        // Vanguard: war stripes + dorsal blade
+        for(const sgn of [1,-1]){
+          poly(g,[[NX*0.28,MY*0.60*sgn],[NX*0.52,MY*0.60*sgn],[NX*0.52,MY*0.76*sgn],[NX*0.28,MY*0.76*sgn]],ACC);
+        }
+        poly(g,[[MX+1,-1.6],[MX-8,-1.6],[MX-8,1.6],[MX+1,1.6]],"#1c2226");
+        glowDot(g,MX-7,0,1.8,ACC);
+      } else if(visCls==="support"){
+        // Pathfinder: sensor ring + long antenna
+        g.strokeStyle=ACC; g.lineWidth=1.2;
+        g.beginPath(); g.arc(NX*0.45,0,MY*0.55,0,7); g.stroke();
+        g.beginPath(); g.moveTo(NX*0.9,0); g.lineTo(NX+6,0); g.stroke();
+        glowDot(g,NX+6,0,1.9,ACC);
+        glowDot(g,0,MY*0.9,1.6,"rgba(255,255,255,0.8)"); glowDot(g,0,-MY*0.9,1.6,"rgba(255,255,255,0.8)");
+      } else if(visCls==="dreadnought"){
+        // Bastion: armor band stripes + side pods
+        g.fillStyle=ACC; g.globalAlpha=0.85;
+        for(const fx of [0.35,-0.05,-0.45])g.fillRect(NX*fx-1.5,-MY*0.55,3,MY*1.1);
+        g.globalAlpha=1;
+        for(const sgn of [1,-1]){
+          poly(g,[[2,MY*0.95*sgn],[10,MY*0.95*sgn],[10,MY*1.15*sgn],[2,MY*1.15*sgn]],"#2a3138");
+          glowDot(g,6,MY*1.05*sgn,1.6,ACC);
+        }
+        rivets(g,[[-10,-8],[-10,8],[6,-6],[6,6]],"rgba(255,255,255,0.5)");
+      } else {
+        // Fighter: wingtip lights + tail fin
+        glowDot(g,NX*0.1,MY*0.85,1.9,ACC); glowDot(g,NX*0.1,-MY*0.85,1.9,ACC);
+        poly(g,[[MX+2,0],[MX-6,-3.4],[MX-6,3.4]],"#1c2226");
+        glowDot(g,MX-5,0,1.5,ACC);
+      }
       greebleShip(g,visCls,F);
     }
   }
@@ -1380,7 +1517,7 @@ function getGlow(color){
   cache.glow[color]=c; return c;
 }
 
-window.SPR={getShip,getAsteroid,getStation,getGlow,SHIP_RADIUS};
+window.SPR={getShip,getAsteroid,getStation,getGlow,SHIP_RADIUS,accentFor:(cls)=>PLAYER_ACCENT[cls]||"#6ff7e6"};
 })();
 
 </script>
@@ -1557,6 +1694,9 @@ function genSector(sx,sy,seed){
       }
       if(cell.storm&&rng()<0.5)sec.zones.push({x:sx*SECTOR+(rng()-0.5)*1600,y:sy*SECTOR+(rng()-0.5)*1600,r:300+rng()*250,kind:"storm"});
       if(cell.gas&&rng()<0.4)sec.zones.push({x:sx*SECTOR+(rng()-0.5)*1600,y:sy*SECTOR+(rng()-0.5)*1600,r:340+rng()*200,kind:"gas"});
+      // RARE hazards: toxic clouds + gravity rifts only spawn deep out (kept scarce on purpose)
+      if(diff>=5&&rng()<0.08)sec.zones.push({x:sx*SECTOR+(rng()-0.5)*1600,y:sy*SECTOR+(rng()-0.5)*1600,r:260+rng()*160,kind:"toxic"});
+      if(diff>=6&&rng()<0.06)sec.zones.push({x:sx*SECTOR+(rng()-0.5)*1600,y:sy*SECTOR+(rng()-0.5)*1600,r:280+rng()*140,kind:"rift"});
       if(cell.type==="alien_nest"){
         sec.nebHue="green";
       }
@@ -1573,12 +1713,14 @@ function genSector(sx,sy,seed){
   };
 
   // asteroids: clusters, scaled by cell richness (+ dense rich-field seams)
+  // NOTE: resource rocks are intentionally rare — journey themes add density
+  // back only for belts / rich seams. Most sectors are empty dark.
   const d0 = Math.hypot(sx,sy);
-  const clusters = 2+Math.floor(rng()*(2+rich*3))+(terr==="auto"?1:0);
+  const clusters = 1+Math.floor(rng()*(1+rich*1.6))+(terr==="auto"?1:0);
   let aid=0;
   function addRock(x,y,mineral,hpBonus){
     const variant=Math.floor(rng()*8);
-    const mineral2=mineral||CFG.mineralForTerritory(terr==="frontier"?"rebel":terr, rng);
+    const mineral2=mineral||CFG.mineralForTerritory(terr==="frontier"?"rebel":terr, rng, diff);
     const hp=30+Math.floor(rng()*50)+(mineral2==="titanium"||mineral2==="aether"?30:0)+(hpBonus||0);
     const scale=0.7+rng()*1.1;
     sec.asteroids.push({ id:sx+":"+sy+":"+(aid++), x, y, vx:(rng()-0.5)*6, vy:(rng()-0.5)*6,
@@ -1587,11 +1729,11 @@ function genSector(sx,sy,seed){
   for(let c=0;c<clusters;c++){
     const cx=(sx*SECTOR)+(rng()-0.5)*SECTOR*0.8;
     const cy=(sy*SECTOR)+(rng()-0.5)*SECTOR*0.8;
-    const count=4+Math.floor(rng()*(5+rich*6));
+    const count=3+Math.floor(rng()*(2+rich*3));
     for(let i=0;i<count;i++)addRock(cx+(rng()-0.5)*560, cy+(rng()-0.5)*560);
   }
   for(const rs of sec.richSpots){
-    const n=7+Math.floor(rng()*6);
+    const n=5+Math.floor(rng()*5);
     for(let i=0;i<n;i++){
       const a=rng()*U.TAU, rr=rng()*rs.r*0.7;
       addRock(rs.x+Math.cos(a)*rr, rs.y+Math.sin(a)*rr, rng()<0.7?rs.mineral:null, 20);
@@ -1822,7 +1964,8 @@ function makePoi(cell, kind, i, rng, rareBoost){
 }
 function richMineral(cell,R){
   const r=R();
-  if(cell.diff>=5) return r<0.3?"aether": r<0.55?"titanium": r<0.75?"silica":"ferrite";
+  if(cell.diff>=7) return r<0.12?"voidglass": r<0.35?"aether": r<0.6?"platinum": r<0.8?"titanium":"silica";
+  if(cell.diff>=5) return r<0.25?"aether": r<0.45?"platinum": r<0.65?"titanium": r<0.85?"silica":"ferrite";
   return r<0.35?"ferrite": r<0.6?"carbon": r<0.8?"silica": r<0.93?"titanium":"aether";
 }
 
@@ -1857,14 +2000,364 @@ window.GAL={ CELL_SECTORS, CELL_PX, cellOf, cellKey, genCell, CELL_TYPES };
 
 </script>
 <script>
+/* ===== bundled src/sectors.js ===== */
+/* sectors.js — JOURNEY sectors: large bounded maps with edge-jump progression.
+   Each journey sector is a full local map (~12000px across) generated from
+   effectiveSeed = baseSeed + depth * K. Crossing the edge jumps forward:
+   the map reloads with a new seed/theme as if the player travelled further.
+
+   Themes: haven (safe start), void, sparse, asteroid_field, convoy,
+           contested, warzone, nest. Danger = 1..10 progressive.
+   Global: JOURNEY */
+(function(){
+"use strict";
+
+const BOUND = 36000; // half-extent of a journey leg (square). Edge triggers jump.
+// Full leg = 30x30 world sectors (900 per leg). Streaming + snapshots keep
+// this cheap: only the 3x3 around the player is ever live.
+const SEED_STEP = 1000033;
+
+function effectiveSeed(base, depth){
+  base = (base>>>0) || 1;
+  depth = depth|0;
+  const a = Math.imul(depth, 2654435761) >>> 0;
+  const b = Math.imul(depth, SEED_STEP) >>> 0;
+  return (((base ^ a) >>> 0) + b) >>> 0 || 1;
+}
+
+const THEME_INFO = {
+  haven:          { label:"Haven",          desc:"Safe anchorage" },
+  void:           { label:"Void",           desc:"Empty dark" },
+  sparse:         { label:"Drift",          desc:"Sparse rocks" },
+  asteroid_field: { label:"Belt",           desc:"Dense asteroid field" },
+  convoy:         { label:"Haulway",        desc:"Corp convoy route" },
+  contested:      { label:"Contested",      desc:"Disputed territory" },
+  warzone:        { label:"Warzone",        desc:"Active battle" },
+  nest:           { label:"Nest",           desc:"Swarm infestation" },
+};
+
+const PRE = ["Kess","Mor","Tarn","Hale","Vex","Ash","Dusk","Rhea","Brack","Sable","Iri","Oss","Fen","Cinder","Hollow","Vega"];
+const SUF = ["fall","more","prime","reach","holde","mar","thwaite","bourne","gate","rest","field","drift"];
+
+function dangerFor(index, rng){
+  if(index<=0) return 1;
+  const d = 1 + Math.floor(index*0.7 + rng()*1.2);
+  return Math.max(1, Math.min(10, d));
+}
+
+function pickTheme(index, danger, rng){
+  if(index===0) return "haven";
+  const w = [];
+  const add = (t, weight, minD)=>{ if(danger>=(minD||0) && weight>0) w.push([t, weight]); };
+  add("void", 16, 0);
+  add("sparse", 20, 0);
+  add("asteroid_field", 13, 0);
+  add("convoy", danger>=2 ? 13 : 0, 2);
+  add("contested", 16, 1);
+  add("warzone", danger>=4 ? 5 + danger*1.6 : 0, 4);
+  add("nest", danger>=6 ? 3 + danger*0.9 : 0, 6);
+  let total = 0; for(const e of w) total += e[1];
+  let r = rng()*total;
+  for(const e of w){ r -= e[1]; if(r<=0) return e[0]; }
+  return "sparse";
+}
+
+function pickFaction(theme, danger, index, rng){
+  // returns {faction, faction2, war}
+  if(theme==="haven") return { faction:"player", faction2:null, war:false };
+  if(theme==="convoy") {
+    // corp haulway, rebels often ambush deeper in
+    const ambush = danger>=3 && rng()<0.45;
+    return { faction:"corp", faction2: ambush?"rebel":null, war:!!ambush };
+  }
+  if(theme==="nest") return { faction:"alien", faction2: danger>=6&&rng()<0.4?"simulant":null, war:false };
+  if(theme==="warzone"){
+    const pairs = danger<=4 ? [["rebel","corp"],["corp","rebel"]]
+      : danger<=6 ? [["rebel","corp"],["corp","simulant"],["rebel","simulant"],["corp","alien"]]
+      : [["simulant","corp"],["simulant","alien"],["auto","alien"],["rebel","simulant"],["corp","alien"]];
+    const p = pairs[Math.floor(rng()*pairs.length)];
+    return { faction:p[0], faction2:p[1], war:true };
+  }
+  if(theme==="contested"||theme==="asteroid_field"||theme==="sparse"){
+    let dom;
+    const r = rng();
+    if(danger<=2) dom = r<0.32?"rebel": r<0.64?"corp": r<0.76?"frontier": r<0.88?"auto":"simulant";
+    else if(danger<=4) dom = r<0.24?"rebel": r<0.46?"corp": r<0.64?"simulant": r<0.78?"frontier": r<0.9?"auto":"alien";
+    else if(danger<=6) dom = r<0.22?"simulant": r<0.4?"corp": r<0.56?"rebel": r<0.72?"alien": r<0.86?"auto":"frontier";
+    else dom = r<0.28?"alien": r<0.5?"simulant": r<0.68?"auto": r<0.82?"corp": r<0.93?"rebel":"frontier";
+    let intr = null;
+    if(theme==="contested" && rng()<0.75){
+      const opts = { rebel:["corp","simulant"], corp:["rebel","simulant","alien"],
+        simulant:["corp","rebel","alien"], alien:["corp","simulant","auto"],
+        auto:["alien","simulant"], frontier:["rebel","corp"] }[dom] || ["rebel","corp"];
+      intr = opts[Math.floor(rng()*opts.length)];
+    } else if(rng()<0.2){
+      intr = dom==="corp"?"rebel": dom==="rebel"?"corp":"alien";
+    }
+    return { faction:dom, faction2:intr, war: theme==="contested" && !!intr && danger>=3 && rng()<0.4 };
+  }
+  // void
+  if(rng()<0.55) return { faction:"frontier", faction2:null, war:false };
+  const r2 = rng();
+  const dom = danger<=3 ? (r2<0.5?"rebel":"corp") : danger<=6 ? (r2<0.3?"simulant":r2<0.55?"corp":r2<0.8?"rebel":"alien") : (r2<0.35?"alien":r2<0.6?"simulant":r2<0.8?"auto":"corp");
+  return { faction:dom, faction2:null, war:false };
+}
+
+function sectorName(index, theme, rng){
+  const a = PRE[Math.floor(rng()*PRE.length)], b = SUF[Math.floor(rng()*SUF.length)];
+  const t = THEME_INFO[theme] ? THEME_INFO[theme].label : theme;
+  return "Sector "+String(index).padStart(2,"0")+" — "+a+b+" "+t;
+}
+
+function briefingFor(meta, rng){
+  const i = meta.index, th = meta.theme, F = (typeof CFG!=="undefined"?CFG.FACTIONS:null);
+  const fname = (f)=>(F&&F[f]?F[f].name:f);
+  if(i===0) return {
+    title:"Haven Point — safe anchorage",
+    text:"Independent outpost, a few survey rocks, no patrols worth fearing. Fuel up, learn the ship, then push past the sector edge to travel further out. Danger rises the deeper you go.",
+    objective:"Mine + refuel at Haven Point, then cross any sector edge to jump."
+  };
+  const warBit = meta.war ? " Active warzone — "+fname(meta.faction)+" vs "+fname(meta.faction2)+". Pick your fights." : meta.faction2 ? " "+fname(meta.faction2)+" intruders reported." : "";
+  const T = {
+    void:{ title:"Dead drift", text:" scopes show almost nothing: a void sector, rare rocks, long dark."+warBit+" Conserve fuel — there may be no station.", objective:"Cross the void. Watch fuel." },
+    sparse:{ title:"Thin drift", text:"Scattered rocks under "+fname(meta.faction)+" colours."+warBit+" Mine what you can, don't linger.", objective:"Mine / salvage, then push on." },
+    asteroid_field:{ title:"Rich belt", text:"A dense belt — survey seams glint everywhere. Miners and pirates both know it. "+fname(meta.faction)+" patrols nearby."+warBit, objective:"Strip the rich seams, expect company." },
+    convoy:{ title:"Corp haulway", text:"A long Corp Syndicate convoy is hauling through: freighters in column with fighter cover."+(meta.faction2?" Rust ambushers are shadowing it.":"")+" Freighters are fat targets — but the escort bites.", objective:"Shadow the convoy, raid stragglers, or slip past." },
+    contested:{ title:"Disputed ground", text:fname(meta.faction)+" space"+(meta.faction2?", but "+fname(meta.faction2)+" raiders are contesting it.":" — quiet, for now.")+warBit+" Expect patrols from both sides.", objective:"Play both sides or keep your head down." },
+    warzone:{ title:"Battle line", text:"Capital-grade battle line: "+fname(meta.faction)+" vs "+fname(meta.faction2)+". Heavies are trading fire. Bounties for whoever survives.", objective:"Survive. Salvage the wreckage." },
+    nest:{ title:"Swarm growth", text:"The Swarm has rooted here — bio-structures pulse in the dark."+(meta.faction2?" Even "+fname(meta.faction2)+" probes burn on approach.":"")+" Burn the growths or run.", objective:"Clear bio-structures for biomass bounties." },
+  }[th] || { title:"Deep drift", text:"Uncharted drift."+warBit, objective:"Push further." };
+  const depthNote = i>=8 ? " Deep frontier: titans have been sighted this far out." : i>=5 ? " Patrols hit harder out here." : i>=3 ? " The war is louder this far out." : " Frontier static on all bands.";
+  return { title:T.title, text:T.text+depthNote, objective:T.objective };
+}
+
+function genMeta(index, baseSeed){
+  const seed = effectiveSeed(baseSeed, index);
+  const rng = U.RNG(seed>>>0);
+  const danger = dangerFor(index, rng);
+  const theme = pickTheme(index, danger, rng);
+  const fac = pickFaction(theme, danger, index, rng);
+  const name = index===0 ? "Sector 00 — Haven Point" : sectorName(index, theme, rng);
+  const meta = { index, seed, theme, danger, faction:fac.faction, faction2:fac.faction2, war:fac.war, name };
+  const b = briefingFor(meta, rng);
+  meta.briefTitle = b.title; meta.brief = b.text; meta.objective = b.objective;
+  return meta;
+}
+
+// Post-process a freshly generated WORLD sector for this journey meta.
+// Mutates sec in place: territory, diff, asteroids, stations, spawns, pois.
+function customizeSector(sec, meta, baseSeed){
+  const rng = U.RNG(((meta.seed ^ U.hashStr(sec.sx+","+sec.sy)))>>>0);
+  sec.journey = meta.index;
+  sec.jTheme = meta.theme;
+  sec.diff = meta.danger;
+  // territory follows dominant faction (frontier stays mixed)
+  sec.terr = (meta.faction==="frontier"||meta.faction==="player") ? "frontier" : meta.faction;
+
+  const keepFrac = (p)=> rng()<p;
+
+  // ---- asteroids by theme ----
+  if(meta.theme==="haven"){
+    // some survey rocks near the outpost, nothing else
+    sec.asteroids = sec.asteroids.filter(()=>keepFrac(0.45)).slice(0, 10);
+  } else if(meta.theme==="void"){
+    sec.asteroids = sec.asteroids.filter(()=>keepFrac(0.06)).slice(0, 3);
+    sec.richSpots = [];
+  } else if(meta.theme==="sparse"){
+    sec.asteroids = sec.asteroids.filter(()=>keepFrac(0.35));
+  } else if(meta.theme==="asteroid_field"){
+    // keep all + seed extra dense clusters
+    const extra = [];
+    let aid = sec.asteroids.length;
+    const nCl = 2+Math.floor(rng()*2);
+    for(let c=0;c<nCl;c++){
+      const cx = sec.sx*WORLD.SECTOR + (rng()-0.5)*1400;
+      const cy = sec.sy*WORLD.SECTOR + (rng()-0.5)*1400;
+      const n = 6+Math.floor(rng()*7);
+      const rs = (sec.richSpots&&sec.richSpots[0])||null;
+      for(let k=0;k<n;k++){
+        const mineral = rs && rng()<0.6 ? rs.mineral : CFG.mineralForTerritory(sec.terr==="frontier"?"rebel":sec.terr, rng, meta.danger);
+        extra.push({ id:sec.sx+":"+sec.sy+":j"+(aid++), x:cx+(rng()-0.5)*620, y:cy+(rng()-0.5)*620,
+          vx:(rng()-0.5)*6, vy:(rng()-0.5)*6, rot:rng()*U.TAU, vr:(rng()-0.5)*0.3,
+          variant:Math.floor(rng()*8), mineral, hp:40+Math.floor(rng()*50), maxHp:70, scale:0.7+rng()*1.1, mined:false });
+      }
+    }
+    for(const a of extra){ a.maxHp=a.hp; sec.asteroids.push(a); }
+  } else if(meta.theme==="convoy"||meta.theme==="contested"||meta.theme==="warzone"){
+    sec.asteroids = sec.asteroids.filter(()=>keepFrac(0.5));
+  } else if(meta.theme==="nest"){
+    sec.asteroids = sec.asteroids.filter(()=>keepFrac(0.4));
+  }
+
+  // ---- stations ----
+  if(meta.index===0){
+    // haven: exactly one player outpost near sector center chunk; drop others
+    sec.stations = (sec.stations||[]).filter(s=>s.faction==="player").slice(0,1);
+    if(sec.sx===0&&sec.sy===0&&!sec.stations.length){
+      sec.stations.push({ id:"st-haven-0", x:120+ (rng()-0.5)*400, y:-80+(rng()-0.5)*400,
+        faction:"player", name:"Haven Point", hp:1500, maxHp:1500 });
+    } else if(sec.sx!==0||sec.sy!==0){
+      sec.stations = [];
+    }
+  } else {
+    // no free player docks out here; fly the local flag
+    const aligned = meta.faction==="frontier" ? "rebel" : meta.faction;
+    for(const s of (sec.stations||[])){
+      if(s.faction==="player"){ s.faction = aligned; s.name = "Waypost "+s.id.slice(-6); }
+      else if(s.faction!==meta.faction && s.faction!==meta.faction2 && s.faction!=="neutral" && rng()<0.7){ s.faction = aligned; }
+    }
+    if(meta.theme==="void"){ sec.stations = (sec.stations||[]).filter(()=>keepFrac(0.05)); }
+    else if(meta.theme==="warzone"){ sec.stations = []; }
+    else if(meta.theme==="convoy"){ sec.stations = (sec.stations||[]).filter(()=>keepFrac(0.15)); }
+    else if(meta.theme==="nest"){ sec.stations = []; }
+    // abandoned_station POIs become neutral docks (world.js already adds them); keep.
+  }
+
+  // ---- POIs ----
+  if(meta.index===0){
+    // starter: no pirates / research / elites / anomalies
+    sec.pois = (sec.pois||[]).filter(q=>["derelict","cache","richfield","signal"].includes(q.kind)).slice(0,3);
+    sec.zones = [];
+    sec.battle = null;
+  } else if(meta.theme==="void"){
+    sec.pois = (sec.pois||[]).filter(()=>keepFrac(0.25)).slice(0,2);
+    sec.zones = (sec.zones||[]).filter(()=>keepFrac(0.3));
+    sec.battle = null;
+  } else if(meta.theme==="convoy"){
+    sec.pois = (sec.pois||[]).filter(q=>!["pirate_base","research","elite_lair","bio_structure"].includes(q.kind));
+    sec.zones = (sec.zones||[]).filter(()=>keepFrac(0.4));
+  } else if(meta.theme==="nest"){
+    // keep bio + derelicts, drop faction military POIs
+    sec.pois = (sec.pois||[]).filter(q=>!["pirate_base","research"].includes(q.kind));
+    // the Swarm's rot: a rare toxic bloom (kept scarce even here)
+    if(rng()<0.3)sec.zones.push({x:sec.sx*WORLD.SECTOR+(rng()-0.5)*1600,y:sec.sy*WORLD.SECTOR+(rng()-0.5)*1600,r:260+rng()*160,kind:"toxic"});
+  }
+
+  // ---- NPC spawns ----
+  sec.spawns = buildSpawns(sec, meta, rng, baseSeed);
+  // battle flag for HUD feed
+  if(meta.war && meta.faction2 && !sec.battle) sec.battle = meta.faction+":"+meta.faction2;
+  if(meta.theme==="warzone" && !sec.battle) sec.battle = meta.faction+":"+meta.faction2;
+}
+
+function centerOf(sec){ return [sec.sx*WORLD.SECTOR+WORLD.SECTOR/2, sec.sy*WORLD.SECTOR+WORLD.SECTOR/2]; }
+
+function buildSpawns(sec, meta, rng, baseSeed){
+  const out = [];
+  const D = meta.danger;
+  const dom = meta.faction==="frontier" ? (rng()<0.5?"rebel":"corp") : meta.faction==="player" ? "rebel" : meta.faction;
+  const intr = meta.faction2;
+  const push = (faction, cls, n, spread, extra)=>{
+    out.push(Object.assign({ faction, cls, n, spread:spread||320 }, extra||{}));
+  };
+  if(meta.index===0){
+    // Starter: NO threats. Outpost + rocks only.
+    return out;
+  }
+  if(meta.theme==="void"){
+    if(rng()<0.18) push(dom, "miner", 1, 300);
+    return out;
+  }
+  if(meta.theme==="sparse"){
+    const r = rng();
+    if(r<0.35){ /* empty */ }
+    else if(r<0.6) push(dom, "miner", 1+Math.floor(rng()*2), 320);
+    else if(r<0.8) push(dom, "fighter", 1+Math.floor(rng()*2), 380);
+    else { push(dom, "miner", 1, 300); push(dom, "fighter", 1, 380); }
+    if(D>=4 && rng()<0.06+D*0.008) push(dom, "gunship", 1, 380);
+    if(D>=7 && rng()<0.04) push(dom, "capital", 1, 500);
+    return out;
+  }
+  if(meta.theme==="asteroid_field"){
+    push(dom, "miner", 2+Math.floor(rng()*2), 420);
+    push(dom, "fighter", 1+Math.floor(rng()*2), 420);
+    if(rng()<0.5) push(intr||"rebel", "fighter", 2, 420);
+    if(D>=5 && rng()<0.12) push(dom, "gunship", 1, 420);
+    return out;
+  }
+  if(meta.theme==="convoy"){
+    // Long corp column: 4-6 freighters in a line + fighter screen + gunship/cruiser escort.
+    // Placed along a random axis through the sector center.
+    const [cx, cy] = centerOf(sec);
+    const ang = rng()*U.TAU;
+    const dx = Math.cos(ang), dy = Math.sin(ang);
+    const nF = 4+Math.floor(rng()*3);
+    for(let i=0;i<nF;i++){
+      const ox = (i-(nF-1)/2)*260;
+      push("corp", "cargo", 1, 90, { _lx:cx+dx*ox+(rng()-0.5)*60, _ly:cy+dy*ox+(rng()-0.5)*60 });
+    }
+    push("corp", "fighter", 2+Math.floor(rng()*2)+(D>=5?1:0), 520);
+    if(D>=3) push("corp", D>=6?"cruiser":"gunship", 1, 420);
+    else push("corp", "fighter", 1, 420);
+    if(intr){ // rebel shadow
+      const side = 900+rng()*500;
+      push(intr, "fighter", 2+Math.floor(rng()*2), 380, { _lx:cx-dy*side, _ly:cy+dx*side });
+      if(D>=4 && rng()<0.5) sec.battle = "corp:"+intr;
+    }
+    // occasional heavy escort deep out
+    if(D>=6 && rng()<0.12) push("corp", "capital", 1, 600);
+    return out;
+  }
+  if(meta.theme==="warzone"){
+    // both sides, heavies included; scales with danger
+    const aN = 2+Math.floor(rng()*2)+(D>=6?1:0);
+    const bN = 2+Math.floor(rng()*2)+(D>=6?1:0);
+    push(dom, "fighter", aN, 520);
+    push(intr||"corp", "fighter", bN, 520);
+    push(dom, D>=5?"cruiser":"gunship", 1, 480);
+    push(intr||"corp", D>=5?"cruiser":"gunship", 1, 480);
+    if(D>=5){ push(dom, "support", 1, 420); }
+    if(D>=6 && rng()<0.35) push(dom, "dreadnought", 1, 520);
+    if(D>=7 && rng()<0.2) push(intr||"corp", "capital", 1, 560);
+    if(D>=8 && rng()<0.08) push(dom, "boss", 1, 600);
+    return out;
+  }
+  if(meta.theme==="nest"){
+    push("alien", "drone", 3+Math.floor(rng()*3), 420);
+    push("alien", "fighter", 1+Math.floor(rng()*2), 420);
+    if(D>=6) push("alien", "gunship", 1, 420);
+    if(rng()<0.3) push("alien", "miner", 1, 320);
+    return out;
+  }
+  // contested (default)
+  const r = rng();
+  if(r<0.3){ push(dom, "fighter", 2+Math.floor(rng()*2), 420); }
+  else if(r<0.5){ push(dom, "miner", 2, 340); push(dom, "fighter", 1+Math.floor(rng()*1), 380); }
+  else if(r<0.68){ push(dom, "fighter", 2, 420); if(intr) push(intr, "fighter", 2, 420); }
+  else if(r<0.82){ push(dom, "gunship", 1, 420); push(dom, "fighter", 2, 420); }
+  else { push(dom, "cruiser", 1, 480); push(dom, "fighter", 1+Math.floor(rng()*2), 420); }
+  if(intr && rng()<0.5) push(intr, "fighter", 1+Math.floor(rng()*2), 460);
+  if(D>=4 && rng()<0.08+D*0.010) push(dom, "capital", 1, 520);
+  if(D>=6 && rng()<0.05) push(dom, "boss", 1, 560);
+  if(D>=7 && rng()<0.05) push(dom, "dreadnought", 1, 520);
+  return out;
+}
+
+function edgeDir(x, y){
+  if(x >  BOUND) return "E";
+  if(x < -BOUND) return "W";
+  if(y >  BOUND) return "S";
+  if(y < -BOUND) return "N";
+  return null;
+}
+function distToEdge(x, y){
+  return Math.max(0, BOUND - Math.max(Math.abs(x), Math.abs(y)));
+}
+
+window.JOURNEY = { BOUND, SEED_STEP, effectiveSeed, genMeta, customizeSector, edgeDir, distToEdge, THEME_INFO };
+})();
+
+</script>
+<script>
 /* ===== bundled src/profile.js ===== */
-/* profile.js — player profiles, persistent universes, sector diffs.
+/* profile.js — player profiles, persistent universes, sector snapshots.
    Each profile has its own universe seed + save data. World geography is
-   deterministic from the seed; only CHANGES are stored per sector:
-   mined asteroids, damaged/destroyed stations & structures, looted POIs,
-   dead bosses/elites (never respawn), player installations, visit times.
-   Renewable patrols respawn on revisit after PATROL_RESPAWN_MS.
-   Global: PROF */
+   deterministic from the seed; every VISITED sector stores a full snapshot:
+   asteroid positions/hp, station/ruin/POI state + discovery flags, and live
+   ships (positions/hull/shield) grouped by current location. Mined rocks,
+   destroyed stations, looted POIs, dead bosses/elites (never respawn) and
+   player installations persist; renewable patrols respawn on revisit after
+   PATROL_RESPAWN_MS. Global: PROF */
 (function(){
 "use strict";
 const IDX_KEY = "starfall-frontier-profiles-v1";
@@ -1874,19 +2367,24 @@ const PATROL_RESPAWN_MS = 5*60*1000;
 
 function now(){ return Date.now(); }
 function uid(){ return "p"+now().toString(36)+Math.floor(Math.random()*1e6).toString(36); }
+function R0(n){ return Math.round(n||0); }
+function R1(n){ return Math.round((n||0)*10)/10; }
+const SNAP_MAX_NPCS = 30, SNAP_MAX_ASTS = 140, SECTOR_PX = 2400;
 
 function blankSpec(){ return { combat:{xp:0,lvl:0}, mining:{xp:0,lvl:0}, engineering:{xp:0,lvl:0}, exploration:{xp:0,lvl:0} }; }
 function blankPlayer(cls){
   return { cls:cls||"fighter", weapons:null, credits:120, salvage:0,
-    minerals:{ferrite:4,carbon:2,silica:0,titanium:0,aether:0,biomass:0},
+    minerals:{ferrite:4,carbon:2,silica:0,titanium:0,aether:0,platinum:0,voidglass:0,biomass:0},
     upgrades:{armor:0,shield:0,engine:0,magnet:0,regen:0},
     equipOwned:{}, equipLoad:[], chassisOwned:[cls||"fighter"], blueprints:[],
-    spec:blankSpec(), rep:Object.assign({},CFG.REP_START), beacons:0, ammo:{rockets:40}, x:120, y:120 };
+    spec:blankSpec(), rep:Object.assign({},CFG.REP_START), beacons:0, ammo:{rockets:40}, x:120, y:120,
+    fuel:100, powerMode:"balanced", o2:100 };
 }
 function blankProfile(name, seed){
   return { id:uid(), name:name||"Pilot", seed:(seed===undefined?((Math.random()*1e9)|0):seed),
     created:now(), playTime:0, player:blankPlayer("fighter"),
-    discovered:[], sectors:{}, stats:{kills:0,mined:0,earned:0,discoveries:0} };
+    discovered:[], sectors:{}, stats:{kills:0,mined:0,earned:0,discoveries:0},
+    journey:{ depth:0, log:[] } };
 }
 
 const PROF = {
@@ -1943,7 +2441,17 @@ const PROF = {
       if(e) Object.assign(e, entry); else ix.push(entry);
       localStorage.setItem(IDX_KEY, JSON.stringify(ix));
       this.index = ix;
-    }catch(e){ /* storage full/blocked: session-only */ }
+    }catch(e){
+      // Quota/full: shed bulky live snapshots (keep small diffs), retry once.
+      try{
+        let shed=false;
+        for(const k of Object.keys(pr.sectors||{})){
+          const d=pr.sectors[k];
+          if(d&&(d.npcs||d.asts||d.stas||d.poiS||d.rns)){ delete d.npcs; delete d.asts; delete d.stas; delete d.poiS; delete d.rns; delete d.hasSnap; shed=true; }
+        }
+        if(shed) localStorage.setItem(DATA_PREFIX+pr.id, JSON.stringify(pr));
+      }catch(e2){ /* storage full/blocked: session-only */ }
+    }
   },
   load(id){
     try{
@@ -1975,6 +2483,12 @@ const PROF = {
       d.chassisOwned=(p.chassisOwned||[p.cls]).slice(); d.blueprints=(p.blueprints||[]).slice();
       d.spec=JSON.parse(JSON.stringify(p.spec||blankSpec())); d.rep=Object.assign({},p.rep||CFG.REP_START);
       d.beacons=p.beacons||0; d.x=Math.round(p.x); d.y=Math.round(p.y);
+      d.fuel=Math.max(0, Math.round((p.fuel||0)*10)/10);
+      d.powerMode=p.powerMode||"balanced"; d.o2=Math.max(0, Math.round(p.o2||0));
+      // journey depth + log (storyline progress)
+      this.current.journey = this.current.journey||{depth:0,log:[]};
+      this.current.journey.depth = G.journey? (G.journey.depth|0) : (this.current.journey.depth|0);
+      if(G.journey&&G.journey.log) this.current.journey.log = G.journey.log.slice(-40);
       this.current.discovered=[...G.discovered];
       const s=G.stats||{};
       this.current.stats={kills:G.kills, mined:G.mined, earned:Math.floor(G.earned), discoveries:s.discoveries||0};
@@ -1984,12 +2498,22 @@ const PROF = {
     }catch(e){}
   },
   // ---- sector diffs ----
-  secKey(sx,sy){ return sx+","+sy; },
+  // Journey-aware: diff keys are namespaced by journey depth so each
+  // reloaded sector (new seed) gets a fresh diff namespace.
+  secKey(sx,sy,depth){
+    let d = depth;
+    if(d===undefined){
+      try{ d = (window.GAME&&window.GAME.journey)?window.GAME.journey.depth:0; }catch(e){ d=0; }
+    }
+    return d+":"+sx+","+sy;
+  },
   getDiff(key){ return this.current? (this.current.sectors[key]||null) : null; },
   applySector(sec){
-    // called right after WORLD.genSector, before live instantiation
+    // called right after WORLD.genSector, before live instantiation.
+    // Restores full snapshots (positions/hp/ships) when present; falls back
+    // to the small diff flags for older saves.
     if(!this.current) return {respawn:true};
-    const key=this.secKey(sec.sx,sec.sy);
+    const key=this.secKey(sec.sx,sec.sy, sec.journey!==undefined?sec.journey:undefined);
     const diff=this.current.sectors[key];
     if(!diff) return {respawn:true, fresh:true};
     const mined=new Set(diff.mined||[]);
@@ -2025,11 +2549,69 @@ const PROF = {
       }
       return grp;
     }).filter(g=>!g._skip);
-    return { respawn: renew, fresh:false };
+    // ---- full snapshot restore (positions, hp, ships, discovery flags) ----
+    if(diff.hasSnap){
+      try{
+        if(diff.asts&&diff.asts.length){
+          const sm=new Map(diff.asts.map(a=>[a[0],a]));
+          for(const a of sec.asteroids){
+            const s=sm.get(a.id);
+            if(!s)continue;
+            a.x=s[1]; a.y=s[2]; a.vx=s[3]; a.vy=s[4]; a.rot=s[5];
+            a.variant=s[6]; a.mineral=s[7]; a.hp=s[8]; a.maxHp=s[9]; a.scale=s[10];
+            if(mined.has(a.id)){ a.mined=true; a.hp=0; }
+          }
+          // snapshot-only rocks (e.g. journey belt extras from an older gen)
+          const have=new Set(sec.asteroids.map(a=>a.id));
+          for(const s of diff.asts){
+            if(have.has(s[0])||mined.has(s[0]))continue;
+            sec.asteroids.push({ id:s[0], x:s[1], y:s[2], vx:s[3], vy:s[4], rot:s[5],
+              vr:0, variant:s[6], mineral:s[7], hp:s[8], maxHp:s[9], scale:s[10], mined:false });
+          }
+          // NOTE: keep mined rocks flagged in place (do NOT filter them out):
+          // captureSector rebuilds d.mined from these flags on every save.
+        }
+        if(diff.stas){
+          const sm=new Map(diff.stas.map(s=>[s.id,s]));
+          for(const s of sec.stations){
+            const o=sm.get(s.id);
+            if(!o)continue;
+            s.x=o.x; s.y=o.y; s.faction=o.f; s.name=o.n; s.hp=Math.min(o.h,o.m); s.maxHp=o.m;
+          }
+          const have=new Set(sec.stations.map(s=>s.id));
+          for(const o of diff.stas){
+            if(have.has(o.id)||deadSt.has(o.id))continue;
+            sec.stations.push({ id:o.id, x:o.x, y:o.y, faction:o.f, name:o.n,
+              hp:Math.min(o.h,o.m), maxHp:o.m, poiId:o.poi||null, abandoned:!!o.ab });
+          }
+        }
+        if(diff.rns){
+          sec.ruins=diff.rns.filter(o=>!o.g).map(o=>({ id:o.id, x:o.x, y:o.y,
+            kind:o.k, faction:o.f, looted:!!o.l, hp:o.h, maxHp:o.m, gone:false }));
+        }
+        if(diff.poiS){
+          sec.pois=diff.poiS.filter(o=>!o.g).map(o=>({ id:o.id, x:o.x, y:o.y,
+            kind:o.k, faction:o.f, name:o.n, rarity:o.r,
+            hp:(o.h===null||o.h===undefined)?undefined:o.h,
+            maxHp:(o.m===null||o.m===undefined)?undefined:o.m,
+            looted:!!o.l, gone:false, discovered:!!o.d, triggered:!!o.tr,
+            spawned:!!o.sp, ambushed:!!o.am, conceal:o.c||0 }));
+        }
+        // live ships: authoritative when fresh, regrow after patrol renewal
+        if(!renew&&diff.npcs){
+          sec._restoreNpcs=diff.npcs;
+          sec._restored=true;
+          sec.spawns=[];
+          return { respawn: renew, fresh:false, restored:true };
+        }
+        sec._restored=false;
+      }catch(e){ sec._restored=false; }
+    }
+    return { respawn: renew, fresh:false, restored:false };
   },
   captureSector(G, sec, loaded){
     if(!this.current)return;
-    const key=this.secKey(sec.sx,sec.sy);
+    const key=this.secKey(sec.sx,sec.sy, sec.journey!==undefined?sec.journey:undefined);
     const d=this.current.sectors[key]||(this.current.sectors[key]={});
     // mined asteroids
     const mined=[];
@@ -2037,7 +2619,7 @@ const PROF = {
     // live asteroids that were mined after unload are already flagged on the same objects
     d.mined=mined;
     // stations
-    const liveSt = loaded ? G.stations.filter(s=>s.id&&s.id.startsWith("st-"+sec.sx+"-"+sec.sy)) : [];
+    const liveSt = loaded ? G.stations.filter(s=>s._sec===key) : [];
     const deadSt=new Set(d.deadSt||[]), hurtSt=d.hurtSt||{};
     for(const s of liveSt){ if(s.hp<s.maxHp*0.999)hurtSt[s.id]=Math.round(s.hp); }
     for(const s of sec.stations){ if(s.destroyed)deadSt.add(s.id); else if(s.hp<s.maxHp*0.999)hurtSt[s.id]=Math.round(s.hp); }
@@ -2052,12 +2634,57 @@ const PROF = {
     d.goneP=[...goneP]; d.lootedP=[...lootP]; d.hurtP=hurtP;
     // installations
     d.installs=(sec.installs||[]).map(o=>({x:Math.round(o.x),y:Math.round(o.y),t:o.t}));
+    // ---- full live snapshots (positions, hp, ships) ----
+    try{
+      const asts=[];
+      const rockSrc = loaded ? G.asteroids.filter(a=>a._sec===key) : sec.asteroids;
+      for(const a of rockSrc){
+        if(a.mined||asts.length>=SNAP_MAX_ASTS)continue;
+        asts.push([a.id, R0(a.x), R0(a.y), R1(a.vx), R1(a.vy), R1(a.rot),
+          a.variant|0, a.mineral, R0(a.hp), R0(a.maxHp), Math.round((a.scale||1)*100)/100]);
+      }
+      d.asts=asts;
+      const stMap=new Map();
+      for(const s of (sec.stations||[])) stMap.set(s.id,s);
+      if(loaded) for(const s of liveSt) if(!stMap.has(s.id)) stMap.set(s.id,s);
+      d.stas=[...stMap.values()].filter(s=>!s.destroyed).map(s=>({ id:s.id,
+        x:R0(s.x), y:R0(s.y), f:s.faction, n:s.name, h:R0(s.hp), m:R0(s.maxHp),
+        poi:s.poiId||null, ab:s.abandoned?1:0 }));
+      d.rns=(sec.ruins||[]).map(r=>({ id:r.id, x:R0(r.x), y:R0(r.y), k:r.kind,
+        f:r.faction, l:r.looted?1:0, h:R0(r.hp), m:R0(r.maxHp), g:r.gone?1:0 }));
+      d.poiS=(sec.pois||[]).map(q=>({ id:q.id, x:R0(q.x), y:R0(q.y), k:q.kind,
+        f:q.faction, n:q.name, r:q.rarity|0,
+        h:(q.hp===undefined||q.hp===null)?null:R0(q.hp),
+        m:(q.maxHp===undefined||q.maxHp===null)?null:R0(q.maxHp),
+        l:q.looted?1:0, g:q.gone?1:0, d:q.discovered?1:0,
+        tr:q.triggered?1:0, sp:q.spawned?1:0, am:q.ambushed?1:0, c:q.conceal|0 }));
+      // ships grouped by CURRENT position (drifters belong to where they are now)
+      const npcs=[];
+      if(loaded&&G.npcs){
+        for(const n of G.npcs){
+          if(n._dead||n.hull===undefined||n.hull<=0)continue;
+          if(Math.floor(n.x/SECTOR_PX)!==sec.sx||Math.floor(n.y/SECTOR_PX)!==sec.sy)continue;
+          if(npcs.length>=SNAP_MAX_NPCS)break;
+          npcs.push({ sk:n.spawnKey||null, fac:n.faction, cls:n.cls,
+            x:R0(n.x), y:R0(n.y), vx:R1(n.vx), vy:R1(n.vy), a:R1(n.angle),
+            h:R0(n.hull), mh:R0(n.maxHull), s:R0(n.shield), ms:R0(n.maxShield),
+            el:n.elite?1:0, nm:n.name||null, elId:n.eliteId||null,
+            cr:n.credits|0, sv:n.salvage|0, mi:n.minerals|0, lair:n.lairId||null,
+            hx:R0(n.homeX), hy:R0(n.homeY),
+            md:Math.round((n.mutDmg||1)*100)/100, mp:Math.round((n.mutSpd||1)*100)/100,
+            spd:R0(n.speed||0) });
+        }
+      }
+      d.npcs=npcs; d.hasSnap=1;
+    }catch(e){}
     d.t=now();
-    // prune: keep at most 220 sectors (drop oldest non-home)
+    // prune: keep at most 1200 sector diffs (drop oldest).
+    // Legs now span 900 sectors each; snapshots average <1KB, so this caps
+    // saves around ~1MB and commit() sheds snapshots first on quota failure.
     const keys=Object.keys(this.current.sectors);
-    if(keys.length>220){
+    if(keys.length>1200){
       keys.sort((a2,b2)=>(this.current.sectors[a2].t||0)-(this.current.sectors[b2].t||0));
-      for(let i=0;i<keys.length-220;i++)delete this.current.sectors[keys[i]];
+      for(let i=0;i<keys.length-1200;i++)delete this.current.sectors[keys[i]];
     }
   },
   recordBossDead(secKey, spawnKey){
@@ -2082,7 +2709,7 @@ window.PROF = PROF;
 <script>
 /* ===== bundled src/game.js ===== */
 /* game.js — Starfall Frontier main simulation. Part 1: state, input, sectors, spawning.
-   Globals: GAME (window.GAME). Requires: U, CFG, SPR, SFX, WORLD. */
+   Globals: GAME (window.GAME). Requires: U, CFG, SPR, SFX, WORLD, GAL, JOURNEY, PROF. */
 (function(){
 "use strict";
 
@@ -2092,17 +2719,22 @@ const G = window.GAME = {
   time:0, lastT:0,
   cam:{x:0,y:0,shake:0,sx:0,sy:0},
   keys:{}, mouse:{x:0,y:0,wx:0,wy:0,down:false,rdown:false},
-  sectors:new Map(), // "sx,sy" -> sector
+  sectors:new Map(), // "depth:sx,sy" -> sector
   npcs:[], bullets:[], pickups:[], parts:[], beams:[], floaters:[], stations:[], asteroids:[], ruins:[], pois:[],
   feed:[], hints:[], hintsDone:{}, warns:[],
   kills:0, mined:0, earned:0,
   quality:1, qualityT:0, frameEMA:1/60,
   universeSeed:1337, discovered:new Set(), waypoint:null, scanT:0, scanFx:null, bossWarnT:0,
   stats:{discoveries:0}, sessionT:0, profile:null, lastSecKey:null,
+  journey:{ depth:0, meta:null, log:[], jumping:false },
+  jumpFlash:0, edgeWarnT:0,
 };
 const SECTOR = WORLD.SECTOR;
-function secKey(sx,sy){ return sx+","+sy; }
+function journeyDepth(){ return (G.journey&&G.journey.depth)|0; }
+function effSeed(){ return JOURNEY.effectiveSeed(G.universeSeed, journeyDepth()); }
+function secKey(sx,sy){ return journeyDepth()+":"+sx+","+sy; }
 function sectorOf(x,y){ return [Math.floor(x/SECTOR), Math.floor(y/SECTOR)]; }
+function discKey(gx,gy){ return journeyDepth()+":"+gx+","+gy; }
 
 /* ============================== PLAYER ============================== */
 function defaultPlayer(chassisId){
@@ -2112,6 +2744,9 @@ function defaultPlayer(chassisId){
     x:120, y:120, vx:0, vy:0, angle:0,
     hull:c.hull, maxHull:c.hull, shield:c.shield, maxShield:c.shield,
     shieldT:0, energy:100, maxEnergy:100,
+    fuel:100, maxFuel:100,
+    heat:0, overheatT:0, ventT:0, powerMode:"balanced",
+    o2:100,
     armor:c.armor, accel:c.accel, maxSpeed:c.maxSpeed, turn:c.turn,
     radius:c.size, weapons: chassisStarter(chassisId||"fighter"),
     cds:[0,0,0], mining:CFG.WEAPONS.miner,
@@ -2141,7 +2776,7 @@ G.chassisSel = "fighter";
 
 function equipFx(){
   // summed equipment effects from slotted items
-  const fx={shield:0,shieldRate:0,hull:0,regen:0,energy:0,sensor:0,speed:0,mine:0,salvage:0,magnet:0,dmg:0,beam:0,ping:0};
+  const fx={shield:0,shieldRate:0,hull:0,regen:0,energy:0,sensor:0,speed:0,mine:0,salvage:0,magnet:0,dmg:0,beam:0,ping:0,fuel:0,refinery:0};
   const p=G.player;
   for(const id of (p.equipLoad||[])){
     const e=CFG.EQUIP[id];
@@ -2171,11 +2806,18 @@ function recalcStats(){
   p.maxShield=base.shield+shieldB+(fx.shield||0);
   p.maxEnergy=100+(fx.energy||0);
   p.energy=Math.min(p.energy,p.maxEnergy);
+  p.maxFuel=100+engLvl*15+(fx.fuel||0);
+  p.fuel=Math.min(p.fuel===undefined?100:p.fuel,p.maxFuel);
+  p.hasRefinery=!!fx.refinery;
   p.shieldRate=(base.shieldRate||10)+(fx.shieldRate||0);
   p.armor=base.armor+(up.armor.bonus[p.upgrades.armor]||0)*0.25;
   p.accel=base.accel*(1+engB)*(1+(fx.speed||0)*0.6);
   p.maxSpeed=base.maxSpeed*(1+engB*0.9)*(1+(fx.speed||0));
   p.dmgMult=(base.dmgMult||1)*(1+(fx.dmg||0))*CFG.specBonus("combat",p.spec.combat.lvl);
+  // reactor power mode: assault hits harder but runs hot, aegis tanks at the cost of speed/firepower
+  p.heatGenMult=1;
+  if(p.powerMode==="assault"){ p.dmgMult*=1.25; p.shieldRate*=0.7; p.heatGenMult=1.5; }
+  else if(p.powerMode==="aegis"){ p.shieldRate*=1.6; p.maxSpeed*=0.85; p.dmgMult*=0.9; }
   p.mineMult=(base.mineMult||1)*(1+(fx.mine||0))*CFG.specBonus("mining",p.spec.mining.lvl);
   p.regenBonus=(fx.regen||0);
   p.beamMult=1+(fx.beam||0);
@@ -2214,14 +2856,26 @@ function save(){
 function loadSave(){ return null; } // legacy single-save retired; profiles own saves now
 function applyProfile(pr){
   G.profile=pr; G.universeSeed=pr.seed;
-  G.discovered=new Set(pr.discovered||[]);
+  // migrate legacy saves (keys without journey prefix) into depth 0 namespace
+  if(pr.sectors){
+    for(const k of Object.keys(pr.sectors)){
+      if(k.indexOf(":")===-1){ pr.sectors["0:"+k]=pr.sectors[k]; delete pr.sectors[k]; }
+    }
+  }
+  let disc=pr.discovered||[];
+  disc=disc.map(k=>k.indexOf(":")===-1?("0:"+k):k);
+  G.discovered=new Set(disc);
+  // journey progress (storyline)
+  const jd=(pr.journey&&pr.journey.depth)|0;
+  G.journey={ depth:jd, meta:JOURNEY.genMeta(jd, pr.seed), log:(pr.journey&&pr.journey.log?pr.journey.log.slice():[]) };
+  if(!G.journey.log.length)G.journey.log.push({depth:jd,name:G.journey.meta.name,theme:G.journey.meta.theme,faction:G.journey.meta.faction,danger:G.journey.meta.danger,t:Date.now()});
   const d=pr.player, p=G.player;
   p.cls=(CFG.CHASSIS[d.cls]?d.cls:"fighter");
   const maxSlots=CFG.CHASSIS[p.cls].slots.length;
   p.weapons=(d.weapons&&d.weapons.length?d.weapons.slice():chassisStarter(p.cls)).slice(0,maxSlots);
   while(p.weapons.length<maxSlots)p.weapons.push("cannon");
   p.credits=d.credits||0; p.salvage=d.salvage||0;
-  p.minerals=Object.assign({ferrite:0,carbon:0,silica:0,titanium:0,aether:0,biomass:0},d.minerals);
+  p.minerals=Object.assign({ferrite:0,carbon:0,silica:0,titanium:0,aether:0,platinum:0,voidglass:0,biomass:0},d.minerals);
   p.upgrades=Object.assign({armor:0,shield:0,engine:0,magnet:0,regen:0},d.upgrades);
   p.equipOwned=Object.assign({},d.equipOwned); p.equipLoad=(d.equipLoad||[]).slice();
   p.chassisOwned=(d.chassisOwned&&d.chassisOwned.length?d.chassisOwned.slice():[p.cls]);
@@ -2235,7 +2889,11 @@ function applyProfile(pr){
   G.earned=pr.stats?pr.stats.earned||0:0;
   G.stats={discoveries:pr.stats?pr.stats.discoveries||0:0};
   G.chassisSel=p.cls;
-  recalcStats(); p.hull=p.maxHull; p.shield=p.maxShield; p.energy=p.maxEnergy; p.alive=true;
+  p.fuel=(d.fuel===undefined?100:d.fuel);
+  p.powerMode=["balanced","assault","aegis"].includes(d.powerMode)?d.powerMode:"balanced";
+  p.o2=(d.o2===undefined?100:d.o2);
+  p.heat=0; p.overheatT=0; p.ventT=0;
+  recalcStats(); p.hull=p.maxHull; p.shield=p.maxShield; p.energy=p.maxEnergy; p.fuel=Math.min(p.fuel,p.maxFuel); p.alive=true;
 }
 
 /* ============================== INPUT ============================== */
@@ -2248,14 +2906,22 @@ function initInput(canvas){
     if(e.code==="KeyH") toggleHelp();
     if(e.code==="KeyT") fireScan();
     if(e.code==="KeyB") dropBeacon();
+    if(e.code==="KeyX") toggleInterior();
+    if(e.code==="KeyV"&&!G.interior) ventHeat(false);
+    if(e.code==="KeyP") cyclePower();
+    if(e.code==="KeyQ"&&G.interior) cyclePower();
     if(e.code==="KeyG") toggleMap();
+    if(e.code==="KeyJ")toggleJourney();
     if(e.code==="KeyM"){ const m=SFX.toggleMute(); toast(m?"Sound off":"Sound on"); }
     if(e.code==="KeyI")toggleInv();
     if(e.code==="Escape"){
-      if(!document.getElementById("invOverlay").hidden)toggleInv(true);
+      if(!document.getElementById("logOverlay").hidden)toggleLog(true);
+      else if(!document.getElementById("journeyOverlay").hidden)toggleJourney(true);
+      else if(!document.getElementById("invOverlay").hidden)toggleInv(true);
       else if(!document.getElementById("shipOverlay").hidden)toggleShips(true);
       else if(!document.getElementById("dockUI").hidden)undock();
       else if(!document.getElementById("mapOverlay").hidden)toggleMap(true);
+      else if(G.interior)toggleInterior();
       else toggleHelp(true);
     }
   });
@@ -2307,6 +2973,10 @@ function initInput(canvas){
 
 /* ============================== SECTORS / SPAWNING ============================== */
 let npcId=1;
+function journeyMeta(){
+  if(!G.journey.meta) G.journey.meta=JOURNEY.genMeta(journeyDepth(), G.universeSeed);
+  return G.journey.meta;
+}
 function ensureSectors(){
   const p=G.player;
   const [psx,psy]=sectorOf(p.x,p.y);
@@ -2314,7 +2984,10 @@ function ensureSectors(){
   for(let dx=-WORLD.LOAD_R;dx<=WORLD.LOAD_R;dx++)for(let dy=-WORLD.LOAD_R;dy<=WORLD.LOAD_R;dy++){
     const k=secKey(psx+dx,psy+dy);
     if(!G.sectors.has(k)){
-      const sec=WORLD.genSector(psx+dx,psy+dy,G.universeSeed);
+      const seed=effSeed();
+      const sec=WORLD.genSector(psx+dx,psy+dy,seed);
+      sec.journey=journeyDepth();
+      try{ JOURNEY.customizeSector(sec, journeyMeta(), G.universeSeed); }catch(e){ sec.journey=journeyDepth(); }
       sec.discT=0; sec.deadGroups=0;
       if(G.profile)PROF.applySector(sec);
       G.sectors.set(k,sec);
@@ -2332,7 +3005,7 @@ function ensureSectors(){
 }
 function spawnSectorLive(sec){
   // asteroids (skip mined-out)
-  const key=sec.sx+","+sec.sy;
+  const key=journeyDepth()+":"+sec.sx+","+sec.sy;
   for(const a of sec.asteroids){
     if(!a.mined && !a._live){ a._live=true; a._sec=key; G.asteroids.push(a); }
   }
@@ -2351,7 +3024,11 @@ function spawnSectorLive(sec){
     }
   }
   // npc groups (group index tags spawns for boss no-respawn tracking)
-  (sec.spawns||[]).forEach((g,gi)=>{ g._gi=(g._gi!==undefined?g._gi:gi); spawnGroup(sec,g); });
+  if(sec._restored){
+    for(const s of (sec._restoreNpcs||[])) restoreNpc(sec,s);
+  }else{
+    (sec.spawns||[]).forEach((g,gi)=>{ g._gi=(g._gi!==undefined?g._gi:gi); spawnGroup(sec,g); });
+  }
   rebuildRockGrid();
   if(sec.battle&&G.time-(G.lastBattleFeed||-99)>12){ G.lastBattleFeed=G.time; addFeed(battleText(sec.battle), "#ff9a5e"); }
 }
@@ -2364,7 +3041,7 @@ function battleText(b){
   return "⚔ "+an+" vs "+cn+" detected nearby";
 }
 function unloadSector(sec){
-  const key=sec.sx+","+sec.sy;
+  const key=journeyDepth()+":"+sec.sx+","+sec.sy;
   const keep=(arr,fn)=>{ for(let i=arr.length-1;i>=0;i--) if(fn(arr[i])) arr.splice(i,1); };
   keep(G.asteroids,a=>a._sec===key&&(a._live=false,true));
   keep(G.stations,s=>s._sec===key&&(s._live=false,true));
@@ -2372,6 +3049,74 @@ function unloadSector(sec){
   keep(G.pois,q=>q._sec===key&&(q._live=false,true));
   keep(G.npcs,n=>sectorOf(n.x,n.y)[0]===sec.sx&&sectorOf(n.x,n.y)[1]===sec.sy);
   keep(G.pickups,n=>sectorOf(n.x,n.y)[0]===sec.sx&&sectorOf(n.x,n.y)[1]===sec.sy);
+}
+/* ---- journey jumps: reaching the edge reloads the map with a new seed ---- */
+const JUMP_FUEL_COST=15;
+function checkJourneyEdge(){
+  if(!G.launched||G.paused||G.journey.jumping)return;
+  const p=G.player;
+  if(!p.alive||p.docked)return;
+  const B=JOURNEY.BOUND;
+  const dEdge=JOURNEY.distToEdge(p.x,p.y);
+  G.edgeNear=dEdge<1000?dEdge:-1;
+  const dir=JOURNEY.edgeDir(p.x,p.y);
+  if(dir){
+    if((p.fuel||0)<JUMP_FUEL_COST){
+      // not enough fuel: push back inside, warn
+      if(p.x>B)p.x=B-30; if(p.x<-B)p.x=-B+30;
+      if(p.y>B)p.y=B-30; if(p.y<-B)p.y=-B+30;
+      p.vx*=-0.25; p.vy*=-0.25;
+      if(G.time-(G.lowFuelJumpWarn||-99)>6){
+        G.lowFuelJumpWarn=G.time;
+        toast("⛽ Jump drive needs "+JUMP_FUEL_COST+" fuel — refuel at a station or refine Carbon");
+        addFeed("⛽ Jump denied: insufficient fuel","#ffb35e");
+        SFX.warn();
+      }
+      return;
+    }
+    journeyJump(dir);
+  }
+}
+function journeyJump(dir){
+  const p=G.player;
+  G.journey.jumping=true;
+  p.fuel=Math.max(0,(p.fuel||0)-JUMP_FUEL_COST);
+  if(G.profile){ try{ PROF.saveNow(); }catch(e){} }
+  const oldDepth=journeyDepth();
+  const newDepth=oldDepth+1;
+  G.jumpFlash=1.4;
+  G.cam.shake=Math.min(14,G.cam.shake+8);
+  try{ SFX.nova(p.x,p.y); }catch(e){}
+  // clear the old map entirely (fresh seed on the other side)
+  G.sectors.clear();
+  G.npcs=[];G.bullets=[];G.pickups=[];G.parts=[];G.beams=[];G.warns=[];G.floaters=[];
+  G.stations=[];G.asteroids=[];G.ruins=[];G.pois=[];
+  G.waypoint=null;
+  G.journey.depth=newDepth;
+  const meta=JOURNEY.genMeta(newDepth, G.universeSeed);
+  G.journey.meta=meta;
+  G.journey.log.push({depth:newDepth,name:meta.name,theme:meta.theme,faction:meta.faction,faction2:meta.faction2||null,danger:meta.danger,t:Date.now()});
+  if(G.journey.log.length>60)G.journey.log=G.journey.log.slice(-60);
+  // enter from the opposite edge (feels like continuous travel)
+  const B=JOURNEY.BOUND, margin=600;
+  if(dir==="E")p.x=-B+margin;
+  else if(dir==="W")p.x=B-margin;
+  else if(dir==="S")p.y=-B+margin;
+  else if(dir==="N")p.y=-B+margin;
+  // clamp secondary axis inside bounds
+  p.x=Math.max(-B+margin,Math.min(B-margin,p.x));
+  p.y=Math.max(-B+margin,Math.min(B-margin,p.y));
+  p.vx*=0.3; p.vy*=0.3;
+  G.cam.x=p.x;G.cam.y=p.y;
+  G.lastSecKey=null;
+  ensureSectors();
+  addFeed("✦ JUMP → "+meta.name+" · threat ☠"+meta.danger+" · "+(CFG.FACTIONS[meta.faction]?CFG.FACTIONS[meta.faction].name:meta.faction)+(meta.war&&meta.faction2?" ⚔ "+CFG.FACTIONS[meta.faction2].name:""),"#6ff7e6");
+  toast("✦ "+meta.name+" — "+meta.briefTitle, 4200);
+  addFeed("❝ "+meta.brief+" ❞","#9fb8d8");
+  hint("jump-ok","Objective: "+meta.objective);
+  G.dirtySave=true; save();
+  refreshJourneyBanner(true);
+  G.journey.jumping=false;
 }
 // spawn an elite hunter at its lair (triggered by discovery)
 function spawnLairElite(sec,poi){
@@ -2410,8 +3155,8 @@ function spawnGroup(sec,g){
       mutDmg: g.faction==="alien"?0.85+Math.random()*0.4:1,
       mutSpd: g.faction==="alien"?0.85+Math.random()*0.35:1,
       elite: cls==="boss"||cls==="capital"||cls==="dreadnought" ? true : Math.random()<0.04,
-      name:null, thrusters:(cls==="capital"||cls==="boss"||cls==="dreadnought")?4:(g.faction==="rebel"?1:2),
-      phase:-1, spawnKey:sec.sx+","+sec.sy+":"+gi+":"+i, secKey:sec.sx+","+sec.sy, lairId:g._lairId||null,
+      name:null, eliteId:g.elite||null, thrusters:(cls==="capital"||cls==="boss"||cls==="dreadnought")?4:(g.faction==="rebel"?1:2),
+      phase:-1, spawnKey:journeyDepth()+":"+sec.sx+","+sec.sy+":"+gi+":"+i, secKey:journeyDepth()+":"+sec.sx+","+sec.sy, lairId:g._lairId||null,
       credits:0, salvage:0,
     };
     if(npc.elite){ npc.maxHull*=1.5; npc.hull=npc.maxHull; npc.maxShield*=1.4; npc.shield=npc.maxShield; }
@@ -2443,6 +3188,50 @@ function spawnGroup(sec,g){
     npc.credits=Math.floor(npc.credits*(1+df*0.08));
     G.npcs.push(npc);
   }
+}
+// restore a persisted ship exactly where it was (hull/shield/position kept)
+function restoreNpc(sec,s){
+  const base=CFG.SHIPS[s.cls];
+  if(!base)return;
+  const key=journeyDepth()+":"+sec.sx+","+sec.sy;
+  const npc={
+    id:npcId++, squad:(npcId++)+"s", squadIdx:0, faction:s.fac, cls:s.cls,
+    x:s.x, y:s.y, vx:s.vx||0, vy:s.vy||0, angle:s.a||0,
+    hull:s.h, maxHull:s.mh, shield:s.s, maxShield:s.ms, shieldT:99, armor:base.armor,
+    speed:s.spd||base.speed, accel:base.accel, turn:base.turn,
+    radius:base.radius, weapons:[], channels:[],
+    state:"patrol", target:null, lastAttacker:null, aggroT:Math.random()*0.5,
+    homeX:(s.hx!==undefined?s.hx:s.x), homeY:(s.hy!==undefined?s.hy:s.y),
+    wx:s.x, wy:s.y, wpT:0, wob:Math.random()*U.TAU, joltT:0, jx:0, jy:0,
+    orbitDir:Math.random()<0.5?1:-1, firing:false,
+    mineT:0, healT:0, dotT:0, dotDps:0, shieldFlash:0, thrust:0,
+    mutDmg:s.md||1, mutSpd:s.mp||1,
+    elite:!!s.el, name:s.nm||null, eliteId:s.elId||null,
+    thrusters:(s.cls==="capital"||s.cls==="boss"||s.cls==="dreadnought")?4:(s.fac==="rebel"?1:2),
+    phase:-1, spawnKey:s.sk||(key+":r"+Math.floor(Math.random()*1e6)), secKey:key,
+    lairId:s.lair||null, credits:s.cr||0, salvage:s.sv||0, minerals:s.mi||0,
+  };
+  npc.fSlot=0;
+  // rebuild attack channels from the persisted elite (or faction loadout)
+  let atkList=null;
+  if(npc.eliteId&&CFG.ELITES[npc.eliteId]){
+    const E=CFG.ELITES[npc.eliteId];
+    npc.name=E.name;
+    npc.thrusters=E.thrusters||npc.thrusters;
+    atkList=E.attacks;
+  } else if(npc.name){
+    for(const eid in CFG.ELITES){
+      if(CFG.ELITES[eid].name===npc.name){
+        npc.eliteId=eid;
+        npc.thrusters=CFG.ELITES[eid].thrusters||npc.thrusters;
+        atkList=CFG.ELITES[eid].attacks;
+        break;
+      }
+    }
+  }
+  if(!atkList) atkList=(CFG.LOADOUTS[npc.faction]&&(CFG.LOADOUTS[npc.faction][npc.cls]||CFG.LOADOUTS[npc.faction].fighter))||["rebelSpray"];
+  buildChannels(npc,atkList);
+  G.npcs.push(npc);
 }
 
 /* ============================== HELPERS: combat text, feed, hints ============================== */
@@ -2947,7 +3736,8 @@ function summonEscorts(n,A){
       state:"attack", target:n.target, lastAttacker:null, aggroT:0, homeX:n.x, homeY:n.y, wx:n.x, wy:n.y, wpT:0,
       wob:Math.random()*7, joltT:0, jx:0, jy:0, orbitDir:Math.random()<0.5?1:-1, firing:false,
       mineT:0, healT:0, dotT:0, dotDps:0, shieldFlash:0, thrust:0, mutDmg:1, mutSpd:1,
-      elite:false, name:null, thrusters:2, phase:-1, credits:12, salvage:1, minerals:0, fSlot:20+i };
+      elite:false, name:null, eliteId:null, thrusters:2, phase:-1, credits:12, salvage:1, minerals:0, fSlot:20+i,
+      spawnKey:(n.spawnKey||("esc"+n.id))+":e"+i, secKey:n.secKey||(journeyDepth()+":"+sectorOf(n.x,n.y).join(",")), lairId:n.lairId||null };
     const atkList=(CFG.LOADOUTS[esc.faction]&&(CFG.LOADOUTS[esc.faction][cls]||CFG.LOADOUTS[esc.faction].fighter))||["sting"];
     buildChannels(esc,atkList);
     G.npcs.push(esc);
@@ -3060,6 +3850,10 @@ function killShip(n,from){
     else { dropPickup(n.x,n.y,"salvage",null,1); }
   }
   if(n.minerals>0)for(let i=0;i<Math.min(6,n.minerals);i++)dropPickup(n.x,n.y,"mineral",randomMineral(n.faction),1);
+  // fuel cells: freighters and heavies often bleed fuel (ship management)
+  if(n.cls==="cargo"||n.cls==="cruiser"||n.cls==="capital"||n.cls==="dreadnought"){
+    if(Math.random()<0.6)dropPickup(n.x,n.y,"fuel",null,8+((Math.random()*14)|0));
+  }
   // ordnance salvage: gunships+ and rebel/corp ships often drop rockets
   if(Math.random()<(n.cls==="gunship"||n.cls==="cruiser"||n.cls==="dreadnought"||n.cls==="boss"?0.5:0.12))
     dropPickup(n.x,n.y,"rockets",null,2+((Math.random()*4)|0));
@@ -3108,7 +3902,8 @@ function shipLabel(n){
 }
 function randomMineral(faction){
   const r=U.RNG((Math.random()*1e9)|0);
-  return CFG.mineralForTerritory(faction==="frontier"?"rebel":faction,r);
+  const deep=(G.journey&&G.journey.meta)?G.journey.meta.danger:1;
+  return CFG.mineralForTerritory(faction==="frontier"?"rebel":faction,r,deep);
 }
 function playerDie(from){
   const p=G.player;
@@ -3224,6 +4019,47 @@ function explodeRock(x,y,scale){
   spawnParticles(x,y,6,"spark","#ffd27a");
 }
 
+/* ============================== ONBOARD SYSTEMS (heat / power / fuel) ============================== */
+const POWER_MODES=["balanced","assault","aegis"];
+const POWER_LABEL={balanced:"BAL",assault:"ASL",aegis:"AEG"};
+const POWER_DESC={balanced:"Balanced output — no modifiers.",assault:"ASSAULT: +25% damage, shields recharge slower, runs 50% hotter.",aegis:"AEGIS: shields recharge 60% faster, -15% speed, -10% damage."};
+function ventHeat(fromConsole){
+  const p=G.player;
+  if(!G.launched||!p.alive)return;
+  if((p.heat||0)<=1){ toast("Heat nominal — nothing to vent"); return; }
+  p.heat=fromConsole?0:Math.max(0,(p.heat||0)-50);
+  if(!fromConsole)p.ventT=1.2; // manual vent slams the safeties: guns quiet briefly
+  p.overheatT=0;
+  SFX.ui();
+  toast(fromConsole?"❄ Coolant flush — heat dumped":"❄ Heat vented — weapons safing!");
+  addFeed("❄ Heat vent ("+Math.round(p.heat||0)+"%)","#9fd8ff");
+}
+function cyclePower(){
+  const p=G.player;
+  if(!G.launched||!p.alive)return;
+  const i=(POWER_MODES.indexOf(p.powerMode)+1)%POWER_MODES.length;
+  p.powerMode=POWER_MODES[i];
+  recalcStats();
+  SFX.dock();
+  toast("🔋 Reactor: "+p.powerMode.toUpperCase()+" — "+POWER_DESC[p.powerMode]);
+  addFeed("🔋 Power → "+p.powerMode.toUpperCase(),"#ffd76a");
+  G.dirtySave=true;
+}
+// shared refuel (station button + interior fuel console use the same logic)
+function doRefuel(){
+  const p=G.player;
+  if(!p.docked||!G.dockStation){ toast("Must be docked at a station to refuel"); return false; }
+  const missF=(p.maxFuel||100)-(p.fuel||0);
+  if(missF<1){ toast("Tanks already full"); return true; }
+  const cost=Math.ceil(missF*0.8);
+  if(p.credits<cost){ toast("Refuel costs ⛁"+cost); return false; }
+  p.credits-=cost; p.fuel=p.maxFuel;
+  try{ SFX.dock(); }catch(e){}
+  addSpecXp("engineering",1);
+  toast("⛽ Refueled to "+Math.ceil(p.fuel)+" — ⛁"+cost);
+  return true;
+}
+
 /* ============================== PLAYER UPDATE ============================== */
 function updatePlayer(dt){
   const p=G.player;
@@ -3249,21 +4085,76 @@ function updatePlayer(dt){
     const dx=G.touch.mx-G.touch.smx, dy=G.touch.my-G.touch.smy;
     if(Math.hypot(dx,dy)>12){ ix=dx/60; iy=dy/60; const l=Math.hypot(ix,iy); if(l>1){ix/=l;iy/=l;} }
   }
+  // ---- fuel: thrusting burns it, empty tanks = drifting ----
+  const outOfFuel=(p.fuel||0)<=0.01;
+  if(outOfFuel&&(ix||iy)&&G.time-(G.fuelWarnT||-99)>7){
+    G.fuelWarnT=G.time;
+    toast("\u26FD Out of fuel \u2014 drifting! Refuel at a station or refine Carbon");
+    addFeed("\u26FD Fuel empty \u2014 engines dead","#ffb35e");
+  }
   // boost
   p.boosting=!!(G.keys.ShiftLeft||G.keys.ShiftRight);
   let acc=p.accel, max=p.maxSpeed;
-  if(p.boosting&&p.energy>1&&(ix||iy)){ acc*=1.6; max*=base.boostMult; p.energy-=base.boostDrain*dt; }
+  // hull damage degrades handling (realistic wear)
+  const hullFrac=p.hull/p.maxHull;
+  if(hullFrac<0.5){ const k=0.82+0.36*hullFrac; acc*=k; max*=0.9+0.2*hullFrac; }
+  if(hullFrac<0.22){ acc*=0.92; }
+  if(p.boosting&&p.energy>1&&(ix||iy)&&!outOfFuel){ acc*=1.6; max*=base.boostMult; p.energy-=base.boostDrain*dt; }
   else p.energy=Math.min(p.maxEnergy,p.energy+14*dt);
-  // thrust along input (screen-relative? ship-relative strafe feels best: use camera-relative WASD)
-  const thrusting=(ix||iy);
+  // thrust along input
+  const thrusting=(ix||iy)&&!outOfFuel;
   p.thrusting=thrusting?1:0;
   if(thrusting){
     const l=Math.hypot(ix,iy)||1;
     p.vx+=ix/l*acc*dt; p.vy+=iy/l*acc*dt;
-    // evade special: shard sidestep bonus
-    if(p.cls==="shard"){}
+    let burn=0.85*dt;
+    if(p.boosting)burn+=2.1*dt;
+    p.fuel=Math.max(0,(p.fuel||0)-burn);
     if(Math.random()<dt*30)spawnTrail(p);
     hint("move-ok","",true);
+  } else {
+    p.fuel=Math.max(0,(p.fuel||0)-0.03*dt);
+  }
+  // ---- heat: weapons + boost build it, passive cooling sheds it ----
+  p.ventT=Math.max(0,(p.ventT||0)-dt);
+  p.overheatT=Math.max(0,(p.overheatT||0)-dt);
+  const firingNow=!!(p.fireHeld||p.mineHeld);
+  p.heat=Math.max(0,(p.heat||0)-(firingNow?3.5:7)*dt);
+  if(p.boosting&&thrusting)p.heat+=(p.heatGenMult||1)*12*dt;
+  if((p.heat||0)>=100&&p.overheatT<=0){
+    p.heat=100; p.overheatT=3;
+    p.hull-=6; p.shield=Math.max(0,p.shield-20);
+    toast("🔥 OVERHEAT — weapons offline! Vent (V) or ease off");
+    addFeed("🔥 Reactor overheat — weapons down","#ff6a5e");
+    SFX.warn(p.x,p.y);
+    if(p.hull<=0){playerDie(null);return;}
+    hint("heat","🔥 Firing and boosting build heat — vent with V or at the reactor console (X)");
+  }
+  if(Math.random()<dt*6&&(p.heat||0)>70)spawnParticles(p.x+(Math.random()-0.5)*16,p.y+(Math.random()-0.5)*16,1,"smoke","#3a2a22");
+  // ---- O2: life support drains slowly, hull breaches make it worse ----
+  if(p.docked){ p.o2=Math.min(100,(p.o2||0)+25*dt); }
+  else{
+    const breach=p.hull<p.maxHull*0.4?1.5:1;
+    p.o2=Math.max(0,(p.o2||0)-0.21*breach*dt);
+    if((p.o2||0)<=0){
+      p.hull-=2.5*dt;
+      if(G.time-(G.o2WarnT||-99)>8){ G.o2WarnT=G.time; toast("🫁 O2 EMPTY — suffocating! Dock or reach life support"); addFeed("🫁 Life support failure — hull damage","#ff6a6a"); }
+      if(p.hull<=0){playerDie(null);return;}
+    } else if((p.o2||0)<25&&G.time-(G.o2WarnT||-99)>15){ G.o2WarnT=G.time; hint("o2","🫁 O2 low — dock at a station to replenish"); }
+  }
+  // emergency carbon refining (slow without a Refinery module)
+  p.refineT=(p.refineT||0)-dt;
+  if((p.fuel||0)<p.maxFuel*0.6&&(p.minerals.carbon||0)>0&&p.refineT<=0){
+    const rate=p.hasRefinery?2.5:0.5;
+    const need=Math.min(p.maxFuel-p.fuel, rate*2);
+    const carbonNeed=need/25;
+    if(p.minerals.carbon>=carbonNeed){
+      p.minerals.carbon-=carbonNeed; p.fuel=Math.min(p.maxFuel,p.fuel+need);
+      p.refineT=2;
+      if(!p.hasRefinery&&G.time-(G.refineHintT||-99)>30){ G.refineHintT=G.time; hint("refine","\u26FD Emergency refining: Carbon \u2192 fuel (slow). A Refinery module is 5x faster"); }
+    } else if(p.minerals.carbon>0){
+      p.fuel=Math.min(p.maxFuel,p.fuel+p.minerals.carbon*25); p.minerals.carbon=0; p.refineT=2;
+    }
   }
   // drag + clamp
   const sp=Math.hypot(p.vx,p.vy);
@@ -3304,6 +4195,7 @@ function spawnTrail(p){
 }
 function firePlayer(dt){
   const p=G.player;
+  if((p.overheatT||0)>0||(p.ventT||0)>0)return; // weapons safed while overheated/venting
   for(let s=0;s<p.weapons.length;s++){
     if(p.cds[s]>0)continue;
     const w=CFG.WEAPONS[p.weapons[s]];
@@ -3311,6 +4203,7 @@ function firePlayer(dt){
     if(w.beam){
       if(p.energy<w.energy*dt*8)continue;
       p.energy-=w.energy*dt*8;
+      p.heat=Math.min(100,(p.heat||0)+(p.heatGenMult||1)*16*dt);
       // beam to mouse point or first hit
       const tx=G.mouse.wx, ty=G.mouse.wy;
       const hit=raycastHit(p.x,p.y,tx,ty,w.range,p);
@@ -3345,6 +4238,7 @@ function firePlayer(dt){
           pierce:w.pierce||0});
       }
       SFX.shoot(p.weapons[s]);
+      p.heat=Math.min(100,(p.heat||0)+(p.heatGenMult||1)*(w.dmg||10)*0.12);
       // recoil
       p.vx-=Math.cos(p.angle)*(w.kick||40)*dt*3;
       p.vy-=Math.sin(p.angle)*(w.kick||40)*dt*3;
@@ -3357,6 +4251,7 @@ function minePlayer(dt){
   if(p.energy<4*dt*8){ addFloat(p.x,p.y-24,"low energy","#8ff"); return; }
   p.energy-=4*dt*4;
   p.energy=Math.max(0,p.energy);
+  p.heat=Math.min(100,(p.heat||0)+(p.heatGenMult||1)*2*dt); // mining beam runs warm
   // find asteroid in cone (grid-sampled along aim — no full scan)
   let best=null,bd=1e12;
   for(let s=1;s<=6;s++){
@@ -3432,13 +4327,14 @@ function updateDiscovery(dt){
   // galaxy cell discovery (fog of war)
   if(typeof GAL!=="undefined"){
     const [gx,gy]=GAL.cellOf(p.x,p.y);
-    const key=gx+","+gy;
+    const key=discKey(gx,gy);
     if(!G.discovered.has(key)){
       G.discovered.add(key);
       try{
-        const cell=GAL.genCell(gx,gy,G.universeSeed);
-        addFeed("🌌 Entered "+cell.name+" — "+GAL.CELL_TYPES[cell.type].name+" · threat "+cell.diff+"/9","#9fe8ff");
-        if(cell.diff>=6)hint("deep","⚠ Deep-space threat "+cell.diff+"/9 — heavies patrol here");
+        const cell=GAL.genCell(gx,gy,effSeed());
+        const jd=journeyMeta().danger;
+        addFeed("🌌 Entered "+cell.name+" — "+GAL.CELL_TYPES[cell.type].name+" · sector threat ☠"+jd+"/10","#9fe8ff");
+        if(jd>=6)hint("deep","⚠ Deep threat ☠"+jd+" — heavies patrol here");
       }catch(e){}
       G.dirtySave=true;
     }
@@ -3468,7 +4364,7 @@ function updateDiscovery(dt){
     if(poi.gone||poi.looted||poi.kind!=="signal")continue;
     if(U.dist2(p.x,p.y,poi.x,poi.y)<380*380){ triggerSignal(poi); }
   }
-  // zones: storms + gas
+  // zones: storms + gas + rare hazards (toxic clouds, gravity rifts)
   for(const sec of G.sectors.values()){
     for(const z of (sec.zones||[])){
       const d2=U.dist2(p.x,p.y,z.x,z.y);
@@ -3477,6 +4373,20 @@ function updateDiscovery(dt){
           p.shield=Math.max(0,p.shield-14*dt);
           if(Math.random()<dt*6){ spawnParticles(p.x+(Math.random()-0.5)*60,p.y+(Math.random()-0.5)*60,2,"spark","#9fd8ff"); G.cam.shake=Math.min(6,G.cam.shake+dt*8); }
           hint("storm","⚡ Electrical storm — shields draining!");
+        } else if(z.kind==="toxic"){
+          // corrodes the hull straight through shields — get out fast
+          p.hull-=5*dt;
+          p.o2=Math.max(0,(p.o2||0)-1.2*dt);
+          if(Math.random()<dt*8)spawnParticles(p.x+(Math.random()-0.5)*50,p.y+(Math.random()-0.5)*50,1,"smoke","#a6ff3c");
+          hint("toxic","☠ Toxic cloud — hull corroding, O2 scrubbers choking!");
+          if(p.hull<=0){playerDie(null);return;}
+        } else if(z.kind==="rift"){
+          // gravity shear: drags the ship inward, bleeds shields
+          const d=Math.sqrt(d2)||1, pull=260*dt;
+          p.vx+=(z.x-p.x)/d*pull; p.vy+=(z.y-p.y)/d*pull;
+          p.shield=Math.max(0,p.shield-9*dt);
+          if(Math.random()<dt*5)spawnParticles(p.x+(Math.random()-0.5)*60,p.y+(Math.random()-0.5)*60,1,"spark","#c084fc");
+          hint("rift","🌀 Gravity rift — shear drag + shield bleed!");
         } else {
           p.energy=Math.max(0,p.energy-10*dt);
           p.vx*=1-0.4*dt; p.vy*=1-0.4*dt;
@@ -3749,6 +4659,7 @@ function collectPickup(k){
   else if(k.kind==="credits"){ p.credits+=k.amt; G.earned+=k.amt; addFloat(k.x,k.y,"+"+k.amt+" cr","#ffd76a"); }
   else if(k.kind==="salvage"){ p.salvage+=Math.max(1,Math.round(k.amt*(p.salvageMult||1))); addSpecXp("engineering",1); addFloat(k.x,k.y,"+"+k.amt+" salvage","#c9a2ff"); }
   else if(k.kind==="rockets"){ p.ammo.rockets=(p.ammo.rockets|0)+(k.amt||1); addFloat(k.x,k.y,"+"+(k.amt||1)+" rockets","#ff6a5e"); }
+  else if(k.kind==="fuel"){ p.fuel=Math.min(p.maxFuel,(p.fuel||0)+(k.amt||10)); addFloat(k.x,k.y,"+"+(k.amt||10)+" fuel","#7ae2ff"); }
 }
 function updateParts(dt){
   for(let i=G.parts.length-1;i>=0;i--){
@@ -3818,6 +4729,7 @@ function updateStations(dt){
 
 /* ============================== INTERACT / DOCK ============================== */
 function tryInteract(){
+  if(G.interior){ interiorInteract(); return; }
   if(!G.launched||G.player.docked)return;
   const p=G.player;
   if(!p.alive)return;
@@ -3860,6 +4772,8 @@ function update(dt){
   G.time+=dt;
   const p=G.player;
   ensureSectors();
+  checkJourneyEdge();
+  if(G.jumpFlash>0)G.jumpFlash=Math.max(0,G.jumpFlash-dt);
   rockGridT-=dt;
   if(rockGridT<=0){ rockGridT=0.35; rebuildRockGrid(); }
   updatePlayer(dt);
@@ -4002,7 +4916,7 @@ function respawn(){
   if(best){p.x=best.x+120;p.y=best.y+120;}
   else {p.x=120;p.y=120;}
   p.vx=p.vy=0;
-  recalcStats(); p.hull=p.maxHull; p.shield=p.maxShield; p.energy=p.maxEnergy;
+  recalcStats(); p.hull=p.maxHull; p.shield=p.maxShield; p.energy=p.maxEnergy; p.fuel=p.maxFuel;
   p.alive=true; p.dotT=0;
   document.getElementById("deathScreen").hidden=true;
   toast("Ship restored — get back out there");
@@ -4031,6 +4945,7 @@ function nebSprite(key,color1){
 const NEB_COLORS={teal:"rgba(45,140,160,0.55)",violet:"rgba(120,60,200,0.55)",amber:"rgba(200,120,40,0.5)",blue:"rgba(50,110,200,0.55)",green:"rgba(60,160,90,0.5)",red:"rgba(200,60,70,0.45)"};
 
 function render(ctx,W,H){
+  if(G.interior){ renderInterior(ctx,W,H); return; }
   const t=performance.now()/1000;
   ctx.fillStyle="#04060c";ctx.fillRect(0,0,W,H);
   const cx=G.cam.x+G.cam.sx, cy=G.cam.y+G.cam.sy; // shake applied
@@ -4073,16 +4988,25 @@ function render(ctx,W,H){
   }
   // ruins
   for(const r of G.ruins)drawRuin(ctx,r,t);
-  // sector effect zones (storms / gas)
+  // sector effect zones (storms / gas / toxic / rift)
+  const ZCOL={storm:["#5ac8fa","#9fd8ff"],gas:["#3f8f6f","#7ddb6a"],toxic:["#a6ff3c","#e4ff7a"],rift:["#7b3fd4","#e0aaff"]};
   for(const sec of G.sectors.values()){
     for(const z of (sec.zones||[])){
       if(Math.abs(z.x-camX)>W/2+z.r+60||Math.abs(z.y-camY)>H/2+z.r+60)continue;
+      const zc=ZCOL[z.kind]||ZCOL.gas;
       const pulse=0.5+0.2*Math.sin(t*2+z.x);
-      ctx.save();ctx.globalAlpha=z.kind==="storm"?0.16*pulse+0.08:0.12;
-      ctx.fillStyle=z.kind==="storm"?"#5ac8fa":"#3f8f6f";
+      ctx.save();ctx.globalAlpha=z.kind==="storm"?0.16*pulse+0.08:(z.kind==="toxic"?0.20*pulse+0.10:0.12);
+      ctx.fillStyle=zc[0];
       ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,7);ctx.fill();
-      ctx.globalAlpha=0.5;ctx.strokeStyle=z.kind==="storm"?"#9fd8ff":"#7ddb6a";ctx.lineWidth=1.5;
+      ctx.globalAlpha=0.5;ctx.strokeStyle=zc[1];ctx.lineWidth=1.5;
       ctx.setLineDash([12,9]);ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,7);ctx.stroke();ctx.setLineDash([]);
+      if(z.kind==="rift"){
+        // slow counter-rotating shear rings
+        ctx.globalAlpha=0.6;ctx.strokeStyle=zc[1];ctx.lineWidth=1;
+        for(let k=0;k<2;k++){
+          ctx.beginPath();ctx.arc(z.x,z.y,z.r*(0.4+0.25*k),t*(k?-0.5:0.5)+z.x, t*(k?-0.5:0.5)+z.x+4.2);ctx.stroke();
+        }
+      }
       if(z.kind==="storm"&&Math.random()<0.3){
         ctx.globalAlpha=0.8;ctx.strokeStyle="#cfeaff";ctx.lineWidth=1.5;
         const a=Math.random()*U.TAU;
@@ -4092,6 +5016,29 @@ function render(ctx,W,H){
       ctx.restore();
     }
   }
+  // journey sector boundary (the edge you cross to jump)
+  try{
+    const B=JOURNEY.BOUND;
+    ctx.save();
+    const pulse=0.5+0.25*Math.sin(t*2);
+    ctx.strokeStyle="rgba(111,247,230,"+(0.35+0.25*pulse)+")";
+    ctx.lineWidth=3;
+    ctx.setLineDash([26,18]);
+    ctx.strokeRect(-B,-B,B*2,B*2);
+    ctx.setLineDash([]);
+    ctx.strokeStyle="rgba(111,247,230,0.12)";
+    ctx.lineWidth=14;
+    ctx.strokeRect(-B,-B,B*2,B*2);
+    ctx.fillStyle="rgba(111,247,230,0.75)";
+    ctx.font="bold 15px system-ui"; ctx.textAlign="center";
+    const jm0=(G.journey&&G.journey.meta)?G.journey.meta:null;
+    const nx="SECTOR "+String(((G.journey?G.journey.depth:0)+1)).padStart(2,"0")+" \u2192 JUMP";
+    ctx.fillText("\u2726 "+nx+" \u2726", 0, -B-16);
+    ctx.fillText("\u2726 "+nx+" \u2726", 0, B+30);
+    ctx.save(); ctx.translate(-B-16,0); ctx.rotate(-Math.PI/2); ctx.fillText("\u2726 "+nx+" \u2726",0,0); ctx.restore();
+    ctx.save(); ctx.translate(B+16,0); ctx.rotate(Math.PI/2); ctx.fillText("\u2726 "+nx+" \u2726",0,0); ctx.restore();
+    ctx.restore();
+  }catch(e){}
   // POIs
   for(const q of G.pois)drawPoi(ctx,q,t);
   // player installations (claim beacons)
@@ -4224,6 +5171,14 @@ function render(ctx,W,H){
   const p=G.player;
   if(p.alive&&p.hull<p.maxHull*0.35){
     ctx.fillStyle="rgba(200,20,20,"+(0.18*(1-p.hull/(p.maxHull*0.35)))+")";
+    ctx.fillRect(0,0,W,H);
+  }
+  // hyperspace jump flash
+  if(G.jumpFlash>0){
+    const a=Math.min(1,G.jumpFlash);
+    ctx.fillStyle="rgba(180,255,244,"+(a*0.85)+")";
+    ctx.fillRect(0,0,W,H);
+    ctx.fillStyle="rgba(255,255,255,"+(a*0.5)+")";
     ctx.fillRect(0,0,W,H);
   }
   // apex threat arrows (screen space: drawn after the world-transform restore above)
@@ -4408,6 +5363,12 @@ function drawPickup(ctx,k,t){
     ctx.fillStyle="#ff6a5e";
     ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(4.5,4);ctx.lineTo(-4.5,4);ctx.closePath();ctx.fill();
     ctx.shadowBlur=0;
+  } else if(k.kind==="fuel"){
+    ctx.shadowColor="#7ae2ff";ctx.shadowBlur=8;
+    ctx.fillStyle="#7ae2ff";
+    ctx.beginPath();ctx.moveTo(0,-6);ctx.lineTo(4,6);ctx.lineTo(-4,6);ctx.closePath();ctx.fill();
+    ctx.shadowBlur=0;ctx.fillStyle="#0a2a3a";
+    ctx.font="bold 7px system-ui";ctx.textAlign="center";ctx.fillText("F",0,4);
   } else {
     ctx.shadowColor="#c9a2ff";ctx.shadowBlur=8;
     ctx.fillStyle="#c9a2ff";ctx.fillRect(-4,-4,8,8);
@@ -4428,7 +5389,7 @@ function drawShip(ctx,e,t,isPlayer){
   if(th>0.05){
     const flick=0.7+0.5*Math.abs(Math.sin(t*30+(e.id||1)));
     const L=(isPlayer?22:18)*flick*(e.boosting?1.5:1);
-    const tc=isPlayer?"#39d5c0":thrusterColor(faction);
+    const tc=isPlayer?((typeof SPR!=="undefined"&&SPR.accentFor)?SPR.accentFor(e.cls):"#39d5c0"):thrusterColor(faction);
     // independent thruster nozzles (heavies run 3-4)
     const count=e.thrusters||2;
     const offs=count===1?[0]:count===2?[-0.45,0.45]:count===3?[-0.55,0,0.55]:[-0.6,-0.2,0.2,0.6];
@@ -4471,6 +5432,18 @@ function drawShip(ctx,e,t,isPlayer){
   }
 }
 
+function refreshJourneyBanner(first){
+  try{
+    const jm=journeyMeta();
+    const el=document.getElementById("sectorBanner");
+    if(el){
+      el.hidden=false;
+      el.innerHTML="<b>"+escapeHtml(jm.name)+"</b> — "+escapeHtml(jm.briefTitle)+"<br><span style='opacity:0.85'>"+escapeHtml(jm.brief)+"</span><br><span style='color:#ffd76a'>Objective: "+escapeHtml(jm.objective)+"</span>";
+      clearTimeout(el._t);
+      el._t=setTimeout(()=>{ el.hidden=true; }, first?12000:9000);
+    }
+  }catch(e){}
+}
 /* ============================== HUD / MINIMAP ============================== */
 let hudT=0;
 function updateHUD(dt){
@@ -4478,24 +5451,37 @@ function updateHUD(dt){
   const p=G.player;
   const setW=(id,f)=>{const el=document.getElementById(id);if(el)el.style.width=Math.max(0,Math.min(100,f*100))+"%";};
   setW("hullFill",p.hull/p.maxHull); setW("shieldFill",p.shield/p.maxShield); setW("energyFill",p.energy/p.maxEnergy);
+  setW("fuelFill",(p.fuel||0)/(p.maxFuel||100));
+  setW("heatFill",(p.heat||0)/100); setW("o2Fill",(p.o2||0)/100);
+  { const ff=document.getElementById("fuelFill"); if(ff){ ff.style.background=(p.fuel||0)<20?"linear-gradient(90deg,#ff3b3b,#ff9a5e)":"linear-gradient(90deg,#2e9fd8,#8ff7ff)"; } }
   const setT=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
   setT("hullTxt",Math.ceil(p.hull)+"/"+p.maxHull);
   setT("shieldTxt",Math.ceil(p.shield)+"/"+p.maxShield);
+  setT("fuelTxt",Math.ceil(p.fuel||0)+"/"+(p.maxFuel||100));
+  setT("heatTxt",Math.round(p.heat||0)+"%" + ((p.overheatT||0)>0?" OVERHEAT":(p.ventT||0)>0?" VENTING":""));
+  setT("o2Txt",Math.round(p.o2||0)+"%");
+  setT("powerEl","🔋 "+(POWER_LABEL[p.powerMode]||"BAL"));
   setT("creditsEl","⛁ "+Math.floor(p.credits));
   setT("salvageEl","⚙ "+p.salvage);
   setT("killEl","☠ "+G.kills);
   const rk=document.getElementById("rocketsEl");
   if(rk){ const hm=p.weapons&&p.weapons.includes("missiles"); rk.hidden=!hm; if(hm)rk.textContent="🚀 "+(p.ammo.rockets|0); }
   for(const k in p.minerals){const el=document.getElementById("min-"+k);if(el)el.textContent=p.minerals[k];}
-  // sector label (cell name + threat + coords)
-  const [sx,sy]=sectorOf(p.x,p.y);
-  const sec=G.sectors.get(sx+","+sy);
-  const terr=sec?sec.terr:WORLD.territoryAt(sx,sy,G.universeSeed);
-  const tn=terr==="frontier"?"Frontier (neutral)":(CFG.FACTIONS[terr]?CFG.FACTIONS[terr].name:terr)+" territory";
-  const cellBit=sec&&sec.cellName?(" · "+sec.cellName):"";
-  const diffBit=sec&&sec.diff?(" · ☠"+sec.diff):"";
-  setT("sectorEl","◈ "+tn+cellBit+diffBit+"  ["+sx+", "+sy+"]");
-  setT("speedEl",Math.round(Math.hypot(p.vx,p.vy))+" m/s");
+  // sector label: journey sector + controlling faction + danger + theme
+  {
+    const jm=journeyMeta();
+    const fn=(CFG.FACTIONS[jm.faction]?CFG.FACTIONS[jm.faction].name:jm.faction);
+    const warBit=(jm.war&&jm.faction2)?(" \u2694 "+(CFG.FACTIONS[jm.faction2]?CFG.FACTIONS[jm.faction2].name:jm.faction2)):(jm.faction2?(" + "+(CFG.FACTIONS[jm.faction2]?CFG.FACTIONS[jm.faction2].name:jm.faction2)):"");
+    const themeBit=(JOURNEY.THEME_INFO[jm.theme]?JOURNEY.THEME_INFO[jm.theme].label:jm.theme);
+    setT("sectorEl","\u2726 "+jm.name+" \u00B7 "+fn+warBit+" \u00B7 \u2620"+jm.danger+" \u00B7 "+themeBit);
+    const edgeTxt=G.edgeNear>=0?(" \u00B7 edge "+Math.round(G.edgeNear)+"m \u2014 keep flying to JUMP"):"";
+    setT("speedEl",Math.round(Math.hypot(p.vx,p.vy))+" m/s"+edgeTxt);
+    const ew=document.getElementById("edgeWarn");
+    if(ew){
+      if(G.edgeNear>=0&&G.edgeNear<1000){ ew.hidden=false; ew.textContent="\u2726 SECTOR EDGE "+Math.round(G.edgeNear)+"m \u2014 hold course to jump to Sector "+String(journeyDepth()+1).padStart(2,"0")+" (needs "+15+" fuel)"; }
+      else ew.hidden=true;
+    }
+  }
   // dock prompt
   const dp=document.getElementById("dockPrompt");
   if(dp){
@@ -4529,7 +5515,7 @@ function drawMinimap(){
   for(const s of G.stations){ if(s.destroyed)continue; dot(s.x,s.y,(CFG.FACTIONS[s.faction]||{}).blip||"#fff",7); }
   for(const sec of G.sectors.values()){
     for(const o of (sec.installs||[]))dot(o.x,o.y,"#7ae2ff",4);
-    for(const z of (sec.zones||[]))dot(z.x,z.y,z.kind==="storm"?"#5ac8fa":"#3f8f6f",5);
+    for(const z of (sec.zones||[]))dot(z.x,z.y,z.kind==="storm"?"#5ac8fa":z.kind==="toxic"?"#a6ff3c":z.kind==="rift"?"#c084fc":"#3f8f6f",5);
   }
   for(const n of G.npcs){
     const c=(CFG.FACTIONS[n.faction]||{}).blip||"#fff";
@@ -4591,7 +5577,8 @@ function refreshDock(){
   let mh="";
   for(const k in p.minerals){mh+='<span class="minchip" style="border-color:'+CFG.MINERALS[k].color+'">'+CFG.MINERALS[k].name+': <b>'+p.minerals[k]+'</b></span> ';}
   document.getElementById("dockMins").innerHTML=mh;
-  document.getElementById("dockHull").textContent="Hull "+Math.ceil(p.hull)+"/"+p.maxHull+"   Shield "+Math.ceil(p.shield)+"/"+p.maxShield;
+  document.getElementById("dockHull").textContent="Hull "+Math.ceil(p.hull)+"/"+p.maxHull+"   Shield "+Math.ceil(p.shield)+"/"+p.maxShield+"   Fuel "+Math.ceil(p.fuel||0)+"/"+(p.maxFuel||100);
+  { const fh=document.getElementById("dockFuel"); if(fh){ const jm=journeyMeta(); fh.innerHTML="\u26FD Fuel "+Math.ceil(p.fuel||0)+"/"+(p.maxFuel||100)+" &nbsp;·&nbsp; "+escapeHtml(jm.name)+" (Sector "+jm.index+") — crossings burn "+15+" fuel"; } }
   // weapons
   const ws=document.getElementById("weaponShop");
   let html='<div class="slots">';
@@ -4647,6 +5634,9 @@ function refreshDock(){
     recalcStats();SFX.ui();refreshDock();
   });
   refreshShipPane(); refreshPilotPane();
+  { const rb=document.getElementById("refuelBtn"); if(rb){ rb.onclick=()=>{
+    if(doRefuel())refreshDock(); else refreshDock();
+  }; } }
   document.getElementById("repairBtn").onclick=()=>{
     const missH=p.maxHull-p.hull,missS=p.maxShield-p.shield;
     const disc=1-Math.min(0.4,(p.spec.engineering.lvl||0)*0.04);
@@ -4821,7 +5811,8 @@ function refreshPilotPane(){
   document.getElementById("repList").innerHTML=r;
   document.getElementById("pilotStats").innerHTML=
     "Kills <b>"+G.kills+"</b> · Mined <b>"+G.mined+"</b> · Discoveries <b>"+(G.stats.discoveries||0)+
-    "</b> · Earned <b>⛁"+U.fmt(G.earned)+"</b> · Blueprints <b>"+(p.blueprints||[]).length+"</b> · Beacons <b>"+(p.beacons||0)+"</b>";
+    "</b> · Earned <b>⛁"+U.fmt(G.earned)+"</b> · Blueprints <b>"+(p.blueprints||[]).length+"</b> · Beacons <b>"+(p.beacons||0)+"</b>"+
+    "<br>Sector <b>"+((G.journey?G.journey.depth:0))+"</b> · "+escapeHtml((G.journey&&G.journey.meta?G.journey.meta.name:""))+" · Fuel <b>"+Math.ceil(p.fuel||0)+"/"+(p.maxFuel||100)+"</b>";
 }
 function upgradeDesc(key,lvl){
   const u=CFG.UPGRADES[key];
@@ -4862,6 +5853,8 @@ function startProfile(pr, chassisId){
   G.sectors=new Map();
   G.npcs=[];G.bullets=[];G.pickups=[];G.parts=[];G.beams=[];G.floaters=[];
   G.stations=[];G.asteroids=[];G.ruins=[];G.pois=[];G.warns=[];
+  G.journey={ depth:0, meta:null, log:[], jumping:false };
+  G.jumpFlash=0; G.edgeNear=-1;
   G.feed=[];G.hints=[];G.hintsDone={};G.discovered=new Set(pr.discovered||[]);
   G.kills=0;G.mined=0;G.earned=0;G.stats={discoveries:0};
   G.waypoint=null;G.scanT=0;G.profile=pr;
@@ -4875,8 +5868,16 @@ function startProfile(pr, chassisId){
   G.launched=true;G.paused=false;
   ensureSectors();
   addFeed("🚀 Welcome to "+prName()+" — universe #"+G.universeSeed,"#6ff7e6");
+  try{
+    const jm=journeyMeta();
+    addFeed("✦ "+jm.name+" — "+jm.briefTitle,"#6ff7e6");
+    addFeed("❝ "+jm.brief+" ❞","#9fb8d8");
+    refreshJourneyBanner(true);
+  }catch(e){}
   hint("move","WASD thrust • Mouse aim • LMB fire • RMB/F mine • SHIFT boost");
+  setTimeout(()=>hint("fuel","⛽ Thrust burns fuel — refuel at stations, loot fuel cells, refine Carbon"),2500);
   setTimeout(()=>hint("mine","Hold RMB on an asteroid to mine it"),6000);
+  setTimeout(()=>hint("jump","Cross the glowing sector edge to JUMP to the next sector (needs 15 fuel)"),9000);
   setTimeout(()=>hint("scan","Press T to scan for hidden discoveries, G for the galaxy map"),12000);
 }
 function prName(){ return G.profile?G.profile.name:"Pilot"; }
@@ -4921,16 +5922,16 @@ function renderMap(){
   const GLYPH={haven:"H",frontier:"·",contested:"⚔",industrial:"⚙",abandoned:"✚",research:"⬣",pirate:"☠",storm:"◉",alien_nest:"❋",deep:"…"};
   for(let ix=0;ix<range;ix++)for(let iy=0;iy<range;iy++){
     const gx=cx0+ix, gy=cy0+iy;
-    const key=gx+","+gy;
+    const key=discKey(gx,gy);
     const known=G.discovered.has(key);
     let adj=false;
-    if(!known){ adj=G.discovered.has((gx+1)+","+gy)||G.discovered.has((gx-1)+","+gy)||G.discovered.has(gx+","+(gy+1))||G.discovered.has(gx+","+(gy-1)); }
+    if(!known){ adj=G.discovered.has(discKey(gx+1,gy))||G.discovered.has(discKey(gx-1,gy))||G.discovered.has(discKey(gx,gy+1))||G.discovered.has(discKey(gx,gy-1)); }
     const x=ox+(gx-cx0)*cell, y=oy+(gy-cy0)*cell;
     if(!known&&!adj){ g.fillStyle="rgba(10,14,24,0.9)"; g.fillRect(x+1,y+1,cell-2,cell-2); continue; }
     let bg="rgba(20,26,40,0.9)", fg="#667", label="?";
     if(known){
       try{
-        const c=GAL.genCell(gx,gy,G.universeSeed);
+        const c=GAL.genCell(gx,gy,effSeed());
         const F=CFG.FACTIONS[c.faction]||CFG.FACTIONS.frontier||{color:"#39d5c0"};
         bg=(F.dark||"#123") ; fg=F.glow||F.color||"#fff"; label=GLYPH[c.type]||"·";
         g.fillStyle=bg; g.fillRect(x+1,y+1,cell-2,cell-2);
@@ -4967,8 +5968,15 @@ function renderMap(){
     g.strokeStyle="#fff";g.stroke();
   }
   // legend
+  try{
+    const jm=journeyMeta();
+    document.getElementById("mapLegend").innerHTML=
+      "<b>"+escapeHtml(jm.name)+"</b> · "+escapeHtml((JOURNEY.THEME_INFO[jm.theme]||{}).label||jm.theme)+" · threat \u2620"+jm.danger+" · jump "+(jm.index+1)+" — edge of this map jumps forward<br>"+
+      "<span style='color:#39d5c0'>■</span> explored &nbsp; <span style='color:#667'>■</span> rumored &nbsp; <span style='color:#ffd76a'>◇</span> waypoint &nbsp; click a cell to set waypoint";
+  }catch(e){
   document.getElementById("mapLegend").innerHTML=
     "<span style='color:#39d5c0'>■</span> explored &nbsp; <span style='color:#667'>■</span> rumored &nbsp; <span style='color:#ffd76a'>◇</span> waypoint &nbsp; click a cell to set waypoint";
+  }
   cv._ox=ox; cv._oy=oy; cv._cell=cell; cv._cx0=cx0; cv._cy0=cy0;
 }
 function mapClick(e){
@@ -4977,13 +5985,94 @@ function mapClick(e){
   const mx=(e.clientX-r.left)*(cv.width/r.width), my=(e.clientY-r.top)*(cv.height/r.height);
   const gx=cv._cx0+Math.floor((mx-cv._ox)/cv._cell), gy=cv._cy0+Math.floor((my-cv._oy)/cv._cell);
   if(typeof GAL==="undefined")return;
-  const key=gx+","+gy;
+  const key=discKey(gx,gy);
   if(!G.discovered.has(key)){ toast("Unexplored space — fly there first"); return; }
   G.waypoint={x:gx*GAL.CELL_PX+GAL.CELL_PX/2, y:gy*GAL.CELL_PX+GAL.CELL_PX/2};
   toast("Waypoint set: cell ["+gx+", "+gy+"]");
   SFX.ui(); renderMap();
 }
 
+/* ============================== JOURNEY LOG (J) ============================== */
+function toggleJourney(force){
+  const el=document.getElementById("journeyOverlay");
+  if(!el)return;
+  if(force===true){ el.hidden=true; G.paused=G.player.docked; return; }
+  el.hidden=!el.hidden;
+  if(!el.hidden){ renderJourney(); SFX.ui(); }
+  if(!document.getElementById("dockUI").hidden)return;
+  G.paused=!el.hidden;
+}
+function renderJourney(){
+  const b=document.getElementById("journeyBody");
+  if(!b)return;
+  const jm=journeyMeta();
+  let h='<div class="shopRow"><div><b>'+escapeHtml(jm.name)+'</b> <span class="dim">'+escapeHtml(jm.briefTitle)+' \u00B7 threat \u2620'+jm.danger+'</span></div><span class="dim">Sector '+jm.index+'</span></div>';
+  h+='<div class="lore">'+escapeHtml(jm.brief)+'<br><b style="color:#ffd76a">Objective: '+escapeHtml(jm.objective)+'</b></div>';
+  h+='<div class="dim">Fuel '+Math.ceil(G.player.fuel||0)+'/'+(G.player.maxFuel||100)+' \u00B7 jump costs 15 \u00B7 edge of the map jumps to Sector '+String(jm.index+1).padStart(2,"0")+'</div>';
+  h+='<h3 class="dockH">TRAVELLED SECTORS</h3>';
+  const log=(G.journey.log||[]).slice().reverse();
+  if(!log.length)h+='<div class="dim">No history yet.</div>';
+  for(const e of log){
+    const F=CFG.FACTIONS[e.faction]?CFG.FACTIONS[e.faction].name:e.faction;
+    h+='<div class="shopRow"><div><b>Sector '+String(e.depth).padStart(2,"0")+' \u2014 '+escapeHtml(String(e.name||"").replace(/^Sector \d+ \u2014 /,""))+'</b> <span class="dim">'+escapeHtml((JOURNEY.THEME_INFO[e.theme]||{}).label||e.theme)+' \u00B7 '+escapeHtml(F)+' \u00B7 \u2620'+e.danger+'</span></div></div>';
+  }
+  b.innerHTML=h;
+}
+/* ============================== UPDATE LOG (title) ============================== */
+const CHANGELOG=[
+  { title:"Ship interior & onboard systems", bullets:[
+    "Walkable ship interior (X or 🚶 rail button): top-down deck with Bridge, Reactor, Life Support, Fuel Bay, Cargo and Airlock — walk with WASD/arrows, work consoles with E, world time freezes aboard",
+    "Fuel console refuels only while docked (same station pricing) — dock, board, walk to the gauge, press E",
+    "Reactor console vents heat and reports power mode (Q cycles); O2 console tops up life support when docked; NAV briefs; cargo manifests",
+    "Heat sim: firing and boosting build heat, V vents (guns quiet briefly), overheat locks weapons and damages the hull",
+    "Reactor power modes: Balanced / Assault (+damage, hotter, weaker shields) / Aegis (fast shields, slower, softer hits) — P cycles anywhere",
+    "O2 life support: drains over ~8 minutes (1.5x when hull breached), free refill docked, empty tanks suffocate",
+    "Player chassis art pass: armor trim, glowing spine, per-hull fittings, chassis-tinted thruster exhaust",
+    "Rare Platinum (danger 4+) and Voidglass (danger 7+ seams / 6+ fields) asteroids; rare toxic clouds and gravity rifts lurk deep out",
+  ]},
+  { title:"Journey sectors", bullets:[
+    "Sector-edge JUMP travel: cross the glowing boundary to push forward into a fresh seeded map (costs 15 fuel)",
+    "Each leg spans hundreds of sectors (30x30) — only the 3x3 around you is live, the rest streams in as you fly",
+    "Sector 00 Haven Point safe start with briefing, then themed sectors: Void, Drift, Belt, Corp Haulway convoys, Contested, Warzone, Swarm Nest",
+    "Danger rating 1–10 with depth scaling, convoy column formations, journey log (J) with travelled-sectors history",
+    "Sector HUD banner, edge warnings, jump flash, hull-wear handling damage",
+  ]},
+  { title:"Fuel & ship management", bullets:[
+    "Thrust and boost burn fuel — empty tanks mean drifting; jump drive needs 15 fuel",
+    "Refuel docked, loot fuel cells from freighters and heavies, or auto-refine Carbon (slow without a Refinery module)",
+    "Fuel Tank equipment (+70 max fuel), rocket restocks, Hornet Pods ammo loot",
+  ]},
+  { title:"Persistent universe", bullets:[
+    "Every visited sector is snapshotted: asteroid positions/damage, live ships, stations, ruins, POIs",
+    "Mined-out rocks stay destroyed and kills stay dead when you return — cleared sectors stay cleared",
+    "Multi-pilot profiles with per-pilot universe seeds; autosave plus save-on-travel, save-on-quit, save-on-hide",
+    "Patrols regrow after 5 minutes away; bosses and named elites never respawn",
+  ]},
+  { title:"Maps, gallery & outfitting", bullets:[
+    "Galaxy map (G) with fog of war and click-to-set waypoint, minimap, apex threat arrows",
+    "Journey log (J), Ship Index gallery, offline-copy export, claim beacons (B), sensor scan (T)",
+    "Pilot specializations, faction reputation with faction-locked tech, prototype blueprints and weapon crafting",
+    "Inventory revamp: cargo-hold grid plus ship loadout diagram with weapon mounts and module bays",
+  ]},
+];
+function toggleLog(force){
+  const el=document.getElementById("logOverlay");
+  if(!el)return;
+  if(force===true){ el.hidden=true; return; }
+  el.hidden=!el.hidden;
+  if(!el.hidden){ renderLog(); SFX.ui(); }
+}
+function renderLog(){
+  const b=document.getElementById("logBody");
+  if(!b)return;
+  let h="";
+  for(const e of CHANGELOG){
+    h+='<h3 class="dockH">'+escapeHtml(e.title)+'</h3><ul class="logList">';
+    for(const bl of e.bullets)h+='<li>'+escapeHtml(bl)+'</li>';
+    h+="</ul>";
+  }
+  b.innerHTML=h;
+}
 /* ============================== INVENTORY (I) ============================== */
 G.invTab=G.invTab||"Cargo";
 function quitToMenu(){
@@ -4992,8 +6081,9 @@ function quitToMenu(){
   G.npcs=[];G.bullets=[];G.pickups=[];G.parts=[];G.beams=[];G.floaters=[];G.warns=[];
   G.stations=[];G.asteroids=[];G.ruins=[];G.pois=[];
   G.launched=false;G.paused=false;G.profile=null;
+  G.interior=false;G.deck=null;G.avatar=null;G.nearConsole=null;
   G.player.docked=false;G.player.alive=true;
-  for(const id of ["dockUI","invOverlay","shipOverlay","mapOverlay","deathScreen","helpOverlay"])
+  for(const id of ["dockUI","invOverlay","shipOverlay","logOverlay","mapOverlay","deathScreen","helpOverlay","journeyOverlay"])
     document.getElementById(id).hidden=true;
   document.getElementById("hud").hidden=true;
   document.getElementById("title").hidden=false;
@@ -5012,39 +6102,63 @@ function toggleInv(force){
 function invTab(t){ G.invTab=t; renderInv(); SFX.ui(); }
 function renderInv(){
   const p=G.player;
-  for(const t of ["Cargo","Modules","Weapons","Ammo"])document.getElementById("invTab"+t).classList.toggle("sel",G.invTab===t);
+  if(!["Cargo","Modules"].includes(G.invTab))G.invTab="Cargo";
+  for(const t of ["Cargo","Modules"])document.getElementById("invTab"+t).classList.toggle("sel",G.invTab===t);
+  if(G.slotSel>=p.weapons.length)G.slotSel=0;
   const b=document.getElementById("invBody");
-  let h="";
+  const c=CFG.CHASSIS[p.cls];
+  let img="";
+  try{ img=SPR.getShip("player",p.cls).img.toDataURL(); }catch(e){}
+  let h='<div class="shopRow"><div><b>'+escapeHtml(c.name)+'</b> <span class="dim">'+escapeHtml(c.desc)+'</span></div>'+
+    '<span class="dim">⛁ '+Math.floor(p.credits)+' · ⚙ '+p.salvage+' · ☠ '+G.kills+'</span></div>';
   if(G.invTab==="Cargo"){
+    // cargo hold grid (minerals, salvage, fuel, ordnance, beacons)
     let total=0;
-    h+='<div class="shopRow"><div><b>⛁ Credits</b></div><span><b>'+Math.floor(p.credits)+"</b></span></div>";
-    h+='<div class="shopRow"><div><b>⚙ Salvage</b> <span class="dim">sells ⛁12 each at stations</span></div><span><b>'+p.salvage+"</b></span></div>";
-    for(const k in p.minerals){
-      const m=CFG.MINERALS[k], v=p.minerals[k]*m.price; total+=v;
-      h+='<div class="shopRow"><div><b style="color:'+m.color+'">'+m.name+'</b> <span class="dim">⛁'+m.price+' each</span></div><span>×<b>'+p.minerals[k]+"</b></span></div>";
-    }
+    for(const k in p.minerals)total+=p.minerals[k]*CFG.MINERALS[k].price;
     total+=p.salvage*12;
-    h+='<div class="shopRow"><div><b>📦 Claim Beacons</b> <span class="dim">deploy with B</span></div><span><b>'+(p.beacons||0)+"</b></span></div>";
-    h+='<div class="shopRow"><div><b>Cargo value</b> <span class="dim">minerals + salvage (sell with E at stations)</span></div><span><b>⛁'+total+"</b></span></div>";
-    h+='<div class="dim" style="margin-top:6px">Blueprints: '+((p.blueprints&&p.blueprints.length?p.blueprints.map(x=>CFG.BLUEPRINTS[x]?CFG.BLUEPRINTS[x].name:x).join(", "):"none")+"</div>");
-  } else if(G.invTab==="Modules"){
-    const cap=equipCapacity();
-    h+='<div class="dim">Equipment bay: '+p.equipLoad.length+"/"+cap+" slots · sensor "+Math.round(sensorRange())+'m — buy more at stations</div><div class="shopRows">';
-    const owned=Object.keys(p.equipOwned||{}).filter(id=>(p.equipOwned[id]||0)>0&&id!=="beacon"&&CFG.EQUIP[id]);
-    if(!owned.length)h+='<div class="dim">No modules owned — buy equipment at stations (Ship tab).</div>';
-    for(const id of owned){
-      const eq=CFG.EQUIP[id], on=p.equipLoad.includes(id);
-      h+='<div class="shopRow"><div><b>'+escapeHtml(eq.name)+"</b> <span class='dim'>"+escapeHtml(eq.desc)+" ×"+p.equipOwned[id]+"</span></div>"+
-        (on?'<button class="buyBtn" data-invuneq="'+id+'">Unequip</button>':'<button class="buyBtn" data-inveq="'+id+'">Equip</button>')+"</div>";
+    h+='<h3 class="dockH">CARGO HOLD</h3><div class="invGrid">';
+    const cell=(icon,name,count,sub,color)=>'<div class="invCell"><div class="invIcon">'+icon+'</div><b>'+name+'</b><br><span style="font-size:16px;color:'+(color||"#dceaff")+'"><b>'+count+'</b></span><br><span class="dim">'+sub+'</span></div>';
+    h+=cell("⛁","Credits",Math.floor(p.credits),"spend at stations","#ffd76a");
+    h+=cell("⚙","Salvage",p.salvage,"sells ⛁12 each","#c9a2ff");
+    for(const k in p.minerals){
+      const m=CFG.MINERALS[k];
+      h+=cell("◆",m.name,p.minerals[k],"⛁"+m.price+" each",m.color);
     }
+    h+=cell("⛽","Fuel",Math.ceil(p.fuel||0)+"/"+(p.maxFuel||100),"jump needs 15","#7ae2ff");
+    h+=cell("🚀","Rockets",(p.ammo.rockets|0),"Hornet Pods ammo","#ff6a5e");
+    h+=cell("📦","Beacons",(p.beacons||0),"deploy with B","#7ae2ff");
     h+="</div>";
-  } else if(G.invTab==="Weapons"){
-    h+='<div class="dim">Select a slot, then mount any weapon you own. New weapons are bought at stations (Outfit tab).</div><div class="slots">';
+    h+='<div class="shopRow"><div><b>Cargo value</b> <span class="dim">minerals + salvage (sell with E at stations)</span></div><span><b>⛁'+total+'</b></span></div>';
+    h+='<div class="dim" style="margin-top:6px">Blueprints: '+((p.blueprints&&p.blueprints.length?p.blueprints.map(x=>CFG.BLUEPRINTS[x]?CFG.BLUEPRINTS[x].name:x).join(", "):"none")+"</div>");
+    if(p.docked&&G.dockStation){
+      h+='<h3 class="dockH">ORDNANCE RESTOCK</h3>';
+      h+='<div class="shopRow"><div><b>Restock +12 rockets</b> <span class="dim">⛁180 at '+escapeHtml(G.dockStation.name)+"</span></div>"+
+        '<button class="buyBtn" data-invrockets="1">Buy ⛁180</button></div>';
+      h+='<div class="shopRow"><div><b>📦 Claim Beacon</b> <span class="dim">have '+(p.beacons||0)+", deploy with B</span></div>"+
+        '<button class="buyBtn" data-invbeacon="1">Buy ⛁'+CFG.EQUIP.beacon.price+"</button></div>";
+    }
+    h+='<div class="dim" style="margin-top:6px">All non-rocket weapons are energy-fed and never run dry. Gunned-down gunships, cruisers and capitals often drop rocket salvage — fly over it to collect.</div>';
+  } else {
+    // modules tab: chassis loadout diagram (weapons merged in) + owned lists
+    const cap=equipCapacity();
+    h+='<h3 class="dockH">SHIP LOADOUT — '+escapeHtml(c.name).toUpperCase()+'</h3>';
+    h+='<div class="loadout">';
+    h+='<div class="slotCol"><div class="dim">WEAPON MOUNTS <span class="arw">➜</span></div>';
     for(let s=0;s<p.weapons.length;s++){
       const w=CFG.WEAPONS[p.weapons[s]];
-      h+='<button class="slotBtn'+(G.slotSel===s?" sel":"")+'" data-invslot="'+s+'">Slot '+(s+1)+": "+(w?w.name:p.weapons[s])+"</button>";
+      h+='<button class="modSlot'+(G.slotSel===s?" sel":"")+'" data-invslot="'+s+'"><span class="arw">🔫 ➜</span> Slot '+(s+1)+": "+escapeHtml(w?w.name:p.weapons[s])+"</button>";
     }
-    h+="</div><div class='shopRows'>";
+    h+='<div class="dim">Select a mount, then pick a weapon below.</div></div>';
+    h+='<div class="loadShip"><img src="'+img+'" alt="'+escapeHtml(c.name)+'"><div><b>'+escapeHtml(c.name)+'</b></div><div class="dim">'+p.weapons.length+' mounts · '+cap+' module bays</div></div>';
+    h+='<div class="slotCol"><div class="dim"><span class="arw">⬅</span> MODULE BAYS</div>';
+    for(let s=0;s<cap;s++){
+      const id=p.equipLoad[s];
+      if(id&&CFG.EQUIP[id])h+='<div class="modSlot sel"><span class="arw">⬅</span> '+escapeHtml(CFG.EQUIP[id].name)+'</div>';
+      else h+='<div class="modSlot future"><span class="arw">⬅</span> ◇ future module bay '+(s+1)+'</div>';
+    }
+    h+='<div class="dim">Dashed bays are future module space — bigger chassis and Engineering 5 add more.</div></div>';
+    h+='</div>';
+    h+='<h3 class="dockH">WEAPONS — mount into slot '+(G.slotSel+1)+'</h3><div class="shopRows">';
     const have={};
     for(const id of p.weapons)have[id]=true;
     for(const id in have){
@@ -5055,18 +6169,16 @@ function renderInv(){
       h+='<div class="shopRow"><div><b>'+escapeHtml(w.name)+"</b> <span class='dim'>"+escapeHtml(w.desc||"")+extra+"</span></div>"+
         (cur?'<span class="dim">in slot '+(G.slotSel+1)+"</span>":'<button class="buyBtn" data-invmount="'+id+'">Mount in slot '+(G.slotSel+1)+"</button>")+"</div>";
     }
-    h+="</div>";
-  } else { // Ammo & Ordnance
-    h+='<div class="shopRow"><div><b>🚀 Rockets</b> <span class="dim">Hornet Pods ammo — 1 per volley. Loot from kills or restock below.</span></div><span><b>'+(p.ammo.rockets|0)+"</b></span></div>";
-    if(p.docked&&G.dockStation){
-      h+='<div class="shopRow"><div><b>Restock +12 rockets</b> <span class="dim">⛁180 at '+escapeHtml(G.dockStation.name)+"</span></div>"+
-        '<button class="buyBtn" data-invrockets="1">Buy ⛁180</button></div>';
-      h+='<div class="shopRow"><div><b>📦 Claim Beacon</b> <span class="dim">have '+(p.beacons||0)+", deploy with B</span></div>"+
-        '<button class="buyBtn" data-invbeacon="1">Buy ⛁'+CFG.EQUIP.beacon.price+"</button></div>";
-    } else {
-      h+='<div class="dim">Dock at a station (E) to buy rockets and beacons.</div>';
+    h+='</div><div class="dim">New weapons are bought and mounted at stations (Outfit tab).</div>';
+    h+='<h3 class="dockH">MODULES — equipment bay '+p.equipLoad.length+"/"+cap+" slots · sensor "+Math.round(sensorRange())+'m</h3><div class="shopRows">';
+    const owned=Object.keys(p.equipOwned||{}).filter(id=>(p.equipOwned[id]||0)>0&&id!=="beacon"&&CFG.EQUIP[id]);
+    if(!owned.length)h+='<div class="dim">No modules owned — buy equipment at stations (Ship tab).</div>';
+    for(const id of owned){
+      const eq=CFG.EQUIP[id], on=p.equipLoad.includes(id);
+      h+='<div class="shopRow"><div><b>'+escapeHtml(eq.name)+"</b> <span class='dim'>"+escapeHtml(eq.desc)+" ×"+p.equipOwned[id]+"</span></div>"+
+        (on?'<button class="buyBtn" data-invuneq="'+id+'">Unequip</button>':'<button class="buyBtn" data-inveq="'+id+'">Equip</button>')+"</div>";
     }
-    h+='<div class="dim" style="margin-top:6px">All other weapons are energy-fed and never run dry. Gunned-down gunships, cruisers and capitals often drop rocket salvage — fly over it to collect.</div>';
+    h+='</div>';
   }
   b.innerHTML=h;
   b.querySelectorAll("[data-inveq]").forEach(x=>x.onclick=()=>{
@@ -5092,6 +6204,275 @@ function renderInv(){
     if(p.credits<eq.price){toast("Not enough credits");return;}
     p.credits-=eq.price; p.beacons=(p.beacons||0)+1; SFX.ui(); renderInv();
   });
+}
+
+/* ============================== SHIP INTERIOR ============================== */
+// Top-down deck view: walk with WASD/arrows, work consoles with E.
+// World time freezes while aboard. The fuel console only flows when docked.
+function interiorDeck(){
+  // Cutaway top-down view: nose (+Y up = forward) at top, engines at stern.
+  // The walkable deck is clipped to `hull`; bulkhead `wall` blocks form
+  // room dividers with door gaps onto the central spine corridor (x 264-296).
+  return {
+    w:560, h:380,
+    hull:[[280,4],[332,26],[384,68],[416,130],[430,190],[424,250],[404,310],[384,368],[176,368],[156,310],[136,250],[130,190],[144,130],[176,68],[228,26]],
+    rooms:[
+      {x:226,y:30,w:108,h:66,name:"BRIDGE",lx:232,ly:92},
+      {x:146,y:130,w:108,h:96,name:"REACTOR"},
+      {x:306,y:130,w:108,h:96,name:"LIFE SUPPORT"},
+      {x:160,y:238,w:92,h:72,name:"FUEL BAY",lx:206,ly:262},
+      {x:308,y:238,w:92,h:72,name:"CARGO",lx:352,ly:253},
+      {x:246,y:316,w:68,h:44,name:"AIRLOCK",lx:-1,ly:-1},
+    ],
+    blocks:[ // fittings + bulkheads (kind drives cutaway art)
+      {x:172,y:152,w:52,h:52,kind:"core"},
+      {x:336,y:152,w:52,h:40,kind:"scrubber"},
+      {x:164,y:244,w:40,h:30,kind:"tank"},{x:164,y:278,w:40,h:30,kind:"tank"},
+      {x:312,y:248,w:42,h:38,kind:"crate"},{x:360,y:266,w:36,h:38,kind:"crate"},
+      {x:258,y:124,w:6,h:30,kind:"wall"},{x:258,y:190,w:6,h:32,kind:"wall"},{x:258,y:246,w:6,h:32,kind:"wall"},
+      {x:296,y:124,w:6,h:30,kind:"wall"},{x:296,y:190,w:6,h:32,kind:"wall"},{x:296,y:246,w:6,h:32,kind:"wall"},
+      {x:152,y:118,w:106,h:6,kind:"wall"},{x:302,y:118,w:106,h:6,kind:"wall"},
+      {x:226,y:100,w:38,h:6,kind:"wall"},{x:296,y:100,w:38,h:6,kind:"wall"},
+    ],
+    consoles:[
+      {id:"nav",label:"NAV",x:280,y:62,hint:"sector data"},
+      {id:"reactor",label:"REACTOR",x:198,y:216,hint:"E vent · Q power"},
+      {id:"o2",label:"O2",x:362,y:206,hint:"life support"},
+      {id:"fuel",label:"FUEL",x:232,y:290,hint:"refuel (docked)"},
+      {id:"cargo",label:"CARGO",x:333,y:300,hint:"manifest"},
+      {id:"exit",label:"AIRLOCK",x:280,y:342,hint:"E disembark"},
+    ],
+  };
+}
+function deckInside(D,x,y){
+  const p=D.hull; let inside=false;
+  for(let i=0,j=p.length-1;i<p.length;j=i++){
+    const xi=p[i][0],yi=p[i][1],xj=p[j][0],yj=p[j][1];
+    if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))inside=!inside;
+  }
+  return inside;
+}
+function deckPosOk(D,x,y){
+  if(x<4||y<4||x>D.w-4||y>D.h-4)return false;
+  // erode the hull by the avatar's body radius so the suit never clips the shell
+  if(!deckInside(D,x,y)||!deckInside(D,x-8,y)||!deckInside(D,x+8,y)||!deckInside(D,x,y-8)||!deckInside(D,x,y+8))return false;
+  for(const b of D.blocks){
+    const cx=Math.max(b.x,Math.min(x,b.x+b.w)), cy=Math.max(b.y,Math.min(y,b.y+b.h));
+    const dx=x-cx, dy=y-cy;
+    if(dx*dx+dy*dy<11*11)return false;
+  }
+  return true;
+}
+function toggleInterior(force){
+  if(!G.launched||!G.player.alive)return;
+  if(force===true&&!G.interior)return;
+  if(G.interior){
+    G.interior=false; G.deck=null; G.avatar=null; G.nearConsole=null;
+    if(G.player.docked){ document.getElementById("dockUI").hidden=false; refreshDock(); G.paused=true; }
+    else G.paused=false;
+    SFX.ui();
+    return;
+  }
+  document.getElementById("dockUI").hidden=true;
+  G.interior=true; G.deck=interiorDeck();
+  G.avatar={x:280,y:348,dx:0,dy:-1};
+  G.nearConsole=null;
+  G.paused=true;
+  SFX.ui();
+  toast("🚶 Aboard ship — WASD/arrows to walk, E to use consoles, X to disembark");
+  hint("interior","Work the FUEL console while docked to refuel — the reactor console vents heat and sets power");
+}
+function interiorInteract(){
+  const p=G.player, c=G.nearConsole;
+  if(!c){ toast("No console in reach — walk to a glowing console"); return; }
+  if(c.id==="nav"){
+    try{
+      const jm=journeyMeta();
+      addFeed("🧭 "+jm.name+" — "+jm.briefTitle+" · threat ☠"+jm.danger,"#9fe8ff");
+      toast("🧭 "+jm.name+" · Objective: "+jm.objective, 4200);
+    }catch(e){ toast("🧭 Nav systems nominal"); }
+  }
+  else if(c.id==="reactor"){ ventHeat(true); toast("🔋 Power: "+p.powerMode.toUpperCase()+" (Q to cycle)"); }
+  else if(c.id==="fuel"){
+    if(p.docked&&G.dockStation)doRefuel();
+    else toast("⛽ Fuel coupling dry — dock at a station, then work this console");
+  }
+  else if(c.id==="o2"){
+    if(p.docked){ p.o2=100; toast("🫁 Life support reserves topped up"); SFX.dock(); }
+    else toast("🫁 O2 at "+Math.round(p.o2||0)+"% — dock to replenish (free)");
+  }
+  else if(c.id==="cargo"){
+    const parts=[];
+    for(const k in p.minerals)if(p.minerals[k]>0)parts.push(CFG.MINERALS[k].name+" ×"+p.minerals[k]);
+    toast("📦 Cargo: ⛁"+Math.floor(p.credits)+" · ⚙"+p.salvage+" · 🚀"+(p.ammo.rockets|0)+(parts.length?" · "+parts.join(", "):" (empty holds)"), 4200);
+  }
+  else if(c.id==="exit"){ toggleInterior(); }
+}
+function updateInterior(dt){
+  const D=G.deck;
+  if(!D||!G.avatar)return;
+  const covered=["dockUI","invOverlay","shipOverlay","logOverlay","mapOverlay","helpOverlay","journeyOverlay","deathScreen"].some(id=>{const el=document.getElementById(id);return el&&!el.hidden;});
+  if(!covered){
+    let ix=0,iy=0;
+    if(G.keys.KeyW||G.keys.ArrowUp)iy-=1;
+    if(G.keys.KeyS||G.keys.ArrowDown)iy+=1;
+    if(G.keys.KeyA||G.keys.ArrowLeft)ix-=1;
+    if(G.keys.KeyD||G.keys.ArrowRight)ix+=1;
+    const l=Math.hypot(ix,iy);
+    if(l>0){
+      const sp=150;
+      G.avatar.dx=ix/l; G.avatar.dy=iy/l;
+      const ox=G.avatar.x, oy=G.avatar.y;
+      const nx=ox+ix/l*sp*dt, ny=oy+iy/l*sp*dt;
+      if(deckPosOk(D,nx,ny)){ G.avatar.x=nx; G.avatar.y=ny; }
+      else if(deckPosOk(D,nx,oy)){ G.avatar.x=nx; }
+      else if(deckPosOk(D,ox,ny)){ G.avatar.y=ny; }
+      // else: hull wall or bulkhead — hold position (axis fallback above gives wall sliding)
+    }
+  }
+  let best=null,bd=50*50;
+  for(const c of D.consoles){ const d=U.dist2(G.avatar.x,G.avatar.y,c.x,c.y); if(d<bd){bd=d;best=c;} }
+  G.nearConsole=best;
+}
+function roundRectPath(ctx,x,y,w,h,r){
+  ctx.beginPath(); ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+function renderInterior(ctx,W,H){
+  const p=G.player, D=G.deck;
+  if(!D)return;
+  ctx.fillStyle="#04060c";ctx.fillRect(0,0,W,H);
+  const s=Math.min(2,(W-40)/640,(H-120)/400);
+  ctx.save();
+  ctx.translate(W/2,H/2+24); ctx.scale(s,s); ctx.translate(-280,-190);
+  // ---- cutaway hull: deck floor clipped to the ship silhouette ----
+  const hullPath=()=>{ ctx.beginPath(); D.hull.forEach((pt,i)=>{ if(i)ctx.lineTo(pt[0],pt[1]); else ctx.moveTo(pt[0],pt[1]); }); ctx.closePath(); };
+  ctx.save(); hullPath(); ctx.fillStyle="#0b1522"; ctx.fill(); ctx.clip();
+  // deck plating seams
+  ctx.strokeStyle="rgba(122,180,220,0.09)"; ctx.lineWidth=1;
+  ctx.beginPath();
+  for(let gx=14;gx<560;gx+=28){ ctx.moveTo(gx,0); ctx.lineTo(gx,380); }
+  for(let gy=14;gy<380;gy+=28){ ctx.moveTo(0,gy); ctx.lineTo(560,gy); }
+  ctx.stroke();
+  // spine walkway carpet
+  ctx.fillStyle="rgba(111,247,230,0.055)"; ctx.fillRect(264,100,32,268);
+  ctx.fillStyle="rgba(111,247,230,0.10)";
+  for(let gy=112;gy<366;gy+=24)ctx.fillRect(278,gy,4,10);
+  // room zone tints (clipped to hull so aft corners never poke out)
+  const TINT={BRIDGE:"rgba(122,226,255,0.07)",REACTOR:"rgba(255,170,60,0.08)","LIFE SUPPORT":"rgba(125,219,106,0.07)","FUEL BAY":"rgba(255,170,60,0.06)",CARGO:"rgba(159,184,216,0.06)",AIRLOCK:"rgba(111,247,230,0.07)"};
+  for(const r of D.rooms){ ctx.fillStyle=TINT[r.name]||"rgba(20,32,48,0.5)"; ctx.fillRect(r.x,r.y,r.w,r.h); }
+  ctx.restore();
+  // armor shell: dark plate + glowing cut edge
+  hullPath(); ctx.lineWidth=8; ctx.strokeStyle="#222b36"; ctx.stroke();
+  hullPath(); ctx.lineWidth=2; ctx.strokeStyle="rgba(111,247,230,0.6)"; ctx.stroke();
+  // bridge canopy at the nose
+  ctx.save();
+  ctx.fillStyle="#0c2b30"; ctx.beginPath(); ctx.ellipse(280,32,26,13,0,0,7); ctx.fill();
+  ctx.strokeStyle="rgba(122,226,255,0.9)"; ctx.lineWidth=2; ctx.stroke();
+  ctx.fillStyle="rgba(122,226,255,0.25)"; ctx.beginPath(); ctx.ellipse(280,32,18,8,0,0,7); ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,0.85)"; ctx.beginPath(); ctx.ellipse(272,28,4,2,-0.4,0,7); ctx.fill();
+  ctx.restore();
+  // engine nozzles + exhaust flicker at the stern
+  for(const ex of [222,338]){
+    const fl=0.6+Math.random()*0.4;
+    const gr=ctx.createLinearGradient(0,368,0,368+34*fl);
+    gr.addColorStop(0,"rgba(255,170,60,0.9)"); gr.addColorStop(1,"rgba(255,90,40,0)");
+    ctx.fillStyle=gr; ctx.fillRect(ex-22,368,44,34*fl);
+    ctx.fillStyle="#1c242e"; ctx.fillRect(ex-26,360,52,10);
+    ctx.strokeStyle="rgba(255,170,60,0.8)"; ctx.lineWidth=1.5; ctx.strokeRect(ex-26,360.5,52,9);
+  }
+  // room labels (per-room tuned spots; AIRLOCK's own console pill names it)
+  for(const r of D.rooms){
+    if(r.lx<0)continue;
+    ctx.fillStyle="rgba(159,184,216,0.7)"; ctx.font="10px system-ui,sans-serif"; ctx.textAlign="left";
+    ctx.fillText(r.name,r.lx!==undefined?r.lx:r.x+6,r.ly!==undefined?r.ly:r.y+15);
+  }
+  // fittings: reactor core, fuel tanks (live level), scrubber, crates, bulkheads
+  for(const b of D.blocks){
+    if(b.kind==="wall"){
+      ctx.fillStyle="#2c3846"; ctx.fillRect(b.x,b.y,b.w,b.h);
+      ctx.fillStyle="rgba(255,255,255,0.12)"; ctx.fillRect(b.x,b.y,b.w,1.5);
+    } else if(b.kind==="core"){
+      ctx.fillStyle="#1c2836"; ctx.fillRect(b.x,b.y,b.w,b.h);
+      ctx.strokeStyle="rgba(255,170,60,0.6)"; ctx.lineWidth=1;
+      ctx.setLineDash([4,3]); ctx.strokeRect(b.x+0.5,b.y+0.5,b.w-1,b.h-1); ctx.setLineDash([]);
+      const cx=b.x+b.w/2, cy=b.y+b.h/2, pr2=10+Math.sin((G.time||0)*4)*2;
+      const gg=ctx.createRadialGradient(cx,cy,2,cx,cy,pr2+8);
+      gg.addColorStop(0,"rgba(255,200,90,0.95)"); gg.addColorStop(1,"rgba(255,120,40,0)");
+      ctx.fillStyle=gg; ctx.beginPath(); ctx.arc(cx,cy,pr2+8,0,7); ctx.fill();
+      ctx.fillStyle="#ffd27a"; ctx.beginPath(); ctx.arc(cx,cy,5,0,7); ctx.fill();
+    } else if(b.kind==="tank"){
+      const lvl=Math.max(0,Math.min(1,(p.fuel||0)/(p.maxFuel||100)));
+      ctx.fillStyle="#1c2836";
+      roundRectPath(ctx,b.x,b.y,b.w,b.h,8); ctx.fill();
+      const ih=(b.h-10)*lvl;
+      if(ih>1){ ctx.fillStyle="rgba(125,219,106,0.75)"; roundRectPath(ctx,b.x+5,b.y+b.h-5-ih,b.w-10,ih,4); ctx.fill(); }
+      ctx.strokeStyle="rgba(125,219,106,0.7)"; ctx.lineWidth=1.5;
+      roundRectPath(ctx,b.x+0.5,b.y+0.5,b.w-1,b.h-1,8); ctx.stroke();
+    } else if(b.kind==="scrubber"){
+      ctx.fillStyle="#1c2836"; ctx.fillRect(b.x,b.y,b.w,b.h);
+      ctx.strokeStyle="rgba(125,219,106,0.6)"; ctx.lineWidth=1;
+      ctx.setLineDash([4,3]); ctx.strokeRect(b.x+0.5,b.y+0.5,b.w-1,b.h-1); ctx.setLineDash([]);
+      const cx=b.x+b.w/2, cy=b.y+b.h/2;
+      ctx.strokeStyle="rgba(125,219,106,0.9)"; ctx.lineWidth=2;
+      for(let k=0;k<3;k++){ const a=(G.time||0)*1.5+k*2.094;
+        ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(a)*11,cy+Math.sin(a)*11); ctx.stroke(); }
+      ctx.fillStyle="#7ddb6a"; ctx.beginPath(); ctx.arc(cx,cy,3,0,7); ctx.fill();
+    } else { // crate
+      ctx.fillStyle="#3a3227"; ctx.fillRect(b.x,b.y,b.w,b.h);
+      ctx.strokeStyle="rgba(232,179,75,0.55)"; ctx.lineWidth=1.5; ctx.strokeRect(b.x+0.5,b.y+0.5,b.w-1,b.h-1);
+      ctx.strokeStyle="rgba(0,0,0,0.5)"; ctx.lineWidth=1;
+      ctx.beginPath(); ctx.moveTo(b.x,b.y); ctx.lineTo(b.x+b.w,b.y+b.h);
+      ctx.moveTo(b.x+b.w,b.y); ctx.lineTo(b.x,b.y+b.h); ctx.stroke();
+    }
+  }
+  // consoles
+  for(const c of D.consoles){
+    const near=G.nearConsole===c;
+    ctx.save();
+    if(near){ ctx.shadowColor="#6ff7e6"; ctx.shadowBlur=12; }
+    ctx.fillStyle=near?"#0e5f56":"#123a4a";
+    ctx.strokeStyle="#6ff7e6"; ctx.lineWidth=near?2:1;
+    roundRectPath(ctx,c.x-27,c.y-13,54,26,5); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle="#bdf7ec"; ctx.font="bold 10px system-ui,sans-serif"; ctx.textAlign="center";
+    ctx.fillText(c.label,c.x,c.y+3.5);
+    ctx.fillStyle="rgba(159,184,216,0.75)"; ctx.font="10px system-ui,sans-serif";
+    // declutter: only the console in reach shows its hint line
+    if(near)ctx.fillText(c.hint,c.x,c.y+26);
+  }
+  // avatar (spacesuit)
+  const a=G.avatar;
+  ctx.save(); ctx.translate(a.x,a.y);
+  ctx.fillStyle="rgba(0,0,0,0.4)"; ctx.beginPath(); ctx.ellipse(2,4,9,4,0,0,7); ctx.fill();
+  ctx.fillStyle="#dfe9f5"; ctx.beginPath(); ctx.arc(0,0,10,0,7); ctx.fill();
+  ctx.lineWidth=2; ctx.strokeStyle="#39d5c0"; ctx.stroke();
+  ctx.fillStyle="#0a2233"; ctx.beginPath(); ctx.arc((a.dx||0)*4,(a.dy||0)*4-1,5,0,7); ctx.fill();
+  ctx.fillStyle="rgba(122,226,255,0.9)"; ctx.beginPath(); ctx.arc((a.dx||0)*4-1,(a.dy||0)*4-2,2,0,7); ctx.fill();
+  ctx.fillStyle="#e8b34b"; ctx.fillRect(-12,-4,4,8);
+  ctx.restore();
+  // interact prompt
+  if(G.nearConsole){
+    const c=G.nearConsole;
+    const txt="E — "+c.label+(c.id==="exit"?" (disembark)":c.id==="reactor"?" (vent · Q power)":c.id==="fuel"?(p.docked?" (refuel)":" (dock first)"):"");
+    ctx.font="bold 12px system-ui,sans-serif";
+    const tw=ctx.measureText(txt).width+20;
+    ctx.fillStyle="rgba(111,247,230,0.92)";
+    roundRectPath(ctx,c.x-tw/2,c.y-48,tw,22,6); ctx.fill();
+    ctx.fillStyle="#03110e"; ctx.textAlign="center";
+    ctx.fillText(txt,c.x,c.y-33);
+  }
+  ctx.restore();
+  // header + status (screen space)
+  const cn=CFG.CHASSIS[p.cls];
+  ctx.fillStyle="#6ff7e6"; ctx.font="bold 18px system-ui,sans-serif"; ctx.textAlign="center";
+  ctx.fillText("🛠 "+cn.name.toUpperCase()+" — SHIP INTERIOR", W/2, 34);
+  ctx.fillStyle="#9fb8d8"; ctx.font="12px system-ui,sans-serif";
+  const dockTxt=p.docked&&G.dockStation?("⚓ Docked: "+G.dockStation.name):"✦ In flight — time frozen";
+  ctx.fillText("WASD / arrows walk · E use console · Q reactor power · X disembark   ·   "+dockTxt, W/2, 54);
+  ctx.fillStyle="#dceaff"; ctx.font="bold 13px system-ui,sans-serif";
+  ctx.fillText("FUEL "+Math.ceil(p.fuel||0)+"/"+(p.maxFuel||100)+"   ·   HEAT "+Math.round(p.heat||0)+"%   ·   O2 "+Math.round(p.o2||0)+"%   ·   PWR "+(POWER_LABEL[p.powerMode]||"BAL"), W/2, 74);
 }
 
 /* ============================== SHIP INDEX (main-menu gallery) ============================== */
@@ -5143,7 +6524,7 @@ function renderShipIndex(){
 }
 
 /* ============================== OFFLINE COPY ============================== */
-const OFFLINE_FILES=["src/utils.js","src/config.js","src/sprites.js","src/audio.js","src/world.js","src/galaxy.js","src/profile.js","src/game.js"];
+const OFFLINE_FILES=["src/utils.js","src/config.js","src/sprites.js","src/audio.js","src/world.js","src/galaxy.js","src/sectors.js","src/profile.js","src/game.js"];
 async function downloadOffline(){
   try{
     toast("Packing offline copy…");
@@ -5158,7 +6539,7 @@ async function downloadOffline(){
     bodyClone.querySelectorAll("script").forEach(s=>s.remove());
     // reset to fresh-menu state (don't snapshot current play session UI)
     const showT=bodyClone.querySelector("#title"); if(showT)showT.hidden=false;
-    for(const id of ["hud","dockUI","invOverlay","shipOverlay","mapOverlay","deathScreen","helpOverlay"]){
+    for(const id of ["hud","dockUI","invOverlay","shipOverlay","logOverlay","mapOverlay","deathScreen","helpOverlay"]){
       const el=bodyClone.querySelector("#"+id); if(el)el.hidden=true;
     }
     let html="<!DOCTYPE html>\n<html>\n<head>\n<meta charset=\"utf-8\">\n"+
@@ -5198,8 +6579,11 @@ function loop(ts){
     if(G.frameEMA>0.028&&G.quality>0){G.quality=0;applyQuality();}
     else if(G.frameEMA<0.016&&G.quality<1){G.quality=1;applyQuality();}
   }
-  if(G.launched&&!G.paused)update(dt);
-  else {G.time+=dt*0.2;}
+  if(G.launched){
+    if(G.interior)updateInterior(dt);
+    else if(!G.paused)update(dt);
+    else {G.time+=dt*0.2;}
+  }
   // shake offsets
   G.cam.sx=(Math.random()-0.5)*G.cam.shake;G.cam.sy=(Math.random()-0.5)*G.cam.shake;
   render(ctx,WW,HH);
@@ -5224,17 +6608,22 @@ function boot(){
   document.getElementById("respawnBtn").onclick=()=>{respawn();};
   document.getElementById("shipIndexBtn").onclick=()=>toggleShips();
   document.getElementById("closeShips").onclick=()=>toggleShips(true);
+  document.getElementById("logBtn").onclick=()=>toggleLog();
+  document.getElementById("closeLog").onclick=()=>toggleLog(true);
   document.getElementById("offlineBtn").onclick=()=>downloadOffline();
   document.getElementById("closeInv").onclick=()=>toggleInv(true);
-  for(const t of ["Cargo","Modules","Weapons","Ammo"])document.getElementById("invTab"+t).onclick=()=>invTab(t);
+  for(const t of ["Cargo","Modules"])document.getElementById("invTab"+t).onclick=()=>invTab(t);
   document.getElementById("helpBtn").onclick=()=>toggleHelp();
   document.getElementById("closeHelp").onclick=()=>toggleHelp(true);
   document.getElementById("muteBtn").onclick=(e)=>{const m=SFX.toggleMute();e.target.textContent=m?"🔇":"🔊";};
   document.getElementById("menuBtn").onclick=()=>quitToMenu();
   document.getElementById("scanBtn").onclick=()=>fireScan();
   document.getElementById("invBtn").onclick=()=>toggleInv();
+  document.getElementById("interiorBtn").onclick=()=>toggleInterior();
   document.getElementById("mapBtn").onclick=()=>toggleMap();
   document.getElementById("closeMap").onclick=()=>toggleMap(true);
+  document.getElementById("journeyBtn").onclick=()=>toggleJourney();
+  document.getElementById("closeJourney").onclick=()=>toggleJourney(true);
   document.getElementById("galaxyCanvas").addEventListener("click",mapClick);
   for(const t of ["Outfit","Ship","Pilot"])document.getElementById("tab"+t).onclick=()=>{dockTab(t);refreshDock();};
   refreshProfiles();
@@ -5278,9 +6667,6 @@ window.GAME_API={launch,undock,save,recalcStats,get G(){return G;},
     get PROF(){ return (typeof PROF!=="undefined")?PROF:null; }}};
 
 })();
-
-
-
 
 </script>
 </body>

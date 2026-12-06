@@ -182,6 +182,53 @@ table.scores th{color:#ffe9a8; letter-spacing:1px; font-size:11px;}
   #hud{gap:8px; padding:8px;}
   .hudBox{min-width:76px; padding:4px 10px;}
 }
+/* ===== PHONE PLAY LAYOUT: rack + board on the first screen, compact, lite FX ===== */
+@media (max-width:760px){
+  /* order: rack, board, msg, controls — buttons scroll below the fold */
+  #gameMain{flex-direction:column; flex-wrap:nowrap; align-items:stretch;}
+  #side{display:contents;}
+  #rackPanel{order:0;}
+  #boardWrap{order:1;}
+  #msg{order:2;}
+  #lastWords{order:3;}
+  #controlsPanel{order:4;}
+  /* compact chrome so rack + board fit without scrolling */
+  #app{padding:8px 6px 8px;}
+  #hud{gap:6px; padding:6px 8px;}
+  .hudBox{min-width:0; padding:3px 8px;}
+  .hudBox .lbl{font-size:9px;}
+  .hudBox .val{font-size:16px;}
+  #targetBarWrap{min-width:120px; padding:4px 8px;}
+  #rackPanel{padding:8px;}
+  #rackPanel h4{font-size:11px; margin:0 0 6px;}
+  #rack{display:flex; gap:4px; justify-content:center; flex-wrap:nowrap; overflow:visible; min-height:0; padding:0;}
+  #rack .tile{flex:1 1 0; min-width:0; max-width:44px; width:auto; height:46px; font-size:19px; border-radius:7px; border-width:1px;
+    box-shadow:inset 0 1px 0 #ffffffbb, inset 0 -2px 0 #00000033, 0 2px 0 #5e3c08;}
+  #rack .tile .p{font-size:9px;}
+  #rack .tile.sel, #rack .tile.exSel{transform:translateY(-3px);}
+  #boardWrap{padding:6px;}
+  #board{gap:3px;}
+  #boardLegend{display:none;}
+  #msg{min-height:0; font-size:13px; padding:6px 8px;}
+  #lastWords{min-height:0;}
+  #controlsPanel{padding:8px;}
+  #controlsPanel .btnRow{margin-top:6px !important;}
+  #rivalPanel{padding:6px 8px; gap:8px;}
+  #rivalPanel img{width:40px; height:40px;}
+  #aiBubble{font-size:12px;}
+  /* lite FX on phones: kill fullscreen blending + infinite decorative animation */
+  #scanlines{mix-blend-mode:normal; opacity:.28;}
+  .overlay{backdrop-filter:none; -webkit-backdrop-filter:none; background:rgba(8,6,28,.88);}
+  #boardWrap{box-shadow:0 8px 20px #000a, inset 0 1px 0 #ffffff22;}
+  #marquee .bulbs i, .logoTile, .goldBadge, #insertCoin,
+  .cell.star, .cell.star::after, .cell.center:not(.filled)::after,
+  #targetFill, #submitBtn:not(:disabled), #tbPlay:not(:disabled)
+  {animation:none !important;}
+}
+@media (max-width:380px){
+  #rack{gap:3px;}
+  #rack .tile{height:42px; font-size:17px; border-radius:6px;}
+}
 /* sticky thumb bar: primary actions always in reach on touch phones */
 #touchBar{display:none;}
 @media (pointer:coarse), (max-width:760px){
@@ -479,8 +526,8 @@ table.scores th{color:#ffe9a8; letter-spacing:1px; font-size:11px;}
   <div id="gameMain">
     <div id="boardWrap"><div id="board"></div><div id="boardLegend"><b>★ gold square</b> = start your first word here &nbsp;·&nbsp; <b style="color:#7cfc90;">green dots</b> = squares touching your crossword — good connection points, though the full placement must still form valid words</div></div>
     <div id="side">
-      <div class="panel"><h4>LETTER RACK — tap a letter, then tap a glowing square (or drag)</h4><div id="rack"></div></div>
-      <div class="panel">
+      <div class="panel" id="rackPanel"><h4>LETTER RACK — tap a letter, then tap a glowing square (or drag)</h4><div id="rack"></div></div>
+      <div class="panel" id="controlsPanel">
         <div class="btnRow">
           <button class="btn small blue" id="shuffleBtn" title="Shuffle rack (S)">Shuffle</button>
           <button class="btn small blue" id="recallBtn" title="Take back unplayed tiles (U)">Recall</button>
@@ -2316,9 +2363,13 @@ document.addEventListener("keydown", function(e){
 /* ============ FX ============ */
 const fx=document.getElementById("fxCanvas"), fctx=fx.getContext("2d");
 let parts=[], fxRun=false;
+// lite graphics on phones / weak CPUs: fewer particles, no rotation, no scanline blending (see CSS)
+const LITE_FX = (function(){ try{ return matchMedia("(max-width:760px)").matches || (navigator.hardwareConcurrency||8)<=4; }catch(e){ return false; } })();
 function sizeFx(){ fx.width=innerWidth; fx.height=innerHeight; }
 addEventListener("resize", sizeFx); sizeFx();
 function confetti(n){
+  if(LITE_FX) n=Math.max(6, Math.round(n/3));
+  if(parts.length>350) parts.splice(0, parts.length-350);
   for(let i=0;i<n;i++){ parts.push({x:Math.random()*fx.width, y:-10-Math.random()*fx.height*0.2, vx:(Math.random()-0.5)*3, vy:2+Math.random()*3.5,
     s:4+Math.random()*6, r:Math.random()*Math.PI, vr:(Math.random()-0.5)*0.3,
     c:["#ffe9a8","#f5b942","#ff6b7a","#5ef08a","#8fc3f7","#d3a6ff"][i%6], life:90+Math.random()*60}); }
@@ -2326,7 +2377,10 @@ function confetti(n){
 }
 function fxTick(){ fctx.clearRect(0,0,fx.width,fx.height);
   parts=parts.filter(function(p){return p.life>0 && p.y<fx.height+20;});
-  parts.forEach(function(p){ p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; p.life--;
+  if(LITE_FX){ // phones: no per-particle rotation/matrix ops, colors kept
+    parts.forEach(function(p){ p.x+=p.vx; p.y+=p.vy; p.life--;
+      fctx.fillStyle=p.c; fctx.fillRect(p.x-p.s/2, p.y-p.s/2, p.s, p.s*0.6); });
+  } else parts.forEach(function(p){ p.x+=p.vx; p.y+=p.vy; p.r+=p.vr; p.life--;
     fctx.save(); fctx.translate(p.x,p.y); fctx.rotate(p.r); fctx.fillStyle=p.c; fctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.6); fctx.restore(); });
   if(parts.length){ requestAnimationFrame(fxTick); } else { fxRun=false; fctx.clearRect(0,0,fx.width,fx.height); }
 }
