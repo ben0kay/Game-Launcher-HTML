@@ -123,6 +123,98 @@ const GAMES = [
         "value": "12",
         "label": "Run modifiers"
       }
+    ],
+    "ideas": [
+      {
+        "title": "Phase 1 — Unique mission compositions",
+        "items": [
+          "Keep the five existing story sectors, their bosses, artwork, core weapons and arcade gameplay. Extend the existing CAMPAIGN catalogue and encounter director with reusable timed mission sections, sector-specific enemy pools, encounter weights and intensity curves; do not rewrite the shooter.",
+          "Give Nebula Drift a fighter interception theme, Crimson Belt mining convoys and asteroid traffic, Hollow Storm ambushes and carrier groups, Void Foundry industrial fleets and heavy warships, and Abyss Gate increasingly dangerous elite formations.",
+          "Replace repetitive stretches with a deliberate rhythm of small assaults, large formations, short recovery windows, scripted encounters and a recognizable buildup to the boss. Retain existing raider, Warden, supply train, asteroid and Vanguard encounters.",
+          "Use controlled random alternatives within authored sections so replays differ without losing each sector's identity. Keep early encounters fair, preserve existing sector order and unlocks, and verify the current campaign and endless continuation still work."
+        ]
+      },
+      {
+        "title": "Phase 2 — Enemy formations & manoeuvres",
+        "items": [
+          "Extend the existing encounter director with a shared formation catalogue that specifies enemy types, counts, entry edges, offsets, movement paths and timing. Reuse current enemy definitions rather than creating duplicate AI for every formation.",
+          "Add V-shaped fighter squadrons, serpentine attack chains, crossing formations from opposite edges, staggered bomber escorts and wide fan attacks.",
+          "Add retreat-and-return fighters, flanking squadrons and slow heavy warships protected by smaller escorts. Keep paths readable with clear entry and exit behavior; avoid unavoidable encirclement.",
+          "Assign formations to appropriate sectors and difficulty ranges, vary their composition and spacing on repeat runs, cap active enemies/projectiles, and test formation cleanup, collisions and existing scoring."
+        ]
+      },
+      {
+        "title": "Phase 3 — Planetary battlefields",
+        "items": [
+          "Introduce a reusable ground and surface target layer beneath the flying enemies, synchronized with the existing vertical scrolling world. Ground targets can be shot and fire upward, but ordinary scenery should not collide with the player aircraft.",
+          "Create modular terrain themes for a desert military outpost, ocean assault, frozen mountain installation and industrial metropolis. Add matching scrolling artwork consistent with DemonStar's current painted sci-fi style.",
+          "Add ground tanks, armored convoys, bunkers, anti-air turrets, battleships, floating platforms and factory defenses with distinct attack patterns and visuals. Reuse damage, rewards, health and projectile foundations.",
+          "Build short test mission sections for the new environments without renumbering the original campaign yet. Balance aircraft and surface targets together, keep projectiles readable, and test scrolling, target despawn and performance."
+        ]
+      },
+      {
+        "title": "Phase 4 — Interactive & destructible scenery",
+        "items": [
+          "Extend the surface-target foundation with reusable destructible scenery definitions for structures, hit points, weapon mounts, destruction effects and rewards.",
+          "Add fuel tanks, supply depots, military buildings, fortified bridges, radar towers and enemy hangars. Hangars launch fighters until disabled; selected tanks or containers can trigger a small local explosion.",
+          "Allow supply depots and marked structures to reveal existing salvage, repairs or weapon pickups when destroyed. Add visual damage states, debris and smoke using current effects rather than expensive new rendering systems.",
+          "Introduce a few multi-part installations whose turrets or launch pads can be destroyed independently. Clearly distinguish shootable targets from decoration, cap spawned enemies and ensure a target can only grant its rewards once."
+        ]
+      },
+      {
+        "title": "Phase 5 — Environmental hazards & transitions",
+        "items": [
+          "Expand the existing asteroid and scripted event foundations into a shared environmental hazard catalogue with sector-specific timing, visuals, collision behavior and warning rules.",
+          "Add drifting debris fields, denser asteroid passages, electrical storms, volcanic eruptions and occasional meteor showers. Use clearly telegraphed strikes, safe lanes and short hazard windows; avoid unavoidable damage or obscured bullets.",
+          "Support smooth mid-mission transitions between scrolling environments, such as open space approaching a shipyard or a planetary surface entering an industrial base. Preserve camera orientation and controls.",
+          "Combine hazards with suitable enemy formations, include short recovery windows and allow modest seeded variation. Cap effect and obstacle counts, preserve boss arenas and ensure existing low-level missions remain approachable."
+        ]
+      },
+      {
+        "title": "Phase 6 — Distinctive miniboss encounters",
+        "items": [
+          "Expand the existing paired Vanguard encounter into a reusable miniboss catalogue, with configurable entry, phases, attack patterns, retreat behavior and rewards. Preserve the current five final bosses and original Vanguard encounter.",
+          "Add a heavy assault cruiser, twin elite fighters, armored missile platform, mobile ground fortress, fighter-launching carrier and experimental beam warship.",
+          "Give each miniboss a recognizable silhouette, two or three readable attacks and a distinct role in its sector. Let some missions feature more than one miniboss, separated by ordinary combat and recovery windows.",
+          "Reward victories with existing salvage and pickups. Prevent simultaneous overlapping boss encounters, balance fight length and telegraphs, and ensure a miniboss cannot block normal mission completion if it retreats or is destroyed."
+        ]
+      },
+      {
+        "title": "Phase 7 — Capital ship battles",
+        "items": [
+          "Add a modular large-vessel encounter foundation for ordinary missions, distinct from the existing final boss battles. Use slowly scrolling capital ships with independent targetable parts and shared ship-local positions.",
+          "Create a few memorable capital ships such as missile destroyers, heavy battleships and escort carriers. Include independently destructible turrets, engines, shield generators and missile batteries.",
+          "Give individual components simple attack and damage behavior; disabling them should visibly weaken the vessel. Support ships entering from the side, moving alongside the player or scrolling through the battlefield.",
+          "Add occasional friendly-versus-hostile fleet encounters with readable allegiance and projectiles. Keep the player's role central, balance component rewards to prevent farming, and cap effects, parts and fighters."
+        ]
+      },
+      {
+        "title": "Phase 8 — Secrets & bonus encounters",
+        "items": [
+          "Introduce optional hidden supply caches, rare golden enemy craft, valuable salvage convoys and occasional elite encounters using the existing reward and spawn systems.",
+          "Add clearly hinted destructible scenery secrets and rare alternate encounter routes, including an optional warp gate leading to a short bonus stage. Keep normal mission progression available if players ignore or miss secrets.",
+          "Reuse the existing weapon, repair, bomb, overdrive and salvage pickups instead of introducing new currencies. Add small visual/audio cues and a brief bonus-stage completion summary.",
+          "Make rare encounters vary between runs, keep rewards balanced, prevent duplicate reward claims and return players safely to the correct campaign section after a bonus stage."
+        ]
+      },
+      {
+        "title": "Phase 9 — Expand the campaign to 18 missions",
+        "items": [
+          "Build on the existing sector and encounter catalogues and the preceding content foundations to expand the campaign gradually in small batches toward 18 distinct missions. Preserve the original five sectors, bosses, briefings and their relative order; keep the Abyss Gate as the finale.",
+          "Use this proposed order: 1 Nebula Drift; 2 Crimson Belt; 3 Desert Outpost; 4 Ocean Assault; 5 Orbital Shipyard; 6 Frozen Expanse; 7 Hollow Storm; 8 Industrial Metropolis; 9 Volcanic Basin; 10 Asteroid Labyrinth; 11 Enemy Fleet Graveyard; 12 Void Foundry; 13 Alien Jungle; 14 Fortress Moon; 15 Orbital Defense Ring; 16 Enemy Homeworld; 17 Citadel Assault; 18 Abyss Gate.",
+          "Give every added mission its own backdrop, encounter sequence, appropriate surface targets or space formations, optional hazards and a distinctive final boss. Build new bosses using the existing attack-pattern foundation and retain their unique art style. Do not just increase health or damage.",
+          "Remove fixed five-sector assumptions from campaign completion, boss selection, background lookup, scaling and endless cycling. Rebalance difficulty, salvage and upgrade opportunities across the longer campaign. Preserve the original five-stage run as an optional classic campaign if needed for existing progression, and migrate saved records without losing permanent upgrades. Test victory and endless entry for both supported campaign lengths."
+        ]
+      },
+      {
+        "title": "Phase 10 — Mission authoring foundation & polish",
+        "items": [
+          "Consolidate the reusable mission systems introduced in earlier phases into shared, data-driven catalogues for sectors, backgrounds, scrolling speed, enemy pools, formations, surface targets, scenery, hazards, minibosses, final bosses and reward profiles.",
+          "Allow timed encounter sections, alternative encounter groups, environmental transitions and boss triggers to be authored through mission definitions without editing the core player combat or renderer for each new level.",
+          "Add a lightweight developer-only mission preview or test selector to validate individual levels and encounters quickly. Do not add new mandatory player-facing menus or replace the existing arcade presentation.",
+          "Validate catalogue references, encounter duration, entity cleanup, scaling, performance, keyboard/touch controls, existing saves, classic and expanded campaign completion, and endless mode. Keep future level additions simple and preserve the visual and gameplay identity of DemonStar."
+        ]
+      }
     ]
   },
   {
