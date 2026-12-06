@@ -84,6 +84,8 @@ Create a standalone page (or a dedicated subfolder for a larger application), th
 
 ### Latest export compatibility pass
 
+- Snooker Club follow-up: restored missing scorecard and broadcast introduction dialogs, guarded the Shoot action against absent presentation markup, and included both dialogs in the offline export modal catalogue. Reproduced the original null-element error and verified the repaired button through a complete simulated physics shot, career recording, scorecard open/close, and broadcast dismissal. Tests used a mocked DOM restricted to actual exported element IDs; live browser deployment remains unverified.
+
 - demonstar-offline.html: repaired; syntax passed.
 - embervale-offline.html: repaired; syntax passed.
 - dark-signal-rogue-sector-offline.html: repaired; syntax passed.
