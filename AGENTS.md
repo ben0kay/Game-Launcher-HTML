@@ -26,18 +26,20 @@ Register one entry in the existing `GAMES` array in `arcade.html`. Use the curre
 | `description` | One or two concise sentences describing the actual gameplay and its main distinguishing feature. |
 | `file` | Exact case-sensitive relative path under games/. |
 | `theme` | Suitable distinct cover theme, defined in the ART object and styled consistently with existing covers. |
-| `cover` | Optional repository-local image path, if using artwork or a screenshot instead of the default SVG. |
+| `cover` | Repository-local cinematic WebP image at assets/covers/<game-id>.webp; expected by default when artwork generation and upload are available. Retain SVG fallback. |
 | `updatedAt` | ISO 8601 timestamp from the actual latest game-file commit (or known export time). Never use a metadata-only commit date. |
 | `summary` | A fuller, readable overview for the Info dialog. |
 | `contents` | Detailed, grouped, source-grounded feature bullets; see section 3. |
 | `infoStats` | Prefer 3–4 meaningful verified quick statistics when available; omit if no useful counts exist. |
 
-### Cover artwork
+### Cover artwork — cinematic key art standard
 
-- Every game needs its own recognizable cover. Prefer a representative screenshot or provided artwork when suitable; otherwise create a lightweight custom inline SVG in the existing `ART` catalogue, with matching `.cover.<theme>` styling.
-- Match the game's genre and visual identity: e.g. spacecraft for a space game, castle and heraldry for a kingdom game, or a snooker table for a sports game.
-- Use the existing 480 × 240 SVG viewBox / wide card proportions for SVG covers. Ensure the image remains legible in normal and compact views and the Info dialog. Avoid duplicated SVG IDs within a document where practical.
-- Prefer self-contained assets. Do not rely on hotlinked third-party images, invent gameplay screenshots or add unnecessary external dependencies. Preserve existing artwork when a game is merely updated unless it is misleading or the owner requests a new cover.
+- Every new game should receive distinct, detailed, cinematic promotional key art matched to its actual genre, atmosphere and core gameplay. Starfall Frontier is the quality reference. Use owner-approved artwork when supplied, otherwise generate a bespoke cover with an available image-generation tool by default. Use the actual game title, spelled correctly, and do not depict unimplemented features as if they were gameplay screenshots.
+- Generate each cover as a **standalone landscape image**, not a launcher mockup, collage, dashboard, documentation page or screenshot of game cards. Use a strong focal subject, atmospheric lighting and a clear composition. Keep any title typography inside the central safe area so the normal card, compact card and Info dialog crops remain readable. Target 16:9 or 2:1, preferably 1200–1600 pixels wide or more for original artwork; avoid unnecessary upscaling of low-resolution sources.
+- Prepare the final artwork as an optimized WebP file, typically 100–350 KB (higher only when worthwhile). Preserve aspect ratio, avoid distortion and inspect the actual result. Store it under `assets/covers/<game-id>.webp` and set the game's `cover` field to that repository-relative path. Commit the image bytes as a real binary asset, not an external URL, sandbox path or temporary image reference.
+- Retain a distinct lightweight SVG in the existing `ART` catalogue and the matching theme as a fallback if the raster image cannot load. If image generation or binary upload is unavailable, retain or create the SVG fallback and report the limitation; do not pretend cinematic artwork was integrated.
+- Check that the image appears on both the game card and the Info dialog, that favourites remain visible and clickable, and that artwork is legible in compact view. Verify the committed asset path, file type and size. Keep image-only changes separate from gameplay changes and preserve game update timestamps.
+- Preserve existing approved cinematic covers when updating game exports unless the owner specifically requests new artwork. Use local assets; do not hotlink third-party images or add unnecessary external dependencies.
 
 ### Shared buttons and browsing
 
@@ -125,7 +127,7 @@ Example (illustrative metadata only; never register this fictitious game):
 
 - [ ] New/replaced HTML exports identified and inspected.
 - [ ] Stable catalogue entry and correct game category.
-- [ ] Distinct cover artwork and concise card description.
+- [ ] Distinct cinematic cover artwork stored locally as optimized WebP, with SVG fallback (or documented tooling limitation), and concise card description.
 - [ ] Play, Info, Embed and shared browsing features available.
 - [ ] Detailed grouped Info bullets and verified quick stats where applicable.
 - [ ] Provided Perchance editor links registered in Developer Mode.
