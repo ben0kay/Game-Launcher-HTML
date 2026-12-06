@@ -8,7 +8,7 @@
 <style>
 :root{--bg:#0a0e18;--panel:#131c2b;--line:#29374b;--text:#eef3fc;--muted:#a6b4ca;--accent:#9ce9d4}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% 0,#202e46,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}button,input,a{font:inherit}button{cursor:pointer}a{color:inherit}button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}[hidden]{display:none!important}
-.shell{max-width:1150px;margin:auto;padding:0 clamp(18px,5vw,58px) 36px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px 0;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.05em}.mark{width:39px;height:39px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(140deg,#9ce9d4,#7897f0);color:#10212c;font-size:21px}.small{font-size:12px;color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;color:var(--accent)}.hero{margin:30px 0 34px;padding:clamp(25px,5vw,51px);border:1px solid #34465f;border-radius:22px;background:linear-gradient(110deg,#18283b,#20334a 70%,#293d56);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;inset:0 0 0 65%;background:repeating-linear-gradient(135deg,transparent 0 24px,#9ce9d414 25px 26px,transparent 27px 52px);mask-image:linear-gradient(90deg,transparent,#000);pointer-events:none}h1{font-size:clamp(38px,6vw,67px);letter-spacing:-.045em;line-height:1.05;margin:12px 0}p{margin:0;color:var(--muted)}.hero p{max-width:510px}.stats{margin-top:22px;color:#c5d6e7;font-size:13px}.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}h2{font-size:23px;margin:0}.controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:13px}.search{flex:1;min-width:180px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px 14px}.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.chip{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 15px}.chip[aria-pressed="true"]{background:#233d43;color:#dcfff4;border-color:#639b94}.chip:hover{color:white}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:20px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .18s,border-color .18s}.card:hover{transform:translateY(-3px);border-color:#63758a}.cover{position:relative;height:205px;overflow:hidden;display:grid;place-items:center;isolation:isolate}.cover svg{position:absolute;width:100%;height:100%;inset:0}.cover.space{background:radial-gradient(ellipse at 55% 30%,#25376e,#100f2b 55%,#050914)}.cover.word{background:radial-gradient(ellipse at 50% 20%,#7253a3,#292050 55%,#141a38)}.cover.battle{background:#172b30}.cover.castle,.cover.mech,.cover.fortress,.cover.planet,.cover.stellar{background:#172637}.cover.embervale{background:#1c3e37}.cover.fractured{background:#122d42}.cover.forge{background:#0b243c}.cover.starfall{background:#080e20}.cover.movementlab{background:#101d2c}.cover.terra{background:#09182d}.cover.snooker{background:#151a16}.cover.generic{background:linear-gradient(145deg,#263d54,#15202f)}.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.fav{position:absolute;top:11px;right:11px;z-index:2;background:#0a1426e8;border:1px solid #ffffff30;border-radius:10px;width:41px;height:41px;color:#ffdc83;font-size:23px}.fav:hover{background:#28334b}.body{padding:20px;display:flex;flex-direction:column;gap:8px;flex:1}.tag{color:var(--accent);text-transform:uppercase;letter-spacing:.12em;font-weight:800;font-size:10px}.body h3{font-size:22px;line-height:1.25;margin:0;overflow-wrap:anywhere}.body p{font-size:14px;flex:1;overflow-wrap:anywhere}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;border:1px solid #3a4c64;background:#202d41;color:var(--text);font-weight:650;border-radius:10px;padding:10px 14px}.btn:hover{background:#314561}.play{flex:1;background:var(--accent);color:#0e2728;border-color:var(--accent)}.play:hover{background:#c0f6e8}.empty{border:1px dashed #40536c;border-radius:16px;padding:34px;text-align:center}.foot{margin-top:35px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:12px}.player{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:#070b13;min-height:0}.playerbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}.playerbar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.player-actions{display:flex;gap:8px;flex-wrap:wrap}.player iframe{flex:1;min-height:0;width:100%;border:0;background:#070b13}.hint{padding:6px 15px;font-size:12px;color:var(--muted);background:#101827}.player:fullscreen{width:100%;height:100%}.game-icon{font-size:65px}@media(max-width:600px){.top,.playerbar{flex-wrap:wrap}.hero{margin:22px 0}.cover{height:185px}.playerbar .btn{padding:7px 10px}.playerbar strong{width:100%}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.shell{max-width:1150px;margin:auto;padding:0 clamp(18px,5vw,58px) 36px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:24px 0;border-bottom:1px solid var(--line)}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.05em}.mark{width:39px;height:39px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(140deg,#9ce9d4,#7897f0);color:#10212c;font-size:21px}.small{font-size:12px;color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;color:var(--accent)}.hero{margin:30px 0 34px;padding:clamp(25px,5vw,51px);border:1px solid #34465f;border-radius:22px;background:linear-gradient(110deg,#18283b,#20334a 70%,#293d56);position:relative;overflow:hidden}.hero:after{content:"";position:absolute;inset:0 0 0 65%;background:repeating-linear-gradient(135deg,transparent 0 24px,#9ce9d414 25px 26px,transparent 27px 52px);mask-image:linear-gradient(90deg,transparent,#000);pointer-events:none}h1{font-size:clamp(38px,6vw,67px);letter-spacing:-.045em;line-height:1.05;margin:12px 0}p{margin:0;color:var(--muted)}.hero p{max-width:510px}.stats{margin-top:22px;color:#c5d6e7;font-size:13px}.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}h2{font-size:23px;margin:0}.controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:13px}.search{flex:1;min-width:180px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px 14px}.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}.chip{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:7px 15px}.chip[aria-pressed="true"]{background:#233d43;color:#dcfff4;border-color:#639b94}.chip:hover{color:white}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:20px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .18s,border-color .18s}.card:hover{transform:translateY(-3px);border-color:#63758a}.cover{position:relative;height:205px;overflow:hidden;display:grid;place-items:center;isolation:isolate}.cover svg{position:absolute;width:100%;height:100%;inset:0}.cover.space{background:radial-gradient(ellipse at 55% 30%,#25376e,#100f2b 55%,#050914)}.cover.word{background:radial-gradient(ellipse at 50% 20%,#7253a3,#292050 55%,#141a38)}.cover.battle{background:#172b30}.cover.castle,.cover.mech,.cover.fortress,.cover.planet,.cover.stellar{background:#172637}.cover.embervale{background:#1c3e37}.cover.fractured{background:#122d42}.cover.forge{background:#0b243c}.cover.starfall{background:#080e20}.cover.movementlab{background:#101d2c}.cover.terra{background:#09182d}.cover.snooker{background:#151a16}.cover.bricks{background:#172239}.cover.generic{background:linear-gradient(145deg,#263d54,#15202f)}.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.fav{position:absolute;top:11px;right:11px;z-index:2;background:#0a1426e8;border:1px solid #ffffff30;border-radius:10px;width:41px;height:41px;color:#ffdc83;font-size:23px}.fav:hover{background:#28334b}.body{padding:20px;display:flex;flex-direction:column;gap:8px;flex:1}.tag{color:var(--accent);text-transform:uppercase;letter-spacing:.12em;font-weight:800;font-size:10px}.body h3{font-size:22px;line-height:1.25;margin:0;overflow-wrap:anywhere}.body p{font-size:14px;flex:1;overflow-wrap:anywhere}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;border:1px solid #3a4c64;background:#202d41;color:var(--text);font-weight:650;border-radius:10px;padding:10px 14px}.btn:hover{background:#314561}.play{flex:1;background:var(--accent);color:#0e2728;border-color:var(--accent)}.play:hover{background:#c0f6e8}.empty{border:1px dashed #40536c;border-radius:16px;padding:34px;text-align:center}.foot{margin-top:35px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:12px}.player{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;background:#070b13;min-height:0}.playerbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 14px;background:var(--panel);border-bottom:1px solid var(--line)}.playerbar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.player-actions{display:flex;gap:8px;flex-wrap:wrap}.player iframe{flex:1;min-height:0;width:100%;border:0;background:#070b13}.hint{padding:6px 15px;font-size:12px;color:var(--muted);background:#101827}.player:fullscreen{width:100%;height:100%}.game-icon{font-size:65px}@media(max-width:600px){.top,.playerbar{flex-wrap:wrap}.hero{margin:22px 0}.cover{height:185px}.playerbar .btn{padding:7px 10px}.playerbar strong{width:100%}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .dev-details{border-top:1px solid var(--line);margin-top:8px;padding-top:12px;display:grid;gap:9px}.dev-details .btn{font-size:12px;padding:7px 10px}.dev-entry{display:grid;gap:6px}.dev-password{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dev-password code{font-size:12px;overflow-wrap:anywhere;min-width:0;flex:1}.dev-details a{overflow-wrap:anywhere}
 .controls select{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-width:100%}.controls select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.meta-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.updated-badge{font-size:10px;font-weight:750;border:1px solid #47766f;background:#203b3b;color:#b6f4df;border-radius:5px;padding:2px 6px}.last-played{font-size:12px;color:var(--muted)}.grid.compact{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}.grid.compact .cover{height:112px}.grid.compact .body{padding:13px;gap:5px}.grid.compact .body h3{font-size:17px}.grid.compact .body>p{display:none}.grid.compact .actions{margin-top:6px;gap:5px}.grid.compact .actions .btn{padding:7px 8px;font-size:12px}.grid.compact .fav{width:32px;height:32px;font-size:18px;top:8px;right:8px}.info-dialog{width:min(680px,calc(100% - 28px));max-height:90vh;overflow:auto;padding:0;color:var(--text);background:var(--panel);border:1px solid #40536c;border-radius:18px;box-shadow:0 20px 80px #0008}.info-dialog::backdrop{background:#050911c9}.info-dialog .cover{height:230px}.info-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line)}.info-body{padding:24px;display:grid;gap:14px}.info-body h2{font-size:28px;line-height:1.2}.info-body h3{font-size:18px;margin:0}.info-body p{line-height:1.7}.info-body ul{margin:0;padding-left:22px;color:var(--muted)}.info-body .actions{margin-top:0}.info-content{display:grid;gap:8px}@media(max-width:600px){.info-dialog .cover{height:160px}.info-body{padding:17px}.controls select{flex:1}.grid.compact{grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}}
 .info-dialog{width:min(780px,calc(100% - 28px))}.info-head{position:sticky;top:0;z-index:4;background:var(--panel)}.info-body{gap:16px}.info-body #info-summary{font-size:15px;max-width:68ch}.info-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:2px 0 6px}.info-stat{display:flex;flex-direction:column;gap:2px;background:#101a29;border:1px solid var(--line);border-radius:10px;padding:12px 9px;text-align:center}.info-stat strong{font-size:25px;line-height:1.15;color:var(--accent);font-variant-numeric:tabular-nums}.info-stat span{font-size:11px;color:var(--muted)}.info-content{gap:14px;padding-top:12px;border-top:1px solid var(--line)}.info-body .info-content>h3{font-size:21px}.info-groups{display:grid;gap:12px}.info-group{background:#101927;border:1px solid var(--line);border-radius:12px;padding:17px 18px}.info-group h4{font-size:16px;line-height:1.35;color:var(--accent);margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line);letter-spacing:.01em}.info-body .info-group ul{display:grid;gap:12px;padding-left:18px;line-height:1.6;font-size:14px}.info-group li::marker{color:#78b9aa}.info-group li strong{display:block;color:var(--text);font-size:14px;font-weight:700;line-height:1.45;margin-bottom:2px}.info-group li span{display:block;color:var(--muted)}.info-body .info-group ul>li+li{padding-top:10px;border-top:1px solid #29374b80}@media(max-width:600px){.info-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.info-stat strong{font-size:22px}.info-group{padding:13px}.info-body .info-group ul{font-size:13px;gap:10px}}
@@ -25,8 +25,8 @@
 <div class="filters" id="filters" aria-label="Filter games"></div>
 <div class="grid" id="grid"></div>
 <div class="empty" id="empty" hidden><strong>No matching games</strong><p>Try a different search or category.</p><button class="btn" id="reset" style="margin-top:15px">Clear filters</button></div>
-<noscript><p>JavaScript is required for the library. Open the games directly:</p><p><a href="games/demonstar-offline.html">Ben's DemonStar</a> · <a href="games/bens-word-mojo-gold-offline.html">Ben's Word Mojo Gold</a> · <a href="games/nexus-command-offline.html">Nexus Command</a> · <a href="games/castle-wars-kingdoms-rise.html">Castle Wars: Kingdoms Rise</a> · <a href="games/dark-signal-rogue-sector-offline.html">Dark Signal: Rogue Sector</a> · <a href="games/neon-bastion-offline.html">Neon Bastion</a> · <a href="games/planetfall-offline.html">Planetfall</a> · <a href="games/stellar-bastion-offline.html">Stellar Bastion</a> · <a href="games/embervale-offline.html">Embervale</a> · <a href="games/fractured-horizons-offline.html">Fractured Horizons</a> · <a href="games/stellar-forge-offline.html">Stellar Forge</a> · <a href="games/rts-movement-lab.html">RTS Movement Lab</a> · <a href="games/terra-ascendant-offline.html">Terra Ascendant</a> · <a href="games/snooker-club-offline.html">Snooker Club</a> · <a href="games/starfall-frontier-offline.html">Starfall Frontier</a></p></noscript>
-<footer class="foot"><span>BEN'S ARCADE • Game launcher v1.9</span><span>Play locally or host online · Play opens each game in its own tab</span></footer>
+<noscript><p>JavaScript is required for the library. Open the games directly:</p><p><a href="games/demonstar-offline.html">Ben's DemonStar</a> · <a href="games/bens-word-mojo-gold-offline.html">Ben's Word Mojo Gold</a> · <a href="games/nexus-command-offline.html">Nexus Command</a> · <a href="games/castle-wars-kingdoms-rise.html">Castle Wars: Kingdoms Rise</a> · <a href="games/dark-signal-rogue-sector-offline.html">Dark Signal: Rogue Sector</a> · <a href="games/neon-bastion-offline.html">Neon Bastion</a> · <a href="games/planetfall-offline.html">Planetfall</a> · <a href="games/stellar-bastion-offline.html">Stellar Bastion</a> · <a href="games/embervale-offline.html">Embervale</a> · <a href="games/fractured-horizons-offline.html">Fractured Horizons</a> · <a href="games/stellar-forge-offline.html">Stellar Forge</a> · <a href="games/rts-movement-lab.html">RTS Movement Lab</a> · <a href="games/terra-ascendant-offline.html">Terra Ascendant</a> · <a href="games/snooker-club-offline.html">Snooker Club</a> · <a href="games/starfall-frontier-offline.html">Starfall Frontier</a> · <a href="games/castle-of-bricks-offline.html">Castle of Bricks</a></p></noscript>
+<footer class="foot"><span>BEN'S ARCADE • Game launcher v1.10</span><span>Play locally or host online · Play opens each game in its own tab</span></footer>
 </main>
 <dialog class="info-dialog" id="game-info" aria-labelledby="info-title"><div class="info-head"><span class="eyebrow">Game information</span><button class="btn" id="info-close" type="button" autofocus>Close ✕</button></div><div id="info-art" class="cover" aria-hidden="true"></div><div class="info-body"><span class="tag" id="info-category"></span><h2 id="info-title"></h2><div class="meta-line" id="info-meta"></div><h3>Overview</h3><p id="info-summary"></p><div class="info-stats" id="info-stats" hidden></div><section class="info-content" id="info-contents" hidden><h3>Game contents</h3><div class="info-groups" id="info-list"></div></section><div class="actions"><a class="btn play" id="info-play" target="_blank" rel="noopener">▶ Play game</a></div></div></dialog>
 <dialog class="info-dialog" id="game-ideas" aria-labelledby="ideas-title"><div class="info-head"><span class="eyebrow">Developer · Expansion ideas</span><button class="btn" id="ideas-close" type="button" autofocus>Close ✕</button></div><div class="info-body"><h2 id="ideas-title"></h2><p class="small">Proposed future development phases, not existing gameplay. Copy one phase at a time into your coding AI.</p><section class="ideas-intro"><h3>Standard instruction for every phase</h3><p id="ideas-preamble"></p><span class="small">Automatically included when you copy any phase.</span></section><div id="ideas-list" class="info-groups"></div><div id="ideas-status" class="ideas-status" role="status" aria-live="polite"></div><textarea id="ideas-fallback" class="ideas-fallback" aria-label="Copyable phase prompt" readonly hidden></textarea></div></dialog>
@@ -47,7 +47,7 @@ const GAMES = [
     "description": "A neon arcade space shooter with missions, bosses and permanent hangar upgrades.",
     "file": "games/demonstar-offline.html",
     "theme": "space",
-    "updatedAt": "2026-12-04T20:23:43Z",
+    "updatedAt": "2026-12-06T01:02:12Z",
     "summary": "Fight through hostile waves and bosses in a neon arcade space shooter, completing missions and improving your spacecraft with permanent hangar upgrades between runs.",
     "contents": [],
     "cover": "assets/covers/neonstar.webp"
@@ -181,10 +181,50 @@ const GAMES = [
     "description": "Deploy sci-fi armies and watch massive real-time battles unfold. Campaign missions, unit unlocks and sandbox battles.",
     "file": "games/nexus-command-offline.html",
     "theme": "battle",
-    "updatedAt": "2026-12-04T20:23:43Z",
-    "summary": "Deploy sci-fi armies and watch large real-time battles unfold. Progress through campaign missions, unlock units and experiment with custom sandbox engagements.",
-    "contents": [],
-    "cover": "assets/covers/nexus-command.webp"
+    "updatedAt": "2026-12-06T01:02:12Z",
+    "summary": "Deploy sci-fi forces in a large real-time auto-battler, paint formations and defenses, select a biome and watch combat unfold.",
+    "contents": [
+      {
+        "title": "Modes",
+        "items": [
+          "Sandbox — Unlimited budget and four factions.",
+          "Skirmish and campaign — Budgeted blue armies and 12 campaign levels with unit unlocks."
+        ]
+      },
+      {
+        "title": "Army roster",
+        "items": [
+          "Five tiers — Infantry, medics, tanks, artillery, aircraft and titan walkers.",
+          "Defenses — Walls, MG, cannon, flak and artillery turrets."
+        ]
+      },
+      {
+        "title": "Deployment",
+        "items": [
+          "Formation painting — Circle, line, box and scatter brushes, automatic armies and quick battles.",
+          "Observation — Pan, zoom, minimap, pause and 0.5×–4× speed."
+        ]
+      }
+    ],
+    "cover": "assets/covers/nexus-command.webp",
+    "infoStats": [
+      {
+        "value": "33",
+        "label": "Unit designs"
+      },
+      {
+        "value": "12",
+        "label": "Campaign levels"
+      },
+      {
+        "value": "5",
+        "label": "Biomes"
+      },
+      {
+        "value": "4",
+        "label": "Sandbox factions"
+      }
+    ]
   },
   {
     "id": "castle-wars",
@@ -193,7 +233,7 @@ const GAMES = [
     "description": "Build your kingdom, manage resources and play powerful cards to defeat a rival castle.",
     "file": "games/castle-wars-kingdoms-rise.html",
     "theme": "castle",
-    "updatedAt": "2026-12-04T20:23:43Z",
+    "updatedAt": "2026-12-06T01:02:12Z",
     "summary": "Balance resources, develop your kingdom and use powerful cards to overcome a rival castle. Choose how to build and defend your realm.",
     "contents": [
       {
@@ -282,10 +322,42 @@ const GAMES = [
     "description": "Pilot a combat mech across mysterious alien worlds, complete sector objectives, collect upgrades and defeat powerful bosses.",
     "file": "games/dark-signal-rogue-sector-offline.html",
     "theme": "mech",
-    "updatedAt": "2026-12-05T03:04:19Z",
-    "summary": "Pilot a combat mech through mysterious alien worlds, complete sector objectives and collect upgrades. Face powerful bosses along the way.",
-    "contents": [],
-    "cover": "assets/covers/dark-signal.webp"
+    "updatedAt": "2026-12-06T01:02:12Z",
+    "summary": "Pilot an AEGIS-9 Vanguard mech across alien forest sectors, purge hives and complete sequential missions.",
+    "contents": [
+      {
+        "title": "Campaign",
+        "items": [
+          "Recon, Purge, Uplink, Crown and Extract — Five mission stages plus side objectives.",
+          "Eight sectors — Campaign map and endless play."
+        ]
+      },
+      {
+        "title": "Combat",
+        "items": [
+          "Mech weapons — Machine gun, Arc Caster, Seeker Pod and Cinder Hose.",
+          "Enemy behavior — Slowing ticks, buffing heralds, spawning blooms and crown bosses.",
+          "Progression — Loot ammo and rations; choose augmentations on leveling."
+        ]
+      },
+      {
+        "title": "Exploration",
+        "items": [
+          "Investigate hab bunkers, datapads, wreckage and ruins."
+        ]
+      }
+    ],
+    "cover": "assets/covers/dark-signal.webp",
+    "infoStats": [
+      {
+        "value": "8",
+        "label": "Campaign sectors"
+      },
+      {
+        "value": "5",
+        "label": "Mission stages"
+      }
+    ]
   },
   {
     "id": "neon-bastion",
@@ -306,10 +378,45 @@ const GAMES = [
     "description": "Command Terran forces against the Hive in large sci-fi invasion auto-battles across alien worlds.",
     "file": "games/planetfall-offline.html",
     "theme": "planet",
-    "updatedAt": "2026-12-04T20:23:43Z",
-    "summary": "Command Terran forces in a sci-fi invasion against the Hive. Deploy your armies and observe large-scale automated battles across alien worlds.",
-    "contents": [],
-    "cover": "assets/covers/planetfall.webp"
+    "updatedAt": "2026-12-06T01:02:12Z",
+    "summary": "Recruit and deploy Terran armies against the Hive across ten worlds. Research upgrades, place defensive towers and observe large automated battles.",
+    "contents": [
+      {
+        "title": "Campaign",
+        "items": [
+          "Ten worlds — Escalating missions, Hive bases, hazards and bosses.",
+          "Recruitment — Credits, unit shop, research and veterancy."
+        ]
+      },
+      {
+        "title": "Combat",
+        "items": [
+          "Combined arms — Infantry, armor, artillery, medics and aircraft.",
+          "Hive — Swarms, Broodmothers, Tyrants, Core, Spires and Hatchery.",
+          "Towers — Bastion, Vulcan Nest and Hailstorm Silo.",
+          "Intervention — Orbital strikes, reinforcements, formations and rally orders."
+        ]
+      }
+    ],
+    "cover": "assets/covers/planetfall.webp",
+    "infoStats": [
+      {
+        "value": "10",
+        "label": "Campaign worlds"
+      },
+      {
+        "value": "18",
+        "label": "Terran mobile kinds"
+      },
+      {
+        "value": "7",
+        "label": "Research branches"
+      },
+      {
+        "value": "3",
+        "label": "Turret types"
+      }
+    ]
   },
   {
     "id": "stellar-bastion",
@@ -318,10 +425,51 @@ const GAMES = [
     "description": "Defend a space core with specialized towers, upgrades and tactical defenses against hostile fleets.",
     "file": "games/stellar-bastion-offline.html",
     "theme": "stellar",
-    "updatedAt": "2026-12-04T20:23:43Z",
-    "summary": "Protect a space core against hostile fleets. Combine specialized towers, upgrades and tactical defenses to withstand incoming enemies.",
-    "contents": [],
-    "cover": "assets/covers/stellar-bastion.webp"
+    "updatedAt": "2026-12-06T01:02:12Z",
+    "summary": "Defend a space core against alien warships with a fortress economy, specialized towers, research and commander powers.",
+    "contents": [
+      {
+        "title": "Campaign",
+        "items": [
+          "Five missions and Endless — Hold invasion lanes through escalating waves.",
+          "Enemy ships — 18 hostile types, including bombers and capital ships."
+        ]
+      },
+      {
+        "title": "Fortress economy",
+        "items": [
+          "18 tower types — Turrets, energy weapons, support and walls.",
+          "Foundries and extractors — Generate credits and salvage.",
+          "Research — Upgrade kinetic and energy damage, repair or sell towers."
+        ]
+      },
+      {
+        "title": "Commander",
+        "items": [
+          "Lance, Overcharge, Cryo Snap and Nanite Surge.",
+          "Perks, anomalies and persistent campaign progression."
+        ]
+      }
+    ],
+    "cover": "assets/covers/stellar-bastion.webp",
+    "infoStats": [
+      {
+        "value": "18",
+        "label": "Tower types"
+      },
+      {
+        "value": "18",
+        "label": "Hostile types"
+      },
+      {
+        "value": "5",
+        "label": "Campaign missions"
+      },
+      {
+        "value": "4",
+        "label": "Commander abilities"
+      }
+    ]
   },
   {
     "id": "embervale",
@@ -330,10 +478,39 @@ const GAMES = [
     "description": "Explore a pixel-art fantasy wilderness, gather supplies, craft gear and survive monsters after dark.",
     "file": "games/embervale-offline.html",
     "theme": "embervale",
-    "updatedAt": "2026-12-05T06:34:54Z",
-    "summary": "Explore a procedural pixel-art fantasy wilderness, gather supplies and craft equipment to survive. Prepare for the monsters that emerge after dark.",
-    "contents": [],
-    "cover": "assets/covers/embervale.webp"
+    "updatedAt": "2026-12-06T01:02:12Z",
+    "summary": "Explore a streaming fantasy wilderness, gather, craft and survive the night while following Aldric's Embervault tale.",
+    "contents": [
+      {
+        "title": "Survival",
+        "items": [
+          "Wilderness — Chunk-streamed forests, rivers, lakes, mountains and ruins.",
+          "Health, food and stamina — Gather berries, hunt deer and roast food.",
+          "Night combat — Face undead, wolves and goblins."
+        ]
+      },
+      {
+        "title": "Crafting & story",
+        "items": [
+          "Equipment — Craft tools, weapons, armor and charms; forge Runebrand.",
+          "The Embervault — Follow Aldric's six-chapter tale."
+        ]
+      },
+      {
+        "title": "Presentation & saves",
+        "items": [
+          "Local saves — Resume a realm or start a new world.",
+          "Pixel-art world — Inventory, crafting, map, zoom and touch controls."
+        ]
+      }
+    ],
+    "cover": "assets/covers/embervale.webp",
+    "infoStats": [
+      {
+        "value": "6",
+        "label": "Story chapters"
+      }
+    ]
   },
   {
     "id": "fractured-horizons",
@@ -342,9 +519,33 @@ const GAMES = [
     "description": "Survive a crash on an alien world, gather resources, craft equipment and repair a distress beacon to call for rescue.",
     "file": "games/fractured-horizons-offline.html",
     "theme": "fractured",
-    "updatedAt": "2026-12-05T06:34:54Z",
-    "summary": "Stranded on an alien world after a crash, gather resources, craft equipment and build to survive. Work toward repairing a distress beacon and calling for rescue.",
-    "contents": [],
+    "updatedAt": "2026-12-06T01:02:12Z",
+    "summary": "Survive the Meridian crash on Kepler-141e as Dr. Ilsa Vane, gather resources, construct a camp and repair the distress beacon.",
+    "contents": [
+      {
+        "title": "Survival",
+        "items": [
+          "Alien wilderness — Explore biomes, monoliths and caches.",
+          "Health, food and energy — Harvest supplies and rest near campfires.",
+          "Combat — Night crawlers, pulse weapons, dash and turrets."
+        ]
+      },
+      {
+        "title": "Construction",
+        "items": [
+          "Tool progression — Drills, hatchets and phase cutters unlock tougher resources.",
+          "Fabrication — Workbench and bio-furnace recipes.",
+          "Base building — Place and rotate structures, walls and storage."
+        ]
+      },
+      {
+        "title": "Worlds & objectives",
+        "items": [
+          "Rescue — Repair the beacon and defend it for 60 seconds; sandbox continues afterward.",
+          "World profiles — Local saves, world import/export and inventory management."
+        ]
+      }
+    ],
     "cover": "assets/covers/fractured-horizons.webp"
   },
   {
@@ -354,133 +555,64 @@ const GAMES = [
     "description": "Build an interplanetary idle empire: mine and refine resources, manage colonies and fleets, and launch science expeditions.",
     "file": "games/stellar-forge-offline.html",
     "theme": "forge",
-    "updatedAt": "2026-12-05T08:08:43Z",
-    "summary": "Build a civilization among the stars, starting with a single mining drone and developing a persistent empire across three galaxies. Manage complex industrial supply chains, discover alien technology, commission spacecraft and officers, grow living planetary societies, defend your systems and construct enormous megastructures. Play actively or return to check on your empire as it develops offline.",
+    "updatedAt": "2026-12-06T01:02:12Z",
+    "summary": "Build a persistent idle empire across the Foundry Reach and Andromeda Veil. Manage mining, manufacturing, science, fleets, settlements, defense, trade and megastructures.",
     "contents": [
       {
-        "title": "Core gameplay & empire management",
+        "title": "Empire & systems",
         "items": [
-          "Persistent idle empire — Start with a mining drone on Terranova, earn credits by selling resources, automate production and build a civilization across multiple galaxies.",
-          "Mining & logistics — Choose mineral deposits, deploy drones and improve mining, engine and cargo levels. Freighters transport ore from planetary pads to starbases; every unlocked system continues producing while you browse another.",
-          "Command overview — Track empire-wide income, inventory, population, returning expeditions, defensive alerts, market opportunities and construction progress. Review daily command briefings and use the Vault to inspect stored goods.",
-          "Active & offline progression — Local autosaves every five seconds and on exit, with up to 16 hours of simulated offline progress. Timed expedition outcomes and shipyard construction use persistent timestamps."
+          "Nine systems across two galaxies — Charter systems, probe planets and survey anomalies.",
+          "Mining logistics — Drones and freighters; unlocked systems produce while you browse.",
+          "Offline progress — Autosave and up to 16 hours of offline simulation."
         ]
       },
       {
-        "title": "Galaxies, star systems & exotic environments",
+        "title": "Industry & research",
         "items": [
-          "15 star systems across three galaxies — Explore the Foundry Reach, Andromeda Veil and Exotic Verge, with fixed, authored destinations rather than randomly generated systems.",
-          "Celestial bodies — Charter systems, probe planets, moons and asteroid belts, and survey anomalies for discoveries, resource caches and permanent bonuses.",
-          "Six exotic destinations — Cygna Duet (binary stars), Veilwisp Nebula (gas shroud), Vannak Pulse (pulsar), Kestrel Remnant (neutron star), Sable Magnetar and Oblivion Deep (black hole).",
-          "Stellar weather — Pulsar radiation interrupts unshielded mining, magnetar storms interfere with equipment, binary twin noons boost fabrication and black-hole harvest windows improve exotic yields.",
-          "Frontier dangers & mysteries — Nebula pirates siphon limited amounts of mining stock, neutron-star research reveals unusual materials, and horizon signals can be decrypted for research benefits. Specialized research mitigates hazards.",
-          "Animated exploration — Interactive system views display stars, planetary surfaces, orbits, freighters, asteroid belts, mining activity and anomalies."
+          "114 goods and 92 recipes — Five tiers of resources and components.",
+          "Four facilities — Smelters, machine shops, assemblers and fabricators.",
+          "70 technologies — Mining, logistics, metallurgy, science, trade and megastructures."
         ]
       },
       {
-        "title": "Industry & manufacturing",
+        "title": "Science & fleet",
         "items": [
-          "143 resources and goods — Five tiers ranging from raw ores and refined materials to manufactured components, advanced technology and exotic wonders.",
-          "117 manufacturing recipes — Produce alloys, chemicals, plates, rods, engines, electronics, weapons, ammunition, shields, advanced drives and ship hulls.",
-          "Seven production facilities — Ore Washers, Smelters, Machine Shops, Chemical Refineries, Assemblers, Orbital Shipyards and Fabricators.",
-          "Ore processing & recycling — Wash raw ore into purified concentrates, refine molten metals, use chemical catalysts to manufacture alloys and reclaim useful materials from slag.",
-          "Capital ship production chain — Transform iron ore into purified concentrate, molten iron, steel alloy, reinforced plates, capital hulls and battleship hulls to commission the Vanguard Battleship.",
-          "Industrial automation — Allocate facility capacity across parallel recipes, run automatic production, sell surplus materials and manage the stockpiles required by ships, colonies and megastructures."
+          "42 discoveries — Expeditions, scientists, equipment and sealed outcomes.",
+          "31 vessel designs — Build, name, level and assign ships; museum collections."
         ]
       },
       {
-        "title": "Research & technological development",
+        "title": "Civilization & defense",
         "items": [
-          "92 technologies — Branching progression unlocks better mining, cargo transport, metallurgy, scientific exploration, markets, colony development, fleet systems, exotic shielding and megastructure construction.",
-          "Deep Research — Run up to three long-duration research projects simultaneously as the relevant technologies are unlocked. Recruit specialist research fellows to improve project efficiency.",
-          "Alien reverse-engineering — Recover technology fragments through expeditions and investigate alien discoveries including the Gravity Loom, Godshull and the Open Door for permanent capabilities.",
-          "Industrial research — Advance from bronze working through ore washing, purification, chemistry, metallurgy and orbital construction."
+          "Planetary settlements — Outposts to ecumenopolis; food, water, energy, jobs and happiness.",
+          "Five planetary specializations — Mining, agriculture, industry, fortress and research.",
+          "Overwatch — Four alien factions, patrols, sensors, defense platforms and shields."
         ]
       },
       {
-        "title": "Science & expeditions",
+        "title": "Trade & legacy",
         "items": [
-          "54 discoveries — Collect rare minerals, ancient artifacts, unusual planetary discoveries, alien signals, derelict spacecraft, lost blueprints, scientific data, unique components and unknown technologies.",
-          "Scientific expedition fleet — Commission survey vessels, install modules and recruit specialist scientists in geology, xenoarchaeology, astrophysics, engineering, exobiology and xenolinguistics.",
-          "Exploration planning — Choose expedition zones, spacecraft, scientists and preparation levels; inspect the odds, costs and duration before launch. Expeditions can return empty-handed.",
-          "Six rarity levels — Discover Common, Unusual, Rare, Epic, Legendary and Mythic rewards. Outcomes are sealed and stored when an expedition launches, preventing rerolls.",
-          "Permanent discovery journal — Record expedition results in a codex, unlock bonuses and recover technology fragments for Deep Research. Six additional Exotic Verge zones offer greater risks and rewards."
-        ]
-      },
-      {
-        "title": "Fleet, spacecraft & officers",
-        "items": [
-          "42 vessel designs across 15 roles — Exploration probes, civilian transports, mining vessels, cargo ships, industrial vessels, science ships, patrol craft, fighters, frigates, corvettes, destroyers, cruisers, battleships, capital ships and titans.",
-          "Individual spacecraft — Build, name and upgrade vessels, assign duties, install fittings, manage operating costs, fuel, condition, maintenance and repairs. Ships accumulate experience and levels.",
-          "Specialist vessels & variants — Commission the Mule-B Tanker, Scoop-S Stripminer, Lancer-R Rapier, Bastion-S Citadel, Kestrel Corvette, Halberd Destroyer, Vanguard Battleship and Apex Titan, among other designs.",
-          "Ship officers — Recruit and assign captains, navigators, gunnery chiefs, engineers and quartermasters. Officers gain experience and improve relevant duties, cargo, wear or upkeep.",
-          "Hangar & museum — Inspect vessel designs, acquire salvage-only and achievement-only hulls, complete collection sets and preserve spacecraft records across rebirth."
-        ]
-      },
-      {
-        "title": "Planetary civilization & society",
-        "items": [
-          "Six development stages — Grow mining outposts into settlements, colonies, planetary cities, metropolises and ecumenopolises (world-cities).",
-          "Living populations — Manage housing, jobs, food, water, planetary energy, health, education, happiness, taxes and population growth. Monitor youth, working-age and elderly populations, births and migration.",
-          "Planetary infrastructure — Construct habitats, agricultural domes, water reclaimers, solar arrays, fusion reactors, clinics, hospitals, schools, universities, entertainment complexes and transport infrastructure.",
-          "Five planetary specializations — Charter Mining Colonies, Agri Worlds, Industrial Planets, Military Strongholds and Research Enclaves, with bonuses influenced by each world's characteristics.",
-          "Governors & policies — Appoint governors with individual traits and experience. Balance economic focus, working hours, rationing, happiness and productivity.",
-          "Crime & disasters — Manage security with precincts, surveillance and patrols. Prepare for temporary quakes, ion storms, outbreaks, ashfall, meteor impacts and strikes through defensive and relief infrastructure; setbacks are recoverable."
-        ]
-      },
-      {
-        "title": "Galactic Overwatch & military defense",
-        "items": [
-          "Four hostile factions — Face escalating threats from the Void Reavers, Pale Choir, Umbral Wardens and The Unraveling.",
-          "Strategic defense network — Monitor galactic threat, incoming incursions, intelligence reports and system alerts. Construct surveillance stations, defense platforms and shield grids.",
-          "Military readiness — Deploy eligible fleet vessels to patrol your systems, manage crews and readiness, and choose between Peacetime, Alert and War Footing.",
-          "Fleet engagements — Resolve defensive battles and preemptive strikes, review battle reports and repair damaged installations. Ships can retreat and raid losses are capped; owned assets are not permanently destroyed."
-        ]
-      },
-      {
-        "title": "Galactic economy & trade",
-        "items": [
-          "Five regional marketplaces — Trade across Helion Commons, Frost Exchange, Gilded Bourse, Veil Bazaar and Eventide Terminus, each with changing commodity opportunities.",
-          "Dynamic market conditions — Monitor fluctuating prices, market demand, visiting merchants, economic events, price history and trade news.",
-          "Commercial contracts — Fulfill daily and weekly contracts and industrial orders, reserve goods for delivery and establish recurring trade agreements.",
-          "Five trading organizations — Improve standing with Helios Combine, Verdant Circle, Kessler Yards, Aurum Exchange and Terran Directorate to develop commercial opportunities and bonuses."
-        ]
-      },
-      {
-        "title": "Megastructures & late-game engineering",
-        "items": [
-          "Ten megastructures — Undertake enormous staged projects spanning orbital rings, Dyson swarms, advanced shipyards, research complexes, artificial habitats, shielding networks, gateways, planetary creation, binary-star energy collection and black-hole harvesting.",
-          "Major projects — Construct the Helion Ring, Aurum Dyson Swarm, Titan Shipyard, Stellar Research Complex, Eden Habitat, Umbral Aegis, Eventide Gateway and Genesis, alongside two Exotic Verge projects.",
-          "Long-term construction — Supply advanced components, satisfy workforce, power and colony requirements, and complete sequential construction stages over days or months of game time.",
-          "Unique rewards — Unlock capabilities such as slingshot lanes, instant freighter recall, orbital farming and specialized discoveries, rather than relying exclusively on numerical production upgrades."
-        ]
-      },
-      {
-        "title": "Galactic Archive, collections & rebirth",
-        "items": [
-          "Lifetime archive — Track discoveries, ship collections, material mastery, milestones, archive experience and technological progress. Equip relics and activate their special abilities.",
-          "Seven technological eras — Advance from Dustfall through Planetary Accord, Interplanetary, Interstellar, Exotic Matter and Megastructure to Genesis.",
-          "Six advancement paths — Develop industrial, scientific, military, commercial, societal and fleet accomplishments, with independent ranks and milestone rewards.",
-          "Daily progression — Review command briefings, collect daily uplink rewards and monitor long-term objectives across your empire.",
-          "Stellar Rebirth & Legacy — Earn Nova Cores by resetting the current run for lasting production and economic bonuses. Preserve selected collections and lifetime records, and unlock permanent Legacy benefits."
+          "Five markets — Prices, contracts, trade agreements and standings.",
+          "Eight megastructures — Staged engineering projects.",
+          "Archive and rebirth — Seven eras, five advancement paths, relics, legacy perks and Nova Cores."
         ]
       }
     ],
     "infoStats": [
       {
-        "value": "15",
+        "value": "9",
         "label": "Star systems"
       },
       {
-        "value": "143",
+        "value": "114",
         "label": "Resources & goods"
       },
       {
-        "value": "42",
+        "value": "31",
         "label": "Ship designs"
       },
       {
-        "value": "10",
+        "value": "8",
         "label": "Megastructures"
       }
     ],
@@ -493,9 +625,30 @@ const GAMES = [
     "description": "Test real C# army movement algorithms with deterministic scenarios, live diagnostics and comparative benchmarks.",
     "file": "games/rts-movement-lab.html",
     "theme": "movementlab",
-    "updatedAt": "2026-12-05T18:44:55Z",
-    "summary": "A technical RTS movement research laboratory using C# and .NET WebAssembly. Compare separation, targeting and movement algorithms, benchmark scenarios, inspect performance and export research results.",
-    "contents": [],
+    "updatedAt": "2026-12-06T01:02:12Z",
+    "summary": "Benchmark C# movement algorithms with deterministic scenarios and independent optimization toggles.",
+    "contents": [
+      {
+        "title": "Simulation",
+        "items": [
+          "Versioned backends — Frozen A0–D0, corrected baselines and experiments for shared intelligence, cruising, cell activity, staggered decisions, corridors and sleeping.",
+          "Combination lab — Independently toggle optimizations against the B1 grid baseline."
+        ]
+      },
+      {
+        "title": "Benchmarks",
+        "items": [
+          "Scenarios — Army sizes, footprints, seeds and obstacles.",
+          "Diagnostics — Tick timings, scaling, quality metrics, overlays and JSON/CSV exports."
+        ]
+      },
+      {
+        "title": "Runtime",
+        "items": [
+          "C# WebAssembly — Runtime loader may need internet access; inspect C# source and save experiment settings."
+        ]
+      }
+    ],
     "cover": "assets/covers/rts-movement-lab.webp"
   },
   {
@@ -514,13 +667,51 @@ const GAMES = [
     "id": "snooker-club",
     "title": "Snooker Club",
     "category": "Sports",
-    "description": "Play local two-player snooker or solo practice drills with 2D and 3D views, fine aiming and cue-ball spin.",
+    "description": "Play full-rules snooker against friends or AI, practice shots and build a tournament career.",
     "file": "games/snooker-club-offline.html",
     "theme": "snooker",
-    "updatedAt": "2026-12-05T18:44:55Z",
-    "summary": "Play shared-screen snooker with full scoring and foul rules, adjustable table presentation, precision aiming, spin controls and solo training drills.",
-    "contents": [],
-    "cover": "assets/covers/snooker-club.webp"
+    "updatedAt": "2026-12-06T01:02:12Z",
+    "summary": "Play full-rules snooker in a warmly lit club, practice precision shots, challenge AI opponents, enter multi-frame tournaments and develop a career.",
+    "contents": [
+      {
+        "title": "Matches & practice",
+        "items": [
+          "Quick Match — Local two-player frames or computer opponents.",
+          "Practice — Pots, screw-back, follow, swerve, clearances and break-offs.",
+          "Rules — Legal ball order, fouls, ball in hand and respotted-black deciders."
+        ]
+      },
+      {
+        "title": "Career & tournaments",
+        "items": [
+          "Eight AI pros — Rookie through World Class difficulty and tactical personalities.",
+          "Tournaments — Knockouts, leagues and championships; best-of 1/3/5/7 frames.",
+          "Career — ELO rankings, competitions, cues, venues, feats, stats and cups."
+        ]
+      },
+      {
+        "title": "Controls",
+        "items": [
+          "2D and 3D — Overhead and orbit, fine aim, spin and power.",
+          "Customization — Cloth, wood, names and aim guides."
+        ]
+      }
+    ],
+    "cover": "assets/covers/snooker-club.webp",
+    "infoStats": [
+      {
+        "value": "8",
+        "label": "Rated AI pros"
+      },
+      {
+        "value": "2",
+        "label": "Camera views"
+      },
+      {
+        "value": "147",
+        "label": "Standard maximum break"
+      }
+    ]
   },
   {
     "id": "starfall-frontier",
@@ -608,6 +799,107 @@ const GAMES = [
       }
     ],
     "cover": "assets/covers/starfall-frontier.webp"
+  },
+  {
+    "id": "castle-of-bricks",
+    "title": "Castle of Bricks",
+    "category": "Puzzle",
+    "description": "Collect and place red bricks, smash cracked walls, dodge castle hazards and gather every coin to unlock the exit.",
+    "file": "games/castle-of-bricks-offline.html",
+    "theme": "bricks",
+    "cover": "assets/covers/castle-of-bricks.webp",
+    "updatedAt": "2026-12-06T01:02:12Z",
+    "summary": "A medieval puzzle platformer inspired by Castle of Elite. Solve handcrafted castle halls with limited brick pieces, construct stairs and bridges, smash obstacles and collect every coin to open the exit. Build and share custom levels in the included editor.",
+    "infoStats": [
+      {
+        "value": "15",
+        "label": "Authored halls"
+      },
+      {
+        "value": "8",
+        "label": "Brick shapes"
+      },
+      {
+        "value": "30 × 17",
+        "label": "Level grid"
+      }
+    ],
+    "contents": [
+      {
+        "title": "Puzzle platforming",
+        "items": [
+          "15 handcrafted halls — From First Steps and Plank Walk to The Tower, The Vault and Grand Hall.",
+          "Movement — Run, jump and build while moving.",
+          "Coin objectives — Collect every coin before entering the portal; restart anytime."
+        ]
+      },
+      {
+        "title": "Brick construction",
+        "items": [
+          "Eight shapes — Brick, Pair, Beam, Block, L, T, S and Z.",
+          "Limited supplies — Collect red caches, rotate pieces and place them using a valid-placement preview.",
+          "Hammer — Smash cracked grey bricks or remove and recover placed red pieces."
+        ]
+      },
+      {
+        "title": "Obstacles & enemies",
+        "items": [
+          "Goblins — Stomp them from above or wall them off; side contact hurts.",
+          "Spikes and moving slabs — Avoid spikes and ride platforms.",
+          "Switches and doors — Activate brass switches to open gates."
+        ]
+      },
+      {
+        "title": "Level editor & saves",
+        "items": [
+          "Object palette — Paint terrain, coins, spawn, exit, goblins, pickups, switches, doors, movers and torches.",
+          "Custom levels — Name, test, save, import and export halls.",
+          "Campaign progress — Replay unlocked halls; local progress and audio settings."
+        ]
+      }
+    ],
+    "ideas": [
+      {
+        "title": "Phase 1 — More handcrafted halls",
+        "items": [
+          "Add 20 authored levels across themed castle wings, keeping the original 15 intact.",
+          "Use existing pieces, hammer, switches, moving platforms and goblins in progressively harder layouts.",
+          "Group levels by chapter and preserve existing unlocks; playtest each route with the supplied pieces."
+        ]
+      },
+      {
+        "title": "Phase 2 — New puzzle mechanisms",
+        "items": [
+          "Add sustained pressure plates, timed gates and one-way platforms.",
+          "Introduce each mechanic in short tutorial halls before combining them.",
+          "Extend the editor and versioned level format; preserve old level imports."
+        ]
+      },
+      {
+        "title": "Phase 3 — Castle themes & enemies",
+        "items": [
+          "Add crypt, frozen keep, courtyard and furnace themes.",
+          "Introduce armored goblins, patrolling bats and clearly telegraphed traps.",
+          "Reuse shared collision rules and make each new hazard a meaningful puzzle component."
+        ]
+      },
+      {
+        "title": "Phase 4 — Editor workshop",
+        "items": [
+          "Add undo/redo, selection copy/paste and level validation.",
+          "Support themed room templates and custom level packs with versioned JSON.",
+          "Validate imported levels and preserve existing saved work."
+        ]
+      },
+      {
+        "title": "Phase 5 — Optional mastery",
+        "items": [
+          "Add completion medals, efficient brick placement and optional limited-restart challenges.",
+          "Track personal bests and chapter mastery separately from ordinary progression.",
+          "Keep every standard hall accessible without a timer requirement and test save migration."
+        ]
+      }
+    ]
   }
 ];
 // Public owner-supplied Perchance credentials; never use personal account passwords here.
@@ -705,6 +997,7 @@ const DEVELOPMENT = {
 };
 
 const ART = {
+bricks: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="480" height="240" fill="#172239"/><path d="M25 240V75Q65 10 105 75V240M375 240V75Q415 10 455 75V240" fill="#465268" stroke="#758096" stroke-width="8"/><g fill="#b34444" stroke="#ff9f77" stroke-width="2"><rect x="90" y="183" width="50" height="32"/><rect x="140" y="151" width="50" height="32"/><rect x="190" y="119" width="50" height="32"/><rect x="240" y="87" width="50" height="32"/><rect x="290" y="87" width="50" height="32"/></g><g fill="#f6ca55" stroke="#fff0a2" stroke-width="2"><circle cx="162" cy="127" r="12"/><circle cx="212" cy="95" r="12"/><circle cx="312" cy="61" r="12"/></g><ellipse cx="410" cy="90" rx="25" ry="44" fill="#1a8ad4" stroke="#8cecff" stroke-width="6"/></svg>',
 starfall: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="480" height="240" fill="#080e20"/><ellipse cx="354" cy="72" rx="158" ry="82" transform="rotate(-28 354 72)" fill="#38245a" opacity=".32"/><ellipse cx="91" cy="202" rx="154" ry="65" fill="#124c61" opacity=".27"/><g fill="#bed9f2"><circle cx="19" cy="13" r="1.6" opacity="0.85"/><circle cx="102" cy="60" r="0.7" opacity="0.4"/><circle cx="185" cy="107" r="0.7" opacity="0.4"/><circle cx="268" cy="154" r="0.7" opacity="0.85"/><circle cx="351" cy="201" r="0.7" opacity="0.4"/><circle cx="434" cy="8" r="0.7" opacity="0.4"/><circle cx="37" cy="55" r="1.6" opacity="0.85"/><circle cx="120" cy="102" r="0.7" opacity="0.4"/><circle cx="203" cy="149" r="0.7" opacity="0.4"/><circle cx="286" cy="196" r="0.7" opacity="0.85"/><circle cx="369" cy="3" r="0.7" opacity="0.4"/><circle cx="452" cy="50" r="0.7" opacity="0.4"/><circle cx="55" cy="97" r="1.6" opacity="0.85"/><circle cx="138" cy="144" r="0.7" opacity="0.4"/><circle cx="221" cy="191" r="0.7" opacity="0.4"/><circle cx="304" cy="238" r="0.7" opacity="0.85"/><circle cx="387" cy="45" r="0.7" opacity="0.4"/><circle cx="470" cy="92" r="0.7" opacity="0.4"/><circle cx="73" cy="139" r="1.6" opacity="0.85"/><circle cx="156" cy="186" r="0.7" opacity="0.4"/><circle cx="239" cy="233" r="0.7" opacity="0.4"/><circle cx="322" cy="40" r="0.7" opacity="0.85"/><circle cx="405" cy="87" r="0.7" opacity="0.4"/><circle cx="8" cy="134" r="0.7" opacity="0.4"/><circle cx="91" cy="181" r="1.6" opacity="0.85"/><circle cx="174" cy="228" r="0.7" opacity="0.4"/><circle cx="257" cy="35" r="0.7" opacity="0.4"/><circle cx="340" cy="82" r="0.7" opacity="0.85"/><circle cx="423" cy="129" r="0.7" opacity="0.4"/><circle cx="26" cy="176" r="0.7" opacity="0.4"/><circle cx="109" cy="223" r="1.6" opacity="0.85"/><circle cx="192" cy="30" r="0.7" opacity="0.4"/><circle cx="275" cy="77" r="0.7" opacity="0.4"/><circle cx="358" cy="124" r="0.7" opacity="0.85"/><circle cx="441" cy="171" r="0.7" opacity="0.4"/><circle cx="44" cy="218" r="0.7" opacity="0.4"/><circle cx="127" cy="25" r="1.6" opacity="0.85"/><circle cx="210" cy="72" r="0.7" opacity="0.4"/></g><g stroke="#b8a184" stroke-width="1.5" fill="#413b40"><path d="M28 53l19-17 25 7 9 21-14 24-27-5-17-15Z"/><path d="M381 171l23-19 25 11 12 24-17 26-29-3-19-20Z"/><path d="M100 187l15-11 20 7 5 17-17 12-21-9Z"/></g><g transform="translate(223 122) rotate(-23)"><path d="M-48-13L-112-3 -49 1 -93 12 -45 12" fill="#49bccc" opacity=".35"/><path d="M-41-11L-80-4 -41 1 -66 9 -41 11" fill="#6ff7e6" opacity=".75"/><path d="M65 0L-12-25 -26-45 -46-32 -32-7 -32 7 -46 32 -26 45 -12 25Z" fill="#7b98aa" stroke="#d4e9ef" stroke-width="2"/><path d="M54 0L-22-13 -37 0 -22 13Z" fill="#1a3546" stroke="#67e6d6" stroke-width="2"/><path d="M-12-25L-25-32 -35-26M-12 25L-25 32 -35 26" fill="none" stroke="#6ff7e6" stroke-width="4"/><path d="M35-14h44M35 14h44" stroke="#87ffef" stroke-width="3" stroke-linecap="round"/></g><g transform="translate(383 52) rotate(155)" fill="#854f43" stroke="#ed9977" stroke-width="1.4"><path d="M34 0L-10-13 -21-24 -26-11 -18 0 -26 11 -21 24 -10 13Z"/><path d="M-27 0H-44" stroke="#ff8d63" stroke-width="4"/></g><g stroke="#ff9d77" stroke-width="2.2" stroke-linecap="round"><path d="M341 77l-22 11M312 93l-14 7"/></g><g stroke="#63dfd4" opacity=".6" fill="none"><circle cx="223" cy="122" r="81" stroke-dasharray="4 9"/><path d="M223 32v12M223 200v12M132 122h12M302 122h12"/></g></svg>',
 movementlab: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><pattern id="labgrid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" stroke="#34506a" stroke-width="1" fill="none"/></pattern></defs><rect width="480" height="240" fill="#101d2c"/><rect width="480" height="240" fill="url(#labgrid)"/><path d="M240 0V240" stroke="#7b9bb4" stroke-dasharray="6 6" opacity=".6"/><g fill="#5aaaff" stroke="#a7d6ff" stroke-width="1"><circle cx="52" cy="60" r="6"/><circle cx="74" cy="60" r="6"/><circle cx="96" cy="60" r="6"/><circle cx="118" cy="60" r="6"/><circle cx="140" cy="60" r="6"/><circle cx="162" cy="60" r="6"/><circle cx="52" cy="89" r="6"/><circle cx="74" cy="89" r="6"/><circle cx="96" cy="89" r="6"/><circle cx="118" cy="89" r="6"/><circle cx="140" cy="89" r="6"/><circle cx="162" cy="89" r="6"/><circle cx="52" cy="118" r="6"/><circle cx="74" cy="118" r="6"/><circle cx="96" cy="118" r="6"/><circle cx="118" cy="118" r="6"/><circle cx="140" cy="118" r="6"/><circle cx="162" cy="118" r="6"/><circle cx="52" cy="147" r="6"/><circle cx="74" cy="147" r="6"/><circle cx="96" cy="147" r="6"/><circle cx="118" cy="147" r="6"/><circle cx="140" cy="147" r="6"/><circle cx="162" cy="147" r="6"/><circle cx="52" cy="176" r="6"/><circle cx="74" cy="176" r="6"/><circle cx="96" cy="176" r="6"/><circle cx="118" cy="176" r="6"/><circle cx="140" cy="176" r="6"/><circle cx="162" cy="176" r="6"/></g><g fill="#f06c72" stroke="#ffc3bd" stroke-width="1"><circle cx="316" cy="60" r="6"/><circle cx="338" cy="60" r="6"/><circle cx="360" cy="60" r="6"/><circle cx="382" cy="60" r="6"/><circle cx="404" cy="60" r="6"/><circle cx="426" cy="60" r="6"/><circle cx="316" cy="89" r="6"/><circle cx="338" cy="89" r="6"/><circle cx="360" cy="89" r="6"/><circle cx="382" cy="89" r="6"/><circle cx="404" cy="89" r="6"/><circle cx="426" cy="89" r="6"/><circle cx="316" cy="118" r="6"/><circle cx="338" cy="118" r="6"/><circle cx="360" cy="118" r="6"/><circle cx="382" cy="118" r="6"/><circle cx="404" cy="118" r="6"/><circle cx="426" cy="118" r="6"/><circle cx="316" cy="147" r="6"/><circle cx="338" cy="147" r="6"/><circle cx="360" cy="147" r="6"/><circle cx="382" cy="147" r="6"/><circle cx="404" cy="147" r="6"/><circle cx="426" cy="147" r="6"/><circle cx="316" cy="176" r="6"/><circle cx="338" cy="176" r="6"/><circle cx="360" cy="176" r="6"/><circle cx="382" cy="176" r="6"/><circle cx="404" cy="176" r="6"/><circle cx="426" cy="176" r="6"/></g><g stroke="#9ce9d4" stroke-width="2" fill="none"><path d="M175 88H218L208 80M218 88L208 96M305 150H262L272 142M262 150L272 158"/><path d="M24 207H76L91 197 108 218 127 188 142 208 168 203 189 214 222 192"/></g><text x="24" y="30" fill="#9ce9d4" font-size="13" font-family="monospace">SIM60 / C#</text></svg>',
 terra: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="terraEarth" cx=".32" cy=".25"><stop stop-color="#50aada"/><stop offset=".8" stop-color="#206299"/><stop offset="1" stop-color="#123454"/></radialGradient><clipPath id="terraClip"><circle cx="224" cy="126" r="91"/></clipPath></defs><rect width="480" height="240" fill="#09182d"/><g fill="#b7e6ff" opacity=".7"><circle cx="33" cy="31" r="2"/><circle cx="99" cy="74" r="1"/><circle cx="170" cy="24" r="1.5"/><circle cx="348" cy="38" r="2"/><circle cx="430" cy="89" r="1.5"/><circle cx="451" cy="203" r="1"/></g><circle cx="224" cy="126" r="96" fill="#59d9ff" opacity=".16"/><circle cx="224" cy="126" r="91" fill="url(#terraEarth)" stroke="#7edaff" stroke-width="2"/><g clip-path="url(#terraClip)" fill="#72ab88"><path d="M141 72l30-24 41 9 22 19-15 18-30 4-12 26-25-10-15-23Z M194 126l38 12 15 20-20 31-15 24-19-35 4-24Z M252 48l31 9 33 27-10 25-27-3-15 17-23-22 15-18-21-16Z M265 159l25-17 26 26-13 28-28-7Z"/></g><ellipse cx="224" cy="126" rx="137" ry="29" transform="rotate(-22 224 126)" fill="none" stroke="#75d9ff" opacity=".65" stroke-width="2"/><circle cx="397" cy="56" r="28" fill="#79899f" stroke="#b4bfce"/><g transform="translate(342 173)" fill="#b9dbec" stroke="#66e3ff"><path d="M0-22L8-6 8 14H-8V-6Z"/><path d="M-8 6l-9 12h9M8 6l9 12H8"/><path d="M-4 16L0 32 4 16" fill="#ffcf7a" stroke="none"/></g></svg>',

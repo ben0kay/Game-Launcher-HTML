@@ -28,6 +28,7 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 | `games/terra-ascendant-offline.html` | **Terra Ascendant** — Guide humanity from Earth into the orbital era, balancing industry, resources, society and scientific progress. |
 | `games/snooker-club-offline.html` | **Snooker Club** — Play local two-player snooker or solo practice drills with 2D and 3D views, fine aiming and cue-ball spin. |
 | `games/starfall-frontier-offline.html` | **Starfall Frontier** — Pilot your own spacecraft through an open-world galaxy. Fight rival factions, mine asteroids, salvage wrecks and upgrade your ship. |
+| `games/castle-of-bricks-offline.html` | **Castle of Bricks** — Collect and place red bricks, smash cracked walls, dodge castle hazards and gather every coin to unlock the exit. |
 
 Each game is a separate HTML file containing its own gameplay code, interface and assets as exported or adapted for offline use. The launcher links to these files; it does not contain the games themselves.
 
@@ -37,7 +38,7 @@ Follow the complete [game-integration standard in AGENTS.md](AGENTS.md). Every n
 
 ## Arcade browsing and game information
 
-- Cinematic generated or owner-approved key art is the default cover standard (see AGENTS.md). Store optimized local WebP assets in `assets/covers/<game-id>.webp` and register the `cover` field. All 15 currently registered games use cinematic artwork with their original SVGs retained as fallbacks.
+- Cinematic generated or owner-approved key art is the default cover standard (see AGENTS.md). Store optimized local WebP assets in `assets/covers/<game-id>.webp` and register the `cover` field. All 16 currently registered games use cinematic artwork with their original SVGs retained as fallbacks.
 
 - Sort by catalogue order, title, update date or last played. Compact view and sorting preferences are stored locally in the browser.
 - The last-played date records launches through the arcade (including embedded play), not verified gameplay duration or direct visits outside the launcher.
@@ -47,7 +48,7 @@ Follow the complete [game-integration standard in AGENTS.md](AGENTS.md). Every n
 
 ### Developer expansion ideas
 
-In Developer Mode, every game has an **Ideas** button. It opens a shared modal with proposed development phases, a standard preservation instruction, and a copyable prompt per phase (including the instruction, game title and full bullets). Use `ideas: [{title, items}]` in the catalogue; games without a roadmap display an empty state. Word Mojo Gold has the first six-phase roadmap, based on its latest campaign, AI rivals and tournament export. See AGENTS.md for the authoring standard.
+In Developer Mode, every game has an **Ideas** button. It opens a shared modal with proposed development phases, a standard preservation instruction, and a copyable prompt per phase (including the instruction, game title and full bullets). Use `ideas: [{title, items}]` in the catalogue; games without a roadmap display an empty state. Word Mojo Gold and Castle of Bricks have phased expansion roadmaps. See AGENTS.md for the authoring standard.
 
 ## Adding another section
 
@@ -76,6 +77,9 @@ Create a standalone page (or a dedicated subfolder for a larger application), th
 - RTS Movement Lab, Terra Ascendant and Snooker Club: registered their uploaded HTML exports and owner-provided Perchance edit links (no passwords supplied). HTML structure inspected; browser runtime and offline behavior remain unverified. The Movement Lab export references an external runtime loader and may require network access.
 
 - Starfall Frontier: registered the standalone export with its own cover, detailed grouped Info profile and supplied Perchance development metadata. Inspected the interface, eight bundled scripts, profile save implementation and game startup; no external script URLs were found. Browser runtime and offline operation have not been tested.
+
+- Castle of Bricks: registered the standalone export, generated cover, Info profile and five Ideas phases. No editor URL supplied. Static JavaScript syntax passed; browser play untested.
+- Latest batch: updated timestamps for eleven changed exports and refreshed content profiles where inspected. The current Stellar Forge export contains the earlier nine-system content set, rather than the expanded three-galaxy version. No game rollback was performed by the launcher integration.
 
 ## Verification
 
