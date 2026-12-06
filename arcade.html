@@ -908,122 +908,146 @@ const GAMES = [
     "id": "snooker-club",
     "title": "Snooker Club",
     "category": "Sports",
-    "description": "Play full-rules snooker against friends or AI, practice shots and build a tournament career.",
+    "description": "Play snooker and eight-ball pool against friends or AI, master practice challenges and compete across a professional tour.",
     "file": "games/snooker-club-offline.html",
     "theme": "snooker",
-    "updatedAt": "2026-12-06T01:02:12Z",
-    "summary": "Play full-rules snooker in a warmly lit club, practice precision shots, challenge AI opponents, enter multi-frame tournaments and develop a career.",
+    "updatedAt": "2026-12-06T06:19:08Z",
+    "summary": "Play snooker or eight-ball pool in 2D and 3D, challenge a roster of fourteen rated rivals in snooker, improve through an expanded practice academy and compete in a seven-event professional tour. Build a career with earnings, equipment, venues, achievements, match scorecards and last-shot replays.",
     "contents": [
       {
-        "title": "Matches & practice",
+        "title": "Matches & cue sports",
         "items": [
-          "Quick Match — Local two-player frames or computer opponents.",
-          "Practice — Pots, screw-back, follow, swerve, clearances and break-offs.",
-          "Rules — Legal ball order, fouls, ball in hand and respotted-black deciders."
+          "Quick Match — Local two-player or computer opposition, with traditional snooker and an eight-ball pool mode.",
+          "Snooker — Red/colour order, foul penalties, ball in hand in the D and respotted-black deciders under the current house rules.",
+          "Eight-ball — Numbered solids and stripes, open-table group assignment, ball in hand after fouls and eight-ball win/loss conditions under the game's house rules.",
+          "Controls — Overhead and orbit cameras, fine aiming, adjustable power, follow, draw and sidespin."
         ]
       },
       {
-        "title": "Career & tournaments",
+        "title": "Practice & academy",
         "items": [
-          "Eight AI pros — Rookie through World Class difficulty and tactical personalities.",
-          "Tournaments — Knockouts, leagues and championships; best-of 1/3/5/7 frames.",
-          "Career — ELO rankings, competitions, cues, venues, feats, stats and cups."
+          "20 authored drills — Six original scenarios plus fourteen academy lessons, covering cuts, long reds, spin, positional play, safeties, cushion escapes and clearances.",
+          "Skill ratings — Bronze, silver and gold stars, attempts, streaks, optional shot demonstrations and positional target zones.",
+          "Daily and weekly challenges — Seeded practice objectives and personal records separate from competitive rankings.",
+          "Scenario editor — Create, save and replay custom practice layouts, with import/export support."
         ]
       },
       {
-        "title": "Controls",
+        "title": "AI rivals & competitions",
         "items": [
-          "2D and 3D — Overhead and orbit, fine aim, spin and power.",
-          "Customization — Cloth, wood, names and aim guides."
+          "14 rated opponents — Original eight pros plus Aleks Moreau, Lily Tanaka, Frank Doyle, Rosa Delgado, Sam Okafor and Teddy Brooks, with varied tactics and difficulty.",
+          "Rival records — Head-to-head outcomes, breaks and recent meetings.",
+          "Tournaments — Knockout, league and championship formats with best-of 1/3/5/7 frames, simulated AI fixtures and persistent ELO rankings."
+        ]
+      },
+      {
+        "title": "Professional career tour",
+        "items": [
+          "Seven-event calendar — Copper Cue Club Cup, Northern Smoke Regional Open, Velvet Curtain Qualifier, Brass & Oak Invitational, Midnight Masters, Grand Circuit Open and Grand Velvet World Championship.",
+          "Season progression — Qualifiers, performance-based invitations, season points, prizes, milestones and historical season results.",
+          "Career records — Earnings, titles, wins, breaks, achievements, equipment and venue unlocks; tour events can resume between fixtures and frames."
+        ]
+      },
+      {
+        "title": "Tables, equipment & presentation",
+        "items": [
+          "Nine cues and nine venues — Includes Heritage Ash, Carbon Pro X, The Pub Room, Vintage Championship Theatre and International Arena.",
+          "Equipment — Four rests, four chalk choices and a standardized competitive equipment preset.",
+          "Table presets — Championship 12ft, Club Casual, Competition Tight and Academy Practice options with different pocket and cloth characteristics; cloth colour and wood are cosmetic.",
+          "Scorecards & replays — Per-frame pot and foul statistics, last-shot playback with speed and camera options, and optional broadcast presentation or quiet club mode."
         ]
       }
     ],
     "cover": "assets/covers/snooker-club.webp",
     "infoStats": [
       {
-        "value": "8",
+        "value": "14",
         "label": "Rated AI pros"
       },
       {
-        "value": "2",
-        "label": "Camera views"
+        "value": "20",
+        "label": "Practice drills"
       },
       {
-        "value": "147",
-        "label": "Standard maximum break"
+        "value": "7",
+        "label": "Tour events"
+      },
+      {
+        "value": "9",
+        "label": "Venues"
       }
     ],
     "ideas": [
       {
-        "title": "Phase 1 — More authentic AI opponents & rivalries",
+        "title": "Phase 9 — Complete the cue-sports collection",
         "items": [
-          "Expand the existing eight-pro roster with six distinctive fictional opponents, ranging from an approachable club regular and a junior prodigy to a defensive veteran and an elite break-builder. Give each a portrait, personality, rating and recognizable strengths using the existing roster and difficulty definitions.",
-          "Improve the shared AI shot evaluator with tactical safety, snooker escapes, sensible long-pot decisions and cue-ball positioning for the next legal ball. Balance ambition and execution separately so weaker rivals make believable mistakes rather than deliberately impossible shots.",
-          "Introduce an opponent profile panel with head-to-head results, highest breaks, recent meetings and short personality-specific dialogue. Preserve all eight original opponents and their stable IDs, ELO records and existing achievements.",
-          "Use bounded candidate evaluations and the same shot/physics/rules pipeline as the human player. Ensure AI difficulty remains meaningful, avoid frozen turns or illegal moves, and test quick matches and tournament ties in both 2D and 3D."
+          "Build on the existing playable eight-ball engine, numbered ball renderer and shared physics to add nine-ball and English eight-ball (red/yellow sets) as separate selectable games. Give each a dedicated table, ball/rack definition, concise rule guide and independent rules engine or preset; verify chosen rules before implementation.",
+          "Add appropriate American pool table dimensions, pocket geometry, head-string break placement and ball sizes; add a compact English pub pool table. Preserve existing snooker table behavior and the original eight-ball house-rules option. Ensure ball-set catalogue counts match the actual legal racks.",
+          "Extend pool-aware AI, practice layouts and quick-match race lengths to the added disciplines. Give nine-ball AI sensible lowest-number routes, combinations and safeties; English pool AI must follow its own legal targets rather than snooker rules.",
+          "Introduce independent records, discipline-specific ratings and small standalone pool competitions through the existing tournament framework. Do not mix pool results into snooker rankings. Test legal breaks, ball in hand, fouls, win/loss conditions, both camera modes and offline play."
         ]
       },
       {
-        "title": "Phase 2 — Snooker academy & skill challenges",
+        "title": "Phase 10 — Short formats & match continuity",
         "items": [
-          "Build on the six existing practice scenarios with a modular academy of at least twelve additional drills: thin cuts, long reds, stun shots, positional play, cushion escapes, containing safeties, break-building and full colour clearances.",
-          "Group drills into beginner, intermediate and advanced lessons with short explanations, optional aim/spin demonstrations and bronze/silver/gold performance targets. Award stars for accuracy, legal shots, positional zones or successful clearances rather than raw speed alone.",
-          "Add a reusable scenario editor for placing balls, setting the legal target, score and objective, then saving and replaying personal layouts locally. Allow safe import/export of validated layout data and include a reset-to-start button.",
-          "Add daily or weekly seeded practice challenges with personal records, using existing scenario and physics systems. Keep unlimited free practice available, isolate practice results from competitive rankings and retain existing practice progress."
+          "Add six-red snooker, ten-red club snooker and optional timed shoot-out/clearance contests to the existing mode catalogue. Parameterize starting red counts, scoring limits, remaining points, AI legal targets and records; keep ordinary fifteen-red matches unchanged.",
+          "Add optional competitive rule presets and longer best-of-9/11/19 match options, with configurable clocks where relevant. Complete colour nomination, free-ball, touching-ball and foul-and-a-miss handling in a separate stricter preset, using verified rules and explicit referee decisions rather than silently changing current house rules.",
+          "Extend existing between-frame tournament resumption to allow an active match to resume at a settled shot boundary, saving exact ball positions, target/phase, player turn, scores, current break, clock, match identity and pending referee decisions.",
+          "Support a simple resume/abandon interface for local and AI matches and test mid-frame restore, tied black, final-red transitions, timer expiration and prevention of duplicated rankings or career awards. Keep unsupported rule cases clearly labeled rather than claiming full coverage."
         ]
       },
       {
-        "title": "Phase 3 — Rules, match formats & match resumption",
+        "title": "Phase 11 — Dramatic frame situations & comeback challenges",
         "items": [
-          "Keep the current accessible house rules as the default. Add an optional stricter snooker rules preset covering colour nomination, free-ball decisions, foul-and-a-miss choices, touching-ball situations, respotting and concession where applicable. Verify each rule against the chosen published rule set before implementing it, and explain decisions in the existing foul/status UI.",
-          "Add a reusable rules-preset and match-options catalogue supporting friendly versus competitive assistance settings, optional shot clocks, best-of-9/11/19 formats, alternating or selected break-offs, and an optional practice-only take-back. Preserve existing best-of-1/3/5/7 options.",
-          "Save an active match at settled shot boundaries, including legal target, ball positions, frame scores, breaks, player turn, AI identity and competition context. Add Resume Match and safe abandonment controls without duplicating tournament results or career rewards.",
-          "Test foul penalties, respotted-black ties, last-red transitions, colour clearance, free-ball and miss cases, plus save/resume during local and AI matches. Use deterministic rule tests and keep the existing physics and camera behavior unchanged."
+          "Extend the academy scenario catalogue into a new Match Situations tab for short, authored competitive scenarios, not just isolated pots. Support starting score deficits, remaining balls, current player, legal target, opponent difficulty and victory conditions.",
+          "Create 15–20 varied fictional challenges: win from 35 behind with five reds, escape a tight snooker in a deciding frame, protect a narrow lead with safety, force a respotted black, clear the colours under pressure, steal a frame against an elite rival and complete a difficult pool runout.",
+          "Offer three ratings per challenge for objectives such as winning legally, limiting fouls and achieving a target break. Add optional retry-from-start, hints and a short post-match analysis; make challenges playable in 2D and 3D with existing shot controls.",
+          "Reuse the shared rules, AI, scenario persistence and reward systems. Keep authored challenge statistics separate from competitive rankings, never award a regular tour victory from a preconfigured situation, and allow future scenarios to be added through data rather than special-case scripts."
         ]
       },
       {
-        "title": "Phase 4 — Short-format snooker & arcade variants",
+        "title": "Phase 12 — Doubles & team competitions",
         "items": [
-          "Extend GAME_MODES, BALL_SETS, rack layouts and rules presets to add six-red snooker and an optional ten-red club variant alongside traditional fifteen-red snooker. Reuse the existing snooker rule engine where applicable, with variant-specific maximum breaks and target handling.",
-          "Add a timed single-frame shoot-out with a visible match clock and shot timer, a short break-building score attack, and a shared-device clearance contest. Clearly label custom arcade rules rather than presenting them as official professional formats.",
-          "Provide a simple mode selector with short rules summaries, configurable AI or local two-player options where appropriate, and separate personal records for each variant. Keep standard quick match and existing practice accessible.",
-          "Parameterize red counts, initial racks, points remaining and achievement eligibility rather than hardcoding fifteen-red assumptions. Test scoring, fouls, final black, timer expiry, AI choices and both camera modes in each supported variant."
+          "Add optional 2v2 doubles for snooker and supported pool disciplines, with a clearly described casual alternate-visit or alternate-shot rules preset. Reuse the shared match and shot pipeline while separating team score/frame state from individual shooter identity.",
+          "Support two humans with AI partners, one human alongside a chosen AI rival, or four local players where practical. Provide a simple team selection screen, clear active-player indicators and sensible AI partner tactics.",
+          "Create an optional doubles knockout cup and a four-team club league, reusing existing bracket and league simulation. Track team results, partner combinations and individual contributions without changing solo ELO.",
+          "Test legal turn rotation after pots and fouls, team frame wins, ball-in-hand ownership, AI scheduling and save/resume. Keep normal one-versus-one matches independent and make team rules extensible for future formats."
         ]
       },
       {
-        "title": "Phase 5 — Expand into pool & other cue sports",
+        "title": "Phase 13 — A living professional tour",
         "items": [
-          "Build on the existing TABLES, BALL_SETS, GAME_MODES and sibling-rules-engine interfaces to introduce American eight-ball pool first, then nine-ball pool as a separately selectable mode. Keep the same shared PhysicsEngine, Renderer, aiming, power and spin foundations.",
-          "Add a pool-specific table definition, numbered solid/striped ball artwork and standard starting racks. Tune ball size, pockets, cushions and shot power per table without changing the existing snooker table defaults.",
-          "Implement a separate eight-ball rules engine for group assignment, legal contact, ball-in-hand and winning or losing on the eight; add a nine-ball rules engine with lowest-number contact and legal nine-ball wins. Choose and document a consistent rule set for each mode, including break and foul handling.",
-          "Support local two-player, practice and mode-aware AI progressively. Keep pool results and achievements separate from snooker ELO and career records, test 2D/3D rendering and rule edge cases, and leave a reusable foundation for future English pool or straight pool."
+          "Expand the current seven-event calendar into a configurable multi-season tour with additional fictional regional events, alternate venues, rotating invitational slots and optional larger 16/32-entrant draws; retain all seven existing event IDs and past results.",
+          "Add a wider pool of fictional tour competitors beyond the existing 14 featured rivals, with reusable portraits, skill profiles and stable IDs. Give opponents modest seeded form changes and results across seasons, without altering their actual shot physics unfairly.",
+          "Introduce a rolling ranking table, season-by-season history, qualifying tiers, tour-card promotion/relegation and a year-end champions event. Keep these optional and distinguish ELO, season points and rolling ranking points.",
+          "Add lightweight news headlines and fixture previews generated from real simulated outcomes, plus a champions archive. Reuse the current season and tournament save structures, ensure AI results are processed once, preserve earnings and unlocked items, and keep simulations fast."
         ]
       },
       {
-        "title": "Phase 6 — Career seasons & professional tour",
+        "title": "Phase 14 — Club nights, leagues & exhibitions",
         "items": [
-          "Extend the existing career profile, ELO rankings, tournaments and earnings with an optional structured season calendar. Include local club cups, regional opens, invitational events, a masters-style competition and a prestigious world championship using fictional event names.",
-          "Introduce a reusable event catalogue with venue, entrants, entry requirements, ranking status, format, frame lengths and in-game prize pools. Start with six to eight events per season, including qualification rounds and progressively longer matches.",
-          "Track season points, money earned, titles, highest breaks, ranking history and previous champions separately from lifetime statistics. Add promotion milestones and optional invitations based on performance; preserve existing standalone knockouts, leagues and championships.",
-          "Reuse the tournament simulator for AI-only ties and support saving between fixtures and frames. Use stable event IDs, one-time prize and ranking updates, and safe migration of existing career balances, unlocked cues, venues and achievements."
+          "Give existing venues a new optional Club Nights screen with recurring fictional exhibitions, local ladders, handicap matches, winner-stays-on nights and friendly challenges. Use existing venue and rival catalogues rather than introducing a separate management game.",
+          "Create a reusable event template catalogue with entry conditions, discipline, format, difficulty, starting handicap, match length and reward. Include both snooker and pool events where supported, with clear non-ranking rules for handicapped games.",
+          "Add lightweight rival invitations and rematches based on previous results, plus venue-specific milestone badges. Let players choose what to play rather than imposing mandatory schedules, waiting times or energy systems.",
+          "Allow solo play, local friends and AI where compatible; reuse existing earnings and tournament infrastructure without making exhibition rewards exploitable. Keep venues, career tour and ordinary quick matches independently accessible."
         ]
       },
       {
-        "title": "Phase 7 — Club venues, tables & equipment collection",
+        "title": "Phase 15 — Shot analysis & personal coaching",
         "items": [
-          "Expand the existing four-venue catalogue with a traditional pub snooker room, an academy practice hall, a modern city club, a vintage championship theatre and an international arena. Give each matching background artwork, lighting, table presentation and ambience in the existing visual style.",
-          "Add additional table presets for casual club play, tighter competition pockets and practice-friendly layouts. Keep the standard championship table unchanged; show which presets affect physics versus cosmetics and use shared table definitions.",
-          "Expand the existing five-cue catalogue with a small collection of ash, maple, carbon and commemorative cues, plus decorative rests and chalk choices where practical. Keep gameplay-affecting bonuses modest and offer a standardized competitive equipment preset.",
-          "Use the existing career shop, earnings and unlock requirements to reward participation, achievements and tournament victories. No real-money purchases, excessive grind or mandatory equipment upgrades. Preserve existing owned items, appearance settings and offline asset bundling."
+          "Build on the existing last-shot replay and scorecard to provide an optional post-shot coaching view in practice and completed matches. Show initial cue direction, actual ball paths, first contact, intended versus actual finishing position where an objective exists, and useful shot statistics.",
+          "Add an optional practice-only shot planner that simulates a small bounded set of candidate aim/power/spin combinations in an isolated copy of the table. Visualize suggested pot or safety routes and allow the player to try them manually; never let it modify the live match.",
+          "Extend saved scorecards into a compact improvement dashboard with trends for pot success, fouls, break sizes, positional accuracy and discipline-specific outcomes. Link weaker skills to relevant existing academy drills.",
+          "Keep all advice optional and unavailable during competitive turns unless explicitly enabled as an unranked assist. Retain bounded replay buffers, avoid expensive per-frame candidate searches, and verify identical live physics outcomes with coaching disabled."
         ]
       },
       {
-        "title": "Phase 8 — Match presentation, replays & personal records",
+        "title": "Phase 16 — Spectator mode & broadcast tournaments",
         "items": [
-          "Extend the current shot history into a compact match scorecard with per-frame results, highest breaks, pot success, foul counts, long pots and safety outcomes when those can be measured reliably. Distinguish measured shot results from inferred intent.",
-          "Add optional last-shot replay using captured ball positions and a small ring buffer of playback samples from the existing physics engine. Provide slow-motion and overhead viewing without recalculating or changing the actual match outcome.",
-          "Introduce optional broadcast-style presentation: player entrances, a compact match scoreboard, frame/match point announcements, century-break celebrations and venue-specific ambience. Keep a quiet club mode and allow skipping animations.",
-          "Add career records for centuries, maximum breaks appropriate to each variant, tournament history, rival streaks and venue milestones. Store compact summaries rather than unlimited replay data, prevent duplicate achievement awards and keep both 2D/3D play responsive on mobile and desktop."
+          "Extend the current AI controller and tournament simulator to allow optional live AI-versus-AI matches at the table. Choose any two supported opponents and watch their actual shots using existing physics, rules and camera controls; support both snooker and pool where AI is available.",
+          "Add pause, single-shot advance, normal speed, safe accelerated playback and instant result simulation. Use a single match-state owner and ensure fast-forward resolves complete shots before progressing; do not let a spectator match earn human career rewards.",
+          "Expand the existing broadcast presentation with a selectable spectator camera, automatic view changes between shots, compact bracket/score overlays, notable break announcements and optional local synthesized referee calls. Preserve quiet club mode and manual camera control.",
+          "Allow watching selected AI fixtures within existing tournaments or seasons instead of instantly simulating them. Commit the result once to the original fixture, maintain deterministic resume behavior and keep spectator mode entirely optional."
         ]
       }
     ]
