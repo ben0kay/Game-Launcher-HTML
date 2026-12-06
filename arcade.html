@@ -902,7 +902,104 @@ const GAMES = [
     "updatedAt": "2026-12-05T18:44:55Z",
     "summary": "Manage an Earth-wide idle civilization from 2026 onward. Develop industrial production chains, maintain population and essential supplies, research technology and launch the early space program.",
     "contents": [],
-    "cover": "assets/covers/terra-ascendant.webp"
+    "cover": "assets/covers/terra-ascendant.webp",
+    "ideas": [
+      {
+        "title": "Phase 8.11 — Resource integration and balancing (v17 follow-up audit)",
+        "items": [
+          "Audit the existing v17 Resource Economy Integration implementation before changing anything. Retain the unified ledger, storage progression, trade protection floor, percentage-of-incoming-output sales and measured net stockpile changes. Fix remaining inconsistencies rather than rebuilding these systems.",
+          "Map every resource to its producers, consumers, building costs, research, spacecraft, maintenance, contracts and megaprojects. Identify genuinely unused or underused materials; add meaningful sinks within existing recipes and facilities, not new resources for their own sake.",
+          "Give existing materials more uses: glass in greenhouses and observation decks; chemicals in medicine and water treatment; plastics in insulation and habitat equipment; copper wire and electronics in station power and surveillance; optics in sensors and telescopes; machinery, steel parts and robots in repair and maintenance; radiation shielding in habitats and ships; superconductors in grids and propulsion; nitrogen in agriculture and life support; concrete in reinforced infrastructure.",
+          "Verify that warehouses, orbital depots and capacity upgrades affect the correct inventories. Explain capacity-limited production and overflow losses clearly. Show gross output, consumption, local imports/exports, automatic sales, waste, reservations and actual net stockpile change without double counting.",
+          "Verify that automatic selling protects essential supplies, industrial requirements, contract commitments and reserved construction materials. Add convenient stockpile presets, strategic emergency reserves, efficiency ratings and clear producer/consumer links where helpful.",
+          "Review legacy direct-income colony factories and other shortcuts alongside physical local production, logistics and newer industries. Preserve useful early-game choices, rebalance excessive profits and prevent buy/sell, crafting or transport duplication loops.",
+          "Test representative early Earth, mid-game colony and late Solar System saves for positive/negative flows, full storage, competing reservations, offline catch-up and recovery from shortages. Keep existing balances where they work; no broad economy reset."
+        ]
+      },
+      {
+        "title": "Phase 8.12 — Human separatists and rebel factions",
+        "items": [
+          "Extend existing Overwatch, population, corporate economy and mission systems with a lightweight human separatist and criminal activity subsystem. Do not build a separate political strategy or combat game.",
+          "Introduce fictional factions with motivations, territories, relations, activity levels and histories. Examples: Belt Liberation Front (militant mining separatists), Crimson Directorate (former corporate security using stolen spacecraft), Phantom Syndicate (criminal cargo and technology theft), Free Martian Assembly (primarily peaceful autonomy movement). Connect existing corporations such as Helios Extraction, Meridian Freight, Vulcan Foundries and Ares Dynamics where appropriate.",
+          "Add incidents such as orbital station heists, cargo theft, industrial sabotage, stolen spacecraft, illegal mining, rogue corporate vessels, research facility break-ins, infrastructure seizure attempts, smuggling and black-market activity. Represent these through abstract strategic events and reports.",
+          "Connect local faction activity to colony happiness, economic conditions, taxation, supply shortages, autonomy and security coverage. Distinguish peaceful independence movements from violent or criminal splinter groups; allow relief deliveries, improved living conditions, negotiations and reasonable local autonomy to lower unrest.",
+          "Reuse Overwatch fleets, expedition/mission resolution, reputation, existing inventories and encounter catalogues for investigations and responses. Provide intelligence reports, most-wanted fictional criminals, corporate rivalries, activity histories, recovered cargo and occasional unique spacecraft or blueprints.",
+          "Keep regional activity persistent and readable. Give warnings, response opportunities and capped recoverable losses; avoid unavoidable offline catastrophes. Use stable faction/incident IDs and extend existing save migration and daily briefing."
+        ]
+      },
+      {
+        "title": "Phase 8.13 — Station protection and localized security",
+        "items": [
+          "Extend Overwatch's regional defence, garrisons and fleet coverage into installation-level security for existing stations, warehouses, shipyards, mining facilities, colonies and important infrastructure. Reuse existing location IDs; do not create a parallel world model.",
+          "Give each eligible installation a security rating, asset value, regional threat exposure and estimated hostile incident probability over an explicit period (for example, a real-world day). Explain the contributing factors and distinguish attack likelihood from damage if attacked.",
+          "Add upgrades and assignments using existing resources and research: security personnel, garrison districts, surveillance arrays, patrol craft, reinforced structures, shields, defensive installations, emergency response facilities and escorts.",
+          "Protection should meaningfully reduce heist/sabotage probability and improve defensive outcomes, with diminishing returns and sensible floors. Example tuning only: a station with 24% unprotected daily risk falls toward 3–5% with strong layered coverage. Avoid guaranteed safety or opaque rolls.",
+          "Consume existing manufactured components, credits, energy, personnel, fuel and munitions for security where appropriate. A patrol cannot provide full simultaneous coverage to several sites; grounded, damaged, busy or unsupplied ships must not contribute full defence. Make natural hazards require appropriate distinct safeguards.",
+          "Show compact security cards within existing colony, station, logistics and Overwatch views: protection score, incident risk, assigned ships, upkeep, upgrade options and reasons for changes. Consider optional station insurance and automatic emergency reserves.",
+          "Use one persistent event clock, capped offline losses and automated response policies. Test assignment exclusivity, low-supply behaviour, protection reducing incident frequency, saved incident outcomes and consistent catch-up."
+        ]
+      },
+      {
+        "title": "Phase 8.14 — Side missions and operations",
+        "items": [
+          "Extend existing missions, expeditions, Overwatch and corporate contracts with a shared optional side-operation catalogue. Reuse existing spacecraft, resources, research, destinations, timers, reward and reveal systems; no separate currency or combat mode.",
+          "Generate civilian, humanitarian, engineering, commercial, security and scientific opportunities from actual world conditions. Each should show prerequisites, suitable available ships, costs, duration, outcome chances and potential rewards.",
+          "Add examples: Silent Freighter (investigate missing cargo); The Ceres Heist (recover stolen goods); Emergency Oxygen (deliver vital supplies); Lost Prototype (recover a unique ship); Europa Expedition (ocean readings and rare samples); Solar Storm (assist damaged station).",
+          "Add Broken Supply Line (restore a route); Abandoned Observatory (historical records); Titan Rescue (rescue mission); The Defector (escort a fictional corporate whistleblower); Frontier Reconstruction (deliver machinery); Lunar Time Capsule (historical collectible). Add scientific grants, tourism/passenger operations and rare specimens using existing modules where meaningful.",
+          "Support occasional multi-stage stories, recurring fictional characters and discoveries, including partial success and no significant reward. Outcomes should affect actual local stockpiles, happiness, reputation, intelligence, research or fleet experience rather than just displaying flavour text.",
+          "Reserve resources and assign ships once, prevent conflicting assignments and duplicate rewards, persist resolved outcomes and continue appropriate missions offline. Surface completed operations and new opportunities in the existing daily briefing.",
+          "Keep operation cards compact with filters and contextual entry points from the relevant module. Include reusable templates so dozens more operations can be authored later."
+        ]
+      },
+      {
+        "title": "Phase 8.15 — Maintenance, wear and infrastructure reliability",
+        "items": [
+          "Build on the existing v13 spacecraft condition, experience, maintenance and logbook features and existing logistics upkeep. Do not recreate fleet maintenance or impose an incompatible second condition system.",
+          "Extend lightweight condition and reliability to relevant factories, orbital stations, warehouses, transport infrastructure and installations. Reuse existing facility records or aggregated tiers, avoiding per-building micromanagement at large scale.",
+          "Use existing machinery, steel parts, electronics, hull plating, batteries and industrial robots as meaningful recurring maintenance inputs. Connect repair speed to supplied facilities, workforce and available materials.",
+          "Introduce scheduled overhauls, occasional recoverable equipment failures, emergency engineering operations and automatic repair priorities/budgets. Let well-maintained assets operate with minimal intervention.",
+          "Poor maintenance should gradually reduce efficiency and readiness, not suddenly destroy infrastructure. Cap wear and provide fallback recovery to avoid circular economic failures or offline death spirals.",
+          "Show concise condition, reliability, projected material demand, service costs and repair progress in existing cards. Add optional service records, fleet medals, and advisor recommendations for important maintenance shortages.",
+          "Verify actual resource deductions, operational effects, safe offline progression and backward-compatible condition defaults."
+        ]
+      },
+      {
+        "title": "Phase 8.16 — Recycling, salvage and resource recovery",
+        "items": [
+          "Extend existing colonial recycling buildings, salvage vessel classes, expedition salvage, Overwatch rewards and heritage-hangar retirement. Preserve existing unique ships and history; do not introduce redundant systems.",
+          "Allow retired equipment, obsolete operational spacecraft, damaged components, industrial byproducts and recovered wreckage to yield reusable materials through existing processing facilities and recipes. Use a minimal shared scrap catalogue only where needed.",
+          "Introduce material recovery recipes for steel, aluminum, copper, electronics and selected advanced components; research can improve recovery efficiency and reduce waste.",
+          "Add salvage operations, abandoned cargo recovery, damaged-equipment retrieval and rare historical technology finds. Reuse current salvage ships, expedition odds, fleet assignment and rewards.",
+          "Connect recycling to colony self-sufficiency, industrial efficiency, pollution reduction and repair supply chains. Preserve museum/heritage records and collectible ownership when operational hulls are retired; require confirmation for irreversible retirement.",
+          "Add automatic recycling rules, reserve thresholds and clear recovery previews. Make physical recovery and any credit refund consistent so manufacturing-retirement and crafting-recycling loops cannot generate infinite resources or money.",
+          "Test resource accounting, duplicate reward prevention, storage limits and offline completion; retain the existing UI and save compatibility."
+        ]
+      },
+      {
+        "title": "Phase 8.17 — Economic interdependency and systemic depth",
+        "items": [
+          "Perform a targeted integration pass across the existing economy, population, industry, research, expeditions, logistics, corporations, fleet, Overwatch, colonies, megaprojects and frontier modules. Before adding a mechanic, determine whether an existing system can be extended to achieve the same purpose.",
+          "Make happiness and education meaningfully influence productivity and science within reasonable bounded modifiers. Tie colony shortages to local commercial demand and unrest; use relief missions, festivals and infrastructure to provide recovery.",
+          "Make military readiness reflect real availability of crew, fuel, munitions, condition, upkeep and supplied local defence. Review grounded flags against actual fleet power and readiness calculations; prevent unavailable ships providing full protection.",
+          "Use existing scientific discoveries to unlock recipes, research, efficiencies or specialized components where sensible. Connect corporate research grants, trade and tourism to real industries, population, logistics and available assets.",
+          "Make commercial activity generate transportation and security demand. Protected routes should improve reliability; supply delays should create actual shortages or opportunities. Industrial capacity should influence construction and repair speeds through existing production and reservation systems.",
+          "Connect megaproject benefits to existing industries, local colonies and ship capabilities, not duplicate arbitrary multipliers. Humanitarian operations improve regional prosperity and relations; recovered technology can unlock selected manufacturing recipes.",
+          "Keep benefits and penalties bounded and explain their sources in tooltips, economic reports and advisor recommendations. Avoid compounding penalties, forced busywork and unrecoverable circular dependencies. Test cross-module transactions and recovery paths."
+        ]
+      },
+      {
+        "title": "Phase 8.18 — Solar civilization polish and pre-interstellar readiness",
+        "items": [
+          "Review the entire existing progression from 2026 Earth through the advanced Solar System, frontier and Meridian Ark readiness. Do not add interstellar travel or new major gameplay systems in this phase.",
+          "Audit progression pacing, resource caps and sinks, construction costs, tech gates, population growth, spacecraft costs, mission rewards, threat difficulty, megaproject durations and the value of earlier content in late game. Use representative fresh and mature saves.",
+          "Review offline simulation consistency, including the existing 16-hour cap and efficiency factor. Inspect whether Overwatch event generation/resolution handles large offline steps consistently; distinguish real-time clocks from accelerated game-calendar clocks and maintain gentle capped losses.",
+          "Prevent negative inventory, resource duplication, repeated rewards, invalid reservations, inconsistent ship assignments, hidden starvation, stale rate displays and progression deadlocks. Verify save migrations and deterministic pending outcomes across reloads.",
+          "Improve the existing daily briefing, notifications, contextual navigation, advisor, resource tooltips, galactic news reports, and optional automation presets. Highlight important decisions and explain bottlenecks without flooding the player.",
+          "Add small polish where it fits existing foundations: ship naming and registration, service medals, historical spacecraft museum entries, industrial efficiency ratings, strategic emergency reserves, rare collections and attractive existing progress/reveal animations.",
+          "Keep the current mission-control design, desktop/mobile layouts, artwork and standalone HTML export. Prefer existing subtabs, filters and collapsible panels over new rail buttons. Test progression, pause/speed, offline catch-up and all affected systems before finishing. Leave humanity inside the Solar System until Phase 9 is explicitly requested."
+        ]
+      }
+    ]
   },
   {
     "id": "snooker-club",
