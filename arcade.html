@@ -1113,7 +1113,139 @@ const GAMES = [
         ]
       }
     ],
-    "cover": "assets/covers/starfall-frontier.webp"
+    "cover": "assets/covers/starfall-frontier.webp",
+    "ideas": [
+      {
+        "title": "Phase 1 — Refining, fabrication & resource progression",
+        "items": [
+          "Expand Starfall Frontier's existing mine–salvage–dock–upgrade loop into a lightweight crafting economy. Retain all eight existing minerals (Ferrite, Carbon, Silica, Titanium, Aetherium, Platinum, Voidglass and Biomass), credits, salvage, current upgrades and blueprint unlocks; do not replace them or reset player inventories.",
+          "Create shared item and recipe catalogues with stable IDs, categories (raw, refined, component, finished product), stack quantities, descriptions, values, inputs, outputs and unlock requirements. Recipes should be data-driven rather than separate hardcoded handlers.",
+          "Introduce a small initial production tree: Ferrite into metal plates, Carbon into composite sheets, Silica into circuitry, Titanium into reinforced alloy, Aetherium into energy crystals; use those refined materials to fabricate mechanical parts, power regulators, shield components and engine assemblies. Reserve Platinum, Voidglass and Biomass for a few advanced or faction-specific recipes.",
+          "Add Refinery and Fabricator sections to the existing docking interface, with recipe lists, available/required material counts, output preview, quantity selection, craft-one/craft-max actions and clear affordability feedback. Keep processing immediate or very short; do not add long mandatory timers.",
+          "Make basic repair kits, rocket ammunition and a few useful existing equipment items craftable. Preserve credit-based purchasing as a valid alternative, and retain Carbon-to-fuel emergency refining and the existing Refinery module. Reuse the same blueprint unlocks for relevant prototype recipes.",
+          "Extend the Cargo Hold UI to display item categories, stack counts and descriptions. Support selective sale of individual stacks and quantities alongside Sell All with a clear confirmation or category filter so important crafting components are not accidentally liquidated.",
+          "Connect crafting to Engineering specialization in a restrained way and balance yields/prices so mining, salvage and combat remain viable. Do not introduce dozens of intermediate ingredients before their uses exist.",
+          "Persist crafted items and unlocks in each pilot profile with safe defaults for older saves. Verify recipe transactions are atomic, quantities cannot go negative, full inventories are handled sensibly, and crafting/selling/repairing still work after save, reload and sector travel."
+        ]
+      },
+      {
+        "title": "Phase 2 — Internal ship systems & meaningful field repairs",
+        "items": [
+          "Build on the current hull, shield, heat, fuel, oxygen, reactor power modes and walkable ship interior (X). If the starting version does not yet have the interior, introduce the existing intended bridge/reactor/life-support/fuel/cargo/airlock layout first; do not create a second competing system.",
+          "Give each ship reusable internal systems with current/max condition: engines, thrusters, reactor, shield generator, weapons, sensors, cargo and life support. Start with a simple 100% condition scale and normal/damaged/critical/disabled thresholds; show condition in the Ship Modules panel and relevant consoles.",
+          "Only expose internal systems to ordinary combat damage after shields are depleted and hull damage is sufficiently severe. Use restrained, bounded penalties: engine damage reduces acceleration, sensor damage reduces scan range, weapon damage increases cooldown, reactor damage reduces energy recovery and shield-system damage weakens recharge. Provide emergency mobility even at zero engine condition.",
+          "Make internal rooms and consoles useful: inspect system damage, perform a field repair with appropriate crafted parts or salvage, refill oxygen while docked and retain existing reactor venting/power modes. Make station repairs able to service internal damage as well as hull; show the costs before committing.",
+          "Keep flight controls arcade-simple. Do not add pipe networks, detailed crew simulation or repetitive oxygen babysitting; make healthy life support forgiving on routine journeys, increase risk when damaged, warn early and provide a practical emergency recovery option. Maintain the existing world-time pause while aboard.",
+          "Use shared deck templates with modest layout differences for small interceptor, medium utility and heavy chassis. Reuse art, movement and interaction code; avoid requiring a separate engine or unique full interior for every ship.",
+          "Provide an accessible system overview with the reason for each performance penalty, repair material needs and status messages. Ensure condition never causes permanent softlocks and avoid excessive random damage or double-counting existing hull-wear penalties.",
+          "Save condition and repair state per owned ship where supported, default older saves to healthy systems, and test combat damage, repair, dock/undock, death/respawn, switching chassis and save/reload. If Phase 1 is unavailable, use existing salvage and minerals as repair inputs."
+        ]
+      },
+      {
+        "title": "Phase 3 — Equipment grades, engineering & diverse ship builds",
+        "items": [
+          "Deepen the current six chassis, weapon mounts, equipment bays, five upgrade lines, faction gear and pilot specializations without changing the basic flight controls. The goal is a ship that can be optimized through many small choices, not a mandatory simulator or an endless series of stronger items.",
+          "Introduce stable equipment instances and five quality grades: Common, Improved, Advanced, Superior and Prototype. Quality should modestly improve only explicitly grade-scaled stats; ordinary existing equipment migrates to a sensible default grade, and named blueprint prototypes retain their unlock identity.",
+          "Separate major equipment (armour, shield generator, reactor, thrusters, sensors and weapons) from smaller passive tuning modules (capacitors, heat sinks, targeting processors, power regulators). Preserve the existing equipment bay limits and upgrades; use a gradual migration rather than duplicating the old stat bonuses.",
+          "Add armour material identities with real trade-offs: inexpensive heavy Ferrite plating, light Carbon composite, balanced Titanium alloy, and rare Voidglass with a signature or mobility advantage. Avoid making every rare material strictly superior in every stat.",
+          "Introduce a simple mass model covering hull, installed gear and cargo. Apply a mild bounded effect to acceleration and handling, and optionally fuel efficiency. A loaded Prospector should feel heavier returning to a station without becoming frustrating to fly.",
+          "Add passive reactor output/load and cooling capacity/heat load to the existing energy and heat systems. Heavy beams consume more power and cooling; kinetic weapons use less power but may consume ammunition where appropriate. Overcapacity causes small transparent penalties, not an instant shutdown; existing power modes remain usable.",
+          "Offer side-by-side equipment comparisons, grade colours plus text labels, and a stat breakdown showing base chassis, equipment, permanent upgrades, mass and condition. Add a few restrained faction synergies, such as Simulant energy efficiency and Corp shield recovery, without requiring full sets.",
+          "Use one shared derived-stat pipeline so equipping, repairing, upgrading and loading saves cannot stack a modifier twice. Keep all current chassis and equipment valid, test diverse builds and bound stacking bonuses; preserve installed items and ownership through save migrations."
+        ]
+      },
+      {
+        "title": "Phase 4 — Distinct stations & connected local economies",
+        "items": [
+          "Expand existing dockable stations and abandoned station POIs into a shared station-type catalogue. Keep the current docking interaction, faction ownership, reputation and basic safety services; do not replace the sector generator or turn the game into an economy simulator.",
+          "Introduce a focused initial set of station roles: general trading outpost, mining refinery, fabrication facility, shipyard, military outpost, research laboratory, fuel depot and black market. Use optional service flags so a large hub can offer several services and a small outpost only a few.",
+          "Give each station type an easily recognized vector silhouette, map icon, title, service list and brief faction flavour while preserving current artwork. Reuse faction palettes and existing station rendering rather than adding external assets.",
+          "Make inventories and prices reflect local role, faction, danger and resource availability using bounded, predictable variations. Refineries buy ore, laboratories value rare minerals, military stations stock weapons/ammo, and fuel depots offer economical refuelling. Retain access to essential repairs/fuel at safe hubs.",
+          "Add a station directory and map tooltip showing discovered locations, services, faction standing requirements and current journey region. Allow waypoint selection from the directory using the existing navigation system.",
+          "Make remote expeditions fair: ensure a reachable supply option in starter regions and reasonable resupply opportunities deeper out; give players advance warnings about isolated regions. Reuse current station and POI persistence so destroyed stations do not magically return.",
+          "Integrate crafting services from Phase 1 where available, otherwise keep ordinary purchases and upgrades working. Treat abandoned stations as limited salvage/restoration opportunities rather than fully staffed stores by default.",
+          "Keep prices, stock and station state in stable data and save structures, with deterministic station identities per seed. Test existing docking, selling, buying, reputation restrictions, supply availability, map markers and persistence across region transitions."
+        ]
+      },
+      {
+        "title": "Phase 5 — Contracts, bounties & side missions",
+        "items": [
+          "Add a reusable optional contract board to friendly/neutral stations, using current sectors, faction relations, ship classes, discoveries, mining, salvage and pilot XP. Do not impose a mandatory story or prevent normal free exploration.",
+          "Define contract templates with stable IDs, issuer, objective type, difficulty, target/location, requirements, reward, progress, expiry (optional), completion/failure and faction reputation effects. Use a shared event-driven tracker for mining, kills, scans, deliveries and encounters rather than separate quest logic for each entry.",
+          "Start with mining orders, named bounties, cargo delivery, derelict black-box recovery and reconnaissance scans. Then add escort, distress rescue, relay sabotage, station defence and optional smuggling contracts using existing ship/POI systems.",
+          "Generate a few appropriate contracts per station and threat level. Show clear objectives, estimated danger, rewards, destination, fuel considerations and whether completing the mission affects another faction. Avoid unreachable targets or jobs that require inaccessible late-game equipment.",
+          "Add an active-contract tracker to the Journey Log or a compact dedicated tab, with progress, tracked target, waypoint, abandon action and turn-in instructions. Keep the flight HUD uncluttered and never require returning across an inaccessible journey boundary.",
+          "Reward credits, relevant specialization XP, reputation, useful components and occasional blueprint unlocks. Give noncombat pilots meaningful progression and prevent endlessly farming trivial jobs; avoid excessive timed missions.",
+          "Persist accepted, completed and failed contracts, stable objective entities and one-time rewards. Ensure destroyed targets, escort deaths, abandoning contracts, save/reload and travel cannot duplicate rewards or permanently block unrelated gameplay.",
+          "Test representative contracts from acceptance through completion, failure and reload; verify existing spontaneous encounters, reputation and open-world freedom remain intact. If earlier crafting/station phases are not installed, use existing resources and services as fallbacks."
+        ]
+      },
+      {
+        "title": "Phase 6 — Asteroid formations, hazards & tactical environments",
+        "items": [
+          "Extend the current seeded asteroid clusters, rich fields, nebulae, storms, gas, toxic zones and gravity rifts (where present) through a reusable environment/formation catalogue. Retain the quiet-space pacing, existing mineral distribution and sector streaming.",
+          "Add distinct procedural asteroid formations: sparse scatter, elongated belts, dense cores, archipelagos of several islands, rich mineral seams, debris graveyards and rare oversized isolated rocks. Give each configurable size, density, ore composition and threat bounds.",
+          "Vary existing asteroid artwork through size, shape, mineral veins and richness cues while preserving geometric vector style and prerendered caching. Make rich veins readable without replacing the current visuals or generating expensive per-frame textures.",
+          "Give terrain a small number of meaningful combat effects: asteroid cover blocks appropriate projectiles and reduces explosion damage behind it; dense clusters weaken detection; gas clouds reduce sensor or targeting efficiency; electrical storms disrupt shield recharge. Reuse the existing hazard framework and avoid applying penalties twice.",
+          "Use the existing sensor scan and map to warn about field type, valuable deposits and major hazards. Introduce appropriate equipment counters, such as hardened sensors or insulation, with reasonable alternatives for ordinary ships.",
+          "Keep important stations, mission targets and spawn routes accessible with exclusion zones. Give NPCs simple local obstacle avoidance and safe escape routes, and ensure large ships cannot become permanently stuck in dense belts.",
+          "Use bounded population budgets, spatial checks, cached graphics and existing 3x3 streaming. Preserve deterministic generation and saved asteroid destruction; old visited sectors should remain intact rather than being regenerated unexpectedly.",
+          "Test several seeds, early/deep threat levels, low-end performance, mining, projectile collisions, map updates and persistent mined-out rocks. Make environmental danger readable and rewards proportional to risk."
+        ]
+      },
+      {
+        "title": "Phase 7 — Faction doctrines, patrols & localized warfare",
+        "items": [
+          "Expand the existing Simulants, Rust Rebels, Corp Syndicate, Swarm, Automated and Frontier Pact rather than adding more factions immediately. Keep their existing palettes, ship classes, relationship matrix, attack patterns and player reputation.",
+          "Use reusable doctrine and role profiles to differentiate behaviour: Simulants coordinate precise strafes and focus fire; Rebels use loose ambushes and erratic attacks; Corp protects convoys and retreats in formation; Swarm closes distance and reinforces nests; Automated follows patrol and activation rules; Frontier civilians prioritize survival.",
+          "Build lightweight detection and investigation on existing sensors and AI: firing, boosting and mining create temporary detectable signatures, asteroid cover and nebulae affect visibility, and allies can share last-known positions within bounded range. Enemies should investigate rather than gain omniscient tracking.",
+          "Add a small encounter catalogue for patrols, escorted miners, cargo convoys, ambushes, border skirmishes, reinforcement calls and rare station raids. Extend the existing spawn groups and difficulty tiers; avoid making every sector a battlefield.",
+          "Introduce optional false radar contacts for Simulant/Automated ambushes and derelicts, with clear uncertainty cues and advanced sensor counterplay. Keep fake blips separate from real entities.",
+          "Let nearby conflict outcomes have simple persistent consequences such as destroyed patrols, disrupted station services, temporary local danger or altered reinforcement rates. Use bounded event timers and snapshots, not a full off-screen galactic simulation.",
+          "Connect these events to faction reputation and optional contracts where available. Ensure neutral pilots can avoid choosing sides and provide recovery paths from accidental aggression without trivializing consequences.",
+          "Test ally/enemy relationships, neutral retaliation, formation movement, off-screen AI budgets, cleared sectors, permanent elite deaths and save/reload. Preserve quiet exploration and cap local reinforcements."
+        ]
+      },
+      {
+        "title": "Phase 8 — Deployable drones, companions & carrier play",
+        "items": [
+          "Extend the existing Drone Bay blueprint/equipment and its automatic discovery effect into a reusable active-drone system. Preserve existing Drone Bay ownership and functionality, and keep drones optional rather than requiring them on all ships.",
+          "Define shared drone roles, deployment limits, launch/recovery, range, movement, target rules, durability, upkeep and owner identity. Start with mining, scout and salvage drones; add combat, repair and missile-defence drones as distinct catalogue entries using shared AI and weapon foundations.",
+          "Mining drones harvest nearby assigned asteroids and return resources, scout drones reveal hidden POIs, salvage drones retrieve wreck drops, combat drones engage hostiles, repair drones restore limited condition, and defence drones intercept eligible missiles rather than ordinary bullets.",
+          "Use simple commands such as deploy/recall, follow, work and defend, accessible through an uncluttered drone control panel. Prevent drones from targeting neutral factions, stealing unrelated loot, or acting as unlimited free resource generators.",
+          "Give drone capacity and operation range meaningful equipment/chassis trade-offs. Introduce a specialist carrier chassis only once the drone foundation works; give it weaker personal firepower or mobility in exchange for additional capacity.",
+          "Add purchase, crafting or blueprint unlock paths using existing station equipment and resource systems; keep drone rebuilding costs modest. Drones should return or safely resolve when docking, jumping, switching ships or respawning.",
+          "Use existing vector art, spatial queries, entity pooling/culling where appropriate and bounded per-owner/global drone counts. Avoid expensive repeated scans or uncontrolled drone swarms.",
+          "Persist owned drones, loadouts and relevant deployed state without duplicate spawns or inventory loss. Verify deployment, destruction, recovery, task completion, faction hostility, docking, sector transitions and older save compatibility."
+        ]
+      },
+      {
+        "title": "Phase 9 — Derelict boarding & exploration",
+        "items": [
+          "Build on the existing derelict, abandoned station, research site, cache and signal POIs plus the walkable ship interior. Add optional boarding for selected discoveries while retaining the existing quick-salvage interaction for ordinary wrecks. If interiors are absent in the starting build, introduce a small reusable top-down room framework first.",
+          "Create a seeded modular interior catalogue with a few layouts: small cargo wreck, damaged research vessel, abandoned station and ancient Automated facility. Use reusable rooms, doors, consoles, containers and navigation rules rather than handcoding every map.",
+          "Start with simple activities: open doors, restore power, access terminals, recover a black box, search cargo, solve a small optional access puzzle and find rare blueprints or materials. Do not introduce a full separate on-foot combat engine in this phase.",
+          "Add environmental variety such as dark rooms, emergency lighting, low oxygen, sealed vaults, damaged reactors and dormant Automated security. Use readable warnings and simple interaction rules; optional Swarm infestation can be presented as a hazard or blocked route.",
+          "Use an airlock entry/exit flow and a clear return-to-ship action. Preserve the existing pause convention while aboard or exploring unless a later separate phase explicitly changes it. No unavoidable external ship destruction while the player is in a menu/interior.",
+          "Scale rewards and risks with POI rarity and danger. Integrate existing scanning, specialization XP, blueprint unlocks and optional recovery contracts without making ordinary salvage obsolete.",
+          "Persist discovered rooms, opened containers, repaired consoles and collected rewards using stable POI/room IDs; boarded wrecks must not replenish loot through re-entry or reloading. Allow a safe exit when objectives are incomplete.",
+          "Test boarding and returning, blocked doors, repeat visits, loot collection, death/recovery, sector travel and old saves. Preserve existing procedural vector visuals and avoid external dependencies or excessive room count."
+        ]
+      },
+      {
+        "title": "Phase 10 — Capital ships, destructible systems & dedicated bosses",
+        "items": [
+          "Expand the current cruiser, dreadnought, capital, named elite and multi-phase Titan encounters. Keep Dreadwing, Rust King, Paragon, The Maw and Warden recognizable, and preserve their existing attacks, faction palettes and saved defeat state.",
+          "Create an optional shared hardpoint catalogue for large ships with position, aim arc, health, linked attack channel and destruction effect. Introduce targetable turrets, missile pods, shield emitters and engines on selected advanced enemies, not every ordinary fighter.",
+          "Make disabling a hardpoint produce a meaningful bounded change: destroyed turret stops its channel, shield emitter weakens recharge, engine damage reduces mobility, and exposed reactor enables a clear vulnerability window. Ensure the main hull remains a viable target and prevent invulnerable softlocks.",
+          "Extend existing attack channels with readable telegraphs, cooldown groups, distinct windups and recovery windows. Add a few faction-specific patterns such as Simulant sweeping lances, Rebel improvised salvos, Corp precision barrages, Swarm spawning waves and Automated radial defenses.",
+          "Introduce interceptable heavy missiles and limited escort reinforcement waves with clear caps. Keep ordinary bullets inexpensive and non-interactable; preserve the arcade dodge-and-shoot feel and avoid unavoidable overlapping attacks.",
+          "Add optional special boss destinations inspired by the original Vector Space Shooter: dedicated scrolling encounter arenas with scripted stages, entry briefing, preparation opportunity and exit back to the normal journey. Keep these separate from ordinary procedural sector battles and start with one Dreadwing-style encounter before expanding.",
+          "Reward challenging encounters with meaningful but balanced credits, rare components, blueprints and unique equipment. Support retry or retreat where appropriate without allowing repeat farming of one-time elite rewards.",
+          "Persist boss IDs, defeat flags, rewards and encounter state safely. Verify hardpoint damage, phase transitions, escort caps, missile interception, player death, retreat, re-entry and save/reload. Maintain existing open-world boss encounters and performance rather than replacing them."
+        ]
+      }
+    ]
   },
   {
     "id": "castle-of-bricks",
