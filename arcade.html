@@ -626,10 +626,6 @@ const DEVELOPMENT = {
   ],
   "nexus-command": [
     [
-      "0gwznrrf4p#edit:new",
-      "PUv5T5wi7FqHXSNDkBvD"
-    ],
-    [
       "z7h1vql7ub#edit:new",
       "hPLavtbOWllAQkLEZEAH"
     ]
@@ -702,8 +698,8 @@ const DEVELOPMENT = {
   ],
   "starfall-frontier": [
     [
-      "cuj3973xla#edit:new",
-      "L0T8JSHEpRIEFXp9qaDY"
+      "wqaf2xjszi#edit",
+      null
     ]
   ]
 };
@@ -813,10 +809,10 @@ function makeDevelopment(g){
    copy.type="button";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(password);copy.textContent="Copied";}catch{copy.textContent="Select and copy code";}});
    row.append(value,copy);entry.append(row);
   }else entry.append(el("span","small","No password recorded"));
-  if(g.id==="nexus-command")entry.append(el("span","small","Version/password pairing inferred"));
+  if(g.id==="nexus-command")entry.append(el("span","small","Official V2 · Existing development code not independently verified"));
   panel.append(entry);
  });
- if(["dark-signal","neon-bastion","nexus-command"].includes(g.id))panel.append(el("span","small","Project match unverified"));
+ if(["dark-signal","neon-bastion"].includes(g.id))panel.append(el("span","small","Project match unverified"));
  return panel;
 }
 function makeCard(g){
