@@ -29,6 +29,7 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 | `games/snooker-club-offline.html` | **Snooker Club** — Play local two-player snooker or solo practice drills with 2D and 3D views, fine aiming and cue-ball spin. |
 | `games/starfall-frontier-offline.html` | **Starfall Frontier** — Pilot your own spacecraft through an open-world galaxy. Fight rival factions, mine asteroids, salvage wrecks and upgrade your ship. |
 | `games/castle-of-bricks-offline.html` | **Castle of Bricks** — Collect and place red bricks, smash cracked walls, dodge castle hazards and gather every coin to unlock the exit. |
+| `games/galactic-foundry-offline.html` | **Galactic Foundry** — Idle planetary mining, freighter logistics and ore sales across twelve worlds. |
 
 Each game is a separate HTML file containing its own gameplay code, interface and assets as exported or adapted for offline use. The launcher links to these files; it does not contain the games themselves.
 
@@ -38,7 +39,7 @@ Follow the complete [game-integration standard in AGENTS.md](AGENTS.md). Every n
 
 ## Arcade browsing and game information
 
-- Cinematic generated or owner-approved key art is the default cover standard (see AGENTS.md). Store optimized local WebP assets in `assets/covers/<game-id>.webp` and register the `cover` field. All 16 currently registered games use cinematic artwork with their original SVGs retained as fallbacks.
+- Cinematic generated or owner-approved key art is the default cover standard (see AGENTS.md). Store optimized local WebP assets in `assets/covers/<game-id>.webp` and register the `cover` field. Sixteen games use cinematic artwork with SVG fallbacks; Galactic Foundry currently uses a dedicated SVG cover.
 
 - Sort by catalogue order, title, update date or last played. Compact view and sorting preferences are stored locally in the browser.
 - The last-played date records launches through the arcade (including embedded play), not verified gameplay duration or direct visits outside the launcher.
@@ -48,7 +49,7 @@ Follow the complete [game-integration standard in AGENTS.md](AGENTS.md). Every n
 
 ### Developer expansion ideas
 
-In Developer Mode, every game has an **Ideas** button. It opens a shared modal with proposed development phases, a standard preservation instruction, and a copyable prompt per phase (including the instruction, game title and full bullets). Use `ideas: [{title, items}]` in the catalogue; games without a roadmap display an empty state. DemonStar, Word Mojo Gold, Castle of Bricks, Fractured Horizons, Snooker Club, Starfall Frontier and Terra Ascendant have phased expansion roadmaps. Terra Ascendant's eight pre-interstellar refinement phases (8.11–8.18) extend existing v17 resource integration, rebel activity, local security, side operations, maintenance, recycling, systemic interdependency and Solar System polishing. Starfall Frontier has ten detailed phases based on the owner's newer export and original Vector Space Shooter design; the roadmap does not modify the playable export. See AGENTS.md for the authoring standard.
+In Developer Mode, every game has an **Ideas** button. It opens a shared modal with proposed development phases, a standard preservation instruction, and a copyable prompt per phase (including the instruction, game title and full bullets). Use `ideas: [{title, items}]` in the catalogue; games without a roadmap display an empty state. DemonStar, Word Mojo Gold, Castle of Bricks, Fractured Horizons, Snooker Club, Starfall Frontier, Terra Ascendant and Galactic Foundry have phased expansion roadmaps. Terra Ascendant's eight pre-interstellar refinement phases (8.11–8.18) extend existing v17 resource integration, rebel activity, local security, side operations, maintenance, recycling, systemic interdependency and Solar System polishing. Starfall Frontier has ten detailed phases based on the owner's newer export and original Vector Space Shooter design; the roadmap does not modify the playable export. See AGENTS.md for the authoring standard.
 
 ## Adding another section
 
@@ -90,6 +91,8 @@ Create a standalone page (or a dedicated subfolder for a larger application), th
 - snooker-club-offline.html: repaired; syntax passed.
 
 No browser smoke test performed. Uploaded gameplay was retained; repairs concern export markup, script parsing and local storage identifier collisions only.
+
+- Galactic Foundry: standalone HTML export registered with grouped Info, six expansion phases and the supplied Perchance URL. Source inspected; browser play and offline behavior untested. Dedicated SVG cover used pending cinematic artwork. The export's Download Offline Copy action references a Perchance-relative path that may not resolve on GitHub Pages.
 
 ## Verification
 
