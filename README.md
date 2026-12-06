@@ -92,7 +92,7 @@ Create a standalone page (or a dedicated subfolder for a larger application), th
 
 No browser smoke test performed. Uploaded gameplay was retained; repairs concern export markup, script parsing and local storage identifier collisions only.
 
-- Galactic Foundry: standalone HTML export registered with grouped Info, six expansion phases and the supplied Perchance URL. Source inspected; browser play and offline behavior untested. Dedicated SVG cover used pending cinematic artwork. The export's Download Offline Copy action references a Perchance-relative path that may not resolve on GitHub Pages.
+- Galactic Foundry: standalone HTML export registered with grouped Info, a 24-phase expansion roadmap (Phases 2–25; Phase 1 is implemented) and the supplied Perchance URL. Source inspected; browser play and offline behavior untested. Dedicated SVG cover used pending cinematic artwork. The export's Download Offline Copy action references a Perchance-relative path that may not resolve on GitHub Pages.
 
 ## Verification
 
