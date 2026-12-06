@@ -48,7 +48,7 @@ Follow the complete [game-integration standard in AGENTS.md](AGENTS.md). Every n
 
 ### Developer expansion ideas
 
-In Developer Mode, every game has an **Ideas** button. It opens a shared modal with proposed development phases, a standard preservation instruction, and a copyable prompt per phase (including the instruction, game title and full bullets). Use `ideas: [{title, items}]` in the catalogue; games without a roadmap display an empty state. Word Mojo Gold and Castle of Bricks have phased expansion roadmaps. See AGENTS.md for the authoring standard.
+In Developer Mode, every game has an **Ideas** button. It opens a shared modal with proposed development phases, a standard preservation instruction, and a copyable prompt per phase (including the instruction, game title and full bullets). Use `ideas: [{title, items}]` in the catalogue; games without a roadmap display an empty state. Word Mojo Gold, Castle of Bricks and Fractured Horizons have phased expansion roadmaps. See AGENTS.md for the authoring standard.
 
 ## Adding another section
 
