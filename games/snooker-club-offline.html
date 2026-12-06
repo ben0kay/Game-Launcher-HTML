@@ -532,7 +532,7 @@
       </button>
       <button type="button" class="menu-item" id="offlineBtn" disabled="">
         <span class="mi">💾</span>
-        <span class="mt"><b>Download offline copy</b><small id="offlineStatus">⏳ Building offline file…</small></span>
+        <span class="mt"><b>Download offline copy</b><small id="offlineStatus">Single .html file — play anywhere, no internet needed.</small></span>
         <span class="go">›</span>
       </button>
       <button type="button" class="menu-item" id="houseBtn">
@@ -573,7 +573,7 @@
     <div id="matchBar" class="pill" style="margin:4px auto;max-width:640px">You 0–0 T2 · F1 0–0 · 📍 The Local Club</div>
     <div class="stage">
       <canvas id="tableCanvas" width="50" height="50"></canvas>
-      <div id="toast" hidden=""></div>
+      <div id="toast" class="pop" hidden="">✅ Offline copy downloaded — play it anywhere!</div>
       <div id="replayBar" hidden="" style="display:flex;gap:6px;justify-content:center;align-items:center;margin-top:6px;flex-wrap:wrap">
         <span class="pill">🎬 REPLAY</span>
         <button class="btn" id="replayPlayBtn">⏸ Pause</button>
@@ -807,16 +807,16 @@
       <p class="hint" style="margin-top:0">Four difficulties × 14 rated rivals with real personalities — positional play, safeties, snookers, nerves and all. Tap a face below for their dossier.</p>
       <label class="ai-name">Your name<input id="aiHumanName" type="text" maxlength="14" value="You"></label>
       <div class="airow-label">Difficulty</div>
-      <div id="aiDiffRow" data-built="1"><button class="diffpill" data-diff="rookie"><b>Rookie</b><br><small>Learning the table</small></button><button class="diffpill sel" data-diff="club"><b>Club Player</b><br><small>Solid amateur</small></button><button class="diffpill" data-diff="pro"><b>Professional</b><br><small>Tournament standard</small></button><button class="diffpill" data-diff="world"><b>World Class</b><br><small>Near-perfect</small></button></div>
+      <div id="aiDiffRow"></div>
       <div class="airow-label">Opponent</div>
-      <div id="aiPersonaGrid" data-built="1"><button class="persona sel" data-pers="sniper"><div class="ph"><span class="pe"><img src="src/images/players/lin-ice.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'"><span style="display:none">🎯</span></span><span><span class="pn">Marcus Steele <i>“Sniper”</i></span><br><span class="pt">Pot-first predator</span></span></div><div class="pd">Attacks anything makeable. Rarely plays safe — for better or worse.</div><div class="stat"><i>AGG</i><span class="bar"><b style="width:92%"></b></span></div><div class="stat"><i>SAF</i><span class="bar"><b style="width:12%"></b></span></div><div class="stat"><i>SPIN</i><span class="bar"><b style="width:45%"></b></span></div></button><button class="persona" data-pers="tactician"><div class="ph"><span class="pe"><img src="src/images/players/vera-spider.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'"><span style="display:none">🕷️</span></span><span><span class="pn">Vera Quinn <i>“Spider”</i></span><br><span class="pt">Chess on cloth</span></span></div><div class="pd">Drowns you in safeties, then punishes the first mistake.</div><div class="stat"><i>AGG</i><span class="bar"><b style="width:32%"></b></span></div><div class="stat"><i>SAF</i><span class="bar"><b style="width:88%"></b></span></div><div class="stat"><i>SPIN</i><span class="bar"><b style="width:30%"></b></span></div></button><button class="persona" data-pers="showman"><div class="ph"><span class="pe"><img src="src/images/players/eddie-flash.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'"><span style="display:none">⚡</span></span><span><span class="pn">Eddie Flash <i>“Showtime”</i></span><br><span class="pt">Crowd-pleaser</span></span></div><div class="pd">Maximum side, miracle pots, standing ovations — and the odd disaster.</div><div class="stat"><i>AGG</i><span class="bar"><b style="width:70%"></b></span></div><div class="stat"><i>SAF</i><span class="bar"><b style="width:30%"></b></span></div><div class="stat"><i>SPIN</i><span class="bar"><b style="width:95%"></b></span></div></button><button class="persona" data-pers="grinder"><div class="ph"><span class="pe"><img src="src/images/players/tommy-wall.jpg" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'"><span style="display:none">🗿</span></span><span><span class="pn">Tommy Stone <i>“The Wall”</i></span><br><span class="pt">Percentage snooker</span></span></div><div class="pd">Superb cue-ball control. Never beats himself. Never hurries.</div><div class="stat"><i>AGG</i><span class="bar"><b style="width:55%"></b></span></div><div class="stat"><i>SAF</i><span class="bar"><b style="width:50%"></b></span></div><div class="stat"><i>SPIN</i><span class="bar"><b style="width:55%"></b></span></div></button></div>
+      <div id="aiPersonaGrid"></div>
       <p class="hint" id="aiBlurb"><b style="color:var(--gold)">🎯 Marcus Steele</b> · <b>Club Player</b> — Makes medium pots, reasonable safeties, occasional lapses.</p>
       <p class="hint" id="aiGameNote" style="margin-top:0"></p>
       <div class="airow-label">Meet the 14 rivals</div>
-      <div class="rival-list" id="quickRivalList" data-built="1"><button class="rival-chip" data-rival="lin-ice"><span class="ava"><img src="src/images/players/lin-ice.jpg" alt="" onerror="this.parentNode.innerHTML='❄️'"></span><span><b>L. Chen</b><small>2–1 H2H</small></span></button><button class="rival-chip" data-rival="tommy-wall"><span class="ava"><img src="src/images/players/tommy-wall.jpg" alt="" onerror="this.parentNode.innerHTML='🗿'"></span><span><b>T. Stone</b><small>ELO 1520</small></span></button><button class="rival-chip" data-rival="marcus-sniper"><span class="ava"><img src="src/images/players/marcus-sniper.jpg" alt="" onerror="this.parentNode.innerHTML='🎯'"></span><span><b>M. Steele</b><small>ELO 1320</small></span></button><button class="rival-chip" data-rival="vera-spider"><span class="ava"><img src="src/images/players/vera-spider.jpg" alt="" onerror="this.parentNode.innerHTML='🕷️'"></span><span><b>V. Quinn</b><small>ELO 1300</small></span></button><button class="rival-chip" data-rival="priya-prof"><span class="ava"><img src="src/images/players/priya-prof.jpg" alt="" onerror="this.parentNode.innerHTML='📚'"></span><span><b>P. Shah</b><small>ELO 1120</small></span></button><button class="rival-chip" data-rival="eddie-show"><span class="ava"><img src="src/images/players/eddie-flash.jpg" alt="" onerror="this.parentNode.innerHTML='⚡'"></span><span><b>E. Flash</b><small>ELO 1080</small></span></button><button class="rival-chip" data-rival="joe-ox"><span class="ava"><img src="src/images/players/joe-ox.jpg" alt="" onerror="this.parentNode.innerHTML='🐂'"></span><span><b>J. Turner</b><small>ELO 1050</small></span></button><button class="rival-chip" data-rival="danny-dazz"><span class="ava"><img src="src/images/players/danny-dazz.jpg" alt="" onerror="this.parentNode.innerHTML='🌟'"></span><span><b>D. Cole</b><small>ELO 820</small></span></button><button class="rival-chip" data-rival="alex-century"><span class="ava"><img src="src/images/players/alex-century.jpg" alt="" onerror="this.parentNode.innerHTML='🏆'"></span><span><b>A. Moreau</b><small>ELO 1580</small></span></button><button class="rival-chip" data-rival="lily-spark"><span class="ava"><img src="src/images/players/lily-spark.jpg" alt="" onerror="this.parentNode.innerHTML='✨'"></span><span><b>L. Tanaka</b><small>ELO 1280</small></span></button><button class="rival-chip" data-rival="frank-fossil"><span class="ava"><img src="src/images/players/frank-fossil.jpg" alt="" onerror="this.parentNode.innerHTML='🦉'"></span><span><b>F. Doyle</b><small>ELO 1215</small></span></button><button class="rival-chip" data-rival="rosa-trick"><span class="ava"><img src="src/images/players/rosa-trick.jpg" alt="" onerror="this.parentNode.innerHTML='🎩'"></span><span><b>R. Delgado</b><small>ELO 1010</small></span></button><button class="rival-chip" data-rival="sam-sunday"><span class="ava"><img src="src/images/players/sam-sunday.jpg" alt="" onerror="this.parentNode.innerHTML='🍻'"></span><span><b>S. Okafor</b><small>ELO 960</small></span></button><button class="rival-chip" data-rival="teddy-first"><span class="ava"><img src="src/images/players/teddy-first.jpg" alt="" onerror="this.parentNode.innerHTML='🌱'"></span><span><b>T. Brooks</b><small>ELO 710</small></span></button></div>
+      <div class="rival-list" id="quickRivalList"></div>
       <div class="airow">
         <label class="ai-break">Breaks first
-          <select id="aiBreakerSel" data-bound="1">
+          <select id="aiBreakerSel">
             <option value="human">You break</option>
             <option value="ai">Opponent breaks</option>
             <option value="random">Random</option>
@@ -907,23 +907,24 @@
       <button class="btn" id="layoutCloseBtn">Back</button>
     </div>
   </div>
-</div>
-<div class="modal" id="scoreModal" hidden="">
-  <div class="sheet" style="max-width:680px">
+</div><div class="modal" id="scoreModal" hidden="">
+  <div class="sheet" style="max-width:640px">
     <h2>📋 Match scorecard</h2>
     <div id="scoreBody"></div>
-    <div class="row"><button class="btn" id="scoreCloseBtn">Close</button></div>
+    <div class="row"><button class="btn primary" id="scoreCloseBtn">Got it</button></div>
   </div>
-</div>
-<div class="modal" id="presentModal" hidden="">
-  <div class="sheet" style="text-align:center">
-    <h2>🎱 Match introduction</h2>
+</div><div class="modal" id="presentModal" hidden="">
+  <div class="sheet" style="max-width:480px;text-align:center">
     <div id="presentBody"></div>
-    <div class="row"><button class="btn gold">Continue</button></div>
+    <p class="hint">Tap anywhere to skip →</p>
   </div>
 </div>
 <script id="offline-bundle">
+const __snooker_offline = {};
+
 /* ===== src/config.js ===== */
+__snooker_offline["src/config.js"] = (() => {
+"use strict";
 /* =========================================================================
  * config.js — data-driven catalogues (table types, ball sets, game modes,
  * cosmetics). Nothing snooker-specific is hardcoded into physics/rendering;
@@ -1122,9 +1123,15 @@ function getMode(id) { return GAME_MODES[id] || GAME_MODES.snooker2p; }
 function getFelt(id) { return COSMETICS.felts.find(f => f.id === id) || COSMETICS.felts[0]; }
 function getWood(id) { return COSMETICS.woods.find(w => w.id === id) || COSMETICS.woods[0]; }
 
+return { getTable, getBallSet, getMode, getFelt, getWood, TABLES, BALL_SETS, GAME_MODES, COSMETICS, DEFAULT_SETTINGS };
+})();
 
 /* ===== src/storage.js ===== */
+__snooker_offline["src/storage.js"] = (() => {
+"use strict";
+const { DEFAULT_SETTINGS } = __snooker_offline["src/config.js"];
 /* storage.js — settings + persistent storage (localStorage-backed). */
+
 
 const KEY = "snooker2p.settings.v1";
 
@@ -1151,8 +1158,12 @@ const store = {
   },
 };
 
+return { store };
+})();
 
 /* ===== src/audio.js ===== */
+__snooker_offline["src/audio.js"] = (() => {
+"use strict";
 /* =========================================================================
  * audio.js — AudioManager. All sounds are procedurally synthesized with
  * WebAudio (no assets, no backend). One shared system for the whole game.
@@ -1252,8 +1263,12 @@ class AudioManager {
   }
 }
 
+return { AudioManager };
+})();
 
 /* ===== src/physics.js ===== */
+__snooker_offline["src/physics.js"] = (() => {
+"use strict";
 /* =========================================================================
  * physics.js — generic fixed-step ball physics engine.
  * No snooker/pool rules here: just bodies, impulses, cushions, pockets.
@@ -1552,8 +1567,12 @@ class PhysicsEngine {
   }
 }
 
+return { pocketPositions, makeBody, PhysicsEngine, STEP_DT };
+})();
 
 /* ===== src/rules.js ===== */
+__snooker_offline["src/rules.js"] = (() => {
+"use strict";
 /* =========================================================================
  * rules.js — Snooker rules engine (pure logic, no DOM, no physics).
  * Consumes ball bodies + shot reports, produces scoring/turn/foul outcomes.
@@ -1769,8 +1788,12 @@ class SnookerRules {
 function label(b) { if (!b) return "nothing"; return b.id === "cue" ? "cue ball" : (b.id[0].toUpperCase() + b.id.slice(1)); }
 function cap(s) { return s[0].toUpperCase() + s.slice(1); }
 
+return { SnookerRules, POINTS };
+})();
 
 /* ===== src/match.js ===== */
+__snooker_offline["src/match.js"] = (() => {
+"use strict";
 /* =========================================================================
  * match.js — scoring + match management + player/turn controller.
  * Owns: players, scores, current break, frames won, whose turn, ball-in-hand,
@@ -1876,8 +1899,12 @@ class MatchManager {
   }
 }
 
+return { MatchManager };
+})();
 
 /* ===== src/scorecard.js ===== */
+__snooker_offline["src/scorecard.js"] = (() => {
+"use strict";
 /* =========================================================================
  * scorecard.js — Phase 8: compact per-shot match scorecard.
  * Pure data + HTML rendering; main.js owns when shots/frames are logged.
@@ -2013,8 +2040,12 @@ function lastShotLine(card) {
   return `${who} — no pot`;
 }
 
+return { createScorecard, cardNewFrame, cardLogShot, cardEndFrame, frameRollup, scorecardHTML, lastShotLine };
+})();
 
 /* ===== src/replay.js ===== */
+__snooker_offline["src/replay.js"] = (() => {
+"use strict";
 /* =========================================================================
  * replay.js — Phase 8: optional last-shot replay.
  * A small ring buffer of position samples captured from the LIVE physics
@@ -2148,8 +2179,12 @@ function replayPlayerTick(pl, lastShot) {
   return { sample: lastShot.samples[Math.floor(pl.idx)], ended: false };
 }
 
+return { createReplayBuffer, replayBegin, replayCapture, replayFinish, replayAvailable, measureCueTravel, createReplayPlayer, replayPlayerStart, replayPlayerStop, replayPlayerTick };
+})();
 
 /* ===== src/present.js ===== */
+__snooker_offline["src/present.js"] = (() => {
+"use strict";
 /* =========================================================================
  * present.js — Phase 8: optional broadcast-style presentation helpers.
  * Pure functions (no DOM, no storage): main.js + ui.js own all wiring.
@@ -2199,8 +2234,14 @@ function matchBarText({ p1 = "P1", p2 = "P2", f1 = 0, f2 = 0, s1 = 0, s2 = 0, fr
   return `${p1} ${f1}–${f2} ${p2} · F${frameNo} ${s1}–${s2}${v}`;
 }
 
+return { entranceLines, isFramePoint, isMatchPoint, venueTagline, matchBarText };
+})();
 
 /* ===== src/renderer.js ===== */
+__snooker_offline["src/renderer.js"] = (() => {
+"use strict";
+const { pocketPositions } = __snooker_offline["src/physics.js"];
+const { getFelt, getWood } = __snooker_offline["src/config.js"];
 /* =========================================================================
  * renderer.js — Rendering + camera system. Canvas2D with two modes:
  *   '2d' — traditional overhead orthographic view
@@ -2211,6 +2252,7 @@ function matchBarText({ p1 = "P1", p2 = "P2", f1 = 0, f2 = 0, s1 = 0, s2 = 0, fr
  * mother-of-pearl diamonds, deep leather pockets, woven cloth with lamp
  * pool, porcelain-clearcoat balls with lamp reflections + cloth bounce.
  * ========================================================================= */
+
 
 
 function hexRGB(h) {
@@ -3332,13 +3374,346 @@ class Renderer {
 }
 
 
+return { Renderer };
+})();
+
+/* ===== src/career.js ===== */
+__snooker_offline["src/career.js"] = (() => {
+"use strict";
+/* =========================================================================
+ * career.js — Phase 6: player profile, earnings, unlockable cues & venues,
+ * achievements, lifetime statistics and trophies.
+ * Pure logic + localStorage; the host (main.js) owns all DOM, the renderer
+ * owns all presentation. Career state never touches match flow — main.js
+ * calls recordShot/recordFrame/addEarnings at the existing hook points and
+ * toasts whatever unlocks come back.
+ * ========================================================================= */
+
+const KEY = "snookerCareerV1";
+
+/* ---------------- unlockable cues (perks are real, applied in input.js) ----------------
+ * grip: fraction of side-spin absorbed at strike (steadier cueing, less swerve)
+ * power: cue-ball launch multiplier (break/extra pace headroom)
+ * earn: prize-money multiplier (sponsor value) */
+const CUES = [
+  { id: "house", name: "House Cue", icon: "🎱", price: 0, titles: 0, grip: 0, power: 1.0, earn: 1.0, desc: "Straight enough. Probably. Free with the club." },
+  { id: "club", name: "Club Pro", icon: "🎯", price: 400, titles: 0, grip: 0.20, power: 1.0, earn: 1.0, desc: "Laminated tip, steadier hit. −20% unwanted side." },
+  { id: "carbon", name: "Carbon Weave", icon: "🛰️", price: 1500, titles: 0, grip: 0.35, power: 1.05, earn: 1.0, desc: "Low-deflection shaft. −35% side, +5% pace." },
+  { id: "imperial", name: "Imperial Ash", icon: "👑", price: 4000, titles: 1, grip: 0.50, power: 1.08, earn: 1.10, desc: "Champion-grade ash. Needs 1 title. +10% sponsor money." },
+  { id: "crown", name: "Crown Jewel", icon: "💎", price: 12000, titles: 3, grip: 0.50, power: 1.10, earn: 1.25, desc: "The one they photograph. Needs 3 titles. +25% sponsor money." },
+  { id: "heritage-ash", name: "Heritage Ash", icon: "🪵", price: 900, titles: 0, grip: 0.28, power: 1.02, earn: 1.0, desc: "Classic ash shaft, honest hit. −28% side." },
+  { id: "maple-classic", name: "Maple Classic", icon: "🍁", price: 1800, titles: 0, grip: 0.32, power: 1.04, earn: 1.0, desc: "North-American maple. −32% side, +4% pace." },
+  { id: "carbon-pro", name: "Carbon Pro X", icon: "🚀", price: 5500, titles: 1, grip: 0.42, power: 1.06, earn: 1.05, desc: "Tour carbon layup. Needs 1 title. −42% side, +6% pace, +5% sponsor." },
+  { id: "centenary", name: "Centenary Commemorative", icon: "🎖️", price: 9000, titles: 2, grip: 0.48, power: 1.08, earn: 1.15, desc: "Centenary edition, brass badge. Needs 2 titles. +15% sponsor." },
+];
+
+/* ---------------- venues (table-side backdrops + lighting) ---------------- */
+const VENUES = [
+  { id: "local", name: "The Local Club", price: 0, titles: 0, felt: "club", wood: "walnut", bg: "src/images/venues/local-club.jpg", spot: 0, desc: "Wood panels, brass lamps, regulars. Home." },
+  { id: "arena", name: "City Arena", price: 2500, titles: 0, felt: "royal", wood: "ebony", bg: "src/images/venues/city-arena.jpg", spot: 1, desc: "Packed stands, TV spotlights, royal-purple cloth." },
+  { id: "grand", name: "Grand Hall", price: 8000, titles: 2, felt: "tournament", wood: "mahogany", bg: "src/images/venues/grand-hall.jpg", spot: 2, desc: "Chandeliers, balconies, history. Needs 2 titles." },
+  { id: "rooftop", name: "Midnight Rooftop", price: 15000, titles: 4, felt: "midnight", wood: "ebony", bg: "src/images/venues/rooftop.jpg", spot: 1, desc: "Skyline, stars, lamplight. Needs 4 titles." },
+  { id: "pub", name: "The Pub Room", price: 600, titles: 0, felt: "club", wood: "oak", bg: "src/images/venues/pub-room.jpg", spot: 0, desc: "Carpet, brass, banter. A proper league night." },
+  { id: "academy", name: "Academy Practice Hall", price: 1200, titles: 0, felt: "tournament", wood: "oak", bg: "src/images/venues/academy-hall.jpg", spot: 0, desc: "Daylight rows of tables. Built for drills." },
+  { id: "metro", name: "Modern City Club", price: 3500, titles: 1, felt: "teal", wood: "rosewood", bg: "src/images/venues/modern-club.jpg", spot: 1, desc: "Glass, neon, night views. Needs 1 title." },
+  { id: "theatre", name: "Vintage Championship Theatre", price: 10000, titles: 2, felt: "bordeaux", wood: "mahogany", bg: "src/images/venues/vintage-theatre.jpg", spot: 2, desc: "Velvet curtains, gilt boxes. Needs 2 titles." },
+  { id: "intl", name: "International Arena", price: 18000, titles: 4, felt: "royal", wood: "ebony", bg: "src/images/venues/intl-arena.jpg", spot: 2, desc: "World-final scale under white beams. Needs 4 titles." },
+];
+
+/* ---------------- achievements ---------------- */
+const ACHIEVEMENTS = [
+  { id: "first-pot", name: "Off the Mark", icon: "🎱", desc: "Pot your first ball." },
+  { id: "first-frame", name: "Frame Up", icon: "🖼️", desc: "Win your first frame." },
+  { id: "break-25", name: "Break Builder", icon: "🧱", desc: "Make a 25+ break." },
+  { id: "break-50", name: "Half Century", icon: "🔥", desc: "Make a 50+ break." },
+  { id: "century", name: "Ton Up", icon: "💯", desc: "Make a 100+ break." },
+  { id: "clean-sheet", name: "Clean Sheet", icon: "🧼", desc: "Win a frame without a single foul." },
+  { id: "first-title", name: "Champion", icon: "🏆", desc: "Win your first tournament." },
+  { id: "hat-trick", name: "Hat Trick", icon: "🎩", desc: "Win 3 tournaments." },
+  { id: "rich-1k", name: "In the Money", icon: "💵", desc: "Hold £1,000 in career earnings." },
+  { id: "rich-10k", name: "High Roller", icon: "💰", desc: "Hold £10,000 in career earnings." },
+  { id: "full-house", name: "Full House", icon: "🃏", desc: "Beat the original 8 roster pros." },
+  { id: "grand-house", name: "House of Rivals", icon: "👑", desc: "Beat all 14 roster pros." },
+  { id: "globetrotter", name: "Globetrotter", icon: "🌍", desc: "Play frames in 3 different venues." },
+  { id: "max-147", name: "Maximum", icon: "🌟", desc: "Make a 147 maximum break." },
+  { id: "eight-runout", name: "Run Out", icon: "🎱", desc: "Win an 8-ball frame without your opponent shooting." },
+  { id: "venue-master", name: "House Favourite", icon: "🏠", desc: "Win frames in 5 different venues." },
+];
+
+/* ---------------- rests & chalks (cosmetic only — no table effect) ---------------- */
+const RESTS = [
+  { id: "standard", name: "Standard Rest", icon: "🎱", price: 0, titles: 0, desc: "House rest. Reaches what it reaches." },
+  { id: "long-rest", name: "Long Rest", icon: "🥢", price: 350, titles: 0, desc: "Extra reach for the far cushions. Cosmetic." },
+  { id: "brass-spider", name: "Brass Spider", icon: "🕷️", price: 900, titles: 1, desc: "Raises over clusters. Needs 1 title. Cosmetic." },
+  { id: "telescopic", name: "Telescopic Pro", icon: "🔭", price: 2000, titles: 2, desc: "Tour extension. Needs 2 titles. Cosmetic." },
+];
+
+/* Chalk is ritual, not physics: purely cosmetic. */
+const CHALKS = [
+  { id: "standard", name: "House Chalk", icon: "⬜", price: 0, titles: 0, desc: "The cube by the till. Does the job." },
+  { id: "blue-diamond", name: "Blue Diamond", icon: "🔷", price: 250, titles: 0, desc: "Player favourite. Cosmetic." },
+  { id: "pro-soft", name: "Pro Soft", icon: "🟦", price: 700, titles: 1, desc: "Soft-grip blend. Needs 1 title. Cosmetic." },
+  { id: "centenary-chalk", name: "Centenary Blend", icon: "✨", price: 1500, titles: 2, desc: "Centenary tin. Needs 2 titles. Cosmetic." },
+];
+
+/* Standardized competition equipment: fully neutral, always available. */
+const COMPETITION_PRESET = {
+  label: "Competition standard",
+  cueId: "house", restId: "standard", chalkId: "standard",
+  tableId: "snooker12ft", feltId: "tournament", woodId: "mahogany",
+  help: "House cue, standard rest + chalk, championship table, tournament cloth. Zero perks — same for everyone.",
+};
+
+function getRest(id) { return RESTS.find(r => r.id === id) || RESTS[0]; }
+function getChalk(id) { return CHALKS.find(c => c.id === id) || CHALKS[0]; }
+
+function getCue(id) { return CUES.find(c => c.id === id) || CUES[0]; }
+function getVenue(id) { return VENUES.find(v => v.id === id) || VENUES[0]; }
+function getAchievement(id) { return ACHIEVEMENTS.find(a => a.id === id); }
+
+function blankStats() {
+  return {
+    shots: 0, pots: 0, points: 0, fouls: 0,
+    framesW: 0, framesL: 0, bestBreak: 0,
+    titles: 0, runnerUp: 0,
+    opponentsBeaten: {}, venuesPlayed: {}, venueWins: {},
+    centuries: 0, max147s: 0, eightRunouts: 0,
+    maxEightRun: 0, // most balls cleared in one 8-ball visit
+  };
+}
+
+function blankCareer(name = "You", emoji = "🙂") {
+  return {
+    name, emoji, earnings: 0,
+    cueId: "house", cuesOwned: ["house"],
+    venueId: "local", venuesOwned: ["local"],
+    stats: blankStats(),
+    achievements: {}, // id -> timestamp
+    trophies: [],     // {name, format, date, venue}
+    history: [],      // compact event results, newest-first (max 20): {name, format, won, date}
+  };
+}
+
+function loadCareer() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return blankCareer();
+    const c = Object.assign(blankCareer(), JSON.parse(raw));
+    c.stats = Object.assign(blankStats(), c.stats || {});
+    if (!Array.isArray(c.cuesOwned) || !c.cuesOwned.length) c.cuesOwned = ["house"];
+    if (!Array.isArray(c.restsOwned) || !c.restsOwned.length) c.restsOwned = ["standard"];
+    if (!Array.isArray(c.chalksOwned) || !c.chalksOwned.length) c.chalksOwned = ["standard"];
+    if (!Array.isArray(c.venuesOwned) || !c.venuesOwned.length) c.venuesOwned = ["local"];
+    if (!getCue(c.cueId) || !c.cuesOwned.includes(c.cueId)) c.cueId = "house";
+    if (!getRest(c.restId) || !c.restsOwned.includes(c.restId)) c.restId = "standard";
+    if (!getChalk(c.chalkId) || !c.chalksOwned.includes(c.chalkId)) c.chalkId = "standard";
+    if (!getVenue(c.venueId) || !c.venuesOwned.includes(c.venueId)) c.venueId = "local";
+    c.achievements = c.achievements || {};
+    c.trophies = Array.isArray(c.trophies) ? c.trophies : [];
+    return c;
+  } catch { return blankCareer(); }
+}
+
+function saveCareer(c) {
+  try { localStorage.setItem(KEY, JSON.stringify(c)); } catch { /* private mode */ }
+}
+
+/** Equipped cue perks (multipliers the shot path applies). */
+function cueBonus(c) {
+  const q = getCue(c.cueId);
+  return { grip: q.grip || 0, power: q.power || 1, earn: q.earn || 1 };
+}
+
+/* ---------------- economy ---------------- */
+function prizeForEvent(t) {
+  // Season tour events carry their own in-game prize pool in meta
+  // (stable catalogue pools, not size-derived). Standalone events keep
+  // the classic size-derived payouts so existing balances are untouched.
+  if (t?.meta?.prizeWin != null) {
+    const win = Math.round(t.meta.prizeWin);
+    const runnerUp = Math.round(t.meta.prizeRunnerUp ?? win / 2);
+    return { win, runnerUp };
+  }
+  // t: {format, size} — winner / runner-up split
+  let win = 600;
+  if (t.format === "knockout") win = (t.size || 4) * 150;
+  else if (t.format === "league") win = (t.size || 4) * 110;
+  else if (t.format === "championship") win = 2000;
+  return { win: Math.round(win), runnerUp: Math.round(win / 2) };
+}
+const FRAME_WIN_BONUS = { tourney: 25, vsai: 50, local: 0, practice: 0 };
+
+function addEarnings(c, base) {
+  const amt = Math.round(base * cueBonus(c).earn);
+  c.earnings += amt;
+  saveCareer(c);
+  return checkAchievements(c);
+}
+
+/* ---------------- recording (called from main.js hook points) ---------------- */
+
+/** After a human-controlled shot resolves. Returns newly unlocked achievements. */
+function recordShot(c, { pots = 0, points = 0, foul = false, breakNow = 0 } = {}) {
+  const s = c.stats;
+  s.shots++;
+  if (pots > 0) {
+    s.pots += pots;
+    s.points += points;
+  }
+  if (foul) s.fouls++;
+  if (breakNow > s.bestBreak) s.bestBreak = breakNow;
+  saveCareer(c);
+  return checkAchievements(c);
+}
+
+/**
+ * After a frame ends. `youWon`: the profile player won; `foulsByYou`: your
+ * fouls this frame; `venueId`: where it was played; `mode`: tourney|vsai|local.
+ */
+function recordFrame(c, { youWon, breakBest = 0, foulsByYou = 0, venueId = null, mode = "local", opponentId = null } = {}) {
+  const s = c.stats;
+  if (venueId) s.venuesPlayed[venueId] = (s.venuesPlayed[venueId] || 0) + 1;
+  if (breakBest > s.bestBreak) s.bestBreak = breakBest;
+  let bonus = 0;
+  if (youWon) {
+    s.framesW++;
+    if (venueId) s.venueWins[venueId] = (s.venueWins[venueId] || 0) + 1;
+    if (opponentId && opponentId !== "human") s.opponentsBeaten[opponentId] = true;
+    bonus = Math.round((FRAME_WIN_BONUS[mode] || 0) * cueBonus(c).earn);
+    c.earnings += bonus;
+  } else s.framesL++;
+  const fresh = checkAchievements(c, { cleanSheet: youWon && foulsByYou === 0 });
+  saveCareer(c);
+  return { achievements: fresh, bonus };
+}
+
+/** After a tournament event completes. Returns {achievements, prize}. */
+function recordEvent(c, { won, eventName, format, venueId }) {
+  const s = c.stats;
+  let prize = 0;
+  if (won) {
+    s.titles++;
+    c.trophies.unshift({ name: eventName, format, date: Date.now(), venue: venueId || null });
+    if (c.trophies.length > 40) c.trophies.length = 40;
+  } else s.runnerUp++;
+  c.history.unshift({ name: eventName, format, won: !!won, date: Date.now() });
+  if (c.history.length > 20) c.history.length = 20;
+  saveCareer(c);
+  return { achievements: checkAchievements(c), prize };
+}
+
+function checkAchievements(c, flags = {}) {
+  const s = c.stats, fresh = [];
+  const has = id => !!c.achievements[id];
+  const give = id => { if (!has(id) && getAchievement(id)) { c.achievements[id] = Date.now(); fresh.push(id); } };
+  if (s.pots > 0) give("first-pot");
+  if (s.framesW > 0) give("first-frame");
+  if (s.bestBreak >= 25) give("break-25");
+  if (s.bestBreak >= 50) give("break-50");
+  if (s.bestBreak >= 100) give("century");
+  if (flags.cleanSheet && s.framesW > 0) give("clean-sheet");
+  if (s.titles > 0) give("first-title");
+  if (s.titles >= 3) give("hat-trick");
+  if (c.earnings >= 1000) give("rich-1k");
+  if (c.earnings >= 10000) give("rich-10k");
+  // full house: original 8 only (stable ids — preserves existing unlocks);
+  // grand-house: all 14 (8 originals + 6 Phase-1 rivals).
+  const ORIG_IDS = ["lin-ice", "tommy-wall", "marcus-sniper", "vera-spider", "priya-prof", "eddie-show", "joe-ox", "danny-dazz"];
+  const NEW_IDS = ["alex-century", "lily-spark", "frank-fossil", "rosa-trick", "sam-sunday", "teddy-first"];
+  if (ORIG_IDS.every(id => s.opponentsBeaten[id])) give("full-house");
+  if ([...ORIG_IDS, ...NEW_IDS].every(id => s.opponentsBeaten[id])) give("grand-house");
+  if (Object.keys(s.venuesPlayed).length >= 3) give("globetrotter");
+  if (Object.keys(s.venueWins || {}).length >= 5) give("venue-master");
+  if ((s.max147s | 0) > 0) give("max-147");
+  if ((s.eightRunouts | 0) > 0) give("eight-runout");
+  if (fresh.length) saveCareer(c);
+  return fresh;
+}
+
+/* ---------------- Phase 8: compact career records ----------------
+ * Counts + capped lists only (never replay data). All achievement awards go
+ * through checkAchievements' idempotent give(), so re-recording can never
+ * award twice. */
+function recordCentury(c, { breakValue = 100, venueId = null, mode = "local" } = {}) {
+  const s = c.stats;
+  s.centuries = (s.centuries | 0) + 1;
+  if (breakValue > s.bestBreak) s.bestBreak = breakValue;
+  if (breakValue === 147) s.max147s = (s.max147s | 0) + 1;
+  if (venueId) s.venuesPlayed[venueId] = s.venuesPlayed[venueId] || 0;
+  saveCareer(c);
+  return checkAchievements(c);
+}
+function recordEightRunout(c, { run = 8 } = {}) {
+  const s = c.stats;
+  s.eightRunouts = (s.eightRunouts | 0) + 1;
+  if (run > (s.maxEightRun | 0)) s.maxEightRun = run;
+  saveCareer(c);
+  return checkAchievements(c);
+}
+
+/* ---------------- shop ---------------- */
+function cueAffordable(c, cue) {
+  return c.earnings >= cue.price && c.stats.titles >= (cue.titles || 0) && !c.cuesOwned.includes(cue.id);
+}
+function venueAffordable(c, v) {
+  return c.earnings >= v.price && c.stats.titles >= (v.titles || 0) && !c.venuesOwned.includes(v.id);
+}
+function buyCue(c, id) {
+  const q = getCue(id);
+  if (c.cuesOwned.includes(id) || !cueAffordable(c, q)) return false;
+  c.earnings -= q.price;
+  c.cuesOwned.push(id);
+  c.cueId = id;
+  saveCareer(c);
+  return true;
+}
+function restAffordable(c, r) {
+  return c.earnings >= r.price && c.stats.titles >= (r.titles || 0) && !c.restsOwned.includes(r.id);
+}
+function chalkAffordable(c, c2) {
+  return c.earnings >= c2.price && c.stats.titles >= (c2.titles || 0) && !c.chalksOwned.includes(c2.id);
+}
+function buyRest(c, id) {
+  const r = getRest(id);
+  if (c.restsOwned.includes(id) || !restAffordable(c, r)) return false;
+  c.earnings -= r.price;
+  c.restsOwned.push(id);
+  c.restId = id;
+  saveCareer(c);
+  return true;
+}
+function buyChalk(c, id) {
+  const k = getChalk(id);
+  if (c.chalksOwned.includes(id) || !chalkAffordable(c, k)) return false;
+  c.earnings -= k.price;
+  c.chalksOwned.push(id);
+  c.chalkId = id;
+  saveCareer(c);
+  return true;
+}
+function buyVenue(c, id) {
+  const v = getVenue(id);
+  if (c.venuesOwned.includes(id) || !venueAffordable(c, v)) return false;
+  c.earnings -= v.price;
+  c.venuesOwned.push(id);
+  c.venueId = id;
+  saveCareer(c);
+  return true;
+}
+
+return { getRest, getChalk, getCue, getVenue, getAchievement, blankCareer, loadCareer, saveCareer, cueBonus, prizeForEvent, addEarnings, recordShot, recordFrame, recordEvent, checkAchievements, recordCentury, recordEightRunout, cueAffordable, venueAffordable, buyCue, restAffordable, chalkAffordable, buyRest, buyChalk, buyVenue, CUES, VENUES, ACHIEVEMENTS, RESTS, CHALKS, COMPETITION_PRESET, FRAME_WIN_BONUS };
+})();
 
 /* ===== src/input.js ===== */
+__snooker_offline["src/input.js"] = (() => {
+"use strict";
+const { loadCareer, cueBonus } = __snooker_offline["src/career.js"];
 /* =========================================================================
  * input.js — Shot input + execution. Mouse aim, power, guides, cue motion.
  * Human players and future AI share executeShot() — same code path.
  * Camera orbit (drag) and ball-in-hand placement live here too.
  * ========================================================================= */
+
 
 class InputController {
   constructor(canvas, renderer, engine, settings, audio) {
@@ -3697,8 +4072,14 @@ class InputController {
 
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 
+return { InputController };
+})();
 
 /* ===== src/ai.js ===== */
+__snooker_offline["src/ai.js"] = (() => {
+"use strict";
+const { pocketPositions } = __snooker_offline["src/physics.js"];
+const { POINTS } = __snooker_offline["src/rules.js"];
 /* =========================================================================
  * ai.js — Computer opponent. Builds on the existing systems, rewrites none:
  *   physics  -> reads engine.bodies + table geometry (pocketPositions)
@@ -3715,6 +4096,7 @@ function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
  *   imperfections     (gaussian execution noise, pressure nerves, occasional
  *                      misreads and blunders — even World Class is human)
  * ========================================================================= */
+
 
 
 /* ---------------- difficulty tiers ---------------- */
@@ -4634,8 +5016,12 @@ function ballLabel(b) {
   }
 }
 
+return { getDifficulty, getPersonality, AIController, AI_DIFFICULTIES, AI_PERSONALITIES };
+})();
 
 /* ===== src/roster.js ===== */
+__snooker_offline["src/roster.js"] = (() => {
+"use strict";
 /* =========================================================================
  * roster.js — AI player roster (14 pros: 8 originals + 6 Phase-1 rivals).
  * Each entry maps a named character onto the existing AI engine:
@@ -4856,8 +5242,12 @@ function makeHumanEntrant(name, emoji) {
   };
 }
 
+return { getRosterPlayer, rosterIds, sampleRoster, makeHumanEntrant, AI_ROSTER };
+})();
 
 /* ===== src/rivals.js ===== */
+__snooker_offline["src/rivals.js"] = (() => {
+"use strict";
 /* =========================================================================
  * rivals.js — Phase 1 head-to-head records vs the AI roster.
  * Pure logic + localStorage. Never touches match flow — main.js records
@@ -4865,7 +5255,7 @@ function makeHumanEntrant(name, emoji) {
  * Keyed by stable roster ids, so the original eight keep their history.
  * ========================================================================= */
 
-const RIVALS_STORAGE_KEY = "snooker.rivals.v1";
+const KEY = "snooker.rivals.v1";
 const MAX_RECENT = 8;
 
 function blankRec() {
@@ -4881,7 +5271,7 @@ function blankRec() {
 
 function loadRivals() {
   try {
-    const raw = localStorage.getItem(RIVALS_STORAGE_KEY);
+    const raw = localStorage.getItem(KEY);
     if (!raw) return {};
     const r = JSON.parse(raw);
     return (r && typeof r === "object") ? r : {};
@@ -4889,7 +5279,7 @@ function loadRivals() {
 }
 
 function saveRivals(r) {
-  try { localStorage.setItem(RIVALS_STORAGE_KEY, JSON.stringify(r)); } catch {}
+  try { localStorage.setItem(KEY, JSON.stringify(r)); } catch {}
 }
 
 function getRivalRec(all, id) {
@@ -4930,331 +5320,13 @@ function rivalWinPct(rec) {
   return t ? Math.round(rec.framesW / t * 100) : null;
 }
 
-
-/* ===== src/career.js ===== */
-/* =========================================================================
- * career.js — Phase 6: player profile, earnings, unlockable cues & venues,
- * achievements, lifetime statistics and trophies.
- * Pure logic + localStorage; the host (main.js) owns all DOM, the renderer
- * owns all presentation. Career state never touches match flow — main.js
- * calls recordShot/recordCareerFrame/addEarnings at the existing hook points and
- * toasts whatever unlocks come back.
- * ========================================================================= */
-
-const CAREER_STORAGE_KEY = "snookerCareerV1";
-
-/* ---------------- unlockable cues (perks are real, applied in input.js) ----------------
- * grip: fraction of side-spin absorbed at strike (steadier cueing, less swerve)
- * power: cue-ball launch multiplier (break/extra pace headroom)
- * earn: prize-money multiplier (sponsor value) */
-const CUES = [
-  { id: "house", name: "House Cue", icon: "🎱", price: 0, titles: 0, grip: 0, power: 1.0, earn: 1.0, desc: "Straight enough. Probably. Free with the club." },
-  { id: "club", name: "Club Pro", icon: "🎯", price: 400, titles: 0, grip: 0.20, power: 1.0, earn: 1.0, desc: "Laminated tip, steadier hit. −20% unwanted side." },
-  { id: "carbon", name: "Carbon Weave", icon: "🛰️", price: 1500, titles: 0, grip: 0.35, power: 1.05, earn: 1.0, desc: "Low-deflection shaft. −35% side, +5% pace." },
-  { id: "imperial", name: "Imperial Ash", icon: "👑", price: 4000, titles: 1, grip: 0.50, power: 1.08, earn: 1.10, desc: "Champion-grade ash. Needs 1 title. +10% sponsor money." },
-  { id: "crown", name: "Crown Jewel", icon: "💎", price: 12000, titles: 3, grip: 0.50, power: 1.10, earn: 1.25, desc: "The one they photograph. Needs 3 titles. +25% sponsor money." },
-  { id: "heritage-ash", name: "Heritage Ash", icon: "🪵", price: 900, titles: 0, grip: 0.28, power: 1.02, earn: 1.0, desc: "Classic ash shaft, honest hit. −28% side." },
-  { id: "maple-classic", name: "Maple Classic", icon: "🍁", price: 1800, titles: 0, grip: 0.32, power: 1.04, earn: 1.0, desc: "North-American maple. −32% side, +4% pace." },
-  { id: "carbon-pro", name: "Carbon Pro X", icon: "🚀", price: 5500, titles: 1, grip: 0.42, power: 1.06, earn: 1.05, desc: "Tour carbon layup. Needs 1 title. −42% side, +6% pace, +5% sponsor." },
-  { id: "centenary", name: "Centenary Commemorative", icon: "🎖️", price: 9000, titles: 2, grip: 0.48, power: 1.08, earn: 1.15, desc: "Centenary edition, brass badge. Needs 2 titles. +15% sponsor." },
-];
-
-/* ---------------- venues (table-side backdrops + lighting) ---------------- */
-const VENUES = [
-  { id: "local", name: "The Local Club", price: 0, titles: 0, felt: "club", wood: "walnut", bg: "src/images/venues/local-club.jpg", spot: 0, desc: "Wood panels, brass lamps, regulars. Home." },
-  { id: "arena", name: "City Arena", price: 2500, titles: 0, felt: "royal", wood: "ebony", bg: "src/images/venues/city-arena.jpg", spot: 1, desc: "Packed stands, TV spotlights, royal-purple cloth." },
-  { id: "grand", name: "Grand Hall", price: 8000, titles: 2, felt: "tournament", wood: "mahogany", bg: "src/images/venues/grand-hall.jpg", spot: 2, desc: "Chandeliers, balconies, history. Needs 2 titles." },
-  { id: "rooftop", name: "Midnight Rooftop", price: 15000, titles: 4, felt: "midnight", wood: "ebony", bg: "src/images/venues/rooftop.jpg", spot: 1, desc: "Skyline, stars, lamplight. Needs 4 titles." },
-  { id: "pub", name: "The Pub Room", price: 600, titles: 0, felt: "club", wood: "oak", bg: "src/images/venues/pub-room.jpg", spot: 0, desc: "Carpet, brass, banter. A proper league night." },
-  { id: "academy", name: "Academy Practice Hall", price: 1200, titles: 0, felt: "tournament", wood: "oak", bg: "src/images/venues/academy-hall.jpg", spot: 0, desc: "Daylight rows of tables. Built for drills." },
-  { id: "metro", name: "Modern City Club", price: 3500, titles: 1, felt: "teal", wood: "rosewood", bg: "src/images/venues/modern-club.jpg", spot: 1, desc: "Glass, neon, night views. Needs 1 title." },
-  { id: "theatre", name: "Vintage Championship Theatre", price: 10000, titles: 2, felt: "bordeaux", wood: "mahogany", bg: "src/images/venues/vintage-theatre.jpg", spot: 2, desc: "Velvet curtains, gilt boxes. Needs 2 titles." },
-  { id: "intl", name: "International Arena", price: 18000, titles: 4, felt: "royal", wood: "ebony", bg: "src/images/venues/intl-arena.jpg", spot: 2, desc: "World-final scale under white beams. Needs 4 titles." },
-];
-
-/* ---------------- achievements ---------------- */
-const ACHIEVEMENTS = [
-  { id: "first-pot", name: "Off the Mark", icon: "🎱", desc: "Pot your first ball." },
-  { id: "first-frame", name: "Frame Up", icon: "🖼️", desc: "Win your first frame." },
-  { id: "break-25", name: "Break Builder", icon: "🧱", desc: "Make a 25+ break." },
-  { id: "break-50", name: "Half Century", icon: "🔥", desc: "Make a 50+ break." },
-  { id: "century", name: "Ton Up", icon: "💯", desc: "Make a 100+ break." },
-  { id: "clean-sheet", name: "Clean Sheet", icon: "🧼", desc: "Win a frame without a single foul." },
-  { id: "first-title", name: "Champion", icon: "🏆", desc: "Win your first tournament." },
-  { id: "hat-trick", name: "Hat Trick", icon: "🎩", desc: "Win 3 tournaments." },
-  { id: "rich-1k", name: "In the Money", icon: "💵", desc: "Hold £1,000 in career earnings." },
-  { id: "rich-10k", name: "High Roller", icon: "💰", desc: "Hold £10,000 in career earnings." },
-  { id: "full-house", name: "Full House", icon: "🃏", desc: "Beat the original 8 roster pros." },
-  { id: "grand-house", name: "House of Rivals", icon: "👑", desc: "Beat all 14 roster pros." },
-  { id: "globetrotter", name: "Globetrotter", icon: "🌍", desc: "Play frames in 3 different venues." },
-  { id: "max-147", name: "Maximum", icon: "🌟", desc: "Make a 147 maximum break." },
-  { id: "eight-runout", name: "Run Out", icon: "🎱", desc: "Win an 8-ball frame without your opponent shooting." },
-  { id: "venue-master", name: "House Favourite", icon: "🏠", desc: "Win frames in 5 different venues." },
-];
-
-/* ---------------- rests & chalks (cosmetic only — no table effect) ---------------- */
-const RESTS = [
-  { id: "standard", name: "Standard Rest", icon: "🎱", price: 0, titles: 0, desc: "House rest. Reaches what it reaches." },
-  { id: "long-rest", name: "Long Rest", icon: "🥢", price: 350, titles: 0, desc: "Extra reach for the far cushions. Cosmetic." },
-  { id: "brass-spider", name: "Brass Spider", icon: "🕷️", price: 900, titles: 1, desc: "Raises over clusters. Needs 1 title. Cosmetic." },
-  { id: "telescopic", name: "Telescopic Pro", icon: "🔭", price: 2000, titles: 2, desc: "Tour extension. Needs 2 titles. Cosmetic." },
-];
-
-/* Chalk is ritual, not physics: purely cosmetic. */
-const CHALKS = [
-  { id: "standard", name: "House Chalk", icon: "⬜", price: 0, titles: 0, desc: "The cube by the till. Does the job." },
-  { id: "blue-diamond", name: "Blue Diamond", icon: "🔷", price: 250, titles: 0, desc: "Player favourite. Cosmetic." },
-  { id: "pro-soft", name: "Pro Soft", icon: "🟦", price: 700, titles: 1, desc: "Soft-grip blend. Needs 1 title. Cosmetic." },
-  { id: "centenary-chalk", name: "Centenary Blend", icon: "✨", price: 1500, titles: 2, desc: "Centenary tin. Needs 2 titles. Cosmetic." },
-];
-
-/* Standardized competition equipment: fully neutral, always available. */
-const COMPETITION_PRESET = {
-  label: "Competition standard",
-  cueId: "house", restId: "standard", chalkId: "standard",
-  tableId: "snooker12ft", feltId: "tournament", woodId: "mahogany",
-  help: "House cue, standard rest + chalk, championship table, tournament cloth. Zero perks — same for everyone.",
-};
-
-function getRest(id) { return RESTS.find(r => r.id === id) || RESTS[0]; }
-function getChalk(id) { return CHALKS.find(c => c.id === id) || CHALKS[0]; }
-
-function getCue(id) { return CUES.find(c => c.id === id) || CUES[0]; }
-function getVenue(id) { return VENUES.find(v => v.id === id) || VENUES[0]; }
-function getAchievement(id) { return ACHIEVEMENTS.find(a => a.id === id); }
-
-function blankCareerStats() {
-  return {
-    shots: 0, pots: 0, points: 0, fouls: 0,
-    framesW: 0, framesL: 0, bestBreak: 0,
-    titles: 0, runnerUp: 0,
-    opponentsBeaten: {}, venuesPlayed: {}, venueWins: {},
-    centuries: 0, max147s: 0, eightRunouts: 0,
-    maxEightRun: 0, // most balls cleared in one 8-ball visit
-  };
-}
-
-function blankCareer(name = "You", emoji = "🙂") {
-  return {
-    name, emoji, earnings: 0,
-    cueId: "house", cuesOwned: ["house"],
-    venueId: "local", venuesOwned: ["local"],
-    stats: blankCareerStats(),
-    achievements: {}, // id -> timestamp
-    trophies: [],     // {name, format, date, venue}
-    history: [],      // compact event results, newest-first (max 20): {name, format, won, date}
-  };
-}
-
-function loadCareer() {
-  try {
-    const raw = localStorage.getItem(CAREER_STORAGE_KEY);
-    if (!raw) return blankCareer();
-    const c = Object.assign(blankCareer(), JSON.parse(raw));
-    c.stats = Object.assign(blankCareerStats(), c.stats || {});
-    if (!Array.isArray(c.cuesOwned) || !c.cuesOwned.length) c.cuesOwned = ["house"];
-    if (!Array.isArray(c.restsOwned) || !c.restsOwned.length) c.restsOwned = ["standard"];
-    if (!Array.isArray(c.chalksOwned) || !c.chalksOwned.length) c.chalksOwned = ["standard"];
-    if (!Array.isArray(c.venuesOwned) || !c.venuesOwned.length) c.venuesOwned = ["local"];
-    if (!getCue(c.cueId) || !c.cuesOwned.includes(c.cueId)) c.cueId = "house";
-    if (!getRest(c.restId) || !c.restsOwned.includes(c.restId)) c.restId = "standard";
-    if (!getChalk(c.chalkId) || !c.chalksOwned.includes(c.chalkId)) c.chalkId = "standard";
-    if (!getVenue(c.venueId) || !c.venuesOwned.includes(c.venueId)) c.venueId = "local";
-    c.achievements = c.achievements || {};
-    c.trophies = Array.isArray(c.trophies) ? c.trophies : [];
-    return c;
-  } catch { return blankCareer(); }
-}
-
-function saveCareer(c) {
-  try { localStorage.setItem(CAREER_STORAGE_KEY, JSON.stringify(c)); } catch { /* private mode */ }
-}
-
-/** Equipped cue perks (multipliers the shot path applies). */
-function cueBonus(c) {
-  const q = getCue(c.cueId);
-  return { grip: q.grip || 0, power: q.power || 1, earn: q.earn || 1 };
-}
-
-/* ---------------- economy ---------------- */
-function prizeForEvent(t) {
-  // Season tour events carry their own in-game prize pool in meta
-  // (stable catalogue pools, not size-derived). Standalone events keep
-  // the classic size-derived payouts so existing balances are untouched.
-  if (t?.meta?.prizeWin != null) {
-    const win = Math.round(t.meta.prizeWin);
-    const runnerUp = Math.round(t.meta.prizeRunnerUp ?? win / 2);
-    return { win, runnerUp };
-  }
-  // t: {format, size} — winner / runner-up split
-  let win = 600;
-  if (t.format === "knockout") win = (t.size || 4) * 150;
-  else if (t.format === "league") win = (t.size || 4) * 110;
-  else if (t.format === "championship") win = 2000;
-  return { win: Math.round(win), runnerUp: Math.round(win / 2) };
-}
-const FRAME_WIN_BONUS = { tourney: 25, vsai: 50, local: 0, practice: 0 };
-
-function addEarnings(c, base) {
-  const amt = Math.round(base * cueBonus(c).earn);
-  c.earnings += amt;
-  saveCareer(c);
-  return checkAchievements(c);
-}
-
-/* ---------------- recording (called from main.js hook points) ---------------- */
-
-/** After a human-controlled shot resolves. Returns newly unlocked achievements. */
-function recordShot(c, { pots = 0, points = 0, foul = false, breakNow = 0 } = {}) {
-  const s = c.stats;
-  s.shots++;
-  if (pots > 0) {
-    s.pots += pots;
-    s.points += points;
-  }
-  if (foul) s.fouls++;
-  if (breakNow > s.bestBreak) s.bestBreak = breakNow;
-  saveCareer(c);
-  return checkAchievements(c);
-}
-
-/**
- * After a frame ends. `youWon`: the profile player won; `foulsByYou`: your
- * fouls this frame; `venueId`: where it was played; `mode`: tourney|vsai|local.
- */
-function recordCareerFrame(c, { youWon, breakBest = 0, foulsByYou = 0, venueId = null, mode = "local", opponentId = null } = {}) {
-  const s = c.stats;
-  if (venueId) s.venuesPlayed[venueId] = (s.venuesPlayed[venueId] || 0) + 1;
-  if (breakBest > s.bestBreak) s.bestBreak = breakBest;
-  let bonus = 0;
-  if (youWon) {
-    s.framesW++;
-    if (venueId) s.venueWins[venueId] = (s.venueWins[venueId] || 0) + 1;
-    if (opponentId && opponentId !== "human") s.opponentsBeaten[opponentId] = true;
-    bonus = Math.round((FRAME_WIN_BONUS[mode] || 0) * cueBonus(c).earn);
-    c.earnings += bonus;
-  } else s.framesL++;
-  const fresh = checkAchievements(c, { cleanSheet: youWon && foulsByYou === 0 });
-  saveCareer(c);
-  return { achievements: fresh, bonus };
-}
-
-/** After a tournament event completes. Returns {achievements, prize}. */
-function recordEvent(c, { won, eventName, format, venueId }) {
-  const s = c.stats;
-  let prize = 0;
-  if (won) {
-    s.titles++;
-    c.trophies.unshift({ name: eventName, format, date: Date.now(), venue: venueId || null });
-    if (c.trophies.length > 40) c.trophies.length = 40;
-  } else s.runnerUp++;
-  c.history.unshift({ name: eventName, format, won: !!won, date: Date.now() });
-  if (c.history.length > 20) c.history.length = 20;
-  saveCareer(c);
-  return { achievements: checkAchievements(c), prize };
-}
-
-function checkAchievements(c, flags = {}) {
-  const s = c.stats, fresh = [];
-  const has = id => !!c.achievements[id];
-  const give = id => { if (!has(id) && getAchievement(id)) { c.achievements[id] = Date.now(); fresh.push(id); } };
-  if (s.pots > 0) give("first-pot");
-  if (s.framesW > 0) give("first-frame");
-  if (s.bestBreak >= 25) give("break-25");
-  if (s.bestBreak >= 50) give("break-50");
-  if (s.bestBreak >= 100) give("century");
-  if (flags.cleanSheet && s.framesW > 0) give("clean-sheet");
-  if (s.titles > 0) give("first-title");
-  if (s.titles >= 3) give("hat-trick");
-  if (c.earnings >= 1000) give("rich-1k");
-  if (c.earnings >= 10000) give("rich-10k");
-  // full house: original 8 only (stable ids — preserves existing unlocks);
-  // grand-house: all 14 (8 originals + 6 Phase-1 rivals).
-  const ORIG_IDS = ["lin-ice", "tommy-wall", "marcus-sniper", "vera-spider", "priya-prof", "eddie-show", "joe-ox", "danny-dazz"];
-  const NEW_IDS = ["alex-century", "lily-spark", "frank-fossil", "rosa-trick", "sam-sunday", "teddy-first"];
-  if (ORIG_IDS.every(id => s.opponentsBeaten[id])) give("full-house");
-  if ([...ORIG_IDS, ...NEW_IDS].every(id => s.opponentsBeaten[id])) give("grand-house");
-  if (Object.keys(s.venuesPlayed).length >= 3) give("globetrotter");
-  if (Object.keys(s.venueWins || {}).length >= 5) give("venue-master");
-  if ((s.max147s | 0) > 0) give("max-147");
-  if ((s.eightRunouts | 0) > 0) give("eight-runout");
-  if (fresh.length) saveCareer(c);
-  return fresh;
-}
-
-/* ---------------- Phase 8: compact career records ----------------
- * Counts + capped lists only (never replay data). All achievement awards go
- * through checkAchievements' idempotent give(), so re-recording can never
- * award twice. */
-function recordCentury(c, { breakValue = 100, venueId = null, mode = "local" } = {}) {
-  const s = c.stats;
-  s.centuries = (s.centuries | 0) + 1;
-  if (breakValue > s.bestBreak) s.bestBreak = breakValue;
-  if (breakValue === 147) s.max147s = (s.max147s | 0) + 1;
-  if (venueId) s.venuesPlayed[venueId] = s.venuesPlayed[venueId] || 0;
-  saveCareer(c);
-  return checkAchievements(c);
-}
-function recordEightRunout(c, { run = 8 } = {}) {
-  const s = c.stats;
-  s.eightRunouts = (s.eightRunouts | 0) + 1;
-  if (run > (s.maxEightRun | 0)) s.maxEightRun = run;
-  saveCareer(c);
-  return checkAchievements(c);
-}
-
-/* ---------------- shop ---------------- */
-function cueAffordable(c, cue) {
-  return c.earnings >= cue.price && c.stats.titles >= (cue.titles || 0) && !c.cuesOwned.includes(cue.id);
-}
-function venueAffordable(c, v) {
-  return c.earnings >= v.price && c.stats.titles >= (v.titles || 0) && !c.venuesOwned.includes(v.id);
-}
-function buyCue(c, id) {
-  const q = getCue(id);
-  if (c.cuesOwned.includes(id) || !cueAffordable(c, q)) return false;
-  c.earnings -= q.price;
-  c.cuesOwned.push(id);
-  c.cueId = id;
-  saveCareer(c);
-  return true;
-}
-function restAffordable(c, r) {
-  return c.earnings >= r.price && c.stats.titles >= (r.titles || 0) && !c.restsOwned.includes(r.id);
-}
-function chalkAffordable(c, c2) {
-  return c.earnings >= c2.price && c.stats.titles >= (c2.titles || 0) && !c.chalksOwned.includes(c2.id);
-}
-function buyRest(c, id) {
-  const r = getRest(id);
-  if (c.restsOwned.includes(id) || !restAffordable(c, r)) return false;
-  c.earnings -= r.price;
-  c.restsOwned.push(id);
-  c.restId = id;
-  saveCareer(c);
-  return true;
-}
-function buyChalk(c, id) {
-  const k = getChalk(id);
-  if (c.chalksOwned.includes(id) || !chalkAffordable(c, k)) return false;
-  c.earnings -= k.price;
-  c.chalksOwned.push(id);
-  c.chalkId = id;
-  saveCareer(c);
-  return true;
-}
-function buyVenue(c, id) {
-  const v = getVenue(id);
-  if (c.venuesOwned.includes(id) || !venueAffordable(c, v)) return false;
-  c.earnings -= v.price;
-  c.venuesOwned.push(id);
-  c.venueId = id;
-  saveCareer(c);
-  return true;
-}
-
+return { loadRivals, saveRivals, getRivalRec, recordRivalFrame, rivalWinPct };
+})();
 
 /* ===== src/tournament.js ===== */
+__snooker_offline["src/tournament.js"] = (() => {
+"use strict";
+const { AI_ROSTER, sampleRoster, makeHumanEntrant } = __snooker_offline["src/roster.js"];
 /* =========================================================================
  * tournament.js — Phase 5 tournament engine (pure logic + persistence).
  * Formats: knockout (4/8, single elim), league (round robin), championship
@@ -5271,6 +5343,7 @@ function buyVenue(c, id) {
  * earnings / unlocks / venues / achievements. Phase 6 should build on those
  * without changing this module's core shape (ids, frames, winners).
  * ========================================================================= */
+
 
 const LS_TOURNEY = "snooker.tournaments.v1";
 const LS_RANK = "snooker.rankings.v1";
@@ -5805,8 +5878,13 @@ function entrantsOf(t) {
   return t.entrants || [];
 }
 
+return { framesToWin, formatLabel, entrantName, createTournament, getMatch, isHumanMatch, matchReady, pendingAiMatches, nextHumanMatch, recordFrame, leagueTable, groupTables, simulateMatch, simulateAllAi, getRankings, saveRankings, sortedRankings, saveCurrent, loadCurrent, clearCurrent, loadHistory, entrantsOf, FORMATS, BESTOFS };
+})();
 
 /* ===== src/season.js ===== */
+__snooker_offline["src/season.js"] = (() => {
+"use strict";
+const { leagueTable, groupTables } = __snooker_offline["src/tournament.js"];
 /* =========================================================================
  * season.js — Phase 6: professional tour seasons.
  * Optional structured season calendar built on top of the standalone
@@ -5822,6 +5900,7 @@ function entrantsOf(t) {
  * - Safe migration: new keys only (snooker.season.v1 + history key);
  *   existing career balances / cues / venues / achievements untouched.
  * ========================================================================= */
+
 
 const LS_SEASON = "snooker.season.v1";
 const LS_SEASON_HIST = "snooker.season.history.v1";
@@ -5936,7 +6015,7 @@ function getSeasonDef(id) {
 
 /* ---------------- season state ---------------- */
 
-function blankSeasonStats() {
+function blankStats() {
   return {
     points: 0, earnings: 0, titles: 0, runnerUp: 0,
     bestBreak: 0, framesW: 0, framesL: 0,
@@ -5959,7 +6038,7 @@ function blankSeason(seasonNo = 1) {
       points: 0,
       prizeApplied: false,
     })),
-    stats: blankSeasonStats(),
+    stats: blankStats(),
     rankHistory: [], // {eventId, elo, when}
     milestones: [],  // milestone labels hit
   };
@@ -5989,7 +6068,7 @@ function ensureSeasonShape(s) {
       };
     });
   }
-  s.stats = Object.assign(blankSeasonStats(), s.stats || {});
+  s.stats = Object.assign(blankStats(), s.stats || {});
   if (!Array.isArray(s.rankHistory)) s.rankHistory = [];
   if (!Array.isArray(s.milestones)) s.milestones = [];
   return s;
@@ -6281,8 +6360,12 @@ function seasonFinished(season) {
   return season.events.every(e => e.status === "done" || e.status === "skipped");
 }
 
+return { getSeasonDef, blankSeason, loadSeason, saveSeason, startNewSeason, seasonEventState, getSeasonDefOrder, canEnterEvent, refreshAvailability, nextPlayableDef, recordSeasonFrame, humanFinishIn, pointsForFinish, completeSeasonEvent, failQualifier, skipSeasonEvent, loadSeasonHistory, saveSeasonHistory, recordEventChampion, archiveSeason, seasonFinished, SEASON_EVENTS, SEASON_MILESTONES };
+})();
 
 /* ===== src/practice.js ===== */
+__snooker_offline["src/practice.js"] = (() => {
+"use strict";
 /* =========================================================================
  * practice.js — Practice scenarios (solo drills). Data-driven catalogue +
  * session state. Uses the same physics/rules engine as match play.
@@ -7052,8 +7135,12 @@ class PracticeSession {
   }
 }
 
+return { loadRecords, saveRecords, starCount, starString, zoneDistToCentre, loadCustomLayouts, saveCustomLayouts, deleteCustomLayout, validateLayoutData, exportLayoutData, importLayoutData, makeCustomScenario, listCustomScenarios, dayKey, weekKey, getChallengeDef, loadChallengeRecords, saveChallengeRecords, recordChallengeShot, getScenarioById, PracticeSession, SCENARIOS, ACADEMY_SCENARIOS };
+})();
 
 /* ===== src/eightball.js ===== */
+__snooker_offline["src/eightball.js"] = (() => {
+"use strict";
 /* =========================================================================
  * eightball.js — 8-ball pool rules engine + rack data. Pure logic, no DOM,
  * no physics: consumes ball bodies + shot reports, produces win/loss/turn
@@ -7213,8 +7300,12 @@ class EightBallRules {
 function foulText(f) { return f ? `(${f.reason})` : ""; }
 function name8() { return "The 8-ball drops"; }
 
+return { groupOfNum, groupLabel, EightBallRules, EIGHT_RACK, EIGHT_COLORS };
+})();
 
 /* ===== src/ui.js ===== */
+__snooker_offline["src/ui.js"] = (() => {
+"use strict";
 /* =========================================================================
  * ui.js — User interface: menus, HUD, history, toasts, settings, rules.
  * No physics or rules decisions here; it renders state handed to it.
@@ -7505,13 +7596,19 @@ class UIManager {
   hideFrameOver() { this.el.frameOverModal.hidden = true; }
 }
 
+return { UIManager };
+})();
 
 /* ===== src/offline.js ===== */
+__snooker_offline["src/offline.js"] = (() => {
+"use strict";
 /* =========================================================================
  * offline.js — build a single self-contained HTML file of the game so it can
  * be downloaded from the main menu and played fully offline (file:// or any
- * static host). No dependencies: the online page fetches its own src/*.js
- * modules (same-origin relative URLs) and inlines them; the offline copy
+ * static host). The online page fetches its own src/*.js modules (same-origin
+ * relative URLs), scopes each module in its own function wrapper with its
+ * declared imports injected (so top-level names can never collide the way a
+ * naive concatenation would), and inlines the result; the offline copy
  * re-saves itself from its own bundled <script> so the button keeps working
  * without a network.
  * ========================================================================= */
@@ -7543,14 +7640,105 @@ const MODULES_IN_ORDER = [
 
 const MODAL_IDS = ["settingsModal", "rulesModal", "practiceModal", "frameOverModal", "tourneyModal", "tourneyOverModal", "careerModal", "quickModal", "houseModal", "rivalModal", "layoutModal", "scoreModal", "presentModal"];
 
-function stripModule(src) {
-  // Our modules only use single-line `import ...;` statements — drop them.
-  // (No dynamic imports / import.meta anywhere in the game code.)
-  let out = src.replace(/^\s*import\s+[^;]+;\s*$/gm, "");
-  // Strip `export` from declarations: `export const/function/class/...` -> plain.
-  out = out.replace(/^(\s*)export\s+default\s+/gm, "$1");
-  out = out.replace(/^(\s*)export\s+(?=const |let |var |function |async function |class )/gm, "$1");
-  return out;
+/** Scope key shared by every wrapped module in the bundle. */
+const SCOPE_VAR = "__snooker_offline";
+
+/** Resolve a relative import specifier against a flat src/ tree. */
+function resolveDep(base, rel) {
+  if (rel.startsWith("./")) return "src/" + rel.slice(2);
+  if (rel.startsWith("src/")) return rel;
+  return rel;
+}
+
+/**
+ * Split one module source into:
+ *   imports: [{ dep, items: [{imported, local}] }] (merged per dep file)
+ *   exports: [localName, ...]
+ *   body: source with import statements + `export ` prefixes removed
+ * Only the forms used by this codebase are supported:
+ *   import { a, b as c } from "./x.js";   (single- or multi-line)
+ *   export const/let/var/function/class Name
+ */
+function parseModule(src) {
+  const byDep = new Map();
+  const importRe = /^\s*import\s*\{([\s\S]*?)\}\s*from\s*["']([^"']+)["']\s*;?/gm;
+  let m;
+  while ((m = importRe.exec(src))) {
+    const dep = m[2];
+    const items = m[1].split(",").map(s => s.trim()).filter(Boolean).map(s => {
+      const parts = s.split(/\s+as\s+/);
+      return parts.length === 2
+        ? { imported: parts[0].trim(), local: parts[1].trim() }
+        : { imported: s, local: s };
+    });
+    if (!byDep.has(dep)) byDep.set(dep, []);
+    const list = byDep.get(dep);
+    for (const it of items) {
+      if (!list.some(e => e.local === it.local)) list.push(it);
+    }
+  }
+  const body = src.replace(/^\s*import\s*\{[\s\S]*?\}\s*from\s*["'][^"']+["']\s*;?/gm, "");
+
+  const exports = [];
+  const push = re => {
+    let mm;
+    while ((mm = re.exec(body))) {
+      if (!exports.includes(mm[1])) exports.push(mm[1]);
+    }
+  };
+  push(/^\s*export\s+(?:async\s+)?function\s+([A-Za-z_$][\w$]*)/gm);
+  push(/^\s*export\s+class\s+([A-Za-z_$][\w$]*)/gm);
+  push(/^\s*export\s+(?:const|let|var)\s+([A-Za-z_$][\w$]*)/gm);
+
+  let stripped = body
+    .replace(/^(\s*)export\s+default\s+/gm, "$1")
+    .replace(/^(\s*)export\s+(?=(?:async\s+)?function\b|class\b|(?:const|let|var)\b)/gm, "$1");
+  return { byDep, exports, body: stripped };
+}
+
+/** Dependency-first evaluation order (Kahn/DFS topo sort; throws on cycles). */
+function topoOrder(paths, depsOf) {
+  const visited = new Set(), temp = new Set(), order = [];
+  function visit(p) {
+    if (visited.has(p)) return;
+    if (temp.has(p)) throw new Error("circular import involving " + p);
+    temp.add(p);
+    for (const d of depsOf[p] || []) visit(d);
+    temp.delete(p);
+    visited.add(p);
+    order.push(p);
+  }
+  for (const p of paths) visit(p);
+  return order;
+}
+
+function keyOf(path) {
+  return path;
+}
+
+function wrapModule(path, parsed, isEntry) {
+  const lines = [];
+  lines.push(`/* ===== ${path} ===== */`);
+  if (isEntry) {
+    lines.push("(() => {");
+  } else {
+    lines.push(`${SCOPE_VAR}[${JSON.stringify(keyOf(path))}] = (() => {`);
+  }
+  lines.push('"use strict";');
+  for (const [dep, items] of parsed.byDep) {
+    const depPath = resolveDep(path, dep);
+    const destructure = items.map(it =>
+      it.imported === it.local ? it.local : `${it.imported}: ${it.local}`).join(", ");
+    lines.push(`const { ${destructure} } = ${SCOPE_VAR}[${JSON.stringify(keyOf(depPath))}];`);
+  }
+  lines.push(parsed.body);
+  if (!isEntry) {
+    lines.push(`return { ${parsed.exports.join(", ")} };`);
+    lines.push("})();");
+  } else {
+    lines.push("})();");
+  }
+  return lines.join("\n");
 }
 
 function gameCSS() {
@@ -7560,19 +7748,53 @@ function gameCSS() {
   return ours ? ours.textContent : "";
 }
 
+/** Dynamic containers whose baked content + build-once flags must not ship. */
+const SCRUB_IDS = ["practiceList", "aiDiffRow", "aiPersonaGrid", "quickRivalList", "careerBody", "tourneyBody", "historyList", "edBallList", "scoreBody", "presentBody", "rivalBody"];
+
+function scrubClone(root) {
+  // Build-once flags: the boot code rebuilds + rebinds when these are absent.
+  // (Baked flags would ship pre-built buttons with no listeners attached.)
+  root.querySelectorAll("[data-built]").forEach(el => el.removeAttribute("data-built"));
+  root.querySelectorAll("[data-bound]").forEach(el => el.removeAttribute("data-bound"));
+  const clearById = id => {
+    if (root.id === id) root.innerHTML = "";
+    const el = root.querySelector("#" + id);
+    if (el) el.innerHTML = "";
+  };
+  for (const id of SCRUB_IDS) clearById(id);
+  // Transient widgets that the boot code recreates on demand.
+  const demo = root.querySelector("#demoShotBtn");
+  if (demo) demo.remove();
+  const hide = id => {
+    const el = root.id === id ? root : root.querySelector("#" + id);
+    if (el) el.hidden = true;
+  };
+  hide("replayBar"); hide("toast"); hide("foulBanner");
+  const st = root.id === "offlineStatus" ? root : root.querySelector("#offlineStatus");
+  if (st) st.textContent = "Single .html file \u2014 play anywhere, no internet needed.";
+}
+
 function cleanBodyHTML() {
   const wrap = document.querySelector(".wrap");
-  let html = wrap ? wrap.outerHTML : document.body.innerHTML;
-  for (const id of MODAL_IDS) {
-    const m = document.getElementById(id);
-    if (m) html += m.outerHTML;
+  const wrapClone = wrap ? wrap.cloneNode(true) : null;
+  let html = "";
+  if (wrapClone) {
+    scrubClone(wrapClone);
+    const game = wrapClone.querySelector("#game");
+    if (game) game.hidden = true;
+    const menu = wrapClone.querySelector("#menu");
+    if (menu) menu.hidden = false;
+    html += wrapClone.outerHTML;
+  } else {
+    html += document.body.innerHTML;
   }
-  // Reset to boot state so the saved file always opens on the main menu.
-  html = html.replace(/<section id="game"(?![^>]*\bhidden\b)/, '<section id="game" hidden');
-  html = html.replace(/<section id="menu"\s+hidden/, '<section id="menu"');
   for (const id of MODAL_IDS) {
-    const re = new RegExp(`(<div[^>]*id="${id}"(?![^>]*\\bhidden\\b)[^>]*)(>)`);
-    html = html.replace(re, "$1 hidden$2");
+    const modal = document.getElementById(id);
+    if (!modal) continue;
+    const c = modal.cloneNode(true);
+    scrubClone(c);
+    c.hidden = true;
+    html += c.outerHTML;
   }
   // Never inline module script tags (the bundle replaces them).
   html = html.replace(/<script[^>]*src="src\/[^"]*"[^>]*>\s*<\/script>\s*/g, "");
@@ -7590,12 +7812,34 @@ function buildDocument(css, bodyHTML, bundleJS) {
 }
 
 async function fetchOnlineBundle() {
-  const parts = [];
+  const sources = new Map();
   for (const path of MODULES_IN_ORDER) {
     const res = await fetch(path);
     if (!res.ok) throw new Error(`HTTP ${res.status} for ${path}`);
-    parts.push(`/* ===== ${path} ===== */\n` + stripModule(await res.text()));
+    sources.set(path, await res.text());
   }
+  const parsed = new Map();
+  const depsOf = {};
+  for (const [path, src] of sources) {
+    const p = parseModule(src);
+    parsed.set(path, p);
+    depsOf[path] = [...p.byDep.keys()].map(d => resolveDep(path, d));
+    for (const d of depsOf[path]) {
+      if (!sources.has(d)) throw new Error(`${path} imports unknown module ${d}`);
+    }
+  }
+  const order = topoOrder(MODULES_IN_ORDER, depsOf);
+  const parts = [`const ${SCOPE_VAR} = {};`];
+  for (const path of order) {
+    const isEntry = path === "src/main.js";
+    parts.push(wrapModule(path, parsed.get(path), isEntry));
+  }
+  // The entry's dynamic import("./offline.js") cannot resolve offline, so the
+  // module falls back to these globals (see handleOfflineDownload in main.js).
+  parts.push(
+    `window.downloadOffline = ${SCOPE_VAR}[${JSON.stringify(keyOf("src/offline.js"))}].downloadOffline;`,
+    `window.buildOfflineHTML = ${SCOPE_VAR}[${JSON.stringify(keyOf("src/offline.js"))}].buildOfflineHTML;`
+  );
   return parts.join("\n\n");
 }
 
@@ -7637,12 +7881,37 @@ async function downloadOffline() {
   return { ok: true, bytes: html.length };
 }
 
+return { buildOfflineHTML, downloadOffline };
+})();
 
 /* ===== src/main.js ===== */
+(() => {
+"use strict";
+const { getTable, getMode, DEFAULT_SETTINGS } = __snooker_offline["src/config.js"];
+const { store } = __snooker_offline["src/storage.js"];
+const { AudioManager } = __snooker_offline["src/audio.js"];
+const { PhysicsEngine, makeBody, pocketPositions } = __snooker_offline["src/physics.js"];
+const { SnookerRules, POINTS } = __snooker_offline["src/rules.js"];
+const { EightBallRules, EIGHT_RACK, EIGHT_COLORS, groupOfNum, groupLabel } = __snooker_offline["src/eightball.js"];
+const { MatchManager } = __snooker_offline["src/match.js"];
+const { Renderer } = __snooker_offline["src/renderer.js"];
+const { InputController } = __snooker_offline["src/input.js"];
+const { UIManager } = __snooker_offline["src/ui.js"];
+const { SCENARIOS, ACADEMY_SCENARIOS, PracticeSession, loadRecords, getScenarioById, listCustomScenarios, starCount, starString, loadCustomLayouts, saveCustomLayouts, deleteCustomLayout, validateLayoutData, exportLayoutData, importLayoutData, makeCustomScenario, dayKey, weekKey, getChallengeDef, loadChallengeRecords, recordChallengeShot } = __snooker_offline["src/practice.js"];
+const { AIController, AI_DIFFICULTIES, AI_PERSONALITIES, getDifficulty, getPersonality } = __snooker_offline["src/ai.js"];
+const { AI_ROSTER, getRosterPlayer, makeHumanEntrant } = __snooker_offline["src/roster.js"];
+const { loadRivals, saveRivals, getRivalRec, recordRivalFrame, rivalWinPct } = __snooker_offline["src/rivals.js"];
+const { loadCareer, saveCareer, recordShot, recordFrame: recordCareerFrame, recordEvent, addEarnings, prizeForEvent, getCue, getVenue, getRest, getChalk, CUES, VENUES, RESTS, CHALKS, ACHIEVEMENTS, getAchievement, COMPETITION_PRESET, buyCue, buyVenue, cueAffordable, venueAffordable, buyRest, buyChalk, restAffordable, chalkAffordable, recordCentury, recordEightRunout } = __snooker_offline["src/career.js"];
+const { createScorecard, cardNewFrame, cardLogShot, cardEndFrame, scorecardHTML, lastShotLine } = __snooker_offline["src/scorecard.js"];
+const { createReplayBuffer, replayBegin, replayCapture, replayFinish, measureCueTravel, createReplayPlayer, replayPlayerStart, replayPlayerStop, replayPlayerTick, replayAvailable } = __snooker_offline["src/replay.js"];
+const { isFramePoint, isMatchPoint, venueTagline, matchBarText } = __snooker_offline["src/present.js"];
+const { FORMATS, BESTOFS, framesToWin, formatLabel, createTournament, getMatch, isHumanMatch, matchReady, pendingAiMatches, nextHumanMatch, recordFrame, simulateMatch, simulateAllAi, leagueTable, groupTables, entrantName, getRankings, sortedRankings, loadHistory, saveCurrent, loadCurrent, clearCurrent } = __snooker_offline["src/tournament.js"];
+const { SEASON_EVENTS, SEASON_MILESTONES, getSeasonDef, loadSeason, saveSeason, startNewSeason, seasonEventState, canEnterEvent, refreshAvailability, nextPlayableDef, recordSeasonFrame, humanFinishIn, pointsForFinish, completeSeasonEvent, failQualifier, skipSeasonEvent, loadSeasonHistory, saveSeasonHistory, recordEventChampion, archiveSeason, seasonFinished } = __snooker_offline["src/season.js"];
 /* =========================================================================
  * main.js — bootstrap + game loop. Wires the modules together:
  * config → storage → audio → physics → rules → match → input → renderer → ui
  * ========================================================================= */
+
 
 
 
@@ -9678,8 +9947,8 @@ function onUIAction(name, p) {
     applyVenue(career.venueId, 0);
   }
   else if (name === "shoot") {
-    const presentation = document.getElementById("presentModal");
-    if (presentation && !presentation.hidden) { ui.hidePresent(); return; }
+    const pm = document.getElementById("presentModal");
+    if (pm && !pm.hidden) { ui.hidePresent(); return; }
     if (replayPl.playing) { replayExit(); return; }
     if (match.frameOver) return;
     if (isAITurn()) { ui.toast("Hold on — the opponent is at the table."); return; }
@@ -10334,6 +10603,13 @@ document.getElementById("replayViewBtn")?.addEventListener("click", function() {
   syncReplayBar();
 });
 document.getElementById("presentModal")?.addEventListener("click", () => ui.hidePresent());
+// Backdrop tap closes any modal (except the broadcast entrance, which has
+// its own tap-anywhere handler above).
+document.addEventListener("click", e => {
+  const t = e.target;
+  if (!t || !t.classList || !t.classList.contains("modal") || t.id === "presentModal") return;
+  t.hidden = true;
+});
 document.getElementById("frameOverScoreBtn")?.addEventListener("click", () => { try { ui.openScore(scorecardHTML(scorecard)); } catch (e) {} });
 document.getElementById("careerBtn")?.addEventListener("click", () => { try { updateCareerPreview(); } catch (e) {} openCareer("season"); });
 document.getElementById("careerCloseBtn")?.addEventListener("click", closeCareer);
@@ -10745,6 +11021,11 @@ function loop(now) {
 }
 requestAnimationFrame(loop);
 
+})();
+
+window.downloadOffline = __snooker_offline["src/offline.js"].downloadOffline;
+
+window.buildOfflineHTML = __snooker_offline["src/offline.js"].buildOfflineHTML;
 </script>
 </body>
 </html>
