@@ -3918,7 +3918,7 @@ function makeHumanEntrant(name, emoji) {
  * toasts whatever unlocks come back.
  * ========================================================================= */
 
-const KEY = "snookerCareerV1";
+const CAREER_STORAGE_KEY = "snookerCareerV1";
 
 /* ---------------- unlockable cues (perks are real, applied in input.js) ----------------
  * grip: fraction of side-spin absorbed at strike (steadier cueing, less swerve)
@@ -3982,7 +3982,7 @@ function blankCareer(name = "You", emoji = "🙂") {
 
 function loadCareer() {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(CAREER_STORAGE_KEY);
     if (!raw) return blankCareer();
     const c = Object.assign(blankCareer(), JSON.parse(raw));
     c.stats = Object.assign(blankStats(), c.stats || {});
@@ -3997,7 +3997,7 @@ function loadCareer() {
 }
 
 function saveCareer(c) {
-  try { localStorage.setItem(KEY, JSON.stringify(c)); } catch { /* private mode */ }
+  try { localStorage.setItem(CAREER_STORAGE_KEY, JSON.stringify(c)); } catch { /* private mode */ }
 }
 
 /** Equipped cue perks (multipliers the shot path applies). */

@@ -81,6 +81,16 @@ Create a standalone page (or a dedicated subfolder for a larger application), th
 - Castle of Bricks: registered the standalone export, generated cover, Info profile and five Ideas phases. No editor URL supplied. Static JavaScript syntax passed; browser play untested.
 - Latest batch: updated timestamps for eleven changed exports and refreshed content profiles where inspected. The current Stellar Forge export contains the earlier nine-system content set, rather than the expanded three-galaxy version. No game rollback was performed by the launcher integration.
 
+### Latest export compatibility pass
+
+- demonstar-offline.html: repaired; syntax passed.
+- embervale-offline.html: repaired; syntax passed.
+- dark-signal-rogue-sector-offline.html: repaired; syntax passed.
+- fractured-horizons-offline.html: repaired; syntax passed.
+- snooker-club-offline.html: repaired; syntax passed.
+
+No browser smoke test performed. Uploaded gameplay was retained; repairs concern export markup, script parsing and local storage identifier collisions only.
+
 ## Verification
 
 The Embervale and Fractured Horizons additions have their launcher paths registered and their standalone scripts passed static JavaScript syntax checks. Stellar Forge has a registered launcher path and its standalone HTML structure was inspected; its gameplay scripts have not been runtime-tested. No live end-to-end gameplay or persistence test has been performed. Opening games directly remains the recommended way to play.
