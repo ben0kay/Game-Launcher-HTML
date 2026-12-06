@@ -97,6 +97,16 @@ Example (illustrative metadata only; never register this fictitious game):
 - Developer Mode is a presentation toggle, not access control. All metadata in the public HTML can be read by anyone.
 - Keep editor links in Developer Mode, not in ordinary public game cards. Never replace the Play link with the editor link.
 
+## 4A. Developer Mode — expansion ideas
+
+- Developer Mode provides an **Ideas** button for each game, independently of whether a Perchance link exists. Keep this feature out of normal public browsing; the toggle is presentation only, not access control.
+- Store game-specific proposed development in the optional `ideas` array on its existing GAMES entry: `[{title: "Phase 1 — Short title", items: ["Actionable expansion requirement", "..."]}]`. Do not add per-game UI implementations. Games without authored ideas show an honest empty state.
+- When creating or refreshing a game's ideas, inspect its actual latest export and existing features first. Do not propose already implemented features as new. Distinguish future ideas from implemented content in Info. Prefer 4–8 ordered, independently usable phases, each with several concrete bullets, reusable foundations, content examples, balancing, persistence and compatibility checks appropriate to the game.
+- Keep each phase focused and feasible to hand to a coding AI such as Perchance. Specify how it builds on current systems, preserves the established visual identity and protects existing saves and working features. Avoid unnecessary rewrites or dependencies.
+- Display the shared standard paragraph at the top of the Ideas dialog. Each **Copy phase prompt** action must include that paragraph, the game title, phase title and the complete bullet list. If clipboard access fails, expose selectable prompt text. Maintain keyboard-accessible modal close behavior.
+- The standard paragraph is defined centrally as `IDEAS_PREAMBLE` in arcade.html: "Build upon the existing game rather than recreating it. Preserve the current UI, visual identity, working gameplay, content and saved progression. Reuse and extend existing modular systems; add new components only as needed to support this phase. Balance new features as necessary, keep existing modes compatible, and test the affected systems before finishing."
+- Word Mojo Gold is the initial reference implementation. Author ideas for other games when requested or when integrating a new game, unless the owner asks to defer. When updating a game, review its existing ideas against the new export; preserve unimplemented phases, revise partially completed ones and remove or clearly retire completed work. Never imply a proposed phase was implemented just because it was authored.
+
 ## 5. Updating an existing game
 
 - Preserve its stable ID, registered path, favourites, last-played history, save keys and Perchance mapping.
@@ -131,6 +141,7 @@ Example (illustrative metadata only; never register this fictitious game):
 - [ ] Play, Info, Embed and shared browsing features available.
 - [ ] Detailed grouped Info bullets and verified quick stats where applicable.
 - [ ] Provided Perchance editor links registered in Developer Mode.
+- [ ] Game-specific expansion ideas authored or refreshed as appropriate, with shared preamble included in each copyable phase prompt.
 - [ ] Game-file timestamp and noscript link correct.
 - [ ] README inventory and compatibility notes updated.
 - [ ] Existing games, IDs and saves preserved.
