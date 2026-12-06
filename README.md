@@ -79,7 +79,7 @@ Create a standalone page (or a dedicated subfolder for a larger application), th
 
 - Starfall Frontier: registered the standalone export with its own cover, detailed grouped Info profile and supplied Perchance development metadata. Inspected the interface, eight bundled scripts, profile save implementation and game startup; no external script URLs were found. Browser runtime and offline operation have not been tested.
 
-- Castle of Bricks: registered the standalone export, generated cover, Info profile and five Ideas phases. No editor URL supplied. Static JavaScript syntax passed; browser play untested.
+- Castle of Bricks: registered the standalone export, generated cover, Info profile and five Ideas phases. Owner-provided Perchance edit link registered (no development code supplied). Static JavaScript syntax passed; browser play untested.
 - Latest batch: updated timestamps for eleven changed exports and refreshed content profiles where inspected. The current Stellar Forge export contains the earlier nine-system content set, rather than the expanded three-galaxy version. No game rollback was performed by the launcher integration.
 
 ### Latest export compatibility pass
