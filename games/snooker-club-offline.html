@@ -908,6 +908,20 @@
     </div>
   </div>
 </div>
+<div class="modal" id="scoreModal" hidden="">
+  <div class="sheet" style="max-width:680px">
+    <h2>📋 Match scorecard</h2>
+    <div id="scoreBody"></div>
+    <div class="row"><button class="btn" id="scoreCloseBtn">Close</button></div>
+  </div>
+</div>
+<div class="modal" id="presentModal" hidden="">
+  <div class="sheet" style="text-align:center">
+    <h2>🎱 Match introduction</h2>
+    <div id="presentBody"></div>
+    <div class="row"><button class="btn gold">Continue</button></div>
+  </div>
+</div>
 <script id="offline-bundle">
 /* ===== src/config.js ===== */
 /* =========================================================================
@@ -7527,7 +7541,7 @@ const MODULES_IN_ORDER = [
   "src/main.js",
 ];
 
-const MODAL_IDS = ["settingsModal", "rulesModal", "practiceModal", "frameOverModal", "tourneyModal", "tourneyOverModal", "careerModal", "quickModal", "houseModal", "rivalModal", "layoutModal"];
+const MODAL_IDS = ["settingsModal", "rulesModal", "practiceModal", "frameOverModal", "tourneyModal", "tourneyOverModal", "careerModal", "quickModal", "houseModal", "rivalModal", "layoutModal", "scoreModal", "presentModal"];
 
 function stripModule(src) {
   // Our modules only use single-line `import ...;` statements — drop them.
@@ -9664,7 +9678,8 @@ function onUIAction(name, p) {
     applyVenue(career.venueId, 0);
   }
   else if (name === "shoot") {
-    if (!document.getElementById("presentModal").hidden) { ui.hidePresent(); return; }
+    const presentation = document.getElementById("presentModal");
+    if (presentation && !presentation.hidden) { ui.hidePresent(); return; }
     if (replayPl.playing) { replayExit(); return; }
     if (match.frameOver) return;
     if (isAITurn()) { ui.toast("Hold on — the opponent is at the table."); return; }
