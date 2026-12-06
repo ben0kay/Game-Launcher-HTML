@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Terra Ascendant — offline copy</title>
-<!-- Terra Ascendant offline bundle, built 2026-12-06. Single file: no internet needed. -->
+<!-- Terra Ascendant offline bundle, built 2026-12-06. Single file: no internet needed. Files: src/data_resources.js, src/data_buildings.js, src/data_techs.js, src/data_content.js, src/data_regions.js, src/data_events.js, src/data_space.js, src/data_worlds.js, src/data_metro.js, src/data_terraform.js, src/data_industry.js, src/data_expeditions.js, src/expeditions.js, src/data_frontier.js, src/frontier.js, src/data_overwatch.js, src/security.js, src/data_installations.js, src/installations.js, src/data_separatists.js, src/separatists.js, src/data_logistics.js, src/logistics.js, src/data_colony_industry.js, src/colony_industry.js, src/terraform.js, src/data_economy.js, src/economy.js, src/shipyard.js, src/data_spacecraft.js, src/spacecraft.js, src/data_megastructures.js, src/megastructures.js, src/data_daily.js, src/daily.js, src/data_maintenance.js, src/maintenance.js, src/advisor.js, src/interdependence.js, src/engine.js, src/earth.js, src/worlds.js, src/ui.js, src/offline.js, src/main.js -->
 <style>
 /* Terra Ascendant — mission-control theme */
 :root{
@@ -69,6 +69,7 @@ header h1 small{display:block;font-size:11px;letter-spacing:.28em;color:var(--cy
 /* Fixed: keep selector simple for v1 */
 #panelWrap{display:flex;flex-direction:column;gap:12px}
 .grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:12px}
+.grid2>*{min-width:0;max-width:100%}
 @media(max-width:1100px){.grid2{grid-template-columns:1fr}}
 h2{font-size:15px;letter-spacing:.08em;margin:2px 0 10px} h2 small{color:var(--mut);font-weight:400}
 h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin:14px 0 8px}
@@ -338,7 +339,7 @@ select.res-in{width:100%}
   .logo{width:36px;height:36px;font-size:22px;border-radius:10px}
   header h1{font-size:16px;letter-spacing:.1em;flex:1;min-width:0}
   header h1 small{font-size:9px;letter-spacing:.2em}
-  .hdr-right{width:100%;margin-left:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .hdr-right{width:100%;margin-left:0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
   .hdr-right .btn{margin:0;min-height:42px;font-size:14px;padding:8px 4px}
   #layout{grid-template-columns:1fr;gap:10px}
   #leftCol{order:2} #panelWrap{order:1}
@@ -395,6 +396,7 @@ select.res-in{width:100%}
     <div class="logo">🌍</div>
     <h1>TERRA ASCENDANT<small>PLANETARY COMMAND · 2026+</small></h1>
     <div class="hdr-right">
+      <button class="btn sm active" id="menuBtn" title="Main menu — modules, saves, codex, updates">🧭 Menu</button>
       <button class="btn sm" data-speed="0" title="Pause">⏸</button>
       <button class="btn sm active" data-speed="1" title="1x — 2 game-hours per second">1×</button>
       <button class="btn sm" data-speed="2" title="2x">2×</button>
@@ -415,7 +417,7 @@ select.res-in{width:100%}
           <button class="btn sm" data-emode="3">🛰️ Orbit</button>
         </div>
       <div id="objMini" style="margin-top:8px"></div>
-      <div id="advisorMini" style="margin-top:8px"><b>🧭 Next up</b><div class="advisor-line"><span>🏭 Hull Foundry starved of Aluminum</span><small>Top bottleneck at 0% — build Aluminum Works.</small></div></div>
+      <div id="advisorMini" style="margin-top:8px"><b>🧭 Next up</b><div class="advisor-line"><span>⚡ Add power — grid is throttling industry</span><small>Grid at 91%. New generation restores full speed.</small></div></div>
       </div>
       <div class="pane">
         <h2>🌐 VITAL SIGNS</h2>
@@ -438,16 +440,11 @@ select.res-in{width:100%}
 </div>
 
 <div id="toasts"></div>
-<div id="modalWrap" hidden=""><div id="modal"><button class="btn sm" id="modalClose">✕</button><div id="modalBody"><div class="reveal" style="--rar:#f87171;--glow:rgba(248,113,113,.35)">
-        <div class="reveal-kicker">BREACH — CONTAINED</div>
-        <div class="reveal-art"><span>🛢️</span></div>
-        <div class="reveal-rar">Tanker Raid · 🪨 Main Belt</div>
-        <h2>Damage control holds</h2>
-        <div class="reveal-meta">Overwatch screen 4 vs threat 26 (×0.15) · Y2036</div>
-        <p>Tanker Raid got through the screen. Damage control contains it; recovery is already funded.</p>
-        <div class="reveal-rewards"><span>🔧 0 damaged</span><span>📦 no salvage</span></div>
-        <div class="btn-row"><button class="btn" data-sec-ack="w102606_26_878212">File the after-action report</button></div>
-      </div></div></div></div>
+<div id="modalWrap" hidden=""><div id="modal"><button class="btn sm" id="modalClose">✕</button><div id="modalBody"><h2>🌙 Welcome back, Steward</h2>
+    <p class="muted">While you were away, Earth turned for <b>3.2h real</b> → <b>+1.57 game-years</b> on the accelerated calendar at 60% efficiency (Dec 2037). Offline stays gentle: capped losses, no irreversible disasters, scheduled jobs kept waiting patiently.</p>
+    <div class="log"><div class="log-row"><span>◈ Credits</span><span class="pos">+2.0K</span></div><div class="log-row"><span>⚡ Energy</span><span class="neg">-177</span></div><div class="log-row"><span>🌾 Food</span><span class="neg">-26.1</span></div><div class="log-row"><span>💧 Water</span><span class="neg">-67.1</span></div><div class="log-row"><span>⛏️ Iron Ore</span><span class="neg">-3.07</span></div><div class="log-row"><span>🟤 Copper Ore</span><span class="neg">-1.32</span></div><div class="log-row"><span>⚫ Coal</span><span class="neg">-5.99</span></div><div class="log-row"><span>🔥 Natural Gas</span><span class="neg">-1.52</span></div><div class="log-row"><span>⏳ Silicon</span><span class="neg">-1.20</span></div><div class="log-row"><span>🌲 Timber</span><span class="neg">-1.90</span></div></div>
+    <p class="muted">Population +453.6K · Objectives 21/47</p>
+    <p class="muted">📅 Your <b>Command Briefing</b> on the Command tab already totals everything since your last snapshot — and today's UTC board is fresh in <b>📅 Daily Ops</b>. No streaks: missing days costs nothing.</p></div></div></div>
 
 
 
@@ -2666,6 +2663,159 @@ function metroWorlds(s){
 }
 
 
+// Terra Ascendant — PLANETARY ENVIRONMENT catalogue (v11, data-driven)
+// Every suitable body gets six normalized environment gauges (0–100, where 100
+// = Earthlike) plus a terraforming index. Local projects (stage 4+) raise the
+// gauges toward habitable; planetary engineering (stage 6+) shifts whole
+// climates; megascale terraforming (experimental capstone) rewrites Mars.
+// Pathways: not every world can be terraformed — most support enclosed
+// habitats, underground warrens or orbital stations with hard habitability caps.
+// Mars alone is a full terraform candidate; Venus/Titan can be engineered part
+// way. Sim in src/terraform.js; UI, Guide codex and canvas overlay render
+// generically. Add rows only.
+const ENV_STATS = [
+  { id:"t", name:"Temperature", icon:"🌡️", desc:"Mean surface warmth as Earthlike comfort. Warming Mars, shading Venus, buffering the cold dark." },
+  { id:"p", name:"Atmospheric Pressure", icon:"🧪", desc:"Breathable-depth air. Domes and foundries thicken it; Venus must be tamed down toward it." },
+  { id:"o", name:"Oxygen Availability", icon:"🫧", desc:"Free oxygen to breathe (and burn). Ecosystems and seeders exhale it over decades." },
+  { id:"r", name:"Radiation Safety", icon:"☢️", desc:"Shielding from solar and cosmic fire. Berms, warrens and magnetospheres raise it; 100 is shirtsleeve-safe." },
+  { id:"w", name:"Accessible Water", icon:"💧", desc:"Liquid water within reach — poles, aquifers, plumes, imports. Recycling stretches every drop." },
+];
+const ENV_STAT_MAP = Object.fromEntries(ENV_STATS.map(s => [s.id, s]));
+
+// pathway: terraform (full, Mars) | engineer (partial, Venus/Titan) |
+// enclosed (habitats + warrens, capped) | orbital (stations only, capped)
+const PATHWAYS = {
+  terraform:{ name:"Terraform Candidate", icon:"🌍", maxHab:100, desc:"A world that could one day be Earthlike. Full climate engineering unlocked; no habitability cap." },
+  engineer:{ name:"Engineered Skies", icon:"🌤️", maxHab:55, desc:"Climate can be shifted a long way but never all the way. Megascale works toward a managed, marginal world." },
+  enclosed:{ name:"Enclosed Habitats", icon:"🏠", maxHab:45, desc:"No terraformable surface — life lives in domes, warrens and ice caves. Comfort capped; shielding forever." },
+  orbital:{ name:"Orbital Civilization", icon:"🛰️", maxHab:35, desc:"No surface at all. Stations, sky anchors and harvest platforms — excellent mining, permanent life support." },
+};
+
+// base: starting earthlikeness gauges. prospect: in-world flavor for the UI.
+const BODY_ENV = {
+  moon:{ pathway:"enclosed", base:{ t:5, p:0, o:0, r:10, w:25 }, prospect:"Airless and ice-poor — bury the domes, berm the reactors, recycle everything." },
+  mars:{ pathway:"terraform", base:{ t:30, p:8, o:2, r:40, w:45 }, prospect:"Thin cold air, buried ice, a day like Earth's. The only world that could truly turn blue and green." },
+  mercury:{ pathway:"enclosed", base:{ t:10, p:0, o:0, r:5, w:5 }, prospect:"Furnace days, freezer nights. Live underground at the terminator; smelt by day." },
+  venus:{ pathway:"engineer", base:{ t:5, p:5, o:0, r:85, w:5 }, prospect:"The air shields radiation but crushes and melts everything. Tame the sky or float above it in cloud cities." },
+  belt:{ pathway:"enclosed", base:{ t:10, p:0, o:0, r:45, w:60 }, prospect:"A million ore mountains with ice to drink. Spin the habitats, berm the foundries." },
+  jupiter:{ pathway:"orbital", base:{ t:15, p:10, o:0, r:5, w:30 }, prospect:"No one lands. Ride out the belts in shielded stations and skim the endless sky." },
+  europa:{ pathway:"enclosed", base:{ t:10, p:2, o:5, r:20, w:95 }, prospect:"An ocean under the ice — melt caves, drink deep, hide from Jupiter's belts below the shell." },
+  io:{ pathway:"enclosed", base:{ t:15, p:2, o:0, r:5, w:5 }, prospect:"Fire and radiation. Bury everything, drink imported ice, let tidal power pay for it all." },
+  ganymede:{ pathway:"enclosed", base:{ t:12, p:2, o:5, r:70, w:70 }, prospect:"Its own magnetosphere and grooved ice plains — the safest big world out here." },
+  callisto:{ pathway:"enclosed", base:{ t:12, p:0, o:0, r:80, w:65 }, prospect:"Ancient, cratered, calm. Distance is the shielding; ice is the wealth." },
+  saturn:{ pathway:"orbital", base:{ t:15, p:10, o:0, r:40, w:40 }, prospect:"Ring mines and sky scoops from armored stations above the hexagon." },
+  titan:{ pathway:"engineer", base:{ t:15, p:70, o:5, r:85, w:60 }, prospect:"Thick nitrogen air and lakes of fuel in cryogenic dark. Warm the habs, keep the lakes — an engineered haven of methane and nitrogen." },
+  enceladus:{ pathway:"enclosed", base:{ t:5, p:2, o:5, r:75, w:95 }, prospect:"Geysers spray the purest water in the system. Bottle it, melt into the tiger stripes." },
+  uranus:{ pathway:"orbital", base:{ t:10, p:10, o:0, r:70, w:40 }, prospect:"Sideways skies and decades-long seasons. Relay stations above the methane haze." },
+  neptune:{ pathway:"orbital", base:{ t:10, p:10, o:0, r:70, w:40 }, prospect:"Supersonic winds at the edge of the classical system. Storm-tested stations only." },
+  pluto:{ pathway:"enclosed", base:{ t:5, p:8, o:2, r:90, w:60 }, prospect:"A nitrogen heart and water-ice bedrock. Small, beloved, far — self-reliance or nothing." },
+  kbo:{ pathway:"enclosed", base:{ t:5, p:0, o:0, r:85, w:70 }, prospect:"Darkness and inexhaustible ice. Bring fission, fusion and patience." },
+};
+
+// Environmental projects. group: habitat (stage 4+) | climate (stage 6+,
+// terraform+engineer worlds) | terraform (megascale, experimental capstone).
+// Rates are gauge points/sec per unit at 1x before power scaling. tf builds
+// the 0–100 terraforming index (Mars milestones + canvas). trickle grants
+// colony stocks directly (greenhouses feed people, reclaimers water them).
+// cost is paid stocks-first (local) then Earth; upkeep credits/s from Earth.
+const ENV_PROJECTS = [
+  // ——— LOCAL HABITATS (stage 4+, every world) ———
+  { id:"e_berm", name:"Shielding Berms", icon:"🛡️", group:"habitat", stage:4,
+    desc:"Bulldoze regolith over the domes. The dirt IS the radiation shield.",
+    cost:{ credits:400, steel:15 }, upkeep:{ credits:0.3 }, cpower:-0.8,
+    fx:{ r:0.05 }, requiresTech:"radiation_shielding" },
+  { id:"e_dome", name:"Pressurized Dome", icon:"🏠", group:"habitat", stage:4,
+    desc:"Glass and steel bubbles of thick air. First lungfuls off bottled oxygen.",
+    cost:{ credits:600, steel:25, glass:10 }, upkeep:{ credits:0.4 }, cpower:-1.0,
+    fx:{ p:0.045, o:0.015 }, requiresTech:"pressurized_habitats" },
+  { id:"e_reclaim", name:"Water Reclaimers", icon:"♻️", group:"habitat", stage:4,
+    desc:"Close the water loop: sweat, showers and industry back to the tanks.",
+    cost:{ credits:350, steel:12, machinery:2 }, upkeep:{ credits:0.3 }, cpower:-0.7,
+    fx:{ w:0.06 }, trickle:{ water:0.05 }, requiresTech:"closed_loop" },
+  { id:"e_warren", name:"Underground Warrens", icon:"🕳️", group:"habitat", stage:5,
+    desc:"Burrow into bedrock: stable temperature, free shielding, room to grow.",
+    cost:{ credits:800, steel:30, concrete:15 }, upkeep:{ credits:0.5 }, cpower:-1.0,
+    fx:{ r:0.03, t:0.03 }, requiresTech:"pressurized_habitats" },
+  { id:"e_eco", name:"Artificial Ecosystem", icon:"🌿", group:"habitat", stage:5,
+    desc:"Closed forests under glass: trees exhale, microbes clean, people breathe easier.",
+    cost:{ credits:900, electronics:6, glass:12 }, upkeep:{ credits:0.5 }, cpower:-1.2,
+    fx:{ o:0.04 }, trickle:{ oxygen:0.04 }, requiresTech:"closed_ecology" },
+  { id:"e_green", name:"Greenhouse Farm", icon:"🥬", group:"habitat", stage:5,
+    desc:"Stacked lit trays of crops. Fresh food that never rode a freighter.",
+    cost:{ credits:700, steel:18, electronics:4 }, upkeep:{ credits:0.4 }, cpower:-1.1,
+    fx:{ o:0.02 }, trickle:{ food:0.08 }, requiresTech:"closed_ecology" },
+  // ——— PLANETARY ENGINEERING (stage 6+, terraform/engineer worlds) ———
+  { id:"e_atmo", name:"Atmosphere Foundry", icon:"🏭", group:"climate", stage:6,
+    desc:"Gigawatt chemistry: crack, bake and pump a thicker, warmer sky.",
+    cost:{ credits:2000, steel:60, machinery:10, chemicals:20 }, upkeep:{ credits:1.0 }, cpower:-2.2,
+    fx:{ p:0.03, t:0.02, tf:0.004 }, requiresTech:"atmospheric_processing" },
+  { id:"e_mirror", name:"Mirror Swarm", icon:"🪞", group:"climate", stage:6,
+    desc:"Statites of mirror foil focusing sunlight — or parasols shading an inferno.",
+    cost:{ credits:2400, optics:8, steel:40 }, upkeep:{ credits:1.2 }, cpower:-1.2,
+    fx:{ t:0.035, tf:0.004 }, requiresTech:"orbital_mirrors" },
+  { id:"e_mag", name:"Magnetosphere Array", icon:"🧲", group:"climate", stage:6,
+    desc:"Superconducting rings restarting a dead dynamo. A planet-scale umbrella against the solar wind.",
+    cost:{ credits:3000, superconductor:8, machinery:12 }, upkeep:{ credits:1.5 }, cpower:-3.0,
+    fx:{ r:0.06, tf:0.004 }, requiresTech:"magnetosphere" },
+  // ——— MEGASCALE TERRAFORMING (experimental capstone) ———
+  { id:"e_comet", name:"Comet Capture", icon:"☄️", group:"terraform", stage:6,
+    desc:"Nudge dirty snowballs downhill and let them rain oceans into the sky.",
+    cost:{ credits:2600, cryo_fuel:20, robots:4 }, upkeep:{ credits:1.2 }, cpower:-1.8,
+    fx:{ w:0.04, p:0.02, tf:0.01 }, requiresTech:"experimental_terraforming" },
+  { id:"e_seed", name:"Ecopoiesis Seeders", icon:"🦠", group:"terraform", stage:7,
+    desc:"Engineered microbes eating rock and exhaling air, by the megaton.",
+    cost:{ credits:3200, robots:6, fertilizer:30 }, upkeep:{ credits:1.4 }, cpower:-1.5,
+    fx:{ o:0.03, tf:0.015 }, requiresTech:"experimental_terraforming" },
+  { id:"e_ignite", name:"Biosphere Ignition", icon:"🌅", group:"terraform", stage:7,
+    desc:"The speculative summit: tuned mirrors, seeded oceans and a lit magnetosphere firing together — a world waking up.",
+    cost:{ credits:5000, fusion_parts:4, void_machinery:2, robots:8 }, upkeep:{ credits:2.0 }, cpower:-3.5,
+    fx:{ t:0.02, p:0.02, o:0.02, r:0.02, w:0.02, tf:0.02 }, requiresTech:"experimental_terraforming" },
+];
+const ENV_PROJECT_MAP = Object.fromEntries(ENV_PROJECTS.map(p => [p.id, p]));
+const ENV_GROUPS = [
+  { id:"habitat", name:"Local Habitats", icon:"🏠", desc:"Domes, berms, warrens, ecologies — every world from stage 4 (Outpost). Comfort without terraforming." },
+  { id:"climate", name:"Planetary Engineering", icon:"🌤️", desc:"Foundries, mirrors, magnetospheres — stage 6+ on terraform/engineer worlds only." },
+  { id:"terraform", name:"Megascale Terraforming", icon:"🌅", desc:"Comets, seeders, ignition — the speculative summit. Huge power, huge upkeep, centuries-long payoff." },
+];
+
+// Habitability 0–100: weighted gauges, capped by pathway. Pure — safe anywhere.
+function habitability(bodyId, col){
+  const b = BODY_ENV[bodyId];
+  if (!b) return 0;
+  const g = (col && col.env) || b.base;
+  const h = (g.t || 0) * 0.25 + (g.p || 0) * 0.2 + (g.o || 0) * 0.2 + (g.r || 0) * 0.2 + (g.w || 0) * 0.15;
+  return Math.min((PATHWAYS[b.pathway] || {}).maxHab ?? 45, Math.max(0, h));
+}
+// Live multipliers from the environment. Pure — safe anywhere.
+function envMults(bodyId, col){
+  const hab = habitability(bodyId, col);
+  const w = ((col && col.env) || (BODY_ENV[bodyId] || {}).base || {}).w || 0;
+  return {
+    hab,
+    capMul: 1 + hab / 100,            // easier surface living → bigger caps (Mars ×2 at full terraform)
+    foodMul: 1 + hab / 200,           // longer seasons, open-air crops (max +50%)
+    indMul: 1 + hab / 400,            // shirtsleeve shifts beat suit work (max +25% off-world industry)
+    costMul: Math.max(0.7, 1 - 0.3 * hab / 100), // surface construction gets cheaper (max −30%)
+    waterNeedMul: 1 - 0.5 * Math.min(1, w / 100), // recycling stretches every drop (max −50% water need)
+  };
+}
+function envCostMult(bodyId, col){
+  return (envMults(bodyId, col) || {}).costMul || 1;
+}
+// Best environment in play (ticker + vitals). Returns {body, hab, tf} or null.
+function topEnv(s){
+  let best = null;
+  if (!s || !s.colonies) return null;
+  for (const [bid, b] of Object.entries(BODY_ENV)){
+    const col = s.colonies[bid];
+    if (!col || (col.stage || 0) < 4) continue;
+    const hab = habitability(bid, col);
+    if (!best || hab > best.hab) best = { body:bid, hab, tf:(col.envTf || 0) };
+  }
+  return best;
+}
+
+
 // Terra Ascendant — INDUSTRY catalogue: production chains, facility levels, trade presets
 // Chains are visual groupings of resource IDs; the engine reads BUILDINGS for real I/O.
 const CHAINS = [
@@ -3034,6 +3184,11 @@ const CODEX_FEATURES = [
 // only reveals the locked result. Active expeditions tick on endsTick exactly
 // like missions, so offlineGains carries them automatically.
 
+
+
+
+
+
 function destList(){
   // 17 charted bodies + 4 deep-space regions, one flat destination list.
   const out = BODIES.map(b => ({ id:b.id, name:b.name, icon:b.icon, tech:b.tech, au:b.au||1, kind:"body", desc:b.desc }));
@@ -3350,6 +3505,13 @@ function completeExpedition(s, a){
     }
     if (first){ e.specimens[disc.id] = { count:1, firstYear:s.year }; }
     else { e.specimens[disc.id].count++; }
+    // Phase 8.17: scientific discoveries unlock bounded efficiencies / recipes.
+    // First find files the method in s.recoveredTech (read by interdependence.js);
+    // repeats pay 40% — no new resources, no tech-tree bypass.
+    try{
+      if (!s.recoveredTech) s.recoveredTech = {};
+      if (first) s.recoveredTech[disc.id] = true;
+    }catch(_){}
     e.stats.discoveries++;
     e.codex["disc:" + disc.id] = true;
     entry = { key:a.key, year:s.year, typeId:a.typeId, destId:a.destId, shipId:a.shipId, crew:[...(a.crew || [])],
@@ -3697,6 +3859,7 @@ const FRONTIER_FORMULAS = [
 // Readiness Program (derived live from existing state) and the first
 // interstellar vessel (multi-stage assembly — she NEVER departs here).
 
+
 function ensureFrontier(s){
   if (!s.frontier) s.frontier = { dests:{}, infra:{}, probes:[], targets:{}, vessel:null, stats:{ surveyed:0, outposts:0, probesDone:0, infraBuilt:0, vesselStages:0 }, seq:0 };
   const f = s.frontier;
@@ -3721,11 +3884,11 @@ function ensureFrontier(s){
   return f;
 }
 
-function canAfford(s, cost){
+function frontCanAfford(s, cost){
   for (const [k, v] of Object.entries(cost || {})) if ((s.resources[k] || 0) < v - 1e-9) return false;
   return true;
 }
-function payCost(s, cost){
+function frontPayCost(s, cost){
   for (const [k, v] of Object.entries(cost || {})) s.resources[k] = (s.resources[k] || 0) - v;
 }
 function frontierReqMet(s, techId){
@@ -3746,8 +3909,8 @@ function surveyDest(s, id){
   if (f.dests[id] && f.dests[id].surveyed) return { ok:false, reason:"Already surveyed" };
   const req = frontierReqMet(s, def.requiresTech);
   if (!req.ok) return req;
-  if (!canAfford(s, def.surveyCost)) return { ok:false, reason:"Insufficient stockpiles" };
-  payCost(s, def.surveyCost);
+  if (!frontCanAfford(s, def.surveyCost)) return { ok:false, reason:"Insufficient stockpiles" };
+  frontPayCost(s, def.surveyCost);
   f.dests[id] = { surveyed:true, outpost:false, year:s.year };
   f.stats.surveyed++;
   const sci = (def.surveyReward && def.surveyReward.science) || 0;
@@ -3768,8 +3931,8 @@ function foundOutpost(s, id){
   const st = f.dests[id];
   if (!st || !st.surveyed) return { ok:false, reason:"Survey it first" };
   if (st.outpost) return { ok:false, reason:"Outpost already founded" };
-  if (!canAfford(s, def.outpostCost)) return { ok:false, reason:"Insufficient stockpiles" };
-  payCost(s, def.outpostCost);
+  if (!frontCanAfford(s, def.outpostCost)) return { ok:false, reason:"Insufficient stockpiles" };
+  frontPayCost(s, def.outpostCost);
   st.outpost = true; st.outpostYear = s.year;
   f.stats.outposts++;
   if (!s.log) s.log = [];
@@ -3802,8 +3965,8 @@ function buildInfraNode(s, trackId){
   const have = frontierInfraCount(s, trackId);
   if (have >= def.nodes.length) return { ok:false, reason:"Network complete" };
   const node = def.nodes[have];
-  if (!canAfford(s, node.cost)) return { ok:false, reason:"Insufficient stockpiles" };
-  payCost(s, node.cost);
+  if (!frontCanAfford(s, node.cost)) return { ok:false, reason:"Insufficient stockpiles" };
+  frontPayCost(s, node.cost);
   f.infra[trackId] = { built: have + 1, year: s.year };
   f.stats.infraBuilt++;
   if (!s.log) s.log = [];
@@ -3829,8 +3992,8 @@ function launchProbe(s, typeId, targetId){
   if (def.needsTarget && !(targetId && OBS_MAP[targetId])) return { ok:false, reason:"Pick a star system to observe" };
   const active = f.probes.filter(p => p.typeId === typeId && !p.done).length;
   if (active >= (def.maxActive || 3)) return { ok:false, reason:"Cruise slots full for this probe" };
-  if (!canAfford(s, def.cost)) return { ok:false, reason:"Insufficient stockpiles" };
-  payCost(s, def.cost);
+  if (!frontCanAfford(s, def.cost)) return { ok:false, reason:"Insufficient stockpiles" };
+  frontPayCost(s, def.cost);
   const dur = Math.max(60, Math.round((def.durationSec || 600) * probeSpeedMult(s)));
   f.probes.push({ id:`p${++f.seq}`, typeId, targetId: targetId || null, left:dur, dur, done:false, launchedYear:s.year });
   if (!s.log) s.log = [];
@@ -3878,9 +4041,19 @@ function readinessTracks(s){
     // economy: reputation + credit income
     const rep = (s.econ && s.econ.rep) || 0;
     t.econ = Math.min(100, Math.round(rep * 0.6 + Math.min(40, Math.max(0, (s.rates && s.rates.credits) || 0) * 2)));
-    // military: victories + warships + doctrine
+    // military: victories + warships + doctrine (Phase 8.17: effective hulls only —
+    // grounded/damaged ships don't count full; derived from availability, bounded)
     let warships = 0;
-    try{ for (const c of Object.values((s.sec && s.sec.fleet) || {})) warships += c || 0; }catch(e){}
+    try{
+      let rawHulls = 0;
+      for (const f of Object.values((s.sec && s.sec.fleet) || {})){
+        if (f && typeof f === "object") rawHulls += (f.ready || 0) + (f.damaged || 0) * 0.5;
+        else rawHulls += (f || 0);
+      }
+      let availM = 1;
+      try{ availM = militaryAvailability(s).overall; }catch(_){}
+      warships = rawHulls * availM;
+    }catch(e){}
     const wins = (s.sec && s.sec.stats && s.sec.stats.wins) || 0;
     const doctrine = s.techs && s.techs.xeno_protocol ? 25 : s.techs && s.techs.deep_sentry ? 15 : s.techs && s.techs.counter_piracy ? 8 : 0;
     t.mil = Math.min(100, Math.round(Math.min(50, wins * 3) + Math.min(30, warships * 5) + doctrine));
@@ -3976,6 +4149,8 @@ function vesselBlocker(s){
 }
 function vesselAssemblyRate(s){
   // construction capacity (yards + megastructure stages) × autonomous works
+  // Phase 8.17: industrial capacity steers Ark assembly through existing
+  // production health (0.6–1.2×) — same reservation flow, no new costs.
   let c = 1;
   try{
     const yards = (s.buildings && s.buildings.construction_yard) || 0;
@@ -3984,6 +4159,7 @@ function vesselAssemblyRate(s){
     try{ mstages = (s.mega && s.mega.stats && s.mega.stats.stages) || 0; }catch(e){}
     c += mstages * 0.15;
   }catch(e){}
+  try{ c *= constructionEff(s).mult; }catch(_){}
   const works = frontierInfraCount(s, "works");
   return Math.max(1, c * (1 + 0.1 * works));
 }
@@ -4228,7 +4404,11 @@ const WARSHIP_MAP = Object.fromEntries(WARSHIPS.map(w => [w.id, w]));
 
 // Slick update log for the System module (newest first).
 const UPDATE_LOG = [
-  { v:"v20 \u00B7 Resource Storage", icon:"\u{1F4E6}", pts:[
+  { v:"v21 · Main Menu + Offline Fix", icon:"🧭", pts:[
+    "The ⚙️ System tab is now the <b>🧭 Main Menu</b>: module directory, save/offline/help, plus the <b>🗂️ Content Codex</b> and <b>🛠️ Update log</b> as sections inside it — no more separate Codex/Updates rail tabs (old links redirect to the menu)",
+    "Fixed the downloadable <b>offline copy hanging on '…initializing planetary uplink…'</b>: the bundle was missing <b>src/data_metro.js</b>, <b>src/interdependence.js</b> and <b>src/offline.js</b>, so boot threw a ReferenceError before first paint. All modules are now bundled; the builder also strips multiline relative imports and fails loudly if any survive",
+    "Solar System status: all <b>17 worlds</b> (Moon → Kuiper Belt) run the shared 8-stage pipeline with <b>152 missions</b> (16 Earth-orbit + 8 per world), canvases + system map, metro townships, logistics routes, colonial industry, environments, megastructures and the frontier shore — progression guide in 📖 Guide → Moon & Mars + the 🗂️ Codex → Worlds/Missions tables",
+  ]},  { v:"v20 · Resource Storage", icon:"📦", pts:[
     "Twelve tiered <b>Storage-sector</b> buildings (new Build tab sector): <b>Silo, Gas Tank, Liquid Reservoir, Ore Facility, Energy Capacitor, Cryogenic Chambers, Ammunition Depot, Spacecraft Dock, Crystal Repository, Quantum Vault, Nanomaterial Locker</b> plus late-game <b>Anti-Matter Storage</b> behind Antimatter Research",
     "Family-specific Earth caps instead of generic creep: raw bulk, gases, liquids, ores, sustenance, military goods, space hardware, rares/crystals, advanced goods, nanomaterials and exotic fuels each get their own store (e.g. Silo +600 raw, Ore Facility +800 ores, Quantum Vault +1000 advanced, Antimatter +1500 exotic). Stacking a family (Silo \u2192 Ore Facility) is the intended progression",
     "Small off-world help: Silos/Ore/Liquid stores add +100\u2013200 colony depot each, Docks/Gas Tanks add +100\u2013300 station cap. Energy Capacitors raise the grid buffer (+400 each, needs Grid-Scale Storage + batteries) and the megastructure trickle respects the new caps",
@@ -4367,6 +4547,14 @@ const UPDATE_LOG = [
 // scrambling) matters but refreshing can never re-roll fate. Offline ticks
 // resolve with hard damage caps: nothing irreversible happens behind your back.
 
+
+
+
+
+
+
+
+
 // Colonial garrison: military districts defend their own zone (dirtside cousins
 // of the fleet). Doubled by Bastion specialization, doubled again by matching
 // body opportunity. Reads raw colony state — no engine import (no cycle).
@@ -4401,10 +4589,24 @@ function ensureSec(s){
 
 function fleetPower(s){
   const e = ensureSec(s);
-  let p = 0, hulls = 0;
+  // Phase 8.17: availability scales warships + patrol hulls, never static defences
+  // fully. Unavailable ships (fuel/ammo/crews/condition/funding/local supply)
+  // must not provide full protection — worst-factor availability, bounded 0.25–1.
+  let avail = 1;
+  try{ avail = militaryAvailability(s).overall; }catch(_){ avail = 1; }
+  // (synchronous fallback when the helper is unavailable — keeps saves safe)
+  try{
+    const R = s.resources || {};
+    if ((R.refined_fuel || 0) <= 0.5) avail = Math.min(avail, 0.25);
+    else if ((R.munitions || 0) <= 0.5) avail = Math.min(avail, 0.5);
+    if ((R.credits || 0) <= 0.5) avail = Math.min(avail, 0.6);
+  }catch(_){}
+  let p = 0, hulls = 0, rawWarships = 0;
   for (const w of WARSHIPS){
     const f = e.fleet[w.id] || { ready:0, damaged:0 };
-    p += ((f.ready || 0) + (f.damaged || 0) * 0.5) * w.power;
+    const wp = ((f.ready || 0) + (f.damaged || 0) * 0.5) * w.power;
+    rawWarships += wp;
+    p += wp * avail;
     hulls += (f.ready || 0) + (f.damaged || 0);
   }
   // v13 fleet programme: patrol/carrier hulls hold the screen beside warships (wear, never destroyed).
@@ -4418,22 +4620,34 @@ function fleetPower(s){
       availP = Math.max(0, availP - (ap.power || 0));
       availH = Math.max(0, availH - (ap.hulls || 0));
     }catch(_){}
-    p += availP; hulls += availH;
+    // supplied local defence: dry stocks halve posted effectiveness (already in
+    // installations.js); global patrol screen scales with the same availability.
+    p += availP * Math.max(0.5, avail); hulls += availH;
   }catch(_){}
   // v14 megastructures: the Aegis network holds screen power in every zone.
-  try{ p += megaScreenPower(s); }catch(_){}
-  p += (s.buildings?.orbital_battery || 0) * 10; // static batteries hold lanes
+  // Automated lattice still needs grid power — brownout halves it (supplied defence).
+  try{
+    const dryE = (s.resources && (s.resources.energy || 0) <= 0.5);
+    p += megaScreenPower(s) * (dryE ? 0.5 : 1);
+  }catch(_){}
+  const dryE2 = (s.resources && (s.resources.energy || 0) <= 0.5);
+  const staticF = dryE2 ? 0.5 : 1;
+  p += (s.buildings?.orbital_battery || 0) * 10 * staticF; // static batteries hold lanes
   // v20 defense grid: every turret/platform holds its lane (no fantasy, just mass + power)
   try{
     const b=s.buildings||{};
-    p += (b.base_turret||0)*2 + (b.ion_turret||0)*4 + (b.emp_cannon||0)*4 + (b.nanite_drones||0)*2 + (b.cloak_field||0)*3;
-    p += (b.graviton_disruptor||0)*6 + (b.pulse_turret||0)*6 + (b.aa_turret||0)*5;
-    p += (b.orbital_platform||0)*10 + (b.plasma_cannon||0)*8 + (b.antinuke_system||0)*7 + (b.meteorite_net||0)*6 + (b.gamma_shield||0)*5 + (b.magnetic_deflector||0)*8;
-    p += (b.antimissile_platform||0)*10 + (b.quantum_cannon||0)*12 + (b.asteroid_prevention||0)*8 + (b.shielded_network||0)*12;
-    p += (b.deep_emp||0)*14 + (b.dyson_shield||0)*16 + (b.nanomaterial_barricade||0)*14 + (b.intergalactic_network||0)*12;
-    p += (b.quantum_disruption||0)*16 + (b.antimatter_mines||0)*18 + (b.hypernova_shield||0)*18 + (b.dimensional_warp||0)*20;
+    let g = 0;
+    g += (b.base_turret||0)*2 + (b.ion_turret||0)*4 + (b.emp_cannon||0)*4 + (b.nanite_drones||0)*2 + (b.cloak_field||0)*3;
+    g += (b.graviton_disruptor||0)*6 + (b.pulse_turret||0)*6 + (b.aa_turret||0)*5;
+    g += (b.orbital_platform||0)*10 + (b.plasma_cannon||0)*8 + (b.antinuke_system||0)*7 + (b.meteorite_net||0)*6 + (b.gamma_shield||0)*5 + (b.magnetic_deflector||0)*8;
+    g += (b.antimissile_platform||0)*10 + (b.quantum_cannon||0)*12 + (b.asteroid_prevention||0)*8 + (b.shielded_network||0)*12;
+    g += (b.deep_emp||0)*14 + (b.dyson_shield||0)*16 + (b.nanomaterial_barricade||0)*14 + (b.intergalactic_network||0)*12;
+    g += (b.quantum_disruption||0)*16 + (b.antimatter_mines||0)*18 + (b.hypernova_shield||0)*18 + (b.dimensional_warp||0)*20;
+    p += g * staticF;
   }catch(_){}
-  return { power:p, hulls };
+  // expose availability for tooltips/reports (no save change — derived live)
+  try{ s._fleetAvail = avail; s._fleetRawWarships = rawWarships; }catch(_){}
+  return { power:p, hulls, avail };
 }
 
 function surveillanceCoverage(s){
@@ -4454,14 +4668,24 @@ function surveillanceCoverage(s){
 }
 
 function readinessOf(s){
-  const { power, hulls } = fleetPower(s);
+  // Phase 8.17: readiness reflects real availability (crew/fuel/munitions/
+  // condition/upkeep/supplied local defence) via fleetPower's availability.
+  // fleetPower already scales warships + patrol hulls; readiness adds command
+  // + doctrine on top, bounded 5–98. No double penalties: availability applies
+  // once in fleetPower, readiness only reads the effective power.
+  const { power, hulls, avail } = fleetPower(s);
   let r = 22 + Math.min(45, power * 0.9);
   if (s.buildings?.overwatch_command) r += Math.min(20, s.buildings.overwatch_command * 8);
   if (s.techs?.planetary_defense) r += 5;
   if (s.techs?.counter_piracy) r += 5;
-  // unfueled / unarmed fleets stand down
-  if ((s.resources?.refined_fuel || 0) <= 0.5 && hulls > 0) r -= 25;
-  if ((s.resources?.munitions || 0) <= 0.5 && hulls > 0) r -= 15;
+  // supplied local defence steadies readiness a little (bounded +0–6)
+  try{
+    const prot = protectionForZones(s, ["earth", "inner", "belt", "outer"]);
+    r += Math.min(6, prot * 6);
+  }catch(_){}
+  // availability is already in `power`; keep one explicit grounded floor so the
+  // readout never claims full readiness while grounded (reviewed vs fleetPower).
+  try{ if ((avail || 1) < 0.6 && hulls > 0) r = Math.min(r, 35); }catch(_){}
   return Math.max(5, Math.min(98, Math.round(r)));
 }
 
@@ -4500,10 +4724,17 @@ function hostileDeterred(s, t){
 function pickThreat(s){
   const pool = unlockedThreats(s);
   if (!pool.length) return null;
+  // Phase 8.17: commercial activity generates security demand — busy lanes
+  // attract jackers (pirate weight +0–40%, bounded). Protected routes (escort
+  // stance + local protection) still deter; demand never forces busywork.
+  let comLvl = 0;
+  try{ comLvl = commercialActivity(s).level || 0; }catch(_){}
+  const pirateHeat = 1 + comLvl * 0.4;
   let tot = 0;
   for (const t of pool){
     let w = t.weight || 5;
     const stance = ensureSec(s).stance;
+    if (t.kind === "pirate"){ w *= pirateHeat; }
     if (t.kind === "pirate" && stance === "escort") w *= 0.5; // convoys deter jackers
     if (t.kind === "pirate" && stance === "guard") w *= 0.7; // guarded claims raided less
     if (t.sep && stance === "guard") w *= 0.5; // guarded colonies raided less
@@ -4514,6 +4745,7 @@ function pickThreat(s){
   for (const t of pool){
     let w = t.weight || 5;
     const stance = ensureSec(s).stance;
+    if (t.kind === "pirate"){ w *= pirateHeat; }
     if (t.kind === "pirate" && stance === "escort") w *= 0.5;
     if (t.kind === "pirate" && stance === "guard") w *= 0.7;
     if (t.sep && stance === "guard") w *= 0.5;
@@ -4710,28 +4942,40 @@ function tickSec(s, dt){
     const ammoOk = (R.munitions || 0) >= needA;
     if (fuelOk) R.refined_fuel -= needF;
     if (ammoOk) R.munitions = Math.max(0, (R.munitions || 0) - needA);
-    e.grounded = (!fuelOk || !ammoOk) ? true : false;
+    // Phase 8.17: grounded reflects REAL availability (fuel/ammo/treasury/crews/
+    // condition), reviewed against fleetPower's worst-factor availability so the
+    // flag and the power calc never disagree. Treasury-empty also grounds.
+    let availG = 1;
+    try{ availG = militaryAvailability(s).overall; }catch(_){}
+    const creditOk = (R.credits || 0) > 0.5 || needC <= 0;
+    e.grounded = (!fuelOk || !ammoOk || !creditOk || availG < 0.6) ? true : false;
     // v17 unified ledger: military consumption is tracked, not invisible
     try{
       s._secUsed = s._secUsed || {};
       if (fuelOk && needF > 0) s._secUsed.refined_fuel = (s._secUsed.refined_fuel || 0) + needF;
       if (ammoOk && needA > 0) s._secUsed.munitions = (s._secUsed.munitions || 0) + needA;
     }catch(err){}
+  } else {
+    // no hulls deployed: nothing to ground (availability still shows in tooltips)
+    e.grounded = false;
   }
   // threat level decays toward the era baseline
   const base = unlockedThreats(s).some(t => t.kind === "et") ? 30 : unlockedThreats(s).some(t => t.kind !== "natural") ? 18 : 8;
   e.threat = (e.threat == null ? base : e.threat + (base - e.threat) * Math.min(1, dt * 0.01));
-  // spawn cadence (real-time, like developments)
-  if (dt < 1){
+  // spawn cadence (real-time, like developments) — the clock pauses while away
+  // so no board flood builds offline; resolution below runs on both clocks so
+  // due contacts resolve gently under offline caps instead of hitting at full
+  // strength on return.
+  if (!s._offline){
     e.nextIn -= dt;
     if (e.nextIn <= 0){
       spawnWarning(s);
       e.nextIn = 150 + Math.random() * 110;
     }
-    // resolve due warnings
-    const due = (e.active || []).filter(a => s.tick >= a.endsTick);
-    for (const w of due) resolveWarning(s, w);
   }
+  // resolve due warnings (game-calendar ticks advance offline too)
+  const due = (e.active || []).filter(a => s.tick >= a.endsTick);
+  for (const w of due) resolveWarning(s, w);
 }
 
 function ackReport(s, key){
@@ -4771,7 +5015,11 @@ function repairFleet(s, id){
   const w = WARSHIP_MAP[id];
   if (!f || !(f.damaged > 0)) return { ok:false, reason:"Nothing to repair" };
   const n = f.damaged;
-  const cost = { credits:Math.ceil(120 * n * (w.power / 20)), hull_plate:Math.ceil(2 * n * (w.power / 20)) };
+  // Phase 8.17: recovered self-healing alloy trims warship repair (bounded −0–25%).
+  let disc = 0;
+  try{ disc = discoveryBonuses(s).repairDisc || 0; }catch(_){}
+  disc = Math.max(0, Math.min(0.25, disc));
+  const cost = { credits:Math.ceil(120 * n * (w.power / 20) * (1 - disc)), hull_plate:Math.ceil(2 * n * (w.power / 20)) };
   for (const [k, v] of Object.entries(cost)){
     if ((s.resources[k] || 0) < v) return { ok:false, reason:"Insufficient " + k, cost };
   }
@@ -4950,7 +5198,17 @@ const NATURAL_NOTES = [
 // One-way imports only: data catalogues + raw state + spacecraft readers.
 // security.js, logistics.js and engine.js import THIS module, never the reverse.
 
-const BDEF = Object.fromEntries(BUILDINGS.map(b => [b.id, b]));
+
+
+
+
+
+
+
+
+
+
+const INST_BDEF = Object.fromEntries(BUILDINGS.map(b => [b.id, b]));
 
 // Earth groundside clusters: which Earth buildings count toward each site's
 // asset value (manufactured base they protect).
@@ -5028,7 +5286,7 @@ function assetOf(s, inst){
   let v = 0;
   try{
     if (inst.bids){
-      for (const bid of inst.bids) v += ((s.buildings && s.buildings[bid]) || 0) * (((BDEF[bid] || {}).cost || {}).credits || 0);
+      for (const bid of inst.bids) v += ((s.buildings && s.buildings[bid]) || 0) * (((INST_BDEF[bid] || {}).cost || {}).credits || 0);
       // manufactured stock embodied counts too (cheap approximation via key goods)
       v += Math.min(8000, ((s.buildings && s.buildings.orbital_warehouse) || 0) * 0);
     } else if (inst.kind === "station"){
@@ -5313,7 +5571,7 @@ function routeEscortUid(s, routeId){
   try{ return (ensureInst(s).escort || {})[routeId] || null; }catch(e){ return null; }
 }
 
-function payCost(s, cost){
+function instPayCost(s, cost){
   for (const [k, v] of Object.entries(cost || {})){
     if ((s.resources[k] || 0) < v - 1e-9) return { ok:false, reason:`Insufficient ${((RESOURCE_MAP[k] || {}).name) || k}` };
   }
@@ -5321,7 +5579,7 @@ function payCost(s, cost){
   return { ok:true };
 }
 
-function scaleCost(base, mul, lvl){
+function instScaleCost(base, mul, lvl){
   const out = {};
   for (const [k, v] of Object.entries(base || {})) out[k] = Math.ceil(v * Math.pow(mul, lvl));
   return out;
@@ -5339,21 +5597,21 @@ function buildMeasure(s, siteId, measure){
   const applyDisc = (c) => { const o = {}; for (const [k, v] of Object.entries(c || {})) o[k] = (k === "credits") ? Math.ceil(v * disc) : v; return o; };
   if (measure === "guards"){
     if ((d.guards || 0) >= MAX_GUARDS_PER_SITE) return { ok:false, reason:"At full complement" };
-    const r = payCost(s, def.cost);
+    const r = instPayCost(s, def.cost);
     if (!r.ok) return r;
     d.guards++;
-    pushHist(s, siteId, `👮 Guard team #${d.guards} hired — gates, docks and stockrooms covered.`);
+    instPushHist(s, siteId, `👮 Guard team #${d.guards} hired — gates, docks and stockrooms covered.`);
     return { ok:true };
   }
   const cur = d[measure] || 0;
   if (!(def.max > 0) || cur >= def.max) return { ok:false, reason:"Fully built" };
   if (cur >= 3 && def.needTech4 && !(s.techs && s.techs[def.needTech4]))
     return { ok:false, reason:"Requires research" };
-  const cost = applyDisc(scaleCost(def.costBase, def.costMul, cur));
-  const r = payCost(s, cost);
+  const cost = applyDisc(instScaleCost(def.costBase, def.costMul, cur));
+  const r = instPayCost(s, cost);
   if (!r.ok) return { ok:false, reason:r.reason, cost };
   d[measure] = cur + 1;
-  pushHist(s, siteId, `${def.icon} ${def.name} → level ${d[measure]}.`);
+  instPushHist(s, siteId, `${def.icon} ${def.name} → level ${d[measure]}.`);
   return { ok:true, cost };
 }
 
@@ -5371,8 +5629,8 @@ function assignHull(s, siteId, uid){
   if ((d.patrol || []).length >= MAX_PATROL_PER_SITE) return { ok:false, reason:"No berths free" };
   d.patrol.push(uid);
   st.assign[uid] = { site:siteId };
-  pushHist(s, siteId, `🚤 ${def.icon} ${def.name} on station — exclusive local guard.`);
-  pushLog(s, `🚤 ${def.name} detached to guard ${inst.name} (exclusive posting).`);
+  instPushHist(s, siteId, `🚤 ${def.icon} ${def.name} on station — exclusive local guard.`);
+  instPushLog(s, `🚤 ${def.name} detached to guard ${inst.name} (exclusive posting).`);
   return { ok:true };
 }
 
@@ -5385,11 +5643,11 @@ function unassignHull(s, uid){
   if (post.site){
     const d = siteState(s, post.site);
     d.patrol = (d.patrol || []).filter(x => x !== uid);
-    pushHist(s, post.site, `🚤 ${nm} recalled to fleet duty.`);
+    instPushHist(s, post.site, `🚤 ${nm} recalled to fleet duty.`);
   }
   if (post.route){
     delete st.escort[post.route];
-    pushLog(s, `🛡️ ${nm} stood down from route escort.`);
+    instPushLog(s, `🛡️ ${nm} stood down from route escort.`);
   }
   delete st.assign[uid];
   return { ok:true };
@@ -5405,7 +5663,7 @@ function assignEscort(s, routeId, uid){
   if (post) return { ok:false, reason:"Already posted — unassign first" };
   st.assign[uid] = { route:routeId };
   st.escort[routeId] = uid;
-  pushLog(s, `🛡️ ${def.name} escorting route — manifests under guns.`);
+  instPushLog(s, `🛡️ ${def.name} escorting route — manifests under guns.`);
   return { ok:true };
 }
 
@@ -5437,13 +5695,13 @@ function escortSkimRate(s, route){
   }catch(e){ return { rate:0, escorted:false, risk:false }; }
 }
 
-function pushLog(s, msg){
+function instPushLog(s, msg){
   if (!s.log) s.log = [];
   s.log.unshift({ t:s.year || 2026, msg });
   if (s.log.length > 120) s.log.length = 120;
 }
 
-function pushHist(s, siteId, text){
+function instPushHist(s, siteId, text){
   const d = siteState(s, siteId);
   d.history.unshift({ t:s.year || 2026, text });
   if (d.history.length > 8) d.history.length = 8;
@@ -5561,17 +5819,17 @@ function tickInstallations(s, dt){
       st.stats.wins++;
       const salvage = Math.min(300, 40 + Math.round(assetOf(s, inst) * 0.005));
       if (R && R.credits != null) R.credits = Math.min((RESOURCE_MAP.credits || {}).cap || 50000, R.credits + salvage);
-      pushHist(s, inst.id, `${op.icon} ${op.name} ${band === "decisive" ? "crushed" : "defeated"} — automated response held (+${salvage}₡ recovered).`);
-      if (band === "decisive") pushLog(s, `🛡️ ${inst.icon} ${inst.name} security crushed a ${op.name.toLowerCase()} — automated safeguards held.`);
+      instPushHist(s, inst.id, `${op.icon} ${op.name} ${band === "decisive" ? "crushed" : "defeated"} — automated response held (+${salvage}₡ recovered).`);
+      if (band === "decisive") instPushLog(s, `🛡️ ${inst.icon} ${inst.name} security crushed a ${op.name.toLowerCase()} — automated safeguards held.`);
     } else if (band === "repelled"){
       st.stats.wins++;
       applyLocalLoss(s, inst, op.loot, (offline ? 0.25 : 0.5) * (1 - mit));
-      pushHist(s, inst.id, `${op.icon} ${op.name}: repelled with partial impact — damage control contains it.`);
+      instPushHist(s, inst.id, `${op.icon} ${op.name}: repelled with partial impact — damage control contains it.`);
     } else {
       st.stats.breaches++;
       applyLocalLoss(s, inst, op.loot, (offline ? 0.4 : 1) * (1 - mit));
-      pushHist(s, inst.id, `${op.icon} ${op.name}: GOT THROUGH — losses capped, review posted.`);
-      pushLog(s, `🚨 ${inst.icon} ${inst.name}: ${op.name} got through local security — losses capped${offline ? " (offline safeguards held the line)" : ""}. Harden it in 🛡️ Overwatch.`);
+      instPushHist(s, inst.id, `${op.icon} ${op.name}: GOT THROUGH — losses capped, review posted.`);
+      instPushLog(s, `🚨 ${inst.icon} ${inst.name}: ${op.name} got through local security — losses capped${offline ? " (offline safeguards held the line)" : ""}. Harden it in 🛡️ Overwatch.`);
       if (!offline && Math.random() < 0.25 && s._instEscalate.length < 1) s._instEscalate.push(inst.zone);
     }
   }
@@ -5811,6 +6069,10 @@ const SEP_RESPONSES = [
 // One-way imports only (data catalogues + raw state) — security.js and
 // engine.js import THIS module, never the reverse.
 
+
+
+
+
 function ensureSep(s){
   if (!s.sep) s.sep = { factions:{}, stats:{ incidents:0, resolved:0, breaches:0, aided:0, smuggled:0, caches:0 }, caches:[], smugLog:{} };
   const sep = s.sep;
@@ -5908,13 +6170,13 @@ function sepPressure(s, f){
   return Math.max(0, Math.min(100, p));
 }
 
-function pushHist(s, fid, entry){
+function sepPushHist(s, fid, entry){
   const st = stOf(s, fid);
   st.history.unshift({ t: s.year || 2026, ...entry });
   if (st.history.length > 20) st.history.length = 20;
 }
 
-function pushLog(s, msg){
+function sepPushLog(s, msg){
   if (!s.log) s.log = [];
   s.log.unshift({ t: s.year || 2026, msg });
   if (s.log.length > 120) s.log.length = 120;
@@ -5947,7 +6209,7 @@ function tickSeparatists(s, dt){
         sep.stats.smuggled += take;
         if (s.year >= ((sep.smugLog[f.id] || -99) + 0.5)){
           sep.smugLog[f.id] = s.year;
-          pushLog(s, `🕸️ ${f.icon} ${f.name} skimmed ₡${Math.round(sep.stats.smuggled)} off the books this year — smuggling and shadow ledgers.`);
+          sepPushLog(s, `🕸️ ${f.icon} ${f.name} skimmed ₡${Math.round(sep.stats.smuggled)} off the books this year — smuggling and shadow ledgers.`);
         }
       }
     }
@@ -5991,37 +6253,43 @@ function sepOnResolve(s, w, t, band, entry){
     st.relation = Math.max(-100, st.relation - (f.kind === "independence" ? 10 : 4));
     if (f.kind === "independence") st.unrest = Math.min(100, st.unrest + 6); // images of the crackdown circulate
     sep.stats.resolved++;
-    pushHist(s, fid, { kind:"resolved", text:`${t.icon} ${t.name} ${band === "decisive" ? "crushed" : "defeated"} by Overwatch${f.kind === "independence" ? " — the domes noted the uniforms" : ""}.` });
+    sepPushHist(s, fid, { kind:"resolved", text:`${t.icon} ${t.name} ${band === "decisive" ? "crushed" : "defeated"} by Overwatch${f.kind === "independence" ? " — the domes noted the uniforms" : ""}.` });
     // unique recovered find on top of normal salvage
     if (t.cache && t.cacheChance && Math.random() < t.cacheChance && !sep.caches.includes(t.cache)){
       const c = SEP_CACHE_MAP[t.cache];
       if (c){
         sep.caches.push(t.cache);
         sep.stats.caches++;
+        // Phase 8.17: recovered technology unlocks selected manufacturing
+        // efficiencies (bounded, via interdependence.js — no new resources).
+        try{
+          if (!s.recoveredTech) s.recoveredTech = {};
+          s.recoveredTech[t.cache] = true;
+        }catch(_){}
         const R = s.resources;
         if (c.bonus.credits) R.credits = Math.min((RESOURCE_MAP.credits || {}).cap || 50000, (R.credits || 0) + c.bonus.credits);
         if (c.bonus.science) R.science = Math.min((RESOURCE_MAP.science || {}).cap || 5000, (R.science || 0) + c.bonus.science);
         entry.cache = `${c.icon} ${c.name}`;
         entry.text = (entry.text || "") + ` Seized: ${c.icon} <b>${c.name}</b> — ${c.desc}`;
-        pushHist(s, fid, { kind:"cache", text:`Recovered unique find: ${c.icon} ${c.name}.` });
-        pushLog(s, `📦 Overwatch recovered ${c.icon} ${c.name} from ${f.name}.`);
+        sepPushHist(s, fid, { kind:"cache", text:`Recovered unique find: ${c.icon} ${c.name}.` });
+        sepPushLog(s, `📦 Overwatch recovered ${c.icon} ${c.name} from ${f.name}.`);
       }
     }
   } else if (band === "repelled"){
     st.activity = Math.max(0, st.activity - 5);
     st.relation = Math.max(-100, st.relation - 2);
-    pushHist(s, fid, { kind:"repelled", text:`${t.icon} ${t.name}: repelled with partial impact.` });
+    sepPushHist(s, fid, { kind:"repelled", text:`${t.icon} ${t.name}: repelled with partial impact.` });
   } else {
     st.unrest = Math.min(100, st.unrest + 8);
     st.activity = Math.min(100, st.activity + 5);
     st.relation = Math.max(-100, st.relation - 4);
     sep.stats.breaches++;
-    pushHist(s, fid, { kind:"breach", text:`${t.icon} ${t.name}: got through — emboldened.` });
+    sepPushHist(s, fid, { kind:"breach", text:`${t.icon} ${t.name}: got through — emboldened.` });
   }
 }
 
 // ——— player levers (click-based, no text entry) ———
-function payCost(s, cost){
+function sepPayCost(s, cost){
   for (const [k, v] of Object.entries(cost || {})){
     if ((s.resources[k] || 0) < v) return { ok:false, reason:`Insufficient ${((RESOURCE_MAP[k] || {}).name) || k}` };
   }
@@ -6035,7 +6303,7 @@ function sendAid(s, fid){
   if (!sepUnlocked(s, f)) return { ok:false, reason:"No contact yet" };
   const st = stOf(s, fid);
   if (s.year < (st.aidCd || -99)) return { ok:false, reason:"Aid already en route" };
-  const r = payCost(s, { credits:400, food:120, water:120 });
+  const r = sepPayCost(s, { credits:400, food:120, water:120 });
   if (!r.ok) return r;
   const peaceful = f.kind === "independence" || f.kind === "corp";
   st.unrest = Math.max(0, st.unrest - (peaceful ? 18 : f.kind === "criminal" ? 10 : 6));
@@ -6044,10 +6312,49 @@ function sendAid(s, fid){
     const col = s.colonies && s.colonies[bid];
     if (col && (col.stage || 0) >= 2 && peaceful) col.happiness = Math.min(98, (col.happiness || 60) + 2);
   }
+  // Phase 8.17: humanitarian ops improve regional prosperity + commercial standing.
+  // Bounded: poorest region +0.8 dev, +2 commercial rep — recovery, not windfall.
+  try{
+    let worst = null, wv = 1e9;
+    for (const [k, v] of Object.entries(s.regionDev || {})){ if (v < wv){ wv = v; worst = k; } }
+    if (worst) s.regionDev[worst] = Math.min(100, (s.regionDev[worst] || 50) + 0.8);
+    if (s.econ) s.econ.rep = Math.min(100, (s.econ.rep || 0) + 2);
+  }catch(_){}
   st.aidCd = (s.year || 2026) + 0.2;
   ensureSep(s).stats.aided++;
-  pushHist(s, fid, { kind:"aid", text:`Economic assistance delivered — stocks, medicine, spare parts${f.kind === "criminal" ? " (received as tribute, but received)" : ""}.` });
-  pushLog(s, `🤝 Aid convoy reached ${f.name} supporters.`);
+  sepPushHist(s, fid, { kind:"aid", text:`Economic assistance delivered — stocks, medicine, spare parts${f.kind === "criminal" ? " (received as tribute, but received)" : ""}.` });
+  sepPushLog(s, `🤝 Aid convoy reached ${f.name} supporters.`);
+  return { ok:true };
+}
+
+// Phase 8.17: festivals + relief infrastructure — click-based recovery that ties
+// colony shortages to local commercial demand and unrest. Costs Earth stocks,
+// lifts colony happiness, cools the local faction, and nudges regional prosperity.
+// Cooldown + bounded effects: no forced busywork, always recoverable.
+function holdFestival(s, bodyId){
+  const col = s.colonies && s.colonies[bodyId];
+  if (!col || (col.stage || 0) < 2) return { ok:false, reason:"Needs a settled colony" };
+  if ((col._festCd || -99) > (s.year || 2026)) return { ok:false, reason:"Festival already scheduled" };
+  const cost = { credits:300, food:80 };
+  for (const [k, v] of Object.entries(cost)) if ((s.resources[k] || 0) < v) return { ok:false, reason:"Insufficient " + k };
+  for (const [k, v] of Object.entries(cost)) s.resources[k] -= v;
+  col.happiness = Math.min(98, (col.happiness || 60) + 4);
+  s.happiness = Math.min(98, (s.happiness || 60) + 0.5);
+  try{
+    for (const f of SEPARATIST_FACTIONS){
+      if (!((f.territory && f.territory.bodies) || []).includes(bodyId)) continue;
+      const st = stOf(s, f.id);
+      st.unrest = Math.max(0, st.unrest - 6);
+      st.relation = Math.min(100, (st.relation || 0) + 2);
+    }
+  }catch(_){}
+  try{
+    let worst = null, wv = 1e9;
+    for (const [k, v] of Object.entries(s.regionDev || {})){ if (v < wv){ wv = v; worst = k; } }
+    if (worst) s.regionDev[worst] = Math.min(100, (s.regionDev[worst] || 50) + 0.4);
+  }catch(_){}
+  col._festCd = (s.year || 2026) + 0.3;
+  sepPushLog(s, `🎉 Festival on ${(bodyId || "").toUpperCase()} — domes celebrate, tensions ease (+4 local 😊).`);
   return { ok:true };
 }
 
@@ -6057,14 +6364,14 @@ function negotiate(s, fid){
   if (!sepUnlocked(s, f)) return { ok:false, reason:"No contact yet" };
   const st = stOf(s, fid);
   if (s.year < (st.negCd || -99)) return { ok:false, reason:"Mediators still in transit" };
-  const r = payCost(s, { credits:800, science:150 });
+  const r = sepPayCost(s, { credits:800, science:150 });
   if (!r.ok) return r;
   if (f.kind === "independence" || f.kind === "corp"){ st.unrest = Math.max(0, st.unrest - 25); st.relation = Math.min(100, st.relation + 10); }
   else if (f.kind === "criminal"){ st.unrest = Math.max(0, st.unrest - 8); st.relation = Math.min(100, st.relation + 3); }
   else { st.unrest = Math.max(0, st.unrest - 4); st.relation = Math.min(100, st.relation + 1); st.intel = Math.max(st.intel, 1); }
   st.negCd = (s.year || 2026) + 0.3;
-  pushHist(s, fid, { kind:"talks", text:`Face-to-face talks${f.kind === "independence" || f.kind === "corp" ? " — minutes signed, grievances logged" : f.kind === "criminal" ? " — they listened, then quoted a price" : " — they sent a junior reader with no mandate"}.` });
-  pushLog(s, `🕊️ Mediators met ${f.name}.`);
+  sepPushHist(s, fid, { kind:"talks", text:`Face-to-face talks${f.kind === "independence" || f.kind === "corp" ? " — minutes signed, grievances logged" : f.kind === "criminal" ? " — they listened, then quoted a price" : " — they sent a junior reader with no mandate"}.` });
+  sepPushLog(s, `🕊️ Mediators met ${f.name}.`);
   return { ok:true };
 }
 
@@ -6077,13 +6384,13 @@ function grantAutonomy(s, fid){
   if ((st.autonomy || 0) >= 2) return { ok:false, reason:"Already fully self-governing" };
   const bodies = ((f.territory && f.territory.bodies) || []).filter(b => s.colonies && s.colonies[b] && (s.colonies[b].stage || 0) >= 2);
   if (bodies.length && !bodies.some(b => ((s.colonies[b] || {}).gov || 0) >= 1)) return { ok:false, reason:"Needs a chartered local government first" };
-  const r = payCost(s, { credits:2500 * ((st.autonomy || 0) + 1) });
+  const r = sepPayCost(s, { credits:2500 * ((st.autonomy || 0) + 1) });
   if (!r.ok) return r;
   st.autonomy = (st.autonomy || 0) + 1;
   st.unrest = Math.max(0, st.unrest - 20);
   st.relation = Math.min(100, st.relation + 12);
-  pushHist(s, fid, { kind:"autonomy", text:`Self-rule charter signed (tier ${st.autonomy}) — assemblies convene, Earth flags come down politely.` });
-  pushLog(s, `🗳️ ${f.name} granted local autonomy (tier ${st.autonomy}).`);
+  sepPushHist(s, fid, { kind:"autonomy", text:`Self-rule charter signed (tier ${st.autonomy}) — assemblies convene, Earth flags come down politely.` });
+  sepPushLog(s, `🗳️ ${f.name} granted local autonomy (tier ${st.autonomy}).`);
   return { ok:true };
 }
 
@@ -6093,14 +6400,14 @@ function investigateFaction(s, fid){
   if (!sepUnlocked(s, f)) return { ok:false, reason:"No contact yet" };
   const st = stOf(s, fid);
   if (s.year < (st.invCd || -99)) return { ok:false, reason:"Analysts still collating" };
-  const r = payCost(s, { science:120, refined_fuel:30 });
+  const r = sepPayCost(s, { science:120, refined_fuel:30 });
   if (!r.ok) return r;
   st.intel = 2;
   st.invCd = (s.year || 2026) + 0.25;
   if (f.kind === "independence" || f.kind === "corp") st.relation = Math.min(100, st.relation + 2);
   const zones = factionZones(f).join("/");
-  pushHist(s, fid, { kind:"intel", text:`Intelligence report filed: activity ${Math.round(st.activity)}%, unrest ${Math.round(st.unrest)}%, operating ${zones}${(f.corpLinks || []).length ? ` · corp links: ${f.corpLinks.join(", ")}` : ""}.` });
-  pushLog(s, `🔍 Intelligence report filed on ${f.name}.`);
+  sepPushHist(s, fid, { kind:"intel", text:`Intelligence report filed: activity ${Math.round(st.activity)}%, unrest ${Math.round(st.unrest)}%, operating ${zones}${(f.corpLinks || []).length ? ` · corp links: ${f.corpLinks.join(", ")}` : ""}.` });
+  sepPushLog(s, `🔍 Intelligence report filed on ${f.name}.`);
   return { ok:true };
 }
 
@@ -6111,15 +6418,15 @@ function crackdown(s, fid){
   const st = stOf(s, fid);
   if (s.year < (st.crackCd || -99)) return { ok:false, reason:"Fleet still redeploying" };
   if (fleetHullCount(s) <= 0) return { ok:false, reason:"No hulls to send" };
-  const r = payCost(s, { refined_fuel:60, munitions:40 });
+  const r = sepPayCost(s, { refined_fuel:60, munitions:40 });
   if (!r.ok) return r;
   const peaceful = f.kind === "independence";
   st.activity = Math.max(0, st.activity - 25);
   st.unrest = Math.min(100, st.unrest + (peaceful ? 18 : 10));
   st.relation = Math.max(-100, st.relation - (peaceful ? 15 : 10));
   st.crackCd = (s.year || 2026) + 0.5;
-  pushHist(s, fid, { kind:"crackdown", text:`Fleet crackdown over ${factionZones(f).join("/")} — cells scattered${peaceful ? ", and every dome saw the hulls" : ""}.` });
-  pushLog(s, `🚨 Fleet crackdown against ${f.name} — activity crushed, streets furious.`);
+  sepPushHist(s, fid, { kind:"crackdown", text:`Fleet crackdown over ${factionZones(f).join("/")} — cells scattered${peaceful ? ", and every dome saw the hulls" : ""}.` });
+  sepPushLog(s, `🚨 Fleet crackdown against ${f.name} — activity crushed, streets furious.`);
   return { ok:true };
 }
 
@@ -6286,6 +6593,13 @@ const LOGI_TUNING = {
 // only colony extraction (mining/scooping, like Earth mines) creates, and
 // only arrival grants. Ticks inside engine.tick, so saves + offline carry it.
 
+
+
+
+
+
+
+
 const TUN = LOGI_TUNING;
 
 function ensureLogi(s){
@@ -6431,7 +6745,7 @@ function routeDistance(origin, dest){
   if ((origin === "earth" && dest === "station") || (origin === "station" && dest === "earth")) return 0.15;
   return Math.max(0.2, Math.abs(a - b));
 }
-function routeDurationSec(s, origin, dest, clsId){
+function routeDurationSec(s, origin, dest, clsId, routeId){
   const f = FREIGHTER_MAP[clsId] || FREIGHTERS[0];
   const d = routeDistance(origin, dest);
   let disc = 1;
@@ -6439,6 +6753,11 @@ function routeDurationSec(s, origin, dest, clsId){
     if (s.techs && s.techs.fusion_propulsion) disc = 0.7;
     else if (s.techs && s.techs.nuclear_propulsion) disc = 0.85;
   }
+  // Phase 8.17: protected routes are RELIABLE routes — an assigned escort trims
+  // 10% transit time (convoy priority) on top of skim immunity. Explained in Routes.
+  try{
+    if (routeId && routeEscortUid(s, routeId)) disc *= 0.9;
+  }catch(_){}
   const t = (TUN.baseDurationSec + d * TUN.perAUDurationSec) * (f.speed || 1) * disc;
   return Math.max(TUN.minDurationSec, Math.round(t));
 }
@@ -6448,7 +6767,10 @@ function routeFuel(s, origin, dest, clsId, cargoTotal){
   const raw = (TUN.fuelBase + (cargoTotal || 0) * TUN.fuelPerCargo + d * TUN.fuelPerAU) * ((f.fuelPerAU || 8) / 8);
   let maintFuel=1;
   try{ maintFuel=maintTransitFuel(s); }catch(e){}
-  return Math.ceil(raw * fuelFactor(s) * maintFuel * 2) / 2; // round trip, 0.5 granularity
+  // Phase 8.17: recovered torch insight trims fleet fuel (bounded −0–10%).
+  let discF = 1;
+  try{ const dd = discoveryBonuses(s); if (dd.fuelDisc > 0) discF = 1 - dd.fuelDisc; }catch(_){}
+  return Math.ceil(raw * fuelFactor(s) * maintFuel * discF * 2) / 2; // round trip, 0.5 granularity
 }
 
 // ——— fleet ———
@@ -6761,7 +7083,7 @@ function tryDispatch(s, r){
   }
   if (needOverhaul && f.overhaul) for (const [k, v] of Object.entries(f.overhaul)) s.resources[k] = Math.max(0, (s.resources[k] || 0) - v);
   if (needOverhaul) r.overhauls = (r.overhauls || 0) + 1;
-  const dur = routeDurationSec(s, r.origin, r.dest, r.cls);
+  const dur = routeDurationSec(s, r.origin, r.dest, r.cls, r.id);
   r.flights = r.flights || [];
   r.flights.push({
     key: `${r.id}_${s.tick}_${Math.floor(Math.random() * 1e6)}`,
@@ -7350,6 +7672,11 @@ const ESSENTIAL_COLONY_BUILDINGS = ["c_ice_borehole","c_ice_refinery","c_regolit
 // halves all industry (same rule as life-support). Automation: essentials-first
 // ordering + optional auto-throttle of heavy plants when the gauge runs dry.
 
+
+
+
+
+
 function ensureColonyInd(col){
   if (!col) return col;
   if (!col.ind) col.ind = {};
@@ -7537,7 +7864,16 @@ function tickColonyIndustry(s, dt){
       const metroM = metroIndMult(b.id, col, def);
       let envM = 1;
       try{ envM = (envMults(b.id, col) || {}).indMul || 1; }catch(e){}
-      const mult = techM * bodyM * metroM * envM * lowPower;
+      // Phase 8.17: local happiness + Earth schooling + recovered methods steer
+      // off-world industry (bounded 0.85–1.15). Uses existing stocks/reservations.
+      let moraleF = 1;
+      try{
+        const h = (col.happiness != null ? col.happiness : (s.happiness || 60));
+        moraleF = 1 + Math.max(-0.08, Math.min(0.08, (h - 60) * 0.0016));
+        moraleF *= eduProdMult(s).mult * discoveryBonuses(s).prod;
+        moraleF = Math.max(0.85, Math.min(1.15, moraleF));
+      }catch(_){}
+      const mult = techM * bodyM * metroM * envM * lowPower * moraleF;
       // Power accounting (colony gauge units/s).
       if (def.cpower){
         if (def.cpower > 0) prod += def.cpower * count * (def.solar ? sMul : 1);
@@ -7656,159 +7992,6 @@ function avgColonySelfSuff(s){
 }
 
 
-// Terra Ascendant — PLANETARY ENVIRONMENT catalogue (v11, data-driven)
-// Every suitable body gets six normalized environment gauges (0–100, where 100
-// = Earthlike) plus a terraforming index. Local projects (stage 4+) raise the
-// gauges toward habitable; planetary engineering (stage 6+) shifts whole
-// climates; megascale terraforming (experimental capstone) rewrites Mars.
-// Pathways: not every world can be terraformed — most support enclosed
-// habitats, underground warrens or orbital stations with hard habitability caps.
-// Mars alone is a full terraform candidate; Venus/Titan can be engineered part
-// way. Sim in src/terraform.js; UI, Guide codex and canvas overlay render
-// generically. Add rows only.
-const ENV_STATS = [
-  { id:"t", name:"Temperature", icon:"🌡️", desc:"Mean surface warmth as Earthlike comfort. Warming Mars, shading Venus, buffering the cold dark." },
-  { id:"p", name:"Atmospheric Pressure", icon:"🧪", desc:"Breathable-depth air. Domes and foundries thicken it; Venus must be tamed down toward it." },
-  { id:"o", name:"Oxygen Availability", icon:"🫧", desc:"Free oxygen to breathe (and burn). Ecosystems and seeders exhale it over decades." },
-  { id:"r", name:"Radiation Safety", icon:"☢️", desc:"Shielding from solar and cosmic fire. Berms, warrens and magnetospheres raise it; 100 is shirtsleeve-safe." },
-  { id:"w", name:"Accessible Water", icon:"💧", desc:"Liquid water within reach — poles, aquifers, plumes, imports. Recycling stretches every drop." },
-];
-const ENV_STAT_MAP = Object.fromEntries(ENV_STATS.map(s => [s.id, s]));
-
-// pathway: terraform (full, Mars) | engineer (partial, Venus/Titan) |
-// enclosed (habitats + warrens, capped) | orbital (stations only, capped)
-const PATHWAYS = {
-  terraform:{ name:"Terraform Candidate", icon:"🌍", maxHab:100, desc:"A world that could one day be Earthlike. Full climate engineering unlocked; no habitability cap." },
-  engineer:{ name:"Engineered Skies", icon:"🌤️", maxHab:55, desc:"Climate can be shifted a long way but never all the way. Megascale works toward a managed, marginal world." },
-  enclosed:{ name:"Enclosed Habitats", icon:"🏠", maxHab:45, desc:"No terraformable surface — life lives in domes, warrens and ice caves. Comfort capped; shielding forever." },
-  orbital:{ name:"Orbital Civilization", icon:"🛰️", maxHab:35, desc:"No surface at all. Stations, sky anchors and harvest platforms — excellent mining, permanent life support." },
-};
-
-// base: starting earthlikeness gauges. prospect: in-world flavor for the UI.
-const BODY_ENV = {
-  moon:{ pathway:"enclosed", base:{ t:5, p:0, o:0, r:10, w:25 }, prospect:"Airless and ice-poor — bury the domes, berm the reactors, recycle everything." },
-  mars:{ pathway:"terraform", base:{ t:30, p:8, o:2, r:40, w:45 }, prospect:"Thin cold air, buried ice, a day like Earth's. The only world that could truly turn blue and green." },
-  mercury:{ pathway:"enclosed", base:{ t:10, p:0, o:0, r:5, w:5 }, prospect:"Furnace days, freezer nights. Live underground at the terminator; smelt by day." },
-  venus:{ pathway:"engineer", base:{ t:5, p:5, o:0, r:85, w:5 }, prospect:"The air shields radiation but crushes and melts everything. Tame the sky or float above it in cloud cities." },
-  belt:{ pathway:"enclosed", base:{ t:10, p:0, o:0, r:45, w:60 }, prospect:"A million ore mountains with ice to drink. Spin the habitats, berm the foundries." },
-  jupiter:{ pathway:"orbital", base:{ t:15, p:10, o:0, r:5, w:30 }, prospect:"No one lands. Ride out the belts in shielded stations and skim the endless sky." },
-  europa:{ pathway:"enclosed", base:{ t:10, p:2, o:5, r:20, w:95 }, prospect:"An ocean under the ice — melt caves, drink deep, hide from Jupiter's belts below the shell." },
-  io:{ pathway:"enclosed", base:{ t:15, p:2, o:0, r:5, w:5 }, prospect:"Fire and radiation. Bury everything, drink imported ice, let tidal power pay for it all." },
-  ganymede:{ pathway:"enclosed", base:{ t:12, p:2, o:5, r:70, w:70 }, prospect:"Its own magnetosphere and grooved ice plains — the safest big world out here." },
-  callisto:{ pathway:"enclosed", base:{ t:12, p:0, o:0, r:80, w:65 }, prospect:"Ancient, cratered, calm. Distance is the shielding; ice is the wealth." },
-  saturn:{ pathway:"orbital", base:{ t:15, p:10, o:0, r:40, w:40 }, prospect:"Ring mines and sky scoops from armored stations above the hexagon." },
-  titan:{ pathway:"engineer", base:{ t:15, p:70, o:5, r:85, w:60 }, prospect:"Thick nitrogen air and lakes of fuel in cryogenic dark. Warm the habs, keep the lakes — an engineered haven of methane and nitrogen." },
-  enceladus:{ pathway:"enclosed", base:{ t:5, p:2, o:5, r:75, w:95 }, prospect:"Geysers spray the purest water in the system. Bottle it, melt into the tiger stripes." },
-  uranus:{ pathway:"orbital", base:{ t:10, p:10, o:0, r:70, w:40 }, prospect:"Sideways skies and decades-long seasons. Relay stations above the methane haze." },
-  neptune:{ pathway:"orbital", base:{ t:10, p:10, o:0, r:70, w:40 }, prospect:"Supersonic winds at the edge of the classical system. Storm-tested stations only." },
-  pluto:{ pathway:"enclosed", base:{ t:5, p:8, o:2, r:90, w:60 }, prospect:"A nitrogen heart and water-ice bedrock. Small, beloved, far — self-reliance or nothing." },
-  kbo:{ pathway:"enclosed", base:{ t:5, p:0, o:0, r:85, w:70 }, prospect:"Darkness and inexhaustible ice. Bring fission, fusion and patience." },
-};
-
-// Environmental projects. group: habitat (stage 4+) | climate (stage 6+,
-// terraform+engineer worlds) | terraform (megascale, experimental capstone).
-// Rates are gauge points/sec per unit at 1x before power scaling. tf builds
-// the 0–100 terraforming index (Mars milestones + canvas). trickle grants
-// colony stocks directly (greenhouses feed people, reclaimers water them).
-// cost is paid stocks-first (local) then Earth; upkeep credits/s from Earth.
-const ENV_PROJECTS = [
-  // ——— LOCAL HABITATS (stage 4+, every world) ———
-  { id:"e_berm", name:"Shielding Berms", icon:"🛡️", group:"habitat", stage:4,
-    desc:"Bulldoze regolith over the domes. The dirt IS the radiation shield.",
-    cost:{ credits:400, steel:15 }, upkeep:{ credits:0.3 }, cpower:-0.8,
-    fx:{ r:0.05 }, requiresTech:"radiation_shielding" },
-  { id:"e_dome", name:"Pressurized Dome", icon:"🏠", group:"habitat", stage:4,
-    desc:"Glass and steel bubbles of thick air. First lungfuls off bottled oxygen.",
-    cost:{ credits:600, steel:25, glass:10 }, upkeep:{ credits:0.4 }, cpower:-1.0,
-    fx:{ p:0.045, o:0.015 }, requiresTech:"pressurized_habitats" },
-  { id:"e_reclaim", name:"Water Reclaimers", icon:"♻️", group:"habitat", stage:4,
-    desc:"Close the water loop: sweat, showers and industry back to the tanks.",
-    cost:{ credits:350, steel:12, machinery:2 }, upkeep:{ credits:0.3 }, cpower:-0.7,
-    fx:{ w:0.06 }, trickle:{ water:0.05 }, requiresTech:"closed_loop" },
-  { id:"e_warren", name:"Underground Warrens", icon:"🕳️", group:"habitat", stage:5,
-    desc:"Burrow into bedrock: stable temperature, free shielding, room to grow.",
-    cost:{ credits:800, steel:30, concrete:15 }, upkeep:{ credits:0.5 }, cpower:-1.0,
-    fx:{ r:0.03, t:0.03 }, requiresTech:"pressurized_habitats" },
-  { id:"e_eco", name:"Artificial Ecosystem", icon:"🌿", group:"habitat", stage:5,
-    desc:"Closed forests under glass: trees exhale, microbes clean, people breathe easier.",
-    cost:{ credits:900, electronics:6, glass:12 }, upkeep:{ credits:0.5 }, cpower:-1.2,
-    fx:{ o:0.04 }, trickle:{ oxygen:0.04 }, requiresTech:"closed_ecology" },
-  { id:"e_green", name:"Greenhouse Farm", icon:"🥬", group:"habitat", stage:5,
-    desc:"Stacked lit trays of crops. Fresh food that never rode a freighter.",
-    cost:{ credits:700, steel:18, electronics:4 }, upkeep:{ credits:0.4 }, cpower:-1.1,
-    fx:{ o:0.02 }, trickle:{ food:0.08 }, requiresTech:"closed_ecology" },
-  // ——— PLANETARY ENGINEERING (stage 6+, terraform/engineer worlds) ———
-  { id:"e_atmo", name:"Atmosphere Foundry", icon:"🏭", group:"climate", stage:6,
-    desc:"Gigawatt chemistry: crack, bake and pump a thicker, warmer sky.",
-    cost:{ credits:2000, steel:60, machinery:10, chemicals:20 }, upkeep:{ credits:1.0 }, cpower:-2.2,
-    fx:{ p:0.03, t:0.02, tf:0.004 }, requiresTech:"atmospheric_processing" },
-  { id:"e_mirror", name:"Mirror Swarm", icon:"🪞", group:"climate", stage:6,
-    desc:"Statites of mirror foil focusing sunlight — or parasols shading an inferno.",
-    cost:{ credits:2400, optics:8, steel:40 }, upkeep:{ credits:1.2 }, cpower:-1.2,
-    fx:{ t:0.035, tf:0.004 }, requiresTech:"orbital_mirrors" },
-  { id:"e_mag", name:"Magnetosphere Array", icon:"🧲", group:"climate", stage:6,
-    desc:"Superconducting rings restarting a dead dynamo. A planet-scale umbrella against the solar wind.",
-    cost:{ credits:3000, superconductor:8, machinery:12 }, upkeep:{ credits:1.5 }, cpower:-3.0,
-    fx:{ r:0.06, tf:0.004 }, requiresTech:"magnetosphere" },
-  // ——— MEGASCALE TERRAFORMING (experimental capstone) ———
-  { id:"e_comet", name:"Comet Capture", icon:"☄️", group:"terraform", stage:6,
-    desc:"Nudge dirty snowballs downhill and let them rain oceans into the sky.",
-    cost:{ credits:2600, cryo_fuel:20, robots:4 }, upkeep:{ credits:1.2 }, cpower:-1.8,
-    fx:{ w:0.04, p:0.02, tf:0.01 }, requiresTech:"experimental_terraforming" },
-  { id:"e_seed", name:"Ecopoiesis Seeders", icon:"🦠", group:"terraform", stage:7,
-    desc:"Engineered microbes eating rock and exhaling air, by the megaton.",
-    cost:{ credits:3200, robots:6, fertilizer:30 }, upkeep:{ credits:1.4 }, cpower:-1.5,
-    fx:{ o:0.03, tf:0.015 }, requiresTech:"experimental_terraforming" },
-  { id:"e_ignite", name:"Biosphere Ignition", icon:"🌅", group:"terraform", stage:7,
-    desc:"The speculative summit: tuned mirrors, seeded oceans and a lit magnetosphere firing together — a world waking up.",
-    cost:{ credits:5000, fusion_parts:4, void_machinery:2, robots:8 }, upkeep:{ credits:2.0 }, cpower:-3.5,
-    fx:{ t:0.02, p:0.02, o:0.02, r:0.02, w:0.02, tf:0.02 }, requiresTech:"experimental_terraforming" },
-];
-const ENV_PROJECT_MAP = Object.fromEntries(ENV_PROJECTS.map(p => [p.id, p]));
-const ENV_GROUPS = [
-  { id:"habitat", name:"Local Habitats", icon:"🏠", desc:"Domes, berms, warrens, ecologies — every world from stage 4 (Outpost). Comfort without terraforming." },
-  { id:"climate", name:"Planetary Engineering", icon:"🌤️", desc:"Foundries, mirrors, magnetospheres — stage 6+ on terraform/engineer worlds only." },
-  { id:"terraform", name:"Megascale Terraforming", icon:"🌅", desc:"Comets, seeders, ignition — the speculative summit. Huge power, huge upkeep, centuries-long payoff." },
-];
-
-// Habitability 0–100: weighted gauges, capped by pathway. Pure — safe anywhere.
-function habitability(bodyId, col){
-  const b = BODY_ENV[bodyId];
-  if (!b) return 0;
-  const g = (col && col.env) || b.base;
-  const h = (g.t || 0) * 0.25 + (g.p || 0) * 0.2 + (g.o || 0) * 0.2 + (g.r || 0) * 0.2 + (g.w || 0) * 0.15;
-  return Math.min((PATHWAYS[b.pathway] || {}).maxHab ?? 45, Math.max(0, h));
-}
-// Live multipliers from the environment. Pure — safe anywhere.
-function envMults(bodyId, col){
-  const hab = habitability(bodyId, col);
-  const w = ((col && col.env) || (BODY_ENV[bodyId] || {}).base || {}).w || 0;
-  return {
-    hab,
-    capMul: 1 + hab / 100,            // easier surface living → bigger caps (Mars ×2 at full terraform)
-    foodMul: 1 + hab / 200,           // longer seasons, open-air crops (max +50%)
-    indMul: 1 + hab / 400,            // shirtsleeve shifts beat suit work (max +25% off-world industry)
-    costMul: Math.max(0.7, 1 - 0.3 * hab / 100), // surface construction gets cheaper (max −30%)
-    waterNeedMul: 1 - 0.5 * Math.min(1, w / 100), // recycling stretches every drop (max −50% water need)
-  };
-}
-function envCostMult(bodyId, col){
-  return (envMults(bodyId, col) || {}).costMul || 1;
-}
-// Best environment in play (ticker + vitals). Returns {body, hab, tf} or null.
-function topEnv(s){
-  let best = null;
-  if (!s || !s.colonies) return null;
-  for (const [bid, b] of Object.entries(BODY_ENV)){
-    const col = s.colonies[bid];
-    if (!col || (col.stage || 0) < 4) continue;
-    const hab = habitability(bid, col);
-    if (!best || hab > best.hab) best = { body:bid, hab, tf:(col.envTf || 0) };
-  }
-  return best;
-}
-
-
 // Terra Ascendant — PLANETARY ENVIRONMENT sim (v11)
 // Stage-4+ colonies run environment projects on colony stocks: local habitats
 // everywhere, planetary engineering on terraform/engineer worlds, megascale
@@ -7816,6 +7999,7 @@ function topEnv(s){
 // while units run (power-aware: halved under 20% gauge, like industry).
 // Upkeep credits flow from Earth (supervision). Terraform milestones log;
 // Mars visibly greens/blues on the world canvas as envTf climbs.
+
 
 function ensureEnv(col, bodyId){
   if (!col) return col;
@@ -8062,6 +8246,8 @@ const CONTRACT_TUNING = {
 // (low stock + real usage), corporate demand levels, and slow market waves.
 // Trade, dividends, deals and contracts all pay through the same treasury.
 
+
+
 function ensureEcon(s){
   if (!s) return s;
   if (!s.econ) s.econ = {};
@@ -8088,6 +8274,8 @@ function econPrice(s, rid){
   const m = (s && s.econ && s.econ.prices && s.econ.prices[rid]) || 1;
   let bonus = 1;
   try{ if (s && s.econ && (s.econ.rep || 0) > 0) bonus += Math.min(0.1, (s.econ.rep || 0) * 0.001); }catch(err){}
+  // Phase 8.17: recovered ledgers sharpen trade (bounded +0–5%), explained in Market.
+  try{ const dd = discoveryBonuses(s); bonus *= dd.trade; }catch(_){}
   return base * m * bonus;
 }
 function policyOn(s, pid){
@@ -8102,6 +8290,9 @@ function tickEcon(s, dt){
   if (!s) return;
   const e = ensureEcon(s);
   // --- rotating corporate demand (every half game-year) ---
+  // Phase 8.17: colony shortages inject REAL commercial demand (life-support
+  // first). Shortage goods stay demanded until the supply line recovers —
+  // contracts then pay a shortage premium (opportunity, not busywork).
   if (s.year >= (e.demandAt || 0)){
     e.demandAt = s.year + 0.5;
     const pool = [];
@@ -8112,6 +8303,29 @@ function tickEcon(s, dt){
       const r = uniq[Math.floor(Math.random() * uniq.length)];
       e.demands[r] = 1 + Math.floor(Math.random() * 3);
     }
+    try{
+      const shorts = colonyShortages(s);
+      s._shortDemands = shorts;
+      for (const sh of shorts){
+        for (const res of (sh.res || [])){
+          // keep at least level 2 so shortage goods surface in contracts/prices
+          e.demands[res] = Math.max(e.demands[res] || 0, 2);
+        }
+      }
+      // supply delays (grounded freight) keep essentials demanded even without a colony flag
+      try{
+        if (s.logi && s.logi.grounded){
+          for (const res of ["food", "water", "oxygen"]) e.demands[res] = Math.max(e.demands[res] || 0, 2);
+        }
+      }catch(_){}
+    }catch(_){}
+  } else {
+    // keep shortage demands sticky between rotations (no flicker)
+    try{
+      const shorts = colonyShortages(s);
+      s._shortDemands = shorts;
+      for (const sh of shorts) for (const res of (sh.res || [])) e.demands[res] = Math.max(e.demands[res] || 0, 2);
+    }catch(_){}
   }
   // --- price drift toward scarcity + demand + waves ---
   const yr = s.year || 2026;
@@ -8162,6 +8376,16 @@ function tickEcon(s, dt){
     if (div <= 0) continue;
     const capc = (RESOURCE_MAP.credits || {}).cap || 50000;
     s.resources.credits = Math.min(capc, (s.resources.credits || 0) + div);
+    // Phase 8.17: science-sector backing funds REAL research — Lineae grants
+    // convert 20% of the dividend into RP, scaled by lab assets (bounded).
+    if (c.sector === "science"){
+      try{
+        const labs = (s.buildings.research_lab || 0) + (s.buildings.orbital_lab || 0) * 2 + ((s.station && s.station.lab) || 0);
+        const sci = div * 0.2 * Math.min(1.5, 0.5 + labs * 0.1);
+        s.resources.science = Math.min(5000, (s.resources.science || 0) + sci);
+        if (s.totals && s.totals.made) s.totals.made.science = (s.totals.made.science || 0) + sci;
+      }catch(_){}
+    }
     e.stats.dividends += div;
     if (s.stats) s.stats.earned += div;
   }
@@ -8198,9 +8422,22 @@ function tickCorpGrants(s, e, dt){
     if (Math.random() > p) continue;
     const backers = CORPS.filter(c => (e.corps[c.id] || {}).invested > 0);
     const corp = backers.length ? backers[Math.floor(Math.random() * backers.length)] : CORPS[0];
-    const amt = Math.round(30 + Math.random() * 70 + rep);
+    // Phase 8.17: grants tie to REAL colony scale + logistics + assets.
+    // Bigger towns + local industry earn more; no freighter route → half (hard
+    // to land the goods); backed manufacturing corps add infra more often.
+    const popF = Math.min(1.5, 0.7 + (col.pop || 0) / 800);
+    let indN = 0;
+    try{ indN = Object.keys(col.ind || {}).length; }catch(_){}
+    const indF = Math.min(1.4, 1 + indN * 0.05);
+    let routeF = 0.5, routeWhy = "no freighter route — half delivery";
+    try{
+      const hasRoute = ((s.logi && s.logi.routes) || []).some(r => r.dest === bid || r.origin === bid);
+      if (hasRoute){ routeF = 1; routeWhy = "freighter route on record"; }
+    }catch(_){}
+    const amt = Math.round((30 + Math.random() * 70 + rep) * popF * indF * routeF);
     col.depot = Math.min(2000, (col.depot || 0) + amt);
-    if (Math.random() < 0.25){
+    const infraChance = corp.sector === "manufacturing" || corp.sector === "development" ? 0.35 : 0.22;
+    if (Math.random() < infraChance){
       const keys = ["farm", "ice", "oxy", "gen", "hab"];
       const k = keys[Math.floor(Math.random() * keys.length)];
       col[k] = Math.min(9, (col[k] || 0) + 1);
@@ -8209,17 +8446,32 @@ function tickCorpGrants(s, e, dt){
     e.stats.grants++;
     addRep(s, e, corp.id, 1);
     try{
-      s.log.unshift({ t: s.year, msg: `${corp.icon} ${corp.name} invests in ${(bid || "").toUpperCase()}: +${amt} depot stocked.` });
+      s.log.unshift({ t: s.year, msg: `${corp.icon} ${corp.name} invests in ${(bid || "").toUpperCase()}: +${amt} depot stocked (${routeWhy}, pop ×${popF.toFixed(2)} · ind ×${indF.toFixed(2)}).` });
       if (s.log.length > 120) s.log.length = 120;
     }catch(err){}
   }
 }
 
 function pickContractRes(s){
+  // Phase 8.17: shortage goods surface first (opportunity, not forced busywork).
+  try{
+    const shorts = colonyShortages(s);
+    if (shorts.length && Math.random() < 0.55){
+      const sh = shorts[Math.floor(Math.random() * shorts.length)];
+      const res = (sh.res || [])[Math.floor(Math.random() * (sh.res || []).length)];
+      if (res && RESOURCE_MAP[res] && RESOURCE_MAP[res].price) return res;
+    }
+  }catch(_){}
   const hot = Object.keys((s.econ && s.econ.demands) || {});
   const pool = hot.length ? hot : (CORP_BUYERS ? Object.keys(CORP_BUYERS) : []);
   if (!pool.length) return "steel";
   return pool[Math.floor(Math.random() * pool.length)];
+}
+function isShortageRes(s, res){
+  try{
+    const shorts = colonyShortages(s);
+    return shorts.some(sh => (sh.res || []).includes(res));
+  }catch(_){ return false; }
 }
 function genContracts(s, n, mult, weekly){
   const out = [];
@@ -8230,11 +8482,14 @@ function genContracts(s, n, mult, weekly){
     const corpIds = (CORP_BUYERS && CORP_BUYERS[res]) || [];
     const corp = corpIds.length ? CORP_MAP[corpIds[Math.floor(Math.random() * corpIds.length)]] : CORPS[Math.floor(Math.random() * CORPS.length)];
     const vol = Math.max(5, Math.ceil((weekly ? 120 : 30) * yearN / Math.max(1, base) * (0.7 + Math.random() * 0.6)));
+    // Phase 8.17: filling a live shortage pays +25% (supply opportunity, bounded).
+    const shortage = isShortageRes(s, res);
     out.push({
       id: `${weekly ? "w" : "d"}${Math.floor(s.year * 100)}${i}-${Math.floor(Math.random() * 1e6)}`,
       corp: corp.id, res, vol,
-      reward: Math.round(vol * base * mult * (1 + repOf(s) * 0.002)),
+      reward: Math.round(vol * base * mult * (1 + repOf(s) * 0.002) * (shortage ? 1.25 : 1)),
       rep: weekly ? CONTRACT_TUNING.repWeekly : CONTRACT_TUNING.repDaily,
+      shortage: !!shortage,
     });
   }
   return out;
@@ -8251,7 +8506,8 @@ function acceptContract(s, kind, idx){
   const capc = (RESOURCE_MAP.credits || {}).cap || 50000;
   s.resources.credits = Math.min(capc, (s.resources.credits || 0) + c.reward);
   if (s.totals){ if (s.totals.earned != null) s.totals.earned += c.reward; s.totals.sold = s.totals.sold || {}; s.totals.sold[c.res] = (s.totals.sold[c.res] || 0) + c.vol; }
-  addRep(s, e, c.corp, c.rep);
+  // Phase 8.17: shortage fills earn +1 rep (relief runs are remembered).
+  addRep(s, e, c.corp, c.rep + (c.shortage ? 1 : 0));
   e.stats.contracts++; e.stats.contractEarned += c.reward;
   list.splice(idx, 1);
   return { ok:true, reward:c.reward };
@@ -8330,7 +8586,7 @@ const SHIPS = [
 
 const SHIP_MAP = Object.fromEntries(SHIPS.map(s => [s.id, s]));
 
-const BDEF = Object.fromEntries(BUILDINGS.map(b => [b.id, b]));
+const SHIP_BDEF = Object.fromEntries(BUILDINGS.map(b => [b.id, b]));
 
 // First building that produces a resource (producer hint for "build more X").
 function producerFor(resId){
@@ -8338,13 +8594,13 @@ function producerFor(resId){
 }
 
 function buildingOf(buildingId){
-  return BDEF[buildingId] || null;
+  return SHIP_BDEF[buildingId] || null;
 }
 
 // Direct shopping list for N units of `res` from `buildingId` at Mk I rates:
 // need = inputRate * N / outputRate. `game` supplies live stockpiles.
 function directBOM(buildingId, n, game, resId){
-  const b = BDEF[buildingId];
+  const b = SHIP_BDEF[buildingId];
   if (!b) return [];
   const out = b.outputs || {};
   const key = (resId && out[resId] > 0) ? resId : Object.keys(out)[0];
@@ -8377,7 +8633,7 @@ function fullRawBOM(buildingId, n, resId){
     const scale = amt / rate;
     for (const [inp, perSec] of Object.entries(p.inputs || {})) add(inp, perSec * scale, depth + 1);
   }
-  const b = BDEF[buildingId];
+  const b = SHIP_BDEF[buildingId];
   if (!b) return [];
   const out = b.outputs || {};
   const key = (resId && out[resId] > 0) ? resId : Object.keys(out)[0];
@@ -8856,6 +9112,9 @@ function shipSVG(hull, opts = {}){
 // the Overwatch screen. Passives are tiny trickles on EXISTING resources —
 // the fleet deepens interdependence, never replaces industry.
 
+
+
+
 function ensureShips(s){
   if (!s.ships) s.ships = { hulls:[], inv:{}, stats:{ built:0, expeditions:0, battles:0, repairs:0 }, seq:0 };
   const f = s.ships;
@@ -8863,6 +9122,8 @@ function ensureShips(s){
   if (!f.inv) f.inv = {};
   if (!f.stats) f.stats = { built:0, expeditions:0, battles:0, repairs:0 };
   if (f.seq == null) f.seq = 0;
+  if (!Array.isArray(f.museum)) f.museum = [];
+  let n = 0;
   for (const h of f.hulls){
     if (h.cond == null) h.cond = 100;
     if (h.xp == null) h.xp = 0;
@@ -8870,7 +9131,9 @@ function ensureShips(s){
     if (h.missions == null) h.missions = 0;
     if (!h.modules) h.modules = {};
     if (!h.history) h.history = [];
+    if (!h.reg){ n++; h.reg = "SC-" + String(f.seq + n).padStart(2, "0"); }
   }
+  if (n) f.seq = (f.seq || 0) + n;
   return f;
 }
 
@@ -8986,9 +9249,10 @@ function buildHull(s, hullId){
     s.resources[k] = (s.resources[k] || 0) - pay;
   }
   f.seq = (f.seq || 0) + 1;
+  const reg = "SC-" + String(f.seq).padStart(2, "0");
   const inst = {
     uid:"h" + Date.now().toString(36) + (f.seq),
-    hullId, cond:100, xp:0, level:1, missions:0, modules:{},
+    reg, hullId, cond:100, xp:0, level:1, missions:0, modules:{},
     history:[{ t:s.year, msg:`Commissioned at the Shipyard — ${def.name} joins the fleet.` }],
   };
   f.hulls.push(inst);
@@ -9008,13 +9272,32 @@ function retireHull(s, uid){
   const inst = f.hulls[i];
   const def = hullDefOf(inst);
   if (def && def.prototype) return { ok:false, reason:"Prototypes never retire — maintain her" };
-  // heritage preserved: scrapping refunds 30% of the credit cost, hull enters the record
+  // heritage preserved: scrapping refunds 30% of the credit cost, hull enters the museum record
   const refund = Math.round(((def?.cost?.credits) || 0) * 0.3);
   if (refund > 0) s.resources.credits = Math.min(50000, (s.resources.credits || 0) + refund);
   f.hulls.splice(i, 1);
+  try{
+    if (!inst.reg) inst.reg = "SC-" + String((f.seq || 0)).padStart(2, "0");
+    f.museum = f.museum || [];
+    f.museum.unshift({ name: inst.name || null, reg: inst.reg, hullId: inst.hullId,
+      level: inst.level || 1, missions: inst.missions || 0, retiredYear: s.year,
+      honors: (shipMedals(inst) || []).map(m => m.icon + " " + m.label) });
+    if (f.museum.length > 24) f.museum.length = 24;
+  }catch(e){}
   if (!s.log) s.log = [];
-  s.log.unshift({ t:s.year, msg:`🚀 Fleet: ${def.icon} ${def.name} retired to the heritage hangar (+${refund}₡ salvage). Her record stands.` });
+  s.log.unshift({ t:s.year, msg:`🚀 Fleet: ${def.icon} ${inst.name ? '"' + inst.name + '" (' + inst.reg + ") " : inst.reg + " "}${def.name} retired to the heritage hangar (+${refund}₡ salvage). Her record stands.` });
   return { ok:true };
+}
+// ——— naming + registration: names are flavor, registry is permanent ———
+function renameHull(s, uid, name){
+  const inst = hullByUid(s, uid);
+  if (!inst) return { ok:false, reason:"Unknown hull" };
+  const clean = String(name == null ? "" : name).replace(/\s+/g, " ").trim().slice(0, 24);
+  if (!clean) return { ok:false, reason:"Give her a name" };
+  if (!/^[A-Za-z0-9 '\-.]+$/.test(clean)) return { ok:false, reason:"Letters, numbers, spaces, ' - . only" };
+  inst.name = clean;
+  logShipHistory(s, inst, `✏️ Christened "${clean}" (${inst.reg || "unregistered"}) — the crew paints it on the hull.`);
+  return { ok:true, name: clean };
 }
 // ——— modules: craft into inventory, fit onto hulls (one per slot) ———
 function moduleReqMet(s, modId){
@@ -9065,14 +9348,23 @@ function stripModule(s, uid, slot){
   return { ok:true };
 }
 // ——— maintenance: condition 0–100; low condition halves effectiveness ———
-function repairCost(inst){
-  const def = hullDefOf(inst);
+function repairCost(a, b){
+  // Phase 8.17: repairCost(hull) or repairCost(game, hull). Recovered
+  // self-healing alloy discounts the credit leg (bounded −0–25%).
+  let hull = null, game = null;
+  if (b && (b.cond != null || b.hullId)){ hull = b; game = a; }
+  else if (a && (a.cond != null || a.hullId)){ hull = a; game = null; }
+  else { hull = b || a; game = null; }
+  const def = hullDefOf(hull);
   if (!def) return null;
-  const missing = Math.max(0, 100 - (inst.cond == null ? 100 : inst.cond));
+  const missing = Math.max(0, 100 - (hull.cond == null ? 100 : hull.cond));
   if (missing < 1) return null;
   const base = (def.cost?.credits || 500);
+  let disc = 0;
+  try{ if (game) disc = discoveryBonuses(game).repairDisc || 0; }catch(_){}
+  disc = Math.max(0, Math.min(0.25, disc));
   return {
-    credits: Math.ceil(base * 0.12 * (missing / 100) + 40 * (missing / 100)),
+    credits: Math.ceil((base * 0.12 * (missing / 100) + 40 * (missing / 100)) * (1 - disc)),
     steel_parts: Math.ceil(2 * (missing / 100)),
     hull_plate: Math.ceil(3 * (missing / 100)),
   };
@@ -9080,7 +9372,7 @@ function repairCost(inst){
 function repairHull(s, uid){
   const inst = hullByUid(s, uid);
   if (!inst) return { ok:false, reason:"Unknown hull" };
-  const cost = repairCost(inst);
+  const cost = repairCost(s, inst);
   if (!cost) return { ok:false, reason:"Already flight-ready" };
   for (const [k, v] of Object.entries(cost)){
     if ((s.resources?.[k] || 0) < v) return { ok:false, reason:"Insufficient " + k };
@@ -9373,6 +9665,7 @@ const MEGA_FRAMEWORK = {
 // All bonuses are READ live by the engine/logistics/security/expeditions —
 // nothing is baked into saves, so future catalogue entries just work.
 
+
 function ensureMega(s){
   if (!s.mega) s.mega = { projects:{}, stats:{ started:0, stages:0, complete:0, contributed:{} }, seq:0 };
   const m = s.mega;
@@ -9480,10 +9773,14 @@ function toggleMegaPause(s, id){
 }
 
 // Construction capacity: yards + completed megastructure stages compound.
+// Phase 8.17: industrial capacity steers assembly speed through EXISTING
+// production health (shop condition + morale + recovered methods, 0.6–1.2×).
+// Uses the same reservation flow — no new costs, no circular stall.
 function constructionCapacity(s){
   let c = MEGA_FRAMEWORK.workBase;
   c += ((s.buildings && s.buildings.construction_yard) || 0) * MEGA_FRAMEWORK.yardBonus;
   c += megaTotalStages(s) * MEGA_FRAMEWORK.stageBonus;
+  try{ c *= constructionEff(s).mult; }catch(_){}
   return Math.max(1, c);
 }
 function megaTotalStages(s){
@@ -9601,12 +9898,18 @@ function tickMegastructures(s, dt){
 }
 
 // ——— derived completion bonuses (read live; never stored) ———
+// Phase 8.17: every bonus scales with LOCAL readiness (yards/colonies/industries/
+// garrisons/labs/grid) via megaLocalFactor 0.6–1.0 — no arbitrary multipliers.
+// Build the groundside + colonial base and the megastructure pays full; neglect
+// it and the same stages pay 60%. Tooltips show the factor + reason.
 function stagesOf(s, id){ const st = megaState(s, id); return st ? Math.min((st.stage || 0), (MEGA_MAP[id]?.stages.length || 0)) : 0; }
+function localF(s, id){ try{ return megaLocalFactor(s, id).factor; }catch(_){ return 1; } }
+function megaLocalWhy(s, id){ try{ return megaLocalFactor(s, id); }catch(_){ return { factor:1, why:"" }; } }
 function megaLaunchDisc(s){
   let d = 0;
   for (const id of Object.keys(MEGA_MAP)){
     const b = MEGA_MAP[id].bonus || {};
-    if (b.launch) d += b.launch * stagesOf(s, id);
+    if (b.launch) d += b.launch * stagesOf(s, id) * localF(s, id);
   }
   return Math.min(MEGA_FRAMEWORK.launchCap, d);
 }
@@ -9614,7 +9917,7 @@ function megaHullDisc(s){
   let d = 0;
   for (const id of Object.keys(MEGA_MAP)){
     const b = MEGA_MAP[id].bonus || {};
-    if (b.hull) d += b.hull * stagesOf(s, id);
+    if (b.hull) d += b.hull * stagesOf(s, id) * localF(s, id);
   }
   return Math.min(0.5, d);
 }
@@ -9622,7 +9925,7 @@ function megaPopCapMul(s){
   let m = 1;
   for (const id of Object.keys(MEGA_MAP)){
     const b = MEGA_MAP[id].bonus || {};
-    if (b.pop) m *= Math.pow(1 + b.pop, stagesOf(s, id));
+    if (b.pop) m *= Math.pow(1 + b.pop * localF(s, id), stagesOf(s, id));
   }
   return m;
 }
@@ -9630,7 +9933,7 @@ function megaDepotBonus(s, bodyId){
   let b = 0;
   for (const id of Object.keys(MEGA_MAP)){
     const bo = MEGA_MAP[id].bonus || {};
-    const n = stagesOf(s, id);
+    const n = stagesOf(s, id) * localF(s, id);
     if (bo.depotAll) b += bo.depotAll * n;
     if (bo.depotMoon && bodyId === "moon") b += bo.depotMoon * n;
   }
@@ -9640,7 +9943,7 @@ function megaStationBonus(s){
   let b = 0;
   for (const id of Object.keys(MEGA_MAP)){
     const bo = MEGA_MAP[id].bonus || {};
-    if (bo.station) b += bo.station * stagesOf(s, id);
+    if (bo.station) b += bo.station * stagesOf(s, id) * localF(s, id);
   }
   return b;
 }
@@ -9648,7 +9951,7 @@ function megaFuelDisc(s){
   let d = 0;
   for (const id of Object.keys(MEGA_MAP)){
     const bo = MEGA_MAP[id].bonus || {};
-    if (bo.fuel) d += bo.fuel * stagesOf(s, id);
+    if (bo.fuel) d += bo.fuel * stagesOf(s, id) * localF(s, id);
   }
   return Math.min(1 - MEGA_FRAMEWORK.fuelFloor, d);
 }
@@ -9656,7 +9959,7 @@ function megaScreenPower(s){
   let p = 0;
   for (const id of Object.keys(MEGA_MAP)){
     const bo = MEGA_MAP[id].bonus || {};
-    if (bo.screen) p += bo.screen * stagesOf(s, id);
+    if (bo.screen) p += bo.screen * stagesOf(s, id) * localF(s, id);
   }
   return p;
 }
@@ -9664,7 +9967,7 @@ function megaSurvBonus(s){
   let v = 0;
   for (const id of Object.keys(MEGA_MAP)){
     const bo = MEGA_MAP[id].bonus || {};
-    if (bo.surv) v += bo.surv * stagesOf(s, id);
+    if (bo.surv) v += bo.surv * stagesOf(s, id) * localF(s, id);
   }
   return v;
 }
@@ -9672,7 +9975,7 @@ function megaSurveyShift(s){
   let v = 0;
   for (const id of Object.keys(MEGA_MAP)){
     const bo = MEGA_MAP[id].bonus || {};
-    if (bo.survey) v += bo.survey * stagesOf(s, id);
+    if (bo.survey) v += bo.survey * stagesOf(s, id) * localF(s, id);
   }
   return v;
 }
@@ -9680,7 +9983,7 @@ function megaMissionSlots(s){
   let n = 0;
   for (const id of Object.keys(MEGA_MAP)){
     const bo = MEGA_MAP[id].bonus || {};
-    if (bo.slot && stagesOf(s, id) >= ((MEGA_MAP[id].stages || []).length)) n += bo.slot;
+    if (bo.slot && stagesOf(s, id) >= ((MEGA_MAP[id].stages || []).length) && localF(s, id) > 0.6) n += bo.slot;
   }
   return n;
 }
@@ -9688,7 +9991,7 @@ function megaEnergyRate(s){
   let v = 0;
   for (const id of Object.keys(MEGA_MAP)){
     const bo = MEGA_MAP[id].bonus || {};
-    if (bo.energy) v += bo.energy * stagesOf(s, id);
+    if (bo.energy) v += bo.energy * stagesOf(s, id) * localF(s, id);
   }
   return v;
 }
@@ -9696,7 +9999,7 @@ function megaScienceRate(s){
   let v = 0;
   for (const id of Object.keys(MEGA_MAP)){
     const bo = MEGA_MAP[id].bonus || {};
-    if (bo.science) v += bo.science * stagesOf(s, id);
+    if (bo.science) v += bo.science * stagesOf(s, id) * localF(s, id);
   }
   return v;
 }
@@ -9704,7 +10007,7 @@ function megaCreditsRate(s){
   let v = 0;
   for (const id of Object.keys(MEGA_MAP)){
     const bo = MEGA_MAP[id].bonus || {};
-    if (bo.credits) v += bo.credits * stagesOf(s, id);
+    if (bo.credits) v += bo.credits * stagesOf(s, id) * localF(s, id);
   }
   return v;
 }
@@ -9712,7 +10015,7 @@ function megaCryoRate(s){
   let v = 0;
   for (const id of Object.keys(MEGA_MAP)){
     const bo = MEGA_MAP[id].bonus || {};
-    if (bo.cryo) v += bo.cryo * stagesOf(s, id);
+    if (bo.cryo) v += bo.cryo * stagesOf(s, id) * localF(s, id);
   }
   return v;
 }
@@ -9893,6 +10196,7 @@ const SCHED_MAX = 12;
 // milestones wait forever, and offline losses stay capped by the existing
 // gentle systems (overwatch caps, no irreversible disasters).
 
+
 // ——— real-time helpers (reliable persistent timestamps; UTC, not local) ———
 function dateKeyUTC(ms){
   const d = new Date(ms == null ? Date.now() : ms);
@@ -9909,7 +10213,7 @@ function weekKeyUTC(ms){
   const week = 1 + Math.round((d2 - firstThu) / (7 * 864e5));
   return `${d2.getUTCFullYear()}-W${String(week).padStart(2,"0")}`;
 }
-function hashStr(s){
+function dailyHashStr(s){
   let h = 2166136261;
   for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
   return h >>> 0;
@@ -10047,21 +10351,21 @@ function rollDaily(s, nowMs){
   const salt = String((s.savedAt || 0) % 100000);
   // daily ops
   if (!d.ops || d.ops.dateKey !== dk){
-    const rand = rng32(hashStr("ops" + dk + salt));
+    const rand = rng32(dailyHashStr("ops" + dk + salt));
     const picks = pickN(DAILY_OP_TEMPLATES, 3, rand);
     d.ops = { dateKey: dk, base: snapshotState(s), list: picks.map(t => ({
       uid: `${dk}:${t.id}`, tmplId: t.id, target: scaleTarget(t.base, s, t.metric), claimed: false,
     })) };
   }
   if (!d.weekly || d.weekly.weekKey !== wk){
-    const rand = rng32(hashStr("wk" + wk + salt));
+    const rand = rng32(dailyHashStr("wk" + wk + salt));
     const picks = pickN(WEEKLY_TEMPLATES, 3, rand);
     d.weekly = { weekKey: wk, base: snapshotState(s), list: picks.map(t => ({
       uid: `${wk}:${t.id}`, tmplId: t.id, target: scaleTarget(t.base, s, t.metric), claimed: false,
     })) };
   }
   if (!d.ind || d.ind.dateKey !== dk){
-    const rand = rng32(hashStr("ind" + dk + salt));
+    const rand = rng32(dailyHashStr("ind" + dk + salt));
     const yn = yearN(s);
     const resPool = pickN(IND_CONTRACT_RES, IND_CONTRACT_TUNING.n, rand);
     d.ind = { dateKey: dk, list: resPool.map((res, i) => {
@@ -10073,7 +10377,7 @@ function rollDaily(s, nowMs){
     }) };
   }
   if (!d.sci || d.sci.dateKey !== dk){
-    const rand = rng32(hashStr("sci" + dk + salt));
+    const rand = rng32(dailyHashStr("sci" + dk + salt));
     const picks = pickN(SCIENCE_TEMPLATES, 2, rand);
     d.sci = { dateKey: dk, base: snapshotState(s), list: picks.map(t => ({
       uid: `${dk}:${t.id}`, tmplId: t.id, target: scaleTarget(t.base, s, t.metric), claimed: false,
@@ -10123,7 +10427,7 @@ function opProgress(s, entry, base, map){
   return { pct: Math.min(100, have / need * 100), have, need, done: have >= need };
 }
 
-function grantReward(s, reward){
+function dailyGrantReward(s, reward){
   if (!reward) return;
   const cap = (rid, v) => { const c = ((RESOURCE_MAP[rid] || {}).cap) || 1e9; s.resources[rid] = Math.min(c, (s.resources[rid] || 0) + v); };
   if (reward.credits) cap("credits", reward.credits);
@@ -10140,7 +10444,7 @@ function claimOp(s, uid){
   const p = opProgress(s, e, d.ops.base, Object.fromEntries(DAILY_OP_TEMPLATES.map(x => [x.id, x])));
   if (!p.done) return { ok:false, reason:"Not complete yet" };
   e.claimed = true;
-  grantReward(s, t.reward);
+  dailyGrantReward(s, t.reward);
   try{ if (s.econ){ s.econ.rep = Math.min(100, ((s.econ.rep) || 0) + 1); } }catch(err){}
   d.stats.opsClaimed++;
   pushDailyEvent(s, `📅 Opportunity complete: ${t.icon} ${t.name} (+${fmtN(t.reward.credits)}₡, +${fmtN(t.reward.science)} RP)`);
@@ -10154,7 +10458,7 @@ function claimWeekly(s, uid){
   const p = opProgress(s, e, d.weekly.base, Object.fromEntries(WEEKLY_TEMPLATES.map(x => [x.id, x])));
   if (!p.done) return { ok:false, reason:"Not complete yet" };
   e.claimed = true;
-  grantReward(s, t.reward);
+  dailyGrantReward(s, t.reward);
   try{ if (s.econ){ s.econ.rep = Math.min(100, ((s.econ.rep) || 0) + 2); } }catch(err){}
   d.stats.opsClaimed++;
   pushDailyEvent(s, `📅 Weekly objective complete: ${t.icon} ${t.name}`);
@@ -10168,7 +10472,7 @@ function claimAssignment(s, uid){
   const p = opProgress(s, e, d.sci.base, Object.fromEntries(SCIENCE_TEMPLATES.map(x => [x.id, x])));
   if (!p.done) return { ok:false, reason:"Not complete yet" };
   e.claimed = true;
-  grantReward(s, t.reward);
+  dailyGrantReward(s, t.reward);
   d.stats.opsClaimed++;
   pushDailyEvent(s, `🔬 Assignment complete: ${t.icon} ${t.name}`);
   return { ok:true, reward:t.reward };
@@ -10194,7 +10498,7 @@ function claimMilestone(s, id){
   if (!m) return { ok:false };
   if (!milestoneMet(s, id)) return { ok:false, reason:"Not achieved yet" };
   d.milestones.claimed.push(id);
-  grantReward(s, m.reward);
+  dailyGrantReward(s, m.reward);
   pushDailyEvent(s, `◈ Milestone: ${m.icon} ${m.name}`);
   return { ok:true, reward:m.reward };
 }
@@ -10387,7 +10691,9 @@ const MAINT_REPAIR_RATE=0.2, MAINT_OVERHAUL_COOL=360, MAINT_EMERG_COOL=120;
 // an asset group can always climb back. Fleet hulls keep their own v13 system
 // (condition/XP/overhaul/logbooks) — this module never touches s.ships.
 
-const BDEF=Object.fromEntries(BUILDINGS.map(b=>[b.id,b]));
+
+
+const MAINT_BDEF=Object.fromEntries(BUILDINGS.map(b=>[b.id,b]));
 
 function ensureMaint(s){
   if(!s.maint) s.maint={ groups:{}, prio:MAINT_GROUPS.map(g=>g.id), mode:"normal", auto:true, log:[], stats:{ repaired:0, failures:0, overhauls:0, emergency:0 } };
@@ -10424,7 +10730,7 @@ function sizeOf(s,id){
     for(const [bid,c] of Object.entries(b)){
       if(!(c>0)) continue;
       if(s.paused&&s.paused[bid]) continue;
-      const d=BDEF[bid];
+      const d=MAINT_BDEF[bid];
       if(d&&(d.outputs||d.power)) n+=c;
     }
   }else if(id==="orbital"){
@@ -10465,7 +10771,7 @@ function effOf(base,cond){ return base+(1-base)*Math.max(0,Math.min(100,cond))/1
 // industry efficiency: 1 for non-production buildings, group eff otherwise
 function maintProdEff(s,id){
   if(id){
-    const d=BDEF[id];
+    const d=MAINT_BDEF[id];
     if(!d||(!d.outputs&&!d.power)) return 1;
   }
   return effOf(0.65,maintCond(s,"industry"));
@@ -10486,7 +10792,7 @@ function logMaint(s,msg){
   if(M.log.length>30) M.log.length=30;
 }
 
-function scaleCost(def,size){
+function maintScaleCost(def,size){
   const f=1+size/30;
   const out={};
   for(const [k,v] of Object.entries(def.mats||{})) out[k]=v*f;
@@ -10604,8 +10910,13 @@ function tickMaint(s,dt){
     // wear: slow, floored — wear alone never breaks anything
     g.cond=Math.max(MAINT_WEAR_FLOOR,(g.cond==null?100:g.cond)-def.wear*(1+size/def.sizeDiv)*dt);
     // auto-repair: priority order claims scarce parts first
+    // Phase 8.17: industrial capacity steers repair speed via existing parts flow
+    // (morale + recovered methods, 0.6–1.2×) — weak shops repair slower but the
+    // unfunded drift floor still guarantees recovery (no circular dead-ends).
     if(M.auto!==false&&!g.paused&&g.cond<100){
-      const rate=MAINT_REPAIR_RATE*mult;
+      let indF = 1;
+      try{ indF = constructionEff(s).mult; }catch(_){}
+      const rate=MAINT_REPAIR_RATE*mult*indF;
       const want=Math.min(rate*dt,100-g.cond);
       const f=1+size/30;
       let short=null;
@@ -10688,7 +10999,13 @@ function maintSummary(s){
 // v15: expanded with shortages, risks, opportunities and recommended
 // developments (computeOpsInsights) for the Command Briefing + Ops tab.
 
-const BDEF = Object.fromEntries(BUILDINGS.map(b => [b.id, b]));
+
+
+
+
+
+
+const ADV_BDEF = Object.fromEntries(BUILDINGS.map(b => [b.id, b]));
 
 function unlocked(game, b){
   return b && !(b.requiresTech && !game.techs[b.requiresTech]);
@@ -10703,7 +11020,7 @@ function computeNext(game){
     // 1 — power: deficit throttles ALL industry
     if ((game.energySat || 1) < 0.95) {
       const cands = ["solar_farm", "wind_farm", "gas_plant", "coal_plant", "geothermal_plant", "hydro_dam"]
-        .filter(id => unlocked(game, BDEF[id]));
+        .filter(id => unlocked(game, ADV_BDEF[id]));
       if (cands.length) {
         push("⚡", "Add power — grid is throttling industry",
           `Grid at ${Math.round((game.energySat || 0) * 100)}%. New generation restores full speed.`,
@@ -10732,7 +11049,7 @@ function computeNext(game){
       const lim = bl[1].limiting;
       const prod = producerFor(lim);
       if (prod && unlocked(game, prod)) {
-        push("🏭", `${(BDEF[bl[0]] || { name: bl[0] }).name} starved of ${((RESOURCE_MAP[lim] || {}).name) || lim}`,
+        push("🏭", `${(ADV_BDEF[bl[0]] || { name: bl[0] }).name} starved of ${((RESOURCE_MAP[lim] || {}).name) || lim}`,
           `Top bottleneck at ${Math.round((bl[1].eff || 0) * 100)}% — build ${prod.name}.`,
           { type: "buy", id: prod.id, tab: "build" });
       }
@@ -10894,6 +11211,50 @@ function computeOpsInsights(game){
         }
       }
     }catch(e){}
+    // ——— Phase 8.17 interdependence: bounded cross-module recovery paths ———
+    try{
+      const r = industryReport(game);
+      if (r.prod < 0.95)
+        push("warning", "risk", "😊", `Morale + schooling drag industry ×${r.prod.toFixed(2)}`,
+          `Morale ×${r.morale.mult.toFixed(2)} · schooling ×${r.eduProd.mult.toFixed(2)} · shops ×${r.maintF.toFixed(2)} — festivals, civic stats and reliability recover it.`,
+          { type: "goto", tab: "city" });
+      else if (r.sci > 1.10)
+        push("info", "opportunity", "🔬", `Research running hot ×${r.sci.toFixed(2)}`,
+          `Schooling + recovered finds compound science — bank RP into the next tech while it lasts.`,
+          { type: "goto", tab: "tech" });
+    }catch(e){}
+    try{
+      const shorts = colonyShortages(game);
+      if (shorts.length){
+        const s0 = shorts[0];
+        push("warning", "shortage", "🌙", `Colony short: ${(s0.body||"").toUpperCase()} needs ${(s0.res||[]).join("+")}`,
+          `Charter a 🚚 essentials route or build local ISRU; shortage fills pay +25% in Market. Festivals/aid cool the fallout.`,
+          { type: "goto", tab: "logi" });
+      }
+    }catch(e){}
+    try{
+      const av = militaryAvailability(game);
+      let hulls = 0;
+      try{ for (const f of Object.values((game.sec && game.sec.fleet) || {})) hulls += ((f && f.ready) || 0) + ((f && f.damaged) || 0); }catch(_){}
+      if (hulls > 0 && av.overall < 0.9)
+        push(av.overall < 0.6 ? "critical" : "warning", "risk", "🛡️", `Fleet availability ×${av.overall.toFixed(2)} — ${av.label}`,
+          `Worst factor rules; unavailable hulls give no full protection. Fuel/ammo/treasury + overhaul recover it.`,
+          { type: "goto", tab: "watch" });
+    }catch(e){}
+    try{
+      const com = commercialActivity(game);
+      if ((com.level || 0) > 0.5)
+        push("info", "opportunity", "💹", `Busy lanes ${(Math.round(com.level*100))}% — pirate interest rising`,
+          `Protected routes deter jackers; escort stance + route escorts keep commerce safe. Shortage contracts pay premiums.`,
+          { type: "goto", tab: "market" });
+    }catch(e){}
+    try{
+      const c = constructionEff(game);
+      if (c.mult < 0.9)
+        push("warning", "risk", "🏗️", `Shops slow construction ×${c.mult.toFixed(2)}`,
+          `Worn floors + low morale stall megaprojects and the Ark — service Factory → Reliability, then build on.`,
+          { type: "goto", tab: "factory" });
+    }catch(e){}
     // ——— recommended developments (slow-burn, high leverage) ———
     try{
       const gov = Object.entries(game.colonies || {}).filter(([, c]) => c && (c.stage || 0) >= 7 && !(c.gov && c.gov >= 1));
@@ -10937,9 +11298,293 @@ function readinessOfSafe(game){
 }
 
 
+// Terra Ascendant — Phase 8.17 economic interdependency helpers (pure, bounded)
+// Centralizes every cross-module modifier so tooltips/reports/advisor can
+// explain the SAME numbers the sim uses. No sim imports (data + raw state
+// only) to avoid cycles; sim modules import THIS. All effects bounded, no
+// compounding: combined industry 0.85–1.20, science 0.90–1.25, readiness
+// availability uses worst-factor (min), never product-of-penalties.
+
+function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+
+// ——— happiness → productivity (0.92–1.08, centered at 60) ———
+function moraleMult(s){
+  const h = (s && s.happiness != null) ? s.happiness : 60;
+  const m = 1 + clamp((h - 60) * 0.0016, -0.08, 0.08);
+  return { mult: m, happiness: Math.round(h),
+    label: `😊 morale ${Math.round(h)}% → ×${m.toFixed(3)} industry` };
+}
+// ——— education → Earth productivity (0.97–1.06) ———
+function eduProdMult(s){
+  const e = (s && s.education != null) ? s.education : 50;
+  const m = 1 + clamp((e - 60) * 0.001, -0.03, 0.06);
+  return { mult: m, education: Math.round(e),
+    label: `🎓 schooling ${Math.round(e)} → ×${m.toFixed(3)} output` };
+}
+// ——— education → science (0.95–1.15) ———
+function eduScienceMult(s){
+  const e = (s && s.education != null) ? s.education : 50;
+  const m = 1 + clamp((e - 60) * 0.003, -0.05, 0.15);
+  return { mult: m, education: Math.round(e),
+    label: `🎓 schooling ${Math.round(e)} → ×${m.toFixed(3)} research` };
+}
+
+// ——— discoveries + recovered tech → bounded efficiencies ———
+// Reads exped specimens/codex + sep caches + s.recoveredTech flags.
+// prod ≤ +8%, science ≤ +12%, fuel ≤ −10%, repair ≤ −25%, survey ≤ +6, trade ≤ +5%.
+function discoveryBonuses(s){
+  const spec = (s && s.exped && s.exped.specimens) || {};
+  const caches = (s && s.sep && s.sep.caches) || [];
+  const rec = (s && s.recoveredTech) || {};
+  const has = (id) => !!(spec[id] || rec[id]);
+  let prod = 0, sci = 0, survey = 0, trade = 0, fuelDisc = 0, repairDisc = 0;
+  const notes = [];
+  // generic depth: each distinct breakthrough/mineral find sharpens industry a little
+  let distinct = Object.keys(spec).length;
+  if (distinct > 0){ const b = Math.min(0.04, distinct * 0.004); prod += b; if (b > 0.0005) notes.push(`archive depth ${distinct} finds → +${Math.round(b*100)}% output`); }
+  // life / signal / object finds sharpen science
+  const sciIds = ["microbial_mats","plume_cells","living_regolith","narrowband","void_bloom","ancient_delta","subsurface_lake","brine_pockets"];
+  let nSci = sciIds.filter(has).length;
+  if (nSci > 0){ const b = Math.min(0.08, nSci * 0.015); sci += b; notes.push(`bioscience finds ×${nSci} → +${Math.round(b*100)}% RP`); }
+  if (has("self_healing_alloy")){ repairDisc += 0.20; notes.push("self-healing alloy → −20% repair costs"); }
+  if (has("half_torch") || has("helium_pocket")){ fuelDisc += 0.08; notes.push("torch/helium insight → −8% fleet fuel"); }
+  if (has("helium_pocket")){ prod += 0.02; notes.push("helium-3 handling → +2% output"); }
+  if (has("metallic_asteroid")){ prod += 0.02; notes.push("M-type assay → +2% metals"); }
+  if (has("quantum_ice")){ prod += 0.02; notes.push("quantum ice → +2% precision goods"); }
+  if (has("regolith_garden")){ prod += 0.02; notes.push("regolith farming → +2% agriculture"); }
+  if (has("magnetic_reefs")){ survey += 2; notes.push("magnetic charts → +2 survey"); }
+  if (has("derelict_probe") || has("voyager_prime")){ survey += 2; notes.push("recovered star probe → +2 survey"); }
+  if (has("monolith_shard") || has("eventide_fragment") || has("void_bloom")){ sci += 0.04; notes.push("anomalous physics → +4% RP"); }
+  // separatist recovered tech → manufacturing recipes (bounded, one per cache)
+  if (caches.includes("ghost_hull") || rec.ghost_hull){ survey += 1; notes.push("silent hull → +1 survey"); }
+  if (caches.includes("double_ledger") || rec.double_ledger){ trade += 0.03; notes.push("double ledger → +3% trade"); }
+  if (caches.includes("half_torch") || rec.half_torch){ fuelDisc += 0.02; notes.push("half-built torch → −2% fuel"); }
+  if (caches.includes("seed_archive") || rec.seed_archive){ prod += 0.02; notes.push("seed archive → +2% food/bio"); }
+  if (caches.includes("preserve_archive") || rec.preserve_archive){ sci += 0.02; notes.push("preserve archive → +2% RP"); }
+  if (caches.includes("lattice_vault") || rec.lattice_vault){ trade += 0.02; notes.push("lattice vault → +2% trade"); }
+  prod = Math.min(0.08, prod); sci = Math.min(0.12, sci);
+  survey = Math.min(6, survey); trade = Math.min(0.05, trade);
+  fuelDisc = Math.min(0.10, fuelDisc); repairDisc = Math.min(0.25, repairDisc);
+  return { prod: 1 + prod, sci: 1 + sci, survey, trade: 1 + trade, fuelDisc, repairDisc, notes };
+}
+
+// ——— military availability (worst-factor, never multiplied) ———
+// Returns per-factor 0.25–1.0 + overall = min (bounded, explainable).
+function militaryAvailability(s){
+  const R = (s && s.resources) || {};
+  const fuel = R.refined_fuel || 0, ammo = R.munitions || 0, cred = R.credits || 0;
+  const fuelF = fuel > 1 ? 1 : 0.25;
+  const ammoF = ammo > 1 ? 1 : 0.5;
+  const creditF = cred > 1 ? 1 : 0.6;
+  const happy = (s && s.happiness != null) ? s.happiness : 60;
+  const crewF = happy > 30 ? 1 : 0.85;
+  // condition: share of ready (non-damaged) warships
+  let ready = 0, total = 0;
+  try{
+    const fl = (s && s.sec && s.sec.fleet) || {};
+    for (const f of Object.values(fl)){ ready += (f.ready || 0); total += (f.ready || 0) + (f.damaged || 0); }
+  }catch(e){}
+  const condF = total <= 0 ? 1 : clamp(0.6 + 0.4 * (ready / total), 0.6, 1);
+  // supplied local defence: brownouts / dry stocks halve sensors
+  let localF = 1;
+  try{
+    const dryE = (R.energy || 0) <= 0.5, dryS = (fuel <= 0.5 || ammo <= 0.5);
+    if (dryE || dryS) localF = 0.85;
+  }catch(e){}
+  const overall = Math.min(fuelF, ammoF, creditF, crewF, condF, localF);
+  const reasons = [];
+  if (fuelF < 1) reasons.push("fuel dry — fleet grounded");
+  if (ammoF < 1) reasons.push("munitions dry — half screen");
+  if (creditF < 1) reasons.push("treasury empty — upkeep unpaid");
+  if (crewF < 1) reasons.push("low morale — crews short");
+  if (condF < 1) reasons.push(`${Math.round(ready)}/${Math.round(total)} hulls ready`);
+  if (localF < 1) reasons.push("local defences unsupplied");
+  return { fuelF, ammoF, creditF, crewF, condF, localF, overall,
+    ready, total, grounded: overall < 0.9 || fuelF < 1 || ammoF < 1,
+    label: reasons.length ? reasons.join(" · ") : "fully supplied",
+    factors: [
+      { label: "fuel", v: fuelF }, { label: "munitions", v: ammoF },
+      { label: "funding", v: creditF }, { label: "crews", v: crewF },
+      { label: "condition", v: condF }, { label: "local supply", v: localF },
+    ] };
+}
+
+// ——— colony shortages (supply coverage < 0.85 or depot-critical) ———
+function colonyShortages(s){
+  const out = [];
+  try{
+    for (const [bid, col] of Object.entries((s && s.colonies) || {})){
+      if (!col || (col.stage || 0) < 2) continue;
+      const cov = (col.supplyCov != null) ? col.supplyCov
+        : Math.min((col.food ?? 60), (col.water ?? 60), (col.oxygen ?? 60)) / 100;
+      if (cov < 0.85){
+        const need = [];
+        if ((col.food ?? 60) < 60) need.push("food");
+        if ((col.water ?? 60) < 60) need.push("water");
+        if ((col.oxygen ?? 60) < 60) need.push("oxygen");
+        if (!need.length) need.push("food", "water", "oxygen");
+        // keep it tight: top 2 needs per colony to avoid busywork
+        out.push({ body: bid, cov: Math.round(cov * 100) / 100, res: need.slice(0, 2),
+          pop: Math.round(col.pop || 0), stage: col.stage || 0 });
+      } else if ((col.stocks && ((col.stocks.refined_fuel || 0) < 5 || (col.stocks.life_support || 0) < 1)) && (col.pop || 0) > 0){
+        const res = [];
+        if ((col.stocks.refined_fuel || 0) < 5) res.push("refined_fuel");
+        if ((col.stocks.life_support || 0) < 1) res.push("life_support");
+        out.push({ body: bid, cov: Math.round(cov * 100) / 100, res, pop: Math.round(col.pop || 0), stage: col.stage || 0, depotLow: true });
+      }
+    }
+  }catch(e){}
+  return out.slice(0, 6);
+}
+
+// ——— commercial activity 0..1 (trade + contracts + deals) ———
+function commercialActivity(s){
+  let vol = 0;
+  try{
+    const sold = (s && s.soldRate) || {};
+    for (const v of Object.values(sold)) vol += Math.max(0, v || 0);
+    const deals = Object.keys((s && s.econ && s.econ.deals) || {}).length;
+    const contracts = (((s.econ && s.econ.contracts && s.econ.contracts.daily) || []).length
+      + ((s.econ && s.econ.contracts && s.econ.contracts.weekly) || []).length);
+    const lvl = clamp(vol / 8 + deals / 6 + contracts / 12, 0, 1);
+    return { level: Math.round(lvl * 100) / 100, perSec: vol, deals, contracts };
+  }catch(e){ return { level: 0, perSec: 0, deals: 0, contracts: 0 }; }
+}
+
+// ——— tourism: real routes + station + happiness + security (0.7–1.4) ———
+function tourismMult(s, bodyId, escortedIds){
+  const factors = [];
+  let m = 1;
+  // reachable? a live route to the body lifts visitors; no route drags
+  let routes = 0, escorted = 0;
+  try{
+    const esc = escortedIds instanceof Set ? escortedIds : Array.isArray(escortedIds) ? new Set(escortedIds) : null;
+    for (const r of ((s && s.logi && s.logi.routes) || [])){
+      if (r.dest === bodyId || r.origin === bodyId){
+        routes++;
+        if (r.escorted || r.escortUid || (esc && r.id != null && esc.has(r.id))) escorted++;
+      }
+    }
+  }catch(e){}
+  if (routes > 0){ m *= 1.15; factors.push(`${routes} route${routes === 1 ? "" : "s"} → +15% visitors`); }
+  else { m *= 0.8; factors.push("no freighter route → −20% visitors"); }
+  const happy = (s && s.happiness != null) ? s.happiness : 60;
+  if (happy >= 70){ m *= 1.05; factors.push("high morale → +5%"); }
+  else if (happy < 45){ m *= 0.9; factors.push("low morale → −10%"); }
+  // orbital assets: station + sats carry sightseers
+  const sats = (s && s.sats) || 0;
+  if (sats >= 5){ m *= 1.05; factors.push("orbital traffic → +5%"); }
+  // threat climate: heavy breaches scare visitors, bounded
+  const breaches = (s && s.sec && s.sec.stats && s.sec.stats.breaches) || 0;
+  if (breaches >= 5){ m *= 0.9; factors.push("recent breaches → −10%"); }
+  m = clamp(m, 0.7, 1.4);
+  return { mult: m, routes, escorted, factors };
+}
+
+// ——— megaproject local factor 0.6–1.0 (needs local industry/colony/ships) ———
+function megaLocalFactor(s, projectId){
+  const b = (s && s.buildings) || {};
+  const cols = (s && s.colonies) || {};
+  const stage = (id) => (cols[id] && cols[id].stage) || 0;
+  const pop = (id) => (cols[id] && cols[id].pop) || 0;
+  let f = 1, why = "local assets ready";
+  const yards = (b.construction_yard || 0) + (b.orbital_yard || 0) * 2;
+  switch (projectId){
+    case "shipyard":
+      f = yards >= 3 ? 1 : yards >= 1 ? 0.85 : 0.6; why = yards >= 1 ? `${yards} yard(s) on the ground` : "no construction yards — build some";
+      break;
+    case "mass_driver":
+      f = stage("moon") >= 4 ? 1 : stage("moon") >= 2 ? 0.8 : 0.6; why = `Moon stage ${stage("moon")} (needs base+)`;
+      break;
+    case "elevator":
+      f = ((b.trade_port || 0) + (b.logistics_hub || 0)) >= 2 ? 1 : ((b.trade_port || 0) + (b.logistics_hub || 0)) >= 1 ? 0.85 : 0.65;
+      why = "ports/hubs feed the ribbon";
+      break;
+    case "habitats":
+      f = (b.housing_district || 0) >= 2 ? 1 : (b.housing_district || 0) >= 1 ? 0.85 : 0.65; why = "housing districts anchor suburbs";
+      break;
+    case "fuel_depots":
+      f = (cols.titan && (cols.titan.stage || 0) >= 4) || (cols.belt && (cols.belt.stage || 0) >= 4) ? 1 : 0.75; why = "needs a Belt/Titan foothold";
+      break;
+    case "aegis": {
+      let gar = 0; try{ for (const c of Object.values(cols)) gar += (((c.dist || {}).mil) || 0); }catch(e){}
+      f = gar >= 3 ? 1 : gar >= 1 ? 0.85 : 0.7; why = gar >= 1 ? `${gar} garrison district(s)` : "no garrisons — military districts help";
+      break; }
+    case "solar":
+      f = stage("mercury") >= 2 ? 1 : 0.7; why = `Mercury stage ${stage("mercury")} (needs a foothold)`;
+      break;
+    case "argus":
+      f = ((b.research_lab || 0) + (b.orbital_lab || 0)) >= 3 ? 1 : ((b.research_lab || 0)) >= 1 ? 0.85 : 0.65; why = "labs sharpen the array";
+      break;
+    case "ring":
+      f = yards >= 4 && pop("moon") > 100 ? 1 : yards >= 2 ? 0.8 : 0.6; why = "flagship needs yards + lunar town";
+      break;
+    case "dyson":
+      f = (s && s.energySat >= 0.9) ? 1 : (s && s.energySat >= 0.7) ? 0.85 : 0.65; why = `grid at ${Math.round(((s && s.energySat) || 0) * 100)}%`;
+      break;
+    default:
+      f = 1; why = "local assets ready";
+  }
+  return { factor: clamp(f, 0.6, 1), why };
+}
+
+// ——— industrial capacity → construction/repair (0.6–1.2) ———
+// Uses existing production health: industry maintenance cond + morale + discovery.
+function constructionEff(s){
+  let m = 1; const parts = [];
+  try{
+    const cond = (s && s.maint && s.maint.groups && s.maint.groups.industry && s.maint.groups.industry.cond) ?? 100;
+    const maintF = 0.65 + 0.35 * (cond / 100);
+    m *= maintF; parts.push(`shop condition ${Math.round(cond)}% → ×${maintF.toFixed(2)}`);
+  }catch(e){}
+  try{ const mo = moraleMult(s); m *= mo.mult; parts.push(mo.label); }catch(e){}
+  try{ const d = discoveryBonuses(s); m *= d.prod; if (d.prod > 1.001) parts.push(`recovered methods → ×${d.prod.toFixed(3)}`); }catch(e){}
+  m = clamp(m, 0.6, 1.2);
+  return { mult: m, factors: parts };
+}
+
+// Combined industry report for tooltips (single source of truth).
+function industryReport(s){
+  const mo = moraleMult(s), ed = eduProdMult(s), es = eduScienceMult(s), d = discoveryBonuses(s);
+  let maintF = 1, cond = 100;
+  try{ cond = (s.maint && s.maint.groups && s.maint.groups.industry && s.maint.groups.industry.cond) ?? 100; maintF = 0.65 + 0.35 * (cond / 100); }catch(e){}
+  const prod = clamp(mo.mult * ed.mult * d.prod * maintF, 0.85, 1.20);
+  const sci = clamp(es.mult * d.sci, 0.90, 1.25);
+  return { prod, sci, morale: mo, eduProd: ed, eduSci: es, disc: d, maintF, maintCond: Math.round(cond) };
+}
+
+
 // Terra Ascendant — core simulation engine (tick, pop model, saves, offline)
 // Deep-industry + Living Earth: facility levels, trade, civic stats,
 // regions, environment, economy breakdown, world developments.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 const SAVE_KEY = "terra_ascendant_save_v1";
 const GAME_HOURS_PER_SEC = 2; // 1 real sec = 2 game hours at 1x
@@ -11026,6 +11671,8 @@ function newGame(){
     colonies:freshAllColonies(),
     marsCity:false,
     cityFlags:{},
+    // ——— Phase 8.17 interdependency: recovered manufacturing methods (bounded) ———
+    recoveredTech:{},
     rates:{}, soldRate:{}, bottle:{}, objectivesDone:[], log:[], launches:0, sats:0,
     settings:{speed:1}, _defs:BDEF, _housingCap:8400000000,
     stats:{earned:0, built:0}, muted:false,
@@ -11260,6 +11907,17 @@ function tick(s, dt){
   // --- orbital bonus ---
   const satBonus = 1 + Math.min(0.25, (R.satellite_data||0)/400);
 
+  // --- Phase 8.17 interdependency: happiness + education + recovered methods (bounded) ---
+  // prodFactor 0.85–1.15 on all output, science gets sciFactor 0.90–1.25 instead.
+  // Single source of truth lives in interdependence.js (tooltips read the same).
+  let prodFactor = 1, sciFactor = 1;
+  try{
+    const mo = moraleMult(s), ed = eduProdMult(s), es = eduScienceMult(s), dd = discoveryBonuses(s);
+    prodFactor = Math.max(0.85, Math.min(1.15, mo.mult * ed.mult * dd.prod));
+    sciFactor = Math.max(0.90, Math.min(1.25, es.mult * dd.sci));
+    s._indEff = { prod: prodFactor, sci: sciFactor, morale: mo.mult, eduProd: ed.mult, eduSci: es.mult, discProd: dd.prod, discSci: dd.sci };
+  }catch(e){ s._indEff = { prod: 1, sci: 1 }; }
+
   // --- per-building production ---
   const inRate={}, outRate={};
   s.bottle = {};
@@ -11267,7 +11925,9 @@ function tick(s, dt){
     const d=BDEF[id]; if(!d) continue;
     if (s.paused[id]){ s.bottle[id]={paused:true, eff:0, limiting:null}; continue; }
     const th=thrpt(s,id);
-    const m=multFor(s,id)*energyEff*(d.sector==="Science"?satBonus:1)*maintProdEff(s,id);
+    const sectorSci = d.sector==="Science";
+    const indF = sectorSci ? sciFactor : prodFactor;
+    const m=multFor(s,id)*energyEff*(sectorSci?satBonus:1)*maintProdEff(s,id)*indF;
     let scale=1, limiting=null;
     if (d.inputs) for (const [k,v] of Object.entries(d.inputs)){
       const need=v*c*th*m*dt; if (need<=0) continue;
@@ -11301,7 +11961,7 @@ function tick(s, dt){
   // station trickles: labs beam down research, factory nodes print spacecraft parts
   const stationLab=((s.station&&s.station.lab)||0);
   if (stationLab>0 && energyEff>0.3){
-    const lg=stationLab*0.5*energyEff*maintOrbitalEff(s)*dt;
+    const lg=stationLab*0.5*energyEff*maintOrbitalEff(s)*(s._indEff?s._indEff.sci:1)*dt;
     R.science=Math.min(RESOURCE_MAP.science.cap,(R.science||0)+lg);
     outRate.science=(outRate.science||0)+lg/dt;
     T.made.science=(T.made.science||0)+lg;
@@ -11759,6 +12419,14 @@ function resolveChoice(s){
   if (!canAfford(s,cost)) return {ok:false, cost};
   for (const [k,v] of Object.entries(cost)) s.resources[k]=(s.resources[k]||0)-v;
   if (p.relief&&p.relief.happiness) s.happiness=Math.max(5,Math.min(98,s.happiness+p.relief.happiness));
+  // Phase 8.17: humanitarian relief strengthens regional prosperity + commercial standing.
+  // Bounded: +0.6 dev in the neediest region, +1 reputation — recovery, not windfall.
+  try{
+    let worst=null, wv=1e9;
+    for (const [k,v] of Object.entries(s.regionDev||{})){ if (v<wv){wv=v; worst=k;} }
+    if (worst) s.regionDev[worst]=Math.min(100,(s.regionDev[worst]||50)+0.6);
+    if (s.econ) s.econ.rep=Math.min(100,(s.econ.rep||0)+1);
+  }catch(e){}
   pushLog(s, `🤝 Community relief funded (${p.choiceId}): humanity pulls together.`);
   delete s.events.pendingChoice;
   return {ok:true};
@@ -12041,7 +12709,10 @@ function tickColonies(s, dt){
     }
     col.pop=Math.max(0,Math.min(cap+(col.stage>=7?col.pop*0.05:0), col.pop));
     // science + exports flow home (per-body multipliers)
-    const sciTrickle=col.pop*0.002*(1+col.stage*0.2)*(b.sciMul||1)*dt;
+    // Phase 8.17: colonial science rides Earth schooling + recovered methods (bounded).
+    let colSciF = 1;
+    try{ const es = eduScienceMult(s), dd = discoveryBonuses(s); colSciF = Math.max(0.90, Math.min(1.25, es.mult * dd.sci)); }catch(e){}
+    const sciTrickle=col.pop*0.002*(1+col.stage*0.2)*(b.sciMul||1)*dt*colSciF;
     if (sciTrickle>0){
       s.resources.science=Math.min(RESOURCE_MAP.science.cap,(s.resources.science||0)+sciTrickle);
       if (s.totals&&s.totals.made) s.totals.made.science=(s.totals.made.science||0)+sciTrickle;
@@ -12049,13 +12720,27 @@ function tickColonies(s, dt){
     if (mstat){
       // metropolitan output channels: research parks, mines, fabs, visitor domes
       if (mstat.labS>0){
-        const ls=mstat.labS*dt+(mstat.education>0?(col.pop*0.0002*(mstat.education/60))*dt:0);
+        const ls=(mstat.labS*dt+(mstat.education>0?(col.pop*0.0002*(mstat.education/60))*dt:0))*colSciF;
         s.resources.science=Math.min(RESOURCE_MAP.science.cap,(s.resources.science||0)+ls);
         if (s.totals&&s.totals.made) s.totals.made.science=(s.totals.made.science||0)+ls;
       }
       const ind=(mstat.mineX+mstat.mfgX)*dt;
       if (ind>0){ s.resources.credits=Math.min(RESOURCE_MAP.credits.cap,(s.resources.credits||0)+ind); s.stats.earned+=ind; }
-      if (mstat.tour>0){ s.resources.credits=Math.min(RESOURCE_MAP.credits.cap,(s.resources.credits||0)+mstat.tour*dt); s.stats.earned+=mstat.tour*dt; }
+      // Phase 8.17: visitor income needs real transport + orbital traffic + morale.
+      // No route → −20%; morale/breaches bound it 0.7–1.4. Stored for tooltips.
+      if (mstat.tour>0){
+        let tourF = 1;
+        try{
+          let esc = null;
+          try{
+            esc = new Set();
+            for (const r of (s.logi && s.logi.routes) || []){ try{ if (routeEscortUid(s, r.id)) esc.add(r.id); }catch(_){} }
+          }catch(_){ esc = null; }
+          const tm = tourismMult(s, body, esc); tourF = tm.mult; col._tourF = tm;
+        }catch(e){}
+        const tg = mstat.tour*tourF*dt;
+        s.resources.credits=Math.min(RESOURCE_MAP.credits.cap,(s.resources.credits||0)+tg); s.stats.earned+=tg;
+      }
     }
     if (col.stage>=5 && (col.fact||0)>0){
       const exp=(b.exportRate!=null?b.exportRate:0.5)*(col.fact||0)*dt;
@@ -12169,7 +12854,8 @@ function save(s){
   try{ s.savedAt=Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(serialize(s))); }catch(e){}
 }
 function serialize(s){
-  const { _defs,_housingCap,rates,madeRate,usedRate,soldRate,wastedRate,transRate,netRate,milRate,bottle,energyProd,energyCons,energySat,foodSat,waterSat,workforce,jobs,employment,housingCap,_earthFlow,_secUsed,_instEscalate,...rest } = s;
+  const { _defs,_housingCap,rates,madeRate,usedRate,soldRate,wastedRate,transRate,netRate,milRate,bottle,energyProd,energyCons,energySat,foodSat,waterSat,workforce,jobs,employment,housingCap,_earthFlow,_secUsed,_instEscalate,_indEff,_fleetAvail,_fleetRawWarships,_shortDemands,...rest } = s;
+  try{ for (const c of Object.values(rest.colonies || {})){ if (c && c._tourF) delete c._tourF; } }catch(_){}
   return rest;
 }
 function load(){
@@ -12253,6 +12939,9 @@ function load(){
     try{ ensureMega(g); }catch(e){ g.mega={ projects:{}, stats:{ started:0, stages:0, complete:0, contributed:{} }, seq:0 }; }
     // Late Solar System frontier backfill (pre-v16 saves: untouched dark)
     try{ ensureFrontier(g); }catch(e){ g.frontier=null; }
+    // Phase 8.17 interdependency backfill (recovered methods: empty set, no windfall)
+    if (!g.recoveredTech) g.recoveredTech = {};
+    try{ delete g._indEff; delete g._fleetAvail; delete g._fleetRawWarships; delete g._shortDemands; for (const c of Object.values(g.colonies || {})){ if (c && c._tourF) delete c._tourF; } }catch(_){}
     // Daily operations backfill (pre-v15 saves: fresh boards, keep a briefing baseline)
     try{ ensureDaily(g); rollDaily(g, Date.now()); if(!g.daily.snap) g.daily.snap=snapshotState(g); }catch(e){}
     // v16 briefing preference (frontier section on by default)
@@ -12355,6 +13044,8 @@ function importSave(json){
   try{ ensureShips(g); }catch(e){ g.ships={ hulls:[], inv:{}, stats:{ built:0, expeditions:0, battles:0, repairs:0 }, seq:0 }; }
   try{ ensureMega(g); }catch(e){ g.mega={ projects:{}, stats:{ started:0, stages:0, complete:0, contributed:{} }, seq:0 }; }
   try{ ensureFrontier(g); }catch(e){ g.frontier=null; }
+  if (!g.recoveredTech) g.recoveredTech = {};
+  try{ delete g._indEff; delete g._fleetAvail; delete g._fleetRawWarships; delete g._shortDemands; for (const c of Object.values(g.colonies || {})){ if (c && c._tourF) delete c._tourF; } }catch(_){}
   try{ ensureDaily(g); rollDaily(g, Date.now()); if(!g.daily.snap) g.daily.snap=snapshotState(g); }catch(e){}
   try{ if(g.daily && g.daily.prefs && g.daily.prefs.briefFrontier == null) g.daily.prefs.briefFrontier = true; }catch(e){}
   g.version=14;
@@ -12629,6 +13320,8 @@ function createEarth(canvas){
 // Self-terminating: the rAF loop exits when the canvas leaves the DOM
 // (the Space panel rebuilds often), and rotation persists across rebuilds
 // via window.__worldRot so re-renders don't visibly stutter.
+
+
 
 const ROT = (window.__worldRot = window.__worldRot || {});
 
@@ -13118,6 +13811,49 @@ function createSystemMap(canvas, game, onSelect){
 
 // Terra Ascendant — UI layer (mission-control theme, right icon rail)
 // Living Earth: civic stats, regions, developments, economy breakdown.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // resource -> buildings that produce it (for bottleneck suggestions)
 const PRODUCERS = {};
 for (const b of BUILDINGS) for (const k of Object.keys(b.outputs||{})) { (PRODUCERS[k]=PRODUCERS[k]||[]).push(b); }
@@ -13141,15 +13877,15 @@ function createUI(game, earthState, actions){
   let tab="command", sectorFilter="All", earthMode=0, worldSel="moon", planShip="spacecraft", planN=1, hideLocked=false;
   // Expedition planner selection (local UI state only — the sim owns outcomes).
   let expType="geo", expDest="moon", expShip="pathfinder", expCrew=[], expedFilter="all";
+  // Main-menu section state (local only — Codex + Update log live inside System).
+  let menuSection=null, menuCodexCat=null, codexCat="res";
   // Logistics route planner drafts (local only — charter commits to the sim).
   let logiOrigin="earth", logiDest="moon", logiCls="dart";
   // Spacecraft programme view state (local only — the fleet lives in game.ships).
   let shipView="fleet", shipGen="all", shipCls="all", shipSel=null;
   // Megastructure view state (local only — construction lives in game.mega).
   let megaSite="all";
-  // Content Codex view state (local only — categories switch the dedicated Codex tab).
-  let codexCat="res";
-  // Codex + Update log each have their own rail tab — not dumped inside System.
+  // Codex + Update log live inside the System main menu — not as separate rail tabs.
   // Frontier view state (local only — outposts/probes/vessel live in game.frontier).
   let probeTarget="proxima";
 
@@ -13158,7 +13894,7 @@ function createUI(game, earthState, actions){
   // Command → Build → Tech → Factory → City → Shipyard → Space → Expeditions.
   // New content plugs in here: one {id, icon, name} + one render branch
   // below. Icons stay docked; tabs never move, so muscle memory survives.
-  // Codex + Updates are reference pages with their own tabs (never embedded in System).
+  // Codex + Updates are sections inside System (the main menu), never rail tabs.
   const TABS = [
     {id:"command", icon:"🏠", name:"Command"},
     {id:"ops", icon:"📅", name:"Daily"},
@@ -13175,11 +13911,9 @@ function createUI(game, earthState, actions){
     {id:"exped", icon:"🔭", name:"Expeditions"},
     {id:"watch", icon:"🛡️", name:"Overwatch"},
     {id:"guide", icon:"📖", name:"Guide"},
-    {id:"codex", icon:"🗂️", name:"Codex"},
     {id:"log", icon:"📜", name:"Log"},
-    {id:"updates", icon:"🛠️", name:"Updates"},
-    {id:"system", icon:"⚙️", name:"System"},
   ];
+  // Note: the Menu lives in the header (always visible), not in the rail.
   rail.innerHTML = TABS.map(t=>`<button class="rail-btn${t.id===tab?" active":""}" data-tab="${t.id}" title="${t.name}"><span class="rb-ic">${t.icon}</span><span class="rb-tx">${t.name}</span><span class="rb-dot" id="dot-${t.id}"></span></button>`).join("");
   rail.addEventListener("click", e=>{
     const b=e.target.closest("[data-tab]"); if(!b) return;
@@ -13198,6 +13932,17 @@ function createUI(game, earthState, actions){
     game.settings.speed=parseFloat(b.dataset.speed);
     document.querySelectorAll("[data-speed]").forEach(x=>x.classList.toggle("active", parseFloat(x.dataset.speed)===game.settings.speed));
   }));
+  // Main Menu lives in the header (always visible, next to the speed controls).
+  function openMenu(section){
+    tab="system";
+    menuSection=section||null;
+    rail.querySelectorAll(".rail-btn").forEach(x=>x.classList.toggle("active", false));
+    renderPanel();
+    const mb=el("menuBtn"); if(mb) mb.classList.add("active");
+    try{ document.querySelector("#panel").scrollIntoView({block:"start", behavior:"smooth"}); }catch(_){}
+  }
+  const menuBtn=el("menuBtn");
+  if(menuBtn) menuBtn.addEventListener("click", ()=>openMenu(null));
 
   function toast(msg, kind=""){
     const c=el("toasts"); const d=document.createElement("div");
@@ -13233,9 +13978,9 @@ function createUI(game, earthState, actions){
     const sf=e.target.closest("[data-sector]");
     if(sf){ sectorFilter=sf.dataset.sector; renderPanel(); return; }
     const cc=e.target.closest("[data-codex-cat]");
-    if(cc){ codexCat=cc.dataset.codexCat; renderPanel(); if(tab==="codex"){ const bd=document.querySelector("#panel .codex-body"); if(bd) try{bd.scrollIntoView({behavior:"smooth",block:"start"});}catch(_){} } return; }
+    if(cc){ codexCat=cc.dataset.codexCat; menuSection="codex"; renderPanel(); return; }
     const cj=e.target.closest("[data-codex-jump]");
-    if(cj){ tab="codex"; rail.querySelectorAll(".rail-btn").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab)); renderPanel(); return; }
+    if(cj){ tab="system"; menuSection="codex"; if(cj.dataset.codexCat) codexCat=cj.dataset.codexCat; rail.querySelectorAll(".rail-btn").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab)); renderPanel(); const bd=document.querySelector("#menuCodex"); if(bd) try{bd.scrollIntoView({behavior:"smooth",block:"start"});}catch(_){} return; }
     const mov=e.target.closest("[data-maint-overhaul]");
     if(mov){ actions.maintOverhaul(mov.dataset.maintOverhaul); renderAll(true); return; }
     const mev=e.target.closest("[data-maint-emergency]");
@@ -13249,7 +13994,7 @@ function createUI(game, earthState, actions){
     const mau=e.target.closest("[data-maint-auto]");
     if(mau){ actions.maintAuto(); renderAll(true); return; }
     const cg=e.target.closest("[data-codex-goto]");
-    if(cg){ if(cg.dataset.codexCat) codexCat=cg.dataset.codexCat; tab="codex"; rail.querySelectorAll(".rail-btn").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab)); renderPanel(); const cp=document.querySelector("#panel .codex-body"); if(cp) try{cp.scrollIntoView({behavior:"smooth",block:"start"});}catch(_){} return; }
+    if(cg){ if(cg.dataset.codexCat) codexCat=cg.dataset.codexCat; tab="system"; menuSection="codex"; rail.querySelectorAll(".rail-btn").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab)); renderPanel(); const cp=document.querySelector("#menuCodex"); if(cp) try{cp.scrollIntoView({behavior:"smooth",block:"start"});}catch(_){} return; }
     const em=e.target.closest("[data-emode2]");
     if(em){ earthMode=parseInt(em.dataset.emode2,10); earthState.mode=earthMode; renderPanel(); return; }
     const fly=e.target.closest("[data-mission]");
@@ -13270,7 +14015,21 @@ function createUI(game, earthState, actions){
     const ess=e.target.closest("[data-essentials]");
     if(ess){ protectEssentials(); renderAll(true); return; }
     const go=e.target.closest("[data-goto]");
-    if(go){ tab=go.dataset.goto; if(go.dataset.sector) sectorFilter=go.dataset.sector; rail.querySelectorAll(".rail-btn").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab)); renderPanel(); return; }
+    if(go){
+      let dest=go.dataset.goto;
+      // Legacy tabs folded into the main menu: codex/updates now open System sections.
+      if(dest==="codex"){ tab="system"; menuSection="codex"; if(go.dataset.codexCat||go.dataset.cat) codexCat=go.dataset.codexCat||go.dataset.cat; }
+      else if(dest==="updates"){ tab="system"; menuSection="updates"; }
+      else { tab=dest; if(dest!=="system") menuSection=null; }
+      if(go.dataset.sector) sectorFilter=go.dataset.sector;
+      if(go.dataset.menu) menuSection=go.dataset.menu;
+      rail.querySelectorAll(".rail-btn").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab)); renderPanel();
+      const anchor=go.dataset.menu||((dest==="codex")?"codex":(dest==="updates")?"updates":null);
+      if(anchor){ const anc=document.getElementById(anchor==="codex"?"menuCodex":anchor==="updates"?"menuUpdates":null); if(anc) try{anc.scrollIntoView({behavior:"smooth",block:"start"});}catch(_){} }
+      return;
+    }
+    const mnu=e.target.closest("[data-menu]");
+    if(mnu){ menuSection=mnu.dataset.menu||null; if(mnu.dataset.codexCat) codexCat=mnu.dataset.codexCat; renderPanel(); const anc=document.getElementById(mnu.dataset.menu==="codex"?"menuCodex":mnu.dataset.menu==="updates"?"menuUpdates":null); if(anc) try{anc.scrollIntoView({behavior:"smooth",block:"start"});}catch(_){} return; }
     const foc=e.target.closest("[data-focus]");
     if(foc){ const b=BDEF[foc.dataset.focus]; sectorFilter=b?b.sector:"All"; tab="build"; rail.querySelectorAll(".rail-btn").forEach(x=>x.classList.toggle("active",x.dataset.tab===tab)); toast(b?`Build more ${b.icon} ${b.name} — highlighted sector`:"Producer not found"); renderPanel(); return; }
     const shp=e.target.closest("[data-ship]");
@@ -13331,6 +14090,8 @@ function createUI(game, earthState, actions){
     if(sin2){ actions.sepInv(sin2.dataset.sepInv); renderAll(true); return; }
    const scr=e.target.closest("[data-sep-crack]");
    if(scr){ actions.sepCrack(scr.dataset.sepCrack); renderAll(true); return; }
+    const sfest=e.target.closest("[data-sep-fest]");
+    if(sfest){ actions.sepFest(sfest.dataset.sepFest); renderAll(true); return; }
     // ——— localized installation security (v19: click-based levers, exclusive postings) ———
     const ib=e.target.closest("[data-inst-build]");
     if(ib){ const [site,ms]=String(ib.dataset.instBuild||"").split("|"); if(site&&ms) actions.instBuild(site,ms); renderAll(true); return; }
@@ -13532,12 +14293,15 @@ function createUI(game, earthState, actions){
     }
     if(e.target.dataset.pref!=null){ actions.prefSet({[e.target.dataset.pref]:e.target.checked}); renderPanel(); }
     if(e.target.dataset.probeTarget){ probeTarget=e.target.value; renderPanel(); }
+    if(e.target.dataset.shipName){ const uid=e.target.dataset.shipName; actions.shipRename(uid, e.target.value); renderAll(true); }
   });
   function protectEssentials(){
-    for (const [k,v] of [["food",800],["water",800],["steel",300],["refined_fuel",100]]) {
-      if(game.trade[k]) game.trade[k].reserve=v;
+    // Strategic reserves: hold floors on the goods that kill (life-support,
+    // fuel, ammo) plus the staples that feed construction.
+    for (const [k,v] of [["food",800],["water",800],["oxygen",40],["steel",300],["refined_fuel",120],["life_support",4],["munitions",30]]) {
+      if(game.trade[k]) game.trade[k].reserve=Math.max(game.trade[k].reserve||0, v);
     }
-    toast("🛡️ Essentials protected: food/water reserves raised","good");
+    toast("🛡️ Strategic reserves stocked: food/water/oxygen/fuel/ammo floors raised — sales hold above them","good");
     actions.save();
   }
 
@@ -13918,7 +14682,7 @@ function createUI(game, earthState, actions){
 
   function tradeTableHtml(){
     const list=RESOURCES.filter(r=>r.price);
-    return `<div class="btn-row">${Object.entries(TRADE_PRESETS).map(([k,p])=>`<button class="btn sm ghost" data-preset="${k}" title="${p.desc}">${p.name} ${p.pct}%</button>`).join("")}<button class="btn sm ghost" data-essentials title="Raise food/water/steel/fuel reserves">🛡️ Protect essentials</button></div>
+    return `<div class="btn-row">${Object.entries(TRADE_PRESETS).map(([k,p])=>`<button class="btn sm ghost" data-preset="${k}" title="${p.desc}">${p.name} ${p.pct}%</button>`).join("")}<button class="btn sm ghost" data-essentials title="Stock strategic reserves: hold floors on food/water/oxygen/fuel/ammo so sales never drain survival stocks">🛡️ Strategic reserves</button></div>
     <div class="tbl-wrap"><table class="stat-table trade"><thead><tr><th>Resource</th><th>Market price</th><th>Sell % of output</th><th>Reserve (min stock)</th><th>Income/s</th></tr></thead><tbody>
     ${list.map(r=>{
       const pol=(game.trade||{})[r.id]||{pct:0,reserve:0};
@@ -14055,6 +14819,12 @@ function createUI(game, earthState, actions){
     <h3>📊 Commodity prices — live market vs base</h3>
     <div class="tbl-wrap"><table class="stat-table"><thead><tr><th>Commodity</th><th>Base</th><th>Market</th><th>Demand</th><th>Top buyer</th></tr></thead><tbody>${priceRows}</tbody></table></div>
     <div class="muted">Shortages (low stock + real usage) push prices up to +40%; gluts drag them down; corporate demand adds +10% per level; slow market waves roll underneath. Your reputation smooths every sale up to +10%.</div>
+    ${(()=>{ try{
+      const shorts = colonyShortages(g); const com = commercialActivity(g);
+      const dd = discoveryBonuses(g);
+      const shortTxt = shorts.length ? shorts.map(s2=>`${(BODY_MAP[s2.body]||{name:s2.body}).name||s2.body}: ${(s2.res||[]).map(r=>((RESOURCE_MAP[r]||{}).icon||r)).join("+")} (pop ${s2.pop})`).join(" · ") : "no colony shortages — depots covered";
+      return `<div class="muted">🏷️ Live shortage demand: ${shortTxt}. Shortage fills pay <b>+25% credits +1 rep</b> (⚠ badge on contracts). Commercial activity ${(Math.round((com.level||0)*100))}% lifts pirate pressure on busy lanes — escort convoys to deter. ${dd.trade>1?`Recovered ledgers: trade ×${dd.trade.toFixed(3)}.`:""}</div>`;
+    }catch(_){ return ""; } })()}
     <h3>🏛️ Economic development policies${!canPolicy?' <span class="lock">🔒 Galactic Futures</span>':""}</h3>
     <div class="muted">Doctrines with upkeep and side effects — stack freely.</div>
     <div class="cards">${polCards}</div>`;
@@ -14506,6 +15276,16 @@ function createUI(game, earthState, actions){
         const pr=probOf(game,inst), rt=ratingOf(game,inst); const dd=siteState(game,inst.id);
         return `<div class="ok-line">🏭 Local security: rating <b>${rt.value}</b> · hostile <b>${pr.pct}% per ${PROB_WINDOW_LABEL}</b> · guards ${dd.guards||0}/${MAX_GUARDS_PER_SITE} · screen ${Math.round(hostilePowerOf(game,inst))} <button class="btn sm ghost" data-goto="watch">🛡️ Manage in Overwatch →</button></div>`;
       }catch(_){ return ""; } })()}
+      ${(()=>{ try{
+        if((col.stage||0)<2) return "";
+        const h2 = col.happiness ?? 60;
+        const mo = 1 + Math.max(-0.08, Math.min(0.08, (h2 - 60) * 0.0016));
+        const es = eduScienceMult(game), dd2 = discoveryBonuses(game);
+        const sciF = Math.max(0.90, Math.min(1.25, es.mult * dd2.sci));
+        const tf = col._tourF ? ` · visitors ×${col._tourF.mult.toFixed(2)}` : "";
+        const festReady = (col._festCd || -99) <= (game.year || 2026);
+        return `<div class="muted">😊 Local morale ×${mo.toFixed(3)} industry (bounded 0.85–1.15) · 🔬 colonial science ×${sciF.toFixed(3)}${tf}. Recovery: aid cools unrest, festivals lift +4 😊. <button class="btn sm ghost" data-sep-fest="${b.id}" ${festReady?"":"disabled"} title="300 credits + 80 food — festival recovery, cooldown 0.3yr">🎉 Hold festival</button></div>`;
+      }catch(_){ return ""; } })()}
       ${colonyIndustryHtml(b,col)}
       ${envHtml(b,col)}
       ${col.stage>=7?metroHtml(b,col):""}
@@ -14545,7 +15325,7 @@ function createUI(game, earthState, actions){
     if(m.reusable) out.push("♻️ fuel rebate");
     return out.join(" · ")||"—";
   }
-  // ——— Content Codex (dedicated tab): horizontal icon categories ———
+  // ——— Content Codex (Main Menu section): horizontal icon categories ———
   // Lives on Command (main screen) so players never dig through the side rail.
   // Guide tab reuses the same component. One category renders at a time (fast).
   const CODEX_CATS=[
@@ -14723,7 +15503,7 @@ function createUI(game, earthState, actions){
     }
     if(cat==="mega"){
       return `<h3>🌌 Megastructure catalogue (${MEGAPROJECTS.length} projects · ${MEGAPROJECTS.reduce((a,p)=>a+p.stages.length,0)} stages)</h3>
-      <div class="muted">Ten Solar System projects across five sites (${MEGA_SITES.map(s2=>`${s2.icon} ${s2.name}`).join(" · ")}), each assembling in stages gated on existing techs. Auto-reserve diverts a share of <i>incoming</i> production (gross output × reserve × 0.9, split between claimants) without touching stockpiles. Bonuses are derived live.</div>
+      <div class="muted">Ten Solar System projects across five sites (${MEGA_SITES.map(s2=>`${s2.icon} ${s2.name}`).join(" · ")}), each assembling in stages gated on existing techs. Auto-reserve diverts a share of <i>incoming</i> production (gross output × reserve × 0.9, split between claimants) without touching stockpiles. Bonuses are derived live. 🏗️ Every stage pays only through <b>local readiness</b> (yards / colonies / labs / garrisons / grid, 0.6–1.0×) — hover Mega tab projects for the factor; flagship slots need local &gt;0.6.</div>
       <div class="tbl-wrap"><table class="stat-table"><thead><tr><th>Project (id)</th><th>Site · unlock</th><th>Stages (work · cost)</th><th>Bonus on completion</th></tr></thead><tbody>
       ${MEGAPROJECTS.map(p=>{ const site=MEGA_SITE_MAP[p.site]||{icon:"?",name:p.site}; return `<tr><td>${p.icon} <b>${p.name}</b><br><small class="muted">${p.id}</small><br><small class="muted">${p.codex||""}</small></td><td>${site.icon} ${site.name}<br><small class="muted">${(Array.isArray(p.req)?p.req:[p.req].filter(Boolean)).map(t=>(TDEF[t]||{}).name||t).join(" + ")}</small></td><td style="white-space:normal">${p.stages.map((s2,i)=>`<b>${i+1}. ${s2.name}</b> — ${fmt(s2.work)} work · ${costText(s2.cost)} · +${fmt(s2.science)} RP`).join("<br>")}</td><td style="white-space:normal">${p.bonus?.blurb||"—"}</td></tr>`; }).join("")}
       </tbody></table></div>`;
@@ -14774,6 +15554,7 @@ function createUI(game, earthState, actions){
       <div class="log-row"><span>🚀</span><span>Mission slots = 1 + pads + 2×complex + docks + 2×cycler terminals. Reliability = base + control + boosters + tug + dock + station docks + deep-space nav + freighters + cycler freighters on deep runs (cap 98%). Fuel cost −8% per depot, −4% per station store, −5% per orbital refinery (min 35%). Nuclear −15% / fusion −30% outer-system time.</span></div>
       <div class="log-row"><span>🚚</span><span>Route slots = 2 + 2×hub + 1×terminal (max 24). Voyage = (34 + dist×46) × hull speed × propulsion discount (≥24s); hulls are busy for the round trip. Overhaul parts every 10th trip per route.</span></div>
       <div class="log-row"><span>💹</span><span>Trade sells % of <b>gross output</b> above the protection floor. Taxes scale with pop × development × happiness × employment × energy. Storage grows with Warehouses/Hubs/Ports (+500/+300/+200/+200 Earth) and fuel depots (+500/+300/+300 on fuels).</span></div>
+      <div class="log-row"><span>🔗</span><span>Interdependence (all bounded, all explained where used): 😊 morale → industry 0.92–1.08 · 🎓 schooling → output 0.97–1.06, research 0.95–1.15 · finds → output ≤+8%, RP ≤+12%, fuel ≤−10%, repair ≤−25%, survey ≤+6, trade ≤+5% · readiness uses worst-factor availability (fuel/munitions/funding/crews/condition/local supply, 0.25–1) · shortages surface as Market demand +25% · escorted convoys 10% faster + skim-immune · megaprojects pay 0.6–1.0× by local readiness · construction/repair 0.6–1.2× by shop health.</span></div>
       <div class="log-row"><span>🔭</span><span>Expeditions seal their outcome at launch — refresh-proof. Slots = 2 + labs + deep-space nav + cyclers (max 7). Duplicates pay 40%.</span></div>
       <div class="log-row"><span>🌠</span><span>Frontier math: ${FRONTIER_FORMULAS.join(" ")}</span></div>
       <div class="log-row"><span>➕</span><span>Add content without touching UI: resource → <b>src/data_resources.js</b>, building → <b>src/data_buildings.js</b>, tech → <b>src/data_techs.js</b>, mission → <b>src/data_space.js</b>, world → <b>src/data_worlds.js</b>, chain → <b>src/data_industry.js</b>, expedition → <b>src/data_expeditions.js</b>, freighter → <b>src/data_logistics.js</b>, colonial facility → <b>src/data_colony_industry.js</b>, environment → <b>src/data_terraform.js</b>, corporation → <b>src/data_economy.js</b>, hull/module → <b>src/data_spacecraft.js</b>, megaproject → <b>src/data_megastructures.js</b>, daily op → <b>src/data_daily.js</b>, frontier → <b>src/data_frontier.js</b>.</span></div>
@@ -14798,7 +15579,7 @@ function createUI(game, earthState, actions){
     const bldList=BUILDINGS;
     return `
     <h2>📖 How to Play <small>steward's handbook — goal, walkthrough, every system</small></h2>
-    <div class="muted">You guide <b>all of humanity</b> from Earth 2026 to a multiplanetary civilization. There is no fail state — only the pace of the ascent. This handbook teaches the game; the dedicated <b>🗂️ Codex</b> tab lists every item, recipe, cost and unlock in the build.</div>
+    <div class="muted">You guide <b>all of humanity</b> from Earth 2026 to a multiplanetary civilization. There is no fail state — only the pace of the ascent. This handbook teaches the game; the <b>🧭 Main Menu → 🗂️ Codex</b> section lists every item, recipe, cost and unlock in the build.</div>
     <h3>🎯 The goal</h3>
     <div class="ok-line">Grow population, science and industry on Earth → build the orbital economy → survey the Moon → found Artemis City → cross to Mars → found <b>ARES PRIME</b>, humanity's first Martian city. Objectives (Overview tab) mark the path; the Terran Development Index tracks it.</div>
     <h3>👣 First 10 minutes — stabilize Earth</h3>
@@ -14830,6 +15611,12 @@ function createUI(game, earthState, actions){
      <div class="log-row"><span>3</span><span>Even small flights are long builds now: sounding rockets need oxygen + hull plating, crewed flights need life-support units, stations need tanks. Stockpile early.</span></div>
    </div>
     <h3>🛡️ Planetary Overwatch — the sky fights back</h3>
+    ${(()=>{ try{
+      const av = militaryAvailability(game);
+      let escTxt = "";
+      try{ const eb = escortBonus(game); if(eb && (eb.trade || eb.rel)) escTxt = ` Escort stance: +${Math.round((eb.trade||0)*100)}% trade, +${Math.round((eb.rel||0)*100)}% mission reliability.`; }catch(_){}
+      return `<div class="muted">🛡️ Availability ×${av.overall.toFixed(2)} (${av.label}). Worst factor rules — fuel/munitions/funding/crews/condition/local supply never multiply.${escTxt}</div>`;
+    }catch(_){ return ""; } })()}
     <div class="log">
       <div class="log-row"><span>1</span><span>Research <b>Sky Watch → Planetary Defense</b>, then build <b>Sky-Watch Arrays</b> (coverage) + <b>Overwatch Command</b> (readiness) + a <b>Munitions Plant</b> (🧨 ammo the fleet burns).</span></div>
       <div class="log-row"><span>2</span><span>Commission <b>patrol cutters</b> in the 🛡️ Overwatch tab. Every contact arrives with a <b>countdown</b> — <b>Scramble</b> for +40% screen strength, or switch deployment stances.</span></div>
@@ -14940,9 +15727,9 @@ function createUI(game, earthState, actions){
       <div class="stat"><small>🌠 Frontier</small><b>survey → network → probe → ready</b><i>outposts + probes + readiness gate the Ark</i></div>
      <div class="stat"><small>⏩ Speed</small><b>1s = 2 game-hours at 1×</b><i>pause / 1× / 2× / 4× in the header</i></div>
     </div>
-    <h2>🗂️ Content Codex <small>the full catalogue lives on its own page</small></h2>
-    <div class="muted">Every item, recipe, cost and unlock — Resources, Buildings, Tech, Missions, Worlds and more — now lives on the dedicated <b>🗂️ Codex</b> tab. One category at a time (fast).</div>
-    <div class="btn-row"><button class="btn" data-goto="codex">🗂️ Open Content Codex →</button></div>`;
+    <h2>🗂️ Content Codex <small>the full catalogue lives in the Main Menu</small></h2>
+    <div class="muted">Every item, recipe, cost and unlock — Resources, Buildings, Tech, Missions, Worlds and more — lives in <b>🧭 Main Menu → 🗂️ Codex</b>. One category at a time (fast).</div>
+    <div class="btn-row"><button class="btn" data-goto="system" data-menu="codex">🗂️ Open Content Codex →</button></div>`;
   }
 
   // ——— Phase 8.15: infrastructure reliability panel + card chips ———
@@ -14981,6 +15768,7 @@ function createUI(game, earthState, actions){
     }catch(e){ return '<div class="muted">Maintenance board unavailable.</div>'; }
   }
   function renderPanel(){
+    try{ const mb=document.getElementById("menuBtn"); if(mb) mb.classList.toggle("active", tab==="system"); }catch(_){}
     // ——— v15 daily ops helpers (closures over game) ———
     function briefHtml(){
       try{
@@ -15010,10 +15798,16 @@ function createUI(game, earthState, actions){
           if(ins.length) insights=`<div class="rec-grid">${ins.map(a=>`<div class="rec"><span class="rec-ic">${a.icon}</span><span class="rec-tx"><b>${a.title}</b><small>${a.desc||""}</small></span><span>${actBtn(a)}</span></div>`).join("")}</div>`;
         }catch(e){}
         const schedN=((d.sched)||[]).filter(j=>j.status==="queued").length;
+        let newsRow="";
+        try{
+          const hist=(game.events&&game.events.history||[]).slice(0,3);
+          if(hist.length) newsRow=`<div class="muted">📰 Galactic news: ${hist.map(h=>`<b>${h.title||"Development"}</b>`).join(" · ")} <button class="btn sm ghost" data-goto="log">📜 Full log →</button></div>`;
+        }catch(e){}
         return `<div class="hero"><div class="hero-t">📅 COMMAND BRIEFING <small class="muted">since your last visit — nothing missed is punished</small></div>
           <div class="chips">${calNote} ${gameNote} ${rotNote} <span class="chip">⏳ ${schedN} scheduled</span></div>
           <div class="stat-grid">${secs||'<div class="muted">All briefing sections are toggled off in 📅 Daily → Notifications.</div>'}</div>
           ${insights}
+          ${newsRow}
           <div class="btn-row"><button class="btn sm" data-goto="ops">📅 Open Daily Ops →</button><button class="btn sm ghost" data-brief-ack>✓ Start the day (snapshot now)</button></div>
           <div class="muted">Short session: read this, claim what's done, queue one thing, go. Deeper play: contracts, assignments, milestones + scheduler below.</div>
         </div>`;
@@ -15218,17 +16012,17 @@ function createUI(game, earthState, actions){
         return `<div class="card ${owned.length?"owned":""}"><div class="card-h"><span class="c-ic">${def.icon}</span><span class="c-tt"><b>${def.name}</b>${def.prototype?' <i>★ PROTOTYPE</i>':""} <i>${gen.icon||""} ${gen.name||""} · ${cls.icon||""} ${cls.name||""}${heritage?' · 🏛️ heritage':""}</i><small>${hullStatsLine(def)}</small><small class="muted">${def.blurb}</small></span></div><div class="card-b">${shipSVG(def)}<div class="cost-row" style="margin-top:6px">${costChips(def)}</div><div class="cost-row muted">${cb.ok?"ready to commission":cb.reason}</div><div class="btn-row"><button class="btn sm" data-ship-build="${def.id}" ${cb.ok?"":"disabled"}>🚀 Commission</button>${owned.length?`<span class="chip">×${owned.length} active${def.prototype?" ★":""}</span>`:""}</div></div></div>`;
       }).join("")||'<div class="muted">No hulls in this filter.</div>'}</div>
       <h3>🛰️ Active hulls — maintenance, experience, logbooks (${(fl.hulls||[]).length})</h3>
-      <div class="muted">Condition wears with service — overhaul before it halves effectiveness. Hulls learn from expeditions, battles and flight ops (veteran 3★+). Prototypes never retire.</div>
+      <div class="muted">Condition wears with service — overhaul before it halves effectiveness. Hulls learn from expeditions, battles and flight ops (veteran 3★+). Prototypes never retire. ${(()=>{ try{ const d = discoveryBonuses(game); return d.repairDisc>0?`Recovered methods cut overhaul credits −${Math.round(d.repairDisc*100)}%.`:""; }catch(_){ return ""; } })()}</div>
       <div class="cards">${(fl.hulls||[]).length?(fl.hulls||[]).slice().sort((a,b)=>(b.level||1)-(a.level||1)).map(inst=>{
         const def=hullDefOf(inst)||HULL_MAP[inst.hullId]||{name:inst.hullId,icon:"🚀",stats:{}};
         const fm=fittedMods(inst);
         const eff=hullEff(inst);
         const cond=inst.cond==null?100:inst.cond;
-        const rc=repairCost(inst);
+        const rc=repairCost(game, inst);
         const mods=Object.entries(inst.modules||{}).map(([sl,mid])=>`${(MODULE_MAP[mid]||{}).icon||"🧰"}`).join(" ")||"stock";
         const hist=(inst.history||[]).slice(0,3).map(h=>`<div class="log-row"><span>${fmtYear(h.t||2026)}</span><span>${h.msg}</span></div>`).join("");
         const medals=shipMedals(inst);
-        return `<div class="card owned"><div class="card-h"><span class="c-ic">${def.icon}</span><span class="c-tt"><b>${def.name}</b> <i>Lv ${inst.level||1}${"★".repeat(Math.min(3,(inst.level||1)-1))} · ${inst.missions||0} ops · eff ${Math.round(eff*100)}%${def.prototype?" · ★ prototype":""}</i><small>modules: ${mods}</small></span><span class="c-act"><button class="btn sm" data-ship-sel="${inst.uid}">🧰 Outfit</button><button class="btn sm" data-ship-repair="${inst.uid}" ${rc?"":"disabled"}>🔧 Overhaul</button>${def.prototype?"":`<button class="btn sm danger" data-ship-retire="${inst.uid}">🏛️ Retire</button>`}</span></div><div class="card-b"><div class="bar-row"><span>🔧 Condition</span><div class="bar"><div class="fill ${cond>=70?"good":cond>=40?"warn":"bad"}" style="width:${cond}%"></div></div><b>${Math.round(cond)}%</b></div><div class="cost-row">${rc?`overhaul: ${Object.entries(rc).map(([k,v])=>`${(RESOURCE_MAP[k]||{icon:k}).icon} ${fmt(v)}`).join(" ")}`:"flight-ready ✓"}</div><div class="cost-row muted">${hullStatsLine(def,fm)}</div>${medals.length?`<div class="cost-row">${medals.map(m=>`<span class="chip" title="Service distinction — earned, never bought">${m.icon} ${m.label}</span>`).join("")}</div>`:""}<div class="log">${hist||'<div class="muted">Fresh hull — write her story.</div>'}</div></div></div>`;
+        return `<div class="card owned"><div class="card-h"><span class="c-ic">${def.icon}</span><span class="c-tt"><b>${inst.name ? `“${inst.name}” · ` : ""}${def.name}</b> <i>${inst.reg||""} · Lv ${inst.level||1}${"★".repeat(Math.min(3,(inst.level||1)-1))} · ${inst.missions||0} ops · eff ${Math.round(eff*100)}%${def.prototype?" · ★ prototype":""}</i><small>modules: ${mods}</small></span><span class="c-act"><button class="btn sm" data-ship-sel="${inst.uid}">🧰 Outfit</button><button class="btn sm" data-ship-repair="${inst.uid}" ${rc?"":"disabled"}>🔧 Overhaul</button>${def.prototype?"":`<button class="btn sm danger" data-ship-retire="${inst.uid}">🏛️ Retire</button>`}</span></div><div class="card-b"><div class="bar-row"><span>🔧 Condition</span><div class="bar"><div class="fill ${cond>=70?"good":cond>=40?"warn":"bad"}" style="width:${cond}%"></div></div><b>${Math.round(cond)}%</b></div><div class="cost-row">${rc?`overhaul: ${Object.entries(rc).map(([k,v])=>`${(RESOURCE_MAP[k]||{icon:k}).icon} ${fmt(v)}`).join(" ")}`:"flight-ready ✓"}</div><div class="cost-row"><label class="muted">✏️ Name <input type="text" maxlength="24" value="${(inst.name||"").replace(/"/g,"&quot;")}" placeholder="e.g. Dawn Chaser" data-ship-name="${inst.uid}" class="res-in" style="width:130px" title="Christen this hull — letters, numbers, spaces, ' - . only"></label> <span class="muted">registry ${inst.reg||"—"} · permanent</span></div><div class="cost-row muted">${hullStatsLine(def,fm)}</div>${medals.length?`<div class="cost-row">${medals.map(m=>`<span class="chip" title="Service distinction — earned, never bought">${m.icon} ${m.label}</span>`).join("")}</div>`:""}<div class="log">${hist||'<div class="muted">Fresh hull — write her story.</div>'}</div></div></div>`;
       }).join(""):`<div class="muted">No hulls yet — commission your first heritage rocket above. Atlas and Soyuz frames are cheap, proven, and always collectible.</div>`}</div>`;
       const selInst=(shipSel&&hullByUid(game,shipSel))||(fl.hulls||[])[0]||null;
       const fitHtml=(()=>{
@@ -15238,7 +16032,7 @@ function createUI(game, earthState, actions){
         const inv=fl.inv||{};
         const instBtns=(fl.hulls||[]).map(h2=>{
           const d2=hullDefOf(h2)||{};
-          return `<button class="btn sm ${selInst.uid===h2.uid?"active":""}" data-ship-sel="${h2.uid}">${d2.icon||"🚀"} ${(d2.name||"").split(" ").slice(0,2).join(" ")} Lv${h2.level||1}</button>`;
+          return `<button class="btn sm ${selInst.uid===h2.uid?"active":""}" data-ship-sel="${h2.uid}">${d2.icon||"🚀"} ${h2.name||(d2.name||"").split(" ").slice(0,2).join(" ")} ${h2.reg||""} Lv${h2.level||1}</button>`;
         }).join("");
         const slotRows=MODULE_SLOTS.map(sl=>{
           const mid=selInst.modules[sl.id];
@@ -15268,7 +16062,10 @@ function createUI(game, earthState, actions){
           <div class="xbody"><b>${def.icon} ${def.name}</b><i>${(gen.icon||"")} ${(gen.name||"")} · ${(cls.icon||"")} ${(cls.name||"")} · ${def.rarity}</i><small>${hullStatsLine(def)}</small><small class="muted">📜 ${def.history}</small><small class="muted">📐 ${def.blueprint}</small></div></div>`;
         }).join("");
         const prot=SHIP_HULLS.filter(h2=>h2.prototype);
-        return `<div class="stat-grid"><div class="stat"><small>🏛️ Catalogue</small><b>${SHIP_HULLS.length} hulls</b><i>${SHIP_GENS.length} generations · ${SHIP_CLASSES.length} classes</i></div><div class="stat"><small>Collected</small><b>${new Set((fl.hulls||[]).map(h2=>h2.hullId)).size}/${SHIP_HULLS.length}</b><i>types in active service</i></div><div class="stat"><small>★ Prototypes</small><b>${prot.filter(p=>ownedHullCount(game,p.id)>0).length}/${prot.length}</b><i>${prot.map(p=>`${p.icon}`).join(" ")}</i></div><div class="stat"><small>🏛️ Heritage</small><b>never retires</b><i>gen-0/1 hulls always buildable</i></div></div>
+        const mus=((game.ships||{}).museum||[]);
+        const musRow = mus.length ? `<h3>🏛️ Heritage hangar — retired hulls (${mus.length})</h3><div class="chips">${mus.slice(0,12).map(m=>{ const d2=HULL_MAP[m.hullId]||{icon:"🚀",name:m.hullId}; return `<span class="chip" title="${d2.name} · Lv ${m.level||1} · ${m.missions||0} ops · retired Y${Math.floor(m.retiredYear||2026)}${(m.honors||[]).length?" · "+m.honors.join(" · "):""}">${d2.icon} ${m.name?`“${m.name}” `:""}${d2.name} · ${m.reg||""}</span>`; }).join("")}</div>` : "";
+        return `<div class="stat-grid"><div class="stat"><small>🏛️ Catalogue</small><b>${SHIP_HULLS.length} hulls</b><i>${SHIP_GENS.length} generations · ${SHIP_CLASSES.length} classes</i></div><div class="stat"><small>Collected</small><b>${new Set((fl.hulls||[]).map(h2=>h2.hullId)).size}/${SHIP_HULLS.length}</b><i>types in active service</i></div><div class="stat"><small>★ Prototypes</small><b>${prot.filter(p=>ownedHullCount(game,p.id)>0).length}/${prot.length}</b><i>${prot.map(p=>`${p.icon}`).join(" ")}</i></div><div class="stat"><small>🏛️ Heritage</small><b>${mus.length} retired</b><i>gen-0/1 hulls always buildable</i></div></div>
+        ${musRow}
         <div class="xgrid">${cards}</div>`;
       })();
       return `<h2>🚀 Shipyard <small>every bolt for every ship — plus the fleet programme</small></h2>
@@ -15370,7 +16167,12 @@ function createUI(game, earthState, actions){
         <div class="muted">⛏ local extraction: ${ex||"—"} · imports burn life-support first, then the legacy depot; construction spends imports before Earth stock.</div></div></div>`;
       }).join(""):`<div class="muted">No supplied colonies yet — colonies appear here once they reach Supply Line (stage 3) or hold stock.</div>`;
       return `<div class="pane"><h2>🚚 Interplanetary Logistics <small>persistent network · conserved manifests · no duplication</small></h2>
-      <div class="muted">Every dispatch <b>subtracts at origin</b>, flights <b>hold cargo in transit</b>, arrivals <b>grant at destination</b>. Freighters, fuel and overhauls all come from the same stockpiles you already manage. <b>Essential</b> routes fly first; <b>auto-fill</b> tops hulls up to destination deficit.</div>
+      <div class="muted">Every dispatch <b>subtracts at origin</b>, flights <b>hold cargo in transit</b>, arrivals <b>grant at destination</b>. Freighters, fuel and overhauls all come from the same stockpiles you already manage. <b>Essential</b> routes fly first; <b>auto-fill</b> tops hulls up to destination deficit. 🛡️ Escorted convoys run <b>10% faster</b> and are immune to piracy skim while hostile contacts threaten their lanes.</div>
+      ${(()=>{ try{
+        const shorts = colonyShortages(game);
+        if (!shorts.length) return "";
+        return `<div class="alert warn">🌙 Shortage pull: ${shorts.map(s2=>`${(BODY_MAP[s2.body]||{name:s2.body}).name}: ${(s2.res||[]).join("+")}`).join(" · ")} — charter ⭐ essentials / 🤖 auto-fill, or build local ISRU. Unfilled gaps cool slowly and never spiral.</div>`;
+      }catch(_){ return ""; } })()}
       ${L.grounded?`<div class="alert bad">⛽ Fleet GROUNDED — credits empty. Fund the treasury; hulls hold until paid.</div>`:""}
       <div class="stat-grid">
         <div class="stat"><small>Fleet</small><b>${Object.values(L.fleet||{}).reduce((a,b)=>a+(b||0),0)} hulls</b><i>${FREIGHTERS.map(f=>`${f.icon}${(L.fleet&&L.fleet[f.id])||0}`).join(" ")}</i></div>
@@ -15631,6 +16433,7 @@ function createUI(game, earthState, actions){
         <div class="card-b"><div class="bar-row"><span>🌌 Total</span><div class="bar"><div class="fill ${done?"good":"warn"}" style="width:${pct}%"></div></div><b>${pct}%</b></div>
         ${body}
         <div class="chips" style="margin-top:6px">${stageDots}</div>
+        ${(()=>{ try{ const lf = megaLocalWhy(g2, def.id); return `<div class="cost-row muted">🏗️ Local readiness ×${lf.factor.toFixed(2)} — ${lf.why}. Build yards / colonies / labs to pay full bonus.</div>`; }catch(_){ return ""; } })()}
         <div class="cost-row muted">Bonus: ${def.bonus?.blurb||"—"}</div></div></div>`;
     }
     function megaHtml(){
@@ -15640,6 +16443,7 @@ function createUI(game, earthState, actions){
       const list=megaSite==="all"?MEGAPROJECTS:megaForSite(megaSite);
       return `<h2>🌌 Solar System Megastructures <small>staged builds · auto-reserved production · permanent capabilities</small></h2>
       <div class="hero slim"><span>🏗️ Each project assembles in <b>stages</b>: deliver manufactured components + research, then construction crews assemble while power, workforce and funding hold. <b>Auto-reserve</b> skims a share of incoming production straight into the build; <b>Contribute</b> dumps stockpiles at once.</span><button class="btn sm" data-goto="space">🛰️ See orbital progress</button></div>
+      <div class="muted">🏗️ Bonuses pay through <b>local readiness</b> (yards / colonies / labs / garrisons / grid, 0.6–1.0× per project — see each card) and assemble at <b>construction capacity</b> (shops × morale × finds, 0.6–1.2×). Flagship slots need local &gt;0.6. No arbitrary multipliers.</div>
       <div class="stat-grid">
         <div class="stat"><small>🌌 Programme</small><b>${ms.active} assembling</b><i>${ms.stages}/${ms.total} stages · ${ms.complete} complete</i></div>
         <div class="stat"><small>🏗️ Construction capacity</small><b>×${ms.cap.toFixed(1)}</b><i>+0.15/yard · +0.1/stage done</i></div>
@@ -15967,6 +16771,10 @@ function createUI(game, earthState, actions){
         <div class="stat"><small>Convoy escort</small><b>${e.stance==="escort"?`+${Math.round(esc.trade*100)}% trade`:"—"}</b><i>${(STANCE_MAP[e.stance]||{}).name||e.stance} · +${Math.round(esc.rel*100)}% mission steadiness</i></div>
       </div>
       ${e.grounded?`<div class="alert bad">⛽ Fleet GROUNDED — fuel or munitions empty. Build Munitions Plants + fuel refining; hulls stand down until supplied.</div>`:""}
+      ${(()=>{ try{
+        const av = militaryAvailability(game);
+        return `<div class="muted">🛡️ Availability ×${av.overall.toFixed(2)} (${av.label}). Worst factor rules — unavailable hulls give no full protection; local supply, crews and condition count.</div>`;
+      }catch(_){ return ""; } })()}
       <h3>🚨 Threat board — ${(e.active||[]).length}/3 contacts</h3>
       <div class="threats">${board}</div>
       ${(()=>{ try{ return separatistHtml(); }catch(err){ return `<div class="muted">Movement board unavailable.</div>`; } })()}
@@ -16000,7 +16808,7 @@ function createUI(game, earthState, actions){
         <div class="pane">
           ${heroHtml()}
           ${briefHtml()}
-          <div class="btn-row"><button class="btn sm" data-goto="codex">🗂️ Content Codex — open the catalogue →</button><button class="btn sm ghost" data-goto="updates">🛠️ Update log →</button></div>
+          <div class="btn-row"><button class="btn sm" data-goto="system" data-menu="codex">🗂️ Content Codex — open the catalogue →</button><button class="btn sm ghost" data-goto="system" data-menu="updates">🛠️ Update log →</button></div>
           <h2>🌍 Planetary Overview <small>Earth 2026+ · living civilization → multiplanetary</small></h2>
           <div class="era-track">${ERAS.map((e,i)=>`<div class="era ${eraOn(i)?"on":"lock"}" title="${e.desc}">${e.icon}<small>${e.name}</small>${eraOn(i)?"":'<em>Phase '+({2:2,3:3,4:4}[e.id]||2)+'</em>'}</div>`).join("")}</div>
           <div class="bar-row"><span>Terran Development Index</span><div class="bar big"><div class="fill good" style="width:${eraProg}%"></div></div><b>${Math.round(eraProg)}%</b></div>
@@ -16037,9 +16845,9 @@ function createUI(game, earthState, actions){
         </div>
       </div>
       <div class="pane" style="margin-top:12px">
-        <h2>🗂️ Content Codex <small>the reference catalogue lives on its own page</small></h2>
+        <h2>🗂️ Content Codex <small>the reference catalogue lives in the Main Menu</small></h2>
         <div class="muted">Every item, live from src/ catalogues — Resources, Buildings, Tech, Missions, Worlds, Colonial, Environ, Routes, Market, Fleet, Defense, Metro, Mega, Frontier, Exped, Daily, Formulas. IDs are <b>snake_case</b> file keys (what saves + future worlds reference).</div>
-        <div class="btn-row"><button class="btn" data-goto="codex">🗂️ Open Content Codex →</button></div>
+        <div class="btn-row"><button class="btn" data-goto="system" data-menu="codex">🗂️ Open Content Codex →</button></div>
       </div>`;
     }
     else if(tab==="ops"){
@@ -16065,6 +16873,10 @@ function createUI(game, earthState, actions){
     }
     else if(tab==="factory"){
       p.innerHTML=`<div class="pane"><h2>🏭 Factory — flow of everything <small class="muted">stock · chains · bottlenecks · stats · trade</small></h2>
+      ${(()=>{ try{
+        const r = industryReport(game); const c = constructionEff(game);
+        return `<div class="muted">🏭 Industry ×${r.prod.toFixed(3)} (morale ×${r.morale.mult.toFixed(3)} · schooling ×${r.eduProd.mult.toFixed(3)} · finds ×${r.disc.prod.toFixed(3)} · shops ×${r.maintF.toFixed(2)}) · 🔬 science ×${r.sci.toFixed(3)} · 🏗️ construction/repair ×${c.mult.toFixed(2)}. Bounded, no compounding.${r.disc.notes.length?` Finds: ${r.disc.notes.slice(0,3).join("; ")}`:""}</div>`;
+      }catch(_){ return ""; } })()}
       <h3>📦 Stockpiles <small class="muted">live levels + net flow</small></h3>${stockpileHtml()}
       <h3>⛓ Production chains — early ores feed spacecraft</h3>${chainHtml()}
       <div class="muted">Read left → right: extract → beneficiate → smelt/refine → cast → machine → assemble → orbit. Starved links glow <b>amber</b> in the bottlenecks panel below.</div>
@@ -16231,43 +17043,72 @@ function createUI(game, earthState, actions){
    else if(tab==="guide"){
       p.innerHTML=`<div class="pane">${guideHtml()}</div>`;
     }
-    else if(tab==="codex"){
-      p.innerHTML=`<div class="pane codex-pane"><div class="btn-row"><button class="btn sm ghost" data-goto="system">← ⚙️ Back to System</button><button class="btn sm ghost" data-goto="guide">📖 Guide</button></div>
-      <h2>🗂️ Content Codex <small>every item, live from src/ catalogues — pick a category</small></h2>
-      <div class="muted">IDs are <b>snake_case</b> file keys (what saves + future worlds reference). Rates are per-second per building at Mk I. Costs shown are <b>base</b> (×1.6<sup>n owned</sup>). Full walkthroughs live in the <b>📖 Guide</b> module.</div>
-      ${codexHtml()}
-      <div class="btn-row" style="margin-top:10px"><button class="btn sm ghost" data-goto="system">← ⚙️ Back to System</button></div></div>`;
-    }
     else if(tab==="log"){
       p.innerHTML=`<div class="pane"><h2>📜 Planetary Log</h2><div class="log">${g.log.map(l=>`<div class="log-row"><span>${fmtYear(l.t)}</span><span>${l.msg}</span></div>`).join("")||"<div class='muted'>Nothing yet — history is being written.</div>"}</div></div>`;
     }
-    else if(tab==="updates"){
-      p.innerHTML=`<div class="pane"><div class="btn-row"><button class="btn sm ghost" data-goto="system">← ⚙️ Back to System</button></div>
-      <h2>🛠️ Update log <small>what shipped, newest first</small></h2>
-      <div class="muted">Every major system, newest first. How to play lives in <b>📖 Guide</b>, every item lives in <b>🗂️ Codex</b>.</div>
-      <div class="btn-row"><button class="btn sm ghost" data-goto="guide">📖 Open Guide →</button><button class="btn sm ghost" data-goto="codex">🗂️ Open Codex →</button></div>
-      ${UPDATE_LOG.map(u=>`<div class="upd"><h4>${u.icon} ${u.v}</h4><ul>${u.pts.map(pt=>`<li>${pt}</li>`).join("")}</ul></div>`).join("")}
-      <div class="btn-row" style="margin-top:10px"><button class="btn sm ghost" data-goto="system">← ⚙️ Back to System</button></div></div>`;
-    }
-    else if(tab==="settings"||tab==="system"){
-      p.innerHTML=`<div class="pane"><h2>⚙️ System</h2>
-      <div class="hero slim"><span>🗂️ Looking for every item, recipe and unlock? The reference catalogue lives on its own page.</span><button class="btn sm" data-goto="codex">🗂️ Open Codex →</button></div>
-      <div class="hero slim"><span>🛠️ Wondering what shipped? The changelog lives on its own page.</span><button class="btn sm" data-goto="updates">🛠️ Open Update log →</button></div>
+    else if(tab==="codex"||tab==="updates"||tab==="settings"||tab==="system"){
+      if(tab==="codex") menuSection="codex";
+      if(tab==="updates") menuSection="updates";
+      tab="system";
+      const MENU_MODS=[
+        ["command","🏠","Command","overview · briefing · objectives"],
+        ["ops","📅","Daily","briefing · boards · scheduler"],
+        ["build","🏗️","Build","construction · sectors"],
+        ["tech","🔬","Tech","research tree"],
+        ["factory","🏭","Factory","chains · bottlenecks · trade"],
+        ["city","🏙️","City","people · treasury · regions"],
+        ["shipyard","🚀","Shipyard","ships · fleet · outfitting"],
+        ["mega","🌌","Mega","staged megaprojects"],
+        ["frontier","🌠","Frontier","far shores · Ark"],
+        ["space","🛰️","Space","missions · station · worlds"],
+        ["logi","🚚","Routes","freight network"],
+        ["market","💹","Market","corps · prices · deals"],
+        ["exped","🔭","Expeditions","sealed surveys"],
+        ["watch","🛡️","Overwatch","threats · fleet · security"],
+        ["guide","📖","Guide","how-to-play handbook"],
+        ["log","📜","Log","planetary history"],
+      ];
+      const latestUpd=UPDATE_LOG[0];
+      if(menuSection==="codex"){
+        p.innerHTML=`<div class="pane codex-pane"><div class="btn-row"><button class="btn sm ghost" data-menu="">← 🧭 Main Menu</button><button class="btn sm ghost" data-goto="guide">📖 Guide</button></div>
+        <h2>🗂️ Content Codex <small>every item, live from src/ catalogues — pick a category</small></h2>
+        <div class="muted">IDs are <b>snake_case</b> file keys (what saves + future worlds reference). Rates are per-second per building at Mk I. Costs shown are <b>base</b> (×1.6<sup>n owned</sup>). Full walkthroughs live in the <b>📖 Guide</b> module.</div>
+        <div id="menuCodex">${codexHtml()}</div>
+        <div class="btn-row" style="margin-top:10px"><button class="btn sm ghost" data-menu="">← 🧭 Back to Main Menu</button></div></div>`;
+      }
+      else if(menuSection==="updates"){
+        p.innerHTML=`<div class="pane"><div class="btn-row"><button class="btn sm ghost" data-menu="">← 🧭 Main Menu</button></div>
+        <h2>🛠️ Update log <small>what shipped, newest first · ${UPDATE_LOG.length} entries</small></h2>
+        <div class="muted">Every major system, newest first. How to play lives in <b>📖 Guide</b>, every item lives in the <b>🗂️ Codex</b> page.</div>
+        <div class="btn-row"><button class="btn sm ghost" data-goto="guide">📖 Open Guide →</button><button class="btn sm ghost" data-menu="codex">🗂️ Open Codex →</button></div>
+        <div id="menuUpdates">${UPDATE_LOG.map(u=>`<div class="upd"><h4>${u.icon} ${u.v}</h4><ul>${u.pts.map(pt=>`<li>${pt}</li>`).join("")}</ul></div>`).join("")}</div>
+        <div class="btn-row" style="margin-top:10px"><button class="btn sm ghost" data-menu="">← 🧭 Back to Main Menu</button></div></div>`;
+      }
+      else {
+      p.innerHTML=`<div class="pane"><h2>🧭 Main Menu <small>command hub — modules, saves, codex, updates</small></h2>
+      <div class="muted">Year ${Math.floor(g.year)} · 👥 ${fmt(g.pop)} · 🌌 ${fmt(offworldSouls(g))} off-world · ${fmt(g.resources.credits)}₡ · ${fmt(g.resources.science)} RP. Everything lives here: jump to any module, manage the save, read the catalogue, check what shipped.</div>
+      <h3>▶ Modules</h3>
+      <div class="btn-row" style="flex-wrap:wrap">${MENU_MODS.map(([id,ic,nm,ds])=>`<button class="btn sm" data-goto="${id}" title="${ds}">${ic} ${nm}</button>`).join("")}</div>
       <div class="grid2"><div>
-        <h3>Save</h3>
+        <h3>💾 Save & offline</h3>
         <div class="btn-row"><button class="btn" id="btnSave">💾 Save now</button><button class="btn ghost" id="btnExport">📤 Export</button><button class="btn ghost" id="btnImport">📥 Import</button><button class="btn" id="btnOffline">🌐 Offline copy</button><button class="btn danger" id="btnReset">☢ Reset</button></div>
         <p class="muted">Autosaves every 15s. Offline progress up to 16h at 60%. Export copies a JSON backup to clipboard. <b>Offline copy</b> downloads the whole game as one file that runs without internet.</p>
-        <h3>Help</h3><p class="muted">Core loop: <b>mines → crushers → furnaces → mills → factories → labs → tech → housing → population → taxes → orbit</b>. Keep ⚡ surplus, 🏠 above 👥, 🌾 positive. Research multiplies everything. Objectives guide your first century. Detail in the <b>Industry</b> tab: chains, bottlenecks, stats, trade.</p>
+        <h3>❓ Help</h3><p class="muted">Core loop: <b>mines → crushers → furnaces → mills → factories → labs → tech → housing → population → taxes → orbit</b>. Keep ⚡ surplus, 🏠 above 👥, 🌾 positive. Research multiplies everything. Objectives guide your first century. Detail in the <b>Industry</b> tab: chains, bottlenecks, stats, trade.</p>
+        <h3>ℹ About</h3><p class="muted"><b>Terra Ascendant — Deep Industry + Orbital + Interplanetary.</b> All content is data-driven (see src/ catalogues). Moon and Mars run the same 8-stage colony pipeline every future world reuses — outer system next, then interstellar.</p>
+        <h3>Display</h3><div class="btn-row"><button class="btn sm" id="btnWipe">🧹 Clear toasts</button></div>
       </div><div>
-        <h3>About / roadmap</h3><p class="muted"><b>Terra Ascendant — Deep Industry + Orbital + Interplanetary.</b> All content is data-driven (see src/ catalogues). Moon and Mars run the same 8-stage colony pipeline every future world will reuse — outer system next, then interstellar.</p>
-       <h3>Display</h3><div class="btn-row"><button class="btn sm" id="btnWipe">🧹 Clear toasts</button></div>
-     </div></div>
-     </div>`;
-      el("btnSave").onclick=()=>{actions.save(); toast("💾 Saved","good");};
-      el("btnExport").onclick=()=>{actions.export();};
-      el("btnImport").onclick=()=>{actions.import();};
-      el("btnOffline").onclick=()=>{actions.downloadOffline();};
-      el("btnReset").onclick=()=>{ if(confirm("Restart humanity? This erases the save.")) actions.reset(); };
+        <h3>🗂️ Content Codex <small>every item, live from src/ catalogues</small></h3>
+        <div class="muted">Resources, buildings, tech, missions, worlds, colonial, environ, routes, market, fleet, defense, metro, mega, frontier, expeditions, daily, formulas — one category at a time on its own page. IDs are <b>snake_case</b> file keys.</div><div class="btn-row"><button class="btn sm" data-menu="codex">🗂️ Open Content Codex →</button><button class="btn sm ghost" data-menu="codex" data-codex-cat="miss">🚀 Missions</button><button class="btn sm ghost" data-menu="codex" data-codex-cat="worlds">🌙 Worlds</button></div>
+        <h3 id="menuUpdatesHead">🛠️ Update log <small>newest first · ${UPDATE_LOG.length} entries</small></h3>
+        <div class="upd"><h4>${latestUpd.icon} ${latestUpd.v} <small class="muted">· latest</small></h4><ul>${latestUpd.pts.map(pt=>`<li>${pt}</li>`).join("")}</ul></div><div class="btn-row"><button class="btn sm" data-menu="updates">🛠️ Full update log (${UPDATE_LOG.length}) →</button></div>
+      </div></div>
+      </div>`;
+      } // end menu home
+      if(el("btnSave")) el("btnSave").onclick=()=>{actions.save(); toast("💾 Saved","good");};
+      if(el("btnExport")) el("btnExport").onclick=()=>{actions.export();};
+      if(el("btnImport")) el("btnImport").onclick=()=>{actions.import();};
+      if(el("btnOffline")) el("btnOffline").onclick=()=>{actions.downloadOffline();};
+      if(el("btnReset")) el("btnReset").onclick=()=>{ if(confirm("Restart humanity? This erases the save.")) actions.reset(); };
       const w=el("btnWipe"); if(w) w.onclick=()=>el("toasts").innerHTML="";
     }
     const affordTech=TECHS.some(t=>techAvailable(game,t)&&game.resources.science>=t.cost);
@@ -16407,7 +17248,189 @@ function showOfflineModal(game, info, modalFn){
 }
 
 
+// Terra Ascendant — offline bundle builder
+// Packages the whole game (shell + styles + all JS modules) into ONE
+// self-contained .html file that runs with zero internet: double-click it,
+// or host it anywhere static. Saves use localStorage inside that copy.
+// No external URLs, fonts, or CDN calls are embedded — the game is dependency-free.
+
+const JS_FILES = [
+  "src/data_resources.js",
+  "src/data_buildings.js",
+  "src/data_techs.js",
+  "src/data_content.js",
+  "src/data_regions.js",
+  "src/data_events.js",
+  "src/data_space.js",
+  "src/data_worlds.js",
+  "src/data_metro.js",
+  "src/data_terraform.js",
+  "src/data_industry.js",
+  "src/data_expeditions.js",
+  "src/expeditions.js",
+  "src/data_frontier.js",
+  "src/frontier.js",
+  "src/data_overwatch.js",
+  "src/security.js",
+  "src/data_installations.js",
+  "src/installations.js",
+  "src/data_separatists.js",
+  "src/separatists.js",
+  "src/data_logistics.js",
+  "src/logistics.js",
+  "src/data_colony_industry.js",
+  "src/colony_industry.js",
+  "src/data_terraform.js",
+  "src/terraform.js",
+  "src/data_economy.js",
+  "src/economy.js",
+  "src/shipyard.js",
+  "src/data_spacecraft.js",
+  "src/spacecraft.js",
+  "src/data_megastructures.js",
+  "src/megastructures.js",
+  "src/data_daily.js",
+  "src/daily.js",
+  "src/data_maintenance.js",
+  "src/maintenance.js",
+  "src/advisor.js",
+  "src/interdependence.js",
+  "src/engine.js",
+  "src/earth.js",
+  "src/worlds.js",
+  "src/ui.js",
+  "src/offline.js",
+  "src/main.js",
+];
+
+async function fetchText(path){
+  const r = await fetch(path, {cache:"no-store"});
+  if (!r.ok) throw new Error("HTTP " + r.status + " for " + path);
+  return await r.text();
+}
+
+// Strip intra-bundle module syntax so everything can live in one scope.
+// Handles single-line AND multi-line relative imports, bare export lists,
+// and `export` prefixes on declarations. Leaves absolute/bare imports
+// (none in this game — dependency-free) untouched so failures stay loud.
+function stripModuleSyntax(src){
+  let s = String(src);
+  // multiline relative imports: import ... from "./x.js" (may span lines)
+  s = s.replace(/^\s*import\s+[\s\S]*?\sfrom\s+['"]\.[^'"]*['"]\s*;?\s*$/gm, "");
+  // side-effect relative imports: import "./x.js"
+  s = s.replace(/^\s*import\s+['"]\.[^'"]*['"]\s*;?\s*$/gm, "");
+  // bare export lists: export { a, b }; (names already in scope)
+  s = s.replace(/^\s*export\s*\{[^}]*\}\s*;?\s*$/gm, "");
+  // export prefix on declarations -> plain declarations (hoisted functions stay hoisted)
+  s = s.replace(/^(\s*)export\s+(?=const\b|let\b|var\b|function\b|class\b|async\s+function\b)/gm, "$1");
+  s = s.replace(/^(\s*)export\s+default\s+/gm, "$1");
+  return s;
+}
+
+async function buildOfflineHtml(){
+  const seen = new Set();
+  const ordered = JS_FILES.filter(p => {
+    if (p === "src/data_terraform.js") {
+      if (seen.has(p)) return false; // listed twice on purpose (early for metro, late for order) — fetch once
+      seen.add(p);
+      return true;
+    }
+    if (seen.has(p)) return false;
+    seen.add(p);
+    return true;
+  });
+  const parts = await Promise.all([
+    fetchText("src/styles.css"),
+    ...ordered.map(fetchText),
+  ]);
+  const css = parts[0];
+  const jsParts = parts.slice(1);
+  const bundle = jsParts.map(stripModuleSyntax).join("\n\n");
+  // Safety check: no relative import may survive (it would throw on file://).
+  const leftover = (bundle.match(/^\s*import\s+.*from\s+['"]\./gm) || []);
+  if (leftover.length) throw new Error("bundle still has " + leftover.length + " relative import(s)");
+
+  // Rebuild the app shell from the live DOM, reset to boot state.
+  // (Dynamic regions re-render on boot; the canvas is redrawn by the Earth renderer.)
+  const clone = document.body.cloneNode(true);
+  clone.querySelectorAll("script").forEach(s=>s.remove());
+  clone.querySelectorAll('link[rel="stylesheet"]').forEach(l=>l.remove());
+  const set = (sel, html)=>{ const n=clone.querySelector(sel); if(n) n.innerHTML=html; };
+  set("#ticker", "…initializing planetary uplink…");
+  set("#panel", "<div class='pane'>…</div>");
+  set("#rail", "");
+  set("#leftStats", "");
+  set("#objMini", "");
+  const toasts = clone.querySelector("#toasts"); if (toasts) toasts.innerHTML = "";
+  const mw = clone.querySelector("#modalWrap"); if (mw) mw.hidden = true;
+  const cv = clone.querySelector("#earthCanvas");
+  if (cv){ const fresh = document.createElement("canvas"); fresh.id = "earthCanvas"; cv.replaceWith(fresh); }
+
+  // NOTE: the closing tag is assembled as "<" + "/script>" so this source
+  // file never contains that literal in one piece — which would prematurely
+  // close the bundle's own script element once inlined.
+  const CLOSE_TAG = "<" + "/script>";
+  const stamp = new Date().toISOString().slice(0,10);
+  return "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
+    + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n"
+    + "<title>Terra Ascendant — offline copy</title>\n"
+    + "<!-- Terra Ascendant offline bundle, built " + stamp + ". Single file: no internet needed. Files: " + ordered.join(", ") + " -->\n"
+    + "<style>\n" + css + "\n</style>\n</head>\n<body>\n"
+    + clone.innerHTML + "\n"
+    + "<script type=\"module\">\n" + bundle + "\n" + CLOSE_TAG + "\n</body>\n</html>\n";
+}
+
+async function downloadOfflineCopy(onStatus){
+  const say = onStatus || (()=>{});
+  try{
+    // Inside an already-offline copy there is nothing to fetch — say so plainly.
+    if (window.__terraOfflineDone || (location.protocol === "file:" && !navigator.onLine)) {
+      // still try: fetch will fail on file:// and land in the catch below
+    }
+    say("Packaging offline copy…");
+    const html = await buildOfflineHtml();
+    const blob = new Blob([html], {type:"text/html"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "terra-ascendant-offline.html";
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(()=>{ URL.revokeObjectURL(url); a.remove(); }, 4000);
+    say("Downloaded — open terra-ascendant-offline.html anywhere, no internet needed.", "good");
+  }catch(err){
+    console.warn("[offline bundle] failed", err);
+    say("Could not package offline copy here (" + (err && err.message ? err.message : err) + "). Try opening this page in a full browser, then use the button again.", "warn");
+  }
+}
+
+
 // Terra Ascendant — boot + game loop
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 window.__OBJ = OBJECTIVES;
 window.__MISSIONS = MISSIONS;
 
@@ -16560,6 +17583,12 @@ const actions = {
     const r=crackdown(game, fid);
     if(!r.ok) ui.toast(r.reason||"Cannot launch crackdown","warn");
     else { ui.toast(`🚨 Fleet crackdown underway`,"good"); save(game); }
+    return r;
+  },
+  sepFest(bodyId){
+    const r=holdFestival(game, bodyId);
+    if(!r.ok) ui.toast(r.reason||"Cannot hold festival","warn");
+    else { ui.toast(`🎉 Festival lifts the domes`,"good"); save(game); }
     return r;
   },
   instBuild(siteId, measure){
@@ -16756,6 +17785,12 @@ const actions = {
     else { ui.toast(`🚀 Hull retired to heritage hangar`,""); save(game); }
     return r;
   },
+  shipRename(uid, name){
+    const r=renameHull(game, uid, name);
+    if(!r.ok && String(name||"").trim()) ui.toast(r.reason||"Cannot rename hull","warn");
+    else if(r.ok){ ui.toast(`✏️ Hull christened "${r.name}"`,"good"); save(game); }
+    return r;
+  },
   megaStart(id){
     const r=startMega(game, id);
     if(!r.ok) ui.toast(r.reason||"Cannot break ground","warn");
@@ -16845,7 +17880,7 @@ window.__terraOffline = { build: buildOfflineHtml };
 // comsat passive income applied in loop via pseudo-buildings
 window.__terraIVs.push(setInterval(()=>{ // 100ms simulation heartbeat
   if (myGen!==window.__terraGen) return;
-  const sp = game.settings.speed||1;
+  const sp = (game.settings && game.settings.speed != null) ? game.settings.speed : 1;
   if(sp>0){ tick(game, 0.1*sp);
     // comsat trickle
     const n=game.sats||0;
