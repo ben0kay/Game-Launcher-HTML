@@ -1523,51 +1523,199 @@ const GAMES = [
   ],
   "ideas": [
     {
-      "title": "Phase 1 — Smelting",
+      "title": "Phase 2 — Smelting and manufacturing",
       "items": [
-        "Activate the existing Production and Alloys tabs with reusable recipe and machine catalogues.",
-        "Add timed smelting, input reservation, queues and Bronze Plate and Steel Beam recipes; show shortages and output inventory.",
-        "Integrate alloy sales and offline progress; preserve existing ore stockpiles and save keys."
+        "Activate the existing Production tab with independently scrollable Smelting and Crafting sub-tabs; populate the existing Alloys and Items inventory tabs.",
+        "Start with one smelter; unlock further smelters and fabricators with escalating cash costs. Use reusable machine and recipe catalogues and continuously repeating recipes.",
+        "Display ingredient icons and quantities, output, progress, completion time and shortages. Reserve inputs atomically, pause when ingredients are unavailable and resume automatically; never allow negative inventory or double consumption.",
+        "Create a compact two-column recipe selection popup. Add roughly 12–15 refined materials and 20 manufactured items, including the existing preview concepts Bronze Plate, Steel Beam, circuits, wires, glass, batteries, lenses, motors, solar panels and computers.",
+        "Build multi-stage production chains, integrate manual and automatic sales and configurable stock reserves, and balance profit against raw ore sales and production time.",
+        "Connect production speed, material efficiency and recipe unlocks to the existing modifier registry. Extend offline simulation and migrate saves without losing current stockpiles or changing save keys."
       ]
     },
     {
-      "title": "Phase 2 — Fabrication",
+      "title": "Phase 3 — Graphical research and projects tree",
       "items": [
-        "Introduce item recipes that combine alloys and ores, such as circuits, lenses and engine parts.",
-        "Add unlockable fabrication slots and production rates, with clear input/output previews.",
-        "Allow manual sales and configurable stock reserves; balance recipes against raw ore sales."
+        "Activate the Projects tab as a connected, branching graphical tree with independent panning and zooming, compact square icons and visible prerequisite lines.",
+        "Use green outlines and connections for completed projects, cyan/white for available projects and dimmed nodes for locked projects. Selecting a node shows benefits, prerequisites and actual material costs.",
+        "Add approximately 35–45 projects covering extraction, propulsion, cargo, manufacturing, astronomy, commerce, management, colonies and automation. Include existing preview concepts Orbital Crane, Deep Drill and Ion Drive.",
+        "Consume ores, alloys and manufactured components for research; combine numerical improvements with meaningful unlocks such as new capabilities and automation.",
+        "Introduce observatory projects revealing further groups of planets. Use a modular catalogue of node positions, prerequisites, costs, effects and unlock conditions so hundreds of nodes can be added later.",
+        "Persist completed research and apply effects through the existing modifier registry; preserve the bottom-sheet layout and verify offline compatibility."
       ]
     },
     {
-      "title": "Phase 3 — Research projects",
+      "title": "Phase 4 — Managers and specialists",
       "items": [
-        "Activate a branching project grid with prerequisites and resource costs.",
-        "Implement Orbital Crane, Deep Drill and Ion Drive using the shared modifier registry.",
-        "Persist completed research and show effect previews without changing the established bottom-sheet layout."
+        "Activate Managers with recruitable specialists using a special currency earned through gameplay; use original illustrated sci-fi portraits, names, star ratings, rarity colours and compact cards.",
+        "Introduce one-to-six-star rarities. Primary abilities affect assigned planets' mining rate, ship speed or cargo capacity; higher rarities may also boost galaxy-wide mining, transport, smelting, crafting or resource values.",
+        "Apply bonuses only while assigned, through the shared modifier registry. Introduce limited active slots with permanent expansions and free reassignment between planets.",
+        "Show before/after planet statistics, assignment indicators, sorting and filtering by rarity, ability and assignment. Add a fleet overview and bottleneck indicators.",
+        "Allow promotion by combining eligible lower-rarity managers; protect assigned or locked managers from accidental consumption.",
+        "Persist managers and slots across future galaxy resets and ensure their modifiers work during offline progression."
       ]
     },
     {
-      "title": "Phase 4 — Crew and logistics",
+      "title": "Phase 5 — Mothership and prestige progression",
       "items": [
-        "Add recruitable managers with mining, speed, cargo and production bonuses.",
-        "Allow assignment and reassignment with transparent stacking rules.",
-        "Add fleet overview and bottleneck indicators; keep crew bonuses compatible with offline simulation."
+        "Activate Mothership and unlock galaxy sales after a suitable value threshold. Award permanent Galactic Credits using a configurable progression curve based on galaxy value and development.",
+        "Show a confirmation window with galaxy value, base reward, applicable bonuses, total credits and explicit reset/persistence details. Prevent accidental or duplicate resets.",
+        "Reset ordinary cash, purchased planets, stocks, production slots and temporary research; preserve credits, mothership upgrades, managers, permanent unlocks, achievements and appropriate special currencies.",
+        "Introduce illustrated room cards with current level, bonus, upgrade cost and unlock requirements. Initial departments: Engineering (mining), Propulsion (speed), Logistics (cargo), Foundry (smelting), Fabrication (crafting), Laboratory (research), Commerce (sales), Observatory (planet costs), Command Centre (managers), Reactor (offline), Executive Lounge (prestige).",
+        "Apply permanent effects via the modifier registry, make repeat runs noticeably faster, and balance escalating costs without uncontrolled exponential growth.",
+        "Test reset boundaries, save migration and offline behaviour before and after prestige."
       ]
     },
     {
-      "title": "Phase 5 — Mothership progression",
+      "title": "Phase 6 — Boosts, asteroids and active gameplay",
       "items": [
-        "Implement galaxy-sale prestige after a suitable milestone, with a clear confirmation and reward preview.",
-        "Add permanent engineering, aeronautical and packaging rooms purchased with credits.",
-        "Specify exactly which progress resets and which persists; test save migration and prevent accidental resets."
+        "Activate Boosts using compact cards for temporary mining, individual planet production, manufacturing, transportation, cash windfalls and time acceleration.",
+        "Earn consumables through gameplay, missions, exploration and achievements; do not add advertisements, real-money purchases or paid loot boxes.",
+        "Introduce occasional animated clickable asteroids on the galaxy map, including rare crystalline variants; award materials or special rewards scaled to economic progress.",
+        "Add research for automated asteroid harvesting and short optional objectives. Do not punish idle players or stop events when a panel is open.",
+        "Use modular event and boost definitions, central modifiers, persisted inventories and expiry times; ensure time acceleration cannot double-count offline gains."
       ]
     },
     {
-      "title": "Phase 6 — Expanded galaxy",
+      "title": "Phase 7 — Colonies and planetary development",
       "items": [
-        "Extend the planet and ore catalogues with additional worlds, distinct mineral compositions and new recipes.",
-        "Add optional survey milestones and mining contracts using existing resources and logistics.",
-        "Rebalance progression and validate offline simulation at higher ship speeds."
+        "Unlock colonization through research. Deliver construction materials and manufactured goods to establish colonies on unlocked mining planets.",
+        "Give colonies progressive levels, material requirements and selectable local mining, transportation, cargo or efficiency bonuses. Vary characteristics according to planetary environment and mineral mix.",
+        "Add visual developments such as orbital stations, surface lights and mining facilities. Extend the existing planet panel and add a compact colony overview.",
+        "Introduce research improving colony efficiency and material requirements; advanced colonies should consume higher-tier manufactured goods.",
+        "Balance colonies as an alternative to ordinary upgrades. Avoid population micromanagement, survival or city-building complexity; persist colony state and define prestige reset behaviour."
+      ]
+    },
+    {
+      "title": "Phase 8 — Galactic contracts, missions and markets",
+      "items": [
+        "Add a compact Contracts and Missions panel via a right-side utility icon; include resource supply, manufactured orders, colony development, production, research and long-term milestones.",
+        "Use existing resources and reward cash, recruitment currency, boosts or other useful progression. Validate deliveries atomically and prevent duplicate claims.",
+        "Introduce temporary predictable market price changes for selected resource categories; display changes beside resource prices and provide a compact overview.",
+        "Keep ordinary selling available at all times; support strategic stockpiling without punitive events or destruction of resources.",
+        "Add research and mothership upgrades interacting with contracts and markets. Persist timers, contract progress and rewards and keep offline handling consistent."
+      ]
+    },
+    {
+      "title": "Phase 9 — Exploration, probes and permanent space stations",
+      "items": [
+        "Add assignable exploration probes performing timed planetary surveys with resources, discoveries and temporary or permanent bonuses; upgrade scan speed, discovery quality and capacity.",
+        "Animate probe spacecraft on the map. Add a recognizable permanent space station near the mothership, selectable directly for its compact connected upgrade tree.",
+        "Award station points from milestones, contracts and prestige. Provide modest permanent branches for extraction, manufacturing, transport, commerce, exploration and managers.",
+        "Expand distant planets, exotic minerals, alloys and multi-stage recipes, connecting each to research, contracts, colonies and station development.",
+        "Keep station progression across resets, persist probe assignments and rewards, and retain the single-screen idle interface."
+      ]
+    },
+    {
+      "title": "Phase 10 — Gas giant harvesting",
+      "items": [
+        "Extract atmospheric gases through specialized harvesters and integrate gas recipes, research and transport.",
+        "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
+      ]
+    },
+    {
+      "title": "Phase 11 — Asteroid belts",
+      "items": [
+        "Establish automated mining fields with extraction, hauling and upgrades using the existing logistics foundation.",
+        "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
+      ]
+    },
+    {
+      "title": "Phase 12 — Planetary specialization",
+      "items": [
+        "Develop specialized industrial worlds with distinct bonuses and tradeoffs.",
+        "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
+      ]
+    },
+    {
+      "title": "Phase 13 — Orbital shipyards",
+      "items": [
+        "Manufacture and upgrade transport vessels using existing crafted components.",
+        "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
+      ]
+    },
+    {
+      "title": "Phase 14 — Industrial logistics",
+      "items": [
+        "Improve distribution and production networks with stock priorities and bottleneck previews.",
+        "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
+      ]
+    },
+    {
+      "title": "Phase 15 — Mega-engineering",
+      "items": [
+        "Build large staged infrastructure projects consuming resources across production chains.",
+        "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
+      ]
+    },
+    {
+      "title": "Phase 16 — Alien relics",
+      "items": [
+        "Discover rare permanent modifiers through exploration and integrate them into the modifier registry.",
+        "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
+      ]
+    },
+    {
+      "title": "Phase 17 — Deep-space expeditions",
+      "items": [
+        "Send ships on timed exploration missions with meaningful resource costs and rewards.",
+        "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
+      ]
+    },
+    {
+      "title": "Phase 18 — Corporate factions",
+      "items": [
+        "Establish trading relationships and reputation through contracts and faction rewards.",
+        "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
+      ]
+    },
+    {
+      "title": "Phase 19 — Galactic sectors",
+      "items": [
+        "Discover new groups of planets with distinct resources and progressive research unlocks.",
+        "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
+      ]
+    },
+    {
+      "title": "Phase 20 — Alternative galaxies",
+      "items": [
+        "Introduce optional prestige runs with unique modifiers and rewards.",
+        "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
+      ]
+    },
+    {
+      "title": "Phase 21 — Manufacturing specialization",
+      "items": [
+        "Add alternative recipes and industrial bonuses with meaningful efficiency tradeoffs.",
+        "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
+      ]
+    },
+    {
+      "title": "Phase 22 — Dyson infrastructure",
+      "items": [
+        "Introduce late-game energy and production infrastructure as staged resource investments.",
+        "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
+      ]
+    },
+    {
+      "title": "Phase 23 — Autonomous industries",
+      "items": [
+        "Add advanced configurable automation using existing inventory and production rules.",
+        "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
+      ]
+    },
+    {
+      "title": "Phase 24 — Galactic wonders",
+      "items": [
+        "Create major long-term resource investment objectives with visible construction milestones.",
+        "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
+      ]
+    },
+    {
+      "title": "Phase 25 — Endless progression",
+      "items": [
+        "Add repeatable challenges and escalating milestones that reuse the established economy.",
+        "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
       ]
     }
   ]
