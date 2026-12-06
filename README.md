@@ -37,13 +37,17 @@ Follow the complete [game-integration standard in AGENTS.md](AGENTS.md). Every n
 
 ## Arcade browsing and game information
 
-- Cinematic generated or owner-approved key art is the default cover standard (see AGENTS.md). Store optimized local WebP assets in `assets/covers/<game-id>.webp` and register the `cover` field. Starfall Frontier, Snooker Club, Terra Ascendant, Fractured Horizons, Stellar Forge, RTS Movement Lab, Planetfall, Stellar Bastion, Embervale, Castle Wars: Kingdoms Rise, Dark Signal: Rogue Sector and Neon Bastion use cinematic artwork with their original SVGs retained as fallbacks.
+- Cinematic generated or owner-approved key art is the default cover standard (see AGENTS.md). Store optimized local WebP assets in `assets/covers/<game-id>.webp` and register the `cover` field. All 15 currently registered games use cinematic artwork with their original SVGs retained as fallbacks.
 
 - Sort by catalogue order, title, update date or last played. Compact view and sorting preferences are stored locally in the browser.
 - The last-played date records launches through the arcade (including embedded play), not verified gameplay duration or direct visits outside the launcher.
 - Each game entry in `GAMES` supports `updatedAt` (ISO 8601 date/time of its most recent game-file update), `summary` (expanded overview) and `contents` (array of feature bullet strings, populated during integration unless explicitly deferred). The Info dialog hides its contents section when the array is empty. For detailed game profiles, prefer grouped entries in `contents` using `{title, items: ["Feature name — Description", ...]}`; plain strings remain supported. Feature names preceding an em dash are rendered in bold above their descriptions. Optional `infoStats` entries use `{value: "109", label: "Cards"}` for a quick overview above the sections. Castle Wars and Stellar Forge are the reference examples.
 - On adding or replacing a game export, update that game's `updatedAt` to the actual export/update date; do not change other games' dates when editing the launcher. The Recently updated badge expires seven days after that timestamp. Current dates were initialized from repository game-file commit history.
 - Keep existing IDs, paths, development metadata and browser storage keys stable.
+
+### Developer expansion ideas
+
+In Developer Mode, every game has an **Ideas** button. It opens a shared modal with proposed development phases, a standard preservation instruction, and a copyable prompt per phase (including the instruction, game title and full bullets). Use `ideas: [{title, items}]` in the catalogue; games without a roadmap display an empty state. Word Mojo Gold has the first six-phase roadmap, based on its latest campaign, AI rivals and tournament export. See AGENTS.md for the authoring standard.
 
 ## Adding another section
 

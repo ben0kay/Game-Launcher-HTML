@@ -12,6 +12,8 @@
 .dev-details{border-top:1px solid var(--line);margin-top:8px;padding-top:12px;display:grid;gap:9px}.dev-details .btn{font-size:12px;padding:7px 10px}.dev-entry{display:grid;gap:6px}.dev-password{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.dev-password code{font-size:12px;overflow-wrap:anywhere;min-width:0;flex:1}.dev-details a{overflow-wrap:anywhere}
 .controls select{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-width:100%}.controls select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.meta-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.updated-badge{font-size:10px;font-weight:750;border:1px solid #47766f;background:#203b3b;color:#b6f4df;border-radius:5px;padding:2px 6px}.last-played{font-size:12px;color:var(--muted)}.grid.compact{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:12px}.grid.compact .cover{height:112px}.grid.compact .body{padding:13px;gap:5px}.grid.compact .body h3{font-size:17px}.grid.compact .body>p{display:none}.grid.compact .actions{margin-top:6px;gap:5px}.grid.compact .actions .btn{padding:7px 8px;font-size:12px}.grid.compact .fav{width:32px;height:32px;font-size:18px;top:8px;right:8px}.info-dialog{width:min(680px,calc(100% - 28px));max-height:90vh;overflow:auto;padding:0;color:var(--text);background:var(--panel);border:1px solid #40536c;border-radius:18px;box-shadow:0 20px 80px #0008}.info-dialog::backdrop{background:#050911c9}.info-dialog .cover{height:230px}.info-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line)}.info-body{padding:24px;display:grid;gap:14px}.info-body h2{font-size:28px;line-height:1.2}.info-body h3{font-size:18px;margin:0}.info-body p{line-height:1.7}.info-body ul{margin:0;padding-left:22px;color:var(--muted)}.info-body .actions{margin-top:0}.info-content{display:grid;gap:8px}@media(max-width:600px){.info-dialog .cover{height:160px}.info-body{padding:17px}.controls select{flex:1}.grid.compact{grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}}
 .info-dialog{width:min(780px,calc(100% - 28px))}.info-head{position:sticky;top:0;z-index:4;background:var(--panel)}.info-body{gap:16px}.info-body #info-summary{font-size:15px;max-width:68ch}.info-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:2px 0 6px}.info-stat{display:flex;flex-direction:column;gap:2px;background:#101a29;border:1px solid var(--line);border-radius:10px;padding:12px 9px;text-align:center}.info-stat strong{font-size:25px;line-height:1.15;color:var(--accent);font-variant-numeric:tabular-nums}.info-stat span{font-size:11px;color:var(--muted)}.info-content{gap:14px;padding-top:12px;border-top:1px solid var(--line)}.info-body .info-content>h3{font-size:21px}.info-groups{display:grid;gap:12px}.info-group{background:#101927;border:1px solid var(--line);border-radius:12px;padding:17px 18px}.info-group h4{font-size:16px;line-height:1.35;color:var(--accent);margin:0 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line);letter-spacing:.01em}.info-body .info-group ul{display:grid;gap:12px;padding-left:18px;line-height:1.6;font-size:14px}.info-group li::marker{color:#78b9aa}.info-group li strong{display:block;color:var(--text);font-size:14px;font-weight:700;line-height:1.45;margin-bottom:2px}.info-group li span{display:block;color:var(--muted)}.info-body .info-group ul>li+li{padding-top:10px;border-top:1px solid #29374b80}@media(max-width:600px){.info-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.info-stat strong{font-size:22px}.info-group{padding:13px}.info-body .info-group ul{font-size:13px;gap:10px}}
+/* Developer-only expansion ideas */
+.ideas-intro{background:#101927;border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:8px}.ideas-intro p{font-size:14px;color:var(--muted);margin:0}.ideas-phase-head{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap}.ideas-phase-head h4{flex:1;min-width:180px;border:0;margin:0;padding:0}.ideas-phase-head .btn{font-size:12px;padding:8px 12px;white-space:nowrap}.ideas-phase li{line-height:1.65}.ideas-fallback{width:100%;min-height:140px;font:inherit;font-size:13px;background:#101927;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical}.ideas-status{min-height:1.2em;color:var(--accent);font-size:12px}
 </style>
 </head>
 <body>
@@ -24,9 +26,10 @@
 <div class="grid" id="grid"></div>
 <div class="empty" id="empty" hidden><strong>No matching games</strong><p>Try a different search or category.</p><button class="btn" id="reset" style="margin-top:15px">Clear filters</button></div>
 <noscript><p>JavaScript is required for the library. Open the games directly:</p><p><a href="games/demonstar-offline.html">Ben's DemonStar</a> · <a href="games/bens-word-mojo-gold-offline.html">Ben's Word Mojo Gold</a> · <a href="games/nexus-command-offline.html">Nexus Command</a> · <a href="games/castle-wars-kingdoms-rise.html">Castle Wars: Kingdoms Rise</a> · <a href="games/dark-signal-rogue-sector-offline.html">Dark Signal: Rogue Sector</a> · <a href="games/neon-bastion-offline.html">Neon Bastion</a> · <a href="games/planetfall-offline.html">Planetfall</a> · <a href="games/stellar-bastion-offline.html">Stellar Bastion</a> · <a href="games/embervale-offline.html">Embervale</a> · <a href="games/fractured-horizons-offline.html">Fractured Horizons</a> · <a href="games/stellar-forge-offline.html">Stellar Forge</a> · <a href="games/rts-movement-lab.html">RTS Movement Lab</a> · <a href="games/terra-ascendant-offline.html">Terra Ascendant</a> · <a href="games/snooker-club-offline.html">Snooker Club</a> · <a href="games/starfall-frontier-offline.html">Starfall Frontier</a></p></noscript>
-<footer class="foot"><span>BEN'S ARCADE • Game launcher v1.8</span><span>Play locally or host online · Play opens each game in its own tab</span></footer>
+<footer class="foot"><span>BEN'S ARCADE • Game launcher v1.9</span><span>Play locally or host online · Play opens each game in its own tab</span></footer>
 </main>
 <dialog class="info-dialog" id="game-info" aria-labelledby="info-title"><div class="info-head"><span class="eyebrow">Game information</span><button class="btn" id="info-close" type="button" autofocus>Close ✕</button></div><div id="info-art" class="cover" aria-hidden="true"></div><div class="info-body"><span class="tag" id="info-category"></span><h2 id="info-title"></h2><div class="meta-line" id="info-meta"></div><h3>Overview</h3><p id="info-summary"></p><div class="info-stats" id="info-stats" hidden></div><section class="info-content" id="info-contents" hidden><h3>Game contents</h3><div class="info-groups" id="info-list"></div></section><div class="actions"><a class="btn play" id="info-play" target="_blank" rel="noopener">▶ Play game</a></div></div></dialog>
+<dialog class="info-dialog" id="game-ideas" aria-labelledby="ideas-title"><div class="info-head"><span class="eyebrow">Developer · Expansion ideas</span><button class="btn" id="ideas-close" type="button" autofocus>Close ✕</button></div><div class="info-body"><h2 id="ideas-title"></h2><p class="small">Proposed future development phases, not existing gameplay. Copy one phase at a time into your coding AI.</p><section class="ideas-intro"><h3>Standard instruction for every phase</h3><p id="ideas-preamble"></p><span class="small">Automatically included when you copy any phase.</span></section><div id="ideas-list" class="info-groups"></div><div id="ideas-status" class="ideas-status" role="status" aria-live="polite"></div><textarea id="ideas-fallback" class="ideas-fallback" aria-label="Copyable phase prompt" readonly hidden></textarea></div></dialog>
 <section class="player" id="player" aria-label="Game player" hidden>
 <div class="playerbar"><button class="btn" id="back">← Library</button><strong id="playing"></strong><div class="player-actions"><a class="btn" id="direct" target="_blank" rel="noopener">Open separately ↗</a><button class="btn" id="fullscreen">Fullscreen</button></div></div>
 <div class="hint" id="hint">If the game does not load or save correctly inside the launcher, use Open separately. Returning to the library closes the active game.</div>
@@ -46,18 +49,130 @@ const GAMES = [
     "theme": "space",
     "updatedAt": "2026-12-04T20:23:43Z",
     "summary": "Fight through hostile waves and bosses in a neon arcade space shooter, completing missions and improving your spacecraft with permanent hangar upgrades between runs.",
-    "contents": []
+    "contents": [],
+    "cover": "assets/covers/neonstar.webp"
   },
   {
     "id": "word-modo",
     "title": "Ben's Word Mojo Gold",
     "category": "Puzzle",
-    "description": "Build crosswords, chase target scores and crack bonus anagrams.",
+    "description": "Build golden-tile crosswords, solve bonus anagrams, challenge AI rivals and compete in a word-game tournament.",
     "file": "games/bens-word-mojo-gold-offline.html",
     "theme": "word",
-    "updatedAt": "2026-12-04T20:23:43Z",
-    "summary": "Arrange letters to build crosswords, work toward target scores and solve bonus anagrams. Each puzzle offers a chance to improve your score.",
-    "contents": []
+    "updatedAt": "2026-12-06T00:40:11Z",
+    "summary": "A gold-and-purple arcade crossword puzzle game where every valid placement grows a shared crossword. Play at your own pace, master timed campaign levels, chase high scores, duel distinctive AI rivals or work your way through the tournament to face reigning champion Mabel Kane.",
+    "contents": [
+      {
+        "title": "Core crossword gameplay",
+        "items": [
+          "Connected words — Place a first word across the central star, then extend or cross existing golden tiles. Every new main and side word must pass dictionary validation.",
+          "Tile scoring — Scrabble-style letter values, double/triple letter and word squares, and increasingly valuable bonuses for words of five or more letters.",
+          "Bonus anagrams — Collect hidden bonus letters from gold squares and build the longest valid word in a separate bonus round.",
+          "Rack management — Shuffle, recall, exchange tiles, undo where allowed and use hints. Play with mouse, keyboard or touch; mobile has a sticky play-word bar."
+        ]
+      },
+      {
+        "title": "Solo play & progression",
+        "items": [
+          "Relaxed — No timer; meet rising round targets with a seven-letter rack.",
+          "Challenge Campaign — 20 authored timed levels with nine-tile racks, up to three stars per level and tougher late-game scoring targets.",
+          "Sprint — Score as much as possible in 90 seconds with a nine-letter rack.",
+          "Endless — Keep one growing crossword alive as target scores rise and letter deals become more challenging."
+        ]
+      },
+      {
+        "title": "Rivals & tournament",
+        "items": [
+          "Eight AI rivals — Pippa Lane, Zara Kim, Victor Vega, Barnaby Brooks, Prof. Edwin Hart, Zola Amara, Mabel Kane and Gage Cole, each with distinct skill, speed and vocabulary characteristics.",
+          "Duel — Six turns per side on a shared board, with 45 seconds per turn. Gold squares give immediate points instead of a bonus round.",
+          "Blitz — A 60-second head-to-head scoring race against an AI on a simulated board.",
+          "Season 1 tournament — Qualifiers, quarterfinal, semifinal and final lead to a Grand Final against Mabel Kane. Drawn matches replay; quitting a tournament duel forfeits it."
+        ]
+      },
+      {
+        "title": "Presentation & persistence",
+        "items": [
+          "Arcade presentation — Gold tiles, purple board, animated scoring, combo effects, music and sound effects.",
+          "Progress records — Local high scores, statistics, campaign stars, rival records, tournament progress and resumable solo games.",
+          "Embedded dictionary — The current in-game status reports 315,103 words. The exported file includes a large bundled word list and offline gameplay code."
+        ]
+      }
+    ],
+    "cover": "assets/covers/word-modo.webp",
+    "infoStats": [
+      {
+        "value": "6",
+        "label": "Play formats"
+      },
+      {
+        "value": "20",
+        "label": "Campaign levels"
+      },
+      {
+        "value": "8",
+        "label": "AI rivals"
+      },
+      {
+        "value": "60",
+        "label": "Campaign stars"
+      }
+    ],
+    "ideas": [
+      {
+        "title": "Phase 1 — Daily & weekly challenges",
+        "items": [
+          "Add a Daily Challenge using a date-based deterministic seed for the initial board, rack and bonus squares. Keep a separate challenge save and score history so ordinary modes remain untouched.",
+          "Add a weekly challenge with one authored scoring modifier or target, a calendar of completed challenges, personal bests and a streak counter. Let players replay missed challenges without requiring a server.",
+          "Reuse the existing placement validator, scoring, hint rules and board renderer. Separate assisted and unassisted records, store the seed and completed result, and prevent retrying a daily board from awarding duplicate completion credit.",
+          "Add a compact Challenges menu card and a completion summary. Test date rollover, saved-game resumption and the same seeded board on reload."
+        ]
+      },
+      {
+        "title": "Phase 2 — Rival leagues & tournament seasons",
+        "items": [
+          "Expand the existing AI roster with six distinct challengers using the shared rival catalogue. Give each a recognizable personality and differentiated skill, speed, vocabulary and tactical tendencies rather than simply raising difficulty.",
+          "Introduce a reusable season catalogue and unlock Season 2 after the existing Season 1 championship. Add varied bracket formats and an optional round-robin club league with standings and tie-breakers.",
+          "Build a rival profile panel showing head-to-head wins, losses, best margins, encounter history and unlockable rivalry milestones. Keep existing Season 1 records and the Mabel Kane Grand Final intact.",
+          "Persist tournament matches and league progress safely. Prevent duplicate advancement after reload and keep AI thinking responsive on mobile."
+        ]
+      },
+      {
+        "title": "Phase 3 — Puzzle workshop & new word modes",
+        "items": [
+          "Add a Puzzle Workshop with authored scenarios: fixed starter crossword, limited rack, target score, maximum moves and optional required word length. Include 20 introductory puzzles across difficulty tiers.",
+          "Add a separate Letter Lock challenge where designated letters must be used, and a limited-move High Score challenge. Reuse existing validation and scoring with mode-specific rule configuration.",
+          "Give each puzzle a three-star goal, hint policy, solution-checking feedback and replay option. Ensure multiple valid solutions are accepted rather than requiring one exact answer.",
+          "Create a reusable scenario catalogue and a test helper that validates starter layouts, available letters and solvability. Keep the existing six play formats unchanged."
+        ]
+      },
+      {
+        "title": "Phase 4 — Club progression & cosmetic rewards",
+        "items": [
+          "Add a persistent club rank ladder with experience earned from completed challenges, campaign stars and AI matches. Keep XP rewards balanced so one short repeatable activity does not dominate.",
+          "Add an achievement catalogue for long words, high-value plays, rival victories, bonus anagrams and puzzle mastery. Track verified events centrally, with one-time rewards and retroactive credit only where existing records support it.",
+          "Unlock cosmetic tile sets, board themes and club trophies without altering letter values or competitive scoring. Add a collection gallery and allow switching back to the original gold-and-purple design.",
+          "Use versioned save fields and migration defaults. Keep achievements, cosmetic unlocks and rank progression separate from active match state."
+        ]
+      },
+      {
+        "title": "Phase 5 — Word journal & training",
+        "items": [
+          "Add a personal word journal recording accepted words, best-scoring plays, longest words and discovered bonus anagrams. Count distinct words and allow sorting by length, score and frequency.",
+          "Build targeted practice drills for short hooks, prefixes and suffixes, crosswords and anagrams using the existing dictionary and hint index. Offer optional explanations of scoring and placement errors.",
+          "Add post-game statistics showing word-length distribution, multiplier use, missed opportunities where confidently detectable, and comparison with the player's own records. Do not invent word definitions or require a remote dictionary service.",
+          "Keep journal storage bounded and avoid heavy dictionary searches on the UI thread. Validate that training does not alter competitive records or existing game rules."
+        ]
+      },
+      {
+        "title": "Phase 6 — Local multiplayer & custom matches",
+        "items": [
+          "Add same-device two-player duels using the existing shared-board turn rules. Give each player a private rack view during handover, configurable turn count and optional turn timer.",
+          "Add a custom match setup with selectable board size where supported, rack size, timers and scoring modifiers. Centralize settings in a rules configuration and clearly label custom records separately from standard scores.",
+          "Add a rematch option, match history and safe pause/resume or a clear forfeit confirmation. Preserve existing AI Duel and Blitz behavior.",
+          "Test turn handover, timer expiry, invalid moves, ties, rack replenishment, saved state and mobile interaction. Do not add online multiplayer or a backend in this phase."
+        ]
+      }
+    ]
   },
   {
     "id": "nexus-command",
@@ -68,7 +183,8 @@ const GAMES = [
     "theme": "battle",
     "updatedAt": "2026-12-04T20:23:43Z",
     "summary": "Deploy sci-fi armies and watch large real-time battles unfold. Progress through campaign missions, unlock units and experiment with custom sandbox engagements.",
-    "contents": []
+    "contents": [],
+    "cover": "assets/covers/nexus-command.webp"
   },
   {
     "id": "castle-wars",
@@ -510,10 +626,6 @@ const DEVELOPMENT = {
   ],
   "nexus-command": [
     [
-      "0gwznrrf4p#edit:new",
-      "PUv5T5wi7FqHXSNDkBvD"
-    ],
-    [
       "z7h1vql7ub#edit:new",
       "hPLavtbOWllAQkLEZEAH"
     ]
@@ -586,8 +698,8 @@ const DEVELOPMENT = {
   ],
   "starfall-frontier": [
     [
-      "cuj3973xla#edit:new",
-      "L0T8JSHEpRIEFXp9qaDY"
+      "wqaf2xjszi#edit",
+      null
     ]
   ]
 };
@@ -610,6 +722,7 @@ battle: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hi
 space: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="ship" x2="0" y2="1"><stop stop-color="#b4fcff"/><stop offset="1" stop-color="#5171b9"/></linearGradient><radialGradient id="planet"><stop stop-color="#563d93"/><stop offset="1" stop-color="#151731"/></radialGradient></defs><g fill="#a5defa" opacity=".8"><circle cx="35" cy="40" r="1.5"/><circle cx="88" cy="104" r="2"/><circle cx="170" cy="32" r="1.3"/><circle cx="300" cy="46" r="1.6"/><circle cx="410" cy="29" r="2"/><circle cx="449" cy="149" r="1.4"/><circle cx="335" cy="177" r="1.5"/><circle cx="72" cy="204" r="1.5"/><circle cx="190" cy="186" r="1"/></g><circle cx="377" cy="100" r="58" fill="url(#planet)" stroke="#8669b9" stroke-opacity=".4"/><ellipse cx="377" cy="100" rx="83" ry="17" transform="rotate(-23 377 100)" fill="none" stroke="#a58ee4" stroke-opacity=".48" stroke-width="2"/><g stroke="#25e7fd" opacity=".55" stroke-width="2"><path d="M112 150v-38M150 79V54M305 146v-39M319 51V27"/></g><g transform="translate(240 125)"><path d="M-16 42L-8 86L0 53L8 86L16 42" fill="#ef4cff" opacity=".8"/><path d="M-10 42L0 72L10 42" fill="#c4fcff"/><path d="M0-70L19-9L62 34L17 24L0 44L-17 24L-62 34L-19-9Z" fill="url(#ship)" stroke="#c2fcff" stroke-width="2"/><path d="M0-45L10-4L0 8L-10-4Z" fill="#1b315e" stroke="#36efff"/><path d="M-52 29L-35 8M52 29L35 8" stroke="#f65dce" stroke-width="4"/></g></svg>',
 word: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="tile" x2="0" y2="1"><stop stop-color="#fff2b4"/><stop offset=".48" stop-color="#f7cc66"/><stop offset="1" stop-color="#c08a30"/></linearGradient><pattern id="board" width="48" height="48" patternUnits="userSpaceOnUse"><rect x="2" y="2" width="44" height="44" rx="5" fill="#8884d0" fill-opacity=".08" stroke="#bdb1e6" stroke-opacity=".13"/></pattern></defs><rect x="72" y="0" width="336" height="240" fill="url(#board)"/><g fill="#b77dec" opacity=".5"><rect x="122" y="50" width="44" height="44" rx="5"/><rect x="314" y="146" width="44" height="44" rx="5"/></g><g transform="translate(119 98)" font-family="Georgia,serif" font-weight="bold" font-size="28" text-anchor="middle" fill="#33224b"><g><rect x="0" width="46" height="46" rx="6" fill="url(#tile)" stroke="#fff2b4"/><text x="23" y="32">W</text></g><g transform="translate(48 0)"><rect width="46" height="46" rx="6" fill="url(#tile)" stroke="#fff2b4"/><text x="23" y="32">O</text></g><g transform="translate(96 0)"><rect width="46" height="46" rx="6" fill="url(#tile)" stroke="#fff2b4"/><text x="23" y="32">R</text></g><g transform="translate(144 0)"><rect width="46" height="46" rx="6" fill="url(#tile)" stroke="#fff2b4"/><text x="23" y="32">D</text></g><g transform="translate(192 0)"><rect width="46" height="46" rx="6" fill="url(#tile)" stroke="#fff2b4"/><text x="23" y="32">S</text></g><g transform="translate(48 -48)"><rect width="46" height="46" rx="6" fill="url(#tile)" stroke="#fff2b4"/><text x="23" y="32">M</text></g><g transform="translate(48 48)"><rect width="46" height="46" rx="6" fill="url(#tile)" stroke="#fff2b4"/><text x="23" y="32">J</text></g><g transform="translate(48 96)"><rect width="46" height="46" rx="6" fill="url(#tile)" stroke="#fff2b4"/><text x="23" y="32">O</text></g></g></svg>'
 };
+const IDEAS_PREAMBLE = "Build upon the existing game rather than recreating it. Preserve the current UI, visual identity, working gameplay, content and saved progression. Reuse and extend existing modular systems; add new components only as needed to support this phase. Balance new features as necessary, keep existing modes compatible, and test the affected systems before finishing.";
 const $=id=>document.getElementById(id);
 let category="All",active=null,lastFocus=null,developerMode=false;
 const devKey="bens-arcade-developer-mode-v1";
@@ -663,8 +776,29 @@ const categories=["All",...new Set(GAMES.map(g=>g.category)),"Favourites"];
 function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
 function save(){try{localStorage.setItem(key,JSON.stringify([...favourites]));}catch{}}
 function drawFilters(){ $("filters").replaceChildren(...categories.map(c=>{const b=el("button","chip",c==="Favourites"?"★ Favourites":c);b.type="button";b.setAttribute("aria-pressed",String(c===category));b.addEventListener("click",()=>{category=c;render();});return b;}));}
+function ideaPrompt(g,phase){return IDEAS_PREAMBLE+"\n\nGame: "+g.title+"\n\n"+phase.title+"\n\n"+phase.items.map(item=>"- "+item).join("\n");}
+async function copyIdea(g,phase,button){
+ const prompt=ideaPrompt(g,phase), fallback=$("ideas-fallback"), status=$("ideas-status");
+ fallback.hidden=true;status.textContent="";
+ try{if(!navigator.clipboard||!navigator.clipboard.writeText)throw new Error("Clipboard unavailable");await navigator.clipboard.writeText(prompt);button.textContent="Copied ✓";status.textContent=phase.title+" copied, including the standard instruction.";}
+ catch{fallback.value=prompt;fallback.hidden=false;fallback.focus();fallback.select();status.textContent="Clipboard unavailable. Select and copy the complete prompt below.";}
+}
+function openIdeas(g){
+ if(!developerMode)return;
+ $("ideas-title").textContent=g.title+" — Expansion ideas";
+ $("ideas-preamble").textContent=IDEAS_PREAMBLE;
+ $("ideas-status").textContent="";$("ideas-fallback").hidden=true;$("ideas-fallback").value="";
+ const phases=(Array.isArray(g.ideas)?g.ideas:[]).filter(p=>p&&typeof p.title==="string"&&Array.isArray(p.items)&&p.items.length&&p.items.every(x=>typeof x==="string"&&x.trim()));
+ $("ideas-list").replaceChildren(...(phases.length?phases.map(phase=>{
+  const section=el("section","info-group ideas-phase"),head=el("div","ideas-phase-head"),copy=el("button","btn","Copy phase prompt");
+  copy.type="button";copy.setAttribute("aria-label","Copy prompt for "+phase.title);copy.addEventListener("click",()=>copyIdea(g,phase,copy));
+  head.append(el("h4","",phase.title),copy);const ul=el("ul");ul.append(...phase.items.map(item=>el("li","",item)));section.append(head,ul);return section;
+ }):[el("p","small","No expansion phases have been authored for this game yet.")]));
+ $("game-ideas").scrollTop=0;$("game-ideas").showModal();
+}
+$("ideas-close").addEventListener("click",()=>$("game-ideas").close());
 function makeDevelopment(g){
- const panel=el("div","dev-details");panel.append(el("span","tag","Perchance development"));
+ const panel=el("div","dev-details");panel.append(el("span","tag","Developer tools"));const ideas=el("button","btn","Ideas");ideas.type="button";ideas.setAttribute("aria-label","Expansion ideas for "+g.title);ideas.addEventListener("click",()=>openIdeas(g));panel.append(ideas,el("span","tag","Perchance development"));
  const entries=DEVELOPMENT[g.id]||[];
  entries.forEach(([path,password],i)=>{
   const entry=el("div","dev-entry");
@@ -675,10 +809,10 @@ function makeDevelopment(g){
    copy.type="button";copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(password);copy.textContent="Copied";}catch{copy.textContent="Select and copy code";}});
    row.append(value,copy);entry.append(row);
   }else entry.append(el("span","small","No password recorded"));
-  if(g.id==="nexus-command")entry.append(el("span","small","Version/password pairing inferred"));
+  if(g.id==="nexus-command")entry.append(el("span","small","Official V2 · Existing development code not independently verified"));
   panel.append(entry);
  });
- if(["dark-signal","neon-bastion","nexus-command"].includes(g.id))panel.append(el("span","small","Project match unverified"));
+ if(["dark-signal","neon-bastion"].includes(g.id))panel.append(el("span","small","Project match unverified"));
  return panel;
 }
 function makeCard(g){
@@ -704,7 +838,7 @@ $("game-info").addEventListener("close",()=>{infoGame=null;if(infoPlayed&&sortMo
 $("info-play").addEventListener("click",()=>{if(infoGame)launchTracked(infoGame);});
 $("info-play").addEventListener("auxclick",e=>{if(e.button===1&&infoGame)launchTracked(infoGame);});
 $("direct").addEventListener("click",()=>{if(active){recordPlay(active);refreshPlayed(active);}});
-window.addEventListener("storage",e=>{if(e.key===historyKey){readHistory();if(!$("game-info").open&&!active)render();else if(infoGame)refreshPlayed(infoGame);}});
+window.addEventListener("storage",e=>{if(e.key===historyKey){readHistory();if(!$("game-info").open&&!$("game-ideas").open&&!active)render();else if(infoGame)refreshPlayed(infoGame);}});
 $("developer-toggle").addEventListener("click",()=>{developerMode=!developerMode;try{localStorage.setItem(devKey,String(developerMode));}catch{}render();});
 $("search").addEventListener("input",render);$("reset").addEventListener("click",()=>{category="All";$("search").value="";render();$("search").focus();});$("back").addEventListener("click",closeGame);
 const full=$("fullscreen");full.hidden=!$("player").requestFullscreen;
