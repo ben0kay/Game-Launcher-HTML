@@ -174,7 +174,7 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
   <canvas id="gameCanvas" width="1531" height="963"></canvas>
 
   <!-- MAIN MENU -->
-  <div id="menu" class="screen" hidden="">
+  <div id="menu" class="screen">
     <div class="menu-inner">
       <div class="game-logo">STELLAR<br><span>BASTION</span></div>
       <div class="tagline">Hold the Core. Break the Swarm.</div>
@@ -249,42 +249,35 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
   </div>
 
   <!-- HUD -->
-  <div id="hud">
+  <div id="hud" hidden="">
     <div id="topbar">
       <button id="menuBtn" class="btn small">☰</button>
-      <span id="levelNameEl" class="pill">M2: Double Breach</span>
-      <span id="waveEl" class="pill">Wave 2/14</span>
-      <span id="creditsEl" class="pill gold">◈ 400</span>
+      <span id="levelNameEl" class="pill">Mission 1</span>
+      <span id="waveEl" class="pill">Wave 0/12</span>
+      <span id="creditsEl" class="pill gold">◈ 0</span>
       <span id="salvageEl" class="pill green" title="Salvage: stripped from heavies. Spend on research &amp; Nanite Surge.">⚙ 0</span>
       <span id="coreEl" class="pill blue">⬢ Core 20</span>
-      <span id="leftEl" class="pill red">☄ 9 left</span>
-      <button id="waveBtn" class="btn small primary" disabled="">Wave in progress…</button>
+      <span id="leftEl" class="pill red">☄ 0 left</span>
+      <button id="waveBtn" class="btn small primary">Send Wave ▸</button>
       <button id="speedBtn" class="btn small">1×</button>
-      <button id="pauseBtn" class="btn small">▶</button>
+      <button id="pauseBtn" class="btn small">⏸</button>
       <button id="muteBtn2" class="btn small">🔊</button>
     </div>
     <div id="playArea">
       <div id="side">
         <div class="side-title">Commander <span class="dim">· Z X V C</span></div>
-        <div id="abilityBtns"><button class="ab-btn ready" id="ab_lance" title="Designate a strike zone: 450 damage in a 1.25 blast after 0.9s."><span class="dot" style="background:#ff5d6c"></span><span class="nm">Orbital Lance</span><span class="key">Z</span><span class="cost"> ◈30</span></button><button class="ab-btn ready" id="ab_over" title="+60% fire rate for all towers, 12s."><span class="dot" style="background:#ff5d6c"></span><span class="nm">Overcharge</span><span class="key">X</span><span class="cost">RDY</span></button><button class="ab-btn ready" id="ab_frost" title="Flash-freeze every ship on the board: 80% slow for 5s."><span class="dot" style="background:#ff5d6c"></span><span class="nm">Cryo Snap</span><span class="key">V</span><span class="cost"> ◈20</span></button><button class="ab-btn" id="ab_nano" disabled="" title="Fully heal and revive every tower."><span class="dot" style="background:#ff5d6c"></span><span class="nm">Nanite Surge</span><span class="key">C</span><span class="cost"> 4⚙</span></button></div>
+        <div id="abilityBtns"></div>
         <div class="side-title">Build</div>
-        <div id="towerBtns"><button class="tw-btn" id="tw_minigun" title="Human rotary minigun. Fast tiny dumbfire tracers, no seeking — leads and misses fast movers."><span class="dot" style="background:#ffd166"></span><span class="nm">Minigun Nest</span><span class="key">1</span><span class="cost">◈45</span></button><button class="tw-btn" id="tw_pulse" title="Cheap rapid-fire turret. The backbone of any defense."><span class="dot" style="background:#35f0ff"></span><span class="nm">Pulse Blaster</span><span class="key">2</span><span class="cost">◈50</span></button><button class="tw-btn" id="tw_rail" title="Extreme range sniper. Huge single hits, slow cycle."><span class="dot" style="background:#cfeeff"></span><span class="nm">Railgun Lance</span><span class="key">3</span><span class="cost">◈130</span></button><button class="tw-btn" id="tw_flak" title="Splash damage shells. Shreds packed swarms."><span class="dot" style="background:#ff9a3d"></span><span class="nm">Flak Cannon</span><span class="key">4</span><span class="cost">◈110</span></button><button class="tw-btn" id="tw_vulcan" title="Twin heavy chainguns. Long-range shredder that chews heavies too."><span class="dot" style="background:#ff9f1c"></span><span class="nm">Vulcan Array</span><span class="key">5</span><span class="cost">◈125</span></button><button class="tw-btn" id="tw_cryo" title="Freezing mist: damages and slows everything it touches."><span class="dot" style="background:#7ddcff"></span><span class="nm">Cryo Emitter</span><span class="key">6</span><span class="cost">◈120</span></button><button class="tw-btn" id="tw_tesla" title="Lightning arcs chain between up to 4 ships. No projectile."><span class="dot" style="background:#c07dff"></span><span class="nm">Tesla Coil</span><span class="key">7</span><span class="cost">◈160</span></button><button class="tw-btn" id="tw_missile" title="Long-range homing missiles with a big blast."><span class="dot" style="background:#ffd34d"></span><span class="nm">Missile Silo</span><span class="key">8</span><span class="cost">◈185</span></button><button class="tw-btn" id="tw_beam" title="Continuous beam. Damage ramps up the longer it stays locked."><span class="dot" style="background:#ff3df0"></span><span class="nm">Prism Laser</span><span class="key">9</span><span class="cost">◈210</span></button><button class="tw-btn" id="tw_gravity" title="No gun. Projects a huge field that slows ships to a crawl."><span class="dot" style="background:#9a6bff"></span><span class="nm">Gravity Well</span><span class="key">0</span><span class="cost">◈135</span></button><button class="tw-btn" id="tw_repair" title="Nanite drones heal damaged towers and revive wrecked ones fast."><span class="dot" style="background:#5dffa0"></span><span class="nm">Repair Bay</span><span class="key">Q</span><span class="cost">◈130</span></button><button class="tw-btn" id="tw_overdrive" title="Supercharges nearby towers: +damage and +fire rate."><span class="dot" style="background:#ff7a3d"></span><span class="nm">Overdrive Core</span><span class="key">W</span><span class="cost">◈190</span></button><button class="tw-btn" id="tw_mine" title="Burrows proximity mines that ambush ships. Great on bends. No gun."><span class="dot" style="background:#ffde59"></span><span class="nm">Mine Layer</span><span class="key">E</span><span class="cost">◈140</span></button><button class="tw-btn" id="tw_bulwark" title="Shield umbrella: nearby towers take -35% damage and self-repair."><span class="dot" style="background:#8fd0ff"></span><span class="nm">Bulwark Projector</span><span class="key">R</span><span class="cost">◈150</span></button><button class="tw-btn" id="tw_mortar" title="Lobs slow arcing shells over the battle: huge splash, but can't hit close targets and fast ships dodge the shells."><span class="dot" style="background:#ffa94d"></span><span class="nm">Siege Mortar</span><span class="key">T</span><span class="cost">◈170</span></button><div class="side-sub">Fortress · G H J</div><button class="tw-btn fort" id="tw_foundry" title="Fortress mint: forges 1.6 credits/sec all mission long. Economy wins wars — defend it."><span class="dot" style="background:#f5c542"></span><span class="nm">Credit Foundry</span><span class="key">G</span><span class="cost">◈160</span></button><button class="tw-btn fort" id="tw_extractor" title="Strips the battlefield: +0.11 salvage/sec. Feeds research and Nanite Surge."><span class="dot" style="background:#b6ff5d"></span><span class="nm">Salvage Extractor</span><span class="key">H</span><span class="cost">◈150</span></button><button class="tw-btn fort" id="tw_wall" title="Cheap armored barricade. Huge hull soaks shells meant for real towers."><span class="dot" style="background:#8aa3c0"></span><span class="nm">Aegis Wall</span><span class="key">J</span><span class="cost">◈35</span></button></div>
+        <div id="towerBtns"></div>
         <div class="side-title">Research <span class="dim">· ⚙ salvage</span></div>
-        <div id="techRows"><div class="tech-row" title="+10% kinetic damage / lvl (miniguns, vulcan, flak, missiles, railguns, mines)."><div class="tech-top"><b>Coilgun Rounds</b><span class="pips">○○○</span></div>
-          <div class="tech-desc">+10% kinetic damage / lvl (miniguns, vulcan, flak, missiles, railguns, mines).</div><button class="btn small" disabled="">Research ◈60 + 2⚙</button></div><div class="tech-row" title="+10% energy damage / lvl (pulse, tesla, prism, cryo)."><div class="tech-top"><b>Flux Capacitors</b><span class="pips">○○○</span></div>
-          <div class="tech-desc">+10% energy damage / lvl (pulse, tesla, prism, cryo).</div><button class="btn small" disabled="">Research ◈60 + 2⚙</button></div><div class="tech-row" title="+6% range / lvl for all towers."><div class="tech-top"><b>Targeting AI</b><span class="pips">○○○</span></div>
-          <div class="tech-desc">+6% range / lvl for all towers.</div><button class="btn small" disabled="">Research ◈60 + 2⚙</button></div><div class="tech-row" title="+5% fire rate / lvl for all towers."><div class="tech-top"><b>Overclock</b><span class="pips">○○○</span></div>
-          <div class="tech-desc">+5% fire rate / lvl for all towers.</div><button class="btn small" disabled="">Research ◈80 + 4⚙</button></div><div class="tech-row" title="+25% tower hull &amp; repair / lvl."><div class="tech-top"><b>Bastion Plating</b><span class="pips">○○○</span></div>
-          <div class="tech-desc">+25% tower hull &amp; repair / lvl.</div><button class="btn small" disabled="">Research ◈50 + 3⚙</button></div><div class="tech-row" title="+12% credits &amp; salvage from kills / lvl."><div class="tech-top"><b>Reclaim Crews</b><span class="pips">○○○</span></div>
-          <div class="tech-desc">+12% credits &amp; salvage from kills / lvl.</div><button class="btn small" disabled="">Research ◈50 + 3⚙</button></div><div class="tech-row" title="+25% fortress building income / lvl (foundries &amp; extractors)."><div class="tech-top"><b>Logistics Grid</b><span class="pips">○○○</span></div>
-          <div class="tech-desc">+25% fortress building income / lvl (foundries &amp; extractors).</div><button class="btn small" disabled="">Research ◈60 + 2⚙</button></div></div>
-        <div id="perkList" class="perk-list"><div class="perk-head">Bastion upgrades:</div><span class="perk-chip" title="+30% fortress building income.">Boomtown Charter ×1</span></div>
-        <div id="selInfo" class="sel-info">Select a tower, then click a tile.<br><br><b>Next:</b> —<br><span style="color:#35f0ff">⬢ Core 20/20</span><br><div><button class="btn small" title="Permanent: +4 max Core hull and +6 heal">Fortify Core +4 ◈90</button></div><br><label style="font-size: 12px; cursor: pointer;"><input type="checkbox"> auto-send waves</label></div>
+        <div id="techRows"></div>
+        <div id="perkList" class="perk-list"></div>
+        <div id="selInfo" class="sel-info">Select a tower, then click a tile.</div>
       </div>
       <div id="canvasWrap"></div>
     </div>
     <div id="toast">Packing offline file…</div>
-    <div id="tip" style="left: 110px; top: 266px; position: fixed;" hidden=""><b>Minigun Nest</b> (◈45)<br>Human rotary minigun. Fast tiny dumbfire tracers, no seeking — leads and misses fast movers.<br>Rng 2.4 · dmg 3 × 7/s</div>
+    <div id="tip" hidden=""></div>
   </div>
 
   <!-- DRAFT (between-wave perk pick) -->
@@ -292,16 +285,16 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
     <div class="panel">
       <h2>⬆ Bastion Upgrade</h2>
       <p class="draft-sub">Wave cleared. Choose one system upgrade, Commander.</p>
-      <div id="draftCards" class="draft-cards"><button class="draft-card"><h3>Boomtown Charter</h3><div class="draft-lvl">Lv 1/3</div><p>+30% fortress building income.</p><span class="draft-pick">Install ▸</span></button><button class="draft-card"><h3>Bounty Ledger</h3><div class="draft-lvl">Lv 1/3</div><p>+10% credits from kills.</p><span class="draft-pick">Install ▸</span></button><button class="draft-card"><h3>Deep Chill</h3><div class="draft-lvl">Lv 1/2</div><p>Slows are 8% stronger.</p><span class="draft-pick">Install ▸</span></button></div>
+      <div id="draftCards" class="draft-cards"></div>
     </div>
   </div>
 
   <!-- OVERLAY (pause / victory / defeat) -->
-  <div id="overlay">
+  <div id="overlay" hidden="">
     <div class="panel">
-      <h2 id="ovTitle">⏸ Paused</h2>
-      <div id="ovBody">Mission 2: Double Breach · Wave 2/14<br>Core 20/20 · ◈ 400 · 9 kills</div>
-      <div id="ovBtns" class="row center"><button class="btn primary">Resume ▶</button><button class="btn ">Restart ↻</button><button class="btn download">⬇ Download offline</button><button class="btn ghost">Quit to menu</button></div>
+      <h2 id="ovTitle">Paused</h2>
+      <div id="ovBody"></div>
+      <div id="ovBtns" class="row center"></div>
     </div>
   </div>
 </div>

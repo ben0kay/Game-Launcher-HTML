@@ -209,7 +209,7 @@
 
 <div class="hud" id="topbarEl">
   <div class="pill">AEGIS-9 <b>VANGUARD</b></div>
-  <div class="pill">SECTOR <b id="sectorNumEl">01</b> · <span id="planetEl">Sable Verge</span></div>
+  <div class="pill">SECTOR <b id="sectorNumEl">01</b> · <span id="planetEl">Pale Choir</span></div>
   <div class="pill">KILLS <b id="killsEl">0</b></div>
   <div class="pill">SCRAP <b id="scrapEl">0</b></div>
   <div class="pill">LV <b id="lvlEl">1</b></div>
@@ -1892,7 +1892,7 @@ async function downloadOffline() {
     const html = "<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\">" +
       "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
       "<title>DARK SIGNAL: Rogue Sector — Offline</title><style>\n" + css + "\n</style></head><body>\n" +
-      bodyHtml + "\n<script>\n" + bundle + "\n<\/script></body></html>";
+      bodyHtml + "\n<script>\n" + bundle + "\n</script></body></html>";
     if (bodyHtml.includes("game.js")) throw new Error("offline body still references game.js — aborting");
     const blob = new Blob([html], { type: "text/html" });
     const url = URL.createObjectURL(blob);

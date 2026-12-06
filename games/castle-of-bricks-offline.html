@@ -1,0 +1,2116 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Castle of Bricks - offline</title><style>/*! normalize.css v3.0.3 | MIT License | github.com/necolas/normalize.css */html{font-family:sans-serif;-ms-text-size-adjust:100%;-webkit-text-size-adjust:100%}body{margin:0}article,aside,details,figcaption,figure,footer,header,hgroup,main,menu,nav,section{display:block}audio,canvas,progress,video{display:inline-block;vertical-align:baseline}audio:not([controls]){display:none;height:0}[hidden]{display:none!important}template{display:none}a{background-color:transparent}a:active,a:hover{outline:0}abbr[title]{border-bottom:1px dotted}b,strong{font-weight:700}dfn{font-style:italic}h1{font-size:2em;margin:.67em 0}mark{background:#ff0;color:#000}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sup{top:-.5em}sub{bottom:-.25em}img{border:0}svg:not(:root){overflow:hidden}figure{margin:1em 40px}hr{box-sizing:content-box;height:0}pre{overflow:auto}code,kbd,pre,samp{font-family:monospace,monospace;font-size:1em}button:not([disabled]),input:not([disabled]),optgroup:not([disabled]),select:not([disabled]),textarea:not([disabled]){color:inherit}button,input,optgroup,select,textarea{font:inherit;margin:0}button{overflow:visible}button,select{text-transform:none}button,html input[type=button],input[type=reset],input[type=submit]{-webkit-appearance:button;cursor:pointer}button[disabled],html input[disabled]{cursor:default}button::-moz-focus-inner,input::-moz-focus-inner{border:0;padding:0}input{line-height:normal}input[type=checkbox],input[type=radio]{box-sizing:border-box;padding:0}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{height:auto}input[type=search]{-webkit-appearance:textfield;box-sizing:content-box}input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none}fieldset{border:1px solid #c0c0c0;margin:0 2px;padding:.35em .625em .75em}legend{border:0;padding:0}textarea{overflow:auto}optgroup{font-weight:700}table{border-collapse:collapse;border-spacing:0}td,th{padding:0}
+html{margin:0;padding:0;width:100%;height:100%;box-sizing:border-box}*,*:before,*:after{box-sizing:inherit}body{margin:0;padding:0;text-align:center}hidden{position:fixed;top:-14000px;left:-14000px}body ul,body ol{text-align:left}
+.ldspmzjfhueifssge-ring{display:inline-block;position:relative;width:64px;height:64px}.ldspmzjfhueifssge-ring div{box-sizing:border-box;display:block;position:absolute;width:51px;height:51px;margin:6px;border:6px solid #444;border-radius:50%;animation:lds-ring 1.2s cubic-bezier(.5,0,.5,1) infinite;border-color:#444 transparent transparent transparent}.ldspmzjfhueifssge-ring div:nth-child(1){animation-delay:-.45s}.ldspmzjfhueifssge-ring div:nth-child(2){animation-delay:-.3s}.ldspmzjfhueifssge-ring div:nth-child(3){animation-delay:-.15s}@keyframes lds-ring{0%{transform:rotate(0)}to{transform:rotate(360deg)}}
+#perchance-error-container{display:none;position:fixed;inset:0;font-family:monospace;z-index:1000000001}#perchance-error-container blockquote{background:#eee;padding:1em}#perchance-error-container .perchance-error-outer-wrapper{margin:auto;box-sizing:border-box;max-width:90%}#perchance-error-container .perchance-error-background{z-index:-1;position:fixed;top:0;left:0;width:100%;height:100%;opacity:.2;background:#000;transition:opacity .15s linear}#perchance-error-container .perchance-error-content-wrapper{overflow:hidden;background:#fff;height:100%;width:100%;border-radius:3px}#perchance-error-container button,#perchance-error-container input{height:3em}#perchance-error-container button{background:#eee;color:#444;width:50%;border:none;outline:none;font-size:90%}#perchance-error-container button:hover{background:#e1e1e1}#perchance-error-container button.main{background:#444;color:#fff}#perchance-error-container button.main:hover{background:#333}#perchance-error-container span.link{cursor:pointer;text-decoration:underline;color:#1212ff}#perchance-error-container code{padding:.1em .3em;background:#eee}
+
+#cobWar { --cob-bg:#0e1322; font-family: ui-monospace, Menlo, Consolas, monospace; color:#e8dcc0; }
+#cobWar * { box-sizing: border-box; }
+#app { max-width: 1000px; margin: 0 auto; padding: 8px; }
+#topbar { display:flex; gap:6px; align-items:center; flex-wrap:wrap; background:#1a2138; border:2px solid #3a4666; border-radius:8px; padding:6px 8px; margin-bottom:6px; }
+#levelLabel { font-weight:bold; font-size:13px; color:#ffe9a3; min-width:170px; }
+#coinsLabel { font-size:13px; background:#2a1a08; border:1px solid #8a6a2a; padding:3px 8px; border-radius:12px; }
+#coinsLabel.all { background:#1d4a22; border-color:#7dff8a; color:#d6ffd6; }
+#pieceBar { display:flex; gap:4px; flex-wrap:wrap; flex:1; min-width:200px; }
+.pieceBtn { display:flex; flex-direction:column; align-items:center; background:#232c47; border:2px solid #3a4666; border-radius:6px; padding:2px 4px; cursor:pointer; color:#e8dcc0; font-size:10px; }
+.pieceBtn.active { border-color:#ffd257; background:#3a2f18; box-shadow:0 0 8px #ffd25766; }
+.pieceBtn.empty { opacity:0.45; }
+.pieceBtn canvas { image-rendering: pixelated; }
+.toolBtn, .miniBtn { background:#232c47; color:#e8dcc0; border:2px solid #3a4666; border-radius:6px; padding:5px 9px; cursor:pointer; font-size:13px; font-family:inherit; }
+.toolBtn.active { border-color:#7dff8a; background:#1d3a22; }
+.toolBtn:hover, .miniBtn:hover, .pieceBtn:hover { border-color:#ffd257; }
+#wrap { position:relative; width:100%; max-width:960px; margin:0 auto; }
+#game { width:100%; height:auto; display:block; background:#000; border:3px solid #3a4666; border-radius:8px; image-rendering:pixelated; image-rendering:crisp-edges; cursor:crosshair; touch-action:none; }
+#hintBar { text-align:center; font-size:12px; color:#b9c4de; min-height:18px; margin:4px 0; }
+.overlay { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(8,10,20,0.88); border-radius:8px; z-index:5; padding:12px; }
+.overlay[hidden] { display:none !important; }
+.panel { background:#1a2138; border:3px solid #8a6a2a; border-radius:10px; padding:18px 22px; max-width:560px; width:100%; max-height:100%; overflow:auto; text-align:center; }
+.panel h1 { margin:0 0 4px; color:#ffd257; font-size:26px; letter-spacing:1px; text-shadow:2px 2px 0 #5e3a1a; }
+.panel h2 { color:#ffd257; margin:0 0 10px; }
+.panel .sub { color:#9aa0b5; font-size:12px; margin-bottom:12px; }
+.menuBtns { display:flex; flex-direction:column; gap:8px; margin:12px 0; }
+.bigBtn { background:#8a5a2a; border:2px solid #ffd257; color:#fff2cf; font-size:15px; padding:10px; border-radius:8px; cursor:pointer; font-family:inherit; font-weight:bold; }
+.bigBtn:hover { background:#a9743a; }
+.bigBtn.secondary { background:#232c47; border-color:#3a4666; font-size:13px; font-weight:normal; }
+.rowBtns { display:flex; gap:6px; justify-content:center; margin-top:8px; }
+#levelGrid { display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; margin:10px 0; }
+.lvlBtn { aspect-ratio:1; font-size:20px; background:#232c47; color:#ffe9a3; border:2px solid #3a4666; border-radius:8px; cursor:pointer; }
+.lvlBtn.done { border-color:#ffd257; background:#3a2f18; }
+.lvlBtn.locked { opacity:0.35; cursor:not-allowed; }
+.lvlBtn small { font-size:11px; display:block; }
+.lvlBtn span { font-size:20px; }
+#customGrid { text-align:left; margin-top:6px; }
+.customRow { display:flex; gap:8px; align-items:center; margin:4px 0; }
+.customName { flex:1; font-size:13px; }
+.miniBtn.danger { border-color:#a32f2f; }
+.dim { color:#8a8fa3; font-size:12px; }
+#winModal .panel, #pauseModal .panel { max-width:380px; }
+.modal { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(8,10,20,0.7); z-index:6; border-radius:8px; }
+.modal[hidden] { display:none !important; }
+#touchCtrls { display:none; justify-content:space-between; margin-top:6px; }
+#touchCtrls button { font-size:22px; padding:10px 22px; background:#232c47; color:#ffe9a3; border:2px solid #3a4666; border-radius:10px; }
+@media (pointer:coarse) { #touchCtrls { display:flex; } }
+#testBar { display:flex; gap:8px; align-items:center; background:#3a2f18; border:2px solid #ffd257; border-radius:8px; padding:6px 10px; margin-bottom:6px; font-size:13px; }
+#testBar[hidden] { display:none; }
+#editor { background:#141a2e; border:2px solid #8a6a2a; border-radius:8px; padding:8px; margin-top:6px; }
+#editor[hidden] { display:none; }
+#edBrushes { display:flex; gap:4px; flex-wrap:wrap; margin:6px 0; }
+#edBrushes button { background:#232c47; color:#e8dcc0; border:2px solid #3a4666; border-radius:6px; padding:5px 8px; cursor:pointer; font-size:12px; }
+#edBrushes button.active { border-color:#ffd257; background:#3a2f18; }
+.edRow { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:6px 0; font-size:12px; }
+.edRow input[type=text] { background:#0e1322; color:#ffe9a3; border:1px solid #3a4666; border-radius:4px; padding:4px 6px; font-family:inherit; }
+.edRow input[type=number] { width:44px; background:#0e1322; color:#ffe9a3; border:1px solid #3a4666; border-radius:4px; padding:3px; }
+#edExportText { width:100%; height:56px; background:#0e1322; color:#9fe8a8; border:1px solid #3a4666; border-radius:4px; font-size:10px; }
+.helpList { text-align:left; font-size:13px; line-height:1.7; }
+.helpList kbd { background:#0e1322; border:1px solid #3a4666; border-radius:4px; padding:0 5px; }
+body { text-align:left; }
+/* Castle-of-Elite grey UI */
+#topbar { background:#9a9aa2; border-color:#55555e; }
+#levelLabel { color:#1c1c20; background:#c9c9c9; border:1px solid #55555e; border-radius:4px; padding:2px 8px; }
+#coinsLabel { background:#c9c9c9; border-color:#55555e; color:#1c1c20; }
+#coinsLabel.all { background:#3f8e3f; border-color:#1c5e1c; color:#fff; }
+.pieceBtn { background:#c9c9c9; border-color:#55555e; color:#1c1c20; }
+.pieceBtn.active { border-color:#7e1f3a; background:#e8a0b4; box-shadow:0 0 8px #cf3f6688; }
+.toolBtn, .miniBtn { background:#c9c9c9; color:#1c1c20; border-color:#55555e; }
+.toolBtn.active { border-color:#1c5e1c; background:#8fd08f; }
+.toolBtn:hover, .miniBtn:hover, .pieceBtn:hover { border-color:#7e1f3a; }
+.panel { background:#c9c9c9; border-color:#55555e; color:#1c1c20; }
+.panel h1, .panel h2 { color:#7e1f3a; text-shadow:1px 1px 0 #fff; }
+.panel .sub, .dim { color:#3f3f46; }
+.bigBtn { background:#8e8e96; border-color:#55555e; color:#1c1c20; }
+.bigBtn:hover { background:#a8a8b0; }
+.bigBtn.secondary { background:#b3b3b3; }
+.lvlBtn { background:#b3b3b3; color:#1c1c20; border-color:#55555e; }
+.lvlBtn.done { border-color:#7e1f3a; background:#e8a0b4; }
+#game { border-color:#55555e; }
+#hintBar { color:#3f3f46; }
+.helpList kbd { background:#9a9aa2; border-color:#55555e; color:#1c1c20; }
+#testBar { background:#e8a0b4; border-color:#7e1f3a; color:#1c1c20; }
+#editor { background:#9a9aa2; border-color:#55555e; color:#1c1c20; }
+#edBrushes button { background:#c9c9c9; color:#1c1c20; border-color:#55555e; }
+#edBrushes button.active { background:#e8a0b4; border-color:#7e1f3a; }
+</style></head><body><div id="app">
+  <div id="topbar">
+    <span id="levelLabel">1/15</span>
+    <span id="coinsLabel">🪙 0/4</span>
+    <div id="pieceBar"><span class="dim" style="font-size: 12px;">no blocks — find the red caches!</span></div>
+    <button id="toolBuildBtn" class="toolBtn active" title="Build (Tab)">🧱</button>
+    <button id="toolHammerBtn" class="toolBtn" title="Hammer: smash cracked + remove placed (Tab / right-click)">🔨</button>
+    <button id="rotBtn" class="toolBtn" title="Rotate (Q/E / wheel)">⟳</button>
+    <button id="restartBtn" class="toolBtn" title="Restart (R)">↺</button>
+    <button id="menuBtn" class="toolBtn" title="Menu (Esc)">☰</button>
+    <button id="soundBtn" class="toolBtn" title="Sound">🔊</button>
+    <button id="musicBtn" class="toolBtn" title="Music" style="opacity: 1;">🎵</button>
+  </div>
+  <div id="testBar" hidden="">🧪 TEST MODE — win/lose will not save. <button id="testBackBtn" class="miniBtn">← Back to editor</button></div>
+  <div id="wrap">
+    <canvas id="game" width="960" height="544"></canvas>
+    <div id="menu" class="overlay">
+      <div class="panel">
+        <h1>🏰 Castle of Bricks</h1>
+        <div class="sub">A Castle-of-Elite-like puzzle platformer — build with bricks, smash cracked walls, grab every coin, escape!</div>
+        <div class="menuBtns">
+          <button id="playBtn" class="bigBtn">▶ Play</button>
+          <button id="levelsBtn" class="bigBtn secondary">🗺 Level Select</button>
+          <button id="editorBtn" class="bigBtn secondary">🛠 Level Editor</button>
+          <button id="helpBtn" class="bigBtn secondary">❓ How to Play</button>
+          <button id="dlBtn" class="bigBtn secondary" disabled="">Packing...</button>
+          <button id="wipeBtn" class="bigBtn secondary">🗑 Erase save</button>
+        </div>
+        <div class="sub">Move: A/D · Jump: Space · Place: left-click · Smash: right-click / 🔨 · Rotate: wheel or Q/E · 1–8 pieces · R restart</div>
+      </div>
+    </div>
+    <div id="levelSelect" class="overlay" hidden="">
+      <div class="panel">
+        <h2>🗺 Choose a Hall</h2>
+        <div id="levelGrid"><button class="lvlBtn" title="1. First Steps"><span>1</span></button><button class="lvlBtn done" title="2. Plank Walk">★<small>2</small></button><button class="lvlBtn" title="3. Smash Day"><span>3</span></button><button class="lvlBtn locked" title="4. Up &amp; Over (locked)" disabled=""><span>4</span></button><button class="lvlBtn locked" title="5. Block Party (locked)" disabled=""><span>5</span></button><button class="lvlBtn locked" title="6. Corner Work (locked)" disabled=""><span>6</span></button><button class="lvlBtn locked" title="7. Forked Path (locked)" disabled=""><span>7</span></button><button class="lvlBtn locked" title="8. Serpentine (locked)" disabled=""><span>8</span></button><button class="lvlBtn locked" title="9. Goblins! (locked)" disabled=""><span>9</span></button><button class="lvlBtn locked" title="10. Fire Floor (locked)" disabled=""><span>10</span></button><button class="lvlBtn locked" title="11. Lever &amp; Gate (locked)" disabled=""><span>11</span></button><button class="lvlBtn locked" title="12. Supply Run (locked)" disabled=""><span>12</span></button><button class="lvlBtn locked" title="13. The Tower (locked)" disabled=""><span>13</span></button><button class="lvlBtn locked" title="14. The Vault (locked)" disabled=""><span>14</span></button><button class="lvlBtn locked" title="15. Grand Hall (locked)" disabled=""><span>15</span></button></div>
+        <h2 style="margin-top:10px">🛠 Custom Levels</h2>
+        <div id="customGrid"><p class="dim">No custom levels yet — open the Editor and build one!</p></div>
+        <div class="rowBtns"><button id="lsBackBtn" class="miniBtn">← Back</button></div>
+      </div>
+    </div>
+    <div id="help" class="overlay" hidden="">
+      <div class="panel">
+        <h2>❓ How to Play</h2>
+        <div class="helpList">
+          <div>◀ ▶ / <kbd>A</kbd><kbd>D</kbd> move · <kbd>Space</kbd> jump (hold = higher). You can build <b>while running and jumping</b>.</div>
+          <div>🟥 <b>Blocks:</b> there is NO inventory — red blocks lie in the level. Walk over one to pocket it, then pick a block (click or <kbd>1</kbd>–<kbd>8</kbd>) and LEFT-CLICK to place. Green ghost = fits, red = blocked.</div>
+          <div>🔨 <b>Hammer:</b> smash <b>grey cracked bricks</b>, or click your own red blocks to remove the <b>whole piece</b> and pocket it again. Right-click always smashes.</div>
+          <div>🪙 Grab <b>every coin</b> to open the blue swirl, then touch it. <kbd>R</kbd> restarts instantly if stuck.</div>
+          <div>👺 Stomp goblins from above — touching them any other way hurts. Spikes always hurt. Brass plates open gates; floating slabs glide.</div>
+        </div>
+        <div class="rowBtns"><button id="helpBackBtn" class="miniBtn">← Back</button></div>
+      </div>
+    </div>
+    <div id="winModal" class="modal" hidden="">
+      <div class="panel">
+        <h2 id="winTitle">Cleared!</h2>
+        <div id="winSub" class="sub"></div>
+        <div class="menuBtns">
+          <button id="nextBtn" class="bigBtn">Next →</button>
+          <button id="replayBtn" class="bigBtn secondary">↺ Replay</button>
+          <button id="winEditorBtn" class="bigBtn secondary" hidden="">🛠 Back to editor</button>
+          <button id="winMenuBtn" class="bigBtn secondary">☰ Menu</button>
+        </div>
+      </div>
+    </div>
+    <div id="pauseModal" class="modal" hidden="">
+      <div class="panel">
+        <h2>Paused</h2>
+        <div class="menuBtns">
+          <button id="resumeBtn" class="bigBtn">Resume</button>
+          <button id="pauseRestartBtn" class="bigBtn secondary">↺ Restart</button>
+          <button id="pauseMenuBtn" class="bigBtn secondary">☰ Menu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="hintBar"></div>
+  <div id="touchCtrls"><span><button id="tLeftBtn">◀</button> <button id="tRightBtn">▶</button></span><button id="tJumpBtn">⤒</button></div>
+  <div id="editor" hidden="">
+    <div class="edRow"><b>🛠 LEVEL EDITOR</b><span class="dim">left-click paint · right-click erase · drag works for tiles</span></div>
+    <div id="edBrushes">
+      <button data-brush="stone" class="active">🧱 Stone</button>
+      <button data-brush="destr">🟫 Cracked</button>
+      <button data-brush="wood">🪵 Wood</button>
+      <button data-brush="spikes">🔺 Spikes</button>
+      <button data-brush="erase">⌫ Erase tile</button>
+      <button data-brush="coin">🪙 Coin</button>
+      <button data-brush="spawn">🧍 Spawn</button>
+      <button data-brush="exit">🌀 Exit</button>
+      <button data-brush="enemy">👺 Goblin</button>
+      <button data-brush="pickup">📜 Pickup</button>
+      <button data-brush="switch">🔘 Switch</button>
+      <button data-brush="door">🚪 Door</button>
+      <button data-brush="mover">🟪 Mover</button>
+      <button data-brush="torch">🔥 Torch</button>
+    </div>
+    <div class="edRow">Name: <input id="edName" type="text" size="18" value="My Castle"> Hint: <input id="edHint" type="text" size="40" value="Collect every coin, then escape!"></div>
+    <div class="edRow">Start pieces:
+      <label>Brick <input id="edP_single" type="number" min="0" max="20" value="4"></label>
+      <label>Pair <input id="edP_domino" type="number" min="0" max="20" value="0"></label>
+      <label>Beam <input id="edP_tribar" type="number" min="0" max="20" value="0"></label>
+      <label>Block <input id="edP_square" type="number" min="0" max="20" value="0"></label>
+      <label>L <input id="edP_L" type="number" min="0" max="20" value="0"></label>
+      <label>T <input id="edP_T" type="number" min="0" max="20" value="0"></label>
+      <label>S <input id="edP_S" type="number" min="0" max="20" value="0"></label>
+      <label>Z <input id="edP_Z" type="number" min="0" max="20" value="0"></label>
+    </div>
+    <div class="edRow">Channel: <select id="edChannel"><option value="a">A</option><option value="b">B</option></select>
+      Pickup: <select id="edPickupPiece"><option value="single">Brick</option><option value="domino">Pair</option><option value="tribar">Beam</option><option value="square">Block</option><option value="L">Corner L</option><option value="T">Fork T</option><option value="S">Step S</option><option value="Z">Zig Z</option></select>
+      × <input id="edPickupCount" type="number" min="1" max="9" value="2" style="width:40px">
+      <select id="edLoadCustom"><option value="">— load custom… —</option></select>
+      <input id="edFileInput" type="file" accept=".json,application/json">
+    </div>
+    <div class="edRow">
+      <button id="edTestBtn" class="miniBtn">▶ Test</button>
+      <button id="edSaveBtn" class="miniBtn">💾 Save custom</button>
+      <button id="edExportBtn" class="miniBtn">⬇ Export / download</button>
+      <button id="edImportBtn" class="miniBtn">⬆ Import pasted</button>
+      <button id="edClearBtn" class="miniBtn">🧹 Clear</button>
+      <button id="edBackBtn" class="miniBtn">← Exit editor</button>
+    </div>
+    <textarea id="edExportText" placeholder="Exported JSON appears here — paste a level here to import."></textarea>
+  </div>
+</div><script>
+/* src/core/tiles.js */
+// Tile definitions — single source of truth for solid / art / editor.
+const TILE = 32;
+const COLS = 30;
+const ROWS = 17;
+const T = {
+  EMPTY: 0,
+  STONE: 1,
+  DESTR: 2,   // destructible by mouse (hammer)
+  WOOD: 3,    // permanent wooden platform
+  SPIKE: 4,   // hazard, non-solid overlay (sits in cell)
+};
+const TILE_INFO = {
+  0: { name: 'Empty', solid: false },
+  1: { name: 'Stone wall', solid: true },
+  2: { name: 'Cracked bricks', solid: true },
+  3: { name: 'Wood platform', solid: true },
+  4: { name: 'Spikes', solid: false },
+};
+function inBounds(tx, ty) {
+  return tx >= 0 && ty >= 0 && tx < COLS && ty < ROWS;
+}
+function tileToWorld(tx, ty) { return { x: tx * TILE, y: ty * TILE }; }
+function worldToTile(x, y) { return { tx: Math.floor(x / TILE), ty: Math.floor(y / TILE) }; }
+function isSolidTile(v) { return v === T.STONE || v === T.DESTR || v === T.WOOD; }
+
+// Grid helpers — grid is 2D array [ROW][COL] of ints
+function makeEmptyGrid() {
+  const g = [];
+  for (let y = 0; y < ROWS; y++) g.push(new Array(COLS).fill(T.EMPTY));
+  return g;
+}
+function cloneGrid(g) { return g.map(r => r.slice()); }
+function withBorder(g, tile = T.STONE) {
+  for (let x = 0; x < COLS; x++) { g[0][x] = tile; g[ROWS - 1][x] = tile; }
+  for (let y = 0; y < ROWS; y++) { g[y][0] = tile; g[y][COLS - 1] = tile; }
+  return g;
+}
+function fillRect(g, tx, ty, w, h, tile) {
+  for (let y = ty; y < ty + h; y++)
+    for (let x = tx; x < tx + w; x++)
+      if (inBounds(x, y)) g[y][x] = tile;
+}
+
+
+/* src/core/pieces.js */
+// Construction piece catalogue. Shapes defined as matrices of 0/1.
+// Rotation is applied at placement time (clockwise 0-3).
+// All player blocks are RED, matching the Castle of Elite look.
+const PIECES = {
+  single: { name: 'Brick', desc: '1x1 brick', color: '#cf3f66', cells: [[1]] },
+  domino: { name: 'Pair', desc: '2 bricks', color: '#cf3f66', cells: [[1, 1]] },
+  tribar: { name: 'Beam', desc: '3-long beam', color: '#cf3f66', cells: [[1, 1, 1]] },
+  square: { name: 'Block', desc: '2x2 block', color: '#cf3f66', cells: [[1, 1], [1, 1]] },
+  L: { name: 'Corner', desc: 'L-shape', color: '#cf3f66', cells: [[1, 0], [1, 0], [1, 1]] },
+  T: { name: 'Fork', desc: 'T-shape', color: '#cf3f66', cells: [[1, 1, 1], [0, 1, 0]] },
+  S: { name: 'Step', desc: 'S-shape', color: '#cf3f66', cells: [[0, 1, 1], [1, 1, 0]] },
+  Z: { name: 'Zig', desc: 'Z-shape', color: '#cf3f66', cells: [[1, 1, 0], [0, 1, 1]] },
+};
+const PIECE_ORDER = ['single', 'domino', 'tribar', 'square', 'L', 'T', 'S', 'Z'];
+const PIECE_HOTKEYS = { single: '1', domino: '2', tribar: '3', square: '4', L: '5', T: '6', S: '7', Z: '8' };
+function rotateCells(cells, rot) {
+  let m = cells.map(r => r.slice());
+  rot = ((rot % 4) + 4) % 4;
+  for (let i = 0; i < rot; i++) {
+    const h = m.length, w = m[0].length;
+    const n = [];
+    for (let x = 0; x < w; x++) { n.push([]); for (let y = h - 1; y >= 0; y--) n[x].push(m[y][x]); }
+    m = n;
+  }
+  return m;
+}
+function pieceCellsAt(pid, rot, atx, aty) {
+  const def = PIECES[pid];
+  if (!def) return [];
+  const m = rotateCells(def.cells, rot);
+  const out = [];
+  for (let y = 0; y < m.length; y++)
+    for (let x = 0; x < m[0].length; x++)
+      if (m[y]) out.push({ x: atx + x, y: aty + y });
+  return out;
+}
+function pieceSize(pid, rot) {
+  const m = rotateCells(PIECES[pid].cells, rot);
+  return { w: m[0].length, h: m.length };
+}
+
+
+/* src/core/physics.js */
+// Precise, forgiving arcade platforming physics (puzzle-first, not precision-hard).
+const PHYS = {
+  moveSpeed: 235,
+  airControl: 0.85,
+  accelGround: 2600,
+  accelAir: 1700,
+  gravity: 2000,
+  gravityFallMult: 1.25,
+  jumpVel: 390, // low hop: clears just over ONE tile — blocks do the climbing
+  jumpCutMult: 0.45, // releasing jump halves upward velocity
+  coyote: 0.10,
+  buffer: 0.14,
+  maxFall: 720,
+};
+// Axis-separated AABB vs solid-rect-list mover. body={x,y,w,h,vx,vy,onGround}
+// solids: array of {x,y,w,h} (tiles + placed + doors + movers)
+// Returns collisions {hitWall, hitHead, landed}
+function moveBody(body, dt, solids) {
+  const res = { hitWall: false, hitHead: false, landed: false };
+  // X
+  body.x += body.vx * dt;
+  for (const s of solids) {
+    if (overlap(body, s)) {
+      if (body.vx > 0) body.x = s.x - body.w;
+      else if (body.vx < 0) body.x = s.x + s.w;
+      else {
+        // zero-velocity overlap (e.g. riding into wall): push out along smallest axis
+        const dx1 = (s.x + s.w) - body.x, dx2 = (body.x + body.w) - s.x;
+        body.x += dx1 < dx2 ? dx1 : -dx2;
+      }
+      body.vx = 0; res.hitWall = true;
+    }
+  }
+  // Y
+  body.y += body.vy * dt;
+  body.onGround = false;
+  for (const s of solids) {
+    if (overlap(body, s)) {
+      if (body.vy > 0) { body.y = s.y - body.h; res.landed = true; body.onGround = true; }
+      else if (body.vy < 0) { body.y = s.y + s.h; res.hitHead = true; }
+      else { body.y = s.y - body.h; body.onGround = true; }
+      body.vy = 0;
+    }
+  }
+  return res;
+}
+function overlap(a, b) {
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+function rectsOverlap(x1, y1, w1, h1, x2, y2, w2, h2) {
+  return x1 < x2 + w2 && x1 + w1 > x2 && y1 < y2 + h2 && y1 + h1 > y2;
+}
+
+
+/* src/core/save.js */
+// Local persistent saves: progression, customs, settings.
+const K = { prog: 'cob_save_v1', custom: 'cob_custom_v1', settings: 'cob_settings_v1' };
+function readJSON(key, fb) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fb; } catch { return fb; } }
+function writeJSON(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} }
+const Save = {
+  getProgress() { return readJSON(K.prog, { unlocked: 1, completed: {} }); },
+  setProgress(p) { writeJSON(K.prog, p); },
+  completeLevel(id, totalLevels) {
+    const p = Save.getProgress();
+    p.completed[id] = true;
+    p.unlocked = Math.max(p.unlocked || 1, Math.min(totalLevels, id + 1));
+    // also unlock all previous (robust)
+    Save.setProgress(p); return p;
+  },
+  reset() { writeJSON(K.prog, { unlocked: 1, completed: {} }); },
+  getCustoms() { return readJSON(K.custom, []); },
+  setCustoms(list) { writeJSON(K.custom, list); },
+  addCustom(level) {
+    const l = Save.getCustoms(); l.push(level); Save.setCustoms(l); return l;
+  },
+  getSettings() { return readJSON(K.settings, { sfx: true, music: true, shake: true }); },
+  setSettings(s) { writeJSON(K.settings, s); },
+};
+
+
+/* src/core/audio.js */
+// Procedural WebAudio chiptune SFX + tiny ambient music loop. No assets.
+let ctx = null, musicTimer = null, musicOn = true, sfxOn = true, step = 0;
+function ac() {
+  if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; ctx = new AC(); }
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+function setAudioPrefs(sfx, music) {
+  sfxOn = sfx; musicOn = music;
+  if (!musicOn) stopMusic(); else startMusic();
+}
+function tone(freq, dur, type = 'square', vol = 0.12, slideTo = null, delay = 0) {
+  if (!sfxOn) return;
+  const c = ac(); if (!c) return;
+  const t = c.currentTime + delay;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20, slideTo), t + dur);
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.connect(g).connect(c.destination);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+function noise(dur = 0.15, vol = 0.1, delay = 0) {
+  if (!sfxOn) return;
+  const c = ac(); if (!c) return;
+  const t = c.currentTime + delay;
+  const len = Math.floor(c.sampleRate * dur);
+  const buf = c.createBuffer(1, len, c.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const s = c.createBufferSource(); s.buffer = buf;
+  const g = c.createGain(); g.gain.value = vol;
+  const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1800;
+  s.connect(f).connect(g).connect(c.destination); s.start(t);
+}
+const SFX = {
+  unlock() { ac(); },
+  jump() { tone(300, 0.14, 'square', 0.07, 620); },
+  coin() { tone(950, 0.09, 'square', 0.08); tone(1420, 0.16, 'square', 0.08, null, 0.07); },
+  place() { tone(180, 0.1, 'square', 0.12, 120); noise(0.08, 0.08); tone(520, 0.07, 'triangle', 0.08, null, 0.05); },
+  invalid() { tone(140, 0.12, 'sawtooth', 0.07, 90); },
+  destroy() { noise(0.22, 0.14); tone(320, 0.18, 'sawtooth', 0.07, 70); },
+  pickup() { tone(620, 0.08, 'square', 0.09); tone(930, 0.1, 'square', 0.09, null, 0.07); tone(1240, 0.14, 'square', 0.08, null, 0.14); },
+  portal() { tone(440, 0.3, 'sine', 0.1, 880); tone(660, 0.3, 'sine', 0.08, 1320, 0.1); },
+  win() { [523, 659, 784, 1046, 784, 1046].forEach((f, i) => tone(f, 0.16, 'square', 0.08, null, i * 0.11)); },
+  death() { tone(400, 0.35, 'sawtooth', 0.1, 60); noise(0.25, 0.1); },
+  switch_() { tone(500, 0.08, 'square', 0.09, 750); tone(750, 0.12, 'square', 0.08, null, 0.07); },
+  door() { noise(0.3, 0.08); tone(120, 0.3, 'sawtooth', 0.08, 220); },
+  select() { tone(700, 0.05, 'square', 0.06); },
+  rotate() { tone(540, 0.06, 'square', 0.07, 720); },
+  stomp() { tone(250, 0.12, 'square', 0.1, 90); noise(0.1, 0.08); },
+};
+// Gentle medieval-ish plucked loop: Am - F - C - G arpeggio, very quiet.
+const MELODY = [220, 262, 330, 440, 349, 330, 262, 196, 174, 220, 262, 330, 196, 174, 147, 165];
+function startMusic() {
+  if (musicTimer || !musicOn) return;
+  musicTimer = setInterval(() => {
+    if (!musicOn) return;
+    try {
+      const c = ac(); if (!c) return;
+      const f = MELODY[step % MELODY.length];
+      const t = c.currentTime;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.035, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+      o.connect(g).connect(c.destination); o.start(t); o.stop(t + 0.55);
+      if (step % 4 === 0) {
+        const o2 = c.createOscillator(), g2 = c.createGain();
+        o2.type = 'sine'; o2.frequency.value = f / 2;
+        g2.gain.setValueAtTime(0.04, t); g2.gain.exponentialRampToValueAtTime(0.001, t + 0.7);
+        o2.connect(g2).connect(c.destination); o2.start(t); o2.stop(t + 0.75);
+      }
+      step++;
+    } catch {}
+  }, 300);
+}
+function stopMusic() { if (musicTimer) { clearInterval(musicTimer); musicTimer = null; } }
+
+
+/* src/core/fx.js */
+// Lightweight particle + floating-text + screenshake system.
+class FX {
+  constructor() { this.parts = []; this.texts = []; this.shake = 0; }
+  burst(x, y, n = 12, opts = {}) {
+    const colors = opts.colors || ['#cf3f66', '#8e8e96', '#ef7ba0', '#4a4a52'];
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, sp = (opts.speed || 160) * (0.3 + Math.random() * 0.9);
+      this.parts.push({
+        x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (opts.up || 60),
+        life: 0, max: 0.4 + Math.random() * (opts.life || 0.5),
+        size: 2 + Math.random() * (opts.size || 3), color: colors[(Math.random() * colors.length) | 0],
+        grav: opts.grav ?? 900,
+      });
+    }
+  }
+  debris(x, y) { this.burst(x, y, 16, { colors: ['#8e8e96', '#6b6b73', '#cf3f66', '#4a4a52'], speed: 220, size: 4 }); }
+  sparkle(x, y) { this.burst(x, y, 10, { colors: ['#ffe9a3', '#ffd257', '#fff7d6'], speed: 90, grav: 200, size: 2.5 }); }
+  poof(x, y) { this.burst(x, y, 10, { colors: ['#cfd2e0', '#9aa0b5', '#ffffff'], speed: 110, grav: 100, size: 3 }); }
+  placeFlash(x, y, w, h) { this.texts.push({ x: x + w / 2, y, vy: -30, life: 0, max: 0.4, str: '', ring: { w, h } }); }
+  floatText(x, y, str, color = '#ffe9a3') { this.texts.push({ x, y, vy: -46, life: 0, max: 0.9, str, color }); }
+  addShake(a = 5) { this.shake = Math.min(9, this.shake + a); }
+  update(dt) {
+    for (const p of this.parts) { p.life += dt; p.vy += p.grav * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+    this.parts = this.parts.filter(p => p.life < p.max);
+    for (const t of this.texts) { t.life += dt; t.y += t.vy * dt; }
+    this.texts = this.texts.filter(t => t.life < t.max);
+    this.shake = Math.max(0, this.shake - dt * 26);
+  }
+  draw(ctx) {
+    for (const p of this.parts) {
+      const a = 1 - p.life / p.max;
+      ctx.globalAlpha = a;
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x | 0, p.y | 0, p.size, p.size);
+    }
+    ctx.globalAlpha = 1;
+    for (const t of this.texts) {
+      const a = 1 - t.life / t.max;
+      if (t.ring) {
+        ctx.globalAlpha = a * 0.9;
+        ctx.strokeStyle = '#ffe9a3'; ctx.lineWidth = 2;
+        ctx.strokeRect(t.x - t.ring.w / 2, t.y, t.ring.w, 12);
+      } else {
+        ctx.globalAlpha = a;
+        ctx.font = 'bold 13px monospace'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#2a1a08'; ctx.fillText(t.str, t.x + 1, t.y + 1);
+        ctx.fillStyle = t.color; ctx.fillText(t.str, t.x, t.y);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+
+
+/* src/core/themes.js */
+// World themes: background palettes per level band. Future packs add entries here.
+const THEMES = [
+  { id: 'gatehouse', name: 'Gatehouse', sky: ['#1c2340', '#2c3a5e'], wall: '#3a4666', floor: '#232c47', banner: '#b03a3a', fog: 'rgba(120,150,220,0.05)' },
+  { id: 'crypt', name: 'Crypt', sky: ['#191423', '#2b2140'], wall: '#463a5e', floor: '#221b33', banner: '#5e3fa3', fog: 'rgba(150,120,220,0.06)' },
+  { id: 'forge', name: 'Forge', sky: ['#2a140f', '#4a2415'], wall: '#6e4530', floor: '#331a10', banner: '#e07b2a', fog: 'rgba(255,150,60,0.06)' },
+  { id: 'tower', name: 'Moon Tower', sky: ['#0d1b2e', '#1d3a5e'], wall: '#33507a', floor: '#14273f', banner: '#3fa3c9', fog: 'rgba(120,200,255,0.06)' },
+];
+function themeForLevel(idx) {
+  if (idx < 4) return THEMES[0];
+  if (idx < 8) return THEMES[1];
+  if (idx < 12) return THEMES[2];
+  return THEMES[3];
+}
+
+
+/* src/entities/player.js */
+
+
+// Small knight. body x,y top-left px.
+class Player {
+  constructor(x, y) {
+    this.w = 20; this.h = 28;
+    this.x = x; this.y = y; this.vx = 0; this.vy = 0;
+    this.onGround = false; this.coyote = 0; this.buffer = 0;
+    this.face = 1; this.anim = 0; this.dead = false; this.wasGround = false;
+  }
+  reset(x, y) { this.x = x; this.y = y; this.vx = 0; this.vy = 0; this.dead = false; }
+  update(dt, input, solids) {
+    const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+    const want = dir * PHYS.moveSpeed;
+    const acc = this.onGround ? PHYS.accelGround : PHYS.accelAir;
+    if (this.onGround) {
+      // snappy ground control
+      const d = want - this.vx;
+      const mx = acc * dt;
+      this.vx += Math.max(-mx, Math.min(mx, d));
+      if (dir === 0 && Math.abs(this.vx) < 8) this.vx = 0;
+    } else {
+      const d = want - this.vx;
+      const mx = PHYS.accelAir * dt;
+      this.vx += Math.max(-mx, Math.min(mx, d));
+      this.vx = Math.max(-PHYS.moveSpeed * 1.15, Math.min(PHYS.moveSpeed * 1.15, this.vx));
+    }
+    if (dir !== 0) this.face = dir;
+    // gravity
+    const g = PHYS.gravity * (this.vy > 0 ? PHYS.gravityFallMult : 1);
+    this.vy = Math.min(PHYS.maxFall, this.vy + g * dt);
+    this.coyote -= dt;
+    this.buffer -= dt;
+    if (this.onGround) this.coyote = PHYS.coyote;
+    if (input.jumpPressed) this.buffer = PHYS.buffer;
+    if (this.buffer > 0 && this.coyote > 0) {
+      this.vy = -PHYS.jumpVel; this.onGround = false;
+      this.coyote = 0; this.buffer = 0;
+      input.jumpPressed = false;
+      return 'jump';
+    }
+    if (input.jumpReleased) { if (this.vy < -180) this.vy *= PHYS.jumpCutMult; input.jumpReleased = false; }
+    input.jumpPressed = false;
+    this.anim += dt * (Math.abs(this.vx) > 20 && this.onGround ? 10 : 3);
+    return null;
+  }
+}
+
+
+/* src/entities/enemies.js */
+
+
+// Patrolling squire-goblin: walks platform, turns at walls/edges.
+class Enemies {
+  constructor() { this.list = []; }
+  load(defs, solidAt) {
+    this.list = defs.map(d => ({
+      tx: d.tx, ty: d.ty, range: d.range ?? 4,
+      w: 24, h: 22, x: d.tx * TILE + 4, y: d.ty * TILE + 10,
+      vx: 0, vy: 0, dir: Math.random() < 0.5 ? -1 : 1,
+      speed: 70, anim: Math.random() * 5, dead: false, deadT: 0,
+      homeX: d.tx * TILE, onGround: false,
+    }));
+    this.solidAt = solidAt;
+  }
+  update(dt, solidsAtRect) {
+    for (const e of this.list) {
+      if (e.dead) { e.deadT += dt; continue; }
+      e.anim += dt * 8;
+      e.vy = Math.min(700, e.vy + 2000 * dt);
+      e.vx = e.dir * e.speed;
+      // X
+      e.x += e.vx * dt;
+      for (const s of solidsAtRect(e)) {
+        if (overlap(e, s)) {
+          if (e.vx > 0) e.x = s.x - e.w; else e.x = s.x + s.w;
+          e.dir *= -1; break;
+        }
+      }
+      // Y
+      e.y += e.vy * dt; e.onGround = false;
+      for (const s of solidsAtRect(e)) {
+        if (overlap(e, s)) {
+          if (e.vy > 0) { e.y = s.y - e.h; e.onGround = true; }
+          else e.y = s.y + s.h;
+          e.vy = 0;
+        }
+      }
+      // edge detect + range leash
+      if (e.onGround) {
+        const aheadX = e.dir > 0 ? e.x + e.w + 4 : e.x - 4;
+        const footY = e.y + e.h + 6;
+        let groundAhead = false;
+        for (const s of solidsAtRect({ x: aheadX - 2, y: footY - 8, w: 4, h: 10 })) {
+          if (overlap({ x: aheadX - 2, y: footY - 8, w: 4, h: 10 }, s)) { groundAhead = true; break; }
+        }
+        if (!groundAhead) e.dir *= -1;
+        if (Math.abs(e.x - e.homeX) > e.range * TILE) e.dir = e.x > e.homeX ? -1 : 1;
+      }
+    }
+    this.list = this.list.filter(e => !(e.dead && e.deadT > 0.6));
+  }
+}
+
+
+/* src/entities/collectibles.js */
+class Collectibles {
+  constructor() { this.coins = []; this.pickups = []; this.takenCoins = 0; }
+  load(level) {
+    this.coins = (level.coins || []).map(c => ({ tx: c.tx, ty: c.ty, x: c.tx * TILE + 16, y: c.ty * TILE + 16, taken: false, phase: Math.random() * 6 }));
+    this.pickups = (level.pickups || []).map(p => ({ ...p, x: p.tx * TILE + 16, y: p.ty * TILE + 16, taken: false, phase: Math.random() * 6 }));
+    this.takenCoins = 0;
+  }
+  get remaining() { return this.coins.filter(c => !c.taken).length; }
+  get total() { return this.coins.length; }
+}
+
+
+/* src/entities/mechanisms.js */
+
+// Switches (latching), doors, moving platforms, exit portal state.
+class Mechanisms {
+  constructor() { this.switches = []; this.doors = []; this.movers = []; this.exit = null; this.time = 0; }
+  load(level) {
+    this.switches = (level.switches || []).map(s => ({ ...s, x: s.tx * TILE, y: s.ty * TILE + 18, w: TILE, h: 14, pressed: false }));
+    this.doors = (level.doors || []).map(d => ({ ...d, x: d.tx * TILE, y: d.ty * TILE, w: d.w * TILE, h: d.h * TILE, open: false, openT: 0 }));
+    this.movers = (level.movers || []).map((m, i) => ({
+      ...m, w: (m.w || 3) * TILE, h: (m.h || 1) * TILE,
+      x0: m.tx * TILE, y0: m.ty * TILE, x: m.tx * TILE, y: m.ty * TILE,
+      dx: (m.dx || 0) * TILE, dy: (m.dy || 0) * TILE,
+      period: m.period || 4, phase: m.phase || 0, px: 0, py: 0, dxv: 0, dyv: 0,
+    }));
+    this.exit = level.exit ? { tx: level.exit.tx, ty: level.exit.ty, x: level.exit.tx * TILE, y: level.exit.ty * TILE } : null;
+    this.time = 0;
+  }
+  update(dt, playerRect, fx, sfx) {
+    this.time += dt;
+    for (const m of this.movers) {
+      const t = ((this.time + m.phase * m.period) % m.period) / m.period;
+      const k = (1 - Math.cos(t * Math.PI * 2)) / 2; // smooth ping-pong
+      const nx = m.x0 + m.dx * k, ny = m.y0 + m.dy * k;
+      m.dxv = dt > 0 ? (nx - m.x) / dt : 0; m.dyv = dt > 0 ? (ny - m.y) / dt : 0;
+      m.x = nx; m.y = ny;
+    }
+    // switches latch on touch
+    if (playerRect) {
+      for (const s of this.switches) {
+        if (!s.pressed && overlapR(playerRect, s)) {
+          s.pressed = true;
+          for (const d of this.doors) if (d.channel === s.channel) { d.open = !d.open; }
+          fx.burst(s.x + 16, s.y, 10, { colors: ['#8be08b', '#e8ffe8', '#3fa33f'], speed: 120 });
+          sfx.switch_();
+        }
+      }
+    }
+    for (const d of this.doors) d.openT += ((d.open ? 1 : 0) - d.openT) * Math.min(1, dt * 6);
+  }
+  solidRects() {
+    const out = [];
+    for (const d of this.doors) {
+      if (d.openT < 0.85) out.push({ x: d.x, y: d.y, w: d.w, h: d.h * (1 - d.openT * 0.92) });
+    }
+    for (const m of this.movers) out.push({ x: m.x, y: m.y, w: m.w, h: m.h, mover: m });
+    return out;
+  }
+}
+function overlapR(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
+
+
+/* src/core/builder.js */
+
+
+// Grid-based build + destroy. Placed pieces stored as entities for refund/removal.
+class Builder {
+  constructor() {
+    this.inv = {};          // pid -> count
+    this.sel = 'single'; this.rot = 0;
+    this.tool = 'build';    // 'build' | 'hammer'
+    this.placed = [];       // {pid, rot, cells:[{x,y}]}
+    this.placedSet = new Set(); // "x,y"
+    this.ghost = null;      // {x,y,cells,ok,reason}
+  }
+  load(inv) {
+    this.inv = { ...inv };
+    if (!PIECES[this.sel] || !(this.inv[this.sel] > 0)) {
+      this.sel = Object.keys(this.inv).find(k => this.inv[k] > 0) || 'single';
+    }
+    this.rot = 0; this.tool = 'build'; this.placed = []; this.placedSet = new Set();
+  }
+  grant(pid, n) { this.inv[pid] = (this.inv[pid] || 0) + n; if ((this.inv[pid] > 0) && this.sel === 'single' && pid !== 'single') {} }
+  solidRects() {
+    const out = [];
+    for (const key of this.placedSet) {
+      const [x, y] = key.split(',').map(Number);
+      out.push({ x: x * TILE, y: y * TILE, w: TILE, h: TILE });
+    }
+    return out;
+  }
+  updateGhost(mtx, mty, level, playerRect, enemies, collectibles, mechanisms) {
+    if (this.tool !== 'build') { this.ghost = null; return; }
+    const cells = pieceCellsAt(this.sel, this.rot, mtx, mty);
+    let ok = true, reason = '';
+    if ((this.inv[this.sel] || 0) <= 0) { ok = false; reason = 'none left'; }
+    else if (!cells.length) { ok = false; reason = 'empty'; }
+    else for (const c of cells) {
+      if (!inBounds(c.x, c.y)) { ok = false; reason = 'out of bounds'; break; }
+      const tv = level.tiles[c.y][c.x];
+      if (tv !== T.EMPTY && !(tv === T.SPIKE)) { ok = false; reason = 'blocked'; break; }
+      if (tv === T.SPIKE) { ok = false; reason = 'spikes'; break; }
+      if (this.placedSet.has(c.x + ',' + c.y)) { ok = false; reason = 'occupied'; break; }
+      // doors / movers
+      const px = c.x * TILE, py = c.y * TILE;
+      let hit = false;
+      for (const d of mechanisms.doors) {
+        if (d.openT > 0.85) continue;
+        if (px < d.x + d.w && px + TILE > d.x && py < d.y + d.h && py + TILE > d.y) { hit = true; break; }
+      }
+      if (hit) { ok = false; reason = 'door'; break; }
+      for (const m of mechanisms.movers) {
+        if (px < m.x + m.w && px + TILE > m.x && py < m.y + m.h && py + TILE > m.y) { hit = true; break; }
+      }
+      if (hit) { ok = false; reason = 'platform'; break; }
+      // entities
+      if (playerRect && px < playerRect.x + playerRect.w && px + TILE > playerRect.x && py < playerRect.y + playerRect.h && py + TILE > playerRect.y) { ok = false; reason = 'player'; break; }
+      for (const e of enemies.list) {
+        if (!e.dead && px < e.x + e.w && px + TILE > e.x && py < e.y + e.h && py + TILE > e.y) { hit = true; break; }
+      }
+      if (hit) { ok = false; reason = 'enemy'; break; }
+      // collectibles / exit / switch / spawn
+      const cx = px + TILE / 2, cy = py + TILE / 2;
+      for (const cn of collectibles.coins) {
+        if (!cn.taken && Math.abs(cn.x - cx) < TILE * 0.7 && Math.abs(cn.y - cy) < TILE * 0.7) { hit = true; break; }
+      }
+      if (hit) { ok = false; reason = 'treasure'; break; }
+      for (const pk of collectibles.pickups) {
+        if (!pk.taken && Math.abs(pk.x - cx) < TILE * 0.7 && Math.abs(pk.y - cy) < TILE * 0.7) { hit = true; break; }
+      }
+      if (hit) { ok = false; reason = 'scroll'; break; }
+      const ex = mechanisms.exit;
+      if (ex && Math.abs(ex.x + 16 - cx) < TILE && Math.abs(ex.y + 16 - cy) < TILE) { ok = false; reason = 'portal'; break; }
+      for (const s of mechanisms.switches) {
+        if (px < s.x + s.w && px + TILE > s.x && py < s.y + 32 && py + TILE > s.y) { hit = true; break; }
+      }
+      if (hit) { ok = false; reason = 'switch'; break; }
+    }
+    this.ghost = { x: mtx, y: mty, cells, ok, reason };
+  }
+  tryPlace(level, fx, sfx) {
+    const g = this.ghost;
+    if (!g || !g.ok) { sfx.invalid(); return false; }
+    for (const c of g.cells) this.placedSet.add(c.x + ',' + c.y);
+    this.placed.push({ pid: this.sel, rot: this.rot, cells: g.cells.map(c => ({ ...c })) });
+    this.inv[this.sel]--;
+    if (this.inv[this.sel] <= 0) {
+      const nxt = Object.keys(this.inv).find(k => this.inv[k] > 0);
+      if (nxt) this.sel = nxt;
+    }
+    const xs = g.cells.map(c => c.x), ys = g.cells.map(c => c.y);
+    const x0 = Math.min(...xs) * TILE, y0 = Math.min(...ys) * TILE;
+    fx.burst(x0 + 16, y0 + 8, 8, { colors: ['#ef7ba0', '#cf3f66'], speed: 90, grav: 500 });
+    fx.placeFlash(x0, y0, (Math.max(...xs) - Math.min(...xs) + 1) * TILE, 0);
+    sfx.place();
+    return true;
+  }
+  // hammer: destructible tile or placed piece at tile
+  hammerAt(tx, ty, level, fx, sfx) {
+    if (!inBounds(tx, ty)) return false;
+    // placed first (whole piece refund)
+    const key = tx + ',' + ty;
+    if (this.placedSet.has(key)) {
+      const idx = this.placed.findIndex(p => p.cells.some(c => c.x === tx && c.y === ty));
+      if (idx >= 0) {
+        const [pc] = this.placed.splice(idx, 1);
+        for (const c of pc.cells) this.placedSet.delete(c.x + ',' + c.y);
+        this.inv[pc.pid] = (this.inv[pc.pid] || 0) + 1;
+        fx.poof(tx * TILE + 16, ty * TILE + 16);
+        sfx.destroy();
+        return true;
+      }
+    }
+    if (level.tiles[ty][tx] === T.DESTR) {
+      level.tiles[ty][tx] = T.EMPTY;
+      fx.debris(tx * TILE + 16, ty * TILE + 16);
+      fx.addShake(3);
+      sfx.destroy();
+      return true;
+    }
+    return false;
+  }
+}
+
+
+/* src/content/levels.js */
+
+// Canonical level format (shared by campaign + editor + import/export):
+// {id?, name, hint, startPieces{pid:n}, tiles[17][30], spawn{tx,ty}, coins[{tx,ty}],
+//  exit{tx,ty}, enemies[{tx,ty,range}]], pickups[{tx,ty,piece,count}],
+//  switches[{tx,ty,channel}],, doors[{tx,ty,w,h,channel}],, movers[{tx,ty,w,h,dx,dy,period}],
+//  torches[{tx,ty}] optional}
+// Design rules (Castle of Elite style):
+// - NO starting inventory anywhere. Every usable block is a red pickup in the level.
+// - The hop clears just over ONE tile, so climbs are built from 1-high steps.
+function base(name, hint, startPieces = {}) {
+  const tiles = withBorder(makeEmptyGrid());
+  return { name, hint, startPieces: { ...startPieces }, tiles, spawn: { tx: 2, ty: 13 }, coins: [], exit: { tx: 26, ty: 13 }, enemies: [], pickups: [], switches: [], doors: [], movers: [], torches: [] };
+}
+function floor(tiles, row = 15, from = 1, to = 28, t = T.STONE) { fillRect(tiles, from, row, to - from + 1, 1, t); }
+function plat(tiles, tx, ty, w, t = T.STONE) { fillRect(tiles, tx, ty, w, 1, t); }
+const LEVELS = [];
+// 1 — movement only
+{
+  const L = base('First Steps', 'Move with A/D or arrows. Hop with Space. Grab every coin, then enter the portal!', {});
+  floor(L.tiles, 15);
+  L.spawn = { tx: 2, ty: 14 }; L.exit = { tx: 26, ty: 14 };
+  L.coins = [{ tx: 8, ty: 13 }, { tx: 12, ty: 13 }, { tx: 16, ty: 13 }, { tx: 20, ty: 13 }];
+  L.torches = [{ tx: 4, ty: 14 }, { tx: 14, ty: 14 }, { tx: 24, ty: 14 }];
+  LEVELS.push(L);
+}
+// 2 — first build: blocks lie in the level, grab them
+{
+  const L = base('Plank Walk', 'Red blocks lie around the castle — walk over one to pocket it! Then LEFT-CLICK to place. Bridge the gap!', {});
+  floor(L.tiles, 15);
+  plat(L.tiles, 1, 12, 12); plat(L.tiles, 17, 12, 12);
+  fillRect(L.tiles, 1, 13, 1, 2, T.STONE); fillRect(L.tiles, 28, 13, 1, 2, T.STONE);
+  L.spawn = { tx: 2, ty: 11 }; L.exit = { tx: 26, ty: 11 };
+  L.pickups = [{ tx: 4, ty: 11, piece: 'single', count: 5 }];
+  L.coins = [{ tx: 13, ty: 10 }, { tx: 14, ty: 10 }, { tx: 15, ty: 10 }, { tx: 16, ty: 10 }];
+  L.torches = [{ tx: 3, ty: 11 }, { tx: 26, ty: 11 }];
+  LEVELS.push(L);
+}
+// 3 — destroy
+{
+  const L = base('Smash Day', 'Grey cracked bricks can be smashed! Switch to the HAMMER (Tab or right-click) and clear the wall.', {});
+  floor(L.tiles, 15);
+  fillRect(L.tiles, 15, 11, 1, 4, T.DESTR);
+  fillRect(L.tiles, 5, 11, 4, 1, T.WOOD); fillRect(L.tiles, 21, 11, 4, 1, T.WOOD);
+  L.spawn = { tx: 2, ty: 14 }; L.exit = { tx: 26, ty: 14 };
+  L.coins = [{ tx: 8, ty: 13 }, { tx: 12, ty: 13 }, { tx: 19, ty: 13 }, { tx: 23, ty: 13 }];
+  L.torches = [{ tx: 2, ty: 14 }, { tx: 27, ty: 14 }];
+  LEVELS.push(L);
+}
+// 4 — climb wall with stacked stairs (hop = 1 tile, so stair up 1-high steps)
+{
+  const L = base('Up & Over', 'Grab the loose blocks first! Your hop only clears one block — stack stairs beside the wall and climb.', {});
+  floor(L.tiles, 15);
+  fillRect(L.tiles, 15, 12, 1, 3, T.STONE);
+  fillRect(L.tiles, 15, 11, 1, 1, T.STONE);
+  plat(L.tiles, 20, 11, 6);
+  fillRect(L.tiles, 19, 11, 1, 1, T.STONE);
+  L.spawn = { tx: 2, ty: 14 }; L.exit = { tx: 25, ty: 10 };
+  L.pickups = [{ tx: 4, ty: 14, piece: 'single', count: 4 }, { tx: 7, ty: 14, piece: 'tribar', count: 1 }];
+  L.coins = [{ tx: 8, ty: 13 }, { tx: 13, ty: 12 }, { tx: 15, ty: 9 }, { tx: 22, ty: 10 }];
+  LEVELS.push(L);
+}
+// 5 — square
+{
+  const L = base('Block Party', 'New block: 2x2 BLOCK. Grab it (key 4 selects it) — one block neatly helps plug the gap.', {});
+  floor(L.tiles, 15);
+  plat(L.tiles, 1, 12, 12); plat(L.tiles, 17, 12, 12);
+  fillRect(L.tiles, 1, 13, 1, 2, T.STONE); fillRect(L.tiles, 28, 13, 1, 2, T.STONE);
+  L.spawn = { tx: 2, ty: 11 }; L.exit = { tx: 26, ty: 11 };
+  L.pickups = [{ tx: 4, ty: 11, piece: 'square', count: 1 }, { tx: 7, ty: 11, piece: 'single', count: 3 }];
+  L.coins = [{ tx: 10, ty: 10 }, { tx: 14, ty: 10 }, { tx: 16, ty: 10 }, { tx: 22, ty: 10 }];
+  LEVELS.push(L);
+}
+// 6 — mesa climb with 1-high steps
+{
+  const L = base('Corner Work', 'New block: CORNER (L). Grab the caches and stair-step up the mesa one block at a time!', {});
+  floor(L.tiles, 15);
+  fillRect(L.tiles, 22, 12, 7, 3, T.STONE);
+  L.spawn = { tx: 2, ty: 14 }; L.exit = { tx: 25, ty: 11 };
+  L.pickups = [{ tx: 4, ty: 14, piece: 'single', count: 2 }, { tx: 6, ty: 14, piece: 'domino', count: 1 }, { tx: 8, ty: 14, piece: 'L', count: 1 }];
+  L.coins = [{ tx: 6, ty: 13 }, { tx: 17, ty: 13 }, { tx: 25, ty: 10 }];
+  LEVELS.push(L);
+}
+// 7 — T over spike moat with flanking steps
+{
+  const L = base('Forked Path', 'New block: FORK (T). Hop onto the stone steps, then span the spike moat — never build ON spikes!', {});
+  floor(L.tiles, 15);
+  fillRect(L.tiles, 12, 14, 1, 1, T.STONE); fillRect(L.tiles, 17, 14, 1, 1, T.STONE);
+  fillRect(L.tiles, 13, 14, 4, 1, T.SPIKE);
+  L.spawn = { tx: 2, ty: 14 }; L.exit = { tx: 26, ty: 14 };
+  L.pickups = [{ tx: 4, ty: 14, piece: 'tribar', count: 1 }, { tx: 6, ty: 14, piece: 'single', count: 2 }];
+  L.coins = [{ tx: 13, ty: 12 }, { tx: 14, ty: 12 }, { tx: 15, ty: 12 }, { tx: 16, ty: 12 }];
+  L.torches = [{ tx: 5, ty: 14 }, { tx: 24, ty: 14 }];
+  LEVELS.push(L);
+}
+// 8 — S and Z as ready-made staircases
+{
+  const L = base('Serpentine', 'New blocks: STEP (S, key 7) and ZIG (Z, key 8). They ARE staircases — lay them down and walk up!', {});
+  floor(L.tiles, 15);
+  plat(L.tiles, 14, 12, 7);
+  L.spawn = { tx: 2, ty: 14 }; L.exit = { tx: 26, ty: 14 };
+  L.pickups = [{ tx: 3, ty: 14, piece: 'S', count: 1 }, { tx: 5, ty: 14, piece: 'Z', count: 1 }, { tx: 7, ty: 14, piece: 'single', count: 1 }];
+  L.coins = [{ tx: 6, ty: 13 }, { tx: 11, ty: 12 }, { tx: 16, ty: 11 }, { tx: 24, ty: 13 }];
+  LEVELS.push(L);
+}
+// 9 — enemy with low reachable platforms
+{
+  const L = base('Goblins!', 'Goblins patrol back and forth. Stomp them from above (a short hop is plenty!), or wall them off with grabbed blocks!', {});
+  floor(L.tiles, 15);
+  plat(L.tiles, 6, 14, 5, T.WOOD); plat(L.tiles, 19, 14, 5, T.WOOD);
+  L.spawn = { tx: 2, ty: 14 };
+  L.enemies = [{ tx: 14, ty: 14, range: 5 }];
+  L.pickups = [{ tx: 4, ty: 14, piece: 'single', count: 4 }];
+  L.coins = [{ tx: 8, ty: 13 }, { tx: 14, ty: 13 }, { tx: 16, ty: 13 }, { tx: 21, ty: 13 }];
+  L.exit = { tx: 26, ty: 14 };
+  LEVELS.push(L);
+}
+// 10 — sliding slab across the fire pit
+{
+  const L = base('Fire Floor', 'Hop onto the sliding slab and ride it across the fire pit! Mind your step getting on and off.', {});
+  floor(L.tiles, 15);
+  fillRect(L.tiles, 1, 15, 28, 1, T.STONE);
+  fillRect(L.tiles, 10, 14, 10, 1, T.SPIKE);
+  L.movers = [{ tx: 6, ty: 14, w: 3, h: 1, dx: 12, dy: 0, period: 6 }];
+  L.spawn = { tx: 2, ty: 14 }; L.exit = { tx: 26, ty: 14 };
+  L.pickups = [{ tx: 4, ty: 14, piece: 'single', count: 2 }];
+  L.coins = [{ tx: 12, ty: 13 }, { tx: 15, ty: 13 }, { tx: 18, ty: 13 }];
+  LEVELS.push(L);
+}
+// 11 — switch + door (flat)
+{
+  const L = base('Lever & Gate', 'Step on the brass switch to open the gate. Switches stay latched once pressed.', {});
+  floor(L.tiles, 15);
+  fillRect(L.tiles, 15, 10, 1, 2, T.STONE);
+  L.doors = [{ tx: 15, ty: 12, w: 1, h: 3, channel: 'a' }];
+  L.switches = [{ tx: 8, ty: 14, channel: 'a' }];
+  L.spawn = { tx: 2, ty: 14 }; L.exit = { tx: 26, ty: 14 };
+  L.pickups = [{ tx: 4, ty: 14, piece: 'single', count: 2 }];
+  L.coins = [{ tx: 5, ty: 13 }, { tx: 8, ty: 12 }, { tx: 18, ty: 13 }, { tx: 22, ty: 13 }];
+  L.torches = [{ tx: 15, ty: 9 }, { tx: 26, ty: 14 }];
+  LEVELS.push(L);
+}
+// 12 — pickup chain with 1-high steps
+{
+  const L = base('Supply Run', 'Blocks ONLY come from the red caches. Stair up to the ledge, bridge across, and climb!', {});
+  floor(L.tiles, 15);
+  plat(L.tiles, 11, 12, 7); plat(L.tiles, 20, 10, 8);
+  fillRect(L.tiles, 12, 13, 1, 2, T.STONE); fillRect(L.tiles, 26, 11, 1, 4, T.STONE);
+  L.spawn = { tx: 2, ty: 14 }; L.exit = { tx: 25, ty: 9 };
+  L.pickups = [
+    { tx: 6, ty: 13, piece: 'single', count: 4 },
+    { tx: 14, ty: 11, piece: 'tribar', count: 1 },
+    { tx: 22, ty: 9, piece: 'square', count: 1 },
+  ];
+  L.coins = [{ tx: 6, ty: 12 }, { tx: 14, ty: 10 }, { tx: 22, ty: 8 }, { tx: 25, ty: 8 }];
+  LEVELS.push(L);
+}
+// 13 — tower of 1-high hops (single assists the wide gap)
+{
+  const L = base('The Tower', 'Climb the old tower one block at a time. Grab every cache — blocks bridge the wide gap. Climb each step before laying the next!', {});
+  floor(L.tiles, 15);
+  plat(L.tiles, 1, 14, 6); plat(L.tiles, 7, 13, 7); plat(L.tiles, 15, 12, 6); plat(L.tiles, 7, 11, 6);
+  L.spawn = { tx: 2, ty: 13 }; L.exit = { tx: 9, ty: 10 };
+  L.pickups = [{ tx: 3, ty: 13, piece: 'L', count: 1 }, { tx: 4, ty: 13, piece: 'T', count: 1 }, { tx: 5, ty: 13, piece: 'square', count: 1 }, { tx: 6, ty: 13, piece: 'single', count: 3 }];
+  L.coins = [{ tx: 11, ty: 10 }, { tx: 17, ty: 11 }, { tx: 11, ty: 9 }];
+  L.torches = [{ tx: 2, ty: 13 }, { tx: 16, ty: 11 }];
+  LEVELS.push(L);
+}
+// 14 — vault: smash in, bridge the spike pit, mind the goblin
+{
+  const L = base('The Vault', 'Smash in, bridge the spike pit, mind the goblin. Caches are tight — spend carefully!', {});
+  floor(L.tiles, 15);
+  fillRect(L.tiles, 16, 15, 5, 1, T.EMPTY);
+  fillRect(L.tiles, 9, 11, 1, 4, T.DESTR);
+  fillRect(L.tiles, 16, 15, 5, 1, T.SPIKE);
+  L.enemies = [{ tx: 23, ty: 14, range: 3 }];
+  L.spawn = { tx: 2, ty: 14 }; L.exit = { tx: 26, ty: 14 };
+  L.pickups = [{ tx: 4, ty: 14, piece: 'single', count: 4 }, { tx: 6, ty: 14, piece: 'domino', count: 1 }, { tx: 8, ty: 14, piece: 'square', count: 1 }];
+  L.coins = [{ tx: 5, ty: 13 }, { tx: 13, ty: 13 }, { tx: 18, ty: 12 }, { tx: 24, ty: 13 }];
+  LEVELS.push(L);
+}
+// 15 — finale
+{
+  const L = base('Grand Hall', 'Everything at once: grab caches, smash, bridge the pit, flip the switch, dodge the goblin, ride the lift, and escape!', {});
+  floor(L.tiles, 15);
+  fillRect(L.tiles, 12, 15, 4, 1, T.EMPTY);
+  fillRect(L.tiles, 7, 11, 1, 4, T.DESTR);
+  fillRect(L.tiles, 12, 15, 4, 1, T.SPIKE);
+  fillRect(L.tiles, 23, 14, 1, 1, T.STONE);
+  fillRect(L.tiles, 21, 10, 1, 2, T.STONE);
+  L.doors = [{ tx: 21, ty: 12, w: 1, h: 3, channel: 'a' }];
+  L.switches = [{ tx: 17, ty: 14, channel: 'a' }];
+  L.movers = [{ tx: 24, ty: 14, w: 2, h: 1, dx: 0, dy: -5, period: 7 }];
+  L.enemies = [{ tx: 18, ty: 14, range: 2 }];
+  L.pickups = [
+    { tx: 2, ty: 14, piece: 'single', count: 4 },
+    { tx: 3, ty: 14, piece: 'tribar', count: 1 },
+    { tx: 4, ty: 14, piece: 'L', count: 1 },
+    { tx: 5, ty: 14, piece: 'T', count: 1 },
+    { tx: 6, ty: 14, piece: 'S', count: 1 },
+    { tx: 4, ty: 13, piece: 'square', count: 1 },
+  ];
+  plat(L.tiles, 22, 8, 6);
+  L.spawn = { tx: 2, ty: 14 }; L.exit = { tx: 26, ty: 7 };
+  L.coins = [{ tx: 4, ty: 12 }, { tx: 13, ty: 12 }, { tx: 18, ty: 12 }, { tx: 25, ty: 6 }, { tx: 22, ty: 6 }];
+  L.torches = [{ tx: 2, ty: 14 }, { tx: 21, ty: 9 }];
+  LEVELS.push(L);
+}
+// assign ids
+LEVELS.forEach((L, i) => { L.id = i + 1; });
+
+
+/* src/core/engine.js */
+
+
+
+
+
+
+
+
+
+
+// Game: owns canvas, loop, input, level state, rendering.
+class Game {
+  constructor(canvas, opts = {}) {
+    this.canvas = canvas; this.ctx = canvas.getContext('2d');
+    this.ctx.imageSmoothingEnabled = false;
+    this.level = null; this.levelIndex = 0;
+    this.builder = new Builder();
+    this.player = new Player(64, 300);
+    this.enemies = new Enemies(); this.items = new Collectibles(); this.mech = new Mechanisms();
+    this.fx = new FX();
+    this.input = { left: false, right: false, jumpHeld: false, jumpPressed: false, jumpReleased: false };
+    this.mouse = { tx: 0, ty: 0, px: 0, py: 0, inside: false, ldown: false };
+    this.keys = {};
+    this.time = 0; this.running = false; this.paused = false;
+    this.onWin = opts.onWin || (() => {}); this.onChange = opts.onChange || (() => {});
+    this.onDeath = opts.onDeath || (() => {});
+    this.winT = -1; this.deathT = -1; this.groundMover = null;
+    this.dustT = 0; this.theme = themeForLevel(0);
+    this.testMode = false;
+    this._raf = 0; this._last = 0;
+    this.bindInput();
+  }
+  bindInput() {
+    window.addEventListener('keydown', e => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
+      if (this.suspend) return;
+      if (e.repeat) { if (['ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault(); return; }
+      this.keys[e.code] = true;
+      this.recomputeKeys();
+      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { this.input.jumpPressed = true; this.input.jumpHeld = true; e.preventDefault(); }
+      if (e.code === 'KeyR') this.restart();
+      if (e.code === 'Tab' || e.code === 'KeyX') { this.builder.tool = this.builder.tool === 'build' ? 'hammer' : 'build'; this.onChange(); e.preventDefault(); }
+      if (e.code === 'KeyQ') { this.builder.rot = (this.builder.rot + 3) % 4; SFX.rotate(); this.onChange(); }
+      if (e.code === 'KeyE') { this.builder.rot = (this.builder.rot + 1) % 4; SFX.rotate(); this.onChange(); }
+      const numMap = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Digit5: 4, Digit6: 5, Digit7: 6, Digit8: 7 };
+      if (e.code in numMap) this.selectByIndex(numMap[e.code]);
+      if (e.code === 'Escape' && this.onPauseKey) this.onPauseKey();
+    });
+    window.addEventListener('keyup', e => {
+      this.keys[e.code] = false; this.recomputeKeys();
+      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { this.input.jumpHeld = false; this.input.jumpReleased = true; }
+    });
+    this.canvas.addEventListener('mousemove', e => {
+      const r = this.canvas.getBoundingClientRect();
+      this.mouse.px = (e.clientX - r.left) * (this.canvas.width / r.width);
+      this.mouse.py = (e.clientY - r.top) * (this.canvas.height / r.height);
+      this.mouse.tx = Math.floor(this.mouse.px / TILE); this.mouse.ty = Math.floor(this.mouse.py / TILE);
+      this.mouse.inside = true;
+    });
+    this.canvas.addEventListener('mouseleave', () => { this.mouse.inside = false; });
+    this.canvas.addEventListener('contextmenu', e => e.preventDefault());
+    this.canvas.addEventListener('mousedown', e => {
+      if (this.suspend) return;
+      SFX.unlock();
+      if (this.paused || this.winT >= 0 || this.deathT >= 0) return;
+      const btn = e.button;
+      const tx = Math.floor(((e.clientX - this.canvas.getBoundingClientRect().left) * (this.canvas.width / this.canvas.getBoundingClientRect().width)) / TILE);
+      const ty = Math.floor(((e.clientY - this.canvas.getBoundingClientRect().top) * (this.canvas.height / this.canvas.getBoundingClientRect().height)) / TILE);
+      if (btn === 2 || this.builder.tool === 'hammer') this.hammer(tx, ty);
+      else this.place();
+    });
+    this.canvas.addEventListener('wheel', e => {
+      if (this.suspend) return;
+      e.preventDefault();
+      this.builder.rot = (this.builder.rot + (e.deltaY > 0 ? 1 : 3)) % 4;
+      SFX.rotate(); this.onChange();
+    }, { passive: false });
+    // touch: tap to place/hammer, plus UI buttons set input flags
+    this.canvas.addEventListener('touchstart', e => {
+      if (this.suspend) return;
+      SFX.unlock();
+      const t = e.changedTouches[0]; const r = this.canvas.getBoundingClientRect();
+      const tx = Math.floor(((t.clientX - r.left) * (this.canvas.width / r.width)) / TILE);
+      const ty = Math.floor(((t.clientY - r.top) * (this.canvas.height / r.height)) / TILE);
+      if (this.builder.tool === 'hammer') this.hammer(tx, ty); else { this.mouse.tx = tx; this.mouse.ty = ty; this.place(); }
+      e.preventDefault();
+    }, { passive: false });
+  }
+  recomputeKeys() {
+    const k = this.keys;
+    this.input.left = !!(k.ArrowLeft || k.KeyA);
+    this.input.right = !!(k.ArrowRight || k.KeyD);
+  }
+  selectByIndex(i) {
+    const { PIECE_ORDER } = Game._pieces || {};
+    const order = Game._order;
+    if (!order) return;
+    const pid = order[i];
+    if (!pid) return;
+    if ((this.builder.inv[pid] || 0) > 0) { this.builder.sel = pid; this.builder.tool = 'build'; SFX.select(); this.onChange(); }
+  }
+  static setPieceOrder(order) { Game._order = order; }
+  loadLevel(levelData, index = 0) {
+    this.level = JSON.parse(JSON.stringify(levelData));
+    // tiles may come as arrays — keep as-is
+    this.levelIndex = index;
+    this.theme = themeForLevel(index);
+    this.builder.load(this.level.startPieces || {});
+    this.items.load(this.level);
+    this.mech.load(this.level);
+    const s = this.level.spawn;
+    this.player.reset(s.tx * TILE + 6, s.ty * TILE + 4);
+    this.enemies.load(this.level.enemies || [], r => this.solidsFor(r));
+    this.winT = -1; this.deathT = -1; this.time = 0; this.paused = false;
+    this.fx.parts.length = 0; this.fx.texts.length = 0;
+    this.onChange();
+  }
+  restart() {
+    if (!this.level) return;
+    const idx = this.levelIndex;
+    const data = JSON.parse(JSON.stringify(this.level._src || this.level));
+    // _src holds pristine; if missing use current startPieces (already pristine since we clone on load)
+    this.loadLevel(data._src ? data : { ...data }, idx);
+    // Actually simpler: reload from pristine copy stored at load
+    if (this._pristine) this.loadLevel(JSON.parse(JSON.stringify(this._pristine)), idx);
+    SFX.select();
+  }
+  // store pristine for restart
+  setPristine(p) { this._pristine = JSON.parse(JSON.stringify(p)); }
+  solidsFor(rect = null) {
+    const out = [];
+    const x0 = Math.max(0, Math.floor((rect ? rect.x : 0) / TILE) - 1);
+    const x1 = Math.min(COLS - 1, Math.floor(((rect ? rect.x + rect.w : COLS * TILE)) / TILE) + 1);
+    const y0 = Math.max(0, Math.floor((rect ? rect.y : 0) / TILE) - 1);
+    const y1 = Math.min(ROWS - 1, Math.floor(((rect ? rect.y + rect.h : ROWS * TILE)) / TILE) + 1);
+    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
+      const v = this.level.tiles[ty][tx];
+      if (v === T.STONE || v === T.DESTR || v === T.WOOD) out.push({ x: tx * TILE, y: ty * TILE, w: TILE, h: TILE });
+    }
+    for (const key of this.builder.placedSet) {
+      const [tx, ty] = key.split(',').map(Number);
+      out.push({ x: tx * TILE, y: ty * TILE, w: TILE, h: TILE });
+    }
+    for (const s of this.mech.solidRects()) out.push(s);
+    return out;
+  }
+  allSolids() { return this.solidsFor(null); }
+  place() { this.builder.updateGhost(this.mouse.tx, this.mouse.ty, this.level, this.player, this.enemies, this.items, this.mech); if (this.builder.tryPlace(this.level, this.fx, SFX)) this.onChange(); else this.onChange(); }
+  hammer(tx, ty) { if (this.builder.hammerAt(tx, ty, this.level, this.fx, SFX)) { this.onChange(); } }
+  start() { if (this.running) return; this.running = true; this._last = performance.now(); const loop = t => { if (!this.running) return; let dt = (t - this._last) / 1000; this._last = t; dt = Math.min(dt, 1 / 30); if (!this.paused) this.update(dt); this.render(); this._raf = requestAnimationFrame(loop); }; this._raf = requestAnimationFrame(loop); }
+  stop() { this.running = false; cancelAnimationFrame(this._raf); }
+  update(dt) {
+    this.time += dt;
+    // win / death timers
+    if (this.winT >= 0) {
+      this.winT += dt; this.fx.update(dt);
+      if (this.winT > 1.1) { const cb = this.onWin; this.winT = -2; cb(); }
+      return;
+    }
+    if (this.deathT >= 0) {
+      this.deathT += dt; this.fx.update(dt); this.enemies.update(dt, r => this.solidsFor(r));
+      if (this.deathT > 0.9) { this.deathT = -1; this.restart(); this.onDeath(); }
+      return;
+    }
+    // movers first (carry)
+    const px0 = this.player.x, py0 = this.player.y;
+    this.mech.update(dt, this.player, this.fx, SFX);
+    // carry: if standing on a mover, apply its delta
+    for (const m of this.mech.movers) {
+      const onTop = Math.abs((this.player.y + this.player.h) - m.y) < 9 && this.player.x + this.player.w > m.x + 2 && this.player.x < m.x + m.w - 2 && this.player.vy >= -1;
+      if (onTop) { this.player.x += (m.dxv || 0) * dt; this.player.y = m.y - this.player.h; }
+      // side push
+      if (overlap(this.player, m) && Math.abs((this.player.y + this.player.h) - m.y) > 10) {
+        // push out horizontally
+        if (this.player.x + this.player.w / 2 < m.x + m.w / 2) this.player.x = m.x - this.player.w;
+        else this.player.x = m.x + m.w;
+      }
+    }
+    // player physics
+    const jumpEvt = this.player.update(dt, this.input, null);
+    if (jumpEvt === 'jump') SFX.jump();
+    const solids = this.allSolids();
+    const res = moveBodyAxis(this.player, dt, solids);
+    // enemies
+    this.enemies.update(dt, r => this.solidsFor(r));
+    // ghost preview
+    if (this.mouse.inside) this.builder.updateGhost(this.mouse.tx, this.mouse.ty, this.level, this.player, this.enemies, this.items, this.mech);
+    // spikes
+    if (this.hitSpikes()) return this.die();
+    if (this.player.y > ROWS * TILE + 60) return this.die(true);
+    // enemies collision
+    for (const e of this.enemies.list) {
+      if (e.dead) continue;
+      if (overlap(this.player, e)) {
+        const stomp = this.player.vy > 120 && (this.player.y + this.player.h) - e.y < 14;
+        if (stomp) { e.dead = true; e.deadT = 0; this.player.vy = -380; this.fx.burst(e.x + 12, e.y + 8, 12, { colors: ['#8be08b', '#3fa33f', '#e8ffe8'] }); SFX.stomp(); this.fx.floatText(e.x + 12, e.y - 6, '+POP!'); }
+        else return this.die();
+      }
+    }
+    // coins
+    for (const c of this.items.coins) {
+      if (c.taken) continue;
+      c.phase += dt * 5;
+      const dx = c.x - (this.player.x + this.player.w / 2), dy = c.y - (this.player.y + this.player.h / 2);
+      if (dx * dx + dy * dy < 40 * 40) {
+        c.taken = true; this.fx.sparkle(c.x, c.y); SFX.coin(); this.onChange();
+        if (this.items.remaining === 0) { SFX.portal(); this.fx.floatText(this.mech.exit.x + 16, this.mech.exit.y - 8, 'PORTAL OPEN!'); }
+      }
+    }
+    // pickups
+    for (const p of this.items.pickups) {
+      if (p.taken) continue;
+      p.phase += dt * 3;
+      const dx = p.x - (this.player.x + this.player.w / 2), dy = p.y - (this.player.y + this.player.h / 2);
+      if (dx * dx + dy * dy < 40 * 40) {
+        p.taken = true; this.builder.grant(p.piece, p.count);
+        this.fx.sparkle(p.x, p.y); SFX.pickup();
+        const nm = (Game._pieceNames && Game._pieceNames[p.piece]) || p.piece;
+        this.fx.floatText(p.x, p.y - 14, `+${p.count} ${nm}`);
+        this.onChange();
+      }
+    }
+    // exit
+    const ex = this.mech.exit;
+    if (ex && this.items.remaining === 0) {
+      const cx = ex.x + 16, cy = ex.y + 16;
+      const dx = cx - (this.player.x + this.player.w / 2), dy = cy - (this.player.y + this.player.h / 2);
+      if (dx * dx + dy * dy < 34 * 34) {
+        this.winT = 0; SFX.win();
+        this.fx.burst(cx, cy, 30, { colors: ['#8be8ff', '#ffffff', '#3fa3c9'], speed: 200 });
+      }
+    }
+    // ambient dust
+    this.dustT -= dt;
+    if (this.dustT <= 0) { this.dustT = 0.4 + Math.random() * 0.8; this.fx.parts.push({ x: Math.random() * COLS * TILE, y: Math.random() * ROWS * TILE, vx: 8 + Math.random() * 12, vy: -6 - Math.random() * 8, life: 0, max: 2.5, size: 1.5, color: '#ffffff', grav: -4 }); }
+    this.fx.update(dt);
+  }
+  hitSpikes() {
+    const p = this.player;
+    const x0 = Math.floor(p.x / TILE), x1 = Math.floor((p.x + p.w) / TILE);
+    const y0 = Math.floor(p.y / TILE), y1 = Math.floor((p.y + p.h) / TILE);
+    for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
+      if (!inBounds(tx, ty)) continue;
+      if (this.level.tiles[ty][tx] === T.SPIKE) {
+        // forgiving hitbox
+        const sx = tx * TILE + 6, sy = ty * TILE + 12, sw = TILE - 12, sh = TILE - 12;
+        if (p.x < sx + sw && p.x + p.w > sx && p.y < sy + sh && p.y + p.h > sy) return true;
+      }
+    }
+    return false;
+  }
+  die(fell = false) {
+    if (this.deathT >= 0 || this.winT >= 0) return;
+    this.deathT = 0; SFX.death();
+    this.fx.burst(this.player.x + 10, this.player.y + 14, 18, { colors: ['#c9d2ff', '#5a6ea3', '#ffffff'], speed: 200 });
+    this.fx.addShake(6);
+  }
+  render() {
+    if (this.suspend) return;
+    const ctx = this.ctx;
+    ctx.save();
+    // screenshake
+    if (this.fx.shake > 0.2) ctx.translate((Math.random() - 0.5) * this.fx.shake, (Math.random() - 0.5) * this.fx.shake);
+    this.drawBackground(ctx);
+    if (!this.level) { ctx.restore(); return; }
+    this.drawTorchesBack(ctx);
+    this.drawTiles(ctx);
+    this.drawDoors(ctx); this.drawMovers(ctx);
+    this.drawPlaced(ctx);
+    this.drawGhost(ctx);
+    this.drawSwitches(ctx); this.drawPickups(ctx); this.drawCoins(ctx); this.drawExit(ctx);
+    this.drawEnemies(ctx); this.drawPlayer(ctx);
+    this.fx.draw(ctx);
+    // death fade
+    if (this.deathT >= 0) { ctx.fillStyle = `rgba(20,0,0,${Math.min(0.5, this.deathT)})`; ctx.fillRect(-10, -10, 980, 570); }
+    ctx.restore();
+  }
+  drawBackground(ctx) {
+    // Castle-of-Elite style: flat light-grey brickwork
+    ctx.fillStyle = '#b3b3b3'; ctx.fillRect(-10, -10, 980, 570);
+    ctx.fillStyle = '#9c9c9c';
+    for (let yy = 0; yy <= ROWS * TILE; yy += 8) ctx.fillRect(0, yy, COLS * TILE, 1);
+    for (let r = 0; r <= (ROWS * TILE) / 8; r++) {
+      const off = (r % 2) ? 8 : 0;
+      for (let xx = off; xx <= COLS * TILE; xx += 16) ctx.fillRect(xx, r * 8, 1, 8);
+    }
+    const g = ctx.createRadialGradient(480, 272, 260, 480, 272, 640);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.20)');
+    ctx.fillStyle = g; ctx.fillRect(-10, -10, 980, 570);
+  }
+  drawTiles(ctx) {
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+      const v = this.level.tiles[y][x];
+      if (v === T.EMPTY) continue;
+      const px = x * TILE, py = y * TILE;
+      if (v === T.STONE) this.stone(ctx, px, py, x, y);
+      else if (v === T.DESTR) this.destr(ctx, px, py, x, y);
+      else if (v === T.WOOD) this.wood(ctx, px, py);
+      else if (v === T.SPIKE) this.spikes(ctx, px, py);
+    }
+  }
+  stone(ctx, px, py, x, y) {
+    // dark interior brick, occasional X brace plate like the reference
+    ctx.fillStyle = '#333338'; ctx.fillRect(px, py, TILE, TILE);
+    ctx.fillStyle = '#484852'; ctx.fillRect(px, py, TILE, 3);
+    ctx.fillStyle = '#212125'; ctx.fillRect(px, py + TILE - 3, TILE, 3);
+    ctx.fillStyle = 'rgba(255,255,255,0.07)';
+    ctx.fillRect(px, py + 10, TILE, 1); ctx.fillRect(px, py + 21, TILE, 1);
+    ctx.fillRect(px + ((y % 2) ? 10 : 21), py, 1, 10);
+    ctx.fillRect(px + ((y % 2) ? 21 : 10), py + 11, 1, 10);
+    ctx.fillRect(px + ((y % 2) ? 10 : 21), py + 22, 1, 10);
+    if ((x * 7 + y * 13) % 4 === 0) {
+      ctx.strokeStyle = '#1b1b1f'; ctx.lineWidth = 3;
+      ctx.strokeRect(px + 7, py + 7, TILE - 14, TILE - 14);
+      ctx.beginPath();
+      ctx.moveTo(px + 7, py + 7); ctx.lineTo(px + TILE - 7, py + TILE - 7);
+      ctx.moveTo(px + TILE - 7, py + 7); ctx.lineTo(px + 7, py + TILE - 7);
+      ctx.stroke();
+    }
+  }
+  destr(ctx, px, py, x, y) {
+    // greyish cracked brick: smashable with the hammer
+    ctx.fillStyle = '#8e8e96'; ctx.fillRect(px, py, TILE, TILE);
+    ctx.fillStyle = '#a8a8b0'; ctx.fillRect(px, py, TILE, 3);
+    ctx.fillStyle = '#6b6b73'; ctx.fillRect(px, py + TILE - 3, TILE, 3);
+    ctx.strokeStyle = '#585860'; ctx.lineWidth = 2;
+    ctx.strokeRect(px + 4, py + 4, TILE - 8, TILE - 8);
+    ctx.beginPath();
+    ctx.moveTo(px + 5, py + 5); ctx.lineTo(px + 20, py + 20); ctx.lineTo(px + 13, py + 27);
+    ctx.moveTo(px + 27, py + 6); ctx.lineTo(px + 18, py + 18); ctx.stroke();
+    const p = 0.5 + Math.sin(this.time * 4 + x) * 0.5;
+    ctx.fillStyle = `rgba(255,255,255,${0.05 + p * 0.05})`; ctx.fillRect(px, py, TILE, TILE);
+  }
+  wood(ctx, px, py) {
+    // pale decorative slab (castle trim)
+    ctx.fillStyle = '#c7c7c7'; ctx.fillRect(px, py, TILE, TILE);
+    ctx.fillStyle = '#e4e4e4'; ctx.fillRect(px, py, TILE, 3);
+    ctx.fillStyle = '#8d8d8d'; ctx.fillRect(px, py + TILE - 3, TILE, 3);
+    ctx.strokeStyle = '#7a7a7a'; ctx.lineWidth = 2;
+    ctx.strokeRect(px + 5, py + 5, TILE - 10, TILE - 10);
+    ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(px + 7, py + 7, 4, 4);
+  }
+  spikes(ctx, px, py) {
+    // grey steel teeth on a dark base
+    ctx.fillStyle = '#2b2b30'; ctx.fillRect(px, py + 24, TILE, 8);
+    for (let i = 0; i < 4; i++) {
+      const x0 = px + i * 8;
+      const grad = ctx.createLinearGradient(0, py + 8, 0, py + 32);
+      grad.addColorStop(0, '#d6d6d6'); grad.addColorStop(0.5, '#8e8e8e'); grad.addColorStop(1, '#4a4a4a');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.moveTo(x0, py + 32); ctx.lineTo(x0 + 4, py + 8 + (i % 2) * 3); ctx.lineTo(x0 + 8, py + 32); ctx.fill();
+      ctx.fillStyle = '#2b2b30'; ctx.fillRect(x0 + 3, py + 27, 2, 2);
+    }
+  }
+  drawPlaced(ctx) {
+    // player-built blocks are RED, like the reference
+    for (const key of this.builder.placedSet) {
+      const [tx, ty] = key.split(',').map(Number);
+      const px = tx * TILE, py = ty * TILE;
+      ctx.fillStyle = '#7e1f3a'; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#cf3f66'; ctx.fillRect(px + 1, py + 1, TILE - 2, TILE - 2);
+      ctx.fillStyle = '#ef7ba0'; ctx.fillRect(px + 1, py + 1, TILE - 2, 3);
+      ctx.fillRect(px + 1, py + 1, 3, TILE - 2);
+      ctx.fillStyle = '#8e2440'; ctx.fillRect(px + 4, py + 14, TILE - 8, 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(px + 4, py + 4, 5, 5);
+    }
+  }
+  drawGhost(ctx) {
+    const g = this.builder.ghost;
+    if (!g || !this.mouse.inside || this.builder.tool !== 'build') return;
+    for (const c of g.cells) {
+      if (c.x < 0 || c.y < 0 || c.x >= COLS || c.y >= ROWS) continue;
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = g.ok ? '#7dff8a' : '#ff5a5a';
+      ctx.fillRect(c.x * TILE + 1, c.y * TILE + 1, TILE - 2, TILE - 2);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = g.ok ? '#2fa33f' : '#a32f2f'; ctx.lineWidth = 2;
+      ctx.strokeRect(c.x * TILE + 1, c.y * TILE + 1, TILE - 2, TILE - 2);
+    }
+    // hammer highlight
+    if (false) {}
+  }
+  drawDoors(ctx) {
+    for (const d of this.mech.doors) {
+      const h = d.h * (1 - d.openT * 0.92);
+      if (h <= 2) continue;
+      // grey portcullis gate
+      ctx.fillStyle = '#2b2b30'; ctx.fillRect(d.x - 2, d.y - 4, d.w + 4, d.h + 4);
+      ctx.fillStyle = '#6e6e76'; ctx.fillRect(d.x, d.y, d.w, h);
+      ctx.fillStyle = '#3f3f46';
+      for (let xx = d.x + 4; xx < d.x + d.w; xx += 8) ctx.fillRect(xx, d.y, 3, h);
+      for (let yy = d.y + 6; yy < d.y + h; yy += 10) ctx.fillRect(d.x, yy, d.w, 3);
+      ctx.fillStyle = '#a8a8b0'; ctx.fillRect(d.x, d.y, d.w, 2);
+    }
+  }
+  drawMovers(ctx) {
+    for (const m of this.mech.movers) {
+      // floating grey slab
+      ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(m.x + 2, m.y + 4, m.w, m.h);
+      ctx.fillStyle = '#6e6e76'; ctx.fillRect(m.x, m.y, m.w, m.h);
+      ctx.fillStyle = '#a8a8b0'; ctx.fillRect(m.x, m.y, m.w, 4);
+      ctx.fillStyle = '#4a4a52'; ctx.fillRect(m.x, m.y + m.h - 4, m.w, 4);
+      ctx.fillStyle = '#cf3f66';
+      for (let x = m.x + 8; x < m.x + m.w - 4; x += 18) { ctx.fillRect(x, m.y + m.h / 2 - 2, 8, 4); }
+      ctx.fillStyle = '#4a4a52';
+      ctx.fillRect(m.x + 6, 0, 3, m.y); ctx.fillRect(m.x + m.w - 9, 0, 3, m.y);
+    }
+  }
+  drawSwitches(ctx) {
+    for (const s of this.mech.switches) {
+      ctx.fillStyle = '#3a3f55'; ctx.fillRect(s.x + 2, s.y + 8, TILE - 4, 8);
+      ctx.fillStyle = s.pressed ? '#3fa33f' : '#c9a23f';
+      ctx.fillRect(s.x + 6, s.y + (s.pressed ? 6 : 2), TILE - 12, 8);
+      ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fillRect(s.x + 6, s.y + (s.pressed ? 6 : 2), TILE - 12, 2);
+    }
+  }
+  drawCoins(ctx) {
+    // chunky yellow coin with an X, like the reference
+    for (const c of this.items.coins) {
+      if (c.taken) continue;
+      const sq = Math.abs(Math.cos(c.phase));
+      ctx.save(); ctx.translate(c.x, c.y); ctx.scale(Math.max(0.3, sq), 1);
+      ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(-9, 11, 18, 3);
+      ctx.fillStyle = '#7a5410'; ctx.beginPath(); ctx.arc(0, 0, 11, 0, 7); ctx.fill();
+      ctx.fillStyle = '#ffd94a'; ctx.beginPath(); ctx.arc(0, 0, 9, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#a8741a'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(-4, -4); ctx.lineTo(4, 4); ctx.moveTo(4, -4); ctx.lineTo(-4, 4); ctx.stroke();
+      ctx.restore();
+    }
+  }
+  drawPickups(ctx) {
+    // loose red blocks lying in the level: walk over to pocket them
+    for (const p of this.items.pickups) {
+      if (p.taken) continue;
+      const bob = Math.sin(p.phase) * 3;
+      const y = p.y - 8 + bob;
+      ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(p.x - 11, p.y + 12, 22, 3);
+      ctx.fillStyle = '#7e1f3a'; ctx.fillRect(p.x - 11, y - 6, 22, 20);
+      ctx.fillStyle = '#cf3f66'; ctx.fillRect(p.x - 10, y - 5, 20, 18);
+      ctx.fillStyle = '#ef7ba0'; ctx.fillRect(p.x - 10, y - 5, 20, 3);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('+' + p.count, p.x, y + 9);
+    }
+  }
+  drawExit(ctx) {
+    const ex = this.mech.exit; if (!ex) return;
+    const open = this.items.remaining === 0;
+    const cx = ex.x + 16, cy = ex.y + 16;
+    // grey arch + flat blue swirl
+    ctx.fillStyle = '#3a3a40'; ctx.fillRect(ex.x - 3, ex.y - 6, TILE + 6, TILE + 10);
+    ctx.fillStyle = '#55555e'; ctx.fillRect(ex.x - 3, ex.y - 6, TILE + 6, 4);
+    const t = this.time * (open ? 3 : 0.8);
+    const cols = open ? ['#20308e', '#3f5fd0', '#7ea0f0', '#c9dcff'] : ['#3a3a40', '#4a4a52', '#55555e', '#63636c'];
+    for (let i = 3; i >= 0; i--) {
+      ctx.fillStyle = cols[i];
+      const r = 13 - i * 3 + Math.sin(t + i * 1.7) * 1.2;
+      ctx.beginPath(); ctx.arc(cx, cy, Math.max(2.5, r), 0, 7); ctx.fill();
+    }
+    ctx.fillStyle = open ? '#20308e' : '#2b2b30';
+    ctx.beginPath(); ctx.arc(cx, cy, 2.5 + Math.sin(t * 2) * 0.8, 0, 7); ctx.fill();
+    if (!open) { ctx.fillStyle = '#fff'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center'; ctx.fillText(this.items.remaining, cx, cy + 4); }
+  }
+  drawTorchesBack(ctx) {
+    // flat wall sconces, no glow
+    const torches = (this.level.torches || []);
+    for (const tc of torches) {
+      const x = tc.tx * TILE + 16, y = tc.ty * TILE + 16;
+      const fl = Math.sin(this.time * 11 + tc.tx * 3) * 1.5;
+      ctx.fillStyle = '#4a4a52'; ctx.fillRect(x - 4, y - 2, 8, 12);
+      ctx.fillStyle = '#2b2b30'; ctx.fillRect(x - 2, y, 4, 14);
+      ctx.fillStyle = '#e07b2a';
+      ctx.beginPath(); ctx.arc(x, y - 6 + fl * 0.4, 5, 0, 7); ctx.fill();
+      ctx.fillStyle = '#ffd94a';
+      ctx.beginPath(); ctx.arc(x, y - 6 + fl * 0.5, 2.6, 0, 7); ctx.fill();
+    }
+  }
+  drawPlayer(ctx) {
+    const p = this.player;
+    if (this.deathT >= 0) return; // burst covers it
+    const x = p.x, y = p.y;
+    ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(x + 2, y + p.h, 16, 3);
+    const run = Math.abs(p.vx) > 20 && p.onGround;
+    const leg = run ? Math.sin(p.anim) * 3 : 0;
+    // legs (brown boots)
+    ctx.fillStyle = '#6b4a26';
+    ctx.fillRect(x + 3, y + 21 + Math.max(0, leg), 6, 7 - Math.max(0, leg));
+    ctx.fillRect(x + 11, y + 21 + Math.max(0, -leg), 6, 7 - Math.max(0, -leg));
+    // green tunic body
+    ctx.fillStyle = '#3f8e3f'; ctx.fillRect(x + 2, y + 11, 16, 11);
+    ctx.fillStyle = '#2f6e2f'; ctx.fillRect(x + 2, y + 19, 16, 3);
+    // arms
+    ctx.fillStyle = '#f4c890';
+    ctx.fillRect(x + (p.face > 0 ? 16 : -2), y + 12, 4, 8);
+    // head: skin + brown hair cap
+    ctx.fillStyle = '#f4c890'; ctx.fillRect(x + 4, y + 3, 12, 8);
+    ctx.fillStyle = '#6b4a26'; ctx.fillRect(x + 3, y + 0, 14, 5);
+    ctx.fillRect(x + 3, y + 5, 3, 4);
+    // eyes
+    ctx.fillStyle = '#1a1a1a';
+    ctx.fillRect(x + (p.face > 0 ? 12 : 5), y + 6, 3, 3);
+  }
+  drawEnemies(ctx) {
+    for (const e of this.enemies.list) {
+      if (e.dead) { ctx.globalAlpha = Math.max(0, 1 - e.deadT * 1.6); }
+      const x = e.x, y = e.y;
+      ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(x + 12, y + e.h, 10, 3, 0, 0, 7); ctx.fill();
+      const wob = Math.sin(e.anim) * 1.5;
+      // ears
+      ctx.fillStyle = '#3fa33f';
+      ctx.fillRect(x - 2, y + 4 + wob * 0.3, 5, 6); ctx.fillRect(x + e.w - 3, y + 4 - wob * 0.3, 5, 6);
+      // body
+      ctx.fillStyle = '#4fbf4f'; ctx.fillRect(x + 1, y + 6, e.w - 2, e.h - 8);
+      ctx.fillStyle = '#2f7a2f'; ctx.fillRect(x + 1, y + e.h - 5, e.w - 2, 3);
+      // belly
+      ctx.fillStyle = '#8be08b'; ctx.fillRect(x + 6, y + 10, e.w - 12, 7);
+      // eyes angry
+      ctx.fillStyle = '#fff'; ctx.fillRect(x + 5, y + 8, 5, 5); ctx.fillRect(x + 14, y + 8, 5, 5);
+      ctx.fillStyle = '#a32f2f'; ctx.fillRect(x + (e.dir > 0 ? 7 : 5), y + 10, 3, 3); ctx.fillRect(x + (e.dir > 0 ? 16 : 14), y + 10, 3, 3);
+      // feet
+      ctx.fillStyle = '#245224';
+      const f = Math.sin(e.anim * 1.4) * 2;
+      ctx.fillRect(x + 2, y + e.h - 2 + Math.max(0, f), 7, 3); ctx.fillRect(x + e.w - 9, y + e.h - 2 + Math.max(0, -f), 7, 3);
+      if (e.dead) ctx.globalAlpha = 1;
+    }
+  }
+}
+function moveBodyAxis(body, dt, solids) {
+  // inline axis resolution that also sets onGround (uses shared helper but tracks ground)
+  const res = { hitWall: false, hitHead: false, landed: false };
+  const wasGround = body.onGround;
+  body.x += body.vx * dt;
+  for (const s of solids) {
+    if (overlap(body, s)) {
+      // auto-step: walk up obstructions up to one block high (stairs!).
+      // Grounded-only: prevents ratcheting up vertical walls while airborne.
+      const rise = (body.y + body.h) - s.y;
+      if (wasGround && body.vx !== 0 && rise > 0 && rise <= 34) {
+        // narrow center probe: the next step of a staircase may loom over the
+        // current one — only a genuinely blocked headroom stops the climb
+        const probe = { x: body.x + body.w * 0.2, y: s.y - body.h, w: body.w * 0.6, h: body.h };
+        let blocked = false;
+        for (const o of solids) { if (o === s) continue; if (overlap(probe, o)) { blocked = true; break; } }
+        if (!blocked) { body.y = s.y - body.h; body.vy = 0; body.onGround = true; continue; }
+      }
+      if (body.vx > 0) body.x = s.x - body.w;
+      else if (body.vx < 0) body.x = s.x + s.w;
+      else { const a = (s.x + s.w) - body.x, b = (body.x + body.w) - s.x; body.x += a < b ? a : -b; }
+      body.vx = 0; res.hitWall = true;
+    }
+  }
+  body.y += body.vy * dt;
+  body.onGround = false;
+  for (const s of solids) {
+    if (overlap(body, s)) {
+      if (body.vy > 0) { body.y = s.y - body.h; res.landed = true; body.onGround = true; }
+      else if (body.vy < 0) { body.y = s.y + s.h; res.hitHead = true; }
+      else { body.y = s.y - body.h; body.onGround = true; }
+      body.vy = 0;
+    }
+  }
+  // stick to ground check: probe 2px below
+  if (!body.onGround && body.vy >= 0) {
+    const probe = { x: body.x + 2, y: body.y + body.h + 1, w: body.w - 4, h: 3 };
+    for (const s of solids) { if (overlap(probe, s)) { body.onGround = true; break; } }
+  }
+  return res;
+}
+
+
+/* src/ui/ui.js */
+class UI {
+  constructor(game, levels, opts = {}) {
+    this.game = game; this.levels = levels;
+    this.opts = opts;
+    this.el = {};
+    ['topbar', 'levelLabel', 'coinsLabel', 'pieceBar', 'toolBuildBtn', 'toolHammerBtn', 'rotBtn',
+     'restartBtn', 'menuBtn', 'soundBtn', 'musicBtn', 'menu', 'playBtn', 'levelsBtn', 'editorBtn',
+     'helpBtn', 'dlBtn', 'wipeBtn', 'levelSelect', 'levelGrid', 'customGrid', 'lsBackBtn',
+     'help', 'helpBackBtn', 'winModal', 'winTitle', 'winSub', 'nextBtn', 'replayBtn', 'winMenuBtn',
+     'pauseModal', 'resumeBtn', 'pauseRestartBtn', 'pauseMenuBtn', 'hintBar', 'touchCtrls'].forEach(id => this.el[id] = document.getElementById(id));
+    this.current = 0;
+    this.onOpenEditor = opts.onOpenEditor || (() => {});
+    this.onPlayCustom = opts.onPlayCustom || (() => {});
+    this.wire();
+    this.refreshSettings();
+  }
+  wire() {
+    const g = this.game;
+    this.el.playBtn.onclick = () => { SFX.unlock(); startMusic(); const p = Save.getProgress(); this.playLevel(Math.min(p.unlocked, this.levels.length) - 1); };
+    this.el.levelsBtn.onclick = () => { SFX.select(); this.show('levelSelect'); this.renderLevelGrid(); };
+    this.el.editorBtn.onclick = () => { SFX.select(); this.onOpenEditor(); };
+    this.el.helpBtn.onclick = () => { SFX.select(); this.show('help'); };
+    this.el.dlBtn.onclick = () => { SFX.select(); if (window.__downloadOffline) window.__downloadOffline(); };
+    this.el.wipeBtn.onclick = () => { if (confirm('Erase all progress and custom levels?')) { Save.reset(); Save.setCustoms([]); this.renderLevelGrid(); this.show('menu'); } };
+    this.el.lsBackBtn.onclick = () => this.show('menu');
+    this.el.helpBackBtn.onclick = () => this.show('menu');
+    this.el.menuBtn.onclick = () => { SFX.select(); this.show('menu'); g.paused = true; };
+    this.el.restartBtn.onclick = () => { g.restart(); this.refreshHUD(); };
+    this.el.toolBuildBtn.onclick = () => { g.builder.tool = 'build'; SFX.select(); this.refreshHUD(); };
+    this.el.toolHammerBtn.onclick = () => { g.builder.tool = 'hammer'; SFX.select(); this.refreshHUD(); };
+    this.el.rotBtn.onclick = () => { g.builder.rot = (g.builder.rot + 1) % 4; SFX.rotate(); };
+    this.el.soundBtn.onclick = () => { const s = Save.getSettings(); s.sfx = !s.sfx; Save.setSettings(s); this.refreshSettings(); };
+    this.el.musicBtn.onclick = () => { const s = Save.getSettings(); s.music = !s.music; Save.setSettings(s); this.refreshSettings(); };
+    this.el.nextBtn.onclick = () => { SFX.select(); this.hideModals(); this.playLevel(Math.min(this.current + 1, this.levels.length - 1)); };
+    this.el.replayBtn.onclick = () => { SFX.select(); this.hideModals(); this.playLevel(this.current); };
+    this.el.winMenuBtn.onclick = () => { SFX.select(); this.hideModals(); this.show('menu'); g.paused = true; };
+    this.el.resumeBtn.onclick = () => { this.hideModals(); g.paused = false; };
+    this.el.pauseRestartBtn.onclick = () => { this.hideModals(); g.paused = false; g.restart(); this.refreshHUD(); };
+    this.el.pauseMenuBtn.onclick = () => { this.hideModals(); this.show('menu'); g.paused = true; };
+    g.onPauseKey = () => { if (this.el.menu.hidden === false) return; if (g.paused) { this.hideModals(); g.paused = false; } else { this.showPause(); } };
+    // touch dpad
+    const bindHold = (id, prop) => {
+      const b = document.getElementById(id); if (!b) return;
+      const on = e => { e.preventDefault(); g.input[prop] = true; if (prop === 'jumpHeld') g.input.jumpPressed = true; };
+      const off = e => { e.preventDefault(); g.input[prop] = false; if (prop === 'jumpHeld') g.input.jumpReleased = true; };
+      b.addEventListener('touchstart', on, { passive: false }); b.addEventListener('touchend', off); b.addEventListener('touchcancel', off);
+      b.addEventListener('mousedown', on); b.addEventListener('mouseup', off); b.addEventListener('mouseleave', () => { g.input[prop] = false; });
+    };
+    bindHold('tLeftBtn', 'left'); bindHold('tRightBtn', 'right'); bindHold('tJumpBtn', 'jumpHeld');
+    const tj = document.getElementById('tJumpBtn');
+    if (tj) tj.addEventListener('touchstart', () => { }, { passive: true });
+  }
+  refreshSettings() {
+    const s = Save.getSettings();
+    setAudioPrefs(s.sfx, s.music);
+    if (this.el.soundBtn) this.el.soundBtn.textContent = s.sfx ? '🔊' : '🔇';
+    if (this.el.musicBtn) this.el.musicBtn.textContent = s.music ? '🎵' : '🚫';
+    if (this.el.musicBtn) this.el.musicBtn.style.opacity = s.music ? 1 : 0.5;
+  }
+  show(name) {
+    ['menu', 'levelSelect', 'help'].forEach(k => { if (this.el[k]) this.el[k].hidden = k !== name; });
+    if (name === 'menu' && this.el.menu) this.el.menu.hidden = false;
+    if (!name && this.el.menu) this.el.menu.hidden = true;
+  }
+  hideOverlays() { ['menu', 'levelSelect', 'help'].forEach(k => { if (this.el[k]) this.el[k].hidden = true; }); }
+  hideModals() { if (this.el.winModal) this.el.winModal.hidden = true; if (this.el.pauseModal) this.el.pauseModal.hidden = true; }
+  showPause() { this.game.paused = true; if (this.el.pauseModal) this.el.pauseModal.hidden = false; }
+  playLevel(i, customData = null) {
+    this.current = i; this.customData = customData;
+    this.hideOverlays(); this.hideModals();
+    if (customData) {
+      this.game.loadLevel(customData, 0); this.game.setPristine(customData);
+      this.el.levelLabel.textContent = '🛠 ' + (customData.name || 'Custom');
+    } else {
+      const L = this.levels[i];
+      this.game.loadLevel(L, i); this.game.setPristine(L);
+      this.el.levelLabel.textContent = `${i + 1}: ${L.name}`;
+    }
+    this.game.paused = false;
+    this.el.hintBar.textContent = (customData && customData.hint) || (this.levels[i] && this.levels[i].hint) || '';
+    this.refreshHUD();
+  }
+  onWinLevel() {
+    if (this.customData) {
+      this.el.winTitle.textContent = 'Custom level cleared!';
+      this.el.winSub.textContent = this.customData.name || '';
+      this.el.nextBtn.hidden = true;
+    } else {
+      const p = Save.completeLevel(this.current + 1, this.levels.length);
+      const last = this.current >= this.levels.length - 1;
+      this.el.winTitle.textContent = last ? '🏰 You conquered the castle!' : `Level ${this.current + 1} cleared!`;
+      this.el.winSub.textContent = last ? 'All 15 halls completed. The treasure is yours!' : `Unlocked level ${Math.min(this.current + 2, this.levels.length)}`;
+      this.el.nextBtn.hidden = last;
+      this.renderLevelGrid();
+    }
+    this.el.winModal.hidden = false;
+    this.refreshHUD();
+  }
+  renderLevelGrid() {
+    const p = Save.getProgress();
+    this.el.levelGrid.innerHTML = '';
+    this.levels.forEach((L, i) => {
+      const b = document.createElement('button');
+      b.className = 'lvlBtn' + (p.completed[i + 1] ? ' done' : '') + ((i + 1) <= p.unlocked ? '' : ' locked');
+      b.innerHTML = p.completed[i + 1] ? `★<small>${i + 1}</small>` : `<span>${i + 1}</span>`;
+      b.title = `${i + 1}. ${L.name}` + ((i + 1) > p.unlocked ? ' (locked)' : '');
+      b.disabled = (i + 1) > p.unlocked;
+      b.onclick = () => { SFX.select(); this.playLevel(i); };
+      this.el.levelGrid.appendChild(b);
+    });
+    // customs
+    this.el.customGrid.innerHTML = '';
+    const customs = Save.getCustoms();
+    if (!customs.length) this.el.customGrid.innerHTML = '<p class="dim">No custom levels yet — open the Editor and build one!</p>';
+    customs.forEach((c, i) => {
+      const row = document.createElement('div'); row.className = 'customRow';
+      const pb = document.createElement('button'); pb.className = 'lvlBtn'; pb.innerHTML = `<span>▶</span>`; pb.title = 'Play ' + (c.name || 'custom');
+      pb.onclick = () => this.playLevel(0, c);
+      const nm = document.createElement('span'); nm.textContent = (c.name || 'Custom ' + (i + 1)); nm.className = 'customName';
+      const del = document.createElement('button'); del.textContent = '✕'; del.className = 'miniBtn danger'; del.title = 'Delete';
+      del.onclick = () => { if (confirm('Delete this custom level?')) { const l = Save.getCustoms(); l.splice(i, 1); Save.setCustoms(l); this.renderLevelGrid(); } };
+      row.append(pb, nm, del); this.el.customGrid.appendChild(row);
+    });
+  }
+  refreshHUD() {
+    const g = this.game;
+    const rem = g.items ? g.items.remaining : 0, tot = g.items ? g.items.total : 0;
+    this.el.coinsLabel.textContent = `🪙 ${tot - rem}/${tot}`;
+    this.el.coinsLabel.classList.toggle('all', rem === 0 && tot > 0);
+    this.el.toolBuildBtn.classList.toggle('active', g.builder.tool === 'build');
+    this.el.toolHammerBtn.classList.toggle('active', g.builder.tool === 'hammer');
+    // pieces
+    this.el.pieceBar.innerHTML = '';
+    PIECE_ORDER.forEach((pid, idx) => {
+      const n = g.builder.inv[pid] || 0;
+      if (!(n > 0) && !(pid in (g.level?.startPieces || {}))) {
+        // still show locked silhouettes for discoverability? show only if ever relevant
+        if (!Object.keys(g.builder.inv).includes(pid)) return;
+      }
+      const b = document.createElement('button');
+      b.className = 'pieceBtn' + (g.builder.sel === pid && g.builder.tool === 'build' ? ' active' : '') + (n <= 0 ? ' empty' : '');
+      b.title = `${PIECES[pid].name} (${PIECE_HOTKEYS[pid]}) — ${PIECES[pid].desc}`;
+      const cv = document.createElement('canvas'); cv.width = 44; cv.height = 28;
+      drawPieceIcon(cv, pid, n > 0 ? PIECES[pid].color : '#555');
+      const lb = document.createElement('span'); lb.textContent = `${PIECE_HOTKEYS[pid]} ×${n}`;
+      b.append(cv, lb);
+      b.onclick = () => { if (n > 0) { g.builder.sel = pid; g.builder.tool = 'build'; SFX.select(); this.refreshHUD(); } };
+      this.el.pieceBar.appendChild(b);
+    });
+    if (!this.el.pieceBar.children.length) {
+      const s = document.createElement('span');
+      s.className = 'dim'; s.style.fontSize = '12px'; s.textContent = 'no blocks — find the red caches!';
+      this.el.pieceBar.appendChild(s);
+    }
+  }
+}
+function drawPieceIcon(cv, pid, color) {
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const cells = PIECES[pid].cells;
+  const s = Math.min(12, Math.floor(40 / cells[0].length), Math.floor(24 / cells.length));
+  const ox = (cv.width - cells[0].length * s) / 2, oy = (cv.height - cells.length * s) / 2;
+  ctx.fillStyle = color;
+  for (let y = 0; y < cells.length; y++) for (let x = 0; x < cells[0].length; x++) if (cells[y][x]) {
+    ctx.fillRect(ox + x * s, oy + y * s, s - 1, s - 1);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(ox + x * s, oy + y * s, s - 1, 2);
+    ctx.fillStyle = color;
+  }
+}
+
+
+/* src/editor/editor.js */
+
+
+
+
+// Level editor — paints the SAME canonical level format the engine runs.
+class Editor {
+  constructor(canvas, opts = {}) {
+    this.canvas = canvas; this.ctx = canvas.getContext('2d');
+    this.active = false; this.testing = false;
+    this.brush = 'stone'; this.channel = 'a';
+    this.pickupPiece = 'single'; this.pickupCount = 2;
+    this.data = null; this.editingIndex = -1;
+    this.mouse = { tx: 0, ty: 0, down: false, rdown: false };
+    this.onTest = opts.onTest || (() => {}); this.onExit = opts.onExit || (() => {}); this.onChange = opts.onChange || (() => {});
+    this.time = 0; this._raf = 0;
+    this.bind();
+  }
+  blank(name = 'My Castle') {
+    const tiles = withBorder(makeEmptyGrid());
+    for (let x = 1; x < COLS - 1; x++) tiles[15][x] = T.STONE;
+    // CoE rule: no starting inventory — blocks come from red caches in the map
+    return { name, hint: 'Collect every coin, then escape!', startPieces: {}, tiles, spawn: { tx: 2, ty: 14 }, coins: [{ tx: 10, ty: 13 }], exit: { tx: 26, ty: 14 }, enemies: [], pickups: [{ tx: 4, ty: 14, piece: 'single', count: 3 }], switches: [], doors: [], movers: [], torches: [{ tx: 5, ty: 14 }] };
+  }
+  open(existing = null, index = -1) {
+    this.data = existing ? JSON.parse(JSON.stringify(existing)) : this.blank();
+    this.editingIndex = index;
+    this.active = true; this.testing = false;
+    this.syncPanel();
+    document.getElementById('editor').hidden = false;
+    document.getElementById('menu').hidden = true;
+    document.getElementById('levelSelect').hidden = true;
+    document.getElementById('topbar').style.display = 'none';
+    this.loop();
+  }
+  close() {
+    this.active = false; cancelAnimationFrame(this._raf);
+    document.getElementById('editor').hidden = true;
+    document.getElementById('topbar').style.display = '';
+    this.onExit();
+  }
+  bind() {
+    const cv = this.canvas;
+    const pos = e => {
+      const r = cv.getBoundingClientRect();
+      const cx = (e.clientX - r.left) * (cv.width / r.width), cy = (e.clientY - r.top) * (cv.height / r.height);
+      return { tx: Math.max(0, Math.min(COLS - 1, Math.floor(cx / TILE))), ty: Math.max(0, Math.min(ROWS - 1, Math.floor(cy / TILE))) };
+    };
+    cv.addEventListener('mousemove', e => { if (!this.active || this.testing) return; const p = pos(e); this.mouse.tx = p.tx; this.mouse.ty = p.ty; if (this.mouse.down) this.paint(p.tx, p.ty, false); if (this.mouse.rdown) this.paint(p.tx, p.ty, true); });
+    cv.addEventListener('mousedown', e => {
+      if (!this.active || this.testing) return;
+      const p = pos(e);
+      if (e.button === 2) { this.mouse.rdown = true; this.paint(p.tx, p.ty, true); }
+      else { this.mouse.down = true; this.paint(p.tx, p.ty, false); }
+    });
+    window.addEventListener('mouseup', () => { this.mouse.down = false; this.mouse.rdown = false; });
+    cv.addEventListener('contextmenu', e => { if (this.active) e.preventDefault(); });
+    cv.addEventListener('touchstart', e => {
+      if (!this.active || this.testing) return;
+      const t = e.changedTouches[0]; const p = pos(t); this.mouse.tx = p.tx; this.mouse.ty = p.ty; this.paint(p.tx, p.ty, false);
+      e.preventDefault();
+    }, { passive: false });
+    // panel wiring (done once)
+    document.querySelectorAll('#edBrushes button').forEach(b => b.onclick = () => {
+      this.brush = b.dataset.brush; SFX.select();
+      document.querySelectorAll('#edBrushes button').forEach(x => x.classList.toggle('active', x === b));
+    });
+    document.getElementById('edChannel').onchange = e => this.channel = e.target.value;
+    document.getElementById('edPickupPiece').onchange = e => this.pickupPiece = e.target.value;
+    document.getElementById('edPickupCount').onchange = e => this.pickupCount = Math.max(1, +e.target.value || 1);
+    document.getElementById('edName').onchange = e => this.data.name = e.target.value.slice(0, 40) || 'Untitled';
+    document.getElementById('edHint').onchange = e => this.data.hint = e.target.value.slice(0, 200) || '';
+    PIECE_ORDER.forEach(pid => {
+      const inp = document.getElementById('edP_' + pid);
+      if (inp) inp.onchange = () => { this.data.startPieces[pid] = Math.max(0, Math.min(20, +inp.value || 0)); if (this.data.startPieces[pid] === 0) delete this.data.startPieces[pid]; };
+    });
+    document.getElementById('edTestBtn').onclick = () => this.test();
+    document.getElementById('edSaveBtn').onclick = () => this.save();
+    document.getElementById('edBackBtn').onclick = () => this.close();
+    document.getElementById('edClearBtn').onclick = () => { if (confirm('Clear level?')) { const n = this.data.name, h = this.data.hint; this.data = this.blank(n); this.data.hint = h; this.syncPanel(); } };
+    document.getElementById('edExportBtn').onclick = () => {
+      this.readPanel();
+      const s = JSON.stringify(this.data);
+      document.getElementById('edExportText').value = s;
+      const blob = new Blob([s], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = (this.data.name || 'level').replace(/\W+/g, '-').toLowerCase() + '.castle.json'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    };
+    document.getElementById('edImportBtn').onclick = () => {
+      try {
+        const v = document.getElementById('edExportText').value.trim();
+        if (!v) return alert('Paste level JSON first.');
+        const d = JSON.parse(v); this.validate(d); this.data = d; this.editingIndex = -1; this.syncPanel(); alert('Level imported!');
+      } catch (err) { alert('Import failed: ' + err.message); }
+    };
+    document.getElementById('edFileInput').onchange = e => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => { try { const d = JSON.parse(r.result); this.validate(d); this.data = d; this.editingIndex = -1; this.syncPanel(); } catch (err) { alert('Import failed: ' + err.message); } };
+      r.readAsText(f);
+    };
+    document.getElementById('edLoadCustom').onchange = e => {
+      const i = +e.target.value;
+      if (i >= 0) { const l = Save.getCustoms()[i]; if (l) { this.data = JSON.parse(JSON.stringify(l)); this.editingIndex = i; this.syncPanel(); } }
+      e.target.value = '';
+    };
+  }
+  readPanel() {
+    this.data.name = document.getElementById('edName').value.slice(0, 40) || 'Untitled';
+    this.data.hint = document.getElementById('edHint').value.slice(0, 200) || '';
+    PIECE_ORDER.forEach(pid => {
+      const inp = document.getElementById('edP_' + pid);
+      if (inp) { const v = Math.max(0, Math.min(20, +inp.value || 0)); if (v > 0) this.data.startPieces[pid] = v; else delete this.data.startPieces[pid]; }
+    });
+  }
+  syncPanel() {
+    document.getElementById('edName').value = this.data.name || '';
+    document.getElementById('edHint').value = this.data.hint || '';
+    PIECE_ORDER.forEach(pid => { const inp = document.getElementById('edP_' + pid); if (inp) inp.value = this.data.startPieces[pid] || 0; });
+    document.getElementById('edChannel').value = this.channel;
+    document.getElementById('edPickupPiece').value = this.pickupPiece;
+    // custom load dropdown
+    const sel = document.getElementById('edLoadCustom');
+    sel.innerHTML = '<option value="">— load custom… —</option>';
+    Save.getCustoms().forEach((c, i) => { const o = document.createElement('option'); o.value = i; o.textContent = (c.name || 'Custom ' + (i + 1)); sel.appendChild(o); });
+  }
+  validate(d) {
+    if (!d || !Array.isArray(d.tiles) || d.tiles.length !== ROWS) throw new Error('bad tiles (need 17 rows)');
+    if (!d.spawn || !d.exit) throw new Error('need spawn + exit');
+    if (!d.coins || !d.coins.length) throw new Error('need at least 1 coin');
+    return true;
+  }
+  paint(tx, ty, erase) {
+    const d = this.data; if (!d) return;
+    if (erase) {
+      d.tiles[ty][tx] = T.EMPTY;
+      d.coins = d.coins.filter(c => !(c.tx === tx && c.ty === ty));
+      d.enemies = d.enemies.filter(c => !(c.tx === tx && c.ty === ty));
+      d.pickups = d.pickups.filter(c => !(c.tx === tx && c.ty === ty));
+      d.switches = d.switches.filter(c => !(c.tx === tx && c.ty === ty));
+      d.doors = d.doors.filter(c => !(tx >= c.tx && tx < c.tx + c.w && ty >= c.ty && ty < c.ty + c.h));
+      d.movers = d.movers.filter(c => !(tx >= c.tx && tx < c.tx + (c.w || 3) && ty >= c.ty && ty < c.ty + (c.h || 1)));
+      d.torches = (d.torches || []).filter(c => !(c.tx === tx && c.ty === ty));
+      return;
+    }
+    const b = this.brush;
+    if (b === 'stone' || b === 'destr' || b === 'wood' || b === 'spikes') {
+      d.tiles[ty][tx] = b === 'stone' ? T.STONE : b === 'destr' ? T.DESTR : b === 'wood' ? T.WOOD : T.SPIKE;
+    } else if (b === 'erase') d.tiles[ty][tx] = T.EMPTY;
+    else if (b === 'coin') { if (!d.coins.some(c => c.tx === tx && c.ty === ty)) d.coins.push({ tx, ty }); }
+    else if (b === 'spawn') d.spawn = { tx, ty };
+    else if (b === 'exit') d.exit = { tx, ty };
+    else if (b === 'enemy') { if (!d.enemies.some(c => c.tx === tx && c.ty === ty)) d.enemies.push({ tx, ty, range: 4 }); }
+    else if (b === 'pickup') { d.pickups = d.pickups.filter(c => !(c.tx === tx && c.ty === ty)); d.pickups.push({ tx, ty, piece: this.pickupPiece, count: this.pickupCount }); }
+    else if (b === 'switch') { if (!d.switches.some(c => c.tx === tx && c.ty === ty)) d.switches.push({ tx, ty, channel: this.channel }); }
+    else if (b === 'door') { d.doors.push({ tx, ty, w: 1, h: 3, channel: this.channel }); this.brush = 'erase'; this.syncBrushBtns(); }
+    else if (b === 'mover') { d.movers.push({ tx, ty, w: 3, h: 1, dx: 6, dy: 0, period: 5 }); this.brush = 'erase'; this.syncBrushBtns(); }
+    else if (b === 'torch') { d.torches = d.torches || []; if (!d.torches.some(c => c.tx === tx && c.ty === ty)) d.torches.push({ tx, ty }); }
+    if (this.active && !this.testing) this.draw();
+  }
+  syncBrushBtns() { document.querySelectorAll('#edBrushes button').forEach(x => x.classList.toggle('active', x.dataset.brush === this.brush)); }
+  test() {
+    this.readPanel();
+    try { this.validate(this.data); } catch (e) { return alert('Cannot test: ' + e.message); }
+    this.testing = true;
+    document.getElementById('editor').hidden = true;
+    this.onTest(JSON.parse(JSON.stringify(this.data)));
+  }
+  endTest() { this.testing = false; document.getElementById('editor').hidden = false; this.loop(); }
+  save() {
+    this.readPanel();
+    try { this.validate(this.data); } catch (e) { return alert('Cannot save: ' + e.message); }
+    const list = Save.getCustoms();
+    if (this.editingIndex >= 0 && list[this.editingIndex]) list[this.editingIndex] = JSON.parse(JSON.stringify(this.data));
+    else list.push(JSON.parse(JSON.stringify(this.data)));
+    Save.setCustoms(list);
+    this.editingIndex = list.length - 1;
+    this.syncPanel();
+    SFX.win(); alert('Saved! Play it from Level Select → Custom Levels.');
+  }
+  loop() {
+    if (!this.active) return;
+    const step = () => {
+      if (!this.active || this.testing) return;
+      this.time += 1 / 60;
+      this.draw();
+      this._raf = requestAnimationFrame(step);
+    };
+    this._raf = requestAnimationFrame(step);
+  }
+  draw() {
+    const ctx = this.ctx, d = this.data; if (!d) return;
+    ctx.fillStyle = '#141a2e'; ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    // grid
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+      const v = d.tiles[y][x];
+      const px = x * TILE, py = y * TILE;
+      if (v === T.STONE) { ctx.fillStyle = '#4a5578'; ctx.fillRect(px, py, TILE, TILE); }
+      else if (v === T.DESTR) { ctx.fillStyle = '#8a5a34'; ctx.fillRect(px, py, TILE, TILE); ctx.fillStyle = '#3d2412'; ctx.fillRect(px + 8, py + 8, 16, 2); ctx.fillRect(px + 8, py + 16, 16, 2); }
+      else if (v === T.WOOD) { ctx.fillStyle = '#7a4f28'; ctx.fillRect(px, py, TILE, TILE); }
+      else if (v === T.SPIKE) { ctx.fillStyle = '#222'; ctx.fillRect(px, py, TILE, TILE); ctx.fillStyle = '#aab'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(px + i * 8, py + 32); ctx.lineTo(px + i * 8 + 4, py + 12); ctx.lineTo(px + i * 8 + 8, py + 32); ctx.fill(); } }
+      else { ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.strokeRect(px + 0.5, py + 0.5, TILE, TILE); }
+    }
+    const dot = (tx, ty, color, label) => {
+      ctx.fillStyle = color; ctx.beginPath(); ctx.arc(tx * TILE + 16, ty * TILE + 16, 9, 0, 7); ctx.fill();
+      ctx.fillStyle = '#000'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center'; ctx.fillText(label, tx * TILE + 16, ty * TILE + 20);
+    };
+    for (const c of d.coins) dot(c.tx, c.ty, '#ffd257', 'C');
+    for (const e of d.enemies) dot(e.tx, e.ty, '#4fbf4f', 'G');
+    for (const p of d.pickups) dot(p.tx, p.ty, '#e8d9b0', '+' + p.count);
+    for (const s of d.switches) dot(s.tx, s.ty, '#c9a23f', 'S');
+    for (const dr of d.doors) { ctx.fillStyle = '#d9b45b'; ctx.fillRect(dr.tx * TILE, dr.ty * TILE, dr.w * TILE, dr.h * TILE); }
+    for (const m of d.movers) { ctx.fillStyle = '#9a7ad9'; ctx.fillRect(m.tx * TILE, m.ty * TILE, (m.w || 3) * TILE, (m.h || 1) * TILE); }
+    for (const t of (d.torches || [])) dot(t.tx, t.ty, '#ff9a2a', 'T');
+    // spawn + exit
+    ctx.strokeStyle = '#7dff8a'; ctx.lineWidth = 2; ctx.strokeRect(d.spawn.tx * TILE + 2, d.spawn.ty * TILE + 2, TILE - 4, TILE - 4);
+    ctx.fillStyle = '#7dff8a'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center'; ctx.fillText('P', d.spawn.tx * TILE + 16, d.spawn.ty * TILE + 20);
+    ctx.strokeStyle = '#8be8ff'; ctx.strokeRect(d.exit.tx * TILE + 2, d.exit.ty * TILE + 2, TILE - 4, TILE - 4);
+    ctx.fillStyle = '#8be8ff'; ctx.fillText('E', d.exit.tx * TILE + 16, d.exit.ty * TILE + 20);
+    // hover
+    ctx.strokeStyle = '#fff'; ctx.strokeRect(this.mouse.tx * TILE + 0.5, this.mouse.ty * TILE + 0.5, TILE, TILE);
+  }
+}
+
+
+/* src/main.js */
+
+
+
+
+
+
+Game.setPieceOrder(PIECE_ORDER);
+Game._pieceNames = Object.fromEntries(Object.entries(PIECES).map(([k, v]) => [k, v.name]));
+const canvas = document.getElementById('game');
+const game = new Game(canvas);
+const ui = new UI(game, LEVELS, {
+  onOpenEditor: () => { game.paused = true; game.suspend = true; editor.open(); },
+  onPlayCustom: c => ui.playLevel(0, c),
+});
+const editor = new Editor(canvas, {
+  onTest: data => {
+    window.__testing = true;
+    game.suspend = false;    document.getElementById('testBar').hidden = false;
+    document.getElementById('topbar').style.display = '';
+    game.loadLevel(data, 0); game.setPristine(data);
+    game.paused = false;
+    document.getElementById('levelLabel').textContent = 'TEST - ' + (data.name || 'custom');
+    document.getElementById('hintBar').textContent = data.hint || '';
+    ui.customData = data;
+    ui.refreshHUD();
+  },
+  onExit: () => { game.suspend = false; ui.show('menu'); ui.renderLevelGrid(); },
+});
+game.onWin = () => {
+  if (editor.testing || window.__testing) {
+    window.__testing = false;
+    ui.el.winTitle.textContent = 'Test cleared!';
+    ui.el.winSub.textContent = 'This layout works. Back to the editor to keep polishing.';
+    ui.el.nextBtn.hidden = true;
+    ui.el.winModal.hidden = false;
+    const wb = document.getElementById('winEditorBtn');
+    if (wb) wb.hidden = false;
+    ui.el.replayBtn.onclick = () => { ui.hideModals(); editor.testing = true; document.getElementById('editor').hidden = true; document.getElementById('testBar').hidden = false; game.restart(); game.paused = false; };
+    return;
+  }
+  ui.onWinLevel();
+};
+game.onChange = () => ui.refreshHUD();
+game.onDeath = () => {};
+document.getElementById('testBackBtn').onclick = () => {
+  window.__testing = false;
+  document.getElementById('testBar').hidden = true;
+  game.paused = true;
+  game.suspend = true;
+  editor.endTest();
+  ui.hideModals();
+};
+document.getElementById('winEditorBtn').onclick = () => {
+  ui.hideModals();
+  document.getElementById('testBar').hidden = true;
+  window.__testing = false;
+  game.suspend = true;
+  game.paused = true;
+  editor.endTest();
+};
+const BUNDLE_ORDER = [
+  'src/core/tiles.js', 'src/core/pieces.js', 'src/core/physics.js', 'src/core/save.js',
+  'src/core/audio.js', 'src/core/fx.js', 'src/core/themes.js',
+  'src/entities/player.js', 'src/entities/enemies.js', 'src/entities/collectibles.js',
+  'src/entities/mechanisms.js', 'src/core/builder.js', 'src/content/levels.js',
+  'src/core/engine.js', 'src/ui/ui.js', 'src/editor/editor.js',
+];
+function stripModule(src) {
+  src = src.replace(/^\s*import\s+[^;]+;?\s*$/gm, '');
+  src = src.replace(/^\s*export\s+default\s+/gm, '');
+  src = src.replace(/^\s*export\s+(?=class|const|let|function|async)/gm, '');
+  src = src.replace(/export\s*\{[^}]*\}\s*;?/g, '');
+  return src;
+}
+window.__downloadOffline = async () => {
+  const btn = document.getElementById('dlBtn');
+  const old = btn.textContent; btn.textContent = 'Packing...'; btn.disabled = true;
+  try {
+    const parts = [];
+    for (const f of BUNDLE_ORDER) {
+      const r = await fetch(f);
+      if (!r.ok) throw new Error('missing ' + f);
+      parts.push('\n/* ' + f + ' */\n' + stripModule(await r.text()));
+    }
+    const mainR = await fetch('src/main.js');
+    parts.push('\n/* src/main.js */\n' + stripModule(await mainR.text()));
+    const css = [...document.querySelectorAll('style')].map(s => s.textContent).join('\n');
+    const app = document.getElementById('app').outerHTML;
+    const html = '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Castle of Bricks - offline</title><style>' + css + '</style></head><body>' + app + '<scr' + 'ipt>' + parts.join('\n') + '</scr' + 'ipt></body></html>';
+    const blob = new Blob([html], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'castle-of-bricks-offline.html';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  } catch (e) { alert('Offline export failed: ' + e.message); }
+  btn.textContent = old; btn.disabled = false;
+};
+game.loadLevel(LEVELS[0], 0); game.setPristine(LEVELS[0]);
+window.__game = game; window.__editor = editor; window.__ui = ui;
+game.paused = true;
+ui.renderLevelGrid();
+ui.show('menu');
+ui.refreshHUD();
+game.start();
+</script></body></html>
