@@ -3373,8 +3373,8 @@ const GAMES = [
       {
         "id": "hybrid-rebuild-v1",
         "title": "Main Expansion Plan — Hybrid Isometric Rebuild",
-        "description": "Fresh project roadmap. Layer 1 has been started; mark it implemented only after verifying it. Build in order: isometric exploration, close-up examination, eye-level interviews, then investigation and campaign.",
-        "preamble": "Neon Requiem is intended to become an atmospheric, grounded noir detective adventure featuring isometric 3D exploration, detailed close-up object examination and immersive first-person conversations. The player will eventually explore believable locations, investigate crimes, interview characters, collect physical evidence, establish timelines, uncover contradictions and solve interconnected criminal cases. Prioritize thoughtfully constructed environments, realistic proportions, restrained visual design and meaningful detective gameplay over graphical complexity. Develop the game incrementally using shared modular systems, catalogues and reusable scene components. Implement only the requested development layer and preserve all previously established working foundations. Do not introduce future systems prematurely.",
+        "description": "Sequential detective-career roadmap: preserve Layers 1–7, complete modular objects, environments, calendar and persistent multi-case foundations in Layers 7.1–7.11 before the first crime; then develop authored cases, concurrent caseload, departmental services, procedural routine cases and a living career through Layer 20.",
+        "preamble": "Neon Requiem is intended to become an atmospheric, grounded noir detective adventure featuring isometric 3D exploration, detailed close-up object examination and immersive first-person conversations. The player will eventually explore believable locations, investigate crimes, interview characters, collect physical evidence, establish timelines, uncover contradictions and solve interconnected criminal cases. Prioritize thoughtfully constructed environments, realistic proportions, restrained visual design and meaningful detective gameplay over graphical complexity. Develop the game incrementally using shared modular systems, catalogues and reusable scene components. Implement only the requested development layer and preserve all previously established working foundations. Do not introduce future systems prematurely. The long-term campaign begins on January 1 and advances through playable days, multiple independent investigations, scheduled information, departmental assistance and a persistent detective career. Prefer reusable semantic object types with a small set of mesh/material variants, physically valid dimensions and independent instance contents/state. Keep world and case logic separate; build only the current layer, and preserve existing saves, training mode, scene/camera foundations and single-file offline compatibility.",
         "phases": [
           {
             "id": "layer-1",
@@ -3426,31 +3426,231 @@ const GAMES = [
             ]
           },
           {
-            "id": "layer-8",
-            "title": "Layer 8 — First handcrafted criminal investigation",
+            "id": "layer-7.1",
+            "title": "Layer 7.1 — Object types, variants & physical capabilities",
             "items": [
-              "Create the first complete authored mystery, a modest suspicious death or theft in a small apartment with living room, kitchen, bedroom, bathroom and hallway. Reuse existing architecture, object catalogues, isometric movement, close-up examination, eye-level interviews and notebook. Build a coherent chronology with roughly eight to twelve meaningful evidence entries, three people with relevant knowledge, plausible alternative explanations and a fixed solution. Place physical evidence naturally in furniture, containers and rooms, not as floating markers. Let the player investigate in multiple orders, revisit people and record discoveries without prematurely revealing guilt. Define this case and its locations, characters, statements, clues, gates and intended solution in a reusable case catalogue. Verify every essential fact is accessible, all spatial interactions work, and the mystery makes sense. Use a temporary completion/debug endpoint if needed; leave the full deduction and scoring interface for Layer 9. Do not add further cases."
+              "Audit the actual Layer 7 code before editing. Preserve existing office, catalogue IDs, placements, camera modes, conversations, training drill and saves. Extend the existing object definitions and placement factory rather than create a competing engine. Separate semantic type (wardrobe, drawer, switch, rubbish bag), visual variant (mesh, finish, material palette), placed instance (unique stable ID, scene, transform, condition), and mutable instance state (open, locked, contents, damage, power).",
+              "Define reusable categories/tags and capabilities: furniture, personal item, electrical, appliance, architectural, vegetation, vehicle, container, inspectable, collectible, readable, openable, movable, powered, switch/control, surface, obstacle, decorative. Tags describe types; capabilities determine available actions; do not make every electrical item interactable or every decoration evidence. Use optional structured fields only where needed.",
+              "Store real-world dimensions in metres, collision/interaction bounds, anchor points, and optional size class (tiny, small, medium, large, oversized). Containers also need usable interior dimensions or compartment volumes, opening clearance, capacity/occupancy and allowed contents. Determine fit from actual internal size, geometry and clearance, not just a tag or outside dimensions. A large wardrobe may hold clothing, boxes or a non-graphic person-sized training dummy if physically possible; a shallow drawer may hold keys or papers but never a person-sized object. Distinguish contained, placed-on-surface, and held items; prevent impossible overlap, cyclic nesting, duplicates and arbitrary scaling of evidence.",
+              "Limit mesh proliferation. Wardrobe remains one semantic type with two or three recognizably different models and several wood/paint finishes, door configurations and compatible dimensions. Light switches use at most two or three visual models with shared switch behavior and explicit target device/circuit IDs. Rubbish bags use two or three meshes with seeded rotation, restrained nonuniform scale, folds and shade variation; keep grounded placement and collision consistent, and only invert when physically plausible. Variants do not change identity or capabilities unless explicitly configured.",
+              "Use generic APIs for spawning, resolving variants, registering interaction anchors, finding contents, checking fit, moving/collecting items and restoring instance state. Shared geometry/material caches and instancing for repeated static props where appropriate; mutable states remain per instance. Add a small developer catalogue preview with type/variant/material/tag filters, dimensions, capability display and validation. No elaborate editor needed. Test independent wardrobes, multiple bags, switch targets, invalid container fit, repeated reopening and save migration; preserve all working Layer 7 behavior. Do not add a criminal case."
+            ]
+          },
+          {
+            "id": "layer-7.2",
+            "title": "Layer 7.2 — Indoor object library & everyday belongings",
+            "items": [
+              "Extend the Layer 7 catalogue using the Layer 7.1 schema. Target roughly 45–65 additional semantic indoor types in manageable batches, aiming toward a combined 100–150 types across Layers 7.2–7.3, not hundreds of unique meshes. Prioritize practical domestic and institutional objects: beds, sofas, tables, wardrobes, shelves, cabinets, curtains, radiators, fridge, oven, sink, cupboards, dishes, bathroom fittings, washing machine, bins, lockers, printer, monitor, lamp, clock and wall art.",
+              "Add smaller everyday props such as keys, wallet, ID card, watch, mobile phone, bags, shoes, clothing, bottles, books, envelopes, photographs, documents, medicine packaging, tools and boxes. Each type uses sensible dimensions, materials and surface/container anchors. Provide a few tasteful visual variants or palettes for frequent objects, not a mesh per color or placement.",
+              "Create shared placement presets for furnished bedroom, living room, kitchen, bathroom, small office and storage room. Contents are independently configurable instance data; ordinary filler and meaningful future evidence use the same object schema. Use stable seeds for decorative variation but never randomize authored evidence. Make clutter readable, physically grounded and navigable.",
+              "Demonstrate representative types in a test room or catalogue gallery accessible from a development/testing control, keeping the office intact. Validate collision, anchors, duplicate IDs, container size checks, and reasonable mesh/material reuse. Leave advanced interactions to 7.7; no new crime or storyline."
+            ]
+          },
+          {
+            "id": "layer-7.3",
+            "title": "Layer 7.3 — Outdoor, urban & natural object library",
+            "items": [
+              "Extend the same object catalogue with roughly 30–50 semantic types, prioritizing reuse over raw mesh count. Add road and pavement pieces, curbs, walls, gates, fencing, streetlights, signs, benches, dumpsters, bins, rubbish bags, drain grates, crates, barrels, pallets, bicycles, parked cars/vans and simple exterior doors/windows.",
+              "Add several trees, bushes, grasses, rocks, stumps, logs, branches, reeds and ground clutter types, plus reusable soil, gravel, grass, asphalt, concrete and forest-floor materials. Use a few base meshes and deterministic position/rotation/scale/finish variation. Preserve true proportions for identifiable objects; avoid meaningless size differences in things like road signs or switches.",
+              "Support simple terrain height sampling and valid placement anchors, walking surfaces, obstacle bounds, foliage visibility and cheap repeated scenery via instancing or batching. Decorative grass should not block movement; trunks, fences and solid objects should. Avoid huge terrain meshes, expensive weather shaders, per-blade simulation, or full vehicle physics.",
+              "Demonstrate a compact exterior prop test area, including seeded clutter that stays identical after reload. Inspect near/far readability, collision, camera occlusion, quality settings and mobile performance. Reuse existing systems; no evidence or investigation yet."
+            ]
+          },
+          {
+            "id": "layer-7.4",
+            "title": "Layer 7.4 — Reusable location loading & travel",
+            "items": [
+              "Introduce one location catalogue and scene lifecycle around the existing office: stable location IDs, display names, district/region, indoor/outdoor kind, dimensions, terrain/walkable surfaces, architecture, object placements, character anchors, entry/exit anchors, lighting and ambience presets. Migrate office data without changing its layout. Separate reusable templates from specific authored location instances.",
+              "Create a location controller that switches between compact scenes by door, map selection or travel destination, loads only active geometry/colliders/interaction targets, and saves changed object and character state by location and instance IDs. Preserve shared meshes/materials where safe, dispose scene-owned resources/listeners and avoid duplicating NPCs or interaction registrations.",
+              "Add a simple travel directory/map with known destinations and safe entrance anchors; show unknown or unavailable destinations without spoiling future discoveries. Reuse Explore/Examine/Conversation state machine, correctly exit or refuse travel during modal transitions. Preserve position, camera settings, door/lighting/container state, evidence ownership and notebook records on return. Supply travel-duration metadata for 7.9; do not add a calendar yet.",
+              "Test office plus one small test scene with repeated travel, return positions, camera restore, floor/door collision, no stale prompts or raycasts, save/reload and memory cleanup. No sprawling city, driving or crimes."
+            ]
+          },
+          {
+            "id": "layer-7.5",
+            "title": "Layer 7.5 — Residential & institutional environments",
+            "items": [
+              "Use the Layer 7.4 location definitions to construct a furnished small apartment with entry/hall, living room, bedroom, kitchen and bathroom; a modest suburban house with garden/garage; and a compact police precinct with interview room, report desk and evidence intake. Keep existing detective office as the familiar hub. Add a small hotel room or café interior only if the shared foundations remain reliable.",
+              "Create reusable room/architecture kits: walls, corners, doors, windows, floor materials, ceilings and cutaway/fade groups, placed from data rather than one custom engine per building. Give each location believable scale, distinct floor plan, natural prop arrangements and multiple usable camera angles. Provide reusable lighting presets for day and night instead of permanent uniform neon.",
+              "Make wardrobes, drawers, shelves and other containers naturally accessible, with appropriate empty or ordinary contents. Use unique object IDs and location-qualified references for repeated types. Give each location a generic interview anchor, safe entrance and usable walking paths. Use catalogue variants to create visual diversity without duplicate gameplay code.",
+              "Verify every scene loads and unloads, collisions and occlusion work, props do not float or overlap, and returning preserves state. Keep these as exploration locations, not actual crime scenes yet."
+            ]
+          },
+          {
+            "id": "layer-7.6",
+            "title": "Layer 7.6 — Downtown, alleyways, woodland & countryside",
+            "items": [
+              "Create a small downtown street segment with storefronts, pavement, street furniture and parked vehicles; a distinct back alley with service doors, dumpsters and utility fixtures; a wooded trail and forest clearing; a rural field with fence, lane and distant farm buildings; and a compact industrial warehouse or yard. Keep each a separately loaded, realistically scaled location; do not build an enormous seamless city.",
+              "Use shared outdoor object and material catalogues, modest height variation, stable seeded foliage, clear paths and boundaries, believable lighting and appropriate ambience. Use daylight, overcast and nighttime profiles so noir does not mean every location is dark or raining. Provide camera visibility for trees and tall buildings, walkable terrain and safe entry anchors.",
+              "Give environments recognizable silhouettes, natural clutter and logical inspection spots without glowing evidence markers. Vary prop composition and textures rather than creating a new mesh for every occurrence. Add a simple district/region directory grouping city, residential, industrial and rural locations; keep travel explicit and cheap.",
+              "Test movement and click-to-move on ground surfaces, collisions, camera zoom/occlusion, scene transitions, repeat visits, quality presets and mobile controls. No criminal investigations or large-scale procedural world generation."
+            ]
+          },
+          {
+            "id": "layer-7.7",
+            "title": "Layer 7.7 — Generic close-up examination & object interactions",
+            "items": [
+              "Replace training-specific drawer, memo, lamp and switch branching with shared capability handlers and data-driven interaction definitions, retaining the existing drill as a regression test. Extend the existing camera-mode controller rather than create separate UI or input logic for every prop.",
+              "Support open/close and inspect contents for drawers, cupboards, wardrobes, lockers, briefcases, handbags, wallets, rubbish bags and boxes; read documents and photographs; rotate or examine small objects; inspect a vehicle interior or accessible storage compartment; operate linked switches and simple terminals. Use common container layouts with configurable compartments, camera presets and accessible fallback actions. Objects with no supported action remain decorative.",
+              "Use one authoritative instance state for exploration and examination, with item ownership/containment and stable IDs. Check dimensions and access before placing or collecting contents. Use neutral demonstration objects, including a large dummy in a suitable wardrobe versus a rejected insertion into a small drawer; no graphic content and no case yet. Power state belongs to explicit linked devices, not to a hardcoded lamp.",
+              "Generalize inventory/observations to reference instance, location, evidence/record ID and source type. Avoid treating every ordinary item as significant evidence. Support ordinary inspections without filling the notebook, and explicit recording where appropriate. Test nested containers, empty containers, locked states, switching, duplicate collection, touch, camera return and save/load."
+            ]
+          },
+          {
+            "id": "layer-7.8",
+            "title": "Layer 7.8 — Character variants & interview foundations",
+            "items": [
+              "Generalize the existing character catalogue and interview system beyond Mara and Theo. Separate stable person ID, reusable body/face/clothing models, palette variants, occupation, display name, portrait, known facts, dialogue topic definitions, placement anchors and mutable relationship/interview state. Preserve existing characters and training conversations.",
+              "Create a modest library of believable adult silhouettes and clothing combinations for residents, workers, officers and visitors, with restrained idle animation and no unnecessary full NPC AI. Keep a person recognizably consistent across outfits, locations and revisits. Use the same first-person interview mode and optional portrait fallback for all characters.",
+              "Use generic topic availability and prerequisite rules, statement IDs and source references. Resolve names and record content from the actual speaker catalogue rather than hardcoded training names. Allow follow-ups and ordinary conversations without creating a criminal case, and retain fact/claim/deduction distinctions.",
+              "Test different character heights, seated/standing interview anchors, repeated dialogue, blocked reach, camera restoration, name resolution and persistence. Leave full daily schedules, suspects and investigative tracking for later layers."
+            ]
+          },
+          {
+            "id": "layer-7.9",
+            "title": "Layer 7.9 — Campaign calendar, clock & daily progression",
+            "items": [
+              "Introduce one authoritative in-game clock, starting a new career on January 1 in a configurable fictional year at the beginning of a shift. Store integer game minutes and derive calendar dates, weekday and time consistently. Use game timestamps for new observations, statements and records while preserving legacy timestamps without pretending they are in-game dates.",
+              "Advance time through deliberate gameplay actions (travel, interview sessions, lengthy examination, report work), with configurable activity durations and an optional modest exploration-time rate. Avoid charging twice for a single activity or charging on failed actions, repeated clicks or menu navigation. Pause during menus, notebook reading, transitions and real-world absence. Save/reload never advances time.",
+              "Add an accessible date/time HUD, daily agenda, wait-until-time control, end-shift/next-day control and multi-day skip with a clear preview and interrupt/confirmation when important scheduled events occur. Process due events in deterministic chronological order, including across midnight/month/year boundaries. Add generic scheduled-event records with stable IDs, due time, source and processed state; use harmless training appointments only.",
+              "Provide day/night lighting profile selection where supported without expensive continuous simulation. Test daily rollover, leap years, repeat event handling, skipped days, pause, save/load and mobile controls. No case assignments, deadlines, suspect behavior or forensics yet."
+            ]
+          },
+          {
+            "id": "layer-7.10",
+            "title": "Layer 7.10 — Persistent career & multi-case data architecture",
+            "items": [
+              "Introduce campaign state with career identity, clock, current location, location/character state, a case catalogue of immutable authored definitions, and independently stored case instances with unique IDs, opened date, status, associated locations/people, evidence, statements, leads, tasks, notes, timeline, reports and future scheduled events. Distinguish world objects/persons from case-specific associations; do not duplicate a physical object when referenced by two records.",
+              "Refactor the existing notebook, inventory, conversation and observation paths to use explicit case context when relevant; allow unassigned personal/training observations. Keep shared facts and case-specific deductions distinct. Introduce an active-case selector only as a viewing/filter context, not a switch that resets world or other cases. Keep case truth and undiscovered content out of player-visible UI.",
+              "Support basic status transitions (unassigned, active, awaiting information, resolved, transferred, archived/reopened where appropriate), a minimal office case board, and a persistent agenda. Use two independent synthetic training records to prove parallel storage, not real criminal investigations. Model case ownership, request and event IDs so later delegation/forensics can plug in without another global-state rewrite.",
+              "Use a versioned save schema with migrations from Layer 7, validation and safe recovery/backups; preserve existing saves and training progress, settings and world state. Test changing selected case, revisiting locations, shared evidence references, delayed mock events, independent records, reload and offline export. No full case or automatic crime generation yet."
+            ]
+          },
+          {
+            "id": "layer-7.11",
+            "title": "Layer 7.11 — Pre-investigation foundation audit & polish",
+            "items": [
+              "Stop adding systems and audit Layers 1–7.10. Ensure old office drill, input, all camera modes, notebooks, interviews, object variants, physical container fit, linked switches, indoor/outdoor scenes, travel, clock, event queue and independent training case records operate through shared foundations. Remove remaining training-specific branches only where generic replacements are tested; no broad rewrites.",
+              "Add a developer validation report for duplicate/missing IDs, invalid meshes/materials/anchors, impossible container placement, overlapping blocking objects, unreachable interaction targets, broken location links, invalid character references, event duplication and save schema errors. Include a compact catalogue/scene preview and resettable test fixtures separate from player saves.",
+              "Polish responsive controls, readable lighting, prompts, camera transitions, ordinary prop inspection, notebook filtering and travel UX. Profile a dense interior and wooded/outdoor scene; reuse geometry/materials, cap costly shadows/lights, instance repeated scenery and unload inactive scene resources. Retain the single-file offline export and no unnecessary remote dependencies.",
+              "Verify actual browser startup, keyboard/mouse/touch, repeated travel and examination, save migration and reload, clock skipping and case isolation; report checks actually performed and unresolved bugs. Do not automatically declare features complete or begin Layer 8 until the foundation works."
+            ]
+          },
+          {
+            "id": "layer-8",
+            "title": "Layer 8 — First handcrafted investigation within the career",
+            "items": [
+              "Introduce one authored case assigned through the office briefing on January 1 or an early scheduled date. A modest theft or suspicious death at the existing apartment is sufficient. Use existing location/prop/character definitions and persistent campaign records rather than a standalone puzzle mode. Retain the training exercise as optional onboarding.",
+              "Establish what actually happened before authoring clues. Define fixed case truth, chronology, roughly 8–12 meaningful evidence entries, three relevant people, alternative explanations and discoverable leads. Place objects naturally in plausible locations and containers whose dimensions fit. Reuse the same wardrobe, drawer or phone type used in everyday surroundings; evidence significance is instance/case data, not a new mesh or a universal type tag.",
+              "Allow multiple discovery orders, returning to witnesses, recording observations and advancing days without losing progress. Use simple authored time availability with at least one delayed lead, no mandatory waiting in real time. Keep truth hidden from player UI; use a temporary test completion endpoint pending Layer 9. Verify all essential facts have reachable routes and no accidental softlocks. Do not introduce additional crimes."
             ]
           },
           {
             "id": "layer-9",
             "title": "Layer 9 — Deduction, contradictions & case resolution",
             "items": [
-              "Complete the first investigation with a reusable deduction and verdict system. Extend the notebook with a timeline, evidence links and contradictions; permit the player to present relevant discovered evidence during first-person interviews to unlock authored follow-ups. Use a final report to identify what happened, who was responsible, motive where applicable and the supporting facts. Evaluate against the case definition, distinguishing supported conclusions, insufficient evidence and incorrect accusations. Avoid making arbitrary clue counts the sole win condition; require meaningful corroboration without softlocks or pixel hunts. Provide a spoiler-free investigation view, optional hints, a clear post-submission debrief and replay/reopen options. Test all valid discovery orders, incorrect links, early accusations, correct solutions, save/reload and repeated completion. Preserve all prior layers."
+              "Extend the case-scoped notebook with chronological events, evidence relationships, claims, uncertainties and player-authored deductions. Allow presenting specific collected evidence to relevant interviewees to unlock authored responses. Distinguish observed facts, testimony and hypotheses; do not convert a claim into a verified fact merely because it was recorded.",
+              "Create a report workflow that asks what happened, who was responsible if known, how/motive where relevant, supporting evidence and unresolved issues. Evaluate meaningful corroboration against hidden authored truth, accepting justified alternative evidence paths. Support insufficient evidence, corrections, unresolved closure and optional hints; no arbitrary clue-count win condition or instant verdict from a single item.",
+              "Archive submitted reports with game date and outcome, preserve investigation state and allow appropriate reopen/replay in isolated mode. Test early/incorrect reports, valid discovery orders, repeat submissions, saved deductions, case-scoped evidence and correct resolution. Keep one real authored case until this works."
             ]
           },
           {
             "id": "layer-10",
-            "title": "Layer 10 — Connected locations & travel",
+            "title": "Layer 10 — Case assignments & simultaneous investigations",
             "items": [
-              "Extend the city only after the first case works. Add a compact street with coherent pavements, storefronts, streetlights, parked vehicles and doors connecting the office, apartment, café and precinct. Keep isometric exploration as the main view and reuse modular architecture, furniture, lighting, characters, interaction and scene catalogues. Travel through clear doorways or a simple district map; use separate compact scenes when cheaper than one large city. Load only needed geometry and dispose of inactive rendering resources, preserving location, object and investigation state. Provide safe entrance anchors and a simple location directory with no spoilers. Add a little optional neighborhood flavor, not an open-world simulation, combat or driving. Test transitions, collisions, returning to evidence, camera modes, mobile performance and saves."
+              "Expand the office board into a working caseload: new assignment inbox, priority, opened date, current leads, appointments, pending information, last activity and status. Add two compact authored cases of different scope (e.g. stolen property and missing person) using existing locations and one longer case alongside them. Reuse one case engine rather than a separate game for each.",
+              "Assign cases through configurable calendar events and supervisor briefings, not just a Next Case menu. Allow several active cases, selective investigation, pausing an investigation, working a different case while awaiting information, and completing in different orders. Start with a manageable active workload, visible capacity and optional assignment deferral; no unlimited forced case spam.",
+              "Give each case independent tasks, evidence, dialogue, scheduled events and report state. Preserve shared world state when cases overlap and never leak unrelated truth into notebook filters. Use agenda and time controls; warn before skipping urgent appointments, allow recovery where appropriate. Test parallel cases, out-of-order completion, overlapping locations and day skipping."
             ]
           },
           {
             "id": "layer-11",
-            "title": "Layer 11 — Multiple cases & detective career",
+            "title": "Layer 11 — Departmental teams, requests & case delegation",
             "items": [
-              "Establish a lasting campaign using the shared case, location, object, character, interview, evidence and deduction catalogues. Add a case-selection board at the office, persistent investigation records, replay and completed case reports. Author two additional compact cases with different objectives, such as a missing person and corporate theft, reusing locations while changing relevant characters, statements and objects. Introduce recurring people and organizations, optional connected narratives and modest career reputation or commendations; avoid stat grinding, combat and unnecessary currencies. Keep each case logically solvable and allow replay without corrupting progress or duplicating awards. Verify clean new saves, migration, case transitions, offline export, desktop/mobile input and a full start-to-finish playthrough. Document the shared case schema so future cases can be authored without rewriting the engine."
+              "Introduce a small fictional police department roster and service catalogue: patrol/enquiries, records and analysts, laboratory/forensics, specialist investigation and supervisors. Model abstract team capacity, request types, assignment, queue/due time, status and returned reports using the existing scheduler. No requirement to physically simulate every officer.",
+              "Allow asking a team to perform bounded off-screen tasks, attach the relevant case and authorized evidence/context, then continue other work until results arrive. Permit canceling pending requests where appropriate and reassignment with traceable history. Allow whole-case transfer to another team with a clear handover report and reason; retain read-only case history and any later updates or return assignments.",
+              "Do not reward indiscriminate transfers or duplicate requests. Make wait estimates and capacity clear; keep useful routine cases playable. Results should be authored or logically derived from known case data, not arbitrary truth revelation. Test delegation, capacity, duplicate prevention, time skips, closed/transferred cases and save/load."
+            ]
+          },
+          {
+            "id": "layer-12",
+            "title": "Layer 12 — Character schedules, leads & locating people",
+            "items": [
+              "Extend character data with configurable daily routines, appointments, availability windows, known/unknown locations and case-specific schedule changes, using existing calendar and location anchors. Keep recurring NPC identities consistent. Simulate off-screen characters as records, not continuous 3D agents; instantiate only relevant visible people.",
+              "Provide a leads view that distinguishes verified location information, reported sightings, guesses and unresolved leads. Let the detective ask contacts, visit home/work/public locations, arrange meetings and request fictional departmental enquiries. Make time and travel meaningful without forcing tedious waiting or requiring constant real-time tracking.",
+              "Support missed appointments, rescheduling, unavailable witnesses and alternative contact paths. Keep authored case truth fixed; a person being unavailable is not proof of guilt. Test location transitions, recurring schedules, multiple cases sharing a witness, waiting/skipping and recovery from missed opportunities."
+            ]
+          },
+          {
+            "id": "layer-13",
+            "title": "Layer 13 — Forensics, records & delayed reports",
+            "items": [
+              "Build structured service results atop the existing request queue: evidence intake, photographs, comparison reports, fictional lab analysis, records and interview summaries. Track case ID, evidence ID, submission/return dates, provenance, findings, confidence/limitations and custody/ownership transitions. Keep gameplay at an abstract investigative level rather than technical real-world procedural instruction.",
+              "Allow delayed results from hours to days, configurable by service and queue. Surface expected completion in the agenda, inbox and case board; completed reports generate new fact/claim records and authored leads only when justified. Permit incomplete/inconclusive results and follow-up requests. No universal instant solve button or repeated random reroll.",
+              "Add office tools for browsing reports and comparing them with existing evidence. Keep the calendar paused outside gameplay; process due results once even across multi-day skips or reload. Verify no duplicated reports, lost items, unauthorized case associations or softlocks."
+            ]
+          },
+          {
+            "id": "layer-14",
+            "title": "Layer 14 — Time-dependent developments & fair consequences",
+            "items": [
+              "Introduce data-driven case events triggered by dates, decisions or discoveries: follow-up calls, witness availability changes, new statements, deadlines, renewed leads and supervisor reviews. Keep hidden event logic separate from player-visible notifications. Use explicit prerequisites and stable IDs to ensure deterministic ordering and prevent contradictions.",
+              "Make passage of days matter but remain fair: urgent cases can have clear deadlines or changing opportunities, routine cases can wait, and missed opportunities may create alternative evidence routes or realistic unresolved outcomes. Do not punish the player simply for spending time reading the UI; warn before consequential skips and allow pausing to consider decisions.",
+              "Test simultaneous due events across cases, skip interruption, missed appointments, recovery routes, resolved/transferred case event handling and save/reload. Keep authored truth coherent; time changes the available information and circumstances rather than randomly switching culprit."
+            ]
+          },
+          {
+            "id": "layer-15",
+            "title": "Layer 15 — Expanded handcrafted case catalogue",
+            "items": [
+              "Author a balanced batch of new investigations only after the core is reliable: routine theft/lost property, burglary, fraud, missing person, suspicious death and a more involved corporate case. Target a few short cases, a few multi-day investigations and one longer case; use existing apartment, office, downtown alley, rural field, woodland and industrial scenes.",
+              "Build each from a coherent fixed truth, case-specific timeline, cast, plausible claims, evidence placements, lead graph, alternative explanations and resolution rules. Mix meaningful ordinary clutter with evidence without arbitrary pixel hunts; use the same reusable object variants and physically valid containers. Add only missing props or locations through the shared catalogues.",
+              "Schedule assignments to avoid overwhelming the player. Differentiate case duration through real dependencies (interviews, travel, returned reports, availability), not inflated waiting. Ensure each authored case can be resolved, transferred or reasonably left unresolved with traceable consequences. Test each from clean career start and mixed caseload."
+            ]
+          },
+          {
+            "id": "layer-16",
+            "title": "Layer 16 — Detective career, daily routine & department progression",
+            "items": [
+              "Expand persistent career state with a daily briefing, shift agenda, assignment capacity, supervisor reviews, case history, commendations and modest trust/reputation based on evidence quality, judgment, handling workload and justified outcomes. Begin as a new detective on January 1; let years/dates progress naturally rather than restart after each case.",
+              "Unlock more complex assignments, department support or specialist contacts through credible career milestones, not grind, arbitrary currencies or RPG stat inflation. Include routine office days, optional desk work and the ability to end shift or skip a quiet day. Keep progression transparent and avoid penalizing reasonable transfers or honest insufficient-evidence conclusions.",
+              "Provide a career summary with cases assigned/resolved/transferred/unresolved, elapsed days, notable decisions and archived reports. Allow an isolated new career or replay without overwriting an existing one. Test progression across weeks, multiple outcomes, repeated reports, migrations and offline play."
+            ]
+          },
+          {
+            "id": "layer-17",
+            "title": "Layer 17 — Procedurally assembled routine investigations",
+            "items": [
+              "Add reusable case templates for routine fictional investigations, not unrestricted random mysteries. Define a seeded generation pipeline that establishes a coherent hidden event and chronology first, then selects compatible location, participants, object instances, witness statements, discoverable facts and report criteria. Reuse authored case interfaces and calendar assignments.",
+              "Use semantic object types/capabilities, actual container dimensions, available anchors, schedules and plausible role constraints to validate generated scenes. Stable seeds and IDs ensure the same case after reload. Do not randomly scatter crucial clues, change truth mid-investigation, assume every witness is honest or require unavailable resources.",
+              "Create a validator for references, reachable leads, contradiction consistency, at least one complete solution path, valid fit and timing, report requirements and duplicate IDs. Reject invalid generations and fall back to known-good templates with a safe assignment cadence. Test many seeded cases; keep handcrafted mysteries for deeper stories."
+            ]
+          },
+          {
+            "id": "layer-18",
+            "title": "Layer 18 — Long-running interconnected investigations",
+            "items": [
+              "Introduce optional authored investigation arcs spanning weeks or months, involving recurring people, organizations, locations and distinct related case records. Start with one multi-stage storyline that develops from smaller assignments and delayed reports. Keep individual cases independently understandable and avoid making every routine crime part of a conspiracy.",
+              "Support cross-case evidence references with clear provenance, shared persons of interest, related timelines and leads that become available only after legitimate discoveries. A connection is a hypothesis until corroborated. Provide clear links without silently merging notes or exposing future case solutions.",
+              "Use calendar events, delegation, specialist reports and case reviews to create meaningful overlap with ordinary caseload. Allow justified partial closure and handover while preserving arc state. Test chronology, missed events, multiple entry paths, archive/reopen and save/load."
+            ]
+          },
+          {
+            "id": "layer-19",
+            "title": "Layer 19 — Cold cases, historical records & reopening",
+            "items": [
+              "Add an archive of resolved, transferred and unresolved investigations with dated reports and preserved original evidence/statement snapshots. Allow assigned or justified reopening when a new authored lead or report becomes available; keep historical case ID and create a traceable new investigation episode rather than resetting the old one.",
+              "Introduce a small historical-case example where current information can be compared with prior records and interviews. Distinguish past and present locations, changed object/character state, original testimony and new claims. Provide explicit known gaps; no retroactive alteration of the original truth or artificial punishment for unavailable historical clues.",
+              "Allow archive search/filter, reassignment, review and revised reports with revision history. Test time advancement, historical dates, previous outcomes, duplicated awards, cold-case transfer and safe reopening."
+            ]
+          },
+          {
+            "id": "layer-20",
+            "title": "Layer 20 — Living world & long-term career expansion",
+            "items": [
+              "Polish a persistent world that changes through data-driven dates, authored events, modest location/character variants, recurring contacts and department activity. Use compact separately loaded scenes, seeded decoration and off-screen state records rather than an always-rendered open world. Keep the existing calendar, case, object and service systems authoritative.",
+              "Add new district/location kits, additional compatible object variants and further routine and authored case content according to playtesting. Allow varied weather/daylight, seasonal touches, ordinary office life and evolving relationships without forcing a huge continuous simulation. Keep all critical investigative changes explicit and reproducible.",
+              "Audit long-term progression, assignment variety, case solvability, save size, performance, mobile usability, accessibility and offline export. Test a multi-month campaign with simultaneous active cases, skipping, delegation, archived records and new content migrations. Prioritize depth and reliability over arbitrary feature counts; do not introduce combat, open-world driving or unrelated survival mechanics unless separately requested."
             ]
           }
         ]
