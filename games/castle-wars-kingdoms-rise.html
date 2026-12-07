@@ -286,11 +286,54 @@ button{font-family:inherit}
 #singleNameInput:focus{border-color:#ff9ecf; box-shadow:0 0 0 2px #ff9ecf;}
 .vs-mini{color:#c86aaa; font-weight:900; letter-spacing:2px; font-size:13px;}
 .foe-name{font-weight:900; color:#ffb3b3; background:#2b1215; border:2px solid #8a4444; border-radius:10px; padding:6px 16px; font-size:16px;}
-.diff-row.big{gap:10px;}
+.diff-row.big{gap:10px; flex-wrap:wrap;}
 .diff-row.big .diff-btn{display:flex; flex-direction:column; gap:2px; border-radius:12px; padding:10px 16px; font-size:15px; min-width:150px;}
 .diff-row.big .diff-btn span{font-size:11.5px; font-weight:400; opacity:.85;}
 .diff-row.big .diff-btn.sel{background:linear-gradient(180deg,#ffe4f2,#ff9ecf 60%,#c86aaa); color:#4a0f2c; border-color:#fff; box-shadow:0 0 22px rgba(255,158,207,.7);}
+.diff-row.big.seven{gap:8px; justify-content:center; max-width:860px; margin:0 auto;}
+.diff-row.big.seven .diff-btn{min-width:118px; max-width:150px; flex:1 1 118px; padding:8px 10px; font-size:13.5px;}
+.diff-row.big.seven .diff-btn span{font-size:10.5px;}
+/* difficulty card identity: each commander card looks its difficulty (meadow -> doom) */
+.diff-row.big.seven .diff-btn{--ti:#999; --cb:#3a2812; --ct:#d9c193; position:relative; overflow:hidden; border-top:3px solid var(--ti); transition:transform .12s, box-shadow .12s;}
+.diff-row.big.seven .diff-btn[data-lvl="1"]{--ti:#3e7d2c; --cb:linear-gradient(180deg,#fdfff4,#d9ecb4); --ct:#33511f;}
+.diff-row.big.seven .diff-btn[data-lvl="2"]{--ti:#1f7fae; --cb:linear-gradient(180deg,#f2f9ff,#c4e2f6); --ct:#1e4a63;}
+.diff-row.big.seven .diff-btn[data-lvl="3"]{--ti:#e8b64c; --cb:linear-gradient(180deg,#4a3416,#241708); --ct:#f3e4c2;}
+.diff-row.big.seven .diff-btn[data-lvl="4"]{--ti:#e08a3c; --cb:linear-gradient(180deg,#503018,#1f0f04); --ct:#f0d9b5;}
+.diff-row.big.seven .diff-btn[data-lvl="5"]{--ti:#ff6a4d; --cb:linear-gradient(180deg,#631511,#1e0604); --ct:#ffd9cd;}
+.diff-row.big.seven .diff-btn[data-lvl="6"]{--ti:#c07fff; --cb:linear-gradient(180deg,#431d66,#140725); --ct:#e6d4ff;}
+.diff-row.big.seven .diff-btn[data-lvl="7"]{--ti:#ff2d6f; --cb:linear-gradient(180deg,#330b15,#0a0205 70%); --ct:#ffc2d1;}
+.diff-row.big.seven .diff-btn{background:var(--cb); color:var(--ct);}
+.diff-row.big.seven .diff-btn::after{content:""; position:absolute; right:0; bottom:-8px; font-size:40px; opacity:.16; pointer-events:none; line-height:1;}
+.diff-row.big.seven .diff-btn[data-lvl="1"]::after{content:"🌻";}
+.diff-row.big.seven .diff-btn[data-lvl="2"]::after{content:"🎯";}
+.diff-row.big.seven .diff-btn[data-lvl="3"]::after{content:"🏰";}
+.diff-row.big.seven .diff-btn[data-lvl="4"]::after{content:"🏹";}
+.diff-row.big.seven .diff-btn[data-lvl="5"]::after{content:"🔥"; animation:cwEmber 1.6s ease-in-out infinite;}
+.diff-row.big.seven .diff-btn[data-lvl="6"]::after{content:"⚡";}
+.diff-row.big.seven .diff-btn[data-lvl="7"]::after{content:"💀";}
+@keyframes cwEmber{0%,100%{opacity:.22; transform:scale(1) rotate(0deg);}50%{opacity:.45; transform:scale(1.15) rotate(-5deg);}}
+.diff-row.big.seven .diff-btn[data-lvl="7"]:not(.sel){animation:cwDoom 2.4s ease-in-out infinite;}
+@keyframes cwDoom{0%,100%{box-shadow:0 0 8px rgba(255,45,111,.35);}50%{box-shadow:0 0 24px rgba(255,45,111,.8);}}
+.diff-row.big.seven .diff-btn:hover{transform:translateY(-2px);}
+.diff-row.big.seven .diff-lvl{font-size:10.5px !important; font-weight:900; letter-spacing:1.5px; color:var(--ti); opacity:1 !important;}
+.diff-row.big.seven .diff-pips{font-size:10px; letter-spacing:3px; color:var(--ti); opacity:1 !important; line-height:1.2;}
+.diff-row.big.seven .diff-btn b{font-size:14px;}
+.diff-row.big.seven .diff-sub{opacity:.8;}
+.diff-row.big.seven .diff-btn.sel{background:var(--cb); color:var(--ct); border-color:var(--ti); box-shadow:0 0 0 2px var(--ti), 0 0 26px var(--ti); transform:translateY(-2px);}
+.diff-detail{max-width:860px; margin:8px auto 0; padding:8px 14px; border:1px solid rgba(255,158,207,.35); border-radius:10px; background:rgba(20,12,18,.55); color:#ffe4f2; font-size:13px; line-height:1.45; text-align:center;}
+.lvl-hint{opacity:.75; letter-spacing:1px; font-size:10px;}
+.diff-detail .det-lvl{font-weight:900; letter-spacing:1.5px; color:var(--gold2);}
+.diff-detail .det-pips{letter-spacing:2px; color:var(--gold2);}
 .single-banners{display:flex; gap:18px; justify-content:center; flex-wrap:wrap;}
+.setup-steps{display:flex; flex-direction:column; gap:12px; align-items:stretch;}
+.setup-panel.single-step{max-width:none; width:100%; box-sizing:border-box;}
+.single-step .civ-row{justify-content:center;}
+.single-step .env-row{justify-content:center;}
+.step-head{display:flex; align-items:center; gap:10px; justify-content:center; font-weight:900; letter-spacing:2px; font-size:14px; color:var(--gold2, #d9c193); margin-bottom:4px;}
+.step-num{display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:50%; background:linear-gradient(180deg,#f6dc9a,#d99a2b); color:#3a2205; font-size:15px; font-weight:900; box-shadow:0 0 10px rgba(217,154,43,.6);}
+.foe-step{border-color:#8a4444; box-shadow:0 0 24px rgba(224,82,82,.15), 0 10px 30px rgba(0,0,0,.5);}
+.foe-step .step-head{color:#ffb3b3;}
+.single-name-row.foe-row .vs-mini{font-size:11px; opacity:.8;}
 .civ-chip.rose{border-color:#ff9ecf !important; box-shadow:0 0 0 2px #ff9ecf, 0 0 18px rgba(255,158,207,.5);}
 .civ-chip.rose .ci{filter:drop-shadow(0 0 6px rgba(255,158,207,.9));}
 /* ===== CARD PLAY / DEAL ANIMATIONS ===== */
@@ -387,31 +430,47 @@ body{background:#0d0a06}
     <div class="setup-inner single-inner">
       <div class="setup-eyebrow">🧙 &nbsp;SINGLE PLAYER&nbsp; 🧙</div>
       <h1 class="setup-title">HERO'S QUEST</h1>
-      <p class="setup-tag">Name your hero, choose your challenge, crown two kingdoms — then face the AI warlord.</p>
-      <div class="single-name-row">
-        <span class="pflag" id="singleFlag0">💖</span>
-        <input id="singleNameInput" maxlength="12" value="You" spellcheck="false" autocomplete="off" aria-label="Your hero name">
-        <span class="vs-mini">vs</span>
-        <span class="pflag" id="singleFlag1">💀</span>
-        <span class="foe-name">Warlord</span>
+      <p class="setup-tag">First ready yourself — then size up your foe. Last of all, choose the field you'll meet on.</p>
+      <div class="setup-steps">
+        <div class="setup-panel single-step">
+          <div class="step-head"><span class="step-num">1</span> YOUR HERO — name, kingdom &amp; banner</div>
+          <div class="single-name-row">
+            <span class="pflag" id="singleFlag0">💖</span>
+            <input id="singleNameInput" maxlength="12" value="You" spellcheck="false" autocomplete="off" aria-label="Your hero name">
+          </div>
+          <div class="setup-label">— KINGDOM —</div>
+          <div class="civ-row" id="singleCivRow0"><div class="civ-chip" title="+8🧱 Wall start. Walls +25% stronger. Royal masons mend +2🧱 Wall every turn. Watchtowers yield +1🧱 extra. Grey battlements, iron banding. Unique cards: Ironclad, Siegery, Anvil of Kings. Unique cards: Ironclad Phalanx, Iron Siegery, Anvil of Kings"><div class="ci">⛓️</div><div class="cn">Iron Legion</div><div class="cd">unbreakable walls</div></div><div class="civ-chip" title="Starts with +3🏹 archers. Bowmen slay 45% (not 38%). The forest sends +1🏹 every 3rd turn. Farmsteads yield +1🧱 extra. Living tree-towers, thatch roofs. Unique cards: Ancient Ents, Thornweald, Elderroot Keep. Unique cards: Ancient Ents, Thornweald Call, Elderroot Keep"><div class="ci">🌲</div><div class="cn">Woodland Dominion</div><div class="cd">masters of the bow</div></div><div class="civ-chip" title="Troop assaults +20%. Start +1💂 +1🧙. The graves tithe +1💂 every 3rd turn. Barracks yield +1⚔️ extra. Mossbound crypt-towers, emerald soul-flames, runic bone charms. Unique cards: Raise Skeletons, Soul Crypt, Grave Tide, Soul Harvest, Charnel Garden. Unique cards: Raise Skeletons, Soul Crypt, Grave Tide, Soul Harvest, Charnel Garden"><div class="ci">💀</div><div class="cn">Emerald Necropolis</div><div class="cd">dark bloom necromancy</div></div><div class="civ-chip" title="Start +4🧱 +4⚔️ +4🔮. Economy gains +25%. Caravans bring +1 of each every 3rd turn. Markets yield +1🧱 extra. Golden domes, minarets, arched windows. Unique cards: Sand Devil, Grand Bazaar, Sandstorm Veil. Unique cards: Sand Devil, Grand Bazaar, Sandstorm Veil"><div class="ci">🏜️</div><div class="cn">Sand Empire</div><div class="cd">wealth of caravans</div></div><div class="civ-chip" title="Start +6🔮. Frost/ice damage +20%. Ley-lines seep +1🔮 every turn. Mage Spires yield +1🔮 extra. Ice-crystal spires, snowcap roofs, frost-slit windows. Unique cards: Glacial Grasp, Winter's Veil, Glacier March. Unique cards: Glacial Grasp, Winter's Veil, Glacier March"><div class="ci">❄️</div><div class="cn">Frostborn</div><div class="cd">children of winter</div></div><div class="civ-chip" title="Start +2💂. Siege engines +15% damage. War-fires forge +1⚔️ every turn. Foundries burn +1 siege hotter. Dark basalt, molten seams, furnace chimney. Unique cards: Magma Surge, Forge Titan, Ash Vanguard. Unique cards: Magma Surge, Forge Titan, Ash Vanguard"><div class="ci">🔥</div><div class="cn">Ember Forge</div><div class="cd">wrath of the furnace</div></div><div class="civ-chip rose sel" title="Start +8 castle, +4 crystals. Wishes +25% stronger (castle gains). Temples bloom +1 extra per level. Starlight grants +1 castle every 2nd turn. Pink spires, heart banners, sugar-spun towers. Unique cards: Fairy Godmother, Unicorn Charge, Royal Grand Ball. Unique cards: Fairy Godmother, Unicorn Charge, Royal Grand Ball"><div class="ci">💖</div><div class="cn">Rosepetal Court</div><div class="cd">dreams &amp; starlight</div></div></div>
+          <div class="setup-label">— BANNER —</div>
+          <div class="color-row"><div class="swatches" id="singleColRow0"><div class="swatch" title="Blue banner" style="background: rgb(60, 122, 224);"></div><div class="swatch" title="Red banner" style="background: rgb(224, 60, 60);"></div><div class="swatch" title="Green banner" style="background: rgb(63, 174, 74);"></div><div class="swatch" title="Purple banner" style="background: rgb(138, 78, 201);"></div><div class="swatch" title="Gold banner" style="background: rgb(217, 168, 60);"></div><div class="swatch" title="Orange banner" style="background: rgb(224, 122, 44);"></div><div class="swatch" title="Teal banner" style="background: rgb(46, 184, 168);"></div><div class="swatch sel" title="Pink banner" style="background: rgb(224, 106, 168);"></div></div></div>
+        </div>
+        <div class="setup-panel single-step foe-step">
+          <div class="step-head"><span class="step-num">2</span> YOUR FOE — commander, kingdom &amp; banner</div>
+          <div class="single-name-row foe-row">
+            <span class="pflag" id="singleFlag1">💀</span>
+            <span class="foe-name">Knight</span>
+            <span class="vs-mini">commands the rival host</span>
+          </div>
+          <div class="setup-label">— COMMANDER — <span class="lvl-hint">LV 1 easiest → LV 7 hardest</span></div>
+          <div class="diff-row big seven" id="singleDiffRow">
+            <button class="diff-btn" data-diff="peasant" data-lvl="1" title="Peasant (Very Easy): a levy who blunders constantly. Plays basic affordable moves and picks randomly almost every other turn. Best for learning."><span class="diff-lvl">LV 1 · VERY EASY</span><span class="diff-pips" aria-hidden="true">●○○○○○○</span><b>🌱 Peasant</b><span class="diff-sub">learns with you</span></button>
+            <button class="diff-btn" data-diff="easy" data-lvl="2" title="Squire (Easy): simple priorities — grow, build, poke. Usually sensible, still improvises badly ~1 in 3 turns."><span class="diff-lvl">LV 2 · EASY</span><span class="diff-pips" aria-hidden="true">●●○○○○○</span><b>🛡️ Squire</b><span class="diff-sub">gentle squire</span></button>
+            <button class="diff-btn sel" data-diff="normal" data-lvl="3" title="Knight (Normal): the classic duel. Best move most turns, occasionally tries the second-best line. Reads walls, weather and settlements."><span class="diff-lvl">LV 3 · NORMAL</span><span class="diff-pips" aria-hidden="true">●●●○○○○</span><b>⚔️ Knight</b><span class="diff-sub">fair fight</span></button>
+            <button class="diff-btn" data-diff="veteran" data-lvl="4" title="Veteran (Challenging): reads imminent threats, values producers by game stage, times settlements. Rarely blunders."><span class="diff-lvl">LV 4 · CHALLENGING</span><span class="diff-pips" aria-hidden="true">●●●●○○○</span><b>🎖️ Veteran</b><span class="diff-sub">reads threats</span></button>
+            <button class="diff-btn" data-diff="hard" data-lvl="5" title="Warlord (Hard): ruthless tactics on both victory routes — race to 100 or raze your keep. Real wall math, bypass value, archer trades."><span class="diff-lvl">LV 5 · HARD</span><span class="diff-pips" aria-hidden="true">●●●●●○○</span><b>🔥 Warlord</b><span class="diff-sub">no mercy</span></button>
+            <button class="diff-btn" data-diff="marshal" data-lvl="6" title="Grand Marshal (Very Hard): thinks one full turn ahead — every move judged by the position plus the best follow-up after income. Plans resources, cycles dead cards."><span class="diff-lvl">LV 6 · VERY HARD</span><span class="diff-pips" aria-hidden="true">●●●●●●○</span><b>👑 Marshal</b><span class="diff-sub">plans ahead</span></button>
+            <button class="diff-btn" data-diff="overlord" data-lvl="7" title="Overlord (Expert): sees two turns deep — income curves, discard equity, archer screens, both kill conditions. No noise, no mercy."><span class="diff-lvl">LV 7 · EXPERT</span><span class="diff-pips" aria-hidden="true">●●●●●●●</span><b>🐉 Overlord</b><span class="diff-sub">relentless</span></button>
+          </div>
+          <div class="diff-detail" id="singleDiffDetail"><span class="det-lvl">LV 3 · NORMAL</span> <span class="det-pips">●●●○○○○</span><br>⚔️ <b>Knight</b> — bold · fair fight. A seasoned knight — the classic duel. Takes the best move most turns, occasionally tries the second-best line. Reads walls, weather and basic settlement value. (Legacy 'normal'. Default challenge.)</div>
+          <div class="setup-label">— KINGDOM —</div>
+          <div class="civ-row" id="singleCivRow1"><div class="civ-chip" title="+8🧱 Wall start. Walls +25% stronger. Royal masons mend +2🧱 Wall every turn. Watchtowers yield +1🧱 extra. Grey battlements, iron banding. Unique cards: Ironclad, Siegery, Anvil of Kings. Unique cards: Ironclad Phalanx, Iron Siegery, Anvil of Kings"><div class="ci">⛓️</div><div class="cn">Iron Legion</div><div class="cd">unbreakable walls</div></div><div class="civ-chip" title="Starts with +3🏹 archers. Bowmen slay 45% (not 38%). The forest sends +1🏹 every 3rd turn. Farmsteads yield +1🧱 extra. Living tree-towers, thatch roofs. Unique cards: Ancient Ents, Thornweald, Elderroot Keep. Unique cards: Ancient Ents, Thornweald Call, Elderroot Keep"><div class="ci">🌲</div><div class="cn">Woodland Dominion</div><div class="cd">masters of the bow</div></div><div class="civ-chip sel" title="Troop assaults +20%. Start +1💂 +1🧙. The graves tithe +1💂 every 3rd turn. Barracks yield +1⚔️ extra. Mossbound crypt-towers, emerald soul-flames, runic bone charms. Unique cards: Raise Skeletons, Soul Crypt, Grave Tide, Soul Harvest, Charnel Garden. Unique cards: Raise Skeletons, Soul Crypt, Grave Tide, Soul Harvest, Charnel Garden"><div class="ci">💀</div><div class="cn">Emerald Necropolis</div><div class="cd">dark bloom necromancy</div></div><div class="civ-chip" title="Start +4🧱 +4⚔️ +4🔮. Economy gains +25%. Caravans bring +1 of each every 3rd turn. Markets yield +1🧱 extra. Golden domes, minarets, arched windows. Unique cards: Sand Devil, Grand Bazaar, Sandstorm Veil. Unique cards: Sand Devil, Grand Bazaar, Sandstorm Veil"><div class="ci">🏜️</div><div class="cn">Sand Empire</div><div class="cd">wealth of caravans</div></div><div class="civ-chip" title="Start +6🔮. Frost/ice damage +20%. Ley-lines seep +1🔮 every turn. Mage Spires yield +1🔮 extra. Ice-crystal spires, snowcap roofs, frost-slit windows. Unique cards: Glacial Grasp, Winter's Veil, Glacier March. Unique cards: Glacial Grasp, Winter's Veil, Glacier March"><div class="ci">❄️</div><div class="cn">Frostborn</div><div class="cd">children of winter</div></div><div class="civ-chip" title="Start +2💂. Siege engines +15% damage. War-fires forge +1⚔️ every turn. Foundries burn +1 siege hotter. Dark basalt, molten seams, furnace chimney. Unique cards: Magma Surge, Forge Titan, Ash Vanguard. Unique cards: Magma Surge, Forge Titan, Ash Vanguard"><div class="ci">🔥</div><div class="cn">Ember Forge</div><div class="cd">wrath of the furnace</div></div><div class="civ-chip rose" title="Start +8 castle, +4 crystals. Wishes +25% stronger (castle gains). Temples bloom +1 extra per level. Starlight grants +1 castle every 2nd turn. Pink spires, heart banners, sugar-spun towers. Unique cards: Fairy Godmother, Unicorn Charge, Royal Grand Ball. Unique cards: Fairy Godmother, Unicorn Charge, Royal Grand Ball"><div class="ci">💖</div><div class="cn">Rosepetal Court</div><div class="cd">dreams &amp; starlight</div></div></div>
+          <div class="setup-label">— BANNER —</div>
+          <div class="color-row"><div class="swatches" id="singleColRow1"><div class="swatch" title="Blue banner" style="background: rgb(60, 122, 224);"></div><div class="swatch sel" title="Red banner" style="background: rgb(224, 60, 60);"></div><div class="swatch" title="Green banner" style="background: rgb(63, 174, 74);"></div><div class="swatch" title="Purple banner" style="background: rgb(138, 78, 201);"></div><div class="swatch" title="Gold banner" style="background: rgb(217, 168, 60);"></div><div class="swatch" title="Orange banner" style="background: rgb(224, 122, 44);"></div><div class="swatch" title="Teal banner" style="background: rgb(46, 184, 168);"></div><div class="swatch" title="Pink banner" style="background: rgb(224, 106, 168);"></div></div></div>
+        </div>
+        <div class="setup-panel single-step">
+          <div class="step-head"><span class="step-num">3</span> BATTLEFIELD — where you meet</div>
+          <div class="env-row" id="singleEnvRow"><div class="env-chip sel"><canvas width="220" height="90"></canvas><div>🌿 Emerald Valley<br><span style="opacity:.7;font-size:11px">green dawn • river &amp; pines</span></div></div><div class="env-chip"><canvas width="220" height="90"></canvas><div>🌅 Sunset Bastion<br><span style="opacity:.7;font-size:11px">amber dusk • mesas &amp; dunes</span></div></div><div class="env-chip"><canvas width="220" height="90"></canvas><div>❄️ Frostfall Peaks<br><span style="opacity:.7;font-size:11px">aurora night • ice &amp; moon</span></div></div><div class="env-chip"><canvas width="220" height="90"></canvas><div>🌋 Ashen Volcano<br><span style="opacity:.7;font-size:11px">ember dark • lava &amp; ash</span></div></div><div class="env-chip"><canvas width="220" height="90"></canvas><div>🍂 Autumn Highlands<br><span style="opacity:.7;font-size:11px">amber mists • crags &amp; loch</span></div></div><div class="env-chip"><canvas width="220" height="90"></canvas><div>🌊 Stormbreaker Coast<br><span style="opacity:.7;font-size:11px">grey gale • cliffs &amp; surf</span></div></div><div class="env-chip"><canvas width="220" height="90"></canvas><div>✨ Enchanted Forest<br><span style="opacity:.7;font-size:11px">twilight glade • moons &amp; blooms</span></div></div><div class="env-chip"><canvas width="220" height="90"></canvas><div>🐸 Forgotten Marsh<br><span style="opacity:.7;font-size:11px">fog • black water &amp; reeds</span></div></div><div class="env-chip"><canvas width="220" height="90"></canvas><div>🏜️ Ancient Desert<br><span style="opacity:.7;font-size:11px">white noon • dunes &amp; ruins</span></div></div><div class="env-chip"><canvas width="220" height="90"></canvas><div>☁️ Floating Kingdoms<br><span style="opacity:.7;font-size:11px">above the clouds • sky islands</span></div></div></div>
+        </div>
       </div>
-      <div class="setup-label">— CHALLENGE —</div>
-      <div class="diff-row big" id="singleDiffRow">
-        <button class="diff-btn" data-diff="easy"><b>🌱 Squire</b><span>gentle · learns with you</span></button>
-        <button class="diff-btn sel" data-diff="normal"><b>⚔️ Knight</b><span>bold · fair fight</span></button>
-        <button class="diff-btn" data-diff="hard"><b>🔥 Warlord</b><span>ruthless · no mercy</span></button>
-      </div>
-      <div class="setup-label">— YOUR KINGDOM —</div>
-      <div class="civ-row" id="singleCivRow0"><div class="civ-chip" title="+8🧱 Wall start. Walls +25% stronger. Royal masons mend +2🧱 Wall every turn. Watchtowers yield +1🧱 extra. Grey battlements, iron banding. Unique cards: Ironclad, Siegery, Anvil of Kings. Unique cards: Ironclad Phalanx, Iron Siegery, Anvil of Kings"><div class="ci">⛓️</div><div class="cn">Iron Legion</div><div class="cd">unbreakable walls</div></div><div class="civ-chip" title="Starts with +3🏹 archers. Bowmen slay 45% (not 38%). The forest sends +1🏹 every 3rd turn. Farmsteads yield +1🧱 extra. Living tree-towers, thatch roofs. Unique cards: Ancient Ents, Thornweald, Elderroot Keep. Unique cards: Ancient Ents, Thornweald Call, Elderroot Keep"><div class="ci">🌲</div><div class="cn">Woodland Dominion</div><div class="cd">masters of the bow</div></div><div class="civ-chip" title="Troop assaults +20%. Start +1💂 +1🧙. The graves tithe +1💂 every 3rd turn. Barracks yield +1⚔️ extra. Mossbound crypt-towers, emerald soul-flames, runic bone charms. Unique cards: Raise Skeletons, Soul Crypt, Grave Tide, Soul Harvest, Charnel Garden. Unique cards: Raise Skeletons, Soul Crypt, Grave Tide, Soul Harvest, Charnel Garden"><div class="ci">💀</div><div class="cn">Emerald Necropolis</div><div class="cd">dark bloom necromancy</div></div><div class="civ-chip" title="Start +4🧱 +4⚔️ +4🔮. Economy gains +25%. Caravans bring +1 of each every 3rd turn. Markets yield +1🧱 extra. Golden domes, minarets, arched windows. Unique cards: Sand Devil, Grand Bazaar, Sandstorm Veil. Unique cards: Sand Devil, Grand Bazaar, Sandstorm Veil"><div class="ci">🏜️</div><div class="cn">Sand Empire</div><div class="cd">wealth of caravans</div></div><div class="civ-chip" title="Start +6🔮. Frost/ice damage +20%. Ley-lines seep +1🔮 every turn. Mage Spires yield +1🔮 extra. Ice-crystal spires, snowcap roofs, frost-slit windows. Unique cards: Glacial Grasp, Winter's Veil, Glacier March. Unique cards: Glacial Grasp, Winter's Veil, Glacier March"><div class="ci">❄️</div><div class="cn">Frostborn</div><div class="cd">children of winter</div></div><div class="civ-chip" title="Start +2💂. Siege engines +15% damage. War-fires forge +1⚔️ every turn. Foundries burn +1 siege hotter. Dark basalt, molten seams, furnace chimney. Unique cards: Magma Surge, Forge Titan, Ash Vanguard. Unique cards: Magma Surge, Forge Titan, Ash Vanguard"><div class="ci">🔥</div><div class="cn">Ember Forge</div><div class="cd">wrath of the furnace</div></div><div class="civ-chip rose sel" title="Start +8 castle, +4 crystals. Wishes +25% stronger (castle gains). Temples bloom +1 extra per level. Starlight grants +1 castle every 2nd turn. Pink spires, heart banners, sugar-spun towers. Unique cards: Fairy Godmother, Unicorn Charge, Royal Grand Ball. Unique cards: Fairy Godmother, Unicorn Charge, Royal Grand Ball"><div class="ci">💖</div><div class="cn">Rosepetal Court</div><div class="cd">dreams &amp; starlight</div></div></div>
-      <div class="setup-label">— RIVAL KINGDOM —</div>
-      <div class="civ-row" id="singleCivRow1"><div class="civ-chip" title="+8🧱 Wall start. Walls +25% stronger. Royal masons mend +2🧱 Wall every turn. Watchtowers yield +1🧱 extra. Grey battlements, iron banding. Unique cards: Ironclad, Siegery, Anvil of Kings. Unique cards: Ironclad Phalanx, Iron Siegery, Anvil of Kings"><div class="ci">⛓️</div><div class="cn">Iron Legion</div><div class="cd">unbreakable walls</div></div><div class="civ-chip" title="Starts with +3🏹 archers. Bowmen slay 45% (not 38%). The forest sends +1🏹 every 3rd turn. Farmsteads yield +1🧱 extra. Living tree-towers, thatch roofs. Unique cards: Ancient Ents, Thornweald, Elderroot Keep. Unique cards: Ancient Ents, Thornweald Call, Elderroot Keep"><div class="ci">🌲</div><div class="cn">Woodland Dominion</div><div class="cd">masters of the bow</div></div><div class="civ-chip sel" title="Troop assaults +20%. Start +1💂 +1🧙. The graves tithe +1💂 every 3rd turn. Barracks yield +1⚔️ extra. Mossbound crypt-towers, emerald soul-flames, runic bone charms. Unique cards: Raise Skeletons, Soul Crypt, Grave Tide, Soul Harvest, Charnel Garden. Unique cards: Raise Skeletons, Soul Crypt, Grave Tide, Soul Harvest, Charnel Garden"><div class="ci">💀</div><div class="cn">Emerald Necropolis</div><div class="cd">dark bloom necromancy</div></div><div class="civ-chip" title="Start +4🧱 +4⚔️ +4🔮. Economy gains +25%. Caravans bring +1 of each every 3rd turn. Markets yield +1🧱 extra. Golden domes, minarets, arched windows. Unique cards: Sand Devil, Grand Bazaar, Sandstorm Veil. Unique cards: Sand Devil, Grand Bazaar, Sandstorm Veil"><div class="ci">🏜️</div><div class="cn">Sand Empire</div><div class="cd">wealth of caravans</div></div><div class="civ-chip" title="Start +6🔮. Frost/ice damage +20%. Ley-lines seep +1🔮 every turn. Mage Spires yield +1🔮 extra. Ice-crystal spires, snowcap roofs, frost-slit windows. Unique cards: Glacial Grasp, Winter's Veil, Glacier March. Unique cards: Glacial Grasp, Winter's Veil, Glacier March"><div class="ci">❄️</div><div class="cn">Frostborn</div><div class="cd">children of winter</div></div><div class="civ-chip" title="Start +2💂. Siege engines +15% damage. War-fires forge +1⚔️ every turn. Foundries burn +1 siege hotter. Dark basalt, molten seams, furnace chimney. Unique cards: Magma Surge, Forge Titan, Ash Vanguard. Unique cards: Magma Surge, Forge Titan, Ash Vanguard"><div class="ci">🔥</div><div class="cn">Ember Forge</div><div class="cd">wrath of the furnace</div></div><div class="civ-chip rose" title="Start +8 castle, +4 crystals. Wishes +25% stronger (castle gains). Temples bloom +1 extra per level. Starlight grants +1 castle every 2nd turn. Pink spires, heart banners, sugar-spun towers. Unique cards: Fairy Godmother, Unicorn Charge, Royal Grand Ball. Unique cards: Fairy Godmother, Unicorn Charge, Royal Grand Ball"><div class="ci">💖</div><div class="cn">Rosepetal Court</div><div class="cd">dreams &amp; starlight</div></div></div>
-      <div class="setup-label">— BANNERS —</div>
-      <div class="single-banners">
-        <div class="color-row"><span class="color-title">🚩 Yours</span><div class="swatches" id="singleColRow0"><div class="swatch" title="Blue banner" style="background: rgb(60, 122, 224);"></div><div class="swatch" title="Red banner" style="background: rgb(224, 60, 60);"></div><div class="swatch" title="Green banner" style="background: rgb(63, 174, 74);"></div><div class="swatch" title="Purple banner" style="background: rgb(138, 78, 201);"></div><div class="swatch" title="Gold banner" style="background: rgb(217, 168, 60);"></div><div class="swatch" title="Orange banner" style="background: rgb(224, 122, 44);"></div><div class="swatch" title="Teal banner" style="background: rgb(46, 184, 168);"></div><div class="swatch sel" title="Pink banner" style="background: rgb(224, 106, 168);"></div></div></div>
-        <div class="color-row"><span class="color-title">🏴 Foe's</span><div class="swatches" id="singleColRow1"><div class="swatch" title="Blue banner" style="background: rgb(60, 122, 224);"></div><div class="swatch sel" title="Red banner" style="background: rgb(224, 60, 60);"></div><div class="swatch" title="Green banner" style="background: rgb(63, 174, 74);"></div><div class="swatch" title="Purple banner" style="background: rgb(138, 78, 201);"></div><div class="swatch" title="Gold banner" style="background: rgb(217, 168, 60);"></div><div class="swatch" title="Orange banner" style="background: rgb(224, 122, 44);"></div><div class="swatch" title="Teal banner" style="background: rgb(46, 184, 168);"></div><div class="swatch" title="Pink banner" style="background: rgb(224, 106, 168);"></div></div></div>
-      </div>
-      <div class="setup-label">— BATTLEFIELD —</div>
-      <div class="env-row" id="singleEnvRow"><div class="env-chip sel"><canvas width="220" height="90"></canvas><div>🌿 Emerald Valley<br><span style="opacity:.7;font-size:11px">green dawn • river &amp; pines</span></div></div><div class="env-chip"><canvas width="220" height="90"></canvas><div>🌅 Sunset Bastion<br><span style="opacity:.7;font-size:11px">amber dusk • mesas &amp; dunes</span></div></div><div class="env-chip"><canvas width="220" height="90"></canvas><div>❄️ Frostfall Peaks<br><span style="opacity:.7;font-size:11px">aurora night • ice &amp; moon</span></div></div><div class="env-chip"><canvas width="220" height="90"></canvas><div>🌋 Ashen Volcano<br><span style="opacity:.7;font-size:11px">ember dark • lava &amp; ash</span></div></div><div class="env-chip"><canvas width="220" height="90"></canvas><div>🍂 Autumn Highlands<br><span style="opacity:.7;font-size:11px">amber mists • crags &amp; loch</span></div></div><div class="env-chip"><canvas width="220" height="90"></canvas><div>🌊 Stormbreaker Coast<br><span style="opacity:.7;font-size:11px">grey gale • cliffs &amp; surf</span></div></div><div class="env-chip"><canvas width="220" height="90"></canvas><div>✨ Enchanted Forest<br><span style="opacity:.7;font-size:11px">twilight glade • moons &amp; blooms</span></div></div><div class="env-chip"><canvas width="220" height="90"></canvas><div>🐸 Forgotten Marsh<br><span style="opacity:.7;font-size:11px">fog • black water &amp; reeds</span></div></div><div class="env-chip"><canvas width="220" height="90"></canvas><div>🏜️ Ancient Desert<br><span style="opacity:.7;font-size:11px">white noon • dunes &amp; ruins</span></div></div><div class="env-chip"><canvas width="220" height="90"></canvas><div>☁️ Floating Kingdoms<br><span style="opacity:.7;font-size:11px">above the clouds • sky islands</span></div></div></div>
       <div class="setup-actions">
         <button class="btn ghost" id="singleBackBtn">← Back</button>
         <button class="btn primary big" id="singleStartBtn">⚔ START QUEST</button>
@@ -465,7 +524,7 @@ body{background:#0d0a06}
       <button class="icon-btn" id="helpBtn" title="How to play">?</button>
       <button class="icon-btn" id="soundBtn" title="Sound on/off">🔊</button>
       <button class="icon-btn" id="restartBtn" title="Restart battle">↻</button>
-      <span id="fpsEl" title="Frames per second" style="color: rgb(143, 224, 143);">60</span>
+      <span id="fpsEl" title="Frames per second" style="color: rgb(143, 224, 143);">59</span>
     </div>
     <div id="envMenu" hidden=""><button class="sel">🌿 Emerald Valley</button><button>🌅 Sunset Bastion</button><button>❄️ Frostfall Peaks</button><button>🌋 Ashen Volcano</button><button>🍂 Autumn Highlands</button><button>🌊 Stormbreaker Coast</button><button>✨ Enchanted Forest</button><button>🐸 Forgotten Marsh</button><button>🏜️ Ancient Desert</button><button>☁️ Floating Kingdoms</button></div>
 
@@ -562,7 +621,7 @@ body{background:#0d0a06}
         <p><b>🏠 Living kingdoms:</b> settlement cards raise <b>buildings</b> around your castle (max 6 — replay a building to upgrade it to Lv3). They pay out <b>every one of your turns</b> and can be <b>damaged by fitting attacks</b> (troops raid farms, siege batters towers, magic burns spires). Your 🏠 counter shows the skyline — hover it for details.</p>
         <p><b>🌦 Dynamic weather:</b> the sky shifts every few rounds — <b>🌧 Heavy Rain</b> (🔥 fire −40%, 🌾 farms +1🧱/lvl), <b>⛈ Arcane Storm</b> (⚡ lightning +30%, 🔥 fire −20%, siege/arrows −10%, spires +1🔮/lvl), <b>🏜 Heatwave</b> (🔥 fire +25%, ❄ frost −30%, farms −1🧱/lvl), <b>❄ Deep Frost</b> (❄ frost +30%, troops −15%, farms −1🧱/lvl, spires +1🔮/lvl), <b>🌫 Thick Fog</b> (ranged −30%, siege −15%). The <b>🌧 pill</b> in the top bar shows the sky and rounds left — tap it for details. Ember fire-magic and gunpowder suffer in the rain; lightning and frost have their own days.</p>
         <p><b>Tips:</b> balance growth &amp; attack · producers win long games · save crystals for lightning that pierces walls · catapults shred big walls · discard useless late-game cards.</p>
-        <p><b>Modes:</b> vs Computer (Squire / Knight / Warlord) via the Single-Player quest screen (name, difficulty, kingdoms, banners, battlefield) — or local Two Players on one shared screen — both hands stay visible, generals' honour.</p>
+        <p><b>Modes:</b> vs Computer (Peasant / Squire / Knight / Veteran / Warlord / Grand Marshal / Overlord) via the Single-Player quest screen (name, difficulty, kingdoms, banners, battlefield) — or local Two Players on one shared screen — both hands stay visible, generals' honour.</p>
       </div>
       <button class="btn primary" id="helpCloseBtn">Got it!</button>
     </div>
@@ -4075,6 +4134,933 @@ window.drawBattleWeather = function(g,W,H,gy,t,wxId){
 })();
 
 </script>
+<script data-cw="ai">
+/* Castle Wars: Kingdoms Rise — AI commanders (Phase 1: seven difficulties)
+ * Data-driven profiles + improved tactical scoring + bounded lookahead.
+ * Design rules:
+ *  - NO hidden info: only own hand + visible board (castles, walls, resources,
+ *    producers, archers, settlements, weather, civ traits, turn). Never reads
+ *    foe.hand, never peeks at deck order / future draws. Lookahead uses only
+ *    known remaining hand + generic expected-draw value, never the true draw.
+ *  - NO card advantages: every profile draws from the same pool with the same
+ *    income rules. `handicap` below exists as an INDEPENDENT tuning knob and is
+ *    0 for all shipped profiles, so difficulty comes purely from decisions.
+ *  - All plays are legal: unaffordable cards score -INF and are never picked
+ *    as plays; discard is used when nothing is affordable.
+ */
+(function(){
+"use strict";
+
+/* ================= PROFILES =================
+ * Tactical intelligence (noise, mistakeRate, skill flags, lookahead, discardSkill)
+ * is INDEPENDENT from card advantages (handicap — always zero here).
+ */
+window.AI_PROFILES = [
+  {
+    id:"peasant", name:"Peasant", icon:"🌱", tier:"Very Easy",
+    short:"learning the ropes · mistakes often",
+    desc:"A levy who means well but blunders constantly. Plays basic affordable moves — walls, castles, small troops — and picks a random card almost every other turn. Never plans ahead. Best for learning the rules.",
+    noise:7.0, randomRate:0.70, secondBestRate:0,
+    winFindRate:0.70, lookahead:0, gamma:0,
+    skills:{ threat:false, income:false, weather:false, archers:false, settle:false, civ:false, planning:false },
+    discardSkill:0, handicap:null,
+  },
+  {
+    id:"easy", name:"Squire", icon:"🛡️", tier:"Easy",
+    short:"gentle · simple priorities",
+    desc:"A young squire with simple priorities: grow, build, poke. Usually takes the sensible move but still improvises badly about a third of the time. No threat reading, no planning. (Legacy 'easy'.)",
+    noise:5.0, randomRate:0.45, secondBestRate:0,
+    winFindRate:0.90, lookahead:0, gamma:0,
+    skills:{ threat:false, income:false, weather:true, archers:false, settle:false, civ:false, planning:false },
+    discardSkill:1, handicap:null,
+  },
+  {
+    id:"normal", name:"Knight", icon:"⚔️", tier:"Normal",
+    short:"bold · fair fight",
+    desc:"A seasoned knight — the classic duel. Takes the best move most turns, occasionally tries the second-best line. Reads walls, weather and basic settlement value. (Legacy 'normal'. Default challenge.)",
+    noise:2.0, randomRate:0, secondBestRate:0.25,
+    winFindRate:1.0, lookahead:0, gamma:0,
+    skills:{ threat:true, income:false, weather:true, archers:true, settle:true, civ:true, planning:false },
+    discardSkill:2, handicap:null,
+  },
+  {
+    id:"veteran", name:"Veteran", icon:"🎖️", tier:"Challenging",
+    short:"reads threats · manages income",
+    desc:"A scarred veteran. Assesses imminent threats (your looming 100, his crumbling keep), values producers by game stage, protects archers, and times settlements. Rarely blunders. A real test of fundamentals.",
+    noise:2.0, randomRate:0, secondBestRate:0.20,
+    winFindRate:1.0, lookahead:0, gamma:0,
+    skills:{ threat:true, income:true, weather:true, archers:false, settle:false, civ:false, planning:false },
+    discardSkill:3, handicap:null,
+  },
+  {
+    id:"hard", name:"Warlord", icon:"🔥", tier:"Hard",
+    short:"ruthless · strong tactics",
+    desc:"The classic Warlord, sharpened. Strong tactical scoring on both victory routes — race to 100 or raze your keep — with real wall math, bypass valuation, archer trades, weather discipline and settlement raids. (Legacy 'hard'.)",
+    noise:0.5, randomRate:0, secondBestRate:0,
+    winFindRate:1.0, lookahead:0, gamma:0,
+    skills:{ threat:true, income:true, weather:true, archers:true, settle:true, civ:true, planning:true },
+    discardSkill:3, handicap:null,
+  },
+  {
+    id:"marshal", name:"Grand Marshal", icon:"👑", tier:"Very Hard",
+    short:"plans ahead · 1-turn lookahead",
+    desc:"A Grand Marshal who thinks one full turn ahead: every candidate move is judged by the position it leaves plus the best follow-up it sets up after income. Plans resources, cycles dead cards, punishes weather mistakes.",
+    noise:0.15, randomRate:0, secondBestRate:0,
+    winFindRate:1.0, lookahead:1, gamma:0.5,
+    skills:{ threat:true, income:true, weather:true, archers:true, settle:true, civ:true, planning:true },
+    weights:{ castle:0.95, wall:0.50, dmgCastle:1.20, dmgWall:0.50, prod:1.0 },
+    discardSkill:4, handicap:null,
+  },
+  {
+    id:"overlord", name:"Overlord", icon:"🐉", tier:"Expert",
+    short:"relentless · 2-turn lookahead",
+    desc:"The Overlord sees two turns deep with cold resource planning: income curves, discard-to-draw equity, archer screens, settlement economies and both kill conditions. No noise, no mercy. Beat this and you rule the realm.",
+    noise:0, randomRate:0, secondBestRate:0,
+    winFindRate:1.0, lookahead:2, gamma:0.6,
+    skills:{ threat:true, income:true, weather:true, archers:true, settle:true, civ:true, planning:true },
+    weights:{ castle:1.0, wall:0.45, dmgCastle:1.25, dmgWall:0.45, prod:1.05 },
+    discardSkill:5, handicap:null,
+  },
+];
+window.AI_PROFILE_MAP = {};
+window.AI_PROFILES.forEach(p=>{ window.AI_PROFILE_MAP[p.id]=p; });
+/* Legacy compat: old saves / code pass easy|normal|hard through unchanged. */
+window.getAIProfile = function(id){
+  if(!id) return window.AI_PROFILE_MAP.normal;
+  if(window.AI_PROFILE_MAP[id]) return window.AI_PROFILE_MAP[id];
+  return window.AI_PROFILE_MAP.normal;
+};
+window.AI_DIFF_ORDER = ["peasant","easy","normal","veteran","hard","marshal","overlord"];
+
+/* ================= HELPERS (pure, no hidden info) ================= */
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function civModsOf(p){ try{ const c=(window.getCiv?window.getCiv(p.civ):null); return (c&&c.mods)||{}; }catch(e){ return {}; } }
+function weatherMult(wxId, card){
+  try{ if(window.weatherDamageMult) return window.weatherDamageMult(wxId, card).mult||1; }catch(e){}
+  return 1;
+}
+function archerSliceOf(defP){
+  const m=civModsOf(defP); return m.archerSlice||0.38;
+}
+/* Expected damage split after wall absorption. Uses EXPECTED archer interception
+ * (archers*slice), never RNG, so scoring is stable and repeatable. */
+/* Expected damage split after wall absorption. Uses EXPECTED archer interception
+ * (archers*slice), never RNG, so scoring is stable and repeatable. Pass
+ * {blind:true} to neutralize civilization damage mods (for tiers that
+ * misjudge civ traits — the engine itself always applies the true mods). */
+function estimateHit(card, me, foe, weatherId, opts){
+  const e=card.eff||{};
+  const atkM=(opts&&opts.blind)?{}:civModsOf(me);
+  let raw=e.dmg||0;
+  if(raw>0){
+    if(e.troops) raw=Math.round(raw*(atkM.troopMul||1));
+    const siegeKind = card.cat==="siege" || ["trebuchet","catapult","ram","ballista","bombard"].indexOf(card.fx)>=0;
+    if(siegeKind){
+      raw=Math.round(raw*(atkM.siegeMul||1));
+      try{
+        if(window.buildingYields && me.sett){
+          const aura=window.buildingYields(me).siegeAura;
+          if(aura) raw+=aura;
+        }
+      }catch(err){}
+    }
+    if(card.fx==="frost"||card.fx==="ice") raw=Math.round(raw*(atkM.frostMul||1));
+    if(weatherId) raw=Math.max(0,Math.round(raw*weatherMult(weatherId,card)));
+    /* expected garrison interception vs troop assaults */
+    if(e.troops && (foe.archers||0)>0){
+      const slice=archerSliceOf(foe);
+      const expSlain=Math.min(foe.archers, e.troops)*(slice);
+      const cut=Math.min(raw, expSlain*(raw/Math.max(1,e.troops)));
+      raw=Math.max(0, raw-cut);
+    }
+  }
+  const wallBonus=(e.wallBonus||0);
+  const eWall=(e.eWall||0);
+  let toWall=0, toCastle=0;
+  if(raw>0){
+    if(e.bypass){ toCastle+=raw; }
+    else{
+      const wallAfterBonus=Math.max(0,(foe.wall||0)-wallBonus-eWall);
+      toWall+=Math.min(wallAfterBonus, raw);
+      toCastle+=(raw-Math.min(wallAfterBonus, raw));
+    }
+  }
+  return { raw, wallBonus, eWall, toWall, toCastle };
+}
+function afford(me,c){ return me.bricks>=(c.cost.b||0)&&me.weapons>=(c.cost.w||0)&&me.crystals>=(c.cost.c||0); }
+function costSum(c){ return (c.cost.b||0)+(c.cost.w||0)+(c.cost.c||0); }
+/* rough turns remaining for income valuation: race distance / typical castle pace */
+function estimateTurnsLeft(me, foe, turnNum){
+  const pace=7;
+  const myDist=Math.max(0,100-me.castle), foeDist=Math.max(0,100-foe.castle);
+  const raceDist=Math.min(myDist, foeDist);
+  const suddenDeath=(me.castle<=18||foe.castle<=18)?4:99;
+  return clamp(Math.ceil(raceDist/pace),3,16);
+}
+function dangerOf(me, foe){
+  /* 0 = safe, 1 = critical. Visible board only. */
+  let d=0;
+  if(me.castle<=12) d+=0.7; else if(me.castle<=20) d+=0.4; else if(me.castle<=30) d+=0.15;
+  if((me.wall||0)<=5 && me.castle<=35) d+=0.2;
+  if(foe.castle>=92) d+=0.5; else if(foe.castle>=82) d+=0.3; else if(foe.castle>=72) d+=0.12;
+  return clamp(d,0,1);
+}
+function raceUrgency(me, foe){
+  let u=0;
+  if(me.castle>=85) u+=0.8; else if(me.castle>=72) u+=0.45; else if(me.castle>=60) u+=0.2;
+  if(foe.castle>=85) u+=0.4;
+  return clamp(u,0,1);
+}
+
+/* ================= CORE SCORING =================
+ * scoreAICard(card, me, foe, ctx, profile): ctx={weatherId, turnNum, rng}
+ * Returns finite score for affordable, -INF for unaffordable.
+ */
+window.scoreAICard = function(card, me, foe, ctx, profile){
+  ctx=ctx||{}; profile=profile||window.AI_PROFILE_MAP.normal;
+  if(!card||!card.eff) return -1e9;
+  if(!afford(me,card)) return -1e9;
+  const e=card.eff;
+  const skills=profile.skills||{};
+  const W = window.WEATHER_BY_ID?ctx.weatherId:null;
+  const weatherId = ctx.weatherId||"clear";
+  const turnNum = ctx.turnNum||1;
+  let s = (profile.noise||0)*Math.random()*1.0;
+  if(profile.id==="peasant"){ /* peasants: wall-hugging timid instincts, blind to wins */
+    if(e.castle) s+=e.castle*0.25;
+    if(e.wall) s+=e.wall*0.62;
+    if(e.dmg) s+=e.dmg*0.15;
+    if(e.bricks||e.weapons||e.crystals) s+=((e.bricks||0)+(e.weapons||0)+(e.crystals||0))*0.3;
+    if(e.builders||e.soldiers||e.mages) s+=1.5;
+    if(e.archers) s+=e.archers*1.2;
+    s-=costSum(card)*0.15; /* peasants don't respect costs either */
+    return s;
+  }
+  if(profile.id==="easy"){ /* squire: simple priorities, no wall math, no victory math */
+    if(e.castle) s+=e.castle*0.85;
+    if(e.wall) s+=e.wall*0.5;
+    if(e.dmg) s+=(e.bypass?(e.dmg*1.1):(e.dmg*0.8));
+    if(e.eCastle) s+=e.eCastle*0.9;
+    if(e.eWall) s+=e.eWall*0.6;
+    if(e.bricks||e.weapons||e.crystals) s+=((e.bricks||0)+(e.weapons||0)+(e.crystals||0))*0.3;
+    if(e.builders) s+=e.builders*6;
+    if(e.soldiers) s+=e.soldiers*5.5;
+    if(e.mages) s+=e.mages*6;
+    if(e.archers) s+=e.archers*1.8;
+    if(e.build) s+=6;
+    if(e.extraTurn) s+=5;
+    if(e.gambit) s+=4;
+    if(e.selfCastle<0) s+=e.selfCastle*1.5;
+    if(e.selfWall<0) s+=e.selfWall*1.2;
+    s-=costSum(card)*0.25;
+    return s;
+  }
+
+  const hit=estimateHit(card, me, foe, skills.weather?weatherId:"clear", skills.civ?null:{blind:true});
+  const atkM=skills.civ?civModsOf(me):{};
+  const econMul=(atkM.econMul||1), wishMul=(atkM.wishMul||1), wallMul=(atkM.wallMul||1);
+  /* per-tier judgment weights (defaults = legacy Knight balance; sharper tiers
+   * race harder and respect screens less — tuned via AISim, independent knobs) */
+  const TW=profile.weights||{};
+  const W_CASTLE=(TW.castle!=null?TW.castle:0.9), W_WALL=(TW.wall!=null?TW.wall:0.55);
+  const W_DMGC=(TW.dmgCastle!=null?TW.dmgCastle:1.15), W_DMGW=(TW.dmgWall!=null?TW.dmgWall:0.5);
+  const W_PROD=(TW.prod!=null?TW.prod:1.0);
+
+  /* ---- victory routes (both!) ---- */
+  const foeCastleAfter=(foe.castle||0)-hit.toCastle-(e.eCastle||0);
+  const myCastleAfter=(me.castle||0)+Math.round((e.castle||0)*wishMul);
+  const killsFoe=(foeCastleAfter<=0);
+  const winsRace=(myCastleAfter>=100);
+  const selfDead=(myCastleAfter+(e.selfCastle||0)<=0);
+  if(killsFoe && !selfDead) s+=5000+Math.max(0,hit.toCastle)*2;
+  else if(killsFoe && selfDead){
+    /* mutual ruin (armageddon-style): prefer only if losing */
+    const losing=(me.castle<foe.castle-10);
+    s+= losing?1500:-1500;
+  }
+  if(winsRace && !killsFoe) s+=5000+(myCastleAfter-100)*2;
+  if(selfDead && !killsFoe) s-=4000;
+
+  /* ---- damage split: castle damage >> wall damage ---- */
+  if(hit.toCastle>0){
+    let v=hit.toCastle*W_DMGC;
+    if(skills.threat){
+      /* razing a low keep is worth more than chipping a tall one */
+      if(foe.castle<=25) v*=1.35;
+      else if(foe.castle<=45) v*=1.15;
+      if(foeCastleAfter<=12 && foeCastleAfter>0) v+=18; /* setup lethal */
+    }
+    s+=v;
+  }
+  if(hit.toWall>0) s+=hit.toWall*W_DMGW;
+  if((hit.wallBonus||0)>0){
+    const wv=Math.min(foe.wall||0, hit.wallBonus);
+    s+=wv*( (foe.wall||0)>14 ? 0.75 : 0.55 );
+    if(skills.threat && (foe.wall||0)>20) s+=3;
+  }
+  if(e.eWall) s+=(e.eWall)*0.8+(((foe.wall||0)<=e.eWall)?6:0);
+  if(e.eCastle){
+    let v=e.eCastle*W_DMGC;
+    if((foe.castle||0)-e.eCastle<=0) v+=5000;
+    else if(skills.threat && foe.castle<=25) v*=1.3;
+    s+=v;
+  }
+  /* weather-discipline: weakened cards already score lower via estimateHit;
+   * add a small extra nudge for smart tiers so they actively avoid dead skies */
+  if(skills.weather && (e.dmg||0)>0){
+    const m=weatherMult(weatherId,card);
+    if(m<0.85) s-= (skills.planning?6:3);
+    else if(m>1.1) s+= 4;
+  }
+
+  /* ---- self castle / wall (scales with race + danger) ---- */
+  if(e.castle){
+    const g=Math.round(e.castle*wishMul);
+    let v=g*W_CASTLE;
+    if(me.castle>70) v*=1.5;
+    if(skills.threat){
+      const urg=raceUrgency(me,foe), dg=dangerOf(me,foe);
+      v+=g*urg*1.2;
+      if(me.castle<=20) v*=0.85; /* when about to die, wall/heal > greedy castle */
+      if(dg>0.5 && g>0) v+=4;
+    }
+    s+=v;
+  }
+  if(e.wall){
+    const g=Math.round(e.wall*wallMul);
+    let v=g*W_WALL;
+    if((me.wall||0)<8) v+=4;
+    if(skills.threat){
+      const dg=dangerOf(me,foe);
+      v+=g*dg*1.1;
+      if(me.castle<=22) v+=g*0.4;
+    }
+    s+=v;
+  }
+
+  /* ---- economy: diminishing stockpiles + stage-scaled producers ---- */
+  const resVal=(stock)=> stock>24?0.12 : stock>15?0.22 : 0.35;
+  if(e.bricks) s+=e.bricks*(skills.income?resVal(me.bricks):0.35)*(e.bricks>0?econMul:1);
+  if(e.weapons) s+=e.weapons*(skills.income?resVal(me.weapons):0.35)*(e.weapons>0?econMul:1);
+  if(e.crystals) s+=e.crystals*(skills.income?resVal(me.crystals):0.4)*(e.crystals>0?econMul:1);
+  const remTurns=estimateTurnsLeft(me,foe,turnNum);
+  const prodScale = skills.income
+    ? (remTurns>=10?1.0 : remTurns>=6?0.65 : remTurns>=4?0.4 : 0.22)
+    : 1.0;
+  /* early producers compound; late producers are dead draws */
+  if(e.builders) s+=e.builders*8*prodScale*W_PROD+(turnNum<6?2:0);
+  if(e.soldiers) s+=e.soldiers*7.5*prodScale*W_PROD+(turnNum<6?2:0);
+  if(e.mages) s+=e.mages*8.5*prodScale*W_PROD+(turnNum<6?2:0);
+  if(skills.income && (e.builders||e.soldiers||e.mages)){
+    /* resource planning: producers that unlock an unaffordable hand next turn */
+    if(plansToUnlock(me,e)) s+=3;
+  }
+
+  /* ---- archers: screen value vs troop threat, cap-aware ---- */
+  const myArc=(me.archers||0);
+  if(e.archers){
+    let per=2.2;
+    if(myArc>=10) per=0.4; else if(myArc>=7) per=1.0;
+    if(skills.archers){
+      const foeMil=(foe.soldiers||2);
+      if(foeMil>=5) per+=0.6;
+      if((foe.castle||0)<=30) per+=0.3;
+    }
+    s+=e.archers*per;
+  }
+  if((e.eArchers||0)>0 && (foe.archers||0)>0){
+    const k=Math.min(foe.archers,e.eArchers);
+    let v=k*2.0;
+    if(skills.archers && hasTroopsInHand(me)) v+=k*0.8; /* clearing screens for our charge */
+    s+=v;
+  }
+  if((e.ranged||0)>0 && (foe.archers||0)>0){
+    const k=Math.min(foe.archers,e.ranged);
+    s+=k*(skills.archers?1.7:1.6);
+  }
+  if(skills.archers && e.troops && (foe.archers||0)>2){
+    /* charging into a screened wall is bad — expected interception is already
+     * baked into hit.raw; add only a small screen-respect term (no double tax) */
+    const slice=archerSliceOf(foe);
+    const expCut=Math.min(1,(foe.archers*slice*1.2)/Math.max(1,e.troops));
+    s-=hit.raw*expCut*0.4+(foe.archers||0)*0.15;
+  } else if(e.troops && (foe.archers||0)>2){
+    s-=(foe.archers||0)*0.35;
+  }
+
+  /* ---- settlements: payout over remaining turns, not flat numbers ---- */
+  if(e.build && window.BUILD_MAP){
+    const has=(me.sett||[]).find(b=>b.type===e.build&&!b.rubble);
+    const live=(me.sett||[]).filter(b=>!b.rubble).length;
+    const y=window.BUILD_MAP[e.build];
+    if(!skills.settle){
+      if(!has) s+=10; else if(has.lvl<3) s+=7; else s-=2;
+    } else {
+      if(has && has.lvl>=3) s-=4;
+      else{
+        const lvlTarget=has?has.lvl+1:1;
+        const perTurn=payoutPerTurn(e.build, me.civ);
+        const ev=perTurn*clamp(remTurns-1,1,12);
+        let v=4+ev*0.45;
+        if(!has && live>=6) v=2; /* full: must upgrade, founding fails */
+        if(has) v=Math.max(3, v*0.8);
+        if(remTurns<=4 && perTurn<=3) v*=0.5; /* too late for slow econ */
+        if(y && y.kind==="def" && dangerOf(me,foe)>0.4) v+=5;
+        if(y && y.kind==="magic" && raceUrgency(me,foe)>0.4) v+=3;
+        s+=v;
+      }
+    }
+  }
+  if(e.repair){
+    const hurt=(me.sett||[]).filter(b=>!b.rubble&&b.hp<b.maxhp).length;
+    s+=hurt*(skills.settle?4.5:4);
+  }
+  if(e.eBuildDmg){
+    const live=(foe.sett||[]).filter(b=>!b.rubble);
+    if(skills.settle){
+      let v=0;
+      for(const b of live.slice(0,3)) v+=2+Math.min(6, payoutPerTurn(b.type, foe.civ)*0.8);
+      v+= (e.eBuildDmg||0)*0.5;
+      s+=Math.min(22, v);
+    } else {
+      const n=live.length;
+      s+=Math.min(n,3)*5+(e.eBuildDmg||0)*0.5;
+    }
+  }
+
+  /* ---- denial / steal (capped by what foe actually holds) ---- */
+  if(e.eBricks||e.eWeapons||e.eCrystals){
+    const stealable=Math.min(foe.bricks||0,e.eBricks||0)+Math.min(foe.weapons||0,e.eWeapons||0)+Math.min(foe.crystals||0,e.eCrystals||0);
+    const tot=(e.eBricks||0)+(e.eWeapons||0)+(e.eCrystals||0);
+    const effV=(stealable+tot*0.3)/2;
+    s+=effV*(e.steal?0.7:0.35);
+    if(skills.threat && e.steal && foe.castle>=70) s+=2;
+  }
+  if(e.eBuilders) s+=e.eBuilders*(skills.threat&&foe.builders>=4?10:9);
+  if(e.eSoldiers) s+=e.eSoldiers*(skills.threat&&foe.soldiers>=4?9.5:8.5);
+  if(e.eMages) s+=e.eMages*(skills.threat&&foe.mages>=4?10:9);
+  if(e.gambit){
+    /* EV: 0.4*14 bricks + 0.3*14 weap + 0.2*12 crys + 0.1*9 castle, weighted */
+    s+= skills.income?5.5:5;
+  }
+  if(e.extraTurn){
+    /* extra turn ≈ best follow-up; lookahead tiers compute it exactly later */
+    s+= skills.planning?9:7;
+    if(raceUrgency(me,foe)>0.5) s+=4;
+  }
+  /* self-harm already handled via victory check; residual small penalty */
+  if(e.selfCastle<0 && !killsFoe) s+=e.selfCastle*1.2;
+  if(e.selfWall<0) s+=e.selfWall*1.0;
+
+  /* ---- imminent-threat override: live another turn first ---- */
+  if(skills.threat){
+    const dg=dangerOf(me,foe);
+    if(dg>0.45){
+      const savesCastle=(e.castle||0)>0, savesWall=(e.wall||0)>=10, heals=(e.repair||0)>0;
+      if(savesCastle||savesWall||heals) s+=6*dg;
+      /* don't start slow econ when about to die */
+      if((e.builders||e.soldiers||e.mages) && !(e.castle||e.wall)) s-=4*dg;
+      if(e.build && remTurns<=5) s-=3;
+    }
+    /* foe about to win the race: prioritize anything that ends it now */
+    if(foe.castle>=85 && (hit.toCastle+(e.eCastle||0))>0) s+=(hit.toCastle+(e.eCastle||0))*0.35;
+  }
+
+  /* cost discipline: cheap plays that do the same work win ties */
+  s-=costSum(card)*(skills.planning?0.3:0.25);
+  /* late-game dead draws: producers / slow econ rot in hand */
+  if(remTurns<=4 && (e.builders||e.soldiers||e.mages) && !(e.castle||e.wall||e.dmg)) s-=4;
+  return s;
+};
+function payoutPerTurn(type, civId){
+  /* rough resource-equivalent per turn of a building level (for EV math) */
+  switch(type){
+    case "farm": return 2+(civId==="wood"?1:0);
+    case "market": return 3+(civId==="sand"?1:0);
+    case "barracks": return 2+(civId==="undead"?1:0);
+    case "spire": return 2+(civId==="frost"?1:0);
+    case "watch": return 2.2+(civId==="iron"?0.6:0);
+    case "temple": return 2.6;
+    case "archery": return 1.2;
+    case "foundry": return 1.6+(civId==="ember"?0.6:0);
+    default: return 2;
+  }
+}
+function hasTroopsInHand(me){
+  try{
+    for(const id of (me.hand||[])){
+      const c=window.CARD_MAP[id];
+      if(c&&c.eff&&c.eff.troops) return true;
+    }
+  }catch(e){}
+  return false;
+}
+function plansToUnlock(me, prodGain){
+  /* would +producers let an unaffordable hand card become affordable next turn? */
+  try{
+    const nb=(me.builders||0)+(prodGain.builders||0), ns=(me.soldiers||0)+(prodGain.soldiers||0), nm=(me.mages||0)+(prodGain.mages||0);
+    for(const id of (me.hand||[])){
+      const c=window.CARD_MAP[id]; if(!c) continue;
+      const needB=(c.cost.b||0), needW=(c.cost.w||0), needC=(c.cost.c||0);
+      const curOk=me.bricks>=needB&&me.weapons>=needW&&me.crystals>=needC;
+      if(curOk) continue;
+      if(me.bricks+nb>=needB&&me.weapons+ns>=needW&&me.crystals+nm>=needC) return true;
+    }
+  }catch(e){}
+  return false;
+}
+
+/* ---- deterministic lookahead simulator (expected values only) ----
+ * Models ONLY visible information: own hand/board + foe's visible board.
+ * Never touches foe.hand, never draws from the deck. The one generic
+ * assumption is FOE_PACE (average castle progress per round, measured from
+ * sims) standing in for the unknown foe move — documented, tunable, and the
+ * same for every candidate so it cannot leak hidden info. */
+var FOE_PACE=4;
+function simStateAfter(me, foe, card, weatherId, turnNum){
+  const cloneSett=s=>(s||[]).map(b=>({type:b.type,lvl:b.lvl,hp:b.hp,maxhp:b.maxhp,rubble:!!b.rubble,rubbleT:b.rubbleT||0,buildT:0,hitT:0}));
+  const nm={ bricks:me.bricks-(card.cost.b||0), weapons:me.weapons-(card.cost.w||0), crystals:me.crystals-(card.cost.c||0),
+    castle:me.castle, wall:me.wall, builders:me.builders, soldiers:me.soldiers, mages:me.mages,
+    archers:(me.archers||0), civ:me.civ, sett:cloneSett(me.sett), hand:me.hand, tick:me.tick||0 };
+  const nf={ castle:foe.castle, wall:foe.wall, bricks:foe.bricks, weapons:foe.weapons, crystals:foe.crystals,
+    builders:foe.builders, soldiers:foe.soldiers, mages:foe.mages, archers:(foe.archers||0), civ:foe.civ, sett:cloneSett(foe.sett), tick:foe.tick||0 };
+  const e=card.eff||{};
+  const atkM=civModsOf(me), econMul=(atkM.econMul||1);
+  /* gambit expected value (same odds as the live engine) */
+  if(e.gambit){ nm.bricks+=Math.round(0.4*14*econMul); nm.weapons+=Math.round(0.3*14*econMul); nm.crystals+=Math.round(0.2*12*econMul); nm.castle+=Math.round(0.1*9); }
+  if(e.bricks) nm.bricks+=Math.round(e.bricks*econMul);
+  if(e.weapons) nm.weapons+=Math.round(e.weapons*econMul);
+  if(e.crystals) nm.crystals+=Math.round(e.crystals*econMul);
+  if(e.builders) nm.builders+=e.builders;
+  if(e.soldiers) nm.soldiers+=e.soldiers;
+  if(e.mages) nm.mages+=e.mages;
+  if(e.archers) nm.archers=Math.min(12,nm.archers+e.archers);
+  if(e.castle) nm.castle+=Math.round(e.castle*((atkM.wishMul)||1));
+  if(e.wall) nm.wall=Math.min(60,nm.wall+Math.round(e.wall*((atkM.wallMul)||1)));
+  /* settlement works on the CLONES — the real board is never touched */
+  try{
+    if(e.build&&window.buildOrUpgrade) window.buildOrUpgrade(nm,e.build);
+    if(e.repair&&nm.sett){ for(const b of nm.sett){ if(!b.rubble&&b.hp<b.maxhp) b.hp=Math.min(b.maxhp,b.hp+e.repair); } }
+    if(e.eBuildDmg&&nf.sett){
+      const kinds=["econ","mil","def","magic"];
+      let bi=-1,bv=-1;
+      for(let i=0;i<nf.sett.length;i++){ const b=nf.sett[i];
+        if(b.rubble||kinds.indexOf((window.BUILD_MAP[b.type]||{}).kind)<0) continue;
+        const v=payoutPerTurn(b.type,nf.civ)*b.lvl+(b.hp/b.maxhp);
+        if(v>bv){bv=v;bi=i;} }
+      if(bi>=0){ const b=nf.sett[bi]; b.hp-=e.eBuildDmg; if(b.hp<=0){b.rubble=true;b.rubbleT=0;} }
+    }
+  }catch(err){}
+  if(e.selfCastle) nm.castle+=e.selfCastle;
+  if(e.selfWall) nm.wall=clamp(nm.wall+e.selfWall,0,60);
+  /* denial + steals (steals credit what the foe visibly holds) */
+  if(e.eBricks){ const v=Math.min(nf.bricks,e.eBricks); nf.bricks-=v; if(e.steal) nm.bricks+=v; }
+  if(e.eWeapons){ const v=Math.min(nf.weapons,e.eWeapons); nf.weapons-=v; if(e.steal) nm.weapons+=v; }
+  if(e.eCrystals){ const v=Math.min(nf.crystals,e.eCrystals); nf.crystals-=v; if(e.steal) nm.crystals+=v; }
+  if(e.eBuilders) nf.builders=clamp(nf.builders-e.eBuilders,1,30);
+  if(e.eSoldiers) nf.soldiers=clamp(nf.soldiers-e.eSoldiers,1,30);
+  if(e.eMages) nf.mages=clamp(nf.mages-e.eMages,1,30);
+  if(e.ranged&&nf.archers>0) nf.archers-=Math.min(nf.archers,e.ranged);
+  if(e.eArchers&&nf.archers>0) nf.archers-=Math.min(nf.archers,e.eArchers);
+  const hit=estimateHit(card, me, foe, weatherId);
+  nf.wall=Math.max(0,Math.max(0,nf.wall-(hit.wallBonus||0)-(e.eWall||0))-hit.toWall);
+  nf.castle-=hit.toCastle+(e.eCastle||0);
+  nm.bricks=clamp(nm.bricks,0,99); nm.weapons=clamp(nm.weapons,0,99); nm.crystals=clamp(nm.crystals,0,99);
+  /* full income ticks (producers + settlements + weather + civ tricks — all visible-rule based) */
+  try{
+    simIncome(nm,weatherId,(turnNum||1)+1);
+    simIncome(nf,weatherId,(turnNum||1)+1);
+  }catch(err){
+    nm.bricks=clamp(nm.bricks+nm.builders,0,99); nm.weapons=clamp(nm.weapons+nm.soldiers,0,99); nm.crystals=clamp(nm.crystals+nm.mages,0,99);
+    nf.bricks=clamp(nf.bricks+nf.builders,0,99); nf.weapons=clamp(nf.weapons+nf.soldiers,0,99); nf.crystals=clamp(nf.crystals+nf.mages,0,99);
+  }
+  /* generic foe race pace standing in for the unknown foe move (same for every candidate) */
+  nf.castle+=FOE_PACE;
+  return {nm,nf};
+}
+
+/* ================= MOVE CHOICE ================= */
+window.aiChooseMove = function(me, foe, ctx, profile){
+  profile=profile||window.AI_PROFILE_MAP.normal;
+  ctx=ctx||{};
+  const hand=me.hand||[];
+  const scored=[];
+  for(let i=0;i<hand.length;i++){
+    const card=window.CARD_MAP[hand[i]];
+    if(!card) continue;
+    const s=window.scoreAICard(card, me, foe, ctx, profile);
+    scored.push({i, card, s});
+  }
+  const aff=scored.filter(o=>o.s>-1e8);
+  const winFind=(profile.winFindRate==null?1:profile.winFindRate);
+  /* immediate-win radar: legal wins are never hidden behind noise (except rare peasant fumbling) */
+  const wins=aff.filter(o=>{
+    const hit=estimateHit(o.card, me, foe, profile.skills&&profile.skills.weather?ctx.weatherId:"clear");
+    const killW=(foe.castle-hit.toCastle-(o.card.eff.eCastle||0)<=0);
+    const raceW=(me.castle+Math.round((o.card.eff.castle||0)*((civModsOf(me).wishMul)||1))>=100);
+    return killW||raceW;
+  });
+  if(wins.length && Math.random()<winFind){
+    wins.sort((a,b)=>b.s-a.s);
+    return {action:"play", index:wins[0].i, card:wins[0].card, scores:scored};
+  }
+  if(!aff.length) return {action:"discard", index:window.aiChooseDiscard(me,foe,ctx,profile), scores:scored};
+
+  /* bounded lookahead for marshal/overlord: immediate + discounted best follow-up */
+  if(profile.lookahead>0 && aff.length){
+    /* Bounded lookahead as a disciplined tie-break: the greedy order stands
+     * unless candidates are close (within FOCUS points) — then the planned
+     * line (immediate + discounted follow-up) decides among the contenders.
+     * This keeps tempo (no slow setup can outrank a clearly better play)
+     * while rewarding resource planning, unlocks and discard equity. */
+    aff.sort((a,b)=>b.s-a.s);
+    const FOCUS=4;
+    const contenders=aff.filter(o=>o.s>=aff[0].s-FOCUS);
+    const weatherId=(profile.skills&&profile.skills.weather)?ctx.weatherId:"clear";
+    const turnNum=ctx.turnNum||1;
+    for(const o of contenders){
+      let fut=0;
+      const st=simStateAfter(me,foe,o.card,weatherId,turnNum);
+      /* remaining hand after playing o (no knowledge of the true draw:
+       * substitute a generic expected-draw floor, never the actual deck) */
+      const rest=[];
+      for(let j=0;j<hand.length;j++){ if(j===o.i) continue; const c2=window.CARD_MAP[hand[j]]; if(c2) rest.push(c2); }
+      let best1=-1e9;
+      const probe1={...st.nm, hand:me.hand};
+      for(const c2 of rest){
+        const s2=window.scoreAICard(c2, probe1, st.nf, {...ctx, turnNum:turnNum+1}, profile);
+        if(s2>best1) best1=s2;
+      }
+      /* expected-draw floor: average-ish card is worth a few points, never a peek */
+      best1=Math.max(best1, 4);
+      fut+= (profile.gamma||0.5)*best1;
+      if(profile.lookahead>=2){
+        /* second step: one more full round (foe pace + own income) over the same rest pool */
+        const st2nm={...probe1}; let st2nf={...st.nf};
+        try{ simIncome(st2nm,weatherId,turnNum+2); simIncome(st2nf,weatherId,turnNum+2); }catch(err){}
+        st2nf.castle+=FOE_PACE;
+        const probe2={...st2nm, hand:me.hand};
+        let best2=-1e9;
+        for(const c2 of rest){
+          const s3=window.scoreAICard(c2, probe2, st2nf, {...ctx, turnNum:turnNum+2}, profile);
+          if(s3>best2) best2=s3;
+        }
+        best2=Math.max(best2, 3);
+        fut+= (profile.gamma||0.5)*0.45*best2;
+      }
+      /* extra turns chain: playing timestop-like cards re-uses the same turn */
+      if(o.card.eff&&o.card.eff.extraTurn) fut+=6;
+      o.fut=fut; o.total=o.s+fut;
+    }
+    /* only the close contenders may be reordered by the plan; the rest hold rank */
+    contenders.sort((a,b)=>b.total-a.total);
+    const order=new Map(contenders.map((o,r)=>[o.i,r]));
+    aff.sort((a,b)=>{
+      const ac=order.has(a.i), bc=order.has(b.i);
+      if(ac&&bc) return order.get(a.i)-order.get(b.i);
+      return b.s-a.s;
+    });
+    /* stitch: contenders (plan-ordered) stay ahead of the field only if they
+     * were already within FOCUS — guaranteed by construction above. */
+  } else {
+    aff.sort((a,b)=>b.s-a.s);
+  }
+
+  /* difficulty-gated wobble: peasants/squires fumble, knights flirt, masters don't */
+  if(profile.randomRate && Math.random()<profile.randomRate){
+    const r=aff[Math.floor(Math.random()*aff.length)];
+    return {action:"play", index:r.i, card:r.card, scores:scored};
+  }
+  if(profile.secondBestRate && aff.length>1 && Math.random()<profile.secondBestRate){
+    return {action:"play", index:aff[1].i, card:aff[1].card, scores:scored};
+  }
+  return {action:"play", index:aff[0].i, card:aff[0].card, scores:scored};
+};
+
+/* ================= DISCARD CHOICE =================
+ * Skill 0: often wrong (random / priciest). 1: priciest unaffordable.
+ * 2: knight-like (priciest, tie-broken by value). 3+: veteran/warlord —
+ *          discard the lowest-future-value card (duplicates, late producers,
+ *          dead situational). 4/5: marshal/overlord add draw-equity + synergy.
+ */
+window.aiChooseDiscard = function(me, foe, ctx, profile){
+  profile=profile||window.AI_PROFILE_MAP.normal;
+  const hand=me.hand||[];
+  if(!hand.length) return 0;
+  const lvl=(profile.discardSkill==null?2:profile.discardSkill);
+  if(lvl<=0){
+    if(Math.random()<0.35) return Math.floor(Math.random()*hand.length);
+    let bi=0,bt=-1;
+    hand.forEach((id,i)=>{ const t=costSum(window.CARD_MAP[id]||{cost:{}}); if(t>bt){bt=t;bi=i;} });
+    return bi;
+  }
+  if(lvl===1){
+    let bi=0,bt=-1;
+    hand.forEach((id,i)=>{ const c=window.CARD_MAP[id]; const unaff=!afford(me,c); const t=costSum(c); const v=t+(unaff?50:0); if(v>bt){bt=v;bi=i;} });
+    return bi;
+  }
+  /* score-as-if-played + keep adjustments; discard the minimum */
+  let bestIdx=0, bestVal=Infinity;
+  const remTurns=estimateTurnsLeft(me,foe,(ctx&&ctx.turnNum)||1);
+  for(let i=0;i<hand.length;i++){
+    const c=window.CARD_MAP[hand[i]];
+    if(!c) continue;
+    let v=window.scoreAICard(c, me, foe, ctx, profile);
+    if(v<=-1e8){
+      /* unplayable now: how far + will it ever matter? */
+      const gap=Math.max(0,(c.cost.b||0)-me.bricks)+Math.max(0,(c.cost.w||0)-me.weapons)+Math.max(0,(c.cost.c||0)-me.crystals);
+      v= -30 - gap*2 + (remTurns>8?6:0);
+      if(lvl>=4){
+        /* marshal+: holding a future bomb while digging is sometimes right */
+        const bomb=(c.eff&&(c.eff.castle>=20||c.eff.dmg>=20))?8:0;
+        v+=bomb;
+      }
+    } else if(lvl>=3){
+      /* duplicates & dead-situational penalties */
+      if(c.eff&&c.eff.build){
+        const has=(me.sett||[]).find(b=>b.type===c.eff.build&&!b.rubble);
+        const live=(me.sett||[]).filter(b=>!b.rubble).length;
+        if(has&&has.lvl>=3) v-=12;
+        else if(!has&&live>=6) v-=6;
+      }
+      if(remTurns<=4 && (c.eff.builders||c.eff.soldiers||c.eff.mages) && !(c.eff.castle||c.eff.wall||c.eff.dmg)) v-=8;
+      if(lvl>=5 && c.eff&&(c.eff.eBricks||c.eff.eWeapons||c.eff.eCrystals)&&!c.eff.steal){
+        const poor=(foe.bricks<5&&foe.weapons<5&&foe.crystals<5);
+        if(poor) v-=6;
+      }
+    }
+    /* tiny deterministic jitter breaks ties without hiding skill gaps */
+    v+=Math.random()*(lvl>=4?0.4:0.8);
+    if(v<bestVal){ bestVal=v; bestIdx=i; }
+  }
+  return bestIdx;
+};
+
+/* ================= REPEATABLE SIMULATIONS =================
+ * Headless, seeded, DOM-free balance lab. Same scoring, simplified but
+ * faithful engine (income, wall-first, bypass, weather mults, civ mods,
+ * archer interception as EXPECTED value, settlement yields). No animations.
+ * Use from console or page_eval:
+ *   await window.AISim.duel("normal","hard",{games:200,seed:7})
+ *   await window.AISim.ladder({games:200,seed:7}) // every tier vs Knight + length/afford stats
+ */
+function mulberry(seed){
+  let a=(seed==null?1:seed)>>>0;
+  return function(){ a|=0; a=(a+0x6D2B79F5)|0; let t=Math.imul(a^(a>>>15),1|a); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; };
+}
+function simDraw(civId, rng){
+  const pool=window.CARDS.filter(c=>!c.civ||c.civ===civId);
+  let total=0; const ws=pool.map(c=>{ const w=c.rarity==="common"?100:c.rarity==="rare"?42:c.rarity==="epic"?16:6; total+=w; return w; });
+  let r=rng()*total;
+  for(let i=0;i<pool.length;i++){ r-=ws[i]; if(r<=0) return pool[i].id; }
+  return pool[pool.length-1].id;
+}
+function simIncome(p, weatherId, turnNum){
+  p.bricks=clamp(p.bricks+p.builders,0,99); p.weapons=clamp(p.weapons+p.soldiers,0,99); p.crystals=clamp(p.crystals+p.mages,0,99);
+  try{
+    if(window.buildingYields&&p.sett&&p.sett.length){
+      const y=window.buildingYields(p);
+      if(y.bricks)p.bricks=clamp(p.bricks+y.bricks,0,99);
+      if(y.weapons)p.weapons=clamp(p.weapons+y.weapons,0,99);
+      if(y.crystals)p.crystals=clamp(p.crystals+y.crystals,0,99);
+      if(y.wall)p.wall=clamp(p.wall+y.wall,0,60);
+      if(y.castle)p.castle+=y.castle;
+      if(y.archers&&(turnNum%2===0)) p.archers=clamp((p.archers||0)+y.archers,0,12);
+    }
+    if(window.weatherIncomeBonus){
+      const wb=window.weatherIncomeBonus(weatherId,p.sett||p);
+      if(wb.bricks)p.bricks=clamp(p.bricks+wb.bricks,0,99);
+      if(wb.crystals)p.crystals=clamp(p.crystals+wb.crystals,0,99);
+    }
+  }catch(e){}
+  p.tick=(p.tick||0)+1;
+  if(p.civ==="iron"&&p.wall<60) p.wall=Math.min(60,p.wall+2);
+  else if(p.civ==="wood"){ if(p.tick%3===0&&p.archers<12) p.archers++; }
+  else if(p.civ==="undead"){ if(p.tick%3===0) p.soldiers++; }
+  else if(p.civ==="frost"){ p.crystals=clamp(p.crystals+1,0,99); }
+  else if(p.civ==="ember"){ p.weapons=clamp(p.weapons+1,0,99); }
+  else if(p.civ==="sand"){ if(p.tick%3===0){ p.bricks=clamp(p.bricks+1,0,99); p.weapons=clamp(p.weapons+1,0,99); p.crystals=clamp(p.crystals+1,0,99);} }
+  else if(p.civ==="rose"){ if(p.tick%2===0) p.castle+=1; }
+}
+function simApply(card, me, foe, weatherId, rng){
+  const e=card.eff||{}; const atkM=civModsOf(me);
+  if(e.gambit){ const r=rng(); if(r<0.4)me.bricks=clamp(me.bricks+Math.round(14*(atkM.econMul||1)),0,99);
+    else if(r<0.7)me.weapons=clamp(me.weapons+Math.round(14*(atkM.econMul||1)),0,99);
+    else if(r<0.9)me.crystals=clamp(me.crystals+Math.round(12*(atkM.econMul||1)),0,99);
+    else me.castle+=9; }
+  if(e.bricks)me.bricks=clamp(me.bricks+Math.round(e.bricks*(atkM.econMul||1)),0,99);
+  if(e.weapons)me.weapons=clamp(me.weapons+Math.round(e.weapons*(atkM.econMul||1)),0,99);
+  if(e.crystals)me.crystals=clamp(me.crystals+Math.round(e.crystals*(atkM.econMul||1)),0,99);
+  if(e.builders)me.builders=clamp(me.builders+e.builders,1,30);
+  if(e.soldiers)me.soldiers=clamp(me.soldiers+e.soldiers,1,30);
+  if(e.mages)me.mages=clamp(me.mages+e.mages,1,30);
+  if(e.archers)me.archers=clamp((me.archers||0)+e.archers,0,12);
+  if(e.castle)me.castle+=Math.round(e.castle*(atkM.wishMul||1));
+  if(e.wall)me.wall=clamp(me.wall+Math.round(e.wall*(atkM.wallMul||1)),0,60);
+  try{
+    if(e.build&&window.buildOrUpgrade) window.buildOrUpgrade(me,e.build);
+    if(e.repair&&me.sett){ for(const b of me.sett){ if(!b.rubble&&b.hp<b.maxhp) b.hp=Math.min(b.maxhp,b.hp+e.repair); } }
+    if(e.eBuildDmg&&window.damageBuildings) window.damageBuildings(foe,["econ","mil","def","magic"],e.eBuildDmg);
+  }catch(err){}
+  if(e.selfCastle)me.castle+=e.selfCastle;
+  if(e.selfWall)me.wall=clamp(me.wall+e.selfWall,0,60);
+  const steal=!!e.steal;
+  if(e.eBricks){const v=Math.min(foe.bricks,e.eBricks);foe.bricks-=v;if(steal)me.bricks=clamp(me.bricks+v,0,99);}
+  if(e.eWeapons){const v=Math.min(foe.weapons,e.eWeapons);foe.weapons-=v;if(steal)me.weapons=clamp(me.weapons+v,0,99);}
+  if(e.eCrystals){const v=Math.min(foe.crystals,e.eCrystals);foe.crystals-=v;if(steal)me.crystals=clamp(me.crystals+v,0,99);}
+  if(e.eBuilders)foe.builders=clamp(foe.builders-e.eBuilders,1,30);
+  if(e.eSoldiers)foe.soldiers=clamp(foe.soldiers-e.eSoldiers,1,30);
+  if(e.eMages)foe.mages=clamp(foe.mages-e.eMages,1,30);
+  foe.archers=foe.archers||0;
+  if(e.ranged&&foe.archers>0)foe.archers-=Math.min(foe.archers,e.ranged);
+  if(e.eArchers&&foe.archers>0)foe.archers-=Math.min(foe.archers,e.eArchers);
+  let dmg=e.dmg||0;
+  if(dmg>0){
+    if(e.troops)dmg=Math.round(dmg*(atkM.troopMul||1));
+    const siegeKind=card.cat==="siege";
+    if(siegeKind){dmg=Math.round(dmg*(atkM.siegeMul||1)); try{const aura=window.buildingYields(me).siegeAura;if(aura)dmg+=aura;}catch(err){}}
+    if(card.fx==="frost"||card.fx==="ice")dmg=Math.round(dmg*(atkM.frostMul||1));
+    try{if(window.weatherDamageMult){dmg=Math.max(0,Math.round(dmg*window.weatherDamageMult(weatherId,card).mult));}}catch(err){}
+    if(e.troops&&foe.archers>0){
+      const slice=archerSliceOf(foe); let slain=0;
+      for(let i=0;i<foe.archers&&slain<e.troops;i++) if(rng()<slice)slain++;
+      if(slain>0)dmg=Math.max(0,dmg-Math.round(slain*(dmg/e.troops)));
+    }
+    if(e.wallBonus){foe.wall=Math.max(0,foe.wall-Math.min(foe.wall,e.wallBonus));}
+    if(e.bypass){foe.castle-=dmg;}
+    else if(foe.wall>=dmg){foe.wall-=dmg;}
+    else{const ov=dmg-foe.wall;foe.wall=0;foe.castle-=ov;}
+  }
+  if(e.eWall)foe.wall=clamp(foe.wall-e.eWall,0,60);
+  if(e.eCastle)foe.castle-=e.eCastle;
+}
+function simGame(profileIdA, profileIdB, opts){
+  opts=opts||{};
+  const rng=mulberry(opts.seed||1);
+  const realRandom=Math.random;
+  Math.random=rng;
+  let weather="clear", wxLeft=2, turnNum=1, moves=0, affordPlays=0, affordChances=0;
+  let civA=opts.civA||"iron", civB=opts.civB||"undead";
+  const simEnv=opts.env||"emerald";
+  const rollWx=(id)=>{ try{ return window.rollWeatherTurns?window.rollWeatherTurns(id):2; }catch(e){ return 2; } };
+  const nextWx=(cur)=>{ try{ return window.pickNextWeather?window.pickNextWeather(cur,simEnv):"clear"; }catch(e){ return "clear"; } };
+  wxLeft=rollWx("clear");
+  try{
+    const mk=(civ)=>({civ,castle:30,wall:10,bricks:10,weapons:5,crystals:5,builders:2,soldiers:2,mages:2,archers:0,hand:[],sett:[],tick:0});
+    const pA=mk(civA), pB=mk(civB);
+    const profA=window.getAIProfile(profileIdA), profB=window.getAIProfile(profileIdB);
+    const applyStart=(p)=>{try{const c=window.getCiv(p.civ),s=c.start||{};if(s.wall)p.wall+=s.wall;if(s.bricks)p.bricks+=s.bricks;if(s.weapons)p.weapons+=s.weapons;if(s.crystals)p.crystals+=s.crystals;if(s.castle)p.castle+=s.castle;if(s.soldiers)p.soldiers+=s.soldiers;if(s.mages)p.mages+=s.mages;if(s.archers)p.archers=(p.archers||0)+s.archers;}catch(e){}};
+    applyStart(pA);applyStart(pB);
+    for(let i=0;i<6;i++){pA.hand.push(simDraw(civA,rng));pB.hand.push(simDraw(civB,rng));}
+    const players=[{p:pA,prof:profA},{p:pB,prof:profB}];
+    simIncome(pA,weather,turnNum);
+    let winner=-1,how="";
+    const maxTurns=160;
+    for(let t=0;t<maxTurns;t++){
+      /* alternate starting 0 */
+      const sIdx=t%2;
+      if(t===0){/* pA already income'd */}
+      else if(sIdx===0){turnNum++; wxLeft--; if(wxLeft<=0){weather=nextWx(weather);wxLeft=rollWx(weather);} simIncome(players[0].p,weather,turnNum);}
+      else simIncome(players[1].p,weather,turnNum);
+      const cur=players[sIdx], foeP=players[1-sIdx].p;
+      const ctx={weatherId:weather,turnNum};
+      const mv=window.aiChooseMove(cur.p,foeP,ctx,cur.prof);
+      moves++;
+      const anyAff=cur.p.hand.some(id=>{const c=window.CARD_MAP[id];return c&&cur.p.bricks>=(c.cost.b||0)&&cur.p.weapons>=(c.cost.w||0)&&cur.p.crystals>=(c.cost.c||0);});
+      if(anyAff) affordChances++;
+      if(mv.action==="play"){
+        const card=window.CARD_MAP[cur.p.hand[mv.index]];
+        if(!card){ winner=1-sIdx; how="missing card"; break; }
+        if(cur.p.bricks<(card.cost.b||0)||cur.p.weapons<(card.cost.w||0)||cur.p.crystals<(card.cost.c||0)){ winner=1-sIdx; how="ILLEGAL play by "+sIdx; break; }
+        affordPlays++;
+        cur.p.bricks-=card.cost.b||0;cur.p.weapons-=card.cost.w||0;cur.p.crystals-=card.cost.c||0;
+        cur.p.hand.splice(mv.index,1);cur.p.hand.push(simDraw(cur.p.civ,rng));
+        const extra=!!(card.eff&&card.eff.extraTurn);
+        simApply(card,cur.p,foeP,weather,rng);
+        if(foeP.castle<=0&&cur.p.castle<=0){winner=-2;how="mutual";break;}
+        if(foeP.castle<=0){winner=sIdx;how="raze";break;}
+        if(cur.p.castle>=100){winner=sIdx;how="build";break;}
+        if(foeP.castle>=100){winner=1-sIdx;how="foe build";break;}
+        if(extra){ /* immediate extra turn for same side */
+          const ctx2={weatherId:weather,turnNum};
+          const anyAff2=cur.p.hand.some(id=>{const c=window.CARD_MAP[id];return c&&cur.p.bricks>=(c.cost.b||0)&&cur.p.weapons>=(c.cost.w||0)&&cur.p.crystals>=(c.cost.c||0);});
+          if(anyAff2) affordChances++;
+          const mv2=window.aiChooseMove(cur.p,foeP,ctx2,cur.prof);
+          moves++;
+          if(mv2.action==="play"){
+            const c2=window.CARD_MAP[cur.p.hand[mv2.index]];
+            if(c2&&cur.p.bricks>=(c2.cost.b||0)&&cur.p.weapons>=(c2.cost.w||0)&&cur.p.crystals>=(c2.cost.c||0)){
+              affordPlays++;
+              cur.p.bricks-=c2.cost.b||0;cur.p.weapons-=c2.cost.w||0;cur.p.crystals-=c2.cost.c||0;
+              cur.p.hand.splice(mv2.index,1);cur.p.hand.push(simDraw(cur.p.civ,rng));
+              simApply(c2,cur.p,foeP,weather,rng);
+              if(foeP.castle<=0&&cur.p.castle<=0){winner=-2;how="mutual";break;}
+              if(foeP.castle<=0){winner=sIdx;how="raze(x)";break;}
+              if(cur.p.castle>=100){winner=sIdx;how="build(x)";break;}
+            }
+          } else {
+            const di=mv2.index; cur.p.hand.splice(di,1); cur.p.hand.push(simDraw(cur.p.civ,rng));
+          }
+        }
+      } else {
+        cur.p.hand.splice(mv.index,1);cur.p.hand.push(simDraw(cur.p.civ,rng));
+      }
+      if(players[0].p.castle>=100&&players[1].p.castle>=100){winner=players[0].p.castle>=players[1].p.castle?0:1;how="twin";break;}
+      else if(players[0].p.castle>=100){winner=0;how="build";break;}
+      else if(players[1].p.castle>=100){winner=1;how="build";break;}
+      else if(players[0].p.castle<=0&&players[1].p.castle<=0){winner=-2;how="mutual";break;}
+      else if(players[0].p.castle<=0){winner=1;how="raze";break;}
+      else if(players[1].p.castle<=0){winner=0;how="raze";break;}
+    }
+    Math.random=realRandom;
+    return {winner,how,turns:turnNum,moves,affordRate:affordChances?affordPlays/affordChances:1};
+  }catch(err){ Math.random=realRandom; return {winner:-9,how:"err:"+err.message,turns:turnNum,moves,affordRate:1}; }
+}
+window.AISim = {
+  duel(profileA, profileB, opts){
+    opts=opts||{}; const games=opts.games||100, seed=opts.seed||1;
+    let aWins=0,bWins=0,draws=0,turns=0,raze=0,build=0,afford=0,illegal=0;
+    for(let i=0;i<games;i++){
+      const r=simGame(profileA,profileB,{seed:seed+i*7919,civA:opts.civA,civB:opts.civB,env:opts.env});
+      turns+=r.turns; afford+=r.affordRate;
+      if(r.winner===0)aWins++;else if(r.winner===1)bWins++;else draws++;
+      if(/ILLEGAL/.test(r.how)) illegal++;
+      if(/raze/.test(r.how))raze++;else if(/build/.test(r.how))build++;
+    }
+    return {profileA,profileB,games,aWins,bWins,draws,
+      aWinRate:+(aWins/games).toFixed(3), bWinRate:+(bWins/games).toFixed(3),
+      avgTurns:+(turns/games).toFixed(1), razeShare:+(raze/games).toFixed(2),
+      buildShare:+(build/games).toFixed(2), affordRate:+(afford/games).toFixed(3), illegal};
+  },
+  /* seat-balanced: half the games each side starts, removing first-move bias */
+  balanced(profileA, profileB, opts){
+    opts=opts||{}; const games=opts.games||200, seed=opts.seed||1;
+    const half=Math.floor(games/2);
+    const fwd=window.AISim.duel(profileA,profileB,{games:half,seed,civA:opts.civA,civB:opts.civB,env:opts.env});
+    const rev=window.AISim.duel(profileB,profileA,{games:games-half,seed:seed+100003,civA:opts.civB||opts.civA,civB:opts.civA||opts.civB,env:opts.env});
+    const aWins=fwd.aWins+rev.bWins, bWins=fwd.bWins+rev.aWins;
+    return {profileA,profileB,games,aWins,bWins,draws:fwd.draws+rev.draws,
+      aWinRate:+(aWins/games).toFixed(3), bWinRate:+(bWins/games).toFixed(3),
+      avgTurns:+(((fwd.avgTurns*half)+(rev.avgTurns*(games-half)))/games).toFixed(1),
+      affordRate:+(((fwd.affordRate*half)+(rev.affordRate*(games-half)))/games).toFixed(3),
+      illegal:fwd.illegal+rev.illegal,
+      fwd:({aWinRate:fwd.aWinRate,avgTurns:fwd.avgTurns}), revAsA:({aWinRate:rev.aWinRate,avgTurns:rev.avgTurns})};
+  },
+  ladder(opts){
+    opts=opts||{}; const games=opts.games||120, seed=opts.seed||11;
+    const out={};
+    for(const id of window.AI_DIFF_ORDER){
+      /* seat-balanced vs Knight mirror */
+      out[id]=window.AISim.balanced(id,"normal",{games,seed,civA:opts.civA,civB:opts.civB,env:opts.env});
+    }
+    return out;
+  }
+};
+
+window.aiProtoVersion="phase1-seven-v1";
+})();
+
+</script>
 <script data-cw="game">
 /* Castle Wars: Kingdoms Rise — game state, UI, AI, render loop, download */
 (function(){
@@ -4123,7 +5109,7 @@ function newGame(mode,diff,env){
   G={ mode, diff, env, turn:0, turnNum:1, over:false, winner:-1, winHow:"",
       colors:[c0,c1],
       players:[mkPlayer("Player 1",p0civ),mkPlayer("Player 2",p1civ)], log:[] };
-  if(mode==="ai"){ const nm=(singleName||"You").slice(0,12)||"You"; G.players[0].name=nm; G.players[1].name="Warlord"; }
+  if(mode==="ai"){ const nm=(singleName||"You").slice(0,12)||"You"; G.players[0].name=nm; try{ G.players[1].name=(window.getAIProfile?window.getAIProfile(diff):null)?.name||"Warlord"; }catch(e){ G.players[1].name="Warlord"; } }
   else { G.players[0].name=(setupName0||"Player 1").slice(0,12); G.players[1].name=(setupName1||"Player 2").slice(0,12); }
   for(const p of G.players){ applyCivStart(p); p.hand=[]; for(let i=0;i<HAND;i++) p.hand.push(drawCard(p.civ)); }
   renderEnv=env;
@@ -4201,6 +5187,11 @@ function income(p){
   else if(civId==="ember"){ p.weapons=clamp(p.weapons+1,0,99); }
   else if(civId==="rose"){ if(p.tick%2===0){ p.castle+=1; drip("+1 \uD83C\uDFE0","#ffc7e8"); } }
 }
+function aiDisplayName(){
+  try{ const p=aiProfile(); if(p&&G&&G.mode==="ai") return p.name; }catch(e){}
+  if(G&&G.players&&G.players[1]) return G.players[1].name;
+  return "Warlord";
+}
 function startTurn(idx,first){
   if(!G||G.over) return;
   busy=false;
@@ -4210,10 +5201,10 @@ function startTurn(idx,first){
   income(p);
   // smooth target update happens via lerp
   renderStats(); renderHand();
-  const who = G.mode==="ai" ? (idx===0?"Your move — choose a card":"Warlord is thinking…") : (G.players[idx].name+" — your move");
+  const who = G.mode==="ai" ? (idx===0?"Your move — choose a card":aiDisplayName()+" is thinking…") : (G.players[idx].name+" — your move");
   $("turnWhoEl").textContent=who;
   $("turnNumEl").textContent="Turn "+G.turnNum;
-  showBanner(G.mode==="ai"?(idx===0?"🛡 YOUR MOVE":"🔥 ENEMY MOVE"):(G.players[idx].name.toUpperCase()+"'S MOVE"), idx);
+  showBanner(G.mode==="ai"?(idx===0?"🛡 YOUR MOVE":("🔥 "+aiDisplayName().toUpperCase()+" MOVES")):(G.players[idx].name.toUpperCase()+"'S MOVE"), idx);
   S().turn();
   /* 2p is open-hands: both hands always visible, no veil */
   $("passOverlay").hidden=true;
@@ -4514,72 +5505,61 @@ function cardInner(c,me){
 }
 function costText(c){ const p=[]; if(c.cost.b)p.push(c.cost.b+"🧱"); if(c.cost.w)p.push(c.cost.w+"⚔️"); if(c.cost.c)p.push(c.cost.c+"🔮"); return p.join(" "); }
 
-/* ================= AI ================= */
+/* ================= AI (seven data-driven commanders — see src/ai.js) =================
+ * Legacy behavior preserved: easy/normal/hard IDs + Knight default still work.
+ * All profiles draw/score from visible board only (no foe hand, no future draws).
+ * Tactical skill (profiles/scores/lookahead) is independent from card advantages
+ * (handicap — zero for all shipped profiles; see src/ai.js).
+ */
+function aiCtx(){
+  return { weatherId:(G&&G.weather?G.weather.id:"clear"), turnNum:(G?G.turnNum:1) };
+}
+function aiProfile(){
+  try{ if(window.getAIProfile) return window.getAIProfile(G?G.diff:"normal"); }catch(e){}
+  return null;
+}
 function aiScore(card,me,foe){
-  const e=card.eff||{}; let s=Math.random()*2;
-  const affordOk=afford(me,card); if(!affordOk) return -1e9;
-  if((e.dmg||0)>0){
-    let v=e.dmg;
-    if(e.bypass) v*=1.25;
-    if(G && G.weather && window.weatherDamageMult){ v*=window.weatherDamageMult(G.weather.id, card).mult; }
-    if(foe.wall>14&&(e.wallBonus||0)) v+=(e.wallBonus||0)*1.1;
-    if(foe.castle-v<=0) v+=1000;
-    s+=v*1.0;
-  }
-  if(e.eWall) s+=e.eWall*0.8+(foe.wall<=e.eWall?4:0);
-  if(e.eCastle) s+=e.eCastle*1.1+(foe.castle<=e.eCastle?1000:0);
-  if(e.castle){ let v=e.castle*0.9; if(me.castle+e.castle>=WIN_CASTLE) v+=1000; if(me.castle>70) v*=1.5; s+=v; }
-  if(e.wall) s+=e.wall*0.55+(me.wall<8?4:0);
-  if(e.bricks) s+=e.bricks*0.35; if(e.weapons) s+=e.weapons*0.35; if(e.crystals) s+=e.crystals*0.4;
-  if(e.builders) s+=e.builders*8; if(e.soldiers) s+=e.soldiers*7.5; if(e.mages) s+=e.mages*8.5;
-  if(e.archers) s+=e.archers*2.6;
-  if(e.eArchers) s+=Math.min(foe.archers||0,e.eArchers)*2.0;
-  if(e.build){ const has=(me.sett||[]).find(b=>b.type===e.build&&!b.rubble);
-    const y=window.BUILD_MAP?window.BUILD_MAP[e.build]:null;
-    if(!has) s+= y ? (y.kind==="econ"?11 : y.kind==="def"?10 : 12) : 10;
-    else if(has.lvl<3) s+=8; else s-=2; }
-  if(e.repair){ const hurt=(me.sett||[]).filter(b=>!b.rubble&&b.hp<b.maxhp).length; s+=hurt*4; }
-  if(e.eBuildDmg){ const n=(foe.sett||[]).filter(b=>!b.rubble).length; s+=Math.min(n,3)*5+e.eBuildDmg*0.5; }
-  if(e.ranged && (foe.archers||0)>0) s+=Math.min(foe.archers,e.ranged)*1.6;
-  if(e.troops && (foe.archers||0)>2) s-=(foe.archers||0)*0.35;
-  if(e.eBuilders) s+=e.eBuilders*9; if(e.eSoldiers) s+=e.eSoldiers*8.5; if(e.eMages) s+=e.eMages*9;
-  if(e.eBricks||e.eWeapons||e.eCrystals){ const tot=(e.eBricks||0)+(e.eWeapons||0)+(e.eCrystals||0); s+=tot*(e.steal?0.7:0.3); }
-  if(e.gambit) s+=5;
-  if(e.extraTurn) s+=7;
-  if(e.selfCastle<0) s+=e.selfCastle*1.2; if(e.selfWall<0) s+=e.selfWall*1.0;
-  // cost penalty
+  /* Backward-compat entry: old code called aiScore(card,me,foe). New path delegates
+   * to the data-driven scorer with the current difficulty profile. */
+  try{
+    if(window.scoreAICard){
+      const prof=aiProfile()||window.AI_PROFILE_MAP.normal;
+      return window.scoreAICard(card,me,foe,aiCtx(),prof);
+    }
+  }catch(e){}
+  const e2=(card&&card.eff)||{}; let s=Math.random()*2;
+  if(!afford(me,card)) return -1e9;
+  if((e2.dmg||0)>0){ let v=e2.dmg; if(foe.castle-v<=0) v+=1000; s+=v; }
+  if(e2.castle){ let v=e2.castle*0.9; if(me.castle+e2.castle>=WIN_CASTLE) v+=1000; s+=v; }
   s-=((card.cost.b||0)+(card.cost.w||0)+(card.cost.c||0))*0.25;
   return s;
 }
 function aiMove(){
   if(!G||G.over||G.turn!==1||G.mode!=="ai") return;
   const me=G.players[1], foe=G.players[0];
-  const opts=me.hand.map((id,i)=>({id,i,card:window.CARD_MAP[id],s:aiScore(window.CARD_MAP[id],me,foe)}));
-  let pick=null;
-  if(G.diff==="easy"){
-    const aff=opts.filter(o=>o.s>-1e8);
-    if(!aff.length){ // discard most expensive
-      let bi=0; me.hand.forEach((id,i)=>{ const c=window.CARD_MAP[id]; const t=(c.cost.b||0)+(c.cost.w||0)+(c.cost.c||0); const c0=window.CARD_MAP[me.hand[bi]]; const t0=(c0.cost.b||0)+(c0.cost.w||0)+(c0.cost.c||0); if(t>t0) bi=i; });
-      aiDiscard(me,bi); return;
+  let mv=null;
+  try{
+    if(window.aiChooseMove){
+      mv=window.aiChooseMove(me,foe,aiCtx(),aiProfile());
     }
-    pick = Math.random()<0.45 ? aff[Math.floor(Math.random()*aff.length)] : aff.sort((a,b)=>b.s-a.s)[0];
-  } else if(G.diff==="normal"){
+  }catch(e){ mv=null; }
+  if(!mv){ /* fallback: old best-of-affordable */
+    const opts=me.hand.map((id,i)=>({id,i,card:window.CARD_MAP[id],s:aiScore(window.CARD_MAP[id],me,foe)}));
     const aff=opts.filter(o=>o.s>-1e8);
     if(!aff.length){ aiDiscardRandom(me); return; }
-    aff.sort((a,b)=>b.s-a.s);
-    pick = (aff.length>1&&Math.random()<0.25)?aff[1]:aff[0];
-  } else {
-    const aff=opts.filter(o=>o.s>-1e8);
-    if(!aff.length){ aiDiscardRandom(me); return; }
-    aff.sort((a,b)=>b.s-a.s); pick=aff[0];
+    aff.sort((a,b)=>b.s-a.s); mv={action:"play",index:aff[0].i,card:aff[0].card};
   }
+  if(mv.action==="discard"){ aiDiscard(me,mv.index); return; }
   // play with same pipeline as human but bypass turn guard
-  const idx=pick.i, card=pick.card;
+  const idx=mv.index, card=mv.card||window.CARD_MAP[me.hand[mv.index]];
+  if(!card) return;
+  if(!afford(me,card)){ aiDiscard(me,idx); return; } /* keep every play legal */
   pay(me,card); me.hand.splice(idx,1); me.hand.push(drawCard(me.civ));
   busy=true; renderStats(); renderHand();
-  addLog(`<b>Warlord</b> plays <b>${esc(card.name)}</b>`);
+  const foeName=aiProfile()?aiProfile().name:"Warlord";
+  addLog(`<b>${esc(foeName)}</b> plays <b>${esc(card.name)}</b>`);
   const ctx=fxCtx(1); ctx.card=card;
-  showSpotlight("Warlord",card);
+  showSpotlight(foeName,card);
   const tok=G;
   const aiHold = (window.innerWidth<760?750:900);
   setTimeout(()=>{ if(G!==tok) return;
@@ -4593,8 +5573,14 @@ function aiMove(){
     },240);
   },aiHold);
 }
-function aiDiscard(me,i){ S().draw(); const c=window.CARD_MAP[me.hand[i]]; me.hand.splice(i,1); me.hand.push(drawCard(me.civ)); addLog(`<b>Warlord</b> discards <i>${esc(c.name)}</i>.`); busy=true; renderHand(); setTimeout(()=>{busy=false; endTurn(false);},500); }
-function aiDiscardRandom(me){ let bi=0,best=-1; me.hand.forEach((id,i)=>{ const c=window.CARD_MAP[id]; const t=(c.cost.b||0)+(c.cost.w||0)+(c.cost.c||0); if(t>best){best=t;bi=i;} }); aiDiscard(me,bi); }
+function aiDiscard(me,i){ S().draw(); if(i<0||i>=me.hand.length) i=0; const c=window.CARD_MAP[me.hand[i]]; me.hand.splice(i,1); me.hand.push(drawCard(me.civ)); const foeName=aiProfile()?aiProfile().name:"Warlord"; addLog(`<b>${esc(foeName)}</b> discards <i>${esc(c?c.name:"card")}</i>.`); busy=true; renderHand(); setTimeout(()=>{busy=false; endTurn(false);},500); }
+function aiDiscardRandom(me){
+  /* Difficulty-aware discard: delegates to profile skill, falls back to priciest. */
+  try{
+    if(window.aiChooseDiscard) return aiDiscard(me, window.aiChooseDiscard(me,G.players[0],aiCtx(),aiProfile()));
+  }catch(e){}
+  let bi=0,best=-1; me.hand.forEach((id,i)=>{ const c=window.CARD_MAP[id]; const t=(c.cost.b||0)+(c.cost.w||0)+(c.cost.c||0); if(t>best){best=t;bi=i;} }); aiDiscard(me,bi);
+}
 
 /* ================= WIN ================= */
 function checkWin(){
@@ -4731,7 +5717,7 @@ function renderHand(freshIdx){
   const me=G.players[G.turn];
   const aiThinking=(G.mode==="ai"&&G.turn===1);
   $("handHint").innerHTML = G.over? "Battle over." :
-    aiThinking ? "Warlord is thinking…" :
+    aiThinking ? esc(aiDisplayName())+" is thinking…" :
     (discardMode? `🗑 <b>Discard mode:</b> click a card to throw it away` : `⚔ ${esc(me.name)} — choose a card to play, or <b>discard</b> one to draw anew`);
   if(G.over||aiThinking){ return; }
   me.hand.forEach((cid,i)=>{
@@ -4926,7 +5912,18 @@ function buildSingleRows(){
       window.drawBackground(cc,220,90,e,1.2+e.name.length,66);
     }); }
   var db=document.querySelectorAll('#singleDiffRow .diff-btn'); for(var k=0;k<db.length;k++){ db[k].classList.toggle('sel', db[k].dataset.diff===singleDiff); }
+  syncDiffDetail();
   singleFlag(0); singleFlag(1);
+}
+function syncDiffDetail(){
+  try{
+    var prof=(window.getAIProfile?window.getAIProfile(singleDiff):null);
+    var el=$('singleDiffDetail');
+    if(el&&prof){ var lvl=((window.AI_DIFF_ORDER||[]).indexOf(prof.id)+1)||1; var pips=''; for(var pi=0;pi<7;pi++){ pips+=(pi<lvl?'●':'○'); } el.innerHTML=`<span class="det-lvl">LV ${lvl} · ${esc(String(prof.tier).toUpperCase())}</span> <span class="det-pips">${pips}</span><br>${esc(prof.icon)} <b>${esc(prof.name)}</b> — ${esc(prof.short)}. ${esc(prof.desc)}`; }
+    var foe=$('singleFlag1'); /* foe flag already shows civ; foe name chip follows difficulty */
+    var foeName=document.querySelector('#singleScreen .foe-name');
+    if(foeName&&prof){ foeName.textContent=prof.name; }
+  }catch(e){}
 }
 function openSingle(){
   S().click();
@@ -4950,8 +5947,9 @@ function openSummary(){
   for(const c of window.CARDS){ (groups[c.cat]=groups[c.cat]||[]).push(c); }
   const order=["build","army","siege","magic","econ","def","special"];
   let h=`<p><b>Castle Wars: Kingdoms Rise</b> is a turn-based medieval strategy card duel. Raise your 🏰 <b>castle to 100</b> — or raze the enemy's to <b>0</b>. 🧱 Walls absorb damage first; overflow hits the castle.</p>
-  <div class="sum-stats"><div>🃏 <b>${window.CARDS.length} cards</b></div><div>🎭 <b>7 schools</b></div><div>🏰 <b>${window.CIVS.length} civilizations</b></div><div>🏠 <b>8 settlement buildings</b></div><div>🤖 <b>vs AI</b> (3 levels) + 👥 <b>shared-screen 2P</b></div><div>🌍 <b>${window.ENVS.length} battlefields</b></div><div>🏹 <b>garrison archers</b></div></div>
+  <div class="sum-stats"><div>🃏 <b>${window.CARDS.length} cards</b></div><div>🎭 <b>7 schools</b></div><div>🏰 <b>${window.CIVS.length} civilizations</b></div><div>🏠 <b>8 settlement buildings</b></div><div>🤖 <b>vs AI</b> (7 commanders) + 👥 <b>shared-screen 2P</b></div><div>🌍 <b>${window.ENVS.length} battlefields</b></div><div>🏹 <b>garrison archers</b></div></div>
   <p><b>Each turn:</b> 👷 +🧱, 💂 +⚔️, 🧙 +🔮 from your people — then play 1 card or discard 1 to redraw. First to 100 🏰 or last keep standing wins.</p>
+  <p><b>🤖 Commanders (7 difficulties):</b> `+((window.AI_PROFILES||[]).map(p=>`${p.icon} <b>${esc(p.name)}</b> (${esc(p.tier)}) — ${esc(p.short)}`).join(" · "))+` — foe name, thinking text and banners follow your pick; easy/normal/hard still work and Knight is the default.</p>
   <p><b>🏰 Civilizations:</b> pick your kingdom and your rival's. Each has unique architecture, starting bonuses, combat traits, a royal trickle and <b>3 unique cards</b> (Emerald Necropolis holds 5; only drawn by that civ): `+
   (window.CIVS||[]).map(c=>`${c.icon} <b>${esc(c.name)}</b> — ${esc(c.desc)}`).join(" · ")+`</p>
   <p><b>🏠 Living kingdoms:</b> settlement cards found buildings around your castle (max 6, upgrade to Lv3 by replaying). They pay out every turn — farms, markets, barracks, ranges, watchtowers, temples, spires, foundries — and villagers stroll, chimneys smoke and banners fly between turns. Troops raid farms &amp; markets, siege batters defenses, magic profanes temples &amp; spires. Ruins crumble to rubble, then fade. Stonemasons repair; full settlements must be upgraded, not sprawled.</p>
@@ -4974,7 +5972,7 @@ function openSummary(){
 async function downloadGame(){
   toast("Packing offline game…");
   try{
-    const order=[["css","src/styles.css"],["cards","src/cards.js"],["kingdoms","src/kingdoms.js"],["audio","src/audio.js"],["world","src/world.js"],["effects","src/effects.js"],["weather","src/weather.js"],["game","src/game.js"]];
+    const order=[["css","src/styles.css"],["cards","src/cards.js"],["kingdoms","src/kingdoms.js"],["audio","src/audio.js"],["world","src/world.js"],["effects","src/effects.js"],["weather","src/weather.js"],["ai","src/ai.js"],["game","src/game.js"]];
     const txts={};
     for(const [key,f] of order){
       let t=null;
@@ -4992,7 +5990,7 @@ async function downloadGame(){
     const hc=app.querySelector("#handCtn"); if(hc)hc.innerHTML="";
     const ll=app.querySelector("#logList"); if(ll)ll.innerHTML="";
     ["passOverlay","gameOverOverlay","centerMsg","turnBanner","spotlight","logDrawer","helpOverlay","summaryOverlay","envMenu","setupScreen","singleScreen"].forEach(id=>{ const n=app.querySelector("#"+id); if(n)n.hidden=true; });
-    const html=`<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>Castle Wars: Kingdoms Rise</title>\n<style data-cw="css">\n${txts["css"]}\nbody{background:#0d0a06}\n</style>\n</head>\n<body>\n${app.outerHTML}\n<script data-cw="cards">\n${txts["cards"]}\n<\/script>\n<script data-cw="kingdoms">\n${txts["kingdoms"]}\n<\/script>\n<script data-cw="audio">\n${txts["audio"]}\n<\/script>\n<script data-cw="world">\n${txts["world"]}\n<\/script>\n<script data-cw="effects">\n${txts["effects"]}\n<\/script>\n<script data-cw="weather">\n${txts["weather"]}\n<\/script>\n<script data-cw="game">\n${txts["game"]}\n<\/script>\n</body>\n</html>`;
+    const html=`<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>Castle Wars: Kingdoms Rise</title>\n<style data-cw="css">\n${txts["css"]}\nbody{background:#0d0a06}\n</style>\n</head>\n<body>\n${app.outerHTML}\n<script data-cw="cards">\n${txts["cards"]}\n<\/script>\n<script data-cw="kingdoms">\n${txts["kingdoms"]}\n<\/script>\n<script data-cw="audio">\n${txts["audio"]}\n<\/script>\n<script data-cw="world">\n${txts["world"]}\n<\/script>\n<script data-cw="effects">\n${txts["effects"]}\n<\/script>\n<script data-cw="weather">\n${txts["weather"]}\n<\/script>\n<script data-cw="ai">\n${txts["ai"]}\n<\/script>\n<script data-cw="game">\n${txts["game"]}\n<\/script>\n</body>\n</html>`;
     const blob=new Blob([html],{type:"text/html"});
     const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="castle-wars-kingdoms-rise.html"; document.body.appendChild(a); a.click();
     setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},2000);
@@ -5003,7 +6001,7 @@ async function downloadGame(){
 /* ================= WIRING ================= */
 function init(){
   fitCanvas(); fitMenu(); buildEnvChips(); buildSwatches(); buildCivChips();
-  document.querySelectorAll(".diff-btn").forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); var inSingle=b.closest&&b.closest("#singleDiffRow"); if(inSingle){ singleDiff=b.dataset.diff; } else { menuDiff=b.dataset.diff; singleDiff=b.dataset.diff; } S().click(); var scope=inSingle?"#singleDiffRow .diff-btn":".diff-btn"; document.querySelectorAll(scope).forEach(function(x){x.classList.remove("sel")}); b.classList.add("sel"); }; });
+  document.querySelectorAll(".diff-btn").forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); var inSingle=b.closest&&b.closest("#singleDiffRow"); if(inSingle){ singleDiff=b.dataset.diff; } else { menuDiff=b.dataset.diff; singleDiff=b.dataset.diff; } S().click(); var scope=inSingle?"#singleDiffRow .diff-btn":".diff-btn"; document.querySelectorAll(scope).forEach(function(x){x.classList.remove("sel")}); b.classList.add("sel"); try{ syncDiffDetail(); }catch(err){} }; });
   var mv=$("menuVsAiBtn"); if(mv) mv.onclick=function(){ openSingle(); };
   var m2=$("menu2PBtn"); if(m2) m2.onclick=function(){ openSetup(); };
   menuMode="ai";

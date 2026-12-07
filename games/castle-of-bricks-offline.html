@@ -5,17 +5,17 @@ html{margin:0;padding:0;width:100%;height:100%;box-sizing:border-box}*,*:before,
 
 #cobWar { --cob-bg:#0e1322; font-family: ui-monospace, Menlo, Consolas, monospace; color:#e8dcc0; }
 #cobWar * { box-sizing: border-box; }
-#app { max-width: 1000px; margin: 0 auto; padding: 8px; }
-#topbar { display:flex; gap:6px; align-items:center; flex-wrap:wrap; background:#1a2138; border:2px solid #3a4666; border-radius:8px; padding:6px 8px; margin-bottom:6px; }
+#app { max-width:none; height:100dvh; display:flex; flex-direction:column; padding:8px; }
+#topbar { display:flex; gap:6px; align-items:center; flex-wrap:wrap; background:#1a2138; border:2px solid #3a4666; border-radius:8px; padding:6px 8px; margin-bottom:6px; flex:0 0 auto; }
 #levelLabel { font-weight:bold; font-size:13px; color:#ffe9a3; min-width:170px; }
 #coinsLabel { font-size:13px; background:#2a1a08; border:1px solid #8a6a2a; padding:3px 8px; border-radius:12px; }
 #coinsLabel.all { background:#1d4a22; border-color:#7dff8a; color:#d6ffd6; }
 .toolBtn, .miniBtn { background:#232c47; color:#e8dcc0; border:2px solid #3a4666; border-radius:6px; padding:5px 9px; cursor:pointer; font-size:13px; font-family:inherit; }
 .toolBtn.active { border-color:#7dff8a; background:#1d3a22; }
 .toolBtn:hover, .miniBtn:hover { border-color:#ffd257; }
-#wrap { position:relative; width:100%; max-width:960px; margin:0 auto; }
-#game { width:100%; height:auto; display:block; background:#000; border:3px solid #3a4666; border-radius:8px; image-rendering:pixelated; image-rendering:crisp-edges; cursor:crosshair; touch-action:none; }
-#hintBar { text-align:center; font-size:12px; color:#b9c4de; min-height:18px; margin:4px 0; }
+#wrap { position:relative; width:100%; flex:1 1 auto; min-height:0; margin:0 auto; }
+#game { width:100%; height:100%; display:block; background:#05070f; border:1px solid rgba(125,240,255,0.45); border-radius:14px; cursor:crosshair; touch-action:none; box-shadow:0 0 0 1px rgba(0,0,0,0.7), 0 0 28px rgba(77,227,255,0.22), 0 12px 44px rgba(0,0,0,0.55); image-rendering:auto; }
+#hintBar { text-align:center; font-size:12px; color:#9fd8ff; min-height:18px; margin:4px 0; flex:0 0 auto; text-shadow:0 0 12px rgba(77,227,255,0.4); }
 .overlay { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(8,10,20,0.88); border-radius:8px; z-index:5; padding:12px; }
 .overlay[hidden] { display:none !important; }
 .panel { background:#1a2138; border:3px solid #8a6a2a; border-radius:10px; padding:18px 22px; max-width:560px; width:100%; max-height:100%; overflow:auto; text-align:center; }
@@ -41,11 +41,25 @@ html{margin:0;padding:0;width:100%;height:100%;box-sizing:border-box}*,*:before,
 #winModal .panel, #pauseModal .panel { max-width:380px; }
 .modal { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(8,10,20,0.7); z-index:6; border-radius:8px; }
 .modal[hidden] { display:none !important; }
-#touchCtrls { display:none; justify-content:space-between; margin-top:6px; }
+#touchCtrls { display:none; justify-content:space-between; margin-top:6px; flex:0 0 auto; }
 #touchCtrls button { font-size:22px; padding:10px 22px; background:#232c47; color:#ffe9a3; border:2px solid #3a4666; border-radius:10px; }
 @media (pointer:coarse) { #touchCtrls { display:flex; } }
 #testBar { display:flex; gap:8px; align-items:center; background:#3a2f18; border:2px solid #ffd257; border-radius:8px; padding:6px 10px; margin-bottom:6px; font-size:13px; }
 #testBar[hidden] { display:none; }
+#edBrushes { display:flex; flex-direction:column; gap:4px; margin:6px 0; }
+.edGroup { display:flex; gap:4px; flex-wrap:wrap; align-items:center; background:rgba(5,8,20,0.5); border:1px solid rgba(125,240,255,0.14); border-radius:8px; padding:3px 6px; }
+.edGroupLabel { font-size:10px; font-weight:bold; letter-spacing:1px; text-transform:uppercase; color:#9fd8ff; min-width:58px; }
+.edGroup button { background:linear-gradient(180deg, #2c3a66, #141c38); color:#d8fbff; border:1px solid rgba(125,240,255,0.3); border-radius:6px; padding:4px 8px; cursor:pointer; font-size:12px; }
+.edGroup button.active { background:linear-gradient(180deg, #5a4a1e, #2a2208); border-color:#ffd257; box-shadow:0 0 12px rgba(255,210,87,0.5); }
+.customCard { display:flex; gap:10px; align-items:center; background:rgba(5,8,20,0.6); border:1px solid rgba(125,240,255,0.25); border-radius:10px; padding:8px; margin:6px 0; text-align:left; }
+.customCard img.thumb { width:128px; max-height:96px; object-fit:contain; border-radius:6px; border:1px solid rgba(125,240,255,0.3); background:#05070f; flex:0 0 auto; }
+.customCard .cinfo { flex:1; min-width:0; }
+.customCard .cname { font-weight:bold; color:#ffe9a3; font-size:14px; }
+.customCard .cmeta { font-size:11px; color:#9fd8ff; }
+.customCard .cbtns { display:flex; gap:4px; flex-wrap:wrap; margin-top:4px; }
+.campRow { display:flex; gap:8px; align-items:center; background:rgba(5,8,20,0.6); border:1px solid rgba(255,210,87,0.4); border-radius:10px; padding:8px 10px; margin:6px 0; text-align:left; }
+.campRow .cinfo { flex:1; }
+.miniBtn.danger { border-color:#a32f2f; }
 #editor { background:#141a2e; border:2px solid #8a6a2a; border-radius:8px; padding:8px; margin-top:6px; }
 #editor[hidden] { display:none; }
 #edBrushes { display:flex; gap:4px; flex-wrap:wrap; margin:6px 0; }
@@ -57,30 +71,34 @@ html{margin:0;padding:0;width:100%;height:100%;box-sizing:border-box}*,*:before,
 #edExportText { width:100%; height:56px; background:#0e1322; color:#9fe8a8; border:1px solid #3a4666; border-radius:4px; font-size:10px; }
 .helpList { text-align:left; font-size:13px; line-height:1.7; }
 .helpList kbd { background:#0e1322; border:1px solid #3a4666; border-radius:4px; padding:0 5px; }
-body { text-align:left; }
-/* Castle-of-Elite grey UI */
-#topbar { background:#9a9aa2; border-color:#55555e; }
-#levelLabel { color:#1c1c20; background:#c9c9c9; border:1px solid #55555e; border-radius:4px; padding:2px 8px; }
-#coinsLabel { background:#c9c9c9; border-color:#55555e; color:#1c1c20; }
-#coinsLabel.all { background:#3f8e3f; border-color:#1c5e1c; color:#fff; }
-.toolBtn, .miniBtn { background:#c9c9c9; color:#1c1c20; border-color:#55555e; }
-.toolBtn.active { border-color:#1c5e1c; background:#8fd08f; }
-.toolBtn:hover, .miniBtn:hover { border-color:#7e1f3a; }
-.panel { background:#c9c9c9; border-color:#55555e; color:#1c1c20; }
-.panel h1, .panel h2 { color:#7e1f3a; text-shadow:1px 1px 0 #fff; }
-.panel .sub, .dim { color:#3f3f46; }
-.bigBtn { background:#8e8e96; border-color:#55555e; color:#1c1c20; }
-.bigBtn:hover { background:#a8a8b0; }
-.bigBtn.secondary { background:#b3b3b3; }
-.lvlBtn { background:#b3b3b3; color:#1c1c20; border-color:#55555e; }
-.lvlBtn.done { border-color:#7e1f3a; background:#e8a0b4; }
-#game { border-color:#55555e; }
-#hintBar { color:#3f3f46; }
-.helpList kbd { background:#9a9aa2; border-color:#55555e; color:#1c1c20; }
-#testBar { background:#e8a0b4; border-color:#7e1f3a; color:#1c1c20; }
-#editor { background:#9a9aa2; border-color:#55555e; color:#1c1c20; }
-#edBrushes button { background:#c9c9c9; color:#1c1c20; border-color:#55555e; }
-#edBrushes button.active { background:#e8a0b4; border-color:#7e1f3a; }
+body { text-align:left; margin:0; background:#03040a; }
+html { background:#03040a; }
+#cobWar { background:radial-gradient(1200px 600px at 50% -10%, #16244d 0%, #070b1c 55%, #03040a 100%); min-height:100vh; }
+/* Neon arcane-castle UI (replaces flat grey) */
+#cobWar { --cob-bg:#070b1c; }
+#topbar { background:linear-gradient(180deg, rgba(30,42,80,0.95), rgba(10,16,36,0.95)); border:1px solid rgba(125,240,255,0.35); box-shadow:0 0 18px rgba(77,227,255,0.18), inset 0 1px 0 rgba(255,255,255,0.12); backdrop-filter:blur(6px); }
+#levelLabel { color:#0a1428; background:linear-gradient(180deg, #ffe9a3, #ffc857); border:1px solid rgba(255,255,255,0.5); border-radius:20px; padding:3px 12px; box-shadow:0 0 12px rgba(255,210,87,0.5); }
+#coinsLabel { background:rgba(5,8,20,0.8); border-color:rgba(255,210,87,0.6); color:#ffe9a3; box-shadow:inset 0 0 12px rgba(255,210,87,0.15); }
+#coinsLabel.all { background:linear-gradient(180deg, #1f7a4d, #0f4a2c); border-color:#4dff96; color:#eafff2; box-shadow:0 0 14px rgba(77,255,150,0.5); }
+.toolBtn, .miniBtn { background:linear-gradient(180deg, #2c3a66, #141c38); color:#d8fbff; border:1px solid rgba(125,240,255,0.4); box-shadow:0 2px 10px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.15); transition:all .15s; }
+.toolBtn.active { border-color:#4dff96; background:linear-gradient(180deg, #1f7a4d, #0f3a24); box-shadow:0 0 14px rgba(77,255,150,0.55); }
+.toolBtn:hover, .miniBtn:hover { border-color:#ffd257; box-shadow:0 0 14px rgba(255,210,87,0.5); transform:translateY(-1px); }
+.panel { background:linear-gradient(180deg, rgba(22,32,64,0.97), rgba(8,12,28,0.97)); border:1px solid rgba(255,210,87,0.55); color:#e8f4ff; box-shadow:0 0 40px rgba(77,227,255,0.18), 0 20px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.12); }
+.panel h1, .panel h2 { color:#ffd257; text-shadow:0 0 18px rgba(255,180,60,0.7), 1px 1px 0 #000; }
+.panel .sub, .dim { color:#9fd8ff; }
+.bigBtn { background:linear-gradient(180deg, #ff7b5a, #b03060 60%, #7e1f3a); border:1px solid rgba(255,255,255,0.45); color:#fff; text-shadow:0 1px 2px rgba(0,0,0,0.6); box-shadow:0 4px 18px rgba(255,90,120,0.4), inset 0 1px 0 rgba(255,255,255,0.35); }
+.bigBtn:hover { filter:brightness(1.12); box-shadow:0 4px 24px rgba(255,90,120,0.65); }
+.bigBtn.secondary { background:linear-gradient(180deg, #2c3a66, #141c38); border-color:rgba(125,240,255,0.4); color:#d8fbff; }
+.lvlBtn { background:linear-gradient(180deg, #2c3a66, #141c38); color:#ffe9a3; border:1px solid rgba(125,240,255,0.35); box-shadow:0 2px 10px rgba(0,0,0,0.5); }
+.lvlBtn.done { border-color:#ffd257; background:linear-gradient(180deg, #5a4a1e, #2a2208); box-shadow:0 0 14px rgba(255,210,87,0.5); }
+#hintBar { color:#9fd8ff; }
+.helpList kbd { background:#0a1428; border-color:rgba(125,240,255,0.4); color:#d8fbff; }
+#testBar { background:linear-gradient(180deg, #3a2f18, #1c1608); border-color:#ffd257; color:#ffe9a3; box-shadow:0 0 16px rgba(255,210,87,0.35); }
+#editor { background:rgba(10,16,36,0.9); border:1px solid rgba(125,240,255,0.3); color:#d8fbff; flex:0 0 auto; max-height:38vh; overflow:auto; }
+#edBrushes button { background:linear-gradient(180deg, #2c3a66, #141c38); color:#d8fbff; border:1px solid rgba(125,240,255,0.3); }
+#edBrushes button.active { background:linear-gradient(180deg, #5a4a1e, #2a2208); border-color:#ffd257; box-shadow:0 0 12px rgba(255,210,87,0.5); }
+.overlay { background:rgba(4,6,16,0.72); backdrop-filter:blur(3px); }
+.modal { background:rgba(4,6,16,0.6); backdrop-filter:blur(3px); }
 </style></head><body><div id="app">
   <div id="topbar">
     <span id="levelLabel">1/15</span>
@@ -90,12 +108,13 @@ body { text-align:left; }
     <button id="rotBtn" class="toolBtn" title="Rotate (Q/E / wheel)">⟳</button>
     <button id="restartBtn" class="toolBtn" title="Restart (R)">↺</button>
     <button id="menuBtn" class="toolBtn" title="Menu (Esc)">☰</button>
+    <button id="fsBtn" class="toolBtn" title="Fullscreen (F)">⛶</button>
     <button id="soundBtn" class="toolBtn" title="Sound">🔊</button>
     <button id="musicBtn" class="toolBtn" title="Music" style="opacity: 0.5;">🚫</button>
   </div>
   <div id="testBar" hidden="">🧪 TEST MODE — win/lose will not save. <button id="testBackBtn" class="miniBtn">← Back to editor</button></div>
   <div id="wrap">
-    <canvas id="game" width="960" height="544"></canvas>
+    <canvas id="game" width="1515" height="872"></canvas>
     <div id="menu" class="overlay">
       <div class="panel">
         <h1>🏰 Castle of Bricks</h1>
@@ -104,6 +123,7 @@ body { text-align:left; }
           <button id="playBtn" class="bigBtn">▶ Play</button>
           <button id="levelsBtn" class="bigBtn secondary">🗺 Level Select</button>
           <button id="editorBtn" class="bigBtn secondary">🛠 Level Editor</button>
+          <button id="customBtn" class="bigBtn secondary">🧱 Custom Maps</button>
           <button id="helpBtn" class="bigBtn secondary">❓ How to Play</button>
           <button id="dlBtn" class="bigBtn secondary" disabled="">Packing...</button>
           <button id="wipeBtn" class="bigBtn secondary">🗑 Erase save</button>
@@ -114,7 +134,7 @@ body { text-align:left; }
     <div id="levelSelect" class="overlay" hidden="">
       <div class="panel">
         <h2>🗺 Choose a Hall</h2>
-        <div id="levelGrid"><button class="lvlBtn" title="1. First Steps"><span>1</span></button><button class="lvlBtn done" title="2. Plank Walk">★<small>2</small></button><button class="lvlBtn" title="3. Smash Day"><span>3</span></button><button class="lvlBtn done" title="4. Up &amp; Over">★<small>4</small></button><button class="lvlBtn" title="5. Block Party"><span>5</span></button><button class="lvlBtn" title="6. Corner Work"><span>6</span></button><button class="lvlBtn" title="7. Forked Path"><span>7</span></button><button class="lvlBtn" title="8. Serpentine"><span>8</span></button><button class="lvlBtn" title="9. Goblins!"><span>9</span></button><button class="lvlBtn" title="10. Fire Floor"><span>10</span></button><button class="lvlBtn" title="11. Lever &amp; Gate"><span>11</span></button><button class="lvlBtn" title="12. Supply Run"><span>12</span></button><button class="lvlBtn done" title="13. The Tower">★<small>13</small></button><button class="lvlBtn" title="14. The Vault"><span>14</span></button><button class="lvlBtn done" title="15. Grand Hall">★<small>15</small></button></div>
+        <div id="levelGrid"><button class="lvlBtn" title="1. First Steps"><span>1</span></button><button class="lvlBtn done" title="2. Plank Walk">★<small>2</small></button><button class="lvlBtn" title="3. Smash Day"><span>3</span></button><button class="lvlBtn done" title="4. Up &amp; Over">★<small>4</small></button><button class="lvlBtn" title="5. Block Party"><span>5</span></button><button class="lvlBtn" title="6. Corner Work"><span>6</span></button><button class="lvlBtn" title="7. Forked Path"><span>7</span></button><button class="lvlBtn" title="8. Serpentine"><span>8</span></button><button class="lvlBtn" title="9. Sentinels!"><span>9</span></button><button class="lvlBtn" title="10. Fire Floor"><span>10</span></button><button class="lvlBtn" title="11. Lever &amp; Gate"><span>11</span></button><button class="lvlBtn" title="12. Supply Run"><span>12</span></button><button class="lvlBtn done" title="13. The Tower">★<small>13</small></button><button class="lvlBtn" title="14. The Vault"><span>14</span></button><button class="lvlBtn done" title="15. Grand Hall">★<small>15</small></button><button class="lvlBtn done" title="16. Warp &amp; Weave">★<small>16</small></button></div>
         <h2 style="margin-top:10px">🛠 Custom Levels</h2>
         <div id="customGrid"><p class="dim">No custom levels yet — open the Editor and build one!</p></div>
         <div class="rowBtns"><button id="lsBackBtn" class="miniBtn">← Back</button></div>
@@ -124,14 +144,46 @@ body { text-align:left; }
       <div class="panel">
         <h2>❓ How to Play</h2>
         <div class="helpList">
-          <div>◀ ▶ / <kbd>A</kbd><kbd>D</kbd> move · <kbd>Space</kbd> jump (hold = higher). You can build <b>while running and jumping</b>.</div>
+          <div>◀ ▶ / <kbd>A</kbd><kbd>D</kbd> move · <kbd>Space</kbd> jump (hold = higher). You can build <b>while running and jumping</b>. <kbd>F</kbd> or ⛶ toggles fullscreen — big custom maps scroll with a camera.</div>
           <div>🟥 <b>Blocks:</b> there is NO inventory — red blocks lie in the level. Walk over one to pocket it (<b>you carry ONE at a time</b>), then LEFT-CLICK to place it. Green ghost = fits, red = blocked. When your hands are empty the ghost is gone. Every ledge must be <b>jumped</b> onto — walking never climbs.</div>
           <div>🔨 <b>Hammer:</b> smash <b>grey cracked bricks</b>, or smash your own red blocks <b>one square at a time</b>. Smashed red is gone for good — no refund. Right-click always smashes.</div>
           <div>🪙 Grab <b>every coin</b> to open the blue swirl, then touch it. <kbd>R</kbd> restarts instantly if stuck.</div>
-          <div>👺 Stomp goblins from above — touching them any other way hurts. Spikes always hurt. Brass plates open gates; floating slabs glide.</div>
-          <div>🔥 <b>Red sparks</b> destroy <b>anything</b> instantly — you, goblins, and any red block placed on them. 🔷 <b>Blue sparks</b> are safe to touch, but red blocks placed on them flash white, then crumble after a few seconds — no refund.</div>
+          <div>🤖 <b>Sentinels</b> (vector rogue-bots) — stomp any of them from above, anything else hurts. 🛞 <b>Trundlers</b> crawl platforms and turn at walls + edges. 🔶 <b>Shards</b> hover and pace back and forth. 🌀 <b>Spinners</b> feel no gravity: they cruise right, then turn 90° anti-clockwise at every wall (right→up→left→down…) and loop rooms forever. Spikes always hurt. Brass plates open gates; floating slabs glide.</div>
+          <div>🔥 <b>Red sparks</b> destroy <b>anything</b> instantly — you, sentinels, and any red block placed on them. 🔷 <b>Blue sparks</b> are safe to touch, but red blocks placed on them flash white, then crumble after a few seconds — no refund.</div>
+        <div>🧱 <b>Custom maps:</b> editor saves live forever in Custom Maps (main menu) with a snapshot each — play, edit, delete, or bundle them into ordered <b>campaigns</b> you can play through and export/share.</div>
+        <div>🌀 <b>Portals:</b> paint an <b>entrance</b> 🌀 and an <b>exit</b> ⭕ in the same paint color. Walking into the entrance teleports you to its exit. Multiple pairs per color link up in order.</div>
+        <div>🔷 <b>Swap gates:</b> each color needs 3 parts — a solid <b>Swap block</b> 🧱, a dotted <b>Swap echo</b> ▢ you can walk through, and a small <b>Swap switch</b> 🔷 diamond. Touch the lit diamond and the block + echo trade places (the diamond toggles lit/unlit — touch again to swap back). Incomplete sets draw dimmed and sit still.</div>
         </div>
         <div class="rowBtns"><button id="helpBackBtn" class="miniBtn">← Back</button></div>
+      </div>
+    </div>
+    <div id="customMenu" class="overlay" hidden="">
+      <div class="panel" style="max-width:640px">
+        <h2>🧱 Custom Maps</h2>
+        <div class="sub">Levels you save in the editor live here forever (in this browser), with a snapshot of each. Bundle them into campaigns to build your own adventure.</div>
+        <div class="rowBtns" style="margin-bottom:8px"><button id="newCampBtn" class="miniBtn">＋ New campaign</button></div>
+        <h2 style="font-size:15px">📚 Campaigns</h2>
+        <div id="campList"></div>
+        <h2 style="font-size:15px;margin-top:10px">🗺 Custom Levels</h2>
+        <div id="customGrid2"></div>
+        <div class="rowBtns"><button id="customBackBtn" class="miniBtn">← Back</button></div>
+      </div>
+    </div>
+    <div id="campEdit" class="overlay" hidden="">
+      <div class="panel" style="max-width:640px">
+        <h2>📚 <span id="campEditName">Campaign</span></h2>
+        <div class="edRow">Name: <input id="campNameInput" type="text" size="28" maxlength="40"></div>
+        <div class="sub">Tap ▲ ▼ to order the levels. Play runs them in order.</div>
+        <div id="campLevelList"></div>
+        <div class="edRow">Add level: <select id="campAddSelect"></select> <button id="campAddBtn" class="miniBtn">＋ Add</button></div>
+        <div class="rowBtns">
+          <button id="campPlayBtn" class="miniBtn">▶ Play campaign</button>
+          <button id="campExportBtn" class="miniBtn">⬇ Export</button>
+          <button id="campImportBtn" class="miniBtn">⬆ Import</button>
+          <button id="campDeleteBtn" class="miniBtn danger">🗑 Delete</button>
+          <button id="campEditBackBtn" class="miniBtn">← Back</button>
+        </div>
+        <textarea id="campIOText" style="width:100%;height:48px;background:#0e1322;color:#9fe8a8;border:1px solid #3a4666;border-radius:4px;font-size:10px;margin-top:6px" placeholder="Exported campaign JSON appears here — paste one and hit Import to load it."></textarea>
       </div>
     </div>
     <div id="winModal" class="modal" hidden="">
@@ -161,24 +213,7 @@ body { text-align:left; }
   <div id="touchCtrls"><span><button id="tLeftBtn">◀</button> <button id="tRightBtn">▶</button></span><button id="tJumpBtn">⤒</button></div>
   <div id="editor" hidden="">
     <div class="edRow"><b>🛠 LEVEL EDITOR</b><span class="dim">left-click paint · right-click erase · drag works for tiles</span></div>
-    <div id="edBrushes">
-      <button data-brush="stone" class="active">🧱 Stone</button>
-      <button data-brush="destr">🟫 Cracked</button>
-      <button data-brush="wood">🪵 Wood</button>
-      <button data-brush="spikes">🔺 Spikes</button>
-      <button data-brush="rspark">🔥 Red sparks</button>
-      <button data-brush="bspark">🔷 Blue sparks</button>
-      <button data-brush="erase">⌫ Erase tile</button>
-      <button data-brush="coin">🪙 Coin</button>
-      <button data-brush="spawn">🧍 Spawn</button>
-      <button data-brush="exit">🌀 Exit</button>
-      <button data-brush="enemy">👺 Goblin</button>
-      <button data-brush="pickup">📜 Pickup</button>
-      <button data-brush="switch">🔘 Switch</button>
-      <button data-brush="door">🚪 Door</button>
-      <button data-brush="mover">🟪 Mover</button>
-      <button data-brush="torch">🔥 Torch</button>
-    </div>
+    <div id="edBrushes"><div class="edGroup"><span class="edGroupLabel">Terrain</span><button data-brush="stone" title="Stone" class="active">🧱 Stone</button><button data-brush="destr" title="Cracked">🟫 Cracked</button><button data-brush="wood" title="Wood">🪵 Wood</button><button data-brush="erase" title="Erase">⌫ Erase</button></div><div class="edGroup"><span class="edGroupLabel">Hazards</span><button data-brush="spikes" title="Spikes">🔺 Spikes</button><button data-brush="rspark" title="Red sparks">🔥 Red sparks</button><button data-brush="bspark" title="Blue sparks">🔷 Blue sparks</button></div><div class="edGroup"><span class="edGroupLabel">Goal</span><button data-brush="coin" title="Coin">🪙 Coin</button><button data-brush="spawn" title="Spawn">🧍 Spawn</button><button data-brush="exit" title="Exit">🌀 Exit</button></div><div class="edGroup"><span class="edGroupLabel">Foes</span><button data-brush="enemyTrundler" title="Trundler">🛞 Trundler</button><button data-brush="enemyDiamond" title="Shard">🔶 Shard</button><button data-brush="enemyRotor" title="Spinner">🌀 Spinner</button></div><div class="edGroup"><span class="edGroupLabel">Caches</span><button data-brush="pickup" title="Pickup">📜 Pickup</button></div><div class="edGroup"><span class="edGroupLabel">Portals</span><button data-brush="portalIn" title="Portal in">🌀 Portal in</button><button data-brush="portalOut" title="Portal out">⭕ Portal out</button></div><div class="edGroup"><span class="edGroupLabel">Gates</span><button data-brush="swapSolid" title="Swap block">🧱 Swap block</button><button data-brush="swapGhost" title="Swap echo">▢ Swap echo</button><button data-brush="swapSwitch" title="Swap switch">🔷 Swap switch</button><button data-brush="switch" title="Switch">🔘 Switch</button><button data-brush="door" title="Door">🚪 Door</button><button data-brush="mover" title="Mover">🟪 Mover</button></div><div class="edGroup"><span class="edGroupLabel">Decor</span><button data-brush="torch" title="Torch">🔥 Torch</button></div></div>
     <div class="edRow">Name: <input id="edName" type="text" size="18" value="My Castle"> Hint: <input id="edHint" type="text" size="40" value="Collect every coin, then escape!"></div>
     <div class="edRow">Start pieces:
       <label>Brick <input id="edP_single" type="number" min="0" max="20" value="4"></label>
@@ -190,7 +225,10 @@ body { text-align:left; }
       <label>S <input id="edP_S" type="number" min="0" max="20" value="0"></label>
       <label>Z <input id="edP_Z" type="number" min="0" max="20" value="0"></label>
     </div>
+    <div class="edRow">Map size: <input id="edCols" type="number" min="10" max="120" value="30" style="width:52px"> × <input id="edRows" type="number" min="10" max="60" value="17" style="width:52px"> tiles <button id="edSizeBtn" class="miniBtn">↔ Apply size</button> <span class="dim">bigger maps scroll with a camera in play mode</span></div>
     <div class="edRow">Channel: <select id="edChannel"><option value="a">A</option><option value="b">B</option></select>
+      Paint color: <select id="edColor"><option value="blue">🔵 Blue</option><option value="green">🟢 Green</option><option value="purple">🟣 Purple</option></select>
+      <span class="dim">portal pairs + swap sets link by color</span>
       Pickup: <select id="edPickupPiece"><option value="single">Brick</option><option value="domino">Pair</option><option value="tribar">Beam</option><option value="square">Block</option><option value="L">Corner L</option><option value="T">Fork T</option><option value="S">Step S</option><option value="Z">Zig Z</option></select>
       × <input id="edPickupCount" type="number" min="1" max="9" value="2" style="width:40px">
       <select id="edLoadCustom"><option value="">— load custom… —</option></select>
@@ -218,7 +256,7 @@ const T = {
   DESTR: 2,   // destructible by mouse (hammer)
   WOOD: 3,    // permanent wooden platform
   SPIKE: 4,   // hazard, non-solid overlay (sits in cell)
-  RSPARK: 5,  // red sparks: destroy anything instantly (player, goblin, placed blocks)
+  RSPARK: 5,  // red sparks: destroy anything instantly (player, sentinels, placed blocks)
   BSPARK: 6,  // blue sparks: safe to touch, but red blocks placed on them get a short fuse, flash, then crumble
 };
 const TILE_INFO = {
@@ -230,23 +268,28 @@ const TILE_INFO = {
   5: { name: 'Red sparks', solid: false },
   6: { name: 'Blue sparks', solid: false },
 };
-function inBounds(tx, ty) {
-  return tx >= 0 && ty >= 0 && tx < COLS && ty < ROWS;
+function inBounds(tx, ty, cols = COLS, rows = ROWS) {
+  return tx >= 0 && ty >= 0 && tx < cols && ty < rows;
+}
+function gridDims(grid) {
+  const rows = grid.length, cols = (grid[0] || []).length;
+  return { cols, rows };
 }
 function tileToWorld(tx, ty) { return { x: tx * TILE, y: ty * TILE }; }
 function worldToTile(x, y) { return { tx: Math.floor(x / TILE), ty: Math.floor(y / TILE) }; }
 function isSolidTile(v) { return v === T.STONE || v === T.DESTR || v === T.WOOD; }
 
-// Grid helpers — grid is 2D array [ROW][COL] of ints
-function makeEmptyGrid() {
+// Grid helpers — grid is 2D array [ROW][COL] of ints (any rectangular size)
+function makeEmptyGrid(cols = COLS, rows = ROWS) {
   const g = [];
-  for (let y = 0; y < ROWS; y++) g.push(new Array(COLS).fill(T.EMPTY));
+  for (let y = 0; y < rows; y++) g.push(new Array(cols).fill(T.EMPTY));
   return g;
 }
 function cloneGrid(g) { return g.map(r => r.slice()); }
 function withBorder(g, tile = T.STONE) {
-  for (let x = 0; x < COLS; x++) { g[0][x] = tile; g[ROWS - 1][x] = tile; }
-  for (let y = 0; y < ROWS; y++) { g[y][0] = tile; g[y][COLS - 1] = tile; }
+  const rows = g.length, cols = (g[0] || []).length;
+  for (let x = 0; x < cols; x++) { g[0][x] = tile; g[rows - 1][x] = tile; }
+  for (let y = 0; y < rows; y++) { g[y][0] = tile; g[y][cols - 1] = tile; }
   return g;
 }
 function fillRect(g, tx, ty, w, h, tile) {
@@ -364,11 +407,440 @@ function rectsOverlap(x1, y1, w1, h1, x2, y2, w2, h2) {
 }
 
 
+/* src/core/sprites.js */
+
+
+
+// Static sprite painters shared by the game, the level editor, thumbnails and
+// the customs browser. All take explicit pixel coords (no game state); `ph`
+// is an animation phase (0 = frozen frame, used for thumbnails).
+function pcol(color) { return PORTAL_COLORS[color] || PORTAL_COLORS.blue; }
+// ---- tiles (frozen-frame versions of the engine's tile art) ----
+function drawTileSprite(ctx, v, px, py, s, seed = 0) {
+  const u = s / TILE; // engine art is authored at 32px
+  ctx.save();
+  ctx.translate(px, py); ctx.scale(u, u);
+  if (v === T.STONE) {
+    const g = ctx.createLinearGradient(0, 0, 0, TILE);
+    g.addColorStop(0, '#2c3554'); g.addColorStop(0.12, '#232c47'); g.addColorStop(1, '#141a30');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, TILE, TILE);
+    ctx.fillStyle = 'rgba(125,240,255,0.45)'; ctx.fillRect(0, 0, TILE, 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(0, TILE - 3, TILE, 3);
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1;
+    ctx.strokeRect(3.5, 5.5, TILE - 7, TILE - 9);
+    ctx.fillStyle = 'rgba(125,240,255,0.10)';
+    ctx.fillRect(0, 12, TILE, 1);
+    if ((seed % 5) === 0) {
+      ctx.strokeStyle = 'rgba(125,240,255,0.35)'; ctx.lineWidth = 1.5;
+      ctx.strokeRect(8, 8, TILE - 16, TILE - 16);
+      ctx.beginPath();
+      ctx.moveTo(8, 8); ctx.lineTo(TILE - 8, TILE - 8);
+      ctx.moveTo(TILE - 8, 8); ctx.lineTo(8, TILE - 8);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(125,240,255,0.3)'; ctx.fillRect(14, 14, 4, 4);
+    }
+  } else if (v === T.DESTR) {
+    const g = ctx.createLinearGradient(0, 0, 0, TILE);
+    g.addColorStop(0, '#5a3a1e'); g.addColorStop(0.5, '#3d2812'); g.addColorStop(1, '#241505');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, TILE, TILE);
+    ctx.fillStyle = 'rgba(255,178,87,0.85)'; ctx.fillRect(0, 0, TILE, 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(0, TILE - 3, TILE, 3);
+    ctx.strokeStyle = 'rgba(255,170,60,0.9)'; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(6, 6); ctx.lineTo(19, 18); ctx.lineTo(13, 27);
+    ctx.moveTo(26, 7); ctx.lineTo(18, 18);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,220,150,0.35)'; ctx.lineWidth = 1;
+    ctx.strokeRect(4.5, 4.5, TILE - 9, TILE - 9);
+  } else if (v === T.WOOD) {
+    const g = ctx.createLinearGradient(0, 0, 0, TILE);
+    g.addColorStop(0, '#d8b25e'); g.addColorStop(0.25, '#a87f34'); g.addColorStop(1, '#5e4215');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, TILE, TILE);
+    ctx.fillStyle = 'rgba(255,240,200,0.7)'; ctx.fillRect(0, 0, TILE, 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(0, TILE - 3, TILE, 3);
+    ctx.fillStyle = '#2a1c08';
+    for (const [rx, ry] of [[6, 6], [26, 6], [6, 26], [26, 26]]) { ctx.beginPath(); ctx.arc(rx, ry, 2.2, 0, 7); ctx.fill(); }
+    ctx.strokeStyle = 'rgba(60,35,5,0.8)'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(9.5, 11.5, TILE - 19, 9);
+  } else if (v === T.SPIKE) {
+    ctx.fillStyle = '#0b0f22'; ctx.fillRect(0, 0, TILE, TILE);
+    ctx.fillStyle = 'rgba(125,240,255,0.25)'; ctx.fillRect(0, TILE - 9, TILE, 2);
+    ctx.fillStyle = '#05070f'; ctx.fillRect(0, 24, TILE, 8);
+    for (let i = 0; i < 4; i++) {
+      const x0 = i * 8;
+      const grad = ctx.createLinearGradient(0, 8, 0, 32);
+      grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.4, '#9fd8ff'); grad.addColorStop(1, '#2a3a55');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.moveTo(x0, 32); ctx.lineTo(x0 + 4, 8 + (i % 2) * 3); ctx.lineTo(x0 + 8, 32); ctx.fill();
+      ctx.fillStyle = 'rgba(255,90,90,0.85)'; ctx.fillRect(x0 + 3, 8 + (i % 2) * 3, 2, 3);
+    }
+  } else if (v === T.RSPARK || v === T.BSPARK) {
+    const red = v === T.RSPARK;
+    ctx.fillStyle = '#0b0f22'; ctx.fillRect(0, 0, TILE, TILE);
+    ctx.strokeStyle = red ? 'rgba(255,90,60,0.4)' : 'rgba(77,227,255,0.4)';
+    ctx.lineWidth = 1; ctx.strokeRect(2.5, 2.5, TILE - 5, TILE - 5);
+    for (let i = 0; i < 3; i++) {
+      const x0 = 7 + i * 9, hgt = red ? 20 : 14, by = 30;
+      ctx.fillStyle = red ? (i === 1 ? '#ff7b3c' : '#e03525') : (i === 1 ? '#8df2ff' : '#2a9fd8');
+      ctx.beginPath();
+      ctx.moveTo(x0 - 3, by); ctx.lineTo(x0 + 2, by - hgt);
+      ctx.lineTo(x0 + 4, by - hgt * 0.5); ctx.lineTo(x0 + 3, by);
+      ctx.closePath(); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+// ---- coin ----
+function drawCoin(ctx, px, py, s, ph = 0.6) {
+  const cx = px + s / 2, cy = py + s / 2, r = s * 0.32;
+  const sq = Math.abs(Math.cos(ph));
+  const halo = ctx.createRadialGradient(cx, cy, 1, cx, cy, s * 0.7);
+  halo.addColorStop(0, 'rgba(255,215,90,0.55)'); halo.addColorStop(1, 'rgba(255,215,90,0)');
+  ctx.fillStyle = halo; ctx.fillRect(cx - s * 0.7, cy - s * 0.7, s * 1.4, s * 1.4);
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(Math.max(0.3, sq), 1);
+  ctx.save(); ctx.shadowColor = '#ffd257'; ctx.shadowBlur = 8;
+  ctx.fillStyle = '#7a5410'; ctx.beginPath(); ctx.arc(0, 0, r + 2, 0, 7); ctx.fill();
+  const gg = ctx.createLinearGradient(0, -r, 0, r);
+  gg.addColorStop(0, '#fff3c0'); gg.addColorStop(0.5, '#ffd257'); gg.addColorStop(1, '#b07a10');
+  ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.fill();
+  ctx.restore();
+  ctx.strokeStyle = '#8a5f10'; ctx.lineWidth = Math.max(1, s * 0.07);
+  ctx.beginPath();
+  ctx.moveTo(-r * 0.45, -r * 0.45); ctx.lineTo(r * 0.45, r * 0.45);
+  ctx.moveTo(r * 0.45, -r * 0.45); ctx.lineTo(-r * 0.45, r * 0.45);
+  ctx.stroke();
+  ctx.restore();
+}
+// ---- red pickup cache (piece shape) ----
+function drawPickup(ctx, pid, count, px, py, s) {
+  const cells = (PIECES[pid] && PIECES[pid].cells) || [[1]];
+  const w = cells[0].length, h = cells.length;
+  const cs = Math.min(s * 0.34, (s * 0.86) / w, (s * 0.62) / h);
+  const bw = w * cs, bh = h * cs;
+  const ox = px + (s - bw) / 2, oy = py + s * 0.12;
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath(); ctx.ellipse(px + s / 2, py + s - 3, bw * 0.4, 2.5, 0, 0, 7); ctx.fill();
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (!cells[y][x]) continue;
+    const bx = ox + x * cs, by = oy + y * cs;
+    const g = ctx.createLinearGradient(0, by, 0, by + cs);
+    g.addColorStop(0, '#ff6b9a'); g.addColorStop(1, '#a11c4a');
+    ctx.fillStyle = g; ctx.fillRect(bx, by, Math.max(1, cs - 0.5), Math.max(1, cs - 0.5));
+    ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillRect(bx, by + 1, Math.max(1, cs - 0.5), 2);
+  }
+  if ((count || 1) > 1) {
+    ctx.fillStyle = 'rgba(6,10,24,0.9)';
+    ctx.fillRect(px + s - 16, py + s - 13, 15, 11);
+    ctx.strokeStyle = '#7df0ff'; ctx.lineWidth = 1;
+    ctx.strokeRect(px + s - 16, py + s - 13, 15, 11);
+    ctx.fillStyle = '#fff'; ctx.font = `bold ${Math.max(8, s * 0.3)}px ui-monospace, monospace`;
+    ctx.textAlign = 'center'; ctx.fillText('×' + count, px + s - 8, py + s - 4);
+  }
+}
+// ---- spawn marker (little knight) + exit portal ----
+function drawSpawn(ctx, px, py, s) {
+  const cx = px + s / 2;
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath(); ctx.ellipse(cx, py + s - 3, s * 0.28, 3, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#1f7a4d';
+  ctx.fillRect(px + s * 0.28, py + s * 0.45, s * 0.44, s * 0.32);
+  ctx.fillStyle = '#f4c890';
+  ctx.fillRect(px + s * 0.32, py + s * 0.26, s * 0.36, s * 0.22);
+  ctx.fillStyle = '#1a2b55';
+  ctx.fillRect(px + s * 0.28, py + s * 0.18, s * 0.44, s * 0.16);
+  ctx.save(); ctx.shadowColor = '#7df0ff'; ctx.shadowBlur = 5;
+  ctx.fillStyle = '#d8fbff';
+  ctx.fillRect(px + s * 0.55, py + s * 0.3, s * 0.1, s * 0.08);
+  ctx.restore();
+}
+function drawExit(ctx, px, py, s, open = true) {
+  const cx = px + s / 2, cy = py + s / 2;
+  const ag = ctx.createLinearGradient(px, 0, px + s, 0);
+  ag.addColorStop(0, '#1a2340'); ag.addColorStop(0.5, '#2e3d68'); ag.addColorStop(1, '#1a2340');
+  ctx.fillStyle = ag;
+  ctx.fillRect(px - 2, py - 4, s + 4, s + 6);
+  ctx.strokeStyle = open ? '#7df0ff' : 'rgba(125,240,255,0.3)'; ctx.lineWidth = 2;
+  ctx.strokeRect(px - 2, py - 4, s + 4, s + 6);
+  const cols = open ? ['#12306e', '#2f6fd0', '#6ec8ff', '#e8fbff'] : ['#2b3350', '#3d4a6e', '#4a587f', '#63667c'];
+  for (let i = 3; i >= 0; i--) {
+    ctx.fillStyle = cols[i];
+    ctx.beginPath(); ctx.arc(cx, cy, Math.max(2, s * 0.4 - i * s * 0.09), 0, 7); ctx.fill();
+  }
+  ctx.fillStyle = open ? '#0a2a55' : '#1a2340';
+  ctx.beginPath(); ctx.arc(cx, cy, 2.5, 0, 7); ctx.fill();
+}
+// ---- sentinels (pure: e = {dir,dx,dy,anim,spin}) ----
+function drawTrundler(ctx, e, cx, cy) {
+  const w = 24, h = 20;
+  const x = cx - w / 2, y = cy - h / 2;
+  ctx.save();
+  ctx.shadowColor = '#4de3ff'; ctx.shadowBlur = 10;
+  ctx.strokeStyle = '#9ff3ff'; ctx.lineWidth = 1.6;
+  ctx.fillStyle = 'rgba(10,30,44,0.92)';
+  ctx.beginPath();
+  ctx.moveTo(x + 2, y + h - 4);
+  ctx.lineTo(x + 2, y + 7); ctx.lineTo(x + 8, y + 2);
+  ctx.lineTo(x + w - 8, y + 2); ctx.lineTo(x + w - 2, y + 7);
+  ctx.lineTo(x + w - 2, y + h - 4); ctx.closePath();
+  ctx.fill(); ctx.stroke();
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(77,227,255,0.55)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x + 5, y + 8); ctx.lineTo(x + w - 5, y + 8); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x + 5, y + 12); ctx.lineTo(x + w - 5, y + 12); ctx.stroke();
+  ctx.save();
+  ctx.shadowColor = e.dir > 0 ? '#ff5a7a' : '#4dff96'; ctx.shadowBlur = 8;
+  ctx.fillStyle = e.dir > 0 ? '#ff8aa5' : '#8dffb0';
+  ctx.fillRect(e.dir > 0 ? x + w - 10 : x + 4, y + 4.5, 6, 2.4);
+  ctx.restore();
+  ctx.fillStyle = '#0a1626';
+  const off = ((e.anim || 0) * 6 * (e.dir || 1)) % 7;
+  for (let i = 0; i < 4; i++) {
+    const txp = x + 3 + i * 6 + off;
+    if (txp < x + 1 || txp > x + w - 5) continue;
+    ctx.fillRect(txp, y + h - 3, 4, 3);
+  }
+  ctx.fillStyle = 'rgba(77,227,255,0.8)';
+  ctx.fillRect(x + 3, y + h - 3, w - 6, 1);
+  ctx.strokeStyle = 'rgba(192,125,255,0.9)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(cx, y + 2); ctx.lineTo(cx, y - 3); ctx.stroke();
+  ctx.fillStyle = 'rgba(224,170,255,0.8)';
+  ctx.beginPath(); ctx.arc(cx, y - 4, 1.8, 0, 7); ctx.fill();
+}
+function drawRotor(ctx, e, cx, cy) {
+  ctx.save();
+  ctx.strokeStyle = 'rgba(192,125,255,0.85)'; ctx.lineWidth = 1.6;
+  ctx.shadowColor = '#c07dff'; ctx.shadowBlur = 10;
+  ctx.setLineDash([7, 5]);
+  ctx.lineDashOffset = -(e.spin || 0) * 8;
+  ctx.beginPath(); ctx.arc(cx, cy, 15, 0, Math.PI * 2); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(cx + (e.dx || 1) * 10, cy + (e.dy || 0) * 10); ctx.lineTo(cx + (e.dx || 1) * 15, cy + (e.dy || 0) * 15); ctx.stroke();
+  for (let i = 0; i < 3; i++) {
+    const a = (e.spin || 0) + i * Math.PI * 2 / 3;
+    const bx = cx + Math.cos(a) * 9, by = cy + Math.sin(a) * 9;
+    ctx.strokeStyle = '#4de3ff'; ctx.lineWidth = 2.4;
+    ctx.shadowColor = '#4de3ff'; ctx.shadowBlur = 8;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(bx, by); ctx.stroke();
+    ctx.fillStyle = '#d8fbff';
+    ctx.beginPath(); ctx.arc(bx, by, 2.2, 0, 7); ctx.fill();
+  }
+  ctx.shadowColor = '#c07dff'; ctx.shadowBlur = 12;
+  ctx.fillStyle = '#1a1030';
+  ctx.strokeStyle = '#e0aaff'; ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const a = Math.PI / 6 + i * Math.PI / 3;
+    const qx = cx + Math.cos(a) * 5.5, qy = cy + Math.sin(a) * 5.5;
+    if (i === 0) ctx.moveTo(qx, qy); else ctx.lineTo(qx, qy);
+  }
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(224,170,255,0.9)';
+  ctx.beginPath(); ctx.arc(cx, cy, 2, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function drawDiamond(ctx, e, cx, cy) {
+  const y = cy + Math.sin((e.anim || 0) * 1.8) * 2.5, w = 13, h = 15;
+  ctx.save();
+  const grad = ctx.createLinearGradient(cx, 0, cx - (e.dir || 1) * 22, 0);
+  grad.addColorStop(0, 'rgba(255,210,87,0.5)'); grad.addColorStop(1, 'rgba(255,210,87,0)');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(cx - (e.dir || 1) * 2, y - 3); ctx.lineTo(cx - (e.dir || 1) * 22, y); ctx.lineTo(cx - (e.dir || 1) * 2, y + 3);
+  ctx.closePath(); ctx.fill();
+  ctx.shadowColor = '#ffd257'; ctx.shadowBlur = 12;
+  ctx.fillStyle = 'rgba(30,22,8,0.94)';
+  ctx.strokeStyle = '#ffe9a3'; ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(cx, y - h); ctx.lineTo(cx + w, y); ctx.lineTo(cx, y + h); ctx.lineTo(cx - w, y);
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = 'rgba(255,210,87,0.65)'; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(cx, y - h); ctx.lineTo(cx, y + h); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cx - w, y); ctx.lineTo(cx + w, y); ctx.stroke();
+  ctx.save();
+  ctx.translate(cx, cy); ctx.rotate(e.anim || 0);
+  ctx.strokeStyle = '#4de3ff'; ctx.lineWidth = 1.4;
+  ctx.shadowColor = '#4de3ff'; ctx.shadowBlur = 6;
+  ctx.strokeRect(-4.5, -4.5, 9, 9);
+  ctx.restore();
+  ctx.fillStyle = 'rgba(255,240,200,0.9)';
+  ctx.shadowColor = '#fff'; ctx.shadowBlur = 8;
+  ctx.beginPath(); ctx.arc(cx, y, 2.4, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function drawEnemy(ctx, type, cx, cy, ph = 0) {
+  const e = { dir: 1, dx: 1, dy: 0, anim: ph, spin: ph * 0.8 };
+  if (type === 'rotor') drawRotor(ctx, e, cx, cy);
+  else if (type === 'diamond') drawDiamond(ctx, e, cx, cy);
+  else drawTrundler(ctx, e, cx, cy);
+}
+// ---- switch / door / mover ----
+function drawSwitch(ctx, px, py, s, pressed = false) {
+  ctx.fillStyle = '#141a30';
+  ctx.fillRect(px + 2, py + s * 0.35, s - 4, s * 0.3);
+  ctx.strokeStyle = 'rgba(125,240,255,0.5)'; ctx.lineWidth = 1;
+  ctx.strokeRect(px + 2, py + s * 0.35, s - 4, s * 0.3);
+  ctx.save(); ctx.shadowColor = pressed ? '#4dff96' : '#ffc857'; ctx.shadowBlur = 8;
+  ctx.fillStyle = pressed ? '#4dff96' : '#ffc857';
+  ctx.fillRect(px + 8, py + (pressed ? s * 0.4 : s * 0.2), s - 16, s * 0.22);
+  ctx.restore();
+}
+function drawDoor(ctx, px, py, s, wT = 1, hT = 3) {
+  const w = wT * s, h = hT * s;
+  ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(px - 2, py, w + 4, h + 4);
+  const g = ctx.createLinearGradient(px, 0, px + w, 0);
+  g.addColorStop(0, '#2b3350'); g.addColorStop(0.5, '#4a587f'); g.addColorStop(1, '#2b3350');
+  ctx.fillStyle = g; ctx.fillRect(px, py, w, h);
+  ctx.fillStyle = 'rgba(125,240,255,0.4)';
+  for (let xx = px + 5; xx < px + w; xx += 10) ctx.fillRect(xx, py + 2, 3, h - 4);
+  ctx.fillStyle = '#7df0ff'; ctx.fillRect(px, py, w, 2);
+}
+function drawMover(ctx, px, py, s, wT = 3, hT = 1) {
+  const w = wT * s, h = hT * s;
+  const g = ctx.createLinearGradient(0, py, 0, py + h);
+  g.addColorStop(0, '#3d4a75'); g.addColorStop(0.3, '#232c47'); g.addColorStop(1, '#12172b');
+  ctx.fillStyle = g; ctx.fillRect(px, py, w, h);
+  ctx.strokeStyle = 'rgba(125,240,255,0.7)'; ctx.lineWidth = 1.5;
+  ctx.strokeRect(px + 1, py + 1, w - 2, h - 2);
+  ctx.save(); ctx.shadowColor = '#ff5a8a'; ctx.shadowBlur = 6;
+  ctx.fillStyle = '#ff5a8a';
+  ctx.fillRect(px + 6, py + h / 2 - 2, Math.min(9, w - 12), 4);
+  ctx.restore();
+}
+// ---- portals + swap gates ----
+function drawPortal(ctx, color, isIn, px, py, s) {
+  const c = pcol(color), cx = px + s / 2, cy = py + s / 2;
+  ctx.fillStyle = '#0b0f22'; ctx.fillRect(px, py, s, s);
+  ctx.strokeStyle = c.b; ctx.lineWidth = 1.5;
+  ctx.strokeRect(px + 2.5, py + 2.5, s - 5, s - 5);
+  if (isIn) {
+    ctx.strokeStyle = c.a; ctx.lineWidth = 2;
+    for (const r of [0.42, 0.3, 0.18]) {
+      ctx.globalAlpha = 0.85;
+      ctx.beginPath(); ctx.arc(cx, cy, s * r, 0, 7); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#05070f';
+    ctx.beginPath(); ctx.arc(cx, cy, s * 0.12, 0, 7); ctx.fill();
+    ctx.strokeStyle = c.core; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, cy, s * 0.12, 0, 7); ctx.stroke();
+  } else {
+    ctx.save(); ctx.shadowColor = c.a; ctx.shadowBlur = 10;
+    ctx.fillStyle = c.core;
+    ctx.beginPath(); ctx.arc(cx, cy, s * 0.15, 0, 7); ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = c.a; ctx.lineWidth = 2;
+    for (const r of [0.28, 0.42]) {
+      ctx.globalAlpha = 0.7;
+      ctx.beginPath(); ctx.arc(cx, cy, s * r, 0, 7); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+function drawSwapSolid(ctx, color, px, py, s) {
+  const c = pcol(color);
+  ctx.fillStyle = c.a + '2e'; ctx.fillRect(px - 2, py - 2, s + 4, s + 4);
+  const g = ctx.createLinearGradient(0, py, 0, py + s);
+  g.addColorStop(0, c.b); g.addColorStop(0.45, c.b + 'aa'); g.addColorStop(1, '#10142b');
+  ctx.fillStyle = g; ctx.fillRect(px, py, s, s);
+  ctx.fillStyle = c.a; ctx.fillRect(px, py, s, 2);
+  ctx.save();
+  ctx.translate(px + s / 2, py + s / 2); ctx.rotate(Math.PI / 4);
+  ctx.fillStyle = c.core; ctx.fillRect(-4, -4, 8, 8);
+  ctx.restore();
+  ctx.strokeStyle = c.a; ctx.lineWidth = 1.5;
+  ctx.strokeRect(px + 1.5, py + 1.5, s - 3, s - 3);
+}
+function drawSwapEcho(ctx, color, px, py, s) {
+  const c = pcol(color);
+  ctx.save();
+  ctx.globalAlpha = 0.85;
+  ctx.strokeStyle = c.a; ctx.lineWidth = 2;
+  ctx.setLineDash([6, 4]);
+  ctx.strokeRect(px + 2, py + 2, s - 4, s - 4);
+  ctx.setLineDash([]);
+  ctx.globalAlpha = 0.14;
+  ctx.fillStyle = c.a;
+  ctx.fillRect(px + 2, py + 2, s - 4, s - 4);
+  ctx.restore();
+}
+function drawSwapDiamond(ctx, color, lit, px, py, s) {
+  const c = pcol(color), cx = px + s / 2, cy = py + s / 2;
+  ctx.save();
+  ctx.translate(cx, cy); ctx.rotate(Math.PI / 4);
+  const q = s * 0.26;
+  if (lit) { ctx.shadowColor = c.a; ctx.shadowBlur = 10; }
+  ctx.fillStyle = lit ? c.a : '#141a30';
+  ctx.fillRect(-q / 2, -q / 2, q, q);
+  ctx.shadowBlur = 0;
+  if (lit) { ctx.fillStyle = c.core; ctx.fillRect(-2, -2, 4, 4); }
+  else { ctx.strokeStyle = c.b; ctx.lineWidth = 1.5; ctx.strokeRect(-q / 2, -q / 2, q, q); }
+  ctx.restore();
+}
+// ---- torch ----
+function drawTorch(ctx, px, py, s) {
+  const x = px + s / 2, y = py + s / 2;
+  ctx.fillStyle = '#1a2340'; ctx.fillRect(x - 5, y - 2, 10, 14);
+  ctx.fillStyle = '#2e3d68'; ctx.fillRect(x - 5, y - 2, 10, 3);
+  ctx.save();
+  ctx.fillStyle = '#ff7b2a';
+  ctx.beginPath(); ctx.ellipse(x, y - 7, 5.5, 7.5, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ffd257';
+  ctx.beginPath(); ctx.ellipse(x, y - 6, 3, 4.5, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.ellipse(x, y - 5, 1.4, 2.2, 0, 0, 7); ctx.fill();
+  ctx.restore();
+}
+// ---- full-level snapshot (thumbnails + customs browser) ----
+function renderLevelThumb(level, maxW = 256) {
+  const tiles = level.tiles || [[]];
+  const rows = tiles.length, cols = (tiles[0] || []).length || 1;
+  const s = Math.max(2, Math.min(12, maxW / cols));
+  const cv = document.createElement('canvas');
+  cv.width = Math.max(1, Math.round(cols * s)); cv.height = Math.max(1, Math.round(rows * s));
+  const ctx = cv.getContext('2d');
+  const bg = ctx.createLinearGradient(0, 0, 0, cv.height);
+  bg.addColorStop(0, '#0a1130'); bg.addColorStop(1, '#05070f');
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, cv.width, cv.height);
+  const X = tx => tx * s, Y = ty => ty * s;
+  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+    const v = tiles[y][x];
+    if (v) drawTileSprite(ctx, v, X(x), Y(y), s, (x * 7 + y * 13) % 5);
+  }
+  for (const p of (level.portalsIn || [])) { if (inB(p)) drawPortal(ctx, p.color, true, X(p.tx), Y(p.ty), s); }
+  for (const p of (level.portalsOut || [])) { if (inB(p)) drawPortal(ctx, p.color, false, X(p.tx), Y(p.ty), s); }
+  for (const q of (level.swapSolids || [])) { if (inB(q)) drawSwapSolid(ctx, q.color, X(q.tx), Y(q.ty), s); }
+  for (const q of (level.swapGhosts || [])) { if (inB(q)) drawSwapEcho(ctx, q.color, X(q.tx), Y(q.ty), s); }
+  for (const q of (level.swapSwitches || [])) { if (inB(q)) drawSwapDiamond(ctx, q.color, true, X(q.tx), Y(q.ty), s); }
+  for (const m of (level.movers || [])) {
+    if (inB(m)) drawMover(ctx, X(m.tx), Y(m.ty), s, Math.min(m.w || 3, cols - m.tx), m.h || 1);
+  }
+  for (const dr of (level.doors || [])) {
+    if (inB(dr)) drawDoor(ctx, X(dr.tx), Y(dr.ty), s, 1, Math.min(dr.h || 3, rows - dr.ty));
+  }
+  for (const sw of (level.switches || [])) { if (inB(sw)) drawSwitch(ctx, X(sw.tx), Y(sw.ty), s); }
+  for (const c of (level.coins || [])) { if (inB(c)) drawCoin(ctx, X(c.tx), Y(c.ty), s); }
+  for (const p of (level.pickups || [])) { if (inB(p)) drawPickup(ctx, p.piece, p.count, X(p.tx), Y(p.ty), s); }
+  for (const e of (level.enemies || [])) {
+    if (!inB(e)) continue;
+    drawEnemy(ctx, e.type || 'trundler', X(e.tx) + s / 2, Y(e.ty) + s / 2, 0.6);
+  }
+  for (const t of (level.torches || [])) { if (inB(t)) drawTorch(ctx, X(t.tx), Y(t.ty), s); }
+  if (level.spawn && inB(level.spawn)) drawSpawn(ctx, X(level.spawn.tx), Y(level.spawn.ty), s);
+  if (level.exit && inB(level.exit)) drawExit(ctx, X(level.exit.tx), Y(level.exit.ty), s, true);
+  function inB(e) { return e.tx >= 0 && e.ty >= 0 && e.tx < cols && e.ty < rows; }
+  return cv.toDataURL('image/jpeg', 0.72);
+}
+
+
 /* src/core/save.js */
-// Local persistent saves: progression, customs, settings.
-const K = { prog: 'cob_save_v1', custom: 'cob_custom_v1', settings: 'cob_settings_v1' };
+
+// Local persistent saves: progression, customs, campaigns, settings.
+const K = { prog: 'cob_save_v1', custom: 'cob_custom_v1', settings: 'cob_settings_v1', camps: 'cob_camps_v1' };
 function readJSON(key, fb) { try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fb; } catch { return fb; } }
-function writeJSON(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch {} }
+function writeJSON(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); return true; } catch { return false; } }
+function uid(prefix) { return prefix + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
 const Save = {
   getProgress() { return readJSON(K.prog, { unlocked: 1, completed: {} }); },
   setProgress(p) { writeJSON(K.prog, p); },
@@ -380,10 +852,66 @@ const Save = {
     Save.setProgress(p); return p;
   },
   reset() { writeJSON(K.prog, { unlocked: 1, completed: {} }); },
-  getCustoms() { return readJSON(K.custom, []); },
-  setCustoms(list) { writeJSON(K.custom, list); },
+  // Customs are level objects + {uid, thumb?}. Old entries (bare levels) are
+  // migrated on read: assigned a uid and written back.
+  getCustoms() {
+    const list = readJSON(K.custom, []);
+    let dirty = false;
+    for (const c of list) {
+      if (!c.uid) { c.uid = uid('c'); dirty = true; }
+    }
+    if (dirty) writeJSON(K.custom, list);
+    return list;
+  },
+  setCustoms(list) { return writeJSON(K.custom, list); },
   addCustom(level) {
-    const l = Save.getCustoms(); l.push(level); Save.setCustoms(l); return l;
+    const l = Save.getCustoms();
+    if (!level.uid) level.uid = uid('c');
+    l.push(level); writeJSON(K.custom, l); return l;
+  },
+  saveCustomThumb(entry) {
+    // (re)renders the snapshot image for a custom level; keeps list small by
+    // storing a compact JPEG. Returns true if it fit in storage.
+    if (!entry.uid) entry.uid = uid('c');
+    try { entry.thumb = renderLevelThumb(entry, 256); } catch { entry.thumb = null; }
+    const list = Save.getCustoms();
+    const i = list.findIndex(c => c.uid && c.uid === entry.uid);
+    if (i >= 0) list[i] = entry; else list.push(entry);
+    if (!writeJSON(K.custom, list)) {
+      // quota: retry without thumbnail
+      entry.thumb = null;
+      if (i >= 0) list[i] = entry;
+      return writeJSON(K.custom, list);
+    }
+    return true;
+  },
+  deleteCustom(levelUid) {
+    Save.setCustoms(Save.getCustoms().filter(c => c.uid !== levelUid));
+    // drop from campaigns
+    const camps = Save.getCampaigns();
+    let dirty = false;
+    for (const camp of camps) {
+      const n = camp.levelUids.filter(u => u !== levelUid);
+      if (n.length !== camp.levelUids.length) { camp.levelUids = n; dirty = true; }
+    }
+    if (dirty) Save.setCampaigns(camps);
+  },
+  // Campaigns: ordered playlists of custom levels: [{uid, name, levelUids:[]}]
+  getCampaigns() {
+    const list = readJSON(K.camps, []);
+    let dirty = false;
+    for (const c of list) {
+      if (!c.uid) { c.uid = uid('k'); dirty = true; }
+      if (!Array.isArray(c.levelUids)) { c.levelUids = []; dirty = true; }
+    }
+    if (dirty) writeJSON(K.camps, list);
+    return list;
+  },
+  setCampaigns(list) { return writeJSON(K.camps, list); },
+  addCampaign(name) {
+    const list = Save.getCampaigns();
+    const c = { uid: uid('k'), name: name || 'Untitled campaign', levelUids: [] };
+    list.push(c); writeJSON(K.camps, list); return c;
   },
   getSettings() { return readJSON(K.settings, { sfx: true, music: true, shake: true }); },
   setSettings(s) { writeJSON(K.settings, s); },
@@ -473,24 +1001,27 @@ function stopMusic() { if (musicTimer) { clearInterval(musicTimer); musicTimer =
 
 
 /* src/core/fx.js */
-// Lightweight particle + floating-text + screenshake system.
+// Lightweight particle + floating-text + screenshake system (sleek glow pass).
 class FX {
   constructor() { this.parts = []; this.texts = []; this.shake = 0; }
   burst(x, y, n = 12, opts = {}) {
-    const colors = opts.colors || ['#cf3f66', '#8e8e96', '#ef7ba0', '#4a4a52'];
+    const colors = opts.colors || ['#ff5a8a', '#4de3ff', '#ffd257', '#ffffff'];
     for (let i = 0; i < n; i++) {
       const a = Math.random() * Math.PI * 2, sp = (opts.speed || 160) * (0.3 + Math.random() * 0.9);
       this.parts.push({
         x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - (opts.up || 60),
         life: 0, max: 0.4 + Math.random() * (opts.life || 0.5),
         size: 2 + Math.random() * (opts.size || 3), color: colors[(Math.random() * colors.length) | 0],
-        grav: opts.grav ?? 900,
+        grav: opts.grav ?? 900, glow: opts.glow ?? true,
       });
     }
   }
-  debris(x, y) { this.burst(x, y, 16, { colors: ['#8e8e96', '#6b6b73', '#cf3f66', '#4a4a52'], speed: 220, size: 4 }); }
-  sparkle(x, y) { this.burst(x, y, 10, { colors: ['#ffe9a3', '#ffd257', '#fff7d6'], speed: 90, grav: 200, size: 2.5 }); }
-  poof(x, y) { this.burst(x, y, 10, { colors: ['#cfd2e0', '#9aa0b5', '#ffffff'], speed: 110, grav: 100, size: 3 }); }
+  debris(x, y) { this.burst(x, y, 16, { colors: ['#ffb257', '#ff5a3c', '#4de3ff', '#ffffff'], speed: 220, size: 4 }); }
+  sparkle(x, y) { this.burst(x, y, 12, { colors: ['#ffe9a3', '#ffd257', '#fff7d6', '#4de3ff'], speed: 110, grav: 200, size: 2.5 }); }
+  poof(x, y) { this.burst(x, y, 10, { colors: ['#cfd2e0', '#9aa0b5', '#ffffff', '#4de3ff'], speed: 110, grav: 100, size: 3 }); }
+  ember(x, y) {
+    this.parts.push({ x: x + (Math.random() - 0.5) * 10, y, vx: (Math.random() - 0.5) * 20, vy: -30 - Math.random() * 40, life: 0, max: 0.9 + Math.random() * 0.6, size: 1.5 + Math.random() * 2, color: Math.random() < 0.5 ? '#ffb257' : '#4de3ff', grav: -60, glow: true });
+  }
   placeFlash(x, y, w, h) { this.texts.push({ x: x + w / 2, y, vy: -30, life: 0, max: 0.4, str: '', ring: { w, h } }); }
   floatText(x, y, str, color = '#ffe9a3') { this.texts.push({ x, y, vy: -46, life: 0, max: 0.9, str, color }); }
   addShake(a = 5) { this.shake = Math.min(9, this.shake + a); }
@@ -502,23 +1033,37 @@ class FX {
     this.shake = Math.max(0, this.shake - dt * 26);
   }
   draw(ctx) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
     for (const p of this.parts) {
       const a = 1 - p.life / p.max;
-      ctx.globalAlpha = a;
+      ctx.globalAlpha = a * 0.9;
       ctx.fillStyle = p.color;
-      ctx.fillRect(p.x | 0, p.y | 0, p.size, p.size);
+      const s = p.size * (0.6 + a * 0.7);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, s, 0, 7);
+      ctx.fill();
+      if (p.glow) {
+        ctx.globalAlpha = a * 0.25;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, s * 2.6, 0, 7);
+        ctx.fill();
+      }
     }
+    ctx.restore();
     ctx.globalAlpha = 1;
     for (const t of this.texts) {
       const a = 1 - t.life / t.max;
       if (t.ring) {
         ctx.globalAlpha = a * 0.9;
-        ctx.strokeStyle = '#ffe9a3'; ctx.lineWidth = 2;
+        ctx.strokeStyle = '#7df0ff'; ctx.lineWidth = 2;
+        ctx.shadowColor = '#4de3ff'; ctx.shadowBlur = 12;
         ctx.strokeRect(t.x - t.ring.w / 2, t.y, t.ring.w, 12);
+        ctx.shadowBlur = 0;
       } else {
         ctx.globalAlpha = a;
-        ctx.font = 'bold 13px monospace'; ctx.textAlign = 'center';
-        ctx.fillStyle = '#2a1a08'; ctx.fillText(t.str, t.x + 1, t.y + 1);
+        ctx.font = 'bold 13px ui-monospace, Menlo, monospace'; ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(4,8,20,0.9)'; ctx.fillText(t.str, t.x + 1, t.y + 1);
         ctx.fillStyle = t.color; ctx.fillText(t.str, t.x, t.y);
       }
     }
@@ -528,12 +1073,14 @@ class FX {
 
 
 /* src/core/themes.js */
-// World themes: background palettes per level band. Future packs add entries here.
+// World themes: sleek arcane-castle palettes per level band.
+// sky = [top, horizon] gradient; far = distant silhouette; glow = horizon energy;
+// accent = neon trim; fog = drifting mist tint.
 const THEMES = [
-  { id: 'gatehouse', name: 'Gatehouse', sky: ['#1c2340', '#2c3a5e'], wall: '#3a4666', floor: '#232c47', banner: '#b03a3a', fog: 'rgba(120,150,220,0.05)' },
-  { id: 'crypt', name: 'Crypt', sky: ['#191423', '#2b2140'], wall: '#463a5e', floor: '#221b33', banner: '#5e3fa3', fog: 'rgba(150,120,220,0.06)' },
-  { id: 'forge', name: 'Forge', sky: ['#2a140f', '#4a2415'], wall: '#6e4530', floor: '#331a10', banner: '#e07b2a', fog: 'rgba(255,150,60,0.06)' },
-  { id: 'tower', name: 'Moon Tower', sky: ['#0d1b2e', '#1d3a5e'], wall: '#33507a', floor: '#14273f', banner: '#3fa3c9', fog: 'rgba(120,200,255,0.06)' },
+  { id: 'gatehouse', name: 'Gatehouse', sky: ['#070b1c', '#1b2b55'], wall: '#3a4666', floor: '#232c47', banner: '#b03a3a', fog: 'rgba(120,150,220,0.05)', far: '#101737', glow: '#4de3ff', accent: '#4de3ff' },
+  { id: 'crypt', name: 'Crypt', sky: ['#0c0718', '#2c1c55'], wall: '#463a5e', floor: '#221b33', banner: '#5e3fa3', fog: 'rgba(150,120,220,0.06)', far: '#180f33', glow: '#b06bff', accent: '#b06bff' },
+  { id: 'forge', name: 'Forge', sky: ['#160806', '#4a2415'], wall: '#6e4530', floor: '#331a10', banner: '#e07b2a', fog: 'rgba(255,150,60,0.06)', far: '#241009', glow: '#ff9a3c', accent: '#ffb257' },
+  { id: 'tower', name: 'Moon Tower', sky: ['#040b1c', '#123a5e'], wall: '#33507a', floor: '#14273f', banner: '#3fa3c9', fog: 'rgba(120,200,255,0.06)', far: '#0a1a33', glow: '#4de3ff', accent: '#7df0ff' },
 ];
 function themeForLevel(idx) {
   if (idx < 4) return THEMES[0];
@@ -596,55 +1143,109 @@ class Player {
 /* src/entities/enemies.js */
 
 
-// Patrolling squire-goblin: walks platform, turns at walls/edges.
+// Vector sci-fi sentinels (goblin phased out):
+// - rotor: floats, ignores gravity. Starts moving right; on hitting a wall it
+//   turns 90deg anti-clockwise (right -> up -> left -> down -> ...) and keeps
+//   going. Loops rooms/perimeters forever.
+// - trundler: ground crawler with gravity. Starts right; reverses on walls,
+//   turns at ledges, leashed to range tiles from home.
+// - diamond: hovering shard, ignores gravity. Starts right; reverses on walls,
+//   holds its altitude (gentle visual bob only).
+const ENEMY_TYPES = ['rotor', 'trundler', 'diamond'];
 class Enemies {
   constructor() { this.list = []; }
   load(defs, solidAt) {
-    this.list = defs.map(d => ({
-      tx: d.tx, ty: d.ty, range: d.range ?? 4,
-      w: 24, h: 22, x: d.tx * TILE + 4, y: d.ty * TILE + 10,
-      vx: 0, vy: 0, dir: Math.random() < 0.5 ? -1 : 1,
-      speed: 70, anim: Math.random() * 5, dead: false, deadT: 0,
-      homeX: d.tx * TILE, onGround: false,
-    }));
+    this.list = defs.map(d => {
+      const type = ENEMY_TYPES.includes(d.type) ? d.type : 'trundler';
+      const w = type === 'rotor' ? 26 : 24, h = type === 'rotor' ? 26 : type === 'diamond' ? 24 : 20;
+      return {
+        tx: d.tx, ty: d.ty, type, range: d.range ?? 4,
+        w, h, x: d.tx * TILE + (TILE - w) / 2, y: d.ty * TILE + (TILE - h) / 2,
+        vx: 0, vy: 0, dir: 1, dx: 1, dy: 0,
+        speed: type === 'diamond' ? 95 : type === 'rotor' ? 85 : 70,
+        anim: Math.random() * 5, spin: Math.random() * 5, turns: 0,
+        dead: false, deadT: 0,
+        homeX: d.tx * TILE, baseY: d.ty * TILE + (TILE - h) / 2, onGround: false,
+      };
+    });
     this.solidAt = solidAt;
   }
   update(dt, solidsAtRect) {
     for (const e of this.list) {
       if (e.dead) { e.deadT += dt; continue; }
       e.anim += dt * 8;
-      e.vy = Math.min(700, e.vy + 2000 * dt);
-      e.vx = e.dir * e.speed;
-      // X
-      e.x += e.vx * dt;
-      for (const s of solidsAtRect(e)) {
-        if (overlap(e, s)) {
-          if (e.vx > 0) e.x = s.x - e.w; else e.x = s.x + s.w;
-          e.dir *= -1; break;
-        }
-      }
-      // Y
-      e.y += e.vy * dt; e.onGround = false;
-      for (const s of solidsAtRect(e)) {
-        if (overlap(e, s)) {
-          if (e.vy > 0) { e.y = s.y - e.h; e.onGround = true; }
-          else e.y = s.y + s.h;
-          e.vy = 0;
-        }
-      }
-      // edge detect + range leash
-      if (e.onGround) {
-        const aheadX = e.dir > 0 ? e.x + e.w + 4 : e.x - 4;
-        const footY = e.y + e.h + 6;
-        let groundAhead = false;
-        for (const s of solidsAtRect({ x: aheadX - 2, y: footY - 8, w: 4, h: 10 })) {
-          if (overlap({ x: aheadX - 2, y: footY - 8, w: 4, h: 10 }, s)) { groundAhead = true; break; }
-        }
-        if (!groundAhead) e.dir *= -1;
-        if (Math.abs(e.x - e.homeX) > e.range * TILE) e.dir = e.x > e.homeX ? -1 : 1;
-      }
+      if (e.type === 'rotor') this._rotor(e, dt, solidsAtRect);
+      else if (e.type === 'diamond') this._diamond(e, dt, solidsAtRect);
+      else this._trundler(e, dt, solidsAtRect);
     }
     this.list = this.list.filter(e => !(e.dead && e.deadT > 0.6));
+  }
+  _hitAt(rect, solidsAtRect) {
+    for (const s of solidsAtRect(rect)) if (overlap(rect, s)) return s;
+    return null;
+  }
+  // 90deg anti-clockwise in screen coords (y down): (1,0)->(0,-1)->(-1,0)->(0,1)
+  _ccw(e) { const ndx = e.dy, ndy = -e.dx; e.dx = ndx; e.dy = ndy; e.turns++; }
+  _rotor(e, dt, solidsAtRect) {
+    e.spin += dt * 6;
+    // X axis
+    if (e.dx !== 0) {
+      const nx = e.x + e.dx * e.speed * dt;
+      const hit = this._hitAt({ x: nx, y: e.y, w: e.w, h: e.h }, solidsAtRect);
+      if (hit) { if (e.dx > 0) e.x = hit.x - e.w - 0.1; else e.x = hit.x + hit.w + 0.1; this._ccw(e); }
+      else e.x = nx;
+    }
+    // Y axis (dir may have changed)
+    if (e.dy !== 0) {
+      const ny = e.y + e.dy * e.speed * dt;
+      const hit = this._hitAt({ x: e.x, y: ny, w: e.w, h: e.h }, solidsAtRect);
+      if (hit) { if (e.dy > 0) e.y = hit.y - e.h - 0.1; else e.y = hit.y + hit.h + 0.1; this._ccw(e); }
+      else e.y = ny;
+    }
+    e.dir = e.dx !== 0 ? Math.sign(e.dx) : e.dir;
+  }
+  _diamond(e, dt, solidsAtRect) {
+    const nx = e.x + e.dir * e.speed * dt;
+    const hit = this._hitAt({ x: nx, y: e.y, w: e.w, h: e.h }, solidsAtRect);
+    if (hit) {
+      if (e.dir > 0) e.x = hit.x - e.w - 0.1; else e.x = hit.x + hit.w + 0.1;
+      e.dir *= -1;
+    } else e.x = nx;
+    // hold altitude (no gravity); range leash keeps customs tidy
+    if (Math.abs(e.x - e.homeX) > e.range * TILE) e.dir = e.x > e.homeX ? -1 : 1;
+    e.y = e.baseY;
+  }
+  _trundler(e, dt, solidsAtRect) {
+    e.vy = Math.min(700, e.vy + 2000 * dt);
+    e.vx = e.dir * e.speed;
+    // X
+    e.x += e.vx * dt;
+    for (const s of solidsAtRect(e)) {
+      if (overlap(e, s)) {
+        if (e.vx > 0) e.x = s.x - e.w; else e.x = s.x + s.w;
+        e.dir *= -1; break;
+      }
+    }
+    // Y
+    e.y += e.vy * dt; e.onGround = false;
+    for (const s of solidsAtRect(e)) {
+      if (overlap(e, s)) {
+        if (e.vy > 0) { e.y = s.y - e.h; e.onGround = true; }
+        else e.y = s.y + s.h;
+        e.vy = 0;
+      }
+    }
+    // edge detect + range leash
+    if (e.onGround) {
+      const aheadX = e.dir > 0 ? e.x + e.w + 4 : e.x - 4;
+      const footY = e.y + e.h + 6;
+      let groundAhead = false;
+      for (const s of solidsAtRect({ x: aheadX - 2, y: footY - 8, w: 4, h: 10 })) {
+        if (overlap({ x: aheadX - 2, y: footY - 8, w: 4, h: 10 }, s)) { groundAhead = true; break; }
+      }
+      if (!groundAhead) e.dir *= -1;
+      if (Math.abs(e.x - e.homeX) > e.range * TILE) e.dir = e.x > e.homeX ? -1 : 1;
+    }
   }
 }
 
@@ -665,8 +1266,18 @@ class Collectibles {
 /* src/entities/mechanisms.js */
 
 // Switches (latching), doors, moving platforms, exit portal state.
+// Plus: color-coded teleport portals (entrance -> exit, paired by color+order)
+// and swap gates (touch the diamond -> the solid block and its dotted echo
+// trade places; diamond toggles lit/unlit). Three colors: blue, green, purple.
+const PORTAL_COLORS = {
+  blue: { a: '#4de3ff', b: '#1e6fd9', core: '#e8fbff' },
+  green: { a: '#4dff96', b: '#1fae54', core: '#eafff4' },
+  purple: { a: '#c07dff', b: '#7a2fd9', core: '#f6ecff' },
+};
+const SWAP_COLORS = ['blue', 'green', 'purple'];
+function isSwapColor(c) { return c === 'blue' || c === 'green' || c === 'purple'; }
 class Mechanisms {
-  constructor() { this.switches = []; this.doors = []; this.movers = []; this.exit = null; this.time = 0; }
+  constructor() { this.switches = []; this.doors = []; this.movers = []; this.exit = null; this.time = 0; this.portalsIn = []; this.portalsOut = []; this.swaps = []; }
   load(level) {
     this.switches = (level.switches || []).map(s => ({ ...s, x: s.tx * TILE, y: s.ty * TILE + 18, w: TILE, h: 14, pressed: false }));
     this.doors = (level.doors || []).map(d => ({ ...d, x: d.tx * TILE, y: d.ty * TILE, w: d.w * TILE, h: d.h * TILE, open: false, openT: 0 }));
@@ -677,7 +1288,53 @@ class Mechanisms {
       period: m.period || 4, phase: m.phase || 0, px: 0, py: 0, dxv: 0, dyv: 0,
     }));
     this.exit = level.exit ? { tx: level.exit.tx, ty: level.exit.ty, x: level.exit.tx * TILE, y: level.exit.ty * TILE } : null;
+    // portals: i-th entrance of a color leads to the i-th exit (wraps if uneven)
+    this.portalsIn = (level.portalsIn || []).filter(p => isSwapColor(p.color)).map(p => ({ ...p, x: p.tx * TILE, y: p.ty * TILE }));
+    this.portalsOut = (level.portalsOut || []).filter(p => isSwapColor(p.color)).map(p => ({ ...p, x: p.tx * TILE, y: p.ty * TILE }));
+    // swap gates: i-th solid/ghost/switch of a color form one gate (needs all 3)
+    const solids = (level.swapSolids || []).filter(s => isSwapColor(s.color));
+    const ghosts = (level.swapGhosts || []).filter(s => isSwapColor(s.color));
+    const switches = (level.swapSwitches || []).filter(s => isSwapColor(s.color));
+    this.swaps = [];
+    for (const c of SWAP_COLORS) {
+      const ss = solids.filter(s => s.color === c), gs = ghosts.filter(s => s.color === c), ws = switches.filter(s => s.color === c);
+      for (let i = 0; i < Math.min(ss.length, gs.length, ws.length); i++) {
+        this.swaps.push({
+          color: c,
+          solid: { tx: ss[i].tx, ty: ss[i].ty }, ghost: { tx: gs[i].tx, ty: gs[i].ty },
+          sw: { tx: ws[i].tx, ty: ws[i].ty },
+          lit: true, armed: true,
+        });
+      }
+    }
+    // unpaired solid blocks are still solid (safe); unpaired ghosts/switches draw from level data
+    this.spareSolids = [];
+    for (const c of SWAP_COLORS) {
+      const ss = solids.filter(s => s.color === c), gs = ghosts.filter(s => s.color === c), ws = switches.filter(s => s.color === c);
+      const n = Math.min(ss.length, gs.length, ws.length);
+      for (let i = n; i < ss.length; i++) this.spareSolids.push({ ...ss[i], x: ss[i].tx * TILE, y: ss[i].ty * TILE });
+    }
+    this.portalsArmed = true;
     this.time = 0;
+  }
+  exitFor(pin) {
+    const outs = this.portalsOut.filter(p => p.color === pin.color);
+    if (!outs.length) return null;
+    const ins = this.portalsIn.filter(p => p.color === pin.color);
+    return outs[ins.indexOf(pin) % outs.length];
+  }
+  // tile feature query for the builder (current live positions). Returns a
+  // reason string when placement is blocked, else null.
+  blockedTile(tx, ty) {
+    for (const p of this.portalsIn) if (p.tx === tx && p.ty === ty) return 'portal';
+    for (const p of this.portalsOut) if (p.tx === tx && p.ty === ty) return 'portal';
+    for (const s of this.swaps) {
+      if (s.solid.tx === tx && s.solid.ty === ty) return 'swap block';
+      if (s.ghost.tx === tx && s.ghost.ty === ty) return 'swap echo';
+      if (s.sw.tx === tx && s.sw.ty === ty) return 'swap switch';
+    }
+    for (const s of this.spareSolids) if (s.tx === tx && s.ty === ty) return 'swap block';
+    return null;
   }
   update(dt, playerRect, fx, sfx) {
     this.time += dt;
@@ -698,6 +1355,44 @@ class Mechanisms {
           sfx.switch_();
         }
       }
+      // swap diamonds: touch toggles the gate (re-arm by stepping off)
+      for (const g of this.swaps) {
+        const c = PORTAL_COLORS[g.color];
+        const hit = overlapR(playerRect, { x: g.sw.tx * TILE + 8, y: g.sw.ty * TILE + 8, w: 16, h: 16 });
+        if (hit && g.armed) {
+          g.armed = false;
+          const t = g.solid; g.solid = g.ghost; g.ghost = t;
+          g.lit = !g.lit;
+          fx.burst(g.sw.tx * TILE + 16, g.sw.ty * TILE + 16, 14, { colors: [c.a, c.core, '#ffffff'], speed: 150 });
+          fx.burst(g.solid.tx * TILE + 16, g.solid.ty * TILE + 16, 10, { colors: [c.a, c.core], speed: 90 });
+          sfx.switch_();
+        } else if (!hit) g.armed = true;
+      }
+      // portals: walking onto an entrance jumps to its exit (re-arm by leaving)
+      if (this.portalsArmed) {
+        for (const pin of this.portalsIn) {
+          if (overlapR(playerRect, { x: pin.x + 4, y: pin.y + 4, w: TILE - 8, h: TILE - 8 })) {
+            const pout = this.exitFor(pin);
+            if (pout) {
+              const c = PORTAL_COLORS[pin.color];
+              fx.burst(pin.x + 16, pin.y + 16, 16, { colors: [c.a, c.core, '#ffffff'], speed: 170 });
+              playerRect.x = pout.x + 16 - playerRect.w / 2;
+              playerRect.y = pout.y + 16 - playerRect.h / 2;
+              playerRect.vy = Math.min(playerRect.vy, 60);
+              fx.burst(pout.x + 16, pout.y + 16, 18, { colors: [c.a, c.core, '#ffffff'], speed: 170 });
+              sfx.portal();
+              this.portalsArmed = false;
+            }
+            break;
+          }
+        }
+      } else {
+        let clear = true;
+        for (const pin of this.portalsIn) {
+          if (overlapR(playerRect, { x: pin.x + 4, y: pin.y + 4, w: TILE - 8, h: TILE - 8 })) { clear = false; break; }
+        }
+        if (clear) this.portalsArmed = true;
+      }
     }
     for (const d of this.doors) d.openT += ((d.open ? 1 : 0) - d.openT) * Math.min(1, dt * 6);
   }
@@ -707,6 +1402,8 @@ class Mechanisms {
       if (d.openT < 0.85) out.push({ x: d.x, y: d.y, w: d.w, h: d.h * (1 - d.openT * 0.92) });
     }
     for (const m of this.movers) out.push({ x: m.x, y: m.y, w: m.w, h: m.h, mover: m });
+    for (const g of this.swaps) out.push({ x: g.solid.tx * TILE, y: g.solid.ty * TILE, w: TILE, h: TILE });
+    for (const s of this.spareSolids) out.push({ x: s.x, y: s.y, w: TILE, h: TILE });
     return out;
   }
 }
@@ -756,11 +1453,12 @@ class Builder {
       if (!nxt) { this.ghost = null; return; }
       this.sel = nxt;
     }
+    const rows = level.tiles.length, cols = (level.tiles[0] || []).length;
     const cells = pieceCellsAt(this.sel, this.rot, mtx, mty);
     let ok = true, reason = '';
     if (!cells.length) { ok = false; reason = 'empty'; }
     else for (const c of cells) {
-      if (!inBounds(c.x, c.y)) { ok = false; reason = 'out of bounds'; break; }
+      if (!inBounds(c.x, c.y, cols, rows)) { ok = false; reason = 'out of bounds'; break; }
       const tv = level.tiles[c.y][c.x];
       // sparks never block placement: red burns the cells on placement, blue starts their fuse
       if (tv !== T.EMPTY && tv !== T.SPIKE && tv !== T.RSPARK && tv !== T.BSPARK) { ok = false; reason = 'blocked'; break; }
@@ -800,6 +1498,9 @@ class Builder {
         if (px < s.x + s.w && px + TILE > s.x && py < s.y + 32 && py + TILE > s.y) { hit = true; break; }
       }
       if (hit) { ok = false; reason = 'switch'; break; }
+      // color-coded portals + swap gates (uses live swapped positions)
+      const feat = mechanisms.blockedTile ? mechanisms.blockedTile(c.x, c.y) : null;
+      if (feat) { ok = false; reason = feat; break; }
     }
     this.ghost = { x: mtx, y: mty, cells, ok, reason };
   }
@@ -821,7 +1522,7 @@ class Builder {
     // sparks: red destroys overlapping cells instantly (no refund); blue starts their fuse
     let sizzling = null, zapped = 0;
     for (const c of g.cells) {
-      const tv = inBounds(c.x, c.y) ? level.tiles[c.y][c.x] : T.EMPTY;
+      const tv = inBounds(c.x, c.y, (level.tiles[0] || []).length, level.tiles.length) ? level.tiles[c.y][c.x] : T.EMPTY;
       const key = c.x + ',' + c.y;
       if (tv === T.RSPARK) {
         if (this.placedSet.delete(key)) {
@@ -846,7 +1547,7 @@ class Builder {
   // hammer: destructible tile or ONE placed cell at tile.
   // Smashing your own red bricks destroys just that single cell — no refund.
   hammerAt(tx, ty, level, fx, sfx) {
-    if (!inBounds(tx, ty)) return false;
+    if (!inBounds(tx, ty, (level.tiles[0] || []).length, level.tiles.length)) return false;
     // placed cells first (single cell only, never the whole piece, never refunded)
     const key = tx + ',' + ty;
     if (this.placedSet.has(key)) {
@@ -877,17 +1578,19 @@ class Builder {
 /* src/content/levels.js */
 
 // Canonical level format (shared by campaign + editor + import/export):
-// {id?, name, hint, startPieces{pid:n}, tiles[17][30], spawn{tx,ty}, coins[{tx,ty}],
-//  exit{tx,ty}, enemies[{tx,ty,range}]], pickups[{tx,ty,piece,count}],
+// {id?, name, hint, startPieces{pid:n}, tiles[R][C] (any rectangle, 10-120 x 10-60;
+//  campaign levels are 30x17), spawn{tx,ty}, coins[{tx,ty}],
+//  exit{tx,ty}, enemies[{tx,ty,type,range}] (type: trundler|diamond|rotor; old maps omit type = trundler), pickups[{tx,ty,piece,count}],
 //  switches[{tx,ty,channel}],, doors[{tx,ty,w,h,channel}],, movers[{tx,ty,w,h,dx,dy,period}],
 //  torches[{tx,ty}] optional}
+// Bigger maps scroll with a camera; small maps center in the fullscreen view.
 // Design rules (Castle of Elite style):
 // - NO starting inventory anywhere. Every usable block is a red pickup in the level.
 // - You carry ONE block at a time: walk over a red cache to pocket it, place or
 //   smash it, then come back for the next. Caches with count>1 pay out 1 per touch.
 // - Smashed red bricks are gone for good: hammering removes ONE cell, no refund.
 // - Hazards: spikes kill on touch and block placement. Red sparks (T.RSPARK)
-//   destroy ANYTHING instantly — player, goblins, and placed blocks (placing
+//   destroy ANYTHING instantly — player, sentinels, and placed blocks (placing
 //   onto them burns the cells, no refund). Blue sparks (T.BSPARK) are safe to
 //   touch but red blocks placed on them get a 2.5s fuse: they flash, then
 //   crumble (no refund). Both paintable in the editor (rspark/bspark brushes).
@@ -1019,13 +1722,22 @@ const LEVELS = [];
   L.coins = [{ tx: 6, ty: 13 }, { tx: 11, ty: 12 }, { tx: 16, ty: 11 }, { tx: 24, ty: 13 }];
   LEVELS.push(L);
 }
-// 9 — enemy with low reachable platforms
+// 9 — the three sentinels (trundler below, shard above, spinner in its sky case)
 {
-  const L = base('Goblins!', 'Goblins patrol back and forth. Stomp them from above (a short hop is plenty!), or wall them off with grabbed blocks!', {});
+  const L = base('Sentinels!', 'Three rogue sentinels! TRUNDLERS crawl platforms (stomp or wall off). SHARDS hover and pace — time your pass. The SPINNER loops its sky case: right, up, left, down, forever. Stomp any of them from above!', {});
   floor(L.tiles, 15);
   plat(L.tiles, 6, 14, 5, T.WOOD); plat(L.tiles, 19, 14, 5, T.WOOD);
+  // sky case: hollow 7x4 stone box (interior x12-16, y4-5) where the rotor loops
+  fillRect(L.tiles, 11, 3, 7, 1, T.STONE);
+  fillRect(L.tiles, 11, 6, 7, 1, T.STONE);
+  fillRect(L.tiles, 11, 3, 1, 4, T.STONE);
+  fillRect(L.tiles, 17, 3, 1, 4, T.STONE);
   L.spawn = { tx: 2, ty: 14 };
-  L.enemies = [{ tx: 14, ty: 14, range: 5 }];
+  L.enemies = [
+    { tx: 14, ty: 14, type: 'trundler', range: 5 },
+    { tx: 13, ty: 11, type: 'diamond', range: 6 },
+    { tx: 14, ty: 4, type: 'rotor' },
+  ];
   L.pickups = [
     { tx: 2, ty: 14, piece: 'single', count: 1 },
     { tx: 3, ty: 14, piece: 'single', count: 1 },
@@ -1103,14 +1815,14 @@ const LEVELS = [];
   L.torches = [{ tx: 2, ty: 13 }, { tx: 16, ty: 11 }];
   LEVELS.push(L);
 }
-// 14 — vault: smash in, bridge the spike pit, mind the goblin
+// 14 — vault: smash in, bridge the spike pit, mind the trundler
 {
-  const L = base('The Vault', 'Smash in, bridge the spike pit, mind the goblin. Caches are tight — spend carefully!', {});
+  const L = base('The Vault', 'Smash in, bridge the spike pit, mind the trundler. Caches are tight — spend carefully!', {});
   floor(L.tiles, 15);
   fillRect(L.tiles, 16, 15, 5, 1, T.EMPTY);
   fillRect(L.tiles, 9, 11, 1, 4, T.DESTR);
   fillRect(L.tiles, 16, 15, 5, 1, T.SPIKE);
-  L.enemies = [{ tx: 23, ty: 14, range: 3 }];
+  L.enemies = [{ tx: 23, ty: 14, type: 'trundler', range: 3 }];
   L.spawn = { tx: 2, ty: 14 }; L.exit = { tx: 26, ty: 14 };
   L.pickups = [
     { tx: 3, ty: 14, piece: 'single', count: 1 },
@@ -1125,7 +1837,7 @@ const LEVELS = [];
 }
 // 15 — finale
 {
-  const L = base('Grand Hall', 'Everything at once: grab caches, smash, bridge the pit, flip the switch, dodge the goblin, ride the lift, and escape!', {});
+  const L = base('Grand Hall', 'Everything at once: grab caches, smash, bridge the pit, flip the switch, dodge the trundler, ride the lift, and escape!', {});
   floor(L.tiles, 15);
   fillRect(L.tiles, 12, 15, 4, 1, T.EMPTY);
   fillRect(L.tiles, 7, 11, 1, 4, T.DESTR);
@@ -1135,7 +1847,7 @@ const LEVELS = [];
   L.doors = [{ tx: 21, ty: 12, w: 1, h: 3, channel: 'a' }];
   L.switches = [{ tx: 17, ty: 14, channel: 'a' }];
   L.movers = [{ tx: 24, ty: 14, w: 2, h: 1, dx: 0, dy: -5, period: 7 }];
-  L.enemies = [{ tx: 19, ty: 14, range: 1 }];
+  L.enemies = [{ tx: 19, ty: 14, type: 'trundler', range: 1 }];
   L.pickups = [
     { tx: 2, ty: 14, piece: 'tribar', count: 1 },
     { tx: 3, ty: 14, piece: 'single', count: 1 },
@@ -1149,6 +1861,22 @@ const LEVELS = [];
   L.spawn = { tx: 2, ty: 14 }; L.exit = { tx: 26, ty: 7 };
   L.coins = [{ tx: 4, ty: 12 }, { tx: 13, ty: 12 }, { tx: 18, ty: 12 }, { tx: 25, ty: 6 }, { tx: 22, ty: 6 }];
   L.torches = [{ tx: 2, ty: 14 }, { tx: 21, ty: 9 }];
+  LEVELS.push(L);
+}
+// 16 — portals + swap gate demo
+{
+  const L = base('Warp & Weave', 'Blue portal too far to jump past? Walk into the swirl. Green diamond lit? Touch it — the block and its echo trade places!', {});
+  floor(L.tiles, 15);
+  fillRect(L.tiles, 14, 12, 1, 3, T.STONE); // wall only a portal can cross
+  L.portalsIn = [{ tx: 5, ty: 14, color: 'blue' }];
+  L.portalsOut = [{ tx: 20, ty: 14, color: 'blue' }];
+  fillRect(L.tiles, 24, 11, 1, 3, T.STONE); // corridor wall, plugged by the swap block
+  L.swapSolids = [{ tx: 24, ty: 14, color: 'green' }];
+  L.swapGhosts = [{ tx: 24, ty: 9, color: 'green' }];
+  L.swapSwitches = [{ tx: 22, ty: 14, color: 'green' }];
+  L.spawn = { tx: 2, ty: 14 }; L.exit = { tx: 27, ty: 14 };
+  L.coins = [{ tx: 3, ty: 13 }, { tx: 21, ty: 13 }, { tx: 26, ty: 13 }]; // first cache sits before the portal mouth
+  L.torches = [{ tx: 2, ty: 14 }, { tx: 27, ty: 14 }];
   LEVELS.push(L);
 }
 // assign ids
@@ -1167,27 +1895,63 @@ LEVELS.forEach((L, i) => { L.id = i + 1; });
 
 
 
+
+
 // Game: owns canvas, loop, input, level state, rendering.
 class Game {
   constructor(canvas, opts = {}) {
     this.canvas = canvas; this.ctx = canvas.getContext('2d');
-    this.ctx.imageSmoothingEnabled = false;
+    this.ctx.imageSmoothingEnabled = true;
     this.level = null; this.levelIndex = 0;
     this.builder = new Builder();
     this.player = new Player(64, 300);
     this.enemies = new Enemies(); this.items = new Collectibles(); this.mech = new Mechanisms();
     this.fx = new FX();
     this.input = { left: false, right: false, jumpHeld: false, jumpPressed: false, jumpReleased: false };
-    this.mouse = { tx: 0, ty: 0, px: 0, py: 0, inside: false, ldown: false };
+    this.mouse = { tx: 0, ty: 0, px: 0, py: 0, sx: 0, sy: 0, inside: false, ldown: false };
     this.keys = {};
     this.time = 0; this.running = false; this.paused = false;
-    this.onWin = opts.onWin || (() => {}); this.onChange = opts.onChange || (() => {});
-    this.onDeath = opts.onDeath || (() => {});
+    // fullscreen viewport + scrolling camera (levels can be any size)
+    this.cam = { x: 0, y: 0 };
+    this.cols = COLS; this.rows = ROWS;
+    this.viewW = 960; this.viewH = 544; this.dpr = 1;
+    this.onWin = opts.onWin || (() => {}); this.onChange = opts.onChange || (() => {}); this.onDeath = opts.onDeath || (() => {});
     this.winT = -1; this.deathT = -1; this.groundMover = null;
     this.dustT = 0; this.theme = themeForLevel(0);
     this.testMode = false;
     this._raf = 0; this._last = 0;
     this.bindInput();
+    window.addEventListener('resize', () => this.resize());
+  }
+  // Fit the canvas backing store to its displayed size (fullscreen fluid).
+  resize() {
+    const r = this.canvas.getBoundingClientRect();
+    if (r.width > 0 && r.height > 0) {
+      this.viewW = Math.max(320, r.width); this.viewH = Math.max(240, r.height);
+      this.dpr = Math.min(2, window.devicePixelRatio || 1);
+      this.canvas.width = Math.round(r.width * this.dpr);
+      this.canvas.height = Math.round(r.height * this.dpr);
+    }
+    this.updateCamera(true);
+  }
+  // Camera follows the player; small levels center in the view.
+  updateCamera(snap = false) {
+    const vw = this.viewW, vh = this.viewH;
+    const lw = this.cols * TILE, lh = this.rows * TILE;
+    const cx = this.player.x + this.player.w / 2, cy = this.player.y + this.player.h / 2;
+    let tx = lw <= vw ? (lw - vw) / 2 : Math.max(0, Math.min(lw - vw, cx - vw / 2));
+    let ty = lh <= vh ? (lh - vh) / 2 : Math.max(0, Math.min(lh - vh, cy - vh / 2 - 20));
+    if (snap) { this.cam.x = tx; this.cam.y = ty; return; }
+    const k = 0.18;
+    if (Math.abs(tx - this.cam.x) < 0.5) this.cam.x = tx; else this.cam.x += (tx - this.cam.x) * k;
+    if (Math.abs(ty - this.cam.y) < 0.5) this.cam.y = ty; else this.cam.y += (ty - this.cam.y) * k;
+  }
+  // Convert stored screen-space mouse into a world tile (camera-aware).
+  syncMouseTile() {
+    this.mouse.px = this.mouse.sx + this.cam.x;
+    this.mouse.py = this.mouse.sy + this.cam.y;
+    this.mouse.tx = Math.floor(this.mouse.px / TILE);
+    this.mouse.ty = Math.floor(this.mouse.py / TILE);
   }
   bindInput() {
     window.addEventListener('keydown', e => {
@@ -1211,9 +1975,9 @@ class Game {
     });
     this.canvas.addEventListener('mousemove', e => {
       const r = this.canvas.getBoundingClientRect();
-      this.mouse.px = (e.clientX - r.left) * (this.canvas.width / r.width);
-      this.mouse.py = (e.clientY - r.top) * (this.canvas.height / r.height);
-      this.mouse.tx = Math.floor(this.mouse.px / TILE); this.mouse.ty = Math.floor(this.mouse.py / TILE);
+      this.mouse.sx = e.clientX - r.left;
+      this.mouse.sy = e.clientY - r.top;
+      this.syncMouseTile();
       this.mouse.inside = true;
     });
     this.canvas.addEventListener('mouseleave', () => { this.mouse.inside = false; });
@@ -1222,10 +1986,11 @@ class Game {
       if (this.suspend) return;
       SFX.unlock();
       if (this.paused || this.winT >= 0 || this.deathT >= 0) return;
-      const btn = e.button;
-      const tx = Math.floor(((e.clientX - this.canvas.getBoundingClientRect().left) * (this.canvas.width / this.canvas.getBoundingClientRect().width)) / TILE);
-      const ty = Math.floor(((e.clientY - this.canvas.getBoundingClientRect().top) * (this.canvas.height / this.canvas.getBoundingClientRect().height)) / TILE);
-      if (btn === 2 || this.builder.tool === 'hammer') this.hammer(tx, ty);
+      const r = this.canvas.getBoundingClientRect();
+      this.mouse.sx = e.clientX - r.left; this.mouse.sy = e.clientY - r.top;
+      this.syncMouseTile();
+      const tx = this.mouse.tx, ty = this.mouse.ty;
+      if (e.button === 2 || this.builder.tool === 'hammer') this.hammer(tx, ty);
       else this.place();
     });
     this.canvas.addEventListener('wheel', e => {
@@ -1239,9 +2004,10 @@ class Game {
       if (this.suspend) return;
       SFX.unlock();
       const t = e.changedTouches[0]; const r = this.canvas.getBoundingClientRect();
-      const tx = Math.floor(((t.clientX - r.left) * (this.canvas.width / r.width)) / TILE);
-      const ty = Math.floor(((t.clientY - r.top) * (this.canvas.height / r.height)) / TILE);
-      if (this.builder.tool === 'hammer') this.hammer(tx, ty); else { this.mouse.tx = tx; this.mouse.ty = ty; this.place(); }
+      this.mouse.sx = t.clientX - r.left; this.mouse.sy = t.clientY - r.top;
+      this.syncMouseTile();
+      const tx = this.mouse.tx, ty = this.mouse.ty;
+      if (this.builder.tool === 'hammer') this.hammer(tx, ty); else { this.place(); }
       e.preventDefault();
     }, { passive: false });
   }
@@ -1251,7 +2017,6 @@ class Game {
     this.input.right = !!(k.ArrowRight || k.KeyD);
   }
   selectByIndex(i) {
-    const { PIECE_ORDER } = Game._pieces || {};
     const order = Game._order;
     if (!order) return;
     const pid = order[i];
@@ -1261,7 +2026,9 @@ class Game {
   static setPieceOrder(order) { Game._order = order; }
   loadLevel(levelData, index = 0) {
     this.level = JSON.parse(JSON.stringify(levelData));
-    // tiles may come as arrays — keep as-is
+    // levels may be any rectangular size (editor supports full-size maps)
+    const d = gridDims(this.level.tiles);
+    this.cols = d.cols; this.rows = d.rows;
     this.levelIndex = index;
     this.theme = themeForLevel(index);
     this.builder.load(this.level.startPieces || {});
@@ -1272,26 +2039,23 @@ class Game {
     this.enemies.load(this.level.enemies || [], r => this.solidsFor(r));
     this.winT = -1; this.deathT = -1; this.time = 0; this.paused = false;
     this.fx.parts.length = 0; this.fx.texts.length = 0;
+    this.resize();
+    this.updateCamera(true);
     this.onChange();
   }
   restart() {
     if (!this.level) return;
-    const idx = this.levelIndex;
-    const data = JSON.parse(JSON.stringify(this.level._src || this.level));
-    // _src holds pristine; if missing use current startPieces (already pristine since we clone on load)
-    this.loadLevel(data._src ? data : { ...data }, idx);
-    // Actually simpler: reload from pristine copy stored at load
-    if (this._pristine) this.loadLevel(JSON.parse(JSON.stringify(this._pristine)), idx);
+    if (this._pristine) this.loadLevel(JSON.parse(JSON.stringify(this._pristine)), this.levelIndex);
     SFX.select();
   }
-  // store pristine for restart
   setPristine(p) { this._pristine = JSON.parse(JSON.stringify(p)); }
   solidsFor(rect = null) {
+    const C = this.cols, R = this.rows;
     const out = [];
     const x0 = Math.max(0, Math.floor((rect ? rect.x : 0) / TILE) - 1);
-    const x1 = Math.min(COLS - 1, Math.floor(((rect ? rect.x + rect.w : COLS * TILE)) / TILE) + 1);
+    const x1 = Math.min(C - 1, Math.floor(((rect ? rect.x + rect.w : C * TILE)) / TILE) + 1);
     const y0 = Math.max(0, Math.floor((rect ? rect.y : 0) / TILE) - 1);
-    const y1 = Math.min(ROWS - 1, Math.floor(((rect ? rect.y + rect.h : ROWS * TILE)) / TILE) + 1);
+    const y1 = Math.min(R - 1, Math.floor(((rect ? rect.y + rect.h : R * TILE)) / TILE) + 1);
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
       const v = this.level.tiles[ty][tx];
       if (v === T.STONE || v === T.DESTR || v === T.WOOD) out.push({ x: tx * TILE, y: ty * TILE, w: TILE, h: TILE });
@@ -1310,7 +2074,6 @@ class Game {
   stop() { this.running = false; cancelAnimationFrame(this._raf); }
   update(dt) {
     this.time += dt;
-    // win / death timers
     if (this.winT >= 0) {
       this.winT += dt; this.fx.update(dt);
       if (this.winT > 1.1) { const cb = this.onWin; this.winT = -2; cb(); }
@@ -1321,23 +2084,18 @@ class Game {
       if (this.deathT > 0.9) { this.deathT = -1; this.restart(); this.onDeath(); }
       return;
     }
-    // movers first (carry)
     const px0 = this.player.x, py0 = this.player.y;
     this.mech.update(dt, this.player, this.fx, SFX);
-    // carry: if standing on a mover, apply its delta
     for (const m of this.mech.movers) {
       const onTop = Math.abs((this.player.y + this.player.h) - m.y) < 9 && this.player.x + this.player.w > m.x + 2 && this.player.x < m.x + m.w - 2 && this.player.vy >= -1;
       if (onTop) { this.player.x += (m.dxv || 0) * dt; this.player.y = m.y - this.player.h; }
-      // side push
       if (overlap(this.player, m) && Math.abs((this.player.y + this.player.h) - m.y) > 10) {
-        // push out horizontally
         if (this.player.x + this.player.w / 2 < m.x + m.w / 2) this.player.x = m.x - this.player.w;
         else this.player.x = m.x + m.w;
       }
     }
     // player physics — substepped (<=1/120s steps) so jump height/feel is
-    // identical at 30/60/120fps. (Single big steps taxed apex ~7px at 30fps,
-    // which ate the whole margin between "stairs work" and "gap cheats fail".)
+    // identical at 30/60/120fps.
     const solids = this.allSolids();
     const n = Math.max(1, Math.ceil(dt / (1 / 120)));
     const h = dt / n;
@@ -1348,32 +2106,27 @@ class Game {
       moveBodyAxis(this.player, h, solids);
     }
     if (jumpEvt === 'jump') SFX.jump();
-    // enemies
     this.enemies.update(dt, r => this.solidsFor(r));
-    // ghost preview
-    if (this.mouse.inside) this.builder.updateGhost(this.mouse.tx, this.mouse.ty, this.level, this.player, this.enemies, this.items, this.mech);
-    // spikes + red sparks kill the player on touch (blue sparks are safe to touch)
+    this.updateCamera();
+    if (this.mouse.inside) { this.syncMouseTile(); this.builder.updateGhost(this.mouse.tx, this.mouse.ty, this.level, this.player, this.enemies, this.items, this.mech); }
     if (this.hitSpikes()) return this.die();
     if (this.hitRedSparks()) return this.die();
-    if (this.player.y > ROWS * TILE + 60) return this.die(true);
-    // red sparks destroy goblins too
+    if (this.player.y > this.rows * TILE + 60) return this.die(true);
     for (const e of this.enemies.list) {
       if (!e.dead && this.tileAt(e.x + e.w / 2, e.y + e.h / 2) === T.RSPARK) {
         e.dead = true; e.deadT = 0;
-        this.fx.burst(e.x + e.w / 2, e.y + 10, 14, { colors: ['#ff5a2a', '#c92a1a', '#ffd257'] });
+        this.fx.burst(e.x + e.w / 2, e.y + 10, 14, { colors: ['#ff5a2a', '#ff9a3c', '#ffd257'] });
         SFX.destroy();
       }
     }
-    // enemies collision
     for (const e of this.enemies.list) {
       if (e.dead) continue;
       if (overlap(this.player, e)) {
         const stomp = this.player.vy > 120 && (this.player.y + this.player.h) - e.y < 14;
-        if (stomp) { e.dead = true; e.deadT = 0; this.player.vy = -400; this.fx.burst(e.x + 12, e.y + 8, 12, { colors: ['#8be08b', '#3fa33f', '#e8ffe8'] }); SFX.stomp(); this.fx.floatText(e.x + 12, e.y - 6, '+POP!'); }
+        if (stomp) { e.dead = true; e.deadT = 0; this.player.vy = -400; const kc = e.type === 'rotor' ? ['#c07dff', '#4de3ff', '#ffffff'] : e.type === 'diamond' ? ['#ffd257', '#fff3c4', '#4de3ff'] : ['#4de3ff', '#8dffb0', '#e8ffe8']; this.fx.burst(e.x + 12, e.y + 8, 12, { colors: kc }); SFX.stomp(); this.fx.floatText(e.x + 12, e.y - 6, '+POP!'); }
         else return this.die();
       }
     }
-    // coins
     for (const c of this.items.coins) {
       if (c.taken) continue;
       c.phase += dt * 5;
@@ -1383,9 +2136,6 @@ class Game {
         if (this.items.remaining === 0) { SFX.portal(); this.fx.floatText(this.mech.exit.x + 16, this.mech.exit.y - 8, 'PORTAL OPEN!'); }
       }
     }
-    // pickups — you can carry only ONE block at a time; the rest stay put
-    // until your hands are empty. Multi-count caches (custom levels) pay out
-    // one block per touch.
     for (const p of this.items.pickups) {
       if (p.taken) continue;
       p.phase += dt * 3;
@@ -1408,7 +2158,6 @@ class Game {
         this.onChange();
       }
     }
-    // blue-spark fuses: flash, then crumble (no refund)
     if (this.builder.fused.size) {
       for (const [key, exp] of this.builder.fused) {
         if (this.time >= exp) {
@@ -1418,33 +2167,37 @@ class Game {
         }
       }
     }
-    // exit
     const ex = this.mech.exit;
     if (ex && this.items.remaining === 0) {
       const cx = ex.x + 16, cy = ex.y + 16;
       const dx = cx - (this.player.x + this.player.w / 2), dy = cy - (this.player.y + this.player.h / 2);
       if (dx * dx + dy * dy < 34 * 34) {
         this.winT = 0; SFX.win();
-        this.fx.burst(cx, cy, 30, { colors: ['#8be8ff', '#ffffff', '#3fa3c9'], speed: 200 });
+        this.fx.burst(cx, cy, 30, { colors: ['#7df0ff', '#ffffff', '#4de3ff'], speed: 200 });
       }
+      // portal ambience: rising motes
+      if (Math.random() < 0.35) this.fx.ember(cx + (Math.random() - 0.5) * 18, cy + 12);
     }
-    // ambient dust
+    // torch embers
+    if (Math.random() < 0.12 && this.level.torches && this.level.torches.length) {
+      const tc = this.level.torches[(Math.random() * this.level.torches.length) | 0];
+      this.fx.ember(tc.tx * TILE + 16, tc.ty * TILE + 8);
+    }
     this.dustT -= dt;
-    if (this.dustT <= 0) { this.dustT = 0.4 + Math.random() * 0.8; this.fx.parts.push({ x: Math.random() * COLS * TILE, y: Math.random() * ROWS * TILE, vx: 8 + Math.random() * 12, vy: -6 - Math.random() * 8, life: 0, max: 2.5, size: 1.5, color: '#ffffff', grav: -4 }); }
+    if (this.dustT <= 0) { this.dustT = 0.4 + Math.random() * 0.8; this.fx.parts.push({ x: this.cam.x + Math.random() * this.viewW, y: this.cam.y + Math.random() * this.viewH, vx: 8 + Math.random() * 12, vy: -6 - Math.random() * 8, life: 0, max: 2.5, size: 1.5, color: '#9fd8ff', grav: -4 }); }
     this.fx.update(dt);
   }
   tileAt(px, py) {
     const tx = Math.floor(px / TILE), ty = Math.floor(py / TILE);
-    return inBounds(tx, ty) ? this.level.tiles[ty][tx] : T.EMPTY;
+    return inBounds(tx, ty, this.cols, this.rows) ? this.level.tiles[ty][tx] : T.EMPTY;
   }
   hitSpikes() {
     const p = this.player;
     const x0 = Math.floor(p.x / TILE), x1 = Math.floor((p.x + p.w) / TILE);
     const y0 = Math.floor(p.y / TILE), y1 = Math.floor((p.y + p.h) / TILE);
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
-      if (!inBounds(tx, ty)) continue;
+      if (!inBounds(tx, ty, this.cols, this.rows)) continue;
       if (this.level.tiles[ty][tx] === T.SPIKE) {
-        // forgiving hitbox
         const sx = tx * TILE + 6, sy = ty * TILE + 12, sw = TILE - 12, sh = TILE - 12;
         if (p.x < sx + sw && p.x + p.w > sx && p.y < sy + sh && p.y + p.h > sy) return true;
       }
@@ -1456,9 +2209,8 @@ class Game {
     const x0 = Math.floor(p.x / TILE), x1 = Math.floor((p.x + p.w) / TILE);
     const y0 = Math.floor(p.y / TILE), y1 = Math.floor((p.y + p.h) / TILE);
     for (let ty = y0; ty <= y1; ty++) for (let tx = x0; tx <= x1; tx++) {
-      if (!inBounds(tx, ty)) continue;
+      if (!inBounds(tx, ty, this.cols, this.rows)) continue;
       if (this.level.tiles[ty][tx] === T.RSPARK) {
-        // wispy flames: slightly forgiving hitbox
         const sx = tx * TILE + 8, sy = ty * TILE + 8, sw = TILE - 16, sh = TILE - 8;
         if (p.x < sx + sw && p.x + p.w > sx && p.y < sy + sh && p.y + p.h > sy) return true;
       }
@@ -1468,44 +2220,129 @@ class Game {
   die(fell = false) {
     if (this.deathT >= 0 || this.winT >= 0) return;
     this.deathT = 0; SFX.death();
-    this.fx.burst(this.player.x + 10, this.player.y + 14, 18, { colors: ['#c9d2ff', '#5a6ea3', '#ffffff'], speed: 200 });
+    this.fx.burst(this.player.x + 10, this.player.y + 14, 18, { colors: ['#7df0ff', '#4de3ff', '#ffffff'], speed: 200 });
     this.fx.addShake(6);
   }
   render() {
     if (this.suspend) return;
     const ctx = this.ctx;
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.save();
-    // screenshake
     if (this.fx.shake > 0.2) ctx.translate((Math.random() - 0.5) * this.fx.shake, (Math.random() - 0.5) * this.fx.shake);
     this.drawBackground(ctx);
     if (!this.level) { ctx.restore(); return; }
+    // world pass (camera-scrolled; culled per draw call by canvas clip)
+    ctx.save();
+    ctx.translate(-Math.round(this.cam.x), -Math.round(this.cam.y));
     this.drawTorchesBack(ctx);
     this.drawTiles(ctx);
+    this.drawPortals(ctx); this.drawSwaps(ctx);
     this.drawDoors(ctx); this.drawMovers(ctx);
     this.drawPlaced(ctx);
     this.drawGhost(ctx);
     this.drawSwitches(ctx); this.drawPickups(ctx); this.drawCoins(ctx); this.drawExit(ctx);
     this.drawEnemies(ctx); this.drawPlayer(ctx);
     this.fx.draw(ctx);
-    // death fade
-    if (this.deathT >= 0) { ctx.fillStyle = `rgba(20,0,0,${Math.min(0.5, this.deathT)})`; ctx.fillRect(-10, -10, 980, 570); }
+    ctx.restore();
+    if (this.deathT >= 0) { ctx.fillStyle = `rgba(10,0,18,${Math.min(0.55, this.deathT)})`; ctx.fillRect(0, 0, this.viewW, this.viewH); }
+    // win flash: arcane bloom
+    if (this.winT >= 0) { ctx.fillStyle = `rgba(125,240,255,${Math.min(0.25, this.winT * 0.4)})`; ctx.fillRect(0, 0, this.viewW, this.viewH); }
     ctx.restore();
   }
+  // ---------- sleek arcane-castle rendering ----------
+  rr(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
   drawBackground(ctx) {
-    // Castle-of-Elite style: flat light-grey brickwork
-    ctx.fillStyle = '#b3b3b3'; ctx.fillRect(-10, -10, 980, 570);
-    ctx.fillStyle = '#9c9c9c';
-    for (let yy = 0; yy <= ROWS * TILE; yy += 8) ctx.fillRect(0, yy, COLS * TILE, 1);
-    for (let r = 0; r <= (ROWS * TILE) / 8; r++) {
-      const off = (r % 2) ? 8 : 0;
-      for (let xx = off; xx <= COLS * TILE; xx += 16) ctx.fillRect(xx, r * 8, 1, 8);
+    const th = this.theme || { sky: ['#070b1c', '#1b2b55'], far: '#101737', glow: '#4de3ff', fog: 'rgba(120,150,220,0.05)' };
+    const W = this.viewW, H = this.viewH;
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, th.sky[0]); g.addColorStop(0.62, th.sky[1]); g.addColorStop(1, '#05070f');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // stars (screen-space, slow parallax with camera)
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    const par = 0.15;
+    for (let i = 0; i < 90; i++) {
+      const sx = (((i * 173.3) - this.cam.x * par) % (W + 40) + (W + 40)) % (W + 40) - 20;
+      const sy = (((i * 97.7) - this.cam.y * par) % (H * 0.6 + 40) + (H * 0.6 + 40)) % (H * 0.6 + 40) - 20;
+      const tw = 0.4 + 0.6 * Math.abs(Math.sin(this.time * 1.4 + i * 1.7));
+      ctx.globalAlpha = 0.25 * tw;
+      ctx.fillRect(sx, sy, 2, 2);
     }
-    const g = ctx.createRadialGradient(480, 272, 260, 480, 272, 640);
-    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.20)');
-    ctx.fillStyle = g; ctx.fillRect(-10, -10, 980, 570);
+    ctx.globalAlpha = 1;
+    // distant arcane castle silhouette (parallax drift) — keeps medieval read
+    const far = th.far || '#101737';
+    const drift = Math.sin(this.time * 0.08) * 8 - this.cam.x * 0.3;
+    const baseY = H * 0.52 - this.cam.y * 0.12;
+    ctx.fillStyle = far;
+    const startK = Math.floor((this.cam.x * 0.3 - 60) / 130) - 1;
+    for (let k = startK; k < startK + Math.ceil(W / 130) + 3; k++) {
+      const x = k * 130;
+      const hh = 90 + (((k * 37) % 60 + 60) % 60);
+      const bx = x + drift + ((k % 2 === 0) ? 10 : 0);
+      const top = baseY - hh;
+      // main keep
+      ctx.fillRect(bx, top, 64, hh + 200);
+      // crenellations
+      for (let cx = 0; cx < 4; cx++) ctx.fillRect(bx + cx * 17, top - 10, 11, 10);
+      // spire tower beside keep (every other)
+      if (k % 2 === 0) {
+        ctx.fillRect(bx + 66, top + 18, 30, hh + 182);
+        for (let cx = 0; cx < 2; cx++) ctx.fillRect(bx + 66 + cx * 16, top + 8, 10, 10);
+        // pointed helm roof
+        ctx.beginPath();
+        ctx.moveTo(bx + 62, top + 10); ctx.lineTo(bx + 81, top - 22); ctx.lineTo(bx + 100, top + 10);
+        ctx.closePath(); ctx.fill();
+        // spire tip light
+        ctx.fillStyle = th.glow || '#4de3ff';
+        ctx.fillRect(bx + 79, top - 26, 3, 5);
+        ctx.fillStyle = far;
+      }
+      // arched rune windows (warm medieval slits + one cyan rune)
+      ctx.fillStyle = 'rgba(255,190,90,0.28)';
+      for (let wy = top + 22; wy < top + hh - 10; wy += 26) {
+        ctx.fillRect(bx + 14, wy, 7, 12);
+        ctx.fillRect(bx + 43, wy + 8, 7, 12);
+      }
+      ctx.fillStyle = 'rgba(125,240,255,0.30)';
+      ctx.fillRect(bx + 27, top + 34, 10, 10);
+      ctx.fillStyle = far;
+    }
+    // faint background masonry so the void still feels like castle interior
+    ctx.fillStyle = 'rgba(125,240,255,0.05)';
+    for (let yy = 0; yy <= H; yy += 16) ctx.fillRect(0, yy, W, 1);
+    for (let r = 0; r <= H / 16; r++) {
+      const off = (r % 2) ? 32 : 0;
+      for (let xx = off; xx <= W; xx += 64) ctx.fillRect(xx, r * 16, 1, 16);
+    }
+    // horizon energy glow
+    const hg = ctx.createLinearGradient(0, H * 0.55, 0, H);
+    hg.addColorStop(0, 'rgba(0,0,0,0)');
+    hg.addColorStop(1, (th.glow || '#4de3ff') + '22');
+    ctx.fillStyle = hg; ctx.fillRect(0, H * 0.4, W, H * 0.6);
+    // sleek floor grid beneath playfield
+    ctx.strokeStyle = 'rgba(125,240,255,0.07)'; ctx.lineWidth = 1;
+    for (let gy = H - 140; gy < H; gy += 18) {
+      ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke();
+    }
+    // vignette
+    const v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(2,4,12,0.55)');
+    ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
   }
   drawTiles(ctx) {
-    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
+    const C = this.cols, R = this.rows;
+    // cull to visible tiles
+    const x0 = Math.max(0, Math.floor(this.cam.x / TILE) - 1), x1 = Math.min(C - 1, Math.ceil((this.cam.x + this.viewW) / TILE) + 1);
+    const y0 = Math.max(0, Math.floor(this.cam.y / TILE) - 1), y1 = Math.min(R - 1, Math.ceil((this.cam.y + this.viewH) / TILE) + 1);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const v = this.level.tiles[y][x];
       if (v === T.EMPTY) continue;
       const px = x * TILE, py = y * TILE;
@@ -1518,171 +2355,396 @@ class Game {
     }
   }
   stone(ctx, px, py, x, y) {
-    // dark interior brick, occasional X brace plate like the reference
-    ctx.fillStyle = '#333338'; ctx.fillRect(px, py, TILE, TILE);
-    ctx.fillStyle = '#484852'; ctx.fillRect(px, py, TILE, 3);
-    ctx.fillStyle = '#212125'; ctx.fillRect(px, py + TILE - 3, TILE, 3);
-    ctx.fillStyle = 'rgba(255,255,255,0.07)';
-    ctx.fillRect(px, py + 10, TILE, 1); ctx.fillRect(px, py + 21, TILE, 1);
-    ctx.fillRect(px + ((y % 2) ? 10 : 21), py, 1, 10);
-    ctx.fillRect(px + ((y % 2) ? 21 : 10), py + 11, 1, 10);
-    ctx.fillRect(px + ((y % 2) ? 10 : 21), py + 22, 1, 10);
-    if ((x * 7 + y * 13) % 4 === 0) {
-      ctx.strokeStyle = '#1b1b1f'; ctx.lineWidth = 3;
-      ctx.strokeRect(px + 7, py + 7, TILE - 14, TILE - 14);
+    // obsidian slab + neon rune edge
+    const g = ctx.createLinearGradient(0, py, 0, py + TILE);
+    g.addColorStop(0, '#2c3554'); g.addColorStop(0.12, '#232c47'); g.addColorStop(1, '#141a30');
+    ctx.fillStyle = g; ctx.fillRect(px, py, TILE, TILE);
+    // top energy trim
+    const pulse = 0.5 + 0.5 * Math.sin(this.time * 2 + (x + y) * 0.6);
+    ctx.fillStyle = `rgba(125,240,255,${0.28 + pulse * 0.22})`;
+    ctx.fillRect(px, py, TILE, 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(px, py + TILE - 3, TILE, 3);
+    // inner bevel
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)'; ctx.lineWidth = 1;
+    ctx.strokeRect(px + 3.5, py + 5.5, TILE - 7, TILE - 9);
+    // etched circuit seams
+    ctx.fillStyle = 'rgba(125,240,255,0.10)';
+    ctx.fillRect(px, py + 12, TILE, 1);
+    ctx.fillRect(px + ((y % 2) ? 10 : 21), py + 2, 1, 10);
+    ctx.fillRect(px + ((y % 2) ? 21 : 10), py + 13, 1, 10);
+    // occasional arcane ward plate
+    if ((x * 7 + y * 13) % 5 === 0) {
+      ctx.strokeStyle = 'rgba(125,240,255,0.35)'; ctx.lineWidth = 1.5;
+      ctx.strokeRect(px + 8, py + 8, TILE - 16, TILE - 16);
       ctx.beginPath();
-      ctx.moveTo(px + 7, py + 7); ctx.lineTo(px + TILE - 7, py + TILE - 7);
-      ctx.moveTo(px + TILE - 7, py + 7); ctx.lineTo(px + 7, py + TILE - 7);
+      ctx.moveTo(px + 8, py + 8); ctx.lineTo(px + TILE - 8, py + TILE - 8);
+      ctx.moveTo(px + TILE - 8, py + 8); ctx.lineTo(px + 8, py + TILE - 8);
       ctx.stroke();
+      ctx.fillStyle = `rgba(125,240,255,${0.15 + pulse * 0.2})`;
+      ctx.fillRect(px + 14, py + 14, 4, 4);
     }
   }
   destr(ctx, px, py, x, y) {
-    // greyish cracked brick: smashable with the hammer
-    ctx.fillStyle = '#8e8e96'; ctx.fillRect(px, py, TILE, TILE);
-    ctx.fillStyle = '#a8a8b0'; ctx.fillRect(px, py, TILE, 3);
-    ctx.fillStyle = '#6b6b73'; ctx.fillRect(px, py + TILE - 3, TILE, 3);
-    ctx.strokeStyle = '#585860'; ctx.lineWidth = 2;
-    ctx.strokeRect(px + 4, py + 4, TILE - 8, TILE - 8);
+    // amber tech-brick, smashable
+    const g = ctx.createLinearGradient(0, py, 0, py + TILE);
+    g.addColorStop(0, '#5a3a1e'); g.addColorStop(0.5, '#3d2812'); g.addColorStop(1, '#241505');
+    ctx.fillStyle = g; ctx.fillRect(px, py, TILE, TILE);
+    ctx.fillStyle = 'rgba(255,178,87,0.85)'; ctx.fillRect(px, py, TILE, 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(px, py + TILE - 3, TILE, 3);
+    // glowing cracks (pulse with time so smashables read instantly)
+    const p = 0.5 + 0.5 * Math.sin(this.time * 4 + x * 1.3 + y);
+    ctx.strokeStyle = `rgba(255,170,60,${0.55 + p * 0.4})`; ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(px + 5, py + 5); ctx.lineTo(px + 20, py + 20); ctx.lineTo(px + 13, py + 27);
-    ctx.moveTo(px + 27, py + 6); ctx.lineTo(px + 18, py + 18); ctx.stroke();
-    const p = 0.5 + Math.sin(this.time * 4 + x) * 0.5;
-    ctx.fillStyle = `rgba(255,255,255,${0.05 + p * 0.05})`; ctx.fillRect(px, py, TILE, TILE);
+    ctx.moveTo(px + 6, py + 6); ctx.lineTo(px + 19, py + 18); ctx.lineTo(px + 13, py + 27);
+    ctx.moveTo(px + 26, py + 7); ctx.lineTo(px + 18, py + 18);
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,220,150,0.35)'; ctx.lineWidth = 1;
+    ctx.strokeRect(px + 4.5, py + 4.5, TILE - 9, TILE - 9);
   }
   wood(ctx, px, py) {
-    // pale decorative slab (castle trim)
-    ctx.fillStyle = '#c7c7c7'; ctx.fillRect(px, py, TILE, TILE);
-    ctx.fillStyle = '#e4e4e4'; ctx.fillRect(px, py, TILE, 3);
-    ctx.fillStyle = '#8d8d8d'; ctx.fillRect(px, py + TILE - 3, TILE, 3);
-    ctx.strokeStyle = '#7a7a7a'; ctx.lineWidth = 2;
-    ctx.strokeRect(px + 5, py + 5, TILE - 10, TILE - 10);
-    ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.fillRect(px + 7, py + 7, 4, 4);
+    // rune-etched bronze girder (reads as "wood" warm trim, futuristic finish)
+    const g = ctx.createLinearGradient(0, py, 0, py + TILE);
+    g.addColorStop(0, '#d8b25e'); g.addColorStop(0.25, '#a87f34'); g.addColorStop(1, '#5e4215');
+    ctx.fillStyle = g; ctx.fillRect(px, py, TILE, TILE);
+    ctx.fillStyle = 'rgba(255,240,200,0.7)'; ctx.fillRect(px, py, TILE, 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(px, py + TILE - 3, TILE, 3);
+    // rivets
+    ctx.fillStyle = '#2a1c08';
+    ctx.beginPath(); ctx.arc(px + 6, py + 6, 2.2, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(px + TILE - 6, py + 6, 2.2, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(px + 6, py + TILE - 6, 2.2, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(px + TILE - 6, py + TILE - 6, 2.2, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ctx.beginPath(); ctx.arc(px + 5.4, py + 5.4, 0.9, 0, 7); ctx.fill();
+    // etched rune
+    ctx.strokeStyle = 'rgba(60,35,5,0.8)'; ctx.lineWidth = 1.5;
+    ctx.strokeRect(px + 9.5, py + 11.5, TILE - 19, 9);
   }
   sparkTile(ctx, px, py, red) {
-    // scorched base + three flickering spark bolts
-    ctx.fillStyle = '#23232a'; ctx.fillRect(px, py, TILE, TILE);
+    // scorched arcane vent + rising plasma tongues + glow halo
+    ctx.fillStyle = '#0b0f22'; ctx.fillRect(px, py, TILE, TILE);
+    ctx.strokeStyle = red ? 'rgba(255,90,60,0.4)' : 'rgba(77,227,255,0.4)';
+    ctx.lineWidth = 1; ctx.strokeRect(px + 2.5, py + 2.5, TILE - 5, TILE - 5);
+    const halo = ctx.createRadialGradient(px + 16, py + 20, 2, px + 16, py + 20, 24);
+    if (red) { halo.addColorStop(0, 'rgba(255,90,42,0.5)'); halo.addColorStop(1, 'rgba(255,90,42,0)'); }
+    else { halo.addColorStop(0, 'rgba(77,227,255,0.5)'); halo.addColorStop(1, 'rgba(77,227,255,0)'); }
+    ctx.fillStyle = halo; ctx.fillRect(px - 6, py - 6, TILE + 12, TILE + 12);
     const t = this.time * (red ? 13 : 7) + px * 0.7;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < 3; i++) {
       const x0 = px + 7 + i * 9;
       const flick = Math.sin(t + i * 2.1) * 0.5 + 0.5;
-      const h = (red ? 13 : 9) + flick * (red ? 11 : 7);
+      const hgt = (red ? 13 : 9) + flick * (red ? 11 : 7);
       const by = py + 30;
-      ctx.fillStyle = red ? (i === 1 ? '#ff5a2a' : '#c92a1a') : (i === 1 ? '#7bd7ff' : '#2a7ac9');
+      ctx.fillStyle = red ? (i === 1 ? '#ff7b3c' : '#e03525') : (i === 1 ? '#8df2ff' : '#2a9fd8');
       ctx.beginPath();
-      ctx.moveTo(x0 - 3, by); ctx.lineTo(x0 + 1, by - h * 0.45);
-      ctx.lineTo(x0 - 2, by - h * 0.6); ctx.lineTo(x0 + 2, by - h);
-      ctx.lineTo(x0 + 4, by - h * 0.5); ctx.lineTo(x0 + 3, by);
+      ctx.moveTo(x0 - 3, by); ctx.lineTo(x0 + 1, by - hgt * 0.45);
+      ctx.lineTo(x0 - 2, by - hgt * 0.6); ctx.lineTo(x0 + 2, by - hgt);
+      ctx.lineTo(x0 + 4, by - hgt * 0.5); ctx.lineTo(x0 + 3, by);
       ctx.closePath(); ctx.fill();
-      // bright core
-      ctx.fillStyle = red ? `rgba(255,215,120,${0.35 + flick * 0.5})` : `rgba(220,245,255,${0.35 + flick * 0.5})`;
-      ctx.fillRect(x0, by - h * 0.7, 2, h * 0.55);
+      ctx.fillStyle = red ? `rgba(255,225,140,${0.4 + flick * 0.5})` : `rgba(230,250,255,${0.4 + flick * 0.5})`;
+      ctx.fillRect(x0, by - hgt * 0.7, 2, hgt * 0.55);
     }
+    ctx.restore();
   }
   spikes(ctx, px, py) {
-    // grey steel teeth on a dark base
-    ctx.fillStyle = '#2b2b30'; ctx.fillRect(px, py + 24, TILE, 8);
+    // energized mithril blades
+    ctx.fillStyle = '#0b0f22'; ctx.fillRect(px, py, TILE, TILE);
+    ctx.fillStyle = 'rgba(125,240,255,0.25)'; ctx.fillRect(px, py + TILE - 9, TILE, 2);
+    ctx.fillStyle = '#05070f'; ctx.fillRect(px, py + 24, TILE, 8);
     for (let i = 0; i < 4; i++) {
       const x0 = px + i * 8;
       const grad = ctx.createLinearGradient(0, py + 8, 0, py + 32);
-      grad.addColorStop(0, '#d6d6d6'); grad.addColorStop(0.5, '#8e8e8e'); grad.addColorStop(1, '#4a4a4a');
+      grad.addColorStop(0, '#ffffff'); grad.addColorStop(0.4, '#9fd8ff'); grad.addColorStop(1, '#2a3a55');
       ctx.fillStyle = grad;
       ctx.beginPath(); ctx.moveTo(x0, py + 32); ctx.lineTo(x0 + 4, py + 8 + (i % 2) * 3); ctx.lineTo(x0 + 8, py + 32); ctx.fill();
-      ctx.fillStyle = '#2b2b30'; ctx.fillRect(x0 + 3, py + 27, 2, 2);
+      ctx.fillStyle = 'rgba(255,90,90,0.85)'; ctx.fillRect(x0 + 3, py + 8 + (i % 2) * 3, 2, 3);
     }
   }
   drawPlaced(ctx) {
-    // player-built blocks are RED, like the reference
+    // glossy arcane bricks: candy-red glass + neon rim
     for (const key of this.builder.placedSet) {
       const [tx, ty] = key.split(',').map(Number);
       const px = tx * TILE, py = ty * TILE;
-      ctx.fillStyle = '#7e1f3a'; ctx.fillRect(px, py, TILE, TILE);
-      ctx.fillStyle = '#cf3f66'; ctx.fillRect(px + 1, py + 1, TILE - 2, TILE - 2);
-      ctx.fillStyle = '#ef7ba0'; ctx.fillRect(px + 1, py + 1, TILE - 2, 3);
-      ctx.fillRect(px + 1, py + 1, 3, TILE - 2);
-      ctx.fillStyle = '#8e2440'; ctx.fillRect(px + 4, py + 14, TILE - 8, 2);
-      ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(px + 4, py + 4, 5, 5);
-      // blue-spark fuse: flash faster as the crumble nears
+      ctx.fillStyle = 'rgba(255,60,120,0.18)';
+      ctx.fillRect(px - 2, py - 2, TILE + 4, TILE + 4);
+      const g = ctx.createLinearGradient(0, py, 0, py + TILE);
+      g.addColorStop(0, '#ff6b9a'); g.addColorStop(0.35, '#cf3f66'); g.addColorStop(1, '#6e1430');
+      ctx.fillStyle = g; ctx.fillRect(px, py, TILE, TILE);
+      ctx.fillStyle = '#7e1f3a'; ctx.fillRect(px, py, TILE, 2);
+      // glass sheen
+      ctx.fillStyle = 'rgba(255,255,255,0.45)';
+      ctx.beginPath();
+      ctx.moveTo(px + 3, py + 4); ctx.lineTo(px + 14, py + 4); ctx.lineTo(px + 8, py + 12); ctx.lineTo(px + 3, py + 12);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,150,190,0.9)'; ctx.lineWidth = 1;
+      ctx.strokeRect(px + 1.5, py + 1.5, TILE - 3, TILE - 3);
+      ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(px + 5, py + TILE - 6, TILE - 10, 2);
       if (this.builder.fused.has(key)) {
         const left = this.builder.fused.get(key) - this.time;
         const rate = left < 1 ? 26 : 12;
         if (Math.sin(this.time * rate + tx * 3) > 0) {
-          ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillRect(px + 1, py + 1, TILE - 2, TILE - 2);
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.fillStyle = 'rgba(160,240,255,0.55)'; ctx.fillRect(px + 1, py + 1, TILE - 2, TILE - 2);
+          ctx.restore();
         }
+        // fuse sparks
+        if (Math.random() < 0.15) this.fx.ember(px + 16, py + 6);
       }
     }
   }
   drawGhost(ctx) {
     const g = this.builder.ghost;
     if (!g || !this.mouse.inside || this.builder.tool !== 'build') return;
+    const pulse = 0.5 + 0.5 * Math.sin(this.time * 6);
     for (const c of g.cells) {
-      if (c.x < 0 || c.y < 0 || c.x >= COLS || c.y >= ROWS) continue;
-      let fill = g.ok ? '#7dff8a' : '#ff5a5a', stroke = g.ok ? '#2fa33f' : '#a32f2f';
+      if (c.x < 0 || c.y < 0 || c.x >= this.cols || c.y >= this.rows) continue;
+      let fill = g.ok ? 'rgba(80,255,150,0.30)' : 'rgba(255,70,70,0.28)';
+      let stroke = g.ok ? '#4dff96' : '#ff5a5a';
       if (g.ok) {
-        // warn about spark tiles: orange = burns instantly, light blue = temporary
         const tv = this.level.tiles[c.y][c.x];
-        if (tv === T.RSPARK) { fill = '#ff7b2a'; stroke = '#a33a1f'; }
-        else if (tv === T.BSPARK) { fill = '#7bd7ff'; stroke = '#1f6ea3'; }
+        if (tv === T.RSPARK) { fill = 'rgba(255,140,50,0.40)'; stroke = '#ff8c2a'; }
+        else if (tv === T.BSPARK) { fill = 'rgba(125,240,255,0.40)'; stroke = '#4de3ff'; }
       }
-      ctx.globalAlpha = 0.55;
+      const x = c.x * TILE, y = c.y * TILE;
       ctx.fillStyle = fill;
-      ctx.fillRect(c.x * TILE + 1, c.y * TILE + 1, TILE - 2, TILE - 2);
-      ctx.globalAlpha = 1;
+      this.rr(ctx, x + 1, y + 1, TILE - 2, TILE - 2, 6); ctx.fill();
+      ctx.save();
+      ctx.shadowColor = stroke; ctx.shadowBlur = 10 + pulse * 8;
       ctx.strokeStyle = stroke; ctx.lineWidth = 2;
-      ctx.strokeRect(c.x * TILE + 1, c.y * TILE + 1, TILE - 2, TILE - 2);
+      if (!g.ok && Math.sin(this.time * 10) > 0) ctx.setLineDash([5, 4]);
+      this.rr(ctx, x + 1, y + 1, TILE - 2, TILE - 2, 6); ctx.stroke();
+      ctx.restore();
+      ctx.setLineDash([]);
+      // corner brackets (futuristic targeting)
+      ctx.fillStyle = stroke;
+      const bx = x + 3, by = y + 3, L = 6;
+      ctx.fillRect(bx, by, L, 2); ctx.fillRect(bx, by, 2, L);
+      ctx.fillRect(x + TILE - 3 - L, by, L, 2); ctx.fillRect(x + TILE - 5, by, 2, L);
+      ctx.fillRect(bx, y + TILE - 5, L, 2); ctx.fillRect(bx, y + TILE - 5 - L + 2, 2, L);
+      ctx.fillRect(x + TILE - 3 - L, y + TILE - 5, L, 2); ctx.fillRect(x + TILE - 5, y + TILE - 5 - L + 2, 2, L);
     }
-    // hammer highlight
-    if (false) {}
+  }
+  drawPortals(ctx) {
+    for (const p of this.mech.portalsIn) this.portalTile(ctx, p.tx * TILE, p.ty * TILE, p.color, true);
+    for (const p of this.mech.portalsOut) this.portalTile(ctx, p.tx * TILE, p.ty * TILE, p.color, false);
+  }
+  portalTile(ctx, px, py, color, isIn) {
+    const c = PORTAL_COLORS[color] || PORTAL_COLORS.blue;
+    const cx = px + 16, cy = py + 16;
+    // vent base + color rim
+    ctx.fillStyle = '#0b0f22'; ctx.fillRect(px, py, TILE, TILE);
+    ctx.strokeStyle = c.b; ctx.lineWidth = 1.5;
+    ctx.strokeRect(px + 2.5, py + 2.5, TILE - 5, TILE - 5);
+    const halo = ctx.createRadialGradient(cx, cy, 2, cx, cy, 26);
+    halo.addColorStop(0, c.a + '66'); halo.addColorStop(1, c.a + '00');
+    ctx.fillStyle = halo; ctx.fillRect(px - 8, py - 8, TILE + 16, TILE + 16);
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    if (isIn) {
+      // entrance: collapsing vortex rings into a dark hole
+      for (let i = 0; i < 3; i++) {
+        const ph = (this.time * 26 + i * 10 + px * 0.5) % 30;
+        const r = 14 - ph * 0.4;
+        ctx.globalAlpha = 0.25 + 0.55 * (ph / 30);
+        ctx.strokeStyle = c.a; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, Math.max(1.5, r), 0, 7); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#05070f';
+      ctx.beginPath(); ctx.arc(cx, cy, 3.5, 0, 7); ctx.fill();
+      ctx.strokeStyle = c.core; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(cx, cy, 3.5, 0, 7); ctx.stroke();
+    } else {
+      // exit: bright core + expanding rings + orbiters
+      ctx.globalAlpha = 1;
+      ctx.save(); ctx.shadowColor = c.a; ctx.shadowBlur = 14;
+      ctx.fillStyle = c.core;
+      ctx.beginPath(); ctx.arc(cx, cy, 4 + Math.sin(this.time * 5 + px) * 1, 0, 7); ctx.fill();
+      ctx.restore();
+      for (let i = 0; i < 2; i++) {
+        const ph = (this.time * 22 + i * 15 + py * 0.5) % 30;
+        ctx.globalAlpha = 0.6 * (1 - ph / 30);
+        ctx.strokeStyle = c.a; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, 4 + ph * 0.35, 0, 7); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = c.core;
+      for (let k = 0; k < 2; k++) {
+        const a = this.time * 2.6 + k * Math.PI + px;
+        ctx.fillRect(cx + Math.cos(a) * 10 - 1, cy + Math.sin(a) * 10 - 1, 2.5, 2.5);
+      }
+    }
+    ctx.restore();
+    ctx.globalAlpha = 1;
+  }
+  drawSwaps(ctx) {
+    // live gates
+    for (const g of this.mech.swaps) {
+      this.swapSolid(ctx, g.solid.tx, g.solid.ty, g.color);
+      this.swapEcho(ctx, g.ghost.tx, g.ghost.ty, g.color);
+      this.swapDiamond(ctx, g.sw.tx, g.sw.ty, g.color, g.lit, false);
+    }
+    // unpaired parts still draw (dimmed = incomplete set, needs block+echo+switch)
+    const lvl = this.level;
+    for (const color of ['blue', 'green', 'purple']) {
+      const ns = Math.min(
+        (lvl.swapSolids || []).filter(s => s.color === color).length,
+        (lvl.swapGhosts || []).filter(s => s.color === color).length,
+        (lvl.swapSwitches || []).filter(s => s.color === color).length);
+      const ghosts = (lvl.swapGhosts || []).filter(s => s.color === color).slice(ns);
+      const sws = (lvl.swapSwitches || []).filter(s => s.color === color).slice(ns);
+      for (const s of ghosts) this.swapEcho(ctx, s.tx, s.ty, color, true);
+      for (const s of sws) this.swapDiamond(ctx, s.tx, s.ty, color, false, true);
+    }
+    for (const s of this.mech.spareSolids) this.swapSolid(ctx, s.tx, s.ty, s.color, true);
+  }
+  swapSolid(ctx, tx, ty, color, dim = false) {
+    const c = PORTAL_COLORS[color] || PORTAL_COLORS.blue;
+    const px = tx * TILE, py = ty * TILE;
+    ctx.globalAlpha = dim ? 0.5 : 1;
+    ctx.fillStyle = c.a + '2e';
+    ctx.fillRect(px - 2, py - 2, TILE + 4, TILE + 4);
+    const g = ctx.createLinearGradient(0, py, 0, py + TILE);
+    g.addColorStop(0, c.b); g.addColorStop(0.45, c.b + 'aa'); g.addColorStop(1, '#10142b');
+    ctx.fillStyle = g; ctx.fillRect(px, py, TILE, TILE);
+    ctx.fillStyle = c.a; ctx.fillRect(px, py, TILE, 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.4)'; ctx.fillRect(px, py + TILE - 3, TILE, 3);
+    // gloss + diamond emblem
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.fillRect(px + 4, py + 4, 10, 3);
+    ctx.save();
+    ctx.translate(px + 16, py + 16); ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = c.core; ctx.fillRect(-4, -4, 8, 8);
+    ctx.restore();
+    ctx.strokeStyle = c.a; ctx.lineWidth = 1.5;
+    ctx.strokeRect(px + 1.5, py + 1.5, TILE - 3, TILE - 3);
+    ctx.globalAlpha = 1;
+  }
+  swapEcho(ctx, tx, ty, color, dim = false) {
+    const c = PORTAL_COLORS[color] || PORTAL_COLORS.blue;
+    const px = tx * TILE, py = ty * TILE;
+    ctx.save();
+    ctx.globalAlpha = dim ? 0.3 : 0.85;
+    ctx.strokeStyle = c.a; ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]); ctx.lineDashOffset = -this.time * 22;
+    this.rr(ctx, px + 2, py + 2, TILE - 4, TILE - 4, 7); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = dim ? 0.06 : 0.14;
+    ctx.fillStyle = c.a;
+    this.rr(ctx, px + 2, py + 2, TILE - 4, TILE - 4, 7); ctx.fill();
+    ctx.restore();
+  }
+  swapDiamond(ctx, tx, ty, color, lit, dim = false) {
+    const c = PORTAL_COLORS[color] || PORTAL_COLORS.blue;
+    const cx = tx * TILE + 16, cy = ty * TILE + 16;
+    // pedestal shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.beginPath(); ctx.ellipse(cx, cy + 11, 9, 3, 0, 0, 7); ctx.fill();
+    ctx.save();
+    ctx.translate(cx, cy + Math.sin(this.time * 3 + tx) * 1.5); ctx.rotate(Math.PI / 4);
+    const s = lit ? 8 + Math.sin(this.time * 6) * 1 : 7;
+    if (lit && !dim) { ctx.shadowColor = c.a; ctx.shadowBlur = 16; }
+    ctx.globalAlpha = dim ? 0.45 : 1;
+    ctx.fillStyle = lit ? c.a : '#141a30';
+    ctx.fillRect(-s / 2, -s / 2, s, s);
+    ctx.shadowBlur = 0;
+    if (lit) { ctx.fillStyle = c.core; ctx.fillRect(-2, -2, 4, 4); }
+    else { ctx.strokeStyle = c.b; ctx.lineWidth = 1.5; ctx.strokeRect(-s / 2, -s / 2, s, s); }
+    ctx.restore();
+    ctx.globalAlpha = 1;
   }
   drawDoors(ctx) {
     for (const d of this.mech.doors) {
       const h = d.h * (1 - d.openT * 0.92);
       if (h <= 2) continue;
-      // grey portcullis gate
-      ctx.fillStyle = '#2b2b30'; ctx.fillRect(d.x - 2, d.y - 4, d.w + 4, d.h + 4);
-      ctx.fillStyle = '#6e6e76'; ctx.fillRect(d.x, d.y, d.w, h);
-      ctx.fillStyle = '#3f3f46';
-      for (let xx = d.x + 4; xx < d.x + d.w; xx += 8) ctx.fillRect(xx, d.y, 3, h);
-      for (let yy = d.y + 6; yy < d.y + h; yy += 10) ctx.fillRect(d.x, yy, d.w, 3);
-      ctx.fillStyle = '#a8a8b0'; ctx.fillRect(d.x, d.y, d.w, 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(d.x - 2, d.y, d.w + 4, d.h + 4);
+      // dark arcane frame
+      const g = ctx.createLinearGradient(d.x, 0, d.x + d.w, 0);
+      g.addColorStop(0, '#2b3350'); g.addColorStop(0.5, '#4a587f'); g.addColorStop(1, '#2b3350');
+      ctx.fillStyle = g; ctx.fillRect(d.x, d.y, d.w, h);
+      // energy bars
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = `rgba(125,240,255,${0.35 + 0.2 * Math.sin(this.time * 5)})`;
+      for (let xx = d.x + 5; xx < d.x + d.w; xx += 10) ctx.fillRect(xx, d.y + 2, 3, Math.max(2, h - 4));
+      ctx.restore();
+      ctx.fillStyle = '#7df0ff'; ctx.fillRect(d.x, d.y, d.w, 2);
     }
   }
   drawMovers(ctx) {
     for (const m of this.mech.movers) {
-      // floating grey slab
-      ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(m.x + 2, m.y + 4, m.w, m.h);
-      ctx.fillStyle = '#6e6e76'; ctx.fillRect(m.x, m.y, m.w, m.h);
-      ctx.fillStyle = '#a8a8b0'; ctx.fillRect(m.x, m.y, m.w, 4);
-      ctx.fillStyle = '#4a4a52'; ctx.fillRect(m.x, m.y + m.h - 4, m.w, 4);
-      ctx.fillStyle = '#cf3f66';
-      for (let x = m.x + 8; x < m.x + m.w - 4; x += 18) { ctx.fillRect(x, m.y + m.h / 2 - 2, 8, 4); }
-      ctx.fillStyle = '#4a4a52';
-      ctx.fillRect(m.x + 6, 0, 3, m.y); ctx.fillRect(m.x + m.w - 9, 0, 3, m.y);
+      // hover shadow
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.beginPath(); ctx.ellipse(m.x + m.w / 2, m.y + m.h + 10, m.w * 0.42, 6, 0, 0, 7); ctx.fill();
+      // thruster glow
+      const ug = ctx.createRadialGradient(m.x + m.w / 2, m.y + m.h, 4, m.x + m.w / 2, m.y + m.h, 30);
+      ug.addColorStop(0, 'rgba(77,227,255,0.55)'); ug.addColorStop(1, 'rgba(77,227,255,0)');
+      ctx.fillStyle = ug; ctx.fillRect(m.x - 10, m.y + m.h - 6, m.w + 20, 30);
+      const g = ctx.createLinearGradient(0, m.y, 0, m.y + m.h);
+      g.addColorStop(0, '#3d4a75'); g.addColorStop(0.3, '#232c47'); g.addColorStop(1, '#12172b');
+      ctx.fillStyle = g;
+      this.rr(ctx, m.x, m.y, m.w, m.h, 7); ctx.fill();
+      ctx.strokeStyle = 'rgba(125,240,255,0.7)'; ctx.lineWidth = 1.5;
+      this.rr(ctx, m.x + 1, m.y + 1, m.w - 2, m.h - 2, 6); ctx.stroke();
+      // arcane under-deck lights drifting along the hull
+      const off = (this.time * 40) % 22;
+      ctx.fillStyle = '#ff5a8a';
+      for (let x = m.x + 10 - off; x < m.x + m.w - 4; x += 22) {
+        if (x < m.x + 6) continue;
+        ctx.save(); ctx.shadowColor = '#ff5a8a'; ctx.shadowBlur = 8;
+        ctx.fillRect(x, m.y + m.h / 2 - 2, 9, 4);
+        ctx.restore();
+      }
     }
   }
   drawSwitches(ctx) {
     for (const s of this.mech.switches) {
-      ctx.fillStyle = '#3a3f55'; ctx.fillRect(s.x + 2, s.y + 8, TILE - 4, 8);
-      ctx.fillStyle = s.pressed ? '#3fa33f' : '#c9a23f';
-      ctx.fillRect(s.x + 6, s.y + (s.pressed ? 6 : 2), TILE - 12, 8);
-      ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fillRect(s.x + 6, s.y + (s.pressed ? 6 : 2), TILE - 12, 2);
+      // pedestal glow
+      const halo = ctx.createRadialGradient(s.x + 16, s.y + 8, 2, s.x + 16, s.y + 8, 26);
+      halo.addColorStop(0, s.pressed ? 'rgba(80,255,150,0.5)' : 'rgba(255,200,80,0.5)');
+      halo.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = halo; ctx.fillRect(s.x - 10, s.y - 16, TILE + 20, 40);
+      ctx.fillStyle = '#141a30';
+      this.rr(ctx, s.x + 2, s.y + 8, TILE - 4, 10, 3); ctx.fill();
+      ctx.strokeStyle = 'rgba(125,240,255,0.5)'; ctx.lineWidth = 1;
+      this.rr(ctx, s.x + 2, s.y + 8, TILE - 4, 10, 3); ctx.stroke();
+      ctx.save();
+      ctx.shadowColor = s.pressed ? '#4dff96' : '#ffc857'; ctx.shadowBlur = 12;
+      ctx.fillStyle = s.pressed ? '#4dff96' : '#ffc857';
+      this.rr(ctx, s.x + 8, s.y + (s.pressed ? 8 : 2), TILE - 16, 8, 4); ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = 'rgba(255,255,255,0.7)';
+      ctx.fillRect(s.x + 8, s.y + (s.pressed ? 8 : 2), TILE - 16, 2);
     }
   }
   drawCoins(ctx) {
-    // chunky yellow coin with an X, like the reference
     for (const c of this.items.coins) {
       if (c.taken) continue;
       const sq = Math.abs(Math.cos(c.phase));
+      // halo
+      const halo = ctx.createRadialGradient(c.x, c.y, 2, c.x, c.y, 22);
+      halo.addColorStop(0, 'rgba(255,215,90,0.55)'); halo.addColorStop(1, 'rgba(255,215,90,0)');
+      ctx.fillStyle = halo; ctx.fillRect(c.x - 22, c.y - 22, 44, 44);
       ctx.save(); ctx.translate(c.x, c.y); ctx.scale(Math.max(0.3, sq), 1);
-      ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(-9, 11, 18, 3);
+      ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(0, 10, 9, 3, 0, 0, 7); ctx.fill();
+      ctx.save(); ctx.shadowColor = '#ffd257'; ctx.shadowBlur = 12;
       ctx.fillStyle = '#7a5410'; ctx.beginPath(); ctx.arc(0, 0, 11, 0, 7); ctx.fill();
-      ctx.fillStyle = '#ffd94a'; ctx.beginPath(); ctx.arc(0, 0, 9, 0, 7); ctx.fill();
-      ctx.strokeStyle = '#a8741a'; ctx.lineWidth = 3;
+      const gg = ctx.createLinearGradient(0, -9, 0, 9);
+      gg.addColorStop(0, '#fff3c0'); gg.addColorStop(0.5, '#ffd257'); gg.addColorStop(1, '#b07a10');
+      ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(0, 0, 9, 0, 7); ctx.fill();
+      ctx.restore();
+      // shine sweep
+      ctx.fillStyle = `rgba(255,255,255,${0.35 + 0.3 * sq})`;
+      ctx.fillRect(-6, -7, 3, 14);
+      ctx.strokeStyle = '#8a5f10'; ctx.lineWidth = 2.4;
       ctx.beginPath(); ctx.moveTo(-4, -4); ctx.lineTo(4, 4); ctx.moveTo(4, -4); ctx.lineTo(-4, 4); ctx.stroke();
       ctx.restore();
     }
   }
   drawPickups(ctx) {
-    // pocketable red blocks, drawn as the actual piece shape in brick red
     for (const p of this.items.pickups) {
       if (p.taken) continue;
       const bob = Math.sin(p.phase) * 3;
@@ -1691,19 +2753,34 @@ class Game {
       const s = Math.max(4, Math.min(11, Math.floor(24 / w), Math.floor(18 / h)));
       const bw = w * s, bh = h * s;
       const ox = Math.round(p.x - bw / 2), oy = Math.round(p.y - 8 + bob - bh / 2);
-      ctx.fillStyle = 'rgba(0,0,0,0.25)';
-      ctx.fillRect(ox - 2, p.y + 11, bw + 4, 3);
+      // hover ring + glow
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.strokeStyle = 'rgba(77,227,255,0.5)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.ellipse(p.x, p.y + 12, bw * 0.5 + 6, 4, 0, 0, 7); ctx.stroke();
+      const halo = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, 30);
+      halo.addColorStop(0, 'rgba(255,80,140,0.35)'); halo.addColorStop(1, 'rgba(255,80,140,0)');
+      ctx.fillStyle = halo; ctx.fillRect(p.x - 30, p.y - 30, 60, 60);
+      ctx.restore();
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.beginPath(); ctx.ellipse(ox + bw / 2, p.y + 12, bw * 0.4, 3, 0, 0, 7); ctx.fill();
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         if (!cells[y][x]) continue;
-        ctx.fillStyle = '#7e1f3a'; ctx.fillRect(ox + x * s, oy + y * s, s, s);
-        ctx.fillStyle = '#cf3f66'; ctx.fillRect(ox + x * s + 1, oy + y * s + 1, s - 2, s - 2);
-        ctx.fillStyle = '#ef7ba0'; ctx.fillRect(ox + x * s + 1, oy + y * s + 1, s - 2, 2);
+        const bx = ox + x * s, by = oy + y * s;
+        const g = ctx.createLinearGradient(0, by, 0, by + s);
+        g.addColorStop(0, '#ff6b9a'); g.addColorStop(1, '#a11c4a');
+        ctx.fillStyle = g; ctx.fillRect(bx, by, s, s);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillRect(bx, by + 1, s, 2);
+        ctx.strokeStyle = 'rgba(255,170,200,0.9)'; ctx.lineWidth = 1;
+        ctx.strokeRect(bx + 0.5, by + 0.5, s - 1, s - 1);
       }
       if ((p.count || 1) > 1) {
-        ctx.fillStyle = '#4a0f22';
-        ctx.fillRect(ox + bw - 9, oy + bh - 8, 16, 12);
-        ctx.fillStyle = '#fff'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center';
-        ctx.fillText('×' + p.count, ox + bw, oy + bh + 1);
+        ctx.fillStyle = 'rgba(6,10,24,0.9)';
+        this.rr(ctx, ox + bw - 10, oy + bh - 7, 18, 13, 4); ctx.fill();
+        ctx.strokeStyle = '#7df0ff'; ctx.lineWidth = 1;
+        this.rr(ctx, ox + bw - 10, oy + bh - 7, 18, 13, 4); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 10px ui-monospace, monospace'; ctx.textAlign = 'center';
+        ctx.fillText('×' + p.count, ox + bw - 1, oy + bh + 3);
       }
     }
   }
@@ -1711,88 +2788,136 @@ class Game {
     const ex = this.mech.exit; if (!ex) return;
     const open = this.items.remaining === 0;
     const cx = ex.x + 16, cy = ex.y + 16;
-    // grey arch + flat blue swirl
-    ctx.fillStyle = '#3a3a40'; ctx.fillRect(ex.x - 3, ex.y - 6, TILE + 6, TILE + 10);
-    ctx.fillStyle = '#55555e'; ctx.fillRect(ex.x - 3, ex.y - 6, TILE + 6, 4);
-    const t = this.time * (open ? 3 : 0.8);
-    const cols = open ? ['#20308e', '#3f5fd0', '#7ea0f0', '#c9dcff'] : ['#3a3a40', '#4a4a52', '#55555e', '#63636c'];
+    // arch: dark obsidian + neon trim
+    const ag = ctx.createLinearGradient(ex.x, 0, ex.x + TILE, 0);
+    ag.addColorStop(0, '#1a2340'); ag.addColorStop(0.5, '#2e3d68'); ag.addColorStop(1, '#1a2340');
+    ctx.fillStyle = ag;
+    this.rr(ctx, ex.x - 3, ex.y - 6, TILE + 6, TILE + 10, 8); ctx.fill();
+    ctx.strokeStyle = open ? '#7df0ff' : 'rgba(125,240,255,0.3)'; ctx.lineWidth = 2;
+    this.rr(ctx, ex.x - 3, ex.y - 6, TILE + 6, TILE + 10, 8); ctx.stroke();
+    // portal glow bed
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    const halo = ctx.createRadialGradient(cx, cy, 2, cx, cy, 34);
+    halo.addColorStop(0, open ? 'rgba(77,227,255,0.7)' : 'rgba(90,100,130,0.4)');
+    halo.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = halo; ctx.fillRect(cx - 34, cy - 34, 68, 68);
+    const t = this.time * (open ? 3.2 : 0.8);
+    const cols = open ? ['#12306e', '#2f6fd0', '#6ec8ff', '#e8fbff'] : ['#2b3350', '#3d4a6e', '#4a587f', '#63667c'];
     for (let i = 3; i >= 0; i--) {
       ctx.fillStyle = cols[i];
-      const r = 13 - i * 3 + Math.sin(t + i * 1.7) * 1.2;
+      const r = 13 - i * 3 + Math.sin(t + i * 1.7) * 1.4;
       ctx.beginPath(); ctx.arc(cx, cy, Math.max(2.5, r), 0, 7); ctx.fill();
     }
-    ctx.fillStyle = open ? '#20308e' : '#2b2b30';
+    // orbiting sparks
+    if (open) {
+      for (let k = 0; k < 3; k++) {
+        const a = t * 1.6 + k * 2.09;
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(cx + Math.cos(a) * 11, cy + Math.sin(a) * 11, 1.8, 0, 7); ctx.fill();
+      }
+    }
+    ctx.restore();
+    ctx.fillStyle = open ? '#0a2a55' : '#1a2340';
     ctx.beginPath(); ctx.arc(cx, cy, 2.5 + Math.sin(t * 2) * 0.8, 0, 7); ctx.fill();
-    if (!open) { ctx.fillStyle = '#fff'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center'; ctx.fillText(this.items.remaining, cx, cy + 4); }
+    if (!open) { ctx.fillStyle = '#cfe9ff'; ctx.font = 'bold 11px ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.fillText(this.items.remaining, cx, cy + 4); }
   }
   drawTorchesBack(ctx) {
-    // flat wall sconces, no glow
     const torches = (this.level.torches || []);
     for (const tc of torches) {
       const x = tc.tx * TILE + 16, y = tc.ty * TILE + 16;
       const fl = Math.sin(this.time * 11 + tc.tx * 3) * 1.5;
-      ctx.fillStyle = '#4a4a52'; ctx.fillRect(x - 4, y - 2, 8, 12);
-      ctx.fillStyle = '#2b2b30'; ctx.fillRect(x - 2, y, 4, 14);
-      ctx.fillStyle = '#e07b2a';
-      ctx.beginPath(); ctx.arc(x, y - 6 + fl * 0.4, 5, 0, 7); ctx.fill();
-      ctx.fillStyle = '#ffd94a';
-      ctx.beginPath(); ctx.arc(x, y - 6 + fl * 0.5, 2.6, 0, 7); ctx.fill();
+      // sconce glow bed
+      const halo = ctx.createRadialGradient(x, y - 4, 2, x, y - 4, 44);
+      halo.addColorStop(0, 'rgba(255,170,60,0.45)'); halo.addColorStop(0.5, 'rgba(77,227,255,0.10)'); halo.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = halo; ctx.fillRect(x - 44, y - 48, 88, 88);
+      // bracket
+      ctx.fillStyle = '#1a2340'; ctx.fillRect(x - 5, y - 2, 10, 14);
+      ctx.fillStyle = '#2e3d68'; ctx.fillRect(x - 5, y - 2, 10, 3);
+      ctx.fillStyle = '#0a0e1f'; ctx.fillRect(x - 2, y, 4, 14);
+      // flame: layered teardrops
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = '#ff7b2a';
+      ctx.beginPath(); ctx.ellipse(x, y - 7 + fl * 0.4, 5.5, 7.5, fl * 0.1, 0, 7); ctx.fill();
+      ctx.fillStyle = '#ffd257';
+      ctx.beginPath(); ctx.ellipse(x, y - 6 + fl * 0.5, 3, 4.5, -fl * 0.12, 0, 7); ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.ellipse(x, y - 5, 1.4, 2.2, 0, 0, 7); ctx.fill();
+      ctx.restore();
     }
   }
   drawPlayer(ctx) {
     const p = this.player;
-    if (this.deathT >= 0) return; // burst covers it
+    if (this.deathT >= 0) return;
     const x = p.x, y = p.y;
-    ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.fillRect(x + 2, y + p.h, 16, 3);
+    // hover shadow + cyan rim light
+    ctx.fillStyle = 'rgba(0,0,0,0.4)';
+    ctx.beginPath(); ctx.ellipse(x + 10, y + p.h + 1, 10, 3, 0, 0, 7); ctx.fill();
     const run = Math.abs(p.vx) > 20 && p.onGround;
     const leg = run ? Math.sin(p.anim) * 3 : 0;
-    // legs (brown boots)
-    ctx.fillStyle = '#6b4a26';
+    const airTilt = !p.onGround ? Math.max(-3, Math.min(3, p.vy * 0.004)) : 0;
+    ctx.save();
+    ctx.translate(x + 10, y + 14); ctx.rotate(airTilt * 0.06); ctx.translate(-x - 10, -y - 14);
+    // cloak flutter
+    const flutter = Math.sin(p.anim * 1.6) * (run ? 2.5 : 1.2) + (p.onGround ? 0 : -2);
+    ctx.fillStyle = '#1a2b55';
+    ctx.beginPath();
+    ctx.moveTo(x + (p.face > 0 ? 4 : 16), y + 11);
+    ctx.lineTo(x + (p.face > 0 ? 1 : 19) + flutter * 0.4, y + 24);
+    ctx.lineTo(x + 10, y + 22);
+    ctx.closePath(); ctx.fill();
+    // legs (dark greaves + glow soles)
+    ctx.fillStyle = '#2b3350';
     ctx.fillRect(x + 3, y + 21 + Math.max(0, leg), 6, 7 - Math.max(0, leg));
-    ctx.fillRect(x + 11, y + 21 + Math.max(0, -leg), 6, 7 - Math.max(0, -leg));
-    // green tunic body
-    ctx.fillStyle = '#3f8e3f'; ctx.fillRect(x + 2, y + 11, 16, 11);
-    ctx.fillStyle = '#2f6e2f'; ctx.fillRect(x + 2, y + 19, 16, 3);
-    // arms
+    ctx.fillRect(x + 11, y + 21 + Math.max(0, -leg), 6, 7 - Math.max(0, leg));
+    ctx.fillStyle = '#4de3ff';
+    ctx.fillRect(x + 3, y + 26 + Math.max(0, leg), 6, 1.5);
+    ctx.fillRect(x + 11, y + 26 + Math.max(0, -leg), 6, 1.5);
+    // tunic: teal-tech gradient
+    const tg = ctx.createLinearGradient(0, y + 10, 0, y + 22);
+    tg.addColorStop(0, '#3fe0c0'); tg.addColorStop(0.5, '#1f9e86'); tg.addColorStop(1, '#135e52');
+    ctx.fillStyle = tg;
+    this.rr(ctx, x + 2, y + 10, 16, 12, 4); ctx.fill();
+    ctx.strokeStyle = 'rgba(125,240,255,0.8)'; ctx.lineWidth = 1;
+    this.rr(ctx, x + 2, y + 10, 16, 12, 4); ctx.stroke();
+    // gold belt
+    ctx.fillStyle = '#ffd257'; ctx.fillRect(x + 2, y + 18, 16, 2.5);
+    // arm
     ctx.fillStyle = '#f4c890';
-    ctx.fillRect(x + (p.face > 0 ? 16 : -2), y + 12, 4, 8);
-    // head: skin + brown hair cap
+    this.rr(ctx, x + (p.face > 0 ? 15 : -1), y + 12, 5, 8, 2); ctx.fill();
+    // head + hood
     ctx.fillStyle = '#f4c890'; ctx.fillRect(x + 4, y + 3, 12, 8);
-    ctx.fillStyle = '#6b4a26'; ctx.fillRect(x + 3, y + 0, 14, 5);
-    ctx.fillRect(x + 3, y + 5, 3, 4);
-    // eyes
-    ctx.fillStyle = '#1a1a1a';
-    ctx.fillRect(x + (p.face > 0 ? 12 : 5), y + 6, 3, 3);
+    ctx.fillStyle = '#1a2b55';
+    this.rr(ctx, x + 2, y - 1, 16, 8, 4); ctx.fill();
+    ctx.strokeStyle = 'rgba(125,240,255,0.6)'; ctx.lineWidth = 1;
+    this.rr(ctx, x + 2, y - 1, 16, 8, 4); ctx.stroke();
+    // glowing visor eye
+    ctx.save();
+    ctx.shadowColor = '#7df0ff'; ctx.shadowBlur = 6;
+    ctx.fillStyle = '#d8fbff';
+    ctx.fillRect(x + (p.face > 0 ? 12 : 5), y + 6, 3.5, 2.5);
+    ctx.restore();
+    ctx.restore();
   }
   drawEnemies(ctx) {
     for (const e of this.enemies.list) {
       if (e.dead) { ctx.globalAlpha = Math.max(0, 1 - e.deadT * 1.6); }
-      const x = e.x, y = e.y;
-      ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.beginPath(); ctx.ellipse(x + 12, y + e.h, 10, 3, 0, 0, 7); ctx.fill();
-      const wob = Math.sin(e.anim) * 1.5;
-      // ears
-      ctx.fillStyle = '#3fa33f';
-      ctx.fillRect(x - 2, y + 4 + wob * 0.3, 5, 6); ctx.fillRect(x + e.w - 3, y + 4 - wob * 0.3, 5, 6);
-      // body
-      ctx.fillStyle = '#4fbf4f'; ctx.fillRect(x + 1, y + 6, e.w - 2, e.h - 8);
-      ctx.fillStyle = '#2f7a2f'; ctx.fillRect(x + 1, y + e.h - 5, e.w - 2, 3);
-      // belly
-      ctx.fillStyle = '#8be08b'; ctx.fillRect(x + 6, y + 10, e.w - 12, 7);
-      // eyes angry
-      ctx.fillStyle = '#fff'; ctx.fillRect(x + 5, y + 8, 5, 5); ctx.fillRect(x + 14, y + 8, 5, 5);
-      ctx.fillStyle = '#a32f2f'; ctx.fillRect(x + (e.dir > 0 ? 7 : 5), y + 10, 3, 3); ctx.fillRect(x + (e.dir > 0 ? 16 : 14), y + 10, 3, 3);
-      // feet
-      ctx.fillStyle = '#245224';
-      const f = Math.sin(e.anim * 1.4) * 2;
-      ctx.fillRect(x + 2, y + e.h - 2 + Math.max(0, f), 7, 3); ctx.fillRect(x + e.w - 9, y + e.h - 2 + Math.max(0, -f), 7, 3);
+      const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.beginPath(); ctx.ellipse(cx, e.y + e.h + 1, 10, 3, 0, 0, 7); ctx.fill();
+      if (e.type === 'rotor') this._drawRotor(ctx, e, cx, cy);
+      else if (e.type === 'diamond') this._drawDiamond(ctx, e, cx, cy);
+      else this._drawTrundler(ctx, e, cx, cy);
       if (e.dead) ctx.globalAlpha = 1;
     }
   }
+  _drawTrundler(ctx, e, cx, cy) { drawTrundler(ctx, e, cx, cy); }
+  _drawRotor(ctx, e, cx, cy) { drawRotor(ctx, e, cx, cy); }
+  _drawDiamond(ctx, e, cx, cy) { drawDiamond(ctx, e, cx, cy); }
+
 }
 function moveBodyAxis(body, dt, solids) {
-  // inline axis resolution that also sets onGround (uses shared helper but tracks ground).
-  // NOTE: no auto-step — even a 1-high ledge must be jumped onto. Walking into
-  // any wall just stops (hitWall), never climbs.
   const res = { hitWall: false, hitHead: false, landed: false };
   body.x += body.vx * dt;
   for (const s of solids) {
@@ -1813,7 +2938,6 @@ function moveBodyAxis(body, dt, solids) {
       body.vy = 0;
     }
   }
-  // stick to ground check: probe 2px below
   if (!body.onGround && body.vy >= 0) {
     const probe = { x: body.x + 2, y: body.y + body.h + 1, w: body.w - 4, h: 3 };
     for (const s of solids) { if (overlap(probe, s)) { body.onGround = true; break; } }
@@ -1832,9 +2956,13 @@ class UI {
      'restartBtn', 'menuBtn', 'soundBtn', 'musicBtn', 'menu', 'playBtn', 'levelsBtn', 'editorBtn',
      'helpBtn', 'dlBtn', 'wipeBtn', 'levelSelect', 'levelGrid', 'customGrid', 'lsBackBtn',
      'help', 'helpBackBtn', 'winModal', 'winTitle', 'winSub', 'nextBtn', 'replayBtn', 'winMenuBtn',
-     'pauseModal', 'resumeBtn', 'pauseRestartBtn', 'pauseMenuBtn', 'hintBar', 'touchCtrls'].forEach(id => this.el[id] = document.getElementById(id));
+     'pauseModal', 'resumeBtn', 'pauseRestartBtn', 'pauseMenuBtn', 'hintBar', 'touchCtrls',
+      'customBtn', 'customMenu', 'campList', 'customGrid2', 'customBackBtn', 'newCampBtn',
+      'campEdit', 'campEditName', 'campNameInput', 'campLevelList', 'campAddSelect', 'campAddBtn',
+      'campPlayBtn', 'campExportBtn', 'campImportBtn', 'campDeleteBtn', 'campEditBackBtn', 'campIOText'].forEach(id => this.el[id] = document.getElementById(id));
     this.current = 0;
     this.onOpenEditor = opts.onOpenEditor || (() => {});
+    this.onEditCustom = opts.onEditCustom || (() => {});
     this.onPlayCustom = opts.onPlayCustom || (() => {});
     this.wire();
     this.refreshSettings();
@@ -1856,12 +2984,90 @@ class UI {
     this.el.rotBtn.onclick = () => { g.builder.rot = (g.builder.rot + 1) % 4; SFX.rotate(); };
     this.el.soundBtn.onclick = () => { const s = Save.getSettings(); s.sfx = !s.sfx; Save.setSettings(s); this.refreshSettings(); };
     this.el.musicBtn.onclick = () => { const s = Save.getSettings(); s.music = !s.music; Save.setSettings(s); this.refreshSettings(); };
-    this.el.nextBtn.onclick = () => { SFX.select(); this.hideModals(); this.playLevel(Math.min(this.current + 1, this.levels.length - 1)); };
-    this.el.replayBtn.onclick = () => { SFX.select(); this.hideModals(); this.playLevel(this.current); };
+    this.el.nextBtn.onclick = () => {
+      SFX.select(); this.hideModals();
+      if (this.campaign) {
+        const camps = Save.getCampaigns();
+        const camp = camps.find(c => c.uid === this.campaign.uid);
+        const total = camp ? camp.levelUids.length : this.campaign.total;
+        if (this.campaign.idx + 1 >= total) { this.show('menu'); this.game.paused = true; }
+        else this.playCampaign(this.campaign.uid, this.campaign.idx + 1);
+      } else this.playLevel(Math.min(this.current + 1, this.levels.length - 1));
+    };
+    this.el.replayBtn.onclick = () => {
+      SFX.select(); this.hideModals();
+      if (this.campaign) this.playCampaign(this.campaign.uid, this.campaign.idx);
+      else if (this.customData) this.playLevel(0, this.customData);
+      else this.playLevel(this.current);
+    };
     this.el.winMenuBtn.onclick = () => { SFX.select(); this.hideModals(); this.show('menu'); g.paused = true; };
     this.el.resumeBtn.onclick = () => { this.hideModals(); g.paused = false; };
     this.el.pauseRestartBtn.onclick = () => { this.hideModals(); g.paused = false; g.restart(); this.refreshHUD(); };
     this.el.pauseMenuBtn.onclick = () => { this.hideModals(); this.show('menu'); g.paused = true; };
+    if (this.el.customBtn) this.el.customBtn.onclick = () => { SFX.select(); this.show('customMenu'); this.renderCustomMenu(); };
+    if (this.el.customBackBtn) this.el.customBackBtn.onclick = () => this.show('menu');
+    if (this.el.newCampBtn) this.el.newCampBtn.onclick = () => {
+      const name = (prompt('Campaign name?', 'My campaign') || '').slice(0, 40);
+      if (!name) return;
+      const c = Save.addCampaign(name); SFX.select(); this.renderCustomMenu(); this.openCampEdit(c.uid);
+    };
+    if (this.el.campEditBackBtn) this.el.campEditBackBtn.onclick = () => { this.show('customMenu'); this.renderCustomMenu(); };
+    if (this.el.campNameInput) this.el.campNameInput.onchange = e => {
+      const camps = Save.getCampaigns();
+      const c = camps.find(x => x.uid === this.editingCamp);
+      if (c) { c.name = e.target.value.slice(0, 40) || 'Untitled campaign'; Save.setCampaigns(camps); this.renderCampEdit(); this.renderCustomMenu(); }
+    };
+    if (this.el.campAddBtn) this.el.campAddBtn.onclick = () => {
+      const camps = Save.getCampaigns();
+      const c = camps.find(x => x.uid === this.editingCamp);
+      const uid = this.el.campAddSelect.value;
+      if (c && uid && !c.levelUids.includes(uid)) { c.levelUids.push(uid); Save.setCampaigns(camps); SFX.select(); this.renderCampEdit(); }
+    };
+    if (this.el.campPlayBtn) this.el.campPlayBtn.onclick = () => { SFX.select(); this.playCampaign(this.editingCamp, 0); };
+    if (this.el.campDeleteBtn) this.el.campDeleteBtn.onclick = () => {
+      if (!confirm('Delete this campaign? (Levels stay in Custom Levels.)')) return;
+      Save.setCampaigns(Save.getCampaigns().filter(x => x.uid !== this.editingCamp));
+      SFX.select(); this.show('customMenu'); this.renderCustomMenu();
+    };
+    if (this.el.campExportBtn) this.el.campExportBtn.onclick = () => {
+      const camps = Save.getCampaigns();
+      const c = camps.find(x => x.uid === this.editingCamp);
+      if (!c) return;
+      const customs = Save.getCustoms();
+      const payload = { type: 'cob-campaign', campaign: { name: c.name }, levels: c.levelUids.map(u => customs.find(l => l.uid === u)).filter(Boolean) };
+      this.el.campIOText.value = JSON.stringify(payload);
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+      a.download = (c.name || 'campaign').replace(/\W+/g, '-').toLowerCase() + '.cob-campaign.json'; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    };
+    if (this.el.campImportBtn) this.el.campImportBtn.onclick = () => {
+      try {
+        const v = this.el.campIOText.value.trim();
+        if (!v) return alert('Paste campaign JSON first.');
+        const payload = JSON.parse(v);
+        if (!payload || payload.type !== 'cob-campaign' || !payload.campaign || !Array.isArray(payload.levels)) throw new Error('not a campaign file');
+        const customs = Save.getCustoms();
+        const at = customs.length;
+        for (const lv of payload.levels) {
+          if (!lv || !Array.isArray(lv.tiles)) continue;
+          const entry = { ...lv };
+          delete entry.uid; // fresh uid on save
+          customs.push(entry);
+        }
+        Save.setCustoms(customs);
+        const fresh = Save.getCustoms(); // assigns + persists uids
+        const resolved = [];
+        for (let i = at; i < fresh.length; i++) if (fresh[i].uid) resolved.push(fresh[i].uid);
+        const list = Save.getCampaigns();
+        list.push({ name: String(payload.campaign.name || 'Imported campaign').slice(0, 40), levelUids: resolved });
+        Save.setCampaigns(list);
+        const created = Save.getCampaigns()[Save.getCampaigns().length - 1];
+        this.el.campIOText.value = '';
+        SFX.win(); this.openCampEdit(created.uid); this.renderCustomMenu();
+        alert('Imported ' + resolved.length + ' levels as "' + created.name + '"');
+      } catch (err) { alert('Import failed: ' + err.message); }
+    };
     g.onPauseKey = () => { if (this.el.menu.hidden === false) return; if (g.paused) { this.hideModals(); g.paused = false; } else { this.showPause(); } };
     // touch dpad
     const bindHold = (id, prop) => {
@@ -1883,19 +3089,21 @@ class UI {
     if (this.el.musicBtn) this.el.musicBtn.style.opacity = s.music ? 1 : 0.5;
   }
   show(name) {
-    ['menu', 'levelSelect', 'help'].forEach(k => { if (this.el[k]) this.el[k].hidden = k !== name; });
+    ['menu', 'levelSelect', 'help', 'customMenu', 'campEdit'].forEach(k => { if (this.el[k]) this.el[k].hidden = k !== name; });
     if (name === 'menu' && this.el.menu) this.el.menu.hidden = false;
     if (!name && this.el.menu) this.el.menu.hidden = true;
   }
-  hideOverlays() { ['menu', 'levelSelect', 'help'].forEach(k => { if (this.el[k]) this.el[k].hidden = true; }); }
+  hideOverlays() { ['menu', 'levelSelect', 'help', 'customMenu', 'campEdit'].forEach(k => { if (this.el[k]) this.el[k].hidden = true; }); }
   hideModals() { if (this.el.winModal) this.el.winModal.hidden = true; if (this.el.pauseModal) this.el.pauseModal.hidden = true; }
   showPause() { this.game.paused = true; if (this.el.pauseModal) this.el.pauseModal.hidden = false; }
-  playLevel(i, customData = null) {
-    this.current = i; this.customData = customData;
+  playLevel(i, customData = null, campInfo = null) {
+    this.current = i; this.customData = customData; this.campaign = campInfo;
     this.hideOverlays(); this.hideModals();
     if (customData) {
       this.game.loadLevel(customData, 0); this.game.setPristine(customData);
-      this.el.levelLabel.textContent = '🛠 ' + (customData.name || 'Custom');
+      this.el.levelLabel.textContent = campInfo
+        ? '📚 ' + campInfo.name + ' ' + (campInfo.idx + 1) + '/' + campInfo.total + ': ' + (customData.name || 'Custom')
+        : '🛠 ' + (customData.name || 'Custom');
     } else {
       const L = this.levels[i];
       this.game.loadLevel(L, i); this.game.setPristine(L);
@@ -1906,15 +3114,35 @@ class UI {
     this.refreshHUD();
   }
   onWinLevel() {
+    if (this.campaign) {
+      const camps = Save.getCampaigns();
+      const camp = camps.find(c => c.uid === this.campaign.uid);
+      const total = camp ? camp.levelUids.length : this.campaign.total;
+      const last = this.campaign.idx + 1 >= total;
+      this.el.winTitle.textContent = last ? '📚 Campaign complete!' : 'Level cleared!';
+      this.el.winSub.textContent = last
+        ? (this.campaign.name + ': all ' + total + ' levels conquered!')
+        : (this.campaign.name + ' — level ' + (this.campaign.idx + 1) + ' of ' + total + ' done!');
+      this.el.nextBtn.hidden = false;
+      this.el.nextBtn.textContent = last ? '☰ Menu' : 'Next →';
+      this.el.nextBtn.onclick = () => {
+        SFX.select(); this.hideModals();
+        if (last) { this.show('menu'); this.game.paused = true; }
+        else this.playCampaign(this.campaign.uid, this.campaign.idx + 1);
+      };
+      this.el.winModal.hidden = false;
+      this.refreshHUD();
+      return;
+    }
     if (this.customData) {
       this.el.winTitle.textContent = 'Custom level cleared!';
       this.el.winSub.textContent = this.customData.name || '';
-      this.el.nextBtn.hidden = true;
+      this.el.nextBtn.hidden = true; this.el.nextBtn.textContent = 'Next →';
     } else {
       const p = Save.completeLevel(this.current + 1, this.levels.length);
       const last = this.current >= this.levels.length - 1;
       this.el.winTitle.textContent = last ? '🏰 You conquered the castle!' : `Level ${this.current + 1} cleared!`;
-      this.el.winSub.textContent = last ? 'All 15 halls completed. The treasure is yours!' : `Unlocked level ${Math.min(this.current + 2, this.levels.length)}`;
+      this.el.winSub.textContent = last ? `All ${this.levels.length} halls completed. The treasure is yours!` : `Unlocked level ${Math.min(this.current + 2, this.levels.length)}`;
       this.el.nextBtn.hidden = last;
       this.renderLevelGrid();
     }
@@ -1947,6 +3175,124 @@ class UI {
       row.append(pb, nm, del); this.el.customGrid.appendChild(row);
     });
   }
+  levelMeta(c) {
+    const tiles = c.tiles || [[]];
+    const cols = (tiles[0] || []).length, rows = tiles.length;
+    const n = a => (c[a] || []).length;
+    return cols + '×' + rows + ' · 🪙' + n('coins') + ' 🤖' + n('enemies') + ' 📜' + n('pickups');
+  }
+  renderCustomMenu() {
+    const customs = Save.getCustoms();
+    const camps = Save.getCampaigns();
+    // campaigns
+    this.el.campList.innerHTML = '';
+    if (!camps.length) this.el.campList.innerHTML = '<p class="dim">No campaigns yet — hit “＋ New campaign”, then add levels to it.</p>';
+    camps.forEach(c => {
+      const row = document.createElement('div'); row.className = 'campRow';
+      const info = document.createElement('div'); info.className = 'cinfo';
+      info.innerHTML = '';
+      const nm = document.createElement('div'); nm.className = 'cname'; nm.textContent = '📚 ' + c.name;
+      const mt = document.createElement('div'); mt.className = 'cmeta';
+      mt.textContent = c.levelUids.length + ' level' + (c.levelUids.length === 1 ? '' : 's');
+      info.append(nm, mt);
+      const pb = document.createElement('button'); pb.className = 'miniBtn'; pb.textContent = '▶ Play';
+      pb.disabled = !c.levelUids.length;
+      pb.onclick = () => { SFX.select(); this.playCampaign(c.uid, 0); };
+      const eb = document.createElement('button'); eb.className = 'miniBtn'; eb.textContent = '✏️ Edit';
+      eb.onclick = () => { SFX.select(); this.openCampEdit(c.uid); };
+      row.append(info, pb, eb);
+      this.el.campList.appendChild(row);
+    });
+    // custom levels with thumbnails
+    this.el.customGrid2.innerHTML = '';
+    if (!customs.length) this.el.customGrid2.innerHTML = '<p class="dim">No custom levels yet — open the Editor and build one!</p>';
+    customs.forEach(c => {
+      const card = document.createElement('div'); card.className = 'customCard';
+      const img = document.createElement('img'); img.className = 'thumb'; img.alt = '';
+      img.src = c.thumb || '';
+      if (!c.thumb) { img.style.display = 'none'; }
+      const info = document.createElement('div'); info.className = 'cinfo';
+      const nm = document.createElement('div'); nm.className = 'cname'; nm.textContent = c.name || 'Untitled';
+      const mt = document.createElement('div'); mt.className = 'cmeta'; mt.textContent = this.levelMeta(c);
+      const btns = document.createElement('div'); btns.className = 'cbtns';
+      const pb = document.createElement('button'); pb.className = 'miniBtn'; pb.textContent = '▶ Play';
+      pb.onclick = () => { SFX.select(); this.playLevel(0, c); };
+      const eb = document.createElement('button'); eb.className = 'miniBtn'; eb.textContent = '🛠 Edit';
+      eb.onclick = () => { SFX.select(); this.onEditCustom(c.uid); };
+      const db = document.createElement('button'); db.className = 'miniBtn danger'; db.textContent = '✕';
+      db.title = 'Delete';
+      db.onclick = () => { if (confirm('Delete "' + (c.name || 'custom') + '"?')) { Save.deleteCustom(c.uid); SFX.select(); this.renderCustomMenu(); this.renderLevelGrid(); } };
+      btns.append(pb, eb, db);
+      info.append(nm, mt, btns);
+      card.append(img, info);
+      this.el.customGrid2.appendChild(card);
+    });
+  }
+  openCampEdit(uid) {
+    this.editingCamp = uid || this.editingCamp;
+    if (!this.editingCamp) return;
+    this.show('campEdit');
+    this.renderCampEdit();
+  }
+  renderCampEdit(uid) {
+    if (uid) this.editingCamp = uid;
+    const camps = Save.getCampaigns();
+    const c = camps.find(x => x.uid === this.editingCamp);
+    if (!c) { this.show('customMenu'); this.renderCustomMenu(); return; }
+    const customs = Save.getCustoms();
+    this.el.campEditName.textContent = c.name;
+    if (document.activeElement !== this.el.campNameInput) this.el.campNameInput.value = c.name;
+    // ordered levels
+    this.el.campLevelList.innerHTML = '';
+    if (!c.levelUids.length) this.el.campLevelList.innerHTML = '<p class="dim">Empty — pick a level below and hit ＋ Add.</p>';
+    c.levelUids.forEach((lu, i) => {
+      const lv = customs.find(x => x.uid === lu);
+      const card = document.createElement('div'); card.className = 'customCard';
+      const img = document.createElement('img'); img.className = 'thumb'; img.alt = '';
+      if (lv && lv.thumb) img.src = lv.thumb; else img.style.display = 'none';
+      const info = document.createElement('div'); info.className = 'cinfo';
+      const nm = document.createElement('div'); nm.className = 'cname';
+      nm.textContent = (i + 1) + '. ' + ((lv && lv.name) || '(missing level)');
+      const mt = document.createElement('div'); mt.className = 'cmeta';
+      mt.textContent = lv ? this.levelMeta(lv) : 'deleted — remove it';
+      const btns = document.createElement('div'); btns.className = 'cbtns';
+      const up = document.createElement('button'); up.className = 'miniBtn'; up.textContent = '▲';
+      up.disabled = i === 0;
+      up.onclick = () => { const a = c.levelUids; [a[i - 1], a[i]] = [a[i], a[i - 1]]; Save.setCampaigns(camps); SFX.select(); this.renderCampEdit(); };
+      const dn = document.createElement('button'); dn.className = 'miniBtn'; dn.textContent = '▼';
+      dn.disabled = i === c.levelUids.length - 1;
+      dn.onclick = () => { const a = c.levelUids; [a[i + 1], a[i]] = [a[i], a[i + 1]]; Save.setCampaigns(camps); SFX.select(); this.renderCampEdit(); };
+      const rm = document.createElement('button'); rm.className = 'miniBtn danger'; rm.textContent = '✕';
+      rm.onclick = () => { c.levelUids.splice(i, 1); Save.setCampaigns(camps); SFX.select(); this.renderCampEdit(); };
+      btns.append(up, dn, rm);
+      info.append(nm, mt, btns);
+      card.append(img, info);
+      this.el.campLevelList.appendChild(card);
+    });
+    // add-level select (only levels not already in)
+    const sel = this.el.campAddSelect;
+    sel.innerHTML = '';
+    const inCamp = new Set(c.levelUids);
+    customs.filter(l => !inCamp.has(l.uid)).forEach(l => {
+      const o = document.createElement('option'); o.value = l.uid; o.textContent = l.name || 'Untitled';
+      sel.appendChild(o);
+    });
+    if (!sel.options.length) {
+      const o = document.createElement('option'); o.value = ''; o.textContent = '— all levels added —';
+      sel.appendChild(o);
+    }
+    this.el.campPlayBtn.disabled = !c.levelUids.length;
+  }
+  playCampaign(uid, idx) {
+    const camps = Save.getCampaigns();
+    const c = camps.find(x => x.uid === uid);
+    if (!c || !c.levelUids.length) return;
+    const i = Math.max(0, Math.min(idx, c.levelUids.length - 1));
+    const customs = Save.getCustoms();
+    const lv = customs.find(x => x.uid === c.levelUids[i]);
+    if (!lv) { alert('That level was deleted.'); return; }
+    this.playLevel(0, lv, { uid: c.uid, name: c.name, idx: i, total: c.levelUids.length });
+  }
   refreshHUD() {
     const g = this.game;
     const rem = g.items ? g.items.remaining : 0, tot = g.items ? g.items.total : 0;
@@ -1962,11 +3308,12 @@ function drawPieceIcon(cv, pid, color) {
   const cells = PIECES[pid].cells;
   const s = Math.min(12, Math.floor(40 / cells[0].length), Math.floor(24 / cells.length));
   const ox = (cv.width - cells[0].length * s) / 2, oy = (cv.height - cells.length * s) / 2;
-  ctx.fillStyle = color;
   for (let y = 0; y < cells.length; y++) for (let x = 0; x < cells[0].length; x++) if (cells[y][x]) {
+    const g = ctx.createLinearGradient(0, oy + y * s, 0, oy + y * s + s);
+    g.addColorStop(0, '#ff6b9a'); g.addColorStop(1, '#a11c4a');
+    ctx.fillStyle = g;
     ctx.fillRect(ox + x * s, oy + y * s, s - 1, s - 1);
-    ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(ox + x * s, oy + y * s, s - 1, 2);
-    ctx.fillStyle = color;
+    ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fillRect(ox + x * s, oy + y * s, s - 1, 2);
   }
 }
 
@@ -1976,24 +3323,38 @@ function drawPieceIcon(cv, pid, color) {
 
 
 
+
+const BRUSH_GROUPS = [
+  { label: 'Terrain', brushes: [['stone', '🧱', 'Stone'], ['destr', '🟫', 'Cracked'], ['wood', '🪵', 'Wood'], ['erase', '⌫', 'Erase']] },
+  { label: 'Hazards', brushes: [['spikes', '🔺', 'Spikes'], ['rspark', '🔥', 'Red sparks'], ['bspark', '🔷', 'Blue sparks']] },
+  { label: 'Goal', brushes: [['coin', '🪙', 'Coin'], ['spawn', '🧍', 'Spawn'], ['exit', '🌀', 'Exit']] },
+  { label: 'Foes', brushes: [['enemyTrundler', '🛞', 'Trundler'], ['enemyDiamond', '🔶', 'Shard'], ['enemyRotor', '🌀', 'Spinner']] },
+  { label: 'Caches', brushes: [['pickup', '📜', 'Pickup']] },
+  { label: 'Portals', brushes: [['portalIn', '🌀', 'Portal in'], ['portalOut', '⭕', 'Portal out']] },
+  { label: 'Gates', brushes: [['swapSolid', '🧱', 'Swap block'], ['swapGhost', '▢', 'Swap echo'], ['swapSwitch', '🔷', 'Swap switch'], ['switch', '🔘', 'Switch'], ['door', '🚪', 'Door'], ['mover', '🟪', 'Mover']] },
+  { label: 'Decor', brushes: [['torch', '🔥', 'Torch']] },
+];
 // Level editor — paints the SAME canonical level format the engine runs.
 class Editor {
   constructor(canvas, opts = {}) {
     this.canvas = canvas; this.ctx = canvas.getContext('2d');
     this.active = false; this.testing = false;
-    this.brush = 'stone'; this.channel = 'a';
+    this.brush = 'stone'; this.channel = 'a'; this.paintColor = 'blue';
     this.pickupPiece = 'single'; this.pickupCount = 2;
     this.data = null; this.editingIndex = -1;
     this.mouse = { tx: 0, ty: 0, down: false, rdown: false };
     this.onTest = opts.onTest || (() => {}); this.onExit = opts.onExit || (() => {}); this.onChange = opts.onChange || (() => {});
     this.time = 0; this._raf = 0;
+    this.buildBrushPanel();
     this.bind();
   }
-  blank(name = 'My Castle') {
-    const tiles = withBorder(makeEmptyGrid());
-    for (let x = 1; x < COLS - 1; x++) tiles[15][x] = T.STONE;
+  blank(name = 'My Castle', cols = 30, rows = 17) {
+    cols = Math.max(10, Math.min(120, cols | 0)); rows = Math.max(10, Math.min(60, rows | 0));
+    const tiles = withBorder(makeEmptyGrid(cols, rows));
+    for (let x = 1; x < cols - 1; x++) tiles[rows - 2][x] = T.STONE;
     // CoE rule: no starting inventory — blocks come from red caches in the map
-    return { name, hint: 'Collect every coin, then escape!', startPieces: {}, tiles, spawn: { tx: 2, ty: 14 }, coins: [{ tx: 10, ty: 13 }], exit: { tx: 26, ty: 14 }, enemies: [], pickups: [{ tx: 4, ty: 14, piece: 'single', count: 3 }], switches: [], doors: [], movers: [], torches: [{ tx: 5, ty: 14 }] };
+    // level features (portals + swap gates come along for the resize)
+    return { name, hint: 'Collect every coin, then escape!', startPieces: {}, tiles, spawn: { tx: 2, ty: rows - 3 }, coins: [{ tx: 10, ty: rows - 4 }], exit: { tx: cols - 4, ty: rows - 3 }, enemies: [], pickups: [{ tx: 4, ty: rows - 3, piece: 'single', count: 3 }], switches: [], doors: [], movers: [], torches: [{ tx: 5, ty: rows - 3 }], portalsIn: [], portalsOut: [], swapSolids: [], swapGhosts: [], swapSwitches: [] };
   }
   open(existing = null, index = -1) {
     this.data = existing ? JSON.parse(JSON.stringify(existing)) : this.blank();
@@ -2004,20 +3365,46 @@ class Editor {
     document.getElementById('menu').hidden = true;
     document.getElementById('levelSelect').hidden = true;
     document.getElementById('topbar').style.display = 'none';
+    window.dispatchEvent(new Event('resize'));
     this.loop();
   }
   close() {
     this.active = false; cancelAnimationFrame(this._raf);
     document.getElementById('editor').hidden = true;
     document.getElementById('topbar').style.display = '';
+    window.dispatchEvent(new Event('resize'));
     this.onExit();
+  }
+  buildBrushPanel() {
+    const host = document.getElementById('edBrushes');
+    if (!host) return;
+    host.innerHTML = '';
+    for (const g of BRUSH_GROUPS) {
+      const gd = document.createElement('div'); gd.className = 'edGroup';
+      const lb = document.createElement('span'); lb.className = 'edGroupLabel'; lb.textContent = g.label;
+      gd.appendChild(lb);
+      for (const [id, icon, name] of g.brushes) {
+        const b = document.createElement('button');
+        b.dataset.brush = id; b.title = name;
+        b.innerHTML = icon + ' ' + name;
+        if (id === this.brush) b.classList.add('active');
+        b.onclick = () => {
+          this.brush = id; SFX.select();
+          host.querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b));
+        };
+        gd.appendChild(b);
+      }
+      host.appendChild(gd);
+    }
   }
   bind() {
     const cv = this.canvas;
     const pos = e => {
       const r = cv.getBoundingClientRect();
       const cx = (e.clientX - r.left) * (cv.width / r.width), cy = (e.clientY - r.top) * (cv.height / r.height);
-      return { tx: Math.max(0, Math.min(COLS - 1, Math.floor(cx / TILE))), ty: Math.max(0, Math.min(ROWS - 1, Math.floor(cy / TILE))) };
+      const v = this.edView();
+      const cols = v.cols || COLS, rows = v.rows || ROWS;
+      return { tx: Math.max(0, Math.min(cols - 1, Math.floor((cx - v.ox) / (TILE * v.scale)))), ty: Math.max(0, Math.min(rows - 1, Math.floor((cy - v.oy) / (TILE * v.scale)))) };
     };
     cv.addEventListener('mousemove', e => { if (!this.active || this.testing) return; const p = pos(e); this.mouse.tx = p.tx; this.mouse.ty = p.ty; if (this.mouse.down) this.paint(p.tx, p.ty, false); if (this.mouse.rdown) this.paint(p.tx, p.ty, true); });
     cv.addEventListener('mousedown', e => {
@@ -2039,6 +3426,8 @@ class Editor {
       document.querySelectorAll('#edBrushes button').forEach(x => x.classList.toggle('active', x === b));
     });
     document.getElementById('edChannel').onchange = e => this.channel = e.target.value;
+    const edColor = document.getElementById('edColor');
+    if (edColor) edColor.onchange = e => this.paintColor = e.target.value;
     document.getElementById('edPickupPiece').onchange = e => this.pickupPiece = e.target.value;
     document.getElementById('edPickupCount').onchange = e => this.pickupCount = Math.max(1, +e.target.value || 1);
     document.getElementById('edName').onchange = e => this.data.name = e.target.value.slice(0, 40) || 'Untitled';
@@ -2048,6 +3437,7 @@ class Editor {
       if (inp) inp.onchange = () => { this.data.startPieces[pid] = Math.max(0, Math.min(20, +inp.value || 0)); if (this.data.startPieces[pid] === 0) delete this.data.startPieces[pid]; };
     });
     document.getElementById('edTestBtn').onclick = () => this.test();
+    document.getElementById('edSizeBtn').onclick = () => this.resizeMap();
     document.getElementById('edSaveBtn').onclick = () => this.save();
     document.getElementById('edBackBtn').onclick = () => this.close();
     document.getElementById('edClearBtn').onclick = () => { if (confirm('Clear level?')) { const n = this.data.name, h = this.data.hint; this.data = this.blank(n); this.data.hint = h; this.syncPanel(); } };
@@ -2090,6 +3480,8 @@ class Editor {
   syncPanel() {
     document.getElementById('edName').value = this.data.name || '';
     document.getElementById('edHint').value = this.data.hint || '';
+    document.getElementById('edCols').value = (this.data.tiles[0] || []).length;
+    document.getElementById('edRows').value = this.data.tiles.length;
     PIECE_ORDER.forEach(pid => { const inp = document.getElementById('edP_' + pid); if (inp) inp.value = this.data.startPieces[pid] || 0; });
     document.getElementById('edChannel').value = this.channel;
     document.getElementById('edPickupPiece').value = this.pickupPiece;
@@ -2099,10 +3491,56 @@ class Editor {
     Save.getCustoms().forEach((c, i) => { const o = document.createElement('option'); o.value = i; o.textContent = (c.name || 'Custom ' + (i + 1)); sel.appendChild(o); });
   }
   validate(d) {
-    if (!d || !Array.isArray(d.tiles) || d.tiles.length !== ROWS) throw new Error('bad tiles (need 17 rows)');
+    if (!d || !Array.isArray(d.tiles) || d.tiles.length < 10 || d.tiles.length > 60) throw new Error('bad tiles (need 10-60 rows)');
+    const cols = (d.tiles[0] || []).length;
+    if (cols < 10 || cols > 120 || !d.tiles.every(r => Array.isArray(r) && r.length === cols)) throw new Error('bad tiles (need 10-120 cols, rectangular)');
     if (!d.spawn || !d.exit) throw new Error('need spawn + exit');
+    if (!inBounds(d.spawn.tx, d.spawn.ty, cols, d.tiles.length)) throw new Error('spawn out of bounds');
+    if (!inBounds(d.exit.tx, d.exit.ty, cols, d.tiles.length)) throw new Error('exit out of bounds');
     if (!d.coins || !d.coins.length) throw new Error('need at least 1 coin');
+    const okT = ['rotor', 'trundler', 'diamond'];
+    for (const e of (d.enemies || [])) {
+      if (!e.type) e.type = 'trundler';
+      if (!okT.includes(e.type)) throw new Error('bad enemy type (pick rotor/trundler/diamond)');
+      if (!inBounds(e.tx, e.ty, cols, d.tiles.length)) throw new Error('enemy out of bounds');
+      e.range = Math.max(0, Math.min(20, e.range ?? 4));
+    }
+    const featOK = ['blue', 'green', 'purple'];
+    for (const arr of ['portalsIn', 'portalsOut', 'swapSolids', 'swapGhosts', 'swapSwitches']) {
+      for (const e of (d[arr] || [])) {
+        if (!featOK.includes(e.color)) throw new Error('bad ' + arr + ' color (pick blue/green/purple)');
+        if (!inBounds(e.tx, e.ty, cols, d.tiles.length)) throw new Error(arr + ' out of bounds');
+      }
+    }
     return true;
+  }
+  resizeMap() {
+    const d = this.data; if (!d) return;
+    const nc = Math.max(10, Math.min(120, +document.getElementById('edCols').value || 30));
+    const nr = Math.max(10, Math.min(60, +document.getElementById('edRows').value || 17));
+    const oc = (d.tiles[0] || []).length, orr = d.tiles.length;
+    if (nc === oc && nr === orr) return;
+    const nt = makeEmptyGrid(nc, nr);
+    for (let y = 0; y < Math.min(orr, nr); y++) for (let x = 0; x < Math.min(oc, nc); x++) nt[y][x] = d.tiles[y][x];
+    d.tiles = nt;
+    const inB = e => e.tx >= 0 && e.ty >= 0 && e.tx < nc && e.ty < nr;
+    const clampE = e => ({ ...e, tx: Math.max(0, Math.min(nc - 1, e.tx | 0)), ty: Math.max(0, Math.min(nr - 1, e.ty | 0)) });
+    d.coins = (d.coins || []).filter(inB);
+    d.enemies = (d.enemies || []).filter(inB);
+    d.pickups = (d.pickups || []).filter(inB);
+    d.switches = (d.switches || []).filter(inB);
+    d.torches = (d.torches || []).filter(inB);
+    d.doors = (d.doors || []).filter(inB);
+    d.movers = (d.movers || []).filter(inB);
+    d.portalsIn = (d.portalsIn || []).filter(inB);
+    d.portalsOut = (d.portalsOut || []).filter(inB);
+    d.swapSolids = (d.swapSolids || []).filter(inB);
+    d.swapGhosts = (d.swapGhosts || []).filter(inB);
+    d.swapSwitches = (d.swapSwitches || []).filter(inB);
+    d.spawn = clampE(d.spawn || { tx: 2, ty: nr - 3 });
+    d.exit = clampE(d.exit || { tx: nc - 4, ty: nr - 3 });
+    this.syncPanel();
+    this.draw();
   }
   paint(tx, ty, erase) {
     const d = this.data; if (!d) return;
@@ -2115,21 +3553,48 @@ class Editor {
       d.doors = d.doors.filter(c => !(tx >= c.tx && tx < c.tx + c.w && ty >= c.ty && ty < c.ty + c.h));
       d.movers = d.movers.filter(c => !(tx >= c.tx && tx < c.tx + (c.w || 3) && ty >= c.ty && ty < c.ty + (c.h || 1)));
       d.torches = (d.torches || []).filter(c => !(c.tx === tx && c.ty === ty));
+      d.portalsIn = (d.portalsIn || []).filter(c => !(c.tx === tx && c.ty === ty));
+      d.portalsOut = (d.portalsOut || []).filter(c => !(c.tx === tx && c.ty === ty));
+      d.swapSolids = (d.swapSolids || []).filter(c => !(c.tx === tx && c.ty === ty));
+      d.swapGhosts = (d.swapGhosts || []).filter(c => !(c.tx === tx && c.ty === ty));
+      d.swapSwitches = (d.swapSwitches || []).filter(c => !(c.tx === tx && c.ty === ty));
       return;
     }
     const b = this.brush;
     if (b === 'stone' || b === 'destr' || b === 'wood' || b === 'spikes' || b === 'rspark' || b === 'bspark') {
       d.tiles[ty][tx] = b === 'stone' ? T.STONE : b === 'destr' ? T.DESTR : b === 'wood' ? T.WOOD : b === 'spikes' ? T.SPIKE : b === 'rspark' ? T.RSPARK : T.BSPARK;
+      // solid tile paint clears portal/swap features sitting on it
+      d.portalsIn = (d.portalsIn || []).filter(c => !(c.tx === tx && c.ty === ty));
+      d.portalsOut = (d.portalsOut || []).filter(c => !(c.tx === tx && c.ty === ty));
+      d.swapSolids = (d.swapSolids || []).filter(c => !(c.tx === tx && c.ty === ty));
+      d.swapGhosts = (d.swapGhosts || []).filter(c => !(c.tx === tx && c.ty === ty));
+      d.swapSwitches = (d.swapSwitches || []).filter(c => !(c.tx === tx && c.ty === ty));
     } else if (b === 'erase') d.tiles[ty][tx] = T.EMPTY;
     else if (b === 'coin') { if (!d.coins.some(c => c.tx === tx && c.ty === ty)) d.coins.push({ tx, ty }); }
     else if (b === 'spawn') d.spawn = { tx, ty };
     else if (b === 'exit') d.exit = { tx, ty };
-    else if (b === 'enemy') { if (!d.enemies.some(c => c.tx === tx && c.ty === ty)) d.enemies.push({ tx, ty, range: 4 }); }
+    else if (b === 'enemyTrundler' || b === 'enemyDiamond' || b === 'enemyRotor') {
+      const tp = b === 'enemyRotor' ? 'rotor' : b === 'enemyDiamond' ? 'diamond' : 'trundler';
+      d.enemies = d.enemies.filter(c => !(c.tx === tx && c.ty === ty));
+      d.enemies.push({ tx, ty, type: tp, range: tp === 'rotor' ? 0 : 4 });
+    }
     else if (b === 'pickup') { d.pickups = d.pickups.filter(c => !(c.tx === tx && c.ty === ty)); d.pickups.push({ tx, ty, piece: this.pickupPiece, count: this.pickupCount }); }
     else if (b === 'switch') { if (!d.switches.some(c => c.tx === tx && c.ty === ty)) d.switches.push({ tx, ty, channel: this.channel }); }
     else if (b === 'door') { d.doors.push({ tx, ty, w: 1, h: 3, channel: this.channel }); this.brush = 'erase'; this.syncBrushBtns(); }
     else if (b === 'mover') { d.movers.push({ tx, ty, w: 3, h: 1, dx: 6, dy: 0, period: 5 }); this.brush = 'erase'; this.syncBrushBtns(); }
     else if (b === 'torch') { d.torches = d.torches || []; if (!d.torches.some(c => c.tx === tx && c.ty === ty)) d.torches.push({ tx, ty }); }
+    else if (b === 'portalIn' || b === 'portalOut') {
+      d.portalsIn = d.portalsIn || []; d.portalsOut = d.portalsOut || [];
+      d.portalsIn = d.portalsIn.filter(c => !(c.tx === tx && c.ty === ty));
+      d.portalsOut = d.portalsOut.filter(c => !(c.tx === tx && c.ty === ty));
+      (b === 'portalIn' ? d.portalsIn : d.portalsOut).push({ tx, ty, color: this.paintColor });
+      d.tiles[ty][tx] = T.EMPTY;
+    } else if (b === 'swapSolid' || b === 'swapGhost' || b === 'swapSwitch') {
+      const key = b === 'swapSolid' ? 'swapSolids' : b === 'swapGhost' ? 'swapGhosts' : 'swapSwitches';
+      d[key] = (d[key] || []).filter(c => !(c.tx === tx && c.ty === ty && c.color === this.paintColor));
+      d[key].push({ tx, ty, color: this.paintColor });
+      d.tiles[ty][tx] = T.EMPTY;
+    }
     if (this.active && !this.testing) this.draw();
   }
   syncBrushBtns() { document.querySelectorAll('#edBrushes button').forEach(x => x.classList.toggle('active', x.dataset.brush === this.brush)); }
@@ -2145,10 +3610,18 @@ class Editor {
     this.readPanel();
     try { this.validate(this.data); } catch (e) { return alert('Cannot save: ' + e.message); }
     const list = Save.getCustoms();
-    if (this.editingIndex >= 0 && list[this.editingIndex]) list[this.editingIndex] = JSON.parse(JSON.stringify(this.data));
-    else list.push(JSON.parse(JSON.stringify(this.data)));
-    Save.setCustoms(list);
-    this.editingIndex = list.length - 1;
+    const snap = JSON.parse(JSON.stringify(this.data));
+    if (this.editingIndex >= 0 && list[this.editingIndex]) {
+      if (!snap.uid) snap.uid = list[this.editingIndex].uid; // keep stable id on replace
+      list[this.editingIndex] = snap;
+    } else list.push(snap);
+    // single write (stamps uid + renders thumbnail + upserts by uid)
+    if (!Save.saveCustomThumb(snap)) {
+      this.editingIndex = Save.getCustoms().findIndex(c => c.uid === snap.uid);
+      this.syncPanel();
+      return alert('Saved, but storage is full — thumbnail skipped. Try deleting old levels.');
+    }
+    this.editingIndex = Save.getCustoms().findIndex(c => c.uid === snap.uid);
     this.syncPanel();
     SFX.win(); alert('Saved! Play it from Level Select → Custom Levels.');
   }
@@ -2162,47 +3635,54 @@ class Editor {
     };
     this._raf = requestAnimationFrame(step);
   }
+  edView() {
+    // fit the whole map into the canvas (backing pixels) -> {scale, ox, oy}
+    const d = this.data; if (!d) return { scale: 1, ox: 0, oy: 0 };
+    const cols = (d.tiles[0] || []).length, rows = d.tiles.length;
+    const cw = this.canvas.width, ch = this.canvas.height;
+    const scale = Math.max(0.1, Math.min(cw / (cols * TILE), ch / (rows * TILE)));
+    return { scale, ox: (cw - cols * TILE * scale) / 2, oy: (ch - rows * TILE * scale) / 2, cols, rows };
+  }
   draw() {
     const ctx = this.ctx, d = this.data; if (!d) return;
-    ctx.fillStyle = '#141a2e'; ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-    // grid
-    for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) {
-      const v = d.tiles[y][x];
-      const px = x * TILE, py = y * TILE;
-      if (v === T.STONE) { ctx.fillStyle = '#4a5578'; ctx.fillRect(px, py, TILE, TILE); }
-      else if (v === T.DESTR) { ctx.fillStyle = '#8a5a34'; ctx.fillRect(px, py, TILE, TILE); ctx.fillStyle = '#3d2412'; ctx.fillRect(px + 8, py + 8, 16, 2); ctx.fillRect(px + 8, py + 16, 16, 2); }
-      else if (v === T.WOOD) { ctx.fillStyle = '#7a4f28'; ctx.fillRect(px, py, TILE, TILE); }
-      else if (v === T.SPIKE) { ctx.fillStyle = '#222'; ctx.fillRect(px, py, TILE, TILE); ctx.fillStyle = '#aab'; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(px + i * 8, py + 32); ctx.lineTo(px + i * 8 + 4, py + 12); ctx.lineTo(px + i * 8 + 8, py + 32); ctx.fill(); } }
-      else if (v === T.RSPARK || v === T.BSPARK) {
-        ctx.fillStyle = '#23232a'; ctx.fillRect(px, py, TILE, TILE);
-        ctx.fillStyle = v === T.RSPARK ? '#ff5a2a' : '#7bd7ff';
-        for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(px + 5 + i * 9, py + 30); ctx.lineTo(px + 9 + i * 9, py + 12); ctx.lineTo(px + 13 + i * 9, py + 30); ctx.fill(); }
-      }
-      else { ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.strokeRect(px + 0.5, py + 0.5, TILE, TILE); }
+    const v = this.edView();
+    const X = tx => v.ox + tx * v.scale, Y = ty => v.oy + ty * v.scale, S = n => Math.max(1, n * v.scale);
+    const bg = ctx.createLinearGradient(0, 0, 0, this.canvas.height);
+    bg.addColorStop(0, '#0a1130'); bg.addColorStop(1, '#05070f');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    const rows = d.tiles.length, cols = (d.tiles[0] || []).length;
+    const ts = S(TILE);
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const tv = d.tiles[y][x];
+      if (tv) drawTileSprite(ctx, tv, X(x * TILE), Y(y * TILE), ts, (x * 7 + y * 13) % 5);
+      else { ctx.strokeStyle = 'rgba(125,240,255,0.10)'; ctx.lineWidth = 1; ctx.strokeRect(X(x * TILE) + 0.5, Y(y * TILE) + 0.5, ts - 1, ts - 1); }
     }
-    const dot = (tx, ty, color, label) => {
-      ctx.fillStyle = color; ctx.beginPath(); ctx.arc(tx * TILE + 16, ty * TILE + 16, 9, 0, 7); ctx.fill();
-      ctx.fillStyle = '#000'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center'; ctx.fillText(label, tx * TILE + 16, ty * TILE + 20);
-    };
-    for (const c of d.coins) dot(c.tx, c.ty, '#ffd257', 'C');
-    for (const e of d.enemies) dot(e.tx, e.ty, '#4fbf4f', 'G');
-    for (const p of d.pickups) dot(p.tx, p.ty, '#e8d9b0', '+' + p.count);
-    for (const s of d.switches) dot(s.tx, s.ty, '#c9a23f', 'S');
-    for (const dr of d.doors) { ctx.fillStyle = '#d9b45b'; ctx.fillRect(dr.tx * TILE, dr.ty * TILE, dr.w * TILE, dr.h * TILE); }
-    for (const m of d.movers) { ctx.fillStyle = '#9a7ad9'; ctx.fillRect(m.tx * TILE, m.ty * TILE, (m.w || 3) * TILE, (m.h || 1) * TILE); }
-    for (const t of (d.torches || [])) dot(t.tx, t.ty, '#ff9a2a', 'T');
-    // spawn + exit
-    ctx.strokeStyle = '#7dff8a'; ctx.lineWidth = 2; ctx.strokeRect(d.spawn.tx * TILE + 2, d.spawn.ty * TILE + 2, TILE - 4, TILE - 4);
-    ctx.fillStyle = '#7dff8a'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center'; ctx.fillText('P', d.spawn.tx * TILE + 16, d.spawn.ty * TILE + 20);
-    ctx.strokeStyle = '#8be8ff'; ctx.strokeRect(d.exit.tx * TILE + 2, d.exit.ty * TILE + 2, TILE - 4, TILE - 4);
-    ctx.fillStyle = '#8be8ff'; ctx.fillText('E', d.exit.tx * TILE + 16, d.exit.ty * TILE + 20);
+    const ph = this.time * 2;
+    for (const q of (d.portalsIn || [])) drawPortal(ctx, q.color, true, X(q.tx * TILE), Y(q.ty * TILE), ts);
+    for (const q of (d.portalsOut || [])) drawPortal(ctx, q.color, false, X(q.tx * TILE), Y(q.ty * TILE), ts);
+    for (const q of (d.swapSolids || [])) drawSwapSolid(ctx, q.color, X(q.tx * TILE), Y(q.ty * TILE), ts);
+    for (const q of (d.swapGhosts || [])) drawSwapEcho(ctx, q.color, X(q.tx * TILE), Y(q.ty * TILE), ts);
+    for (const q of (d.swapSwitches || [])) drawSwapDiamond(ctx, q.color, true, X(q.tx * TILE), Y(q.ty * TILE), ts);
+    for (const m of (d.movers || [])) drawMover(ctx, X(m.tx * TILE), Y(m.ty * TILE), ts, m.w || 3, m.h || 1);
+    for (const dr of (d.doors || [])) drawDoor(ctx, X(dr.tx * TILE), Y(dr.ty * TILE), ts, 1, dr.h || 3);
+    for (const sw of (d.switches || [])) drawSwitch(ctx, X(sw.tx * TILE), Y(sw.ty * TILE), ts, false);
+    for (const c of d.coins) drawCoin(ctx, X(c.tx * TILE), Y(c.ty * TILE), ts, 0.6);
+    for (const pc of d.pickups) drawPickup(ctx, pc.piece, pc.count, X(pc.tx * TILE), Y(pc.ty * TILE), ts);
+    for (const e of d.enemies) {
+      drawEnemy(ctx, e.type || 'trundler', X(e.tx * TILE + 16), Y(e.ty * TILE + 16), ph);
+    }
+    for (const tc of (d.torches || [])) drawTorch(ctx, X(tc.tx * TILE), Y(tc.ty * TILE), ts);
+    if (d.spawn) drawSpawn(ctx, X(d.spawn.tx * TILE), Y(d.spawn.ty * TILE), ts);
+    if (d.exit) drawExit(ctx, X(d.exit.tx * TILE), Y(d.exit.ty * TILE), ts, true);
     // hover
-    ctx.strokeStyle = '#fff'; ctx.strokeRect(this.mouse.tx * TILE + 0.5, this.mouse.ty * TILE + 0.5, TILE, TILE);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+    ctx.strokeRect(X(this.mouse.tx * TILE) + 0.5, Y(this.mouse.ty * TILE) + 0.5, ts, ts);
   }
 }
 
 
 /* src/main.js */
+
 
 
 
@@ -2215,6 +3695,13 @@ const canvas = document.getElementById('game');
 const game = new Game(canvas);
 const ui = new UI(game, LEVELS, {
   onOpenEditor: () => { game.paused = true; game.suspend = true; editor.open(); },
+  onEditCustom: uid => {
+    const list = Save.getCustoms();
+    const i = list.findIndex(c => c.uid === uid);
+    if (i < 0) return alert('Level not found.');
+    game.paused = true; game.suspend = true;
+    editor.open(JSON.parse(JSON.stringify(list[i])), i);
+  },
   onPlayCustom: c => ui.playLevel(0, c),
 });
 const editor = new Editor(canvas, {
@@ -2264,7 +3751,7 @@ document.getElementById('winEditorBtn').onclick = () => {
   editor.endTest();
 };
 const BUNDLE_ORDER = [
-  'src/core/tiles.js', 'src/core/pieces.js', 'src/core/physics.js', 'src/core/save.js',
+  'src/core/tiles.js', 'src/core/pieces.js', 'src/core/physics.js', 'src/core/sprites.js', 'src/core/save.js',
   'src/core/audio.js', 'src/core/fx.js', 'src/core/themes.js',
   'src/entities/player.js', 'src/entities/enemies.js', 'src/entities/collectibles.js',
   'src/entities/mechanisms.js', 'src/core/builder.js', 'src/content/levels.js',
@@ -2303,6 +3790,22 @@ window.__downloadOffline = async () => {
 };
 game.loadLevel(LEVELS[0], 0); game.setPristine(LEVELS[0]);
 window.__game = game; window.__editor = editor; window.__ui = ui;
+// fullscreen: fill the whole screen + optional browser fullscreen
+function toggleFS() {
+  const el = document.getElementById('cobWar');
+  try {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+  } catch (e) { /* fullscreen unavailable — layout already fills the window */ }
+}
+window.__toggleFS = toggleFS;
+const fsBtn = document.getElementById('fsBtn');
+if (fsBtn) fsBtn.onclick = () => { SFX.select(); toggleFS(); };
+window.addEventListener('keydown', e => {
+  if (e.code === 'KeyF' && !(e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName || ''))) toggleFS();
+});
+window.addEventListener('resize', () => game.resize());
+game.resize();
 game.paused = true;
 ui.renderLevelGrid();
 ui.show('menu');

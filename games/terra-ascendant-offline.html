@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Terra Ascendant — offline copy</title>
-<!-- Terra Ascendant offline bundle, built 2026-12-06. Single file: no internet needed. Files: src/data_resources.js, src/data_buildings.js, src/data_techs.js, src/data_content.js, src/data_regions.js, src/data_events.js, src/data_space.js, src/data_worlds.js, src/data_metro.js, src/data_terraform.js, src/data_industry.js, src/data_expeditions.js, src/expeditions.js, src/data_frontier.js, src/frontier.js, src/data_overwatch.js, src/security.js, src/data_installations.js, src/installations.js, src/data_separatists.js, src/separatists.js, src/data_logistics.js, src/logistics.js, src/data_colony_industry.js, src/colony_industry.js, src/terraform.js, src/data_economy.js, src/economy.js, src/shipyard.js, src/data_spacecraft.js, src/spacecraft.js, src/data_megastructures.js, src/megastructures.js, src/data_daily.js, src/daily.js, src/data_maintenance.js, src/maintenance.js, src/advisor.js, src/interdependence.js, src/engine.js, src/earth.js, src/worlds.js, src/ui.js, src/offline.js, src/main.js -->
+<!-- Terra Ascendant offline bundle, built 2026-12-07. Single file: no internet needed. Files: src/data_resources.js, src/accounting.js, src/data_buildings.js, src/data_techs.js, src/data_content.js, src/data_regions.js, src/data_events.js, src/data_space.js, src/data_worlds.js, src/data_metro.js, src/data_terraform.js, src/data_industry.js, src/data_expeditions.js, src/expeditions.js, src/data_frontier.js, src/frontier.js, src/data_overwatch.js, src/security.js, src/data_installations.js, src/installations.js, src/data_separatists.js, src/separatists.js, src/data_logistics.js, src/logistics.js, src/data_colony_industry.js, src/colony_industry.js, src/terraform.js, src/data_economy.js, src/economy.js, src/environment.js, src/shipyard.js, src/recovery.js, src/data_spacecraft.js, src/spacecraft.js, src/data_megastructures.js, src/megastructures.js, src/data_daily.js, src/daily.js, src/data_maintenance.js, src/maintenance.js, src/advisor.js, src/interdependence.js, src/engine.js, src/earth.js, src/worlds.js, src/ui.js, src/offline.js, src/main.js -->
 <style>
 /* Terra Ascendant — mission-control theme */
 :root{
@@ -417,7 +417,7 @@ select.res-in{width:100%}
           <button class="btn sm" data-emode="3">🛰️ Orbit</button>
         </div>
       <div id="objMini" style="margin-top:8px"></div>
-      <div id="advisorMini" style="margin-top:8px"><b>🧭 Next up</b><div class="advisor-line"><span>⚡ Add power — grid is throttling industry</span><small>Grid at 91%. New generation restores full speed.</small></div></div>
+      <div id="advisorMini" style="margin-top:8px"><b>🧭 Next up</b><div class="advisor-line"><span>⚡ Add power — grid is throttling industry</span><small>Grid at 82%. New generation restores full speed.</small></div></div>
       </div>
       <div class="pane">
         <h2>🌐 VITAL SIGNS</h2>
@@ -440,11 +440,7 @@ select.res-in{width:100%}
 </div>
 
 <div id="toasts"></div>
-<div id="modalWrap" hidden=""><div id="modal"><button class="btn sm" id="modalClose">✕</button><div id="modalBody"><h2>🌙 Welcome back, Steward</h2>
-    <p class="muted">While you were away, Earth turned for <b>3.2h real</b> → <b>+1.57 game-years</b> on the accelerated calendar at 60% efficiency (Dec 2037). Offline stays gentle: capped losses, no irreversible disasters, scheduled jobs kept waiting patiently.</p>
-    <div class="log"><div class="log-row"><span>◈ Credits</span><span class="pos">+2.0K</span></div><div class="log-row"><span>⚡ Energy</span><span class="neg">-177</span></div><div class="log-row"><span>🌾 Food</span><span class="neg">-26.1</span></div><div class="log-row"><span>💧 Water</span><span class="neg">-67.1</span></div><div class="log-row"><span>⛏️ Iron Ore</span><span class="neg">-3.07</span></div><div class="log-row"><span>🟤 Copper Ore</span><span class="neg">-1.32</span></div><div class="log-row"><span>⚫ Coal</span><span class="neg">-5.99</span></div><div class="log-row"><span>🔥 Natural Gas</span><span class="neg">-1.52</span></div><div class="log-row"><span>⏳ Silicon</span><span class="neg">-1.20</span></div><div class="log-row"><span>🌲 Timber</span><span class="neg">-1.90</span></div></div>
-    <p class="muted">Population +453.6K · Objectives 21/47</p>
-    <p class="muted">📅 Your <b>Command Briefing</b> on the Command tab already totals everything since your last snapshot — and today's UTC board is fresh in <b>📅 Daily Ops</b>. No streaks: missing days costs nothing.</p></div></div></div>
+<div id="modalWrap" hidden=""><div id="modal"><button class="btn sm" id="modalClose">✕</button><div id="modalBody"></div></div></div>
 
 
 
@@ -590,6 +586,149 @@ const CATS = {
 };
 
 
+// Terra Ascendant — SHARED CAPACITY-AWARE ACCOUNTING (Phase 8.19, leaf module)
+// Single source of truth for treasury / research caps + non-destructive deposits.
+// Leaf: imports RESOURCE_MAP only (no sim imports, no cycles). Sim modules
+// (engine, logistics, frontier, megastructures, economy, ...) import from here.
+// Rule: a deposit must NEVER erase existing stock because a stale lower cap is
+// applied. If stock already sits above cap, it is preserved and the whole
+// deposit counts as overflow.
+
+function scienceCapOf(s){
+  // Scalable research capacity (Phase 8.19 fix for the 5000 RP deadlock).
+  // Base 5000 (data_resources) + knowledge infrastructure. Costs stay meaningful
+  // (5200 / 6000 unchanged, prerequisites unchanged); capacity must be BUILT.
+  const b = (s && s.buildings) || {};
+  const st = (s && s.station) || {};
+  let cap = 5000;
+  try{ cap += (b.research_lab || 0) * 300; }catch(_){}
+  try{ cap += (b.university || 0) * 600; }catch(_){}
+  try{ cap += (b.technical_institute || 0) * 400; }catch(_){}
+  try{ cap += (b.data_center || 0) * 500; }catch(_){}
+  try{ cap += (b.orbital_lab || 0) * 600; }catch(_){}
+  try{ cap += (st.lab || 0) * 250; }catch(_){}
+  try{
+    const obs = (s && s.frontier && s.frontier.infra && s.frontier.infra.obs && s.frontier.infra.obs.built) || 0;
+    cap += Math.max(0, Math.min(5, obs)) * 250;
+  }catch(_){}
+  try{
+    const mg = (s && s.mega && s.mega.projects && s.mega.projects.argus) || null;
+    if (mg) cap += Math.max(0, Math.min(3, mg.stage || 0)) * 200;
+  }catch(_){}
+  if (!isFinite(cap) || cap < 5000) cap = 5000;
+  return Math.floor(cap);
+}
+
+function creditsCapOf(s){
+  const base = (RESOURCE_MAP.credits && RESOURCE_MAP.credits.cap) || 50000;
+  if (!isFinite(base) || base <= 0) return 50000;
+  return Math.floor(base);
+}
+
+function energyCapOf(s){
+  // Mirrors logistics.earthStorageCapOf("energy") without importing it:
+  // base + capacitors × 400. Depot-condition multiplier is applied by callers
+  // that route through earthStorageCapOf; this helper is the fallback.
+  const base = (RESOURCE_MAP.energy && RESOURCE_MAP.energy.cap) || 500;
+  const n = (s && s.buildings && s.buildings.energy_capacitor) || 0;
+  const cap = base + n * 400;
+  if (!isFinite(cap) || cap < base) return base;
+  return Math.floor(cap);
+}
+
+// Resolve the effective cap for a resource. Callers that know Earth storage
+// bonuses pass earthCap (earthStorageCapOf result); otherwise RESOURCE_MAP cap.
+function resourceCapOf(s, resId, earthCap){
+  if (resId === "science") return scienceCapOf(s);
+  if (resId === "credits") return creditsCapOf(s);
+  if (resId === "energy"){
+    if (isFinite(earthCap) && earthCap > 0) return Math.floor(earthCap);
+    return energyCapOf(s);
+  }
+  if (isFinite(earthCap) && earthCap > 0) return Math.floor(earthCap);
+  const base = (RESOURCE_MAP[resId] && RESOURCE_MAP[resId].cap) || 1e9;
+  if (!isFinite(base) || base <= 0) return 1e9;
+  return Math.floor(base);
+}
+
+// Non-destructive deposit. Returns {added, overflow, before, after, cap}.
+// - amt >= 0: after = before>cap ? before : min(cap, before+amt). Overflow is
+//   measured, never silently destroyed: totals.wasted grows by overflow.
+// - amt < 0 is a spend: use spendResource() instead (kept separate for ledgers).
+function depositResource(s, resId, amt, opts){
+  opts = opts || {};
+  const R = s.resources || (s.resources = {});
+  const before = isFinite(R[resId]) && R[resId] > 0 ? R[resId] : Math.max(0, R[resId] || 0);
+  const cap = opts.cap != null && isFinite(opts.cap) ? Math.floor(opts.cap)
+    : resourceCapOf(s, resId, opts.earthCap);
+  if (!(amt > 0)){
+    return { added:0, overflow:0, before, after:before, cap };
+  }
+  let after, added, overflow;
+  if (before > cap){
+    // Already over cap (old save, bonus loss, maintenance degradation):
+    // preserve stock, count everything as overflow.
+    after = before; added = 0; overflow = amt;
+  } else {
+    const target = before + amt;
+    after = Math.min(cap, target);
+    added = Math.max(0, after - before);
+    overflow = Math.max(0, target - after);
+  }
+  R[resId] = after;
+  if (opts.track !== false && s.totals){
+    try{
+      if (added > 0){
+        s.totals.made = s.totals.made || {};
+        s.totals.made[resId] = (s.totals.made[resId] || 0) + added;
+        if (resId === "credits"){ s.totals.earned = (s.totals.earned || 0) + added; if (s.stats) s.stats.earned = (s.stats.earned || 0) + added; }
+      }
+      if (overflow > 0){
+        s.totals.wasted = s.totals.wasted || {};
+        s.totals.wasted[resId] = (s.totals.wasted[resId] || 0) + overflow;
+        if (s.wastedRate) s.wastedRate[resId] = (s.wastedRate[resId] || 0);
+      }
+    }catch(_){}
+  }
+  return { added, overflow, before, after, cap };
+}
+
+// Consumption helper (tracks totals.used). Never goes negative.
+function spendResource(s, resId, amt, opts){
+  opts = opts || {};
+  const R = s.resources || (s.resources = {});
+  if (!(amt > 0)) return { removed:0, before:R[resId] || 0, after:R[resId] || 0 };
+  const before = Math.max(0, R[resId] || 0);
+  const removed = Math.min(before, amt);
+  R[resId] = Math.max(0, before - amt);
+  if (opts.track !== false && s.totals && removed > 0){
+    try{
+      s.totals.used = s.totals.used || {};
+      s.totals.used[resId] = (s.totals.used[resId] || 0) + removed;
+    }catch(_){}
+  }
+  return { removed, before, after:R[resId] || 0 };
+}
+
+// Clamp NaN/negative/non-finite stocks to a safe range WITHOUT truncating
+// legitimate over-cap stock (over-cap is preserved, not erased).
+function sanitizeStocks(s, capFn){
+  const R = s.resources || {};
+  for (const k of Object.keys(R)){
+    let v = R[k];
+    if (typeof v !== "number" || !isFinite(v) || v < 0) R[k] = 0;
+  }
+  // Ensure every catalogue resource exists (migration safety).
+  try{
+    for (const r of Object.values(RESOURCE_MAP)){
+      if (R[r.id] == null || typeof R[r.id] !== "number" || !isFinite(R[r.id])) R[r.id] = 0;
+      if (R[r.id] < 0) R[r.id] = 0;
+    }
+  }catch(_){}
+  return R;
+}
+
+
 // Terra Ascendant — BUILDING catalogue (data-driven recipes)
 // Every entry auto-generates UI, costs, production, employment and save logic.
 // rates are PER UNIT PER SECOND at 1x (Mk I). Upgrades multiply throughput.
@@ -706,7 +845,7 @@ const BUILDINGS = [
   { id:"high_speed_rail", name:"High-Speed Rail", icon:"🚄", sector:"Infrastructure", size:"L", desc:"Continental spine linking megacities.", cost:{credits:900, steel:24, concrete:22, machinery:4}, upkeep:{credits:0.9}, jobs:20, power:-3.2, qol:2, infra:6, requiresTech:"mass_transit" },
   { id:"logistics_hub", name:"Green Logistics Hub", icon:"🚚", sector:"Infrastructure", size:"M", desc:"Electrified freight + ports efficiency. Burns fuel to earn credits.", cost:{credits:620, steel:14, machinery:6}, upkeep:{credits:0.7}, inputs:{refined_fuel:0.03}, jobs:22, power:-2.4, infra:4, creditsPerSec:1.4 },
   { id:"eco_district", name:"Eco-District", icon:"🏙️", sector:"Infrastructure", size:"L", desc:"+0.15B green housing. Ongoing concrete, glass + lumber upkeep.", cost:{credits:750, concrete:24, glass:10, timber:12}, upkeep:{credits:0.7}, inputs:{concrete:0.04, glass:0.02, lumber:0.02}, housing:150000000, jobs:18, power:-2.0, qol:4, infra:2, env:2, requiresTech:"reinforced_concrete" },
-  { id:"recycling_center", name:"Recycling Center", icon:"♻️", sector:"Infrastructure", size:"S", desc:"Circular materials. Cuts pollution, stretches ores.", cost:{credits:340, steel:8, machinery:2}, upkeep:{credits:0.4}, jobs:14, power:-1.8, env:3, requiresTech:"circular_economy" },
+  { id:"recycling_center", name:"Recycling Center", icon:"♻️", sector:"Infrastructure", size:"S", desc:"Circular materials: reclaims steel, aluminum + copper from worn parts, dead machinery and electronics. Lossy by design — feeds maintenance demand, never prints value. Cuts pollution.", cost:{credits:340, steel:8, machinery:2}, upkeep:{credits:0.4}, jobs:14, power:-1.8, env:3, requiresTech:"circular_economy", inputs:{steel_parts:0.08, electronics:0.02, machinery:0.015}, outputs:{steel:0.10, aluminum:0.04, copper:0.03} },
   { id:"reforestation", name:"Reforestation Program", icon:"🌳", sector:"Infrastructure", size:"S", desc:"Restores forests. Timber trickle + cleaner air + carbon drawdown.", cost:{credits:210, water:40}, upkeep:{credits:0.15}, outputs:{timber:0.22}, jobs:10, power:-0.3, env:4, requiresTech:"ecological_restoration" },
   { id:"carbon_capture", name:"Carbon Capture Plant", icon:"🏭", sector:"Infrastructure", size:"M", desc:"Direct-air capture. Scrub carbon + smog (power-hungry).", cost:{credits:720, steel:18, machinery:8, electronics:4}, upkeep:{credits:1.0}, jobs:14, power:-4.5, env:6, requiresTech:"carbon_capture" },
   { id:"geothermal_plant", name:"Geothermal Plant", icon:"🌋", sector:"Energy", size:"L", desc:"Clean baseload from Earth's heat.", cost:{credits:780, steel:18, concrete:20, machinery:6}, upkeep:{credits:0.6}, jobs:14, power:22, requiresTech:"geothermal" },
@@ -3189,6 +3328,9 @@ const CODEX_FEATURES = [
 
 
 
+
+
+
 function destList(){
   // 17 charted bodies + 4 deep-space regions, one flat destination list.
   const out = BODIES.map(b => ({ id:b.id, name:b.name, icon:b.icon, tech:b.tech, au:b.au||1, kind:"body", desc:b.desc }));
@@ -3460,8 +3602,9 @@ function tickExpeditions(s){
 
 function grantRes(s, id, amt){
   if (!amt) return;
+  if(amt>=0){ try{ const ec=earthStorageCapOf(s,id); depositResource(s,id,amt,{earthCap:ec}); return; }catch(_){} }
   const cap = 1e9;
-  s.resources[id] = Math.min(cap, (s.resources[id] || 0) + amt);
+  s.resources[id] = Math.max(0, Math.min(cap, (s.resources[id] || 0) + amt));
 }
 
 function completeExpedition(s, a){
@@ -3490,16 +3633,62 @@ function completeExpedition(s, a){
   let entry;
   if (!disc){
     const rp = 30 + Math.round(Math.random() * 40);
-    s.resources.science = Math.min(5000, (s.resources.science || 0) + rp);
+    depositResource(s, "science", Math.max(0, rp), {cap: scienceCapOf(s)});
     entry = { key:a.key, year:s.year, typeId:a.typeId, destId:a.destId, shipId:a.shipId, crew:[...(a.crew || [])],
       band:null, discoveryId:null, first:false, title:"Quiet cruise", text:`${t.name} to ${d.name} returned careful nulls: clean calibrations, good upper limits, nothing to name. Science still banks ${rp} RP.`, science:rp, credits:0, unseen:true };
+    // Phase 8.21: salvage-class hulls strip something useful even from quiet runs
+    // (derelict panels, dead sats, booster husks) — bounded, storage-aware.
+    try{
+      let isSalv = false;
+      try{
+        const used2 = (a.shipUid && hullByUid(s, a.shipUid));
+        const dd = used2 ? HULL_MAP[used2.hullId] : HULL_MAP[a.shipId];
+        isSalv = !!(dd && dd.cls === "salvage");
+      }catch(_){}
+      if (isSalv){
+        const bonus = { steel_parts: 2, aluminum: 1 };
+        if (a.typeId === "asteroid" || a.typeId === "recon") bonus.copper = 1;
+        const got = {};
+        for (const [k, v] of Object.entries(bonus)){
+          let ec = null; try{ ec = earthStorageCapOf(s, k); }catch(_){}
+          let r2 = null; try{ r2 = depositRecovered(s, k, v, ec); }catch(_){}
+          if (r2 && ((r2.added || 0) + (r2.staged || 0) > 0)) got[k] = (r2.added || 0) + (r2.staged || 0);
+        }
+        if (Object.keys(got).length){ entry.recovered = got; entry.text += ` Salvage crew towed home ${Object.entries(got).map(([k,v])=>`+${v} ${k}`).join(" ")}.`; }
+      }
+    }catch(_){}
   } else {
     const first = !e.specimens[disc.id];
     const mult = first ? 1 : 0.4;
     const sci = Math.round(disc.science * mult), cred = Math.round((disc.credits || 0) * mult);
-    s.resources.science = Math.min(5000, (s.resources.science || 0) + sci);
-    s.resources.credits = Math.min(50000, (s.resources.credits || 0) + cred);
+    depositResource(s, "science", Math.max(0, sci), {cap: scienceCapOf(s)});
+    depositResource(s, "credits", Math.max(0, cred), {cap: creditsCapOf(s)});
     for (const [k, v] of Object.entries(disc.resources || {})) grantRes(s, k, Math.round(v * mult));
+    // Phase 8.21: asteroid/recon finds include stripped derelict mass when a
+    // salvage-class hull flew (or when the find itself is a derelict probe).
+    try{
+      let isSalv = false;
+      try{
+        const used3 = (a.shipUid && hullByUid(s, a.shipUid));
+        const dd3 = used3 ? HULL_MAP[used3.hullId] : HULL_MAP[a.shipId];
+        isSalv = !!(dd3 && dd3.cls === "salvage");
+      }catch(_){}
+      const derelict = (disc.id === "derelict_probe" || /derelict/i.test(disc.name || ""));
+      if (isSalv || derelict){
+        const bandW = disc.rarity === "legendary" || disc.rarity === "anomalous" ? 3 : disc.rarity === "epic" ? 2 : 1;
+        const bonus = { steel_parts: 2 * bandW, aluminum: bandW, copper: bandW };
+        if (a.typeId === "asteroid" || a.typeId === "recon") bonus.hull_plate = bandW;
+        const got = {};
+        for (const [k, v] of Object.entries(bonus)){
+          const vv = Math.round(v * mult);
+          if (!(vv > 0)) continue;
+          let ec = null; try{ ec = earthStorageCapOf(s, k); }catch(_){}
+          let r2 = null; try{ r2 = depositRecovered(s, k, vv, ec); }catch(_){}
+          if (r2 && ((r2.added || 0) + (r2.staged || 0) > 0)) got[k] = (r2.added || 0) + (r2.staged || 0);
+        }
+        if (Object.keys(got).length) entry.recovered = got;
+      }
+    }catch(_){}
     if (disc.unlockShip && (e.ships[disc.unlockShip] || 0) < 1){
       e.ships[disc.unlockShip] = 1;
     }
@@ -3860,6 +4049,8 @@ const FRONTIER_FORMULAS = [
 // interstellar vessel (multi-stage assembly — she NEVER departs here).
 
 
+
+
 function ensureFrontier(s){
   if (!s.frontier) s.frontier = { dests:{}, infra:{}, probes:[], targets:{}, vessel:null, stats:{ surveyed:0, outposts:0, probesDone:0, infraBuilt:0, vesselStages:0 }, seq:0 };
   const f = s.frontier;
@@ -3915,9 +4106,8 @@ function surveyDest(s, id){
   f.stats.surveyed++;
   const sci = (def.surveyReward && def.surveyReward.science) || 0;
   if (sci > 0){
-    const cap = 5000;
-    s.resources.science = Math.min(cap, (s.resources.science || 0) + sci);
-    if (s.totals && s.totals.made) s.totals.made.science = (s.totals.made.science || 0) + sci;
+    depositResource(s, "science", Math.max(0, sci), {cap: scienceCapOf(s)});
+    // totals.made tracked inside depositResource (added only, overflow to wasted)
   }
   if (!s.log) s.log = [];
   s.log.unshift({ t:s.year, msg:`🌠 Frontier survey: ${def.icon} ${def.name} charted (+${sci} RP). Outpost site unlocked.` });
@@ -4007,12 +4197,12 @@ function revealProbe(s, f, p){
   f.stats.probesDone++;
   const rw = def.reward || {};
   if (rw.science){
-    s.resources.science = Math.min(5000, (s.resources.science || 0) + rw.science);
-    if (s.totals && s.totals.made) s.totals.made.science = (s.totals.made.science || 0) + rw.science;
+    depositResource(s, "science", Math.max(0, rw.science), {cap: scienceCapOf(s)});
+    // made tracked in deposit
   }
   if (rw.credits){
-    s.resources.credits = Math.min(50000, (s.resources.credits || 0) + rw.credits);
-    if (s.totals) s.totals.earned = (s.totals.earned || 0) + rw.credits;
+    depositResource(s, "credits", Math.max(0, rw.credits), {cap: creditsCapOf(s)});
+    // earned tracked in deposit
   }
   if (p.targetId){
     f.targets[p.targetId] = { year:s.year, probe:p.id };
@@ -4217,12 +4407,12 @@ function tickFrontier(s, dt){
   cryo += dep * 0.05; he3 += dep * 0.012;
   rob += wrk * 0.015; vd += wrk * 0.004;
   if (isVesselComplete(s)){ sci += 1.0; cr += 0.5; }
-  if (sci > 0){ R.science = Math.min(5000, (R.science || 0) + sci * dt); if (s.totals && s.totals.made) s.totals.made.science = (s.totals.made.science || 0) + sci * dt; }
-  if (cr > 0){ R.credits = Math.min(50000, (R.credits || 0) + cr * dt); if (s.totals) s.totals.earned = (s.totals.earned || 0) + cr * dt; }
-  if (cryo > 0){ R.cryo_fuel = Math.min(2000, (R.cryo_fuel || 0) + cryo * dt); if (s.totals){ s.totals.made = s.totals.made || {}; s.totals.made.cryo_fuel = (s.totals.made.cryo_fuel || 0) + cryo * dt; } }
-  if (he3 > 0){ R.helium3 = Math.min(800, (R.helium3 || 0) + he3 * dt); if (s.totals){ s.totals.made = s.totals.made || {}; s.totals.made.helium3 = (s.totals.made.helium3 || 0) + he3 * dt; } }
-  if (rob > 0){ R.robots = Math.min(1000, (R.robots || 0) + rob * dt); if (s.totals){ s.totals.made = s.totals.made || {}; s.totals.made.robots = (s.totals.made.robots || 0) + rob * dt; } }
-  if (vd > 0){ R.void_machinery = Math.min(200, (R.void_machinery || 0) + vd * dt); if (s.totals){ s.totals.made = s.totals.made || {}; s.totals.made.void_machinery = (s.totals.made.void_machinery || 0) + vd * dt; } }
+  if (sci > 0){ const _d=depositResource(s, "science", sci*dt, {cap: scienceCapOf(s)}); try{ s.madeRate=s.madeRate||{}; s.madeRate.science=(s.madeRate.science||0)+_d.added/Math.max(1e-9,dt); }catch(_){} }
+  if (cr > 0){ const _d=depositResource(s, "credits", cr*dt, {cap: creditsCapOf(s)}); try{ s.madeRate=s.madeRate||{}; s.madeRate.credits=(s.madeRate.credits||0)+_d.added/Math.max(1e-9,dt); }catch(_){} }
+  if (cryo > 0){ try{ { const _d=depositResource(s, "cryo_fuel", cryo*dt, {earthCap: earthStorageCapOf(s, "cryo_fuel")}); try{ s.madeRate=s.madeRate||{}; s.madeRate["cryo_fuel"]=(s.madeRate["cryo_fuel"]||0)+_d.added/Math.max(1e-9,dt); }catch(_){} } }catch(_){ R.cryo_fuel=(R.cryo_fuel||0)+cryo*dt; } }
+  if (he3 > 0){ try{ { const _d=depositResource(s, "helium3", he3*dt, {earthCap: earthStorageCapOf(s, "helium3")}); try{ s.madeRate=s.madeRate||{}; s.madeRate["helium3"]=(s.madeRate["helium3"]||0)+_d.added/Math.max(1e-9,dt); }catch(_){} } }catch(_){ R.helium3=(R.helium3||0)+he3*dt; } }
+  if (rob > 0){ try{ { const _d=depositResource(s, "robots", rob*dt, {earthCap: earthStorageCapOf(s, "robots")}); try{ s.madeRate=s.madeRate||{}; s.madeRate["robots"]=(s.madeRate["robots"]||0)+_d.added/Math.max(1e-9,dt); }catch(_){} } }catch(_){ R.robots=(R.robots||0)+rob*dt; } }
+  if (vd > 0){ try{ { const _d=depositResource(s, "void_machinery", vd*dt, {earthCap: earthStorageCapOf(s, "void_machinery")}); try{ s.madeRate=s.madeRate||{}; s.madeRate["void_machinery"]=(s.madeRate["void_machinery"]||0)+_d.added/Math.max(1e-9,dt); }catch(_){} } }catch(_){ R.void_machinery=(R.void_machinery||0)+vd*dt; } }
 }
 
 // ——— derived bonus readers (engine/expeditions/UI consume live) ———
@@ -4404,6 +4594,16 @@ const WARSHIP_MAP = Object.fromEntries(WARSHIPS.map(w => [w.id, w]));
 
 // Slick update log for the System module (newest first).
 const UPDATE_LOG = [
+  { v:"v23 · Physical Salvage & Safe Retirement", icon:"♻️", pts:[
+    "Fleet retirement is now <b>bounded + previewed</b>: <b>~20% credits × condition</b> plus <b>selected original mats (steel parts, aluminum, copper, hull plate, titanium plate, electronics) × condition × recovery tech</b> — total stays below build cost. Fitted modules return to stores exactly once; posted/flying hulls block until released; prototypes never retire; every retirement needs an explicit confirm and files into the heritage hangar",
+    "Earth <b>Recycling Centers</b> now reclaim <b>steel + aluminum + copper from steel parts + electronics + machinery</b> (lossy, competes with maintenance), and colonial <b>Reclaimers</b> do the same on dock stocks. Overwatch victories + asteroid/recon expeditions strip extra mats when <b>salvage hulls</b> fly — all deposits storage-aware, full-storage overflow stages in a <b>bounded queue (240)</b> instead of vanishing",
+    "New <b>♻️ Circular recovery</b> panel in 🏙️ City: automation toggle, steel/aluminum/copper reserves, staged-queue monitor and tempo readout. Automation holds recycling back once reserves fill — no parallel economy, no new resources, pollution + maintenance + reserves all connected",
+  ]},
+  { v:"v22 · Environment & Sustainability", icon:"🌿", pts:[
+    "Pollution is now <b>activity-driven</b>: only <b>operating</b> plants pollute — ⏸ paused, idle, starved or browned-out facilities scale to zero. New <b>🌿 Environment & Sustainability</b> subsection in 🏙️ City shows sources, clean mix, CO₂, forests, remediation and predicted effects",
+    "Smog is an <b>INDEX (0–100, local air)</b>, CO₂ is <b>ppm (global quantity)</b>, forests are <b>% cover</b> — off-world habitability stays separate in Space → Worlds and never inherits Earth smog. Four optional <b>sustainability policies</b> (balanced, clean-air, industrial controls, restoration) trade a little credits/output for cleaner air",
+    "Recycling, capture and reforestation now clean only while <b>powered + supplied + crewed</b>, with diminishing returns and gradual healing — plus bounded healthcare pressure, regional air differences and briefing/advisor coverage. No new resources, no new map, no mandatory micromanagement",
+  ]},
   { v:"v21 · Main Menu + Offline Fix", icon:"🧭", pts:[
     "The ⚙️ System tab is now the <b>🧭 Main Menu</b>: module directory, save/offline/help, plus the <b>🗂️ Content Codex</b> and <b>🛠️ Update log</b> as sections inside it — no more separate Codex/Updates rail tabs (old links redirect to the menu)",
     "Fixed the downloadable <b>offline copy hanging on '…initializing planetary uplink…'</b>: the bundle was missing <b>src/data_metro.js</b>, <b>src/interdependence.js</b> and <b>src/offline.js</b>, so boot threw a ReferenceError before first paint. All modules are now bundled; the builder also strips multiline relative imports and fails loudly if any survive",
@@ -4546,6 +4746,9 @@ const UPDATE_LOG = [
 // resolution at impact uses live fleet power, so repositioning (stances,
 // scrambling) matters but refreshing can never re-roll fate. Offline ticks
 // resolve with hard damage caps: nothing irreversible happens behind your back.
+
+
+
 
 
 
@@ -4819,17 +5022,48 @@ function grantSalvage(s, victory, band){
   const R = s.resources;
   const mult = band === "decisive" ? 1.25 : band === "victory" ? 1 : 0.6;
   let gained = 0;
+  const recovered = {};
   for (const [k, v] of Object.entries((victory && victory.resources) || {})){
     const g = Math.round(v * mult);
-    R[k] = (R[k] || 0) + g; gained += g;
+    if(g<=0) continue;
+    try{ const ec=earthStorageCapOf(s,k); const _d=depositResource(s,k,g,{earthCap:ec}); gained += _d.added; }catch(_){ R[k]=(R[k]||0)+g; gained+=g; }
   }
-  if (victory && victory.science){ const g = Math.round(victory.science * mult); R.science = Math.min(5000, (R.science || 0) + g); }
-  if (victory && victory.credits){ const g = Math.round(victory.credits * mult); R.credits = Math.min(50000, (R.credits || 0) + g); gained += g; }
+  if (victory && victory.science){ const g = Math.round(victory.science * mult); depositResource(s, "science", Math.max(0,g), {cap: scienceCapOf(s)}); }
+  if (victory && victory.credits){ const g = Math.round(victory.credits * mult); const _d=depositResource(s, "credits", Math.max(0,g), {cap: creditsCapOf(s)}); gained += _d.added; }
   const ammo = Math.round(4 * mult);
-  R.munitions = Math.min(2000, (R.munitions || 0) + ammo);
+  try{ depositResource(s, "munitions", ammo, {earthCap: earthStorageCapOf(s,"munitions")}); }catch(_){ R.munitions=(R.munitions||0)+ammo; }
+  // Phase 8.21: stripped derelicts + recovered cargo — salvage hulls and circular
+  // tech stretch every victory into useful mats (bounded, storage-aware, lossy).
+  // Scales with salvage-hull count, never with victory size alone.
+  try{
+    let salvageHulls = 0;
+    try{
+      const fl = (s.ships && s.ships.hulls) || [];
+      for (const h of fl){ const d = (HULL_MAP[h.hullId] || {}); if (d && d.cls === "salvage") salvageHulls++; }
+    }catch(_){}
+    let techF = 1;
+    try{ if (s.techs && s.techs.circular_economy) techF += 0.15; }catch(_){}
+    try{ if (s.techs && s.techs.colonial_automation) techF += 0.10; }catch(_){}
+    techF = Math.min(1.25, techF);
+    const base = band === "decisive" ? 3 : band === "victory" ? 2 : 1;
+    const bonus = {
+      steel_parts: Math.round((base + Math.min(6, salvageHulls) * 1.5) * mult * techF),
+      aluminum: Math.round((1 + Math.min(6, salvageHulls)) * mult * techF),
+      copper: Math.round((1 + Math.min(6, salvageHulls) * 0.7) * mult * techF),
+    };
+    if (band === "decisive"){ bonus.hull_plate = Math.round((1 + Math.min(4, salvageHulls) * 0.5) * techF); }
+    for (const [k, v] of Object.entries(bonus)){
+      if (!(v > 0)) continue;
+      let ec = null; try{ ec = earthStorageCapOf(s, k); }catch(_){}
+      let r2 = null;
+      try{ r2 = depositRecovered(s, k, v, ec); }catch(_){ r2 = null; }
+      if (r2){ gained += (r2.added || 0); if ((r2.added || 0) > 0 || (r2.staged || 0) > 0) recovered[k] = (recovered[k] || 0) + (r2.added || 0) + (r2.staged || 0); }
+      else { try{ const _d = depositResource(s, k, v, { earthCap: ec }); gained += _d.added; if (_d.added > 0) recovered[k] = (recovered[k] || 0) + _d.added; }catch(_){ R[k] = (R[k] || 0) + v; gained += v; recovered[k] = (recovered[k] || 0) + v; } }
+    }
+  }catch(_){}
   const e = ensureSec(s);
   e.stats.salvage += gained;
-  return gained;
+  return { gained, recovered };
 }
 
 function damageFleet(s, severity, offline){
@@ -4872,9 +5106,11 @@ function resolveWarning(s, w){
   const entry = { key:w.key, year:s.year, threatId:t.id, zone:w.zone, band, power:Math.round(t.power),
     defense:Math.round(defense), ratio:Math.round(ratio * 100) / 100, unseen:true, fired:w.scrambled };
   if (band === "decisive" || band === "victory"){
-    const g = grantSalvage(s, t.victory, band);
+    const sv = grantSalvage(s, t.victory, band);
+    const g = (sv && typeof sv === "object") ? (sv.gained || 0) : (sv || 0);
     entry.text = t.text;
     entry.salvage = g;
+    try{ if (sv && sv.recovered && Object.keys(sv.recovered).length) entry.recovered = sv.recovered; }catch(_){}
     entry.dmg = damageFleet(s, band === "decisive" ? 0 : 0.3, offline);
     e.stats.wins++;
     e.threat = Math.max(0, (e.threat || 0) - 6);
@@ -4895,9 +5131,11 @@ function resolveWarning(s, w){
       }
     }catch(_){}
   } else if (band === "repelled"){
-    const g = grantSalvage(s, t.victory, band);
+    const sv = grantSalvage(s, t.victory, band);
+    const g = (sv && typeof sv === "object") ? (sv.gained || 0) : (sv || 0);
     entry.text = `Interceptors broke up ${t.name} at cost — partial impact absorbed by the fleet screen.`;
     entry.salvage = g;
+    try{ if (sv && sv.recovered && Object.keys(sv.recovered).length) entry.recovered = sv.recovered; }catch(_){}
     entry.dmg = damageFleet(s, 0.55, offline);
     applyCappedLosses(s, t.impact, (offline ? 0.25 : 0.5) * (1 - mit));
     e.stats.wins++;
@@ -5056,7 +5294,7 @@ function investigateSignal(s, key){
   for (const [k, v] of Object.entries(cost)) s.resources[k] -= v;
   w.investigated = true;
   w.scrambled = true;
-  s.resources.science = Math.min(5000, (s.resources.science || 0) + 40);
+  depositResource(s, "science", 40, {cap: scienceCapOf(s)});
   return { ok:true };
 }
 
@@ -5197,6 +5435,7 @@ const NATURAL_NOTES = [
 // safeguards — online or offline, capped losses, hulls wear but never die).
 // One-way imports only: data catalogues + raw state + spacecraft readers.
 // security.js, logistics.js and engine.js import THIS module, never the reverse.
+
 
 
 
@@ -5775,6 +6014,8 @@ function tickInstallations(s, dt){
     if (fuelOk) R.refined_fuel = Math.max(0, (R.refined_fuel || 0) - needF * dt);
     if (ammoOk) R.munitions = Math.max(0, (R.munitions || 0) - needA * dt);
     if (R.energy != null && needE > 0) R.energy = Math.max(0, R.energy - needE * dt);
+    // inst upkeep into unified ledger (credits/food/energy real consumption)
+    try{ s.usedRate=s.usedRate||{}; if(needC>0&&dt>0){ s.usedRate.credits=(s.usedRate.credits||0)+needC; if(s.totals){ s.totals.used=s.totals.used||{}; s.totals.used.credits=(s.totals.used.credits||0)+needC*dt; } } if(needFood>0&&dt>0){ s.usedRate.food=(s.usedRate.food||0)+needFood; } }catch(_){}
     try{
       s._secUsed = s._secUsed || {};
       if (fuelOk && needF > 0) s._secUsed.refined_fuel = (s._secUsed.refined_fuel || 0) + needF * dt;
@@ -5818,7 +6059,7 @@ function tickInstallations(s, dt){
     if (win){
       st.stats.wins++;
       const salvage = Math.min(300, 40 + Math.round(assetOf(s, inst) * 0.005));
-      if (R && R.credits != null) R.credits = Math.min((RESOURCE_MAP.credits || {}).cap || 50000, R.credits + salvage);
+      if (R && R.credits != null) depositResource(s, "credits", Math.max(0,salvage), {cap: creditsCapOf(s)});
       instPushHist(s, inst.id, `${op.icon} ${op.name} ${band === "decisive" ? "crushed" : "defeated"} — automated response held (+${salvage}₡ recovered).`);
       if (band === "decisive") instPushLog(s, `🛡️ ${inst.icon} ${inst.name} security crushed a ${op.name.toLowerCase()} — automated safeguards held.`);
     } else if (band === "repelled"){
@@ -6073,6 +6314,7 @@ const SEP_RESPONSES = [
 
 
 
+
 function ensureSep(s){
   if (!s.sep) s.sep = { factions:{}, stats:{ incidents:0, resolved:0, breaches:0, aided:0, smuggled:0, caches:0 }, caches:[], smugLog:{} };
   const sep = s.sep;
@@ -6267,8 +6509,8 @@ function sepOnResolve(s, w, t, band, entry){
           s.recoveredTech[t.cache] = true;
         }catch(_){}
         const R = s.resources;
-        if (c.bonus.credits) R.credits = Math.min((RESOURCE_MAP.credits || {}).cap || 50000, (R.credits || 0) + c.bonus.credits);
-        if (c.bonus.science) R.science = Math.min((RESOURCE_MAP.science || {}).cap || 5000, (R.science || 0) + c.bonus.science);
+        if (c.bonus.credits) depositResource(s, "credits", Math.max(0,c.bonus.credits), {cap: creditsCapOf(s)});
+        if (c.bonus.science) depositResource(s, "science", Math.max(0,c.bonus.science), {cap: scienceCapOf(s)});
         entry.cache = `${c.icon} ${c.name}`;
         entry.text = (entry.text || "") + ` Seized: ${c.icon} <b>${c.name}</b> — ${c.desc}`;
         sepPushHist(s, fid, { kind:"cache", text:`Recovered unique find: ${c.icon} ${c.name}.` });
@@ -6600,6 +6842,7 @@ const LOGI_TUNING = {
 
 
 
+
 const TUN = LOGI_TUNING;
 
 function ensureLogi(s){
@@ -6706,10 +6949,13 @@ function earthStorageCapOf(s, resId){
   try{ depotMult=maintDepotMult(s); }catch(e){}
   return base + earthStorageBonus(s, resId)*depotMult;
 }
-// Earth transport-flow accumulator: net Earth stock change caused by logistics
-// dispatches/arrivals/auto-assist within the current tick (positive = net import).
+// Earth transport-flow accumulator: SIGNED net Earth stock change caused by
+// logistics dispatches (negative = export) and arrivals (positive = import)
+// within the current tick. Both legs are recorded so the unified ledger can
+// reconcile actual stock deltas; lifetime delivered volumes live separately in
+// s.totals.transported (arrival time) and s.logi.stats.delivered — never here.
 function noteEarthFlow(s, res, amt){
-  if (!s || !res || !(amt > 0)) return;
+  if (!s || !res || !isFinite(amt) || amt === 0) return;
   if (!s._earthFlow) s._earthFlow = {};
   s._earthFlow[res] = (s._earthFlow[res] || 0) + amt;
 }
@@ -7137,7 +7383,7 @@ function arriveFlight(s, r, fl){
       const price = (RESOURCE_MAP[k] || {}).price || 0;
       if (price > 0){
         const earn = spill * price * 0.3;
-        s.resources.credits = Math.min((RESOURCE_MAP.credits || {}).cap || 50000, (s.resources.credits || 0) + earn);
+        depositResource(s, "credits", Math.max(0, earn), {cap: creditsCapOf(s)});
         if (s.totals){ s.totals.earned = (s.totals.earned || 0) + earn; s.totals.sold = s.totals.sold || {}; s.totals.sold[k] = (s.totals.sold[k] || 0) + spill; }
       } else giveToDest(s, r.dest, k, spill); // priceless goods overflow: keep trying to fit
     }
@@ -7194,6 +7440,8 @@ function tickLogistics(s, dt){
     else L.grounded = true;
   } else L.grounded = false;
   if (s.upkeepPaid != null && upk > 0 && !L.grounded) s.upkeepPaid += upk * dt;
+  // logi upkeep into unified ledger
+  try{ if(upk>0&&dt>0&&!L.grounded){ s.usedRate=s.usedRate||{}; s.usedRate.credits=(s.usedRate.credits||0)+upk; if(s.totals){ s.totals.used=s.totals.used||{}; s.totals.used.credits=(s.totals.used.credits||0)+upk*dt; } } }catch(_){}
 
   // ——— colony extraction → local stocks (new production, same resource ids) ———
   if (s.colonies){
@@ -7615,8 +7863,8 @@ const COLONY_BUILDINGS = [
     inputs:{ helium3:0.015, water:0.15 }, outputs:{}, cpower:12.0, requiresTech:"fusion_propulsion" },
   // ——— RECYCLING ———
   { id:"c_reclaimer", name:"Reclaimer", icon:"♻️", sector:"Manufacturing", method:"civic", stage:5,
-    desc:"Circular industry: reclaims steel, aluminum and copper from scrap. Stretches every imported ton.", cost:{ credits:700, steel:16, machinery:4 }, upkeep:{ credits:0.5 },
-    outputs:{ steel:0.10, aluminum:0.05, copper:0.03 }, cpower:-1.5, requiresTech:"colonial_automation" },
+    desc:"Circular industry: reclaims steel, aluminum and copper from worn parts + dead machinery. Lossy by design — stretches every imported ton, never prints value.", cost:{ credits:700, steel:16, machinery:4 }, upkeep:{ credits:0.5 },
+    inputs:{ steel_parts:0.05, electronics:0.01, machinery:0.02 }, outputs:{ steel:0.10, aluminum:0.04, copper:0.03 }, cpower:-1.5, requiresTech:"colonial_automation" },
   // ——— SPACECRAFT YARD ———
   { id:"c_colony_yard", name:"Colonial Assembly Yard", icon:"🚀", sector:"Space", method:"orbital", stage:6,
     desc:"Builds flight-ready spacecraft from hulls, avionics and cryo-fuel — where they fly, no uphill climb.", cost:{ credits:2200, titanium_plate:12, machinery:10 }, upkeep:{ credits:1.6 },
@@ -8248,6 +8496,8 @@ const CONTRACT_TUNING = {
 
 
 
+
+
 function ensureEcon(s){
   if (!s) return s;
   if (!s.econ) s.econ = {};
@@ -8361,11 +8611,13 @@ function tickEcon(s, dt){
     const have = s.resources[d.res] || 0;
     if (have < (d.vol || 0)){ d.missed = (d.missed || 0) + 1; continue; }
     s.resources[d.res] = have - d.vol;
+    try{ s.soldRate=s.soldRate||{}; s.soldRate[d.res]=(s.soldRate[d.res]||0)+d.vol/Math.max(1e-9,dt); s.madeRate=s.madeRate||{}; }catch(_){}
     const pay = d.vol * ((RESOURCE_MAP[d.res] || {}).price || 0) * (d.mult || CONTRACT_TUNING.dealMult);
-    const capc = (RESOURCE_MAP.credits || {}).cap || 50000;
-    s.resources.credits = Math.min(capc, (s.resources.credits || 0) + pay);
+    { const _dep=depositResource(s, "credits", Math.max(0, pay), {cap: creditsCapOf(s)}); try{ s.madeRate=s.madeRate||{}; s.madeRate.credits=(s.madeRate.credits||0)+_dep.added/Math.max(1e-9,dt); }catch(_){} }
     e.stats.deals++; e.stats.dealEarned += pay;
-    if (s.totals){ if (s.totals.earned != null) s.totals.earned += pay; s.totals.sold = s.totals.sold || {}; s.totals.sold[d.res] = (s.totals.sold[d.res] || 0) + d.vol; }
+    // earned tracked in deposit (added only); sold tracks goods outflow
+    if (s.totals){ s.totals.sold = s.totals.sold || {}; s.totals.sold[d.res] = (s.totals.sold[d.res] || 0) + d.vol; }
+    try{ const _rd2 = 0; }catch(_){}
   }
   // --- dividends on invested capital (per game-year rate) ---
   const YRLEN = 4380; // seconds per game-year at 1× (2 game-hours/sec)
@@ -8374,34 +8626,32 @@ function tickEcon(s, dt){
     if (!st || !(st.invested > 0)) continue;
     const div = st.invested * (c.divRate || 0.05) * dt / YRLEN;
     if (div <= 0) continue;
-    const capc = (RESOURCE_MAP.credits || {}).cap || 50000;
-    s.resources.credits = Math.min(capc, (s.resources.credits || 0) + div);
+    { const _dep=depositResource(s, "credits", Math.max(0, div), {cap: creditsCapOf(s)}); try{ s.madeRate=s.madeRate||{}; s.madeRate.credits=(s.madeRate.credits||0)+_dep.added/Math.max(1e-9,dt); }catch(_){} }
     // Phase 8.17: science-sector backing funds REAL research — Lineae grants
     // convert 20% of the dividend into RP, scaled by lab assets (bounded).
     if (c.sector === "science"){
       try{
         const labs = (s.buildings.research_lab || 0) + (s.buildings.orbital_lab || 0) * 2 + ((s.station && s.station.lab) || 0);
         const sci = div * 0.2 * Math.min(1.5, 0.5 + labs * 0.1);
-        s.resources.science = Math.min(5000, (s.resources.science || 0) + sci);
-        if (s.totals && s.totals.made) s.totals.made.science = (s.totals.made.science || 0) + sci;
+        { const _dep=depositResource(s, "science", Math.max(0, sci), {cap: scienceCapOf(s)}); try{ s.madeRate=s.madeRate||{}; s.madeRate.science=(s.madeRate.science||0)+_dep.added/Math.max(1e-9,dt); }catch(_){} }
+        // made tracked in deposit
       }catch(_){}
     }
     e.stats.dividends += div;
-    if (s.stats) s.stats.earned += div;
+    // stats.earned tracked in deposit (added only)
   }
   // --- policy program costs + happiness effects ---
   for (const pid of Object.keys(e.policies || {})){
     const def = ECON_POLICY_MAP[pid];
     if (!def) continue;
-    if (def.cost){ const u = def.cost * dt; s.resources.credits = Math.max(0, (s.resources.credits || 0) - u); if (s.upkeepPaid != null) s.upkeepPaid += u; }
+    if (def.cost){ const u = def.cost * dt; s.resources.credits = Math.max(0, (s.resources.credits || 0) - u); if (s.upkeepPaid != null) s.upkeepPaid += u; try{ s.usedRate=s.usedRate||{}; s.usedRate.credits=(s.usedRate.credits||0)+def.cost; if(s.totals){ s.totals.used=s.totals.used||{}; s.totals.used.credits=(s.totals.used.credits||0)+u; } }catch(_){} }
     if (def.fx && def.fx.happy) s.happiness = Math.max(5, Math.min(98, (s.happiness || 60) + Math.sign(def.fx.happy) * dt * 0.02));
   }
   // --- freight subsidy rebate (30% of fleet upkeep back) ---
   try{
     if (e.policies && e.policies.freight_subsidy && s.logi && s.logi.upkeep){
       const rb = s.logi.upkeep * 0.3 * dt;
-      const capc = (RESOURCE_MAP.credits || {}).cap || 50000;
-      s.resources.credits = Math.min(capc, (s.resources.credits || 0) + rb);
+      { const _dep=depositResource(s, "credits", Math.max(0, rb), {cap: creditsCapOf(s)}); try{ s.madeRate=s.madeRate||{}; s.madeRate.credits=(s.madeRate.credits||0)+_dep.added/Math.max(1e-9,dt); }catch(_){} }
     }
   }catch(err){}
   // --- corporate colony investment: funded depots + occasional infra ---
@@ -8503,9 +8753,8 @@ function acceptContract(s, kind, idx){
   if (!c) return { ok:false, reason:"Contract expired" };
   if ((s.resources[c.res] || 0) < c.vol) return { ok:false, reason:`Need ${c.vol} ${(RESOURCE_MAP[c.res] || {}).name || c.res} in Earth stock` };
   s.resources[c.res] -= c.vol;
-  const capc = (RESOURCE_MAP.credits || {}).cap || 50000;
-  s.resources.credits = Math.min(capc, (s.resources.credits || 0) + c.reward);
-  if (s.totals){ if (s.totals.earned != null) s.totals.earned += c.reward; s.totals.sold = s.totals.sold || {}; s.totals.sold[c.res] = (s.totals.sold[c.res] || 0) + c.vol; }
+  depositResource(s, "credits", Math.max(0, c.reward), {cap: creditsCapOf(s)});
+  if (s.totals){ s.totals.sold = s.totals.sold || {}; s.totals.sold[c.res] = (s.totals.sold[c.res] || 0) + c.vol; }
   // Phase 8.17: shortage fills earn +1 rep (relief runs are remembered).
   addRep(s, e, c.corp, c.rep + (c.shortage ? 1 : 0));
   e.stats.contracts++; e.stats.contractEarned += c.reward;
@@ -8564,6 +8813,286 @@ function addRep(s, e, corpId, n){
   e.rep = Math.min(100, (e.rep || 0) + n);
   const st = e.corps[corpId];
   if (st) st.rep = Math.min(100, (st.rep || 0) + n);
+}
+
+
+// Terra Ascendant — ENVIRONMENT sim (Phase 8.20: pollution, carbon, forests & sustainability)
+// Transparent, activity-driven pollution: idle/paused facilities do NOT pollute at full
+// rate. Bounded, data-driven emission factors + actual utilization (bottle eff,
+// energy, maintenance). Remediation (recycling/capture/reforestation/clean energy)
+// works only when actually operating (power + inputs + workforce). Gradual reversal,
+// no instant cures, no stacking exploits. Pure + dependency-free (no sim imports)
+// so engine/economy/ui/advisor can all read it safely.
+
+
+const BDEF_ENV = Object.fromEntries((BUILDINGS || []).map(b => [b.id, b]));
+
+// Explicit per-building emission factors (abstract smog units per active unit).
+// Missing ids fall back to sector defaults below. Tuned so an early coal-heavy
+// grid sits ~25-40, a dirty industrial base ~45-65, clean late game <12.
+const EMIT = {
+  coal_plant: 3.0, gas_plant: 1.6, oil_plant: 2.0,
+  coal_mine: 0.35, oil_well: 0.40, gas_field: 0.30,
+  iron_mine: 0.15, copper_mine: 0.15, bauxite_mine: 0.15, silicon_quarry: 0.12,
+  limestone_quarry: 0.12, lithium_mine: 0.18, uranium_mine: 0.20, rare_earth_mine: 0.20,
+  nickel_mine: 0.18, sulfur_vent: 0.15, phosphate_mine: 0.15, zinc_mine: 0.15,
+  lead_mine: 0.15, tin_mine: 0.14, manganese_mine: 0.16, chromium_mine: 0.16,
+  cobalt_mine: 0.16, silver_mine: 0.15, gold_mine: 0.15, platinum_mine: 0.16,
+  graphite_mine: 0.15, gas_separator: 0.20, water_pump: 0.05,
+  timber_camp: 0.05, sustainable_forest: 0.03, sawmill: 0.15,
+  iron_crusher: 0.25, copper_crusher: 0.25, coke_oven: 0.60,
+  blast_furnace: 0.90, bof_plant: 0.70, copper_refinery: 0.50, aluminum_works: 0.60,
+  concrete_batch: 0.50, steel_mill: 0.70, copper_smelter: 0.55, aluminum_smelter: 0.55,
+  cement_plant: 0.60, glass_works: 0.35,
+  zinc_smelter: 0.45, lead_smelter: 0.42, tin_smelter: 0.42, manganese_smelter: 0.45,
+  chrome_works: 0.48, cobalt_refinery: 0.45, precious_refinery: 0.55,
+  chemical_plant: 0.80, fertilizer_plant: 0.50, alumina_refinery: 0.40,
+  sulfur_processor: 0.40, phosphate_processor: 0.40, ammonia_synth: 0.40,
+  phosphate_complex: 0.50, carbon_works: 0.50, graphene_lab: 0.40,
+  stainless_works: 0.60, brass_foundry: 0.40, solder_plant: 0.40, fuel_cell_plant: 0.40,
+  composites_plant: 0.60, machine_works: 0.40, assembly_plant: 0.45, electronics_plant: 0.35,
+  avionics_plant: 0.35, chip_fab: 0.35, battery_plant: 0.40, robotics_plant: 0.40,
+  trade_port: 0.50, logistics_hub: 0.60, regional_hub: 0.40, fuel_depot: 0.10,
+  orbital_warehouse: 0.05, transit_network: 0.10, high_speed_rail: 0.15,
+  launch_pad: 0.80, small_launch_pad: 0.50, suborbital_pad: 0.30,
+  propulsion_works: 0.60, spacecraft_assembly: 0.50, orbital_yard: 0.50,
+  munitions_plant: 0.55, orbital_battery: 0.15, watch_array: 0.05, overwatch_command: 0.08,
+  recycling_center: 0.05, carbon_capture: 0.10, reforestation: 0.02,
+};
+const SECTOR_FALLBACK = {
+  Mining: 0.15, Processing: 0.50, Chemical: 0.50, Manufacturing: 0.50,
+  Energy: 0.40, Space: 0.30, Defense: 0.25, Economy: 0.05, Society: 0.05,
+  Infrastructure: 0.06, Science: 0.05, Storage: 0.02, Agriculture: 0.10, Forestry: 0.06,
+};
+function emitFactor(id){
+  if (EMIT[id] != null) return EMIT[id];
+  const d = BDEF_ENV[id];
+  if (!d) return 0;
+  return SECTOR_FALLBACK[d.sector] || 0.05;
+}
+
+// Optional civics policies: small trade-offs, never mandatory. Costs are credits/s,
+// benefits are bounded emission/remediation multipliers. Gated on existing techs
+// so recovery stays affordable early and deeper later.
+const ENV_POLICIES = [
+  { id: "balanced_development", name: "Balanced Development", icon: "⚖️", cost: 0.25, reqTech: null,
+    desc: "−10% all emissions, −2% industry output. Steady growth, lighter footprint.",
+    fx: { emitMul: 0.90, prodMul: 0.98, remMul: 1.0, happy: 0 } },
+  { id: "clean_air_standards", name: "Clean-Air Standards", icon: "🌤️", cost: 0.40, reqTech: "mass_transit",
+    desc: "−25% power + transport emissions. Costs grid upgrades; cities breathe.",
+    fx: { powerMul: 0.75, transportMul: 0.75, emitMul: 1.0, prodMul: 1.0, remMul: 1.0, happy: 1 } },
+  { id: "industrial_emissions_controls", name: "Industrial Emission Controls", icon: "🏭", cost: 0.35, reqTech: "chem_processing",
+    desc: "−25% mining + industry emissions, −3% industry output. Scrubbers everywhere.",
+    fx: { industryMul: 0.75, emitMul: 1.0, prodMul: 0.97, remMul: 1.0, happy: 0 } },
+  { id: "restoration_investment", name: "Restoration Investment", icon: "🌳", cost: 0.30, reqTech: "ecological_restoration",
+    desc: "+50% remediation (recycling / capture / forests). Patient healing, no miracles.",
+    fx: { emitMul: 1.0, prodMul: 1.0, remMul: 1.5, happy: 1 } },
+];
+const ENV_POLICY_MAP = Object.fromEntries(ENV_POLICIES.map(p => [p.id, p]));
+
+function ensureEnvState(s){
+  if (!s) return null;
+  if (!s.env || typeof s.env !== "object") s.env = {};
+  const e = s.env;
+  if (!e.policies) e.policies = {};
+  if (!e.hist) e.hist = { pol: [], carb: [], fore: [], at: 0 };
+  if (!Array.isArray(e.hist.pol)) e.hist.pol = [];
+  if (!Array.isArray(e.hist.carb)) e.hist.carb = [];
+  if (!Array.isArray(e.hist.fore)) e.hist.fore = [];
+  return e;
+}
+function envPolicyOn(s, pid){
+  return !!(s && s.env && s.env.policies && s.env.policies[pid]);
+}
+function toggleEnvPolicy(s, pid){
+  const def = ENV_POLICY_MAP[pid];
+  if (!def) return { ok: false, reason: "Unknown policy" };
+  if (def.reqTech && !(s.techs && s.techs[def.reqTech])) return { ok: false, need: def.reqTech };
+  ensureEnvState(s);
+  if (s.env.policies[pid]) delete s.env.policies[pid];
+  else s.env.policies[pid] = true;
+  return { ok: true, on: !!s.env.policies[pid] };
+}
+function envPolicyUpkeep(s){
+  let u = 0;
+  try{ for (const pid of Object.keys((s.env && s.env.policies) || {})){ const d = ENV_POLICY_MAP[pid]; if (d && d.cost) u += d.cost; } }catch(_){}
+  return u;
+}
+
+// 0–1 operating level: paused => 0; starved (bottle.eff) scales down; brownouts trim.
+function activityOf(s, id){
+  if (!s || !id) return 0;
+  if (s.paused && s.paused[id]) return 0;
+  const n = (s.buildings && s.buildings[id]) || 0;
+  if (!(n > 0)) return 0;
+  let a = 1;
+  try{
+    const b = s.bottle && s.bottle[id];
+    if (b && b.eff != null) a = Math.max(0, Math.min(1, b.eff));
+    if (b && b.paused) return 0;
+  }catch(_){}
+  const es = (s.energySat == null ? 1 : s.energySat);
+  a *= (0.55 + 0.45 * Math.max(0, Math.min(1, es)));
+  return Math.max(0, Math.min(1, a));
+}
+
+// Full transparent report. All quantities are per-second flows except where noted.
+function emissionReport(s){
+  ensureEnvState(s);
+  const energyEff = 0.45 + 0.55 * (s.energySat == null ? 1 : Math.max(0, Math.min(1, s.energySat)));
+  let gross = 0;
+  const byCat = { power: 0, mine: 0, industry: 0, transport: 0, waste: 0, other: 0 };
+  let fossilP = 0, cleanP = 0, totalP = 0;
+  const CLEAN = new Set(["solar_farm", "wind_farm", "hydro_dam", "nuclear_plant", "geothermal_plant", "fusion_reactor"]);
+  const FOSSIL = new Set(["coal_plant", "gas_plant", "oil_plant"]);
+  const TRANSPORT = new Set(["trade_port", "logistics_hub", "regional_hub", "fuel_depot", "launch_pad", "small_launch_pad", "suborbital_pad", "propulsion_works", "spacecraft_assembly", "orbital_yard", "transit_network", "high_speed_rail"]);
+  for (const [id, n] of Object.entries(s.buildings || {})){
+    if (!(n > 0)) continue;
+    const d = BDEF_ENV[id];
+    if (!d) continue;
+    const a = activityOf(s, id);
+    if (a <= 0) continue;
+    const th = 1; // throughput upgrades raise output; keep emissions bounded via cap below
+    let e = emitFactor(id) * n * a * th;
+    // Power plants scale with actual generation (GW), not just count.
+    if (d.power > 0){
+      const gw = Math.max(0, d.power) * n * a;
+      e = emitFactor(id) * gw * 0.12;
+      totalP += gw;
+      if (FOSSIL.has(id)) fossilP += gw;
+      if (CLEAN.has(id)) cleanP += gw;
+      byCat.power += e;
+    } else if (TRANSPORT.has(id) || d.sector === "Space"){
+      byCat.transport += e;
+    } else if (d.sector === "Mining" || d.sector === "Forestry"){
+      byCat.mine += e;
+    } else if (d.sector === "Processing" || d.sector === "Chemical" || d.sector === "Manufacturing"){
+      byCat.industry += e;
+    } else {
+      byCat.other += e;
+    }
+    gross += e;
+  }
+  // Station solar is clean generation (no emissions, lifts clean share).
+  try{ const ss = ((s.station && s.station.solar) || 0) * 7; if (ss > 0){ totalP += ss; cleanP += ss; } }catch(_){}
+  // Industrial waste adds a bounded smog term (overflow above caps is the signal).
+  let wasteFlow = 0;
+  try{ for (const v of Object.values(s.wastedRate || {})) wasteFlow += Math.max(0, v || 0); }catch(_){}
+  const wasteEmit = Math.min(4, wasteFlow * 0.6);
+  byCat.waste = wasteEmit;
+  gross += wasteEmit;
+  // Policies: bounded multipliers, never stacked beyond their own terms.
+  let emitMul = 1, powerMul = 1, industryMul = 1, transportMul = 1, remMul = 1, prodMul = 1;
+  try{
+    for (const pid of Object.keys((s.env && s.env.policies) || {})){
+      const f = (ENV_POLICY_MAP[pid] || {}).fx || {};
+      if (f.emitMul) emitMul *= f.emitMul;
+      if (f.powerMul) powerMul *= f.powerMul;
+      if (f.industryMul) industryMul *= f.industryMul;
+      if (f.transportMul) transportMul *= f.transportMul;
+      if (f.remMul) remMul *= f.remMul;
+      if (f.prodMul) prodMul *= f.prodMul;
+    }
+  }catch(_){}
+  const grossAdj = byCat.power * powerMul + byCat.transport * transportMul
+    + (byCat.mine + byCat.industry) * industryMul + byCat.waste + byCat.other;
+  const grossPol = grossAdj * emitMul;
+  // Remediation: only what is actually operating (power + inputs + crew).
+  const act = (id) => activityOf(s, id) * (s.buildings[id] || 0);
+  const maintF = 1; // maintenance wear already throttles bottle/energy; keep factor explicit for tooltips
+  const recA = act("recycling_center");
+  const capA = act("carbon_capture") * (0.5 + 0.5 * energyEff); // power-hungry: brownouts bite twice
+  const refA = act("reforestation") * (0.5 + 0.5 * (s.waterSat == null ? 1 : s.waterSat));
+  const remUnits = (recA * 1.0 + capA * 2.2 + refA * 1.2) * remMul * maintF;
+  // Diminishing returns: first units matter most, stacking never cures instantly.
+  const remMit = 12 * (1 - Math.exp(-remUnits / 12));
+  const cleanShareActive = totalP > 0 ? cleanP / totalP : 0.3;
+  const fossilShare = totalP > 0 ? fossilP / totalP : 0.5;
+  const forest = s.forest == null ? 68 : s.forest;
+  const techMit = ((s.techs && (s.techs["carbon_capture"] || s.techs["circular_economy"])) ? 4 : 0)
+    + ((s.techs && s.techs["ecological_restoration"]) ? 2 : 0);
+  // Pollution target: 0–100 INDEX (abstract, local air smog). Not a quantity.
+  // Calibrated to legacy range (early coal mix ~20–30, dirty industry ~45–65,
+  // clean late game <12): fossil GW counts once via power term, activity gross
+  // adds the rest. Paused/idle plants contribute zero through activityOf.
+  const pollutT = Math.max(2, Math.min(95,
+    5 + fossilP * 0.12 * powerMul + grossAdj * 0.55 - remMit - cleanShareActive * 10 - (forest - 60) * 0.15 - techMit));
+  // Carbon flux: ppm drift per second (global quantity, slow). Industry adds a
+  // small term; operating capture/reforestation draw down. Tuned so one
+  // capture or a few forests bend the curve within years, not centuries —
+  // gradual reversal, no instant cures.
+  const carbonFlux = (fossilP * 0.0005 * powerMul + byCat.industry * industryMul * 0.0003)
+    - capA * 0.007 * remMul - refA * 0.003 * remMul - (forest - 55) * 0.00035;
+  const forestT = Math.max(30, Math.min(90,
+    55 + refA * 2.4 * remMul - (s.pollution || 16) * 0.12 + ((s.techs && s.techs["ecological_restoration"]) ? 6 : 0)));
+  let envActive = 0;
+  try{
+    for (const [id, n] of Object.entries(s.buildings || {})){
+      const d = BDEF_ENV[id];
+      if (d && d.env) envActive += d.env * n * activityOf(s, id);
+    }
+  }catch(_){}
+  const envT = Math.max(5, Math.min(98, 95 - (s.pollution || 16) * 0.9 + (forest - 60) * 0.2 + envActive * 0.5));
+  // Bounded side-effects (no double penalties: happiness already prices pollution).
+  const healthDrag = Math.min(8, Math.max(0, ((s.pollution || 0) - 25)) * 0.25);
+  const envProd = Math.max(0.97, Math.min(1.02,
+    1 - Math.min(0.03, Math.max(0, ((s.pollution || 0) - 30)) * 0.0006)
+    + Math.min(0.02, Math.max(0, ((s.environment || 70) - 70)) * 0.001)));
+  const prodNet = prodMul * envProd;
+  // Regional air: existing region model only. Industrial hearts hazier, forests cleaner.
+  const REG_DIRT = { na: 0.9, sa: 0.45, eu: 0.7, af: 0.75, me: 1.1, sas: 1.35, eap: 1.25 };
+  const regionEnv = REGIONS.map(r => {
+    const dev = (s.regionDev && s.regionDev[r.id]) || r.dev;
+    const local = Math.max(0, Math.min(100, (s.pollution || 16) * (REG_DIRT[r.id] || 1) * (0.7 + dev / 200)));
+    const label = local < 18 ? "clear" : local < 35 ? "moderate" : local < 55 ? "hazy" : "smoggy";
+    return { id: r.id, name: r.name, icon: r.icon, dev: Math.round(dev), local: Math.round(local), label };
+  });
+  return {
+    gross: grossAdj, grossRaw: gross, byCat, fossilP, cleanP, totalP, cleanShareActive, fossilShare,
+    rem: { recycle: recA, capture: capA, refore: refA, units: remUnits, mit: remMit, mul: remMul },
+    envActive, techMit, pollutT, carbonFlux, forestT, envT, healthDrag, prodMul, envProd, prodNet,
+    emitMul, powerMul, industryMul, transportMul, regionEnv, energyEff,
+  };
+}
+
+// Advance Earth atmosphere/forest state. Gradual (no instant cures), speed + offline safe.
+function applyEnvTick(s, dt){
+  if (!s || !(dt > 0)) return null;
+  ensureEnvState(s);
+  const rep = emissionReport(s);
+  if (s.pollution == null) s.pollution = 16;
+  if (s.carbon == null) s.carbon = 420;
+  if (s.forest == null) s.forest = 68;
+  if (s.environment == null) s.environment = 74;
+  if (s.cleanShare == null) s.cleanShare = 0.3;
+  s.pollution += (rep.pollutT - s.pollution) * Math.min(1, dt * 0.02);
+  s.carbon = Math.max(380, Math.min(820, s.carbon + rep.carbonFlux * dt));
+  s.forest += (rep.forestT - s.forest) * Math.min(1, dt * 0.008);
+  s.environment += (rep.envT - s.environment) * Math.min(1, dt * 0.03);
+  s.cleanShare += (rep.cleanShareActive - s.cleanShare) * Math.min(1, dt * 0.05);
+  // Policy upkeep (credits/s) + gentle happiness drift, like market doctrines.
+  try{
+    for (const pid of Object.keys(s.env.policies || {})){
+      const def = ENV_POLICY_MAP[pid];
+      if (!def) continue;
+      if (def.cost){ const u = def.cost * dt; s.resources.credits = Math.max(0, (s.resources.credits || 0) - u); if (s.upkeepPaid != null) s.upkeepPaid += u; }
+      if (def.fx && def.fx.happy) s.happiness = Math.max(5, Math.min(98, (s.happiness || 60) + Math.sign(def.fx.happy) * dt * 0.02));
+    }
+  }catch(_){}
+  // Trend sampling: every ~0.25 game-year, keep 24 points (~6 years).
+  try{
+    const h = s.env.hist;
+    const at = s.year || 2026;
+    if (at - (h.at || 0) > 0.25){
+      h.at = at;
+      h.pol.push(Math.round(s.pollution * 10) / 10);
+      h.carb.push(Math.round(s.carbon * 10) / 10);
+      h.fore.push(Math.round(s.forest * 10) / 10);
+      if (h.pol.length > 24){ h.pol.shift(); h.carb.shift(); h.fore.shift(); }
+    }
+  }catch(_){}
+  s._envRep = rep;
+  return rep;
 }
 
 
@@ -8642,6 +9171,144 @@ function fullRawBOM(buildingId, n, resId){
   const scale = (n || 1) / rate;
   for (const [inp, perSec] of Object.entries(b.inputs || {})) add(inp, perSec * scale, 1);
   return Object.entries(raw).map(([id, need]) => ({ id, need })).sort((a, b2) => b2.need - a.need);
+}
+
+
+// Terra Ascendant — bounded material recovery ledger (Phase 8.21)
+// Storage-aware deposits + a small bounded staged queue for overflow.
+// No new economy: no scrap resource, no parallel currency. Staged overflow
+// waits (capped) and drains when room frees — never duplicated, never lost
+// silently beyond the cap (excess counts as wasted, like other caps).
+// Leaf: imports data + accounting only (no sim imports, no cycles).
+
+
+const RECLAIM_CAP = 240; // total staged units across all mats (bounded)
+const RECLAIM_DRAIN_PER_SEC = 12; // max staged units released per second
+
+function ensureReclaim(s){
+  if (!s.reclaim || typeof s.reclaim !== "object") s.reclaim = {};
+  const r = s.reclaim;
+  if (r.auto == null) r.auto = true;
+  if (!r.reserves || typeof r.reserves !== "object") r.reserves = { steel:300, aluminum:120, copper:80 };
+  for (const k of ["steel","aluminum","copper"]){
+    if (!isFinite(r.reserves[k]) || r.reserves[k] < 0) r.reserves[k] = { steel:300, aluminum:120, copper:80 }[k];
+    r.reserves[k] = Math.floor(r.reserves[k]);
+  }
+  if (!r.staged || typeof r.staged !== "object") r.staged = {};
+  for (const k of Object.keys(r.staged)){
+    const v = r.staged[k];
+    if (typeof v !== "number" || !isFinite(v) || v <= 0) delete r.staged[k];
+    else r.staged[k] = Math.min(9999, v);
+  }
+  if (r.cap == null) r.cap = RECLAIM_CAP;
+  return r;
+}
+
+function stagedTotal(s){
+  const r = ensureReclaim(s);
+  let t = 0;
+  for (const v of Object.values(r.staged || {})) t += Math.max(0, v || 0);
+  return t;
+}
+
+// Storage-aware deposit for recovered materials. earthCap is caller-computed
+// (earthStorageCapOf) to keep this leaf cycle-free; falls back to catalogue cap.
+// Returns {added, staged, lost} — staged is bounded, lost counts as wasted.
+function depositRecovered(s, resId, amt, earthCap){
+  if (!(amt > 0)) return { added:0, staged:0, lost:0 };
+  const r = ensureReclaim(s);
+  const cap = (earthCap != null && isFinite(earthCap) && earthCap > 0)
+    ? Math.floor(earthCap)
+    : resourceCapOf(s, resId, null);
+  let res;
+  try{ res = depositResource(s, resId, amt, { cap }); }
+  catch(_){
+    const R = s.resources || (s.resources = {});
+    const base = (RESOURCE_MAP[resId] && RESOURCE_MAP[resId].cap) || 1e9;
+    const before = Math.max(0, R[resId] || 0);
+    const room = Math.max(0, Math.min(cap || base, base) - before);
+    const add = Math.min(room, amt);
+    R[resId] = before + add;
+    res = { added:add, overflow: Math.max(0, amt - add) };
+  }
+  const overflow = Math.max(0, res.overflow || 0);
+  if (overflow <= 0) return { added: res.added || 0, staged:0, lost:0 };
+  const room = Math.max(0, (r.cap || RECLAIM_CAP) - stagedTotal(s));
+  const stage = Math.min(room, overflow);
+  if (stage > 0){
+    r.staged[resId] = (r.staged[resId] || 0) + stage;
+  }
+  const lost = Math.max(0, overflow - stage);
+  if (lost > 0 && s.totals){
+    try{
+      s.totals.wasted = s.totals.wasted || {};
+      s.totals.wasted[resId] = (s.totals.wasted[resId] || 0) + lost;
+    }catch(_){}
+  }
+  return { added: res.added || 0, staged: stage, lost };
+}
+
+// Drain staged overflow when room frees. capFor(resId) is caller-supplied
+// (engine passes resId => earthStorageCapOf(s, resId)). Bounded per second.
+function tickReclaim(s, dt, capFor){
+  const r = ensureReclaim(s);
+  const keys = Object.keys(r.staged || {});
+  if (!keys.length || !(dt > 0)) return 0;
+  let budget = Math.max(0, RECLAIM_DRAIN_PER_SEC * dt);
+  let drained = 0;
+  for (const k of keys){
+    if (budget <= 0) break;
+    let amt = Math.max(0, r.staged[k] || 0);
+    if (!(amt > 0)){ delete r.staged[k]; continue; }
+    const take = Math.min(amt, budget);
+    let cap = null;
+    try{ cap = capFor ? capFor(k) : null; }catch(_){ cap = null; }
+    let res;
+    try{ res = depositResource(s, k, take, cap != null ? { cap: Math.floor(cap) } : { earthCap: null }); }
+    catch(_){ res = { added:0, overflow: take }; }
+    const got = Math.max(0, res.added || 0);
+    if (got > 0){
+      r.staged[k] = Math.max(0, amt - got);
+      if (r.staged[k] <= 1e-9) delete r.staged[k];
+      drained += got;
+      budget -= got;
+    } else {
+      // No room for this resource right now — try the next one.
+      continue;
+    }
+  }
+  return drained;
+}
+
+function setReclaimAuto(s, on){
+  const r = ensureReclaim(s);
+  r.auto = !!on;
+  return r.auto;
+}
+
+function setReclaimReserve(s, resId, v){
+  const r = ensureReclaim(s);
+  if (!["steel","aluminum","copper"].includes(resId)) return null;
+  r.reserves[resId] = Math.max(0, Math.min(5000, Math.floor(v || 0)));
+  return r.reserves[resId];
+}
+
+// Recycling automation throttle for the Earth Recycling Center.
+// When auto is on and recovered stocks sit above their reserves, the center
+// throttles down (avoids churning inputs into overflow + smog). Returns 0.2–1.
+function recyclingThrottle(s){
+  const r = ensureReclaim(s);
+  if (r.auto === false) return 1;
+  const R = s.resources || {};
+  const over = ["steel","aluminum","copper"].filter(k => (R[k] || 0) >= (r.reserves[k] || 0)).length;
+  if (over >= 3) return 0.2;
+  if (over === 2) return 0.5;
+  return 1;
+}
+
+function reclaimSummary(s){
+  const r = ensureReclaim(s);
+  return { auto: r.auto !== false, reserves: { ...r.reserves }, staged: { ...(r.staged || {}) }, total: stagedTotal(s), cap: r.cap || RECLAIM_CAP };
 }
 
 
@@ -9115,12 +9782,127 @@ function shipSVG(hull, opts = {}){
 
 
 
+
+
+
+
+// Phase 8.21: bounded physical recovery on retirement. Only selected original
+// construction mats return (no exotic chains, no parallel economy):
+// steel parts, aluminum, copper, hull plating, titanium plate, electronics.
+const RECOVERY_MATS = ["steel_parts","aluminum","copper","hull_plate","titanium_plate","electronics"];
+const RECOVERY_RATE = 0.35; // of original count, before condition × tech
+const RECOVERY_CREDIT_RATE = 0.20; // credits leg (was 30% flat) — rebalanced with mats
+const RECOVERY_VALUE_CAP = 0.70; // total recoverable value stays below build cost
+
+// Existing recovery technology: circular economy + colonial automation
+// (bounded 1–1.25×). Read raw tech flags — no sim imports.
+function recoveryTechMult(s){
+  let m = 1;
+  try{ if (s.techs && s.techs.circular_economy) m += 0.15; }catch(_){}
+  try{ if (s.techs && s.techs.colonial_automation) m += 0.10; }catch(_){}
+  return Math.max(1, Math.min(1.25, m));
+}
+
+// Which active work blocks retirement? Read raw state only (no imports —
+// expeditions/installations import THIS module, so the reverse would cycle).
+// Blocks: flying expedition (this hull instance, or sole hull of a flying type),
+// security/logistics posting (site guard or route escort via s.inst).
+function hullBusyReason(s, uid){
+  try{
+    const f = ensureShips(s);
+    const inst = (f.hulls || []).find(h => h.uid === uid);
+    if (!inst) return null;
+    const st = s.inst;
+    if (st){
+      if (st.assign && st.assign[uid]) {
+        const p = st.assign[uid];
+        if (p.route) return "Posted as route escort — stand down first";
+        return "Posted to installation security — recall first";
+      }
+      if (st.escort) for (const [rid, id] of Object.entries(st.escort)){
+        if (id === uid) return "Posted as route escort — stand down first";
+      }
+      // site patrol arrays mirror assign map; check both (old saves may differ)
+      if (st.sites) for (const d of Object.values(st.sites)){
+        if (d && Array.isArray(d.patrol) && d.patrol.includes(uid)) return "Posted to installation security — recall first";
+      }
+    }
+    const e = s.exped;
+    if (e && Array.isArray(e.active) && e.active.length){
+      for (const a of e.active){
+        if (a.shipUid && a.shipUid === uid) return "Flying an expedition — wait for return";
+        if (a.shipId && a.shipId === inst.hullId){
+          const same = (f.hulls || []).filter(h => h.hullId === inst.hullId).length;
+          if (same <= 1) return "Sole hull of a flying type — wait for return";
+        }
+      }
+    }
+  }catch(_){}
+  return null;
+}
+
+function priceOf(resId){
+  try{ const p = (RESOURCE_MAP[resId] || {}).price; if (isFinite(p) && p > 0) return p; }catch(_){}
+  return 5; // conservative fallback for unpriced mats (never overvalues)
+}
+
+// Pure preview: no mutation. Used by the hangar confirm card AND retireHull.
+function retirePreview(s, uid){
+  const f = ensureShips(s);
+  const inst = (f.hulls || []).find(h => h.uid === uid);
+  if (!inst) return { ok:false, reason:"Unknown hull" };
+  const def = hullDefOf(inst);
+  if (!def) return { ok:false, reason:"Unknown hull" };
+  if (def.prototype) return { ok:false, reason:"Prototypes never retire — maintain her", prototype:true };
+  const busy = hullBusyReason(s, uid);
+  if (busy) return { ok:false, reason:busy, busy:true };
+  const cond = Math.max(0, Math.min(100, inst.cond == null ? 100 : inst.cond));
+  const condF = 0.25 + 0.75 * (cond / 100); // worn hulls return less
+  const techF = recoveryTechMult(s);
+  const refund = Math.round((def.cost?.credits || 0) * RECOVERY_CREDIT_RATE * condF);
+  const mats = {};
+  for (const k of RECOVERY_MATS){
+    const c = (def.cost || {})[k];
+    if (!(c > 0)) continue;
+    const v = Math.floor(c * RECOVERY_RATE * condF * techF);
+    if (v > 0) mats[k] = v;
+  }
+  const modules = Object.values(inst.modules || {}).filter(m => m && MODULE_MAP[m]);
+  // Value guard: credits + mats (at market price) must stay below build cost.
+  let buildVal = (def.cost?.credits || 0);
+  for (const [k, v] of Object.entries(def.cost || {})) buildVal += (v || 0) * priceOf(k);
+  let recVal = refund;
+  for (const [k, v] of Object.entries(mats)) recVal += (v || 0) * priceOf(k);
+  let valueFrac = buildVal > 0 ? recVal / buildVal : 0;
+  if (valueFrac > RECOVERY_VALUE_CAP && recVal > 0){
+    const scale = RECOVERY_VALUE_CAP / valueFrac;
+    for (const k of Object.keys(mats)) mats[k] = Math.floor(mats[k] * scale);
+    // credits leg is small already; trim it only if mats alone still breach
+    let rec2 = refund;
+    for (const [k, v] of Object.entries(mats)) rec2 += (v || 0) * priceOf(k);
+    valueFrac = buildVal > 0 ? rec2 / buildVal : 0;
+  }
+  // Storage outlook (informative only — overflow stages bounded, never lost silently).
+  const room = {};
+  try{
+    for (const k of Object.keys(mats)){
+      let cap = null;
+      try{ cap = earthStorageCapOf(s, k); }catch(_){ cap = null; }
+      if (!(cap > 0)) cap = (RESOURCE_MAP[k] || {}).cap || 1e9;
+      room[k] = Math.max(0, cap - (s.resources?.[k] || 0));
+    }
+  }catch(_){}
+  return { ok:true, uid, hullId: inst.hullId, cond: Math.round(cond), condF, techF,
+    refund, mats, modules, room, valueFrac };
+}
+
 function ensureShips(s){
   if (!s.ships) s.ships = { hulls:[], inv:{}, stats:{ built:0, expeditions:0, battles:0, repairs:0 }, seq:0 };
   const f = s.ships;
   if (!Array.isArray(f.hulls)) f.hulls = [];
   if (!f.inv) f.inv = {};
-  if (!f.stats) f.stats = { built:0, expeditions:0, battles:0, repairs:0 };
+  if (!f.stats) f.stats = { built:0, expeditions:0, battles:0, repairs:0, retired:0 };
+  if (f.stats.retired == null) f.stats.retired = 0;
   if (f.seq == null) f.seq = 0;
   if (!Array.isArray(f.museum)) f.museum = [];
   let n = 0;
@@ -9269,12 +10051,35 @@ function retireHull(s, uid){
   const f = ensureShips(s);
   const i = (f.hulls || []).findIndex(h => h.uid === uid);
   if (i < 0) return { ok:false, reason:"Unknown hull" };
+  // Phase 8.21: bounded preview first — busy hulls and prototypes never retire,
+  // credits + selected original mats together stay below build cost, modules
+  // return to inventory exactly once, overflow stages bounded (never erased).
+  const pv = retirePreview(s, uid);
+  if (!pv.ok) return pv;
   const inst = f.hulls[i];
   const def = hullDefOf(inst);
-  if (def && def.prototype) return { ok:false, reason:"Prototypes never retire — maintain her" };
-  // heritage preserved: scrapping refunds 30% of the credit cost, hull enters the museum record
-  const refund = Math.round(((def?.cost?.credits) || 0) * 0.3);
-  if (refund > 0) s.resources.credits = Math.min(50000, (s.resources.credits || 0) + refund);
+  const refund = pv.refund || 0;
+  if (refund > 0) depositResource(s, "credits", refund, {cap: creditsCapOf(s)});
+  try{ ensureReclaim(s); }catch(_){}
+  const staged = {};
+  for (const [k, v] of Object.entries(pv.mats || {})){
+    if (!(v > 0)) continue;
+    let cap = null;
+    try{ cap = earthStorageCapOf(s, k); }catch(_){ cap = null; }
+    let r2 = null;
+    try{ r2 = depositRecovered(s, k, v, cap); }catch(_){ r2 = null; }
+    if (!r2){
+      try{ const d2 = depositResource(s, k, v, cap != null ? {cap: Math.floor(cap)} : {earthCap: null}); r2 = { added: d2.added || 0, staged: 0, lost: d2.overflow || 0 }; }catch(_){}
+    }
+    if (r2 && (r2.staged || 0) > 0) staged[k] = r2.staged;
+  }
+  // Fitted modules return to stores exactly once (hull leaves, nothing destroyed silently).
+  const returned = [];
+  for (const modId of Object.values(inst.modules || {})){
+    if (modId && MODULE_MAP[modId]){ f.inv[modId] = (f.inv[modId] || 0) + 1; returned.push(modId); }
+  }
+  inst.modules = {};
+  try{ f.stats.retired = (f.stats.retired || 0) + 1; }catch(_){}
   f.hulls.splice(i, 1);
   try{
     if (!inst.reg) inst.reg = "SC-" + String((f.seq || 0)).padStart(2, "0");
@@ -9285,8 +10090,11 @@ function retireHull(s, uid){
     if (f.museum.length > 24) f.museum.length = 24;
   }catch(e){}
   if (!s.log) s.log = [];
-  s.log.unshift({ t:s.year, msg:`🚀 Fleet: ${def.icon} ${inst.name ? '"' + inst.name + '" (' + inst.reg + ") " : inst.reg + " "}${def.name} retired to the heritage hangar (+${refund}₡ salvage). Her record stands.` });
-  return { ok:true };
+  const matTxt = Object.entries(pv.mats || {}).map(([k, v]) => `+${v} ${(RESOURCE_MAP[k] || {}).icon || k}`).join(" ") || "no mats";
+  const modTxt = returned.length ? ` · 🧰 ${returned.length} module${returned.length>1?"s":""} to stores` : "";
+  const stTxt = Object.keys(staged).length ? ` · 📦 staged ${Object.entries(staged).map(([k,v])=>`+${Math.round(v)} ${(RESOURCE_MAP[k]||{}).icon||k}`).join(" ")} (storage full)` : "";
+  s.log.unshift({ t:s.year, msg:`🚀 Fleet: ${def.icon} ${inst.name ? '"' + inst.name + '" (' + inst.reg + ") " : inst.reg + " "}${def.name} retired to the heritage hangar (+${refund}₡${Object.keys(pv.mats||{}).length?" · "+matTxt:""}${modTxt}${stTxt}). Her record stands.` });
+  return { ok:true, refund, mats: pv.mats || {}, modules: returned, staged };
 }
 // ——— naming + registration: names are flavor, registry is permanent ———
 function renameHull(s, uid, name){
@@ -9410,6 +10218,7 @@ function tickSpacecraft(s, dt){
   if (upkeep > 0){
     R.credits = Math.max(0, (R.credits || 0) - upkeep);
     if (s.upkeepPaid != null) s.upkeepPaid += upkeep;
+    try{ if(upkeep>0&&dt>0){ s.usedRate=s.usedRate||{}; s.usedRate.credits=(s.usedRate.credits||0)+upkeep/dt; if(s.totals){ s.totals.used=s.totals.used||{}; s.totals.used.credits=(s.totals.used.credits||0)+upkeep; } } }catch(_){}
     const broke = (R.credits || 0) <= 0.5;
     for (const inst of (f.hulls || [])){
       const fm = fittedMods(inst);
@@ -9430,9 +10239,8 @@ function tickSpacecraft(s, dt){
       if (def && def.trickle && inst.cond > 20){
         const scale = hullEff(inst) * fm.trickleMul;
         for (const [k, v] of Object.entries(def.trickle)){
-          if (k === "credits"){ R.credits = Math.min(50000, (R.credits || 0) + v * scale * dt); continue; }
-          const cap = 5000;
-          R[k] = Math.min(cap, (R[k] || 0) + v * scale * dt);
+          if (k === "credits"){ const _d=depositResource(s, "credits", v*scale*dt, {cap: creditsCapOf(s)}); try{ s.madeRate=s.madeRate||{}; s.madeRate.credits=(s.madeRate.credits||0)+_d.added/Math.max(1e-9,dt); }catch(_){} continue; }
+          { let ec=null; try{ ec=earthStorageCapOf(s,k); }catch(_){} let _d=null; if(k==="science") _d=depositResource(s,k,v*scale*dt,{cap:scienceCapOf(s)}); else _d=depositResource(s,k,v*scale*dt,{earthCap:ec}); try{ s.madeRate=s.madeRate||{}; s.madeRate[k]=(s.madeRate[k]||0)+(_d?_d.added:0)/Math.max(1e-9,dt); }catch(_){} }
           if (s.totals){ s.totals.made = s.totals.made || {}; s.totals.made[k] = (s.totals.made[k] || 0) + v * scale * dt; }
         }
       }
@@ -9666,6 +10474,8 @@ const MEGA_FRAMEWORK = {
 // nothing is baked into saves, so future catalogue entries just work.
 
 
+
+
 function ensureMega(s){
   if (!s.mega) s.mega = { projects:{}, stats:{ started:0, stages:0, complete:0, contributed:{} }, seq:0 };
   const m = s.mega;
@@ -9891,10 +10701,10 @@ function tickMegastructures(s, dt){
   }
   // direct trickles from completed stages (energy buffer / research / treasury)
   const eRate = megaEnergyRate(s), scRate = megaScienceRate(s), crRate = megaCreditsRate(s), cryo = megaCryoRate(s);
-  if (eRate > 0){ const ecap2 = 500 + ((s.buildings && s.buildings.energy_capacitor) || 0) * 400; R.energy = Math.min(ecap2, (R.energy || 0) + eRate * dt * 0.4); }
-  if (scRate > 0){ R.science = Math.min(5000, (R.science || 0) + scRate * dt); if (s.totals?.made) s.totals.made.science = (s.totals.made.science || 0) + scRate * dt; }
-  if (crRate > 0){ R.credits = Math.min(50000, (R.credits || 0) + crRate * dt); if (s.stats) s.stats.earned = (s.stats.earned || 0) + crRate * dt; }
-  if (cryo > 0){ const ccap = 2000 + ((s.buildings && s.buildings.fuel_depot) || 0) * 500 + ((s.buildings && s.buildings.propellant_depot) || 0) * 300 + ((s.buildings && s.buildings.orbital_refinery) || 0) * 300 + ((s.buildings && s.buildings.liquid_reservoir) || 0) * 600; R.cryo_fuel = Math.min(ccap, (R.cryo_fuel || 0) + cryo * dt); }
+  if (eRate > 0){ try{ const ec=earthStorageCapOf(s,"energy"); depositResource(s,"energy",eRate*dt*0.4,{earthCap:ec}); }catch(_){ const ecap2 = 500 + ((s.buildings && s.buildings.energy_capacitor) || 0) * 400; R.energy = Math.min(ecap2, (R.energy || 0) + eRate * dt * 0.4); } }
+  if (scRate > 0){ const _d=depositResource(s, "science", scRate*dt, {cap: scienceCapOf(s)}); try{ s.madeRate=s.madeRate||{}; s.madeRate.science=(s.madeRate.science||0)+_d.added/Math.max(1e-9,dt); }catch(_){} }
+  if (crRate > 0){ const _d=depositResource(s, "credits", crRate*dt, {cap: creditsCapOf(s)}); try{ s.madeRate=s.madeRate||{}; s.madeRate.credits=(s.madeRate.credits||0)+_d.added/Math.max(1e-9,dt); }catch(_){} }
+  if (cryo > 0){ try{ const _d=depositResource(s, "cryo_fuel", cryo*dt, {earthCap: earthStorageCapOf(s, "cryo_fuel")});  try{ s.madeRate=s.madeRate||{}; s.madeRate.cryo_fuel=(s.madeRate.cryo_fuel||0)+_d.added/Math.max(1e-9,dt); }catch(_){} }catch(_){ R.cryo_fuel=(R.cryo_fuel||0)+cryo*dt; } }
 }
 
 // ——— derived completion bonuses (read live; never stored) ———
@@ -10197,6 +11007,8 @@ const SCHED_MAX = 12;
 // gentle systems (overwatch caps, no irreversible disasters).
 
 
+
+
 // ——— real-time helpers (reliable persistent timestamps; UTC, not local) ———
 function dateKeyUTC(ms){
   const d = new Date(ms == null ? Date.now() : ms);
@@ -10278,7 +11090,12 @@ function snapshotState(s){
     megaStages: 0, megaComplete: 0, objectives: 0,
     scientists: 0, habMax: 0,
     frontierOutposts: 0, frontierProbes: 0, vesselStages: 0, readiness: 0,
+    pollution: 0, carbon: 420, forest: 68, environment: 74,
   };
+  try{ snap.pollution = s.pollution || 0; }catch(e){}
+  try{ snap.carbon = s.carbon || 420; }catch(e){}
+  try{ snap.forest = s.forest || 68; }catch(e){}
+  try{ snap.environment = s.environment || 74; }catch(e){}
   try{ snap.offworld = offworldSoulsSafe(s); }catch(e){}
   try{ snap.rep = (s.econ && s.econ.rep) || 0; }catch(e){}
   try{ snap.exped = (s.exped && s.exped.stats && s.exped.stats.completed) || 0; }catch(e){}
@@ -10429,11 +11246,16 @@ function opProgress(s, entry, base, map){
 
 function dailyGrantReward(s, reward){
   if (!reward) return;
-  const cap = (rid, v) => { const c = ((RESOURCE_MAP[rid] || {}).cap) || 1e9; s.resources[rid] = Math.min(c, (s.resources[rid] || 0) + v); };
+  const cap = (rid, v) => {
+    if(!(v>0)) return;
+    if(rid==="science") depositResource(s,"science",v,{cap:scienceCapOf(s)});
+    else if(rid==="credits") depositResource(s,"credits",v,{cap:creditsCapOf(s)});
+    else { try{ depositResource(s,rid,v,{earthCap:earthStorageCapOf(s,rid)}); }catch(_){ const c=((RESOURCE_MAP[rid]||{}).cap)||1e9; s.resources[rid]=Math.min(c,(s.resources[rid]||0)+v); } }
+  };
   if (reward.credits) cap("credits", reward.credits);
   if (reward.science) cap("science", reward.science);
-  if (s.totals && s.totals.earned != null && reward.credits) s.totals.earned += reward.credits;
-  if (s.totals && s.totals.made && reward.science){ s.totals.made.science = (s.totals.made.science || 0) + 0; }
+  // earned tracked inside depositResource (added only)
+  // made tracked inside depositResource
 }
 
 function claimOp(s, uid){
@@ -10483,9 +11305,8 @@ function acceptIndContract(s, id){
   if (!c || c.accepted) return { ok:false, reason:"Contract unavailable" };
   if ((s.resources[c.res] || 0) < c.vol) return { ok:false, reason:`Need ${c.vol} ${(RESOURCE_MAP[c.res]||{}).name||c.res} in Earth stock` };
   s.resources[c.res] -= c.vol;
-  const capc = ((RESOURCE_MAP.credits || {}).cap) || 50000;
-  s.resources.credits = Math.min(capc, (s.resources.credits || 0) + c.reward);
-  if (s.totals && s.totals.earned != null) s.totals.earned += c.reward;
+  depositResource(s, "credits", Math.max(0, c.reward), {cap: creditsCapOf(s)});
+  // earned tracked in deposit (added only)
   try{ if (s.econ){ s.econ.rep = Math.min(100, (s.econ.rep || 0) + c.rep); const st = s.econ.stats; if (st){ st.contracts++; st.contractEarned += c.reward; } } }catch(err){}
   c.accepted = true;
   pushDailyEvent(s, `🏭 Industrial contract filled: ${c.vol} ${(RESOURCE_MAP[c.res]||{}).name||c.res} → +${fmtN(c.reward)}₡`);
@@ -10582,6 +11403,9 @@ function computeBriefing(s, elapsedRealSec){
     frontierProbes: cur.frontierProbes - snap.frontierProbes,
     vesselStages: cur.vesselStages - snap.vesselStages,
     readinessGain: cur.readiness - snap.readiness,
+    pollutionDelta: (cur.pollution || 0) - (snap.pollution || 0),
+    carbonDelta: (cur.carbon || 420) - (snap.carbon || 420),
+    forestDelta: (cur.forest || 68) - (snap.forest || 68),
   };
   const recentExped = pickRecent(s, "exped", snap.year);
   const recentSec = pickRecent(s, "sec", snap.year);
@@ -11285,6 +12109,28 @@ function computeOpsInsights(game){
         "The scheduler works while you do short sessions — review it in Daily Ops.",
         { type: "goto", tab: "ops" });
     }catch(e){}
+    // ——— Phase 8.20 environment: smog, remediation, policies (bounded, no nagging) ———
+    try{
+      const pol = game.pollution || 0;
+      if (pol > 45)
+        push("warning", "risk", "🌫️", `Smog ${Math.round(pol)} INDEX — health + growth drag`,
+          `Pause or replace fossil plants, run recycling/capture/reforestation on power + supply, or enact a Civics sustainability policy. INDEX is local air; CO₂ is separate.`,
+          { type: "goto", tab: "city" });
+    }catch(e){}
+    try{
+      const rep = game._envRep || null;
+      if (rep){
+        const idle = ["recycling_center", "carbon_capture", "reforestation"].filter(id => (game.buildings[id] || 0) > 0 && (!rep.rem || true) && (game.paused && game.paused[id]));
+        if (idle.length)
+          push("info", "opportunity", "♻️", `${idle.length} remediation plant${idle.length === 1 ? "" : "s"} paused — free cleanup waiting`,
+            `Unpause recycling/capture/reforestation with power + supplies to bend smog and CO₂ down gradually. No instant cures.`,
+            { type: "goto", tab: "city" });
+        else if ((game.pollution || 0) > 30 && (rep.rem.units || 0) < 1 && (game.buildings["reforestation"] || 0) === 0 && game.techs && game.techs["ecological_restoration"])
+          push("info", "opportunity", "🌳", `Affordable cleanup: Reforestation Program`,
+            `Cheap, early, water-light — restores forests, trims smog + CO₂ while running. Build it in City → Civics.`,
+            { type: "goto", tab: "city" });
+      }
+    }catch(e){}
   }catch(e){}
   const order = { critical: 0, warning: 1, info: 2 };
   return out.sort((a, b) => (order[a.sev] ?? 9) - (order[b.sev] ?? 9)).slice(0, 6);
@@ -11544,19 +12390,27 @@ function constructionEff(s){
 }
 
 // Combined industry report for tooltips (single source of truth).
+// Phase 8.20: includes bounded environmental factor (0.97–1.02) + policy output
+// trade-offs so Factory efficiency text stays honest.
 function industryReport(s){
   const mo = moraleMult(s), ed = eduProdMult(s), es = eduScienceMult(s), d = discoveryBonuses(s);
   let maintF = 1, cond = 100;
   try{ cond = (s.maint && s.maint.groups && s.maint.groups.industry && s.maint.groups.industry.cond) ?? 100; maintF = 0.65 + 0.35 * (cond / 100); }catch(e){}
-  const prod = clamp(mo.mult * ed.mult * d.prod * maintF, 0.85, 1.20);
+  let envF = 1, envPol = 1;
+  try{ const er = s._envRep; if (er && er.prodNet) { envF = Math.max(0.97, Math.min(1.02, er.prodNet)); envPol = er.prodMul || 1; } }catch(_){}
+  const prod = clamp(mo.mult * ed.mult * d.prod * maintF * envF, 0.85, 1.20);
   const sci = clamp(es.mult * d.sci, 0.90, 1.25);
-  return { prod, sci, morale: mo, eduProd: ed, eduSci: es, disc: d, maintF, maintCond: Math.round(cond) };
+  return { prod, sci, morale: mo, eduProd: ed, eduSci: es, disc: d, maintF, maintCond: Math.round(cond), env: envF, envPol };
 }
 
 
 // Terra Ascendant — core simulation engine (tick, pop model, saves, offline)
 // Deep-industry + Living Earth: facility levels, trade, civic stats,
 // regions, environment, economy breakdown, world developments.
+
+
+
+
 
 
 
@@ -11647,6 +12501,8 @@ function newGame(){
     // ——— regions ———
     regionDev:{ na:70, sa:48, eu:71, af:36, me:58, sas:44, eap:64 },
     regionShare:{ na:0.045, sa:0.08, eu:0.09, af:0.18, me:0.06, sas:0.24, eap:0.26 },
+    // ——— Phase 8.20 environment & sustainability (policies + trends) ———
+    env:{ policies:{}, hist:{ pol:[], carb:[], fore:[], at:2026 } },
     // ——— world developments ———
     events:{ nextIn:75, active:[], history:[] },
     // ——— space industry: missions + station ———
@@ -11808,12 +12664,21 @@ function techAvailable(s, t){
   return true;
 }
 
-// v17 trade protection floor: auto-sell never dips below manufacturing
-// demand, essentials, open contracts/deals, mega reservations or route reserves.
+// v17 trade protection floor (+8.19 Ark + construction commitments):
+// auto-sell never dips below manufacturing demand, essentials, open
+// contracts/deals, active mega reservations, genuine pending Ark contributions
+// or route reserves. Paused/complete/canceled builds reserve NOTHING. The sum
+// is capped at 90% of the effective cap so competing demands never lock the
+// whole stockpile indefinitely — see tradeFloorWhy() for the breakdown.
 function tradeFloor(s, resId, pol){
+  const parts = tradeFloorWhy(s, resId, pol);
+  return parts.floor;
+}
+function tradeFloorWhy(s, resId, pol){
   let floor = (pol && pol.reserve) || 0;
+  let mfg = 0, ess = 0, ctr = 0, mega = 0, ark = 0, route = 0;
   const used = (s.usedRate && s.usedRate[resId]) || 0;
-  if (used > 0.0001) floor = Math.max(floor, used * 180);
+  if (used > 0.0001){ mfg = used * 180; floor = Math.max(floor, mfg); }
   const popB = (s.pop || 0) / 1e9;
   if (resId === "food" || resId === "water"){
     // Cap-aware essentials buffer: never wall off the whole stockpile, but
@@ -11821,20 +12686,22 @@ function tradeFloor(s, resId, pol){
     const need = resId === "food" ? popB * 1.15 : popB * 2.0;
     let cap = 2000;
     try{ cap = earthStorageCapOf(s, resId); }catch(err){}
-    floor = Math.max(floor, Math.min(cap * 0.7, Math.max(used * 180, need * 120)));
+    ess = Math.min(cap * 0.7, Math.max(used * 180, need * 120));
+    floor = Math.max(floor, ess);
   }
-  if (resId === "oxygen") floor = Math.max(floor, 40);
-  if (resId === "refined_fuel") floor = Math.max(floor, 60);
-  if (resId === "life_support") floor = Math.max(floor, 4);
-  if (resId === "munitions") floor = Math.max(floor, 30);
+  if (resId === "oxygen"){ ess = Math.max(ess, 40); floor = Math.max(floor, 40); }
+  if (resId === "refined_fuel"){ ess = Math.max(ess, 60); floor = Math.max(floor, 60); }
+  if (resId === "life_support"){ ess = Math.max(ess, 4); floor = Math.max(floor, 4); }
+  if (resId === "munitions"){ ess = Math.max(ess, 30); floor = Math.max(floor, 30); }
   try{
     const e = s.econ;
     if (e && e.contracts){
       for (const kind of ["daily", "weekly"])
         for (const c of ((e.contracts && e.contracts[kind]) || []))
-          if (c && c.res === resId) floor += c.vol || 0;
+          if (c && c.res === resId) ctr += c.vol || 0;
       for (const d of Object.values((e.deals) || {}))
-        if (d && d.res === resId) floor += d.vol || 0;
+        if (d && d.res === resId) ctr += d.vol || 0;
+      if (ctr > 0) floor += ctr;
     }
   }catch(err){}
   try{
@@ -11845,20 +12712,48 @@ function tradeFloor(s, resId, pol){
         const stg = curStage(s, pid);
         if (!stg) continue;
         const rem = Math.max(0, ((stg.cost && stg.cost[resId]) || 0) - ((st.paid && st.paid[resId]) || 0));
-        if (rem > 0) floor += rem * Math.max(0.25, st.reserve || 0.5);
+        if (rem > 0) mega += rem * Math.max(0.25, st.reserve || 0.5);
         if (stg.science && resId === "science"){
           const srem = Math.max(0, stg.science - (st.sciPaid || 0));
-          if (srem > 0) floor += srem * Math.max(0.25, st.reserve || 0.5);
+          if (srem > 0) mega += srem * Math.max(0.25, st.reserve || 0.5);
         }
       }
+      if (mega > 0) floor += mega;
+    }
+  }catch(err){}
+  // ISV Meridian Ark: genuine pending contributions for the CURRENT stage only.
+  // Skipped when paused, complete, or not started. Uses a flat 0.5 share (the
+  // vessel has no reserve slider) so sales hold back real build stock without
+  // walling off the treasury.
+  try{
+    const v = s.frontier && s.frontier.vessel;
+    if (v && !v.complete && !v.paused && typeof v.stage === "number"){
+      const stg = (VESSEL && VESSEL.stages && VESSEL.stages[v.stage]) || null;
+      if (stg){
+        const rem = Math.max(0, ((stg.cost && stg.cost[resId]) || 0) - ((v.paid && v.paid[resId]) || 0));
+        if (rem > 0) ark += rem * 0.5;
+        if (stg.science && resId === "science"){
+          const srem = Math.max(0, stg.science - (v.sciPaid || 0));
+          if (srem > 0) ark += srem * 0.5;
+        }
+      }
+      if (ark > 0) floor += ark;
     }
   }catch(err){}
   try{
     for (const r of ((s.logi && s.logi.routes) || []))
       if (r.origin === "earth" && (r.reserve || 0) > 0 && r.cargo && r.cargo[resId])
-        floor = Math.max(floor, r.reserve || 0);
+        route = Math.max(route, r.reserve || 0);
+    if (route > 0) floor = Math.max(floor, route);
   }catch(err){}
-  return Math.floor(floor);
+  // Never lock the whole stockpile: cap the combined floor at 90% of the
+  // effective storage so sales, freight and project feeds can always move.
+  try{
+    const cap = resourceCapOf(s, resId, (()=>{ try{ return earthStorageCapOf(s, resId); }catch(_){ return null; } })());
+    const hard = Math.floor(cap * 0.9);
+    if (floor > hard) floor = hard;
+  }catch(err){}
+  return { floor: Math.floor(floor), mfg: Math.floor(mfg), ess: Math.floor(ess), ctr: Math.floor(ctr), mega: Math.floor(mega), ark: Math.floor(ark), route: Math.floor(route) };
 }
 function tick(s, dt){
   // dt = real seconds (already scaled by speed outside)
@@ -11910,17 +12805,25 @@ function tick(s, dt){
   // --- Phase 8.17 interdependency: happiness + education + recovered methods (bounded) ---
   // prodFactor 0.85–1.15 on all output, science gets sciFactor 0.90–1.25 instead.
   // Single source of truth lives in interdependence.js (tooltips read the same).
+  // Phase 8.20: folds a bounded environmental factor (0.97–1.02) from the
+  // previous tick's activity-driven report — no double penalties, stays clamped.
   let prodFactor = 1, sciFactor = 1;
   try{
     const mo = moraleMult(s), ed = eduProdMult(s), es = eduScienceMult(s), dd = discoveryBonuses(s);
-    prodFactor = Math.max(0.85, Math.min(1.15, mo.mult * ed.mult * dd.prod));
+    let envF = 1, envP = 1;
+    try{ const er = s._envRep; if (er && er.prodNet) { envF = Math.max(0.97, Math.min(1.02, er.prodNet)); envP = er.prodMul || 1; } }catch(_){}
+    prodFactor = Math.max(0.85, Math.min(1.15, mo.mult * ed.mult * dd.prod * envF));
     sciFactor = Math.max(0.90, Math.min(1.25, es.mult * dd.sci));
-    s._indEff = { prod: prodFactor, sci: sciFactor, morale: mo.mult, eduProd: ed.mult, eduSci: es.mult, discProd: dd.prod, discSci: dd.sci };
+    s._indEff = { prod: prodFactor, sci: sciFactor, morale: mo.mult, eduProd: ed.mult, eduSci: es.mult, discProd: dd.prod, discSci: dd.sci, env: envF, envPol: envP };
   }catch(e){ s._indEff = { prod: 1, sci: 1 }; }
 
   // --- per-building production ---
   const inRate={}, outRate={};
   s.bottle = {};
+  // Phase 8.21: optional recycling automation — reserve-aware throttle avoids
+  // churning inputs into overflow (and waste-smog) once recovered stocks are high.
+  let recThrottle = 1;
+  try{ recThrottle = recyclingThrottle(s); }catch(_){ recThrottle = 1; }
   for (const [id,c] of entries){
     const d=BDEF[id]; if(!d) continue;
     if (s.paused[id]){ s.bottle[id]={paused:true, eff:0, limiting:null}; continue; }
@@ -11935,7 +12838,10 @@ function tick(s, dt){
       if (have<need){ const r=have/Math.max(1e-9,need); if (r<scale){scale=r; limiting=k;} }
       if (scale<=0){scale=0;break;}
     }
-    s.bottle[id]={ eff:scale, limiting:scale<0.999?limiting:null, paused:false, priority:!!s.priority[id], level:levelOf(s,id) };
+    // automation holds recycling back (not a pause — a gentle 0.2–1× tempo)
+    let autoNote = null;
+    if (id === "recycling_center" && recThrottle < 0.999){ scale = scale * recThrottle; autoNote = "reserve"; }
+    s.bottle[id]={ eff:scale, limiting:scale<0.999?limiting:null, paused:false, priority:!!s.priority[id], level:levelOf(s,id), autoHeld:!!autoNote };
     if (scale<=0) continue;
     const eff = m*scale;
     if (d.inputs) for (const [k,v] of Object.entries(d.inputs)){
@@ -11954,7 +12860,7 @@ function tick(s, dt){
       outRate[k]=(outRate[k]||0)+gain/dt;
       T.made[k]=(T.made[k]||0)+gain;
     }
-    if (d.creditsPerSec) { const g2=d.creditsPerSec*c*energyEff*satBonus*dt; R.credits=Math.min(RESOURCE_MAP.credits.cap,(R.credits||0)+g2); outRate.credits=(outRate.credits||0)+g2/dt; T.made.credits=(T.made.credits||0)+g2; }
+    if (d.creditsPerSec) { const g2=d.creditsPerSec*c*energyEff*satBonus*dt; const res=depositResource(s,"credits",g2,{cap:creditsCapOf(s)}); outRate.credits=(outRate.credits||0)+res.added/dt; if(res.overflow>1e-9){ wasteAccum.credits=(wasteAccum.credits||0)+res.overflow; } }
     if (d.upkeep && d.upkeep.credits){ const u=d.upkeep.credits*c*powerMult(s,id)*dt; R.credits=Math.max(0,(R.credits||0)-u); }
   }
 
@@ -11962,18 +12868,34 @@ function tick(s, dt){
   const stationLab=((s.station&&s.station.lab)||0);
   if (stationLab>0 && energyEff>0.3){
     const lg=stationLab*0.5*energyEff*maintOrbitalEff(s)*(s._indEff?s._indEff.sci:1)*dt;
-    R.science=Math.min(RESOURCE_MAP.science.cap,(R.science||0)+lg);
-    outRate.science=(outRate.science||0)+lg/dt;
-    T.made.science=(T.made.science||0)+lg;
+    const res = depositResource(s, "science", lg, { cap: scienceCapOf(s) });
+    outRate.science=(outRate.science||0)+res.added/dt;
+    // Gross production already tracked via deposit (added); overflow counted as waste.
+    if (res.overflow > 1e-9){ wasteAccum.science=(wasteAccum.science||0)+res.overflow; }
   }
   const stationMfg=((s.station&&s.station.mfg)||0);
   if (stationMfg>0){
     const mg=stationMfg*0.012*maintOrbitalEff(s)*dt;
-    const scap=(RESOURCE_MAP.spacecraft?RESOURCE_MAP.spacecraft.cap:200)||200;
-    R.spacecraft=Math.min(scap,(R.spacecraft||0)+mg);
-    outRate.spacecraft=(outRate.spacecraft||0)+mg/dt;
-    T.made.spacecraft=(T.made.spacecraft||0)+mg;
+    let scap = 200;
+    try{ scap = earthStorageCapOf(s, "spacecraft"); }catch(_){ scap = (RESOURCE_MAP.spacecraft?RESOURCE_MAP.spacecraft.cap:200)||200; }
+    const res = depositResource(s, "spacecraft", mg, { cap: scap });
+    outRate.spacecraft=(outRate.spacecraft||0)+res.added/dt;
+    if (res.overflow > 1e-9){ wasteAccum.spacecraft=(wasteAccum.spacecraft||0)+res.overflow; }
   }
+
+  // satellites: shared orbital income (online + offline via tick, respects pause via speed).
+  // 0.4 RP/s + 0.8 credits/s per sat. Single payout path (main.js heartbeat removed 8.19).
+  try{
+    const n=s.sats||0;
+    if(n>0 && dt>0 && energyEff>0.3){
+      const rs=depositResource(s,"science",0.4*n*dt,{cap:scienceCapOf(s)});
+      const rc=depositResource(s,"credits",0.8*n*dt,{cap:creditsCapOf(s)});
+      outRate.science=(outRate.science||0)+rs.added/dt;
+      outRate.credits=(outRate.credits||0)+rc.added/dt;
+      if(rs.overflow>1e-9) wasteAccum.science=(wasteAccum.science||0)+rs.overflow;
+      if(rc.overflow>1e-9) wasteAccum.credits=(wasteAccum.credits||0)+rc.overflow;
+    }
+  }catch(_){}
 
   // grid buffer follows surplus/deficit
   const netE = (prod-cons);
@@ -11988,8 +12910,8 @@ function tick(s, dt){
   s.waterSat = waterNeed>0?Math.min(1,(waterHave+(outRate.water||0)*dt)/Math.max(1e-9,waterNeed)):1;
 
   // --- auto-sell trade (v17: % of gross output, never below the protection floor) ---
-  // Floor covers manufacturing demand, essentials, contracts/deals, mega
-  // reservations and route reserves. Sales clear at the live market price.
+  // Floor covers manufacturing demand, essentials, contracts/deals, mega + Ark
+  // reservations and route reserves (see tradeFloorWhy). Sales clear live.
   s.soldRate={};
   let salesEarned=0;
   const tradeMult=policyOn(s,"free_ports")?1.15:1;
@@ -12005,13 +12927,14 @@ function tick(s, dt){
     R[resId]-=sell;
     let earn=sell*price*tradeMult;
     try{ earn*=1+escortBonus(s).trade; }catch(err){}
-    R.credits=Math.min(RESOURCE_MAP.credits.cap,(R.credits||0)+earn);
-    salesEarned+=earn;
+    const dep=depositResource(s,"credits",earn,{cap:creditsCapOf(s)});
+    salesEarned+=dep.added;
+    if (dep.overflow>1e-9){ wasteAccum.credits=(wasteAccum.credits||0)+dep.overflow; }
     T.sold[resId]=(T.sold[resId]||0)+sell;
-    T.earned+=earn;
+    // T.earned is incremented inside depositResource for credits; avoid double.
     s.soldRate[resId]=(s.soldRate[resId]||0)+sell/dt;
   }
-  if (salesEarned>0) T.made.credits=(T.made.credits||0)+salesEarned;
+  // salesEarned already counted as credits made via depositResource (no double).
 
   // net rates for display
   s.rates={}; for (const r of RESOURCES) s.rates[r.id]=(outRate[r.id]||0)-(inRate[r.id]||0)-(s.soldRate[r.id]||0);
@@ -12021,6 +12944,14 @@ function tick(s, dt){
   s.madeRate={...outRate};
   s.usedRate={...inRate};
   s.usedRate.food=(inRate.food||0)+popB*1.15; s.usedRate.water=(inRate.water||0)+popB*2.0;
+  // v17/8.19 ledger: building upkeep is real consumption (credits leave the treasury).
+  // Track it in used so gross/made vs net reconciles; totals.used mirrors lifetime.
+  try{
+    if(upkeep>0 && dt>0){
+      s.usedRate.credits=(s.usedRate.credits||0)+upkeep;
+      T.used.credits=(T.used.credits||0)+upkeep*dt;
+    }
+  }catch(_){}
   s.wastedRate={}; for (const [k,v] of Object.entries(wasteAccum)) s.wastedRate[k]=v/Math.max(1e-9,dt);
 
   // --- economy: taxes + industry + trade breakdown (Living Earth) ---
@@ -12037,8 +12968,12 @@ function tick(s, dt){
     }
   }
   if (sciBoost>0 && (outRate.science||0)>0){
-    const bonus=(outRate.science||0)*sciBoost*dt;
-    R.science=Math.min(RESOURCE_MAP.science.cap,(R.science||0)+Math.max(0,bonus));
+    const bonus=Math.max(0,(outRate.science||0)*sciBoost*dt);
+    if(bonus>0){
+      const rb=depositResource(s,"science",bonus,{cap:scienceCapOf(s)});
+      outRate.science=(outRate.science||0)+rb.added/dt;
+      if(rb.overflow>1e-9) wasteAccum.science=(wasteAccum.science||0)+rb.overflow;
+    }
   }
   const govBonus=s.techs["planetary_governance"]?1.12:1;
   // v12 economic policies: doctrines shift the tax take
@@ -12049,22 +12984,24 @@ function tick(s, dt){
     if (policyOn(s,"public_dividend")) taxPolMult*=0.95;
   }catch(err){}
   const taxIncome=(2.0+popB*1.2*(0.85+avgD/100*0.3))*happyF*Math.max(0.4,s.employment)*energyEff*satBonus*taxScale*govBonus*(1+taxBoost)*taxPolMult;
-  R.credits=Math.min(RESOURCE_MAP.credits.cap,(R.credits||0)+taxIncome*dt);
+  const taxDep=depositResource(s,"credits",Math.max(0,taxIncome*dt),{cap:creditsCapOf(s)});
+  if(taxDep.overflow>1e-9) wasteAccum.credits=(wasteAccum.credits||0)+taxDep.overflow;
+  const taxAdded=taxDep.added;
   let industIncome=0;
   for (const [id,c] of Object.entries(s.buildings)){ const d=BDEF[id]; if(d&&d.creditsPerSec&&c>0) industIncome+=d.creditsPerSec*c*energyEff*satBonus; }
   try{ if (policyOn(s,"state_foundries")) industIncome*=1.2; }catch(err){}
   const upkeep=upkeepPerSec(s);
   const tradeRate=salesEarned/Math.max(1e-9,dt);
-  s.taxEarned=(s.taxEarned||0)+taxIncome*dt;
+  s.taxEarned=(s.taxEarned||0)+taxAdded;
   s.industEarned=(s.industEarned||0)+industIncome*dt;
   s.upkeepPaid=(s.upkeepPaid||0)+upkeep*dt;
   s.tradeEarned=(s.tradeEarned||0)+salesEarned;
-  const gdpRate=taxIncome+industIncome+tradeRate;
+  const gdpRate=taxAdded/Math.max(1e-9,dt)+industIncome+tradeRate;
   s.gdpGrowth+=((s.lastGdp? (gdpRate-Math.max(0.01,s.lastGdp))/Math.max(0.01,s.lastGdp):0)-s.gdpGrowth)*Math.min(1,dt*0.02);
   s.lastGdp+=(gdpRate-s.lastGdp)*Math.min(1,dt*0.05);
   s.gdp=gdpRate;
-  s.rates.credits=(s.rates.credits||0)+taxIncome - upkeep;
-  s.stats.earned+=taxIncome*dt;
+  s.rates.credits=(s.rates.credits||0)+taxAdded/Math.max(1e-9,dt) - upkeep;
+  s.stats.earned+=taxAdded;
 
   // --- Living Earth: civic stats, environment, demographics, regions ---
   if (s.education==null) s.education=52;
@@ -12077,31 +13014,23 @@ function tick(s, dt){
   if (s.regionDev==null) s.regionDev={ na:70, sa:48, eu:71, af:36, me:58, sas:44, eap:64 };
   if (s.regionShare==null) s.regionShare={ na:0.045, sa:0.08, eu:0.09, af:0.18, me:0.06, sas:0.24, eap:0.26 };
   if (s.events==null) s.events={ nextIn:75, active:[], history:[] };
-  const eduSum=civicSum(s,"edu"), healthSum=civicSum(s,"health"), infraSum=civicSum(s,"infra"), envSum=civicSum(s,"env");
+  const eduSum=civicSum(s,"edu"), healthSum=civicSum(s,"health"), infraSum=civicSum(s,"infra");
   const eduTech=(s.techs["universal_education"]?5:0)+(s.techs["higher_ed"]?4:0);
   const healthTech=(s.techs["public_health"]?5:0);
   const infraTech=(s.techs["mass_transit"]?4:0);
+  // Phase 8.20: healthcare feels bounded smog pressure (0–8 pts), shown in Civics.
+  let healthDragPrev = 0;
+  try{ healthDragPrev = (s._envRep && s._envRep.healthDrag) || 0; }catch(_){}
   const eduT=Math.max(5,Math.min(98, 42+eduSum*1.8+eduTech+avgD*0.1));
-  const healthT=Math.max(5,Math.min(98, 48+healthSum*1.8+healthTech+avgD*0.08));
+  const healthT=Math.max(5,Math.min(98, 48+healthSum*1.8+healthTech+avgD*0.08-healthDragPrev));
   const infraT=Math.max(5,Math.min(98, 36+infraSum*1.6+infraTech+avgD*0.12));
   s.education+=(eduT-s.education)*Math.min(1,dt*0.03);
   s.healthcare+=(healthT-s.healthcare)*Math.min(1,dt*0.03);
   s.infrastructure+=(infraT-s.infrastructure)*Math.min(1,dt*0.03);
-  // clean share + pollution + carbon + forest + environment
-  const cs=cleanShareOf(s);
-  s.cleanShare+=(cs-s.cleanShare)*Math.min(1,dt*0.05);
-  let fossilP=0, totalP=0;
-  for (const [id,c] of Object.entries(s.buildings)){ const d=BDEF[id]; if(d&&d.power>0&&c>0){ const p=d.power*c*powerMult(s,id); totalP+=p; if(FOSSIL_IDS.has(id)) fossilP+=p; } }
-  const fossilShare=totalP>0?fossilP/totalP:0.5;
-  let bCount=0; for (const c of Object.values(s.buildings)) bCount+=c;
-  const captureN=(s.buildings["carbon_capture"]||0), reforeN=(s.buildings["reforestation"]||0);
-  const pollutT=Math.max(2,Math.min(95, 6+fossilShare*35+(bCount/200)*8-(envSum*1.5)-s.cleanShare*12-(s.forest-60)*0.15-((s.techs["carbon_capture"]||s.techs["circular_economy"])?4:0) ));
-  s.pollution+=(pollutT-s.pollution)*Math.min(1,dt*0.02);
-  s.carbon=Math.max(380,Math.min(820, s.carbon+(fossilP*0.0008-captureN*0.004-reforeN*0.0015-(s.forest-55)*0.0002)*dt ));
-  const forestT=Math.max(30,Math.min(90, 55+reforeN*2.2-envSum*0.1-s.pollution*0.12+((s.techs["ecological_restoration"])?6:0) ));
-  s.forest+=(forestT-s.forest)*Math.min(1,dt*0.008);
-  const envT=Math.max(5,Math.min(98, 95-s.pollution*0.9+(s.forest-60)*0.2+envSum*0.5 ));
-  s.environment+=(envT-s.environment)*Math.min(1,dt*0.03);
+  // Phase 8.20: activity-driven environment (paused/idle/starved plants pollute less).
+  // Local air (INDEX 0–100) vs global CO₂ (ppm quantity) vs off-world habitability
+  // (colony gauges, untouched). Gradual reversal, no instant cures.
+  try{ ensureEnvState(s); applyEnvTick(s, dt); }catch(err){ console.warn("environment tick skipped", err); }
   // food security + energy access (smoothed)
   const foodSecT=Math.min(1,(s.foodSat||0)*0.65+Math.min(1,(R.food||0)/800)*0.35);
   const energyAccT=Math.min(1,(s.energySat||0));
@@ -12116,8 +13045,10 @@ function tick(s, dt){
   s.demYouth+=(youthT-s.demYouth)*Math.min(1,dt*0.005);
   s.demSenior+=(seniorT-s.demSenior)*Math.min(1,dt*0.005);
   const workingF=Math.max(0.4,1-s.demYouth-s.demSenior);
-  // regions: shares drift by growth, dev catches up toward civic average
+  // regions: shares drift by growth, dev catches up toward civic average.
+  // Phase 8.20: heavy smog slows catch-up (bounded), healthy air helps slightly.
   const civicAvg=(s.education+s.healthcare+s.infrastructure)/3;
+  const envRegF=1-Math.min(0.3,(s.pollution||0)/300)+Math.max(-0.1,Math.min(0.15,((s.environment||70)-70)/200));
   let shareTot=0;
   for (const r of REGIONS){
     const g=r.growth;
@@ -12125,7 +13056,7 @@ function tick(s, dt){
     s.regionShare[r.id]=Math.max(0.01, sh*(1+(g-1.0)*dt*0.0004));
     shareTot+=s.regionShare[r.id];
     const dv=(s.regionDev[r.id]||r.dev);
-    s.regionDev[r.id]=Math.max(5,Math.min(100, dv+(civicAvg-dv)*dt*0.002+dt*0.004 ));
+    s.regionDev[r.id]=Math.max(5,Math.min(100, dv+(civicAvg-dv)*dt*0.002*envRegF+dt*0.004*envRegF ));
   }
   if (shareTot>0) for (const r of REGIONS) s.regionShare[r.id]/=shareTot;
 
@@ -12208,11 +13139,14 @@ function tick(s, dt){
     if (dt > 0) for (const r of RESOURCES){
       const f = flow[r.id] || 0;
       s.transRate[r.id] = f / dt;
-      if (f > 0.0001){ T.transported[r.id] = (T.transported[r.id] || 0) + f; }
     }
+    // Lifetime delivered volumes are counted once in logistics.arriveFlight (fit only).
+    // Signed dispatches (negative) + arrivals (positive) reconcile here as net flow only.
   }catch(err){}
   // --- spacecraft development programme (v13: maintenance, XP, trickles) ---
   try{ tickSpacecraft(s, dt); }catch(err){ console.warn("ships tick skipped", err); }
+  // --- Phase 8.21: bounded recovery queue drains when storage frees (no loss, no dupe) ---
+  try{ ensureReclaim(s); tickReclaim(s, dt, (k)=>{ try{ return earthStorageCapOf(s, k); }catch(_){ return null; } }); }catch(err){ console.warn("reclaim tick skipped", err); }
   // --- infrastructure reliability (v8.15: wear, auto-repair, recoverable faults) ---
   try{ tickMaint(s, dt); }catch(err){ console.warn("maintenance tick skipped", err); }
   // --- solar-system megastructures (v14: auto-reserve, assembly, trickles) ---
@@ -12241,7 +13175,12 @@ function tick(s, dt){
   for (const o of OBJECTIVES){
     if (!s.objectivesDone.includes(o.id)){
       try{ if(o.check(s)){ s.objectivesDone.push(o.id);
-        for(const [k,v] of Object.entries(o.reward||{})){ const cp=earthStorageCapOf(s,k); R[k]=Math.min(cp,(R[k]||0)+v); }
+        for(const [k,v] of Object.entries(o.reward||{})){
+          if(v==null||!(v>0)) continue;
+          if(k==="science") depositResource(s,"science",v,{cap:scienceCapOf(s)});
+          else if(k==="credits") depositResource(s,"credits",v,{cap:creditsCapOf(s)});
+          else depositResource(s,k,v,{earthCap:(()=>{ try{ return earthStorageCapOf(s,k); }catch(_){ return null; } })()});
+        }
         pushLog(s, `✔ Objective complete: ${o.title}`);
       }}catch(e){}
     }
@@ -12377,18 +13316,17 @@ function fireDevelopment(s, forcedId){
     const pool=["iron_ore","copper_ore","bauxite","coal","crude_oil","silicon","timber","lithium_ore","rare_earth","nickel_ore","uranium_ore","sulfur","phosphate_rock","zinc_ore","lead_ore","tin_ore","manganese_ore","chromium_ore","cobalt_ore","silver_ore","gold_ore","platinum_ore","graphite"];
     const pick=pool[Math.floor(Math.random()*pool.length)];
     const amt=80+Math.random()*140;
-    const cap=earthStorageCapOf(s,pick);
-    R[pick]=Math.min(cap,(R[pick]||0)+amt);
+    depositResource(s,pick,amt,{earthCap:(()=>{ try{ return earthStorageCapOf(s,pick); }catch(_){ return null; } })()});
     const msg=`⛏️ Resource discovery (${rName}): +${Math.round(amt)} ${(RESOURCE_MAP[pick]||{}).name||pick}`;
     s.events.history.unshift({t:s.year, title:ev.title, text:`${ev.text} (${rName}) +${Math.round(amt)} ${(RESOURCE_MAP[pick]||{}).name||pick}`});
     pushLog(s, msg);
   } else {
-    if (eff.credits) R.credits=Math.max(0,Math.min(RESOURCE_MAP.credits.cap,(R.credits||0)+eff.credits));
-    if (eff.science) R.science=Math.max(0,Math.min(RESOURCE_MAP.science.cap,(R.science||0)+eff.science));
+    if (eff.credits!=null){ if(eff.credits>=0) depositResource(s,"credits",eff.credits,{cap:creditsCapOf(s)}); else R.credits=Math.max(0,(R.credits||0)+eff.credits); }
+    if (eff.science!=null){ if(eff.science>=0) depositResource(s,"science",eff.science,{cap:scienceCapOf(s)}); else R.science=Math.max(0,(R.science||0)+eff.science); }
     if (eff.happiness) s.happiness=Math.max(5,Math.min(98,s.happiness+eff.happiness));
     if (eff.pollution) s.pollution=Math.max(2,Math.min(95,(s.pollution||15)+eff.pollution));
     if (eff.resources) for (const [k,v] of Object.entries(eff.resources)){
-      if (v>=0){ const cap=earthStorageCapOf(s,k); R[k]=Math.min(cap,(R[k]||0)+v); }
+      if (v>=0) depositResource(s,k,v,{earthCap:(()=>{ try{ return earthStorageCapOf(s,k); }catch(_){ return null; } })()});
       else R[k]=Math.max(0,(R[k]||0)+v);
     }
     if (eff.devBoost && region) s.regionDev[region.id]=Math.min(100,(s.regionDev[region.id]||50)+eff.devBoost);
@@ -12523,13 +13461,18 @@ function tickMissions(s){
   for (const a of done) completeMission(s, MISSION_MAP[a.missionId], a);
 }
 function grantReward(s, rw, factor, dataBoost){
-  const R=s.resources;
-  if (rw.science) { const v=rw.science*factor; R.science=Math.min(RESOURCE_MAP.science.cap,(R.science||0)+v); s.totals.made.science=(s.totals.made.science||0)+v; }
-  if (rw.credits) { const v=rw.credits*factor; R.credits=Math.min(RESOURCE_MAP.credits.cap,(R.credits||0)+v); s.stats.earned+=Math.max(0,v); }
-  if (rw.satellite_data) { const v=rw.satellite_data*factor*dataBoost; const cap=(RESOURCE_MAP.satellite_data||{}).cap||5000; R.satellite_data=Math.min(cap,(R.satellite_data||0)+v); }
+  // 8.19: shared capacity-aware rewards. Deposits never erase over-cap stock;
+  // overflow is measured (totals.wasted) instead of silently destroyed.
+  if (rw.science) { const v=rw.science*factor; depositResource(s,"science",Math.max(0,v),{cap:scienceCapOf(s)}); }
+  if (rw.credits) { const v=rw.credits*factor; depositResource(s,"credits",Math.max(0,v),{cap:creditsCapOf(s)}); }
+  if (rw.satellite_data) { const v=rw.satellite_data*factor*dataBoost; depositResource(s,"satellite_data",Math.max(0,v),{earthCap:earthStorageCapOf(s,"satellite_data")}); }
   if (rw.happiness) s.happiness=Math.max(5,Math.min(98,s.happiness+rw.happiness*factor));
-  if (rw.food){ const cp=earthStorageCapOf(s,"food"); R.food=Math.min(cp,(R.food||0)+rw.food*factor); }
-  for (const [k,v] of Object.entries(rw.resources||{})){ const cp=earthStorageCapOf(s,k); R[k]=Math.max(0,Math.min(cp,(R[k]||0)+v*factor)); }
+  if (rw.food){ depositResource(s,"food",Math.max(0,rw.food*factor),{earthCap:earthStorageCapOf(s,"food")}); }
+  for (const [k,v] of Object.entries(rw.resources||{})){
+    const amt=v*factor;
+    if(amt>=0) depositResource(s,k,amt,{earthCap:(()=>{ try{ return earthStorageCapOf(s,k); }catch(_){ return null; } })()});
+    else { const R2=s.resources; R2[k]=Math.max(0,(R2[k]||0)+amt); }
+  }
 }
 function completeMission(s, m, a){
   if (!m) return;
@@ -12560,8 +13503,8 @@ function completeMission(s, m, a){
     // reusable rebate: booster comes home
     if (m.reusable && a&&a.paid){
       const fuelBack=(a.paid.refined_fuel||0)*0.5, credBack=(a.paid.credits||0)*0.5;
-      if (fuelBack>0) R.refined_fuel=Math.min(3000,(R.refined_fuel||0)+fuelBack);
-      if (credBack>0) R.credits=Math.min(RESOURCE_MAP.credits.cap,(R.credits||0)+credBack);
+      if (fuelBack>0) depositResource(s,"refined_fuel",fuelBack,{earthCap:(()=>{ try{ return earthStorageCapOf(s,"refined_fuel"); }catch(_){ return 3000; } })()});
+      if (credBack>0) depositResource(s,"credits",credBack,{cap:creditsCapOf(s)});
     }
   } else if (roll<rel+0.12){
     // partial: hardware survives, science salvaged
@@ -12580,7 +13523,7 @@ function completeMission(s, m, a){
   } else {
     // failure: consolation science, no sats, station hardware still docks (recoverable)
     const con=((m.rewards||{}).science||40)*0.25+10;
-    R.science=Math.min(RESOURCE_MAP.science.cap,(R.science||0)+con);
+    depositResource(s,"science",Math.max(0,con),{cap:scienceCapOf(s)});
     applyColonyReward(s, m, 0);
     if (isConstruction){
       for (const [mod,n] of Object.entries(m.station)){
@@ -12714,18 +13657,17 @@ function tickColonies(s, dt){
     try{ const es = eduScienceMult(s), dd = discoveryBonuses(s); colSciF = Math.max(0.90, Math.min(1.25, es.mult * dd.sci)); }catch(e){}
     const sciTrickle=col.pop*0.002*(1+col.stage*0.2)*(b.sciMul||1)*dt*colSciF;
     if (sciTrickle>0){
-      s.resources.science=Math.min(RESOURCE_MAP.science.cap,(s.resources.science||0)+sciTrickle);
-      if (s.totals&&s.totals.made) s.totals.made.science=(s.totals.made.science||0)+sciTrickle;
+      const _d=depositResource(s,"science",sciTrickle,{cap:scienceCapOf(s)});
+      try{ s.madeRate=s.madeRate||{}; s.madeRate.science=(s.madeRate.science||0)+_d.added/Math.max(1e-9,dt); }catch(_){}
     }
     if (mstat){
       // metropolitan output channels: research parks, mines, fabs, visitor domes
       if (mstat.labS>0){
         const ls=(mstat.labS*dt+(mstat.education>0?(col.pop*0.0002*(mstat.education/60))*dt:0))*colSciF;
-        s.resources.science=Math.min(RESOURCE_MAP.science.cap,(s.resources.science||0)+ls);
-        if (s.totals&&s.totals.made) s.totals.made.science=(s.totals.made.science||0)+ls;
+        { const _d=depositResource(s,"science",Math.max(0,ls),{cap:scienceCapOf(s)}); try{ s.madeRate=s.madeRate||{}; s.madeRate.science=(s.madeRate.science||0)+_d.added/Math.max(1e-9,dt); }catch(_){} }
       }
       const ind=(mstat.mineX+mstat.mfgX)*dt;
-      if (ind>0){ s.resources.credits=Math.min(RESOURCE_MAP.credits.cap,(s.resources.credits||0)+ind); s.stats.earned+=ind; }
+      if (ind>0){ const rd=depositResource(s,"credits",ind,{cap:creditsCapOf(s)}); try{ s.madeRate=s.madeRate||{}; s.madeRate.credits=(s.madeRate.credits||0)+rd.added/Math.max(1e-9,dt); }catch(_){} }
       // Phase 8.17: visitor income needs real transport + orbital traffic + morale.
       // No route → −20%; morale/breaches bound it 0.7–1.4. Stored for tooltips.
       if (mstat.tour>0){
@@ -12739,13 +13681,12 @@ function tickColonies(s, dt){
           const tm = tourismMult(s, body, esc); tourF = tm.mult; col._tourF = tm;
         }catch(e){}
         const tg = mstat.tour*tourF*dt;
-        s.resources.credits=Math.min(RESOURCE_MAP.credits.cap,(s.resources.credits||0)+tg); s.stats.earned+=tg;
+        { const _d=depositResource(s,"credits",Math.max(0,tg),{cap:creditsCapOf(s)}); try{ s.madeRate=s.madeRate||{}; s.madeRate.credits=(s.madeRate.credits||0)+_d.added/Math.max(1e-9,dt); }catch(_){} }
       }
     }
     if (col.stage>=5 && (col.fact||0)>0){
       const exp=(b.exportRate!=null?b.exportRate:0.5)*(col.fact||0)*dt;
-      s.resources.credits=Math.min(RESOURCE_MAP.credits.cap,(s.resources.credits||0)+exp);
-      s.stats.earned+=exp;
+      if(exp>0){ const _d=depositResource(s,"credits",exp,{cap:creditsCapOf(s)}); try{ s.madeRate=s.madeRate||{}; s.madeRate.credits=(s.madeRate.credits||0)+_d.added/Math.max(1e-9,dt); }catch(_){} }
     }
     // generic settlement milestone (keeps the historic Mars bonus identical)
     if (col.stage>=7 && !s.cityFlags[body]){
@@ -12753,8 +13694,8 @@ function tickColonies(s, dt){
       const first = body==="mars" && !s.marsCity;
       if (body==="mars") s.marsCity=true;
       const credBonus=(body==="mars"?10000:4000), sciBonus=(body==="mars"?3000:1200);
-      s.resources.credits=Math.min(RESOURCE_MAP.credits.cap,(s.resources.credits||0)+credBonus);
-      s.resources.science=Math.min(RESOURCE_MAP.science.cap,(s.resources.science||0)+sciBonus);
+      depositResource(s,"credits",credBonus,{cap:creditsCapOf(s)});
+      depositResource(s,"science",sciBonus,{cap:scienceCapOf(s)});
       s.happiness=Math.min(98,s.happiness+(first?5:2));
       pushLog(s, first?`🌆 ARES PRIME FOUNDED — humanity's first permanent Martian city! (+10,000₡, +3,000 RP, +5 😊)`:`🌆 ${(b.cityName||b.name)} SETTLED — ${b.settled||(`${b.name} is home.`)} (+${credBonus.toLocaleString()}₡, +${sciBonus.toLocaleString()} RP)`);
     }
@@ -12854,9 +13795,98 @@ function save(s){
   try{ s.savedAt=Date.now(); localStorage.setItem(SAVE_KEY, JSON.stringify(serialize(s))); }catch(e){}
 }
 function serialize(s){
-  const { _defs,_housingCap,rates,madeRate,usedRate,soldRate,wastedRate,transRate,netRate,milRate,bottle,energyProd,energyCons,energySat,foodSat,waterSat,workforce,jobs,employment,housingCap,_earthFlow,_secUsed,_instEscalate,_indEff,_fleetAvail,_fleetRawWarships,_shortDemands,...rest } = s;
+  const { _defs,_housingCap,rates,madeRate,usedRate,soldRate,wastedRate,transRate,netRate,milRate,bottle,energyProd,energyCons,energySat,foodSat,waterSat,workforce,jobs,employment,housingCap,_earthFlow,_secUsed,_instEscalate,_indEff,_fleetAvail,_fleetRawWarships,_shortDemands,_envRep,...rest } = s;
   try{ for (const c of Object.values(rest.colonies || {})){ if (c && c._tourF) delete c._tourF; } }catch(_){}
   return rest;
+}
+// 8.19: unified ordinary-load + import-save migration (same SAVE_KEY, same backfills).
+function migrateSave(g){
+  if(!g || typeof g!=="object") return g;
+  g._defs=BDEF; g.rates=g.rates||{}; g.soldRate=g.soldRate||{}; g.bottle=g.bottle||{};
+  g.madeRate=g.madeRate||{}; g.usedRate=g.usedRate||{}; g.milRate=g.milRate||{};
+  g.wastedRate=g.wastedRate||{}; g.transRate=g.transRate||{}; g.netRate=g.netRate||{};
+  if(!g.levels) g.levels={}; if(!g.paused) g.paused={}; if(!g.priority) g.priority={};
+  if(!g.resources) g.resources={};
+  if(!g.totals) g.totals={made:{},used:{},sold:{},wasted:{},transported:{},earned:0};
+  if(!g.totals.made) g.totals.made={}; if(!g.totals.used) g.totals.used={};
+  if(!g.totals.sold) g.totals.sold={};
+  if(!g.totals.wasted) g.totals.wasted={};
+  if(!g.totals.transported) g.totals.transported={};
+  if(g.totals.earned==null) g.totals.earned=0;
+  if(!g.trade) g.trade=defaultTrade();
+  else { const def=defaultTrade(); for (const k of Object.keys(def)) if(!g.trade[k]) g.trade[k]=def[k]; }
+  if(g.education==null) g.education=52;
+  if(g.healthcare==null) g.healthcare=55;
+  if(g.infrastructure==null) g.infrastructure=42;
+  if(g.environment==null) g.environment=74;
+  if(g.pollution==null) g.pollution=16;
+  if(g.carbon==null) g.carbon=420;
+  if(g.forest==null) g.forest=68;
+  if(g.cleanShare==null) g.cleanShare=0.3;
+  if(g.foodSecurity==null) g.foodSecurity=0.8;
+  if(g.energyAccess==null) g.energyAccess=0.9;
+  if(g.demYouth==null) g.demYouth=0.245;
+  if(g.demSenior==null) g.demSenior=0.12;
+  if(g.taxRate==null) g.taxRate=0.22;
+  if(!g.regionDev) g.regionDev={ na:70, sa:48, eu:71, af:36, me:58, sas:44, eap:64 };
+  if(!g.regionShare) g.regionShare={ na:0.045, sa:0.08, eu:0.09, af:0.18, me:0.06, sas:0.24, eap:0.26 };
+  if(!g.events) g.events={ nextIn:75, active:[], history:[] };
+  if(g.buildings && !g.buildings["public_school"]) g.buildings["public_school"]=1;
+  if(!g.station) g.station={ hab:0, lab:0, solar:0, dock:0, store:0, mfg:0 };
+  if(!g.missions) g.missions=[];
+  if(!g.missionStats) g.missionStats={ flown:0, success:0, reusable:0 };
+  if(g.missionStats.moon==null) g.missionStats.moon=0;
+  if(g.missionStats.mars==null) g.missionStats.mars=0;
+  if(!g.stats) g.stats={earned:0, built:0};
+  if(g.stats.earned==null) g.stats.earned=0;
+  if(g.stats.built==null) g.stats.built=0;
+  for (const r of ["propulsion_unit","spacecraft","orbital_module","oxygen","hull_plate","heat_shield","propellant_tank","life_support","water_ice","helium3","titanium_ore","nitrogen","methane","titanium_plate","fusion_engine","heavy_transport","advanced_alloy","rad_shield","superconductor","optics","cryo_fuel","robots","fusion_parts","void_machinery"]) if(g.resources[r]==null) g.resources[r]=0;
+  for (const r of ["sulfur","phosphate_rock","zinc_ore","lead_ore","tin_ore","manganese_ore","chromium_ore","cobalt_ore","silver_ore","gold_ore","platinum_ore","graphite","ammonia_ice","argon_gas","sulfuric_acid","phosphorus","zinc","lead","tin","manganese","chromium","cobalt","silver","gold","platinum","carbon_fiber","graphene","stainless_steel","brass","solder","ammonia","fuel_cell","ion_thruster","satellite_data","munitions","energy","credits","science","food","water"]) if(g.resources[r]==null) g.resources[r]=0;
+  if(!g.colonies) g.colonies=freshAllColonies();
+  else {
+    for (const b of BODIES){
+      if(!g.colonies[b.id]) g.colonies[b.id]=freshColony();
+      else g.colonies[b.id]={ ...freshColony(), ...g.colonies[b.id] };
+    }
+    for (const b of BODIES){ try{ ensureColonyInd(g.colonies[b.id]); }catch(e){} }
+  }
+  for (const b of BODIES){
+    const c=g.colonies && g.colonies[b.id]; if(!c) continue;
+    if(!c.ind) c.ind={}; if(!c.indPaused) c.indPaused={}; if(!c.indPrio) c.indPrio={};
+    if(!c.indAuto) c.indAuto={ ess:true, power:true };
+    if(!c.indMade) c.indMade={}; if(!c.indUsed) c.indUsed={};
+    if(!c.imported) c.imported={}; if(!c.exported) c.exported={};
+    if(!c.indRates) c.indRates={ made:{}, used:{} };
+    if(!c.indPower) c.indPower={ prod:0, cons:0 };
+    if(!c.indBottle) c.indBottle={};
+    if(c.envTf==null) c.envTf=0; if(!c.envProj) c.envProj={}; if(!c.envPaused) c.envPaused={}; if(c.envMile==null) c.envMile=0;
+    try{ ensureEnv(c, b.id); }catch(e){}
+  }
+  if(g.marsCity==null) g.marsCity=false;
+  if(!g.cityFlags) g.cityFlags={};
+  if(g.marsCity) g.cityFlags.mars=true;
+  try{ ensureExped(g); }catch(err){ g.exped={ ships:{ pathfinder:1 }, gear:{}, scientists:[], active:[], history:[], specimens:{}, codex:{}, stats:{ launched:0, completed:0, discoveries:0 }, pending:[], seq:0 }; }
+  try{ ensureSec(g); }catch(err){ g.sec={ fleet:{}, stance:"balanced", active:[], reports:[], pending:[], stats:{ spawned:0, wins:0, breaches:0, salvage:0 }, nextIn:140, threat:5, codex:{}, seq:0 }; }
+  try{ ensureSep(g); }catch(err){ g.sep=null; }
+  try{ ensureInst(g); }catch(err){ g.inst=null; }
+  if (g.resources.munitions==null) g.resources.munitions=20;
+  if(!g.stationStocks) g.stationStocks={};
+  try{ ensureLogi(g); }catch(err){ g.logi={ fleet:{}, routes:[], ghosts:[], autoFlights:[], seq:1, auto:false, stats:{ trips:0, pax:0, fuel:0, delivered:{} }, grounded:false }; }
+  try{ ensureEcon(g); }catch(e){}
+  try{ ensureEnvState(g); }catch(e){}
+  try{ ensureShips(g); }catch(e){ g.ships={ hulls:[], inv:{}, stats:{ built:0, expeditions:0, battles:0, repairs:0 }, seq:0 }; };
+  try{ ensureMaint(g); }catch(e){ g.maint=null; };
+  try{ ensureMega(g); }catch(e){ g.mega={ projects:{}, stats:{ started:0, stages:0, complete:0, contributed:{} }, seq:0 }; };
+  try{ ensureFrontier(g); }catch(e){ g.frontier=null; };
+  if (!g.recoveredTech) g.recoveredTech = {};
+  try{ ensureReclaim(g); }catch(_){ if(!g.reclaim) g.reclaim={ auto:true, reserves:{ steel:300, aluminum:120, copper:80 }, staged:{}, cap:240 }; }
+  try{ delete g._indEff; delete g._fleetAvail; delete g._fleetRawWarships; delete g._shortDemands; delete g._earthFlow; delete g._secUsed; delete g._instEscalate; for (const c of Object.values(g.colonies || {})){ if (c && c._tourF) delete c._tourF; } }catch(_){}
+  try{ delete g._envRep; }catch(_){}
+  try{ ensureDaily(g); rollDaily(g, Date.now()); if(!g.daily.snap) g.daily.snap=snapshotState(g); }catch(e){}
+  try{ if(g.daily && g.daily.prefs && g.daily.prefs.briefFrontier == null) g.daily.prefs.briefFrontier = true; }catch(e){}
+  try{ sanitizeStocks(g); }catch(_){}
+  if(g.version==null||g.version<14) g.version=14;
+  return g;
 }
 function load(){
   try{
@@ -12947,6 +13977,7 @@ function load(){
     // v16 briefing preference (frontier section on by default)
     try{ if(g.daily && g.daily.prefs && g.daily.prefs.briefFrontier == null) g.daily.prefs.briefFrontier = true; }catch(e){}
     if(g.version==null||g.version<14) g.version=14;
+    try{ migrateSave(g); }catch(_){}
     return g;
   }catch(e){ return null; }
 }
@@ -13049,6 +14080,7 @@ function importSave(json){
   try{ ensureDaily(g); rollDaily(g, Date.now()); if(!g.daily.snap) g.daily.snap=snapshotState(g); }catch(e){}
   try{ if(g.daily && g.daily.prefs && g.daily.prefs.briefFrontier == null) g.daily.prefs.briefFrontier = true; }catch(e){}
   g.version=14;
+  try{ migrateSave(g); }catch(_){}
   return g;
 }
 
@@ -13854,6 +14886,10 @@ function createSystemMap(canvas, game, onSelect){
 
 
 
+
+
+
+
 // resource -> buildings that produce it (for bottleneck suggestions)
 const PRODUCERS = {};
 for (const b of BUILDINGS) for (const k of Object.keys(b.outputs||{})) { (PRODUCERS[k]=PRODUCERS[k]||[]).push(b); }
@@ -13883,6 +14919,8 @@ function createUI(game, earthState, actions){
   let logiOrigin="earth", logiDest="moon", logiCls="dart";
   // Spacecraft programme view state (local only — the fleet lives in game.ships).
   let shipView="fleet", shipGen="all", shipCls="all", shipSel=null;
+  // Phase 8.21: pending retirement confirmation (local only — execution stays in spacecraft.js).
+  let shipRetireUid=null;
   // Megastructure view state (local only — construction lives in game.mega).
   let megaSite="all";
   // Codex + Update log live inside the System main menu — not as separate rail tabs.
@@ -14160,6 +15198,8 @@ function createUI(game, earthState, actions){
     if(ccon){ const [kind,idx]=ccon.dataset.contract.split("|"); actions.contractAccept(kind,parseInt(idx,10)); renderAll(true); return; }
     const cpol=e.target.closest("[data-policy]");
     if(cpol){ actions.policyToggle(cpol.dataset.policy); renderAll(true); return; }
+    const epol=e.target.closest("[data-env-policy]");
+    if(epol){ actions.envPolicyToggle(epol.dataset.envPolicy); renderAll(true); return; }
     // ——— spacecraft development programme (v13: fleet, modules, maintenance) ———
     const svw=e.target.closest("[data-ship-view]");
     if(svw){ shipView=svw.dataset.shipView; renderPanel(); return; }
@@ -14180,7 +15220,13 @@ function createUI(game, earthState, actions){
     const shrp=e.target.closest("[data-ship-repair]");
     if(shrp){ actions.shipRepair(shrp.dataset.shipRepair); renderAll(true); return; }
     const shrt=e.target.closest("[data-ship-retire]");
-    if(shrt){ actions.shipRetire(shrt.dataset.shipRetire); renderAll(true); return; }
+    if(shrt){ shipRetireUid=shrt.dataset.shipRetire; renderPanel(); return; }
+    const shrc=e.target.closest("[data-ship-retire-confirm]");
+    if(shrc){ const uid=shrc.dataset.shipRetireConfirm; shipRetireUid=null; actions.shipRetire(uid); renderAll(true); return; }
+    const shrx=e.target.closest("[data-ship-retire-cancel]");
+    if(shrx){ shipRetireUid=null; renderPanel(); return; }
+    const rca=e.target.closest("[data-reclaim-auto]");
+    if(rca){ actions.reclaimAuto(); renderAll(true); return; }
     // ——— solar-system megastructures (v14: staged builds, auto-reserve) ———
     const mflt=e.target.closest("[data-mega-site]");
     if(mflt){ megaSite=mflt.dataset.megaSite; renderPanel(); return; }
@@ -14294,6 +15340,7 @@ function createUI(game, earthState, actions){
     if(e.target.dataset.pref!=null){ actions.prefSet({[e.target.dataset.pref]:e.target.checked}); renderPanel(); }
     if(e.target.dataset.probeTarget){ probeTarget=e.target.value; renderPanel(); }
     if(e.target.dataset.shipName){ const uid=e.target.dataset.shipName; actions.shipRename(uid, e.target.value); renderAll(true); }
+    if(e.target.dataset.reclaimRes){ const k=e.target.dataset.reclaimRes; actions.reclaimReserve(k, parseFloat(e.target.value)||0); renderAll(true); }
   });
   function protectEssentials(){
     // Strategic reserves: hold floors on the goods that kill (life-support,
@@ -14606,7 +15653,7 @@ function createUI(game, earthState, actions){
     if(b.edu) io.push(`<span class="io out">📚 +${b.edu} edu</span>`);
     if(b.health) io.push(`<span class="io out">🏥 +${b.health} health</span>`);
     if(b.infra) io.push(`<span class="io out">🚇 +${b.infra} infra</span>`);
-    if(b.env) io.push(`<span class="io out">🌿 +${b.env} env</span>`);
+    if(b.env) io.push(`<span class="io out" title="${["recycling_center","carbon_capture","reforestation"].includes(b.id)?"Remediation works only while operating: needs power + supplies + crew. Paused/starved/browned-out units clean proportionally less. Diminishing returns, no instant cures.":"Civic environment stat"}">🌿 +${b.env} env</span>`);
     // upgrade
     let upgHtml="";
     if (n>0){
@@ -14620,6 +15667,12 @@ function createUI(game, earthState, actions){
     }
     const bl=game.bottle[b.id];
     const blHtml=(bl&&bl.limiting&&!bl.paused&&n>0)?`<div class="bottleneck">⚠ short on ${(RESOURCE_MAP[bl.limiting]||{icon:"?",name:bl.limiting}).icon} ${(RESOURCE_MAP[bl.limiting]||{}).name||bl.limiting} (${Math.round((bl.eff||0)*100)}% output)</div>`:"";
+    let envHtml="";
+    try{
+      const act = (game.paused&&game.paused[b.id])?0:((bl&&bl.eff!=null)?bl.eff:1)*(n>0?1:0);
+      if (["recycling_center","carbon_capture","reforestation"].includes(b.id) && n>0)
+        envHtml=`<div class="muted" title="Operating remediation only">♻️ operating ${(act*n).toFixed(1)}/${n} — needs power + supplies</div>`;
+    }catch(_){}
     return `<div class="card ${locked?"locked":""}${n>0?" owned":""}${game.paused[b.id]?" paused":""}">
       <div class="card-h" data-expand><span class="c-ic">${b.icon}</span>
         <span class="c-tt"><b>${b.name}</b> <i>×${n}</i>${b.size?`<span class="size">${b.size}</span>`:""}${n>0?`<span class="mk">${(LEVELS[lvl-1]||{}).name||"Mk "+lvl}</span>`:""}<span class="status-dot ${stCls}">${stTx}</span>${game.priority[b.id]?'<span class="prio">★</span>':""}<small>${b.sector} · ${b.desc}</small></span>
@@ -14629,6 +15682,7 @@ function createUI(game, earthState, actions){
         <div class="cost-row">Cost: ${costHtml(cost)}${locked?` <span class="lock">🔒 requires ${(TDEF[b.requiresTech]||{}).name||b.requiresTech}</span>`:""}</div>
         ${n>0?`<div class="ctl-row">${upgHtml}<button class="btn sm ghost" data-pause="${b.id}">${game.paused[b.id]?"▶ Resume":"⏸ Pause"}</button><button class="btn sm ghost ${game.priority[b.id]?"active":""}" data-prio="${b.id}" title="Priority: consumes scarce inputs first">★ Priority</button></div>`:""}
         ${blHtml}
+        ${envHtml}
         ${b.flavor?`<div class="flavor">${b.flavor}</div>`:""}
       </div>
     </div>`;
@@ -14673,7 +15727,11 @@ function createUI(game, earthState, actions){
         const mk=(game.madeRate||{})[r.id]||0, uk=(game.usedRate||{})[r.id]||0, sd=(game.soldRate||{})[r.id]||0,
           tr=(game.transRate||{})[r.id]||0, ws=(game.wastedRate||{})[r.id]||0, net=(game.netRate&&game.netRate[r.id]!=null)?game.netRate[r.id]:(game.rates[r.id]||0);
         const v=game.resources[r.id]||0;
-        let cap=r.cap||1; try{ cap=earthStorageCapOf(game,r.id); }catch(err){}
+        let cap=r.cap||1; try{
+          if(r.id==="science") cap=scienceCapOf(game);
+          else if(r.id==="credits") cap=creditsCapOf(game);
+          else cap=earthStorageCapOf(game,r.id);
+        }catch(err){}
         return `<tr><td>${r.icon} ${r.name}</td><td class="pos">+${fmt(mk)}</td><td>−${fmt(uk)}</td><td class="${tr>=0?"pos":"neg"}">${Math.abs(tr)>0.0005?fmtRate(tr):"—"}</td><td>${sd>0.0005?fmt(sd):"—"}</td><td>${ws>0.0005?fmt(ws):"—"}</td><td class="${net>=0?"pos":"neg"}">${fmtRate(net)}</td><td>${fmt(v)}<div class="bar mini"><div class="fill ${(v/cap)*100>90?"warn":"good"}" style="width:${Math.min(100,(v/cap)*100)}%"></div></div></td></tr>`;
       }).join("")}
     </tbody></table></div>
@@ -14690,14 +15748,15 @@ function createUI(game, earthState, actions){
       const m=(game.econ&&game.econ.prices&&game.econ.prices[r.id])||1;
       const by=buyerOf(r.id);
       const inc=((game.soldRate||{})[r.id]||0)*econPrice(game,r.id);
+      let floorWhy=""; try{ const f=tradeFloorWhy(game,r.id,pol); floorWhy=`reserve ${fmt(f.floor)} = base ${fmt(pol.reserve||0)} + mfg ${fmt(f.mfg)} + ess ${fmt(f.ess)} + contracts ${fmt(f.ctr)} + mega ${fmt(f.mega)} + ark ${fmt(f.ark)} + route ${fmt(f.route)} (capped 90% storage)`; }catch(_){}
       return `<tr><td>${r.icon} ${r.name}<br><small class="muted">stock ${fmt(game.resources[r.id]||0)}${by?` · buyer: ${by.icon} ${by.name}`:""}</small></td>
         <td>${r.price} ₡ <small class="${m>=1.3?"neg":m<=0.8?"pos":""}">→ ${mp.toFixed(2)} ₡</small></td>
         <td><div class="slider-row"><input type="range" min="0" max="90" step="5" value="${pol.pct||0}" data-trade-pct="${r.id}"><b id="pctlab-${r.id}">${pol.pct||0}%</b></div></td>
-        <td><input type="number" min="0" step="10" value="${pol.reserve||0}" data-trade-res="${r.id}" class="res-in"></td>
+        <td><input type="number" min="0" step="10" value="${pol.reserve||0}" data-trade-res="${r.id}" class="res-in" title="${floorWhy}"></td>
         <td class="${inc>0?"pos":""}">${inc>0.005?("+"+fmt(inc)+" ₡"):"—"}</td></tr>`;
     }).join("")}
     </tbody></table></div>
-    <div class="muted">Sales execute only above the <b>protection floor</b> (reserve, or more if manufacturing, essentials, contracts, megaproject reservations or route reserves demand it). Percentages apply to <b>gross output</b>, so factories keep running while skimming profit. Sales clear at the <b>live market price</b> (→) — shortages pay premiums, gluts discount. Full price board in the <b>💹 Market</b> tab.</div>`;
+    <div class="muted">Sales execute only above the <b>protection floor</b> (reserve, or more if manufacturing, essentials, contracts, megaproject + <b>Ark</b> reservations or route reserves demand it). The floor never locks more than <b>90% of effective storage</b>, and paused/complete builds reserve nothing — hover a reserve box for the breakdown. Percentages apply to <b>gross output</b>, so factories keep running while skimming profit. Sales clear at the <b>live market price</b> (→) — shortages pay premiums, gluts discount. Full price board in the <b>💹 Market</b> tab. Overflow above caps is measured as <b>waste</b>, never silently erased; Net/s is measured from actual stocks.</div>`;
   }
 
   // ——— Living economy (v12: market overview, prices, corps, contracts, policies) ———
@@ -14725,6 +15784,7 @@ function createUI(game, earthState, actions){
     }catch(err){}
     let polUp=0;
     for (const pid of Object.keys((e&&e.policies)||{})){ const d=ECON_POLICY_MAP[pid]; if(d&&d.cost) polUp+=d.cost; }
+    try{ polUp+=envPolicyUpkeep(game); }catch(_){}
     let milUp=0, shipUp=0, megaUp=0;
     try{
       const fl=(g.sec&&g.sec.fleet)||{};
@@ -14843,17 +15903,103 @@ function createUI(game, earthState, actions){
   }
   function regionsHtml(){
     const g=game;
+    let regEnv=null;
+    try{ regEnv=(emissionReport(g)||{}).regionEnv||null; }catch(_){}
+    const envById={};
+    try{ for (const r of (regEnv||[])) envById[r.id]=r; }catch(_){}
     return `<div class="regions">${REGIONS.map(r=>{
       const dev=Math.round((g.regionDev&&g.regionDev[r.id])||r.dev);
       const share=(g.regionShare&&g.regionShare[r.id])||r.share;
       const pop=g.pop*share;
       const cost=regionInvestCost(dev);
       const afford=(g.resources.credits||0)>=cost;
-      return `<div class="region"><div class="region-h"><span class="r-ic">${r.icon}</span><span class="r-tx"><b>${r.name}</b><small>👥 ${fmt(pop)} · dev ${dev}</small></span><button class="btn sm ghost" data-invest="${r.id}" ${afford?"":"disabled"} title="Fund schools, clinics, transit and clean power in ${r.name}">+ dev ${fmt(cost)}₡</button></div>
+      const le=envById[r.id];
+      const air=le?` · <span title="Local air quality (INDEX 0–100, abstract smog load — not a quantity). Industrial hearts read hazier; forests cleaner. Global CO₂ is separate.">🌫️ ${le.label} ${le.local}</span>`:"";
+      return `<div class="region"><div class="region-h"><span class="r-ic">${r.icon}</span><span class="r-tx"><b>${r.name}</b><small>👥 ${fmt(pop)} · dev ${dev}${air}</small></span><button class="btn sm ghost" data-invest="${r.id}" ${afford?"":"disabled"} title="Fund schools, clinics, transit and clean power in ${r.name}">+ dev ${fmt(cost)}₡</button></div>
       <div class="bar mini"><div class="fill ${dev>=60?"good":dev>=40?"warn":"bad"}" style="width:${dev}%"></div></div>
       <div class="region-meta"><span title="Resource availability">⛏️ ${r.resources}</span><span title="Industrial strengths">🏭 ${r.strengths}</span><span title="Environment">🌿 ${r.environment}</span></div></div>`;
     }).join("")}</div>
-    <div class="muted">Invest in a region to raise its development (schools, clinics, transit, clean power). Higher development lifts taxes + happiness planet-wide. Regions grow at different rates — Africa + South Asia fastest — and drift toward your civic average.</div>`;
+    <div class="muted">Invest in a region to raise its development (schools, clinics, transit, clean power). Higher development lifts taxes + happiness planet-wide. Regions grow at different rates — Africa + South Asia fastest — and drift toward your civic average. Heavy global smog slows regional catch-up; clean air helps slightly. Air tags are local INDEX readings; CO₂ below is the separate global quantity.</div>`;
+  }
+  // ——— Phase 8.20: compact Environment & Sustainability (Civics subsection) ———
+  function envSustainHtml(){
+    const g=game;
+    let rep=null;
+    try{ rep=emissionReport(g); }catch(_){ rep=null; }
+    if (!rep) return `<div class="muted">Environmental telemetry unavailable.</div>`;
+    try{ ensureEnvState(g); }catch(_){}
+    const pol=g.pollution||0, carb=g.carbon||420, fore=g.forest||68, envQ=g.environment||70, clean=(g.cleanShare||0)*100;
+    const trend=(arr, inv)=>{
+      if (!arr || arr.length<2) return "→ steady";
+      const d=arr[arr.length-1]-arr[0];
+      if (Math.abs(d)<0.5) return "→ steady";
+      const up=d>0;
+      if (inv) return up?"↘ improving":"↗ worsening";
+      return up?"↗ rising":"↘ falling";
+    };
+    const hist=(g.env&&g.env.hist)||{};
+    const srcRows=[["⚡ Power",rep.byCat.power],["⛏️ Mining",rep.byCat.mine],["🏭 Industry",rep.byCat.industry],["🚚 Transport",rep.byCat.transport],["🗑️ Waste overflow",rep.byCat.waste],["🏠 Other",rep.byCat.other]]
+      .map(([n,v])=>({n, v:Math.max(0,v||0)}));
+    const tot=Math.max(1e-9, srcRows.reduce((a,r)=>a+r.v,0));
+    const srcHtml=srcRows.map(r=>{
+      const pct=Math.min(100, r.v/tot*100);
+      return `<div class="bar-row"><span>${r.n}</span><div class="bar"><div class="fill ${r.n.startsWith("⚡")||r.n.startsWith("🏭")?"warn":"good"}" style="width:${Math.max(2,pct)}%"></div></div><b>${r.v.toFixed(1)}/s · ${Math.round(pct)}%</b></div>`;
+    }).join("");
+    const predPol=rep.pollutT-pol, predC=rep.carbonFlux, predF=rep.forestT-fore;
+    const predTxt=`${Math.abs(predPol)<0.5?"Air steady":predPol>0?`Smog rising (+${predPol.toFixed(1)} INDEX pressure)`:`Air clearing (${predPol.toFixed(1)} INDEX relief)`} · ${predC>0.0001?`CO₂ climbing (+${(predC*60).toFixed(2)} ppm/min)` :predC<-0.0001?`CO₂ easing (${(predC*60).toFixed(2)} ppm/min)`:"CO₂ steady"} · ${Math.abs(predF)<0.2?"forests steady":predF>0?`forests regrowing (+${predF.toFixed(1)}% target gap)`:`forests thinning (${predF.toFixed(1)}% target gap)`}`;
+    const fxTxt=`Healthcare −${(rep.healthDrag||0).toFixed(1)} pts smog load (bounded) · industry ×${(rep.prodNet||1).toFixed(3)} · growth ×${(0.85+0.15*(envQ/70)).toFixed(3)} · regions ${((g.pollution||0)>35?"smog slows catch-up":"air supports catch-up")}`;
+    const polCards=ENV_POLICIES.map(p=>{
+      const on=envPolicyOn(g,p.id);
+      const locked=p.reqTech&&!(g.techs&&g.techs[p.reqTech]);
+      const tdef=locked?((()=>{try{return (TECHS.find(t=>t.id===p.reqTech)||{}).name||p.reqTech;}catch(_){return p.reqTech;}})()):null;
+      return `<div class="card ${on?"owned":""}"><div class="card-h"><span class="c-ic">${p.icon}</span>
+        <span class="c-tt"><b>${p.name}</b><i>${on?"ACTIVE":"off"}${p.cost?` · −${p.cost}/s`:" · free"}${locked?` · 🔒 ${tdef}`:""}</i><small>${p.desc}</small></span>
+        <span class="c-act"><button class="btn sm ${on?"active":""}" data-env-policy="${p.id}" ${locked?"disabled":""} title="${locked?"Requires "+tdef:"Toggle policy — optional, never mandatory"}">${on?"✓ On":"Off"}</button></span></div></div>`;
+    }).join("");
+    const idleNote=`Idle or ⏸ paused facilities emit nothing — only operating, powered, supplied plants count. Pausing a coal plant cuts its smog this tick.`;
+    return `<div class="stat-grid">
+      <div class="stat" title="INDEX 0–100 (abstract smog load, local air). Not a quantity of anything."><small>🌫️ Air quality INDEX</small><b>${pol.toFixed(0)}</b><i>target ${rep.pollutT.toFixed(0)} · ${trend(hist.pol,false)}</i></div>
+      <div class="stat" title="Global CO₂ in parts per million — a real quantity, slow-moving. Local smog and global carbon are different systems."><small>🌍 CO₂ quantity</small><b>${Math.round(carb)} ppm</b><i>${predC>=0?"+":""}${(predC*60).toFixed(2)}/min · ${trend(hist.carb,false)}</i></div>
+      <div class="stat" title="Share of land under forest — a quantity (%). Forests absorb carbon and lift the environment index."><small>🌲 Forest cover</small><b>${fore.toFixed(0)}%</b><i>target ${rep.forestT.toFixed(0)}% · ${trend(hist.fore,false)}</i></div>
+      <div class="stat" title="Share of ACTIVE generation from clean sources (solar, wind, hydro, geothermal, nuclear, fusion + station solar). Paused plants excluded."><small>⚡ Clean mix</small><b>${clean.toFixed(0)}%</b><i>fossil ${(rep.fossilP||0).toFixed(0)} GW · clean ${(rep.cleanP||0).toFixed(0)} GW</i></div>
+      <div class="stat" title="0–100 INDEX of overall environmental quality (abstract). Distinct from off-world habitability in Space → Worlds."><small>🌿 Environment INDEX</small><b>${Math.round(envQ)}%</b><i>target ${Math.round(rep.envT)}%</i></div>
+      <div class="stat" title="Operating remediation only: paused, starved or browned-out centers contribute proportionally less. Diminishing returns, no instant cures."><small>♻️ Remediation</small><b>${(rep.rem.units||0).toFixed(1)} units</b><i>−${(rep.rem.mit||0).toFixed(1)} INDEX · recycle ${(rep.rem.recycle||0).toFixed(1)} · capture ${(rep.rem.capture||0).toFixed(1)} · forest ${(rep.rem.refore||0).toFixed(1)}</i></div>
+    </div>
+    <h4>Emission sources — operating activity only (abstract units/s)</h4>${srcHtml}
+    <div class="muted">${idleNote} Fossil generation ${(rep.fossilP||0).toFixed(1)} GW of ${(rep.totalP||0).toFixed(1)} GW active. Waste overflow adds up to 4 units — full stockpiles smog the air.</div>
+    <h4>Predicted effects (bounded, no stacking)</h4><div class="ok-line">${predTxt}</div><div class="muted">${fxTxt} · happiness already prices air + nature; healthcare takes the extra smog load above.</div>
+    <h4>Regional air — same seven regions, no new map</h4><div class="muted">${rep.regionEnv.map(r=>`${r.icon} ${r.name}: <b>${r.label}</b> ${r.local}`).join(" · ")}</div>
+    <div class="muted">Off-world colonies keep their own gauges (🌡️ pressure · 🫧 oxygen · 🌱 habitability) in Space → Worlds — Earth smog never leaks onto airless worlds.</div>
+    <h4>🌿 Sustainability policies — optional, stackable, affordable early</h4><div class="muted">Trade a little credits/output for cleaner air. Costs show as program spend in Market → expenditure.</div><div class="cards">${polCards}</div>`;
+  }
+  // ——— Phase 8.21: circular recovery — automation, reserves, staged queue ———
+  function reclaimHtml(){
+    const g=game;
+    let sum=null, thr=1;
+    try{ sum=reclaimSummary(g); }catch(_){ sum=null; }
+    try{ thr=recyclingThrottle(g); }catch(_){ thr=1; }
+    if (!sum) return `<div class="muted">Recovery ledger unavailable.</div>`;
+    const recN=(g.buildings&&g.buildings.recycling_center)||0;
+    const colRec=(()=>{ try{ let n=0; for (const c of Object.values(g.colonies||{})){ if (c && c.ind) n+=(c.ind.c_reclaimer||0); } return n; }catch(_){ return 0; } })();
+    const stagedRows=Object.entries(sum.staged||{}).map(([k,v])=>{
+      const r=RESOURCE_MAP[k]||{icon:"?",name:k};
+      return `<span class="chip">📦 ${r.icon} ${fmt(v)} ${r.name} staged</span>`;
+    }).join("")||`<span class="muted">queue empty — overflow stages here only when storage is full (bounded ${sum.cap}).</span>`;
+    const resRows=["steel","aluminum","copper"].map(k=>{
+      const r=RESOURCE_MAP[k]||{icon:"?",name:k};
+      const have=g.resources[k]||0;
+      return `<label class="muted">${r.icon} ${r.name} reserve<br><input type="number" min="0" max="5000" step="10" value="${sum.reserves[k]||0}" data-reclaim-res="${k}" class="res-in" style="width:90px" title="Recycling automation holds back once stocks sit above this reserve"></label>`;
+    }).join("");
+    return `<div class="stat-grid">
+      <div class="stat" title="Recycling automation holds centers back once recovered stocks sit above reserves. No new resources, no parallel economy."><small>♻️ Automation</small><b>${sum.auto?"ON":"OFF"}</b><i>${recN} centers · ${colRec} colonial</i></div>
+      <div class="stat" title="Current automation tempo. 1× when stocks are lean, down to 0.2× when all three recovered stocks sit above reserve."><small>⏱️ Tempo</small><b>×${thr.toFixed(1)}</b><i>${thr<0.99?"holding — reserves full":"full reclamation"}</i></div>
+      <div class="stat" title="Bounded overflow queue. Retirement/salvage overflow stages here instead of vanishing, then drains when room frees."><small>📦 Staged queue</small><b>${fmt(sum.total)}/${sum.cap}</b><i>${sum.total>0?"draining when room frees":"empty"}</i></div>
+      <div class="stat" title="Existing recovery technology. Circular Economy + Colonial Automation stretch every retirement and salvage."><small>🧬 Recovery tech</small><b>×${(()=>{ try{ return recoveryTechMult(g).toFixed(2); }catch(_){ return "1.00"; } })()}</b><i>condition × tech</i></div>
+    </div>
+    <div class="row-between"><button class="btn sm ${sum.auto?"active":""}" data-reclaim-auto title="Toggle reserve-aware recycling automation">${sum.auto?"🤖 Auto ON":"🤖 Auto OFF"}</button><div class="muted">Reserves hold recycling back before it churns inputs into overflow. Deposits stay storage-aware; full-storage overflow stages (bounded) instead of vanishing.</div></div>
+    <div class="row-between">${resRows}</div>
+    <div class="chips">${stagedRows}</div>
+    <div class="muted">Earth Recycling Centers (♻️ Infrastructure, needs Circular Economy) reclaim <b>steel + aluminum + copper</b> from <b>steel parts + electronics + machinery</b> — worn parts, dead machines, yesterday's upgrades. Lossy by design, competes with maintenance demand, and only operating centers clean the air. Colonial Reclaimers do the same on dock stocks. Salvage hulls stretch Overwatch victories + asteroid/recon expeditions into extra mats. Retire hulls in 🚀 Shipyard for a previewed, below-cost recovery.</div>`;
   }
   function developmentsHtml(){
     const g=game, ev=g.events||{active:[],history:[]};
@@ -15555,6 +16701,8 @@ function createUI(game, earthState, actions){
       <div class="log-row"><span>🚚</span><span>Route slots = 2 + 2×hub + 1×terminal (max 24). Voyage = (34 + dist×46) × hull speed × propulsion discount (≥24s); hulls are busy for the round trip. Overhaul parts every 10th trip per route.</span></div>
       <div class="log-row"><span>💹</span><span>Trade sells % of <b>gross output</b> above the protection floor. Taxes scale with pop × development × happiness × employment × energy. Storage grows with Warehouses/Hubs/Ports (+500/+300/+200/+200 Earth) and fuel depots (+500/+300/+300 on fuels).</span></div>
       <div class="log-row"><span>🔗</span><span>Interdependence (all bounded, all explained where used): 😊 morale → industry 0.92–1.08 · 🎓 schooling → output 0.97–1.06, research 0.95–1.15 · finds → output ≤+8%, RP ≤+12%, fuel ≤−10%, repair ≤−25%, survey ≤+6, trade ≤+5% · readiness uses worst-factor availability (fuel/munitions/funding/crews/condition/local supply, 0.25–1) · shortages surface as Market demand +25% · escorted convoys 10% faster + skim-immune · megaprojects pay 0.6–1.0× by local readiness · construction/repair 0.6–1.2× by shop health.</span></div>
+      <div class="log-row"><span>🌿</span><span>Environment (activity-driven, bounded): only <b>operating</b> plants pollute — paused/idle/starved/browned-out units scale to zero. Smog is a 0–100 <b>INDEX</b> (local air), CO₂ is <b>ppm</b> (global quantity), forests are <b>% cover</b>, off-world habitability stays separate. Remediation (recycling/capture/reforestation/clean power) works only while powered + supplied, with diminishing returns and no instant cures. Smog &gt;25 drags healthcare 0–8 pts, trims industry ×0.97–1.02, slows regional catch-up; happiness already prices air + nature. Four optional Civics policies trade credits/output for cleaner air.</span></div>
+      <div class="log-row"><span>♻️</span><span>Retirement + recycling (bounded, below cost): retire preview = <b>~20% credits × (0.25+0.75·condition)</b> + <b>~35% original steel parts/aluminum/copper/hull plate/titanium/electronics × condition × recovery tech (1–1.25)</b>, total capped 70% of build value; modules return to stores; posted/flying hulls block. Recycling Center (steel parts+electronics+machinery → steel/aluminum/copper) throttles ×0.2–1 when reserves fill; overflow stages bounded (240) then drains.</span></div>
       <div class="log-row"><span>🔭</span><span>Expeditions seal their outcome at launch — refresh-proof. Slots = 2 + labs + deep-space nav + cyclers (max 7). Duplicates pay 40%.</span></div>
       <div class="log-row"><span>🌠</span><span>Frontier math: ${FRONTIER_FORMULAS.join(" ")}</span></div>
       <div class="log-row"><span>➕</span><span>Add content without touching UI: resource → <b>src/data_resources.js</b>, building → <b>src/data_buildings.js</b>, tech → <b>src/data_techs.js</b>, mission → <b>src/data_space.js</b>, world → <b>src/data_worlds.js</b>, chain → <b>src/data_industry.js</b>, expedition → <b>src/data_expeditions.js</b>, freighter → <b>src/data_logistics.js</b>, colonial facility → <b>src/data_colony_industry.js</b>, environment → <b>src/data_terraform.js</b>, corporation → <b>src/data_economy.js</b>, hull/module → <b>src/data_spacecraft.js</b>, megaproject → <b>src/data_megastructures.js</b>, daily op → <b>src/data_daily.js</b>, frontier → <b>src/data_frontier.js</b>.</span></div>
@@ -15595,7 +16743,7 @@ function createUI(game, earthState, actions){
       <div class="log-row"><span>1</span><span><b>Beneficiate before smelting.</b> Crushers (iron/copper) + coke ovens + refineries beat raw-ore mills. Starved factories glow amber in Industry → Bottlenecks — build whatever input is short.</span></div>
       <div class="log-row"><span>2</span><span><b>Pause & prioritize.</b> Starved of one input? ★-prioritize the key plant (it eats first) and ⏸ pause hungry side-plants. Upgrades (⬆ Mk II/III) multiply throughput without new land.</span></div>
       <div class="log-row"><span>3</span><span><b>Sell the surplus.</b> Industry → Trade: sell % of <i>gross output</i> above a protection floor (reserve + manufacturing demand + essentials + contracts + mega reservations + route reserves). Start Balanced 25%, keep food/water/steel/fuel reserves. 🛡️ Protect essentials in one click.</span></div>
-      <div class="log-row"><span>4</span><span><b>Clean up.</b> Fossil share drives pollution → hurts health + happiness. Solar/wind/hydro/geothermal/nuclear raise clean share; forests, recycling and capture heal the skies. Watch the globe's smog clear.</span></div>
+      <div class="log-row"><span>4</span><span><b>Clean up.</b> Only <b>operating</b> plants pollute — ⏸ pause a coal plant and its smog stops that tick. Smog (INDEX) drags health + happiness; CO₂ (ppm) drifts slowly; forests + operating recycling/capture heal gradually. See City → 🌿 Environment & Sustainability for sources, clean mix and optional policies.</span></div>
       <div class="log-row"><span>5</span><span><b>Regions + civic.</b> Schools → education, clinics → healthcare, transit → infrastructure. Invest grants in the lagging region; all of it flows back as taxes + happiness.</span></div>
     </div>
     <h3>🚀 To orbit — the uphill industrial stack</h3>
@@ -15791,6 +16939,7 @@ function createUI(game, earthState, actions){
           prefs.briefMilitary?row(1,"🛡️","Military",`${br.delta.wins}W / ${br.delta.breaches}B`,`${((game.sec&&game.sec.active)||[]).length} active · readiness ${(() => {try{return readinessOf(game);}catch(e){return 0;}})()}%`):"",
           prefs.briefMega?row(1,"🌌","Megaprojects",`+${br.delta.megaStages} stages`,`${(()=>{try{return megaSummary(game).stages+"/"+megaSummary(game).total;}catch(e){return "—";}})()} stages`):"",
           prefs.briefFrontier?row(1,"🌠","Frontier",`+${br.delta.frontierOutposts} outposts · +${br.delta.frontierProbes} probes`,`${(()=>{try{return frontierSummary(game).surveyed+"/10 surveyed · readiness "+frontierSummary(game).readiness+"%";}catch(e){return "—";}})()}`):"",
+          row(1,"🌿","Environment",`☁ ${(game.pollution||0).toFixed(0)} INDEX · ${Math.round(game.carbon||420)}ppm`,`${(br.delta.pollutionDelta||0)>=0?"+":""}${(br.delta.pollutionDelta||0).toFixed(1)} air · ${(br.delta.carbonDelta||0)>=0?"+":""}${(br.delta.carbonDelta||0).toFixed(1)}ppm · forests ${(br.delta.forestDelta||0)>=0?"+":""}${(br.delta.forestDelta||0).toFixed(1)}%`),
         ].join("");
         let insights="";
         try{
@@ -16012,7 +17161,37 @@ function createUI(game, earthState, actions){
         return `<div class="card ${owned.length?"owned":""}"><div class="card-h"><span class="c-ic">${def.icon}</span><span class="c-tt"><b>${def.name}</b>${def.prototype?' <i>★ PROTOTYPE</i>':""} <i>${gen.icon||""} ${gen.name||""} · ${cls.icon||""} ${cls.name||""}${heritage?' · 🏛️ heritage':""}</i><small>${hullStatsLine(def)}</small><small class="muted">${def.blurb}</small></span></div><div class="card-b">${shipSVG(def)}<div class="cost-row" style="margin-top:6px">${costChips(def)}</div><div class="cost-row muted">${cb.ok?"ready to commission":cb.reason}</div><div class="btn-row"><button class="btn sm" data-ship-build="${def.id}" ${cb.ok?"":"disabled"}>🚀 Commission</button>${owned.length?`<span class="chip">×${owned.length} active${def.prototype?" ★":""}</span>`:""}</div></div></div>`;
       }).join("")||'<div class="muted">No hulls in this filter.</div>'}</div>
       <h3>🛰️ Active hulls — maintenance, experience, logbooks (${(fl.hulls||[]).length})</h3>
-      <div class="muted">Condition wears with service — overhaul before it halves effectiveness. Hulls learn from expeditions, battles and flight ops (veteran 3★+). Prototypes never retire. ${(()=>{ try{ const d = discoveryBonuses(game); return d.repairDisc>0?`Recovered methods cut overhaul credits −${Math.round(d.repairDisc*100)}%.`:""; }catch(_){ return ""; } })()}</div>
+      <div class="muted">Condition wears with service — overhaul before it halves effectiveness. Hulls learn from expeditions, battles and flight ops (veteran 3★+). Prototypes never retire. Retirement is bounded + previewed: ~20% credits × condition plus selected original mats (steel parts, aluminum, copper, hull plate, titanium, electronics) × condition × recovery tech — total stays below build cost. Fitted modules return to stores. Posted/flying hulls stand down first. ${(()=>{ try{ const d = discoveryBonuses(game); return d.repairDisc>0?`Recovered methods cut overhaul credits −${Math.round(d.repairDisc*100)}%.`:""; }catch(_){ return ""; } })()}</div>
+      ${(()=>{
+        if(!shipRetireUid) return "";
+        const inst=(fl.hulls||[]).find(h=>h.uid===shipRetireUid);
+        if(!inst) { shipRetireUid=null; return ""; }
+        const def2=hullDefOf(inst)||HULL_MAP[inst.hullId]||{name:"Hull",icon:"🚀"};
+        let pv=null;
+        try{ pv=retirePreview(game, inst.uid); }catch(_){ pv=null; }
+        if(!pv || !pv.ok){
+          return `<div class="alert warn">🏛️ Cannot retire ${def2.icon} <b>${inst.name?`“${inst.name}” · `:""}${def2.name}</b> (${inst.reg||""}) — ${((pv&&pv.reason)||"blocked")}. <button class="btn sm ghost" data-ship-retire-cancel>Dismiss</button></div>`;
+        }
+        const matChips=Object.entries(pv.mats||{}).map(([k,v])=>{
+          const r=RESOURCE_MAP[k]||{icon:k,name:k};
+          const have=game.resources[k]||0;
+          let cap=null; try{ cap=earthStorageCapOf(game,k); }catch(_){ cap=null; }
+          if(!(cap>0)) cap=(RESOURCE_MAP[k]||{}).cap||1e9;
+          const room=Math.max(0,cap-have);
+          const st=Math.max(0,v-room);
+          return `<span class="chip" title="${r.name}: stock ${fmt(have)}/${fmt(cap)}${st>0?` — +${fmt(st)} stages (storage full, bounded)`:""}">${r.icon} +${fmt(v)} ${r.name}${st>0?" 📦":""}</span>`;
+        }).join("")||`<span class="muted">no mats in this hull's bill (exotic/credit-only build)</span>`;
+        const modChips=(pv.modules||[]).map(mid=>{
+          const m=MODULE_MAP[mid]||{icon:"🧰",name:mid};
+          return `<span class="chip">${m.icon} ${m.name} → stores</span>`;
+        }).join("")||`<span class="muted">no fitted modules</span>`;
+        return `<div class="alert warn">🏛️ <b>Retire ${def2.icon} ${inst.name?`“${inst.name}” · `:""}${def2.name}</b> (${inst.reg||""} · ${Math.round(pv.cond)}% condition) to the heritage hangar? Her record, medals and registry file permanently — this cannot be undone.
+          <div class="cost-row">💰 <b>+${fmt(pv.refund)}₡</b> <span class="muted">(~20% credits × condition)</span></div>
+          <div class="cost-row">🔧 ${matChips} <span class="muted">(~35% original × condition × tech ×${(pv.techF||1).toFixed(2)})</span></div>
+          <div class="cost-row">🧰 ${modChips} <span class="muted">(exactly once — nothing destroyed silently)</span></div>
+          <div class="muted">Total recoverable value ${(Math.round((pv.valueFrac||0)*100))}% of build cost (capped 70%). Storage-aware: full-stock overflow stages bounded instead of vanishing. Requires confirmation.</div>
+          <div class="btn-row"><button class="btn sm danger" data-ship-retire-confirm="${inst.uid}">🏛️ Confirm retirement</button><button class="btn sm ghost" data-ship-retire-cancel>Keep her flying</button></div></div>`;
+      })()}
       <div class="cards">${(fl.hulls||[]).length?(fl.hulls||[]).slice().sort((a,b)=>(b.level||1)-(a.level||1)).map(inst=>{
         const def=hullDefOf(inst)||HULL_MAP[inst.hullId]||{name:inst.hullId,icon:"🚀",stats:{}};
         const fm=fittedMods(inst);
@@ -16022,7 +17201,7 @@ function createUI(game, earthState, actions){
         const mods=Object.entries(inst.modules||{}).map(([sl,mid])=>`${(MODULE_MAP[mid]||{}).icon||"🧰"}`).join(" ")||"stock";
         const hist=(inst.history||[]).slice(0,3).map(h=>`<div class="log-row"><span>${fmtYear(h.t||2026)}</span><span>${h.msg}</span></div>`).join("");
         const medals=shipMedals(inst);
-        return `<div class="card owned"><div class="card-h"><span class="c-ic">${def.icon}</span><span class="c-tt"><b>${inst.name ? `“${inst.name}” · ` : ""}${def.name}</b> <i>${inst.reg||""} · Lv ${inst.level||1}${"★".repeat(Math.min(3,(inst.level||1)-1))} · ${inst.missions||0} ops · eff ${Math.round(eff*100)}%${def.prototype?" · ★ prototype":""}</i><small>modules: ${mods}</small></span><span class="c-act"><button class="btn sm" data-ship-sel="${inst.uid}">🧰 Outfit</button><button class="btn sm" data-ship-repair="${inst.uid}" ${rc?"":"disabled"}>🔧 Overhaul</button>${def.prototype?"":`<button class="btn sm danger" data-ship-retire="${inst.uid}">🏛️ Retire</button>`}</span></div><div class="card-b"><div class="bar-row"><span>🔧 Condition</span><div class="bar"><div class="fill ${cond>=70?"good":cond>=40?"warn":"bad"}" style="width:${cond}%"></div></div><b>${Math.round(cond)}%</b></div><div class="cost-row">${rc?`overhaul: ${Object.entries(rc).map(([k,v])=>`${(RESOURCE_MAP[k]||{icon:k}).icon} ${fmt(v)}`).join(" ")}`:"flight-ready ✓"}</div><div class="cost-row"><label class="muted">✏️ Name <input type="text" maxlength="24" value="${(inst.name||"").replace(/"/g,"&quot;")}" placeholder="e.g. Dawn Chaser" data-ship-name="${inst.uid}" class="res-in" style="width:130px" title="Christen this hull — letters, numbers, spaces, ' - . only"></label> <span class="muted">registry ${inst.reg||"—"} · permanent</span></div><div class="cost-row muted">${hullStatsLine(def,fm)}</div>${medals.length?`<div class="cost-row">${medals.map(m=>`<span class="chip" title="Service distinction — earned, never bought">${m.icon} ${m.label}</span>`).join("")}</div>`:""}<div class="log">${hist||'<div class="muted">Fresh hull — write her story.</div>'}</div></div></div>`;
+        return `<div class="card owned"><div class="card-h"><span class="c-ic">${def.icon}</span><span class="c-tt"><b>${inst.name ? `“${inst.name}” · ` : ""}${def.name}</b> <i>${inst.reg||""} · Lv ${inst.level||1}${"★".repeat(Math.min(3,(inst.level||1)-1))} · ${inst.missions||0} ops · eff ${Math.round(eff*100)}%${def.prototype?" · ★ prototype":""}</i><small>modules: ${mods}</small></span><span class="c-act"><button class="btn sm" data-ship-sel="${inst.uid}">🧰 Outfit</button><button class="btn sm" data-ship-repair="${inst.uid}" ${rc?"":"disabled"}>🔧 Overhaul</button>${def.prototype?"":`<button class="btn sm danger" data-ship-retire="${inst.uid}">🏛️ Retire</button>`}</span></div><div class="card-b"><div class="bar-row"><span>🔧 Condition</span><div class="bar"><div class="fill ${cond>=70?"good":cond>=40?"warn":"bad"}" style="width:${cond}%"></div></div><b>${Math.round(cond)}%</b></div><div class="cost-row">${rc?`overhaul: ${Object.entries(rc).map(([k,v])=>`${(RESOURCE_MAP[k]||{icon:k}).icon} ${fmt(v)}`).join(" ")}`:"flight-ready ✓"}</div><div class="cost-row"><label class="muted">✏️ Name <input type="text" maxlength="24" value="${(inst.name||"").replace(/"/g,"&quot;")}" placeholder="e.g. Dawn Chaser" data-ship-name="${inst.uid}" class="res-in" style="width:130px" title="Christen this hull — letters, numbers, spaces, ' - . only"></label> <span class="muted">registry ${inst.reg||"—"} · permanent</span></div><div class="cost-row muted">${hullStatsLine(def,fm)}</div>${(()=>{ try{ const pv0=retirePreview(game, inst.uid); if(pv0&&pv0.ok){ const mc=Object.entries(pv0.mats||{}).map(([k,v])=>`${(RESOURCE_MAP[k]||{icon:k}).icon}+${fmt(v)}`).join(" "); return `<div class="cost-row muted">♻️ retires for +${fmt(pv0.refund)}₡${mc?" · "+mc:""} · modules return</div>`; } }catch(_){} return ""; })()}${medals.length?`<div class="cost-row">${medals.map(m=>`<span class="chip" title="Service distinction — earned, never bought">${m.icon} ${m.label}</span>`).join("")}</div>`:""}<div class="log">${hist||'<div class="muted">Fresh hull — write her story.</div>'}</div></div></div>`;
       }).join(""):`<div class="muted">No hulls yet — commission your first heritage rocket above. Atlas and Soyuz frames are cheap, proven, and always collectible.</div>`}</div>`;
       const selInst=(shipSel&&hullByUid(game,shipSel))||(fl.hulls||[])[0]||null;
       const fitHtml=(()=>{
@@ -16286,9 +17465,9 @@ function createUI(game, earthState, actions){
       // archive
       const arch=(ex.history||[]).slice(0,24).map(h=>{
         const dd=destOf(h.destId)||{name:h.destId,icon:"❓"}, at=EXPED_TYPE_MAP[h.typeId]||{name:h.typeId,icon:"🔭"};
-        if(!h.discoveryId) return `<div class="log-row"><span>${fmtYear(h.year)}</span><span>${at.icon} ${at.name} → ${dd.icon} ${dd.name}: careful nulls. (+${fmt(h.science||0)} RP)</span></div>`;
+        if(!h.discoveryId) return `<div class="log-row"><span>${fmtYear(h.year)}</span><span>${at.icon} ${at.name} → ${dd.icon} ${dd.name}: careful nulls. (+${fmt(h.science||0)} RP)${h.recovered&&Object.keys(h.recovered).length?` · ♻️ ${Object.entries(h.recovered).map(([k,v])=>`+${fmt(v)}${(RESOURCE_MAP[k]||{icon:k}).icon}`).join(" ")}`:""}</span></div>`;
         const dd2=DISCOVERY_MAP[h.discoveryId]||{name:h.title,icon:"🌟"}, r=RARITY[h.band]||RARITY.common;
-        return `<div class="log-row"><span>${fmtYear(h.year)}</span><span><b style="color:${r.color}">${dd2.icon} ${h.title}</b> <small>(${h.band}${h.first?" · NEW":" · dup"})</small> — ${at.name} → ${dd.icon} ${dd.name} (+${fmt(h.science||0)} RP, +${fmt(h.credits||0)} ₡)</span></div>`;
+        return `<div class="log-row"><span>${fmtYear(h.year)}</span><span><b style="color:${r.color}">${dd2.icon} ${h.title}</b> <small>(${h.band}${h.first?" · NEW":" · dup"})</small> — ${at.name} → ${dd.icon} ${dd.name} (+${fmt(h.science||0)} RP, +${fmt(h.credits||0)} ₡)${h.recovered&&Object.keys(h.recovered).length?` · ♻️ ${Object.entries(h.recovered).map(([k,v])=>`+${fmt(v)}${(RESOURCE_MAP[k]||{icon:k}).icon}`).join(" ")}`:""}</span></div>`;
       }).join("")||`<div class="muted">No flights logged yet.</div>`;
       // codex
       const destEntries=dests.filter(d=>ex.codex["dest:"+d.id]);
@@ -16345,7 +17524,7 @@ function createUI(game, earthState, actions){
         <h2>${d.name}</h2>
         <div class="reveal-meta">${(EXPED_TYPE_MAP[h.typeId]||{}).icon||""} ${(EXPED_TYPE_MAP[h.typeId]||{}).name||""} → ${(destOf(h.destId)||{}).icon||""} ${(destOf(h.destId)||{}).name||""} · Y${Math.floor(h.year||2026)}</div>
         <p>${d.desc}</p>
-        <div class="reveal-rewards"><span>🔬 +${fmt(h.science||0)} RP</span><span>◈ +${fmt(h.credits||0)} ₡</span></div>
+        <div class="reveal-rewards"><span>🔬 +${fmt(h.science||0)} RP</span><span>◈ +${fmt(h.credits||0)} ₡</span>${h.recovered&&Object.keys(h.recovered).length?`<span>♻️ ${Object.entries(h.recovered).map(([k,v])=>`+${fmt(v)} ${(RESOURCE_MAP[k]||{icon:k}).icon}`).join(" ")}</span>`:""}</div>
         <div class="btn-row"><button class="btn" data-exp-ack="${h.key}">${h.first?"🏆 Shelve in collection":"File the analysis"}</button></div>
       </div>`;
     }
@@ -16381,7 +17560,7 @@ function createUI(game, earthState, actions){
         <h2>${en.band==="breach"?"Damage control holds":"Contact neutralized"}</h2>
         <div class="reveal-meta">Overwatch screen ${Math.round(en.defense||0)} vs threat ${en.power} (×${en.ratio}) · Y${Math.floor(en.year||2026)}</div>
         <p>${en.text||""}</p>
-        <div class="reveal-rewards"><span>🔧 ${dmg}</span><span>📦 ${en.salvage?`+${fmt(en.salvage)} salvage`:"no salvage"}</span>${en.cache?`<span>💎 ${en.cache}</span>`:""}</div>
+        <div class="reveal-rewards"><span>🔧 ${dmg}</span><span>📦 ${en.salvage?`+${fmt(en.salvage)} salvage`:"no salvage"}</span>${en.recovered&&Object.keys(en.recovered).length?`<span>♻️ ${Object.entries(en.recovered).map(([k,v])=>`+${fmt(v)} ${(RESOURCE_MAP[k]||{icon:k}).icon}`).join(" ")}</span>`:""}${en.cache?`<span>💎 ${en.cache}</span>`:""}</div>
         <div class="btn-row"><button class="btn" data-sec-ack="${en.key}">File the after-action report</button></div>
       </div>`;
     }
@@ -16610,7 +17789,7 @@ function createUI(game, earthState, actions){
       }).join("");
       const arch=(e.reports||[]).slice(0,12).map(en=>{
         const t=THREAT2(en.threatId)||{name:en.threatId,icon:"🛡️"};
-        return `<div class="log-row"><span>Y${Math.floor(en.year||2026)}</span><span><b class="band ${en.band}">${(en.band||"").toUpperCase()}</b> ${t.icon} ${t.name} — screen ${Math.round(en.defense||0)} vs ${en.power}${en.salvage?` · +${fmt(en.salvage)} salvage`:""}${en.cache?` · 💎 ${en.cache}`:""}${en.unseen?` <button class="btn sm ghost" data-sec-ack="${en.key}">ack</button>`:""}</span></div>`;
+        return `<div class="log-row"><span>Y${Math.floor(en.year||2026)}</span><span><b class="band ${en.band}">${(en.band||"").toUpperCase()}</b> ${t.icon} ${t.name} — screen ${Math.round(en.defense||0)} vs ${en.power}${en.salvage?` · +${fmt(en.salvage)} salvage`:""}${en.recovered&&Object.keys(en.recovered).length?` · ♻️ ${Object.entries(en.recovered).map(([k,v])=>`+${fmt(v)}${(RESOURCE_MAP[k]||{icon:k}).icon}`).join(" ")}`:""}${en.cache?` · 💎 ${en.cache}`:""}${en.unseen?` <button class="btn sm ghost" data-sec-ack="${en.key}">ack</button>`:""}</span></div>`;
       }).join("")||`<div class="muted">No contacts resolved yet. Build Sky-Watch Arrays and hulls before the sky tests you.</div>`;
       const threatCodex=THREATS.map(t=>{
         const locked=t.minTech&&!game.techs[t.minTech];
@@ -16875,7 +18054,7 @@ function createUI(game, earthState, actions){
       p.innerHTML=`<div class="pane"><h2>🏭 Factory — flow of everything <small class="muted">stock · chains · bottlenecks · stats · trade</small></h2>
       ${(()=>{ try{
         const r = industryReport(game); const c = constructionEff(game);
-        return `<div class="muted">🏭 Industry ×${r.prod.toFixed(3)} (morale ×${r.morale.mult.toFixed(3)} · schooling ×${r.eduProd.mult.toFixed(3)} · finds ×${r.disc.prod.toFixed(3)} · shops ×${r.maintF.toFixed(2)}) · 🔬 science ×${r.sci.toFixed(3)} · 🏗️ construction/repair ×${c.mult.toFixed(2)}. Bounded, no compounding.${r.disc.notes.length?` Finds: ${r.disc.notes.slice(0,3).join("; ")}`:""}</div>`;
+        return `<div class="muted">🏭 Industry ×${r.prod.toFixed(3)} (morale ×${r.morale.mult.toFixed(3)} · schooling ×${r.eduProd.mult.toFixed(3)} · finds ×${r.disc.prod.toFixed(3)} · shops ×${r.maintF.toFixed(2)} · 🌿 air ×${(r.env||1).toFixed(3)}${(r.envPol||1)<0.999?` · policies ×${(r.envPol||1).toFixed(3)}`:""}) · 🔬 science ×${r.sci.toFixed(3)} · 🏗️ construction/repair ×${c.mult.toFixed(2)}. Bounded, no compounding.${r.disc.notes.length?` Finds: ${r.disc.notes.slice(0,3).join("; ")}`:""}</div>`;
       }catch(_){ return ""; } })()}
       <h3>📦 Stockpiles <small class="muted">live levels + net flow</small></h3>${stockpileHtml()}
       <h3>⛓ Production chains — early ores feed spacecraft</h3>${chainHtml()}
@@ -16909,7 +18088,9 @@ function createUI(game, earthState, actions){
       <div class="bar-row"><span>💼 Working ${working}%</span><div class="bar"><div class="fill good" style="width:${working}%"></div></div><b>${fmt(g.pop*(1-(g.demYouth||0.245)-(g.demSenior||0.12)))}</b></div>
       <div class="bar-row"><span>🧓 Senior ${senior}%</span><div class="bar"><div class="fill warn" style="width:${senior*2.5}%"></div></div><b>${fmt(g.pop*(g.demSenior||0.12))}</b></div>
       <h3>Happiness recipe</h3><div class="muted">🍞 food ${(g.foodSat*100)|0}% · 💧 water ${(g.waterSat*100)|0}% · 🏠 housing ${Math.min(100,Math.round(g.housingCap/g.pop*100))}% · 💼 jobs ${Math.round((g.employment||0)*100)}% · ⚡ grid ${Math.round((g.energySat||1)*100)}% · 📚 edu ${Math.round(g.education||50)}% · 🏥 health ${Math.round(g.healthcare||50)}% · 🌿 env ${Math.round(g.environment||70)}% · 🌟 QoL ${Math.round(g.qol)}</div>
-      <h3>🏙️ Civilian infrastructure, health & education</h3><div class="muted">Invest here to lift the stats above: schools → education, clinics/hospitals → healthcare, transit/rail/logistics/eco-districts → infrastructure + housing + happiness, recycling/reforestation/capture → environment.</div>
+      <h3>🌿 Environment & Sustainability — living within the budget</h3>${envSustainHtml()}
+      <h3>♻️ Circular recovery — reserves, automation, staged queue</h3>${reclaimHtml()}
+      <h3>🏙️ Civilian infrastructure, health & education</h3><div class="muted">Invest here to lift the stats above: schools → education, clinics/hospitals → healthcare, transit/rail/logistics/eco-districts → infrastructure + housing + happiness, recycling/reforestation/capture → environment. Smog above 25 drags healthcare (bounded, shown in the panel above); clean air + forests heal it.</div>
       <h3>Society buildings</h3><div class="cards">${BUILDINGS.filter(b=>["Society"].includes(b.sector)).map(buildingCard).join("")}</div>
       <h3>🚇 Infrastructure & urban development</h3><div class="cards">${BUILDINGS.filter(b=>b.sector==="Infrastructure").map(buildingCard).join("")}</div>
       <h3>🎓 Science & universities</h3><div class="cards">${BUILDINGS.filter(b=>["Science"].includes(b.sector)).map(buildingCard).join("")}</div>
@@ -17256,6 +18437,7 @@ function showOfflineModal(game, info, modalFn){
 
 const JS_FILES = [
   "src/data_resources.js",
+  "src/accounting.js",
   "src/data_buildings.js",
   "src/data_techs.js",
   "src/data_content.js",
@@ -17284,7 +18466,9 @@ const JS_FILES = [
   "src/terraform.js",
   "src/data_economy.js",
   "src/economy.js",
+  "src/environment.js",
   "src/shipyard.js",
+  "src/recovery.js",
   "src/data_spacecraft.js",
   "src/spacecraft.js",
   "src/data_megastructures.js",
@@ -17431,6 +18615,8 @@ async function downloadOfflineCopy(onStatus){
 
 
 
+
+
 window.__OBJ = OBJECTIVES;
 window.__MISSIONS = MISSIONS;
 
@@ -17468,9 +18654,9 @@ const actions = {
     for(const [k,v] of Object.entries(m.cost||{})) if((game.resources[k]||0)<v){ ui.toast("Insufficient resources","warn"); return; }
     for(const [k,v] of Object.entries(m.cost||{})) game.resources[k]-=v;
     game.launches=(game.launches||0)+1;
-    if(id==="comsat"){ game.sats=(game.sats||0)+1; game.resources.science=Math.min(5000,game.resources.science+0); toast2(`📡 Constellation deployed (${game.sats} sats): +0.4 RP/s, +0.8 ₡/s`); }
-    else if(id==="sounding"){ game.resources.science=Math.min(5000,(game.resources.science||0)+40); toast2("🎈 Sounding rocket: +40 RP"); }
-    else if(id==="crew_capsule"){ game.resources.science=Math.min(5000,(game.resources.science||0)+300); game.happiness=Math.min(98,game.happiness+3); toast2("🧑‍🚀 Crew to orbit! The planet celebrates (+3 😊, +300 RP)","good"); }
+    if(id==="comsat"){ game.sats=(game.sats||0)+1; toast2(`📡 Constellation deployed (${game.sats} sats): +0.4 RP/s, +0.8 ₡/s (via shared orbital tick)`); }
+    else if(id==="sounding"){ depositResource(game,"science",40,{cap:scienceCapOf(game)}); toast2("🎈 Sounding rocket: +40 RP"); }
+    else if(id==="crew_capsule"){ depositResource(game,"science",300,{cap:scienceCapOf(game)}); game.happiness=Math.min(98,game.happiness+3); toast2("🧑‍🚀 Crew to orbit! The planet celebrates (+3 😊, +300 RP)","good"); }
     game.log.unshift({t:game.year, msg:`🚀 Mission flown: ${m.name}`});
     save(game);
   },
@@ -17749,6 +18935,12 @@ const actions = {
     else { ui.toast(r.on?"🏛️ Policy enacted":"🏛️ Policy repealed",""); save(game); }
     return r;
   },
+  envPolicyToggle(pid){
+    const r=toggleEnvPolicy(game, pid);
+    if(!r.ok) ui.toast(r.need?`Requires ${(TECHS.find(t=>t.id===r.need)||{}).name||r.need} first`:(r.reason||"Cannot set policy"),"warn");
+    else { ui.toast(r.on?"🌿 Sustainability policy enacted":"🌿 Policy repealed",""); save(game); }
+    return r;
+  },
   shipBuild(hullId){
     const r=buildHull(game, hullId);
     if(!r.ok) ui.toast(r.reason||"Cannot commission hull","warn");
@@ -17782,7 +18974,28 @@ const actions = {
   shipRetire(uid){
     const r=retireHull(game, uid);
     if(!r.ok) ui.toast(r.reason||"Cannot retire hull","warn");
-    else { ui.toast(`🚀 Hull retired to heritage hangar`,""); save(game); }
+    else {
+      const bits=[];
+      if(r.refund) bits.push(`+${r.refund}₡`);
+      for(const [k,v] of Object.entries(r.mats||{})) bits.push(`+${v} ${k}`);
+      if((r.modules||[]).length) bits.push(`${r.modules.length} module${r.modules.length>1?"s":""} to stores`);
+      if(r.staged && Object.keys(r.staged).length) bits.push(`staged (storage full)`);
+      ui.toast(`🚀 Hull retired to heritage hangar${bits.length?" ("+bits.join(" · ")+")":""}`,"");
+      save(game);
+    }
+    return r;
+  },
+  reclaimAuto(){
+    try{ ensureReclaim(game); }catch(_){}
+    const on=!((game.reclaim&&game.reclaim.auto)!==false);
+    setReclaimAuto(game, on);
+    ui.toast(on?"🤖 Recycling automation ON — reserves hold back reclamation":"🤖 Recycling automation OFF — centers run full", on?"good":"");
+    save(game);
+    return on;
+  },
+  reclaimReserve(resId, v){
+    const r=setReclaimReserve(game, resId, v);
+    save(game);
     return r;
   },
   shipRename(uid, name){
@@ -17881,11 +19094,9 @@ window.__terraOffline = { build: buildOfflineHtml };
 window.__terraIVs.push(setInterval(()=>{ // 100ms simulation heartbeat
   if (myGen!==window.__terraGen) return;
   const sp = (game.settings && game.settings.speed != null) ? game.settings.speed : 1;
-  if(sp>0){ tick(game, 0.1*sp);
-    // comsat trickle
-    const n=game.sats||0;
-    if(n>0){ game.resources.science=Math.min(5000,(game.resources.science||0)+0.4*n*0.1*sp); game.resources.credits=Math.min(50000,(game.resources.credits||0)+0.8*n*0.1*sp); }
-  }
+  if(sp>0){ tick(game, 0.1*sp); }
+  // NOTE (8.19): satellite passive income lives in engine.tick (shared online+offline tick).
+  // The old heartbeat duplicate (+0.4 RP/s, +0.8 credits/s here) was removed to avoid double payouts.
 },100));
 
 window.__terraIVs.push(setInterval(()=>{ if(myGen===window.__terraGen) ui.renderAll(false); }, 500));

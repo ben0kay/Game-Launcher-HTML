@@ -217,7 +217,7 @@
   }
 </style>
 
-<canvas id="gameCanvas" width="1526" height="677" style="width: 1526px; height: 677px;"></canvas>
+<canvas id="gameCanvas" width="1531" height="963" style="width: 1531px; height: 963px;"></canvas>
 
 <div id="hud" hidden="">
   <div id="topLeft">
@@ -286,14 +286,14 @@
     <div class="lore">The frontier is burning. Rust Rebel warbands raid Corp convoys, cold Simulant intelligences calculate their silent wars, the living Swarm devours the rim, and the ancient Automated still patrol dead empires. You fly independent — mine the rocks, loot the wrecks, pick your fights, and build your ship into a legend.</div>
     <h3 style="margin:10px 0 0;font-size:14px;letter-spacing:2px;color:#6ff7e6">— PILOTS &amp; UNIVERSES —</h3>
     <div id="profilePane">
-      <div id="profileList"><div class="shopRow"><div><b>Pilot</b> <span class="dim">universe #71859364 · 1m played</span></div><span><button class="buyBtn" data-cont="pmxb4wh6db10q">Continue</button> <button class="buyBtn" data-del="pmxb4wh6db10q">✕</button></span></div><div class="shopRow"><div><b>Verify</b> <span class="dim">universe #12345 · 10m played</span></div><span><button class="buyBtn" data-cont="pmxbd7geual05">Continue</button> <button class="buyBtn" data-del="pmxbd7geual05">✕</button></span></div></div>
+      <div id="profileList"><div class="dim">No pilots yet — create one below.</div></div>
       <button class="ghostBtn" id="newPilotBtn">+ New pilot</button>
     </div>
-    <div id="newPane" hidden="">
+    <div id="newPane">
       <div class="shopRow"><div><b>Name</b></div><input id="pilotName" value="Pilot" maxlength="16" style="background:#0a1420;color:#dceaff;border:1px solid #39d5c0;border-radius:6px;padding:6px 10px;"></div>
       <div class="shopRow"><div><b>Universe seed</b> <span class="dim">blank = random · share seeds to share galaxies</span></div><input id="universeSeed" placeholder="random" style="background:#0a1420;color:#dceaff;border:1px solid #39d5c0;border-radius:6px;padding:6px 10px;width:130px;"></div>
       <button class="bigBtn" id="launchBtn">▶ LAUNCH</button>
-      <button class="ghostBtn" id="continueBtn">Continue</button>
+      <button class="ghostBtn" id="continueBtn" hidden="">Continue</button>
       <button class="ghostBtn" id="backBtn">Back</button>
     </div>
     <h3 style="margin:10px 0 0;font-size:14px;letter-spacing:2px;color:#6ff7e6">— STARTING CHASSIS —</h3>
@@ -321,6 +321,8 @@
     <div class="slots" style="margin-top:8px">
       <button class="slotBtn sel" id="tabOutfit">Outfit</button>
       <button class="slotBtn" id="tabShip">Ship</button>
+      <button class="slotBtn" id="tabRefinery">Refinery</button>
+      <button class="slotBtn" id="tabFabricator">Fabricator</button>
       <button class="slotBtn" id="tabPilot">Pilot</button>
     </div>
     <div id="paneOutfit">
@@ -332,7 +334,7 @@
     <div class="dockBtns">
         <button id="repairBtn">🔧 Repair hull</button>
         <button id="refuelBtn">⛽ Refuel</button>
-        <button id="sellBtn">💰 Sell all cargo</button>
+        <button id="sellBtn">💰 Sell all raw</button>
       </div>
     </div>
     <div id="paneShip" hidden="">
@@ -340,6 +342,16 @@
       <div id="chassisShop"></div>
       <h3 class="dockH">EQUIPMENT</h3>
       <div id="equipShop"></div>
+    </div>
+    <div id="paneRefinery" hidden="">
+      <h3 class="dockH">REFINERY — raw minerals into refined stock (immediate)</h3>
+      <div class="dim" style="margin-bottom:6px">Engineering 3+: 15% chance of +1 bonus yield per refinery craft.</div>
+      <div id="refineryList"></div>
+    </div>
+    <div id="paneFabricator" hidden="">
+      <h3 class="dockH">FABRICATOR — refined stock into components &amp; gear (immediate)</h3>
+      <div class="dim" style="margin-bottom:6px">Crafting grants Engineering XP. Advanced recipes need Engineering levels / reputation / blueprints.</div>
+      <div id="fabricatorList"></div>
     </div>
     <div id="panePilot" hidden="">
       <h3 class="dockH">SPECIALIZATIONS</h3>
@@ -431,6 +443,7 @@
       <tr><td><kbd>J</kbd></td><td>Journey log — sector briefing, storyline, travelled sectors</td></tr>
       <tr><td>Edge</td><td>Fly past the glowing sector boundary to JUMP forward (costs 15 fuel, map reloads)</td></tr>
       <tr><td>⛽</td><td>Thrust burns fuel — refuel docked, loot fuel cells, refine Carbon (Refinery module is 5x faster)</td></tr>
+      <tr><td>🛠</td><td>Dock Refinery/Fabricator tabs: refine minerals into plates/sheets/circuitry, fabricate parts, repair kits (usable from Cargo with I) and rockets — crafting grants Engineering XP</td></tr>
       <tr><td><kbd>G</kbd> / 🌌</td><td>Galaxy map — discovered sectors, waypoint</td></tr>
       <tr><td><kbd>H</kbd> / <kbd>Esc</kbd></td><td>This panel</td></tr>
       <tr><td><kbd>M</kbd></td><td>Mute</td></tr>
@@ -845,7 +858,132 @@ const POI = {
   elite_lair:{ elite:true, loot:{credits:[500,1500], minerals:10, salvage:8}, flavor:["Scratch marks on the rocks. Big ones. Fresh ones.","Every transponder for a light-year says: don't."] },
 };
 
-window.CFG = { FACTIONS, RELATIONS, isHostile, CHASSIS, WEAPONS, SHIPS, TIERS, AI_PERSONA, LOADOUTS, ATTACKS, TITAN_PHASES, ELITES, EQUIP, BLUEPRINTS, SPECS, specBonus, REP_START, RARITY, POI, MINERALS, mineralForTerritory, UPGRADES };
+// ---- crafting economy (Phase 1): shared item + recipe catalogues ----
+// Categories: raw (CFG.MINERALS, kept as-is), refined, component, product.
+// Stable IDs — never rename; saves store counts by ID.
+const ITEMS = {
+  metal_plate:      { name:"Metal Plate",      cat:"refined",   price:22,  desc:"Pressed Ferrite plating. Fabricator feedstock." },
+  composite_sheet:  { name:"Composite Sheet",  cat:"refined",   price:32,  desc:"Layered Carbon composite. Light and tough." },
+  circuitry:        { name:"Circuitry",        cat:"refined",   price:48,  desc:"Etched Silica logic boards for ship systems." },
+  reinforced_alloy: { name:"Reinforced Alloy", cat:"refined",   price:60,  desc:"Hardened Titanium for load-bearing frames." },
+  energy_crystal:   { name:"Energy Crystal",   cat:"refined",   price:135, desc:"Charged Aetherium lattice. Hums faintly." },
+  mechanical_parts: { name:"Mechanical Parts", cat:"component", price:95,  desc:"Gears, joints and actuators." },
+  power_regulator:  { name:"Power Regulator",  cat:"component", price:145, desc:"Routes reactor output without melting." },
+  shield_component: { name:"Shield Component", cat:"component", price:260, desc:"Emitter lattice for shield systems." },
+  engine_assembly:  { name:"Engine Assembly",  cat:"component", price:340, desc:"Thruster block. Heart of a drive overhaul." },
+  bio_mesh:         { name:"Bio-Mesh",         cat:"component", price:110, desc:"Grown Biomass weave. Swarm-derived, docile." },
+  platinum_core:    { name:"Platinum Core",    cat:"component", price:420, desc:"Dense Platinum power core. Advanced." },
+  voidglass_lens:   { name:"Voidglass Lens",   cat:"component", price:460, desc:"Impossible optics ground from Voidglass." },
+  repair_kit:       { name:"Repair Kit",       cat:"product",   price:90,  usable:true, desc:"Field patch kit. Use from Cargo: restores 120 hull (+10/Eng lvl)." },
+};
+const ITEM_CAT_LABEL = { raw:"Raw", refined:"Refined", component:"Components", product:"Finished" };
+// Recipe catalogue — data-driven. No hardcoded handlers elsewhere.
+// inputs: [{kind:"mineral"|"item"|"salvage", id?, qty}]  (salvage uses id:"salvage")
+// output: {kind:"item"|"rockets"|"equip"|"weapon", id?, qty}
+// unlock: {blueprint?, eng?, rep?:{faction, amount}}
+// station: "refinery" | "fabricator"
+const RECIPES = [
+  // — Refinery: raw -> refined (immediate, no timers) —
+  { id:"refine_metal_plate", station:"refinery", output:{kind:"item", id:"metal_plate", qty:1},
+    inputs:[{kind:"mineral", id:"ferrite", qty:3}], xp:2,
+    desc:"Press 3 Ferrite into a Metal Plate." },
+  { id:"refine_composite_sheet", station:"refinery", output:{kind:"item", id:"composite_sheet", qty:1},
+    inputs:[{kind:"mineral", id:"carbon", qty:3}], xp:2,
+    desc:"Layer 3 Carbon into a Composite Sheet." },
+  { id:"refine_circuitry", station:"refinery", output:{kind:"item", id:"circuitry", qty:1},
+    inputs:[{kind:"mineral", id:"silica", qty:3}], xp:2,
+    desc:"Etch 3 Silica into Circuitry." },
+  { id:"refine_reinforced_alloy", station:"refinery", output:{kind:"item", id:"reinforced_alloy", qty:1},
+    inputs:[{kind:"mineral", id:"titanium", qty:2}], xp:3,
+    desc:"Forge 2 Titanium into Reinforced Alloy." },
+  { id:"refine_energy_crystal", station:"refinery", output:{kind:"item", id:"energy_crystal", qty:1},
+    inputs:[{kind:"mineral", id:"aether", qty:2}], xp:3,
+    desc:"Charge 2 Aetherium into an Energy Crystal." },
+  // — Fabricator: refined -> components —
+  { id:"fab_mechanical_parts", station:"fabricator", output:{kind:"item", id:"mechanical_parts", qty:1},
+    inputs:[{kind:"item", id:"metal_plate", qty:2},{kind:"item", id:"composite_sheet", qty:1}], xp:3,
+    desc:"Gears and actuators from plates + composite." },
+  { id:"fab_power_regulator", station:"fabricator", output:{kind:"item", id:"power_regulator", qty:1},
+    inputs:[{kind:"item", id:"circuitry", qty:2},{kind:"item", id:"metal_plate", qty:1}], xp:3,
+    desc:"Safe power routing from circuitry + plate." },
+  { id:"fab_shield_component", station:"fabricator", output:{kind:"item", id:"shield_component", qty:1},
+    inputs:[{kind:"item", id:"circuitry", qty:1},{kind:"item", id:"composite_sheet", qty:1},{kind:"item", id:"energy_crystal", qty:1}],
+    unlock:{eng:1}, xp:4, desc:"Shield emitters. Needs Engineering 1." },
+  { id:"fab_engine_assembly", station:"fabricator", output:{kind:"item", id:"engine_assembly", qty:1},
+    inputs:[{kind:"mineral", id:"titanium", qty:0, _via:"reinforced_alloy"},
+      {kind:"item", id:"reinforced_alloy", qty:2},{kind:"item", id:"mechanical_parts", qty:1},{kind:"item", id:"power_regulator", qty:1}],
+    unlock:{eng:2}, xp:5, desc:"Thruster block. Needs Engineering 2." },
+  // — Advanced components (Platinum / Voidglass / Biomass reserved) —
+  { id:"fab_bio_mesh", station:"fabricator", output:{kind:"item", id:"bio_mesh", qty:1},
+    inputs:[{kind:"mineral", id:"biomass", qty:3},{kind:"item", id:"composite_sheet", qty:1}],
+    unlock:{eng:1}, xp:4, desc:"Swarm-derived weave. Needs Engineering 1." },
+  { id:"fab_platinum_core", station:"fabricator", output:{kind:"item", id:"platinum_core", qty:1},
+    inputs:[{kind:"mineral", id:"platinum", qty:2},{kind:"item", id:"energy_crystal", qty:1}],
+    unlock:{eng:2}, xp:5, desc:"Dense power core. Needs Engineering 2." },
+  { id:"fab_voidglass_lens", station:"fabricator", output:{kind:"item", id:"voidglass_lens", qty:1},
+    inputs:[{kind:"mineral", id:"voidglass", qty:2},{kind:"item", id:"circuitry", qty:1}],
+    unlock:{eng:2}, xp:5, desc:"Impossible optics. Needs Engineering 2." },
+  // — Consumables —
+  { id:"fab_repair_kit", station:"fabricator", output:{kind:"item", id:"repair_kit", qty:1},
+    inputs:[{kind:"item", id:"metal_plate", qty:2},{kind:"mineral", id:"carbon", qty:2}], xp:2,
+    desc:"Field patch kit. Usable from Cargo (120 hull + Eng bonus)." },
+  { id:"fab_rockets", station:"fabricator", output:{kind:"rockets", qty:12},
+    inputs:[{kind:"item", id:"composite_sheet", qty:1},{kind:"mineral", id:"carbon", qty:2}], xp:2,
+    desc:"Hornet Pods reload: +12 rockets. Cheaper than the dock price." },
+  // — Existing equipment, craftable as material alternative (credit buys stay) —
+  { id:"fab_survey_scanner", station:"fabricator", output:{kind:"equip", id:"survey_scanner", qty:1},
+    inputs:[{kind:"item", id:"circuitry", qty:2},{kind:"item", id:"composite_sheet", qty:1}], xp:4,
+    desc:"Craft Survey Scanner (alt to ⛁800 buy)." },
+  { id:"fab_fuel_tank", station:"fabricator", output:{kind:"equip", id:"fuel_tank", qty:1},
+    inputs:[{kind:"item", id:"composite_sheet", qty:2},{kind:"item", id:"mechanical_parts", qty:1}], xp:4,
+    desc:"Craft Fuel Tank (alt to ⛁900 buy)." },
+  { id:"fab_cargo_rig", station:"fabricator", output:{kind:"equip", id:"cargo_rig", qty:1},
+    inputs:[{kind:"item", id:"metal_plate", qty:2},{kind:"item", id:"mechanical_parts", qty:1}], xp:4,
+    desc:"Craft Cargo Rig (alt to ⛁900 buy)." },
+  { id:"fab_mining_coil", station:"fabricator", output:{kind:"equip", id:"mining_coil", qty:1},
+    inputs:[{kind:"item", id:"circuitry", qty:2},{kind:"item", id:"mechanical_parts", qty:1}],
+    unlock:{eng:1}, xp:4, desc:"Craft Mining Coil (alt to ⛁1400). Needs Eng 1." },
+  { id:"fab_refinery_module", station:"fabricator", output:{kind:"equip", id:"refinery", qty:1},
+    inputs:[{kind:"item", id:"metal_plate", qty:2},{kind:"item", id:"circuitry", qty:2}],
+    unlock:{eng:1}, xp:5, desc:"Craft Refinery module (alt to ⛁1300). Needs Eng 1." },
+  // — Faction-specific advanced (rep-gated, usable at any dock) —
+  { id:"fab_aegis_shield", station:"fabricator", output:{kind:"equip", id:"aegis_shield", qty:1},
+    inputs:[{kind:"item", id:"platinum_core", qty:1},{kind:"item", id:"shield_component", qty:1}],
+    unlock:{eng:2, rep:{faction:"corp", amount:40}}, xp:6,
+    desc:"Corp Aegis Shield. Needs Corp rep 40 + Eng 2." },
+  { id:"fab_scrap_overdrive", station:"fabricator", output:{kind:"equip", id:"scrap_overdrive", qty:1},
+    inputs:[{kind:"item", id:"bio_mesh", qty:1},{kind:"item", id:"engine_assembly", qty:1}],
+    unlock:{eng:2, rep:{faction:"rebel", amount:40}}, xp:6,
+    desc:"Rebel Scrap Overdrive. Needs Rebel rep 40 + Eng 2." },
+  { id:"fab_lance_capacitor", station:"fabricator", output:{kind:"equip", id:"lance_cap", qty:1},
+    inputs:[{kind:"item", id:"voidglass_lens", qty:1},{kind:"item", id:"power_regulator", qty:1}],
+    unlock:{eng:2, rep:{faction:"corp", amount:60}}, xp:6,
+    desc:"Corp Lance Capacitor. Needs Corp rep 60 + Eng 2." },
+  // — Prototype recipes (same blueprint unlocks + costs as legacy handlers, now data-driven) —
+  { id:"proto_drone_bay", station:"fabricator", output:{kind:"equip", id:"drone_bay", qty:1},
+    inputs:[], credits:2200, unlock:{blueprint:"drone_bay"}, xp:6, desc:"Drone Bay schematics." },
+  { id:"proto_phase_shield", station:"fabricator", output:{kind:"equip", id:"phase_shield", qty:1},
+    inputs:[{kind:"mineral", id:"silica", qty:40}], credits:2600, unlock:{blueprint:"phase_shield"}, xp:6,
+    desc:"Phase shield lattice." },
+  { id:"proto_hex_core", station:"fabricator", output:{kind:"equip", id:"hex_core", qty:1},
+    inputs:[{kind:"mineral", id:"aether", qty:25}], credits:3200, unlock:{blueprint:"hex_core"}, xp:6,
+    desc:"Simulant hex core." },
+  { id:"proto_bile_gland", station:"fabricator", output:{kind:"equip", id:"bile_gland", qty:1},
+    inputs:[{kind:"mineral", id:"biomass", qty:20}], credits:2800, unlock:{blueprint:"bile_gland"}, xp:6,
+    desc:"Swarm bile gland culture." },
+  { id:"proto_hex_lance", station:"fabricator", output:{kind:"weapon", id:"hexLance", qty:1},
+    inputs:[{kind:"mineral", id:"aether", qty:15}], credits:1500, unlock:{blueprint:"hex_lance"}, xp:6,
+    desc:"Hex Lance emitter. Mounts into selected slot." },
+  { id:"proto_maw_gun", station:"fabricator", output:{kind:"weapon", id:"mawGun", qty:1},
+    inputs:[{kind:"mineral", id:"biomass", qty:12}], credits:1200, unlock:{blueprint:"maw_gun"}, xp:6,
+    desc:"Living Maw Spitter. Mounts into selected slot." },
+];
+const RECIPE_MAP = {};
+for(const r of RECIPES){ RECIPE_MAP[r.id]=r; }
+// sanitize legacy placeholder inputs (qty:0 entries are documentation only)
+for(const r of RECIPES){ r.inputs=(r.inputs||[]).filter(i=>i&&i.qty>0); }
+
+window.CFG = { FACTIONS, RELATIONS, isHostile, CHASSIS, WEAPONS, SHIPS, TIERS, AI_PERSONA, LOADOUTS, ATTACKS, TITAN_PHASES, ELITES, EQUIP, BLUEPRINTS, SPECS, specBonus, REP_START, RARITY, POI, MINERALS, mineralForTerritory, UPGRADES, ITEMS, ITEM_CAT_LABEL, RECIPES, RECIPE_MAP };
 })();
 
 </script>
@@ -2372,9 +2510,20 @@ function R1(n){ return Math.round((n||0)*10)/10; }
 const SNAP_MAX_NPCS = 30, SNAP_MAX_ASTS = 140, SECTOR_PX = 2400;
 
 function blankSpec(){ return { combat:{xp:0,lvl:0}, mining:{xp:0,lvl:0}, engineering:{xp:0,lvl:0}, exploration:{xp:0,lvl:0} }; }
+function sanitizeItems(src){
+  const out={};
+  if(!src||typeof src!=="object")return out;
+  for(const k of Object.keys(src)){
+    const v=Math.floor(Number(src[k]));
+    if(!isFinite(v)||v<=0)continue;
+    out[k]=Math.min(999999, v);
+  }
+  return out;
+}
 function blankPlayer(cls){
   return { cls:cls||"fighter", weapons:null, credits:120, salvage:0,
     minerals:{ferrite:4,carbon:2,silica:0,titanium:0,aether:0,platinum:0,voidglass:0,biomass:0},
+    items:{},
     upgrades:{armor:0,shield:0,engine:0,magnet:0,regen:0},
     equipOwned:{}, equipLoad:[], chassisOwned:[cls||"fighter"], blueprints:[],
     spec:blankSpec(), rep:Object.assign({},CFG.REP_START), beacons:0, ammo:{rockets:40}, x:120, y:120,
@@ -2478,6 +2627,7 @@ const PROF = {
       const d = this.current.player;
       d.cls=p.cls; d.weapons=p.weapons.slice(); d.credits=Math.floor(p.credits); d.salvage=p.salvage;
       d.minerals=Object.assign({},p.minerals); d.upgrades=Object.assign({},p.upgrades);
+      d.items=sanitizeItems(p.items);
       d.equipOwned=Object.assign({},p.equipOwned||{}); d.equipLoad=(p.equipLoad||[]).slice();
       d.ammo={rockets:Math.max(0,(p.ammo&&p.ammo.rockets)|0)};
       d.chassisOwned=(p.chassisOwned||[p.cls]).slice(); d.blueprints=(p.blueprints||[]).slice();
@@ -2750,7 +2900,8 @@ function defaultPlayer(chassisId){
     armor:c.armor, accel:c.accel, maxSpeed:c.maxSpeed, turn:c.turn,
     radius:c.size, weapons: chassisStarter(chassisId||"fighter"),
     cds:[0,0,0], mining:CFG.WEAPONS.miner,
-    credits:120, salvage:0, minerals:{ferrite:4,carbon:2,silica:0,titanium:0,aether:0,biomass:0},
+    credits:120, salvage:0, minerals:{ferrite:4,carbon:2,silica:0,titanium:0,aether:0,biomass:0,platinum:0,voidglass:0},
+    items:{},
     upgrades:{armor:0,shield:0,engine:0,magnet:0,regen:0},
     equipOwned:{}, equipLoad:[], chassisOwned:[chassisId||"fighter"], blueprints:[],
     spec:{combat:{xp:0,lvl:0},mining:{xp:0,lvl:0},engineering:{xp:0,lvl:0},exploration:{xp:0,lvl:0}},
@@ -2847,6 +2998,201 @@ function addRep(faction,amt){
   p.rep[faction]=Math.max(-100,Math.min(100,p.rep[faction]+amt));
   G.dirtySave=true;
 }
+/* ============================== CRAFTING CORE (Phase 1) ==============================
+   Data-driven: all recipes live in CFG.RECIPES. Atomic transactions only. */
+function sanitizePlayerItems(src){
+  const out={};
+  if(!src||typeof src!=="object")return out;
+  for(const k of Object.keys(src)){
+    const v=Math.floor(Number(src[k]));
+    if(!isFinite(v)||v<=0)continue;
+    out[k]=Math.min(999999,v);
+  }
+  return out;
+}
+function ensureItems(p){ if(!p.items||typeof p.items!=="object")p.items={}; return p.items; }
+function itemCount(p,id){
+  ensureItems(p);
+  const v=Math.floor(Number(p.items[id]||0));
+  return (isFinite(v)&&v>0)?v:0;
+}
+function haveCount(p,kind,id){
+  if(kind==="mineral")return Math.max(0,Math.floor(Number((p.minerals||{})[id]||0)));
+  if(kind==="item")return itemCount(p,id);
+  if(kind==="salvage")return Math.max(0,Math.floor(Number(p.salvage||0)));
+  if(kind==="credits")return Math.max(0,Math.floor(Number(p.credits||0)));
+  return 0;
+}
+function recipeById(id){ return (CFG.RECIPE_MAP&&CFG.RECIPE_MAP[id])||null; }
+function recipeUnlockState(p,recipe){
+  const u=recipe.unlock||{};
+  if(u.blueprint&&!(p.blueprints||[]).includes(u.blueprint))
+    return {locked:true, reason:"needs "+((CFG.BLUEPRINTS[u.blueprint]||{}).name||u.blueprint)};
+  if(u.eng&&(Number((p.spec&&p.spec.engineering&&p.spec.engineering.lvl)||0)<u.eng))
+    return {locked:true, reason:"needs Engineering "+u.eng};
+  if(u.rep&&Math.round(Number((p.rep||{})[u.rep.faction]||0))<(u.rep.amount||0))
+    return {locked:true, reason:"needs "+((CFG.FACTIONS[u.rep.faction]||{}).name||u.rep.faction)+" rep "+u.rep.amount};
+  return {locked:false, reason:""};
+}
+function canCraft(p,recipe,qty){
+  qty=Math.max(1,Math.floor(Number(qty)||1));
+  const lock=recipeUnlockState(p,recipe);
+  if(lock.locked)return {ok:false, reason:lock.reason};
+  const credCost=(recipe.credits||0)*qty;
+  if(credCost>0&&Math.floor(p.credits||0)<credCost)return {ok:false, reason:"need ⛁"+credCost};
+  for(const inp of (recipe.inputs||[])){
+    const need=(inp.qty||0)*qty;
+    if(need<=0)continue;
+    const have=haveCount(p,inp.kind,inp.id);
+    if(have<need){
+      const label=inp.kind==="mineral"?((CFG.MINERALS[inp.id]||{}).name||inp.id)
+        :inp.kind==="item"?((CFG.ITEMS[inp.id]||{}).name||inp.id)
+        :inp.kind==="salvage"?"salvage":inp.id;
+      return {ok:false, reason:"need "+need+" "+label+" (have "+have+")"};
+    }
+  }
+  return {ok:true, reason:""};
+}
+function maxCraftable(p,recipe){
+  const lock=recipeUnlockState(p,recipe);
+  if(lock.locked)return 0;
+  let m=999999;
+  for(const inp of (recipe.inputs||[])){
+    if(!(inp.qty>0))continue;
+    const have=haveCount(p,inp.kind,inp.id);
+    m=Math.min(m,Math.floor(have/inp.qty));
+  }
+  if(recipe.credits>0)m=Math.min(m,Math.floor((p.credits||0)/recipe.credits));
+  if(!isFinite(m)||m<0)return 0;
+  return Math.min(999,m);
+}
+function recipeOutputLabel(recipe){
+  const o=recipe.output||{};
+  if(o.kind==="item"){ const it=CFG.ITEMS[o.id]||{}; return (o.qty||1)+"× "+(it.name||o.id); }
+  if(o.kind==="rockets")return "+"+(o.qty||12)+" 🚀 rockets";
+  if(o.kind==="equip"){ const e=CFG.EQUIP[o.id]||{}; return (e.name||o.id)+" (equipment)"; }
+  if(o.kind==="weapon"){ const w=CFG.WEAPONS[o.id]||{}; return (w.name||o.id)+" (mounts Slot "+(G.slotSel+1)+")"; }
+  return "output";
+}
+// Atomic: validate everything first, then apply. Never leaves negatives.
+function craftRecipe(recipeId,qty){
+  const p=G.player;
+  const recipe=typeof recipeId==="string"?recipeById(recipeId):recipeId;
+  if(!recipe)return false;
+  qty=Math.max(1,Math.floor(Number(qty)||1));
+  ensureItems(p);
+  const chk=canCraft(p,recipe,qty);
+  if(!chk.ok){ toast("Can't craft: "+chk.reason); return false; }
+  // snapshot for rollback (paranoia: single-threaded but keeps atomicity explicit)
+  const snapCredits=p.credits, snapSalvage=p.salvage;
+  const snapMins=Object.assign({},p.minerals), snapItems=Object.assign({},p.items);
+  const snapEquip=Object.assign({},p.equipOwned), snapWeapons=(p.weapons||[]).slice(), snapAmmo=(p.ammo&&p.ammo.rockets)|0;
+  try{
+    if(recipe.credits)p.credits-=recipe.credits*qty;
+    for(const inp of (recipe.inputs||[])){
+      const need=inp.qty*qty;
+      if(need<=0)continue;
+      if(inp.kind==="mineral"){ p.minerals[inp.id]=(p.minerals[inp.id]||0)-need; }
+      else if(inp.kind==="item"){ p.items[inp.id]=(p.items[inp.id]||0)-need; if(p.items[inp.id]<=0)delete p.items[inp.id]; }
+      else if(inp.kind==="salvage"){ p.salvage-=need; }
+    }
+    // guard: nothing may go negative
+    if(p.credits<0||p.salvage<0)throw new Error("negative funds");
+    for(const k in (p.minerals||{}))if(p.minerals[k]<0)throw new Error("negative mineral "+k);
+    for(const k in (p.items||{}))if(p.items[k]<0)throw new Error("negative item "+k);
+    const o=recipe.output||{};
+    let bonusNote="";
+    if(o.kind==="item"){
+      let total=(o.qty||1)*qty;
+      // restrained Engineering bonus: Eng 3+ gives 15% chance of +1 per craft on refinery
+      if(recipe.station==="refinery"&&((p.spec&&p.spec.engineering&&p.spec.engineering.lvl)||0)>=3){
+        let bonus=0;
+        for(let i=0;i<qty;i++)if(Math.random()<0.15)bonus++;
+        if(bonus>0){ total+=bonus; bonusNote=" (efficient +"+bonus+")"; }
+      }
+      p.items[o.id]=(p.items[o.id]||0)+total;
+    } else if(o.kind==="rockets"){
+      p.ammo=p.ammo||{rockets:0};
+      p.ammo.rockets=((p.ammo.rockets|0))+((o.qty||12)*qty);
+    } else if(o.kind==="equip"){
+      p.equipOwned[o.id]=(p.equipOwned[o.id]||0)+((o.qty||1)*qty);
+    } else if(o.kind==="weapon"){
+      if(G.slotSel>=p.weapons.length)G.slotSel=0;
+      p.weapons[G.slotSel]=o.id;
+    }
+    p.credits=Math.max(0,Math.floor(p.credits)); p.salvage=Math.max(0,Math.floor(p.salvage));
+    addSpecXp("engineering", recipe.xp||2);
+    recalcStats();
+    G.dirtySave=true;
+    const label=recipeOutputLabel(recipe);
+    addFeed("🛠 Crafted "+label+bonusNote,"#7ae2ff");
+    SFX.dock();
+    toast("🛠 Crafted "+label+bonusNote);
+    return true;
+  }catch(e){
+    p.credits=snapCredits; p.salvage=snapSalvage; p.minerals=snapMins; p.items=snapItems;
+    p.equipOwned=snapEquip; p.weapons=snapWeapons; if(p.ammo)p.ammo.rockets=snapAmmo;
+    toast("Craft failed — inventory unchanged");
+    return false;
+  }
+}
+function itemSellPrice(id){
+  const it=CFG.ITEMS[id];
+  return it? (it.price||0) : 0;
+}
+function sellStack(kind,id,qty){
+  const p=G.player;
+  qty=Math.max(1,Math.floor(Number(qty)||1));
+  ensureItems(p);
+  if(kind==="mineral"){
+    const have=Math.max(0,Math.floor(Number((p.minerals||{})[id]||0)));
+    if(have<=0){ toast("No "+(((CFG.MINERALS[id]||{}).name)||id)+" to sell"); return false; }
+    qty=Math.min(qty,have);
+    const gain=qty*((CFG.MINERALS[id]||{}).price||0);
+    p.minerals[id]-=qty; p.credits+=gain; G.earned+=gain;
+    SFX.pickup(); G.dirtySave=true; toast("💰 Sold "+qty+" "+CFG.MINERALS[id].name+" +⛁"+gain);
+    return true;
+  }
+  if(kind==="item"){
+    const have=itemCount(p,id);
+    if(have<=0){ toast("None to sell"); return false; }
+    qty=Math.min(qty,have);
+    const gain=qty*itemSellPrice(id);
+    p.items[id]-=qty; if(p.items[id]<=0)delete p.items[id];
+    p.credits+=gain; G.earned+=gain;
+    SFX.pickup(); G.dirtySave=true; toast("💰 Sold "+qty+" "+((CFG.ITEMS[id]||{}).name||id)+" +⛁"+gain);
+    return true;
+  }
+  if(kind==="salvage"){
+    const have=Math.max(0,Math.floor(p.salvage||0));
+    if(have<=0){ toast("No salvage to sell"); return false; }
+    qty=Math.min(qty,have);
+    const gain=qty*12;
+    p.salvage-=qty; p.credits+=gain; G.earned+=gain;
+    SFX.pickup(); G.dirtySave=true; toast("💰 Sold "+qty+" salvage +⛁"+gain);
+    return true;
+  }
+  return false;
+}
+function useRepairKit(){
+  const p=G.player;
+  ensureItems(p);
+  const have=itemCount(p,"repair_kit");
+  if(have<=0){ toast("No repair kits — fabricate them at a dock"); return false; }
+  const missH=(p.maxHull||0)-(p.hull||0), missS=(p.maxShield||0)-(p.shield||0);
+  if(missH<1&&missS<1){ toast("Hull and shields already full"); return false; }
+  const engLvl=(p.spec&&p.spec.engineering&&p.spec.engineering.lvl)||0;
+  const healH=120+engLvl*10;
+  p.items.repair_kit-=1; if(p.items.repair_kit<=0)delete p.items.repair_kit;
+  p.hull=Math.min(p.maxHull,(p.hull||0)+healH);
+  p.shield=Math.min(p.maxShield,(p.shield||0)+Math.round(healH/2));
+  addSpecXp("engineering",1);
+  recalcStats(); G.dirtySave=true;
+  SFX.dock(); toast("🔧 Repair kit used: +"+healH+" hull");
+  try{ if(!document.getElementById("dockUI").hidden)refreshDock(); }catch(e){}
+  try{ if(!document.getElementById("invOverlay").hidden)renderInv(); }catch(e){}
+  return true;
+}
 
 /* ============================== SAVE (profiles) ============================== */
 function save(){
@@ -2876,6 +3222,7 @@ function applyProfile(pr){
   while(p.weapons.length<maxSlots)p.weapons.push("cannon");
   p.credits=d.credits||0; p.salvage=d.salvage||0;
   p.minerals=Object.assign({ferrite:0,carbon:0,silica:0,titanium:0,aether:0,platinum:0,voidglass:0,biomass:0},d.minerals);
+  p.items=sanitizePlayerItems(d.items);
   p.upgrades=Object.assign({armor:0,shield:0,engine:0,magnet:0,regen:0},d.upgrades);
   p.equipOwned=Object.assign({},d.equipOwned); p.equipLoad=(d.equipLoad||[]).slice();
   p.chassisOwned=(d.chassisOwned&&d.chassisOwned.length?d.chassisOwned.slice():[p.cls]);
@@ -5576,6 +5923,12 @@ function refreshDock(){
   document.getElementById("dockCredits").textContent="⛁ "+Math.floor(p.credits)+"    ⚙ "+p.salvage+" salvage";
   let mh="";
   for(const k in p.minerals){mh+='<span class="minchip" style="border-color:'+CFG.MINERALS[k].color+'">'+CFG.MINERALS[k].name+': <b>'+p.minerals[k]+'</b></span> ';}
+  ensureItems(p);
+  for(const id in (p.items||{})){
+    const it=CFG.ITEMS[id]; if(!it)continue;
+    const col=it.cat==="refined"?"#7ae2ff":it.cat==="component"?"#c084fc":"#7ddb6a";
+    mh+='<span class="minchip" style="border-color:'+col+'">'+escapeHtml(it.name)+': <b>'+p.items[id]+'</b></span> ';
+  }
   document.getElementById("dockMins").innerHTML=mh;
   document.getElementById("dockHull").textContent="Hull "+Math.ceil(p.hull)+"/"+p.maxHull+"   Shield "+Math.ceil(p.shield)+"/"+p.maxShield+"   Fuel "+Math.ceil(p.fuel||0)+"/"+(p.maxFuel||100);
   { const fh=document.getElementById("dockFuel"); if(fh){ const jm=journeyMeta(); fh.innerHTML="\u26FD Fuel "+Math.ceil(p.fuel||0)+"/"+(p.maxFuel||100)+" &nbsp;·&nbsp; "+escapeHtml(jm.name)+" (Sector "+jm.index+") — crossings burn "+15+" fuel"; } }
@@ -5619,6 +5972,28 @@ function refreshDock(){
   // ---- ordnance (rockets for Hornet Pods) ----
   let ordH='<h3 class="dockH">ORDNANCE</h3><div class="shopRow"><div><b>🚀 Rockets</b> <span class=\'dim\'>Hornet Pods ammo (stock: '+(p.ammo.rockets|0)+")</span></div>"+
     '<button class="buyBtn" data-rockets="1">+12 ⛁180</button></div>';
+  ordH+='<div class="dim" style="margin:4px 0">Tip: Fabricator can craft +12 🚀 from 1 Composite + 2 Carbon — cheaper if you mine.</div>';
+  // ---- selective cargo sale (raw + salvage + crafted) ----
+  ordH+='<h3 class="dockH">CARGO SALE — selective</h3><div class="dim" style="margin-bottom:4px">Sell individual stacks. Crafted components are never touched by Sell All.</div><div class="shopRows">';
+  for(const k in p.minerals){
+    const m=CFG.MINERALS[k]; if(!m)continue;
+    const have=Math.floor(p.minerals[k]||0);
+    if(have<=0)continue;
+    ordH+='<div class="shopRow"><div><b>◆ '+m.name+'</b> <span class="dim">×'+have+' · ⛁'+m.price+' each</span></div>'+
+      '<span><button class="buyBtn" data-sellmin1="'+k+'">+1</button> <button class="buyBtn" data-sellmin10="'+k+'">+10</button> <button class="buyBtn" data-sellminall="'+k+'">All</button></span></div>';
+  }
+  if((p.salvage|0)>0){
+    ordH+='<div class="shopRow"><div><b>⚙ Salvage</b> <span class="dim">×'+p.salvage+' · ⛁12 each</span></div>'+
+      '<span><button class="buyBtn" data-sellsal1="1">+1</button> <button class="buyBtn" data-sellsal10="1">+10</button> <button class="buyBtn" data-sellsalall="1">All</button></span></div>';
+  }
+  for(const id in (p.items||{})){
+    const it=CFG.ITEMS[id]; if(!it)continue;
+    const have=itemCount(p,id);
+    if(have<=0)continue;
+    ordH+='<div class="shopRow"><div><b>'+escapeHtml(it.name)+'</b> <span class="dim">×'+have+' · ⛁'+(it.price||0)+' each · '+escapeHtml(it.desc||"")+'</span></div>'+
+      '<span><button class="buyBtn" data-sellitem1="'+id+'">+1</button> <button class="buyBtn" data-sellitem10="'+id+'">+10</button> <button class="buyBtn" data-sellitemall="'+id+'">All</button></span></div>';
+  }
+  ordH+="</div>";
   ug.innerHTML=uh+ordH;
   ug.querySelectorAll("[data-rockets]").forEach(b=>b.onclick=()=>{
     if(p.credits<180){toast("Not enough credits");return;}
@@ -5633,7 +6008,16 @@ function refreshDock(){
     p.upgrades[key]++;
     recalcStats();SFX.ui();refreshDock();
   });
-  refreshShipPane(); refreshPilotPane();
+  ug.querySelectorAll("[data-sellmin1]").forEach(b=>b.onclick=()=>{ sellStack("mineral",b.dataset.sellmin1,1); refreshDock(); });
+  ug.querySelectorAll("[data-sellmin10]").forEach(b=>b.onclick=()=>{ sellStack("mineral",b.dataset.sellmin10,10); refreshDock(); });
+  ug.querySelectorAll("[data-sellminall]").forEach(b=>b.onclick=()=>{ const k=b.dataset.sellminall; sellStack("mineral",k,haveCount(G.player,"mineral",k)); refreshDock(); });
+  ug.querySelectorAll("[data-sellsal1]").forEach(b=>b.onclick=()=>{ sellStack("salvage",null,1); refreshDock(); });
+  ug.querySelectorAll("[data-sellsal10]").forEach(b=>b.onclick=()=>{ sellStack("salvage",null,10); refreshDock(); });
+  ug.querySelectorAll("[data-sellsalall]").forEach(b=>b.onclick=()=>{ sellStack("salvage",null,haveCount(G.player,"salvage")); refreshDock(); });
+  ug.querySelectorAll("[data-sellitem1]").forEach(b=>b.onclick=()=>{ sellStack("item",b.dataset.sellitem1,1); refreshDock(); });
+  ug.querySelectorAll("[data-sellitem10]").forEach(b=>b.onclick=()=>{ sellStack("item",b.dataset.sellitem10,10); refreshDock(); });
+  ug.querySelectorAll("[data-sellitemall]").forEach(b=>b.onclick=()=>{ const id=b.dataset.sellitemall; sellStack("item",id,itemCount(G.player,id)); refreshDock(); });
+  refreshShipPane(); refreshPilotPane(); refreshRefineryPane(); refreshFabricatorPane();
   { const rb=document.getElementById("refuelBtn"); if(rb){ rb.onclick=()=>{
     if(doRefuel())refreshDock(); else refreshDock();
   }; } }
@@ -5648,23 +6032,146 @@ function refreshDock(){
     refreshDock();
   };
   document.getElementById("sellBtn").onclick=()=>{
+    // Sell All = raw minerals + salvage ONLY. Crafted refined/components/products are kept.
+    let n=0;
+    for(const k in p.minerals)n+=(p.minerals[k]|0);
+    n+=(p.salvage|0);
+    if(n<=0){toast("Nothing to sell");return;}
+    if(!confirm("Sell ALL raw minerals + salvage ("+n+" units)? Crafted refined/components are kept."))return;
     let gain=0;
     for(const k in p.minerals){gain+=p.minerals[k]*CFG.MINERALS[k].price;p.minerals[k]=0;}
     gain+=p.salvage*12;p.salvage=0;
     if(gain<=0){toast("Nothing to sell");return;}
     p.credits+=gain;G.earned+=gain;
-    addFeed("💰 Sold cargo for ⛁"+gain,"#ffd76a");
+    addFeed("💰 Sold raw cargo for ⛁"+gain+" (crafted stock kept)","#ffd76a");
     SFX.pickup();refreshDock();
   };
   document.getElementById("undockBtn").onclick=()=>{undock();};
 }
 function dockTab(name){
   G.dockTab=name;
-  for(const t of ["Outfit","Ship","Pilot"]){
-    document.getElementById("pane"+t).hidden=(t!==name);
-    document.getElementById("tab"+t).classList.toggle("sel",t===name);
+  for(const t of ["Outfit","Ship","Refinery","Fabricator","Pilot"]){
+    const pane=document.getElementById("pane"+t);
+    if(pane)pane.hidden=(t!==name);
+    const tab=document.getElementById("tab"+t);
+    if(tab)tab.classList.toggle("sel",t===name);
   }
   SFX.ui();
+}
+/* ---- Refinery / Fabricator UI (data-driven from CFG.RECIPES) ---- */
+function recipeInputHtml(p,recipe){
+  return (recipe.inputs||[]).map(inp=>{
+    const need=inp.qty;
+    const have=haveCount(p,inp.kind,inp.id);
+    const ok=have>=need;
+    const label=inp.kind==="mineral"?((CFG.MINERALS[inp.id]||{}).name||inp.id)
+      :inp.kind==="item"?((CFG.ITEMS[inp.id]||{}).name||inp.id)
+      :inp.kind==="salvage"?"Salvage":inp.id;
+    return '<span style="color:'+(ok?"#7ddb6a":"#ff6a6a")+'">'+need+" "+escapeHtml(label)+" (have "+have+")</span>";
+  }).join(" · ");
+}
+function recipeOutputHtml(recipe){
+  const o=recipe.output||{};
+  if(o.kind==="item"){
+    const it=CFG.ITEMS[o.id]||{};
+    return '<b>'+(o.qty||1)+"× "+escapeHtml(it.name||o.id)+"</b> <span class='dim'>"+escapeHtml(it.desc||"")+(it.price?" · sells ⛁"+it.price:"")+"</span>";
+  }
+  if(o.kind==="rockets")return "<b>+"+(o.qty||12)+" 🚀 rockets</b> <span class='dim'>Hornet Pods ammo (stock "+((G.player.ammo&&G.player.ammo.rockets)|0)+")</span>";
+  if(o.kind==="equip"){
+    const e=CFG.EQUIP[o.id]||{};
+    return "<b>"+escapeHtml(e.name||o.id)+"</b> <span class='dim'>"+escapeHtml(e.desc||"")+" · owned "+((G.player.equipOwned||{})[o.id]||0)+"</span>";
+  }
+  if(o.kind==="weapon"){
+    const w=CFG.WEAPONS[o.id]||{};
+    return "<b>"+escapeHtml(w.name||o.id)+"</b> <span class='dim'>"+escapeHtml(w.desc||"")+" → Slot "+(G.slotSel+1)+"</span>";
+  }
+  return "";
+}
+function renderRecipeRow(p,recipe){
+  const lock=recipeUnlockState(p,recipe);
+  const maxN=maxCraftable(p,recipe);
+  const cred=(recipe.credits||0);
+  const credHtml=cred>0?(' <span style="color:'+((p.credits||0)>=cred?"#7ddb6a":"#ff6a6a")+'">⛁'+cred+"</span> + "):"";
+  const afford=!lock.locked&&maxN>0;
+  const lockHtml=lock.locked?(' <span class="dim">🔒 '+escapeHtml(lock.reason)+"</span>"):"";
+  const canHtml=!lock.locked&&maxN<=0?(' <span style="color:#ff6a6a">missing materials</span>'):"";
+  const id=recipe.id;
+  let h='<div class="shopRow" style="'+(afford?"":"opacity:0.85")+'"><div><b>'+escapeHtml(recipeOutputLabel(recipe))+"</b>"+lockHtml+canHtml+
+    '<br><span class="dim">'+escapeHtml(recipe.desc||"")+"</span>"+
+    '<br><span class="dim">In: '+credHtml+recipeInputHtml(p,recipe)+"</span>"+
+    '<br><span class="dim">Out: '+recipeOutputHtml(recipe)+"</span></div>";
+  if(lock.locked){
+    h+='<span class="dim">locked</span></div>';
+  } else {
+    const qid="q_"+id;
+    h+='<span style="white-space:nowrap"><input id="'+qid+'" type="number" min="1" max="'+Math.max(1,maxN)+'" value="1" style="width:52px;background:#0a1420;color:#dceaff;border:1px solid #39d5c0;border-radius:6px;padding:5px 6px;"> '+
+      '<button class="buyBtn" data-craft1="'+id+'">Craft</button> '+
+      '<button class="buyBtn" data-craftmax="'+id+'">Max ('+maxN+')</button></span></div>';
+  }
+  return h;
+}
+function refreshRefineryPane(){
+  const el=document.getElementById("refineryList");
+  if(!el)return;
+  const p=G.player;
+  let h="";
+  for(const r of (CFG.RECIPES||[]).filter(r=>r.station==="refinery")){
+    h+=renderRecipeRow(p,r);
+  }
+  if(!h)h='<div class="dim">No refinery recipes.</div>';
+  el.innerHTML=h;
+  el.querySelectorAll("[data-craft1]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.craft1;
+    const inp=document.getElementById("q_"+id);
+    let q=inp?Math.floor(Number(inp.value)||1):1;
+    q=Math.max(1,Math.min(999,q));
+    if(craftRecipe(id,q))refreshDock();
+    else refreshDock();
+  });
+  el.querySelectorAll("[data-craftmax]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.craftmax, r=recipeById(id);
+    const m=r?maxCraftable(G.player,r):0;
+    if(m<=0){ toast("Missing materials"); return; }
+    if(craftRecipe(id,m))refreshDock();
+    else refreshDock();
+  });
+}
+function refreshFabricatorPane(){
+  const el=document.getElementById("fabricatorList");
+  if(!el)return;
+  const p=G.player;
+  const groups=[
+    ["COMPONENTS",["fab_mechanical_parts","fab_power_regulator","fab_shield_component","fab_engine_assembly"]],
+    ["ADVANCED (Pt / Voidglass / Biomass)",["fab_bio_mesh","fab_platinum_core","fab_voidglass_lens"]],
+    ["CONSUMABLES",["fab_repair_kit","fab_rockets"]],
+    ["EQUIPMENT (material alt to credit buys)",["fab_survey_scanner","fab_fuel_tank","fab_cargo_rig","fab_mining_coil","fab_refinery_module"]],
+    ["FACTION TECH (rep-gated)",["fab_aegis_shield","fab_scrap_overdrive","fab_lance_capacitor"]],
+    ["PROTOTYPES (blueprint-gated)",["proto_drone_bay","proto_phase_shield","proto_hex_core","proto_bile_gland","proto_hex_lance","proto_maw_gun"]],
+  ];
+  let h="";
+  for(const [title,ids] of groups){
+    h+='<h3 class="dockH" style="font-size:12px">'+escapeHtml(title)+"</h3>";
+    for(const id of ids){
+      const r=recipeById(id);
+      if(r)h+=renderRecipeRow(p,r);
+    }
+  }
+  el.innerHTML=h;
+  el.querySelectorAll("[data-craft1]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.craft1;
+    const inp=document.getElementById("q_"+id);
+    let q=inp?Math.floor(Number(inp.value)||1):1;
+    q=Math.max(1,Math.min(999,q));
+    if(craftRecipe(id,q))refreshDock();
+    else refreshDock();
+  });
+  el.querySelectorAll("[data-craftmax]").forEach(b=>b.onclick=()=>{
+    const id=b.dataset.craftmax, r=recipeById(id);
+    const m=r?maxCraftable(G.player,r):0;
+    if(m<=0){ toast("Missing materials / locked"); return; }
+    if(craftRecipe(id,m))refreshDock();
+    else refreshDock();
+  });
 }
 // prototype weapon crafting costs [credits, mineralQty, mineralId]
 const WEAPON_CRAFT={ hexLance:[1500,15,"aether"], mawGun:[1200,12,"biomass"] };
@@ -5776,18 +6283,27 @@ function refreshShipPane(){
     p.credits-=eq.price; p.beacons=(p.beacons||0)+1; SFX.ui(); refreshDock();
   });
   es.querySelectorAll("[data-craft]").forEach(b=>b.onclick=()=>{
-    const id=b.dataset.craft, eq=CFG.EQUIP[id], cost=eq.cost[0];
+    const equipId=b.dataset.craft;
+    const map={drone_bay:"proto_drone_bay",phase_shield:"proto_phase_shield",hex_core:"proto_hex_core",bile_gland:"proto_bile_gland"};
+    const rid=map[equipId];
+    if(rid&&recipeById(rid)){ if(craftRecipe(rid,1))refreshDock(); else refreshDock(); return; }
+    // legacy fallback (should not happen — catalogue covers all prototypes)
+    const eq=CFG.EQUIP[equipId], cost=eq.cost[0];
     if(p.credits<cost[0]||(cost[1]&&(p.minerals[cost[2]]||0)<cost[1])){ toast("Need ⛁"+cost[0]+(cost[1]?" + "+cost[1]+" "+CFG.MINERALS[cost[2]].name:"")); return; }
     p.credits-=cost[0]; if(cost[1])p.minerals[cost[2]]-=cost[1];
-    p.equipOwned[id]=(p.equipOwned[id]||0)+1;
+    p.equipOwned[equipId]=(p.equipOwned[equipId]||0)+1;
     addSpecXp("engineering",6); SFX.dock(); refreshDock(); toast(eq.name+" crafted");
   });
   es.querySelectorAll("[data-craftw]").forEach(b=>b.onclick=()=>{
-    const id=b.dataset.craftw, cost=WEAPON_CRAFT[id];
+    const wid=b.dataset.craftw;
+    const map={hexLance:"proto_hex_lance",mawGun:"proto_maw_gun"};
+    const rid=map[wid];
+    if(rid&&recipeById(rid)){ if(craftRecipe(rid,1))refreshDock(); else refreshDock(); return; }
+    const cost=WEAPON_CRAFT[wid];
     if(p.credits<cost[0]||(p.minerals[cost[2]]||0)<cost[1]){ toast("Need ⛁"+cost[0]+" + "+cost[1]+" "+CFG.MINERALS[cost[2]].name); return; }
     p.credits-=cost[0]; p.minerals[cost[2]]-=cost[1];
-    p.weapons[G.slotSel]=id;
-    addSpecXp("engineering",6); SFX.dock(); refreshDock(); toast(CFG.WEAPONS[id].name+" mounted in slot "+(G.slotSel+1));
+    p.weapons[G.slotSel]=wid;
+    addSpecXp("engineering",6); SFX.dock(); refreshDock(); toast(CFG.WEAPONS[wid].name+" mounted in slot "+(G.slotSel+1));
   });
 }
 function refreshPilotPane(){
@@ -6020,6 +6536,14 @@ function renderJourney(){
 }
 /* ============================== UPDATE LOG (title) ============================== */
 const CHANGELOG=[
+  { title:"Refining & fabrication", bullets:[
+    "New dock Refinery tab: press Ferrite→Metal Plates, Carbon→Composite Sheets, Silica→Circuitry, Titanium→Reinforced Alloy, Aetherium→Energy Crystals (immediate, no timers)",
+    "New dock Fabricator tab: mechanical parts, power regulators, shield components, engine assemblies, plus Bio-Mesh / Platinum Cores / Voidglass Lenses for advanced builds",
+    "Craftable consumables: repair kits (usable from Cargo, even in flight) and +12 rocket packs — cheaper than dock prices if you mine",
+    "Existing equipment now craftable as a material alternative (credit buys stay): survey scanners, fuel tanks, cargo rigs, mining coils, refinery modules; faction tech craftable with rep; prototypes use the same blueprint unlocks via data-driven recipes",
+    "Cargo Hold now shows Raw / Refined / Component / Finished categories with counts + descriptions; selective 1/10/All sale per stack; Sell All only touches raw minerals + salvage (with confirm) so components are never liquidated",
+    "Crafting grants Engineering XP; shield/engine advanced parts need Eng 1–2; Eng 3+ gives 15% bonus refinery yield; repair kits scale with Eng level",
+  ]},
   { title:"Ship interior & onboard systems", bullets:[
     "Walkable ship interior (X or 🚶 rail button): top-down deck with Bridge, Reactor, Life Support, Fuel Bay, Cargo and Airlock — walk with WASD/arrows, work consoles with E, world time freezes aboard",
     "Fuel console refuels only while docked (same station pricing) — dock, board, walk to the gauge, press E",
@@ -6112,30 +6636,75 @@ function renderInv(){
   let h='<div class="shopRow"><div><b>'+escapeHtml(c.name)+'</b> <span class="dim">'+escapeHtml(c.desc)+'</span></div>'+
     '<span class="dim">⛁ '+Math.floor(p.credits)+' · ⚙ '+p.salvage+' · ☠ '+G.kills+'</span></div>';
   if(G.invTab==="Cargo"){
-    // cargo hold grid (minerals, salvage, fuel, ordnance, beacons)
-    let total=0;
-    for(const k in p.minerals)total+=p.minerals[k]*CFG.MINERALS[k].price;
-    total+=p.salvage*12;
-    h+='<h3 class="dockH">CARGO HOLD</h3><div class="invGrid">';
+    // cargo hold: categorized stacks (raw / refined / component / product) + selective sale
+    ensureItems(p);
+    let rawVal=0, craftVal=0;
+    for(const k in p.minerals)rawVal+=(p.minerals[k]|0)*((CFG.MINERALS[k]||{}).price||0);
+    rawVal+=(p.salvage|0)*12;
+    for(const id in (p.items||{}))craftVal+=(p.items[id]|0)*itemSellPrice(id);
+    const total=rawVal+craftVal;
+    h+='<h3 class="dockH">CARGO HOLD — RAW</h3><div class="invGrid">';
     const cell=(icon,name,count,sub,color)=>'<div class="invCell"><div class="invIcon">'+icon+'</div><b>'+name+'</b><br><span style="font-size:16px;color:'+(color||"#dceaff")+'"><b>'+count+'</b></span><br><span class="dim">'+sub+'</span></div>';
     h+=cell("⛁","Credits",Math.floor(p.credits),"spend at stations","#ffd76a");
     h+=cell("⚙","Salvage",p.salvage,"sells ⛁12 each","#c9a2ff");
     for(const k in p.minerals){
       const m=CFG.MINERALS[k];
-      h+=cell("◆",m.name,p.minerals[k],"⛁"+m.price+" each",m.color);
+      h+=cell("◆",m.name,p.minerals[k],"⛁"+m.price+" each · raw",m.color);
     }
     h+=cell("⛽","Fuel",Math.ceil(p.fuel||0)+"/"+(p.maxFuel||100),"jump needs 15","#7ae2ff");
     h+=cell("🚀","Rockets",(p.ammo.rockets|0),"Hornet Pods ammo","#ff6a5e");
     h+=cell("📦","Beacons",(p.beacons||0),"deploy with B","#7ae2ff");
     h+="</div>";
-    h+='<div class="shopRow"><div><b>Cargo value</b> <span class="dim">minerals + salvage (sell with E at stations)</span></div><span><b>⛁'+total+'</b></span></div>';
+    const catGrid=(title,cat,icon)=>{
+      const ids=Object.keys(CFG.ITEMS||{}).filter(id=>CFG.ITEMS[id].cat===cat);
+      let inner="";
+      for(const id of ids){
+        const it=CFG.ITEMS[id], have=itemCount(p,id);
+        const col=cat==="refined"?"#7ae2ff":cat==="component"?"#c084fc":"#7ddb6a";
+        inner+=cell(icon,it.name,have,"⛁"+(it.price||0)+" each · "+it.desc,col);
+      }
+      return '<h3 class="dockH">'+escapeHtml(title)+'</h3><div class="invGrid">'+inner+"</div>";
+    };
+    h+=catGrid("REFINED","refined","▣");
+    h+=catGrid("COMPONENTS","component","⚙");
+    h+=catGrid("FINISHED PRODUCTS","product","📦");
+    h+='<div class="shopRow"><div><b>Cargo value</b> <span class="dim">raw ⛁'+rawVal+' + crafted ⛁'+craftVal+' (crafted never auto-sold)</span></div><span><b>⛁'+total+'</b></span></div>';
     h+='<div class="dim" style="margin-top:6px">Blueprints: '+((p.blueprints&&p.blueprints.length?p.blueprints.map(x=>CFG.BLUEPRINTS[x]?CFG.BLUEPRINTS[x].name:x).join(", "):"none")+"</div>");
+    // repair kits usable anywhere
+    {
+      const have=itemCount(p,"repair_kit");
+      if(have>0){
+        h+='<div class="shopRow"><div><b>🔧 Repair Kit ×'+have+'</b> <span class="dim">restores '+(120+((p.spec&&p.spec.engineering&&p.spec.engineering.lvl)||0)*10)+' hull (+50% shields). Usable in flight.</span></div>'+
+          '<button class="buyBtn" data-invusekit="1">Use kit</button></div>';
+      }
+    }
     if(p.docked&&G.dockStation){
+      h+='<h3 class="dockH">SELL — selective (docked)</h3><div class="dim" style="margin-bottom:4px">Sell any stack, any quantity. Sell All (Outfit tab) only touches raw minerals + salvage — components are always safe.</div><div class="shopRows">';
+      for(const k in p.minerals){
+        const m=CFG.MINERALS[k], have=Math.floor(p.minerals[k]||0);
+        if(have<=0)continue;
+        h+='<div class="shopRow"><div><b>◆ '+escapeHtml(m.name)+'</b> <span class="dim">×'+have+' · ⛁'+m.price+' each</span></div>'+
+          '<span><button class="buyBtn" data-invsellmin1="'+k+'">1</button> <button class="buyBtn" data-invsellmin10="'+k+'">10</button> <button class="buyBtn" data-invsellminall="'+k+'">All</button></span></div>';
+      }
+      if((p.salvage|0)>0){
+        h+='<div class="shopRow"><div><b>⚙ Salvage</b> <span class="dim">×'+p.salvage+' · ⛁12 each</span></div>'+
+          '<span><button class="buyBtn" data-invsellsal1="1">1</button> <button class="buyBtn" data-invsellsal10="1">10</button> <button class="buyBtn" data-invsellsalall="1">All</button></span></div>';
+      }
+      for(const id in (p.items||{})){
+        const it=CFG.ITEMS[id]; if(!it)continue;
+        const have=itemCount(p,id);
+        if(have<=0)continue;
+        h+='<div class="shopRow"><div><b>'+escapeHtml(it.name)+'</b> <span class="dim">×'+have+' · ⛁'+(it.price||0)+' each · '+escapeHtml(it.desc||"")+'</span></div>'+
+          '<span><button class="buyBtn" data-invsellitem1="'+id+'">1</button> <button class="buyBtn" data-invsellitem10="'+id+'">10</button> <button class="buyBtn" data-invsellitemall="'+id+'">All</button></span></div>';
+      }
+      h+="</div>";
       h+='<h3 class="dockH">ORDNANCE RESTOCK</h3>';
-      h+='<div class="shopRow"><div><b>Restock +12 rockets</b> <span class="dim">⛁180 at '+escapeHtml(G.dockStation.name)+"</span></div>"+
+      h+='<div class="shopRow"><div><b>Restock +12 rockets</b> <span class="dim">⛁180 at '+escapeHtml(G.dockStation.name)+' · or craft in Fabricator (1 Composite + 2 Carbon)</span></div>'+
         '<button class="buyBtn" data-invrockets="1">Buy ⛁180</button></div>';
       h+='<div class="shopRow"><div><b>📦 Claim Beacon</b> <span class="dim">have '+(p.beacons||0)+", deploy with B</span></div>"+
         '<button class="buyBtn" data-invbeacon="1">Buy ⛁'+CFG.EQUIP.beacon.price+"</button></div>";
+    } else {
+      h+='<div class="dim" style="margin-top:6px">Dock at a station to sell cargo. Repair kits can be used right now.</div>';
     }
     h+='<div class="dim" style="margin-top:6px">All non-rocket weapons are energy-fed and never run dry. Gunned-down gunships, cruisers and capitals often drop rocket salvage — fly over it to collect.</div>';
   } else {
@@ -6204,6 +6773,16 @@ function renderInv(){
     if(p.credits<eq.price){toast("Not enough credits");return;}
     p.credits-=eq.price; p.beacons=(p.beacons||0)+1; SFX.ui(); renderInv();
   });
+  b.querySelectorAll("[data-invusekit]").forEach(x=>x.onclick=()=>{ useRepairKit(); });
+  b.querySelectorAll("[data-invsellmin1]").forEach(x=>x.onclick=()=>{ sellStack("mineral",x.dataset.invsellmin1,1); SFX.ui(); renderInv(); try{refreshDock();}catch(e){} });
+  b.querySelectorAll("[data-invsellmin10]").forEach(x=>x.onclick=()=>{ sellStack("mineral",x.dataset.invsellmin10,10); SFX.ui(); renderInv(); try{refreshDock();}catch(e){} });
+  b.querySelectorAll("[data-invsellminall]").forEach(x=>x.onclick=()=>{ const k=x.dataset.invsellminall; sellStack("mineral",k,haveCount(G.player,"mineral",k)); SFX.ui(); renderInv(); try{refreshDock();}catch(e){} });
+  b.querySelectorAll("[data-invsellsal1]").forEach(x=>x.onclick=()=>{ sellStack("salvage",null,1); SFX.ui(); renderInv(); try{refreshDock();}catch(e){} });
+  b.querySelectorAll("[data-invsellsal10]").forEach(x=>x.onclick=()=>{ sellStack("salvage",null,10); SFX.ui(); renderInv(); try{refreshDock();}catch(e){} });
+  b.querySelectorAll("[data-invsellsalall]").forEach(x=>x.onclick=()=>{ sellStack("salvage",null,haveCount(G.player,"salvage")); SFX.ui(); renderInv(); try{refreshDock();}catch(e){} });
+  b.querySelectorAll("[data-invsellitem1]").forEach(x=>x.onclick=()=>{ sellStack("item",x.dataset.invsellitem1,1); SFX.ui(); renderInv(); try{refreshDock();}catch(e){} });
+  b.querySelectorAll("[data-invsellitem10]").forEach(x=>x.onclick=()=>{ sellStack("item",x.dataset.invsellitem10,10); SFX.ui(); renderInv(); try{refreshDock();}catch(e){} });
+  b.querySelectorAll("[data-invsellitemall]").forEach(x=>x.onclick=()=>{ const id=x.dataset.invsellitemall; sellStack("item",id,itemCount(G.player,id)); SFX.ui(); renderInv(); try{refreshDock();}catch(e){} });
 }
 
 /* ============================== SHIP INTERIOR ============================== */
@@ -6304,6 +6883,8 @@ function interiorInteract(){
   else if(c.id==="cargo"){
     const parts=[];
     for(const k in p.minerals)if(p.minerals[k]>0)parts.push(CFG.MINERALS[k].name+" ×"+p.minerals[k]);
+    ensureItems(p);
+    for(const id in (p.items||{}))if(p.items[id]>0&&CFG.ITEMS[id])parts.push(CFG.ITEMS[id].name+" ×"+p.items[id]);
     toast("📦 Cargo: ⛁"+Math.floor(p.credits)+" · ⚙"+p.salvage+" · 🚀"+(p.ammo.rockets|0)+(parts.length?" · "+parts.join(", "):" (empty holds)"), 4200);
   }
   else if(c.id==="exit"){ toggleInterior(); }
@@ -6625,7 +7206,7 @@ function boot(){
   document.getElementById("journeyBtn").onclick=()=>toggleJourney();
   document.getElementById("closeJourney").onclick=()=>toggleJourney(true);
   document.getElementById("galaxyCanvas").addEventListener("click",mapClick);
-  for(const t of ["Outfit","Ship","Pilot"])document.getElementById("tab"+t).onclick=()=>{dockTab(t);refreshDock();};
+  for(const t of ["Outfit","Ship","Refinery","Fabricator","Pilot"]){ const el=document.getElementById("tab"+t); if(el)el.onclick=()=>{dockTab(t);refreshDock();}; }
   refreshProfiles();
   window.addEventListener("pagehide",()=>save());
   document.addEventListener("visibilitychange",()=>{if(document.hidden)save();});
@@ -6662,7 +7243,7 @@ function bootSafe(){ if(booted)return; booted=true; boot(); }
 if(document.readyState==="loading")window.addEventListener("DOMContentLoaded",bootSafe);
 else bootSafe();
 window.GAME_API={launch,undock,save,recalcStats,get G(){return G;},
-  debug:{breakAsteroid,damageAsteroid,spawnGroup,WORLD,
+  debug:{breakAsteroid,damageAsteroid,spawnGroup,WORLD,craftRecipe,canCraft,maxCraftable,sellStack,useRepairKit,recipeById,refreshDock,dockTab,renderInv,refreshRefineryPane,refreshFabricatorPane,openDock,
     get GAL(){ return (typeof GAL!=="undefined")?GAL:null; },
     get PROF(){ return (typeof PROF!=="undefined")?PROF:null; }}};
 

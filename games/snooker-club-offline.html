@@ -573,7 +573,7 @@
     <div id="matchBar" class="pill" style="margin:4px auto;max-width:640px">You 0–0 T2 · F1 0–0 · 📍 The Local Club</div>
     <div class="stage">
       <canvas id="tableCanvas" width="50" height="50"></canvas>
-      <div id="toast" class="pop" hidden="">✅ Offline copy downloaded — play it anywhere!</div>
+      <div id="toast" hidden=""></div>
       <div id="replayBar" hidden="" style="display:flex;gap:6px;justify-content:center;align-items:center;margin-top:6px;flex-wrap:wrap">
         <span class="pill">🎬 REPLAY</span>
         <button class="btn" id="replayPlayBtn">⏸ Pause</button>
@@ -649,12 +649,15 @@
     <div class="row"><label><input type="checkbox" id="ghostChk"> Ghost-ball marker</label></div>
     <div class="row"><label><input type="checkbox" id="soundChk"> Sound effects</label></div>
     <div class="row"><label>Volume <input type="range" id="volRange" min="0" max="1" step="0.05" style="width:100%"></label></div>
-    <div class="row"><label>Table (quick match + practice — tournaments always use Championship 12ft)
+    <div class="row"><label>Table (quick match + practice — tournaments use the discipline table)
       <select id="tableSel">
         <option value="snooker12ft">Championship 12ft — tournament standard (PHYSICS standard)</option>
         <option value="clubCasual">Club Casual 12ft — generous pockets (PHYSICS easier)</option>
         <option value="compTight">Competition Tight 12ft — tight pockets (PHYSICS harder)</option>
         <option value="academyPractice">Academy Practice 10ft — big pockets, slower cloth (PHYSICS easier)</option>
+        <option value="club10ft">Club 10ft — house table (PHYSICS standard)</option>
+        <option value="american9ft">American 9ft — big balls, bucket pockets (pool)</option>
+        <option value="english7ft">English Pub 7ft — compact, tight jaws (pool)</option>
       </select>
     </label></div>
     <div class="row"><label>Presentation
@@ -712,8 +715,10 @@
       <p><b>Vs computer.</b> Pick a difficulty (Rookie → World Class) and an opponent — 14 rated rivals from club regulars to a junior prodigy, a defensive veteran and an elite break-builder. The Sniper pots everything, the Spider drowns you in safeties, Showtime plays to the crowd, the Wall never misses position. They shape for the next ball, duck into safeties when the pot isn't on, and get nervous in a tight finish. Just like you. Tap any face for their dossier: head-to-head, best break, recent meetings.</p>
       <p><b>Tournaments.</b> Take on all 14 rated AI pros in <b>knockouts, leagues and championships</b> — multi-frame ties (best of 1/3/5/7). You play your ties live at the table; AI-vs-AI ties simulate instantly. Wins move you up the persistent ELO rankings.</p>
       <p><b>Pro tour seasons (optional).</b> My Career → 🗓️ Tour runs a 7-stop season — Club Cup, Regional Open, Curtain Qualifier, Brass &amp; Oak Invitational, Midnight Masters, Circuit Open and the Grand Velvet World Championship — with qualifiers, form-based invitations, best-of-3 early then best-of-5/7 at the sharp end, tour points plus prize money per stop, and season history kept apart from lifetime stats. Standalone events stay untouched.</p>
-      <p><b>8-ball pool</b> (quick match). Full 15-ball rack, break from the D. The table is <b>open</b> after the break — the first ball potted on a later visit gives you that group (<b>solids 1–7</b> or <b>stripes 9–15</b>). Clear your group, then the <b>8-ball</b> wins the frame. <b>8 on the break wins</b> (scratch on the break loses); any other early 8 loses. Every foul gives your opponent <b>ball in hand anywhere</b>. No points — frames are won and lost. 8-ball frames pay no prize money; stats and rivalries still count.</p>
-      <p><b>Tables &amp; equipment.</b> Settings → Table picks your table for quick matches and practice: Championship 12ft (tournament standard), Club Casual 12ft (generous pockets), Competition Tight 12ft (tight pockets) and Academy Practice 10ft (big pockets, slower cloth). Pocket size and cloth speed change potting — <b>physics</b>; cloth colour and wood are looks only — <b>cosmetic</b>. Tournaments and tour stops always use the Championship table. My Career → Cues holds 9 cues (house to commemorative; grip/power/sponsor perks stay modest) plus cosmetic rests and chalks, and a one-tap <b>competition standard</b> kit (house cue, championship table, tournament cloth — zero perks). Venues (9) are your table-side backdrop; tournament ties are staged at the event venue.</p>
+      <p><b>8-ball pool</b> (quick match + US events). Full 15-ball rack on the American 9ft, break from the <b>kitchen</b> (behind the head string). The table is <b>open</b> after the break — the first ball potted on a later visit gives you that group (<b>solids 1–7</b> or <b>stripes 9–15</b>). Clear your group, then the <b>8-ball</b> wins the frame. <b>8 on the break wins</b> (scratch on the break loses); any other early 8 loses. Every foul gives your opponent <b>ball in hand anywhere</b>. No points — frames are won and lost. Pool frames pay no prize money; pool titles and run-outs live apart from snooker records, and pool ELO never touches snooker.</p>
+      <p><b>9-ball pool</b> (quick match + events). Diamond rack <b>1–9</b> on the American 9ft — <b>1 on the foot spot, 9 in the middle</b> — break from the kitchen. Always hit the <b>lowest-numbered ball first</b>; any ball potted legally continues (combinations count). The <b>9-ball wins any time it drops legally</b>, including on the break (clean 9 on the break wins). Fouls (wrong first, no contact, scratch) give <b>ball in hand anywhere</b>; a 9 fouled down <b>respots on the foot spot</b> and the turn passes. No push-out, no 3-foul rule, no called shots — simplified WPA. AI plays lowest-number routes, combos and safeties.</p>
+      <p><b>English 8-ball</b> (quick match + pub events). 15-ball triangle on the compact <b>English pub 7ft</b> (tight jaws) — <b>black on the foot spot</b>, reds and yellows alternating, break from <b>baulk</b>. Open after the break; first pot after the break assigns <b>Reds / Yellows</b>. Clear your colour, then the black wins. Black on the break <b>respots and play continues</b> (no win/loss); any other early black loses. Every foul gives <b>ball in hand in baulk</b> (behind the line) — the pub rule, not ball-anywhere. In-offs and wrong-first-contact are the usual fouls.</p>
+      <p><b>Tables &amp; equipment.</b> Settings → Table picks your table for quick matches and practice: Championship 12ft (tournament standard), Club Casual 12ft (generous pockets), Competition Tight 12ft (tight pockets), Academy Practice 10ft (big pockets, slower cloth), Club 10ft, <b>American 9ft</b> (big balls, bucket pockets — US pool) and <b>English Pub 7ft</b> (compact, tight jaws). Pocket size, ball size and cloth speed change potting — <b>physics</b>; cloth colour and wood are looks only — <b>cosmetic</b>. Pool events use their own table (American 9ft for US games, pub 7ft for English); snooker tour stops always use the Championship table. My Career → Cues holds 9 cues (house to commemorative; grip/power/sponsor perks stay modest) plus cosmetic rests and chalks, and a one-tap <b>competition standard</b> kit (house cue, championship table, tournament cloth — zero perks). Venues (9) are your table-side backdrop; tournament ties are staged at the event venue.</p>
       <p><b>Match presentation.</b> 📋 Scorecard tracks every frame — pots, fouls and long pots are <b>measured</b>, safety attempts mix AI-declared shots with <b>inferred (~)</b> human guesses. 🎬 Replay re-shows the last shot (pause, slow-mo, overhead) without touching the result. Settings → Presentation → <b>Broadcast</b> adds skippable entrances, a match scoreboard bar and frame/match-point calls; <b>Quiet club</b> (default) stays classic. My Career → Stats keeps centuries, maximums, run-outs, venue wins and rival streaks.</p>
       <p><b>Frame end.</b> The frame ends on the final black (or a foul on it). Level scores trigger a <b>respotted-black decider</b>. Restart the frame or start a new match any time.</p>
     </div>
@@ -787,7 +792,12 @@
     <p class="hint" style="margin-top:0">A frame right now — against a friend on this device, or against the computer. Pick your game:</p>
     <div class="ptabs" id="gameTypeRow">
       <button class="ptab sel" data-gtype="snooker">🎱 Snooker 15-red</button>
-      <button class="ptab" data-gtype="eight">🎱 8-ball pool</button>
+      <button class="ptab" data-gtype="eight">🎱 US 8-ball</button>
+      <button class="ptab" data-gtype="nine">9️⃣ 9-ball</button>
+      <button class="ptab" data-gtype="english">🍺 English 8-ball</button>
+    </div>
+    <div class="row" id="raceRow" style="margin:8px 0">
+      <label style="flex:1">Race to (frames to win)<select id="raceSel"><option value="1">1 frame</option><option value="2">Race to 2</option><option value="3">Race to 3</option><option value="4">Race to 4</option><option value="5">Race to 5</option></select></label>
     </div>
     <div class="menu-grid" style="grid-template-columns:repeat(auto-fit,minmax(270px,1fr))">
     <div class="menu-card mode-card">
@@ -1015,11 +1025,46 @@ const TABLES = {
     cushionRest: 0.74, ballRest: 0.94, rollingFriction: 7.6, stopEpsilon: 0.07,
     maxPower: 69, swerveK: 0.55, followKick: 0.7, sideThrow: 0.2,
     railW: 4.2, cushionW: 2.2, baulkLineX: -30,
+    headStringX: -30, footSpotX: 16,
     spots: {
       black: { x: 32.5, z: 0 }, pink: { x: 12.5, z: 0 }, blue: { x: 0, z: 0 },
       brown: { x: -30, z: 0 }, yellow: { x: -30, z: -8.9 }, green: { x: -30, z: 8.9 },
     },
     dRadius: 8.9,
+  },
+  /* American pool 9ft: same 2:1 footprint, bigger balls + bucket pockets,
+   * head string at x=-25, foot spot at x=+16. Dedicated nine-ball / US 8-ball table. */
+  american9ft: {
+    id: "american9ft", label: "American 9ft", playW: 100, playH: 50, ballR: 1.12,
+    pocketCornerR: 2.90, pocketMiddleR: 2.55, pocketVisualR: 3.0,
+    cushionRest: 0.78, ballRest: 0.94, rollingFriction: 7.0, stopEpsilon: 0.06,
+    maxPower: 69, swerveK: 0.55, followKick: 0.7, sideThrow: 0.2,
+    railW: 4.2, cushionW: 2.2, baulkLineX: -25,
+    headStringX: -25, footSpotX: 16,
+    physics: "standard",
+    help: "PHYSICS: American 9ft — big balls, generous pool pockets, head-string break.",
+    spots: {
+      black: { x: 32.5, z: 0 }, pink: { x: 12.5, z: 0 }, blue: { x: 0, z: 0 },
+      brown: { x: -25, z: 0 }, yellow: { x: -25, z: -8.9 }, green: { x: -25, z: 8.9 },
+    },
+    dRadius: 8.9,
+  },
+  /* English pub 7ft: compact footprint, smaller balls, tight jaws.
+   * Break from baulk like snooker. */
+  english7ft: {
+    id: "english7ft", label: "English Pub 7ft", playW: 84, playH: 42, ballR: 1.02,
+    pocketCornerR: 2.15, pocketMiddleR: 1.90, pocketVisualR: 2.35,
+    cushionRest: 0.74, ballRest: 0.94, rollingFriction: 7.8, stopEpsilon: 0.07,
+    maxPower: 66, swerveK: 0.55, followKick: 0.7, sideThrow: 0.2,
+    railW: 4.0, cushionW: 2.0, baulkLineX: -25.2,
+    headStringX: -25.2, footSpotX: 14,
+    physics: "tighter",
+    help: "PHYSICS: English pub 7ft — compact table, tight pockets, slower pub cloth.",
+    spots: {
+      black: { x: 27, z: 0 }, pink: { x: 10.5, z: 0 }, blue: { x: 0, z: 0 },
+      brown: { x: -25.2, z: 0 }, yellow: { x: -25.2, z: -7.5 }, green: { x: -25.2, z: 7.5 },
+    },
+    dRadius: 7.5,
   },
 };
 
@@ -1029,8 +1074,24 @@ const BALL_SETS = {
     balls: [
       { id: "cue", label: "Cue", color: "#f6f2e8", points: 0, isCue: true },
       { id: "solid", label: "Solids 1-7", color: "#c02020", points: 1, count: 7 },
-      { id: "stripe", label: "Stripes 9-15", color: "#2456c8", points: 1, count: 8 },
-      { id: "eight", label: "8-ball", color: "#191919", points: 0 },
+      { id: "stripe", label: "Stripes 9-15", color: "#2456c8", points: 1, count: 7 },
+      { id: "eight", label: "8-ball", color: "#191919", points: 0, count: 1 },
+    ],
+  },
+  nineball: {
+    id: "nineball",
+    balls: [
+      { id: "cue", label: "Cue", color: "#f6f2e8", points: 0, isCue: true },
+      { id: "one", label: "Balls 1-9", color: "#f6c90e", points: 1, count: 9 },
+    ],
+  },
+  english8: {
+    id: "english8",
+    balls: [
+      { id: "cue", label: "Cue", color: "#f6f2e8", points: 0, isCue: true },
+      { id: "ered", label: "Reds", color: "#c02020", points: 1, count: 7 },
+      { id: "eyellow", label: "Yellows", color: "#e8c33a", points: 1, count: 7 },
+      { id: "eight", label: "Black", color: "#191919", points: 0, count: 1 },
     ],
   },
   snooker: {
@@ -1064,6 +1125,16 @@ const GAME_MODES = {
     id: "eightball", label: "8-Ball Pool · Quick Match",
     tableId: "snooker12ft", ballSetId: "eightball",
     players: 2, kind: "eightball",
+  },
+  nineball: {
+    id: "nineball", label: "9-Ball Pool · Quick Match",
+    tableId: "american9ft", ballSetId: "nineball",
+    players: 2, kind: "nineball",
+  },
+  english8: {
+    id: "english8", label: "English 8-Ball · Quick Match",
+    tableId: "english7ft", ballSetId: "english8",
+    players: 2, kind: "english8",
   },
 };
 
@@ -1113,7 +1184,7 @@ const DEFAULT_SETTINGS = {
   aiDifficulty: "club",      // vs-computer tier: rookie | club | pro | world
   aiPersonality: "sniper",   // sniper | tactician | showman | grinder
   aiBreaker: "human",        // 'human' | 'ai' | 'random' (frame 1; then alternate)
-  gameType: "snooker",       // quick-match game: 'snooker' | 'eight'
+  gameType: "snooker",       // quick-match game: 'snooker' | 'eight' | 'nine' | 'english'
   humanName: "You",
 };
 
@@ -3479,6 +3550,9 @@ function blankStats() {
     opponentsBeaten: {}, venuesPlayed: {}, venueWins: {},
     centuries: 0, max147s: 0, eightRunouts: 0,
     maxEightRun: 0, // most balls cleared in one 8-ball visit
+    nineRunouts: 0, maxNineRun: 0, // nine-ball: frames won 1st visit + best visit
+    englishRunouts: 0, maxEnglishRun: 0, // English 8-ball equivalents
+    poolTitles: { eight: 0, nine: 0, english: 0 }, // standalone pool competitions
   };
 }
 
@@ -3500,6 +3574,9 @@ function loadCareer() {
     if (!raw) return blankCareer();
     const c = Object.assign(blankCareer(), JSON.parse(raw));
     c.stats = Object.assign(blankStats(), c.stats || {});
+    // Phase 9: old saves may lack poolTitles or hold a legacy number — normalise.
+    if (!c.stats.poolTitles || typeof c.stats.poolTitles !== "object") c.stats.poolTitles = { eight: 0, nine: 0, english: 0 };
+    else c.stats.poolTitles = Object.assign({ eight: 0, nine: 0, english: 0 }, c.stats.poolTitles);
     if (!Array.isArray(c.cuesOwned) || !c.cuesOwned.length) c.cuesOwned = ["house"];
     if (!Array.isArray(c.restsOwned) || !c.restsOwned.length) c.restsOwned = ["standard"];
     if (!Array.isArray(c.chalksOwned) || !c.chalksOwned.length) c.chalksOwned = ["standard"];
@@ -3588,15 +3665,21 @@ function recordFrame(c, { youWon, breakBest = 0, foulsByYou = 0, venueId = null,
 }
 
 /** After a tournament event completes. Returns {achievements, prize}. */
-function recordEvent(c, { won, eventName, format, venueId }) {
+function recordEvent(c, { won, eventName, format, venueId, game = "snooker" } = {}) {
   const s = c.stats;
   let prize = 0;
   if (won) {
-    s.titles++;
-    c.trophies.unshift({ name: eventName, format, date: Date.now(), venue: venueId || null });
+    if (game && game !== "snooker") {
+      s.poolTitles = s.poolTitles || { eight: 0, nine: 0, english: 0 };
+      if (s.poolTitles[game] != null) s.poolTitles[game]++;
+      else s.poolTitles[game] = 1;
+    } else {
+      s.titles++;
+    }
+    c.trophies.unshift({ name: eventName, format, date: Date.now(), venue: venueId || null, game: game || "snooker" });
     if (c.trophies.length > 40) c.trophies.length = 40;
   } else s.runnerUp++;
-  c.history.unshift({ name: eventName, format, won: !!won, date: Date.now() });
+  c.history.unshift({ name: eventName, format, won: !!won, date: Date.now(), game: game || "snooker" });
   if (c.history.length > 20) c.history.length = 20;
   saveCareer(c);
   return { achievements: checkAchievements(c), prize };
@@ -3647,6 +3730,21 @@ function recordEightRunout(c, { run = 8 } = {}) {
   const s = c.stats;
   s.eightRunouts = (s.eightRunouts | 0) + 1;
   if (run > (s.maxEightRun | 0)) s.maxEightRun = run;
+  saveCareer(c);
+  return checkAchievements(c);
+}
+/* Phase 9: independent pool records — never mixed into snooker best/centuries. */
+function recordNineRunout(c, { run = 9 } = {}) {
+  const s = c.stats;
+  s.nineRunouts = (s.nineRunouts | 0) + 1;
+  if (run > (s.maxNineRun | 0)) s.maxNineRun = run;
+  saveCareer(c);
+  return checkAchievements(c);
+}
+function recordEnglishRunout(c, { run = 8 } = {}) {
+  const s = c.stats;
+  s.englishRunouts = (s.englishRunouts | 0) + 1;
+  if (run > (s.maxEnglishRun | 0)) s.maxEnglishRun = run;
   saveCareer(c);
   return checkAchievements(c);
 }
@@ -3701,7 +3799,7 @@ function buyVenue(c, id) {
   return true;
 }
 
-return { getRest, getChalk, getCue, getVenue, getAchievement, blankCareer, loadCareer, saveCareer, cueBonus, prizeForEvent, addEarnings, recordShot, recordFrame, recordEvent, checkAchievements, recordCentury, recordEightRunout, cueAffordable, venueAffordable, buyCue, restAffordable, chalkAffordable, buyRest, buyChalk, buyVenue, CUES, VENUES, ACHIEVEMENTS, RESTS, CHALKS, COMPETITION_PRESET, FRAME_WIN_BONUS };
+return { getRest, getChalk, getCue, getVenue, getAchievement, blankCareer, loadCareer, saveCareer, cueBonus, prizeForEvent, addEarnings, recordShot, recordFrame, recordEvent, checkAchievements, recordCentury, recordEightRunout, recordNineRunout, recordEnglishRunout, cueAffordable, venueAffordable, buyCue, restAffordable, chalkAffordable, buyRest, buyChalk, buyVenue, CUES, VENUES, ACHIEVEMENTS, RESTS, CHALKS, COMPETITION_PRESET, FRAME_WIN_BONUS };
 })();
 
 /* ===== src/input.js ===== */
@@ -3728,7 +3826,8 @@ class InputController {
     this.fineAim = false;        // precision aiming: damped mouse + extended guide
     this.canShoot = true;
     this.ballInHand = false;        // placement mode
-    this.freePlacement = false;     // 8-ball: ball in hand anywhere (not just the D)
+    this.freePlacement = false;     // pool: ball in hand anywhere (not just the D/baulk)
+    this.kitchenOnly = false;       // pool breaks: anywhere behind the head string
     this.placePos = null;
     this.aimLocked = false;         // click-to-lock: frozen aim for mouse-only shooting
     this._lockSuppress = false;     // set while the scenario editor is tap-placing
@@ -3914,9 +4013,15 @@ class InputController {
   isLegalPlacement(x, z) {
     const T = this.engine.table;
     if (this.freePlacement) {
-      // 8-ball ball in hand: anywhere inside the cushions, not on a ball
+      // 8-ball / 9-ball ball in hand: anywhere inside the cushions, not on a ball
       const hw = T.playW / 2 - T.ballR, hh = T.playH / 2 - T.ballR;
       if (Math.abs(x) > hw || Math.abs(z) > hh) return false;
+    } else if (this.kitchenOnly) {
+      // US pool breaks: anywhere behind the head string (kitchen), not on a ball
+      const headX = T.headStringX ?? T.baulkLineX;
+      const hw = T.playW / 2 - T.ballR, hh = T.playH / 2 - T.ballR;
+      if (Math.abs(x) > hw || Math.abs(z) > hh) return false;
+      if (x > headX + 0.01) return false;
     } else {
       // must be inside the D (baulk semicircle)
       const inD = x <= T.baulkLineX + 0.01 &&
@@ -3939,6 +4044,8 @@ class InputController {
     this.engine.separateAll();
     this.ballInHand = false;
     this.placePos = null;
+    this.freePlacement = false;
+    this.kitchenOnly = false;
     return true;
   }
 
@@ -4252,14 +4359,23 @@ function pocketName(p, table) {
 }
 function ballPoints(b) {
   if (!b) return 4;
-  if (b.num) return 1; // 8-ball pool: every object ball counts one
+  if (b.num != null && typeof b.num === "number") return 1; // pool: every object ball counts one
+  if (b.group === "solid" || b.group === "stripe" || b.group === "ered" || b.group === "eyellow") return 1;
   if (b.kind === "red") return 1;
   return POINTS[b.baseId || b.id] || 4;
 }
 function ballLabel(b) {
   if (!b) return "nothing";
   if (b.isCue) return "cue ball";
-  if (b.num) return b.num === 8 ? "the 8-ball" : (b.group === "stripe" ? "stripe " : "solid ") + b.num;
+  if (b.num != null && typeof b.num === "number") {
+    if (b.num === 8) return "the 8-ball";
+    if (b.num === 9) return "the 9-ball";
+    if (b.group === "stripe") return "stripe " + b.num;
+    if (b.group === "solid") return "solid " + b.num;
+    return b.num + "-ball";
+  }
+  if (b.group === "ered") return "red";
+  if (b.group === "eyellow") return "yellow";
   const id = b.baseId || b.id;
   return id[0].toUpperCase() + id.slice(1);
 }
@@ -4291,12 +4407,23 @@ function ballLabel(b) {
 
   legalTargets() {
     const r = this.api.rules;
-    if (r.game === "eight") {
-      const all = this.api.engine.bodies.filter(b => !b.isCue && b.active && !b.potted && (b.group === "solid" || b.group === "stripe" || b.num === 8));
+    if (r.game === "eight" || r.game === "english") {
+      const wantGroups = r.game === "eight" ? ["solid", "stripe"] : ["ered", "eyellow"];
+      const all = this.api.engine.bodies.filter(b => !b.isCue && b.active && !b.potted && (wantGroups.includes(b.group) || b.num === 8 || b.kind === "eight" || (b.baseId || b.id) === "eight"));
       const g = (this.side == null || !r.groups) ? null : r.groups[this.side];
-      if (!g) return all.filter(b => b.num !== 8); // open table: any group ball (never lead with the 8)
+      if (!g) return all.filter(b => !(b.num === 8 || b.kind === "eight" || (b.baseId || b.id) === "eight")); // open table: any group ball (never lead with the black)
       const mine = all.filter(b => b.group === g);
-      return mine.length ? mine : all.filter(b => b.num === 8);
+      return mine.length ? mine : all.filter(b => b.num === 8 || b.kind === "eight" || (b.baseId || b.id) === "eight");
+    }
+    if (r.game === "nine") {
+      // Lowest-numbered ball only — the heart of nine-ball routes.
+      let low = null;
+      for (const b of this.api.engine.bodies) {
+        if (b.isCue || b.potted || !b.active) continue;
+        if (b.num == null || b.num < 1 || b.num > 9) continue;
+        if (!low || b.num < low.num) low = b;
+      }
+      return low ? [low] : [];
     }
     if (r.phase === "red") return this.activeReds();
     if (r.phase === "colour-choice") return this.activeColours();
@@ -4455,6 +4582,36 @@ function ballLabel(b) {
   nextBall(exclude) {
     const r = this.api.rules;
     const cue = this.cue();
+    if (r.game === "nine") {
+      // Next lowest after the current target — sensible lowest-number routes.
+      const cur = exclude && exclude.num != null ? exclude.num : (this.legalTargets()[0]?.num ?? 0);
+      let best = null;
+      for (const b of this.api.engine.bodies) {
+        if (b.isCue || b.potted || !b.active) continue;
+        if (b.num == null || b.num <= cur || b.num > 9) continue;
+        if (!best || b.num < best.num) best = b;
+      }
+      // Combination on the 9 counts as a route too — prefer it when close.
+      if (!best) best = this.api.engine.bodies.find(b => !b.isCue && b.active && !b.potted && b.num === 9 && b !== exclude) || null;
+      if (best) return best;
+      // fall back to any remaining ball (should not happen)
+      return exclude || cue;
+    }
+    if (r.game === "english") {
+      let mine = this.legalTargets().filter(b => b.kind !== "eight" && (b.baseId || b.id) !== "eight" && b.num !== 8);
+      if (exclude) mine = mine.filter(b => b.uid !== exclude.uid);
+      if (!mine.length) {
+        const black = this.legalTargets().find(b => b.kind === "eight" || (b.baseId || b.id) === "eight" || b.num === 8);
+        return black || null;
+      }
+      const from = exclude || cue;
+      let pick = mine[0], pd = 1e9;
+      for (const m of mine) {
+        const d = Math.hypot(m.x - from.x, m.z - from.z);
+        if (d < pd) { pd = d; pick = m; }
+      }
+      return pick;
+    }
     if (r.game === "eight") {
       let mine = this.legalTargets().filter(b => b.num !== 8);
       if (exclude) mine = mine.filter(b => b.uid !== exclude.uid);
@@ -4930,12 +5087,12 @@ function ballLabel(b) {
     // True no-hopers (<12%) are always safeties — weaker rivals express
     // themselves through EXECUTION noise in planPot/planSafety, never by
     // deliberately attempting impossible pots.
-    // 8-ball break: always smash the rack (a safety break hands the table over).
-    if (this.api.rules.game === "eight" && this.api.rules.breakShot) {
+    // 8-ball / 9-ball / English break: always smash the rack (a safety break hands the table over).
+    if ((this.api.rules.game === "eight" || this.api.rules.game === "nine" || this.api.rules.game === "english") && this.api.rules.breakShot) {
       try {
         const smash = this.planPot(cand, opts);
         smash.power = Math.max(smash.power, 0.88);
-        smash.label = "8-ball break 💥";
+        smash.label = (this.api.rules.game === "nine" ? "9-ball break 💥" : this.api.rules.game === "english" ? "English break 💥" : "8-ball break 💥");
         return smash;
       } catch { /* fall through to normal judgement */ }
     }
@@ -4958,9 +5115,9 @@ function ballLabel(b) {
   choosePlacement() {
     const T = this.api.table;
     const targets = this.legalTargets();
-    // 8-ball with ball in hand anywhere (post-foul): use the whole table.
-    // Breaks and snooker stay in the D — freePlacement says which applies.
-    if (this.api.rules.game === "eight" && this.api.input.freePlacement) {
+    // American pool (8-ball / 9-ball) with ball in hand anywhere (post-foul): use the whole table.
+    // Kitchen breaks sample behind the head string; English pub (baulk) and snooker stay in the D.
+    if ((this.api.rules.game === "eight" || this.api.rules.game === "nine") && this.api.input.freePlacement) {
       const hw = T.playW / 2 - 3, hh = T.playH / 2 - 3;
       let best = null;
       for (let gx = 0; gx < 6; gx++) {
@@ -4979,6 +5136,29 @@ function ballLabel(b) {
         }
       }
       return best || { x: 0, z: 0, score: 0 };
+    }
+    if (this.api.input.kitchenOnly) {
+      const headX = T.headStringX ?? T.baulkLineX;
+      const hw = T.playW / 2 - 3;
+      let best = null;
+      for (let gx = 0; gx < 5; gx++) {
+        for (let gz = 0; gz < 5; gz++) {
+          const x = headX - 1 - gx * 3.2;
+          const z = (gz - 2) * 4.2;
+          if (x > headX) continue;
+          if (Math.abs(x) > hw || Math.abs(z) > T.playH / 2 - 3) continue;
+          let blocked = false;
+          for (const b of this.api.engine.bodies) {
+            if (b.isCue || b.potted || !b.active) continue;
+            if (Math.hypot(b.x - x, b.z - z) < T.ballR * 2 + 0.05) { blocked = true; break; }
+          }
+          if (blocked) continue;
+          const c = targets.length ? this.bestPotFrom({ x, z }, targets) : null;
+          const score = (c ? c.est.p : 0) + (this.diff.skill >= 2 ? 0 : gauss() * 0.08);
+          if (!best || score > best.score) best = { x, z, score };
+        }
+      }
+      return best || { x: headX - 4, z: -4 };
     }
     let best = null;
     for (let gx = 0; gx < 5; gx++) {
@@ -5431,8 +5611,9 @@ function roundRobin(ids) {
   return rounds.flat();
 }
 
-function createTournament({ format = "knockout", size = 8, bestOf = 3, humanName = "You", humanEmoji = "🙂" } = {}) {
+function createTournament({ format = "knockout", size = 8, bestOf = 3, humanName = "You", humanEmoji = "🙂", game = "snooker" } = {}) {
   const toWin = framesToWin(bestOf);
+  const gameId = ["snooker", "eight", "nine", "english"].includes(game) ? game : "snooker";
   const human = {
     id: "human",
     name: (humanName || "You").slice(0, 14) || "You",
@@ -5442,7 +5623,7 @@ function createTournament({ format = "knockout", size = 8, bestOf = 3, humanName
     isHuman: true, career: {}, // Phase 6: player profile lives here
   };
   const t = {
-    id: nid("t"), format, size, bestOf, toWin,
+    id: nid("t"), format, size, bestOf, toWin, game: gameId,
     entrants: [human],
     matches: [],
     status: "live", championId: null, runnerUpId: null,
@@ -5687,13 +5868,14 @@ function eloProb(ra, rb) {
 }
 
 function ratingOf(t, id) {
+  const g = gameOf(t);
   if (id === "human") {
-    const r = getRankings();
+    const r = getRankings(g);
     return r.human?.elo ?? 1000;
   }
   const e = lookupEntrant(t, id);
   if (e?.rating) return e.rating;
-  const r = getRankings();
+  const r = getRankings(g);
   return r[id]?.elo ?? 1000;
 }
 
@@ -5748,7 +5930,22 @@ function simulateAllAi(t) {
   return n;
 }
 
-/* ---------------- rankings ---------------- */
+/* ---------------- rankings (per discipline — pool never touches snooker) ----------------
+ * Snooker keeps the original key `snooker.rankings.v1`. Each pool discipline
+ * gets its own key so eight / nine / english ratings evolve independently. */
+
+function rankKey(game) {
+  if (game === "eight") return "pool8.rankings.v1";
+  if (game === "nine") return "pool9.rankings.v1";
+  if (game === "english") return "poolEnglish.rankings.v1";
+  return LS_RANK;
+}
+function gameOf(t) {
+  return t?.game || "snooker";
+}
+function gameLabel(g) {
+  return g === "eight" ? "US 8-Ball" : g === "nine" ? "9-Ball" : g === "english" ? "English 8-Ball" : "Snooker";
+}
 
 function defaultRankings() {
   const r = {};
@@ -5765,9 +5962,9 @@ function defaultRankings() {
   return r;
 }
 
-function getRankings() {
+function getRankings(game = "snooker") {
   try {
-    const raw = localStorage.getItem(LS_RANK);
+    const raw = localStorage.getItem(rankKey(game));
     if (raw) {
       const r = JSON.parse(raw);
       if (r && typeof r === "object") return Object.assign(defaultRankings(), r);
@@ -5776,16 +5973,17 @@ function getRankings() {
   return defaultRankings();
 }
 
-function saveRankings(r) {
-  try { localStorage.setItem(LS_RANK, JSON.stringify(r)); } catch {}
+function saveRankings(r, game = "snooker") {
+  try { localStorage.setItem(rankKey(game), JSON.stringify(r)); } catch {}
 }
 
-function sortedRankings() {
-  return Object.values(getRankings()).sort((a, b) => b.elo - a.elo);
+function sortedRankings(game = "snooker") {
+  return Object.values(getRankings(game)).sort((a, b) => b.elo - a.elo);
 }
 
 function updateRankings(winnerId, loserId, k, t) {
-  const r = getRankings();
+  const g = gameOf(t);
+  const r = getRankings(g);
   // ensure both exist (human name/emoji sync from entrant)
   if (!r[winnerId]) r[winnerId] = { id: winnerId, name: winnerId, short: winnerId, emoji: "❓", elo: 1000, matches: 0, wins: 0, losses: 0, titles: 0 };
   if (!r[loserId]) r[loserId] = { id: loserId, name: loserId, short: loserId, emoji: "❓", elo: 1000, matches: 0, wins: 0, losses: 0, titles: 0 };
@@ -5812,17 +6010,18 @@ function updateRankings(winnerId, loserId, k, t) {
   L.elo = Math.round(L.elo + k * (0 - eb));
   W.matches++; W.wins++;
   L.matches++; L.losses++;
-  saveRankings(r);
+  saveRankings(r, g);
 }
 
 function addTitle(id, t) {
   if (!id) return;
-  const r = getRankings();
+  const g = gameOf(t);
+  const r = getRankings(g);
   if (!r[id]) return;
   r[id].titles = (r[id].titles || 0) + 1;
   const e = t ? lookupEntrant(t, id) : null;
   if (e && id === "human") { r.human.name = e.name; r.human.short = e.short; r.human.emoji = e.emoji; }
-  saveRankings(r);
+  saveRankings(r, g);
 }
 
 /* ---------------- persistence: current + history ---------------- */
@@ -5853,7 +6052,7 @@ function pushHistory(t) {
     const raw = localStorage.getItem(LS_TOURNEY + ".history");
     const h = raw ? JSON.parse(raw) : [];
     h.unshift({
-      id: t.id, format: t.format, size: t.size, bestOf: t.bestOf,
+      id: t.id, format: t.format, size: t.size, bestOf: t.bestOf, game: gameOf(t),
       championId: t.championId, runnerUpId: t.runnerUpId,
       entrants: t.entrants.map(e => ({ id: e.id, name: e.short || e.name, emoji: e.emoji })),
       championName: entrantName(t, t.championId),
@@ -5878,7 +6077,7 @@ function entrantsOf(t) {
   return t.entrants || [];
 }
 
-return { framesToWin, formatLabel, entrantName, createTournament, getMatch, isHumanMatch, matchReady, pendingAiMatches, nextHumanMatch, recordFrame, leagueTable, groupTables, simulateMatch, simulateAllAi, getRankings, saveRankings, sortedRankings, saveCurrent, loadCurrent, clearCurrent, loadHistory, entrantsOf, FORMATS, BESTOFS };
+return { framesToWin, formatLabel, entrantName, createTournament, getMatch, isHumanMatch, matchReady, pendingAiMatches, nextHumanMatch, recordFrame, leagueTable, groupTables, simulateMatch, simulateAllAi, gameOf, gameLabel, getRankings, saveRankings, sortedRankings, saveCurrent, loadCurrent, clearCurrent, loadHistory, entrantsOf, FORMATS, BESTOFS };
 })();
 
 /* ===== src/season.js ===== */
@@ -6777,6 +6976,112 @@ const ACADEMY_SCENARIOS = [
   },
 ];
 
+const POOL_SCENARIOS = [
+  {
+    id: "pool-nine-lowest", name: "Lowest First", icon: "9️⃣", level: "Beginner", lesson: "Nine-ball basics",
+    desc: "Three balls, lowest first. The 2 is the only legal first contact — pot it soft and hold for the 3.",
+    goal: "Pot the 2-ball (lowest).",
+    balls: [["cue", -14, 0], ["ball2", 0, -2], ["ball3", 10, 4], ["ball9", 20, -6]],
+    poolGame: "nine", game: "nine", tableId: "american9ft", rules: { lowest: 2 },
+    medals: { bronze: "Pot the lowest once.", silver: "3 pots, or 2 in a row.", gold: "3 in a row." },
+    verify(api, s) {
+      if (s.foul) return fail("Foul — " + s.foul.reason + ". Lowest first, no scratch.");
+      const b = api.find("ball2");
+      if (b && b.potted) return success("Lowest-first pot — perfect nine-ball route start.");
+      return neutral("No pot — find the 2-ball first.");
+    },
+  },
+  {
+    id: "pool-nine-combo", name: "Combo on the 9", icon: "💥", level: "Intermediate", lesson: "Nine-ball combos",
+    desc: "The 9 hangs near the corner. Play 1 into it — combinations win instantly in nine-ball.",
+    goal: "Pot the 9-ball by combination off the 1.",
+    balls: [["cue", -16, -4], ["ball1", 2, 0], ["ball9", 16, 6]],
+    poolGame: "nine", game: "nine", tableId: "american9ft", rules: { lowest: 1 },
+    medals: { bronze: "Combo it once.", silver: "3 combos, or 2 in a row.", gold: "3 in a row." },
+    verify(api, s) {
+      if (s.foul) return fail("Foul — " + s.foul.reason + ".");
+      const n = api.find("ball9");
+      if (n && n.potted) return success("Combo complete — the 9 wins from anywhere!");
+      return neutral("9 still up — drive the 1 into it.");
+    },
+  },
+  {
+    id: "pool-nine-safety", name: "Hook the Lowest", icon: "🪝", level: "Advanced", lesson: "Nine-ball safeties",
+    desc: "No clean look at the 1. Hide the cue behind the 6 — a legal safety only needs lowest-first contact.",
+    goal: "Finish with the 1 snookered (no clean path).",
+    balls: [["cue", -14, 8], ["ball1", 12, -2], ["ball6", 4, 2], ["ball9", 20, 8]],
+    poolGame: "nine", game: "nine", tableId: "american9ft", rules: { lowest: 1 },
+    hint: "Soft pace into the 6 — die behind it.",
+    medals: { bronze: "Hook it once.", silver: "3 hooks, or 2 in a row.", gold: "3 in a row." },
+    verify(api, s) {
+      const one = api.find("ball1"), cue = api.cueBall();
+      if (s.foul) return fail("Foul — " + s.foul.reason + ".");
+      if (!one || one.potted) return success("Lowest potted — even better than safe!");
+      if (cue && one) {
+        let blocked = false;
+        for (const b of api.engine.bodies) {
+          if (b === cue || b === one || b.potted || !b.active) continue;
+          const dx = one.x - cue.x, dz = one.z - cue.z;
+          const L2 = dx * dx + dz * dz || 1;
+          let t = ((b.x - cue.x) * dx + (b.z - cue.z) * dz) / L2;
+          t = Math.max(0, Math.min(1, t));
+          const d = Math.hypot(b.x - (cue.x + dx * t), b.z - (cue.z + dz * t));
+          if (d < (api.engine.table.ballR * 1.9)) { blocked = true; break; }
+        }
+        if (blocked) return success("Hooked — the 1 has no clean path!");
+      }
+      return neutral("Still a clean look — tuck the cue tighter.");
+    },
+  },
+  {
+    id: "pool-english-clear", name: "Pub Clearance", icon: "🍺", level: "Beginner", lesson: "English pool",
+    desc: "Two reds plus the black on the pub 7ft. Clear your reds, then the black — fouls give baulk in hand.",
+    goal: "Clear both reds, then the black.",
+    balls: [["cue", -16, 0], ["ered1", 0, -2], ["ered2", 8, 3], ["eight", 16, 0]],
+    poolGame: "english", game: "english", tableId: "english7ft", rules: { group: "ered" },
+    medals: { bronze: "Clear it once.", silver: "3 clearances, or 2 in a row.", gold: "3 in a row." },
+    verify(api, s, session) {
+      if (s.foul) { session.progress = 0; return fail("Foul (" + s.foul.reason + ") — restart the clearance."); }
+      const left = api.engine.bodies.filter(b => !b.isCue && b.active && !b.potted).length;
+      if (left === 0) return success("Pub clearance — reds and black, no mistakes!");
+      if ((s.pottedPoints || 0) > 0) { session.progress = (session.progress || 0) + 1; return neutral(`Lovely — ${left} ball${left === 1 ? "" : "s"} left.`); }
+      return neutral("No pot — take your time on the small table.");
+    },
+  },
+  {
+    id: "pool-english-colour", name: "Yellows Under Pressure", icon: "🟡", level: "Intermediate", lesson: "English pool",
+    desc: "Yellows with a blocker. Thin the first yellow without touching the red — pub jaws punish greed.",
+    goal: "Pot a yellow without fouling.",
+    balls: [["cue", -12, -6], ["eyellow1", 2, 0], ["ered1", 4, 3], ["eyellow2", 12, -2]],
+    poolGame: "english", game: "english", tableId: "english7ft", rules: { group: "eyellow" },
+    medals: { bronze: "Pot one clean.", silver: "3 pots, or 2 in a row.", gold: "3 in a row." },
+    verify(api, s) {
+      if (s.cuePotted) return fail("In-off! Pub tables bite back.");
+      if (s.foul) return fail("Foul — " + s.foul.reason + ".");
+      const y = api.find("eyellow1");
+      const y2 = api.find("eyellow2");
+      if ((y && y.potted) || (y2 && y2.potted)) return success("Yellow down, cue safe — pub snooker avoided.");
+      return neutral("No yellow yet — pick the clean edge.");
+    },
+  },
+  {
+    id: "pool-eight-shape", name: "Shape for the 8", icon: "🎱", level: "Intermediate", lesson: "US 8-ball shape",
+    desc: "One stripe left plus the 8 on the American 9ft. Pot the stripe and hold shape for the black.",
+    goal: "Pot the stripe, leave the 8 on.",
+    balls: [["cue", -12, 0], ["ball13", 2, -2], ["ball8", 12, 3]],
+    poolGame: "eight", game: "eight", tableId: "american9ft", rules: { group: "stripe" },
+    medals: { bronze: "Shape it once.", silver: "3 times, or 2 in a row.", gold: "3 in a row." },
+    verify(api, s) {
+      if (s.foul) return fail("Foul — " + s.foul.reason + ".");
+      const st = api.find("ball13");
+      const e8 = api.find("ball8");
+      if (st && st.potted && e8 && !e8.potted) return success("Shape held — the 8 is on for the frame!");
+      if (e8 && e8.potted) return fail("Early 8 — shape first, glory second.");
+      return neutral("Stripe still up — hold the cue for the 8.");
+    },
+  },
+];
+
 function inZone(b, z) {
   return b.x >= Math.min(z.x1, z.x2) && b.x <= Math.max(z.x1, z.x2) &&
          b.z >= Math.min(z.z1, z.z2) && b.z <= Math.max(z.z1, z.z2);
@@ -6840,8 +7145,9 @@ function deleteCustomLayout(id) {
   delete m[id];
   saveCustomLayouts(m);
 }
-const CUSTOM_IDS = new Set(["cue", "yellow", "green", "brown", "blue", "pink", "black"]);
+const CUSTOM_IDS = new Set(["cue", "yellow", "green", "brown", "blue", "pink", "black", "eight"]);
 function isRedId(id) { return /^red([1-9]|1[0-5])$/.test(id); }
+function isPoolId(id) { return /^ball([1-9]|1[0-5])$/.test(id) || /^(ered|eyellow)\d*$/.test(id); }
 
 function validateLayoutData(obj) {
   if (!obj || typeof obj !== "object" || Array.isArray(obj)) return { ok: false, error: "Layout must be an object." };
@@ -6861,10 +7167,10 @@ function validateLayoutData(obj) {
     if (x < -49 || x > 49 || z < -24 || z > 24) return { ok: false, error: `Ball ${id}: out of bounds (|x|≤49, |z|≤24).` };
     if (id === "cue") cueCount++;
     else if (CUSTOM_IDS.has(id)) { /* colour ok */ }
-    else if (isRedId(id)) {
+    else if (isRedId(id) || isPoolId(id)) {
       if (seenRed.has(id)) return { ok: false, error: `Duplicate ball id ${id}.` };
       seenRed.add(id);
-    } else return { ok: false, error: `Unknown ball id "${id}". Use cue, redN or a colour.` };
+    } else return { ok: false, error: `Unknown ball id "${id}". Use cue, redN, a colour, ballN or ered/eyellow.` };
   }
   if (cueCount !== 1) return { ok: false, error: "Layout needs exactly one cue ball." };
   // overlap check (2 ball radii + margin)
@@ -7037,7 +7343,7 @@ function recordChallengeShot(kind, key, wasSuccess) {
 /* ---------------- scenario lookup across all sources ---------------- */
 function getScenarioById(id) {
   if (!id) return null;
-  let s = SCENARIOS.find(x => x.id === id) || ACADEMY_SCENARIOS.find(x => x.id === id);
+  let s = SCENARIOS.find(x => x.id === id) || ACADEMY_SCENARIOS.find(x => x.id === id) || POOL_SCENARIOS.find(x => x.id === id);
   if (s) return s;
   const customs = loadCustomLayouts();
   if (customs[id]) return makeCustomScenario(id, customs[id]);
@@ -7070,14 +7376,27 @@ class PracticeSession {
     this.lastVerdict = null;
     if (sc.standard) api.buildStandard();
     else api.buildCustom(sc.balls);
-    // install rules state
+    // install rules state (snooker default; pool disciplines carry their own)
+    const pg = sc.poolGame || sc.game || null;
     const r = sc.rules || {};
-    api.rules.redsRemaining = r.reds ?? 15;
-    api.rules.phase = r.phase || "red";
-    api.rules.seqIndex = r.seqIndex ?? 0;
-    if (r.seq) api.rules.SEQ = [...r.seq];
-    else api.rules.SEQ = ["yellow", "green", "brown", "blue", "pink", "black"];
-    api.rules.freeBall = false;
+    if (pg === "eight" || pg === "nine" || pg === "english") {
+      try { api.rules.reset(); } catch {}
+      if (api.rules.breakShot != null) api.rules.breakShot = false;
+      if (pg === "eight" || pg === "english") {
+        const g0 = r.group || null;
+        if (g0) { api.rules.groups = [g0, g0 === (pg === "eight" ? "solid" : "ered") ? (pg === "eight" ? "stripe" : "eyellow") : (pg === "eight" ? "solid" : "ered")]; api.rules.open = false; api.rules.phase = "groups"; }
+        else { api.rules.groups = [null, null]; api.rules.open = true; api.rules.phase = "open"; }
+      }
+      if (pg === "nine" && r.lowest != null) { /* lowest derived from table; nothing to preset */ }
+      api.rules.freeBall = false;
+    } else {
+      api.rules.redsRemaining = r.reds ?? 15;
+      api.rules.phase = r.phase || "red";
+      api.rules.seqIndex = r.seqIndex ?? 0;
+      if (r.seq) api.rules.SEQ = [...r.seq];
+      else api.rules.SEQ = ["yellow", "green", "brown", "blue", "pink", "black"];
+      api.rules.freeBall = false;
+    }
     api.snapshot();
     if (sc.aim) api.input.setAim(sc.aim[0], sc.aim[1]);
     else api.input.setAim(1, 0.055);
@@ -7135,7 +7454,7 @@ class PracticeSession {
   }
 }
 
-return { loadRecords, saveRecords, starCount, starString, zoneDistToCentre, loadCustomLayouts, saveCustomLayouts, deleteCustomLayout, validateLayoutData, exportLayoutData, importLayoutData, makeCustomScenario, listCustomScenarios, dayKey, weekKey, getChallengeDef, loadChallengeRecords, saveChallengeRecords, recordChallengeShot, getScenarioById, PracticeSession, SCENARIOS, ACADEMY_SCENARIOS };
+return { loadRecords, saveRecords, starCount, starString, zoneDistToCentre, loadCustomLayouts, saveCustomLayouts, deleteCustomLayout, validateLayoutData, exportLayoutData, importLayoutData, makeCustomScenario, listCustomScenarios, dayKey, weekKey, getChallengeDef, loadChallengeRecords, saveChallengeRecords, recordChallengeShot, getScenarioById, PracticeSession, SCENARIOS, ACADEMY_SCENARIOS, POOL_SCENARIOS };
 })();
 
 /* ===== src/eightball.js ===== */
@@ -7301,6 +7620,258 @@ function foulText(f) { return f ? `(${f.reason})` : ""; }
 function name8() { return "The 8-ball drops"; }
 
 return { groupOfNum, groupLabel, EightBallRules, EIGHT_RACK, EIGHT_COLORS };
+})();
+
+/* ===== src/nineball.js ===== */
+__snooker_offline["src/nineball.js"] = (() => {
+"use strict";
+/* =========================================================================
+ * nineball.js — 9-ball pool rules engine + rack data. Pure logic, no DOM,
+ * no physics. Mirrors the EightBallRules interface (reset, targetLabel,
+ * adjudicate) so main.js can swap rules objects per game type.
+ *
+ * VERIFIED RULES (WPA simplified, shown in the rules modal):
+ * - Diamond rack 1-9: 1 on the foot spot (apex), 9 in the centre, the rest
+ *   random. Cue ball breaks from the KITCHEN (behind the head string).
+ * - Always hit the LOWEST-numbered ball first. Potting any ball legally
+ *   continues the visit (combinations count — e.g. 1->9 wins). The 9-ball
+ *   wins the frame whenever it drops legally, including on the break.
+ * - Fouls: wrong first contact, no contact, or in-off. Penalty is ball in
+ *   hand ANYWHERE for the opponent. A 9-ball potted on a foul respots and
+ *   the turn passes (no win). No points, no respots otherwise.
+ * - Not implemented (noted in guide): push-out after the break, the
+ *   three-consecutive-foul loss, called-shot / no-rail rules.
+ * ========================================================================= */
+
+const NINE_RACK = [
+  [1],
+  [2, 3],
+  [4, 9, 5],
+  [6, 7],
+  [8],
+];
+/* Loose diamond fill order used at runtime: apex 1, 9 centre, rest by number.
+ * NINE_RACK above is the canonical pattern doc; buildNineFrame() lays the
+ * diamond explicitly so ball 1 sits on the foot spot and 9 sits mid-rack. */
+
+const NINE_COLORS = {
+  1: "#f6c90e", 2: "#2456c8", 3: "#c02020", 4: "#6a2fa0",
+  5: "#e07b1f", 6: "#1e7a3c", 7: "#7a2a22", 8: "#232323", 9: "#f6c90e",
+};
+
+function lowestOf(bodies) {
+  let best = null;
+  for (const b of bodies) {
+    if (b.isCue || b.potted || !b.active) continue;
+    if (b.num == null || b.num < 1 || b.num > 9) continue;
+    if (!best || b.num < best.num) best = b;
+  }
+  return best;
+}
+
+class NineBallRules {
+  constructor() {
+    this.game = "nine";
+    this.SEQ = [];
+    this.reset();
+  }
+  reset() {
+    this.breakShot = true;
+    this.winnerSide = -1;
+    this.winReason = "";
+    this.seqIndex = 0;
+    this.redsRemaining = 0;
+    this.freeBall = false;
+    this.phase = "run";
+  }
+  targetLabel() { return this.lowestNum != null ? `On ${this.lowestNum}-ball` : "On lowest"; }
+  targetLabelFor() { return this.targetLabel(); }
+  isFinalBlack() { return false; }
+  remainingPoints() { return 0; }
+
+  /**
+   * shot = { firstHit: body|null, potted: body[], cuePotted: bool,
+   *          side: match side, breakShot: bool }
+   * Respot is reported via `respotNine: true` when a fouled 9 must come back.
+   */
+  adjudicate(shot) {
+    const first = shot.firstHit || null;
+    const potted = shot.potted || [];
+    const isBreak = !!shot.breakShot;
+    const fail = reason => ({ foul: { reason, penalty: 0 } });
+    const lowest = this.lowestNum;
+    const nineDown = potted.some(b => b.num === 9);
+
+    let foul = null;
+    if (shot.cuePotted) {
+      foul = fail("In-off — cue ball potted").foul;
+    } else if (!first) {
+      foul = fail("No contact with any ball").foul;
+    } else if (lowest != null && (first.num == null || first.num !== lowest)) {
+      const got = first.num != null ? `${first.num}-ball` : "wrong ball";
+      foul = fail(`Wrong first contact — ${lowest}-ball was on (${got} hit)`).foul;
+    } else if (first.num == null || first.num < 1 || first.num > 9) {
+      foul = fail("Wrong first contact — lowest ball required").foul;
+    }
+
+    if (nineDown) {
+      if (!foul) {
+        return { foul, continue: false, gameOver: { winner: shot.side, reason: isBreak ? "9-BALL ON THE BREAK! What a start!" : "The 9-ball drops — frame over!" }, own: potted, opp: [], eightDown: false, nineDown: true, respotNine: false, assigned: null };
+      }
+      // 9 on a foul never wins — it respots and the turn passes.
+      return { foul, continue: false, gameOver: null, own: [], opp: [], eightDown: false, nineDown: true, respotNine: true, assigned: null };
+    }
+    if (foul) return { foul, continue: false, gameOver: null, own: [], opp: [], eightDown: false, nineDown: false, respotNine: false, assigned: null };
+    if (potted.length > 0) {
+      return { foul, continue: true, gameOver: null, own: potted, opp: [], eightDown: false, nineDown: false, respotNine: false, assigned: null };
+    }
+    return { foul, continue: false, gameOver: null, own: [], opp: [], eightDown: false, nineDown: false, respotNine: false, assigned: null };
+  }
+}
+
+return { lowestOf, NineBallRules, NINE_RACK, NINE_COLORS };
+})();
+
+/* ===== src/english8.js ===== */
+__snooker_offline["src/english8.js"] = (() => {
+"use strict";
+/* =========================================================================
+ * english8.js — English (pub) 8-ball rules engine + rack data. Pure logic,
+ * no DOM, no physics. Same adjudicate interface as EightBallRules so
+ * main.js can swap rules per game type.
+ *
+ * VERIFIED RULES (old-EPA pub simplified, shown in the rules modal):
+ * - 15-ball triangle: black on the foot spot, reds (7, unnumbered) and
+ *   yellows (7, unnumbered) alternating around it, apex toward the head.
+ *   Cue ball breaks from BAULK (behind the baulk line).
+ * - Table is OPEN after the break — groups (Reds / Yellows) are assigned by
+ *   the first ball potted on a later visit (both groups at once leaves it
+ *   open). Clear your colour, then the black wins the frame.
+ * - Legal first contact: your colour (any colour on an open table, black
+ *   only when it is on — black included on the break). Anything else, no
+ *   contact, or an in-off is a foul.
+ * - EVERY foul is ball in hand IN BAULK (behind the baulk line) — the pub
+ *   rule, distinct from American ball-anywhere. No points, no respots.
+ * - Black on the break: respotted, visit continues (no win/loss). Early
+ *   black otherwise loses the frame. Black + foul loses as well.
+ * ========================================================================= */
+
+const ENGLISH_RACK = [
+  ["R"],
+  ["Y", "R"],
+  ["R", "eight", "Y"],
+  ["Y", "R", "Y", "R"],
+  ["R", "Y", "R", "Y", "R"],
+];
+
+const ENGLISH_COLORS = { R: "#c02020", Y: "#e8c33a", eight: "#191919" };
+
+function eGroupLabel(g) {
+  return g === "ered" ? "Reds" : g === "eyellow" ? "Yellows" : "Black";
+}
+
+class EnglishEightRules {
+  constructor() {
+    this.game = "english";
+    this.SEQ = [];
+    this.reset();
+  }
+  reset() {
+    this.phase = "open";
+    this.groups = [null, null];
+    this.open = true;
+    this.breakShot = true;
+    this.winnerSide = -1;
+    this.winReason = "";
+    this.seqIndex = 0;
+    this.redsRemaining = 0;
+    this.freeBall = false;
+  }
+  groupOf(side) { return this.groups[side] || null; }
+  targetLabel() {
+    if (this.phase === "done") return "Game over";
+    return "Open table";
+  }
+  targetLabelFor(side) {
+    if (this.phase === "done") return "Game over";
+    const g = this.groupOf(side);
+    if (!g) return "Open table";
+    return eGroupLabel(g);
+  }
+  isFinalBlack() { return false; }
+  remainingPoints() { return 0; }
+
+  /**
+   * shot = { firstHit, potted, cuePotted, side, group: 'ered'|'eyellow'|null,
+   *          onBlack: bool, breakShot: bool }
+   */
+  adjudicate(shot) {
+    const first = shot.firstHit || null;
+    const potted = shot.potted || [];
+    const group = shot.group || null;
+    const onBlack = !!shot.onBlack;
+    const isBreak = !!shot.breakShot;
+    const fail = reason => ({ foul: { reason, penalty: 0 } });
+
+    const isBlack = b => (b.baseId || b.id) === "eight" || b.kind === "eight" || b.num === "B";
+    const blackDown = potted.some(isBlack);
+    const ownDown = potted.filter(b => group && (b.group === group));
+    const oppDown = potted.filter(b => {
+      if (isBlack(b)) return false;
+      return group ? b.group !== group : false;
+    });
+    const openDown = !group ? potted.filter(b => b.group === "ered" || b.group === "eyellow") : [];
+
+    let foul = null;
+    if (shot.cuePotted) {
+      foul = fail("In-off — cue ball potted").foul;
+    } else if (!first) {
+      foul = fail("No contact with any ball").foul;
+    } else {
+      const fg = first.group;
+      const firstIsBlack = isBlack(first);
+      if (isBreak) {
+        // any first contact legal on the break (black included)
+      } else if (onBlack) {
+        if (!firstIsBlack) foul = fail("Wrong first contact — the black is on").foul;
+      } else if (group) {
+        if (firstIsBlack || fg !== group) {
+          foul = fail(`Wrong first contact — ${group === "ered" ? "Reds" : "Yellows"} required`).foul;
+        }
+      } else {
+        if (fg !== "ered" && fg !== "eyellow" && !firstIsBlack) {
+          foul = fail("Wrong first contact — a colour is on").foul;
+        }
+      }
+    }
+
+    if (blackDown) {
+      if (isBreak) {
+        // Pub rule: black on the break respots — no win, no loss.
+        if (foul) return { foul, continue: false, gameOver: null, own: ownDown, opp: oppDown, eightDown: true, respotBlack: true, assigned: null };
+        return { foul, continue: true, gameOver: null, own: ownDown, opp: oppDown, eightDown: true, respotBlack: true, assigned: null };
+      }
+      if (!foul && onBlack) {
+        return { foul, continue: false, gameOver: { winner: shot.side, reason: "The black drops — frame over!" }, own: ownDown, opp: oppDown, eightDown: true, respotBlack: false, assigned: null };
+      }
+      const why = foul ? `Black down ${foul.reason ? `(${foul.reason})` : ""} — frame over.` : "Early black — the frame slips away.";
+      return { foul, continue: false, gameOver: { winner: 1 - shot.side, reason: why }, own: ownDown, opp: oppDown, eightDown: true, respotBlack: false, assigned: null };
+    }
+    if (foul) return { foul, continue: false, gameOver: null, own: ownDown, opp: oppDown, eightDown: false, respotBlack: false, assigned: null };
+
+    let assigned = null;
+    if (!group && !isBreak && openDown.length) {
+      const kinds = new Set(openDown.map(b => b.group));
+      if (kinds.size === 1) assigned = openDown[0].group;
+    }
+    if (ownDown.length > 0 || openDown.length > 0) {
+      return { foul, continue: true, gameOver: null, own: ownDown.length ? ownDown : openDown, opp: oppDown, eightDown: false, respotBlack: false, assigned };
+    }
+    return { foul, continue: false, gameOver: null, own: [], opp: oppDown, eightDown: false, respotBlack: false, assigned };
+  }
+}
+
+return { eGroupLabel, EnglishEightRules, ENGLISH_RACK, ENGLISH_COLORS };
 })();
 
 /* ===== src/ui.js ===== */
@@ -7558,6 +8129,10 @@ class UIManager {
       this.el.turnBanner.innerHTML = st.ballInHand
         ? (st.placeAnywhere
           ? `<b>${turn}</b> — ball in hand: click <b>anywhere</b> to place, then <b>Place</b>`
+          : st.placeKitchen
+          ? `<b>${turn}</b> — kitchen break: click <b>behind the head string</b> to place, then <b>Place</b>`
+          : st.placeBaulk
+          ? `<b>${turn}</b> — ball in hand: click inside <b>baulk</b> to place, then <b>Place</b>`
           : `<b>${turn}</b> — ball in hand: click inside the <b>D</b> to place, then <b>Place</b>`)
         : `<b>${turn}</b> to play`;
     }
@@ -7571,7 +8146,7 @@ class UIManager {
     document.getElementById("placeBar").hidden = !st.ballInHand;
     document.getElementById("shootBar").hidden = !!st.ballInHand;
     const hint = this.el.cueHint;
-    if (st.ballInHand) hint.textContent = "Placement mode — click in the D. Drag orbits the 3D camera · Shift+wheel zooms.";
+    if (st.ballInHand) hint.textContent = st.placeAnywhere ? "Placement mode — click anywhere. Drag orbits the 3D camera · Shift+wheel zooms." : st.placeKitchen ? "Kitchen break — click behind the head string. Drag orbits · Shift+wheel zooms." : st.placeBaulk ? "Baulk in hand — click inside baulk. Drag orbits · Shift+wheel zooms." : "Placement mode — click in the D. Drag orbits the 3D camera · Shift+wheel zooms.";
     else if (st.aimLocked) hint.textContent = "Locked ✓ — click Shoot (or Space). Unlock / right-click / Esc / L to re-aim. ◀ ▶ nudge · drag orbits · wheel = power.";
     else hint.textContent = "Move to aim · click table (or Lock) to freeze · wheel = power · ◀ ▶ / ←/→ nudge · F = fine aim · spin via cue-tip dot · Shoot / Space.";
   }
@@ -7633,6 +8208,8 @@ const MODULES_IN_ORDER = [
   "src/season.js",
   "src/practice.js",
   "src/eightball.js",
+  "src/nineball.js",
+  "src/english8.js",
   "src/ui.js",
   "src/offline.js",
   "src/main.js",
@@ -7893,19 +8470,21 @@ const { AudioManager } = __snooker_offline["src/audio.js"];
 const { PhysicsEngine, makeBody, pocketPositions } = __snooker_offline["src/physics.js"];
 const { SnookerRules, POINTS } = __snooker_offline["src/rules.js"];
 const { EightBallRules, EIGHT_RACK, EIGHT_COLORS, groupOfNum, groupLabel } = __snooker_offline["src/eightball.js"];
+const { NineBallRules, NINE_COLORS, lowestOf } = __snooker_offline["src/nineball.js"];
+const { EnglishEightRules, ENGLISH_RACK, ENGLISH_COLORS, eGroupLabel } = __snooker_offline["src/english8.js"];
 const { MatchManager } = __snooker_offline["src/match.js"];
 const { Renderer } = __snooker_offline["src/renderer.js"];
 const { InputController } = __snooker_offline["src/input.js"];
 const { UIManager } = __snooker_offline["src/ui.js"];
-const { SCENARIOS, ACADEMY_SCENARIOS, PracticeSession, loadRecords, getScenarioById, listCustomScenarios, starCount, starString, loadCustomLayouts, saveCustomLayouts, deleteCustomLayout, validateLayoutData, exportLayoutData, importLayoutData, makeCustomScenario, dayKey, weekKey, getChallengeDef, loadChallengeRecords, recordChallengeShot } = __snooker_offline["src/practice.js"];
+const { SCENARIOS, ACADEMY_SCENARIOS, POOL_SCENARIOS, PracticeSession, loadRecords, getScenarioById, listCustomScenarios, starCount, starString, loadCustomLayouts, saveCustomLayouts, deleteCustomLayout, validateLayoutData, exportLayoutData, importLayoutData, makeCustomScenario, dayKey, weekKey, getChallengeDef, loadChallengeRecords, recordChallengeShot } = __snooker_offline["src/practice.js"];
 const { AIController, AI_DIFFICULTIES, AI_PERSONALITIES, getDifficulty, getPersonality } = __snooker_offline["src/ai.js"];
 const { AI_ROSTER, getRosterPlayer, makeHumanEntrant } = __snooker_offline["src/roster.js"];
 const { loadRivals, saveRivals, getRivalRec, recordRivalFrame, rivalWinPct } = __snooker_offline["src/rivals.js"];
-const { loadCareer, saveCareer, recordShot, recordFrame: recordCareerFrame, recordEvent, addEarnings, prizeForEvent, getCue, getVenue, getRest, getChalk, CUES, VENUES, RESTS, CHALKS, ACHIEVEMENTS, getAchievement, COMPETITION_PRESET, buyCue, buyVenue, cueAffordable, venueAffordable, buyRest, buyChalk, restAffordable, chalkAffordable, recordCentury, recordEightRunout } = __snooker_offline["src/career.js"];
+const { loadCareer, saveCareer, recordShot, recordFrame: recordCareerFrame, recordEvent, addEarnings, prizeForEvent, getCue, getVenue, getRest, getChalk, CUES, VENUES, RESTS, CHALKS, ACHIEVEMENTS, getAchievement, COMPETITION_PRESET, buyCue, buyVenue, cueAffordable, venueAffordable, buyRest, buyChalk, restAffordable, chalkAffordable, recordCentury, recordEightRunout, recordNineRunout, recordEnglishRunout } = __snooker_offline["src/career.js"];
 const { createScorecard, cardNewFrame, cardLogShot, cardEndFrame, scorecardHTML, lastShotLine } = __snooker_offline["src/scorecard.js"];
 const { createReplayBuffer, replayBegin, replayCapture, replayFinish, measureCueTravel, createReplayPlayer, replayPlayerStart, replayPlayerStop, replayPlayerTick, replayAvailable } = __snooker_offline["src/replay.js"];
 const { isFramePoint, isMatchPoint, venueTagline, matchBarText } = __snooker_offline["src/present.js"];
-const { FORMATS, BESTOFS, framesToWin, formatLabel, createTournament, getMatch, isHumanMatch, matchReady, pendingAiMatches, nextHumanMatch, recordFrame, simulateMatch, simulateAllAi, leagueTable, groupTables, entrantName, getRankings, sortedRankings, loadHistory, saveCurrent, loadCurrent, clearCurrent } = __snooker_offline["src/tournament.js"];
+const { FORMATS, BESTOFS, framesToWin, formatLabel, createTournament, getMatch, isHumanMatch, matchReady, pendingAiMatches, nextHumanMatch, recordFrame, simulateMatch, simulateAllAi, leagueTable, groupTables, entrantName, getRankings, sortedRankings, loadHistory, gameOf, gameLabel, saveCurrent, loadCurrent, clearCurrent } = __snooker_offline["src/tournament.js"];
 const { SEASON_EVENTS, SEASON_MILESTONES, getSeasonDef, loadSeason, saveSeason, startNewSeason, seasonEventState, canEnterEvent, refreshAvailability, nextPlayableDef, recordSeasonFrame, humanFinishIn, pointsForFinish, completeSeasonEvent, failQualifier, skipSeasonEvent, loadSeasonHistory, saveSeasonHistory, recordEventChampion, archiveSeason, seasonFinished } = __snooker_offline["src/season.js"];
 /* =========================================================================
  * main.js — bootstrap + game loop. Wires the modules together:
@@ -7933,14 +8512,29 @@ const { SEASON_EVENTS, SEASON_MILESTONES, getSeasonDef, loadSeason, saveSeason, 
 
 
 
+
+
 const settings = store.load();
 const mode = getMode("snooker2p");
 let table = getTable((store.load(), store.settings.tableId) || mode.tableId);
-/** Active table id: tournament ties ALWAYS use Championship 12ft; quick match + practice use the settings table. */
-function resolveTableId() {
-  if (tourney && tourney.playingMatchId) return "snooker12ft";
-  if (tourney && tourney.current && tourney.current.status === "live") return "snooker12ft";
-  return settings.tableId || "snooker12ft";
+/** Active table id: tournament ties use their discipline table (snooker =
+ *  Championship, US pool = American 9ft, English = pub 7ft); quick match +
+ *  practice use the settings table. */
+ function resolveTableId() {
+   if (tourney && tourney.playingMatchId && tourney.current) {
+     const g = tourney.current.game || "snooker";
+     if (g === "nine" || g === "eight") return "american9ft";
+     if (g === "english") return "english7ft";
+     return "snooker12ft";
+   }
+   if (practice && practice.scenario && (practice.scenario.tableId)) return practice.scenario.tableId;
+   return settings.tableId || "snooker12ft";
+ }
+/** Default table for a quick-match discipline (used when switching games). */
+function defaultTableFor(game) {
+  if (game === "nine" || game === "eight") return "american9ft";
+  if (game === "english") return "english7ft";
+  return "snooker12ft";
 }
 /** Swap engine+renderer to a shared TABLES definition (no rebuild — next newFrame re-spots balls). */
 function applyTable(id) {
@@ -7966,10 +8560,27 @@ if (renderer.mode === "2d") renderer.enterTopView();
 const engine = new PhysicsEngine(table);
 const snookerRules = new SnookerRules();
 const eightRules = new EightBallRules();
-let rules = snookerRules; // ACTIVE rules: practice + tournaments always snooker
+const nineRules = new NineBallRules();
+const englishRules = new EnglishEightRules();
+let rules = snookerRules; // ACTIVE rules: quick match / practice / tournaments swap this
+/** Active discipline: tournament ties carry their own game; practice drills
+ *  carry theirs; otherwise the quick-match picker (settings.gameType). */
+function activeGame() {
+  if (tourney && tourney.playingMatchId && tourney.current) return tourney.current.game || "snooker";
+  if (practice && practice.scenario && practice.scenario.game && practice.scenario.game !== "snooker") return practice.scenario.game;
+  if (practice && practice.scenario && practice.scenario.poolGame) return practice.scenario.poolGame;
+  const g = settings.gameType || "snooker";
+  return ["snooker", "eight", "nine", "english"].includes(g) ? g : "snooker";
+}
 /** 8-ball is a quick-match mode only (never practice, never tournaments). */
 function isEightGame() {
-  return !practice && !tourney.playingMatchId && settings.gameType === "eight";
+  return activeGame() === "eight";
+}
+function isNineGame() { return activeGame() === "nine"; }
+function isEnglishGame() { return activeGame() === "english"; }
+function isPoolGame() { const g = activeGame(); return g === "eight" || g === "nine" || g === "english"; }
+function rulesFor(game) {
+  return game === "eight" ? eightRules : game === "nine" ? nineRules : game === "english" ? englishRules : snookerRules;
 }
 const match = new MatchManager(settings);
 const audio = new AudioManager(settings);
@@ -8173,8 +8784,18 @@ function humanWonFrame(winner) {
 function frameMode() {
   if (practice) return "practice";
   if (tourney.playingMatchId) return "tourney";
-  if (ai.active) return isEightGame() ? "eight-vsai" : "vsai";
-  return isEightGame() ? "eight-local" : "local";
+  if (ai.active) {
+    const g = activeGame();
+    if (g === "eight") return "eight-vsai";
+    if (g === "nine") return "nine-vsai";
+    if (g === "english") return "english-vsai";
+    return "vsai";
+  }
+  const g = activeGame();
+  if (g === "eight") return "eight-local";
+  if (g === "nine") return "nine-local";
+  if (g === "english") return "english-local";
+  return "local";
 }
 /** Venue an event is staged at. Each round gets its own table so a
  * tournament tours the colours: early ties on club green, business end on
@@ -8202,6 +8823,9 @@ function aiScores() {
 function eightActiveBalls() {
   return engine.bodies.filter(b => !b.isCue && b.active && !b.potted);
 }
+function poolActiveBalls() {
+  return engine.bodies.filter(b => !b.isCue && b.active && !b.potted);
+}
 function eightGroupBalls(side) {
   const g = eightRules.groups[side];
   if (!g) return [];
@@ -8216,6 +8840,45 @@ function eightTargetLabel(side) {
   const g = eightRules.groups[side];
   if (!g) return "Open table";
   return eightOnEight(side) ? "8-ball" : groupLabel(g);
+}
+/* ---- nine-ball helpers: lowest ball is always on ---- */
+function nineActiveBalls() { return poolActiveBalls(); }
+function nineLowest() {
+  let best = null;
+  for (const b of engine.bodies) {
+    if (b.isCue || b.potted || !b.active) continue;
+    if (b.num == null || b.num < 1 || b.num > 9) continue;
+    if (!best || b.num < best.num) best = b;
+  }
+  return best;
+}
+function nineTargetLabel() {
+  if (nineRules.phase === "done") return "Game over";
+  const l = nineLowest();
+  return l ? `On ${l.num}-ball` : "Table clear";
+}
+/* ---- English pool helpers: reds vs yellows, black last ---- */
+function englishActiveBalls() { return poolActiveBalls(); }
+function englishGroupBalls(side) {
+  const g = englishRules.groups[side];
+  if (!g) return [];
+  return engine.bodies.filter(b => b.active && !b.potted && b.group === g);
+}
+function englishOnBlack(side) {
+  const g = englishRules.groups[side];
+  return !!g && englishGroupBalls(side).length === 0;
+}
+function englishTargetLabel(side) {
+  if (englishRules.phase === "done") return "Game over";
+  const g = englishRules.groups[side];
+  if (!g) return "Open table";
+  return englishOnBlack(side) ? "Black" : eGroupLabel(g);
+}
+function poolTargetLabel(side) {
+  const g = activeGame();
+  if (g === "nine") return nineTargetLabel();
+  if (g === "english") return englishTargetLabel(side);
+  return eightTargetLabel(side);
 }
 function clamp01(v) { return Math.max(0.05, Math.min(1, v)); }
 
@@ -8263,11 +8926,12 @@ function buildEightFrame() {
   uidc = 0;
   const bodies = [];
   const R = table.ballR;
+  const headX = table.headStringX ?? table.baulkLineX;
   bodies.push(makeBody({
     uid: uidc++, id: "cue", kind: "cue", isCue: true, color: "#f6f2e8",
-    x: table.baulkLineX - 5, z: -5.5,
+    x: headX - 5, z: -5.5,
   }));
-  const apexX = 16;
+  const apexX = table.footSpotX ?? 16;
   EIGHT_RACK.forEach((row, r) => {
     row.forEach((num, k) => {
       const x = apexX + r * (R * 2 * 0.88);
@@ -8279,6 +8943,77 @@ function buildEightFrame() {
         group: groupOfNum(num), num, stripe,
         color: EIGHT_COLORS[num], x, z,
       }));
+    });
+  });
+  engine.setBodies(bodies);
+  engine.separateAll();
+  return bodies;
+}
+
+/* 9-ball diamond: 1 on the foot spot (apex), 9 centre, rest by number.
+ * Break from the kitchen (behind the head string). */
+function buildNineFrame() {
+  uidc = 0;
+  const bodies = [];
+  const R = table.ballR;
+  const headX = table.headStringX ?? table.baulkLineX;
+  bodies.push(makeBody({
+    uid: uidc++, id: "cue", kind: "cue", isCue: true, color: "#f6f2e8",
+    x: headX - 5, z: -5.5,
+  }));
+  const apexX = table.footSpotX ?? 16;
+  // diamond rows: [1] [2,3] [4,9,5] [6,7] [8] — standard 9-ball: stripe only on the 9.
+  const rows = [[1], [2, 3], [4, 9, 5], [6, 7], [8]];
+  rows.forEach((row, r) => {
+    row.forEach((num, k) => {
+      const x = apexX + r * (R * 2 * 0.88);
+      const z = (k - r / 2) * (R * 2 + 0.04);
+      bodies.push(makeBody({
+        uid: uidc++, id: "ball" + num, kind: "nine", baseId: "nine",
+        group: "nine", num, stripe: num === 9,
+        color: NINE_COLORS[num], x, z,
+      }));
+    });
+  });
+  engine.setBodies(bodies);
+  engine.separateAll();
+  return bodies;
+}
+
+/* English 8-ball: 15-ball triangle, black on the foot spot, alternating
+ * reds (un-numbered) and yellows. Break from baulk. */
+function buildEnglishFrame() {
+  uidc = 0;
+  const bodies = [];
+  const R = table.ballR;
+  bodies.push(makeBody({
+    uid: uidc++, id: "cue", kind: "cue", isCue: true, color: "#f6f2e8",
+    x: table.baulkLineX - 4, z: -4,
+  }));
+  const apexX = table.footSpotX ?? 14;
+  let ri = 0, yi = 0;
+  ENGLISH_RACK.forEach((row, r) => {
+    row.forEach((cell, k) => {
+      const x = apexX + r * (R * 2 * 0.88);
+      const z = (k - r / 2) * (R * 2 + 0.04);
+      if (cell === "eight") {
+        bodies.push(makeBody({
+          uid: uidc++, id: "eight", kind: "eight", baseId: "eight",
+          group: "eight", stripe: false, color: "#191919", x, z,
+        }));
+      } else if (cell === "R") {
+        ri++;
+        bodies.push(makeBody({
+          uid: uidc++, id: "ered" + ri, kind: "ered", baseId: "ered",
+          group: "ered", color: "#c02020", x, z,
+        }));
+      } else {
+        yi++;
+        bodies.push(makeBody({
+          uid: uidc++, id: "eyellow" + yi, kind: "eyellow", baseId: "eyellow",
+          group: "eyellow", color: "#e8c33a", x, z,
+        }));
+      }
     });
   });
   engine.setBodies(bodies);
@@ -8341,6 +9076,22 @@ function targetIds() {
     }
     return set;
   }
+  if (isNineGame()) {
+    const l = nineLowest();
+    if (l) set.add(l.uid);
+    return set;
+  }
+  if (isEnglishGame()) {
+    const side = match.current;
+    const g = englishRules.groups[side];
+    for (const b of englishActiveBalls()) {
+      const isB = b.kind === "eight" || (b.baseId || b.id) === "eight" || b.num === "B";
+      if (!g) { if (!isB) set.add(b.uid); }
+      else if (englishOnBlack(side)) { if (isB) set.add(b.uid); }
+      else if (b.group === g) set.add(b.uid);
+    }
+    return set;
+  }
   if (rules.phase === "red") {
     for (const b of activeReds()) set.add(b.uid);
   } else if (rules.phase === "colour-choice") {
@@ -8358,6 +9109,13 @@ function targetColor() {
     if (eightOnEight(match.current)) return "#333333";
     return g === "solid" ? "#a32424" : "#2456c8";
   }
+  if (isNineGame()) return "#e8c33a";
+  if (isEnglishGame()) {
+    const g = englishRules.groups[match.current];
+    if (!g) return "#8a6d1c";
+    if (englishOnBlack(match.current)) return "#333333";
+    return g === "ered" ? "#a32424" : "#e8c33a";
+  }
   if (rules.phase === "red") return "#a32424";
   if (rules.phase === "colour-choice") return "#8a6d1c";
   const want = rules.SEQ[rules.seqIndex];
@@ -8366,10 +9124,12 @@ function targetColor() {
 function hudTargetLabel() {
   if (match.frameOver) return "Frame over";
   if (isEightGame()) return eightTargetLabel(match.current);
+  if (isNineGame()) return nineTargetLabel();
+  if (isEnglishGame()) return englishTargetLabel(match.current);
   return rules.targetLabel();
 }
 function remainingPoints() {
-  if (isEightGame()) return eightActiveBalls().length;
+  if (isPoolGame()) return poolActiveBalls().length;
   const reds = activeReds().length;
   const cols = activeColours().map(b => b.baseId || b.id);
   return rules.remainingPoints(reds, cols);
@@ -8402,6 +9162,25 @@ const practiceApi = {
       if (COLOUR_HEX[id]) {
         return makeBody({ uid: uidc++, id, kind: "colour", baseId: id, color: COLOUR_HEX[id], x, z });
       }
+      // US pool: ball1..ball15 (eight-ball solids/stripes, nine-ball 1..9)
+      let m = /^ball(\d+)$/.exec(id);
+      if (m) {
+        const num = parseInt(m[1], 10);
+        if (num >= 1 && num <= 15) {
+          const g = activeGame();
+          if (g === "nine") return makeBody({ uid: uidc++, id, kind: "nine", baseId: "nine", group: "nine", num, stripe: num === 9, color: NINE_COLORS[num] || EIGHT_COLORS[num], x, z });
+          return makeBody({ uid: uidc++, id, kind: num === 8 ? "eight" : (num < 8 ? "solid" : "stripe"), baseId: num === 8 ? "eight" : (num < 8 ? "solid" : "stripe"), group: groupOfNum(num), num, stripe: num > 8, color: EIGHT_COLORS[num], x, z });
+        }
+      }
+      // English reds/yellows + black
+      m = /^(ered|eyellow)(\d*)$/.exec(id);
+      if (m) {
+        const grp = m[1];
+        return makeBody({ uid: uidc++, id, kind: grp, baseId: grp, group: grp, color: grp === "ered" ? "#c02020" : "#e8c33a", x, z });
+      }
+      if (id === "eight" || id === "black") {
+        return makeBody({ uid: uidc++, id: "eight", kind: "eight", baseId: "eight", group: "eight", stripe: false, color: "#191919", x, z });
+      }
       // redN
       return makeBody({ uid: uidc++, id, kind: "red", baseId: "red", color: "#c02020", x, z });
     });
@@ -8428,14 +9207,16 @@ const practiceApi = {
   },
 };
 
-function resetShotState() {
-  shotInProgress = false;
-  match.ballInHand = false;
-  input.ballInHand = false;
-  input.placePos = null;
-  ui.hideFrameOver();
-  ui.foulBanner(null);
-}
+ function resetShotState() {
+   shotInProgress = false;
+   match.ballInHand = false;
+   input.ballInHand = false;
+   input.placePos = null;
+   input.freePlacement = false;
+   input.kitchenOnly = false;
+   ui.hideFrameOver();
+   ui.foulBanner(null);
+ }
 
 function medalHint(sc) {
   if (!sc.medals) return "";
@@ -8445,12 +9226,15 @@ function medalHint(sc) {
 function startPractice(id, opts = {}) {
   const sc = getScenarioById(id);
   if (!sc) { ui.toast("Drill not found."); return; }
-  rules = snookerRules;
+  const pg = sc.poolGame || sc.game || null;
+  rules = pg === "eight" ? eightRules : pg === "nine" ? nineRules : pg === "english" ? englishRules : snookerRules;
+  if (pg === "eight" || pg === "nine" || pg === "english") { rules.reset(); if (rules.breakShot != null) rules.breakShot = false; }
   input.freePlacement = false;
   practice = new PracticeSession(practiceApi, sc.id);
   practiceChallenge = opts.challenge || null;
   ui.hidePracticeModal();
   hideLayoutEditor();
+  applyTable(sc.tableId || defaultTableFor(pg || activeGame()) || resolveTableId());
   applyVenue(career.venueId, 0);
   ui.showGame(); renderer.resize();
   match.resetFrame();
@@ -8458,6 +9242,7 @@ function startPractice(id, opts = {}) {
   match.players[0].name = settings.playerNames[0] || "Player 1";
   match.players[1].name = "—";
   match.current = 0;
+  match._game = pg || "snooker";
   decider = false;
   resetShotState();
   practice.reset();
@@ -8524,7 +9309,10 @@ function renderPracticeHub() {
   const records = practice ? practice.records : loadRecords();
   if (practiceTab === "classic") {
     list.innerHTML = `<div class="lesson-head">THE ORIGINAL SIX — FREE PRACTICE, UNLIMITED</div>`
-      + SCENARIOS.map(sc => scenarioRowHTML(sc, records)).join("");
+      + SCENARIOS.map(sc => scenarioRowHTML(sc, records)).join("")
+      + `<div class="lesson-head">🎱 POOL LAB — NINE-BALL · ENGLISH · US 8-BALL SHAPE</div>`
+      + `<p class="hint" style="margin-top:0">Pool drills run on their own tables (American 9ft / English pub 7ft) with pool rules — lowest-first, reds/yellows, fouls as in the guide. Records live with your other practice stars and never touch rankings.</p>`
+      + POOL_SCENARIOS.map(sc => scenarioRowHTML(sc, records)).join("");
   } else if (practiceTab === "academy") {
     const groups = ["Beginner", "Intermediate", "Advanced"];
     list.innerHTML = `<p class="hint" style="margin-top:0">14 lessons across three tiers. Stars are for accuracy, legal shots, zones and clearances — never speed. Tap <b>🎬 Try demo</b> on the table to load the suggested aim + spin.</p>`
@@ -8708,13 +9496,15 @@ function finishShot() {
       break;
     }
   }
-  const wasFinalBlack = rules.isFinalBlack();
-  const targetBefore = rules.targetLabel();
+  const wasFinalBlack = rules.isFinalBlack ? rules.isFinalBlack() : false;
+  const targetBefore = rules.targetLabel ? rules.targetLabel() : "";
   const outcome = rules.adjudicate({ firstHit, potted, cuePotted, cueMoved: true });
   match._cuePottedFlag = cuePotted;
 
-  // 8-ball pool runs its own adjudication + turn logic (no points, no respots).
+  // Pool disciplines run their own adjudication + turn logic (no points, no snooker respots).
   if (isEightGame()) { finishEightShot({ firstHit, potted, cuePotted }); return; }
+  if (isNineGame()) { finishNineShot({ firstHit, potted, cuePotted }); return; }
+  if (isEnglishGame()) { finishEnglishShot({ firstHit, potted, cuePotted }); return; }
 
   // respot colours (cue ball handled via ball-in-hand)
   for (const b of outcome.respot) {
@@ -8864,6 +9654,42 @@ function finishShot() {
  * No points, no respots: legal pots continue, fouls give ball in hand
  * anywhere, the 8 decides the frame. Group assignment, H2H and career
  * hooks all live here; snooker code below is untouched. */
+/* Pool practice: solo drills never end frames or touch rankings — the
+ * scenario verdict decides success, the table stays with the player. */
+ function poolPracticeShot(out, { firstHit, potted, cuePotted, game }) {
+   const shooter = match.current;
+   const me = match.players[shooter];
+   try { replayFinish(replayBuf, engine.bodies, { shooter, game }); } catch (e) {}
+   if (cuePotted && game === "english") { match.ballInHand = true; input.ballInHand = true; input.freePlacement = false; input.kitchenOnly = false; input.placePos = { x: table.baulkLineX - 4, z: 0 }; }
+   else if (cuePotted || out.foul) { match.ballInHand = true; input.ballInHand = true; input.freePlacement = game !== "english"; input.kitchenOnly = false; input.placePos = game !== "english" ? { x: 0, z: 0 } : { x: table.baulkLineX - 4, z: 0 }; }
+   else { match.ballInHand = false; input.ballInHand = false; input.freePlacement = false; input.kitchenOnly = false; }
+  const s0 = match.players[0].score, s1 = match.players[1].score;
+  const v = practice.onShotEnd({
+    outcome: out, firstHit, potted, cuePotted,
+    foul: out.foul, pottedPoints: (out.own || []).length,
+    gameOver: out.gameOver || null,
+  });
+  match.current = 0;
+  match.players[0].score = s0; match.players[1].score = s1;
+  match.players[0].break = 0; match.players[1].break = 0;
+  if (out.foul) { audio.foul(); ui.foulBanner(`FOUL — ${out.foul.reason} (no penalty in practice)`); }
+  else ui.foulBanner(null);
+  if (practiceChallenge) {
+    const cr = recordChallengeShot(practiceChallenge.kind, practiceChallenge.key, v.verdict === "success");
+    const need = practiceChallenge.need;
+    if (v.verdict === "success" && cr.successes >= need) { audio.applause(); ui.toast(`🏆 ${practiceChallenge.kind === "weekly" ? "Weekly" : "Daily"} complete — ${cr.successes}/${need}!`, 4200); }
+    else if (v.verdict === "success") ui.toast(`✅ ${v.message} · ${practiceChallenge.kind} ${cr.successes}/${need}`, 3000);
+  }
+  match.history.unshift(`${practice.scenario.name}: ${v.message}`);
+  if (match.history.length > 30) match.history.length = 30;
+  ui.renderHistory(match.history);
+  statusMsg = v.message;
+  if (v.verdict === "success") { audio.applause(); if (!practiceChallenge) ui.toast(`✅ ${v.message}`, 3200); }
+  // Assignment toasts still help in drills (open -> groups etc.)
+  if (out.assigned) {
+    try { ui.toast(`🎱 Takes ${out.assigned}`, 2200); } catch {}
+  }
+}
 function finishEightShot({ firstHit, potted, cuePotted }) {
   const shooter = match.current;
   const grp = eightRules.groups[shooter] || null;
@@ -8874,6 +9700,7 @@ function finishEightShot({ firstHit, potted, cuePotted }) {
   });
   eightRules.breakShot = false;
   if (cuePotted) match.ballInHand = true;
+  if (practice) { poolPracticeShot(out, { firstHit, potted, cuePotted, game: "eight" }); return; }
 
   const me = match.players[shooter];
   const preBreak = me.break || 0;
@@ -8932,6 +9759,7 @@ function finishEightShot({ firstHit, potted, cuePotted }) {
     match.ballInHand = true;
     input.ballInHand = true;
     input.freePlacement = true; // ball in hand ANYWHERE in 8-ball
+    input.kitchenOnly = false;
     input.placePos = { x: 0, z: 0 };
     ui.foulBanner(`FOUL — ${out.foul.reason} (ball in hand anywhere)`);
     ui.toast(`Foul: ${out.foul.reason}. Ball in hand anywhere.`, 3200);
@@ -8966,6 +9794,202 @@ function finishEightShot({ firstHit, potted, cuePotted }) {
     } else if (out.continue) {
       q = ctrl.quip("humanPot");
     }
+    if (q) setTimeout(() => ui.toast(`${ctrl.pers.emoji} ${q}`, 2600), 1400);
+  }
+}
+
+/* ---------------- 9-ball pool shot resolution ----------------
+ * Always lowest-first; any legal pot continues (combos count); the 9 wins
+ * any time it drops legally. Fouls give ball in hand anywhere; a fouled 9
+ * respots on the foot spot. */
+function finishNineShot({ firstHit, potted, cuePotted }) {
+  const shooter = match.current;
+  nineRules.lowestNum = nineLowest() ? nineLowest().num : null;
+  const out = nineRules.adjudicate({
+    firstHit, potted, cuePotted, side: shooter, breakShot: nineRules.breakShot,
+  });
+  nineRules.breakShot = false;
+  if (cuePotted) match.ballInHand = true;
+  if (practice) { poolPracticeShot(out, { firstHit, potted, cuePotted, game: "nine" }); if (out.respotNine) { /* respot handled below for live; in practice leave down, scenario decides */ } return; }
+  if (out.respotNine) {
+    const nine = engine.bodies.find(b => !b.isCue && b.num === 9);
+    if (nine) {
+      nine.potted = false; nine.active = false;
+      const fx = table.footSpotX ?? 16;
+      const cands = [{ x: fx, z: 0 }];
+      for (let r = table.ballR * 2 + 0.1; r < 12; r += table.ballR) {
+        for (let a = 0; a < 12; a++) { const t = a / 12 * Math.PI * 2; cands.push({ x: fx + Math.cos(t) * r, z: Math.sin(t) * r * 0.7 }); }
+      }
+      for (const c of cands) { if (isFree(c.x, c.z, nine)) { nine.x = c.x; nine.z = c.z; nine.vx = 0; nine.vz = 0; nine.potted = false; nine.active = true; engine.separateAll(); break; } }
+    }
+  }
+  const me = match.players[shooter];
+  const preBreak = me.break || 0;
+  if (isHumanShooter(shooter)) {
+    const visitBreak = Math.max(preBreak, me.break || 0);
+    frameBestYou = Math.max(frameBestYou, visitBreak);
+    if (out.foul) frameFoulsYou++;
+    toastAchievements(recordShot(career, { pots: potted.length, points: potted.length, foul: !!out.foul, breakNow: visitBreak + potted.length }));
+    updateCareerPreview();
+  }
+  try { replayFinish(replayBuf, engine.bodies, { shooter, game: "nine" }); } catch (e) {}
+  if (!practice) {
+    const postRun = (me.break || 0) + potted.length;
+    if (postRun > frameBest[shooter]) frameBest[shooter] = postRun;
+    logCardShot({ shooter, pts: potted.length, pots: potted.length, foul: !!out.foul, penalty: 0, firstLegal: null, breakAfter: postRun });
+    if (isHumanShooter(shooter) && postRun > (career.stats.maxNineRun | 0)) { career.stats.maxNineRun = postRun; saveCareer(career); }
+  }
+  let status;
+  if (out.gameOver) {
+    match.current = shooter;
+    if (!practice && out.gameOver.winner === shooter && isHumanShooter(shooter) && ((frameShotsBy[1 - shooter] | 0) === 0)) {
+      toastAchievements(recordNineRunout(career, { run: 9 }));
+      ui.toast("Run out! Nine-ball cleared in a single visit.", 3600);
+      updateCareerPreview();
+    }
+    status = out.gameOver.reason;
+    ui.renderHistory(match.history);
+    statusMsg = status;
+    endFrame(out.gameOver.winner);
+    return;
+  }
+  if (out.foul) {
+    audio.foul();
+    me.break = 0;
+    match.current = 1 - shooter;
+    match.ballInHand = true;
+    input.ballInHand = true;
+    input.freePlacement = true; // WPA-ish: ball in hand anywhere
+    input.kitchenOnly = false;
+    input.placePos = { x: 0, z: 0 };
+    ui.foulBanner(`FOUL — ${out.foul.reason} (ball in hand anywhere)`);
+    ui.toast(`Foul: ${out.foul.reason}. Ball in hand anywhere.`, 3200);
+    match.history.unshift(`${me.name} — FOUL (${out.foul.reason}, ball in hand)`);
+    status = `Foul — ${match.activePlayer().name} to play (ball in hand).`;
+  } else if (out.continue) {
+    me.score += potted.length;
+    me.break = preBreak + potted.length;
+    me.highBreak = Math.max(me.highBreak, me.break);
+    match.history.unshift(`${me.name} potted ${potted.length} (${nineTargetLabel()}) — run ${me.break}`);
+    ui.foulBanner(null);
+    status = `${me.name} +${potted.length} — ${nineTargetLabel()} to play.`;
+  } else {
+    me.break = 0;
+    match.current = 1 - shooter;
+    match.history.unshift(`${me.name} — no pot`);
+    ui.foulBanner(null);
+    status = `No pot — ${match.activePlayer().name} to play (${nineTargetLabel()}).`;
+  }
+  if (match.history.length > 30) match.history.length = 30;
+  ui.renderHistory(match.history);
+  statusMsg = status;
+  if (ai.active && ai.ctrl) {
+    const ctrl = ai.ctrl;
+    let q = null;
+    if (shooter === ai.side) {
+      if (out.foul) q = ctrl.quip("foul");
+      else if (out.continue) q = ctrl.quip("pot");
+      else if (Math.random() < 0.3) q = ctrl.quip("miss");
+    } else if (out.continue) q = ctrl.quip("humanPot");
+    if (q) setTimeout(() => ui.toast(`${ctrl.pers.emoji} ${q}`, 2600), 1400);
+  }
+}
+
+/* ---------------- English 8-ball shot resolution ----------------
+ * Pub rules: groups red/yellow, black last, black-on-break respots,
+ * fouls give ball in hand IN BAULK (not anywhere). */
+function finishEnglishShot({ firstHit, potted, cuePotted }) {
+  const shooter = match.current;
+  const grp = englishRules.groups[shooter] || null;
+  const onBlack = englishOnBlack(shooter);
+  const out = englishRules.adjudicate({
+    firstHit, potted, cuePotted, side: shooter, group: grp, onBlack, breakShot: englishRules.breakShot,
+  });
+  englishRules.breakShot = false;
+  if (cuePotted) match.ballInHand = true;
+  if (practice) { poolPracticeShot(out, { firstHit, potted, cuePotted, game: "english" }); return; }
+  if (out.respotBlack) {
+    const blk = engine.bodies.find(b => !b.isCue && ((b.baseId || b.id) === "eight" || b.kind === "eight"));
+    if (blk) { blk.potted = false; blk.active = false; respotBody(blk); }
+  }
+  const me = match.players[shooter];
+  const preBreak = me.break || 0;
+  if (out.assigned) {
+    englishRules.groups[shooter] = out.assigned;
+    englishRules.groups[1 - shooter] = out.assigned === "ered" ? "eyellow" : "ered";
+    englishRules.open = false;
+    englishRules.phase = "groups";
+    const other = match.players[1 - shooter].name;
+    ui.toast(`🎱 ${me.name} takes ${eGroupLabel(out.assigned)} — ${eGroupLabel(englishRules.groups[1 - shooter])} for ${other}.`, 3200);
+  }
+  const ownCount = (out.own || []).length;
+  const totalDown = potted.length;
+  if (isHumanShooter(shooter)) {
+    const visitBreak = Math.max(preBreak, me.break || 0);
+    frameBestYou = Math.max(frameBestYou, visitBreak + ownCount);
+    if (out.foul) frameFoulsYou++;
+    toastAchievements(recordShot(career, { pots: totalDown, points: ownCount, foul: !!out.foul, breakNow: visitBreak + ownCount }));
+    updateCareerPreview();
+  }
+  try { replayFinish(replayBuf, engine.bodies, { shooter, game: "english" }); } catch (e) {}
+  if (!practice) {
+    const postRun = me.break || 0;
+    if (postRun > frameBest[shooter]) frameBest[shooter] = postRun;
+    logCardShot({ shooter, pts: ownCount, pots: totalDown, foul: !!out.foul, penalty: 0, firstLegal: null, breakAfter: postRun });
+    if (isHumanShooter(shooter) && postRun > (career.stats.maxEnglishRun | 0)) { career.stats.maxEnglishRun = postRun; saveCareer(career); }
+  }
+  let status;
+  if (out.gameOver) {
+    match.current = shooter;
+    if (!practice && out.gameOver.winner === shooter && isHumanShooter(shooter) && ((frameShotsBy[1 - shooter] | 0) === 0)) {
+      toastAchievements(recordEnglishRunout(career, { run: 8 }));
+      ui.toast("Run out! Colours cleared in a single visit.", 3600);
+      updateCareerPreview();
+    }
+    status = out.gameOver.reason;
+    ui.renderHistory(match.history);
+    statusMsg = status;
+    endFrame(out.gameOver.winner);
+    return;
+  }
+  if (out.foul) {
+    audio.foul();
+    me.break = 0;
+    match.current = 1 - shooter;
+    match.ballInHand = true;
+    input.ballInHand = true;
+    input.freePlacement = false; // pub rule: baulk only
+    input.kitchenOnly = false;
+    input.placePos = { x: table.baulkLineX - 4, z: 0 };
+    ui.foulBanner(`FOUL — ${out.foul.reason} (ball in hand in baulk)`);
+    ui.toast(`Foul: ${out.foul.reason}. Ball in hand in baulk.`, 3200);
+    match.history.unshift(`${me.name} — FOUL (${out.foul.reason}, baulk in hand)`);
+    status = `Foul — ${match.activePlayer().name} to play (baulk in hand).`;
+  } else if (out.continue) {
+    me.score += ownCount;
+    me.break = preBreak + ownCount;
+    me.highBreak = Math.max(me.highBreak, me.break);
+    match.history.unshift(`${me.name} potted ${ownCount} (${englishTargetLabel(shooter)}) — run ${me.break}`);
+    ui.foulBanner(null);
+    status = `${me.name} +${ownCount} — ${englishTargetLabel(shooter)} to play.`;
+  } else {
+    me.break = 0;
+    match.current = 1 - shooter;
+    match.history.unshift(`${me.name} — no pot`);
+    ui.foulBanner(null);
+    status = `No pot — ${match.activePlayer().name} to play (${englishTargetLabel(match.current)}).`;
+  }
+  if (match.history.length > 30) match.history.length = 30;
+  ui.renderHistory(match.history);
+  statusMsg = status;
+  if (ai.active && ai.ctrl) {
+    const ctrl = ai.ctrl;
+    let q = null;
+    if (shooter === ai.side) {
+      if (out.foul) q = ctrl.quip("foul");
+      else if (out.continue) q = ctrl.quip("pot");
+      else if (Math.random() < 0.3) q = ctrl.quip("miss");
+    } else if (out.continue) q = ctrl.quip("humanPot");
     if (q) setTimeout(() => ui.toast(`${ctrl.pers.emoji} ${q}`, 2600), 1400);
   }
 }
@@ -9030,8 +10054,11 @@ function endFrame(winner) {
   }
   if (!practice && winner >= 0) {
     try { cardEndFrame(scorecard, { winner: winner, score1: match.players[0].score, score2: match.players[1].score, best1: frameBest[0], best2: frameBest[1] }); } catch (e) {}
-    var ftw = settings.framesToWin | 0;
-    if (broadcastOn() && !tourney.playingMatchId && ftw > 1 && match.players[winner].frames >= ftw) {
+    var ftw = Math.max(1, Math.min(5, settings.framesToWin | 0) || 1);
+    if (!tourney.playingMatchId && ftw > 1 && match.players[winner].frames >= ftw) {
+      audio.applause();
+      ui.toast('Match — ' + match.players[winner].name + ' takes it ' + match.players[0].frames + ' to ' + match.players[1].frames + '!', 4200);
+    } else if (broadcastOn() && !tourney.playingMatchId && ftw > 1 && match.players[winner].frames >= ftw) {
       audio.applause();
       ui.toast('Match ' + match.players[winner].name + ' takes it ' + match.players[0].frames + ' to ' + match.players[1].frames + '!', 4200);
     }
@@ -9053,11 +10080,20 @@ function endFrame(winner) {
 
 function newFrame() {
   applyTable(resolveTableId());
-  rules = isEightGame() ? eightRules : snookerRules;
-  if (isEightGame()) {
+  const g = activeGame();
+  rules = rulesFor(g);
+  if (g === "eight") {
     buildEightFrame();
     rules.reset();
     match._game = "eight";
+  } else if (g === "nine") {
+    buildNineFrame();
+    rules.reset();
+    match._game = "nine";
+  } else if (g === "english") {
+    buildEnglishFrame();
+    rules.reset();
+    match._game = "english";
   } else {
     buildFrame();
     rules.reset();
@@ -9089,13 +10125,23 @@ function newFrame() {
   }
   input.ballInHand = false; input.placePos = null;
   input.freePlacement = false;
+  input.kitchenOnly = false;
   try { input.unlockAim(); } catch {}
   input.setAim(1, 0.055);
   input.power = 0.55; input.syncSlider();
-  if (isEightGame()) {
-    // 8-ball break starts in hand, inside the D (house rule)
+  if (g === "eight" || g === "nine") {
+    // US pool breaks start in hand behind the head string (kitchen).
     match.ballInHand = true;
     input.ballInHand = true;
+    input.freePlacement = false;
+    input.kitchenOnly = true;
+    input.placePos = { x: (table.headStringX ?? table.baulkLineX) - 4, z: -3 };
+  } else if (g === "english") {
+    // English pub breaks start in hand behind the baulk line.
+    match.ballInHand = true;
+    input.ballInHand = true;
+    input.freePlacement = false;
+    input.kitchenOnly = false;
     input.placePos = { x: table.baulkLineX - 4, z: 0 };
   }
   ui.hideFrameOver();
@@ -9113,26 +10159,41 @@ function newFrame() {
     }
   }
   maybeShowEntrance();
-  statusMsg = isEightGame()
+  const gg = activeGame();
+  statusMsg = gg === "eight"
     ? `${match.activePlayer().name} to break — 8-ball, open table.`
+    : gg === "nine"
+    ? `${match.activePlayer().name} to break — 9-ball, lowest first.`
+    : gg === "english"
+    ? `${match.activePlayer().name} to break — English 8-ball, open table.`
     : `${match.activePlayer().name} to break — Red to play.`;
 }
 
-/* ---------------- quick-match game type (snooker / 8-ball) ---------------- */
+/* ---------------- quick-match game type (snooker / pool) ---------------- */
 function syncGameTypeUI() {
-  const g = settings.gameType === "eight" ? "eight" : "snooker";
+  const g = ["snooker", "eight", "nine", "english"].includes(settings.gameType) ? settings.gameType : "snooker";
   document.querySelectorAll("#gameTypeRow .ptab").forEach(b => b.classList.toggle("sel", b.dataset.gtype === g));
   const lh = document.getElementById("localGameHint");
   if (lh) lh.innerHTML = g === "eight"
     ? "Same device, take turns — <b>solids vs stripes</b>, 8-ball last. Fouls give ball in hand anywhere."
+    : g === "nine"
+    ? "Same device, take turns — <b>lowest ball first</b>, 9-ball wins any time. Combos count. Foul = ball anywhere."
+    : g === "english"
+    ? "Same device, take turns — <b>reds vs yellows</b>, black last. Pub table, tight jaws. Foul = baulk in hand."
     : "Same device, take turns. Settle in and play.";
   const note = document.getElementById("aiGameNote");
   if (note) note.innerHTML = g === "eight"
     ? "🎱 8-ball rules: open table after the break, clear your group, 8-ball last. Same rivals, same grudges — no prize money, just pride."
+    : g === "nine"
+    ? "🎱 9-ball: lowest-first routes, combinations and safeties. Same rivals, same grudges — no prize money, just pride."
+    : g === "english"
+    ? "🎱 English pool: reds vs yellows on the pub 7ft, fouls give baulk in hand. Same rivals, same grudges — no prize money, just pride."
     : "";
   const pb = document.getElementById("playBtn");
-  if (pb) pb.innerHTML = g === "eight" ? "▶ &nbsp;Play 8-ball" : "▶ &nbsp;Play";
-}
+  if (pb) pb.innerHTML = g === "eight" ? "▶ &nbsp;Play 8-ball" : g === "nine" ? "▶ &nbsp;Play 9-ball" : g === "english" ? "▶ &nbsp;Play English 8-ball" : "▶ &nbsp;Play";
+  const rs = document.getElementById("raceSel");
+  if (rs) rs.value = String(Math.max(1, Math.min(5, settings.framesToWin | 0)) || 1);
+ }
 
 /* ---------------- vs-computer menu + match setup ---------------- */
 
@@ -9236,7 +10297,17 @@ function rosterForQuick(difficultyId, personalityId) {
 
 function startAIMatch(sel) {
   if (practice) exitPractice();
-  rules = (!tourney.playingMatchId && settings.gameType === "eight") ? eightRules : snookerRules;
+  const g0 = activeGame();
+  rules = rulesFor(g0);
+  // Quick-match pool defaults to its own table unless the player picked one.
+  // Eight-ball preserves the classic snooker-table house option: only switch
+  // when the player is still on the default snooker cloth.
+  if (g0 !== "snooker") {
+    const want = defaultTableFor(g0);
+    if ((settings.tableId || "snooker12ft") === "snooker12ft" && g0 !== "eight") settings.tableId = want;
+    else if (g0 === "eight" && (settings.tableId || "snooker12ft") === "snooker12ft") { /* preserve */ }
+    else if (g0 !== "eight" && (settings.tableId || "") === "snooker12ft") settings.tableId = want;
+  }
   ai.active = true; ai.side = 1; ai.pending = false; ai.token++;
   ai.statusText = null; ai.lastKind = null;
   settings.humanName = sel.humanName;
@@ -9340,7 +10411,8 @@ const tourney = {
   playingMatchId: null,
   humanIsA: true,
   tab: "setup",
-  setup: { format: "knockout", size: 8, bestOf: 3, name: "", avatar: "🙂" },
+  setup: { format: "knockout", size: 8, bestOf: 3, name: "", avatar: "🙂", game: "snooker" },
+  rankGame: "snooker",
 };
 function tourneyEntrant(id) {
   const t = tourney.current;
@@ -9363,10 +10435,11 @@ function faceForPers(personalityId) {
   return AI_ROSTER.find(p => p.personalityId === personalityId) || null;
 }
 function eloOf(t, id) {
-  if (id === "human") return getRankings().human?.elo ?? 1000;
+  const g = gameOf(t);
+  if (id === "human") return getRankings(g).human?.elo ?? 1000;
   const e = t ? t.entrants.find(x => x.id === id) : null;
   if (e?.rating) return e.rating;
-  return getRankings()[id]?.elo ?? 1000;
+  return getRankings(g)[id]?.elo ?? 1000;
 }
 function tourneySave() { if (tourney.current) saveCurrent(tourney.current); }
 function updateTourneyPreview() {
@@ -9546,8 +10619,11 @@ function renderTourney() {
   if (tabBtn) document.getElementById(tabBtn)?.classList.add("sel");
   const t = tourney.current;
   if (tourney.tab === "setup") {
-    if (sub) sub.textContent = "Pick a format, then take on the AI pros. You play your ties live.";
+    if (sub) sub.textContent = "Pick a discipline + format, then take on the AI pros. You play your ties live. Pool ratings stay separate from snooker.";
     const s = tourney.setup;
+    const gameBtns = [["snooker", "🎱 Snooker"], ["eight", "🎱 US 8-Ball"], ["nine", "9️⃣ 9-Ball"], ["english", "🍺 English 8-Ball"]].map(([gid, label]) =>
+      `<button class="tfmt${(s.game || "snooker") === gid ? " sel" : ""}" data-tact="game" data-tv="${gid}"><b>${label}</b><small>${gid === "snooker" ? "Championship 12ft" : gid === "eight" ? "American 9ft · solids/stripes" : gid === "nine" ? "American 9ft · lowest first" : "Pub 7ft · reds/yellows"}</small></button>`
+    ).join("");
     const fmtBtns = FORMATS.map(f =>
       `<button class="tfmt${s.format === f.id ? " sel" : ""}" data-tact="fmt" data-tv="${f.id}"><b>${f.id === "knockout" ? "🥊" : f.id === "league" ? "📊" : "👑"} ${f.name}</b><small>${f.desc}</small></button>`
     ).join("");
@@ -9560,6 +10636,7 @@ function renderTourney() {
       `<button class="tfmt${s.avatar === e ? " sel" : ""}" data-tact="ava" data-tv="${e}" style="font-size:20px">${e}</button>`
     ).join("");
     body.innerHTML =
+      `<div class="airow-label">Discipline (own ratings + table)</div><div class="tformats" style="grid-template-columns:repeat(2,1fr)">${gameBtns}</div>` +
       `<div class="airow-label">Format</div><div class="tformats">${fmtBtns}</div>` +
       `<div class="tsetup">` +
       `<label>Field size<select id="tSizeSel" data-tact-change="size">${sizeOpts.map(n => `<option value="${n}"${s.size === n ? " selected" : ""}>${n} players${s.format === "championship" ? " (fixed)" : ""}</option>`).join("")}</select></label>` +
@@ -9582,12 +10659,12 @@ function renderTourney() {
       body.innerHTML = `<p class="hint">No active event. Head to <b>＋ New event</b> and pick a format — ${AI_ROSTER.length} rated AI pros are waiting.</p>` + rosterGridHTML();
       return;
     }
-    if (sub) sub.textContent = formatLabel(t);
+    if (sub) sub.textContent = `${formatLabel(t)} · ${gameLabel(gameOf(t))}`;
     const nm = nextHumanMatch(t);
     const aiPend = pendingAiMatches(t).length;
     const ev = getVenue(t.venueId || venueForFormat(t.format, t.size));
     const prz = prizeForEvent(t);
-    let html = "";
+    let html = `<p class="hint" style="margin-top:0">🎱 ${escHtml(gameLabel(gameOf(t)))} event — own ratings, own table (${gameOf(t) === "snooker" ? "Championship 12ft" : gameOf(t) === "english" ? "English pub 7ft" : "American 9ft"}). Snooker ELO untouched by pool results.</p>`;
     if (t.meta?.seasonEvent) {
       const dS = getSeasonDef(t.meta.eventDefId);
       const sNo = t.meta.seasonNo ? `Season ${t.meta.seasonNo} · ` : "";
@@ -9655,16 +10732,20 @@ function renderTourney() {
     html += `</div>`;
     body.innerHTML = html;
   } else if (tourney.tab === "ranks") {
-    if (sub) sub.textContent = "ELO rankings across all events. Win ties to climb. Tap a rival for their dossier.";
-    const rows = sortedRankings();
-    body.innerHTML = `<table class="ttable"><tr><th>#</th><th>Player</th><th>ELO</th><th>W–L</th><th>Titles</th></tr>` +
+    if (sub) sub.textContent = "Discipline ratings — pool never touches snooker. Tap a rival for their dossier.";
+    const rg = tourney.rankGame || "snooker";
+    const rBtns = [["snooker", "🎱 Snooker"], ["eight", "🎱 US 8"], ["nine", "9️⃣ 9-Ball"], ["english", "🍺 Eng 8"]].map(([gid, label]) =>
+      `<button class="tfmt${rg === gid ? " sel" : ""}" data-tact="rgame" data-tv="${gid}"><b>${label}</b></button>`).join("");
+    const rows = sortedRankings(rg);
+    body.innerHTML = `<div class="airow-label">Discipline</div><div class="tformats" style="grid-template-columns:repeat(4,1fr)">${rBtns}</div>`
+      + `<table class="ttable"><tr><th>#</th><th>Player</th><th>ELO</th><th>W–L</th><th>Titles</th></tr>` +
       rows.map((r, i) => {
         const face = AI_ROSTER.find(p => p.id === r.id);
         const fh = face ? avaHTML(face) : `<span class="ava">${escHtml(r.emoji)}</span>`;
         const click = (r.id && r.id !== "human" && face) ? ` data-rival="${escHtml(r.id)}" style="cursor:pointer"` : "";
         return `<tr${r.id === "human" ? " class='me'" : ""}${click}><td>${i + 1}</td><td><span class="cellp">${fh}${escHtml(r.short || r.name)}</span></td><td><b>${r.elo}</b></td><td>${r.wins}–${r.losses}</td><td>${r.titles || 0}</td></tr>`;
       }).join("") +
-      `</table><p class="hint">Beating stronger pros earns more ELO. Championship ties are worth extra. Tap any rival row for head-to-head, best break and recent meetings.</p>`;
+      `</table><p class="hint">${escHtml(gameLabel(rg))} ratings only. Beating stronger pros earns more ELO. Championship ties are worth extra. Tap any rival row for head-to-head, best break and recent meetings.</p>`;
   } else {
     if (sub) sub.textContent = "Past champions.";
     const h = loadHistory();
@@ -9672,7 +10753,7 @@ function renderTourney() {
       const face = AI_ROSTER.find(p => p.id === x.championId);
       const cent = (x.entrants || []).find(e => e.id === x.championId);
       const fh = face ? avaHTML(face) : `<span class="ava">${escHtml(cent?.emoji || "👑")}</span>`;
-      return `<div class="tmatch done"><span class="mface">${fh}</span><div class="tm">👑 <b>${escHtml(x.championName || "?")}</b><br><span class="st">${escHtml((FORMATS.find(f => f.id === x.format) || {}).name || x.format)} · ${x.size} players · best of ${x.bestOf} · ${new Date(x.when).toLocaleDateString()}</span></div></div>`;
+      return `<div class="tmatch done"><span class="mface">${fh}</span><div class="tm">👑 <b>${escHtml(x.championName || "?")}</b><br><span class="st">${escHtml(gameLabel(x.game || "snooker"))} · ${escHtml((FORMATS.find(f => f.id === x.format) || {}).name || x.format)} · ${x.size} players · best of ${x.bestOf} · ${new Date(x.when).toLocaleDateString()}</span></div></div>`;
     }).join("") : `<p class="hint">No champions yet — win an event and your name goes here.</p>`;
   }
 }
@@ -9696,6 +10777,11 @@ function startTourneyHumanMatch(matchId) {
   settings.humanName = human?.name || "You";
   settings.playerNames[0] = human?.name || "You";
   store.save();
+  tourney.playingMatchId = m.id;
+  tourney.humanIsA = m.aId === "human";
+  // Rules/table follow the event discipline BEFORE the controller is built.
+  rules = rulesFor(gameOf(t));
+  applyTable(resolveTableId());
   ai.ctrl = new AIController(
     { engine, table, rules, input, matchScores: aiScores },
     { difficultyId: diffId, personalityId: persId, side: ai.side });
@@ -9707,8 +10793,6 @@ function startTourneyHumanMatch(matchId) {
   match.frameNumber = m.framesA + m.framesB + 1;
   resetScorecardMatch();
   ai.breakerSide = Math.random() < 0.5 ? 0 : 1;
-  tourney.playingMatchId = m.id;
-  tourney.humanIsA = m.aId === "human";
   m.live = true; tourneySave();
   // Phase 6: stage the tie at the event venue under TV spotlights (finals: Grand, level 2).
   // Each round gets its own table colour — the event tours the venues.
@@ -9721,7 +10805,8 @@ function startTourneyHumanMatch(matchId) {
   ui.showGame(); renderer.resize();
   const d = getDifficulty(diffId);
   const pers = getPersonality(persId);
-  const hElo = getRankings().human?.elo ?? 1000;
+  const gg = gameOf(t);
+  const hElo = getRankings(gg).human?.elo ?? 1000;
   const oElo = op.rating ?? rp?.rating ?? 1000;
   const edge = oElo > hElo ? `They're favoured — ELO ${oElo} vs your ${hElo}. Silence them.` : `You're favoured — ELO ${hElo} vs their ${oElo}. Prove it.`;
   const rp2 = getRosterPlayer(opId);
@@ -9789,7 +10874,7 @@ function tourneyRecordLiveFrame(winnerSide) {
     if (won || t.runnerUpId === "human") {
       if (prizeAmt > 0) ach = ach.concat(addEarnings(career, prizeAmt));
       const rec = recordEvent(career, {
-        won, eventName: defS ? defS.name : formatLabel(t), format: t.format, venueId: t.venueId || null,
+        won, eventName: defS ? defS.name : formatLabel(t), format: t.format, venueId: t.venueId || null, game: gameOf(t),
       });
       ach = ach.concat(rec.achievements);
     }
@@ -9924,7 +11009,13 @@ function onUIAction(name, p) {
     if (wasAI || match._game !== settings.gameType) { match.resetMatch(); match.frameNumber = 1; resetScorecardMatch(); newFrame(); }
     match.players[0].name = settings.playerNames[0];
     match.players[1].name = settings.playerNames[1];
-    statusMsg = `${match.activePlayer().name} to break — Red to play.`;
+    {
+      const g = activeGame();
+      statusMsg = g === "eight" ? `${match.activePlayer().name} to break — 8-ball, open table.`
+        : g === "nine" ? `${match.activePlayer().name} to break — 9-ball, lowest first.`
+        : g === "english" ? `${match.activePlayer().name} to break — English 8-ball, open table.`
+        : `${match.activePlayer().name} to break — Red to play.`;
+    }
     applyVenue(career.venueId, 0);
     ui.showGame(); renderer.resize();
   }
@@ -9952,7 +11043,11 @@ function onUIAction(name, p) {
     if (replayPl.playing) { replayExit(); return; }
     if (match.frameOver) return;
     if (isAITurn()) { ui.toast("Hold on — the opponent is at the table."); return; }
-    if (match.ballInHand || input.ballInHand) { ui.toast(isEightGame() ? "Ball in hand — click anywhere to place the cue ball." : "Ball in hand — click inside the D to place the cue ball."); return; }
+    if (match.ballInHand || input.ballInHand) {
+      const g = activeGame();
+      ui.toast(g === "eight" || g === "nine" ? (input.kitchenOnly ? "Kitchen break — click behind the head string to place the cue ball." : "Ball in hand — click anywhere to place the cue ball.") : g === "english" ? "Ball in hand — click inside baulk to place the cue ball." : "Ball in hand — click inside the D to place the cue ball.");
+      return;
+    }
     if (!engine.allStopped()) { ui.toast("Wait for the balls to stop rolling."); return; }
     if (!input.tryShoot()) ui.toast("No shot from here — place the cue ball first.");
   }
@@ -9983,8 +11078,11 @@ function onUIAction(name, p) {
     if (input.placeCueBall()) {
       match.ballInHand = false;
       ui.toast(`${match.activePlayer().name} placed the cue ball.`);
-      statusMsg = `${match.activePlayer().name} to play — ${rules.targetLabel()}.`;
-    } else ui.toast("Illegal placement — must be inside the D and not touching another ball.");
+      try { statusMsg = `${match.activePlayer().name} to play — ${hudTargetLabel()}.`; } catch { statusMsg = `${match.activePlayer().name} to play.`; }
+    } else {
+      const g = activeGame();
+      ui.toast(g === "eight" || g === "nine" ? (input.kitchenOnly ? "Illegal placement — behind the head string and not touching another ball." : "Illegal placement — anywhere on the table, not touching another ball.") : g === "english" ? "Illegal placement — inside baulk and not touching another ball." : "Illegal placement — must be inside the D and not touching another ball.");
+    }
   }
   else if (name === "cancel-place") { /* stays in hand; must place */ ui.toast("You must place the cue ball to continue."); }
   else if (name === "power") { input.power = Math.max(0.05, Math.min(1, p.v)); input.updatePowerUI(); }
@@ -10117,6 +11215,8 @@ document.getElementById("ttabPast")?.addEventListener("click", () => setTourneyT
   if (act === "fmt") { tourney.setup.format = v; renderTourney(); }
   else if (act === "best") { tourney.setup.bestOf = parseInt(v, 10) || 3; renderTourney(); }
   else if (act === "ava") { tourney.setup.avatar = v; renderTourney(); }
+  else if (act === "game") { tourney.setup.game = v; renderTourney(); }
+  else if (act === "rgame") { tourney.rankGame = v; renderTourney(); }
   else if (act === "gonew") { setTourneyTab("setup"); }
   else if (act === "start") {
     // Don't silently clobber a live tour stop — finish or skip it first.
@@ -10132,6 +11232,7 @@ document.getElementById("ttabPast")?.addEventListener("click", () => setTourneyT
       tourney.current = createTournament({
         format: tourney.setup.format, size: tourney.setup.size,
         bestOf: tourney.setup.bestOf, humanName: name, humanEmoji: tourney.setup.avatar,
+        game: tourney.setup.game || "snooker",
       });
       // Phase 6: stage the event at a fitting venue
       tourney.current.venueId = venueForFormat(tourney.current.format, tourney.current.size);
@@ -10365,39 +11466,46 @@ function closeCareer() {
    const s = career.stats;
    const beaten = Object.keys(s.opponentsBeaten).length;
    const row = (k, v) => `<tr><td>${k}</td><td><b>${v}</b></td></tr>`;
+   const pt = s.poolTitles && typeof s.poolTitles === "object" ? s.poolTitles : { eight: 0, nine: 0, english: 0 };
+   const poolTxt = `${pt.eight | 0} US8 · ${pt.nine | 0} 9B · ${pt.english | 0} Eng8`;
    return row("Earnings", `£${s ? career.earnings.toLocaleString() : 0}`)
      + row("Frames", `${s.framesW}W – ${s.framesL}L`)
      + row("Shots / Pots / Points", `${s.shots} / ${s.pots} / ${s.points}`)
      + row("Fouls", s.fouls)
      + row("Best break", s.bestBreak)
      + row("Titles / Runner-up", `${s.titles} / ${s.runnerUp}`)
+     + row("Pool titles (US8/9B/Eng8)", poolTxt)
      + row("Pros beaten", `${beaten} / ${AI_ROSTER.length}`)
      + row("Venues played", Object.keys(s.venuesPlayed).length);
  }
-function careerRecordRows() {
-  const s = career.stats;
-  const row = (k, v) => `<tr><td>${k}</td><td><b>${v}</b></td></tr>`;
-  let streakLine = "—";
-  try {
-    let best = null;
-    for (const id of Object.keys(rivals || {})) {
-      const r = getRivalRec(rivals, id);
-      if (r.streak > 0 && (!best || r.streak > best.streak)) best = { id, streak: r.streak };
-    }
-    if (best) {
-      const rp = getRosterPlayer(best.id);
-      streakLine = `W${best.streak} vs ${escHtml(rp ? rp.name : best.id)}`;
-    }
-  } catch (e) {}
-  const vw = Object.keys(s.venueWins || {}).length;
-  return `<tr><td colspan="2" style="color:var(--gold)"><b>— RECORDS —</b></td></tr>`
-    + row("Centuries", s.centuries | 0)
-    + row("147 maximums", s.max147s | 0)
-    + row("8-ball run-outs", s.eightRunouts | 0)
-    + row("Best 8-ball visit", (s.maxEightRun | 0) + " balls")
-    + row("Venues won in", vw + " / " + VENUES.length)
-    + row("Best active streak", streakLine);
-}
+ function careerRecordRows() {
+   const s = career.stats;
+   const row = (k, v) => `<tr><td>${k}</td><td><b>${v}</b></td></tr>`;
+   let streakLine = "—";
+   try {
+     let best = null;
+     for (const id of Object.keys(rivals || {})) {
+       const r = getRivalRec(rivals, id);
+       if (r.streak > 0 && (!best || r.streak > best.streak)) best = { id, streak: r.streak };
+     }
+     if (best) {
+       const rp = getRosterPlayer(best.id);
+       streakLine = `W${best.streak} vs ${escHtml(rp ? rp.name : best.id)}`;
+     }
+   } catch (e) {}
+   const vw = Object.keys(s.venueWins || {}).length;
+   return `<tr><td colspan="2" style="color:var(--gold)"><b>— RECORDS —</b></td></tr>`
+     + row("Centuries", s.centuries | 0)
+     + row("147 maximums", s.max147s | 0)
+     + row("8-ball run-outs", s.eightRunouts | 0)
+     + row("Best 8-ball visit", (s.maxEightRun | 0) + " balls")
+     + row("9-ball run-outs", s.nineRunouts | 0)
+     + row("Best 9-ball visit", (s.maxNineRun | 0) + " balls")
+     + row("English run-outs", s.englishRunouts | 0)
+     + row("Best English visit", (s.maxEnglishRun | 0) + " balls")
+     + row("Venues won in", vw + " / " + VENUES.length)
+     + row("Best active streak", streakLine);
+ }
 function seasonRowHTML(def, st) {
   const v = getVenue(def.venueId);
   const gate = season ? canEnterEvent(season, def, career) : { ok: false, reason: "" };
@@ -10859,26 +11967,42 @@ setInterval(() => {
   document.getElementById("gameTypeRow")?.addEventListener("click", e => {
     const b = e.target.closest("[data-gtype]");
     if (!b) return;
-    settings.gameType = b.dataset.gtype === "eight" ? "eight" : "snooker";
+    const g = b.dataset.gtype;
+    settings.gameType = ["snooker", "eight", "nine", "english"].includes(g) ? g : "snooker";
+    // Pool defaults to its own table unless the player picked one explicitly.
+    if (settings.gameType !== "snooker" && (settings.tableId || "snooker12ft") === "snooker12ft") {
+      if (settings.gameType !== "eight") settings.tableId = defaultTableFor(settings.gameType);
+    }
     store.save();
+    try { applyTable(resolveTableId()); } catch {}
     syncGameTypeUI();
-    ui.toast(settings.gameType === "eight" ? "🎱 8-ball pool selected." : "🎱 Snooker selected.", 1800);
+    ui.syncSettingsUI();
+    const label = settings.gameType === "eight" ? "🎱 8-ball pool selected." : settings.gameType === "nine" ? "9️⃣ 9-ball selected." : settings.gameType === "english" ? "🍺 English 8-ball selected." : "🎱 Snooker selected.";
+    ui.toast(label, 1800);
+  });
+  document.getElementById("raceSel")?.addEventListener("change", e => {
+    const v = parseInt(e.target.value, 10);
+    settings.framesToWin = [1, 2, 3, 4, 5].includes(v) ? v : 1;
+    store.save();
+    ui.toast(settings.framesToWin > 1 ? `Race to ${settings.framesToWin} — first to ${settings.framesToWin} frames takes the match.` : "Single frame — winner takes all.", 2000);
   });
   document.getElementById("quickBtn")?.addEventListener("click", () => setTimeout(syncGameTypeUI, 0));
 
   // Debug / playtest handle (used by automated checks; harmless in production).
   window.__snooker = {
-    engine, rules, match, input, renderer, settings, career, applyVenue, applyTable, resolveTableId,
+    engine, rules, match, input, renderer, settings, career, applyVenue, applyTable, resolveTableId, defaultTableFor,
     scorecard: () => scorecard, resetScorecardMatch, replayBuf, replayPl, replayEnter, replayExit,
     broadcastOn, maybeShowEntrance,
     respotBody, activeReds, activeColours, cueBall, newFrame, buildFrame,
-     get practice() { return practice; }, startPractice, resetDrill, exitPractice, SCENARIOS, ACADEMY_SCENARIOS,
-     isEightGame, buildEightFrame, eightRules, snookerRules, eightTargetLabel, eightActiveBalls, syncGameTypeUI,
-     getScenarioById, listCustomScenarios, starCount, starString,
-     validateLayoutData, importLayoutData, exportLayoutData,
-     getChallengeDef, loadChallengeRecords, dayKey, weekKey,
-     openPracticeHub, renderPracticeHub, startChallenge, openLayoutEditor,
-     get practiceChallenge() { return practiceChallenge; },
+     get practice() { return practice; }, startPractice, resetDrill, exitPractice, SCENARIOS, ACADEMY_SCENARIOS, POOL_SCENARIOS,
+      isEightGame, isNineGame, isEnglishGame, isPoolGame, activeGame, rulesFor,
+      buildEightFrame, buildNineFrame, buildEnglishFrame, eightRules, nineRules, englishRules, snookerRules,
+      eightTargetLabel, nineTargetLabel, englishTargetLabel, poolTargetLabel, eightActiveBalls, poolActiveBalls, nineLowest, syncGameTypeUI,
+      getScenarioById, listCustomScenarios, starCount, starString,
+      validateLayoutData, importLayoutData, exportLayoutData,
+      getChallengeDef, loadChallengeRecords, dayKey, weekKey,
+      openPracticeHub, renderPracticeHub, startChallenge, openLayoutEditor,
+      get practiceChallenge() { return practiceChallenge; },
     aiFast: false,
     get ai() { return ai.active ? ai.ctrl : null; },
     aiState: ai, AIDIFFS: AI_DIFFICULTIES, AIPERS: AI_PERSONALITIES,
@@ -10925,8 +12049,8 @@ rules.reset();
 { const m1 = document.getElementById("p1nameM"), m2 = document.getElementById("p2nameM");
   if (m1) m1.value = settings.playerNames[0]; if (m2) m2.value = settings.playerNames[1]; }
 try { renderAIMenu(); } catch (err) { console.error("[boot] AI menu failed", err); }
-if (!["snooker12ft", "clubCasual", "compTight", "academyPractice", "club10ft"].includes(settings.tableId)) settings.tableId = "snooker12ft";
-try { applyTable(settings.tableId); } catch {}
+if (!["snooker12ft", "clubCasual", "compTight", "academyPractice", "club10ft", "american9ft", "english7ft"].includes(settings.tableId)) settings.tableId = "snooker12ft";
+try { applyTable(resolveTableId()); } catch {}
 tourney.setup.name = settings.humanName || settings.playerNames[0] || "You";
 try { updateTourneyPreview(); } catch (err) { console.error("[boot] tourney preview failed", err); }
 applyVenue(career.venueId, 0);
@@ -10981,7 +12105,9 @@ function loop(now) {
       canShoot: !rolling && !match.ballInHand && !match.frameOver && !aiTurn && !replayPl.playing,
       ballsMoving: rolling,
       ballInHand: match.ballInHand,
-      placeAnywhere: isEightGame() && input.freePlacement,
+      placeAnywhere: isPoolGame() && input.freePlacement,
+      placeKitchen: input.kitchenOnly,
+      placeBaulk: match.ballInHand && !input.freePlacement && !input.kitchenOnly,
       power: input.power,
       thinking: ai.statusText,
       p1ava: avatarForSide(0), p2ava: avatarForSide(1),
@@ -11005,7 +12131,7 @@ function loop(now) {
           frameNo: match.frameNumber, venueName: (getVenue(currentVenueId) || {}).name || ""
         }));
       } catch (e) {}
-      if (broadcastOn() && !replayPl.playing && !match.frameOver && !isEightGame()) {
+      if (broadcastOn() && !replayPl.playing && !match.frameOver && !isPoolGame()) {
         var rem = remainingPoints();
         var sa = match.players[0].score, sb = match.players[1].score;
         if (!announcedFP && isFramePoint(sa, sb, rem)) {

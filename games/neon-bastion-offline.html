@@ -82,12 +82,19 @@
 </style></head><body><div id="wrap">
   <canvas id="gameCanvas"></canvas>
   <div id="topbar">
-    <div class="pill" id="metalPill">◈ <b id="metalV">0</b> <span style="opacity:.6" id="metalCapV"></span></div>
+  <div class="pill" id="metalPill">◈ <b id="metalV">0</b> <span style="opacity:.6" id="metalCapV"></span></div>
     <div class="pill" id="crysPill">💠 <b id="crysV">0</b> <span style="opacity:.6" id="crysCapV"></span></div>
     <div class="pill">⚙ <b id="compV">0</b></div>
+    <div class="pill" id="vecCredPill" hidden="">₡ <b id="vecCredV">0</b></div>
+    <div class="pill" id="vecCarbonPill" hidden="">C <b id="vecCarbonV">0</b> <span style="opacity:.6" id="vecCarbonCapV"></span></div>
+    <div class="pill" id="vecSiliconPill" hidden="">Si <b id="vecSiliconV">0</b> <span style="opacity:.6" id="vecSiliconCapV"></span></div>
+    <div class="pill" id="vecCopperPill" hidden="">Cu <b id="vecCopperV">0</b> <span style="opacity:.6" id="vecCopperCapV"></span></div>
+    <div class="pill" id="vecRefPill" hidden="">◆ <b id="vecRefV">0</b> <span style="opacity:.6" id="vecRefCapV"></span></div>
     <div class="pill">✎ <b id="rpV">0</b></div>
     <div class="pill" id="powPill">⚡ <b id="powV"></b></div>
     <div class="pill" id="wavePill">WAVE <b id="waveV">0</b> <span id="waveStateV" style="opacity:.7"></span></div>
+    <div class="pill" id="timePill" hidden="">⏱ <b id="timeV">0:00</b></div>
+    <div class="pill" id="threatPill" hidden="">☠ <b id="threatV">0</b> <span id="threatStateV" style="opacity:.7"></span></div>
     <div class="pill">⬢ CORE <b id="coreV">-</b></div>
     <div class="pill btn" id="skipBtn" title="Start next wave now">⏭ WAVE</div>
     <div class="pill btn" id="pauseBtn">⏸</div>
@@ -116,6 +123,7 @@
       <div class="tagline">Raise a living industrial fortress. Hold the CPU core against the swarm.</div>
       <div class="menuBtns">
         <button class="bigbtn" id="startBtn">▶ DEPLOY BASTION</button>
+        <button class="ghostbtn" id="vectorBtn" title="Continuous baseline pressure + warned major assaults">◉ VECTOR SURVIVAL</button>
         <button class="ghostbtn" id="campBtn">⚔ CAMPAIGN</button>
         <button class="ghostbtn" id="codexMenuBtn">📖 CODEX</button>
       </div>
@@ -130,6 +138,12 @@
         <div><div class="fldLabel">MAP SEED (blank = random)</div>
           <input type="text" id="seedInput" placeholder="e.g. 1337"></div>
       </div>
+      <div class="grid2">
+        <div><div class="fldLabel">VECTOR GRACE (build freely before pressure)</div>
+          <select id="graceSel"><option value="30">30s — brutal</option><option value="60" selected="">60s — intended</option><option value="90">90s — steady</option><option value="120">120s — relaxed</option></select></div>
+        <div><div class="fldLabel">VECTOR SURVIVAL</div>
+          <div style="font-size:11px;color:#8fb8d8;text-align:left">Grace, then baseline trickle + warned majors every ~150s. Majors never wait for clears.</div></div>
+      </div>
       <div class="featRow">
         <div class="feat"><b>⬢ Core</b><span>defend it</span></div>
         <div class="feat"><b>⚡ Power</b><span>relays + batteries</span></div>
@@ -141,8 +155,8 @@
         <p>Move with <span class="kbd">WASD</span>/<span class="kbd">←↑↓→</span>, aim with the mouse, hold <span class="kbd">click</span>/<span class="kbd">Space</span> to fire. Pick a building below (or <span class="kbd">1-9</span>), click the map to place, <span class="kbd">RMB</span> cancels, <span class="kbd">X</span> bulldozes. Wheel zooms out to command the whole theatre; <span class="kbd">F</span> recenters, <span class="kbd">P</span> pauses.</p>
         <p>Build near your unit or your power relays. Miners go on glowing deposits (<b style="color:#2ee6a8">metal</b> / <b style="color:#b565ff">crystal</b>). Towers need power coverage (green links) plus global energy — add reactors and batteries or they brown out. Hauler drones from a Drone Bay double mining income. Research Engineering → Ballistics → Quantum to unlock cannons, artillery, SAMs and storm coils. Air ignores walls; siege outranges turrets — answer with artillery and interceptors.</p>
       </details>
-      <div class="menuFoot"><span id="menuBest">Best: wave —</span><span>Tip: ⏭ skips the build phase for a head start.</span></div>
-      <p style="font-size:11px;opacity:.7" id="bestLine" hidden="">Best: wave —</p>
+      <div class="menuFoot"><span id="menuBest">Best: wave 3 · vector 12:57</span><span>Tip: ⏭ skips the build phase for a head start.</span></div>
+      <p style="font-size:11px;opacity:.7" id="bestLine" hidden="">Best: wave 3 · vector 12:57</p>
     </div>
   </div>
 
@@ -205,13 +219,38 @@
 export const WORLD_SIZE = 3200;
 export const GRID = 32;
 
+// Shared resource catalogue (icons/colors for HUD, costs, codex, map).
+// Classic: metal/crystal/comp/rp/energy. Vector: credits + carbon/silicon/copper raw + refined.
+export const RESOURCES = {
+  credits:  { name:"Credits",        icon:"₡",   color:"#ffe14d", kind:"currency" },
+  carbon:   { name:"Carbon",         icon:"C",   color:"#a8b0bc", kind:"raw" },
+  silicon:  { name:"Silicon",        icon:"Si",  color:"#4de1ff", kind:"raw" },
+  copper:   { name:"Copper",         icon:"Cu",  color:"#ff9f1c", kind:"raw" },
+  rcarbon:  { name:"Refined Carbon", icon:"C◆",  color:"#e8eef5", kind:"refined" },
+  rsilicon: { name:"Refined Silicon",icon:"Si◆", color:"#9be8ff", kind:"refined" },
+  rcopper:  { name:"Refined Copper", icon:"Cu◆", color:"#ffc14d", kind:"refined" },
+  metal:    { name:"Metal",          icon:"◈",   color:"#2ee6a8", kind:"classic" },
+  crystal:  { name:"Crystal",        icon:"💠",  color:"#b565ff", kind:"classic" },
+  comp:     { name:"Component",      icon:"⚙",   color:"#ffe14d", kind:"classic" },
+  rp:       { name:"Research",       icon:"✎",   color:"#9fd8ff", kind:"research" },
+  energy:   { name:"Energy",         icon:"⚡",   color:"#ffe14d", kind:"energy" },
+};
+
+// Shared refinery recipe catalogue: input qty -> output qty, processing time, power need.
+// Material Refinery selects one recipe at a time (configurable per building).
+export const REFINERY_RECIPES = {
+  rcarbon:  { name:"Refine Carbon",  in:{ carbon:12 },  out:{ rcarbon:6 },  time:8,  power:10, desc:"12 Carbon → 6 Refined Carbon in 8s" },
+  rsilicon: { name:"Refine Silicon", in:{ silicon:12 }, out:{ rsilicon:6 }, time:10, power:12, desc:"12 Silicon → 6 Refined Silicon in 10s" },
+  rcopper:  { name:"Refine Copper",  in:{ copper:10 },  out:{ rcopper:5 },  time:10, power:12, desc:"10 Copper → 5 Refined Copper in 10s" },
+};
+
 export const BUILDINGS = {
   wall:      { name:"Aegis Wall", icon:"▦", desc:"Cheap armored block. Ground enemies must chew through it.", cat:"def", cells:1, hp:450, cost:{metal:6}, power:0, vision:110, score:1 },
   found:     { name:"Fortress Slab", icon:"▩", desc:"3x3 armored foundation. Huge HP chunk for mazes and districts.", cat:"def", cells:3, hp:1400, cost:{metal:32}, power:0, vision:140, score:3 },
   pylon:     { name:"Relay Pylon", icon:"⌁", desc:"+380 power coverage. Links distant outposts to the grid.", cat:"pow", cells:1, hp:180, cost:{metal:18}, power:0, vision:220, coverage:380, score:2 },
   solar:     { name:"Solar Array", icon:"☀", desc:"Produces 26 power. Fragile, no upkeep.", cat:"pow", cells:2, hp:260, cost:{metal:35}, powerGen:26, vision:220, coverage:340, score:3 },
-  miner:     { name:"Extractor", icon:"⛏", desc:"Mines metal / crystal beneath it. Needs deposit. Drones haul the yield.", cat:"ind", cells:2, hp:320, cost:{metal:45}, powerUse:5, vision:200, mineRate:3.4, score:4 },
-  depot:     { name:"Storage Depot", icon:"▤", desc:"+600 metal, +300 crystal cap. Drones unload here.", cat:"ind", cells:2, hp:340, cost:{metal:45}, powerUse:2, vision:200, score:3 },
+  miner:     { name:"Extractor", icon:"⛏", desc:"Mines metal / crystal beneath it. Needs deposit. Drones haul the yield.", cat:"ind", cells:2, hp:320, cost:{metal:45}, powerUse:5, vision:200, mineRate:3.4, score:4, modes:["endless","campaign"] },
+  depot:     { name:"Storage Depot", icon:"▤", desc:"+600 metal, +300 crystal cap. Drones unload here.", cat:"ind", cells:2, hp:340, cost:{metal:45}, powerUse:2, vision:200, score:3, modes:["endless","campaign"] },
   battery:   { name:"Flux Battery", icon:"▮", desc:"+220 energy storage. Buffers brownouts.", cat:"pow", cells:2, hp:260, cost:{metal:30, crystal:12}, powerUse:0, vision:180, energyCap:220, score:3 },
   laser:     { name:"Laser Spire", icon:"⌖", desc:"Instant beam. Great vs heavy. Hits air + ground.", cat:"def", cells:2, hp:380, cost:{metal:55, crystal:12}, powerUse:10, vision:360, range:330, dmg:20, rate:1.25, score:5 },
   minigun:   { name:"Shredder", icon:"⋔", desc:"8/s hail. Shreds swarms. Weak vs air.", cat:"def", cells:2, hp:320, cost:{metal:45}, powerUse:6, vision:320, range:270, dmg:7, rate:8, score:4 },
@@ -220,16 +259,28 @@ export const BUILDINGS = {
   arty:      { name:"Longbow Artillery", icon:"✸", desc:"700 range, huge splash. Min range 160. Ground only. Unlock: Ballistics.", cat:"def", cells:3, hp:520, cost:{metal:160, crystal:55}, powerUse:20, vision:380, range:700, minRange:160, dmg:95, rate:0.28, splash:120, score:9, req:"bal" },
   aa:        { name:"Skyrend SAM", icon:"⇶", desc:"Missiles. 3x vs AIR. Can barely hit ground. Unlock: Ballistics.", cat:"def", cells:2, hp:360, cost:{metal:110, crystal:45}, powerUse:14, vision:420, range:430, dmg:34, rate:1.5, airOnly:true, score:7, req:"bal" },
   reactor:   { name:"Fusion Reactor", icon:"◉", desc:"Produces 130 power. Powers a district. Unlock: Ballistics.", cat:"pow", cells:3, hp:650, cost:{metal:210, crystal:85}, powerGen:130, vision:260, coverage:420, score:8, req:"bal" },
-  refinery:  { name:"Refinery", icon:"⬣", desc:"+30% global mining each (max 3). Unlock: Ballistics.", cat:"ind", cells:3, hp:520, cost:{metal:160, crystal:45}, powerUse:15, vision:240, score:7, req:"bal" },
+  refinery:  { name:"Refinery", icon:"⬣", desc:"+30% global mining each (max 3). Unlock: Ballistics.", cat:"ind", cells:3, hp:520, cost:{metal:160, crystal:45}, powerUse:15, vision:240, score:7, req:"bal", modes:["endless","campaign"] },
   lab:       { name:"Research Lab", icon:"✎", desc:"+1.2 research/s. Unlock: Engineering.", cat:"ind", cells:3, hp:420, cost:{metal:110, crystal:55}, powerUse:12, vision:240, score:6, req:"eng" },
-  dronebay:  { name:"Drone Bay", icon:"⦿", desc:"Houses 3 hauler drones. Boosts mining massively. Unlock: Quantum.", cat:"ind", cells:3, hp:470, cost:{metal:130, crystal:35}, powerUse:10, vision:260, drones:3, score:7, req:"qua" },
-  factory:   { name:"Nanofab", icon:"⚙", desc:"Prints 1 component / 6s from 12 metal. Unlock: Quantum.", cat:"ind", cells:3, hp:560, cost:{metal:210, crystal:110}, powerUse:26, vision:240, score:8, req:"qua" },
+  dronebay:  { name:"Drone Bay", icon:"⦿", desc:"Houses 3 hauler drones. Boosts mining massively. Unlock: Quantum.", cat:"ind", cells:3, hp:470, cost:{metal:130, crystal:35}, powerUse:10, vision:260, drones:3, score:7, req:"qua", modes:["endless","campaign"] },
+  factory:   { name:"Nanofab", icon:"⚙", desc:"Prints 1 component / 6s from 12 metal. Unlock: Quantum.", cat:"ind", cells:3, hp:560, cost:{metal:210, crystal:110}, powerUse:26, vision:240, score:8, req:"qua", modes:["endless","campaign"] },
   repair:    { name:"Repair Bay", icon:"✚", desc:"Heals nearby structures 12 HP/s. Unlock: Engineering.", cat:"ind", cells:2, hp:340, cost:{metal:85, crystal:22}, powerUse:8, vision:220, repair:12, repairRange:260, score:5, req:"eng" },
   tesla:     { name:"Storm Coil", icon:"⚡", desc:"Chain lightning, 5 targets, air+ground. Unlock: Quantum.", cat:"def", cells:3, hp:620, cost:{metal:320, crystal:160, comp:22}, powerUse:32, vision:380, range:370, dmg:44, rate:0.8, chains:5, score:12, req:"qua" },
   core:      { name:"CPU Core", icon:"⬢", desc:"Must survive. Provides 55 power, storage, vision.", cat:"sys", cells:4, hp:6000, powerGen:55, vision:520, coverage:460, score:99 },
+  // ---- Vector-only industry: resource-specific miners (hopper) + matching storages + material refinery ----
+  cMiner:    { name:"Carbon Miner", icon:"C⛏", desc:"Mines Carbon. Output accumulates in local hopper; needs Carbon Silo cap to bank.", cat:"ind", cells:2, hp:320, cost:{credits:45}, powerUse:5, vision:200, mineRate:3.4, mines:"carbon", hopperCap:80, score:4, modes:["vector"] },
+  siMiner:   { name:"Silicon Miner", icon:"Si⛏", desc:"Mines Silicon. Hopper → Silicon Vault cap.", cat:"ind", cells:2, hp:320, cost:{credits:55, carbon:10}, powerUse:5, vision:200, mineRate:2.6, mines:"silicon", hopperCap:80, score:4, modes:["vector"] },
+  cuMiner:   { name:"Copper Miner", icon:"Cu⛏", desc:"Mines Copper. Hopper → Copper Vault cap.", cat:"ind", cells:2, hp:320, cost:{credits:55, carbon:10}, powerUse:5, vision:200, mineRate:2.6, mines:"copper", hopperCap:80, score:4, modes:["vector"] },
+  cSilo:     { name:"Carbon Silo", icon:"C▤", desc:"+350 Carbon cap.", cat:"ind", cells:2, hp:340, cost:{credits:30, carbon:10}, powerUse:2, vision:200, stores:"carbon", storeCap:350, score:3, modes:["vector"] },
+  siSilo:    { name:"Silicon Vault", icon:"Si▤", desc:"+300 Silicon cap.", cat:"ind", cells:2, hp:340, cost:{credits:30, carbon:10}, powerUse:2, vision:200, stores:"silicon", storeCap:300, score:3, modes:["vector"] },
+  cuSilo:    { name:"Copper Vault", icon:"Cu▤", desc:"+300 Copper cap.", cat:"ind", cells:2, hp:340, cost:{credits:30, carbon:10}, powerUse:2, vision:200, stores:"copper", storeCap:300, score:3, modes:["vector"] },
+  refVault:  { name:"Refined Vault", icon:"R▤", desc:"+180 each Refined Carbon/Silicon/Copper cap.", cat:"ind", cells:2, hp:360, cost:{credits:50, carbon:20, silicon:10}, powerUse:2, vision:200, storesRefined:true, storeCap:180, score:4, modes:["vector"] },
+  matRefinery:{ name:"Material Refinery", icon:"⚗", desc:"Configurable: refine Carbon/Silicon/Copper (see recipes). Needs power.", cat:"ind", cells:3, hp:520, cost:{credits:90, carbon:30, silicon:15}, powerUse:14, vision:240, score:7, req:"bal", modes:["vector"] },
 };
 
 export const BUILD_ORDER = ["wall","found","pylon","solar","miner","depot","battery","laser","minigun","cannon","cryo","repair","lab","arty","aa","reactor","refinery","dronebay","factory","tesla"];
+
+// Vector build order: early walls/towers/mining/storage affordable pre-refined; refinery+advanced need refined.
+export const VECTOR_BUILD_ORDER = ["wall","found","pylon","solar","cMiner","siMiner","cuMiner","cSilo","siSilo","cuSilo","refVault","matRefinery","battery","laser","minigun","cannon","cryo","repair","lab","arty","aa","reactor","tesla"];
 
 export const RESEARCH = {
   eng: { name:"Engineering", icon:"🔧", cost:{rp:40, metal:80}, desc:"Unlocks Cannon, Cryo, Lab, Repair Bay. +15% wall HP." },
@@ -270,6 +321,105 @@ export const PLAYER = {
 export const WAVE_BASE_TIME = 32; // build phase
 export const CORE_POS = { x: WORLD_SIZE/2, y: WORLD_SIZE/2 };
 
+// VECTOR SURVIVAL — Phase 1: continuous pressure mode.
+// Grace -> low-rate baseline trickle (even between majors) + periodic tight clusters
+// + warned major assaults on an independent timer. Majors never wait for baseline
+// clears and construction is never blocked by enemies. All three schedules are
+// data-driven so later phases can expand cluster formations + abilities without
+// touching the sim. Classic endless/campaign modes ignore this table entirely.
+export const VECTOR_SURVIVAL = {
+  graceOptions: [30, 60, 90, 120],
+  graceDefault: 60,
+  // shared spawn-queue limits (vector mode only; classic modes keep uncapped rules)
+  maxActive: 250,
+  queueCap: 800,
+  releasePerSec: 16,
+  // Baseline: continuous trickle. `from` = survival seconds (incl. grace).
+  // First entry applies as soon as grace ends. `batch` enemies per tick.
+  baseline: [
+    { from: 0,   interval: 11,  batch: 3, comp: { skitter: 7, crawler: 3 } },
+    { from: 180, interval: 8.5, batch: 4, comp: { skitter: 6, crawler: 3, spitter: 2 } },
+    { from: 360, interval: 7,   batch: 5, comp: { skitter: 5, crawler: 3, spitter: 2, wasp: 3 } },
+    { from: 600, interval: 5.5, batch: 6, comp: { skitter: 4, crawler: 3, spitter: 2, wasp: 3, splitter: 1 } },
+    { from: 900, interval: 4.5, batch: 7, comp: { skitter: 3, crawler: 3, spitter: 2, wasp: 2, hornet: 2, splitter: 1, bruiser: 1 } },
+    { from: 1200, interval: 4,   batch: 8, comp: { skitter: 3, crawler: 2, spitter: 2, wasp: 2, hornet: 2, splitter: 1, bruiser: 1, siege: 1 } },
+  ],
+  // Clusters: periodic tight formations from ONE direction (later phases expand
+  // formations + abilities here; Phase 1 keeps single-direction packs).
+  clusters: [
+    { from: 150, every: 70, batch: 6,  spread: 60,  comp: { skitter: 5, crawler: 2 } },
+    { from: 400, every: 65, batch: 8,  spread: 80,  comp: { skitter: 4, wasp: 3, spitter: 2 } },
+    { from: 750, every: 60, batch: 10, spread: 90,  comp: { wasp: 4, hornet: 3, splitter: 2 } },
+    { from: 1100, every: 55, batch: 12, spread: 110, comp: { skitter: 4, hornet: 3, bruiser: 2, siege: 1 } },
+  ],
+  // Majors: warned assaults reusing waveComp scaling (simple in Phase 1).
+  majors: {
+    firstAfterGrace: 90,
+    interval: 150,
+    warnTime: 15,
+  },
+};
+
+// VECTOR ECONOMY — Phase 2: Credits + Carbon/Silicon/Copper raw + Refined x3.
+// Classic Metal/Crystal/Comp/RP economy is untouched (BUILDINGS costs + RESEARCH + PLAYER).
+// All Vector numbers live here (mode-specific settings); engine picks tables by mode.
+// Early walls/basic towers/mining/storage affordable pre-refined; advanced needs refined.
+export const VECTOR_ECONOMY = {
+  // starting stockpiles (credits vary by difficulty in engine; carbon starter for first walls)
+  start: { credits:180, carbon:20, silicon:0, copper:0, rcarbon:0, rsilicon:0, rcopper:0, rp:0, energy:60 },
+  diffCredits: { easy:220, normal:180, hard:120 },
+  diffCarbon: { easy:30, normal:20, hard:10 },
+  // base warehouse caps (core + starting); storages add on top via `storage`
+  baseCaps: { carbon:200, silicon:150, copper:150, rcarbon:100, rsilicon:100, rcopper:100, energy:160 },
+  storage: {
+    cSilo: { carbon:350 },
+    siSilo: { silicon:300 },
+    cuSilo: { copper:300 },
+    refVault: { rcarbon:180, rsilicon:180, rcopper:180 },
+  },
+  // Vector costs for shared buildings (early = credits+raw only, no refined).
+  costs: {
+    wall:    { credits:8, carbon:4 },
+    found:   { credits:30, carbon:20 },
+    pylon:   { credits:20, carbon:8 },
+    solar:   { credits:35, carbon:15 },
+    battery: { credits:30, carbon:10, silicon:5 },
+    laser:   { credits:55, carbon:20, silicon:5 },
+    minigun: { credits:45, carbon:15 },
+    cannon:  { credits:85, carbon:30, silicon:12 },
+    cryo:    { credits:65, carbon:20, silicon:10 },
+    repair:  { credits:70, carbon:20, silicon:8 },
+    lab:     { credits:100, carbon:30, silicon:20 },
+    arty:    { credits:160, carbon:60, silicon:30, rcarbon:10 },
+    aa:      { credits:110, carbon:40, silicon:20, rsilicon:8 },
+    reactor: { credits:200, carbon:80, silicon:40, rcarbon:12 },
+    tesla:   { credits:300, silicon:80, copper:60, rcarbon:20, rsilicon:20, rcopper:15 },
+  },
+  research: {
+    eng:     { rp:40, credits:80, carbon:20 },
+    bal:     { rp:120, credits:180, carbon:40, silicon:20 },
+    qua:     { rp:300, credits:350, silicon:80, copper:40 },
+    over1:   { rp:90, credits:140, carbon:30 },
+    over2:   { rp:220, credits:260, silicon:50 },
+    hull1:   { rp:80, credits:140, carbon:30 },
+    mining1: { rp:70, credits:110, carbon:20 },
+    mining2: { rp:200, credits:240, silicon:40 },
+  },
+  upgrades: {
+    dmg:    { base:{ credits:60, silicon:8 } },
+    rate:   { base:{ credits:60, silicon:8 } },
+    hp:     { base:{ credits:50 } },
+    speed:  { base:{ credits:40 } },
+    regen:  { base:{ credits:70, silicon:10 } },
+    multi:  { base:{ credits:200, silicon:40, rcarbon:10 } },
+    magnet: { base:{ credits:40 } },
+  },
+  // major-assault bonuses: [base, perMajor]
+  majorBonus: {
+    credits:[40,12], carbon:[15,4], silicon:[10,3], copper:[0,2], rp:[12,3],
+  },
+};
+
 // Campaign: each level is mostly waves; each introduces a new hostile seen from then on.
 export const CAMPAIGN = [
   { name:"First Contact", sub:"Hold the line", waves:6, seed:1337, diff:0.8, bonus:{metal:60},
@@ -308,30 +458,35 @@ export function campComplete(idx){
 }
 
 // ---- src/worldgen.js ----
-// Procedural battlefield: obstacles, metal/crystal deposits
+// Procedural battlefield: obstacles + resource deposits.
+// Classic: metal/crystal (code path byte-identical to preserve existing maps/seeds).
+// Vector: carbon/silicon/copper clusters, richer remote, guaranteed starters.
 
 function mulberry32(seed){ let a=seed>>>0; return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 
-export function generateWorld(seed){
+export function generateWorld(seed, mode="classic"){
   const rand = mulberry32(seed);
   const W = WORLD_SIZE;
   const obstacles = []; // {x,y,r,hp,maxHp,kind}
-  const metals = [];    // {x,y,r,amount,kind:'metal'|'crystal'}
-  const N_OBS = 90, N_METAL = 46, N_CRYSTAL = 26;
+  const deposits = [];
+  const N_OBS = 90;
 
   const cx = CORE_POS.x, cy = CORE_POS.y;
   const clearR = 430;
 
   function farFromCore(x,y,r){ const dx=x-cx, dy=y-cy; return Math.hypot(dx,dy) > clearR + r; }
+  function insideObstacle(x,y,pad=10){
+    for(const o of obstacles){ if(Math.hypot(o.x-x,o.y-y) < o.r+pad) return true; }
+    return false;
+  }
 
-  // obstacles: rock spires / wreckage
+  // obstacles: rock spires / wreckage (identical for both modes, same seed => same rocks)
   let tries=0;
   while(obstacles.length < N_OBS && tries < 3000){
     tries++;
     const x = 120 + rand()*(W-240), y = 120 + rand()*(W-240);
     if(!farFromCore(x,y,60)) continue;
     const r = 26 + rand()*66;
-    // avoid overlapping deposits too much later; allow some overlap
     let ok=true;
     for(const o of obstacles){ const d=Math.hypot(o.x-x,o.y-y); if(d < o.r+r+18){ ok=false; break; } }
     if(!ok) continue;
@@ -339,33 +494,93 @@ export function generateWorld(seed){
     obstacles.push({ x,y,r, hp: 300+r*4, maxHp: 300+r*4, kind, seed: rand()*1000 });
   }
 
-  // deposits: clustered
-  function scatter(n, kind){
-    const pts=[];
-    let t=0;
-    while(pts.length<n && t<6000){
-      t++;
-      const x=140+rand()*(W-280), y=140+rand()*(W-280);
-      if(!farFromCore(x,y,40)) continue;
-      // keep out of obstacle centers
-      let inside=false;
-      for(const o of obstacles){ if(Math.hypot(o.x-x,o.y-y) < o.r+10){ inside=true; break; } }
-      if(inside) continue;
-      // cluster bonus: prefer near existing of same kind (creates veins)
-      pts.push({ x, y, r: kind==="metal"? 26+rand()*30 : 22+rand()*24, amount: kind==="metal"? 1200+rand()*1800 : 700+rand()*1100, kind, rich: rand()<0.18 });
+  if(mode==="vector"){
+    // ---- Vector deposits: true clusters per resource, richer with distance ----
+    function scatterClustered(total, kind, baseMin, baseMax, rMin, rSpan){
+      const pts=[];
+      const nClusters=Math.max(3, Math.ceil(total/4));
+      let guard=0;
+      let ci=0;
+      while(pts.length<total && guard++<8000){
+        // pick a cluster center on rotation: fresh center every ~4 deposits
+        let ccx, ccy, ok=false, ct=0;
+        while(!ok && ct++<40){
+          ccx=140+rand()*(W-280); ccy=140+rand()*(W-280);
+          if(!farFromCore(ccx,ccy,60)) continue;
+          if(insideObstacle(ccx,ccy,24)) continue;
+          ok=true;
+        }
+        if(!ok) continue;
+        const inCluster=3+((rand()*3)|0);
+        for(let i=0;i<inCluster && pts.length<total;i++){
+          const a=rand()*Math.PI*2, d=40+rand()*170;
+          const x=Math.max(140,Math.min(W-140,ccx+Math.cos(a)*d));
+          const y=Math.max(140,Math.min(W-140,ccy+Math.sin(a)*d));
+          if(!farFromCore(x,y,30)) continue;
+          if(insideObstacle(x,y,10)) continue;
+          const dist=Math.hypot(x-cx,y-cy);
+          const mult=1+dist/2500; // richer remote
+          const amount=(baseMin+rand()*(baseMax-baseMin))*mult;
+          const rich=rand()<(0.14+dist/9000);
+          pts.push({ x, y, r:rMin+rand()*rSpan, amount, kind, rich });
+        }
+        ci++;
+        if(ci>nClusters*2) break; // safety
+      }
+      return pts;
     }
-    return pts;
-  }
-  metals.push(...scatter(N_METAL,"metal"));
-  metals.push(...scatter(N_CRYSTAL,"crystal"));
-
-  // guarantee starter deposits near core
-  const starterAngles=[0.3,1.7,3.1,4.4,5.5];
-  for(let i=0;i<5;i++){
-    const a=starterAngles[i]+rand()*0.4;
-    const d= 520+rand()*260;
-    const x=cx+Math.cos(a)*d, y=cy+Math.sin(a)*d;
-    metals.push({x,y,r:34,amount:1600,kind: i===4?"crystal":"metal", rich:false, starter:true});
+    deposits.push(...scatterClustered(30,"carbon",1300,2600,26,30));
+    deposits.push(...scatterClustered(22,"silicon",800,1700,22,24));
+    deposits.push(...scatterClustered(20,"copper",800,1700,22,24));
+    // guaranteed accessible starters: 3 carbon + 1 silicon + 1 copper near core
+    const starterKinds=["carbon","carbon","silicon","copper","carbon"];
+    const starterAngles=[0.3,1.7,3.1,4.4,5.5];
+    for(let i=0;i<starterKinds.length;i++){
+      let placed=false;
+      for(let t=0;t<24 && !placed;t++){
+        const a=starterAngles[i]+rand()*0.5;
+        const d=520+rand()*260;
+        const x=cx+Math.cos(a)*d, y=cy+Math.sin(a)*d;
+        if(x<140||y<140||x>W-140||y>W-140) continue;
+        if(insideObstacle(x,y,26)) continue;
+        // avoid starter overlap
+        let ok=true;
+        for(const dd of deposits){ if(Math.hypot(dd.x-x,dd.y-y)<90){ ok=false; break; } }
+        if(!ok) continue;
+        deposits.push({x,y,r:36,amount:1600,kind:starterKinds[i],rich:false,starter:true});
+        placed=true;
+      }
+      if(!placed){
+        const a=starterAngles[i], d=600;
+        deposits.push({x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d,r:36,amount:1600,kind:starterKinds[i],rich:false,starter:true});
+      }
+    }
+  } else {
+    // ---- Classic deposits (unchanged) ----
+    const N_METAL = 46, N_CRYSTAL = 26;
+    function scatter(n, kind){
+      const pts=[];
+      let t=0;
+      while(pts.length<n && t<6000){
+        t++;
+        const x=140+rand()*(W-280), y=140+rand()*(W-280);
+        if(!farFromCore(x,y,40)) continue;
+        let inside=false;
+        for(const o of obstacles){ if(Math.hypot(o.x-x,o.y-y) < o.r+10){ inside=true; break; } }
+        if(inside) continue;
+        pts.push({ x, y, r: kind==="metal"? 26+rand()*30 : 22+rand()*24, amount: kind==="metal"? 1200+rand()*1800 : 700+rand()*1100, kind, rich: rand()<0.18 });
+      }
+      return pts;
+    }
+    deposits.push(...scatter(N_METAL,"metal"));
+    deposits.push(...scatter(N_CRYSTAL,"crystal"));
+    const starterAngles=[0.3,1.7,3.1,4.4,5.5];
+    for(let i=0;i<5;i++){
+      const a=starterAngles[i]+rand()*0.4;
+      const d= 520+rand()*260;
+      const x=cx+Math.cos(a)*d, y=cy+Math.sin(a)*d;
+      deposits.push({x,y,r:34,amount:1600,kind: i===4?"crystal":"metal", rich:false, starter:true});
+    }
   }
 
   // occupancy grid for build blocking: 0 free, 1 blocked(obstacle)
@@ -381,7 +596,7 @@ export function generateWorld(seed){
     }
   }
 
-  return { seed, obstacles, deposits: metals, blocked, gw };
+  return { seed, obstacles, deposits, blocked, gw, mode };
 }
 
 export function depositAt(world, x, y){
@@ -472,10 +687,22 @@ export class Game {
       this.wavesToWin = Infinity;
     }
 
-    const diffBonus = this.difficulty==="easy" ? {metal:150, crystal:50} : this.difficulty==="hard" ? {metal:60, crystal:5} : {metal:110, crystal:25};
-    if(this.level && this.level.bonus){ for(const k in this.level.bonus) diffBonus[k]=(diffBonus[k]||0)+this.level.bonus[k]; }
-    this.res = { metal: diffBonus.metal, crystal: diffBonus.crystal, comp:0, rp:0, energy:60 };
-    this.caps = { metal:600, crystal:250, energy:160 };
+    // ---- Mode-specific economy: Classic (metal/crystal/comp) vs Vector (credits+raw+refined) ----
+    this.isVector = this.mode==="vector";
+    if(this.isVector){
+      const VE=VECTOR_ECONOMY;
+      const cred = VE.diffCredits[this.difficulty] ?? VE.start.credits;
+      const carb = VE.diffCarbon[this.difficulty] ?? VE.start.carbon;
+      this.res = { credits:cred, carbon:carb, silicon:0, copper:0, rcarbon:0, rsilicon:0, rcopper:0, rp:0, energy:VE.start.energy };
+      this.caps = { carbon:VE.baseCaps.carbon, silicon:VE.baseCaps.silicon, copper:VE.baseCaps.copper,
+        rcarbon:VE.baseCaps.rcarbon, rsilicon:VE.baseCaps.rsilicon, rcopper:VE.baseCaps.rcopper, energy:VE.baseCaps.energy };
+      this.reserved = { carbon:0, silicon:0, copper:0, rcarbon:0, rsilicon:0, rcopper:0 };
+    } else {
+      const diffBonus = this.difficulty==="easy" ? {metal:150, crystal:50} : this.difficulty==="hard" ? {metal:60, crystal:5} : {metal:110, crystal:25};
+      if(this.level && this.level.bonus){ for(const k in this.level.bonus) diffBonus[k]=(diffBonus[k]||0)+this.level.bonus[k]; }
+      this.res = { metal: diffBonus.metal, crystal: diffBonus.crystal, comp:0, rp:0, energy:60 };
+      this.caps = { metal:600, crystal:250, energy:160 };
+    }
     this.tech = new Set();
     this.playerUp = { dmg:0, rate:0, hp:0, speed:0, regen:0, multi:0, magnet:0 };
     this.stats = { kills:0, mined:0, built:0, wavesCleared:0 };
@@ -484,6 +711,27 @@ export class Game {
     this.floaters=[];
 
     this.wave=0; this.waveState="build"; this.buildT = this.mode==="campaign" ? 30 : 45; this.spawnQueue=[]; this.spawnT=0; this.betweenT=0;
+    // ---- Vector Survival state (mode==="vector" only; classic modes ignore) ----
+    // (this.isVector already set above in economy init)
+    if(this.isVector){
+      const VS = VECTOR_SURVIVAL;
+      this.graceSetting = (opts.grace!=null ? opts.grace : VS.graceDefault);
+      this.survTime = 0;
+      this.graceT = this.graceSetting;
+      this.inGrace = true;
+      this.baselineT = 2.5;
+      this.clusterT = 8;
+      this.majorNum = 0;
+      this.majorT = this.graceSetting + VS.majors.firstAfterGrace;
+      this.majorWarnTime = VS.majors.warnTime;
+      this.majorWarned = false;
+      this.majorDirs = null; // pre-picked dirs for warned assault (directional HUD)
+      this.majorDirAngle = null;
+      this.majorWarnText = "";
+      this.spawnAcc = 0; // fractional releases for capped queue
+      this.waveState = "vector";
+      this.vectorStats = { baseline: 0, cluster: 0, major: 0 };
+    }
     this.brownout=1; this.powerProd=0; this.powerUse=0;
     this.factoryT=0;
     this.core=null;
@@ -514,8 +762,16 @@ export class Game {
   powerGenMult(){ return this.tech.has("qua")?1.25:1; }
   wallHpMult(){ return this.tech.has("hull1")?1.4:1; }
 
+  // Mode-specific cost source: Vector overrides live in VECTOR_ECONOMY.costs,
+  // classic costs in BUILDINGS.cost, vector-only buildings in BUILDINGS.cost.
+  baseCostOf(kind){
+    const def=BUILDINGS[kind];
+    if(!def) return {};
+    if(this.isVector && VECTOR_ECONOMY.costs[kind]) return {...VECTOR_ECONOMY.costs[kind]};
+    return {...(def.cost||{})};
+  }
   costOf(kind){
-    const b=BUILDINGS[kind]; const c={...b.cost};
+    const c=this.baseCostOf(kind);
     // mild inflation per existing copy (4% each) to discourage spam, capped
     const n=this.buildings.filter(x=>x.kind===kind).length;
     const infl=Math.min(2.2, 1+n*0.045);
@@ -540,7 +796,9 @@ export class Game {
 
   canPlace(kind, x, y){
     const def=BUILDINGS[kind];
+    if(!def) return {ok:false, why:"Unknown building"};
     if(this.over) return {ok:false, why:"Game over"};
+    if(def.modes && !def.modes.includes(this.mode)) return {ok:false, why:"Not available in this mode"};
     const s=def.cells*GRID, h=s/2;
     if(x-h<8||y-h<8||x+h>WORLD_SIZE-8||y+h>WORLD_SIZE-8) return {ok:false, why:"Out of bounds"};
     // overlap buildings
@@ -561,7 +819,15 @@ export class Game {
         return {ok:false, why:"Terrain blocked"};
       }
     }
-    if(kind==="miner"){
+    if(def.mines){
+      const d=depositAt(this.world,x,y);
+      if(!d) return {ok:false, why:"Must be placed on a "+def.mines+" deposit ("+def.mines+" cluster)"};
+      if(d.kind!==def.mines){
+        const want=RESOURCES[def.mines]?RESOURCES[def.mines].name:def.mines;
+        const got=RESOURCES[d.kind]?RESOURCES[d.kind].name:d.kind;
+        return {ok:false, why:"Needs "+want+" deposit (this is "+got+")"};
+      }
+    } else if(kind==="miner"){
       const d=depositAt(this.world,x,y);
       if(!d) return {ok:false, why:"Must be placed on a resource deposit (teal = metal, violet = crystal)"};
     }
@@ -585,6 +851,10 @@ export class Game {
     const s=def.cells*GRID;
     const b={ id:UID++, kind, x, y, size:s, hp:def.hp*(kind==="wall"||kind==="core"?this.wallHpMult():1), maxHp:def.hp*(kind==="wall"||kind==="core"?this.wallHpMult():1),
       cool:0, buffer:0, prog:0, flash:0, target:null, slowPulse:0, droneT:0, powered:true, angle:0 };
+    // Vector industry state: local hopper (miners), recipe + output hopper (refinery)
+    if(def.mines){ b.hopper=0; b.hopperCap=def.hopperCap||80; b.mines=def.mines; }
+    if(def.stores){ b.stores=def.stores; }
+    if(kind==="matRefinery"){ b.recipe="rcarbon"; b.outKind=null; b.outAmt=0; }
     if(kind==="core"){ this.core=b; }
     this.buildings.push(b);
     this.stats.built++;
@@ -594,12 +864,61 @@ export class Game {
     return {ok:true, b};
   }
 
+  setRefineryRecipe(id, recipe){
+    if(!this.isVector) return false;
+    if(!REFINERY_RECIPES[recipe]) return false;
+    const b=this.buildings.find(bb=>bb.id===id && bb.kind==="matRefinery");
+    if(!b) return false;
+    if(b.recipe===recipe) return true;
+    // refund in-progress input to keep conservation on manual switch
+    if(b.prog>0){
+      const oldR=REFINERY_RECIPES[b.recipe]||REFINERY_RECIPES[Object.keys(REFINERY_RECIPES)[0]];
+      const inRes=Object.keys(oldR.in)[0], inQty=oldR.in[inRes];
+      this.res[inRes]=(this.res[inRes]??0)+inQty;
+      b.prog=0;
+    }
+    b.recipe=recipe;
+    sfx.pick();
+    return true;
+  }
+
+  // Global vector economy snapshot: stored (warehouses) / caps / reserved (hoppers+in-process+output awaiting) / available (spendable).
+  vectorEcon(){
+    const out={ stored:{}, caps:{}, reserved:{}, available:{} };
+    const keys=["credits","carbon","silicon","copper","rcarbon","rsilicon","rcopper","rp"];
+    const res={ carbon:0, silicon:0, copper:0, rcarbon:0, rsilicon:0, rcopper:0 };
+    for(const b of this.buildings){
+      const def=BUILDINGS[b.kind];
+      if(!def) continue;
+      if(def.mines && b.hopper>0){ res[def.mines]=(res[def.mines]||0)+b.hopper; }
+      if(b.kind==="matRefinery"){
+        const R=REFINERY_RECIPES[b.recipe];
+        if(R && b.prog>0){ const ik=Object.keys(R.in)[0]; res[ik]=(res[ik]||0)+R.in[ik]; }
+        if(b.outAmt>0 && b.outKind){ res[b.outKind]=(res[b.outKind]||0)+b.outAmt; }
+      }
+    }
+    for(const k of keys){
+      const stored=(this.res[k]??0);
+      const cap=(k==="credits"||k==="rp")?Infinity:(this.caps[k]??0);
+      const rsv=res[k]||0;
+      out.stored[k]=stored; out.caps[k]=cap; out.reserved[k]=rsv; out.available[k]=stored;
+    }
+    out.stored.energy=this.res.energy; out.caps.energy=this.caps.energy; out.reserved.energy=0; out.available.energy=this.res.energy;
+    return out;
+  }
+
   demolish(b){
     const i=this.buildings.indexOf(b); if(i<0) return;
     if(b.kind==="core") return;
     this.buildings.splice(i,1);
-    const c=BUILDINGS[b.kind].cost||{};
-    for(const k in c) this.res[k]=Math.min(this.caps[k]??9999,(this.res[k]??0)+Math.floor(c[k]*0.5));
+    const c=this.baseCostOf(b.kind)||{};
+    for(const k in c){
+      const refund=Math.floor(c[k]*0.5);
+      if((this.res[k]??0)===undefined && k!=="credits") continue;
+      if(this.res[k]===undefined) this.res[k]=0;
+      const cap=this.caps[k];
+      this.res[k]=Math.min(cap??9999999,(this.res[k]??0)+refund);
+    }
     this.burst(b.x,b.y,"#8899aa",12,120);
     this.updatePower(true);
   }
@@ -615,7 +934,7 @@ export class Game {
     return d.coverage||0;
   }
 
-  // ---------- power ----------
+  // ---------- power + warehouse caps ----------
   updatePower(force){
     let prod=0, use=0, ecap=160;
     for(const b of this.buildings){
@@ -624,13 +943,28 @@ export class Game {
       if(d.powerUse) use+=d.powerUse;
       if(d.energyCap) ecap+=d.energyCap;
     }
-    // core storage handled via caps
-    let mcap=600, ccap=250;
-    for(const b of this.buildings){ if(b.kind==="depot"){ mcap+=600; ccap+=300; } }
-    if(this.core&&this.core.hp>0){ /* core level could add */ }
-    this.caps.metal=mcap; this.caps.crystal=ccap; this.caps.energy=ecap;
-    this.powerProd=prod; this.powerUse=use;
-    this.res.metal=Math.min(this.res.metal,mcap); this.res.crystal=Math.min(this.res.crystal,ccap); this.res.energy=Math.min(this.res.energy,ecap);
+    if(this.isVector){
+      const VE=VECTOR_ECONOMY;
+      const caps={ carbon:VE.baseCaps.carbon, silicon:VE.baseCaps.silicon, copper:VE.baseCaps.copper,
+        rcarbon:VE.baseCaps.rcarbon, rsilicon:VE.baseCaps.rsilicon, rcopper:VE.baseCaps.rcopper, energy:ecap };
+      for(const b of this.buildings){
+        const add=VE.storage[b.kind];
+        if(add) for(const k in add) caps[k]=(caps[k]||0)+add[k];
+      }
+      for(const k in caps) this.caps[k]=caps[k];
+      this.caps.energy=ecap;
+      this.powerProd=prod; this.powerUse=use;
+      for(const k of ["carbon","silicon","copper","rcarbon","rsilicon","rcopper"]) this.res[k]=Math.min(this.res[k]??0, this.caps[k]??0);
+      this.res.energy=Math.min(this.res.energy,ecap);
+    } else {
+      // core storage handled via caps (classic unchanged)
+      let mcap=600, ccap=250;
+      for(const b of this.buildings){ if(b.kind==="depot"){ mcap+=600; ccap+=300; } }
+      if(this.core&&this.core.hp>0){ /* core level could add */ }
+      this.caps.metal=mcap; this.caps.crystal=ccap; this.caps.energy=ecap;
+      this.powerProd=prod; this.powerUse=use;
+      this.res.metal=Math.min(this.res.metal,mcap); this.res.crystal=Math.min(this.res.crystal,ccap); this.res.energy=Math.min(this.res.energy,ecap);
+    }
     // coverage powered flags (local)
     const hubs=this.buildings.filter(b=>this.coverageOf(b)>0);
     for(const b of this.buildings){
@@ -644,13 +978,24 @@ export class Game {
     }
   }
 
-  // ---------- research ----------
+  // ---------- research + unit upgrades (mode-specific costs) ----------
+  researchCostOf(id){
+    const R=(arguments.length>1?arguments[1]:null);
+    // called as researchCostOf(id) — classic RESEARCH or vector override
+    const tbl=R||null;
+    void tbl;
+    const base=(this.isVector && VECTOR_ECONOMY.research[id]) ? VECTOR_ECONOMY.research[id] : null;
+    if(base) return {...base};
+    // fallback filled by caller via RESEARCH table
+    return null;
+  }
   doResearch(id, RESEARCH_TBL){
     const R=RESEARCH_TBL[id];
     if(!R||this.tech.has(id)) return false;
     if(R.req && !this.tech.has(R.req)) return false;
-    for(const k in R.cost){ const need=R.cost[k]; const have=k==="rp"?this.res.rp:this.res[k]; if((have??0)<need) return false; }
-    for(const k in R.cost){ if(k==="rp") this.res.rp-=R.cost[k]; else this.res[k]-=R.cost[k]; }
+    const cost=(this.isVector && VECTOR_ECONOMY.research[id]) ? {...VECTOR_ECONOMY.research[id]} : {...R.cost};
+    for(const k in cost){ const need=cost[k]; const have=this.res[k]??0; if((have??0)<need) return false; }
+    for(const k in cost){ this.res[k]-=cost[k]; }
     this.tech.add(id);
     if(id==="hull1"){ for(const b of this.buildings){ if(b.kind==="wall"||b.kind==="core"){ b.maxHp*=1.4; b.hp*=1.4; } } }
     sfx.research();
@@ -664,8 +1009,7 @@ export class Game {
     if(!U) return false;
     const lvl=this.playerUp[key]||0;
     if(lvl>=U.max) return false;
-    const cost={};
-    for(const k in U.base) cost[k]=Math.ceil(U.base[k]*Math.pow(U.scale,lvl));
+    const {cost}=this.playerUpCost(key);
     if(!this.canAfford(cost)) return false;
     this.pay(cost);
     this.playerUp[key]=lvl+1;
@@ -675,7 +1019,8 @@ export class Game {
   }
   playerUpCost(key){
     const U=PLAYER.upgrades[key]; const lvl=this.playerUp[key]||0;
-    const cost={}; for(const k in U.base) cost[k]=Math.ceil(U.base[k]*Math.pow(U.scale,lvl));
+    const base=(this.isVector && VECTOR_ECONOMY.upgrades[key]) ? VECTOR_ECONOMY.upgrades[key].base : U.base;
+    const cost={}; for(const k in base) cost[k]=Math.ceil(base[k]*Math.pow(U.scale,lvl));
     return {cost, lvl, max:U.max};
   }
   recalcPlayer(){
@@ -773,12 +1118,183 @@ export class Game {
   }
   dmgScale(){ return (1+this.wave*0.055)*Math.sqrt(this.diffMult); }
 
-  spawnEnemy(type, x, y){
+  // ---------- Vector Survival (data-driven schedules) ----------
+  vectorBaselineEntry(){
+    const arr=VECTOR_SURVIVAL.baseline;
+    let cur=arr[0];
+    for(const e of arr){ if(this.survTime>=e.from) cur=e; else break; }
+    return cur;
+  }
+  vectorClusterEntry(){
+    const arr=VECTOR_SURVIVAL.clusters;
+    let cur=null;
+    for(const e of arr){ if(this.survTime>=e.from) cur=e; }
+    return cur;
+  }
+  pickCompTypes(comp, n){
+    // weighted pick from {type:weight}
+    const keys=Object.keys(comp);
+    const total=keys.reduce((s,k)=>s+comp[k],0)||1;
+    const out=[];
+    for(let i=0;i<n;i++){
+      let r=Math.random()*total, acc=0, pick=keys[0];
+      for(const k of keys){ acc+=comp[k]; if(r<=acc){ pick=k; break; } }
+      out.push(pick);
+    }
+    return out;
+  }
+  compassFor(angle){
+    // angle in world radians (cos=x, sin=y, y grows south). Short label + arrow.
+    const deg=((Math.atan2(Math.sin(angle),Math.cos(angle)))*180/Math.PI+360)%360;
+    // screen: 0deg=E, 90deg=S, 180=W, 270=N
+    const dirs=[["E","▶"],["SE","◣"],["S","▼"],["SW","◤"],["W","◀"],["NW","◥"],["N","▲"],["NE","◢"]];
+    const idx=Math.round(deg/45)%8;
+    return dirs[idx];
+  }
+  queueSpawn(type, dir, origin, spread=160){
+    if(this.spawnQueue.length>=VECTOR_SURVIVAL.queueCap) return false;
+    this.spawnQueue.push({type, dir, origin, spread});
+    return true;
+  }
+  queueBaselineTick(){
+    const e=this.vectorBaselineEntry();
+    const types=this.pickCompTypes(e.comp, e.batch);
+    for(const t of types){
+      const dir=Math.random()*Math.PI*2;
+      if(this.queueSpawn(t, dir, "baseline")) this.vectorStats.baseline++;
+    }
+  }
+  queueClusterTick(){
+    const e=this.vectorClusterEntry();
+    if(!e) return;
+    const dir=Math.random()*Math.PI*2;
+    const types=this.pickCompTypes(e.comp, e.batch);
+    for(const t of types){
+      if(this.queueSpawn(t, dir, "cluster", e.spread||80)) this.vectorStats.cluster++;
+    }
+    const [label, arrow]=this.compassFor(dir);
+    this.floater(this.core.x, this.core.y-70, "◈ pack probing "+label+" "+arrow, "#9fd8ff");
+  }
+  planMajorDirs(){
+    // mirror classic spread: 2-4 dirs so the HUD warning matches the assault
+    const ndir=this.majorNum<2?2:this.majorNum<5?3:4;
+    const base=Math.random()*Math.PI*2;
+    const dirs=[];
+    for(let i=0;i<ndir;i++) dirs.push(base+i*(Math.PI*2/ndir)+(Math.random()-0.5)*0.5);
+    return dirs;
+  }
+  fireMajor(){
+    this.majorNum++;
+    this.wave=this.majorNum; // keep HUD/wave compat: wave == majors launched
+    const comp=this.waveComp(this.majorNum);
+    const dirs=this.majorDirs||this.planMajorDirs();
+    this.majorDirs=null;
+    let pool=[];
+    for(const [t,c] of comp) for(let i=0;i<c;i++) pool.push(t);
+    for(let i=pool.length-1;i>0;i--){ const j=(Math.random()*(i+1))|0; [pool[i],pool[j]]=[pool[j],pool[i]]; }
+    let di=0;
+    for(const t of pool){
+      const dir=dirs[di%dirs.length]; di++;
+      if(this.queueSpawn(t, dir, "major")) this.vectorStats.major++;
+      else break; // queue full: drop remainder, timer already continues
+    }
+    // Vector economy bonuses (credits + raw, clamped to warehouse caps; credits uncapped)
+    const MB=VECTOR_ECONOMY.majorBonus, n=this.majorNum;
+    const bCred=MB.credits[0]+MB.credits[1]*n, bC=MB.carbon[0]+MB.carbon[1]*n,
+      bSi=MB.silicon[0]+MB.silicon[1]*n, bCu=MB.copper[0]+MB.copper[1]*n, bRp=MB.rp[0]+MB.rp[1]*n;
+    this.res.credits=(this.res.credits??0)+bCred;
+    this.res.carbon=Math.min(this.caps.carbon,this.res.carbon+bC);
+    this.res.silicon=Math.min(this.caps.silicon,this.res.silicon+bSi);
+    this.res.copper=Math.min(this.caps.copper,this.res.copper+bCu);
+    this.res.rp+=bRp;
+    this.stats.wavesCleared++;
+    this.majorWarned=false;
+    this.majorDirAngle=null; this.majorWarnText="";
+    // schedule next (independent of clears — baseline never blocks it)
+    this.majorT=VECTOR_SURVIVAL.majors.interval;
+    const [label, arrow]=this.compassFor(dirs[0]);
+    this.announce("MAJOR ASSAULT "+this.majorNum+" — "+label+" "+arrow+"  +"+bCred+"₡",3.5);
+    sfx.wave();
+  }
+  updateVector(dt){
+    this.survTime+=dt;
+    // grace countdown (configurable) — no spawns during grace
+    if(this.inGrace){
+      this.graceT-=dt;
+      // keep major timer pinned so first assault = grace + firstAfterGrace
+      this.majorT=Math.max(this.majorT-dt, VECTOR_SURVIVAL.majors.firstAfterGrace);
+      if(this.graceT<=0){
+        this.inGrace=false;
+        this.announce("PERIMETER BREACH — baseline incoming",3);
+        sfx.wave();
+      }
+    } else {
+      // baseline trickle
+      this.baselineT-=dt;
+      if(this.baselineT<=0){
+        const e=this.vectorBaselineEntry();
+        this.baselineT=e.interval;
+        this.queueBaselineTick();
+      }
+      // cluster packs
+      const ce=this.vectorClusterEntry();
+      if(ce){
+        this.clusterT-=dt;
+        if(this.clusterT<=0){ this.clusterT=ce.every; this.queueClusterTick(); }
+      }
+      // major timer runs regardless of active enemies / queue depth
+      this.majorT-=dt;
+      if(this.majorT<=this.majorWarnTime && !this.majorWarned){
+        this.majorWarned=true;
+        this.majorDirs=this.planMajorDirs();
+        this.majorDirAngle=this.majorDirs[0];
+        const [label, arrow]=this.compassFor(this.majorDirAngle);
+        const ndirs=this.majorDirs.length;
+        this.majorWarnText=label+" "+arrow+(ndirs>1?" +"+(ndirs-1):"");
+        this.announce("⚠ MAJOR ASSAULT IN "+Math.ceil(this.majorT)+"s — "+this.majorWarnText,3);
+        sfx.wave();
+      }
+      if(this.majorT<=0) this.fireMajor();
+    }
+    // shared capped spawn queue: releases per update, active cap
+    if(this.spawnQueue.length){
+      if(this.enemies.length<VECTOR_SURVIVAL.maxActive){
+        this.spawnAcc+=VECTOR_SURVIVAL.releasePerSec*dt;
+        let n=Math.floor(this.spawnAcc);
+        this.spawnAcc-=n;
+        n=Math.min(n, 8, this.spawnQueue.length, VECTOR_SURVIVAL.maxActive-this.enemies.length);
+        for(let i=0;i<n;i++){
+          const s=this.spawnQueue.shift();
+          const p=this.spawnPos(s.dir);
+          // tighten cluster packs around the spawn point
+          let sx=p.x, sy=p.y;
+          if(s.origin==="cluster"){ sx+=(Math.random()-0.5)*(s.spread||80); sy+=(Math.random()-0.5)*(s.spread||80); }
+          this.spawnEnemy(s.type, sx, sy, s.origin);
+        }
+      }
+      // else: over cap — hold queue (timers keep running, nothing blocks majors)
+    } else {
+      this.spawnAcc=0;
+    }
+  }
+  vectorThreats(){
+    let b=0,m=0;
+    for(const e of this.enemies){ if(e.origin==="major") m++; else b++; }
+    return { active: this.enemies.length, baseline: b, major: m, queued: this.spawnQueue.length };
+  }
+
+  spawnEnemy(type, x, y, origin){
     const E=ENEMIES[type];
-    const hp=E.hp*this.hpScale()*(E.boss? (1+this.wave*0.04):1);
+    if(!E) return;
+    const isVec=this.isVector;
+    const o=origin || (isVec?"baseline":"wave");
+    // baseline trickle hits slightly softer than majors at the same clock
+    const hpMul=(isVec && o==="baseline")?0.85:1;
+    const hp=E.hp*this.hpScale()*(E.boss? (1+this.wave*0.04):1)*hpMul;
     this.enemies.push({ id:UID++, type, x, y, vx:0, vy:0, r:E.r, hp, maxHp:hp,
       speed:E.speed*(0.9+Math.random()*0.2)*(E.boss?1:1+Math.min(0.25,this.wave*0.008)),
-      dmg:E.dmg*this.dmgScale(), range:E.range, cool:Math.random()*1, slowUntil:0, slowF:1, flash:0, wob:Math.random()*10, air:!!E.air });
+      dmg:E.dmg*this.dmgScale(), range:E.range, cool:Math.random()*1, slowUntil:0, slowF:1, flash:0, wob:Math.random()*10, air:!!E.air,
+      origin:o, isMajor:o==="major" });
   }
 
   // ---------- combat helpers ----------
@@ -822,18 +1338,24 @@ export class Game {
       e.dead=true;
       const E=ENEMIES[e.type];
       this.stats.kills++;
-      this.res.metal=Math.min(this.caps.metal,this.res.metal+E.metal);
-      this.res.rp+=E.rp;
+      if(this.isVector){
+        // Vector: ENEMIES.metal value pays out as Credits (shared kill numbers, mode-specific currency)
+        this.res.credits=(this.res.credits??0)+E.metal;
+        this.res.rp+=E.rp;
+      } else {
+        this.res.metal=Math.min(this.caps.metal,this.res.metal+E.metal);
+        this.res.rp+=E.rp;
+      }
       this.stats.mined+=0;
       this.burst(e.x,e.y,E.color, e.type==="boss"?60:12, e.type==="boss"?320:200, 0.6, 3);
       this.ring(e.x,e.y,E.color, e.type==="boss"?160:44, 0.4);
-      if(e.type==="boss"){ sfx.boom(2); this.announce("LEVIATHAN DESTROYED  +"+E.metal+" metal",3); this.shake=14; }
-      // splitter
-      if(E.splits){ for(let i=0;i<E.splitN;i++){ const a=Math.random()*Math.PI*2; this.spawnEnemy(E.splits, e.x+Math.cos(a)*14, e.y+Math.sin(a)*14); const ne=this.enemies[this.enemies.length-1]; ne.hp*=0.7; } }
-      else if(e.type==="splitter"){ for(let i=0;i<3;i++){ const a=Math.random()*Math.PI*2; this.spawnEnemy("skitter", e.x+Math.cos(a)*14, e.y+Math.sin(a)*14);} }
-      // pickups: 30% as orb
+      if(e.type==="boss"){ sfx.boom(2); this.announce("LEVIATHAN DESTROYED  +"+E.metal+(this.isVector?" credits":" metal"),3); this.shake=14; }
+      // splitter (children inherit pressure origin so majors stay distinguishable)
+      if(E.splits){ for(let i=0;i<E.splitN;i++){ const a=Math.random()*Math.PI*2; this.spawnEnemy(E.splits, e.x+Math.cos(a)*14, e.y+Math.sin(a)*14, e.origin); const ne=this.enemies[this.enemies.length-1]; if(ne) ne.hp*=0.7; } }
+      else if(e.type==="splitter"){ for(let i=0;i<3;i++){ const a=Math.random()*Math.PI*2; this.spawnEnemy("skitter", e.x+Math.cos(a)*14, e.y+Math.sin(a)*14, e.origin);} }
+      // pickups: 30% as orb (credits in vector, metal in classic)
       if(Math.random()<0.5 && this.pickups.length<120){
-        this.pickups.push({x:e.x,y:e.y,vx:(Math.random()-0.5)*120,vy:(Math.random()-0.5)*120,val:Math.ceil(E.metal*0.6),kind:"metal",life:22});
+        this.pickups.push({x:e.x,y:e.y,vx:(Math.random()-0.5)*120,vy:(Math.random()-0.5)*120,val:Math.ceil(E.metal*0.6),kind:this.isVector?"credits":"metal",life:22});
       }
       if(Math.random()<0.12) this.pickups.push({x:e.x,y:e.y,vx:0,vy:0,val:8+E.rp,kind:"heal",life:18});
     }
@@ -865,7 +1387,13 @@ export class Game {
     this.burst(this.core.x,this.core.y,"#ffffff",120,420,1.4,5);
     this.ring(this.core.x,this.core.y,"#ff0044",320,1.2);
     sfx.boom(2.5);
-    try{ const best=+(localStorage.getItem("neonBastionBest")||0); if(this.wave>best) localStorage.setItem("neonBastionBest",String(this.wave)); }catch(e){}
+    try{
+      const best=+(localStorage.getItem("neonBastionBest")||0); if(this.wave>best) localStorage.setItem("neonBastionBest",String(this.wave));
+      if(this.isVector){
+        const vb=+(localStorage.getItem("neonBastionVectorBest")||0);
+        if((this.survTime|0)>vb) localStorage.setItem("neonBastionVectorBest",String(this.survTime|0));
+      }
+    }catch(e){}
   }
 
   // ---------- spatial hash ----------
@@ -923,26 +1451,32 @@ export class Game {
     if(this.msgT>0) this.msgT-=dt;
     this.shake=Math.max(0,(this.shake||0)-dt*30);
 
-    // wave state machine
-    if(this.waveState==="build"){
-      this.buildT-=dt;
-      if(this.buildT<=0) this.startWave();
-    } else if(this.waveState==="spawning"){
-      this.spawnT-=dt;
-      const interval=Math.max(0.03, 0.34 - this.wave*0.015);
-      if(this.spawnT<=0 && this.spawnQueue.length){
-        this.spawnT=interval;
-        // spawn batch scaling with wave
-        const batch=Math.min(16, 2+((this.wave/2)|0));
-        for(let i=0;i<batch && this.spawnQueue.length;i++){
-          const s=this.spawnQueue.shift();
-          const p=this.spawnPos(s.dir);
-          this.spawnEnemy(s.type,p.x,p.y);
+    if(this.isVector){
+      // Vector Survival: independent timers — baseline trickle continues between
+      // majors, majors never wait for clears, construction never gated.
+      this.updateVector(dt);
+    } else {
+      // Classic endless/campaign wave rules (unchanged).
+      if(this.waveState==="build"){
+        this.buildT-=dt;
+        if(this.buildT<=0) this.startWave();
+      } else if(this.waveState==="spawning"){
+        this.spawnT-=dt;
+        const interval=Math.max(0.03, 0.34 - this.wave*0.015);
+        if(this.spawnT<=0 && this.spawnQueue.length){
+          this.spawnT=interval;
+          // spawn batch scaling with wave
+          const batch=Math.min(16, 2+((this.wave/2)|0));
+          for(let i=0;i<batch && this.spawnQueue.length;i++){
+            const s=this.spawnQueue.shift();
+            const p=this.spawnPos(s.dir);
+            this.spawnEnemy(s.type,p.x,p.y, "wave");
+          }
         }
+        if(!this.spawnQueue.length) this.waveState="active";
+      } else if(this.waveState==="active"){
+        if(!this.enemies.length){ this.waveState="build"; this.stats.wavesCleared++; this.buildT=WAVE_BASE_TIME*Math.max(0.55,1-this.wave*0.02); this.onWaveClear(); }
       }
-      if(!this.spawnQueue.length) this.waveState="active";
-    } else if(this.waveState==="active"){
-      if(!this.enemies.length){ this.waveState="build"; this.stats.wavesCleared++; this.buildT=WAVE_BASE_TIME*Math.max(0.55,1-this.wave*0.02); this.onWaveClear(); }
     }
 
     this.rebuildHash();
@@ -986,8 +1520,9 @@ export class Game {
   }
 
   updateEconomy(dt){
+    if(this.isVector) return this.updateEconomyVector(dt);
     const mm=this.mineMult();
-    // mining
+    // mining (classic unchanged)
     for(const b of this.buildings){
       if(b.kind!=="miner"||!b.powered&&Math.random()<0.5) continue;
       const eff=(b.powered?1:0.3)*this.brownout;
@@ -1044,6 +1579,90 @@ export class Game {
         const need=nb.maxHp-nb.hp, rate=Math.min(25*dt,need);
         const cost=rate*0.05;
         if(this.res.metal>=cost){ this.res.metal-=cost; nb.hp+=rate; if(Math.random()<dt*6) this.parts.push({x:nb.x+(Math.random()-0.5)*nb.size,y:nb.y+(Math.random()-0.5)*nb.size,vx:0,vy:-20,life:0.4,maxLife:0.4,size:2.5,color:"#7dff5e",drag:1,ring:false}); }
+      }
+    }
+  }
+
+  updateEconomyVector(dt){
+    const mm=this.mineMult();
+    // Vector miners: hopper accumulates, then banks to warehouse caps (stalls when full).
+    for(const b of this.buildings){
+      const def=BUILDINGS[b.kind];
+      if(!def || !def.mines) continue;
+      if(!b.powered && Math.random()<0.5) continue;
+      const eff=(b.powered?1:0.3)*this.brownout;
+      if(eff<=0.01) continue;
+      let dep=b._dep;
+      if(!dep||dep.amount<=0){ dep=depositAt(this.world,b.x,b.y); b._dep=dep; }
+      if(!dep) continue;
+      if(dep.kind!==def.mines){ b._dep=null; continue; }
+      const hSpace=(b.hopperCap||80)-(b.hopper||0);
+      if(hSpace<=0.001){
+        // hopper full: try to flush to storage before stalling
+        const rk=def.mines, sp=(this.caps[rk]??0)-(this.res[rk]??0);
+        if(sp>0 && b.hopper>0){ const t=Math.min(b.hopper,sp); this.res[rk]+=t; b.hopper-=t; }
+        if((b.hopperCap||80)-(b.hopper||0)<=0.001) continue;
+      }
+      const rate=def.mineRate*mm*eff*(dep.rich?1.6:1);
+      const got=Math.min(rate*dt, dep.amount, (b.hopperCap||80)-(b.hopper||0));
+      if(got<=0) continue;
+      dep.amount-=got;
+      b.hopper=(b.hopper||0)+got;
+      this.stats.mined+=got;
+      if(dep.amount<=0) b._dep=null;
+      // bank hopper to warehouse if cap space (not instantly spendable beyond cap)
+      const rk=def.mines, room=(this.caps[rk]??0)-(this.res[rk]??0);
+      if(room>0 && b.hopper>0){ const t=Math.min(b.hopper,room); this.res[rk]+=t; b.hopper-=t; }
+    }
+    // labs (RP optional progression, same rate)
+    let labs=0;
+    for(const b of this.buildings) if(b.kind==="lab"&&b.powered) labs++;
+    if(labs) this.res.rp+=1.2*labs*this.brownout*dt;
+    // Material Refinery: shared recipe catalogue (input->output conservation)
+    for(const b of this.buildings){
+      if(b.kind!=="matRefinery") continue;
+      // flush output hopper first when warehouse space frees
+      if(b.outAmt>0 && b.outKind){
+        const room=(this.caps[b.outKind]??0)-(this.res[b.outKind]??0);
+        if(room>0){ const t=Math.min(b.outAmt,room); this.res[b.outKind]+=t; b.outAmt-=t; if(b.outAmt<=0){ b.outKind=null; b.outAmt=0; } }
+      }
+      if(!b.powered||this.brownout<0.5) continue;
+      const R=REFINERY_RECIPES[b.recipe]||REFINERY_RECIPES.rcarbon;
+      const inK=Object.keys(R.in)[0], inQ=R.in[inK], outK=Object.keys(R.out)[0], outQ=R.out[outK];
+      if(b.prog<=0){
+        if((this.res[inK]??0)<inQ) continue; // wait for input (reserved on start)
+        this.res[inK]-=inQ;
+        b.prog=0.0001; b.progInK=inK; b.progInQ=inQ;
+      }
+      b.prog+=dt/R.time;
+      if(b.prog>=1){
+        b.prog=0;
+        const room=(this.caps[outK]??0)-(this.res[outK]??0);
+        if(room>=outQ){ this.res[outK]+=outQ; this.floater(b.x,b.y-50,"+"+outQ+" "+(RESOURCES[outK]?RESOURCES[outK].name:outK),"#e8eef5"); }
+        else { b.outKind=outK; b.outAmt=(b.outAmt||0)+outQ; } // hold as reserved until cap frees
+      }
+    }
+    // repair bays (same)
+    for(const b of this.buildings){
+      if(b.kind!=="repair"||!b.powered) continue;
+      const Rr=BUILDINGS.repair.repairRange;
+      let healed=false;
+      for(const o of this.buildings){
+        if(o.hp>=o.maxHp||o===b) continue;
+        const d=Math.hypot(o.x-b.x,o.y-b.y);
+        if(d<Rr){ o.hp=Math.min(o.maxHp,o.hp+BUILDINGS.repair.repair*this.brownout*dt); healed=true; }
+      }
+      if(healed && Math.random()<dt*4) this.beam(b.x,b.y,b.x+(Math.random()-0.5)*Rr,b.y+(Math.random()-0.5)*Rr,"#7dff5e",2,0.2);
+    }
+    const p=this.player;
+    if(p.alive && p.regen>0 && p.hp<p.maxHp){ p.hp=Math.min(p.maxHp,p.hp+p.regen*dt); }
+    // player auto-repair aura (costs credits in vector)
+    if(p.alive){
+      const nb=this.nearestBuilding(p.x,p.y,200,bb=>bb.hp<bb.maxHp*0.999&&bb.kind!=="core"||(bb.kind==="core"&&bb.hp<bb.maxHp));
+      if(nb && (this.res.credits??0)>1){
+        const need=nb.maxHp-nb.hp, rate=Math.min(25*dt,need);
+        const cost=rate*0.05;
+        if(this.res.credits>=cost){ this.res.credits-=cost; nb.hp+=rate; if(Math.random()<dt*6) this.parts.push({x:nb.x+(Math.random()-0.5)*nb.size,y:nb.y+(Math.random()-0.5)*nb.size,vx:0,vy:-20,life:0.4,maxLife:0.4,size:2.5,color:"#7dff5e",drag:1,ring:false}); }
       }
     }
   }
@@ -1267,7 +1886,7 @@ export class Game {
           }
           // boss spawns
           if(e.type==="boss" && Math.random()<0.35){
-            for(let i=0;i<3;i++){ const a=Math.random()*Math.PI*2; this.spawnEnemy(Math.random()<0.5?"skitter":"wasp", e.x+Math.cos(a)*40, e.y+Math.sin(a)*40); }
+            for(let i=0;i<3;i++){ const a=Math.random()*Math.PI*2; this.spawnEnemy(Math.random()<0.5?"skitter":"wasp", e.x+Math.cos(a)*40, e.y+Math.sin(a)*40, e.origin); }
           }
         }
       } else {
@@ -1436,11 +2055,21 @@ export class Game {
         if(p.alive&&Math.hypot(p.x-o.x,p.y-o.y)<p.magnetR){ const dx=p.x-o.x,dy=p.y-o.y,d=Math.hypot(dx,dy)||1; o.x+=dx/d*320*dt; o.y+=dy/d*320*dt; if(d<22){ p.hp=Math.min(p.maxHp,p.hp+o.val); this.floater(p.x,p.y-24,"+"+o.val+" HP","#7dff5e"); sfx.pick(); this.pickups.splice(i,1); } }
         continue;
       }
-      // metal orbs magnet to player, else drift to core slowly? just magnet to player, expire -> auto to stock? expire adds 50%
+      // metal (classic) / credits (vector) orbs magnet to player, expire -> auto to stock (50%)
+      const isCred=o.kind==="credits";
       const d=Math.hypot(p.x-o.x,p.y-o.y);
-      if(p.alive&&d<p.magnetR){ const dx=p.x-o.x,dy=p.y-o.y,dd=Math.max(1,d); const s=380; o.x+=dx/dd*s*dt; o.y+=dy/dd*s*dt; if(d<20){ this.res.metal=Math.min(this.caps.metal,this.res.metal+o.val); this.floater(o.x,o.y,"+"+o.val,"#4de1ff"); sfx.pick(); this.pickups.splice(i,1); } }
+      if(p.alive&&d<p.magnetR){
+        const dx=p.x-o.x,dy=p.y-o.y,dd=Math.max(1,d); const s=380; o.x+=dx/dd*s*dt; o.y+=dy/dd*s*dt;
+        if(d<20){
+          if(isCred){ this.res.credits=(this.res.credits??0)+o.val; this.floater(o.x,o.y,"+"+o.val+"₡","#ffe14d"); }
+          else { this.res.metal=Math.min(this.caps.metal,this.res.metal+o.val); this.floater(o.x,o.y,"+"+o.val,"#4de1ff"); }
+          sfx.pick(); this.pickups.splice(i,1);
+        }
+      }
       else if(o.life<2){ // auto-collect at expiry
-        this.res.metal=Math.min(this.caps.metal,this.res.metal+Math.ceil(o.val*0.5)); this.pickups.splice(i,1);
+        if(isCred){ this.res.credits=(this.res.credits??0)+Math.ceil(o.val*0.5); }
+        else { this.res.metal=Math.min(this.caps.metal,this.res.metal+Math.ceil(o.val*0.5)); }
+        this.pickups.splice(i,1);
       }
     }
   }
@@ -1564,6 +2193,18 @@ export class Renderer {
     ctx.beginPath(); ctx.arc(cx,cy,430,0,Math.PI*2); ctx.stroke();
   }
 
+  depColor(kind){
+    if(kind==="metal") return "#2ee6a8";
+    if(kind==="crystal") return "#b565ff";
+    if(RESOURCES[kind]) return RESOURCES[kind].color;
+    return "#9fd8ff";
+  }
+  depLabel(kind){
+    if(kind==="carbon") return "C";
+    if(kind==="silicon") return "Si";
+    if(kind==="copper") return "Cu";
+    return null;
+  }
   drawDeposits(ctx){
     const game=this.game;
     const vx=this.cam.x, vy=this.cam.y, vr=Math.max(this.cv.clientWidth,this.cv.clientHeight)/this.cam.z*0.75+120;
@@ -1571,8 +2212,7 @@ export class Renderer {
       if(d.amount<=0) continue;
       const dx=d.x-vx, dy=d.y-vy;
       if(dx*dx+dy*dy>vr*vr) continue;
-      const isM=d.kind==="metal";
-      const col=isM?"#2ee6a8":"#b565ff";
+      const col=this.depColor(d.kind);
       const pulse=0.75+0.25*Math.sin(game.time*2+d.x*0.01);
       ctx.save(); ctx.translate(d.x,d.y);
       ctx.globalAlpha=0.16*pulse+0.1;
@@ -1580,7 +2220,7 @@ export class Renderer {
       ctx.beginPath(); ctx.arc(0,0,d.r,0,Math.PI*2); ctx.fill();
       ctx.globalAlpha=0.9;
       ctx.strokeStyle=col; ctx.lineWidth=2;
-      // crystalline shards
+      // crystalline shards (reused map art, color-coded per resource)
       const n=5;
       for(let i=0;i<n;i++){
         const a=(i/n)*Math.PI*2 + d.x*0.01;
@@ -1591,6 +2231,9 @@ export class Renderer {
         ctx.strokeRect(-5,-8,10,16);
         ctx.restore();
       }
+      const lb=this.depLabel(d.kind);
+      if(lb){ ctx.fillStyle="#fff"; ctx.font="bold 11px monospace"; ctx.textAlign="center"; ctx.fillText(lb,0,4); }
+      // depletion ring: shrink alpha as amount drops (node rendering reuses amount)
       if(d.rich){ ctx.fillStyle="#fff"; ctx.font="11px monospace"; ctx.textAlign="center"; ctx.fillText("RICH",0,-d.r-6); }
       ctx.restore();
     }
@@ -1713,13 +2356,23 @@ export class Renderer {
         ctx.strokeStyle="#ffe14d";
         for(let i=-1;i<=1;i++){ ctx.beginPath(); ctx.moveTo(i*12-6,-h+8); ctx.lineTo(i*12+6,h-8); ctx.stroke(); }
         ctx.fillStyle="rgba(255,225,77,0.25)"; ctx.fillRect(-h+4,-h+4,b.size-8,b.size-8);
-      } else if(b.kind==="miner"){
-        ctx.strokeStyle="#2ee6a8";
+      } else if(b.kind==="miner"||b.kind==="cMiner"||b.kind==="siMiner"||b.kind==="cuMiner"){
+        const resK=b.kind==="cMiner"?"carbon":b.kind==="siMiner"?"silicon":b.kind==="cuMiner"?"copper":null;
+        const col=resK&&RESOURCES[resK]?RESOURCES[resK].color:"#2ee6a8";
+        ctx.strokeStyle=col;
         ctx.save(); ctx.rotate(t*0.8);
         ctx.beginPath(); ctx.arc(0,0,12,0,Math.PI*1.4); ctx.stroke();
         ctx.restore();
-        ctx.fillStyle="#2ee6a8"; ctx.fillRect(-3,-3,6,6);
-        if(b.buffer>1){ ctx.fillStyle="#2ee6a8"; ctx.fillRect(-h+4,h-8, (b.size-8)*Math.min(1,b.buffer/80),4); }
+        ctx.fillStyle=col; ctx.fillRect(-3,-3,6,6);
+        if(b.kind==="miner"&&b.buffer>1){ ctx.fillStyle=col; ctx.fillRect(-h+4,h-8, (b.size-8)*Math.min(1,b.buffer/80),4); }
+        if(resK){
+          // hopper fill (compact inventory) + resource letter
+          const f=Math.min(1,(b.hopper||0)/(b.hopperCap||80));
+          if((b.hopper||0)>0.5){ ctx.fillStyle=col; ctx.fillRect(-h+4,h-8,(b.size-8)*f,4); }
+          ctx.fillStyle="#fff"; ctx.font="bold 10px monospace"; ctx.textAlign="center";
+          const lb=resK==="carbon"?"C":resK==="silicon"?"Si":"Cu";
+          ctx.fillText(lb,0,-h-12);
+        }
       } else if(b.kind==="pylon"){
         ctx.strokeStyle="#50ffaa"; ctx.beginPath(); ctx.moveTo(0,-h+4); ctx.lineTo(0,h-4); ctx.stroke();
         ctx.beginPath(); ctx.arc(0,0,6+2*Math.sin(tt*3),0,Math.PI*2); ctx.stroke();
@@ -1772,10 +2425,25 @@ export class Renderer {
         for(let i=0;i<4;i++){ px+=(Math.random()-0.5)*2; py+=7; ctx.lineTo(px+(Math.random()-0.5)*8,py); }
         ctx.stroke();
         ctx.fillStyle="#e8c8ff"; ctx.beginPath(); ctx.arc(0,-14,3,0,Math.PI*2); ctx.fill();
-      } else if(b.kind==="lab"||b.kind==="factory"||b.kind==="refinery"||b.kind==="dronebay"||b.kind==="repair"||b.kind==="depot"||b.kind==="battery"){
+      } else if(b.kind==="lab"||b.kind==="factory"||b.kind==="refinery"||b.kind==="matRefinery"||b.kind==="dronebay"||b.kind==="repair"||b.kind==="depot"||b.kind==="cSilo"||b.kind==="siSilo"||b.kind==="cuSilo"||b.kind==="refVault"||b.kind==="battery"){
         ctx.fillStyle=this.catColor(def.cat); ctx.font="bold 16px monospace"; ctx.textAlign="center"; ctx.textBaseline="middle";
         ctx.fillText(def.icon||"◻",0,1);
         if(b.kind==="factory"&&b.prog>0){ ctx.fillStyle="#7dff5e"; ctx.fillRect(-h+4,h-8,(b.size-8)*b.prog,4); }
+        if(b.kind==="matRefinery"&&b.prog>0){ ctx.fillStyle="#e8eef5"; ctx.fillRect(-h+4,h-8,(b.size-8)*Math.min(1,b.prog),4); }
+        if(b.kind==="matRefinery"){
+          const lb=b.recipe==="rcarbon"?"C":b.recipe==="rsilicon"?"Si":"Cu";
+          ctx.fillStyle="#fff"; ctx.font="bold 10px monospace"; ctx.textAlign="center"; ctx.fillText(lb,0,-h-12);
+          if(b.outAmt>0){ ctx.fillStyle="#ffc14d"; ctx.fillRect(-h+4,h-13,(b.size-8)*Math.min(1,b.outAmt/12),2); }
+        }
+        if((b.kind==="cSilo"||b.kind==="siSilo"||b.kind==="cuSilo")&&def.stores){
+          const rk=def.stores, f=Math.min(1,(game.res[rk]||0)/(game.caps[rk]||1));
+          ctx.fillStyle=RESOURCES[rk]?RESOURCES[rk].color:"#2ee6a8"; ctx.fillRect(-h+4,h-8,(b.size-8)*f,4);
+        }
+        if(b.kind==="refVault"){
+          const tot=(game.res.rcarbon||0)+(game.res.rsilicon||0)+(game.res.rcopper||0);
+          const cap=(game.caps.rcarbon||1)+(game.caps.rsilicon||1)+(game.caps.rcopper||1);
+          ctx.fillStyle="#e8eef5"; ctx.fillRect(-h+4,h-8,(b.size-8)*Math.min(1,tot/Math.max(1,cap)),4);
+        }
         if(b.kind==="battery"){ const f=game.res.energy/game.caps.energy; ctx.fillStyle="#50ffaa"; ctx.fillRect(-h+4,h-8,(b.size-8)*f,4); }
       }
 
@@ -1931,6 +2599,7 @@ export class Renderer {
     for(const o of game.pickups){
       const pulse=0.7+0.3*Math.sin(game.time*6+o.x);
       if(o.kind==="heal"){ ctx.fillStyle=`rgba(125,255,94,${pulse})`; ctx.beginPath(); ctx.arc(o.x,o.y,6,0,Math.PI*2); ctx.fill(); ctx.fillStyle="#fff"; ctx.font="9px monospace"; ctx.textAlign="center"; ctx.fillText("+",o.x,o.y+3); }
+      else if(o.kind==="credits"){ ctx.fillStyle=`rgba(255,225,77,${pulse})`; ctx.beginPath(); ctx.arc(o.x,o.y,4,0,Math.PI*2); ctx.fill(); ctx.fillStyle="#000"; ctx.font="bold 7px monospace"; ctx.textAlign="center"; ctx.fillText("₡",o.x,o.y+2.5); }
       else { ctx.fillStyle=`rgba(77,225,255,${pulse})`; ctx.beginPath(); ctx.arc(o.x,o.y,4,0,Math.PI*2); ctx.fill(); ctx.fillStyle="#fff"; ctx.beginPath(); ctx.arc(o.x,o.y,1.5,0,Math.PI*2); ctx.fill(); }
     }
     ctx.restore();
@@ -2016,7 +2685,7 @@ export class Renderer {
     c.fillStyle="rgba(4,8,18,0.9)"; c.fillRect(0,0,S,S);
     const k=S/WORLD_SIZE;
     c.fillStyle="rgba(22,38,66,0.5)"; c.fillRect(0,0,S,S);
-    for(const d of game.world.deposits){ if(d.amount<=0) continue; c.fillStyle=d.kind==="metal"?"#2ee6a8":"#b565ff"; c.fillRect(d.x*k-1,d.y*k-1,2,2); }
+    for(const d of game.world.deposits){ if(d.amount<=0) continue; c.fillStyle=this.depColor(d.kind); c.fillRect(d.x*k-1,d.y*k-1,2,2); }
     for(const b of game.buildings){ c.fillStyle=b.kind==="core"?"#4de1ff":b.kind==="wall"?"#5e7ea6":BUILDINGS[b.kind].cat==="def"?"#ff5a7a":BUILDINGS[b.kind].cat==="pow"?"#ffe14d":"#2ee6a8"; const s=Math.max(2,b.size*k); c.fillRect(b.x*k-s/2,b.y*k-s/2,s,s); }
     for(const e of game.enemies){ c.fillStyle=e.air?"#4de1ff":"#ff4d5e"; c.fillRect(e.x*k-1,e.y*k-1,2,2); }
     if(game.player.alive){ c.fillStyle="#fff"; c.beginPath(); c.arc(game.player.x*k,game.player.y*k,3,0,Math.PI*2); c.fill(); }
@@ -2041,9 +2710,16 @@ let freePan={x:0,y:0,active:false};
 const input={ left:false,right:false,up:false,down:false,fire:false,mwx:0,mwy:0,mx:0,my:0 };
 
 function fmt(n){ if(n>=1000) return (n/1000).toFixed(n>=10000?0:1)+"k"; return Math.floor(n).toString(); }
-function costStr(c){ return Object.entries(c).map(([k,v])=>{ const ic=k==="metal"?"◈":k==="crystal"?"💠":k==="comp"?"⚙":"✎"; return `${ic}${v}`; }).join(" "); }
+function resIcon(k){ return (RESOURCES[k]&&RESOURCES[k].icon)||(k==="metal"?"◈":k==="crystal"?"💠":k==="comp"?"⚙":"✎"); }
+function costStr(c){ return Object.entries(c).map(([k,v])=>`${resIcon(k)}${v}`).join(" "); }
+function fmtCap(v){ return v===Infinity||v==null?"∞":fmt(v); }
 
-function newGame(mode="endless", levelIdx=-1){
+function fmtTime(s){
+  s=Math.max(0,Math.ceil(s));
+  const m=(s/60)|0, r=s%60;
+  return m+":"+String(r).padStart(2,"0");
+}
+function newGame(mode="endless", levelIdx=-1, graceOverride){
   const diffSel=document.getElementById("diffSel");
   const seedRaw=document.getElementById("seedInput").value.trim();
   let level=null;
@@ -2052,8 +2728,17 @@ function newGame(mode="endless", levelIdx=-1){
     if(!level) return;
   }
   const seed = level ? level.seed : (seedRaw===""? (Math.random()*1e9)|0 : (parseInt(seedRaw)||0));
-  const world=generateWorld(seed);
-  game=new Game(world,{difficulty:diffSel?diffSel.value:"normal", mode, levelIdx, level});
+  const world=generateWorld(seed, mode==="vector"?"vector":"classic");
+  let grace;
+  if(mode==="vector"){
+    if(graceOverride!=null) grace=graceOverride;
+    else {
+      const gsel=document.getElementById("graceSel");
+      grace=gsel?parseInt(gsel.value||"60",10):VECTOR_SURVIVAL.graceDefault;
+      if(!VECTOR_SURVIVAL.graceOptions.includes(grace)) grace=VECTOR_SURVIVAL.graceDefault;
+    }
+  }
+  game=new Game(world,{difficulty:diffSel?diffSel.value:"normal", mode, levelIdx, level, grace});
   renderer=new Renderer(canvas,game);
   renderer.cam.x=game.core.x; renderer.cam.y=game.core.y; renderer.cam.z=1.0;
   ghost=null; bulldoze=false; freePan={x:0,y:0,active:false};
@@ -2064,25 +2749,42 @@ function newGame(mode="endless", levelIdx=-1){
   document.getElementById("campMenu").hidden=true;
   document.getElementById("codex").hidden=true;
   document.getElementById("pauseBtn").textContent="⏸";
+  // vector HUD pills only in vector mode; classic HUD unchanged
+  const tp=document.getElementById("timePill"), th=document.getElementById("threatPill");
+  if(tp) tp.hidden=(mode!=="vector");
+  if(th) th.hidden=(mode!=="vector");
+  document.getElementById("skipBtn").title = mode==="vector" ? "Skip grace / trigger next major assault" : "Start next wave now";
   running=true;
   buildBar(); sideBody();
   if(game.mode==="campaign"&&game.level) game.announce(game.level.name.toUpperCase()+" — "+game.level.waves+" WAVES",4);
+  else if(game.mode==="vector") game.announce("VECTOR SURVIVAL — "+grace+"s GRACE, THEN PRESSURE",4);
   else game.announce("DEFEND THE CPU CORE",3);
   window.__bastion={get game(){return game;},get renderer(){return renderer;},get input(){return input;},newGame,selectBuild:(k)=>selectBuild(k)};
 }
 
-// ---------- build bar ----------
+// ---------- build bar (mode-specific catalogue) ----------
+function curOrder(){ return (game&&game.mode==="vector")?VECTOR_BUILD_ORDER:BUILD_ORDER; }
+function buildingExtra(def){
+  const bits=[];
+  if(def.mines) bits.push(`Mines ${def.mines} · hopper ${def.hopperCap}`);
+  if(def.stores) bits.push(`+${def.storeCap} ${def.stores} cap`);
+  if(def.storesRefined) bits.push(`+${def.storeCap} each refined cap`);
+  if(def.mineRate) bits.push(`⛏${def.mineRate}/s`);
+  if(def.drones) bits.push(`✈${def.drones}`);
+  return bits.length?`<br>${bits.join(" · ")}`:"";
+}
 function buildBar(){
   const bar=document.getElementById("buildbar"); bar.innerHTML="";
-  BUILD_ORDER.forEach((kind,i)=>{
+  curOrder().forEach((kind,i)=>{
     const def=BUILDINGS[kind];
+    if(!def) return;
     const el=document.createElement("div"); el.className="bcard"; el.dataset.kind=kind;
     const locked=def.req&&!(game&&game.hasTech(def.req));
     if(locked) el.classList.add("locked");
     if(ghost&&ghost.kind===kind) el.classList.add("sel");
     el.innerHTML=`<div class="ic">${def.icon}</div><div class="nm">${def.name}</div><div class="ct">${costStr(game?game.costOf(kind):def.cost)}</div><div class="hk">${i<9?(i+1):""} ${def.req?"🔒"+def.req:""}</div>`;
     el.onclick=()=>{ selectBuild(kind); };
-    el.onmouseenter=(e)=>showTip(e,`<b>${def.name}</b><br>${def.desc}<br><br>Cost: ${costStr(game.costOf(kind))}<br>HP ${def.hp}${def.range?`<br>Range ${def.range}`:""}${def.powerUse?`<br>Uses ${def.powerUse}⚡`:def.powerGen?`<br>Makes ${def.powerGen}⚡`:""}`);
+    el.onmouseenter=(e)=>showTip(e,`<b>${def.name}</b><br>${def.desc}<br><br>Cost: ${costStr(game.costOf(kind))}<br>HP ${def.hp}${def.range?`<br>Range ${def.range}`:""}${def.powerUse?`<br>Uses ${def.powerUse}⚡`:def.powerGen?`<br>Makes ${def.powerGen}⚡`:""}${buildingExtra(def)}`);
     el.onmouseleave=hideTip;
     bar.appendChild(el);
   });
@@ -2094,12 +2796,15 @@ function buildBar(){
 }
 function selectBuild(kind){
   const def=BUILDINGS[kind];
+  if(!def||!game) return;
+  if(def.modes&&!def.modes.includes(game.mode)){ sfx.bad(); game.announce("Not available in this mode",2); return; }
   if(def.req&&!game.hasTech(def.req)){ sfx.bad(); game.announce("Requires research: "+def.req,2); return; }
   if(ghost&&ghost.kind===kind){ ghost=null; } else { ghost={kind,x:0,y:0}; bulldoze=false; }
   buildBar(); sfx.pick();
 }
 
 // ---------- side panel ----------
+function resCostFor(id){ return (game&&game.mode==="vector"&&VECTOR_ECONOMY.research[id])?VECTOR_ECONOMY.research[id]:RESEARCH[id].cost; }
 function sideBody(){
   const body=document.getElementById("sideBody"); body.innerHTML="";
   document.querySelectorAll("#sideTabs div").forEach(d=>d.classList.toggle("on",d.dataset.t===sideTab));
@@ -2107,10 +2812,16 @@ function sideBody(){
     for(const [id,R] of Object.entries(RESEARCH)){
       const owned=game.hasTech(id);
       const locked=R.req&&!game.hasTech(R.req);
+      const rc=resCostFor(id);
       const div=document.createElement("div"); div.className="row";
-      div.innerHTML=`<b>${R.icon} ${R.name}</b>${owned?' <span style="color:#7dff5e">✓</span>':""}<br><span style="color:#9fc6e8">${R.desc}</span><br><span style="color:#ffe14d">${costStr(R.cost)}</span>${locked?`<br><span style="color:#ff8080">Requires ${R.req}</span>`:""}`;
-      if(!owned){ const btn=document.createElement("button"); btn.textContent="RESEARCH"; btn.disabled=locked||!canAffordR(R.cost); btn.onclick=()=>{ if(game.doResearch(id,RESEARCH)){ buildBar(); sideBody(); } else sfx.bad(); }; div.appendChild(btn); }
+      div.innerHTML=`<b>${R.icon} ${R.name}</b>${owned?' <span style="color:#7dff5e">✓</span>':""}<br><span style="color:#9fc6e8">${R.desc}</span><br><span style="color:#ffe14d">${costStr(rc)}</span>${locked?`<br><span style="color:#ff8080">Requires ${R.req}</span>`:""}`;
+      if(!owned){ const btn=document.createElement("button"); btn.textContent="RESEARCH"; btn.disabled=locked||!canAffordR(rc); btn.onclick=()=>{ if(game.doResearch(id,RESEARCH)){ buildBar(); sideBody(); } else sfx.bad(); }; div.appendChild(btn); }
       body.appendChild(div);
+    }
+    if(game.mode==="vector"){
+      const rdiv=document.createElement("div"); rdiv.className="row";
+      rdiv.innerHTML=`<b>⚗ Refinery recipes</b><br>`+Object.entries(REFINERY_RECIPES).map(([k,R])=>`<span style="color:#9fc6e8">${R.desc} · ${R.power}⚡</span>`).join("<br>");
+      body.appendChild(rdiv);
     }
   } else if(sideTab==="unit"){
     const p=game.player;
@@ -2127,17 +2838,75 @@ function sideBody(){
   } else {
     const div=document.createElement("div"); div.className="row";
     const core=game.core;
-    div.innerHTML=`<b>⬢ Bastion status</b><br>Buildings: ${game.buildings.length}<br>Kills: ${game.stats.kills}<br>Mined: ${Math.round(game.stats.mined)}<br>Power: ${Math.round(game.powerProd)}⚡ / ${Math.round(game.powerUse)}⚡<br>Efficiency: ${Math.round(game.brownout*100)}%<br>Drones: ${game.drones.length}<br><br><span style="color:#8fb8d8">Towers need power coverage (green links) + global energy. Brownout = slow fire. Batteries buffer deficits.<br><br>Miners output 55% directly, 45% via hauler drones to depots. No drones = lost ore.<br><br>Air ignores walls — build Skyrend SAMs. Siege outranges turrets — answer with artillery.</span>`;
+    let vecHtml="";
+    if(game.mode==="vector"){
+      const th=game.vectorThreats();
+      const next=game.inGrace?("grace "+fmtTime(game.graceT)):(game.majorWarned?("⚠ "+game.majorWarnText+" "+fmtTime(game.majorT)):fmtTime(game.majorT));
+      vecHtml=`<br>⏱ ${fmtTime(game.survTime)} · next major ${next}<br>☠ ${th.active} active (${th.major} major) · ${th.queued} queued`;
+    }
+    const classicBlurb=`Towers need power coverage (green links) + global energy. Brownout = slow fire. Batteries buffer deficits.<br><br>Miners output 55% directly, 45% via hauler drones to depots. No drones = lost ore.<br><br>`;
+    const vectorBlurb=`Miners fill a local hopper, then bank to Silo/Vault caps (hopper full = stalled, build storage). Refinery converts raw → refined (configurable). Credits need no warehouse.<br><br>`;
+    div.innerHTML=`<b>⬢ Bastion status</b>${game.mode==="vector"?" (VECTOR)":""}<br>Buildings: ${game.buildings.length}<br>Kills: ${game.stats.kills}<br>Mined: ${Math.round(game.stats.mined)}<br>Power: ${Math.round(game.powerProd)}⚡ / ${Math.round(game.powerUse)}⚡<br>Efficiency: ${Math.round(game.brownout*100)}%<br>Drones: ${game.drones.length}${vecHtml}<br><br><span style="color:#8fb8d8">${game.mode==="vector"?vectorBlurb:classicBlurb}Air ignores walls — build Skyrend SAMs. Siege outranges turrets — answer with artillery.</span>`;
     body.appendChild(div);
+    if(game.mode==="vector") body.appendChild(vectorEconDiv());
+    if(game.mode==="vector") body.appendChild(vectorIndustryDiv());
     const d2=document.createElement("div"); d2.className="row";
     d2.innerHTML=`<b>Controls</b><br><span class="kbd">WASD</span> move · mouse aim · <span class="kbd">LMB</span> fire/place<br><span class="kbd">1-9</span> quick build · <span class="kbd">X</span> bulldoze<br><span class="kbd">F</span> follow unit · wheel zoom<br><span class="kbd">P</span>/<span class="kbd">Esc</span> pause`;
     body.appendChild(d2);
     const d3=document.createElement("div"); d3.className="row";
-    const rb=document.createElement("button"); rb.textContent="↻ RESTART RUN"; rb.onclick=()=>{ if(confirm("Restart the run?")) newGame(); }; d3.appendChild(rb);
+    const rb=document.createElement("button"); rb.textContent="↻ RESTART RUN"; rb.onclick=()=>{ if(confirm("Restart the run?")) newGame(game.mode, game.levelIdx, game.graceSetting); }; d3.appendChild(rb);
     body.appendChild(d3);
   }
 }
-function canAffordR(c){ for(const k in c){ const have=k==="rp"?game.res.rp:game.res[k]; if((have??0)<c[k]) return false; } return true; }
+function canAffordR(c){ for(const k in c){ const have=game.res[k]??0; if((have??0)<c[k]) return false; } return true; }
+// Vector: global stored / reserved / available + per-building inventory/status + refinery recipe switching.
+function vectorEconDiv(){
+  const div=document.createElement("div"); div.className="row";
+  const e=game.vectorEcon();
+  const rows=["credits","carbon","silicon","copper","rcarbon","rsilicon","rcopper"].map(k=>{
+    const R=RESOURCES[k];
+    const s=Math.floor(e.stored[k]??0), cap=e.caps[k], r=Math.floor(e.reserved[k]??0), a=Math.floor(e.available[k]??0);
+    return `<span style="color:${R.color}">${R.icon} ${R.name}</span> ${fmt(s)}${cap===Infinity?"":"/"+fmtCap(cap)} · res ${fmt(r)} · av ${fmt(a)}`;
+  }).join("<br>");
+  div.innerHTML=`<b>◈ Vector economy</b> <span style="opacity:.6">stored / reserved / available</span><br>${rows}<br><span style="opacity:.6">Credits need no warehouse.</span>`;
+  return div;
+}
+function vectorIndustryDiv(){
+  const div=document.createElement("div"); div.className="row";
+  const items=[];
+  for(const b of game.buildings){
+    const def=BUILDINGS[b.kind];
+    if(!def) continue;
+    if(def.mines){
+      const dep=b._dep&&b._dep.amount>0?b._dep:null;
+      items.push(`<b>${def.icon} #${b.id}</b> hopper ${Math.floor(b.hopper||0)}/${b.hopperCap} · node ${dep?Math.floor(dep.amount):"—"}`);
+    } else if(b.kind==="matRefinery"){
+      const R=REFINERY_RECIPES[b.recipe];
+      const st=b.prog>0?("working "+Math.floor(b.prog*100)+"%"):(b.outAmt>0?("output held "+b.outAmt):"idle");
+      items.push(`<b>⚗ #${b.id}</b> ${R?R.name:b.recipe} · ${st}`);
+    } else if(def.stores||def.storesRefined){
+      items.push(`<b>${def.icon} #${b.id}</b> ${def.name}`);
+    }
+  }
+  let html=`<b>◈ Industry</b> <span style="opacity:.6">${items.length} bldgs</span><br>${items.slice(0,14).join("<br>")||"No miners/refineries yet."}`;
+  div.innerHTML=html;
+  // refinery recipe buttons (compact)
+  for(const b of game.buildings.filter(bb=>bb.kind==="matRefinery").slice(0,3)){
+    const row=document.createElement("div");
+    row.style.marginTop="4px";
+    row.innerHTML=`<span style="opacity:.7">⚗ #${b.id}:</span> `;
+    for(const rk of Object.keys(REFINERY_RECIPES)){
+      const btn=document.createElement("button");
+      btn.textContent=(b.recipe===rk?"● ":"")+rk.replace("r","R-");
+      btn.disabled=b.recipe===rk;
+      btn.style.width="30%"; btn.style.marginRight="3px";
+      btn.onclick=()=>{ if(game.setRefineryRecipe(b.id,rk)) sideBody(); };
+      row.appendChild(btn);
+    }
+    div.appendChild(row);
+  }
+  return div;
+}
 
 // ---------- tooltip ----------
 function showTip(e,html){ tooltip.innerHTML=html; tooltip.style.display="block"; const r=document.getElementById("wrap").getBoundingClientRect(); tooltip.style.left=(e.clientX-r.left+14)+"px"; tooltip.style.top=(e.clientY-r.top+10)+"px"; }
@@ -2156,7 +2925,7 @@ window.addEventListener("keydown",(e)=>{
   if(k==="p") togglePause();
   if(k==="x"){ bulldoze=!bulldoze; ghost=null; buildBar(); }
   if(k==="f"){ freePan.active=false; }
-  if(k>="1"&&k<="9"){ const idx=+k-1; if(BUILD_ORDER[idx]) selectBuild(BUILD_ORDER[idx]); }
+  if(k>="1"&&k<="9"){ const ord=curOrder(); const idx=+k-1; if(ord[idx]) selectBuild(ord[idx]); }
   if(k==="m") toggleMute();
 });
 window.addEventListener("keyup",(e)=>{
@@ -2215,12 +2984,24 @@ function togglePause(force){
     pm.hidden=!game.paused;
     if(game.paused){
       const s=document.getElementById("pauseStats");
-      if(s) s.textContent=`Wave ${game.wave} · ${game.stats.kills} kills · ${game.buildings.length} structures · core ${Math.max(0,Math.ceil(game.core.hp))} HP`;
+      if(s){
+        if(game.mode==="vector") s.textContent=`T+${fmtTime(game.survTime)} · major ${game.majorNum} · ${game.stats.kills} kills · ${game.buildings.length} structures · core ${Math.max(0,Math.ceil(game.core.hp))} HP`;
+        else s.textContent=`Wave ${game.wave} · ${game.stats.kills} kills · ${game.buildings.length} structures · core ${Math.max(0,Math.ceil(game.core.hp))} HP`;
+      }
     }
   }
 }
 function toggleMute(){ setMuted(!isMuted()); document.getElementById("muteBtn").textContent=isMuted()?"🔇":"🔊"; }
-function refreshBest(){ try{ const best=localStorage.getItem("neonBastionBest"); const t="Best: wave "+(best||"—"); const a=document.getElementById("bestLine"); if(a) a.textContent=t; const b=document.getElementById("menuBest"); if(b) b.textContent=t; }catch(e){} }
+function refreshBest(){
+  try{
+    const best=localStorage.getItem("neonBastionBest");
+    const vbest=localStorage.getItem("neonBastionVectorBest");
+    let t="Best: wave "+(best||"—");
+    if(vbest) t+=" · vector "+fmtTime(+vbest);
+    const a=document.getElementById("bestLine"); if(a) a.textContent=t;
+    const b=document.getElementById("menuBest"); if(b) b.textContent=t;
+  }catch(e){}
+}
 
 function quitToMenu(){
   if(!confirm("Abandon this run and return to menu?")) return;
@@ -2235,21 +3016,29 @@ document.getElementById("pauseBtn").onclick=()=>togglePause();
 document.getElementById("muteBtn").onclick=()=>{ toggleMute(); const mb=document.getElementById("menuMuteBtn"); if(mb) mb.textContent=isMuted()?"🔇 SOUND OFF":"🔊 SOUND ON"; };
 document.getElementById("helpBtn").onclick=()=>{ sideTab="info"; sideBody(); if(game) game.announce("Build with the bar below · defend the core · see UNIT tab for upgrades",3); };
 document.getElementById("centerBtn").onclick=()=>{ freePan.active=false; };
-document.getElementById("skipBtn").onclick=()=>{ if(game&&game.waveState==="build"){ game.buildT=0.1; } };
+document.getElementById("skipBtn").onclick=()=>{
+  if(!game) return;
+  if(game.mode==="vector"){
+    if(game.inGrace){ game.graceT=Math.min(game.graceT,0.5); }
+    else { game.majorT=Math.min(game.majorT,0.5); }
+  } else if(game.waveState==="build"){ game.buildT=0.1; }
+};
 document.getElementById("homeBtn").onclick=()=>quitToMenu();
 document.getElementById("codexBtn").onclick=()=>openCodex(true);
 document.getElementById("startBtn").onclick=()=>{ newGame("endless"); };
-document.getElementById("retryBtn").onclick=()=>{ if(game) newGame(game.mode, game.levelIdx); else newGame("endless"); };
+const vectorBtn=document.getElementById("vectorBtn");
+if(vectorBtn) vectorBtn.onclick=()=>{ newGame("vector"); };
+document.getElementById("retryBtn").onclick=()=>{ if(game) newGame(game.mode, game.levelIdx, game.graceSetting); else newGame("endless"); };
 document.getElementById("overMenuBtn").onclick=()=>quitToMenu();
 document.getElementById("resumeBtn").onclick=()=>togglePause(false);
-document.getElementById("restartBtn").onclick=()=>{ if(confirm("Restart the run?")){ newGame(game?game.mode:"endless", game?game.levelIdx:-1); } };
+document.getElementById("restartBtn").onclick=()=>{ if(confirm("Restart the run?")){ newGame(game?game.mode:"endless", game?game.levelIdx:-1, game?game.graceSetting:undefined); } };
 document.getElementById("quitBtn").onclick=()=>quitToMenu();
 document.getElementById("campBtn").onclick=()=>{ renderCampaign(); document.getElementById("campMenu").hidden=false; };
 document.getElementById("campBackBtn").onclick=()=>{ document.getElementById("campMenu").hidden=true; };
 document.getElementById("codexMenuBtn").onclick=()=>openCodex(false);
 document.getElementById("codexCloseBtn").onclick=()=>closeCodex();
 document.getElementById("nextLevelBtn").onclick=()=>{ if(game) newGame("campaign", game.levelIdx+1); };
-document.getElementById("winReplayBtn").onclick=()=>{ if(game) newGame(game.mode, game.levelIdx); };
+document.getElementById("winReplayBtn").onclick=()=>{ if(game) newGame(game.mode, game.levelIdx, game.graceSetting); };
 document.getElementById("winMenuBtn").onclick=()=>quitToMenu();
 document.getElementById("dlBtn").onclick=()=>downloadOffline();
 document.getElementById("menuMuteBtn").onclick=()=>{ toggleMute(); document.getElementById("muteBtn").textContent=isMuted()?"🔇":"🔊"; document.getElementById("menuMuteBtn").textContent=isMuted()?"🔇 SOUND OFF":"🔊 SOUND ON"; };
@@ -2309,16 +3098,20 @@ function renderCodex(){
     body.innerHTML=`<div class="row"><b>◈ Goal</b><br>Your <b style="color:#4de1ff">CPU core</b> must survive. Enemies attack from all sides in escalating waves. Endless mode never stops; campaign levels end after N waves.</div>
     <div class="row"><b>◈ Controls</b><br><span class="kbd">WASD</span>/arrows move · mouse aims · <span class="kbd">click</span>/<span class="kbd">Space</span> fires · wheel zooms (0.22x–2.5x), middle-drag pans, minimap jumps. <span class="kbd">1-9</span> quick-build, <span class="kbd">X</span> bulldoze, <span class="kbd">F</span> follow, <span class="kbd">P</span> pause.</div>
     <div class="row"><b>⚡ Power</b><br>Towers and industry consume energy; solar arrays and fusion reactors produce it. Buildings must sit inside power coverage (green links from relays/generators/core). Batteries store surplus — deficits drain the store, then brownout slows everything to 30%.</div>
-    <div class="row"><b>⛏ Industry</b><br>Extractors mine <b style="color:#2ee6a8">metal</b>/<b style="color:#b565ff">crystal</b> deposits (55% direct, 45% hauled by Drone Bay haulers — no drones, lost ore). Depots raise storage caps. Refineries boost all mining +30% each. Nanofabs print components for tier-3 tech. Labs generate research.</div>
-    <div class="row"><b>☠ Tactics</b><br>Air ignores walls — build Skyrend SAMs. Bombards outrange turrets — answer with Longbow artillery. Splitters need splash. Slow (cryo) + kill-zone stacks multiplicatively. Your unit's gun and pickups reward active play. ⏭ skips build phase.</div>`;
+    <div class="row"><b>⛏ Industry (Classic)</b><br>Extractors mine <b style="color:#2ee6a8">metal</b>/<b style="color:#b565ff">crystal</b> deposits (55% direct, 45% hauled by Drone Bay haulers — no drones, lost ore). Depots raise storage caps. Refineries boost all mining +30% each. Nanofabs print components for tier-3 tech. Labs generate research.</div>
+    <div class="row"><b>◈ Vector economy</b><br>Vector mode: <b style="color:#ffe14d">₡ Credits</b> (kills, no warehouse) + <b style="color:#a8b0bc">C Carbon</b> / <b style="color:#4de1ff">Si Silicon</b> / <b style="color:#ff9f1c">Cu Copper</b> raw from C/Si/Cu Miners (hopper → Silo/Vault caps) + <b style="color:#e8eef5">refined</b> from ⚗ Material Refinery (configurable: ${Object.values(REFINERY_RECIPES).map(r=>r.desc).join(" · ")}). Early walls/towers/mining cost credits+raw only. INFO tab shows stored / reserved / available; credits need no warehouse.</div>
+    <div class="row"><b>☠ Tactics</b><br>Air ignores walls — build Skyrend SAMs. Bombards outrange turrets — answer with Longbow artillery. Splitters need splash. Slow (cryo) + kill-zone stacks multiplicatively. Your unit's gun and pickups reward active play. ⏭ skips build phase (vector: skips grace / fast-forwards major).</div>
+    <div class="row"><b>◉ Vector Survival</b><br>Optional mode: configurable grace, then continuous baseline trickle even between majors, tight cluster packs, and warned majors every ~150s on an independent timer. Top bar shows ⏱ elapsed, next-major countdown + short directional warning (e.g. N ▲), and ☠ active (major/baseline/queued). Majors never wait for baseline clears.</div>`;
   } else if(codexTab==="build"){
+    const order=[...BUILD_ORDER, ...VECTOR_BUILD_ORDER.filter(k=>!BUILD_ORDER.includes(k))];
     for(const cat of ["def","pow","ind"]){
       const h=document.createElement("div"); h.style.cssText="font-size:12px;color:#fff;letter-spacing:2px;margin:8px 0 4px 0"; h.textContent=catName[cat]; body.appendChild(h);
-      for(const k of BUILD_ORDER){
-        const d=BUILDINGS[k]; if(d.cat!==cat) continue;
-        const stats=[`HP ${d.hp}`, d.range?`RNG ${d.range}`:"", d.dmg?`DMG ${d.dmg}${d.rate?`@${d.rate}/s`:""}`:"", d.splash?`SPL ${d.splash}`:"", d.powerUse?`⚡${d.powerUse}`:"", d.powerGen?`+${d.powerGen}⚡`:"", d.mineRate?`⛏${d.mineRate}/s`:"", d.drones?`✈${d.drones}`:"", d.req?("🔒"+d.req):""].filter(Boolean).join(" · ");
+      for(const k of order){
+        const d=BUILDINGS[k]; if(!d||d.cat!==cat) continue;
+        const modeTag=d.modes?(d.modes.includes("vector")&&!d.modes.includes("endless")?" · VECTOR":d.modes.includes("endless")&&!d.modes.includes("vector")?" · CLASSIC":""):"";
+        const stats=[`HP ${d.hp}`, d.range?`RNG ${d.range}`:"", d.dmg?`DMG ${d.dmg}${d.rate?`@${d.rate}/s`:""}`:"", d.splash?`SPL ${d.splash}`:"", d.powerUse?`⚡${d.powerUse}`:"", d.powerGen?`+${d.powerGen}⚡`:"", d.mineRate?`⛏${d.mineRate}/s`:"", d.hopperCap?`hopper ${d.hopperCap}`:"", d.stores?`+${d.storeCap} ${d.stores}`:"", d.storesRefined?`+${d.storeCap} each refined`:"", d.drones?`✈${d.drones}`:"", d.req?("🔒"+d.req):""].filter(Boolean).join(" · ");
         const div=document.createElement("div"); div.className="row";
-        div.innerHTML=`<b>${d.icon} ${d.name}</b> <span style="color:#ffe14d">${costStr(d.cost)}</span><br><span style="color:#9fc6e8">${d.desc}</span><br><span style="opacity:.75">${stats}</span>`;
+        div.innerHTML=`<b>${d.icon} ${d.name}</b> <span style="opacity:.6">${modeTag}</span> <span style="color:#ffe14d">${costStr(d.cost)}</span><br><span style="color:#9fc6e8">${d.desc}</span><br><span style="opacity:.75">${stats}</span>`;
         body.appendChild(div);
       }
     }
@@ -2379,19 +3172,69 @@ async function downloadOffline(){
 
 // ---------- HUD ----------
 let hudT=0;
+function setPill(id, show){ const el=document.getElementById(id); if(el) el.hidden=!show; }
 function hud(){
   if(!game) return;
-  document.getElementById("metalV").textContent=fmt(game.res.metal);
-  document.getElementById("metalCapV").textContent="/"+fmt(game.caps.metal);
-  document.getElementById("crysV").textContent=fmt(game.res.crystal);
-  document.getElementById("crysCapV").textContent="/"+fmt(game.caps.crystal);
-  document.getElementById("compV").textContent=fmt(game.res.comp);
+  const isVec=game.mode==="vector";
+  // Classic pills vs Vector pills (preserve Classic UI exactly)
+  setPill("metalPill", !isVec); setPill("crysPill", !isVec);
+  document.querySelectorAll("#topbar .pill").forEach(()=>{});
+  // comp pill has no id — hide via its position? keep visible in both (comp unused in vector shows 0) — hide in vector:
+  // (third .pill without id) — handle by index below
+  if(!isVec){
+    document.getElementById("metalV").textContent=fmt(game.res.metal);
+    document.getElementById("metalCapV").textContent="/"+fmt(game.caps.metal);
+    document.getElementById("crysV").textContent=fmt(game.res.crystal);
+    document.getElementById("crysCapV").textContent="/"+fmt(game.caps.crystal);
+    document.getElementById("compV").textContent=fmt(game.res.comp);
+  } else {
+    document.getElementById("vecCredV").textContent=fmt(game.res.credits);
+    document.getElementById("vecCarbonV").textContent=fmt(game.res.carbon);
+    document.getElementById("vecCarbonCapV").textContent="/"+fmtCap(game.caps.carbon);
+    document.getElementById("vecSiliconV").textContent=fmt(game.res.silicon);
+    document.getElementById("vecSiliconCapV").textContent="/"+fmtCap(game.caps.silicon);
+    document.getElementById("vecCopperV").textContent=fmt(game.res.copper);
+    document.getElementById("vecCopperCapV").textContent="/"+fmtCap(game.caps.copper);
+    const rTot=(game.res.rcarbon||0)+(game.res.rsilicon||0)+(game.res.rcopper||0);
+    const rCap=(game.caps.rcarbon||0)+(game.caps.rsilicon||0)+(game.caps.rcopper||0);
+    document.getElementById("vecRefV").textContent=fmt(rTot);
+    document.getElementById("vecRefCapV").textContent="/"+fmtCap(rCap);
+    // tooltip breakdown (stored/reserved/available) on hover via title
+    const e=game.vectorEcon();
+    const t=`C ${Math.floor(e.stored.carbon)}/${fmtCap(e.caps.carbon)} res ${Math.floor(e.reserved.carbon)} | Si ${Math.floor(e.stored.silicon)}/${fmtCap(e.caps.silicon)} res ${Math.floor(e.reserved.silicon)} | Cu ${Math.floor(e.stored.copper)}/${fmtCap(e.caps.copper)} res ${Math.floor(e.reserved.copper)} | R-C ${Math.floor(e.stored.rcarbon)} R-Si ${Math.floor(e.stored.rsilicon)} R-Cu ${Math.floor(e.stored.rcopper)}`;
+    const rp=document.getElementById("vecRefPill"); if(rp) rp.title=t;
+  }
+  setPill("vecCredPill", isVec); setPill("vecCarbonPill", isVec); setPill("vecSiliconPill", isVec); setPill("vecCopperPill", isVec); setPill("vecRefPill", isVec);
+  // comp pill (no id): hide in vector by finding it (contains compV)
+  const compV=document.getElementById("compV"); if(compV&&compV.parentElement) compV.parentElement.hidden=isVec;
   document.getElementById("rpV").textContent=fmt(game.res.rp);
   const net=game.powerProd-game.powerUse;
   document.getElementById("powV").textContent=`${Math.round(game.powerProd)}/${Math.round(game.powerUse)} (${net>=0?"+":""}${Math.round(net)}) ${Math.round(game.res.energy)}/${Math.round(game.caps.energy)} ${Math.round(game.brownout*100)}%`;
   document.getElementById("powPill").classList.toggle("warn",game.brownout<0.9);
-  document.getElementById("waveV").textContent=game.mode==="campaign"?`${game.wave}/${game.wavesToWin}`:game.wave;
-  document.getElementById("waveStateV").textContent=game.mode==="campaign"&&game.level?game.level.name:game.waveState==="build"?`next in ${Math.ceil(game.buildT)}s`:game.waveState==="spawning"?"incoming!":game.waveState==="won"?"cleared!":game.enemies.length?`${game.enemies.length} left`:"";
+  if(game.mode==="vector"){
+    // survival clock, next major countdown, active threats, short directional warning
+    document.getElementById("waveV").textContent="M"+game.majorNum;
+    let st;
+    if(game.inGrace) st="grace "+fmtTime(game.graceT);
+    else if(game.majorWarned) st="⚠ "+game.majorWarnText+" "+fmtTime(game.majorT);
+    else st="next "+fmtTime(game.majorT);
+    document.getElementById("waveStateV").textContent=st;
+    const tp=document.getElementById("timePill"), th=document.getElementById("threatPill");
+    if(tp) tp.hidden=false;
+    if(th) th.hidden=false;
+    document.getElementById("timeV").textContent=fmtTime(game.survTime);
+    const tr=game.vectorThreats();
+    document.getElementById("threatV").textContent=String(tr.active);
+    document.getElementById("threatStateV").textContent=`M${tr.major}·B${tr.baseline}·Q${tr.queued}`;
+    document.getElementById("wavePill").classList.toggle("warn", !!game.majorWarned);
+  } else {
+    document.getElementById("waveV").textContent=game.mode==="campaign"?`${game.wave}/${game.wavesToWin}`:game.wave;
+    document.getElementById("waveStateV").textContent=game.mode==="campaign"&&game.level?game.level.name:game.waveState==="build"?`next in ${Math.ceil(game.buildT)}s`:game.waveState==="spawning"?"incoming!":game.waveState==="won"?"cleared!":game.enemies.length?`${game.enemies.length} left`:"";
+    const tp=document.getElementById("timePill"), th=document.getElementById("threatPill");
+    if(tp) tp.hidden=true;
+    if(th) th.hidden=true;
+    document.getElementById("wavePill").classList.remove("warn");
+  }
   document.getElementById("coreV").textContent=game.core?Math.ceil(game.core.hp)+"":"-";
   document.getElementById("msg").textContent=game.paused?"⏸ PAUSED":game.msgT>0?game.msg:"";
   if(game.over){
@@ -2409,8 +3252,17 @@ function hud(){
       }
     } else if(document.getElementById("overScreen").hidden){
       document.getElementById("overScreen").hidden=false;
-      document.getElementById("overStats").textContent=`Survived ${game.wave} waves · ${game.stats.kills} kills · ${game.buildings.length} structures stood`;
-      try{ const best=+(localStorage.getItem("neonBastionBest")||0); if(game.wave>best) localStorage.setItem("neonBastionBest",String(game.wave)); }catch(e){}
+      if(game.mode==="vector"){
+        document.getElementById("overStats").textContent=`Survived ${fmtTime(game.survTime)} · ${game.majorNum} majors · ${game.stats.kills} kills · ${game.buildings.length} structures stood`;
+        try{
+          const vb=+(localStorage.getItem("neonBastionVectorBest")||0);
+          if(game.survTime>vb) localStorage.setItem("neonBastionVectorBest",String(Math.floor(game.survTime)));
+          const best=+(localStorage.getItem("neonBastionBest")||0); if(game.majorNum>best) localStorage.setItem("neonBastionBest",String(game.majorNum));
+        }catch(e){}
+      } else {
+        document.getElementById("overStats").textContent=`Survived ${game.wave} waves · ${game.stats.kills} kills · ${game.buildings.length} structures stood`;
+        try{ const best=+(localStorage.getItem("neonBastionBest")||0); if(game.wave>best) localStorage.setItem("neonBastionBest",String(game.wave)); }catch(e){}
+      }
       refreshBest();
     }
   }

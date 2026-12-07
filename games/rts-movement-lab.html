@@ -87,12 +87,12 @@ a{color:var(--acc)}
   </div>
   <div class="topright">
     <button id="btnOffline" title="Download a single self-contained file of this lab" disabled="">snapshotting page markup</button>
-    <div class="pill work" id="runtimePill">loading runtime</div>
+    <div class="pill ok" id="runtimePill">C# ready</div>
   </div>
 </header>
 
 <div id="statusBar">
-  <span id="statusHello">compiling C# with Roslyn in-browser (3 files, 114862 chars)</span>
+  <span id="statusHello">C# SimLab v2 (.NET 10.0.12) — genuine C# Hello World executed</span>
   <span class="grow" id="statusNote">offline export: snapshotting page markup</span>
 </div>
 <div class="err" id="statusErr" hidden=""></div>
@@ -120,10 +120,10 @@ a{color:var(--acc)}
     <div class="row"><label for="engageRange">Engage dist</label><input type="range" id="engageRange" min="2" max="80" step="1" value="14"><input type="number" id="engageNum" value="14" min="2" max="200"></div>
     <div class="row"><label for="instrSel">Timing mode</label><select id="instrSel"><option value="1">Detailed</option><option value="0">Lightweight</option></select></div>
     <div class="row">
-      <button id="btnInit" class="primary" disabled="">Apply + Reset</button>
-      <button id="btnPlay" disabled="">Play</button>
-      <button id="btnStep1" disabled="">Step 1</button>
-      <button id="btnStep60" disabled="">Step 60</button>
+      <button id="btnInit" class="primary">Apply + Reset</button>
+      <button id="btnPlay">Play</button>
+      <button id="btnStep1">Step 1</button>
+      <button id="btnStep60">Step 60</button>
     </div>
     <div class="row"><button id="btnFit">Fit view</button><span class="note">drag to pan, wheel to zoom, double-click to fit</span></div>
     <h2>Debug overlays — rendering only, never measured</h2>
@@ -137,23 +137,23 @@ a{color:var(--acc)}
       <label><input type="checkbox" id="ovCorr"> corridors</label>
       <label><input type="checkbox" id="ovFoot"> footprints</label>
     </div>
-    <div class="legend" id="ovLegend"></div>
+    <div class="legend" id="ovLegend"><span><i class="sw" style="background:#4da3ff"></i>team A</span><span><i class="sw" style="background:#ff5a5a"></i>team B</span><span><i class="sw" style="background:#3fd8c8"></i>cruising</span><span><i class="sw" style="background:#6b7686"></i>sleeping</span><span><i class="sw" style="background:#c792ea"></i>shared intel</span><span><i class="sw" style="background:#26406b"></i>stationary (dim)</span><span><i class="sw" style="background:#7a2b23"></i>obstacle</span><span><i class="sw" style="background:#ffb454"></i>heat = crowded cell</span></div>
   </section>
   <section class="panel">
     <h2>Interactive battlefield — canvas renders C# positions</h2>
-    <div id="battleWrap"><canvas id="battleCv"></canvas><div id="hud">waiting for runtime</div></div>
+    <div id="battleWrap"><canvas id="battleCv" width="756" height="520"></canvas><div id="hud">tick 0  algo B0  units 1000  live 0.0 tps  avg 0.00 ms  over 0  still 0</div></div>
     <p class="note">Blue versus red. Units seek the nearest enemy, stop at engage distance, and push apart on contact. Circles, squares and rectangles are drawn from the arrays returned by C#. Nothing moves in JavaScript.</p>
     <h2>Live tick diagnostics — from C# stopwatches</h2>
-    <table class="t"><tbody id="liveBody"><tr><td>waiting</td></tr></tbody></table>
+    <table class="t"><tbody id="liveBody"><tr><td>algorithm</td><td>B0 — B — Spatial grid</td></tr><tr><td>ticks (run)</td><td>0</td></tr><tr><td>avg / p95 / peak ms</td><td>0.000 / 0.000 / 0.000</td></tr><tr><td>move / integ ms</td><td>0.000 / 0.000</td></tr><tr><td>separation ms</td><td>0.000</td></tr><tr><td>target ms</td><td>0.000</td></tr><tr><td>spatial / nav / valid ms</td><td>0.000 / 0.000 / 0.000</td></tr><tr><td>cand / tick</td><td>0</td></tr><tr><td>dist / tick</td><td>0</td></tr><tr><td>sqrt / norm ops</td><td>0 / 0</td></tr><tr><td>overlaps</td><td>0 (avg 0.0)</td></tr><tr><td>stationary</td><td>0 (avg 0.0)</td></tr><tr><td>cruise / sleep %</td><td>0.0 / 0.0</td></tr><tr><td>alloc bytes</td><td>0 / gc 0 (run 0)</td></tr><tr><td>theory / live tps</td><td>0.0 / 0.0</td></tr></tbody></table>
   </section>
   <section class="panel">
     <h2>Run state</h2>
-    <table class="t"><tbody id="stateBody"><tr><td>waiting</td></tr></tbody></table>
+    <table class="t"><tbody id="stateBody"><tr><td>scenario</td><td>Open Field (0)</td></tr><tr><td>units A / B</td><td>500 / 500</td></tr><tr><td>footprints</td><td>uniform circles</td></tr><tr><td>grid</td><td>200 x 113 @ 8</td></tr><tr><td>obstacles</td><td>0 rects, 0 circles</td></tr><tr><td>corridors / waves left</td><td>0 / 0</td></tr><tr><td>toggles / rate</td><td>7 / 15 Hz</td></tr></tbody></table>
     <h2>Phase transitions — automatic</h2>
-    <table class="t"><tbody id="phaseBody"><tr><td>no phases reached</td></tr></tbody></table>
+    <table class="t"><tbody id="phaseBody"><tr><td>contact tick</td><td>-1</td></tr><tr><td>congestion tick</td><td>-1</td></tr><tr><td>stationary tick</td><td>-1</td></tr></tbody></table>
     <h2>Budget — SIM60 16.667 ms</h2>
-    <div class="meter"><i id="budgetBar"></i></div>
-    <div class="note" id="budgetMsg">no data</div>
+    <div class="meter"><i id="budgetBar" style="width: 0%; background: rgb(63, 214, 140);"></i></div>
+    <div class="note" id="budgetMsg">avg 0.00 of 16.667 ms = 0% of SIM60 budget</div>
   </section>
   </div>
 </section>
@@ -162,8 +162,8 @@ a{color:var(--acc)}
   <div class="grid2">
   <section class="panel">
     <h2>Algorithms — independently selectable, originals preserved</h2>
-    <div class="algo" id="algoBox"><span class="note">loading algorithm list from C#</span></div>
-    <div class="note" id="algoNote"></div>
+    <div class="algo" id="algoBox"><div class="note">v0 original</div><label><input type="radio" name="algo" value="0"><span><b>A0 — Basic separation</b><span>Frozen baseline. Brute-force O(n squared) all-pairs separation, brute nearest-enemy targeting.</span></span></label><label><input type="radio" name="algo" value="1" checked=""><span><b>B0 — Spatial grid</b><span>Frozen baseline. Uniform-grid separation neighbourhoods, brute targeting identical to A0.</span></span></label><label><input type="radio" name="algo" value="2"><span><b>C0 — Predictive avoidance</b><span>Frozen baseline. Grid plus velocity prediction read live, and target leading.</span></span></label><label><input type="radio" name="algo" value="3"><span><b>D0 — Cached plus cruising</b><span>Frozen baseline. Target repath every 15 ticks (synchronized), cached headings, current-cell-only cruise check.</span></span></label><div class="note">v1 corrected</div><label><input type="radio" name="algo" value="4"><span><b>A1 — Basic separation</b><span>Corrected. Brute separation, but staggered round-robin target repaths (1/8 of units per tick), no early search termination, central diagnostics.</span></span></label><label><input type="radio" name="algo" value="5"><span><b>B1 — Spatial grid</b><span>Corrected. Grid separation without early termination, staggered target repaths, full 3x3 cruise handling inherited by later work.</span></span></label><label><input type="radio" name="algo" value="6"><span><b>C1 — Predictive avoidance</b><span>Corrected. Consistent previous-tick velocity snapshot for prediction and leading, staggered repaths.</span></span></label><label><input type="radio" name="algo" value="7"><span><b>D1 — Cached plus cruising</b><span>Corrected. Staggered repath slots, full 3x3 neighbourhood cruise exit/entry checks, no early termination.</span></span></label><div class="note">research</div><label><input type="radio" name="algo" value="8"><span><b>E — Shared army intelligence</b><span>Spatial groups share one enemy scan per cell per round; members refine from up to 4 shared candidates. Tracks scans avoided, hits, sampled accuracy.</span></span></label><label><input type="radio" name="algo" value="9"><span><b>F — Cached velocity cruising</b><span>Caches final velocity, skips decisions while clear; cheap validation (target distance plus cell counts). Tracks cruise population, skips, invalidations.</span></span></label><label><input type="radio" name="algo" value="10"><span><b>G — Spatial cell activity</b><span>Classifies cells (isolated/sparse/congested) from per-tick counts; isolated units skip separation. Compares maintenance cost vs eliminated work.</span></span></label><label><input type="radio" name="algo" value="11"><span><b>H — Staggered decisions</b><span>Decisions at 1-60 Hz in cohorts while integration stays 60 Hz, with event-driven invalidation. Compares staggered vs synchronized scheduling.</span></span></label><label><input type="radio" name="algo" value="12"><span><b>I — Shared route corridors</b><span>Prebuilt corridor waypoints shared by units heading the same way, plus obstacle-aware steering and fallback. Tracks requests, builds, shared hits.</span></span></label><label><input type="radio" name="algo" value="13"><span><b>J — Stationary sleeping</b><span>Stable engaged units sleep (skip decisions and integration) while staying in the collision grid. Cell-count wake checks plus audits.</span></span></label><div class="note">configurable</div><label><input type="radio" name="algo" value="14"><span><b>X — Combined lab</b><span>B1 baseline with independently toggled optimizations: stagger, velocity cruise, cell activity, sleep, shared intel.</span></span></label></div>
+    <div class="note" id="algoNote">B0 v0 original — Frozen baseline. Uniform-grid separation neighbourhoods, brute targeting identical to A0.</div>
   </section>
   <section class="panel">
     <h2>Combination laboratory — X toggles</h2>
@@ -175,10 +175,10 @@ a{color:var(--acc)}
       <label><input type="checkbox" id="tgShared"> shared intel</label>
     </div>
     <div class="row"><label for="staggerHzSel">Decision rate</label><select id="staggerHzSel"><option value="1">1 Hz</option><option value="2">2 Hz</option><option value="4">4 Hz</option><option value="5">5 Hz</option><option value="10">10 Hz</option><option value="15" selected="">15 Hz</option><option value="30">30 Hz</option><option value="60">60 Hz</option></select><label><input type="checkbox" id="syncChk"> synchronized mode</label></div>
-    <div class="row"><button id="btnApplyX" disabled="">Apply to X</button><button id="btnCompareAB" disabled="">A/B vs B1 baseline</button></div>
+    <div class="row"><button id="btnApplyX">Apply to X</button><button id="btnCompareAB">A/B vs B1 baseline</button></div>
     <div class="note" id="xMsg">X starts from the B1 grid baseline; each toggle is an independent optimization. Baseline B1 is never modified.</div>
     <h2>Saved experimental configurations</h2>
-    <div class="row"><select id="cfgSel"></select><button id="btnSaveCfg">Save current</button><button id="btnLoadCfg">Load</button><button id="btnDelCfg">Delete</button></div>
+    <div class="row"><select id="cfgSel"><option value="">(none saved)</option></select><button id="btnSaveCfg">Save current</button><button id="btnLoadCfg">Load</button><button id="btnDelCfg">Delete</button></div>
     <div class="note">Saved in this browser only. A/B runs the baseline and the current X setup with identical seeds, then reports both.</div>
     <div class="note" id="abMsg"></div>
   </section>
@@ -189,12 +189,12 @@ a{color:var(--acc)}
   <div class="grid2">
   <section class="panel">
     <h2>Benchmark scenario catalogue — deterministic</h2>
-    <div class="algo" id="scenBox"><span class="note">loading scenario list from C#</span></div>
+    <div class="algo" id="scenBox"><label><input type="radio" name="scen" value="0" checked=""><span><b>Open Field</b><span>Two armies advance across open terrain. General-purpose baseline.</span></span></label><label><input type="radio" name="scen" value="1"><span><b>Long-Distance March</b><span>Armies start at extreme edges. Isolates cruising, cached movement and shared intelligence.</span></span></label><label><input type="radio" name="scen" value="2"><span><b>Dense Melee</b><span>Armies start close and form a congested battlefront fast. Stresses separation and responsiveness.</span></span></label><label><input type="radio" name="scen" value="3"><span><b>Infantry Versus Tanks</b><span>Large infantry force advances on a few heavy vehicles. Tests shared targeting, route reuse, mixed footprints.</span></span></label><label><input type="radio" name="scen" value="4"><span><b>Bridge Bottleneck</b><span>A river with two bridge gaps divides the field. Tests congestion, shared navigation, recovery.</span></span></label><label><input type="radio" name="scen" value="5"><span><b>Obstacle Field</b><span>Seeded rectangular and circular obstacles. Tests cruise invalidation and obstacle-aware navigation.</span></span></label><label><input type="radio" name="scen" value="6"><span><b>Stationary Battlefront</b><span>Forces begin already inside engagement distance. Tests sleeping and stationary-update costs.</span></span></label><label><input type="radio" name="scen" value="7"><span><b>Reinforcements</b><span>Waves join a congested battle at fixed ticks. Tests dynamic invalidation and responsiveness.</span></span></label></div>
   </section>
   <section class="panel">
     <h2>Scenario details</h2>
-    <div class="note" id="scenInfo">select a scenario to inspect it</div>
-    <div class="row"><button id="btnLoadScen" disabled="">Load scenario + Reset</button></div>
+    <div class="note" id="scenInfo">Open Field — Two armies advance across open terrain. General-purpose baseline.</div>
+    <div class="row"><button id="btnLoadScen">Load scenario + Reset</button></div>
     <div class="note">Scenarios reuse the Simulation tab parameters (army size, seed, speed, radius, engage, footprints) and work with every compatible algorithm. Reinforcements join at ticks 300, 600 and 900.</div>
   </section>
   </div>
@@ -209,8 +209,8 @@ a{color:var(--acc)}
     <div class="row"><label for="benchWarm">Warmup ticks</label><input type="number" id="benchWarm" value="60" min="0" max="2000"></div>
     <div class="row"><label for="trialsSeeds">Trial seeds</label><input type="text" id="trialsSeeds" value="11, 22, 33" style="width:140px"></div>
     <div class="row"><label><input type="checkbox" id="exclChk" checked=""> exclude brute baselines in large scaling runs</label></div>
-    <div class="row"><button id="btnBenchOne" disabled="">Benchmark current</button><button id="btnCompare" disabled="">Compare A–D lineage</button></div>
-    <div class="row"><button id="btnTrials" disabled="">Run trials</button><button id="btnScaling" disabled="">Scaling benchmark</button></div>
+    <div class="row"><button id="btnBenchOne">Benchmark current</button><button id="btnCompare">Compare A–D lineage</button></div>
+    <div class="row"><button id="btnTrials">Run trials</button><button id="btnScaling">Scaling benchmark</button></div>
     <div class="meter"><i id="benchBar"></i></div>
     <div class="note" id="benchMsg">rendering is disabled automatically during headless runs</div>
   </section>
@@ -225,8 +225,8 @@ a{color:var(--acc)}
     <h2>Comparison — checks per tick</h2>
     <canvas id="graphCheckCv"></canvas>
     <div class="row">
-      <button id="btnExportJSON" disabled="">Export JSON</button>
-      <button id="btnExportCSV" disabled="">Export CSV</button>
+      <button id="btnExportJSON">Export JSON</button>
+      <button id="btnExportCSV">Export CSV</button>
     </div>
     <div class="note" id="exportMsg">exports include parameters, per-phase timings, checks, allocations and quality where measured</div>
   </section>
@@ -237,16 +237,16 @@ a{color:var(--acc)}
   <div class="grid2">
   <section class="panel">
     <h2>Full performance counters — current or last run</h2>
-    <table class="t"><tbody id="perfBody"><tr><td>no data</td></tr></tbody></table>
+    <table class="t"><tbody id="perfBody"><tr><td>total sim CPU s</td><td>0.00 (this batch)</td></tr><tr><td>avg / median ms</td><td>0.0000 / 0.0000</td></tr><tr><td>p95 / p99 / max ms</td><td>0.0000 / 0.0000 / 0.0000</td></tr><tr><td>move decision ms</td><td>0.0000</td></tr><tr><td>integration ms</td><td>0.0000</td></tr><tr><td>separation ms</td><td>0.0000</td></tr><tr><td>target ms</td><td>0.0000</td></tr><tr><td>spatial ms</td><td>0.0000</td></tr><tr><td>navigation ms</td><td>0.0000</td></tr><tr><td>validation overhead ms</td><td>0.0000</td></tr><tr><td>distance checks</td><td>0 (0/tick)</td></tr><tr><td>candidate checks</td><td>0 (0/tick)</td></tr><tr><td>sqrt / normalizations</td><td>0 / 0</td></tr><tr><td>neighbourhood searches</td><td>0</td></tr><tr><td>route calcs / requests</td><td>0 / 0 (following 0)</td></tr><tr><td>cache reuse / avoided</td><td>0 / 0</td></tr><tr><td>decisions / peak tick</td><td>0 / 0</td></tr><tr><td>repaths / full scans</td><td>0 / 0</td></tr><tr><td>skipped sep / decisions</td><td>0 / 0</td></tr><tr><td>cruise eps / ticks</td><td>0 / 0 (0.0%)</td></tr><tr><td>sleep eps / ticks</td><td>0 / 0 (0.0%)</td></tr><tr><td>invalid tgt/crowd/exp</td><td>0 / 0 / 0</td></tr><tr><td>wake events / lat max</td><td>0 / 0</td></tr><tr><td>alloc batch / accumulated</td><td>0 / 0 bytes, gc 0 / 0</td></tr><tr><td>SIM60 budget</td><td>0.0%</td></tr></tbody></table>
   </section>
   <section class="panel">
     <h2>SIM60 budget</h2>
-    <div class="meter"><i id="budgetBar2"></i></div>
-    <div class="note" id="budgetMsg2">no data</div>
+    <div class="meter"><i id="budgetBar2" style="width: 0%; background: rgb(63, 214, 140);"></i></div>
+    <div class="note" id="budgetMsg2">avg 0.000 ms vs 16.667 ms budget — inside budget</div>
     <h2>C# simulation vs browser overhead</h2>
     <div class="note" id="overheadMsg">no data — overhead is measured per headless batch as wall time minus C# stopwatch time, plus position transfer cost</div>
     <h2>Phase breakdown — average ms per tick in phase</h2>
-    <table class="t"><thead><tr><th>phase</th><th>ticks</th><th>avg ms</th></tr></thead><tbody id="phaseTable"><tr><td colspan="3">no data</td></tr></tbody></table>
+    <table class="t"><thead><tr><th>phase</th><th>ticks</th><th>avg ms</th></tr></thead><tbody id="phaseTable"><tr><td>march</td><td>0</td><td>0.0000</td></tr><tr><td>contact</td><td>0</td><td>0.0000</td></tr><tr><td>congestion</td><td>0</td><td>0.0000</td></tr><tr><td>stationary</td><td>0</td><td>0.0000</td></tr></tbody></table>
   </section>
   </div>
 </section>
@@ -255,7 +255,7 @@ a{color:var(--acc)}
   <div class="grid2">
   <section class="panel">
     <h2>Movement quality — independent validation</h2>
-    <div class="row"><button id="btnValidate" disabled="">Validate current state</button></div>
+    <div class="row"><button id="btnValidate">Validate current state</button></div>
     <div class="note">Exact pair enumeration with identical rules for every algorithm, sampled target accuracy, stall and engagement tracking. Validation work is excluded from live run counters.</div>
     <table class="t"><tbody id="qualBody"><tr><td>no validation yet</td></tr></tbody></table>
   </section>
@@ -270,10 +270,10 @@ a{color:var(--acc)}
   <div class="grid2">
   <section class="panel">
     <h2>Research report — exportable</h2>
-    <div class="row"><button id="btnReportJSON" disabled="">Report JSON</button><button id="btnReportMD" disabled="">Report Markdown</button></div>
+    <div class="row"><button id="btnReportJSON">Report JSON</button><button id="btnReportMD">Report Markdown</button></div>
     <div class="note" id="reportMsg">the report bundles configuration, runtime, performance, quality, work-eliminated analysis and the actual C# sources</div>
     <h2>Copy algorithm implementations</h2>
-    <div class="row"><button id="btnCopyCore" disabled="">SimCore.cs</button><button id="btnCopyClassic" disabled="">AlgoClassic.cs</button><button id="btnCopyResearch" disabled="">AlgoResearch.cs</button></div>
+    <div class="row"><button id="btnCopyCore">SimCore.cs</button><button id="btnCopyClassic">AlgoClassic.cs</button><button id="btnCopyResearch">AlgoResearch.cs</button></div>
     <div class="note">Each file copies separately. The combined bundle stays byte-identical to what was compiled.</div>
   </section>
   <section class="panel">
@@ -286,8 +286,1179 @@ a{color:var(--acc)}
 <section class="tabpane" id="tab-src" hidden="">
   <section class="panel">
     <h2>Actual C# sources compiled and executed</h2>
-    <div class="row"><select id="fileSel"><option value="SimCore.cs">SimCore.cs — shared foundation</option><option value="AlgoClassic.cs">AlgoClassic.cs — v0 originals + v1 corrections</option><option value="AlgoResearch.cs">AlgoResearch.cs — E through X</option></select><button id="btnCopyCS">Copy file</button><span class="note" id="srcMeta">source loads after runtime init</span></div>
-    <pre id="csPre">waiting for runtime</pre>
+    <div class="row"><select id="fileSel"><option value="SimCore.cs">SimCore.cs — shared foundation</option><option value="AlgoClassic.cs">AlgoClassic.cs — v0 originals + v1 corrections</option><option value="AlgoResearch.cs">AlgoResearch.cs — E through X</option></select><button id="btnCopyCS">Copy file</button><span class="note" id="srcMeta">SimCore.cs + AlgoClassic.cs + AlgoResearch.cs — 53986/35144/25732 chars, hash 2f5720c2</span></div>
+    <pre id="csPre">// SimCore.cs — shared foundation for the RTS Movement Laboratory (genuine C#).
+// Part of `public static partial class Sim` (see AlgoClassic.cs, AlgoResearch.cs).
+// Pure .NET: no browser APIs, no Godot dependencies — portable to native/Godot.
+// World: 1600x900, fixed SIM60 step (Dt = 1/60). Teams are contiguous index
+// ranges: team A = [0, countA), team B = [countA, countA + countB).
+
+using System;
+using System.Diagnostics;
+
+public static partial class Sim
+{
+    public const float WorldW = 1600f;
+    public const float WorldH = 900f;
+    public const float Dt = 1f / 60f;
+    public const float BudgetMs = 16.6667f;
+    const int MaxTotal = 10000;
+    const int HistCap = 8192;
+
+    // Algorithm ids. 0-3 are frozen v0 originals; 4-7 corrected v1; 8-14 research.
+    public const int A0 = 0, B0 = 1, C0 = 2, D0 = 3;
+    public const int A1 = 4, B1 = 5, C1 = 6, D1 = 7;
+    public const int E = 8, F = 9, G = 10, H = 11, I = 12, J = 13, X = 14;
+
+    // X-combo toggle bits.
+    public const int TG_STAGGER = 1, TG_CRUISE = 2, TG_CELLACT = 4, TG_SLEEP = 8, TG_SHARED = 16;
+
+    // ---- configuration ----
+    static int scenario = 0;
+    static int footMix = 0;
+    static int algorithm = 1;
+    static int toggles = TG_STAGGER | TG_CRUISE | TG_CELLACT;
+    static int staggerHz = 15;
+    static bool syncMode = false;
+    static int instrMode = 1; // 0 = lightweight, 1 = detailed
+    static int countA = 500, countB = 500, total = 1000, perSideCfg = 500;
+    static float baseSpeed = 55f, baseRadius = 4f, baseEngage = 14f;
+    static int tickCounter = 0;
+
+    // ---- unit state (all sized MaxTotal, only [0,total) live) ----
+    static float[] px = new float[MaxTotal], py = new float[MaxTotal];
+    static float[] vx = new float[MaxTotal], vy = new float[MaxTotal];
+    static float[] pvx = new float[MaxTotal], pvy = new float[MaxTotal];
+    static float[] spd = new float[MaxTotal], eng = new float[MaxTotal];
+    static float[] frad = new float[MaxTotal], fhx = new float[MaxTotal], fhy = new float[MaxTotal];
+    static float[] cdx = new float[MaxTotal], cdy = new float[MaxTotal];
+    static float[] cvx = new float[MaxTotal], cvy = new float[MaxTotal];
+    static float[] distTrav = new float[MaxTotal];
+    static byte[] team = new byte[MaxTotal], ftype = new byte[MaxTotal];
+    static byte[] cruise = new byte[MaxTotal], sleep = new byte[MaxTotal];
+    static byte[] ovFlag = new byte[MaxTotal], sflag = new byte[MaxTotal];
+    static byte[] corAsg = new byte[MaxTotal], statF = new byte[MaxTotal];
+    static int[] targetIdx = new int[MaxTotal], sinceRepath = new int[MaxTotal];
+    static int[] slotId = new int[MaxTotal], stillN = new int[MaxTotal];
+    static int[] firstEngA = new int[MaxTotal], lastN3 = new int[MaxTotal];
+    static int[] decTick = new int[MaxTotal];
+    static float[] posBuf = new float[MaxTotal * 2];
+    static int[] intBuf = new int[MaxTotal];
+    static float[] fltBuf = new float[MaxTotal * 2];
+
+    // ---- obstacles (rects + circles) ----
+    static float[] orx0 = new float[64], ory0 = new float[64], orx1 = new float[64], ory1 = new float[64];
+    static int nRect = 0;
+    static float[] ocx = new float[64], ocy = new float[64], ocr = new float[64];
+    static int nCirc = 0;
+
+    // ---- shared route corridors (flat waypoint storage) ----
+    static float[] corrX = new float[512], corrY = new float[512];
+    static int[] corrOff = new int[8], corrLen = new int[8];
+    static int nCorr = 0;
+
+    // ---- reinforcement waves ----
+    static int[] wvTick = new int[8], wvA = new int[8], wvB = new int[8];
+    static int nWave = 0, wvIdx = 0;
+
+    // ---- spatial grid ----
+    static float cellSize = 8f;
+    static int gridW = 1, gridH = 1, gridN = 1;
+    static int[] head = new int[1], next = new int[MaxTotal];
+    static int[] cnt = new int[1], cnt0 = new int[1], cnt1 = new int[1], act = new int[1];
+
+    // ---- shared-intel tables (E) ----
+    static int[] share0 = new int[4], share1 = new int[4];
+    static int[] shareTick0 = new int[1], shareTick1 = new int[1];
+    static int shareRound = 0;
+    static long accMatch = 0, accSamp = 0;
+
+    // ---- metrics ----
+    static readonly long[] hist = new long[HistCap];
+    static int histN = 0, histP = 0;
+    static long histDrop = 0;
+    static long sumTick = 0, peakTick = 0;
+    static long sumMove = 0, sumSep = 0, sumTgt = 0, sumSpa = 0, sumNav = 0, sumInt = 0, sumVal = 0;
+    static long candC = 0, distC = 0, sqrtC = 0, normC = 0, neighS = 0;
+    static long routeCalcs = 0, routeReq = 0, sharedHits = 0, cacheReuse = 0, avoided = 0;
+    static long thinkN = 0, thinkPeak = 0, wakeEv = 0, wakeLatSum = 0, wakeLatMax = 0;
+    static long repathN = 0, fullScans = 0, skipSep = 0, skipDec = 0;
+    static long cruiseEp = 0, cruiseTicks = 0, sleepEp = 0, sleepTicks = 0;
+    static long invTgt = 0, invCrowd = 0, invExp = 0;
+    static long accAlloc = 0, accGC = 0, lastAlloc = 0, lastGC = 0, accBatches = 0;
+    static long measTicks = 0, sumOv = 0, sumStat = 0;
+    static int lastOv = 0, lastStat = 0, maxStill = 0;
+    static long unitTickSum = 0;
+    static int tContact = -1, tCong = -1, tStat = -1;
+    static int contactStreak = 0, congestStreak = 0, statStreak = 0;
+    static readonly long[] phT = new long[4], phS = new long[4], phC = new long[4], phD = new long[4];
+    static long batchMs = 0;
+
+    // ---- quality cache ----
+    static long qPairs = 0;
+    static double qAvgPen = 0, qMaxPen = 0;
+    static long qDeep = 0, qObsPen = 0, qUnstat = 0;
+    static int qStallMax = 0;
+    static double qEngAvg = 0, qTravel = 0, qAcc = 0;
+    static long qWakeLatMax = 0;
+
+    public static string Hello()
+    {
+        return "C# SimLab v2 (.NET " + Environment.Version.ToString() + ")";
+    }
+
+    public static string GetAlgoList()
+    {
+        return "[" +
+        "{\"id\":0,\"code\":\"A0\",\"name\":\"A — Basic separation\",\"ver\":\"v0 original\",\"desc\":\"Frozen baseline. Brute-force O(n squared) all-pairs separation, brute nearest-enemy targeting.\"}," +
+        "{\"id\":1,\"code\":\"B0\",\"name\":\"B — Spatial grid\",\"ver\":\"v0 original\",\"desc\":\"Frozen baseline. Uniform-grid separation neighbourhoods, brute targeting identical to A0.\"}," +
+        "{\"id\":2,\"code\":\"C0\",\"name\":\"C — Predictive avoidance\",\"ver\":\"v0 original\",\"desc\":\"Frozen baseline. Grid plus velocity prediction read live, and target leading.\"}," +
+        "{\"id\":3,\"code\":\"D0\",\"name\":\"D — Cached plus cruising\",\"ver\":\"v0 original\",\"desc\":\"Frozen baseline. Target repath every 15 ticks (synchronized), cached headings, current-cell-only cruise check.\"}," +
+        "{\"id\":4,\"code\":\"A1\",\"name\":\"A — Basic separation\",\"ver\":\"v1 corrected\",\"desc\":\"Corrected. Brute separation, but staggered round-robin target repaths (1/8 of units per tick), no early search termination, central diagnostics.\"}," +
+        "{\"id\":5,\"code\":\"B1\",\"name\":\"B — Spatial grid\",\"ver\":\"v1 corrected\",\"desc\":\"Corrected. Grid separation without early termination, staggered target repaths, full 3x3 cruise handling inherited by later work.\"}," +
+        "{\"id\":6,\"code\":\"C1\",\"name\":\"C — Predictive avoidance\",\"ver\":\"v1 corrected\",\"desc\":\"Corrected. Consistent previous-tick velocity snapshot for prediction and leading, staggered repaths.\"}," +
+        "{\"id\":7,\"code\":\"D1\",\"name\":\"D — Cached plus cruising\",\"ver\":\"v1 corrected\",\"desc\":\"Corrected. Staggered repath slots, full 3x3 neighbourhood cruise exit/entry checks, no early termination.\"}," +
+        "{\"id\":8,\"code\":\"E\",\"name\":\"E — Shared army intelligence\",\"ver\":\"research\",\"desc\":\"Spatial groups share one enemy scan per cell per round; members refine from up to 4 shared candidates. Tracks scans avoided, hits, sampled accuracy.\"}," +
+        "{\"id\":9,\"code\":\"F\",\"name\":\"F — Cached velocity cruising\",\"ver\":\"research\",\"desc\":\"Caches final velocity, skips decisions while clear; cheap validation (target distance plus cell counts). Tracks cruise population, skips, invalidations.\"}," +
+        "{\"id\":10,\"code\":\"G\",\"name\":\"G — Spatial cell activity\",\"ver\":\"research\",\"desc\":\"Classifies cells (isolated/sparse/congested) from per-tick counts; isolated units skip separation. Compares maintenance cost vs eliminated work.\"}," +
+        "{\"id\":11,\"code\":\"H\",\"name\":\"H — Staggered decisions\",\"ver\":\"research\",\"desc\":\"Decisions at 1-60 Hz in cohorts while integration stays 60 Hz, with event-driven invalidation. Compares staggered vs synchronized scheduling.\"}," +
+        "{\"id\":12,\"code\":\"I\",\"name\":\"I — Shared route corridors\",\"ver\":\"research\",\"desc\":\"Prebuilt corridor waypoints shared by units heading the same way, plus obstacle-aware steering and fallback. Tracks requests, builds, shared hits.\"}," +
+        "{\"id\":13,\"code\":\"J\",\"name\":\"J — Stationary sleeping\",\"ver\":\"research\",\"desc\":\"Stable engaged units sleep (skip decisions and integration) while staying in the collision grid. Cell-count wake checks plus audits.\"}," +
+        "{\"id\":14,\"code\":\"X\",\"name\":\"X — Combined lab\",\"ver\":\"configurable\",\"desc\":\"B1 baseline with independently toggled optimizations: stagger, velocity cruise, cell activity, sleep, shared intel.\"}" +
+        "]";
+    }
+
+    public static string GetScenarioList()
+    {
+        return "[" +
+        "{\"id\":0,\"name\":\"Open Field\",\"desc\":\"Two armies advance across open terrain. General-purpose baseline.\"}," +
+        "{\"id\":1,\"name\":\"Long-Distance March\",\"desc\":\"Armies start at extreme edges. Isolates cruising, cached movement and shared intelligence.\"}," +
+        "{\"id\":2,\"name\":\"Dense Melee\",\"desc\":\"Armies start close and form a congested battlefront fast. Stresses separation and responsiveness.\"}," +
+        "{\"id\":3,\"name\":\"Infantry Versus Tanks\",\"desc\":\"Large infantry force advances on a few heavy vehicles. Tests shared targeting, route reuse, mixed footprints.\"}," +
+        "{\"id\":4,\"name\":\"Bridge Bottleneck\",\"desc\":\"A river with two bridge gaps divides the field. Tests congestion, shared navigation, recovery.\"}," +
+        "{\"id\":5,\"name\":\"Obstacle Field\",\"desc\":\"Seeded rectangular and circular obstacles. Tests cruise invalidation and obstacle-aware navigation.\"}," +
+        "{\"id\":6,\"name\":\"Stationary Battlefront\",\"desc\":\"Forces begin already inside engagement distance. Tests sleeping and stationary-update costs.\"}," +
+        "{\"id\":7,\"name\":\"Reinforcements\",\"desc\":\"Waves join a congested battle at fixed ticks. Tests dynamic invalidation and responsiveness.\"}" +
+        "]";
+    }
+
+    // ---------- setup ----------
+
+    static void AllocAll()
+    {
+        px = new float[MaxTotal]; py = new float[MaxTotal];
+        vx = new float[MaxTotal]; vy = new float[MaxTotal];
+        pvx = new float[MaxTotal]; pvy = new float[MaxTotal];
+        spd = new float[MaxTotal]; eng = new float[MaxTotal];
+        frad = new float[MaxTotal]; fhx = new float[MaxTotal]; fhy = new float[MaxTotal];
+        cdx = new float[MaxTotal]; cdy = new float[MaxTotal];
+        cvx = new float[MaxTotal]; cvy = new float[MaxTotal];
+        distTrav = new float[MaxTotal];
+        team = new byte[MaxTotal]; ftype = new byte[MaxTotal];
+        cruise = new byte[MaxTotal]; sleep = new byte[MaxTotal];
+        ovFlag = new byte[MaxTotal]; sflag = new byte[MaxTotal];
+        corAsg = new byte[MaxTotal]; statF = new byte[MaxTotal];
+        targetIdx = new int[MaxTotal]; sinceRepath = new int[MaxTotal];
+        slotId = new int[MaxTotal]; stillN = new int[MaxTotal];
+        firstEngA = new int[MaxTotal]; lastN3 = new int[MaxTotal];
+        decTick = new int[MaxTotal];
+        posBuf = new float[MaxTotal * 2];
+        intBuf = new int[MaxTotal];
+        fltBuf = new float[MaxTotal * 2];
+    }
+
+    static void ApplyFootprint(int i, int type, float r)
+    {
+        ftype[i] = (byte)type;
+        if (type == 0) { frad[i] = r; fhx[i] = 0f; fhy[i] = 0f; spd[i] = baseSpeed; eng[i] = baseEngage; }
+        else if (type == 1) { frad[i] = r; fhx[i] = r * 1.5f; fhy[i] = r * 1.5f; spd[i] = baseSpeed * 0.9f; eng[i] = baseEngage; }
+        else if (type == 2) { frad[i] = r; fhx[i] = r * 3.2f; fhy[i] = r * 1.6f; spd[i] = baseSpeed * 0.55f; eng[i] = baseEngage * 2.2f; }
+        else { frad[i] = r * 3f; fhx[i] = 0f; fhy[i] = 0f; spd[i] = baseSpeed * 0.4f; eng[i] = baseEngage * 2.5f; }
+    }
+
+    static int PickType(int i, bool isA, Random rng)
+    {
+        if (footMix == 0) return 0;
+        if (footMix == 2) // infantry vs tanks: A infantry, B heavies
+        {
+            if (isA) return 0;
+            double q = rng.NextDouble();
+            if (q &lt; 0.62) return 2;
+            if (q &lt; 0.84) return 3;
+            return 1;
+        }
+        double p = rng.NextDouble(); // symmetric mixed
+        if (p &lt; 0.80) return 0;
+        if (p &lt; 0.92) return 1;
+        if (p &lt; 0.98) return 2;
+        return 3;
+    }
+
+    static void PlaceUnit(int i, bool isA, float x0, float x1, Random rng)
+    {
+        team[i] = (byte)(isA ? 0 : 1);
+        px[i] = (float)(x0 + rng.NextDouble() * (x1 - x0));
+        py[i] = (float)(60 + rng.NextDouble() * (WorldH - 120));
+        vx[i] = 0; vy[i] = 0; pvx[i] = 0; pvy[i] = 0;
+        targetIdx[i] = -1;
+        cdx[i] = isA ? 1 : -1; cdy[i] = 0;
+        cvx[i] = 0; cvy[i] = 0;
+        cruise[i] = 0; sleep[i] = 0; ovFlag[i] = 0; sflag[i] = 0; statF[i] = 0;
+        sinceRepath[i] = 999; slotId[i] = i &amp; 63;
+        stillN[i] = 0; firstEngA[i] = -1; lastN3[i] = 0; decTick[i] = -1000000;
+        distTrav[i] = 0;
+        corAsg[i] = (byte)(nCorr &gt; 0 ? (i % nCorr) : 0);
+        ApplyFootprint(i, PickType(i, isA, rng), baseRadius);
+    }
+
+    static void ClearScenarioFx()
+    {
+        nRect = 0; nCirc = 0; nCorr = 0; nWave = 0; wvIdx = 0;
+    }
+
+    static void AddRect(float x0, float y0, float x1, float y1)
+    {
+        if (nRect &gt;= 64) return;
+        orx0[nRect] = x0; ory0[nRect] = y0; orx1[nRect] = x1; ory1[nRect] = y1; nRect++;
+    }
+
+    static void AddCirc(float x, float y, float r)
+    {
+        if (nCirc &gt;= 64) return;
+        ocx[nCirc] = x; ocy[nCirc] = y; ocr[nCirc] = r; nCirc++;
+    }
+
+    static void AddCorr(float[] xs, float[] ys)
+    {
+        if (nCorr &gt;= 8 || xs.Length != ys.Length || xs.Length &lt; 2) return;
+        int need = 0;
+        for (int c = 0; c &lt; nCorr; c++) need += corrLen[c];
+        if (need + xs.Length &gt; 512) return;
+        corrOff[nCorr] = need; corrLen[nCorr] = xs.Length;
+        for (int k = 0; k &lt; xs.Length; k++) { corrX[need + k] = xs[k]; corrY[need + k] = ys[k]; }
+        nCorr++;
+        routeCalcs++;
+    }
+
+    static void LayoutScenario(int scen, Random rng)
+    {
+        ClearScenarioFx();
+        if (scen == 4) // bridge: river band with two gaps
+        {
+            float rx0 = WorldW / 2 - 70, rx1 = WorldW / 2 + 70;
+            AddRect(rx0, 0, rx1, 300);
+            AddRect(rx0, 400, rx1, 560);
+            AddRect(rx0, 660, rx1, WorldH);
+            AddCorr(new float[] { 120, 500, 760, 840, 1480 }, new float[] { 350, 350, 350, 350, 350 });
+            AddCorr(new float[] { 120, 500, 760, 840, 1480 }, new float[] { 610, 610, 610, 610, 610 });
+        }
+        else if (scen == 5) // obstacle field: seeded rects + circles
+        {
+            for (int k = 0; k &lt; 9; k++)
+            {
+                float w = 50 + (float)rng.NextDouble() * 90;
+                float h = 40 + (float)rng.NextDouble() * 80;
+                float x = 350 + (float)rng.NextDouble() * (WorldW - 700 - w);
+                float y = 80 + (float)rng.NextDouble() * (WorldH - 160 - h);
+                AddRect(x, y, x + w, y + h);
+            }
+            for (int k = 0; k &lt; 6; k++)
+            {
+                float x = 400 + (float)rng.NextDouble() * (WorldW - 800);
+                float y = 100 + (float)rng.NextDouble() * (WorldH - 200);
+                AddCirc(x, y, 22 + (float)rng.NextDouble() * 26);
+            }
+            AddCorr(new float[] { 120, 500, 800, 1100, 1480 }, new float[] { 220, 220, 220, 220, 220 });
+            AddCorr(new float[] { 120, 500, 800, 1100, 1480 }, new float[] { 450, 450, 450, 450, 450 });
+            AddCorr(new float[] { 120, 500, 800, 1100, 1480 }, new float[] { 680, 680, 680, 680, 680 });
+        }
+        else if (scen == 7) // reinforcements: 40% now, waves at 300/600/900
+        {
+            nWave = 3;
+            wvTick[0] = 300; wvTick[1] = 600; wvTick[2] = 900;
+        }
+    }
+
+    public static string Init(int seed, int perSide_, float speed_, float radius_, float engage_, int footMix_)
+    {
+        return InitScenario(0, seed, perSide_, speed_, radius_, engage_, footMix_);
+    }
+
+    public static string InitScenario(int scen_, int seed, int perSide_, float speed_, float radius_, float engage_, int footMix_)
+    {
+        AllocAll();
+        scenario = Math.Max(0, Math.Min(7, scen_));
+        footMix = Math.Max(0, Math.Min(2, footMix_));
+        perSide_ = Math.Max(10, Math.Min(5000, perSide_));
+        perSideCfg = perSide_;
+        baseSpeed = Math.Max(5f, Math.Min(400f, speed_));
+        baseRadius = Math.Max(1f, Math.Min(20f, radius_));
+        baseEngage = Math.Max(2f, Math.Min(200f, engage_));
+        countA = perSide_; countB = perSide_;
+        if (scenario == 3) countB = Math.Max(10, perSide_ / 8);
+        if (scenario == 7) { countA = Math.Max(10, perSide_ * 4 / 10); countB = Math.Max(10, perSide_ * 4 / 10); }
+        total = countA + countB;
+        if (total &gt; MaxTotal) { countA = MaxTotal / 2; countB = MaxTotal / 2; total = MaxTotal; }
+
+        var rng = new Random(seed);
+        LayoutScenario(scenario, rng);
+        if (scenario == 7)
+        {
+            int w = Math.Max(5, perSide_ * 2 / 10);
+            wvA[0] = w; wvB[0] = w; wvA[1] = w; wvB[1] = w; wvA[2] = w; wvB[2] = w;
+        }
+
+        if (scenario == 1) // march: extreme edges
+        {
+            for (int i = 0; i &lt; countA; i++) PlaceUnit(i, true, 20, 150, rng);
+            for (int i = 0; i &lt; countB; i++) PlaceUnit(countA + i, false, WorldW - 150, WorldW - 20, rng);
+        }
+        else if (scenario == 2) // melee: adjacent blocks
+        {
+            for (int i = 0; i &lt; countA; i++) PlaceUnit(i, true, WorldW / 2 - 280, WorldW / 2 - 20, rng);
+            for (int i = 0; i &lt; countB; i++) PlaceUnit(countA + i, false, WorldW / 2 + 20, WorldW / 2 + 280, rng);
+        }
+        else if (scenario == 3) // vs tanks
+        {
+            for (int i = 0; i &lt; countA; i++) PlaceUnit(i, true, 60, 360, rng);
+            for (int i = 0; i &lt; countB; i++) PlaceUnit(countA + i, false, WorldW - 420, WorldW - 120, rng);
+        }
+        else if (scenario == 6) // battlefront: interleaved pairs inside engage range
+        {
+            int pairs = Math.Min(countA, countB);
+            for (int k = 0; k &lt; pairs; k++)
+            {
+                float x = WorldW / 2 - 150 + (float)rng.NextDouble() * 300;
+                float y = 80 + (float)rng.NextDouble() * (WorldH - 160);
+                int a = k, b = countA + k;
+                team[a] = 0; team[b] = 1;
+                px[a] = Math.Max(baseRadius, x - baseEngage * 0.3f); py[a] = y;
+                px[b] = Math.Min(WorldW - baseRadius, x + baseEngage * 0.3f); py[b] = Math.Min(WorldH - baseRadius, y + 2);
+                vx[a] = 0; vy[a] = 0; pvx[a] = 0; pvy[a] = 0;
+                vx[b] = 0; vy[b] = 0; pvx[b] = 0; pvy[b] = 0;
+                targetIdx[a] = b; targetIdx[b] = a;
+                cdx[a] = 1; cdy[a] = 0; cdx[b] = -1; cdy[b] = 0;
+                cvx[a] = 0; cvy[a] = 0; cvx[b] = 0; cvy[b] = 0;
+                cruise[a] = 0; sleep[a] = 0; ovFlag[a] = 0; sflag[a] = 0; statF[a] = 0;
+                cruise[b] = 0; sleep[b] = 0; ovFlag[b] = 0; sflag[b] = 0; statF[b] = 0;
+                sinceRepath[a] = 999; sinceRepath[b] = 999;
+                slotId[a] = a &amp; 63; slotId[b] = b &amp; 63;
+                stillN[a] = 0; stillN[b] = 0; firstEngA[a] = -1; firstEngA[b] = -1;
+                lastN3[a] = 0; lastN3[b] = 0; decTick[a] = -1000000; decTick[b] = -1000000;
+                distTrav[a] = 0; distTrav[b] = 0;
+                corAsg[a] = 0; corAsg[b] = 0;
+                ApplyFootprint(a, PickType(a, true, rng), baseRadius);
+                ApplyFootprint(b, PickType(b, false, rng), baseRadius);
+            }
+            for (int i = pairs; i &lt; countA; i++) PlaceUnit(i, true, 60, 300, rng);
+            for (int i = pairs; i &lt; countB; i++) PlaceUnit(countA + i, false, WorldW - 300, WorldW - 60, rng);
+        }
+        else // 0, 4, 5, 7 default blocks
+        {
+            for (int i = 0; i &lt; countA; i++) PlaceUnit(i, true, 60, 360, rng);
+            for (int i = 0; i &lt; countB; i++) PlaceUnit(countA + i, false, WorldW - 360, WorldW - 60, rng);
+        }
+
+        // stagger repath slots so target updates spread across ticks (no sync spikes)
+        for (int i = 0; i &lt; total; i++) sinceRepath[i] = (i * 7) % 15;
+
+        tickCounter = 0;
+        EnsureGrid();
+        BuildGrid();
+        ResetMetrics();
+        return GetStateJson();
+    }
+
+    static void SpawnWave(Random rng, int addA, int addB)
+    {
+        int room = MaxTotal - total;
+        int n = Math.Min(room, addA + addB);
+        int na = Math.Min(addA, n / 2), nb = Math.Min(addB, n - na);
+        for (int k = 0; k &lt; na; k++)
+        {
+            int i = total++;
+            PlaceUnit(i, true, 20, 120, rng);
+            sinceRepath[i] = (i * 7) % 15;
+        }
+        for (int k = 0; k &lt; nb; k++)
+        {
+            int i = total++;
+            PlaceUnit(i, false, WorldW - 120, WorldW - 20, rng);
+            sinceRepath[i] = (i * 7) % 15;
+        }
+        countA += na; countB += nb;
+        if (next.Length &lt; MaxTotal) next = new int[MaxTotal];
+    }
+
+    public static void SetAlgorithm(int algo)
+    {
+        if (algo &lt; 0) algo = 0;
+        if (algo &gt; 14) algo = 14;
+        algorithm = algo;
+        for (int i = 0; i &lt; total; i++) { sinceRepath[i] = (i * 7) % 15; cruise[i] = 0; sleep[i] = 0; sflag[i] = 0; }
+    }
+
+    public static void SetToggles(int mask) { toggles = mask &amp; 31; }
+    public static void SetStagger(int hz, int sync) { staggerHz = hz &lt;= 0 ? 15 : hz; syncMode = sync != 0; }
+    public static void SetInstrumentation(int mode) { instrMode = mode == 0 ? 0 : 1; }
+
+    public static void SetParams(float speed_, float radius_, float engage_)
+    {
+        baseSpeed = Math.Max(5f, Math.Min(400f, speed_));
+        baseRadius = Math.Max(1f, Math.Min(20f, radius_));
+        baseEngage = Math.Max(2f, Math.Min(200f, engage_));
+        EnsureGrid();
+    }
+
+    public static void ResetMetrics()
+    {
+        histN = 0; histP = 0; histDrop = 0;
+        sumTick = 0; peakTick = 0;
+        sumMove = 0; sumSep = 0; sumTgt = 0; sumSpa = 0; sumNav = 0; sumInt = 0; sumVal = 0;
+        candC = 0; distC = 0; sqrtC = 0; normC = 0; neighS = 0;
+        routeCalcs = 0; routeReq = 0; sharedHits = 0; cacheReuse = 0; avoided = 0;
+        thinkN = 0; thinkPeak = 0; wakeEv = 0; wakeLatSum = 0; wakeLatMax = 0;
+        repathN = 0; fullScans = 0; skipSep = 0; skipDec = 0;
+        cruiseEp = 0; cruiseTicks = 0; sleepEp = 0; sleepTicks = 0;
+        invTgt = 0; invCrowd = 0; invExp = 0;
+        accAlloc = 0; accGC = 0; lastAlloc = 0; lastGC = 0; accBatches = 0;
+        measTicks = 0; sumOv = 0; sumStat = 0;
+        lastOv = 0; lastStat = 0; maxStill = 0;
+        unitTickSum = 0;
+        accMatch = 0; accSamp = 0;
+        tContact = -1; tCong = -1; tStat = -1;
+        contactStreak = 0; congestStreak = 0; statStreak = 0;
+        for (int p = 0; p &lt; 4; p++) { phT[p] = 0; phS[p] = 0; phC[p] = 0; phD[p] = 0; }
+        batchMs = 0;
+        qPairs = 0; qAvgPen = 0; qMaxPen = 0; qDeep = 0; qObsPen = 0; qUnstat = 0;
+        qStallMax = 0; qEngAvg = 0; qTravel = 0; qAcc = 0; qWakeLatMax = 0;
+    }
+
+    // ---------- spatial grid ----------
+
+    static void EnsureGrid()
+    {
+        cellSize = Math.Max(baseRadius * 2f, 4f);
+        gridW = Math.Max(1, (int)Math.Ceiling(WorldW / cellSize));
+        gridH = Math.Max(1, (int)Math.Ceiling(WorldH / cellSize));
+        gridN = gridW * gridH;
+        if (head.Length &lt; gridN) { head = new int[gridN]; cnt = new int[gridN]; cnt0 = new int[gridN]; cnt1 = new int[gridN]; act = new int[gridN]; }
+        if (next.Length &lt; MaxTotal) next = new int[MaxTotal];
+        int need = gridN * 4;
+        if (share0.Length &lt; need) { share0 = new int[need]; share1 = new int[need]; shareTick0 = new int[gridN]; shareTick1 = new int[gridN]; }
+    }
+
+    static void BuildGrid()
+    {
+        if (head.Length &lt; gridN) EnsureGrid();
+        for (int c = 0; c &lt; gridN; c++) { head[c] = -1; cnt[c] = 0; cnt0[c] = 0; cnt1[c] = 0; }
+        for (int i = 0; i &lt; total; i++)
+        {
+            int cx = (int)(px[i] / cellSize);
+            int cy = (int)(py[i] / cellSize);
+            if (cx &lt; 0) cx = 0; else if (cx &gt;= gridW) cx = gridW - 1;
+            if (cy &lt; 0) cy = 0; else if (cy &gt;= gridH) cy = gridH - 1;
+            int cell = cy * gridW + cx;
+            next[i] = head[cell]; head[cell] = i;
+            cnt[cell]++;
+            if (team[i] == 0) cnt0[cell]++; else cnt1[cell]++;
+        }
+    }
+
+    static int NeighCount3x3(int i)
+    {
+        int cx = (int)(px[i] / cellSize);
+        int cy = (int)(py[i] / cellSize);
+        if (cx &lt; 0) cx = 0; else if (cx &gt;= gridW) cx = gridW - 1;
+        if (cy &lt; 0) cy = 0; else if (cy &gt;= gridH) cy = gridH - 1;
+        int n = -1;
+        for (int oy = -1; oy &lt;= 1; oy++)
+        {
+            int ny = cy + oy;
+            if (ny &lt; 0 || ny &gt;= gridH) continue;
+            for (int ox = -1; ox &lt;= 1; ox++)
+            {
+                int nx = cx + ox;
+                if (nx &lt; 0 || nx &gt;= gridW) continue;
+                n += cnt[ny * gridW + nx];
+            }
+        }
+        return n &lt; 0 ? 0 : n;
+    }
+
+    static void SnapshotVel()
+    {
+        for (int i = 0; i &lt; total; i++) { pvx[i] = vx[i]; pvy[i] = vy[i]; }
+    }
+
+    // Pairwise separation. Returns penetration depth (0 if none) and push normal.
+    // Counts one distance check, plus one sqrt only when overlapping.
+    static float PairPush(int i, int j, float ix, float iy, float jx, float jy, out float nx, out float ny)
+    {
+        distC++;
+        nx = 0; ny = 0;
+        bool bi = fhx[i] &gt; 0, bj = fhx[j] &gt; 0;
+        if (!bi &amp;&amp; !bj)
+        {
+            float dx = ix - jx, dy = iy - jy;
+            float sep = frad[i] + frad[j];
+            float d2 = dx * dx + dy * dy;
+            if (d2 &gt;= sep * sep || d2 &lt; 1e-9f) return 0f;
+            float d = (float)Math.Sqrt(d2); sqrtC++;
+            nx = dx / d; ny = dy / d;
+            return sep - d;
+        }
+        if (!bi &amp;&amp; bj) return CircleBoxPush(ix, iy, frad[i], jx - fhx[j], jy - fhy[j], jx + fhx[j], jy + fhy[j], out nx, out ny);
+        if (bi &amp;&amp; !bj) { float d = CircleBoxPush(jx, jy, frad[j], ix - fhx[i], iy - fhy[i], ix + fhx[i], iy + fhy[i], out nx, out ny); nx = -nx; ny = -ny; return d; }
+        float ox = Math.Min(ix + fhx[i], jx + fhx[j]) - Math.Max(ix - fhx[i], jx - fhx[j]);
+        float oy = Math.Min(iy + fhy[i], jy + fhy[j]) - Math.Max(iy - fhy[i], jy - fhy[j]);
+        if (ox &lt;= 0 || oy &lt;= 0) return 0f;
+        sqrtC++;
+        if (ox &lt; oy) { nx = ix &lt; jx ? -1 : 1; ny = 0; return ox; }
+        nx = 0; ny = iy &lt; jy ? -1 : 1; return oy;
+    }
+
+    static float CircleBoxPush(float cx, float cy, float r, float x0, float y0, float x1, float y1, out float nx, out float ny)
+    {
+        nx = 0; ny = 0;
+        float qx = cx &lt; x0 ? x0 : (cx &gt; x1 ? x1 : cx);
+        float qy = cy &lt; y0 ? y0 : (cy &gt; y1 ? y1 : cy);
+        float dx = cx - qx, dy = cy - qy;
+        float d2 = dx * dx + dy * dy;
+        if (d2 &gt; r * r) return 0f;
+        if (d2 &gt; 1e-9f)
+        {
+            float d = (float)Math.Sqrt(d2); sqrtC++;
+            nx = dx / d; ny = dy / d;
+            return r - d;
+        }
+        float pl = cx - x0, pr = x1 - cx, pb = cy - y0, pt = y1 - cy;
+        float m = pl; nx = -1; ny = 0;
+        if (pr &lt; m) { m = pr; nx = 1; ny = 0; }
+        if (pb &lt; m) { m = pb; nx = 0; ny = -1; }
+        if (pt &lt; m) { m = pt; nx = 0; ny = 1; }
+        sqrtC++;
+        return m + r;
+    }
+
+    static void Integrate(int i)
+    {
+        px[i] += vx[i] * Dt; py[i] += vy[i] * Dt;
+        float r = fhx[i] &gt; 0 ? Math.Max(fhx[i], fhy[i]) : frad[i];
+        if (px[i] &lt; r) px[i] = r; else if (px[i] &gt; WorldW - r) px[i] = WorldW - r;
+        if (py[i] &lt; r) py[i] = r; else if (py[i] &gt; WorldH - r) py[i] = WorldH - r;
+        distTrav[i] += (float)Math.Sqrt(vx[i] * vx[i] + vy[i] * vy[i]) * Dt;
+    }
+
+    // Obstacle resolve + avoidance. Returns avoidance push. Counts navigation checks.
+    static void ObstacleMove(int i, ref float sx, ref float sy)
+    {
+        if (nRect + nCirc == 0) return;
+        float ix = px[i], iy = py[i];
+        for (int o = 0; o &lt; nRect; o++)
+        {
+            distC++;
+            float nx, ny;
+            float d = CircleBoxPush(ix, iy, frad[i] + 2f, orx0[o], ory0[o], orx1[o], ory1[o], out nx, out ny);
+            if (d &gt; 0)
+            {
+                sx += nx * d * 0.6f; sy += ny * d * 0.6f;
+                ovFlag[i] = 1;
+            }
+        }
+        for (int o = 0; o &lt; nCirc; o++)
+        {
+            distC++;
+            float dx = ix - ocx[o], dy = iy - ocy[o];
+            float sep = ocr[o] + frad[i] + 2f;
+            float d2 = dx * dx + dy * dy;
+            if (d2 &lt; sep * sep &amp;&amp; d2 &gt; 1e-9f)
+            {
+                float d = (float)Math.Sqrt(d2); sqrtC++;
+                sx += (dx / d) * (sep - d) * 0.6f; sy += (dy / d) * (sep - d) * 0.6f;
+                ovFlag[i] = 1;
+            }
+        }
+    }
+
+    static void HardResolveObstacles(int i)
+    {
+        if (nRect + nCirc == 0) return;
+        for (int o = 0; o &lt; nRect; o++)
+        {
+            float nx, ny;
+            float d = CircleBoxPush(px[i], py[i], (fhx[i] &gt; 0 ? 0 : frad[i]), orx0[o], ory0[o], orx1[o], ory1[o], out nx, out ny);
+            if (d &gt; 0) { px[i] += nx * (d + 0.05f); py[i] += ny * (d + 0.05f); }
+        }
+        for (int o = 0; o &lt; nCirc; o++)
+        {
+            float dx = px[i] - ocx[o], dy = py[i] - ocy[o];
+            float sep = ocr[o] + (fhx[i] &gt; 0 ? Math.Max(fhx[i], fhy[i]) : frad[i]);
+            float d2 = dx * dx + dy * dy;
+            if (d2 &lt; sep * sep &amp;&amp; d2 &gt; 1e-9f)
+            {
+                float d = (float)Math.Sqrt(d2);
+                px[i] += (dx / d) * (sep - d + 0.05f); py[i] += (dy / d) * (sep - d + 0.05f);
+            }
+        }
+    }
+
+    // Corridor steering for I. Returns true when following a shared corridor.
+    static bool CorridorDir(int i, float ex, float ey, out float dx, out float dy)
+    {
+        dx = 0; dy = 0;
+        if (nCorr == 0) return false;
+        float ddx = ex - px[i], ddy = ey - py[i];
+        if (ddx * ddx + ddy * ddy &lt; eng[i] * eng[i] * 9f) return false; // close: direct
+        int c = corAsg[i] % nCorr;
+        int off = corrOff[c], len = corrLen[c];
+        int best = 0; float bd = float.MaxValue;
+        for (int k = 0; k &lt; len; k++)
+        {
+            float wx = corrX[off + k] - px[i], wy = corrY[off + k] - py[i];
+            float d2 = wx * wx + wy * wy;
+            if (d2 &lt; bd) { bd = d2; best = k; }
+        }
+        distC += len;
+        int nxt = Math.Min(best + 1, len - 1);
+        float tx = corrX[off + nxt] - px[i], ty = corrY[off + nxt] - py[i];
+        float tl = (float)Math.Sqrt(tx * tx + ty * ty);
+        if (tl &lt; 1e-5f) return false;
+        sqrtC++; normC++;
+        dx = tx / tl; dy = ty / tl;
+        return true;
+    }
+
+    static int BruteNearest(int i, bool lead)
+    {
+        float best = float.MaxValue;
+        int bestJ = -1;
+        if (team[i] == 0)
+        {
+            for (int j = countA; j &lt; total; j++)
+            {
+                candC++;
+                float ex = px[j] + (lead ? pvx[j] * 0.35f : 0f);
+                float ey = py[j] + (lead ? pvy[j] * 0.35f : 0f);
+                float dx = ex - px[i], dy = ey - py[i];
+                float d2 = dx * dx + dy * dy;
+                distC++;
+                if (d2 &lt; best) { best = d2; bestJ = j; }
+            }
+        }
+        else
+        {
+            for (int j = 0; j &lt; countA; j++)
+            {
+                candC++;
+                float ex = px[j] + (lead ? pvx[j] * 0.35f : 0f);
+                float ey = py[j] + (lead ? pvy[j] * 0.35f : 0f);
+                float dx = ex - px[i], dy = ey - py[i];
+                float d2 = dx * dx + dy * dy;
+                distC++;
+                if (d2 &lt; best) { best = d2; bestJ = j; }
+            }
+        }
+        return bestJ;
+    }
+
+    static void BuildSharedForCell(int cell, int tm, int enemies)
+    {
+        int[] regs = tm == 0 ? share0 : share1;
+        int[] ticks = tm == 0 ? shareTick0 : shareTick1;
+        if (ticks[cell] == shareRound) return;
+        ticks[cell] = shareRound;
+        fullScans++;
+        float b0 = float.MaxValue, b1 = float.MaxValue, b2 = float.MaxValue, b3 = float.MaxValue;
+        int i0 = -1, i1 = -1, i2 = -1, i3 = -1;
+        // cell centroid as query point
+        float qx = 0, qy = 0; int qn = 0;
+        for (int e = head[cell]; e != -1; e = next[e])
+        {
+            if (team[e] != tm) continue;
+            qx += px[e]; qy += py[e]; qn++;
+        }
+        if (qn == 0) return;
+        qx /= qn; qy /= qn;
+        int members = qn;
+        if (tm == 0)
+        {
+            for (int j = countA; j &lt; total; j++)
+            {
+                candC++;
+                float dx = px[j] - qx, dy = py[j] - qy;
+                float d2 = dx * dx + dy * dy; distC++;
+                if (d2 &lt; b0) { b3 = b2; i3 = i2; b2 = b1; i2 = i1; b1 = b0; i1 = i0; b0 = d2; i0 = j; }
+                else if (d2 &lt; b1) { b3 = b2; i3 = i2; b2 = b1; i2 = i1; b1 = d2; i1 = j; }
+                else if (d2 &lt; b2) { b3 = b2; i3 = i2; b2 = d2; i2 = j; }
+                else if (d2 &lt; b3) { b3 = d2; i3 = j; }
+            }
+        }
+        else
+        {
+            for (int j = 0; j &lt; countA; j++)
+            {
+                candC++;
+                float dx = px[j] - qx, dy = py[j] - qy;
+                float d2 = dx * dx + dy * dy; distC++;
+                if (d2 &lt; b0) { b3 = b2; i3 = i2; b2 = b1; i2 = i1; b1 = b0; i1 = i0; b0 = d2; i0 = j; }
+                else if (d2 &lt; b1) { b3 = b2; i3 = i2; b2 = b1; i2 = i1; b1 = d2; i1 = j; }
+                else if (d2 &lt; b2) { b3 = b2; i3 = i2; b2 = d2; i2 = j; }
+                else if (d2 &lt; b3) { b3 = d2; i3 = j; }
+            }
+        }
+        int o = cell * 4;
+        regs[o] = i0; regs[o + 1] = i1; regs[o + 2] = i2; regs[o + 3] = i3;
+        avoided += (long)(members &gt; 0 ? members - 1 : 0) * enemies;
+    }
+
+    // ---------- main tick ----------
+
+    public static string RunTicks(int n)
+    {
+        if (n &lt; 1) n = 1;
+        if (n &gt; 20000) n = 20000;
+        long a0 = 0; int g0 = 0;
+        try { a0 = GC.GetAllocatedBytesForCurrentThread(); g0 = GC.CollectionCount(0) + GC.CollectionCount(1) + GC.CollectionCount(2); } catch { }
+        long c0 = sumTick;
+        for (int k = 0; k &lt; n; k++) TickOne();
+        batchMs = 0;
+        {
+            long f = Stopwatch.Frequency;
+            batchMs = (sumTick - c0) * 1000 / f;
+        }
+        try
+        {
+            long a1 = GC.GetAllocatedBytesForCurrentThread();
+            int g1 = GC.CollectionCount(0) + GC.CollectionCount(1) + GC.CollectionCount(2);
+            lastAlloc = a1 - a0; lastGC = g1 - g0;
+            accAlloc += lastAlloc; accGC += lastGC; accBatches++;
+        }
+        catch { lastAlloc = -1; lastGC = -1; }
+        return GetMetricsJson();
+    }
+
+    static void TickOne()
+    {
+        long t0 = Stopwatch.GetTimestamp();
+        // reinforcement waves
+        if (nWave &gt; 0 &amp;&amp; wvIdx &lt; nWave &amp;&amp; tickCounter &gt;= wvTick[wvIdx])
+        {
+            var rng = new Random(1000 + tickCounter);
+            SpawnWave(rng, wvA[wvIdx], wvB[wvIdx]);
+            wvIdx++;
+            EnsureGrid();
+        }
+        SnapshotVel();
+        switch (algorithm)
+        {
+            case A0: TickA0(); break;
+            case B0: TickB0(); break;
+            case C0: TickC0(); break;
+            case D0: TickD0(); break;
+            case A1: TickA1(); break;
+            case B1: TickB1(); break;
+            case C1: TickC1(); break;
+            case D1: TickD1(); break;
+            case E: TickE(); break;
+            case F: TickF(); break;
+            case G: TickG(); break;
+            case H: TickH(); break;
+            case I: TickI(); break;
+            case J: TickJ(); break;
+            default: TickX(); break;
+        }
+        Epilogue();
+        tickCounter++;
+        long t1 = Stopwatch.GetTimestamp();
+        long dur = t1 - t0;
+        if (histN &lt; HistCap) { hist[histP] = dur; histP++; if (histP &gt;= HistCap) histP = 0; histN++; }
+        else { hist[histP] = dur; histP++; if (histP &gt;= HistCap) histP = 0; histDrop++; }
+        sumTick += dur;
+        if (dur &gt; peakTick) peakTick = dur;
+        measTicks++;
+        unitTickSum += total;
+        int phase = 0;
+        if (tContact &gt;= 0) phase = 1;
+        if (tCong &gt;= 0) phase = 2;
+        if (tStat &gt;= 0) phase = 3;
+        phT[phase]++; phS[phase] += dur;
+    }
+
+    // Central post-tick bookkeeping, identical for every v1/research algorithm:
+    // stationary flags, stall tracking, first-engage times, overlap sums,
+    // automatic phase-transition detection, shared obstacle resolution and
+    // decision counting for always-decide algorithms.
+    static void Epilogue()
+    {
+        int ov = 0, st = 0;
+        bool detailed = instrMode == 1;
+        long v0 = detailed ? Stopwatch.GetTimestamp() : 0;
+        for (int i = 0; i &lt; total; i++)
+        {
+            int t = targetIdx[i];
+            bool engaged = false;
+            if (t &gt;= 0 &amp;&amp; t &lt; total)
+            {
+                float dx = px[t] - px[i], dy = py[t] - py[i];
+                float d2 = dx * dx + dy * dy;
+                if (detailed) distC++;
+                if (d2 &lt;= eng[i] * eng[i]) engaged = true;
+            }
+            statF[i] = (byte)(engaged ? 1 : 0);
+            if (ovFlag[i] != 0) ov++;
+            if (engaged)
+            {
+                st++;
+                stillN[i]++;
+                if (stillN[i] &gt; maxStill) maxStill = stillN[i];
+                if (firstEngA[i] &lt; 0) firstEngA[i] = tickCounter;
+            }
+            else stillN[i] = 0;
+        }
+        lastOv = ov; lastStat = st;
+        sumOv += ov; sumStat += st;
+        float ovR = total &gt; 0 ? (float)ov / total : 0;
+        float stR = total &gt; 0 ? (float)st / total : 0;
+        if (tContact &lt; 0 &amp;&amp; ov &gt; 0) tContact = tickCounter;
+        if (tCong &lt; 0)
+        {
+            if (ovR &gt; 0.05f) { congestStreak++; if (congestStreak &gt;= 30) tCong = tickCounter; }
+            else congestStreak = 0;
+        }
+        if (tStat &lt; 0)
+        {
+            if (stR &gt; 0.40f) { statStreak++; if (statStreak &gt;= 60) tStat = tickCounter; }
+            else statStreak = 0;
+        }
+        if (detailed) sumVal += Stopwatch.GetTimestamp() - v0;
+        // shared obstacle resolution for post-v0 algorithms (I resolves its own path)
+        if (nRect + nCirc &gt; 0 &amp;&amp; algorithm &gt;= 4 &amp;&amp; algorithm &lt;= 14 &amp;&amp; algorithm != 12)
+        {
+            long n0 = detailed ? Stopwatch.GetTimestamp() : 0;
+            for (int i = 0; i &lt; total; i++) HardResolveObstacles(i);
+            if (detailed) sumNav += Stopwatch.GetTimestamp() - n0;
+        }
+        // always-decide algorithms: every unit runs a full movement decision per tick
+        if (algorithm != F &amp;&amp; algorithm != H &amp;&amp; algorithm != J &amp;&amp; algorithm != X)
+        {
+            thinkN += total;
+            if (total &gt; thinkPeak) thinkPeak = total;
+        }
+    }
+
+    // Independent overlap + quality sweep. Identical rules for every algorithm:
+    // exact pair enumeration through the grid (each unordered pair once),
+    // penetration depth per footprint type, obstacle penetration, stalls.
+    public static string ValidateQuality()
+    {
+        BuildGrid();
+        // keep the sweep's own counting out of live run counters
+        long sc = candC, sd = distC, ss = sqrtC, sn = normC, sg = neighS;
+        long pairs = 0, deep = 0, obsPen = 0, unstat = 0;
+        double penSum = 0, penMax = 0;
+        int stallMax = 0;
+        long engSum = 0; int engN = 0;
+        double travel = 0;
+        for (int i = 0; i &lt; total; i++)
+        {
+            travel += distTrav[i];
+            if (stillN[i] &gt; stallMax) stallMax = stillN[i];
+            if (statF[i] != 0 &amp;&amp; ovFlag[i] == 0 &amp;&amp; stillN[i] &gt; 600) unstat++;
+            if (firstEngA[i] &gt;= 0) { engSum += firstEngA[i]; engN++; }
+        }
+        // exact pairs: for each cell, pairs within cell + forward neighbour cells
+        for (int cy = 0; cy &lt; gridH; cy++)
+        {
+            for (int cx = 0; cx &lt; gridW; cx++)
+            {
+                int cell = cy * gridW + cx;
+                for (int e = head[cell]; e != -1; e = next[e])
+                {
+                    for (int f = next[e]; f != -1; f = next[f])
+                    {
+                        float nx, ny;
+                        float d = PairPush(e, f, px[e], py[e], px[f], py[f], out nx, out ny);
+                        pairs++;
+                        if (d &gt; 0)
+                        {
+                            penSum += d; if (d &gt; penMax) penMax = d;
+                            if (d &gt; (fhx[e] &gt; 0 ? Math.Max(fhx[e], fhy[e]) : frad[e])) deep++;
+                        }
+                    }
+                    for (int q = 0; q &lt; 4; q++)
+                    {
+                        int ncx = cx + (q == 0 ? 1 : (q == 2 ? 1 : (q == 3 ? -1 : 0)));
+                        int ncy = cy + (q == 0 ? 0 : 1);
+                        if (ncx &lt; 0 || ncx &gt;= gridW || ncy &lt; 0 || ncy &gt;= gridH) continue;
+                        int ncell = ncy * gridW + ncx;
+                        for (int f = head[ncell]; f != -1; f = next[f])
+                        {
+                            float nx2, ny2;
+                            float d = PairPush(e, f, px[e], py[e], px[f], py[f], out nx2, out ny2);
+                            pairs++;
+                            if (d &gt; 0)
+                            {
+                                penSum += d; if (d &gt; penMax) penMax = d;
+                                if (d &gt; (fhx[e] &gt; 0 ? Math.Max(fhx[e], fhy[e]) : frad[e])) deep++;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        for (int i = 0; i &lt; total; i++)
+        {
+            for (int o = 0; o &lt; nRect; o++)
+            {
+                if (px[i] &gt; orx0[o] &amp;&amp; px[i] &lt; orx1[o] &amp;&amp; py[i] &gt; ory0[o] &amp;&amp; py[i] &lt; ory1[o]) { obsPen++; break; }
+            }
+            for (int o = 0; o &lt; nCirc; o++)
+            {
+                float dx = px[i] - ocx[o], dy = py[i] - ocy[o];
+                if (dx * dx + dy * dy &lt; ocr[o] * ocr[o]) { obsPen++; break; }
+            }
+        }
+        // sampled target accuracy, identical method for every algorithm
+        int accM = 0, accS = 0;
+        int nSamp = Math.Min(200, total);
+        for (int k = 0; k &lt; nSamp; k++)
+        {
+            int i = (k * 37 + 11) % total;
+            int tru = BruteNearest(i, false);
+            accS++;
+            if (tru == targetIdx[i]) accM++;
+        }
+        candC = sc; distC = sd; sqrtC = ss; normC = sn; neighS = sg;
+        qPairs = pairs;
+        qAvgPen = pairs &gt; 0 ? penSum / pairs : 0;
+        qMaxPen = penMax;
+        qDeep = deep; qObsPen = obsPen; qUnstat = unstat;
+        qStallMax = Math.Max(stallMax, maxStill);
+        qEngAvg = engN &gt; 0 ? (double)engSum / engN : -1;
+        qTravel = travel;
+        qAcc = accS &gt; 0 ? (double)accM / accS : -1;
+        qWakeLatMax = wakeLatMax;
+        return GetQualityJson(pairs, penSum, penMax, deep, obsPen, unstat, stallMax, engSum, engN, travel, qAcc, DecisionInterval());
+    }
+
+    static int DecisionInterval()
+    {
+        switch (algorithm)
+        {
+            case A0: case B0: case C0: return 1;
+            case A1: case B1: case C1: return 8;
+            case D0: case D1: return 15;
+            case E: return 10;
+            case F: return 0;
+            case G: return 8;
+            case H: return 60 / Math.Max(1, staggerHz);
+            case I: return 8;
+            case J: return 10;
+            default:
+                if ((toggles &amp; TG_STAGGER) != 0) return 60 / Math.Max(1, staggerHz);
+                return 1;
+        }
+    }
+
+    static string GetQualityJson(long pairs, double penSum, double penMax, long deep, long obsPen, long unstat, int stallMax, long engSum, int engN, double travel, double acc, int decInt)
+    {
+        double avgPen = pairs &gt; 0 ? penSum / pairs : 0;
+        double engAvg = engN &gt; 0 ? (double)engSum / engN : -1;
+        return "{\"pairs\":" + pairs
+            + ",\"avgPen\":" + avgPen.ToString("F4")
+            + ",\"maxPen\":" + penMax.ToString("F4")
+            + ",\"deepEvents\":" + deep
+            + ",\"obstaclePen\":" + obsPen
+            + ",\"unstatUnits\":" + unstat
+            + ",\"stallMax\":" + stallMax
+            + ",\"engageTickAvg\":" + engAvg.ToString("F1")
+            + ",\"travelTotal\":" + travel.ToString("F1")
+            + ",\"targetAcc\":" + acc.ToString("F4")
+            + ",\"decInterval\":" + decInt
+            + ",\"wakeLatMax\":" + wakeLatMax
+            + ",\"tick\":" + tickCounter + "}";
+    }
+
+    // ---------- getters ----------
+
+    public static float[] GetPositions()
+    {
+        if (posBuf.Length &lt; total * 2) posBuf = new float[total * 2];
+        for (int i = 0; i &lt; total; i++) { posBuf[i * 2] = px[i]; posBuf[i * 2 + 1] = py[i]; }
+        return posBuf;
+    }
+
+    public static int[] GetFootprints()
+    {
+        int[] outp = new int[total];
+        for (int i = 0; i &lt; total; i++) outp[i] = ftype[i];
+        return outp;
+    }
+
+    public static int[] GetUnitFlags()
+    {
+        int[] outp = new int[total];
+        for (int i = 0; i &lt; total; i++)
+            outp[i] = (cruise[i] != 0 ? 1 : 0) | (sleep[i] != 0 ? 2 : 0) | (statF[i] != 0 ? 4 : 0) | ((sflag[i] &amp; 8) != 0 ? 8 : 0) | ((sflag[i] &amp; 16) != 0 ? 16 : 0);
+        return outp;
+    }
+
+    public static int[] GetGridInfo()
+    {
+        int n = 2 + gridN;
+        if (fltBuf.Length &lt; 2) fltBuf = new float[2];
+        int[] outp = new int[n];
+        outp[0] = gridW; outp[1] = gridH;
+        for (int c = 0; c &lt; gridN; c++) outp[2 + c] = cnt[c];
+        return outp;
+    }
+
+    public static float[] GetTargetLines(int maxLines)
+    {
+        if (maxLines &lt; 8) maxLines = 8;
+        if (maxLines &gt; 600) maxLines = 600;
+        int step = Math.Max(1, total / maxLines);
+        int m = 0;
+        for (int i = 0; i &lt; total; i += step) m++;
+        if (fltBuf.Length &lt; m * 4) fltBuf = new float[m * 4];
+        int k = 0;
+        for (int i = 0; i &lt; total; i += step)
+        {
+            int t = targetIdx[i];
+            fltBuf[k++] = px[i]; fltBuf[k++] = py[i];
+            if (t &gt;= 0 &amp;&amp; t &lt; total) { fltBuf[k++] = px[t]; fltBuf[k++] = py[t]; }
+            else { fltBuf[k++] = px[i]; fltBuf[k++] = py[i]; }
+        }
+        float[] outp = new float[k];
+        for (int q = 0; q &lt; k; q++) outp[q] = fltBuf[q];
+        return outp;
+    }
+
+    public static string GetCorridorsJson()
+    {
+        string s = "{\"count\":" + nCorr + ",\"routes\":[";
+        for (int c = 0; c &lt; nCorr; c++)
+        {
+            if (c &gt; 0) s += ",";
+            s += "{\"len\":" + corrLen[c] + ",\"pts\":[";
+            for (int k = 0; k &lt; corrLen[c]; k++)
+            {
+                if (k &gt; 0) s += ",";
+                s += corrX[corrOff[c] + k].ToString("F1") + "," + corrY[corrOff[c] + k].ToString("F1");
+            }
+            s += "]}";
+        }
+        return s + "]}";
+    }
+
+    public static string GetObstaclesJson()
+    {
+        string s = "{\"rects\":[";
+        for (int o = 0; o &lt; nRect; o++)
+        {
+            if (o &gt; 0) s += ",";
+            s += "[" + orx0[o].ToString("F1") + "," + ory0[o].ToString("F1") + "," + orx1[o].ToString("F1") + "," + ory1[o].ToString("F1") + "]";
+        }
+        s += "],\"circles\":[";
+        for (int o = 0; o &lt; nCirc; o++)
+        {
+            if (o &gt; 0) s += ",";
+            s += "[" + ocx[o].ToString("F1") + "," + ocy[o].ToString("F1") + "," + ocr[o].ToString("F1") + "]";
+        }
+        return s + "]}";
+    }
+
+    public static string GetStateJson()
+    {
+        return "{\"tickCounter\":" + tickCounter + ",\"algorithm\":" + algorithm
+            + ",\"total\":" + total + ",\"countA\":" + countA + ",\"countB\":" + countB
+            + ",\"scenario\":" + scenario + ",\"footMix\":" + footMix
+            + ",\"toggles\":" + toggles + ",\"staggerHz\":" + staggerHz + ",\"syncMode\":" + (syncMode ? 1 : 0)
+            + ",\"speed\":" + baseSpeed.ToString("F2")
+            + ",\"radius\":" + baseRadius.ToString("F2")
+            + ",\"engageDist\":" + baseEngage.ToString("F2")
+            + ",\"gridW\":" + gridW + ",\"gridH\":" + gridH
+            + ",\"cellSize\":" + cellSize.ToString("F2")
+            + ",\"corridors\":" + nCorr + ",\"rects\":" + nRect + ",\"circles\":" + nCirc
+            + ",\"wavesLeft\":" + (nWave - wvIdx) + "}";
+    }
+
+    public static string GetMetricsJson()
+    {
+        double f = (double)Stopwatch.Frequency;
+        double avg = measTicks &gt; 0 ? (sumTick / (double)measTicks) * 1000.0 / f : 0;
+        double peak = peakTick * 1000.0 / f;
+        double p95 = avg, p99 = avg, med = avg, mx = peak;
+        if (histN &gt; 0)
+        {
+            int m = histN;
+            long[] tmp = new long[m];
+            for (int i = 0; i &lt; m; i++) tmp[i] = hist[i];
+            Array.Sort(tmp);
+            med = tmp[(int)(m * 0.50)] * 1000.0 / f;
+            p95 = tmp[Math.Min(m - 1, (int)Math.Ceiling(m * 0.95) - 1)] * 1000.0 / f;
+            p99 = tmp[Math.Min(m - 1, (int)Math.Ceiling(m * 0.99) - 1)] * 1000.0 / f;
+            mx = tmp[m - 1] * 1000.0 / f;
+        }
+        double move = measTicks &gt; 0 ? (sumMove / (double)measTicks) * 1000.0 / f : 0;
+        double sep = measTicks &gt; 0 ? (sumSep / (double)measTicks) * 1000.0 / f : 0;
+        double tgt = measTicks &gt; 0 ? (sumTgt / (double)measTicks) * 1000.0 / f : 0;
+        double spa = measTicks &gt; 0 ? (sumSpa / (double)measTicks) * 1000.0 / f : 0;
+        double nav = measTicks &gt; 0 ? (sumNav / (double)measTicks) * 1000.0 / f : 0;
+        double integ = measTicks &gt; 0 ? (sumInt / (double)measTicks) * 1000.0 / f : 0;
+        double val = measTicks &gt; 0 ? (sumVal / (double)measTicks) * 1000.0 / f : 0;
+        double candPer = measTicks &gt; 0 ? candC / (double)measTicks : 0;
+        double distPer = measTicks &gt; 0 ? distC / (double)measTicks : 0;
+        double overAvg = measTicks &gt; 0 ? sumOv / (double)measTicks : 0;
+        double statAvg = measTicks &gt; 0 ? sumStat / (double)measTicks : 0;
+        double cruisePct = unitTickSum &gt; 0 ? 100.0 * cruiseTicks / unitTickSum : 0;
+        double sleepPct = unitTickSum &gt; 0 ? 100.0 * sleepTicks / unitTickSum : 0;
+        double budget = avg / BudgetMs * 100.0;
+        double acc = accSamp &gt; 0 ? (double)accMatch / accSamp : -1;
+        string s = "{\"ticks\":" + measTicks
+            + ",\"tickCounter\":" + tickCounter + ",\"algorithm\":" + algorithm
+            + ",\"total\":" + total + ",\"countA\":" + countA + ",\"countB\":" + countB
+            + ",\"scenario\":" + scenario + ",\"toggles\":" + toggles
+            + ",\"avgMs\":" + avg.ToString("F4") + ",\"medianMs\":" + med.ToString("F4")
+            + ",\"peakMs\":" + peak.ToString("F4") + ",\"p95Ms\":" + p95.ToString("F4")
+            + ",\"p99Ms\":" + p99.ToString("F4") + ",\"maxMs\":" + mx.ToString("F4")
+            + ",\"moveMs\":" + move.ToString("F4") + ",\"sepMs\":" + sep.ToString("F4")
+            + ",\"targetMs\":" + tgt.ToString("F4") + ",\"spatialMs\":" + spa.ToString("F4")
+            + ",\"navMs\":" + nav.ToString("F4") + ",\"integMs\":" + integ.ToString("F4")
+            + ",\"validMs\":" + val.ToString("F4")
+            + ",\"candidates\":" + candC + ",\"distChecks\":" + distC
+            + ",\"sqrtOps\":" + sqrtC + ",\"normOps\":" + normC + ",\"neighSearch\":" + neighS
+            + ",\"routeCalcs\":" + routeCalcs + ",\"routeReq\":" + routeReq + ",\"sharedHits\":" + sharedHits
+            + ",\"cacheReuse\":" + cacheReuse + ",\"avoided\":" + avoided
+            + ",\"thinkN\":" + thinkN + ",\"thinkPeak\":" + thinkPeak
+            + ",\"wakeEv\":" + wakeEv + ",\"wakeLatMax\":" + wakeLatMax
+            + ",\"repathN\":" + repathN + ",\"fullScans\":" + fullScans
+            + ",\"skipSep\":" + skipSep + ",\"skipDec\":" + skipDec
+            + ",\"cruiseEp\":" + cruiseEp + ",\"cruiseTicks\":" + cruiseTicks
+            + ",\"sleepEp\":" + sleepEp + ",\"sleepTicks\":" + sleepTicks
+            + ",\"invTgt\":" + invTgt + ",\"invCrowd\":" + invCrowd + ",\"invExp\":" + invExp
+            + ",\"candPerTick\":" + candPer.ToString("F1") + ",\"distPerTick\":" + distPer.ToString("F1")
+            + ",\"overlaps\":" + lastOv + ",\"stationary\":" + lastStat
+            + ",\"overAvg\":" + overAvg.ToString("F1") + ",\"statAvg\":" + statAvg.ToString("F1")
+            + ",\"cruisePct\":" + cruisePct.ToString("F2") + ",\"sleepPct\":" + sleepPct.ToString("F2")
+            + ",\"budgetPct\":" + budget.ToString("F1")
+            + ",\"allocBytes\":" + lastAlloc + ",\"collections\":" + lastGC
+            + ",\"accAlloc\":" + accAlloc + ",\"accGC\":" + accGC
+            + ",\"tContact\":" + tContact + ",\"tCong\":" + tCong + ",\"tStat\":" + tStat
+            + ",\"targetAcc\":" + acc.ToString("F4")
+            + ",\"batchMs\":" + batchMs.ToString("F2");
+        for (int p = 0; p &lt; 4; p++)
+        {
+            double pa = phT[p] &gt; 0 ? (phS[p] / (double)phT[p]) * 1000.0 / f : 0;
+            s += (p == 0 ? ",\"ph\":[" : ",");
+            s += "{\"ticks\":" + phT[p] + ",\"avgMs\":" + pa.ToString("F4") + "}";
+            if (p == 3) s += "]";
+        }
+        return s + "}";
+    }
+}
+</pre>
   </section>
 </section>
 </main>

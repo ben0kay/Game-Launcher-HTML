@@ -1,5 +1,3 @@
-<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fractured Horizons — Offline</title>
 <style>
 :root{
   --cy:#5ff2ff; --cy-dim:#2aa8bc; --bg0:#060b16; --bg1:#0b1628;
@@ -37,6 +35,10 @@ body{text-align:left}
 #miniWrap{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px;backdrop-filter:blur(8px);text-align:center}
 #mini{width:172px;height:172px;border-radius:8px;background:#050b14;border:1px solid rgba(255,255,255,.08);cursor:pointer}
 #coords{font-size:11px;color:var(--mut);margin-top:4px;font-variant-numeric:tabular-nums}
+#compass{font-size:12px;color:var(--cy);background:rgba(10,22,38,.88);border:1px solid var(--line);border-radius:12px;padding:6px 10px;backdrop-filter:blur(8px);cursor:pointer;user-select:none;min-width:172px;text-align:center;letter-spacing:.08em}
+#compass .cdist{color:#fff;font-weight:700}
+#compass.off{opacity:.55}
+#wpDist{font-size:11px;color:var(--mut);margin-top:2px;min-height:14px}
 #objPanel{pointer-events:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;max-width:280px;backdrop-filter:blur(8px)}
 #objPanel h4{margin:0 0 6px;font-size:11px;letter-spacing:.14em;color:var(--cy);text-transform:uppercase}
 #objList{margin:0;padding:0;list-style:none;font-size:12.5px;line-height:1.45}
@@ -80,8 +82,11 @@ body{text-align:left}
 #craftPanel{left:12px;bottom:12px;width:380px;max-height:72vh;display:none;flex-direction:column}
 #craftPanel.open{display:flex}
 #codexPanel{left:12px;bottom:12px;width:380px;max-height:72vh;display:none;flex-direction:column;z-index:60}
-#codexPanel.open{display:flex}
-#buildPanel{left:12px;bottom:12px;width:380px;max-height:72vh;display:none;flex-direction:column}
+ #codexPanel.open{display:flex}
++#updatePanel{left:12px;bottom:12px;width:380px;max-height:72vh;display:none;flex-direction:column;z-index:60}
++#updatePanel.open{display:flex}
++#dismantlePanel{left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,92vw)}
+ #buildPanel{left:12px;bottom:12px;width:380px;max-height:72vh;display:none;flex-direction:column}
 #buildPanel.open{display:flex}
 .tabRow{display:flex;gap:6px;padding:10px 14px 0;flex-wrap:wrap}
 .tabRow button{background:rgba(255,255,255,.06);border:1px solid transparent;color:var(--mut);border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer}
@@ -144,10 +149,9 @@ kbd{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border
 #joyKnob{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(95,242,255,.35);border:1px solid var(--cy)}
 #touchBtns{display:flex;gap:10px;pointer-events:auto}
 #touchBtns button{width:58px;height:58px;border-radius:50%;background:var(--panel);border:1px solid var(--line);color:var(--cy);font-size:20px}
-@media (max-width:760px){ #objPanel{display:none} #mini{width:110px;height:110px} #stats{min-width:200px} #craftPanel,#buildPanel,#codexPanel{width:min(350px,94vw)}
+@media (max-width:760px){ #objPanel{display:none} #mini{width:110px;height:110px} #stats{min-width:200px} #craftPanel,#buildPanel,#codexPanel,#updatePanel{width:min(350px,94vw)}
   #hotbar{max-width:94vw;overflow-x:auto;padding:6px} #hotbar .slot{width:42px;height:42px;flex:0 0 auto} #quickHint{display:none} #touchUI{display:flex;padding-bottom:104px} #sideBtns{bottom:200px} }
-</style></head><body>
-
+</style>
 
 <div id="app">
 <canvas id="game"></canvas>
@@ -160,9 +164,11 @@ kbd{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border
     <div class="barRow"><span class="barIco">🍖</span><div class="bar"><i id="foodFill" style="width:100%"></i></div><span class="barNum" id="foodNum">100</span></div>
     <div class="barRow"><span class="barIco">⚡</span><div class="bar"><i id="enFill" style="width:100%"></i></div><span class="barNum" id="enNum">100</span></div>
     <div id="dayRow"><span id="dayPill">SOL 1</span><span id="clock">☀ 08:00</span><span id="locLabel">CRASH BASIN</span></div>
+    <div id="wxRow" style="display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap"><span id="wxPill" style="background:rgba(95,242,255,.10);border:1px solid var(--line);border-radius:20px;padding:2px 10px;color:var(--cy);font-size:12px;letter-spacing:.04em">☀ Clear</span><span id="hazPill" style="display:none;background:rgba(255,93,110,.14);border:1px solid rgba(255,93,110,.5);border-radius:20px;padding:2px 10px;color:#ffb3bb;font-size:12px">⚠ hazard</span><span id="wardPill" style="display:none;background:rgba(93,255,160,.10);border:1px solid rgba(93,255,160,.4);border-radius:20px;padding:2px 10px;color:#bfe9d4;font-size:12px"></span></div>
   </div>
   <div id="rightHud">
-    <div id="miniWrap"><canvas id="mini" width="344" height="344"></canvas><div id="coords">0, 0</div></div>
+    <div id="compass" title="Compass — click or V to toggle">N ·····</div>
+    <div id="miniWrap"><canvas id="mini" width="344" height="344"></canvas><div id="coords">0, 0</div><div id="wpDist"></div></div>
     <div id="objPanel"><h4>◈ Directives</h4><ul id="objList"></ul></div>
   </div>
 </div>
@@ -173,7 +179,7 @@ kbd{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border
 <div id="buildBar"></div>
 <div id="hintToast"></div>
 
-<div id="hotbarWrap"><div id="hotbar"></div><div id="quickHint"><b>WASD</b> move · <b>Mouse</b> aim · <b>LMB</b> use tool / attack · <b>E</b> interact · <b>Tab</b> bag · <b>Q</b> craft · <b>B</b> build · <b>C</b> index · <b>Space</b> dash</div></div>
+<div id="hotbarWrap"><div id="hotbar"></div><div id="quickHint"><b>WASD</b> move · <b>Mouse</b> aim · <b>LMB</b> use tool / attack · <b>E</b> interact · <b>F</b> scanner / use · <b>T</b> repair · <b>X</b> dismantle · <b>P</b> waypoint · <b>V</b> compass · <b>Tab</b> bag · <b>Q</b> craft · <b>B</b> build · <b>C</b> index · <b>U</b> updates · <b>Space</b> dash · <b>🌦</b> sky in Codex</div></div>
 
 <div id="sideBtns">
   <button class="sbtn" id="menuBtn" title="Menu (Esc)">☰</button>
@@ -181,6 +187,9 @@ kbd{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border
   <button class="sbtn" id="craftBtn" title="Crafting (Q)">⚒</button>
   <button class="sbtn" id="buildBtn" title="Build (B)">🏗</button>
   <button class="sbtn" id="codexBtn" title="Game index (C)">📖</button>
+  <button class="sbtn" id="updateBtn" title="Update log (U)">📰</button>
+  <button class="sbtn" id="repairBtn" title="Repair damaged (T)">🔧</button>
+  <button class="sbtn" id="dismantleBtn" title="Dismantle (X)">🧨</button>
   <button class="sbtn" id="mapBtn" title="Map (M)">🗺</button>
   <button class="sbtn" id="helpBtn" title="Help (H)">?</button>
   <button class="sbtn" id="muteBtn" title="Sound">🔊</button>
@@ -191,10 +200,16 @@ kbd{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border
 <div style="font-size:11px;color:var(--mut);margin-top:10px">Click: select / place · crate open: click pack item = store · Right-click: eat / use · <kbd>1-8</kbd> hotbar is top row.</div></div></div>
 
 <div id="craftPanel" class="panelModal"><div class="pHead"><h3>⚒ Fabrication</h3><button data-close="craftPanel">✕</button></div>
-<input id="craftSearch" placeholder="Search recipes or materials…" /><div class="tabRow" id="craftTabs"></div><div class="pBody" id="craftList"></div></div>
+<input id="craftSearch" placeholder="Search recipes or materials…" /><div style="display:flex;gap:8px;align-items:center;padding:6px 14px 0;font-size:12px;color:var(--mut)"><label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="checkbox" id="useNearbyChk" /> Use nearby crates (7m)</label><span id="nearbyInfo"></span></div><div class="tabRow" id="craftTabs"></div><div class="pBody" id="craftList"></div></div>
 
 <div id="codexPanel" class="panelModal"><div class="pHead"><h3>📖 Expedition Index</h3><button data-close="codexPanel">✕</button></div>
 <div class="tabRow" id="codexTabs"></div><div class="pBody" id="codexList"></div></div>
+
+<div id="updatePanel" class="panelModal"><div class="pHead"><h3>📰 Update Log</h3><button data-close="updatePanel">✕</button></div>
+<div class="pBody" id="updateList"></div></div>
+
+<div id="dismantlePanel" class="panelModal"><div class="pHead"><h3>🧨 Dismantle</h3><button data-close="dismantlePanel">✕</button></div>
+<div class="pBody"><div id="dismantleInfo" style="font-size:13px;line-height:1.5"></div><div style="display:flex;gap:8px;margin-top:12px"><button class="craftBtn" id="dismantleConfirmBtn" style="flex:1">Confirm dismantle</button><button class="ghostBtn" id="dismantleCancelBtn" style="flex:1">Cancel (Esc)</button></div></div></div>
 
 <div id="buildPanel" class="panelModal"><div class="pHead"><h3>🏗 Structures</h3><button data-close="buildPanel">✕</button></div>
 <div class="pBody" id="buildList"></div></div>
@@ -206,13 +221,15 @@ kbd{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border
 <p>◈ <b>Harvest:</b> aim with mouse, <kbd>LMB</kbd> swings your tool. Fibre ferns, timber, regolith and crystals all glow faintly when harvestable. Cobalt, obsidian and relics need a <b>bore drill / plasma hatchet (1.8×)</b>; void geodes need a <b>phase cutter (2.8×)</b>. Better tools also yield bonus drops. <kbd>E</kbd> picks up / loots / talks to terminals.</p>
 <p>◈ <b>Fight:</b> crawlers hunt at night. Dash with <kbd>Space</kbd> (i-frames). Melee arcs hit 3 tiles; pulse weapons fire bolts. Turrets help hold a camp.</p>
 <p>◈ <b>Craft (<kbd>Q</kbd>):</b> bandages → axe → pulse pistol → alloy gear. Some recipes need a <b>workbench</b> or <b>bio-furnace</b> nearby.</p>
-<p>◈ <b>Build (<kbd>B</kbd>):</b> pick a ghost, <kbd>LMB</kbd> place, <kbd>R</kbd> rotate, <kbd>Esc</kbd> cancel. Walls + campfire = safe-ish nights.</p>
+<p>◈ <b>Build (<kbd>B</kbd>):</b> pick a ghost, <kbd>LMB</kbd> place, <kbd>R</kbd> rotate, <kbd>Esc</kbd> cancel. Walls, gates, floors and paths repeat-place (toggle in the build bar); Shift also keeps the ghost. The ghost shows cost + red blocked tiles. <kbd>T</kbd> repairs damaged structures (uses mats), <kbd>X</kbd> previews dismantle (half refund, stored loot spills to you).</p>
 <p>◈ <b>Win:</b> follow Directives (top-right). Repair the <b>Distress Beacon</b> on the hill and defend it for 60s to call rescue. Sandbox continues after.</p>
+<p>◈ <b>Explore:</b> drop waypoints with <kbd>P</kbd> or by clicking the world map <kbd>M</kbd>. The <b>compass</b> (top-right, <kbd>V</kbd>) points to your active marker with live distance. Craft a <b>survey scanner (Q, Tech)</b> and press <kbd>F</kbd> to ping rare deposits, wreckage and nests. New ruins — survey drones, field camps, supply pods, observation pillars — are logged in the <b>Expedition Index (C, Journal)</b> when you walk up to them. Crates can be named; check <b>Use nearby crates</b> in Fabrication to craft from them. Read the <b>Update log (U, 📰 beside the index)</b> for what's new.</p>
+<p>◈ <b>Weather & hazards:</b> alien skies shift — <b>rain</b> (harmless, crops love it), <b>electrical storms</b> (dodge the ringed strikes), <b>ashfall</b> and <b>luminous spore fog</b> (light exposure, crash basin stays safe). Watch the sky pill under your stats. <b>Heat vents</b> (volcanic), <b>spore pockets</b> (forest/meadow) and <b>crystal fields</b> (chime/ruins) glow with warning rings — step out or wear protection. <b>Ashveil filter / Stormward coil (Q → Tech)</b> and <b>clearbreath / grounding tonics (Q → Survival)</b> blunt specific effects (sulfur, glass, moss, crystal). Details in the <b>Expedition Index (C → Sky)</b>. Reduced-effects toggle lives in the menu (☰).</p>
 <p style="color:var(--mut)">Tips: spores drift toward water · purple crystals pulse before spitters nest nearby · monolith rings hide caches — bring a weapon · sprinting is loud.</p>
 </div></div>
 
 <div id="storePanel" class="panelModal"><div class="pHead"><h3 id="storeTitle">📦 Crate</h3><button data-close="storePanel">✕</button></div>
-<div class="pBody"><div style="font-size:12px;color:var(--mut)" id="storeHint"></div><div style="display:flex;gap:6px;margin:8px 0"><button class="craftBtn" id="storeDepositBtn" style="flex:1">📥 Deposit matching</button><button class="craftBtn" id="storeWithdrawBtn" style="flex:1">📤 Take all stacks</button></div><div id="storeGrid"></div></div></div>
+<div class="pBody"><div style="display:flex;gap:6px;align-items:center;margin-bottom:6px"><input id="storeNameInput" placeholder="Crate name (optional)…" maxlength="24" style="flex:1;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px 10px;font-size:12px" /></div><div style="font-size:12px;color:var(--mut)" id="storeHint"></div><div style="display:flex;gap:6px;margin:8px 0"><button class="craftBtn" id="storeDepositBtn" style="flex:1">📥 Deposit matching</button><button class="craftBtn" id="storeWithdrawBtn" style="flex:1">📤 Take all stacks</button></div><div id="storeGrid"></div></div></div>
 
 <div id="menuPanel" class="panelModal"><div class="pHead"><h3>☰ Menu</h3><button id="menuClose">✕</button></div>
 <div class="pBody"><div id="menuMeta"></div>
@@ -223,13 +240,14 @@ kbd{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border
 <input type="file" id="menuImportFile" accept=".json,application/json" hidden />
 <button class="menuBtn" id="menuHelpBtn">? Field manual</button>
 <button class="menuBtn" id="menuCodexBtn">📖 Game index</button>
+<button class="menuBtn" id="wxReducedBtn">🌦 Reduced weather effects: OFF</button>
 <button class="menuBtn danger" id="toTitleBtn">🏠 Save & worlds menu</button>
 </div></div>
 
 <div id="lootPanel" class="panelModal"><div class="pHead"><h3 id="lootTitle">✦ Cache</h3><button data-close="lootPanel">✕</button></div>
 <div class="pBody"><div id="lootGrid" style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px"></div><button class="craftBtn" id="lootAllBtn" style="margin-top:10px;width:100%">Take all (E)</button></div></div>
 
-<div id="bigMapWrap"><canvas id="bigMap" width="640" height="640"></canvas><div style="display:flex;gap:10px"><span style="font-size:12px;color:var(--mut)">● you &nbsp; ◆ beacon &nbsp; ▲ monolith &nbsp; ■ camp</span><button class="ghostBtn" id="bigMapClose">Close (M)</button></div></div>
+<div id="bigMapWrap"><canvas id="bigMap" width="640" height="640"></canvas><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:90vw"><span style="font-size:12px;color:var(--mut)">● you &nbsp; ◆ beacon &nbsp; ▲ discovered &nbsp; ■ camp &nbsp; ◈ waypoint &nbsp; ✦ scan</span><button class="ghostBtn" id="bigMapAddWp" title="Drop waypoint at your position (P)">＋ Waypoint here</button><button class="ghostBtn" id="bigMapClose">Close (M)</button></div><div style="font-size:11px;color:var(--mut);max-width:640px;text-align:center">Click map = place waypoint · markers save per world · dark areas are unexplored (walk there to reveal)</div><div id="wpList" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:660px"></div></div>
 
 <div id="touchUI"><div id="joy"><div id="joyKnob"></div></div><div id="touchBtns"><button id="tAct">⚔</button><button id="tInt">✋</button><button id="tDash">💨</button></div></div>
 
@@ -243,7 +261,7 @@ kbd{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border
 <div><button class="bigBtn" id="startBtn">▼ &nbsp;DROP POD&nbsp; ▼</button></div>
 <div id="loadBtnRow"><button class="ghostBtn" id="continueBtn" hidden>Continue <b><span id="contName"></span></b> — Sol <span id="contSol">1</span></button><button class="ghostBtn" id="newBtn">Fresh landing</button><button class="ghostBtn" id="titleImportBtn">⤒ Import world</button><input type="file" id="titleImportFile" accept=".json,application/json" hidden /></div>
 <div id="profileList"></div>
-<div style="display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap"><button class="ghostBtn" id="titleCodexBtn">📖 Game index</button><button class="ghostBtn" id="offlineDl">💾 Download game (offline copy)</button></div>
+<div style="display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap"><button class="ghostBtn" id="titleCodexBtn">📖 Game index</button><span style="font-size:11px;color:var(--mut)">Offline copy — progress saves to this browser\u2019s localStorage</span></div>
 <p style="font-size:11px;color:var(--mut)">WASD + mouse · headphones recommended · autosaves locally · worlds survive future updates</p>
 </div></div>
 <div id="itemTip"></div>
@@ -251,7 +269,7 @@ kbd{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border
 
 <script>
 
-// ---- src/core.js ----
+// ===== src/core.js =====
 // Fractured Horizons — core data, utils, noise
 const TILE = 0; // placeholder
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -366,6 +384,11 @@ const ITEMS={
   jerky:{grp:"supply",name:"Salted jerky",icon:"🥩",type:"food",stack:20,food:65,desc:"Salt-cured travel meat. Restores 65 food."},
   prismfruit:{grp:"life",name:"Prismfruit",icon:"🍇",type:"food",stack:20,food:30,desc:"Humming violet fruit of giants. Restores 30 food. Cooks into skyjam."},
   skyjam:{grp:"supply",name:"Skyjam preserve",icon:"🍯",type:"food",stack:10,food:70,desc:"Salt-set prismfruit preserve. Restores 70 food."},
+  survey_scanner:{grp:"gear",name:"Survey scanner",icon:"📡",type:"tool",stack:1,dmg:6,harvest:1,rate:0.5,melee:true,desc:"Hand scanner. [F] or [Right-click] to pulse: reveals rare deposits, wreckage and nests for 12s. Uses 1 energy cell (or 25 suit energy). 30s cooldown."},
+  mod_ashveil:{grp:"gear",name:"Ashveil filter",icon:"😷",type:"mod",stack:1,equip:"mod",desc:"Glass-and-moss breath filter. −75% ashfall, heat-vent and spore exposure."},
+  mod_stormward:{grp:"gear",name:"Stormward coil",icon:"🌩️",type:"mod",stack:1,equip:"mod",desc:"Grounded crystal coil. −75% storm-strike and crystal-field damage."},
+  breath_tonic:{grp:"supply",name:"Clearbreath tonic",icon:"🍵",type:"use",stack:10,heal:15,ward:{ash:180,spore:180},desc:"Moss-and-sulfur tea. +15 HP, −50% ash / spore for 3 min. [Right-click to drink]"},
+  grounding_tonic:{grp:"supply",name:"Grounding tonic",icon:"🧉",type:"use",stack:10,heal:10,ward:{storm:180},desc:"Crystal-and-glass bitter. +10 HP, −50% storm / crystal-field for 3 min. [Right-click to drink]"},
 };
 function itemName(id){return ITEMS[id]?.name||id;}
 // ---------- RECIPES ----------
@@ -414,6 +437,11 @@ const RECIPES=[
   {id:"dino_omelette",cat:"Survival",cost:{dino_egg:2},needFire:true,desc:"Cook 2 dino eggs → fluffy 75-food omelette."},
   {id:"jerky",cat:"Survival",cost:{biomass:3,salt:1},needFire:true,n:2,desc:"Salt-cured travel meat. 2 × 65 food."},
   {id:"skyjam",cat:"Survival",cost:{prismfruit:2,salt:1},needFire:true,n:2,desc:"Set prismfruit with salt. 2 × 70 food preserves."},
+  {id:"survey_scanner",cat:"Tech",cost:{copper:4,crystal:2,scrap:2,coil:1},needBench:true,desc:"Hand survey pulse. [F] reveals rares, wreckage and nests for 12s (1 cell or 25 energy, 30s cooldown)."},
+  {id:"mod_ashveil",cat:"Tech",cost:{glass:2,moss:3,silk:2},needBench:true,desc:"Breath filter mod: -75% ashfall, heat-vent and spore exposure."},
+  {id:"mod_stormward",cat:"Tech",cost:{crystal:2,copper:3,coil:1},needBench:true,desc:"Grounding mod: -75% storm-strike and crystal-field damage."},
+  {id:"breath_tonic",cat:"Survival",cost:{moss:2,sulfur:1,salt:1},desc:"+15 HP, -50% ash / spore for 3 min. No station needed."},
+  {id:"grounding_tonic",cat:"Survival",cost:{crystal:1,glass:1,sulfur:1},desc:"+10 HP, -50% storm / crystal-field for 3 min. No station needed."},
 ];
 // ---------- BUILDINGS ----------
 const BUILDINGS={
@@ -423,7 +451,15 @@ const BUILDINGS={
   door:{name:"Pressure door",icon:"🚪",cost:{timber:3,scrap:1},hp:300,blocks:true,door:true,desc:"Walk-through door (E to toggle).",cat:"Base"},
   workbench:{name:"Workbench",icon:"🛠",cost:{timber:6,scrap:2},hp:300,desc:"Unlocks Tools & Tech recipes nearby.",cat:"Craft",bench:true,interact:"bench"},
   furnace:{name:"Bio-furnace",icon:"♨️",cost:{regolith:8,ferrite:3},hp:340,desc:"Smelt alloy, cook. Fire zone.",cat:"Craft",fire:true,light:70,interact:"smelt"},
-  storage:{name:"Cache crate",icon:"📦",cost:{timber:5},hp:260,desc:"20-slot shared storage. [E] open.",cat:"Craft",interact:"storage"},
+  storage:{name:"Cache crate",icon:"📦",cost:{timber:5},hp:260,desc:"20-slot shared storage. [E] open. Name it.",cat:"Craft",interact:"storage"},
+  locker:{name:"Cargo locker",icon:"🗄️",cost:{timber:4,regolith:4,alloy:1},hp:340,desc:"40-slot cargo locker. [E] open. Name it.",cat:"Craft",interact:"storage",slots:40},
+  repair:{name:"Repair station",icon:"🧰",cost:{scrap:4,alloy:2,coil:1},hp:300,desc:"Field repair rig. [E] fixes worst hurt structure in 10m. Nearby repairs cost less.",cat:"Craft",interact:"repair"},
+  path:{name:"Trail path",icon:"🟨",cost:{regolith:1},hp:120,desc:"Walkable trail. Cheap ground claim. Repeat-place.",cat:"Base"},
+  windowwall:{name:"Viewport wall",icon:"🪟",cost:{regolith:2,glass:2},hp:380,blocks:true,desc:"Glass viewport barrier. R to rotate.",cat:"Base"},
+  gate:{name:"Reinforced gate",icon:"🚧",cost:{regolith:6,alloy:2,timber:2},hp:750,blocks:true,door:true,desc:"Wide reinforced gate. Walk-through (E to toggle). Tougher than scrap.",cat:"Base"},
+  bed:{name:"Field bed",icon:"🛏️",cost:{timber:4,fiber:6},hp:260,desc:"Sleep to set respawn + patch up. [E] rest.",cat:"Outpost",interact:"bed",light:20},
+  planter:{name:"Habitat planter",icon:"🪴",cost:{fiber:3,regolith:2},hp:140,desc:"Living green corner. Purely homey.",cat:"Outpost"},
+  banner:{name:"Expedition banner",icon:"🚩",cost:{fiber:2,silk:1},hp:120,desc:"Dyed mite-silk banner. Morale +.",cat:"Outpost"},
   farm:{name:"Hydro plot",icon:"🌱",cost:{regolith:3,fiber:4,biomass:1},hp:200,desc:"Grows bloomfruit over time. [E] harvest.",cat:"Outpost",interact:"farm"},
   lamp:{name:"Arc lamp",icon:"💡",cost:{scrap:1,crystal:1},hp:120,desc:"Bright clean light. Keeps crawlers wary.",cat:"Outpost",light:150},
   turret:{name:"Sentry turret",icon:"🤖",cost:{scrap:4,alloy:2,crystal:2,cell:2},hp:380,desc:"Auto-fires cells at hostiles. [E] load cells.",cat:"Defense",interact:"turret"},
@@ -432,7 +468,7 @@ const BUILDINGS={
   greenhouse:{name:"Greenhouse dome",icon:"🏡",cost:{regolith:4,glass:2,moss:2,sulfur:1},hp:240,desc:"Warm glass dome. Grows thornfruit over time. [E] harvest.",cat:"Outpost",interact:"greenhouse"},
   beacon:{name:"Distress beacon",icon:"📡",cost:{scrap:8,alloy:6,circuit:2,cell:4},hp:800,desc:"FINAL: repair to call rescue.",cat:"Quest",interact:"beacon",quest:true},
 };
-const BUILD_ORDER=["campfire","floor","wall","door","resinwall","workbench","furnace","storage","farm","greenhouse","lamp","arc_pylon","turret","beacon"];
+const BUILD_ORDER=["campfire","floor","path","wall","windowwall","gate","door","resinwall","workbench","furnace","repair","storage","locker","farm","greenhouse","planter","banner","bed","lamp","arc_pylon","turret","beacon"];
 // ---------- shared catalogue helpers (used by inventory / crafting / tooltips) ----------
 // Keep content entries in ITEMS/RECIPES/BUILDINGS only; helpers below derive the rest so
 // future resources automatically appear in tooltips, sorting and the Mats guide.
@@ -526,6 +562,11 @@ const ITEM_SOURCES = {
   jerky:"Cook at campfire / furnace: biomass + salt",
   prismfruit:"Colossus trees + glow willows (forest / meadow / shore) · humming violet fruit",
   skyjam:"Cook at campfire / furnace: prismfruit + salt",
+  survey_scanner:"Fabricate at workbench: copper + crystal + scrap + coil",
+  mod_ashveil:"Fabricate at workbench: glass + moss + mite silk (Tech) — breath filter vs ash/heat/spore",
+  mod_stormward:"Fabricate at workbench: crystal + copper + coil (Tech) — grounding vs storm/crystal fields",
+  breath_tonic:"Mix: moss + sulfur + salt (Survival) — clearbreath vs ash/spore",
+  grounding_tonic:"Mix: crystal + glass + sulfur (Survival) — grounding vs storm/crystal",
 };
 function itemSource(id){ return ITEM_SOURCES[id] || "Salvaged in the wilds"; }
 function itemUses(id){
@@ -559,7 +600,7 @@ const OBJECTIVES=[
 const BIOME_NAMES={water:"GLASS SEA",shore:"SHIVER SHORE",meadow:"BLOOM MEADOW",forest:"HOLLOW FOREST",rock:"FRACTURE CRAGS",volcanic:"ASHFALL",crystal:"CHIME FIELDS",ruin:"OLD ONES' RING",crash:"CRASH BASIN"};
 
 
-// ---- src/world.js ----
+// ===== src/world.js =====
 // Fractured Horizons — chunk-streamed procedural world
 // Bigger world (1024x1024, ~12.6x area of the old 288) with lazy chunk generation.
 // - Tiles + props generate per 32x32 chunk, deterministically from seed+chunk.
@@ -580,6 +621,8 @@ class World{
     this.tiles=new Uint8Array(size*size);
     this.tileVar=new Uint8Array(size*size);
     this.chunkDone=new Uint8Array(this.NCHUNK*this.NCHUNK);
+    // exploration fog: 1 = player has been near (maps never auto-reveal)
+    this.explored=new Uint8Array(this.NCHUNK*this.NCHUNK);
     this.props=[];
     this.chunkProps=new Map();
     this.chests=[];
@@ -645,6 +688,7 @@ class World{
     this.tiles.fill(UNKNOWN);
     this.chunkDone.fill(0);
     this._tilesDone=new Uint8Array(this.NCHUNK*this.NCHUNK);
+    this.explored.fill(0);
     this.dynamic=[];
     this.solidOcc=new Set();
     this.props.length=0;
@@ -665,9 +709,13 @@ class World{
     for(let j=ccy-R;j<=ccy+R;j++)for(let i=ccx-R;i<=ccx+R;i++)this._genProps(i,j);
     // guaranteed progression lodes inside spawn area (same counts as before)
     this._guaranteeSpawnLodes(cx,cy);
+    // guaranteed expedition POIs near spawn so Phase-1 content is reachable early
+    this._guaranteeExpeditionPOIs(cx,cy);
     this._rebuildUidMap();
     this.buildSolidGrid();
     this._initBgQueue(cx,cy);
+    // spawn area counts as explored from landing (crash basin only)
+    this.revealAround(cx,cy,1);
   }
   _genTiles(ccx,ccy){
     if(ccx<0||ccy<0||ccx>=this.NCHUNK||ccy>=this.NCHUNK)return;
@@ -944,6 +992,28 @@ class World{
         }
       }
     }
+    // Phase-1 expedition POIs: seeded, sparse, one per lucky chunk (land only).
+    // Uses the same breathing-room put() so saves stay uid-stable.
+    {
+      const dcC=Math.hypot(x0+16-cx,y0+16-cy);
+      if(dcC>30&&dcC<470&&rnd()<0.14){
+        const roll=rnd();
+        const kind=roll<0.28?'surveyDrone':roll<0.53?'fieldCamp':roll<0.78?'supplyPod':'obsPillar';
+        for(let tr=0;tr<10;tr++){
+          const x=x0+((rnd()*CHUNK)|0),y=y0+((rnd()*CHUNK)|0);
+          if(!this.inB(x,y)||this.occupied.has(x+','+y))continue;
+          const tt=this.tiles[y*S+x];
+          if(tt===T.DEEP||tt===T.WATER||tt===UNKNOWN)continue;
+          if(kind==='surveyDrone'&&(tt===T.DEEP||tt===T.WATER))continue;
+          const L=this._poiLoot(kind,rnd);
+          if(kind==='surveyDrone')put(x,y,kind,{hp:18,maxHp:18,solid:true,looted:false,loot:L});
+          else if(kind==='fieldCamp')put(x,y,kind,{hp:22,maxHp:22,solid:true,looted:false,loot:L});
+          else if(kind==='supplyPod')put(x,y,kind,{hp:20,maxHp:20,solid:true,looted:false,loot:L});
+          else put(x,y,kind,{hp:1e9,maxHp:1e9,solid:true,looted:false,loot:L});
+          break;
+        }
+      }
+    }
   }
   _guaranteeSpawnLodes(cx,cy){
     const S=this.size;
@@ -977,6 +1047,69 @@ class World{
     lode('voidGeode',2,tt=>tt===T.CRYSTAL||tt===T.RUIN);
     lode('relicShard',2,tt=>tt===T.RUIN||tt===T.CRYSTAL);
     lode('amberSnag',2,tt=>tt===T.FOREST);
+  }
+  _poiLoot(kind,rnd){
+    rnd=rnd||Math.random;
+    if(kind==='surveyDrone')return {scrap:2+((rnd()*2)|0),circuit:1,cell:1,silica:1+((rnd()*2)|0)};
+    if(kind==='fieldCamp')return {timber:2+((rnd()*2)|0),fiber:2,bloomfruit:1+((rnd()*2)|0),bandage:1,grilled:rnd()<0.5?1:0};
+    if(kind==='supplyPod')return {medkit:rnd()<0.4?1:0,salve:rnd()<0.5?1:0,cell:1+((rnd()*2)|0),alloy:1+((rnd()*2)|0),bandage:1};
+    if(kind==='obsPillar')return {relic:1,crystal:1+((rnd()*2)|0),glowcrystal:rnd()<0.6?1:0};
+    return {scrap:2};
+  }
+  _guaranteeExpeditionPOIs(cx,cy){
+    const S=this.size;
+    const rnd=mulberry(this.seed^0xE9D1);
+    const want=[['surveyDrone',2],['fieldCamp',2],['supplyPod',2],['obsPillar',1]];
+    for(const [type,count] of want){
+      for(let n=0;n<count;n++)for(let tr=0;tr<80;tr++){
+        const a=rnd()*Math.PI*2,d=35+rnd()*85;
+        const x=Math.round(cx+Math.cos(a)*d),y=Math.round(cy+Math.sin(a)*d);
+        if(!this.inB(x,y)||this.occupied.has(x+','+y))continue;
+        const tt=this.tiles[y*S+x];
+        if(tt===T.DEEP||tt===T.WATER||tt===T.SHORE||tt===UNKNOWN)continue;
+        if(Math.hypot(x-cx,y-cy)<28)continue;
+        const k=this.chunkIdx((x/CHUNK)|0,(y/CHUNK)|0);
+        // chunk must already exist (spawn area does); far POIs come from scatter
+        if(!this.chunkDone[k])continue;
+        let arr=this.chunkProps.get(k);if(!arr){arr=[];this.chunkProps.set(k,arr);}
+        const L=this._poiLoot(type,rnd);
+        const hp=type==='obsPillar'?1e9:type==='fieldCamp'?22:20;
+        const p=Object.assign({x:x+0.5,y:y+0.5,type,sway:rnd()*6.28,looted:false,loot:L,hp,maxHp:hp,solid:true});
+        this.props.push(p);arr.push(p);this.occupied.add(x+','+y);
+        if(this.solidOcc)this.solidOcc.add(x+','+y);
+        let base=`${x}_${y}_${type}`,uid=base,n2=1;
+        while(this.uidSeen.has(uid)){n2++;uid=`${base}_${n2}`;}
+        this.uidSeen.set(uid,1);p.uid=uid;this.uidMap.set(uid,p);
+        if(p.solid&&p.maxHp<1e8)this._addSolid(p);
+        break;
+      }
+    }
+  }
+  // exploration fog: mark chunks around (x,y) as seen (tile radius -> chunk box)
+  revealAround(x,y,tileR=32){
+    const N=this.NCHUNK;
+    const ccx=(x/CHUNK)|0,ccy=(y/CHUNK)|0;
+    const cr=Math.ceil(tileR/CHUNK)+1;
+    for(let j=ccy-cr;j<=ccy+cr;j++)for(let i=ccx-cr;i<=ccx+cr;i++){
+      if(i<0||j<0||i>=N||j>=N)continue;
+      this.explored[j*N+i]=1;
+    }
+  }
+  isExploredTile(x,y){
+    const cx=(x/CHUNK)|0,cy=(y/CHUNK)|0;
+    if(cx<0||cy<0||cx>=this.NCHUNK||cy>=this.NCHUNK)return false;
+    return this.explored[cy*this.NCHUNK+cx]===1;
+  }
+  collectExplored(){
+    // sparse list of explored chunk indices (keeps saves small)
+    const out=[];
+    for(let i=0;i<this.explored.length;i++)if(this.explored[i])out.push(i);
+    return out;
+  }
+  applyExplored(arr){
+    this.explored.fill(0);
+    if(!arr||!arr.length)return;
+    for(const k of arr){if(k>=0&&k<this.explored.length)this.explored[k]=1;}
   }
   ensureChunk(cx,cy){
     if(cx<0||cy<0||cx>=this.NCHUNK||cy>=this.NCHUNK)return false;
@@ -1129,7 +1262,7 @@ class World{
       if(p.regrowT>0){d.rt=Math.ceil(p.regrowT);dirty=true;}
       if(p.hp!=null&&p.maxHp!=null&&p.maxHp<1e8&&p.hp<p.maxHp&&p.hp>0){d.hp=Math.ceil(p.hp);dirty=true;}
       if(p.regrow>0){d.rg=1;dirty=true;}
-      const isLootable=(p.type==='cacheChest'||p.type==='podCache'||p.type==='podDebris'||p.type==='mechWreck');
+      const isLootable=(p.type==='cacheChest'||p.type==='podCache'||p.type==='podDebris'||p.type==='mechWreck'||p.type==='surveyDrone'||p.type==='fieldCamp'||p.type==='supplyPod'||p.type==='obsPillar');
       if(p.loot&&Object.keys(p.loot).length){
         if(dirty||isLootable){d.loot={...p.loot};dirty=true;}
       }else if(p.loot&&(dirty||isLootable)){d.loot={...p.loot};dirty=true;}
@@ -1204,7 +1337,7 @@ class World{
 function blend(a,b,t){return a+(b-a)*t;}
 
 
-// ---- src/art.js ----
+// ===== src/art.js =====
 // Fractured Horizons — procedural isometric art
 const TW=64, TH=32;
 const PAL={
@@ -1277,7 +1410,7 @@ function propTight(c){
 function propKey(p){
   if(p.type==='bloomBush')return 'bloomBush_'+(p.regrow>0?'E':'F');
   if(p.type==='tidebloom')return 'tidebloom_'+(p.regrow>0?'E':'F');
-  if(p.type==='cacheChest'||p.type==='podCache'||p.type==='mechWreck')return p.type+'_'+(p.looted?'E':'F');
+  if(p.type==='cacheChest'||p.type==='podCache'||p.type==='mechWreck'||p.type==='surveyDrone'||p.type==='fieldCamp'||p.type==='supplyPod'||p.type==='obsPillar')return p.type+'_'+(p.looted?'E':'F');
   return p.type;
 }
 function drawPropCached(g,p,sx,sy,t){
@@ -1291,8 +1424,8 @@ function drawPropCached(g,p,sx,sy,t){
     if(fake.type==='bloomBush'&&key.endsWith('F'))fake.regrow=0;
     if(fake.type==='tidebloom'&&key.endsWith('E'))fake.regrow=1;
     if(fake.type==='tidebloom'&&key.endsWith('F'))fake.regrow=0;
-    if(key.endsWith('E')&&(fake.type==='cacheChest'||fake.type==='podCache'||fake.type==='mechWreck'))fake.looted=true;
-    if(key.endsWith('F')&&(fake.type==='cacheChest'||fake.type==='podCache'||fake.type==='mechWreck'))fake.looted=false;
+    if(key.endsWith('E')&&(fake.type==='cacheChest'||fake.type==='podCache'||fake.type==='mechWreck'||fake.type==='surveyDrone'||fake.type==='fieldCamp'||fake.type==='supplyPod'||fake.type==='obsPillar'))fake.looted=true;
+    if(key.endsWith('F')&&(fake.type==='cacheChest'||fake.type==='podCache'||fake.type==='mechWreck'||fake.type==='surveyDrone'||fake.type==='fieldCamp'||fake.type==='supplyPod'||fake.type==='obsPillar'))fake.looted=false;
     fake.sway=1.3;fake.hitFlash=0;
     drawPropShape(g2,fake,80,132,0.6,false);
     propCache[key]=c;
@@ -1340,6 +1473,22 @@ function drawPropCached(g,p,sx,sy,t){
     const bl=0.5+0.5*Math.sin(t*4);
     g.fillStyle=`rgba(255,93,110,${0.5+0.5*bl})`;
     g.beginPath();g.arc(sx,sy-34,3,0,6.29);g.fill();
+  }else if(p.type==='surveyDrone'){
+    if(!p.looted){const bl=0.5+0.5*Math.sin(t*3+p.sway);
+      g.fillStyle=`rgba(95,242,255,${0.4+0.5*bl})`;
+      g.beginPath();g.arc(sx+8,sy-8,2.5+bl*1.5,0,6.29);g.fill();}
+  }else if(p.type==='supplyPod'){
+    if(!p.looted){const bl=0.5+0.5*Math.sin(t*4+p.sway);
+      g.fillStyle=`rgba(93,255,160,${0.3+0.4*bl})`;
+      g.beginPath();g.arc(sx,sy-24,4+bl*3,0,6.29);g.fill();}
+  }else if(p.type==='obsPillar'){
+    const pl=0.5+0.5*Math.sin(t*2.6+p.sway);
+    g.fillStyle=`rgba(192,123,255,${0.25+0.35*pl})`;
+    g.beginPath();g.arc(sx,sy-54,5+2*pl,0,6.29);g.fill();
+  }else if(p.type==='fieldCamp'){
+    if(!p.looted){const fl=0.5+0.5*Math.sin(t*9+p.sway);
+      g.fillStyle=`rgba(255,150,60,${0.25+0.3*fl})`;
+      g.beginPath();g.arc(sx+14,sy-2,5,0,6.29);g.fill();}
   }
 }
 
@@ -1814,6 +1963,69 @@ function drawPropShape(g,p,sx,sy,t,isNight){
       if(!p.looted){g.fillStyle='#5dffa0';g.shadowColor='#5dffa0';g.shadowBlur=8;
         g.fillRect(-2,-26,4,6);g.shadowBlur=0;}
       break;}
+    case 'surveyDrone':{
+      ell(g,0,0,20,8,'rgba(0,0,0,.4)');
+      g.fillStyle='#3a4552';poly(g,[[-14,0],[-8,-8],[8,-8],[14,0]]);
+      g.fillStyle='#5a6b80';poly(g,[[-6,-8],[-4,-16],[4,-16],[6,-8]]);
+      g.strokeStyle='#5a6b80';g.lineWidth=2;
+      for(const [rx,ry] of [[-14,-4],[14,-4],[-6,-18],[6,-18]]){
+        g.beginPath();g.moveTo(0,-10);g.lineTo(rx,ry);g.stroke();
+        g.fillStyle='rgba(140,170,200,.85)';
+        g.save();g.translate(rx,ry);g.rotate(0.5);g.fillRect(-5,-1,10,2);g.restore();}
+      g.fillStyle='#0b1628';g.fillRect(-4,-14,8,4);
+      const bl=0.5+0.5*Math.sin(t*3+p.sway);
+      g.fillStyle=`rgba(95,242,255,${0.4+0.6*bl})`;g.shadowColor='#5ff2ff';g.shadowBlur=8*bl;
+      g.beginPath();g.arc(0,-12,2+bl,0,6.29);g.fill();g.shadowBlur=0;
+      if(!p.looted){g.fillStyle='#5dffa0';g.shadowColor='#5dffa0';g.shadowBlur=8;
+        g.beginPath();g.arc(8,-6,2.2,0,6.29);g.fill();g.shadowBlur=0;}
+      else{g.fillStyle='#4a5566';g.font='9px sans-serif';g.textAlign='center';g.fillText('✕',8,-4);}
+      g.fillStyle='rgba(200,220,235,.5)';g.font='7px sans-serif';g.textAlign='center';g.fillText('SD-9',0,-2);
+      break;}
+    case 'fieldCamp':{
+      ell(g,0,0,26,10,'rgba(0,0,0,.35)');
+      g.fillStyle='#5c4a33';poly(g,[[-18,0],[-8,-20],[2,0]]);
+      g.fillStyle='#7a623d';poly(g,[[-8,-20],[-2,-20],[-6,-8]]);
+      g.strokeStyle='#3a2f1f';g.lineWidth=1.5;
+      g.beginPath();g.moveTo(-8,-20);g.lineTo(-8,-24);g.stroke();
+      g.fillStyle='#ff5d6e';g.beginPath();g.arc(-8,-25,1.8,0,6.29);g.fill();
+      g.fillStyle='#4a5a6b';rbox(g,6,-12,16,12,2);
+      g.fillStyle='#6b7d92';rbox(g,6,-16,16,5,2);
+      g.fillStyle='#ffb347';g.fillRect(6,-13,16,2);
+      g.fillStyle='#2c2620';g.fillRect(10,-2,3,6);g.fillRect(15,-2,3,6);
+      if(!p.looted){const fl=0.6+0.4*Math.sin(t*9+p.sway);
+        g.fillStyle=`rgba(255,150,60,${0.5*fl})`;
+        g.beginPath();g.ellipse(14,2,5,3,0,0,6.29);g.fill();
+        g.fillStyle='#ffcf5d';g.beginPath();g.arc(14,0,2,0,6.29);g.fill();}
+      break;}
+    case 'supplyPod':{
+      ell(g,0,0,20,8,'rgba(0,0,0,.4)');
+      g.fillStyle='#2e4a5c';rbox(g,-16,-20,32,20,5);
+      g.fillStyle='#3f6a84';rbox(g,-16,-28,32,10,4);
+      g.fillStyle='#5dffa0';g.fillRect(-16,-24,32,3);
+      g.fillStyle='#0b1628';g.font='bold 7px sans-serif';g.textAlign='center';g.fillText('SUPPLY',0,-10);
+      g.fillStyle='#0b1628';g.font='6px sans-serif';g.fillText('KEPLER CACHE',0,-4);
+      if(!p.looted){g.strokeStyle='#5dffa0';g.lineWidth=2;g.shadowColor='#5dffa0';g.shadowBlur=8;
+        g.strokeRect(-16,-28,32,28);g.shadowBlur=0;
+        const bl=0.5+0.5*Math.sin(t*4+p.sway);
+        g.fillStyle=`rgba(93,255,160,${0.5+0.5*bl})`;g.fillRect(-2,-22,4,6);}
+      else{g.fillStyle='#42506a';g.font='9px sans-serif';g.fillText('EMPTY',0,-8);}
+      break;}
+    case 'obsPillar':{
+      ell(g,0,0,20,8,'rgba(0,0,0,.4)');
+      const grd=g.createLinearGradient(-10,0,10,0);
+      grd.addColorStop(0,'#1a2030');grd.addColorStop(.5,'#2e3a58');grd.addColorStop(1,'#10141f');
+      g.fillStyle=grd;poly(g,[[-10,0],[-8,-52],[8,-52],[10,0]]);
+      g.fillStyle='#c07bff';g.shadowColor='#c07bff';g.shadowBlur=10;
+      g.beginPath();g.arc(0,-52,6,0,6.29);g.fill();g.shadowBlur=0;
+      g.fillStyle='#0b1020';g.beginPath();g.arc(0,-52,3.2,0,6.29);g.fill();
+      g.fillStyle=`rgba(192,123,255,${0.6+0.4*Math.sin(t*3+p.sway)})`;
+      g.beginPath();g.arc(0,-52,1.6,0,6.29);g.fill();
+      g.fillStyle='rgba(95,242,255,.85)';
+      rune(g,0,-38,t);rune(g,0,-26,t+1);rune(g,0,-14,t+2);
+      g.strokeStyle='rgba(192,123,255,.3)';g.lineWidth=1;g.strokeRect(-10,-52,20,52);
+      if(!p.looted){g.fillStyle='#5dffa0';g.shadowColor='#5dffa0';g.shadowBlur=6;
+        g.fillRect(-2,-8,4,5);g.shadowBlur=0;}
+      break;}
     default: ell(g,0,0,14,6,'rgba(0,0,0,.3)');
   }
   // harvestable shimmer
@@ -1839,11 +2051,20 @@ function drawBuildingShape(g,b,sx,sy,t){
   g.save();g.translate(sx,sy);
   const k=b.kind;
   ell(g,0,0,26,10,'rgba(0,0,0,.35)');
-  if(k==='floor'){
-    g.fillStyle='rgba(70,90,110,.9)';
-    g.strokeStyle='rgba(95,242,255,.35)';g.lineWidth=1.5;
-    g.beginPath();g.moveTo(-32,0);g.lineTo(0,-16);g.lineTo(32,0);g.lineTo(0,16);g.closePath();g.fill();g.stroke();
-    g.strokeStyle='rgba(255,255,255,.12)';g.beginPath();g.moveTo(-16,-8);g.lineTo(16,8);g.moveTo(16,-8);g.lineTo(-16,8);g.stroke();
+  if(k==='floor'||k==='path'){
+    if(k==='floor'){
+      g.fillStyle='rgba(70,90,110,.9)';
+      g.strokeStyle='rgba(95,242,255,.35)';g.lineWidth=1.5;
+      g.beginPath();g.moveTo(-32,0);g.lineTo(0,-16);g.lineTo(32,0);g.lineTo(0,16);g.closePath();g.fill();g.stroke();
+      g.strokeStyle='rgba(255,255,255,.12)';g.beginPath();g.moveTo(-16,-8);g.lineTo(16,8);g.moveTo(16,-8);g.lineTo(-16,8);g.stroke();
+    }else{
+      g.fillStyle='rgba(112,96,64,.92)';
+      g.strokeStyle='rgba(255,211,123,.5)';g.lineWidth=1.5;
+      g.beginPath();g.moveTo(-32,0);g.lineTo(0,-16);g.lineTo(32,0);g.lineTo(0,16);g.closePath();g.fill();g.stroke();
+      g.fillStyle='rgba(60,44,26,.9)';
+      for(let i=-1;i<=1;i++){g.beginPath();g.ellipse(i*14,0,5,2.4,0,0,6.29);g.fill();}
+      g.strokeStyle='rgba(255,255,255,.14)';g.lineWidth=1;g.beginPath();g.moveTo(-32,0);g.lineTo(32,0);g.stroke();
+    }
   }else if(k==='arc_pylon'){
     g.fillStyle='#2c2c3e';g.fillRect(-3,-52,6,52);
     g.fillStyle='#3d3d5c';g.beginPath();g.ellipse(0,0,10,5,0,0,6.29);g.fill();
@@ -1866,13 +2087,26 @@ function drawBuildingShape(g,b,sx,sy,t){
     g.beginPath();g.arc(0,-6,20,Math.PI,0);g.stroke();
     g.fillStyle='rgba(180,240,255,.10)';g.beginPath();g.arc(0,-6,20,Math.PI,0);g.fill();
     if(b.hp<b.maxHp)hpBar(g,0,-34,b.hp/b.maxHp);
-  }else if(k==='resinwall'||k==='wall'||k==='door'){
+  }else if(k==='resinwall'||k==='wall'||k==='door'||k==='windowwall'||k==='gate'){
     const rot=b.rot%2===1;
-    if(k==='resinwall'){g.fillStyle='#5c7a4e';}else{g.fillStyle='#5a6b7a';}
+    if(k==='resinwall'){g.fillStyle='#5c7a4e';}else if(k==='windowwall'){g.fillStyle='#4a5d74';}else if(k==='gate'){g.fillStyle='#6b5a3a';}else{g.fillStyle='#5a6b7a';}
     if(!rot){poly(g,[[-32,0],[-32,-34],[32,-34],[32,0]]);}else{poly(g,[[-8,4],[-8,-40],[8,-40],[8,4]]);}
     g.fillStyle='#3c4754';
     if(!rot){poly(g,[[-32,-34],[32,-34],[32,-28],[-32,-28]]);} 
     g.fillStyle='rgba(95,242,255,.25)';g.fillRect(-30,-32,60,3);
+    if(k==='windowwall'){
+      g.fillStyle='rgba(180,240,255,.85)';g.fillRect(-18,-28,36,14);
+      g.fillStyle='rgba(255,255,255,.7)';g.fillRect(-18,-28,36,3);
+      g.strokeStyle='#dffcff';g.lineWidth=1.5;g.strokeRect(-18,-28,36,14);
+      g.strokeStyle='#3c4754';g.beginPath();g.moveTo(0,-28);g.lineTo(0,-14);g.stroke();
+    }
+    if(k==='gate'){
+      g.fillStyle='#2c2620';
+      for(let i=-3;i<=3;i++){g.fillRect(i*9-2,-32,4,4);}
+      g.fillStyle=b.open?'#0a2a12':'#4a3a1a';const w=b.open?12:26;g.fillRect(-w/2,-28,w,26);
+      g.strokeStyle='#ffd27b';g.lineWidth=2;g.strokeRect(-w/2,-28,w,26);
+      g.fillStyle='rgba(255,210,123,.25)';g.fillRect(-30,-34,60,2);
+    }
     if(k==='door'){g.fillStyle=b.open?'#0a2a12':'#12395c';const w=b.open?10:22;g.fillRect(-w/2,-28,w,26);
       g.strokeStyle='#5ff2ff';g.strokeRect(-w/2,-28,w,26);}
     if(b.hp<b.maxHp){hpBar(g,0,-44,(b.hp/b.maxHp));}
@@ -1898,11 +2132,49 @@ function drawBuildingShape(g,b,sx,sy,t){
     g.fillStyle=`rgba(255,${120+((fl*80)|0)},40,.95)`;g.shadowColor='#ff7b2d';g.shadowBlur=12;
     g.beginPath();g.ellipse(0,-8,6,5*fl+3,0,0,6.29);g.fill();g.shadowBlur=0;
     g.fillStyle='#55565e';g.fillRect(-14,-34,28,5);
-  }else if(k==='storage'){
-    g.fillStyle='#33405a';rbox(g,-18,-22,36,22,4);
-    g.fillStyle='#42547a';rbox(g,-18,-30,36,10,4);
-    g.fillStyle='#5ff2ff';g.font='12px sans-serif';g.textAlign='center';g.fillText('▣',0,-8);
-    if(b.openPulse>0){g.strokeStyle=`rgba(93,255,160,${b.openPulse})`;g.strokeRect(-19,-31,38,32);}
+  }else if(k==='storage'||k==='locker'){
+    if(k==='storage'){
+      g.fillStyle='#33405a';rbox(g,-18,-22,36,22,4);
+      g.fillStyle='#42547a';rbox(g,-18,-30,36,10,4);
+      g.fillStyle='#5ff2ff';g.font='12px sans-serif';g.textAlign='center';g.fillText('▣',0,-8);
+    }else{
+      g.fillStyle='#3a2c4a';rbox(g,-20,-30,40,30,4);
+      g.fillStyle='#52406b';rbox(g,-20,-38,40,10,4);
+      g.fillStyle='#c07bff';g.font='12px sans-serif';g.textAlign='center';g.fillText('▣',0,-10);
+      g.fillStyle='rgba(192,123,255,.3)';g.fillRect(-20,-30,40,3);
+    }
+    if(b.openPulse>0){g.strokeStyle=`rgba(93,255,160,${b.openPulse})`;g.lineWidth=2;g.strokeRect(-21,-39,42,40);}
+  }else if(k==='bed'){
+    g.fillStyle='#3a3448';rbox(g,-20,-10,40,10,3);
+    g.fillStyle='#4a425c';rbox(g,-20,-22,40,14,4);
+    g.fillStyle='#7a6a9e';rbox(g,-20,-26,12,8,3);
+    g.fillStyle='#8fd6a0';rbox(g,-4,-20,22,8,2);
+    g.fillStyle='#2c2836';g.fillRect(-20,-2,4,6);g.fillRect(16,-2,4,6);
+    if(b.hp<b.maxHp)hpBar(g,0,-36,b.hp/b.maxHp);
+  }else if(k==='planter'){
+    g.fillStyle='#3a3a42';rbox(g,-14,-8,28,8,3);
+    g.fillStyle='#4a4a55';rbox(g,-16,-10,32,4,2);
+    g.strokeStyle='#5dffa0';g.lineWidth=2;
+    for(let i=0;i<3;i++){const fx=-8+i*8;g.beginPath();g.moveTo(fx,-10);g.lineTo(fx,-20-((i*5)%6));g.stroke();
+      g.fillStyle=i===1?'#ff9a3d':'#7dd88a';g.beginPath();g.arc(fx,-21-((i*5)%6),2.6,0,6.29);g.fill();}
+    if(b.hp<b.maxHp)hpBar(g,0,-30,b.hp/b.maxHp);
+  }else if(k==='banner'){
+    g.fillStyle='#3a3f4a';g.fillRect(-2,-46,4,46);
+    g.fillStyle='#3d4a5c';g.beginPath();g.ellipse(0,0,8,4,0,0,6.29);g.fill();
+    const wv=Math.sin(t*2)*2;
+    g.fillStyle='#7a3a4e';poly(g,[[-2,-46],[22,-42+wv],[22,-22+wv],[-2,-24]]);
+    g.fillStyle='#c07bff';poly(g,[[-2,-46],[10,-44+wv*0.5],[10,-26+wv*0.5],[-2,-24]]);
+    g.fillStyle='#ffd27b';g.font='bold 10px sans-serif';g.textAlign='center';g.fillText('◈',9,-34+wv*0.5);
+    if(b.hp<b.maxHp)hpBar(g,0,-52,b.hp/b.maxHp);
+  }else if(k==='repair'){
+    g.fillStyle='#4a3f35';rbox(g,-20,-14,40,14,3);
+    g.fillStyle='#6b5a45';rbox(g,-20,-20,40,7,3);
+    g.fillStyle='#232c3e';rbox(g,-8,-34,16,15,3);
+    g.fillStyle='#ffb347';g.shadowColor='#ffb347';g.shadowBlur=8;
+    g.font='bold 11px sans-serif';g.textAlign='center';g.fillText('🔧',0,-22);g.shadowBlur=0;
+    g.fillStyle='#5ff2ff';g.fillRect(-14,-18,8,2);g.fillStyle='#5dffa0';g.fillRect(4,-18,8,2);
+    if(b.craftPulse>0){g.strokeStyle=`rgba(255,211,123,${b.craftPulse})`;g.lineWidth=2;g.strokeRect(-22,-36,44,42);}
+    if(b.hp<b.maxHp)hpBar(g,0,-44,b.hp/b.maxHp);
   }else if(k==='farm'){
     g.fillStyle='#2c3a2e';g.beginPath();g.moveTo(-24,0);g.lineTo(0,-12);g.lineTo(24,0);g.lineTo(0,12);g.closePath();g.fill();
     g.strokeStyle='#5dffa0';g.lineWidth=1.5;g.stroke();
@@ -2484,7 +2756,7 @@ function drawCreature(g,sx,sy,c,t){
 }
 
 
-// ---- src/main.js ----
+// ===== src/main.js =====
 // Fractured Horizons — main game engine (isometric survival sandbox)
 
 const $=id=>document.getElementById(id);
@@ -2561,7 +2833,309 @@ const G={
   buildings:[], bId:1, sel:0, invSel:-1, buildGhost:null, buildRot:0,
   interactTarget:null, flags:{}, stats:{kills:0,harvested:0,fiberGathered:0},
   defense:null, behemoth:null, spawnT:2, saveT:20, tipT:0, shake:0,
+  // Phase-1 expedition tools (saved per world, backwards-compatible)
+  markers:[], markerSeq:1, activeMarkerId:null, showCompass:true,
+  journal:null, scan:null, scanCD:0,
+  // Phase-2 outpost QoL (saved per world, backwards-compatible)
+  useNearby:false, repeatBuild:true, dismantleRef:null,
+  // Phase-3 alien weather + hazards (saved per world, backwards-compatible)
+  weather:null, weatherReduced:false, envWard:null, nearHazards:[], strikes:[],
+  wxCache:null, flashT:0, envTick:0, hazTick:0, crystalT:0, strikeT:0,
 };
+function newJournal(){ return {landmarks:{}, first:{}}; }
+function ensureJournal(){ if(!G.journal) G.journal=newJournal(); if(!G.journal.landmarks)G.journal.landmarks={}; if(!G.journal.first)G.journal.first={}; if(!Array.isArray(G.markers))G.markers=[]; if(G.showCompass===undefined)G.showCompass=true; if(G.useNearby===undefined)G.useNearby=false; if(G.repeatBuild===undefined)G.repeatBuild=true; return G.journal; }
+// ---------------- PHASE-3 WEATHER + HAZARDS (seeded, lightweight, optional) ----------------
+const WEATHERS = {
+  clear: { icon: '☀', name: 'Clear', desc: 'Calm alien sky. No exposure.' },
+  rain: { icon: '🌧', name: 'Rain', desc: 'Ordinary rain. Harmless - plots ripen 2x faster.' },
+  storm: { icon: '⛈', name: 'Ion storm', desc: 'Electrical storm. Ringed strikes land near you - keep moving.' },
+  ash: { icon: '🌋', name: 'Ashfall', desc: 'Volcanic grit. Light HP chip outdoors (2 per 6s).' },
+  spore: { icon: '🌫', name: 'Spore fog', desc: 'Luminous spores. Light HP chip outdoors (1.5 per 6s).' }
+};
+function ensureWeather() {
+  if (!G.weather) G.weather = { kind: 'clear', t: 0, dur: 0, nextIn: 110, seq: 0 };
+  if (G.weatherReduced === undefined) G.weatherReduced = false;
+  if (!G.envWard) G.envWard = { ash: 0, spore: 0, storm: 0 };
+  if (!Array.isArray(G.nearHazards)) G.nearHazards = [];
+  if (!Array.isArray(G.strikes)) G.strikes = [];
+  return G.weather;
+}
+function wxRng(seq) { return mulberry(((world.seed || 1) ^ ((seq * 2654435761) | 0)) >>> 0); }
+function inSafeBasin(x, y) { return Math.hypot(x - world.crash.x, y - world.crash.y) < 28; }
+function envResist(cat) {
+  var m = 1;
+  if (cat === 'storm') {
+    if (G.player && G.player.equip.mod === 'mod_stormward') m *= 0.25;
+    if (G.envWard && G.envWard.storm > 0) m *= 0.5;
+  } else {
+    if (G.player && G.player.equip.mod === 'mod_ashveil') m *= 0.25;
+    if (G.envWard && (G.envWard.ash > 0 || G.envWard.spore > 0)) m *= 0.5;
+  }
+  return m;
+}
+function buildWxCache(kind, seq) {
+  var r = mulberry((strSeed(G.seed + '|' + kind + '|' + seq)) >>> 0);
+  var drops = [];
+  var N = (kind === 'rain' || kind === 'storm') ? 90 : kind === 'ash' ? 60 : kind === 'spore' ? 50 : 0;
+  for (var i = 0; i < N; i++) drops.push({ x: r(), y: r(), spd: 0.5 + r() * 0.9, ph: r() * 6.28 });
+  G.wxCache = { kind: kind, seq: seq, drops: drops };
+}
+function pickWeatherKind(biome, r) {
+  var w = { rain: 30, storm: 12, ash: 10, spore: 12 };
+  if (biome === 'volcanic') w = { rain: 5, storm: 15, ash: 50, spore: 5 };
+  else if (biome === 'rock') w = { rain: 20, storm: 20, ash: 25, spore: 8 };
+  else if (biome === 'crystal') w = { rain: 10, storm: 35, ash: 8, spore: 20 };
+  else if (biome === 'ruin') w = { rain: 15, storm: 30, ash: 15, spore: 10 };
+  else if (biome === 'forest') w = { rain: 30, storm: 10, ash: 3, spore: 35 };
+  else if (biome === 'meadow') w = { rain: 30, storm: 12, ash: 5, spore: 18 };
+  else if (biome === 'shore') w = { rain: 35, storm: 22, ash: 3, spore: 8 };
+  else if (biome === 'crash') w = { rain: 40, storm: 8, ash: 2, spore: 15 };
+  var tot = w.rain + w.storm + w.ash + w.spore;
+  var x = r() * tot;
+  if ((x -= w.rain) < 0) return 'rain';
+  if ((x -= w.storm) < 0) return 'storm';
+  if ((x -= w.ash) < 0) return 'ash';
+  return 'spore';
+}
+function wxDur(kind, r) {
+  if (kind === 'rain') return 60 + r() * 50;
+  if (kind === 'storm') return 45 + r() * 35;
+  if (kind === 'ash') return 60 + r() * 40;
+  return 60 + r() * 40;
+}
+function startWeather(kind, dur) {
+  ensureWeather();
+  var w = G.weather;
+  w.kind = kind; w.dur = dur; w.t = dur;
+  buildWxCache(kind, w.seq);
+  var W = WEATHERS[kind] || WEATHERS.clear;
+  if (kind !== 'clear') toast(W.icon + ' <b>' + W.name + '</b> - ' + W.desc, '', 3400);
+  if ($('codexPanel').classList.contains('open')) refreshCodex();
+}
+function endWeather() {
+  ensureWeather();
+  var w = G.weather;
+  w.kind = 'clear'; w.t = 0; w.dur = 0; w.seq = (w.seq || 0) + 1;
+  var r = wxRng(w.seq);
+  w.nextIn = 100 + r() * 120;
+  G.strikes.length = 0; G.flashT = 0; G.strikeT = 2;
+  if ($('codexPanel').classList.contains('open')) refreshCodex();
+}
+function updateWeather(dt) {
+  ensureWeather();
+  var w = G.weather, p = G.player;
+  if (!p) return;
+  if (G.envWard) { for (var k of ['ash', 'spore', 'storm']) if (G.envWard[k] > 0) G.envWard[k] = Math.max(0, G.envWard[k] - dt); }
+  if (w.kind === 'clear' || !w.kind) {
+    w.seq = w.seq || 0;
+    w.nextIn -= dt;
+    if (w.nextIn <= 0) {
+      var r = wxRng(w.seq);
+      var kind;
+      if (w.seq === 0) kind = 'rain';
+      else kind = pickWeatherKind(tileBiome(p.x, p.y), r);
+      startWeather(kind, wxDur(kind, r));
+    }
+    return;
+  }
+  w.t -= dt;
+  if (w.t <= 0) { endWeather(); return; }
+  var safe = inSafeBasin(p.x, p.y);
+  if (!safe && !G.over && (w.kind === 'ash' || w.kind === 'spore')) {
+    G.envTick -= dt;
+    if (G.envTick <= 0) {
+      G.envTick = 6;
+      var cat = w.kind;
+      var mult = envResist(cat);
+      var dmg = (cat === 'ash' ? 2 : 1.5) * mult;
+      if (dmg >= 0.25) {
+        p.hp -= dmg;
+        floater(p.x, p.y - 1.5, (cat === 'ash' ? 'ash in throat -' : 'spores thick -') + Math.round(dmg * 10) / 10, '#ffc357');
+        if (Math.random() < 0.5) burst(p.x, p.y - 0.5, 3, cat === 'ash' ? '#8a7a66' : '#9fe8a8', 1.5, 0.4, 2);
+        if (p.hp <= 0) die();
+      }
+    }
+  }
+  if (w.kind === 'storm' && !G.over) {
+    G.strikeT -= dt;
+    if (G.strikeT <= 0) {
+      G.strikeT = 6 + Math.random() * 3;
+      var a = Math.random() * 6.28, d = 4 + Math.random() * 8;
+      var sx = clamp(p.x + Math.cos(a) * d, 2, world.size - 2), sy = clamp(p.y + Math.sin(a) * d, 2, world.size - 2);
+      if (world.walkAt(sx | 0, sy | 0)) G.strikes.push({ x: sx, y: sy, t: 1.3, dur: 1.3 });
+    }
+  }
+  if (G.flashT > 0) G.flashT -= dt;
+}
+function hazardAtTile(tx, ty) {
+  if (!world.inB(tx, ty)) return null;
+  if (Math.hypot(tx - world.crash.x, ty - world.crash.y) < 28) return null;
+  var t = world.tileAt(tx, ty);
+  if (t === 0 || t === 1 || t === 255) return null;
+  if (t === 6) {
+    if (hash2(tx, ty, (world.seed ^ 0x51ab) | 0) < 0.02) return 'heat';
+    if (hash2(tx, ty, (world.seed ^ 0x9e21) | 0) < 0.006) return 'heat';
+  } else if (t === 5) {
+    if (hash2(tx, ty, (world.seed ^ 0x51ab) | 0) < 0.005) return 'heat';
+  } else if (t === 4 || t === 3) {
+    if (hash2(tx, ty, (world.seed ^ 0x33c1) | 0) < 0.012) return 'spore';
+  } else if (t === 7 || t === 8) {
+    if (hash2(tx, ty, (world.seed ^ 0x77aa) | 0) < 0.02) return 'crystal';
+  }
+  return null;
+}
+function isStormSheltered(x, y) {
+  for (var i = 0; i < G.buildings.length; i++) {
+    var b = G.buildings[i];
+    if (b.kind === 'floor' || b.kind === 'path' || b.kind === 'planter' || b.kind === 'banner') continue;
+    var dx = b.x - x, dy = b.y - y;
+    if (dx * dx + dy * dy < 9) return true;
+  }
+  return false;
+}
+function updateHazards(dt) {
+  var p = G.player;
+  if (!p) return;
+  G.hazTick -= dt;
+  if (G.hazTick <= 0) {
+    G.hazTick = 0.3;
+    var list = [];
+    var px = Math.floor(p.x), py = Math.floor(p.y);
+    for (var ty = py - 14; ty <= py + 14; ty++) {
+      for (var tx = px - 14; tx <= px + 14; tx++) {
+        var h = hazardAtTile(tx, ty);
+        if (h) list.push({ x: tx + 0.5, y: ty + 0.5, type: h });
+      }
+    }
+    G.nearHazards = list.slice(0, 24);
+  }
+  if (G.over) return;
+  if (inSafeBasin(p.x, p.y)) return;
+  var insideHeat = false, insideSpore = false, insideCrystal = false;
+  for (var i = 0; i < G.nearHazards.length; i++) {
+    var hz = G.nearHazards[i];
+    var d2 = (hz.x - p.x) * (hz.x - p.x) + (hz.y - p.y) * (hz.y - p.y);
+    if (d2 < 2.2 * 2.2) {
+      if (hz.type === 'heat') insideHeat = true;
+      else if (hz.type === 'spore') insideSpore = true;
+      else if (hz.type === 'crystal') insideCrystal = true;
+    }
+  }
+  if (insideHeat) {
+    var m = envResist('ash');
+    p.hp -= 2.0 * m * dt;
+    if (Math.random() < dt * 0.8) floater(p.x, p.y - 1.5, 'searing vent', '#ff9a5d');
+    if (p.hp <= 0) { die(); return; }
+  }
+  if (insideSpore) {
+    var m2 = envResist('spore');
+    p.hp -= 1.0 * m2 * dt;
+    if (Math.random() < dt * 0.6) floater(p.x, p.y - 1.5, 'spore pocket', '#9fe8a8');
+    if (p.hp <= 0) { die(); return; }
+  }
+  if (insideCrystal) {
+    G.crystalT += dt;
+    if (G.crystalT > 4) {
+      G.crystalT = 0;
+      var mult = envResist('storm');
+      if (isStormSheltered(p.x, p.y)) mult *= 0.4;
+      var dmg = 8 * mult;
+      if (dmg >= 1) {
+        hurtPlayer(dmg, p.x, p.y);
+        floater(p.x, p.y - 1.8, 'crystal discharge', '#c07bff');
+      } else if (Math.random() < 0.5) floater(p.x, p.y - 1.8, 'grounded', '#5dffa0');
+    }
+  } else G.crystalT = Math.max(0, G.crystalT - dt * 2);
+  // storm strike telegraphs + impacts
+  for (var s = G.strikes.length - 1; s >= 0; s--) {
+    var st = G.strikes[s];
+    st.t -= dt;
+    if (st.t <= 0) {
+      G.strikes.splice(s, 1);
+      var dd = Math.hypot(st.x - p.x, st.y - p.y);
+      burst(st.x, st.y - 0.5, 18, '#9fd8ff', 4, 0.5, 3);
+      if (!G.weatherReduced) G.flashT = 0.18;
+      try { noiseBurst(0.35, 0.25, 300); } catch (e) {}
+      if (dd < 1.8 && !G.over && !inSafeBasin(p.x, p.y)) {
+        var mm = envResist('storm');
+        if (isStormSheltered(p.x, p.y)) mm *= 0.4;
+        hurtPlayer(14 * mm, st.x, st.y);
+      }
+    }
+  }
+}
+
+// ---------------- PHASE-2 OUTPOST HELPERS (all reuse existing systems) ----------------
+function isStorageKind(kind){ return kind==='storage'||kind==='locker'; }
+function storageSlots(b){ if(!b) return 20; if(b.kind==='locker') return 40; if(b.kind==='storage') return 20; return (BUILDINGS[b.kind]?.slots)||20; }
+function ensureStorageInv(b){ const n=storageSlots(b); if(!Array.isArray(b.inv)) b.inv=Array(n).fill(null); while(b.inv.length<n) b.inv.push(null); if(b.inv.length>n) b.inv.length=n; return b.inv; }
+function isWallKind(kind){ return kind==='wall'||kind==='resinwall'||kind==='windowwall'||kind==='gate'||kind==='door'; }
+function isWideWallKind(kind){ return kind==='wall'||kind==='resinwall'||kind==='windowwall'||kind==='gate'; }
+function isRepeatKind(kind){ return kind==='wall'||kind==='resinwall'||kind==='windowwall'||kind==='gate'||kind==='door'||kind==='floor'||kind==='path'; }
+function nearRepairStation(x,y,r=8){
+  for(const b of G.buildings) if(b.kind==='repair'&&((b.x-x)**2+(b.y-y)**2)<r*r) return true;
+  return false;
+}
+function repairCost(b){
+  const B=BUILDINGS[b.kind]; if(!B||!B.cost) return null;
+  if(b.hp>=b.maxHp) return null;
+  const frac=1-(b.hp/b.maxHp);
+  if(frac<=0.001) return null;
+  let disc=nearRepairStation(b.x,b.y,8)?0.75:1;
+  const needs={};
+  for(const [id,n] of Object.entries(B.cost)){
+    let need=Math.ceil(n*frac*disc);
+    if(n>0&&need<=0) need=1;
+    if(need>0) needs[id]=need;
+  }
+  return {needs,frac,discounted:disc<1};
+}
+function repairCostLabel(b){
+  const rc=repairCost(b); if(!rc) return '';
+  return Object.entries(rc.needs).map(([id,n])=>`${ITEMS[id]?.icon||'·'}${n} ${ITEMS[id]?.name||id}`).join(' + ')+(rc.discounted?' (rig discount)':'');
+}
+function nearbyTotals(){
+  const totals={};
+  if(!G.player) return totals;
+  for(const b of nearestStorages(G.player.x,G.player.y,7)){
+    ensureStorageInv(b);
+    for(const s of b.inv) if(s) totals[s.id]=(totals[s.id]||0)+s.n;
+  }
+  return totals;
+}
+function countTotal(id){
+  let c=count(G.player,id);
+  if(G.useNearby){
+    for(const b of nearestStorages(G.player.x,G.player.y,7)){
+      ensureStorageInv(b);
+      for(const s of b.inv) if(s&&s.id===id) c+=s.n;
+    }
+  }
+  return c;
+}
+// Atomic take across pack + nearby crates (when enabled). Returns true only if
+// every ingredient was fully deducted; on failure nothing is touched.
+function takeCostAtomic(cost){
+  const entries=Object.entries(cost||{});
+  if(!entries.length) return true;
+  for(const [id,n] of entries){ if(countTotal(id)<n) return false; }
+  for(const [id,n] of entries){
+    let left=n;
+    // pack first (preserves crate order)
+    const p=G.player;
+    for(let i=0;i<p.inv.length&&left>0;i++){const s=p.inv[i];if(s&&s.id===id){const t=Math.min(left,s.n);s.n-=t;left-=t;if(!s.n)p.inv[i]=null;}}
+    // then nearby crates in place order
+    if(left>0&&G.useNearby){
+      for(const b of nearestStorages(p.x,p.y,7)){
+        ensureStorageInv(b);
+        for(let i=0;i<b.inv.length&&left>0;i++){const s=b.inv[i];if(s&&s.id===id){const t=Math.min(left,s.n);s.n-=t;left-=t;if(!s.n)b.inv[i]=null;}}
+        if(left<=0) break;
+      }
+    }
+    if(left>0) return false; // checked above — should never happen
+  }
+  return true;
+}
 function newPlayer(x,y){
   return {x,y,vx:0,vy:0,face:1,hp:100,maxHp:100,food:100,energy:100,
     walkPh:0,moving:false,dashT:0,dashCD:0,swingT:0,swingCD:0,fireCD:0,hurtT:0,deadT:0,
@@ -2669,17 +3243,35 @@ function applyWorldSave(s){
   G.buildings=Array.isArray(s.buildings)?s.buildings:[];
   if(dx) for(const b of G.buildings){ b.x+=dx; b.y+=dx; }
   G.bId=s.bId||100;
-  for(const b of G.buildings){ b.craftPulse=0; b.openPulse=0; b.cd=0; if(b.kind==='storage'&&!Array.isArray(b.inv)) b.inv=Array(20).fill(null); }
+  for(const b of G.buildings){ b.craftPulse=0; b.openPulse=0; b.cd=0; if(isStorageKind(b.kind)){ ensureStorageInv(b); } if(typeof b.name!=='string') b.name=b.name||''; }
   G.time=(s.time??8); G.day=(s.day??1); G.playT=(s.playT||0);
   G.flags=s.flags||{}; G.stats=Object.assign({kills:0,harvested:0,fiberGathered:0},s.stats||{});
-  G.creatures=[];G.projs=[];G.parts=[];G.floats=[];G.pickups=[];G.defense=null;G.behemoth=null;
+  G.creatures=[];G.projs=[];G.parts=[];G.floats=[];G.pickups=[];G.defense=null;G.behemoth=null;G.dismantleRef=null;
   G.cam.x=G.player.x;G.cam.y=G.player.y;
   world.buildSolidGrid();
+  // Phase-1 per-world expedition state (missing on old saves -> fresh defaults)
+  world.applyExplored(s.explored||null);
+  if(!s.explored||!s.explored.length) world.revealAround(G.player.x,G.player.y,40);
+  if(dx&&s.markers){ for(const m of s.markers){ m.x+=dx; m.y+=dx; } }
+  G.markers=Array.isArray(s.markers)?s.markers:[];
+  G.markerSeq=s.markerSeq||(G.markers.length+1);
+  G.activeMarkerId=s.activeMarkerId??(G.markers[0]?.id??null);
+  G.showCompass=s.showCompass!==false;
+  G.journal=s.journal&&typeof s.journal==='object'?{landmarks:s.journal.landmarks||{},first:s.journal.first||{}}:newJournal();
+  G.scan=null; G.scanCD=0;
+  G.useNearby=s.useNearby===true; G.repeatBuild=s.repeatBuild!==false;
+  G.weather=(s.weather&&s.weather.kind)?{kind:s.weather.kind,t:+s.weather.t||0,dur:+s.weather.dur||0,nextIn:+s.weather.nextIn||120,seq:+s.weather.seq||0}:{kind:'clear',t:0,dur:0,nextIn:110,seq:0};
+  G.weatherReduced=s.weatherReduced===true;G.envWard=(s.envWard&&typeof s.envWard==='object')?{ash:+s.envWard.ash||0,spore:+s.envWard.spore||0,storm:+s.envWard.storm||0}:{ash:0,spore:0,storm:0};
+  G.nearHazards=[];G.strikes=[];G.wxCache=null;G.flashT=0;G.envTick=0;G.hazTick=0;G.crystalT=0;G.strikeT=4;
+  if(G.weather&&G.weather.kind!=='clear')buildWxCache(G.weather.kind,G.weather.seq||0);
+  ensureJournal(); updateCompassVisibility();
 }
 function enterWorld(){
   $('titleScreen').style.display='none';G.started=true;G.over=false;G.win=false;G.paused=false;
   clearInputs();
-  refreshObjectives();refreshInv();refreshCraft();refreshBuild();
+  ensureJournal();
+  refreshObjectives();refreshInv();refreshCraft();refreshBuild();refreshCodex();renderWpList();updateCompassVisibility();
+  if($('wxReducedBtn'))$('wxReducedBtn').textContent='🌦 Reduced weather effects: '+(G.weatherReduced?'ON':'OFF');
 }
 function startGame(seed,fresh,profileName){
   const rawSeed=(seed||'MERIDIAN').toUpperCase().slice(0,16)||'MERIDIAN';
@@ -2689,6 +3281,9 @@ function startGame(seed,fresh,profileName){
   G.player.respawn={x:world.crash.x+0.5,y:world.crash.y+3.5};
   G.creatures=[];G.projs=[];G.parts=[];G.floats=[];G.pickups=[];G.buildings=[];G.bId=1;G.bossCD=20;
   G.time=8;G.day=1;G.tGlobal=0;G.playT=0;G.flags={};G.stats={kills:0,harvested:0,fiberGathered:0};G.defense=null;G.behemoth=null;
+  G.markers=[];G.markerSeq=1;G.activeMarkerId=null;G.showCompass=true;G.journal=newJournal();G.scan=null;G.scanCD=0;
+  G.useNearby=false;G.repeatBuild=true;G.dismantleRef=null;
+  G.weather={kind:'clear',t:0,dur:0,nextIn:110,seq:0};G.weatherReduced=false;G.envWard={ash:0,spore:0,storm:0};G.nearHazards=[];G.strikes=[];G.wxCache=null;G.flashT=0;G.envTick=0;G.hazTick=0;G.crystalT=0;G.strikeT=4;
   give(G.player,'fiber',3);give(G.player,'bloomfruit',2);give(G.player,'bandage',1);
   G.player.equip.weapon='multitool';G.player.toolInst={id:'multitool',n:1};
   // new named profile for this landing
@@ -2732,6 +3327,10 @@ function continueGame(){
       G.buildings=s.buildings||[];G.bId=s.bId||100;
       for(const b of G.buildings){b.craftPulse=0;b.openPulse=0;}
       G.time=s.time??8;G.day=s.day??1;G.playT=0;G.flags=s.flags||{};G.stats=s.stats||{kills:0,harvested:0,fiberGathered:0};
+      G.markers=[];G.markerSeq=1;G.activeMarkerId=null;G.showCompass=true;G.journal=newJournal();G.scan=null;G.scanCD=0;
+      G.useNearby=false;G.repeatBuild=true;G.dismantleRef=null;
+      G.weather={kind:'clear',t:0,dur:0,nextIn:110,seq:0};G.weatherReduced=false;G.envWard={ash:0,spore:0,storm:0};G.nearHazards=[];G.strikes=[];G.wxCache=null;G.flashT=0;G.envTick=0;G.hazTick=0;G.crystalT=0;G.strikeT=4;
+      world.applyExplored(null); world.revealAround(G.player.x,G.player.y,40);
       G.profileId=newProfileId(); G.profileName=(`Legacy ${s.seed}`).slice(0,28)||'Legacy world';
       enterWorld(); saveGame(); refreshProfileList();
       toast(`◈ Legacy save migrated — <b>Sol ${G.day}</b>`,'good',2600);
@@ -2748,7 +3347,8 @@ function saveGame(){
       time:G.time, day:G.day, playT:Math.round(G.playT||0),
       player:{x:G.player.x,y:G.player.y,hp:G.player.hp,food:G.player.food,energy:G.player.energy,inv:G.player.inv,equip:G.player.equip,toolInst:G.player.toolInst,respawn:G.player.respawn,maxHp:G.player.maxHp},
       buildings:G.buildings.map(b=>{const c={...b};c.craftPulse=0;c.openPulse=0;delete c.cd;return c;}),
-      bId:G.bId, flags:G.flags, stats:G.stats, props, dyn:world.collectDynamic()};
+      bId:G.bId, flags:G.flags, stats:G.stats, props, dyn:world.collectDynamic(),
+      explored:world.collectExplored(), markers:G.markers, markerSeq:G.markerSeq, activeMarkerId:G.activeMarkerId, showCompass:G.showCompass, journal:G.journal, useNearby:G.useNearby, repeatBuild:G.repeatBuild, weather:G.weather, weatherReduced:G.weatherReduced, envWard:G.envWard};
     localStorage.setItem(worldKey(G.profileId), JSON.stringify(data));
     touchIndex();
     refreshProfileList(true);
@@ -2782,9 +3382,14 @@ addEventListener('keydown',e=>{
   if($('menuPanel').classList.contains('open'))return;
   if(document.querySelector('#titleScreen').style.display!=='none')return;
   if(e.code==='KeyE'){tryInteract();}
-  if(e.code==='KeyF'){useSelected();}
-  if(e.code==='KeyR'&&G.buildGhost){G.buildRot=(G.buildRot+1)%4;SFX.ui();}
-  if(e.code==='KeyX'){demolishAim();}
+  if(e.code==='KeyF'){if(!tryScan())useSelected();}
+  if(e.code==='KeyP'){addWaypointAtPlayer();}
+  if(e.code==='KeyV'){toggleCompass();}
+  if(e.code==='KeyU'){togglePanel('updatePanel');}
+  if(e.code==='KeyT'){tryRepairNearest();}
+  if(e.code==='KeyR'&&G.buildGhost){G.buildRot=(G.buildRot+1)%4;updateBuildBar();SFX.ui();}
+  if(e.code==='KeyX'){openDismantlePreview();}
+  if(e.code==='Enter'&&$('dismantlePanel').classList.contains('open')){confirmDismantle();}
   if(e.code==='Space'){tryDash();}
   if(e.code.startsWith('Digit')){const n=+e.code.slice(5);if(n>=1&&n<=8){G.sel=n-1;refreshHotbar();SFX.ui();}}
 });
@@ -2794,7 +3399,7 @@ canvas.addEventListener('mousemove',e=>{G.mouse.sx=e.clientX;G.mouse.sy=e.client
 canvas.addEventListener('mousedown',e=>{
   ac();if(!G.started||G.over)return;
   if(e.button===0){G.mouse.down=true;G.mouse.clicked=true;}
-  if(e.button===2){G.mouse.rdown=true;useSelected();}
+  if(e.button===2){G.mouse.rdown=true;if(!tryScanFromSlot(G.sel))useSelected();}
 });
 addEventListener('mouseup',e=>{if(e.button===0){G.mouse.down=false;G.mouse.clicked=false;}if(e.button===2)G.mouse.rdown=false;});
 canvas.addEventListener('touchstart',e=>{$('touchUI').style.display='flex';},{passive:true});
@@ -2818,17 +3423,18 @@ $('crosshair').style.display='block';
 
 // ---------------- UI ----------------
 function togglePanel(id){
-  const el=$(id);const was=el.classList.contains('open');
-  closeAllPanels();if(!was){el.classList.add('open');SFX.ui();if(id==='craftPanel')refreshCraft();if(id==='buildPanel')refreshBuild();if(id==='codexPanel')refreshCodex();}
+  const el=$(id);if(!el)return;const was=el.classList.contains('open');
+  closeAllPanels();if(!was){el.classList.add('open');SFX.ui();if(id==='craftPanel')refreshCraft();if(id==='buildPanel')refreshBuild();if(id==='codexPanel')refreshCodex();if(id==='updatePanel')refreshUpdates();}
 }
-function closeAllPanels(){for(const id of ['invPanel','craftPanel','buildPanel','codexPanel','helpPanel','storePanel','lootPanel'])$(id).classList.remove('open');for(const b of document.querySelectorAll('.sbtn'))b.classList.remove('on');hideTip();}
-function anyPanelOpen(){return ['invPanel','craftPanel','buildPanel','codexPanel','helpPanel','storePanel','lootPanel'].some(id=>$(id).classList.contains('open'));}
+function closeAllPanels(){for(const id of ['invPanel','craftPanel','buildPanel','codexPanel','updatePanel','helpPanel','storePanel','lootPanel','dismantlePanel'])$(id)?.classList.remove('open');for(const b of document.querySelectorAll('.sbtn'))b.classList.remove('on');hideTip();}
+function anyPanelOpen(){return ['invPanel','craftPanel','buildPanel','codexPanel','updatePanel','helpPanel','storePanel','lootPanel','dismantlePanel'].some(id=>$(id)?.classList.contains('open'));}
 function clearInputs(){G.keys={};G.joyPow=0;G.mouse.down=false;G.mouse.clicked=false;G.mouse.rdown=false;}
 function openMenu(){
   if(!G.started||G.over)return;
   closeAllPanels();$('bigMapWrap').classList.remove('open');
   G.buildGhost=null;$('buildBar').style.display='none';
   clearInputs();G.paused=true;
+  if($('wxReducedBtn'))$('wxReducedBtn').textContent='🌦 Reduced weather effects: '+(G.weatherReduced?'ON':'OFF');
   $('menuMeta').innerHTML=`<b>${escapeHtml(G.profileName||'Expedition')}</b> · Seed <b>${escapeHtml(G.seed)}</b> · <b>Sol ${G.day}</b> · ${G.stats.kills} kills · ${fmtPlayT(G.playT||0)}`;
   $('menuPanel').classList.add('open');$('menuBtn').classList.add('on');SFX.ui();
 }
@@ -2842,17 +3448,33 @@ function goToTitle(){
   refreshProfileList();
   $('titleScreen').style.display='flex';SFX.ui();
 }
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{$(b.dataset.close).classList.remove('open');SFX.ui();});
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{$(b.dataset.close).classList.remove('open');if(b.dataset.close==='dismantlePanel')G.dismantleRef=null;SFX.ui();});
 $('invBtn').onclick=()=>togglePanel('invPanel');
 $('craftBtn').onclick=()=>togglePanel('craftPanel');
 $('buildBtn').onclick=()=>togglePanel('buildPanel');
 $('codexBtn').onclick=()=>togglePanel('codexPanel');
+$('updateBtn').onclick=()=>togglePanel('updatePanel');
+$('repairBtn').onclick=()=>tryRepairNearest();
+$('dismantleBtn').onclick=()=>openDismantlePreview();
 $('helpBtn').onclick=()=>togglePanel('helpPanel');
 $('mapBtn').onclick=()=>toggleBigMap();
 $('muteBtn').onclick=()=>{muted=!muted;$('muteBtn').textContent=muted?'🔇':'🔊';};
+if($('wxReducedBtn')){$('wxReducedBtn').onclick=()=>{ensureWeather();G.weatherReduced=!G.weatherReduced;$('wxReducedBtn').textContent='🌦 Reduced weather effects: '+(G.weatherReduced?'ON':'OFF');saveGame();SFX.ui();toast(G.weatherReduced?'Weather effects reduced — fewer particles, no flash':'Full weather effects','',2000);};}
 $('mini').onclick=()=>toggleBigMap();
 $('bigMapClose').onclick=()=>$('bigMapWrap').classList.remove('open');
-function toggleBigMap(){const w=$('bigMapWrap');w.classList.toggle('open');if(w.classList.contains('open'))drawBigMap();SFX.ui();}
+if($('bigMapAddWp'))$('bigMapAddWp').onclick=()=>{addWaypointAtPlayer();drawBigMap();renderWpList();};
+if($('compass'))$('compass').onclick=()=>toggleCompass();
+if(bigMap&&!bigMap._wpClick){bigMap._wpClick=true;bigMap.addEventListener('click',e=>{
+  if(!G.started||!G.player)return;
+  const r=bigMap.getBoundingClientRect();
+  const fx=(e.clientX-r.left)/r.width, fy=(e.clientY-r.top)/r.height;
+  const wx=clamp(Math.round(fx*world.size),1,world.size-1), wy=clamp(Math.round(fy*world.size),1,world.size-1);
+  // ignore clicks on deep water (waypoints belong on land)
+  const t=world.tileAt(wx,wy);
+  if(t===0||t===1){toast('No beacon in open water — pick land','bad',1600);return;}
+  addWaypoint(wx+0.5,wy+0.5,null);drawBigMap();renderWpList();
+});}
+function toggleBigMap(){const w=$('bigMapWrap');w.classList.toggle('open');if(w.classList.contains('open')){drawBigMap();renderWpList();}SFX.ui();}
 $('menuBtn').onclick=()=>{$('menuPanel').classList.contains('open')?closeMenu():openMenu();};
 $('menuClose').onclick=()=>closeMenu();
 $('resumeBtn').onclick=()=>closeMenu();
@@ -3024,7 +3646,7 @@ function stackInvSilent(){
 function nearestStorages(x,y,r=7){
   const out=[];
   for(const b of G.buildings){
-    if(b.kind!=='storage') continue;
+    if(!isStorageKind(b.kind)) continue;
     if(((b.x-x)**2+(b.y-y)**2)<r*r) out.push(b);
   }
   return out;
@@ -3037,7 +3659,7 @@ function depositMatching(){
   for(let i=0;i<p.inv.length;i++){
     const s=p.inv[i]; if(!s) continue;
     for(const st of open){
-      if(!st.inv) st.inv=Array(20).fill(null);
+      ensureStorageInv(st);
       const has=st.inv.some(t=>t&&t.id===s.id);
       if(!has) continue;
       // move as much as fits (merge first, then empty slots)
@@ -3081,6 +3703,7 @@ function refreshHotbar(){
 }
 function refreshInv(){
   if(!G.player)return;refreshHotbar();
+  if(G.buildGhost) updateBuildBar();
   // toolbar counts
   const invCount=G.player.inv.filter(Boolean).length;
   const depBtn=$('depositBtn');
@@ -3136,7 +3759,7 @@ function refreshInv(){
 }
 function quickStore(i){
   const s=G.player.inv[i]; if(!s||!storeB) return;
-  if(!storeB.inv) storeB.inv=Array(20).fill(null);
+  ensureStorageInv(storeB);
   let left=s.n;
   for(const t of storeB.inv){ if(t&&t.id===s.id){ const cap=(ITEMS[s.id].stack||99)-t.n; const k=Math.min(cap,left); t.n+=k; left-=k; if(!left) break; } }
   for(let k=0;k<storeB.inv.length&&left>0;k++){ if(!storeB.inv[k]){ const cap=(ITEMS[s.id].stack||99); const put=Math.min(cap,left); storeB.inv[k]={id:s.id,n:put}; left-=put; } }
@@ -3166,8 +3789,14 @@ if($('stackBtn')) $('stackBtn').onclick=()=>stackInv();
 if($('depositBtn')) $('depositBtn').onclick=()=>depositMatching();
 if($('storeDepositBtn')) $('storeDepositBtn').onclick=()=>depositMatching();
 if($('storeWithdrawBtn')) $('storeWithdrawBtn').onclick=()=>withdrawAllStorage();
+if($('useNearbyChk')) $('useNearbyChk').onchange=e=>{G.useNearby=!!e.target.checked;refreshCraft();saveGame();SFX.ui();toast(G.useNearby?'◈ Crafting pulls from nearby crates (pack first, atomic)':'◈ Crafting uses pack only', '',1800);};
+if($('storeNameInput')) $('storeNameInput').oninput=e=>{if(storeB){storeB.name=e.target.value.slice(0,24);$('storeTitle').textContent=storageDisplayName(storeB);}};
+if($('storeNameInput')) $('storeNameInput').onchange=()=>saveGame();
+if($('dismantleConfirmBtn')) $('dismantleConfirmBtn').onclick=()=>confirmDismantle();
+if($('dismantleCancelBtn')) $('dismantleCancelBtn').onclick=()=>{G.dismantleRef=null;$('dismantlePanel').classList.remove('open');SFX.ui();};
 function useSlot(i){
   const p=G.player,s=p.inv[i];if(!s)return;
+  if(s.id==='survey_scanner'){tryScan();return;}
   const d=ITEMS[s.id];
   if(d.type==='food'){eatFood(i);}
   else if(d.type==='use'){healItem(i);}
@@ -3188,6 +3817,17 @@ function eatFood(i){
 }
 function healItem(i){
   const p=G.player,s=p.inv[i];if(!s)return;const d=ITEMS[s.id];
+  if(d.ward){
+    ensureWeather();
+    for(const k of Object.keys(d.ward))G.envWard[k]=Math.max(G.envWard[k]||0,d.ward[k]);
+    if(d.heal)p.hp=clamp(p.hp+d.heal,0,p.maxHp);
+    s.n--;if(!s.n)p.inv[i]=null;
+    SFX.heal();burst(p.x,p.y,12,'#9fe8a8',2,0.6,3);
+    floater(p.x,p.y-1,'warded 3:00','#9fe8a8');
+    toast('Tonic: <b>'+d.name+'</b> — environmental ward 3 min','#5dffa0',2400);
+    logFirstFind(s.id);refreshInv();updateHUD();saveGame();
+    return;
+  }
   if(p.hp>=p.maxHp){toast('Health full','',1400);return;}
   p.hp=clamp(p.hp+d.heal,0,p.maxHp);s.n--;if(!s.n)p.inv[i]=null;
   SFX.heal();burst(p.x,p.y,12,'#5dffa0',2,0.6,3);
@@ -3213,7 +3853,7 @@ function maxCraftable(r){
   let m=99;
   for(const [id,n] of Object.entries(r.cost||{})){
     if(n<=0) continue;
-    m=Math.min(m, Math.floor(count(G.player,id)/n));
+    m=Math.min(m, Math.floor(countTotal(id)/n));
   }
   if(!isFinite(m)) m=1;
   return Math.max(0,Math.min(50,m));
@@ -3232,6 +3872,16 @@ function refreshCraft(){
     b.onclick=()=>{craftCat=c;refreshCraft();SFX.ui();};tabs.appendChild(b);
   }
   const sb=$('craftSearch'); if(sb && sb.value!==craftQuery) sb.value=craftQuery;
+  // nearby-crate toggle (opt-in; default OFF so old saves behave identically)
+  const chk=$('useNearbyChk'); if(chk&&chk.checked!==G.useNearby) chk.checked=!!G.useNearby;
+  const ni=$('nearbyInfo');
+  if(ni){
+    if(!G.player){ni.textContent='';}
+    else{
+      const near=nearestStorages(G.player.x,G.player.y,7);
+      ni.textContent=G.useNearby?`◈ ${near.length} crate${near.length===1?'':'s'} in range — pack + crate totals shown`:(near.length?`◈ ${near.length} nearby — tick to use`:'◈ no crates in 7m');
+    }
+  }
   const L=$('craftList');L.innerHTML='';
   if(craftCat==='Mats'){ renderMatsGuide(L); return; }
   const fire=nearFire(G.player.x,G.player.y),bench=nearBench(G.player.x,G.player.y);
@@ -3246,7 +3896,7 @@ function refreshCraft(){
     const def=ITEMS[r.id];
     const needB=r.needBench&&!bench,needF=r.needFire&&!fire;
     const costs=Object.entries(r.cost||{});
-    const missing=costs.filter(([id,n])=>count(G.player,id)<n);
+    const missing=costs.filter(([id,n])=>countTotal(id)<n);
     const maxN=maxCraftable(r);
     let can=!needB&&!needF&&missing.length===0;
     const div=document.createElement('div');div.className='recipe';
@@ -3260,9 +3910,9 @@ function refreshCraft(){
     const pd=document.createElement('p'); pd.textContent=r.desc||def.desc; div.appendChild(pd);
     const cc=document.createElement('div');cc.className='cost';
     for(const [id,n] of costs){
-      const have=count(G.player,id);
+      const pack=count(G.player,id), have=countTotal(id);
       const s=document.createElement('span');s.className='chip '+(have>=n?'has':'lack');
-      s.textContent=`${ITEMS[id].icon} ${n} ${ITEMS[id].name} (${have})`;
+      s.textContent=G.useNearby&&pack!==have?`${ITEMS[id].icon} ${n} ${ITEMS[id].name} (${pack}+${have-pack})`:`${ITEMS[id].icon} ${n} ${ITEMS[id].name} (${have})`;
       s.style.cursor='help';
       s.addEventListener('mouseenter',e=>showTip(itemTipHtml(id),e.clientX,e.clientY));
       s.addEventListener('mousemove',e=>showTip(itemTipHtml(id),e.clientX,e.clientY));
@@ -3275,7 +3925,7 @@ function refreshCraft(){
     if(missing.length){
       const miss=document.createElement('div');
       miss.style.cssText='font-size:11px;color:var(--bad);margin:2px 0 6px';
-      miss.innerHTML='⚠ Missing: '+missing.map(([id,n])=>`${ITEMS[id].icon} ${ITEMS[id].name} — need ${n}, have ${count(G.player,id)} <span style="color:var(--mut)">(${escapeHtml(itemSource(id))})</span>`).join(' · ');
+      miss.innerHTML='⚠ Missing: '+missing.map(([id,n])=>`${ITEMS[id].icon} ${ITEMS[id].name} — need ${n}, have ${countTotal(id)}${G.useNearby?' (pack+crates)':''} <span style="color:var(--mut)">(${escapeHtml(itemSource(id))})</span>`).join(' · ');
       div.appendChild(miss);
     }
     const row=document.createElement('div'); row.style.cssText='display:flex;gap:6px;flex-wrap:wrap';
@@ -3340,6 +3990,47 @@ function renderMatsGuide(L){
     d.textContent=`No materials match “${craftQuery}”.`; L.appendChild(d);
   }
 }
+// ---------------- UPDATE LOG (Phase-2, beside the game index) ----------------
+const UPDATES=[
+  {v:'v3.0 — Alien weather & hazards',date:'Phase 3',items:[
+    'Seeded sky bursts: ordinary rain (harmless, crops ripen 2x), ion storms (dodge ringed strikes), ashfall + luminous spore fog (light outdoor chip). Crash basin stays calm; first event is always rain.',
+    'Localized hazards with warning rings: heat vents (volcanic), spore pockets (forest/meadow), crystal fields (chime/ruins discharge every 4s). All avoidable, never near crash.',
+    'Protection (optional): Ashveil filter + Stormward coil mods [Q Tech], clearbreath + grounding tonics [Q Survival] from sulfur/glass/moss/crystal. Cover near structures halves storm damage.',
+    'Sky pill under stats + hazard/ward pills, Codex Sky tab, per-world weather saves, menu + codex reduced-effects toggle.',
+  ]},
+  {v:'v2.1 — Outpost & QoL',date:'Phase 2',items:[
+    'New structures: reinforced gate, viewport wall, trail path, field bed, cargo locker (40 slots), repair station, habitat planter + expedition banner. Same placement, rotation and collision rules — gates and viewports use wide-wall collision.',
+    'Repair: hurt structures show a 🔧 + HP bar. [T] (or [E] on walls) repairs for proportional mats; repair rigs discount nearby fixes and can fix the worst hurt structure in 10m. Costs deduct atomically from pack (+ crates if enabled).',
+    'Safe dismantle: [X] / 🧨 opens a preview with balanced half refund + stored loot list. Confirm spills everything to you (overflow drops at feet) — nothing is lost. Beacon excluded.',
+    'Construction: walls / gates / floors / paths repeat-place (toggle in build bar, Shift also keeps ghost). Ghost shows cost preview (have/need) and red blocked tiles with reason.',
+    'Storage: crates + lockers take optional names (saved per world). Fabrication shows nearby-crate totals and an opt-in “Use nearby crates” toggle — off by default, atomic deductions, full packs never lose items.',
+    'Update log: 📰 button beside the game index (U) — this window.',
+  ]},
+  {v:'v2.0 — Expedition tools',date:'Phase 1',items:[
+    'Waypoints (P, map click), compass (V) with live distance, survey scanner (F, Tech recipe) pinging rares / wreckage / nests for 12s.',
+    'Seeded POIs: survey drones, field camps, supply pods, observation pillars — themed loot, journal logging, fog-of-war maps.',
+    'Exploration journal + Codex Journal tab; per-world saves, backwards-compatible with old worlds.',
+  ]},
+  {v:'v1.x — Wilds & bestiary',date:'Earlier',items:[
+    'Big streamed world (1024×1024), 34-entity bestiary with elites / territorials / nocturnals / robotics, bosses with unique craft tokens.',
+    'Tool tiers, variant recipes, resin walls / pylons / greenhouses, dino line, prismfruit → skyjam, offline copy download.',
+  ]},
+];
+function refreshUpdates(){
+  const L=$('updateList'); if(!L) return; L.innerHTML='';
+  const hint=document.createElement('div');
+  hint.style.cssText='font-size:12px;color:var(--mut);margin-bottom:8px';
+  hint.textContent='Latest first — same window style as the Expedition Index. Game saves keep working across updates.';
+  L.appendChild(hint);
+  for(const u of UPDATES){
+    const div=document.createElement('div');div.className='recipe';
+    div.innerHTML=`<h5>${escapeHtml(u.v)} <span style="font-size:10px;color:var(--mut)">· ${escapeHtml(u.date)}</span></h5>`;
+    const ul=document.createElement('ul');
+    ul.style.cssText='margin:6px 0 0;padding-left:18px;font-size:12.5px;color:#b9d6e6;line-height:1.5';
+    for(const it of u.items){const li=document.createElement('li');li.textContent=it;ul.appendChild(li);}
+    div.appendChild(ul);L.appendChild(div);
+  }
+}
 // ---------------- CODEX (game index) ----------------
 // Read-only reference over the shared catalogues (ITEMS/RECIPES/BUILDINGS/CTYPES).
 // Works before landing too (no G.player dependency — counts shown only in-game).
@@ -3351,6 +4042,8 @@ const CODEX_TABS=[
   ['craft','🧪 Crafting',()=>RECIPES.length],
   ['foes','👾 Entities',()=>Object.keys(CTYPES).length],
   ['base','🏗 Structures',()=>BUILD_ORDER.length],
+  ['wx','🌦 Sky',()=>4],
+  ['journal','📓 Journal',()=>Object.keys(ensureJournal().landmarks||{}).length+Object.keys(ensureJournal().first||{}).length],
 ];
 function codexIds(grps){ return Object.keys(ITEMS).filter(id=>grps.includes(ITEMS[id].grp)); }
 function refreshCodex(){
@@ -3361,6 +4054,8 @@ function refreshCodex(){
   }
   const L=$('codexList');L.innerHTML='';
   const have=id=>(G.player?count(G.player,id):null);
+  if(codexTab==='wx'){renderWxCodex(L);return;}
+  if(codexTab==='journal'){renderJournal(L);return;}
   if(codexTab==='craft'){
     for(const cat of ['Survival','Tools','Tech']){
       const rs=RECIPES.filter(r=>r.cat===cat); if(!rs.length) continue;
@@ -3460,6 +4155,99 @@ function refreshCodex(){
     div.appendChild(p2);L.appendChild(div);
   }
 }
+function renderWxCodex(L){
+  ensureWeather();ensureJournal();
+  const w=G.weather||{kind:'clear'};
+  const W=WEATHERS[w.kind]||WEATHERS.clear;
+  const hint=document.createElement('div');
+  hint.style.cssText='font-size:12px;color:var(--mut);margin-bottom:6px';
+  hint.innerHTML='Alien skies shift in short seeded bursts. Rain is harmless and feeds crops. Storms, ash and spores sting a little outdoors — the crash basin stays calm. Protection is optional for ordinary trips.';
+  L.appendChild(hint);
+  const cur=document.createElement('div');cur.className='recipe';
+  let wardTxt=[];
+  if(G.envWard.ash>0||G.envWard.spore>0)wardTxt.push('breath '+Math.ceil(Math.max(G.envWard.ash,G.envWard.spore))+'s');
+  if(G.envWard.storm>0)wardTxt.push('ground '+Math.ceil(G.envWard.storm)+'s');
+  cur.innerHTML='<h5>'+W.icon+' Now: '+w.kind+(w.kind!=='clear'?' ('+Math.ceil(Math.max(0,w.t))+'s left)':'')+'</h5><p>'+W.desc+'</p>'
+    +'<p style="font-size:11px;color:var(--mut)">Wards: '+(wardTxt.length?wardTxt.join(' · '):'none')+' · Suit mod: '+(G.player&&G.player.equip.mod?G.player.equip.mod:'none')+'</p>';
+  L.appendChild(cur);
+  const btn=document.createElement('button');btn.className='craftBtn';btn.style.margin='4px 0 8px';
+  btn.textContent='Reduced weather effects: '+(G.weatherReduced?'ON':'OFF');
+  btn.title='Fewer particles, no lightning flash. Saved per world.';
+  btn.onclick=()=>{G.weatherReduced=!G.weatherReduced;btn.textContent='Reduced weather effects: '+(G.weatherReduced?'ON':'OFF');const mb=$('wxReducedBtn');if(mb)mb.textContent='Reduced weather effects: '+(G.weatherReduced?'ON':'OFF');saveGame();SFX.ui();refreshCodex();};
+  L.appendChild(btn);
+  const sec=(title)=>{const h=document.createElement('div');h.style.cssText='font-size:11px;letter-spacing:.15em;color:var(--cy);margin:10px 0 4px';h.textContent=title;L.appendChild(h);};
+  const card=(h2,body)=>{const d=document.createElement('div');d.className='recipe';d.innerHTML='<h5>'+h2+'</h5><p>'+body+'</p>';L.appendChild(d);};
+  sec('— SKIES (SHORT BURSTS) —');
+  card('Rain — harmless', 'Meadows, forests, shores. No damage. Hydro plots + greenhouses ripen 2x faster in rain. First storm of every expedition is rain.');
+  card('Ion storm — dodge the rings', 'Crystal, ruin, rock, shore. Ringed strikes land near you every 6-9s (14 dmg in 1.8m, telegraphed 1.3s). Cover near structures halves it; Stormward coil quarters it; grounding tonic halves it. Keep moving.');
+  card('Ashfall — grit', 'Volcanic + rock. 2 HP per 6s outdoors. Crash basin exempt. Ashveil filter quarters it; clearbreath tonic halves it. Short burst, never a death spiral.');
+  card('Spore fog — luminous', 'Forest, meadow, crystal. 1.5 HP per 6s outdoors. Same counters as ash. Restrained glow, cached drift.');
+  sec('— GROUND HAZARDS (SEEDED, LOCAL) —');
+  card('Heat vents — volcanic', 'Volcanic rock (rare in crags). Orange warning rings. 2 HP/s inside 2.2m. Step out; Ashveil / clearbreath blunt it. Never within 28m of crash.');
+  card('Spore pockets — wilds', 'Forest + meadow. Green rings. 1 HP/s inside 2.2m. Step out; Ashveil / clearbreath blunt it. Never near crash.');
+  card('Crystal fields — charged', 'Chime fields + ruins. Violet rings; discharge 8 dmg every 4s inside 2.2m (white ring warns at 0.8s). Stormward / grounding tonic blunt it. Cover halves it.');
+  sec('— PROTECTION (SULFUR / GLASS / MOSS / CRYSTAL) —');
+  for(const id of ['mod_ashveil','mod_stormward','breath_tonic','grounding_tonic']){
+    const d=ITEMS[id];if(!d)continue;
+    const u=itemUses(id);
+    const div=document.createElement('div');div.className='recipe';
+    const h5=document.createElement('h5');h5.textContent=d.icon+' '+d.name;h5.style.cursor='help';
+    h5.addEventListener('mouseenter',e=>showTip(itemTipHtml(id),e.clientX,e.clientY));
+    h5.addEventListener('mousemove',e=>showTip(itemTipHtml(id),e.clientX,e.clientY));
+    h5.addEventListener('mouseleave',hideTip);
+    div.appendChild(h5);
+    const pd=document.createElement('p');pd.textContent=d.desc;div.appendChild(pd);
+    const cc=document.createElement('div');cc.className='cost';
+    const r=RECIPES.find(x=>x.id===id);
+    if(r)for(const k of Object.keys(r.cost||{})){const s=document.createElement('span');s.className='chip';s.textContent=(ITEMS[k]?ITEMS[k].icon+' '+k+' x'+r.cost[k]:k);cc.appendChild(s);}
+    div.appendChild(cc);
+    const useNames=[...u.recipes.map(rr=>ITEMS[rr]?ITEMS[rr].name:rr)];
+    const p2=document.createElement('p');p2.style.cssText='font-size:11px;color:var(--mut)';
+    p2.textContent='Found: '+itemSource(id);
+    div.appendChild(p2);
+    L.appendChild(div);
+  }
+}
+function renderJournal(L){
+  ensureJournal();
+  const j=G.journal;
+  const hint=document.createElement('div');
+  hint.style.cssText='font-size:12px;color:var(--mut);margin-bottom:6px';
+  hint.innerHTML='◈ Optional field notes — walk up to ruins to log them, pick up new resources to log those. No duplicates: re-visits and reloads never re-award.';
+  L.appendChild(hint);
+  const h1=document.createElement('div');h1.style.cssText='font-size:11px;letter-spacing:.15em;color:var(--cy);margin:10px 0 4px';h1.textContent=`— LANDMARKS (${Object.keys(j.landmarks).length}) —`;L.appendChild(h1);
+  const keys=Object.keys(j.landmarks);
+  if(!keys.length){
+    const d=document.createElement('div');d.style.cssText='font-size:12px;color:var(--mut)';d.textContent='No landmarks yet — follow the ◆ beacon hill, ▲ monolith rings, and watch for drone wrecks, camps, pods and pillars.';L.appendChild(d);
+  }
+  for(const uid of keys.sort((a,b)=>(j.landmarks[a].day-b.day)||a.localeCompare(b))){
+    const e=j.landmarks[uid];
+    const div=document.createElement('div');div.className='recipe';
+    div.innerHTML=`<h5>${LANDMARK_ICON[e.type]||'◈'} ${escapeHtml(e.name)} <span style="font-size:10px;color:var(--mut)">Sol ${e.day} · (${Math.round(e.x-world.size/2)},${Math.round(e.y-world.size/2)})</span></h5>`
+      +`<p>${escapeHtml(landmarkBlurb(e.type))}</p>`;
+    L.appendChild(div);
+  }
+  const h2=document.createElement('div');h2.style.cssText='font-size:11px;letter-spacing:.15em;color:var(--cy);margin:10px 0 4px';h2.textContent=`— FIRST FINDS (${Object.keys(j.first).length}) —`;L.appendChild(h2);
+  const fkeys=Object.keys(j.first);
+  if(!fkeys.length){
+    const d=document.createElement('div');d.style.cssText='font-size:12px;color:var(--mut)';d.textContent='Nothing logged yet — harvest, loot and craft to fill this in.';L.appendChild(d);
+  }
+  for(const id of fkeys.sort()){
+    const e=j.first[id];const d=ITEMS[id];if(!d)continue;
+    const div=document.createElement('div');div.className='recipe';
+    const h5=document.createElement('h5');h5.innerHTML=`${d.icon} ${escapeHtml(d.name)} <span style="font-size:10px;color:var(--mut)">Sol ${e.day}</span>`;
+    h5.style.cursor='help';
+    h5.addEventListener('mouseenter',ev=>showTip(itemTipHtml(id),ev.clientX,ev.clientY));
+    h5.addEventListener('mousemove',ev=>{const t=$('itemTip');if(t&&t.style.display==='block')showTip(itemTipHtml(id),ev.clientX,ev.clientY);});
+    h5.addEventListener('mouseleave',hideTip);
+    div.appendChild(h5);
+    const p1=document.createElement('p');p1.innerHTML=`<span style="color:var(--good)">◈ Found:</span> ${escapeHtml(itemSource(id))}`;div.appendChild(p1);
+    L.appendChild(div);
+  }
+}
+function landmarkBlurb(type){
+  return {monolith:'Old Ones’ ring-stone. The monolith cache nearby hums with star-maps.',escapePod:'Meridian-7 pod. Rest here to patch up and imprint respawn.',beaconPad:'Flat bedrock under open sky — the Distress Beacon belongs here.',surveyDrone:'Meridian survey drone, wings clipped by the storm. Its logger still blinks.',fieldCamp:'A previous expedition’s camp — cold fire, cached rations, a story in the dust.',supplyPod:'Sealed Kepler cache pod. Whoever dropped it never came back.',obsPillar:'Old Ones’ observation stone. It watched the sky long before you.'}[type]||'Noted in the field journal.';
+}
 function craftItem(id,qty=1,sub){
   const r=RECIPES.find(x=>x.id===id&&x.sub===sub);if(!r)return;
   qty=Math.max(1,Math.min(50,qty|0||1));
@@ -3467,12 +4255,13 @@ function craftItem(id,qty=1,sub){
   if(r.needFire&&!nearFire(G.player.x,G.player.y))return toast('Needs campfire/furnace nearby','bad');
   const maxN=maxCraftable(r);
   if(maxN<=0){
-    const miss=Object.entries(r.cost||{}).filter(([k,n])=>count(G.player,k)<n)
-      .map(([k,n])=>`${ITEMS[k].name} (${count(G.player,k)}/${n} — ${itemSource(k)})`).join(', ');
+    const miss=Object.entries(r.cost||{}).filter(([k,n])=>countTotal(k)<n)
+      .map(([k,n])=>`${ITEMS[k].name} (${countTotal(k)}/${n}${G.useNearby?' pack+near':''} — ${itemSource(k)})`).join(', ');
     return toast(`Missing materials: ${miss}`,'bad',3000);
   }
   qty=Math.min(qty,maxN);
   // free-space guard so bulk crafts never silently spill (unless already spilling)
+  // Atomic: check output space BEFORE touching any ingredient, so full packs lose nothing.
   const outN=(r.n||1)*qty;
   if(freeSpaceFor(id,outN)<outN && count(G.player,id)===0){
     // allow partial: clamp to what fits
@@ -3480,11 +4269,15 @@ function craftItem(id,qty=1,sub){
     if(fits<=0) return toast('Pack full — free a slot first','bad');
     qty=Math.min(qty,fits);
   }
-  for(let i=0;i<qty;i++) for(const [k,n] of Object.entries(r.cost||{})) take(G.player,k,n);
-  give(G.player,id,outN);
+  // build scaled cost, verify atomically, then deduct once (pack first, nearby if enabled)
+  const scaled={}; for(const [k,n] of Object.entries(r.cost||{})) scaled[k]=n*qty;
+  for(const [k,n] of Object.entries(scaled)) if(countTotal(k)<n) return toast('Materials shifted — try again','bad');
+  if(!takeCostAtomic(scaled)) return toast('Materials shifted — try again','bad');
+  const outN2=(r.n||1)*qty;
+  give(G.player,id,outN2);
   const b=G.buildings.find(b=>b.kind==='workbench'&&((b.x-G.player.x)**2+(b.y-G.player.y)**2)<64);if(b)b.craftPulse=1;
   SFX.craft();burst(G.player.x,G.player.y-0.5,14,'#5ff2ff',2.5,0.6,3);
-  toast(`Fabricated <b>${ITEMS[id].icon} ${ITEMS[id].name}</b> ×${outN}`,'good');
+  toast(`Fabricated <b>${ITEMS[id].icon} ${ITEMS[id].name}</b> ×${outN2}`,'good');
   if(id==='bandage')G.flags.craftedBandage=true;
   if(id==='pulse_pistol'||id==='arc_rifle')G.flags.gotGun=true;
   // auto-equip: guns swap straight into the weapon slot, tools fill it if empty
@@ -3495,6 +4288,7 @@ function craftItem(id,qty=1,sub){
     if(old)give(G.player,old,1);
     toast('Auto-equipped weapon — <b>LMB</b> fires (uses cells)','',2200);
   }else if(qty===1&&ITEMS[id].type==='tool'&&!G.player.equip.weapon){take(G.player,id,1);G.player.equip.weapon=id;}
+  logFirstFind(id);
   refreshInv();refreshCraft();refreshObjectives();saveGame();
 }
 // build UI
@@ -3520,15 +4314,47 @@ function refreshBuild(){
 }
 function startGhost(kind){
   G.buildGhost={kind};G.buildRot=0;
-  const b=$('buildBar');b.style.display='block';b.innerHTML=`Placing <b>${BUILDINGS[kind].icon} ${BUILDINGS[kind].name}</b> — <b>LMB</b> place · <b>R</b> rotate · <b>Esc</b> cancel`;
-  SFX.ui();
+  updateBuildBar();SFX.ui();
+}
+function buildCostLabel(kind){
+  const B=BUILDINGS[kind]; if(!B) return '';
+  return Object.entries(B.cost||{}).map(([id,n])=>`${ITEMS[id]?.icon||'·'}${n}(${count(G.player,id)||0})`).join(' ');
+}
+function updateBuildBar(){
+  const gh=G.buildGhost; const b=$('buildBar'); if(!gh){b.style.display='none';return;}
+  const B=BUILDINGS[gh.kind];
+  const rep=isRepeatKind(gh.kind);
+  const costChips=Object.entries(B.cost||{}).map(([id,n])=>{
+    const have=count(G.player,id); const ok=have>=n;
+    return `<span class="chip ${ok?'has':'lack'}" style="margin:0 2px">${ITEMS[id]?.icon||'·'} ${n}/${have}</span>`;
+  }).join('');
+  b.style.display='block';
+  b.innerHTML='';
+  const info=document.createElement('span');
+  info.innerHTML=`Placing <b>${B.icon} ${escapeHtml(B.name)}</b> ${costChips} — <b>LMB</b> place · <b>R</b> rotate · <b>Esc</b> cancel`;
+  b.appendChild(info);
+  if(rep){
+    const t=document.createElement('button');t.className='craftBtn';t.style.marginLeft='8px';t.style.padding='3px 10px';
+    t.textContent=G.repeatBuild?'⟳ repeat: ON':'⟳ repeat: OFF';t.title='Repeat-placement for walls / floors (touch friendly). Shift also keeps the ghost.';
+    t.onclick=(e)=>{e.stopPropagation();G.repeatBuild=!G.repeatBuild;updateBuildBar();SFX.ui();saveGame();};
+    b.appendChild(t);
+  }
+  const rot=document.createElement('button');rot.className='craftBtn';rot.style.marginLeft='6px';rot.style.padding='3px 10px';rot.textContent='⟲ Rotate (R)';
+  rot.onclick=(e)=>{e.stopPropagation();G.buildRot=(G.buildRot+1)%4;updateBuildBar();SFX.ui();};
+  b.appendChild(rot);
+  const x=document.createElement('button');x.className='ghostBtn';x.style.marginLeft='6px';x.style.padding='3px 10px';x.textContent='✕';
+  x.onclick=(e)=>{e.stopPropagation();G.buildGhost=null;b.style.display='none';SFX.ui();};
+  b.appendChild(x);
 }
 // storage / loot
 let storeB=null, lootProp=null;
-function openStorage(b){storeB=b;$('storeTitle').textContent=`📦 ${BUILDINGS[b.kind]?.name||'Storage'}`;$('storeHint').textContent='Click a crate stack to take all · click a pack item to store · Deposit moves matching stacks.';storeB.openPulse=1;renderStore();$('storePanel').classList.add('open');}
+function storageDisplayName(b){ const base=BUILDINGS[b.kind]?.name||'Storage'; const nm=(b.name||'').trim(); return nm?`${BUILDINGS[b.kind]?.icon||'📦'} ${nm}`:`${BUILDINGS[b.kind]?.icon||'📦'} ${base}`; }
+function openStorage(b){storeB=b;ensureStorageInv(b);$('storeTitle').textContent=storageDisplayName(b);const ni=$('storeNameInput');if(ni)ni.value=b.name||'';$('storeHint').textContent=`${storageSlots(b)} slots · Click a crate stack to take all · click a pack item to store · Deposit moves matching stacks.`;storeB.openPulse=1;renderStore();$('storePanel').classList.add('open');}
 function renderStore(){
-  if(!storeB)storeB={inv:Array(20).fill(null)};
-  if(!storeB.inv)storeB.inv=Array(20).fill(null);
+  if(!storeB)storeB={kind:'storage',inv:Array(20).fill(null)};
+  ensureStorageInv(storeB);
+  $('storeTitle').textContent=storageDisplayName(storeB);
+  const ni=$('storeNameInput');if(ni&&document.activeElement!==ni&&ni.value!==(storeB.name||''))ni.value=storeB.name||'';
   const gr=$('storeGrid');gr.innerHTML='';
   // crate slots: click takes the ENTIRE stack (merges into pack)
   storeB.inv.forEach((it,i)=>{
@@ -3550,12 +4376,12 @@ function renderStore(){
         G.invSel=-1;SFX.ui();renderStore();refreshInv();saveGame();
       }
     };
-    d.oncontextmenu=e=>{e.preventDefault();if(it){if(give(G.player,it.id,it.n)===0){storeB.inv[i]=null;renderStore();refreshInv();}}};
+    d.oncontextmenu=e=>{e.preventDefault();if(it){if(give(G.player,it.id,it.n)===0){storeB.inv[i]=null;renderStore();refreshInv();saveGame();}}};
     gr.appendChild(d);
   });
-  const h=document.createElement('div');h.style.cssText='font-size:11px;color:var(--mut);margin-top:8px';h.textContent='Tip: pack item click = quick-store · crate click = take entire stack · Deposit matching pulls from nearby crates too.';gr.appendChild(h);
+  const h=document.createElement('div');h.style.cssText='font-size:11px;color:var(--mut);margin-top:8px';h.textContent=`Tip: pack item click = quick-store · crate click = take entire stack · Deposit pulls from nearby crates too. · ${storeB.inv.filter(Boolean).length}/${storeB.inv.length} used`;gr.appendChild(h);
 }
-function openLoot(p){lootProp=p;$('lootTitle').textContent=p.type==='cacheChest'?'✦ Alien Cache':p.type==='podCache'?'◈ Pod Cache':p.type==='mechWreck'?'⚙ Mech Wreckage':'◈ Debris';renderLoot();$('lootPanel').classList.add('open');}
+function openLoot(p){lootProp=p;$('lootTitle').textContent=p.type==='cacheChest'?'✦ Alien Cache':p.type==='podCache'?'◈ Pod Cache':p.type==='mechWreck'?'⚙ Mech Wreckage':p.type==='surveyDrone'?'🛸 Survey Drone':p.type==='fieldCamp'?'⛺ Field Camp':p.type==='supplyPod'?'📦 Supply Pod':p.type==='obsPillar'?'🗿 Ancient Pillar':'◈ Debris';if(LANDMARK_TYPES[p.type])discoverLandmark(p);renderLoot();$('lootPanel').classList.add('open');}
 function renderLoot(){
   const gr=$('lootGrid');gr.innerHTML='';
   const loot=lootProp.loot||{};
@@ -3571,13 +4397,13 @@ function renderLoot(){
 function takeLoot(id){
   const n=lootProp.loot[id]||0;if(n<=0)return;
   // take entire stack
-  if(give(G.player,id,n)===0){lootProp.loot[id]=0;SFX.loot();renderLoot();refreshInv();checkLootFlags();saveGame();}
+  if(give(G.player,id,n)===0){lootProp.loot[id]=0;SFX.loot();renderLoot();refreshInv();checkLootFlags();logFirstFind(id);saveGame();}
   else toast('Pack full!','bad');
 }
 function lootAll(){
   if(!lootProp)return;
   let moved=0;
-  for(const [id,n] of Object.entries(lootProp.loot||{})){if(n>0){ if(give(G.player,id,n)===0){lootProp.loot[id]=0;moved+=n;} }}
+  for(const [id,n] of Object.entries(lootProp.loot||{})){if(n>0){ if(give(G.player,id,n)===0){lootProp.loot[id]=0;moved+=n;logFirstFind(id);} }}
   SFX.loot();if(Object.values(lootProp.loot||{}).every(v=>!(v>0))) lootProp.looted=true;
   checkLootFlags();$('lootPanel').classList.remove('open');refreshInv();saveGame();
   if(moved) burst(G.player.x,G.player.y,10,'#5dffa0',2,0.5,3);
@@ -3586,6 +4412,7 @@ function lootAll(){
 function checkLootFlags(){
   if(lootProp&&(lootProp.type==='podCache'||lootProp.type==='podDebris'))G.flags.lootedPod=true;
   if(lootProp&&lootProp.type==='cacheChest'){G.flags.lootedMono=true;toast('✦ <b>Alien cache secured</b> — logic shards hum with star-maps','rare',3200);}
+  if(lootProp&&LANDMARK_TYPES[lootProp.type])discoverLandmark(lootProp);
   refreshObjectives();
 }
 function tryInteract(){
@@ -3593,19 +4420,20 @@ function tryInteract(){
   const p=G.player;
   if(t.kind==='prop'){
     const pr=t.ref;
-    if(pr.type==='cacheChest'||pr.type==='podCache'||pr.type==='podDebris'||pr.type==='mechWreck'){
+    if(pr.type==='cacheChest'||pr.type==='podCache'||pr.type==='podDebris'||pr.type==='mechWreck'||pr.type==='surveyDrone'||pr.type==='fieldCamp'||pr.type==='supplyPod'||pr.type==='obsPillar'){
       if(pr.looted&&(pr.type!=='podDebris'||!pr.loot)) {toast('Empty.','',1200);return;}
       openLoot(pr);SFX.ui();
     }else if(pr.type==='monolith'){
+      discoverLandmark(pr);
       toast(['The obelisk drinks your suit-light and returns star-charts.','Glyphs rearrange: <i>"THE SEVENTH TIDE RETURNS"</i>.','Your visor translates a fragment: <i>"...seed the chime fields..."</i>.'][ (Math.random()*3)|0 ],'rare',3000);
       SFX.beacon();
     }else if(pr.type==='bloomBush'&&pr.regrow>0){toast('Buds reforming...','',1400);}
-    else if(pr.type==='escapePod'){p.respawn={x:p.x,y:p.y};p.hp=clamp(p.hp+20,0,p.maxHp);SFX.heal();toast('◈ Pod systems on standby — suit patched, <b>respawn set</b>','good',2400);}
-    else if(pr.type==='beaconPad'){toast('◈ Flat bedrock, clear sky — the <b>Beacon [B → Quest]</b> belongs here.','',3000);}
+    else if(pr.type==='escapePod'){discoverLandmark(pr);p.respawn={x:p.x,y:p.y};p.hp=clamp(p.hp+20,0,p.maxHp);SFX.heal();toast('◈ Pod systems on standby — suit patched, <b>respawn set</b>','good',2400);}
+    else if(pr.type==='beaconPad'){discoverLandmark(pr);toast('◈ Flat bedrock, clear sky — the <b>Beacon [B → Quest]</b> belongs here.','',3000);}
     else if(pr.type==='nest'){/* smash it */}
   }else if(t.kind==='b'){
     const b=t.ref;
-    if(b.kind==='storage')openStorage(b);
+    if(b.kind==='storage'||b.kind==='locker')openStorage(b);
     else if(b.kind==='farm'){
       if((b.growth||0)>=1){const y=2+((Math.random()*2)|0);give(p,'bloomfruit',y);b.growth=0;SFX.pickup();floater(b.x,b.y-1,`+${y} bloomfruit`,'#ff6b8d');refreshInv();}
       else toast('Ripening... '+Math.round((b.growth||0)*100)+'%','',1400);
@@ -3616,7 +4444,17 @@ function tryInteract(){
     }
     else if(b.kind==='workbench'){$('craftPanel').classList.add('open');refreshCraft();}
     else if(b.kind==='furnace'){toast('Bio-furnace online — smelt <b>alloy</b> & cook <b>grilled bites</b> in [Q → Survival/Tech]','',3000);}
-    else if(b.kind==='door'){b.open=!b.open;SFX.ui();}
+    else if(b.kind==='door'||b.kind==='gate'){b.open=!b.open;SFX.ui();}
+    else if(b.kind==='bed'){p.respawn={x:b.x,y:b.y};p.hp=clamp(p.hp+25,0,p.maxHp);SFX.heal();burst(b.x,b.y-1,10,'#8fd6a0',2,0.5,3);toast('🛏️ Rested — patched up, <b>respawn set</b> here','good',2400);saveGame();}
+    else if(b.kind==='repair'){
+      // fix worst hurt structure in 10m (same repair costs, station is the workbench)
+      let worst=null,wf=1;
+      for(const o of G.buildings){ if(o===b) continue; const f=o.hp/o.maxHp; if(f<wf){wf=f;worst=o;} }
+      if(!worst||wf>=0.999){toast('No damaged structures in range — walls and turrets show 🔧 when hurt','',2200);return;}
+      const d=Math.hypot(worst.x-b.x,worst.y-b.y);
+      if(d>10){toast(`Nearest damage is ${Math.round(d)}m away — carry the rig closer (10m)`,'bad',2200);return;}
+      tryRepair(worst);
+    }
     else if(b.kind==='turret'){
       const need=4-countAmmo(b);
       if(count(p,'cell')>0&&need>0){const t2=Math.min(need,count(p,'cell'));take(p,'cell',t2);b.ammo=(b.ammo||0)+t2;SFX.craft();toast(`Loaded +${t2} cells (${b.ammo||0} total)`,'good');}
@@ -3624,22 +4462,97 @@ function tryInteract(){
     }
     else if(b.kind==='beacon'){startDefense(b);}
     else if(b.kind==='campfire'){p.respawn={x:b.x,y:b.y};toast('◈ Respawn imprinted at this campfire','good');SFX.heal();}
+    else{
+      // walls / floors / decor / lights: E repairs when hurt, else a quiet nod
+      if(b.hp<b.maxHp-0.5) tryRepair(b);
+      else toast(`${BUILDINGS[b.kind]?.icon||'◈'} ${BUILDINGS[b.kind]?.name||'Structure'} intact${b.kind==='lamp'||b.kind==='arc_pylon'?' — light is steady':''}`,'',1500);
+    }
   }
 }
 function countAmmo(b){return b.ammo||0;}
-function demolishAim(){
-  // demolish nearest own building within 2.5
+// --- repair: proportional material cost, atomic deduction, rig discount ---
+function tryRepair(b){
+  if(!G.player) return false;
+  if(!b){ return tryRepairNearest(); }
+  if(b.hp>=b.maxHp){toast('Already at full integrity','',1500);return true;}
+  const rc=repairCost(b); if(!rc){toast('Already at full integrity','',1500);return true;}
+  const miss=Object.entries(rc.needs).filter(([id,n])=>countTotal(id)<n);
+  if(miss.length){
+    toast(`🔧 Repair needs: ${miss.map(([id,n])=>`${ITEMS[id]?.icon||'·'} ${n} ${ITEMS[id]?.name||id} (have ${countTotal(id)})`).join(' + ')}${G.useNearby?' — pack + crates':''}`,'bad',3000);
+    return false;
+  }
+  if(!takeCostAtomic(rc.needs)) return false;
+  b.hp=b.maxHp; b.craftPulse=1;
+  burst(b.x,b.y-0.5,14,'#ffd27b',3,0.5,4);SFX.build();
+  floater(b.x,b.y-1.4,'repaired','#5dffa0');
+  toast(`🔧 Repaired <b>${escapeHtml(BUILDINGS[b.kind]?.name||b.kind)}</b>${rc.discounted?' — rig discount':''}`,'good',2200);
+  refreshInv();refreshCraft();if($('buildPanel').classList.contains('open'))refreshBuild();saveGame();
+  return true;
+}
+function tryRepairNearest(){
+  if(!G.player) return false;
+  let best=null,bd=3.2*3.2,bf=1;
+  for(const b of G.buildings){
+    const d=(b.x-G.player.x)**2+(b.y-G.player.y)**2;
+    if(d>3.2*3.2) continue;
+    const f=b.hp/b.maxHp;
+    if(f>=0.999) continue;
+    // most damaged wins ties by distance
+    if(!best||f<bf-0.02||(Math.abs(f-bf)<=0.02&&d<bd)){best=b;bd=d;bf=f;}
+  }
+  if(!best){toast('No damaged structures nearby — hurt walls show 🔧','',1800);return false;}
+  return tryRepair(best);
+}
+// --- safe dismantle: preview first, half refund, inventories spill to you (no loss) ---
+function dismantleRefund(b){
+  const out={};
+  for(const [id,n] of Object.entries(BUILDINGS[b.kind]?.cost||{})){
+    const r=Math.floor(n/2);
+    if(r>0) out[id]=r;
+  }
+  return out;
+}
+function dismantleStored(b){
+  const out=[];
+  if(isStorageKind(b.kind)){
+    ensureStorageInv(b);
+    for(const s of b.inv) if(s) out.push({id:s.id,n:s.n});
+  }
+  if((b.ammo||0)>0) out.push({id:'cell',n:b.ammo});
+  return out;
+}
+function openDismantlePreview(){
+  if(!G.player) return;
   let best=null,bd=2.5*2.5;
   for(const b of G.buildings){const d=(b.x-G.player.x)**2+(b.y-G.player.y)**2;if(d<bd){bd=d;best=b;}}
-  if(best&&best.kind!=='beacon'){
-    // refund half
-    const cost=BUILDINGS[best.kind].cost;
-    for(const [k,n] of Object.entries(cost))give(G.player,k,Math.floor(n/2));
-    burst(best.x,best.y,14,'#8fa3b8',3,0.6,4);SFX.build();
-    G.buildings.splice(G.buildings.indexOf(best),1);
-    toast(`Dismantled ${BUILDINGS[best.kind].name} (half refund)`,'',2000);refreshInv();
-  }
+  if(!best){toast('No structure in dismantle range (2.5m)','',1800);return;}
+  if(best.kind==='beacon'){toast('The Distress Beacon cannot be dismantled — the rescue depends on it','bad',2400);return;}
+  G.dismantleRef=best;
+  const B=BUILDINGS[best.kind];
+  const ref=dismantleRefund(best), stored=dismantleStored(best);
+  const el=$('dismantleInfo');
+  const dmg=best.hp<best.maxHp?` · <span style="color:var(--warn)">${Math.round(best.hp/best.maxHp*100)}% integrity</span>`:'';
+  el.innerHTML=`<div style="font-size:15px;margin-bottom:6px"><b>${B.icon} ${escapeHtml(B.name)}</b>${dmg}</div>`
+    +`<div style="color:var(--mut)">Refund (balanced half): ${Object.keys(ref).length?Object.entries(ref).map(([id,n])=>`${ITEMS[id]?.icon||'·'} ${n} ${ITEMS[id]?.name||id}`).join(' · '):'<i>no refund — cheap to rebuild</i>'}</div>`
+    +(stored.length?`<div style="margin-top:6px;color:var(--good)">Will spill to you: ${stored.map(s=>`${ITEMS[s.id]?.icon||'·'} ${s.n} ${ITEMS[s.id]?.name||s.id}`).join(' · ')}</div><div style="font-size:11px;color:var(--mut)">Full pack is safe — overflow drops at your feet, nothing is lost.</div>`:`<div style="font-size:11px;color:var(--mut);margin-top:6px">No stored items inside.</div>`)
+    +((best.kind==='storage'||best.kind==='locker')&&best.name?`<div style="font-size:11px;color:var(--mut)">“${escapeHtml(best.name)}”</div>`:'');
+  $('dismantlePanel').classList.add('open');SFX.ui();
 }
+function confirmDismantle(){
+  const best=G.dismantleRef;
+  if(!best||!G.buildings.includes(best)){$('dismantlePanel').classList.remove('open');return;}
+  const B=BUILDINGS[best.kind];
+  const ref=dismantleRefund(best), stored=dismantleStored(best);
+  for(const [id,n] of Object.entries(ref)) give(G.player,id,n);
+  for(const s of stored) give(G.player,s.id,s.n);
+  burst(best.x,best.y,14,'#8fa3b8',3,0.6,4);SFX.build();
+  G.buildings.splice(G.buildings.indexOf(best),1);
+  G.dismantleRef=null;
+  $('dismantlePanel').classList.remove('open');
+  toast(`🧨 Dismantled ${escapeHtml(B.name)} — refund + ${stored.length?'stored loot':''} safe`,'',2400);
+  refreshInv();refreshCraft();if($('buildPanel').classList.contains('open'))refreshBuild();saveGame();
+}
+function demolishAim(){ openDismantlePreview(); }
 function tryDash(){
   const p=G.player;if(!p||p.dashCD>0||p.energy<12)return;
   const ix=(G.keys.KeyD||G.keys.ArrowRight?1:0)-(G.keys.KeyA||G.keys.ArrowLeft?1:0);
@@ -3662,6 +4575,171 @@ function refreshObjectives(){
     if(!done&&first)first=false;
     ul.appendChild(li);
   }
+}
+
+// ---------------- EXPEDITION TOOLS (Phase 1) ----------------
+// Waypoints + compass + survey scanner + exploration journal. All optional,
+// per-world, and duplicate-safe (uid-keyed landmarks, id-keyed first finds).
+const LANDMARK_TYPES={monolith:'Ancient monolith',escapePod:'Escape pod',beaconPad:'Beacon hill',surveyDrone:'Crashed survey drone',fieldCamp:'Abandoned field camp',supplyPod:'Sealed supply pod',obsPillar:'Observation pillar'};
+const LANDMARK_ICON={monolith:'▲',escapePod:'■',beaconPad:'◆',surveyDrone:'🛸',fieldCamp:'⛺',supplyPod:'📦',obsPillar:'🗿'};
+const WP_COLORS=['#5ff2ff','#5dffa0','#ffc357','#ff5d6e','#c07bff','#ffe27b'];
+function hasScanner(){ return G.player&&G.player.inv.some(s=>s&&s.id==='survey_scanner'); }
+function addWaypoint(x,y,label){
+  ensureJournal();
+  if(G.markers.length>=12){toast('Waypoint limit (12) — delete one on the map','bad',2200);return null;}
+  const id=G.markerSeq++;
+  const n=G.markers.length+1;
+  const m={id,x:+x.toFixed(1),y:+y.toFixed(1),label:(label||('WP-'+n)).slice(0,24),color:WP_COLORS[(n-1)%WP_COLORS.length]};
+  G.markers.push(m);G.activeMarkerId=id;
+  renderWpList();saveGame();SFX.ui();
+  toast(`◈ Waypoint <b>${escapeHtml(m.label)}</b> set — <b>V</b> compass points to it`,'',2000);
+  return m;
+}
+function addWaypointAtPlayer(){
+  if(!G.started||!G.player)return;
+  addWaypoint(G.player.x,G.player.y,null);
+}
+function deleteWaypoint(id){
+  G.markers=G.markers.filter(m=>m.id!==id);
+  if(G.activeMarkerId===id)G.activeMarkerId=G.markers[0]?.id??null;
+  renderWpList();saveGame();SFX.ui();
+}
+function activeMarker(){ return G.markers.find(m=>m.id===G.activeMarkerId)||G.markers[0]||null; }
+function toggleCompass(){
+  ensureJournal();G.showCompass=!G.showCompass;updateCompassVisibility();saveGame();SFX.ui();
+}
+function updateCompassVisibility(){
+  const el=$('compass');if(!el)return;
+  el.classList.toggle('off',!G.showCompass);
+  el.style.display=G.showCompass?'block':'none';
+  if(!G.showCompass){const w=$('wpDist');if(w)w.textContent='';}
+}
+function compassBearing(){
+  // screen-space bearing to active marker: 0 = N (-y), clockwise.
+  const m=activeMarker();if(!m||!G.player)return null;
+  const dx=m.x-G.player.x, dy=m.y-G.player.y;
+  const d=Math.hypot(dx,dy);
+  if(d<1.5)return {ang:null,dist:d};
+  const ang=Math.atan2(dx,-dy);
+  return {ang,dist:d};
+}
+function updateCompass(){
+  if(!G.showCompass)return;
+  const el=$('compass');if(!el||!G.player)return;
+  const m=activeMarker();
+  if(!m){el.innerHTML='N ····· — no waypoint (P)';const w=$('wpDist');if(w)w.textContent='';return;}
+  const b=compassBearing();if(!b)return;
+  const dirs=['N','NE','E','SE','S','SW','W','NW'];
+  let arrow='◈',dir='';
+  if(b.ang==null){arrow='◈';dir='HERE';}
+  else{
+    const idx=Math.round(b.ang/(Math.PI/4));const norm=((idx%8)+8)%8;dir=dirs[norm];
+    const arrows=['↑','↗','→','↘','↓','↙','←','↖'];arrow=arrows[norm];
+  }
+  el.innerHTML=`<span style="font-size:14px">${arrow}</span> ${dir} · <span class="cdist">${escapeHtml(m.label)}</span> · ${Math.round(b.dist)}m`;
+  el.title=`${m.label} — ${Math.round(b.dist)}m ${dir} · click or V to hide`;
+  const w=$('wpDist');if(w)w.textContent=`◈ ${m.label}: ${Math.round(b.dist)}m ${dir}`;
+}
+function renderWpList(){
+  const L=$('wpList');if(!L)return;L.innerHTML='';
+  ensureJournal();
+  for(const m of G.markers){
+    const b=document.createElement('button');b.className='ghostBtn';
+    b.style.cssText=`padding:5px 10px;border-color:${m.color};${m.id===G.activeMarkerId?'background:rgba(95,242,255,.15);':''}`;
+    b.textContent=`◈ ${m.label} (${Math.round(m.x-world.size/2)},${Math.round(m.y-world.size/2)})`;
+    b.title='Click = track · Right-click = delete';
+    b.onclick=()=>{G.activeMarkerId=m.id;renderWpList();saveGame();SFX.ui();};
+    b.oncontextmenu=e=>{e.preventDefault();deleteWaypoint(m.id);drawBigMap();};
+    const x=document.createElement('span');x.textContent=' ✕';x.style.opacity='.7';
+    x.onclick=e=>{e.stopPropagation();deleteWaypoint(m.id);drawBigMap();};
+    b.appendChild(x);L.appendChild(b);
+  }
+  if(!G.markers.length){
+    const d=document.createElement('span');d.style.cssText='font-size:11px;color:var(--mut)';
+    d.textContent='No waypoints — press P here, or click the map to drop one.';
+    L.appendChild(d);
+  }
+}
+// --- survey scanner: 1 cell (or 25 energy), 30s cooldown, 12s reveal, 45-tile radius ---
+const SCAN_RARES=new Set(['cobaltVein','sunshardCluster','voidGeode','relicShard','obsidianSpire','lumenCrystal','nickelVein','amberSnag','copperVein','prismSpire']);
+const SCAN_WRECK=new Set(['mechWreck','podDebris','cacheChest','podCache','surveyDrone','fieldCamp','supplyPod','obsPillar']);
+function tryScanFromSlot(slot){
+  if(!G.player)return false;
+  const s=G.player.inv[slot];
+  if(s&&s.id==='survey_scanner')return tryScan();
+  return false;
+}
+function tryScan(){
+  if(!G.started||!G.player||G.over)return false;
+  if(!hasScanner())return false;
+  if(G.scanCD>0){toast(`Scanner recharging — ${Math.ceil(G.scanCD)}s`,'',1500);return true;}
+  if(count(G.player,'cell')>0){take(G.player,'cell',1);}
+  else{
+    if(G.player.energy<25){toast('Need <b>1 cell</b> or <b>25 suit energy</b> to scan','bad',2000);return true;}
+    G.player.energy=Math.max(0,G.player.energy-25);
+  }
+  const R=45,px=G.player.x,py=G.player.y;
+  const hits=[];
+  world.visitRect(px-R,px+R,py-R,py+R,p=>{
+    if(p.dead)return false;
+    const d=Math.hypot(p.x-px,p.y-py);
+    if(d>R)return false;
+    if(SCAN_RARES.has(p.type)||SCAN_WRECK.has(p.type)||p.type==='nest'){
+      hits.push({x:p.x,y:p.y,type:p.type,d});
+    }
+    return false;
+  });
+  hits.sort((a,b)=>a.d-b.d);
+  G.scan={t:12,dur:12,targets:hits.slice(0,40)};
+  G.scanCD=30;
+  SFX.beacon();burst(px,py-1,24,'#5ff2ff',4,0.8,3);
+  if(hits.length)toast(`📡 Scan: <b>${hits.length}</b> signal${hits.length>1?'s':''} — rares ◆ wrecks ◆ nests (12s)`,'rare',2600);
+  else toast('📡 Scan: quiet sector — push further out','',2200);
+  refreshInv();
+  return true;
+}
+// --- exploration journal: uid-keyed landmarks + id-keyed first finds (no duplicates) ---
+function landmarkName(p){
+  if(p.type==='monolith')return `Monolith ${(p.monoIdx||'?')}`;
+  return LANDMARK_TYPES[p.type]||p.type;
+}
+function discoverLandmark(p){
+  ensureJournal();
+  if(!p.uid)return false;
+  if(G.journal.landmarks[p.uid])return false;
+  G.journal.landmarks[p.uid]={type:p.type,name:landmarkName(p),x:+p.x.toFixed(1),y:+p.y.toFixed(1),day:G.day};
+  const bonus={surveyDrone:'+1 circuit logged',fieldCamp:'+2 fiber logged',supplyPod:'supplies logged',obsPillar:'+1 relic logged',monolith:'star-chart logged'}[p.type]||'logged';
+  toast(`✦ Discovered: <b>${escapeHtml(G.journal.landmarks[p.uid].name)}</b> — journal updated (${bonus})`,'rare',3000);
+  SFX.loot();burst(p.x,p.y-1,10,'#c07bff',2.5,0.6,3);
+  if(Object.keys(G.journal.landmarks).length===1)setTimeout(()=>toast('📖 Journal lives in the <b>Expedition Index [C]</b> — optional, no rush','',3200),3200);
+  saveGame();
+  if($('codexPanel').classList.contains('open'))refreshCodex();
+  return true;
+}
+function logFirstFind(id){
+  ensureJournal();
+  if(!ITEMS[id]||G.journal.first[id])return false;
+  G.journal.first[id]={day:G.day};
+  toast(`◈ New resource: <b>${ITEMS[id].icon} ${escapeHtml(ITEMS[id].name)}</b> — journal updated`,'',2200);
+  if($('codexPanel').classList.contains('open'))refreshCodex();
+  saveGame();
+  return true;
+}
+function discoveryTick(){
+  if(!G.player)return;
+  // reveal fog around the player (cheap: chunk box, every ~0.5s)
+  world.revealAround(G.player.x,G.player.y,36);
+  // nearby landmarks auto-log (14-tile walk-up radius)
+  world.visitRect(G.player.x-15,G.player.x+15,G.player.y-15,G.player.y+15,p=>{
+    if(p.dead)return false;
+    if(!LANDMARK_TYPES[p.type])return false;
+    if(p.looted&&p.type!=='monolith'&&p.type!=='escapePod'&&p.type!=='beaconPad'&&p.type!=='obsPillar'){
+      // looted ruins still count (prevents re-farming the toast by leaving/re-entering)
+    }
+    const d=Math.hypot(p.x-G.player.x,p.y-G.player.y);
+    if(d<14)discoverLandmark(p);
+    return false;
+  });
 }
 
 // ---------------- CREATURES ----------------
@@ -3814,8 +4892,8 @@ function solidAt(x,y){
   world.eachSolidNear(x,y,pr=>{if((pr.x-x)**2+(pr.y-y)**2<0.42*0.42){found=pr;return true;}return false;});
   if(found)return found;
   for(const b of G.buildings){const B=BUILDINGS[b.kind];if(!B||!B.blocks)continue;
-    if(b.kind==='door'&&b.open)continue;
-    if((b.kind==='wall'||b.kind==='resinwall')&&b.rot%2===0){if(Math.abs(x-b.x)<0.9&&Math.abs(y-b.y)<0.45)return b;}
+    if((b.kind==='door'||b.kind==='gate')&&b.open)continue;
+    if(isWideWallKind(b.kind)&&b.rot%2===0){if(Math.abs(x-b.x)<0.9&&Math.abs(y-b.y)<0.45)return b;}
     else if(Math.abs(x-b.x)<0.45&&Math.abs(y-b.y)<0.45)return b;}
   return null;
 }
@@ -3848,7 +4926,7 @@ function tryAttack(dt){
     // props — chunk query around the swing (was a full world.props scan)
     world.visitRect(ax-2,ax+2,ay-2,ay+2,pr=>{
       if(pr.dead||pr.hp>1e8)return false;
-      if(pr.type==='beaconPad'||pr.type==='monolith')return false;
+      if(pr.type==='beaconPad'||pr.type==='monolith'||pr.type==='obsPillar')return false;
       const d=Math.hypot(pr.x-ax,pr.y-ay);
       if(d<1.7){
         const ang=Math.atan2(pr.y-p.y,pr.x-p.x);
@@ -3883,7 +4961,7 @@ function tryAttack(dt){
   }
 }
 function isHarvestable(t){return ['bulbTree','fanFern','sporeStalk','bloomBush','regolith','ferrite','crystal','scrapPile','nest','podDebris','mechWreck','copperVein','nickelVein','cobaltVein','sulfurVent','silicaDeposit','carbonDeposit','saltFlat','obsidianSpire','lumenCrystal','sunshardCluster','voidGeode','relicShard','resinTree','glowcapCluster','puffball','tidebloom','thornCactus','mossPatch','amberSnag','reefCoral','colossusTree','prismSpire','shroomTitan','boneRibs','floatRock','glowWillow'].includes(t);}
-function propColor(t){return {bulbTree:'#37f2d4',fanFern:'#2fe8b8',sporeStalk:'#c07bff',bloomBush:'#ff6b8d',regolith:'#8d8794',ferrite:'#ff9a4d',crystal:'#c07bff',scrapPile:'#8fa3b8',nest:'#ff5d6e',podDebris:'#a8b4c4',mechWreck:'#c9853d',copperVein:'#d08a4e',nickelVein:'#c0c8d0',cobaltVein:'#4d7dff',sulfurVent:'#ffe14d',silicaDeposit:'#e8e0c8',carbonDeposit:'#5a5a66',saltFlat:'#ffffff',obsidianSpire:'#3a3a4e',lumenCrystal:'#7df9ff',sunshardCluster:'#ffb347',voidGeode:'#c07bff',relicShard:'#8fa3b8',resinTree:'#ffb347',glowcapCluster:'#b8ffd8',puffball:'#e8e8ff',tidebloom:'#ff9ecf',thornCactus:'#7dff8a',mossPatch:'#5dffa0',amberSnag:'#ff9a3d',reefCoral:'#ff7d9e',colossusTree:'#8fd6a0',prismSpire:'#c07bff',shroomTitan:'#b8ffd8',boneRibs:'#e8dcc8',floatRock:'#8fa3b8',glowWillow:'#bfe9ff'}[t]||'#fff';}
+function propColor(t){return {bulbTree:'#37f2d4',fanFern:'#2fe8b8',sporeStalk:'#c07bff',bloomBush:'#ff6b8d',regolith:'#8d8794',ferrite:'#ff9a4d',crystal:'#c07bff',scrapPile:'#8fa3b8',nest:'#ff5d6e',podDebris:'#a8b4c4',mechWreck:'#c9853d',copperVein:'#d08a4e',nickelVein:'#c0c8d0',cobaltVein:'#4d7dff',sulfurVent:'#ffe14d',silicaDeposit:'#e8e0c8',carbonDeposit:'#5a5a66',saltFlat:'#ffffff',obsidianSpire:'#3a3a4e',lumenCrystal:'#7df9ff',sunshardCluster:'#ffb347',voidGeode:'#c07bff',relicShard:'#8fa3b8',resinTree:'#ffb347',glowcapCluster:'#b8ffd8',puffball:'#e8e8ff',tidebloom:'#ff9ecf',thornCactus:'#7dff8a',mossPatch:'#5dffa0',amberSnag:'#ff9a3d',reefCoral:'#ff7d9e',colossusTree:'#8fd6a0',prismSpire:'#c07bff',shroomTitan:'#b8ffd8',boneRibs:'#e8dcc8',floatRock:'#8fa3b8',glowWillow:'#bfe9ff',surveyDrone:'#5ff2ff',fieldCamp:'#ffb347',supplyPod:'#5dffa0',obsPillar:'#c07bff'}[t]||'#fff';}
 function needTool(pr){return pr.need||0;}
 let hardTipT=0;
 function harvestMult(){const w=weapon();return w.harvest||1;}
@@ -3906,6 +4984,7 @@ function breakProp(pr){
     case 'mechWreck':{const L=pr.loot||{scrap:2};for(const [k,v] of Object.entries(L))if(v>0)drop(k,v);pr.looted=true;pr.loot={};toast('⚙ Salvaged — servos and circuits hum again','good',2200);break;}
     case 'nest':drop('chitin',2+((Math.random()*2)|0));drop('biomass',2);pr.regrowT=420;world.regrowSet.add(pr);toast('Nest burned out — fewer crawlers here for a while','good',2200);break;
     case 'cacheChest':{const L=pr.loot||{};for(const [k,v] of Object.entries(L))if(v>0)drop(k,v);pr.looted=true;pr.loot={};G.flags.lootedMono=true;refreshObjectives();break;}
+    case 'surveyDrone':case 'fieldCamp':case 'supplyPod':case 'obsPillar':{const L=pr.loot||{scrap:2};for(const [k,v] of Object.entries(L))if(v>0){drop(k,v);logFirstFind(k);}pr.looted=true;pr.loot={};discoverLandmark(pr);if(pr.type==='obsPillar'){G.flags.lootedMono=true;refreshObjectives();}toast('✦ Expedition cache secured — journal updated','rare',2600);break;}
     // ---- new resources (bonus scales with tool tier) ----
     case 'copperVein':drop('copper',2+((Math.random()*2)|0)+bonus);break;
     case 'nickelVein':drop('nickel',2+((Math.random()*2)|0)+bonus);break;
@@ -4016,21 +5095,25 @@ function killCreature(c){
 }
 
 // ---------------- BUILDING ----------------
-function ghostValid(kind,gx,gy){
+function ghostValidReason(kind,gx,gy){
   const B=BUILDINGS[kind];
-  if(kind==='floor')return world.walkAt(gx|0,gy|0);
-  if(!world.walkAt(gx|0,gy|0))return false;
+  if(kind==='floor'||kind==='path'){
+    if(!world.walkAt(gx|0,gy|0)) return {ok:false,reason:'Needs land — no open water'};
+    return {ok:true,reason:''};
+  }
+  if(!world.walkAt(gx|0,gy|0)) return {ok:false,reason:'Needs land — no open water'};
   if(kind==='beacon'){
     const d=Math.hypot(gx-world.beaconPad.x,gy-world.beaconPad.y);
-    if(d>12)return false;
+    if(d>12) return {ok:false,reason:'Beacon must rise within the marked ring (follow ◆)'};
   }
   // not on solid prop (spatial grid)
   let blocked=false;
   world.eachSolidNear(gx,gy,pr=>{if((pr.x-gx)**2+(pr.y-gy)**2<0.8*0.8){blocked=true;return true;}return false;});
-  if(blocked)return false;
-  for(const b of G.buildings){if((b.x-gx)**2+(b.y-gy)**2<0.7*0.7&&!(b.kind==='floor'&&kind==='floor'))return false;}
-  return true;
+  if(blocked) return {ok:false,reason:'Blocked — solid growth or wreckage here'};
+  for(const b of G.buildings){if((b.x-gx)**2+(b.y-gy)**2<0.7*0.7&&!((b.kind==='floor'||b.kind==='path')&&(kind==='floor'||kind==='path'))) return {ok:false,reason:`Blocked — ${BUILDINGS[b.kind]?.name||'structure'} here`};}
+  return {ok:true,reason:''};
 }
+function ghostValid(kind,gx,gy){ return ghostValidReason(kind,gx,gy).ok; }
 function screenToWorld(sx,sy){
   const [ccx,ccy]=iso(G.cam.x,G.cam.y);
   const ix=sx-VW/2+ccx, iy=sy-VH/2+ccy;
@@ -4051,10 +5134,11 @@ function placeGhost(){
   const p=G.player,kind=gh.kind,B=BUILDINGS[kind];
   const wpt=screenToWorld(G.mouse.sx,G.mouse.sy);
   const gx=wpt.x,gy=wpt.y;
-  if(!ghostValid(kind,gx,gy)){toast(kind==='beacon'?'Beacon must rise within the <b>marked ring</b> (follow ◆)':'Blocked — find clear ground','bad',1800);return;}
-  for(const [id,n] of Object.entries(B.cost))if(count(p,id)<n)return;
+  const gv=ghostValidReason(kind,gx,gy);
+  if(!gv.ok){toast(kind==='beacon'?'Beacon must rise within the <b>marked ring</b> (follow ◆)':escapeHtml(gv.reason||'Blocked — find clear ground'),'bad',1800);return;}
+  for(const [id,n] of Object.entries(B.cost))if(count(p,id)<n){toast(`Need ${ITEMS[id]?.name||id} ×${n} (have ${count(p,id)})`,'bad',1800);return;}
   for(const [id,n] of Object.entries(B.cost))take(p,id,n);
-  const b={id:G.bId++,kind,x:Math.round(gx)+0.0,y:Math.round(gy)+0.0,rot:G.buildRot,hp:B.hp,maxHp:B.hp,open:false,growth:(kind==='farm'||kind==='greenhouse')?1:0,ammo:kind==='turret'?4:0,done:false,craftPulse:0,openPulse:0,inv:kind==='storage'?Array(20).fill(null):null};
+  const b={id:G.bId++,kind,x:Math.round(gx)+0.0,y:Math.round(gy)+0.0,rot:G.buildRot,hp:B.hp,maxHp:B.hp,open:false,growth:(kind==='farm'||kind==='greenhouse')?1:0,ammo:kind==='turret'?4:0,done:false,craftPulse:0,openPulse:0,inv:isStorageKind(kind)?Array(storageSlots({kind})).fill(null):null,name:''};
   // snap floor/wall to tile center
   b.x=Math.floor(gx)+0.5;b.y=Math.floor(gy)+0.5;
   G.buildings.push(b);
@@ -4062,8 +5146,13 @@ function placeGhost(){
   if(kind==='campfire'){G.flags.builtCamp=true;p.respawn={x:b.x,y:b.y};toast('🔥 Camp lit — heal aura, cook zone, <b>respawn set</b>','good',2800);}
   if(kind==='workbench'){G.flags.builtBench=true;toast('🛠 Workbench online — <b>Tools & Tech</b> unlocked nearby','good',2800);}
   if(kind==='beacon'){G.flags.beaconPlaced=true;toast('📡 Beacon frame raised — press <b>E</b> at it to start the pulse','rare',3600);}
+  if(kind==='bed'){p.respawn={x:b.x,y:b.y};toast('🛏️ Field bed placed — <b>E</b> to rest, respawn set','good',2600);}
+  if(kind==='repair'){toast('🧰 Repair station online — <b>E</b> fixes the worst hurt structure in 10m · repairs nearby cost less','good',3000);}
+  if(isStorageKind(kind)){toast(`📦 ${B.name} placed — <b>E</b> to open${kind==='locker'?' (40 slots)':''} · name it`,`good`,2400);}
   refreshInv();refreshCraft();refreshBuild();refreshObjectives();saveGame();
-  if(!G.keys.ShiftLeft) {G.buildGhost=null;$('buildBar').style.display='none';}
+  updateBuildBar();
+  const keep=(G.repeatBuild&&isRepeatKind(kind))||G.keys.ShiftLeft;
+  if(!keep) {G.buildGhost=null;$('buildBar').style.display='none';}
 }
 
 // ---------------- DEFENSE / WIN ----------------
@@ -4154,7 +5243,7 @@ function update(dt){
   p.energy=clamp(p.energy+dt*(p.moving?4:9),0,100);
   p.food=clamp(p.food-dt*(100/540)*(sprint?1.8:1),0,100); // ~9min to empty
   if(p.food<=0){p.hp-=dt*3;if(Math.random()<dt) floater(p.x,p.y-1,'starving!','#ff5d6e');}
-  const nearCamp=G.buildings.some(b=>(b.kind==='campfire'||b.kind==='furnace')&&((b.x-p.x)**2+(b.y-p.y)**2)<16);
+  const nearCamp=G.buildings.some(b=>(b.kind==='campfire'||b.kind==='furnace'||b.kind==='bed')&&((b.x-p.x)**2+(b.y-p.y)**2)<16);
   if(p.equip.mod==='mod_regen'||nearCamp){p.hp=clamp(p.hp+dt*(nearCamp?2:1)*(p.food>10?1:0.3),0,p.maxHp);}
   p.hurtT-=dt;p.eatCD-=dt;
   if(p.hp<=0&&!G.over){die();}
@@ -4202,7 +5291,7 @@ function update(dt){
       for(const c of G.creatures){if(c.dead)continue;if(Math.hypot(c.x-pr.x,c.y-(pr.y))<0.55){damageCreature(c,pr.dmg,pr.x-pr.vx*0.1,pr.y-pr.vy*0.1);hit=true;break;}}
       if(hit){G.projs.splice(i,1);continue;}
       world.visitRect(pr.x-1,pr.x+1,pr.y-1,pr.y+1,pr2=>{
-        if(pr2.dead||pr2.hp>1e8)return false;if(pr2.type==='monolith'||pr2.type==='beaconPad')return false;
+        if(pr2.dead||pr2.hp>1e8)return false;if(pr2.type==='monolith'||pr2.type==='beaconPad'||pr2.type==='obsPillar')return false;
         if(needTool(pr2)>1)return false; // bolts can't crack hard ores — use the right tool
         if((pr2.x-pr.x)**2+(pr2.y-pr.y)**2<0.45){pr2.hp-=10;pr2.hitFlash=0.15;if(pr2.hp<=0)breakProp(pr2);burst(pr.x,pr.y,4,'#5ff2ff',2,0.3,2);hit=true;return true;}
         return false;
@@ -4213,8 +5302,8 @@ function update(dt){
   // buildings tick
   for(const b of G.buildings){
     b.craftPulse=Math.max(0,(b.craftPulse||0)-dt*2);b.openPulse=Math.max(0,(b.openPulse||0)-dt*2);
-    if(b.kind==='farm'&&(b.growth||0)<1)b.growth=Math.min(1,(b.growth||0)+dt/150);
-    if(b.kind==='greenhouse'&&(b.growth||0)<1)b.growth=Math.min(1,(b.growth||0)+dt/150);
+    if(b.kind==='farm'&&(b.growth||0)<1)b.growth=Math.min(1,(b.growth||0)+dt/150*(G.weather&&G.weather.kind==='rain'?2:1));
+    if(b.kind==='greenhouse'&&(b.growth||0)<1)b.growth=Math.min(1,(b.growth||0)+dt/150*(G.weather&&G.weather.kind==='rain'?2:1));
     if(b.kind==='turret')turretTick(b,dt);
     // slow self-repair when no hostiles press the camp
     if(b.hp<b.maxHp){
@@ -4246,6 +5335,15 @@ function update(dt){
   // HUD throttle
   hudT-=dt;if(hudT<=0){hudT=0.15;updateHUD();}
   if(hardTipT>0)hardTipT-=dt;
+  // Phase-3 weather + hazards (seeded, throttled inside)
+  if(G.weather===undefined||G.weather===null)ensureWeather();
+  updateWeather(dt);
+  updateHazards(dt);
+  // expedition timers (cheap, per-frame)
+  if(G.scanCD>0)G.scanCD-=dt;
+  if(G.scan){G.scan.t-=dt;if(G.scan.t<=0)G.scan=null;}
+  discT-=dt;if(discT<=0){discT=0.5;discoveryTick();}
+  if(G.showCompass)updateCompass();
   ambFx(dt);
   // chunk streaming — keep nearby resident, background-fill the rest (time-sliced)
   streamT-=dt;
@@ -4255,7 +5353,7 @@ function update(dt){
   G.saveT-=dt;if(G.saveT<=0){G.saveT=25;saveGame();}
   refreshObjectivesThrottled();
 }
-let hudT=0,objT=0,streamT=0;
+let hudT=0,objT=0,streamT=0,discT=0;
 function refreshObjectivesThrottled(){objT-=1;if(objT<=0){objT=30;refreshObjectives();}}
 function moveCollide(p,dx,dy){
   let nx=p.x+dx,ny=p.y+dy;
@@ -4269,10 +5367,10 @@ function moveCollide(p,dx,dy){
   if(hit)return;
   for(const b of G.buildings){
     const B=BUILDINGS[b.kind];if(!B||!B.blocks)continue;
-    if(b.kind==='door'&&b.open)continue;
-    if((b.kind==='wall'||b.kind==='resinwall')&&b.rot%2===0){if(Math.abs(nx-b.x)<0.95&&Math.abs(ny-b.y)<0.5)return;}
+    if((b.kind==='door'||b.kind==='gate')&&b.open)continue;
+    if(isWideWallKind(b.kind)&&b.rot%2===0){if(Math.abs(nx-b.x)<0.95&&Math.abs(ny-b.y)<0.5)return;}
     else{if(Math.abs(nx-b.x)<0.5&&Math.abs(ny-b.y)<0.5)return;}
-    if(b.kind==='floor')continue;
+    if(b.kind==='floor'||b.kind==='path')continue;
   }
   p.x=nx;p.y=ny;
 }
@@ -4284,7 +5382,7 @@ function takePickup(k){
   for(const s of G.player.inv){if(s&&s.id===k.id&&def.stack>1&&s.n<def.stack){const t=Math.min(left,def.stack-s.n);s.n+=t;left-=t;if(!left)break;}}
   if(left>0)for(let i=0;i<G.player.inv.length&&left>0;i++){if(!G.player.inv[i]){const t=Math.min(left,def.stack||1);G.player.inv[i]={id:k.id,n:t};left-=t;}}
   if(left>0){dropPickup(k.id,left,k.x,k.y);}
-  else{SFX.pickup();floater(G.player.x,G.player.y-1.2,`+${k.n} ${def.name}`,'#bfefff');	if(k.id==='fiber')G.stats.fiberGathered+=k.n;}
+  else{SFX.pickup();floater(G.player.x,G.player.y-1.2,`+${k.n} ${def.name}`,'#bfefff');	if(k.id==='fiber')G.stats.fiberGathered+=k.n;logFirstFind(k.id);}
   refreshInv();
 }
 function hurtPlayer(dmg,fx,fy){
@@ -4429,15 +5527,33 @@ function findInteract(){
     if(pr.dead)return false;
     const d=(pr.x-p.x)**2+(pr.y-p.y)**2;
     if(d<bd){
-      if(['cacheChest','podCache','podDebris','mechWreck','monolith','beaconPad','escapePod'].includes(pr.type)){bd=d;kind='prop';ref=pr;
-        label=pr.type==='monolith'?'◈ Read glyphs [E]':pr.type==='beaconPad'?'◈ Beacon site — build here [B]':pr.type==='escapePod'?'◈ Escape pod — rest & repair [E]':pr.type==='mechWreck'?'⚙ Salvage wreckage [E]':(pr.looted?'Empty':'📦 Open [E]');}
+      if(['cacheChest','podCache','podDebris','mechWreck','surveyDrone','fieldCamp','supplyPod','obsPillar','monolith','beaconPad','escapePod'].includes(pr.type)){bd=d;kind='prop';ref=pr;
+        label=pr.type==='monolith'?'◈ Read glyphs [E]':pr.type==='beaconPad'?'◈ Beacon site — build here [B]':pr.type==='escapePod'?'◈ Escape pod — rest & repair [E]':pr.type==='mechWreck'?'⚙ Salvage wreckage [E]':pr.type==='surveyDrone'?'🛸 Survey drone [E]':pr.type==='fieldCamp'?'⛺ Field camp [E]':pr.type==='supplyPod'?'📦 Supply pod [E]':pr.type==='obsPillar'?'🗿 Ancient pillar [E]':(pr.looted?'Empty':'📦 Open [E]');}
     }
     return false;
   });
   for(const b of G.buildings){
     const d=(b.x-p.x)**2+(b.y-p.y)**2;
     if(d<3.2*3.2&&d<bd){bd=d;kind='b';ref=b;
-      label=b.kind==='storage'?'📦 Crate [E]':b.kind==='farm'?((b.growth>=1)?'🌱 Harvest [E]':'🌱 Growing...'):b.kind==='greenhouse'?((b.growth>=1)?'🏡 Harvest thornfruit [E]':'🏡 Growing...'):b.kind==='workbench'?'🛠 Workbench [E]':b.kind==='furnace'?'♨ Furnace [E]':b.kind==='door'?'🚪 Door [E]':b.kind==='turret'?`🤖 Turret (${b.ammo||0} cells) [E]`:b.kind==='beacon'?'📡 Beacon [E] — start pulse':b.kind==='campfire'?'🔥 Rest (set spawn) [E]':b.kind==='arc_pylon'?'🗼 Arc pylon — clean light':'';}
+      const hurt=b.hp<b.maxHp-0.5;
+      const repHint=hurt?` · <span style="color:var(--warn)">🔧 ${escapeHtml(repairCostLabel(b))} [T]</span>`:'';
+      const nm=(b.name||'').trim();
+      const disp=nm?`“${escapeHtml(nm)}”`:'';
+      label=(b.kind==='storage'||b.kind==='locker')?`${BUILDINGS[b.kind]?.icon||'📦'} ${disp||BUILDINGS[b.kind]?.name||'Crate'} [E]${repHint}`
+      :b.kind==='farm'?((b.growth>=1)?'🌱 Harvest [E]':'🌱 Growing...')+repHint
+      :b.kind==='greenhouse'?((b.growth>=1)?'🏡 Harvest thornfruit [E]':'🏡 Growing...')+repHint
+      :b.kind==='workbench'?'🛠 Workbench [E]'+repHint
+      :b.kind==='furnace'?'♨ Furnace [E]'+repHint
+      :b.kind==='door'?'🚪 Door [E]'+repHint
+      :b.kind==='gate'?`🚧 Gate [E]${b.open?' (open)':''}`+repHint
+      :b.kind==='turret'?`🤖 Turret (${b.ammo||0} cells) [E]`+repHint
+      :b.kind==='beacon'?'📡 Beacon [E] — start pulse'+repHint
+      :b.kind==='campfire'?'🔥 Rest (set spawn) [E]'+repHint
+      :b.kind==='bed'?'🛏️ Bed [E] — rest'+repHint
+      :b.kind==='repair'?'🧰 Repair rig [E] — fix worst in 10m'+repHint
+      :b.kind==='arc_pylon'?'🗼 Arc pylon — clean light'+repHint
+      :b.kind==='lamp'?'💡 Arc lamp'+repHint
+      :hurt?`🔧 Repair [E] — ${escapeHtml(repairCostLabel(b))}`:(BUILDINGS[b.kind]?`${BUILDINGS[b.kind].icon} ${escapeHtml(BUILDINGS[b.kind].name)} — intact`:'');}
   }
   G.interactTarget=kind?{kind,ref}:null;
   const tip=$('interactTip');
@@ -4505,7 +5621,7 @@ function render(t){
   }
   // floors first
   for(const b of G.buildings){
-    if(b.kind!=='floor')continue;
+    if(b.kind!=='floor'&&b.kind!=='path')continue;
     const [sx,sy]=w2s(b.x,b.y);
     if(sx<-100||sy<-100||sx>VW+100||sy>VH+100)continue;
     drawBuildingShape(ctx,b,sx,sy,t);
@@ -4518,7 +5634,7 @@ function render(t){
     return false;
   });
   for(const b of G.buildings){
-    if(b.kind==='floor')continue;
+    if(b.kind==='floor'||b.kind==='path')continue;
     if(b.x<x0-2||b.x>x1+2||b.y<y0-3||b.y>y1+3)continue;
     draws.push({s:b.x+b.y+0.01,k:1,ref:b});
   }
@@ -4547,6 +5663,16 @@ function render(t){
       if(G.interactTarget&&G.interactTarget.ref===o){ctx.strokeStyle='rgba(95,242,255,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(sx,sy,24,11,0,0,6.29);ctx.stroke();}
     }else if(d.k===1){
       const [sx,sy]=w2s(o.x,o.y);drawBuildingShape(ctx,o,sx,sy,t);
+      // Phase-2 damaged indicator: uniform HP bar + wrench for any hurt structure
+      if(o.hp<o.maxHp-0.5){
+        const f=Math.max(0,o.hp/o.maxHp);
+        ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(sx-18,sy-64,36,5);
+        ctx.fillStyle=f>0.5?'#5dffa0':f>0.25?'#ffc357':'#ff5d6e';
+        ctx.fillRect(sx-18,sy-64,36*f,5);
+        ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+        ctx.fillStyle=`rgba(255,211,123,${0.7+0.3*Math.sin(t*5)})`;
+        ctx.fillText('🔧',sx+22,sy-58);
+      }
       if(G.interactTarget&&G.interactTarget.ref===o){ctx.strokeStyle='rgba(93,255,160,.9)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(sx,sy,28,13,0,0,6.29);ctx.stroke();}
     }else if(d.k===2){
       const [sx,sy]=w2s(o.x,o.y-0.15+Math.sin(t*4+o.x)*0.06);
@@ -4578,13 +5704,62 @@ function render(t){
   // ghost
   if(G.buildGhost){
     const gx=Math.floor(G.mouse.wx)+0.5,gy=Math.floor(G.mouse.wy)+0.5;
-    const ok=ghostValid(G.buildGhost.kind,gx,gy);
+    const gv=ghostValidReason(G.buildGhost.kind,gx,gy);
     const [sx,sy]=w2s(gx,gy);
     ctx.globalAlpha=0.65;
     drawBuildingShape(ctx,{kind:G.buildGhost.kind,rot:G.buildRot,hp:1,maxHp:1,growth:1,ammo:3},sx,sy,t);
     ctx.globalAlpha=1;
-    ctx.strokeStyle=ok?'rgba(93,255,160,.9)':'rgba(255,93,110,.9)';ctx.lineWidth=2;
+    ctx.strokeStyle=gv.ok?'rgba(93,255,160,.9)':'rgba(255,93,110,.9)';ctx.lineWidth=2;
     ctx.beginPath();ctx.ellipse(sx,sy,30,14,0,0,6.29);ctx.stroke();
+    if(!gv.ok){
+      // clearly indicated blocked tile: red diamond + reason
+      ctx.fillStyle='rgba(255,93,110,.25)';
+      ctx.beginPath();ctx.moveTo(sx,sy-16);ctx.lineTo(sx+32,sy);ctx.lineTo(sx,sy+16);ctx.lineTo(sx-32,sy);ctx.closePath();ctx.fill();
+      ctx.lineWidth=2;ctx.strokeStyle='rgba(255,93,110,.9)';ctx.stroke();
+      ctx.fillStyle='#ff8d9a';ctx.font='bold 12px sans-serif';ctx.textAlign='center';
+      ctx.fillText('✕ blocked',sx,sy-24);
+      ctx.font='11px sans-serif';ctx.fillStyle='#ffc9ce';
+      ctx.fillText(gv.reason.slice(0,42),sx,sy+26);
+    }else{
+      // placement cost preview in world (pack counts)
+      const B=BUILDINGS[G.buildGhost.kind];
+      ctx.font='11px sans-serif';ctx.textAlign='center';
+      ctx.fillStyle='rgba(0,0,0,.6)';ctx.fillRect(sx-70,sy+16,140,16);
+      ctx.fillStyle='#fff';
+      ctx.fillText(Object.entries(B.cost||{}).map(([id,n])=>`${ITEMS[id]?.icon||'·'}${count(G.player,id)}/${n}`).join('  '),sx,sy+28);
+    }
+  }
+  // survey scan rings + waypoint beacons (world-space, cheap strokes only)
+  if(G.scan){
+    const k=1-Math.max(0,G.scan.t)/G.scan.dur;
+    for(const tg of G.scan.targets){
+      const [sx,sy]=w2s(tg.x,tg.y);
+      if(sx<-60||sy<-80||sx>VW+60||sy>VH+80)continue;
+      const pulse=1+0.25*Math.sin(t*6+tg.x);
+      ctx.strokeStyle=tg.type==='nest'?'rgba(255,93,110,.9)':'rgba(255,225,77,.9)';
+      ctx.lineWidth=2;
+      ctx.beginPath();ctx.ellipse(sx,sy-10,20*pulse,10*pulse,0,0,6.29);ctx.stroke();
+      ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=1;
+      ctx.beginPath();ctx.ellipse(sx,sy-10,28*pulse,14*pulse,0,0,6.29);ctx.stroke();
+      ctx.fillStyle=tg.type==='nest'?'#ff5d6e':'#ffe14d';ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+      ctx.fillText(tg.type==='nest'?'✦ nest':'✦',sx,sy-32-6*k);
+    }
+    // expanding pulse from the player
+    const [psx,psy]=w2s(p.x,p.y);
+    ctx.strokeStyle=`rgba(95,242,255,${0.5*(G.scan.t/G.scan.dur)})`;ctx.lineWidth=3;
+    ctx.beginPath();ctx.ellipse(psx,psy-10,30+k*160,15+k*80,0,0,6.29);ctx.stroke();
+  }
+  for(const m of G.markers){
+    const [sx,sy]=w2s(m.x,m.y);
+    if(sx<-60||sy<-80||sx>VW+60||sy>VH+80)continue;
+    const act=m.id===G.activeMarkerId;
+    ctx.strokeStyle=m.color;ctx.lineWidth=act?2.5:1.5;
+    ctx.setLineDash(act?[]:[5,4]);
+    ctx.beginPath();ctx.ellipse(sx,sy-18,14,26,0,0,6.29);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle=m.color;ctx.font=`bold ${act?15:12}px sans-serif`;ctx.textAlign='center';
+    ctx.fillText('◈',sx,sy-44+Math.sin(t*2+m.id)*2);
+    if(act){ctx.fillStyle='#fff';ctx.font='11px sans-serif';ctx.fillText(m.label,sx,sy-56);}
   }
   // particles
   for(const q of G.parts){
@@ -4629,6 +5804,9 @@ function render(t){
       if(b.kind==='arc_pylon')addLight(b.x,b.y,220,1,'rgba(200,160,255,.55)');
       if(b.kind==='beacon')addLight(b.x,b.y,220,1,b.done?'rgba(93,255,160,.5)':'rgba(255,190,110,.4)');
       if(b.kind==='turret')addLight(b.x,b.y,60,0.5,'rgba(255,110,120,.4)');
+      if(b.kind==='bed')addLight(b.x,b.y,50,0.35,'rgba(140,240,255,.35)');
+      if(b.kind==='repair')addLight(b.x,b.y,90,0.7,'rgba(255,211,123,.45)');
+      if(b.kind==='planter')addLight(b.x,b.y,40,0.3,'rgba(93,255,160,.3)');
     }
     // player visor lamp
     {const [sx,sy]=w2s(p.x,p.y-1);const g2=lctx.createRadialGradient(sx,sy,4,sx,sy,170);
@@ -4642,6 +5820,65 @@ function render(t){
   if(!night){
     ctx.fillStyle=fogGrad;ctx.fillRect(0,0,VW,VH);
   }
+  // ---- Phase-3: hazard warnings + weather overlays (restrained, cached) ----
+  try{
+    ensureWeather();
+    const wNow=G.weather;
+    if(G.nearHazards&&G.nearHazards.length){
+      for(const hz of G.nearHazards){
+        const hxp=(hz.x-hz.y-G.cam.x+G.cam.y)*32+VW/2, hyp=(hz.x+hz.y-G.cam.x-G.cam.y)*16+VH/2;
+        if(hxp<-80||hyp<-100||hxp>VW+80||hyp>VH+100)continue;
+        const dd=Math.hypot(hz.x-p.x,hz.y-p.y);
+        const col=hz.type==='heat'?'255,120,60':hz.type==='spore'?'120,255,160':'192,123,255';
+        const pulse=0.55+0.35*Math.sin(t*4+hz.x*1.7+hz.y);
+        ctx.strokeStyle='rgba('+col+','+pulse.toFixed(2)+')';ctx.lineWidth=dd<2.2?2.5:1.5;
+        ctx.beginPath();ctx.ellipse(hxp,hyp-8,30,15,0,0,6.29);ctx.stroke();
+        ctx.strokeStyle='rgba('+col+',0.35)';ctx.lineWidth=1;
+        ctx.beginPath();ctx.ellipse(hxp,hyp-8,70,35,0,0,6.29);ctx.stroke();
+        if(dd<8){
+          ctx.fillStyle='rgba('+col+',0.9)';ctx.font='bold 13px sans-serif';ctx.textAlign='center';
+          ctx.fillText(hz.type==='heat'?'HEAT':hz.type==='spore'?'SPORES':'CHARGED',hxp,hyp-44);
+        }
+        if(hz.type==='crystal'&&dd<2.2&&G.crystalT>3.2){
+          const k=(G.crystalT-3.2)/0.8;
+          ctx.strokeStyle='rgba(255,255,255,'+(0.4+0.5*k).toFixed(2)+')';ctx.lineWidth=2;
+          ctx.beginPath();ctx.ellipse(hxp,hyp-8,30*(1-k*0.5),15*(1-k*0.5),0,0,6.29);ctx.stroke();
+        }
+      }
+    }
+    if(G.strikes&&G.strikes.length){
+      for(const st of G.strikes){
+        const sxp=(st.x-st.y-G.cam.x+G.cam.y)*32+VW/2, syp=(st.x+st.y-G.cam.x-G.cam.y)*16+VH/2;
+        if(sxp<-60||syp<-80||sxp>VW+60||syp>VH+80)continue;
+        const k=1-Math.max(0,st.t)/st.dur;
+        ctx.strokeStyle='rgba(255,120,110,'+(0.5+0.4*Math.sin(t*20)).toFixed(2)+')';ctx.lineWidth=2;
+        ctx.beginPath();ctx.ellipse(sxp,syp-6,12+k*22,6+k*11,0,0,6.29);ctx.stroke();
+        ctx.strokeStyle='rgba(255,220,150,0.7)';ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.ellipse(sxp,syp-6,26,13,0,0,6.29);ctx.stroke();
+        ctx.fillStyle='#ffd27b';ctx.font='bold 14px sans-serif';ctx.textAlign='center';
+        ctx.fillText('!',sxp,syp-30);
+      }
+    }
+    if(wNow&&wNow.kind!=='clear'&&G.wxCache&&G.wxCache.drops){
+      const red=!!G.weatherReduced, drops=G.wxCache.drops;
+      const step=red?3:1;
+      ctx.lineWidth=1;
+      if(wNow.kind==='rain'||wNow.kind==='storm'){
+        ctx.strokeStyle=wNow.kind==='storm'?'rgba(170,210,255,0.4)':'rgba(150,220,255,0.32)';
+        ctx.beginPath();
+        for(let i=0;i<drops.length;i+=step){const dr=drops[i];const yy=((dr.y+t*dr.spd*0.7)%1+1)%1;const xx=(dr.x+t*0.02*(1+dr.ph*0.1))%1;const sx=xx*VW,sy=yy*VH;ctx.moveTo(sx,sy);ctx.lineTo(sx-4,sy+13);}
+        ctx.stroke();
+        if(wNow.kind==='storm'){ctx.fillStyle='rgba(20,40,80,0.18)';ctx.fillRect(0,0,VW,VH);}
+      }else if(wNow.kind==='ash'){
+        for(let i=0;i<drops.length;i+=step){const dr=drops[i];const yy=((dr.y+t*dr.spd*0.25)%1+1)%1;const xx=(dr.x+Math.sin(t*0.8+dr.ph)*0.02+1)%1;ctx.fillStyle='rgba(200,150,110,0.4)';ctx.fillRect(xx*VW,yy*VH,2.5,2.5);}
+        ctx.fillStyle='rgba(120,70,40,0.10)';ctx.fillRect(0,0,VW,VH);
+      }else if(wNow.kind==='spore'){
+        for(let i=0;i<drops.length;i+=step){const dr=drops[i];const yy=((dr.y+Math.sin(t*0.5+dr.ph)*0.03)%1+1)%1;const xx=(dr.x+t*0.015*dr.spd+1)%1;const pl=0.5+0.5*Math.sin(t*2+dr.ph);ctx.fillStyle='rgba(140,255,180,'+(0.18+0.25*pl).toFixed(2)+')';ctx.beginPath();ctx.arc(xx*VW,yy*VH,2.5+2*pl,0,6.29);ctx.fill();}
+        ctx.fillStyle='rgba(80,220,150,0.06)';ctx.fillRect(0,0,VW,VH);
+      }
+    }
+    if(G.flashT>0&&!G.weatherReduced){ctx.fillStyle='rgba(220,235,255,'+Math.min(0.35,G.flashT*1.5).toFixed(2)+')';ctx.fillRect(0,0,VW,VH);}
+  }catch(e){}
   // crosshair follows mouse
   const ch=$('crosshair');
   ch.style.left=G.mouse.sx+'px';ch.style.top=G.mouse.sy+'px';
@@ -4683,6 +5920,13 @@ function drawTileFast(ti,x,y,sx,sy,t){
 }
 // minimap
 let miniT=0,miniImg=null,miniBase=null,miniTmp=null;
+function isLandmarkKnown(p){
+  if(!p||!p.uid)return false;
+  ensureJournal();
+  if(G.journal.landmarks[p.uid])return true;
+  if(!G.player)return false;
+  return Math.hypot(p.x-G.player.x,p.y-G.player.y)<32;
+}
 function drawMini(){
   miniT--;
   const S=world.size;
@@ -4694,7 +5938,7 @@ function drawMini(){
       const tx=(i/w*S)|0,ty=(j/h*S)|0;
       const ti=world.tiles[ty*S+tx];
       let r=8,g2=12,b=22;
-      if(ti===255){r=8;g2=12;b=22;} // not streamed yet — dark fog
+      if(ti===255||!world.isExploredTile(tx,ty)){r=8;g2=12;b=22;} // fog: never auto-reveal
       else if(ti===0){r=6;g2=22;b=48;}else if(ti===1){r=10;g2=58;b=92;}else if(ti===2){r=61;g2=107;b=107;}
       else if(ti===3){r=20;g2=82;b=92;}else if(ti===4){r=15;g2=74;b=80;}else if(ti===5){r=84;g2=73;b=78;}
       else if(ti===6){r=74;g2=43;b=53;}else if(ti===7){r=58;g2=44;b=102;}else{r=54;g2=64;b=90;}
@@ -4708,15 +5952,45 @@ function drawMini(){
   if(miniBase)mg.drawImage(miniBase,0,0);
   const sc=344/world.size;
   const dot=(x,y,c,r=3)=>{mg.fillStyle=c;mg.beginPath();mg.arc(x*sc,y*sc,r,0,6.29);mg.fill();};
-  for(const m of world.monoliths)dot(m.x,m.y,'#c07bff',4);
-  dot(world.beaconPad.x,world.beaconPad.y,'#5ff2ff',4);
-  dot(world.crash.x,world.crash.y,'#ffb347',3);
+  // discovered landmarks only (nearby ones peek through fog)
+  world.visitRect(G.player.x-60,G.player.x+60,G.player.y-60,G.player.y+60,p=>{
+    if(p.dead||!LANDMARK_TYPES[p.type])return false;
+    dot(p.x,p.y,p.type==='monolith'?'#c07bff':p.type==='beaconPad'?'#5ff2ff':p.type==='obsPillar'?'#c07bff':'#ffd27b',p.type==='monolith'?4:3);
+    return false;
+  });
+  for(const uid of Object.keys(G.journal?.landmarks||{})){
+    const e=G.journal.landmarks[uid];
+    if(Math.hypot(e.x-G.player.x,e.y-G.player.y)<62)continue; // already drawn above
+    dot(e.x,e.y,e.type==='monolith'?'#c07bff':e.type==='beaconPad'?'#5ff2ff':'#ffd27b',3);
+  }
+  // beacon hill + crash stay visible once explored (they are starting knowledge)
+  if(world.isExploredTile(world.beaconPad.x|0,world.beaconPad.y|0))dot(world.beaconPad.x,world.beaconPad.y,'#5ff2ff',4);
+  if(world.isExploredTile(world.crash.x|0,world.crash.y|0))dot(world.crash.x,world.crash.y,'#ffb347',3);
   for(const b of G.buildings)dot(b.x,b.y,'#5dffa0',2.5);
+  // survey pings
+  if(G.scan)for(const t of G.scan.targets){dot(t.x,t.y,t.type==='nest'?'#ff5d6e':'#ffe14d',3);}
+  // waypoints always
+  for(const m of G.markers){
+    mg.fillStyle=m.id===G.activeMarkerId?'#fff':m.color;
+    mg.strokeStyle='#000';mg.lineWidth=1.5;
+    mg.beginPath();mg.arc(m.x*sc,m.y*sc,m.id===G.activeMarkerId?6:4.5,0,6.29);mg.fill();mg.stroke();
+    mg.fillStyle=m.color;mg.beginPath();mg.arc(m.x*sc,m.y*sc,2.2,0,6.29);mg.fill();
+  }
   // player arrow
   const px=G.player.x*sc,py=G.player.y*sc;
   mg.fillStyle='#fff';mg.strokeStyle='#000';
   mg.beginPath();mg.arc(px,py,5,0,6.29);mg.fill();mg.stroke();
   mg.fillStyle='#5ff2ff';mg.beginPath();mg.arc(px,py,3,0,6.29);mg.fill();
+  // active-waypoint bearing edge tick
+  const am=activeMarker();
+  if(am&&G.showCompass){
+    const dx=am.x-G.player.x,dy=am.y-G.player.y,d=Math.hypot(dx,dy);
+    if(d>4){
+      const a=Math.atan2(dx,-dy);
+      mg.fillStyle=am.color;mg.font='bold 13px sans-serif';mg.textAlign='center';
+      mg.fillText('◈',172+Math.sin(a)*158,172-Math.cos(a)*158);
+    }
+  }
 }
 function drawBigMap(){
   const S=world.size,N=640;
@@ -4725,7 +5999,7 @@ function drawBigMap(){
     const tx=(i/N*S)|0,ty=(j/N*S)|0;
     const ti=world.tiles[ty*S+tx];
     let r=8,g2=12,b=22;
-    if(ti===255){r=8;g2=12;b=22;}
+    if(ti===255||!world.isExploredTile(tx,ty)){r=8;g2=12;b=22;}
     else if(ti===0){r=6;g2=22;b=48;}else if(ti===1){r=10;g2=58;b=92;}else if(ti===2){r=61;g2=107;b=107;}
     else if(ti===3){r=20;g2=90;b=95;}else if(ti===4){r=15;g2=95;b=85;}else if(ti===5){r=95;g2=85;b=88;}
     else if(ti===6){r=90;g2=50;b=60;}else if(ti===7){r=80;g2=60;b=140;}else{r=60;g2=75;b=105;}
@@ -4734,10 +6008,39 @@ function drawBigMap(){
   bg.putImageData(img,0,0);
   const sc=N/S;
   bg.font='bold 22px sans-serif';bg.textAlign='center';
-  bg.fillStyle='#c07bff';for(const m of world.monoliths){bg.fillText('▲',m.x*sc,m.y*sc);}
-  bg.fillStyle='#5ff2ff';bg.fillText('◆',world.beaconPad.x*sc,world.beaconPad.y*sc);
-  bg.fillStyle='#ffb347';bg.fillText('■',world.crash.x*sc,world.crash.y*sc);
+  // discovered landmarks only + nearby peek (never auto-reveal far terrain markers)
+  const drawn=new Set();
+  world.visitRect(G.player.x-80,G.player.x+80,G.player.y-80,G.player.y+80,p=>{
+    if(p.dead||!LANDMARK_TYPES[p.type]||drawn.has(p.uid))return false;
+    drawn.add(p.uid);
+    bg.fillStyle=p.type==='monolith'?'#c07bff':p.type==='beaconPad'?'#5ff2ff':p.type==='obsPillar'?'#c07bff':'#ffd27b';
+    bg.fillText(LANDMARK_ICON[p.type]||'◈',p.x*sc,p.y*sc);
+    return false;
+  });
+  for(const uid of Object.keys(G.journal?.landmarks||{})){
+    if(drawn.has(uid))continue;
+    const e=G.journal.landmarks[uid];
+    bg.fillStyle=e.type==='monolith'?'#c07bff':e.type==='beaconPad'?'#5ff2ff':'#ffd27b';
+    bg.fillText(LANDMARK_ICON[e.type]||'◈',e.x*sc,e.y*sc);
+  }
+  if(world.isExploredTile(world.beaconPad.x|0,world.beaconPad.y|0)){bg.fillStyle='#5ff2ff';bg.fillText('◆',world.beaconPad.x*sc,world.beaconPad.y*sc);}
+  if(world.isExploredTile(world.crash.x|0,world.crash.y|0)){bg.fillStyle='#ffb347';bg.fillText('■',world.crash.x*sc,world.crash.y*sc);}
   for(const b of G.buildings){bg.fillStyle='#5dffa0';bg.fillRect(b.x*sc-3,b.y*sc-3,6,6);}
+  if(G.scan){
+    bg.font='bold 18px sans-serif';
+    for(const t of G.scan.targets){bg.fillStyle=t.type==='nest'?'#ff5d6e':'#ffe14d';bg.fillText('✦',t.x*sc,t.y*sc);}
+    bg.font='bold 22px sans-serif';
+  }
+  bg.font='bold 16px sans-serif';
+  for(const m of G.markers){
+    bg.fillStyle=m.color;
+    bg.beginPath();bg.arc(m.x*sc,m.y*sc,m.id===G.activeMarkerId?9:7,0,6.29);bg.fill();
+    bg.fillStyle='#000';bg.font='bold 11px sans-serif';bg.fillText(String(G.markers.indexOf(m)+1),m.x*sc,m.y*sc+4);
+    bg.font='bold 16px sans-serif';
+    if(m.id===G.activeMarkerId){bg.strokeStyle='#fff';bg.lineWidth=2;bg.beginPath();bg.arc(m.x*sc,m.y*sc,11,0,6.29);bg.stroke();}
+    bg.fillStyle=m.color;bg.font='11px sans-serif';bg.fillText(m.label,m.x*sc,Math.min(N-8,m.y*sc+18));bg.font='bold 16px sans-serif';
+  }
+  bg.font='bold 22px sans-serif';
   bg.fillStyle='#fff';bg.beginPath();bg.arc(G.player.x*sc,G.player.y*sc,7,0,6.29);bg.fill();
   bg.fillStyle='#0af';bg.beginPath();bg.arc(G.player.x*sc,G.player.y*sc,4,0,6.29);bg.fill();
 }
@@ -4751,6 +6054,40 @@ function updateHUD(){
   $('clock').textContent=(isNight()?'☾':'☀')+` ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
   // low warnings
   if(p.hp<30&&Math.random()<0.3)floater(p.x,p.y-1.5,'LOW HP — heal!','#ff5d6e');
+  try{
+    ensureWeather();
+    const w=G.weather,wx=$('wxPill');
+    if(wx){
+      const W=WEATHERS[w.kind]||WEATHERS.clear;
+      let txt=W.icon+' '+W.name;
+      if(w.kind!=='clear')txt+=' '+Math.ceil(Math.max(0,w.t))+'s';
+      if(inSafeBasin(p.x,p.y)&&w.kind!=='clear')txt+=' · basin calm';
+      if(G.weatherReduced)txt+=' · reduced';
+      wx.textContent=txt;
+      wx.title=W.desc+(G.weatherReduced?' Reduced effects ON.':'');
+    }
+    const hz=$('hazPill');
+    if(hz){
+      let inside=null;
+      for(const h of (G.nearHazards||[])){const d2=(h.x-p.x)*(h.x-p.x)+(h.y-p.y)*(h.y-p.y);if(d2<2.2*2.2){inside=h.type;break;}}
+      let near=null;
+      if(!inside)for(const h of (G.nearHazards||[])){const d2=(h.x-p.x)*(h.x-p.x)+(h.y-p.y)*(h.y-p.y);if(d2<14*14){near=h.type;break;}}
+      const show=inside||near;
+      if(show){
+        hz.style.display='';
+        hz.textContent=inside?(inside==='heat'?'HEAT VENT — step out':inside==='spore'?'SPORE POCKET — step out':'CRYSTAL FIELD — discharge soon'):(near==='heat'?'vent heat nearby':near==='spore'?'spores nearby':'charged crystals nearby');
+      }else hz.style.display='none';
+    }
+    const wd=$('wardPill');
+    if(wd){
+      const wards=[];
+      if(G.envWard.ash>0||G.envWard.spore>0)wards.push('breath '+Math.ceil(Math.max(G.envWard.ash,G.envWard.spore))+'s');
+      if(G.envWard.storm>0)wards.push('ground '+Math.ceil(G.envWard.storm)+'s');
+      if(p.equip.mod==='mod_ashveil')wards.push('ashveil');
+      if(p.equip.mod==='mod_stormward')wards.push('stormward');
+      if(wards.length){wd.style.display='';wd.textContent='ward: '+wards.join(' · ');}else wd.style.display='none';
+    }
+  }catch(e){}
 }
 // canvas click = attack/place (single click places; hold Shift to keep ghost for floors)
  // attack on click edge for build (avoid auto-repeat except holding)
@@ -4875,9 +6212,6 @@ function importProfileFile(file){
 if($('craftSearch')) $('craftSearch').addEventListener('input',e=>{ craftQuery=e.target.value||''; refreshCraft(); });
 
 requestAnimationFrame(frame);
-window.FH={G,world,CTYPES,tileBiome,pickSpawnType,damageCreature,killCreature,startGame,loadProfile,give,count,take,refreshBuild,refreshCraft,refreshCodex,refreshInv,spawnCreature,startDefense,hurtPlayer,exportProfile,importProfileFile,sortInv,stackInv,depositMatching,craftItem,maxCraftable,itemSource,itemUses};
-
+window.FH={G,world,CTYPES,BUILDINGS,tileBiome,pickSpawnType,damageCreature,killCreature,startGame,loadProfile,give,count,take,refreshBuild,refreshCraft,refreshCodex,refreshInv,refreshUpdates,spawnCreature,startDefense,hurtPlayer,exportProfile,importProfileFile,sortInv,stackInv,depositMatching,craftItem,maxCraftable,itemSource,itemUses,addWaypoint,deleteWaypoint,tryScan,discoverLandmark,logFirstFind,toggleCompass,tryRepair,tryRepairNearest,openDismantlePreview,confirmDismantle,repairCost,countTotal,takeCostAtomic,nearestStorages,storageSlots,ensureStorageInv,ensureWeather,startWeather,endWeather,pickWeatherKind,hazardAtTile,envResist,updateWeather,updateHazards,WEATHERS};
 
 </script>
-
-</body></html>
