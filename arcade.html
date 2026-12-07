@@ -179,109 +179,139 @@ const GAMES = [
     ],
     "ideas": [
       {
-        "id": "main-expansion",
-        "title": "Main Expansion Plan",
-        "description": "The existing development roadmap, organized as one expansion path.",
+        "id": "demonstar-modern-arcade-rebuild",
+        "title": "DemonStar Rebuild — Modern Classic Arcade Shooter",
+        "description": "Start a fresh classic-inspired vertical shooter. Build a superb playable core, deep mechanical sound and handcrafted boss attack choreography first; finish with three polished missions and a tested modular foundation before expanding the game.",
+        "preamble": "Create a modernized spiritual successor to the classic DemonStar / Raptor-style top-down vertically scrolling arcade shooter, with original art, names and audio. Phase 1 is an intentional fresh rebuild: do not inherit the current game's clutter, roguelite systems or architecture. For every later phase, build on the new working game rather than recreating it; preserve its established controls, visual identity, deep ambient engine hum, powerful bass-heavy boss sound effects, working gameplay and new saved progress. Keep the experience immediate, atmospheric, readable and satisfying, not a neon bullet-hell or menu-heavy RPG. Extend shared modular catalogues and reusable systems instead of hardcoding separate implementations for each enemy or boss. Implement only this phase, tune it, test desktop and touch controls, and preserve a working standalone HTML export. Do not automatically start the next phase or add unrequested progression systems.",
         "phases": [
           {
-            "title": "Phase 1 — Unique mission compositions",
+            "id": "phase-1",
+            "title": "Phase 1 — Clean rebuild & playable arcade core",
             "items": [
-              "Keep the five existing story sectors, their bosses, artwork, core weapons and arcade gameplay. Extend the existing CAMPAIGN catalogue and encounter director with reusable timed mission sections, sector-specific enemy pools, encounter weights and intensity curves; do not rewrite the shooter.",
-              "Give Nebula Drift a fighter interception theme, Crimson Belt mining convoys and asteroid traffic, Hollow Storm ambushes and carrier groups, Void Foundry industrial fleets and heavy warships, and Abyss Gate increasingly dangerous elite formations.",
-              "Replace repetitive stretches with a deliberate rhythm of small assaults, large formations, short recovery windows, scripted encounters and a recognizable buildup to the boss. Retain existing raider, Warden, supply train, asteroid and Vanguard encounters.",
-              "Use controlled random alternatives within authored sections so replays differ without losing each sector's identity. Keep early encounters fair, preserve existing sector order and unlocks, and verify the current campaign and endless continuation still work."
-            ],
-            "id": "phase-1"
+              "Start a new Perchance project or a separate working copy; do not overwrite the existing playable DemonStar until the owner approves the new core. Use original names, artwork and audio; the classic game is a gameplay reference, not an asset source.",
+              "Create a top-down, continuously vertically scrolling 2D shooter with a fixed logical playfield, recommended near 3:4 portrait rather than the old 960×600 widescreen arena. Scale proportionally to fit desktop and mobile, letterbox rather than stretch, and keep the same gameplay coordinates and collision behavior at every screen size. Use Canvas 2D or an equivalent lightweight renderer.",
+              "Make one agile, substantial-looking human strike fighter that moves freely within the playfield, shoots forward and has a compact forgiving hitbox. Support mouse following or dragging, touch dragging with finger offset so the craft remains visible, and WASD/arrow movement; include auto-fire toggle (on by default), a usable bomb button/key, pause and fullscreen. Keep pointer/touch coordinates accurate at all scales and prevent stuck inputs.",
+              "Implement a frame-rate-independent simulation and separate rendering, projectiles, hit detection, health/shields, pickups, basic enemy movement and cleanup. Keep a minimal HUD (score, health/shield, bombs, weapon level) at edges; add a simple title/start, pause, defeat, restart and stage-clear flow. No hangar, skill tree, permanent power grind, random upgrades, inventory, story dialogs or endless mode.",
+              "Create a short playable test sortie: scrolling dark starfield, three distinct enemy types, a few authored formations, weapon pickup, smart bomb and a simple end-of-stage cruiser. Use provisional cohesive artwork and basic readable effects. Include the deep continuous engine hum from the outset: filtered slightly detuned low saw waves, with separate sounds for firing and boss salvos. Phase 2 will refine it.",
+              "Acceptance: launch into combat quickly, survive or lose naturally, finish the test sortie, replay without duplicate events or lingering bullets/audio, and play at stable speed on desktop and phone. Stop and let the owner approve the feel before major content production."
+            ]
           },
           {
-            "title": "Phase 2 — Enemy formations & manoeuvres",
+            "id": "phase-2",
+            "title": "Phase 2 — Signature deep audio & mechanical atmosphere",
             "items": [
-              "Extend the existing encounter director with a shared formation catalogue that specifies enemy types, counts, entry edges, offsets, movement paths and timing. Reuse current enemy definitions rather than creating duplicate AI for every formation.",
-              "Add V-shaped fighter squadrons, serpentine attack chains, crossing formations from opposite edges, staggered bomber escorts and wide fan attacks.",
-              "Add retreat-and-return fighters, flanking squadrons and slow heavy warships protected by smaller escorts. Keep paths readable with clear entry and exit behavior; avoid unavoidable encirclement.",
-              "Assign formations to appropriate sectors and difficulty ranges, vary their composition and spacing on repeat runs, cap active enemies/projectiles, and test formation cleanup, collisions and existing scoring."
-            ],
-            "id": "phase-2"
+              "Make sound a primary identity, not an afterthought. Recreate or reuse the previous game's procedural Web Audio drone if available: sawtooth oscillators at 55 and 55.7 Hz, low-pass filter around 220 Hz, original drone gain 0.03 and master gain 0.5 as conservative reference settings. Keep the slow beating, ominous engine-room texture; tune by ear and allow independent ambience volume. Do not replace it with generic cheerful music.",
+              "Create a shared audio engine with master, ambience, player weapons, enemy weapons/boss, explosions and UI buses; route through a compressor/limiter. Keep the background hum audible but subdued, and add low midrange harmonics so the bass impression survives phone speakers and ordinary headphones. Avoid harsh constant treble, excessive distortion, clipping and excessive sub-bass output.",
+              "Create distinctive procedural attack voices: deep descending fan salvo around 180→90 Hz with a short mechanical noise tail; ring shockwave with a 90→45 Hz rounded bass hit and restrained metallic overtone; spiral with a detuned rotating motor pulse and low underpinning; lance with a sharp transient plus low thump; heavy slam around 70→25 Hz with a midrange layer; beam charge with rising tension followed by a sustained growling beam and clear cutoff. These are starting recipes, not rigid loudness targets.",
+              "Build a sequence sound API with charge, release, repeated volley/pulse, sustained loop and release-tail events keyed to an attack instance. Make multi-burst patterns sound like 'THOOM… THOOM… THOOM', rotating guns like an accelerating machine, and heavy waves like a resonant pressure release. Trigger sounds on actual volley events, not once per projectile or render frame; align charge/fire timing precisely with visuals and hitboxes.",
+              "Give player guns a crisp restrained report, enemies lighter mechanical shots, and capital ships bass-heavy layered explosions. When a boss enters, deepen the drone and duck ordinary player shots slightly; let the boss attack voices dominate without drowning out damage or warnings. Add a brief power-down on defeat and escalating internal explosions on boss destruction. Avoid loud repetitive voice announcements and constant alert beeps.",
+              "Use Web Audio unlocked only by user interaction, scheduled envelopes, reusable noise buffers, capped/polyphony-limited voices and explicit stop/disconnect on pause, mute, restart, visibility change or scene exit. Support separate ambience/SFX volume and mute; resume only the currently active scene without multiplying loops. No required remote audio, external music or speech service.",
+              "Add a simple developer-only audio test panel with previews of drone, fan, ring, spiral, lance, beam charge/fire, slam, engine and boss death, plus a short repeating test barrage. Acceptance: every sequence has a distinct weight and rhythm, sounds line up with shots, no audible crackling or runaway audio, and the owner can approve the sound palette before proceeding."
+            ]
           },
           {
-            "title": "Phase 3 — Planetary battlefields",
+            "id": "phase-3",
+            "title": "Phase 3 — Modern classic visual identity & combat feedback",
             "items": [
-              "Introduce a reusable ground and surface target layer beneath the flying enemies, synchronized with the existing vertical scrolling world. Ground targets can be shot and fire upward, but ordinary scenery should not collide with the player aircraft.",
-              "Create modular terrain themes for a desert military outpost, ocean assault, frozen mountain installation and industrial metropolis. Add matching scrolling artwork consistent with DemonStar's current painted sci-fi style.",
-              "Add ground tanks, armored convoys, bunkers, anti-air turrets, battleships, floating platforms and factory defenses with distinct attack patterns and visuals. Reuse damage, rewards, health and projectile foundations.",
-              "Build short test mission sections for the new environments without renumbering the original campaign yet. Balance aircraft and surface targets together, keep projectiles readable, and test scrolling, target despawn and performance."
-            ],
-            "id": "phase-3"
+              "Use a cohesive dark military science-fiction style inspired by late-1990s pre-rendered space shooters, modernized with clean resolution, subtle lighting and detailed mechanical silhouettes. Human ship: metallic plating, engines, layered wings, restrained faction accents. Enemies: clearly shaped fighters, bombers, gunships and capital vessels, not abstract neon geometric blobs.",
+              "Use original top-down sprite artwork, optionally generated if available; otherwise create high-quality cached procedural sprites with consistent perspective, coherent lighting and material detail. Separate hull, engine exhaust, rotating turrets, muzzle sockets, damage marks and shadows where useful. Keep art independent of simulation hitboxes.",
+              "Use layered scrolling backgrounds with different speeds, stars, dust, cloud/nebula bands and distant structures. Keep backgrounds darker and lower contrast than ships and hostile bullets. Add optional reduced effects and disable heavy CRT scanlines, full-screen flashes or permanent bloom by default.",
+              "Create disciplined feedback: directional muzzle flashes, compact hit sparks, smoke and debris, shield ripples, engine exhaust, short localized explosions and a heavier staged capital-ship death. Use subtle capped camera shake with an off setting, not movement that hides bullets or changes collision coordinates.",
+              "Define a shared visual language for player shots, hostile shots, pickups and warning zones; hostile projectile cores must remain distinct against every backdrop, including color-vision-friendly shape differences. Keep effects behind critical bullets and never conceal the player hitbox.",
+              "Modernize title, HUD and pause/settings with clean typography, understated metallic panels and compact edge information. Do not place large combat labels or popup cards across the arena. Acceptance: the test sortie looks like a polished classic shooter, remains readable during volleys and maintains stable rendering with reduced-effects mode."
+            ]
           },
           {
-            "title": "Phase 4 — Interactive & destructible scenery",
+            "id": "phase-4",
+            "title": "Phase 4 — Weapons, power-ups & responsive player combat",
             "items": [
-              "Extend the surface-target foundation with reusable destructible scenery definitions for structures, hit points, weapon mounts, destruction effects and rewards.",
-              "Add fuel tanks, supply depots, military buildings, fortified bridges, radar towers and enemy hangars. Hangars launch fighters until disabled; selected tanks or containers can trigger a small local explosion.",
-              "Allow supply depots and marked structures to reveal existing salvage, repairs or weapon pickups when destroyed. Add visual damage states, debris and smoke using current effects rather than expensive new rendering systems.",
-              "Introduce a few multi-part installations whose turrets or launch pads can be destroyed independently. Clearly distinguish shootable targets from decoration, cap spawned enemies and ensure a target can only grant its rewards once."
-            ],
-            "id": "phase-4"
+              "Implement three classic-inspired weapon families using one data-driven weapon system: focused ion cannon, wide plasma spread and narrow twin laser/lance. Give them genuinely different shot shape, range/coverage, cadence and sound, not only different colors. Each has five recognizable power levels, with conservative scaling so level 1 still feels good.",
+              "Use color-and-symbol pickups to equip a family or raise the matching family one level. Define switching and damage penalties explicitly; keep switching predictable and avoid stripping all progress after one hit. Provide a modest power floor and recovery pickups. Introduce optional side guns and homing missiles only as simple secondary pickups, not separate progression trees.",
+              "Add classic shield recovery/repair, limited smart bombs that clear hostile bullets and damage enemies, and score bonuses. Make pickup drops legible and deliberate; do not require salvage currencies, crafting, gacha, experience bars or upgrade draft screens.",
+              "Keep player movement immediate, balanced against projectile speeds, with a small forgiving hit area inside the sprite, short damage invulnerability and clear shield/hull feedback. Tune enemy health and player damage for readable hit counts and short fighter time-to-kill rather than inflated HP.",
+              "Create a developer-only weapon test selector to preview every power level without grinding. Test switching, max level, damage, bombs, collisions, pause/restart and mobile dragging. Ensure powerful weapons feel substantial without their sound or effects drowning out the boss audio."
+            ]
           },
           {
-            "title": "Phase 5 — Environmental hazards & transitions",
+            "id": "phase-5",
+            "title": "Phase 5 — Enemy roster & authored attack formations",
             "items": [
-              "Expand the existing asteroid and scripted event foundations into a shared environmental hazard catalogue with sector-specific timing, visuals, collision behavior and warning rules.",
-              "Add drifting debris fields, denser asteroid passages, electrical storms, volcanic eruptions and occasional meteor showers. Use clearly telegraphed strikes, safe lanes and short hazard windows; avoid unavoidable damage or obscured bullets.",
-              "Support smooth mid-mission transitions between scrolling environments, such as open space approaching a shipyard or a planetary surface entering an industrial base. Preserve camera orientation and controls.",
-              "Combine hazards with suitable enemy formations, include short recovery windows and allow modest seeded variation. Cap effect and obstacle counts, preserve boss arenas and ensure existing low-level missions remain approachable."
-            ],
-            "id": "phase-5"
+              "Create a small polished initial catalogue of about eight enemy archetypes: light interceptor, diving fighter, weaving scout, missile bomber, armored gunship, turret drone, heavy escort and small carrier. Distinct silhouettes, speed, health, weapons, motion and role matter more than quantity.",
+              "Use reusable movement paths and formation definitions with entry edge, spline or waypoint path, stagger, spacing, facing, firing windows and exit behavior. Support V formations, swooping fighter chains, crossing squadrons, side-entry strafers, bombers with escorts and retreat/return patterns. Do not create per-enemy spaghetti scripts.",
+              "Define attacks via common weapon and emitter primitives: aimed shot, aimed burst, spread/fan, slow orb, missile and telegraphed beam. Tune enemies to have readable anticipation, visible muzzle origin, intentional fire cadence and recoverable lanes. Avoid constant tracking, enemies appearing on top of the player and unavoidable spawn damage.",
+              "Build authored encounter timelines with quiet stretches, small waves, medium engagements and climactic formations. Use limited optional variations and deterministic debug seeds; avoid endlessly spawning random enemies based only on elapsed time or score. Manage offscreen cleanup and caps.",
+              "Add one heavier escort encounter before the first boss. Give it a low mechanical firing signature without making it as sonically dominant as the main boss. Test each formation in isolation, then integrate into the first mission and verify spacing, scoring, projectile readability and fair dodge paths."
+            ]
           },
           {
-            "title": "Phase 6 — Distinctive miniboss encounters",
+            "id": "phase-6",
+            "title": "Phase 6 — Reusable boss projectile choreography engine",
             "items": [
-              "Expand the existing paired Vanguard encounter into a reusable miniboss catalogue, with configurable entry, phases, attack patterns, retreat behavior and rewards. Preserve the current five final bosses and original Vanguard encounter.",
-              "Add a heavy assault cruiser, twin elite fighters, armored missile platform, mobile ground fortress, fighter-launching carrier and experimental beam warship.",
-              "Give each miniboss a recognizable silhouette, two or three readable attacks and a distinct role in its sector. Let some missions feature more than one miniboss, separated by ordinary combat and recovery windows.",
-              "Reward victories with existing salvage and pickups. Prevent simultaneous overlapping boss encounters, balance fight length and telegraphs, and ensure a miniboss cannot block normal mission completion if it retreats or is destroyed."
-            ],
-            "id": "phase-6"
+              "Make a data-driven boss attack director independent of boss artwork: explicit enter, idle, telegraph, fire/sequence, recovery, transition and destruction states. Each attack has duration, cooldown, emitter sockets, movement constraints, warning cue, audio event profile, intensity/phase conditions and cleanup ownership. Avoid random overlapping timers as the primary boss design.",
+              "Create reusable projectile patterns: aimed fan, staggered fans, radial rings, rotating spiral, alternating twin streams, sweeping curtain with deliberate gaps, aimed heavy orb, delayed missile burst and charged beam. Include parameterized angle/count/spacing/speed, per-volley delay, rotation, acceleration where useful, and a stable attack-local clock.",
+              "Support sequences composed of several sub-volleys: e.g. charge for 0.8s, fire three heavy fans 0.35s apart, then recover for 1.2s. Synchronize actual muzzle emission, flash, charge and the deep audio pulse through the same scheduled event. Distinguish between locked aim and tracking until a visible lock moment.",
+              "Give each attack a meaningful escape route; tune baseline density well below extreme bullet hell. Avoid screen-wide unavoidable walls, hidden lasers and a simultaneous flood of unrelated attacks. A beam must visibly telegraph its exact lane, then become damaging only during its actual fire window.",
+              "Make emitters local to the hull, including moving/rotating mounts. Cancel obsolete scheduled volleys and loops on transition/death/restart; explicitly specify whether existing bullets persist, fade or clear during a transition. Keep frame-rate-independent timing, pooled/bounded bullets and collision checks.",
+              "Create a developer-only Boss Pattern Lab: select pattern and phase, play/pause/restart it, adjust safe debug parameters, toggle audio/telegraphs and show projectile count and frame time. Test every attack on the placeholder cruiser. This is a tuning tool, not a player-facing game mode."
+            ]
           },
           {
-            "title": "Phase 7 — Capital ship battles",
+            "id": "phase-7",
+            "title": "Phase 7 — First flagship boss — make one encounter exceptional",
             "items": [
-              "Add a modular large-vessel encounter foundation for ordinary missions, distinct from the existing final boss battles. Use slowly scrolling capital ships with independent targetable parts and shared ship-local positions.",
-              "Create a few memorable capital ships such as missile destroyers, heavy battleships and escort carriers. Include independently destructible turrets, engines, shield generators and missile batteries.",
-              "Give individual components simple attack and damage behavior; disabling them should visibly weaken the vessel. Support ships entering from the side, moving alongside the player or scrolling through the battlefield.",
-              "Add occasional friendly-versus-hostile fleet encounters with readable allegiance and projectiles. Keep the player's role central, balance component rewards to prevent farming, and cap effects, parts and fighters."
-            ],
-            "id": "phase-7"
+              "Replace the placeholder end boss with an original heavy military cruiser with a broad recognizable silhouette, armored plating, two visible side weapon mounts, central core and engine banks. Make it occupy a meaningful portion of the top of the field while leaving room to maneuver; avoid a neon circle or static decorative image.",
+              "Design a dramatic entrance: ordinary waves finish, scrolling slows subtly, the engine drone deepens, warning is brief, the hull descends into view and weapons power up. Start attacks only after the boss settles and the player can see the arena.",
+              "Give the cruiser a deliberate attack set of four distinct sequences: three heavy fan salvos with descending bass thumps; expanding double rings with resonant bass booms; alternating left/right cannon streams with rhythmic mechanical pulses; a charged central beam with rising whine over a deep growl and visible safe lanes. Reuse the Phase 6 director rather than bespoke timers.",
+              "Use two or three health phases with purposeful transitions. At high HP, introduce patterns individually; at lower HP, combine compatible sequences or alter spacing and cadence while retaining safe gaps. Give brief recovery windows. Do not turn the boss into a bullet sponge; aim for a roughly 45–90 second fair first-boss fight with a normal powered ship, then tune from playtesting.",
+              "Add two independently damageable side turrets or a modest component system only if it improves the fight; their destruction must disable associated attacks or change the pattern and visibly damage the ship. The central hull remains a clear victory target. Do not require unexplained invulnerable phases.",
+              "Make the destruction memorable: disarm weapons, stop attack audio, internal explosions travel across the hull, deep structural rumble and final blast, clear dangerous lingering projectiles fairly, then give a short stage-clear score display. Test every transition, bomb interactions, defeat during charge, replay, audio synchronization and mobile dodging. Do not add further bosses until this one is approved."
+            ]
           },
           {
-            "title": "Phase 8 — Secrets & bonus encounters",
+            "id": "phase-8",
+            "title": "Phase 8 — Handcrafted stage composition & environmental depth",
             "items": [
-              "Introduce optional hidden supply caches, rare golden enemy craft, valuable salvage convoys and occasional elite encounters using the existing reward and spawn systems.",
-              "Add clearly hinted destructible scenery secrets and rare alternate encounter routes, including an optional warp gate leading to a short bonus stage. Keep normal mission progression available if players ignore or miss secrets.",
-              "Reuse the existing weapon, repair, bomb, overdrive and salvage pickups instead of introducing new currencies. Add small visual/audio cues and a brief bonus-stage completion summary.",
-              "Make rare encounters vary between runs, keep rewards balanced, prevent duplicate reward claims and return players safely to the correct campaign section after a bonus stage."
-            ],
-            "id": "phase-8"
+              "Build a reusable stage catalogue and timeline runner with scroll layers, background zones, encounter blocks, ground/surface targets, transitions and final boss reference. Allow one stage to be replayed or selected in developer mode; the normal campaign remains linear and simple.",
+              "Turn the first mission into a complete roughly 3–5 minute space approach (excluding the boss): quiet departure, fighter interception, crossing squadrons, heavy escorted ships, a short respite and a recognizable flagship approach. Author pacing rather than stretching the timer with repeated random waves.",
+              "Add a second environment foundation for low-altitude planetary or industrial flyovers: original textured terrain, installations, roads or trenches in the distance, and a separate scrolling surface target layer. Ground scenery must not collide with an airborne player; clearly marked AA turrets and vehicles can be shot and can fire upward.",
+              "Support short mid-stage scenery transitions, modest parallax and destructible marked structures with readable rewards. Use small reusable set pieces, not sprawling terrain simulation or procedural maze generation. Avoid hazards that obscure shots or interrupt the player's control.",
+              "Add an authored late-mission buildup to boss combat with clean removal/exit of ordinary enemies, predictable background behavior and preserved player weapon state. Verify exact event order, spawn/despawn, stage clear, restart and performance with the first boss."
+            ]
           },
           {
-            "title": "Phase 9 — Expand the campaign to 18 missions",
+            "id": "phase-9",
+            "title": "Phase 9 — Three-mission vertical slice & two contrasting bosses",
             "items": [
-              "Build on the existing sector and encounter catalogues and the preceding content foundations to expand the campaign gradually in small batches toward 18 distinct missions. Preserve the original five sectors, bosses, briefings and their relative order; keep the Abyss Gate as the finale.",
-              "Use this proposed order: 1 Nebula Drift; 2 Crimson Belt; 3 Desert Outpost; 4 Ocean Assault; 5 Orbital Shipyard; 6 Frozen Expanse; 7 Hollow Storm; 8 Industrial Metropolis; 9 Volcanic Basin; 10 Asteroid Labyrinth; 11 Enemy Fleet Graveyard; 12 Void Foundry; 13 Alien Jungle; 14 Fortress Moon; 15 Orbital Defense Ring; 16 Enemy Homeworld; 17 Citadel Assault; 18 Abyss Gate.",
-              "Give every added mission its own backdrop, encounter sequence, appropriate surface targets or space formations, optional hazards and a distinctive final boss. Build new bosses using the existing attack-pattern foundation and retain their unique art style. Do not just increase health or damage.",
-              "Remove fixed five-sector assumptions from campaign completion, boss selection, background lookup, scaling and endless cycling. Rebalance difficulty, salvage and upgrade opportunities across the longer campaign. Preserve the original five-stage run as an optional classic campaign if needed for existing progression, and migrate saved records without losing permanent upgrades. Test victory and endless entry for both supported campaign lengths."
-            ],
-            "id": "phase-9"
+              "Only proceed once the owner is happy with the first mission and flagship boss. Produce a compact three-mission campaign rather than a large level list: Mission 1 orbital interception, Mission 2 planetary/industrial assault, Mission 3 deep-space shipyard or alien stronghold. Each uses a distinctive backdrop, encounter rhythm and a bespoke boss silhouette.",
+              "Mission 2 boss: an armored missile carrier or fortress with visible side launchers. Use staggered aimed volleys, alternating missile banks, slow heavy orbs and a destructible emitter mechanic. Give it a low piston-like barrage rhythm, resonant launch thumps and a distinctly heavier engine sound.",
+              "Mission 3 boss: a massive experimental warship with rotating emitters or articulated wings. Use rotating spirals, phased rings, sweeping telegraphed beams and selected multi-part sequences. Give it a sinister detuned motor pulse, swelling reactor drone and bass-heavy release on each synchronized volley. Escalate complexity, not just density, speed or HP.",
+              "Reuse shared sprites/parts, weapons, movement, stage timeline, damage, boss director and audio engine; create original boss-specific art, tuned pattern configurations and sound profiles. Each boss must have a unique recognizable identity and fair opening, recovery and ending.",
+              "Introduce at most a handful of new ordinary units or surface defenses when a mission genuinely needs them. Keep the starting ship, same familiar controls and weapon system across all missions. Balance a full run from base ship through pickups with reasonable recovery after damage.",
+              "Acceptance: all three missions clear in order, the boss encounters feel different even with eyes closed listening to their sound patterns, no one-off broken transitions, and no progression is gated by grind. Stop expanding at three missions."
+            ]
           },
           {
-            "title": "Phase 10 — Mission authoring foundation & polish",
+            "id": "phase-10",
+            "title": "Phase 10 — Classic campaign flow, difficulty & accessibility",
             "items": [
-              "Consolidate the reusable mission systems introduced in earlier phases into shared, data-driven catalogues for sectors, backgrounds, scrolling speed, enemy pools, formations, surface targets, scenery, hazards, minibosses, final bosses and reward profiles.",
-              "Allow timed encounter sections, alternative encounter groups, environmental transitions and boss triggers to be authored through mission definitions without editing the core player combat or renderer for each new level.",
-              "Add a lightweight developer-only mission preview or test selector to validate individual levels and encounters quickly. Do not add new mandatory player-facing menus or replace the existing arcade presentation.",
-              "Validate catalogue references, encounter duration, entity cleanup, scaling, performance, keyboard/touch controls, existing saves, classic and expanded campaign completion, and endless mode. Keep future level additions simple and preserve the visual and gameplay identity of DemonStar."
-            ],
-            "id": "phase-10"
+              "Implement a simple title menu with Start campaign, Continue unlocked stage or Stage select, Controls and Settings. Keep a linear arcade campaign with optional practice of previously cleared stages and clear high-score/mission records. Carry the run's weapon power, hull and bombs between missions according to explicit rules; define fair retry/checkpoint behavior.",
+              "Offer three difficulty presets (Easy, Normal, Hard) through shared tunable profiles for enemy health, bullet cadence/speed and recovery; never change telegraphs into unavoidable attacks. Normal is the intended balance; Hard should reward mastery, not only inflate health.",
+              "Use a versioned, namespaced localStorage schema for the new game with settings, best score, unlocked missions and best stage records. No active-run resume is required. Keep the old game's save key untouched; do not silently migrate incompatible permanent upgrades or spend old currency. Handle absent/corrupt storage without blocking Start.",
+              "Keep the UI minimal: no mandatory hangar shopping, RPG equipment, loot rarity, currency conversion, skill trees, daily tasks or run modifiers. Add only optional control remapping, audio levels, reduced effects, shake toggle, readable contrast and touch auto-fire/bomb controls.",
+              "Test complete campaign flow, stage practice, failure/retry, pause/resume, save reload, audio changes, responsive layout and keyboard/touch accessibility. Make the new game's standalone export independent of Perchance-only runtime services."
+            ]
+          },
+          {
+            "id": "phase-11",
+            "title": "Phase 11 — Core approval, modular content tools & export hardening",
+            "items": [
+              "Freeze the scope at the three-mission slice. Perform a systematic polish pass on controls, damage feedback, enemy formations, boss pacing, projectile legibility, low-frequency audio balance and smooth transitions. Fix defects and tune existing content instead of adding new systems.",
+              "Keep clear shared catalogues for weapons, projectile types, enemy types, formations, attack sequences, boss definitions, audio profiles, stages and visual themes. Give entries stable IDs and validate references, timings, emitter offsets, asset availability and allowed limits. Document a small example of adding a new boss using only a definition, sprite and audio profile rather than copying an entire combat engine.",
+              "Extend developer-only testing with instant stage/encounter launch, boss phase selection, weapon power selection, audio previews, deterministic seeds, frame-time and active-object counts. Keep developer controls hidden from normal play; do not ship an oversized public editor.",
+              "Test a complete clean-profile run, each boss at each difficulty, repeated deaths/restarts, background-tab pause, mute/unmute, resize/fullscreen, touch dragging, corrupted saves and no-network reload. Validate HTML syntax and actual exported DOM/startup; use a proper standalone HTML file with bundled code/assets and no required external scripts, remote audio or inert editor-only markup. If any feature cannot run offline, report it explicitly.",
+              "Make sure the exported game has real usable menu buttons, canvas and HUD, and that all required scripts initialize from a normal browser file or hosted page. Previous DemonStar exports lost visible interface markup, so verify the exported file itself rather than trusting the editor preview.",
+              "Deliver the working core for owner approval before adding dozens of bosses, extra missions, large capital ships, secrets, co-op, endless modes, progression systems or additional mechanics. Future expansions should use this stable foundation and never compromise the distinctive deep hum and powerful synchronized boss firing sequences."
+            ]
           }
         ]
       }
