@@ -2242,45 +2242,8 @@ const GAMES = [
       {
         "id": "main-expansion",
         "title": "Main Expansion Plan",
-        "description": "The existing development roadmap, organized as one expansion path.",
+        "description": "Pre-interstellar refinement: finish existing side operations and reliability, improve UI and interactive management, balance the mature Solar System economy, and complete Meridian Ark readiness last. No interstellar departure in this plan. Phases 8.19–8.21 are retired from this list based on the v23 source; regression testing remains in 8.23 and 8.24.",
         "phases": [
-          {
-            "title": "Phase 8.19 — Critical progression blockers & unified resource accounting",
-            "items": [
-              "Start with the December 6 Solar System export. Fix the confirmed progression deadlock: Research is capped at 5,000 RP, but Antimatter Research costs 5,200 and Generation Ship Design costs 6,000. Both purchases fail at the cap. Choose scalable research capacity or incremental research funding, preserving technology prerequisites and meaningful costs.",
-              "Audit all one-time purchases (technologies, buildings, upgrades, ships, modules, missions, colonies, frontier infrastructure) against achievable storage capacities. Staged megaprojects and the six-stage Meridian Ark already accept contributions over time; preserve that distinction and verify every gate has a legitimate route to completion.",
-              "Replace legacy hardcoded credit/research/resource limits in reward, expedition, Overwatch, market, colony, satellite and megaproject code with shared capacity-aware accounting. A deposit must never erase existing stock simply because a stale lower cap is applied. Define and display actual overflow, consumption, net changes and intentional loss consistently.",
-              "Move satellite passive income into the shared tick used by online and offline play; audit existing satellite research and income paths before moving it to avoid duplicate payouts. Keep speed scaling, pause and the 16-hour/60% offline policy intact.",
-              "Finish the existing unified ledger: reconcile gross production, industrial use, essentials, trade, military and maintenance upkeep, transport, contracts, project payments, rewards and overflow against actual stock deltas. Inspect Earth transport flow accounting (noteEarthFlow currently ignores nonpositive amounts) and ensure imports and exports have correct signs and are never double counted.",
-              "Extend the existing trade protection floor to cover genuine pending Ark contributions and other active construction commitments where appropriate; do not reserve completed or canceled costs. Explain reserves and competing demands, and avoid locking every resource indefinitely. Test sale, storage, freight and project interactions.",
-              "Unify ordinary load and imported-save migration, including newer resource definitions and maintenance defaults, and keep the existing storage key. Verify legitimate purchase of both blocked technologies, Ark start, full-storage cases, nonnegative finite inventories and save round trips. No interstellar travel."
-            ],
-            "id": "phase-8-19"
-          },
-          {
-            "title": "Phase 8.20 — Civics: pollution, environment & sustainable development",
-            "items": [
-              "Extend the existing Civics / Living Earth view with a compact Environment & Sustainability subsection (no new main navigation button). Reuse the existing pollution, carbon, forest cover, environment quality, clean-energy share, public health, education and infrastructure stats, along with current Earth rendering and advisor alerts.",
-              "Make pollution a transparent consequence of actual activity: dirty power generation, active mining/smelting/refining/manufacturing, transport and industrial waste. Use bounded data-driven emissions factors and actual utilization rather than only raw building counts; idle or paused facilities should not pollute at full operating rates. Avoid simulating individual citizens or particles.",
-              "Show a concise environmental dashboard: pollution trend, emissions sources, clean-energy mix, carbon trend, forest cover, remediation, and predicted effects. Clarify which values are abstract simulation indices versus quantities; distinguish local air/water quality from global carbon and off-world habitability.",
-              "Add a small set of optional environmental policies within Civics (e.g. balanced development, clean-air standards, industrial emissions controls, restoration investment). Policies may trade credits, energy or modest output for lower pollution; show costs and net benefits, use existing resources and technologies, and do not impose mandatory micromanagement.",
-              "Make existing Recycling Centers, Carbon Capture Plants, Reforestation Programs, cleaner energy and ecological research matter through actual operation, workforce, power and inputs. Let well-supplied remediation gradually reverse damage, while avoiding instant cures or stacking unlimited modifiers. Reuse current buildings rather than duplicating them.",
-              "Connect pollution and environmental quality to bounded healthcare pressure, happiness, productivity, population trends and regional development. Preserve existing civic formulas where sensible and avoid double penalties; give affordable recovery options even for early Earth. Optionally show regional environmental differences using the existing region model, not a new map system.",
-              "Keep off-world terraforming and colony environment systems distinct; reuse their existing statistics only where relevant, and avoid imposing Earth atmospheric pollution on airless worlds. Extend save migration, tooltips, advisor and briefing; verify clean versus dirty scenarios, paused facilities, recovery, speed and offline consistency."
-            ],
-            "id": "phase-8-20"
-          },
-          {
-            "title": "Phase 8.21 — Physical salvage, recycling & safe fleet retirement",
-            "items": [
-              "Complete the partial recycling and salvage foundations already present: Earth Recycling Center, colonial Reclaimer, salvage expeditions, Overwatch salvage and the heritage hangar. Keep existing ship names, registrations, medals, unique prototypes and museum records.",
-              "Retirement currently returns only 30% of original credits. Add a bounded, clearly previewed recovery of selected original construction materials (e.g. steel parts, aluminum, copper, hull plating, titanium and electronics), scaled by condition and existing recovery technology. Rebalance credits and materials together; total recoverable value must remain below real build cost.",
-              "Return fitted modules to inventory or explicitly account for their recovery/destruction exactly once. Block retirement of hulls assigned to expeditions, security, logistics or other active work until released; preserve prototype restrictions. Require confirmation with a clear cost/recovery preview.",
-              "Extend existing recycling recipes and salvage yields to recover useful materials from damaged equipment, derelicts, industrial waste and recovered cargo. Use only a minimal scrap resource or bounded recovery queue if genuinely needed; do not add a parallel economy. Connect recovery to maintenance demand, local industry, pollution reduction and reserve settings.",
-              "Allow optional recycling automation with reserve thresholds and storage-aware deposits. Test build-retire and craft-recycle loops for profit or material duplication, full storage, busy ships, repeated claims and save/reload. Preserve all current operational hulls and history."
-            ],
-            "id": "phase-8-21"
-          },
           {
             "title": "Phase 8.22 — Local side operations & living regional events",
             "items": [
@@ -2305,6 +2268,101 @@ const GAMES = [
               "Test representative mid-game and mature colony/network scenarios, including all supplies exhausted, full storage, conflicting assignments, recovery after a shortage and reload during a pending operation. Retain existing bounded modifiers and no new large systems."
             ],
             "id": "phase-8-23"
+          },
+          {
+            "id": "phase-8-23-1",
+            "title": "Phase 8.23.1 — UI responsiveness, navigation & compact management",
+            "items": [
+              "Treat this as a UI quality pass on the December 7 v23 export, not a new visual identity. Keep the dark mission-control aesthetic, existing 16 rail destinations, Main Menu, Earth visualization, responsive layout and all established gameplay. Do not add another permanent rail tab.",
+              "Fix the confirmed duplicate conditional renderPanel()/ticker() calls in createUI.renderAll (near the end of ui.js). Consolidate refresh scheduling into a single dirty/interval decision; use current tab IDs (factory/city/exped/watch) rather than retired overview/industry names. Avoid game.tick%4 causing constant full-panel redraws while paused. Keep live ticker/vitals and critical changes responsive.",
+              "Preserve input focus, text selection, slider drag, scroll position, open accordions, selected colony/ship and in-progress route forms during live updates. Prefer keyed/targeted updates for live numbers; rebuild structural sections only when necessary. Verify event delegation and avoid accumulating handlers.",
+              "Add compact/list versus detailed card views, collapsible category groups with counts, search and contextual filters for Build, Factory, Tech and the largest catalogues. Remember user UI preferences as optional save fields; keep locked/owned/affordable views and accessible touch targets. On mobile reduce long repeated headings and horizontal scrolling rather than shrinking fonts excessively.",
+              "Replace stale navigation labels and links (Overview → Regions, Industry, etc.) with actual City/Factory destinations. Deep links from advisor, missing inputs and codex should open the relevant item, preserve back navigation and highlight the target rather than just filtering a whole sector.",
+              "Profile representative early and mature saves; record panel refresh counts and UI render time with a developer toggle. Test at 0×/1×/4×, while editing route cargo, scrolling tables, changing policies and switching tabs; check desktop and narrow phone layouts, keyboard navigation and modal focus."
+            ]
+          },
+          {
+            "id": "phase-8-23-2",
+            "title": "Phase 8.23.2 — Interactive resource inspector & factory planner",
+            "items": [
+              "Use the current RESOURCES/BUILDINGS/PRODUCERS, CHAINS, accounting and colony catalogues. The Factory already exposes gross/used/transport/sold/waste/net and static chain chips; turn them into a usable resource investigation workflow rather than replacing the ledger.",
+              "Make resource names and chips open one shared inspector showing actual stock/effective cap, net flow, production and consumption by source, imports/exports, sale income, waste, protected reserve components and earliest estimated depletion/full-storage time. Distinguish stock at Earth, station, colony and in transit; never present a rate estimate as guaranteed.",
+              "Fix the confirmed stockpileHtml display using r.cap instead of the effective storage/research/credit capacity used by statsTableHtml. Audit every other stock/cap, affordability bar and warning to use the same authoritative helpers; correctly display preserved over-cap stock after capacity falls.",
+              "Add clickable producer/consumer links and a compact expandable dependency tree rooted at the selected resource; highlight shortages, locked technologies and existing idle plants. Detect cycles in recycling and alternative production paths; use bounded depth and no per-tick graph rebuild.",
+              "Add a read-only production planner: choose a target resource and desired additional output, select existing unlocked recipes, calculate indicative building counts, ingredient demand, electricity, jobs, construction costs and current surplus/deficit. Show assumptions and rounding; optional build buttons use the existing purchase checks and never auto-spend on preview.",
+              "Add a small bounded rolling history (e.g. 60 samples with adaptive sampling, only for pinned resources plus key vitals) and optional trend chart; do not store unbounded per-tick history or fabricate offline samples. Test steel, electronics, fuel, fusion parts, recycling loops, full stores, paused plants and local industry against actual accounting."
+            ]
+          },
+          {
+            "id": "phase-8-23-3",
+            "title": "Phase 8.23.3 — Research pathways & project planning",
+            "items": [
+              "Improve the existing 97-tech Research tab and its techBranchHtml grouping. Replace overlapping regex groups with explicit or deterministically assigned primary categories and cross-tags so a technology appears once in the primary list; preserve all technology IDs, costs, effects and researched progress.",
+              "Add expandable dependency paths derived directly from req: available, affordable, missing prerequisites, RP shortfall, research-cap shortfall and completed. Clicking a locked technology should show its actual prerequisites and relevant research-capacity buildings; never bypass tech gates.",
+              "Provide a compact goal tracker for selected existing milestones (orbital station, Moon/Mars city, fusion propulsion, chosen megastructure or Ark stage). List missing research, resource quantities, infrastructure, readiness and current estimated blockers using shared requirement checks, not copied formulas.",
+              "Extend the existing advance scheduler with optional queued research prerequisites and project/material target suggestions; keep queue limits, explicitly show waiting reasons and require confirmation before scheduling any purchase. Do not automatically reserve an entire distant tech tree or consume resources outside existing action APIs.",
+              "Add a clear distinction between one-time full-cost purchases and staged funding, plus a reserve/cost preview for projects. Let users cancel or reprioritize goals without losing existing construction contributions. Test inaccessible prerequisites, cycles, already-completed technology, unavailable capacity and reload."
+            ]
+          },
+          {
+            "id": "phase-8-23-4",
+            "title": "Phase 8.23.4 — Solar System traffic control & intelligent logistics",
+            "items": [
+              "Keep the existing route engine, five freighter classes, autoAssist/autoBalance, exclusive escorts and current system map. Add a compact traffic-control view inside Routes: searchable/filterable route list, active flights, assigned/idle capacity, origin/destination, manifests, next departure/arrival, fuel and current bottleneck.",
+              "Replace the hardcoded limited cargo lists in the route composer/editor with a searchable picker from all transportable RESOURCE_MAP entries, using isTransportable and actual route validation. Keep essential/bulk presets; do not allow credits, research, energy or other non-cargo items. Show payload capacity and reserve violations before committing.",
+              "Add a colony supply overview with local stocks, essential consumption, incoming shipments, expected coverage and destination demand. Show the difference between a real shortage, goods en route, source reserve restrictions, missing capacity and fuel. Estimates must account for speed/calendar and be clearly labelled.",
+              "Let players optionally set per-colony desired coverage (food, water, oxygen, life support and fuel) and route priorities using the existing auto-fill and dispatch logic. Add hysteresis/cooldowns, protect shared reserves, and never spend more than available or duplicate auto/manual orders. Preview suggested routes and cargo before confirming.",
+              "Make the existing Solar System map interactive for management: selecting a world highlights its inbound/outbound routes and opens the relevant world/route detail. Keep orbital and frontier systems distinct; use existing paths, zoom and canvas rather than a new navigation engine.",
+              "Test oversubscribed freighters, two competing colonies, cargo lost to piracy, full depots, route deletion with in-flight cargo, escort release, save/reload and offline dispatch. Compare conservation across Earth + destination + transit and ensure fuel is charged once."
+            ]
+          },
+          {
+            "id": "phase-8-23-5",
+            "title": "Phase 8.23.5 — Living corporations, trade negotiation & market balance",
+            "items": [
+              "Extend the existing 12 CORPS, commodity prices, monthly supply deals, daily/weekly contracts and commercial reputation rather than creating a new stock exchange or currency. Give each corporation an expandable profile with full searchable buyer goods (current market cards display only a small slice), active deals, investment, reputation, operating sectors and relevant colony/security interests.",
+              "Add a compact contract negotiation preview with available quantities, estimated margin based on existing input costs/market prices, delivery deadline or cadence, reserve impact and competing commitments. Let the player choose among a bounded set of volume/duration offers; keep normal deals and cancel terms explicit.",
+              "Add a few optional corporate project opportunities drawn from actual conditions (e.g. Helios minehead supply, Meridian relief convoy, Lineae survey sponsorship, Aphrodite habitat expansion). Use the existing contract/side-operations foundation from 8.22, existing resources and real destinations; avoid duplicate boards or infinite repeatable windfalls.",
+              "Make reputation and supply reliability matter modestly to offers and sponsorship, with transparent caps, no permanent punitive spiral, and diversified opportunities for small producers. Avoid conflating separatist factions with corporate firms; use existing grievance/security effects where relevant.",
+              "Audit actual price versus recipe input value, direct-income buildings, trade income, investment dividends, tax rates, contracts and recycling. Show gross revenue versus actual costs and net treasury flow; verify time-unit conversions (per second versus game-year), no buy/sell/craft loops and no double-counting in Market summary.",
+              "Test early cash-poor and mature industrial saves, market glut, contract shortfall, protected Ark materials, investments and reload/offline settlement. Keep markets optional and make ordinary industrial development viable without constant negotiation."
+            ]
+          },
+          {
+            "id": "phase-8-23-6",
+            "title": "Phase 8.23.6 — Living Earth, colony governors & civic decisions",
+            "items": [
+              "Extend the existing City regional view, seven Earth regions, metro districts, government levels, environment policies and separatist grievances. Do not introduce individually simulated citizens, separate planet maps or more currencies.",
+              "Create an expandable regional/colony status card with food/water/life support coverage, jobs, housing, education, health, environment, happiness, government, security and largest real bottleneck. Clicking a region or world opens the relevant existing management controls.",
+              "Add optional bounded civic investment programs with 2–3 meaningful choices (public services, industrial development, sustainability, emergency aid) using existing resources, development grants and policy modifiers. Display cost, duration, affected stats and tradeoffs; avoid stacking unlimited permanent buffs.",
+              "Offer modest colony governor priorities (self-sufficiency, research, industrial output, welfare or defense) that adjust existing automation/priority weights and local spending limits, not a second production system. Default remains the current behavior and player can override or disable each policy.",
+              "Add occasional choice-based regional stories generated from actual state: drought relief, transport disruption, civic protest, housing pressure or scientific breakthrough. Reuse event/side-operation systems, respect peaceful separatists, provide non-punitive alternatives and persist decisions once.",
+              "Balance civic recovery, essential shortages and morale so expansion creates opportunities without forced daily micromanagement. Verify all seven regions, orbital settlements and airless worlds, no Earth pollution leakage to colonies, policy cost accounting and offline behavior."
+            ]
+          },
+          {
+            "id": "phase-8-23-7",
+            "title": "Phase 8.23.7 — Fleet command, service history & meaningful assignments",
+            "items": [
+              "Build on the existing 32 hulls, 11 classes, outfitting, expeditions, logistics, Overwatch postings and v23 safe retirement. Do not add another ship registry or duplicate security/salvage mechanics.",
+              "Add a fleet roster with search, filters by class/generation/condition/assignment, named ships, status, operating costs and next return or service need. Provide a unified assignment drawer showing exactly where each hull is used and why it may be unavailable; navigate to the existing relevant action.",
+              "Add optional named task-group presets and assignment suggestions for survey, salvage, relief, transport or patrol. A preset is a selection aid, not a duplicate asset; validate exclusive assignments using authoritative checks before launch. If a freighter class has separate capacity from named hulls, display that distinction honestly rather than silently merging models.",
+              "Expand the existing service records/medals and heritage hangar into a compact ship career page with missions, discoveries, cargo contribution, service and retirement recovery. Keep prototypes and history intact, avoid retroactive invented statistics, and bound new history storage.",
+              "Add maintenance planning previews for damaged or heavily used ships: parts, cost, condition gain, expected downtime and affected assignments. Reuse existing repair/overhaul functions; let players plan without automatically dismantling or recalling ships.",
+              "Test simultaneous expedition/security/escort requests, grounded or fuel-starved ships, retirement confirmation, fitted-module recovery, full storage, unique prototypes and reload. Verify no duplicate assignments, credits or recovery and retain existing active operations."
+            ]
+          },
+          {
+            "id": "phase-8-23-8",
+            "title": "Phase 8.23.8 — Balance laboratory, progression telemetry & standalone export fixes",
+            "items": [
+              "Add a developer-only diagnostic panel or test harness using cloned/disposable states, never the player's active save. Reuse real engine tick, accounting, mission and action functions; no production cheats or hidden resource injections in normal gameplay.",
+              "Provide documented early Earth, orbital, Moon/Mars, mature outer-system and pre-Ark test scenarios; measure time-to-key milestone, research storage and generation, essential coverage, resource bottlenecks, net treasury, utilization and maintenance costs at 1× and accelerated simulation. Separate game-time from wall time.",
+              "Audit growth and cost curves (including construction ×1.6, upgrades, civic demand, research costs, freight and assembly) with real calculated throughput. Look for unreachable caps, circular technology/recipe dependencies, too-fast snowballing, permanent deficit traps and late-game resources with no meaningful sink. Rebalance only proven problems, preserve existing saves and document before/after.",
+              "Add deterministic invariant checks for finite/nonnegative resources, conservation including transit and waste, exclusive assets, unique rewards, valid catalog references and migration round trips. Record meaningful subsystem failures instead of swallowing every error; avoid notification spam.",
+              "Fix the confirmed standalone re-export issue: buildOfflineHtml still fetches src/styles.css and JS modules even inside the already-bundled HTML. In standalone mode reuse the embedded script/style and a reset static shell or offer a verified direct self-download; preserve the original Perchance source-mode builder. Never embed private save data in an exported game file.",
+              "Test a clean offline file opened with networking disabled, repeated export, saved-game export/import, pause, 16h offline cap, actual online/offline equivalent ticks, pending work and failed storage writes. Record pass/fail cases and remaining issues for the final 8.24 readiness gate."
+            ]
           },
           {
             "title": "Phase 8.24 — Solar System completion & Meridian Ark readiness",
