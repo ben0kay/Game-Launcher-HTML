@@ -2762,15 +2762,155 @@ const GAMES = [
     "cover": "assets/covers/starfall-frontier.webp",
     "ideas": [
       {
-        "id": "starfall-deliberate-frontier-v3",
-        "title": "Main Expansion Plan — Slow-Paced Arcade Space Adventure",
-        "description": "24 selectable phases for an atmospheric, persistent frontier: easy-to-learn controls, hard-to-master flight and tactical combat, quiet voyages, thoughtful preparation, rare memorable encounters and satisfying long-term progress. Not a frantic shooter or a deep ship simulator.",
-        "preamble": "Build upon the latest Starfall Frontier rather than recreating it. Preserve current top-down momentum flight, mouse aiming, mining, combat, vector art, faction identities, UI, current content, six existing chassis, eight minerals, instant crafting, fuel, oxygen, heat, reactor modes, optional walkable interior, seeded journey regions, persistent sector changes and pilot saves. Starfall Frontier is a SLOW-PACED ARCADE SPACE ADVENTURE: easy to learn and hard to master. Arcade refers to intuitive, responsive controls and readable mechanics, NOT high speed, constant combat, short timed missions or relentless waves. Preserve quiet space, scale, deliberate voyages and the feeling of being an independent pilot. Depth comes from mastering handling, momentum, range, attack timing, loadout choices, exploration and preparation; longevity comes from abundant distinct destinations, enemies, ships, equipment, discoveries, rare encounters and gradual progression. Do not turn the game into a bullet hell, arena shooter, speedrun, logistics simulator or detailed ship engineering simulator. Avoid excessive enemy density, mandatory timers, mass simulation, subsystem condition, crew management, random gear affixes, repetitive chores and mandatory long crafting chains. Reuse modular catalogues and working systems. Add only the selected phase, keep optional content optional, balance with actual slow-paced playtests, respect prerequisites and old saves, and preserve a working standalone HTML export. Do not automatically implement subsequent phases.",
+        "id": "starfall-main-campaign-v1",
+        "title": "Major Plan 1 — The Complete Starfall Campaign",
+        "description": "12 ordered implementation phases from Haven Point through five danger bands, long-form gear progression, Simulant lairs, apex Titans and the Starfall Sovereign final boss, ending and postgame. Recommended first; this is the required main game, not a list of optional features.",
+        "preamble": "Build upon the latest existing Starfall Frontier rather than recreating it. Preserve the current top-down momentum flight, mouse aim, vector art, current UI, factions, six existing chassis, eight minerals, instant refining/fabrication, fuel, oxygen, heat, reactor modes, optional walkable interior, seeded journey sectors and per-pilot persistent saves. Starfall Frontier is a long-playing, slow-paced arcade space adventure: easy to learn, hard to master. Arcade means intuitive controls, satisfying handling and readable mechanics, not constant combat or fast waves. Depth comes from timing, momentum, range, loadout, preparation and discovery. Reuse modular catalogues, keep quiet space and optional mining/salvage, avoid subsystem simulation, gear-score grind, mandatory timers and needless micromanagement. Test only the selected phase, maintain older saves and a working standalone export, do not automatically implement later phases. Follow the authored campaign spine The Signal Beyond the Frontier: an independent pilot uncovers a Simulant activation network, defeats high-tier strongholds and eventually confronts the Starfall Sovereign. This storyline, boss names and progression targets are proposed design choices, not existing features. Use existing game systems and shared campaign definitions; required objectives must be reliably reachable, retryable, persist exactly once and never depend on random loot or optional expansions. Preserve free play between milestones. Implement only the selected ordered phase.",
+        "phases": [
+          {
+            "id": "campaign-foundation",
+            "title": "Phase 1 — Campaign foundation, storyline & journey structure",
+            "items": [
+              "Create a modular CAMPAIGN catalogue and per-pilot persistent campaign state within the current game. Read the existing JOURNEY.genMeta/briefingFor/customizeSector, journeyJump, PROFILE save/snapshot, CFG.POI/ELITES and current mission-free flight loop before changing code. Do not replace seeded exploration with a linear level shooter.",
+              "Use this proposed story throughout the main plan: The Signal Beyond the Frontier. Frontier Pact outpost Haven Point receives fragments of a strange deep-space transmission. Simulant fleets are reactivating an ancient Automated relay network, powering a dormant colossal warship called the Starfall Sovereign. Corp Syndicate and Rust Rebels have their own interests, the Swarm is an independent threat, and Automated relics reveal the network's history. Reveal the mystery gradually via transmissions, salvage logs, research sites and recurring short radio briefings, not a cutscene-heavy RPG.",
+              "Define a finite authored campaign spine over the existing seeded journey legs, with five threat bands: Frontier (1–2), contested outer routes (3–4), hostile deep space (5–6), Simulant dominion (7–8) and core territory (9–10). A suggested 15–25 or more journey legs is a tuning starting point, not a fixed grind or a requirement to cross empty maps repeatedly. Allow free exploration, mining and independent fights between key milestones. Do not increase danger beyond a band merely because the player crosses another edge before completing the relevant milestone.",
+              "Separate story chapters from procedural region/depth and ordinary danger. Author stable campaign landmark IDs, deterministic sector placements, encounter prerequisites, status, journal text, completion effects, next objective and once-only rewards. Use the existing Journey Log and NAV console for a clear main objective, optional readiness advice and persistent history. No new permanent HUD tab if avoidable.",
+              "Implement only the foundation and one sample early milestone; later phases populate the actual chapters. Do not mark future chapters complete or imply a final boss exists before it is implemented. Test fresh and existing pilots, migration from saved deep sectors, save/reload and immutable chapter/landmark identity."
+            ]
+          },
+          {
+            "id": "campaign-travel",
+            "title": "Phase 2 — Expedition pacing, safe staging & tier progression",
+            "items": [
+              "Before adding story gates, solve the campaign logistics problem: existing edge jumps are forward-only, cost 15 fuel, and each 72,000-unit-wide leg can be vast. Preserve the normal edge jump and quiet space; make required story destinations reliably reachable without having to sweep hundreds of unloaded sectors.",
+              "Add a limited campaign chart: a stable known staging outpost or safe anchorage per threat band, discovered/story-marked waypoints, warning before leaving the leg, and an explicit preparation choice at a band boundary. Allow optional return to a previously unlocked campaign staging anchor using a bounded, visible fuel/credit cost, not arbitrary teleport anywhere. If implementing return, restore that leg's original seed, metadata, sector snapshots and discovered map; never reroll a cleared boss, ore field or reward. Alternative if return proves too invasive: hold players within the current band, provide a reachable neutral staging hub in each later leg, and carry unresolved required milestones forward safely. Choose and document one coherent policy before building story gates.",
+              "Use chapter completion/intelligence as the only hard progression gate to the next story band; equipment strength is a recommended readiness indicator derived from actual ship stats, not a mandatory arbitrary gear score. Players may explore and prepare at their own pace, with optional routes and battles; no story deadline. Provide a protected route to essential supplies even if Corp/Rebel standings are hostile.",
+              "Measure real travel, fuel/O2 drain, docking cadence, heat and retreat time with existing Shard, Fighter, Bastion and Prospector. Fix normal dock oxygen/refuel behavior if inconsistent; retain resource management but make expeditions viable without repetitive maintenance. Preserve old pilot data.",
+              "Test insufficient jump fuel, missing stations, stranded player, death in deep space, retreat from a gate, save during travel and return to a completed anchor. No irreversible softlock or story objective left behind."
+            ]
+          },
+          {
+            "id": "campaign-haven",
+            "title": "Phase 3 — Chapter I: Haven Point & first frontier expedition (danger 1–2)",
+            "items": [
+              "Build the opening around existing Haven Point. Introduce a recurring Frontier Pact contact (proposed callsign Relay) through concise station/radio messages. Begin with a damaged long-range receiver and a small salvage signal containing the first fragment of the unknown transmission.",
+              "Teach normal gameplay through optional guided objectives: fly and aim, mine Ferrite/Carbon/Silica, sell or refine resources, buy a useful upgrade, repair/refuel, scan a signal and fight a small hostile scout or patrol. Keep existing starter hull choice, equipment and cockpit controls. No mandatory tutorial popups after mastery and allow experienced pilots to skip guidance, not story state.",
+              "Create a few predictable near-Haven sites using seeded POIs: survey belt, derelict cargo vessel, distressed miner and abandoned relay. The required objective should be reachable from Haven without an arbitrary long trip; optional quiet areas retain the procedural generation.",
+              "Finish with a small Simulant reconnaissance ship or guarded relay, not a large boss. Recover a Signal Fragment, persist it in campaign journal (not sellable ordinary cargo), receive a useful blueprint or upgrade reward and unlock the next band. Show why the signal matters and the first destination beyond Haven.",
+              "Balance early income/upgrade costs using normal play, not gifted max equipment. Test noncombat mining progression, first engagement, retreat, restart/resume and completion only once."
+            ]
+          },
+          {
+            "id": "campaign-border",
+            "title": "Phase 4 — Chapter II: The contested border (danger 3–4)",
+            "items": [
+              "Expand the next chapter through Corp haulways, contested space, rich belts and Rust Rebel patrols. Show that the factions have intercepted fragments of the same transmission, while their existing rivalry continues. Introduce a recurring Corp logistics contact and Rebel salvager through a small shared story/contract template.",
+              "Offer two equivalent ways to acquire the next navigational clue: help secure a Corp supply convoy or recover a Rebel salvage cache. The player can stay independent and complete a neutral recovery route; avoid requiring a faction alignment or defeating peaceful ships. Preserve reputation and retaliation rules.",
+              "Use existing mining, crafting, station purchases and upgrade lines to make this the first substantial preparation band. Set reasonable attainable shield, armor, weapons and fuel recommendations, and make Platinum at existing danger 4 meaningful through one or two advanced uses rather than a new long crafting tree.",
+              "Create a named hostile patrol commander or fortified relay as the chapter's first real boss encounter, reusing cruiser/elite infrastructure. If Rust King or Paragon are used as optional rival challenges, never require killing them for story progression. The mandatory encounter should be hostile regardless of diplomacy.",
+              "Recover the relay coordinates and learn the transmissions are deliberate activation commands. Ensure the chapter can be completed with a range of builds; allow multiple expeditions and safe withdrawal. Persist branch outcomes and shared milestone once."
+            ]
+          },
+          {
+            "id": "campaign-progression",
+            "title": "Phase 5 — Long-form ship progression & equipment readiness",
+            "items": [
+              "Build the full campaign's gear curve before expanding later chapters. Preserve all six current chassis, five upgrade lines, eight minerals, current equipment, specializations, faction reputation and immediate refining/fabrication. Use a small catalogue of meaningful tiered unlocks with explicit danger/chapter/blueprint/reputation requirements and visible attainable credit/material costs.",
+              "Define concrete progression milestones: Frontier starter upgrades, border shield/weapon improvements, deep-space endurance and advanced weapons, dominion prototype equipment, final-core loadouts. Extend existing upgrade ranks only if numerical tests show a real gap; cap stacking and keep older hulls viable through loadout choice. Do not introduce random gear scores, individual component durability, complex mass/power management or a mandatory crafting grind.",
+              "Use current Ferrite, Carbon, Silica, Titanium, Aetherium, Platinum, Voidglass and Biomass with existing refined goods, parts and recipes. Reserve deep resources for distinct advanced gear; mining, salvage, bounties and exploration must all contribute to purchasing/crafting. Give at least one reasonable path that doesn't require fighting optional bosses or grinding a specific faction.",
+              "Add clear outfit comparisons, unlocked/next-tier tech previews, acquisition hints and recommended build readiness based on expected fight capability (damage, shield/hull, range and sustain). Keep optional gear choices meaningful: nimble dodger, durable bruiser, ranged precision, sustained beam, miner/explorer with combat refit. No universal best weapon.",
+              "Set a provisional long-play campaign target (e.g. tens of hours at relaxed normal play, not padded travel or arbitrary timers) and tune against measured income and actual upgrade/fight outcomes. Record cost-to-income estimates for each band and test several normal builds. This phase establishes reusable progression for all future content."
+            ]
+          },
+          {
+            "id": "campaign-deep",
+            "title": "Phase 6 — Chapter III: Beyond the known lanes (danger 5–6)",
+            "items": [
+              "Move into remote drifts, warzones, Swarm nests and ancient Automated research sites. The player discovers that the Simulants are using an ancient machine network to reactivate something beyond the charts. Use 3–5 linked but independently paced story sites: lost convoy, damaged Automated archive, a Swarm-infested relay, recovered navigation fragment and a fortified signal hub.",
+              "Introduce deliberate midgame capital-class fights: escorted cruisers, dreadnoughts and dangerous stationary defenses using existing attack channels. Give each a distinct approach, recovery and escape window. Let the player scout, mine, salvage, obtain supplies or revisit an unfinished objective within the supported anchor policy.",
+              "Make the existing Dreadwing a major story antagonist here (or introduce a distinct named campaign Dreadwing-class instance if an old pilot has defeated the generic elite). Build on its Simulant volleys, seekers and charge. Avoid turning the existing ordinary elite into a mandatory globally unique encounter by accident. A story instance has its own stable ID and reward.",
+              "Use existing The Maw and Warden as meaningful optional apex destinations, or an authored branch that acquires equivalent intelligence without forcing hostile acts against a neutral faction. Make their attacks and rewards distinct, not merely inflated health.",
+              "Reward recovery of the third signal fragment and a deep-space access blueprint, and reveal the existence of the Starfall Sovereign. Preserve all previous progress and allow a safe staging stop before entering the next threat band."
+            ]
+          },
+          {
+            "id": "boss-framework",
+            "title": "Phase 7 — Large warships, multi-sequence attack engine & lair foundation",
+            "items": [
+              "Extend CFG.ATTACKS, TITAN_PHASES, ELITES, current cap/boss AI, sprite caching and elite_lair POI triggers. Establish one reusable named-boss encounter definition: stable instance ID, unique hull/silhouette/scale, phases, trigger thresholds, ordered or weighted attack sequences, telegraph, windup, fire duration, recovery, cooldown, optional escort caps, arena/retreat behavior, rewards and story callback.",
+              "Support several patterns with readable variations: aimed burst sequences, slow spread fans, staggered homing volleys, sweeping heavy beams, charged lance, delayed radial pulse, alternating broadside salvos and capped reinforcement launch. Use heavy bass rumble, distinct charge audio and visual tells for large ships. Keep existing attacks valid; do not turn ordinary battles into bullet hell. Difficulty comes from spacing, aim, timing, cooldowns and choosing safe approach.",
+              "Add scalable modular capital hull art with multiple weapon emitters and distinct engines, silhouette and faction colors. Optional temporary shield/vulnerability windows are simple states, not a mandatory subsystem simulator. The main hull remains a viable target; no untelegraphed unavoidable overlap or endless add waves.",
+              "Create reusable lair/stronghold layout templates using existing sector entities, POIs, defenses, guards, safe approach corridors and campaign markers. Allow staged exploration and retreat/resupply; persist destroyed defenses, triggered encounter identity and defeated named boss without respawn or double payout. Define retreat/reset policy so players cannot instantly exploit re-entry healing or lose all progress unfairly.",
+              "Implement and test one reference capital boss with 3 phases and several attack sequences, including save mid-fight, sector unload/reload, death, retreat, phase transition, boss defeat and performance. All subsequent lairs reuse this foundation."
+            ]
+          },
+          {
+            "id": "campaign-dominion",
+            "title": "Phase 8 — Chapter IV: Simulant dominion & high-tier lairs (danger 7–8)",
+            "items": [
+              "Create a distinct authored high-tier campaign territory using seeded journey metadata and existing procedural regions. Simulant patrols, black-purple station silhouettes, guarded relay installations, rare Voidglass seams and wrecks from earlier wars convey increasing danger. Preserve long quiet approaches and supply opportunities rather than constant enemies.",
+              "Add three separate campaign lairs/strongholds with different roles: a Relay Citadel (defended signal towers, beam cruiser), a Foundry Lair (heavy ships, guarded fabrication yard, missile/salvo boss) and a Command Spire (elite Simulant flagship with several attack sequences). These are proposed names; all use the shared lair/boss framework and stable campaign-specific IDs.",
+              "Each lair has a scoutable approach, clear objective, one or two defensive stages, a unique multi-phase capital boss, meaningful reward and a way to retreat. Bosses are spaced through the band and do not require completing all ordinary procedural lairs. Allow the player to gear up between them, choosing different viable weapons/ships.",
+              "Grant one persistent Network Key from each required lair, recorded as campaign flags, not consumable/sellable loot. Keep rare optional lairs in the procedural galaxy with their normal rewards. Present clear progress (0/3 etc.), known locations and fallback navigation for older saves.",
+              "Use Platinum/Voidglass and existing advanced tech to make high-tier preparation rewarding. Introduce distinct silhouette, weapons and deep mechanical attack sounds for every boss. Test each lair from normal midgame gear, retreat, multiple sessions, save/reload and duplicate triggers."
+            ]
+          },
+          {
+            "id": "campaign-core",
+            "title": "Phase 9 — Chapter V: The core frontier & apex warships (danger 9–10)",
+            "items": [
+              "Reveal the Sovereign's location once the three Network Keys are secured. Create a final threat band with dangerous but navigable deep-space regions, ancient machinery, rare elite sightings and a neutral or Frontier Pact staging anchor. Do not raise danger infinitely past 10 or spawn nonstop patrols.",
+              "Build two substantial endgame encounters as actual destinations: an Automated guardian guarding the ancient core relay, and a Simulant Titan fleet flagship defending the Sovereign's approach. Use existing Titan faction phase patterns as foundations and give each bespoke 3–4 stage sequences with distinct sound/visual telegraphs.",
+              "Make their mechanics different: the guardian uses slow sweeping geometry and timed exposed windows; the flagship uses staggered broadsides, heavy seekers and controlled escort launches. Preserve independent faction relations by authoring the guardian as a hostile local story sentinel, not making all Automated ships enemies.",
+              "Grant persistent access credentials and final preparation opportunity. Provide a late-game outfit comparison and recommended stock of supplies, repairs and weapons based on tested builds. Let players mine, hunt optional elites, revisit unlocked staging regions if supported, and upgrade as long as they wish before choosing the final confrontation.",
+              "Test attainable power curve and resource availability without forced farming or compulsory rare random drops. Each mandatory encounter must be reliably locatable, retryable, and persist defeat once. Do not unlock final victory until Phase 10 is implemented."
+            ]
+          },
+          {
+            "id": "campaign-sovereign",
+            "title": "Phase 10 — The Starfall Sovereign: final super boss",
+            "items": [
+              "Create the campaign's definitive final encounter: the Starfall Sovereign, a colossal ancient warship awakened and controlled by the Simulants. It must be visibly larger and more distinctive than existing dreadnoughts/Titans, with layered hull silhouette, glowing core, broad weapon banks, multiple engine lights and a sustained low-frequency engine hum. Reuse the shared boss framework, cached vector visuals and flight engine.",
+              "Place it at a unique authored core destination unlocked by all prior main milestones. Give the player a quiet final approach, concise radio briefing and explicit choice to engage, with practical retreat and supply/retry route. No automatic encounter because the player happened to cross a map boundary.",
+              "Design five escalating phases using several deliberate attack sequences: (1) long-range probing volleys and slow sweeping charge beam; (2) alternating broadside patterns and heavy seekers; (3) shield surge followed by clearly telegraphed exposed-core windows and capped guardian reinforcements; (4) staggered alternating lance and radial pulses with safe repositioning arcs; (5) damaged, unstable last stand cycling previously learned patterns with short recovery windows. Tune timing from actual flight speed and weapon ranges; preserve safe escape paths and prevent unavoidable combinations.",
+              "Make the fight hard to master, not frantic or solely a huge health bar. Each phase teaches a readable pattern and requires anticipation, momentum control, weapon choice and supply management. Use deep distinct charge/salvo sounds, visible phase transitions, damage-state art and a memorable destruction sequence without obscuring gameplay.",
+              "Support several endgame builds rather than one required gun. Implement fair death/retry and documented retreat policy; do not allow saving/reloading to duplicate rewards or skip phases. A single victory transaction records permanent defeat, releases story state and unlocks epilogue; record pending rewards if cargo is full. Verify the whole battle under normal play, pause, reload, sector unload, defeat and retry."
+            ]
+          },
+          {
+            "id": "campaign-ending",
+            "title": "Phase 11 — Ending, campaign completion & open-ended postgame",
+            "items": [
+              "Deliver an actual conclusion: the Sovereign falls, the network goes silent, the Frontier Pact receives the final transmission, and the player gets a short epilogue reflecting the journey. Conclude the main threat without inventing a new mandatory cliffhanger or requiring every optional faction boss.",
+              "Add a campaign completion screen and permanent pilot record with chapters, key victories, ship flown, actual playtime/discoveries and major milestones. Grant a balanced unique named module or hull cosmetic and a permanent victory badge. Use existing inventories and rewards; do not reset or remove progression.",
+              "Allow Continue Exploring after credits/ending. Keep all earned ships, gear, cargo, discoveries, defeated bosses and ordinary patrol respawn behavior; keep the Sovereign dead in the completed universe. Optional lairs, bounties, rare technology, mining and distant procedural regions remain available. New pilot starts a separate campaign; optional replay simulator is explicitly non-canon and must not multiply main rewards.",
+              "Add a clear chapter index and journal archive so the player knows they finished the main game while still having a reason to return. Expose future expansion hooks only as optional postgame entries, not an unimplemented required objective.",
+              "Test victory, full inventory, save immediately after defeat, reload before/after epilogue, repeated completion clicks, continuing exploration, and starting a new independent pilot. End the campaign cleanly."
+            ]
+          },
+          {
+            "id": "campaign-release",
+            "title": "Phase 12 — Full campaign playthrough, balancing & release readiness",
+            "items": [
+              "Play through a clean pilot from Haven to the Sovereign and ending using real actions. Also test representative midgame and existing deep-sector migrated pilots. Verify every required milestone and route, supply access, faction branch equivalence, persistent lair state and attainable resources/gear. A synthetic test state may aid stress tests but is not proof a normal campaign is playable.",
+              "Measure real playtime, time-to-first useful upgrade, band readiness, credit/material income across mining/salvage/combat, fuel/O2, travel versus active play, boss durations and damage/telegraph windows. Aim for a rewarding multi-session long game; adjust proven bottlenecks, not arbitrary timers. Keep occasional quiet voyages and avoid excessive health inflation.",
+              "Test progression with multiple viable hull/loadouts, retreat/retry, hostile reputation, depleted mines, loss of cargo, destroyed stations, complete boss snapshots and optional activities. Ensure no required random loot, unreachable story sites, unique reward duplication or irreversible jump softlock.",
+              "Verify standalone export browser startup, keyboard/touch, save/load, older profiles, pause, overlays, UI readability, journal, objectives and ending. Keep all 12 phases modular and document tested results and remaining limitations. Only sign off as main game complete when the legitimate end-to-end path and conclusion work; no automatic addition of optional roadmap content."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "starfall-optional-content-v1",
+        "title": "Major Plan 2 — Optional Content & Expansion Updates",
+        "description": "24 smaller selectable updates to pepper in during development once relevant foundations exist, or after the main campaign. Add more ships, gear, discoveries, optional lairs, factions, missions and atmosphere in manageable batches. None is required to reach or defeat the final boss.",
+        "preamble": "Build upon the latest existing Starfall Frontier rather than recreating it. Preserve the current top-down momentum flight, mouse aim, vector art, current UI, factions, six existing chassis, eight minerals, instant refining/fabrication, fuel, oxygen, heat, reactor modes, optional walkable interior, seeded journey sectors and per-pilot persistent saves. Starfall Frontier is a long-playing, slow-paced arcade space adventure: easy to learn, hard to master. Arcade means intuitive controls, satisfying handling and readable mechanics, not constant combat or fast waves. Depth comes from timing, momentum, range, loadout, preparation and discovery. Reuse modular catalogues, keep quiet space and optional mining/salvage, avoid subsystem simulation, gear-score grind, mandatory timers and needless micromanagement. Test only the selected phase, maintain older saves and a working standalone export, do not automatically implement later phases. This is an optional update, not a required campaign chapter. The main campaign owns progression, story gates, major encounters, ending and balance. Reuse its foundations when available; if a prerequisite is missing, defer that update or implement only a compatible independent portion. Do not duplicate campaign engines, change required milestones, force a campaign reset or introduce a new mandatory objective. Ship a small focused batch at a time; further examples are candidates for later updates.",
         "phases": [
           {
             "id": "flight-mastery",
-            "title": "01 — Satisfying flight & deliberate combat foundation",
+            "title": "Update 01 — Flight feel tuning",
             "items": [
+              "Main Phases 1–2 establish the baseline. Only make targeted measured improvements once the campaign's combat timings are known; do not broadly rebalance bosses without regression tests.",
               "Audit the latest build's momentum-based WASD thrust, mouse aim, boost, recoil, shield recharge, weapon energy, heat and reactor modes. Keep familiar controls and current top-down perspective; do not remake flight into a twin-stick arena shooter or add complex flight simulation.",
               "Make small, controlled tuning passes for acceleration, braking, turn speed, drift, boost recovery and firing feedback. Light ships should feel responsive and heavy ships weighty, without excessive inertia or input lag. Skill comes from positioning, spacing, approach angle, managing momentum and deciding when to boost or retreat.",
               "Give ordinary encounters distinct attack, recovery and repositioning windows. Heavy shots should have readable windups and meaningful dodge timing, rather than rapid projectile spam. Allow fights to breathe and preserve genuinely quiet travel between them.",
@@ -2779,8 +2919,9 @@ const GAMES = [
           },
           {
             "id": "expedition-balance",
-            "title": "02 — Long expeditions, fuel & survival balance",
+            "title": "Update 02 — Expedition quality of life",
             "items": [
+              "Main Phase 2 owns campaign travel and supplies. Only improve existing route hints, dock service and endurance clarity here; never introduce a competing jump system or invalidate story anchors.",
               "Keep the existing 72,000-unit-wide journey legs, seeded streamed sectors, edge-jump travel, scarce encounters and sense of distance. Measure actual time and supply consumption for ordinary voyages in several seeds before changing map scale or resource rates. Long stretches of calm are intentional, not a defect by themselves.",
               "Balance fuel, oxygen, heat, hull wear, repairs, Carbon-to-fuel and the 15-fuel jump cost around meaningful expeditions with preparation and reasonable reserves. Do not remove survival systems or make supplies unlimited; avoid short arbitrary dock cycles, unavoidable stranding or repetitive console chores.",
               "Give early warnings and visible estimated endurance, known nearby resupply options and a modest emergency recovery path if genuinely stranded. Audit normal dock O2 refill versus interior console refill and ensure both behave consistently. Use existing controls and services; optional interior interaction remains meaningful but not mandatory for every refill.",
@@ -2789,8 +2930,9 @@ const GAMES = [
           },
           {
             "id": "region-identity",
-            "title": "03 — Distinct regions & a believable frontier",
+            "title": "Update 03 — New region pack",
             "items": [
+              "Ship 2–3 new region profiles in this update, not all examples. Add them to optional procedural selection only; do not alter required campaign bands, story placements or visited seeds.",
               "Extend the current eight JOURNEY themes, not a separate galaxy. Add profiles such as Ship Graveyard, Smuggler's Reach, Silent Expanse, Ancient Machine Belt, Crystal Frontier, Fortress Line and Nebula Passage. Each has a recognizable palette, characteristic ore and encounter mix, station availability, danger, background landmarks and brief lore.",
               "Use spatially clustered features and stretches of open space: a long belt, a remote outpost, a distant capital wreck, a contested corridor. Make each leg feel like a place to investigate over time rather than a sequence of densely packed attractions.",
               "Retain existing region/sector hierarchy, seed generation and persistence. Optionally offer a choice of a small number of next destinations at the existing edge jump, showing broad danger and supply information; keep the original forward jump valid. Persist selected metadata and do not regenerate visited sectors.",
@@ -2799,8 +2941,9 @@ const GAMES = [
           },
           {
             "id": "navigation",
-            "title": "04 — Navigation, exploration planning & survey logs",
+            "title": "Update 04 — Map & navigation improvements",
             "items": [
+              "Make this a focused, independently installable optional content or polish update. Reuse the main campaign's existing foundations when present; never add a new required story gate, invalidate saves or change the ending.",
               "Extend existing Galaxy Map, minimap, Journey Log, scanning and claim beacons with discovered station and landmark lists, clear waypoints, distance, rough supply estimates and saved player markers. Unexplored space remains mysterious; do not expose all hidden POIs.",
               "Add optional multi-stop waypoint planning within the current leg with one selected target at a time; draw simple bearing/distance indicators and an unobtrusive route preview. No complex autopilot or mandatory fast travel. Respect the existing one-way journey boundary.",
               "Record survey progress, known safe harbours, notable wrecks and danger reports; preserve old discoveries and support revisiting within the same leg. An optional log of previous legs remains a record, not a promise of return travel.",
@@ -2809,8 +2952,9 @@ const GAMES = [
           },
           {
             "id": "stations",
-            "title": "05 — Stations as destinations & supply hubs",
+            "title": "Update 05 — Station variety pack",
             "items": [
+              "Make this a focused, independently installable optional content or polish update. Reuse the main campaign's existing foundations when present; never add a new required story gate, invalidate saves or change the ending.",
               "Extend station catalogue with trade outposts, refineries, shipyards, military posts, research stations, fuel depots, isolated waystations and black markets. Give each original silhouettes, faction palettes, names and a clear specialty.",
               "Keep essential services accessible at designated safe hubs, with distinct but bounded price and inventory differences. Add simple service-all preview/confirmation and station directory, without fluctuating commodity markets, real-time supply chains or inventory spreadsheets.",
               "Let isolated stations be memorable milestones; place supply points intentionally across journey profiles and give hints before particularly remote regions. Retain existing docking, reputation, station persistence and current cargo transactions.",
@@ -2819,8 +2963,9 @@ const GAMES = [
           },
           {
             "id": "contracts",
-            "title": "06 — Meaningful contracts & multi-stop expeditions",
+            "title": "Update 06 — Optional contract pack",
             "items": [
+              "Reuse the campaign's shared objective/contract handling if present; add 4–6 optional templates rather than an entire competing story system. Never gate required story clues behind random contracts.",
               "Add optional contract board and one shared event-driven tracker, integrated with current dock UI, map and Journey Log. Offer a few suitable jobs, not an endless quest feed. One tracked contract and a small accepted list.",
               "Create bounty hunts, mining orders, black-box recovery, survey voyages, escort trips, supply deliveries and research assignments. Some are a single local objective; others span several points in the same leg and can be completed during natural exploration. Avoid arbitrary 2–8 minute targets or mandatory timers.",
               "Give clear danger, estimated travel, rewards and faction consequences before acceptance. Larger jobs should justify preparing fuel, selecting a ship and plotting a route; allow abandoning or postponing ordinary jobs. Resolve jobs explicitly before one-way jumps.",
@@ -2829,8 +2974,9 @@ const GAMES = [
           },
           {
             "id": "encounters",
-            "title": "07 — Rare, memorable events in quiet space",
+            "title": "Update 07 — Rare encounter pack",
             "items": [
+              "Make this a focused, independently installable optional content or polish update. Reuse the main campaign's existing foundations when present; never add a new required story gate, invalidate saves or change the ending.",
               "Expand existing spawn, signal and POI systems with a seeded, spaced encounter catalogue: damaged freighter, abandoned convoy, escape pod, lone miner under attack, travelling trader, derelict beacon, distant patrol engagement, scavengers, pirate ambush and unusual sensor echoes.",
               "Keep events occasional and locally appropriate. No background director constantly generating threats; allow long quiet stretches, choose events from regional identity, and impose sensible spatial/time spacing and population caps.",
               "Let a pilot investigate, assist, observe, salvage or ignore. Use concise radio messages or signals with optional waypoints; no modal interruptions midflight. Hostile encounters should be readable and escapable.",
@@ -2839,9 +2985,10 @@ const GAMES = [
           },
           {
             "id": "landmarks",
-            "title": "08 — Discovery catalogue, ruins & memorable landmarks",
+            "title": "Update 08 — Discovery & landmark pack",
             "items": [
-              "Extend existing eleven POI types with 15–20 catalogue entries in batches: lost probes, ghost freighters, destroyed mining facilities, relay towers, ancient vaults, wrecked capitals, abandoned habitats, forgotten research satellites, alien egg clusters and defensive rings.",
+              "Add 4–6 POI types this pass; keep the remaining examples as future repeatable content batches.",
+              "Extend existing eleven POI types with 4–6 catalogue entries per batch: lost probes, ghost freighters, destroyed mining facilities, relay towers, ancient vaults, wrecked capitals, abandoned habitats, forgotten research satellites, alien egg clusters and defensive rings.",
               "Give each a memorable silhouette, small set of lore variants, rarity, regional affinities, reward pool and one or two straightforward interactions. Mix peaceful discoveries, guarded ruins, valuable wrecks and rare environmental anomalies.",
               "Some discoveries should require careful scanning, following a clue or approaching from a safe direction; not complex puzzle minigames or identical loot buttons. Leave mysteries for later visits within a leg and preserve optional quick salvage.",
               "Record finds in a Discovery Index and maintain stable POI identities, depletion and one-time rewards."
@@ -2849,9 +2996,10 @@ const GAMES = [
           },
           {
             "id": "enemy-roster",
-            "title": "09 — Distinct enemy ships & learnable combat styles",
+            "title": "Update 09 — Enemy ship pack",
             "items": [
-              "Expand existing CFG.SHIPS, AI_PERSONA, LOADOUTS and ATTACKS with two or three new variants per faction in batches. Keep original ship classes, faction relations and attack identities recognizable.",
+              "Limit each pass to 2–4 new ship variants total and test them within their intended threat band before adding more.",
+              "Expand existing CFG.SHIPS, AI_PERSONA, LOADOUTS and ATTACKS with 2–4 new variants across suitable factions per batch. Keep original ship classes, faction relations and attack identities recognizable.",
               "Examples: Simulant prism sniper (long charge beam), Rebel rocket raider (brief inaccurate barrage), Corp escort frigate (protects nearby freighters), Swarm stalker (closes distance), Automated siege monitor (slow heavy salvos). Each has a simple readable rule and counterplay.",
               "Make depth emerge from combinations of a few enemy roles, not bigger swarms, accelerated AI or constant dodging. Let scouts retreat, escorts screen, heavies telegraph and patrols remain at plausible spacing. Use existing AI machinery and bounded group sizes.",
               "Verify silhouettes, attack timing, range, counterplay, difficulty gating, neutral hostility and persistence."
@@ -2859,9 +3007,10 @@ const GAMES = [
           },
           {
             "id": "weapons",
-            "title": "10 — Weapons with character & mastery",
+            "title": "Update 10 — Weapon pack",
             "items": [
-              "Expand current gun families with a carefully balanced 10–14 alternatives: burst cannon, slow heavy flak, plasma orb, long-range particle lance, torpedo, twin pulse, short ion arc, scatter beam and faction variants. Use existing mounts and weapon catalogues.",
+              "Ship 3–4 new weapon alternatives per pass, not all listed examples. Compare against the campaign readiness curve and preserve required boss counterplay.",
+              "Expand current gun families with a carefully balanced 3–4 alternatives per batch: burst cannon, slow heavy flak, plasma orb, long-range particle lance, torpedo, twin pulse, short ion arc, scatter beam and faction variants. Use existing mounts and weapon catalogues.",
               "Differentiate projectile speed, range, recoil, accuracy, windup, heat and cooldown so the player learns when each weapon excels. Slow heavy guns should reward aim and anticipation; fast guns should suit lighter opponents without dominating every build.",
               "Keep firing intuitive, with the same basic mouse aim and firing controls. Avoid multiple mandatory fire modes, extra ammo categories, random affixes or complex weapon maintenance. Add clear side-by-side stats and optional safe test range.",
               "Preserve viable starter weapons and balance ships against enemies at comparable equipment tiers."
@@ -2869,9 +3018,10 @@ const GAMES = [
           },
           {
             "id": "chassis",
-            "title": "11 — More playable spacecraft & lasting ship identities",
+            "title": "Update 11 — Playable hull pack",
             "items": [
-              "Expand the existing six chassis with 6–8 distinct sidegrades over multiple content batches: ranged Longbow, durable Sentinel, salvage Hauler, nimble Wraith, close-range Marauder, deep-space Surveyor and optional carrier after drones.",
+              "Add 2–3 hulls per pass, using the main campaign's progression and outfit comparisons.",
+              "Expand the existing six chassis with 2–3 distinct sidegrades per batch: ranged Longbow, durable Sentinel, salvage Hauler, nimble Wraith, close-range Marauder, deep-space Surveyor and optional carrier after drones.",
               "Use current hull/shield, speed/turn, mounts, bay capacity, mining and sensors rather than adding mass or subsystem simulations. Ships should feel different through handling and practical capabilities. Larger ships have deliberate inertia, not simply more damage.",
               "Give each an original silhouette, engine signature, understandable trade-offs and a credible unlock path via exploration, credits or faction reputation. Keep a favorite ship useful well into later progression.",
               "Clarify ownership, fitted gear and transfer rules; preserve old saves and check loadout/ship switching."
@@ -2879,8 +3029,9 @@ const GAMES = [
           },
           {
             "id": "gear",
-            "title": "12 — Meaningful upgrades & rare technology",
+            "title": "Update 12 — Rare equipment & blueprint pack",
             "items": [
+              "Add 3–5 named unlocks per pass, preserving main-story guaranteed rewards and rarity.",
               "Extend the existing five upgrade lines, equipment slots, six blueprint identities and faction prototypes. Add a limited set of named equipment sidegrades, such as a long-range scanner, efficient thruster, recovery shield, improved tractor, rapid vent module or special mining coil.",
               "Make choices legible and trade-offs modest but meaningful: combat endurance versus speed, exploration range versus firepower, mining yield versus defensive capacity. Use bounded stat bonuses and avoid gear-score treadmills, mass calculations, complex power grids or randomized stats.",
               "Give rare technology deliberate sources (research ruins, bosses, faction milestones, deep ore fields) and broad acquisition hints. Keep rare rewards scarce and memorable, with alternate paths for noncombat pilots.",
@@ -2889,8 +3040,9 @@ const GAMES = [
           },
           {
             "id": "bosses",
-            "title": "13 — Legendary warships & deliberate boss duels",
+            "title": "Update 13 — Optional named warship pack",
             "items": [
+              "Prerequisite: Main Phase 7. Add 1–2 optional named warships using the shared encounter definitions, not a second boss engine. Do not modify the campaign's required bosses or final victory flags.",
               "Expand Dreadwing, Rust King, Paragon, The Maw and Warden using existing ELITES, ATTACKS and TITAN_PHASES. Add named capital encounters in batches, each with unique silhouette, signature charge sequence, escort composition, territory and reward.",
               "Design duels as tactical, weighty engagements: approach and assess, dodge a heavy telegraphed salvo, exploit recovery, reposition or disengage, then commit again. Use a few distinctive patterns with clear windows, not bullet carpets or frantic waves. A boss can take time without being a health sponge.",
               "Show warning and preparation opportunities; allow retreat when feasible. Optional vulnerable phases use existing hull/attack channels rather than destroyable subsystems. Preserve permanent defeat flags and rare one-time rewards.",
@@ -2899,18 +3051,20 @@ const GAMES = [
           },
           {
             "id": "strongholds",
-            "title": "14 — Remote strongholds & large-scale expedition objectives",
+            "title": "Update 14 — Optional lair & stronghold pack",
             "items": [
+              "Prerequisite: Main Phase 7. Add 1–2 optional lair layouts using the shared framework, without new required Network Keys or changes to the campaign ending.",
               "Add optional substantial destinations using existing open-world flight: ancient defense complexes, pirate fortress, protected mining installation, Swarm hive and capital ship staging area. These are places within the galaxy, not fast scrolling arcade stages.",
-              "Build a handful of authored layouts from reusable station/POI/turret/spawn templates, with long-range approach, outer defenses, safe repositioning space, optional objectives and a rare final encounter. Let pilots scout, withdraw, resupply and return within the same leg.",
+              "Build 1–2 authored layouts per update from reusable station/POI/turret/spawn templates, with long-range approach, outer defenses, safe repositioning space, optional objectives and a rare final encounter. Let pilots scout, withdraw, resupply and return within the same leg.",
               "Preserve the normal flight engine and regional atmosphere. Use bounded defenders and meaningful attack rhythms; avoid mandatory timed waves, arena locks and relentless reinforcements.",
               "Persist destroyed defenses, completed objectives and one-time rewards. Test retreat, reload, re-entry, death and extraction."
             ]
           },
           {
             "id": "factions",
-            "title": "15 — Faction territories, reputations & local stories",
+            "title": "Update 15 — Faction identity pack",
             "items": [
+              "Make this a focused, independently installable optional content or polish update. Reuse the main campaign's existing foundations when present; never add a new required story gate, invalidate saves or change the ending.",
               "Expand existing faction identity, standing and gear without a political simulation. Give each faction its own outposts, distinctive patrols, local rumours, named captains, optional jobs and a few reputation milestones.",
               "Corp emphasizes escorted trade and ordered defenses; Rust Rebels salvage and irregular raids; Simulants precision and hidden research; Swarm nests and living technology; Automated old machinery and guarded relics; Frontier Pact independent exploration and rescue.",
               "Provide clear standings and foreseeable consequences for helping rival factions. Allow neutral pilots and modest recovery routes after accidental aggression; do not introduce faction administration or mandatory allegiance.",
@@ -2919,8 +3073,9 @@ const GAMES = [
           },
           {
             "id": "convoys",
-            "title": "16 — Convoys, patrol conflicts & rare fleet engagements",
+            "title": "Update 16 — Convoys & rare fleet encounters",
             "items": [
+              "Make this a focused, independently installable optional content or polish update. Reuse the main campaign's existing foundations when present; never add a new required story gate, invalidate saves or change the ending.",
               "Expand existing convoy, contested and warzone generation with plausible moving convoys, escorts, miner protection groups, cruiser clashes and occasional capital engagements. Use existing autonomous faction combat and formations.",
               "Make large battles exceptional landmarks with readable fronts and intervals between heavy salvos. The player may watch from afar, choose a side, pick isolated targets, escort a ship or scavenge after the fight. No obligation to participate.",
               "Bound reinforcement counts and duration, use existing persistent wreck and ship snapshots, and avoid simulating galactic warfare offscreen. Keep quiet areas quiet.",
@@ -2929,8 +3084,9 @@ const GAMES = [
           },
           {
             "id": "scenery",
-            "title": "17 — Atmospheric space environments & gentle hazards",
+            "title": "Update 17 — Space scenery & hazards",
             "items": [
+              "Make this a focused, independently installable optional content or polish update. Reuse the main campaign's existing foundations when present; never add a new required story gate, invalidate saves or change the ending.",
               "Expand existing asteroid clusters and nebula/hazard zones with long belts, rich seams, debris graveyards, comet trails, distant ringed planets, dark dust clouds, bright stars and massive abandoned structures. Keep the current geometric vector identity and cache art.",
               "Use large-scale composition, subtle parallax and restrained lighting to emphasize scale and travel. Avoid decorating every screen with dense clutter. Preserve readable ship silhouettes and weapon telegraphs.",
               "Introduce only a few optional hazards with clear warnings and one intuitive effect, such as solar flare intervals, ion interference or gentle gravitational pull; provide space to fly around and avoid mandatory equipment counters.",
@@ -2939,8 +3095,9 @@ const GAMES = [
           },
           {
             "id": "mining",
-            "title": "18 — Relaxed mining, salvage & expedition rewards",
+            "title": "Update 18 — Mining & salvage pack",
             "items": [
+              "Make this a focused, independently installable optional content or polish update. Reuse the main campaign's existing foundations when present; never add a new required story gate, invalidate saves or change the ending.",
               "Keep eight existing raw minerals, immediate refinery/fabricator recipes and the current mining beam. Expand through rich veins, oversized rocks, rare deposits, wreck salvage sites and remote prospecting routes, not a much larger manufacturing tree.",
               "Make mining a calm alternative to combat, with satisfying beam feedback, extraction cues and clear ore value. Reward prospecting, choosing profitable targets and planning a cargo return; retain current resource uses and emergency Carbon refining.",
               "Add a handful of recipes only when a new upgrade or consumable needs them; prefer existing components and simple batch craft/required-input previews. No factories, long waiting timers or mandatory processing chains.",
@@ -2949,8 +3106,9 @@ const GAMES = [
           },
           {
             "id": "companions",
-            "title": "19 — Optional survey drones & wingmen",
+            "title": "Update 19 — Companion drones & wingmen",
             "items": [
+              "Make this a focused, independently installable optional content or polish update. Reuse the main campaign's existing foundations when present; never add a new required story gate, invalidate saves or change the ending.",
               "Extend existing Drone Bay effects with a small number of optional automatic scout, mining, salvage or combat drones. Use simple launch/recall or follow/work action and existing AI/faction rules.",
               "Companions support a voyage and chosen ship role; keep counts small, resource generation bounded and neutral targets safe. No crew management, upkeep spreadsheets or squad command mechanics.",
               "Optional hireable wingman or carrier chassis may be added only after the small-drone implementation is stable. Resolve docking, jumps, death and reload without duplicated units or lost ownership."
@@ -2958,8 +3116,9 @@ const GAMES = [
           },
           {
             "id": "boarding",
-            "title": "20 — Quiet derelict exploration & ship interiors",
+            "title": "Update 20 — Derelict boarding & interiors",
             "items": [
+              "Make this a focused, independently installable optional content or polish update. Reuse the main campaign's existing foundations when present; never add a new required story gate, invalidate saves or change the ending.",
               "Reuse existing walkable deck and E interaction for selected rare wrecks, abandoned research ships and stations. Ordinary POIs keep quick salvage. Make boarding optional, atmospheric and unhurried: explore a few rooms, read a terminal, open a sealed door or recover a black box.",
               "Create several reusable layouts with emergency lights, debris, consoles and rare finds. No separate action combat engine, repetitive mandatory puzzles or on-foot oxygen timers. Preserve world pause and always provide a return-to-ship action.",
               "Improve player ship interior with shared layouts for hull roles, cargo manifest, journey console and trophy display. Keep refuel, vent and other essential functions quick through the existing exterior UI.",
@@ -2968,9 +3127,10 @@ const GAMES = [
           },
           {
             "id": "stories",
-            "title": "21 — Longer optional journeys & connected story arcs",
+            "title": "Update 21 — Optional faction mini-stories",
             "items": [
-              "Create several compact authored story chains built from existing contract, POI, faction, travel and boss systems: lost Corp convoy, Rebel scrapyard rumours, Simulant research expedition, Swarm incursion and ancient Automated signal.",
+              "Prerequisite: Main Phase 1 and the appropriate story/contract foundations. Ship one optional 3–5 step side arc at a time. Do not rewrite the Sovereign storyline or require side-story completion.",
+              "Create one compact authored story chain per update built from existing contract, POI, faction, travel and boss systems: lost Corp convoy, Rebel scrapyard rumours, Simulant research expedition, Swarm incursion and ancient Automated signal.",
               "Each has 4–6 meaningful steps with travel, investigation, preparation and occasional combat; allow completion over multiple play sessions, pausing to mine or explore between objectives. Short radio briefings, a few recurring names, discoveries and a distinctive final reward.",
               "Use current-leg or explicitly forward-linked destinations; do not force inaccessible return travel. No mandatory campaign, branching dialogue RPG or artificial deadlines.",
               "Persist quest stages, discovered clues and rewards, and provide clear next-step hints without flooding HUD."
@@ -2978,8 +3138,9 @@ const GAMES = [
           },
           {
             "id": "legacy",
-            "title": "22 — Long-term pilot legacy & collection goals",
+            "title": "Update 22 — Pilot records & collections",
             "items": [
+              "Main Phase 11 owns campaign completion and epilogue. Extend optional collections only; never count optional collectibles as a prerequisite for victory.",
               "Expand existing pilot records, specializations, Journey Log and Ship Index into a useful long-term journal: discovered landmark types, visited regions, named elite victories, owned chassis, unique technology, rare mineral finds and faction standing.",
               "Add optional milestone unlocks, such as veteran hull paint, new ships, specialist equipment and rumoured destinations. Reward different styles of play; keep progression gradual and bounded, without endless stat inflation or compulsory daily tasks.",
               "Offer self-directed expedition goals and repeatable survey, salvage and bounty commissions with sensible rewards and varied locations. No speedrun requirements, boss-rush arena, season pass, login streak or escalating survival waves.",
@@ -2988,8 +3149,9 @@ const GAMES = [
           },
           {
             "id": "sound",
-            "title": "23 — Atmospheric audio, weight & visual feedback",
+            "title": "Update 23 — Audio & effects polish",
             "items": [
+              "Make this a focused, independently installable optional content or polish update. Reuse the main campaign's existing foundations when present; never add a new required story gate, invalidate saves or change the ending.",
               "Extend current positional synthesized audio with low mechanical engine rumble, sparse ambient soundscapes, distinct weapon reports, bass-heavy capital charges and distant muted battle effects. Let quiet space actually be quiet; avoid constant intense music.",
               "Use slow-building tension near dangerous signatures and a restrained transition into combat. Sync sound with firing and heavy attack sequences; cap polyphony, avoid clipping and clean up on pause, jump, mute and quit.",
               "Add satisfying but restrained impact, shield ripple, engine trail, beam charge, debris and capital destruction effects. Maintain clear silhouettes, readable threats, and optional reduced effects, shake and separate volume settings."
@@ -2997,8 +3159,9 @@ const GAMES = [
           },
           {
             "id": "playtest",
-            "title": "24 — Long-session progression & integration audit",
+            "title": "Update 24 — Content balance & regression",
             "items": [
+              "Main Phase 12 owns campaign release readiness. Run this smaller regression after each content batch, focusing on the new content plus its impact on the normal campaign.",
               "Play several representative pilots over multiple sessions: explorer, miner, bounty hunter and generalist. Measure time to useful upgrades, new hulls, discoveries, named elites, supply stops and journey depth. Judge success by enjoyable voyages and meaningful choices, not actions per minute.",
               "Evaluate encounter spacing, quiet stretches, travel endurance, combat readability, reward balance and the usefulness of older ships/gear. Keep harder encounters difficult through learned timing, positioning and planning instead of rapid attack spam, stat inflation or grinding.",
               "Update help and indices; test standalone offline startup, save migrations, snapshots, one-time rewards, contracts, docking, loadouts, interior, death and recovery. Preserve existing user saves and do not claim full gameplay validation without actually testing.",
