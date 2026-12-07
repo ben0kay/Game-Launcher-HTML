@@ -2970,54 +2970,344 @@ const GAMES = [
     ],
     "ideas": [
       {
-        "id": "main-expansion",
-        "title": "Main Expansion Plan",
-        "description": "The existing development roadmap, organized as one expansion path.",
+        "id": "classic-puzzle-expansion-v2",
+        "title": "Major Plan 1 — Classic Puzzle Expansion & Longevity",
+        "description": "27 independent, optional phases: richer puzzle mechanics, editor tools, the original three sentinels, optional new enemies, environments, levels and replayability. Pick what you like; do not implement everything automatically. Repair relevant issues in Major Plan 2 first.",
+        "preamble": "Build upon the current Castle of Bricks rather than recreating it. Preserve the original Castle of the Elite-inspired puzzle-platformer identity, current UI/art, levels, saved progression, fixed-orientation red pieces, one carried piece at a time in classic mode, permanent per-cell demolition, limited jump envelope and the three existing non-stompable, obstacle-driven sentinels (Trundler, Shard, Spinner). No RPG upgrades, weapon system or combat grind. New mechanics and enemy types are opt-in, clearly readable and deterministic; older levels retain existing defaults. Extend shared catalogues, collision, mechanisms and editor/import/export systems rather than hardcoding individual levels. Implement only the selected phase, respect its prerequisites, balance and test it with a few solvable authored rooms, and preserve a working offline export. Optional experiments may be skipped or discarded without affecting the base game.",
         "phases": [
           {
-            "title": "Phase 1 — More handcrafted halls",
+            "id": "editor-foundation",
+            "title": "01 — Level editor workshop & property inspector",
             "items": [
-              "Add 20 authored levels across themed castle wings, keeping the original 15 intact.",
-              "Use existing pieces, hammer, switches, moving platforms and goblins in progressively harder layouts.",
-              "Group levels by chapter and preserve existing unlocks; playtest each route with the supplied pieces."
-            ],
-            "id": "phase-1"
+              "Extend the existing editor, not a separate editor. Add undo/redo per paint stroke, selection, rectangular painting/fill, copy/paste, erase, duplicate maps, zoom/pan, snap-to-grid and test from a selected spawn without changing the saved spawn.",
+              "Create a reusable selected-object inspector for enemy heading/speed, platform width/height/travel vector/period/phase, door dimensions/channel, pickup variant/count and portal/swap settings. Use shared defaults and validate numeric limits; retain the existing brushes and map format compatibility.",
+              "Show optional connection lines, platform path previews, warnings for impossible overlaps and a theme preview. Make new mechanics in later phases automatically register in the editor and import/export pipeline.",
+              "Test editing, undo, saving, reopening, importing and test-playing old and new maps. Complete relevant Major Plan 2 editor/save fixes first."
+            ]
           },
           {
-            "title": "Phase 2 — New puzzle mechanisms",
+            "id": "classic-puzzles",
+            "title": "02 — Make more of the original three enemies",
             "items": [
-              "Add sustained pressure plates, timed gates and one-way platforms.",
-              "Introduce each mechanic in short tutorial halls before combining them.",
-              "Extend the editor and versioned level format; preserve old level imports."
-            ],
-            "id": "phase-2"
+              "Keep Trundlers, Shards and Spinners non-stompable, predictable and driven by physical obstacles. Preserve the current default speed, heading, gravity and anticlockwise turn rules.",
+              "Create 6–8 small authored puzzle rooms using barricades, dropping Trundlers down shafts, temporary blue-spark barriers, redirecting Spinners into red sparks and releasing a previously trapped enemy. Require construction and demolition rather than combat.",
+              "Give every puzzle a verified solution using only its provided pickups; avoid frame-perfect timing, and allow intentional alternate solutions. Do not add enemies or change the core movement in this phase."
+            ]
           },
           {
-            "title": "Phase 3 — Castle themes & enemies",
+            "id": "enemy-properties",
+            "title": "03 — Configurable enemy variants",
             "items": [
-              "Add crypt, frozen keep, courtyard and furnace themes.",
-              "Introduce armored goblins, patrolling bats and clearly telegraphed traps.",
-              "Reuse shared collision rules and make each new hazard a meaningful puzzle component."
-            ],
-            "id": "phase-3"
+              "Use a shared enemy catalogue with stable type IDs, renderer, collision body, movement strategy, defaults and editor metadata. Do not replace the original behaviours or silently convert existing levels.",
+              "Add per-instance initial heading, speed preset or bounded speed value, clockwise/anticlockwise Spinner turns, optional dormant/activation channel and opt-in interaction with switches/portals. Old maps keep current behaviour.",
+              "Draw initial direction and estimated path in editor previews; label variants clearly in play. Add test rooms for each direction, wall collision, ledge drop and restart."
+            ]
           },
           {
-            "title": "Phase 4 — Editor workshop",
+            "id": "switches",
+            "title": "04 — Pressure plates & advanced switches",
             "items": [
-              "Add undo/redo, selection copy/paste and level validation.",
-              "Support themed room templates and custom level packs with versioned JSON.",
-              "Validate imported levels and preserve existing saved work."
-            ],
-            "id": "phase-4"
+              "Extend the current latching switch system with hold-to-open, toggle, timed and one-shot variants. Make activation by player, red bricks or specific enemy types configurable; classic switches remain unchanged.",
+              "Support AND/OR groups for multiple plates, distinct channel labels and clear active/inactive visuals. Use a common mechanism signal interface instead of bespoke checks per object.",
+              "Create test puzzles where a Trundler holds a gate open, a brick acts as a weight, and two separate plates must remain pressed. Define safe door-closing behaviour when an actor or brick occupies the doorway."
+            ]
           },
           {
-            "title": "Phase 5 — Optional mastery",
+            "id": "platforms",
+            "title": "05 — Elevators, platforms & moving machinery",
             "items": [
-              "Add completion medals, efficient brick placement and optional limited-restart challenges.",
-              "Track personal bests and chapter mastery separately from ordinary progression.",
-              "Keep every standard hall accessible without a timer requirement and test save migration."
-            ],
-            "id": "phase-5"
+              "Build on existing movers: vertical and horizontal routes, multi-stop lifts, switch-driven activation, occupancy-triggered platforms, one-way travel and optional end pauses. Configurable width, speed, period, direction and travel range.",
+              "Define predictable collision and carrying for player and eligible enemies; handle obstruction/crushing explicitly and prevent clipping. Preserve legacy mover trajectories by default.",
+              "Show tracks, stops and direction arrows in play/editor; add tutorial rooms for lifting a player, crossing a pit and transporting an enemy to another route."
+            ]
+          },
+          {
+            "id": "terrain",
+            "title": "06 — Interactive terrain & surfaces",
+            "items": [
+              "Add crumbling floors, ice, conveyors, one-way platforms and reinforced cracked bricks requiring several strikes. Keep each behaviour opt-in through new tile definitions; regular stone and wood retain existing physics.",
+              "Define whether each tile affects the player, enemies and placed bricks, and expose all settings in the editor. Use unmistakable art and small tutorial puzzles before combining mechanics.",
+              "Keep normal jump height, acceleration and construction restrictions unchanged on ordinary terrain. Test one-way crossing from below, conveyor direction, crumble timing and restart reset."
+            ]
+          },
+          {
+            "id": "hazards",
+            "title": "07 — Expanded sparks, spikes & beams",
+            "items": [
+              "Retain red sparks as lethal and destructive, blue sparks as safe to touch but destructive to placed red cells after the existing fuse. Add optional pulsing sparks, channel-controlled hazards, retractable spikes and directional beam emitters.",
+              "Beam paths stop at configured solid tiles and red bricks; add receivers and clear charge/warning phases. Make active windows and periods editable and deterministic rather than random.",
+              "Provide visible hazard countdowns or telegraphs, reduced-flash options and test rooms that demonstrate blocking a beam, timing a passage and using a temporary bridge."
+            ]
+          },
+          {
+            "id": "portals",
+            "title": "08 — Portal network & directional travel",
+            "items": [
+              "Extend the current colour-coded entrance/exit system with optional explicit pair IDs, direction arrows, additional destinations and switch-enabled entrances. Keep old colour/order pairing on legacy maps.",
+              "Add opt-in enemy teleportation and configurable exit velocity handling; never teleport an actor inside solid geometry. Show pairing links and flag missing/ambiguous endpoints in the editor.",
+              "Design rooms where a portal changes an enemy patrol, connects distant chambers or is enabled only after a switch. Do not add random destinations."
+            ]
+          },
+          {
+            "id": "swap-logic",
+            "title": "09 — Advanced swap blocks & logic chambers",
+            "items": [
+              "Preserve the existing global lit/unlit inversion as the classic default. Add optional local groups, explicitly linked switches, multi-cell swap shapes and configurable one-shot or reversible swaps.",
+              "Define collision/occupancy rules before materializing a solid block. Expose live state and group links in editor and play; distinguish inactive echoes from real solid blocks.",
+              "Author puzzles where changing one route opens another, a Spinner is redirected and multiple switches must be activated in a deliberate order. Validate all states and restart determinism."
+            ]
+          },
+          {
+            "id": "materials",
+            "title": "10 — Optional specialist brick materials",
+            "items": [
+              "Keep normal red fixed-orientation pieces as the standard, one carried piece at a time, no recovery after hammering. Add opt-in reinforced blue-spark-resistant, temporary, fragile and phase-linked pieces with distinctive textures and clear icons.",
+              "Use material properties alongside shape definitions instead of duplicating shapes. A phase piece becomes solid only according to its channel; warn/prevent unsafe materialization. Never make a specialist material necessary in an old level.",
+              "Balance by authored pickup availability, not permanent upgrades. Add editor configuration, visible fuses and a few carefully designed rooms. Treat gravity-driven heavy bricks as a separate experiment in Phase 11."
+            ]
+          },
+          {
+            "id": "heavy-bricks",
+            "title": "11 — Optional falling bricks & counterweights",
+            "items": [
+              "Prototype a separate heavy material that falls under gravity while ordinary red bricks remain fixed in mid-air. Resolve landing, support, crushing and collision deterministically on the grid.",
+              "Introduce optional counterweight platforms or weight-triggered gates only if the heavy-brick prototype is stable. Show the expected drop path in the placement preview.",
+              "Test stacked heavy bricks, removal of support, blocked drop paths, landing on sparks and reset. Keep this optional and discard it if it harms the simple puzzle feel."
+            ]
+          },
+          {
+            "id": "shape-variety",
+            "title": "12 — More fixed-orientation construction pieces",
+            "items": [
+              "Add a small catalogue of new useful shapes such as vertical/horizontal four-cell bars, mirrored J corners, U shapes, stairs and compact three-cell corners; every orientation is its own authored pickup.",
+              "Preserve the existing fixed-orientation placement and one-piece carry rule. Reuse shared matrices, thumbnails, ghost previews and per-cell demolition; no rotation tool or larger inventory.",
+              "Introduce shapes through short puzzles where their geometry matters, not by flooding levels with pieces. Check every variant and legacy alias in import/export."
+            ]
+          },
+          {
+            "id": "ascender",
+            "title": "13 — Optional enemy: Ascender",
+            "items": [
+              "Add a vertical counterpart to the Shard: fixed horizontal position, moves up/down, reverses on solids, ignores gravity and kills on touch. Use the shared collision system and configurable initial direction/speed.",
+              "Give it a distinct silhouette and direction cue; add editor brush and catalogue entry. Existing three enemies remain unchanged.",
+              "Create three test rooms involving vertical corridors, temporary barriers and timed passage."
+            ]
+          },
+          {
+            "id": "crawler",
+            "title": "14 — Optional enemy: Crawler",
+            "items": [
+              "Prototype a wall/ceiling/floor-following enemy with deterministic surface attachment, corner turns and a clear direction indicator. Placed or smashed bricks alter its traversable surfaces.",
+              "Define behaviour at concave/convex corners, detached surfaces, gaps and falling support; never teleport unpredictably. Use fixed-step collision and a distinct shape.",
+              "Test closed loops and dynamic rebuilding before introducing it to official levels. Keep optional if its rules prove too complex."
+            ]
+          },
+          {
+            "id": "hopper",
+            "title": "15 — Optional enemy: Hopper",
+            "items": [
+              "Add a predictable periodically jumping ground enemy with a visible wind-up and a maximum hop of roughly one tile. It can cross a low barricade but not a tall one; configure direction and interval.",
+              "Reuse player/trundler gravity and collision, no player-seeking AI. Define wall reversal and airborne behaviour. Default lethal contact; optional stompability only as a separate explicitly marked variant.",
+              "Build a few puzzles requiring a two-high barricade or redirecting a jump into a hazard; verify timing across frame rates."
+            ]
+          },
+          {
+            "id": "watcher",
+            "title": "16 — Optional enemy: Watcher",
+            "items": [
+              "Create a stationary sentry with periodic, clearly telegraphed straight energy beams. Red bricks and solid terrain block its beam; smashing a barrier exposes the route again.",
+              "Configurable facing, range, charge/active/rest timing and optional switch channel; reuse the beam and signal systems from Phase 07 rather than duplicating them.",
+              "Add defensive construction puzzles, no shooting weapons or health bars. Keep watcher behaviour deterministic and easy to read."
+            ]
+          },
+          {
+            "id": "goblin",
+            "title": "17 — Optional goblin / stompable enemy",
+            "items": [
+              "The uploaded build has no active goblin type, but retains a stomp path. Only implement this optional phase if the owner wants it; keep all three classic sentinels lethal on touch.",
+              "Reuse or reintroduce a separate goblin definition with obvious stompable visual cues, predictable ground movement and a fixed bounce height. Do not add weapons, XP or combat progression.",
+              "Use the bounce as an optional puzzle tool to reach a coin, cross a gap or activate a switch; validate that mandatory old puzzles cannot be bypassed."
+            ]
+          },
+          {
+            "id": "keys",
+            "title": "18 — Keys, locks & alternate puzzle objectives",
+            "items": [
+              "Add optional colour-coded keys, locks and socket mechanisms through the shared signal/object catalogue. Keys are separate from the carried brick and cannot replace the all-coins goal unless the level explicitly opts into another objective.",
+              "Support exit conditions such as all coins plus a final switch, activating specified receivers, or clearing marked sentinels via environmental hazards. Show remaining requirements clearly.",
+              "Keep ordinary levels unchanged, validate key/lock references and create short rooms for each objective. Avoid collectible inventory clutter."
+            ]
+          },
+          {
+            "id": "gravity",
+            "title": "19 — Optional gravity & directional fields",
+            "items": [
+              "Prototype local gravity modifiers or directional fans as clearly bounded fields, not a global permanent jump upgrade. Use arrows, consistent collision and explicit actor eligibility.",
+              "Start with gentle updrafts/downward fields or horizontal wind that can be blocked by bricks; only consider inversion after the simple version is proven. Do not affect old maps.",
+              "Test entering/exiting fields, overlaps, enemy routes and reset, and provide standalone tutorial rooms. Skip if the mechanic becomes more action-focused than puzzle-focused."
+            ]
+          },
+          {
+            "id": "environment",
+            "title": "20 — Castle wings & visual diversity",
+            "items": [
+              "Expand existing Gatehouse, Crypt, Forge and Moon Tower palettes with Cisterns, Clockwork Chambers, Forbidden Library, Frozen Halls, Battlements, Crystal Depths and Royal Citadel. Make theme selection explicit per level, not tied solely to index.",
+              "Reuse shared stone, wood, enemy, hazard and mechanism painters with palette and decorative variants. Add arches, chains, distant towers, bookshelves, gears, pipes, banners, crystals and subtle ambient sounds; decorative art never changes collision.",
+              "Make active hazards, pickups and solid boundaries readable across every palette. Offer reduced effects; keep existing level art and performance. Treat actual water physics as a separate optional future feature, not a prerequisite."
+            ]
+          },
+          {
+            "id": "water",
+            "title": "21 — Optional cistern water puzzles",
+            "items": [
+              "Add clearly bounded water or rising/falling liquid regions with switch-controlled levels; start with simple safe buoyancy or a distinct lethal liquid, not complex fluid simulation.",
+              "Define exactly how player, Trundler, Shard, Spinner and each brick material interact with liquid. Use deterministic water heights, visible markings and explicit settings.",
+              "Create puzzles around a timed crossing, floodgate or lift. Preserve all ordinary movement and don't require this experimental feature for the existing campaign."
+            ]
+          },
+          {
+            "id": "layouts",
+            "title": "22 — Diverse room layouts & exploration",
+            "items": [
+              "Use the existing larger map support to author vertical towers, horizontal labyrinths, interconnected rooms, compact single-screen logic puzzles, branching corridors and backtracking supply puzzles.",
+              "Add optional minimap/overview and discovered-room markers for larger maps; allow camera overview without modifying physics or unlimited offscreen building rules.",
+              "Keep coin locations understandable, avoid excessive empty walking, provide sufficient resources and optional alternate solutions. Preserve immediate restart and test desktop/mobile camera and input."
+            ]
+          },
+          {
+            "id": "campaign",
+            "title": "23 — Handcrafted campaign expansion",
+            "items": [
+              "Keep the existing 16 authored halls and stable progress IDs unless the owner approves targeted corrections. Group new halls into castle wings with clear introductions, escalation and combined-mechanic finales.",
+              "Add content in batches of 5–10 verified levels, beginning with underused existing sparks, portals, swap gates, Shards and Spinners. Aim eventually for around 100 total halls only if quality remains high.",
+              "Every hall must have a recorded solution and be tested with actual fixed-orientation pickups and jump limits. Include compact and large rooms, optional branches and no mandatory frame-perfect inputs."
+            ]
+          },
+          {
+            "id": "mastery",
+            "title": "24 — Optional mastery medals & personal records",
+            "items": [
+              "Track completion, elapsed active play time, pieces placed, cells smashed, deaths and restarts separately from ordinary unlocks. Add optional per-level authored medals for efficient brick use, no deaths, no hammer or time goals.",
+              "Use separate record fields, migrate old saves, exclude editor test mode and avoid forcing speedrunning. Show personal bests and a chapter mastery summary; never award movement/physics upgrades.",
+              "Offer cosmetic unlocks or bonus halls only; make challenge goals optional and achievable with verified solutions."
+            ]
+          },
+          {
+            "id": "challenge-modes",
+            "title": "25 — Bonus puzzles, challenge packs & weekly seeds",
+            "items": [
+              "Add separate handcrafted challenge packs: minimal bricks, enemy routing, swap logic, speed optional, one-screen puzzles and larger exploration rooms. Reuse the existing campaign and level systems.",
+              "Optionally select a daily/weekly challenge from a curated solvable library via a date-derived seed; no unvalidated procedural layouts, no always-online requirements, no loss of progress for missed days.",
+              "Store records per challenge ID, allow replay and browsing past challenges, and keep standard campaign progression independent."
+            ]
+          },
+          {
+            "id": "sharing",
+            "title": "26 — Custom campaigns & creator longevity",
+            "items": [
+              "Expand the existing custom campaign system with stable level IDs, chapter names, descriptions, difficulty tags, custom cover thumbnails, completion records and duplicate/edit/export workflows.",
+              "Support portable versioned level packs with dependencies, validation preview, safe import and full backup/restore. Keep local browser storage limitations explicit; no assumed online sharing backend.",
+              "Add curated room templates and starter puzzles using existing mechanisms, plus a clean campaign browser with search/sort. Do not change or overwrite the owner's saved maps without explicit confirmation."
+            ]
+          },
+          {
+            "id": "quality",
+            "title": "27 — Playability, feedback & accessibility",
+            "items": [
+              "Improve the existing UI without changing the classic gameplay: visible carried shape and its fixed orientation, placement-invalid reason, optional hazard countdowns, readable remaining coin/exit status and clearer restart/pause feedback.",
+              "Add adjustable effects, independent music/SFX volume, remappable controls, keyboard focus, colour-plus-symbol mechanism channels and mobile multi-touch placement/hammer controls with a reliable preview.",
+              "Keep desktop mouse building fast, preserve no-refund rules, and test portrait/landscape, high-DPI, embedded and standalone offline modes."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "castle-bug-reliability-v1",
+        "title": "Major Plan 2 — Bug Fixes & Technical Reliability",
+        "description": "9 focused repair phases based on the December 7 uploaded Castle of Bricks HTML. Confirm suspected issues against the current source; fix and regression-test before expanding. No new gameplay content.",
+        "phases": [
+          {
+            "id": "bug-state",
+            "title": "BUG-01 — Win, pause, restart & editor-test state",
+            "items": [
+              "Use one explicit lifecycle for menu, play, pause, death, victory and editor test; freeze gameplay and input on victory, emit completion once, and prevent death/another win behind the modal. Current winT is set to -2 before callback and normal update can resume.",
+              "Do not overwrite shared Replay/Next handlers permanently; dispatch by mode and reset labels, hidden buttons, callbacks and test flags when switching between official, custom, custom campaign and editor testing. Editor test currently assigns replayBtn.onclick; custom campaign also assigns nextBtn.onclick.",
+              "Reset all player state on load/restart (grounded, coyote, jump buffer, jump flags, velocities, face/animation as appropriate), mover/camera/FX state and carried piece preview. Test repeated win/replay/restart, editor test then normal campaign, last custom campaign level then official Next. No editor test may alter progression."
+            ]
+          },
+          {
+            "id": "bug-input",
+            "title": "BUG-02 — Keyboard, touch, fullscreen & offline export",
+            "items": [
+              "Clear held keys and pointer/touch state on blur, visibility change, pause, menu and level reload. Apply consistent input guards to mouse, touch, keyboard and UI actions; prevent touch placement while paused/winning/dead and browser scroll from arrow/space keys during play.",
+              "Fix fullscreen target: the exported document has #app but no #cobWar; use a valid existing container, handle rejected fullscreen requests and ensure canvas sizing and touch mapping remain correct.",
+              "Fix or hide the offline download button in standalone builds: uploaded HTML leaves it disabled as Packing... and download logic fetches src modules not bundled as separate files. The export must preserve the wrapper/styles and working startup code, require no external assets and not present a broken packing action.",
+              "Test real offline browser launch, mouse/keyboard/touch, focus loss, mobile rotation, fullscreen and normal menu navigation."
+            ]
+          },
+          {
+            "id": "bug-save",
+            "title": "BUG-03 — Stable custom map saves & campaign integrity",
+            "items": [
+              "Use the saved UID as the editor's authoritative identity rather than array position; assign it back into the working data after the first save. The current save stamps the snapshot and keeps editingIndex, so ordinary repeat saves may already work; regression-test duplicate saves, reorder/delete/import and stale index cases.",
+              "Route deletion from both Level Select and Custom Maps through Save.deleteCustom so campaign references are cleaned; handle empty/broken campaigns gracefully. Make Erase Save wording and behaviour consistent for progress, maps, campaigns and settings, with explicit confirmation.",
+              "Never report success when storage writes fail. The current thumbnail fallback failure shows a misleading Saved message. Check every write, preserve prior data, show quota/error feedback and offer export/backup; validate and migrate malformed localStorage safely.",
+              "Test repeated save/edit/reopen, rename, delete across both menus, duplicate map, failed quota and campaign references in a disposable profile."
+            ]
+          },
+          {
+            "id": "bug-import",
+            "title": "BUG-04 — Shared map validation & versioned imports",
+            "items": [
+              "Use a single validator and normalizer for editor test/save, JSON paste/file imports and bundled campaign imports. Require rectangular bounded grid, legal tile IDs, valid coordinates, known pieces/enemies, positive finite counts/dimensions/periods and valid spawn/exit.",
+              "Warn about or reject buried spawn/exit/coins/pickups, mismatched portal/swap pairs, overlapping mechanisms, malformed links, out-of-bounds movers and invalid objective references; allow deliberate special cases only with explicit warning. Do not claim static validation proves solvability.",
+              "Preserve old maps with migrations for legacy aliases/defaults; reject unsupported future schema versions cleanly. Do not mutate existing saves until a complete import validates. Add malformed JSON and corrupt storage test cases."
+            ]
+          },
+          {
+            "id": "bug-carry",
+            "title": "BUG-05 — Enforce the classic brick rules consistently",
+            "items": [
+              "Official levels use no starting inventory, one carried fixed-orientation piece, no rotation and per-cell demolition without refund. The editor still exposes starting inventory and the builder retains inventory/hotkey code; remove or clearly isolate legacy starting-inventory compatibility, preserving imported old maps via explicit migration/legacy mode.",
+              "Remove misleading help/tooltips, stale rotation/hotkey affordances and contradictory catalogue names. Ensure empty hands have no ghost, selection cannot swap to a hidden reserve in classic mode, pickups cannot grant a second piece, red/blue spark fuses reset and invalid placement never consumes a piece.",
+              "Test every unique shape and legacy alias, rapid clicks, partially destroyed pieces, hammering a fused cell and reload. Preserve current valid classic solutions."
+            ]
+          },
+          {
+            "id": "bug-physics",
+            "title": "BUG-06 — Collision, timing & moving mechanism reliability",
+            "items": [
+              "Keep existing feel and movement limits. Player physics is substepped to <=1/120 s while enemies and mechanisms use frame delta; adopt a shared fixed-step or equivalent deterministic update order with bounded catch-up. Compare 30/60/120 Hz and dropped-frame behaviour.",
+              "Test Spinner corner turning, Shard fixed altitude, Trundler vertical drops, mover carrying, doors closing on actors, swap blocks materializing, portal destinations, hazard hitboxes and fast movement. Red spark enemy kill currently samples center; decide/document whether contact or center is intended and align visuals.",
+              "Do not casually retune jump height, horizontal range, original enemy speeds or collision rules. Verify the original jump envelope and deterministic replay before and after changes."
+            ]
+          },
+          {
+            "id": "bug-levels",
+            "title": "BUG-07 — Audit all 16 official levels & teaching text",
+            "items": [
+              "Correct Level 7 Forked Path hint claiming a T piece when it supplies a beam and singles, or deliberately change supply only after solving and approval. Check Level 13 The Tower pickup at (8,13) inside the platform and Level 15 Grand Hall pickup at (7,14) inside cracked wall; fix accidental overlaps or document intentional hidden pickup.",
+              "Playtest every official level from fresh spawn to all coins and exit with actual supplied fixed-orientation pieces, current jump envelope and hazard/enemy rules. Check level 9 sentinels, mover timings and level 16 portal/swap state; record verified solutions and flag softlocks or bypasses separately.",
+              "Update hints, help and level count displays to match the actual 16-level campaign and current mechanics. Distinguish an unverified suspicion from an observed failure; preserve IDs and unlocked progress."
+            ]
+          },
+          {
+            "id": "bug-performance",
+            "title": "BUG-08 — Large-map performance & maintainability",
+            "items": [
+              "Profile before changing behaviour. Game.update currently gathers all solid tiles via allSolids for player movement and each enemy repeatedly builds a collision list including placed cells and mechanisms; restrict collision queries to swept local bounds or indexed cells with equivalent results.",
+              "Cache static tile artwork and cull offscreen drawing only when useful; keep offscreen simulation running wherever puzzle logic depends on it. Reuse arrays where measured allocation cost matters; do not overengineer small maps.",
+              "Audit shared tile, piece, enemy, mechanism, sprite and editor catalogues for duplicated logic, obsolete inventory paths and unused variables. Verify 30x17 and 120x60 maps, large enemy counts and frame-rate consistency."
+            ]
+          },
+          {
+            "id": "bug-regression",
+            "title": "BUG-09 — Regression pass & export acceptance",
+            "items": [
+              "Build a compact deterministic test map suite for all three enemies, every shape, red/blue sparks, switch/gate, moving platform, portal, swap gates and editor test. Include completion-once, repeated restart, malformed import, local save migration and storage failure.",
+              "Check startup and console errors in a fresh desktop/mobile browser; test actual Perchance version and standalone offline export, pause/focus and save reload. Confirm all existing saves, campaign IDs and gameplay defaults are preserved.",
+              "Report what was actually tested, what remains unverified and any deviations. Do not mark a fix complete based only on static inspection."
+            ]
           }
         ]
       }
