@@ -548,7 +548,68 @@ const GAMES = [
         "label": "Building types"
       }
     ],
-    "cover": "assets/covers/castle-wars.webp"
+    "cover": "assets/covers/castle-wars.webp",
+    "ideas": [
+      {
+        "title": "Phase 1 — Seven AI difficulty levels & tactical intelligence",
+        "items": [
+          "Extend the current three AI levels (Squire, Knight, Warlord), which use the same scoring function with different random-choice rates, into seven data-driven profiles: Peasant (Very Easy), Squire (Easy), Knight (Normal), Veteran (Challenging), Warlord (Hard), Grand Marshal (Very Hard), Overlord (Expert). Preserve the old easy/normal/hard IDs and Knight default.",
+          "Make Peasant choose basic affordable moves with frequent mistakes; Squire use simple priorities; Knight retain approximately current behavior; Veteran assess threats and income; Warlord choose strong tactical moves; Grand Marshal and Overlord use bounded lookahead, resource planning and better discard decisions. Keep all AI plays legal.",
+          "Improve high-level scoring for both victory routes (castle reaches 100 or rival castle falls), actual wall absorption, bypass damage, archers, weather, civilization bonuses, settlement damage, extra turns and imminent threats. Do not give AI access to hidden human cards or future random draws.",
+          "Separate tactical intelligence from card advantages so each can be tuned independently. Keep local two-player and existing Hero's Quest intact. Show clear difficulty descriptions and use repeatable simulations to tune win rate, match length, affordable plays and difficulty progression."
+        ]
+      },
+      {
+        "title": "Phase 2 — Difficulty-weighted cards & warlord personalities",
+        "items": [
+          "Extend the existing drawWeightedCard(civId) system (common/rare/epic/legendary weights 100/42/16/6) with optional AI-only draw profiles. Apply consistently to the initial six-card hand and every replacement after play or discard. Keep human and local multiplayer draws unchanged and filter civilization-exclusive cards correctly.",
+          "Use illustrative starting weights relative to the current baseline: Peasant direct attack/siege ×0.45, basic economy/construction ×1.35, epic/legendary ×0.5; Squire attack ×0.75, economy/construction ×1.15; Knight all ×1.0; Veteran attack ×1.15; Warlord attack/siege ×1.35, strong utility ×1.15; Grand Marshal attack ×1.5 and epic/legendary ×1.25; Overlord attack ×1.65 and high-impact cards ×1.5. Tune these as relative weights, not guaranteed draws. Keep enough affordable economy, defense, and resource generators at every difficulty; identify harmful and beneficial magic by effects rather than assuming all magic attacks.",
+          "Add selectable Fair Draws (normal card distribution at any intelligence level) and Assisted Difficulty (profile-specific weighting). Explain advantages in setup; do not silently rig draws, force lethal cards, grant free resources, or change human odds. No mid-match difficulty changes.",
+          "Add reusable warlord personalities independent of difficulty: Aggressor favors military/siege; Architect favors castle construction; Guardian favors walls/garrison/repair; Merchant favors economy; Archmage favors magic; Saboteur favors resource denial. Use both modest draw weighting and AI scoring preferences, compatible with seven existing civilizations.",
+          "Expose a short opponent dossier and preview of draw tendencies; test thousands of seeded draws for actual proportions, rarity, legal civilization cards, affordability and variance. Ensure even the easiest opponent can attack and win, and the hardest can be defeated."
+        ]
+      },
+      {
+        "title": "Phase 3 — Kingdom Conquest: persistent territorial campaign",
+        "items": [
+          "Add an optional Kingdom Conquest mode beside Hero's Quest and local two-player. Create a large illustrated medieval map with around 25–35 interconnected territories, named regions, castles, neutral settlements and rival faction capitals. Use an adjacency graph and reusable territory catalogue with stable IDs, owners, terrain, battlefield, neighbors, value and defensive tier.",
+          "Start the player with one home kingdom and a small cluster of territories, with other existing civilizations controlling their own regions. Let the player choose a faction, campaign difficulty and map. Click a neighboring neutral or hostile territory to inspect its ruler, AI level/personality, battlefield, garrison and rewards before attacking.",
+          "Resolve every player-involved invasion through the existing six-card turn-based battle engine, including both current win conditions, all 109 cards, civilization bonuses, weather, buildings and animations. Do not build a separate tactical combat system. Use a match-context object to pass territory-specific setup and return the result to the map.",
+          "Winning an attack claims the territory; defeat leaves it with its previous owner; mutual ruin does not grant a capture. Store a campaign battle ID and resolve the outcome once. Return to the map after each battle with a clear report. Keep quick matches completely independent.",
+          "Introduce a simple campaign turn: choose one attack or preparation action, then end turn so rival kingdoms can act. Save ownership, turn, difficulty and pending battle context locally with versioned campaign saves. Support continue, new campaign and surrender confirmation. Make initial maps handcrafted and expandable through data."
+        ]
+      },
+      {
+        "title": "Phase 4 — Rival expansion, counterattacks & territory defense",
+        "items": [
+          "Build on the Conquest map and shared card engine. Give AI kingdoms a bounded strategic turn that chooses adjacent expansion, defensive reinforcement or recovery based on territory value, border exposure, faction personality and campaign difficulty. Do not let them attack disconnected territories or act during the player's card battle.",
+          "Resolve AI-versus-AI conflicts with a lightweight seeded abstract simulation; resolve every attack on player territory as an actual playable defensive card battle. Present incoming invasion warnings and a queue of threats on the map; the player must respond before advancing the campaign turn. No real-time attacks or losses while away.",
+          "Allow the player to defend any threatened territory through the same game, with modest starting wall, castle, archers or resource bonuses from its local garrison. Winning retains the territory; losing transfers it to the attacker. Use bounded attack frequency, cooldowns and early protection so the player is not overwhelmed by simultaneous invasions.",
+          "Add clear arrows/frontline highlights, enemy intent, recent conquest history and territorial threat indicators. Rival empires can expand, shrink, recover and lose capitals; preserve stable faction identities and fair opportunities to reclaim lost land.",
+          "Keep the number of decisions per campaign turn manageable. Test ownership transitions, multiple threats, capital defeat, draws, retreat rules, persistence and duplicate resolution."
+        ]
+      },
+      {
+        "title": "Phase 5 — Regional economy, fortifications & strategic preparation",
+        "items": [
+          "Give territories distinct roles using existing card-resource themes: quarries yield bricks, forges yield weapons, crystal sanctums yield crystals, farms support recovery, trade towns provide general supplies and fortresses offer defense. Add bounded campaign stockpiles separate from the individual match's resources; avoid carrying enormous reserves directly into battles.",
+          "Spend campaign resources between battles on garrison upgrades, repairs, supply depots, scouting and temporary reinforcement. Reuse existing building art, effects and civilization identities wherever practical. Make bonuses modest, capped and visible in the pre-battle setup; allow weaker territories to recover without a new grind.",
+          "Introduce simple supply connections to the home capital through controlled adjacent territories. Isolated territories have reduced income or reinforcement access, not instant destruction. Give the player meaningful choices between claiming valuable economic regions, securing borders and attacking enemy strongholds.",
+          "Add region-specific battle conditions based on existing battlefields and weather: frost passes, desert trade routes, volcanic fortresses, woodland strongholds and storm coasts. Retain normal card-match victory conditions and balance. Make AI respect the same strategic costs and supply rules.",
+          "Offer campaign economy summaries, territory upgrades and an end-turn forecast. Test caps, capture rewards, disconnected territory recovery, AI spending, save/reload and prevention of resource duplication."
+        ]
+      },
+      {
+        "title": "Phase 6 — Regional campaigns, rival kingdoms & capital sieges",
+        "items": [
+          "Expand the conquest catalogue with optional handcrafted maps and objectives using the same world-map engine. Examples: Border Kingdoms (small introductory campaign), War of Seven Crowns (full seven-civilization map), Frozen Marches (northern forts), Desert Empires (trade routes) and The Shattered Realm (scattered neutral strongholds). Start small and add maps incrementally.",
+          "Create named rival rulers using the existing civilizations, AI intelligence levels, card draw profiles and personalities. Use more difficult but beatable governors at fortified locations and capitals; lower-level opponents on ordinary territories. Keep the chosen global difficulty meaningful and show every encounter's profile before battle.",
+          "Capital sieges remain normal card battles with transparent starting bonuses or optional scenario modifiers, not new combat rules. Capture capitals to weaken or defeat rival factions according to the campaign's victory rules; allow reclaiming lost lands. Include alternative campaign goals such as controlling a majority of territories or holding specified regions for several turns.",
+          "Add optional regional challenges and rewards (conquer a pass, rescue a besieged town, break a blockade, reclaim a capital), campaign chronicles and cosmetic banners or scenario unlocks. Avoid mandatory card grinding or unfair permanent stat stacking.",
+          "Maintain a consistent map style, readable mobile controls, compact territory information and a campaign save/resume system. Validate all maps for connectivity, legal faction starts, reachable objectives, balanced resource distribution and legitimate victory/defeat."
+        ]
+      }
+    ]
   },
   {
     "id": "dark-signal",
