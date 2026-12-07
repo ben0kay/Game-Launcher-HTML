@@ -45,6 +45,10 @@ Register one entry in the existing `GAMES` array in `arcade.html`. Use the curre
 
 Every registered card inherits **Play game**, **Info**, **Embed**, favourite controls, last-played metadata, recent-update badge, category filtering, search, sorting and compact view from the launcher. Do not create bespoke card markup or duplicate these systems for individual games. Include the game in the noscript direct-link list as well.
 
+## 2A. Planned concept cards (explicit owner request only)
+
+For an owner-requested concept without an uploaded export, use the same GAMES schema with a stable ID, `planned: true`, `file: null`, a provisional title, category, description, theme and proposed Info/Ideas content. Clearly mark all features as proposed, omit game-file timestamps, never invent links, and do not include it in noscript playable links or playable counts. Use temporary distinct SVG concept art; cinematic artwork may be deferred until integration of a real game. The shared card and Info renderer must not expose Play/Embed or record play history for a planned entry. Keep Ideas, sorting, search, category, favourites and appearance settings working. On receipt of the actual export, reuse the existing ID and roadmap/completion keys, set the exact file path and actual metadata, remove the planned flag, and follow all standard integration and verification steps. Do not create a second card for the same game.
+
 ## 3. Detailed Info panel — required default
 
 Use the Castle Wars and Stellar Forge profiles in `arcade.html` as the reference standard. Do not leave `contents: []` for a new game as the normal finished state. Populate its Info panel during integration unless the owner explicitly requests that it be deferred.
