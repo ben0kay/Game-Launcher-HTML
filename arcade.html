@@ -3078,9 +3078,154 @@ const GAMES = [
     ],
     "ideas": [
       {
+        "id": "industrial-depth-v1",
+        "title": "Main Expansion Plan — Industrial Depth (Phase 10 onward)",
+        "description": "Recommended continuation after Phase 9: economy audit, deeper mineral and manufacturing chains, the same mining galaxy, practical automation and existing idle progression. Thirteen independently copyable phases.",
+        "preamble": "Build upon the existing Galactic Foundry rather than recreating it. Preserve the current mobile-first single-screen galaxy map, bottom-sheet UI, visual identity, working gameplay, content, embedded offline assets and saved progression. The intended game is a deep Idle Planet Miner-style incremental mining and manufacturing game: mine, haul, smelt, craft, sell, research and prestige. Expand existing modular catalogues, recipe slots, modifiers, managers, colonies, contracts, markets, probes, mothership and Meridian Station. Do not add gas harvesting, shipyards, corporate factions, combat, separate galactic sectors, Dyson spheres, factory layouts or unrelated simulation systems. Implement only the selected phase and necessary integration; preserve stable IDs and saves, validate dependencies and balance using actual source data, maintain online/offline parity and test affected systems before finishing. Counts and numerical ranges are design targets, not verified balanced values.",
+        "phases": [
+          {
+            "id": "phase-10",
+            "title": "Phase 10 — Economy balancing & bug fixes",
+            "items": [
+              "Audit actual Phase 9 v11.0 catalogues: 15 worlds, 15 ores, 25 refined outputs, 27 craftable goods, 52 recipes. Do not add content yet. Measure delivered mining revenue using real round-trip cargo/speed constraints, upgrade/planet payback, machine costs, direct marginal recipe profit per occupied machine-second, recursive ore cost and upstream machine work.",
+              "Compare late ore revenue with advanced manufacturing including Eternity Engine. Reprice recipes in dependency order based on ingredient values, quantities and production time. Trial markups of 20–40% basic ingots, 40–80% alloys, 50–100% components, 75–150% advanced electronics and 100–200% assemblies only as starting ranges; individually balance flagships. Prevent runaway compounded prices; make manufacturing genuinely competitive while keeping raw sales viable.",
+              "Review late planet costs and exponentially growing machine prices with actual modifiers, prestige and throughput. Fix measured progression walls, not arbitrary universal cost reductions. Record before/after metrics.",
+              "Add ore stock reserves matching refined-goods controls and enforce them in incoming delivery, autosell and offline logic. Clarify percentage of incoming income versus stock, preserve manual selling, and never sell already committed ingredients.",
+              "Audit recursive recipe gates (Circuit Board requires Glass Pane gated at Karst; Station Core requires Empyrean Plate gated at Chronospire). Show true missing prerequisites and distinguish discovered from available. Audit research, contracts and colony costs for unreachable or circular dependencies.",
+              "Review probe rewards from revealed but unpurchased worlds, asteroid finished goods and supply rewards to prevent bypassing major mining/crafting chains. Verify online/offline parity, time boosts, atomic consumption, shortages/resume, autosell, markets and prestige. Preserve saved stock and stable IDs; document confirmed bugs and tests."
+            ]
+          },
+          {
+            "id": "phase-11",
+            "title": "Phase 11 — Industrial minerals & resource distribution",
+            "items": [
+              "Add approximately 12 minerals using RESOURCES: Tin, Zinc, Carbon, Nickel, Magnesium, Lithium, Chromium, Tungsten, Platinum, Palladium, Neodymium, Iridium. Keep all existing 15 ores and IDs; target 27. Give each recognizable matching embedded icon, price tier and planned uses.",
+              "Put tin/zinc/carbon in early progression, nickel/magnesium/lithium/chromium midgame, precision metals later as appropriate. Do not make every ore more expensive than Chronotite. Plan deposits against upcoming metallurgy, batteries, electronics and precision engineering.",
+              "Add roughly 4–6 intermediate planets and carefully adjust secondary deposits on existing worlds. Provide later copper-rich sources to relieve Cinder-only supply while preserving early relevance, existing sources and reasonable delivered throughput. Avoid sudden shortages on old saves.",
+              "Use existing planet compositions, charter pricing, shipping, observatories, Codex, inventory, markets, probes and colonies. Make each ore accessible before consuming recipes unlock. Keep mobile map layout, migrate existing saves and test offline delivery."
+            ]
+          },
+          {
+            "id": "phase-12",
+            "title": "Phase 12 — Deep metallurgy & smelting",
+            "items": [
+              "Extend existing Smelter recipes with refined mineral forms: tin, zinc, nickel, magnesium, chromium, tungsten, platinum, palladium and iridium ingots; graphite, lithium concentrate and refined neodymium. No new machine type or chemistry simulation.",
+              "Build branching metallurgy: copper + tin → bronze; copper + zinc → brass; iron + carbon → steel; steel + chromium/nickel → stainless steel; aluminium + magnesium → lightweight alloy; tungsten + carbon → carbide; nickel + chromium → heat-resistant superalloy; advanced reinforced materials.",
+              "Preserve Bronze Plate, Steel Beam and other legacy IDs and stock. If changing their recipes, preserve reachable early paths or gate new inputs appropriately. Keep bulk ore-to-ingot quantities, reasonable downstream alloy quantities and meaningful cycle times.",
+              "Aim toward 45–60 refined outputs over the roadmap; each must have downstream uses or worthwhile sinks. Validate dependency DAGs, availability and profit versus raw selling; extend recipe picker tier filters, inventory, icons, Codex and offline production. Test shortages, multiple machines and save migration."
+            ]
+          },
+          {
+            "id": "phase-13",
+            "title": "Phase 13 — Electronics, optics & energy manufacturing",
+            "items": [
+              "After metallurgy, extend existing Fabricator/Smelter catalogues; reuse Circuit Board, Wiring Kit, Advanced Circuit, Power Cell, Sensor Array, Solar Panel, Server Rack, Onboard Computer, Quantum Processor and AI Core without deleting IDs.",
+              "Build electronics: silica → silicon wafer → microchip → integrated circuit → processor → computing module; reuse copper wire, tin solder, gold wire, silver contacts, platinum/palladium precision parts and insulation. Add connectors/capacitors/resistors only with meaningful downstream demand.",
+              "Build energy: lithium concentrate + cobalt + graphite → battery materials → lithium cell → battery pack → energy module; add power-control units and reactor assemblies reusing Power Cell/Fusion Cell where suitable. Add neodymium magnets and coils shared with mechanical engineering.",
+              "Build optics: Glass Pane/Glass Lens + silver contacts → precision optics → laser diode → optical assembly → laser module, linking existing Sensor Array and Deep Survey Array. Add about 20–30 meaningful recipes; interconnect families, projects, contracts and colonies.",
+              "Validate recursive unlocks, costs, processing time, output value, icons, picker filtering, concurrent production, shortages, offline and migrations. Keep the existing production panels."
+            ]
+          },
+          {
+            "id": "phase-14",
+            "title": "Phase 14 — Mechanical & industrial manufacturing",
+            "items": [
+              "Develop gears, bearings, shafts, fasteners, brass fittings, pumps, valves, gearboxes, reinforced casings, precision tools, heat exchangers and servo assemblies. Reuse Electric Motor, Robot Arm, Heat Sink, Alu Chassis, Titanite Hull and Ion Thruster.",
+              "Build example chains: gears + bearings + steel → gearbox; gearbox + wiring/magnets → motor assembly; motor + sensors + controller → actuator; actuators + frames + computing module → industrial robot. Optics + energy module + precision parts + reinforced frame → mining laser.",
+              "Develop thermal/precision branch: tungsten carbide, superalloy and platinum-group metals → precision components → thermal assembly → reactor chamber → fusion reactor; structural branch: advanced alloys → reinforced composite → industrial frame → capital hull. These are products, not shipyards.",
+              "Add about 20–30 useful outputs with cross-family ingredients and continued demand for early ores. Use intermediates in projects, contracts, colony costs and late production. Price against recursive inputs and occupied machine time; avoid duplicate products and circular recipes.",
+              "Preserve idle recipe slots, existing IDs, icons, mobile layout, online/offline behavior and saves. Test machine contention, prerequisites and balanced manufacturing vs raw sale strategies."
+            ]
+          },
+          {
+            "id": "phase-15",
+            "title": "Phase 15 — Production management & automation",
+            "items": [
+              "Keep two machine types and existing compact production bottom sheets. Display delivered/consumed/produced net rates, actual vs theoretical output, expected stock depletion and clear bottlenecks (mining, hauling, intermediate shortages or machine occupancy).",
+              "Add optional per-machine recipe queues or stock-target mode with explicit priority and repeat/stop behavior. Switch on completed target; pause or skip blocked jobs by setting; avoid oscillation/starvation. Manual mode remains default and existing assignments keep running.",
+              "Add recursive 'make X' dependency preview showing raw requirements, intermediates, deficits and machine work. Preview never spends resources. Optional automatic chaining must explicitly respect unlocks, atomic ingredient rules and stock reserves.",
+              "Review 8+8 base machine caps and costs; expand through existing research/mothership/station upgrades where justified. Add bulk assignment, tier/availability/favorite/shortage filters and search. No factory-building interface, conveyors or energy grid.",
+              "Persist targets, queues and priorities; define prestige reset rules. Test parallel machine contention, cancellation, overshoot, reserve protection, offline vs online, boosted time and saves."
+            ]
+          },
+          {
+            "id": "phase-16",
+            "title": "Phase 16 — Expand mining galaxy to 30–35 worlds",
+            "items": [
+              "Expand the same pannable galaxy to approximately 30–35 total planets, including Phase 11 worlds. Retain original 15 IDs and ownership/upgrades. No separate sectors or game modes.",
+              "Provide copper/tin/zinc industrial worlds, iron/carbon/chromium steel worlds, lithium/cobalt/nickel battery worlds, precious and high-temperature deposits and late exotic mixes. Some worlds may specialize 70–90% in one ore; others mix four. Not every planet needs a new ore.",
+              "Balance charter cost, distance, cargo, speed and upgrade curves against delivered income. Introduce useful side-grade material worlds even if less profitable to sell raw. Preserve affordable supplies of common minerals.",
+              "Extend current observatory reveal groups, probes, colony affinities, managers, contracts, Codex, prestige and rewards. Check map spacing, mobile zoom/hit targets and performance. Validate resource availability, save migration and absence of hardcoded world counts."
+            ]
+          },
+          {
+            "id": "phase-17",
+            "title": "Phase 17 — Industrial research tree expansion",
+            "items": [
+              "Extend current graphical Projects tree by approximately 25–40 meaningful nodes across existing branches; retain icons, prerequisites, modifier registry and pan/zoom. No separate research system.",
+              "Add extraction/hauling upgrades addressing actual bottlenecks, refinery/fabrication slots, efficiency, new recipe licenses, automation and observatories. Offer distinct useful investment choices.",
+              "Use new alloys, gears, batteries, advanced electronics, optics and robots as project costs. Ensure no project requires an item it alone unlocks; show actual availability and next benefits.",
+              "Audit research, manager, colony, room and station stacking for runaway modifiers and excessive costs. Preserve completed research and IDs. Test prerequisite graph, unlocks, mobile readability, offline and prestige."
+            ]
+          },
+          {
+            "id": "phase-18",
+            "title": "Phase 18 — Recurring contracts & industrial objectives",
+            "items": [
+              "Extend existing Contracts and short objectives with renewable daily/weekly manufacturing orders and optional long-term milestones. Preserve current one-time contracts and claim states.",
+              "Generate tier-appropriate orders only from accessible sources and unlocked recipes: bulk ore, alloys, sets of complementary components and complex assemblies. Show quantities, expected effort and rewards.",
+              "Balance rewards against surrendered goods and occupied machine capacity. Offer cash, credits, boosts and station points; prevent reroll/claim exploits. No penalties for missed days or mandatory logins.",
+              "Persist deterministic refresh windows, cycle IDs and claims; define offline, clock-change and prestige behavior. Deliver atomically. Add filters and ingredient-source shortcuts where feasible; test refresh, duplicate claims and migration."
+            ]
+          },
+          {
+            "id": "phase-19",
+            "title": "Phase 19 — Permanent resource mastery & repeat-galaxy goals",
+            "items": [
+              "Add modest permanent per-resource mastery/star bonuses across ores, alloys and crafted items through current modifier and prestige state. No additional prestige currency.",
+              "Earn stars from genuine delivery, refining, manufacturing, selected contracts and run milestones. Use tier-scaled thresholds, caps/diminishing returns; prevent sell/buy cycling and offline double-counting.",
+              "Display explicit per-good value bonuses or other clearly defined modest effects. Compare raw versus processed mastery and market bonuses to keep production worthwhile. Keep common materials relevant over repeat runs.",
+              "Show progress in existing inventory/Codex and what persists after galaxy sale. Test first and repeat galaxies, migrations, boosts, offline and prestige; avoid arbitrary retroactive windfalls."
+            ]
+          },
+          {
+            "id": "phase-20",
+            "title": "Phase 20 — Mothership & Meridian Station industrial upgrades",
+            "items": [
+              "Extend existing rooms and station branches with extraction, logistics, smelting, fabrication, efficiency, slots, market intelligence, offline and manager upgrades. No new station, shipyard or strategy mode.",
+              "Use existing credits/station points; optional material deliveries can unlock tiers using actual industrial components. Display prerequisites. Preserve purchased levels and reset boundaries.",
+              "Favor meaningful choices/diminishing returns over duplicate multipliers. Audit stacking with research, colonies, managers, mastery and markets; prevent zero-cost cycles and runaway production speed.",
+              "Keep compact room/station cards with current and next benefit, costs and prerequisites. Test new and repeat galaxies, offline, boosted time, save compatibility and prestige."
+            ]
+          },
+          {
+            "id": "phase-21",
+            "title": "Phase 21 — Industrial endgame & flagship production",
+            "items": [
+              "Build high-value interconnected products across structural, electronics, energy, mechanical, optics and precision branches: advanced mining rig assembly, refinery module, autonomous extraction unit, freighter drive module, fusion reactor, computing core, capital hull assembly and advanced foundry engine.",
+              "Reuse Stellar Engine, Deep Survey Array, Rift Drive, Station Core and Eternity Engine as valuable intermediates or sale alternatives. Aim toward 100 crafted goods and up to 60 refined outputs only if each serves a useful role.",
+              "Add optional major staged industrial deliveries within existing Projects/Contracts/Station panels with visible milestones and worthwhile benefits. Do not add Dyson infrastructure, strategic fleets or mega-engineering modes.",
+              "Price flagships and rewards using recursive inputs, total occupied machine-seconds and actual late mining revenue. Compare raw sales vs manufacturing in 1h/8h/24h simulated sessions; ensure realistic overnight goals, meaningful alternatives and common ore demand.",
+              "Validate every dependency, source, gate, machine capacity and market interaction. Test migration, online/offline production and reward exploit prevention."
+            ]
+          },
+          {
+            "id": "phase-22",
+            "title": "Phase 22 — Full economy review & mobile UI polish",
+            "items": [
+              "Audit complete progression without adding systems. Long-term design targets: 30–35 worlds, 27 ores, up to 60 refined outputs, around 100 crafted goods and about 160 recipes; prioritize useful content over exact counts.",
+              "Test fresh, mid, late and repeat-prestige saves. Measure planet/upgrade payback, delivered throughput, consumption, shortages, slot affordability, research gates, cash sources/sinks, modifiers and marginal crafting profit. Compare 1h/8h/24h online/offline sessions and realistic overnight production.",
+              "Repair unreachable dependencies, dead-end materials, runaway modifiers, unprofitable recipes, excessive waits and common ore shortages. Keep mining-only viable and planned manufacturing rewarding. No blanket repricing without measurement or stock resets.",
+              "Polish mobile panels with search/filtering, favorites, net rates, reserves, sticky tabs, persistent scrolling, unclipped dialogs and ingredient-source links. Preserve animated map, same-screen bottom sheets, visual identity and offline assets.",
+              "Update Codex, help, onboarding and changelog. Verify catalogue references, migrations, save import/export, prestige, atomic consumption, no negative stock, duplicate claims, queue stalls or offline double-counting. Test real desktop/mobile browsers and document remaining limitations."
+            ]
+          }
+        ]
+      },
+      {
         "id": "main-expansion",
-        "title": "Main Expansion Plan",
-        "description": "The existing development roadmap, organized as one expansion path.",
+        "title": "Previous Phases — 2–9 (completed foundation)",
+        "description": "Historical reference: owner reports completing through Phase 9 in v11.0. Original prompts and IDs retained; checkboxes remain manually tracked.",
         "phases": [
           {
             "title": "Phase 2 — Smelting and manufacturing",
@@ -3173,134 +3318,6 @@ const GAMES = [
               "Keep station progression across resets, persist probe assignments and rewards, and retain the single-screen idle interface."
             ],
             "id": "phase-9"
-          },
-          {
-            "title": "Phase 10 — Gas giant harvesting",
-            "items": [
-              "Extract atmospheric gases through specialized harvesters and integrate gas recipes, research and transport.",
-              "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ],
-            "id": "phase-10"
-          },
-          {
-            "title": "Phase 11 — Asteroid belts",
-            "items": [
-              "Establish automated mining fields with extraction, hauling and upgrades using the existing logistics foundation.",
-              "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ],
-            "id": "phase-11"
-          },
-          {
-            "title": "Phase 12 — Planetary specialization",
-            "items": [
-              "Develop specialized industrial worlds with distinct bonuses and tradeoffs.",
-              "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ],
-            "id": "phase-12"
-          },
-          {
-            "title": "Phase 13 — Orbital shipyards",
-            "items": [
-              "Manufacture and upgrade transport vessels using existing crafted components.",
-              "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ],
-            "id": "phase-13"
-          },
-          {
-            "title": "Phase 14 — Industrial logistics",
-            "items": [
-              "Improve distribution and production networks with stock priorities and bottleneck previews.",
-              "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ],
-            "id": "phase-14"
-          },
-          {
-            "title": "Phase 15 — Mega-engineering",
-            "items": [
-              "Build large staged infrastructure projects consuming resources across production chains.",
-              "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ],
-            "id": "phase-15"
-          },
-          {
-            "title": "Phase 16 — Alien relics",
-            "items": [
-              "Discover rare permanent modifiers through exploration and integrate them into the modifier registry.",
-              "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ],
-            "id": "phase-16"
-          },
-          {
-            "title": "Phase 17 — Deep-space expeditions",
-            "items": [
-              "Send ships on timed exploration missions with meaningful resource costs and rewards.",
-              "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ],
-            "id": "phase-17"
-          },
-          {
-            "title": "Phase 18 — Corporate factions",
-            "items": [
-              "Establish trading relationships and reputation through contracts and faction rewards.",
-              "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ],
-            "id": "phase-18"
-          },
-          {
-            "title": "Phase 19 — Galactic sectors",
-            "items": [
-              "Discover new groups of planets with distinct resources and progressive research unlocks.",
-              "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ],
-            "id": "phase-19"
-          },
-          {
-            "title": "Phase 20 — Alternative galaxies",
-            "items": [
-              "Introduce optional prestige runs with unique modifiers and rewards.",
-              "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ],
-            "id": "phase-20"
-          },
-          {
-            "title": "Phase 21 — Manufacturing specialization",
-            "items": [
-              "Add alternative recipes and industrial bonuses with meaningful efficiency tradeoffs.",
-              "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ],
-            "id": "phase-21"
-          },
-          {
-            "title": "Phase 22 — Dyson infrastructure",
-            "items": [
-              "Introduce late-game energy and production infrastructure as staged resource investments.",
-              "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ],
-            "id": "phase-22"
-          },
-          {
-            "title": "Phase 23 — Autonomous industries",
-            "items": [
-              "Add advanced configurable automation using existing inventory and production rules.",
-              "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ],
-            "id": "phase-23"
-          },
-          {
-            "title": "Phase 24 — Galactic wonders",
-            "items": [
-              "Create major long-term resource investment objectives with visible construction milestones.",
-              "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ],
-            "id": "phase-24"
-          },
-          {
-            "title": "Phase 25 — Endless progression",
-            "items": [
-              "Add repeatable challenges and escalating milestones that reuse the established economy.",
-              "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ],
-            "id": "phase-25"
           }
         ]
       }
