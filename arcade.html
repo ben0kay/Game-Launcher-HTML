@@ -1943,89 +1943,398 @@ const GAMES = [
     "cover": "assets/covers/fractured-horizons.webp",
     "ideas": [
       {
-        "id": "main-expansion",
-        "title": "Main Expansion Plan",
-        "description": "The existing development roadmap, organized as one expansion path.",
+        "id": "fractured-main-campaign-v1",
+        "title": "Major Plan 1 — The Secrets Beneath Kepler",
+        "description": "15 ordered phases completing the main game: survive the crash, establish contact, explore the surface, develop technology, descend into progressively harder caves, recover the three ancient seals, disable the quarantine network, defeat the Custodian and enable safe rescue. Cave expeditions are central to the campaign.",
+        "preamble": "Build upon the current Fractured Horizons v4.0 survival game rather than recreating it. Preserve Dr. Ilsa Vane, Meridian, Kepler-141e, the isometric procedural art, WASD/mouse and touch, seeded 1024×1024 streamed world, existing biomes, items, recipes, wildlife/dinosaurs, structures, weather, research, grazer companion, inventory, Directives, Expedition Index, old world profiles, UID diffs and export/import. Make a long-playing futuristic ARK-inspired survival adventure: establish a home, harvest, hunt, tame, craft, explore, prepare and tackle increasingly dangerous expeditions. Easy-to-understand controls and systems, depth through preparation, mastery and abundant content. Preserve quiet exploration and independent wildlife. No AAA scope, complex genetics, elaborate survival meters, compulsory micromanagement or mandatory speedruns. Reuse modular catalogues and the same engine; avoid changing procedural generation of existing worlds. Implement only the selected phase, test affected systems and preserve standalone HTML. The proposed main story is The Secrets Beneath Kepler. The Old Ones' Custodian defense network caused the Meridian crash; first successful distress beacon contact is a preserved introductory milestone, not the final new-campaign ending. Build the full campaign around required reliably reachable sites and hard cave expeditions, with an actual final boss, conclusion and optional continuing sandbox. Story clues and keys persist as non-consumable flags. No mandatory optional expansions or random boss drops. Existing rescued worlds retain their achievement and receive an explicit continuation choice. Names and story are proposed new design, not currently implemented.",
         "phases": [
           {
-            "title": "Phase 1 — Expedition tools & exploration rewards",
+            "id": "campaign-foundation",
+            "title": "Phase 1 — The Secrets Beneath Kepler: campaign foundation",
             "items": [
-              "Expand the existing minimap and world map with player-placed waypoints, discovered landmarks, a distance indicator and a toggleable compass. Save markers per world; never reveal undiscovered terrain automatically.",
-              "Add a craftable survey scanner that briefly detects nearby rare deposits, wreckage and creature nests, using a modest energy-cell cost or cooldown. Reuse the existing item, recipe and prop catalogues.",
-              "Introduce several small seeded points of interest: crashed survey drones, abandoned field camps, sealed supply pods and ancient observation pillars. Give each distinct visuals and modest themed loot using existing resources.",
-              "Add an exploration journal for discovered landmarks and first-time resource finds, linked to the existing Codex. Keep it optional and prevent duplicate discovery rewards when chunks unload or profiles reload."
-            ],
-            "id": "phase-1"
+              "Inspect the supplied v4.0 export (core.js, world.js, art.js, main.js). Reuse OBJECTIVES, flags, Expedition Index, journal, world profiles, ITEMS/RECIPES/BUILDINGS/CTYPES and the existing seeded 1024×1024 chunk world. Create a single data-driven campaign catalogue with chapter prerequisites, unique required-site IDs, objectives, lore, completion transactions and persistent per-world story flags.",
+              "Proposed story: xenobotanist Dr. Ilsa Vane crashes from Meridian onto Kepler-141e. An ancient Old Ones planetary quarantine network caused the crash; the Custodian, its autonomous ecological protection intelligence, regards new ships as invasive threats. Early radio contact with Meridian Relay reveals that safe landing is blocked by the network. Uncover this gradually through wreck logs, observation pillars, cave artifacts and terminals. Keep ordinary alien wildlife and dinosaurs independent of the machine threat; do not make every creature evil or infected.",
+              "Structure the finite campaign around surviving, reaching the beacon, investigating the surface, unlocking caves and technology, retrieving three ancient seals, shutting down defense relays, confronting the Custodian and enabling safe rescue. Use existing Directives and a Journal Campaign subview with next objective, known sites and preparation guidance; keep open exploration/building at all times. No daily deadlines or mandatory random drops.",
+              "Preserve existing flags including rescued and old victory history. Treat already rescued worlds as having established successful radio contact, and offer the new continuation explicitly, not erase their achievement. Maintain SAVE_VERSION migrations and import/export; legacy world coordinates, structures, recipes, companion and UID diffs must survive.",
+              "Implement a minimal chapter tracker and migration only; later phases add sites and content. Test new world, old pre-beacon and rescued saves, restart, menu, import/export and repeat clicks. Do not award placeholder completion for unfinished chapters."
+            ]
           },
           {
-            "title": "Phase 2 — Outpost construction & quality of life",
+            "id": "survival-opening",
+            "title": "Phase 2 — Chapter I: Crash Basin, survival & the first home",
             "items": [
-              "Extend BUILDINGS with reinforced gates, windows, walkable paths, a field bed, larger cargo lockers, decorative habitat pieces and a repair station. Reuse existing placement, rotation, collision and building art conventions.",
-              "Add a repair interaction that consumes appropriate existing materials, a clear damaged-building indicator and a safe dismantle preview with balanced partial refunds. Preserve all existing structures and their inventories.",
-              "Improve construction with a repeat-placement option for walls and deck plates, a placement cost preview and clearly indicated blocked tiles. Maintain keyboard and touch controls.",
-              "Give storage crates optional names, add a nearby-storage ingredient view and allow crafting from nearby containers only when explicitly enabled. Handle ingredient deductions atomically and keep full inventories from losing items."
-            ],
-            "id": "phase-2"
+              "Retain the existing landing, escape pod cache, first fiber/bandage/campfire/workbench/pulse pistol objectives. Add concise optional contextual guidance to teach harvesting, equip/hotbar, food/energy, repairs, storage, crafting and safe rest. Do not turn the game into an extended tutorial.",
+              "Establish a satisfying early survival loop: collect Xenofiber, Chitin-timber, Regolith and Ferrite, build a basic home, hunt or forage, make cells and armor, venture further for resources. Balance ordinary hunger, damage, energy recovery and early night crawlers with actual play; keep the Crash Basin relatively safe.",
+              "Add a few deterministic near-crash story logs and a wreck cache that point toward an observation pillar and the existing hill beacon. Reuse POI art, scanner, waypoint and journal systems; place them with legal approach routes accounting for water, elevations and solid props. Avoid shifting existing procedural generation or UIDs.",
+              "Give one early hostile encounter or nest investigation with a readable warning, not an obligatory boss chase. The player may gather, build, tame the existing grazer or hunt independently before advancing.",
+              "Complete the chapter when basic survival infrastructure and beacon lead are secured, not by waiting a specific number of Sols. Test starter supply access, recovery after death, full inventory, keyboard/touch, crafting from storage and older completed directives."
+            ]
           },
           {
-            "title": "Phase 3 — Alien weather & hazardous expeditions",
+            "id": "first-contact",
+            "title": "Phase 3 — Chapter II: Meridian Relay & the distress beacon",
             "items": [
-              "Add a lightweight seeded weather catalogue: ordinary rain, electrical storms, ashfall and luminous spore fog. Use biome-appropriate chances, short durations and restrained cached visual effects.",
-              "Introduce localized volcanic heat vents, spore pockets and electrical crystal fields with readable warning effects and modest exposure penalties. Keep the crash basin and normal early-game routes safe.",
-              "Add a few craftable protective suit modules and consumables that reduce specific environmental effects, using existing sulfur, glass, moss and crystal resources. Make protection optional for ordinary exploration.",
-              "Show current conditions and hazards through the existing HUD and Codex; persist weather state where necessary and offer a reduced-effects setting. Do not add excessive survival meters or make weather an unavoidable death spiral."
-            ],
-            "id": "phase-3"
+              "Preserve the existing hill beacon placement, real construction costs and 60-second defense challenge. Retain the original rescue flag and its meaning as successful contact. Before activation, show preparation advice: spare cells, weapon, food, healing, walls, turrets and a nearby rest point. Allow preparation over many sessions.",
+              "Make the siege readable with bounded groups, clear attack directions, short recovery intervals and fair reachability. Audit the existing wave-four Behemoth arrival and HUD ownership; tune it for this early milestone rather than forcing an overpowered fight. Retain a rebuild/retry route on beacon destruction.",
+              "After success, replace the new-campaign final victory presentation with a First Contact chapter milestone: Meridian Relay answers, but a dropship aborts after detecting the planetary defense field. Preserve legacy rescued saves and the successful original milestone; clarify safe extraction requires investigation, rather than silently retconning a player's completion.",
+              "Extend save state for the active defense transaction or provide a documented safe retry after reload. Prevent duplicate completion, reward or defense spawns. Ensure the beacon remains interactable as a communications terminal after activation; no second identical construction.",
+              "Provide a decoded signal from an Old Ones' observation pillar or monolith and a waypoint to a reachable surface survey site. Test normal siege, retreat, destruction, pause, save/reload, first-contact and migrated rescue state."
+            ]
           },
           {
-            "title": "Phase 4 — Wildlife ecology & field research",
+            "id": "surface-expeditions",
+            "title": "Phase 4 — Chapter III: Explore the surface & uncover the Old Ones",
             "items": [
-              "Extend the existing creature catalogue with a small set of distinct alien animals, such as a burrowing scavenger, a marsh grazer, a crystal-shelled herbivore and a nocturnal pack hunter. Reuse the existing spawn, combat, loot and sprite systems.",
-              "Give selected existing dinosaurs and alien creatures simple behaviors such as grazing, fleeing, defending nests or following nearby herd members. Use capped local checks instead of simulating wildlife across the whole map.",
-              "Introduce a small research station and optional field observations: identify species, collect samples and complete Codex entries for practical recipe unlocks. Use existing creature drops and relic fragments rather than many new currencies.",
-              "Add a limited wildlife feeding and taming foundation for one peaceful species, with a simple follow/stay command and persistent identity. Keep it optional, prevent unlimited companion stacking and avoid changing existing hostile or boss encounters."
-            ],
-            "id": "phase-4"
+              "Create a compact authored expedition arc across existing Hollow Forest, Fracture Crags, Chime Fields, Ashfall, Shiver Shore and Old Ones' Rings, using a small set of required seeded survey sites and optional procedural finds. Reuse scanner pings, compass, fog, journal, research station and ten current monolith sites.",
+              "Offer a crashed Meridian science station, observation pillar survey, missing survey team log, damaged ancient terminal and an excavation where Warden machines are active. Short environmental lore reveals an ancient automated defense system, not a sprawling dialogue RPG.",
+              "Introduce distinct threat zones using biome, site and gear progression rather than only Sol count. Existing roaming Behemoth/Matriarch/Prime/Leviathan should remain optional or be given clearly warned territories; prevent unavoidable apex spawns near home or in early required paths. Do not globally rescale ordinary fauna with player level.",
+              "Use current tool tiers (1.8+ bore drill/plasma hatchet, 2.8+ cutter/pike), environmental modules, research and resources. Guarantee reachable sources needed for essential recipes in every seed, without changing old generated terrain. Let the player establish remote camps and freely return home.",
+              "Finish with discovery of an ancient access map identifying the first cave. Persist lore and clue flags separately from ordinary sellable/consumable materials; verify required sites across varied seeds, old occupied sites and alternative approaches."
+            ]
           },
           {
-            "title": "Phase 5 — Energy & small-scale automation",
+            "id": "cave-engine",
+            "title": "Phase 5 — Underground expedition foundation & first cave",
             "items": [
-              "Introduce optional solar collectors, crystal generators and battery banks with simple radius-based power coverage. Existing lamps, farms, furnaces and cell-fed turrets must keep their original behavior without a grid.",
-              "Add powered variants such as an automated greenhouse, ore processor and improved sentry. Use existing materials, timed production queues and clearly displayed input/output rates.",
-              "Add a small resource extractor that works only on valid nearby deposits, respects resource availability and stores limited output. Avoid unlimited free material production or replacing manual harvesting completely.",
-              "Use one reusable machine definition and production system, update distant machines with coarse bounded timers, persist queues and buffers, and prevent duplicate output on reload. Keep the interface compact and make power generation optional."
-            ],
-            "id": "phase-5"
+              "Create a reusable world-layer/instance system on top of the existing isometric movement, combat, collision, props, map, art and inventory, not a separate minigame or a second game engine. Begin with one compact authored cave, the Glowroot Grotto. Introduce a CAVE_TYPES/CAVE_LAYOUTS catalogue and stable seeded entrances placed on reachable land; do not regenerate surface terrain or change existing UID generation order.",
+              "Each cave instance has a stable world/entrance/layer ID, layout seed, room graph, collision, lights, resource nodes, hazards, enemies, loot, doors, checkpoints, explored map and return anchor. Build a simple connected chamber-and-tunnel generator from authored modular rooms or curated layouts; validate routes from entrance to objective and back using actual walking/elevation constraints. Make caves true explorable interiors, not a one-room loot menu.",
+              "Separate surface and cave entities, projectiles, builds, local coordinates, loot, spatial indices and map markers. Save active layer, entrance return coordinate, cave diffs and campaign state; preserve surface simulation state under a documented bounded pause/coarse tick policy. Cave saves/import/export must restore the same location; on invalid save return safely to recorded surface entrance without duplicating rewards.",
+              "Implement E entrance/exit interaction, local fog map, reliable exit marker, ambient darkness, suit flashlight with a simple usable fallback and optional craftable glow lamps. Keep visibility sufficient for movement; avoid additional hunger/thirst/oxygen meters. Show tier, hazards and recommended gear at entrance. Preserve normal food/energy and supplies.",
+              "Restrict construction to defined safe staging alcoves or entrance exterior; never permit walls/turrets to seal required paths or trivialize boss arenas. Respawn at an explicit valid surface or cave checkpoint, with documented existing supply-loss policy; handle companion stay/follow safely. No disappearing tames, stuck transitions or duplicate loot.",
+              "Test cave entrance, exit, retreat, save inside, reload, death, map/compass, full bag, partly harvested nodes, unopened caches, return to old surface base, input and performance. No further cave tiers until the foundation works."
+            ]
           },
           {
-            "title": "Phase 6 — Ancient complexes & underground expeditions",
+            "id": "cave-tiers",
+            "title": "Phase 6 — Cave progression I–II: starter and intermediate expeditions",
             "items": [
-              "Add a reusable entrance and small instanced-area system for Old Ones' ruins, abandoned research bunkers and crystal caverns. Start with three distinct layouts and reuse isometric controls, combat and art.",
-              "Populate these locations with themed salvage, locked rooms, environmental puzzles, existing robotic enemies and a few new guardian variants. Include guaranteed exits and clearly signposted difficulty.",
-              "Use a shared encounter and loot catalogue to add optional miniboss objectives and unique sidegrade rewards, such as an energy shield module or precision pulse weapon. Keep existing roaming bosses and their recipes relevant.",
-              "Persist cleared rooms, opened caches and entrance locations; support saving or safely returning to the surface from an instance. Place new entrances in unexplored areas or use safe migration rules for established worlds."
-            ],
-            "id": "phase-6"
+              "Build two full cave tiers using Phase 5 foundations. Tier I: Glowroot Grotto and optional shallow limestone/fern caverns, bioluminescent roots, glowcaps, silk, crystal, ordinary crawlers and simple guarded caches. Use branching paths, dead ends with useful resources and a small optional miniboss. Keep starter cave reasonable with weave armor and pistol/hatchet.",
+              "Tier II: Chime Hollows and Ashfall Tunnels, longer routes, crystal bridges or narrow stone passages, cobalt/obsidian, rare glowcrystal, spore/heat pockets, pack predators, aggressive territorial creatures and Warden scouts. Use existing Ashveil/Stormward protection and tonics; optional shortcuts unlocked from within. Give both caves distinctive lighting and audio.",
+              "Add a reusable cave objective: find a lost survey beacon or power a sealed chamber via a few clear interactions with existing resources; no repeated color puzzles or arbitrary timers. Include mid-expedition choice to turn back with gathered materials, resupply and return. Required progress persists even when ordinary enemies repopulate under a clear policy.",
+              "Make a first major cave guardian (proposed Crystalback Alpha) with two or three telegraphed attacks: charge, tail sweep and crystal shock ring. Introduce unique guaranteed story clue separate from optional crafting loot. Do not require a random drop or hunting peaceful creatures.",
+              "Add entrance discovery records, local waypoints, difficulty preview, useful loot and a map with explored rooms. Validate all required routes across seeds, safe retreat, tools and resources, visibility, boss reset/defeat and repeat loot."
+            ]
           },
           {
-            "title": "Phase 7 — Mobility & remote outposts",
+            "id": "technology-base",
+            "title": "Phase 7 — Long-form technology, gear, base & expedition readiness",
             "items": [
-              "Add a craftable light survey rover as an optional midgame upgrade, with faster travel over open ground, modest cargo capacity and energy-cell consumption. Use a reusable mount/vehicle definition and clear enter/exit controls.",
-              "Keep cliffs, solid props and water blocked where appropriate; allow ordinary walking and combat to work exactly as before. Use simple vehicle collision and avoid adding complex driving physics.",
-              "Add buildable relay stations and an optional fast-travel link between discovered, activated outposts. Require a meaningful material investment and disallow travel during combat or the beacon defense.",
-              "Save rover position, cargo, fuel and relay activation per world. Prevent stranded players, inventory duplication and movement through blocked terrain; keep distant outposts inexpensive to simulate."
-            ],
-            "id": "phase-7"
+              "Define a clear five-tier gear/technology curve using the existing ITEMS, RECIPES, ITEM_SOURCES and BUILDINGS rather than a new RPG leveling system. Suggested stages: survival (multitool/weave), frontier (bore drill/pulse pistol/Trekker), advanced (phase cutter/Arc rifle/Warden plate), deep expedition (Aegis/Hivetitan/Pulse caster/Tideblade) and ancient technology for final challenges. Keep dinosaur gear viable alongside technological options.",
+              "Audit recipes and actual yields: basic timber/fiber/stone, Ferrite, Copper, Nickel, Cobalt, Sulfur, Silica, Carbon, Obsidian, Voltaic/Luminous crystals, Void opal and relics, existing alloys/cells/coils/glass and creature drops. Preserve existing material IDs and unlocks. Improve bottleneck visibility and guarantee at least one obtainable path to every required tool and consumable; never gate a cave's needed gear behind its own reward.",
+              "Add a small set of practical expedition upgrades (longer-lasting trail food, durable field lamp, improved shield/armor sidegrade, better cell efficiency, cargo upgrade if needed). Avoid a long crafting tree or arbitrary gear-score gates. Show recipe sources, stats and cave preparation in the existing Codex.",
+              "Make a developed base genuinely useful for longer expeditions: shelter, reliable food plots, storage, crafting, medical supplies, turret defenses and a reusable advanced fabrication station if needed. Add a simple optional power foundation (solar/crystal generator, battery and one powered processor/greenhouse) only if necessary for the main progression. Existing stations and cell turrets continue without grid.",
+              "Balance income, food, healing, ammo, tool gates, armor and boss readiness across several legitimate play styles. Test low resources, exhausted deposits, overflow, nearby-crate atomic spending, old gear and death recovery. Target many enjoyable sessions, not padded resource grind."
+            ]
           },
           {
-            "title": "Phase 8 — After the distress signal",
+            "id": "mounts-outposts",
+            "title": "Phase 8 — Expedition mobility, creature bonds & remote camps",
             "items": [
-              "Preserve the original 60-second beacon defense and rescue victory, then offer an optional continuation chapter in the existing sandbox: the Meridian signal reveals other wrecks and an ancient planetary network.",
-              "Add a reusable mission catalogue with optional salvage recovery, signal triangulation, specimen collection and remote outpost defense objectives. Introduce a small chain of authored missions with clear goals and existing-resource rewards.",
-              "Add a few late-game sidegrade recipes and an optional repeatable defense contract with escalating but capped difficulty, using the current turret, enemy and beacon defense foundations.",
-              "Conclude with an optional expedition to a major Old Ones' facility, using the instance foundation if available or a surface landmark otherwise. Preserve all completed rescue flags, free exploration and world profiles; avoid requiring a new world or resetting progress."
-            ],
-            "id": "phase-8"
+              "Extend the existing grazer research/beast chow and one-companion foundation, not a second taming system. Implement a small role-based set of bondable species: an existing peaceful grazer as pack/forage helper, a suitable larger grazer or dinosaur as a mount (when safe), and one scout/defensive companion. Provide simple feed, follow, stay, mount/dismount and safe return commands; no breeding, genome stats, dozens of levels or required tame.",
+              "Create a practical optional midgame survey rover or mount travel choice; existing cliffs, water, terrain and solids remain respected. Use bounded carry capacity and straightforward energy cells or food costs. No complex vehicle physics. Keep foot travel fully viable, especially in caves.",
+              "Make remote outposts meaningful: beds, storage, lights, repairs and optional activated relay links between discovered camps at a material/energy cost. Preserve normal walking and exploration. If fast travel is implemented, restrict it to safe surface anchors, never combat, active defenses or boss arenas. Never reveal the entire map.",
+              "Store unique companion/vehicle IDs, location/layer, cargo, bond status and safe parking. No duplicated gear, transport through cliffs, lost companion when switching layers or indefinite stranded state. Old bonded prism grazer remains intact.",
+              "Test mounted movement, dismount near obstacles, companion death/recovery policy, save/import, full cargo, relay cost and cave entrance behavior. This is a small practical mobility foundation, optional for victory, not an animal-management simulator."
+            ]
+          },
+          {
+            "id": "boss-foundation",
+            "title": "Phase 9 — Apex creatures & multi-stage boss encounter foundation",
+            "items": [
+              "Extend CTYPES, spawnCreature, updateCreatures, kill/drop handling and existing boss HUD with reusable encounter definitions (unique persistent encounter ID, area, activation, stages, HP thresholds, attack sequence, telegraph/windup/fire/recovery, movement, bounded adds, retreat/reset, reward and story callback). Preserve ordinary roaming bosses as optional ecology encounters and distinguish their IDs from authored encounters.",
+              "Add readable attack modules suited to isometric ground combat: charge line, ground slam ring, tail sweep cone, aimed projectile burst, slow sweeping beam, delayed hazard patch, leap landing marker and capped summons. Use weight, sound and clear recovery; no untelegraphed damage or relentless spam. Test actual movement speed, dash i-frames, melee range and ranged ammo; all attacks must have viable avoidance.",
+              "Give major monsters/mechs scalable procedural art, damage-state visuals and distinct animations/sounds (deep roar, mechanical pulse, charge hum). Retain existing sprite caches and spatial limits. Cave arenas have sufficient traversable space, no permanent trap, and a clear exit or retry.",
+              "Adapt Behemoth, Crawler Matriarch, Warden Prime and Tide Leviathan as optional named hunts or separately identified chapter bosses using their existing unique materials (core, heart, prime core, pearl). Do not force every roaming spawn to become a story boss or grant story progress from random kills. Add boss dossier and persistent first-defeat record for unique encounters.",
+              "Save current stage/HP/state or a safe explicit reset policy on leave/reload. Ensure unique rewards survive full inventory, death and repeated interactions. Verify no surface boss spawns underground by accident and no overlap with beacon HUD."
+            ]
+          },
+          {
+            "id": "cave-hard",
+            "title": "Phase 10 — Chapter IV: Hard caves & the three ancient seals",
+            "items": [
+              "Create three substantial, distinct high-tier expeditions using the tested cave and boss framework. These are required story destinations, not interchangeable random loot caves. Each contains a stable guaranteed seal, a multi-room route, intermediate staging choice, risk/reward side passages, distinctive environment, miniboss or major guardian, and reliable exit. The player returns to base to craft and resupply between them.",
+              "Seal I — The Brood Abyss (organic): a vast fungal/root cavern with luminous spore haze, chitin nests, narrow feeding tunnels and branching colony chambers. A colossal Brood Matriarch uses charge, sweep, spore cones and capped brood waves in readable stages. Bring protective gear, food, heals and strong weapons; ordinary peaceful cave fauna remain separate.",
+              "Seal II — The Molten Vault (volcanic): black basalt, heat vents, timed safe crossings, obsidian/cobalt/sunshard seams and buried industrial machinery. A heavy Magma Behemoth guardian uses shockwaves, lava-like hazard strips and a slow exposed recovery. Use existing heat protection and deliberate positioning, not mandatory damage floors or one required item.",
+              "Seal III — The Hollow Archive (ancient crystal/mechanical): deep crystal passages, broken doors, observation rooms and old security corridors. Warden Prime or a distinct Archive Prime uses telegraphed beam sweeps, projectile sequences, temporary shield windows and limited sentinel support. Optional terminal interactions reveal how the Custodian works.",
+              "Make each cave feel like a real prepared expedition: tier preview, suggested supplies and useful resources, 2–4 major sections, meaningful navigation, safe entrance/exit and return path, no compulsory timed speedrun. Use authored checkpoints or shortcuts only where logical. Persist opened shortcuts, cleared unique guardians, artifacts and resource state; ordinary enemy renewal must be bounded and not erase progress.",
+              "All three seals are non-consumable story flags (not ordinary cargo that can be lost, sold or crafted away). Reward each with existing-resource loot and a useful unique blueprint/sidegrade, not an escalating gear-score grind. Test multiple builds, low supplies, retreat, death, save at each layer, full pack and sequence-independent completion."
+            ]
+          },
+          {
+            "id": "quarantine-network",
+            "title": "Phase 11 — Chapter V: The quarantine network & surface strongholds",
+            "items": [
+              "Once three seals are recovered, reveal the location of the Old Ones' defense network. Use existing monoliths, observation pillars, biome POIs and a few stable authored surface strongholds. Introduce a clear final goal: disable the orbital interdiction field, making safe landing possible.",
+              "Create two or three major relay expeditions with distinct environments and reusable objective definitions: Chime Fields signal relay, volcanic defense pylon and fortified central gate. Scout, fight local Warden defenses, recover control fragments, and activate/deactivate terminals using existing interaction. Include local boss/miniboss where appropriate; no copy-pasted wave defense at every site.",
+              "Let player preparations matter: build remote camps, gather supplies, research, choose armor and weapon, take a mount to staging but fight on foot. Keep world open between operations. Avoid unstoppable global raids or random destruction of home bases. The network affects story sites and bounded hostile patrols, not all wildlife.",
+              "Complete each relay once, update visible journal and actual defense-network flags, reveal final underground entrance. Optional earlier bosses and collection do not gate access. Test old worlds, blocked placements, save mid-operation, retry, missing supplies and all required site reachability."
+            ]
+          },
+          {
+            "id": "final-descent",
+            "title": "Phase 12 — The Deep Core: final underground expedition",
+            "items": [
+              "Create the deepest, largest authored cave complex as the endgame destination, The Meridian Vault (working name). Use the same cave layer/room engine, not a new game mode. Connect natural immense crystal chambers, ancient machinery halls, ruined ecological archives and an enormous central reactor chamber.",
+              "Design several distinct sections with escalating challenge: quiet approach and lore, difficult guardian patrols, protected rare ore branch, one apex security sentinel, and a recoverable final staging alcove. Use lighting, scale, distant mechanical sound, sparse rest points and clear landmarks to convey depth. This is a long expedition that can span sessions, not a gauntlet of nonstop combat.",
+              "Unlock the entrance only after the story seals and relays. Provide warnings and practical preparation guidance, but do not require a single exact gear set. Include a shortcut back to the entrance once cleared; no one-way trap, impossible inventory requirement or loss of all prior cave progress on death.",
+              "Reveal the Custodian's quarantine decision through logs and a short final terminal exchange: it is protecting native life using obsolete threat assumptions. The player must defeat its physical command avatar to override its control, not destroy the ecosystem.",
+              "Persist all unique objectives, map discovery, guardian defeat, unlocked shortcut and final access. Test full expedition, resupply, save/reload, companion/vehicle exclusion, layer transitions, performance and safe exit."
+            ]
+          },
+          {
+            "id": "custodian",
+            "title": "Phase 13 — The Custodian: final super boss & planetary override",
+            "items": [
+              "Create a visually monumental Old Ones command avatar, the Custodian, larger than existing Warden bosses, with articulated mechanical limbs, luminous crystal core, heavy armor silhouette and distinct audio. Reuse Phase 9 encounter modules and current isometric art rather than changing rendering style. Its physical arena is the final core chamber with readable obstacles and open dodge routes.",
+              "Implement five distinct stages: 1) guardian scan beams and aimed bursts; 2) heavy limb slams and telegraphed sweeping arcs; 3) shielded core with temporary exposed windows and capped sentinels; 4) unstable reactor pulses and moving hazard zones with obvious safe routes; 5) damaged final stand cycling learned patterns at demanding but fair timings. Give each a strong audio/visual tell and real recovery windows. Do not simply inflate HP, force constant sprint/dash or create unavoidable overlaps.",
+              "Balance for viable ranged and melee/endgame builds, food/ammo/healing and armor choices. Allow retreat or documented encounter reset and safe checkpoint retry; never consume a unique access key for a failed attempt. Distinguish final boss from roaming Warden Prime and prevent random spawns/companion exploits in the arena.",
+              "On defeat, the command terminal becomes accessible. Player applies the recovered seals to override the quarantine protocol; network powers down and Meridian Relay confirms a safe corridor. Use a single persistent victory transaction and reserved reward claim even when inventory is full. Defeating the avatar alone should not duplicate ending rewards.",
+              "Test phase timing, every attack, death, reset, save/reload, exit/re-entry, full inventory, ranged/melee viability, HUD, visual clarity and performance. Final victory remains unavailable until the actual encounter and override work."
+            ]
+          },
+          {
+            "id": "ending",
+            "title": "Phase 14 — Rescue, conclusion & permanent survival sandbox",
+            "items": [
+              "Deliver a genuine ending: the defense network is disabled, the Meridian dropship can land safely and Ilsa Vane completes her mission. Return to the existing beacon or a reliably reachable landing site for an optional extraction/ending interaction and short epilogue. Celebrate survival, exploration and the planet's preserved ecology.",
+              "Add a completion record with chapters, cave seals, major guardian defeats, discoveries, actual playtime and base/expedition stats where genuinely tracked. Grant a useful unique nonessential ancient blueprint or cosmetic/trophy; avoid infinite power rewards. Retain original successful distress signal flag as an earlier achievement.",
+              "Offer Continue on Kepler after the ending, framed as staying for research or resuming the saved world. Keep buildings, gear, companions, inventories, discovered caves, defeated unique bosses and world seed intact. No forced evacuation deletes the world; no mandatory sequel cliffhanger. New world remains independent.",
+              "Postgame includes optional apex hunts, additional cave expeditions, research, base construction, taming and exploration. Keep main Custodian defeated; future content never becomes a hidden requirement for the completed ending. Verify repeat clicks, victory save/reload, older rescued profiles, full inventory and export/import."
+            ]
+          },
+          {
+            "id": "release",
+            "title": "Phase 15 — Complete campaign playthrough & survival balance",
+            "items": [
+              "Run legitimate fresh-world playthroughs from crash to extraction using the actual survival/crafting/building/combat actions, plus several deterministic seeds and migrated v4.0 saves. Include foot-only and optional tame/mount styles. Test all required caves and routes against actual collision, water, elevations, legal entrance placement and existing builds.",
+              "Measure time-to-first home/weapon, resource replenishment, actual cell and food use, tool unlocks, cave supplies and travel, death penalty, armor, boss duration and attack avoidance. Aim for tens of hours of varied multi-session progress if supported by content; not long empty travel, resource starvation, giant health pools or compulsory waiting for Sol count.",
+              "Verify old inventory/profile migration, layer namespaces, seed stability, UID diffs, companions, structures, pending rewards, local map, quests, active boss states, respawn, beacon retries and completed campaign. No unique keys lost, no repeated legendary loot exploit, no invalid cave exit or mandatory recipe circular dependency.",
+              "Test actual offline export in a browser with networking disabled, keyboard/touch controls, pause/menu, save/import/export, large world chunk streaming and cave loading/performance. Update Help, Codex and Update Log. Report actual tests and remaining blockers; declare main game complete only when legitimate end-to-end play and ending work."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fractured-optional-content-v1",
+        "title": "Major Plan 2 — Optional Survival & Expedition Expansions",
+        "description": "24 smaller optional updates to pepper in during or after development: more dinosaurs, wildlife, caves of different difficulties, legendary guardians, equipment, base construction, taming, automation, exploration and atmosphere. None is required for main victory.",
+        "preamble": "Build upon the current Fractured Horizons v4.0 survival game rather than recreating it. Preserve Dr. Ilsa Vane, Meridian, Kepler-141e, the isometric procedural art, WASD/mouse and touch, seeded 1024×1024 streamed world, existing biomes, items, recipes, wildlife/dinosaurs, structures, weather, research, grazer companion, inventory, Directives, Expedition Index, old world profiles, UID diffs and export/import. Make a long-playing futuristic ARK-inspired survival adventure: establish a home, harvest, hunt, tame, craft, explore, prepare and tackle increasingly dangerous expeditions. Easy-to-understand controls and systems, depth through preparation, mastery and abundant content. Preserve quiet exploration and independent wildlife. No AAA scope, complex genetics, elaborate survival meters, compulsory micromanagement or mandatory speedruns. Reuse modular catalogues and the same engine; avoid changing procedural generation of existing worlds. Implement only the selected phase, test affected systems and preserve standalone HTML. Treat this as a focused optional content update. Respect main campaign prerequisites and the shared cave, encounter, mobility and story foundations. Add a small content batch rather than every possible example, preserve old seeds and saves, never alter required story gates or ending, and never duplicate a main-game system. If a foundation is missing, defer the dependent content. Keep optional expansions optional.",
+        "phases": [
+          {
+            "id": "flora-fauna",
+            "title": "Update 01 — Alien flora & environmental detail pack",
+            "items": [
+              "Add 3–5 new biome-specific harvestable or decorative alien plants (luminous fern, hanging spore pods, giant mushrooms, twisted ash trees, crystal reeds). Reuse prop, sprite cache and item catalogues; only add material IDs if they have a real recipe use.",
+              "Keep the sparse world and old seed/UID identities; new content uses a separate deterministic placement stream on valid empty tiles or unexplored chunks. Include clear harvest cues, silhouettes and Codex entries.",
+              "Test collision, harvesting, regrowth, migration and rendering cost."
+            ]
+          },
+          {
+            "id": "dinosaurs",
+            "title": "Update 02 — More dinosaurs & prehistoric giants",
+            "items": [
+              "Add 2–4 dinosaur species or variants with distinctive silhouettes and habitats: armored herbivore, towering longneck, crested predator or fast pack hunter. Reuse CTYPES, ecology, spawn and loot systems.",
+              "Use existing dino hide, claws, scutes, eggs and fangs where possible. Peaceful herds graze and flee, territorials defend and leash, predators stalk with readable tells; do not make all dinosaurs aggressive.",
+              "Tune local spawn limits and existing difficulty; test tame compatibility, collision, research and no early apex ambush."
+            ]
+          },
+          {
+            "id": "wildlife-research",
+            "title": "Update 03 — Wildlife observation & research pack",
+            "items": [
+              "Extend existing RESEARCH and Lab with 3–5 species studies, including observation of peaceful animals, sample collection and existing resource inputs. Add small useful recipe unlocks, not an extra XP currency.",
+              "Offer nonlethal observations/sample sources when feasible and practical rewards such as forage guidance, medicine or habitat-specific protection. Use current journal discoveries and saved research flags.",
+              "Verify all requirements and unlocks, single payouts, companion interaction and migration."
+            ]
+          },
+          {
+            "id": "tames",
+            "title": "Update 04 — Companion and mount variety",
+            "items": [
+              "Prerequisite Main Phase 8. Add 1–2 bondable species per update: a hauling herbivore, scouting animal, or modest protective dinosaur. Reuse role, bond, follow/stay, parking and mount system.",
+              "Use species-appropriate simple feeding/research conditions and capped active companions. Give roles distinct value without breeding, genetic stats or mandatory grinding.",
+              "Preserve unique animal identity, cargo and location; test save, death, cave exclusions and dismount safety."
+            ]
+          },
+          {
+            "id": "biomes",
+            "title": "Update 05 — Surface biome & landmark variety",
+            "items": [
+              "Add 1–2 optional sub-biomes at a time: alien marsh, fossil canyon, luminous grove, black glass plain or coastal cliffs. Prefer biome variants over replacing the generated 1024² world.",
+              "Give distinct palette, terrain, props, resources and wildlife. Maintain walkable connections, sparse vistas and stable old-world placements; do not move campaign objectives or change old seeds.",
+              "Test reachable routes, resources, map legend, streaming and hazards."
+            ]
+          },
+          {
+            "id": "surface-pois",
+            "title": "Update 06 — Wrecks, field camps & Old Ones' sites",
+            "items": [
+              "Add 4–6 seeded optional POIs: wrecked rover, research shelter, fallen communication mast, sealed supply capsule, giant fossil, ancient listening station. Use shared landmark discovery and one-time loot catalogue.",
+              "Give clear silhouettes, small lore variations and themed practical rewards. Some are peaceful salvage, others guarded; no obligatory story clues behind RNG.",
+              "Verify seeded UID stability, opened caches, full pack, scanner and journal."
+            ]
+          },
+          {
+            "id": "easy-caves",
+            "title": "Update 07 — Small cave expedition pack",
+            "items": [
+              "Prerequisite Main Phase 5. Add 2–3 optional short natural caves with distinct authored/modular layouts, materials and wildlife: glowcap hollow, ore fissure, fossil den.",
+              "Include recognizable entrances, fog map, practical loot, clear return and one small challenge; avoid obligatory bosses in every cave. Use existing cave instance system and preserve unique states.",
+              "Test routes, layer transitions, death, reload, harvesting and one-time caches."
+            ]
+          },
+          {
+            "id": "hard-caves",
+            "title": "Update 08 — Hard cave expedition pack",
+            "items": [
+              "Prerequisites Main Phases 5 and 9. Add one or two substantial optional high-tier caves per update, such as fungal abyss, obsidian labyrinth, crystal catacombs or abandoned research bunker.",
+              "Each has multiple connected chambers, distinctive hazards, rare resources, useful shortcuts and a unique miniboss or major guardian. Encourage preparation and return trips; no arbitrary timers or required campaign keys.",
+              "Reuse existing attack modules, maps, state and loot. Test multiple loadouts, safe retreat, deep save/reload, progression impact and performance."
+            ]
+          },
+          {
+            "id": "legendary-caves",
+            "title": "Update 09 — Legendary deep caves & endgame ruins",
+            "items": [
+              "Prerequisite Main Phase 10 and tested endgame gear curve. Add one optional very large deep complex at a time, with a distinctive environment, 3–5 significant sections, staging choices and a unique apex guardian.",
+              "Give major rare sidegrade blueprint or display trophy, not a universally superior item or extra required story seal. Difficulty should exceed standard hard caves through navigation, hazards and learnable attack sequences.",
+              "Preserve completed campaign; test supply feasibility, checkpoints, repeat visits, unique reward and multi-session save."
+            ]
+          },
+          {
+            "id": "cave-life",
+            "title": "Update 10 — Underground ecology & cave hazards",
+            "items": [
+              "Add 2–4 cave-only species or variants per update: luminous bats, tunneling arthropods, blind stalkers, crystal shell creatures, fungal grazers. Reuse local spawn and behavior modules; keep quiet pockets.",
+              "Add one readable optional hazard (spore vent, periodic crystal discharge, heat plume or falling debris with warning). Use existing suit modules, avoid new meters and ensure traversable safe routes.",
+              "Integrate Codex, research, cave loot and instance persistence. Test visibility and attack counterplay."
+            ]
+          },
+          {
+            "id": "boss-hunts",
+            "title": "Update 11 — Apex hunts & legendary boss pack",
+            "items": [
+              "Prerequisite Main Phase 9. Add one or two optional named apex encounters per pass: giant dinosaur, chitin titan, ancient siege machine or shore leviathan. Use unique territories/den locations and reusable encounter definitions.",
+              "Give 2–4 readable phases with distinct charge, sweep, slam, beam or projectile sequences as appropriate; use heavy sound and distinct silhouettes. Optional reward is a sidegrade or trophy, not a required campaign flag.",
+              "Test fair dodge routes, melee/ranged balance, retreat, death, persistence and loot."
+            ]
+          },
+          {
+            "id": "weapons",
+            "title": "Update 12 — Futuristic weapon & tool pack",
+            "items": [
+              "Add 3–4 alternatives per pass: scatter pulse gun, precision rail carbine, charged arc weapon, shock staff or improved mining drill. Use existing tool/gun IDs, cells and attack APIs.",
+              "Differentiate damage, cycle, range, energy/cell use and harvest tier; no universal best weapon, unnecessary ammo types or random affixes. Preserve existing tool gates and earlier equipment.",
+              "Add comparison and sources in Codex; test on ordinary wildlife and bosses, input, recipes and save."
+            ]
+          },
+          {
+            "id": "armor",
+            "title": "Update 13 — Armor, modules & expedition equipment",
+            "items": [
+              "Add 3–5 sidegrades using existing suit and mod slots: cave lamp module, spore-resistant rig, light scout armor, insulated plate, efficiency module. Do not add a complex body-part durability or socket system.",
+              "Use meaningful tradeoffs and existing minerals, biological materials and rare boss tokens. Make choices clearly readable in tooltips; ensure armor/hazard stacking stays bounded.",
+              "Test hazard protection, damage, recipes, equipment swapping and campaign readiness."
+            ]
+          },
+          {
+            "id": "crafting",
+            "title": "Update 14 — Crafting, resource & material recipes",
+            "items": [
+              "Add a small set of material uses and 3–6 recipes per pass. Prioritize underused existing ores/biological drops and useful cave rewards before new resources. Maintain immediate handcrafting and nearby crate transactions.",
+              "Optional recipes provide alternatives for energy cells, supplies, building materials or gear; avoid circular dependencies, unlimited material loops and multi-step grind.",
+              "Use ITEM_SOURCES, ITEM_USES and Codex; test cost, output, full storage, alternate routes and old saves."
+            ]
+          },
+          {
+            "id": "building",
+            "title": "Update 15 — Base construction & decoration pack",
+            "items": [
+              "Add 4–8 modular pieces: stronger wall, roof/awning, corner, doorway, observation tower, colored lights, furniture or trophies. Reuse BUILDINGS, placement, rotation, collision, repair and dismantle.",
+              "Keep actual walkability, sightlines and existing camp/storage behavior. Decorations should not grant unlimited stacked bonuses; cave placement remains restricted to allowed alcoves.",
+              "Test previews, repeat placement, touch, repairs, refunds, stored loot, save and nearby structures."
+            ]
+          },
+          {
+            "id": "automation",
+            "title": "Update 16 — Optional power & small-scale automation",
+            "items": [
+              "Expand Phase 7's simple power foundation or add it if deferred: solar/crystal collectors, batteries and radius coverage. Existing unpowered buildings remain usable. Add one or two powered machines per batch, such as ore processor, greenhouse or limited extractor.",
+              "Use bounded queues, finite input/buffers, valid deposits, clear rates and coarse distant update policy. No full factory/logistics game, offline infinite production or duplicate output.",
+              "Test power loss, full buffers, interrupted craft, material conservation, dismantle, old saves and performance."
+            ]
+          },
+          {
+            "id": "farming",
+            "title": "Update 17 — Farming, cooking & habitat improvements",
+            "items": [
+              "Extend hydro plots and greenhouse with 2–4 new growable existing plants or food recipes, e.g. glowcaps, prismfruit, herbs or preserved travel meals.",
+              "Use current food/health/energy and weather systems; improve crop previews and harvest convenience. Avoid many spoilage meters or mandatory watering chores.",
+              "Test rain boost, safe growth, harvesting, resource costs, save and base supply balance."
+            ]
+          },
+          {
+            "id": "mobility",
+            "title": "Update 18 — Rovers, trails & remote expedition outposts",
+            "items": [
+              "Prerequisite Main Phase 8 mobility/relay foundation. Add one optional rover variant or mount accessory, useful trail pieces, outpost survey relay or cargo rack.",
+              "Preserve walking, elevation and collision; no arbitrary teleport or vehicle required to access campaign. Use existing energy cells/materials and simple cargo/storage rules.",
+              "Test parking, load, relay links, cave boundaries and destroyed or blocked vehicles."
+            ]
+          },
+          {
+            "id": "events",
+            "title": "Update 19 — Rare world events & optional side operations",
+            "items": [
+              "Add 3–5 optional seeded or state-driven events: stranded survey drone, fallen supply pod, nest migration, distressed automated beacon, rare meteor deposit or short local defense.",
+              "Use existing weather, journal, POI and defense systems; clear conditions, limited frequency and choice to ignore. No random destruction of established base or required campaign changes.",
+              "Persist unique reward/state, allow ordinary exploration between events and test reload/retreat."
+            ]
+          },
+          {
+            "id": "faction-stories",
+            "title": "Update 20 — Meridian survivor logs & ancient mini-stories",
+            "items": [
+              "Prerequisite Main Phase 1. Add one small 3–5-step optional arc per pass, e.g. lost xenobiology team, abandoned crew shelter, ancient ecological survey or mysterious repaired scout.",
+              "Use existing campaign catalogue/terminal/journal foundation, short messages and reachable sites. Reveal planet lore without contradicting the Custodian ending or introducing compulsory story gates.",
+              "Reward practical supplies, blueprint or journal achievement; test old completed worlds and one-time rewards."
+            ]
+          },
+          {
+            "id": "weather",
+            "title": "Update 21 — Weather, atmosphere & local hazards",
+            "items": [
+              "Extend existing four weather modes and hazard protection with one or two distinct optional events per update: aurora, distant thunder, volcanic tremor or luminous mist. Keep Crash Basin safe and reduced-effects setting.",
+              "Use cached visuals, subtle environmental sounds, clear warnings and bounded damage, with appropriate cave exclusion. Do not add meters or unavoidable death spirals.",
+              "Test weather persistence, protection, performance, sound mute and visual clarity."
+            ]
+          },
+          {
+            "id": "journal",
+            "title": "Update 22 — Expedition journal, collections & long-term goals",
+            "items": [
+              "Extend current Expedition Index, Lab, Journal, maps and campaign completion record with optional collections: cave surveys, rare fauna, apex trophies, ruin logs and unique gear.",
+              "Provide useful discovery hints and attainable milestones without daily chores, compulsory total completion or fabricated legacy stats. Add display trophies if building pack exists.",
+              "Persist per-world progress; avoid duplicate claims and test large journals, old worlds and completed campaign."
+            ]
+          },
+          {
+            "id": "qol",
+            "title": "Update 23 — Inventory, map & expedition quality of life",
+            "items": [
+              "Improve existing inventory sorting, nearby storage, searchable fabrication, tooltips and map with compact filters, cave entrance list, gear comparison, supply checklist and named waypoints.",
+              "Keep same interface and controls. Show actual cost and stock, preserve scroll/focus, no duplicate deductions; avoid new permanent HUD buttons unless needed.",
+              "Test keyboard/touch, full inventory, large base, cave layer, saves and profile import."
+            ]
+          },
+          {
+            "id": "audio",
+            "title": "Update 24 — Ambient sound, combat feedback & polish",
+            "items": [
+              "Enhance current synthesized SFX with distinct cave echoes, distant dinosaur calls, wind/forest ambience, mechanical guardian hum and deep boss charge sounds. Keep quiet intervals, bounded polyphony and mute/reduced-effects controls.",
+              "Add readable impact, damage, lighting and boss transitions with cached effects and no obstructive shake. Use restrained atmospheric visuals and preserve art identity.",
+              "Run targeted regression for current main progression, save, standalone offline, performance and content balance."
+            ]
           }
         ]
       }
