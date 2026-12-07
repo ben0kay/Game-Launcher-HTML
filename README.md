@@ -36,6 +36,10 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 
 **Planned concept (not playable): Willowbrook: Farm & Kitchen.** The Simulation card has no HTML or Perchance URL; it contains a proposed Info overview, 12 ordered campaign phases and 22 optional expansions. The campaign follows an inherited cottage, farm, kitchen, cafe and village restoration to the Grand Harvest Festival, then endless play. The planned card uses a temporary original SVG illustration; cinematic key art is deferred until an actual game exists.
 
+**Planned concept (not playable): Deep Earth: Mining & Haulage.** Simulation card with 12 main campaign phases and 22 optional expansions. Physical underground geology, excavators, finite-load hauling, tunnel/shaft logistics, automated dispatch, ore processing and the Primordial Vein finale. Temporary original SVG concept artwork; no HTML or editor URL.
+
+**Planned concept (not playable): Healing Hands: Hospital World.** Simulation card with 12 main campaign phases and 24 optional expansions. Original cheerful hospital room building, staff, fictional ailments, queues, finances, research, a regional network and National Center of Excellence finale. Temporary original SVG concept artwork; no HTML or editor URL.
+
 Each playable game is a separate HTML file containing its own gameplay code, interface and assets as exported or adapted for offline use. The launcher links to these files; it does not contain the games themselves.
 
 ## Adding or updating a game
@@ -60,7 +64,7 @@ In Developer Mode, every game has an **Ideas** button. It first opens a shared e
 
 ### Planned games (v1.18)
 
-Catalogue entries can set `planned: true` and `file: null` to display a non-playable concept card. Planned cards are visibly labeled, retain category/search/sort/favourite/Info and Developer Mode Ideas functionality, and have no Play, Embed, last-played tracking, fake update date or direct-link fallback. The header distinguishes playable games from planned entries. When an export arrives, reuse the same stable ID and roadmap, set the real file path, remove the planned flag, register the actual timestamp and supplied editor link, and complete normal integration (including cinematic art and noscript link). The launcher now contains 20 playable games and one planned concept; the placeholder adds 34 phases. Existing browser-local completion tracking is unchanged.
+Catalogue entries can set `planned: true` and `file: null` to display a non-playable concept card. Planned cards are visibly labeled, retain category/search/sort/favourite/Info and Developer Mode Ideas functionality, and have no Play, Embed, last-played tracking, fake update date or direct-link fallback. The header distinguishes playable games from planned entries. When an export arrives, reuse the same stable ID and roadmap, set the real file path, remove the planned flag, register the actual timestamp and supplied editor link, and complete normal integration (including cinematic art and noscript link). The launcher now contains 20 playable games and three planned concepts with 104 total planned-game phases (Willowbrook 34, Deep Earth 34, Healing Hands 36). Existing browser-local completion tracking is unchanged.
 
 ### Fresh game launches (v1.17)
 

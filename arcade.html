@@ -66,6 +66,7 @@
 .grid.qol-hide-desc .body>p{display:none!important}.grid.qol-show-desc .body>p{display:block!important}.grid.qol-hide-meta .meta-line{display:none!important}.grid.qol-hide-art .card>.cover{display:none!important}.grid.qol-hide-art .card{display:flex;flex-direction:column}.qol-inline-fav{align-self:flex-end;color:#ffdc83!important}.qol-more{grid-column:1/-1;min-width:0}.qol-more>summary{cursor:pointer;color:var(--muted);font-size:12px;padding:4px}.qol-more .btn{margin:3px 5px 0 0}.grid.qol-secondary-menu .actions .play{grid-column:1/-1}
 @media(max-width:700px){.qol-bar{margin:4px 0 6px;gap:4px}.qol-bar .btn{font-size:11px;padding:5px 8px;min-height:30px}.qol-dialog .info-body{padding:12px;gap:10px}.qol-dialog h2{font-size:21px}.qol-fields{grid-template-columns:1fr}.qol-panel{padding:10px}.shell.mobile-compact .grid.list-view{grid-template-columns:1fr}.shell.mobile-compact .grid.list-view .card{grid-template-columns:78px minmax(0,1fr)}.shell.mobile-compact .grid.list-view .cover{height:100%;min-height:74px;max-height:none;aspect-ratio:auto}.shell.mobile-compact .grid.list-view .body h3{min-height:0}.shell.mobile-compact .grid.list-view .actions{display:flex;flex-wrap:wrap}.shell.mobile-compact .grid.qol-hide-art .card{display:flex}}
 .planned-label{cursor:default;opacity:.75;pointer-events:none}#info-play[hidden]{display:none!important}.cover.willowbrook{background:#a2b78a}
+.cover.deep-earth{background:#3f444b}.cover.healing-hands{background:#a7cbd0}
 </style>
 </head>
 <body>
@@ -5004,6 +5005,764 @@ const GAMES = [
         ]
       }
     ]
+  },
+  {
+    "id": "deep-earth",
+    "title": "Deep Earth: Mining & Haulage",
+    "category": "Simulation",
+    "planned": true,
+    "file": null,
+    "theme": "deep-earth",
+    "description": "Planned physical underground mining and hauling simulator — excavate tunnels, load trucks, process ore and reach the Primordial Vein.",
+    "summary": "Planned concept, not yet playable. Begin with a small drill/hauler and abandoned claim; build a physical excavation, transport and processing operation across increasingly deep geological layers. Reach the Primordial Vein and complete the main discovery, then operate and expand indefinitely.",
+    "contents": [
+      {
+        "title": "Proposed mining & transport",
+        "items": [
+          "Physical excavation — Seeded layered deposits, survey tools and conserved loose-material piles.",
+          "Haulage — Manual or assigned drill, loader and truck jobs; finite payloads, tunnels, gradients, traffic and shafts.",
+          "Processing — Surface crushers, separators, smelters and linked stockpiles; real throughput and economics."
+        ]
+      },
+      {
+        "title": "Proposed progression",
+        "items": [
+          "Mine development — Fleet dispatch, infrastructure, rail, ventilation, deep-crust engineering and advanced metallurgy.",
+          "Final discovery — Reach and sample the Primordial Vein; certify the mine and continue sandbox operations."
+        ]
+      },
+      {
+        "title": "Development plans",
+        "items": [
+          "Campaign — 12 ordered phases.",
+          "Optional expansions — 22 independent content packs."
+        ]
+      }
+    ],
+    "ideas": [
+      {
+        "id": "deep-earth-campaign",
+        "title": "Main Game — From First Claim to the Primordial Vein",
+        "description": "12 ordered phases from first playable version to complete campaign and endless postgame.",
+        "preamble": "Deep Earth: Mining & Haulage is an original mobile-friendly standalone HTML mining/logistics simulator with physical excavation, finite vehicle payloads and real material movement. Phase 1 creates the game; later phases extend existing modules. Preserve visual identity, versioned saves, data-driven catalogues, cached topology-aware routing, bounded simulation and mass conservation. Keep manual and automated operation viable, avoid forced check-ins or irreversible offline losses, and implement only the requested phase. Verify the affected loop and standalone export.",
+        "phases": [
+          {
+            "id": "campaign-01",
+            "title": "Phase 1 — First mining claim and playable hauler",
+            "items": [
+              "Create Deep Earth: Mining & Haulage as a standalone HTML/CSS/JS game with a warm industrial illustrated 2D side-on cutaway, touch-first landscape or portrait responsive viewport, pinch/pan or buttons, large contextual controls and no external engine dependency. Start on a small abandoned claim with a combined drill/hauler, surface ore hopper, repair shed, $500 operating cash and a shallow copper/coal deposit.",
+              "Build a seeded finite tile/chunk world with material ID, hardness, mass, ore grade, excavation state and stable coordinates. Excavate selected reachable adjacent tiles, generate a real loose-material pile, load it into a finite-capacity hauler, drive through connected tunnels to a surface unload bay and sell weighed ore. Support tap destination and manual directional controls; show cargo tonnes, speed, battery/fuel, job and route. No teleporting mined materials into surface inventory.",
+              "Separate data, world simulation, vehicle tasks, routing, material ledger, UI and versioned save. Use a fixed/bounded simulation step with timestamp-based idle accounting only for safe assigned tasks; no full physics catch-up. Add unique localStorage key, autosave, export/import and seed persistence. Provide a guided first load/delivery and recovery tow if stuck or broke.",
+              "Deliver only the playable foundation: 3–4 materials, one vehicle, one shallow map and one first contract. Verify touch at 360px, desktop, path invalidation after excavation, mass conservation, capacity, unload once, save/reload and recovery."
+            ]
+          },
+          {
+            "id": "campaign-02",
+            "title": "Phase 2 — Geology and exploration",
+            "items": [
+              "Add a data-driven geology catalogue with overburden, coal seams, copper, iron, limestone and silver-bearing rock; generate believable layered strata, veins and pockets with bounded seed parameters. Keep initial ore reachable and never require guessing a hidden tile to progress.",
+              "Implement fog of war, sample drilling, surface geological map and affordable scanner with range and confidence. Survey results reveal ore estimates, not exact guaranteed values. Add drill core collection and a survey log; show depth, hardness, grade, approximate tonnage and access route.",
+              "Add mining permits tied to depth bands and authored milestones, not random-only drops. Balance ore yield per excavated tonne and travel time; keep valuable ores tied to real deposits rather than spawning in inventory.",
+              "Verify seeded determinism, map reload, boundaries, drill exhaustion, no unreachable mandatory vein and consistent ore mass."
+            ]
+          },
+          {
+            "id": "campaign-03",
+            "title": "Phase 3 — Specialized mining machinery",
+            "items": [
+              "Introduce separate excavators, loaders and haul trucks, beginning with compact diesel/electric models and a small tracked drill. Define reusable vehicle catalogue fields for dimensions, turn radius, grade limit, cargo capacity, bucket size, drilling rate, speed, fuel/charge and purchase cost.",
+              "Represent excavation, loose piles, loading, transport and dumping as distinct validated jobs. A loader transfers a limited bucket from a real pile into a selected hauler; do not duplicate reserved loads or allow overcapacity. Keep the original starter combined vehicle useful in narrow tunnels.",
+              "Implement tap-to-assign and optional manual control, visible loading animation, route preview and clear reasons for blocked work. Add garage with vehicle purchase, upgrade, resale and recovery. Introduce simple wear/servicing only during active work, no catastrophic loss while offline.",
+              "Test mixed fleet jobs, concurrent loading, reversing, obstruction, equipment footprint/grade restrictions, truck resale with cargo and stuck-vehicle recovery."
+            ]
+          },
+          {
+            "id": "campaign-04",
+            "title": "Phase 4 — Tunnel construction and road logistics",
+            "items": [
+              "Create route graph derived from actual passable excavated corridors; support ramps, junctions, passing bays, staging areas and surface roads. Avoid expensive per-vehicle full-world pathfinding; cache routes by vehicle class/topology revision and recalculate on meaningful changes.",
+              "Add reusable construction jobs for clearing, widening, road surfaces, tunnel lights and support beams. Use clear footprint and gradient previews. Keep stability a forgiving capacity/efficiency issue, with repairable closures rather than random permanent destruction.",
+              "Model traffic through reservations or lane/segment capacity with queue indicators, priority at junctions and recovery for deadlocks. Do not simulate every rock particle. Add heat map for congestion, delivery time and route length, and allow player to inspect blocked sections.",
+              "Milestone: construct a reliable two-way route to the first bedrock seam and transport a contract load. Test one-way loops, shared narrow segments, ramp limits, topology edits and no deadlock at unload bay."
+            ]
+          },
+          {
+            "id": "campaign-05",
+            "title": "Phase 5 — Surface processing and economics",
+            "items": [
+              "Build a compact physical surface yard with weighbridge, stockpiles, hopper, crusher, washer, separator and smelter. Stations have finite input/output buffers, capacities, recipes, power use and configurable queues; materials move through explicit delivery or conveyor links.",
+              "Define ore grade and recovery, tailings, concentrate and refined metal as separate items with conservation accounting; show throughput, bottleneck, cost per tonne and profit. Keep selling raw ore profitable early; refined goods reward investment without infinite buy/sell arbitrage.",
+              "Add contracts with delivery quantities, grade requirements and flexible due dates; mandatory campaign orders cannot expire permanently. Include repair, fuel, electricity and basic operating costs; prevent insolvency lockout via starter recovery contract.",
+              "Test processing chains, full buffers, disconnected links, partial deliveries, cancellation, duplicate payout and save/reload during jobs."
+            ]
+          },
+          {
+            "id": "campaign-06",
+            "title": "Phase 6 — Fleet dispatch and automation",
+            "items": [
+              "Implement central dispatch with recurring tasks: excavate marked area, load from pile, haul to stockpile, resupply, service and return to garage. Define job state machine, reservations, priority, compatible equipment and deterministic cancellation/retry.",
+              "Allow route templates, assigned vehicle groups, minimum/maximum stock targets and pause per vehicle. Show fleet utilization, tonnes/hour, queue lengths, fuel/charge and actionable warnings; support jump to vehicle on tap.",
+              "Advance offscreen production only through bounded aggregate processing that respects available material, route throughput, station capacity, resources and storage. For uncertain or interrupted routes pause rather than fabricate deliveries. No compulsory timers or login penalties.",
+              "Milestone: sustain a small automatic extraction-to-sale loop for several minutes. Stress-test 20 vehicles, contention, job invalidation, offline reconciliation, pause and mobile frame rate."
+            ]
+          },
+          {
+            "id": "campaign-07",
+            "title": "Phase 7 — Shafts, hoists and deep access",
+            "items": [
+              "Unlock shaft sinking, lift cages, loading pockets and underground transfer stations at defined depth milestones. Lift trips have payload, travel time, loading and unloading queues; distinguish equipment cages from bulk ore hoists.",
+              "Permit vertical access only through valid built shafts, ramps or designed transfer routes. Introduce electric locomotives or rail carts for long corridors; reuse the dispatch and route graph with mode-specific compatibility.",
+              "Add depth-dependent power, lighting and ventilation demand as understandable overlays with safety margins. Inadequate service slows or pauses affected work and offers recovery; never destroy a mine because the game was closed.",
+              "Test multi-stage truck-to-hoist-to-surface routes, queues, interrupted power, stranded vehicle return, capacity reconciliation and throughput comparison with ramps."
+            ]
+          },
+          {
+            "id": "campaign-08",
+            "title": "Phase 8 — Crystal caverns and rare deposits",
+            "items": [
+              "Open a distinct cavern depth band with natural voids, crystal clusters, quartz, cobalt, nickel and gemstone pockets. Preserve physically connected access; use reinforced bridges or alternate ramps over gaps. Introduce core samples and selective mining to protect high-grade deposits.",
+              "Add specialized cutters, electric loaders and compact articulated haulers with meaningful tradeoffs, not just linear stat upgrades. Add sorting and gemstone cutting stations using existing processing jobs and inventory.",
+              "Introduce authored discoveries from abandoned survey logs and progressively reveal the Primordial Vein hypothesis. Add collectible specimens and optional exploration detours. Ensure required discoveries are deterministic and reachable.",
+              "Test cavern geometry, route restrictions, rare material yields, selective excavation, equipment compatibility and progression without grinding random gems."
+            ]
+          },
+          {
+            "id": "campaign-09",
+            "title": "Phase 9 — Industrial mine complex",
+            "items": [
+              "Expand the surface yard and underground depots with modular power generation, substations, conveyors, rail transfer and maintenance workshops. Add power routing as network capacity, not per-electron simulation; provide clear deficit priorities and reserve policies.",
+              "Add advanced processing for steel, copper wire, alloy components and drill parts using a directed recipe graph. Enable player-produced infrastructure components while retaining market purchase fallback. Establish multi-tier contracts for industrial clients.",
+              "Add operator scheduling as optional capacity bonuses, workshop queues and planned maintenance; no management micromanagement required for every driver. Introduce financial statements and project cost previews.",
+              "Milestone: complete a high-tonnage automated contract with stable positive margin. Audit bottlenecks, recipe cycles, maintenance/fuel costs, inventory reservations and scalability."
+            ]
+          },
+          {
+            "id": "campaign-10",
+            "title": "Phase 10 — Deep crust engineering",
+            "items": [
+              "Unlock deep crust rock formations with high hardness, geothermal heat, water seepage and rare-earth-bearing deposits. Add coolant, drainage pumps, reinforced linings and advanced drilling heads through existing infrastructure definitions.",
+              "Represent hazards as forecastable operating constraints with visible zone overlays; equipment automatically stops safely if conditions exceed limits and can be recovered. Do not add combat or sudden catastrophic offline events.",
+              "Require a deep access project with staged survey, shaft/ramp construction, supply depot and cooling capacity. Provide multiple valid layouts and no mandatory premium vehicle. Expand geologist reports with expected extraction/haul economics.",
+              "Test heat/water recovery, interrupted infrastructure, deep evacuation, ore routing and full progression from lower-tier machinery."
+            ]
+          },
+          {
+            "id": "campaign-11",
+            "title": "Phase 11 — The Primordial Vein",
+            "items": [
+              "Create a deterministic final geological expedition unlocked by deep-access milestones and survey evidence, not pure wealth. Reveal a spectacular cavern with an ancient mineral formation, multiple extraction sites and engineered access challenge. Keep a practical industrial tone; the discovery is geological, not a combat boss.",
+              "Require an integrated operation: selective drilling, transport of several real sample loads, processing/analysis and delivery to a research consortium. Let the player solve routing with trucks, shafts or rail; provide milestone checklist and reserve required samples.",
+              "Finish with a commissioned mine certification, discovery plaque and visual surface celebration. Award unique blueprint/cosmetic and repeatable high-value contracts; do not reset the world or remove existing machinery.",
+              "Test the complete campaign, no inaccessible mandatory sample, exact-once completion and the ability to continue mining after the ending."
+            ]
+          },
+          {
+            "id": "campaign-12",
+            "title": "Phase 12 — Endless operations and release audit",
+            "items": [
+              "Unlock sandbox concessions and optional mastery goals for logistics efficiency, rare minerals, processing diversity and sustainable operations. Add new seeded claims through a reusable region schema, with shared company ledger and independent map state; no mandatory prestige.",
+              "Polish mobile controls, job filters, route inspector, undo for planning, bulk orders, accessibility, reduced motion, tutorial and glossary. Provide save slots and explicit reset confirmation.",
+              "Audit ore mass conservation, transport/processor throughput, price floors, fuel/wear, power and offline cap. Benchmark a large mine with chunked rendering and bounded active simulation; profile dispatch/routing rather than assuming performance.",
+              "Validate fresh-to-finale save progression, migrations, reload while hauling/processing, multiple-tab claims, no stuck critical jobs and offline export. Keep optional expansion ideas separate until the core is stable."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "deep-earth-expansions",
+        "title": "Optional Content & Expansion Updates",
+        "description": "22 modular optional updates; implement only after their relevant campaign foundations.",
+        "preamble": "Deep Earth: Mining & Haulage is an original mobile-friendly standalone HTML mining/logistics simulator with physical excavation, finite vehicle payloads and real material movement. Phase 1 creates the game; later phases extend existing modules. Preserve visual identity, versioned saves, data-driven catalogues, cached topology-aware routing, bounded simulation and mass conservation. Keep manual and automated operation viable, avoid forced check-ins or irreversible offline losses, and implement only the requested phase. Verify the affected loop and standalone export. This is an optional expansion, not a mandatory campaign gate. Reuse the relevant implemented foundations and preserve all existing progression.",
+        "phases": [
+          {
+            "id": "expansion-01",
+            "title": "Phase 1 — Expanded vehicle catalogue",
+            "items": [
+              "Add compact articulated trucks, rigid dumpers, battery haulers, tracked loaders and heavy drills with distinct size/grade/turn limits and operating costs; use the existing vehicle schema and upgrade slots, compare payload per route-hour and preserve the starter vehicle.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-02",
+            "title": "Phase 2 — Vehicle customization workshop",
+            "items": [
+              "Add tires/tracks, battery packs, engine/drill head, bucket and dump-bed modules, paint and decals; constrain compatibility by chassis, preview tradeoffs and disallow removing cargo capacity below current load.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-03",
+            "title": "Phase 3 — Underground rail networks",
+            "items": [
+              "Extend rail with switches, sidings, train consists and ore wagons; reserve track blocks, support scheduled loading/unloading and deadlock-safe recovery. Compare rail with truck costs.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-04",
+            "title": "Phase 4 — Conveyor and ore pass networks",
+            "items": [
+              "Add belt segments, splitters, mergers, vertical ore passes and surge bins with finite throughput, clear direction and material filters. Use explicit conserved transfer and backpressure.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-05",
+            "title": "Phase 5 — Water management and washing",
+            "items": [
+              "Add sumps, water tanks, recirculating washer, filter press and water consumption; model zone capacity and reusable water, avoid fluid simulation. Provide safe restart after shortages.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-06",
+            "title": "Phase 6 — Ventilation and electric fleet",
+            "items": [
+              "Add fan ducts, air quality zone budgets and charging depots; model electrification as lower ventilation demand with charge logistics. Keep warnings predictive and recovery safe.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-07",
+            "title": "Phase 7 — Rare gemstones and lapidary",
+            "items": [
+              "Add gem types, clarity/size grades and a cutting workshop; use deterministic veins, explicit grade/yield and specimen collection. Balance value against haul/processing time.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-08",
+            "title": "Phase 8 — Advanced metallurgy",
+            "items": [
+              "Add alloy chains, casting, rolling and specialty parts through existing recipes; show source/usage graph, batch jobs and market alternatives. Audit cycles and margins.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-09",
+            "title": "Phase 9 — Geothermal energy",
+            "items": [
+              "Introduce deep heat exchangers, coolant loops and surface generators as modular power infrastructure; tune heat availability and net power without simulating fluid particles.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-10",
+            "title": "Phase 10 — Mine surveying instruments",
+            "items": [
+              "Add seismic surveys, probe drills and geological cross-sections with confidence bands; make upgrades reduce uncertainty and reveal hidden veins without invalidating seed persistence.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-11",
+            "title": "Phase 11 — Multiple mining concessions",
+            "items": [
+              "Add new seeded regions with unique terrain, deposits and permit goals; company fleet transfer takes time and costs, preserve per-site saves and distinguish shared inventory from in-transit cargo.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-12",
+            "title": "Phase 12 — Quarry and open-pit operations",
+            "items": [
+              "Add a shallow open-pit region with benches, ramps, large trucks and crusher placement using existing topology and haul jobs. Provide slope and footprint validation.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-13",
+            "title": "Phase 13 — Remote mountain logistics",
+            "items": [
+              "Introduce a remote concession and surface road freight contracts, intermediate depots and weather-related travel variation; never strand essential supplies permanently.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-14",
+            "title": "Phase 14 — Mine rescue and recovery operations",
+            "items": [
+              "Add fictional optional repair, tow, blocked-shaft and equipment-recovery contracts using safe simulated task abstractions, with clear failure recovery and no injury spectacle.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-15",
+            "title": "Phase 15 — Reclamation and environmental restoration",
+            "items": [
+              "Add tailings storage, water recycling, revegetation and closure projects with visible scenery improvements and optional certification rewards. Preserve active mine routes and provide costs/benefits.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-16",
+            "title": "Phase 16 — Company contracts and commodity cycles",
+            "items": [
+              "Add rotating industrial buyers, bounded regional demand, long-term supply agreements and market trend charts. Protect campaign access and prevent arbitrage or unavoidable loss.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-17",
+            "title": "Phase 17 — Equipment leasing and finance",
+            "items": [
+              "Add transparent fixed-term leases, loans and repayment previews; optional rather than required, no compounding offline debt traps. Include buyout and return with cargo checks.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-18",
+            "title": "Phase 18 — Advanced dispatch dashboard",
+            "items": [
+              "Add throughput Sankey-style summaries, per-segment wait time, route comparison, stock reserve alerts and bulk assignments; optimize bounded metrics collection and keep mobile readable.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-19",
+            "title": "Phase 19 — Huge machinery and high-capacity shafts",
+            "items": [
+              "Add late-game continuous miners, giant loaders and multi-cage hoists with footprint and energy tradeoffs; require appropriate construction and retain smaller vehicles for tight corridors.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-20",
+            "title": "Phase 20 — Mine museum and discovery journal",
+            "items": [
+              "Add geological specimens, historical equipment records and optional exhibition projects. Track first discovery and unique IDs; award cosmetics rather than mandatory efficiency.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-21",
+            "title": "Phase 21 — Automation rule templates",
+            "items": [
+              "Add if-stock-below/above thresholds, alternate destinations, shift policies and priority presets over existing dispatch. Detect cyclic tasks, provide simulation preview and manual override.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-22",
+            "title": "Phase 22 — Endgame efficiency challenges",
+            "items": [
+              "Add optional seeded scenarios for maximizing delivered tonnes, reducing energy per tonne or mixed-ore contracts; separate challenge scoring from main save and never require prestige reset.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "healing-hands",
+    "title": "Healing Hands: Hospital World",
+    "category": "Simulation",
+    "planned": true,
+    "file": null,
+    "theme": "healing-hands",
+    "description": "Planned humorous hospital management simulator — design rooms, hire staff, treat fictional ailments and build a regional hospital network.",
+    "summary": "Planned concept, not yet playable. Start with a modest clinic, design efficient hospitals, recruit specialists, research fictional treatment machines and expand across a region. Build a flagship campus and earn National Center of Excellence accreditation, then continue managing every hospital.",
+    "contents": [
+      {
+        "title": "Proposed hospital simulation",
+        "items": [
+          "Build — Modular rooms, furniture, equipment, corridors and accessible layouts.",
+          "Manage — Visible patients and staff, diagnosis queues, fictional conditions, treatment, training, morale and maintenance.",
+          "Economy — Budgets, revenue, wages, demand, comfort and reputation."
+        ]
+      },
+      {
+        "title": "Proposed campaign",
+        "items": [
+          "Regional world — Independently saved hospitals with varied demand and specialist challenges.",
+          "Flagship hospital — National Center of Excellence accreditation followed by endless play."
+        ]
+      },
+      {
+        "title": "Development plans",
+        "items": [
+          "Campaign — 12 ordered phases.",
+          "Optional expansions — 24 independent content packs."
+        ]
+      }
+    ],
+    "ideas": [
+      {
+        "id": "healing-hands-campaign",
+        "title": "Main Game — From Local Clinic to National Excellence",
+        "description": "12 ordered phases from first playable version to complete campaign and endless postgame.",
+        "preamble": "Healing Hands: Hospital World is an original cheerful mobile-first standalone HTML hospital-management game inspired by the broad room-building and humorous management genre, not a copy of any existing game's assets, characters, illness names or code. Phase 1 creates the foundation; later phases preserve and extend it. Use fictional conditions and abstract gameplay-only treatment mechanics, not real medical advice. Keep reusable room/staff/patient/job data, bounded event-driven simulation, touch controls and versioned saves. No punitive offline collapse; pause or safely summarize inactive hospitals. Implement only the requested phase and verify the affected loop and export.",
+        "phases": [
+          {
+            "id": "campaign-01",
+            "title": "Phase 1 — First hospital: reception to discharge",
+            "items": [
+              "Create a standalone HTML/CSS/JS management game titled Healing Hands: Hospital World, inspired by the room-building, patient-flow and lighthearted management genre, with original characters, fictional ailments, artwork, room layouts and names. Use a cheerful isometric or top-down grid, portrait/landscape touch-first UI with tap-to-select/build, rotation, zoom buttons and large controls; no external runtime dependency.",
+              "Start with a small community clinic, $60,000, reception desk, GP consultation room and simple treatment room. Allow drawing rooms, door placement, furnishing required objects, hiring a receptionist, doctor and nurse, opening/closing rooms, queues and patient arrival. Patients follow reception → consultation → treatment → discharge using visible walking agents and accessible paths.",
+              "Create shared data catalogues for room types, equipment, staff roles, fictional illness types and treatments. Use explicit patient state, diagnosis confidence, care outcome, satisfaction, cost and revenue; avoid presenting fictional mechanics as medical advice. Build a bounded simulation clock with pause/1x/2x/4x, path graph caching and versioned local save/export/import under unique key.",
+              "Tutorial: build and furnish rooms, hire staff and successfully treat 10 patients with no irreversible bankruptcy. Verify room validity, doors, queues, staff assignment, payment exactly once, pause and 360px touch UI. No full campaign systems yet."
+            ]
+          },
+          {
+            "id": "campaign-02",
+            "title": "Phase 2 — Rooms, furniture and patient flow",
+            "items": [
+              "Expand modular room designer to support rectangular rooms, minimum dimensions, required equipment, door/access validation, furniture placement and rotation, copy/move/close and saved templates. Add diagnostic office, pharmacy, ward, toilets and staff room; distinguish room capacity from corridor capacity.",
+              "Implement patient route stages, queue selection, wait-time display, seating and reroute when rooms close. Prevent inaccessible destinations and handle deleted rooms/staff without losing patients. Cache walkable graph per layout revision, not per frame.",
+              "Add service dashboards for demand, queues, throughput and reasons for delay; allow priorities and queue reassignment with understandable tradeoffs. Provide gentle feedback for poor layouts and a recovery option if essential room removed.",
+              "Test crowded hallways, multiple doors, invalid layout, patient cancellation and room moves during operation."
+            ]
+          },
+          {
+            "id": "campaign-03",
+            "title": "Phase 3 — Staff careers and hospital culture",
+            "items": [
+              "Add staff catalogue with job role, qualifications, traits, energy, morale, salary, experience and training slots; use fictional specialties such as diagnostic aptitude, bedside charm and gadget expertise. Recruit from a rotating pool with clear stats and costs.",
+              "Implement shifts or simplified coverage, rest breaks, staff room, salary review, training courses and manual assignment restrictions. Agents select valid jobs based on qualification, availability and priority; no infinite per-tick searching.",
+              "Add janitors for cleaning and equipment maintenance, staff policies, salary budget and optional specialization. Provide clear alerts before understaffing and allow recovery via temporary locum hires.",
+              "Test breaks, training, resignations, hiring duplicates, shift coverage, wages and patient flow when assigned staff unavailable."
+            ]
+          },
+          {
+            "id": "campaign-04",
+            "title": "Phase 4 — Diagnosis and quirky fictional conditions",
+            "items": [
+              "Introduce 12–16 original fictional conditions (e.g. Echo Ears, Bubble Bones, Chronic Confetti, Midnight Yawns) with severity, prevalence, diagnostic pathway, equipment, specialist role and treatment difficulty. Maintain a clearly comedic fictional setting; never model real diagnostic or medication protocols.",
+              "Implement diagnosis confidence as an abstract gameplay score that increases via consultation, diagnostics and staff skill. Set routing policy thresholds and allow informed early treatment choices; add second opinions and referral/transfer if capacity lacking.",
+              "Add distinct visual symptoms and room treatment animations, patient records with history and outcomes, illness encyclopedia and discovery milestones. Outcomes depend on capacity, skill and machine condition; avoid graphic harm or permanent failure from inactivity.",
+              "Balance new rooms so not every condition requires all steps; test multi-stage paths, missing specialists, repeated referrals, treatment outcome persistence and fair demand distribution."
+            ]
+          },
+          {
+            "id": "campaign-05",
+            "title": "Phase 5 — Finances, reputation and comfort",
+            "items": [
+              "Add transparent hospital finances: consultation/treatment income, salary, equipment costs, utilities, repairs, loans and monthly summary. Provide adjustable fictional price policy with satisfaction and demand effects; avoid real healthcare billing claims.",
+              "Model reputation, patient happiness, comfort, cleanliness, temperature and wait time as understandable local ratings with modest effects. Add vending, plants, seating, toilets and decoration with coverage overlays; no decorative stat stacking exploits.",
+              "Introduce 1–3 star hospital goals with independent criteria such as treated patients, waiting times, financial stability and staff morale. Unlock new equipment and regional permits through attainable milestones; no requirement to perfect every metric.",
+              "Test low-cash recovery, loan limits, no duplicate revenue, price extremes, queue stress and the ability to run a small profitable clinic."
+            ]
+          },
+          {
+            "id": "campaign-06",
+            "title": "Phase 6 — Regional hospital world map",
+            "items": [
+              "Build a region map with independent hospital sites, starting clinic and 5 progressively unlocked locations: rural general hospital, city diagnostics center, coastal wellness hospital, mountain emergency campus and university teaching hospital. Each location has authored layout, demand mix, constraints and optional star goals.",
+              "Store independent layouts, staff, patient queues, finances and local progress under stable site IDs, plus a shared health network record and research unlocks. Switching sites safely pauses or boundedly summarizes inactive ones; never let unattended sites collapse. Provide explicit site resume and reports.",
+              "Create milestone path from first clinic to second site and 3-star optional replay; do not force resetting an earlier hospital. Show unlock conditions and recommended next objectives.",
+              "Test world navigation, cross-site save isolation, unlock idempotence, inactive time and site-specific cash and staff."
+            ]
+          },
+          {
+            "id": "campaign-07",
+            "title": "Phase 7 — Specialist departments and treatment machines",
+            "items": [
+              "Add modular specialty rooms for fictional conditions: sound therapy lab, light chamber, rehabilitation studio, dream analysis suite and mechanical treatment workshop. Each uses original equipment visuals, placement requirements, staffing qualification, throughput and care outcomes.",
+              "Introduce equipment wear, scheduled maintenance, upgrade slots and safe shutdown/recovery when machines unavailable. Janitors use existing job system and cannot repair an occupied machine without resolving the patient safely.",
+              "Add multi-bed ward capacity, observation stays and discharge planning as abstract simulation; support scheduling and admission constraints. Avoid real medical instructions and keep interactions lighthearted.",
+              "Balance staff, room and equipment costs with patient demand; test breakdowns, reservations, waiting lists, transfer and maintenance priorities."
+            ]
+          },
+          {
+            "id": "campaign-08",
+            "title": "Phase 8 — Research, education and teaching hospitals",
+            "items": [
+              "Unlock research lab and classroom with project queue, researchers, training curriculum and shared network unlocks. Projects require time, funding and staffing, with transparent milestones; no endless passive research points as mandatory currency.",
+              "Introduce teaching hospital site with junior staff and mentors, teaching slots, advanced fictional diagnoses and staff certification. Graduates gain qualifications through existing staff schema; player can hire or transfer them transparently.",
+              "Add hospital library, research journal and machine prototype upgrades with clear sidegrades and reliability/cost tradeoffs. Give alternative unlock via milestone if research becomes blocked.",
+              "Test research completion once, project cancellation, training interruption, site transfers and shared unlock migration."
+            ]
+          },
+          {
+            "id": "campaign-09",
+            "title": "Phase 9 — Emergency surges and regional services",
+            "items": [
+              "Add forecastable emergency events as optional timed patient waves: festival mishaps, fictional seasonal outbreaks, transport disruptions and equipment recalls. Show expected demand, prep checklist and ability to decline nonmandatory events; no graphic medical content.",
+              "Add abstract triage categories and ambulance arrival bay, fast-track queues and referral agreements. These are fictional management mechanics, not real medical guidance. Allow temporary staffing, overflow rooms and transfer to a compatible site with explicit travel delay.",
+              "Introduce incident summaries and positive rewards for capacity planning rather than harsh penalties; mandatory story events remain retryable. Pausing or closing the app does not silently resolve emergencies or cause deaths.",
+              "Stress-test arrival bursts, priority starvation, full queues, safe referrals, event reload and recovery."
+            ]
+          },
+          {
+            "id": "campaign-10",
+            "title": "Phase 10 — Hospital network and operational strategy",
+            "items": [
+              "Add company-level dashboard for all hospitals: patient volumes, service quality, staffing, finances, research and star ratings. Support budget grants, staff transfer, specialization agreements and central procurement through explicit ledger transactions.",
+              "Model regional patient demand and referrals using bounded summary data, not persistent simulation of every inactive patient. Each site retains its identity and cash; do not duplicate transferred patients/staff/items or require all hospitals open at once.",
+              "Allow network policies such as training focus, maintenance budget and access targets with visible effects. Add long-term objectives across multiple sites and optional site templates while preserving local layouts.",
+              "Test transfers, paused sites, referral loops, procurement costs, save consistency and performance at several large campuses."
+            ]
+          },
+          {
+            "id": "campaign-11",
+            "title": "Phase 11 — The National Center of Excellence",
+            "items": [
+              "Unlock a final flagship hospital site after attainable regional achievements: several functioning hospitals, staff training, treatment variety, stable finances and research. Provide a flexible readiness checklist instead of requiring every optional star.",
+              "Create a multi-wing flagship campus challenge with a broad fictional condition mix, teaching and research facilities, emergency capacity and regional referral demand. Stage opening by wing and allow multiple valid layouts, specialization choices and budgets.",
+              "Conclude with a fictional National Center of Excellence accreditation after sustained care quality, queue performance, staff wellbeing and financial health. Include a celebratory presentation, network history and original trophy/decor unlock; failure is retryable and never deletes progress.",
+              "Verify complete start-to-finale campaign, accreditation exactly once, no impossible requirements, post-award free play and ability to revisit all sites."
+            ]
+          },
+          {
+            "id": "campaign-12",
+            "title": "Phase 12 — Endless hospital management and full release",
+            "items": [
+              "After accreditation unlock endless free play across all sites, optional 3-star mastery goals, custom hospital scenarios and seeded patient demand profiles. Preserve facilities, staff, research and history; no mandatory prestige or competitive ranking.",
+              "Polish build controls, room templates, staff filters, heatmaps, alerts, accessibility, animations, sound toggles and mobile performance. Include clear fictional condition disclaimer and accessible in-game tutorial/glossary.",
+              "Audit room economics, treatment confidence, queue flow, staff coverage, reputation, loan recovery and scenario progression. Benchmark hundreds of lightweight agents with event-driven jobs and cached pathfinding; aggregate inactive facilities safely.",
+              "Test fresh campaign to finale, save migration, room edits with occupants, transfer transactions, pause/resume, offline export, touch at 360px and reload of emergencies. Fix blockers before optional expansions."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "healing-hands-expansions",
+        "title": "Optional Content & Expansion Updates",
+        "description": "24 modular optional updates; implement only after their relevant campaign foundations.",
+        "preamble": "Healing Hands: Hospital World is an original cheerful mobile-first standalone HTML hospital-management game inspired by the broad room-building and humorous management genre, not a copy of any existing game's assets, characters, illness names or code. Phase 1 creates the foundation; later phases preserve and extend it. Use fictional conditions and abstract gameplay-only treatment mechanics, not real medical advice. Keep reusable room/staff/patient/job data, bounded event-driven simulation, touch controls and versioned saves. No punitive offline collapse; pause or safely summarize inactive hospitals. Implement only the requested phase and verify the affected loop and export. This is an optional expansion, not a mandatory campaign gate. Reuse the relevant implemented foundations and preserve all existing progression.",
+        "phases": [
+          {
+            "id": "expansion-01",
+            "title": "Phase 1 — Pediatric fantasy clinic",
+            "items": [
+              "Add a colorful fictional children's clinic site with playful decor, family waiting areas and original gentle conditions; use the same room/queue/qualification schema, avoid real treatment advice and balance capacity.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-02",
+            "title": "Phase 2 — Dental and smile department",
+            "items": [
+              "Add fictional comedic tooth-themed conditions, original chair machines, specialist training and a compact room catalogue. Reuse diagnosis and treatment flow, not a separate game.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-03",
+            "title": "Phase 3 — Eye and sound specialist center",
+            "items": [
+              "Add visual/sound-themed imaginary conditions and distinct diagnostic machines, patient animations and research unlocks; test routing when equipment missing.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-04",
+            "title": "Phase 4 — Rehabilitation and wellness campus",
+            "items": [
+              "Add physical therapy-style fictional recovery rooms, multi-session abstract care, landscaped rest areas and appointment scheduling. Keep gameplay nonmedical and avoid real exercise prescriptions.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-05",
+            "title": "Phase 5 — Hospital hotel and long-stay wards",
+            "items": [
+              "Add modular multi-bed accommodation, visitor lounge, housekeeping, meal service and discharge scheduling; track bed reservations and no duplicate room charges.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-06",
+            "title": "Phase 6 — Cafeteria and hospital kitchen",
+            "items": [
+              "Add kitchen, canteen counter and food supply chain with staff jobs, stock and queues; provide optional morale/comfort benefits without distracting from hospital care.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-07",
+            "title": "Phase 7 — Advanced furniture and room themes",
+            "items": [
+              "Add coordinated room styles, color palettes, furniture variants, art and plants; use reusable object definitions and capped comfort benefits. Support templates, rotation and move/undo.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-08",
+            "title": "Phase 8 — Multi-floor campus",
+            "items": [
+              "Add floors, elevators, stair access and floor-aware path graph with capacity queues. Use clear floor switch and overlays; validate vertical routes before opening rooms.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-09",
+            "title": "Phase 9 — Ambulance fleet and dispatch",
+            "items": [
+              "Add fictional regional transport fleet with garage, availability, travel time and vehicle capacity; reuse referrals and incident framework, avoid real emergency instructions.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-10",
+            "title": "Phase 10 — Seasonal regional events",
+            "items": [
+              "Add original festivals, weather surges and seasonal fictional conditions with forecastable demand, retryable goals and cosmetics. Pause unattended incidents.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-11",
+            "title": "Phase 11 — Research institute expansion",
+            "items": [
+              "Add project dependencies, specialist labs, experimental fictional machines and collaborations across sites; use existing research queue and no medical protocol claims.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-12",
+            "title": "Phase 12 — Staff personality and career stories",
+            "items": [
+              "Add original staff traits, friendships, mentor relationships, career goals and optional dialogue events with mild gameplay effects; avoid micromanagement and preserve assignment rules.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-13",
+            "title": "Phase 13 — Hospital maintenance workshop",
+            "items": [
+              "Add spare parts stock, equipment inspections, repair bays and planned service windows; reuse janitor jobs and safe machine closure. Balance wear and costs.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-14",
+            "title": "Phase 14 — Regional procurement and supplies",
+            "items": [
+              "Add consumable supply categories, vendor contracts, storage and delivery lead times; keep starter supply automatically available and provide shortage recovery. No real medication management.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-15",
+            "title": "Phase 15 — Appointment and outpatient scheduling",
+            "items": [
+              "Add optional bookings with arrival windows, cancellation, reminders inside game and walk-in balancing; abstract consultations and preserve patient records and queue logic.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-16",
+            "title": "Phase 16 — Hospital reputation and community outreach",
+            "items": [
+              "Add public health-themed fictional outreach events, community requests and patient feedback reports; reward access/comfort improvements without real medical advice.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-17",
+            "title": "Phase 17 — Custom hospital architect mode",
+            "items": [
+              "Add blueprint planning, room copy/paste, measurement, cost preview and saved layouts with validation before committing construction. Keep accessible touch gestures.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-18",
+            "title": "Phase 18 — Management analytics dashboard",
+            "items": [
+              "Add per-room utilization, queue distribution, patient pathways, staffing gaps, income/cost trends and layout heatmaps; use bounded event aggregation rather than unbounded logs.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-19",
+            "title": "Phase 19 — Luxury and budget hospital scenarios",
+            "items": [
+              "Add optional distinct management challenges for premium comfort, low-budget rural service and high-throughput urban demand with clear constraints, separate scenario scores and no main-save penalties.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-20",
+            "title": "Phase 20 — World expansion: new regions",
+            "items": [
+              "Add a second region with island clinic, desert campus and snowbound hospital, using reusable site schema and new demand/utility constraints; preserve company progression.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-21",
+            "title": "Phase 21 — Original fictional illness content packs",
+            "items": [
+              "Add 20 data-driven comedic conditions and matching visual symptoms, room compatibility and unlock rules in batches; reuse existing diagnosis framework, audit demand and cure outcomes.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-22",
+            "title": "Phase 22 — Hospital awards and collections",
+            "items": [
+              "Add optional annual awards, trophy display, staff achievement journal and patient-care milestones. Persist unique awards and make repeatable events cosmetic, not mandatory power.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-23",
+            "title": "Phase 23 — Advanced automation policies",
+            "items": [
+              "Add room-open rules by queue, auto-recruit thresholds, maintenance priorities and stock alerts with cost caps, manual overrides and clear explanations; prevent policy conflicts.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-24",
+            "title": "Phase 24 — Sandbox challenge creator",
+            "items": [
+              "Add user-authored local scenarios using safe bounded map/starting budget/demand/goal settings, validation and export/import; separate sandbox saves and scores from campaign.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          }
+        ]
+      }
+    ]
   }
 ];
 // Public owner-supplied Perchance credentials; never use personal account passwords here.
@@ -5102,6 +5861,8 @@ const DEVELOPMENT = {
 };
 
 const ART = {
+"deep-earth": '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="480" height="240" fill="#25272b"/><rect width="480" height="37" fill="#90a8a2"/><path d="M0 35L77 6 144 35 247 10 330 35 411 14 480 35V48H0Z" fill="#617d6b"/><path d="M0 39H480V100L290 92 170 106 0 94Z" fill="#856246"/><path d="M0 98L170 106 290 92 480 100V166L350 154 140 176 0 151Z" fill="#57504d"/><path d="M0 154L140 176 350 154 480 166V240H0Z" fill="#444859"/><path d="M105 40V207H390M105 104H249M105 158H313" fill="none" stroke="#1c1e21" stroke-width="24" stroke-linejoin="round"/><path d="M101 42V207M109 42V207" stroke="#ad9474" stroke-width="2"/><g fill="#da9b43" stroke="#292b2c" stroke-width="2"><rect x="78" y="17" width="55" height="24"/><path d="M72 17L105 3L139 17Z"/><rect x="88" y="92" width="34" height="23"/><g transform="translate(182 138)"><rect width="51" height="21" rx="3"/><path d="M51 1H67L77 13V21H51Z" fill="#f0b969"/><rect x="56" y="4" width="12" height="8" fill="#5f787c"/><circle cx="13" cy="23" r="9" fill="#25252a" stroke="#a8a6a2"/><circle cx="62" cy="23" r="9" fill="#25252a" stroke="#a8a6a2"/><path d="M4 1L10 -13H48L46 1Z" fill="#a47a52"/></g></g><g fill="#d4a56b"><path d="M263 95l9 -17 16 6 4 19 -15 5Z"/><path d="M280 107l9 -13 15 3 6 14 -14 7Z"/></g><g fill="#81c9c3"><path d="M331 151l5 -24 13 -9 13 16 -5 24Z"/><path d="M358 152l11 -16 13 8 -2 16Z"/></g><g fill="#d6b2ef"><path d="M405 208l8 -26 14 -10 14 15 -3 27Z"/><path d="M440 211l8 -20 15 8 -1 15Z"/></g><g fill="#ffe0a1" opacity=".85"><circle cx="141" cy="94" r="4"/><circle cx="160" cy="148" r="4"/><circle cx="290" cy="197" r="4"/></g></svg>',
+"healing-hands": '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="480" height="240" fill="#b6d6d8"/><path d="M0 150L240 35L480 150L240 265Z" fill="#80b49b"/><path d="M64 139L238 55L416 140L241 223Z" fill="#dde7e0" stroke="#799b9e" stroke-width="2"/><g stroke="#74979b" stroke-width="2"><path d="M64 139V83L238 0V55Z" fill="#e7f2ef"/><path d="M238 0L416 85V140L238 55Z" fill="#a7ced0"/><path d="M158 94L333 178M152 181L330 98" stroke="#86a8aa" stroke-width="7"/><path d="M113 115L113 90L159 68L159 93Z" fill="#75b9c3"/><path d="M291 30L340 54V75L291 52Z" fill="#75b9c3"/></g><g transform="translate(239 37)"><rect x="-19" y="-19" width="38" height="38" rx="8" fill="#fff9ed"/><path d="M0 -12V12M-12 0H12" stroke="#e7837d" stroke-width="8"/></g><g stroke="#6b979c" stroke-width="2"><path d="M111 134l33 -16 31 15 -33 16Z" fill="#e7af72"/><path d="M111 134v18l31 15v-18Z" fill="#c29062"/><path d="M142 149l33 -16v18l-33 16Z" fill="#d4a36e"/><path d="M260 132l40 -19 26 13 -40 19Z" fill="#f8fcfa"/><path d="M260 132v14l26 13v-14Z" fill="#a8c7cd"/><path d="M286 145l40 -19v14l-40 19Z" fill="#8fb4bc"/><path d="M260 132l13 -6 26 13 -13 6Z" fill="#73b8c7"/><path d="M331 154l20 -10 19 10 -20 10Z" fill="#d6eced"/><path d="M331 154v19l19 10v-19Z" fill="#8eb5be"/><path d="M350 164l20 -10v19l-20 10Z" fill="#a9c9cd"/></g><g transform="translate(206 145)"><ellipse cy="17" rx="10" ry="4" fill="#739996" opacity=".5"/><rect x="-7" y="-1" width="14" height="19" rx="5" fill="#f7faf6"/><circle cy="-6" r="7" fill="#d7a47d"/><path d="M-7 3L7 13M7 3L-7 13" stroke="#7bbac4" stroke-width="2"/></g><g transform="translate(235 179)"><ellipse cy="17" rx="9" ry="4" fill="#739996" opacity=".5"/><rect x="-7" y="-1" width="14" height="19" rx="5" fill="#e7a678"/><circle cy="-6" r="7" fill="#946c58"/></g><g fill="#5f9770"><circle cx="46" cy="172" r="15"/><circle cx="420" cy="177" r="17"/><circle cx="436" cy="162" r="10"/></g></svg>',
 willowbrook: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="willowsky" x2="0" y2="1"><stop stop-color="#e9bb80"/><stop offset="1" stop-color="#f6e6be"/></linearGradient></defs><rect width="480" height="240" fill="url(#willowsky)"/><circle cx="365" cy="52" r="28" fill="#fff0bf"/><path d="M0 115Q90 28 200 118Q360 25 480 108V240H0Z" fill="#829d79"/><path d="M0 145Q110 75 230 145T480 116V240H0Z" fill="#a0b77b"/><path d="M0 185Q170 140 480 174V240H0Z" fill="#718e54"/><path d="M220 150L282 150L335 240H170Z" fill="#d7bd8b"/><g stroke="#674932" stroke-width="2"><rect x="192" y="83" width="102" height="78" rx="2" fill="#f4dbab"/><path d="M178 87L242 38L308 87Z" fill="#a75d4f"/><rect x="262" y="44" width="12" height="25" fill="#9f7156"/><rect x="231" y="117" width="22" height="44" rx="3" fill="#866344"/><rect x="202" y="99" width="20" height="20" fill="#f6d98d"/><rect x="265" y="99" width="20" height="20" fill="#f6d98d"/></g><g fill="#614733" stroke="#d8b483" stroke-width="3"><path d="M15 173L174 173L145 234H0Z"/><path d="M306 173H456L480 234H337Z"/></g><g fill="#90c56f" stroke="#395e38" stroke-width="1.3"><path d="M18 193H155M9 212H147M331 193H462M340 212H470" fill="none" stroke="#9ecb70" stroke-width="9" stroke-dasharray="10 8" stroke-linecap="round"/></g><g fill="#edb66a"><circle cx="35" cy="210" r="4"/><circle cx="90" cy="192" r="4"/><circle cx="361" cy="212" r="4"/><circle cx="414" cy="192" r="4"/></g><g fill="#486d46"><circle cx="72" cy="106" r="26"/><circle cx="49" cy="119" r="20"/><circle cx="91" cy="121" r="23"/><circle cx="408" cy="117" r="30"/></g><path d="M72 117V159M408 126V162" stroke="#725337" stroke-width="8"/><g fill="#fae3ac"><circle cx="62" cy="101" r="3"/><circle cx="86" cy="114" r="3"/><circle cx="403" cy="105" r="3"/></g></svg>',
   demonrebuild: "<svg viewBox=\"0 0 480 240\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><defs><radialGradient id=\"drsky\"><stop stop-color=\"#26405d\"/><stop offset=\"1\" stop-color=\"#030710\"/></radialGradient><linearGradient id=\"drmetal\" x2=\"0\" y2=\"1\"><stop stop-color=\"#a9bed0\"/><stop offset=\".45\" stop-color=\"#526477\"/><stop offset=\"1\" stop-color=\"#1c283b\"/></linearGradient><radialGradient id=\"drglow\"><stop stop-color=\"#ffbf74\"/><stop offset=\"1\" stop-color=\"#ff5930\" stop-opacity=\"0\"/></radialGradient></defs><rect width=\"480\" height=\"240\" fill=\"url(#drsky)\"/><g fill=\"#b9d5ed\"><circle cx=\"29\" cy=\"13\" r=\"1.1\" opacity=\"0.3\"/><circle cx=\"166\" cy=\"80\" r=\"0.55\" opacity=\"0.4\"/><circle cx=\"303\" cy=\"147\" r=\"0.55\" opacity=\"0.5\"/><circle cx=\"440\" cy=\"214\" r=\"0.55\" opacity=\"0.6000000000000001\"/><circle cx=\"97\" cy=\"61\" r=\"0.55\" opacity=\"0.7\"/><circle cx=\"234\" cy=\"128\" r=\"1.1\" opacity=\"0.8\"/><circle cx=\"371\" cy=\"195\" r=\"0.55\" opacity=\"0.3\"/><circle cx=\"28\" cy=\"42\" r=\"0.55\" opacity=\"0.4\"/><circle cx=\"165\" cy=\"109\" r=\"0.55\" opacity=\"0.5\"/><circle cx=\"302\" cy=\"176\" r=\"0.55\" opacity=\"0.6000000000000001\"/><circle cx=\"439\" cy=\"23\" r=\"1.1\" opacity=\"0.7\"/><circle cx=\"96\" cy=\"90\" r=\"0.55\" opacity=\"0.8\"/><circle cx=\"233\" cy=\"157\" r=\"0.55\" opacity=\"0.3\"/><circle cx=\"370\" cy=\"4\" r=\"0.55\" opacity=\"0.4\"/><circle cx=\"27\" cy=\"71\" r=\"0.55\" opacity=\"0.5\"/><circle cx=\"164\" cy=\"138\" r=\"1.1\" opacity=\"0.6000000000000001\"/><circle cx=\"301\" cy=\"205\" r=\"0.55\" opacity=\"0.7\"/><circle cx=\"438\" cy=\"52\" r=\"0.55\" opacity=\"0.8\"/><circle cx=\"95\" cy=\"119\" r=\"0.55\" opacity=\"0.3\"/><circle cx=\"232\" cy=\"186\" r=\"0.55\" opacity=\"0.4\"/><circle cx=\"369\" cy=\"33\" r=\"1.1\" opacity=\"0.5\"/><circle cx=\"26\" cy=\"100\" r=\"0.55\" opacity=\"0.6000000000000001\"/><circle cx=\"163\" cy=\"167\" r=\"0.55\" opacity=\"0.7\"/><circle cx=\"300\" cy=\"14\" r=\"0.55\" opacity=\"0.8\"/><circle cx=\"437\" cy=\"81\" r=\"0.55\" opacity=\"0.3\"/><circle cx=\"94\" cy=\"148\" r=\"1.1\" opacity=\"0.4\"/><circle cx=\"231\" cy=\"215\" r=\"0.55\" opacity=\"0.5\"/><circle cx=\"368\" cy=\"62\" r=\"0.55\" opacity=\"0.6000000000000001\"/><circle cx=\"25\" cy=\"129\" r=\"0.55\" opacity=\"0.7\"/><circle cx=\"162\" cy=\"196\" r=\"0.55\" opacity=\"0.8\"/><circle cx=\"299\" cy=\"43\" r=\"1.1\" opacity=\"0.3\"/><circle cx=\"436\" cy=\"110\" r=\"0.55\" opacity=\"0.4\"/><circle cx=\"93\" cy=\"177\" r=\"0.55\" opacity=\"0.5\"/><circle cx=\"230\" cy=\"24\" r=\"0.55\" opacity=\"0.6000000000000001\"/><circle cx=\"367\" cy=\"91\" r=\"0.55\" opacity=\"0.7\"/><circle cx=\"24\" cy=\"158\" r=\"1.1\" opacity=\"0.8\"/><circle cx=\"161\" cy=\"5\" r=\"0.55\" opacity=\"0.3\"/><circle cx=\"298\" cy=\"72\" r=\"0.55\" opacity=\"0.4\"/><circle cx=\"435\" cy=\"139\" r=\"0.55\" opacity=\"0.5\"/><circle cx=\"92\" cy=\"206\" r=\"0.55\" opacity=\"0.6000000000000001\"/><circle cx=\"229\" cy=\"53\" r=\"1.1\" opacity=\"0.7\"/><circle cx=\"366\" cy=\"120\" r=\"0.55\" opacity=\"0.8\"/><circle cx=\"23\" cy=\"187\" r=\"0.55\" opacity=\"0.3\"/><circle cx=\"160\" cy=\"34\" r=\"0.55\" opacity=\"0.4\"/><circle cx=\"297\" cy=\"101\" r=\"0.55\" opacity=\"0.5\"/><circle cx=\"434\" cy=\"168\" r=\"1.1\" opacity=\"0.6000000000000001\"/><circle cx=\"91\" cy=\"15\" r=\"0.55\" opacity=\"0.7\"/><circle cx=\"228\" cy=\"82\" r=\"0.55\" opacity=\"0.8\"/><circle cx=\"365\" cy=\"149\" r=\"0.55\" opacity=\"0.3\"/><circle cx=\"22\" cy=\"216\" r=\"0.55\" opacity=\"0.4\"/><circle cx=\"159\" cy=\"63\" r=\"1.1\" opacity=\"0.5\"/><circle cx=\"296\" cy=\"130\" r=\"0.55\" opacity=\"0.6000000000000001\"/><circle cx=\"433\" cy=\"197\" r=\"0.55\" opacity=\"0.7\"/><circle cx=\"90\" cy=\"44\" r=\"0.55\" opacity=\"0.8\"/><circle cx=\"227\" cy=\"111\" r=\"0.55\" opacity=\"0.3\"/><circle cx=\"364\" cy=\"178\" r=\"1.1\" opacity=\"0.4\"/><circle cx=\"21\" cy=\"25\" r=\"0.55\" opacity=\"0.5\"/><circle cx=\"158\" cy=\"92\" r=\"0.55\" opacity=\"0.6000000000000001\"/><circle cx=\"295\" cy=\"159\" r=\"0.55\" opacity=\"0.7\"/><circle cx=\"432\" cy=\"6\" r=\"0.55\" opacity=\"0.8\"/><circle cx=\"89\" cy=\"73\" r=\"1.1\" opacity=\"0.3\"/><circle cx=\"226\" cy=\"140\" r=\"0.55\" opacity=\"0.4\"/><circle cx=\"363\" cy=\"207\" r=\"0.55\" opacity=\"0.5\"/><circle cx=\"20\" cy=\"54\" r=\"0.55\" opacity=\"0.6000000000000001\"/><circle cx=\"157\" cy=\"121\" r=\"0.55\" opacity=\"0.7\"/></g><g transform=\"translate(240 53)\"><ellipse rx=\"162\" ry=\"46\" fill=\"url(#drglow)\" opacity=\".32\"/><path d=\"M-130 -15L-78 -38H78L130 -15 106 20 45 36H-45L-106 20Z\" fill=\"url(#drmetal)\" stroke=\"#a2b6c7\" stroke-width=\"2\"/><path d=\"M-23 -35H23V30H-23Z\" fill=\"#202e3b\"/><g fill=\"#ff8154\" stroke=\"#ffbc86\"><circle cx=\"-76\" cy=\"12\" r=\"6\"/><circle cx=\"-42\" cy=\"15\" r=\"5\"/><circle cx=\"42\" cy=\"15\" r=\"5\"/><circle cx=\"76\" cy=\"12\" r=\"6\"/><circle cy=\"25\" r=\"6\"/></g></g><g fill=\"#ffab6a\" opacity=\".9\"><circle cx=\"149\" cy=\"105\" r=\"3\"/><circle cx=\"184\" cy=\"123\" r=\"3\"/><circle cx=\"240\" cy=\"133\" r=\"3\"/><circle cx=\"296\" cy=\"123\" r=\"3\"/><circle cx=\"331\" cy=\"105\" r=\"3\"/></g><g transform=\"translate(240 164)\"><path d=\"M-5 12L0 34 5 12Z\" fill=\"#72d6ff\"/><path d=\"M0 -29L10 -6 35 15 12 10 7 20H-7L-12 10-35 15-10 -6Z\" fill=\"url(#drmetal)\" stroke=\"#a6d4f5\" stroke-width=\"1.7\"/><path d=\"M0 -15L4 -3 0 5-4 -3Z\" fill=\"#a5f1ff\"/><path d=\"M-29 11L-12 5M29 11L12 5\" stroke=\"#ffac64\" stroke-width=\"3\"/></g><rect y=\"195\" width=\"480\" height=\"45\" fill=\"#050a12\" fill-opacity=\".9\"/><text x=\"240\" y=\"215\" font-family=\"system-ui,sans-serif\" font-weight=\"800\" letter-spacing=\"3\" font-size=\"23\" text-anchor=\"middle\" fill=\"#e8f4ff\">DEMON<tspan fill=\"#ffac64\">STAR</tspan></text><text x=\"240\" y=\"232\" font-family=\"system-ui,sans-serif\" font-weight=\"700\" letter-spacing=\"4\" font-size=\"11\" text-anchor=\"middle\" fill=\"#a8bfd5\">REBUILD</text></svg>",
 snooker3d: "<svg viewBox=\"0 0 480 240\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><defs><radialGradient id=\"s3room\" cx=\".5\" cy=\".15\" r=\".9\"><stop stop-color=\"#3b574d\"/><stop offset=\"1\" stop-color=\"#05090d\"/></radialGradient><linearGradient id=\"s3cloth\" x2=\"0\" y2=\"1\"><stop stop-color=\"#238b61\"/><stop offset=\"1\" stop-color=\"#07583d\"/></linearGradient><linearGradient id=\"s3wood\" x2=\"0\" y2=\"1\"><stop stop-color=\"#b98b55\"/><stop offset=\"1\" stop-color=\"#39271a\"/></linearGradient><radialGradient id=\"s3red\" cx=\".3\" cy=\".25\"><stop stop-color=\"#ff9a94\"/><stop offset=\".4\" stop-color=\"#c7333e\"/><stop offset=\"1\" stop-color=\"#63151f\"/></radialGradient><radialGradient id=\"s3white\" cx=\".3\" cy=\".25\"><stop stop-color=\"#fff\"/><stop offset=\"1\" stop-color=\"#a9bdb1\"/></radialGradient></defs><rect width=\"480\" height=\"240\" fill=\"url(#s3room)\"/><g fill=\"#192c28\" stroke=\"#51645a\"><rect x=\"25\" y=\"18\" width=\"84\" height=\"49\"/><rect x=\"370\" y=\"18\" width=\"84\" height=\"49\"/></g><path d=\"M164 0V24M316 0V24\" stroke=\"#bda36d\" stroke-width=\"2\"/><path d=\"M140 25H340L360 39H120Z\" fill=\"#e7d49a\"/><path d=\"M105 58L375 58 464 189 16 189Z\" fill=\"url(#s3wood)\" stroke=\"#e1b77b\" stroke-width=\"2\"/><path d=\"M115 68L365 68 440 176 40 176Z\" fill=\"url(#s3cloth)\" stroke=\"#154331\" stroke-width=\"8\"/><path d=\"M153 70L111 176M153 70Q188 125 111 176\" fill=\"none\" stroke=\"#b0ddc8\" stroke-width=\".8\" opacity=\".8\"/><g fill=\"#060b0d\"><ellipse cx=\"115\" cy=\"69\" rx=\"7\" ry=\"5\"/><ellipse cx=\"365\" cy=\"69\" rx=\"7\" ry=\"5\"/><ellipse cx=\"40\" cy=\"176\" rx=\"9\" ry=\"6\"/><ellipse cx=\"440\" cy=\"176\" rx=\"9\" ry=\"6\"/><ellipse cx=\"240\" cy=\"68\" rx=\"6\" ry=\"4\"/><ellipse cx=\"240\" cy=\"176\" rx=\"8\" ry=\"5\"/></g><g fill=\"url(#s3red)\"><circle cx=\"286\" cy=\"119\" r=\"4.4\"/><circle cx=\"295\" cy=\"114.5\" r=\"4.4\"/><circle cx=\"295\" cy=\"123.5\" r=\"4.4\"/><circle cx=\"304\" cy=\"110\" r=\"4.4\"/><circle cx=\"304\" cy=\"119\" r=\"4.4\"/><circle cx=\"304\" cy=\"128\" r=\"4.4\"/><circle cx=\"313\" cy=\"105.5\" r=\"4.4\"/><circle cx=\"313\" cy=\"114.5\" r=\"4.4\"/><circle cx=\"313\" cy=\"123.5\" r=\"4.4\"/><circle cx=\"313\" cy=\"132.5\" r=\"4.4\"/><circle cx=\"322\" cy=\"101\" r=\"4.4\"/><circle cx=\"322\" cy=\"110\" r=\"4.4\"/><circle cx=\"322\" cy=\"119\" r=\"4.4\"/><circle cx=\"322\" cy=\"128\" r=\"4.4\"/><circle cx=\"322\" cy=\"137\" r=\"4.4\"/></g><g><circle cx=\"276\" cy=\"119\" r=\"5\" fill=\"#e68aac\"/><circle cx=\"240\" cy=\"119\" r=\"5\" fill=\"#3c82d5\"/><circle cx=\"345\" cy=\"119\" r=\"5\" fill=\"#101318\"/><circle cx=\"145\" cy=\"106\" r=\"4.5\" fill=\"#edca43\"/><circle cx=\"145\" cy=\"119\" r=\"4.5\" fill=\"#8d583d\"/><circle cx=\"145\" cy=\"132\" r=\"4.5\" fill=\"#43a66b\"/><circle cx=\"189\" cy=\"142\" r=\"6\" fill=\"url(#s3white)\"/></g><path d=\"M60 199L178 147\" stroke=\"#180d08\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M60 197L178 145\" stroke=\"#c8a575\" stroke-width=\"4\" stroke-linecap=\"round\"/><rect x=\"0\" y=\"195\" width=\"480\" height=\"45\" fill=\"#071014\" fill-opacity=\".88\"/><text x=\"240\" y=\"225\" font-family=\"system-ui,sans-serif\" font-size=\"27\" font-weight=\"bold\" letter-spacing=\"3\" text-anchor=\"middle\" fill=\"#eef4f1\">SNOOKER <tspan fill=\"#19d47c\">3D</tspan></text></svg>",
