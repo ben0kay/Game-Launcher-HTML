@@ -600,6 +600,164 @@ const GAMES = [
         "value": "4",
         "label": "Sandbox factions"
       }
+    ],
+    "ideas": [
+      {
+        "id": "battlefield-command",
+        "title": "Battlefield Warfare & Tactical Command",
+        "description": "Recommended first. Turn the existing terrain and deployment sandbox into a much deeper tactical battlefield without losing its automated combat identity.",
+        "phases": [
+          {
+            "id": "phase-1",
+            "title": "Phase 1 — Battlefield templates and deployment zones",
+            "items": [
+              "Extend Terrain.generate with reusable seeded scenario templates: river crossings, urban corridors, mountain passes, open plains and fortified ridgelines; retain all five biomes and existing controls.",
+              "Introduce configurable deployment polygons or bands with visible boundaries, valid spawn checks for infantry, vehicles and aircraft, and asymmetric starting positions. Preserve the unrestricted four-faction sandbox.",
+              "Add a seed/template preview and validate at least one viable ground route between required objective areas; test each template with identical army budgets."
+            ]
+          },
+          {
+            "id": "phase-2",
+            "title": "Phase 2 — Reliable movement and terrain tactics",
+            "items": [
+              "Extend existing crossing selection, blockedPx and local avoidance with cached ground connectivity and shared route waypoints per movement profile. Ground units must not cross impassable water/mountains; aircraft keep their current rules.",
+              "Give trapped units a bounded alternative route or reachable firing position; avoid per-frame full-map pathfinding and repeated impossible orders. Preserve separation, existing counters and auto-targeting.",
+              "Expose optional route/debug overlays and benchmark identical small and large battles on river, urban and open maps before and after."
+            ]
+          },
+          {
+            "id": "phase-3",
+            "title": "Phase 3 — Mission objectives and victory conditions",
+            "items": [
+              "Add reusable objective definitions for capture-and-hold zones, destroy HQ, defend a relay and timed breakthrough; keep elimination as the default.",
+              "Implement occupancy, contesting, capture progress and explicit win/loss/draw evaluation in the existing battle lifecycle. Show objective icons, timer and status on the HUD and minimap.",
+              "Add one skirmish preset for each objective; validate simultaneous completion, no surviving ground units, restart and pause/speed behavior."
+            ]
+          },
+          {
+            "id": "phase-4",
+            "title": "Phase 4 — Platoon deployment and tactical doctrines",
+            "items": [
+              "Build a lightweight deployment group catalogue over existing formation brushes; allow saved compositions, spawn previews, facing and budget totals.",
+              "Add optional pre-battle group stances: advance, hold position, defend an area and flank via waypoint. Units remain autonomous and can engage eligible enemies; stance changes must not bypass terrain checks.",
+              "Use group-level intent rather than expensive per-unit strategic planning. Provide a clear reset to current default behavior and test mixed air/ground groups."
+            ]
+          },
+          {
+            "id": "phase-5",
+            "title": "Phase 5 — Battlefield scenario library and after-action report",
+            "items": [
+              "Add six authored scenarios using the prior templates/objectives: bridge assault, city defense, mountain ambush, air raid, three-way clash and fortified breakthrough.",
+              "Add battle reports with losses by unit type, damage, objective time, remaining value and optional timeline; record counters during simulation, not by retaining every projectile.",
+              "Save scenario/deployment presets with stable IDs and versioned optional fields; preserve campaign progress and old sandbox settings. Verify replay setup and mobile UI."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "army-doctrines",
+        "title": "Army Doctrines & Combined Arms",
+        "description": "Expand the 33-design army catalogue sideways into specialized roles, factions and deliberate counters rather than simply increasing tier numbers.",
+        "phases": [
+          {
+            "id": "phase-1",
+            "title": "Phase 1 — Role and weapon catalogue foundation",
+            "items": [
+              "Extend UNIT_DEFS and BUILDINGS with optional role, target eligibility, damage profile and doctrine tags; reuse the current armor multiplier, range and cost logic rather than creating parallel combat engines.",
+              "Generate comparison and counter summaries from the catalogue for the field manual, with range, survivability, DPS assumptions and intended counter units.",
+              "Audit existing units and preserve their stats in the default doctrine; add a repeatable equal-budget test setup for melee, ranged, armored and air compositions."
+            ]
+          },
+          {
+            "id": "phase-2",
+            "title": "Phase 2 — Infantry and support specialization",
+            "items": [
+              "Add a small pack of roles such as close-range anti-armor infantry, engineer repair teams and recon spotters; give each readable silhouettes, drawbacks, cost and tier placement.",
+              "Reuse existing aura and targeting machinery for bounded repair/spotting; prevent stacking exploits and keep medics, shield troops and commanders useful.",
+              "Add mixed infantry tests and campaign-compatible unlock rules; do not force new units into old campaign missions."
+            ]
+          },
+          {
+            "id": "phase-3",
+            "title": "Phase 3 — Armored and air warfare",
+            "items": [
+              "Add distinct light recon armor, anti-air escort and siege/assault variants using existing movement and weapons; avoid duplicating tanks that differ only in health.",
+              "Introduce optional magazine/burst/reload and limited directional armor for a few new designs through shared fields, preserving legacy fire rate for all old units.",
+              "Test anti-air eligibility, aircraft versus ground-only forces, minimum artillery range, projectile cleanup and equal-budget counters."
+            ]
+          },
+          {
+            "id": "phase-4",
+            "title": "Phase 4 — Faction doctrines and loadouts",
+            "items": [
+              "Make the existing color factions optionally select catalog-driven doctrines such as rapid assault, armored bastion and precision warfare; keep colors independent of doctrine.",
+              "Provide modest tradeoffs and a few specialist choices rather than universal buffs; show adjusted stats/costs before deployment and prevent modifier stacking.",
+              "Support doctrine selection for each sandbox faction and skirmish AI; existing campaign uses its original default unless a mission explicitly opts in."
+            ]
+          },
+          {
+            "id": "phase-5",
+            "title": "Phase 5 — Late-tier war machines and balance trials",
+            "items": [
+              "Add a limited set of capstone designs (e.g. siege walker, escort carrier, shield breaker) with expensive opportunity costs, telegraphed signature weapons and clear counters.",
+              "Extend existing visual effects and weapon definitions with capped particle/audio budgets; no new simulation loop for each unit.",
+              "Create a balance trials page/presets for infantry, armor, air, support and capstones, showing win rates across repeatable seeds and budget parity where feasible. Update manual and unlock catalog."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sector-campaign",
+        "title": "Sector Campaign & Persistent War",
+        "description": "Build a strategic layer around the existing twelve-mission campaign while leaving individual battles and ordinary skirmish available.",
+        "phases": [
+          {
+            "id": "phase-1",
+            "title": "Phase 1 — Sector map and campaign data",
+            "items": [
+              "Introduce a separate optional operations campaign with a small node map, connected territories, mission definitions, threat levels and unlock prerequisites; reuse existing campaign launcher and battle setup.",
+              "Keep original twelve missions and permanent research intact. Use independent versioned operation saves keyed by stable territory IDs; do not overwrite old progression.",
+              "Start with 6–8 territories and a clear route to a finale; show prerequisites, rewards and enemy intel before deployment."
+            ]
+          },
+          {
+            "id": "phase-2",
+            "title": "Phase 2 — Army roster and logistics",
+            "items": [
+              "Give the operations campaign a modest persistent roster and supply budget. Deploy selected units into existing battles; settle surviving units, replacements and losses exactly once after a resolved mission.",
+              "Use existing unit costs and tiers; ensure a recoverable minimum force after losses, with optional reserve recruitment and no real-time waiting.",
+              "Show a compact roster and supply breakdown; validate retreat/retry, reload and failed missions without duplicate rewards."
+            ]
+          },
+          {
+            "id": "phase-3",
+            "title": "Phase 3 — Territory rewards and strategic research",
+            "items": [
+              "Add distinct territory benefits (factory replacements, supply depot, intel relay, research site) and a small branching technology selection with meaningful tradeoffs.",
+              "Reuse faction modifier infrastructure and apply only the chosen operation bonuses; separate from original campaign research and display actual effects in deployment.",
+              "Provide one route emphasizing economy and one emphasizing combat; cap compounding and ensure both can finish."
+            ]
+          },
+          {
+            "id": "phase-4",
+            "title": "Phase 4 — Enemy counteroffensives and defense",
+            "items": [
+              "Introduce turn-based threat pressure after completed operation missions; schedule visible counterattacks on adjacent territories and let the player choose to defend or risk temporary loss.",
+              "Resolve defense with existing battle engine and objectives if available; otherwise use a clearly defined elimination fallback. No timers while offline and no irreversible loss of the starter territory.",
+              "Add reinforcement intel and bounded enemy escalation; test repeated losses, simultaneous threats, and deterministic save/reload."
+            ]
+          },
+          {
+            "id": "phase-5",
+            "title": "Phase 5 — Final operations and replayability",
+            "items": [
+              "Add a multi-battle finale with a supply-convoy approach, fortified defense and enemy HQ assault using shared mission definitions. If tactical objectives are unavailable, use equivalent elimination scenarios.",
+              "Offer difficulty settings, optional challenge modifiers and a campaign summary; unlock a fresh operation run without deleting the original campaign or old run record.",
+              "Balance a complete successful and losing playthrough, verify progression migration, and make tactical battles independently accessible from their existing menus."
+            ]
+          }
+        ]
+      }
     ]
   },
   {
@@ -851,6 +1009,164 @@ const GAMES = [
       {
         "value": "5",
         "label": "Mission stages"
+      }
+    ],
+    "ideas": [
+      {
+        "id": "sector-exploration",
+        "title": "Alien Worlds & Exploration",
+        "description": "Recommended first. Make surface exploration and bunker expeditions more varied while retaining the current AEGIS-9 mission and survival loop.",
+        "phases": [
+          {
+            "id": "phase-1",
+            "title": "Phase 1 — Sector generation and landmarks",
+            "items": [
+              "Extend generateSector with seeded biome and landmark profiles: fungal forest, ash flats, crystal ravines and ruined industrial zones. Reuse current map, sprites and collision helpers.",
+              "Add recognizable POIs with distinct silhouettes and map markers: crash sites, abandoned relays, mining camps and hive nests; place them without blocking the main mission route.",
+              "Keep recon → purge → uplink → Crown → extraction valid on every generated sector. Validate several seeds and ensure old sectors remain playable."
+            ]
+          },
+          {
+            "id": "phase-2",
+            "title": "Phase 2 — Modular bunker layouts",
+            "items": [
+              "Extend makeInterior with room/connection templates for labs, storage, barracks and infested tunnels; use deterministic placement and shared collision/interaction rules.",
+              "Introduce optional locked supply rooms, power switches and terminals; always provide an obtainable key or alternative route. Keep the current entrance/exit pads and returning player state.",
+              "Add interior-specific encounter and loot tables; verify every door, objective, exit, collision and return position on several sectors."
+            ]
+          },
+          {
+            "id": "phase-3",
+            "title": "Phase 3 — Optional field contracts",
+            "items": [
+              "Extend SIDE_DEFS with small reusable contracts: recover a survey drone, repair a relay, clear a mining station, escort a slow autonomous probe or investigate a distress beacon.",
+              "Give each an explicit start/complete/fail state, bounded XP/ammo/scrap rewards and clear map guidance; never gate the required main mission behind optional tasks.",
+              "Keep side activity density configurable and prevent reward duplication when re-entering interiors or restarting a sector."
+            ]
+          },
+          {
+            "id": "phase-4",
+            "title": "Phase 4 — Environmental threats and discoveries",
+            "items": [
+              "Add localized acid pools, spore clouds, ion interference and collapsing terrain warnings via a shared hazard definition; telegraph each hazard and provide a safe bypass.",
+              "Add recoverable lore logs tied to landmarks and the existing SECTOR_STORIES. Reward exploration with supplies or knowledge rather than mandatory scavenger hunts.",
+              "Expose hazard icons and accessibility-friendly telegraphs; test dodge, collision, health damage timing, pause and mobile readability."
+            ]
+          },
+          {
+            "id": "phase-5",
+            "title": "Phase 5 — Deep expeditions and exploration records",
+            "items": [
+              "Add a few rare multi-room expedition sites with an optional elite encounter and guaranteed useful supplies; no extra campaign stage or forced boss.",
+              "Add a journal tracking discovered POI types, contracts and recovered logs; store durable records as optional fields under the existing campaign persistence scheme.",
+              "Balance ammo and ration availability across long/short routes; verify the original eight sectors and endless drift still complete normally."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mech-progression",
+        "title": "Mech Workshop & Combat Builds",
+        "description": "Deepen weapons, equipment and progression into distinct mech loadouts without replacing the action combat or inventory.",
+        "phases": [
+          {
+            "id": "phase-1",
+            "title": "Phase 1 — Unified item and equipment foundation",
+            "items": [
+              "Extend WEAPONS, FOOD, AUGS and inventory item definitions with stable IDs, categories, stack limits and optional modifier metadata; keep all seven weapons and existing pickups intact.",
+              "Add a compact equipment panel for chassis, weapon module and support module, derived from the same stat resolver as combat. Preserve current controls, reload and backpack.",
+              "Introduce safe defaults and versioned campaign fields; test equip/unequip, full inventory, death, restart and current sector transition behavior."
+            ]
+          },
+          {
+            "id": "phase-2",
+            "title": "Phase 2 — Weapon variants and specialization",
+            "items": [
+              "Add a few meaningful modules for Hornet, Railspike, Arc Caster, Mauler and Seeker Pod: burst control, penetration, chain reach, spread or lock behavior. Each choice has a cost or tradeoff.",
+              "Apply modifiers through pFire/reload and shared damage code; keep original base weapons available and avoid exponential stacking with uplink bonuses.",
+              "Show actual damage, ammo use and reload changes in inventory and field manual; test single-target, swarm and bunker combat."
+            ]
+          },
+          {
+            "id": "phase-3",
+            "title": "Phase 3 — Chassis and active support modules",
+            "items": [
+              "Add three optional AEGIS loadouts using common equipment fields: scout (mobility), bulwark (hull), and technician (utility). Keep Vanguard as balanced default.",
+              "Add limited active modules such as temporary shield, repair drone and short EMP pulse with cooldown, readable effects and no permanent immunity.",
+              "Bind touch and keyboard controls through existing input layer; validate weapon swapping, dash/collision if present, damage and boss telegraphs."
+            ]
+          },
+          {
+            "id": "phase-4",
+            "title": "Phase 4 — Salvage workshop and persistent unlocks",
+            "items": [
+              "Add an extraction-side workshop where successfully banked scrap unlocks blueprints or equips modules for the next sector. Preserve run XP and augment choices as distinct systems.",
+              "Define reward settlement explicitly: bank once on successful extraction, no duplicate settlement on reload; keep current campaign unlock behavior and retain a viable default loadout.",
+              "Give recipes meaningful tradeoffs, previews and caps. Avoid introducing mandatory grinding or converting all loot into multiple new currencies."
+            ]
+          },
+          {
+            "id": "phase-5",
+            "title": "Phase 5 — Build diversity and endgame equipment",
+            "items": [
+              "Expand AUGS with a small set of synergistic choices for kinetic, plasma, missile, defense and scavenger builds using shared modifiers; add caps and avoid multiplicative runaway damage.",
+              "Add an optional firing-range screen or isolated test room with target dummies and representative armor/hive targets; equipment selection must not affect campaign records.",
+              "Tune sector difficulty for default and specialized builds; verify all weapon types, ration starvation, inventory limits, boss damage and legacy campaign saves."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hive-evolution",
+        "title": "Hive Evolution & Crown Bosses",
+        "description": "Expand alien behavior, hive encounters and dramatic boss sequences instead of relying on higher health in later sectors.",
+        "phases": [
+          {
+            "id": "phase-1",
+            "title": "Phase 1 — Enemy roles and encounter director",
+            "items": [
+              "Extend FOES and spawnFoe with role tags, threat cost and reusable encounter packs; keep existing fourteen guide entries and enemy behaviors.",
+              "Use a bounded local threat budget for optional patrols and reinforcements, with quiet exploration intervals and caps on spawned enemies/projectiles.",
+              "Create role combinations (swarm plus Herald, ranged plus ambusher, mortar plus defender); update guide data and test seeded encounters at early/late sectors."
+            ]
+          },
+          {
+            "id": "phase-2",
+            "title": "Phase 2 — Hive ecology and elite encounters",
+            "items": [
+              "Extend hive sacs and nearby enemies with optional hive profiles: spawning nest, armored guardian, spore emitter and alarm node. Give each a clear priority and destroyable counter.",
+              "Add optional elite foes with one or two readable traits, not arbitrary stat multiplication. Reuse existing boss/foe collision, damage and loot flows.",
+              "Ensure required purge targets remain discoverable and killable; cap reinforcement chains and check interior/surface transitions."
+            ]
+          },
+          {
+            "id": "phase-3",
+            "title": "Phase 3 — Crown attack pattern foundation",
+            "items": [
+              "Refactor Crown attack scheduling into reusable telegraph → attack → recovery states with health/time phase conditions; retain existing bosses and their known attacks as defaults.",
+              "Add patterns such as sweeping beam, radial volleys, delayed mortar rings and summoned escorts with safe gaps, bounded projectile counts and predictable difficulty.",
+              "Use the existing audio helpers to add distinct low mechanical hums and deep firing cues synchronized with attacks, with volume controls and no clipping. Test pause, defeat, and attack cleanup."
+            ]
+          },
+          {
+            "id": "phase-4",
+            "title": "Phase 4 — New Crown encounters",
+            "items": [
+              "Add three distinct optional/new-sector Crown designs: a burrowing siege beast, a relay-linked shielded construct and a mobile swarm monarch. Give each 2–3 patterns, telegraphed transitions and a clear weakness.",
+              "Use the shared scheduler and existing boss spawn/extraction flow; include artwork consistent with the illustrated game, boss guide entries and readable hitboxes.",
+              "Test each encounter with default and specialized weapons, including low-ammo recovery and no unavoidable attack combinations."
+            ]
+          },
+          {
+            "id": "phase-5",
+            "title": "Phase 5 — Nightmare evolution and challenge contracts",
+            "items": [
+              "Extend endless drift with curated mutator sets (faster patrols, enhanced hives, altered boss pattern order) rather than health inflation alone; disclose modifiers before deployment.",
+              "Add optional Crown rematches with fixed equipment or selected loadouts and separate best records; do not alter normal sector unlocks or award repeatable campaign scrap exploits.",
+              "Cap spawn density and audio/polyphony, test late nightmare cycles and record completion/defeat cleanly across restart and reload."
+            ]
+          }
+        ]
       }
     ]
   },
@@ -1388,6 +1704,164 @@ const GAMES = [
       {
         "value": "4",
         "label": "Commander abilities"
+      }
+    ],
+    "ideas": [
+      {
+        "id": "tower-specializations",
+        "title": "Tower Arsenal & Tactical Synergies",
+        "description": "Recommended first. Deepen the existing 18-tower defense toolkit through specialization, targeting and complementary tower combinations.",
+        "phases": [
+          {
+            "id": "phase-1",
+            "title": "Phase 1 — Tower stat and targeting foundation",
+            "items": [
+              "Extend CFG.TOWERS and Engine.towerStats with optional role, damage type and targeting settings; keep all existing tower costs, levels and current default acquisition behavior.",
+              "Allow per-tower targeting priorities (first/nearest core, strongest, weakest, closest, support ship) only for offensive towers; retain eligibility for cloaked enemies and minimum range.",
+              "Show effective range, damage, rate, estimated DPS and selected priority in the existing inspection panel. Verify target changes, repair, sale and mobile selection."
+            ]
+          },
+          {
+            "id": "phase-2",
+            "title": "Phase 2 — Branching tower upgrades",
+            "items": [
+              "Add optional mutually exclusive specialization at a defined existing upgrade level, e.g. Minigun anti-swarm vs armor-piercing, Railgun penetration vs precision, Cryo slow vs area control.",
+              "Route specialization through the shared towerStats and fire logic; preview cost and actual effects, retain ordinary upgrades for all other towers, and account for investment in sell refunds.",
+              "Balance equal-credit tests for single-lane, multi-lane, bosses and swarms; verify no branch stacking and preserve mission research/perks."
+            ]
+          },
+          {
+            "id": "phase-3",
+            "title": "Phase 3 — Support networks and status interactions",
+            "items": [
+              "Extend existing buffFor, shield, repair and slowing mechanisms with capped support interactions: exposed armor, chilled-target bonus and relay-limited range support.",
+              "Use clear status timers and icons; prevent recursive aura amplification, refresh buffs at bounded intervals and retain existing Overdrive, Bulwark and Repair Bay roles.",
+              "Add a handful of tower pairings to the field manual with counters; test overlapping auras, damaged/disabled towers and loss of support."
+            ]
+          },
+          {
+            "id": "phase-4",
+            "title": "Phase 4 — New specialist defense pack",
+            "items": [
+              "Add four focused towers: interceptor battery for fast ships, armor-disruptor, pulse minefield and sensor relay for stealth. Reuse projectiles, mines, targeting and support systems instead of four separate engines.",
+              "Define distinct costs, upgrade behavior, range, visual language and drawbacks; unlock gradually in optional missions or sandbox access, not by changing original mission balance.",
+              "Test enemy cloak/ECM interaction, mine caps, projectile collision and CPU load with crowded boards."
+            ]
+          },
+          {
+            "id": "phase-5",
+            "title": "Phase 5 — Defense laboratory and balance pass",
+            "items": [
+              "Add a separate sandbox challenge/testing mode with controllable credits, enemy packs, lanes and tower access using existing Engine lifecycle; do not affect campaign unlocks.",
+              "Add post-wave damage, kills, slow/support contribution and economic return summaries; gather lightweight counters and reset cleanly between runs.",
+              "Verify the five original missions, endless scaling, upgrade/refund accounting and mobile layouts; tune new towers without making old towers obsolete."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fortress-logistics",
+        "title": "Fortress Economy & Base Engineering",
+        "description": "Build a deeper fortress-management layer around Credit Foundries, Salvage Extractors, research and existing repair systems; keep classic TD available.",
+        "phases": [
+          {
+            "id": "phase-1",
+            "title": "Phase 1 — Optional engineering ruleset",
+            "items": [
+              "Introduce a distinct Engineering mode/ruleset on existing maps; default classic mode must keep original tower placement, credit income and research unchanged.",
+              "Add a simple shared power ledger with generation, demand and reserve; give the core enough starter output and show prospective load before placement.",
+              "Use catalog fields rather than hardcoded per-tower exceptions. Handle sale, disable, repair, upgrade and restart without negative or duplicated power."
+            ]
+          },
+          {
+            "id": "phase-2",
+            "title": "Phase 2 — Power grids and infrastructure",
+            "items": [
+              "Add generators, local power relays and optional storage batteries using the existing grid and tower HP/placement system; recompute connections only on topology changes.",
+              "Show connected areas, disconnected structures and overload priorities; let players set critical consumers. Unpowered weapons stop or operate at a declared reduced rate; avoid irreversible failure spirals.",
+              "Validate occupied cells, lane restrictions, disconnected islands, battery depletion/recharge, disabled relays and mobile overlays."
+            ]
+          },
+          {
+            "id": "phase-3",
+            "title": "Phase 3 — Industry and logistics choices",
+            "items": [
+              "Extend Foundry/Extractor through optional resource-processing recipes and storage caps, using credits and salvage first rather than adding many currencies.",
+              "Add a recycler and supply depot with transparent input/output, per-wave or time-based production rules and upgrade costs; ensure no infinite buy/sell or conversion loop.",
+              "Show projected income, upkeep/power and inventory; test pause, speed, wave transitions and resource conservation."
+            ]
+          },
+          {
+            "id": "phase-4",
+            "title": "Phase 4 — Fortification and core modules",
+            "items": [
+              "Add selectable core modules (shield reserve, emergency repairs, logistics booster) and optional reinforced wall variants; preserve fixed invasion lanes and existing wall restrictions.",
+              "Use shared HP, enemy attack and repair systems. Damage to engineering structures should create recoverable tactical decisions, not force expensive permanent losses.",
+              "Add visual damage/power-state feedback and a limited emergency generator option; test boss attacks, loss of relays and repair/sell interactions."
+            ]
+          },
+          {
+            "id": "phase-5",
+            "title": "Phase 5 — Engineering operations",
+            "items": [
+              "Add four dedicated scenarios: blackout recovery, resource-poor outpost, generator defense and long siege. Each introduces engineering features gradually and has a viable low-complexity solution.",
+              "Offer optional engineering endless with escalating pressure, separated best-wave records and explicit rules. Keep five original missions and ordinary endless unchanged.",
+              "Run economy and power sanity checks at all game speeds and on mobile, verify old sb_save_v1 records remain readable, and document mode differences."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sector-invasions",
+        "title": "Sector Invasions & Capital-Ship Warfare",
+        "description": "Expand the five-mission campaign into varied maps, enemy fleet doctrines and memorable boss waves without replacing the existing fixed-lane TD.",
+        "phases": [
+          {
+            "id": "phase-1",
+            "title": "Phase 1 — Reusable map and lane catalogue",
+            "items": [
+              "Extend CFG.LEVELS/buildLevels with stable mission IDs, grid dimensions, portal/core positions, validated orthogonal paths, obstacles, background theme and starting budgets.",
+              "Add six new maps with distinct decisions: narrow asteroid belt, dual-core approach (one shared core initially), central hub, split lanes, outer ring and short high-pressure corridor.",
+              "Ensure every path reaches its declared core, placement cannot obstruct fixed lanes, and all boards remain legible and selectable on mobile. Preserve old numeric mission records via migration."
+            ]
+          },
+          {
+            "id": "phase-2",
+            "title": "Phase 2 — Fleet formations and wave previews",
+            "items": [
+              "Extend buildWave with reusable formation definitions and lane schedules for escort convoys, swarms, shielded spearheads and support-heavy fleets; retain existing default wave generation.",
+              "Upgrade the preview to show ship composition, lane direction, expected threat and anomalies before launch. Add explicit spawn budgets, wave completion checks and deterministic optional seeds.",
+              "Teach combinations gradually in new maps; test simultaneous lane spawns, carrier children, boss escorts and speed/pause behavior."
+            ]
+          },
+          {
+            "id": "phase-3",
+            "title": "Phase 3 — Capital-ship attack phases",
+            "items": [
+              "Extend existing boss entries and Engine update with shared telegraph/attack/recovery definitions: targeted salvos, temporary shield windows, drone launches and line bombardments.",
+              "Add two distinct capital ships with visible phase transitions, clear counters and bounded summon/projectile counts. Keep current Dreadnought and Leviathan behavior in original missions unless opted in.",
+              "Add deep synth charge/fire sounds to existing Sfx with independent mute/volume behavior and restrained effects. Test phase thresholds, tower damage and wave cleanup."
+            ]
+          },
+          {
+            "id": "phase-4",
+            "title": "Phase 4 — Mission objectives and sector progression",
+            "items": [
+              "Add a new sector campaign with optional objective templates: protect a relay, survive a timer, defend a fragile core or destroy a flagship before escape; keep normal core defense intact.",
+              "Use stable mission IDs and explicit win/loss evaluation, unlocking routes and difficulty rewards without overwriting original stars/records. Provide briefing and objective HUD.",
+              "Author 6–8 new missions using the earlier maps/fleets; give every objective a recoverable strategy with the standard tower roster."
+            ]
+          },
+          {
+            "id": "phase-5",
+            "title": "Phase 5 — Endless expeditions and challenge mode",
+            "items": [
+              "Add optional seeded endless variants with rotating lane schedules and bounded curated anomalies; reuse the existing perk draft and research systems rather than adding a second progression engine.",
+              "Add challenge presets with restricted tower categories, limited budgets or elite waves, plus separate records keyed by mission/ruleset/seed.",
+              "Benchmark late waves and ensure no runaway particle, projectile or summon growth; validate victory, defeat, perk drafts, saving and return to mission select."
+            ]
+          }
+        ]
       }
     ]
   },
