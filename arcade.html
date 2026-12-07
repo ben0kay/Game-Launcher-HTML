@@ -5383,166 +5383,245 @@ const GAMES = [
     "planned": true,
     "file": null,
     "theme": "healing-hands",
-    "description": "Planned humorous hospital management simulator — design rooms, hire staff, treat fictional ailments and build a regional hospital network.",
-    "summary": "Planned concept, not yet playable. Start with a modest clinic, design efficient hospitals, recruit specialists, research fictional treatment machines and expand across a region. Build a flagship campus and earn National Center of Excellence accreditation, then continue managing every hospital.",
+    "description": "Planned true isometric 3D hospital management — build and decorate customizable hospitals, purchase furniture and equipment, manage staff and expand across a region.",
+    "summary": "Planned concept, not yet playable. A genuine isometric 3D hospital management game with an orthographic camera, cutaway rooms, visible characters, a substantial extensible catalogue of unique purchasable props and medical machines, and data-driven construction and simulation. Restore and expand a hospital network to earn National Center of Excellence accreditation, then continue in free play.",
     "contents": [
       {
-        "title": "Proposed hospital simulation",
+        "title": "Proposed true 3D world",
         "items": [
-          "Build — Modular rooms, furniture, equipment, corridors and accessible layouts.",
-          "Manage — Visible patients and staff, diagnosis queues, fictional conditions, treatment, training, morale and maintenance.",
-          "Economy — Budgets, revenue, wages, demand, comfort and reputation."
+          "Actual 3D — Orthographic rotate/zoom camera, cutaway walls, stylized reusable models, visible patients and staff.",
+          "Construction — Shared occupancy, room requirements, furniture footprints, wall/tabletop placement, finishes and previews."
+        ]
+      },
+      {
+        "title": "Proposed catalogue and extensibility",
+        "items": [
+          "80+ starter designs — Plants, chairs, benches, desks, cabinets, signs, lights, utility fixtures and hospital equipment; cosmetic variants separate.",
+          "Reusable foundations — Asset and item registries, semantic tags, shared behaviors, interaction slots, model families and stable save IDs.",
+          "Decoration — Purchase, rotate, move, sell and personalize objects; add content without rewriting core systems."
         ]
       },
       {
         "title": "Proposed campaign",
         "items": [
-          "Regional world — Independently saved hospitals with varied demand and specialist challenges.",
-          "Flagship hospital — National Center of Excellence accreditation followed by endless play."
+          "Hospital network — Clinic, specialist campuses, staff, fictional illnesses, research, finances and regional expansion.",
+          "Finale — National Center of Excellence accreditation followed by endless play."
         ]
       },
       {
         "title": "Development plans",
         "items": [
-          "Campaign — 12 ordered phases.",
-          "Optional expansions — 24 independent content packs."
+          "Main game — 18 ordered phases including six foundation passes.",
+          "Optional expansions — 31 modular content packs, including seven dedicated object-library expansions."
         ]
       }
     ],
     "ideas": [
       {
-        "id": "healing-hands-campaign",
-        "title": "Main Game — From Local Clinic to National Excellence",
-        "description": "12 ordered phases from first playable version to complete campaign and endless postgame.",
-        "preamble": "Healing Hands: Hospital World is an original cheerful mobile-first standalone HTML hospital-management game inspired by the broad room-building and humorous management genre, not a copy of any existing game's assets, characters, illness names or code. Phase 1 creates the foundation; later phases preserve and extend it. Use fictional conditions and abstract gameplay-only treatment mechanics, not real medical advice. Keep reusable room/staff/patient/job data, bounded event-driven simulation, touch controls and versioned saves. No punitive offline collapse; pause or safely summarize inactive hospitals. Implement only the requested phase and verify the affected loop and export.",
+        "id": "healing-hands-isometric3d-campaign",
+        "title": "Main Game — Isometric 3D Foundations to National Excellence",
+        "description": "18 ordered phases: six reusable 3D, catalogue, construction and interaction foundations, followed by the complete regional hospital campaign.",
+        "preamble": "Healing Hands: Hospital World is an original, cheerful true isometric 3D hospital management game for mobile and desktop. Use actual 3D geometry, orthographic camera, visible characters and cutaway walls; do not substitute CSS isometric transforms, flat sprites, or a 2D top-down renderer. Phase 1 creates a standalone HTML game; later phases preserve and extend it. Bundle any chosen permissively licensed 3D engine, licenses and assets into offline exports. Separate rendering, simulation, occupancy, navigation, room/item/asset registries, behavior components, economy, unlocks and saves. Every purchasable object uses the same validated catalogue, with reusable model families, semantic types, cosmetic variants, footprints, placement rules and interaction slots. Adding an item should normally mean registering data and optionally a model, not rewriting the shop, placement or patient logic. Preserve stable IDs, versioned saves, scalable graphics, accessible touch controls and event-driven simulation. Fictional conditions and abstract treatment only. Implement only this phase, preserve existing content, verify the affected gameplay and standalone export, and update the embedded developer reference when schemas or extension hooks change.",
         "phases": [
           {
-            "id": "campaign-01",
-            "title": "Phase 1 — First hospital: reception to discharge",
+            "id": "foundation-1",
+            "title": "Phase 1 — 3D engine, camera and visual foundations",
             "items": [
-              "Create a standalone HTML/CSS/JS management game titled Healing Hands: Hospital World, inspired by the room-building, patient-flow and lighthearted management genre, with original characters, fictional ailments, artwork, room layouts and names. Use a cheerful isometric or top-down grid, portrait/landscape touch-first UI with tap-to-select/build, rotation, zoom buttons and large controls; no external runtime dependency.",
-              "Start with a small community clinic, $60,000, reception desk, GP consultation room and simple treatment room. Allow drawing rooms, door placement, furnishing required objects, hiring a receptionist, doctor and nurse, opening/closing rooms, queues and patient arrival. Patients follow reception → consultation → treatment → discharge using visible walking agents and accessible paths.",
+              "Create the standalone HTML/CSS/JS project and a small empty 3D hospital shell, not a complete hospital yet. Use real WebGL geometry and a lightweight 3D renderer with an orthographic camera at approximately 45° yaw and 35.264° elevation, 90° rotation increments, bounded zoom/pan, and reliable ray picking. Establish cutaway walls, floor grid, real depth and occlusion; never fake isometric 3D with CSS or sprites.",
+              "Set a coherent stylized low-poly art direction: rounded/beveled edges, readable silhouettes, warm colors, soft lighting, consistent scale (one tile = one world unit or documented equivalent), normalized pivots and material palette. Use reusable static architectural geometry and separate dynamic objects and characters.",
+              "Establish modules for registries, world, renderer, assets, placement, navigation, simulation, UI, save and validation. Bundle engine/runtime/assets with licenses into offline HTML, no CDN dependency for offline play. Use unique versioned save key and safe import/export.",
+              "Support touch selection, pan, pinch, rotation and explicit controls with gesture thresholds; no hover-only actions. Provide quality presets, pixel-ratio cap, pooled materials/geometries, cheap shadows and visibility budgets. Verify picking at all rotations, 360px portrait, landscape, desktop, resize, reload, context loss handling and offline export. Write an embedded developer architecture guide."
+            ]
+          },
+          {
+            "id": "foundation-2",
+            "title": "Phase 2 — Reusable 3D model families and asset library",
+            "items": [
+              "Build AssetRegistry keyed by stable asset IDs. Each original model factory returns a model root, documented pivot/bounds, named material channels and optional attachment sockets/animated parts. Reuse rounded boxes, cylinders, tubes, leaves, cushions, handles, screens, wheels and similar parts rather than bespoke mesh code in gameplay.",
+              "Provide reusable families for pot/plant, chair/bench, desk/table, cabinet/shelf, wall art/sign, bin/dispenser, bed, workstation, medical machine, sink, door, lamp and architectural pieces. Support parameterized proportions, shape, material and color variants; cache shared geometry/materials. Physical size and model bounds must agree with declared placement footprint, but navigation must not derive collision from rendered triangles.",
+              "Separate cosmetic variations from semantic item types: three pot shapes and multiple foliage/color combinations share plant behavior; chair variants share seating behavior, while benches can have additional interaction slots. Define material channels such as upholstery/frame/body/accent/foliage. Use one cached thumbnail generator, not a live 3D renderer per shop tile.",
+              "Add a developer asset gallery with search, variant preview, pivot/footprint overlays and missing-asset fallback. Demonstrate at least 15 models including 3 different plant shapes, 3 seating shapes and 2 machine bodies. Test hundreds of repeated props, rotation, scale, memory/disposal and offline export. Document how to register a model without touching shop code."
+            ]
+          },
+          {
+            "id": "foundation-3",
+            "title": "Phase 3 — Universal item catalogue and reusable behavior components",
+            "items": [
+              "Implement validated ItemRegistry with immutable stable itemId, displayName, category/subcategory, semanticType, tags, modelId, variantIds/default, purchase/resale price, unlockId, placementKind, occupied grid cells/footprint, height/clearance, room permissions, rotation rules, walkability mask, interaction slots, support sockets and component definitions. Validate unique IDs, prices, references, dimensions, rotations and slots. Document units and defaults.",
+              "Build behavior registry with composable components: DecorEffect, Seat, SurfaceSupport, Workstation, DiagnosticStation, TreatmentStation, Hygiene, Storage, Vending, PlantCare, Repairable, PowerConsumer and Light as needed. Standardize validate/reserve/use/release/job-provider/effect/save hooks. Do not create fake nonfunctional components: enable only implemented functions and lock future services. Render animation responds to semantic events. Avoid per-item-ID switches.",
+              "Placed instances hold instanceId, itemId, variant, site/floor/grid anchor, rotation, parent socket and mutable component state, not generated mesh data. Recover missing item IDs with safe placeholders and sell/replace; missing cosmetic variants fall back to default. Stable IDs and versioned migrations preserve old saves.",
+              "Build shop interface with categories, search, tags, price/unlock filters, cached 3D thumbnails, dimensions, compatibility, costs, effects and variant selector. Generic purchase/placement transaction validates before charging. Demonstrate adding a new flowerpot, bench and equipment model through registry entries alone, with no new shop/navigation/placement branches. Provide embedded schema examples and validation report."
+            ]
+          },
+          {
+            "id": "foundation-4",
+            "title": "Phase 4 — Modular hospital architecture and object placement",
+            "items": [
+              "Build an authoritative logical grid/occupancy service for rooms, edge-based walls, doors, windows, floors, outdoor plots and object footprints. Support rectangular rooms first, floorId in data for future floors, and room templates. RoomRegistry uses required/optional semantic tags and counts, not specific item IDs: any compatible desk can satisfy a desk requirement.",
+              "Implement floor, wall, tabletop and outdoor placement with rotated footprints, access slots, snap points, ghost preview, valid/invalid reasons, rotate, confirm, cancel, move, duplicate, sell, repeat placement and safe undo. Explicit confirmation on touch; camera gestures never buy objects. Validate funds, unlock, occupancy, room permissions, support, doors and reachable use slots before committing.",
+              "Support parent-child placement (plants, monitors or lamps on tables), wall-face attachments, and distinct access/maintenance clearance. Move parent with children or prompt; selling resolves children consistently. Update path topology only on committed geometry changes. Reserve active interaction slots and prevent invalid destructive edits or safely reroute occupants.",
+              "Add room validation, cutaway visibility, wall/floor finish picker, construction cost preview and generic opening/closing. Test rotated asymmetric furniture, wall attachments, tabletop movement, door access, purchase/refund once, blocked path, save/reload and adding new objects without changing construction logic."
+            ]
+          },
+          {
+            "id": "foundation-5",
+            "title": "Phase 5 — Extensive starter furniture, decor and equipment catalogue",
+            "items": [
+              "Target at least 80 distinct purchasable object designs across the following categories, not counting recolors; deliver in batches and report actual count. Give every design an original recognizable 3D silhouette, real dimensions, cost, unlock, tags, preview, model and placement rules. Most cosmetic items are available early; future medical machines may be locked until services exist.",
+              "At least 12 plants: terracotta succulent, ceramic cactus, tabletop fern, peace lily, hanging ivy, rubber plant, tall ficus, palm, monstera, topiary, rectangular planter, flowering planter. At least 12 seats: plastic chair, padded chair, armchair, wood bench, metal bench, two-seat unit, three-seat unit, modular sofa, corner sofa, stool, office chair, upholstered bench. Multiple coordinated material/color variants via shared model family, not duplicate behavior.",
+              "At least 12 furniture/storage items: reception counter, straight desk, L desk, side table, coffee table, exam desk, tall cabinet, low cabinet, shelf, bookcase, trolley and locker. At least 12 wall/lighting items: prints, noticeboard, clock, directional sign, original poster, wall shelf, wall lamp, pendant lamp, ceiling light, blind, mirror, wall panel. Separate finish registry with 8 wall and 8 floor finishes.",
+              "At least 12 comfort/utility items: water cooler, snack dispenser, drink machine, waste bin, recycling bin, radiator, fan, AC, sink, soap dispenser, sanitizer stand, magazine rack. At least 20 operational items: GP workstation, exam couch, diagnostic monitor, scale, exam lamp, basic treatment unit, pharmacy counter, medicine cabinet, hospital bed, bedside cabinet, privacy screen, call panel, wheelchair parking stand, nurse station, janitor cart, repair bench, break table, kitchenette, fictional scanner and specialty machine.",
+              "Implement generic comfort/attractiveness/cleanliness effects with capped diminishing returns and clear coverage; no decoration stacking exploit. Different functional models may have meaningful capacity, size, cost and maintenance tradeoffs. Verify purchase/placement/rotation/variant/save for representative designs of every category, filter accuracy, no duplicates and mobile performance."
+            ]
+          },
+          {
+            "id": "foundation-6",
+            "title": "Phase 6 — 3D characters, navigation and object interaction foundations",
+            "items": [
+              "Create reusable stylized low-poly character rigs/factories with body/head/hair/clothing/skin-tone variants and roles; use pooled simple idle, walk, sit, work, inspect and carry animations. Character selection and role/status remain readable at zoomed-out camera angles. Avoid unique animation code per person.",
+              "Build grid navigation derived from committed room/door/occupancy data. Cache graph/routes by topology revision; use event-driven replanning, bounded path requests, reasonable crowd spacing and visual interpolation independent of simulation tick. Add generic interaction-slot reservations with position, facing, role, capacity and duration; a chair supports sitting, desk supports working, bed supports lying/occupancy, machine supports service/maintenance.",
+              "Implement shared job/agent state machine with enter, move, reserve, use, release, cancel and recovery; do not hardcode individual item IDs. Add visual demonstrations for sitting on different chairs, working at alternative desks, tending plants and accessing machines. Test blocked slots, queues, demolition, cancellation, rotated furniture, multiple agents competing, save/reload and performance with hundreds of simple agents. Keep full diagnosis gameplay for next phase."
+            ]
+          },
+          {
+            "id": "campaign-01",
+            "title": "Phase 7 — First functional clinic: reception to discharge",
+            "items": [
+              "Extend the completed true isometric 3D renderer, object registry, placement and agent interaction foundations into the first playable clinic. Use the same shop and actual 3D furniture; do not replace any foundation or create a parallel UI. Start with a modest shell and budget.",
+              "Provide reception, GP consultation and simple treatment rooms using semantic RoomRegistry requirements and alternative compatible furniture. Hire a receptionist, doctor and nurse. Use visible agents and reserved interaction slots for reception → consultation → treatment → discharge. Let players furnish and decorate the clinic from the starter catalogue.",
               "Create shared data catalogues for room types, equipment, staff roles, fictional illness types and treatments. Use explicit patient state, diagnosis confidence, care outcome, satisfaction, cost and revenue; avoid presenting fictional mechanics as medical advice. Build a bounded simulation clock with pause/1x/2x/4x, path graph caching and versioned local save/export/import under unique key.",
-              "Tutorial: build and furnish rooms, hire staff and successfully treat 10 patients with no irreversible bankruptcy. Verify room validity, doors, queues, staff assignment, payment exactly once, pause and 360px touch UI. No full campaign systems yet."
+              "Tutorial: build and furnish rooms, hire staff and successfully treat 10 patients with no irreversible bankruptcy. Verify room validity, doors, queues, staff assignment, payment exactly once, pause and 360px touch UI. No full campaign systems yet.",
+              "All new rooms, equipment, furniture, characters, decorations and unlocks must use the established validated registries and genuine 3D asset pipeline; add content as definitions and reusable components. Include appropriate interaction slots, model variants, costs, prerequisites and migration/validation checks. Test with camera rotation, touch placement and realistic agent access."
             ]
           },
           {
             "id": "campaign-02",
-            "title": "Phase 2 — Rooms, furniture and patient flow",
+            "title": "Phase 8 — Rooms, furniture and patient flow",
             "items": [
-              "Expand modular room designer to support rectangular rooms, minimum dimensions, required equipment, door/access validation, furniture placement and rotation, copy/move/close and saved templates. Add diagnostic office, pharmacy, ward, toilets and staff room; distinguish room capacity from corridor capacity.",
+              "Extend the existing RoomRegistry and placement system with diagnostic office, pharmacy, ward, toilets and staff room. Reuse existing furniture, variants, support sockets, room templates and required semantic tags. Add new definitions or components only where necessary; no parallel builder.",
               "Implement patient route stages, queue selection, wait-time display, seating and reroute when rooms close. Prevent inaccessible destinations and handle deleted rooms/staff without losing patients. Cache walkable graph per layout revision, not per frame.",
               "Add service dashboards for demand, queues, throughput and reasons for delay; allow priorities and queue reassignment with understandable tradeoffs. Provide gentle feedback for poor layouts and a recovery option if essential room removed.",
-              "Test crowded hallways, multiple doors, invalid layout, patient cancellation and room moves during operation."
+              "Test crowded hallways, multiple doors, invalid layout, patient cancellation and room moves during operation.",
+              "All new rooms, equipment, furniture, characters, decorations and unlocks must use the established validated registries and genuine 3D asset pipeline; add content as definitions and reusable components. Include appropriate interaction slots, model variants, costs, prerequisites and migration/validation checks. Test with camera rotation, touch placement and realistic agent access."
             ]
           },
           {
             "id": "campaign-03",
-            "title": "Phase 3 — Staff careers and hospital culture",
+            "title": "Phase 9 — Staff careers and hospital culture",
             "items": [
               "Add staff catalogue with job role, qualifications, traits, energy, morale, salary, experience and training slots; use fictional specialties such as diagnostic aptitude, bedside charm and gadget expertise. Recruit from a rotating pool with clear stats and costs.",
               "Implement shifts or simplified coverage, rest breaks, staff room, salary review, training courses and manual assignment restrictions. Agents select valid jobs based on qualification, availability and priority; no infinite per-tick searching.",
               "Add janitors for cleaning and equipment maintenance, staff policies, salary budget and optional specialization. Provide clear alerts before understaffing and allow recovery via temporary locum hires.",
-              "Test breaks, training, resignations, hiring duplicates, shift coverage, wages and patient flow when assigned staff unavailable."
+              "Test breaks, training, resignations, hiring duplicates, shift coverage, wages and patient flow when assigned staff unavailable.",
+              "All new rooms, equipment, furniture, characters, decorations and unlocks must use the established validated registries and genuine 3D asset pipeline; add content as definitions and reusable components. Include appropriate interaction slots, model variants, costs, prerequisites and migration/validation checks. Test with camera rotation, touch placement and realistic agent access."
             ]
           },
           {
             "id": "campaign-04",
-            "title": "Phase 4 — Diagnosis and quirky fictional conditions",
+            "title": "Phase 10 — Diagnosis and quirky fictional conditions",
             "items": [
               "Introduce 12–16 original fictional conditions (e.g. Echo Ears, Bubble Bones, Chronic Confetti, Midnight Yawns) with severity, prevalence, diagnostic pathway, equipment, specialist role and treatment difficulty. Maintain a clearly comedic fictional setting; never model real diagnostic or medication protocols.",
               "Implement diagnosis confidence as an abstract gameplay score that increases via consultation, diagnostics and staff skill. Set routing policy thresholds and allow informed early treatment choices; add second opinions and referral/transfer if capacity lacking.",
               "Add distinct visual symptoms and room treatment animations, patient records with history and outcomes, illness encyclopedia and discovery milestones. Outcomes depend on capacity, skill and machine condition; avoid graphic harm or permanent failure from inactivity.",
-              "Balance new rooms so not every condition requires all steps; test multi-stage paths, missing specialists, repeated referrals, treatment outcome persistence and fair demand distribution."
+              "Balance new rooms so not every condition requires all steps; test multi-stage paths, missing specialists, repeated referrals, treatment outcome persistence and fair demand distribution.",
+              "All new rooms, equipment, furniture, characters, decorations and unlocks must use the established validated registries and genuine 3D asset pipeline; add content as definitions and reusable components. Include appropriate interaction slots, model variants, costs, prerequisites and migration/validation checks. Test with camera rotation, touch placement and realistic agent access."
             ]
           },
           {
             "id": "campaign-05",
-            "title": "Phase 5 — Finances, reputation and comfort",
+            "title": "Phase 11 — Finances, reputation and comfort",
             "items": [
               "Add transparent hospital finances: consultation/treatment income, salary, equipment costs, utilities, repairs, loans and monthly summary. Provide adjustable fictional price policy with satisfaction and demand effects; avoid real healthcare billing claims.",
               "Model reputation, patient happiness, comfort, cleanliness, temperature and wait time as understandable local ratings with modest effects. Add vending, plants, seating, toilets and decoration with coverage overlays; no decorative stat stacking exploits.",
               "Introduce 1–3 star hospital goals with independent criteria such as treated patients, waiting times, financial stability and staff morale. Unlock new equipment and regional permits through attainable milestones; no requirement to perfect every metric.",
-              "Test low-cash recovery, loan limits, no duplicate revenue, price extremes, queue stress and the ability to run a small profitable clinic."
+              "Test low-cash recovery, loan limits, no duplicate revenue, price extremes, queue stress and the ability to run a small profitable clinic.",
+              "All new rooms, equipment, furniture, characters, decorations and unlocks must use the established validated registries and genuine 3D asset pipeline; add content as definitions and reusable components. Include appropriate interaction slots, model variants, costs, prerequisites and migration/validation checks. Test with camera rotation, touch placement and realistic agent access."
             ]
           },
           {
             "id": "campaign-06",
-            "title": "Phase 6 — Regional hospital world map",
+            "title": "Phase 12 — Regional hospital world map",
             "items": [
               "Build a region map with independent hospital sites, starting clinic and 5 progressively unlocked locations: rural general hospital, city diagnostics center, coastal wellness hospital, mountain emergency campus and university teaching hospital. Each location has authored layout, demand mix, constraints and optional star goals.",
               "Store independent layouts, staff, patient queues, finances and local progress under stable site IDs, plus a shared health network record and research unlocks. Switching sites safely pauses or boundedly summarizes inactive ones; never let unattended sites collapse. Provide explicit site resume and reports.",
               "Create milestone path from first clinic to second site and 3-star optional replay; do not force resetting an earlier hospital. Show unlock conditions and recommended next objectives.",
-              "Test world navigation, cross-site save isolation, unlock idempotence, inactive time and site-specific cash and staff."
+              "Test world navigation, cross-site save isolation, unlock idempotence, inactive time and site-specific cash and staff.",
+              "All new rooms, equipment, furniture, characters, decorations and unlocks must use the established validated registries and genuine 3D asset pipeline; add content as definitions and reusable components. Include appropriate interaction slots, model variants, costs, prerequisites and migration/validation checks. Test with camera rotation, touch placement and realistic agent access."
             ]
           },
           {
             "id": "campaign-07",
-            "title": "Phase 7 — Specialist departments and treatment machines",
+            "title": "Phase 13 — Specialist departments and treatment machines",
             "items": [
               "Add modular specialty rooms for fictional conditions: sound therapy lab, light chamber, rehabilitation studio, dream analysis suite and mechanical treatment workshop. Each uses original equipment visuals, placement requirements, staffing qualification, throughput and care outcomes.",
               "Introduce equipment wear, scheduled maintenance, upgrade slots and safe shutdown/recovery when machines unavailable. Janitors use existing job system and cannot repair an occupied machine without resolving the patient safely.",
               "Add multi-bed ward capacity, observation stays and discharge planning as abstract simulation; support scheduling and admission constraints. Avoid real medical instructions and keep interactions lighthearted.",
-              "Balance staff, room and equipment costs with patient demand; test breakdowns, reservations, waiting lists, transfer and maintenance priorities."
+              "Balance staff, room and equipment costs with patient demand; test breakdowns, reservations, waiting lists, transfer and maintenance priorities.",
+              "All new rooms, equipment, furniture, characters, decorations and unlocks must use the established validated registries and genuine 3D asset pipeline; add content as definitions and reusable components. Include appropriate interaction slots, model variants, costs, prerequisites and migration/validation checks. Test with camera rotation, touch placement and realistic agent access."
             ]
           },
           {
             "id": "campaign-08",
-            "title": "Phase 8 — Research, education and teaching hospitals",
+            "title": "Phase 14 — Research, education and teaching hospitals",
             "items": [
               "Unlock research lab and classroom with project queue, researchers, training curriculum and shared network unlocks. Projects require time, funding and staffing, with transparent milestones; no endless passive research points as mandatory currency.",
               "Introduce teaching hospital site with junior staff and mentors, teaching slots, advanced fictional diagnoses and staff certification. Graduates gain qualifications through existing staff schema; player can hire or transfer them transparently.",
               "Add hospital library, research journal and machine prototype upgrades with clear sidegrades and reliability/cost tradeoffs. Give alternative unlock via milestone if research becomes blocked.",
-              "Test research completion once, project cancellation, training interruption, site transfers and shared unlock migration."
+              "Test research completion once, project cancellation, training interruption, site transfers and shared unlock migration.",
+              "All new rooms, equipment, furniture, characters, decorations and unlocks must use the established validated registries and genuine 3D asset pipeline; add content as definitions and reusable components. Include appropriate interaction slots, model variants, costs, prerequisites and migration/validation checks. Test with camera rotation, touch placement and realistic agent access."
             ]
           },
           {
             "id": "campaign-09",
-            "title": "Phase 9 — Emergency surges and regional services",
+            "title": "Phase 15 — Emergency surges and regional services",
             "items": [
               "Add forecastable emergency events as optional timed patient waves: festival mishaps, fictional seasonal outbreaks, transport disruptions and equipment recalls. Show expected demand, prep checklist and ability to decline nonmandatory events; no graphic medical content.",
               "Add abstract triage categories and ambulance arrival bay, fast-track queues and referral agreements. These are fictional management mechanics, not real medical guidance. Allow temporary staffing, overflow rooms and transfer to a compatible site with explicit travel delay.",
               "Introduce incident summaries and positive rewards for capacity planning rather than harsh penalties; mandatory story events remain retryable. Pausing or closing the app does not silently resolve emergencies or cause deaths.",
-              "Stress-test arrival bursts, priority starvation, full queues, safe referrals, event reload and recovery."
+              "Stress-test arrival bursts, priority starvation, full queues, safe referrals, event reload and recovery.",
+              "All new rooms, equipment, furniture, characters, decorations and unlocks must use the established validated registries and genuine 3D asset pipeline; add content as definitions and reusable components. Include appropriate interaction slots, model variants, costs, prerequisites and migration/validation checks. Test with camera rotation, touch placement and realistic agent access."
             ]
           },
           {
             "id": "campaign-10",
-            "title": "Phase 10 — Hospital network and operational strategy",
+            "title": "Phase 16 — Hospital network and operational strategy",
             "items": [
               "Add company-level dashboard for all hospitals: patient volumes, service quality, staffing, finances, research and star ratings. Support budget grants, staff transfer, specialization agreements and central procurement through explicit ledger transactions.",
               "Model regional patient demand and referrals using bounded summary data, not persistent simulation of every inactive patient. Each site retains its identity and cash; do not duplicate transferred patients/staff/items or require all hospitals open at once.",
               "Allow network policies such as training focus, maintenance budget and access targets with visible effects. Add long-term objectives across multiple sites and optional site templates while preserving local layouts.",
-              "Test transfers, paused sites, referral loops, procurement costs, save consistency and performance at several large campuses."
+              "Test transfers, paused sites, referral loops, procurement costs, save consistency and performance at several large campuses.",
+              "All new rooms, equipment, furniture, characters, decorations and unlocks must use the established validated registries and genuine 3D asset pipeline; add content as definitions and reusable components. Include appropriate interaction slots, model variants, costs, prerequisites and migration/validation checks. Test with camera rotation, touch placement and realistic agent access."
             ]
           },
           {
             "id": "campaign-11",
-            "title": "Phase 11 — The National Center of Excellence",
+            "title": "Phase 17 — The National Center of Excellence",
             "items": [
               "Unlock a final flagship hospital site after attainable regional achievements: several functioning hospitals, staff training, treatment variety, stable finances and research. Provide a flexible readiness checklist instead of requiring every optional star.",
               "Create a multi-wing flagship campus challenge with a broad fictional condition mix, teaching and research facilities, emergency capacity and regional referral demand. Stage opening by wing and allow multiple valid layouts, specialization choices and budgets.",
               "Conclude with a fictional National Center of Excellence accreditation after sustained care quality, queue performance, staff wellbeing and financial health. Include a celebratory presentation, network history and original trophy/decor unlock; failure is retryable and never deletes progress.",
-              "Verify complete start-to-finale campaign, accreditation exactly once, no impossible requirements, post-award free play and ability to revisit all sites."
+              "Verify complete start-to-finale campaign, accreditation exactly once, no impossible requirements, post-award free play and ability to revisit all sites.",
+              "All new rooms, equipment, furniture, characters, decorations and unlocks must use the established validated registries and genuine 3D asset pipeline; add content as definitions and reusable components. Include appropriate interaction slots, model variants, costs, prerequisites and migration/validation checks. Test with camera rotation, touch placement and realistic agent access."
             ]
           },
           {
             "id": "campaign-12",
-            "title": "Phase 12 — Endless hospital management and full release",
+            "title": "Phase 18 — Endless hospital management and full release",
             "items": [
               "After accreditation unlock endless free play across all sites, optional 3-star mastery goals, custom hospital scenarios and seeded patient demand profiles. Preserve facilities, staff, research and history; no mandatory prestige or competitive ranking.",
               "Polish build controls, room templates, staff filters, heatmaps, alerts, accessibility, animations, sound toggles and mobile performance. Include clear fictional condition disclaimer and accessible in-game tutorial/glossary.",
               "Audit room economics, treatment confidence, queue flow, staff coverage, reputation, loan recovery and scenario progression. Benchmark hundreds of lightweight agents with event-driven jobs and cached pathfinding; aggregate inactive facilities safely.",
-              "Test fresh campaign to finale, save migration, room edits with occupants, transfer transactions, pause/resume, offline export, touch at 360px and reload of emergencies. Fix blockers before optional expansions."
+              "Test fresh campaign to finale, save migration, room edits with occupants, transfer transactions, pause/resume, offline export, touch at 360px and reload of emergencies. Fix blockers before optional expansions.",
+              "All new rooms, equipment, furniture, characters, decorations and unlocks must use the established validated registries and genuine 3D asset pipeline; add content as definitions and reusable components. Include appropriate interaction slots, model variants, costs, prerequisites and migration/validation checks. Test with camera rotation, touch placement and realistic agent access."
             ]
           }
         ]
       },
       {
-        "id": "healing-hands-expansions",
-        "title": "Optional Content & Expansion Updates",
-        "description": "24 modular optional updates; implement only after their relevant campaign foundations.",
-        "preamble": "Healing Hands: Hospital World is an original cheerful mobile-first standalone HTML hospital-management game inspired by the broad room-building and humorous management genre, not a copy of any existing game's assets, characters, illness names or code. Phase 1 creates the foundation; later phases preserve and extend it. Use fictional conditions and abstract gameplay-only treatment mechanics, not real medical advice. Keep reusable room/staff/patient/job data, bounded event-driven simulation, touch controls and versioned saves. No punitive offline collapse; pause or safely summarize inactive hospitals. Implement only the requested phase and verify the affected loop and export. This is an optional expansion, not a mandatory campaign gate. Reuse the relevant implemented foundations and preserve all existing progression.",
+        "id": "healing-hands-isometric3d-expansions",
+        "title": "Optional 3D Content & Expansion Updates",
+        "description": "31 modular expansions, including seven dedicated 3D object/content-library packs.",
+        "preamble": "Healing Hands: Hospital World is an original, cheerful true isometric 3D hospital management game for mobile and desktop. Use actual 3D geometry, orthographic camera, visible characters and cutaway walls; do not substitute CSS isometric transforms, flat sprites, or a 2D top-down renderer. Phase 1 creates a standalone HTML game; later phases preserve and extend it. Bundle any chosen permissively licensed 3D engine, licenses and assets into offline exports. Separate rendering, simulation, occupancy, navigation, room/item/asset registries, behavior components, economy, unlocks and saves. Every purchasable object uses the same validated catalogue, with reusable model families, semantic types, cosmetic variants, footprints, placement rules and interaction slots. Adding an item should normally mean registering data and optionally a model, not rewriting the shop, placement or patient logic. Preserve stable IDs, versioned saves, scalable graphics, accessible touch controls and event-driven simulation. Fictional conditions and abstract treatment only. Implement only this phase, preserve existing content, verify the affected gameplay and standalone export, and update the embedded developer reference when schemas or extension hooks change. This is optional. Implement only after its relevant core foundation exists; do not add mandatory campaign gates.",
         "phases": [
           {
             "id": "expansion-01",
@@ -5550,7 +5629,8 @@ const GAMES = [
             "items": [
               "Add a colorful fictional children's clinic site with playful decor, family waiting areas and original gentle conditions; use the same room/queue/qualification schema, avoid real treatment advice and balance capacity.",
               "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
-              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works.",
+              "Use genuine 3D reusable asset families, the shared item/room registry, placement rules, model variants and behavior components. Add no duplicate shop, construction, navigation or agent system; validate new definitions and test mobile performance."
             ]
           },
           {
@@ -5559,7 +5639,8 @@ const GAMES = [
             "items": [
               "Add fictional comedic tooth-themed conditions, original chair machines, specialist training and a compact room catalogue. Reuse diagnosis and treatment flow, not a separate game.",
               "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
-              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works.",
+              "Use genuine 3D reusable asset families, the shared item/room registry, placement rules, model variants and behavior components. Add no duplicate shop, construction, navigation or agent system; validate new definitions and test mobile performance."
             ]
           },
           {
@@ -5568,7 +5649,8 @@ const GAMES = [
             "items": [
               "Add visual/sound-themed imaginary conditions and distinct diagnostic machines, patient animations and research unlocks; test routing when equipment missing.",
               "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
-              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works.",
+              "Use genuine 3D reusable asset families, the shared item/room registry, placement rules, model variants and behavior components. Add no duplicate shop, construction, navigation or agent system; validate new definitions and test mobile performance."
             ]
           },
           {
@@ -5577,7 +5659,8 @@ const GAMES = [
             "items": [
               "Add physical therapy-style fictional recovery rooms, multi-session abstract care, landscaped rest areas and appointment scheduling. Keep gameplay nonmedical and avoid real exercise prescriptions.",
               "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
-              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works.",
+              "Use genuine 3D reusable asset families, the shared item/room registry, placement rules, model variants and behavior components. Add no duplicate shop, construction, navigation or agent system; validate new definitions and test mobile performance."
             ]
           },
           {
@@ -5586,7 +5669,8 @@ const GAMES = [
             "items": [
               "Add modular multi-bed accommodation, visitor lounge, housekeeping, meal service and discharge scheduling; track bed reservations and no duplicate room charges.",
               "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
-              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works.",
+              "Use genuine 3D reusable asset families, the shared item/room registry, placement rules, model variants and behavior components. Add no duplicate shop, construction, navigation or agent system; validate new definitions and test mobile performance."
             ]
           },
           {
@@ -5595,7 +5679,8 @@ const GAMES = [
             "items": [
               "Add kitchen, canteen counter and food supply chain with staff jobs, stock and queues; provide optional morale/comfort benefits without distracting from hospital care.",
               "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
-              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works.",
+              "Use genuine 3D reusable asset families, the shared item/room registry, placement rules, model variants and behavior components. Add no duplicate shop, construction, navigation or agent system; validate new definitions and test mobile performance."
             ]
           },
           {
@@ -5604,7 +5689,8 @@ const GAMES = [
             "items": [
               "Add coordinated room styles, color palettes, furniture variants, art and plants; use reusable object definitions and capped comfort benefits. Support templates, rotation and move/undo.",
               "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
-              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works.",
+              "Use genuine 3D reusable asset families, the shared item/room registry, placement rules, model variants and behavior components. Add no duplicate shop, construction, navigation or agent system; validate new definitions and test mobile performance."
             ]
           },
           {
@@ -5613,7 +5699,8 @@ const GAMES = [
             "items": [
               "Add floors, elevators, stair access and floor-aware path graph with capacity queues. Use clear floor switch and overlays; validate vertical routes before opening rooms.",
               "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
-              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works.",
+              "Use genuine 3D reusable asset families, the shared item/room registry, placement rules, model variants and behavior components. Add no duplicate shop, construction, navigation or agent system; validate new definitions and test mobile performance."
             ]
           },
           {
@@ -5622,7 +5709,8 @@ const GAMES = [
             "items": [
               "Add fictional regional transport fleet with garage, availability, travel time and vehicle capacity; reuse referrals and incident framework, avoid real emergency instructions.",
               "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
-              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works.",
+              "Use genuine 3D reusable asset families, the shared item/room registry, placement rules, model variants and behavior components. Add no duplicate shop, construction, navigation or agent system; validate new definitions and test mobile performance."
             ]
           },
           {
@@ -5631,7 +5719,8 @@ const GAMES = [
             "items": [
               "Add original festivals, weather surges and seasonal fictional conditions with forecastable demand, retryable goals and cosmetics. Pause unattended incidents.",
               "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
-              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works.",
+              "Use genuine 3D reusable asset families, the shared item/room registry, placement rules, model variants and behavior components. Add no duplicate shop, construction, navigation or agent system; validate new definitions and test mobile performance."
             ]
           },
           {
@@ -5640,7 +5729,8 @@ const GAMES = [
             "items": [
               "Add project dependencies, specialist labs, experimental fictional machines and collaborations across sites; use existing research queue and no medical protocol claims.",
               "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
-              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works.",
+              "Use genuine 3D reusable asset families, the shared item/room registry, placement rules, model variants and behavior components. Add no duplicate shop, construction, navigation or agent system; validate new definitions and test mobile performance."
             ]
           },
           {
@@ -5649,7 +5739,8 @@ const GAMES = [
             "items": [
               "Add original staff traits, friendships, mentor relationships, career goals and optional dialogue events with mild gameplay effects; avoid micromanagement and preserve assignment rules.",
               "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
-              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works.",
+              "Use genuine 3D reusable asset families, the shared item/room registry, placement rules, model variants and behavior components. Add no duplicate shop, construction, navigation or agent system; validate new definitions and test mobile performance."
             ]
           },
           {
@@ -5658,7 +5749,8 @@ const GAMES = [
             "items": [
               "Add spare parts stock, equipment inspections, repair bays and planned service windows; reuse janitor jobs and safe machine closure. Balance wear and costs.",
               "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
-              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works.",
+              "Use genuine 3D reusable asset families, the shared item/room registry, placement rules, model variants and behavior components. Add no duplicate shop, construction, navigation or agent system; validate new definitions and test mobile performance."
             ]
           },
           {
@@ -5667,7 +5759,8 @@ const GAMES = [
             "items": [
               "Add consumable supply categories, vendor contracts, storage and delivery lead times; keep starter supply automatically available and provide shortage recovery. No real medication management.",
               "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
-              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works.",
+              "Use genuine 3D reusable asset families, the shared item/room registry, placement rules, model variants and behavior components. Add no duplicate shop, construction, navigation or agent system; validate new definitions and test mobile performance."
             ]
           },
           {
@@ -5676,7 +5769,8 @@ const GAMES = [
             "items": [
               "Add optional bookings with arrival windows, cancellation, reminders inside game and walk-in balancing; abstract consultations and preserve patient records and queue logic.",
               "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
-              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works.",
+              "Use genuine 3D reusable asset families, the shared item/room registry, placement rules, model variants and behavior components. Add no duplicate shop, construction, navigation or agent system; validate new definitions and test mobile performance."
             ]
           },
           {
@@ -5685,7 +5779,8 @@ const GAMES = [
             "items": [
               "Add public health-themed fictional outreach events, community requests and patient feedback reports; reward access/comfort improvements without real medical advice.",
               "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
-              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works.",
+              "Use genuine 3D reusable asset families, the shared item/room registry, placement rules, model variants and behavior components. Add no duplicate shop, construction, navigation or agent system; validate new definitions and test mobile performance."
             ]
           },
           {
@@ -5694,7 +5789,8 @@ const GAMES = [
             "items": [
               "Add blueprint planning, room copy/paste, measurement, cost preview and saved layouts with validation before committing construction. Keep accessible touch gestures.",
               "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
-              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works.",
+              "Use genuine 3D reusable asset families, the shared item/room registry, placement rules, model variants and behavior components. Add no duplicate shop, construction, navigation or agent system; validate new definitions and test mobile performance."
             ]
           },
           {
@@ -5703,7 +5799,8 @@ const GAMES = [
             "items": [
               "Add per-room utilization, queue distribution, patient pathways, staffing gaps, income/cost trends and layout heatmaps; use bounded event aggregation rather than unbounded logs.",
               "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
-              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works.",
+              "Use genuine 3D reusable asset families, the shared item/room registry, placement rules, model variants and behavior components. Add no duplicate shop, construction, navigation or agent system; validate new definitions and test mobile performance."
             ]
           },
           {
@@ -5712,7 +5809,8 @@ const GAMES = [
             "items": [
               "Add optional distinct management challenges for premium comfort, low-budget rural service and high-throughput urban demand with clear constraints, separate scenario scores and no main-save penalties.",
               "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
-              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works.",
+              "Use genuine 3D reusable asset families, the shared item/room registry, placement rules, model variants and behavior components. Add no duplicate shop, construction, navigation or agent system; validate new definitions and test mobile performance."
             ]
           },
           {
@@ -5721,7 +5819,8 @@ const GAMES = [
             "items": [
               "Add a second region with island clinic, desert campus and snowbound hospital, using reusable site schema and new demand/utility constraints; preserve company progression.",
               "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
-              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works.",
+              "Use genuine 3D reusable asset families, the shared item/room registry, placement rules, model variants and behavior components. Add no duplicate shop, construction, navigation or agent system; validate new definitions and test mobile performance."
             ]
           },
           {
@@ -5730,7 +5829,8 @@ const GAMES = [
             "items": [
               "Add 20 data-driven comedic conditions and matching visual symptoms, room compatibility and unlock rules in batches; reuse existing diagnosis framework, audit demand and cure outcomes.",
               "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
-              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works.",
+              "Use genuine 3D reusable asset families, the shared item/room registry, placement rules, model variants and behavior components. Add no duplicate shop, construction, navigation or agent system; validate new definitions and test mobile performance."
             ]
           },
           {
@@ -5739,7 +5839,8 @@ const GAMES = [
             "items": [
               "Add optional annual awards, trophy display, staff achievement journal and patient-care milestones. Persist unique awards and make repeatable events cosmetic, not mandatory power.",
               "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
-              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works.",
+              "Use genuine 3D reusable asset families, the shared item/room registry, placement rules, model variants and behavior components. Add no duplicate shop, construction, navigation or agent system; validate new definitions and test mobile performance."
             ]
           },
           {
@@ -5748,7 +5849,8 @@ const GAMES = [
             "items": [
               "Add room-open rules by queue, auto-recruit thresholds, maintenance priorities and stock alerts with cost caps, manual overrides and clear explanations; prevent policy conflicts.",
               "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
-              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works.",
+              "Use genuine 3D reusable asset families, the shared item/room registry, placement rules, model variants and behavior components. Add no duplicate shop, construction, navigation or agent system; validate new definitions and test mobile performance."
             ]
           },
           {
@@ -5757,7 +5859,71 @@ const GAMES = [
             "items": [
               "Add user-authored local scenarios using safe bounded map/starting budget/demand/goal settings, validation and export/import; separate sandbox saves and scores from campaign.",
               "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
-              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works.",
+              "Use genuine 3D reusable asset families, the shared item/room registry, placement rules, model variants and behavior components. Add no duplicate shop, construction, navigation or agent system; validate new definitions and test mobile performance."
+            ]
+          },
+          {
+            "id": "catalogue-pack-1",
+            "title": "Phase 25 — Botanical decor collection",
+            "items": [
+              "Add 25 genuinely distinct plant/planter products across small tabletop succulents, hanging plants, large tropical plants, flower arrangements, troughs and outdoor planters. Compose pot and foliage model families; add color/material variants, support/height/footprint and optional watering job. No per-plant scripts.",
+              "Add unique stable IDs, categories, price/unlock rules, model/variant references, semantic tags, dimensions, placement permissions, support and interaction slots where relevant. Reuse shared thumbnails and catalogue filters; no hardcoded item-specific shop or placement branches.",
+              "Test representative purchases, rotations, moves, sell/refund, variants, access, save/reload and offline export. Record actual new distinct designs and verify prior content still works."
+            ]
+          },
+          {
+            "id": "catalogue-pack-2",
+            "title": "Phase 26 — Designer seating, waiting rooms and lounges",
+            "items": [
+              "Add at least 20 original chair, bench, sofa, stool and modular lounge products, with different silhouettes, capacities and material variants. Use semantic Seat components and rotated interaction slots; test multi-seat reservations, visual comfort and accessibility clearance.",
+              "Add unique stable IDs, categories, price/unlock rules, model/variant references, semantic tags, dimensions, placement permissions, support and interaction slots where relevant. Reuse shared thumbnails and catalogue filters; no hardcoded item-specific shop or placement branches.",
+              "Test representative purchases, rotations, moves, sell/refund, variants, access, save/reload and offline export. Record actual new distinct designs and verify prior content still works."
+            ]
+          },
+          {
+            "id": "catalogue-pack-3",
+            "title": "Phase 27 — Furniture, storage and reception collections",
+            "items": [
+              "Add 25 desks, counters, cabinets, shelves, lockers, tables, carts and supported tabletop props. Use modular geometry, compatible workstation/storage/support components and nested attachments. Provide matching style sets without restricting mixed designs.",
+              "Add unique stable IDs, categories, price/unlock rules, model/variant references, semantic tags, dimensions, placement permissions, support and interaction slots where relevant. Reuse shared thumbnails and catalogue filters; no hardcoded item-specific shop or placement branches.",
+              "Test representative purchases, rotations, moves, sell/refund, variants, access, save/reload and offline export. Record actual new distinct designs and verify prior content still works."
+            ]
+          },
+          {
+            "id": "catalogue-pack-4",
+            "title": "Phase 28 — Wall art, signs, lighting and building finishes",
+            "items": [
+              "Add 30 original wall/ceiling objects and 20 additional finishes: framed art, signage, clocks, lamps, panels, blinds, floor/wall patterns. Use existing attachment/finish registries, material palettes and optional light components; avoid spawning real expensive point lights for every fixture.",
+              "Add unique stable IDs, categories, price/unlock rules, model/variant references, semantic tags, dimensions, placement permissions, support and interaction slots where relevant. Reuse shared thumbnails and catalogue filters; no hardcoded item-specific shop or placement branches.",
+              "Test representative purchases, rotations, moves, sell/refund, variants, access, save/reload and offline export. Record actual new distinct designs and verify prior content still works."
+            ]
+          },
+          {
+            "id": "catalogue-pack-5",
+            "title": "Phase 29 — Medical equipment design library",
+            "items": [
+              "Add 20 original equipment designs across exam, scanning, treatment, ward, sanitation and maintenance families. Distinguish cosmetic variants from functional capacity/skill/maintenance tradeoffs. Lock unsupported services, expose compatibility, use shared station components and animated named parts.",
+              "Add unique stable IDs, categories, price/unlock rules, model/variant references, semantic tags, dimensions, placement permissions, support and interaction slots where relevant. Reuse shared thumbnails and catalogue filters; no hardcoded item-specific shop or placement branches.",
+              "Test representative purchases, rotations, moves, sell/refund, variants, access, save/reload and offline export. Record actual new distinct designs and verify prior content still works."
+            ]
+          },
+          {
+            "id": "catalogue-pack-6",
+            "title": "Phase 30 — Outdoor courtyards and landscaping",
+            "items": [
+              "Expand outdoor placement to planters, hedges, trees, paths, benches, sculptures, fountains and picnic areas using shared item/asset registries. Ensure connected accessible paths, capped comfort effects, reusable garden maintenance and no collision from purely cosmetic foliage.",
+              "Add unique stable IDs, categories, price/unlock rules, model/variant references, semantic tags, dimensions, placement permissions, support and interaction slots where relevant. Reuse shared thumbnails and catalogue filters; no hardcoded item-specific shop or placement branches.",
+              "Test representative purchases, rotations, moves, sell/refund, variants, access, save/reload and offline export. Record actual new distinct designs and verify prior content still works."
+            ]
+          },
+          {
+            "id": "catalogue-pack-7",
+            "title": "Phase 31 — Developer content-pack toolkit and validation",
+            "items": [
+              "Build an embedded developer-only catalogue browser, model preview, registration template export, schema reference and validation suite. Demonstrate a new plant, chair, machine and room template using data registrations only. Validate duplicate IDs, missing assets, incompatible components, rotated footprints, interaction access, unlock references and old-save recovery. Do not execute arbitrary imported scripts; optionally support validated data-only local packs using known model families.",
+              "Add unique stable IDs, categories, price/unlock rules, model/variant references, semantic tags, dimensions, placement permissions, support and interaction slots where relevant. Reuse shared thumbnails and catalogue filters; no hardcoded item-specific shop or placement branches.",
+              "Test representative purchases, rotations, moves, sell/refund, variants, access, save/reload and offline export. Record actual new distinct designs and verify prior content still works."
             ]
           }
         ]
