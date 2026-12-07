@@ -2762,230 +2762,247 @@ const GAMES = [
     "cover": "assets/covers/starfall-frontier.webp",
     "ideas": [
       {
-        "id": "starfall-arcade-content-v2",
-        "title": "Main Expansion Plan — Arcade Frontier & Deep Content",
-        "description": "24 selectable phases. Expand the galaxy with more encounters, destinations, ships, weapons, bosses, secrets, missions and collections, not more simulation. Starts with arcade pacing and reliability; all other phases are optional with explicit prerequisites.",
-        "preamble": "Build upon the latest existing Starfall Frontier rather than recreating it. Preserve its current top-down arcade flight, mouse aiming, mining, combat, faction identities, vector art, current UI, existing ships, resources, immediate crafting, journey progression, persistent universe and saved pilot profiles. The design goal is deep CONTENT with simple MECHANICS: more things to find, fight, fly, unlock and explore, not more chores. Use existing shared catalogues and gameplay systems. Keep fuel, oxygen, heat and optional ship interiors forgiving; essential actions must remain quick. No mass simulation, individual subsystem health, complex reactor engineering, crew management, lengthy manufacturing, logistics simulator, loot affix grind or player empire management. New content should be modular, readable, optional and balanced; add only the selected phase and test it, preserve old save compatibility and a working standalone HTML export. Do not automatically implement later phases.",
+        "id": "starfall-deliberate-frontier-v3",
+        "title": "Main Expansion Plan — Slow-Paced Arcade Space Adventure",
+        "description": "24 selectable phases for an atmospheric, persistent frontier: easy-to-learn controls, hard-to-master flight and tactical combat, quiet voyages, thoughtful preparation, rare memorable encounters and satisfying long-term progress. Not a frantic shooter or a deep ship simulator.",
+        "preamble": "Build upon the latest Starfall Frontier rather than recreating it. Preserve current top-down momentum flight, mouse aiming, mining, combat, vector art, faction identities, UI, current content, six existing chassis, eight minerals, instant crafting, fuel, oxygen, heat, reactor modes, optional walkable interior, seeded journey regions, persistent sector changes and pilot saves. Starfall Frontier is a SLOW-PACED ARCADE SPACE ADVENTURE: easy to learn and hard to master. Arcade refers to intuitive, responsive controls and readable mechanics, NOT high speed, constant combat, short timed missions or relentless waves. Preserve quiet space, scale, deliberate voyages and the feeling of being an independent pilot. Depth comes from mastering handling, momentum, range, attack timing, loadout choices, exploration and preparation; longevity comes from abundant distinct destinations, enemies, ships, equipment, discoveries, rare encounters and gradual progression. Do not turn the game into a bullet hell, arena shooter, speedrun, logistics simulator or detailed ship engineering simulator. Avoid excessive enemy density, mandatory timers, mass simulation, subsystem condition, crew management, random gear affixes, repetitive chores and mandatory long crafting chains. Reuse modular catalogues and working systems. Add only the selected phase, keep optional content optional, balance with actual slow-paced playtests, respect prerequisites and old saves, and preserve a working standalone HTML export. Do not automatically implement subsequent phases.",
         "phases": [
           {
-            "id": "arcade-balance",
-            "title": "01 — Arcade pacing, supply & quality of life",
+            "id": "flight-mastery",
+            "title": "01 — Satisfying flight & deliberate combat foundation",
             "items": [
-              "Audit the uploaded current build before adding mechanics. Preserve the six chassis, mining, combat, loot, immediate fabrication, pilot saves, journey travel and optional walkable interior. Do not add individual subsystem condition, mass simulation, cooling circuits or crew requirements.",
-              "Playtest Haven Point and the first three journey depths using the Shard, Fighter and Prospector. The current journey leg is 72,000 world units across, with a 30×30 streamed grid, a 15-fuel edge jump, sparse regions and continuous oxygen depletion. Tune actual travel time, fuel and oxygen against that scale; give the player useful local targets and predictable supplies rather than forcing prolonged empty traversal.",
-              "Add a compact route-to-supply hint, low fuel/O2 warning, a reachable emergency refuel or recovery option, and optional short transit to a discovered friendly outpost if safe and affordable. Keep the edge-jump identity and avoid compulsory docking every few minutes. Audit O2 refill on normal docking (updatePlayer returns early while docked; the interior console already tops up O2). Prefer one-click service plus optional interior interaction.",
-              "Keep power cycling and venting responsive; make normal firing and cruising forgiving, with heat mainly relevant to sustained heavy fire. Make mobile controls and HUD readable; check blur, pause, overlays, death and respawn. Report actual measured travel times and any save/logic fixes rather than asserting untested balance."
+              "Audit the latest build's momentum-based WASD thrust, mouse aim, boost, recoil, shield recharge, weapon energy, heat and reactor modes. Keep familiar controls and current top-down perspective; do not remake flight into a twin-stick arena shooter or add complex flight simulation.",
+              "Make small, controlled tuning passes for acceleration, braking, turn speed, drift, boost recovery and firing feedback. Light ships should feel responsive and heavy ships weighty, without excessive inertia or input lag. Skill comes from positioning, spacing, approach angle, managing momentum and deciding when to boost or retreat.",
+              "Give ordinary encounters distinct attack, recovery and repositioning windows. Heavy shots should have readable windups and meaningful dodge timing, rather than rapid projectile spam. Allow fights to breathe and preserve genuinely quiet travel between them.",
+              "Test Shard, Fighter and Bastion against comparable opponents at multiple frame rates; record before/after values and seek owner approval of feel before sweeping changes. Preserve existing working weapons and save data."
             ]
           },
           {
-            "id": "journey-destinations",
-            "title": "02 — More interesting journey regions & route choices",
+            "id": "expedition-balance",
+            "title": "02 — Long expeditions, fuel & survival balance",
             "items": [
-              "Expand JOURNEY.THEME_INFO, pickTheme, briefingFor and customizeSector rather than introducing a second galaxy. Keep Haven, Void, Drift, Belt, Haulway, Contested, Warzone and Nest and the current seeded map/visited-sector snapshots.",
-              "Add region profiles such as Ship Graveyard (wrecks), Smuggler's Reach (neutral traders/raiders), Silent Expanse (rare signals), Ancient Machine Belt (Automated relics), Crystal Frontier (rare ore), Fortress Line (guarded bases) and Nebula Passage (colourful limited hazards). Give each a distinct palette, density, encounter pool, resource identity and guaranteed interesting landmark, with difficulty gates.",
-              "Offer an optional choice of two seeded next-region destinations when approaching a jump boundary, with name, danger and general rewards, not a complex route tree. Existing edge crossing remains a valid default; persist chosen leg metadata so changing the generator cannot alter visited maps or duplicate rewards.",
-              "Keep quiet regions genuinely quiet, but add scan hints and bounded travel to points of interest. Verify existing saves, deterministic seeds, reachable jump costs and no loss of cargo."
+              "Keep the existing 72,000-unit-wide journey legs, seeded streamed sectors, edge-jump travel, scarce encounters and sense of distance. Measure actual time and supply consumption for ordinary voyages in several seeds before changing map scale or resource rates. Long stretches of calm are intentional, not a defect by themselves.",
+              "Balance fuel, oxygen, heat, hull wear, repairs, Carbon-to-fuel and the 15-fuel jump cost around meaningful expeditions with preparation and reasonable reserves. Do not remove survival systems or make supplies unlimited; avoid short arbitrary dock cycles, unavoidable stranding or repetitive console chores.",
+              "Give early warnings and visible estimated endurance, known nearby resupply options and a modest emergency recovery path if genuinely stranded. Audit normal dock O2 refill versus interior console refill and ensure both behave consistently. Use existing controls and services; optional interior interaction remains meaningful but not mandatory for every refill.",
+              "Test a planned trip, unexpected combat, low supply, deep-region journey and return to a known safe station within the leg. Tune resource drain only as needed and preserve the quiet pacing."
+            ]
+          },
+          {
+            "id": "region-identity",
+            "title": "03 — Distinct regions & a believable frontier",
+            "items": [
+              "Extend the current eight JOURNEY themes, not a separate galaxy. Add profiles such as Ship Graveyard, Smuggler's Reach, Silent Expanse, Ancient Machine Belt, Crystal Frontier, Fortress Line and Nebula Passage. Each has a recognizable palette, characteristic ore and encounter mix, station availability, danger, background landmarks and brief lore.",
+              "Use spatially clustered features and stretches of open space: a long belt, a remote outpost, a distant capital wreck, a contested corridor. Make each leg feel like a place to investigate over time rather than a sequence of densely packed attractions.",
+              "Retain existing region/sector hierarchy, seed generation and persistence. Optionally offer a choice of a small number of next destinations at the existing edge jump, showing broad danger and supply information; keep the original forward jump valid. Persist selected metadata and do not regenerate visited sectors.",
+              "Keep discovery spacing configurable and measure travel and encounter cadence. Avoid guaranteed combat every few seconds, auto-teleports or forced mini-levels."
+            ]
+          },
+          {
+            "id": "navigation",
+            "title": "04 — Navigation, exploration planning & survey logs",
+            "items": [
+              "Extend existing Galaxy Map, minimap, Journey Log, scanning and claim beacons with discovered station and landmark lists, clear waypoints, distance, rough supply estimates and saved player markers. Unexplored space remains mysterious; do not expose all hidden POIs.",
+              "Add optional multi-stop waypoint planning within the current leg with one selected target at a time; draw simple bearing/distance indicators and an unobtrusive route preview. No complex autopilot or mandatory fast travel. Respect the existing one-way journey boundary.",
+              "Record survey progress, known safe harbours, notable wrecks and danger reports; preserve old discoveries and support revisiting within the same leg. An optional log of previous legs remains a record, not a promise of return travel.",
+              "Keep navigation usable during relaxed exploration and hide unnecessary panels in flight. Test map scaling, waypoints, save/reload and stale targets."
             ]
           },
           {
             "id": "stations",
-            "title": "03 — Distinct stations & arcade-friendly services",
+            "title": "05 — Stations as destinations & supply hubs",
             "items": [
-              "Introduce shared station roles (trade port, refinery, shipyard, military outpost, research lab, fuel depot, independent frontier waystation, black market) with recognizable silhouettes and faction palette variants. Keep the current dock overlay and familiar repair, refuel, sell and outfit tabs.",
-              "Give station types a small specialty selection: refineries pay modest ore premiums, military docks offer combat gear, shipyards offer hulls, research labs offer rare blueprints and fuel depots offer cheap supplies. Essential services remain available at designated safe hubs; no inventory spreadsheets, dynamic supply chains or compulsory trade routes.",
-              "Add discovered station directory/map markers showing services, faction restrictions and waypoint buttons. Add one-click 'service ship' with displayed total, including oxygen, fuel and repairs; no automatic spending without consent.",
-              "Make hostile and remote region supply fair via neutral emergency waystations or occasional rescue supply drops; preserve existing faction hostility and persistent station destruction."
+              "Extend station catalogue with trade outposts, refineries, shipyards, military posts, research stations, fuel depots, isolated waystations and black markets. Give each original silhouettes, faction palettes, names and a clear specialty.",
+              "Keep essential services accessible at designated safe hubs, with distinct but bounded price and inventory differences. Add simple service-all preview/confirmation and station directory, without fluctuating commodity markets, real-time supply chains or inventory spreadsheets.",
+              "Let isolated stations be memorable milestones; place supply points intentionally across journey profiles and give hints before particularly remote regions. Retain existing docking, reputation, station persistence and current cargo transactions.",
+              "Make return trips rewarding: a different selection of gear, new contracts, local rumours or a planned upgrade, not mandatory refuelling every few minutes."
             ]
           },
           {
             "id": "contracts",
-            "title": "04 — Quick contracts, bounties & deliveries",
+            "title": "06 — Meaningful contracts & multi-stop expeditions",
             "items": [
-              "Add a simple optional contract board within existing dock UI; one tracked job plus a small accepted list. Shared event tracker uses existing kills, mining, scans, POI loot, delivery and faction reputation. Stable IDs include pilot/leg/target so rewards cannot repeat on reload.",
-              "Start with 12–16 templates across named bounties, mining orders, black-box recovery, supply delivery, scout a signal, destroy a pirate turret, clear a wreck, salvage a component, eliminate a patrol and escort a freighter. Show danger, reward, destination and concise objective; select waypoint in one click.",
-              "Keep jobs around 2–8 minutes of active gameplay where possible, mostly untimed. Offer instant radio completion for appropriate jobs and only require docking if reachable within the current journey leg. Leaving a leg warns about unfinished jobs and resolves them explicitly; never generate impossible return routes.",
-              "Rewards use current credits, salvage, materials, reputation, XP and occasional blueprints. Verify acceptance, completion, failure, abandonment, save/resume and targets killed before acceptance."
+              "Add optional contract board and one shared event-driven tracker, integrated with current dock UI, map and Journey Log. Offer a few suitable jobs, not an endless quest feed. One tracked contract and a small accepted list.",
+              "Create bounty hunts, mining orders, black-box recovery, survey voyages, escort trips, supply deliveries and research assignments. Some are a single local objective; others span several points in the same leg and can be completed during natural exploration. Avoid arbitrary 2–8 minute targets or mandatory timers.",
+              "Give clear danger, estimated travel, rewards and faction consequences before acceptance. Larger jobs should justify preparing fuel, selecting a ship and plotting a route; allow abandoning or postponing ordinary jobs. Resolve jobs explicitly before one-way jumps.",
+              "Use existing credits, resources, XP, reputation and blueprint rewards. Persist target identity and progress, prevent duplicate payout and verify actual reachability."
             ]
           },
           {
             "id": "encounters",
-            "title": "05 — Spontaneous encounters & distress signals",
+            "title": "07 — Rare, memorable events in quiet space",
             "items": [
-              "Add a shared seeded encounter catalogue for short in-flight events, distinct from contracts: damaged freighter, escape pod, pirate ambush, hidden weapons cache, abandoned convoy, automated distress beacon, isolated miner under attack, travelling trader, duelling patrols, rare ore scanner ping and wreck scavengers.",
-              "Use a concise radio notification and optional waypoint; allow ignore, assist, salvage or fight as appropriate. Build on existing signal, derelict, cache, faction spawns and discovery systems instead of a separate quest engine.",
-              "Keep encounters spaced and capped so empty space still has atmosphere. Generate within practical reach, despawn only when safe and persist completed events by stable ID. Reward successful intervention without punishing players for ignoring every event."
+              "Expand existing spawn, signal and POI systems with a seeded, spaced encounter catalogue: damaged freighter, abandoned convoy, escape pod, lone miner under attack, travelling trader, derelict beacon, distant patrol engagement, scavengers, pirate ambush and unusual sensor echoes.",
+              "Keep events occasional and locally appropriate. No background director constantly generating threats; allow long quiet stretches, choose events from regional identity, and impose sensible spatial/time spacing and population caps.",
+              "Let a pilot investigate, assist, observe, salvage or ignore. Use concise radio messages or signals with optional waypoints; no modal interruptions midflight. Hostile encounters should be readable and escapable.",
+              "Persist resolved events and one-time rewards, and ensure ignoring a signal does not quietly ruin unrelated progression."
             ]
           },
           {
-            "id": "discoveries",
-            "title": "06 — More discoveries, ruins & landmark content",
+            "id": "landmarks",
+            "title": "08 — Discovery catalogue, ruins & memorable landmarks",
             "items": [
-              "Extend CFG.POI with 15–20 new entries in batches, using existing rarity, scan, loot, guard, shop, spawner and anomaly properties: lost probe, escape capsule, smuggler stash, abandoned mining rig, ruined shipyard, relay tower, ancient vault, crashed scout, ghost freighter, research satellite, weapons depot, wrecked capital, dormant defense ring, abandoned habitat and alien egg cluster.",
-              "Each gets a recognizable silhouette/map icon, 2–4 flavour lines, faction/region affinities, appropriate rarity and a distinct one-step interaction or short fight. Some POIs are peaceful, some guarded and some valuable; avoid every object being another generic loot button.",
-              "Add a Discovery Index with visited entries, rare finds and first-discovery rewards using existing exploration XP. Persist discovered, looted, destroyed and guarded state; old POIs retain their current behaviour."
+              "Extend existing eleven POI types with 15–20 catalogue entries in batches: lost probes, ghost freighters, destroyed mining facilities, relay towers, ancient vaults, wrecked capitals, abandoned habitats, forgotten research satellites, alien egg clusters and defensive rings.",
+              "Give each a memorable silhouette, small set of lore variants, rarity, regional affinities, reward pool and one or two straightforward interactions. Mix peaceful discoveries, guarded ruins, valuable wrecks and rare environmental anomalies.",
+              "Some discoveries should require careful scanning, following a clue or approaching from a safe direction; not complex puzzle minigames or identical loot buttons. Leave mysteries for later visits within a leg and preserve optional quick salvage.",
+              "Record finds in a Discovery Index and maintain stable POI identities, depletion and one-time rewards."
             ]
           },
           {
             "id": "enemy-roster",
-            "title": "07 — Expanded enemy roster & faction personalities",
+            "title": "09 — Distinct enemy ships & learnable combat styles",
             "items": [
-              "Use existing CFG.SHIPS, AI_PERSONA, LOADOUTS, ATTACKS and sprite catalogue. Preserve the ten current classes and five hostile/neutral faction rosters. Add 2–3 distinctive variants per faction without adding a separate AI engine.",
-              "Examples: Simulant prism sniper and seeker corvette; Rust Rebel rocket raider and scrap bomber; Corp point-defense escort and torpedo frigate; Swarm brood carrier and fast acid stalker; Automated sentry cluster and siege monitor. Give each one obvious combat identity and a readable silhouette.",
-              "Introduce elite variants via small stat/loadout changes and distinct names, not just inflated HP. Existing generic attacks and movement remain useful; restrict stronger variants to appropriate danger/region. Test hostility, target selection, spawns, difficulty and saved ships."
+              "Expand existing CFG.SHIPS, AI_PERSONA, LOADOUTS and ATTACKS with two or three new variants per faction in batches. Keep original ship classes, faction relations and attack identities recognizable.",
+              "Examples: Simulant prism sniper (long charge beam), Rebel rocket raider (brief inaccurate barrage), Corp escort frigate (protects nearby freighters), Swarm stalker (closes distance), Automated siege monitor (slow heavy salvos). Each has a simple readable rule and counterplay.",
+              "Make depth emerge from combinations of a few enemy roles, not bigger swarms, accelerated AI or constant dodging. Let scouts retreat, escorts screen, heavies telegraph and patrols remain at plausible spacing. Use existing AI machinery and bounded group sizes.",
+              "Verify silhouettes, attack timing, range, counterplay, difficulty gating, neutral hostility and persistence."
             ]
           },
           {
-            "id": "weapon-content",
-            "title": "08 — More satisfying weapons & simple loadout variety",
+            "id": "weapons",
+            "title": "10 — Weapons with character & mastery",
             "items": [
-              "Expand the current cannon, pulse, scatter, railgun, missiles, beam and prototype families with 10–14 meaningful alternatives in batches: burst cannon, heavy flak, twin pulse, plasma orb, short-range ion arc, torpedo, seeking micro-missile swarm, charged particle lance, ricochet or piercing slug and Swarm spore launcher.",
-              "Use existing weapon definitions, mount restrictions and independent attack patterns. Each weapon has one clear strength and weakness (range, damage, heat, rate or spread); no new mandatory ammunition types or quality-grade rolls. Missiles may reuse current rockets.",
-              "Add clear comparison in the existing outfit UI (damage/shot, effective DPS, range, energy/heat and mount fit); include test range and a brief firing preview if practical. Give weapons distinct SFX, projectiles and charge cues, not only recolours. Keep prices/unlocks balanced and all starting guns useful."
+              "Expand current gun families with a carefully balanced 10–14 alternatives: burst cannon, slow heavy flak, plasma orb, long-range particle lance, torpedo, twin pulse, short ion arc, scatter beam and faction variants. Use existing mounts and weapon catalogues.",
+              "Differentiate projectile speed, range, recoil, accuracy, windup, heat and cooldown so the player learns when each weapon excels. Slow heavy guns should reward aim and anticipation; fast guns should suit lighter opponents without dominating every build.",
+              "Keep firing intuitive, with the same basic mouse aim and firing controls. Avoid multiple mandatory fire modes, extra ammo categories, random affixes or complex weapon maintenance. Add clear side-by-side stats and optional safe test range.",
+              "Preserve viable starter weapons and balance ships against enemies at comparable equipment tiers."
             ]
           },
           {
-            "id": "chassis-content",
-            "title": "09 — More playable ships, not more management",
+            "id": "chassis",
+            "title": "11 — More playable spacecraft & lasting ship identities",
             "items": [
-              "Expand six current chassis with 6–8 sidegrades across the existing shared chassis catalogue: Corsair (fast heavy striker), Longbow (ranged rail platform), Marauder (close-range bruiser), Surveyor (scanner-focused utility), Hauler (salvage and endurance), Sentinel (shield tank), Wraith (nimble faction-tech ship) and optional small carrier after companion phase.",
-              "Use existing speed, acceleration, shield, hull, mounting, equipment bay and simple mining/sensor bonuses; no new mass/crew/fuel-type system. Each should have a unique cached silhouette, engine exhaust, practical role and unlock route through credits, exploration or reputation.",
-              "Preserve owned chassis and current loadout handling; clarify what transfers when swapping. Show concise comparison and avoid making an expensive hull automatically best for everything."
+              "Expand the existing six chassis with 6–8 distinct sidegrades over multiple content batches: ranged Longbow, durable Sentinel, salvage Hauler, nimble Wraith, close-range Marauder, deep-space Surveyor and optional carrier after drones.",
+              "Use current hull/shield, speed/turn, mounts, bay capacity, mining and sensors rather than adding mass or subsystem simulations. Ships should feel different through handling and practical capabilities. Larger ships have deliberate inertia, not simply more damage.",
+              "Give each an original silhouette, engine signature, understandable trade-offs and a credible unlock path via exploration, credits or faction reputation. Keep a favorite ship useful well into later progression.",
+              "Clarify ownership, fitted gear and transfer rules; preserve old saves and check loadout/ship switching."
+            ]
+          },
+          {
+            "id": "gear",
+            "title": "12 — Meaningful upgrades & rare technology",
+            "items": [
+              "Extend the existing five upgrade lines, equipment slots, six blueprint identities and faction prototypes. Add a limited set of named equipment sidegrades, such as a long-range scanner, efficient thruster, recovery shield, improved tractor, rapid vent module or special mining coil.",
+              "Make choices legible and trade-offs modest but meaningful: combat endurance versus speed, exploration range versus firepower, mining yield versus defensive capacity. Use bounded stat bonuses and avoid gear-score treadmills, mass calculations, complex power grids or randomized stats.",
+              "Give rare technology deliberate sources (research ruins, bosses, faction milestones, deep ore fields) and broad acquisition hints. Keep rare rewards scarce and memorable, with alternate paths for noncombat pilots.",
+              "Test derived stat calculations, duplicate blueprint handling, older ownership and progression balance."
             ]
           },
           {
             "id": "bosses",
-            "title": "10 — Named elite hunting & capital ship variety",
+            "title": "13 — Legendary warships & deliberate boss duels",
             "items": [
-              "Expand existing Dreadwing, Rust King, Paragon, The Maw and Warden with 2–3 new named elites per faction in batches. Each gets an authored name, bespoke silhouette, one signature attack sequence, distinctive escort group and a rare reward.",
-              "Use existing CFG.ELITES, ATTACKS and TITAN_PHASES, not a complex subsystem-damage model. Example designs: Simulant Obsidian Prism sweeping beams, Rebel Scrap Cathedral rotating rocket fans, Corp Meridian missile barrages, Swarm Brood Queen spawning waves, Automated Gatekeeper radial rings.",
-              "Make apex encounters opt-in or clearly warned, with visible charge lines, dodge windows, manageable projectile caps and distinct music/bass-heavy attack sound. Main hull remains the target. Add a boss dossier and permanent defeat record; do not respawn defeated named elites or duplicate unique rewards.",
-              "Balance rewards and threat for actual player builds. Bosses should be challenging because of different patterns, not just large health pools."
+              "Expand Dreadwing, Rust King, Paragon, The Maw and Warden using existing ELITES, ATTACKS and TITAN_PHASES. Add named capital encounters in batches, each with unique silhouette, signature charge sequence, escort composition, territory and reward.",
+              "Design duels as tactical, weighty engagements: approach and assess, dodge a heavy telegraphed salvo, exploit recovery, reposition or disengage, then commit again. Use a few distinctive patterns with clear windows, not bullet carpets or frantic waves. A boss can take time without being a health sponge.",
+              "Show warning and preparation opportunities; allow retreat when feasible. Optional vulnerable phases use existing hull/attack channels rather than destroyable subsystems. Preserve permanent defeat flags and rare one-time rewards.",
+              "Add boss dossiers with rumours and known attack behaviour; test different ships and loadouts."
             ]
           },
           {
-            "id": "boss-arena",
-            "title": "11 — Special raid destinations & mini arcade stages",
+            "id": "strongholds",
+            "title": "14 — Remote strongholds & large-scale expedition objectives",
             "items": [
-              "Create optional POI-triggered special encounters using the same flight, shooting and collision engine: pirate fortress assault, convoy interception, ancient defense gauntlet, Swarm hive raid, capital pursuit and optional short scrolling attack run inspired by classic vector shooters.",
-              "Start with one compact arena lasting roughly 3–7 minutes: entry briefing, several distinct waves or turrets, a final elite and clear extraction. Use scripted spawn/attack sequences and a bounded arena rather than a separate incompatible game.",
-              "Allow preparation, abort/retreat, death/recovery and re-entry; preserve normal world location and resources when exiting. One-time unique rewards are tracked separately from optional repeatable score runs. No mandatory story gate."
+              "Add optional substantial destinations using existing open-world flight: ancient defense complexes, pirate fortress, protected mining installation, Swarm hive and capital ship staging area. These are places within the galaxy, not fast scrolling arcade stages.",
+              "Build a handful of authored layouts from reusable station/POI/turret/spawn templates, with long-range approach, outer defenses, safe repositioning space, optional objectives and a rare final encounter. Let pilots scout, withdraw, resupply and return within the same leg.",
+              "Preserve the normal flight engine and regional atmosphere. Use bounded defenders and meaningful attack rhythms; avoid mandatory timed waves, arena locks and relentless reinforcements.",
+              "Persist destroyed defenses, completed objectives and one-time rewards. Test retreat, reload, re-entry, death and extraction."
             ]
           },
           {
-            "id": "loot",
-            "title": "12 — Rare loot, named equipment & blueprint hunting",
+            "id": "factions",
+            "title": "15 — Faction territories, reputations & local stories",
             "items": [
-              "Extend existing CFG.BLUEPRINTS, EQUIP, WEAPONS and rarity system with named handcrafted loot rather than random stat affixes. Examples: salvager tractor, shield burst module, rapid vent module, rare mining beam, seeker pod and faction-exclusive weapons.",
-              "Add 12–18 useful unlocks in small batches; choose sources deliberately (research labs, named bosses, ancient caches, faction milestones, rich fields). Show broad acquisition hints in a collection index without revealing every secret.",
-              "Use existing equipment slot limits and clear sidegrades. Duplicate blueprint drops convert into modest salvage/credits or select another eligible blueprint; no loot boxes, randomized endless rarity grind or extra currencies. Preserve owned gear and prevent reward duplication."
+              "Expand existing faction identity, standing and gear without a political simulation. Give each faction its own outposts, distinctive patrols, local rumours, named captains, optional jobs and a few reputation milestones.",
+              "Corp emphasizes escorted trade and ordered defenses; Rust Rebels salvage and irregular raids; Simulants precision and hidden research; Swarm nests and living technology; Automated old machinery and guarded relics; Frontier Pact independent exploration and rescue.",
+              "Provide clear standings and foreseeable consequences for helping rival factions. Allow neutral pilots and modest recovery routes after accidental aggression; do not introduce faction administration or mandatory allegiance.",
+              "Keep lore short and delivered at appropriate destinations, with progression saved per pilot."
             ]
           },
           {
-            "id": "faction-content",
-            "title": "13 — Make each faction feel like its own adventure",
+            "id": "convoys",
+            "title": "16 — Convoys, patrol conflicts & rare fleet engagements",
             "items": [
-              "Extend current reputation and relationship matrix, faction tech and existing doctrine behaviours. Add distinct stations, patrol compositions, named commanders, radio flavour, 4–6 themed contracts per faction and a few exclusive gear rewards.",
-              "Corp: escort and logistics. Rebels: salvage and raids. Simulants: precision combat and hidden experiments. Swarm: living nests, biomass and hive hunts. Automated: dormant relics and defense networks. Frontier Pact: rescue, survey and independent trade.",
-              "Keep diplomacy to existing standing plus a few explicit reputation milestones, not factions owning territory through simulation. Show consequences before accepting rival jobs and offer a reasonable neutrality recovery path. Hostile factions remain dangerous by default."
+              "Expand existing convoy, contested and warzone generation with plausible moving convoys, escorts, miner protection groups, cruiser clashes and occasional capital engagements. Use existing autonomous faction combat and formations.",
+              "Make large battles exceptional landmarks with readable fronts and intervals between heavy salvos. The player may watch from afar, choose a side, pick isolated targets, escort a ship or scavenge after the fight. No obligation to participate.",
+              "Bound reinforcement counts and duration, use existing persistent wreck and ship snapshots, and avoid simulating galactic warfare offscreen. Keep quiet areas quiet.",
+              "Test target priorities, friendly-fire/hostility, rewards and performance with large ships; make outcomes legible without adding a strategy command interface."
             ]
           },
           {
-            "id": "battles",
-            "title": "14 — Larger but readable faction battles & convoys",
+            "id": "scenery",
+            "title": "17 — Atmospheric space environments & gentle hazards",
             "items": [
-              "Extend JOURNEY convoy/warzone/contested spawn templates with scripted set pieces: two cruisers with escorts, defended mining convoy, ambush column, station siege, carrier vs swarm and capital retreat. Keep most space quiet and preserve existing AI factions fighting one another.",
-              "Use bounded formations, reinforcement waves and performance caps, shared loadouts and faction objectives. Give the independent player options to assist, raid, scavenge after battle or pass through without being forced to choose a side.",
-              "Show battle markers and short radio updates; aftermath leaves wrecks and loot with existing snapshots. No full galactic war simulation, fleets under player command or offscreen economy. Test NPC targeting, damage ownership, rewards and performance with ordinary and large encounters."
-            ]
-          },
-          {
-            "id": "environments",
-            "title": "15 — Asteroid fields, spectacular space scenery & hazards",
-            "items": [
-              "Expand existing seeded asteroid clusters and gas/storm/toxic/rift zones with visually distinct belts, crystal seams, rubble graveyards, comet trails, dust lanes, large background planets, ringed worlds, distant suns and nebula colour profiles.",
-              "Use current cached vector art, layered parallax and simple shader-free canvas effects; planets and distant landmarks are decorative unless explicitly marked as interactable. Make geometry/ore veins legible and preserve collision size.",
-              "Optional simple hazard variants: brief ion interference, solar flare warnings, drifting explosive rocks and slow gravity anomalies. One readable effect per zone, clear safe path and worthwhile reward; no layered resistances or mandatory hazard gear. Bound density and use 3×3 streaming."
+              "Expand existing asteroid clusters and nebula/hazard zones with long belts, rich seams, debris graveyards, comet trails, distant ringed planets, dark dust clouds, bright stars and massive abandoned structures. Keep the current geometric vector identity and cache art.",
+              "Use large-scale composition, subtle parallax and restrained lighting to emphasize scale and travel. Avoid decorating every screen with dense clutter. Preserve readable ship silhouettes and weapon telegraphs.",
+              "Introduce only a few optional hazards with clear warnings and one intuitive effect, such as solar flare intervals, ion interference or gentle gravitational pull; provide space to fly around and avoid mandatory equipment counters.",
+              "Respect seeded layout, 3×3 streaming, existing collision and persistent mined rocks; benchmark large fields."
             ]
           },
           {
             "id": "mining",
-            "title": "16 — Mining & salvage content expansion",
+            "title": "18 — Relaxed mining, salvage & expedition rewards",
             "items": [
-              "Keep the eight minerals and existing raw→refined→component recipes, instant processing and emergency Carbon-to-fuel. Add rich veins, rare oversized rocks, drifting ore clusters, wreck debris, salvager camps and special mining contracts with visible reward differences.",
-              "Add 3–5 new products only if they serve actual new equipment or consumables; reuse Metal Plate, Composite Sheet, Circuitry, Reinforced Alloy, Energy Crystal and current advanced components. Avoid a long new crafting tree, mandatory production timers or factory management.",
-              "Add optional convenient 'craft needed inputs' preview and craft max using existing recipe transactions; show actual cost and confirm any spending. Reward mining and salvage comparably to combat at similar risk. Check that raw selling and fuel use cannot accidentally consume reserved rare materials."
+              "Keep eight existing raw minerals, immediate refinery/fabricator recipes and the current mining beam. Expand through rich veins, oversized rocks, rare deposits, wreck salvage sites and remote prospecting routes, not a much larger manufacturing tree.",
+              "Make mining a calm alternative to combat, with satisfying beam feedback, extraction cues and clear ore value. Reward prospecting, choosing profitable targets and planning a cargo return; retain current resource uses and emergency Carbon refining.",
+              "Add a handful of recipes only when a new upgrade or consumable needs them; prefer existing components and simple batch craft/required-input previews. No factories, long waiting timers or mandatory processing chains.",
+              "Balance income over a full expedition rather than rewarding rapid click repetition. Keep noncombat routes to progression viable."
             ]
           },
           {
             "id": "companions",
-            "title": "17 — Optional simple drones & wingmen",
+            "title": "19 — Optional survey drones & wingmen",
             "items": [
-              "Build on the existing Drone Bay, retaining its current survey/pickup effects. Add optional scout, mining, salvage and combat drones as small bounded companions with simple automatic behaviour.",
-              "Use one launch/recall or follow/work toggle; no detailed command menus, crew training, drone inventory micromanagement or maintenance costs. Restrict drone count and range by equipment/chassis; prevent attacks on neutrals and free unlimited farming.",
-              "Optional hireable wingman or specialist carrier hull only after basic drones work; one or two companions, not player-controlled fleets. Resolve docking, jump, death and reload without duplicate entities or losses."
+              "Extend existing Drone Bay effects with a small number of optional automatic scout, mining, salvage or combat drones. Use simple launch/recall or follow/work action and existing AI/faction rules.",
+              "Companions support a voyage and chosen ship role; keep counts small, resource generation bounded and neutral targets safe. No crew management, upkeep spreadsheets or squad command mechanics.",
+              "Optional hireable wingman or carrier chassis may be added only after the small-drone implementation is stable. Resolve docking, jumps, death and reload without duplicated units or lost ownership."
             ]
           },
           {
             "id": "boarding",
-            "title": "18 — Optional short derelict boarding adventures",
+            "title": "20 — Quiet derelict exploration & ship interiors",
             "items": [
-              "Reuse the existing walkable interior movement and E interaction for rare wrecks, research vessels and abandoned stations. Ordinary wrecks retain quick salvage; boarding is optional and should last around 1–3 minutes.",
-              "Start with 4 modular layouts (cargo wreck, damaged lab, ancient relay, abandoned station), each with a short terminal, locked door or recoverable black box, simple loot and a return-to-ship button. Preserve the exterior-time pause convention.",
-              "No on-foot weapons, crew simulation, large procedural dungeons or mandatory oxygen puzzles. Provide atmosphere through emergency lighting, logs, dormant machinery and a few interactable objects. Persist one-time loot and objectives; always allow return."
+              "Reuse existing walkable deck and E interaction for selected rare wrecks, abandoned research ships and stations. Ordinary POIs keep quick salvage. Make boarding optional, atmospheric and unhurried: explore a few rooms, read a terminal, open a sealed door or recover a black box.",
+              "Create several reusable layouts with emergency lights, debris, consoles and rare finds. No separate action combat engine, repetitive mandatory puzzles or on-foot oxygen timers. Preserve world pause and always provide a return-to-ship action.",
+              "Improve player ship interior with shared layouts for hull roles, cargo manifest, journey console and trophy display. Keep refuel, vent and other essential functions quick through the existing exterior UI.",
+              "Persist one-time room loot and discoveries. Verify collision, exit, repeat visits, dock state and save/reload."
             ]
           },
           {
-            "id": "interior",
-            "title": "19 — More useful and attractive ship interiors",
+            "id": "stories",
+            "title": "21 — Longer optional journeys & connected story arcs",
             "items": [
-              "Keep current Bridge, Reactor, Life Support, Fuel Bay, Cargo and Airlock functions and optional time-freeze. Introduce 3–4 shared deck templates (interceptor, workhorse, heavy, explorer), modest layout/art variations and console status displays that match selected chassis.",
-              "Add small conveniences: cargo manifest, quick use of repair kit, scan/journey briefing, trophies of defeated bosses, cosmetic colours and optional radio messages. All essential functions remain accessible from flight or dock UI; no repeated walking for refuel or venting.",
-              "Do not add subsystem degradation, fire fighting, power wiring, crew needs or complex internal simulation. Test accessibility, paths to consoles, exit, overlay states and reload."
+              "Create several compact authored story chains built from existing contract, POI, faction, travel and boss systems: lost Corp convoy, Rebel scrapyard rumours, Simulant research expedition, Swarm incursion and ancient Automated signal.",
+              "Each has 4–6 meaningful steps with travel, investigation, preparation and occasional combat; allow completion over multiple play sessions, pausing to mine or explore between objectives. Short radio briefings, a few recurring names, discoveries and a distinctive final reward.",
+              "Use current-leg or explicitly forward-linked destinations; do not force inaccessible return travel. No mandatory campaign, branching dialogue RPG or artificial deadlines.",
+              "Persist quest stages, discovered clues and rewards, and provide clear next-step hints without flooding HUD."
             ]
           },
           {
-            "id": "story",
-            "title": "20 — Optional mini-campaigns & journey stories",
+            "id": "legacy",
+            "title": "22 — Long-term pilot legacy & collection goals",
             "items": [
-              "Build 5 short authored story arcs of 4–6 missions each, one for each major faction or independent adventure: missing Corp convoy, Rebel scrapyard mystery, Simulant lost experiment, Swarm outbreak and ancient Automated beacon.",
-              "Reuse contracts, POIs, radio lines, boss patterns and current Journey Log. Each story can be started voluntarily, has concise briefings, distinct named characters and locations, and a meaningful final unlock. Use current leg or explicitly linked destinations, never require returning through a one-way jump without a route.",
-              "Keep story lightweight: short radio exchanges, optional branching choices with reputation effects, no dialogue tree RPG or mandatory campaign. Persist arc steps and prevent reward duplication."
+              "Expand existing pilot records, specializations, Journey Log and Ship Index into a useful long-term journal: discovered landmark types, visited regions, named elite victories, owned chassis, unique technology, rare mineral finds and faction standing.",
+              "Add optional milestone unlocks, such as veteran hull paint, new ships, specialist equipment and rumoured destinations. Reward different styles of play; keep progression gradual and bounded, without endless stat inflation or compulsory daily tasks.",
+              "Offer self-directed expedition goals and repeatable survey, salvage and bounty commissions with sensible rewards and varied locations. No speedrun requirements, boss-rush arena, season pass, login streak or escalating survival waves.",
+              "Persist per-pilot records and recognize existing achievements without granting duplicate rewards."
             ]
           },
           {
-            "id": "collection",
-            "title": "21 — Pilot achievements, exploration records & collections",
+            "id": "sound",
+            "title": "23 — Atmospheric audio, weight & visual feedback",
             "items": [
-              "Expand existing Pilot and Journey records with named elite kills, discovered landmark types, collected blueprints, owned hulls, faction milestones, best combat streak, mining discoveries and total journey progress. Use a compact catalogue with silhouettes, unlock hints and completion counts.",
-              "Add 25–40 optional achievements based on varied existing activities, with small credit rewards, cosmetics or special challenge unlocks. Avoid permanent stat advantages for checklist grinding.",
-              "Keep records per pilot; optional account-wide cosmetics only if clearly scoped. Old saves default safely and already-owned gear is recognized without re-awarding previous rewards."
+              "Extend current positional synthesized audio with low mechanical engine rumble, sparse ambient soundscapes, distinct weapon reports, bass-heavy capital charges and distant muted battle effects. Let quiet space actually be quiet; avoid constant intense music.",
+              "Use slow-building tension near dangerous signatures and a restrained transition into combat. Sync sound with firing and heavy attack sequences; cap polyphony, avoid clipping and clean up on pause, jump, mute and quit.",
+              "Add satisfying but restrained impact, shield ripple, engine trail, beam charge, debris and capital destruction effects. Maintain clear silhouettes, readable threats, and optional reduced effects, shake and separate volume settings."
             ]
           },
           {
-            "id": "challenges",
-            "title": "22 — Arcade challenge modes & repeatable activities",
+            "id": "playtest",
+            "title": "24 — Long-session progression & integration audit",
             "items": [
-              "Add optional simulator/training access from title or friendly dock: survival waves, boss rush, mining sprint, convoy defense, time trial between checkpoints and a curated weekly challenge. Use existing flight and combat systems and a standardized or chosen loadout.",
-              "Keep each mode short (3–10 minutes), repeatable and separate from the persistent universe so deaths do not destroy campaign cargo or allow farming rewards. Track scores, time, waves and difficulty locally.",
-              "Reward cosmetic badges or modest capped unlocks only. No online leaderboard dependency, battle pass or compulsory daily grind."
-            ]
-          },
-          {
-            "id": "audio",
-            "title": "23 — Combat feel, effects & atmospheric sound",
-            "items": [
-              "Build on existing positional synthesized SFX, listener range and cached sprites. Improve thruster rumble, beam voices, missile launches, shield impact, large explosions and deep bass-heavy boss charge/salvo sounds. Each faction and weapon should sound distinct.",
-              "Add restrained combat music or procedural ambience, quiet exploration soundscapes and event-specific stingers with separate volume controls. Synchronize sound to actual attack events rather than every projectile; cap voices and clean up on pause, mute, jump and quit.",
-              "Add readable trails, muzzle flashes, damage feedback and large ship destruction sequences, with reduced flash/shake/effects settings. Preserve simple aiming and avoid obscuring bullets or important UI."
-            ]
-          },
-          {
-            "id": "polish",
-            "title": "24 — Final balancing, content index & long-term playtesting",
-            "items": [
-              "Review all added content against original six chassis, four specializations, five upgrade lines, current recipes and eight minerals. Keep power progression bounded; ensure varied ships and equipment remain viable and no one activity dominates all rewards.",
-              "Measure time from spawn to first interesting discovery, first upgrade, new ship unlock, first named elite, journey jumps and supply intervals. Test several seeds and danger levels, including void/warzone/nest. Tune encounter density without making every sector frantic.",
-              "Add concise in-game handbook updates, ship/weapon/POI/blueprint indexes, clear objective and waypoint tracking. Verify complete standalone HTML startup, keyboard/touch, profiles, save migration, persistent loot and boss flags, cargo/crafting transactions, and old save compatibility. Stop after polishing; no automatic feature creep."
+              "Play several representative pilots over multiple sessions: explorer, miner, bounty hunter and generalist. Measure time to useful upgrades, new hulls, discoveries, named elites, supply stops and journey depth. Judge success by enjoyable voyages and meaningful choices, not actions per minute.",
+              "Evaluate encounter spacing, quiet stretches, travel endurance, combat readability, reward balance and the usefulness of older ships/gear. Keep harder encounters difficult through learned timing, positioning and planning instead of rapid attack spam, stat inflation or grinding.",
+              "Update help and indices; test standalone offline startup, save migrations, snapshots, one-time rewards, contracts, docking, loadouts, interior, death and recovery. Preserve existing user saves and do not claim full gameplay validation without actually testing.",
+              "Stop after tuning and report remaining concerns and the owner's choices. Do not automatically add further mechanics."
             ]
           }
         ]
