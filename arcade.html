@@ -53,6 +53,9 @@
 
 /* Shared expansion path navigation */
 .ideas-path{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 14px;text-align:left;width:100%;padding:16px;background:#101927;color:var(--text);border:1px solid var(--line);border-radius:12px;cursor:pointer;font:inherit;align-items:center}.ideas-path:hover,.ideas-path:focus-visible{border-color:var(--accent);background:#172436}.ideas-path:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.ideas-path strong{font-size:16px;color:var(--accent);line-height:1.35}.ideas-path .small{grid-column:1/-1;line-height:1.5}.ideas-path-count{font-size:12px;color:var(--muted);white-space:nowrap}.ideas-navigation{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ideas-navigation h3{flex:1;min-width:120px}.ideas-path[hidden],#ideas-back[hidden],#ideas-intro[hidden],#ideas-navigation[hidden]{display:none!important}@media(max-width:600px){.ideas-path{padding:13px;gap:5px 10px}.ideas-path strong{font-size:15px}.ideas-navigation h3{font-size:16px}}
+
+/* Ideas progress and fast phase index */
+#ideas-index[hidden],#ideas-progress[hidden]{display:none!important}.ideas-index{background:#101927;border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:9px}.ideas-index h3{font-size:16px}.ideas-index-list{display:grid;gap:4px}.ideas-index-row{display:flex;align-items:center;gap:9px;padding:6px 0;border-top:1px solid #29374b80;min-width:0}.ideas-index-link{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--text);font:inherit;font-size:13px;padding:6px 2px;cursor:pointer}.ideas-index-link:hover,.ideas-index-link:focus-visible{color:var(--accent);text-decoration:underline}.ideas-check{appearance:auto;width:19px;height:19px;flex:none;accent-color:#83d8b5;cursor:pointer;margin:0}.ideas-progress{display:grid;gap:8px}.ideas-progress-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.ideas-progress-track{height:6px;background:#29374b;border-radius:4px;overflow:hidden}.ideas-progress-fill{height:100%;background:#83d8b5}.ideas-complete{border-color:#47766f}.ideas-done-label{font-size:11px;color:#9ce9d4;white-space:nowrap}.ideas-phase{scroll-margin-top:76px}.ideas-phase h4:focus{outline:2px solid var(--accent);outline-offset:3px}.ideas-phase-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ideas-check-label{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);cursor:pointer}.ideas-path-count{white-space:normal;text-align:right}.ideas-phase .ideas-top{font-size:11px;padding:5px 9px}.ideas-index-row.ideas-complete .ideas-index-link{color:#9ce9d4}@media(max-width:600px){.ideas-index{padding:12px}.ideas-phase-tools{width:100%}.ideas-index-link{font-size:12px}.ideas-phase{scroll-margin-top:72px}}
 </style>
 </head>
 <body>
@@ -64,11 +67,11 @@
 <div class="filters" id="filters" aria-label="Filter games"></div>
 <div class="grid" id="grid"></div>
 <div class="empty" id="empty" hidden><strong>No matching games</strong><p>Try a different search or category.</p><button class="btn" id="reset" style="margin-top:15px">Clear filters</button></div>
-<noscript><p>JavaScript is required for the library. Open the games directly:</p><p><a href="games/demonstar-offline.html">Ben's DemonStar</a> · <a href="games/bens-word-mojo-gold-offline.html">Ben's Word Mojo Gold</a> · <a href="games/nexus-command-offline.html">Nexus Command</a> · <a href="games/castle-wars-kingdoms-rise.html">Castle Wars: Kingdoms Rise</a> · <a href="games/dark-signal-rogue-sector-offline.html">Dark Signal: Rogue Sector</a> · <a href="games/neon-bastion-offline.html">Neon Bastion</a> · <a href="games/planetfall-offline.html">Planetfall</a> · <a href="games/stellar-bastion-offline.html">Stellar Bastion</a> · <a href="games/embervale-offline.html">Embervale</a> · <a href="games/fractured-horizons-offline.html">Fractured Horizons</a> · <a href="games/stellar-forge-offline.html">Stellar Forge</a> · <a href="games/rts-movement-lab.html">RTS Movement Lab</a> · <a href="games/terra-ascendant-offline.html">Terra Ascendant</a> · <a href="games/snooker-club-offline.html">Snooker Club</a> · <a href="games/starfall-frontier-offline.html">Starfall Frontier</a> · <a href="games/castle-of-bricks-offline.html">Castle of Bricks</a></p><p><a href="games/galactic-foundry-offline.html">Galactic Foundry</a> · <a href="games/neon-requiem-offline.html">Neon Requiem</a></p></noscript>
-<footer class="foot"><span>BEN'S ARCADE • Game launcher v1.13</span><span>Play locally or host online · Play opens each game in its own tab</span></footer>
+<noscript><p>JavaScript is required for the library. Open the games directly:</p><p><a href="games/demonstar-offline.html">Ben's DemonStar</a> · <a href="games/bens-word-mojo-gold-offline.html">Ben's Word Mojo Gold</a> · <a href="games/nexus-command-offline.html">Nexus Command</a> · <a href="games/castle-wars-kingdoms-rise.html">Castle Wars: Kingdoms Rise</a> · <a href="games/dark-signal-rogue-sector-offline.html">Dark Signal: Rogue Sector</a> · <a href="games/neon-bastion-offline.html">Neon Bastion</a> · <a href="games/planetfall-offline.html">Planetfall</a> · <a href="games/stellar-bastion-offline.html">Stellar Bastion</a> · <a href="games/embervale-offline.html">Embervale</a> · <a href="games/fractured-horizons-offline.html">Fractured Horizons</a> · <a href="games/stellar-forge-offline.html">Stellar Forge</a> · <a href="games/rts-movement-lab.html">RTS Movement Lab</a> · <a href="games/terra-ascendant-offline.html">Terra Ascendant</a> · <a href="games/snooker-club-offline.html">Snooker Club</a> · <a href="games/starfall-frontier-offline.html">Starfall Frontier</a> · <a href="games/castle-of-bricks-offline.html">Castle of Bricks</a></p><p><a href="games/galactic-foundry-offline.html">Galactic Foundry</a> · <a href="games/neon-requiem-offline.html">Neon Requiem</a> · <a href="games/snooker-3d-offline-v1.3.0.html">Snooker 3D</a></p></noscript>
+<footer class="foot"><span>BEN'S ARCADE • Game launcher v1.14</span><span>Play locally or host online · Play opens each game in its own tab</span></footer>
 </main>
 <dialog class="info-dialog" id="game-info" aria-labelledby="info-title"><div class="info-head"><span class="eyebrow">Game information</span><button class="btn" id="info-close" type="button" autofocus>Close ✕</button></div><div id="info-art" class="cover" aria-hidden="true"></div><div class="info-body"><span class="tag" id="info-category"></span><h2 id="info-title"></h2><div class="meta-line" id="info-meta"></div><h3>Overview</h3><p id="info-summary"></p><div class="info-stats" id="info-stats" hidden></div><section class="info-content" id="info-contents" hidden><h3>Game contents</h3><div class="info-groups" id="info-list"></div></section><div class="actions"><a class="btn play" id="info-play" target="_blank" rel="noopener">▶ Play game</a></div></div></dialog>
-<dialog class="info-dialog" id="game-ideas" aria-labelledby="ideas-title"><div class="info-head"><span class="eyebrow">Developer · Expansion ideas</span><button class="btn" id="ideas-close" type="button" autofocus>Close ✕</button></div><div class="info-body"><h2 id="ideas-title"></h2><p class="small" id="ideas-description">Choose a major expansion path to see its development phases.</p><div class="ideas-navigation" id="ideas-navigation" hidden><button class="btn" id="ideas-back" type="button">← All expansions</button><h3 id="ideas-path-title" tabindex="-1"></h3></div><section class="ideas-intro" id="ideas-intro" hidden><h3>Standard instruction for every phase</h3><p id="ideas-preamble"></p><span class="small">Automatically included when you copy any phase.</span></section><div id="ideas-list" class="info-groups"></div><div id="ideas-status" class="ideas-status" role="status" aria-live="polite"></div><textarea id="ideas-fallback" class="ideas-fallback" aria-label="Copyable phase prompt" readonly hidden></textarea></div></dialog>
+<dialog class="info-dialog" id="game-ideas" aria-labelledby="ideas-title"><div class="info-head"><span class="eyebrow">Developer · Expansion ideas</span><button class="btn" id="ideas-close" type="button" autofocus>Close ✕</button></div><div class="info-body"><h2 id="ideas-title"></h2><p class="small" id="ideas-description">Choose a major expansion path to see its development phases.</p><div class="ideas-navigation" id="ideas-navigation" hidden><button class="btn" id="ideas-back" type="button">← All expansions</button><h3 id="ideas-path-title" tabindex="-1"></h3></div><section class="ideas-intro" id="ideas-intro" hidden><h3>Standard instruction for every phase</h3><p id="ideas-preamble"></p><span class="small">Automatically included when you copy any phase.</span></section><section id="ideas-progress" class="ideas-progress" hidden><div class="ideas-progress-row"><label class="ideas-check-label"><input type="checkbox" class="ideas-check" id="ideas-complete-all">Mark entire plan implemented</label><span class="small" id="ideas-progress-label" aria-live="polite"></span></div><div class="ideas-progress-track" role="progressbar" id="ideas-progress-track" aria-label="Implemented phases" aria-valuemin="0" aria-valuemax="100"><div class="ideas-progress-fill" id="ideas-progress-fill"></div></div><span class="small">Progress is saved on this browser/device.</span></section><nav id="ideas-index" class="ideas-index" aria-label="Quick phase index" hidden><h3>Quick phase index</h3><span class="small">Check implemented phases or tap a title to jump to its prompt.</span><div id="ideas-index-list" class="ideas-index-list"></div></nav><div id="ideas-list" class="info-groups"></div><div id="ideas-status" class="ideas-status" role="status" aria-live="polite"></div><textarea id="ideas-fallback" class="ideas-fallback" aria-label="Copyable phase prompt" readonly hidden></textarea></div></dialog>
 <section class="player" id="player" aria-label="Game player" hidden>
 <div class="playerbar"><button class="btn" id="back">← Library</button><strong id="playing"></strong><div class="player-actions"><a class="btn" id="direct" target="_blank" rel="noopener">Open separately ↗</a><button class="btn" id="fullscreen">Fullscreen</button></div></div>
 <div class="hint" id="hint">If the game does not load or save correctly inside the launcher, use Open separately. Returning to the library closes the active game.</div>
@@ -176,7 +179,8 @@ const GAMES = [
               "Give Nebula Drift a fighter interception theme, Crimson Belt mining convoys and asteroid traffic, Hollow Storm ambushes and carrier groups, Void Foundry industrial fleets and heavy warships, and Abyss Gate increasingly dangerous elite formations.",
               "Replace repetitive stretches with a deliberate rhythm of small assaults, large formations, short recovery windows, scripted encounters and a recognizable buildup to the boss. Retain existing raider, Warden, supply train, asteroid and Vanguard encounters.",
               "Use controlled random alternatives within authored sections so replays differ without losing each sector's identity. Keep early encounters fair, preserve existing sector order and unlocks, and verify the current campaign and endless continuation still work."
-            ]
+            ],
+            "id": "phase-1"
           },
           {
             "title": "Phase 2 — Enemy formations & manoeuvres",
@@ -185,7 +189,8 @@ const GAMES = [
               "Add V-shaped fighter squadrons, serpentine attack chains, crossing formations from opposite edges, staggered bomber escorts and wide fan attacks.",
               "Add retreat-and-return fighters, flanking squadrons and slow heavy warships protected by smaller escorts. Keep paths readable with clear entry and exit behavior; avoid unavoidable encirclement.",
               "Assign formations to appropriate sectors and difficulty ranges, vary their composition and spacing on repeat runs, cap active enemies/projectiles, and test formation cleanup, collisions and existing scoring."
-            ]
+            ],
+            "id": "phase-2"
           },
           {
             "title": "Phase 3 — Planetary battlefields",
@@ -194,7 +199,8 @@ const GAMES = [
               "Create modular terrain themes for a desert military outpost, ocean assault, frozen mountain installation and industrial metropolis. Add matching scrolling artwork consistent with DemonStar's current painted sci-fi style.",
               "Add ground tanks, armored convoys, bunkers, anti-air turrets, battleships, floating platforms and factory defenses with distinct attack patterns and visuals. Reuse damage, rewards, health and projectile foundations.",
               "Build short test mission sections for the new environments without renumbering the original campaign yet. Balance aircraft and surface targets together, keep projectiles readable, and test scrolling, target despawn and performance."
-            ]
+            ],
+            "id": "phase-3"
           },
           {
             "title": "Phase 4 — Interactive & destructible scenery",
@@ -203,7 +209,8 @@ const GAMES = [
               "Add fuel tanks, supply depots, military buildings, fortified bridges, radar towers and enemy hangars. Hangars launch fighters until disabled; selected tanks or containers can trigger a small local explosion.",
               "Allow supply depots and marked structures to reveal existing salvage, repairs or weapon pickups when destroyed. Add visual damage states, debris and smoke using current effects rather than expensive new rendering systems.",
               "Introduce a few multi-part installations whose turrets or launch pads can be destroyed independently. Clearly distinguish shootable targets from decoration, cap spawned enemies and ensure a target can only grant its rewards once."
-            ]
+            ],
+            "id": "phase-4"
           },
           {
             "title": "Phase 5 — Environmental hazards & transitions",
@@ -212,7 +219,8 @@ const GAMES = [
               "Add drifting debris fields, denser asteroid passages, electrical storms, volcanic eruptions and occasional meteor showers. Use clearly telegraphed strikes, safe lanes and short hazard windows; avoid unavoidable damage or obscured bullets.",
               "Support smooth mid-mission transitions between scrolling environments, such as open space approaching a shipyard or a planetary surface entering an industrial base. Preserve camera orientation and controls.",
               "Combine hazards with suitable enemy formations, include short recovery windows and allow modest seeded variation. Cap effect and obstacle counts, preserve boss arenas and ensure existing low-level missions remain approachable."
-            ]
+            ],
+            "id": "phase-5"
           },
           {
             "title": "Phase 6 — Distinctive miniboss encounters",
@@ -221,7 +229,8 @@ const GAMES = [
               "Add a heavy assault cruiser, twin elite fighters, armored missile platform, mobile ground fortress, fighter-launching carrier and experimental beam warship.",
               "Give each miniboss a recognizable silhouette, two or three readable attacks and a distinct role in its sector. Let some missions feature more than one miniboss, separated by ordinary combat and recovery windows.",
               "Reward victories with existing salvage and pickups. Prevent simultaneous overlapping boss encounters, balance fight length and telegraphs, and ensure a miniboss cannot block normal mission completion if it retreats or is destroyed."
-            ]
+            ],
+            "id": "phase-6"
           },
           {
             "title": "Phase 7 — Capital ship battles",
@@ -230,7 +239,8 @@ const GAMES = [
               "Create a few memorable capital ships such as missile destroyers, heavy battleships and escort carriers. Include independently destructible turrets, engines, shield generators and missile batteries.",
               "Give individual components simple attack and damage behavior; disabling them should visibly weaken the vessel. Support ships entering from the side, moving alongside the player or scrolling through the battlefield.",
               "Add occasional friendly-versus-hostile fleet encounters with readable allegiance and projectiles. Keep the player's role central, balance component rewards to prevent farming, and cap effects, parts and fighters."
-            ]
+            ],
+            "id": "phase-7"
           },
           {
             "title": "Phase 8 — Secrets & bonus encounters",
@@ -239,7 +249,8 @@ const GAMES = [
               "Add clearly hinted destructible scenery secrets and rare alternate encounter routes, including an optional warp gate leading to a short bonus stage. Keep normal mission progression available if players ignore or miss secrets.",
               "Reuse the existing weapon, repair, bomb, overdrive and salvage pickups instead of introducing new currencies. Add small visual/audio cues and a brief bonus-stage completion summary.",
               "Make rare encounters vary between runs, keep rewards balanced, prevent duplicate reward claims and return players safely to the correct campaign section after a bonus stage."
-            ]
+            ],
+            "id": "phase-8"
           },
           {
             "title": "Phase 9 — Expand the campaign to 18 missions",
@@ -248,7 +259,8 @@ const GAMES = [
               "Use this proposed order: 1 Nebula Drift; 2 Crimson Belt; 3 Desert Outpost; 4 Ocean Assault; 5 Orbital Shipyard; 6 Frozen Expanse; 7 Hollow Storm; 8 Industrial Metropolis; 9 Volcanic Basin; 10 Asteroid Labyrinth; 11 Enemy Fleet Graveyard; 12 Void Foundry; 13 Alien Jungle; 14 Fortress Moon; 15 Orbital Defense Ring; 16 Enemy Homeworld; 17 Citadel Assault; 18 Abyss Gate.",
               "Give every added mission its own backdrop, encounter sequence, appropriate surface targets or space formations, optional hazards and a distinctive final boss. Build new bosses using the existing attack-pattern foundation and retain their unique art style. Do not just increase health or damage.",
               "Remove fixed five-sector assumptions from campaign completion, boss selection, background lookup, scaling and endless cycling. Rebalance difficulty, salvage and upgrade opportunities across the longer campaign. Preserve the original five-stage run as an optional classic campaign if needed for existing progression, and migrate saved records without losing permanent upgrades. Test victory and endless entry for both supported campaign lengths."
-            ]
+            ],
+            "id": "phase-9"
           },
           {
             "title": "Phase 10 — Mission authoring foundation & polish",
@@ -257,7 +269,8 @@ const GAMES = [
               "Allow timed encounter sections, alternative encounter groups, environmental transitions and boss triggers to be authored through mission definitions without editing the core player combat or renderer for each new level.",
               "Add a lightweight developer-only mission preview or test selector to validate individual levels and encounters quickly. Do not add new mandatory player-facing menus or replace the existing arcade presentation.",
               "Validate catalogue references, encounter duration, entity cleanup, scaling, performance, keyboard/touch controls, existing saves, classic and expanded campaign completion, and endless mode. Keep future level additions simple and preserve the visual and gameplay identity of DemonStar."
-            ]
+            ],
+            "id": "phase-10"
           }
         ]
       }
@@ -343,7 +356,8 @@ const GAMES = [
               "Add a weekly challenge with one authored scoring modifier or target, a calendar of completed challenges, personal bests and a streak counter. Let players replay missed challenges without requiring a server.",
               "Reuse the existing placement validator, scoring, hint rules and board renderer. Separate assisted and unassisted records, store the seed and completed result, and prevent retrying a daily board from awarding duplicate completion credit.",
               "Add a compact Challenges menu card and a completion summary. Test date rollover, saved-game resumption and the same seeded board on reload."
-            ]
+            ],
+            "id": "phase-1"
           },
           {
             "title": "Phase 2 — Rival leagues & tournament seasons",
@@ -352,7 +366,8 @@ const GAMES = [
               "Introduce a reusable season catalogue and unlock Season 2 after the existing Season 1 championship. Add varied bracket formats and an optional round-robin club league with standings and tie-breakers.",
               "Build a rival profile panel showing head-to-head wins, losses, best margins, encounter history and unlockable rivalry milestones. Keep existing Season 1 records and the Mabel Kane Grand Final intact.",
               "Persist tournament matches and league progress safely. Prevent duplicate advancement after reload and keep AI thinking responsive on mobile."
-            ]
+            ],
+            "id": "phase-2"
           },
           {
             "title": "Phase 3 — Puzzle workshop & new word modes",
@@ -361,7 +376,8 @@ const GAMES = [
               "Add a separate Letter Lock challenge where designated letters must be used, and a limited-move High Score challenge. Reuse existing validation and scoring with mode-specific rule configuration.",
               "Give each puzzle a three-star goal, hint policy, solution-checking feedback and replay option. Ensure multiple valid solutions are accepted rather than requiring one exact answer.",
               "Create a reusable scenario catalogue and a test helper that validates starter layouts, available letters and solvability. Keep the existing six play formats unchanged."
-            ]
+            ],
+            "id": "phase-3"
           },
           {
             "title": "Phase 4 — Club progression & cosmetic rewards",
@@ -370,7 +386,8 @@ const GAMES = [
               "Add an achievement catalogue for long words, high-value plays, rival victories, bonus anagrams and puzzle mastery. Track verified events centrally, with one-time rewards and retroactive credit only where existing records support it.",
               "Unlock cosmetic tile sets, board themes and club trophies without altering letter values or competitive scoring. Add a collection gallery and allow switching back to the original gold-and-purple design.",
               "Use versioned save fields and migration defaults. Keep achievements, cosmetic unlocks and rank progression separate from active match state."
-            ]
+            ],
+            "id": "phase-4"
           },
           {
             "title": "Phase 5 — Word journal & training",
@@ -379,7 +396,8 @@ const GAMES = [
               "Build targeted practice drills for short hooks, prefixes and suffixes, crosswords and anagrams using the existing dictionary and hint index. Offer optional explanations of scoring and placement errors.",
               "Add post-game statistics showing word-length distribution, multiplier use, missed opportunities where confidently detectable, and comparison with the player's own records. Do not invent word definitions or require a remote dictionary service.",
               "Keep journal storage bounded and avoid heavy dictionary searches on the UI thread. Validate that training does not alter competitive records or existing game rules."
-            ]
+            ],
+            "id": "phase-5"
           },
           {
             "title": "Phase 6 — Local multiplayer & custom matches",
@@ -388,7 +406,8 @@ const GAMES = [
               "Add a custom match setup with selectable board size where supported, rack size, timers and scoring modifiers. Centralize settings in a rules configuration and clearly label custom records separately from standard scores.",
               "Add a rematch option, match history and safe pause/resume or a clear forfeit confirmation. Preserve existing AI Duel and Blitz behavior.",
               "Test turn handover, timer expiry, invalid moves, ties, rack replenishment, saved state and mobile interaction. Do not add online multiplayer or a backend in this phase."
-            ]
+            ],
+            "id": "phase-6"
           }
         ]
       }
@@ -579,7 +598,8 @@ const GAMES = [
               "Make Peasant choose basic affordable moves with frequent mistakes; Squire use simple priorities; Knight retain approximately current behavior; Veteran assess threats and income; Warlord choose strong tactical moves; Grand Marshal and Overlord use bounded lookahead, resource planning and better discard decisions. Keep all AI plays legal.",
               "Improve high-level scoring for both victory routes (castle reaches 100 or rival castle falls), actual wall absorption, bypass damage, archers, weather, civilization bonuses, settlement damage, extra turns and imminent threats. Do not give AI access to hidden human cards or future random draws.",
               "Separate tactical intelligence from card advantages so each can be tuned independently. Keep local two-player and existing Hero's Quest intact. Show clear difficulty descriptions and use repeatable simulations to tune win rate, match length, affordable plays and difficulty progression."
-            ]
+            ],
+            "id": "phase-1"
           },
           {
             "title": "Phase 2 — Difficulty-weighted cards & warlord personalities",
@@ -589,7 +609,8 @@ const GAMES = [
               "Add selectable Fair Draws (normal card distribution at any intelligence level) and Assisted Difficulty (profile-specific weighting). Explain advantages in setup; do not silently rig draws, force lethal cards, grant free resources, or change human odds. No mid-match difficulty changes.",
               "Add reusable warlord personalities independent of difficulty: Aggressor favors military/siege; Architect favors castle construction; Guardian favors walls/garrison/repair; Merchant favors economy; Archmage favors magic; Saboteur favors resource denial. Use both modest draw weighting and AI scoring preferences, compatible with seven existing civilizations.",
               "Expose a short opponent dossier and preview of draw tendencies; test thousands of seeded draws for actual proportions, rarity, legal civilization cards, affordability and variance. Ensure even the easiest opponent can attack and win, and the hardest can be defeated."
-            ]
+            ],
+            "id": "phase-2"
           },
           {
             "title": "Phase 3 — Kingdom Conquest: persistent territorial campaign",
@@ -599,7 +620,8 @@ const GAMES = [
               "Resolve every player-involved invasion through the existing six-card turn-based battle engine, including both current win conditions, all 109 cards, civilization bonuses, weather, buildings and animations. Do not build a separate tactical combat system. Use a match-context object to pass territory-specific setup and return the result to the map.",
               "Winning an attack claims the territory; defeat leaves it with its previous owner; mutual ruin does not grant a capture. Store a campaign battle ID and resolve the outcome once. Return to the map after each battle with a clear report. Keep quick matches completely independent.",
               "Introduce a simple campaign turn: choose one attack or preparation action, then end turn so rival kingdoms can act. Save ownership, turn, difficulty and pending battle context locally with versioned campaign saves. Support continue, new campaign and surrender confirmation. Make initial maps handcrafted and expandable through data."
-            ]
+            ],
+            "id": "phase-3"
           },
           {
             "title": "Phase 4 — Rival expansion, counterattacks & territory defense",
@@ -609,7 +631,8 @@ const GAMES = [
               "Allow the player to defend any threatened territory through the same game, with modest starting wall, castle, archers or resource bonuses from its local garrison. Winning retains the territory; losing transfers it to the attacker. Use bounded attack frequency, cooldowns and early protection so the player is not overwhelmed by simultaneous invasions.",
               "Add clear arrows/frontline highlights, enemy intent, recent conquest history and territorial threat indicators. Rival empires can expand, shrink, recover and lose capitals; preserve stable faction identities and fair opportunities to reclaim lost land.",
               "Keep the number of decisions per campaign turn manageable. Test ownership transitions, multiple threats, capital defeat, draws, retreat rules, persistence and duplicate resolution."
-            ]
+            ],
+            "id": "phase-4"
           },
           {
             "title": "Phase 5 — Regional economy, fortifications & strategic preparation",
@@ -619,7 +642,8 @@ const GAMES = [
               "Introduce simple supply connections to the home capital through controlled adjacent territories. Isolated territories have reduced income or reinforcement access, not instant destruction. Give the player meaningful choices between claiming valuable economic regions, securing borders and attacking enemy strongholds.",
               "Add region-specific battle conditions based on existing battlefields and weather: frost passes, desert trade routes, volcanic fortresses, woodland strongholds and storm coasts. Retain normal card-match victory conditions and balance. Make AI respect the same strategic costs and supply rules.",
               "Offer campaign economy summaries, territory upgrades and an end-turn forecast. Test caps, capture rewards, disconnected territory recovery, AI spending, save/reload and prevention of resource duplication."
-            ]
+            ],
+            "id": "phase-5"
           },
           {
             "title": "Phase 6 — Regional campaigns, rival kingdoms & capital sieges",
@@ -629,7 +653,8 @@ const GAMES = [
               "Capital sieges remain normal card battles with transparent starting bonuses or optional scenario modifiers, not new combat rules. Capture capitals to weaken or defeat rival factions according to the campaign's victory rules; allow reclaiming lost lands. Include alternative campaign goals such as controlling a majority of territories or holding specified regions for several turns.",
               "Add optional regional challenges and rewards (conquer a pass, rescue a besieged town, break a blockade, reclaim a capital), campaign chronicles and cosmetic banners or scenario unlocks. Avoid mandatory card grinding or unfair permanent stat stacking.",
               "Maintain a consistent map style, readable mobile controls, compact territory information and a campaign save/resume system. Validate all maps for connectivity, legal faction starts, reachable objectives, balanced resource distribution and legitimate victory/defeat."
-            ]
+            ],
+            "id": "phase-6"
           }
         ]
       }
@@ -829,7 +854,8 @@ const GAMES = [
               "Create separate data-driven baseline, cluster and major-wave schedules. Begin with baseline pressure and simple warned major assaults; later phases expand cluster formations and enemy abilities. Ordinary enemies must not permanently block a major-wave timer or prevent construction.",
               "Expose elapsed survival time, next major assault countdown, active threats and a short directional warning in the existing HUD. Keep the interface minimal and distinguish baseline enemies from major-wave enemies internally.",
               "Use a shared enemy spawn queue with capped active enemies, queued spawns and releases per update. Keep Classic modes on their original wave rules; test grace period, overlapping pressure, CPU destruction, restart and performance before expanding the roster."
-            ]
+            ],
+            "id": "phase-1"
           },
           {
             "title": "Phase 2 — Vector resource economy: Carbon, Silicon & Copper",
@@ -840,7 +866,8 @@ const GAMES = [
               "Add a configurable Material Refinery with three recipes for refined Carbon, Silicon and Copper, using a shared recipe catalogue with input/output quantities, processing time and power requirements. Make early walls, basic towers and mining affordable before refined resources are needed.",
               "Give each building a compact inventory/status display; show global stored, reserved and available resources separately. Credits need no physical warehouse. Existing Research can remain as an optional progression currency where useful.",
               "Author all costs and resources through shared definitions and mode-specific economy settings, not scattered conditionals. Test mining, depletion, storage capacity, refinery input/output conservation and old mode compatibility."
-            ]
+            ],
+            "id": "phase-2"
           },
           {
             "title": "Phase 3 — Physical cargo drones & industrial supply chains",
@@ -851,7 +878,8 @@ const GAMES = [
               "Add specialized capacity hubs and an ammunition-capable logistics role as extension points for later phases. Preserve existing Drone Bays and ordinary haulers; avoid individual drone micromanagement.",
               "Provide concise overlays for routes and cargo, with statuses such as waiting for storage, collecting, delivering, starved and output full. Add limited priority settings for critical supply jobs.",
               "Use cached candidate destinations and staggered job searches rather than scanning all buildings every frame. Verify conservation during destruction, rerouting, full storage, blocked production, restart and large industrial districts."
-            ]
+            ],
+            "id": "phase-3"
           },
           {
             "title": "Phase 4 — Independent energy networks & utility infrastructure",
@@ -862,7 +890,8 @@ const GAMES = [
               "Add a selectable energy overlay showing network boundaries or colors, links, generation, demand, battery charge and shortage states. Keep passive walls independent of power.",
               "Introduce Vector-inspired utility structures: Credit Magnet for nearby dropped credits, Credit Uplink for an ongoing credit income role, Radar Array for extended detection, Restoration Array for repairs, and Shield Generator as a foundation for the next combat phase. Reuse existing repair behavior where appropriate instead of duplicating it.",
               "Rebuild topology only when infrastructure changes or at a bounded maintenance interval. Test isolated networks, overlapping nodes, brownouts, battery split/merge, destroyed relays and independent outposts."
-            ]
+            ],
+            "id": "phase-4"
           },
           {
             "title": "Phase 5 — Fabricators, ammunition & specialized Vector towers",
@@ -873,7 +902,8 @@ const GAMES = [
               "Distinguish projectile damage, explosive splash, continuous shield-stripping beams, slowing, stasis/control and radial shockwaves. Make Shield Laser effective against shields but relatively weak against exposed hull; give anti-air weapons explicit target eligibility and mortar minimum-range behavior.",
               "Expose ammunition, energy, target priorities, range and operational status on selected towers. Add warning indicators for disconnected power, ammunition shortage and blocked logistics without filling the battlefield with text.",
               "Use shared tower, weapon, projectile, beam and status-effect definitions. Balance industrial throughput against ammunition demand; test delivery, magazine consumption, target eligibility, status expiry, splash damage and original Classic tower behavior."
-            ]
+            ],
+            "id": "phase-5"
           },
           {
             "title": "Phase 6 — Vector enemy families, shields & tactical targeting",
@@ -884,7 +914,8 @@ const GAMES = [
               "Introduce telegraphed ranged attacks and specialized movement: phasing with clear visibility cues and defined collision rules, ranged stand-off shooters, orbiting gunships, and area-damage kamikazes. Avoid making enemies merely larger versions of each other.",
               "Add reusable enemy abilities and modifier definitions so stronger Mk.II or shielded variants can reuse a base type. Make enemy visuals recognizable using Neon Bastion's geometric style.",
               "Test pathing and blocked routes, player/building/CPU target selection, shield overflow and regeneration, phaser transitions, air eligibility, explosions and performance with hundreds of simulated enemies."
-            ]
+            ],
+            "id": "phase-6"
           },
           {
             "title": "Phase 7 — Transporters, siege platforms & coordinated clusters",
@@ -895,7 +926,8 @@ const GAMES = [
               "Expand the separate cluster layer from Phase 1 with authored weak, mixed, kamikaze, ranged, air, heavy, transport and air-support groups, plus an adaptive weighted cluster chosen from currently unlocked enemies.",
               "Use reusable group definitions with entry direction, formation spacing, release timing, target doctrine and allowed modifiers. Include coordinated escorts and shielded assault groups; make side attacks and formations readable rather than random unfair spawns.",
               "Validate cargo and group accounting, support-shield expiration, safe spawning, formation cleanup, projectile attacks and spawn caps. Use staggered updates and existing spatial hashing for large battles."
-            ]
+            ],
+            "id": "phase-7"
           },
           {
             "title": "Phase 8 — Major waves, milestones & complete Vector Survival progression",
@@ -906,7 +938,8 @@ const GAMES = [
               "Use authored wave groups and allowed enemy pools, with independent spawn modifiers and a late-game loop that repeats advanced encounters instead of restarting the weak introductory sequence. Keep difficulty growth bounded and allow ordinary pressure to continue between major waves.",
               "Provide a compact Vector Survival scenario setup with seed, difficulty, pressure rate and optional advanced economy settings. Add separate survival records, major waves survived, enemy kills and industrial output summaries; keep Classic scores and campaign progression untouched.",
               "Extend the existing Codex to document the new economy, power networks, tower logistics, enemies and pressure schedules. Validate all catalogue references, run restart, loss, milestone uniqueness, save migration where applicable, offline export and long-run performance. Do not add unrelated exploration RPG systems, new campaigns or prestige mechanics simply to increase content."
-            ]
+            ],
+            "id": "phase-8"
           }
         ]
       }
@@ -1009,7 +1042,8 @@ const GAMES = [
               "Begin with a Terran foothold, neutral worlds and Hive-held systems. Show accessible neighboring planets, enemy strength, terrain, route travel and likely rewards. Limit each early strategic turn to a small number of meaningful orders; no real-time losses while away.",
               "Introduce a shared battle-request/result contract that accepts a planet, operation, army roster, deployment, enemy profile and reward context. Use existing auto-battle simulation, campaign shop, research and units. If the planetary expansion is not installed, resolve one ordinary assault per planet; integrate regional control later without changing the contract.",
               "Keep sector progression in a separate versioned save from the existing campaign; retain the planetfall-campaign key and existing roster/research. Save pending battle context and resolve captures/rewards exactly once. Test return to map, loss, retry, reload and original modes."
-            ]
+            ],
+            "id": "phase-1"
           },
           {
             "title": "Phase 2 — Expeditionary armies & fleet transport",
@@ -1018,7 +1052,8 @@ const GAMES = [
               "Move armies along adjacent sector routes with an explicit turn cost, visible destination and readiness. Prevent one roster from participating in two missions at once. Do not implement a separate space combat simulator; fleets represent transport, logistics and orbital support.",
               "Use a configurable casualty policy for conquest only (e.g. recover a portion of losses and damaged vehicles); show surviving forces and replacements before redeployment. Never impose permanent losses on the original campaign or skirmish.",
               "Reuse existing army composition/deployment UI. Test unavailable armies, stranded units, transfer conservation, lost staging points and saved transit."
-            ]
+            ],
+            "id": "phase-2"
           },
           {
             "title": "Phase 3 — Hive strategic offensive & counterinvasions",
@@ -1027,7 +1062,8 @@ const GAMES = [
               "Show telegraphed counterinvasions with target, threat, time remaining and possible reinforcement choices. All player-involved invasions/defenses launch the same existing battlefield engine; abstract distant Hive-vs-neutral conflicts with deterministic seeded outcomes.",
               "Make losses recoverable: retreat to a connected friendly world, reclaim lost planets and avoid unavoidable attack floods. Cap attacks per turn and provide an early-game grace period. Never advance enemy turns while a battle is active or while offline.",
               "Integrate planetary garrisons and regional defense if that expansion is installed; otherwise use modest planet-level bonuses. Persist pending threats and resolve ownership only once."
-            ]
+            ],
+            "id": "phase-3"
           },
           {
             "title": "Phase 4 — Military logistics & strategic supply lines",
@@ -1036,7 +1072,8 @@ const GAMES = [
               "Add supply depots, orbital staging hubs and fortified routes as lightweight strategic upgrades. Isolated armies suffer bounded reinforcement/recovery delays, not instant destruction; provide convoy, relief and reopening missions through the operation catalogue when available.",
               "Show route capacity, threatened connections, army readiness and predictable turn costs. Do not let supply, repair and recruitment multiply the same resources or create unrecoverable shortages.",
               "Test connected/disconnected graphs, blockade recovery, simultaneous transfers, AI costs and save/load consistency."
-            ]
+            ],
+            "id": "phase-4"
           },
           {
             "title": "Phase 5 — Sector war objectives & the Hive stronghold",
@@ -1045,7 +1082,8 @@ const GAMES = [
               "Create authored sector scenarios with distinct route topology and starting positions, including a small introductory sector and a full ten-world-plus war. Use the existing boss roster, environmental themes and research rather than inventing a second progression tree.",
               "Integrate multi-region planetary sieges and specialized operations where installed. Offer optional post-victory defense or a new sector with configurable carryover, not unlimited automatic stat inflation.",
               "Add a campaign chronicle, casualties/recruitment summaries and map filters. Test legitimate victory, retreat, defeat, reload of pending battles, mobile readability and compatibility with the original campaign."
-            ]
+            ],
+            "id": "phase-5"
           }
         ]
       },
@@ -1061,7 +1099,8 @@ const GAMES = [
               "Use one or two existing campaign worlds as a pilot, then expand the existing ten worlds through templates. Preserve the original linear campaign and skirmish unchanged. Allow this mode to work independently or as a child of Galactic Conquest via shared planet/region ownership IDs.",
               "Launch existing real-time auto-battles when contesting adjacent regions. Pass scenario parameters through a shared battle-context interface; use ordinary Hive base assaults until more operation types exist. Capture regions only after a valid win, persist the result exactly once, and return to the region map.",
               "Show liberation percentage, enemy strength, connected friendly regions, objectives and remaining strongholds. Save regional ownership and pending battles in a versioned occupation state; do not overwrite the original campaign."
-            ]
+            ],
+            "id": "phase-1"
           },
           {
             "title": "Phase 2 — Forward operating bases & garrisons",
@@ -1070,7 +1109,8 @@ const GAMES = [
               "Let the player assign actual roster units and turrets as garrisons rather than duplicating them. Local defense affects starting positions, available defenders and reinforcement access in defense missions; use caps and clear previews.",
               "Make forward bases support recovery, reinforcement and reconnaissance with simple between-battle costs. Avoid adding civilian population or industrial production chains. Damaged facilities can be repaired or abandoned.",
               "Test exclusive assignments, capture/loss of bases, recovery with scarce credits, mobile map controls and persistence."
-            ]
+            ],
+            "id": "phase-2"
           },
           {
             "title": "Phase 3 — Infestation, reconnaissance & regional pressure",
@@ -1079,7 +1119,8 @@ const GAMES = [
               "Provide scouting actions and radar intel that reveal estimated enemy strength, hazards and nearby threats before deployment. Low intel should create uncertainty, not untelegraphed instant defeat.",
               "Allow Hive pressure to recover in neglected regions and trigger warnings for adjacent incursions. Suppression missions, strongholds and garrisons reduce pressure through understandable effects. Use campaign turns, not wall-clock time.",
               "Integrate Hive strategic turns if Galactic Conquest is installed; maintain a single authority for regional attacks. Test threat caps, scouting consistency, save/reload and recovery."
-            ]
+            ],
+            "id": "phase-3"
           },
           {
             "title": "Phase 4 — Defense, relief & counteroffensive",
@@ -1088,7 +1129,8 @@ const GAMES = [
               "Create optional military relief and rescue objectives: relieve a besieged outpost, recover isolated units, secure a landing zone, reopen a corridor and retake a lost region. Reuse existing drop-pod, orbital strike and rally abilities with explicit scenario limits.",
               "Give winning defenders a bounded reward and stable territory; defeat transfers control or damages a base according to documented rules. Allow retreat and recovery; do not delete a whole campaign after a single loss.",
               "Queue threats so players choose priorities rather than fighting endless repetitive battles. Keep all unresolved actions paused during battles and offline; test multiple warnings and one-time results."
-            ]
+            ],
+            "id": "phase-4"
           },
           {
             "title": "Phase 5 — Full planetary liberation & occupation progression",
@@ -1097,7 +1139,8 @@ const GAMES = [
               "Require a clear combination of regional control and final Hive stronghold defeat to liberate a world. Use existing Overlord bosses and base structures as capstones; allow individual planets to have different authored objectives.",
               "Expose a planet-level summary that Galactic Conquest can consume: owner, liberation, garrison, threat, supply status and readiness. When both expansions are present, derive planet control from region results instead of duplicating rewards or ownership.",
               "Add map/region catalogues for all ten existing world themes in stages. Test complete liberation, subsequent defense, losing/reclaiming a region, new saves and old-mode regression."
-            ]
+            ],
+            "id": "phase-5"
           }
         ]
       },
@@ -1113,7 +1156,8 @@ const GAMES = [
               "Keep the existing Terran/Hive unit catalogues, movement, combat, collision, VFX, terrain, turret placement, research and skirmish controls. Route all mission outcomes through one result handler with win/loss/draw and a unique battle ID, not separate combat engines.",
               "Add an operations selection and briefing view with objectives, enemy intel, terrain, constraints, and estimated challenge. Make operations playable as standalone scenarios and callable by future planet/sector campaigns.",
               "Test old campaign assaults, pause/speed, victory, defeat, restart and reward deduplication. Keep custom skirmish and existing saves compatible; provide optional deterministic seeds for test scenarios."
-            ]
+            ],
+            "id": "phase-1"
           },
           {
             "title": "Phase 2 — Defensive operations & last stands",
@@ -1122,7 +1166,8 @@ const GAMES = [
               "Make defensive positions meaningful using existing terrain, towers, infantry, medics and artillery. Provide manageable reinforcement budgets, support limits and clear warning cues; avoid requiring endless enemy kills.",
               "Add escalating but bounded wave templates, diverse swarm compositions and optional roaming boss finales. Do not replace ordinary campaign assaults or make turret placement mandatory in every operation.",
               "Verify objective destruction, survival timer respecting pause/speed, simultaneous final events, performance at large unit counts and repeatable rewards."
-            ]
+            ],
+            "id": "phase-2"
           },
           {
             "title": "Phase 3 — Convoys, extraction & rescue operations",
@@ -1131,7 +1176,8 @@ const GAMES = [
               "Make convoy paths, ambush regions and evacuation zones visible during briefing. Allow mixed formations, air cover, turret support where appropriate and bounded enemy reinforcement waves. Use existing rally/drop-pod/orbital support with scenario-specific caps.",
               "Define explicit success thresholds (e.g. sufficient convoy vehicles reach extraction), partial success where useful, and loss conditions. No indefinite stalls: detect blocked routes and provide clear failure/recovery behavior.",
               "Test escort movement, destroyed targets, unreachable destinations, enemy pursuit, timer behavior and integration with existing combat without breaking normal units."
-            ]
+            ],
+            "id": "phase-3"
           },
           {
             "title": "Phase 4 — Breakthrough, liberation & multi-front engagements",
@@ -1140,7 +1186,8 @@ const GAMES = [
               "Introduce compact objective-zone definitions with clear capture/hold rules and contesting enemy presence. Allow deployment presets and limited reinforcements at defined fronts. Ensure existing autonomous units prioritize required objective targets appropriately without ignoring threats.",
               "Create several authored scenario layouts using fortified, canyon, forest, marsh and orbital maps. Distinguish optional bonus targets from required objectives; no impossible capture because of aircraft or inaccessible terrain.",
               "Test objective transitions, multiple fronts, simultaneous captures, AI pathing, no-target behavior and performance. Expose these templates for occupation/conquest callers."
-            ]
+            ],
+            "id": "phase-4"
           },
           {
             "title": "Phase 5 — Titan hunts & specialized Hive encounters",
@@ -1149,7 +1196,8 @@ const GAMES = [
               "Make army composition matter: anti-heavy armor, long-range artillery, infantry screens, medics, air support and turrets should have situational strengths. Telegraph dangerous actions and avoid unavoidable map-wide damage or bosses that merely have huge HP.",
               "Add a data-driven encounter catalogue with boss abilities, wave timing, arena, objective and reward. Offer variations such as two protected monsters, moving bosses and hatchery-supported targets while respecting performance limits.",
               "Test target selection, support interactions, boss death, simultaneous victory/loss and large battle performance. Keep existing campaign bosses and their progression intact."
-            ]
+            ],
+            "id": "phase-5"
           },
           {
             "title": "Phase 6 — Operation chains, persistent forces & balancing",
@@ -1158,7 +1206,8 @@ const GAMES = [
               "Offer a configurable persistent roster and casualty/recovery policy for campaign chains only. Preserve current research and recruitment; add modest veteran or regiment distinctions only through existing stat/roster foundations. Keep one-off operations and skirmish independent.",
               "Award existing credits/research points with capped optional objectives. Show after-action reports: casualties, objective completion, surviving forces, support usage and reward breakdown. Prevent retry/reload reward farming.",
               "Add a compact reusable mission authoring schema and several difficulty presets. Verify all operations in isolation and in chains, save/resume, old campaign progression, pause/speed, responsive deployment and low-end performance."
-            ]
+            ],
+            "id": "phase-6"
           }
         ]
       }
@@ -1306,7 +1355,8 @@ const GAMES = [
               "Add a craftable survey scanner that briefly detects nearby rare deposits, wreckage and creature nests, using a modest energy-cell cost or cooldown. Reuse the existing item, recipe and prop catalogues.",
               "Introduce several small seeded points of interest: crashed survey drones, abandoned field camps, sealed supply pods and ancient observation pillars. Give each distinct visuals and modest themed loot using existing resources.",
               "Add an exploration journal for discovered landmarks and first-time resource finds, linked to the existing Codex. Keep it optional and prevent duplicate discovery rewards when chunks unload or profiles reload."
-            ]
+            ],
+            "id": "phase-1"
           },
           {
             "title": "Phase 2 — Outpost construction & quality of life",
@@ -1315,7 +1365,8 @@ const GAMES = [
               "Add a repair interaction that consumes appropriate existing materials, a clear damaged-building indicator and a safe dismantle preview with balanced partial refunds. Preserve all existing structures and their inventories.",
               "Improve construction with a repeat-placement option for walls and deck plates, a placement cost preview and clearly indicated blocked tiles. Maintain keyboard and touch controls.",
               "Give storage crates optional names, add a nearby-storage ingredient view and allow crafting from nearby containers only when explicitly enabled. Handle ingredient deductions atomically and keep full inventories from losing items."
-            ]
+            ],
+            "id": "phase-2"
           },
           {
             "title": "Phase 3 — Alien weather & hazardous expeditions",
@@ -1324,7 +1375,8 @@ const GAMES = [
               "Introduce localized volcanic heat vents, spore pockets and electrical crystal fields with readable warning effects and modest exposure penalties. Keep the crash basin and normal early-game routes safe.",
               "Add a few craftable protective suit modules and consumables that reduce specific environmental effects, using existing sulfur, glass, moss and crystal resources. Make protection optional for ordinary exploration.",
               "Show current conditions and hazards through the existing HUD and Codex; persist weather state where necessary and offer a reduced-effects setting. Do not add excessive survival meters or make weather an unavoidable death spiral."
-            ]
+            ],
+            "id": "phase-3"
           },
           {
             "title": "Phase 4 — Wildlife ecology & field research",
@@ -1333,7 +1385,8 @@ const GAMES = [
               "Give selected existing dinosaurs and alien creatures simple behaviors such as grazing, fleeing, defending nests or following nearby herd members. Use capped local checks instead of simulating wildlife across the whole map.",
               "Introduce a small research station and optional field observations: identify species, collect samples and complete Codex entries for practical recipe unlocks. Use existing creature drops and relic fragments rather than many new currencies.",
               "Add a limited wildlife feeding and taming foundation for one peaceful species, with a simple follow/stay command and persistent identity. Keep it optional, prevent unlimited companion stacking and avoid changing existing hostile or boss encounters."
-            ]
+            ],
+            "id": "phase-4"
           },
           {
             "title": "Phase 5 — Energy & small-scale automation",
@@ -1342,7 +1395,8 @@ const GAMES = [
               "Add powered variants such as an automated greenhouse, ore processor and improved sentry. Use existing materials, timed production queues and clearly displayed input/output rates.",
               "Add a small resource extractor that works only on valid nearby deposits, respects resource availability and stores limited output. Avoid unlimited free material production or replacing manual harvesting completely.",
               "Use one reusable machine definition and production system, update distant machines with coarse bounded timers, persist queues and buffers, and prevent duplicate output on reload. Keep the interface compact and make power generation optional."
-            ]
+            ],
+            "id": "phase-5"
           },
           {
             "title": "Phase 6 — Ancient complexes & underground expeditions",
@@ -1351,7 +1405,8 @@ const GAMES = [
               "Populate these locations with themed salvage, locked rooms, environmental puzzles, existing robotic enemies and a few new guardian variants. Include guaranteed exits and clearly signposted difficulty.",
               "Use a shared encounter and loot catalogue to add optional miniboss objectives and unique sidegrade rewards, such as an energy shield module or precision pulse weapon. Keep existing roaming bosses and their recipes relevant.",
               "Persist cleared rooms, opened caches and entrance locations; support saving or safely returning to the surface from an instance. Place new entrances in unexplored areas or use safe migration rules for established worlds."
-            ]
+            ],
+            "id": "phase-6"
           },
           {
             "title": "Phase 7 — Mobility & remote outposts",
@@ -1360,7 +1415,8 @@ const GAMES = [
               "Keep cliffs, solid props and water blocked where appropriate; allow ordinary walking and combat to work exactly as before. Use simple vehicle collision and avoid adding complex driving physics.",
               "Add buildable relay stations and an optional fast-travel link between discovered, activated outposts. Require a meaningful material investment and disallow travel during combat or the beacon defense.",
               "Save rover position, cargo, fuel and relay activation per world. Prevent stranded players, inventory duplication and movement through blocked terrain; keep distant outposts inexpensive to simulate."
-            ]
+            ],
+            "id": "phase-7"
           },
           {
             "title": "Phase 8 — After the distress signal",
@@ -1369,7 +1425,8 @@ const GAMES = [
               "Add a reusable mission catalogue with optional salvage recovery, signal triangulation, specimen collection and remote outpost defense objectives. Introduce a small chain of authored missions with clear goals and existing-resource rewards.",
               "Add a few late-game sidegrade recipes and an optional repeatable defense contract with escalating but capped difficulty, using the current turret, enemy and beacon defense foundations.",
               "Conclude with an optional expedition to a major Old Ones' facility, using the instance foundation if available or a surface landmark otherwise. Preserve all completed rescue flags, free exploration and world profiles; avoid requiring a new world or resetting progress."
-            ]
+            ],
+            "id": "phase-8"
           }
         ]
       }
@@ -1598,7 +1655,8 @@ const GAMES = [
               "Finish the existing unified ledger: reconcile gross production, industrial use, essentials, trade, military and maintenance upkeep, transport, contracts, project payments, rewards and overflow against actual stock deltas. Inspect Earth transport flow accounting (noteEarthFlow currently ignores nonpositive amounts) and ensure imports and exports have correct signs and are never double counted.",
               "Extend the existing trade protection floor to cover genuine pending Ark contributions and other active construction commitments where appropriate; do not reserve completed or canceled costs. Explain reserves and competing demands, and avoid locking every resource indefinitely. Test sale, storage, freight and project interactions.",
               "Unify ordinary load and imported-save migration, including newer resource definitions and maintenance defaults, and keep the existing storage key. Verify legitimate purchase of both blocked technologies, Ark start, full-storage cases, nonnegative finite inventories and save round trips. No interstellar travel."
-            ]
+            ],
+            "id": "phase-8-19"
           },
           {
             "title": "Phase 8.20 — Civics: pollution, environment & sustainable development",
@@ -1610,7 +1668,8 @@ const GAMES = [
               "Make existing Recycling Centers, Carbon Capture Plants, Reforestation Programs, cleaner energy and ecological research matter through actual operation, workforce, power and inputs. Let well-supplied remediation gradually reverse damage, while avoiding instant cures or stacking unlimited modifiers. Reuse current buildings rather than duplicating them.",
               "Connect pollution and environmental quality to bounded healthcare pressure, happiness, productivity, population trends and regional development. Preserve existing civic formulas where sensible and avoid double penalties; give affordable recovery options even for early Earth. Optionally show regional environmental differences using the existing region model, not a new map system.",
               "Keep off-world terraforming and colony environment systems distinct; reuse their existing statistics only where relevant, and avoid imposing Earth atmospheric pollution on airless worlds. Extend save migration, tooltips, advisor and briefing; verify clean versus dirty scenarios, paused facilities, recovery, speed and offline consistency."
-            ]
+            ],
+            "id": "phase-8-20"
           },
           {
             "title": "Phase 8.21 — Physical salvage, recycling & safe fleet retirement",
@@ -1620,7 +1679,8 @@ const GAMES = [
               "Return fitted modules to inventory or explicitly account for their recovery/destruction exactly once. Block retirement of hulls assigned to expeditions, security, logistics or other active work until released; preserve prototype restrictions. Require confirmation with a clear cost/recovery preview.",
               "Extend existing recycling recipes and salvage yields to recover useful materials from damaged equipment, derelicts, industrial waste and recovered cargo. Use only a minimal scrap resource or bounded recovery queue if genuinely needed; do not add a parallel economy. Connect recovery to maintenance demand, local industry, pollution reduction and reserve settings.",
               "Allow optional recycling automation with reserve thresholds and storage-aware deposits. Test build-retire and craft-recycle loops for profit or material duplication, full storage, busy ships, repeated claims and save/reload. Preserve all current operational hulls and history."
-            ]
+            ],
+            "id": "phase-8-21"
           },
           {
             "title": "Phase 8.22 — Local side operations & living regional events",
@@ -1631,7 +1691,8 @@ const GAMES = [
               "Where appropriate offer multi-stage stories and partial success; outcomes must affect real stockpiles, condition, local morale, reputation, intelligence, research or fleet experience. Avoid excessive random penalties and new currencies.",
               "Use exclusive asset assignments and one-time resource reservations and rewards. Seal outcomes on launch or another documented deterministic boundary, persist progress and respect existing offline caps. Integrate cards into existing Ops, colony, logistics or Overwatch subtabs and briefing; avoid new rail buttons.",
               "Test unavailable ships, insufficient cargo, repeated clicks, canceled operations, recovery after shortages, save/reload and offline completion. Keep side operations optional and make future entries easy to author through data."
-            ]
+            ],
+            "id": "phase-8-22"
           },
           {
             "title": "Phase 8.23 — Finish cross-system reliability & automation",
@@ -1643,7 +1704,8 @@ const GAMES = [
               "Review local industry, exports, imports, market demand, project reserves and automation under shortages. Preserve local versus Earth inventory boundaries; ensure cargo and project contributions are deducted once. Explain operational status, bottlenecks and recovery suggestions through existing advisor and briefing.",
               "Audit silent catch blocks in core subsystem ticks and save migration: report meaningful diagnostic errors without spamming the player or crashing unrelated systems. Add a lightweight developer-only invariant check for finite/nonnegative stocks, unique assignments, valid pending outcomes, catalog references and actual ledger reconciliation.",
               "Test representative mid-game and mature colony/network scenarios, including all supplies exhausted, full storage, conflicting assignments, recovery after a shortage and reload during a pending operation. Retain existing bounded modifiers and no new large systems."
-            ]
+            ],
+            "id": "phase-8-23"
           },
           {
             "title": "Phase 8.24 — Solar System completion & Meridian Ark readiness",
@@ -1655,7 +1717,8 @@ const GAMES = [
               "Compare live and offline outcomes using the same initial state and documented elapsed simulation time, allowing intentional differences such as paused offline threat spawning. Test pause, speed controls, 16-hour catch-up cap, pending mission completion, stable outcomes, no runaway losses, and save/import migrations.",
               "Smoke-test the actual exported standalone HTML in a real browser: menus, Civics, resource ledger, colony/route views, operations, shipyard, Overwatch, frontier, save/load, and offline re-export. The current offline download helper fetches src files; make a standalone copy re-save itself or provide a working direct download instead of requiring missing source files. Check performance and desktop/mobile readability.",
               "Deliver a concise readiness checklist with verified results, any remaining limitations and the exact conditions for unlocking Phase 9. Preserve the current visual identity and existing saves; do not mark the Solar System complete until the Ark is legitimately attainable and the critical tests pass."
-            ]
+            ],
+            "id": "phase-8-24"
           }
         ]
       }
@@ -1805,7 +1868,8 @@ const GAMES = [
               "Add appropriate American pool table dimensions, pocket geometry, head-string break placement and ball sizes; add a compact English pub pool table. Preserve existing snooker table behavior and the original eight-ball house-rules option. Ensure ball-set catalogue counts match the actual legal racks.",
               "Extend pool-aware AI, practice layouts and quick-match race lengths to the added disciplines. Give nine-ball AI sensible lowest-number routes, combinations and safeties; English pool AI must follow its own legal targets rather than snooker rules.",
               "Introduce independent records, discipline-specific ratings and small standalone pool competitions through the existing tournament framework. Do not mix pool results into snooker rankings. Test legal breaks, ball in hand, fouls, win/loss conditions, both camera modes and offline play."
-            ]
+            ],
+            "id": "phase-9"
           },
           {
             "title": "Phase 10 — Short formats & match continuity",
@@ -1814,7 +1878,8 @@ const GAMES = [
               "Add optional competitive rule presets and longer best-of-9/11/19 match options, with configurable clocks where relevant. Complete colour nomination, free-ball, touching-ball and foul-and-a-miss handling in a separate stricter preset, using verified rules and explicit referee decisions rather than silently changing current house rules.",
               "Extend existing between-frame tournament resumption to allow an active match to resume at a settled shot boundary, saving exact ball positions, target/phase, player turn, scores, current break, clock, match identity and pending referee decisions.",
               "Support a simple resume/abandon interface for local and AI matches and test mid-frame restore, tied black, final-red transitions, timer expiration and prevention of duplicated rankings or career awards. Keep unsupported rule cases clearly labeled rather than claiming full coverage."
-            ]
+            ],
+            "id": "phase-10"
           },
           {
             "title": "Phase 11 — Dramatic frame situations & comeback challenges",
@@ -1823,7 +1888,8 @@ const GAMES = [
               "Create 15–20 varied fictional challenges: win from 35 behind with five reds, escape a tight snooker in a deciding frame, protect a narrow lead with safety, force a respotted black, clear the colours under pressure, steal a frame against an elite rival and complete a difficult pool runout.",
               "Offer three ratings per challenge for objectives such as winning legally, limiting fouls and achieving a target break. Add optional retry-from-start, hints and a short post-match analysis; make challenges playable in 2D and 3D with existing shot controls.",
               "Reuse the shared rules, AI, scenario persistence and reward systems. Keep authored challenge statistics separate from competitive rankings, never award a regular tour victory from a preconfigured situation, and allow future scenarios to be added through data rather than special-case scripts."
-            ]
+            ],
+            "id": "phase-11"
           },
           {
             "title": "Phase 12 — Doubles & team competitions",
@@ -1832,7 +1898,8 @@ const GAMES = [
               "Support two humans with AI partners, one human alongside a chosen AI rival, or four local players where practical. Provide a simple team selection screen, clear active-player indicators and sensible AI partner tactics.",
               "Create an optional doubles knockout cup and a four-team club league, reusing existing bracket and league simulation. Track team results, partner combinations and individual contributions without changing solo ELO.",
               "Test legal turn rotation after pots and fouls, team frame wins, ball-in-hand ownership, AI scheduling and save/resume. Keep normal one-versus-one matches independent and make team rules extensible for future formats."
-            ]
+            ],
+            "id": "phase-12"
           },
           {
             "title": "Phase 13 — A living professional tour",
@@ -1841,7 +1908,8 @@ const GAMES = [
               "Add a wider pool of fictional tour competitors beyond the existing 14 featured rivals, with reusable portraits, skill profiles and stable IDs. Give opponents modest seeded form changes and results across seasons, without altering their actual shot physics unfairly.",
               "Introduce a rolling ranking table, season-by-season history, qualifying tiers, tour-card promotion/relegation and a year-end champions event. Keep these optional and distinguish ELO, season points and rolling ranking points.",
               "Add lightweight news headlines and fixture previews generated from real simulated outcomes, plus a champions archive. Reuse the current season and tournament save structures, ensure AI results are processed once, preserve earnings and unlocked items, and keep simulations fast."
-            ]
+            ],
+            "id": "phase-13"
           },
           {
             "title": "Phase 14 — Club nights, leagues & exhibitions",
@@ -1850,7 +1918,8 @@ const GAMES = [
               "Create a reusable event template catalogue with entry conditions, discipline, format, difficulty, starting handicap, match length and reward. Include both snooker and pool events where supported, with clear non-ranking rules for handicapped games.",
               "Add lightweight rival invitations and rematches based on previous results, plus venue-specific milestone badges. Let players choose what to play rather than imposing mandatory schedules, waiting times or energy systems.",
               "Allow solo play, local friends and AI where compatible; reuse existing earnings and tournament infrastructure without making exhibition rewards exploitable. Keep venues, career tour and ordinary quick matches independently accessible."
-            ]
+            ],
+            "id": "phase-14"
           },
           {
             "title": "Phase 15 — Shot analysis & personal coaching",
@@ -1859,7 +1928,8 @@ const GAMES = [
               "Add an optional practice-only shot planner that simulates a small bounded set of candidate aim/power/spin combinations in an isolated copy of the table. Visualize suggested pot or safety routes and allow the player to try them manually; never let it modify the live match.",
               "Extend saved scorecards into a compact improvement dashboard with trends for pot success, fouls, break sizes, positional accuracy and discipline-specific outcomes. Link weaker skills to relevant existing academy drills.",
               "Keep all advice optional and unavailable during competitive turns unless explicitly enabled as an unranked assist. Retain bounded replay buffers, avoid expensive per-frame candidate searches, and verify identical live physics outcomes with coaching disabled."
-            ]
+            ],
+            "id": "phase-15"
           },
           {
             "title": "Phase 16 — Spectator mode & broadcast tournaments",
@@ -1868,7 +1938,8 @@ const GAMES = [
               "Add pause, single-shot advance, normal speed, safe accelerated playback and instant result simulation. Use a single match-state owner and ensure fast-forward resolves complete shots before progressing; do not let a spectator match earn human career rewards.",
               "Expand the existing broadcast presentation with a selectable spectator camera, automatic view changes between shots, compact bracket/score overlays, notable break announcements and optional local synthesized referee calls. Preserve quiet club mode and manual camera control.",
               "Allow watching selected AI fixtures within existing tournaments or seasons instead of instantly simulating them. Commit the result once to the original fixture, maintain deterministic resume behavior and keep spectator mode entirely optional."
-            ]
+            ],
+            "id": "phase-16"
           }
         ]
       }
@@ -1977,7 +2048,8 @@ const GAMES = [
               "Extend the Cargo Hold UI to display item categories, stack counts and descriptions. Support selective sale of individual stacks and quantities alongside Sell All with a clear confirmation or category filter so important crafting components are not accidentally liquidated.",
               "Connect crafting to Engineering specialization in a restrained way and balance yields/prices so mining, salvage and combat remain viable. Do not introduce dozens of intermediate ingredients before their uses exist.",
               "Persist crafted items and unlocks in each pilot profile with safe defaults for older saves. Verify recipe transactions are atomic, quantities cannot go negative, full inventories are handled sensibly, and crafting/selling/repairing still work after save, reload and sector travel."
-            ]
+            ],
+            "id": "phase-1"
           },
           {
             "title": "Phase 2 — Internal ship systems & meaningful field repairs",
@@ -1990,7 +2062,8 @@ const GAMES = [
               "Use shared deck templates with modest layout differences for small interceptor, medium utility and heavy chassis. Reuse art, movement and interaction code; avoid requiring a separate engine or unique full interior for every ship.",
               "Provide an accessible system overview with the reason for each performance penalty, repair material needs and status messages. Ensure condition never causes permanent softlocks and avoid excessive random damage or double-counting existing hull-wear penalties.",
               "Save condition and repair state per owned ship where supported, default older saves to healthy systems, and test combat damage, repair, dock/undock, death/respawn, switching chassis and save/reload. If Phase 1 is unavailable, use existing salvage and minerals as repair inputs."
-            ]
+            ],
+            "id": "phase-2"
           },
           {
             "title": "Phase 3 — Equipment grades, engineering & diverse ship builds",
@@ -2003,7 +2076,8 @@ const GAMES = [
               "Add passive reactor output/load and cooling capacity/heat load to the existing energy and heat systems. Heavy beams consume more power and cooling; kinetic weapons use less power but may consume ammunition where appropriate. Overcapacity causes small transparent penalties, not an instant shutdown; existing power modes remain usable.",
               "Offer side-by-side equipment comparisons, grade colours plus text labels, and a stat breakdown showing base chassis, equipment, permanent upgrades, mass and condition. Add a few restrained faction synergies, such as Simulant energy efficiency and Corp shield recovery, without requiring full sets.",
               "Use one shared derived-stat pipeline so equipping, repairing, upgrading and loading saves cannot stack a modifier twice. Keep all current chassis and equipment valid, test diverse builds and bound stacking bonuses; preserve installed items and ownership through save migrations."
-            ]
+            ],
+            "id": "phase-3"
           },
           {
             "title": "Phase 4 — Distinct stations & connected local economies",
@@ -2016,7 +2090,8 @@ const GAMES = [
               "Make remote expeditions fair: ensure a reachable supply option in starter regions and reasonable resupply opportunities deeper out; give players advance warnings about isolated regions. Reuse current station and POI persistence so destroyed stations do not magically return.",
               "Integrate crafting services from Phase 1 where available, otherwise keep ordinary purchases and upgrades working. Treat abandoned stations as limited salvage/restoration opportunities rather than fully staffed stores by default.",
               "Keep prices, stock and station state in stable data and save structures, with deterministic station identities per seed. Test existing docking, selling, buying, reputation restrictions, supply availability, map markers and persistence across region transitions."
-            ]
+            ],
+            "id": "phase-4"
           },
           {
             "title": "Phase 5 — Contracts, bounties & side missions",
@@ -2029,7 +2104,8 @@ const GAMES = [
               "Reward credits, relevant specialization XP, reputation, useful components and occasional blueprint unlocks. Give noncombat pilots meaningful progression and prevent endlessly farming trivial jobs; avoid excessive timed missions.",
               "Persist accepted, completed and failed contracts, stable objective entities and one-time rewards. Ensure destroyed targets, escort deaths, abandoning contracts, save/reload and travel cannot duplicate rewards or permanently block unrelated gameplay.",
               "Test representative contracts from acceptance through completion, failure and reload; verify existing spontaneous encounters, reputation and open-world freedom remain intact. If earlier crafting/station phases are not installed, use existing resources and services as fallbacks."
-            ]
+            ],
+            "id": "phase-5"
           },
           {
             "title": "Phase 6 — Asteroid formations, hazards & tactical environments",
@@ -2042,7 +2118,8 @@ const GAMES = [
               "Keep important stations, mission targets and spawn routes accessible with exclusion zones. Give NPCs simple local obstacle avoidance and safe escape routes, and ensure large ships cannot become permanently stuck in dense belts.",
               "Use bounded population budgets, spatial checks, cached graphics and existing 3x3 streaming. Preserve deterministic generation and saved asteroid destruction; old visited sectors should remain intact rather than being regenerated unexpectedly.",
               "Test several seeds, early/deep threat levels, low-end performance, mining, projectile collisions, map updates and persistent mined-out rocks. Make environmental danger readable and rewards proportional to risk."
-            ]
+            ],
+            "id": "phase-6"
           },
           {
             "title": "Phase 7 — Faction doctrines, patrols & localized warfare",
@@ -2055,7 +2132,8 @@ const GAMES = [
               "Let nearby conflict outcomes have simple persistent consequences such as destroyed patrols, disrupted station services, temporary local danger or altered reinforcement rates. Use bounded event timers and snapshots, not a full off-screen galactic simulation.",
               "Connect these events to faction reputation and optional contracts where available. Ensure neutral pilots can avoid choosing sides and provide recovery paths from accidental aggression without trivializing consequences.",
               "Test ally/enemy relationships, neutral retaliation, formation movement, off-screen AI budgets, cleared sectors, permanent elite deaths and save/reload. Preserve quiet exploration and cap local reinforcements."
-            ]
+            ],
+            "id": "phase-7"
           },
           {
             "title": "Phase 8 — Deployable drones, companions & carrier play",
@@ -2068,7 +2146,8 @@ const GAMES = [
               "Add purchase, crafting or blueprint unlock paths using existing station equipment and resource systems; keep drone rebuilding costs modest. Drones should return or safely resolve when docking, jumping, switching ships or respawning.",
               "Use existing vector art, spatial queries, entity pooling/culling where appropriate and bounded per-owner/global drone counts. Avoid expensive repeated scans or uncontrolled drone swarms.",
               "Persist owned drones, loadouts and relevant deployed state without duplicate spawns or inventory loss. Verify deployment, destruction, recovery, task completion, faction hostility, docking, sector transitions and older save compatibility."
-            ]
+            ],
+            "id": "phase-8"
           },
           {
             "title": "Phase 9 — Derelict boarding & exploration",
@@ -2081,7 +2160,8 @@ const GAMES = [
               "Scale rewards and risks with POI rarity and danger. Integrate existing scanning, specialization XP, blueprint unlocks and optional recovery contracts without making ordinary salvage obsolete.",
               "Persist discovered rooms, opened containers, repaired consoles and collected rewards using stable POI/room IDs; boarded wrecks must not replenish loot through re-entry or reloading. Allow a safe exit when objectives are incomplete.",
               "Test boarding and returning, blocked doors, repeat visits, loot collection, death/recovery, sector travel and old saves. Preserve existing procedural vector visuals and avoid external dependencies or excessive room count."
-            ]
+            ],
+            "id": "phase-9"
           },
           {
             "title": "Phase 10 — Capital ships, destructible systems & dedicated bosses",
@@ -2094,7 +2174,8 @@ const GAMES = [
               "Add optional special boss destinations inspired by the original Vector Space Shooter: dedicated scrolling encounter arenas with scripted stages, entry briefing, preparation opportunity and exit back to the normal journey. Keep these separate from ordinary procedural sector battles and start with one Dreadwing-style encounter before expanding.",
               "Reward challenging encounters with meaningful but balanced credits, rare components, blueprints and unique equipment. Support retry or retreat where appropriate without allowing repeat farming of one-time elite rewards.",
               "Persist boss IDs, defeat flags, rewards and encounter state safely. Verify hardpoint damage, phase transitions, escort caps, missile interception, player death, retreat, re-entry and save/reload. Maintain existing open-world boss encounters and performance rather than replacing them."
-            ]
+            ],
+            "id": "phase-10"
           }
         ]
       }
@@ -2170,7 +2251,8 @@ const GAMES = [
               "Add 20 authored levels across themed castle wings, keeping the original 15 intact.",
               "Use existing pieces, hammer, switches, moving platforms and goblins in progressively harder layouts.",
               "Group levels by chapter and preserve existing unlocks; playtest each route with the supplied pieces."
-            ]
+            ],
+            "id": "phase-1"
           },
           {
             "title": "Phase 2 — New puzzle mechanisms",
@@ -2178,7 +2260,8 @@ const GAMES = [
               "Add sustained pressure plates, timed gates and one-way platforms.",
               "Introduce each mechanic in short tutorial halls before combining them.",
               "Extend the editor and versioned level format; preserve old level imports."
-            ]
+            ],
+            "id": "phase-2"
           },
           {
             "title": "Phase 3 — Castle themes & enemies",
@@ -2186,7 +2269,8 @@ const GAMES = [
               "Add crypt, frozen keep, courtyard and furnace themes.",
               "Introduce armored goblins, patrolling bats and clearly telegraphed traps.",
               "Reuse shared collision rules and make each new hazard a meaningful puzzle component."
-            ]
+            ],
+            "id": "phase-3"
           },
           {
             "title": "Phase 4 — Editor workshop",
@@ -2194,7 +2278,8 @@ const GAMES = [
               "Add undo/redo, selection copy/paste and level validation.",
               "Support themed room templates and custom level packs with versioned JSON.",
               "Validate imported levels and preserve existing saved work."
-            ]
+            ],
+            "id": "phase-4"
           },
           {
             "title": "Phase 5 — Optional mastery",
@@ -2202,7 +2287,8 @@ const GAMES = [
               "Add completion medals, efficient brick placement and optional limited-restart challenges.",
               "Track personal bests and chapter mastery separately from ordinary progression.",
               "Keep every standard hall accessible without a timer requirement and test save migration."
-            ]
+            ],
+            "id": "phase-5"
           }
         ]
       }
@@ -2276,7 +2362,8 @@ const GAMES = [
               "Create a compact two-column recipe selection popup. Add roughly 12–15 refined materials and 20 manufactured items, including the existing preview concepts Bronze Plate, Steel Beam, circuits, wires, glass, batteries, lenses, motors, solar panels and computers.",
               "Build multi-stage production chains, integrate manual and automatic sales and configurable stock reserves, and balance profit against raw ore sales and production time.",
               "Connect production speed, material efficiency and recipe unlocks to the existing modifier registry. Extend offline simulation and migrate saves without losing current stockpiles or changing save keys."
-            ]
+            ],
+            "id": "phase-2"
           },
           {
             "title": "Phase 3 — Graphical research and projects tree",
@@ -2287,7 +2374,8 @@ const GAMES = [
               "Consume ores, alloys and manufactured components for research; combine numerical improvements with meaningful unlocks such as new capabilities and automation.",
               "Introduce observatory projects revealing further groups of planets. Use a modular catalogue of node positions, prerequisites, costs, effects and unlock conditions so hundreds of nodes can be added later.",
               "Persist completed research and apply effects through the existing modifier registry; preserve the bottom-sheet layout and verify offline compatibility."
-            ]
+            ],
+            "id": "phase-3"
           },
           {
             "title": "Phase 4 — Managers and specialists",
@@ -2298,7 +2386,8 @@ const GAMES = [
               "Show before/after planet statistics, assignment indicators, sorting and filtering by rarity, ability and assignment. Add a fleet overview and bottleneck indicators.",
               "Allow promotion by combining eligible lower-rarity managers; protect assigned or locked managers from accidental consumption.",
               "Persist managers and slots across future galaxy resets and ensure their modifiers work during offline progression."
-            ]
+            ],
+            "id": "phase-4"
           },
           {
             "title": "Phase 5 — Mothership and prestige progression",
@@ -2309,7 +2398,8 @@ const GAMES = [
               "Introduce illustrated room cards with current level, bonus, upgrade cost and unlock requirements. Initial departments: Engineering (mining), Propulsion (speed), Logistics (cargo), Foundry (smelting), Fabrication (crafting), Laboratory (research), Commerce (sales), Observatory (planet costs), Command Centre (managers), Reactor (offline), Executive Lounge (prestige).",
               "Apply permanent effects via the modifier registry, make repeat runs noticeably faster, and balance escalating costs without uncontrolled exponential growth.",
               "Test reset boundaries, save migration and offline behaviour before and after prestige."
-            ]
+            ],
+            "id": "phase-5"
           },
           {
             "title": "Phase 6 — Boosts, asteroids and active gameplay",
@@ -2319,7 +2409,8 @@ const GAMES = [
               "Introduce occasional animated clickable asteroids on the galaxy map, including rare crystalline variants; award materials or special rewards scaled to economic progress.",
               "Add research for automated asteroid harvesting and short optional objectives. Do not punish idle players or stop events when a panel is open.",
               "Use modular event and boost definitions, central modifiers, persisted inventories and expiry times; ensure time acceleration cannot double-count offline gains."
-            ]
+            ],
+            "id": "phase-6"
           },
           {
             "title": "Phase 7 — Colonies and planetary development",
@@ -2329,7 +2420,8 @@ const GAMES = [
               "Add visual developments such as orbital stations, surface lights and mining facilities. Extend the existing planet panel and add a compact colony overview.",
               "Introduce research improving colony efficiency and material requirements; advanced colonies should consume higher-tier manufactured goods.",
               "Balance colonies as an alternative to ordinary upgrades. Avoid population micromanagement, survival or city-building complexity; persist colony state and define prestige reset behaviour."
-            ]
+            ],
+            "id": "phase-7"
           },
           {
             "title": "Phase 8 — Galactic contracts, missions and markets",
@@ -2339,7 +2431,8 @@ const GAMES = [
               "Introduce temporary predictable market price changes for selected resource categories; display changes beside resource prices and provide a compact overview.",
               "Keep ordinary selling available at all times; support strategic stockpiling without punitive events or destruction of resources.",
               "Add research and mothership upgrades interacting with contracts and markets. Persist timers, contract progress and rewards and keep offline handling consistent."
-            ]
+            ],
+            "id": "phase-8"
           },
           {
             "title": "Phase 9 — Exploration, probes and permanent space stations",
@@ -2349,119 +2442,136 @@ const GAMES = [
               "Award station points from milestones, contracts and prestige. Provide modest permanent branches for extraction, manufacturing, transport, commerce, exploration and managers.",
               "Expand distant planets, exotic minerals, alloys and multi-stage recipes, connecting each to research, contracts, colonies and station development.",
               "Keep station progression across resets, persist probe assignments and rewards, and retain the single-screen idle interface."
-            ]
+            ],
+            "id": "phase-9"
           },
           {
             "title": "Phase 10 — Gas giant harvesting",
             "items": [
               "Extract atmospheric gases through specialized harvesters and integrate gas recipes, research and transport.",
               "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ]
+            ],
+            "id": "phase-10"
           },
           {
             "title": "Phase 11 — Asteroid belts",
             "items": [
               "Establish automated mining fields with extraction, hauling and upgrades using the existing logistics foundation.",
               "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ]
+            ],
+            "id": "phase-11"
           },
           {
             "title": "Phase 12 — Planetary specialization",
             "items": [
               "Develop specialized industrial worlds with distinct bonuses and tradeoffs.",
               "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ]
+            ],
+            "id": "phase-12"
           },
           {
             "title": "Phase 13 — Orbital shipyards",
             "items": [
               "Manufacture and upgrade transport vessels using existing crafted components.",
               "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ]
+            ],
+            "id": "phase-13"
           },
           {
             "title": "Phase 14 — Industrial logistics",
             "items": [
               "Improve distribution and production networks with stock priorities and bottleneck previews.",
               "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ]
+            ],
+            "id": "phase-14"
           },
           {
             "title": "Phase 15 — Mega-engineering",
             "items": [
               "Build large staged infrastructure projects consuming resources across production chains.",
               "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ]
+            ],
+            "id": "phase-15"
           },
           {
             "title": "Phase 16 — Alien relics",
             "items": [
               "Discover rare permanent modifiers through exploration and integrate them into the modifier registry.",
               "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ]
+            ],
+            "id": "phase-16"
           },
           {
             "title": "Phase 17 — Deep-space expeditions",
             "items": [
               "Send ships on timed exploration missions with meaningful resource costs and rewards.",
               "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ]
+            ],
+            "id": "phase-17"
           },
           {
             "title": "Phase 18 — Corporate factions",
             "items": [
               "Establish trading relationships and reputation through contracts and faction rewards.",
               "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ]
+            ],
+            "id": "phase-18"
           },
           {
             "title": "Phase 19 — Galactic sectors",
             "items": [
               "Discover new groups of planets with distinct resources and progressive research unlocks.",
               "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ]
+            ],
+            "id": "phase-19"
           },
           {
             "title": "Phase 20 — Alternative galaxies",
             "items": [
               "Introduce optional prestige runs with unique modifiers and rewards.",
               "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ]
+            ],
+            "id": "phase-20"
           },
           {
             "title": "Phase 21 — Manufacturing specialization",
             "items": [
               "Add alternative recipes and industrial bonuses with meaningful efficiency tradeoffs.",
               "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ]
+            ],
+            "id": "phase-21"
           },
           {
             "title": "Phase 22 — Dyson infrastructure",
             "items": [
               "Introduce late-game energy and production infrastructure as staged resource investments.",
               "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ]
+            ],
+            "id": "phase-22"
           },
           {
             "title": "Phase 23 — Autonomous industries",
             "items": [
               "Add advanced configurable automation using existing inventory and production rules.",
               "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ]
+            ],
+            "id": "phase-23"
           },
           {
             "title": "Phase 24 — Galactic wonders",
             "items": [
               "Create major long-term resource investment objectives with visible construction milestones.",
               "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ]
+            ],
+            "id": "phase-24"
           },
           {
             "title": "Phase 25 — Endless progression",
             "items": [
               "Add repeatable challenges and escalating milestones that reuse the established economy.",
               "Treat this as a future expansion after its prerequisite systems exist; reuse existing catalogues, balance costs and rewards, and integrate with the single-screen panels and saved progression."
-            ]
+            ],
+            "id": "phase-25"
           }
         ]
       }
@@ -2543,7 +2653,8 @@ const GAMES = [
               "Move case-specific scene layout, confrontation prerequisites and ending text into case definitions; retain the existing movement, WebGL renderer, interaction and case board. No procedural solution generation. Validate all required clues and dialogue unlocks are reachable.",
               "Add versioned local save/resume for active case, collected evidence, interviews, topic unlocks, position, options and case results; preserve the ability to replay a case without erasing prior best results. Pause and menu transitions must not leak input or stack timers.",
               "Fix the offline re-export path: the uploaded HTML already embeds Three.js but the download builder fetches unavailable src files on GitHub Pages. Keep Three.js isolated in its own scope in all future exports, and support a true self-contained re-download. Test desktop, touch, menus, evidence, accusations and fresh/reloaded offline files."
-            ]
+            ],
+            "id": "phase-1"
           },
           {
             "title": "Phase 2 — Case 48: The Glass Alibi",
@@ -2552,7 +2663,8 @@ const GAMES = [
               "Build a compact rooftop greenhouse, transit lobby and maintenance corridor using shared neon-noir modular scenery. Create roughly 14–20 meaningful clues, a coherent timeline, several suspects, witnesses and plausible alternative explanations. Keep every accusation demonstrably supported by discoverable evidence.",
               "Allow the player to establish contradictions by comparing testimony, timestamps and physical evidence; write a case-specific conclusion and scoring feedback without revealing the answer before submission.",
               "Playtest multiple investigation orders, all evidence gates, correct and incorrect accusations, touch controls, replay and save continuity."
-            ]
+            ],
+            "id": "phase-2"
           },
           {
             "title": "Phase 3 — New case anthology",
@@ -2561,7 +2673,8 @@ const GAMES = [
               "Reuse a small set of locations with changing props, evidence and characters. Each case should have its own coherent chronology, misleading but fair evidence, a satisfying resolution, and optional bonus discoveries. Avoid reusing the same culprit pattern or relying on a single obvious clue.",
               "Build a spoiler-free case selection screen with unlock conditions, case difficulty, estimated scope, completion grade and replay. Give the player a choice between authored cases after completing the initial tutorial case.",
               "Author cases as independent data entries and test clue/character references, objective gates and each valid ending. Preserve prior case state and records."
-            ]
+            ],
+            "id": "phase-3"
           },
           {
             "title": "Phase 4 — Detective career & ongoing stories",
@@ -2570,7 +2683,8 @@ const GAMES = [
               "Connect a few cases through recurring fictional organizations and locations, with optional longer story arcs that unlock after required case files. Earlier outcomes can change later dialogue or optional opportunities, but never make essential evidence inaccessible.",
               "Offer a case debrief with what was proven, what remained uncertain and why an accusation was or was not justified. Allow reopening or replaying earlier cases without corrupting the campaign timeline.",
               "Keep career rewards cosmetic or informational (office decorations, case titles, dossiers). No combat or pay-to-win tools. Verify save migration, case completion, replay and branching continuity."
-            ]
+            ],
+            "id": "phase-4"
           }
         ]
       },
@@ -2586,7 +2700,8 @@ const GAMES = [
               "Keep evidence summaries factual and avoid immediately telling the player which suspect is guilty. Separate observations, witness claims and inferred conclusions. Add selectable hint levels: guided, standard and expert.",
               "Allow optional player notes and pinned evidence, preserve them per case, and support touch-friendly tap-to-link interactions rather than requiring precision dragging.",
               "Ensure completing the board is not mandatory for every clue; use a small set of genuinely relevant links for advanced case objectives. Test conflicting timestamps, incomplete evidence and replay."
-            ]
+            ],
+            "id": "phase-1"
           },
           {
             "title": "Phase 2 — Interrogation & contradictions",
@@ -2595,7 +2710,8 @@ const GAMES = [
               "Create reusable authored dialogue states such as cooperative, guarded, evasive and contradicted. Questions should reveal new facts or unlock legitimate follow-ups, not just repeat flavor. Distinguish a confession from independently corroborated proof.",
               "Offer optional tone choices (professional, empathetic, direct), with bounded reactions and alternate information routes. Never permanently lock the player out of required evidence due to a single dialogue choice.",
               "Test questions before and after clue collection, alternate interview orders, repeat topics, correct/incorrect challenges and saving unlocked states."
-            ]
+            ],
+            "id": "phase-2"
           },
           {
             "title": "Phase 3 — Forensic desk & evidence examination",
@@ -2604,7 +2720,8 @@ const GAMES = [
               "Add compact evidence comparison tasks: match signatures, compare dates, identify document revisions, connect objects to locations and verify alibis. Keep any scientific or technical analyses abstract and fictional; focus on inference rather than procedural wrongdoing.",
               "Use the existing precinct office and case terminal as the hub for reviewing findings. Reuse clues and case relationships; no new mandatory crafting, resource currencies or arbitrary mini-game grind.",
               "Make analytical results persist, add clear incomplete/verified states, and test all required facts can be obtained without inaccessible interactions."
-            ]
+            ],
+            "id": "phase-3"
           },
           {
             "title": "Phase 4 — Case difficulty & evidence-backed verdicts",
@@ -2613,7 +2730,8 @@ const GAMES = [
               "Extend the existing suspect/method/motive scoring to require appropriate supporting evidence when the case definition calls for it. Distinguish correct reasoning, incomplete proof, wrong accusation and unresolved mystery.",
               "Provide a case-specific debrief with missing evidence and optional explanations after closure, not during investigation. Track difficulty and replay scores independently.",
               "Validate that all levels are solvable, clues are readable, expert mode is not a pixel hunt, and no case can be closed by unsupported guesses when proof is required."
-            ]
+            ],
+            "id": "phase-4"
           }
         ]
       },
@@ -2629,7 +2747,8 @@ const GAMES = [
               "Use small connected scenes or explicit travel transitions rather than one enormous map. Preserve first-person navigation, collision, minimap, atmospheric neon lighting, rain and procedural audio. Only load active scene geometry and interactables.",
               "Allow locations to open as an investigation progresses. Show which locations are relevant, discovered or restricted without spoiling evidence. Preserve per-case state and safe spawn positions.",
               "Test transitions, collision, interaction ranges, desktop/touch input, WebGL performance and offline compatibility."
-            ]
+            ],
+            "id": "phase-1"
           },
           {
             "title": "Phase 2 — Recurring people & neighborhood life",
@@ -2638,7 +2757,8 @@ const GAMES = [
               "Introduce a few ambient pedestrians, readable schedules and optional conversations. Required witnesses must always be reachable through documented meeting times or alternative contacts; no endless waiting.",
               "Add small environmental interactions: news terminals, signs, public notices, voicemail, street shrines and case-relevant records. Use the existing flavor interaction system and keep optional worldbuilding separate from required evidence.",
               "Use bounded active NPC counts and simple paths; retain atmosphere and performance on low-end hardware and mobile. Test repeat visits and persistent dialogue state."
-            ]
+            ],
+            "id": "phase-2"
           },
           {
             "title": "Phase 3 — District events & optional detective assignments",
@@ -2647,7 +2767,8 @@ const GAMES = [
               "Let these assignments reveal local lore, recurring contacts or optional leads for future cases. Keep solutions fair and avoid presenting every resident as a suspect. Rewards can be commendations, notes or cosmetic records.",
               "Make availability depend on case progress and visited locations, not real-time login obligations. Preserve all mandatory story evidence even when optional events are skipped.",
               "Test assignments across scene travel, saves, main case progression and replay."
-            ]
+            ],
+            "id": "phase-3"
           },
           {
             "title": "Phase 4 — Noir atmosphere, accessibility & performance",
@@ -2656,7 +2777,128 @@ const GAMES = [
               "Add graphics presets, render-distance controls, sensitivity, invert-Y, adjustable text size, high-contrast evidence markers and keyboard/touch control options. Offer reduced flashes, rain effects and camera movement; keep evidence distinguishable without color alone.",
               "Improve pointer-lock/drag fallback and touch interaction during menus, evidence and dialogue. Add clear WebGL-unavailable feedback instead of a frozen title screen.",
               "Audit scene disposal, timer and listener cleanup, mobile UI, offline builds and browser performance. Preserve the distinctive rain-soaked cyber-noir style."
-            ]
+            ],
+            "id": "phase-4"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "snooker-3d",
+    "title": "Snooker 3D",
+    "category": "Sports",
+    "description": "A fully 3D cue-sports game with seven fictional pros, realistic club surroundings, cue chalking, snooker, eight-ball pool and knockout tournaments.",
+    "file": "games/snooker-3d-offline-v1.3.0.html",
+    "theme": "snooker3d",
+    "updatedAt": "2026-12-07T02:18:09Z",
+    "summary": "Snooker 3D v1.3.0 is a separate cue-sports game from Snooker Club, with a rendered 3D table, a detailed club room, fixed-step ball physics and touch/desktop controls. Challenge seven fictional professionals, play an eight-player Crown Open knockout tournament, share a local snooker frame or practice snooker and eight-ball pool. Chalk wears down as you shoot and low chalk can cause miscues.",
+    "contents": [
+      {
+        "title": "Modes & competition",
+        "items": [
+          "15-red snooker — Local two-player, a single frame against a chosen pro, or relaxed solo practice.",
+          "Eight-ball pool — Single-player rack against a randomly selected pro or practice, with solids/stripes, open-table assignment and a golden-break house rule.",
+          "Crown Open — Eight-player knockout tournament with quarter-final, semi-final and final; simulated AI fixtures, pre-match opponent cards and prize money.",
+          "Career — Lifetime earnings, title and participation counters stored locally; active tournament persistence is not established."
+        ]
+      },
+      {
+        "title": "Seven AI professionals",
+        "items": [
+          "Viktor Kane (The Surgeon), Maria Chen (Silk), Eddie Okafor (Lights), Sofia Reyes (La Bala), Frank Doyle (The Grinder), Tommy Blake (The Kid) and Joe Malone (The Bull).",
+          "Individual profiles — Accuracy, safety, power, error, spin tendencies and portrait images. AI includes pot selection and safety behavior; three underlying difficulty presets are defined."
+        ]
+      },
+      {
+        "title": "Shots, rules & physics",
+        "items": [
+          "Fixed-step ball simulation — Full 22-ball snooker rack, ball collisions, rolling resistance, cushions, six pockets and cue-ball spin.",
+          "Snooker scoring — Reds/colours, respotting, clearance order, fouls and cue-ball placement in the D; pool uses its own rules module.",
+          "Cue management — Chalk meter, tip wear presentation and possible miscues when chalk is low; use the Chalk button to restore grip.",
+          "Aiming — Drag or click the table, use aim guide and ghost-ball/contact preview, adjust shot power and spin, or charge and release Shoot/Space. Fine aim and power keys are available."
+        ]
+      },
+      {
+        "title": "3D presentation & controls",
+        "items": [
+          "Three camera modes — Aim, top and free orbit; mouse-wheel zoom and two-finger mobile input.",
+          "Club room — Procedural cloth, wood and floor textures, diamond sights, pocket collars, lighting, posters, bar, side tables and trophies.",
+          "Equipment detail — Two-piece cue, linen wrap, joint and layered tip; procedural ball, cushion, pocket and shot audio.",
+          "Quality settings — Auto, High, Medium and Low, adaptive rendering, sound/guide controls and fullscreen/landscape prompt."
+        ]
+      },
+      {
+        "title": "Export & persistence",
+        "items": [
+          "Standalone HTML — Seven inline scripts, embedded Three.js and AI portraits. Settings and career use separate snooker3d storage keys.",
+          "Offline download interface — Present in the export, but its rebuild helper expects source paths that may be absent on GitHub Pages. Direct play/download of the committed HTML is the reliable intended route; real-browser behavior is not yet verified."
+        ]
+      }
+    ],
+    "infoStats": [
+      {
+        "value": "7",
+        "label": "AI pros"
+      },
+      {
+        "value": "2",
+        "label": "Cue sports"
+      },
+      {
+        "value": "3",
+        "label": "Camera modes"
+      },
+      {
+        "value": "8",
+        "label": "Tournament players"
+      }
+    ],
+    "ideas": [
+      {
+        "id": "main-expansion",
+        "title": "Main Expansion Plan — Physics, Controls & Comparison",
+        "description": "Refine this alternative snooker game independently, before deciding which of the two games to expand further.",
+        "phases": [
+          {
+            "title": "Phase 1 — Shot reliability & responsive mouse controls",
+            "items": [
+              "Keep the existing 3D table, fixed-step physics, game modes and distinct snooker3d save keys. Test all menu buttons, quick matches, practice, tournament flow, shooting, chalking, camera and cue-ball placement in an actual browser.",
+              "Make aim and Shoot intuitive for mouse-only and touch play. Offer explicit aim lock/unlock, fine nudge controls and a tap-to-shoot action that uses selected power without unintended charging. Retain hold-and-release as optional; use pointer capture and cancel safely on pointer cancellation, loss of focus or menu changes.",
+              "Audit controls against the actual phase state, including AI turns, ball-in-hand, chalking, pause and moving balls. Give disabled controls a readable reason and prevent double shots.",
+              "Repair standalone re-download without fetching absent src files; keep embedded engine and portraits intact. Test desktop, phone and offline reopening."
+            ],
+            "id": "phase-1"
+          },
+          {
+            "title": "Phase 2 — Rules & reproducible physics benchmark",
+            "items": [
+              "Build a small developer-only scenario catalogue for straight pots, thin cuts, cushion rebounds, break-off, spin, scratches, respots and blocked colour spots. Reuse actual physics rather than a parallel simulator.",
+              "Verify snooker foul points, first contact, reds/colours and clearance order, respots and final-black edge cases; clearly label house-rule differences. Verify pool open table, legal targets, scratches, eight-ball win/loss and golden break.",
+              "Use seeded repeatable layouts and shot inputs to compare stability, pocket capture, ball speeds, frame length and performance. Keep the same table dimensions and gameplay feel unless evidence justifies a change.",
+              "Add useful debug export for comparison with the separate Snooker Club project; do not share storage keys or replace either game."
+            ],
+            "id": "phase-2"
+          },
+          {
+            "title": "Phase 3 — AI & competitive balance",
+            "items": [
+              "Retain seven existing pros and their portraits. Verify their accuracy, safety, power and spin settings actually affect the chosen shots; introduce optional beginner through expert presets without hidden physics advantages.",
+              "Improve legal shot selection, positioning and safety evaluation with bounded calculation budgets. Provide readable opponent styles, plausible errors and consistent shot execution under the same physics as the player.",
+              "Add a small practice challenge set for long pots, positional play and safeties, with repeatable layouts and scores. Avoid a large new career system until the owner compares the two games.",
+              "Test AI turn handoffs, difficult racks, no legal direct pot, pool group choice and realistic win rates."
+            ],
+            "id": "phase-3"
+          },
+          {
+            "title": "Phase 4 — Tournament reliability & presentation polish",
+            "items": [
+              "Audit the current eight-player bracket, AI fixture simulation, stage prizes and lifetime earnings. Make player advancement depend on the actual result; eliminate duplicate awards and repeated round crediting.",
+              "Add optional best-of-1/3/5 matches, persistent tournament resume and a concise results history. Preserve existing career data and settings.",
+              "Polish existing room lighting, camera transitions, mobile landscape and adaptive quality. Keep the current 3D-focused interface instead of copying Snooker Club wholesale.",
+              "Provide a short comparison checklist for both games: responsiveness, realistic shots, AI quality, rule accuracy, 3D visibility and mobile play. Keep all expansions optional until the preferred game is chosen."
+            ],
+            "id": "phase-4"
           }
         ]
       }
@@ -2665,6 +2907,7 @@ const GAMES = [
 ];
 // Public owner-supplied Perchance credentials; never use personal account passwords here.
 const DEVELOPMENT = {
+  "snooker-3d": [["7xywxjugkz#edit", null]],
   "neon-requiem": [["idppobkm8f#edit", null]],
   "galactic-foundry": [["2kwi3wvnq5", null]],
   "neonstar": [
@@ -2762,6 +3005,7 @@ const DEVELOPMENT = {
 };
 
 const ART = {
+snooker3d: "<svg viewBox=\"0 0 480 240\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><defs><radialGradient id=\"s3room\" cx=\".5\" cy=\".15\" r=\".9\"><stop stop-color=\"#3b574d\"/><stop offset=\"1\" stop-color=\"#05090d\"/></radialGradient><linearGradient id=\"s3cloth\" x2=\"0\" y2=\"1\"><stop stop-color=\"#238b61\"/><stop offset=\"1\" stop-color=\"#07583d\"/></linearGradient><linearGradient id=\"s3wood\" x2=\"0\" y2=\"1\"><stop stop-color=\"#b98b55\"/><stop offset=\"1\" stop-color=\"#39271a\"/></linearGradient><radialGradient id=\"s3red\" cx=\".3\" cy=\".25\"><stop stop-color=\"#ff9a94\"/><stop offset=\".4\" stop-color=\"#c7333e\"/><stop offset=\"1\" stop-color=\"#63151f\"/></radialGradient><radialGradient id=\"s3white\" cx=\".3\" cy=\".25\"><stop stop-color=\"#fff\"/><stop offset=\"1\" stop-color=\"#a9bdb1\"/></radialGradient></defs><rect width=\"480\" height=\"240\" fill=\"url(#s3room)\"/><g fill=\"#192c28\" stroke=\"#51645a\"><rect x=\"25\" y=\"18\" width=\"84\" height=\"49\"/><rect x=\"370\" y=\"18\" width=\"84\" height=\"49\"/></g><path d=\"M164 0V24M316 0V24\" stroke=\"#bda36d\" stroke-width=\"2\"/><path d=\"M140 25H340L360 39H120Z\" fill=\"#e7d49a\"/><path d=\"M105 58L375 58 464 189 16 189Z\" fill=\"url(#s3wood)\" stroke=\"#e1b77b\" stroke-width=\"2\"/><path d=\"M115 68L365 68 440 176 40 176Z\" fill=\"url(#s3cloth)\" stroke=\"#154331\" stroke-width=\"8\"/><path d=\"M153 70L111 176M153 70Q188 125 111 176\" fill=\"none\" stroke=\"#b0ddc8\" stroke-width=\".8\" opacity=\".8\"/><g fill=\"#060b0d\"><ellipse cx=\"115\" cy=\"69\" rx=\"7\" ry=\"5\"/><ellipse cx=\"365\" cy=\"69\" rx=\"7\" ry=\"5\"/><ellipse cx=\"40\" cy=\"176\" rx=\"9\" ry=\"6\"/><ellipse cx=\"440\" cy=\"176\" rx=\"9\" ry=\"6\"/><ellipse cx=\"240\" cy=\"68\" rx=\"6\" ry=\"4\"/><ellipse cx=\"240\" cy=\"176\" rx=\"8\" ry=\"5\"/></g><g fill=\"url(#s3red)\"><circle cx=\"286\" cy=\"119\" r=\"4.4\"/><circle cx=\"295\" cy=\"114.5\" r=\"4.4\"/><circle cx=\"295\" cy=\"123.5\" r=\"4.4\"/><circle cx=\"304\" cy=\"110\" r=\"4.4\"/><circle cx=\"304\" cy=\"119\" r=\"4.4\"/><circle cx=\"304\" cy=\"128\" r=\"4.4\"/><circle cx=\"313\" cy=\"105.5\" r=\"4.4\"/><circle cx=\"313\" cy=\"114.5\" r=\"4.4\"/><circle cx=\"313\" cy=\"123.5\" r=\"4.4\"/><circle cx=\"313\" cy=\"132.5\" r=\"4.4\"/><circle cx=\"322\" cy=\"101\" r=\"4.4\"/><circle cx=\"322\" cy=\"110\" r=\"4.4\"/><circle cx=\"322\" cy=\"119\" r=\"4.4\"/><circle cx=\"322\" cy=\"128\" r=\"4.4\"/><circle cx=\"322\" cy=\"137\" r=\"4.4\"/></g><g><circle cx=\"276\" cy=\"119\" r=\"5\" fill=\"#e68aac\"/><circle cx=\"240\" cy=\"119\" r=\"5\" fill=\"#3c82d5\"/><circle cx=\"345\" cy=\"119\" r=\"5\" fill=\"#101318\"/><circle cx=\"145\" cy=\"106\" r=\"4.5\" fill=\"#edca43\"/><circle cx=\"145\" cy=\"119\" r=\"4.5\" fill=\"#8d583d\"/><circle cx=\"145\" cy=\"132\" r=\"4.5\" fill=\"#43a66b\"/><circle cx=\"189\" cy=\"142\" r=\"6\" fill=\"url(#s3white)\"/></g><path d=\"M60 199L178 147\" stroke=\"#180d08\" stroke-width=\"8\" stroke-linecap=\"round\"/><path d=\"M60 197L178 145\" stroke=\"#c8a575\" stroke-width=\"4\" stroke-linecap=\"round\"/><rect x=\"0\" y=\"195\" width=\"480\" height=\"45\" fill=\"#071014\" fill-opacity=\".88\"/><text x=\"240\" y=\"225\" font-family=\"system-ui,sans-serif\" font-size=\"27\" font-weight=\"bold\" letter-spacing=\"3\" text-anchor=\"middle\" fill=\"#eef4f1\">SNOOKER <tspan fill=\"#19d47c\">3D</tspan></text></svg>",
 requiem: "<svg viewBox=\"0 0 480 240\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\"><defs><linearGradient id=\"nrsky\" x2=\"0\" y2=\"1\"><stop stop-color=\"#080b20\"/><stop offset=\".65\" stop-color=\"#331747\"/><stop offset=\"1\" stop-color=\"#090a16\"/></linearGradient><linearGradient id=\"nrroad\" x2=\"0\" y2=\"1\"><stop stop-color=\"#35274a\"/><stop offset=\"1\" stop-color=\"#070e20\"/></linearGradient><radialGradient id=\"nrfog\"><stop stop-color=\"#be38bf\" stop-opacity=\".6\"/><stop offset=\"1\" stop-color=\"#0d1530\" stop-opacity=\"0\"/></radialGradient><linearGradient id=\"nrcoat\" x2=\"1\" y2=\"1\"><stop stop-color=\"#111a30\"/><stop offset=\"1\" stop-color=\"#03050d\"/></linearGradient></defs><rect width=\"480\" height=\"240\" fill=\"url(#nrsky)\"/><ellipse cx=\"270\" cy=\"100\" rx=\"230\" ry=\"115\" fill=\"url(#nrfog)\"/><path d=\"M0 0H84V146L146 154V46H190V145L221 149V70H247V139L266 146V54H291V147L319 150V23H355V137L385 131V0H480V240H0Z\" fill=\"#0a1021\"/><path d=\"M0 14L88 35V164L0 201ZM480 14L389 39V164L480 201Z\" fill=\"#182139\" stroke=\"#202a42\"/><g fill=\"#53f2ff\" opacity=\".6\"><rect x=\"8\" y=\"25\" width=\"13\" height=\"7\"/><rect x=\"30\" y=\"25\" width=\"13\" height=\"7\"/><rect x=\"52\" y=\"25\" width=\"13\" height=\"7\"/><rect x=\"8\" y=\"48\" width=\"13\" height=\"7\"/><rect x=\"30\" y=\"48\" width=\"13\" height=\"7\"/><rect x=\"52\" y=\"48\" width=\"13\" height=\"7\"/><rect x=\"8\" y=\"71\" width=\"13\" height=\"7\"/><rect x=\"30\" y=\"71\" width=\"13\" height=\"7\"/><rect x=\"52\" y=\"71\" width=\"13\" height=\"7\"/><rect x=\"8\" y=\"94\" width=\"13\" height=\"7\"/><rect x=\"30\" y=\"94\" width=\"13\" height=\"7\"/><rect x=\"52\" y=\"94\" width=\"13\" height=\"7\"/><rect x=\"8\" y=\"117\" width=\"13\" height=\"7\"/><rect x=\"30\" y=\"117\" width=\"13\" height=\"7\"/><rect x=\"52\" y=\"117\" width=\"13\" height=\"7\"/><rect x=\"405\" y=\"29\" width=\"13\" height=\"7\"/><rect x=\"427\" y=\"29\" width=\"13\" height=\"7\"/><rect x=\"449\" y=\"29\" width=\"13\" height=\"7\"/><rect x=\"405\" y=\"56\" width=\"13\" height=\"7\"/><rect x=\"427\" y=\"56\" width=\"13\" height=\"7\"/><rect x=\"449\" y=\"56\" width=\"13\" height=\"7\"/><rect x=\"405\" y=\"83\" width=\"13\" height=\"7\"/><rect x=\"427\" y=\"83\" width=\"13\" height=\"7\"/><rect x=\"449\" y=\"83\" width=\"13\" height=\"7\"/><rect x=\"405\" y=\"110\" width=\"13\" height=\"7\"/><rect x=\"427\" y=\"110\" width=\"13\" height=\"7\"/><rect x=\"449\" y=\"110\" width=\"13\" height=\"7\"/></g><g stroke=\"#e82dba\" fill=\"none\"><path d=\"M0 83L78 104V122L0 103Z\" stroke-width=\"2\"/><path d=\"M400 66L480 43V63L400 85Z\" stroke-width=\"2\"/><path d=\"M389 49V159M87 36V160\" stroke-width=\"3\"/></g><text x=\"20\" y=\"100\" fill=\"#ff78e6\" font-size=\"10\" font-family=\"monospace\" transform=\"rotate(12 20 100)\">HALCYON</text><text x=\"435\" y=\"60\" text-anchor=\"middle\" fill=\"#78f9ff\" font-size=\"10\" font-family=\"monospace\" transform=\"rotate(-14 435 60)\">MERIDIAN</text><path d=\"M0 177L197 132H285L480 177V240H0Z\" fill=\"url(#nrroad)\"/><path d=\"M0 204L204 138M480 204L280 138M68 240L221 143M412 240L261 143\" stroke=\"#db3ab6\" stroke-opacity=\".48\" stroke-width=\"2\"/><g stroke=\"#64edff\" opacity=\".35\"><path d=\"M0 0l-7 18\" stroke-width=\"1.2\"/><path d=\"M71 47l-7 18\" stroke-width=\"0.5\"/><path d=\"M142 94l-7 18\" stroke-width=\"0.5\"/><path d=\"M213 141l-7 18\" stroke-width=\"1.2\"/><path d=\"M284 188l-7 18\" stroke-width=\"0.5\"/><path d=\"M355 235l-7 18\" stroke-width=\"0.5\"/><path d=\"M426 42l-7 18\" stroke-width=\"1.2\"/><path d=\"M17 89l-7 18\" stroke-width=\"0.5\"/><path d=\"M88 136l-7 18\" stroke-width=\"0.5\"/><path d=\"M159 183l-7 18\" stroke-width=\"1.2\"/><path d=\"M230 230l-7 18\" stroke-width=\"0.5\"/><path d=\"M301 37l-7 18\" stroke-width=\"0.5\"/><path d=\"M372 84l-7 18\" stroke-width=\"1.2\"/><path d=\"M443 131l-7 18\" stroke-width=\"0.5\"/><path d=\"M34 178l-7 18\" stroke-width=\"0.5\"/><path d=\"M105 225l-7 18\" stroke-width=\"1.2\"/><path d=\"M176 32l-7 18\" stroke-width=\"0.5\"/><path d=\"M247 79l-7 18\" stroke-width=\"0.5\"/><path d=\"M318 126l-7 18\" stroke-width=\"1.2\"/><path d=\"M389 173l-7 18\" stroke-width=\"0.5\"/><path d=\"M460 220l-7 18\" stroke-width=\"0.5\"/><path d=\"M51 27l-7 18\" stroke-width=\"1.2\"/><path d=\"M122 74l-7 18\" stroke-width=\"0.5\"/><path d=\"M193 121l-7 18\" stroke-width=\"0.5\"/><path d=\"M264 168l-7 18\" stroke-width=\"1.2\"/><path d=\"M335 215l-7 18\" stroke-width=\"0.5\"/><path d=\"M406 22l-7 18\" stroke-width=\"0.5\"/><path d=\"M477 69l-7 18\" stroke-width=\"1.2\"/><path d=\"M68 116l-7 18\" stroke-width=\"0.5\"/><path d=\"M139 163l-7 18\" stroke-width=\"0.5\"/><path d=\"M210 210l-7 18\" stroke-width=\"1.2\"/><path d=\"M281 17l-7 18\" stroke-width=\"0.5\"/></g><g opacity=\".6\"><path d=\"M98 196l48-19M109 203l55-20M306 185l55 16M313 200l80 27\" stroke=\"#ef40c4\" stroke-width=\"3\"/><path d=\"M155 221l49-30M285 181l59 43\" stroke=\"#53f2ff\" stroke-width=\"2\"/></g><g transform=\"translate(241 106)\"><path d=\"M-76 -13Q-69 -56 0 -58Q65 -56 76 -13Q50 -26 35 -12Q18 -25 0 -12Q-18 -25 -35 -12Q-54 -26 -76 -13Z\" fill=\"#070a16\" stroke=\"#d353c4\" stroke-width=\"1.5\"/><path d=\"M0 -58V20\" stroke=\"#647b9a\" stroke-width=\"2\"/><circle cy=\"0\" r=\"12\" fill=\"#0a101d\" stroke=\"#579bab\" stroke-width=\".7\"/><path d=\"M-14 13L-27 34L-37 109H33L24 33L12 13Z\" fill=\"url(#nrcoat)\" stroke=\"#365875\" stroke-width=\"1.3\"/><path d=\"M-13 15L-9 44L0 32L12 15M-25 35L-42 70M23 36L34 70\" fill=\"none\" stroke=\"#315366\"/><path d=\"M-20 108L-23 134M17 108L20 134\" stroke=\"#070b13\" stroke-width=\"13\"/></g><rect x=\"0\" y=\"166\" width=\"480\" height=\"74\" fill=\"#060a17\" fill-opacity=\".80\"/><text x=\"240\" y=\"197\" text-anchor=\"middle\" font-family=\"Georgia,serif\" font-weight=\"bold\" font-size=\"31\" letter-spacing=\"4\" fill=\"#f6f5ff\">NEON <tspan fill=\"#ff55d8\">REQUIEM</tspan></text><text x=\"240\" y=\"217\" text-anchor=\"middle\" font-family=\"monospace\" font-size=\"9\" letter-spacing=\"3\" fill=\"#8df3ff\">A MERIDIAN ROW STORY</text></svg>",
 foundry: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="gfspace"><stop stop-color="#274b88"/><stop offset="1" stop-color="#050914"/></radialGradient><radialGradient id="gfplanet" cx=".3" cy=".3"><stop stop-color="#ffc9a1"/><stop offset="1" stop-color="#763622"/></radialGradient></defs><rect width="480" height="240" fill="url(#gfspace)"/><circle cx="92" cy="105" r="72" fill="url(#gfplanet)"/><circle cx="392" cy="62" r="40" fill="#439eae"/><ellipse cx="392" cy="62" rx="65" ry="14" fill="none" stroke="#9ef8f4" transform="rotate(-22 392 62)"/><path d="M92 105L245 120 392 62" stroke="#65eaff" stroke-dasharray="5 7" fill="none"/><g fill="#b9d9eb" stroke="#35e0ff" stroke-width="2"><rect x="230" y="75" width="30" height="90" rx="12"/><rect x="207" y="102" width="16" height="50" rx="7"/><rect x="267" y="102" width="16" height="50" rx="7"/><circle cx="245" cy="90" r="9" fill="#35e0ff"/></g><g fill="#e8f4ff"><path d="M158 105l12 6-12 6 3-6z"/><path d="M326 82l12 6-12 6 3-6z"/></g><text x="240" y="210" fill="#dff9ff" font-size="23" font-weight="bold" text-anchor="middle">GALACTIC FOUNDRY</text></svg>',
 bricks: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="480" height="240" fill="#172239"/><path d="M25 240V75Q65 10 105 75V240M375 240V75Q415 10 455 75V240" fill="#465268" stroke="#758096" stroke-width="8"/><g fill="#b34444" stroke="#ff9f77" stroke-width="2"><rect x="90" y="183" width="50" height="32"/><rect x="140" y="151" width="50" height="32"/><rect x="190" y="119" width="50" height="32"/><rect x="240" y="87" width="50" height="32"/><rect x="290" y="87" width="50" height="32"/></g><g fill="#f6ca55" stroke="#fff0a2" stroke-width="2"><circle cx="162" cy="127" r="12"/><circle cx="212" cy="95" r="12"/><circle cx="312" cy="61" r="12"/></g><ellipse cx="410" cy="90" rx="25" ry="44" fill="#1a8ad4" stroke="#8cecff" stroke-width="6"/></svg>',
@@ -2845,7 +3089,19 @@ function ideaPaths(g){
  if(legacy.length)paths.unshift({id:"legacy-main",title:"Main Expansion Plan",description:"Existing development roadmap.",phases:legacy});
  return paths;
 }
-let ideasGame=null, ideasView=0, ideasLastPath=-1;
+let ideasGame=null,ideasView=0,ideasLastPath=-1,ideasActivePath=null,ideasRefreshProgress=null;
+const ideasProgressKey="bens-arcade-ideas-progress-v1";
+let ideasDone=new Set();
+function readIdeasProgress(){try{const raw=JSON.parse(localStorage.getItem(ideasProgressKey)||"[]");if(Array.isArray(raw))ideasDone=new Set(raw.filter(x=>typeof x==="string"));}catch{}}
+readIdeasProgress();
+function ideaPhaseKey(g,path,phase){return JSON.stringify([g.id,path.id||path.title,phase.id||phase.title]);}
+function phaseDone(g,path,phase){return ideasDone.has(ideaPhaseKey(g,path,phase));}
+function setIdeasDone(g,path,phases,done){
+ readIdeasProgress();for(const phase of phases){const k=ideaPhaseKey(g,path,phase);if(done)ideasDone.add(k);else ideasDone.delete(k);}
+ try{localStorage.setItem(ideasProgressKey,JSON.stringify([...ideasDone]));}catch{$("ideas-status").textContent="Progress could not be saved; changes are available for this session only.";}
+ if(ideasRefreshProgress)ideasRefreshProgress();
+}
+function ideaProgress(g,path){return path.phases.filter(p=>phaseDone(g,path,p)).length;}
 function ideaPrompt(g,phase,path){return IDEAS_PREAMBLE+"\n\nGame: "+g.title+(path?"\nExpansion: "+path.title:"")+"\n\n"+phase.title+"\n\n"+phase.items.map(item=>"- "+item).join("\n");}
 function clearIdeaCopy(){ideasView++;$("ideas-status").textContent="";$("ideas-fallback").hidden=true;$("ideas-fallback").value="";}
 async function copyIdea(g,phase,button,path){
@@ -2855,37 +3111,58 @@ async function copyIdea(g,phase,button,path){
  catch{if(view!==ideasView)return;fallback.value=prompt;fallback.hidden=false;fallback.focus();fallback.select();status.textContent="Clipboard unavailable. Select and copy the complete prompt below.";}
 }
 function renderIdeaPaths(g,restoreFocus=false){
- clearIdeaCopy();$("ideas-navigation").hidden=true;$("ideas-intro").hidden=true;
- $("ideas-description").textContent="Choose a major expansion path to see its proposed development phases. These are future ideas, not existing gameplay.";
+ clearIdeaCopy();ideasActivePath=null;ideasRefreshProgress=null;$("ideas-navigation").hidden=true;$("ideas-intro").hidden=true;$("ideas-progress").hidden=true;$("ideas-index").hidden=true;
+ $("ideas-description").textContent="Choose a major expansion path to see its proposed development phases and implementation progress.";
  const paths=ideaPaths(g);
  const buttons=paths.map((path,i)=>{
-  const btn=el("button","ideas-path");btn.type="button";btn.setAttribute("aria-label",path.title+", "+path.phases.length+" phases");
-  btn.append(el("strong","",path.title),el("span","ideas-path-count",path.phases.length+" phases →"));
+  const count=ideaProgress(g,path),total=path.phases.length,complete=count===total;
+  const btn=el("button","ideas-path"+(complete?" ideas-complete":""));btn.type="button";btn.setAttribute("aria-label",path.title+", "+count+" of "+total+" implemented");
+  btn.append(el("strong","",path.title),el("span","ideas-path-count",complete?"✓ Implemented":count+"/"+total+" implemented →"));
   if(path.description)btn.append(el("span","small",path.description));
   btn.addEventListener("click",()=>{ideasLastPath=i;renderIdeaPhases(g,path);});return btn;
  });
  $("ideas-list").replaceChildren(...(buttons.length?buttons:[el("p","small","No expansion plans have been authored for this game yet.")]));
  $("game-ideas").scrollTop=0;if(restoreFocus&&buttons[ideasLastPath])buttons[ideasLastPath].focus();
 }
+function makeIdeaCheck(g,path,phase,where){
+ const check=el("input","ideas-check");check.type="checkbox";check.checked=phaseDone(g,path,phase);check.setAttribute("aria-label","Mark "+phase.title+" implemented ("+where+")");
+ check.addEventListener("change",()=>setIdeasDone(g,path,[phase],check.checked));return check;
+}
 function renderIdeaPhases(g,path){
- clearIdeaCopy();$("ideas-navigation").hidden=false;$("ideas-intro").hidden=false;$("ideas-path-title").textContent=path.title;
+ clearIdeaCopy();ideasActivePath=path;$("ideas-navigation").hidden=false;$("ideas-intro").hidden=false;$("ideas-progress").hidden=false;$("ideas-index").hidden=false;$("ideas-path-title").textContent=path.title;
  $("ideas-description").textContent=(path.description?path.description+" ":"")+"Copy one phase at a time into your coding AI.";
  $("ideas-preamble").textContent=IDEAS_PREAMBLE;
- $("ideas-list").replaceChildren(...path.phases.map(phase=>{
-  const section=el("section","info-group ideas-phase"),head=el("div","ideas-phase-head"),copy=el("button","btn","Copy phase prompt");
-  copy.type="button";copy.setAttribute("aria-label","Copy prompt for "+phase.title);copy.addEventListener("click",()=>copyIdea(g,phase,copy,path));
-  head.append(el("h4","",phase.title),copy);const ul=el("ul");ul.append(...phase.items.map(item=>el("li","",item)));section.append(head,ul);return section;
- }));
- $("game-ideas").scrollTop=0;$("ideas-path-title").focus();
+ const sections=[],rows=[],controls=[];
+ path.phases.forEach((phase,i)=>{
+  const section=el("section","info-group ideas-phase"),head=el("div","ideas-phase-head"),title=el("h4","",phase.title),copy=el("button","btn","Copy phase prompt");
+  section.id="ideas-phase-"+i;title.tabIndex=-1;copy.type="button";copy.setAttribute("aria-label","Copy prompt for "+phase.title);copy.addEventListener("click",()=>copyIdea(g,phase,copy,path));
+  const tools=el("div","ideas-phase-tools"),label=el("label","ideas-check-label"),check=makeIdeaCheck(g,path,phase,"phase"),doneLabel=el("span","ideas-done-label"),top=el("button","btn ideas-top","↑ Index");
+  top.type="button";top.addEventListener("click",()=>{$("ideas-index").scrollIntoView({block:"start",behavior:"instant"});const link=$("ideas-index-list").children[i]?.querySelector("button");if(link)link.focus({preventScroll:true});});
+  label.append(check,el("span","","Implemented"));tools.append(label,doneLabel,copy,top);head.append(title,tools);
+  const ul=el("ul");ul.append(...phase.items.map(item=>el("li","",item)));section.append(head,ul);sections.push(section);
+  const row=el("div","ideas-index-row"),indexCheck=makeIdeaCheck(g,path,phase,"index"),link=el("button","ideas-index-link",phase.title);
+  link.type="button";link.setAttribute("aria-controls",section.id);link.addEventListener("click",()=>{title.focus({preventScroll:true});section.scrollIntoView({block:"start",behavior:"instant"});});row.append(indexCheck,link);rows.push(row);
+  controls.push({phase,section,row,check,indexCheck,doneLabel});
+ });
+ $("ideas-list").replaceChildren(...sections);$("ideas-index-list").replaceChildren(...rows);
+ ideasRefreshProgress=()=>{
+  const count=ideaProgress(g,path),total=path.phases.length,pct=Math.round(count/total*100),all=$("ideas-complete-all");
+  all.checked=count===total;all.indeterminate=count>0&&count<total;$("ideas-progress-label").textContent=count+" of "+total+" phases implemented"+(count===total?" — Plan complete ✓":"");
+  $("ideas-progress-fill").style.width=pct+"%";$("ideas-progress-track").setAttribute("aria-valuenow",String(pct));
+  for(const x of controls){const done=phaseDone(g,path,x.phase);x.check.checked=done;x.indexCheck.checked=done;x.section.classList.toggle("ideas-complete",done);x.row.classList.toggle("ideas-complete",done);x.doneLabel.textContent=done?"✓ Done":"";}
+ };
+ ideasRefreshProgress();$("game-ideas").scrollTop=0;$("ideas-path-title").focus();
 }
 function openIdeas(g){
  if(!developerMode)return;
- ideasGame=g;ideasLastPath=-1;$("ideas-title").textContent=g.title+" — Expansion ideas";
+ readIdeasProgress();ideasGame=g;ideasLastPath=-1;$("ideas-title").textContent=g.title+" — Expansion ideas";
  renderIdeaPaths(g);$("game-ideas").showModal();
 }
+$("ideas-complete-all").addEventListener("change",()=>{if(ideasGame&&ideasActivePath)setIdeasDone(ideasGame,ideasActivePath,ideasActivePath.phases,$("ideas-complete-all").checked);});
 $("ideas-back").addEventListener("click",()=>{if(ideasGame)renderIdeaPaths(ideasGame,true);});
 $("ideas-close").addEventListener("click",()=>$("game-ideas").close());
-$("game-ideas").addEventListener("close",()=>{clearIdeaCopy();ideasGame=null;ideasLastPath=-1;});
+$("game-ideas").addEventListener("close",()=>{clearIdeaCopy();ideasGame=null;ideasLastPath=-1;ideasActivePath=null;ideasRefreshProgress=null;});
+window.addEventListener("storage",e=>{if(e.key!==ideasProgressKey&&e.key!==null)return;readIdeasProgress();if(ideasRefreshProgress)ideasRefreshProgress();else if(ideasGame&&$("game-ideas").open)renderIdeaPaths(ideasGame);});
 function makeDevelopment(g){
  const panel=el("div","dev-details");panel.append(el("span","tag","Developer tools"));const ideas=el("button","btn","Ideas");ideas.type="button";ideas.setAttribute("aria-label","Expansion ideas for "+g.title);ideas.addEventListener("click",()=>openIdeas(g));panel.append(ideas,el("span","tag","Perchance development"));
  const entries=DEVELOPMENT[g.id]||[];
