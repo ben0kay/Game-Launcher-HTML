@@ -110,6 +110,15 @@ Example (illustrative metadata only; never register this fictitious game):
 - The standard paragraph is defined centrally as `IDEAS_PREAMBLE` in arcade.html: "Build upon the existing game rather than recreating it. Preserve the current UI, visual identity, working gameplay, content and saved progression. Reuse and extend existing modular systems; add new components only as needed to support this phase. Balance new features as necessary, keep existing modes compatible, and test the affected systems before finishing."
 - Planetfall is the multi-path reference: Galactic Military Conquest, Planetary Military Occupation, and Large-Scale Military Operations. Other previously authored roadmaps are preserved in Main Expansion Plan. Author ideas when requested or when integrating a new game unless the owner asks to defer; do not populate unapproved paths when the owner requests a pitch first.
 
+
+## 4B. Developer workspace and release history
+
+- Preserve the shared Development Hub and its game workspace tabs (Status, Changelog, Bugs, Notes), card customization and existing Ideas progress. Do not create a separate implementation per game.
+- Personal status, priority, notes, bugs and version labels are browser-local under `bens-arcade-development-workspace-v1` by stable game ID. Appearance settings use `bens-arcade-card-customization-v1`. Preserve all old storage keys, including Ideas progress, favourites and layout preferences. Do not infer personal statuses, add fictional bugs, or overwrite personal notes on integration.
+- For each newly uploaded or replaced game export, append a verified record to that game's optional `releases` array in the GAMES catalogue: `{date: "actual game-file commit timestamp", title: "Concise release title", commit: "full 40-character game-file commit SHA", file: "games/exact-file.html", items: ["Source-grounded change", "..."]}`. Use the actual game-file commit, not the launcher metadata commit. Compare the prior and new game source; summarize implemented changes and compatibility repairs, not planned roadmap ideas. If only an upload is verifiable, say so rather than inventing differences. For new games, record the initial export. Keep older release entries and the fixed QOL_BASELINE / QOL_RELEASE_HISTORY records; do not duplicate the same export date. Use real version numbers only when verified from the export, filename or owner.
+- An archived revision links to the immutable game-file commit and raw HTML; never claim GitHub's raw file is directly playable or that an older export preserves current saves. Current Play remains the existing direct game path.
+- Keep developer tools hidden in normal browsing, while Card settings stays available to everyone. Use shared components, responsive controls and safe text rendering for personal inputs. Verify new workspace navigation, local persistence, existing Ideas behavior, all three layouts, favourites without artwork, and mobile usability. Report which checks actually ran.
+
 ## 5. Updating an existing game
 
 - Preserve its stable ID, registered path, favourites, last-played history, save keys and Perchance mapping.
