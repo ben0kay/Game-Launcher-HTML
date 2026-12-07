@@ -1156,69 +1156,89 @@ const GAMES = [
         ]
       },
       {
-        "id": "military-operations",
-        "title": "Large-Scale Military Operations",
-        "description": "Diversify the existing auto-battles with reusable mission types, unique objectives, deployments and battle conditions. Recommended foundation for the other two paths.",
+        "id": "battlefield-overhaul",
+        "title": "Battlefield Overhaul & Planetary Warfare",
+        "description": "Recommended first: transform the fixed left-to-right arenas into diverse, tactically distinct planetary battlefields with variable sizes, multi-directional deployment, meaningful terrain, reliable navigation, authored maps and a seeded generator. Build this foundation before the strategic expansions.",
         "phases": [
           {
-            "title": "Phase 1 — Shared operation & objective foundation",
+            "title": "Phase 1 — Battlefield architecture & variable dimensions",
             "items": [
-              "Refactor the existing ten-world Hive-base assault into a reusable operation definition without changing its behavior. Define stable operation IDs, objective conditions, time limits, deployment zones, allowed support, enemy composition, reinforcement schedules, battlefield/hazards and rewards.",
-              "Keep the existing Terran/Hive unit catalogues, movement, combat, collision, VFX, terrain, turret placement, research and skirmish controls. Route all mission outcomes through one result handler with win/loss/draw and a unique battle ID, not separate combat engines.",
-              "Add an operations selection and briefing view with objectives, enemy intel, terrain, constraints, and estimated challenge. Make operations playable as standalone scenarios and callable by future planet/sector campaigns.",
-              "Test old campaign assaults, pause/speed, victory, defeat, restart and reward deduplication. Keep custom skirmish and existing saves compatible; provide optional deterministic seeds for test scenarios."
+              "Start with the actual current source: WORLD is fixed at 4100×2500, MAPS mixes biome visuals with fixed obstacle coordinates, spatial grid dimensions are initialized once, and deployment, towers, Hive bases, hazards and camera assume a horizontal rectangle. Introduce one reusable battlefield definition and active battlefield instance; keep biome identity separate from layout geometry.",
+              "Support configurable width/height, wide, tall, square and compact arenas, plus larger battlefields where performance permits. Keep existing unit size, speed, weapon range and simulation timing in world units; do not stretch or rotate unit statistics to fit. Rebuild spatial grid and cached terrain canvas safely when dimensions change.",
+              "Define playable boundaries, deployment polygons, base anchors, terrain regions, obstacle shapes, passages, reinforcement points and optional landmark positions in data. Initially migrate all ten original MAPS entries as legacy presets with identical geometry, preserving campaign level map keys and skirmish settings.",
+              "Audit every WORLD reference and hardcoded coordinate in army building, placement, tower dragging, Hive base/boss placement, mines, storms, lava, ice, rally/drop-pod tools, projectiles, camera, minimap and victory logic. Use the active battlefield everywhere, not a second competing map system. Add three test maps with distinct aspect ratios and verify fitting, reset, resize, pause/speed and old saves."
             ],
             "id": "phase-1"
           },
           {
-            "title": "Phase 2 — Defensive operations & last stands",
+            "title": "Phase 2 — Deployment zones, attack directions & multiple fronts",
             "items": [
-              "Add Last Stand, Firebase Defense and Hold the Line using the current turret deployment and Hive reinforcement/trickle systems. Define timed waves, defendable command assets, wave previews and victory on survival or clearing the final wave.",
-              "Make defensive positions meaningful using existing terrain, towers, infantry, medics and artillery. Provide manageable reinforcement budgets, support limits and clear warning cues; avoid requiring endless enemy kills.",
-              "Add escalating but bounded wave templates, diverse swarm compositions and optional roaming boss finales. Do not replace ordinary campaign assaults or make turret placement mandatory in every operation.",
-              "Verify objective destruction, survival timer respecting pause/speed, simultaneous final events, performance at large unit counts and repeatable rewards."
+              "Replace fixed Terran-left/Hive-right formation centers, towerX rows and left-half drag limits with map-authored deployment zones and local facing directions. Support west/east, north/south, diagonal, adjacent-edge, opposing corners, center defense, encirclement and split fronts. Preserve the original layout as an option.",
+              "Generate existing line, wedge and blob formations relative to each zone's center and facing. Allocate actual roster counts across multiple zones with an automatic balanced default and simple adjustable percentages; no cloned troops. Fit all footprints, towers and heavy units safely inside legal space, avoiding terrain and one another. Show a clear error if deployment capacity is insufficient.",
+              "Give the Hive map-authored nest, core, spire, hatchery and Overlord patrol anchors rather than always placing a base on the right. Support clustered or separated nests, peripheral defense positions and reinforcement points on different edges. Keep current campaign objective counts and victory rules; avoid accidental extra required objectives.",
+              "Preview colored zones, approach arrows, turret placement limits and enemy positions in the existing deployment UI. Make rally and drop-pod placement use the active map's valid positions and existing support rules. Test all orientations with infantry, armor, air, turrets and multi-front formations; retain the autonomous battle loop."
             ],
             "id": "phase-2"
           },
           {
-            "title": "Phase 3 — Convoys, extraction & rescue operations",
+            "title": "Phase 3 — Natural terrain, coastlines & meaningful landforms",
             "items": [
-              "Add Convoy Escort, Extraction and Rescue: protect slow supply vehicles, evacuate survivors or escort a stranded detachment to a marked exit. Introduce only the minimal noncombat transport/escort behaviors needed; reuse existing unit movement, targeting, collision and terrain systems.",
-              "Make convoy paths, ambush regions and evacuation zones visible during briefing. Allow mixed formations, air cover, turret support where appropriate and bounded enemy reinforcement waves. Use existing rally/drop-pod/orbital support with scenario-specific caps.",
-              "Define explicit success thresholds (e.g. sufficient convoy vehicles reach extraction), partial success where useful, and loss conditions. No indefinite stalls: detect blocked routes and provide clear failure/recovery behavior.",
-              "Test escort movement, destroyed targets, unreachable destinations, enemy pursuit, timer behavior and integration with existing combat without breaking normal units."
+              "Build on the existing canvas terrain rendering, mapSolids, forests, weather and terrain-hazard foundations. Introduce data-driven terrain shapes: irregular forest patches, clustered boulders, cliff lines, mesas, ridges, canyon walls, lakes, rivers, islands, peninsulas and winding lava fissures. Prefer polygons or sampled masks and cached paths over many overlapping tiny objects.",
+              "Separate visual ground material, passability, movement cost, concealment and damaging hazards so one region can be decorative or tactical by design. Replace midpoint-based lava/ice assumptions with authored regions. Add shallow ford/bridge crossings, rocky passes and connected land corridors. Water and cliffs block ordinary ground units; aircraft keep their existing terrain immunity while respecting playable bounds.",
+              "Allow irregular playable silhouettes inside the rectangular camera canvas: coastlines, L-shaped terrain, valley corridors, connected islands and station platforms separated by void. Make inaccessible areas visually obvious. Keep sufficient deployment room and at least one viable route for required ground objectives; island-only air scenarios are optional, not forced.",
+              "Keep the established top-down art and palette. Render coherent shoreline transitions, terrain grain, clustered trees, cliff edges and landform silhouettes as cached background layers; keep hazards readable and effects modest. Do not require a 3D engine or real elevation physics. Start with a few controlled maps and verify collision, hazards, concealment and aircraft behavior."
             ],
             "id": "phase-3"
           },
           {
-            "title": "Phase 4 — Breakthrough, liberation & multi-front engagements",
+            "title": "Phase 4 — Reliable navigation for complex terrain",
             "items": [
-              "Add Breakthrough, Encirclement and Liberation operations: breach successive defenses, attack from two deployment zones or secure designated military objectives. Reuse existing Hive cores, spires, hatcheries, terrain and formations instead of adding a new tactical command engine.",
-              "Introduce compact objective-zone definitions with clear capture/hold rules and contesting enemy presence. Allow deployment presets and limited reinforcements at defined fronts. Ensure existing autonomous units prioritize required objective targets appropriately without ignoring threats.",
-              "Create several authored scenario layouts using fortified, canyon, forest, marsh and orbital maps. Distinguish optional bonus targets from required objectives; no impossible capture because of aircraft or inaccessible terrain.",
-              "Test objective transitions, multiple fronts, simultaneous captures, AI pathing, no-target behavior and performance. Expose these templates for occupation/conquest callers."
+              "The existing collideObstacles resolves penetration but cannot by itself guarantee travel around long walls or through winding passages. Before releasing complex layouts, add a lightweight shared navigation layer over the active terrain. Use a coarse passability/clearance grid, precomputed connectivity and reusable paths or flow fields; distinguish infantry, heavy ground units and flying units where their footprints differ.",
+              "Keep existing autonomous targeting, combat, formation feel and local separation. Route grounded units around barriers toward reachable targets or legal firing positions; keep direct steering when unobstructed. Handle narrow bridges, opposing traffic, U-shaped obstacles and alternate approaches without teleporting or walking through blocked ground.",
+              "Do not run a full search for every unit each frame. Share and cache routes by destination/clearance, stagger repath requests, cap work per tick and invalidate only affected routes when required. Provide bounded stuck recovery and reachable-target fallback; do not let whole armies freeze chasing unreachable targets. Do not change current weapon/aircraft behavior unnecessarily.",
+              "Add a debug toggle for passability, route connectivity and deployment validity. Validate each authored or seeded map for connected routes, sufficient bridge clearance for intended units and accessible required objectives. Benchmark the current maximum army sizes on open and obstacle-heavy maps at normal and accelerated speeds; compare frame time, stalls and battle completion to the original."
             ],
             "id": "phase-4"
           },
           {
-            "title": "Phase 5 — Titan hunts & specialized Hive encounters",
+            "title": "Phase 5 — Biome-specific terrain features & tactical scenery",
             "items": [
-              "Add Titan Hunt and Hive Nest Purge operations using existing Overlord, Leviathan, Devourer, Guardian and other enemy definitions. Give major targets distinct readable attack patterns, support swarms, weak windows or destructible support structures; prefer existing ability hooks over new bespoke engines.",
-              "Make army composition matter: anti-heavy armor, long-range artillery, infantry screens, medics, air support and turrets should have situational strengths. Telegraph dangerous actions and avoid unavoidable map-wide damage or bosses that merely have huge HP.",
-              "Add a data-driven encounter catalogue with boss abilities, wave timing, arena, objective and reward. Offer variations such as two protected monsters, moving bosses and hatchery-supported targets while respecting performance limits.",
-              "Test target selection, support interactions, boss death, simultaneous victory/loss and large battle performance. Keep existing campaign bosses and their progression intact."
+              "Give all ten existing worlds unique geographical identities beyond palette swaps. Verdant Expanse: winding rivers, woodland corridors and clearings; Ashen Pillars: basalt ridges and boulder passes; Crimson Dunes: dune fields, dry riverbeds and mesas; Ember Rift: branching molten channels and rock bridges; Aegis Gate: defensive walls and approach roads.",
+              "Fungal Wilds: dense spore groves and twisting clearings; Glacier Deep: cracked frozen lakes, ice corridors and shard fields; Blighted Marsh: shallow channels, toxic pools and raised causeways; Dead Orbit: modular station decks, disconnected-looking but connected platforms and industrial corridors; Hive Bastion: organic walls, nest clusters and multiple approaches.",
+              "Use reusable scenery and region catalogues for Terran wrecks, abandoned bunkers, roads, landing pads, ruins, crystal fields, fungal growth, alien bones and Hive tissue. Mark whether each is decorative, impassable, concealment or hazardous. Keep combat visuals distinct from scenery; use static batching/caching and bounded decoration density.",
+              "Reuse existing concealment and hazard effects; optionally add modest movement penalties for mud, snow or rough ground, faster movement on roads and limited cover bonuses only when clearly indicated and compatible with existing combat. Do not stack excessive penalties or silently block attacks. Keep artillery and VTOL strengths meaningful. Test readable terrain legends, both teams' interaction and performance."
             ],
             "id": "phase-5"
           },
           {
-            "title": "Phase 6 — Operation chains, persistent forces & balancing",
+            "title": "Phase 6 — Authored battlefield catalogue & campaign redesign",
             "items": [
-              "Link operations into optional 2–4-battle military offensives, such as scout → breakthrough → base assault → defense. Use the shared battle-result contract so regional and galactic modes can request the same templates and consume one authoritative outcome.",
-              "Offer a configurable persistent roster and casualty/recovery policy for campaign chains only. Preserve current research and recruitment; add modest veteran or regiment distinctions only through existing stat/roster foundations. Keep one-off operations and skirmish independent.",
-              "Award existing credits/research points with capped optional objectives. Show after-action reports: casualties, objective completion, surviving forces, support usage and reward breakdown. Prevent retry/reload reward farming.",
-              "Add a compact reusable mission authoring schema and several difficulty presets. Verify all operations in isolation and in chains, save/resume, old campaign progression, pause/speed, responsive deployment and low-end performance."
+              "Create at least 20 genuinely distinct authored layouts (target two per existing biome), using the foundations above. A biome can have several map layouts; layout identity and seed must be separate from the existing campaign world ID. Prioritize geometry, routes, deployment and base placement rather than recolors.",
+              "Include broad open plains with dispersed cover, a winding river with two or three crossings, a long canyon with flanking passes, a coastal peninsula, a connected island chain, a forest maze with clearings, a fortified gate with multiple breaches, an urban/industrial ruin, a split-front desert, a circular Hive nest, a surrounded Terran outpost and a tall orbital platform.",
+              "Assign a deliberately authored layout to each existing campaign mission, progressing from accessible open terrain to more challenging multi-route and multi-front geography. Preserve its world order, reward values, roster/research, existing enemy/boss identity and core/spire/hatchery objectives. Keep an optional Legacy layout selection for skirmish and regression testing. Rebalance only placement or local difficulty where genuinely needed.",
+              "Add a compact skirmish battlefield gallery with thumbnails or cached minimap previews, biome filter, dimensions, deployment type, obstacle density, chokepoints and hazard tags. Allow explicit layout selection and a random valid battlefield. Test each layout with typical and maximum armies; reject maps where either side cannot deploy or complete the existing objectives."
             ],
             "id": "phase-6"
+          },
+          {
+            "title": "Phase 7 — Seeded procedural battlefield generator",
+            "items": [
+              "Add an optional Random Battlefield tab in skirmish, using the same definition and validator as authored maps. Let players choose biome, width/height or size preset, layout family, water coverage, forest density, rock/cliff density, hazard intensity, fortification density, crossing count and deployment arrangement. Include simple presets and an expandable advanced panel; avoid bloating the current HUD.",
+              "Use a seeded, reproducible generation pipeline: build the land silhouette and main terrain regions, place required crossings and corridors, reserve deployment/base areas, place obstacles/scenery/hazards, validate clearance and connectivity, then bake visual and navigation data. Prefer organic clusters and curved boundaries to evenly scattered circles or mirrored grids; support optional symmetry for balanced skirmish.",
+              "Provide live preview or an explicit Generate/Regenerate button with a seed field and random-seed option. Never regenerate a selected battlefield when Start is pressed. Cap attempts, repair invalid routes or fall back to a valid preset with a clear notice; no endless generation loops or impossible starts.",
+              "Allow saving named map presets and exporting/importing versioned map definitions or seed/settings JSON without altering campaign progress. Validate incoming values, cap map size and density, and avoid saving large rendered canvases. Test deterministic generation, minimum/maximum sliders, land/water extremes, multi-front deployment and low-end mobile performance."
+            ],
+            "id": "phase-7"
+          },
+          {
+            "title": "Phase 8 — Battlefield polish, tactical overview & future integration",
+            "items": [
+              "Add an optional compact tactical minimap showing playable geography, terrain legend, deployment zones, bases, unit density and camera viewport; click/tap to pan and fit the whole map. Improve pre-battle briefing with clear chokepoints, safe routes and hazards, using the existing UI style. Keep observation, follow, zoom, drag, pause and speed controls usable on desktop/mobile.",
+              "Add lightweight map ambience appropriate to each biome: wind, drifting spores, ice mist, lava glow or station lights. Keep ambient effects cosmetic, cached/capped and separate from gameplay hazards. Provide reduced-effects settings if needed; do not obscure units or telegraphs.",
+              "Expose a shared map selection contract for future Galactic Military Conquest and Planetary Military Occupation: biome ID, layout ID, seed, dimensions, deployment arrangement, base/objective anchors, optional region metadata and battle-result context. Keep this independent of new escort, boss, defense or strategic-turn systems; those can be designed later on top of these maps.",
+              "Perform a complete regression pass across all ten existing campaign missions, all authored layouts, representative procedural seeds, skirmish, old saves, recruitment/research, tower placement, support powers, terrain interactions, navigation, victory/restart and camera. Measure high-unit-count and accelerated-speed performance. Finish only when maps change how armies move and engage, not merely their background appearance."
+            ],
+            "id": "phase-8"
           }
         ]
       }
