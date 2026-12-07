@@ -2642,143 +2642,87 @@ const GAMES = [
     ],
     "ideas": [
       {
-        "id": "main-expansion",
-        "title": "Main Expansion Plan — Case Files & Campaign",
-        "description": "Turn the existing authored mystery into a reusable detective anthology, beginning with the announced second case.",
+        "id": "hybrid-rebuild-v1",
+        "title": "Main Expansion Plan — Hybrid Isometric Rebuild",
+        "description": "Fresh project roadmap. Layer 1 has been started; mark it implemented only after verifying it. Build in order: isometric exploration, close-up examination, eye-level interviews, then investigation and campaign.",
+        "preamble": "Neon Requiem is intended to become an atmospheric, grounded noir detective adventure featuring isometric 3D exploration, detailed close-up object examination and immersive first-person conversations. The player will eventually explore believable locations, investigate crimes, interview characters, collect physical evidence, establish timelines, uncover contradictions and solve interconnected criminal cases. Prioritize thoughtfully constructed environments, realistic proportions, restrained visual design and meaningful detective gameplay over graphical complexity. Develop the game incrementally using shared modular systems, catalogues and reusable scene components. Implement only the requested development layer and preserve all previously established working foundations. Do not introduce future systems prematurely.",
         "phases": [
           {
-            "title": "Phase 1 — Shared case engine and export reliability",
+            "id": "layer-1",
+            "title": "Layer 1 — Isometric exploration & architecture",
             "items": [
-              "Preserve Death at Halcyon exactly as the first case, including its evidence, suspects, authored solution and atmosphere. Refactor single-case constants into a data-driven case registry with stable case, scene, clue, suspect, dialogue, objective and solution IDs. Derive HUD counters, readiness gates, menu entries and accusation scoring from the active case rather than fixed 16/4 values or suspect-specific conditions.",
-              "Move case-specific scene layout, confrontation prerequisites and ending text into case definitions; retain the existing movement, WebGL renderer, interaction and case board. No procedural solution generation. Validate all required clues and dialogue unlocks are reachable.",
-              "Add versioned local save/resume for active case, collected evidence, interviews, topic unlocks, position, options and case results; preserve the ability to replay a case without erasing prior best results. Pause and menu transitions must not leak input or stack timers.",
-              "Fix the offline re-export path: the uploaded HTML already embeds Three.js but the download builder fetches unavailable src files on GitHub Pages. Keep Three.js isolated in its own scope in all future exports, and support a true self-contained re-download. Test desktop, touch, menus, evidence, accusations and fresh/reloaded offline files."
-            ],
-            "id": "phase-1"
+              "Create a fresh, small, realistically proportioned 3D detective office connected to a reception room and short corridor. Use one world unit per metre, a human-proportioned detective, and a fixed orthographic camera looking down at approximately 40–50 degrees with smooth following, adjustable zoom and optional simple rotation. Provide WASD movement, optionally click-to-move, and suitable touch controls. Construct real floors, walls, doorframes, windows and enclosed rooms; hide ceilings and cut away or fade only obstructing walls. Use modular architecture, consistent collision and reusable placement definitions. Keep the lighting and materials neutral for inspection. Use simple, recognizable geometry and a lightweight browser-friendly renderer. Test movement, scale, doorways, collision and camera visibility on desktop and mobile. Do not add crimes, evidence, NPCs, dialogue, rain or progression yet."
+            ]
           },
           {
-            "title": "Phase 2 — Case 48: The Glass Alibi",
+            "id": "layer-2",
+            "title": "Layer 2 — Modular furniture & environmental objects",
             "items": [
-              "Implement the existing locked Case 48 entry as a complete original, handcrafted investigation: a mag-lev heir, a shattered greenhouse and seven witnesses with suspiciously consistent accounts. Reuse the registry, dialogue and deduction foundations from Phase 1.",
-              "Build a compact rooftop greenhouse, transit lobby and maintenance corridor using shared neon-noir modular scenery. Create roughly 14–20 meaningful clues, a coherent timeline, several suspects, witnesses and plausible alternative explanations. Keep every accusation demonstrably supported by discoverable evidence.",
-              "Allow the player to establish contradictions by comparing testimony, timestamps and physical evidence; write a case-specific conclusion and scoring feedback without revealing the answer before submission.",
-              "Playtest multiple investigation orders, all evidence gates, correct and incorrect accusations, touch controls, replay and save continuity."
-            ],
-            "id": "phase-2"
+              "Furnish only the existing office, reception and corridor with realistically proportioned desks, chairs, drawers, filing cabinets, shelves, lamps, telephones, computers and appropriate decorations. Build reusable low-poly object and material catalogues with stable IDs, dimensions, transforms, collision bounds, surface anchors and optional future interaction metadata. Make objects sit naturally on floors, walls and furniture; avoid floating props, excessive details and clutter. Use recognizable silhouettes, subtle bevels and restrained colors. Ensure furniture placement leaves usable paths and remains readable from the isometric camera. Reuse meshes/materials and test visibility, collision and performance. Do not implement gameplay interactions, crime evidence or characters yet."
+            ]
           },
           {
-            "title": "Phase 3 — New case anthology",
+            "id": "layer-3",
+            "title": "Layer 3 — Lighting, materials & noir atmosphere",
             "items": [
-              "Add three compact authored case files using the same engine: The Midnight Transfer (missing courier and contested records), Echoes in the Static (a vanished radio host), and The Ninth Floor (a locked-office mystery). Vary objectives beyond homicide: missing persons, theft, corporate fraud or disappearance.",
-              "Reuse a small set of locations with changing props, evidence and characters. Each case should have its own coherent chronology, misleading but fair evidence, a satisfying resolution, and optional bonus discoveries. Avoid reusing the same culprit pattern or relying on a single obvious clue.",
-              "Build a spoiler-free case selection screen with unlock conditions, case difficulty, estimated scope, completion grade and replay. Give the player a choice between authored cases after completing the initial tutorial case.",
-              "Author cases as independent data entries and test clue/character references, objective gates and each valid ending. Preserve prior case state and records."
-            ],
-            "id": "phase-3"
+              "Give the small furnished environment a grounded nighttime noir identity. Use warm desk lamps, cool window light, natural shadows and controlled contrast; attach every visible light source and sign to plausible architecture. Keep neon subtle, not an all-over purple/cyan glow. Use shared wood, metal, glass, plaster and fabric materials and inexpensive lighting/ambience profiles. Add optional quiet rain against windows, distant traffic and building hum, with volume/mute and low/medium/high quality options. Prefer baked or simple shadows and limited lights over expensive reflections and postprocessing. Preserve clear walking routes, visible furniture and cutaway walls. Test low quality, readability, sound activation and mobile performance. No crimes or investigation mechanics yet."
+            ]
           },
           {
-            "title": "Phase 4 — Detective career & ongoing stories",
+            "id": "layer-4",
+            "title": "Layer 4 — Object interaction & camera transitions",
             "items": [
-              "Add a compact case archive and detective service record with solved cases, accuracy, optional evidence completion, commendations and memorable recurring characters. Build on the existing 150-point result grading rather than a separate grind economy.",
-              "Connect a few cases through recurring fictional organizations and locations, with optional longer story arcs that unlock after required case files. Earlier outcomes can change later dialogue or optional opportunities, but never make essential evidence inaccessible.",
-              "Offer a case debrief with what was proven, what remained uncertain and why an accusation was or was not justified. Allow reopening or replaying earlier cases without corrupting the campaign timeline.",
-              "Keep career rewards cosmetic or informational (office decorations, case titles, dossiers). No combat or pay-to-win tools. Verify save migration, case completion, replay and branching continuity."
-            ],
-            "id": "phase-4"
-          }
-        ]
-      },
-      {
-        "id": "investigation-depth",
-        "title": "Advanced Investigation & Deduction",
-        "description": "Make the detective work itself deeper: evidence connections, timelines, interrogations and forensic reasoning.",
-        "phases": [
-          {
-            "title": "Phase 1 — Evidence board & timeline",
-            "items": [
-              "Extend the existing Evidence/Suspects/Deduce board with a timeline and an evidence-linking view. Allow connections between collected clues, statements, times and locations; use authored relationship definitions to validate meaningful links.",
-              "Keep evidence summaries factual and avoid immediately telling the player which suspect is guilty. Separate observations, witness claims and inferred conclusions. Add selectable hint levels: guided, standard and expert.",
-              "Allow optional player notes and pinned evidence, preserve them per case, and support touch-friendly tap-to-link interactions rather than requiring precision dragging.",
-              "Ensure completing the board is not mandatory for every clue; use a small set of genuinely relevant links for advanced case objectives. Test conflicting timestamps, incomplete evidence and replay."
-            ],
-            "id": "phase-1"
+              "Create one shared interaction system for the isometric world. Selecting or approaching a nearby object reveals a subtle contextual prompt; support mouse, keyboard and touch and reject interactions through walls or beyond reach. Start with ordinary doors, light switches and a desk drawer. Establish explicit Explore, Examine and Conversation camera/UI modes with one active controller, reusable camera presets, transition handling and safe return to the exact previous exploration position, zoom and orientation. For now demonstrate a single drawer camera transition with a simple close-up view and reliable exit; do not build a full examination puzzle or dialogue system. Prevent movement/input leaking into menus or close-ups, support Escape/back, and keep transition effects cheap. Test repeated entry/exit, blocked objects and camera clipping."
+            ]
           },
           {
-            "title": "Phase 2 — Interrogation & contradictions",
+            "id": "layer-5",
+            "title": "Layer 5 — Close-up object examination",
             "items": [
-              "Build on existing dialogue topics, follow-ups and evidence-gated confrontations. Add an evidence-presentation action that lets the detective challenge a specific statement using collected evidence.",
-              "Create reusable authored dialogue states such as cooperative, guarded, evasive and contradicted. Questions should reveal new facts or unlock legitimate follow-ups, not just repeat flavor. Distinguish a confession from independently corroborated proof.",
-              "Offer optional tone choices (professional, empathetic, direct), with bounded reactions and alternate information routes. Never permanently lock the player out of required evidence due to a single dialogue choice.",
-              "Test questions before and after clue collection, alternate interview orders, repeat topics, correct/incorrect challenges and saving unlocked states."
-            ],
-            "id": "phase-2"
+              "Extend the examination mode into a full-screen, dedicated close-up of an actual open desk drawer. Show its contents at believable scale from an overhead or angled camera; allow selecting, moving aside or rotating appropriate items, reading a letter and opening a simple container. Use a reusable examination-scene definition with container ID, camera preset, contents, positions, state, interaction behaviors and return context. Keep item state consistent with the exploration world, using the same IDs and shared meshes or lightweight close-up variants; never duplicate inventory or create items through repeated opening. Add a second example such as a briefcase only after the drawer feels good. Preserve intuitive touch controls and accessible text alternatives. No crime clues, arbitrary locks, complex puzzles or case progression yet."
+            ]
           },
           {
-            "title": "Phase 3 — Forensic desk & evidence examination",
+            "id": "layer-6",
+            "title": "Layer 6 — Human characters & first-person interviews",
             "items": [
-              "Extend clue examination with optional inspectable objects, photos, documents, audio records and fictional digital records. Allow rotating simple 3D props or examining clearly marked detail regions; provide an accessible text alternative.",
-              "Add compact evidence comparison tasks: match signatures, compare dates, identify document revisions, connect objects to locations and verify alibis. Keep any scientific or technical analyses abstract and fictional; focus on inference rather than procedural wrongdoing.",
-              "Use the existing precinct office and case terminal as the hub for reviewing findings. Reuse clues and case relationships; no new mandatory crafting, resource currencies or arbitrary mini-game grind.",
-              "Make analytical results persist, add clear incomplete/verified states, and test all required facts can be obtained without inaccessible interactions."
-            ],
-            "id": "phase-3"
+              "Add a receptionist and fellow detective to the existing building, using natural human proportions, simple low-poly clothing and restrained idle animation. Use a shared character catalogue with stable IDs, appearance, placement, dialogue and optional portrait assets. In isometric exploration, show readable silhouettes rather than detailed faces. Interacting with a character should switch to a fixed eye-level first-person interview shot, looking at them naturally across a desk or at conversational distance; use a portrait fallback if detailed 3D faces are impractical. Keep interview framing, lighting and dialogue choices readable, avoid free-roaming first-person movement, and reuse the camera mode from Layer 4. Add branching topics, follow-up questions and persistent conversation state with a clean exit back to exploration. Do not add a crime or suspects yet. Test camera framing, touch, return position and repeated conversations."
+            ]
           },
           {
-            "title": "Phase 4 — Case difficulty & evidence-backed verdicts",
+            "id": "layer-7",
+            "title": "Layer 7 — Inventory, evidence & detective notebook",
             "items": [
-              "Introduce Rookie, Detective, Veteran and Expert difficulty profiles. Guided profiles show stronger markers and helpful hints; harder profiles reduce explicit interpretations and encourage careful chronology and evidence links. Do not change the underlying solution arbitrarily.",
-              "Extend the existing suspect/method/motive scoring to require appropriate supporting evidence when the case definition calls for it. Distinguish correct reasoning, incomplete proof, wrong accusation and unresolved mystery.",
-              "Provide a case-specific debrief with missing evidence and optional explanations after closure, not during investigation. Track difficulty and replay scores independently.",
-              "Validate that all levels are solvable, clues are readable, expert mode is not a pixel hunt, and no case can be closed by unsupported guesses when proof is required."
-            ],
-            "id": "phase-4"
-          }
-        ]
-      },
-      {
-        "id": "living-meridian-row",
-        "title": "Living Meridian Row & City Exploration",
-        "description": "Expand the atmospheric 3D city into connected, reusable detective locations without turning it into an action game.",
-        "phases": [
-          {
-            "title": "Phase 1 — Modular districts & travel",
-            "items": [
-              "Extend the existing lounge, bar, alley, plaza and office into a reusable scene/location catalogue. Add a compact district map with the Halcyon block, transit station, precinct, rooftop gardens and corporate lobby.",
-              "Use small connected scenes or explicit travel transitions rather than one enormous map. Preserve first-person navigation, collision, minimap, atmospheric neon lighting, rain and procedural audio. Only load active scene geometry and interactables.",
-              "Allow locations to open as an investigation progresses. Show which locations are relevant, discovered or restricted without spoiling evidence. Preserve per-case state and safe spawn positions.",
-              "Test transitions, collision, interaction ranges, desktop/touch input, WebGL performance and offline compatibility."
-            ],
-            "id": "phase-1"
+              "Extend the shared examination and interview systems so designated objects, documents and statements can be recorded as observations or collected evidence. Add a compact notebook with evidence, people, statements, locations, objectives and optional notes. Use stable IDs, source, discovery location and time where relevant; distinguish physical possession from simply recording information, verified facts from witness claims and player deductions. Keep inventory simple and avoid RPG loot or weight management. Demonstrate the system through a short fictional office training exercise involving a drawer item, document and interview; do not reveal conclusions automatically. Add versioned local save/load for investigation, object, dialogue and notebook state, with separate new-project storage keys and safe defaults. Test duplicate collection, revisits, reload and evidence accessibility. No complete criminal case yet."
+            ]
           },
           {
-            "title": "Phase 2 — Recurring people & neighborhood life",
+            "id": "layer-8",
+            "title": "Layer 8 — First handcrafted criminal investigation",
             "items": [
-              "Add reusable NPC definitions for witnesses, shopkeepers, officers, transit staff, informants and returning case characters. Keep authored dialogue and stable identities across cases.",
-              "Introduce a few ambient pedestrians, readable schedules and optional conversations. Required witnesses must always be reachable through documented meeting times or alternative contacts; no endless waiting.",
-              "Add small environmental interactions: news terminals, signs, public notices, voicemail, street shrines and case-relevant records. Use the existing flavor interaction system and keep optional worldbuilding separate from required evidence.",
-              "Use bounded active NPC counts and simple paths; retain atmosphere and performance on low-end hardware and mobile. Test repeat visits and persistent dialogue state."
-            ],
-            "id": "phase-2"
+              "Create the first complete authored mystery, a modest suspicious death or theft in a small apartment with living room, kitchen, bedroom, bathroom and hallway. Reuse existing architecture, object catalogues, isometric movement, close-up examination, eye-level interviews and notebook. Build a coherent chronology with roughly eight to twelve meaningful evidence entries, three people with relevant knowledge, plausible alternative explanations and a fixed solution. Place physical evidence naturally in furniture, containers and rooms, not as floating markers. Let the player investigate in multiple orders, revisit people and record discoveries without prematurely revealing guilt. Define this case and its locations, characters, statements, clues, gates and intended solution in a reusable case catalogue. Verify every essential fact is accessible, all spatial interactions work, and the mystery makes sense. Use a temporary completion/debug endpoint if needed; leave the full deduction and scoring interface for Layer 9. Do not add further cases."
+            ]
           },
           {
-            "title": "Phase 3 — District events & optional detective assignments",
+            "id": "layer-9",
+            "title": "Layer 9 — Deduction, contradictions & case resolution",
             "items": [
-              "Add optional short authored incidents such as lost property, missing deliveries, disputed records, neighborhood complaints and witness requests. Use the same evidence/dialogue/objective catalogue instead of a separate quest engine.",
-              "Let these assignments reveal local lore, recurring contacts or optional leads for future cases. Keep solutions fair and avoid presenting every resident as a suspect. Rewards can be commendations, notes or cosmetic records.",
-              "Make availability depend on case progress and visited locations, not real-time login obligations. Preserve all mandatory story evidence even when optional events are skipped.",
-              "Test assignments across scene travel, saves, main case progression and replay."
-            ],
-            "id": "phase-3"
+              "Complete the first investigation with a reusable deduction and verdict system. Extend the notebook with a timeline, evidence links and contradictions; permit the player to present relevant discovered evidence during first-person interviews to unlock authored follow-ups. Use a final report to identify what happened, who was responsible, motive where applicable and the supporting facts. Evaluate against the case definition, distinguishing supported conclusions, insufficient evidence and incorrect accusations. Avoid making arbitrary clue counts the sole win condition; require meaningful corroboration without softlocks or pixel hunts. Provide a spoiler-free investigation view, optional hints, a clear post-submission debrief and replay/reopen options. Test all valid discovery orders, incorrect links, early accusations, correct solutions, save/reload and repeated completion. Preserve all prior layers."
+            ]
           },
           {
-            "title": "Phase 4 — Noir atmosphere, accessibility & performance",
+            "id": "layer-10",
+            "title": "Layer 10 — Connected locations & travel",
             "items": [
-              "Expand existing procedural rain, dark jazz and neon lighting with a few district-specific ambience profiles: foggy transit platform, quiet precinct, rooftop greenhouse and stormy streets. Reuse shared materials and audio systems rather than loading huge assets.",
-              "Add graphics presets, render-distance controls, sensitivity, invert-Y, adjustable text size, high-contrast evidence markers and keyboard/touch control options. Offer reduced flashes, rain effects and camera movement; keep evidence distinguishable without color alone.",
-              "Improve pointer-lock/drag fallback and touch interaction during menus, evidence and dialogue. Add clear WebGL-unavailable feedback instead of a frozen title screen.",
-              "Audit scene disposal, timer and listener cleanup, mobile UI, offline builds and browser performance. Preserve the distinctive rain-soaked cyber-noir style."
-            ],
-            "id": "phase-4"
+              "Extend the city only after the first case works. Add a compact street with coherent pavements, storefronts, streetlights, parked vehicles and doors connecting the office, apartment, café and precinct. Keep isometric exploration as the main view and reuse modular architecture, furniture, lighting, characters, interaction and scene catalogues. Travel through clear doorways or a simple district map; use separate compact scenes when cheaper than one large city. Load only needed geometry and dispose of inactive rendering resources, preserving location, object and investigation state. Provide safe entrance anchors and a simple location directory with no spoilers. Add a little optional neighborhood flavor, not an open-world simulation, combat or driving. Test transitions, collisions, returning to evidence, camera modes, mobile performance and saves."
+            ]
+          },
+          {
+            "id": "layer-11",
+            "title": "Layer 11 — Multiple cases & detective career",
+            "items": [
+              "Establish a lasting campaign using the shared case, location, object, character, interview, evidence and deduction catalogues. Add a case-selection board at the office, persistent investigation records, replay and completed case reports. Author two additional compact cases with different objectives, such as a missing person and corporate theft, reusing locations while changing relevant characters, statements and objects. Introduce recurring people and organizations, optional connected narratives and modest career reputation or commendations; avoid stat grinding, combat and unnecessary currencies. Keep each case logically solvable and allow replay without corrupting progress or duplicating awards. Verify clean new saves, migration, case transitions, offline export, desktop/mobile input and a full start-to-finish playthrough. Document the shared case schema so future cases can be authored without rewriting the engine."
+            ]
           }
         ]
       }
@@ -3102,7 +3046,8 @@ function setIdeasDone(g,path,phases,done){
  if(ideasRefreshProgress)ideasRefreshProgress();
 }
 function ideaProgress(g,path){return path.phases.filter(p=>phaseDone(g,path,p)).length;}
-function ideaPrompt(g,phase,path){return IDEAS_PREAMBLE+"\n\nGame: "+g.title+(path?"\nExpansion: "+path.title:"")+"\n\n"+phase.title+"\n\n"+phase.items.map(item=>"- "+item).join("\n");}
+function ideaPreamble(path){return typeof path?.preamble==="string"&&path.preamble.trim()?path.preamble:IDEAS_PREAMBLE;}
+function ideaPrompt(g,phase,path){return ideaPreamble(path)+"\n\nGame: "+g.title+(path?"\nExpansion: "+path.title:"")+"\n\n"+phase.title+"\n\n"+phase.items.map(item=>"- "+item).join("\n");}
 function clearIdeaCopy(){ideasView++;$("ideas-status").textContent="";$("ideas-fallback").hidden=true;$("ideas-fallback").value="";}
 async function copyIdea(g,phase,button,path){
  const prompt=ideaPrompt(g,phase,path),fallback=$("ideas-fallback"),status=$("ideas-status"),view=ideasView;
@@ -3131,7 +3076,7 @@ function makeIdeaCheck(g,path,phase,where){
 function renderIdeaPhases(g,path){
  clearIdeaCopy();ideasActivePath=path;$("ideas-navigation").hidden=false;$("ideas-intro").hidden=false;$("ideas-progress").hidden=false;$("ideas-index").hidden=false;$("ideas-path-title").textContent=path.title;
  $("ideas-description").textContent=(path.description?path.description+" ":"")+"Copy one phase at a time into your coding AI.";
- $("ideas-preamble").textContent=IDEAS_PREAMBLE;
+ $("ideas-preamble").textContent=ideaPreamble(path);
  const sections=[],rows=[],controls=[];
  path.phases.forEach((phase,i)=>{
   const section=el("section","info-group ideas-phase"),head=el("div","ideas-phase-head"),title=el("h4","",phase.title),copy=el("button","btn","Copy phase prompt");
