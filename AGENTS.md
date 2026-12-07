@@ -118,6 +118,8 @@ Example (illustrative metadata only; never register this fictitious game):
 
 ## 5. Updating an existing game
 
+- Preserve the shared `gameLaunchUrl` and `bindFreshLaunch` helpers. Hosted Play, Info Play, Embed and Open separately must request a fresh HTML URL on each launch using a cache-busting query parameter, independent of catalogue metadata timestamps. Keep the actual registered file path, local file launches, save keys and Perchance editor URLs unchanged. GitHub Pages must still deploy the upload before it can be played; do not claim a query parameter bypasses deployment delays or every possible cache.
+
 - Preserve its stable ID, registered path, favourites, last-played history, save keys and Perchance mapping.
 - Update the game's timestamp using game-file history; update the summary, contents and statistics where the export changed. Do not mark unrelated games as recently updated.
 - Do not reset saves, delete content, alter balance, rewrite gameplay or change controls merely to integrate an export.
