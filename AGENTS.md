@@ -111,13 +111,10 @@ Example (illustrative metadata only; never register this fictitious game):
 - Planetfall is the multi-path reference: Galactic Military Conquest, Planetary Military Occupation, and Large-Scale Military Operations. Other previously authored roadmaps are preserved in Main Expansion Plan. Author ideas when requested or when integrating a new game unless the owner asks to defer; do not populate unapproved paths when the owner requests a pitch first.
 
 
-## 4B. Developer workspace and release history
+## 4B. Card customization
 
-- Preserve the shared Development Hub and its game workspace tabs (Status, Changelog, Bugs, Notes), card customization and existing Ideas progress. Do not create a separate implementation per game.
-- Personal status, priority, notes, bugs and version labels are browser-local under `bens-arcade-development-workspace-v1` by stable game ID. Appearance settings use `bens-arcade-card-customization-v1`. Preserve all old storage keys, including Ideas progress, favourites and layout preferences. Do not infer personal statuses, add fictional bugs, or overwrite personal notes on integration.
-- For each newly uploaded or replaced game export, append a verified record to that game's optional `releases` array in the GAMES catalogue: `{date: "actual game-file commit timestamp", title: "Concise release title", commit: "full 40-character game-file commit SHA", file: "games/exact-file.html", items: ["Source-grounded change", "..."]}`. Use the actual game-file commit, not the launcher metadata commit. Compare the prior and new game source; summarize implemented changes and compatibility repairs, not planned roadmap ideas. If only an upload is verifiable, say so rather than inventing differences. For new games, record the initial export. Keep older release entries and the fixed QOL_BASELINE / QOL_RELEASE_HISTORY records; do not duplicate the same export date. Use real version numbers only when verified from the export, filename or owner.
-- An archived revision links to the immutable game-file commit and raw HTML; never claim GitHub's raw file is directly playable or that an older export preserves current saves. Current Play remains the existing direct game path.
-- Keep developer tools hidden in normal browsing, while Card settings stays available to everyone. Use shared components, responsive controls and safe text rendering for personal inputs. Verify new workspace navigation, local persistence, existing Ideas behavior, all three layouts, favourites without artwork, and mobile usability. Report which checks actually ran.
+- Preserve Large, Compact and List modes, the shared Card settings dialog, optional artwork, descriptions and metadata, and the More actions disclosure. Keep favourites accessible when artwork is hidden. Preserve the existing preference keys and `bens-arcade-card-customization-v1` with separate desktop and mobile layout choices.
+- Do not reintroduce the removed development workspace (hub, statuses, priorities, changelog, bugs or personal notes) unless the owner explicitly requests it. Device-local developer tracking was not suitable for the owner's cross-device workflow. Preserve the original Ideas behavior and all existing game saves.
 
 ## 5. Updating an existing game
 
