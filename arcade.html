@@ -7203,7 +7203,7 @@ const GAMES = [
       {
         "id": "grand-campaign-foundation",
         "title": "01 — Grand Campaign Foundation (start here)",
-        "description": "Eight ordered passes. First build a small visually playable campaign slice, then deepen map interaction, turn flow, armies, territory income and animated battle resolution.",
+        "description": "Twelve ordered passes. Phases 1–4 retained; complete VISUAL1A–D (4.1–4.4) next to establish the reference-inspired campaign map and premium UI, then continue Phases 5–8 for combat, AI and acceptance.",
         "preamble": "Build Sector Dominion as a standalone turn-based sci-fi grand strategy browser game, inspired by the campaign-map experience of Total War, with original assets and factions. Phase 1 creates a compact playable prototype; all following phases extend the existing game rather than rewriting it. Use a genuine angled 3D or coherent isometric-style interactive territorial map, reusable data registries, clear visual feedback and a responsive interface. Keep the initial scope barebones, readable and easy to inspect. No real-time tactical battlefield or expensive per-soldier simulation; battles resolve through a fast deterministic aggregate simulation and an animated presentation of its results. Preserve existing controls, rules, stable IDs, saved campaigns, offline export and performance; implement only the selected phase, report actual tests and fix regressions before expanding. Keep rules separate from rendering and theme assets so future medieval-fantasy variants or real-time battle modules can reuse the campaign framework.",
         "phases": [
           {
@@ -7240,11 +7240,52 @@ const GAMES = [
             ]
           },
           {
+            "id": "phase-4.1",
+            "title": "Phase 4.1 — VISUAL1A: Cinematic 3D terrain & lighting",
+            "items": [
+              "Do this immediately after completed Phase 4, before deeper combat. Inspect the existing working map, camera, renderer, territory geometry, elevation, saves and performance. Upgrade the actual interactive map in place; retain existing region IDs, adjacency, ownership, scenario, armies and all economy/recruitment mechanics. Do not reset or rebuild the campaign.",
+              "SECTOR DOMINION visual contract: target a premium angled terrestrial campaign map, like a grounded military grand-strategy game on an industrialized alien continent. Rich textured natural terrain, sculpted ridges, deep blue water, conifer forests, amber industrial lights, thin blue/copper/green borders, compact charcoal metal UI, cream typography and muted brass controls. Add subtle near-future sci-fi through original angular city silhouettes, shield pylons, fusion infrastructure, maglev lines, armored vehicles and restrained emissive accents; avoid cartoon tiles, heavy neon, galactic node maps, full hologram overlays and clutter. Use the owner's reference image if attached to the coding session as art direction, not as a static map background or literal UI template. Keep live territory geometry, selection, ownership, army positions and numbers authoritative. All visuals must be browser-conscious, reusable and independent of the campaign rules; never introduce per-soldier tactical simulation.",
+              "Give the continent a premium miniature-world appearance with a smoothly varying continuous heightfield: broad rolling hills, long valleys, rugged mountain ridges with rocky/snowy peaks, layered coastal cliffs, beaches, riverbeds, lakes and deep reflective blue-green ocean. Avoid isolated raised polygon tiles, repetitive cones and uniformly flat surfaces. Keep terrain beneath adjacent territories continuous. Use deterministic height/slope material blending for grass, dark soil, exposed stone, snow and arid land; add subtle multi-scale noise and reusable seamless textures or procedural material maps, not a giant image pasted over the map. Preserve coastline and territory pickability.",
+              "Use an angled orthographic or low-perspective camera with generous map coverage, soft directional dusk lighting, warm highlights, cool shadows, atmospheric depth, subtle fog/clouds and restrained water reflections. Give elevation a readable silhouette without drowning map labels in darkness. Use a shared lighting/material palette; don't tint the entire world neon. Keep existing pan/zoom and map selection usable.",
+              "Prioritize GPU-friendly indexed/chunked terrain meshes, shared materials, baked or inexpensive ambient shading, limited transparent layers, culling and quality presets; no expensive per-region render loops, mandatory real-time reflections or high-cost volumetrics. Measure the same camera views before/after on low/high settings and document actual timings. Verify all Phase 1–4 actions and save/load still work. Capture wide and closer map views for owner approval before continuing."
+            ]
+          },
+          {
+            "id": "phase-4.2",
+            "title": "Phase 4.2 — VISUAL1B: Living territories, borders & sci-fi settlements",
+            "items": [
+              "Build on VISUAL1A, not a replacement map. Establish a reusable regional scenery registry with deterministic placement and shared low/medium-detail mesh families for city cores, smaller towns, industrial complexes, mining districts, fortified checkpoints, power/fusion facilities, maglev bridges, comms towers, ports and agricultural settlements. Use 3–5 recognizable silhouettes and modular variations per important category where practical; maintain coherent scale, avoid every territory having the same skyscraper and reserve dense skylines for capitals. Place scenery according to actual region type, terrain and existing buildings where data exists; decorative props are not new economy mechanics.",
+              "Use forest clusters and varied tree sizes, roads/rail connecting actual settlement nodes, river crossings, occasional industrial smoke and tiny night-time windows, with instancing/batching, deterministic seed placement, LOD and culling. Keep high mountains and water free of invalid props. Small sci-fi touches: geometric reactor domes, angled metal towers, landing pads, antenna arrays, faint blue energy at infrastructure and low-profile fortress shields. No flying armies or new gameplay systems in this pass.",
+              "Render irregular territorial boundaries draped over the heightfield with thin, tasteful faction-colored strokes, lightly tinted interior ground only if necessary, a stronger external front line, hover/selection ring or edge highlight and an amber contested state. Preserve actual adjacency and territory picking; avoid solid saturated land fills and competing bright strokes. Introduce map-scale label hierarchy: large capitals, smaller territory names, zoom-sensitive compact icons; reveal income/manpower/industry only on hover or appropriate zoom. Keep borders legible across mountains, water edges and low quality settings.",
+              "Test pan, zoom, pick, capture-preview and ownership redraw without regenerating terrain or disturbing stable region IDs. Compare visual density at far/medium/near zoom; check mobile interaction and GPU/CPU cost. Do not simulate city citizens or individual units."
+            ]
+          },
+          {
+            "id": "phase-4.3",
+            "title": "Phase 4.3 — VISUAL1C: Premium campaign HUD, army markers & regional panels",
+            "items": [
+              "Keep the world as the dominant view; build a restrained dark graphite/metal interface with fine beveled borders, muted brass primary actions, legible cream text and restrained faction blue/copper/green indicators. Preserve existing functional controls rather than duplicating them. Add a compact top resource/turn strip with real totals and per-turn deltas, clear navigation for currently implemented screens only, a small collapsible faction legend, contextual right territory inspector, bottom selected-army command strip and a visually distinct End Turn button. Use responsive compact panels/drawers on touch screens; avoid blank giant panes and text-heavy dashboards.",
+              "Territory inspector: show region name, ownership/emblem, a reusable local city/terrain preview, real output, terrain effects and currently implemented structures/recruitment/queues. Let owners inspect construction/recruitment within the same visual system, with real cost and remaining turns, disabled states and accessible tooltips. Previews can be reusable rendered scenes, cached original procedural illustrations or actual map camera crops; avoid external images, giant embedded assets or false previews of unbuilt structures.",
+              "Use readable miniature sci-fi armored vehicles, infantry banner groups or command tokens on the map as symbolic army markers (one lightweight representation per army, not one model per soldier). Add faction insignia, actual strength labels, selection rings, movement path arrows hugging the terrain, legal destination previews and enemy/contested highlighting. Bottom bar: original reusable unit-class portrait or icon cards for infantry, armor, artillery/support where present, real counts, readiness/supply only if supported, movement allowance and existing legal army actions. Do not invent statistics or enable planned mechanics before their phases.",
+              "Create shared design tokens, unit portrait/icon registry, panel components and display-format helpers so all later battle, research, diplomacy and report screens look related. Keep text legible at small sizes, use color plus symbols, keyboard/touch controls and reduced motion. Validate select/move/recruit/end turn, long names, multiple armies, narrow layouts and offline export; report measured performance and compare against the original interface."
+            ]
+          },
+          {
+            "id": "phase-4.4",
+            "title": "Phase 4.4 — VISUAL1D: Visual acceptance & performance gate",
+            "items": [
+              "Review VISUAL1A–C as one coherent visual foundation before Phase 5. Compare identical wide and close views against the owner-approved concept: richly dimensional continuous terrain, distinct settlements, realistic dusk lighting, thin faction borders, readable markers and premium military-industrial interface with a restrained sci-fi upgrade. This is a playable interactive map, not a pre-rendered screenshot. Fix actual mismatches rather than adding mechanics.",
+              "Add or refine quality presets for terrain detail, vegetation density, city LOD, water, shadows, atmospheric effects and UI animation; preserve identical authoritative campaign state, picking and borders across settings. Profile representative full-map pan/zoom, selection, recruitment and turn changes; report measured frame timing, FPS, draw calls or available renderer statistics, memory/load time where available, and actual tested hardware. Prefer a smooth 60 FPS target on suitable desktop hardware, not a guarantee; keep lower-quality/mobile mode practical. Cache static geometry and avoid rebuilding world meshes on every turn.",
+              "Test a complete existing campaign loop (selection, adjacency, moving, basic battle if present, recruitment, end turn, ownership changes and save/reload), original controls, touch/desktop layouts and standalone offline export. Check terrain and props never conceal selectable regions or unit markers; make high-contrast/reduced-motion options usable. Do not change balance, economy, unit stats, AI or resolver rules in this visual pass. Stop after reporting tests, limitations and any necessary focused fixes; then continue Phase 5."
+            ]
+          },
+          {
             "id": "phase-5",
             "title": "Phase 5 — Composition-aware battle resolver",
             "items": [
               "Implement a pure, seeded aggregate battle resolver using current formation strength, offensive/defensive roles, armor/support counters, readiness, terrain, fortifications and morale. Normalize contributions and bound randomness so army composition matters and outcomes are explainable; no per-soldier AI. Provide pre-battle estimates without revealing exact seeded rolls.",
-              "Return a structured immutable battle result with winner, losses by formation, surviving headcount, morale changes, retreat/capture decision and ordered presentation events. Use one resolver for player and AI. Add repeatable test scenarios for equal forces, hard counters, outnumbered armies, fortified defense and extreme cases; never let animations alter the outcome."
+              "Return a structured immutable battle result with winner, losses by formation, surviving headcount, morale changes, retreat/capture decision and ordered presentation events. Use one resolver for player and AI. Add repeatable test scenarios for equal forces, hard counters, outnumbered armies, fortified defense and extreme cases; never let animations alter the outcome.",
+              "Keep the existing visual design and pure resolver independent: the combat engine outputs ordered formation-level events suitable for the future cinematic UI, not visual particles or real-time soldiers. Use stable formation IDs, initial/remaining strengths, event deltas and outcome reasons. Show a compact pre-battle card over the map with two original faction emblems, terrain/fortification indicators, composition matchups and forecast ranges. Reuse VISUAL1C cards; preview is not an exact prediction."
             ]
           },
           {
@@ -7252,7 +7293,8 @@ const GAMES = [
             "title": "Phase 6 — Animated auto-resolve, casualties & capture",
             "items": [
               "Create a dedicated short battle overlay: attacker and defender represented by stacked/segmented force bars, formation icons, readable composition and strength totals. Animate the authoritative battle event sequence over a few seconds: segments chip or break off, brief impact flashes, restrained camera shake, morale collapse/retreat and a decisive result. Include reduced-motion and skip/fast-forward, with identical final results.",
-              "Show detailed casualty counts, survivors, retreat location and territorial outcome. Commit the result exactly once; depleted units/armies disappear or retreat according to rules, survivors retain actual headcount, and territory ownership changes only on valid victory. Add a battle history entry. Test replay, skip, pause, ties, retreats and repeated attacks."
+              "Show detailed casualty counts, survivors, retreat location and territorial outcome. Commit the result exactly once; depleted units/armies disappear or retreat according to rules, survivors retain actual headcount, and territory ownership changes only on valid victory. Add a battle history entry. Test replay, skip, pause, ties, retreats and repeated attacks.",
+              "Make auto-resolve feel like a short cinematic command-room confrontation, not a spreadsheet. Dim or blur the actual selected territory map as backdrop; use two opposed faction panels, original commander/vehicle art or symbolic emblems, a central set of horizontal opposing segmented strength bars arranged by formation class, current headcount, morale and advantage indicators. Preserve graphite/brass styling and cool blue versus copper accents, with green or other actual faction colors as appropriate. Use brief role-specific flashes, metal fragments from lost bar segments, restrained shake, short impact audio and a dramatic victory/defeat/retreat banner. Animate only authoritative ordered events; never show fabricated casualties or resolve combat twice. Provide instant/skip, speed and reduced-motion settings; a clear persistent report shows before/after, losses, survivors, retreat and actual region capture. Return to the same map camera and update army markers and border colors immediately after commit."
             ]
           },
           {
@@ -7260,7 +7302,8 @@ const GAMES = [
             "title": "Phase 7 — Enemy turn AI, expansion & retaliation",
             "items": [
               "Build simple deterministic rival turn logic using the same validated actions, economy, movement and resolver. Prioritize defending threatened regions, affordable recruitment, reachable expansion and reasonable attack odds. Bound candidate evaluations and turn time; no omniscient cheats by default.",
-              "Show short AI movement/attack summaries and optional fast turns. Test rival capture, defensive reactions, rebuilding weakened armies, blocked paths, stalemates and multiple turns without runaway resources or duplicate armies."
+              "Show short AI movement/attack summaries and optional fast turns. Test rival capture, defensive reactions, rebuilding weakened armies, blocked paths, stalemates and multiple turns without runaway resources or duplicate armies.",
+              "Show AI turns in the same map presentation: concise faction turn banner, optional camera focus on observed movements, moving symbolic tokens, short border change pulse and compact event summary. Fast turns skip animation without changing rules; do not reveal hidden intel or introduce per-unit motion."
             ]
           },
           {
@@ -7268,7 +7311,8 @@ const GAMES = [
             "title": "Phase 8 — Campaign goals, saves & foundation acceptance",
             "items": [
               "Add simple conquest victory conditions, elimination/defeat rules, campaign restart and optional continue-after-victory. Provide versioned saves for map seed/scenario, turn, faction, territory, armies, queues and battle history with safe defaults and export/import. Keep all actions and auto-resolve outcomes consistent after reload.",
-              "Playtest the full loop: recruit, advance, attack, absorb casualties, retreat/reinforce and conquer. Tune starter balance, AI turn duration, camera readability, map performance, mobile UI and offline operation. Report actual test results and preserve a clean foundation before deeper mechanics."
+              "Playtest the full loop: recruit, advance, attack, absorb casualties, retreat/reinforce and conquer. Tune starter balance, AI turn duration, camera readability, map performance, mobile UI and offline operation. Report actual test results and preserve a clean foundation before deeper mechanics.",
+              "Use a polished campaign summary and victory/defeat screen: actual territorial control, campaign timeline, surviving formations and map snapshot. Reuse UI tokens; test visual quality settings and saved campaign compatibility, including after auto-resolve skip."
             ]
           }
         ]
@@ -7276,15 +7320,16 @@ const GAMES = [
       {
         "id": "army-identity-strategy",
         "title": "02 — Army Identity & Strategic Depth",
-        "description": "Eight focused passes deepen composition, regional strategy, rebuilding and campaign balance after the foundation is playable.",
-        "preamble": "Build Sector Dominion as a standalone turn-based sci-fi grand strategy browser game, inspired by the campaign-map experience of Total War, with original assets and factions. Extend the working campaign foundation from Major Plan 1; do not create a new game. Use a genuine angled 3D or coherent isometric-style interactive territorial map, reusable data registries, clear visual feedback and a responsive interface. Keep the initial scope barebones, readable and easy to inspect. No real-time tactical battlefield or expensive per-soldier simulation; battles resolve through a fast deterministic aggregate simulation and an animated presentation of its results. Preserve existing controls, rules, stable IDs, saved campaigns, offline export and performance; implement only the selected phase, report actual tests and fix regressions before expanding. Keep rules separate from rendering and theme assets so future medieval-fantasy variants or real-time battle modules can reuse the campaign framework.",
+        "description": "Eight focused passes deepen composition, regional strategy, rebuilding and balance using the established VISUAL1A–D campaign art direction.",
+        "preamble": "Build Sector Dominion as a standalone turn-based sci-fi grand strategy browser game, inspired by the campaign-map experience of Total War, with original assets and factions. Extend the working campaign foundation from Major Plan 1; do not create a new game. Use a genuine angled 3D or coherent isometric-style interactive territorial map, reusable data registries, clear visual feedback and a responsive interface. Keep the initial scope barebones, readable and easy to inspect. No real-time tactical battlefield or expensive per-soldier simulation; battles resolve through a fast deterministic aggregate simulation and an animated presentation of its results. Preserve existing controls, rules, stable IDs, saved campaigns, offline export and performance; implement only the selected phase, report actual tests and fix regressions before expanding. Keep rules separate from rendering and theme assets so future medieval-fantasy variants or real-time battle modules can reuse the campaign framework. SECTOR DOMINION visual contract: target a premium angled terrestrial campaign map, like a grounded military grand-strategy game on an industrialized alien continent. Rich textured natural terrain, sculpted ridges, deep blue water, conifer forests, amber industrial lights, thin blue/copper/green borders, compact charcoal metal UI, cream typography and muted brass controls. Add subtle near-future sci-fi through original angular city silhouettes, shield pylons, fusion infrastructure, maglev lines, armored vehicles and restrained emissive accents; avoid cartoon tiles, heavy neon, galactic node maps, full hologram overlays and clutter. Use the owner's reference image if attached to the coding session as art direction, not as a static map background or literal UI template. Keep live territory geometry, selection, ownership, army positions and numbers authoritative. All visuals must be browser-conscious, reusable and independent of the campaign rules; never introduce per-soldier tactical simulation. Complete VISUAL1A–D and the relevant foundation phases first; reuse their existing rendering and UI components.",
         "phases": [
           {
             "id": "phase-9",
             "title": "Phase 9 — Reusable unit classes & counters",
             "items": [
               "Extend the existing unit registry with a modest original sci-fi roster: line infantry, heavy infantry, light vehicles, armor, anti-armor, artillery and support. Assign role tags, current/max strength, costs, upkeep, recruitment time and readable strengths/weaknesses. Use a shared counter matrix and existing resolver rather than hardcoding separate battles.",
-              "Provide unit cards and a composition reference; test counter combinations and affordability. Keep a useful role for cheaper formations and avoid one dominant unit."
+              "Provide unit cards and a composition reference; test counter combinations and affordability. Keep a useful role for cheaper formations and avoid one dominant unit.",
+              "Create consistent reusable original sci-fi unit-class imagery (line infantry, heavy infantry, scout/light vehicle, tank, anti-armor, artillery, support): believable military silhouettes, gunmetal alloys, faction accent panels, restrained technological detail; distinct roles at thumbnail size. Use a shared atlas/cache or lightweight procedural assets; do not depict thousands of units. Reuse portraits in recruitment, army cards, resolver and reports."
             ]
           },
           {
@@ -7292,7 +7337,8 @@ const GAMES = [
             "title": "Phase 10 — Army composition, formations & readiness",
             "items": [
               "Introduce configurable army capacity, formation roles, support limits, experience and readiness using the existing army schema. Composition should affect effective attack, defense and morale with clear diminishing returns; do not add real-time tactics.",
-              "Add a pre-battle comparison panel showing relevant advantages, disadvantages and expected outcome ranges. Test mixed vs single-role forces and ensure no duplicated stat logic."
+              "Add a pre-battle comparison panel showing relevant advantages, disadvantages and expected outcome ranges. Test mixed vs single-role forces and ensure no duplicated stat logic.",
+              "Extend the bottom army panel with formation slots, composition chips, current/max strength and readiness, role/counter icons and an expandable pre-battle forecast. Keep actions context-sensitive and use shared cards, not a separate giant management screen. Represent capacity and diminishing returns with honest numeric indicators."
             ]
           },
           {
@@ -7300,7 +7346,8 @@ const GAMES = [
             "title": "Phase 11 — Region bonuses, terrain & chokepoints",
             "items": [
               "Expand territory tags for mountain passes, river crossings, industrial hubs, resource districts, fortress regions and logistics corridors. Use adjacency and local bonuses consistently in movement, recruitment, defense and auto-resolve.",
-              "Make region values and chokepoints visible with togglable map overlays; ensure alternative strategies and no unavoidable permanent bottlenecks."
+              "Make region values and chokepoints visible with togglable map overlays; ensure alternative strategies and no unavoidable permanent bottlenecks.",
+              "Make geography matter visually: mountain passes, bridges, industrial rail links, mining/fusion sites and fortress chokepoints should have recognizable map landmarks tied to actual region tags. Add selectable strategic overlays using subtle terrain-conforming highlights and small icons; normal terrain remains beautiful and readable when overlays are off."
             ]
           },
           {
@@ -7308,7 +7355,8 @@ const GAMES = [
             "title": "Phase 12 — Reinforcement, recovery & rebuilding",
             "items": [
               "Introduce turn-based replenishment using existing manpower, local recruitment access and available funds. Let understrength formations recover, merge or be replaced; require sensible recovery time and preserve veteran experience. Add readiness recovery and optional supply penalties for isolated armies.",
-              "Show projected replenishment and costs before committing; test retreat/rebuild cycles, insufficient manpower, destroyed formations, captured supply regions and AI recovery. Casualties must remain meaningful without creating irreversible early snowballing."
+              "Show projected replenishment and costs before committing; test retreat/rebuild cycles, insufficient manpower, destroyed formations, captured supply regions and AI recovery. Casualties must remain meaningful without creating irreversible early snowballing.",
+              "Add a reinforcement interface showing depleted formation cards, ghosted missing segments, projected recovery per turn, actual cost and available manpower. Reflect damaged/recovering armies via restrained marker badges and strength labels; repair/replenishment animation is cosmetic and cannot alter rules."
             ]
           },
           {
@@ -7316,7 +7364,8 @@ const GAMES = [
             "title": "Phase 13 — Faction specialities & elite formations",
             "items": [
               "Give the three factions distinct visual palettes, recruitment profiles, doctrine modifiers and one or two signature units using existing registries. Preserve common rules and readable counterplay; no separate faction simulation engines.",
-              "Add unlock prerequisites and limits for elites, transparent ability descriptions and AI composition preferences. Test faction matchups and avoid stronger faction bonuses merely multiplying army size."
+              "Add unlock prerequisites and limits for elites, transparent ability descriptions and AI composition preferences. Test faction matchups and avoid stronger faction bonuses merely multiplying army size.",
+              "Create a distinct near-future military visual language for each faction: e.g. cool blue disciplined angular alloy armor and clean infrastructure, copper/red rugged heavy industrial armor and foundries, green compact modular adaptive technology and efficient settlements. Names and palette examples are illustrative; retain actual faction IDs and lore. Use unique emblems, signature silhouettes and reusable material accents instead of identical units recolored wholesale; keep icons readable."
             ]
           },
           {
@@ -7324,7 +7373,8 @@ const GAMES = [
             "title": "Phase 14 — Battle reports & strategic intelligence",
             "items": [
               "Extend battle history with losses by unit type, combat modifiers, decisive turning points and a concise explanation of results. Provide before/after army comparisons and inspectable historical reports; reuse resolver outputs, never invent casualty numbers for animation.",
-              "Add a lightweight army intel model with observed strengths and uncertainty, optional visibility toggle for debugging and consistent map/UI information."
+              "Add a lightweight army intel model with observed strengths and uncertainty, optional visibility toggle for debugging and consistent map/UI information.",
+              "Make the battle archive a premium command dossier: region thumbnail, opposed faction banners, before/after segmented force bars, role-specific casualties, terrain modifiers, turning-point timeline and retreat/capture badge. Use only stored immutable resolver outputs; never reconstruct imaginary events. Intel markers use uncertainty symbols and range estimates, not false precision."
             ]
           },
           {
@@ -7332,7 +7382,8 @@ const GAMES = [
             "title": "Phase 15 — Threat map, borders & defensive planning",
             "items": [
               "Add map overlays for threatened territories, nearby army reach, supply/recruitment access, fortification levels and strategic value. Use cached per-turn calculations and the authoritative adjacency graph, not every-frame global searches.",
-              "Improve enemy decisions with visible threat/defense priorities and limited coordinated reinforcement. Provide useful player warnings without automating campaign decisions."
+              "Improve enemy decisions with visible threat/defense priorities and limited coordinated reinforcement. Provide useful player warnings without automating campaign decisions.",
+              "Add clean togglable threat, supply, fortification and reach overlays on the actual 3D terrain; thin contours, translucent hatching and clear legend instead of opaque bright territory paint. Route and front-line indicators stay aligned while panning/zooming. Use cached per-turn values."
             ]
           },
           {
@@ -7340,7 +7391,8 @@ const GAMES = [
             "title": "Phase 16 — Strategic balance & multi-turn stress test",
             "items": [
               "Run seeded 20–50 turn simulations and player campaigns across multiple start positions; log income, recruitment, losses, faction control, AI action counts, turn time and stalemate/snowball trends. Add optional AI-only test mode and reproducible balance presets.",
-              "Tune economic growth, upkeep, reinforcement speed, composition counters and defensive advantages from measured outcomes. Keep settings transparent and preserve older campaign saves."
+              "Tune economic growth, upkeep, reinforcement speed, composition counters and defensive advantages from measured outcomes. Keep settings transparent and preserve older campaign saves.",
+              "Include same-seed visual stress tests with numerous army tokens and markers, dense city/forest scenery, overlays and battle history. Profile normal and reduced graphics settings separately from deterministic campaign timings; ensure presentation changes never alter battle results."
             ]
           }
         ]
@@ -7348,15 +7400,16 @@ const GAMES = [
       {
         "id": "world-flavor-expansion",
         "title": "03 — World Flavor & Long-Term Expansion",
-        "description": "Eight later optional passes for faction identity, events, research, diplomacy, map variety and a future battle-mode interface.",
-        "preamble": "Build Sector Dominion as a standalone turn-based sci-fi grand strategy browser game, inspired by the campaign-map experience of Total War, with original assets and factions. Extend the working campaign foundation from Major Plan 1; do not create a new game. Use a genuine angled 3D or coherent isometric-style interactive territorial map, reusable data registries, clear visual feedback and a responsive interface. Keep the initial scope barebones, readable and easy to inspect. No real-time tactical battlefield or expensive per-soldier simulation; battles resolve through a fast deterministic aggregate simulation and an animated presentation of its results. Preserve existing controls, rules, stable IDs, saved campaigns, offline export and performance; implement only the selected phase, report actual tests and fix regressions before expanding. Keep rules separate from rendering and theme assets so future medieval-fantasy variants or real-time battle modules can reuse the campaign framework.",
+        "description": "Eight later passes expand faction identity, world systems, scenario art and the cinematic auto-resolver; real-time battle integration remains a contract only.",
+        "preamble": "Build Sector Dominion as a standalone turn-based sci-fi grand strategy browser game, inspired by the campaign-map experience of Total War, with original assets and factions. Extend the working campaign foundation from Major Plan 1; do not create a new game. Use a genuine angled 3D or coherent isometric-style interactive territorial map, reusable data registries, clear visual feedback and a responsive interface. Keep the initial scope barebones, readable and easy to inspect. No real-time tactical battlefield or expensive per-soldier simulation; battles resolve through a fast deterministic aggregate simulation and an animated presentation of its results. Preserve existing controls, rules, stable IDs, saved campaigns, offline export and performance; implement only the selected phase, report actual tests and fix regressions before expanding. Keep rules separate from rendering and theme assets so future medieval-fantasy variants or real-time battle modules can reuse the campaign framework. SECTOR DOMINION visual contract: target a premium angled terrestrial campaign map, like a grounded military grand-strategy game on an industrialized alien continent. Rich textured natural terrain, sculpted ridges, deep blue water, conifer forests, amber industrial lights, thin blue/copper/green borders, compact charcoal metal UI, cream typography and muted brass controls. Add subtle near-future sci-fi through original angular city silhouettes, shield pylons, fusion infrastructure, maglev lines, armored vehicles and restrained emissive accents; avoid cartoon tiles, heavy neon, galactic node maps, full hologram overlays and clutter. Use the owner's reference image if attached to the coding session as art direction, not as a static map background or literal UI template. Keep live territory geometry, selection, ownership, army positions and numbers authoritative. All visuals must be browser-conscious, reusable and independent of the campaign rules; never introduce per-soldier tactical simulation. Complete VISUAL1A–D and the relevant foundation phases first; reuse their existing rendering and UI components.",
         "phases": [
           {
             "id": "phase-17",
             "title": "Phase 17 — Faction identity & campaign worldbuilding",
             "items": [
               "Develop original sci-fi factions with distinct symbols, architecture, military doctrine, motivations and region naming. Add concise faction dossiers and map visual variations through shared asset/data registries.",
-              "Keep campaign rules independent of the sci-fi presentation so a future medieval-fantasy theme could reuse territory, army and economy logic without copying the entire game."
+              "Keep campaign rules independent of the sci-fi presentation so a future medieval-fantasy theme could reuse territory, army and economy logic without copying the entire game.",
+              "Extend existing art direction with original faction architecture, emblems, unit materials, region name style and concise dossiers. Add restrained science-fiction worldbuilding such as fusion infrastructure, automated freight, orbital relay towers and military doctrine, while retaining the natural continent and realistic scale. Reuse modular assets and avoid turning the map into neon space holograms."
             ]
           },
           {
@@ -7364,7 +7417,8 @@ const GAMES = [
             "title": "Phase 18 — Events, crises & territory incidents",
             "items": [
               "Create a reusable event registry with conditions, choices, costs, cooldowns and bounded outcomes. Start with industrial breakdowns, frontier unrest, resource discoveries and military emergencies that interact with existing region/army state.",
-              "Use a compact turn report and seeded event selection; avoid excessive modal interruptions or arbitrary unavoidable losses. Test event persistence and AI handling."
+              "Use a compact turn report and seeded event selection; avoid excessive modal interruptions or arbitrary unavoidable losses. Test event persistence and AI handling.",
+              "Use small illustrated command briefs or region-specific alert markers for industrial incidents, frontier unrest and discoveries. Reuse local environment previews, subtle map pulses and compact choices; keep the map accessible and avoid excessive modal interruptions."
             ]
           },
           {
@@ -7372,7 +7426,8 @@ const GAMES = [
             "title": "Phase 19 — Research, doctrines & upgrades",
             "items": [
               "Add a compact branching doctrine/research system with a few meaningful military, industrial and logistics choices. Reuse existing unit and region modifiers; make prerequisites and costs clear and keep upgrades bounded.",
-              "Support distinct campaign approaches without a huge tech tree. Test save compatibility, AI choices, unlocks and interactions with existing battle estimates."
+              "Support distinct campaign approaches without a huge tech tree. Test save compatibility, AI choices, unlocks and interactions with existing battle estimates.",
+              "Use a compact premium research/doctrine interface with original equipment silhouettes, connected branches, prerequisite/cost/turn indicators and restrained sci-fi technical diagrams. Unlocked visuals correspond to actual effects; keep nodes readable and avoid a giant neon skill web."
             ]
           },
           {
@@ -7380,7 +7435,8 @@ const GAMES = [
             "title": "Phase 20 — Diplomacy foundations",
             "items": [
               "Add simple faction relations, peace/war states, non-aggression pacts and optional limited alliances using a centralized diplomacy state machine. Integrate legal movement, attack validation and AI decisions; avoid complex negotiation simulation at first.",
-              "Provide a compact faction relations panel and event history. Test agreements, war declaration, betrayal consequences and faction elimination without invalid or stranded armies."
+              "Provide a compact faction relations panel and event history. Test agreements, war declaration, betrayal consequences and faction elimination without invalid or stranded armies.",
+              "Use faction emblems, short dossier panels, relation indicators and subtle border/route styling for diplomatic states, consistent with the campaign UI. Make war/peace/pact status unambiguous with symbols and text; do not imply actions not yet supported."
             ]
           },
           {
@@ -7388,23 +7444,26 @@ const GAMES = [
             "title": "Phase 21 — Expanded maps & scenario catalogue",
             "items": [
               "Introduce reusable scenario definitions for larger continents, island chains or planetary sectors, varying faction starts, terrain, regional assets and victory rules. Preserve stable region IDs and validated adjacency; ensure all playable regions are reachable as intended.",
-              "Add a scenario selector and seeded variations only where sensible. Measure map render, AI turn times, memory and save size at larger territory counts."
+              "Add a scenario selector and seeded variations only where sensible. Measure map render, AI turn times, memory and save size at larger territory counts.",
+              "Expand scenario art through reusable terrain biomes, regional city kits and material presets: snowbound mountain continent, arid industrial basin, lush river/coastal world, island chain. Maintain thin boundaries, readable city scale, restrained sci-fi infrastructure, deterministic placements and original visual palette; do not use a static map image or require per-scenario custom code."
             ]
           },
           {
             "id": "phase-22",
-            "title": "Phase 22 — Campaign presentation & map polish",
+            "title": "Phase 22 — Advanced campaign presentation & scale polish",
             "items": [
               "Refine original sci-fi terrain, settlements, roads, faction banners, army markers, region hover effects and smooth camera movement while preserving readable borders and selected states. Add subtle ambient effects and responsive UI polish; make animations optional.",
-              "Compare identical map scenes across graphics settings and verify zoomed-out readability, mobile controls, offline export and frame pacing."
+              "Compare identical map scenes across graphics settings and verify zoomed-out readability, mobile controls, offline export and frame pacing.",
+              "This is a later scale/polish pass, NOT the first visual overhaul. Preserve the approved VISUAL1A–D foundation. Improve faction-specific city silhouettes, terrain transitions, lighting/weather presets, small ambient industrial effects, visual variety at different zooms, terrain-following labels and LOD/culling only where measured needs justify it. Keep core gameplay unchanged. Compare the expanded scenarios against the approved reference direction; do not restart the renderer."
             ]
           },
           {
             "id": "phase-23",
-            "title": "Phase 23 — Expanded auto-battle presentation",
+            "title": "Phase 23 — Expanded cinematic auto-battle presentation",
             "items": [
               "Add optional richer abstract battle presentation using existing aggregate event outputs: formation cards, line shifts, reinforcement markers, morale and cinematic impact cues. Keep the quick auto-resolve option and skip/reduced-motion controls.",
-              "Do not add real-time agents or change the resolver based on visuals. Verify identical outcomes, casualty totals and state commits across all presentation modes."
+              "Do not add real-time agents or change the resolver based on visuals. Verify identical outcomes, casualty totals and state commits across all presentation modes.",
+              "Extend the Phase 6 abstract auto-resolve rather than replacing it. Add optional formation artwork, shifting battle-line indicators, timed support/armor/infantry event cues, distinctive sound layers, morale breaks and a polished post-battle map transition. All animation derives from the existing event stream; do not add real-time ground battles, per-soldier agents or presentation-driven damage. Retain quick/skip and reduced motion."
             ]
           },
           {
@@ -7412,7 +7471,8 @@ const GAMES = [
             "title": "Phase 24 — Future tactical battle integration contract",
             "items": [
               "Define a versioned BattleRequest/BattleResult contract carrying campaign army composition, remaining strength, terrain, modifiers, seed and permitted retreat/capture outcomes. Extract a battle-mode interface so the existing auto-resolver remains the default and a future separate tactical simulation can return compatible results.",
-              "Use a mock alternate resolver solely to validate the interface, result validation, transactional state commit, cancellation and save/reload boundaries. Do not build a real-time battlefield, individual units or a second campaign engine in this phase."
+              "Use a mock alternate resolver solely to validate the interface, result validation, transactional state commit, cancellation and save/reload boundaries. Do not build a real-time battlefield, individual units or a second campaign engine in this phase.",
+              "Keep the existing visual auto-resolver as the complete default experience. Any future tactical battle module must be optional and separately scoped; use only a mock adapter now. All campaign visuals, save state, army tokens and battle reports consume the same validated results and remain compatible."
             ]
           }
         ]
