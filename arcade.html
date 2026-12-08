@@ -7478,6 +7478,127 @@ const GAMES = [
         ]
       }
     ]
+  },
+  {
+    "id": "cottage-and-harvest",
+    "title": "Cottage & Harvest",
+    "category": "Simulation",
+    "planned": true,
+    "file": null,
+    "theme": "cottage-and-harvest",
+    "description": "Planned first-person 3D cozy farm and cooking simulator — tend a lush garden, walk into a furnished cottage, prepare real meals and eventually sell them at a nearby cafe.",
+    "summary": "Planned concept, not yet playable. Explore a beautiful compact countryside at eye level, cultivate crops by hand, store harvests in a physical kitchen and gradually learn tactile food preparation and cafe service. The first milestone is a working garden and walkable cottage; later phases share the same data-driven item, crop, object, storage and recipe systems.",
+    "contents": [
+      {
+        "title": "Proposed first-person world",
+        "items": [
+          "Garden — Walk between lush raised beds, plant, water, fertilize and harvest visible crops.",
+          "Cottage — Enter a real furnished 3D house with a usable kitchen, sink, fridge, freezer and pantry.",
+          "Presentation — Grounded cozy stylized realism, natural light, textured materials, subtle ambience and a compact icon-led HUD."
+        ]
+      },
+      {
+        "title": "Proposed reusable simulation",
+        "items": [
+          "Item and crop catalogues — Stable IDs, shared model families, generic interactions and expandable fruit, vegetable, tool and food definitions.",
+          "Storage and freshness — Physical containers, shared transfers, ingredient state, handwashing and persistent progression.",
+          "Food preparation — Hands-on chopping, washing, mixing, heating and plating using reusable stations and recipes."
+        ]
+      },
+      {
+        "title": "Proposed longer-term progression",
+        "items": [
+          "Local cafe — Walk to a nearby cafe, fulfill orders with your own produce and meals, reinvest earnings.",
+          "Customization — Expand and decorate the garden and kitchen through shared objects and material variants.",
+          "Performance — GPU-rendered compact 3D world, instanced foliage, adjustable quality and measured frame-time budgets."
+        ]
+      }
+    ],
+    "ideas": [
+      {
+        "id": "garden-to-cafe",
+        "title": "Main Plan — From Garden to Cafe",
+        "description": "Seven ordered phases. Build and judge a small playable first-person garden and house before extending the same foundations into cooking and cafe service.",
+        "preamble": "For Phase 1, create the first playable prototype if no game exists. For all subsequent phases, extend the existing game in place: preserve its first-person 3D visual identity, controls, working systems, item IDs and saves. Use data-driven reusable catalogues and shared interactions; prioritize tactile gameplay, beautiful visuals and measured browser performance. Implement only the current phase and test its acceptance criteria before moving on.",
+        "phases": [
+          {
+            "id": "phase-1",
+            "title": "Phase 1 — Playable first-person garden & cottage prototype",
+            "items": [
+              "Create a playable standalone browser game from scratch (or preserve the prototype if one already exists). Use true GPU-rendered 3D with a first-person eye-level perspective, not an isometric map, text management game or static backdrop. The initial map is deliberately small: a lush enclosed vegetable garden, a walkable path, a modest cozy cottage and a distant rural backdrop.",
+              "Prioritize beautiful visuals immediately: warm natural sunlight, soft shadows, rich green vegetation, weathered wooden raised beds, detailed soil and gravel, believable plant silhouettes, textured plaster/wood/stone, flowers and a warmly lit furnished kitchen. Aim for grounded stylized realism, not flat primitive cubes, neon outlines or a generic low-poly demo. Use reusable textured meshes, coherent scale, tileable materials, subtle ambient motion and a restrained palette.",
+              "Implement responsive WASD walking, mouse-look/pointer lock, collision with walls, furniture and garden boundaries, sensible eye height and step handling; Escape releases the mouse. Include mobile touch movement/look/interact, adjustable sensitivity and a clear start/pause menu. Walk through a real doorway into the kitchen without teleporting to a menu; place a counter, sink, fridge, freezer, pantry and stove with physical presence.",
+              "Implement one shared raycast interaction system with contextual prompts, a short interaction range and a held-item hotbar. Start with two or three crops (tomato, carrot, lettuce), a watering can, fertilizer, seeds and a harvest basket. Make planting, watering, applying fertilizer, visible growth stages and harvesting work end-to-end with a short prototype growth cycle. Show soil darkening and readable feedback; allow refilling the watering can at a tap.",
+              "Create the reusable ItemCatalog and CropCatalog from day one, with stable IDs, display name, category/tags, icon/model reference, stack size, storage eligibility and optional crop/food/tool properties. Crop definitions reference seed and produce item IDs, stage meshes, water/fertilizer needs and growth duration. Inventory stores ID and quantity, not hardcoded names; new crops use the same generic handlers. Use a simple data registry for scene props/interactables. Do not add a separate function for each vegetable.",
+              "Provide a tiny functional inventory and three distinct physical storage interactables (fridge, freezer, pantry) using the same container system; transfer items in both directions without duplication. Sink handwashing can be a simple animation/state flag initially. No cooking recipes, shop, NPC schedules, economy or big open world yet.",
+              "Use a visually attractive minimal HUD: crosshair, contextual action, icon hotbar, compact crop status, visual inventory slots with icons/counts and a small settings panel. Avoid persistent spreadsheet-like lists and oversized overlays. Make all core actions obvious and usable without a tutorial wall of text.",
+              "Keep rendering and gameplay separate, use shared geometry/materials and instanced garden foliage, pooled effects, bounded shadow distances, capped resolution/device pixel ratio and adjustable graphics settings. Track FPS/frame time and draw calls in an optional debug overlay. Run plant updates on a low-frequency simulation tick, not per plant every frame. Dispose resources and avoid unbounded timers. Prefer a self-contained export or explicitly disclose required runtime dependencies.",
+              "Acceptance: start, walk garden to house and back, plant/water/fertilize, harvest, store/retrieve produce, wash hands, pause/resume and reset without errors. Verify keyboard/mouse and touch if possible; test collisions, item counts and performance at low/high settings. Add basic versioned local saving of inventory, crop state, storage and player location if practical; report what is not yet tested. Stop here so the owner can judge the feel and visuals before expanding."
+            ]
+          },
+          {
+            "id": "phase-2",
+            "title": "Phase 2 — Reusable world objects, item catalogue & storage foundation",
+            "items": [
+              "Preserve the Phase 1 scene and controls. Formalize a validated registry of item, crop, model/material, interactable and container definitions with stable IDs, typed optional properties, tags, icon assets and shared behavior components. Separate immutable definitions from item instances (quantity, freshness, preparation state, quality, location). Avoid a class per food.",
+              "Make generic pickup, put down, use, inspect, transfer, split stacks and context actions work on all registered objects; use reusable physical interaction points and highlight only the targeted object. Add cupboard, drawer, basket, shelf, fridge and freezer variants; storage rules and capacity are data-driven. Physical open/close and slot views should be consistent, with fridge/freezer/pantry distinct.",
+              "Add a small coherent starter catalogue: potatoes, onions, strawberries, herbs, flour, eggs, milk, butter, salt, seeds, tools, bowls and basic cookware. Give items distinct readable icons and appropriately scaled visual meshes; use shared model families, material variants and atlases. Adding a new fruit or container should require a definition and assets, not changes throughout gameplay code.",
+              "Introduce a versioned save schema, validation, migrations and atomic transfer operations; save placed objects, container inventories, growth and clock state. Test unknown IDs, full containers, repeated clicks, save/load and item conservation. Provide a developer-only catalogue test panel and a sample new item added entirely through data."
+            ]
+          },
+          {
+            "id": "phase-3",
+            "title": "Phase 3 — Deeper garden care & rewarding harvesting",
+            "items": [
+              "Extend the shared crop definitions with stages, moisture, nutrient level, soil type, yield, maturity, regrowth and harvest quality. Add a modest crop range (onions, potatoes, peppers, cucumbers, strawberries, herbs) with distinct growth silhouettes and produce models. Use accelerated but configurable game-time, not real-time waiting.",
+              "Build reusable planting beds and individual crop slots; till/plant, water/refill, compost or fertilize, prune where appropriate, harvest and carry baskets. Show visual feedback through damp soil, leaf posture, ripeness and discreet inspection icons; prevent watering or fertilizer spam from being the optimal strategy.",
+              "Add a simple day cycle and optional gentle weather with readable forecasts; rain waters eligible outdoor plants. Keep the mood forgiving, with no mandatory harsh crop death or survival meters. Keep simulation independent of rendering and update crops in batches at low frequency.",
+              "Test multiple simultaneous crops, harvest yields, regrowth, clock pauses, save/reload and garden expansion performance. Keep the cottage/cafe work deferred."
+            ]
+          },
+          {
+            "id": "phase-4",
+            "title": "Phase 4 — Physical kitchen, food storage & hygiene",
+            "items": [
+              "Build out the existing walkable cottage rather than replace it with a cooking screen. Use reusable kitchen modules: counters, cutting boards, sinks, fridge/freezer, cupboards, pantry shelves, stove, oven and worktable. Each station has physical interaction points and a shared state/occupancy model.",
+              "Introduce visible ingredient placement on counters, bowls and trays; support carrying a basket, putting ingredients down, picking them up and storing them. Use consistent snapping and simplified physics to avoid items falling through surfaces or getting lost.",
+              "Add data-driven food freshness, chilled/frozen/ambient storage compatibility and time-based spoilage with forgiving tuning and clear icons. Add simple handwashing, dirty/clean utensils and wash station interaction. Do not add tedious compulsory hygiene loops; use gentle quality feedback.",
+              "Design the kitchen UI as spatial and tactile: fridge shelf slots, pantry icons, labels and station-specific hints, not giant nested text menus. Test persistent station states, food identity, conservation, full storage, item retrieval and handwashing. Keep actual recipes and chopping for the next phase."
+            ]
+          },
+          {
+            "id": "phase-5",
+            "title": "Phase 5 — Hands-on food preparation & realistic cooking",
+            "items": [
+              "Create a generic action/recipe graph: raw ingredient -> prepared ingredient -> combined mixture -> cooked/assembled dish. Recipe definitions list quantities, allowed stations/tools, ordered or parallel steps, target durations/temperature ranges and output IDs. Support tags and substitutions where intended; never duplicate cooking logic per recipe.",
+              "Implement a small set of physical preparation interactions first: place onion on cutting board, equip knife, chop through repeated controlled actions with visible cut stages, wash vegetables, slice tomato, mix in bowl, heat in pan and plate. Add safe simplified utensil motion and sound; make interactions satisfying without expensive full rigid-body simulation.",
+              "Add three to five complete starter dishes such as garden salad, vegetable soup, omelette and roasted vegetables; use actual harvest ingredients plus pantry staples. Include stove heat settings, doneness cues, timers, steam, sizzling and simple texture/model swaps. Let the player learn via visual recipe cards and step hints, not walls of text.",
+              "Use the same ItemCatalog, inventory, storage and station systems. Preserve ingredient quantity and transformations; handle interruption, overcooking, cancellation, save/load mid-recipe and cleanup. Test a complete seed-to-plate cycle. Do not open the cafe until this loop feels good."
+            ]
+          },
+          {
+            "id": "phase-6",
+            "title": "Phase 6 — Nearby cafe, local selling & a gentle progression loop",
+            "items": [
+              "Add a short walkable lane from the cottage to a small cozy cafe or farm shop, using reusable rural scenery and interior kits. Keep the world compact and use room visibility or zone loading to avoid rendering all interiors simultaneously. No sprawling town yet.",
+              "Add a physical service counter, display case, tables and simple customers using lightweight scheduled behavior. Use a small order catalogue based on existing recipes; prepare at home or the cafe using the same stations, deliver plates or packaged produce, receive fictional currency and track customer satisfaction.",
+              "Add a modest ledger, seed/staple supplier, reinvestment in beds, cookware, decor and recipes. Ensure the loop is forgiving: no debts, forced rush or mandatory timed failure. Provide readable order tickets, physical food display and satisfying payment feedback rather than a spreadsheet economy.",
+              "Test full order fulfillment from garden to cafe, item/currency conservation, customer queues, restocking and persistent progression. Keep the cafe an expansion of the core simulation, not a separate minigame."
+            ]
+          },
+          {
+            "id": "phase-7",
+            "title": "Phase 7 — Atmosphere, customization & performance acceptance",
+            "items": [
+              "Refine the whole playable world without rewriting it: soft morning/evening lighting, material detail, layered foliage, birds/insects, kitchen ambience, footsteps, water pours and cooking audio. Add optional decor/paint/material variants through the existing reusable object registry and a small placement system with collision validation.",
+              "Provide adjustable UI scale, accessible icon labels, readable contrast, control remapping where practical and graphics presets. Review mobile touch targets, pointer-lock recovery, pause behavior and inventory navigation. Keep HUD sparse and diegetic interactions primary.",
+              "Profile representative garden, house and cafe scenes. Record CPU/GPU frame time, draw calls, visible meshes, texture memory estimates and simulation tick cost; stress test a larger garden and many stored items. Apply instancing, shared resources, LOD, culling, shadow budgets and reduced offscreen updates based on evidence rather than blindly reducing visuals.",
+              "Run a regression checklist for walking, collision, garden actions, transfers, washing, chopping, cooking, selling, purchases, save migrations and reload. Verify that adding a new fruit, vegetable, meal and decor item is catalogue-driven. Test fresh/offline HTML as far as dependencies allow and document limitations. Leave animals, large village, seasons and additional cafes for separate future expansions."
+            ]
+          }
+        ]
+      }
+    ]
   }
 ];
 // Public owner-supplied Perchance credentials; never use personal account passwords here.
@@ -7586,6 +7707,7 @@ const DEVELOPMENT = {
 };
 
 const ART = {
+"cottage-and-harvest": "<svg viewBox=\"0 0 480 240\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><defs><linearGradient id=\"chsky\" x2=\"0\" y2=\"1\"><stop stop-color=\"#9ccbd5\"/><stop offset=\"1\" stop-color=\"#f8e5ad\"/></linearGradient><linearGradient id=\"chgrass\" x2=\"0\" y2=\"1\"><stop stop-color=\"#86a45a\"/><stop offset=\"1\" stop-color=\"#304c31\"/></linearGradient><linearGradient id=\"chpath\" x2=\"0\" y2=\"1\"><stop stop-color=\"#c3b18c\"/><stop offset=\"1\" stop-color=\"#e6d2ae\"/></linearGradient><g id=\"chplant\"><path d=\"M0 14V-9\" stroke=\"#537a32\" stroke-width=\"3\"/><ellipse cx=\"-5\" cy=\"-4\" rx=\"8\" ry=\"4\" fill=\"#6fa64c\" transform=\"rotate(30 -5 -4)\"/><ellipse cx=\"5\" cy=\"-9\" rx=\"8\" ry=\"4\" fill=\"#8ab959\" transform=\"rotate(-30 5 -9)\"/><circle cx=\"3\" cy=\"4\" r=\"4\" fill=\"#d66a43\"/></g></defs><rect width=\"480\" height=\"240\" fill=\"url(#chsky)\"/><circle cx=\"77\" cy=\"46\" r=\"27\" fill=\"#fff0b6\" opacity=\".9\"/><path d=\"M0 100Q85 42 174 100T335 93T480 79V161H0\" fill=\"#8ca87a\"/><path d=\"M0 125Q110 78 226 115T480 101V240H0\" fill=\"url(#chgrass)\"/><g fill=\"#405d40\"><path d=\"M19 130L40 53 62 130Z M54 132L72 75 96 132Z M418 131L442 55 468 131Z M390 130L405 76 426 130Z\"/></g><path d=\"M253 131L287 131 351 240H164Z\" fill=\"url(#chpath)\"/><path d=\"M244 79L331 79 372 102 372 157 244 157Z\" fill=\"#e5d4b1\"/><path d=\"M331 79L372 102V157H331Z\" fill=\"#b8a082\"/><path d=\"M230 82L281 39 346 76 378 101 365 101 328 84 242 91Z\" fill=\"#795247\"/><path d=\"M230 82L281 39 346 76 328 84Z\" fill=\"#a86d51\"/><rect x=\"253\" y=\"108\" width=\"24\" height=\"23\" fill=\"#648b90\" stroke=\"#765b42\" stroke-width=\"4\"/><path d=\"M265 107V132M253 119H277\" stroke=\"#ead9ad\" stroke-width=\"2\"/><rect x=\"285\" y=\"105\" width=\"27\" height=\"52\" rx=\"1\" fill=\"#6f5540\"/><rect x=\"291\" y=\"111\" width=\"15\" height=\"20\" fill=\"#f5c982\"/><rect x=\"348\" y=\"115\" width=\"16\" height=\"22\" fill=\"#f4cd86\" stroke=\"#765b42\" stroke-width=\"3\"/><path d=\"M8 169L144 151 192 190 30 229Z M315 170L421 149 480 187 365 222Z\" fill=\"#634937\" stroke=\"#ae8657\" stroke-width=\"7\" stroke-linejoin=\"round\"/><path d=\"M19 179L151 161M25 193L167 173M33 207L181 185M330 178L434 158M344 189L452 168M359 201L469 180\" stroke=\"#a47d4e\" stroke-width=\"2\"/><g><use href=\"#chplant\" x=\"44\" y=\"176\"/><use href=\"#chplant\" x=\"79\" y=\"171\"/><use href=\"#chplant\" x=\"116\" y=\"166\"/><use href=\"#chplant\" x=\"66\" y=\"200\"/><use href=\"#chplant\" x=\"105\" y=\"193\"/><use href=\"#chplant\" x=\"148\" y=\"184\"/><use href=\"#chplant\" x=\"350\" y=\"174\"/><use href=\"#chplant\" x=\"385\" y=\"166\"/><use href=\"#chplant\" x=\"423\" y=\"158\"/><use href=\"#chplant\" x=\"382\" y=\"198\"/><use href=\"#chplant\" x=\"421\" y=\"188\"/><use href=\"#chplant\" x=\"454\" y=\"180\"/></g><g fill=\"#f2d9a0\"><circle cx=\"206\" cy=\"165\" r=\"3\"/><circle cx=\"217\" cy=\"175\" r=\"3\"/><circle cx=\"198\" cy=\"187\" r=\"3\"/><circle cx=\"326\" cy=\"147\" r=\"3\"/></g></svg>",
 "sector-dominion": '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sdsky" x2="0" y2="1"><stop stop-color="#142c40"/><stop offset="1" stop-color="#06131e"/></linearGradient><linearGradient id="sdland" x2="0" y2="1"><stop stop-color="#627b75"/><stop offset="1" stop-color="#263c42"/></linearGradient></defs><rect width="480" height="240" fill="url(#sdsky)"/><g stroke="#34556a" stroke-width=".7" opacity=".45"><path d="M0 60H480M0 100H480M0 140H480M0 180H480M0 220H480M70 0L0 240M150 0L80 240M230 0L160 240M310 0L240 240M390 0L320 240M470 0L400 240"/></g><path d="M41 86L91 37L162 25L224 51L304 30L389 50L449 105L422 164L343 211L273 199L200 223L133 193L65 170L30 123Z" fill="#15252b" transform="translate(0 9)"/><g stroke="#b7e5e1" stroke-width="1.4" stroke-linejoin="round"><path d="M41 86L91 37L162 25L179 79L112 111L30 123Z" fill="#376b85"/><path d="M162 25L224 51L304 30L281 85L179 79Z" fill="#3c7b92"/><path d="M304 30L389 50L449 105L349 115L281 85Z" fill="#a15e54"/><path d="M30 123L112 111L150 160L133 193L65 170Z" fill="#345f83"/><path d="M112 111L179 79L281 85L246 140L150 160Z" fill="#588a79"/><path d="M281 85L349 115L332 166L246 140Z" fill="#976456"/><path d="M349 115L449 105L422 164L343 211L332 166Z" fill="#b17257"/><path d="M150 160L246 140L273 199L200 223L133 193Z" fill="#4a826d"/><path d="M246 140L332 166L343 211L273 199Z" fill="#667e62"/></g><g fill="none" stroke="#c5d5c9" stroke-width="1.5" opacity=".7" stroke-dasharray="4 4"><path d="M90 83L219 63L365 75L392 146L299 181L192 184L81 148L90 83M90 83L199 116L299 181M219 63L199 116L307 122L365 75"/></g><g fill="#d8e8e2" stroke="#20373e" stroke-width="1.5"><rect x="82" y="76" width="17" height="10" rx="2"/><rect x="211" y="56" width="17" height="10" rx="2"/><rect x="191" y="108" width="17" height="10" rx="2"/><rect x="357" y="69" width="17" height="10" rx="2"/><rect x="384" y="139" width="17" height="10" rx="2"/><rect x="291" y="173" width="17" height="10" rx="2"/><rect x="184" y="177" width="17" height="10" rx="2"/></g><g stroke="#e6ffff" stroke-width="1"><path d="M136 93l9-14 9 14-9 4Z" fill="#75c9f0"/><path d="M308 105l9-14 9 14-9 4Z" fill="#f39b76"/><path d="M223 153l9-14 9 14-9 4Z" fill="#a0d2a7"/></g><rect x="15" y="13" width="135" height="29" rx="4" fill="#101f2b" opacity=".93"/><text x="24" y="25" fill="#8eb7ca" font-size="8" font-family="monospace" letter-spacing="2">CAMPAIGN MAP</text><text x="24" y="36" fill="#ecf5f8" font-size="10" font-family="monospace">SECTOR DOMINION</text><g transform="translate(305 12)"><rect width="158" height="30" rx="4" fill="#102331" stroke="#446279"/><rect x="7" y="7" width="69" height="5" fill="#65b8e4"/><rect x="82" y="7" width="68" height="5" fill="#df8265"/><rect x="7" y="16" width="52" height="5" fill="#65b8e4"/><rect x="94" y="16" width="56" height="5" fill="#df8265"/></g></svg>',
 "marble-ascension": '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="masSky" x2="0" y2="1"><stop stop-color="#172e69"/><stop offset="1" stop-color="#9adbe4"/></linearGradient><radialGradient id="masBall" cx=".31" cy=".24" r=".77"><stop stop-color="#fff"/><stop offset=".13" stop-color="#b8f6ff"/><stop offset=".4" stop-color="#29c4e2"/><stop offset=".75" stop-color="#305bb9"/><stop offset="1" stop-color="#16265d"/></radialGradient><pattern id="masTile" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="skewX(-30)"><rect width="24" height="24" fill="#e5ad64"/><path d="M0 0H12V12H0ZM12 12H24V24H12Z" fill="#f8de9b"/></pattern></defs><rect width="480" height="240" fill="url(#masSky)"/><g fill="#e4f8ff" opacity=".32"><ellipse cx="52" cy="60" rx="66" ry="13"/><ellipse cx="387" cy="36" rx="78" ry="15"/><ellipse cx="439" cy="107" rx="66" ry="9"/></g><g stroke="#334467" stroke-width="2"><path d="M35 161L193 161L263 122L106 122Z" fill="url(#masTile)"/><path d="M35 161H193V176H35Z" fill="#795b75"/><path d="M193 161L263 122V137L193 176Z" fill="#545b80"/><path d="M237 111L351 111L402 81L287 81Z" fill="#8fd1cd"/><path d="M237 111H351V122H237Z" fill="#3e8795"/><path d="M351 111L402 81V92L351 122Z" fill="#326581"/><path d="M333 70L401 70L443 43L375 43Z" fill="#e2b87e"/><path d="M333 70H401V80H333Z" fill="#8a6776"/><path d="M70 194L246 194L324 148L145 148Z" fill="url(#masTile)"/><path d="M70 194H246V213H70Z" fill="#785674"/><path d="M246 194L324 148V167L246 213Z" fill="#555781"/></g><g fill="#f9f1a4" stroke="#fefbdf" stroke-width="1.5"><path d="M286 84L294 70L302 84L294 96Z"/><path d="M367 57L375 43L383 57L375 68Z"/></g><ellipse cx="175" cy="181" rx="37" ry="10" fill="#1a2546" opacity=".45"/><circle cx="175" cy="147" r="35" fill="url(#masBall)" stroke="#ddfaff" stroke-width="1.5"/><path d="M145 130Q176 120 199 151Q188 179 158 176Q180 153 145 130Z" fill="#f3a95d" opacity=".89"/><path d="M153 123Q172 110 190 126" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/><text x="240" y="25" text-anchor="middle" fill="#f3fbff" font-size="19" font-family="system-ui,sans-serif" font-weight="800" letter-spacing="2">MARBLE ASCENSION</text></svg>',
 "rural-driving-simulator": '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="rdsky" x2="0" y2="1"><stop stop-color="#779da5"/><stop offset="1" stop-color="#e0d9b2"/></linearGradient><linearGradient id="rdgrass" x2="0" y2="1"><stop stop-color="#829353"/><stop offset="1" stop-color="#364b32"/></linearGradient></defs><rect width="480" height="240" fill="url(#rdsky)"/><circle cx="365" cy="48" r="26" fill="#fff0c2" opacity=".75"/><path d="M0 116Q90 43 174 100T332 93T480 95V240H0Z" fill="#718b70"/><path d="M0 137Q101 79 213 124T480 105V240H0Z" fill="url(#rdgrass)"/><path d="M217 111C314 141 124 165 73 240H383C350 182 301 171 242 111Z" fill="#a8a18a"/><path d="M221 111C306 141 136 166 87 240H365C330 185 294 169 238 111Z" fill="#4e5552"/><path d="M229 113C275 143 216 169 229 240" fill="none" stroke="#e8d9a3" stroke-width="3" stroke-dasharray="12 13"/><g fill="#36533d"><path d="M30 58L9 117H51Z M65 72L42 138H88Z M433 50L405 126H461Z M391 74L372 130H410Z"/></g><g stroke="#817964" stroke-width="3"><path d="M0 172L125 139M0 184L125 145M0 155V190M32 149V180M64 142V170M96 135V157M125 133V150"/></g><path d="M323 100L365 77L404 98V128H323Z" fill="#ab8063"/><path d="M314 101L365 71L413 99Z" fill="#634b40"/><path d="M350 128V107H369V128Z" fill="#54473d"/><g transform="translate(205 164)"><ellipse cx="34" cy="46" rx="49" ry="9" fill="#252e28" opacity=".55"/><rect x="-7" y="19" width="13" height="26" rx="4" fill="#172322"/><rect x="62" y="19" width="13" height="26" rx="4" fill="#172322"/><path d="M0 13L13 0H54L68 13L72 35Q68 43 59 43H10Q0 43-4 35Z" fill="#a35d3e" stroke="#643d2b" stroke-width="2"/><path d="M11 13L18 3H49L57 13Z" fill="#9cb4af"/><rect x="3" y="26" width="13" height="6" rx="2" fill="#ea8a58"/><rect x="52" y="26" width="13" height="6" rx="2" fill="#ea8a58"/><rect x="25" y="31" width="18" height="6" fill="#e4dcc0"/></g><path d="M0 224H480V240H0Z" fill="#1b2a23" opacity=".6"/></svg>',
