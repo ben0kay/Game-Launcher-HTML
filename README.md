@@ -30,7 +30,7 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 | `games/snooker-club-offline.html` | **Snooker Club** — Play local two-player snooker or solo practice drills with 2D and 3D views, fine aiming and cue-ball spin. |
 | `games/starfall-frontier-offline.html` | **Starfall Frontier** — Pilot your own spacecraft through an open-world galaxy. Fight rival factions, mine asteroids, salvage wrecks and upgrade your ship. |
 | `games/castle-of-bricks-offline.html` | **Castle of Bricks** — Collect and place red bricks, smash cracked walls, dodge castle hazards and gather every coin to unlock the exit. |
-| `games/galactic-foundry-offline.html` | **Galactic Foundry** — Idle planetary mining, freighter logistics and ore sales across twelve worlds. |
+| `games/galactic-foundry-offline.html` | **Galactic Foundry** — Idle planetary mining, freighter logistics and industrial crafting across 33 worlds. |
 | `games/neon-requiem-offline.html` | **Neon Requiem** — First-person neo-noir detective investigations, evidence, interviews and deduction. |
 | `games/snooker-3d-offline-v1.3.0.html` | **Snooker 3D** — Latest v1.5.0 export, retained original registered filename. |
 | `games/blast-thru-offline.html` | **Blast Thru — Classic Recreation** — Arcade brick-breaker with campaign and quick play. |
@@ -151,7 +151,7 @@ Create a standalone page (or a dedicated subfolder for a larger application), th
 
 No browser smoke test performed. Uploaded gameplay was retained; repairs concern export markup, script parsing and local storage identifier collisions only.
 
-- Galactic Foundry: standalone HTML export registered with grouped Info, a 24-phase expansion roadmap (Phases 2–25; Phase 1 is implemented) and the supplied Perchance URL. Source inspected; browser play and offline behavior untested. Cinematic WebP cover added with the original SVG retained as a fallback. The export's Download Offline Copy action references a Perchance-relative path that may not resolve on GitHub Pages.
+- Galactic Foundry: v12.1 standalone export, with the existing Perchance URL and Ideas retained. Updated grouped Info for 33 worlds, 27 ores and 104 research nodes. Source and syntax checked; the export keeps its existing browser save keys. Cinematic WebP cover added with the original SVG retained as a fallback. The export's Download Offline Copy action references a Perchance-relative path that may not resolve on GitHub Pages.
 
 ## Verification
 
@@ -172,4 +172,4 @@ GitHub Pages configuration: **Deploy from a branch → main → / (root)**. Chec
 
 ### December 8 export refresh
 
-Eight source-preserved uploads: Snooker 3D v1.5.0 (existing path), Terra Ascendant, DemonStar Rebuild, Fractured Horizons, Starfall Frontier, Neon Requiem, Blast Thru and Terra-Machine War Phase 5. All eight uploaded scripts passed local Node syntax checks and exact Git blob hashes matched. Galactic Foundry's larger export could not be transferred in this pass; its previous game remains intact. No gameplay fixes or Ideas completion changes. Real-browser smoke tests and live Pages deployment not verified.
+Eight source-preserved uploads: Snooker 3D v1.5.0 (existing path), Terra Ascendant, DemonStar Rebuild, Fractured Horizons, Starfall Frontier, Neon Requiem, Blast Thru and Terra-Machine War Phase 5. All eight uploaded scripts passed local Node syntax checks and exact Git blob hashes matched. The ninth supplied export, Galactic Foundry v12.1, was integrated separately at its existing game path. No gameplay fixes or Ideas completion changes. Real-browser smoke tests and live Pages deployment not verified.
