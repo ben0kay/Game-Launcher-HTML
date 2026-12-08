@@ -79,7 +79,7 @@
 <div class="filters" id="filters" aria-label="Filter games"></div>
 <div class="grid" id="grid"></div>
 <div class="empty" id="empty" hidden><strong>No matching games</strong><p>Try a different search or category.</p><button class="btn" id="reset" style="margin-top:15px">Clear filters</button></div>
-<noscript><p>JavaScript is required for the library. Open the games directly:</p><p><a href="games/demonstar-offline.html">Ben's DemonStar</a> · <a href="games/demonstar-rebuild-offline.html">Ben's DemonStar — Rebuild</a> · <a href="games/bens-word-mojo-gold-offline.html">Ben's Word Mojo Gold</a> · <a href="games/nexus-command-offline.html">Nexus Command</a> · <a href="games/castle-wars-kingdoms-rise.html">Castle Wars: Kingdoms Rise</a> · <a href="games/dark-signal-rogue-sector-offline.html">Dark Signal: Rogue Sector</a> · <a href="games/neon-bastion-offline.html">Neon Bastion</a> · <a href="games/planetfall-offline.html">Planetfall</a> · <a href="games/stellar-bastion-offline.html">Stellar Bastion</a> · <a href="games/embervale-offline.html">Embervale</a> · <a href="games/fractured-horizons-offline.html">Fractured Horizons</a> · <a href="games/stellar-forge-offline.html">Stellar Forge</a> · <a href="games/rts-movement-lab.html">RTS Movement Lab</a> · <a href="games/terra-ascendant-offline.html">Terra Ascendant</a> · <a href="games/snooker-club-offline.html">Snooker Club</a> · <a href="games/starfall-frontier-offline.html">Starfall Frontier</a> · <a href="games/castle-of-bricks-offline.html">Castle of Bricks</a></p><p><a href="games/galactic-foundry-offline.html">Galactic Foundry</a> · <a href="games/neon-requiem-offline.html">Neon Requiem</a> · <a href="games/snooker-3d-offline-v1.3.0.html">Snooker 3D</a></p></noscript>
+<noscript><p>JavaScript is required for the library. Open the games directly:</p><p><a href="games/demonstar-offline.html">Ben's DemonStar</a> · <a href="games/demonstar-rebuild-offline.html">Ben's DemonStar — Rebuild</a> · <a href="games/bens-word-mojo-gold-offline.html">Ben's Word Mojo Gold</a> · <a href="games/nexus-command-offline.html">Nexus Command</a> · <a href="games/castle-wars-kingdoms-rise.html">Castle Wars: Kingdoms Rise</a> · <a href="games/dark-signal-rogue-sector-offline.html">Dark Signal: Rogue Sector</a> · <a href="games/neon-bastion-offline.html">Neon Bastion</a> · <a href="games/planetfall-offline.html">Planetfall</a> · <a href="games/stellar-bastion-offline.html">Stellar Bastion</a> · <a href="games/embervale-offline.html">Embervale</a> · <a href="games/fractured-horizons-offline.html">Fractured Horizons</a> · <a href="games/stellar-forge-offline.html">Stellar Forge</a> · <a href="games/rts-movement-lab.html">RTS Movement Lab</a> · <a href="games/terra-ascendant-offline.html">Terra Ascendant</a> · <a href="games/snooker-club-offline.html">Snooker Club</a> · <a href="games/starfall-frontier-offline.html">Starfall Frontier</a> · <a href="games/castle-of-bricks-offline.html">Castle of Bricks</a></p><p><a href="games/galactic-foundry-offline.html">Galactic Foundry</a> · <a href="games/neon-requiem-offline.html">Neon Requiem</a> · <a href="games/snooker-3d-offline-v1.3.0.html">Snooker 3D</a> · <a href="games/whispering-pines-offline.html">Whispering Pines</a></p></noscript>
 <footer class="foot"><span>BEN'S ARCADE • Game launcher v1.18</span><span>Play locally or host online · Play opens each game in its own tab</span></footer>
 </main>
 <dialog class="info-dialog" id="game-info" aria-labelledby="info-title"><div class="info-head"><span class="eyebrow">Game information</span><button class="btn" id="info-close" type="button" autofocus>Close ✕</button></div><div id="info-art" class="cover" aria-hidden="true"></div><div class="info-body"><span class="tag" id="info-category"></span><h2 id="info-title"></h2><div class="meta-line" id="info-meta"></div><h3>Overview</h3><p id="info-summary"></p><div class="info-stats" id="info-stats" hidden></div><section class="info-content" id="info-contents" hidden><h3>Game contents</h3><div class="info-groups" id="info-list"></div></section><div class="actions"><a class="btn play" id="info-play" target="_blank" rel="noopener">▶ Play game</a></div></div></dialog>
@@ -6071,10 +6071,355 @@ const GAMES = [
         ]
       }
     ]
+  },
+  {
+    "id": "whispering-pines",
+    "title": "Whispering Pines",
+    "category": "Simulation",
+    "description": "Wander a misty, freshly generated 3D forest with rolling terrain, wind-swept foliage and atmospheric sound.",
+    "file": "games/whispering-pines-offline.html",
+    "theme": "whispering-pines",
+    "updatedAt": "2026-12-08T02:48:00Z",
+    "summary": "A peaceful first-person wilderness experience, generated from a fresh seed in the browser. Explore a finite 400 × 400 world-unit forest of pines, broadleaf trees, grassy hills, shrubs and rocks. Real-time Three.js WebGL rendering uses instanced scenery, shader-driven wind, procedural clouds and localized shadows. No survival meters, enemies or combat are present.",
+    "infoStats": [
+      {
+        "value": "400 × 400",
+        "label": "World units"
+      },
+      {
+        "value": "325",
+        "label": "Target trees"
+      },
+      {
+        "value": "6,500",
+        "label": "Max grass instances"
+      },
+      {
+        "value": "3",
+        "label": "Quality presets"
+      }
+    ],
+    "contents": [
+      {
+        "title": "Procedural wilderness",
+        "items": [
+          "Seeded grove — Generate a new terrain and vegetation distribution from the main menu; the current world is finite and generated before play.",
+          "Forest terrain — Noise-based hills, a central clearing, slope-sensitive vegetation, a peripheral tree rim and procedural ground colors.",
+          "Scenery — Pines, broadleaf trees, shrubs, grass, rocks, twigs, fallen logs and mushrooms."
+        ]
+      },
+      {
+        "title": "Exploration & atmosphere",
+        "items": [
+          "First-person movement — Walk, run, jump, mouse-look and collide with tree trunks; click foliage for a rustling effect.",
+          "Ambient presentation — Moving clouds, fog, wind, drifting particles, synthesized birdsong and footsteps.",
+          "Controls — Keyboard/mouse and touch joystick, touch look and jump."
+        ]
+      },
+      {
+        "title": "Rendering & offline",
+        "items": [
+          "GPU instancing — Shared low-poly geometry for repeated scenery and shader-based wind sway.",
+          "Graphics settings — Low, Medium and High adjust grass count, shadow resolution, pixel ratio and particles.",
+          "Offline export — Self-contained HTML includes Three.js r160 and generated assets; no external runtime dependency identified."
+        ]
+      }
+    ],
+    "ideas": [
+      {
+        "id": "forest-performance-world",
+        "title": "Performance & Streamed Wilderness Foundation",
+        "description": "Recommended sequence: benchmark the working forest, then introduce deterministic chunk streaming, reusable scenery, LOD and richer procedural landscapes without sacrificing smooth movement.",
+        "phases": [
+          {
+            "id": "phase-1",
+            "title": "Phase 1 — Preserve the forest and establish a real performance baseline",
+            "items": [
+              "Keep the current playable 400 × 400 grove, controls, menu, seed regeneration and visual atmosphere. Do not rewrite the working renderer or add new gameplay. Add an optional debug panel and repeatable fixed-seed walking/turning route.",
+              "Measure uncapped actual requestAnimationFrame intervals (do not calculate FPS using clamped physics delta); report average, p95/p99 frame time, 1% low, worst stalls, draw calls, triangles, live geometries/textures, generation time and approximate allocation counts. Show separate CPU stage timings and GPU timing where supported; label unavailable metrics honestly.",
+              "Add independent diagnostic toggles for grass, foliage shadows, particles and wind without changing defaults; preserve quality settings. Capture comparable results before and after each later phase. Aim for 60 FPS on the owner's hardware at the same visual settings; avoid claiming a guarantee."
+            ]
+          },
+          {
+            "id": "phase-2",
+            "title": "Phase 2 — Reusable terrain and scenery catalogues",
+            "items": [
+              "Separate world-coordinate height/material sampling, seed/hash utilities, terrain mesh creation, scenery placement, renderer, collision and environment audio into clearly owned reusable modules within the single HTML export. Preserve existing terrain appearance with a legacy seed mode.",
+              "Create validated asset registries for pine, broadleaf, grass, shrubs, rock, logs and mushrooms: stable IDs, mesh/material factory, dimensions, placement ranges, biome tags, slope limits, collider shape, LOD and shadow policy. Share geometry/material resources, with deterministic color, scale and rotation variants; never generate new materials per instance.",
+              "Keep all scenery creation behind generic registry and instance batch APIs. Demonstrate adding a new tree and rock through catalogue data only. Maintain original performance and offline capability."
+            ]
+          },
+          {
+            "id": "phase-3",
+            "title": "Phase 3 — Deterministic chunk streaming without frame spikes",
+            "items": [
+              "Introduce selectable legacy finite world and streamed test world; use 64 × 64 world-unit chunks initially, configurable active radius and a preload ring. Sample global-coordinate continuous height/noise so shared edges, normals and material blends agree; use stable seed + chunk coordinates + feature IDs, independent of load order.",
+              "Maintain prioritized chunk queue (near/player direction first), bounded concurrent generation, cancellation/version tokens and pooled chunk meshes. Use a Web Worker for pure CPU terrain/placement if helpful and available in offline HTML; transfer typed arrays; GPU upload remains budgeted on the main thread. Provide time-sliced fallback. Target 1–2 ms main-thread integration slices, configurable; do not synchronously generate a whole ring during movement.",
+              "Keep collision-ready near chunks resident before entry, use unload hysteresis and preserve old terrain until replacements are ready. Limit resident chunk count, dispose unique resources, reference-count shared geometry and avoid per-frame full-world traversals. Test negative coordinates, seams, sprinting, turning, returning, teleport, repeated regeneration and 15-minute traversal with no growing memory or recurring stalls. Compare p95/p99 against Phase 1."
+            ]
+          },
+          {
+            "id": "phase-4",
+            "title": "Phase 4 — Visibility, instancing and scalable foliage",
+            "items": [
+              "Batch terrain and scenery by chunk, asset family, material and LOD; spatially cull distant/offscreen chunk batches instead of individual full-world scene nodes. Profile draw-call tradeoffs: too-small chunks can cost more than they save.",
+              "Add near/mid/far foliage density and mesh LOD with hysteresis or dither fades; use simple far silhouettes and conservative distance fog. Keep grass concentrated near the player; shader-driven wind stays GPU-side. Limit dynamic shadows to meaningful nearby casters and use cheaper distant shading.",
+              "Use nearby chunk spatial buckets for collision rather than scanning all tree trunks each frame. Reuse temporary vectors, typed arrays and instance buffers. Test dense forest and open hill scenes at all quality levels; compare baseline visual coverage and frame-time distribution, not FPS alone."
+            ]
+          },
+          {
+            "id": "phase-5",
+            "title": "Phase 5 — Expansive natural geography and biome catalogue",
+            "items": [
+              "Extend the global terrain sampler with broad rolling hills, valleys, ridge lines, rocky cliffs, meadows and woodland patches. Use continuous low-frequency region masks to create believable transitions rather than randomly selecting a biome per chunk.",
+              "Add configurable climate/biome definitions with terrain materials, tree/groundcover density, species weights, ambient audio and fog palette. Start with pine forest, mixed forest, meadow and rocky upland. New biome data must reuse existing streaming and asset interfaces.",
+              "Add seeded landmarks and optional long-distance mountain silhouettes without loading high-detail distant terrain. Preserve traversal, chunk seam correctness, finite-mode compatibility and repeatable seed identity."
+            ]
+          },
+          {
+            "id": "phase-6",
+            "title": "Phase 6 — Exploration polish and release validation",
+            "items": [
+              "Add optional time-of-day, weather presets, seed entry, map/compass and scenic landmarks, keeping the game peaceful. Reuse one environment owner and shared shader uniforms; no separate per-object update loops.",
+              "Expose view distance, vegetation density, shadow quality and FPS diagnostics independently. Add optional adaptive quality with hysteresis, a fixed user override and visible current setting; never silently reduce simulation quality.",
+              "Test long walks, mobile touch, desktop input, repeated new worlds, pause/resume, offline export and memory cleanup. Preserve legacy grove mode as a regression reference until streaming is proven smoother at equivalent density. Document performance results and any unresolved limitations."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "terra-machine-war",
+    "title": "Terra-Machine War",
+    "category": "Survival",
+    "planned": true,
+    "file": null,
+    "theme": "terra-machine-war",
+    "description": "Planned first-person 3D zombie survival in a misty, streamed wilderness. Explore abandoned settlements, scavenge, survive and build up a safe refuge.",
+    "summary": "Planned concept, not yet playable. A separate browser-first interpretation of the owner's Terra Machine / War Machine wilderness direction, emphasizing smooth first-person exploration, natural scenery and efficient zombie encounters. Establish a reusable terrain, asset, collision, streaming, entity and persistence foundation before expanding combat, survival or campaign content. Proposed gameplay and scope may evolve.",
+    "contents": [
+      {
+        "title": "Proposed world & performance foundations",
+        "items": [
+          "True 3D wilderness — Seeded terrain, atmospheric fog, forest layers, chunk streaming and reusable biome/scenery catalogues.",
+          "Performance first — Instancing, chunk culling, LOD, spatial queries, bounded asynchronous jobs and benchmark scenarios.",
+          "Modular places — Abandoned buildings, roads, military facilities and optional separate cave interiors built from a shared catalogue."
+        ]
+      },
+      {
+        "title": "Proposed survival",
+        "items": [
+          "Scavenging & equipment — Inventory, loot, supplies, tools and weapons from reusable data registries.",
+          "Zombie encounters — Local awareness, simple shared navigation, pooled entities and distance-based simulation.",
+          "Persistent refuge — Restore shelter, explore higher-risk locations and optionally build defenses; distant world state remains compact."
+        ]
+      },
+      {
+        "title": "Development approach",
+        "items": [
+          "Foundation first — Complete the ordered performance path before adding substantial survival features.",
+          "Separate project — No changes to Whispering Pines or the Godot games; no playable HTML or editor link yet."
+        ]
+      }
+    ],
+    "ideas": [
+      {
+        "id": "tmw-foundation",
+        "title": "01 — Performance-First 3D World Foundation (start here)",
+        "description": "Eight ordered technical passes. Build and benchmark an atmospheric, scalable wilderness before adding combat, survival, or complex enemies.",
+        "preamble": "Create Terra-Machine War as a NEW standalone first-person 3D browser zombie survival game, separate from Whispering Pines and the original Godot repositories. Phase 1 creates a small working game; every later phase extends it rather than rewriting it. Use genuine Three.js/WebGL rendering (not CSS or fake 3D), low-poly/semi-believable meshes, misty atmospheric wilderness, shared geometry/materials and instanced scenery. Keep the game self-contained/offline with licenses, desktop and touch controls, clean module ownership and data-driven stable IDs. Performance is a hard design constraint: prioritize smooth frame pacing, bounded main-thread work and memory, profiling, reusable systems, and 60 FPS as a measured target on the owner's hardware, not a promise. Do not add features outside the current phase. Preserve working systems, seeded worlds, saves and visuals; measure the same fixed-seed test before/after. If a performance gate fails, fix or roll back the affected feature before proceeding. Do not implement expensive global simulation, per-agent full-world searches, endless physics bodies, or universal editable voxels by default. All proposed future features are optional until their own phases.",
+        "phases": [
+          {
+            "id": "phase-1",
+            "title": "Phase 1 — Playable 3D benchmark forest",
+            "items": [
+              "Create a standalone HTML title screen, Start/Pause/Quit, quality menu, offline export, first-person WASD/mouse-look, sprint, jump and touch controls. Use a single true 3D WebGL scene, renderer, camera and requestAnimationFrame loop. Begin with a seeded ~256 × 256 or 400 × 400 world-unit forest with low-poly pines, grass, rocks, rolling hills, fog, shader wind, clouds and ambient sounds. No zombies, weapons, inventories or survival systems yet.",
+              "Use shared geometry/materials and instanced batches for repeated scenery, GPU shader wind, a bounded nearby shadow area, simple height sampling and circular/capsule collision. Avoid full physics engines for static decoration, per-tree scene objects and per-frame scenery updates.",
+              "Create a persistent developer diagnostics toggle: real unclamped frame intervals, p50/p95/p99 frame time, 1% low, draw calls, triangles, live resources, CPU stage timings and GPU timings if supported. Fixed seed plus repeatable 60-second route and static/turn/sprint tests. At 60 FPS the total frame budget is 16.7 ms; report actual device, resolution and quality. No fake FPS numbers. Establish a visual and performance baseline before moving on."
+            ]
+          },
+          {
+            "id": "phase-2",
+            "title": "Phase 2 — Shared registries and modular asset foundation",
+            "items": [
+              "Refactor only as needed into clear modules for Core, Renderer, World, Terrain, ChunkManager, Assets, Environment, Player, Collision, Debug and Save when required. Use a central config and explicit lifecycle methods. One authoritative frame loop and one source of world coordinates; no duplicate managers.",
+              "Build reusable data registries for mesh/material families, semantic object types and variants, terrain materials, biomes, collider definitions, item hooks and LOD/shadow rules. Stable IDs, local bounds, dimensions, placement restrictions, interaction tags and optional sockets. Shared resource cache with reference counts. Separate static render batches from gameplay instance data.",
+              "Provide at least 3 tree families, 3 shrubs/ferns, 3 rock designs, 2 logs, 3 groundcover designs, with seeded color/scale/rotation variations. Add an asset preview/debug catalogue and prove a new object can be added by registration without changing world/render logic. Keep original scene FPS and appearance."
+            ]
+          },
+          {
+            "id": "phase-3",
+            "title": "Phase 3 — Seamless deterministic streamed terrain",
+            "items": [
+              "Add a chunk manager with initial 64 × 64 chunks, 3×3 or 5×5 active ring configurable, preload ring and unload hysteresis. Preserve Phase 1 finite benchmark mode for comparison. Use a continuous global-coordinate terrain sampler and deterministic world seed/hash; placement must not depend on generation order or frame count. Match boundaries/normals/material sampling across chunks.",
+              "Separate data generation, mesh build, GPU upload, activation and eviction. Prioritize nearest/ahead chunks with bounded jobs, cancellation and stale-result guards. Use a Web Worker for pure CPU generation when supported, transferring typed arrays, plus time-sliced offline fallback. Budget main-thread integration (e.g. 1–2 ms per frame initially), reuse mesh/instance buffers and avoid large synchronous uploads.",
+              "Collision-ready chunks stay active around the player; prioritize ahead of sprint speed, keep previous terrain until safe replacement. Limit resident resources, recycle pools, reference-count shared assets, dispose chunk-owned data and handle world reset. Test negative coordinates, fast sprint, teleport, seams, backtracking and repeated 15-minute runs with bounded memory and no recurring generation stalls. No infinite world-sized arrays."
+            ]
+          },
+          {
+            "id": "phase-4",
+            "title": "Phase 4 — Chunk culling, terrain and vegetation LOD",
+            "items": [
+              "Group static objects by chunk/material/asset/LOD; use spatial/frustum and distance culling at batch level, not an expensive JS pass over every blade. Choose batch/chunk size from profiling. Reuse near/far meshes and compact transforms; shader wind uses shared uniforms. Render groundcover only around the player and reduce far density.",
+              "Implement near/mid/far terrain mesh resolution with crack-free edge stitching or skirts; LOD transitions use hysteresis, stable seeded distributions and fades where affordable. Restrict shadow casting to nearby important objects, use ambient/fake distant shade and fog as stylistic depth rather than drawing hidden geometry.",
+              "Use configurable Low/Medium/High with independent render distance, foliage, resolution, shadows and effects. Optional dynamic resolution/quality must be explicitly switchable and avoid oscillation. Compare same route/quality and equivalent visual density; test GPU- and CPU-bound scenarios, preserve original look and stable frame times."
+            ]
+          },
+          {
+            "id": "phase-5",
+            "title": "Phase 5 — Geography, biome and environment systems",
+            "items": [
+              "Create global seeded region fields, broad hills, valleys, clearings, cliffs and forest density zones with smooth transitions. Start with conifer forest, mixed forest, meadow and rocky upland. Add terrain material blending based on slope, altitude and moisture. Avoid imposing random biome borders at chunk edges.",
+              "Use biome definitions referencing existing scenery registries and one shared environment controller for lighting, day/night, mist, wind and weather. Provide a signature blue-grey distant fog with readable close detail, forest soundscape and optional rain budget. No per-object weather or lighting polling.",
+              "Add deterministic landmarks and trail/road corridor masks derived from stable region data. Ensure scenery is not placed in roads or landmark footprints. Use cheap distant silhouettes; preserve streaming and performance under dense forest and clear vistas."
+            ]
+          },
+          {
+            "id": "phase-6",
+            "title": "Phase 6 — Modular structures, settlements and interiors",
+            "items": [
+              "Build a reusable structure catalogue: floors, walls, doors, windows, roofs, stairs, fences, road tiles and furniture; stable local bounds, sockets, material variants, collision proxies and semantic tags. Create a small cabin, shed, roadside house and military outpost from shared modules; no new bespoke placement system for each building.",
+              "Introduce deterministic settlement placement, flatten/align foundations in the terrain sampler without visible chunk seams, road links, simple building enter/exit and interior visibility. Batch static sections by material/zone, use coarse collision and nearby interaction activation. Do not simulate every room or prop globally.",
+              "Use stable IDs for structure/room/prop instances and future loot markers. Provide reusable authored prefab/JSON-style descriptors so more buildings can be added easily. Validate doors, stairs, roof occlusion, chunk boundaries, interiors, collision and dense settlement render costs before expanding."
+            ]
+          },
+          {
+            "id": "phase-7",
+            "title": "Phase 7 — Spatial queries, interaction and persistence foundation",
+            "items": [
+              "Build a shared chunk-local spatial hash or grid for nearby static collision, ray/interaction candidates and future entities. Broadphase nearby buckets only; narrow-phase simple colliders and terrain height. Avoid full-scene raycasts on every frame or costly physics for noninteractable props. Add an interaction prompt via bounded ray query and reusable interactable interface.",
+              "Introduce stable world seed, generatorVersion, chunk IDs and deterministic instance IDs; store sparse deltas (opened door, removed item, changed prop) instead of serializing whole generated worlds. Use IndexedDB or a compact versioned local save with error handling; save on explicit action and bounded periodic cadence, not every frame. Export/import and corruption handling; do not imply cross-device synchronization.",
+              "Add test props and doors to demonstrate persistent changes across unload/reload and restart. Preserve unloaded chunk state without keeping its render objects resident. Validate save size, migration, chunk versioning and repeated unload cleanup."
+            ]
+          },
+          {
+            "id": "phase-8",
+            "title": "Phase 8 — Foundation performance acceptance and stress lab",
+            "items": [
+              "Before adding gameplay, create a developer-only benchmark menu: fixed routes, dense forest, empty terrain, settlement, rapid traversal and mock entity loads (100/250/500 simple render proxies) using the actual world pipeline. No zombie gameplay in this pass. Toggle streaming, shadows, foliage, LOD and spatial collision independently; keep legacy scene as control.",
+              "Show real frame-time percentiles, FPS/1% lows, worst spikes, per-stage CPU cost, render counters, resident chunks, queue length, generation/upload times and memory trends. Establish quality-specific budgets and document actual measured limits rather than promising arbitrary hordes. Use desktop owner hardware as baseline and a lower mobile profile if available.",
+              "Fix measured bottlenecks and verify no regression in traversal, seed determinism, offline play, loading, pause, touch, saves and long-running memory. Do not progress if streaming introduces repeated visible hitches or causes uncontrolled growth; prefer simplifying content/LOD and reducing active radius over adding complexity."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tmw-survival",
+        "title": "02 — Zombies, Combat & Survival Systems",
+        "description": "Six measured gameplay passes using the accepted world foundation. Local simulation, shared content registries and a small playable survival loop come first.",
+        "preamble": "Create Terra-Machine War as a NEW standalone first-person 3D browser zombie survival game, separate from Whispering Pines and the original Godot repositories. Phase 1 creates a small working game; every later phase extends it rather than rewriting it. Use genuine Three.js/WebGL rendering (not CSS or fake 3D), low-poly/semi-believable meshes, misty atmospheric wilderness, shared geometry/materials and instanced scenery. Keep the game self-contained/offline with licenses, desktop and touch controls, clean module ownership and data-driven stable IDs. Performance is a hard design constraint: prioritize smooth frame pacing, bounded main-thread work and memory, profiling, reusable systems, and 60 FPS as a measured target on the owner's hardware, not a promise. Do not add features outside the current phase. Preserve working systems, seeded worlds, saves and visuals; measure the same fixed-seed test before/after. If a performance gate fails, fix or roll back the affected feature before proceeding. Do not implement expensive global simulation, per-agent full-world searches, endless physics bodies, or universal editable voxels by default. All proposed future features are optional until their own phases.",
+        "phases": [
+          {
+            "id": "phase-9",
+            "title": "Phase 9 — Reusable entity and zombie prototype",
+            "items": [
+              "Prerequisite: accepted Phase 8. Add an entity registry with type ID, stats, mesh/animation references, bounds, movement/attack policy and spawn rules. Start with one slow shambling zombie, health/damage/death and simple walk/idle/attack animation. Use pooled instances, shared assets and compact arrays; avoid per-agent timers or permanent unique meshes/materials.",
+              "Implement nearby movement at a fixed simulation rate (start 20–30 Hz with render interpolation), staggered perception (e.g. 2–5 Hz), and sleep/abstract distant entities. Use the shared spatial index for proximity and collision. Direct pursuit with obstacle checks and bounded local route requests; no each-frame global A* or pairwise all-zombie checks.",
+              "Add controlled 10/25/50/100 zombie test presets, record simulation vs rendering costs and increase counts only with acceptable frame pacing. Ensure AI only runs while playing and active; avoid runaway spawn, corpse or animation costs."
+            ]
+          },
+          {
+            "id": "phase-10",
+            "title": "Phase 10 — Shared navigation and horde scaling",
+            "items": [
+              "Build local traversability from chunk terrain slopes and simple structure footprints; cache a coarse walkable grid per chunk and invalidate only changed regions. Use direct pursuit when clear; for groups pursuing the same player reuse a local distance/flow field or bounded shared paths, updated at controlled intervals. Do not recompute routes per zombie per frame.",
+              "Add cheap separation via nearby spatial buckets with bounded neighbor count, route-request budgets, stuck detection and fallback; keep near collision reliable without dense rigid body simulation. Use near/mid/far AI and animation LOD, batched/instanced animation where practical, pooled corpses/effects and caps.",
+              "Create stress presets 50/100/250/500 zombies as experimental loads, not promised gameplay targets. Compare p95/p99 at equal visuals, report simulation time, path queue, active/sleep counts, separation cost and actual sustainable count. Roll back complexity if a simpler solution is faster."
+            ]
+          },
+          {
+            "id": "phase-11",
+            "title": "Phase 11 — Modular weapons and combat",
+            "items": [
+              "Add player health, stamina, damage receiver and a reusable weapon catalogue: one melee tool, one pistol and one rifle as fictional gameplay items. Define damage, range, cooldown, magazine/reload, ammo, recoil, spread, sound and animation data. Use pooled impacts/tracers and bounded spatial ray queries; avoid physical projectile entities for every shot where hitscan suffices.",
+              "Use a shared combat interface for damage, hit feedback, animation and death; separate simulation from cosmetic effects. Add optional noise events that nearby zombies can sense via the spatial index instead of global listeners. Include remappable controls and clear HUD.",
+              "Test reloading, no-ammo, melee, hits, deaths, pause and horde stress with weapon effects; tune caps and keep visual effects optional."
+            ]
+          },
+          {
+            "id": "phase-12",
+            "title": "Phase 12 — Loot, inventory and survival needs",
+            "items": [
+              "Create data-driven item, stack, container and loot-table registries with stable IDs, capacity, categories, rarity, condition and use actions. Add limited backpack, hotbar, drag/touch-friendly interaction, food, water, bandages, ammo and simple tools. Use the same system for loot crates, drawers and player inventory.",
+              "Generate loot deterministically by place ID and loot table, record only changes, avoid reroll on chunk unload. Add modest hunger/thirst, health and stamina at low-frequency updates, clear feedback and recoverable early-game balance. Do not simulate all food or containers in unloaded chunks each frame.",
+              "Test inventory transactions, full inventory, drops, consumption, save/reload and item duplication prevention. Keep HUD clean and performance comparable to prior phase."
+            ]
+          },
+          {
+            "id": "phase-13",
+            "title": "Phase 13 — Living wilderness, threat and safe shelter",
+            "items": [
+              "Add zombie spawn regions, settlement threat profiles, limited wander and hearing states, and safe shelter rules. Maintain bounded population by chunk/region and time; spawn out of sight at plausible locations and preserve important encounters. Distant zones use compact state/timestamps, not live AI.",
+              "Introduce a simple day/night danger modifier, one wildlife type if budget permits and recoverable refuge with storage, rest and a few craftable basic supplies. Reuse interaction, item, structure and save registries; do not build a separate survival engine.",
+              "Provide meaningful travel preparation, scarce supplies and retreat routes. Test safe spawn, offscreen sleep, noise response, night, returning to shelters and memory across several regions."
+            ]
+          },
+          {
+            "id": "phase-14",
+            "title": "Phase 14 — Integrated survival vertical slice",
+            "items": [
+              "Create a playable 20–40 minute loop: spawn in forest, locate cabin, scavenge supplies, find a road/abandoned settlement, survive a zombie encounter, acquire equipment and return to shelter. Provide optional goals and difficulty tuning; no forced grind.",
+              "Use a concise map/compass and objective log, clear onboarding, death/restart/save policy and accessibility options. Preserve deterministic world and persisted changes. Profile the actual loop with zombies, loot, indoors, foliage and weather enabled together.",
+              "Fix collision, spawning, pacing, save bugs and performance before adding large worlds or progression. Document measured sustainable active zombie density and default graphics profile."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tmw-expansion",
+        "title": "03 — Long-Term World, Progression & Replayability",
+        "description": "Five optional later expansion passes. Extend proven systems into a complete survival journey without turning the project into an unbounded simulation.",
+        "preamble": "Create Terra-Machine War as a NEW standalone first-person 3D browser zombie survival game, separate from Whispering Pines and the original Godot repositories. Phase 1 creates a small working game; every later phase extends it rather than rewriting it. Use genuine Three.js/WebGL rendering (not CSS or fake 3D), low-poly/semi-believable meshes, misty atmospheric wilderness, shared geometry/materials and instanced scenery. Keep the game self-contained/offline with licenses, desktop and touch controls, clean module ownership and data-driven stable IDs. Performance is a hard design constraint: prioritize smooth frame pacing, bounded main-thread work and memory, profiling, reusable systems, and 60 FPS as a measured target on the owner's hardware, not a promise. Do not add features outside the current phase. Preserve working systems, seeded worlds, saves and visuals; measure the same fixed-seed test before/after. If a performance gate fails, fix or roll back the affected feature before proceeding. Do not implement expensive global simulation, per-agent full-world searches, endless physics bodies, or universal editable voxels by default. All proposed future features are optional until their own phases.",
+        "phases": [
+          {
+            "id": "phase-15",
+            "title": "Phase 15 — Region progression and meaningful discoveries",
+            "items": [
+              "Expand the biome and location registries with abandoned farms, towns, industrial sites and military facilities, each with distinct loot, risk, landmarks and optional objectives. Use authored reusable templates seeded into region geography; no full-world active simulation.",
+              "Create a long-term mystery through scattered radio messages, records and environmental clues; define a flexible progression from shelter to progressively dangerous expeditions. Keep exploration compelling without requiring combat everywhere."
+            ]
+          },
+          {
+            "id": "phase-16",
+            "title": "Phase 16 — Shelter construction and crafting",
+            "items": [
+              "Extend the item/structure catalogues with a focused recipe registry and modular repair/build pieces, simple placement validation and sparse persisted modifications. Start with storage, barricades, campfire and a small workbench. Shared colliders/nav invalidation only for affected local cells.",
+              "Provide visible material costs, durability, repair and optional shelter upgrades. Do not allow unlimited active physics or world-sized path rebuilds; bound active construction and profile dense refuges."
+            ]
+          },
+          {
+            "id": "phase-17",
+            "title": "Phase 17 — Caves, bunkers and hard expeditions",
+            "items": [
+              "Use reusable separately loaded cave/bunker interiors with seeded room/entrance descriptors and portal transitions, keeping surface and interior simulation budgets independent. Build three challenge tiers with darkness, scarce supplies, navigation landmarks, distinct threats and meaningful rewards.",
+              "Avoid universal voxel terrain or real-time excavation in this roadmap; evaluate any shallow excavation experiment separately only after profiling and persistence are solved. Reuse loot, interaction, enemy, material and save systems."
+            ]
+          },
+          {
+            "id": "phase-18",
+            "title": "Phase 18 — Expanded enemy and encounter catalogue",
+            "items": [
+              "Add a small set of distinct zombie variants (wanderer, runner, armored infected) through shared entity stats, behavior policy and animation registry; optional rare mechanical patrol or eerie site as a later sci-fi twist. Do not multiply independent AI loops or pathfinders.",
+              "Build reusable encounter templates, audible cues, retreat options and region difficulty. Use fixed budgets, pooled actors/effects and shared navigation. Test each variant and combined horde performance before increasing active limits."
+            ]
+          },
+          {
+            "id": "phase-19",
+            "title": "Phase 19 — Complete survival campaign and endless continuation",
+            "items": [
+              "Connect the prior discoveries to a proposed abandoned research facility finale: recover evidence, prepare at shelter, travel into a high-risk region, complete a multi-stage objective and reach an extraction or communications ending. Preserve freedom to ignore optional missions.",
+              "Unlock continuing survival after the conclusion, with new seeds, custom difficulty, optional mastery goals and world export/import. Test full progression, save migrations, long sessions, mobile controls, offline export, and performance at maximum intended density. Avoid online multiplayer or new simulation systems unless separately planned."
+            ]
+          }
+        ]
+      }
+    ]
   }
 ];
 // Public owner-supplied Perchance credentials; never use personal account passwords here.
 const DEVELOPMENT = {
+  "whispering-pines": [["p0ocyr41vc#edit", null]],
   "willowbrook": [["wbaf6ziqx1#edit", null]],
   "healing-hands": [["6u8ho7duz6#edit", null]],
   "demonstar-rebuild": [["v6eg53upp0#edit", null]],
@@ -6171,6 +6516,8 @@ const DEVELOPMENT = {
 };
 
 const ART = {
+"whispering-pines": '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="wpSky" x2="0" y2="1"><stop stop-color="#253e45"/><stop offset="1" stop-color="#b7c9a6"/></linearGradient><linearGradient id="wpGround" x2="0" y2="1"><stop stop-color="#455e43"/><stop offset="1" stop-color="#102a20"/></linearGradient></defs><rect width="480" height="240" fill="url(#wpSky)"/><circle cx="321" cy="60" r="31" fill="#e6e7b7" opacity=".68"/><path d="M0 127L74 58 138 111 219 43 296 104 369 50 480 128V240H0Z" fill="#708c87"/><path d="M0 146Q97 84 184 135T350 113T480 130V240H0Z" fill="#658171"/><path d="M-3 104L-10 128.75H-6.6L-13.4 144.7H-8.8L-16 154H-5V166H-1V154H10L2.8 144.7H7.4L0.5999999999999996 128.75H4Z" fill="#46675c"/><path d="M30 101.09297426825682L21.6 131.24297426825683H25.68L17.52 150.67297426825684H23.04L14.399999999999999 163.09297426825682H28V175.09297426825682H32V163.09297426825682H45.6L36.96 150.67297426825684H42.480000000000004L34.32 131.24297426825683H38.4Z" fill="#46675c"/><path d="M63 72.43197504692071L53.2 107.98197504692071H57.96L48.44 130.89197504692072H54.88L44.8 146.4319750469207H61V158.4319750469207H65V146.4319750469207H81.2L71.12 130.89197504692072H77.56L68.04 107.98197504692071H72.8Z" fill="#46675c"/><path d="M96 65.20584501801073L89 106.15584501801072H92.4L85.6 132.54584501801074H90.2L83 151.20584501801073H94V163.20584501801073H98V151.20584501801073H109L101.8 132.54584501801074H106.4L99.6 106.15584501801072H103Z" fill="#46675c"/><path d="M129 113.89358246623382L120.6 138.64358246623382H124.68L116.52 154.5935824662338H122.04L113.4 163.89358246623382H127V175.89358246623382H131V163.89358246623382H144.6L135.96 154.5935824662338H141.48L133.32 138.64358246623382H137.4Z" fill="#46675c"/><path d="M162 86.55978889110631L152.2 116.70978889110631H156.96L147.44 136.13978889110632H153.88L143.8 148.5597888911063H160V160.5597888911063H164V148.5597888911063H180.2L170.12 136.13978889110632H176.56L167.04 116.70978889110631H171.8Z" fill="#46675c"/><path d="M195 74.63427081999566L188 110.18427081999566H191.4L184.6 133.09427081999567H189.2L182 148.63427081999566H193V160.63427081999566H197V148.63427081999566H208L200.8 133.09427081999567H205.4L198.6 110.18427081999566H202Z" fill="#46675c"/><path d="M228 77.90607355694871L219.6 118.8560735569487H223.68L215.52 145.24607355694872H221.04L212.4 163.9060735569487H226V175.9060735569487H230V163.9060735569487H243.6L234.96 145.24607355694872H240.48L232.32 118.8560735569487H236.4Z" fill="#46675c"/><path d="M261 101.12096683334934L251.2 125.87096683334934H255.96L246.44 141.82096683334933H252.88L242.8 151.12096683334934H259V163.12096683334934H263V151.12096683334934H279.2L269.12 141.82096683334933H275.56L266.04 125.87096683334934H270.8Z" fill="#46675c"/><path d="M294 84.49012753228322L287 114.64012753228323H290.4L283.6 134.0701275322832H288.2L281 146.49012753228322H292V158.49012753228322H296V146.49012753228322H307L299.8 134.0701275322832H304.4L297.6 114.64012753228323H301Z" fill="#46675c"/><path d="M327 89.12945250727628L318.6 124.67945250727628H322.68L314.52 147.5894525072763H320.04L311.4 163.12945250727628H325V175.12945250727628H329V163.12945250727628H342.6L333.96 147.5894525072763H339.48L331.32 124.67945250727628H335.4Z" fill="#46675c"/><path d="M360 67.91148690709596L350.2 108.86148690709595H354.96L345.44 135.25148690709597H351.88L341.8 153.91148690709596H358V165.91148690709596H362V153.91148690709596H378.2L368.12 135.25148690709597H374.56L365.04 108.86148690709595H369.8Z" fill="#46675c"/><path d="M393 94.94421637993375L386 119.69421637993375H389.4L382.6 135.64421637993374H387.2L380 144.94421637993375H391V156.94421637993375H395V144.94421637993375H406L398.8 135.64421637993374H403.4L396.6 119.69421637993375H400Z" fill="#46675c"/><path d="M426 99.62558450479602L417.6 129.77558450479603H421.68L413.52 149.20558450479604H419.04L410.4 161.62558450479602H424V173.62558450479602H428V161.62558450479602H441.6L432.96 149.20558450479604H438.48L430.32 129.77558450479603H434.4Z" fill="#46675c"/><path d="M459 82.70905788307869L449.2 118.25905788307868H453.96L444.44 141.1690578830787H450.88L440.8 156.70905788307869H457V168.70905788307869H461V156.70905788307869H477.2L467.12 141.1690578830787H473.56L464.04 118.25905788307868H468.8Z" fill="#46675c"/><path d="M492 58.11968375907139L485 99.06968375907138H488.4L481.6 125.4596837590714H486.2L479 144.1196837590714H490V156.1196837590714H494V144.1196837590714H505L497.8 125.4596837590714H502.4L495.6 99.06968375907138H499Z" fill="#46675c"/><path d="M0 160Q95 115 205 167T480 155V240H0Z" fill="url(#wpGround)"/><path d="M248 240L190 193 246 161 287 165 222 195 321 240Z" fill="#adad82" opacity=".85"/><path d="M-10 66L-36.25 143.85H-23.5L-49 194.01999999999998H-31.75L-58.75 234H-12V246H-8V234H38.75L11.75 194.01999999999998H29L3.5 143.85H16.25Z" fill="#153e32"/><path d="M48 72L30.85 138.14999999999998H39.18L22.52 180.78H33.79L16.15 214H46V226H50V214H79.85L62.21 180.78H73.48L56.82 138.14999999999998H65.15Z" fill="#153e32"/><path d="M91 130L75.25 177.25H82.9L67.6 207.7H77.95L61.75 230H89V242H93V230H120.25L104.05 207.7H114.4L99.1 177.25H106.75Z" fill="#153e32"/><path d="M146 104L136.2 144.5H140.96L131.44 170.6H137.88L127.8 189H144V201H148V189H164.2L154.12 170.6H160.56L151.04 144.5H155.8Z" fill="#153e32"/><path d="M360 90L344.25 142.64999999999998H351.9L336.6 176.57999999999998H346.95L330.75 202H358V214H362V202H389.25L373.05 176.57999999999998H383.4L368.1 142.64999999999998H375.75Z" fill="#153e32"/><path d="M405 78L381.55 151.35H392.94L370.15999999999997 198.62H385.57L361.45 236H403V248H407V236H448.55L424.43 198.62H439.84000000000003L417.06 151.35H428.45Z" fill="#153e32"/><path d="M473 45L446.05 133.64999999999998H459.14L432.96 190.78H450.67L422.95 237H471V249H475V237H523.05L495.33 190.78H513.04L486.86 133.64999999999998H499.95Z" fill="#153e32"/><path d="M0 175Q127 143 240 172T480 157" fill="none" stroke="#c2d3c0" stroke-width="18" opacity=".16"/><text x="240" y="45" fill="#f2f2d8" font-family="Georgia,serif" font-size="21" text-anchor="middle" letter-spacing="4">WHISPERING PINES</text></svg>',
+"terra-machine-war": '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="tmwSky" x2="0" y2="1"><stop stop-color="#17252c"/><stop offset="1" stop-color="#899a91"/></linearGradient></defs><rect width="480" height="240" fill="url(#tmwSky)"/><circle cx="350" cy="54" r="25" fill="#d1d9bf" opacity=".7"/><path d="M0 139L69 65 123 117 208 49 291 127 364 75 480 136V240H0Z" fill="#536768"/><path d="M-10 100L-18.75 131.05H-14.5L-23 151.06H-17.25L-26.25 164H-12V176H-8V164H6.25L-2.750000000000001 151.06H3L-5.5 131.05H-1.25Z" fill="#354e4c"/><path d="M26 98.27437941460545L17.25 133.37437941460544H21.5L13 155.99437941460545H18.75L9.75 171.27437941460545H24V183.27437941460545H28V171.27437941460545H42.25L33.25 155.99437941460545H39L30.5 133.37437941460544H34.75Z" fill="#354e4c"/><path d="M62 75.94558003753659L53.25 115.09558003753659H57.5L49 140.32558003753658H54.75L45.75 157.9455800375366H60V169.9455800375366H64V157.9455800375366H78.25L69.25 140.32558003753658H75L66.5 115.09558003753659H70.75Z" fill="#354e4c"/><path d="M98 70.7646760144086L89.25 113.96467601440858H93.5L85 141.80467601440859H90.75L81.75 161.7646760144086H96V173.7646760144086H100V161.7646760144086H114.25L105.25 141.80467601440859H111L102.5 113.96467601440858H106.75Z" fill="#354e4c"/><path d="M134 107.91486597298706L125.25 138.96486597298707H129.5L121 158.97486597298706H126.75L117.75 171.91486597298706H132V183.91486597298706H136V171.91486597298706H150.25L141.25 158.97486597298706H147L138.5 138.96486597298707H142.75Z" fill="#354e4c"/><path d="M170 86.64783111288503L161.25 121.74783111288502H165.5L157 144.36783111288503H162.75L153.75 159.64783111288503H168V171.64783111288503H172V159.64783111288503H186.25L177.25 144.36783111288503H183L174.5 121.74783111288502H178.75Z" fill="#354e4c"/><path d="M206 77.70741665599652L197.25 116.85741665599653H201.5L193 142.08741665599652H198.75L189.75 159.70741665599652H204V171.70741665599652H208V159.70741665599652H222.25L213.25 142.08741665599652H219L210.5 116.85741665599653H214.75Z" fill="#354e4c"/><path d="M242 80.92485884555896L233.25 124.12485884555895H237.5L229 151.96485884555895H234.75L225.75 171.92485884555896H240V183.92485884555896H244V171.92485884555896H258.25L249.25 151.96485884555895H255L246.5 124.12485884555895H250.75Z" fill="#354e4c"/><path d="M278 97.69677346667947L269.25 128.74677346667949H273.5L265 148.75677346667948H270.75L261.75 161.69677346667947H276V173.69677346667947H280V161.69677346667947H294.25L285.25 148.75677346667948H291L282.5 128.74677346667949H286.75Z" fill="#354e4c"/><path d="M314 84.9921020258266L305.25 120.09210202582659H309.5L301 142.7121020258266H306.75L297.75 157.9921020258266H312V169.9921020258266H316V157.9921020258266H330.25L321.25 142.7121020258266H327L318.5 120.09210202582659H322.75Z" fill="#354e4c"/><path d="M350 89.30356200582102L341.25 128.45356200582103H345.5L337 153.68356200582102H342.75L333.75 171.30356200582102H348V183.30356200582102H352V171.30356200582102H366.25L357.25 153.68356200582102H363L354.5 128.45356200582103H358.75Z" fill="#354e4c"/><path d="M386 72.92918952567678L377.25 116.12918952567676H381.5L373 143.96918952567677H378.75L369.75 163.92918952567678H384V175.92918952567678H388V163.92918952567678H402.25L393.25 143.96918952567677H399L390.5 116.12918952567676H394.75Z" fill="#354e4c"/><path d="M422 92.75537310394702L413.25 123.80537310394702H417.5L409 143.81537310394702H414.75L405.75 156.75537310394702H420V168.75537310394702H424V156.75537310394702H438.25L429.25 143.81537310394702H435L426.5 123.80537310394702H430.75Z" fill="#354e4c"/><path d="M458 97.10046760383682L449.25 132.2004676038368H453.5L445 154.82046760383682H450.75L441.75 170.10046760383682H456V182.10046760383682H460V170.10046760383682H474.25L465.25 154.82046760383682H471L462.5 132.2004676038368H466.75Z" fill="#354e4c"/><path d="M494 84.16724630646294L485.25 123.31724630646295H489.5L481 148.54724630646294H486.75L477.75 166.16724630646294H492V178.16724630646294H496V166.16724630646294H510.25L501.25 148.54724630646294H507L498.5 123.31724630646295H502.75Z" fill="#354e4c"/><path d="M0 169Q150 132 265 168T480 154V240H0Z" fill="#283b38"/><path d="M181 240L245 159H267L325 240Z" fill="#697271"/><path d="M264 138L309 108 360 139V192H264Z" fill="#283031"/><path d="M254 142L309 103 369 142" fill="none" stroke="#111b20" stroke-width="8"/><rect x="286" y="153" width="15" height="18" fill="#c78d4a" opacity=".7"/><rect x="324" y="151" width="15" height="23" fill="#111c1e"/><path d="M0 182Q110 159 230 184T480 174" fill="none" stroke="#bac9bf" opacity=".2" stroke-width="22"/><path d="M-10 63L-31 142.64999999999998H-20.799999999999997L-41.2 193.98H-27.4L-49 235H-12V247H-8V235H29L7.399999999999999 193.98H21.200000000000003L0.7999999999999989 142.64999999999998H11Z" fill="#132a2a"/><path d="M59 86L38.35 154.39999999999998H48.38L28.32 198.48H41.89L20.65 233H57V245H61V233H97.35L76.11 198.48H89.68L69.62 154.39999999999998H79.65Z" fill="#132a2a"/><path d="M431 73L409.3 147.7H419.84L398.76 195.84H413.02L390.7 234H429V246H433V234H471.3L448.98 195.84H463.24L442.16 147.7H452.7Z" fill="#132a2a"/><path d="M481 60L457.9 141H469.12L446.68 193.2H461.86L438.1 235H479V247H483V235H523.9L500.14 193.2H515.32L492.88 141H504.1Z" fill="#132a2a"/><g transform="translate(222 178) scale(0.7)" fill="#1b2629"><circle cy="-36" r="6"/><path d="M-6 -29L6 -30 10 -11 3 -5 -7 -6Z"/><path d="M-5 -25L-19 -12 -14 -8 -2 -17M5 -25L18 -15 16 -10 4 -17M-6 -9L-9 12 -3 13 1 -5 5 12 11 12 7 -10Z"/></g><g transform="translate(263 201) scale(1)" fill="#1b2629"><circle cy="-36" r="6"/><path d="M-6 -29L6 -30 10 -11 3 -5 -7 -6Z"/><path d="M-5 -25L-19 -12 -14 -8 -2 -17M5 -25L18 -15 16 -10 4 -17M-6 -9L-9 12 -3 13 1 -5 5 12 11 12 7 -10Z"/></g><g transform="translate(195 211) scale(1.12)" fill="#1b2629"><circle cy="-36" r="6"/><path d="M-6 -29L6 -30 10 -11 3 -5 -7 -6Z"/><path d="M-5 -25L-19 -12 -14 -8 -2 -17M5 -25L18 -15 16 -10 4 -17M-6 -9L-9 12 -3 13 1 -5 5 12 11 12 7 -10Z"/></g><text x="240" y="40" fill="#e3e5d8" font-family="system-ui,sans-serif" font-weight="700" font-size="24" letter-spacing="2" text-anchor="middle">TERRA-MACHINE WAR</text><text x="240" y="57" fill="#d5ac79" font-family="system-ui,sans-serif" font-size="9" letter-spacing="3" text-anchor="middle">WILDERNESS SURVIVAL</text></svg>',
 "deep-earth": '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="480" height="240" fill="#25272b"/><rect width="480" height="37" fill="#90a8a2"/><path d="M0 35L77 6 144 35 247 10 330 35 411 14 480 35V48H0Z" fill="#617d6b"/><path d="M0 39H480V100L290 92 170 106 0 94Z" fill="#856246"/><path d="M0 98L170 106 290 92 480 100V166L350 154 140 176 0 151Z" fill="#57504d"/><path d="M0 154L140 176 350 154 480 166V240H0Z" fill="#444859"/><path d="M105 40V207H390M105 104H249M105 158H313" fill="none" stroke="#1c1e21" stroke-width="24" stroke-linejoin="round"/><path d="M101 42V207M109 42V207" stroke="#ad9474" stroke-width="2"/><g fill="#da9b43" stroke="#292b2c" stroke-width="2"><rect x="78" y="17" width="55" height="24"/><path d="M72 17L105 3L139 17Z"/><rect x="88" y="92" width="34" height="23"/><g transform="translate(182 138)"><rect width="51" height="21" rx="3"/><path d="M51 1H67L77 13V21H51Z" fill="#f0b969"/><rect x="56" y="4" width="12" height="8" fill="#5f787c"/><circle cx="13" cy="23" r="9" fill="#25252a" stroke="#a8a6a2"/><circle cx="62" cy="23" r="9" fill="#25252a" stroke="#a8a6a2"/><path d="M4 1L10 -13H48L46 1Z" fill="#a47a52"/></g></g><g fill="#d4a56b"><path d="M263 95l9 -17 16 6 4 19 -15 5Z"/><path d="M280 107l9 -13 15 3 6 14 -14 7Z"/></g><g fill="#81c9c3"><path d="M331 151l5 -24 13 -9 13 16 -5 24Z"/><path d="M358 152l11 -16 13 8 -2 16Z"/></g><g fill="#d6b2ef"><path d="M405 208l8 -26 14 -10 14 15 -3 27Z"/><path d="M440 211l8 -20 15 8 -1 15Z"/></g><g fill="#ffe0a1" opacity=".85"><circle cx="141" cy="94" r="4"/><circle cx="160" cy="148" r="4"/><circle cx="290" cy="197" r="4"/></g></svg>',
 "healing-hands": '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="480" height="240" fill="#b6d6d8"/><path d="M0 150L240 35L480 150L240 265Z" fill="#80b49b"/><path d="M64 139L238 55L416 140L241 223Z" fill="#dde7e0" stroke="#799b9e" stroke-width="2"/><g stroke="#74979b" stroke-width="2"><path d="M64 139V83L238 0V55Z" fill="#e7f2ef"/><path d="M238 0L416 85V140L238 55Z" fill="#a7ced0"/><path d="M158 94L333 178M152 181L330 98" stroke="#86a8aa" stroke-width="7"/><path d="M113 115L113 90L159 68L159 93Z" fill="#75b9c3"/><path d="M291 30L340 54V75L291 52Z" fill="#75b9c3"/></g><g transform="translate(239 37)"><rect x="-19" y="-19" width="38" height="38" rx="8" fill="#fff9ed"/><path d="M0 -12V12M-12 0H12" stroke="#e7837d" stroke-width="8"/></g><g stroke="#6b979c" stroke-width="2"><path d="M111 134l33 -16 31 15 -33 16Z" fill="#e7af72"/><path d="M111 134v18l31 15v-18Z" fill="#c29062"/><path d="M142 149l33 -16v18l-33 16Z" fill="#d4a36e"/><path d="M260 132l40 -19 26 13 -40 19Z" fill="#f8fcfa"/><path d="M260 132v14l26 13v-14Z" fill="#a8c7cd"/><path d="M286 145l40 -19v14l-40 19Z" fill="#8fb4bc"/><path d="M260 132l13 -6 26 13 -13 6Z" fill="#73b8c7"/><path d="M331 154l20 -10 19 10 -20 10Z" fill="#d6eced"/><path d="M331 154v19l19 10v-19Z" fill="#8eb5be"/><path d="M350 164l20 -10v19l-20 10Z" fill="#a9c9cd"/></g><g transform="translate(206 145)"><ellipse cy="17" rx="10" ry="4" fill="#739996" opacity=".5"/><rect x="-7" y="-1" width="14" height="19" rx="5" fill="#f7faf6"/><circle cy="-6" r="7" fill="#d7a47d"/><path d="M-7 3L7 13M7 3L-7 13" stroke="#7bbac4" stroke-width="2"/></g><g transform="translate(235 179)"><ellipse cy="17" rx="9" ry="4" fill="#739996" opacity=".5"/><rect x="-7" y="-1" width="14" height="19" rx="5" fill="#e7a678"/><circle cy="-6" r="7" fill="#946c58"/></g><g fill="#5f9770"><circle cx="46" cy="172" r="15"/><circle cx="420" cy="177" r="17"/><circle cx="436" cy="162" r="10"/></g></svg>',
 willowbrook: '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="willowsky" x2="0" y2="1"><stop stop-color="#e9bb80"/><stop offset="1" stop-color="#f6e6be"/></linearGradient></defs><rect width="480" height="240" fill="url(#willowsky)"/><circle cx="365" cy="52" r="28" fill="#fff0bf"/><path d="M0 115Q90 28 200 118Q360 25 480 108V240H0Z" fill="#829d79"/><path d="M0 145Q110 75 230 145T480 116V240H0Z" fill="#a0b77b"/><path d="M0 185Q170 140 480 174V240H0Z" fill="#718e54"/><path d="M220 150L282 150L335 240H170Z" fill="#d7bd8b"/><g stroke="#674932" stroke-width="2"><rect x="192" y="83" width="102" height="78" rx="2" fill="#f4dbab"/><path d="M178 87L242 38L308 87Z" fill="#a75d4f"/><rect x="262" y="44" width="12" height="25" fill="#9f7156"/><rect x="231" y="117" width="22" height="44" rx="3" fill="#866344"/><rect x="202" y="99" width="20" height="20" fill="#f6d98d"/><rect x="265" y="99" width="20" height="20" fill="#f6d98d"/></g><g fill="#614733" stroke="#d8b483" stroke-width="3"><path d="M15 173L174 173L145 234H0Z"/><path d="M306 173H456L480 234H337Z"/></g><g fill="#90c56f" stroke="#395e38" stroke-width="1.3"><path d="M18 193H155M9 212H147M331 193H462M340 212H470" fill="none" stroke="#9ecb70" stroke-width="9" stroke-dasharray="10 8" stroke-linecap="round"/></g><g fill="#edb66a"><circle cx="35" cy="210" r="4"/><circle cx="90" cy="192" r="4"/><circle cx="361" cy="212" r="4"/><circle cx="414" cy="192" r="4"/></g><g fill="#486d46"><circle cx="72" cy="106" r="26"/><circle cx="49" cy="119" r="20"/><circle cx="91" cy="121" r="23"/><circle cx="408" cy="117" r="30"/></g><path d="M72 117V159M408 126V162" stroke="#725337" stroke-width="8"/><g fill="#fae3ac"><circle cx="62" cy="101" r="3"/><circle cx="86" cy="114" r="3"/><circle cx="403" cy="105" r="3"/></g></svg>',
