@@ -4664,342 +4664,484 @@ const GAMES = [
     "planned": true,
     "file": null,
     "theme": "willowbrook",
-    "description": "Planned cozy farming and cooking simulator — restore a cottage, grow ingredients, open a village cafe and revive the Grand Harvest Festival.",
-    "summary": "Planned concept, not yet playable. Inherit a neglected cottage in Willowbrook and gradually restore your farm and community through growing, cooking, artisan production and friendships. The main story culminates in the Grand Harvest Festival and a celebratory feast; continue indefinitely afterwards without pressure.",
+    "description": "Planned cozy true isometric 3D farming and cooking simulator — grow and decorate a physical farm, furnish a cottage, run a village cafe and restore the Grand Harvest Festival.",
+    "summary": "Planned concept, not yet playable. Inherit a cottage in a miniature 3D countryside, tap or walk to crops and objects, raise animated animals, decorate buildings, cook at real stations and explore a living village. Restore the market and recover the lost cookbook for the Grand Harvest Festival, then continue in peaceful sandbox play.",
     "contents": [
       {
-        "title": "Proposed core loop",
+        "title": "Proposed 3D world",
         "items": [
-          "Farm — Plant, water and harvest in a visible garden; expand into livestock and orchards.",
-          "Kitchen — Turn homegrown ingredients into meals, baked goods and preserves.",
-          "Relaxed progression — Timed production continues offline; dry crops pause and animals are safe."
+          "True isometric 3D — Orthographic rotating camera, real models and cutaway interiors, mobile tap interaction and optional walking avatar.",
+          "Living farm — Visible crop growth, animals, weather, orchards, placeable tools and buildings.",
+          "Customization — Reusable object families, 45+ target starter placeables, material variants, walls/floors and garden design."
+        ]
+      },
+      {
+        "title": "Proposed reusable systems",
+        "items": [
+          "Data-driven catalogues — Crops, items, animals, recipes, stations, models, buildings, characters and quests.",
+          "Shared interaction — Placement, navigation, job queues, inventory and timestamp-based safe offline progress.",
+          "Cooking — Physical kitchen and artisan stations, ingredient chains and a furnished cafe with visible guests."
         ]
       },
       {
         "title": "Proposed campaign",
         "items": [
-          "Cottage to cafe — Repair the homestead, discover the lost cookbook and open a village kitchen.",
-          "Community restoration — Rebuild the market and revive local traditions through meaningful requests.",
-          "Grand Harvest Festival — Complete the story with a community feast, then continue in endless sandbox play."
+          "Inheritance — Restore the cottage, homestead and village market, meet residents and recover the lost cookbook.",
+          "Grand Harvest Festival — A complete celebratory ending followed by endless cozy play."
         ]
       },
       {
         "title": "Development plans",
         "items": [
-          "Main campaign — 12 ordered implementation phases from first playable version to final release.",
-          "Optional expansions — 22 modular additions to farming, food, decoration, villagers and quality of life."
+          "Main game — 17 ordered phases, including five reusable 3D foundations.",
+          "Optional expansions — 29 modular content and system expansions."
         ]
       }
     ],
     "ideas": [
       {
-        "id": "willowbrook-campaign",
-        "title": "Main Game — From Cottage to Grand Harvest",
-        "description": "12 ordered phases to build a complete mobile-first farming/cooking game, restore the village and finish the story while preserving endless play.",
-        "preamble": "Willowbrook: Farm & Kitchen is a cozy portrait-first standalone HTML farming and cooking simulator with a finite village-restoration story and endless postgame. Phase 1 creates the foundation; all subsequent phases extend the existing code rather than rebuild it. Keep the warm illustrated identity, reusable data-driven item/recipe/quest/job definitions, versioned local saves, and accessible touch UI. No crop death or animal loss for inactivity, forced streaks, paid energy, combat, or mandatory real-world deadlines. Timed work continues safely offline with bounded timestamp processing; dry crops pause. Implement only this phase, preserve working systems and test before delivery.",
+        "id": "willowbrook-isometric3d-campaign",
+        "title": "Main Game — Isometric 3D Cottage to Grand Harvest",
+        "description": "17 ordered phases: true 3D world and reusable foundations, then the complete farm-to-village campaign and endless postgame.",
+        "preamble": "Willowbrook: Farm & Kitchen is an original cozy TRUE isometric 3D farming, cooking and village-restoration game, mobile-first and standalone HTML. Actual 3D meshes and an orthographic camera are mandatory; never replace the world with CSS isometric transforms, flat sprites, or a menu-only idle game. Phase 1 creates the game; every subsequent phase extends existing systems. Use warm low-poly beveled models, modular asset families, stable validated data registries, semantic interaction components, authoritative world/grid state, event-driven jobs, reusable indoor/outdoor scenes, and versioned local saves. Keep the 3D scene central: tap objects to perform actions, optionally watch the player walk to them, with accessible bulk/quick actions for repeated chores. No crop death, animal loss, spoilage or missed-story penalties due to absence; dry crops pause, production uses bounded timestamps, no mandatory real-world deadlines, combat, paid energy or prestige resets. Bundle any permissively licensed engine/assets and licenses for offline HTML export. Implement only this phase, preserve working features and saves, test desktop/mobile and offline export, and update the embedded extension guide when schemas change.",
         "phases": [
           {
             "id": "campaign-01",
-            "title": "Phase 1 — Cottage, farm and mobile foundation",
+            "title": "Phase 1 — True isometric 3D farm and camera foundation",
             "items": [
-              "Create the first playable standalone HTML/CSS/JavaScript version from scratch, titled Willowbrook: Farm & Kitchen. Use warm illustrated 2D top-down or isometric tiles, a cottage, 4x4 editable starting plots and portrait-first responsive layout with permanent Farm, Kitchen, Market, Journal and Home tabs. Support tap selection, drag-free bulk actions, readable text, mute and reduced motion; no account or external runtime required.",
-              "Start with a small inherited cottage, a short letter from the previous owner, 50 coins, watering can, hoe, 6 turnip and 4 carrot seeds. Allow tilling, planting, watering, harvesting, inventory, buying seeds and selling produce. Draw crop growth stages visibly on the plots; show remaining time and actionable status without opening a modal.",
-              "Use stable data IDs and catalogues for items, crops, recipes, tools and quests; keep simulation separate from UI. Store versioned saves under a unique Willowbrook key, implement safe autosave, manual export/import and migrations. Use timestamp-based elapsed-time processing, no per-second offline loops; growth advances only while watered, dry crops pause, never die. Clamp negative elapsed time and reject corrupt imports without destroying existing progress.",
-              "Provide a short guided first harvest and first sale; test portrait at 360px, desktop, refresh, offline elapsed time and a complete first crop cycle. Do not build later systems yet."
+              "Create a standalone HTML/CSS/JS project with real WebGL 3D geometry and orthographic camera at approximately 45-degree yaw and 35-degree elevation. Build a small handcrafted farm clearing with gently rolling distant landscape, cottage exterior, 4x4 garden area, grass, dirt, trees, fence and a path. Use stylized low-poly beveled shapes, warm natural palette, soft inexpensive shadows and consistent documented world units. Do not implement farming economics yet.",
+              "Build mobile-friendly pan/pinch/zoom and 90-degree camera rotation, ray picking against world objects and ground, clear selection and camera recenter. Portrait and landscape must work; keep HUD small and world visible. Distinguish tap, drag and pinch so camera movement cannot accidentally purchase or harvest. Provide keyboard/mouse equivalents and reduced motion/quality presets.",
+              "Separate render, scene/asset registry, grid/world state, simulation clock, UI and save modules. Cache geometry/materials, instance repeated scenery where beneficial, cap pixel ratio, use culling and bounded animation updates. No expensive per-prop shadows or unique geometry per crop. Offline export embeds runtime/assets/licenses; unique save namespace, versioned migration and explicit import/export.",
+              "Acceptance: actual 3D depth/occlusion and picking at every rotation, touch at 360px and desktop, resize and context recovery, save/reload and offline launch. Document engine, coordinate system, rendering budget and extension conventions inside game."
             ]
           },
           {
             "id": "campaign-02",
-            "title": "Phase 2 — The first season and a living garden",
+            "title": "Phase 2 — Reusable models, materials and modular buildings",
             "items": [
-              "Expand crop definitions to at least 12 vegetables, herbs and berries with different seed costs, growth times, harvest yields, watering windows and multi-harvest behavior. Keep starter harvests about 1–5 minutes, mid-tier crops 15–60 minutes and optional long crops several hours; tune from playtests rather than forcing waits.",
-              "Introduce an in-game calendar with explicit day advancement or predictable played-time progression; offline time advances production but does not skip entire seasons or story events. Add four seasons, weather forecasts, rain that waters plots, seasonal suitability and indoor alternatives; unsuitable plants pause safely.",
-              "Add seed shop restocking, storage capacity upgrades, harvest quality based on positive care bonuses rather than punishment, a garden journal with crop discovery and accessible bulk water/harvest. Balance seed cost versus yield so all starter crops provide profit and a broke player can recover via free seeds.",
-              "Add chapter milestones for first harvest, 3 crops and a garden expansion. Persist all weather/calendar state; verify reload boundaries, no duplicate harvests, and no mandatory streaks."
+              "Implement AssetRegistry with stable asset IDs, model factories, normalized pivots, visual bounds, declared footprint, named material channels, sockets and optional animated parts. Share primitive meshes and components: pots, leaves, tree trunks/canopies, wood beams, roof segments, stone, doors, windows, counters, crates, chairs, tables, cooking tools and animal bodies.",
+              "Build data-driven visual families for crops by stage (seedling, leaf, flowering, mature), fruit trees, grass/flowers, fences/gates, cottage walls/roofs, barns, furniture, appliances and produce. Distinguish semantic types from colors/shape variants; a red and blue chair share seat behavior, a different capacity bench is a distinct item. Use cached thumbnails; no live renderer per shop entry.",
+              "Create reusable modular building assembly from footprint, floor, wall edges, door/window sockets and roof pieces. Cottage, barn, coop and cafe should use common building templates, not hardcoded scene scripts. Support wall/roof cutaway and material palettes; save definitions and instance state rather than mesh geometry.",
+              "Add developer gallery with model/variant previews, bounds/pivot/socket overlays and missing-model fallback. Deliver at least 20 representative models and several variants, test mass repeated placement and disposal, and document how to add a model without changing gameplay."
             ]
           },
           {
             "id": "campaign-03",
-            "title": "Phase 3 — Repair the cottage kitchen",
+            "title": "Phase 3 — Universal item, crop, recipe and world catalogues",
             "items": [
-              "Unlock kitchen via a small materials-and-produce restoration quest. Implement shared ingredient and recipe catalogues with quantities, station, preparation time, yield, value and unlock conditions; recipes may consume other crafted ingredients.",
-              "Add 15–20 recipes across salads, soups, bread, pies and simple meals. Include flour, dough, butter and stock as reusable intermediates; purchase limited basic pantry ingredients until player production unlocks. Queue jobs atomically, reserve ingredients, preview recipe availability, allow cancellation before work starts and prevent repeated claims.",
-              "Give cooking visual feedback and gentle optional timing interactions that improve quality but never spoil food. Provide recipe discovery journal, missing ingredient links and a sell/keep choice. Make raw sales viable and cooking more profitable only where extra time/material investment merits it.",
-              "Milestone: serve a first home-cooked supper to a neighbor and discover a torn page from the old festival cookbook. Test chained recipes, reload during jobs, inventory-full behavior and profit loops."
+              "Define validated registries for inventory items, placeable objects, crop species, animal species, recipes, stations, buildings, terrain finishes, NPCs, quests and unlocks. Use stable IDs and typed references. Item definitions include name, category, tags, stack limit, prices, model/icon, variants, footprint, placementKind, room/terrain permissions, support sockets, interaction slots, unlock and behavior components where applicable.",
+              "Keep a crop definition separate from its planted instance: seed item, output item, stage models, cumulative watered growth requirement, water duration, season, yields, regrowth, quality and harvest rules. Recipes declare ingredients, outputs, duration, station tags and unlocks. Validate dangling refs, missing stage assets, nonpositive quantities and accidental profitable recipe cycles.",
+              "Standardize component hooks for interact/validate/reserve/start/complete/cancel/save: plantable, waterable, harvestable, storage, station, seat, support, decor, door, feed/collect and later shop. Generic UI uses capabilities and semantic tags, never long switches on item IDs. Store placed instances as stable IDs, site/anchor/rotation/variant and mutable state; missing definitions recover safely with placeholders.",
+              "Implement shared inventory ledger with atomic reserve/consume/produce/sell, overflow collection trays, search, sources/uses, journal and generic purchase catalogue with price/locked filters and cached thumbnails. Demonstrate registering a new decorative pot, crop and simple recipe by data plus model only. Include schema examples and validator output."
             ]
           },
           {
             "id": "campaign-04",
-            "title": "Phase 4 — A proper homestead",
+            "title": "Phase 4 — World construction, cottage interiors and customization",
             "items": [
-              "Add modular farm land expansion, barn and chicken coop placement with valid footprints and clear prices. Begin with chickens and cows; daily or elapsed-time production of eggs and milk depends on available feed, with no death or illness from absence.",
-              "Create feed, hay, water trough, animal names and affection, stable daily yield caps, and optional quality bonuses. Animal products enter a collection tray so output is never lost from missed logins. Add wool goats or sheep only after the core two species work.",
-              "Introduce flour mill, butter churn and cheese press using the existing job system. Show production chain previews and inventory dependencies. Add quests to deliver eggs, milk and cheese; reward the player with a barn upgrade and new cookbook page.",
-              "Ensure crops, livestock and kitchen share one inventory and economy; test offline production, collection caps, feed shortages, and selling a building with animals or jobs in it."
+              "Build authoritative grid occupancy and plot ownership independent of meshes; support floor, wall, tabletop and outdoor placement, rotated footprints, access slots, parent sockets, fences/gates, path surfaces and terrain restrictions. Use a placement ghost, valid/invalid reasons, confirm/cancel, repeat placement, move, rotate, sell and safe undo. Only charge after successful validation.",
+              "Create enterable cottage scene with roof/wall cutaway, actual 3D furniture and kitchen space. Use a common SceneRegistry for farm exterior and interiors; portals retain player position, inventory and time. Use shared prop definitions indoors/outdoors; do not duplicate kitchen state when switching scenes.",
+              "Target at least 45 distinct starter placeables (not recolors): six planters, eight chairs/tables, eight storage/interior props, eight paths/fences/gates, five lights/wall decorations, five garden utilities and five kitchen fixtures; additional wall/floor finish sets. Give shape/material variants, purchase prices and unlocks. Functional future fixtures can be locked until their systems exist.",
+              "Test rotated asymmetric objects, nested tabletop props, moving/selling parents, occupied plot edits, route clearance, indoor/outdoor travel, refund once and save/reload. Ensure bulk placement and shop are touch-friendly and no camera action commits a transaction."
             ]
           },
           {
             "id": "campaign-05",
-            "title": "Phase 5 — Meet Willowbrook",
+            "title": "Phase 5 — Character movement, interaction and living world",
             "items": [
-              "Build a small map-based village hub with general store, blacksmith, town hall, old market and closed cafe. Use 6–8 recurring named residents with distinct personalities, preferences, portrait variants and short conversation trees. No need for walking NPC pathfinding; tap destinations.",
-              "Implement a data-driven request board and relationship milestones. Residents request seasonal produce, favorite dishes or supplies; offer flexible completion windows and replaceable optional requests, never permanent failure for absence. Story requests are authored and always available until completed.",
-              "Reveal the history of the vanished Grand Harvest Festival through conversations and cookbook pages. Unlock tool repair, local trading, decorative items and land access through meaningful relationships and contributions, not compulsory daily gifts.",
-              "Add quest log with current objective, prerequisite hints and location navigation; save dialogue flags and ensure one-time rewards cannot repeat."
+              "Create reusable stylized 3D character rigs/factories with hair/clothing/skin variants, simple idle/walk/water/plant/harvest/cook/carry/sit animations and named tool sockets. Give the player a customizable character and an optional instant quick-action mode; no mandatory joystick or walking delay for every routine chore.",
+              "Build grid navigation from authoritative occupancy, cache paths by topology revision and use bounded requests; support doors, portals and reachable interaction positions/facing. Implement shared action queue with reserve/move/interact/release/cancel and safe recovery. Presentation interpolates independently; avoid repeated pathfinding per frame.",
+              "Add ambient birds, breeze, gentle water, daylight transitions and scene soundscape with independent sliders. Keep these cosmetic, cheap and disabled/reduced on low quality. Character routines only run while scene active; gameplay state never depends on visual animation completion.",
+              "Demonstrate tap-to-move, tap-to-interact, quick actions, entering cottage, sitting and using a tool; test blocked access, cancellation, rotation, scene switch mid-action, and mobile performance. No complete crop economy until next phase."
             ]
           },
           {
             "id": "campaign-06",
-            "title": "Phase 6 — Open the village kitchen",
+            "title": "Phase 6 — First playable farm and inheritance story",
             "items": [
-              "Restore an abandoned cafe in stages: clean up, repair counter, install stove and reopen. Implement menu selection, limited seating, optional service sessions, ingredient reservations and customer orders using existing recipe definitions rather than a separate cooking inventory.",
-              "Simulate customer preferences, satisfaction, pricing and reputation; allow prepared dishes from the pantry or queued preparation. Offer a relaxed automatic service mode and optional interactive serving without punishing slower touch input.",
-              "Design sales around food cost, prep time and demand. Ensure cafe does not dwarf farming or force the player to run it continuously. Add 10 cafe-friendly recipes, breakfast/lunch/dinner menu categories and a small number of regular customers.",
-              "Chapter ends with the first successful service and a letter inviting the player to help reopen the village market. Test unfinished orders on save/reload, no negative stock and clean stop/start behavior."
+              "Begin with a short inheritance letter, neglected cottage, 50 coins, 16 editable plots, hoe, watering can, turnip and carrot seeds. Use real 3D soil/tilled/wet states and growth-stage meshes. Tap or batch-select plots to till, plant, water, inspect and harvest; avatar can animate work but quick actions use same validated transactions.",
+              "Implement timestamp growth with accumulated watered seconds: watering grants a finite window, dry intervals pause progress, mature crops wait indefinitely and no duplicate harvest. Keep first crop harvests approximately 1–5 minutes; show ready, thirsty and remaining time above selected plots and via compact overview. No need to leave page running.",
+              "Implement seed shop and produce sale at physical farm gate/market stall; balance starter profit and provide free recovery seeds if broke. Shared inventory, seed/produce definitions, quest log and tutorial guide first crop to sale. Unlock first garden expansion.",
+              "Test offline crossing of water-window and maturity boundaries, negative elapsed time, repeated harvest, inventory full, batch actions, save/reload, tablet/phone and first successful sale."
             ]
           },
           {
             "id": "campaign-07",
-            "title": "Phase 7 — Artisan farm and orchard",
+            "title": "Phase 7 — Seasons, weather and a diverse 3D garden",
             "items": [
-              "Add orchard trees with multi-day or longer real-time growth, recurring harvests, berries and herbs; preserve season planning and avoid irreversible planting mistakes. Allow moving or removing mature trees with clear consequences.",
-              "Introduce jam, pickles, honey, juices, aged cheese and baked goods through reusable timed processors. Expand the ingredient graph with 20+ meaningful recipes and display source/usage links for every item. Add batch processing, queue upgrades and clear station throughput.",
-              "Provide a farm planning view showing projected yield, ingredient needs and net margins; keep it optional, not a spreadsheet prerequisite. Add specialty product contracts and local artisan competition with forgiving deadlines.",
-              "Add a milestone for producing a full farm-to-table meal entirely from farm-grown or locally crafted ingredients. Audit recipe cycles, arbitrage, queue capacity, offline output and inventory usability."
+              "Add at least 18 data-driven crops spanning roots, leafy vegetables, herbs, grains, vines and berries with distinct 3D silhouettes and stage models. Use shared growth model families for leaves, bulbs, trellises and fruit; add seed and harvest visuals to registry. Vary growth time, yield, multi-harvest and value without hardcoding species logic.",
+              "Introduce four seasons and a player-controlled in-game calendar; offline production does not silently skip seasons/story. Rain waters plots according to an explicit simulated weather interval, dry crops pause, seasonal incompatibility pauses or prevents planting with clear warnings. Seasonal palette, lighting, tree foliage and cosmetic weather affect actual 3D scene.",
+              "Add crop journal, seed stock rotation, planting planner, soil quality as optional positive bonus and plot expansion. Tune short 1–5 minute crops, medium 15–60 minute crops and optional long crops. Ensure indoor or market fallback later for mandatory seasonal ingredients.",
+              "Test all growth/season transitions, rain while away, visual state restoration, seed inventory and profitable starter recovery."
             ]
           },
           {
             "id": "campaign-08",
-            "title": "Phase 8 — Restore the Willowbrook market",
+            "title": "Phase 8 — Cottage kitchen, real cooking stations and pantry",
             "items": [
-              "Introduce a visible village restoration board with projects for market stalls, bridge, community garden and bakery frontage. Projects require varied produce, crafted goods, coins or relationship milestones, and visibly change the map on completion.",
-              "Allow players to choose contribution order for most projects. Unlock specialist vendors, expanded seed catalogues, artisan contracts and new customers through completed restorations; avoid one enormous money gate.",
-              "Implement predictable rotating demand and seasonal market days, with price floors and understandable explanations. No multiplayer economy, auction house or cash microtransactions. Add a ledger showing earnings from crops, animals, artisan goods and cafe.",
-              "Chapter ends with the first restored market day and recovery of another heritage recipe. Test partial contributions, idempotent completion, calendar turnover and backward-compatible save migration."
+              "Repair the cottage kitchen through an authored quest. Place stove, oven, counter, sink, pantry and worktable using universal object catalogue. Tap a station to open compatible recipes and see ingredients, time, output, value and missing-source links. Display pots simmering, oven glow and completed dish models without animation gating.",
+              "Add 18–24 recipes and intermediate ingredients: flour, dough, butter, stock, vegetable soup, salad, bread, pie and stew. Jobs reserve ingredients atomically, queue by station capacity, consume on start and deliver to bounded output tray; cancel unstarted jobs safely. Provide manual and batch preparation.",
+              "Add optional gentle cooking interactions for quality bonuses, never mandatory timing. Allow dishes to be kept, gifted or sold; food never spoils because player was away. Balance margins against raw crops and station time. First shared supper reveals a page from the lost festival cookbook.",
+              "Test station movement with active job, missing ingredient, queue cancellation, offline completion, output-full recovery and recipe graph."
             ]
           },
           {
             "id": "campaign-09",
-            "title": "Phase 9 — Comfortable large-farm management",
+            "title": "Phase 9 — Farm buildings and animated livestock",
             "items": [
-              "Add watering-can upgrades, sprinklers, compost and improved storage; then hire optional helpers for configured repeatable chores. Model irrigation coverage visually and show exactly which fields are serviced.",
-              "Helpers use the same validated planting, watering, harvest and inventory actions as the player; cap work by configured tasks, supplies and storage. Provide pause, priorities, reserve thresholds and clear missed-work explanations. Do not charge unlimited offline wages or silently sell rare ingredients.",
-              "Introduce greenhouse access for out-of-season crops and efficient kitchen upgrades. Preserve the value of small manual farms; do not require maximal expansion to finish the story. Add favorites, search, sorting and one-tap navigation to ready jobs.",
-              "Test many plots, offline catch-up, budget limits, helper conflicts and phone responsiveness. Provide a farm satisfaction milestone rather than a compulsory grind."
+              "Unlock purchasable modular chicken coops, barns, paddocks, fences, gates, feeders and troughs through existing placement and building systems. Begin with chickens and cows. Create reusable animal model/rig families with idle, peck/graze, walk and rest animations, coat variants and named individuals.",
+              "AnimalRegistry declares species, housing tags, space, feed, output, production interval, model and care interactions. Feed enables production; no death, illness or permanent loss for absence. Use bounded animal schedules and output trays independent of rendered movement; visually wander within reachable pens, avoid expensive per-tick paths.",
+              "Add egg/milk collection, affection as positive optional bonus, hay/fodder crops and farm capacity. Build flour mill, churn and cheese press via existing station jobs. Show housing validation, animals and production ready from farm overview.",
+              "Test gate closure, pen resizing, invalid housing, move/sell building with animals, offline feed limits and collection once. Add homestead milestone and second cookbook page."
             ]
           },
           {
             "id": "campaign-10",
-            "title": "Phase 10 — The lost cookbook",
+            "title": "Phase 10 — Explore the 3D village and meet its residents",
             "items": [
-              "Make the festival cookbook a coherent chapter quest: recover 6–8 heritage recipes from residents, restored locations, regional ingredients and optional cooking challenges. Use persistent clue/recipe flags, explain prerequisites and avoid random-only mandatory drops.",
-              "Add distinct dishes such as Willowbrook herb loaf, orchard tart, farmhouse stew, wildflower honey cake and harvest platter. Use the existing ingredient graph and make each dish achievable through earlier systems; no separate endgame currency.",
-              "Add scenic, low-pressure foraging destinations (riverbank, meadow, woodland) as tap-based outings with safe timed gathering, discoverable ingredients and optional journal entries. No combat, stamina grind or punitive hazards.",
-              "Reveal why the festival ended and let the player choose a few celebratory decorations or menu variations. Verify cookbook recovery paths and allow missing seasonal ingredients to be sourced through greenhouse or market."
+              "Build a small explorable 3D village scene with general store, blacksmith, town hall, disused cafe, market square, river path and 6–8 named residents. Reuse scene portals, building templates, prop families and NPC rigs; only simulate active scene fully. Map shortcuts and fast travel keep phone sessions quick.",
+              "Implement data-driven dialogues, resident preferences, relationship milestones, optional walking routines and request board. Interact by tapping resident/building, with accessible quick access. Residents share reusable jobs and interaction slots; no bespoke logic per villager except authored dialogue and quest data.",
+              "Story: village lost its agricultural trade and annual Grand Harvest Festival; recover history through conversations, letters and community requests. Unlock decor, tools and land through achievable contributions. No daily gift streaks or real-time exclusive conversations.",
+              "Test scene travel, quest prerequisites, persistent dialogue, one-time rewards, NPC accessibility and visibility at all camera angles."
             ]
           },
           {
             "id": "campaign-11",
-            "title": "Phase 11 — The Grand Harvest Festival",
+            "title": "Phase 11 — Restore and operate a physical village cafe",
             "items": [
-              "Create the campaign finale as a staged community celebration unlocked by a reasonable subset of village projects, cafe reputation, cookbook recovery and farm milestones. Show a readiness checklist with direct navigation and multiple ways to satisfy broad contribution goals.",
-              "Prepare a shared feast with several heritage dishes, decorate the market square and invite residents. Let the player choose their menu and celebration style. Allow a flexible festival date chosen by the player; no countdown that ruins the event.",
-              "Present a warm ending sequence with restored village visuals, resident dialogue, a family letter, a commemorative recipe and an estate deed. Recognize the player's choices and farm specialization without ranking them against other players.",
-              "Persist campaign completion exactly once, award unique cosmetic keepsakes without duplicate claims, and return to ordinary play. Test complete start-to-finish progression, festival replay as a non-rewarded memory and save/reload during preparations."
+              "Restore abandoned cafe in stages, using actual 3D buildable interior, counters, tables, chairs, kitchen stations and wall/floor customization. Use semantic furniture requirements, seating and service slots rather than fixed layout. Customers walk in, sit, order, eat and leave; cap active customers and recover blocked routes.",
+              "Use the shared pantry and RecipeRegistry, not a second inventory. Implement selectable menus, price, demand, table reservations, ingredient reservation, preparation queue and service job. Offer automatic service and optional active serving, no pressure or lost progress for closing app. Pause unattended customer simulation or settle only explicitly valid orders.",
+              "Add 12 cafe dishes, preferences, reputation and financial ledger; model service capacity, ingredient cost and customer comfort with capped decor effects. Keep farming a viable alternative. Unlock market restoration after successful first services.",
+              "Test table relocation, multiple queues, stock shortages, closure with guests, scene switching and save/reload mid-order without duplicate payment."
             ]
           },
           {
             "id": "campaign-12",
-            "title": "Phase 12 — Life after the festival and full release",
+            "title": "Phase 12 — Orchards, artisan workshops and linked production",
             "items": [
-              "Unlock endless peaceful sandbox play after the finale: seasonal repeatable festivals, rotating community contracts, farm redesign, collection journal and optional mastery goals for crops, cooking, animals and artisan goods. No required prestige reset or escalating mandatory grind.",
-              "Add optional personal goals and gentle progress summaries; keep story achievements permanent and make missed days harmless. Provide a new-game slot or explicit reset with confirmation while preserving export/import of existing saves.",
-              "Perform a full balance audit of crop yields, station durations, cafe margins, market prices, village project costs and campaign pacing. Aim for satisfying 2–5 minute check-ins with meaningful longer sessions; publish a concise in-game help guide.",
-              "Test fresh start, old save migration, offline time boundaries, multi-tab duplicate claim protection, touch layouts, accessibility and standalone HTML export. Fix blockers before adding optional expansions; avoid inventing new systems during the release pass."
+              "Add fruit-tree and vine definitions with seasonal 3D blossoms, fruit stages and recurring harvests, orchard placement and trellises. Keep growth persistent and movement/removal consequences clear. Add berry/herb patches and dedicated orchard area.",
+              "Place modular mill, jam kettle, pickling bench, honey extractor, cheese aging rack and drying shed; share station queue, inventory and model parts. Add 20+ recipes linking farm inputs to artisan goods and cafe dishes with meaningful time/capacity differences.",
+              "Show physical workshop activity, per-station output, bottlenecks and ingredient graph; provide batch jobs and stock reservations. Add farm-to-table meal quest and positive specialty contracts. No compulsory industrialization of cozy farm.",
+              "Audit recipe cycles, raw versus processed income, recurring fruit, inventory overflow, station movement and offline caps."
+            ]
+          },
+          {
+            "id": "campaign-13",
+            "title": "Phase 13 — Restore the market and village surroundings",
+            "items": [
+              "Implement restoration projects as data-driven staged scene changes: market stalls, bridge, community garden, bakery facade and public square. Use modular building/prop states and visual before/after transitions, not independent world copies. Accept mixed coins, produce, recipes and relationship milestones with partial progress.",
+              "Unlock specialist seed/artisan/decor vendors, predictable market demand and optional contracts. Shop objects visible in 3D, but use shared purchase ledger and catalogue. Add economic summaries, price floors and recovery sources. Let player choose project order where feasible.",
+              "Add public decor placement in designated community zones with clear ownership; decorations reuse inventory/placement definitions. Celebrate first revived market and heritage recipe.",
+              "Test staged project reload, route topology changes, exact-once unlocks, vendor stock and multiple contribution paths."
+            ]
+          },
+          {
+            "id": "campaign-14",
+            "title": "Phase 14 — Comfortable farm expansion and automation",
+            "items": [
+              "Expand owned farm plots in adjoining parcels with previewed boundaries and physical gates/paths; add tool upgrades, sprinklers, rain barrels, compost, greenhouse and storage. Use item components and coverage overlays, not hardcoded coordinate checks. Greenhouse is a reusable scene/building and offers seasonal fallback.",
+              "Add configurable helpers with shared job queue and 3D character animation while active. Tasks include water, harvest, feed, collect and restock with stock reserves, capacity, priorities, pause and manual override. Offline aggregation must respect finite seeds/water/feed, output capacity and wages; no invisible teleport sale or duplicate manual claim.",
+              "Add ready-to-collect summary, quick navigation, batch jobs, favorites and farm planning view. Keep small farms and hand-operated play viable, no requirement to maximize acreage. Preserve cozy visuals, not a mandatory factory.",
+              "Stress-test hundreds of plots, overlapping irrigation/helpers, paused routes, offline progress, rendering budgets and save size."
+            ]
+          },
+          {
+            "id": "campaign-15",
+            "title": "Phase 15 — Countryside discovery and the lost cookbook",
+            "items": [
+              "Create three compact explorable 3D regions (riverbank, meadow, woodland) using reusable scene and terrain templates, foliage/rock models and portals. Add safe foraging nodes with timed regeneration and seasonal ingredients. No combat, stamina grind or irreversible depletion.",
+              "Recover 6–8 heritage recipes via authored resident quests, restoration, farm/cafe milestones and foraging discoveries. Recipe journal shows hints and prerequisites. Guaranteed routes or market substitutes for all mandatory ingredients; optional rare variants only.",
+              "Add regional dishes such as herb loaf, orchard tart, farmhouse stew, honey cake and harvest platter, using existing recipe graph and cooking stations. Reveal festival history through environmental details and conversations.",
+              "Test region transitions, resource node claims, scene persistence, quest branches and completion in every season."
+            ]
+          },
+          {
+            "id": "campaign-16",
+            "title": "Phase 16 — Grand Harvest Festival — complete story finale",
+            "items": [
+              "Unlock a flexible readiness checklist based on farm, cookbook, cafe and village restoration milestones. Use actual restored village square for a festive 3D scene with modular stalls, banners, lights, tables and animated residents. Let player choose decor and feast menu using existing catalogue and recipes.",
+              "Prepare dishes from physical farm and kitchen, reserve contribution inventory, invite residents and choose celebration date at own pace. No mandatory countdown or perfect score. Use staged event state, scripted dialogue and optional camera shots that can be skipped.",
+              "Conclude with family letter, estate deed, commemorative recipe and community celebration; show restored farm/village and recognize chosen specialization. Completion and rewards exactly once, continue normal play afterward and allow nonrewarded memory replay.",
+              "Test complete campaign from new save, alternate menu paths, save/reload during preparation and event, no lost objects or inventory, accessible celebration on mobile."
+            ]
+          },
+          {
+            "id": "campaign-17",
+            "title": "Phase 17 — Endless cozy life and full release audit",
+            "items": [
+              "Unlock repeatable seasonal festivals, optional farm/cafe mastery, decoration sets, collection journal, village requests and personal goals without reset or endless mandatory escalation. Let player enjoy small daily sessions or long building sessions; preserve all regions and achievements.",
+              "Polish camera controls, roof/wall visibility, inventory, shop, build tools, accessibility, large touch mode, reduced motion, sound and graphics options. Add photo mode with hide-HUD and camera controls using actual 3D world; document save slots/import/export and safe reset.",
+              "Audit costs, crop windows, yields, animal feed, recipe margins, cafe capacity, helpers and campaign pacing; ensure 2–5 minute check-ins are worthwhile and no required forced logins. Benchmark large farm and village on lower quality with shared meshes, instancing, culling and active-scene budgets.",
+              "Test fresh start through finale, migrations, offline elapsed boundaries, multi-tab duplicate claim protection, portal transitions, save/reload of all scene types, touch and standalone export. Fix blockers before optional expansions; report actual implemented catalogue counts and performance."
             ]
           }
         ]
       },
       {
-        "id": "willowbrook-expansions",
-        "title": "Optional Cozy Content & Expansion Updates",
-        "description": "22 independent content packs to deepen existing systems after their prerequisites exist; none are required to finish the campaign.",
-        "preamble": "Willowbrook: Farm & Kitchen is a cozy portrait-first standalone HTML farming and cooking simulator with a finite village-restoration story and endless postgame. Phase 1 creates the foundation; all subsequent phases extend the existing code rather than rebuild it. Keep the warm illustrated identity, reusable data-driven item/recipe/quest/job definitions, versioned local saves, and accessible touch UI. No crop death or animal loss for inactivity, forced streaks, paid energy, combat, or mandatory real-world deadlines. Timed work continues safely offline with bounded timestamp processing; dry crops pause. Implement only this phase, preserve working systems and test before delivery. These are optional expansion modules. Implement after the relevant main campaign foundations exist; do not add required story gates.",
+        "id": "willowbrook-isometric3d-expansions",
+        "title": "Optional 3D Cozy Content & Expansions",
+        "description": "29 independent packs for deeper crops, food, decor, animals, buildings and world content.",
+        "preamble": "Willowbrook: Farm & Kitchen is an original cozy TRUE isometric 3D farming, cooking and village-restoration game, mobile-first and standalone HTML. Actual 3D meshes and an orthographic camera are mandatory; never replace the world with CSS isometric transforms, flat sprites, or a menu-only idle game. Phase 1 creates the game; every subsequent phase extends existing systems. Use warm low-poly beveled models, modular asset families, stable validated data registries, semantic interaction components, authoritative world/grid state, event-driven jobs, reusable indoor/outdoor scenes, and versioned local saves. Keep the 3D scene central: tap objects to perform actions, optionally watch the player walk to them, with accessible bulk/quick actions for repeated chores. No crop death, animal loss, spoilage or missed-story penalties due to absence; dry crops pause, production uses bounded timestamps, no mandatory real-world deadlines, combat, paid energy or prestige resets. Bundle any permissively licensed engine/assets and licenses for offline HTML export. Implement only this phase, preserve working features and saves, test desktop/mobile and offline export, and update the embedded extension guide when schemas change. This is an optional expansion: implement only after relevant foundations exist; never add mandatory story gates.",
         "phases": [
           {
             "id": "expansion-01",
-            "title": "Phase 1 — Flower gardens and bouquets",
+            "title": "Phase 1 — Botanical garden and flower arrangements",
             "items": [
-              "Add 12 seasonal flowers with distinct growth stages, flowerbeds, bouquet recipes and florist requests. Flowers use the crop catalogue; bouquets use the kitchen/craft job framework. Include color filters and decorative placement, positive pollination bonuses and safe off-season behavior. Test harvest, bouquet costs and persistence.",
-              "Implement this as an optional module using the existing catalogues, inventory, calendar and save migration patterns; expose unlock prerequisites, costs, timers and meaningful rewards in the portrait UI. Preserve all campaign gates and existing progress. Verify the complete new loop, offline catch-up where applicable, touch usability and save/reload before finishing."
+              "Add 18 flowers with distinct stage meshes, colors, flowerbeds, pots and bouquets; use CropRegistry and reusable plant model factories. Add pollination bonuses and florist requests, safe seasonal pause and bouquet processing.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
             ]
           },
           {
             "id": "expansion-02",
-            "title": "Phase 2 — Beekeeping and wildflower honey",
+            "title": "Phase 2 — Beekeeping and honey workshop",
             "items": [
-              "Add placeable hives with nearby flower coverage, honey varieties and wax. Use capped timed production, show coverage and expected yield, and connect honey/wax to existing recipes and candles. Never lose colonies through inactivity. Test moving hives, overlapping flower coverage and offline collection.",
-              "Implement this as an optional module using the existing catalogues, inventory, calendar and save migration patterns; expose unlock prerequisites, costs, timers and meaningful rewards in the portrait UI. Preserve all campaign gates and existing progress. Verify the complete new loop, offline catch-up where applicable, touch usability and save/reload before finishing."
+              "Add physical hive models, flower coverage, honey varieties, wax and candle recipes. Use station production and capped coverage; no colony loss for absence. Display bees cosmetically with bounded particles.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
             ]
           },
           {
             "id": "expansion-03",
-            "title": "Phase 3 — Fishing and river cookery",
+            "title": "Phase 3 — Fishing and river cooking",
             "items": [
-              "Unlock a calm riverbank and pond with a forgiving optional tap timing minigame or automatic catch mode. Add 12 fish with seasonal habitats, catch records and soups/grilled recipes; no destructive misses or energy paywalls. Keep fish market values balanced against crops and test catch/claim idempotence.",
-              "Implement this as an optional module using the existing catalogues, inventory, calendar and save migration patterns; expose unlock prerequisites, costs, timers and meaningful rewards in the portrait UI. Preserve all campaign gates and existing progress. Verify the complete new loop, offline catch-up where applicable, touch usability and save/reload before finishing."
+              "Add explorable 3D fishing spots, 12 fish definitions and display models, optional forgiving tap timing or automatic catch mode, fish journal and soup/grill recipes. No energy paywall; claim catch atomically.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
             ]
           },
           {
             "id": "expansion-04",
-            "title": "Phase 4 — Greenhouse and rare seed breeding",
+            "title": "Phase 4 — Greenhouse cultivars and seed breeding",
             "items": [
-              "Extend existing greenhouse to support rare cultivars, seed saving and optional crossbreeding with clear parent traits and predictable odds. Add collectible colors/flavors and recipes without making random variants mandatory. Track generations and prevent breeding/sale duplication.",
-              "Implement this as an optional module using the existing catalogues, inventory, calendar and save migration patterns; expose unlock prerequisites, costs, timers and meaningful rewards in the portrait UI. Preserve all campaign gates and existing progress. Verify the complete new loop, offline catch-up where applicable, touch usability and save/reload before finishing."
+              "Add rare color/flavor cultivars, seed saving and crossbreeding using crop variant IDs, parent records and explicit odds. Use physical greenhouse benches and shared stage meshes; no required random drops.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
             ]
           },
           {
             "id": "expansion-05",
-            "title": "Phase 5 — Orchard and vineyard specialties",
+            "title": "Phase 5 — Expanded orchards and vineyards",
             "items": [
-              "Expand orchard with apples, pears, peaches, grapes and citrus appropriate to the seasons; add juice, cider-style nonalcoholic drinks, syrup and dried fruit using processors. Add trellises and pruning as optional yield bonuses. Test multi-harvest trees, relocation and long production timers.",
-              "Implement this as an optional module using the existing catalogues, inventory, calendar and save migration patterns; expose unlock prerequisites, costs, timers and meaningful rewards in the portrait UI. Preserve all campaign gates and existing progress. Verify the complete new loop, offline catch-up where applicable, touch usability and save/reload before finishing."
+              "Add apples, pears, peaches, grapes and citrus families with blossoms and fruit models, trellises, optional pruning and juice/dried fruit recipes. Keep season and recurring harvest rules shared.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
             ]
           },
           {
             "id": "expansion-06",
-            "title": "Phase 6 — Bakery and pastry collection",
+            "title": "Phase 6 — Bakery and pastry shop",
             "items": [
-              "Add oven upgrades and 20 pastries with flour, dough, fillings, eggs, dairy and fruit; use existing recipe graph and queue. Include optional visual decorating, display cases and themed cafe menus. Balance batch sizes and margin per station minute; test multi-stage prep and cancellations.",
-              "Implement this as an optional module using the existing catalogues, inventory, calendar and save migration patterns; expose unlock prerequisites, costs, timers and meaningful rewards in the portrait UI. Preserve all campaign gates and existing progress. Verify the complete new loop, offline catch-up where applicable, touch usability and save/reload before finishing."
+              "Add ovens, pastry counter and 20 pastry recipes with visible dish models and reusable dough/filling stages; optional icing decoration and cafe display case. Balance station time and food costs.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
             ]
           },
           {
             "id": "expansion-07",
             "title": "Phase 7 — Tea room and coffee corner",
             "items": [
-              "Extend cafe with tea plants or sourced leaves, coffee beans, herbal blends, hot chocolate and drink recipes. Introduce drink preferences and afternoon service without a second unrelated customer system. Add cozy decor and validate ingredient sourcing and demand.",
-              "Implement this as an optional module using the existing catalogues, inventory, calendar and save migration patterns; expose unlock prerequisites, costs, timers and meaningful rewards in the portrait UI. Preserve all campaign gates and existing progress. Verify the complete new loop, offline catch-up where applicable, touch usability and save/reload before finishing."
+              "Add tea herbs, sourced coffee, drink stations, cups and tea-room decor with existing cafe customer/menu flow. Include afternoon preference patterns and reusable steam animations.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
             ]
           },
           {
             "id": "expansion-08",
-            "title": "Phase 8 — Cheese cellar and aging",
+            "title": "Phase 8 — Cheese cellar and aging racks",
             "items": [
-              "Add a cellar station, soft and aged cheeses, aging racks and optional flavor additions. Use timestamp jobs with clear maturation windows and no spoilage penalty for being away. Compare prices to milk and basic cheese; test rack occupancy and duplicate collection.",
-              "Implement this as an optional module using the existing catalogues, inventory, calendar and save migration patterns; expose unlock prerequisites, costs, timers and meaningful rewards in the portrait UI. Preserve all campaign gates and existing progress. Verify the complete new loop, offline catch-up where applicable, touch usability and save/reload before finishing."
+              "Add enterable cellar using scene/building templates, aging racks, soft/hard/flavored cheeses and clear job timers. Ready goods never spoil from absence; validate rack capacity and duplicate claims.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
             ]
           },
           {
             "id": "expansion-09",
-            "title": "Phase 9 — Farmhouse and interior decorating",
+            "title": "Phase 9 — Farmhouse furniture collection",
             "items": [
-              "Add room layouts, furniture catalogue, colors, rugs, shelves and decorative kitchen items using grid snapping and preview. Keep decor mostly cosmetic, with optional comfort bonuses capped. Save placement separately from inventory, support undo/move and ensure furniture cannot block essential UI.",
-              "Implement this as an optional module using the existing catalogues, inventory, calendar and save migration patterns; expose unlock prerequisites, costs, timers and meaningful rewards in the portrait UI. Preserve all campaign gates and existing progress. Verify the complete new loop, offline catch-up where applicable, touch usability and save/reload before finishing."
+              "Add 30 distinct interior props including beds, sofas, rugs, wardrobes, lamps, shelves, tables and wall art with color/material variants; use floor/wall/support placement and shared seat/storage/decor components.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
             ]
           },
           {
             "id": "expansion-10",
-            "title": "Phase 10 — Landscape and farm customization",
+            "title": "Phase 10 — Garden landscaping collection",
             "items": [
-              "Add paths, fences, ponds, hedges, trees and themed plot borders with a touch-friendly placement mode, clear footprint previews and batch placement. Preserve productive plots and station jobs; distinguish decorative objects from functional structures. Test mobile camera, collision and save reload.",
-              "Implement this as an optional module using the existing catalogues, inventory, calendar and save migration patterns; expose unlock prerequisites, costs, timers and meaningful rewards in the portrait UI. Preserve all campaign gates and existing progress. Verify the complete new loop, offline catch-up where applicable, touch usability and save/reload before finishing."
+              "Add 30 outdoor props: paths, fences, trellises, ponds, hedges, benches, fountains, planters, garden lamps and pergolas. Use modular geometry, footprints and optional cosmetic water; test batch placement.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
             ]
           },
           {
             "id": "expansion-11",
-            "title": "Phase 11 — Farm companions and animal care",
+            "title": "Phase 11 — Farm companions and new animal breeds",
             "items": [
-              "Add cats, dogs and optional new livestock breeds with collectible appearance traits, names and affection. Companions offer cosmetic interactions or small capped helpful bonuses. No death, abandonment or paid care. Reuse animal data and persist unique IDs.",
-              "Implement this as an optional module using the existing catalogues, inventory, calendar and save migration patterns; expose unlock prerequisites, costs, timers and meaningful rewards in the portrait UI. Preserve all campaign gates and existing progress. Verify the complete new loop, offline catch-up where applicable, touch usability and save/reload before finishing."
+              "Add cats, dogs, sheep and goat variants with reusable animal rigs, safe housing and optional affection interactions. Include pet beds and toys; no mandatory care timers or loss.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
             ]
           },
           {
             "id": "expansion-12",
-            "title": "Phase 12 — Villager friendships and personal stories",
+            "title": "Phase 12 — Villager stories and social events",
             "items": [
-              "Expand 6–8 resident story arcs with gifts, preferences, letters, small quests and optional friendship events. Use existing dialogue and relationship flags; no romance required. Add meaningful recipe/decor rewards and avoid daily interaction pressure. Verify branching quests and one-time rewards.",
-              "Implement this as an optional module using the existing catalogues, inventory, calendar and save migration patterns; expose unlock prerequisites, costs, timers and meaningful rewards in the portrait UI. Preserve all campaign gates and existing progress. Verify the complete new loop, offline catch-up where applicable, touch usability and save/reload before finishing."
+              "Expand resident dialogue, letters, gifts and optional friendship scenes in existing 3D locations. Use data-defined preferences and quest flags; no daily streak requirement.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
             ]
           },
           {
             "id": "expansion-13",
-            "title": "Phase 13 — Traveling merchants and regional produce",
+            "title": "Phase 13 — Traveling merchants and regional goods",
             "items": [
-              "Add a predictable visiting merchant schedule, regional ingredients and limited rotating stock. Provide alternative sources for important ingredients, transparent prices and repeatable trade contracts. Avoid real-time-only exclusive windows; test restock and buy/sell arbitrage.",
-              "Implement this as an optional module using the existing catalogues, inventory, calendar and save migration patterns; expose unlock prerequisites, costs, timers and meaningful rewards in the portrait UI. Preserve all campaign gates and existing progress. Verify the complete new loop, offline catch-up where applicable, touch usability and save/reload before finishing."
+              "Add visiting carts/stalls with reusable vendor models, predictable stock, specialty ingredients and optional trade requests. Offer alternative sources and no exclusive real-world time windows.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
             ]
           },
           {
             "id": "expansion-14",
             "title": "Phase 14 — Seasonal celebrations",
             "items": [
-              "Add small spring flower fair, summer picnic, autumn market and winter lantern evening, distinct from the main finale. Let players replay annually at their own pace, with seasonal recipes and decorations. Use shared event framework and prevent event rewards duplicating on reload.",
-              "Implement this as an optional module using the existing catalogues, inventory, calendar and save migration patterns; expose unlock prerequisites, costs, timers and meaningful rewards in the portrait UI. Preserve all campaign gates and existing progress. Verify the complete new loop, offline catch-up where applicable, touch usability and save/reload before finishing."
+              "Add spring flower fair, summer picnic, autumn market and winter lantern night with reusable decorations, NPC gathering and optional recipes. Replay at player pace, cosmetic rewards once per milestone.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
             ]
           },
           {
             "id": "expansion-15",
-            "title": "Phase 15 — Farm stand and subscription baskets",
+            "title": "Phase 15 — Farm stand and community baskets",
             "items": [
-              "Create configurable produce baskets and a self-service stall with demand, price bands and stock reserves. Fulfil optional weekly community boxes using the existing inventory and contract system; no penalty for pausing. Show profit and ingredient reservations, test partial orders and auto-restock.",
-              "Implement this as an optional module using the existing catalogues, inventory, calendar and save migration patterns; expose unlock prerequisites, costs, timers and meaningful rewards in the portrait UI. Preserve all campaign gates and existing progress. Verify the complete new loop, offline catch-up where applicable, touch usability and save/reload before finishing."
+              "Add placeable self-service stand, baskets and subscription orders with demand, reservations and optional auto-restock. Use same inventory/contract ledger and visible produce displays.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
             ]
           },
           {
             "id": "expansion-16",
-            "title": "Phase 16 — Culinary mastery and recipe experimentation",
+            "title": "Phase 16 — Recipe experimentation and culinary mastery",
             "items": [
-              "Add optional ingredient substitutions with explicit compatibility tags, flavor families and recipe quality grades. Discover recipe variants by experimentation without consuming scarce items unexpectedly; provide preview and journal. Prevent arbitrary combinatorial explosion and keep base recipes valid.",
-              "Implement this as an optional module using the existing catalogues, inventory, calendar and save migration patterns; expose unlock prerequisites, costs, timers and meaningful rewards in the portrait UI. Preserve all campaign gates and existing progress. Verify the complete new loop, offline catch-up where applicable, touch usability and save/reload before finishing."
+              "Add compatibility-tag substitutions, flavor families, variants and visual dish customization. Preview costs and avoid surprise consumption; cap combinatorial recipes, keep base recipes valid.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
             ]
           },
           {
             "id": "expansion-17",
-            "title": "Phase 17 — Composting and sustainable farming",
+            "title": "Phase 17 — Sustainable farming and compost",
             "items": [
-              "Add compost bins, crop rotation bonuses, rain barrels and soil quality as positive yield modifiers rather than mandatory chores. Connect kitchen scraps and farm waste to fertilizer through the existing item graph. Show effects clearly and test offline irrigation and compost limits.",
-              "Implement this as an optional module using the existing catalogues, inventory, calendar and save migration patterns; expose unlock prerequisites, costs, timers and meaningful rewards in the portrait UI. Preserve all campaign gates and existing progress. Verify the complete new loop, offline catch-up where applicable, touch usability and save/reload before finishing."
+              "Add compost bin, rain barrel variants, crop rotation bonuses and organic soil treatments. Use positive effects only, visual coverage and physical station models; no mandatory decay.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
             ]
           },
           {
             "id": "expansion-18",
-            "title": "Phase 18 — Mountain lodge and countryside outings",
+            "title": "Phase 18 — Mountain lodge and countryside trips",
             "items": [
-              "Add two scenic unlocked destinations with collectible mushrooms, herbs, berries and local culinary traditions. Use existing outing and request framework; add optional picnic recipes and lodge restoration cosmetics. No combat or time pressure. Ensure required campaign ingredients remain obtainable elsewhere.",
-              "Implement this as an optional module using the existing catalogues, inventory, calendar and save migration patterns; expose unlock prerequisites, costs, timers and meaningful rewards in the portrait UI. Preserve all campaign gates and existing progress. Verify the complete new loop, offline catch-up where applicable, touch usability and save/reload before finishing."
+              "Add two compact 3D locations with modular cabins, foraging and regional food. Use portals and reusable quest/node definitions, no combat or punitive exploration.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
             ]
           },
           {
             "id": "expansion-19",
-            "title": "Phase 19 — Collection museum and farm almanac",
+            "title": "Phase 19 — Museum, recipe book and collection almanac",
             "items": [
-              "Create a searchable discovery book for crops, recipes, fish, animals, decorations and regional ingredients. Track first discovery and quality records, offer milestone cosmetics, and show hints without spoiling everything. No mandatory 100% completion; migrate discovered IDs safely.",
-              "Implement this as an optional module using the existing catalogues, inventory, calendar and save migration patterns; expose unlock prerequisites, costs, timers and meaningful rewards in the portrait UI. Preserve all campaign gates and existing progress. Verify the complete new loop, offline catch-up where applicable, touch usability and save/reload before finishing."
+              "Create a visitable village exhibit building with display shelves and trophies, searchable crop/recipe/fish/animal/decor records and optional milestone rewards. Track unique discoveries by stable ID.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
             ]
           },
           {
             "id": "expansion-20",
             "title": "Phase 20 — Guesthouse and farm stays",
             "items": [
-              "Restore a small guest cottage for relaxed farm tourism. Offer bookable stays, breakfast baskets and themed experiences using cafe, decor and contract systems. Guests do not require constant attention; cap income to maintain value of core farming. Test reservation conflicts and reloads.",
-              "Implement this as an optional module using the existing catalogues, inventory, calendar and save migration patterns; expose unlock prerequisites, costs, timers and meaningful rewards in the portrait UI. Preserve all campaign gates and existing progress. Verify the complete new loop, offline catch-up where applicable, touch usability and save/reload before finishing."
+              "Add purchasable guest cottage layouts, furnishings, breakfast baskets and optional visitor stays. Reuse cafe service, building and contract systems; cap income and avoid constant attention.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
             ]
           },
           {
             "id": "expansion-21",
-            "title": "Phase 21 — Advanced automation and accessibility",
+            "title": "Phase 21 — Advanced farm helpers and accessibility",
             "items": [
-              "Extend helper task templates, stock reserve alerts, batch cooking and ready-to-collect overview. Add large-touch mode, optional color-independent status icons and customizable notification preferences inside the game only. Keep manual actions enjoyable; test empty inventory, overlapping helpers and no lost rewards.",
-              "Implement this as an optional module using the existing catalogues, inventory, calendar and save migration patterns; expose unlock prerequisites, costs, timers and meaningful rewards in the portrait UI. Preserve all campaign gates and existing progress. Verify the complete new loop, offline catch-up where applicable, touch usability and save/reload before finishing."
+              "Add task presets, seed/fodder reserves, batch cooking, ready summary, large touch controls and noncolor status icons. Use shared action queue and prevent competing claims.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
             ]
           },
           {
             "id": "expansion-22",
-            "title": "Phase 22 — Endless farm challenges and keepsakes",
+            "title": "Phase 22 — Endless specialty challenges and keepsakes",
             "items": [
-              "Add optional non-timed specialty goals such as complete an all-herb menu, grow every berry cultivar or supply a village picnic. Reward cosmetic trophies and journal pages, not compulsory power. Support repeatable contracts and milestone state without resetting the farm. Test long-running saves and economy balance.",
-              "Implement this as an optional module using the existing catalogues, inventory, calendar and save migration patterns; expose unlock prerequisites, costs, timers and meaningful rewards in the portrait UI. Preserve all campaign gates and existing progress. Verify the complete new loop, offline catch-up where applicable, touch usability and save/reload before finishing."
+              "Add optional non-timed goals for crop collections, menus, farm layouts and community picnics. Award placeable trophies and journal entries, no compulsory power or reset.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
+            ]
+          },
+          {
+            "id": "expansion-23",
+            "title": "Phase 23 — Modular architecture and cottage extensions",
+            "items": [
+              "Add interchangeable roof styles, porches, doors, windows, wall finishes and additional rooms using existing building templates and portal/occupancy validation. Preserve attached props and jobs during upgrades.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
+            ]
+          },
+          {
+            "id": "expansion-24",
+            "title": "Phase 24 — Outdoor dining and cafe furniture",
+            "items": [
+              "Add 20 café and patio objects: parasols, booths, chairs, counters, signs and serving trolleys. Reuse seating/service slots and outdoor placement; test guest routes and weather effects without penalties.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
+            ]
+          },
+          {
+            "id": "expansion-25",
+            "title": "Phase 25 — Expanded 3D produce and kitchen utensil library",
+            "items": [
+              "Add distinct produce meshes, baskets, plates, bowls, pans, jars and countertop decorations via shared model families and named sockets. Use cosmetic props independently of inventory counts; no per-recipe scene scripts.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
+            ]
+          },
+          {
+            "id": "expansion-26",
+            "title": "Phase 26 — Farm terrain and scenic customization",
+            "items": [
+              "Add gentle terrain presets for flat gardens, terraces, riverside parcels and orchards with shared tile heights, path validation and cheap foliage. Avoid full terrain sculpting until accessible placement and navigation are proven.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
+            ]
+          },
+          {
+            "id": "expansion-27",
+            "title": "Phase 27 — Character outfits and seasonal wardrobes",
+            "items": [
+              "Add clothing, hair, hats, aprons, boots and seasonal variants using reusable rig materials and sockets. Cosmetic purchase catalogue; preserve character IDs and animations across outfits.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
+            ]
+          },
+          {
+            "id": "expansion-28",
+            "title": "Phase 28 — Developer content-pack toolkit",
+            "items": [
+              "Add embedded catalogue browser, schema/registration templates, asset previews, validator and example data-only pack. Demonstrate adding a crop, animal variant, furniture item, station recipe and building without core changes. Never execute imported arbitrary scripts.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
+            ]
+          },
+          {
+            "id": "expansion-29",
+            "title": "Phase 29 — Photo mode and cozy ambient expansion",
+            "items": [
+              "Extend existing photo mode with camera bookmarks, time-of-day previews, seasonal scene styling, birds and rain ambience. Keep cosmetic preview separate from actual calendar/growth; respect reduced motion and mobile quality.",
+              "Use the existing true 3D asset/model families, semantic registries, world placement, scene portals, item ledger, timers and job components as applicable. Add original stable IDs, model/variant references, prices, unlocks, physical footprints and interaction slots; do not duplicate core systems. Specify content counts, balance and clear player-facing feedback.",
+              "Test representative purchases/interactions, camera rotation, touch, relevant offline time, save/reload, placement/route access and standalone export. Preserve the complete main campaign, avoid mandatory new gates and report actual new content."
             ]
           }
         ]
