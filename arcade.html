@@ -3380,6 +3380,103 @@ const GAMES = [
             ]
           }
         ]
+      },
+      {
+        "id": "starfall-fleet-visual-v1",
+        "title": "Major Plan 3 — Fleet Visual Refinement & Faction Identity",
+        "description": "Eight ordered FLEET-VISUAL1A–1H passes: reusable cached artwork toolkit and cropping repair, five independently designed faction fleets, unique named elites and bosses, then Ship Index and performance validation. Recommended visual-first sequence; no gameplay rebalance.",
+        "preamble": "Build upon the latest existing Starfall Frontier rather than recreating it. This is an artwork-only overhaul: intentionally replace simplistic shared NPC hull designs while preserving top-down momentum flight, gameplay, AI, weapon behavior and attack timings, ship stats, collisions, progression, factions, encounters, campaign flags, saves, controls and offline HTML support. Preserve current player chassis artwork unless a specific compatibility fix is needed. Keep the existing Canvas 2D renderer and cached sprite architecture. The target is detailed top-down hard-surface sci-fi game artwork, not flat minimalist vector icons: strong silhouettes, layered bevelled armour, deep recessed machinery, restrained material highlights and small purposeful emissive details. Organic vessels use equivalent biological depth. Ships face right at rotation zero. Each faction must be recognizable without colour; every class and named elite must have independently authored geometry, not recoloured or rescaled shared shapes. Reuse low-level drawing helpers but not finished hull designs. Use supplied Simulant concept images if attached; otherwise follow the detailed written direction in this plan. Generate complex static art once and cache it, not each frame. Implement only the selected phase; do not automatically implement later phases or change gameplay. Test affected systems and update the development log.",
+        "phases": [
+          {
+            "id": "fleet-visual-1a",
+            "title": "FLEET-VISUAL1A — Artwork toolkit, sprite baking & cropping repair",
+            "items": [
+              "Inspect CLASS_HULLS, greebleShip(), drawShipBaseScaled(), shipKey(), getShip(), live ship draw calls and Ship Index generation in the latest game. Establish the actual sprite/cache contract and identify shared class hulls, elite reuse and oversized transforms. Do not rewrite the game renderer or change gameplay.",
+              "Introduce an artwork registry indexed by faction, class and named ship ID, with normalized local geometry, explicit forward direction, origin, visual dimensions, optional hardpoint/engine metadata, bake resolution and deterministic detail seed. Permit existing artwork to remain as a temporary fallback during subsequent fleet passes; do not silently leave final designs using it.",
+              "Create reusable Canvas 2D utilities for bevelled plates (dark edges, directional gradients, raised highlights and contact shadows), recessed cavities and machinery, structural rails, segmented engines and barrels, turret mounts, cooling vents, seams, sockets, fasteners, pipes, coils, pistons, localized wear and restrained emissive channels. Include curved paths, layered chitin, ribs, membrane and organ primitives for the later Swarm. Use at least three material brightness values, consistent lighting and purposeful detailing rather than random line noise or neon perimeter outlines.",
+              "Separate collision radius and world-space visual scale from artwork bounds, transparent padding, resolution and rotation origin. Compute or explicitly author conservative bounds including protrusions and static effects; fit the entire asset without shrinking its intended world size. Fix clipped capital/boss previews and inspect actual in-world sprites, preserving weapon origins and collision behavior.",
+              "Prebake transparent static artwork once per unique visual definition/resolution with deterministic seeds; render via drawImage and retain the same cache for instances and previews. Bound memory and bake work; choose smaller resolutions for drones and higher ones for large ships as needed. No per-instance regeneration, per-frame polygon/gradient construction, gameplay image encoding or new external dependencies. Keep dynamic thrust, shields, telegraphs, flash and damage FX separate.",
+              "Create one detailed Simulant dreadnought as a quality benchmark/pilot, not the whole fleet. Target graphite layered metal, precise separated armour sections, inset violet light, visible machinery and an intimidating distinct silhouette. Check at actual gameplay scale and enlarged preview, including a monochrome silhouette. Verify full sprite bounds, rotation, weapon alignment, cache reuse, cold-start bake time and a representative fleet frame-time baseline. Record measurements rather than guessing."
+            ]
+          },
+          {
+            "id": "fleet-visual-1b",
+            "title": "FLEET-VISUAL1B — Simulants: cold calculated machinery",
+            "items": [
+              "Use Phase 1A's toolkit and registry; inspect the reference dreadnought and refine it if necessary. Redesign all ten standard Simulant classes individually: drone, fighter, gunship, miner, cargo, support, cruiser, dreadnought, capital and boss. Keep existing class IDs, stats, attack behavior and world sizes.",
+              "Use predominantly black/graphite and charcoal armour, cold gunmetal edges, at least three neutral material shades, thin recessed violet channels and rare bright violet-white cores. Purple is active technology, not the outer outline or majority of the hull. No conventional human cockpit; use precise, predatory, deliberate symmetry and separated layered armour with machinery visible between sections.",
+              "Author different silhouettes: diamond or three-prong drone; needle/spear fighter with detached-looking blades; broad gunship with twin weapon assemblies; angular claw miner; elongated articulated cargo spine with containment modules; crescent/ring support craft; long lance cruiser; wide multi-pronged siege dreadnought; massive layered capital with multiple structural arms and weapon banks; unique complex alien-machine boss chassis. Do not recycle the same hexagon, polygon or scaled fighter across classes.",
+              "Use the supplied concept references (if attached) for surface depth: overlapping angular or pitted metallic plates, deep dark recesses, independent engine/barrel housings, violet strips set into armour, and a few luminous cores. Keep small details subordinate to larger architecture. Preserve the old GameMaker design principle of crisp readable silhouettes rather than flat icons or excessive bloom.",
+              "Validate all ten sprites on dark space at gameplay scale and in the index; compare monochrome silhouettes, check complete bounds and distinct cache keys. Named elite redesigns belong to 1G; preserve their functioning artwork until that pass."
+            ]
+          },
+          {
+            "id": "fleet-visual-1c",
+            "title": "FLEET-VISUAL1C — Rust Rebels: salvaged industrial warfare",
+            "items": [
+              "Author independent hull geometry for all ten standard Rebel classes; preserve the established visual registry, game IDs and all gameplay. Do not tint or modify a Simulant/Corp template to make the fleet.",
+              "Build from weathered beige/tan armour, rusty brown steel, charcoal exposed machinery, orange heat and engine accents, occasional yellow-black hazard markings. Use controlled asymmetry, mismatched welded plates, practical salvaged engines, pipework, external tanks, chipped paint and localized scratches. Show real structural depth; avoid random clutter.",
+              "Design a compact scavenged drone; patched interceptor; broad gunship with mismatched external weapon pods; converted industrial mining rig with extraction tools; open-truss cargo hauler with containers; support tug with mechanical service arms; long improvised cruiser with offset batteries; slab-armoured siege dreadnought; mobile scrap-fortress capital; and distinct heavily armed salvaged boss superstructure. Each must be readable by role without colour.",
+              "Keep attachments tied to believable physical mounts; align visible propulsion and weapon housings with existing effects wherever practical without changing firing behavior. Bake and cache all ten designs, inspect at live scale and full preview, verify bounds, and leave Rust King for 1G."
+            ]
+          },
+          {
+            "id": "fleet-visual-1d",
+            "title": "FLEET-VISUAL1D — Corp Syndicate: precision military-industrial fleet",
+            "items": [
+              "Redesign all ten standard Corp classes with independent clean manufactured silhouettes. Use the established visual toolkit, preserving gameplay IDs, parameters and saves.",
+              "Use white/pale ceramic armour with convincing material shading, dark navy structural sections, brushed steel, restrained cyan functional lights, fine gold markings and subtle serial-like details. Standardize small parts, engines and turret mounts rather than sharing complete hulls. Make ships expensive and professional, not flat white plastic toys.",
+              "Design a compact manufactured sensor drone; swept interceptor; twin-boom gunship with integrated weapon pods; purpose-built extraction miner; streamlined modular freighter; service/sensor support vessel; long naval cruiser; wide armoured dreadnought with orderly batteries; prestigious command capital; and distinctive heavy flagship-type generic boss. Keep proportions and shapes clearly different, including civilian roles.",
+              "Use precision panel gaps, recessed engines, controlled metallic edge highlights and believable mechanical construction. Preserve existing attack and engine effect alignment. Cache all ten sprites and review silhouettes, bounds, scale and visual contrast; leave Paragon for 1G."
+            ]
+          },
+          {
+            "id": "fleet-visual-1e",
+            "title": "FLEET-VISUAL1E — Swarm: living organic vessels",
+            "items": [
+              "Create independently authored organic artwork for all ten existing Swarm classes. Do not use mechanical class hulls, metallic panels, thruster nozzles or generic mechanical greebles. Preserve the current faction mechanics, attack patterns, regeneration and visual telegraphs.",
+              "Use layered curved chitin/exoskeleton, ribbed tissue, membranes, spines, mandibles, tendrils, veins and recessed glowing organs. Draw convincing biological shading, contact shadows and overlapping anatomy. Use a restrained natural palette with readable bioluminescent accents; preserve existing faction readability and colour choices where compatible.",
+              "Explore a spore/larval drone, predatory insect fighter, crustacean gunship, clawed feeding/mining organism, segmented cargo larva, floating jellyfish-like support, elongated predatory cruiser, broad plated siege beast, immense leviathan capital and distinct generic apex organism boss. All ten must have different silhouettes while feeling related evolutionarily.",
+              "Use the toolkit to bake static anatomy, with lightweight separate pulses/breathing or other existing biological effects. Do not require per-frame regeneration of complex geometry. Establish reusable optional anatomical modules for future mutations, without adding mutations or balance changes now.",
+              "Inspect all ten on a dark background and at combat scale, verify no mechanical-looking fallbacks, clipping or invalid cache reuse. Leave The Maw's individual redesign to 1G."
+            ]
+          },
+          {
+            "id": "fleet-visual-1f",
+            "title": "FLEET-VISUAL1F — Automated: ancient forged sentinels",
+            "items": [
+              "Completely redesign all ten standard Automated classes in the requested ancient dwarvish industrial / autonomous robotic sentinel direction. Replace dominant yellow/amber artwork with dark iron, aged graphite, weathered gunmetal and steel, occasional tarnished inlays and small red optical sensors or energy apertures. Keep gameplay mechanics and faction identity IDs intact.",
+              "Use heavy forged stepped armour, interlocking slabs, mechanical joints, concentric mechanisms, pistons, engraved architectural details and small ominous red eyes. Make these vessels rugged, ancient, blocky and weighty, unlike sleek predatory Simulants. Avoid bright yellow hexagons, all-over red glow and a generic modern fighter aesthetic.",
+              "Design a floating mechanical eye drone; compact armoured sentinel fighter; articulated weapon construct gunship; ancient excavation machine miner; heavy reliquary/truss cargo vessel; maintenance construct support; elongated forged cruiser; broad stepped siege dreadnought; flying mechanical citadel capital; and imposing concentric/architectural generic boss. Author all ten independently rather than sharing finished hulls.",
+              "Update faction visual identifiers, engine accents and related cosmetic effects to match the new material language where appropriate. Do not recolour critical hostile/neutral status cues or attack warnings into ambiguity. Maintain visible separation from Rebels and Simulants even in monochrome.",
+              "Bake/cache the fleet and verify all ten designs, full sprite bounds, performance and live combat readability. Warden and Core Sentinel get unique artwork in 1G."
+            ]
+          },
+          {
+            "id": "fleet-visual-1g",
+            "title": "FLEET-VISUAL1G — Individually authored elites & legendary bosses",
+            "items": [
+              "Audit the latest elite/boss catalogue and give every existing named ship a unique artwork definition and stable cache identity. Preserve its existing stats, scripts, attack phases, weapon timing, collision, boss persistence and rewards. Do not create new encounters merely because an artwork example is listed; skip and report any named entry not in the current export.",
+              "Simulants: Dreadwing as predatory heavy warship with twin assemblies; Dreadwing Prime as a distinct evolved architecture; Herald of the Starfall as elongated prototype; Citadel Warden as armoured relay fortress; Foundry Lord as massive industrial siege forge; Spire Marshal as elongated command structure; Sovereign Vanguard as imposing flagship. Keep each silhouette independently authored, not stripes on shared capital art.",
+              "The Starfall Sovereign must be the artwork centerpiece: a colossal alien-machine superstructure, inspired by the supplied radial Simulant image with a layered concentric central reactor and large separated surrounding weapon assemblies. Predominantly dark intricate metal, recessed purple conduits and dramatic but restrained emissive cores. Keep its existing attack logic and ensure apparent forward/rotation behavior is coherent even with a radial silhouette.",
+              "Other factions: Rust King as huge asymmetrical salvage throne; Paragon as prestigious precisely manufactured flagship; The Maw as terrifying living siege organism; Warden as ancient armoured siege construct; Core Sentinel as unique radial/concentric ancient guardian with small red optical core. Audit and cover any additional named designs discovered in the current game.",
+              "Align physical weapon housings, muzzle points and energy emitters to existing attacks where feasible; preserve timing, aim and gameplay origin. Use separate existing dynamic effects and optionally lightweight cosmetic layers only. Give large hulls sufficient bake resolution and transparent bounds without changing world-space size.",
+              "Compare each named elite to its base class and other elites in silhouette-only and full-colour previews; verify no unintended cache aliases, cropping, attack alignment or save regressions. Report the complete actual redesigned roster."
+            ]
+          },
+          {
+            "id": "fleet-visual-1h",
+            "title": "FLEET-VISUAL1H — Ship Index, visual consistency & performance validation",
+            "items": [
+              "Improve the existing Ship Index rather than creating another catalogue. Show full uncropped sprites with natural aspect ratio, larger click-to-inspect previews, faction switching/filtering, dark space preview background, readable existing statistics and descriptions. Use the exact artwork/cache as live gameplay, not unrelated portrait assets.",
+              "Add optional monochrome silhouette comparison and relative-world-size comparison modes (clearly label normalization vs actual scale). Include regular and named ships, keep small/mobile viewport navigation functional, and preserve the current player chassis entries.",
+              "Audit all five fleets × ten standard classes plus every existing named elite. Check unique faction/class and elite artwork definitions, stable cache keys, complete alpha bounds, safe padding, correct orientation/origin, believable engines/weapons and distinguishable silhouettes. Fix remaining flat, repetitive or clipped designs rather than merely boosting glow.",
+              "Compare Phase 1A baseline against final representative quiet travel, dense fleet combat and a boss encounter at equivalent settings; measure startup/bake time, frame time/FPS, cache count and approximate sprite memory. Ensure static art is not being regenerated per frame or per enemy. Use practical resolution tiers and bounded memory; document actual measurements and remaining limitations. Do not claim a performance improvement without testing.",
+              "Verify real gameplay visuals, rotation, attack/telegraph alignment, docking, travel, boss persistence, fresh/existing saves and standalone offline startup. Preserve all current stats, balance and campaign functionality. Confirm preview rendering and any image encoding do not stall active gameplay.",
+              "Update game log and note visual catalogue conventions so future faction ships reuse primitives/material language while receiving independently designed silhouettes. Stop after validation: no additional gameplay, new story, new progression or automatic content expansion."
+            ]
+          }
+        ]
       }
     ]
   },
