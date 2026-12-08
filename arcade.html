@@ -7065,6 +7065,201 @@ const GAMES = [
         ]
       }
     ]
+  },
+  {
+    "id": "marble-ascension",
+    "title": "Marble Ascension",
+    "category": "Action",
+    "planned": true,
+    "file": null,
+    "theme": "marble-ascension",
+    "description": "Planned 3D marble platformer: roll, leap and race across colorful suspended obstacle courses with real momentum, gems and power-ups.",
+    "summary": "Planned concept, not yet playable. A modern original Marble Blast Gold-inspired arcade platformer built around a satisfying physics-driven marble, precision obstacle courses and fast time trials. First perfect the handling and reusable construction kit, then build a 100-level campaign and an integrated custom-course editor.",
+    "contents": [
+      {
+        "title": "Proposed core gameplay",
+        "items": [
+          "Marble physics — Momentum, angular rotation, slopes, traction, jumping, bouncing and limited air steering.",
+          "Camera and controls — Independent third-person orbit, camera-relative movement and instant restart.",
+          "Time trials — Collect required gems, unlock the finish and improve personal bests and medal times."
+        ]
+      },
+      {
+        "title": "Proposed level toolkit",
+        "items": [
+          "Modular geometry — Platforms, ramps, curved banks, narrow bridges, walls, pillars and stepping stones.",
+          "Power-ups — Super jump, speed, bounce, shock absorption, gliding, time bonuses and gravity modifiers.",
+          "Hazards — Moving platforms, bumpers, fans, trapdoors, mines, elevators and material-dependent traction."
+        ]
+      },
+      {
+        "title": "Proposed campaign and longevity",
+        "items": [
+          "100 original courses — 20 beginner, 25 intermediate, 30 advanced and 25 expert stages, introduced gradually.",
+          "Presentation — Polished marbles, beveled colorful geometry, atmospheric skies, reactive audio and performance settings.",
+          "Level creation — Integrated 3D editor, themed courses, ghost runs and portable JSON sharing."
+        ]
+      }
+    ],
+    "ideas": [
+      {
+        "id": "marble-core-foundation",
+        "title": "Major Plan 1 — Core Game Foundation",
+        "description": "Six ordered passes: perfect physics and camera first, then build a reusable course kit and polish.",
+        "preamble": "Build Marble Ascension as an original standalone true-3D WebGL browser marble platformer inspired by Marble Blast Gold, Marble Blast Ultra and Marble It Up! Use original assets, courses and audio; do not copy proprietary content. Phase 1 creates the game; later phases extend the existing working foundation without rewriting it. Prioritize satisfying physically simulated marble handling, reusable data-driven level objects, fast restarts, GPU performance and reliable offline export. Preserve settings, records and stable IDs. Complete only the selected phase; no RPG currencies, shops or unrelated systems.",
+        "phases": [
+          {
+            "id": "phase-1",
+            "title": "Phase 1 — 3D rendering and marble physics",
+            "items": [
+              "Create a high-quality playable standalone true-3D browser game using GPU-accelerated WebGL (prefer Three.js with a reliable standalone export). Build an attractive floating test course with beveled geometry, tiled/checkerboard materials, atmospheric sky, soft shadows and a polished patterned marble whose rotation is visible. Keep rendering and physics separate.",
+              "Implement a physically simulated rolling sphere: linear and angular velocity, momentum-based acceleration/deceleration, rolling resistance, gravity on slopes, friction, restitution, stable grounded jump, limited airborne control and convincing impacts. Use a fixed physics timestep (prefer 120 Hz if measured performance permits), interpolated rendering, swept-sphere/continuous collision or equivalent robust substepping, and stable contact resolution on seams, walls, edges, ramps and corners. Do not use scripted fake rolling or frame-dependent motion.",
+              "Implement independent third-person orbital camera: WASD camera-relative movement, mouse orbit, Space jump, R instant restart, adjustable sensitivity, responsive damping and camera collision avoidance. Do not auto-turn with every change of marble direction. Keep upcoming obstacles visible.",
+              "Separate physics, input, camera, rendering, geometry constructors, surface materials, level definitions, collectible and start/finish triggers, audio and game state. Use consistent units, construction grid, stable IDs and structured data. Match rendered and collision shapes; prepare reusable flat platform, wall, ramp, curved ramp, bridge, pillar and narrow beam constructors.",
+              "Create one substantial authored test playground: start pad, long acceleration/braking straight, gentle/steep inclines, narrow elevated bridge, short/long gaps, stepping platforms, banked corners, bowl depression, collision walls, high drop, normal/ice/high-friction/bouncy surfaces, gems and finish. Make the route achievable with the actual physics. Reset quickly on falling out of bounds.",
+              "Add a collapsible developer panel for FPS, actual physics rate, velocity/angular velocity, grounded state, current surface, position and contact normal. Add adjustable gravity, acceleration, friction, rolling resistance, jump impulse, bounce, controlled speed and air steering with reset-to-default. Include a minimal timer, gem counter, restart, pause, graphics settings and responsive rolling/jump/landing/gem audio.",
+              "Measure frame times and physics cost; reuse meshes/materials, avoid per-frame allocations and irrelevant collision tests. Check slopes, ledges, high-speed impacts, seams, 30/60/120 FPS rendering, restarting and offline export. Do not add a campaign yet; refine movement until the owner approves the handling."
+            ]
+          },
+          {
+            "id": "phase-2",
+            "title": "Phase 2 — Modular construction system",
+            "items": [
+              "Extend the existing geometry catalogue with reusable rectangular and shaped platforms, sloped wedges, banked and curved ramps, quarter-pipes, bowls, bridges, rails, walls, narrow beams, steps and pillars. Expose position, dimensions, rotation, material and collision parameters in level data; avoid bespoke level-specific physics code.",
+              "Add shared surface presets (standard, ice, oil, grippy, rubber and sand) with visible cues, consistent traction, restitution, rolling resistance and audio. Validate collision/render correspondence, seams, steep transitions and varied marble speeds. Cache common geometry and materials."
+            ]
+          },
+          {
+            "id": "phase-3",
+            "title": "Phase 3 — Level framework",
+            "items": [
+              "Implement a versioned course registry with stable level IDs, start pose, finish trigger, required gems, optional time targets, out-of-bounds bounds, object list and metadata. Build shared loading/reset lifecycle and a simple level selector. Finish must remain locked until all required gems are collected.",
+              "Implement a fair timer, pause behavior, instant restart, retry after falling, completion screen, personal bests and local save/settings schema. Add a few small original training courses to verify the registry; keep campaign batches for Plan 2. Validate restart, reload and no stale entities or collectibles."
+            ]
+          },
+          {
+            "id": "phase-4",
+            "title": "Phase 4 — Power-up framework",
+            "items": [
+              "Create reusable pickup definitions and state/effect handlers with clear icons, audio, activation rules and expiration. Implement super jump, super speed, super bounce, shock absorber and glider/gyrocopter as original equivalents; add time bonus pickup and gravity-direction modifier as immediate effects, not inventory items.",
+              "Make jump/speed impulses compatible with collision and caps, gliding with gravity, and gravity changes with contact normals, camera-relative input and restart. Clearly communicate active effects and durations. Add a focused demonstration course and test conflicting pickups, reset and finish."
+            ]
+          },
+          {
+            "id": "phase-5",
+            "title": "Phase 5 — Interactive obstacles",
+            "items": [
+              "Implement reusable moving platforms, lifts, rotating platforms, fans, bumpers, tornado-like wind hazards, trapdoors, knockback mines, pistons, conveyors and boost pads. Use data-driven paths, timings, speeds, triggers and force parameters with clear anticipation cues.",
+              "Handle moving-surface relative velocity, platform carry, jump inheritance and safe collision resolution; keep fixed-step behavior deterministic where possible. Test mixed obstacles, repeated retries, high-speed contacts and gravity interactions in an authored obstacle laboratory."
+            ]
+          },
+          {
+            "id": "phase-6",
+            "title": "Phase 6 — Visual and audio polish",
+            "items": [
+              "Refine original art with beveled edges, patterned materials, readable color-coded hazards, glossy glass/metal marbles, reflective gems, sky gradients and distant clouds. Add restrained particles, contact shadows and optional quality presets. Keep all collision silhouettes clear.",
+              "Add rolling audio based on surface and speed, impact intensity, wind, pickup, timed power-up and completion feedback, independent volume controls and accessible contrast/feedback. Validate the whole foundation on desktop and touch-ready layouts; benchmark frame-time stability, memory, resets and standalone export before Plan 2."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "marble-complete-campaign",
+        "title": "Major Plan 2 — Complete Campaign",
+        "description": "Build 100 original handcrafted levels across four difficulty tiers, then polish progression and replayability.",
+        "preamble": "Build Marble Ascension as an original standalone true-3D WebGL browser marble platformer inspired by Marble Blast Gold, Marble Blast Ultra and Marble It Up! Use original assets, courses and audio; do not copy proprietary content. Phase 1 creates the game; later phases extend the existing working foundation without rewriting it. Prioritize satisfying physically simulated marble handling, reusable data-driven level objects, fast restarts, GPU performance and reliable offline export. Preserve settings, records and stable IDs. Complete only the selected phase; no RPG currencies, shops or unrelated systems. Complete and validate Plan 1 before beginning campaign production. Do not change core physics just to make a particular level work; author levels for the accepted handling.",
+        "phases": [
+          {
+            "id": "phase-1",
+            "title": "Phase 1 — Beginner campaign — 20 levels",
+            "items": [
+              "Author 20 distinct short courses teaching rolling, stopping, slopes, jumping, gems, narrow paths, surface differences and individual power-ups one at a time. Use data-driven level definitions and existing shared components. Provide contextual tutorial hints only as needed.",
+              "Give each course a unique layout/name, clear finish and measured completion targets. Playtest every course for valid gem routes and attainable jumps; no blind drops or impossible obstacles. Unlock sequentially and preserve personal records."
+            ]
+          },
+          {
+            "id": "phase-2",
+            "title": "Phase 2 — Intermediate campaign — 25 levels",
+            "items": [
+              "Add 25 original courses combining precision, speed control, multiple jumps, moving platforms, banks, slippery surfaces and power-up timing. Introduce optional faster routes, multiple elevations and varied silhouettes; avoid repeating the same rectangular layout.",
+              "Gradually raise difficulty without abrupt spikes. Set achievable qualification and medal targets from representative runs; verify every stage has a safe intended route and fast restart."
+            ]
+          },
+          {
+            "id": "phase-3",
+            "title": "Phase 3 — Advanced campaign — 30 levels",
+            "items": [
+              "Add 30 demanding courses with multi-stage routes, moving hazards, tight landings, long momentum jumps, gravity changes and combined power-ups. Include a mix of short technical challenges and longer traversal puzzles.",
+              "Use clear visual landmarks and telegraphs; check gravity/camera orientation, checkpoint policy (if introduced for long stages, separate assisted records), fair route timing and reliable reset. Reuse existing object families rather than hardcoding exceptions."
+            ]
+          },
+          {
+            "id": "phase-4",
+            "title": "Phase 4 — Expert campaign — 25 levels",
+            "items": [
+              "Author 25 mastery courses emphasizing controlled momentum, chained precision jumps, complex moving machinery, alternate gravity and sophisticated route planning. Conclude with a distinctive multi-section final course testing all major mechanics.",
+              "Verify every stage is genuinely finishable without exploits and every target time attainable. Provide a satisfying campaign completion screen while leaving all levels replayable."
+            ]
+          },
+          {
+            "id": "phase-5",
+            "title": "Phase 5 — Progression and replayability",
+            "items": [
+              "Finish campaign selection and difficulty unlocks, bronze/silver/gold or equivalent medal thresholds, personal bests, completion percentages and achievement milestones. Unlock original cosmetic marble skins through skill milestones without changing physical properties.",
+              "Add a concise statistics view and quick retry/next-course flow. Version progression and keep existing records across updates; validate all 100 level IDs, unlock gates, target times, restart and save/reload. No grind-based upgrades or currency."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "marble-editor-longevity",
+        "title": "Major Plan 3 — Level Editor and Longevity",
+        "description": "Create an integrated reusable level editor, themed content, ghost racing and portable custom-course sharing.",
+        "preamble": "Build Marble Ascension as an original standalone true-3D WebGL browser marble platformer inspired by Marble Blast Gold, Marble Blast Ultra and Marble It Up! Use original assets, courses and audio; do not copy proprietary content. Phase 1 creates the game; later phases extend the existing working foundation without rewriting it. Prioritize satisfying physically simulated marble handling, reusable data-driven level objects, fast restarts, GPU performance and reliable offline export. Preserve settings, records and stable IDs. Complete only the selected phase; no RPG currencies, shops or unrelated systems. Build on the stable Plan 1 level registry and object catalogue. Preserve existing authored campaign levels and progression; custom content has separate records.",
+        "phases": [
+          {
+            "id": "phase-1",
+            "title": "Phase 1 — Integrated 3D level editor",
+            "items": [
+              "Create an in-game editor using the same runtime geometry/object registry: orbit/pan camera, grid snapping, select/place/move/rotate/resize/duplicate/delete, multi-select where practical, undo/redo and clear inspector. Include start and finish markers, gems and surface assignment.",
+              "Use versioned level data and stable object IDs, not generated mesh dumps. Provide instant test play and return to editing without losing work, safe autosave/drafts, validation of required objects and sample editable courses. Keep game and editor controls separate."
+            ]
+          },
+          {
+            "id": "phase-2",
+            "title": "Phase 2 — Advanced object configuration",
+            "items": [
+              "Expose platform path points, travel speed, dwell, rotation, triggers, timing, force directions, gravity volumes, pickup behavior and material presets through reusable inspectors and visual handles. Provide preview/play controls for motion and hazard timing.",
+              "Validate property ranges, references and missing assets; prevent invalid physics values and duplicate IDs. Add reusable templates/prefabs and copy/paste of groups, keeping test-play resets independent from edit state."
+            ]
+          },
+          {
+            "id": "phase-3",
+            "title": "Phase 3 — Environmental themes",
+            "items": [
+              "Add original interchangeable theme packs: sky gardens, industrial factory, outer space, crystal cavern and futuristic city. Give each distinct skies, materials, lighting, set dressing and audio ambience while preserving visible gameplay signals and matching colliders.",
+              "Use shared material/geometry caches, instancing, quality settings and non-colliding decorative props. Add a handful of original showcase courses and editor theme selection; never make a purely visual theme alter physics unexpectedly."
+            ]
+          },
+          {
+            "id": "phase-4",
+            "title": "Phase 4 — Replay and ghost racing",
+            "items": [
+              "Record versioned runs using fixed-step input samples or compact position/orientation snapshots with timestamps, course version and physics version. Display a translucent non-colliding personal-best ghost; support pause, restart and disabling ghosts.",
+              "Add replay viewing and clear split/delta display where practical. Avoid treating obsolete records as comparable after course/physics changes; test timing consistency, storage bounds and performance. No online leaderboard required."
+            ]
+          },
+          {
+            "id": "phase-5",
+            "title": "Phase 5 — Custom level sharing",
+            "items": [
+              "Implement portable JSON import/export with version, title, author label, theme, object definitions and parameters. Validate schema, size, object count, references and finite numbers; never execute imported code. Provide useful errors, migrations and recovery for unknown objects.",
+              "Create a custom level library with previews, tags, edit/duplicate/delete/play, separate records and sample shareable courses. Test malformed imports, round trips, storage limits, offline export and clean startup. No backend or multiplayer dependency."
+            ]
+          }
+        ]
+      }
+    ]
   }
 ];
 // Public owner-supplied Perchance credentials; never use personal account passwords here.
@@ -7171,6 +7366,7 @@ const DEVELOPMENT = {
 };
 
 const ART = {
+"marble-ascension": '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="masSky" x2="0" y2="1"><stop stop-color="#172e69"/><stop offset="1" stop-color="#9adbe4"/></linearGradient><radialGradient id="masBall" cx=".31" cy=".24" r=".77"><stop stop-color="#fff"/><stop offset=".13" stop-color="#b8f6ff"/><stop offset=".4" stop-color="#29c4e2"/><stop offset=".75" stop-color="#305bb9"/><stop offset="1" stop-color="#16265d"/></radialGradient><pattern id="masTile" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="skewX(-30)"><rect width="24" height="24" fill="#e5ad64"/><path d="M0 0H12V12H0ZM12 12H24V24H12Z" fill="#f8de9b"/></pattern></defs><rect width="480" height="240" fill="url(#masSky)"/><g fill="#e4f8ff" opacity=".32"><ellipse cx="52" cy="60" rx="66" ry="13"/><ellipse cx="387" cy="36" rx="78" ry="15"/><ellipse cx="439" cy="107" rx="66" ry="9"/></g><g stroke="#334467" stroke-width="2"><path d="M35 161L193 161L263 122L106 122Z" fill="url(#masTile)"/><path d="M35 161H193V176H35Z" fill="#795b75"/><path d="M193 161L263 122V137L193 176Z" fill="#545b80"/><path d="M237 111L351 111L402 81L287 81Z" fill="#8fd1cd"/><path d="M237 111H351V122H237Z" fill="#3e8795"/><path d="M351 111L402 81V92L351 122Z" fill="#326581"/><path d="M333 70L401 70L443 43L375 43Z" fill="#e2b87e"/><path d="M333 70H401V80H333Z" fill="#8a6776"/><path d="M70 194L246 194L324 148L145 148Z" fill="url(#masTile)"/><path d="M70 194H246V213H70Z" fill="#785674"/><path d="M246 194L324 148V167L246 213Z" fill="#555781"/></g><g fill="#f9f1a4" stroke="#fefbdf" stroke-width="1.5"><path d="M286 84L294 70L302 84L294 96Z"/><path d="M367 57L375 43L383 57L375 68Z"/></g><ellipse cx="175" cy="181" rx="37" ry="10" fill="#1a2546" opacity=".45"/><circle cx="175" cy="147" r="35" fill="url(#masBall)" stroke="#ddfaff" stroke-width="1.5"/><path d="M145 130Q176 120 199 151Q188 179 158 176Q180 153 145 130Z" fill="#f3a95d" opacity=".89"/><path d="M153 123Q172 110 190 126" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/><text x="240" y="25" text-anchor="middle" fill="#f3fbff" font-size="19" font-family="system-ui,sans-serif" font-weight="800" letter-spacing="2">MARBLE ASCENSION</text></svg>',
 "rural-driving-simulator": '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="rdsky" x2="0" y2="1"><stop stop-color="#779da5"/><stop offset="1" stop-color="#e0d9b2"/></linearGradient><linearGradient id="rdgrass" x2="0" y2="1"><stop stop-color="#829353"/><stop offset="1" stop-color="#364b32"/></linearGradient></defs><rect width="480" height="240" fill="url(#rdsky)"/><circle cx="365" cy="48" r="26" fill="#fff0c2" opacity=".75"/><path d="M0 116Q90 43 174 100T332 93T480 95V240H0Z" fill="#718b70"/><path d="M0 137Q101 79 213 124T480 105V240H0Z" fill="url(#rdgrass)"/><path d="M217 111C314 141 124 165 73 240H383C350 182 301 171 242 111Z" fill="#a8a18a"/><path d="M221 111C306 141 136 166 87 240H365C330 185 294 169 238 111Z" fill="#4e5552"/><path d="M229 113C275 143 216 169 229 240" fill="none" stroke="#e8d9a3" stroke-width="3" stroke-dasharray="12 13"/><g fill="#36533d"><path d="M30 58L9 117H51Z M65 72L42 138H88Z M433 50L405 126H461Z M391 74L372 130H410Z"/></g><g stroke="#817964" stroke-width="3"><path d="M0 172L125 139M0 184L125 145M0 155V190M32 149V180M64 142V170M96 135V157M125 133V150"/></g><path d="M323 100L365 77L404 98V128H323Z" fill="#ab8063"/><path d="M314 101L365 71L413 99Z" fill="#634b40"/><path d="M350 128V107H369V128Z" fill="#54473d"/><g transform="translate(205 164)"><ellipse cx="34" cy="46" rx="49" ry="9" fill="#252e28" opacity=".55"/><rect x="-7" y="19" width="13" height="26" rx="4" fill="#172322"/><rect x="62" y="19" width="13" height="26" rx="4" fill="#172322"/><path d="M0 13L13 0H54L68 13L72 35Q68 43 59 43H10Q0 43-4 35Z" fill="#a35d3e" stroke="#643d2b" stroke-width="2"/><path d="M11 13L18 3H49L57 13Z" fill="#9cb4af"/><rect x="3" y="26" width="13" height="6" rx="2" fill="#ea8a58"/><rect x="52" y="26" width="13" height="6" rx="2" fill="#ea8a58"/><rect x="25" y="31" width="18" height="6" fill="#e4dcc0"/></g><path d="M0 224H480V240H0Z" fill="#1b2a23" opacity=".6"/></svg>',
 "voidworks": '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="vwbg" x2="0" y2="1"><stop stop-color="#101a24"/><stop offset="1" stop-color="#47555e"/></linearGradient><linearGradient id="vwmetal" x2="0" y2="1"><stop stop-color="#7f919a"/><stop offset=".5" stop-color="#263640"/><stop offset="1" stop-color="#101b23"/></linearGradient><radialGradient id="vwlight"><stop stop-color="#c5e9ed" stop-opacity=".6"/><stop offset="1" stop-color="#c5e9ed" stop-opacity="0"/></radialGradient></defs><rect width="480" height="240" fill="url(#vwbg)"/><path d="M0 0L155 75H325L480 0V240L325 165H155L0 240Z" fill="#34444e"/><path d="M0 240L155 165H325L480 240Z" fill="#4c5c62"/><path d="M0 0L155 75H325L480 0Z" fill="#1b2933"/><rect x="155" y="75" width="170" height="90" fill="#0a151e" stroke="#83949a" stroke-width="5"/><circle cx="275" cy="100" r="17" fill="#698998" opacity=".7"/><g stroke="#71838b" stroke-width="5" fill="none"><path d="M18 7V226M95 42V201M152 72V166M328 72V166M385 42V201M462 7V226"/></g><g stroke="#d8e6de" stroke-width="3"><path d="M25 21L140 77M455 21L340 77M96 47L148 79M384 47L332 79"/></g><ellipse cx="240" cy="111" rx="170" ry="105" fill="url(#vwlight)"/><path d="M94 163L153 129L281 111L371 139L382 158L315 175L150 181Z" fill="url(#vwmetal)" stroke="#93a5aa" stroke-width="1.8"/><path d="M153 129L196 106L270 103L302 117L281 128Z" fill="#647982" stroke="#9dadb4"/><path d="M200 109L269 107L283 116L207 124Z" fill="#193c4e"/><path d="M98 164L150 176L316 171L378 155" fill="none" stroke="#b7aa82" stroke-width="3"/><g stroke="#a6b4b5" stroke-width="3"><path d="M173 179L166 191H151M303 174L309 188H325"/></g><g stroke="#d6a34c" stroke-width="3" fill="none"><path d="M0 226L144 189M480 226L336 189"/></g><g fill="#d8a84f"><rect x="21" y="118" width="8" height="21"/><rect x="451" y="118" width="8" height="21"/></g><g stroke="#6e7f82" opacity=".55"><path d="M0 211H480M0 228H480M202 187L174 240M278 187L306 240"/></g></svg>',
 "pocket-parlour": '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="ppbg" x2="1" y2="1"><stop stop-color="#184d46"/><stop offset="1" stop-color="#0d222b"/></linearGradient><linearGradient id="ppcard" x2="0" y2="1"><stop stop-color="#fff9e8"/><stop offset="1" stop-color="#d8c8aa"/></linearGradient></defs><rect width="480" height="240" fill="url(#ppbg)"/><ellipse cx="240" cy="141" rx="205" ry="92" fill="#42665b" opacity=".4"/><g transform="translate(70 48) rotate(-13 40 60)"><rect x="4" y="5" width="84" height="123" rx="8" fill="#071a1b" opacity=".6"/><rect width="84" height="123" rx="8" fill="url(#ppcard)"/><text x="8" y="24" font-family="Georgia,serif" font-size="20" fill="#a3373e">A</text><path d="M42 84C20 66 13 54 25 45 32 39 40 45 42 51 45 45 53 39 60 45 72 54 64 66 42 84Z" fill="#b83c46"/></g><g transform="translate(142 58) rotate(9 40 60)"><rect width="84" height="123" rx="8" fill="url(#ppcard)" stroke="#bcb49d"/><text x="8" y="24" font-family="Georgia,serif" font-size="20" fill="#182b32">K</text><path d="M42 42L25 62Q17 80 34 79L40 74 36 89H48L44 74 51 79Q67 80 59 62Z" fill="#233a44"/></g><g transform="translate(265 35)" stroke="#d9c697" stroke-width="2"><path d="M0 0H58V17C75 6 83 32 58 34V58H37C47 39 12 39 22 58H0Z" fill="#d49854"/><path d="M62 0H120V58H96C105 78 76 78 84 58H62V34C87 32 79 6 62 17Z" fill="#7ca8b0"/><path d="M0 62H22C12 43 47 43 37 62H58V86C39 77 39 109 58 99V120H0Z" fill="#a4b76e"/><path d="M62 62H84C76 82 105 82 96 62H120V120H62V99C43 109 43 77 62 86Z" fill="#b96c68"/></g><g transform="translate(260 176)"><rect width="40" height="40" rx="6" fill="#f3ead8"/><g fill="#24434b"><circle cx="11" cy="11" r="3"/><circle cx="29" cy="11" r="3"/><circle cx="20" cy="20" r="3"/><circle cx="11" cy="29" r="3"/><circle cx="29" cy="29" r="3"/></g></g><g transform="translate(319 176)"><circle cx="23" cy="20" r="21" fill="#c97d4e" stroke="#f5cc84" stroke-width="3"/><circle cx="23" cy="20" r="13" fill="none" stroke="#f5cc84" stroke-width="2" stroke-dasharray="4 4"/></g></svg>',
