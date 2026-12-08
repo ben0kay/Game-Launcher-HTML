@@ -6162,22 +6162,103 @@ const GAMES = [
             "items": [
               "Before adding gameplay, create a developer-only benchmark menu: fixed routes, dense forest, empty terrain, settlement, rapid traversal and mock entity loads (100/250/500 simple render proxies) using the actual world pipeline. No zombie gameplay in this pass. Toggle streaming, shadows, foliage, LOD and spatial collision independently; keep legacy scene as control.",
               "Show real frame-time percentiles, FPS/1% lows, worst spikes, per-stage CPU cost, render counters, resident chunks, queue length, generation/upload times and memory trends. Establish quality-specific budgets and document actual measured limits rather than promising arbitrary hordes. Use desktop owner hardware as baseline and a lower mobile profile if available.",
-              "Fix measured bottlenecks and verify no regression in traversal, seed determinism, offline play, loading, pause, touch, saves and long-running memory. Do not progress if streaming introduces repeated visible hitches or causes uncontrolled growth; prefer simplifying content/LOD and reducing active radius over adding complexity."
+              "Fix measured bottlenecks and verify no regression in traversal, seed determinism, offline play, loading, pause, touch, saves and long-running memory. Do not progress if streaming introduces repeated visible hitches or causes uncontrolled growth; prefer simplifying content/LOD and reducing active radius over adding complexity.",
+              "The inspected owner export already includes a weather/atmosphere update labelled Phase 8. Preserve it and its manual controls; do not assume the original stress/acceptance gate is complete. Complete this gate before Player Phase 1."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tmw-player-foundation",
+        "title": "02 — First-Person Player, Weapons & Survival Foundation (before zombies)",
+        "description": "Eight ordered passes for grounded movement, stances, visible equipment, firing range, inventory, vitals and weather exposure. Validate in an isolated Player Lab before adding enemies.",
+        "preamble": "Extend the existing Terra-Machine War standalone Three.js/WebGL game; never recreate it. Preserve seeded streamed and finite worlds, chunk lifecycle, asset registries, weather, interaction, sparse saves, offline export, desktop/touch controls and diagnostics. Reuse existing TMW modules, one authoritative input/state/update loop, stable data-driven IDs and bounded spatial queries. Avoid global searches, general-purpose rigid body simulation, unbounded allocations and per-frame DOM churn. All weapons are fictional game items. Implement only this phase; keep lab tests isolated from real saves. Benchmark the same seed, quality, resolution and routes before/after; report actual results, with 60 FPS a target not a promise. Fix regressions before expanding. No zombies, enemy AI, story or broad content packs during this player path.",
+        "phases": [
+          {
+            "id": "player-1",
+            "title": "Player Phase 1 — Controller, collision & grounded locomotion",
+            "items": [
+              "Prerequisite: accepted World Phase 8. Extend tmw-player.js and tmw-input.js, not a second controller. Separate feet/body position, physical collision and smoothed camera. Add configurable walk/jog/sprint, acceleration/deceleration, normalized diagonal speed, slope limits, step-up, gravity and landing. Preserve WASD, touch, pointer lock, pause and chunk streaming.",
+              "Upgrade the existing horizontal circle collision incrementally using chunk-local broadphase and height-aware capsule/box/segment proxies for walls, floors, stairs, doors and ceilings; use swept collision or bounded substeps to avoid tunneling. Keep cheap vegetation proxies. Ensure collision-ready streamed borders and no full-scene physics.",
+              "Create optional isolated Player Lab with flat pad, slopes, steps, doorway and low ceiling; display speed, slope, grounded state and query counts. Test diagonal movement, frame-rate independence, falls, stairs, collision, pause and touch, then compare original fixed-seed route."
+            ]
+          },
+          {
+            "id": "player-2",
+            "title": "Player Phase 2 — Stances, leaning & camera feel",
+            "items": [
+              "Implement standing, crouch and prone as explicit states with smooth camera height, configurable speed and body dimensions. Require headroom before standing; prevent clipping under obstacles, block invalid sprint/jump combinations and support stance transitions during movement. One shared state machine.",
+              "Add collision-limited left/right leaning with subtle roll and lateral offset, smooth neutral return and no seeing through walls. Add restrained footstep rhythm, camera bob and landing feedback, adjustable motion intensity and reduced-motion option. Use reusable surface tags for footstep selection.",
+              "Provide remappable actions, keyboard/mouse and touch equivalents and hold/toggle options. Q currently opens weather, E interacts and F3 diagnostics; avoid silent key conflicts by assigning alternate lean keys or remapping weather. Clear held controls on pause/focus loss. Test corners, low spaces, doorframes, slopes and mobile input."
+            ]
+          },
+          {
+            "id": "player-3",
+            "title": "Player Phase 3 — First-person arms, equipped items & aiming",
+            "items": [
+              "Create a lightweight first-person viewmodel with original reusable arms, hands, sleeves, one fictional training rifle, one sidearm and empty hands. Share geometry/materials, grip transforms, attachment sockets and procedural poses or clips. Keep the world renderer and aim authoritative; avoid viewmodel clipping and incorrect self-shadowing.",
+              "Implement draw, holster, idle, walk, sprint-lowered, crouch/prone, aim-down-sights, reload and item-use poses. Add smooth ADS transition, adjustable sensitivity/FOV, subtle configurable sway and consistent grip/camera alignment through stances and leaning. No firing yet.",
+              "Add viewmodel preview and lab equipment selector; demonstrate changing sleeves or weapon definition without touching controller logic. Test wall clipping, pause, pointer lock, ADS/stance transitions, touch and reduced motion."
+            ]
+          },
+          {
+            "id": "player-4",
+            "title": "Player Phase 4 — Fictional weapons, firing range & damage",
+            "items": [
+              "Create data-driven fictional weapon registry with abstract damage, range, magazine/reserve ammo, cooldown, reload duration, fire mode, recoil, spread, audio and effects. Implement hip-fire, ADS, dry-fire, reload/cancel and ammo HUD plus one melee test tool. Do not simulate real firearm operation.",
+              "Add bounded local 3D hit and obstruction queries using the spatial index for terrain, walls, closed doors, props and dummy targets. Keep camera aim and muzzle obstruction consistent. Shared damageable interface, pooled muzzle flash, impacts/tracers and capped decals; no unbounded projectile bodies or global raycasts.",
+              "Build isolated shooting range with stationary/reactive dummy targets, various surfaces, cover, resettable ammo and targets; show shot count, hits, damage and effect pool size. Test input, no ammo, reload, pause, obstructions, lean/prone, touch and performance; optional infinite ammo only in lab."
+            ]
+          },
+          {
+            "id": "player-5",
+            "title": "Player Phase 5 — Reusable items, inventory & equipment",
+            "items": [
+              "Add stable item definitions/instances, stack and condition rules, equipment slots, hotbar, backpack and configurable weight/capacity. Starter items: fictional weapons/ammo, food, water, bandage, warm jacket, boots, flashlight and basic tools. Shared item/use/container interface for future loot; no large loot packs or crafting.",
+              "Connect held items to viewmodel/actions. Equip, unequip, switch, pick up, drop, consume and transfer via atomic transactions. Link Phase 7 supply-cache interaction to minimal test containers without deleting prior world deltas. Mouse/keyboard and touch-friendly inventory; prevent duplication.",
+              "Extend versioned saves with player inventory/equipment and backwards-compatible defaults; keep sparse world deltas separate. Test full inventory, invalid transactions, save/import/export, unload/reload, reset and lab-only item grants; never contaminate normal saves."
+            ]
+          },
+          {
+            "id": "player-6",
+            "title": "Player Phase 6 — Health, stamina, hunger, thirst & fatigue",
+            "items": [
+              "Create PlayerVitals with health, exertion stamina, hunger, thirst and slower fatigue as separate tunable values. Cheap low-frequency simulation-time updates; immediate damage and consumption event-driven. Movement/sprint effects should be gradual, recoverable and clearly communicated.",
+              "Connect food/water, rest, bandages, falls and test damage to shared items and damage interfaces. Simple reusable injury/condition model, initially bleeding/recovery; avoid complex disease or enemy-specific logic and duplicate health systems.",
+              "Add restrained icon-based HUD, optional details, warnings and lab sliders/presets for each vital. Adjustable survival difficulty and sandbox freeze-needs toggle. Test pause, save/load, death/reset, recovery and bounded values; no zombies."
+            ]
+          },
+          {
+            "id": "player-7",
+            "title": "Player Phase 7 — Cold, wetness, clothing & shelter",
+            "items": [
+              "Extend existing Environment/Weather controller with shared local ambient temperature, rain, wind, time-of-day and wetness exposure. Low-frequency player thermal comfort update using clothing insulation and shelter; weather panel and auto weather must drive the same data. No new global weather simulation.",
+              "Use modular structure metadata and bounded roof/indoor queries to detect shelter reliably. Implement warm/cold/wet/dry states, drying, insulation and gradual health/stamina/fatigue effects at extremes. Add simple warmth/rest interaction using shared items and structures, not an expensive fluid/medical model.",
+              "Lab presets: clear warm day, cold night, wind/rain, indoor shelter and recovery. Display ambient/feels-like game values, wetness, insulation and comfort. Verify doors, roofs, chunk borders, manual weather, save migration and performance."
+            ]
+          },
+          {
+            "id": "player-8",
+            "title": "Player Phase 8 — Player Lab integration, handling polish & acceptance",
+            "items": [
+              "Consolidate optional developer Player Lab: movement course, stance/lean corner tests, shooting range, item/equipment tests, vitals and exposure presets. Reset/teleport, debug cheats and independent feature toggles; keep real world saves isolated. All mechanics must use production modules, not lab-only duplicates.",
+              "Benchmark fixed seed, quality and resolution: static/turn/sprint/route, dense vegetation, interiors, repeated firing/reload and combined weather/stances. Report real frame intervals, p50/p95/p99, 1% lows, CPU/GPU timing, query counts, draw calls, resource/pool limits and long-session memory. Fix regressions; 60 FPS is a target, not a promise.",
+              "Validate desktop/touch, key conflicts, camera comfort, collision/headroom, obstruction, item duplication, death/reset, backwards-compatible save migration and offline export/reopen. Run a short noncombat trip: gear up, navigate, use range, take shelter, eat/drink/rest and save. Only then proceed to zombie development."
             ]
           }
         ]
       },
       {
         "id": "tmw-survival",
-        "title": "02 — Zombies, Combat & Survival Systems",
-        "description": "Six measured gameplay passes using the accepted world foundation. Local simulation, shared content registries and a small playable survival loop come first.",
-        "preamble": "Create Terra-Machine War as a NEW standalone first-person 3D browser zombie survival game, separate from Whispering Pines and the original Godot repositories. Phase 1 creates a small working game; every later phase extends it rather than rewriting it. Use genuine Three.js/WebGL rendering (not CSS or fake 3D), low-poly/semi-believable meshes, misty atmospheric wilderness, shared geometry/materials and instanced scenery. Keep the game self-contained/offline with licenses, desktop and touch controls, clean module ownership and data-driven stable IDs. Performance is a hard design constraint: prioritize smooth frame pacing, bounded main-thread work and memory, profiling, reusable systems, and 60 FPS as a measured target on the owner's hardware, not a promise. Do not add features outside the current phase. Preserve working systems, seeded worlds, saves and visuals; measure the same fixed-seed test before/after. If a performance gate fails, fix or roll back the affected feature before proceeding. Do not implement expensive global simulation, per-agent full-world searches, endless physics bodies, or universal editable voxels by default. All proposed future features are optional until their own phases.",
+        "title": "03 — Zombies, Combat Integration & Survival Gameplay",
+        "description": "Six gameplay passes after both accepted foundations. Reuse player weapons, inventory, needs and damage; add enemy AI, world loot and the actual survival loop.",
+        "preamble": "Extend the existing Terra-Machine War standalone Three.js/WebGL game; never recreate it. Preserve seeded streamed and finite worlds, chunk lifecycle, asset registries, weather, interaction, sparse saves, offline export, desktop/touch controls and diagnostics. Reuse existing TMW modules, one authoritative input/state/update loop, stable data-driven IDs and bounded spatial queries. Avoid global searches, general-purpose rigid body simulation, unbounded allocations and per-frame DOM churn. All weapons are fictional game items. Implement only this phase; keep lab tests isolated from real saves. Benchmark the same seed, quality, resolution and routes before/after; report actual results, with 60 FPS a target not a promise. Fix regressions before expanding. Prerequisite: accepted World Phase 8 and Player Phase 8. Add only zombie gameplay scoped to this phase; reuse the completed player modules rather than rebuilding them.",
         "phases": [
           {
             "id": "phase-9",
             "title": "Phase 9 — Reusable entity and zombie prototype",
             "items": [
-              "Prerequisite: accepted Phase 8. Add an entity registry with type ID, stats, mesh/animation references, bounds, movement/attack policy and spawn rules. Start with one slow shambling zombie, health/damage/death and simple walk/idle/attack animation. Use pooled instances, shared assets and compact arrays; avoid per-agent timers or permanent unique meshes/materials.",
+              "Prerequisite: accepted World Phase 8 and Player Phase 8. Reuse player damage, hit-query, equipment and vitals APIs; do not recreate them. Add an entity registry with type ID, stats, mesh/animation references, bounds, movement/attack policy and spawn rules. Start with one slow shambling zombie, health/damage/death and simple walk/idle/attack animation. Use pooled instances, shared assets and compact arrays; avoid per-agent timers or permanent unique meshes/materials.",
               "Implement nearby movement at a fixed simulation rate (start 20–30 Hz with render interpolation), staggered perception (e.g. 2–5 Hz), and sleep/abstract distant entities. Use the shared spatial index for proximity and collision. Direct pursuit with obstacle checks and bounded local route requests; no each-frame global A* or pairwise all-zombie checks.",
               "Add controlled 10/25/50/100 zombie test presets, record simulation vs rendering costs and increase counts only with acceptable frame pacing. Ensure AI only runs while playing and active; avoid runaway spawn, corpse or animation costs."
             ]
@@ -6193,20 +6274,20 @@ const GAMES = [
           },
           {
             "id": "phase-11",
-            "title": "Phase 11 — Modular weapons and combat",
+            "title": "Phase 11 — Zombie combat integration, hit feedback & noise",
             "items": [
-              "Add player health, stamina, damage receiver and a reusable weapon catalogue: one melee tool, one pistol and one rifle as fictional gameplay items. Define damage, range, cooldown, magazine/reload, ammo, recoil, spread, sound and animation data. Use pooled impacts/tracers and bounded spatial ray queries; avoid physical projectile entities for every shot where hitscan suffices.",
-              "Use a shared combat interface for damage, hit feedback, animation and death; separate simulation from cosmetic effects. Add optional noise events that nearby zombies can sense via the spatial index instead of global listeners. Include remappable controls and clear HUD.",
-              "Test reloading, no-ammo, melee, hits, deaths, pause and horde stress with weapon effects; tune caps and keep visual effects optional."
+              "Reuse the accepted fictional weapon catalogue, viewmodels, ammo, reload, melee, damageable and bounded hit APIs from Player Phases 3–5. Connect attacks to zombie damage, reactions, death and pooled effects; use the same player damage receiver and conditions for zombie attacks. No duplicate weapon, inventory or health systems.",
+              "Connect bounded sound/noise events (footsteps, doors, shots, melee) to nearby zombie perception through shared spatial buckets; reuse stance and sprint state. Avoid global listeners and full-world queries.",
+              "Test lab targets and zombies, walls/closed doors, melee, no-ammo/reload, injuries, pause, deaths, horde stress and capped effects. Preserve controls and lab/save isolation; compare performance."
             ]
           },
           {
             "id": "phase-12",
-            "title": "Phase 12 — Loot, inventory and survival needs",
+            "title": "Phase 12 — World loot, containers & survival balance",
             "items": [
-              "Create data-driven item, stack, container and loot-table registries with stable IDs, capacity, categories, rarity, condition and use actions. Add limited backpack, hotbar, drag/touch-friendly interaction, food, water, bandages, ammo and simple tools. Use the same system for loot crates, drawers and player inventory.",
-              "Generate loot deterministically by place ID and loot table, record only changes, avoid reroll on chunk unload. Add modest hunger/thirst, health and stamina at low-frequency updates, clear feedback and recoverable early-game balance. Do not simulate all food or containers in unloaded chunks each frame.",
-              "Test inventory transactions, full inventory, drops, consumption, save/reload and item duplication prevention. Keep HUD clean and performance comparable to prior phase."
+              "Extend existing Player Phase 5 items, stacks, inventory/equipment and container/use interfaces with deterministic loot tables and settlement caches, crates and drawers. Stable place IDs and sparse deltas; no reroll on unload, no second inventory.",
+              "Balance food, water, ammo, bandages, clothing and tools across location risk/scarcity. Reuse Player Phases 6–7 health, stamina, hunger, thirst, fatigue, cold, wetness and shelter; tune travel and enemy pressure rather than adding duplicate needs.",
+              "Test deterministic loot, full inventory, drops, consumption, cache depletion, save/reload, duplication prevention, exposure and preparation. Maintain HUD and CPU/GPU budgets."
             ]
           },
           {
@@ -6214,7 +6295,7 @@ const GAMES = [
             "title": "Phase 13 — Living wilderness, threat and safe shelter",
             "items": [
               "Add zombie spawn regions, settlement threat profiles, limited wander and hearing states, and safe shelter rules. Maintain bounded population by chunk/region and time; spawn out of sight at plausible locations and preserve important encounters. Distant zones use compact state/timestamps, not live AI.",
-              "Introduce a simple day/night danger modifier, one wildlife type if budget permits and recoverable refuge with storage, rest and a few craftable basic supplies. Reuse interaction, item, structure and save registries; do not build a separate survival engine.",
+              "Introduce day/night danger, one wildlife type if budget permits and a recoverable refuge with storage, rest and basic crafting. Reuse existing shelter/exposure, clothing, fatigue, interaction, item, structure and save modules; no separate survival engine.",
               "Provide meaningful travel preparation, scarce supplies and retreat routes. Test safe spawn, offscreen sleep, noise response, night, returning to shelters and memory across several regions."
             ]
           },
@@ -6231,9 +6312,9 @@ const GAMES = [
       },
       {
         "id": "tmw-expansion",
-        "title": "03 — Long-Term World, Progression & Replayability",
+        "title": "04 — Long-Term World, Progression & Replayability",
         "description": "Five optional later expansion passes. Extend proven systems into a complete survival journey without turning the project into an unbounded simulation.",
-        "preamble": "Create Terra-Machine War as a NEW standalone first-person 3D browser zombie survival game, separate from Whispering Pines and the original Godot repositories. Phase 1 creates a small working game; every later phase extends it rather than rewriting it. Use genuine Three.js/WebGL rendering (not CSS or fake 3D), low-poly/semi-believable meshes, misty atmospheric wilderness, shared geometry/materials and instanced scenery. Keep the game self-contained/offline with licenses, desktop and touch controls, clean module ownership and data-driven stable IDs. Performance is a hard design constraint: prioritize smooth frame pacing, bounded main-thread work and memory, profiling, reusable systems, and 60 FPS as a measured target on the owner's hardware, not a promise. Do not add features outside the current phase. Preserve working systems, seeded worlds, saves and visuals; measure the same fixed-seed test before/after. If a performance gate fails, fix or roll back the affected feature before proceeding. Do not implement expensive global simulation, per-agent full-world searches, endless physics bodies, or universal editable voxels by default. All proposed future features are optional until their own phases.",
+        "preamble": "Extend the existing Terra-Machine War standalone Three.js/WebGL game; never recreate it. Preserve seeded streamed and finite worlds, chunk lifecycle, asset registries, weather, interaction, sparse saves, offline export, desktop/touch controls and diagnostics. Reuse existing TMW modules, one authoritative input/state/update loop, stable data-driven IDs and bounded spatial queries. Avoid global searches, general-purpose rigid body simulation, unbounded allocations and per-frame DOM churn. All weapons are fictional game items. Implement only this phase; keep lab tests isolated from real saves. Benchmark the same seed, quality, resolution and routes before/after; report actual results, with 60 FPS a target not a promise. Fix regressions before expanding. Prerequisite: accepted world, player and zombie gameplay foundations. Extend only the content/progression scoped to this phase; reuse existing modules.",
         "phases": [
           {
             "id": "phase-15",
