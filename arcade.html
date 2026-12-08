@@ -84,6 +84,35 @@
  .launcher-dock select{padding-right:2px}
  .shell.mobile-compact .controls{grid-template-columns:minmax(0,1fr)}
 }
+
+/* Phone Ultra Compact: retain the saved list preference but use a denser two-column grid. */
+@media(max-width:700px){
+ .shell.mobile-compact .grid.ultra-compact{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ .shell.mobile-compact .grid.ultra-compact .card{display:flex;flex-direction:column;min-width:0;border-radius:7px}
+ .shell.mobile-compact .grid.ultra-compact .card:hover{transform:none}
+ .shell.mobile-compact .grid.ultra-compact .cover{height:clamp(34px,10vw,52px);min-height:0;max-height:none;aspect-ratio:auto}
+ .shell.mobile-compact .grid.ultra-compact .cover img{object-position:center}
+ .shell.mobile-compact .grid.ultra-compact .game-icon{font-size:27px}
+ .shell.mobile-compact .grid.ultra-compact .fav{width:25px;height:25px;font-size:14px;top:3px;right:3px;border-radius:5px;padding:0}
+ .shell.mobile-compact .grid.ultra-compact .body{padding:4px;gap:2px;min-width:0;flex:1}
+ .shell.mobile-compact .grid.ultra-compact .tag{font-size:8px;line-height:1.2;letter-spacing:.025em}
+ .shell.mobile-compact .grid.ultra-compact .body h3{font-size:11.5px;line-height:1.15;min-height:0;margin:0;overflow-wrap:anywhere}
+ .shell.mobile-compact .grid.ultra-compact .body>p{font-size:10px;line-height:1.25}
+ .shell.mobile-compact .grid.ultra-compact .meta-line{gap:2px}
+ .shell.mobile-compact .grid.ultra-compact .updated-badge{font-size:8px;line-height:1.2;padding:1px 3px}
+ .shell.mobile-compact .grid.ultra-compact .actions{display:flex;flex-wrap:wrap;gap:2px;margin-top:auto;margin-bottom:0;padding-top:2px}
+ .shell.mobile-compact .grid.ultra-compact .actions>.btn{flex:1 1 0;min-width:0;min-height:28px;font-size:10px;line-height:1.1;padding:3px 1px;border-radius:5px;gap:1px;white-space:normal;overflow-wrap:anywhere}
+ .shell.mobile-compact .grid.ultra-compact .actions>.play{flex:1.25 1 0}
+ .shell.mobile-compact .grid.ultra-compact.qol-secondary-menu .actions>.play{flex-basis:100%}
+ .shell.mobile-compact .grid.ultra-compact .qol-more{flex:1 0 100%;min-width:0}
+ .shell.mobile-compact .grid.ultra-compact .qol-more>summary{font-size:10px;padding:2px}
+ .shell.mobile-compact .grid.ultra-compact .dev-fold{margin-top:0}
+ .shell.mobile-compact .grid.ultra-compact .dev-fold>summary{font-size:10px;min-height:20px;line-height:1.2}
+ .shell.mobile-compact .grid.ultra-compact .dev-details{gap:3px;padding-top:2px}
+ .shell.mobile-compact .grid.ultra-compact .dev-details .btn{font-size:10px;padding:4px;min-height:28px}
+ .shell.mobile-compact .grid.ultra-compact .qol-inline-fav{font-size:13px;padding:2px 6px;min-height:25px;align-self:flex-end}
+ .shell.mobile-compact:has(.grid.ultra-compact) .launcher-dock #view-toggle{font-size:11px}
+}
 </style>
 </head>
 <body>
@@ -97,7 +126,7 @@
 <div class="grid" id="grid"></div>
 <div class="empty" id="empty" hidden><strong>No matching games</strong><p>Try a different search or category.</p><button class="btn" id="reset" style="margin-top:15px">Clear filters</button></div>
 <noscript><p>JavaScript is required for the library. Open the games directly:</p><p><a href="games/demonstar-offline.html">Ben's DemonStar</a> · <a href="games/demonstar-rebuild-offline.html">Ben's DemonStar — Rebuild</a> · <a href="games/bens-word-mojo-gold-offline.html">Ben's Word Mojo Gold</a> · <a href="games/nexus-command-offline.html">Nexus Command</a> · <a href="games/castle-wars-kingdoms-rise.html">Castle Wars: Kingdoms Rise</a> · <a href="games/dark-signal-rogue-sector-offline.html">Dark Signal: Rogue Sector</a> · <a href="games/neon-bastion-offline.html">Neon Bastion</a> · <a href="games/planetfall-offline.html">Planetfall</a> · <a href="games/stellar-bastion-offline.html">Stellar Bastion</a> · <a href="games/embervale-offline.html">Embervale</a> · <a href="games/fractured-horizons-offline.html">Fractured Horizons</a> · <a href="games/stellar-forge-offline.html">Stellar Forge</a> · <a href="games/rts-movement-lab.html">RTS Movement Lab</a> · <a href="games/terra-ascendant-offline.html">Terra Ascendant</a> · <a href="games/snooker-club-offline.html">Snooker Club</a> · <a href="games/starfall-frontier-offline.html">Starfall Frontier</a> · <a href="games/castle-of-bricks-offline.html">Castle of Bricks</a></p><p><a href="games/galactic-foundry-offline.html">Galactic Foundry</a> · <a href="games/neon-requiem-offline.html">Neon Requiem</a> · <a href="games/snooker-3d-offline-v1.3.0.html">Snooker 3D</a> · <a href="games/blast-thru-offline.html">Blast Thru — Classic Recreation</a> · <a href="games/terra-machine-war-exp01-phase5-offline.html">Terra-Machine War</a> · <a href="games/whispering-pines-offline.html">Whispering Pines</a></p></noscript>
-<footer class="foot"><span>BEN'S ARCADE • Game launcher v1.20</span><span>Play locally or host online · Play opens each game in its own tab</span></footer>
+<footer class="foot"><span>BEN'S ARCADE • Game launcher v1.21</span><span>Play locally or host online · Play opens each game in its own tab</span></footer>
 <div class="launcher-dock" id="launcher-dock" role="group" aria-label="Always available game browsing controls"><span class="small" id="count" aria-live="polite"></span><select id="sort" aria-label="Sort games"><option value="default">Sort: Default</option><option value="az">Title: A–Z</option><option value="za">Title: Z–A</option><option value="updated">Recently updated</option><option value="oldest">Oldest updated</option><option value="played">Last played</option></select><button class="btn" id="view-toggle" type="button" aria-pressed="false">Compact view</button><button class="btn" id="developer-toggle" type="button" aria-pressed="false">Developer mode: Off</button></div>
 </main>
 <dialog class="info-dialog" id="game-info" aria-labelledby="info-title"><div class="info-head"><span class="eyebrow">Game information</span><button class="btn" id="info-close" type="button" autofocus>Close ✕</button></div><div id="info-art" class="cover" aria-hidden="true"></div><div class="info-body"><span class="tag" id="info-category"></span><h2 id="info-title"></h2><div class="meta-line" id="info-meta"></div><h3>Overview</h3><p id="info-summary"></p><div class="info-stats" id="info-stats" hidden></div><section class="info-content" id="info-contents" hidden><h3>Game contents</h3><div class="info-groups" id="info-list"></div></section><div class="actions"><a class="btn play" id="info-play" target="_blank" rel="noopener">▶ Play game</a></div></div></dialog>
@@ -7494,10 +7523,10 @@ function qolPanel(t){const n=el("section","qol-panel");if(t)n.append(el("h3","",
 function qolOpen(t,eyebrow){qolMessage("");$("qol-title").textContent=t;$("qol-eyebrow").textContent=eyebrow;const d=$("qol-dialog");if(!d.open)d.showModal();d.scrollTop=0;}
 function qolMode(){return qolCards[phoneLayout.matches?"mobile":"desktop"]||((phoneLayout.matches?mobileCompact:desktopCompact)?"compact":"large");}
 function qolSetMode(v){qolCards[phoneLayout.matches?"mobile":"desktop"]=v;compact=v!=="large";if(phoneLayout.matches)mobileCompact=compact;else desktopCompact=compact;savePrefs();qolWrite(QOL_CARD_KEY,qolCards);}
-function qolApplyLayout(){const mode=qolMode(),grid=$("grid");grid.classList.toggle("list-view",mode==="list");grid.classList.toggle("qol-hide-desc",qolCards.description==="hide");grid.classList.toggle("qol-show-desc",qolCards.description==="show");grid.classList.toggle("qol-hide-art",!qolCards.art);grid.classList.toggle("qol-hide-meta",!qolCards.metadata);grid.classList.toggle("qol-secondary-menu",qolCards.secondary==="menu");$("view-toggle").textContent="View: "+(mode==="list"?"List":mode==="compact"?(phoneLayout.matches?"Compact · 2 columns":"Compact"):"Large");}
+function qolApplyLayout(){const mode=qolMode(),grid=$("grid");grid.classList.toggle("list-view",mode==="list"&&!phoneLayout.matches);grid.classList.toggle("ultra-compact",mode==="list"&&phoneLayout.matches);grid.classList.toggle("qol-hide-desc",qolCards.description==="hide");grid.classList.toggle("qol-show-desc",qolCards.description==="show");grid.classList.toggle("qol-hide-art",!qolCards.art);grid.classList.toggle("qol-hide-meta",!qolCards.metadata);grid.classList.toggle("qol-secondary-menu",qolCards.secondary==="menu");$("view-toggle").textContent="View: "+(mode==="list"?(phoneLayout.matches?"Ultra Compact":"List"):mode==="compact"?(phoneLayout.matches?"Compact · 2 columns":"Compact"):"Large");}
 function qolDecorateCard(g,body,actions,fav){if(!qolCards.art){fav.className="btn qol-inline-fav";body.prepend(fav);}if(qolCards.secondary==="menu"){const m=el("details","qol-more");m.append(el("summary","","More actions"));for(const c of [...actions.children])if(!c.classList.contains("play"))m.append(c);actions.append(m);}}
 qolLoad();
-function qolSettings(){qolOpen("Card settings","Library · Appearance");const p=qolPanel("Layout and visible details"),fields=el("div","qol-fields"),mode=qolSelect([["large","Large cards"],["compact","Compact cards"],["list","Ultra-compact list"]],qolMode()),desc=qolSelect([["auto","Automatic"],["show","Always show"],["hide","Always hide"]],qolCards.description),secondary=qolSelect([["inline","Show buttons"],["menu","Move Info and Embed into More actions"]],qolCards.secondary);
+function qolSettings(){qolOpen("Card settings","Library · Appearance");const p=qolPanel("Layout and visible details"),fields=el("div","qol-fields"),mode=qolSelect([["large","Large cards"],["compact","Compact cards"],["list",phoneLayout.matches?"Ultra Compact (2 columns)":"Ultra-compact list"]],qolMode()),desc=qolSelect([["auto","Automatic"],["show","Always show"],["hide","Always hide"]],qolCards.description),secondary=qolSelect([["inline","Show buttons"],["menu","Move Info and Embed into More actions"]],qolCards.secondary);
  const persist=()=>{if(qolWrite(QOL_CARD_KEY,qolCards))qolMessage("Preferences saved.");render();};mode.addEventListener("change",()=>{qolSetMode(mode.value);render();});desc.addEventListener("change",()=>{qolCards.description=desc.value;persist();});secondary.addEventListener("change",()=>{qolCards.secondary=secondary.value;persist();});fields.append(qolField("Layout ("+(phoneLayout.matches?"phone":"desktop")+")",mode),qolField("Descriptions",desc),qolField("Secondary buttons",secondary));p.append(fields,qolCheck("Show cover artwork",qolCards.art,v=>{qolCards.art=v;persist();}),qolCheck("Show update and last-played metadata",qolCards.metadata,v=>{qolCards.metadata=v;persist();}),el("p","small","Layout is saved independently for phone and desktop. Other card preferences are shared within this browser."),qolBtn("Restore appearance defaults",()=>{qolCards={desktop:"large",mobile:"compact",description:"auto",art:true,metadata:true,secondary:"inline"};desktopCompact=false;mobileCompact=true;compact=phoneLayout.matches;savePrefs();persist();qolSettings();}));$("qol-content").replaceChildren(p);}
 
 $("card-settings").addEventListener("click",qolSettings);
