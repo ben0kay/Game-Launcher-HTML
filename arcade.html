@@ -6367,90 +6367,113 @@ const GAMES = [
     ],
     "ideas": [
       {
-        "id": "classic-recreation",
-        "title": "Faithful Classic Recreation",
-        "description": "9 ordered, independently copyable phases recreating the original arcade mechanics before any modern expansions.",
-        "preamble": "Build Blast Thru — Classic Recreation as a standalone HTML/CSS/JS browser game inspired by the 1999 RockSolid/eGames PC classic. Phase 1 starts a new game; subsequent phases extend the working version without rewriting or breaking existing systems, controls, saves or content. Prioritize authentic arcade mechanics, original artwork/audio, responsiveness, reusable data-driven catalogs and efficient Canvas 2D. Use blue for beneficial pickups and red for harmful pickups. Preserve the owner's weak lava and dark-to-white metal hierarchy. Do not add bosses, shops, upgrades, story or roguelite mechanics in this plan. Historical details are based on https://www.mobygames.com/game/60563/blast-thru/, https://www.old-games.com/download/8931/blast-thru, https://www.moddb.com/games/blast-thru and the detailed pickup list accompanying https://www.youtube.com/watch?v=cAO2dDwVy_M (secondary source, not an independently verified manual). Exact HP, durations, drop weights, life counts and disputed team rules are provisional configurable tuning, not verified facts. Use original layouts and assets. Complete and test only the requested phase.",
+        "id": "blast-thru-classic-refinement-v2",
+        "title": "Major Plan 1 — Classic Arcade Refinements & QoL",
+        "description": "13 small, independently selectable improvements based on the December 8 uploaded 40-level build. Improve arcade flow, controls, late-board frustration, visual/audio feedback, records and map creation; add only a few optional content mechanics.",
+        "preamble": "Extend the actual current Blast Thru — Classic Recreation source, not a new game. The inspected export has 40 original campaign boards, four difficulty presets, 14 brick types, 20 blue/red pickups, a Codex, quick play, shuffle, custom play and a grid editor. Preserve the established 16:9 Canvas 2D arcade look, immediate mouse/touch/keyboard paddle movement, fixed 120 Hz simulation and collision behavior, existing 40 board layouts/IDs, metal durability hierarchy, Slice exception for blockers, blue/red pickup convention, score/life carry in campaign, local progression and custom maps. Confirm current live code before making any change; skip functionality already present. Implement only the selected phase and keep it a small extension. New mechanics must be opt-in or separately selectable if they alter classic scoring or difficulty; do not silently rebalance existing boards. Reuse registries, shared damage/event API, level loader, bounded effects and editor/validation/import/export paths. No RPG systems, upgrade shop, boss campaign, online service, 3D conversion or wholesale remake. Preserve offline export, existing keys and backward compatibility; validate startup, restart, pause, mobile/desktop and applicable tests.",
         "phases": [
           {
-            "id": "phase-1",
-            "title": "Phase 1 — Classic arcade foundation & ball physics",
+            "id": "hud-feedback",
+            "title": "Phase 01 — Clearer in-game HUD & pickup feedback",
             "items": [
-              "Create a new standalone HTML/CSS/JS game inspired by the 1999 PC Blast Thru, using original assets and a fixed logical 4:3 arcade playfield, responsive scaled Canvas 2D, a metallic horizontal paddle at the bottom, one ball, side/top walls and a small test board. Use direct mouse movement, pointer/touch drag with optional offset so the finger does not hide the paddle, keyboard arrows as fallback, click/tap/Space to launch. Keep controls immediate, with no artificial input lag. Provide start, pause, restart, life loss and game-over states; pause on focus loss and resume deliberately.",
-              "Use requestAnimationFrame rendering and fixed-step simulation with swept circle versus expanded rectangles or equivalent robust time-of-impact handling; resolve earliest collision, corners, simultaneous contacts and remaining movement, prevent tunneling, repeated contacts and near-horizontal loops without randomizing ordinary bounces. Paddle impact offset controls reflection angle; cap speeds and clamp paddle within the field. Start with configurable three lives and one easy layout; lose one life only when the last ball exits. Preserve remaining bricks and score when serving again.",
-              "Separate input, game state, collision, renderer, audio, catalogs and level loader. Keep logical resolution independent of DPR and physical display; no DOM element per brick, no external dependencies, no expensive 3D. Use a brick grid for nearby collision candidates and bounded effect pools. Add a hidden developer test board and counters for FPS, update time, active balls and collisions. Test desktop/mobile, resizing, long bounces and high-speed corner hits before progressing."
+              "Improve the current score/lives/board/difficulty HUD without obstructing the ball. Add remaining required brick count and completion progress (blockers excluded), current ball count when multiball is active, compact best score for the current mode and a brief new-record indicator. Reuse existing requiredAlive/brick-count helpers rather than scanning each rendered frame unnecessarily.",
+              "Upgrade the existing tiny active-effect capsules and draining bars: readable icon, optional seconds remaining, grouped stack count, expiry warning, short pickup-name flash on catch and a clear notice when an effect has no target. Keep good blue and bad red, but use plus/minus or shapes as well. Don't add a second overlapping HUD. Reposition for narrow screens, and keep timers frozen in pause."
             ]
           },
           {
-            "id": "phase-2",
-            "title": "Phase 2 — Brick materials, durability & classic visual identity",
+            "id": "late-board",
+            "title": "Phase 02 — Last-brick frustration & aiming assistance",
             "items": [
-              "Implement a reusable BRICK_TYPES registry with stable id, label, material palette, maxHP, score, requiredForClear, collision policy, onHit/onDestroy behavior, sound key and optional drop policy. Levels store only type IDs and coordinates; instantiate per-brick health. Add material-driven rendering with pre-rendered bevels and textures, not separate logic per color. Dark arcade backgrounds, crisp rectangular bevels, luminous ball and restrained trails; avoid generic neon-only visuals.",
-              "Owner-recalled material hierarchy (initial tuning, not verified exact 1999 numbers): fiery orange/red lava/fire bricks = 1 hit, standard colored bricks = 1 hit; dark gunmetal = 2 hits, medium steel = 3, pale silver = 4, bright white/chrome = 5 (strongest breakable metal). Let each material have its own sheen and impact sound; show damage via chips, dents or cracks while preserving the original type's visual identity. Keep indestructible obstacles visually distinct from white metal, e.g. fixed dark frame and rivets.",
-              "Add invisible breakable bricks (reveal briefly on contact, then follow configurable visibility policy), indestructible blockers excluded from required clear count, and fire/explosive bricks as a distinct configurable property; allow a lava brick to be fragile without requiring all lava to explode. Keep fire-linked behavior in Phase 5. Use a test board containing every type, verify HP exactly, points only once, no collision with destroyed cells and victory even if permanent blockers remain."
+              "When 1–3 required bricks remain, add a subtle optional outline/pulse or offscreen indicator for their location; never mark permanent blockers as targets. Respect ghost visibility: enable explicit last-brick reveal only in an assist setting, and leave ordinary ghost rules unchanged in classic mode. Add a small elapsed-since-last-break cue after a configurable dry spell without changing ball trajectory.",
+              "Add a clearly labeled optional serve/magnet-release trajectory preview using actual launch direction (including paddle velocity for magnet throw) and at most the first wall bounce; never promise a trajectory after a collision that changes it. Preserve existing launch behavior. No automatic homing, free damage or forced completion in classic play. Test single ghost, armored final brick, narrow blocker paths, multiball and magnet expiry."
             ]
           },
           {
-            "id": "phase-3",
-            "title": "Phase 3 — Blue and red pickup foundation",
+            "id": "pickup-eligibility",
+            "title": "Phase 03 — Smarter pickup drops & useful catches",
             "items": [
-              "Create PICKUP_TYPES keyed by stable ID with polarity, icon, label, weight, eligibility, duration, stack policy, apply/remove handlers, effect group and audio. Pickups fall from destroyed bricks; catching with paddle applies once, missing is harmless. All beneficial pickups are BLUE and all disadvantages RED, with distinct readable pictograms as well as color. Use compact original-style capsules/icons, not random rainbow colors. Add independent tuning of drop chance, weights and fall speed, deterministic debug forcing and a reference/help screen.",
-              "Implement documented blue Stretch (widen), Slower (reduce ball speed), Multiply (split into additional balls with distinct safe trajectories), 1 Up (extra life), plus configurable score bonus. Implement red Shrinker (narrow), Speed (faster ball), Invisible (ball visually hidden, physics unchanged). Width/speed effects combine via bounded modifiers rather than irreversible multiplication; keep ball count and paddle width capped, restore base state after life loss or level transition. Show active timed effects subtly; use tuneable durations because original timings are unverified.",
-              "Test simultaneous pickups, misses, catches at paddle edges, multiball life accounting, expiry and reset, repeated modifiers and pause. All effects must be data-driven and work through the same collision, life and scoring APIs."
+              "Review the existing eligiblePickups and rollDrop registry flow. Current export only excludes capped Multiply and 1 Up; End can drop with more than one required brick (its catch is a no-op), Dynamite can drop without live fire bricks and Exploder can drop without ordinary bricks. Add context eligibility for these cases and for impossible multiball when appropriate; keep all current effects, durations and normal drop rates. End should be eligible when exactly one required brick remains, not a generic skip-level pickup. Treat board state changing between drop and catch as a harmless explained no-op.",
+              "Use the existing seeded RNG consistently for pickup rolls, weighted selection and other gameplay-relevant random choices where repeatable test runs are requested. Keep cosmetic randomness separate. Audit red/blue rates on four difficulties without silently replacing tuning, including per-level drop overrides; expose observed drop frequencies in the developer panel. Verify no recursive Rain and all caps/expiry rules."
             ]
           },
           {
-            "id": "phase-4",
-            "title": "Phase 4 — Classic paddle weapons, ball powers & dangerous pickups",
+            "id": "continue-run",
+            "title": "Phase 04 — Continue campaign & safe quit",
             "items": [
-              "Extend the registry with documented blue Magnet (catch and hold returning ball, click/tap/Space to release), Rockets (limited or timed paddle-launched missiles using the same brick damage API), Direction (temporary ball steering; use configurable input binding and steering strength, exact original behavior unverified), Exploding Balls (localized adjacent damage on impact), and Slice (passes through eligible breakable bricks without ordinary reflection; still bounce from walls and permanent obstacles). Each has a distinct icon, sound and clear state. Define compatibility rules: held balls can launch, weapons never consume a serve accidentally, piercing and explosive effects do not double-hit a brick.",
-              "Add documented red Sword (instant paddle death, exactly one life lost), Mouth (takes bites from paddle, model as incremental width loss or explicit edge bites using shared paddle collision), Block Dropper (lower board by a configurable increment each paddle-ball contact while active; not a constant timer), and Rain (bounded sequence of falling harmful pickups). Give the player a clear brief cue when triggered. Board crossing the configured danger line ends the life/level according to an explicitly documented configurable policy; avoid unavoidable instant failure at spawn. Define red effects' duration and reset behavior in data.",
-              "Use a single event dispatcher, hit/damage function and deferred destruction queue; cap projectiles, particles and spawned pickups. Add a force-each-pickup debug panel and scenarios for magnet/multiball, piercing hard metal, sword with multiple balls, mouth limits, board descent and rain recursion (rain cannot spawn rain)."
+              "Add a Continue Run button for a single local campaign checkpoint at a safe board-start boundary. Store version, stable level ID, exact sequential/shuffle order, position, difficulty, banked score and carried lives; do not attempt to serialize a moving ball, effects or live collision state. On quitting mid-board, clearly state that the current board will restart from its checkpoint. On resume load the existing board and wait for deliberate launch.",
+              "Update the checkpoint after advancing to the next board, never overwrite it with practice, custom, editor or dev play. Confirm before replacing an active run; invalidate on game over/completion or explicit abandon, handle unavailable storage honestly and prevent replay banking duplicate points. Old saves remain valid. No cloud sync is implied."
             ]
           },
           {
-            "id": "phase-5",
-            "title": "Phase 5 — Fire bricks, dynamite & final-brick cleanup",
+            "id": "records",
+            "title": "Phase 05 — Per-level records & difficulty clarity",
             "items": [
-              "Implement the documented blue Dynamite (detonates existing fire bricks), Exploder (increases the number of fire bricks), and End (clears remaining eligible bricks only when exactly one required brick remains). Use one fire/explosion event system shared with explosive balls and explosive brick types. Distinguish owner-recalled weak lava/fire visuals from exact historical behavior; use explicit fire-tag and explosive-on-destroy flags, with configurable neighbor radius and damage.",
-              "Chain reactions use a bounded queue and visited set, count each destroyed brick and its score once, preserve indestructible obstacles unless separately configured, and avoid recursive stack growth. Exploder should select eligible existing ordinary bricks deterministically from the seeded RNG and convert them without creating extra required cells; expose quantity and selection rules as initial tuning. End cannot skip a healthy board; if caught early, choose a documented configurable no-op or arm-until-one rule (default no-op until better evidence).",
-              "Test densely packed fire layouts, chains mixed with metal, simultaneous rocket and ball damage, no eligible fire bricks, last required brick behind a blocker, and win/loss race conditions. Trigger completion once after all queued damage has settled. Make the fiery effects satisfying but maintain ball visibility."
+              "Add separate per-level best score, active clear time, lives lost and completion marks by stable board ID and difficulty. Existing campaign completion uses one shared array even when the screen says cleared on the selected difficulty; preserve these legacy marks as historical/any-difficulty progress rather than pretending they were earned on every setting. Record new difficulty-specific clears separately. Keep campaign run scores, practice, shuffle, custom and playtest appropriately separated.",
+              "Show a compact level-results breakdown (board score earned, elapsed active play, lives lost, new record). Add a simple local records screen with best scores and completion by difficulty; no online leaderboard, grind rewards or forced medals. Measure active play consistently and avoid duplicate records or dev/assist runs contaminating classic records."
             ]
           },
           {
-            "id": "phase-6",
-            "title": "Phase 6 — Forty authored classic levels & difficulty",
+            "id": "board-browser",
+            "title": "Phase 06 — Visual campaign & custom board browser",
             "items": [
-              "Build a LEVELS catalogue with 40 original authored layouts inspired by classic Blast Thru rather than copying the original level files. Each uses stable ID, title, grid dimensions, brick IDs, background key and optional drop/difficulty overrides. Create recognizable formations: simple rows, wedges, diamonds, corridors, hollow chambers, checkerboards, islands, alternating metal layers, lava clusters, invisible traps and permanent obstacle mazes. Provide gradual material and pickup introductions and increasingly deliberate shot angles, not just recolors.",
-              "Add sequential campaign, random start/order option (no repetition until pool exhausted), and specific-level selection/practice. Implement Easy, Medium, Hard, Very Hard using a single difficulty table for base/max ball speed, starting lives and pickup/drop tuning; keep brick hierarchy consistent and no paid upgrades, bosses, skill trees or grind. Save scores separately by mode/difficulty where useful. Preserve score/lives across level transitions and reset temporary effects; show level number, score, lives and concise victory/game-over screens.",
-              "Validate all levels: dimensions, valid types, at least one required brick, no overlap, reachable required bricks or valid route via documented mechanics, safe spawn and no permanent sealed chambers. Playtest representative early/mid/late layouts, use a developer level jump and ensure campaign completion at level 40."
+              "Replace the long text-only campaign list with a compact scrollable grid of clickable board thumbnails rendered from the actual map and existing BRICK_TYPES palette/sprite renderer. Show board number/name, completed state, selected difficulty record, and optional brick count. Cache tiny previews and render only visible cards as needed. In custom browsing add the same thumbnails, search, sort by name/recently edited, and favorite flag if desired.",
+              "Keep Start Level 1, Shuffle Run and direct practice selection working exactly as before; do not introduce locks on currently selectable levels. Distinguish practice from a continued run clearly. On mobile show a usable two-column grid with scrolling and a full-size preview if clicked; preserve custom map names, IDs and stored data."
             ]
           },
           {
-            "id": "phase-7",
-            "title": "Phase 7 — Classic presentation, sounds & high-score hall",
+            "id": "control-options",
+            "title": "Phase 07 — Controls, fullscreen & comfort options",
             "items": [
-              "Polish the game to evoke late-1990s PC arcade visuals: colorful beveled blocks, visibly distinct molten and graded steel materials, metallic paddle, blue/red icons, dark textured backgrounds with subtle variation, crisp HUD and original title/menu artwork. Keep effects short, readable and inexpensive; provide low-effects toggle. Generate original sound effects with WebAudio or embedded original assets: dry paddle bounce, glassy break, metallic clang per durability, deep fire detonation, distinct pickup positive/negative tones and level transitions. Provide music/SFX sliders and mute; do not use ripped original music or graphics.",
-              "Add Hall of Scores with local top 20 entries, player initials/name, score, difficulty and level reached; define score and ties centrally. Store a versioned localStorage profile and optional resumable campaign checkpoint at level boundaries, handle corrupt or unavailable storage gracefully; include export/import for settings, scores and custom content if practical. Never require login or internet.",
-              "Provide concise Help screen with every implemented brick and pickup, clearly differentiated beneficial/harmful icons and four difficulties. Verify all buttons work on a self-contained offline export, focus and mobile landscape, audio unlocking on first interaction, score persistence and no unintended restart."
+              "Retain zero-lag absolute mouse movement and existing relative touch mode. Add persisted keyboard speed and relative touch sensitivity controls with reset-to-current defaults, a real fullscreen button with graceful unsupported fallback and a compact pause/settings screen. Allow an optional dedicated mobile launch button so dragging cannot accidentally serve. Do not change normal physics, paddle dimensions or speed balance.",
+              "Fit menus and HUD to landscape/portrait without stretching the 960x540 logical field; make controls reachable and ensure menus scroll on small screens. Clear held keys and queued launches on blur/visibility/pause/state transitions, ignore gameplay shortcuts while editing text, and verify focus-loss pause, fullscreen exit, mouse/touch/keyboard and deliberate resume."
             ]
           },
           {
-            "id": "phase-8",
-            "title": "Phase 8 — Classic level editor & custom play",
+            "id": "visual-audio",
+            "title": "Phase 08 — Arcade impact, sound & background polish",
             "items": [
-              "Add a grid-based level editor with all brick types sourced automatically from BRICK_TYPES, left click/touch paint, drag to paint lines, erase/right-click, optional fill, undo/redo and clear confirmation. Select background, board size within bounds and level name. Show a clear distinction between required and permanent bricks; optional test-play without overwriting the edit state.",
-              "Use the same level schema/loader as the campaign. Save named custom levels locally, duplicate/rename/delete with confirmation and export/import individual levels or level packs as validated JSON. Reject invalid types, oversize dimensions, duplicate cells and empty or obviously sealed boards; show warnings and never execute imported scripts. Custom mode can select and shuffle saved maps independently from the authored campaign; keep custom scores separate.",
-              "Test paint gestures on mobile and desktop, every catalog type, import/export round-trip, malformed data rejection and entering/exiting playtest. Do not create a second physics engine or hardcode an editor-only palette."
+              "Refine current beveled bricks rather than replace the visual style: distinct damage cracks/pips for remaining metal HP, richer material highlights, more visible ball against each background and brief directional paddle/wall impact sparks. Keep existing lava/ember shockwaves and particle caps; add an optional combo/chain destruction visual count that does not alter scoring. Add low/normal/high effects settings including reduced flash, optional shake only if present or explicitly enabled, and configurable ball trail strength.",
+              "Extend the existing synthesized material sounds with deeper low-end explosion thumps, short clean metal hits, satisfying chain pitch layering and restrained original optional arcade music. Add independent SFX/music volume sliders with mute, persist settings and avoid overlapping or clipping too many audio voices. Add 3–4 subtle dark background palettes/texture variants through BACKGROUNDS (e.g. industrial grid, deep space, brushed metal, crimson reactor), no collision changes. Keep board readability and bounded frame cost; honor reduced-motion/flash preference."
             ]
           },
           {
-            "id": "phase-9",
-            "title": "Phase 9 — Local arcade multiplayer & fidelity release gate",
+            "id": "editor-tools",
+            "title": "Phase 09 — Faster level editor construction tools",
             "items": [
-              "Add optional 2–8 player local alternating score competition inspired by original same-PC play: player setup, named turns, each player has independent score/lives and a shared chosen difficulty/level sequence. Research sources differ about whether players inherit partially cleared boards or restart the campaign; use an explicit configurable turn rule with default independent runs, and only add shared-board relay if validated or owner requests. No online multiplayer.",
-              "Audit against reference notes: 40 levels, four difficulties, randomized/specific level options, blue and red polarity, all documented pickups, metal/lava hierarchy, invisible/explosive/permanent bricks, high scores and editor. Review full-game footage for missing mechanics and tune adjustable ball angles, speed, brick durability, spawn rate and effect timing against observed behavior. Do not silently claim historical precision where not verified; document decisions and keep parameter tables easy to change.",
-              "Run deterministic collision regression and stress boards with max bricks, multiball, rockets, drops and chain reactions; verify stable 60 FPS target on typical desktop/mobile, bounded memory and no long tasks in normal play. Test campaign start to finish, editor, settings/saves, touch, keyboard and mouse, pause/resume, offline HTML export and game-over/win transitions. Fix issues before any modern expansion; no shops, bosses, roguelite progression or new modes until owner approves."
+              "The existing editor already supports paint/drag lines, erase, flood fill, undo/redo, background, size, save/import/export and test play. Add horizontal/vertical symmetry painting, rectangle fill/outline, eyedropper, rectangular selection copy/paste and replace-one-material-across-selection. Use the same EditorModel/grid and one undo entry per gesture; preview transformations and clip safely at board edges.",
+              "Add keyboard shortcuts that respect text fields, clear unsaved-changes indicator, confirmation before destructive resize/clear/leave, and an optional recoverable local draft. Preserve current playtest return-to-editor state. Add live required count/HP estimate and flag isolated required cells behind blockers without overstating flood-fill as proof of physical solvability. Ensure storage quota and failed imports are reported, not silently treated as saved."
+            ]
+          },
+          {
+            "id": "authored-drops",
+            "title": "Phase 10 — Editor-defined bonus bricks & pickup placements",
+            "items": [
+              "Introduce optional per-cell guaranteed pickup metadata on otherwise existing brick types, allowing the editor to mark a brick with a specific blue/red pickup or leave it random/default. Show a small editor-only badge or optional readable in-game icon. When destroyed, a guaranteed drop replaces rather than stacks with the random roll; use the shared damage/drop pipeline and define how splash destroys handle it so the drop occurs at most once. Keep standard brick HP, score and collision unchanged.",
+              "Extend level validation, editor snapshots, custom save/load, duplicate, JSON import/export and thumbnail preview with optional coordinate-keyed metadata. Validate IDs and bounds and respect pool limits, prevent stale metadata after erase/resize. Existing campaign and custom maps default to no authored drops. Supply a tiny test board demonstrating a guaranteed Magnet or Slice at a useful location without relying on random chance."
+            ]
+          },
+          {
+            "id": "two-bonuses",
+            "title": "Phase 11 — Two optional new blue pickups",
+            "items": [
+              "Add just two optional bonus types through PICKUP_TYPES: Shield, a one-use short-lived safety net that rescues the last ball crossing the bottom and expires after one rescue or a modest duration; Cleanse, an immediate removal of active red timed effects (and their derived modifiers), with no refund of prior deaths or permanent Mouth bites/board descent unless explicitly configured. Shield must not cancel Sword or create extra lives, and lost individual multiballs must not consume it.",
+              "Use distinct blue icons, cues, HUD durations and registry-driven Codex entries. Default these to an extended pickup pool or editor-authored maps, not the existing classic drop table, so no old board gets easier silently. Test life loss, effect stacking/expiry, multiball, reset and pause. Do not introduce inventory, activation slots or permanent upgrades."
+            ]
+          },
+          {
+            "id": "bonus-boards",
+            "title": "Phase 12 — Small optional themed board pack",
+            "items": [
+              "Create a separate 8–12-board bonus pack, not a replacement or expansion of the original 40-level campaign. Focus on creative formations and satisfying routes: fire-chain spirals, checkerboard pockets, staggered metal ribs, angled corridor challenges using existing blockers, islands, low-density fast-clear patterns and a few deliberately authored pickup puzzles if Phase 10 exists.",
+              "Reuse existing level definitions, background registry and custom/pack browser; use stable IDs and separate records. Keep a mix of short satisfying boards and moderate challenges, avoid long uniform layers of 5-HP chrome, and ensure every required brick is reachable using normal play without depending on lucky Slice/End drops. Add pack start/replay/shuffle using the existing run flow. No new story or boss mode."
+            ]
+          },
+          {
+            "id": "reliability",
+            "title": "Phase 13 — Small technical reliability & offline acceptance",
+            "items": [
+              "Audit current source for narrow, reproducible issues before patching: spatial-grid queries must use board-local Y while checking live descended brick positions (review rockets, blast and ball query paths under Block Dropper); custom play must use selected difficulty consistently; seeded test drops should be reproducible; campaign progress wording and mode-specific scores should be accurate. Check all required cells for blocker isolation, including real side/top gaps and ball diameter, not merely whether one cell is reachable. Treat these as checks, not assumed confirmed bugs beyond inspected code.",
+              "Bound imported dimensions before allocating cell grids; surface localStorage write failures and custom-map limits rather than silently truncating or claiming saved data. Preserve existing data. Test all 40 boards and custom import/export, simultaneous pickup/life loss, final-brick clear, multiball, high speed, pause/focus, restart, effects and playtest. Run JavaScript syntax check, actual browser startup/interaction smoke test and offline export reload; report unresolved issues honestly. Keep changes surgical, no engine rewrite."
             ]
           }
         ]
