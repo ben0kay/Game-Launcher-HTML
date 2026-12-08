@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Snooker 3D v1.3.0 — offline</title>
+<title>Snooker 3D v1.5.0 — offline</title>
 <style>
 /* Snooker 3D — sleek fullscreen UI. No external fonts. System stack only. */
 :root{
@@ -69,16 +69,34 @@ body{text-align:left}
   padding:10px 12px;backdrop-filter:blur(10px)}
 #powerPanel{flex:1;display:flex;align-items:center;gap:12px;min-width:0}
 #powerWrap{flex:1;min-width:0}
-#powerWrap label{font-size:10px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+#powerWrap label{font-size:10px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 #powerTrack{position:relative;height:14px;border-radius:99px;background:#10181d;border:1px solid var(--line);
   overflow:hidden;cursor:pointer}
 #powerFill{position:absolute;inset:0;width:0%;border-radius:99px;
   background:linear-gradient(90deg,#19d47c,#e8b64c 60%,#ff4d5e 90%)}
-#powerVal{font-size:12px;color:var(--dim);min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
+#powerVal{font-size:13px;color:var(--txt);min-width:30px;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+#powerStepWrap{display:flex;align-items:center;gap:4px}
+.stepBtn{border:1px solid var(--line);background:#101a21;color:var(--txt);border-radius:8px;
+  width:26px;height:30px;font-size:15px;font-weight:800;cursor:pointer;line-height:1;flex:none}
+.stepBtn:active{transform:scale(.93)}
+.stepBtn:disabled{opacity:.35;cursor:not-allowed}
 #shootBtn{border:0;border-radius:12px;padding:0 26px;font-size:16px;font-weight:800;letter-spacing:.06em;
   color:#04120a;background:linear-gradient(180deg,#2bf08c,#12b863);cursor:pointer;min-height:52px}
-#shootBtn:disabled{filter:grayscale(.8);opacity:.45;cursor:default}
+#shootBtn:disabled{filter:grayscale(.8);opacity:.45;cursor:not-allowed}
 #shootBtn:not(:disabled):active{transform:scale(.96)}
+.holdBtn{border:1px solid var(--gold);background:rgba(232,182,76,.12);color:var(--gold);border-radius:12px;
+  padding:0 14px;font-size:12px;font-weight:800;letter-spacing:.06em;cursor:pointer;min-height:52px;white-space:nowrap}
+.holdBtn:active{transform:scale(.96)}
+.holdBtn:disabled{opacity:.35;cursor:not-allowed;filter:grayscale(.8)}
+.holdBtn.charging{background:var(--gold);color:#201500}
+#aimPanel{display:flex;gap:8px;align-items:center;flex:none}
+#aimPanel .miniBtn.locked{border-color:var(--gold);color:var(--gold)}
+#nudgeWrap{display:flex;gap:4px}
+.nudgeBtn{font-size:13px;padding:8px 12px}
+.miniBtn:disabled{opacity:.35;cursor:not-allowed}
+#powerTrack.disabled{opacity:.4;cursor:not-allowed}
+#spinPad.disabled{opacity:.4;cursor:not-allowed}
 #sidePanel{display:flex;gap:8px;align-items:center}
 .miniBtn{border:1px solid var(--line);background:#101a21;color:var(--txt);border-radius:10px;
   padding:8px 10px;font-size:12px;cursor:pointer;white-space:nowrap}
@@ -167,6 +185,31 @@ body{text-align:left}
 /* win modal */
 #winStats{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:14px}
 
+/* compact PC layout: slim single-row bar, smaller buttons, no vertical label stack */
+@media (min-width:761px){
+  #ctrlInner{width:min(700px,100%);gap:8px}
+  .ctlPanel{padding:6px 10px;border-radius:10px}
+  #powerTrack{height:10px}
+  #powerVal{font-size:12px;min-width:26px}
+  #shootBtn{min-height:38px;padding:0 18px;font-size:14px;border-radius:10px}
+  .holdBtn{min-height:38px;padding:0 10px;font-size:11px;border-radius:10px}
+  .stepBtn{width:24px;height:28px;font-size:14px}
+  .miniBtn{padding:6px 8px;font-size:11px}
+  .nudgeBtn{padding:6px 10px}
+  #spinPad{width:46px;height:46px}
+  #spinDot{width:12px;height:12px}
+  .spinLbl{display:none}
+  #chalkWrap{min-width:86px}
+  #bihBar{bottom:72px;font-size:12px;padding:6px 14px}
+}
+/* inspect state: camera button glows while orbiting a ball (cue locked) */
+#camBtn.on{border-color:var(--gold);color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+#replayBtn.on{border-color:var(--gold);color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+#replayBtn:disabled{opacity:.35;cursor:not-allowed}
+.brVenue{display:block;font-size:10px;color:var(--gold);letter-spacing:.08em;margin-top:2px}
+/* minimal mode (H / 👁): power bar only, everything else hides */
+#controls.minimal #aimPanel,#controls.minimal #sidePanel{display:none}
+#controls.minimal #ctrlInner{width:min(430px,100%)}
 /* small screens: compact HUD + controls */
 @media (max-width:760px){
   #scorebar{gap:6px}
@@ -175,8 +218,11 @@ body{text-align:left}
   #midCard{padding:5px 8px}
   #midCard .msg{display:none}
   #ctrlInner{flex-direction:column}
+  #powerPanel{flex-wrap:wrap}
+  #aimPanel{justify-content:space-between}
   #sidePanel{justify-content:space-between}
-  #shootBtn{min-height:48px;width:100%}
+  #shootBtn{min-height:48px;flex:1}
+  .holdBtn{min-height:48px;flex:1}
   .sheet{padding:20px 16px}
   #toast{top:66px;font-size:12px}
 }
@@ -190,7 +236,7 @@ body{text-align:left}
 @keyframes pulse{50%{opacity:.55}}
 #chalkMeter{height:8px;border-radius:99px;background:#10181d;border:1px solid var(--line);overflow:hidden}
 #chalkFill{height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,#2456e0,#7fb2ff);transition:width .3s}
-#aiGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
+#aiGrid,#chGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
 .aiCard{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;cursor:pointer;background:rgba(255,255,255,.02)}
 .aiCard:hover{border-color:var(--acc)}
 .aiCard img{width:76px;height:76px;border-radius:50%;object-fit:cover;border:2px solid var(--line)}
@@ -250,7 +296,9 @@ body{text-align:left}
         <div id="p2break" class="br"></div>
       </div>
     </div>
-    <button id="camBtn" class="iconBtn" title="Camera (C)">🎥</button>
+    <button id="camBtn" class="iconBtn" title="Camera: aim (C) — hold right mouse to inspect the cue ball">🎥</button>
+    <button id="replayBtn" class="iconBtn" title="Shoot first — no replay yet" disabled="">↺</button>
+    <button id="uiBtn" class="iconBtn" title="Hide side panels (H)">👁</button>
   </div>
 
   <div id="toast" class="show">Preparing offline file…</div>
@@ -260,20 +308,32 @@ body{text-align:left}
     <div id="ctrlInner">
       <div id="powerPanel" class="ctlPanel">
         <div id="powerWrap">
-          <label>Power — drag, or hold SHOOT / Space</label>
-          <div id="powerTrack"><div id="powerFill" style="width: 55%;"></div></div>
+          <label title="Drag the bar, tap SHOOT to fire at this power, or hold HOLD / Space to charge">Power</label>
+          <div id="powerTrack" class="disabled" title="Start a frame from the menu first"><div id="powerFill" style="width: 55%;"></div></div>
         </div>
-        <div id="powerVal">55</div>
-        <button id="shootBtn" disabled="">SHOOT</button>
+        <div id="powerStepWrap">
+          <button id="powMinus" class="stepBtn" title="Start a frame from the menu first" disabled="">−</button>
+          <div id="powerVal">55</div>
+          <button id="powPlus" class="stepBtn" title="Start a frame from the menu first" disabled="">+</button>
+        </div>
+        <button id="shootBtn" title="Start a frame from the menu first" disabled="">SHOOT</button>
+        <button id="holdBtn" class="holdBtn" title="Start a frame from the menu first" disabled="">HOLD</button>
+      </div>
+      <div id="aimPanel" class="ctlPanel">
+        <button id="lockBtn" class="miniBtn" title="Start a frame from the menu first" disabled="">🔓 Aim</button>
+        <div id="nudgeWrap">
+          <button id="nudgeL" class="miniBtn nudgeBtn" title="Start a frame from the menu first" disabled="">◀</button>
+          <button id="nudgeR" class="miniBtn nudgeBtn" title="Start a frame from the menu first" disabled="">▶</button>
+        </div>
       </div>
       <div id="sidePanel" class="ctlPanel">
-        <button id="guideBtn" class="miniBtn on">🎯 Guide</button>
+        <button id="guideBtn" class="miniBtn on" title="Toggle aim guide">🎯 Guide</button>
         <div id="chalkWrap">
-          <button id="chalkBtn" class="miniBtn">🟦 Chalk <span id="chalkPct">100%</span></button>
+          <button id="chalkBtn" class="miniBtn" disabled="" title="Cue already chalked">🟦 Chalk <span id="chalkPct">100%</span></button>
           <div id="chalkMeter"><div id="chalkFill" style="width: 100%;"></div></div>
         </div>
         <div id="spinPanel">
-          <div id="spinPad"><div id="spinDot"></div></div>
+          <div id="spinPad" class="disabled" title="Start a frame from the menu first"><div id="spinDot"></div></div>
           <div class="spinLbl">SPIN<br>dbl-tap<br>reset</div>
         </div>
       </div>
@@ -284,13 +344,14 @@ body{text-align:left}
     <!-- MAIN MENU -->
     <div id="menuMain" class="sheet">
       <h1>SNOOKER <span class="grn">3D</span></h1>
-      <div class="sub">Full-rules snooker + 8-ball pool · <span id="verLbl">v1.3.0</span> · works offline after download</div>
+      <div class="sub">Full-rules snooker + 8-ball pool · <span id="verLbl">v1.5.0</span> · works offline after download</div>
       <div class="menuBtns">
-        <button id="tourneyBtn" class="bigBtn primary"><span class="em">🏆</span><span>Tournament<small>8-player knockout · prize money · career earnings</small></span></button>
+        <button id="tourneyBtn" class="bigBtn primary"><span class="em">🏆</span><span>Tournament<small>8-player knockout · 3 venues · prize money · career earnings</small></span></button>
         <button id="newAiBtn" class="bigBtn"><span class="em">🎱</span><span>Play vs pro<small>Pick from 7 AI pros with unique stats</small></span></button>
         <button id="poolMenuBtn" class="bigBtn"><span class="em">🎯</span><span>8-ball pool<small>Singles vs a pro, or practice table</small></span></button>
         <button id="new2pBtn" class="bigBtn"><span class="em">👥</span><span>2 players snooker<small>Same device, alternating visits</small></span></button>
         <button id="newPrBtn" class="bigBtn"><span class="em">🎯</span><span>Practice table<small>Free play, relaxed rules</small></span></button>
+        <button id="chalBtn" class="bigBtn"><span class="em">🏋️</span><span>Practice challenges<small>Long pots · position · safeties, 5 attempts each</small></span></button>
         <button id="howBtn" class="bigBtn"><span class="em">📖</span><span>How to play<small>Controls, chalking, pool &amp; tournament rules</small></span></button>
         <button id="logBtn" class="bigBtn"><span class="em">📝</span><span>Update log<small>What changed in each version</small></span></button>
         <button id="setBtn" class="bigBtn"><span class="em">⚙️</span><span>Settings<small>Quality &amp; sound</small></span></button>
@@ -300,7 +361,7 @@ body{text-align:left}
         <button id="fsBtn" class="ghostBtn">⛶ Fullscreen + landscape</button>
         <button id="resumeBtn" class="ghostBtn">▶ Resume</button>
       </div>
-      <div class="foot"><span id="menuVersion">v1.3.0 · runs fully offline after download</span><span>drag table to aim · wheel to zoom · right-drag to orbit</span></div>
+      <div class="foot"><span id="menuVersion">v1.5.0 · runs fully offline after download</span><span>drag to aim · hold right mouse to inspect cue ball · click a ball to inspect it · wheel zooms</span></div>
     </div>
 
     <!-- AI PICKER -->
@@ -322,6 +383,14 @@ body{text-align:left}
       </div>
     </div>
 
+    <!-- CHALLENGES -->
+    <div id="menuCh" class="sheet page" hidden="">
+      <button id="chBack" class="backBtn">← Menu</button>
+      <h2>Practice challenges</h2>
+      <p>Repeatable drills, 5 attempts each. Best scores stay on this device. No career — just reps.</p>
+      <div id="chGrid"></div>
+    </div>
+
     <!-- TOURNAMENT -->
     <div id="menuTourney" class="sheet page wide" hidden="">
       <button id="tourneyBack" class="backBtn">← Menu</button>
@@ -341,6 +410,7 @@ body{text-align:left}
         <div><div id="preName" class="preName"></div></div>
       </div>
       <div id="preStats"></div>
+      <div id="prePreset" class="prizeLine"></div>
       <div id="prePrize" class="prizeLine"></div>
       <div class="rowBtns"><button id="preGoBtn" class="ghostBtn">▶ Start match</button></div>
     </div>
@@ -352,13 +422,17 @@ body{text-align:left}
       <p><b>Snooker:</b> alternate red (1pt) then any colour, until the reds are gone; then colours in order yellow(2) → green(3) → brown(4) → blue(5) → pink(6) → black(7). Colours are respotted while reds remain. Fouls (wrong ball first, potting the wrong ball, no contact, cue ball potted) give at least 4 points to your opponent. Cue ball potted = ball-in-hand in the D.</p>
       <p><b>Chalk:</b> your cue tip wears down every shot (faster with power and spin). Below 25% you can <b>miscue</b> — the cue ball squirts off line. Hit the <b>Chalk</b> button regularly. The tip visibly fades from blue to grey as chalk wears.</p>
       <p><b>8-ball pool:</b> pot any ball off the break to stay open, then your first potted group (solids/stripes) is yours. Clear your group, then the 8-ball. Fouls give ball-in-hand anywhere. Potting the 8 early loses; 8 off the break (golden break) wins.</p>
-      <p><b>Tournament:</b> 8-player single-elimination. Win frames to advance through quarter-final, semi-final and final. Prize money banks into career earnings (kept on this device).</p>
+      <p><b>Tournament:</b> 8-player single-elimination across three venues — quarter-final in <b>The Back Room</b>, semi-final in <b>Crown Hall</b>, final in the <b>Grand Arena</b> (with a crowd). Win frames to advance; prize money banks into career earnings (kept on this device).</p>
       <ul>
-        <li><b>Aim:</b> move the mouse / drag on the table. Dotted line = cue-ball path, ring = contact point, gold line = object-ball direction.</li>
-        <li><b>Shoot:</b> set power on the bar, then tap SHOOT — or hold SHOOT / Space to charge and release to fire.</li>
-        <li><b>Fine aim:</b> ← → keys. Power: ↑ ↓ keys. C: camera. M: menu.</li>
+        <li><b>Break:</b> at the start of a snooker frame the cue ball is yours to place — hover it (the cursor turns into a hand), hold LMB and drag it anywhere inside the <b>D</b>, then shoot. The same hand cursor appears for ball-in-hand after a foul.</li>
+        <li><b>Aim:</b> when not inspecting, move the mouse / drag on the table. Dotted line = cue-ball path, ring = contact point, gold line = object-ball direction. <b>🔓 Aim</b> locks the aim so mouse drags orbit instead (L); <b>◀ ▶</b> nudge finely, ← → keys too, <b>Shift + ← →</b> for micro steps on long shots.</li>
+        <li><b>Shoot:</b> set power on the bar (− / + step it), then tap <b>SHOOT</b> — fires instantly at the shown power, never charging by accident. Or <b>hold HOLD / Space</b> to charge and release to fire.</li>
+        <li><b>Fine aim:</b> ← → keys (Shift = micro). Power: ↑ ↓ keys. L: aim lock. C: camera. H: tidy UI. M: menu.</li>
         <li><b>Spin:</b> drag the dot on the ball pad. Top = follow, bottom = draw, sides = swerve. Double-click resets.</li>
-        <li><b>Camera:</b> 🎥 button cycles aim / top / free. Right-drag orbits, wheel zooms. Two fingers orbit &amp; pinch on mobile.</li>
+        <li><b>Camera:</b> 🎥 button flips aim / top (C). <b>Hold right or middle mouse</b> to inspect the cue ball — the view starts on the white and drags orbit around it; wheel zooms. Two fingers orbit &amp; pinch on mobile.</li>
+        <li><b>Inspect a ball:</b> click any other ball to orbit <i>it</i> for a close reading (wheel zooms in &amp; out). While inspecting, the cue is locked — Esc, click the cue ball / empty cloth, or 🎥 releases back to the cue so you can aim and shoot again.</li>
+        <li><b>Replay:</b> ↺ button (or R) replays your last shot ball-for-ball — orbit the camera freely while it plays. R / Esc stops and snaps back to the live table.</li>
+        <li><b>Clean view:</b> 👁 button (or H) hides the side panels, leaving a slim shoot bar.</li>
         <li><b>Mobile:</b> rotate to landscape for the full table. Use fullscreen + landscape lock for best feel.</li>
       </ul>
     </div>
@@ -379,6 +453,8 @@ body{text-align:left}
         <div id="qSeg" class="seg"><button data-q="auto" class="on">Auto</button><button data-q="high">High</button><button data-q="med">Med</button><button data-q="low">Low</button></div></div>
       <div class="setRow"><div><div class="t">Sound</div><div class="d">Procedural clicks, cushions &amp; pockets</div></div>
         <div id="soundTgl" class="toggle on"></div></div>
+      <div class="setRow"><div><div class="t">AI preset</div><div class="d">Beginner / club / expert scales AI decision noise only — same physics &amp; rules</div></div>
+        <div id="presetSeg" class="seg"><button data-p="beginner">Beginner</button><button data-p="club" class="on">Club</button><button data-p="expert">Expert</button></div></div>
       <div class="setRow"><div><div class="t">Aim guide</div><div class="d">Prediction line, ghost ball &amp; target direction</div></div>
         <div id="guideTgl" class="toggle on"></div></div>
     </div>
@@ -535,12 +611,12 @@ body{text-align:left}
 
   var W = 100, H = 50;
   var BALL_R = 0.9;
-  var CORNER_R = 2.9, MID_R = 2.5;      // capture radii (x pocketScale)
-  var MOUTH_SKIP = 5.2;                 // near-pocket cushion gap (x pocketScale)
-  var pocketScale = 1;                  // pool tables set 1.28
+  var CORNER_R = 2.2, MID_R = 1.9;      // capture radii (x pocketScale) — kept smaller than the visual hole so pots never feel wider than shown
+  var MOUTH_SKIP = 4.0;                 // near-pocket cushion gap (x pocketScale)
+  var pocketScale = 1;                  // pool tables set 1.18
   var REST_BALL = 0.96, REST_CUSH = 0.72;
-  var STOP_V = 0.22;
-  var DECEL = 7.5, ROLL_DAMP = 0.32;
+  var STOP_V = 0.12;
+  var DECEL = 2.6, ROLL_DAMP = 0.10;
 
   var POCKETS = [
     { x: -50, z: -25, r: CORNER_R, corner: true },
@@ -620,6 +696,34 @@ body{text-align:left}
     return null;
   }
 
+  function pocketR(p) { return p.r * pocketScale; }
+
+  function nearestPocket(x, z) {
+    var best = null, bd = Infinity;
+    for (var i = 0; i < POCKETS.length; i++) {
+      var p = POCKETS[i];
+      var dx = x - p.x, dz = z - p.z, d2 = dx * dx + dz * dz;
+      if (d2 < bd) { bd = d2; best = p; }
+    }
+    return best;
+  }
+
+  // Ball went deep behind the rail inside a pocket mouth but missed the hole:
+  // seat it on the cushion point (just clear of the hole) and bounce it back
+  // into play, so jaw rattles never insta-drop from the failsafe itself.
+  function jawRattle(b, pk, isX, hx, hz, ev) {
+    if (isX) b.x = b.x > 0 ? hx : -hx;
+    else b.z = b.z > 0 ? hz : -hz;
+    var clear = pocketR(pk) + 0.4;
+    var dx = b.x - pk.x, dz = b.z - pk.z;
+    if (dx * dx + dz * dz < clear * clear) {
+      if (isX) b.z = pk.z + (dz >= 0 ? clear : -clear);
+      else b.x = pk.x + (dx >= 0 ? clear : -clear);
+    }
+    if (isX) cushionBounce(b, b.x > 0 ? -1 : 1, 0, ev);
+    else cushionBounce(b, 0, b.z > 0 ? -1 : 1, ev);
+  }
+
   // Single substep. `ev` collects events. `shot` tracks first-hit for rules.
   function substep(balls, dt, ev, shot) {
     var i, b;
@@ -686,26 +790,38 @@ body{text-align:left}
         skipX = true; skipZ = true;
       }
       var hx = W / 2 - BALL_R, hz = H / 2 - BALL_R;
+      // deep escape behind the rail (reachable by slipping through a pocket
+      // mouth and out the other side of its circle): pot only if genuinely
+      // over the hole, else seat on the cushion point and bounce back in.
+      // This runs regardless of the mouth circle so near-misses can't teleport
+      // onto the rail inside capture range.
+      if (Math.abs(b.x) > W / 2 + 4) {
+        var dxp = pk || nearestPocket(b.x, b.z);
+        if (dist2(b.x, b.z, dxp.x, dxp.z) < Math.pow(pocketR(dxp) + 0.5, 2)) {
+          b.potted = true; b.active = false; b.vx = 0; b.vz = 0;
+          if (ev) ev.push({ t: "pot", ball: b, pocket: POCKETS.indexOf(dxp) });
+        } else {
+          jawRattle(b, dxp, true, hx, hz, ev);
+        }
+        continue;
+      }
+      if (Math.abs(b.z) > H / 2 + 4) {
+        var dzp = pk || nearestPocket(b.x, b.z);
+        if (dist2(b.x, b.z, dzp.x, dzp.z) < Math.pow(pocketR(dzp) + 0.5, 2)) {
+          b.potted = true; b.active = false; b.vx = 0; b.vz = 0;
+          if (ev) ev.push({ t: "pot", ball: b, pocket: POCKETS.indexOf(dzp) });
+        } else {
+          jawRattle(b, dzp, false, hx, hz, ev);
+        }
+        continue;
+      }
       if (!skipX) {
         if (b.x > hx) { b.x = hx; if (b.vx > 0) { cushionBounce(b, -1, 0, ev); } }
         else if (b.x < -hx) { b.x = -hx; if (b.vx < 0) { cushionBounce(b, 1, 0, ev); } }
-      } else {
-        // failsafe: if ball escapes far past rail without capture, force-pot it
-        if (Math.abs(b.x) > W / 2 + 4) {
-          b.potted = true; b.active = false; b.vx = 0; b.vz = 0;
-          if (ev) ev.push({ t: "pot", ball: b, pocket: -1 });
-          continue;
-        }
       }
       if (!skipZ) {
         if (b.z > hz) { b.z = hz; if (b.vz > 0) { cushionBounce(b, 0, -1, ev); } }
         else if (b.z < -hz) { b.z = -hz; if (b.vz < 0) { cushionBounce(b, 0, 1, ev); } }
-      } else {
-        if (Math.abs(b.z) > H / 2 + 4) {
-          b.potted = true; b.active = false; b.vx = 0; b.vz = 0;
-          if (ev) ev.push({ t: "pot", ball: b, pocket: -1 });
-          continue;
-        }
       }
     }
 
@@ -802,8 +918,8 @@ body{text-align:left}
   }
 
   function applyShot(cueBall, dx, dz, power, spinSide, spinTop) {
-    // power 0..1 -> speed 8..96
-    var speed = 8 + power * 88;
+    // power 0..1 -> speed 12..117 (lively cloth: breaks travel, soft shots still run)
+    var speed = 12 + power * 105;
     var len = Math.sqrt(dx * dx + dz * dz) || 1;
     cueBall.vx = dx / len * speed;
     cueBall.vz = dz / len * speed;
@@ -825,7 +941,10 @@ body{text-align:left}
 
 </script>
 <script>
-/* Snooker 3D — AI opponent. Picks legal target + pocket, aims with difficulty error. */
+/* Snooker 3D — AI opponent. Picks legal target + pocket, aims with difficulty error.
+   Phase 3: pro ACC/SAF/POW/SPIN stats drive decisions; presets scale only
+   decision noise (same physics for everyone); bounded evaluation budgets;
+   positional play + safety leaves; open-table pool group choice. */
 (function () {
   "use strict";
 
@@ -835,9 +954,56 @@ body{text-align:left}
     hard:   { err: 0.007, powerJitter: 0.04 }
   };
 
+  // Optional presets: scale ONLY aim/power noise, never physics or rules.
+  // beginner = shakier, club = as listed, expert = steadier. Same tables,
+  // same balls, same shoot() path as the player.
+  var PRESETS = {
+    beginner: { label: "Beginner", errMul: 2.1, jitterMul: 2.0 },
+    club:     { label: "Club",     errMul: 1.0, jitterMul: 1.0 },
+    expert:   { label: "Expert",   errMul: 0.55, jitterMul: 0.6 }
+  };
+
   function ballById(balls, id) {
     for (var i = 0; i < balls.length; i++) if (balls[i].id === id) return balls[i];
     return null;
+  }
+
+  // Map the displayed pro stats (acc/saf/pow 0..1) onto the decision model.
+  // err formula is fit so legacy err values reproduce displayed ACC:
+  //   err ~= (1-acc)*0.09 + 0.001  (Viktor .93->.0073, Joe .76->.0226)
+  // saf drives duck threshold + safety softness; pow drives power bias;
+  // spinUse scales applied side/top; wild adds streaky variance.
+  function skillConfig(skill, presetName) {
+    var cfg, pro = null;
+    if (skill && typeof skill === "object") {
+      pro = skill;
+      var errBase = (pro.acc != null) ? ((1 - pro.acc) * 0.09 + 0.001)
+                                      : (pro.err != null ? pro.err : 0.015);
+      cfg = {
+        err: errBase,
+        powerJitter: pro.jitter != null ? pro.jitter : 0.07,
+        saf: pro.saf != null ? pro.saf : 0.6,
+        pow: pro.pow != null ? pro.pow : 0.75,
+        spinUse: pro.spinUse != null ? pro.spinUse : 1,
+        wild: !!pro.wild,
+        acc: pro.acc != null ? pro.acc : 0.85
+      };
+    } else {
+      var d = DIFF[skill] || DIFF.medium;
+      cfg = { err: d.err, powerJitter: d.powerJitter, saf: 0.6, pow: 0.75, spinUse: 1, wild: false, acc: 0.85 };
+    }
+    var p = PRESETS[presetName] || PRESETS.club;
+    cfg.err *= p.errMul;
+    cfg.powerJitter *= p.jitterMul;
+    cfg.preset = presetName || "club";
+    return cfg;
+  }
+
+  function applyPreset(skill, presetName) {
+    var cfg = skillConfig(skill, presetName);
+    // return a plain skill object the rest of the pipeline understands
+    return { err: cfg.err, jitter: cfg.powerJitter, saf: cfg.saf, pow: cfg.pow,
+             spinUse: cfg.spinUse, wild: cfg.wild, acc: cfg.acc, preset: cfg.preset };
   }
 
   // legal targets given rules state from game (expects {redsLeft, onColorAfterRed, colorOrder, nextColor})
@@ -865,6 +1031,40 @@ body{text-align:left}
     return out;
   }
 
+  // "next ball on" after this target, for positional scoring (cheap approximation).
+  function nextTargetsAfter(balls, rules, target) {
+    var out = [], i, b;
+    if (rules.targetBalls) {
+      // pool: next = remaining balls of the same group choice (or 8 if clearing)
+      var grp = target.group && target.group !== "eight" ? target.group : null;
+      for (i = 0; i < balls.length; i++) {
+        b = balls[i];
+        if (!b.active || b.potted || b.isCue || b === target) continue;
+        if (rules.openTable) { if (b.num !== 8) out.push(b); }
+        else if (grp) { if (b.group === grp) out.push(b); }
+        else if (b.num === 8) out.push(b);
+      }
+      if (!out.length) for (i = 0; i < balls.length; i++) {
+        b = balls[i];
+        if (b.active && !b.potted && b.num === 8) { out.push(b); break; }
+      }
+      return out;
+    }
+    if (rules.redsLeft > 0) {
+      if (target.isRed) {
+        for (i = 0; i < balls.length; i++) { b = balls[i]; if (b.active && !b.potted && !b.isRed && !b.isCue) out.push(b); }
+      } else {
+        for (i = 0; i < balls.length; i++) { b = balls[i]; if (b.active && !b.potted && b.isRed) out.push(b); }
+      }
+    } else {
+      var order = ["yellow", "green", "brown", "blue", "pink", "black"];
+      var idx = order.indexOf(target.color);
+      var want = order[idx + 1];
+      if (want) for (i = 0; i < balls.length; i++) { b = balls[i]; if (b.active && !b.potted && b.color === want) { out.push(b); break; } }
+    }
+    return out;
+  }
+
   function pathClear(balls, x1, z1, x2, z2, ignoreA, ignoreB) {
     var R = window.SnookerPhysics.BALL_R * 1.9;
     for (var i = 0; i < balls.length; i++) {
@@ -883,28 +1083,86 @@ body{text-align:left}
     return true;
   }
 
-  function chooseShot(balls, cue, rules, difficulty) {
-    // difficulty: "easy"|"medium"|"hard" string, or a pro skill object
-    // {err, jitter, saf, wild, spinUse}
-    var cfg = DIFF[difficulty] || DIFF.medium;
-    var skill = null;
-    if (difficulty && typeof difficulty === "object") {
-      skill = difficulty;
-      cfg = {
-        err: skill.err != null ? skill.err : 0.015,
-        powerJitter: skill.jitter != null ? skill.jitter : 0.07
-      };
+  // Bounded safety picker: tries K fan angles at the nearest legal target and
+  // picks the leave that is hardest for the opponent (far + near cushion +
+  // no direct reply). Pure heuristic, no physics fork — execution still goes
+  // through the same shoot() as the player.
+  function chooseSafety(balls, cue, targets, cfg, budget) {
+    var evals = 0;
+    var nt = null, nd = 1e9, i;
+    for (i = 0; i < targets.length; i++) {
+      var d = Math.hypot(targets[i].x - cue.x, targets[i].z - cue.z);
+      if (d < nd) { nd = d; nt = targets[i]; }
     }
+    if (!nt) return null;
+    var base = Math.atan2(nt.z - cue.z, nt.x - cue.x);
+    var best = null;
+    var FANS = 12;
+    for (var k = 0; k < FANS; k++) {
+      if (budget && evals > budget) break;
+      var ang = base + (k - FANS / 2) * 0.14 + (Math.random() - 0.5) * 0.05;
+      var gx = cue.x + Math.cos(ang) * nd, gz = cue.z + Math.sin(ang) * nd;
+      evals++;
+      if (!pathClear(balls, cue.x, cue.z, gx, gz, cue, nt)) continue;
+      // leave heuristic: cue ends soft near baulk/top cushion, object ball
+      // stays far from any pocket and far from the cue ball.
+      var cueEndX = gx + Math.cos(ang) * 8, cueEndZ = gz + Math.sin(ang) * 8;
+      cueEndX = Math.max(-48, Math.min(48, cueEndX));
+      cueEndZ = Math.max(-23, Math.min(23, cueEndZ));
+      var cush = Math.min(50 - Math.abs(cueEndX), 25 - Math.abs(cueEndZ)); // small = near cushion = good
+      var sep = Math.hypot(nt.x - cueEndX, nt.z - cueEndZ);
+      var pocketNear = 1e9, P = window.SnookerPhysics.POCKETS;
+      for (var pi = 0; pi < P.length; pi++) {
+        var pd = Math.hypot(nt.x - P[pi].x, nt.z - P[pi].z);
+        if (pd < pocketNear) pocketNear = pd;
+      }
+      // cautious pros (high saf) weight cushion + distance more
+      var w = 0.5 + (cfg.saf || 0.6);
+      var score = -sep * w - pocketNear * 0.4 + cush * 2.2;
+      if (!best || score < best.score) {
+        var pow = Math.min(0.42, Math.max(0.14, 0.16 + nd / 220));
+        pow += ((cfg.pow || 0.75) - 0.75) * 0.08;
+        best = { angle: ang, power: pow, score: score, target: nt,
+                 spinSide: (Math.random() - 0.5) * 0.6 * (cfg.spinUse || 1),
+                 spinTop: -0.25 * (cfg.spinUse || 1), safety: true };
+      }
+    }
+    return best;
+  }
+
+  function chooseShot(balls, cue, rules, difficulty, presetName) {
+    // difficulty: "easy"|"medium"|"hard" string, a pro skill object, or
+    // {skill, preset}. presetName optionally overrides ("beginner"|"club"|"expert").
+    var skill = difficulty, preset = presetName || "club";
+    if (difficulty && typeof difficulty === "object" && difficulty.skill) {
+      skill = difficulty.skill; preset = difficulty.preset || preset;
+    }
+    var cfg = skillConfig(skill, preset);
     var errScale = 1;
-    if (skill && skill.wild) errScale = 0.7 + Math.random() * 0.9; // streaky players
+    if (cfg.wild) errScale = 0.7 + Math.random() * 0.9; // streaky players
     var targets = legalTargets(balls, rules);
     if (!targets.length) return null;
+
+    // Open-table pool: pick the GROUP with the best top-2 leaves first, so
+    // the AI commits to solids/stripes intentionally (bounded: uses pot
+    // scores below, no extra path checks here beyond the main loop).
+    var groupFilter = null;
+    if (rules.openTable) {
+      var groupBest = { solid: 1e9, stripe: 1e9 };
+      var groupCount = { solid: 0, stripe: 0 };
+      // computed properly after the main loop; mark for second pass
+      groupFilter = "__open__";
+    }
+
     var pockets = window.SnookerPhysics.POCKETS;
     var best = null;
+    var evals = 0, BUDGET = 150;
+    var powBias = ((cfg.pow || 0.75) - 0.75) * 0.22; // powerful pros hit firmer
 
     for (var ti = 0; ti < targets.length; ti++) {
       var t = targets[ti];
       for (var pi = 0; pi < pockets.length; pi++) {
+        if (evals++ > BUDGET) break;
         var p = pockets[pi];
         // ghost-ball position: behind target along target->pocket line
         var R = window.SnookerPhysics.BALL_R * 2;
@@ -926,42 +1184,81 @@ body{text-align:left}
         var score = dCue * 1.0 + dTar * 1.4 + cut * 55 + (p.corner ? 2 : 5);
         // prefer higher value colours when choice
         score -= (t.value || 0) * 1.2;
+        // positional bonus: predicted cue end near the next ball on
+        var nxt = nextTargetsAfter(balls, rules, t);
+        if (nxt.length) {
+          var roll = 10 + dCue * 0.12;
+          var dirx = cdx / cd, dirz = cdz / cd;
+          var ex = gx + dirx * roll, ez = gz + dirz * roll;
+          var bl = 1e9;
+          for (var ni = 0; ni < nxt.length && ni < 6; ni++) {
+            var dd = Math.hypot(nxt[ni].x - ex, nxt[ni].z - ez);
+            if (dd < bl) bl = dd;
+          }
+          var posW = 0.22 * (0.5 + (cfg.acc || 0.85) * 0.5);
+          score += bl * posW;
+          if (groupFilter === "__open__" && t.group && t.group !== "eight") {
+            if (score < groupBest[t.group]) groupBest[t.group] = score;
+            groupCount[t.group]++;
+          }
+        } else if (groupFilter === "__open__" && t.group && t.group !== "eight") {
+          if (score < groupBest[t.group]) groupBest[t.group] = score;
+          groupCount[t.group]++;
+        }
         if (!best || score < best.score) best = { target: t, pocket: p, gx: gx, gz: gz, score: score, cut: cut, dCue: dCue, dTar: dTar };
       }
+      if (evals > BUDGET) break;
+    }
+    // open-table commit: keep only the chosen group's best
+    if (groupFilter === "__open__") {
+      var pick = groupBest.solid <= groupBest.stripe ? "solid" : "stripe";
+      if (best && best.target.group && best.target.group !== pick && best.target.num !== 8) {
+        // re-scan cheaply for the best of the picked group (no new path checks)
+        // (best already holds global best; keep it if the gap is huge to avoid
+        //  forcing a near-impossible pot — simple intentionality rule)
+        var gap = Math.abs(groupBest.solid - groupBest.stripe);
+        if (gap < 28) {
+          // force re-pick within group: second bounded pass over cached best only
+          // (full rescan would double the budget; instead keep global best only
+          //  if it belongs to pick, else fall back to safety below unless a
+          //  same-group candidate was within the gap — approximated by keeping
+          //  global best when gap is small is wrong, so play safe instead)
+          var safe = chooseSafety(balls, cue, targets.filter(function (b) { return b.group === pick; }), cfg, 40);
+          if (safe) { safe.groupPick = pick; return safe; }
+        }
+      }
+      if (best) best.groupPick = pick;
     }
     if (!best) {
-      // No clean pot: play safe at nearest legal target, soft
-      var nt = null, nd = 1e9;
-      for (var i = 0; i < targets.length; i++) {
-        var d = Math.hypot(targets[i].x - cue.x, targets[i].z - cue.z);
-        if (d < nd) { nd = d; nt = targets[i]; }
-      }
-      if (!nt) return null;
-      var ang = Math.atan2(nt.z - cue.z, nt.x - cue.x);
-      ang += (Math.random() - 0.5) * 0.1;
-      return { angle: ang, power: Math.min(0.55, 0.25 + nd / 160), spinSide: 0, spinTop: 0.1, target: nt, safety: true };
+      // No clean pot: bounded safety instead of a hopeful pot
+      return chooseSafety(balls, cue, targets, cfg, 40);
     }
     // cautious pros duck tough pots and play safe instead
-    var duckCut = skill && skill.saf != null ? (1.25 - skill.saf * 0.55) : 1.3;
+    var duckCut = 1.25 - (cfg.saf != null ? cfg.saf : 0.6) * 0.55;
     if (best.cut > duckCut && !(rules.targetBalls && rules.targetBalls.length === 1)) {
       var snt = best.target;
+      var safe2 = chooseSafety(balls, cue, [snt], cfg, 20);
+      if (safe2) return safe2;
       var sang = Math.atan2(snt.z - cue.z, snt.x - cue.x);
       return { angle: sang, power: Math.min(0.4, 0.2 + best.dCue / 200), spinSide: 0, spinTop: -0.2, target: snt, safety: true };
     }
     var aimAng = Math.atan2(best.gz - cue.z, best.gx - cue.x);
     aimAng += (Math.random() - 0.5) * 2 * cfg.err * errScale * (1 + best.cut);
-    var power = Math.min(1, Math.max(0.12, (best.dCue + best.dTar * 0.9) / 150 + best.cut * 0.18));
+    var power = Math.min(1, Math.max(0.12, (best.dCue + best.dTar * 0.9) / 150 + best.cut * 0.18 + powBias));
     power += (Math.random() - 0.5) * cfg.powerJitter;
     power = Math.max(0.1, Math.min(0.95, power));
-    var useSpin = skill && skill.spinUse != null ? skill.spinUse : 1;
+    var useSpin = cfg.spinUse != null ? cfg.spinUse : 1;
     return {
       angle: aimAng, power: power,
-      spinSide: 0, spinTop: (best.cut > 0.5 ? 0.25 : 0.12) * useSpin,
-      target: best.target, pocket: best.pocket, safety: false
+      spinSide: (best.cut > 0.9 ? 0.3 : 0) * useSpin,
+      spinTop: (best.cut > 0.5 ? 0.25 : 0.12) * useSpin,
+      target: best.target, pocket: best.pocket, safety: false, groupPick: best.groupPick || null
     };
   }
 
-  window.SnookerAI = { chooseShot: chooseShot, legalTargets: legalTargets, DIFF: DIFF };
+  window.SnookerAI = { chooseShot: chooseShot, legalTargets: legalTargets,
+    chooseSafety: chooseSafety, applyPreset: applyPreset,
+    skillConfig: skillConfig, DIFF: DIFF, PRESETS: PRESETS };
 })();
 
 </script>
@@ -970,6 +1267,10 @@ body{text-align:left}
    Classic script, needs THREE on window. Cheap materials, no shadows from decor. */
 (function () {
   "use strict";
+
+  // Venue system: one room, three dresses (QF back room, SF hall, final arena).
+  // build() stashes material/mesh refs in V; setVenue(id) recolors + toggles.
+  var V = { current: "backroom", grp: null };
 
   function textPoster(w, h, lines, bg, fg, accent) {
     var c = document.createElement("canvas"); c.width = w; c.height = h;
@@ -989,6 +1290,24 @@ body{text-align:left}
     return t;
   }
 
+  function neonTexture(lines) {
+    // glowing pub sign on transparent bg (MeshBasicMaterial, cheap)
+    var c = document.createElement("canvas"); c.width = 512; c.height = 192;
+    var g = c.getContext("2d");
+    g.clearRect(0, 0, 512, 192);
+    g.textAlign = "center";
+    lines.forEach(function (L) {
+      g.font = (L.big ? "bold " : "") + L.size + "px Georgia, serif";
+      g.shadowColor = L.glow; g.shadowBlur = 22;
+      g.fillStyle = L.color;
+      g.fillText(L.text, 256, L.y);
+      g.fillText(L.text, 256, L.y); // second pass = stronger neon core
+    });
+    var t = new THREE.CanvasTexture(c);
+    t.anisotropy = 4; t.encoding = THREE.sRGBEncoding;
+    return t;
+  }
+
   function build(scene) {
     var grp = new THREE.Group();
     var W = 420, D = 320, H = 85;
@@ -996,6 +1315,7 @@ body{text-align:left}
     var wallMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x14342a).convertSRGBToLinear(), roughness: 0.95 });
     var wainsMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x2c1c10).convertSRGBToLinear(), roughness: 0.8 });
     var trimMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0xb08d3e).convertSRGBToLinear(), roughness: 0.4, metalness: 0.7 });
+    var ceilMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x0b0e0c).convertSRGBToLinear(), roughness: 1 });
 
     function wall(w, h, x, y, z, ry) {
       var m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wallMat);
@@ -1015,8 +1335,7 @@ body{text-align:left}
     wall(D, H, W / 2, 20, 0, -Math.PI / 2);
 
     // ceiling
-    var ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D),
-      new THREE.MeshStandardMaterial({ color: new THREE.Color(0x0b0e0c).convertSRGBToLinear(), roughness: 1 }));
+    var ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), ceilMat);
     ceil.rotation.x = Math.PI / 2; ceil.position.y = 62; grp.add(ceil);
     // beams
     var beamMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x1d130b).convertSRGBToLinear(), roughness: 0.85 });
@@ -1099,6 +1418,10 @@ body{text-align:left}
         bot.position.set(-24 + bi * 5.2, 4.5 + s * 10, -4); barG.add(bot);
       }
     }
+    // warm back-glow panel behind the bottles
+    var backGlow = new THREE.Mesh(new THREE.PlaneGeometry(56, 15),
+      new THREE.MeshBasicMaterial({ color: 0x8a5226, fog: false }));
+    backGlow.position.set(0, 8, -6.5); barG.add(backGlow);
     // stools
     var stoolMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x1a1d20).convertSRGBToLinear(), roughness: 0.6 });
     for (var st = -2; st <= 2; st++) {
@@ -1116,11 +1439,126 @@ body{text-align:left}
     barG.position.set(176, 0, 40); barG.rotation.y = -Math.PI / 2;
     grp.add(barG);
 
+    // glowing house sign: one texture per venue, swapped by setVenue()
+    var signTex = {
+      backroom: neonTexture([
+        { text: "THE CROWN & CUE", size: 56, big: 1, y: 78, color: "#ffd98a", glow: "#ff9a3c" },
+        { text: "★ FINE ALES · SNOOKER ★", size: 28, y: 132, color: "#ff9a5c", glow: "#ff5a3c" }
+      ]),
+      crownhall: neonTexture([
+        { text: "CROWN HALL", size: 64, big: 1, y: 80, color: "#cfe4ff", glow: "#4a86ff" },
+        { text: "★ SEMI-FINAL ★", size: 30, y: 134, color: "#ffd98a", glow: "#ff9a3c" }
+      ]),
+      arena: neonTexture([
+        { text: "GRAND FINAL", size: 66, big: 1, y: 80, color: "#ffe9b0", glow: "#ffb63c" },
+        { text: "★ CROWN OPEN ★", size: 30, y: 134, color: "#ff9a5c", glow: "#ff5a3c" }
+      ])
+    };
+    var houseSign = new THREE.Mesh(new THREE.PlaneGeometry(96, 36),
+      new THREE.MeshBasicMaterial({ map: signTex.backroom, transparent: true, fog: false }));
+    houseSign.position.set(0, 40, -D / 2 + 1.5); grp.add(houseSign);
+    var barSign = new THREE.Mesh(new THREE.PlaneGeometry(34, 13),
+      new THREE.MeshBasicMaterial({ map: neonTexture([
+        { text: "BAR ▸", size: 64, big: 1, y: 100, color: "#ff7a6a", glow: "#ff3a2a" }
+      ]), transparent: true, fog: false }));
+    barSign.position.set(W / 2 - 1.5, 28, 40); barSign.rotation.y = -Math.PI / 2; grp.add(barSign);
+
+    // warm wall sconces (emissive quads + dark brackets, no extra lights)
+    var sconceGlow = new THREE.MeshBasicMaterial({ color: 0xffc37a, fog: false });
+    var sconceBase = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x1a120a).convertSRGBToLinear(), roughness: 0.8 });
+    [-120, 0, 120].forEach(function (x) {
+      [-1, 1].forEach(function (s) {
+        var glow = new THREE.Mesh(new THREE.PlaneGeometry(5, 8), sconceGlow);
+        glow.position.set(x, 30, s * (D / 2 - 1.2));
+        if (s < 0) glow.rotation.y = 0; else glow.rotation.y = Math.PI;
+        grp.add(glow);
+        var brk = new THREE.Mesh(new THREE.BoxGeometry(3, 1.4, 1), sconceBase);
+        brk.position.set(x, 25.4, s * (D / 2 - 1.6)); grp.add(brk);
+      });
+    });
+
+    // hanging round banners (SF + final only), flanking the house sign
+    function hangBanner(tex, x, z) {
+      var g = new THREE.Group();
+      var cloth = new THREE.Mesh(new THREE.PlaneGeometry(52, 16),
+        new THREE.MeshBasicMaterial({ map: tex, side: THREE.DoubleSide }));
+      cloth.position.y = -9; g.add(cloth);
+      var rodMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x1a1d20).convertSRGBToLinear(), roughness: 0.6, metalness: 0.6 });
+      var rod = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 56, 8), rodMat);
+      rod.rotation.z = Math.PI / 2; g.add(rod);
+      [-24, 24].forEach(function (x) {
+        var rope = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 8, 6), rodMat);
+        rope.position.set(x, 4, 0); g.add(rope);
+      });
+      g.position.set(x, 54, z);
+      g.visible = false;
+      grp.add(g);
+      return g;
+    }
+    var sfTex = textPoster(512, 160, [
+      { text: "SEMI-FINAL", size: 72, big: 1 }, { text: "CROWN HALL", size: 40, color: "#e8b64c" }
+    ], "#12233f", "#f2e7c9", "#7fb2ff");
+    var finTex = textPoster(512, 160, [
+      { text: "GRAND FINAL", size: 72, big: 1 }, { text: "$8,000", size: 44, color: "#e8b64c" }
+    ], "#1a0f10", "#ffe9b0", "#e0b84e");
+    var sfBannerL = hangBanner(sfTex, -80, -40);
+    var sfBannerR = hangBanner(sfTex, 80, -40);
+    var finBannerL = hangBanner(finTex, -80, -40);
+    var finBannerR = hangBanner(finTex, 80, -40);
+
+    // arena extras: corner glow pillars + crowd risers (final only)
+    var arenaExtras = new THREE.Group();
+    var pillarMat = new THREE.MeshBasicMaterial({ color: 0xffc37a, fog: false });
+    [[-150, -110], [150, -110], [-150, 110], [150, 110]].forEach(function (pt) {
+      var pil = new THREE.Mesh(new THREE.BoxGeometry(4, 70, 4), pillarMat);
+      pil.position.set(pt[0], 25, pt[1]); arenaExtras.add(pil);
+    });
+    var riserMat = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x141018).convertSRGBToLinear(), roughness: 0.9 });
+    var bodyCols = [0x3a4a5a, 0x5a3a3a, 0x3a5a3a, 0x4a4a5a, 0x5a5a3a, 0x2a2a30];
+    var headCols = [0xd8a882, 0xb8825a, 0x8a5a3a, 0xe8c8a8];
+    [-1, 1].forEach(function (sd) {
+      var riser = new THREE.Mesh(new THREE.BoxGeometry(150, 6, 16), riserMat);
+      riser.position.set(0, -19, sd * (D / 2 - 30)); arenaExtras.add(riser);
+      for (var pi = 0; pi < 12; pi++) {
+        var px = -66 + pi * 12 + (sd > 0 ? 3 : -3);
+        var body = new THREE.Mesh(new THREE.BoxGeometry(3.4, 7, 2.2),
+          new THREE.MeshStandardMaterial({ color: new THREE.Color(bodyCols[(pi + (sd > 0 ? 2 : 0)) % bodyCols.length]).convertSRGBToLinear(), roughness: 1 }));
+        body.position.set(px, -12.5, sd * (D / 2 - 30)); arenaExtras.add(body);
+        var head = new THREE.Mesh(new THREE.SphereGeometry(1.4, 10, 8),
+          new THREE.MeshStandardMaterial({ color: new THREE.Color(headCols[pi % headCols.length]).convertSRGBToLinear(), roughness: 0.8 }));
+        head.position.set(px, -7.6, sd * (D / 2 - 30)); arenaExtras.add(head);
+      }
+    });
+    arenaExtras.visible = false;
+    grp.add(arenaExtras);
+
     scene.add(grp);
+    // stash refs for setVenue()
+    V.grp = grp; V.wallMat = wallMat; V.wainsMat = wainsMat; V.trimMat = trimMat;
+    V.ceilMat = ceilMat; V.houseSign = houseSign; V.signTex = signTex;
+    V.sfBanners = [sfBannerL, sfBannerR]; V.finBanners = [finBannerL, finBannerR]; V.arenaExtras = arenaExtras;
+    if (V.pending) { var pv = V.pending; V.pending = null; setVenue(pv); }
     return grp;
   }
 
-  window.SnookerClub = { build: build };
+  function setVenue(id) {
+    if (!V.grp) { V.pending = id; return; } // build() hasn't run yet
+    V.current = id;
+    var wallC = 0x14342a, trimC = 0xb08d3e, wainsC = 0x2c1c10, ceilC = 0x0b0e0c;
+    if (id === "crownhall") { wallC = 0x16263f; trimC = 0xd8b04a; wainsC = 0x1a140d; ceilC = 0x0a0c12; }
+    else if (id === "arena") { wallC = 0x0a0d16; trimC = 0xe0b84e; wainsC = 0x0d0a08; ceilC = 0x05060a; }
+    V.wallMat.color.set(wallC).convertSRGBToLinear();
+    V.trimMat.color.set(trimC).convertSRGBToLinear();
+    V.wainsMat.color.set(wainsC).convertSRGBToLinear();
+    V.ceilMat.color.set(ceilC).convertSRGBToLinear();
+    V.houseSign.material.map = V.signTex[id] || V.signTex.backroom;
+    V.houseSign.material.needsUpdate = true;
+    V.sfBanners.forEach(function (b) { b.visible = (id === "crownhall"); });
+    V.finBanners.forEach(function (b) { b.visible = (id === "arena"); });
+    V.arenaExtras.visible = (id === "arena");
+  }
+
+  window.SnookerClub = { build: build, setVenue: setVenue, venue: function () { return V.current; } };
 })();
 
 </script>
@@ -1260,8 +1698,18 @@ body{text-align:left}
 (function () {
   "use strict";
 
-  var VERSION = "1.3.0";
+  var VERSION = "1.5.0";
   var UPDATE_LOG = [
+    { v: "1.5.0", d: "2026-12-09", items: ["Tournament venues: quarter-final in The Back Room, semi-final in Crown Hall, grand final in the Grand Arena (crowd, glow pillars, banners, neon) — bracket, prematch and HUD all show where you are playing", "Replay last shot: ↺ HUD button (or R) replays the previous shot ball-for-ball with a free camera; Esc stops. Recording is automatic during every shot"] },
+    { v: "1.4.0", d: "2026-12-08", items: ["Inspect camera replaces free roam: hold right/middle mouse to orbit the cue ball (camera starts on the white), click any other ball to inspect it with zoom — cue controls lock while inspecting, release/Esc to play again", "AI Phase 3: pro ACC/SAF/POW/SPIN stats now all drive shot choice, beginner/club/expert presets scale only decision noise (same physics), bounded positional + safety search, open-table pool group choice", "Practice challenges: long pots, positional and safety drills with fixed layouts, 5-attempt scoring and local bests", "AI plays under the same chalk/miscue rules as you (pros just chalk more often)"] },
+    { v: "1.3.8", d: "2026-12-08", items: ["Orbit targets: hover any ball for a chip that locks the camera onto it (removed in v1.4.0)"] },
+    { v: "1.3.7", d: "2026-12-08", items: ["Right-drag now orbits the camera (rotate + tilt) like middle-drag; scroll zooms in every view (aim/top/free)", "Compact PC control bar + 👁/H tidy mode that hides the side panels", "Warmer pub venue: wood floorboards, rug, neon signs, wall sconces, glowing bar shelves"] },
+    { v: "1.3.6", d: "2026-12-08", items: ["Camera controls: holding middle mouse now turns the camera around (orbits); panning moved to Shift-drag"] },
+    { v: "1.3.5", d: "2026-12-08", items: ["Rounded cushion noses: every cushion end near a pocket gets a bevelled green cap so the jaws curve into the holes, and mouths pulled slightly back so pockets read a touch wider"] },
+    { v: "1.3.4", d: "2026-12-08", items: ["Pocket surrounds: rails and cushions wrap tangent around every hole — wood back pieces behind the middle pockets and L-shaped corner wraps, so each pocket sits bored through the rail like the reference, still with flat rims and zero crossings"] },
+    { v: "1.3.3", d: "2026-12-08", items: ["Pocket visuals rebuilt: true gaps in cushions and rails, flat rims instead of raised lips, black holes sit above the cloth so no green cuts across the openings", "Mouse controls remapped — hold middle mouse to pan, drag right mouse to aim (left-drag aims when unlocked, orbits when aim is locked)", "Free/top cameras pan around the stored target instead of drifting back to the table centre"] },
+    { v: "1.3.2", d: "2026-12-08", items: ["Tighter pockets matched to the visuals: smaller capture radii and mouth gaps, failsafe only drops balls genuinely over a pocket (no more suction wider than shown)", "Flush pocket trims instead of raised lips; pool pockets tightened too", "Livelier cloth: faster shot speeds with lower rolling resistance so breaks travel and soft shots still run", "Precise aiming: ~4x finer nudge steps (◀ ▶ and ← →), Shift gives micro steps for long shots", "Snooker frames start with the cue ball in hand in the D — hover shows a grab hand, hold LMB to drag and place the break"] },
+    { v: "1.3.1", d: "2026-12-07", items: ["Shot reliability: tap SHOOT fires instantly at shown power (no charge drift); HOLD / Space hold-to-charge kept as the optional charge path", "Aim lock (🔓/🔒, L key) + on-screen ◀ ▶ fine nudge with hold-repeat for mouse-only and touch play", "Power − / + steppers for precise touch power; every control shows a readable disabled reason and double shots are blocked", "Pointer capture + safe cancel on pointercancel, blur, hidden tab and menu changes; charging/drags never stick", "Standalone offline re-download repaired: re-saves the self-contained file when src/ files are absent, engine + portraits intact"] },
     { v: "1.3.0", d: "2026-12-07", items: ["Tournament mode: 8-player single-elimination bracket, prize money, career earnings", "7 AI pros with generated face avatars and unique stats (accuracy/safety/power/spin)", "8-ball pool in single player (vs AI pros or practice) with stripes/solids, open table, golden break", "Chalking mechanic: chalk meter, miscues on low chalk, chalk cube + tip wear", "Realistic two-piece cue with linen wrap, joint and layered tip that wears with chalk", "Table upgrade: diamond sights, leather pocket collars, richer lighting", "Full snooker-club scenery: posters, side tables, bar, trophy, beams"] },
     { v: "1.2.0", d: "2026-12-06", items: ["Vs AI opponent with 3 difficulties + safety play", "Full snooker scoring: reds/colours alternation, respot, fouls (min 4), ball-in-hand", "Aim prediction line with ghost-ball + target direction", "Spin (side/top) pad with visible cue-ball curve", "Adaptive quality (auto drops pixel-ratio/shadows to hold 60fps)", "One-click offline download (single self-contained .html file)", "Landscape lock prompt + fullscreen on mobile", "Procedural cloth/wood/floor textures and club lamp rig — zero image assets", "Procedural WebAudio: cue, ball clicks, cushions, pockets, foul, win"] },
     { v: "1.1.0", d: "2026-11-20", items: ["2-player local frame + practice table", "Ball-in-hand placement after scratch", "Top / aim / free camera modes", "Power meter, fine-aim keys, touch controls"] },
@@ -1280,6 +1728,124 @@ body{text-align:left}
   ];
   function proById(id) { for (var i = 0; i < PROS.length; i++) if (PROS[i].id === id) return PROS[i]; return null; }
 
+  /* ---------------- practice challenges (Phase 3: repeatable drills, local bests) ---------------- */
+  var CHALLENGES = [
+    { id: "longpot", name: "Long pots", desc: "Cue in the D, black on its spot. 5 attempts — pot the black.", attempts: 5 },
+    { id: "position", name: "Positional", desc: "Pot the red and stop the cue inside the gold zone near pink. 5 attempts.", attempts: 5 },
+    { id: "safety", name: "Safeties", desc: "Hit the red without potting and leave the cue in baulk. 5 attempts.", attempts: 5 }
+  ];
+  function challengeBest() {
+    try { return JSON.parse(localStorage.getItem("snooker3d.challenges") || "{}"); }
+    catch (e) { return {}; }
+  }
+  function saveChallengeBest(id, score) {
+    try {
+      var b = challengeBest();
+      if (!b[id] || score > b[id]) { b[id] = score; localStorage.setItem("snooker3d.challenges", JSON.stringify(b)); return true; }
+    } catch (e) {}
+    return false;
+  }
+  function mkChBall(id, color, x, z, opts) {
+    var P = window.SnookerPhysics;
+    var b = { id: id, color: color, x: x, z: z, vx: 0, vz: 0, spinSide: 0, spinTop: 0,
+      active: true, potted: false, isCue: color === "cue", isRed: color === "red", isPool: false,
+      value: color === "red" ? 1 : (P.COLORS[color] ? P.COLORS[color].value : 0),
+      css: color === "cue" ? "#f4f1ea" : color === "red" ? "#c81f2e" : (P.COLORS[color] ? P.COLORS[color].css : "#fff") };
+    if (opts) for (var k in opts) b[k] = opts[k];
+    return b;
+  }
+  function setCustomBalls(list) {
+    if (G.replaying) stopReplay(true);
+    for (var id in G.ballMeshById) scene.remove(G.ballMeshById[id]);
+    G.ballMeshById = {};
+    G.balls = list;
+    for (var i = 0; i < G.balls.length; i++) {
+      var b = G.balls[i];
+      b._sink = null; b._counted = false;
+      if (b.isCue) G.cueBall = b;
+      meshForBall(b);
+    }
+    syncBallMeshes(); updateAimVisual();
+  }
+  function placeChallengeBalls(id) {
+    if (id === "longpot") {
+      setCustomBalls([mkChBall("cue", "cue", -32, 0), mkChBall("black", "black", 38, 0)]);
+      G.redsLeft = 0; G.expectingRed = false; G.nextColorIdx = 5; // black on
+    } else if (id === "position") {
+      setCustomBalls([mkChBall("cue", "cue", -10, 0), mkChBall("red0", "red", 10, 0), mkChBall("pink", "pink", 25, 0)]);
+      G.redsLeft = 1; G.expectingRed = true; G.nextColorIdx = 0;
+    } else {
+      // safety: cue baulk, red mid, colours as blockers, black far
+      setCustomBalls([mkChBall("cue", "cue", -32, 0), mkChBall("red0", "red", 8, 2),
+        mkChBall("yellow", "yellow", 0, 8), mkChBall("green", "green", 0, -8), mkChBall("black", "black", 38, 0)]);
+      G.redsLeft = 1; G.expectingRed = true; G.nextColorIdx = 0;
+    }
+    G.ballInHand = false; G.ballInHandFree = false;
+  }
+  function startChallenge(id) {
+    lastChallengeId = id;
+    var ch = null;
+    for (var i = 0; i < CHALLENGES.length; i++) if (CHALLENGES[i].id === id) ch = CHALLENGES[i];
+    if (!ch) return;
+    newFrame("practice", "snooker");
+    G.challenge = { id: id, attempt: 1, score: 0, attempts: ch.attempts };
+    placeChallengeBalls(id);
+    G.phase = "aim"; G.started = true;
+    updateHUD();
+    showMenu("none");
+    toast(ch.name + " — attempt 1/" + ch.attempts + ": " + ch.desc, 3200);
+    updateHUD();
+  }
+  function scoreChallengeShot(potted, first) {
+    var ch = G.challenge;
+    if (!ch) return false;
+    var gained = 0, why = "";
+    if (ch.id === "longpot") {
+      var blackDown = potted.some(function (b) { return b.color === "black"; });
+      var cueDown = potted.some(function (b) { return b.isCue; });
+      if (blackDown && !cueDown) { gained = 1; why = "Long black potted! +1"; }
+      else if (cueDown) why = "Scratch — no point";
+      else why = "Missed — no point";
+    } else if (ch.id === "position") {
+      var redDown = potted.some(function (b) { return b.isRed; });
+      var cueDown2 = potted.some(function (b) { return b.isCue; });
+      if (redDown && !cueDown2 && G.cueBall) {
+        var d = Math.hypot(G.cueBall.x - 25, G.cueBall.z - 0);
+        if (d < 8) { gained = 2; why = "Perfect position! +2"; }
+        else if (d < 16) { gained = 1; why = "Red potted, cue runs on — +1"; }
+        else why = "Red potted but cue ran too far — +0 shape";
+      } else if (cueDown2) why = "Scratch — +0";
+      else why = "No red — +0";
+    } else {
+      var hitRed = first && first.isRed;
+      var anyDown = potted.length > 0;
+      var cueInBaulk = G.cueBall && G.cueBall.x < -18;
+      if (hitRed && !anyDown && cueInBaulk) { gained = 2; why = "Textbook safety! +2"; }
+      else if (hitRed && !anyDown) { gained = 1; why = "Safe contact — +1 (cue left short of baulk)"; }
+      else if (!hitRed) why = "Wrong first contact — +0";
+      else why = "Potted on a safety drill — +0";
+    }
+    ch.score += gained;
+    toast("Attempt " + ch.attempt + "/" + ch.attempts + ": " + why + " (total " + ch.score + ")", 2600);
+    ch.attempt++;
+    if (ch.attempt > ch.attempts) {
+      var isBest = saveChallengeBest(ch.id, ch.score);
+      var nm = "Challenge over: " + ch.score + "/" + (ch.id === "position" || ch.id === "safety" ? ch.attempts * 2 : ch.attempts) + (isBest ? " — new best!" : " (best " + (challengeBest()[ch.id] || 0) + ")");
+      var doneId = ch.id; G.challenge = null; lastChallengeId = doneId;
+      setTimeout(function () {
+        G.phase = "over"; updateHUD();
+        el.winTitle.textContent = nm;
+        el.winSub.textContent = "practice challenge · " + doneId;
+        el.winStats.innerHTML = "<div>Score <b>" + ch.score + "</b> over " + ch.attempts + " attempts.</div>";
+        showMenu("win");
+      }, 900);
+      return true; // challenge over; caller should skip normal flow
+    }
+    // next attempt: same repeatable layout
+    setTimeout(function () { if (G.challenge) { placeChallengeBalls(G.challenge.id); G.phase = "aim"; updateHUD(); } }, 600);
+    return true;
+  }
+
   /* ---------------- tournament ---------------- */
   var PRIZES = { QF: 100, SF: 400, RU: 1500, WIN: 8000 };
   var T_ROUNDS = ["Quarter-final", "Semi-final", "Final"];
@@ -1295,25 +1861,27 @@ body{text-align:left}
   var D_CENTER = { x: -30, z: 0 }, D_R = 6;
 
   /* ---------------- settings ---------------- */
-  var S = { quality: "auto", qLevel: 0, sound: true, guide: true, diff: "medium" };
+  var S = { quality: "auto", qLevel: 0, sound: true, guide: true, diff: "medium", aiPreset: "club" };
   try {
     var saved = JSON.parse(localStorage.getItem("snooker3d.settings") || "{}");
     for (var k in saved) S[k] = saved[k];
+    if (S.aiPreset !== "beginner" && S.aiPreset !== "club" && S.aiPreset !== "expert") S.aiPreset = "club";
   } catch (e) {}
-  function saveS() { try { localStorage.setItem("snooker3d.settings", JSON.stringify({ quality: S.quality, sound: S.sound, guide: S.guide, diff: S.diff })); } catch (e) {} }
+  function saveS() { try { localStorage.setItem("snooker3d.settings", JSON.stringify({ quality: S.quality, sound: S.sound, guide: S.guide, diff: S.diff, aiPreset: S.aiPreset })); } catch (e) {} }
 
   /* ---------------- dom ---------------- */
   function $(id) { return document.getElementById(id); }
   var el = {};
-  ["app","glCtn","hud","menuBtn","camBtn","p1card","p2card","p1name","p1score","p1break","p2name","p2score","p2break",
-   "p1ava","p2ava","frameNo","redsLeft","modeMsg","toast","powerTrack","powerFill","powerVal","shootBtn","guideBtn","spinPad","spinDot",
+  ["app","glCtn","hud","menuBtn","camBtn","replayBtn","focusBtn","uiBtn","orbitChip","controls","p1card","p2card","p1name","p1score","p1break","p2name","p2score","p2break",
+   "p1ava","p2ava","frameNo","redsLeft","modeMsg","toast","powerTrack","powerFill","powerVal","shootBtn","holdBtn","powMinus","powPlus",
+   "lockBtn","nudgeL","nudgeR","guideBtn","spinPad","spinDot",
    "chalkBtn","chalkFill","chalkPct","bihBar","menuOverlay","menuMain","menuHow","menuLog","menuSet","menuWin","menuAi","menuPool",
    "menuTourney","menuPre","newAiBtn","new2pBtn","newPrBtn","poolMenuBtn","tourneyBtn",
    "howBtn","logBtn","setBtn","offBtn","fsBtn","resumeBtn","howBack","logBack","setBack","logList","winTitle","winStats","winSub",
    "winRematch","winMenu","soundTgl","guideTgl","loadMsg","loading","rotate","rotateGo","rotateLater","qSeg",
    "menuVersion","verLbl","aiGrid","aiBack","poolVsBtn","poolPrBtn","poolBack",
    "careerEl","prizeEl","bracketEl","tourneyStartBtn","tourneyBack",
-   "preAvatar","preName","preStats","prePrize","preGoBtn","preBackBtn"].forEach(function (id) { el[id] = $(id); });
+   "preAvatar","preName","preStats","prePrize","prePreset","preGoBtn","preBackBtn","presetSeg","menuCh","chGrid","chBack","chalBtn"].forEach(function (id) { el[id] = $(id); });
 
   function toast(msg, ms) {
     if (!el.toast) return;
@@ -1334,14 +1902,17 @@ body{text-align:left}
     brk: 0, balls: [], cueBall: null,
     phase: "menu", // menu|aim|ballsMoving|over
     ballInHand: false, ballInHandFree: false, aiming: true,
-    aimAngle: 0, power: 0.55, charging: false, chargeDir: 1,
+    aimAngle: 0, aimLocked: false, tapPower: 0.55,
+    power: 0.55, charging: false, chargeDir: 1,
     spin: { x: 0, y: 0.15 },
     chalk: 100, chalking: false,
-    camMode: "aim", aiBusy: false,
+    camMode: "aim", aiBusy: false, shotLockUntil: 0,
     shot: null, shotPotted: [], stillFrames: 0,
+    trail: null, replaying: false, // shot-trail recording + replay playback state
     practice: false,
     pool: null, // pool house-rules state
-    tourney: null // tournament state
+    tourney: null, // tournament state
+    challenge: null // {id, attempt, score} practice drill, or null
   };
 
   function targetValue() {
@@ -1369,7 +1940,14 @@ body{text-align:left}
   var ballMeshes = {}, cueGroup = null, cueTip = null;
   var aimGroup = null, aimLine = null, ghostRing = null, targetLine = null;
   var spotLight = null;
-  var camState = { theta: 0, phi: 0.62, dist: 46, tx: 0, tz: 0 };
+  var camState = { theta: 0.9, phi: 0.62, dist: 34, aimZoom: 1, topH: 108 };
+  // Inspect (ball-orbit) camera: replaces the old free-roam orbit camera.
+  // inspect.ball = ball object being orbited (null = playing, cue movable).
+  // inspectHold = right/middle mouse held (temporary cue-ball inspect).
+  var inspect = { ball: null, theta: 0.9, phi: 0.55, dist: 34 };
+  var inspectHold = false;
+  // replay: replayFrames = recorded [x,z,live...] per frame; replaySaved = live states to restore
+  var replayFrames = null, replayIdx = 0, replayAcc = 0, replayHoldT = 0, replaySaved = null;
   var fpsAcc = 0, fpsN = 0, fpsT = 0, autoQ = 0; // 0 high 1 med 2 low
   var clock = { last: 0 };
 
@@ -1432,11 +2010,23 @@ body{text-align:left}
 
   function floorTexture() {
     return makeCanvas(256, 256, function (g, w, h) {
-      g.fillStyle = "#111417"; g.fillRect(0, 0, w, h);
-      for (var i = 0; i < 2500; i++) {
-        var a = Math.random() * 0.06;
-        g.fillStyle = Math.random() < 0.5 ? "rgba(255,255,255," + a + ")" : "rgba(0,0,0," + (a + 0.05) + ")";
-        g.fillRect(Math.random() * w, Math.random() * h, 1.4, 1.4);
+      // warm pub floorboards
+      g.fillStyle = "#4a2c16"; g.fillRect(0, 0, w, h);
+      for (var p = 0; p < 8; p++) {
+        var y = p * 32;
+        g.fillStyle = (p % 2) ? "#523219" : "#472a15";
+        g.fillRect(0, y, w, 30);
+        g.fillStyle = "#241408"; g.fillRect(0, y + 30, w, 2); // gap between boards
+        // grain streaks
+        for (var i = 0; i < 26; i++) {
+          g.fillStyle = "rgba(0,0,0," + (0.04 + Math.random() * 0.08) + ")";
+          g.fillRect(Math.random() * w, y + Math.random() * 28, 8 + Math.random() * 30, 1.2);
+        }
+        g.fillStyle = "rgba(255,220,160,0.05)";
+        g.fillRect(0, y, w, 2); // worn top edge highlight
+        // butt joints
+        var jx = (p * 97) % w;
+        g.fillStyle = "#241408"; g.fillRect(jx, y, 2, 30);
       }
     });
   }
@@ -1466,7 +2056,7 @@ body{text-align:left}
     renderer.outputEncoding = THREE.sRGBEncoding;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.setSize(el.glCtn.clientWidth || innerWidth, el.glCtn.clientHeight || innerHeight);
+    renderer.setSize(el.glCtn.clientWidth || innerWidth, el.glCtn.clientHeight || innerHeight, false);
     el.glCtn.appendChild(renderer.domElement);
 
     scene = new THREE.Scene();
@@ -1503,6 +2093,8 @@ body{text-align:left}
     buildAim();
     applyQuality();
     window.addEventListener("resize", onResize);
+    // read-only debug handle for headless geometry tests (scene/camera only)
+    try { window.__snookerDebug = { scene: scene, camera: camera, cam: camState, inspect: inspect, state: function () { return { aim: G.aimAngle, camMode: G.camMode, locked: G.aimLocked, theta: inspect.theta, inspecting: inspectingLabel(), cue: (G.cueBall ? { x: +G.cueBall.x.toFixed(2), z: +G.cueBall.z.toFixed(2) } : null) }; } }; } catch (e) {}
   }
 
   function poolClothTexture() {
@@ -1529,7 +2121,7 @@ body{text-align:left}
       if (!poolClothTex) poolClothTex = poolClothTexture();
       bedMesh.material.map = poolClothTex;
       bedMesh.material.color.set(0xffffff);
-      window.SnookerPhysics.setPocketScale(1.28);
+      window.SnookerPhysics.setPocketScale(1.1);
     } else {
       if (!snookerClothTex) snookerClothTex = clothTexture();
       bedMesh.material.map = snookerClothTex;
@@ -1548,6 +2140,19 @@ body{text-align:left}
     );
     floor.rotation.x = -Math.PI / 2; floor.position.y = -22; floor.receiveShadow = true;
     scene.add(floor);
+    // pub rug under the main table: deep-red with a gold-ish border band
+    var rugEdge = new THREE.Mesh(
+      new THREE.PlaneGeometry(150, 100),
+      new THREE.MeshStandardMaterial({ color: new THREE.Color(0x8a6a2a).convertSRGBToLinear(), roughness: 1 })
+    );
+    rugEdge.rotation.x = -Math.PI / 2; rugEdge.position.y = -21.9; rugEdge.receiveShadow = true;
+    scene.add(rugEdge);
+    var rug = new THREE.Mesh(
+      new THREE.PlaneGeometry(140, 91),
+      new THREE.MeshStandardMaterial({ color: new THREE.Color(0x521c24).convertSRGBToLinear(), roughness: 1 })
+    );
+    rug.rotation.x = -Math.PI / 2; rug.position.y = -21.85; rug.receiveShadow = true;
+    scene.add(rug);
     // lamp rig: bar + 3 shades (hidden in top-down camera — it hangs over the table)
     lampGroup = new THREE.Group();
     var barMat = new THREE.MeshStandardMaterial({ color: 0x1a1d20, roughness: 0.6, metalness: 0.6 });
@@ -1585,14 +2190,22 @@ body{text-align:left}
       var m = new THREE.Mesh(new THREE.BoxGeometry(w, 2.4, d), wood);
       m.position.set(x, 0.4, z); m.castShadow = true; m.receiveShadow = true; scene.add(m);
     }
-    // wooden outer rails (leave pocket gaps visually by splitting)
-    var ext = 3.2;
-    rail(W2 / 2 - 3, RW, -(W2 / 4 + 1.5), -(H2 / 2 + RW / 2 + ext - 3.2 + 1.6));
-    rail(W2 / 2 - 3, RW, (W2 / 4 + 1.5), -(H2 / 2 + RW / 2 + 1.6));
-    rail(W2 / 2 - 3, RW, -(W2 / 4 + 1.5), (H2 / 2 + RW / 2 + 1.6));
-    rail(W2 / 2 - 3, RW, (W2 / 4 + 1.5), (H2 / 2 + RW / 2 + 1.6));
-    rail(RW, H2 + 2 * RW + 2, -(W2 / 2 + RW / 2 + 1.6), 0);
-    rail(RW, H2 + 2 * RW + 2, (W2 / 2 + RW / 2 + 1.6), 0);
+    // wooden rails: side runs stop tangent to each pocket ring, with solid wood
+    // tucked in tight behind/around every hole (hairline seams only)
+    rail(43.7, RW, -24.85, -(H2 / 2 + RW / 2 + 1.6));
+    rail(43.7, RW, 24.85, -(H2 / 2 + RW / 2 + 1.6));
+    rail(43.7, RW, -24.85, (H2 / 2 + RW / 2 + 1.6));
+    rail(43.7, RW, 24.85, (H2 / 2 + RW / 2 + 1.6));
+    rail(RW, 43.4, -(W2 / 2 + RW / 2 + 1.6), 0);
+    rail(RW, 43.4, (W2 / 2 + RW / 2 + 1.6), 0);
+    // middle-pocket back pieces: wood directly behind each middle hole
+    rail(5.8, 3.1, 0, -(H2 / 2 + 5.55));
+    rail(5.8, 3.1, 0, (H2 / 2 + 5.55));
+    // corner wraps: L of wood hugging each corner pocket (outer + back pieces)
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (s) {
+      rail(2.9, 10.1, s[0] * 55.05, s[1] * 26.45); // outer piece alongside the hole
+      rail(7.2, 2.9, s[0] * 50, s[1] * 30.05);     // back piece behind the hole
+    });
 
     function cushion(w, d, x, z) {
       var m = new THREE.Mesh(new THREE.BoxGeometry(w, CH, d), cushMat);
@@ -1600,29 +2213,50 @@ body{text-align:left}
       var t = new THREE.Mesh(new THREE.BoxGeometry(w === d ? w : (w > d ? w : w), 0.25, d), cushTop);
       t.position.set(x, CH + 0.1, z); scene.add(t);
     }
-    var seg = W2 / 2 - 4.5;
-    cushion(seg, 2.6, -(seg / 2 + 2.2), -(H2 / 2 + 0.4));
-    cushion(seg, 2.6, (seg / 2 + 2.2), -(H2 / 2 + 0.4));
-    cushion(seg, 2.6, -(seg / 2 + 2.2), (H2 / 2 + 0.4));
-    cushion(seg, 2.6, (seg / 2 + 2.2), (H2 / 2 + 0.4));
-    cushion(2.6, H2 - 7, -(W2 / 2 + 0.4), 0);
-    cushion(2.6, H2 - 7, (W2 / 2 + 0.4), 0);
+    // cushion noses stop tangent to each pocket mouth: mid gap 6 wide, corners tucked
+    cushion(42.9, 2.6, -24.85, -(H2 / 2 + 0.4));
+    cushion(42.9, 2.6, 24.85, -(H2 / 2 + 0.4));
+    cushion(42.9, 2.6, -24.85, (H2 / 2 + 0.4));
+    cushion(42.9, 2.6, 24.85, (H2 / 2 + 0.4));
+    cushion(2.6, 42.2, -(W2 / 2 + 0.4), 0);
+    cushion(2.6, 42.2, (W2 / 2 + 0.4), 0);
+    // rounded (bevelled) cushion noses: squat green cylinders capping each
+    // cushion end so the jaws curve into the pockets instead of ending square.
+    // Ends pulled slightly back vs the rails so the mouths read a touch wider.
+    function cushionCap(x, z) {
+      var cap = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, CH, 20), cushMat);
+      cap.position.set(x, CH / 2, z); cap.castShadow = true; cap.receiveShadow = true;
+      cap.userData.cap = "cush"; scene.add(cap);
+      var capTop = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.25, 20), cushTop);
+      capTop.position.set(x, CH + 0.1, z);
+      capTop.userData.cap = "cush"; scene.add(capTop);
+    }
+    [-1, 1].forEach(function (sz) {
+      [-3.4, 3.4, -46.3, 46.3].forEach(function (cx) { cushionCap(cx, sz * (H2 / 2 + 0.4)); });
+    });
+    [-1, 1].forEach(function (sx) {
+      [-21.1, 21.1].forEach(function (cz) { cushionCap(sx * (W2 / 2 + 0.4), cz); });
+    });
 
-    // pockets: black holes + leather collar + brass rim
+    // pockets: black opening well above the cloth + flat painted rims. Wood is
+    // tucked tangent to the rims (never over the black), so each hole reads as
+    // bored through the rail — surrounded, with no lips and no crossings.
     var holeMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
-    var brass = new THREE.MeshStandardMaterial({ color: new THREE.Color(0xb08d3e).convertSRGBToLinear(), roughness: 0.3, metalness: 0.85 });
+    var brass = new THREE.MeshStandardMaterial({ color: new THREE.Color(0xb08d3e).convertSRGBToLinear(), roughness: 0.35, metalness: 0.85 });
     var leather = new THREE.MeshStandardMaterial({ color: new THREE.Color(0x2e1a0e).convertSRGBToLinear(), roughness: 1 });
     window.SnookerPhysics.POCKETS.forEach(function (p) {
-      var r = p.corner ? 3.1 : 2.8;
-      var hole = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.85, 3.4, 24), holeMat);
-      hole.position.set(p.x, -0.6, p.z); scene.add(hole);
-      var col = new THREE.Mesh(new THREE.TorusGeometry(r + 0.28, 0.34, 10, 28), leather);
-      col.rotation.x = Math.PI / 2; col.position.set(p.x, 0.45, p.z); scene.add(col);
-      var rim = new THREE.Mesh(new THREE.TorusGeometry(r + 0.3, 0.22, 10, 28), brass);
-      rim.rotation.x = Math.PI / 2; rim.position.set(p.x, 1.0, p.z); scene.add(rim);
-      var cup = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.9, r * 0.7, 7, 16, 1, true),
-        new THREE.MeshStandardMaterial({ color: 0x0a0a0a, roughness: 0.9, side: THREE.DoubleSide }));
-      cup.position.set(p.x, -4, p.z); scene.add(cup);
+      var r = p.r + 0.3; // visual hole covers the largest capture radius (pool), so pots never feel wider than shown
+      var disc = new THREE.Mesh(new THREE.CircleGeometry(r, 32), holeMat);
+      disc.rotation.x = -Math.PI / 2; disc.position.set(p.x, 0.026, p.z); scene.add(disc);
+      var col = new THREE.Mesh(new THREE.RingGeometry(r - 0.05, r + 0.45, 40), leather);
+      col.rotation.x = -Math.PI / 2; col.position.set(p.x, 0.03, p.z); scene.add(col);
+      var rim = new THREE.Mesh(new THREE.RingGeometry(r + 0.45, r + 0.65, 40), brass);
+      rim.rotation.x = -Math.PI / 2; rim.position.set(p.x, 0.034, p.z); scene.add(rim);
+      var cup = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.72, 7, 20, 1, true),
+        new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.95, side: THREE.DoubleSide }));
+      cup.position.set(p.x, -3.4, p.z); scene.add(cup);
+      var bottom = new THREE.Mesh(new THREE.CircleGeometry(r * 0.72, 20), holeMat);
+      bottom.rotation.x = -Math.PI / 2; bottom.position.set(p.x, -6.9, p.z); scene.add(bottom);
     });
 
     // diamond sights on the wood rails
@@ -1686,6 +2320,12 @@ body{text-align:left}
     for (var i = 0; i < G.balls.length; i++) {
       var b = G.balls[i];
       var m = meshForBall(b);
+      if (G.replaying) {
+        // scrubbed playback: hard-cut visibility, no sink animation
+        if (b.active && !b.potted) { m.visible = true; m.position.set(b.x, R + 0.02, b.z); }
+        else m.visible = false;
+        continue;
+      }
       if (b.active && !b.potted) {
         m.visible = true;
         m.position.set(b.x, R + 0.02, b.z);
@@ -1850,7 +2490,7 @@ body{text-align:left}
 
   function updateAimVisual() {
     if (!aimGroup) return;
-    var cueLive = G.phase === "aim" && !G.aiBusy && G.cueBall && G.cueBall.active;
+    var cueLive = G.phase === "aim" && !G.aiBusy && !G.replaying && G.cueBall && G.cueBall.active;
     // the cue itself always shows while aiming (guide toggle only affects the lines)
     if (!cueLive) {
       aimGroup.visible = false;
@@ -1892,6 +2532,7 @@ body{text-align:left}
 
   /* ---------------- frame / rules ---------------- */
   function newFrame(mode, game, aiId) {
+    if (typeof G !== "undefined") { G.challenge = null; inspect.ball = null; inspectHold = false; }
     // game: 'snooker' (default) | 'pool'; aiId: pro id for mode ai/tourney
     G.mode = mode; G.practice = (mode === "practice");
     G.gameType = game || "snooker";
@@ -1904,9 +2545,16 @@ body{text-align:left}
       : [{ name: "Practice", score: 0 }];
     G.avatars = (mode === "ai" || mode === "tourney") ? [null, G.aiPlayer.img] : [null, null];
     G.cur = 0; G.redsLeft = 15; G.expectingRed = true; G.nextColorIdx = 0;
-    G.brk = 0; G.power = 0.55; G.spin.x = 0; G.spin.y = 0.15;
+    G.brk = 0; G.power = 0.55; G.tapPower = 0.55; G.spin.x = 0; G.spin.y = 0.15;
+    G.charging = false; G.shotLockUntil = 0;
+    if (el.holdBtn) el.holdBtn.classList.remove("charging");
     G.chalk = 100; G.chalking = false; G.ballInHandFree = false;
     G.pool = null;
+    // fresh frame: kill any replay state (balls are rebuilt anyway) + dress the venue
+    G.trail = null; G.replaying = false;
+    replayFrames = null; replaySaved = null; replayIdx = 0; replayAcc = 0; replayHoldT = 0;
+    if (mode === "tourney" && G.tourney) applyVenueForRound(G.tourney.round);
+    else applyVenue("backroom");
     // reset ball pool
     for (var id in G.ballMeshById) { scene.remove(G.ballMeshById[id]); }
     G.ballMeshById = {};
@@ -1925,15 +2573,27 @@ body{text-align:left}
     }
     G.aimAngle = Math.PI; // face table from baulk... cue at left, aim +x => angle 0
     G.aimAngle = 0;
-    G.phase = "aim"; G.started = true; G.ballInHand = false; G.aiBusy = false;
+    G.phase = "aim"; G.started = true; G.aiBusy = false;
+    // snooker frames start with cue-ball-in-hand in the D so the break can be
+    // placed; pool keeps its fixed break spot. The first shot consumes it.
+    G.ballInHand = (G.gameType === "snooker");
+    G.ballInHandFree = false;
     G.stillFrames = 0;
+    // fresh frame: camera starts on the white ball (aim view), no inspect
+    inspect.ball = null; inspectHold = false;
+    inspect.theta = 0.9; inspect.phi = 0.55; inspect.dist = 34;
+    camState.theta = 0.9; camState.phi = 0.62; camState.dist = 34;
+    if (G.camMode !== "aim" && G.camMode !== "top") G.camMode = "aim";
     G.shot = null; G.shotCtx = null; G.shotPotted = [];
     updateTipColor(); updateChalkUI();
     syncBallMeshes(); updateAimVisual();
     updateHUD();
     showMenu("none");
     if (G.gameType === "pool") toast(mode === "practice" ? "8-ball practice — open table" : "8-ball vs " + oppName + " — you break!", 2600);
-    else toast(mode === "ai" ? "Your break vs " + oppName + " — good luck!" : mode === "2p" ? "Player 1 to break" : mode === "tourney" ? "Tournament frame — your break!" : "Practice — play freely", 2600);
+    else if (mode === "practice") toast("Practice — drag the cue ball anywhere in the D, then play freely", 3000);
+    else if (mode === "2p") toast("Player 1 to break — drag the cue ball in the D to place it", 3000);
+    else if (mode === "tourney") toast(venueForRound(G.tourney ? G.tourney.round : 0).round + " @ " + venueForRound(G.tourney ? G.tourney.round : 0).name + " — place the cue ball in the D for your break!", 3200);
+    else toast("Your break vs " + oppName + " — drag the cue ball in the D to place it!", 3000);
     updateSpinDot();
   }
 
@@ -2018,28 +2678,33 @@ body{text-align:left}
   }
 
   function shoot(powerOverride) {
-    if (G.phase !== "aim" || G.aiBusy || G.chalking) return;
+    if (G.phase !== "aim" || G.aiBusy || G.chalking || !G.started) return;
+    if (el.menuOverlay && !el.menuOverlay.hidden) return; // menu open: no shots
+    var now = performance.now();
+    if (now < G.shotLockUntil) return; // double-shot guard (tap+hold racing, key repeat)
     var cue = G.cueBall;
     if (!cue || !cue.active) return;
+    G.shotLockUntil = now + 600;
+    G.charging = false; // any pending charge is consumed by this shot
+    if (el.holdBtn) el.holdBtn.classList.remove("charging");
     var power = powerOverride != null ? powerOverride : G.power;
     var angle = G.aimAngle;
     var isAI = (G.mode === "ai" || G.mode === "tourney") && G.cur === 1;
-    // chalk wear + miscue gamble
+    // chalk wear + miscue gamble — identical for player and AI (same physics,
+    // same gamble; pros just top up chalk more often in maybeAITurn)
     var spinMag = Math.min(1.4, Math.hypot(G.spin.x, G.spin.y));
-    if (!isAI) {
-      if (G.chalk < 25) {
-        var p = (25 - G.chalk) * 0.004 * (1 + spinMag * 2);
-        if (Math.random() < p) {
-          angle += (Math.random() - 0.5) * 0.14;
-          power *= 0.7;
-          toast("Miscue! Chalk your cue.", 1800);
-          puffAt(cue.x, 1.5, cue.z);
-          window.SnookerAudio.miscue();
-        }
+    if (G.chalk < 25) {
+      var p = (25 - G.chalk) * 0.004 * (1 + spinMag * 2);
+      if (Math.random() < p) {
+        angle += (Math.random() - 0.5) * 0.14;
+        power *= 0.7;
+        if (!isAI) toast("Miscue! Chalk your cue.", 1800);
+        puffAt(cue.x, 1.5, cue.z);
+        window.SnookerAudio.miscue();
       }
-      G.chalk = Math.max(0, G.chalk - (5 + power * 7 + spinMag * 5));
-      updateTipColor(); updateChalkUI();
     }
+    G.chalk = Math.max(0, G.chalk - (5 + power * 7 + spinMag * 5));
+    updateTipColor(); updateChalkUI();
     window.SnookerPhysics.applyShot(cue, Math.cos(angle), Math.sin(angle), power, G.spin.x, G.spin.y);
     if (!isAI) window.SnookerAudio.cueHit(power); else window.SnookerAudio.cueHit(power);
     G.shot = { firstHit: null, maxHit: 0 };
@@ -2048,14 +2713,20 @@ body{text-align:left}
     G.shotCtx = { ids: ctxIds, expectingRed: G.expectingRed, redsLeft: G.redsLeft, nextColorIdx: G.nextColorIdx, tv: targetValue(),
       poolTargets: G.gameType === "pool" ? poolTargetsFor(G.cur).map(function (b) { return b.id; }) : null };
     G.shotPotted = [];
+    G.trail = []; // record this shot for replay
     G.phase = "ballsMoving";
     G.stillFrames = 0;
+    // placement (break or ball-in-hand) is consumed by the strike
+    G.ballInHand = false; G.ballInHandFree = false;
     cueGroup.visible = false;
+    if (renderer && renderer.domElement) renderer.domElement.style.cursor = "";
     updateHUD();
   }
 
   function doChalk() {
-    if (G.phase !== "aim" || G.chalking || G.aiBusy || !G.started) return;
+    if (G.chalking) return;
+    if (!G.started || menuOpen() || G.phase !== "aim" || G.aiBusy) { var _r = controlReason(); if (_r) toast(_r); return; }
+    if ((G.mode === "ai" || G.mode === "tourney") && G.cur === 1 && !G.practice) { toast("AI is playing — wait for your turn"); return; }
     if (G.chalk > 97) { toast("Cue already chalked"); return; }
     G.chalking = true;
     window.SnookerAudio.chalk();
@@ -2099,9 +2770,15 @@ body{text-align:left}
 
     function maxVal(list) { var m = 0; list.forEach(function (b) { m = Math.max(m, b.value || 0); }); return m; }
 
+    if (G.challenge) {
+      // drills score per attempt and re-lay the same balls; no frame flow.
+      if (scoreChallengeShot(potted, first)) { updateHUD(); return; }
+      G.phase = "aim"; updateHUD(); return;
+    }
+
     if (G.gameType !== "pool" && G.practice) {
       // relaxed: count legal pots, respot colours, no opponent
-      if (hasCuePot) { placeCueInD(); toast("Scratch — cue ball replaced in the D"); window.SnookerAudio.foul(); }
+      if (hasCuePot) { placeCueInD(); G.ballInHand = true; G.ballInHandFree = false; toast("Scratch — drag the cue ball in the D, then carry on"); window.SnookerAudio.foul(); }
       var gained = 0;
       nonCue.forEach(function (b) {
         if (b.isRed) { G.redsLeft = countReds(); gained += 1; }
@@ -2229,7 +2906,7 @@ body{text-align:left}
     var me = G.cur, opp = (G.cur + 1) % G.players.length;
     if (G.practice) {
       // relaxed pool practice: everything stays down, cue ball back on scratch
-      if (hasCuePot) { placePoolCue(); toast("Scratch — cue ball back on the table"); window.SnookerAudio.foul(); }
+      if (hasCuePot) { placePoolCue(); G.ballInHand = true; G.ballInHandFree = true; toast("Scratch — drag the cue ball anywhere, then carry on"); window.SnookerAudio.foul(); }
       var n = nonCue.length;
       if (n > 0) { G.players[0].score += n; G.brk += n; window.SnookerAudio.pocket(); toast("+" + n + " potted"); }
       if (nonCue.some(function (b) { return b.num === 8; })) {
@@ -2361,6 +3038,134 @@ body{text-align:left}
     }
   }
 
+  /* ---------------- practice challenges (Phase 3: repeatable drills, local bests) ---------------- */
+  var CHALLENGES = [
+    { id: "longpot", name: "Long pots", desc: "Cue in the D, black on its spot. 5 attempts — pot the black.", attempts: 5 },
+    { id: "position", name: "Positional", desc: "Pot the red and stop the cue inside the gold zone near pink. 5 attempts.", attempts: 5 },
+    { id: "safety", name: "Safeties", desc: "Hit the red without potting and leave the cue in baulk. 5 attempts.", attempts: 5 }
+  ];
+  function challengeBest() {
+    try { return JSON.parse(localStorage.getItem("snooker3d.challenges") || "{}"); }
+    catch (e) { return {}; }
+  }
+  function saveChallengeBest(id, score) {
+    try {
+      var b = challengeBest();
+      if (!b[id] || score > b[id]) { b[id] = score; localStorage.setItem("snooker3d.challenges", JSON.stringify(b)); return true; }
+    } catch (e) {}
+    return false;
+  }
+  function mkChBall(id, color, x, z, opts) {
+    var P = window.SnookerPhysics;
+    var b = { id: id, color: color, x: x, z: z, vx: 0, vz: 0, spinSide: 0, spinTop: 0,
+      active: true, potted: false, isCue: color === "cue", isRed: color === "red", isPool: false,
+      value: color === "red" ? 1 : (P.COLORS[color] ? P.COLORS[color].value : 0),
+      css: color === "cue" ? "#f4f1ea" : color === "red" ? "#c81f2e" : (P.COLORS[color] ? P.COLORS[color].css : "#fff") };
+    if (opts) for (var k in opts) b[k] = opts[k];
+    return b;
+  }
+  function setCustomBalls(list) {
+    if (G.replaying) stopReplay(true);
+    for (var id in G.ballMeshById) scene.remove(G.ballMeshById[id]);
+    G.ballMeshById = {};
+    G.balls = list;
+    for (var i = 0; i < G.balls.length; i++) {
+      var b = G.balls[i];
+      b._sink = null; b._counted = false;
+      if (b.isCue) G.cueBall = b;
+      meshForBall(b);
+    }
+    syncBallMeshes(); updateAimVisual();
+  }
+  function placeChallengeBalls(id) {
+    if (id === "longpot") {
+      setCustomBalls([mkChBall("cue", "cue", -32, 0), mkChBall("black", "black", 38, 0)]);
+      G.redsLeft = 0; G.expectingRed = false; G.nextColorIdx = 5; // black on
+    } else if (id === "position") {
+      setCustomBalls([mkChBall("cue", "cue", -10, 0), mkChBall("red0", "red", 10, 0), mkChBall("pink", "pink", 25, 0)]);
+      G.redsLeft = 1; G.expectingRed = true; G.nextColorIdx = 0;
+    } else {
+      // safety: cue baulk, red mid, colours as blockers, black far
+      setCustomBalls([mkChBall("cue", "cue", -32, 0), mkChBall("red0", "red", 8, 2),
+        mkChBall("yellow", "yellow", 0, 8), mkChBall("green", "green", 0, -8), mkChBall("black", "black", 38, 0)]);
+      G.redsLeft = 1; G.expectingRed = true; G.nextColorIdx = 0;
+    }
+    G.ballInHand = false; G.ballInHandFree = false;
+  }
+  function startChallenge(id) {
+    lastChallengeId = id;
+    var ch = null;
+    for (var i = 0; i < CHALLENGES.length; i++) if (CHALLENGES[i].id === id) ch = CHALLENGES[i];
+    if (!ch) return;
+    newFrame("practice", "snooker");
+    G.challenge = { id: id, attempt: 1, score: 0, attempts: ch.attempts };
+    placeChallengeBalls(id);
+    G.phase = "aim"; G.started = true;
+    updateHUD();
+    showMenu("none");
+    toast(ch.name + " — attempt 1/" + ch.attempts + ": " + ch.desc, 3200);
+    updateHUD();
+  }
+  function scoreChallengeShot(potted, first) {
+    var ch = G.challenge;
+    if (!ch) return false;
+    var gained = 0, why = "";
+    if (ch.id === "longpot") {
+      var blackDown = potted.some(function (b) { return b.color === "black"; });
+      var cueDown = potted.some(function (b) { return b.isCue; });
+      if (blackDown && !cueDown) { gained = 1; why = "Long black potted! +1"; }
+      else if (cueDown) why = "Scratch — no point";
+      else why = "Missed — no point";
+    } else if (ch.id === "position") {
+      var redDown = potted.some(function (b) { return b.isRed; });
+      var cueDown2 = potted.some(function (b) { return b.isCue; });
+      if (redDown && !cueDown2 && G.cueBall) {
+        var d = Math.hypot(G.cueBall.x - 25, G.cueBall.z - 0);
+        if (d < 8) { gained = 2; why = "Perfect position! +2"; }
+        else if (d < 16) { gained = 1; why = "Red potted, cue runs on — +1"; }
+        else why = "Red potted but cue ran too far — +0 shape";
+      } else if (cueDown2) why = "Scratch — +0";
+      else why = "No red — +0";
+    } else {
+      var hitRed = first && first.isRed;
+      var anyDown = potted.length > 0;
+      var cueInBaulk = G.cueBall && G.cueBall.x < -18;
+      if (hitRed && !anyDown && cueInBaulk) { gained = 2; why = "Textbook safety! +2"; }
+      else if (hitRed && !anyDown) { gained = 1; why = "Safe contact — +1 (cue left short of baulk)"; }
+      else if (!hitRed) why = "Wrong first contact — +0";
+      else why = "Potted on a safety drill — +0";
+    }
+    ch.score += gained;
+    toast("Attempt " + ch.attempt + "/" + ch.attempts + ": " + why + " (total " + ch.score + ")", 2600);
+    ch.attempt++;
+    if (ch.attempt > ch.attempts) {
+      var isBest = saveChallengeBest(ch.id, ch.score);
+      var nm = "Challenge over: " + ch.score + "/" + (ch.id === "position" || ch.id === "safety" ? ch.attempts * 2 : ch.attempts) + (isBest ? " — new best!" : " (best " + (challengeBest()[ch.id] || 0) + ")");
+      var doneId = ch.id; G.challenge = null; lastChallengeId = doneId;
+      setTimeout(function () {
+        G.phase = "over"; updateHUD();
+        el.winTitle.textContent = nm;
+        el.winSub.textContent = "practice challenge · " + doneId;
+        el.winStats.innerHTML = "<div>Score <b>" + ch.score + "</b> over " + ch.attempts + " attempts.</div>";
+        showMenu("win");
+      }, 900);
+      return true; // challenge over; caller should skip normal flow
+    }
+    // next attempt: same repeatable layout
+    setTimeout(function () { if (G.challenge) { placeChallengeBalls(G.challenge.id); G.phase = "aim"; updateHUD(); } }, 600);
+    return true;
+  }
+
+  /* ---------------- tournament venues (one per round, escalating) ---------------- */
+  var VENUES = [
+    { id: "backroom", name: "The Back Room", short: "Back Room", round: "Quarter-final", desc: "Up close and personal — the whole club is watching." },
+    { id: "crownhall", name: "Crown Hall", short: "Crown Hall", round: "Semi-final", desc: "Blue walls, gold trim, semi-final banners. A bigger stage." },
+    { id: "arena", name: "Grand Arena", short: "Grand Arena", round: "Final", desc: "Dark arena, roaring crowd, glow pillars. Lift the trophy." }
+  ];
+  function venueForRound(r) { return VENUES[Math.max(0, Math.min(2, r || 0))]; }
+  function applyVenue(id) { try { if (window.SnookerClub && window.SnookerClub.setVenue) window.SnookerClub.setVenue(id); } catch (e) {} }
+  function applyVenueForRound(r) { applyVenue(venueForRound(r).id); }
+
   /* ---------------- tournament ---------------- */
   function startTournament() {
     var ids = PROS.map(function (p) { return p.id; });
@@ -2409,12 +3214,12 @@ body{text-align:left}
     }
     var qfDone = T.round > 0, sfDone = T.round > 1, fDone = T.champ != null;
     var html = "<div class='bracket'>";
-    html += "<div class='brCol'><div class='brHead'>Quarter-finals</div>" +
+    html += "<div class='brCol'><div class='brHead'>Quarter-finals<span class='brVenue'>📍 " + esc(VENUES[0].name) + "</span></div>" +
       match("YOU", T.qf[0], qfDone, T.sf[0]) + match(T.qf[1], T.qf[2], qfDone, T.sf[1]) +
       match(T.qf[3], T.qf[4], qfDone, T.sf[2]) + match(T.qf[5], T.qf[6], qfDone, T.sf[3]) + "</div>";
-    html += "<div class='brCol'><div class='brHead'>Semi-finals</div>" +
+    html += "<div class='brCol'><div class='brHead'>Semi-finals<span class='brVenue'>📍 " + esc(VENUES[1].name) + "</span></div>" +
       match(T.sf[0], T.sf[1], sfDone, T.final[0]) + match(T.sf[2], T.sf[3], sfDone, T.final[1]) + "</div>";
-    html += "<div class='brCol'><div class='brHead'>Final</div>" +
+    html += "<div class='brCol'><div class='brHead'>Final<span class='brVenue'>📍 " + esc(VENUES[2].name) + "</span></div>" +
       match(T.final[0], T.final[1], fDone, T.champ) +
       (fDone ? "<div class='brChamp'>🏆 " + nm(T.champ) + " — $" + PRIZES.WIN.toLocaleString() + "</div>" : "") + "</div>";
     html += "</div>";
@@ -2473,6 +3278,7 @@ body{text-align:left}
 
   /* ---------------- HUD ---------------- */
   function updateHUD() {
+    try { updateInspectUI(); } catch (e) {}
     if (G.mode === "practice") {
       el.p1name.textContent = G.gameType === "pool" ? "Pool practice" : "Practice";
       el.p1score.textContent = G.players[0].score;
@@ -2501,21 +3307,23 @@ body{text-align:left}
       el.frameNo.textContent = G.mode === "tourney" ? ("Tournament · " + T_ROUNDS[G.tourney ? G.tourney.round : 0]) : "Frame 1";
       el.redsLeft.textContent = "🔴 " + G.redsLeft + (G.redsLeft > 0 ? (G.expectingRed ? " · red on" : " · colour on") : " · " + (ORDER[G.nextColorIdx] || "done") + " on");
     }
-    if (G.mode === "ai" || G.mode === "tourney") el.modeMsg.textContent = "vs " + (G.aiPlayer ? G.aiPlayer.nick : "AI");
+    if (G.mode === "tourney") el.modeMsg.textContent = "vs " + (G.aiPlayer ? G.aiPlayer.nick : "AI") + " · " + venueForRound(G.tourney ? G.tourney.round : 0).short;
+    else if (G.mode === "ai") el.modeMsg.textContent = "vs " + (G.aiPlayer ? G.aiPlayer.nick : "AI");
     else if (G.mode === "2p") el.modeMsg.textContent = "2 players";
     else el.modeMsg.textContent = "practice";
-    if (el.shootBtn) el.shootBtn.disabled = (G.phase !== "aim" || G.aiBusy || !G.started || G.chalking);
     if (el.bihBar) {
       el.bihBar.classList.toggle("show", !!G.ballInHand && G.phase === "aim");
       if (G.ballInHandFree) el.bihBar.textContent = "⚪ Ball in hand — drag the cue ball anywhere, then shoot";
       else el.bihBar.textContent = "⚪ Ball in hand — drag the cue ball inside the D, then shoot";
     }
     updateChalkUI();
+    updateControlStates();
   }
 
   /* ---------------- input: aim / power / camera / spin ---------------- */
   var rayc = null, ptr = { down: false, btn: 0, x: 0, y: 0, dragBall: false, orbit: false, lastX: 0, lastY: 0, pinch: 0, touches: {} };
   var chargeTimer = null;
+  var pDown = false, sDown = false; // power-track / spin-pad drags (outer so menu/blur can cancel)
 
   function tablePoint(clientX, clientY) {
     if (!rayc) rayc = new THREE.Raycaster();
@@ -2540,46 +3348,79 @@ body{text-align:left}
   function bindInput() {
     var cv = renderer.domElement;
     cv.style.touchAction = "none";
+    cv.style.cursor = "";
+    function cueHover(clientX, clientY) {
+      if (!G.ballInHand || !G.cueBall || G.phase !== "aim") return false;
+      if ((G.mode === "ai" || G.mode === "tourney") && G.cur === 1 && !G.practice) return false;
+      var p = tablePoint(clientX, clientY);
+      if (!p) return false;
+      return Math.hypot(p.x - G.cueBall.x, p.z - G.cueBall.z) < 6;
+    }
+    function orbitInspect(dx, dy) {
+      // right/middle-drag orbits the INSPECTED ball (defaults to cue ball).
+      // Never touches aim: inspecting is view-only, cue controls stay locked.
+      inspect.theta -= dx * 0.006;
+      inspect.phi = Math.max(0.15, Math.min(1.35, inspect.phi + dy * 0.005));
+      camState.theta = inspect.theta; camState.phi = inspect.phi;
+    }
+    cv.addEventListener("mousedown", function (e) { if (e.button === 1) e.preventDefault(); });
+    cv.addEventListener("auxclick", function (e) { if (e.button === 1 || e.button === 2) e.preventDefault(); });
     cv.addEventListener("pointerdown", function (e) {
       window.SnookerAudio.unlock();
-      if (G.phase !== "aim" || G.aiBusy) return;
+      if (G.phase !== "aim" || G.aiBusy || menuOpen()) return;
+      if ((G.mode === "ai" || G.mode === "tourney") && G.cur === 1 && !G.practice) return; // AI turn
       ptr.down = true; ptr.btn = e.button; ptr.lastX = e.clientX; ptr.lastY = e.clientY;
+      ptr.moved = 0; ptr.downX = e.clientX; ptr.downY = e.clientY;
       try { cv.setPointerCapture(e.pointerId); } catch (err) {}
-      if (e.button === 2) { ptr.orbit = true; return; }
-      // ball-in-hand drag?
-      if (G.ballInHand && G.cueBall) {
+      if (e.button === 1 || e.button === 2) {
+        // HOLD right/middle mouse: focus + orbit the white ball to begin with.
+        // Temporary while held — releasing drops it again unless the player
+        // had already locked another ball via click. If already inspecting
+        // another ball, keep that target instead.
+        inspectHold = true; ptr.holdSet = false;
+        if (!inspect.ball && G.cueBall && G.cueBall.active) {
+          inspect.ball = G.cueBall; ptr.holdSet = true;
+          updateInspectUI();
+        }
+        cv.style.cursor = "grab"; e.preventDefault(); return;
+      }
+      // LMB ball-in-hand drag (works even while inspecting? no — placement
+      // needs the cue movable, so it is blocked while inspecting)
+      if (G.replaying || inspect.ball || inspectHold) return;
+      if (G.ballInHand && G.cueBall && e.button === 0) {
         var p = tablePoint(e.clientX, e.clientY);
         if (p) {
           var d = Math.hypot(p.x - G.cueBall.x, p.z - G.cueBall.z);
-          if (d < 4) { ptr.dragBall = true; return; }
+          if (d < 6) { ptr.dragBall = true; cv.style.cursor = "grabbing"; return; }
         }
       }
-      aimAt(e.clientX, e.clientY);
+      if (!G.aimLocked) aimAt(e.clientX, e.clientY);
     });
     cv.addEventListener("pointermove", function (e) {
-      if (!ptr.down) return;
-      if (ptr.orbit || e.shiftKey) {
-        camState.theta -= (e.clientX - ptr.lastX) * 0.006;
-        camState.phi = Math.max(0.15, Math.min(1.35, camState.phi + (e.clientY - ptr.lastY) * 0.005));
+      if (!ptr.down) {
+        // hover: white-glove hand over a placeable cue ball, else default
+        try { cv.style.cursor = cueHover(e.clientX, e.clientY) ? "grab" : ""; } catch (x) {}
+        return;
+      }
+      var dxm = e.clientX - ptr.lastX, dym = e.clientY - ptr.lastY;
+      ptr.moved = Math.max(ptr.moved || 0, Math.hypot(e.clientX - (ptr.downX || e.clientX), e.clientY - (ptr.downY || e.clientY)));
+      if (ptr.orbit || inspectHold) {
+        if (inspect.ball) orbitInspect(dxm, dym);
         ptr.lastX = e.clientX; ptr.lastY = e.clientY;
-        if (G.camMode !== "free") setCamMode("free", true);
         return;
       }
       if (ptr.dragBall && G.cueBall) {
         var p = tablePoint(e.clientX, e.clientY);
         if (p) {
           if (G.ballInHandFree) {
-            // pool: anywhere on the table
             p.x = Math.max(-48, Math.min(48, p.x)); p.z = Math.max(-23, Math.min(23, p.z));
           } else {
-            // snooker: clamped to the D
             var dx = p.x - D_CENTER.x, dz = p.z - D_CENTER.z;
             var d = Math.sqrt(dx * dx + dz * dz);
             if (d > D_R) { p.x = D_CENTER.x + dx / d * D_R; p.z = D_CENTER.z + dz / d * D_R; }
             if (p.x > D_CENTER.x) p.x = D_CENTER.x;
             p.x = Math.max(-48, Math.min(48, p.x)); p.z = Math.max(-23, Math.min(23, p.z));
           }
-          // avoid overlap
           var ok = true;
           for (var i = 0; i < G.balls.length; i++) {
             var b = G.balls[i];
@@ -2591,67 +3432,185 @@ body{text-align:left}
         ptr.lastX = e.clientX; ptr.lastY = e.clientY;
         return;
       }
-      if (G.phase === "aim") aimAt(e.clientX, e.clientY);
+      // cue moves ONLY when not inspecting: any inspect orbit locks the cue
+      if (inspect.ball || inspectHold) { ptr.lastX = e.clientX; ptr.lastY = e.clientY; return; }
+      if (G.phase === "aim" && !G.aimLocked && !G.replaying) aimAt(e.clientX, e.clientY);
       ptr.lastX = e.clientX; ptr.lastY = e.clientY;
     });
-    function up(e) { ptr.down = false; ptr.orbit = false; ptr.dragBall = false; }
+    function up(e) {
+      // click (no drag) on a ball toggles the inspect lock for close readings;
+      // click the cue ball / empty cloth (or Esc) to release and play again.
+      if (ptr.down && ptr.btn === 0 && (ptr.moved || 0) < 6 && e && e.clientX != null &&
+          G.phase === "aim" && !G.aiBusy && !menuOpen() &&
+          !((G.mode === "ai" || G.mode === "tourney") && G.cur === 1 && !G.practice)) {
+        var b = ballAt(e.clientX, e.clientY);
+        if (inspect.ball) {
+          if (!b || b === inspect.ball || (b.isCue && inspect.ball !== G.cueBall)) { exitInspect(); }
+          else if (b && !b.potted && b.active) { enterInspect(b, true); }
+        } else if (b && !b.isCue && b.active && !b.potted) {
+          enterInspect(b, true);
+        }
+      }
+      if (ptr.holdSet) { inspect.ball = null; updateInspectUI(); }
+      ptr.down = false; ptr.orbit = false; inspectHold = false; ptr.holdSet = false; ptr.dragBall = false; cv.style.cursor = ""; try { if (e && e.pointerId != null) cv.releasePointerCapture(e.pointerId); } catch (x) {} }
+    function cancelled(e) { if (ptr.holdSet) { inspect.ball = null; try { updateInspectUI(); } catch (x) {} } ptr.down = false; ptr.orbit = false; inspectHold = false; ptr.holdSet = false; ptr.dragBall = false; cv.style.cursor = ""; try { if (e && e.pointerId != null) cv.releasePointerCapture(e.pointerId); } catch (x) {} }
     cv.addEventListener("pointerup", up);
-    cv.addEventListener("pointercancel", up);
+    cv.addEventListener("pointercancel", cancelled);
+    cv.addEventListener("lostpointercapture", function () { if (ptr.holdSet) { inspect.ball = null; try { updateInspectUI(); } catch (x) {} } ptr.down = false; ptr.orbit = false; inspectHold = false; ptr.holdSet = false; ptr.dragBall = false; cv.style.cursor = ""; });
     cv.addEventListener("contextmenu", function (e) { e.preventDefault(); });
     cv.addEventListener("wheel", function (e) {
       e.preventDefault();
-      camState.dist = Math.max(22, Math.min(130, camState.dist + e.deltaY * 0.04));
+      if (inspect.ball) {
+        inspect.dist = Math.max(16, Math.min(110, inspect.dist + e.deltaY * 0.04));
+        camState.dist = inspect.dist;
+        return;
+      }
+      if (G.camMode === "aim") {
+        camState.aimZoom = Math.max(0.45, Math.min(2.4, camState.aimZoom * (1 + e.deltaY * 0.001)));
+      } else {
+        camState.topH = Math.max(55, Math.min(170, camState.topH + e.deltaY * 0.05));
+      }
     }, { passive: false });
 
-    // touch pinch zoom + two-finger orbit
+    // touch: two-finger drag orbits the inspected ball, pinch zooms it
+    var touchOrbit = null;
     cv.addEventListener("touchstart", function (e) {
       if (e.touches.length === 2) {
         ptr.pinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+        touchOrbit = { x: (e.touches[0].clientX + e.touches[1].clientX) / 2, y: (e.touches[0].clientY + e.touches[1].clientY) / 2 };
+        if (!inspect.ball && G.cueBall && G.cueBall.active && G.phase === "aim") { inspect.ball = G.cueBall; updateInspectUI(); }
       }
     }, { passive: true });
     cv.addEventListener("touchmove", function (e) {
       if (e.touches.length === 2) {
         e.preventDefault();
         var d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-        if (ptr.pinch > 0) camState.dist = Math.max(22, Math.min(130, camState.dist - (d - ptr.pinch) * 0.12));
+        if (ptr.pinch > 0) {
+          var dd = d - ptr.pinch;
+          if (inspect.ball) { inspect.dist = Math.max(16, Math.min(110, inspect.dist - dd * 0.12)); camState.dist = inspect.dist; }
+          else if (G.camMode === "aim") camState.aimZoom = Math.max(0.45, Math.min(2.4, camState.aimZoom - dd * 0.002));
+          else camState.topH = Math.max(55, Math.min(170, camState.topH - dd * 0.15));
+        }
         ptr.pinch = d;
+        var mx = (e.touches[0].clientX + e.touches[1].clientX) / 2, my = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+        if (touchOrbit && inspect.ball) { orbitInspect(mx - touchOrbit.x, my - touchOrbit.y); }
+        touchOrbit = { x: mx, y: my };
       }
     }, { passive: false });
-    cv.addEventListener("touchend", function () { ptr.pinch = 0; });
+    cv.addEventListener("touchend", function () { ptr.pinch = 0; touchOrbit = null; });
 
     window.addEventListener("keydown", function (e) {
-      if (G.phase !== "aim" || G.aiBusy) return;
-      if (e.code === "ArrowLeft") { G.aimAngle -= 0.008; e.preventDefault(); }
-      else if (e.code === "ArrowRight") { G.aimAngle += 0.008; e.preventDefault(); }
-      else if (e.code === "ArrowUp") { setPower(G.power + 0.03); e.preventDefault(); }
-      else if (e.code === "ArrowDown") { setPower(G.power - 0.03); e.preventDefault(); }
+      if (e.key === "l" || e.key === "L") { if (G.started) setAimLocked(!G.aimLocked); return; }
+      if (e.key === "h" || e.key === "H") { toggleUIPanels(); return; }
+      if (G.replaying && (e.key === "Escape" || e.key === "r" || e.key === "R")) { stopReplay(); e.preventDefault(); return; }
+      if ((e.key === "Escape" || e.key === "i" || e.key === "I") && (inspect.ball || inspectHold)) { exitInspect(); e.preventDefault(); return; }
+      if (G.phase !== "aim" || G.aiBusy || menuOpen()) return;
+      if ((G.mode === "ai" || G.mode === "tourney") && G.cur === 1 && !G.practice) return;
+      if (e.code === "ArrowLeft") { nudgeAim(-1, e.shiftKey); e.preventDefault(); }
+      else if (e.code === "ArrowRight") { nudgeAim(1, e.shiftKey); e.preventDefault(); }
+      else if (e.code === "ArrowUp") { if (controlReason() === "") setPower(G.power + 0.03); e.preventDefault(); }
+      else if (e.code === "ArrowDown") { if (controlReason() === "") setPower(G.power - 0.03); e.preventDefault(); }
       else if (e.code === "Space" && !e.repeat) { startCharge(); e.preventDefault(); }
+      else if (e.key === "r" || e.key === "R") toggleReplay();
       else if (e.key === "c" || e.key === "C") cycleCam();
       else if (e.key === "m" || e.key === "M") showMenu("main");
     });
     window.addEventListener("keyup", function (e) {
       if (e.code === "Space") stopCharge(true);
     });
+    // safe cancel on focus loss / hidden tab / menu changes
+    window.addEventListener("blur", function () { cancelTransientInputs(); });
+    document.addEventListener("visibilitychange", function () { if (document.hidden) cancelTransientInputs(); });
+    window.addEventListener("pointercancel", function () { cancelTransientInputs(); });
 
-    // power slider drag
+    // power slider drag (pointer capture + safe cancel)
     function powerFromEvent(e) {
+      if (controlReason() !== "") return;
       var r = el.powerTrack.getBoundingClientRect();
       var t = (e.clientX - r.left) / r.width;
       setPower(Math.max(0, Math.min(1, t)));
     }
-    var pDown = false;
-    el.powerTrack.addEventListener("pointerdown", function (e) { pDown = true; try { el.powerTrack.setPointerCapture(e.pointerId); } catch (x) {} powerFromEvent(e); });
+    el.powerTrack.addEventListener("pointerdown", function (e) { e.preventDefault(); pDown = true; try { el.powerTrack.setPointerCapture(e.pointerId); } catch (x) {} powerFromEvent(e); });
     el.powerTrack.addEventListener("pointermove", function (e) { if (pDown) powerFromEvent(e); });
-    el.powerTrack.addEventListener("pointerup", function () { pDown = false; });
+    el.powerTrack.addEventListener("pointerup", function (e) { pDown = false; try { el.powerTrack.releasePointerCapture(e.pointerId); } catch (x) {} });
+    el.powerTrack.addEventListener("pointercancel", function (e) { pDown = false; try { el.powerTrack.releasePointerCapture(e.pointerId); } catch (x) {} });
 
-    // hold shoot button to charge, release to fire (mouse); tap fires at set power (touch)
-    el.shootBtn.addEventListener("pointerdown", function (e) { e.preventDefault(); window.SnookerAudio.unlock(); startCharge(); });
-    el.shootBtn.addEventListener("pointerup", function (e) { e.preventDefault(); stopCharge(true); });
-    el.shootBtn.addEventListener("pointerleave", function () { if (G.charging) stopCharge(false); });
+    // SHOOT = explicit tap-to-shoot: fires instantly at the power captured on press. No charging drift.
+    el.shootBtn.addEventListener("pointerdown", function (e) {
+      e.preventDefault(); window.SnookerAudio.unlock();
+      G.tapPower = G.power;
+      try { el.shootBtn.setPointerCapture(e.pointerId); } catch (x) {}
+    });
+    el.shootBtn.addEventListener("pointerup", function (e) {
+      e.preventDefault();
+      try { el.shootBtn.releasePointerCapture(e.pointerId); } catch (x) {}
+      tapShoot();
+    });
+    el.shootBtn.addEventListener("pointercancel", function (e) {
+      try { el.shootBtn.releasePointerCapture(e.pointerId); } catch (x) {}
+    });
 
-    // spin pad
-    var sDown = false;
+    // HOLD = optional hold-and-release charger: hold to oscillate power, release to fire.
+    if (el.holdBtn) {
+      el.holdBtn.addEventListener("pointerdown", function (e) {
+        e.preventDefault(); window.SnookerAudio.unlock();
+        if (!canShootNow()) { var r = controlReason(); if (r) toast(r); return; }
+        try { el.holdBtn.setPointerCapture(e.pointerId); } catch (x) {}
+        startCharge();
+      });
+      el.holdBtn.addEventListener("pointerup", function (e) {
+        e.preventDefault();
+        try { el.holdBtn.releasePointerCapture(e.pointerId); } catch (x) {}
+        stopCharge(true);
+      });
+      el.holdBtn.addEventListener("pointercancel", function (e) {
+        try { el.holdBtn.releasePointerCapture(e.pointerId); } catch (x) {}
+        stopCharge(false); // safe cancel: never fire
+      });
+    }
+
+    // power steppers (− / +)
+    function bindStep(btn, dir) {
+      if (!btn) return;
+      var repT = null, repI = null;
+      function clear() { if (repT) { clearTimeout(repT); repT = null; } if (repI) { clearInterval(repI); repI = null; } }
+      btn.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        if (controlReason() !== "") { toast(controlReason()); return; }
+        try { btn.setPointerCapture(e.pointerId); } catch (x) {}
+        setPower(G.power + dir * 0.01);
+        clear();
+        repT = setTimeout(function () { repI = setInterval(function () { if (controlReason() === "") setPower(G.power + dir * 0.01); }, 60); }, 400);
+        btn._clearStep = clear;
+      });
+      function end(e) { clear(); try { if (e && e.pointerId != null) btn.releasePointerCapture(e.pointerId); } catch (x) {} }
+      btn.addEventListener("pointerup", end);
+      btn.addEventListener("pointercancel", end);
+    }
+    bindStep(el.powMinus, -1); bindStep(el.powPlus, 1);
+
+    // aim lock + fine nudge (hold to repeat)
+    if (el.lockBtn) el.lockBtn.addEventListener("click", function () { window.SnookerAudio.ui(); if (G.started) setAimLocked(!G.aimLocked); });
+    function bindNudge(btn, dir) {
+      if (!btn) return;
+      function clear() { stopNudge(); }
+      btn.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        if (controlReason() !== "") { toast(controlReason()); return; }
+        try { btn.setPointerCapture(e.pointerId); } catch (x) {}
+        nudgeAim(dir);
+        stopNudge();
+        nudgeTimer = setTimeout(function () { nudgeInt = setInterval(function () { nudgeAim(dir); }, 60); }, 380);
+      });
+      function end(e) { stopNudge(); try { if (e && e.pointerId != null) btn.releasePointerCapture(e.pointerId); } catch (x) {} }
+      btn.addEventListener("pointerup", end);
+      btn.addEventListener("pointercancel", end);
+    }
+    bindNudge(el.nudgeL, -1); bindNudge(el.nudgeR, 1);
+
+    // spin pad (pointer capture + safe cancel)
     function spinFromEvent(e) {
+      if (controlReason() !== "") return;
       var r = el.spinPad.getBoundingClientRect();
       var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       var nx = (e.clientX - cx) / (r.width / 2), ny = (e.clientY - cy) / (r.height / 2);
@@ -2660,30 +3619,138 @@ body{text-align:left}
       G.spin.x = nx; G.spin.y = -ny;
       updateSpinDot();
     }
-    el.spinPad.addEventListener("pointerdown", function (e) { sDown = true; try { el.spinPad.setPointerCapture(e.pointerId); } catch (x) {} spinFromEvent(e); });
+    el.spinPad.addEventListener("pointerdown", function (e) { e.preventDefault(); sDown = true; try { el.spinPad.setPointerCapture(e.pointerId); } catch (x) {} spinFromEvent(e); });
     el.spinPad.addEventListener("pointermove", function (e) { if (sDown) spinFromEvent(e); });
-    el.spinPad.addEventListener("pointerup", function () { sDown = false; });
-    el.spinPad.addEventListener("dblclick", function () { G.spin.x = 0; G.spin.y = 0.15; updateSpinDot(); });
+    el.spinPad.addEventListener("pointerup", function (e) { sDown = false; try { el.spinPad.releasePointerCapture(e.pointerId); } catch (x) {} });
+    el.spinPad.addEventListener("pointercancel", function (e) { sDown = false; try { el.spinPad.releasePointerCapture(e.pointerId); } catch (x) {} });
+    el.spinPad.addEventListener("dblclick", function () { if (controlReason() === "") { G.spin.x = 0; G.spin.y = 0.15; updateSpinDot(); } });
   }
 
   function setPower(p) {
     G.power = Math.max(0.05, Math.min(1, p));
-    el.powerFill.style.width = (G.power * 100).toFixed(0) + "%";
-    el.powerVal.textContent = Math.round(G.power * 100);
+    if (el.powerFill) el.powerFill.style.width = (G.power * 100).toFixed(0) + "%";
+    if (el.powerVal) el.powerVal.textContent = Math.round(G.power * 100);
+    if (el.shootBtn && !el.shootBtn.disabled) el.shootBtn.title = "Tap to shoot at power " + Math.round(G.power * 100);
+  }
+
+  /* -------- Phase 1: control state audit (single source of truth) -------- */
+  function menuOpen() { return !!(el.menuOverlay && !el.menuOverlay.hidden); }
+  function inspectingLabel() {
+    if (inspectHold && !inspect.ball) return "cue ball";
+    if (!inspect.ball) return null;
+    return ballLabel(inspect.ball);
+  }
+  function isInspecting() { return !!(inspect.ball || inspectHold); }
+  function controlReason() {
+    if (!G.started) return "Start a frame from the menu first";
+    if (menuOpen()) return "Close the menu to play";
+    if (G.replaying) return "Replaying last shot — R / Esc to stop";
+    if (G.phase === "aim" && (inspect.ball || inspectHold)) return "Inspecting " + (inspectingLabel() || "table") + " — release / Esc to play";
+    if (G.phase === "ballsMoving") return "Wait for the balls to stop";
+    if (G.phase === "over") return "Frame over — rematch or open the menu";
+    if (G.phase !== "aim") return "Get ready to play";
+    if (G.aiBusy) return "AI is playing — wait for your turn";
+    if ((G.mode === "ai" || G.mode === "tourney") && G.cur === 1 && !G.practice) return "AI is playing — wait for your turn";
+    if (G.chalking) return "Chalking…";
+    return "";
+  }
+  function canShootNow() {
+    return controlReason() === "" && G.cueBall && G.cueBall.active;
+  }
+  function updateControlStates() {
+    var reason = controlReason();
+    var canShoot = reason === "" && G.cueBall && G.cueBall.active;
+    if (el.shootBtn) {
+      el.shootBtn.disabled = !canShoot;
+      el.shootBtn.title = canShoot ? "Tap to shoot at power " + Math.round(G.power * 100) : reason;
+    }
+    if (el.holdBtn) {
+      el.holdBtn.disabled = !canShoot;
+      el.holdBtn.title = canShoot ? "Hold to charge, release to shoot" : reason;
+      if (!canShoot) el.holdBtn.classList.remove("charging");
+    }
+    if (el.chalkBtn) {
+      var chalkBlock = (reason !== "" && reason !== "Chalking…") ? reason : "";
+      var already = G.chalk > 97 ? "Cue already chalked" : "";
+      el.chalkBtn.disabled = !!(chalkBlock || G.chalking || already);
+      el.chalkBtn.title = G.chalking ? "Chalking…" : (already || chalkBlock || "Rub chalk on the cue tip");
+    }
+    var canAdjust = (reason === "");
+    [["powMinus", "Lower power (− / hold to repeat)"], ["powPlus", "Raise power (+ / hold to repeat)"],
+     ["nudgeL", "Fine aim left (←, Shift = micro)"], ["nudgeR", "Fine aim right (→, Shift = micro)"]].forEach(function (pair) {
+      var b = el[pair[0]];
+      if (b) {
+        b.disabled = !canAdjust;
+        b.title = canAdjust ? pair[1] : reason;
+      }
+    });
+    if (el.powerTrack) {
+      el.powerTrack.classList.toggle("disabled", !canAdjust);
+      el.powerTrack.title = canAdjust ? "Drag to set power" : reason;
+    }
+    if (el.spinPad) {
+      el.spinPad.classList.toggle("disabled", !canAdjust);
+      el.spinPad.title = canAdjust ? "Drag to set spin" : reason;
+    }
+    if (el.lockBtn) {
+      // lock is a UI preference: always available once a frame exists
+      el.lockBtn.disabled = !G.started;
+      el.lockBtn.title = !G.started ? "Start a frame from the menu first" : (G.aimLocked ? "Unlock aim (L)" : "Lock aim (L): table drags won't move aim");
+      el.lockBtn.textContent = G.aimLocked ? "🔒 Locked" : "🔓 Aim";
+      el.lockBtn.classList.toggle("locked", !!G.aimLocked);
+    }
+    if (el.replayBtn) {
+      var canRP = canReplay() || G.replaying;
+      el.replayBtn.disabled = !canRP;
+      el.replayBtn.title = G.replaying ? "Stop replay (R / Esc)" : (canRP ? "Replay last shot (R)" : "Shoot first — no replay yet");
+      el.replayBtn.classList.toggle("on", !!G.replaying);
+    }
+    if (el.guideBtn && S) el.guideBtn.title = "Toggle aim guide";
+  }
+
+  function cancelTransientInputs() {
+    // safe cancel: never fires a shot. Called on menu open, blur, hidden tab, pointercancel.
+    if (ptr.holdSet) { inspect.ball = null; try { updateInspectUI(); } catch (x) {} }
+    if (G.replaying) stopReplay(true);
+    ptr.down = false; ptr.orbit = false; inspectHold = false; ptr.holdSet = false; ptr.dragBall = false; ptr.pinch = 0;
+    pDown = false; sDown = false;
+    if (renderer && renderer.domElement) renderer.domElement.style.cursor = "";
+    if (G.charging) { G.charging = false; if (el.holdBtn) el.holdBtn.classList.remove("charging"); }
+    stopNudge();
   }
 
   function startCharge() {
-    if (G.phase !== "aim" || G.aiBusy || !G.started) return;
+    if (!canShootNow()) return;
     G.charging = true; G.chargeDir = 1;
+    if (el.holdBtn) el.holdBtn.classList.add("charging");
   }
   function stopCharge(fire) {
-    if (!G.charging) {
-      // tap (touch): fire at current power
-      if (fire && G.phase === "aim" && !G.aiBusy && G.started) shoot();
-      return;
-    }
+    var was = G.charging;
     G.charging = false;
+    if (el.holdBtn) el.holdBtn.classList.remove("charging");
+    if (!was) return; // plain cancel (no charge was active): never fire
     if (fire) shoot();
+  }
+  function tapShoot() {
+    // explicit tap-to-shoot: uses the power captured at press time, never charges
+    if (!canShootNow()) { var r = controlReason(); if (r) toast(r); return; }
+    shoot(G.tapPower != null ? G.tapPower : G.power);
+  }
+  function nudgeAim(dir, fine) {
+    if (controlReason() !== "") return;
+    // base step ~0.1deg; Shift gives a micro step for precise long shots
+    var step = fine ? 0.00045 : 0.0018;
+    G.aimAngle += dir * step;
+  }
+  var nudgeTimer = null, nudgeInt = null;
+  function stopNudge() {
+    if (nudgeTimer) { clearTimeout(nudgeTimer); nudgeTimer = null; }
+    if (nudgeInt) { clearInterval(nudgeInt); nudgeInt = null; }
+  }
+  function setAimLocked(locked, silent) {
+    G.aimLocked = !!locked;
+    updateControlStates();
+    if (!silent) toast(G.aimLocked ? "Aim locked — table drags won't move aim (◀ ▶ / L to adjust)" : "Aim unlocked");
   }
 
   function updateSpinDot() {
@@ -2692,45 +3759,100 @@ body{text-align:left}
     el.spinDot.style.top = (50 - G.spin.y * 38) + "%";
   }
 
-  /* ---------------- camera ---------------- */
+  /* ---------------- camera: aim / top + ball inspect (no free roam) ---------------- */
   function setCamMode(m, silent) {
+    if (m !== "aim" && m !== "top") m = "aim";
     G.camMode = m;
-    if (el.camBtn) el.camBtn.textContent = m === "aim" ? "🎥" : m === "top" ? "⬇️" : "🔭";
-    if (el.camBtn) el.camBtn.title = "Camera: " + m + " (C)";
+    if (el.camBtn) el.camBtn.textContent = m === "aim" ? "🎥" : "⬇️";
+    if (el.camBtn) el.camBtn.title = "Camera: " + m + " (C) — hold right mouse to inspect the cue ball";
     if (!silent) toast("Camera: " + m);
   }
-  function cycleCam() { setCamMode(G.camMode === "aim" ? "top" : G.camMode === "top" ? "free" : "aim"); }
+  function cycleCam() { setCamMode(G.camMode === "aim" ? "top" : "aim"); }
+
+  /* ---------------- inspect: orbit any ball for readings, cue locked while active ---------------- */
+  function ballLabel(b) {
+    if (!b) return "?";
+    if (b.isCue) return "cue ball";
+    if (G.gameType === "pool" && b.num) {
+      if (b.num === 8) return "8-ball";
+      return (b.group === "solid" ? "solid " : b.group === "stripe" ? "stripe " : "ball ") + b.num;
+    }
+    return b.color;
+  }
+  function ballAt(clientX, clientY) {
+    var p = tablePoint(clientX, clientY);
+    if (!p) return null;
+    var best = null, bd = 3.2 * 3.2;
+    for (var i = 0; i < G.balls.length; i++) {
+      var b = G.balls[i];
+      if (!b.active || b.potted) continue;
+      var dx = b.x - p.x, dz = b.z - p.z, d2 = dx * dx + dz * dz;
+      if (d2 < bd) { bd = d2; best = b; }
+    }
+    return best;
+  }
+  function enterInspect(b, sticky) {
+    if (!b || !b.active || b.potted) return;
+    inspect.ball = b;
+    camState.theta = inspect.theta; camState.phi = inspect.phi; camState.dist = inspect.dist;
+    updateInspectUI();
+    if (sticky) toast("Inspecting " + ballLabel(b) + " — drag right mouse to orbit, wheel zooms, Esc/click cue ball to play", 2600);
+  }
+  function exitInspect(silent) {
+    inspect.ball = null; inspectHold = false;
+    updateInspectUI();
+    if (!silent) toast("Back on the cue — aim and shoot when ready", 1800);
+  }
+  function updateInspectUI() {
+    var on = !!(inspect.ball && inspect.ball.active && !inspect.ball.potted);
+    if (el.camBtn) el.camBtn.classList.toggle("on", on);
+    if (el.camBtn) el.camBtn.title = on ? ("Inspecting " + ballLabel(inspect.ball) + " — click to release (Esc)") :
+      "Camera: " + G.camMode + " (C) — hold right mouse to inspect the cue ball";
+    updateControlStates();
+  }
+
+  /* ---------------- compact UI: hide side panels, keep a slim shoot bar ---------------- */
+  function toggleUIPanels(silent) {
+    if (!el.controls) return;
+    var mini = el.controls.classList.toggle("minimal");
+    if (el.uiBtn) {
+      el.uiBtn.textContent = mini ? "🎛" : "👁";
+      el.uiBtn.title = mini ? "Show all controls (H)" : "Hide side panels (H)";
+    }
+    if (!silent) toast(mini ? "Compact UI — H brings the panels back" : "Full controls");
+  }
 
   function updateCamera(dt) {
     if (!camera) return;
     if (lampGroup) lampGroup.visible = (G.camMode !== "top");
     var cue = G.cueBall;
+    var ib = (inspect.ball && inspect.ball.active && !inspect.ball.potted) ? inspect.ball : null;
+    if (inspect.ball && !ib) { inspect.ball = null; updateInspectUI(); }
     var want = { x: 0, y: 60, z: 0.1, lx: 0, lz: 0 };
-    if (G.camMode === "top") {
-      want = { x: 0, y: 108, z: 0.1, lx: 0, lz: 0 };
+    if (ib) {
+      // inspect view: orbit the inspected ball for accurate readings.
+      // Cue is locked while this view is active (see controlReason).
+      want = {
+        x: ib.x + Math.cos(inspect.theta) * Math.cos(inspect.phi) * inspect.dist,
+        y: Math.sin(inspect.phi) * inspect.dist + 4,
+        z: ib.z + Math.sin(inspect.theta) * Math.cos(inspect.phi) * inspect.dist,
+        lx: ib.x, lz: ib.z
+      };
+    } else if (G.camMode === "top") {
+      want = { x: 0, y: camState.topH, z: 0.1, lx: 0, lz: 0 };
     } else if (G.camMode === "aim" && cue) {
       var bx = Math.cos(G.aimAngle), bz = Math.sin(G.aimAngle);
-      var dist = 30 + G.power * 10;
-      want = { x: cue.x - bx * dist, y: 21 + G.power * 5, z: cue.z - bz * dist, lx: cue.x + bx * 12, lz: cue.z + bz * 12 };
-    } else {
-      // free orbit around table center (or cue ball if balls moving)
-      var cx = 0, cz = 0;
-      if (cue && cue.active) { cx = cue.x * 0.35; cz = cue.z * 0.35; }
-      want = {
-        x: cx + Math.cos(camState.theta) * Math.cos(camState.phi) * camState.dist,
-        y: Math.sin(camState.phi) * camState.dist + 4,
-        z: cz + Math.sin(camState.theta) * Math.cos(camState.phi) * camState.dist,
-        lx: cx, lz: cz
-      };
+      var dist = (30 + G.power * 10) * camState.aimZoom;
+      want = { x: cue.x - bx * dist, y: (21 + G.power * 5) * camState.aimZoom + 2, z: cue.z - bz * dist, lx: cue.x + bx * 12, lz: cue.z + bz * 12 };
     }
-    var s = 1 - Math.pow(0.0015, dt); // smooth
-    camera.position.x += (want.x - camera.position.x) * s;
-    camera.position.y += (want.y - camera.position.y) * s;
-    camera.position.z += (want.z - camera.position.z) * s;
+    var sm = 1 - Math.pow(0.0015, dt); // smooth
+    camera.position.x += (want.x - camera.position.x) * sm;
+    camera.position.y += (want.y - camera.position.y) * sm;
+    camera.position.z += (want.z - camera.position.z) * sm;
     var lk = new THREE.Vector3(want.lx, 0, want.lz);
     // smooth lookAt: lerp current target
     if (!updateCamera._t) updateCamera._t = new THREE.Vector3(0, 0, 0);
-    updateCamera._t.lerp(lk, s);
+    updateCamera._t.lerp(lk, sm);
     camera.lookAt(updateCamera._t);
   }
 
@@ -2749,6 +3871,70 @@ body{text-align:left}
         window.SnookerAudio.pocket();
         G.shotPotted.push(e.ball);
       }
+    }
+  }
+
+  /* ---------------- replay last shot (ball-for-ball trail playback) ---------------- */
+  function canReplay() {
+    if (!G.started || menuOpen() || G.replaying) return false;
+    if (G.phase !== "aim" || G.aiBusy) return false;
+    if ((G.mode === "ai" || G.mode === "tourney") && G.cur === 1 && !G.practice) return false;
+    return !!(G.trail && G.trail.length > 3);
+  }
+  function startReplay() {
+    if (G.replaying) { stopReplay(); return; }
+    if (!canReplay()) {
+      if (G.phase === "ballsMoving") toast("Wait for the balls to stop");
+      else toast("No shot to replay yet — take a shot first");
+      return;
+    }
+    replaySaved = G.balls.map(function (b) {
+      return { b: b, x: b.x, z: b.z, vx: b.vx, vz: b.vz, active: b.active, potted: b.potted, sink: b._sink };
+    });
+    replayFrames = G.trail; replayIdx = 0; replayAcc = 0; replayHoldT = 0;
+    G.replaying = true;
+    updateHUD();
+    toast("↺ Replaying last shot — R / Esc stops, camera still orbits", 2200);
+  }
+  function stopReplay(silent) {
+    if (!G.replaying) return;
+    if (replaySaved) {
+      for (var i = 0; i < replaySaved.length; i++) {
+        var sv = replaySaved[i], b = sv.b;
+        b.x = sv.x; b.z = sv.z; b.vx = sv.vx; b.vz = sv.vz;
+        b.active = sv.active; b.potted = sv.potted; b._sink = sv.sink;
+      }
+    }
+    replaySaved = null; replayFrames = null; replayIdx = 0; replayAcc = 0; replayHoldT = 0;
+    G.replaying = false;
+    syncBallMeshes(); updateHUD();
+    if (!silent) toast("Back to live table", 1500);
+  }
+  function toggleReplay() { if (G.replaying) stopReplay(); else startReplay(); }
+  function applyTrailFrame(fr) {
+    for (var i = 0; i < G.balls.length; i++) {
+      var b = G.balls[i], o = i * 3;
+      b.x = fr[o]; b.z = fr[o + 1];
+      if (fr[o + 2]) { b.active = true; b.potted = false; }
+      else { b.potted = true; }
+      b.vx = 0; b.vz = 0;
+    }
+  }
+  function stepReplay(dt) {
+    if (!replayFrames || !replayFrames.length) { stopReplay(true); return; }
+    if (replayIdx < replayFrames.length) {
+      replayAcc += dt;
+      var steps = Math.floor(replayAcc / (1 / 60));
+      replayAcc -= steps * (1 / 60);
+      if (steps < 1) steps = 1;
+      if (steps > 4) steps = 4;
+      for (var k = 0; k < steps && replayIdx < replayFrames.length; k++) {
+        applyTrailFrame(replayFrames[replayIdx]);
+        replayIdx++;
+      }
+    } else {
+      replayHoldT += dt;
+      if (replayHoldT > 1.0) stopReplay(true); // hold the finish, then snap back silently
     }
   }
 
@@ -2771,6 +3957,15 @@ body{text-align:left}
       var h = 1 / 120, n = 0;
       var ev = [];
       while (physAcc > h && n < 10) { physicsStep(h, ev); physAcc -= h; n++; ev.length = 0; }
+      // record the trail so the last shot can be replayed ball-for-ball
+      if (G.trail && G.trail.length < 1800) {
+        var _fr = [];
+        for (var _fi = 0; _fi < G.balls.length; _fi++) {
+          var _fb = G.balls[_fi];
+          _fr.push(_fb.x, _fb.z, (_fb.active && !_fb.potted) ? 1 : 0);
+        }
+        G.trail.push(_fr);
+      }
       // NOTE: events drained per-substep above; collect pots via ball flags instead.
       if (window.SnookerPhysics.allStopped(G.balls)) {
         if (++G.stillFrames > 6) {
@@ -2781,6 +3976,7 @@ body{text-align:left}
       } else G.stillFrames = 0;
     }
 
+    if (G.replaying) stepReplay(dt);
     syncBallMeshes();
     // chalk dust puff fade
     if (chalkPuff && chalkPuff.material.opacity > 0) {
@@ -2843,19 +4039,26 @@ body{text-align:left}
     if (G.cur !== 1) return;
     if (G.phase === "over") return;
     G.aiBusy = true;
-    G.chalk = 100; updateTipColor(); updateChalkUI(); // pros always chalk
+    // pros chalk like you do: top up when worn, otherwise share the same
+    // chalk/miscue gamble in shoot() — no hidden physics edge.
+    if (G.chalk < 45) { G.chalk = 100; updateTipColor(); updateChalkUI(); }
     updateHUD();
     toast((G.aiPlayer ? G.aiPlayer.nick : "AI") + " is thinking…");
     setTimeout(function () {
       if (G.phase !== "aim") { G.aiBusy = false; return; }
       var aiSkill = G.aiPlayer || S.diff;
+      var preset = S.aiPreset || "club";
       var rules;
       if (G.gameType === "pool") {
-        rules = { redsLeft: 0, expectingRed: false, nextColor: null, targetBalls: poolTargetsFor(1) };
+        var tg = poolTargetsFor(1);
+        var openT = !!(G.pool && G.pool.open && G.pool.breakerDone !== false);
+        // open table (after break): all non-8 balls are legal, group undecided
+        rules = { redsLeft: 0, expectingRed: false, nextColor: null, targetBalls: tg, openTable: openT || (G.pool && G.pool.open) };
       } else {
         rules = { redsLeft: G.redsLeft, expectingRed: G.expectingRed, nextColor: ORDER[G.nextColorIdx] };
       }
-      var shot = window.SnookerAI.chooseShot(G.balls, G.cueBall, rules, aiSkill);
+      var shot = window.SnookerAI.chooseShot(G.balls, G.cueBall, rules, aiSkill, preset);
+      if (shot && shot.groupPick && G.gameType === "pool") toast((G.aiPlayer ? G.aiPlayer.nick : "AI") + " likes " + shot.groupPick + "s");
       if (!shot) { G.aiBusy = false; updateHUD(); return; }
       // animate aim
       var from = G.aimAngle, to = shot.angle;
@@ -2877,9 +4080,25 @@ body{text-align:left}
   }
 
   /* ---------------- menu / pages ---------------- */
+  function renderChGrid() {
+    if (!el.chGrid) return;
+    var best = challengeBest();
+    el.chGrid.innerHTML = CHALLENGES.map(function (c) {
+      var b = best[c.id];
+      return "<div class='aiCard' data-id='" + c.id + "'>" +
+        "<div class='aiName'>" + esc(c.name) + "</div>" +
+        "<div class='aiDesc'>" + esc(c.desc) + "</div>" +
+        "<div class='aiStats'><span>" + c.attempts + " attempts</span>" + (b != null ? "<span>best " + b + "</span>" : "<span>not played</span>") + "</div></div>";
+    }).join("");
+    el.chGrid.querySelectorAll(".aiCard").forEach(function (card) {
+      card.onclick = function () { window.SnookerAudio.ui(); lastChallengeId = card.dataset.id; startChallenge(card.dataset.id); };
+    });
+  }
+
   function showMenu(page) {
-    // page: main|how|log|set|win|ai|pool|tourney|pre|none
+    // page: main|how|log|set|win|ai|pool|tourney|pre|ch|none
     if (!el.menuOverlay) return;
+    if (page !== "none") cancelTransientInputs();
     if (page === "none") {
       el.menuOverlay.hidden = true;
       G.phase = G.started ? (G.phase === "menu" ? "aim" : G.phase) : G.phase;
@@ -2888,14 +4107,16 @@ body{text-align:left}
       return;
     }
     el.menuOverlay.hidden = false;
-    ["menuMain", "menuHow", "menuLog", "menuSet", "menuWin", "menuAi", "menuPool", "menuTourney", "menuPre"].forEach(function (id) {
+    ["menuMain", "menuHow", "menuLog", "menuSet", "menuWin", "menuAi", "menuPool", "menuTourney", "menuPre", "menuCh"].forEach(function (id) {
       if (el[id]) el[id].hidden = true;
     });
-    var map = { main: "menuMain", how: "menuHow", log: "menuLog", set: "menuSet", win: "menuWin", ai: "menuAi", pool: "menuPool", tourney: "menuTourney", pre: "menuPre" };
+    var map = { main: "menuMain", how: "menuHow", log: "menuLog", set: "menuSet", win: "menuWin", ai: "menuAi", pool: "menuPool", tourney: "menuTourney", pre: "menuPre", ch: "menuCh" };
     if (el[map[page]]) el[map[page]].hidden = false;
     if (page === "log") renderLog();
     if (page === "ai") renderAiGrid();
     if (page === "tourney") renderTourney();
+    if (page === "ch") renderChGrid();
+    updateHUD();
   }
 
   function renderLog() {
@@ -2940,19 +4161,31 @@ body{text-align:left}
       "<div class='preStat'><span>Accuracy</span>" + statBar(p.acc) + "<b>" + Math.round(p.acc * 100) + "</b></div>" +
       "<div class='preStat'><span>Safety</span>" + statBar(p.saf) + "<b>" + Math.round(p.saf * 100) + "</b></div>" +
       "<div class='preStat'><span>Power</span>" + statBar(p.pow) + "<b>" + Math.round(p.pow * 100) + "</b></div>";
+    if (el.prePreset) {
+      var pr = (window.SnookerAI && window.SnookerAI.PRESETS[S.aiPreset]) || { label: S.aiPreset };
+      el.prePreset.textContent = "AI preset: " + pr.label + " (Settings to change) · ACC/SAF/POW drive this pro's choices";
+    }
     if (el.prePrize) el.prePrize.textContent = mode === "tourney" && G.tourney ?
-      (T_ROUNDS[G.tourney.round] + " · " + G.tourney.name + " · win to bank $" + (G.tourney.round === 0 ? PRIZES.QF : G.tourney.round === 1 ? PRIZES.SF : PRIZES.WIN).toLocaleString()) :
+      (T_ROUNDS[G.tourney.round] + " @ " + venueForRound(G.tourney.round).name + " · " + G.tourney.name + " · win to bank $" + (G.tourney.round === 0 ? PRIZES.QF : G.tourney.round === 1 ? PRIZES.SF : PRIZES.WIN).toLocaleString() + " — " + venueForRound(G.tourney.round).desc) :
       "Single frame · snooker rules";
     showMenu("pre");
   }
   var prematchCtx = null;
+  var lastChallengeId = null;
 
   function bindMenu() {
     el.menuBtn.onclick = function () { window.SnookerAudio.ui(); showMenu(G.tourney && !G.tourney.out && G.mode === "tourney" ? "tourney" : "main"); };
-    el.camBtn.onclick = function () { window.SnookerAudio.ui(); cycleCam(); };
+    el.camBtn.onclick = function () { window.SnookerAudio.ui(); if (inspect.ball) exitInspect(true); cycleCam(); };
+    if (el.uiBtn) el.uiBtn.onclick = function () { window.SnookerAudio.ui(); toggleUIPanels(); };
+    if (el.replayBtn) el.replayBtn.onclick = function () { window.SnookerAudio.ui(); toggleReplay(); };
+    if (el.focusBtn) el.focusBtn.style.display = "none";
+    if (el.orbitChip) el.orbitChip.style.display = "none";
+    if (el.camBtn) el.camBtn.onclick = function () { window.SnookerAudio.ui(); if (inspect.ball) exitInspect(true); cycleCam(); };
     el.newAiBtn.onclick = function () { window.SnookerAudio.ui(); showMenu("ai"); };
     el.new2pBtn.onclick = function () { window.SnookerAudio.ui(); newFrame("2p", "snooker"); };
-    el.newPrBtn.onclick = function () { window.SnookerAudio.ui(); newFrame("practice", "snooker"); };
+    el.newPrBtn.onclick = function () { window.SnookerAudio.ui(); lastChallengeId = null; newFrame("practice", "snooker"); };
+    if (el.chalBtn) el.chalBtn.onclick = function () { window.SnookerAudio.ui(); showMenu("ch"); };
+    if (el.chBack) el.chBack.onclick = function () { showMenu("main"); };
     el.poolMenuBtn.onclick = function () { window.SnookerAudio.ui(); showMenu("pool"); };
     el.tourneyBtn.onclick = function () { window.SnookerAudio.ui(); startTournament(); };
     el.howBtn.onclick = function () { window.SnookerAudio.ui(); showMenu("how"); };
@@ -2966,6 +4199,7 @@ body{text-align:left}
     el.poolBack.onclick = function () { showMenu("main"); };
     el.tourneyBack.onclick = function () { showMenu("main"); };
     el.preBackBtn.onclick = function () { showMenu(prematchCtx && prematchCtx.mode === "tourney" ? "tourney" : (prematchCtx && prematchCtx.pool ? "pool" : "ai")); };
+    if (el.poolPrBtn) el.poolPrBtn.onclick = function () { window.SnookerAudio.ui(); lastChallengeId = null; newFrame("practice", "pool"); };
     el.preGoBtn.onclick = function () {
       window.SnookerAudio.ui();
       if (!prematchCtx) return;
@@ -2983,6 +4217,9 @@ body{text-align:left}
     el.winMenu.onclick = function () { showMenu(G.mode === "tourney" && G.tourney && !G.tourney.out ? "tourney" : "main"); };
     el.winRematch.onclick = function () {
       window.SnookerAudio.ui();
+      if (lastChallengeId && el.winSub && /practice challenge/.test(el.winSub.textContent || "")) {
+        var cid = lastChallengeId; lastChallengeId = null; startChallenge(cid); return;
+      }
       if (G.mode === "tourney" && G.tourney && !G.tourney.out && !G.tourney.champ) {
         showPrematch(currentOpp(), "tourney"); // next round
       } else if (G.mode === "tourney") {
@@ -3012,6 +4249,12 @@ body{text-align:left}
       el.guideBtn.classList.toggle("on", S.guide);
     };
 
+    if (el.presetSeg) el.presetSeg.querySelectorAll("button").forEach(function (b) {
+      b.onclick = function () {
+        S.aiPreset = b.dataset.p; saveS(); syncSettingsUI();
+        toast("AI preset: " + (window.SnookerAI && window.SnookerAI.PRESETS[S.aiPreset] ? window.SnookerAI.PRESETS[S.aiPreset].label : S.aiPreset) + " — same physics, steadier/shakier decisions only");
+      };
+    });
     // settings segmented controls
     el.qSeg.querySelectorAll("button").forEach(function (b) {
       b.onclick = function () {
@@ -3030,6 +4273,7 @@ body{text-align:left}
 
   function syncSettingsUI() {
     el.qSeg.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.q === S.quality); });
+    if (el.presetSeg) el.presetSeg.querySelectorAll("button").forEach(function (b) { b.classList.toggle("on", b.dataset.p === (S.aiPreset || "club")); });
     el.soundTgl.classList.toggle("on", S.sound);
     el.guideTgl.classList.toggle("on", S.guide);
     el.guideBtn.classList.toggle("on", S.guide);
@@ -3077,61 +4321,107 @@ body{text-align:left}
     });
   }
   var AVATAR_FILES = PROS.map(function (p) { return p.img; });
+  function saveBlob(html) {
+    var blob = new Blob([html], { type: "text/html" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "snooker-3d-offline-v" + VERSION + ".html";
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    var kb = Math.round(blob.size / 1024);
+    toast("Downloaded offline game (" + kb + " KB) — open it with no internet", 3400);
+  }
+  function downloadOfflineStandalone() {
+    // Re-download from inside an already-exported standalone file: src/* fetches
+    // don't exist there, so re-save the live document (engine + dataURL portraits
+    // are already inlined in this DOM). Strip live canvases only.
+    try {
+      // guard: only re-save when the engine is actually inlined (true standalone).
+      // In a dev preview scripts are external <script src>, so a DOM snapshot would
+      // be engine-less — never save that; the caller falls back to an error instead.
+      var inlineLen = 0;
+      document.querySelectorAll("script").forEach(function (s) { inlineLen += (s.textContent || "").length; });
+      var hasEngine = inlineLen > 100000 && document.documentElement.outerHTML.indexOf("SnookerPhysics") >= 0;
+      if (!hasEngine) {
+        toast("Offline re-save needs the exported file — use the online builder instead");
+        return false;
+      }
+      var clone = document.documentElement.cloneNode(true);
+      clone.querySelectorAll("canvas").forEach(function (c) {
+        var empty = document.createElement("canvas");
+        // keep sizing attributes only, drop any bitmap
+        if (c.getAttribute("width")) empty.setAttribute("width", c.getAttribute("width"));
+        if (c.getAttribute("height")) empty.setAttribute("height", c.getAttribute("height"));
+        if (c.className) empty.className = c.className;
+        if (c.id) empty.id = c.id;
+        c.replaceWith(empty);
+      });
+      var html = "<!DOCTYPE html>\n" + clone.outerHTML;
+      saveBlob(html);
+      return true;
+    } catch (err) {
+      toast("Offline re-save failed: " + err.message);
+      return false;
+    }
+  }
   function downloadOffline() {
     toast("Preparing offline file…");
     if (el.loadMsg) el.loadMsg.textContent = "Building offline file…";
     var files = ["src/snooker.css", "src/snooker-audio.js", "src/snooker-physics.js", "src/snooker-ai.js", "src/snooker-club.js", "src/snooker-pool.js", "src/snooker-game.js", "src/vendor/three.min.js"];
-    var texts = {};
+    var texts = {}, missing = [];
     var chain = Promise.resolve();
     files.forEach(function (f) {
       chain = chain.then(function () {
         return fetch(f).then(function (r) {
           if (!r.ok) throw new Error("fetch " + f + " -> " + r.status);
           return r.text();
-        }).then(function (t) { texts[f] = t; });
+        }).then(function (t) { texts[f] = t; }).catch(function () { missing.push(f); });
       });
     });
-    // avatars -> dataURLs so the offline file needs no network at all
+    // avatars -> dataURLs so the offline file needs no network at all (tolerate missing)
     var avatarURLs = {};
     AVATAR_FILES.forEach(function (f) {
       chain = chain.then(function () {
         return fetch(f).then(function (r) {
           if (!r.ok) throw new Error("fetch " + f + " -> " + r.status);
           return r.blob();
-        }).then(function (b) { return blobToDataURL(b); }).then(function (u) { avatarURLs[f] = u; });
+        }).then(function (b) { return blobToDataURL(b); }).then(function (u) { avatarURLs[f] = u; }).catch(function () { missing.push(f); });
       });
     });
     chain.then(function () {
+      var needEngine = ["src/snooker-game.js", "src/vendor/three.min.js", "src/snooker-physics.js"];
+      var absentCritical = needEngine.some(function (f) { return missing.indexOf(f) >= 0; });
+      if (absentCritical) {
+        // Standalone reopen (or unsaved preview without src/): re-save the live document instead.
+        // Engine + portraits stay intact because they are already inlined in this DOM.
+        downloadOfflineStandalone();
+        return;
+      }
+      if (missing.length) toast("Offline build: " + missing.length + " optional file(s) skipped (" + missing.join(", ") + ")");
       // clone live UI, strip canvases
       var clone = el.app.cloneNode(true);
       clone.querySelectorAll("canvas").forEach(function (c) { c.remove(); });
       clone.querySelectorAll("script").forEach(function (s) { s.remove(); });
       var bodyHTML = clone.outerHTML;
+      function srcOrEmpty(f) { return texts[f] || ""; }
       var html = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n" +
         "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover\">\n" +
         "<title>Snooker 3D v" + VERSION + " — offline</title>\n" +
-        "<style>\n" + texts["src/snooker.css"] + "\n</style>\n</head>\n<body>\n" +
+        "<style>\n" + srcOrEmpty("src/snooker.css") + "\n</style>\n</head>\n<body>\n" +
         bodyHTML +
-        "\n<script>/* three.js r149 (MIT) vendored for offline play */\n" + escScript(texts["src/vendor/three.min.js"]) + "\n<\/script>" +
-        "\n<script>\n" + escScript(texts["src/snooker-audio.js"]) + "\n<\/script>" +
-        "\n<script>\n" + escScript(texts["src/snooker-physics.js"]) + "\n<\/script>" +
-        "\n<script>\n" + escScript(texts["src/snooker-ai.js"]) + "\n<\/script>" +
-        "\n<script>\n" + escScript(texts["src/snooker-club.js"]) + "\n<\/script>" +
-        "\n<script>\n" + escScript(texts["src/snooker-pool.js"]) + "\n<\/script>" +
-        "\n<script>\n" + escScript(texts["src/snooker-game.js"]) + "\n<\/script>" +
+        "\n<script>/* three.js r149 (MIT) vendored for offline play */\n" + escScript(srcOrEmpty("src/vendor/three.min.js")) + "\n<\/script>" +
+        "\n<script>\n" + escScript(srcOrEmpty("src/snooker-audio.js")) + "\n<\/script>" +
+        "\n<script>\n" + escScript(srcOrEmpty("src/snooker-physics.js")) + "\n<\/script>" +
+        "\n<script>\n" + escScript(srcOrEmpty("src/snooker-ai.js")) + "\n<\/script>" +
+        "\n<script>\n" + escScript(srcOrEmpty("src/snooker-club.js")) + "\n<\/script>" +
+        "\n<script>\n" + escScript(srcOrEmpty("src/snooker-pool.js")) + "\n<\/script>" +
+        "\n<script>\n" + escScript(srcOrEmpty("src/snooker-game.js")) + "\n<\/script>" +
         "\n</body>\n</html>";
       // inline avatars everywhere (markup AND the JS roster) so nothing loads from network
       AVATAR_FILES.forEach(function (f) {
         if (avatarURLs[f]) html = html.split(f).join(avatarURLs[f]);
       });
-      var blob = new Blob([html], { type: "text/html" });
-      var a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "snooker-3d-offline-v" + VERSION + ".html";
-      document.body.appendChild(a); a.click();
-      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
-      var kb = Math.round(blob.size / 1024);
-      toast("Downloaded offline game (" + kb + " KB) — open it with no internet", 3400);
+      saveBlob(html);
     }).catch(function (err) {
       toast("Offline build failed: " + err.message + " (save the generator first, then retry)");
     });
@@ -3152,6 +4442,7 @@ body{text-align:left}
       return;
     }
     bindInput(); bindMenu(); bindRotate();
+    applyVenue("backroom"); // default dress until a tourney round changes it
     // idle demo rack behind menu
     G.balls = window.SnookerPhysics.createRack();
     for (var i = 0; i < G.balls.length; i++) {
@@ -3168,11 +4459,16 @@ body{text-align:left}
     requestAnimationFrame(function (t) { clock.last = t; requestAnimationFrame(frame); });
     // expose for tests
     window.SnookerGame = {
-      version: VERSION, G: G, S: S, newFrame: newFrame, shoot: shoot,
+      version: VERSION, G: G, S: S, newFrame: newFrame, shoot: shoot, tapShoot: tapShoot,
+      setAimLocked: setAimLocked, controlReason: controlReason, canShootNow: canShootNow,
+      nudgeAim: nudgeAim, startCharge: startCharge, stopCharge: stopCharge,
+      enterInspect: enterInspect, exitInspect: exitInspect, isInspecting: isInspecting,
+      startReplay: startReplay, stopReplay: stopReplay, toggleReplay: toggleReplay, canReplay: canReplay,
+      startChallenge: startChallenge, CHALLENGES: CHALLENGES, challengeBest: challengeBest,
       downloadOffline: downloadOffline, UPDATE_LOG: UPDATE_LOG, PROS: PROS,
       startTournament: startTournament, showPrematch: showPrematch, doChalk: doChalk,
       _three: function () { return { renderer: renderer, scene: scene, camera: camera }; },
-      _debug: { resolveShot: resolveShot, legalIds: legalIds, poolTargetsFor: poolTargetsFor, onTourneyFrameEnd: onTourneyFrameEnd, currentOpp: currentOpp, sync: function () { syncBallMeshes(); updateAimVisual(); } }
+      _debug: { replayStep: stepReplay, resolveShot: resolveShot, legalIds: legalIds, poolTargetsFor: poolTargetsFor, onTourneyFrameEnd: onTourneyFrameEnd, currentOpp: currentOpp, sync: function () { syncBallMeshes(); updateAimVisual(); }, inspect: inspect }
     };
   }
 

@@ -1611,7 +1611,7 @@ els.btnMenu.addEventListener("click", () => {
   gameApi.toTitle();
   syncOverlays(); syncButtons();
 });
-els.btnDownload?.addEventListener("click", downloadOffline);
+els.btnDownload.addEventListener("click", downloadOffline);
 
 function syncButtons() {
   els.btnAuto.textContent = `AUTO ${input.autoFire ? "ON" : "OFF"}`;

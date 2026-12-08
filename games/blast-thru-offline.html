@@ -1,0 +1,3569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blast Thru — Classic Recreation (offline)</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  /* PC-first fullscreen: the canvas fills the window (16:9 logical field, so
+     1920x1080 is pixel-exact with no stretching); HUD/controls float above. */
+  html, body { margin: 0; height: 100%; }
+  body { background: #04060b; color: #e8ecf4; overflow: hidden;
+    font-family: "Segoe UI", Verdana, Arial, sans-serif; text-align: center; }
+  .cab { display: flex; align-items: center; justify-content: center;
+    width: 100vw; height: 100vh; height: 100dvh; }
+  .title { margin: 2px 0 0; font-size: 22px; letter-spacing: 3px; color: #ffd60a;
+    text-shadow: 0 0 12px rgba(255,214,10,.35), 0 2px 0 #000; }
+  .subtitle { margin: 0; font-size: 12px; color: #8b93a7; letter-spacing: 1px; }
+  .hud { position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+    z-index: 5; display: flex; gap: 14px; align-items: center;
+    font-size: 14px; background: rgba(16,22,35,.78); border: 1px solid #2a3350;
+    border-radius: 8px; padding: 6px 14px; white-space: nowrap;
+    pointer-events: none; }
+  .hud b { color: #ffd60a; font-variant-numeric: tabular-nums; }
+  .hud .spacer { width: 8px; }
+  .icon-btn { background: #1a2338; color: #e8ecf4; border: 1px solid #3a4666;
+    border-radius: 6px; padding: 3px 10px; cursor: pointer; font-size: 13px;
+    pointer-events: auto; }
+  .icon-btn:hover { background: #24304d; }
+  .stage { position: relative; }
+  canvas#gameCanvas { display: block; border-radius: 6px; background: #0b0f18;
+    border: 2px solid #2a3350;
+    box-shadow: 0 0 24px rgba(46,155,255,.15), 0 4px 18px #000;
+    touch-action: none; user-select: none; -webkit-user-select: none; cursor: none; }
+  .stage.paused canvas, .stage.menu canvas { cursor: default; }
+  .overlay { position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 10px;
+    background: rgba(5,8,14,.82); border-radius: 6px; padding: 16px; cursor: default; }
+  .overlay[hidden] { display: none; }
+  .overlay h2 { margin: 0; color: #ffd60a; letter-spacing: 2px; font-size: 26px;
+    text-shadow: 0 2px 0 #000; }
+  .overlay p { margin: 0; font-size: 13px; color: #c6cddd; max-width: 520px;
+    line-height: 1.55; }
+  .overlay .keys { font-size: 12px; color: #8b93a7; }
+  .big-btn { background: linear-gradient(#ffd60a,#c79a00); color: #201800;
+    border: none; border-radius: 8px; padding: 10px 34px; font-size: 16px;
+    font-weight: bold; letter-spacing: 1px; cursor: pointer; }
+  .big-btn:hover { filter: brightness(1.1); }
+  .ghost-btn { background: #1a2338; color: #e8ecf4; border: 1px solid #3a4666;
+    border-radius: 8px; padding: 8px 20px; font-size: 14px; cursor: pointer; }
+  .ghost-btn:hover { background: #24304d; }
+  .hint { position: absolute; left: 0; right: 0; bottom: 15%; text-align: center;
+    font-size: 14px; color: #fff; text-shadow: 0 2px 4px #000;
+    animation: pulse 1.1s ease-in-out infinite; pointer-events: none; }
+  .hint[hidden] { display: none; }
+  @keyframes pulse { 50% { opacity: .45; } }
+  .menu-col { display: flex; flex-direction: column; gap: 8px; align-items: stretch;
+    min-width: 270px; max-width: 340px; }
+  .menu-col .big-btn, .menu-col .ghost-btn { width: 100%; }
+  .lvl-btn.locked { opacity: .45; cursor: not-allowed; }
+  .status-line { min-height: 16px; }
+  .controls { position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+    z-index: 5; display: flex; gap: 8px; align-items: center;
+    font-size: 13px; color: #aab3c5; background: rgba(16,22,35,.78);
+    border: 1px solid #2a3350; border-radius: 8px; padding: 6px 12px;
+    white-space: nowrap; }
+  .controls[hidden] { display: none; }
+  .controls label { display: flex; gap: 5px; align-items: center; cursor: pointer; }
+  .controls button.link { background: none; border: none; color: #4d5878;
+    cursor: pointer; font-size: 11px; text-decoration: underline; padding: 0 4px; }
+  .pickup-list { display: flex; flex-direction: column; gap: 4px; max-width: 460px;
+    font-size: 12px; color: #c6cddd; text-align: left; }
+  .pickup-list .prow { display: flex; gap: 8px; align-items: center;
+    background: rgba(255,255,255,.04); border-radius: 6px; padding: 3px 8px; }
+  .pickup-list .dot { width: 12px; height: 12px; border-radius: 6px; flex: none; }
+  .pickup-list .dur { margin-left: auto; color: #8b93a7; flex: none; }
+  #devPanel { position: absolute; top: 6px; left: 6px; text-align: left;
+    font-family: Consolas, monospace; font-size: 11px; color: #9fe870;
+    background: rgba(0,0,0,.72); border: 1px solid #2f3; border-radius: 6px;
+    padding: 6px 8px; display: flex; flex-direction: column; gap: 4px;
+    max-width: 240px; z-index: 6; }
+  #devPanel[hidden] { display: none; }
+  #devPanel .row { display: flex; gap: 4px; flex-wrap: wrap; }
+  #devPanel button { background: #12240f; color: #9fe870; border: 1px solid #3a5;
+    border-radius: 4px; font-size: 10px; padding: 2px 6px; cursor: pointer; }
+  #fatal { position: fixed; left: 8px; bottom: 8px; max-width: 90vw; text-align: left;
+    background: #3a0d0d; color: #ffd7d7; font-size: 12px; padding: 8px 12px;
+    border-radius: 8px; border: 1px solid #f55; }
+  #fatal[hidden] { display: none; }
+</style>
+</head>
+<body>
+<div class="cab">
+  <div class="hud">
+    <span>SCORE <b id="scoreEl">0</b></span>
+    <span class="spacer"></span>
+    <span>LIVES <b id="livesEl">3</b></span>
+    <span class="spacer"></span>
+    <span>BOARD <b id="boardEl">easy</b></span>
+    <span class="spacer"></span>
+    <button class="icon-btn" id="hudPauseBtn" type="button">pause</button>
+    <button class="icon-btn" id="muteBtn" type="button">sound: on</button>
+  </div>
+
+  <div class="stage" id="stageEl">
+    <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+    <div class="hint" id="serveHint" hidden>drag or move mouse to aim — click / tap / Space to launch</div>
+
+    <div class="overlay" id="menuOverlay">
+      <h2>BLAST THRU</h2>
+      <p class="subtitle" style="color:#8b93a7;letter-spacing:1px;font-size:12px;">Classic Recreation — campaign + quick play</p>
+      <p>Break every required brick — gunmetal takes 2 hits, steel 3, silver 4,
+        chrome 5. Lava and ember shatter in one hit and their blasts
+        domino-chain to nearby hot bricks. Blockers never break and
+        do not count toward the clear. Ghost bricks are invisible until
+        touched or approached.</p>
+      <div class="menu-col">
+        <button class="big-btn" id="campaignBtn" type="button">CAMPAIGN</button>
+        <button class="ghost-btn" id="quickBtn" type="button">QUICK PLAY</button>
+        <button class="ghost-btn" id="optionsBtn" type="button">OPTIONS</button>
+        <button class="ghost-btn" id="downloadBtn" type="button">DOWNLOAD OFFLINE</button>
+        <button class="ghost-btn" id="quitBtn" type="button">QUIT</button>
+      </div>
+      <p class="keys status-line" id="downloadStatus"></p>
+      <p class="keys">mouse / arrows — move · click / Space — launch · P — pause · M — mute</p>
+    </div>
+
+    <div class="overlay" id="campaignOverlay" hidden>
+      <h2>CAMPAIGN</h2>
+      <p id="campaignProgress">Clear each fortress to unlock the next.</p>
+      <div class="menu-col" id="campaignList"></div>
+      <button class="ghost-btn" id="campaignBackBtn" type="button">BACK</button>
+    </div>
+
+    <div class="overlay" id="optionsOverlay" hidden>
+      <h2>OPTIONS</h2>
+      <div class="menu-col">
+        <button class="ghost-btn" id="optSoundBtn" type="button">sound: on</button>
+        <button class="ghost-btn" id="optTouchBtn" type="button">touch offset: on</button>
+        <button class="ghost-btn" id="optResetBtn" type="button">reset campaign progress</button>
+        <button class="big-btn" id="optionsBackBtn" type="button">BACK</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="quitOverlay" hidden>
+      <h2>THANKS FOR PLAYING</h2>
+      <p>You can close this tab now.</p>
+      <button class="ghost-btn" id="quitBackBtn" type="button">RETURN TO MENU</button>
+    </div>
+
+    <div class="overlay" id="pauseOverlay" hidden>
+      <h2>PAUSED</h2>
+      <p>Game paused, timers frozen. Resume when ready.</p>
+      <div>
+        <button class="big-btn" id="resumeBtn" type="button">RESUME</button>
+        <button class="ghost-btn" id="pauseRestartBtn" type="button">restart</button>
+        <button class="ghost-btn" id="pauseQuitBtn" type="button">quit to menu</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="overOverlay" hidden>
+      <h2>GAME OVER</h2>
+      <p>final score <b id="finalScoreEl">0</b></p>
+      <div>
+        <button class="big-btn" id="againBtn" type="button">PLAY AGAIN</button>
+        <button class="ghost-btn" id="overMenuBtn" type="button">menu</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="winOverlay" hidden>
+      <h2 id="winTitle">BOARD CLEAR</h2>
+      <p id="winSub">score <b id="winScoreEl">0</b></p>
+      <div>
+        <button class="big-btn" id="winNextBtn" type="button" hidden>NEXT LEVEL</button>
+        <button class="ghost-btn" id="winAgainBtn" type="button">PLAY AGAIN</button>
+        <button class="ghost-btn" id="winMenuBtn" type="button">menu</button>
+      </div>
+    </div>
+
+    <div class="overlay" id="helpOverlay" hidden>
+      <h2>PICKUPS</h2>
+      <p>Pickups fall from broken bricks. Catch them with the paddle — missing
+        one is harmless. <b style="color:#2e9bff">Blue helps</b>,
+        <b style="color:#ff3b30">red harms</b>.</p>
+      <div class="pickup-list" id="helpList"></div>
+      <button class="big-btn" id="closeHelpBtn" type="button">CLOSE</button>
+    </div>
+
+    <div id="devPanel" hidden>
+      <div id="devStats">fps — · upd — · balls — · coll —</div>
+      <div class="row" id="devBoards">
+        <button type="button" data-board="easy">easy</button>
+        <button type="button" data-board="test_all">all</button>
+        <button type="button" data-board="test_fire">fire</button>
+        <button type="button" data-board="test_corners">corners</button>
+        <button type="button" data-board="test_tunnel">tunnel</button>
+        <button type="button" data-board="test_rally">rally</button>
+        <button type="button" data-board="campaign1">camp1</button>
+        <button type="button" data-board="campaign2">camp2</button>
+        <button type="button" data-board="campaign3">camp3</button>
+      </div>
+      <div class="row">
+        <button type="button" id="devSpeedBtn">speed x1</button>
+        <button type="button" id="devNudgeBtn">launch 65deg</button>
+        <button type="button" id="devGhostBtn">ghosts: off</button>
+      </div>
+      <div class="row" id="devPickups">
+        <button type="button" data-pickup="stretch">wide</button>
+        <button type="button" data-pickup="slower">slow</button>
+        <button type="button" data-pickup="multi">multi</button>
+        <button type="button" data-pickup="life">1up</button>
+        <button type="button" data-pickup="bonus">bonus</button>
+        <button type="button" data-pickup="shrink">narrow</button>
+        <button type="button" data-pickup="fast">fast</button>
+        <button type="button" data-pickup="invis">invis</button>
+      </div>
+      <div class="row" id="devPickups2">
+        <button type="button" data-pickup="magnet">magnet</button>
+        <button type="button" data-pickup="rockets">rockets</button>
+        <button type="button" data-pickup="direct">steer</button>
+        <button type="button" data-pickup="boom">boom</button>
+        <button type="button" data-pickup="slice">slice</button>
+        <button type="button" data-pickup="sword">sword</button>
+        <button type="button" data-pickup="mouth">mouth</button>
+        <button type="button" data-pickup="dropper">drop</button>
+        <button type="button" data-pickup="rain">rain</button>
+        <button type="button" data-pickup="dynamite">dyna</button>
+        <button type="button" data-pickup="exploder">expl</button>
+        <button type="button" data-pickup="end">end</button>
+      </div>
+      <div class="row" id="devScen">
+        <button type="button" data-scen="magnet-multi">S:mag+mul</button>
+        <button type="button" data-scen="pierce">S:pierce</button>
+        <button type="button" data-scen="sword">S:sword</button>
+        <button type="button" data-scen="mouth">S:mouth</button>
+        <button type="button" data-scen="dropper">S:drop</button>
+        <button type="button" data-scen="rain">S:rain</button>
+        <button type="button" data-scen="dynamite">S:dyna</button>
+        <button type="button" data-scen="exploder">S:expl</button>
+        <button type="button" data-scen="end-last">S:end1</button>
+        <button type="button" data-scen="end-early">S:endN</button>
+        <button type="button" id="devSeedBtn">seed</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls" id="controlsEl">
+    <button class="ghost-btn" id="startBtn" type="button">start</button>
+    <button class="ghost-btn" id="pauseBtn" type="button">pause</button>
+    <button class="ghost-btn" id="restartBtn" type="button">restart</button>
+    <button class="ghost-btn" id="helpBtn" type="button">pickups</button>
+    <label><input type="checkbox" id="touchModeChk" checked> touch offset</label>
+    <button class="link" id="devToggleLink" type="button">dev</button>
+  </div>
+</div>
+<div id="fatal" hidden></div>
+<script>
+window.__BLAST_OFFLINE__ = true;
+// ===== src/config.js =====
+// Central tuning for Blast Thru — Classic Recreation.
+// PC-first fullscreen presentation: the logical field is native 16:9 so a
+// 1920x1080 screen is filled exactly with no stretching (square pixels stay
+// square; the renderer scales logical -> physical uniformly).
+// All gameplay numbers are PROVISIONAL (not verified against the 1999
+// original). Later phases must read from here, never hard-code.
+
+const CONFIG = {
+  LOGICAL_W: 960,
+  LOGICAL_H: 540,
+  WALL: 14,                 // side + top wall thickness (logical px)
+
+  PADDLE_W: 84,           // base width; modified by Stretch/Shrinker fx
+  PADDLE_MIN_W: 52,
+  PADDLE_MAX_W: 132,
+  PADDLE_W_STEP: 16,      // width change per stacked width effect
+  PADDLE_H: 10,
+  PADDLE_Y: 500,          // top edge of paddle
+  PADDLE_KEY_SPEED: 640,    // logical px/s for arrows / A,D
+
+  BALL_R: 6,
+  MAX_BALLS: 5,           // Multiply cap
+  MAX_LIVES: 6,           // 1-Up cap
+  SERVE_SPEED: 430,         // launch speed, logical px/s
+  BALL_MAX_SPEED: 760,      // hard cap; keeps substeps below feature size
+  SPEED_GAIN_PER_BRICK: 2,  // small deterministic speed-up per brick destroyed
+  MAX_BOUNCE_ANGLE: 65 * Math.PI / 180, // paddle edge max deflection from vertical
+  MIN_VY_FRAC: 0.18,        // min |vy| as fraction of speed: kills near-horizontal
+                            // loops deterministically (no random bounces)
+  TRAIL_LEN: 6,             // luminous ball trail ghosts (restrained)
+
+  STEP: 1 / 120,            // fixed simulation step
+  MAX_ACCUM: 0.1,           // max simulated time per frame (spiral-of-death guard)
+  MAX_ITER: 8,              // max collision resolutions per step per ball
+  CONTACT_EPS: 0.02,        // push-out distance after contact (logical px)
+  SIMULT_EPS: 1e-6,         // time window for "simultaneous" contacts
+
+  START_LIVES: 3,           // provisional life count
+  PARTICLE_MAX: 220,        // bounded effect pool
+  MAX_DPR: 2,               // render resolution cap for perf
+
+  // Invisible-brick visibility policy (seconds / logical px).
+  VISIBILITY: {
+    revealMs: 1.6,          // fully visible after a contact
+    fadeMs: 0.6,            // fade-out tail after revealMs expires
+    senseRadius: 56,        // proximity shimmer radius around live balls
+    senseAlpha: 0.28,       // shimmer opacity
+  },
+
+  // ---- Phase 3 pickup tuning (all provisional) ----
+  DROP_CHANCE: 0.22,        // chance a destroyed breakable brick drops a pickup
+  FALL_SPEED: 150,          // pickup fall speed, logical px/s
+  PICKUP_W: 28,             // square tiles (icons designed for 28x28)
+  PICKUP_H: 28,
+  MAX_PICKUPS: 12,          // bounded falling-pickup pool
+
+  // ---- Phase 4 tuning: paddle weapons, ball powers, dangerous pickups ----
+  STEER_ACCEL: 320,         // Direction steering strength, logical px/s^2
+  ROCKET_SPEED: 640,        // rocket rise speed, logical px/s
+  ROCKET_W: 6,
+  ROCKET_H: 12,
+  ROCKET_INTERVAL: 0.45,    // seconds between auto-fired rockets
+  MAX_ROCKETS: 6,           // bounded projectile pool
+  MOUTH_BITE: 8,            // paddle width eaten per bite (logical px)
+  MOUTH_MIN_W: 36,          // bites never shrink below this
+  DROP_STEP: 6,             // board descent per paddle-ball contact (px)
+  BOARD_MAX_DROP: 120,      // board never descends past this (px)
+  DANGER_Y: 340,            // alive brick bottom crossing this ends the life
+  DROP_POLICY: 'lose-life', // documented: crossing DANGER_Y costs one life and
+                            // resets the descent on the next serve
+  RAIN_COUNT: 5,            // bounded harmful-pickup sequence per Rain
+  RAIN_INTERVAL: 0.4,       // seconds between Rain spawns
+  RAIN_POOL: ['shrink', 'fast', 'invis'], // Rain never spawns rain (no recursion)
+                            // and never spawns sword (no unavoidable deaths)
+
+  // ---- Phase 5 tuning: fire, dynamite, final-brick cleanup ----
+  FIRE_RADIUS: 70,          // ember explosion neighbor radius, logical px
+  LAVA_RADIUS: 48,          // lava blast radius: small, chains to adjacent lava
+  FIRE_DAMAGE: 1,           // damage dealt to neighbors in radius
+  EXPLODE_BALL_RADIUS: 55,  // Exploding Balls splash radius
+  CHAIN_CAP: 300,           // max bricks queued per explosion chain
+  EXPLODER_COUNT: 6,        // ordinary bricks converted per Exploder
+  END_POLICY: 'noop',       // End with >1 required brick left: documented no-op
+};
+
+// ===== src/catalogs.js =====
+// BRICK_TYPES registry (Phases 2-5). Every brick in every level is one of these
+// stable ids; levels store only type ids + coordinates, per-brick health is
+// instantiated at load. Rendering, sound and behavior all key off this table —
+// no separate logic per color anywhere else in the codebase.
+//
+// Preserved owner rules (initial tuning, NOT verified 1999 numbers):
+//  - Hot bricks are fragile (1 HP) and explosive: lava pops with a small
+//    blast (blastRadius 48) that domino-chains to adjacent lava, ember
+//    blasts wider (blastRadius 70). Both carry fireTag + explodeOnDestroy.
+//  - Dark-to-white metal hierarchy: gunmetal 2 < steel 3 < silver 4 <
+//    chrome 5 (strongest breakable metal).
+//  - Indestructible blockers are visually distinct from white chrome: fixed
+//    dark graphite frame + rivets (see renderer), never bright. Only Slice
+//    cuts them (1 hit); everything else bounces. Blockers never count toward
+//    clear (requiredForClear false).
+// Pickup color convention: blue = beneficial, red = harmful. `drop` stays null
+// until a later phase adds drops.
+
+const F = { fireTag: false, explodeOnDestroy: false };
+
+const BRICK_TYPES = {
+  // ---- standard colored bricks: 1 hit ----
+  red:    { id: 'red',    label: 'Red',    kind: 'color', maxHP: 1, score: 70,  requiredForClear: true, collides: true, indestructible: false, invisible: false, ...F, palette: { top: '#ff8d84', bot: '#d62f26', edge: '#7d1611' }, sheen: 0.25, hitSound: 'brick',      breakSound: 'brick',      onHit: 'spark', onDestroy: 'burst', drop: null },
+  orange: { id: 'orange', label: 'Orange', kind: 'color', maxHP: 1, score: 60,  requiredForClear: true, collides: true, indestructible: false, invisible: false, ...F, palette: { top: '#ffc46b', bot: '#e07b00', edge: '#7d4300' }, sheen: 0.25, hitSound: 'brick',      breakSound: 'brick',      onHit: 'spark', onDestroy: 'burst', drop: null },
+  yellow: { id: 'yellow', label: 'Yellow', kind: 'color', maxHP: 1, score: 60,  requiredForClear: true, collides: true, indestructible: false, invisible: false, ...F, palette: { top: '#ffe27a', bot: '#d9a800', edge: '#7d5f00' }, sheen: 0.25, hitSound: 'brick',      breakSound: 'brick',      onHit: 'spark', onDestroy: 'burst', drop: null },
+  green:  { id: 'green',  label: 'Green',  kind: 'color', maxHP: 1, score: 50,  requiredForClear: true, collides: true, indestructible: false, invisible: false, ...F, palette: { top: '#8fe69a', bot: '#1f9d44', edge: '#0e5c26' }, sheen: 0.25, hitSound: 'brick',      breakSound: 'brick',      onHit: 'spark', onDestroy: 'burst', drop: null },
+  blue:   { id: 'blue',   label: 'Blue',   kind: 'color', maxHP: 1, score: 50,  requiredForClear: true, collides: true, indestructible: false, invisible: false, ...F, palette: { top: '#7cc4ff', bot: '#1f6fd6', edge: '#0d3f8a' }, sheen: 0.30, hitSound: 'brick',      breakSound: 'brick',      onHit: 'spark', onDestroy: 'burst', drop: null },
+  purple: { id: 'purple', label: 'Purple', kind: 'color', maxHP: 1, score: 80,  requiredForClear: true, collides: true, indestructible: false, invisible: false, ...F, palette: { top: '#d99df7', bot: '#8a2fd6', edge: '#4d147d' }, sheen: 0.30, hitSound: 'brick',      breakSound: 'brick',      onHit: 'spark', onDestroy: 'burst', drop: null },
+
+  // ---- fragile hot bricks ----
+  // ---- fragile hot bricks (1 hit, explosive: lava pops chain to adjacent --
+  // ---- lava, ember blasts wider; both carry fireTag) -----------------------
+  lava:  { id: 'lava',  label: 'Lava',  kind: 'lava', maxHP: 1, score: 100, requiredForClear: true, collides: true, indestructible: false, invisible: false, fireTag: true, explodeOnDestroy: true, blastRadius: 48, palette: { top: '#ff9a3c', bot: '#d63a12', edge: '#5f1502' }, sheen: 0.35, hitSound: 'lava', breakSound: 'explode', onHit: 'spark', onDestroy: 'explodeBurst', drop: null },
+  ember: { id: 'ember', label: 'Ember', kind: 'fire', maxHP: 1, score: 120, requiredForClear: true, collides: true, indestructible: false, invisible: false, fireTag: true, explodeOnDestroy: true, blastRadius: 70, palette: { top: '#ffd94d', bot: '#c22a0e', edge: '#571005' }, sheen: 0.45, hitSound: 'fire', breakSound: 'explode', onHit: 'spark', onDestroy: 'explodeBurst', drop: null },
+
+  // ---- dark-to-white metal hierarchy (breakable, ascending HP) ----
+  gunmetal: { id: 'gunmetal', label: 'Dark gunmetal', maxHP: 2, score: 150, requiredForClear: true, collides: true, kind: 'metal', indestructible: false, invisible: false, ...F, palette: { top: '#6b7280', bot: '#2e323b', edge: '#14161b' }, sheen: 0.35, hitSound: 'gunmetal', breakSound: 'metalBreak', onHit: 'spark', onDestroy: 'burst', drop: null },
+  steel:    { id: 'steel',    label: 'Steel',         maxHP: 3, score: 200, requiredForClear: true, collides: true, kind: 'metal', indestructible: false, invisible: false, ...F, palette: { top: '#9aa3b2', bot: '#4a5160', edge: '#22262e' }, sheen: 0.45, hitSound: 'steel',    breakSound: 'metalBreak', onHit: 'spark', onDestroy: 'burst', drop: null },
+  silver:   { id: 'silver',   label: 'Pale silver',   maxHP: 4, score: 300, requiredForClear: true, collides: true, kind: 'metal', indestructible: false, invisible: false, ...F, palette: { top: '#d4dbe5', bot: '#8b94a3', edge: '#434a56' }, sheen: 0.55, hitSound: 'silver',   breakSound: 'metalBreak', onHit: 'spark', onDestroy: 'burst', drop: null },
+  chrome:   { id: 'chrome',   label: 'White chrome',  maxHP: 5, score: 400, requiredForClear: true, collides: true, kind: 'metal', indestructible: false, invisible: false, ...F, palette: { top: '#ffffff', bot: '#b9c1cf', edge: '#5d6572' }, sheen: 0.70, hitSound: 'chrome',   breakSound: 'metalBreak', onHit: 'spark', onDestroy: 'burst', drop: null },
+
+  // ---- special: invisible breakable (reveals on contact / proximity) ----
+  ghost: { id: 'ghost', label: 'Ghost', kind: 'ghost', maxHP: 2, score: 150, requiredForClear: true, collides: true, indestructible: false, invisible: true, ...F, palette: { top: '#cfd6e4', bot: '#6f7b95', edge: '#3a4152' }, sheen: 0.40, hitSound: 'ghost', breakSound: 'ghostBreak', onHit: 'shimmer', onDestroy: 'burst', drop: null },
+
+  // ---- special: indestructible blocker (never counts toward clear) ----
+  block: { id: 'block', label: 'Blocker', kind: 'blocker', maxHP: Infinity, score: 0, requiredForClear: false, collides: true, indestructible: true, invisible: false, ...F, palette: { top: '#3a4150', bot: '#15181e', edge: '#000000' }, sheen: 0.20, hitSound: 'block', breakSound: 'block', onHit: 'clank', onDestroy: 'none', drop: null },
+};
+
+// Backwards-compatible alias (Phase 1 name). New code uses BRICK_TYPES.
+const BRICK_CATALOG = BRICK_TYPES;
+
+// Pickup colors live in src/pickups.js (PICKUP_TYPES polarity: good/bad).
+// (Removed legacy duplicate PICKUP_COLORS here — it collided in builds.)
+
+// Legacy alias (Phase 1 name). Pickup systems live in src/pickups.js.
+const PICKUP_CATALOG = {};
+
+// ===== src/rng.js =====
+// Deterministic seeded RNG (Phase 5). Exploder selection and rain scheduling
+// draw from here so layouts are reproducible per seed. Seed is set per game
+// (random unless fixed via ?seed=N or the dev panel).
+
+function reseed(game, seed) {
+  game.seed = seed >>> 0;
+  game.rngState = game.seed || 1;
+}
+
+function rngNext(game) {
+  let s = (game.rngState >>> 0) || 1;
+  s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+  game.rngState = s;
+  return s / 4294967296;
+}
+
+function rngInt(game, n) {
+  return Math.floor(rngNext(game) * Math.max(1, n));
+}
+
+function rngPick(game, arr) {
+  if (!arr || arr.length === 0) return undefined;
+  return arr[rngInt(game, arr.length)];
+}
+
+// ===== src/collision.js =====
+// Swept circle-vs-AABB time-of-impact solver with remaining-time iteration.
+// Ball is swept against rects expanded by its radius (ray vs expanded AABB).
+// Resolves the earliest contact, groups simultaneous contacts (within
+// SIMULT_EPS), reflects, then continues with leftover time. Corners yield a
+// diagonal normal so both components reflect; near-horizontal loops are NOT
+// randomized here — the game applies a deterministic min-|vy| guard instead.
+
+function sweptCircleVsRect(px, py, dx, dy, r, rc) {
+  const minx = rc.x - r, miny = rc.y - r;
+  const maxx = rc.x + rc.w + r, maxy = rc.y + rc.h + r;
+
+  if (dx === 0 && dy === 0) {
+    if (px >= minx && px <= maxx && py >= miny && py <= maxy) {
+      const dl = px - minx, dr = maxx - px, dt = py - miny, db = maxy - py;
+      const m = Math.min(dl, dr, dt, db);
+      if (m === dl) return { t: 0, nx: -1, ny: 0 };
+      if (m === dr) return { t: 0, nx: 1, ny: 0 };
+      if (m === dt) return { t: 0, nx: 0, ny: -1 };
+      return { t: 0, nx: 0, ny: 1 };
+    }
+    return null;
+  }
+  if (px >= minx && px <= maxx && py >= miny && py <= maxy) {
+    const dl = px - minx, dr = maxx - px, dt = py - miny, db = maxy - py;
+    const m = Math.min(dl, dr, dt, db);
+    if (m === dl) return { t: 0, nx: -1, ny: 0 };
+    if (m === dr) return { t: 0, nx: 1, ny: 0 };
+    if (m === dt) return { t: 0, nx: 0, ny: -1 };
+    return { t: 0, nx: 0, ny: 1 };
+  }
+
+  let txmin, txmax, tymin, tymax;
+  if (dx > 0) { txmin = (minx - px) / dx; txmax = (maxx - px) / dx; }
+  else if (dx < 0) { txmin = (maxx - px) / dx; txmax = (minx - px) / dx; }
+  else {
+    if (px < minx || px > maxx) return null;
+    txmin = -Infinity; txmax = Infinity;
+  }
+  if (dy > 0) { tymin = (miny - py) / dy; tymax = (maxy - py) / dy; }
+  else if (dy < 0) { tymin = (maxy - py) / dy; tymax = (miny - py) / dy; }
+  else {
+    if (py < miny || py > maxy) return null;
+    tymin = -Infinity; tymax = Infinity;
+  }
+
+  const tEnter = Math.max(txmin, tymin);
+  const tExit = Math.min(txmax, tymax);
+  if (tEnter > tExit || tExit < 0 || tEnter > 1) return null;
+  const t = Math.max(tEnter, 0);
+
+  const e = 1e-9;
+  let nx = 0, ny = 0;
+  if (Math.abs(txmin - tymin) <= e && tEnter >= 0) {
+    // True corner hit: diagonal normal reflects both components.
+    if (dx === 0) { nx = 0; ny = dy > 0 ? -1 : 1; }
+    else if (dy === 0) { nx = dx > 0 ? -1 : 1; ny = 0; }
+    else {
+      nx = dx > 0 ? -1 : 1;
+      ny = dy > 0 ? -1 : 1;
+      const il = 1 / Math.hypot(nx, ny);
+      nx *= il; ny *= il;
+    }
+  } else if (txmin > tymin) {
+    nx = dx > 0 ? -1 : 1;
+  } else {
+    ny = dy > 0 ? -1 : 1;
+  }
+  return { t, nx, ny };
+}
+
+// solids: [{x, y, w, h, kind, ref, resolve?}]
+// resolve(contact{x,y,nx,ny}, vel{x,y}) -> {x, y} overrides default reflection
+// (used by the paddle for offset-based angles).
+function moveWithCollisions(x, y, vx, vy, dt, r, solids, maxIter = CONFIG.MAX_ITER) {
+  const events = [];
+  const EPS = CONFIG.SIMULT_EPS;
+  let remaining = dt;
+  let iters = 0;
+  for (let iter = 0; iter < maxIter && remaining > 1e-9; iter++) {
+    iters = iter + 1;
+    const dx = vx * remaining, dy = vy * remaining;
+    if (dx === 0 && dy === 0) break;
+    let bestT = 1;
+    let best = [];
+    for (let i = 0; i < solids.length; i++) {
+      const s = solids[i];
+      const hit = sweptCircleVsRect(x, y, dx, dy, r, s);
+      if (!hit) continue;
+      if (hit.t < bestT - EPS) { bestT = hit.t; best = [{ s, hit }]; }
+      else if (Math.abs(hit.t - bestT) <= EPS) best.push({ s, hit });
+    }
+    x += dx * bestT;
+    y += dy * bestT;
+    if (best.length === 0) { remaining = 0; break; }
+    let custom = null;
+    for (const { s, hit } of best) {
+      events.push({ solid: s, nx: hit.nx, ny: hit.ny, t: bestT });
+      if (s.resolve) custom = { s, hit };
+    }
+    if (custom && custom.s.kind === 'paddle' && vy > 0) {
+      const out = custom.s.resolve({ x, y, nx: custom.hit.nx, ny: custom.hit.ny }, { x: vx, y: vy });
+      vx = out.x; vy = out.y;
+    } else {
+      // Sequential vector reflection; skip contacts we separate from so a
+      // corner diagonal plus its axes can never double-reflect.
+      for (const { hit } of best) {
+        const dot = vx * hit.nx + vy * hit.ny;
+        if (dot < 0) { vx -= 2 * dot * hit.nx; vy -= 2 * dot * hit.ny; }
+      }
+    }
+    let anx = 0, any = 0;
+    for (const { hit } of best) { anx += hit.nx; any += hit.ny; }
+    const al = Math.hypot(anx, any);
+    if (al > 1e-9) { x += (anx / al) * CONFIG.CONTACT_EPS; y += (any / al) * CONFIG.CONTACT_EPS; }
+    remaining *= (1 - bestT);
+    if (bestT >= 1 - 1e-9) { remaining = 0; break; }
+  }
+  return { x, y, vx, vy, events, iters };
+}
+
+// ===== src/levels.js =====
+// Level loader + brick spatial grid. Layouts are ORIGINAL designs in the
+// spirit of the 1999 classic (not copies). Maps are strings; the legend maps
+// a character to a BRICK_TYPES id. Levels store only type ids + coordinates;
+// per-brick health is instantiated here at load. '.' = empty.
+
+
+const LEGEND = {
+  B: 'blue', G: 'green', Y: 'yellow', O: 'orange', R: 'red', P: 'purple',
+  L: 'lava', E: 'ember', V: 'ghost', X: 'block',
+  D: 'gunmetal', M: 'steel', S: 'silver', W: 'chrome',
+};
+
+const BOARD_GEOMETRY = {
+  cols: 20,      // 16:9 widescreen grid, original-like density (small bricks)
+  top: 76,
+  sidePad: 24,   // inset from inner wall edge
+  brickH: 18,
+  gapX: 4,
+  gapY: 5,
+};
+
+const LEVELS = {
+  easy: {
+    label: 'easy',
+    map: [
+      'RRRRRRRRRRRRRRRRRRRR',
+      'OOOOOOOOOOOOOOOOOOOO',
+      'YYYYYYYYYYYYYYYYYYYY',
+      'GGGGGGGGGGGGGGGGGGGG',
+      'BBBBBBBBBBBBBBBBBBBB',
+      'PPPPPPPPPPPPPPPPPPPP',
+      'DMDMDMDMDMDMDMDMDMDM',
+    ],
+  },
+  // Test board containing EVERY brick type (Phase 2 verification board).
+  test_all: {    label: 'test_all',
+    map: [
+      'RRRRRRRRRRRRRRRRRRRR',
+      'OOOOOOOOOOOOOOOOOOOO',
+      'YYYYYYYYYYYYYYYYYYYY',
+      'GGGGGGGGGGGGGGGGGGGG',
+      'BBBBBBBBBBBBBBBBBBBB',
+      'PPPPPPPPPPPPPPPPPPPP',
+      'LDEMVWXSDMGLPPEMVWXL',
+      'DDDMMMSSSWWWWDDDMMSS',
+    ],
+  },
+  // Dense fire layout (Phase 5 chain verification: embers + lava + metals).
+  test_fire: {
+    label: 'test_fire',
+    map: [
+      'EEEEEEEEEEEEEEEEEEEE',
+      'ELLELLELLELLELLELLEE',
+      'EEEEEEEEEEEEEEEEEEEE',
+      'LLLLLLLLLLLLLLLLLLLL',
+      'MMSSWWMMSSWWMMSSWWMM',
+    ],
+  },
+  // Hidden developer physics boards (dev panel / ?dev=1 / backquote key).
+  test_corners: {
+    label: 'test_corners',
+    map: [
+      '....................',
+      '........SS..........',
+      '....................',
+      '.....S........S.....',
+      '....................',
+      '..........S.........',
+      '....................',
+      'W..................W',
+    ],
+  },
+  test_tunnel: {
+    label: 'test_tunnel',
+    map: [
+      'DDDDDDDDDDDDDDDDDDDD',
+      'MMMMMMMMMMMMMMMMMMMM',
+      'SSSSSSSSSSSSSSSSSSSS',
+      'WWWWWWWWWWWWWWWWWWWW',
+      'LLLLLLLLLLLLLLLLLLLL',
+      'PPPPPPPPPPPPPPPPPPPP',
+      'RRRRRRRRRRRRRRRRRRRR',
+      'BBBBBBBBBBBBBBBBBBBB',
+    ],
+  },
+  test_rally: {
+    label: 'test_rally',
+    map: [
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '..........W.........',
+    ],
+  },
+  // Campaign: three original boards of rising difficulty. Each board contains
+  // at least one of every brick type (colors, lava, ember, gunmetal, steel,
+  // silver, chrome, ghost, blocker). Blockers are pillars/gates with wide
+  // openings — never a full seal — and never count toward the clear.
+  campaign1: {
+    label: 'campaign1',
+    name: 'Jade Gate',
+    map: [
+      'RROOYYGGBBPPRROOYYGG',
+      '..DMDMDMDMDMDMDMDM..',
+      '..SSWWSSWWSSWWSSWW..',
+      '.LLEEVV..LL..VVEELL.',
+      'X.RROOYY....YYOORR.X',
+      '...MMVVMMMMMMVVMM...',
+      '..DDWDDDDDDDDDDWDD..',
+      '.BBPPGGBBPPBBGGPPBB.',
+    ],
+  },
+  campaign2: {
+    label: 'campaign2',
+    name: 'Chrome Vault',
+    map: [
+      'XXRROOYYGGBBPPRROOXX',
+      'DMSWDMSWDMSWDMSWDMSW',
+      'X.LLLEELLLLLLEELLL.X',
+      'VVWWVVWWVVWWVVWWVVWW',
+      '.D..D..DD..DD..D..D.',
+      'MMEEMMSMMSSEEMMEEMM.',
+      'PPYYBBGGOORRPPYYBBGG',
+      'XXX..SSSSSSSSSS..XXX',
+      '.LVLVLVLVLVLVLVLVLV.',
+    ],
+  },
+  campaign3: {
+    label: 'campaign3',
+    name: 'Ember Throne',
+    map: [
+      'XXWWWWWWWWWWWWWWWWXX',
+      'SVSVSVSVSVSVSVSVSVSV',
+      'DMDMDMDMDMDMDMDMDMDM',
+      'ROYGBPROYGBPROYGBPRO',
+      'EELLEELLEELLEELLEELL',
+      'X...X...X...X...X...',
+      'VDMWVDMWVDMWVDMWVDMW',
+      'LLWWLLWWLLWWLLWWLLWW',
+      'PPEEPPEEPPEEPPEEPPEE',
+      'BBGGOORRYYBBGGOORRYY',
+    ],
+  },
+};
+
+// Ordered campaign keys (progression + unlock order).
+const CAMPAIGN_ORDER = ['campaign1', 'campaign2', 'campaign3'];
+
+let brickId = 1;
+
+function buildBricks(boardKey) {
+  const level = LEVELS[boardKey] || LEVELS.easy;
+  const g = BOARD_GEOMETRY;
+  const playW = CONFIG.LOGICAL_W - CONFIG.WALL * 2;
+  const availW = playW - g.sidePad * 2;
+  const brickW = (availW - (g.cols - 1) * g.gapX) / g.cols;
+  const x0 = CONFIG.WALL + g.sidePad;
+  const bricks = [];
+  level.map.forEach((rowStr, r) => {
+    for (let c = 0; c < Math.min(g.cols, rowStr.length); c++) {
+      const ch = rowStr[c];
+      if (ch === '.') continue;
+      const type = LEGEND[ch];
+      const def = BRICK_TYPES[type];
+      if (!def) continue;
+      bricks.push({
+        id: brickId++,
+        col: c, row: r,
+        x: x0 + c * (brickW + g.gapX),
+        y: g.top + r * (g.brickH + g.gapY),
+        w: brickW, h: g.brickH,
+        type, hp: def.maxHP, maxHp: def.maxHP, alive: true,
+        revealUntil: -1,  // ghost visibility (game-time seconds)
+        senseUntil: -1,   // proximity shimmer (game-time seconds)
+        sliceMark: -9,    // last Slice damage time (game-time seconds)
+      });
+    }
+  });
+  return { bricks, cols: g.cols, rows: level.map.length };
+}
+
+// Uniform-grid index over the brick field for nearby-candidate queries.
+// Destroyed cells stay in the grid but are skipped via `alive`.
+function brickCounts(bricks) {
+  let alive = 0, required = 0;
+  for (const b of bricks) {
+    if (!b.alive) continue;
+    alive++;
+    if (BRICK_TYPES[b.type].requiredForClear) required++;
+  }
+  return { alive, required };
+}
+
+class BrickGrid {
+  constructor(bricks, cols, rows) {
+    this.cols = cols; this.rows = rows;
+    this.cells = new Array(cols * rows);
+    for (let i = 0; i < this.cells.length; i++) this.cells[i] = [];
+    const g = BOARD_GEOMETRY;
+    const playW = CONFIG.LOGICAL_W - CONFIG.WALL * 2;
+    const availW = playW - g.sidePad * 2;
+    this.cellW = (availW + g.gapX) / cols;
+    this.cellH = g.brickH + g.gapY;
+    this.x0 = CONFIG.WALL + g.sidePad;
+    this.y0 = g.top;
+    for (const b of bricks) {
+      const i = b.row * cols + b.col;
+      if (this.cells[i]) this.cells[i].push(b);
+    }
+  }
+  query(x0, y0, x1, y1, out) {
+    out.length = 0;
+    const c0 = Math.max(0, Math.floor((x0 - this.x0) / this.cellW));
+    const c1 = Math.min(this.cols - 1, Math.floor((x1 - this.x0) / this.cellW));
+    const r0 = Math.max(0, Math.floor((y0 - this.y0) / this.cellH));
+    const r1 = Math.min(this.rows - 1, Math.floor((y1 - this.y0) / this.cellH));
+    for (let r = r0; r <= r1; r++) {
+      for (let c = c0; c <= c1; c++) {
+        const cell = this.cells[r * this.cols + c];
+        for (let i = 0; i < cell.length; i++) {
+          const b = cell[i];
+          if (b.alive) out.push(b);
+        }
+      }
+    }
+    return out;
+  }
+}
+
+// ===== src/events.js =====
+// Single event dispatcher + hit/damage function + deferred destruction queue
+// (Phases 4-5). Every damage source — balls, rockets, piercing, explosions,
+// dynamite, end-clear — funnels through dealDamage, which is the ONLY place
+// bricks lose HP or die. Chain reactions and splash use a bounded queue with a
+// visited set (no recursion, no double-hits, score counted once).
+
+
+function showCue(game, text, dur = 1.8) {
+  game.cue = { text, until: game.time + dur };
+}
+
+// The single hit/damage function.
+// Returns 'destroyed' | 'damaged' | 'none'. Callers decide drop rolls from the
+// result; chain-splash destroys intentionally roll no drops (bounded pickups).
+function dealDamage(game, b, amount, source) {
+  if (!b || !b.alive) return 'none';
+  const T = BRICK_TYPES[b.type];
+  if (!T) return 'none';
+  const cy = game.bey(b) + b.h / 2;
+  const cx = b.x + b.w / 2;
+  if (T.indestructible && (!source || source.kind !== 'slice')) {
+    game.audio.sfx(T.hitSound);
+    game.burst(cx, cy, '#8b94a3', 4);
+    game.emit('blockhit');
+    return 'none';
+  }
+  if (T.indestructible) {
+    // Slice exception: 1-hit cut through blockers (no score, never counts
+    // toward clear since requiredForClear is false).
+    b.alive = false;
+    game.audio.sfx(T.breakSound);
+    game.burst(cx, cy, '#8b94a3', 10);
+    game.emit('brickbreak');
+    return 'destroyed';
+  }
+  if (T.invisible) b.revealUntil = game.time + CONFIG.VISIBILITY.revealMs;
+  b.hp -= amount;
+  if (b.hp > 0) {
+    game.audio.sfx(T.hitSound);
+    game.burst(cx, cy, '#ffffff', 4);
+    game.emit('brickhit');
+    return 'damaged';
+  }
+  b.alive = false;
+  game.score += T.score;
+  if (source && source.kind === 'ball' && source.ball) {
+    const cap = CONFIG.BALL_MAX_SPEED * game.speedMul;
+    source.ball.cruise = Math.min((source.ball.cruise || source.ball.speed) + CONFIG.SPEED_GAIN_PER_BRICK, cap);
+  }
+  game.audio.sfx(T.breakSound);
+  game.burst(cx, cy, T.palette.top, (T.kind === 'color' || T.kind === 'lava' || T.kind === 'fire') ? 10 : 14);
+  if (T.explodeOnDestroy) {
+    game.flashT = Math.max(game.flashT, 0.12);
+    game.flashColor = T.kind === 'lava' ? '#ff8a3c' : '#ffd9a0';
+    const R = T.blastRadius || CONFIG.FIRE_RADIUS;
+    explodeAt(game, cx, cy, R, CONFIG.FIRE_DAMAGE, { kind: 'chain' }, new Set([b.id]));
+  }
+  game.emit('brickbreak');
+  return 'destroyed';
+}
+
+function queueDamage(game, brick, amount, source) {
+  if (game.pendingDamage.length > 512) return; // bounded
+  game.pendingDamage.push({ brick, amount, source });
+}
+
+// Shared fire/explosion entry point (explosive balls, ember chains, dynamite).
+// visited is shared by reference through a whole chain so no brick is queued
+// twice; the alive-check in dealDamage additionally guarantees single scoring.
+// Every blast also spawns one bounded shockwave ring for the renderer.
+function explodeAt(game, x, y, radius, damage, source, visited) {
+  if (game.pendingExplosions.length > 64) return; // bounded
+  game.pendingExplosions.push({ x, y, radius, damage, source, visited: visited || new Set() });
+  spawnShock(game, x, y, radius);
+}
+
+// Shockwave rings: purely visual, bounded, driven by game-time.
+function spawnShock(game, x, y, radius) {
+  if (!game.shockwaves) game.shockwaves = [];
+  if (game.shockwaves.length >= 12) return; // bounded
+  game.shockwaves.push({ x, y, maxR: radius + 14, life: 0.35, maxLife: 0.35 });
+}
+
+function updateShocks(game, dt) {
+  if (!game.shockwaves || game.shockwaves.length === 0) return;
+  for (const s of game.shockwaves) s.life -= dt;
+  game.shockwaves = game.shockwaves.filter((s) => s.life > 0);
+}
+
+function processQueues(game) {
+  let guard = 0;
+  while ((game.pendingDamage.length > 0 || game.pendingExplosions.length > 0) && guard < 200) {
+    guard++;
+    const d = game.pendingDamage.shift();
+    if (d) {
+      dealDamage(game, d.brick, d.amount, d.source);
+      continue;
+    }
+    const e = game.pendingExplosions.shift();
+    if (!e) break;
+    if (e.visited.size > CONFIG.CHAIN_CAP) continue;
+    if (game.time - (game.lastBoomT || -9) > 0.08) {
+      game.lastBoomT = game.time;
+      game.audio.sfx('explode');
+    }
+    game.flashT = Math.max(game.flashT, 0.08);
+    game.flashColor = '#ff9a50';
+    game.burst(e.x, e.y, '#ffb35c', 8);
+    const q = game._queryOut;
+    game.grid.query(e.x - e.radius - 24, e.y - e.radius - 24, e.x + e.radius + 24, e.y + e.radius + 24, q);
+    for (const b of q) {
+      if (!b.alive || e.visited.has(b.id)) continue;
+      const dx = (b.x + b.w / 2) - e.x, dy = (game.bey(b) + b.h / 2) - e.y;
+      if (dx * dx + dy * dy <= (e.radius + 14) * (e.radius + 14)) {
+        e.visited.add(b.id);
+        queueDamage(game, b, e.damage, { kind: 'chain' });
+      }
+    }
+  }
+}
+
+// ===== src/pickups.js =====
+// Pickup catalog + drop/catch/effect logic (Phases 3-5).
+// PICKUP_TYPES is the data-driven registry keyed by stable id: polarity,
+// icon, label, weight, duration, stack policy, effect group and audio.
+// Behavior kinds (width/speed/invis/multi/life/score + Phase 4 weapons, ball
+// powers, dangerous pickups + Phase 5 fire tools) are resolved by applyPickup
+// below so levels/game code never hard-code pickup logic.
+// Color rule: BLUE = beneficial, RED = harmful, always paired with a distinct
+// white pictogram (never color alone).
+
+
+
+
+const PICKUP_COLORS = { good: '#2e9bff', bad: '#ff3b30' };
+
+const PICKUP_TYPES = {
+  // ---- Phase 3: core modifiers ----
+  stretch: { id: 'stretch', polarity: 'good', label: 'Stretch', icon: 'wide',
+    desc: 'Wider paddle', weight: 20, duration: 25, stack: 'stack', group: 'width',
+    kind: 'width', delta: +1, audio: 'power' },
+  slower: { id: 'slower', polarity: 'good', label: 'Slower', icon: 'slow',
+    desc: 'Slower ball', weight: 16, duration: 20, stack: 'refresh', group: 'speed',
+    kind: 'speed', factor: 0.8, audio: 'power' },
+  multi: { id: 'multi', polarity: 'good', label: 'Multiply', icon: 'multi',
+    desc: 'Split balls (max 5)', weight: 12, duration: 0, stack: 'instant', group: 'balls',
+    kind: 'multi', audio: 'power' },
+  life: { id: 'life', polarity: 'good', label: '1 Up', icon: 'life',
+    desc: 'Extra life', weight: 5, duration: 0, stack: 'instant', group: 'life',
+    kind: 'life', audio: 'power' },
+  bonus: { id: 'bonus', polarity: 'good', label: 'Bonus', icon: 'star',
+    desc: '+250 points', weight: 18, duration: 0, stack: 'instant', group: 'score',
+    kind: 'score', bonus: 250, audio: 'power' },
+  shrink: { id: 'shrink', polarity: 'bad', label: 'Shrinker', icon: 'narrow',
+    desc: 'Narrower paddle', weight: 14, duration: 20, stack: 'stack', group: 'width',
+    kind: 'width', delta: -1, audio: 'powerDown' },
+  fast: { id: 'fast', polarity: 'bad', label: 'Speed', icon: 'fast',
+    desc: 'Faster ball', weight: 12, duration: 15, stack: 'refresh', group: 'speed',
+    kind: 'speed', factor: 1.25, audio: 'powerDown' },
+  invis: { id: 'invis', polarity: 'bad', label: 'Invisible', icon: 'ghost',
+    desc: 'Ball hidden (physics unchanged)', weight: 8, duration: 12, stack: 'refresh',
+    group: 'visibility', kind: 'invis', audio: 'powerDown' },
+  // ---- Phase 4: paddle weapons + ball powers (blue) ----
+  magnet: { id: 'magnet', polarity: 'good', label: 'Magnet', icon: 'magnet',
+    desc: 'Catch balls, tap to release', weight: 10, duration: 30, stack: 'refresh',
+    group: 'paddlefx', kind: 'magnet', audio: 'power' },
+  rockets: { id: 'rockets', polarity: 'good', label: 'Rockets', icon: 'rocket',
+    desc: 'Paddle auto-fires missiles', weight: 10, duration: 20, stack: 'refresh',
+    group: 'weapon', kind: 'rockets', audio: 'power' },
+  direct: { id: 'direct', polarity: 'good', label: 'Direction', icon: 'steer',
+    desc: 'Steer balls with arrows', weight: 9, duration: 15, stack: 'refresh',
+    group: 'steer', kind: 'steer', audio: 'power' },
+  boom: { id: 'boom', polarity: 'good', label: 'Exploding Balls', icon: 'boom',
+    desc: 'Impacts blast neighbors', weight: 9, duration: 20, stack: 'refresh',
+    group: 'ballfx', kind: 'boom', audio: 'power' },
+  slice: { id: 'slice', polarity: 'good', label: 'Slice', icon: 'slice',
+    desc: 'Cut through all bricks in 1 hit, bounce off walls', weight: 9, duration: 18, stack: 'refresh',
+    group: 'ballfx', kind: 'slice', audio: 'power' },
+  // ---- Phase 4: dangerous pickups (red) ----
+  sword: { id: 'sword', polarity: 'bad', label: 'Sword', icon: 'sword',
+    desc: 'Instant death: one life lost', weight: 5, duration: 0, stack: 'instant',
+    group: 'death', kind: 'sword', audio: 'sword' },
+  mouth: { id: 'mouth', polarity: 'bad', label: 'Mouth', icon: 'mouth',
+    desc: 'Bites paddle on every return', weight: 9, duration: 25, stack: 'refresh',
+    group: 'paddlefx', kind: 'mouth', audio: 'bite' },
+  dropper: { id: 'dropper', polarity: 'bad', label: 'Block Dropper', icon: 'dropper',
+    desc: 'Board sinks on every return', weight: 8, duration: 30, stack: 'refresh',
+    group: 'board', kind: 'dropper', audio: 'drop' },
+  rain: { id: 'rain', polarity: 'bad', label: 'Rain', icon: 'rain',
+    desc: 'Showers harmful pickups', weight: 6, duration: 0, stack: 'instant',
+    group: 'weather', kind: 'rain', audio: 'powerDown' },
+  // ---- Phase 5: fire tools (blue) ----
+  dynamite: { id: 'dynamite', polarity: 'good', label: 'Dynamite', icon: 'dynamite',
+    desc: 'Detonates all fire bricks', weight: 7, duration: 0, stack: 'instant',
+    group: 'fire', kind: 'dynamite', audio: 'explode' },
+  exploder: { id: 'exploder', polarity: 'good', label: 'Exploder', icon: 'flame',
+    desc: 'Turns 6 bricks into fire', weight: 7, duration: 0, stack: 'instant',
+    group: 'fire', kind: 'exploder', audio: 'fire' },
+  end: { id: 'end', polarity: 'good', label: 'End', icon: 'end',
+    desc: 'Clears the last brick only', weight: 4, duration: 0, stack: 'instant',
+    group: 'fire', kind: 'end', audio: 'power' },
+};
+
+// Eligibility: capped/irrelevant effects are skipped from random drops.
+function eligiblePickups(game) {
+  const out = [];
+  for (const id of Object.keys(PICKUP_TYPES)) {
+    const T = PICKUP_TYPES[id];
+    if (T.kind === 'multi' && game.balls.length >= CONFIG.MAX_BALLS) continue;
+    if (T.kind === 'life' && game.lives >= CONFIG.MAX_LIVES) continue;
+    out.push(T);
+  }
+  return out;
+}
+
+function rollDrop(game, x, y) {
+  if (game.dropForced) {
+    const forced = game.dropForced;
+    game.dropForced = null;
+    spawnPickup(game, forced, x, y);
+    return forced;
+  }
+  if (Math.random() >= CONFIG.DROP_CHANCE) return null;
+  const pool = eligiblePickups(game);
+  let total = 0;
+  for (const T of pool) total += T.weight;
+  if (total <= 0) return null;
+  let r = Math.random() * total;
+  for (const T of pool) {
+    r -= T.weight;
+    if (r <= 0) {
+      spawnPickup(game, T.id, x, y);
+      return T.id;
+    }
+  }
+  return null;
+}
+
+function spawnPickup(game, typeId, x, y) {
+  const T = PICKUP_TYPES[typeId];
+  if (!T || game.pickups.length >= CONFIG.MAX_PICKUPS) return null;
+  const p = { id: typeId, x, y, vy: CONFIG.FALL_SPEED, w: CONFIG.PICKUP_W, h: CONFIG.PICKUP_H };
+  game.pickups.push(p);
+  return p;
+}
+
+// Falling pickups live in the fixed-step sim: paddle catch applies once,
+// missing the paddle is harmless. Works through the same AABB overlap used
+// everywhere else; edges count (box overlap is inclusive of paddle corners).
+function updatePickups(game, dt) {
+  const p = game.paddle;
+  for (const pk of game.pickups) {
+    if (pk.dead) continue;
+    pk.y += pk.vy * dt;
+    if (pk.y - pk.h / 2 > CONFIG.LOGICAL_H) { pk.dead = true; continue; } // missed: harmless
+    if (pk.x + pk.w / 2 >= p.x && pk.x - pk.w / 2 <= p.x + p.w &&
+        pk.y + pk.h / 2 >= p.y && pk.y - pk.h / 2 <= p.y + p.h) {
+      pk.dead = true;
+      pk.caught = true;
+      applyPickup(game, pk.id);
+    }
+  }
+  game.pickups = game.pickups.filter((k) => !k.dead);
+}
+
+function applyPickup(game, typeId) {
+  const T = PICKUP_TYPES[typeId];
+  if (!T) return false;
+  game.audio.sfx(T.audio);
+  switch (T.kind) {
+    case 'width':
+    case 'speed':
+    case 'invis':
+    case 'magnet':
+    case 'rockets':
+    case 'steer':
+    case 'boom':
+    case 'slice':
+    case 'mouth':
+    case 'dropper':
+      addFx(game, T);
+      if (T.kind === 'mouth') showCue(game, 'MOUTH!');
+      if (T.kind === 'dropper') showCue(game, 'BOARD DROPPING!');
+      break;
+    case 'multi':
+      doMultiply(game);
+      break;
+    case 'life':
+      if (game.lives < CONFIG.MAX_LIVES) game.lives++;
+      break;
+    case 'score':
+      game.score += T.bonus;
+      break;
+    case 'sword':
+      doSword(game);
+      break;
+    case 'rain':
+      doRain(game);
+      showCue(game, 'RED RAIN!');
+      break;
+    case 'dynamite':
+      doDynamite(game);
+      break;
+    case 'exploder':
+      doExploder(game);
+      break;
+    case 'end':
+      doEnd(game);
+      break;
+    default:
+      return false;
+  }
+  recomputeMods(game);
+  game.emit('pickup');
+  return true;
+}
+
+// Sword: instant paddle death, exactly ONE life lost no matter how many balls
+// are in play. Bursts mark every ball, then the standard life-loss path runs.
+function doSword(game) {
+  for (const b of game.balls) {
+    if (!b.dead) game.burst(b.x, b.y, '#ff4d4d', 10);
+  }
+  game.balls = [];
+  game.flashT = 0.2;
+  game.flashColor = '#ff4d4d';
+  game.audio.sfx('sword');
+  showCue(game, 'SWORD!');
+  game.loseLife();
+}
+
+// Rain: bounded sequence of falling harmful pickups, staggered over time.
+// Rain never spawns rain (no recursion) and never spawns sword.
+function doRain(game) {
+  for (let i = 0; i < CONFIG.RAIN_COUNT; i++) {
+    if (game.rainQueue.length >= 12) break; // bounded
+    const id = rngPick(game, CONFIG.RAIN_POOL);
+    game.rainQueue.push({ id, delay: 0.3 + i * CONFIG.RAIN_INTERVAL });
+  }
+}
+
+function updateRain(game, dt) {
+  if (game.rainQueue.length === 0) return;
+  for (const q of game.rainQueue) q.delay -= dt;
+  const due = game.rainQueue.filter((q) => q.delay <= 0);
+  game.rainQueue = game.rainQueue.filter((q) => q.delay > 0);
+  for (const q of due) {
+    const x = 80 + rngNext(game) * (CONFIG.LOGICAL_W - 160);
+    spawnPickup(game, q.id, x, -12);
+  }
+}
+
+// Dynamite: detonate every existing fire-tagged brick through the shared
+// explosion system. No fire bricks: harmless no-op.
+function doDynamite(game) {
+  let found = 0;
+  for (const b of game.bricks) {
+    if (!b.alive || !BRICK_TYPES[b.type].fireTag) continue;
+    found++;
+  }
+  if (found === 0) return 0;
+  showCue(game, 'DYNAMITE!');
+  for (const b of game.bricks) {
+    if (!b.alive || !BRICK_TYPES[b.type].fireTag) continue;
+    const r = dealDamage(game, b, 99, { kind: 'dynamite' });
+    if (r === 'destroyed') rollDrop(game, b.x + b.w / 2, game.bey(b) + b.h / 2);
+  }
+  return found;
+}
+
+// Exploder: convert up to EXPLODER_COUNT eligible ordinary (kind 'color')
+// bricks into fire bricks, drawn deterministically from the seeded RNG.
+// Converted cells stay required, so the required count never grows.
+function doExploder(game) {
+  const cand = game.bricks
+    .filter((b) => b.alive && BRICK_TYPES[b.type].kind === 'color')
+    .sort((a, b) => a.id - b.id);
+  const n = Math.min(CONFIG.EXPLODER_COUNT, cand.length);
+  for (let i = 0; i < n; i++) {
+    const j = i + rngInt(game, cand.length - i);
+    const t = cand[i]; cand[i] = cand[j]; cand[j] = t;
+    const b = cand[i];
+    b.type = 'ember';
+    b.hp = b.maxHp = BRICK_TYPES.ember.maxHP;
+    b.sliceMark = -9;
+    b.revealUntil = -1;
+    game.burst(b.x + b.w / 2, game.bey(b) + b.h / 2, '#ff9a3c', 8);
+  }
+  if (n > 0) {
+    game.flashT = Math.max(game.flashT, 0.1);
+    game.flashColor = '#ff9a50';
+    showCue(game, 'FIRE SPREAD!');
+  }
+  return n;
+}
+
+// End: clears remaining eligible bricks ONLY when exactly one required brick
+// remains (works even behind blockers: direct damage, no collision needed).
+// Caught earlier: documented no-op (END_POLICY 'noop').
+function doEnd(game) {
+  if (CONFIG.END_POLICY !== 'noop') return 'unconfigured';
+  const req = game.bricks.filter((b) => b.alive && BRICK_TYPES[b.type].requiredForClear);
+  if (req.length !== 1) return 0;
+  const b = req[0];
+  const r = dealDamage(game, b, 99, { kind: 'end' });
+  if (r === 'destroyed') rollDrop(game, b.x + b.w / 2, game.bey(b) + b.h / 2);
+  return 1;
+}
+
+function addFx(game, T) {
+  if (T.stack === 'refresh') {
+    game.activeFx = game.activeFx.filter((f) => f.id !== T.id);
+  } else if (T.stack === 'stack') {
+    const same = game.activeFx.filter((f) => f.id === T.id).length;
+    if (same >= 4) return; // bounded stacking
+  }
+  const dur = T.duration || 0;
+  game.activeFx.push({ id: T.id, until: dur > 0 ? game.time + dur : Infinity, dur });
+}
+
+// Bounded modifiers: width steps clamp to [-2,+2], speed factor to [0.6,1.6],
+// effect flags recomputed from active instances. Recomputed on every change /
+// expiry, so effects can never ratchet irreversibly.
+function recomputeMods(game) {
+  let steps = 0, factor = 1, invis = false;
+  let magnet = false, rockets = false, steer = false, boom = false, slice = false;
+  let mouth = false, dropper = false;
+  for (const f of game.activeFx) {
+    const T = PICKUP_TYPES[f.id];
+    if (!T) continue;
+    if (T.group === 'width') steps += T.delta;
+    else if (T.group === 'speed') factor *= T.factor;
+    else if (T.group === 'visibility') invis = true;
+    else if (T.kind === 'magnet') magnet = true;
+    else if (T.kind === 'rockets') rockets = true;
+    else if (T.kind === 'steer') steer = true;
+    else if (T.kind === 'boom') boom = true;
+    else if (T.kind === 'slice') slice = true;
+    else if (T.kind === 'mouth') mouth = true;
+    else if (T.kind === 'dropper') dropper = true;
+  }
+  if (steps > 2) steps = 2;
+  if (steps < -2) steps = -2;
+  if (factor > 1.6) factor = 1.6;
+  if (factor < 0.6) factor = 0.6;
+  game.mods = { widthSteps: steps, speedFactor: factor, invis, magnet, rockets, steer, boom, slice, mouth, dropper };
+  const loss = game.mouthLoss || 0; // permanent bite damage rides along
+  const newW = Math.min(CONFIG.PADDLE_MAX_W, Math.max(CONFIG.MOUTH_MIN_W, CONFIG.PADDLE_W + steps * CONFIG.PADDLE_W_STEP - loss));
+  if (newW !== game.paddle.w) {
+    const cx = game.paddle.x + game.paddle.w / 2;
+    game.paddle.w = newW;
+    game.paddle.x = cx - newW / 2; // keep center stable
+    const minX = CONFIG.WALL, maxX = CONFIG.LOGICAL_W - CONFIG.WALL - newW;
+    if (game.paddle.x < minX) game.paddle.x = minX;
+    if (game.paddle.x > maxX) game.paddle.x = maxX;
+  }
+}
+
+function expireFx(game) {
+  let changed = false;
+  for (const f of game.activeFx) {
+    if (f.until <= game.time) { changed = true; }
+  }
+  if (changed) {
+    game.activeFx = game.activeFx.filter((f) => f.until > game.time);
+    recomputeMods(game);
+  }
+}
+
+// Base state is restored on life loss and level transitions.
+function clearFx(game) {
+  game.pickups = [];
+  game.activeFx = [];
+  game.mods = { widthSteps: 0, speedFactor: 1, invis: false, magnet: false, rockets: false, steer: false, boom: false, slice: false, mouth: false, dropper: false };
+  game.paddle.w = CONFIG.PADDLE_W;
+  game.mouthLoss = 0;
+  game.mouthBites = 0;
+}
+
+// Magnet: held balls ride the paddle until released. Release fans them out
+// deterministically so multiball holds stay safe.
+function hasHeld(game) {
+  return game.balls.some((b) => b.held && !b.dead);
+}
+
+function releaseHeld(game) {
+  const held = game.balls.filter((b) => b.held && !b.dead);
+  const n = held.length;
+  held.forEach((b, i) => {
+    b.held = false;
+    b.stuck = false;
+    const a = (i - (n - 1) / 2) * (12 * Math.PI / 180);
+    const sp = b.cruise || b.speed || CONFIG.SERVE_SPEED;
+    b.speed = sp;
+    b.vx = Math.sin(a) * sp;
+    b.vy = -Math.cos(a) * sp;
+    b.trail = [];
+  });
+  game.emit('release');
+  return n;
+}
+
+// Multiply: each live ball splits once (up to the cap) with deterministic
+// +/-25° trajectories; speed preserved; min-vy guard keeps them safe.
+function doMultiply(game) {
+  const sources = game.balls.filter((b) => !b.stuck && !b.dead && !b.held);
+  if (sources.length === 0) return 0;
+  let made = 0, flip = 1;
+  for (const s of sources) {
+    if (game.balls.length >= CONFIG.MAX_BALLS) break;
+    const base = Math.atan2(s.vy, s.vx);
+    const a = base + flip * (25 * Math.PI / 180);
+    flip = -flip;
+    const sp = Math.hypot(s.vx, s.vy) || s.cruise || CONFIG.SERVE_SPEED;
+    const nb = {
+      x: s.x, y: s.y, r: s.r,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+      speed: sp, cruise: s.cruise || sp, stuck: false, held: false, trail: [],
+    };
+    game.balls.push(nb);
+    made++;
+  }
+  return made;
+}
+
+// Rockets: paddle auto-fires while the effect is active (playing only, so a
+// serve is never consumed). Missiles use the same damage API as balls.
+function updateRockets(game, dt) {
+  if (game.mods.rockets && game.state === 'playing') {
+    game.rocketT += dt;
+    while (game.rocketT >= CONFIG.ROCKET_INTERVAL && game.rockets.length < CONFIG.MAX_ROCKETS) {
+      game.rocketT -= CONFIG.ROCKET_INTERVAL;
+      game.rocketSide = !game.rocketSide;
+      const p = game.paddle;
+      game.rockets.push({
+        x: p.x + (game.rocketSide ? p.w - 5 : 5),
+        y: p.y - CONFIG.ROCKET_H,
+        vy: -CONFIG.ROCKET_SPEED,
+        w: CONFIG.ROCKET_W, h: CONFIG.ROCKET_H, dead: false,
+      });
+      game.audio.sfx('shoot');
+    }
+  } else {
+    game.rocketT = 0;
+  }
+  if (game.rockets.length === 0) return;
+  const q = game._queryOut;
+  for (const r of game.rockets) {
+    if (r.dead) continue;
+    r.y += r.vy * dt;
+    if (r.y + r.h < CONFIG.WALL) { r.dead = true; continue; }
+    game.grid.query(r.x - 4, r.y - 4, r.x + r.w + 4, r.y + r.h + 4, q);
+    for (const b of q) {
+      if (!b.alive) continue;
+      const ey = game.bey(b);
+      if (r.x + r.w >= b.x && r.x <= b.x + b.w && r.y + r.h >= ey && r.y <= ey + b.h) {
+        r.dead = true;
+        const res = dealDamage(game, b, 1, { kind: 'rocket' });
+        if (res === 'destroyed') rollDrop(game, b.x + b.w / 2, ey + b.h / 2);
+        game.burst(r.x + r.w / 2, r.y, '#9fd0ff', 3);
+        break;
+      }
+    }
+  }
+  game.rockets = game.rockets.filter((r) => !r.dead);
+}
+
+// ===== src/input.js =====
+// Immediate, no-lag input: mouse absolute, touch absolute-or-relative drag
+// (relative mode keeps the finger off the paddle), keyboard fallback.
+// Tap (quick down-up with minimal travel) / click / Space queues a launch;
+// drags only reposition. Nothing here smooths or delays the signal.
+
+class InputSys {
+  constructor(canvas, toLogical) {
+    this.canvas = canvas;
+    this.toLogical = toLogical; // (clientX, clientY) -> {x, y} in logical px
+    this.pointerX = null;       // last absolute logical x (mouse / abs touch)
+    this.pointerDX = 0;         // accumulated relative logical dx (rel touch)
+    this.pointerDown = false;
+    this.lastMode = 'mouse';
+    this.touchRelative = true;
+    this.launchQueued = false;
+    this.pauseQueued = false;
+    this.keys = new Set();
+    this._downT = 0; this._downX = 0; this._downY = 0; this._lastX = 0;
+    this._onKeyDown = (e) => this.onKeyDown(e);
+    this._onKeyUp = (e) => this.onKeyUp(e);
+    this.attach();
+  }
+  attach() {
+    const c = this.canvas;
+    c.addEventListener('pointermove', (e) => this.onMove(e));
+    c.addEventListener('pointerdown', (e) => this.onDown(e));
+    c.addEventListener('pointerup', (e) => this.onUp(e));
+    c.addEventListener('pointercancel', () => { this.pointerDown = false; });
+    window.addEventListener('keydown', this._onKeyDown);
+    window.addEventListener('keyup', this._onKeyUp);
+  }
+  onMove(e) {
+    const p = this.toLogical(e.clientX, e.clientY);
+    if (e.pointerType === 'mouse') {
+      this.pointerX = p.x;
+      this.lastMode = 'mouse';
+      return;
+    }
+    // touch / pen
+    if (!this.pointerDown) return;
+    if (this.touchRelative) {
+      this.pointerDX += p.x - this._lastX;
+      this.lastMode = 'touch-rel';
+    } else {
+      this.pointerX = p.x;
+      this.lastMode = 'touch-abs';
+    }
+    this._lastX = p.x;
+  }
+  onDown(e) {
+    if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+    const p = this.toLogical(e.clientX, e.clientY);
+    this.pointerDown = true;
+    this._downT = performance.now();
+    this._downX = p.x; this._downY = p.y;
+    this._lastX = p.x;
+    if (e.pointerType === 'mouse') {
+      this.pointerX = p.x;
+      this.lastMode = 'mouse';
+    } else if (!this.touchRelative) {
+      this.pointerX = p.x;
+      this.lastMode = 'touch-abs';
+    } else {
+      this.lastMode = 'touch-rel';
+    }
+    try { this.canvas.setPointerCapture(e.pointerId); } catch (err) {}
+  }
+  onUp(e) {
+    if (!this.pointerDown) return;
+    this.pointerDown = false;
+    const p = this.toLogical(e.clientX, e.clientY);
+    const dt = performance.now() - this._downT;
+    const dist = Math.hypot(p.x - this._downX, p.y - this._downY);
+    // Tap / click (not a drag): queue a launch. Drags only reposition.
+    if (dt < 450 && dist < 14) this.launchQueued = true;
+  }
+  onKeyDown(e) {
+    if (e.repeat) {
+      if (['ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
+      return;
+    }
+    const k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') { this.keys.add('L'); e.preventDefault(); }
+    else if (k === 'ArrowRight' || k === 'd' || k === 'D') { this.keys.add('R'); e.preventDefault(); }
+    else if (k === ' ' || k === 'Enter') {
+      if (k === ' ') e.preventDefault();
+      this.launchQueued = true;
+    }
+    else if (k === 'p' || k === 'P' || k === 'Escape') this.pauseQueued = true;
+  }
+  onKeyUp(e) {
+    const k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') this.keys.delete('L');
+    else if (k === 'ArrowRight' || k === 'd' || k === 'D') this.keys.delete('R');
+  }
+  axis() { return (this.keys.has('R') ? 1 : 0) - (this.keys.has('L') ? 1 : 0); }
+  takePointerDX() { const d = this.pointerDX; this.pointerDX = 0; return d; }
+  consumeLaunch() { const q = this.launchQueued; this.launchQueued = false; return q; }
+  consumePause() { const q = this.pauseQueued; this.pauseQueued = false; return q; }
+  clearQueues() { this.launchQueued = false; this.pauseQueued = false; }
+}
+
+// ===== src/audio.js =====
+// Original synthesized SFX via WebAudio. No audio assets, no dependencies.
+// Context is created lazily on the first user gesture (autoplay policy).
+
+class AudioSys {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+    try { this.muted = localStorage.getItem('blast-thru-muted') === '1'; } catch (e) { /* private mode */ }
+  }
+  ensure() {
+    if (!this.ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      this.ctx = new AC();
+    }
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    return true;
+  }
+  setMuted(m) {
+    this.muted = !!m;
+    try { localStorage.setItem('blast-thru-muted', this.muted ? '1' : '0'); } catch (e) {}
+  }
+  tone(f0, f1, dur, type = 'square', vol = 0.12, when = 0) {
+    if (this.muted || !this.ensure()) return;
+    const t = this.ctx.currentTime + when;
+    const o = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(Math.max(20, f0), t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(this.ctx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  noise(dur = 0.08, vol = 0.1, freq = 1800, when = 0) {
+    if (this.muted || !this.ensure()) return;
+    const t = this.ctx.currentTime + when;
+    const len = Math.max(1, Math.floor(this.ctx.sampleRate * dur));
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf;
+    const f = this.ctx.createBiquadFilter();
+    f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 0.8;
+    const g = this.ctx.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f).connect(g).connect(this.ctx.destination);
+    src.start(t);
+  }
+  click()  { this.tone(660, 660, 0.05, 'square', 0.07); }
+  paddle() { this.tone(300, 520, 0.07, 'square', 0.11); }
+  wall()   { this.tone(220, 240, 0.04, 'square', 0.06); }
+  brick()  { this.noise(0.07, 0.12, 2200); this.tone(520, 780, 0.06, 'square', 0.08); }
+  metal()  { this.tone(180, 140, 0.09, 'sawtooth', 0.1); this.noise(0.05, 0.07, 900); }
+  lava()   { this.noise(0.12, 0.13, 700); this.tone(400, 120, 0.12, 'sawtooth', 0.09); }
+  // ---- Phase 2 material impact sounds (one sheen per material) ----
+  gunmetal() { this.tone(150, 90, 0.1, 'sawtooth', 0.11); this.noise(0.05, 0.08, 700); }
+  steel()    { this.tone(280, 180, 0.09, 'square', 0.1); this.noise(0.04, 0.06, 1400); }
+  silver()   { this.tone(520, 380, 0.08, 'square', 0.09); this.tone(1560, 1560, 0.05, 'sine', 0.05); }
+  chrome()   { this.tone(840, 640, 0.1, 'square', 0.09); this.tone(2100, 2400, 0.07, 'sine', 0.06); }
+  metalBreak() { this.noise(0.08, 0.11, 2600); this.tone(420, 640, 0.07, 'square', 0.09); }
+  block() { this.tone(110, 70, 0.12, 'triangle', 0.12); this.noise(0.06, 0.08, 400); }
+  blockHit() { this.block(); }
+  ghost() { this.tone(880, 320, 0.18, 'sine', 0.08); }
+  ghostBreak() { this.tone(660, 180, 0.25, 'sine', 0.1); this.noise(0.1, 0.06, 2400); }
+  fire() { this.noise(0.08, 0.1, 1200); this.tone(300, 150, 0.1, 'sawtooth', 0.08); }
+  explode() { this.noise(0.3, 0.16, 300); this.tone(120, 30, 0.35, 'sawtooth', 0.14); }
+  power() { [523, 659, 784].forEach((f, i) => this.tone(f, f, 0.09, 'square', 0.09, i * 0.06)); }
+  powerDown() { [400, 300, 200].forEach((f, i) => this.tone(f, f * 0.9, 0.1, 'sawtooth', 0.09, i * 0.07)); }
+  shoot() { this.tone(900, 1500, 0.08, 'square', 0.05); }
+  sliceWhoosh() { this.noise(0.09, 0.07, 3200); }
+  swordHit() { this.tone(1200, 200, 0.3, 'sawtooth', 0.12); this.noise(0.15, 0.08, 4000); }
+  bite() { this.noise(0.1, 0.11, 500); this.tone(200, 80, 0.12, 'square', 0.1); }
+  dropThud() { this.tone(90, 50, 0.15, 'triangle', 0.12); }
+  // Registry sound-key dispatcher (BRICK_TYPES hitSound / breakSound).
+  sfx(key) {
+    switch (key) {
+      case 'brick': this.brick(); break;
+      case 'metal': this.metal(); break;
+      case 'lava': this.lava(); break;
+      case 'gunmetal': this.gunmetal(); break;
+      case 'steel': this.steel(); break;
+      case 'silver': this.silver(); break;
+      case 'chrome': this.chrome(); break;
+      case 'metalBreak': this.metalBreak(); break;
+      case 'block': this.block(); break;
+      case 'ghost': this.ghost(); break;
+      case 'ghostBreak': this.ghostBreak(); break;
+      case 'fire': this.fire(); break;
+      case 'explode': this.explode(); break;
+      case 'power': this.power(); break;
+      case 'powerDown': this.powerDown(); break;
+      case 'shoot': this.shoot(); break;
+      case 'slicew': this.sliceWhoosh(); break;
+      case 'sword': this.swordHit(); break;
+      case 'bite': this.bite(); break;
+      case 'drop': this.dropThud(); break;
+      default: break; // unknown keys stay silent
+    }
+  }
+  launch() { this.tone(240, 620, 0.12, 'square', 0.1); }
+  lifeLost() { this.tone(420, 90, 0.5, 'sawtooth', 0.12); }
+  gameOver() { this.tone(330, 60, 0.9, 'sawtooth', 0.13); this.tone(165, 50, 0.9, 'triangle', 0.1, 0.1); }
+  win() { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, f, 0.14, 'square', 0.1, i * 0.11)); }
+}
+
+const audio = new AudioSys();
+
+// ===== src/game.js =====
+// Game state machine: menu / serving / playing / paused / gameover / win.
+// Owns paddle, balls (array so multiball works without rewriting life-loss),
+// rockets, bricks + BrickGrid, score, lives, bounded particles, pickups +
+// timed effects, board descent, game-time (drives ghost visibility, lava
+// pulse, effect expiry; frozen on pause), and per-step collision assembly.
+// All brick behavior keys off BRICK_TYPES; all damage funnels through the
+// single dealDamage function in events.js. Fixed-step update; rendering reads
+// fields.
+
+
+
+
+
+
+
+class Game {
+  constructor(input, audio) {
+    this.input = input;
+    this.audio = audio;
+    this.state = 'menu';
+    this.prePause = 'playing';
+    this.score = 0;
+    this.lives = CONFIG.START_LIVES;
+    this.boardKey = 'easy';
+    this.bricks = [];
+    this.ghostBricks = []; // invisible-type bricks (proximity shimmer)
+    this.grid = null;
+    this.gridCols = 0; this.gridRows = 0;
+    this.paddle = {
+      x: (CONFIG.LOGICAL_W - CONFIG.PADDLE_W) / 2,
+      y: CONFIG.PADDLE_Y, w: CONFIG.PADDLE_W, h: CONFIG.PADDLE_H,
+    };
+    this.balls = [];
+    this.particles = [];
+    for (let i = 0; i < CONFIG.PARTICLE_MAX; i++) {
+      this.particles.push({ x: 0, y: 0, vx: 0, vy: 0, life: 0, maxLife: 1, color: '#fff', size: 3 });
+    }
+    this.stats = { collisions: 0, balls: 0, updateMs: 0 };
+    this.speedMul = 1; // dev/test multiplier (hidden panel)
+    this.showGhosts = false; // dev overlay: faintly show hidden bricks
+    this.time = 0;    // game-time seconds (frozen unless playing/serving)
+    this.flashT = 0;  // impact flash timer
+    this.flashColor = '#ffd9a0';
+    this.lastBoomT = -9;
+    this.cue = null; // brief trigger cue {text, until}
+    // RNG (Phase 5 deterministic selection)
+    this.seed = 1; this.rngState = 1; this.fixedSeed = null;
+    // Phase 3 pickup state: falling capsules + active timed effects.
+    this.pickups = [];
+    this.activeFx = [];
+    this.mods = { widthSteps: 0, speedFactor: 1, invis: false, magnet: false, rockets: false, steer: false, boom: false, slice: false, mouth: false, dropper: false };
+    this.mouthLoss = 0;  // permanent paddle width eaten by Mouth (px)
+    this.mouthBites = 0; // visible bite count
+    this.dropForced = null; // dev: next destroyed brick drops this pickup id
+    // Phase 4: board descent, rockets, rain, deferred damage.
+    this.boardOffset = 0;    // Block Dropper descent (logical px, reset on serve)
+    this.rockets = [];
+    this.rocketT = 0;
+    this.rocketSide = false;
+    this.rainQueue = [];
+    this.pendingDamage = [];     // deferred destruction queue (bounded)
+    this.pendingExplosions = []; // deferred explosion queue (bounded)
+    this.shockwaves = []; // visual blast rings (bounded, game-time driven)
+    this.events = []; // UI event queue drained by main.js: 'serve','launch',...
+    this._solidsCache = [];
+    this._queryOut = [];
+    this._pierceCache = [];
+  }
+
+  // Effective brick top (Block Dropper shifts the whole board down).
+  bey(b) { return b.y + this.boardOffset; }
+
+  newGame(boardKey = 'easy') {
+    this.score = 0;
+    this.lives = CONFIG.START_LIVES;
+    if (this.fixedSeed !== null) reseed(this, this.fixedSeed);
+    else reseed(this, (Math.random() * 0x7fffffff) | 0);
+    this.loadBoard(boardKey);
+    this.emit('newgame');
+  }
+
+  loadBoard(boardKey) {
+    this.boardKey = boardKey;
+    const built = buildBricks(boardKey);
+    this.bricks = built.bricks;
+    this.gridCols = built.cols; this.gridRows = built.rows;
+    this.grid = new BrickGrid(built.bricks, built.cols, built.rows);
+    this.ghostBricks = built.bricks.filter((b) => BRICK_TYPES[b.type].invisible);
+    this.centerPaddle();
+    this.flashT = 0;
+    this.flashColor = '#ffd9a0';
+    this.cue = null;
+    this.serve();
+  }
+
+  centerPaddle() {
+    this.paddle.x = (CONFIG.LOGICAL_W - this.paddle.w) / 2;
+  }
+
+  aliveCount() {
+    let n = 0;
+    for (const b of this.bricks) if (b.alive) n++;
+    return n;
+  }
+
+  // Bricks that must be cleared for victory (blockers excluded).
+  requiredAlive() {
+    return brickCounts(this.bricks).required;
+  }
+
+  // Serve again after life loss: bricks + score preserved by design.
+  // Base pickup/weapon state is always restored here (also on level
+  // transitions, which load a board and then serve).
+  serve() {
+    this.centerPaddle();
+    clearFx(this);
+    this.boardOffset = 0;
+    this.rockets = [];
+    this.rocketT = 0;
+    this.rainQueue = [];
+    this.pendingDamage = [];
+    this.pendingExplosions = [];
+    this.shockwaves = [];
+    this.cue = null;
+    this.flashT = 0;
+    const r = CONFIG.BALL_R;
+    this.balls = [{
+      x: this.paddle.x + this.paddle.w / 2,
+      y: this.paddle.y - r - 1,
+      vx: 0, vy: 0, r,
+      speed: CONFIG.SERVE_SPEED * this.speedMul,
+      cruise: CONFIG.SERVE_SPEED * this.speedMul,
+      stuck: true, held: false, heldOffset: 0, trail: [],
+    }];
+    this.state = 'serving';
+    this.emit('serve');
+  }
+
+  launch() {
+    if (this.state !== 'serving' || this.balls.length === 0) return;
+    const ball = this.balls[0];
+    ball.stuck = false;
+    // Deterministic serve: straight up, or angled if the player holds a key.
+    const ax = this.input.axis();
+    const sp = ball.speed;
+    ball.cruise = sp;
+    const vx = ax * sp * 0.45;
+    ball.vx = vx;
+    ball.vy = -Math.sqrt(Math.max(1, sp * sp - vx * vx));
+    this.state = 'playing';
+    this.audio.launch();
+    this.emit('launch');
+  }
+
+  hasHeld() {
+    return this.balls.some((b) => b.held && !b.dead);
+  }
+
+  releaseHeld() {
+    return releaseHeld(this);
+  }
+
+  pause() {
+    if (this.state === 'playing' || this.state === 'serving') {
+      this.prePause = this.state;
+      this.state = 'paused';
+      this.input.clearQueues();
+      this.emit('pause');
+    }
+  }
+  resume() {
+    if (this.state === 'paused') {
+      this.state = this.prePause;
+      this.emit('resume');
+    }
+  }
+
+  loseLife() {
+    this.lives--;
+    this.audio.lifeLost();
+    this.burst(CONFIG.LOGICAL_W / 2, CONFIG.LOGICAL_H - 60, '#ff5a4e', 26);
+    if (this.lives <= 0) {
+      this.state = 'gameover';
+      this.audio.gameOver();
+      this.emit('gameover');
+    } else {
+      this.serve(); // bricks + score preserved
+      this.emit('lifelost');
+    }
+  }
+
+  update(dt) {
+    this.time += dt;
+    if (this.flashT > 0) this.flashT = Math.max(0, this.flashT - dt);
+    this.movePaddle(dt);
+    if (this.state === 'serving') {
+      // Ball rides the paddle.
+      const ball = this.balls[0];
+      if (ball && ball.stuck) {
+        ball.x = this.paddle.x + this.paddle.w / 2;
+        ball.y = this.paddle.y - ball.r - 1;
+        ball.vx = 0; ball.vy = 0;
+      }
+    } else if (this.state === 'playing') {
+      this.updateBalls(dt);
+      if (this.state === 'playing') {
+        updatePickups(this, dt); // falling capsules live in the fixed-step sim
+        expireFx(this);           // timed effects run on pausable game-time
+        if (!this.mods.magnet && this.hasHeld()) this.releaseHeld(); // magnet expired
+        updateRockets(this, dt); // paddle weapons (playing only)
+        updateRain(this, dt);     // scheduled red-rain spawns
+      }
+      processQueues(this); // deferred chains settle before the win check
+      // Victory fires once, only after all queued damage has settled.
+      if (this.state === 'playing' && this.pendingDamage.length === 0 &&
+          this.pendingExplosions.length === 0 && this.requiredAlive() === 0) {
+        this.state = 'win';
+        this.audio.win();
+        this.emit('win');
+      }
+    }
+    this.updateParticles(dt);
+    updateShocks(this, dt);
+    this.stats.balls = this.balls.length;
+  }
+
+  movePaddle(dt) {
+    if (this.state !== 'playing' && this.state !== 'serving') return;
+    const p = this.paddle;
+    const ax = this.input.axis();
+    if (ax !== 0) {
+      p.x += ax * CONFIG.PADDLE_KEY_SPEED * dt;
+      this.input.lastMode = this.input.pointerDown ? this.input.lastMode : 'keys';
+    }
+    // Mouse / absolute touch: direct placement (no lag, no smoothing).
+    if ((this.input.lastMode === 'mouse' || this.input.lastMode === 'touch-abs')
+        && this.input.pointerX !== null) {
+      p.x = this.input.pointerX - p.w / 2;
+    } else {
+      // Relative touch drag: apply accumulated deltas.
+      p.x += this.input.takePointerDX();
+    }
+    const minX = CONFIG.WALL, maxX = CONFIG.LOGICAL_W - CONFIG.WALL - p.w;
+    if (p.x < minX) p.x = minX;
+    if (p.x > maxX) p.x = maxX;
+  }
+
+  paddleSolid() {
+    const p = this.paddle;
+    const cx = p.x + p.w / 2;
+    return {
+      kind: 'paddle', ref: null,
+      x: p.x, y: p.y, w: p.w, h: p.h,
+      resolve: (contact, vel) => {
+        const speed = Math.hypot(vel.x, vel.y) || CONFIG.SERVE_SPEED;
+        let off = (contact.x - cx) / (p.w / 2);
+        if (off < -1) off = -1;
+        if (off > 1) off = 1;
+        const ang = off * CONFIG.MAX_BOUNCE_ANGLE;
+        return { x: Math.sin(ang) * speed, y: -Math.cos(ang) * speed };
+      },
+    };
+  }
+
+  updateBalls(dt) {
+    const W = CONFIG.LOGICAL_W, H = CONFIG.LOGICAL_H, WL = CONFIG.WALL;
+    const solids = this._solidsCache;
+    for (const ball of this.balls) {
+      if (ball.dead) continue;
+      // Magnet-held balls ride the paddle (clamped inside its span).
+      if (ball.held) {
+        const maxOff = Math.max(0, this.paddle.w / 2 - ball.r);
+        if (ball.heldOffset > maxOff) ball.heldOffset = maxOff;
+        if (ball.heldOffset < -maxOff) ball.heldOffset = -maxOff;
+        ball.x = this.paddle.x + this.paddle.w / 2 + (ball.heldOffset || 0);
+        ball.y = this.paddle.y - ball.r - 1;
+        ball.vx = 0; ball.vy = 0;
+        continue;
+      }
+      if (ball.stuck) continue;
+      // Cruise easing: each ball relaxes toward cruise * active speed factor
+      // (Slower/Speed pickups), bounded by the hard cap. No randomness.
+      const cruise = Math.min(ball.cruise || ball.speed, CONFIG.BALL_MAX_SPEED * this.speedMul);
+      ball.cruise = cruise;
+      const target = Math.min(cruise * this.mods.speedFactor, CONFIG.BALL_MAX_SPEED * this.speedMul);
+      let sp = Math.hypot(ball.vx, ball.vy);
+      if (sp < 1) {
+        ball.vx = 0; ball.vy = -target;
+        ball.speed = target; sp = target;
+      } else {
+        const ns = sp < target ? Math.min(target, sp + 420 * dt) : Math.max(target, sp - 520 * dt);
+        const k = ns / sp;
+        ball.vx *= k; ball.vy *= k;
+        ball.speed = ns;
+      }
+
+      solids.length = 0;
+      solids.push({ kind: 'wall', ref: null, x: 0, y: -40, w: WL, h: H + 40 });
+      solids.push({ kind: 'wall', ref: null, x: W - WL, y: -40, w: WL, h: H + 40 });
+      solids.push({ kind: 'wall', ref: null, x: 0, y: -40, w: W, h: 40 + WL });
+      solids.push(this.paddleSolid());
+      // Nearby brick candidates from the grid over the swept path.
+      // Destroyed cells are skipped by the grid (alive check) so the ball
+      // never collides with empty space.
+      const nx = ball.x + ball.vx * dt, ny = ball.y + ball.vy * dt;
+      const q = this._queryOut;
+      this.grid.query(
+        Math.min(ball.x, nx) - ball.r - 1, Math.min(ball.y, ny) - ball.r - 1,
+        Math.max(ball.x, nx) + ball.r + 1, Math.max(ball.y, ny) + ball.r + 1, q);
+      // Slice: ALL bricks are pierced (including blockers) and cut in 1 hit —
+      // they leave the solid list but stay in the pierce list for damage.
+      // Walls always stay solid.
+      const pierce = this._pierceCache;
+      pierce.length = 0;
+      for (const b of q) {
+        if (this.mods.slice) pierce.push(b);
+        else solids.push({ kind: 'brick', ref: b, x: b.x, y: this.bey(b), w: b.w, h: b.h });
+      }
+
+      const res = moveWithCollisions(ball.x, ball.y, ball.vx, ball.vy, dt, ball.r, solids);
+      ball.x = res.x; ball.y = res.y;
+      ball.vx = res.vx; ball.vy = res.vy;
+
+      // Luminous trail: restrained ring buffer of recent centers.
+      ball.trail.push(ball.x, ball.y);
+      while (ball.trail.length > CONFIG.TRAIL_LEN * 2) ball.trail.splice(0, 2);
+
+      // Direction: arrows curve live balls (steering strength is tunable).
+      if (this.mods.steer) {
+        const ax = this.input.axis();
+        if (ax !== 0) ball.vx += ax * CONFIG.STEER_ACCEL * dt;
+      }
+
+      // Deterministic near-horizontal guard: enforce min |vy|, keep speed.
+      sp = Math.hypot(ball.vx, ball.vy) || ball.speed;
+      const minVy = sp * CONFIG.MIN_VY_FRAC;
+      if (Math.abs(ball.vy) < minVy) {
+        let s;
+        if (ball.vy > 0) s = 1;
+        else if (ball.vy < 0) s = -1;
+        else s = ball.y < H / 2 ? 1 : -1;
+        ball.vy = s * minVy;
+        const sxn = ball.vx >= 0 ? 1 : -1;
+        ball.vx = sxn * Math.sqrt(Math.max(1, sp * sp - ball.vy * ball.vy));
+      }
+      // Renormalize to target speed after guard tweaks.
+      sp = Math.hypot(ball.vx, ball.vy);
+      if (sp > 1e-6) {
+        const k = ball.speed / sp;
+        ball.vx *= k; ball.vy *= k;
+      }
+
+      // Slice damage pass: overlap cuts every brick (including blockers) in
+      // 1 hit. First overlap kills, so no per-brick cooldown is needed.
+      if (this.mods.slice) {
+        for (const b of pierce) {
+          if (!b.alive) continue;
+          const ey = this.bey(b);
+          const cx = ball.x < b.x ? b.x : (ball.x > b.x + b.w ? b.x + b.w : ball.x);
+          const cyy = ball.y < ey ? ey : (ball.y > ey + b.h ? ey + b.h : ball.y);
+          const dx = ball.x - cx, dy = ball.y - cyy;
+          if (dx * dx + dy * dy <= ball.r * ball.r) {
+            b.sliceMark = this.time;
+            const r = dealDamage(this, b, 99, { kind: 'slice', ball });
+            if (r === 'destroyed') rollDrop(this, b.x + b.w / 2, ey + b.h / 2);
+          }
+        }
+      }
+
+      this.senseGhosts(ball);
+      this.handleEvents(ball, res.events);
+      if (this.state !== 'playing') return; // win/life-loss happened mid-step
+    }
+    // Bottom exit: lose one life only when the LAST ball exits. Held and
+    // stuck balls never count as exited.
+    let anyAlive = false;
+    for (const ball of this.balls) {
+      if (!ball.stuck && !ball.held && ball.y - ball.r > H) ball.dead = true;
+      if (!ball.dead) anyAlive = true;
+    }
+    this.balls = this.balls.filter((b) => !b.dead);
+    if (!anyAlive && this.balls.length === 0 && this.state === 'playing') this.loseLife();
+  }
+
+  // Invisible bricks shimmer faintly when a live ball passes nearby.
+  senseGhosts(ball) {
+    const R = CONFIG.VISIBILITY.senseRadius;
+    for (const b of this.ghostBricks) {
+      if (!b.alive || b.revealUntil > this.time) continue;
+      const dx = ball.x - (b.x + b.w / 2), dy = ball.y - (this.bey(b) + b.h / 2);
+      if (dx * dx + dy * dy < R * R) b.senseUntil = this.time + 0.2;
+    }
+  }
+
+  handleEvents(ball, events) {
+    const damaged = new Set();
+    let wallHit = false, paddleHit = false;
+    for (const ev of events) {
+      const s = ev.solid;
+      if (s.kind === 'brick') {
+        const b = s.ref;
+        if (!b.alive || damaged.has(b.id)) continue;
+        damaged.add(b.id);
+        this.stats.collisions++;
+        const wasAlive = b.alive;
+        this.damageBrick(ball, b);
+        // Exploding Balls: impact splashes neighbors (not the struck brick —
+        // it already took direct damage, so it is excluded via visited).
+        if (this.mods.boom && wasAlive && !BRICK_TYPES[b.type].explodeOnDestroy) {
+          explodeAt(this, ball.x, ball.y, CONFIG.EXPLODE_BALL_RADIUS, CONFIG.FIRE_DAMAGE, { kind: 'boom' }, new Set([b.id]));
+        }
+        if (this.state !== 'playing') return;
+      } else if (s.kind === 'paddle') {
+        this.stats.collisions++;
+        if (!paddleHit) {
+          paddleHit = true;
+          this.onPaddleContact(ball);
+        }
+      } else {
+        this.stats.collisions++;
+        if (!wallHit) { wallHit = true; this.audio.wall(); }
+      }
+    }
+  }
+
+  // Shared paddle collision response: bounce sound, magnet hold, mouth
+  // bites and board descent all key off the same contact (no separate logic).
+  onPaddleContact(ball) {
+    this.audio.paddle();
+    if (this.mods.magnet && !ball.stuck && !ball.held && !ball.dead) {
+      ball.held = true;
+      ball.stuck = true;
+      ball.heldOffset = ball.x - (this.paddle.x + this.paddle.w / 2);
+      ball.vx = 0; ball.vy = 0;
+      this.emit('held');
+    }
+    // Mouth eats the paddle on every return while active (bites are permanent
+    // until the next serve; the timer only gates NEW bites).
+    if (this.mods.mouth) {
+      const minW = CONFIG.MOUTH_MIN_W;
+      if (this.paddle.w > minW) {
+        this.mouthLoss += CONFIG.MOUTH_BITE;
+        this.mouthBites++;
+        this.audio.sfx('bite');
+        this.burst(ball.x, this.paddle.y, '#ff6b5e', 6);
+        recomputeMods(this); // fold permanent bite damage into paddle width
+      }
+    }
+    // Block Dropper lowers the board on every return while active (contact
+    // driven, never on a timer). Crossing the danger line ends the life per
+    // the documented DROP_POLICY.
+    if (this.mods.dropper) {
+      this.boardOffset = Math.min(this.boardOffset + CONFIG.DROP_STEP, CONFIG.BOARD_MAX_DROP);
+      this.audio.sfx('drop');
+      let lowest = -Infinity;
+      for (const b of this.bricks) {
+        if (!b.alive) continue;
+        const bot = this.bey(b) + b.h;
+        if (bot > lowest) lowest = bot;
+      }
+      if (lowest >= CONFIG.DANGER_Y && CONFIG.DROP_POLICY === 'lose-life') {
+        showCue(this, 'BOARD BREACH!');
+        this.loseLife();
+      }
+    }
+  }
+
+  // Ball impact path: single damage API + drop roll. Kept as a thin wrapper
+  // so older callers (and tests) keep working unchanged.
+  damageBrick(ball, b) {
+    const r = dealDamage(this, b, 1, { kind: 'ball', ball });
+    if (r === 'destroyed') rollDrop(this, b.x + b.w / 2, this.bey(b) + b.h / 2);
+    return r !== 'none';
+  }
+
+  burst(x, y, color, n) {
+    let made = 0;
+    for (const pt of this.particles) {
+      if (pt.life > 0) continue;
+      const a = Math.random() * Math.PI * 2;
+      const sp = 60 + Math.random() * 160;
+      pt.x = x; pt.y = y;
+      pt.vx = Math.cos(a) * sp; pt.vy = Math.sin(a) * sp - 40;
+      pt.maxLife = pt.life = 0.35 + Math.random() * 0.3;
+      pt.color = color;
+      pt.size = 2 + Math.random() * 3;
+      if (++made >= n) break;
+    }
+  }
+
+  updateParticles(dt) {
+    for (const pt of this.particles) {
+      if (pt.life <= 0) continue;
+      pt.life -= dt;
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vy += 320 * dt;
+    }
+  }
+
+  emit(name) { this.events.push(name); }
+  drainEvents() { const e = this.events; this.events = []; return e; }
+}
+
+// ===== src/renderer.js =====
+// Canvas 2D renderer. Material-driven: every brick type is pre-rendered to
+// offscreen sprites (bevel + texture per material, damage stages as chips /
+// cracks) and blitted with drawImage — no per-frame gradients, no DOM per
+// brick, bounded particle pool. Dark arcade full-bleed background is cached
+// per resize. Logical coordinates, DPR-independent.
+
+
+
+const SS = 2; // sprite supersample for crisp bevels at any DPR
+
+function hash2(x, y) {
+  let h = (x * 374761393 + y * 668265263) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+}
+
+class Renderer {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.scale = 1;
+    this.W = CONFIG.LOGICAL_W;
+    this.H = CONFIG.LOGICAL_H;
+    this.sprites = new Map();
+    this.glowCache = new Map();
+    this.bgCache = null;
+    this.bgKey = '';
+  }
+  resize(cssW, cssH, dpr) {
+    const d = Math.min(dpr || 1, CONFIG.MAX_DPR);
+    const w = Math.max(1, Math.round(cssW * d));
+    const h = Math.max(1, Math.round(cssH * d));
+    this.paintBackground(w, h);
+    if (w === this.canvas.width && h === this.canvas.height) return; // no churn
+    this.canvas.width = w;
+    this.canvas.height = h;
+    this.scale = this.canvas.width / this.W;
+  }
+
+  // ---- cached dark-arcade background (full-bleed, restrained) ----
+  paintBackground(w, h) {
+    const key = w + 'x' + h;
+    if (key === this.bgKey && this.bgCache) return;
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext('2d');
+    const grad = g.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#0d1424');
+    grad.addColorStop(0.55, '#0a0f1b');
+    grad.addColorStop(1, '#04060b');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, w, h);
+    // faint dot-matrix texture
+    g.fillStyle = 'rgba(120,160,220,0.05)';
+    const step = Math.max(8, Math.round(w / 68));
+    for (let y = step / 2; y < h; y += step) {
+      for (let x = step / 2; x < w; x += step) {
+        g.fillRect(x, y, 1.5, 1.5);
+      }
+    }
+    // retro scanlines: subtle CRT texture
+    g.fillStyle = 'rgba(0,0,0,0.10)';
+    for (let y = 0; y < h; y += 4) g.fillRect(0, y, w, 1);
+    // faint holographic grid, lower two-thirds (retro-future floor)
+    g.strokeStyle = 'rgba(87,230,255,0.05)';
+    g.lineWidth = 1;
+    const gy0 = h * 0.34, gstep = Math.max(18, Math.round(w / 42));
+    g.beginPath();
+    for (let y = gy0; y < h; y += gstep) { g.moveTo(0, y); g.lineTo(w, y); }
+    for (let x = 0; x < w; x += gstep) { g.moveTo(x, gy0); g.lineTo(x - w * 0.12, h); }
+    g.stroke();
+    // thin neon horizon accent
+    g.fillStyle = 'rgba(87,230,255,0.10)';
+    g.fillRect(0, gy0, w, 1);
+    // soft top-center glow + vignette
+    let glow = g.createRadialGradient(w / 2, h * 0.2, 10, w / 2, h * 0.2, w * 0.45);
+    glow.addColorStop(0, 'rgba(46,155,255,0.08)');
+    glow.addColorStop(1, 'rgba(46,155,255,0)');
+    g.fillStyle = glow;
+    g.fillRect(0, 0, w, h);
+    glow = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * 0.42, w / 2, h / 2, Math.max(w, h) * 0.75);
+    glow.addColorStop(0, 'rgba(0,0,0,0)');
+    glow.addColorStop(1, 'rgba(0,0,0,0.5)');
+    g.fillStyle = glow;
+    g.fillRect(0, 0, w, h);
+    this.bgCache = c;
+    this.bgKey = key;
+  }
+
+  // Pre-rendered radial glow halo (one per color, stretched at draw time).
+  // Used for lava/ember auras, ball/pickup glows — no per-frame shadowBlur.
+  glowSprite(color) {
+    let s = this.glowCache.get(color);
+    if (s) return s;
+    if (this.glowCache.size > 8) this.glowCache.clear();
+    const m = /^#([0-9a-f]{6})$/i.exec(color || '');
+    const r = m ? parseInt(m[1].slice(0, 2), 16) : 255;
+    const gg = m ? parseInt(m[1].slice(2, 4), 16) : 255;
+    const bb = m ? parseInt(m[1].slice(4, 6), 16) : 255;
+    const S = 64;
+    s = document.createElement('canvas');
+    s.width = S; s.height = S;
+    const g = s.getContext('2d');
+    const grad = g.createRadialGradient(S / 2, S / 2, 1, S / 2, S / 2, S / 2);
+    grad.addColorStop(0, 'rgba(255,255,255,0.75)');
+    grad.addColorStop(0.25, 'rgba(' + r + ',' + gg + ',' + bb + ',0.55)');
+    grad.addColorStop(0.6, 'rgba(' + r + ',' + gg + ',' + bb + ',0.22)');
+    grad.addColorStop(1, 'rgba(' + r + ',' + gg + ',' + bb + ',0)');
+    g.fillStyle = grad;
+    g.fillRect(0, 0, S, S);
+    this.glowCache.set(color, s);
+    return s;
+  }
+
+  // damage stage: 0 intact, 1 chipped, 2 cracked
+  stageOf(b) {
+    if (b.hp >= b.maxHp) return 0;
+    return b.hp / b.maxHp > 0.5 ? 1 : 2;
+  }
+
+  spriteFor(b) {
+    const st = this.stageOf(b);
+    const w = Math.max(1, Math.round(b.w)), h = Math.max(1, Math.round(b.h));
+    const key = b.type + '|' + w + 'x' + h + '|s' + st;
+    let s = this.sprites.get(key);
+    if (s) return s;
+    if (this.sprites.size > 160) this.sprites.clear(); // bounded cache
+    s = this.paintBrickSprite(BRICK_TYPES[b.type], w, h, st);
+    this.sprites.set(key, s);
+    return s;
+  }
+
+  paintBrickSprite(T, w, h, stage) {
+    const c = document.createElement('canvas');
+    c.width = w * SS; c.height = h * SS;
+    const g = c.getContext('2d');
+    g.scale(SS, SS);
+    const P = T.palette;
+
+    if (T.kind === 'blocker') {
+      // Indestructible: fixed dark graphite frame + rivets. Deliberately
+      // near-black so it can never be mistaken for bright white chrome.
+      g.fillStyle = '#0b0d11';
+      g.fillRect(0, 0, w, h);
+      const grad = g.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, P.top);
+      grad.addColorStop(1, P.bot);
+      g.fillStyle = grad;
+      g.fillRect(2, 2, w - 4, h - 4);
+      g.strokeStyle = '#000';
+      g.lineWidth = 2;
+      g.strokeRect(1, 1, w - 2, h - 2);
+      g.strokeStyle = 'rgba(160,180,200,0.35)';
+      g.lineWidth = 1;
+      g.strokeRect(2.5, 2.5, w - 5, h - 5);
+      // rivets
+      for (const [rx, ry] of [[6, 6], [w - 6, 6], [6, h - 6], [w - 6, h - 6]]) {
+        const rg = g.createRadialGradient(rx - 1, ry - 1, 0.5, rx, ry, 3.4);
+        rg.addColorStop(0, '#e8eef5');
+        rg.addColorStop(0.6, '#7d8697');
+        rg.addColorStop(1, '#22262e');
+        g.fillStyle = rg;
+        g.beginPath(); g.arc(rx, ry, 3, 0, Math.PI * 2); g.fill();
+      }
+      return c;
+    }
+
+    // base body
+    const grad = g.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, P.top);
+    grad.addColorStop(1, P.bot);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, w, h);
+
+    // hot-brick marbling (deterministic dither, stable across frames)
+    if (T.kind === 'lava' || T.kind === 'fire') {
+      for (let i = 0; i < 26; i++) {
+        const px = hash2(i, 7) * w, py = hash2(i, 13) * h;
+        const pr = 1.5 + hash2(i, 29) * 3.5;
+        g.fillStyle = T.kind === 'fire'
+          ? (hash2(i, 3) > 0.5 ? 'rgba(255,240,170,0.85)' : 'rgba(120,10,0,0.55)')
+          : (hash2(i, 3) > 0.5 ? 'rgba(255,220,150,0.6)' : 'rgba(90,20,2,0.6)');
+        g.beginPath(); g.arc(px, py, pr, 0, Math.PI * 2); g.fill();
+      }
+    }
+
+    // ghost etching (visible when revealed; alpha applied at draw time)
+    if (T.invisible) {
+      g.strokeStyle = 'rgba(230,236,248,0.8)';
+      g.lineWidth = 1.5;
+      for (let i = 1; i <= 3; i++) {
+        g.beginPath();
+        g.moveTo((w / 4) * i, 3);
+        g.lineTo((w / 4) * i - 5, h - 3);
+        g.stroke();
+      }
+    }
+
+    // crisp rectangular bevel: light top/left, dark bottom/right
+    g.fillStyle = 'rgba(255,255,255,0.38)';
+    g.fillRect(0, 0, w, 2);
+    g.fillRect(0, 0, 2, h);
+    g.fillStyle = 'rgba(0,0,0,0.35)';
+    g.fillRect(0, h - 2, w, 2);
+    g.fillRect(w - 2, 0, 2, h);
+    g.strokeStyle = P.edge;
+    g.lineWidth = 1.5;
+    g.strokeRect(0.75, 0.75, w - 1.5, h - 1.5);
+
+    // material sheen: diagonal gloss, strength per material
+    if (T.sheen > 0) {
+      g.save();
+      g.beginPath();
+      g.rect(0, 0, w, h);
+      g.clip();
+      g.fillStyle = 'rgba(255,255,255,' + (T.sheen * 0.35).toFixed(3) + ')';
+      g.beginPath();
+      g.moveTo(0, h);
+      g.lineTo(w * 0.55, 0);
+      g.lineTo(w * 0.85, 0);
+      g.lineTo(w * 0.3, h);
+      g.closePath();
+      g.fill();
+      g.restore();
+    }
+
+    // sleek futuristic accents, baked into the sprite (zero per-frame cost)
+    if (T.kind === 'metal') {
+      // brushed horizontal grain
+      g.fillStyle = 'rgba(255,255,255,0.10)';
+      g.fillRect(3, h * 0.30, w - 6, 1);
+      g.fillStyle = 'rgba(0,0,0,0.14)';
+      g.fillRect(3, h * 0.62, w - 6, 1);
+      // neon top-light: cool white edge on every metal
+      g.fillStyle = 'rgba(220,235,255,0.5)';
+      g.fillRect(1, 1, w - 2, 1);
+    }
+    if (T.kind === 'lava' || T.kind === 'fire') {
+      // molten top-light
+      g.fillStyle = T.kind === 'fire' ? 'rgba(255,240,170,0.75)' : 'rgba(255,200,140,0.6)';
+      g.fillRect(1, 1, w - 2, 1.5);
+    }
+
+    // damage: chips (notches) then cracks — identity of the type is kept
+    if (stage >= 1) {
+      g.fillStyle = 'rgba(0,0,0,0.5)';
+      g.beginPath();
+      g.moveTo(0, 0); g.lineTo(7, 0); g.lineTo(0, 6); g.closePath(); g.fill();
+      g.beginPath();
+      g.moveTo(w, h); g.lineTo(w - 7, h); g.lineTo(w, h - 6); g.closePath(); g.fill();
+      g.beginPath();
+      g.moveTo(w, 2); g.lineTo(w - 5, 2); g.lineTo(w, 7); g.closePath(); g.fill();
+    }
+    if (stage >= 2) {
+      g.strokeStyle = 'rgba(0,0,0,0.6)';
+      g.lineWidth = 1.2;
+      g.beginPath();
+      g.moveTo(w * 0.15, 2);
+      g.lineTo(w * 0.45, h * 0.5);
+      g.lineTo(w * 0.38, h - 2);
+      g.stroke();
+      g.beginPath();
+      g.moveTo(w * 0.8, 3);
+      g.lineTo(w * 0.62, h * 0.55);
+      g.lineTo(w * 0.7, h - 2);
+      g.stroke();
+    }
+    return c;
+  }
+
+  draw(game, now) {
+    const ctx = this.ctx;
+    const W = this.W, H = this.H, WL = CONFIG.WALL;
+    ctx.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+
+    if (this.bgCache) {
+      // bgCache is in device px: 1:1 blit under identity, then logical space.
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(this.bgCache, 0, 0);
+      ctx.setTransform(this.scale, 0, 0, this.scale, 0, 0);
+    } else {
+      ctx.fillStyle = '#0a0f1b';
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // walls: metallic left / right / top
+    this.metalRect(0, 0, WL, H, true);
+    this.metalRect(W - WL, 0, WL, H, true);
+    this.metalRect(0, 0, W, WL, false);
+    ctx.fillStyle = 'rgba(255,214,10,0.5)';
+    ctx.fillRect(WL, H - 2, W - WL * 2, 2); // danger line at the bottom exit
+
+    // bricks via pre-rendered sprites
+    for (const b of game.bricks) {
+      if (!b.alive) continue;
+      this.drawBrick(ctx, game, b);
+    }
+
+    // shockwave rings from blasts (additive, expanding + fading)
+    if (game.shockwaves && game.shockwaves.length > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (const s of game.shockwaves) {
+        const k = Math.max(0, s.life / s.maxLife);
+        const r = s.maxR * (1 - k * k);
+        if (r < 1) continue;
+        ctx.globalAlpha = 0.55 * k;
+        ctx.strokeStyle = '#ffd9a0';
+        ctx.lineWidth = 3 * k + 1;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 0.22 * k;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, r * 0.68, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+
+    // paddle: horizontal brushed metal + neon under-glow + cyan core stripe.
+    // Magnet glows, rocket guns mount barrels, mouth bites notch the ends.
+    const p = game.paddle;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = 0.30;
+    ctx.drawImage(this.glowSprite('#57e6ff'), p.x - 12, p.y - 16, p.w + 24, 48);
+    ctx.restore();
+    ctx.globalAlpha = 1;
+    if (game.mods.magnet) {
+      ctx.fillStyle = 'rgba(87,230,255,0.25)';
+      this.rr(p.x - 4, p.y - 4, p.w + 8, p.h + 8, 8);
+      ctx.fill();
+    }
+    const pg = ctx.createLinearGradient(0, p.y, 0, p.y + p.h);
+    pg.addColorStop(0, '#f2f5f9');
+    pg.addColorStop(0.35, '#9aa3b2');
+    pg.addColorStop(0.65, '#4a5160');
+    pg.addColorStop(1, '#22262e');
+    ctx.fillStyle = pg;
+    this.rr(p.x, p.y, p.w, p.h, 6);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(87,230,255,0.9)';
+    ctx.fillRect(p.x + 8, p.y + p.h / 2 - 1.5, p.w - 16, 3);
+    ctx.fillStyle = '#ffd60a';
+    ctx.fillRect(p.x, p.y, 4, p.h);
+    ctx.fillRect(p.x + p.w - 4, p.y, 4, p.h);
+    if (game.mods.rockets) {
+      // twin gun barrels on the paddle ends
+      ctx.fillStyle = '#c8d2e0';
+      ctx.fillRect(p.x + 3, p.y - 6, 4, 6);
+      ctx.fillRect(p.x + p.w - 7, p.y - 6, 4, 6);
+      ctx.fillStyle = '#57e6ff';
+      ctx.fillRect(p.x + 3, p.y - 7, 4, 2);
+      ctx.fillRect(p.x + p.w - 7, p.y - 7, 4, 2);
+    }
+    if (game.mouthBites > 0) {
+      // explicit edge bites: dark notches chewed into both ends
+      ctx.fillStyle = '#04060b';
+      const n = Math.min(6, game.mouthBites);
+      for (let i = 0; i < n; i++) {
+        const yy = p.y + 1 + i * ((p.h - 2) / n);
+        const hh = (p.h - 2) / n + 1;
+        ctx.beginPath();
+        ctx.moveTo(p.x, yy); ctx.lineTo(p.x + 5, yy + hh / 2); ctx.lineTo(p.x, yy + hh);
+        ctx.closePath(); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(p.x + p.w, yy); ctx.lineTo(p.x + p.w - 5, yy + hh / 2); ctx.lineTo(p.x + p.w, yy + hh);
+        ctx.closePath(); ctx.fill();
+      }
+    }
+
+    // balls: additive halo + restrained trail + luminous core (hidden when
+    // Invisible is active)
+    const ballAlpha = game.mods.invis ? 0.15 : 1;
+    for (const ball of game.balls) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.45 * ballAlpha;
+      const bs = ball.r * 5;
+      ctx.drawImage(this.glowSprite('#6fb7ff'), ball.x - bs / 2, ball.y - bs / 2, bs, bs);
+      ctx.restore();
+      ctx.globalAlpha = 1;
+      const n = ball.trail.length / 2;
+      for (let i = 0; i < n; i++) {
+        const k = (i + 1) / (n + 1);
+        ctx.globalAlpha = k * 0.22 * ballAlpha;
+        ctx.fillStyle = '#9fd0ff';
+        ctx.beginPath();
+        ctx.arc(ball.trail[i * 2], ball.trail[i * 2 + 1], ball.r * (0.35 + 0.45 * k), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = ballAlpha;
+      const gg = ctx.createRadialGradient(
+        ball.x - ball.r * 0.3, ball.y - ball.r * 0.35, ball.r * 0.1,
+        ball.x, ball.y, ball.r * 1.6);
+      gg.addColorStop(0, '#ffffff');
+      gg.addColorStop(0.55, '#cfe6ff');
+      gg.addColorStop(1, 'rgba(120,180,255,0)');
+      ctx.fillStyle = gg;
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, ball.r * 1.6, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+      ctx.fill();
+      // state rings: white = Slice piercing, orange = Exploding Balls
+      if (game.mods.slice || game.mods.boom) {
+        ctx.strokeStyle = game.mods.slice ? 'rgba(255,255,255,0.9)' : 'rgba(255,154,60,0.9)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(ball.x, ball.y, ball.r + 3, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // rockets (paddle-launched missiles with flickering exhaust)
+    for (const r of game.rockets) {
+      ctx.fillStyle = '#dfe9f5';
+      ctx.fillRect(r.x, r.y, r.w, r.h);
+      ctx.fillStyle = '#57e6ff';
+      ctx.fillRect(r.x + 1, r.y, r.w - 2, 3);
+      const fl = 3 + Math.abs(Math.sin(now / 70 + r.x * 0.7)) * 4;
+      ctx.fillStyle = '#ff9a3c';
+      ctx.fillRect(r.x + 1, r.y + r.h, r.w - 2, fl);
+      ctx.fillStyle = '#ffe98a';
+      ctx.fillRect(r.x + 2, r.y + r.h, r.w - 4, fl * 0.45);
+    }
+
+    // Block Dropper danger line (brief, only while the board can sink)
+    if (game.mods.dropper) {
+      ctx.strokeStyle = 'rgba(255,60,50,0.8)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.moveTo(WL, CONFIG.DANGER_Y);
+      ctx.lineTo(W - WL, CONFIG.DANGER_Y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // falling pickup capsules
+    this.drawPickups(ctx, game);
+
+    // active timed effects (subtle, bottom-left)
+    this.drawFxHud(ctx, game);
+
+    // particles (bounded pool, cheap rects)
+    for (const pt of game.particles) {
+      if (pt.life <= 0) continue;
+      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.fillStyle = pt.color;
+      ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+    }
+    ctx.globalAlpha = 1;
+
+    // explosive flash (restrained, ~7 frames)
+    if (game.flashT > 0) {
+      ctx.globalAlpha = Math.min(0.35, game.flashT * 2);
+      ctx.fillStyle = game.flashColor || '#ffd9a0';
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalAlpha = 1;
+    }
+
+    // brief trigger cue (sword / mouth / dropper / rain / dynamite / fire)
+    if (game.cue && game.cue.until > game.time) {
+      const left = game.cue.until - game.time;
+      ctx.globalAlpha = Math.min(1, left / 0.5);
+      ctx.fillStyle = '#ffd60a';
+      ctx.font = 'bold 26px "Segoe UI", Verdana, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.shadowColor = '#000';
+      ctx.shadowBlur = 6;
+      ctx.fillText(game.cue.text, W / 2, 120);
+      ctx.shadowBlur = 0;
+      ctx.textAlign = 'left';
+      ctx.globalAlpha = 1;
+    }
+
+    // serve guide: small pulsing chevron above the stuck ball
+    if (game.state === 'serving' && game.balls.length > 0) {
+      const b = game.balls[0];
+      const bob = Math.sin(now / 180) * 3;
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      const ay = b.y - b.r - 16 + bob;
+      ctx.beginPath();
+      ctx.moveTo(b.x - 8, ay);
+      ctx.lineTo(b.x + 8, ay);
+      ctx.lineTo(b.x, ay - 9);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  drawBrick(ctx, game, b) {
+    const T = BRICK_TYPES[b.type];
+    const ey = game.bey(b);
+    if (ey > CONFIG.LOGICAL_H) return; // descended out of view
+    if (T.invisible) {
+      const V = CONFIG.VISIBILITY;
+      let alpha = 0;
+      if (b.revealUntil > game.time) {
+        const left = b.revealUntil - game.time;
+        alpha = left < V.fadeMs ? Math.max(0, left / V.fadeMs) : 1;
+      } else if (b.senseUntil > game.time) {
+        alpha = V.senseAlpha;
+      } else if (game.showGhosts) {
+        alpha = 0.35;
+      }
+      if (alpha <= 0.01) return;
+      ctx.globalAlpha = Math.min(1, alpha);
+      ctx.drawImage(this.spriteFor(b), b.x, ey, b.w, b.h);
+      ctx.globalAlpha = 1;
+      return;
+    }
+    ctx.drawImage(this.spriteFor(b), b.x, ey, b.w, b.h);
+    // hot-brick aura: additive halo behind the sprite, gently pulsing —
+    // lava breathes slow, ember flickers hot
+    if (T.kind === 'lava' || T.kind === 'fire') {
+      const fire = T.kind === 'fire';
+      const k = 0.5 + 0.5 * Math.sin(game.time * (fire ? 7 : 5) + (b.col + b.row) * 1.7);
+      const pad = fire ? 11 : 8;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = (fire ? 0.34 : 0.26) + 0.16 * k;
+      ctx.drawImage(this.glowSprite(fire ? '#ffd94d' : '#ff7a3c'), b.x - pad, ey - pad, b.w + pad * 2, b.h + pad * 2);
+      ctx.restore();
+    }
+    // hot-brick shimmer (live pulse, cheap overlay)
+    if (T.kind === 'lava' || T.kind === 'fire') {
+      const k = 0.5 + 0.5 * Math.sin(game.time * 6 + (b.col + b.row) * 1.3);
+      ctx.globalAlpha = 0.10 + 0.12 * k;
+      ctx.fillStyle = T.kind === 'fire' ? '#ffe98a' : '#ff7a3c';
+      ctx.fillRect(b.x + 2, ey + 2, b.w - 4, b.h - 4);
+      ctx.globalAlpha = 1;
+    }
+    // remaining-HP pips on multi-hit bricks
+    if (b.maxHp > 1 && b.maxHp !== Infinity) {
+      for (let i = 0; i < b.hp; i++) {
+        ctx.fillStyle = i === 0 && b.hp < b.maxHp ? '#ff5a4e' : 'rgba(255,255,255,0.85)';
+        ctx.fillRect(b.x + b.w - 6 - i * 6, ey + 3, 4, 4);
+      }
+    }
+  }
+
+  metalRect(x, y, w, h, vertical) {
+    const ctx = this.ctx;
+    const g = vertical
+      ? ctx.createLinearGradient(x, 0, x + w, 0)
+      : ctx.createLinearGradient(0, y, 0, y + h);
+    g.addColorStop(0, '#565e6e');
+    g.addColorStop(0.5, '#23272f');
+    g.addColorStop(1, '#454c5b');
+    ctx.fillStyle = g;
+    ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = 'rgba(255,255,255,0.16)';
+    if (vertical) ctx.fillRect(x + 1, y, 1.5, h);
+    else ctx.fillRect(x, y + 1, w, 1.5);
+  }
+  rr(x, y, w, h, r) {
+    const ctx = this.ctx;
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  // ---- pickup tiles: square glass with neon frame + aura + bold glyph ----
+  drawPickups(ctx, game) {
+    for (const pk of game.pickups) {
+      const T = PICKUP_TYPES[pk.id];
+      if (!T) continue;
+      const col = PICKUP_COLORS[T.polarity];
+      const w = pk.w, h = pk.h, x = pk.x - w / 2, y = pk.y - h / 2;
+      const pulse = 0.5 + 0.5 * Math.sin(game.time * 4 + pk.x * 0.05);
+      // neon aura
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = 0.38 + 0.16 * pulse;
+      ctx.drawImage(this.glowSprite(col), x - 9, y - 9, w + 18, h + 18);
+      ctx.restore();
+      ctx.globalAlpha = 1;
+      // dark glass body
+      ctx.fillStyle = 'rgba(8,12,22,0.94)';
+      this.rr(x, y, w, h, 7);
+      ctx.fill();
+      // color wash from the top
+      const g = ctx.createLinearGradient(0, y, 0, y + h);
+      g.addColorStop(0, col);
+      g.addColorStop(1, 'rgba(8,12,22,0)');
+      ctx.save();
+      this.rr(x + 2, y + 2, w - 4, h - 4, 5);
+      ctx.clip();
+      ctx.globalAlpha = 0.42;
+      ctx.fillStyle = g;
+      ctx.fillRect(x + 2, y + 2, w - 4, h - 4);
+      // glossy diagonal streak
+      ctx.globalAlpha = 0.20;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(x + 4, y + h - 4);
+      ctx.lineTo(x + w * 0.55, y + 4);
+      ctx.lineTo(x + w * 0.75, y + 4);
+      ctx.lineTo(x + w * 0.24, y + h - 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+      ctx.globalAlpha = 1;
+      // neon frame + inner hairline
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2;
+      this.rr(x + 1, y + 1, w - 2, h - 2, 6);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(255,255,255,0.7)';
+      ctx.lineWidth = 1;
+      this.rr(x + 4, y + 4, w - 8, h - 8, 3.5);
+      ctx.stroke();
+      this.drawPickupIcon(ctx, T.icon, pk.x, pk.y + 0.5, '#ffffff');
+    }
+  }
+
+// White pictograms: bold geometric glyphs, readable without relying on color.
+  drawPickupIcon(ctx, icon, cx, cy, color) {
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const P2 = Math.PI * 2;
+    switch (icon) {
+      case 'wide': { // expanding split-arrows
+        ctx.beginPath();
+        ctx.moveTo(cx - 9, cy); ctx.lineTo(cx - 2, cy);
+        ctx.moveTo(cx + 9, cy); ctx.lineTo(cx + 2, cy);
+        ctx.moveTo(cx - 9, cy); ctx.lineTo(cx - 5.5, cy - 3.5);
+        ctx.moveTo(cx - 9, cy); ctx.lineTo(cx - 5.5, cy + 3.5);
+        ctx.moveTo(cx + 9, cy); ctx.lineTo(cx + 5.5, cy - 3.5);
+        ctx.moveTo(cx + 9, cy); ctx.lineTo(cx + 5.5, cy + 3.5);
+        ctx.stroke();
+        break;
+      }
+      case 'narrow': { // compressing arrows
+        ctx.beginPath();
+        ctx.moveTo(cx - 9, cy); ctx.lineTo(cx - 2, cy);
+        ctx.moveTo(cx + 9, cy); ctx.lineTo(cx + 2, cy);
+        ctx.moveTo(cx - 2, cy); ctx.lineTo(cx - 5.5, cy - 3.5);
+        ctx.moveTo(cx - 2, cy); ctx.lineTo(cx - 5.5, cy + 3.5);
+        ctx.moveTo(cx + 2, cy); ctx.lineTo(cx + 5.5, cy - 3.5);
+        ctx.moveTo(cx + 2, cy); ctx.lineTo(cx + 5.5, cy + 3.5);
+        ctx.stroke();
+        break;
+      }
+      case 'slow': { // double chevron down
+        ctx.beginPath();
+        ctx.moveTo(cx - 6, cy - 5); ctx.lineTo(cx, cy); ctx.lineTo(cx + 6, cy - 5);
+        ctx.moveTo(cx - 6, cy); ctx.lineTo(cx, cy + 5); ctx.lineTo(cx + 6, cy);
+        ctx.stroke();
+        break;
+      }
+      case 'fast': { // double chevron up
+        ctx.beginPath();
+        ctx.moveTo(cx - 6, cy + 5); ctx.lineTo(cx, cy); ctx.lineTo(cx + 6, cy + 5);
+        ctx.moveTo(cx - 6, cy); ctx.lineTo(cx, cy - 5); ctx.lineTo(cx + 6, cy);
+        ctx.stroke();
+        break;
+      }
+      case 'multi': { // three filled orbs
+        for (const [ox, oy] of [[-5, 1], [2, -3.5], [2, 4]]) {
+          ctx.beginPath(); ctx.arc(cx + ox, cy + oy, 3, 0, P2); ctx.fill();
+        }
+        break;
+      }
+      case 'life': { // filled heart
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + 6);
+        ctx.bezierCurveTo(cx - 10, cy - 1, cx - 6, cy - 7, cx, cy - 2.5);
+        ctx.bezierCurveTo(cx + 6, cy - 7, cx + 10, cy - 1, cx, cy + 6);
+        ctx.fill();
+        break;
+      }
+      case 'star': { // filled five-point star
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const a = -Math.PI / 2 + (i * Math.PI) / 5;
+          const r = i % 2 === 0 ? 7 : 3;
+          const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath(); ctx.fill();
+        break;
+      }
+      case 'ghost': { // dashed ring, slashed
+        ctx.save();
+        ctx.setLineDash([3, 2.5]);
+        ctx.beginPath(); ctx.arc(cx, cy, 6, 0, P2); ctx.stroke();
+        ctx.restore();
+        ctx.beginPath();
+        ctx.moveTo(cx - 4, cy + 4); ctx.lineTo(cx + 4, cy - 4);
+        ctx.stroke();
+        break;
+      }
+      case 'magnet': { // horseshoe magnet with pole tips
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(cx, cy - 1, 5.5, Math.PI, 0, false); ctx.stroke();
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(cx - 5.5, cy - 1); ctx.lineTo(cx - 5.5, cy + 5);
+        ctx.moveTo(cx + 5.5, cy - 1); ctx.lineTo(cx + 5.5, cy + 5);
+        ctx.stroke();
+        ctx.fillRect(cx - 7.5, cy + 3.2, 4, 2.4);
+        ctx.fillRect(cx + 3.5, cy + 3.2, 4, 2.4);
+        break;
+      }
+      case 'rocket': { // missile with fins + exhaust
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 8);
+        ctx.quadraticCurveTo(cx + 3.6, cy - 3, cx + 3, cy + 3);
+        ctx.lineTo(cx - 3, cy + 3);
+        ctx.quadraticCurveTo(cx - 3.6, cy - 3, cx, cy - 8);
+        ctx.closePath(); ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(cx - 3, cy + 1); ctx.lineTo(cx - 6, cy + 4);
+        ctx.moveTo(cx + 3, cy + 1); ctx.lineTo(cx + 6, cy + 4);
+        ctx.moveTo(cx - 1.8, cy + 4); ctx.lineTo(cx, cy + 8); ctx.lineTo(cx + 1.8, cy + 4);
+        ctx.stroke();
+        break;
+      }
+      case 'steer': { // circular arrow
+        const a0 = Math.PI * 0.45;
+        ctx.beginPath(); ctx.arc(cx + 1, cy + 1, 5.5, a0, a0 + Math.PI * 1.35); ctx.stroke();
+        const hx = cx + 1 + Math.cos(a0) * 5.5, hy = cy + 1 + Math.sin(a0) * 5.5;
+        ctx.beginPath();
+        ctx.moveTo(hx, hy);
+        ctx.lineTo(hx + 4.5, hy - 0.5);
+        ctx.lineTo(hx + 1, hy - 4.5);
+        ctx.closePath(); ctx.fill();
+        break;
+      }
+      case 'boom': { // filled blast star
+        ctx.beginPath();
+        for (let i = 0; i < 16; i++) {
+          const a = (i * Math.PI) / 8;
+          const r = i % 2 === 0 ? 8 : 3.4;
+          const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath(); ctx.fill();
+        break;
+      }
+      case 'slice': { // bar, cut by a slash
+        this.rr(cx - 8, cy - 3, 16, 6, 2);
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx - 5, cy + 8); ctx.lineTo(cx + 5, cy - 8);
+        ctx.stroke();
+        ctx.lineWidth = 2.4;
+        break;
+      }
+      case 'sword': { // blade + guard + pommel
+        ctx.lineWidth = 3.4;
+        ctx.beginPath();
+        ctx.moveTo(cx - 5, cy + 5); ctx.lineTo(cx + 5, cy - 5);
+        ctx.stroke();
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(cx - 3.5, cy - 0.5); ctx.lineTo(cx - 0.5, cy + 2.5);
+        ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx - 5, cy + 5, 1.8, 0, P2); ctx.fill();
+        break;
+      }
+      case 'mouth': { // fangs over a jaw line
+        ctx.beginPath();
+        for (let i = 0; i < 4; i++) {
+          const x0 = cx - 8 + i * 4.4;
+          ctx.moveTo(x0, cy - 4);
+          ctx.lineTo(x0 + 4.4, cy - 4);
+          ctx.lineTo(x0 + 2.2, cy);
+          ctx.closePath();
+        }
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx - 9, cy + 4.5); ctx.lineTo(cx + 9, cy + 4.5);
+        ctx.stroke();
+        ctx.lineWidth = 2.4;
+        break;
+      }
+      case 'dropper': { // down arrow onto a floor
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - 7); ctx.lineTo(cx, cy + 1);
+        ctx.moveTo(cx, cy + 1); ctx.lineTo(cx - 3.5, cy - 2.5);
+        ctx.moveTo(cx, cy + 1); ctx.lineTo(cx + 3.5, cy - 2.5);
+        ctx.stroke();
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cx - 7, cy + 5); ctx.lineTo(cx + 7, cy + 5);
+        ctx.stroke();
+        ctx.lineWidth = 2.4;
+        break;
+      }
+      case 'rain': { // cloud + three drops
+        ctx.beginPath();
+        ctx.arc(cx - 3.5, cy - 2.5, 3.4, 0, P2);
+        ctx.arc(cx + 0.5, cy - 4, 4.2, 0, P2);
+        ctx.arc(cx + 4, cy - 2, 3, 0, P2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(cx - 5, cy + 3.5); ctx.lineTo(cx - 5, cy + 6);
+        ctx.moveTo(cx, cy + 3.5); ctx.lineTo(cx, cy + 6);
+        ctx.moveTo(cx + 5, cy + 3.5); ctx.lineTo(cx + 5, cy + 6);
+        ctx.stroke();
+        break;
+      }
+      case 'dynamite': { // stick bundle + burning fuse
+        ctx.fillRect(cx - 6.5, cy - 4, 3.6, 9);
+        ctx.fillRect(cx - 1.8, cy - 4, 3.6, 9);
+        ctx.fillRect(cx + 2.9, cy - 4, 3.6, 9);
+        ctx.beginPath();
+        ctx.moveTo(cx + 1, cy - 4);
+        ctx.quadraticCurveTo(cx + 4, cy - 7, cx + 7, cy - 7);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(cx + 7, cy - 9.4); ctx.lineTo(cx + 7, cy - 4.6);
+        ctx.moveTo(cx + 4.6, cy - 7); ctx.lineTo(cx + 9.4, cy - 7);
+        ctx.stroke();
+        break;
+      }
+      case 'flame': { // filled fire tongue
+        ctx.beginPath();
+        ctx.moveTo(cx, cy + 7);
+        ctx.bezierCurveTo(cx - 7, cy + 3, cx - 5, cy - 2, cx - 2, cy - 4);
+        ctx.lineTo(cx - 0.5, cy - 8);
+        ctx.bezierCurveTo(cx + 1, cy - 5, cx + 6, cy - 3, cx + 5, cy + 2);
+        ctx.bezierCurveTo(cx + 4, cy + 6, cx - 3, cy + 7, cx, cy + 7);
+        ctx.fill();
+        break;
+      }
+      case 'end': { // checkered flag
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(cx - 6, cy - 7); ctx.lineTo(cx - 6, cy + 8);
+        ctx.stroke();
+        ctx.lineWidth = 2.4;
+        ctx.fillRect(cx - 6, cy - 7, 13, 7.5);
+        ctx.fillStyle = 'rgba(8,12,22,0.88)';
+        ctx.fillRect(cx - 6, cy - 7, 3.25, 3.75);
+        ctx.fillRect(cx + 0.5, cy - 3.25, 3.25, 3.75);
+        ctx.fillRect(cx + 3.75, cy - 7, 3.25, 3.75);
+        break;
+      }
+      default: {
+        ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, P2); ctx.fill();
+        break;
+      }
+    }
+  }
+
+  // Active timed effects: small capsules with a draining time bar.
+  drawFxHud(ctx, game) {
+    const WL = CONFIG.WALL;
+    let x = WL + 10;
+    const y = CONFIG.LOGICAL_H - 24;
+    for (const f of game.activeFx) {
+      const T = PICKUP_TYPES[f.id];
+      if (!T || !isFinite(f.until)) continue;
+      const w = 30, h = 14;
+      const left = Math.max(0, f.until - game.time);
+      const frac = T.duration > 0 ? Math.min(1, left / T.duration) : 1;
+      ctx.globalAlpha = 0.9;
+      ctx.fillStyle = 'rgba(0,0,0,0.55)';
+      this.rr(x, y, w, h, 6);
+      ctx.fill();
+      ctx.fillStyle = PICKUP_COLORS[T.polarity];
+      this.rr(x + 2, y + 2, (w - 4) * frac, h - 4, 4);
+      ctx.fill();
+      this.drawPickupIcon(ctx, T.icon, x + w / 2, y + h / 2 - 1, '#ffffff');
+      ctx.globalAlpha = 1;
+      x += w + 6;
+    }
+  }
+}
+
+// ===== src/main.js =====
+// Boot + main loop: rAF rendering, fixed-step simulation, PC-fullscreen
+// 16:9 canvas sizing (fills 1920x1080 natively, no stretching), HUD/overlay
+// sync, focus-loss auto-pause, hidden dev panel, and deterministic test hooks
+// (window.__blast) for verification.
+
+
+
+
+
+
+
+const $ = (id) => document.getElementById(id);
+const canvas = $('gameCanvas');
+const stageEl = $('stageEl');
+const scoreEl = $('scoreEl'), livesEl = $('livesEl'), boardEl = $('boardEl');
+const menuOverlay = $('menuOverlay'), pauseOverlay = $('pauseOverlay');
+const overOverlay = $('overOverlay'), winOverlay = $('winOverlay');
+const campaignOverlay = $('campaignOverlay'), optionsOverlay = $('optionsOverlay');
+const quitOverlay = $('quitOverlay');
+const campaignList = $('campaignList'), campaignProgress = $('campaignProgress');
+const winTitle = $('winTitle'), winSub = $('winSub'), winNextBtn = $('winNextBtn');
+const downloadStatus = $('downloadStatus');
+const controlsEl = $('controlsEl');
+const serveHint = $('serveHint');
+const finalScoreEl = $('finalScoreEl'), winScoreEl = $('winScoreEl');
+const muteBtn = $('muteBtn');
+const devPanel = $('devPanel'), devStats = $('devStats');
+
+function toLogical(clientX, clientY) {
+  const r = canvas.getBoundingClientRect();
+  return {
+    x: ((clientX - r.left) / Math.max(1, r.width)) * CONFIG.LOGICAL_W,
+    y: ((clientY - r.top) / Math.max(1, r.height)) * CONFIG.LOGICAL_H,
+  };
+}
+
+const input = new InputSys(canvas, toLogical);
+input.touchRelative = $('touchModeChk').checked;
+const game = new Game(input, audio);
+const renderer = new Renderer(canvas);
+
+function fitCanvas() {
+  // PC fullscreen: canvas fills the window at native 16:9. At 1920x1080 this
+  // is pixel-exact; on other windows it letterboxes minimally with square
+  // pixels preserved (never stretched).
+  const vw = window.innerWidth, vh = window.innerHeight;
+  let cssW = vw;
+  let cssH = Math.round(cssW * CONFIG.LOGICAL_H / CONFIG.LOGICAL_W);
+  if (cssH > vh) {
+    cssH = vh;
+    cssW = Math.round(cssH * CONFIG.LOGICAL_W / CONFIG.LOGICAL_H);
+  }
+  const wpx = cssW + 'px', hpx = cssH + 'px';
+  if (canvas.style.width !== wpx) canvas.style.width = wpx;
+  if (canvas.style.height !== hpx) canvas.style.height = hpx;
+  if (stageEl.style.width !== wpx) stageEl.style.width = wpx;
+  if (stageEl.style.height !== hpx) stageEl.style.height = hpx;
+  const r = canvas.getBoundingClientRect();
+  renderer.resize(Math.max(1, r.width), Math.max(1, r.height), window.devicePixelRatio || 1);
+}
+window.addEventListener('resize', fitCanvas);
+window.addEventListener('orientationchange', fitCanvas);
+
+// Campaign state (UI-level; Game stays mode-agnostic). Score carries across
+// campaign levels: campaignTotal is banked at each level start and restored
+// on retry so a death never wipes earlier levels' points.
+let campaignMode = false;
+let campaignPos = 0;
+let campaignTotal = 0;
+let campaignLevelStart = 0;
+
+function getProgress() {
+  try {
+    const raw = localStorage.getItem('blast-thru-campaign');
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : [];
+  } catch (err) { return []; }
+}
+function setCompleted(i) {
+  const p = getProgress();
+  p[i] = true;
+  try { localStorage.setItem('blast-thru-campaign', JSON.stringify(p.slice(0, CAMPAIGN_ORDER.length))); } catch (err) {}
+}
+function isUnlocked(i) {
+  if (i === 0) return true;
+  return !!getProgress()[i - 1];
+}
+function boardLabel(key) {
+  const L = LEVELS[key];
+  return (L && L.name) ? L.name : key;
+}
+
+function syncUI() {
+  const inMenuFlow = game.state === 'menu' && (uiScreen === 'menu' || uiScreen === 'campaign' || uiScreen === 'options' || uiScreen === 'quit');
+  menuOverlay.hidden = !(game.state === 'menu' && uiScreen === 'menu');
+  campaignOverlay.hidden = !(game.state === 'menu' && uiScreen === 'campaign');
+  optionsOverlay.hidden = !(game.state === 'menu' && uiScreen === 'options');
+  quitOverlay.hidden = !(game.state === 'menu' && uiScreen === 'quit');
+  void inMenuFlow;
+  pauseOverlay.hidden = game.state !== 'paused';
+  overOverlay.hidden = game.state !== 'gameover';
+  winOverlay.hidden = game.state !== 'win';
+  serveHint.hidden = game.state !== 'serving';
+  // Fullscreen immersion: the bottom control bar hides during active play.
+  controlsEl.hidden = game.state === 'playing';
+  stageEl.classList.toggle('paused', game.state === 'paused');
+  stageEl.classList.toggle('menu', game.state === 'menu');
+  if (scoreEl.textContent !== String(game.score)) scoreEl.textContent = game.score;
+  if (livesEl.textContent !== String(game.lives)) livesEl.textContent = game.lives;
+  const bl = boardLabel(game.boardKey);
+  if (boardEl.textContent !== bl) boardEl.textContent = bl;
+  if (game.state === 'gameover' && finalScoreEl.textContent !== String(game.score)) {
+    finalScoreEl.textContent = game.score;
+  }
+  if (game.state === 'win') {
+    if (winScoreEl.textContent !== String(game.score)) winScoreEl.textContent = game.score;
+    const hasNext = campaignMode && campaignPos < CAMPAIGN_ORDER.length - 1;
+    const isLast = campaignMode && campaignPos === CAMPAIGN_ORDER.length - 1;
+    winTitle.textContent = isLast ? 'CAMPAIGN COMPLETE' : 'BOARD CLEAR';
+    winNextBtn.hidden = !hasNext;
+    if (hasNext) winNextBtn.textContent = 'NEXT: ' + boardLabel(CAMPAIGN_ORDER[campaignPos + 1]).toUpperCase();
+    $('winAgainBtn').textContent = campaignMode ? 'REPLAY LEVEL' : 'PLAY AGAIN';
+  }
+}
+
+function startGame(boardKey) {
+  return startLevel(boardKey || 'easy', { campaign: false });
+}
+
+function startLevel(boardKey, opts) {
+  audio.ensure(); audio.click();
+  campaignMode = !!(opts && opts.campaign);
+  campaignPos = (opts && typeof opts.pos === 'number') ? opts.pos : CAMPAIGN_ORDER.indexOf(boardKey);
+  if (campaignMode && campaignPos < 0) campaignPos = 0;
+  if (campaignMode && !(opts && opts.keepScore)) {
+    // Fresh campaign entry (level select): bank carries only for next-level
+    // flow; a direct level pick starts from that level with the banked total
+    // only if it was earned in this session chain, else from zero.
+    campaignTotal = (opts && typeof opts.bank === 'number') ? opts.bank : 0;
+  }
+  if (!campaignMode) campaignTotal = 0;
+  campaignLevelStart = campaignMode ? campaignTotal : 0;
+  game.newGame(boardKey);
+  if (campaignMode) game.score = campaignLevelStart;
+  uiScreen = 'menu';
+  input.clearQueues();
+  syncUI();
+}
+
+function nextCampaignLevel() {
+  campaignTotal = game.score; // bank everything earned so far
+  const next = campaignPos + 1;
+  if (next >= CAMPAIGN_ORDER.length) return;
+  campaignPos = next;
+  campaignLevelStart = campaignTotal;
+  audio.ensure(); audio.click();
+  game.newGame(CAMPAIGN_ORDER[next]);
+  game.score = campaignLevelStart;
+  input.clearQueues();
+  syncUI();
+}
+
+function retryLevel() {
+  audio.ensure(); audio.click();
+  const key = game.boardKey;
+  game.newGame(key);
+  if (campaignMode) game.score = campaignLevelStart;
+  input.clearQueues();
+  syncUI();
+}
+
+let uiScreen = 'menu'; // menu | campaign | options | quit (while game.state === 'menu')
+function toMenu() {
+  audio.click();
+  campaignMode = false;
+  uiScreen = 'menu';
+  game.newGame('easy');
+  game.state = 'menu'; // show menu over the preloaded board
+  input.clearQueues();
+  syncUI();
+}
+function showScreen(name) {
+  audio.click();
+  uiScreen = name;
+  if (name === 'campaign') renderCampaignList();
+  if (name === 'options') syncOptionsUI();
+  syncUI();
+}
+
+function renderCampaignList() {
+  const done = getProgress();
+  const n = done.filter(Boolean).length;
+  campaignProgress.textContent = n >= CAMPAIGN_ORDER.length
+    ? 'All fortresses cleared — replay any level.'
+    : 'Cleared ' + n + ' of ' + CAMPAIGN_ORDER.length + ' — clear each fortress to unlock the next.';
+  campaignList.textContent = '';
+  CAMPAIGN_ORDER.forEach((key, i) => {
+    const L = LEVELS[key] || {};
+    const btn = document.createElement('button');
+    const unlocked = isUnlocked(i);
+    btn.type = 'button';
+    btn.className = 'ghost-btn lvl-btn' + (unlocked ? '' : ' locked');
+    btn.textContent = (i + 1) + '. ' + (L.name || key).toUpperCase() + (done[i] ? ' ✓' : unlocked ? '' : ' 🔒');
+    btn.disabled = !unlocked;
+    if (unlocked) {
+      btn.addEventListener('click', () => {
+        // Direct pick: continue from banked total only when continuing the
+        // chain, else fresh. Keep it simple: direct picks start at 0 unless
+        // they are the natural next level after banked progress.
+        const bank = (i === 0) ? 0 : campaignTotal;
+        startLevel(key, { campaign: true, pos: i, bank, keepScore: true });
+        campaignTotal = bank; campaignLevelStart = bank; game.score = bank;
+      });
+    }
+    campaignList.appendChild(btn);
+  });
+}
+
+function syncOptionsUI() {
+  $('optSoundBtn').textContent = audio.muted ? 'sound: off' : 'sound: on';
+  $('optTouchBtn').textContent = input.touchRelative ? 'touch offset: on' : 'touch offset: off';
+}
+
+async function downloadOffline() {
+  downloadStatus.textContent = 'preparing…';
+  try {
+    if (window.__BLAST_OFFLINE__) {
+      // Standalone copy (file:// or any static host): re-save this document,
+      // which is already fully self-contained.
+      const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type: 'text/html' });
+      triggerDownload(blob, 'blast-thru-offline.html');
+      downloadStatus.textContent = 'downloaded — open the file in any browser to play offline.';
+      return;
+    }
+    const url = new URL('src/blast-thru-offline.html', document.baseURI).toString();
+    const res = await fetch(url);
+    if (!res.ok) throw new Error('http ' + res.status);
+    const blob = await res.blob();
+    triggerDownload(blob, 'blast-thru-offline.html');
+    downloadStatus.textContent = 'downloaded — open the file in any browser to play offline.';
+  } catch (err) {
+    if (location.protocol === 'file:') {
+      // Standalone offline copy: re-save the current document (self-contained).
+      const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type: 'text/html' });
+      triggerDownload(blob, 'blast-thru-offline.html');
+      downloadStatus.textContent = 'downloaded — open the file in any browser to play offline.';
+    } else {
+      downloadStatus.textContent = 'could not fetch the offline file — save the generator first, then try again.';
+    }
+  }
+}
+function triggerDownload(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+}
+
+$('campaignBtn').addEventListener('click', () => showScreen('campaign'));
+$('quickBtn').addEventListener('click', () => startGame('easy'));
+$('optionsBtn').addEventListener('click', () => showScreen('options'));
+$('downloadBtn').addEventListener('click', downloadOffline);
+$('quitBtn').addEventListener('click', () => showScreen('quit'));
+$('campaignBackBtn').addEventListener('click', () => showScreen('menu'));
+$('optionsBackBtn').addEventListener('click', () => showScreen('menu'));
+$('quitBackBtn').addEventListener('click', () => showScreen('menu'));
+$('startBtn').addEventListener('click', () => startGame('easy'));
+$('restartBtn').addEventListener('click', retryLevel);
+$('pauseRestartBtn').addEventListener('click', retryLevel);
+$('pauseQuitBtn').addEventListener('click', toMenu);
+$('againBtn').addEventListener('click', retryLevel);
+$('winAgainBtn').addEventListener('click', retryLevel);
+$('winNextBtn').addEventListener('click', nextCampaignLevel);
+$('overMenuBtn').addEventListener('click', toMenu);
+$('winMenuBtn').addEventListener('click', toMenu);
+$('pauseBtn').addEventListener('click', () => { audio.click(); game.pause(); syncUI(); });
+$('hudPauseBtn').addEventListener('click', () => {
+  audio.ensure();
+  if (game.state === 'paused') { audio.click(); game.resume(); }
+  else { audio.click(); game.pause(); }
+  syncUI();
+});
+$('resumeBtn').addEventListener('click', () => { audio.ensure(); audio.click(); game.resume(); syncUI(); });
+
+function syncMuteBtn() {
+  muteBtn.textContent = audio.muted ? 'sound: off' : 'sound: on';
+  const o = $('optSoundBtn');
+  if (o) o.textContent = audio.muted ? 'sound: off' : 'sound: on';
+}
+muteBtn.addEventListener('click', () => { audio.ensure(); audio.setMuted(!audio.muted); syncMuteBtn(); });
+syncMuteBtn();
+$('optSoundBtn').addEventListener('click', () => { audio.ensure(); audio.setMuted(!audio.muted); syncMuteBtn(); audio.click(); });
+$('optTouchBtn').addEventListener('click', () => {
+  input.touchRelative = !input.touchRelative;
+  $('touchModeChk').checked = input.touchRelative;
+  try { localStorage.setItem('blast-thru-touchrel', input.touchRelative ? '1' : '0'); } catch (err) {}
+  syncOptionsUI(); audio.click();
+});
+$('optResetBtn').addEventListener('click', () => {
+  try { localStorage.removeItem('blast-thru-campaign'); } catch (err) {}
+  campaignTotal = 0;
+  audio.click(); renderCampaignList();
+});
+
+$('touchModeChk').addEventListener('change', (e) => {
+  input.touchRelative = e.target.checked;
+  try { localStorage.setItem('blast-thru-touchrel', input.touchRelative ? '1' : '0'); } catch (err) {}
+});
+try {
+  if (localStorage.getItem('blast-thru-touchrel') === '0') {
+    input.touchRelative = false;
+    $('touchModeChk').checked = false;
+  }
+} catch (err) {}
+
+// Unlock audio on first gesture.
+const unlock = () => audio.ensure();
+window.addEventListener('pointerdown', unlock, { once: true });
+window.addEventListener('keydown', unlock, { once: true });
+
+// Pause on focus loss; resume is always deliberate (button / P key).
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { game.pause(); syncUI(); }
+});
+window.addEventListener('blur', () => { game.pause(); syncUI(); });
+
+// Hidden dev panel: backquote key, ?dev=1, or the footer dev link.
+let devOpen = false;
+function setDev(open) {
+  devOpen = open;
+  devPanel.hidden = !open;
+}
+$('devToggleLink').addEventListener('click', () => setDev(!devOpen));
+window.addEventListener('keydown', (e) => {
+  if (e.key === '`' || e.key === '~') setDev(!devOpen);
+  if ((e.key === 'm' || e.key === 'M') && !e.repeat) { audio.setMuted(!audio.muted); syncMuteBtn(); }
+});
+try {
+  const q = new URLSearchParams(location.search);
+  if (q.get('dev') === '1') setDev(true);
+  const d = q.get('drop');
+  if (d && PICKUP_TYPES[d]) game.dropForced = d;
+  const sd = parseInt(q.get('seed'), 10);
+  if (!Number.isNaN(sd)) game.fixedSeed = sd;
+} catch (err) {}
+$('devBoards').addEventListener('click', (e) => {
+  const key = e.target && e.target.dataset && e.target.dataset.board;
+  if (!key || !LEVELS[key]) return;
+  audio.click();
+  game.newGame(key);
+  input.clearQueues();
+  syncUI();
+});
+$('devSpeedBtn').addEventListener('click', (e) => {
+  game.speedMul = game.speedMul === 1 ? 2 : 1;
+  e.target.textContent = game.speedMul === 1 ? 'speed x1' : 'speed x2';
+  for (const b of game.balls) {
+    b.speed = Math.min(b.speed, CONFIG.BALL_MAX_SPEED * game.speedMul);
+    b.cruise = Math.min(b.cruise || b.speed, CONFIG.BALL_MAX_SPEED * game.speedMul);
+  }
+});
+$('devNudgeBtn').addEventListener('click', () => {
+  // Deterministic 65-degree serve for corner-hit testing.
+  if (game.state !== 'serving') game.serve();
+  const b = game.balls[0];
+  if (!b) return;
+  b.stuck = false;
+  const sp = b.speed;
+  const a = 65 * Math.PI / 180;
+  b.vx = Math.sin(a) * sp; b.vy = -Math.cos(a) * sp;
+  b.cruise = sp;
+  game.state = 'playing';
+  audio.launch();
+  syncUI();
+});
+$('devGhostBtn').addEventListener('click', (e) => {
+  game.showGhosts = !game.showGhosts;
+  e.target.textContent = game.showGhosts ? 'ghosts: on' : 'ghosts: off';
+});
+// Deterministic debug forcing: spawn any pickup above the paddle.
+function wirePickupRow(id) {
+  $(id).addEventListener('click', (e) => {
+    const pid = e.target && e.target.dataset && e.target.dataset.pickup;
+    if (!pid || !PICKUP_TYPES[pid]) return;
+    audio.ensure(); audio.click();
+    if (game.state !== 'playing' && game.state !== 'serving') game.newGame(game.boardKey);
+    spawnPickup(game, pid, game.paddle.x + game.paddle.w / 2, 120);
+    syncUI();
+  });
+}
+wirePickupRow('devPickups');
+wirePickupRow('devPickups2');
+
+// Scenario shortcuts for Phase 4/5 verification (boards + effects + launch).
+async function scenario(name) {
+  const g = game;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  audio.ensure(); audio.click();
+  input.clearQueues();
+  if (name === 'magnet-multi') {
+    game.newGame('easy'); syncUI(); await wait(150);
+    if (g.state === 'serving') g.launch();
+    await wait(300);
+    applyPickup(g, 'multi'); applyPickup(g, 'magnet');
+  } else if (name === 'pierce') {
+    game.newGame('test_tunnel'); syncUI(); await wait(150);
+    if (g.state === 'serving') g.launch();
+    await wait(300); applyPickup(g, 'slice');
+  } else if (name === 'sword') {
+    game.newGame('easy'); syncUI(); await wait(150);
+    if (g.state === 'serving') g.launch();
+    await wait(300);
+    applyPickup(g, 'multi'); await wait(120); applyPickup(g, 'sword');
+  } else if (name === 'mouth') {
+    game.newGame('easy'); syncUI(); await wait(150);
+    if (g.state === 'serving') g.launch();
+    await wait(300); applyPickup(g, 'mouth');
+  } else if (name === 'dropper') {
+    game.newGame('easy'); syncUI(); await wait(150);
+    if (g.state === 'serving') g.launch();
+    await wait(300); applyPickup(g, 'dropper');
+  } else if (name === 'rain') {
+    game.newGame('easy'); syncUI(); await wait(150);
+    if (g.state === 'serving') g.launch();
+    await wait(300); applyPickup(g, 'rain');
+  } else if (name === 'dynamite') {
+    game.newGame('test_fire'); syncUI(); await wait(150);
+    applyPickup(g, 'dynamite');
+  } else if (name === 'exploder') {
+    game.newGame('easy'); syncUI(); await wait(150);
+    applyPickup(g, 'exploder');
+  } else if (name === 'end-last') {
+    game.newGame('test_rally'); syncUI(); await wait(150);
+    applyPickup(g, 'end');
+  } else if (name === 'end-early') {
+    game.newGame('easy'); syncUI(); await wait(150);
+    applyPickup(g, 'end');
+  }
+  syncUI();
+}
+$('devScen').addEventListener('click', (e) => {
+  const s = e.target && e.target.dataset && e.target.dataset.scen;
+  if (!s) return;
+  scenario(s);
+});
+$('devSeedBtn').addEventListener('click', (e) => {
+  game.fixedSeed = null;
+  game.newGame(game.boardKey);
+  e.target.textContent = 'seed:' + game.seed.toString(36);
+  syncUI();
+});
+
+// Reference / help screen (H key or pickups button). Pauses while open.
+const helpOverlay = $('helpOverlay');
+(function buildHelp() {
+  const list = $('helpList');
+  list.textContent = '';
+  for (const id of Object.keys(PICKUP_TYPES)) {
+    const T = PICKUP_TYPES[id];
+    const row = document.createElement('div');
+    row.className = 'prow';
+    const dot = document.createElement('span');
+    dot.className = 'dot';
+    dot.style.background = T.polarity === 'good' ? '#2e9bff' : '#ff3b30';
+    const text = document.createElement('span');
+    text.textContent = T.label + ' — ' + T.desc;
+    const dur = document.createElement('span');
+    dur.className = 'dur';
+    dur.textContent = T.duration > 0 ? T.duration + 's' : 'instant';
+    row.appendChild(dot); row.appendChild(text); row.appendChild(dur);
+    list.appendChild(row);
+  }
+})();
+let helpPaused = false;
+function openHelp() {
+  if (!helpOverlay.hidden) return;
+  audio.ensure();
+  if (game.state === 'playing' || game.state === 'serving') {
+    game.pause(); helpPaused = true;
+  }
+  helpOverlay.hidden = false;
+}
+function closeHelp() {
+  if (helpOverlay.hidden) return;
+  helpOverlay.hidden = true;
+  input.clearQueues();
+  audio.click();
+  if (helpPaused) { helpPaused = false; game.resume(); }
+  syncUI();
+}
+$('helpBtn').addEventListener('click', openHelp);
+$('closeHelpBtn').addEventListener('click', closeHelp);
+window.addEventListener('keydown', (e) => {
+  if ((e.key === 'h' || e.key === 'H') && !e.repeat) {
+    if (helpOverlay.hidden) openHelp(); else closeHelp();
+  }
+});
+
+// Main loop: fixed-step sim + per-frame render + throttled HUD/dev sync.
+let last = performance.now();
+let acc = 0;
+let fpsEma = 60;
+let prevGameState = 'menu';
+let devTick = 0;
+let lastViewport = '';
+setInterval(() => {
+  // Covers resizes that don't fire events (editor scaling, rotation quirks).
+  const key = window.innerWidth + 'x' + window.innerHeight;
+  if (key !== lastViewport) { lastViewport = key; fitCanvas(); }
+}, 500);
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  let dt = (now - last) / 1000;
+  last = now;
+  if (dt > 0.25) dt = 0.25;
+  if (dt > 0) fpsEma += (1 / dt - fpsEma) * 0.05;
+
+  // Route queued input deliberately per state (ignored while help is open).
+  if ($('helpOverlay') && !$('helpOverlay').hidden) {
+    input.clearQueues();
+  } else {
+    if (input.consumePause()) {
+      if (game.state === 'paused') { audio.click(); game.resume(); }
+      else game.pause();
+    }
+    if (input.consumeLaunch()) {
+      if (game.state === 'serving') game.launch();
+      // Magnet-held balls release on tap/click/Space; never consumes a serve.
+      else if (game.state === 'playing' && game.hasHeld()) { audio.launch(); game.releaseHeld(); }
+      else if (game.state === 'gameover') {
+        retryLevel();
+      } else if (game.state === 'win') {
+        if (campaignMode && campaignPos < CAMPAIGN_ORDER.length - 1) nextCampaignLevel();
+        else retryLevel();
+      }
+      // menu: buttons only (no accidental Space-start); paused: ignored on
+      // purpose (resume is deliberate via button / P).
+    }
+  }
+
+  const simStart = performance.now();
+  const active = game.state === 'playing' || game.state === 'serving';
+  if (active) {
+    acc += Math.min(dt, CONFIG.MAX_ACCUM);
+    let n = 0;
+    while (acc >= CONFIG.STEP && n < 24) {
+      game.update(CONFIG.STEP);
+      acc -= CONFIG.STEP;
+      n++;
+      if (game.state !== 'playing' && game.state !== 'serving') { acc = 0; break; }
+    }
+  } else {
+    acc = 0;
+    if (game.state === 'menu' || game.state === 'gameover' || game.state === 'win') {
+      game.updateParticles(dt); // ambient particles behind overlays
+    }
+  }
+  game.stats.updateMs += (performance.now() - simStart - game.stats.updateMs) * 0.1;
+
+  // Bank campaign progress exactly once per win entry.
+  if (game.state === 'win' && prevGameState !== 'win') {
+    if (campaignMode) { setCompleted(campaignPos); campaignTotal = game.score; }
+  }
+  prevGameState = game.state;
+
+  renderer.draw(game, now);
+  syncUI();
+
+  devTick++;
+  if (devOpen && devTick % 15 === 0) {
+    devStats.textContent =
+      'fps ' + Math.round(fpsEma) +
+      ' · upd ' + game.stats.updateMs.toFixed(2) + 'ms' +
+      ' · balls ' + game.stats.balls +
+      ' · coll ' + game.stats.collisions +
+      ' · req ' + game.requiredAlive() +
+      ' · seed ' + game.seed.toString(36);
+  }
+}
+
+// Deterministic hooks for verification (hidden panel + automated checks).
+window.__blast = {
+  version: 'phase5',
+  game, input, audio, renderer, CONFIG, LEVELS, CAMPAIGN_ORDER,
+  start: startGame,
+  load: (key) => { game.newGame(key); syncUI(); },
+  setDev,
+  startLevel, retryLevel, nextCampaignLevel, toMenu, showScreen,
+  renderCampaignList, downloadOffline,
+  campaign: () => ({ mode: campaignMode, pos: campaignPos, total: campaignTotal, progress: getProgress() }),
+};
+
+game.newGame('easy');
+game.state = 'menu'; // show menu first; board preloaded behind it
+fitCanvas();
+syncUI();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
