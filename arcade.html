@@ -2551,213 +2551,125 @@ const GAMES = [
     "cover": "assets/covers/terra-ascendant.webp",
     "ideas": [
       {
-        "id": "main-expansion",
-        "title": "Main Expansion Plan",
-        "description": "Pre-interstellar refinement: side operations, cross-system integration, interactive management, balance and Meridian Ark readiness. Complete the separate Bug Fixes & Technical Reliability path first or alongside these phases; the final 8.24 release gate requires both paths. No interstellar departure. Phases 8.19–8.21 are retired based on the v23 source.",
+        "id": "prestellar-visual-refinement-01",
+        "title": "Pre-Interstellar — Living Solar System & Visual Refinement",
+        "description": "Recommended next: make the existing civilization visible and interactive, without expanding its economy or leaving the Solar System. Reuse the Earth fullscreen globe/flat-map pattern, existing canvases, shipSVG, megaproject and technology data. Eight focused passes; no new currencies or duplicate simulation.",
         "phases": [
           {
-            "title": "Phase 8.22 — Local side operations & living regional events",
+            "id": "visual-01",
+            "title": "VIS-01 — Shared visual foundations & mission-control polish",
             "items": [
-              "Complete the missing shared optional side-operation layer using existing mission, expedition, daily operation, corporate contract and Overwatch systems. The current incident and faction catalogues already cover heists, piracy, sabotage and political unrest; do not recreate those systems.",
-              "Surface opportunities from actual world conditions (low colony supplies, interrupted freight, infrastructure wear, faction activity, scientific discoveries and stranded ships). Use a compact reusable catalogue with prerequisites, available assets, resource costs, time, risks and rewards.",
-              "Add a small initial set of meaningful operations: Silent Freighter, Emergency Oxygen, Titan Rescue, Broken Supply Line, Solar Storm Assistance, Abandoned Observatory and Lost Prototype. Include engineering, relief, commercial, salvage and scientific options; use existing destinations, hulls, materials and discoveries.",
-              "Where appropriate offer multi-stage stories and partial success; outcomes must affect real stockpiles, condition, local morale, reputation, intelligence, research or fleet experience. Avoid excessive random penalties and new currencies.",
-              "Use exclusive asset assignments and one-time resource reservations and rewards. Seal outcomes on launch or another documented deterministic boundary, persist progress and respect existing offline caps. Integrate cards into existing Ops, colony, logistics or Overwatch subtabs and briefing; avoid new rail buttons.",
-              "Test unavailable ships, insufficient cargo, repeated clicks, canceled operations, recovery after shortages, save/reload and offline completion. Keep side operations optional and make future entries easy to author through data."
-            ],
-            "id": "phase-8-22"
-          },
-          {
-            "title": "Phase 8.23 — Finish cross-system reliability & automation",
-            "items": [
-              "Audit the implemented separatist, installation-security, maintenance and interdependency systems rather than rebuilding them. Confirm real effects reach the shared simulation, ledger, colony state and relevant UI, not just descriptions or flavor text.",
-              "Verify assigned patrols/escorts cannot simultaneously supply full global or local protection; damaged, grounded or unsupplied hulls must contribute appropriately reduced readiness. Ensure security reduces attack probability and mitigates loss separately, with visible risk periods and bounded recovery.",
-              "Review existing grievance, autonomy, relief and festival effects and their links to actual shortages, happiness, trade and local security. Peaceful separatists must not automatically behave like criminal factions. Ensure player actions have understandable and persistent effects.",
-              "Audit five maintenance groups and ship condition: real material and credit costs, service priorities, actual efficiency impact, graceful degradation, emergency repairs and recovery when parts are scarce. Avoid circular failure loops and ensure paused facilities or disconnected infrastructure do not incur inappropriate upkeep.",
-              "Review local industry, exports, imports, market demand, project reserves and automation under shortages. Preserve local versus Earth inventory boundaries; ensure cargo and project contributions are deducted once. Explain operational status, bottlenecks and recovery suggestions through existing advisor and briefing.",
-              "Audit silent catch blocks in core subsystem ticks and save migration: report meaningful diagnostic errors without spamming the player or crashing unrelated systems. Add a lightweight developer-only invariant check for finite/nonnegative stocks, unique assignments, valid pending outcomes, catalog references and actual ledger reconciliation.",
-              "Test representative mid-game and mature colony/network scenarios, including all supplies exhausted, full storage, conflicting assignments, recovery after a shortage and reload during a pending operation. Retain existing bounded modifiers and no new large systems."
-            ],
-            "id": "phase-8-23"
-          },
-          {
-            "id": "phase-8-23-1",
-            "title": "Phase 8.23.1 — UI responsiveness, navigation & compact management",
-            "items": [
-              "Treat this as a UI quality pass on the December 7 v23 export, not a new visual identity. Keep the dark mission-control aesthetic, existing 16 rail destinations, Main Menu, Earth visualization, responsive layout and all established gameplay. Do not add another permanent rail tab.",
-              "Preserve input focus, text selection, slider drag, scroll position, open accordions, selected colony/ship and in-progress route forms during live updates. Prefer keyed/targeted updates for live numbers; rebuild structural sections only when necessary. Verify event delegation and avoid accumulating handlers.",
-              "Add compact/list versus detailed card views, collapsible category groups with counts, search and contextual filters for Build, Factory, Tech and the largest catalogues. Remember user UI preferences as optional save fields; keep locked/owned/affordable views and accessible touch targets. On mobile reduce long repeated headings and horizontal scrolling rather than shrinking fonts excessively.",
-              "Build on the corrected navigation from Bug Fixes & Technical Reliability (BUG-02). Add deep links from advisor, missing inputs and codex that open and highlight the actual item, retain Back navigation and preserve filters; do not repeat the stale-route repair.",
-              "Profile representative early and mature saves; record panel refresh counts and UI render time with a developer toggle. Test at 0×/1×/4×, while editing route cargo, scrolling tables, changing policies and switching tabs; check desktop and narrow phone layouts, keyboard navigation and modal focus."
+              "Inspect createEarth, the fullscreen Earth globe/flat-map overlays, createWorlds, createSystemMap, createLogisticsMap, existing SVG helpers and renderAll before editing. Keep the current mission-control theme and text/list management as the default or an easily accessible alternative. Add shared selectable visual views, zoom/pan/reset, touch-friendly hit testing, tooltips and inspector drawers with real data-goto-item navigation.",
+              "Establish a lightweight reusable SVG/Canvas2D visual asset registry: industrial buildings, modules, spacecraft parts, habitats, docks, infrastructure, icon badges and procedural surface backgrounds. Use stable IDs, deterministic variants and distinct silhouettes; no remote assets or mandatory 3D engine. Build reusable render layers and legend/status conventions (operating, starved, paused, damaged, locked, complete).",
+              "Render actual state through read-only projections, with stable selection and camera state. Keep UI animation separate from simulation, never consume resources or roll outcomes in a renderer. Cache static art, cap DPR and marker counts, pause hidden views and dispose of observers/RAF handlers on navigation or hot reload. Account for renderAll's periodic structural rebuild; do not destroy an active visual view on every refresh.",
+              "Improve hierarchy and readability: compact KPI strips, clear status chips, meaningful negative/positive colors plus labels, collapsible detailed text, consistent empty states, focused next-action controls. Preserve existing cards, search, preferences, saves and keyboard/touch controls. Test low-end/mobile layout, pause, 4×, tab switches and offline startup."
             ]
           },
           {
-            "id": "phase-8-23-2",
-            "title": "Phase 8.23.2 — Interactive resource inspector & factory planner",
+            "id": "visual-02",
+            "title": "VIS-02 — Factory network & living industrial complexes",
             "items": [
-              "Use the current RESOURCES/BUILDINGS/PRODUCERS, CHAINS, accounting and colony catalogues. The Factory already exposes gross/used/transport/sold/waste/net and static chain chips; turn them into a usable resource investigation workflow rather than replacing the ledger.",
-              "Make resource names and chips open one shared inspector showing actual stock/effective cap, net flow, production and consumption by source, imports/exports, sale income, waste, protected reserve components and earliest estimated depletion/full-storage time. Distinguish stock at Earth, station, colony and in transit; never present a rate estimate as guaranteed.",
-              "Use the authoritative effective capacity and stock display helpers established by BUG-03; keep the inspector consistent with the corrected Factory stockpile, resource table and actual inventory.",
-              "Add clickable producer/consumer links and a compact expandable dependency tree rooted at the selected resource; highlight shortages, locked technologies and existing idle plants. Detect cycles in recycling and alternative production paths; use bounded depth and no per-tick graph rebuild.",
-              "Add a read-only production planner: choose a target resource and desired additional output, select existing unlocked recipes, calculate indicative building counts, ingredient demand, electricity, jobs, construction costs and current surplus/deficit. Show assumptions and rounding; optional build buttons use the existing purchase checks and never auto-spend on preview.",
-              "Add a small bounded rolling history (e.g. 60 samples with adaptive sampling, only for pinned resources plus key vitals) and optional trend chart; do not store unbounded per-tick history or fabricate offline samples. Test steel, electronics, fuel, fusion parts, recycling loops, full stores, paused plants and local industry against actual accounting."
+              "Add a visual/list toggle within Factory and reuse the resource inspector, planner, BUILDINGS, RESOURCE_MAP, actual operating rates and accounting. Create an interactive production-network view with extraction → beneficiation → smelting/refining → components → finished goods; allow selecting a resource or product to isolate its actual upstream/downstream dependencies.",
+              "Render each building family as a recognizable modular illustrated facility (mine head, refinery tanks, smelter, assembly hall, power station, warehouse). Show owned counts, working throughput, utilization, power, stock and shortage states. Use sparse animated links or material packets only for real nonzero flows; explain shared resources and aggregate alternative recipes without inventing direct physical transfers.",
+              "Click any facility/resource to inspect, build, upgrade, pause, change priority or jump to the existing planner via existing validated actions. Provide filter by sector, search, zoom-to-bottleneck and summary of most constrained inputs. Optional overview schematic, not a new physical placement/conveyor simulation.",
+              "Use stable graph layout, collapse huge branches and cap visible nodes/animation. Verify mixed recipes, zero production, protected reserves, power starvation, maintenance and existing saves; all numbers must agree with accounting."
             ]
           },
           {
-            "id": "phase-8-23-3",
-            "title": "Phase 8.23.3 — Research pathways & project planning",
+            "id": "visual-03",
+            "title": "VIS-03 — Orbital station, launch complex & mission trajectories",
             "items": [
-              "Build on the unique primary research categories corrected by BUG-04. Extend the existing 97-tech Research tab with cross-tags, compact filters and useful dependency navigation; retain technology IDs, costs, effects and researched progress.",
-              "Add expandable dependency paths derived directly from req: available, affordable, missing prerequisites, RP shortfall, research-cap shortfall and completed. Clicking a locked technology should show its actual prerequisites and relevant research-capacity buildings; never bypass tech gates.",
-              "Provide a compact goal tracker for selected existing milestones (orbital station, Moon/Mars city, fusion propulsion, chosen megastructure or Ark stage). List missing research, resource quantities, infrastructure, readiness and current estimated blockers using shared requirement checks, not copied formulas.",
-              "Extend the existing advance scheduler with optional queued research prerequisites and project/material target suggestions; keep queue limits, explicitly show waiting reasons and require confirmation before scheduling any purchase. Do not automatically reserve an entire distant tech tree or consume resources outside existing action APIs.",
-              "Add a clear distinction between one-time full-cost purchases and staged funding, plus a reserve/cost preview for projects. Let users cancel or reprioritize goals without losing existing construction contributions. Test inaccessible prerequisites, cycles, already-completed technology, unavailable capacity and reload."
+              "Extend stationHtml and existing Mission Control with an optional orbital construction scene. Use actual STATION_MODULES counts for habitation, labs, solar, docks, storage and manufacturing. Build a deterministic modular station layout with spine, docking nodes, radiators, panels, construction outlines and clickable modules; show incomplete/locked additions distinctly.",
+              "Visualize genuine active mission countdowns and travel phases with a launch pad and Earth/orbit trajectory schematic. Use existing mission IDs, costs, timers, launch slots and completion state; do not simulate orbital physics or add automatic rewards. Distinguish schematic animation from exact positions and never depict a mission that has not launched.",
+              "Click station modules to inspect their existing effects, caps, assembly requirements and maintenance; open real Assemble and mission actions. Display logistics arrivals and station inventory only when supported by actual state. Include a compact mission timeline and completed mission highlights.",
+              "Test no modules, capped modules, many active missions, completed/offline flights, failed missions, pause and save/reload. Keep one reusable renderer, static fallback and existing cards."
             ]
           },
           {
-            "id": "phase-8-23-4",
-            "title": "Phase 8.23.4 — Solar System traffic control & intelligent logistics",
+            "id": "visual-04",
+            "title": "VIS-04 — Planetary surface maps, colonies & metropolitan skylines",
             "items": [
-              "Keep the existing route engine, five freighter classes, autoAssist/autoBalance, exclusive escorts and current system map. Add a compact traffic-control view inside Routes: searchable/filterable route list, active flights, assigned/idle capacity, origin/destination, manifests, next departure/arrival, fuel and current bottleneck.",
-              "Build the manifest workflow on the complete valid cargo picker from BUG-05. Add essential/bulk presets, payload capacity and reserve previews, and preserve existing route data and validation.",
-              "Add a colony supply overview with local stocks, essential consumption, incoming shipments, expected coverage and destination demand. Show the difference between a real shortage, goods en route, source reserve restrictions, missing capacity and fuel. Estimates must account for speed/calendar and be clearly labelled.",
-              "Let players optionally set per-colony desired coverage (food, water, oxygen, life support and fuel) and route priorities using the existing auto-fill and dispatch logic. Add hysteresis/cooldowns, protect shared reserves, and never spend more than available or duplicate auto/manual orders. Preview suggested routes and cargo before confirming.",
-              "Make the existing Solar System map interactive for management: selecting a world highlights its inbound/outbound routes and opens the relevant world/route detail. Keep orbital and frontier systems distinct; use existing paths, zoom and canvas rather than a new navigation engine.",
-              "Test oversubscribed freighters, two competing colonies, cargo lost to piracy, full depots, route deletion with in-flight cargo, escort release, save/reload and offline dispatch. Compare conservation across Earth + destination + transit and ensure fuel is charged once."
+              "Build on createWorlds, the Solar System map and the Earth globe/flat-map UI. Add an optional fullscreen planet inspector with globe, schematic surface map and local infrastructure layers for existing destinations; reuse body visual data for terrain colors, atmospheric haze, ice, craters and gas-giant/cloud or belt-appropriate views.",
+              "Show a deterministic colony scene evolving through the existing eight stages: survey markers, robotic lander, cargo pad, crewed outpost, habitat cluster, industrial settlement and city skyline as actual progression permits. Map existing township/district counts, colonial industries, environmental projects, security sites and depots onto aggregate visual markers; never invent individual settlements or exact coordinates where the simulation has none. Label schematic sites explicitly.",
+              "Click markers to show local supply, condition, population, construction, industry and real actions through existing colony, metro, environment and logistics views. Provide toggles for infrastructure, resources, habitable zones, threats and trade; include a useful compact list and unambiguous legends.",
+              "Add body-specific reusable visual kits for airless rocks, Mars-like worlds, ice moons, gas giants/orbital facilities and small bodies. No terrain simulation, new colonization mechanics or altered production. Test all body types, uncolonized worlds, stage changes, offline updates and mobile performance."
             ]
           },
           {
-            "id": "phase-8-23-5",
-            "title": "Phase 8.23.5 — Living corporations, trade negotiation & market balance",
+            "id": "visual-05",
+            "title": "VIS-05 — Shipyard blueprints, fleet hangar & outfitting",
             "items": [
-              "Extend the existing 12 CORPS, commodity prices, monthly supply deals, daily/weekly contracts and reputation rather than creating a stock exchange or currency. Build on the full buyer/deal selection from BUG-06: give each firm an expandable profile with active deals, investment, reputation, operating sectors and relevant colony/security interests.",
-              "Add a compact contract negotiation preview with available quantities, estimated margin based on existing input costs/market prices, delivery deadline or cadence, reserve impact and competing commitments. Let the player choose among a bounded set of volume/duration offers; keep normal deals and cancel terms explicit.",
-              "Add a few optional corporate project opportunities drawn from actual conditions (e.g. Helios minehead supply, Meridian relief convoy, Lineae survey sponsorship, Aphrodite habitat expansion). Use the existing contract/side-operations foundation from 8.22, existing resources and real destinations; avoid duplicate boards or infinite repeatable windfalls.",
-              "Make reputation and supply reliability matter modestly to offers and sponsorship, with transparent caps, no permanent punitive spiral, and diversified opportunities for small producers. Avoid conflating separatist factions with corporate firms; use existing grievance/security effects where relevant.",
-              "Audit actual price versus recipe input value, direct-income buildings, trade income, investment dividends, tax rates, contracts and recycling. Show gross revenue versus actual costs and net treasury flow; verify time-unit conversions (per second versus game-year), no buy/sell/craft loops and no double-counting in Market summary.",
-              "Test early cash-poor and mature industrial saves, market glut, contract shortfall, protected Ark materials, investments and reload/offline settlement. Keep markets optional and make ordinary industrial development viable without constant negotiation."
+              "Upgrade existing silhouette/shipSVG and Shipyard parts planner, Fleet programme, Roster, Outfitting and Hangar collection; do not replace their underlying catalogues. Create richer modular SVG spacecraft art with recognizable class shapes, generation-specific engines, cargo pods, weapon mounts, sensors, radiators and hull details. Namespace SVG gradient/clip IDs per instance to avoid cross-card collisions.",
+              "Add an inspectable blueprint with component regions linked to directBOM/fullRawBOM, quota, actual missing materials and producer links. Distinguish schematic parts required for construction from fitted modules on an active hull; only show equipped modules as equipped. Where assembly progress is not tracked per hull, use existing component coverage rather than inventing a construction timer.",
+              "Provide fleet hangar visual cards with actual class, service condition, assignments, readiness, experience, fitted modules and service history. Click module slots to invoke existing fitting controls; show condition overlays and grounded/in-service states without inventing component-specific damage. Make fleet assignment and repair links easy to find.",
+              "Keep art data-driven and reusable for future interstellar hulls. Test multiple identical ships, prototype restrictions, assigned/retired hulls, fitting, mobile list fallback and save/reload."
             ]
           },
           {
-            "id": "phase-8-23-6",
-            "title": "Phase 8.23.6 — Living Earth, colony governors & civic decisions",
+            "id": "visual-06",
+            "title": "VIS-06 — Research constellation & civilization timeline",
             "items": [
-              "Extend the existing City regional view, seven Earth regions, metro districts, government levels, environment policies and separatist grievances. Do not introduce individually simulated citizens, separate planet maps or more currencies.",
-              "Create an expandable regional/colony status card with food/water/life support coverage, jobs, housing, education, health, environment, happiness, government, security and largest real bottleneck. Clicking a region or world opens the relevant existing management controls.",
-              "Add optional bounded civic investment programs with 2–3 meaningful choices (public services, industrial development, sustainability, emergency aid) using existing resources, development grants and policy modifiers. Display cost, duration, affected stats and tradeoffs; avoid stacking unlimited permanent buffs.",
-              "Offer modest colony governor priorities (self-sufficiency, research, industrial output, welfare or defense) that adjust existing automation/priority weights and local spending limits, not a second production system. Default remains the current behavior and player can override or disable each policy.",
-              "Add occasional choice-based regional stories generated from actual state: drought relief, transport disruption, civic protest, housing pressure or scientific breakthrough. Reuse event/side-operation systems, respect peaceful separatists, provide non-punitive alternatives and persist decisions once.",
-              "Balance civic recovery, essential shortages and morale so expansion creates opportunities without forced daily micromanagement. Verify all seven regions, orbital settlements and airless worlds, no Earth pollution leakage to colonies, policy cost accounting and offline behavior."
+              "Extend techChain, techPathHtml, TECHS, TECH_GROUPS, scheduler and goal tracker into a genuine zoomable prerequisite graph. Group nodes by branches/era, share cross-branch prerequisites, show researched/available/short-RP/cap-blocked/locked states, and highlight a selected goal's dependency path.",
+              "Selecting a node reveals its cost, effects, prerequisites, real unlocks and existing research/queue/track actions. Add search, fit-to-branch, filters and a compact list alternative. Avoid duplicate technologies, misleading inferred prerequisites or automatic research not explicitly requested.",
+              "Add a civilization timeline in the existing briefing or system area showing actual achieved milestones and current era, including early launches, colonies, megastructures and Ark readiness. Use existing achievement/history data; if adding timestamp capture, migrate safely and label unknown historic dates rather than fabricating them.",
+              "Cache graph positions and render only relevant nodes at low zoom. Test cyclic/missing requirement guards, research cap, saved goals, paused UI and touch controls."
             ]
           },
           {
-            "id": "phase-8-23-7",
-            "title": "Phase 8.23.7 — Fleet command, service history & meaningful assignments",
+            "id": "visual-07",
+            "title": "VIS-07 — Tactical Overwatch, separatist activity & traffic overlays",
             "items": [
-              "Build on the existing 32 hulls, 11 classes, outfitting, expeditions, logistics, Overwatch postings and v23 safe retirement. Do not add another ship registry or duplicate security/salvage mechanics.",
-              "Add a fleet roster with search, filters by class/generation/condition/assignment, named ships, status, operating costs and next return or service need. Provide a unified assignment drawer showing exactly where each hull is used and why it may be unavailable; navigate to the existing relevant action.",
-              "Add optional named task-group presets and assignment suggestions for survey, salvage, relief, transport or patrol. A preset is a selection aid, not a duplicate asset; validate exclusive assignments using authoritative checks before launch. If a freighter class has separate capacity from named hulls, display that distinction honestly rather than silently merging models.",
-              "Expand the existing service records/medals and heritage hangar into a compact ship career page with missions, discoveries, cargo contribution, service and retirement recovery. Keep prototypes and history intact, avoid retroactive invented statistics, and bound new history storage.",
-              "Add maintenance planning previews for damaged or heavily used ships: parts, cost, condition gain, expected downtime and affected assignments. Reuse existing repair/overhaul functions; let players plan without automatically dismantling or recalling ships.",
-              "Test simultaneous expedition/security/escort requests, grounded or fuel-starved ships, retirement confirmation, fitted-module recovery, full storage, unique prototypes and reload. Verify no duplicate assignments, credits or recovery and retain existing active operations."
+              "Extend existing system/traffic maps with an optional Overwatch tactical view, using real ZONES, active threats, zoneDefense, surveillanceCoverage, installation sites and exclusive patrol/escort assignments. Show defense coverage by zone, threat countdowns, investigation status and current assignments with clear legends; no fictitious exact enemy locations or combat outcomes.",
+              "Click a zone/contact/site to inspect threat kind, actual risk window, defense and mitigation, assigned hulls, readiness and available existing response actions. Show separatist political grievances separately from hostile incidents and clearly distinguish civilian traffic from threat markers.",
+              "Add selectable overlays for logistics, installations, patrols, threats and local security. Reuse existing actual route progress and counts, avoid creating duplicate route simulators or giving assigned ships additional coverage. Display missing/stale data honestly; provide reduced-motion and compact list fallback.",
+              "Test zero coverage, overlapping zones, active investigations, offline-resolved incidents, stationed escorts, grounded ships and simultaneous traffic. Keep maps readable with clustering and no new combat mechanics."
             ]
           },
           {
-            "id": "phase-8-23-8",
-            "title": "Phase 8.23.8 — Balance laboratory & progression telemetry",
+            "id": "visual-08",
+            "title": "VIS-08 — Megastructure assembly, Meridian Ark showcase & final visual QA",
             "items": [
-              "Add a developer-only diagnostic panel or test harness using cloned/disposable states, never the player's active save. Reuse real engine tick, accounting, mission and action functions; no production cheats or hidden resource injections in normal gameplay.",
-              "Provide documented early Earth, orbital, Moon/Mars, mature outer-system and pre-Ark test scenarios; measure time-to-key milestone, research storage and generation, essential coverage, resource bottlenecks, net treasury, utilization and maintenance costs at 1× and accelerated simulation. Separate game-time from wall time.",
-              "Audit growth and cost curves (including construction ×1.6, upgrades, civic demand, research costs, freight and assembly) with real calculated throughput. Look for unreachable caps, circular technology/recipe dependencies, too-fast snowballing, permanent deficit traps and late-game resources with no meaningful sink. Rebalance only proven problems, preserve existing saves and document before/after.",
-              "Add deterministic invariant checks for finite/nonnegative resources, conservation including transit and waste, exclusive assets, unique rewards, valid catalog references and migration round trips. Record meaningful subsystem failures instead of swallowing every error; avoid notification spam.",
-              "Test a clean offline file opened with networking disabled, repeated export, saved-game export/import, pause, 16h offline cap, actual online/offline equivalent ticks, pending work and failed storage writes. Record pass/fail cases and remaining issues for the final 8.24 readiness gate."
+              "Replace generic megaSVG progress-ring art with distinct staged schematic scenes for existing megaproject definitions: mass driver, orbital shipyard, elevator, habitats and other actual catalogue entries. Keep the existing progress display, costs, capacity, readiness gates and bonus formulas. Use completed stage IDs for visible physical sections and distinguish current partial progress.",
+              "Create a larger interactive Meridian Ark construction showcase within Frontier using VESSEL's actual six stages (keel, spine, habitat ring, torch core, sail array, ark systems). Show construction scaffolds, completed components, pending material/crew/grid requirements and six readiness tracks; click sections to inspect real requirements and contribute using existing controls. The Ark remains in-system even when READY.",
+              "Add restrained milestone presentation for genuine first-time completion (optional animation/audio, skip/reduced motion, no repeated celebration on reload). Use existing logs/history or one-time presentation flags, never double award. Keep all asset generation embedded/offline and reuse the visual registry.",
+              "Perform a final end-to-end regression: standard Earth start, mature existing save, offline reload, full Earth/planet/ship/factory/map views, route/mission/assignment actions, performance at 1×/4× and mobile touch. Record real results; do not claim completion from source alone. No interstellar departure, no new economy or resetting saves."
             ]
-          },
-          {
-            "title": "Phase 8.24 — Solar System completion & Meridian Ark readiness",
-            "items": [
-              "Perform the final release-quality pass only after the prior blockers are addressed. Keep humanity within the Solar System. Do not unlock interstellar journeys, new star systems or a new civilization tier yet.",
-              "Play through or use clearly documented representative saves for early Earth, orbital development, Moon/Mars settlement, outer Solar System industry, advanced fleets, megastructures and the frontier. In addition to synthetic stress states, verify a legitimate progression path from ordinary gameplay.",
-              "Test the entire six-stage Meridian Ark construction chain: unlock Antimatter Research and Generation Ship Design legitimately, reserve and contribute materials and science over time, meet workforce, power and all readiness gates, complete assembly, claim the milestone once, save and reload the completed Ark. Keep departure locked.",
-              "Review pacing and balance: advanced resource throughput, research/credit capacity, colony self-sufficiency, shipping reliability, maintenance, security, environmental recovery, megaproject costs and work duration. Make sure earlier industries retain useful late-game roles and the Ark is challenging but realistically achievable.",
-              "Compare live and offline outcomes using the same initial state and documented elapsed simulation time, allowing intentional differences such as paused offline threat spawning. Test pause, speed controls, 16-hour catch-up cap, pending mission completion, stable outcomes, no runaway losses, and save/import migrations.",
-              "Smoke-test the actual exported standalone HTML in a real browser: menus, Civics, resource ledger, colony/route views, operations, shipyard, Overwatch, frontier, save/load and the corrected standalone download from BUG-07. Check performance and desktop/mobile readability. Complete the separate Bug Fixes & Technical Reliability path before signing off on this phase.",
-              "Deliver a concise readiness checklist with verified results, any remaining limitations and the exact conditions for unlocking Phase 9. Preserve the current visual identity and existing saves; do not mark the Solar System complete until the Ark is legitimately attainable and the critical tests pass."
-            ],
-            "id": "phase-8-24"
           }
         ]
       },
       {
-        "id": "technical-bug-fixes",
-        "title": "Bug Fixes & Technical Reliability",
-        "description": "Recommended first. Seven independent, copyable repair passes based on the December 7 v23 source audit: rendering, navigation, storage displays, technology duplicates, cargo selection, corporate controls and offline re-export. Distinguish source-confirmed defects from UI limitations; reproduce and verify each fix. No new gameplay systems or interstellar expansion.",
+        "id": "earth-origins-optional-01",
+        "title": "Optional Precursor — Earth Origins: The Industrial Age to Orbit",
+        "description": "Separate new-game origin campaign, recommended after visual foundations. Begin on an industrializing Earth before the existing 2026 start, develop the modern civilization and hand off into the unchanged Solar System campaign. Existing saves and Standard 2026 start stay intact; no compulsory replay.",
         "phases": [
           {
-            "id": "bug-01",
-            "title": "BUG-01 — Duplicate rendering & live UI stability",
+            "id": "origins-01",
+            "title": "ORIGINS-01 — Safe origin selection & Earth-only foundation",
             "items": [
-              "Confirmed in December 7 v23 export: createUI.renderAll at the end of ui.js contains two near-identical conditional renderPanel()/ticker() calls. On qualifying refreshes both execute. game.tick%4 can also trigger repeated full redraws when the simulation is paused at a divisible tick. Reproduce with a render counter before changing code.",
-              "Consolidate the duplicate conditions into one refresh decision using current tab IDs and a UI timer or dirty flag independent of simulation tick. Keep ticker/vitals responsive and render a structural panel at most once per scheduled or forced refresh.",
-              "Audit full innerHTML panel replacement for lost focus, text selection, sliders, scroll and unsaved route form fields. Fix reproducible regressions with targeted updates or protected editing state; do not replace the established interface or build new navigation features in this fix.",
-              "Verify refresh counts at pause, 1× and 4×, while switching tabs, adjusting trade sliders and editing routes on desktop/mobile. Record before/after counts and UI timings; keep game simulation frequency and saved progression unchanged."
+              "Inspect newGame, load/import/save, offlineGains, resource/building/technology catalogues, Earth regions and existing mission gates. Add a new-campaign selection: Standard 2026 (unchanged default), Earth Origins (optional alternate historical-inspired scenario). Never show a blocking picker to existing valid saves; preserve save keys, import/export and standard reset semantics with explicit confirmation.",
+              "Create a versioned origin scenario definition and independent bounded origin state (mode, stage, milestone flags, scenario calendar). Suggested setting: industrial Earth circa 1900, not prehistoric survival; history is alternate and dates may diverge. Avoid running the standard 2026 tick against incompatible starter data. Reuse shared resource IDs, building recipes, accounting and civic UI where valid; gate space, advanced corporations, frontier, separatists and off-world systems until standard handoff.",
+              "Use a smaller early-game catalogue and appropriate starting population/industry, carefully balanced against actual engine scaling. Unlock basic power, iron/steel, agriculture, water, housing, education, transport and industry. Keep the accelerated simulation, existing globe/map and controls. Where current scale assumes modern Earth, isolate scenario scaling rather than change standard formulas.",
+              "Verify new origin and standard starts, migration of old saves, save/import/export, pause, offline caps, reset and early shortages. No mandatory historical accuracy, warfare simulator or entirely separate economy."
             ]
           },
           {
-            "id": "bug-02",
-            "title": "BUG-02 — Stale navigation IDs & incorrect help links",
+            "id": "origins-02",
+            "title": "ORIGINS-02 — Industrial growth, electrification & modern civilization",
             "items": [
-              "Source evidence: renderAll still references retired overview/industry IDs, while the current navigation uses city/factory. Some advisor/guide text directs the player to Overview → Regions or Industry. Audit data-goto, direct tab assignments, shortcut handlers, retired aliases and help/alert text against the current TABS and Main Menu routing.",
-              "Use one shared destination/alias resolver for legacy links; canonical routes should point to City, Factory or the appropriate existing section. Preserve old valid links and do not resurrect retired tabs. Keep BUG-01 as the owner of render scheduling; only ensure the correct canonical IDs are used.",
-              "Test every advisor alert, producer shortcut, guide link, codex link, menu return and mobile navigation; check active rail highlight, missing destinations and correct panel. Report any text-only issues separately from broken links."
+              "Implement a compact data-driven milestone ladder: industrial infrastructure → electrification → mass manufacturing → public health/education → modern energy/chemicals/electronics → global research. Use existing materials/buildings and staged technology requirements where applicable, and only add minimal early transitional definitions when needed.",
+              "Use the existing Earth map as the campaign centerpiece: progressively visible power stations, industrial centers, cities and regional transport links derived from actual development. Offer optional policy choices about energy mix, education and infrastructure with transparent bounded effects on the existing economy, pollution and population; no compulsory wars or disasters.",
+              "Provide short achievable scenario objectives, production hints and milestone rewards through existing accounting. Balance the sequence to be an engaging optional prologue rather than decades of repetitive waiting; target roughly 45–90 minutes of active progression as a tunable design goal, not a hard timer. Allow accelerated play; test debt/resource shortages and recovery.",
+              "Introduce modern research and aerospace prerequisites near the end, retain current 2026 resources and systems at handoff. Do not introduce orbital colonies or parallel mature spacecraft systems here."
             ]
           },
           {
-            "id": "bug-03",
-            "title": "BUG-03 — Incorrect resource capacity displays",
+            "id": "origins-03",
+            "title": "ORIGINS-03 — Aerospace programme & transition to the standard campaign",
             "items": [
-              "Confirmed source discrepancy: stockpileHtml uses the static r.cap for its displayed capacity/bar, while statsTableHtml resolves scienceCapOf, creditsCapOf and earthStorageCapOf. Other chain indicators also reference base caps. This can mislead players after storage or research upgrades; it does not by itself prove an inventory accounting defect.",
-              "Create or reuse an authoritative capacity lookup for the relevant inventory/location and use it consistently in stockpile cards, resource tooltips, bars, warnings, affordability and reserve displays. Keep distinct colony, orbital, Earth and transit inventories and avoid changing actual capacity balance unless a proven discrepancy requires it.",
-              "Preserve legitimate stock above a reduced cap, show the true over-cap state and limit only new deposits according to the existing non-destructive accounting. Never truncate stock to make the bar match.",
-              "Test base versus upgraded warehouse and specialized storage, science above 5,000 RP, treasury capacity, maintenance-reduced capacity, full storage, over-cap migration, and displayed vs actual deposit outcomes."
-            ]
-          },
-          {
-            "id": "bug-04",
-            "title": "BUG-04 — Duplicate technology cards & catalogue grouping",
-            "items": [
-              "Source evidence: techBranchHtml applies multiple independent regex filters to unresearched TECHS. Its used set is consulted only for the Other section, so IDs matching more than one group may appear in multiple primary lists. Identify actual overlapping IDs in the current catalogue before making a change.",
-              "Assign each technology one stable primary category using explicit metadata or deterministic precedence. Keep secondary tags for discovery without duplicate primary cards. Preserve all 97 definitions, prerequisites, effects, costs and existing researched IDs.",
-              "Verify every technology is shown exactly once in the appropriate primary unresearched/completed catalogue, including commerce, energy, colonial automation and logistics; exercise locked and affordable states and the research action after reordering. Do not alter research balance."
-            ]
-          },
-          {
-            "id": "bug-05",
-            "title": "BUG-05 — Missing transportable resources in cargo selectors",
-            "items": [
-              "Confirmed UI limitation rather than proven transport-engine bug: logisticsHtml uses short hardcoded cargo lists in its new-route composer and existing-route editor, but isTransportable defines a broader catalogue of valid cargo. Audit allowed resources against actual route creation and editing validators.",
-              "Generate both selectors from the same valid resource catalogue with a searchable/filterable picker. Retain existing manifest amounts and legacy selections; distinguish physically transportable goods from credits, research, energy and other NON_CARGO IDs. Keep all current route and freighter rules.",
-              "Ensure players can select valid previously omitted advanced goods and remove cargo entries without wiping other fields. Validate payload limits, reserve and origin stock against real dispatch rules rather than just client inputs.",
-              "Test new/existing routes, full and partial manifests, non-cargo rejection, save/reload, cargo in transit and one-time fuel deduction. No changes to freighter balance or automation beyond fixing the selection gap."
-            ]
-          },
-          {
-            "id": "bug-06",
-            "title": "BUG-06 — Incomplete corporation purchasing & deal controls",
-            "items": [
-              "Confirmed UI limitation: marketHtml renders c.buys.slice(0,6) for wanted goods and c.buys.slice(0,4) for monthly supply-deal buttons. Some legitimate catalogue buyers are therefore not visible/selectable through those controls. Check deal validation and real corporation eligibility before exposing additional choices.",
-              "Provide a compact expandable or searchable full wanted-goods list and supply-deal selector for each of the existing 12 corporations. Preserve actual contract, reputation, investment and active-deal rules, and keep unavailable choices clearly explained.",
-              "Test long buyer lists such as Tycho Precision and Vulcan Foundries, duplicate or ineligible deal requests, protected reserves, existing contracts and mobile readability. No new corporations, price rules or deal mechanics; those belong to the main expansion."
-            ]
-          },
-          {
-            "id": "bug-07",
-            "title": "BUG-07 — Standalone HTML self-download & offline export",
-            "items": [
-              "Confirmed in December 7 v23: buildOfflineHtml calls fetchText for src/styles.css and the original JS modules even in the single-file export. The standalone-mode condition in downloadOfflineCopy does not provide an alternate code path. Reproduce using the GitHub-hosted standalone file and file:// with network disabled.",
-              "Detect source-mode versus bundled-mode explicitly. Preserve the working original Perchance builder; in standalone mode reuse the actual embedded static CSS/JS and a reset game shell, or provide a verified direct download of the same standalone HTML where available. Do not silently fetch nonexistent src files.",
-              "Do not embed live UI, private saved progression, active overlays or transient state in the generated game HTML. Keep saved-game export/import separate; validate escaped script closing tags and preserve all 48 bundled modules and their execution order.",
-              "Verify initial boot, repeated standalone download, offline file boot without networking, save migration, import/export and absence of unexpected network dependencies. Report actual browser results and any remaining limitations; the final 8.24 readiness gate must retest this fix."
+              "Add an Earth-only aerospace milestone ladder: aviation research, wind tunnels/test facilities, early rocketry, sounding tests and orbital-launch preparedness. Reuse existing early Mission Control content where compatible, with explicit gating so no mission or one-time reward can run twice. End at orbital readiness BEFORE the normal first orbital mission; the existing 2026 campaign owns launches, satellites, stations and all off-world development.",
+              "Create a transparent handoff preview showing what carries forward: selected valid early technologies, bounded resource and credit surplus, compatible infrastructure counts, regional development and a commemorative origin record. Map these onto a fresh standard newGame baseline rather than blindly copying early state; preserve standard minima and cap carried bonuses so the opening remains playable and balanced. Use an explicit idempotent transition transaction; no lost or duplicated resources/awards, invalid IDs, negative stocks or repeat handoff.",
+              "Present a civilization timeline and transition ceremony using the visual foundation. Optional Standard 2026 start remains available from new-game selection; no changes to already advanced civilizations. Provide a clearly marked skip/standard restart only with confirmation; never overwrite a save without consent.",
+              "Test full precursor-to-standard progression, save immediately before/after handoff, reload/import, offline completion behavior, launch prerequisites, first normal orbit mission, research caps and existing mature saves. No interstellar content."
             ]
           }
         ]
