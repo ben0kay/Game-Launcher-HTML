@@ -6558,6 +6558,189 @@ const GAMES = [
         ]
       }
     ]
+  },
+  {
+    "id": "pocket-parlour",
+    "title": "Pocket Parlour",
+    "category": "Puzzle",
+    "planned": true,
+    "file": null,
+    "theme": "pocket-parlour",
+    "description": "Planned collection of relaxing card, puzzle and tabletop mini-games, from configurable Pairs and jigsaws to solitaire, poker and classic logic games.",
+    "summary": "Planned concept, not yet playable. One standalone, extensible game collection with a shared home menu, independent mini-game settings and saves, original reusable card and puzzle components, and relaxed offline play on mobile or desktop. Poker is fictional-chip practice only.",
+    "contents": [
+      {
+        "title": "Proposed starter games",
+        "items": [
+          "Pairs — Configurable board sizes, themed matching sets, timed or relaxed play and local two-player.",
+          "Jigsaw puzzles — Interlocking pieces, adjustable counts, built-in and custom images, trays and saved assembly.",
+          "Cards — Klondike solitaire and Texas Hold’em against computer opponents using fictional chips only.",
+          "Logic & board games — Sudoku, sliding puzzles, Tic-Tac-Toe and Connect Four."
+        ]
+      },
+      {
+        "title": "Proposed collection features",
+        "items": [
+          "Shared home menu — Categories, favorites, resume, settings and readable mobile-first layout.",
+          "Reusable game modules — Deck, tile/grid, turn, scoring, input and persistence foundations.",
+          "Personal progress — Independent saves, difficulty-specific records, optional seeded challenges and export/import."
+        ]
+      },
+      {
+        "title": "Optional later additions",
+        "items": [
+          "Card and tabletop classics — FreeCell, Spider, Pyramid, dominoes, dice games and more.",
+          "Puzzle packs — Minesweeper, nonograms, word search, Mahjong solitaire, tangrams and additional jigsaw/memory packs."
+        ]
+      }
+    ],
+    "ideas": [
+      {
+        "id": "collection-foundation",
+        "title": "Complete Mini-Game Collection",
+        "description": "Nine ordered phases: shared foundations, eight initial mini-games and a polished offline collection.",
+        "preamble": "Build Pocket Parlour as one standalone HTML/CSS/JS collection of independent casual card, puzzle and tabletop games for phones and desktop. Phase 1 creates the shell; later phases extend it rather than rewriting working games. Prioritize instant play, configurable difficulty/board sizes, reusable data-driven registries, offline operation and isolated saves. No real-money gambling, mandatory progression, online dependencies or new monetization. Use original assets, test affected modules, preserve existing rules and complete only the selected phase.",
+        "phases": [
+          {
+            "id": "phase-1",
+            "title": "Phase 1 — Shared collection shell and mini-game architecture",
+            "items": [
+              "Create a standalone responsive HTML/CSS/JS collection called Pocket Parlour (provisional title), with a welcoming home screen showing mini-game tiles, categories Cards, Puzzles, Logic, Board and Quick Play, search, favorites and recently played. Use a quiet, attractive tabletop aesthetic with soft lighting, readable typography, configurable light/dark theme and consistent buttons. Make portrait phone use a first-class experience and desktop layouts comfortable. Do not recreate the external Ben's Arcade launcher; this is the menu within one standalone game.",
+              "Implement a registry GAME_CATALOG with stable ID, title, category, description, icon, supported modes, settings schema, version and module factory. Each game implements mount, start, pause/resume where applicable, serialize/restore, reset and dispose; only one game active, no orphan timers, handlers or animation loops. Shared game shell supplies Home, New Game, Help, Settings, Undo where supported, confirmation for destructive changes, score/time display, and accessible dialogs. Games own their rules and configurable settings; the shell never assumes every game has a timer or score.",
+              "Build reusable services for seedable randomness/shuffle, versioned localStorage namespaces per mini-game, preferences, stats/results, input handling, sound, dialogs and scoped cleanup. No remote assets or accounts; work as a self-contained offline HTML export. Persist each game independently and allow Resume from home. Test switching a demo module repeatedly, resize/rotation, keyboard navigation and localStorage failure. Only complete the shell and a simple demo in this phase."
+            ]
+          },
+          {
+            "id": "phase-2",
+            "title": "Phase 2 — Reusable playing cards and tabletop components",
+            "items": [
+              "Create a reusable 52-card deck model with ranks, suits, stable card IDs, optional jokers, seeded Fisher-Yates shuffle, draw/deal/discard/recycle and configurable deck count. Separate model from view; support face up/down, card back variants, pip and court card artwork drawn with original SVG/CSS, readable suit symbols, high contrast, responsive sizes, accessible text and optional flip/deal animations. Include generic slots, stacks, piles, drag/drop with click-to-move alternative and a shared table layout.",
+              "Add reusable grid/tile board, move history, turn controller, legal action highlighting, win/loss/result hooks and AI policy interface. Do not force cards and grid games to share incompatible rules. Add rule-independent helpers for move validation, undo snapshots and deterministic replay/testing. Include test fixtures for deck uniqueness, shuffling, dealing, pile moves and component disposal."
+            ]
+          },
+          {
+            "id": "phase-3",
+            "title": "Phase 3 — Pairs / Concentration — configurable memory game",
+            "items": [
+              "Implement classic matching pairs as the first complete mini-game: choose board dimensions 2×2, 3×4, 4×4, 4×6, 6×6, 6×8 and optional custom even-area sizes with sensible mobile limits. Select playing-card ranks/suits matched by defined pair IDs or themed picture packs (animals, shapes, foods, flags, etc. with original local symbols). Generate exactly two of each pair, seeded shuffle, flip two distinct face-down tiles, keep matches revealed, flip mismatches back after adjustable delay and lock input during resolution. Track moves, matches, time and best scores per settings.",
+              "Offer relaxed untimed solo, timed challenge and two-player pass-and-play (matching grants another turn; highest pairs wins). Optional adjustable preview before start, reduced motion, sound and difficulty. Preserve full board and elapsed time on return to hub. Provide replay same seed and new board. Test odd dimensions rejected, duplicate IDs, fast taps, interrupted animations, last pair, resume and large boards on small screens."
+            ]
+          },
+          {
+            "id": "phase-4",
+            "title": "Phase 4 — Jigsaw puzzles — real interlocking pieces",
+            "items": [
+              "Add a reusable image/puzzle catalogue with original built-in landscapes, animals, still life, patterns and illustrations, plus optional local user image import (no upload to server; handle storage quota safely). Support 12, 24, 48, 80, 120 and higher piece counts only after profiling; configurable aspect-aware rows/columns, rotation on/off, edge-only filter, sorting tray, preview, ghost image toggle, adjustable snap tolerance and zoom/pan. Use matching deterministic curved tab/slot outlines shared by adjacent pieces, not only rectangular image slices.",
+              "Render via Canvas 2D or efficient cached piece masks; drag pieces individually or in joined groups, snap correct neighbors only, support mouse/touch and keyboard-accessible selection/movement where feasible. Keep tray independent from board; prevent accidental loss outside viewport; provide fit-to-screen and optional auto-arrange of loose pieces. Completion requires correct assembly, not merely proximity to arbitrary grid cells. Save seed, positions, group relationships, rotation and image reference; warn if large custom images cannot persist. Test varied aspect ratios, exact complementary edges, group merges, touch zoom, reload and 120-piece performance."
+            ]
+          },
+          {
+            "id": "phase-5",
+            "title": "Phase 5 — Classic solitaire — Klondike",
+            "items": [
+              "Reuse card deck and piles to implement seven-column Klondike, four foundations, stock and waste; enforce alternating-color descending tableau moves and ascending same-suit foundations, kings in empty columns, stock draw-one or draw-three and configurable redeals. Allow valid sequences, reveal hidden card after move, drag or tap, undo, hint and optional auto-finish only when safe. Offer standard scoring or relaxed play, seeded daily-like local deals, random deals and optional curated solvable seeds; never guarantee random deals are solvable.",
+              "Save exact pile state and move history. Test legal/illegal moves, stock recycle, empty columns, foundation return policy, undo of reveal and completion. Add rules page and per-variant stats."
+            ]
+          },
+          {
+            "id": "phase-6",
+            "title": "Phase 6 — Texas Hold'em poker — fictional chips only",
+            "items": [
+              "Implement local offline Texas Hold'em against 1–5 computer opponents with fictional non-purchasable chips only. No real money, deposits, cash-out, prize conversion, online betting or monetized random rewards. Use standard deck, dealer rotation, blinds, hole cards, flop/turn/river, check/call/fold/bet/raise/all-in, minimum raise rules, side pots, ties/split pots, showdown and elimination/rebuy for practice. Offer configurable starting stack, blinds, table size, AI difficulty and quick hand practice. Explain rules and hand rankings.",
+              "Build pure reusable five-card evaluator and best-five-of-seven evaluator; test royal/straight flush, wheel straight, kickers, ties and full-house comparisons. AI may use only its own cards and public information; simple bounded equity estimates and personality parameters, no hidden-card cheating. Test heads-up blind order, short all-in not reopening action, multiway side pots, folded contributions, odd-chip allocation and chip conservation. Save only at safe deterministic checkpoints or serialize full turn state. Keep this optional card module separate from the other games."
+            ]
+          },
+          {
+            "id": "phase-7",
+            "title": "Phase 7 — Sudoku and number logic",
+            "items": [
+              "Implement reusable grid and constraint validation for classic 9×9 Sudoku, plus optional 4×4 and 6×6 beginner modes. Generate seeded puzzles by removing clues from a valid grid and verifying a unique solution with bounded solver; offer easy/medium/hard based on logical techniques or clearly labeled approximate difficulty. Add pencil notes, digit input, undo/redo, optional conflict highlighting, hints explaining one next move, timer toggle and completion validation. Never reveal solution unless requested.",
+              "Use reusable grid renderer, input and undo services. Support touch number pad, keyboard arrows/digits and high contrast highlighting. Save puzzle, entries, notes and seed. Test uniqueness, immutable clues, incorrect full boards, solver limits and resumed puzzles."
+            ]
+          },
+          {
+            "id": "phase-8",
+            "title": "Phase 8 — Sliding puzzles and quick-play classics",
+            "items": [
+              "Add 8-puzzle/15-puzzle with 3×3, 4×4 and optional 5×5 boards, numbers or image mode; generate solvable scrambles by legal moves, track moves, optional timer, restart same board and preview. Add Tic-Tac-Toe as a separate registered module with local two-player and difficulty-based AI (perfect minimax on 3×3), plus Connect Four with local two-player and bounded AI. Each gets concise help, settings, undo policy and result reporting.",
+              "Reuse tile grid, turn controller and seed helpers; don't combine the games into one monolithic conditional. Test win/draw detection in every direction, blocked moves, AI legal turns, rapid restarting and solvable scrambling."
+            ]
+          },
+          {
+            "id": "phase-9",
+            "title": "Phase 9 — Collection polish, stats and offline release",
+            "items": [
+              "Add per-game profiles with best times/scores by rules/difficulty, completed puzzles, wins/losses, streaks only where useful and optional personal milestones; avoid a mandatory economy or unlocking basic games behind grind. Add daily seeded puzzles using local calendar date without implying online competition. Shared settings include sound, theme, reduced motion, text scale where feasible and confirmation. Offer export/import of versioned progress and settings with schema validation, no script execution, size limits and explicit replace/merge choices.",
+              "Audit the full collection across desktop/mobile, keyboard/touch, menu navigation, pause/resume, back/restart, offline export and per-game save isolation. Verify inactive modules use no ongoing simulation; avoid large embedded image allocations and cap DPR/effects. Test each rules engine with edge cases, long sessions, rapid switching and corrupted storage. Add a developer-facing registration checklist demonstrating how to add a new mini-game without modifying existing game rules. No multiplayer server, ad integration or shared account required."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "additional-classics",
+        "title": "Optional Mini-Game Expansion Packs",
+        "description": "Eight independent expansion directions after the foundation is complete; implement individual games in separate passes.",
+        "preamble": "Extend the working Pocket Parlour collection using its shared module registry, card/grid components, settings, saves and menu. Keep existing games stable, register each new game independently, test its actual rules and support mobile and desktop. No real-money wagering or monetization. Implement only the selected expansion and preferably one mini-game per pass.",
+        "phases": [
+          {
+            "id": "phase-1",
+            "title": "Phase 1 — More traditional card games",
+            "items": [
+              "Add independent modules for FreeCell, Spider Solitaire (one/two/four suit modes), Pyramid and Golf Solitaire through the existing deck, pile, legal move and save interfaces. Implement one at a time, test rule variants, undo and scoring; include concise rules and no mandatory unlocks."
+            ]
+          },
+          {
+            "id": "phase-2",
+            "title": "Phase 2 — Blackjack and draw poker",
+            "items": [
+              "Add optional fictional-chip blackjack and five-card draw against local AI, with clear rules, configurable practice settings and independent virtual balances. No real-money features. Reuse evaluator/deck and turn systems; test ace values, splits/doubles if supported and showdown."
+            ]
+          },
+          {
+            "id": "phase-3",
+            "title": "Phase 3 — Minesweeper and nonograms",
+            "items": [
+              "Add seeded Minesweeper with configurable dimensions/mine count, safe first click, flags, flood reveal and optional logic-only generation; add nonograms with clue generation, validated unique puzzles or curated boards, notes and hints. Reuse grids and independent saves."
+            ]
+          },
+          {
+            "id": "phase-4",
+            "title": "Phase 4 — Crosswords, word search and anagrams",
+            "items": [
+              "Add configurable word searches, anagram rounds and small curated crosswords using original local word lists/clues. Provide adjustable sizes, hints, accessible letter selection and deterministic replay. Validate word placement and answers."
+            ]
+          },
+          {
+            "id": "phase-5",
+            "title": "Phase 5 — Mahjong solitaire and tile matching",
+            "items": [
+              "Create original tile art and a layered Mahjong solitaire board with correct exposed-side/no-cover legality, undo, hint and solvable seeded layouts. Add a separate simple matching-link tile game if desired. Cache tile assets and test geometry."
+            ]
+          },
+          {
+            "id": "phase-6",
+            "title": "Phase 6 — Checkers, chess and reversi",
+            "items": [
+              "Add one classic board game per implementation pass with documented rules, legal move generation, local two-player, bounded computer search and optional hints. For chess include check, mate, castling, en passant, promotion and draws; do not claim full rules without tests."
+            ]
+          },
+          {
+            "id": "phase-7",
+            "title": "Phase 7 — Dice and tabletop games",
+            "items": [
+              "Add Yahtzee-style five-dice scorecard, dominoes and optional backgammon as independent modules; local solo/AI or pass-and-play, correct scoring/legal moves, reusable dice and tiles, settings and test cases."
+            ]
+          },
+          {
+            "id": "phase-8",
+            "title": "Phase 8 — Relaxing puzzle packs",
+            "items": [
+              "Expand jigsaw with image packs, higher piece counts after profiling, rotation challenges and custom image galleries; expand Pairs with additional matching themes, custom pack validation and larger boards. Add optional tangrams and color sorting as separate modules. Preserve all existing saves."
+            ]
+          }
+        ]
+      }
+    ]
   }
 ];
 // Public owner-supplied Perchance credentials; never use personal account passwords here.
@@ -6660,6 +6843,7 @@ const DEVELOPMENT = {
 };
 
 const ART = {
+"pocket-parlour": '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="ppbg" x2="1" y2="1"><stop stop-color="#184d46"/><stop offset="1" stop-color="#0d222b"/></linearGradient><linearGradient id="ppcard" x2="0" y2="1"><stop stop-color="#fff9e8"/><stop offset="1" stop-color="#d8c8aa"/></linearGradient></defs><rect width="480" height="240" fill="url(#ppbg)"/><ellipse cx="240" cy="141" rx="205" ry="92" fill="#42665b" opacity=".4"/><g transform="translate(70 48) rotate(-13 40 60)"><rect x="4" y="5" width="84" height="123" rx="8" fill="#071a1b" opacity=".6"/><rect width="84" height="123" rx="8" fill="url(#ppcard)"/><text x="8" y="24" font-family="Georgia,serif" font-size="20" fill="#a3373e">A</text><path d="M42 84C20 66 13 54 25 45 32 39 40 45 42 51 45 45 53 39 60 45 72 54 64 66 42 84Z" fill="#b83c46"/></g><g transform="translate(142 58) rotate(9 40 60)"><rect width="84" height="123" rx="8" fill="url(#ppcard)" stroke="#bcb49d"/><text x="8" y="24" font-family="Georgia,serif" font-size="20" fill="#182b32">K</text><path d="M42 42L25 62Q17 80 34 79L40 74 36 89H48L44 74 51 79Q67 80 59 62Z" fill="#233a44"/></g><g transform="translate(265 35)" stroke="#d9c697" stroke-width="2"><path d="M0 0H58V17C75 6 83 32 58 34V58H37C47 39 12 39 22 58H0Z" fill="#d49854"/><path d="M62 0H120V58H96C105 78 76 78 84 58H62V34C87 32 79 6 62 17Z" fill="#7ca8b0"/><path d="M0 62H22C12 43 47 43 37 62H58V86C39 77 39 109 58 99V120H0Z" fill="#a4b76e"/><path d="M62 62H84C76 82 105 82 96 62H120V120H62V99C43 109 43 77 62 86Z" fill="#b96c68"/></g><g transform="translate(260 176)"><rect width="40" height="40" rx="6" fill="#f3ead8"/><g fill="#24434b"><circle cx="11" cy="11" r="3"/><circle cx="29" cy="11" r="3"/><circle cx="20" cy="20" r="3"/><circle cx="11" cy="29" r="3"/><circle cx="29" cy="29" r="3"/></g></g><g transform="translate(319 176)"><circle cx="23" cy="20" r="21" fill="#c97d4e" stroke="#f5cc84" stroke-width="3"/><circle cx="23" cy="20" r="13" fill="none" stroke="#f5cc84" stroke-width="2" stroke-dasharray="4 4"/></g></svg>',
 "blast-thru": '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="btbg" x2="0" y2="1"><stop stop-color="#17223a"/><stop offset="1" stop-color="#060910"/></linearGradient><linearGradient id="btsteel" x2="0" y2="1"><stop stop-color="#e7eff7"/><stop offset=".45" stop-color="#8495aa"/><stop offset="1" stop-color="#354252"/></linearGradient><linearGradient id="btlava" x2="0" y2="1"><stop stop-color="#ffe18a"/><stop offset=".45" stop-color="#f36a22"/><stop offset="1" stop-color="#8f2016"/></linearGradient></defs><rect width="480" height="240" fill="url(#btbg)"/><g stroke="#d9ecff" stroke-opacity=".4" stroke-width="1.2"><rect x="35" y="20" width="55" height="20" rx="2" fill="url(#btsteel)"/><rect x="94" y="20" width="55" height="20" rx="2" fill="url(#btsteel)"/><rect x="153" y="20" width="55" height="20" rx="2" fill="url(#btsteel)"/><rect x="212" y="20" width="55" height="20" rx="2" fill="url(#btsteel)"/><rect x="271" y="20" width="55" height="20" rx="2" fill="url(#btsteel)"/><rect x="330" y="20" width="55" height="20" rx="2" fill="url(#btsteel)"/><rect x="389" y="20" width="55" height="20" rx="2" fill="url(#btsteel)"/><rect x="35" y="45" width="55" height="20" rx="2" fill="#59677b"/><rect x="94" y="45" width="55" height="20" rx="2" fill="#59677b"/><rect x="153" y="45" width="55" height="20" rx="2" fill="#59677b"/><rect x="212" y="45" width="55" height="20" rx="2" fill="#59677b"/><rect x="271" y="45" width="55" height="20" rx="2" fill="#59677b"/><rect x="330" y="45" width="55" height="20" rx="2" fill="#59677b"/><rect x="389" y="45" width="55" height="20" rx="2" fill="#59677b"/><rect x="35" y="70" width="55" height="20" rx="2" fill="url(#btlava)"/><rect x="94" y="70" width="55" height="20" rx="2" fill="url(#btlava)"/><rect x="153" y="70" width="55" height="20" rx="2" fill="url(#btlava)"/><rect x="212" y="70" width="55" height="20" rx="2" fill="url(#btlava)"/><rect x="271" y="70" width="55" height="20" rx="2" fill="url(#btlava)"/><rect x="330" y="70" width="55" height="20" rx="2" fill="url(#btlava)"/><rect x="389" y="70" width="55" height="20" rx="2" fill="url(#btlava)"/><rect x="35" y="95" width="55" height="20" rx="2" fill="#7037a3"/><rect x="94" y="95" width="55" height="20" rx="2" fill="#286eb6"/><rect x="153" y="95" width="55" height="20" rx="2" fill="#7037a3"/><rect x="212" y="95" width="55" height="20" rx="2" fill="#286eb6"/><rect x="271" y="95" width="55" height="20" rx="2" fill="#7037a3"/><rect x="330" y="95" width="55" height="20" rx="2" fill="#286eb6"/><rect x="389" y="95" width="55" height="20" rx="2" fill="#7037a3"/></g><path d="M260 199L310 161L354 120" fill="none" stroke="#fff5b5" stroke-width="7" opacity=".24"/><circle cx="354" cy="120" r="8" fill="#fff4c1"/><g fill="#ffb23e"><path d="M350 112l-12-16 5 19-16 3 18 4-3 16 10-14 15 9-7-15 16-7-18 1 2-17z"/></g><rect x="163" y="145" width="22" height="20" rx="4" fill="#227ce4" stroke="#9edcff"/><path d="M174 149v12m-6-6h12" stroke="#fff" stroke-width="2"/><rect x="290" y="164" width="22" height="20" rx="4" fill="#c22d42" stroke="#ff9eaa"/><path d="M296 174h10" stroke="#fff" stroke-width="2"/><rect x="188" y="211" width="105" height="13" rx="4" fill="url(#btsteel)" stroke="#dbeaff"/><path d="M197 213h88" stroke="#fff" opacity=".6"/></svg>',
 "whispering-pines": '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="wpSky" x2="0" y2="1"><stop stop-color="#253e45"/><stop offset="1" stop-color="#b7c9a6"/></linearGradient><linearGradient id="wpGround" x2="0" y2="1"><stop stop-color="#455e43"/><stop offset="1" stop-color="#102a20"/></linearGradient></defs><rect width="480" height="240" fill="url(#wpSky)"/><circle cx="321" cy="60" r="31" fill="#e6e7b7" opacity=".68"/><path d="M0 127L74 58 138 111 219 43 296 104 369 50 480 128V240H0Z" fill="#708c87"/><path d="M0 146Q97 84 184 135T350 113T480 130V240H0Z" fill="#658171"/><path d="M-3 104L-10 128.75H-6.6L-13.4 144.7H-8.8L-16 154H-5V166H-1V154H10L2.8 144.7H7.4L0.5999999999999996 128.75H4Z" fill="#46675c"/><path d="M30 101.09297426825682L21.6 131.24297426825683H25.68L17.52 150.67297426825684H23.04L14.399999999999999 163.09297426825682H28V175.09297426825682H32V163.09297426825682H45.6L36.96 150.67297426825684H42.480000000000004L34.32 131.24297426825683H38.4Z" fill="#46675c"/><path d="M63 72.43197504692071L53.2 107.98197504692071H57.96L48.44 130.89197504692072H54.88L44.8 146.4319750469207H61V158.4319750469207H65V146.4319750469207H81.2L71.12 130.89197504692072H77.56L68.04 107.98197504692071H72.8Z" fill="#46675c"/><path d="M96 65.20584501801073L89 106.15584501801072H92.4L85.6 132.54584501801074H90.2L83 151.20584501801073H94V163.20584501801073H98V151.20584501801073H109L101.8 132.54584501801074H106.4L99.6 106.15584501801072H103Z" fill="#46675c"/><path d="M129 113.89358246623382L120.6 138.64358246623382H124.68L116.52 154.5935824662338H122.04L113.4 163.89358246623382H127V175.89358246623382H131V163.89358246623382H144.6L135.96 154.5935824662338H141.48L133.32 138.64358246623382H137.4Z" fill="#46675c"/><path d="M162 86.55978889110631L152.2 116.70978889110631H156.96L147.44 136.13978889110632H153.88L143.8 148.5597888911063H160V160.5597888911063H164V148.5597888911063H180.2L170.12 136.13978889110632H176.56L167.04 116.70978889110631H171.8Z" fill="#46675c"/><path d="M195 74.63427081999566L188 110.18427081999566H191.4L184.6 133.09427081999567H189.2L182 148.63427081999566H193V160.63427081999566H197V148.63427081999566H208L200.8 133.09427081999567H205.4L198.6 110.18427081999566H202Z" fill="#46675c"/><path d="M228 77.90607355694871L219.6 118.8560735569487H223.68L215.52 145.24607355694872H221.04L212.4 163.9060735569487H226V175.9060735569487H230V163.9060735569487H243.6L234.96 145.24607355694872H240.48L232.32 118.8560735569487H236.4Z" fill="#46675c"/><path d="M261 101.12096683334934L251.2 125.87096683334934H255.96L246.44 141.82096683334933H252.88L242.8 151.12096683334934H259V163.12096683334934H263V151.12096683334934H279.2L269.12 141.82096683334933H275.56L266.04 125.87096683334934H270.8Z" fill="#46675c"/><path d="M294 84.49012753228322L287 114.64012753228323H290.4L283.6 134.0701275322832H288.2L281 146.49012753228322H292V158.49012753228322H296V146.49012753228322H307L299.8 134.0701275322832H304.4L297.6 114.64012753228323H301Z" fill="#46675c"/><path d="M327 89.12945250727628L318.6 124.67945250727628H322.68L314.52 147.5894525072763H320.04L311.4 163.12945250727628H325V175.12945250727628H329V163.12945250727628H342.6L333.96 147.5894525072763H339.48L331.32 124.67945250727628H335.4Z" fill="#46675c"/><path d="M360 67.91148690709596L350.2 108.86148690709595H354.96L345.44 135.25148690709597H351.88L341.8 153.91148690709596H358V165.91148690709596H362V153.91148690709596H378.2L368.12 135.25148690709597H374.56L365.04 108.86148690709595H369.8Z" fill="#46675c"/><path d="M393 94.94421637993375L386 119.69421637993375H389.4L382.6 135.64421637993374H387.2L380 144.94421637993375H391V156.94421637993375H395V144.94421637993375H406L398.8 135.64421637993374H403.4L396.6 119.69421637993375H400Z" fill="#46675c"/><path d="M426 99.62558450479602L417.6 129.77558450479603H421.68L413.52 149.20558450479604H419.04L410.4 161.62558450479602H424V173.62558450479602H428V161.62558450479602H441.6L432.96 149.20558450479604H438.48L430.32 129.77558450479603H434.4Z" fill="#46675c"/><path d="M459 82.70905788307869L449.2 118.25905788307868H453.96L444.44 141.1690578830787H450.88L440.8 156.70905788307869H457V168.70905788307869H461V156.70905788307869H477.2L467.12 141.1690578830787H473.56L464.04 118.25905788307868H468.8Z" fill="#46675c"/><path d="M492 58.11968375907139L485 99.06968375907138H488.4L481.6 125.4596837590714H486.2L479 144.1196837590714H490V156.1196837590714H494V144.1196837590714H505L497.8 125.4596837590714H502.4L495.6 99.06968375907138H499Z" fill="#46675c"/><path d="M0 160Q95 115 205 167T480 155V240H0Z" fill="url(#wpGround)"/><path d="M248 240L190 193 246 161 287 165 222 195 321 240Z" fill="#adad82" opacity=".85"/><path d="M-10 66L-36.25 143.85H-23.5L-49 194.01999999999998H-31.75L-58.75 234H-12V246H-8V234H38.75L11.75 194.01999999999998H29L3.5 143.85H16.25Z" fill="#153e32"/><path d="M48 72L30.85 138.14999999999998H39.18L22.52 180.78H33.79L16.15 214H46V226H50V214H79.85L62.21 180.78H73.48L56.82 138.14999999999998H65.15Z" fill="#153e32"/><path d="M91 130L75.25 177.25H82.9L67.6 207.7H77.95L61.75 230H89V242H93V230H120.25L104.05 207.7H114.4L99.1 177.25H106.75Z" fill="#153e32"/><path d="M146 104L136.2 144.5H140.96L131.44 170.6H137.88L127.8 189H144V201H148V189H164.2L154.12 170.6H160.56L151.04 144.5H155.8Z" fill="#153e32"/><path d="M360 90L344.25 142.64999999999998H351.9L336.6 176.57999999999998H346.95L330.75 202H358V214H362V202H389.25L373.05 176.57999999999998H383.4L368.1 142.64999999999998H375.75Z" fill="#153e32"/><path d="M405 78L381.55 151.35H392.94L370.15999999999997 198.62H385.57L361.45 236H403V248H407V236H448.55L424.43 198.62H439.84000000000003L417.06 151.35H428.45Z" fill="#153e32"/><path d="M473 45L446.05 133.64999999999998H459.14L432.96 190.78H450.67L422.95 237H471V249H475V237H523.05L495.33 190.78H513.04L486.86 133.64999999999998H499.95Z" fill="#153e32"/><path d="M0 175Q127 143 240 172T480 157" fill="none" stroke="#c2d3c0" stroke-width="18" opacity=".16"/><text x="240" y="45" fill="#f2f2d8" font-family="Georgia,serif" font-size="21" text-anchor="middle" letter-spacing="4">WHISPERING PINES</text></svg>',
 "terra-machine-war": '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="tmwSky" x2="0" y2="1"><stop stop-color="#17252c"/><stop offset="1" stop-color="#899a91"/></linearGradient></defs><rect width="480" height="240" fill="url(#tmwSky)"/><circle cx="350" cy="54" r="25" fill="#d1d9bf" opacity=".7"/><path d="M0 139L69 65 123 117 208 49 291 127 364 75 480 136V240H0Z" fill="#536768"/><path d="M-10 100L-18.75 131.05H-14.5L-23 151.06H-17.25L-26.25 164H-12V176H-8V164H6.25L-2.750000000000001 151.06H3L-5.5 131.05H-1.25Z" fill="#354e4c"/><path d="M26 98.27437941460545L17.25 133.37437941460544H21.5L13 155.99437941460545H18.75L9.75 171.27437941460545H24V183.27437941460545H28V171.27437941460545H42.25L33.25 155.99437941460545H39L30.5 133.37437941460544H34.75Z" fill="#354e4c"/><path d="M62 75.94558003753659L53.25 115.09558003753659H57.5L49 140.32558003753658H54.75L45.75 157.9455800375366H60V169.9455800375366H64V157.9455800375366H78.25L69.25 140.32558003753658H75L66.5 115.09558003753659H70.75Z" fill="#354e4c"/><path d="M98 70.7646760144086L89.25 113.96467601440858H93.5L85 141.80467601440859H90.75L81.75 161.7646760144086H96V173.7646760144086H100V161.7646760144086H114.25L105.25 141.80467601440859H111L102.5 113.96467601440858H106.75Z" fill="#354e4c"/><path d="M134 107.91486597298706L125.25 138.96486597298707H129.5L121 158.97486597298706H126.75L117.75 171.91486597298706H132V183.91486597298706H136V171.91486597298706H150.25L141.25 158.97486597298706H147L138.5 138.96486597298707H142.75Z" fill="#354e4c"/><path d="M170 86.64783111288503L161.25 121.74783111288502H165.5L157 144.36783111288503H162.75L153.75 159.64783111288503H168V171.64783111288503H172V159.64783111288503H186.25L177.25 144.36783111288503H183L174.5 121.74783111288502H178.75Z" fill="#354e4c"/><path d="M206 77.70741665599652L197.25 116.85741665599653H201.5L193 142.08741665599652H198.75L189.75 159.70741665599652H204V171.70741665599652H208V159.70741665599652H222.25L213.25 142.08741665599652H219L210.5 116.85741665599653H214.75Z" fill="#354e4c"/><path d="M242 80.92485884555896L233.25 124.12485884555895H237.5L229 151.96485884555895H234.75L225.75 171.92485884555896H240V183.92485884555896H244V171.92485884555896H258.25L249.25 151.96485884555895H255L246.5 124.12485884555895H250.75Z" fill="#354e4c"/><path d="M278 97.69677346667947L269.25 128.74677346667949H273.5L265 148.75677346667948H270.75L261.75 161.69677346667947H276V173.69677346667947H280V161.69677346667947H294.25L285.25 148.75677346667948H291L282.5 128.74677346667949H286.75Z" fill="#354e4c"/><path d="M314 84.9921020258266L305.25 120.09210202582659H309.5L301 142.7121020258266H306.75L297.75 157.9921020258266H312V169.9921020258266H316V157.9921020258266H330.25L321.25 142.7121020258266H327L318.5 120.09210202582659H322.75Z" fill="#354e4c"/><path d="M350 89.30356200582102L341.25 128.45356200582103H345.5L337 153.68356200582102H342.75L333.75 171.30356200582102H348V183.30356200582102H352V171.30356200582102H366.25L357.25 153.68356200582102H363L354.5 128.45356200582103H358.75Z" fill="#354e4c"/><path d="M386 72.92918952567678L377.25 116.12918952567676H381.5L373 143.96918952567677H378.75L369.75 163.92918952567678H384V175.92918952567678H388V163.92918952567678H402.25L393.25 143.96918952567677H399L390.5 116.12918952567676H394.75Z" fill="#354e4c"/><path d="M422 92.75537310394702L413.25 123.80537310394702H417.5L409 143.81537310394702H414.75L405.75 156.75537310394702H420V168.75537310394702H424V156.75537310394702H438.25L429.25 143.81537310394702H435L426.5 123.80537310394702H430.75Z" fill="#354e4c"/><path d="M458 97.10046760383682L449.25 132.2004676038368H453.5L445 154.82046760383682H450.75L441.75 170.10046760383682H456V182.10046760383682H460V170.10046760383682H474.25L465.25 154.82046760383682H471L462.5 132.2004676038368H466.75Z" fill="#354e4c"/><path d="M494 84.16724630646294L485.25 123.31724630646295H489.5L481 148.54724630646294H486.75L477.75 166.16724630646294H492V178.16724630646294H496V166.16724630646294H510.25L501.25 148.54724630646294H507L498.5 123.31724630646295H502.75Z" fill="#354e4c"/><path d="M0 169Q150 132 265 168T480 154V240H0Z" fill="#283b38"/><path d="M181 240L245 159H267L325 240Z" fill="#697271"/><path d="M264 138L309 108 360 139V192H264Z" fill="#283031"/><path d="M254 142L309 103 369 142" fill="none" stroke="#111b20" stroke-width="8"/><rect x="286" y="153" width="15" height="18" fill="#c78d4a" opacity=".7"/><rect x="324" y="151" width="15" height="23" fill="#111c1e"/><path d="M0 182Q110 159 230 184T480 174" fill="none" stroke="#bac9bf" opacity=".2" stroke-width="22"/><path d="M-10 63L-31 142.64999999999998H-20.799999999999997L-41.2 193.98H-27.4L-49 235H-12V247H-8V235H29L7.399999999999999 193.98H21.200000000000003L0.7999999999999989 142.64999999999998H11Z" fill="#132a2a"/><path d="M59 86L38.35 154.39999999999998H48.38L28.32 198.48H41.89L20.65 233H57V245H61V233H97.35L76.11 198.48H89.68L69.62 154.39999999999998H79.65Z" fill="#132a2a"/><path d="M431 73L409.3 147.7H419.84L398.76 195.84H413.02L390.7 234H429V246H433V234H471.3L448.98 195.84H463.24L442.16 147.7H452.7Z" fill="#132a2a"/><path d="M481 60L457.9 141H469.12L446.68 193.2H461.86L438.1 235H479V247H483V235H523.9L500.14 193.2H515.32L492.88 141H504.1Z" fill="#132a2a"/><g transform="translate(222 178) scale(0.7)" fill="#1b2629"><circle cy="-36" r="6"/><path d="M-6 -29L6 -30 10 -11 3 -5 -7 -6Z"/><path d="M-5 -25L-19 -12 -14 -8 -2 -17M5 -25L18 -15 16 -10 4 -17M-6 -9L-9 12 -3 13 1 -5 5 12 11 12 7 -10Z"/></g><g transform="translate(263 201) scale(1)" fill="#1b2629"><circle cy="-36" r="6"/><path d="M-6 -29L6 -30 10 -11 3 -5 -7 -6Z"/><path d="M-5 -25L-19 -12 -14 -8 -2 -17M5 -25L18 -15 16 -10 4 -17M-6 -9L-9 12 -3 13 1 -5 5 12 11 12 7 -10Z"/></g><g transform="translate(195 211) scale(1.12)" fill="#1b2629"><circle cy="-36" r="6"/><path d="M-6 -29L6 -30 10 -11 3 -5 -7 -6Z"/><path d="M-5 -25L-19 -12 -14 -8 -2 -17M5 -25L18 -15 16 -10 4 -17M-6 -9L-9 12 -3 13 1 -5 5 12 11 12 7 -10Z"/></g><text x="240" y="40" fill="#e3e5d8" font-family="system-ui,sans-serif" font-weight="700" font-size="24" letter-spacing="2" text-anchor="middle">TERRA-MACHINE WAR</text><text x="240" y="57" fill="#d5ac79" font-family="system-ui,sans-serif" font-size="9" letter-spacing="3" text-anchor="middle">WILDERNESS SURVIVAL</text></svg>',
