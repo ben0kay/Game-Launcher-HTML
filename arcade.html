@@ -6741,6 +6741,205 @@ const GAMES = [
         ]
       }
     ]
+  },
+  {
+    "id": "voidworks",
+    "title": "Voidworks",
+    "category": "Simulation",
+    "planned": true,
+    "file": null,
+    "theme": "voidworks",
+    "description": "Planned immersive first-person spaceship engineering and orbital worldbuilding game, starting with a realistic hangar bay and maintenance corridor.",
+    "summary": "Planned concept, not yet playable. Begin with one high-fidelity industrial orbital hangar and connected corridor, proving realistic textures, believable lighting and performance-first modular 3D. Grow into physical ship repairs, diagnostics, modular ships, a career and a persistent near-future orbital dockyard with original factions and manufacturers.",
+    "contents": [
+      {
+        "title": "Proposed first environment",
+        "items": [
+          "Hangar & corridor — True 3D walkable industrial space, utility room, observation nook and docked shuttle.",
+          "Realistic visuals — Seamless PBR-style materials, trim sheets, decals, restrained lighting and original environmental details.",
+          "Performance — Shared assets, instancing, room visibility, simple collision, quality presets and measured frame-time diagnostics."
+        ]
+      },
+      {
+        "title": "Proposed engineering gameplay",
+        "items": [
+          "Physical repairs — Inspect panels, remove and replace parts, use tools and test connected systems.",
+          "Reusable components — Compatible sockets, faults, materials, ship layouts and job definitions.",
+          "Career — Contracts, workshop expansion, maintenance and restoration."
+        ]
+      },
+      {
+        "title": "Proposed long-term worldbuilding",
+        "items": [
+          "Orbital shipyard — Streamed dock sectors, cargo areas, command rooms and walkable spacecraft.",
+          "Living world — Original factions, ship manufacturers, ambient traffic, schedules and derelict recovery.",
+          "Persistent company — Staff, parts logistics, bay management and future habitat expansion."
+        ]
+      }
+    ],
+    "ideas": [
+      {
+        "id": "immersive-shipyard-foundation",
+        "title": "Core Immersive Shipyard Foundation",
+        "description": "Six phases; Phase 1 is a detailed realistic hangar graphics and performance prototype. Complete before career expansion.",
+        "preamble": "Build Voidworks as a standalone first-person true-3D browser experience with original, grounded near-future industrial sci-fi art and long-term orbital worldbuilding. Phase 1 creates a new visual prototype; later phases extend existing working code, assets, saves and controls without rewriting. Prioritize realistic materials, human scale, modular environment/ship/component catalogues, measured performance and bounded simulation. Complete only the selected phase; no giant station or full repair simulation during the initial visual test. Use original assets and explicitly report actual testing and export limitations.",
+        "phases": [
+          {
+            "id": "phase-1",
+            "title": "Phase 1 — High-fidelity hangar bay and corridor — visual prototype",
+            "items": [
+              "Create a new standalone first-person true-3D HTML/CSS/JS sci-fi environment called Voidworks. This phase is a visual and performance proof, not a full game: one atmospheric orbital hangar (suggested approximately 45×28×15 m), a connected maintenance corridor, a small utility room and a raised observation/control nook accessible by stairs. Include a parked shuttle or partial ship hull, a clear human-scale reference and believable industrial architecture. Aim for grounded, near-future hard sci-fi in the spirit of The Expanse, using entirely original designs. Avoid cartoon low-poly appearance, bare flat-colored boxes, excessive neon, generic cyberpunk and an overfilled scene. Prioritize realistic materials, readable depth, cinematic composition and a sense of physical presence.",
+              "Build a reusable kit of wall/floor/ceiling panels, corners, bulkheads, beams, door frames, stairs, handrails, grates, pipes, vents, cable trays, light fixtures, terminals, cargo crates and structural ship pieces. Define shared module dimensions and anchors, stable asset IDs, material slots, bounding boxes, simple colliders, optional interaction anchors and LOD variants. Use repeatable world-space or correctly scaled UVs; avoid visibly stretched textures on long walls or pipes. Build rooms from declarative module placements and keep definitions separate from placement data. Use geometry for silhouette, substantial bevels, recessed panels and close-up features; bake tiny fasteners, seams, scratches and fine grooves into textures. Keep sufficient detail near eye level and reduce detail on distant high ceilings.",
+              "Create original seamless tileable material maps rather than coloring every box with a flat material. Use seeded procedural Canvas textures or locally embedded original image assets for brushed steel, painted industrial metal, dark rubber, worn deck plates, grating and concrete/composite surfaces. Create paired base-color, roughness and normal/bump maps where the renderer supports them, with physically plausible variation; use sRGB only for color textures and linear data for normals/roughness. Use a shared material/texture registry, repeat UVs with matching texel density, mipmaps and reasonable anisotropic filtering. Generate small 256–512 px textures for secondary surfaces, 512–1024 px for main close-up surfaces, and a higher-resolution shared atlas only if profiling justifies it. Use trim-sheet UV strips for edges/frames and a small reusable decal atlas for numbers, hazard stripes, labels, wear and grime. Avoid huge whole-room images, one material per object, heavy procedural noise evaluated every frame, or remote texture downloads. Test seams and scale at close range, with varied panel instances using shared materials and subtle palette variation.",
+              "Use a physically based WebGL renderer (e.g. Three.js if supported), actual perspective camera and real geometry. Set up balanced ambient/hemisphere lighting, a few carefully positioned area-like or spot lights, emissive fixtures, subtle baked-style AO/contact darkening and a shared static low-resolution environment reflection source where helpful. Use tone mapping, sensible exposure, controlled roughness/metalness, realistic contrast, dark but navigable corners, white/amber industrial lights and occasional warning accents. Emissive strips are not automatically real light sources: pair only selected fixtures with actual lights. Limit dynamic shadow casters and shadow lights (start one, increase only if justified); use static shadows or approximate AO for repeated structures. Avoid real-time global illumination, screen-space reflections, expensive volumetrics, many dynamic lights and mandatory bloom. Optional inexpensive bloom/fog only on higher presets. Let the window/control nook reveal a static orbital view with stars and a planet, using inexpensive background geometry/skybox; no simulated universe.",
+              "Render repeated identical mesh/material pairs through instancing; merge static geometry per room and material where appropriate, without merging the entire station into one uncullable mesh. Use separate room/sector groups and precomputed bounds, camera frustum culling and conservative room/doorway visibility as appropriate. Keep simple box/capsule collisions in a local spatial index, avoid per-triangle mesh collision and physics for decoration. Use a fixed-step player movement/collision loop with swept movement or substeps; responsive mouse pointer lock, WASD, optional sprint, collision sliding, sensible eye height and stair handling, pause/resume and sensitivity/FOV settings; provide optional touch controls. No combat, NPCs, moving spacecraft simulation, repair jobs or open-world systems in Phase 1.",
+              "Add subtle original ambient sound with engine/ventilation hum, distant metal creaks, occasional synthesized announcement tones and material-specific footsteps; audio unlock on interaction and independent sound controls. Implement one reusable raycast interaction with a small prompt, one functional door and one inspectable console. Only active door/interaction updates should run. Include an optional small graphics/performance overlay: FPS and frame-time distribution, renderer draw calls, triangles, visible room groups/instances, texture estimates, active lights and quality settings. Profile a repeatable walk through the hangar, corridor and observation nook including worst-case views; aim for steady 60 FPS at 1080p on a GTX 1080-class desktop, with lower presets for less powerful devices. Report actual measured results and device, never claim target met without testing. Add low/medium/high presets controlling DPR cap/render scale, shadows, detail distance and optional effects; keep collision and layout identical. Avoid unbounded allocations, repeated texture generation and per-frame creation of meshes/materials.",
+              "Deliver a polished playable environment, not a technical demo full of debug UI. Include an initial title/start screen, pause, settings, reset position and simple controls guide. Keep dependencies embedded where possible; explicitly test the Perchance export as a standalone HTML file and report if the renderer requires network access. Separate player, materials, geometry catalog, scene/room data, renderer, audio, interactions and diagnostics so future ships and rooms can reuse them. Acceptance: walk uninterrupted through all four spaces, inspect close-up materials and distant views, no obvious seams/z-fighting, no collision leaks, stable visual scale, working door/console, no broken controls after pause/resize; include measured frame metrics and identified bottlenecks. Stop here: no additional locations or repair gameplay until the visual and performance foundation is accepted."
+            ]
+          },
+          {
+            "id": "phase-2",
+            "title": "Phase 2 — Interaction and inspection foundation",
+            "items": [
+              "Extend the reusable interaction registry with doors, access panels, lockers, consoles, switches and equipment ports; use raycast reach/visibility, contextual prompts and explicit state transitions rather than one script per prop. Add inspect mode, object labels, simple tool slots and opening/closing animations. Only update active objects; preserve scene batching for static pieces.",
+              "Add original station signage, dock status, maintenance notes and a simple job-board mockup; make interfaces feel integrated into the environment, avoid excessive HUD. Add semantic tags for object size, mounting, ports, interaction types and material. Test overlapping interactions, blocked reach, repeated door transitions and persistence hooks."
+            ]
+          },
+          {
+            "id": "phase-3",
+            "title": "Phase 3 — Machinery and repairable component catalogue",
+            "items": [
+              "Create data-driven models for relays, fuses, conduits, pumps, batteries, filters, valves, control boards and thruster subassemblies with stable type IDs, visual variants, size, condition, sockets, compatibility, installation state and fault definitions. Assemble equipment from shared geometry, textures and interaction anchors; avoid separate bespoke meshes/scripts for every variant.",
+              "Separate component instances from machine definitions and connection topology. Only simulate connected relevant systems using event-driven dirty updates; use simple readable status outputs and reusable inspection panels. Build one test bench with several swappable parts and validate type compatibility and missing components."
+            ]
+          },
+          {
+            "id": "phase-4",
+            "title": "Phase 4 — First physical repair job",
+            "items": [
+              "Add a small docked shuttle with a removable access hatch and a few reachable systems. Create a first contract: inspect, identify blown fuse or disconnected cable, replace/reconnect it, test a coolant valve and verify machine operation. Show visible physical state changes and clear completion criteria; no generic click-to-fill progress bars.",
+              "Implement a small inventory with part IDs and mounting slots, safe undo/reset for the test job, repair validation and a job summary. Preserve the existing hangar visual quality and keep simulated equipment limited to the active job."
+            ]
+          },
+          {
+            "id": "phase-5",
+            "title": "Phase 5 — Atmosphere, sound and material refinement",
+            "items": [
+              "Review actual frame diagnostics and close-up screenshots before adding detail. Add material variants, refined decals, local sound zones, subtle machinery movement, bounded sparks/steam and door/footstep sounds. Reuse atlases and instanced assets; add expensive effects only behind a quality preset.",
+              "Improve believable scale and transitions between brightly lit work areas and quieter corridors. Ensure navigation remains readable. Compare the same repeatable route before/after at all presets; keep visual changes if they meet the measured budget."
+            ]
+          },
+          {
+            "id": "phase-6",
+            "title": "Phase 6 — Persistent environment and reliable export",
+            "items": [
+              "Version the local save schema for player location, settings, interactable state, parts, job state and completed tasks; save only state deltas rather than complete geometry. Validate schema and provide reset/backup/export/import with safe limits. Keep deterministic stable room/entity IDs.",
+              "Test reload mid-job, missing parts, invalid saves, blocked spawn positions, offline export, audio initialization, mobile/desktop controls and long sessions. Document actual renderer dependencies and performance. Gate the larger career on the accepted scene and stable persistence."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ship-repair-career",
+        "title": "Ship Repair Career Expansion",
+        "description": "Six phases for physical tools, diagnostics, modular ship interiors and a working repair career.",
+        "preamble": "Build Voidworks as a standalone first-person true-3D browser experience with original, grounded near-future industrial sci-fi art and long-term orbital worldbuilding. Phase 1 creates a new visual prototype; later phases extend existing working code, assets, saves and controls without rewriting. Prioritize realistic materials, human scale, modular environment/ship/component catalogues, measured performance and bounded simulation. Complete only the selected phase; no giant station or full repair simulation during the initial visual test. Use original assets and explicitly report actual testing and export limitations.",
+        "phases": [
+          {
+            "id": "phase-7",
+            "title": "Phase 7 — Physical toolset and work actions",
+            "items": [
+              "Add reusable scanner, wrench, repair torch, cable tool and diagnostic tablet, with tool compatibility and visible feedback. Interactions include access, unfasten, disconnect, remove, install and test. Use simplified fictional engineering and avoid tedious repetitive clicks. Reuse component sockets and inventory."
+            ]
+          },
+          {
+            "id": "phase-8",
+            "title": "Phase 8 — Diagnostic gameplay and connected faults",
+            "items": [
+              "Model fictional power, coolant and signal connections as bounded graphs; derive system status from installed parts, faults and switches. Add diagnostic readings, isolate/test actions, fault clues and repair verification. Avoid continuous full-network recomputation; update dirty subsystems and use deterministic test cases."
+            ]
+          },
+          {
+            "id": "phase-9",
+            "title": "Phase 9 — Modular walkable ship interiors",
+            "items": [
+              "Create reusable ship-room and corridor kits that share station materials and props, with ship class definitions, room placement, sockets, entry points and component layouts. Add two original ship designs with engineering and cargo areas. Load ship interiors as independent sectors when needed; preserve spatial continuity and stable IDs."
+            ]
+          },
+          {
+            "id": "phase-10",
+            "title": "Phase 10 — Contract catalogue and varied repairs",
+            "items": [
+              "Add routine repairs, inspections, emergency failures, salvage refits and restoration contracts using shared objectives, fault templates, ship classes, rewards and difficulty. Seed faults with validation so repairs are solvable; clearly show completion and optional work. No need for new code per individual job."
+            ]
+          },
+          {
+            "id": "phase-11",
+            "title": "Phase 11 — Workshop career and expansion",
+            "items": [
+              "Add fictional credits, parts storage, supplier orders, unlockable tools and workshop bays; balance toward meaningful progression rather than grind. Use data-driven catalogues, transparent costs and no real-money purchases. Keep walking and physical repair central."
+            ]
+          },
+          {
+            "id": "phase-12",
+            "title": "Phase 12 — Advanced engineering systems",
+            "items": [
+              "Expand linked fictional power, propulsion, cooling, life support, navigation and hull integrity with reusable subsystem definitions and failure propagation bounded by events. Add pressure-test and restart procedures, safety interlocks and complex repairs. Profile larger ships; avoid full fluid/thermal simulation, uncontrolled physics or unnecessary updates."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "orbital-worldbuilding",
+        "title": "Orbital Worldbuilding & Long-Term Expansion",
+        "description": "Six phases for a large, grounded persistent orbital world built from the accepted foundations.",
+        "preamble": "Build Voidworks as a standalone first-person true-3D browser experience with original, grounded near-future industrial sci-fi art and long-term orbital worldbuilding. Phase 1 creates a new visual prototype; later phases extend existing working code, assets, saves and controls without rewriting. Prioritize realistic materials, human scale, modular environment/ship/component catalogues, measured performance and bounded simulation. Complete only the selected phase; no giant station or full repair simulation during the initial visual test. Use original assets and explicitly report actual testing and export limitations.",
+        "phases": [
+          {
+            "id": "phase-13",
+            "title": "Phase 13 — Orbital dockyard sectors and streaming",
+            "items": [
+              "Expand to multiple bays, service tunnels, workshops, cargo zones and command spaces using the original modular kit. Define a sector/portal graph with async staged loading and bounded asset caches, conservative visibility and independent state persistence. Keep nearby sectors detailed and distant sectors inactive; profile walking through boundaries and large sightlines. No entire-station simulation."
+            ]
+          },
+          {
+            "id": "phase-14",
+            "title": "Phase 14 — Factions, manufacturers and believable worldbuilding",
+            "items": [
+              "Create original near-future factions, corporate operators, independent crews and ship manufacturers with coherent material palettes, equipment standards, history, signage and ship variants. Use reusable data and compatible sockets rather than duplicating every mesh. Add station directories, logs and contract context; avoid copying names or assets from The Expanse."
+            ]
+          },
+          {
+            "id": "phase-15",
+            "title": "Phase 15 — Living station and orbital traffic",
+            "items": [
+              "Add background traffic represented by lightweight distant models or impostors, dock schedules, announcements and optional sparse crew NPCs. Simulate offscreen movement and jobs as coarse state/timestamps, not full physics/AI. Use local active-sector agents and budgeted updates only; ensure ambient life does not compromise frame pacing."
+            ]
+          },
+          {
+            "id": "phase-16",
+            "title": "Phase 16 — Derelict recovery and restoration",
+            "items": [
+              "Add abandoned or purchased spacecraft with staged damage surveys, reusable repair tasks, salvage inventory and restoration milestones. Use separately loaded ship instances and sparse condition records. Support rebuilding ships into operational or resale condition; no mandatory combat or universe-scale flight yet."
+            ]
+          },
+          {
+            "id": "phase-17",
+            "title": "Phase 17 — Shipyard company and station economy",
+            "items": [
+              "Add staff, parts procurement, bay scheduling, repair contracts, revenue and operating costs with a compact optional management interface. Offscreen jobs advance through discrete events and deadlines; keep the player free to personally perform work. Ensure all systems connect to the existing component and contract catalogues."
+            ]
+          },
+          {
+            "id": "phase-18",
+            "title": "Phase 18 — Persistent orbital world and long-term expansion gate",
+            "items": [
+              "Connect repair, career, multiple dockyard sectors, traffic, factions and restoration into a cohesive persistent world. Establish data-driven station/ship templates, optional travel between separately loaded locations and a roadmap toward larger space habitats, without requiring a seamless solar system. Profile worst-case scenes, memory, loading, save migration and long sessions before expanding. Preserve realistic grounded art direction and the personal engineering loop."
+            ]
+          }
+        ]
+      }
+    ]
   }
 ];
 // Public owner-supplied Perchance credentials; never use personal account passwords here.
@@ -6844,6 +7043,7 @@ const DEVELOPMENT = {
 };
 
 const ART = {
+"voidworks": '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="vwbg" x2="0" y2="1"><stop stop-color="#101a24"/><stop offset="1" stop-color="#47555e"/></linearGradient><linearGradient id="vwmetal" x2="0" y2="1"><stop stop-color="#7f919a"/><stop offset=".5" stop-color="#263640"/><stop offset="1" stop-color="#101b23"/></linearGradient><radialGradient id="vwlight"><stop stop-color="#c5e9ed" stop-opacity=".6"/><stop offset="1" stop-color="#c5e9ed" stop-opacity="0"/></radialGradient></defs><rect width="480" height="240" fill="url(#vwbg)"/><path d="M0 0L155 75H325L480 0V240L325 165H155L0 240Z" fill="#34444e"/><path d="M0 240L155 165H325L480 240Z" fill="#4c5c62"/><path d="M0 0L155 75H325L480 0Z" fill="#1b2933"/><rect x="155" y="75" width="170" height="90" fill="#0a151e" stroke="#83949a" stroke-width="5"/><circle cx="275" cy="100" r="17" fill="#698998" opacity=".7"/><g stroke="#71838b" stroke-width="5" fill="none"><path d="M18 7V226M95 42V201M152 72V166M328 72V166M385 42V201M462 7V226"/></g><g stroke="#d8e6de" stroke-width="3"><path d="M25 21L140 77M455 21L340 77M96 47L148 79M384 47L332 79"/></g><ellipse cx="240" cy="111" rx="170" ry="105" fill="url(#vwlight)"/><path d="M94 163L153 129L281 111L371 139L382 158L315 175L150 181Z" fill="url(#vwmetal)" stroke="#93a5aa" stroke-width="1.8"/><path d="M153 129L196 106L270 103L302 117L281 128Z" fill="#647982" stroke="#9dadb4"/><path d="M200 109L269 107L283 116L207 124Z" fill="#193c4e"/><path d="M98 164L150 176L316 171L378 155" fill="none" stroke="#b7aa82" stroke-width="3"/><g stroke="#a6b4b5" stroke-width="3"><path d="M173 179L166 191H151M303 174L309 188H325"/></g><g stroke="#d6a34c" stroke-width="3" fill="none"><path d="M0 226L144 189M480 226L336 189"/></g><g fill="#d8a84f"><rect x="21" y="118" width="8" height="21"/><rect x="451" y="118" width="8" height="21"/></g><g stroke="#6e7f82" opacity=".55"><path d="M0 211H480M0 228H480M202 187L174 240M278 187L306 240"/></g></svg>',
 "pocket-parlour": '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="ppbg" x2="1" y2="1"><stop stop-color="#184d46"/><stop offset="1" stop-color="#0d222b"/></linearGradient><linearGradient id="ppcard" x2="0" y2="1"><stop stop-color="#fff9e8"/><stop offset="1" stop-color="#d8c8aa"/></linearGradient></defs><rect width="480" height="240" fill="url(#ppbg)"/><ellipse cx="240" cy="141" rx="205" ry="92" fill="#42665b" opacity=".4"/><g transform="translate(70 48) rotate(-13 40 60)"><rect x="4" y="5" width="84" height="123" rx="8" fill="#071a1b" opacity=".6"/><rect width="84" height="123" rx="8" fill="url(#ppcard)"/><text x="8" y="24" font-family="Georgia,serif" font-size="20" fill="#a3373e">A</text><path d="M42 84C20 66 13 54 25 45 32 39 40 45 42 51 45 45 53 39 60 45 72 54 64 66 42 84Z" fill="#b83c46"/></g><g transform="translate(142 58) rotate(9 40 60)"><rect width="84" height="123" rx="8" fill="url(#ppcard)" stroke="#bcb49d"/><text x="8" y="24" font-family="Georgia,serif" font-size="20" fill="#182b32">K</text><path d="M42 42L25 62Q17 80 34 79L40 74 36 89H48L44 74 51 79Q67 80 59 62Z" fill="#233a44"/></g><g transform="translate(265 35)" stroke="#d9c697" stroke-width="2"><path d="M0 0H58V17C75 6 83 32 58 34V58H37C47 39 12 39 22 58H0Z" fill="#d49854"/><path d="M62 0H120V58H96C105 78 76 78 84 58H62V34C87 32 79 6 62 17Z" fill="#7ca8b0"/><path d="M0 62H22C12 43 47 43 37 62H58V86C39 77 39 109 58 99V120H0Z" fill="#a4b76e"/><path d="M62 62H84C76 82 105 82 96 62H120V120H62V99C43 109 43 77 62 86Z" fill="#b96c68"/></g><g transform="translate(260 176)"><rect width="40" height="40" rx="6" fill="#f3ead8"/><g fill="#24434b"><circle cx="11" cy="11" r="3"/><circle cx="29" cy="11" r="3"/><circle cx="20" cy="20" r="3"/><circle cx="11" cy="29" r="3"/><circle cx="29" cy="29" r="3"/></g></g><g transform="translate(319 176)"><circle cx="23" cy="20" r="21" fill="#c97d4e" stroke="#f5cc84" stroke-width="3"/><circle cx="23" cy="20" r="13" fill="none" stroke="#f5cc84" stroke-width="2" stroke-dasharray="4 4"/></g></svg>',
 "blast-thru": '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="btbg" x2="0" y2="1"><stop stop-color="#17223a"/><stop offset="1" stop-color="#060910"/></linearGradient><linearGradient id="btsteel" x2="0" y2="1"><stop stop-color="#e7eff7"/><stop offset=".45" stop-color="#8495aa"/><stop offset="1" stop-color="#354252"/></linearGradient><linearGradient id="btlava" x2="0" y2="1"><stop stop-color="#ffe18a"/><stop offset=".45" stop-color="#f36a22"/><stop offset="1" stop-color="#8f2016"/></linearGradient></defs><rect width="480" height="240" fill="url(#btbg)"/><g stroke="#d9ecff" stroke-opacity=".4" stroke-width="1.2"><rect x="35" y="20" width="55" height="20" rx="2" fill="url(#btsteel)"/><rect x="94" y="20" width="55" height="20" rx="2" fill="url(#btsteel)"/><rect x="153" y="20" width="55" height="20" rx="2" fill="url(#btsteel)"/><rect x="212" y="20" width="55" height="20" rx="2" fill="url(#btsteel)"/><rect x="271" y="20" width="55" height="20" rx="2" fill="url(#btsteel)"/><rect x="330" y="20" width="55" height="20" rx="2" fill="url(#btsteel)"/><rect x="389" y="20" width="55" height="20" rx="2" fill="url(#btsteel)"/><rect x="35" y="45" width="55" height="20" rx="2" fill="#59677b"/><rect x="94" y="45" width="55" height="20" rx="2" fill="#59677b"/><rect x="153" y="45" width="55" height="20" rx="2" fill="#59677b"/><rect x="212" y="45" width="55" height="20" rx="2" fill="#59677b"/><rect x="271" y="45" width="55" height="20" rx="2" fill="#59677b"/><rect x="330" y="45" width="55" height="20" rx="2" fill="#59677b"/><rect x="389" y="45" width="55" height="20" rx="2" fill="#59677b"/><rect x="35" y="70" width="55" height="20" rx="2" fill="url(#btlava)"/><rect x="94" y="70" width="55" height="20" rx="2" fill="url(#btlava)"/><rect x="153" y="70" width="55" height="20" rx="2" fill="url(#btlava)"/><rect x="212" y="70" width="55" height="20" rx="2" fill="url(#btlava)"/><rect x="271" y="70" width="55" height="20" rx="2" fill="url(#btlava)"/><rect x="330" y="70" width="55" height="20" rx="2" fill="url(#btlava)"/><rect x="389" y="70" width="55" height="20" rx="2" fill="url(#btlava)"/><rect x="35" y="95" width="55" height="20" rx="2" fill="#7037a3"/><rect x="94" y="95" width="55" height="20" rx="2" fill="#286eb6"/><rect x="153" y="95" width="55" height="20" rx="2" fill="#7037a3"/><rect x="212" y="95" width="55" height="20" rx="2" fill="#286eb6"/><rect x="271" y="95" width="55" height="20" rx="2" fill="#7037a3"/><rect x="330" y="95" width="55" height="20" rx="2" fill="#286eb6"/><rect x="389" y="95" width="55" height="20" rx="2" fill="#7037a3"/></g><path d="M260 199L310 161L354 120" fill="none" stroke="#fff5b5" stroke-width="7" opacity=".24"/><circle cx="354" cy="120" r="8" fill="#fff4c1"/><g fill="#ffb23e"><path d="M350 112l-12-16 5 19-16 3 18 4-3 16 10-14 15 9-7-15 16-7-18 1 2-17z"/></g><rect x="163" y="145" width="22" height="20" rx="4" fill="#227ce4" stroke="#9edcff"/><path d="M174 149v12m-6-6h12" stroke="#fff" stroke-width="2"/><rect x="290" y="164" width="22" height="20" rx="4" fill="#c22d42" stroke="#ff9eaa"/><path d="M296 174h10" stroke="#fff" stroke-width="2"/><rect x="188" y="211" width="105" height="13" rx="4" fill="url(#btsteel)" stroke="#dbeaff"/><path d="M197 213h88" stroke="#fff" opacity=".6"/></svg>',
 "whispering-pines": '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="wpSky" x2="0" y2="1"><stop stop-color="#253e45"/><stop offset="1" stop-color="#b7c9a6"/></linearGradient><linearGradient id="wpGround" x2="0" y2="1"><stop stop-color="#455e43"/><stop offset="1" stop-color="#102a20"/></linearGradient></defs><rect width="480" height="240" fill="url(#wpSky)"/><circle cx="321" cy="60" r="31" fill="#e6e7b7" opacity=".68"/><path d="M0 127L74 58 138 111 219 43 296 104 369 50 480 128V240H0Z" fill="#708c87"/><path d="M0 146Q97 84 184 135T350 113T480 130V240H0Z" fill="#658171"/><path d="M-3 104L-10 128.75H-6.6L-13.4 144.7H-8.8L-16 154H-5V166H-1V154H10L2.8 144.7H7.4L0.5999999999999996 128.75H4Z" fill="#46675c"/><path d="M30 101.09297426825682L21.6 131.24297426825683H25.68L17.52 150.67297426825684H23.04L14.399999999999999 163.09297426825682H28V175.09297426825682H32V163.09297426825682H45.6L36.96 150.67297426825684H42.480000000000004L34.32 131.24297426825683H38.4Z" fill="#46675c"/><path d="M63 72.43197504692071L53.2 107.98197504692071H57.96L48.44 130.89197504692072H54.88L44.8 146.4319750469207H61V158.4319750469207H65V146.4319750469207H81.2L71.12 130.89197504692072H77.56L68.04 107.98197504692071H72.8Z" fill="#46675c"/><path d="M96 65.20584501801073L89 106.15584501801072H92.4L85.6 132.54584501801074H90.2L83 151.20584501801073H94V163.20584501801073H98V151.20584501801073H109L101.8 132.54584501801074H106.4L99.6 106.15584501801072H103Z" fill="#46675c"/><path d="M129 113.89358246623382L120.6 138.64358246623382H124.68L116.52 154.5935824662338H122.04L113.4 163.89358246623382H127V175.89358246623382H131V163.89358246623382H144.6L135.96 154.5935824662338H141.48L133.32 138.64358246623382H137.4Z" fill="#46675c"/><path d="M162 86.55978889110631L152.2 116.70978889110631H156.96L147.44 136.13978889110632H153.88L143.8 148.5597888911063H160V160.5597888911063H164V148.5597888911063H180.2L170.12 136.13978889110632H176.56L167.04 116.70978889110631H171.8Z" fill="#46675c"/><path d="M195 74.63427081999566L188 110.18427081999566H191.4L184.6 133.09427081999567H189.2L182 148.63427081999566H193V160.63427081999566H197V148.63427081999566H208L200.8 133.09427081999567H205.4L198.6 110.18427081999566H202Z" fill="#46675c"/><path d="M228 77.90607355694871L219.6 118.8560735569487H223.68L215.52 145.24607355694872H221.04L212.4 163.9060735569487H226V175.9060735569487H230V163.9060735569487H243.6L234.96 145.24607355694872H240.48L232.32 118.8560735569487H236.4Z" fill="#46675c"/><path d="M261 101.12096683334934L251.2 125.87096683334934H255.96L246.44 141.82096683334933H252.88L242.8 151.12096683334934H259V163.12096683334934H263V151.12096683334934H279.2L269.12 141.82096683334933H275.56L266.04 125.87096683334934H270.8Z" fill="#46675c"/><path d="M294 84.49012753228322L287 114.64012753228323H290.4L283.6 134.0701275322832H288.2L281 146.49012753228322H292V158.49012753228322H296V146.49012753228322H307L299.8 134.0701275322832H304.4L297.6 114.64012753228323H301Z" fill="#46675c"/><path d="M327 89.12945250727628L318.6 124.67945250727628H322.68L314.52 147.5894525072763H320.04L311.4 163.12945250727628H325V175.12945250727628H329V163.12945250727628H342.6L333.96 147.5894525072763H339.48L331.32 124.67945250727628H335.4Z" fill="#46675c"/><path d="M360 67.91148690709596L350.2 108.86148690709595H354.96L345.44 135.25148690709597H351.88L341.8 153.91148690709596H358V165.91148690709596H362V153.91148690709596H378.2L368.12 135.25148690709597H374.56L365.04 108.86148690709595H369.8Z" fill="#46675c"/><path d="M393 94.94421637993375L386 119.69421637993375H389.4L382.6 135.64421637993374H387.2L380 144.94421637993375H391V156.94421637993375H395V144.94421637993375H406L398.8 135.64421637993374H403.4L396.6 119.69421637993375H400Z" fill="#46675c"/><path d="M426 99.62558450479602L417.6 129.77558450479603H421.68L413.52 149.20558450479604H419.04L410.4 161.62558450479602H424V173.62558450479602H428V161.62558450479602H441.6L432.96 149.20558450479604H438.48L430.32 129.77558450479603H434.4Z" fill="#46675c"/><path d="M459 82.70905788307869L449.2 118.25905788307868H453.96L444.44 141.1690578830787H450.88L440.8 156.70905788307869H457V168.70905788307869H461V156.70905788307869H477.2L467.12 141.1690578830787H473.56L464.04 118.25905788307868H468.8Z" fill="#46675c"/><path d="M492 58.11968375907139L485 99.06968375907138H488.4L481.6 125.4596837590714H486.2L479 144.1196837590714H490V156.1196837590714H494V144.1196837590714H505L497.8 125.4596837590714H502.4L495.6 99.06968375907138H499Z" fill="#46675c"/><path d="M0 160Q95 115 205 167T480 155V240H0Z" fill="url(#wpGround)"/><path d="M248 240L190 193 246 161 287 165 222 195 321 240Z" fill="#adad82" opacity=".85"/><path d="M-10 66L-36.25 143.85H-23.5L-49 194.01999999999998H-31.75L-58.75 234H-12V246H-8V234H38.75L11.75 194.01999999999998H29L3.5 143.85H16.25Z" fill="#153e32"/><path d="M48 72L30.85 138.14999999999998H39.18L22.52 180.78H33.79L16.15 214H46V226H50V214H79.85L62.21 180.78H73.48L56.82 138.14999999999998H65.15Z" fill="#153e32"/><path d="M91 130L75.25 177.25H82.9L67.6 207.7H77.95L61.75 230H89V242H93V230H120.25L104.05 207.7H114.4L99.1 177.25H106.75Z" fill="#153e32"/><path d="M146 104L136.2 144.5H140.96L131.44 170.6H137.88L127.8 189H144V201H148V189H164.2L154.12 170.6H160.56L151.04 144.5H155.8Z" fill="#153e32"/><path d="M360 90L344.25 142.64999999999998H351.9L336.6 176.57999999999998H346.95L330.75 202H358V214H362V202H389.25L373.05 176.57999999999998H383.4L368.1 142.64999999999998H375.75Z" fill="#153e32"/><path d="M405 78L381.55 151.35H392.94L370.15999999999997 198.62H385.57L361.45 236H403V248H407V236H448.55L424.43 198.62H439.84000000000003L417.06 151.35H428.45Z" fill="#153e32"/><path d="M473 45L446.05 133.64999999999998H459.14L432.96 190.78H450.67L422.95 237H471V249H475V237H523.05L495.33 190.78H513.04L486.86 133.64999999999998H499.95Z" fill="#153e32"/><path d="M0 175Q127 143 240 172T480 157" fill="none" stroke="#c2d3c0" stroke-width="18" opacity=".16"/><text x="240" y="45" fill="#f2f2d8" font-family="Georgia,serif" font-size="21" text-anchor="middle" letter-spacing="4">WHISPERING PINES</text></svg>',
