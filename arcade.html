@@ -7167,6 +7167,262 @@ const GAMES = [
       }
     ]
   }
+,
+  {
+    "id": "sector-dominion",
+    "title": "Sector Dominion",
+    "category": "Strategy",
+    "planned": true,
+    "file": null,
+    "theme": "sector-dominion",
+    "description": "Planned turn-based sci-fi conquest: command armies on an angled territorial map, develop regions and resolve battles through animated casualty bars.",
+    "summary": "Planned concept, not yet playable. A Total War-inspired strategic campaign focused on territory control, raising armies, movement, economic development and rebuilding after battles. Begin with a visually compelling but deliberately small prototype: an angled interactive sci-fi world map, original factions, adjacent territories, army composition and a quick visual auto-resolver that shows breaking force bars, casualties, retreats and capture results. Expand the campaign systems before considering a separate optional real-time battle mode. Sci-fi is the provisional theme; keep the underlying campaign data independent of the art direction.",
+    "contents": [
+      {
+        "title": "Proposed campaign map",
+        "items": [
+          "Angled strategic map — A large readable world with irregular contiguous territories, colored borders, terrain, settlements, region labels and army markers.",
+          "Turn-based conquest — Select armies, move between adjacent regions, invade, defend borders and end turns.",
+          "Faction ownership — Capture territories, identify front lines and follow rival expansion."
+        ]
+      },
+      {
+        "title": "Proposed armies & combat",
+        "items": [
+          "Army composition — Recruit infantry, armor, ranged/support and specialist units with different roles and strengths.",
+          "Visual auto-resolve — Compare formations through segmented strength bars, animated losses, brief camera shake and clear winner/retreat results.",
+          "Persistent casualties — Surviving formations return to the map with actual remaining strength; rebuild and reinforce before advancing."
+        ]
+      },
+      {
+        "title": "Proposed territory management",
+        "items": [
+          "Economy & recruitment — Regions supply income, production, manpower and strategic bonuses.",
+          "Strategic choices — Invest in recruitment, defenses, recovery and valuable locations.",
+          "Campaign foundation — Reusable rules, faction data, battle interfaces and saves; no real-time tactical combat in the initial version."
+        ]
+      }
+    ],
+    "ideas": [
+      {
+        "id": "grand-campaign-foundation",
+        "title": "01 — Grand Campaign Foundation (start here)",
+        "description": "Eight ordered passes. First build a small visually playable campaign slice, then deepen map interaction, turn flow, armies, territory income and animated battle resolution.",
+        "preamble": "Build Sector Dominion as a standalone turn-based sci-fi grand strategy browser game, inspired by the campaign-map experience of Total War, with original assets and factions. Phase 1 creates a compact playable prototype; all following phases extend the existing game rather than rewriting it. Use a genuine angled 3D or coherent isometric-style interactive territorial map, reusable data registries, clear visual feedback and a responsive interface. Keep the initial scope barebones, readable and easy to inspect. No real-time tactical battlefield or expensive per-soldier simulation; battles resolve through a fast deterministic aggregate simulation and an animated presentation of its results. Preserve existing controls, rules, stable IDs, saved campaigns, offline export and performance; implement only the selected phase, report actual tests and fix regressions before expanding. Keep rules separate from rendering and theme assets so future medieval-fantasy variants or real-time battle modules can reuse the campaign framework.",
+        "phases": [
+          {
+            "id": "phase-1",
+            "title": "Phase 1 — Barebones angled conquest prototype",
+            "items": [
+              "Create the first standalone playable slice, not a giant full game: one fictional sci-fi continent with approximately 18–24 irregular contiguous territories, three original factions, a player army and a few rival armies. Use a genuine 3D angled-down orthographic map or a coherent isometric-style rendered map with raised terrain, water, mountains, settlement markers and readable faction borders. Make the world occupy most of the screen, with pan, zoom, selection highlighting and a compact contextual side panel rather than a spreadsheet UI.",
+              "Include minimal working selection, adjacent territory movement, basic recruitment, a simple end-turn action and one attack flow with quick aggregate battle outcome. Show opposing segmented army strength bars and a brief animated loss sequence; persist survivors and ownership changes. Use modest starter unit counts and clearly labeled prototype rules. This is a visual/mechanical proof, not a full campaign.",
+              "Keep stable territory/faction/army/unit IDs and explicit adjacency in data, separate campaign state from map rendering, centralize turn and combat actions, and include a reset/sample scenario plus optional diagnostics. Test a complete move/attack/end-turn loop, readable map at several zooms and basic offline export. Do not add diplomacy, tech trees, real-time battles or complex AI in this phase."
+            ]
+          },
+          {
+            "id": "phase-2",
+            "title": "Phase 2 — Map interaction, territories & faction ownership",
+            "items": [
+              "Refine the angled campaign map with readable irregular boundaries, raised landforms, roads or routes, settlement icons and selected/hovered/owned/hostile states. Keep underlying territory geometry and adjacency authoritative; validate no overlapping or unreachable playable regions.",
+              "Add smooth pan/zoom, fit-map, territory and faction selection, contextual information, army markers and movement previews; make labels scale or hide by zoom. Use shared assets and batched rendering; add mouse and touch controls. Preserve the Phase 1 scenario and IDs."
+            ]
+          },
+          {
+            "id": "phase-3",
+            "title": "Phase 3 — Turn flow, army creation & movement",
+            "items": [
+              "Create a single turn manager and action-validation layer for player and AI. Define action points or movement allowances, adjacency, friendly stacking limits and occupied/hostile territory rules. Support select, move, merge and split armies, and show remaining movement and legal destinations.",
+              "Use persistent armies containing unit formations with current/max headcount, type, experience and readiness fields. Keep movement animation cosmetic and reject illegal or duplicate actions; reset allowances exactly once per turn. Add a clear end-turn button and compact event log."
+            ]
+          },
+          {
+            "id": "phase-4",
+            "title": "Phase 4 — Territory economy & basic recruitment",
+            "items": [
+              "Add territory definitions with population/manpower, income, industrial capacity, settlement tier and recruitment access. Start with a small currency/resource model and a few meaningful region types. Compute per-turn income and upkeep once, with transparent breakdowns and no continuous global simulation.",
+              "Add a basic region management panel for recruiting infantry, armor and support formations, construction of one production and one defensive upgrade, and queues with turn-based completion. Validate affordable transactions, captured territory queues, garrisons and save/load; no expansive economy yet."
+            ]
+          },
+          {
+            "id": "phase-5",
+            "title": "Phase 5 — Composition-aware battle resolver",
+            "items": [
+              "Implement a pure, seeded aggregate battle resolver using current formation strength, offensive/defensive roles, armor/support counters, readiness, terrain, fortifications and morale. Normalize contributions and bound randomness so army composition matters and outcomes are explainable; no per-soldier AI. Provide pre-battle estimates without revealing exact seeded rolls.",
+              "Return a structured immutable battle result with winner, losses by formation, surviving headcount, morale changes, retreat/capture decision and ordered presentation events. Use one resolver for player and AI. Add repeatable test scenarios for equal forces, hard counters, outnumbered armies, fortified defense and extreme cases; never let animations alter the outcome."
+            ]
+          },
+          {
+            "id": "phase-6",
+            "title": "Phase 6 — Animated auto-resolve, casualties & capture",
+            "items": [
+              "Create a dedicated short battle overlay: attacker and defender represented by stacked/segmented force bars, formation icons, readable composition and strength totals. Animate the authoritative battle event sequence over a few seconds: segments chip or break off, brief impact flashes, restrained camera shake, morale collapse/retreat and a decisive result. Include reduced-motion and skip/fast-forward, with identical final results.",
+              "Show detailed casualty counts, survivors, retreat location and territorial outcome. Commit the result exactly once; depleted units/armies disappear or retreat according to rules, survivors retain actual headcount, and territory ownership changes only on valid victory. Add a battle history entry. Test replay, skip, pause, ties, retreats and repeated attacks."
+            ]
+          },
+          {
+            "id": "phase-7",
+            "title": "Phase 7 — Enemy turn AI, expansion & retaliation",
+            "items": [
+              "Build simple deterministic rival turn logic using the same validated actions, economy, movement and resolver. Prioritize defending threatened regions, affordable recruitment, reachable expansion and reasonable attack odds. Bound candidate evaluations and turn time; no omniscient cheats by default.",
+              "Show short AI movement/attack summaries and optional fast turns. Test rival capture, defensive reactions, rebuilding weakened armies, blocked paths, stalemates and multiple turns without runaway resources or duplicate armies."
+            ]
+          },
+          {
+            "id": "phase-8",
+            "title": "Phase 8 — Campaign goals, saves & foundation acceptance",
+            "items": [
+              "Add simple conquest victory conditions, elimination/defeat rules, campaign restart and optional continue-after-victory. Provide versioned saves for map seed/scenario, turn, faction, territory, armies, queues and battle history with safe defaults and export/import. Keep all actions and auto-resolve outcomes consistent after reload.",
+              "Playtest the full loop: recruit, advance, attack, absorb casualties, retreat/reinforce and conquer. Tune starter balance, AI turn duration, camera readability, map performance, mobile UI and offline operation. Report actual test results and preserve a clean foundation before deeper mechanics."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "army-identity-strategy",
+        "title": "02 — Army Identity & Strategic Depth",
+        "description": "Eight focused passes deepen composition, regional strategy, rebuilding and campaign balance after the foundation is playable.",
+        "preamble": "Build Sector Dominion as a standalone turn-based sci-fi grand strategy browser game, inspired by the campaign-map experience of Total War, with original assets and factions. Extend the working campaign foundation from Major Plan 1; do not create a new game. Use a genuine angled 3D or coherent isometric-style interactive territorial map, reusable data registries, clear visual feedback and a responsive interface. Keep the initial scope barebones, readable and easy to inspect. No real-time tactical battlefield or expensive per-soldier simulation; battles resolve through a fast deterministic aggregate simulation and an animated presentation of its results. Preserve existing controls, rules, stable IDs, saved campaigns, offline export and performance; implement only the selected phase, report actual tests and fix regressions before expanding. Keep rules separate from rendering and theme assets so future medieval-fantasy variants or real-time battle modules can reuse the campaign framework.",
+        "phases": [
+          {
+            "id": "phase-9",
+            "title": "Phase 9 — Reusable unit classes & counters",
+            "items": [
+              "Extend the existing unit registry with a modest original sci-fi roster: line infantry, heavy infantry, light vehicles, armor, anti-armor, artillery and support. Assign role tags, current/max strength, costs, upkeep, recruitment time and readable strengths/weaknesses. Use a shared counter matrix and existing resolver rather than hardcoding separate battles.",
+              "Provide unit cards and a composition reference; test counter combinations and affordability. Keep a useful role for cheaper formations and avoid one dominant unit."
+            ]
+          },
+          {
+            "id": "phase-10",
+            "title": "Phase 10 — Army composition, formations & readiness",
+            "items": [
+              "Introduce configurable army capacity, formation roles, support limits, experience and readiness using the existing army schema. Composition should affect effective attack, defense and morale with clear diminishing returns; do not add real-time tactics.",
+              "Add a pre-battle comparison panel showing relevant advantages, disadvantages and expected outcome ranges. Test mixed vs single-role forces and ensure no duplicated stat logic."
+            ]
+          },
+          {
+            "id": "phase-11",
+            "title": "Phase 11 — Region bonuses, terrain & chokepoints",
+            "items": [
+              "Expand territory tags for mountain passes, river crossings, industrial hubs, resource districts, fortress regions and logistics corridors. Use adjacency and local bonuses consistently in movement, recruitment, defense and auto-resolve.",
+              "Make region values and chokepoints visible with togglable map overlays; ensure alternative strategies and no unavoidable permanent bottlenecks."
+            ]
+          },
+          {
+            "id": "phase-12",
+            "title": "Phase 12 — Reinforcement, recovery & rebuilding",
+            "items": [
+              "Introduce turn-based replenishment using existing manpower, local recruitment access and available funds. Let understrength formations recover, merge or be replaced; require sensible recovery time and preserve veteran experience. Add readiness recovery and optional supply penalties for isolated armies.",
+              "Show projected replenishment and costs before committing; test retreat/rebuild cycles, insufficient manpower, destroyed formations, captured supply regions and AI recovery. Casualties must remain meaningful without creating irreversible early snowballing."
+            ]
+          },
+          {
+            "id": "phase-13",
+            "title": "Phase 13 — Faction specialities & elite formations",
+            "items": [
+              "Give the three factions distinct visual palettes, recruitment profiles, doctrine modifiers and one or two signature units using existing registries. Preserve common rules and readable counterplay; no separate faction simulation engines.",
+              "Add unlock prerequisites and limits for elites, transparent ability descriptions and AI composition preferences. Test faction matchups and avoid stronger faction bonuses merely multiplying army size."
+            ]
+          },
+          {
+            "id": "phase-14",
+            "title": "Phase 14 — Battle reports & strategic intelligence",
+            "items": [
+              "Extend battle history with losses by unit type, combat modifiers, decisive turning points and a concise explanation of results. Provide before/after army comparisons and inspectable historical reports; reuse resolver outputs, never invent casualty numbers for animation.",
+              "Add a lightweight army intel model with observed strengths and uncertainty, optional visibility toggle for debugging and consistent map/UI information."
+            ]
+          },
+          {
+            "id": "phase-15",
+            "title": "Phase 15 — Threat map, borders & defensive planning",
+            "items": [
+              "Add map overlays for threatened territories, nearby army reach, supply/recruitment access, fortification levels and strategic value. Use cached per-turn calculations and the authoritative adjacency graph, not every-frame global searches.",
+              "Improve enemy decisions with visible threat/defense priorities and limited coordinated reinforcement. Provide useful player warnings without automating campaign decisions."
+            ]
+          },
+          {
+            "id": "phase-16",
+            "title": "Phase 16 — Strategic balance & multi-turn stress test",
+            "items": [
+              "Run seeded 20–50 turn simulations and player campaigns across multiple start positions; log income, recruitment, losses, faction control, AI action counts, turn time and stalemate/snowball trends. Add optional AI-only test mode and reproducible balance presets.",
+              "Tune economic growth, upkeep, reinforcement speed, composition counters and defensive advantages from measured outcomes. Keep settings transparent and preserve older campaign saves."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "world-flavor-expansion",
+        "title": "03 — World Flavor & Long-Term Expansion",
+        "description": "Eight later optional passes for faction identity, events, research, diplomacy, map variety and a future battle-mode interface.",
+        "preamble": "Build Sector Dominion as a standalone turn-based sci-fi grand strategy browser game, inspired by the campaign-map experience of Total War, with original assets and factions. Extend the working campaign foundation from Major Plan 1; do not create a new game. Use a genuine angled 3D or coherent isometric-style interactive territorial map, reusable data registries, clear visual feedback and a responsive interface. Keep the initial scope barebones, readable and easy to inspect. No real-time tactical battlefield or expensive per-soldier simulation; battles resolve through a fast deterministic aggregate simulation and an animated presentation of its results. Preserve existing controls, rules, stable IDs, saved campaigns, offline export and performance; implement only the selected phase, report actual tests and fix regressions before expanding. Keep rules separate from rendering and theme assets so future medieval-fantasy variants or real-time battle modules can reuse the campaign framework.",
+        "phases": [
+          {
+            "id": "phase-17",
+            "title": "Phase 17 — Faction identity & campaign worldbuilding",
+            "items": [
+              "Develop original sci-fi factions with distinct symbols, architecture, military doctrine, motivations and region naming. Add concise faction dossiers and map visual variations through shared asset/data registries.",
+              "Keep campaign rules independent of the sci-fi presentation so a future medieval-fantasy theme could reuse territory, army and economy logic without copying the entire game."
+            ]
+          },
+          {
+            "id": "phase-18",
+            "title": "Phase 18 — Events, crises & territory incidents",
+            "items": [
+              "Create a reusable event registry with conditions, choices, costs, cooldowns and bounded outcomes. Start with industrial breakdowns, frontier unrest, resource discoveries and military emergencies that interact with existing region/army state.",
+              "Use a compact turn report and seeded event selection; avoid excessive modal interruptions or arbitrary unavoidable losses. Test event persistence and AI handling."
+            ]
+          },
+          {
+            "id": "phase-19",
+            "title": "Phase 19 — Research, doctrines & upgrades",
+            "items": [
+              "Add a compact branching doctrine/research system with a few meaningful military, industrial and logistics choices. Reuse existing unit and region modifiers; make prerequisites and costs clear and keep upgrades bounded.",
+              "Support distinct campaign approaches without a huge tech tree. Test save compatibility, AI choices, unlocks and interactions with existing battle estimates."
+            ]
+          },
+          {
+            "id": "phase-20",
+            "title": "Phase 20 — Diplomacy foundations",
+            "items": [
+              "Add simple faction relations, peace/war states, non-aggression pacts and optional limited alliances using a centralized diplomacy state machine. Integrate legal movement, attack validation and AI decisions; avoid complex negotiation simulation at first.",
+              "Provide a compact faction relations panel and event history. Test agreements, war declaration, betrayal consequences and faction elimination without invalid or stranded armies."
+            ]
+          },
+          {
+            "id": "phase-21",
+            "title": "Phase 21 — Expanded maps & scenario catalogue",
+            "items": [
+              "Introduce reusable scenario definitions for larger continents, island chains or planetary sectors, varying faction starts, terrain, regional assets and victory rules. Preserve stable region IDs and validated adjacency; ensure all playable regions are reachable as intended.",
+              "Add a scenario selector and seeded variations only where sensible. Measure map render, AI turn times, memory and save size at larger territory counts."
+            ]
+          },
+          {
+            "id": "phase-22",
+            "title": "Phase 22 — Campaign presentation & map polish",
+            "items": [
+              "Refine original sci-fi terrain, settlements, roads, faction banners, army markers, region hover effects and smooth camera movement while preserving readable borders and selected states. Add subtle ambient effects and responsive UI polish; make animations optional.",
+              "Compare identical map scenes across graphics settings and verify zoomed-out readability, mobile controls, offline export and frame pacing."
+            ]
+          },
+          {
+            "id": "phase-23",
+            "title": "Phase 23 — Expanded auto-battle presentation",
+            "items": [
+              "Add optional richer abstract battle presentation using existing aggregate event outputs: formation cards, line shifts, reinforcement markers, morale and cinematic impact cues. Keep the quick auto-resolve option and skip/reduced-motion controls.",
+              "Do not add real-time agents or change the resolver based on visuals. Verify identical outcomes, casualty totals and state commits across all presentation modes."
+            ]
+          },
+          {
+            "id": "phase-24",
+            "title": "Phase 24 — Future tactical battle integration contract",
+            "items": [
+              "Define a versioned BattleRequest/BattleResult contract carrying campaign army composition, remaining strength, terrain, modifiers, seed and permitted retreat/capture outcomes. Extract a battle-mode interface so the existing auto-resolver remains the default and a future separate tactical simulation can return compatible results.",
+              "Use a mock alternate resolver solely to validate the interface, result validation, transactional state commit, cancellation and save/reload boundaries. Do not build a real-time battlefield, individual units or a second campaign engine in this phase."
+            ]
+          }
+        ]
+      }
+    ]
+  }
 ];
 // Public owner-supplied Perchance credentials; never use personal account passwords here.
 const DEVELOPMENT = {
@@ -7272,6 +7528,7 @@ const DEVELOPMENT = {
 };
 
 const ART = {
+"sector-dominion": '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="sdsky" x2="0" y2="1"><stop stop-color="#142c40"/><stop offset="1" stop-color="#06131e"/></linearGradient><linearGradient id="sdland" x2="0" y2="1"><stop stop-color="#627b75"/><stop offset="1" stop-color="#263c42"/></linearGradient></defs><rect width="480" height="240" fill="url(#sdsky)"/><g stroke="#34556a" stroke-width=".7" opacity=".45"><path d="M0 60H480M0 100H480M0 140H480M0 180H480M0 220H480M70 0L0 240M150 0L80 240M230 0L160 240M310 0L240 240M390 0L320 240M470 0L400 240"/></g><path d="M41 86L91 37L162 25L224 51L304 30L389 50L449 105L422 164L343 211L273 199L200 223L133 193L65 170L30 123Z" fill="#15252b" transform="translate(0 9)"/><g stroke="#b7e5e1" stroke-width="1.4" stroke-linejoin="round"><path d="M41 86L91 37L162 25L179 79L112 111L30 123Z" fill="#376b85"/><path d="M162 25L224 51L304 30L281 85L179 79Z" fill="#3c7b92"/><path d="M304 30L389 50L449 105L349 115L281 85Z" fill="#a15e54"/><path d="M30 123L112 111L150 160L133 193L65 170Z" fill="#345f83"/><path d="M112 111L179 79L281 85L246 140L150 160Z" fill="#588a79"/><path d="M281 85L349 115L332 166L246 140Z" fill="#976456"/><path d="M349 115L449 105L422 164L343 211L332 166Z" fill="#b17257"/><path d="M150 160L246 140L273 199L200 223L133 193Z" fill="#4a826d"/><path d="M246 140L332 166L343 211L273 199Z" fill="#667e62"/></g><g fill="none" stroke="#c5d5c9" stroke-width="1.5" opacity=".7" stroke-dasharray="4 4"><path d="M90 83L219 63L365 75L392 146L299 181L192 184L81 148L90 83M90 83L199 116L299 181M219 63L199 116L307 122L365 75"/></g><g fill="#d8e8e2" stroke="#20373e" stroke-width="1.5"><rect x="82" y="76" width="17" height="10" rx="2"/><rect x="211" y="56" width="17" height="10" rx="2"/><rect x="191" y="108" width="17" height="10" rx="2"/><rect x="357" y="69" width="17" height="10" rx="2"/><rect x="384" y="139" width="17" height="10" rx="2"/><rect x="291" y="173" width="17" height="10" rx="2"/><rect x="184" y="177" width="17" height="10" rx="2"/></g><g stroke="#e6ffff" stroke-width="1"><path d="M136 93l9-14 9 14-9 4Z" fill="#75c9f0"/><path d="M308 105l9-14 9 14-9 4Z" fill="#f39b76"/><path d="M223 153l9-14 9 14-9 4Z" fill="#a0d2a7"/></g><rect x="15" y="13" width="135" height="29" rx="4" fill="#101f2b" opacity=".93"/><text x="24" y="25" fill="#8eb7ca" font-size="8" font-family="monospace" letter-spacing="2">CAMPAIGN MAP</text><text x="24" y="36" fill="#ecf5f8" font-size="10" font-family="monospace">SECTOR DOMINION</text><g transform="translate(305 12)"><rect width="158" height="30" rx="4" fill="#102331" stroke="#446279"/><rect x="7" y="7" width="69" height="5" fill="#65b8e4"/><rect x="82" y="7" width="68" height="5" fill="#df8265"/><rect x="7" y="16" width="52" height="5" fill="#65b8e4"/><rect x="94" y="16" width="56" height="5" fill="#df8265"/></g></svg>',
 "marble-ascension": '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="masSky" x2="0" y2="1"><stop stop-color="#172e69"/><stop offset="1" stop-color="#9adbe4"/></linearGradient><radialGradient id="masBall" cx=".31" cy=".24" r=".77"><stop stop-color="#fff"/><stop offset=".13" stop-color="#b8f6ff"/><stop offset=".4" stop-color="#29c4e2"/><stop offset=".75" stop-color="#305bb9"/><stop offset="1" stop-color="#16265d"/></radialGradient><pattern id="masTile" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="skewX(-30)"><rect width="24" height="24" fill="#e5ad64"/><path d="M0 0H12V12H0ZM12 12H24V24H12Z" fill="#f8de9b"/></pattern></defs><rect width="480" height="240" fill="url(#masSky)"/><g fill="#e4f8ff" opacity=".32"><ellipse cx="52" cy="60" rx="66" ry="13"/><ellipse cx="387" cy="36" rx="78" ry="15"/><ellipse cx="439" cy="107" rx="66" ry="9"/></g><g stroke="#334467" stroke-width="2"><path d="M35 161L193 161L263 122L106 122Z" fill="url(#masTile)"/><path d="M35 161H193V176H35Z" fill="#795b75"/><path d="M193 161L263 122V137L193 176Z" fill="#545b80"/><path d="M237 111L351 111L402 81L287 81Z" fill="#8fd1cd"/><path d="M237 111H351V122H237Z" fill="#3e8795"/><path d="M351 111L402 81V92L351 122Z" fill="#326581"/><path d="M333 70L401 70L443 43L375 43Z" fill="#e2b87e"/><path d="M333 70H401V80H333Z" fill="#8a6776"/><path d="M70 194L246 194L324 148L145 148Z" fill="url(#masTile)"/><path d="M70 194H246V213H70Z" fill="#785674"/><path d="M246 194L324 148V167L246 213Z" fill="#555781"/></g><g fill="#f9f1a4" stroke="#fefbdf" stroke-width="1.5"><path d="M286 84L294 70L302 84L294 96Z"/><path d="M367 57L375 43L383 57L375 68Z"/></g><ellipse cx="175" cy="181" rx="37" ry="10" fill="#1a2546" opacity=".45"/><circle cx="175" cy="147" r="35" fill="url(#masBall)" stroke="#ddfaff" stroke-width="1.5"/><path d="M145 130Q176 120 199 151Q188 179 158 176Q180 153 145 130Z" fill="#f3a95d" opacity=".89"/><path d="M153 123Q172 110 190 126" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/><text x="240" y="25" text-anchor="middle" fill="#f3fbff" font-size="19" font-family="system-ui,sans-serif" font-weight="800" letter-spacing="2">MARBLE ASCENSION</text></svg>',
 "rural-driving-simulator": '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="rdsky" x2="0" y2="1"><stop stop-color="#779da5"/><stop offset="1" stop-color="#e0d9b2"/></linearGradient><linearGradient id="rdgrass" x2="0" y2="1"><stop stop-color="#829353"/><stop offset="1" stop-color="#364b32"/></linearGradient></defs><rect width="480" height="240" fill="url(#rdsky)"/><circle cx="365" cy="48" r="26" fill="#fff0c2" opacity=".75"/><path d="M0 116Q90 43 174 100T332 93T480 95V240H0Z" fill="#718b70"/><path d="M0 137Q101 79 213 124T480 105V240H0Z" fill="url(#rdgrass)"/><path d="M217 111C314 141 124 165 73 240H383C350 182 301 171 242 111Z" fill="#a8a18a"/><path d="M221 111C306 141 136 166 87 240H365C330 185 294 169 238 111Z" fill="#4e5552"/><path d="M229 113C275 143 216 169 229 240" fill="none" stroke="#e8d9a3" stroke-width="3" stroke-dasharray="12 13"/><g fill="#36533d"><path d="M30 58L9 117H51Z M65 72L42 138H88Z M433 50L405 126H461Z M391 74L372 130H410Z"/></g><g stroke="#817964" stroke-width="3"><path d="M0 172L125 139M0 184L125 145M0 155V190M32 149V180M64 142V170M96 135V157M125 133V150"/></g><path d="M323 100L365 77L404 98V128H323Z" fill="#ab8063"/><path d="M314 101L365 71L413 99Z" fill="#634b40"/><path d="M350 128V107H369V128Z" fill="#54473d"/><g transform="translate(205 164)"><ellipse cx="34" cy="46" rx="49" ry="9" fill="#252e28" opacity=".55"/><rect x="-7" y="19" width="13" height="26" rx="4" fill="#172322"/><rect x="62" y="19" width="13" height="26" rx="4" fill="#172322"/><path d="M0 13L13 0H54L68 13L72 35Q68 43 59 43H10Q0 43-4 35Z" fill="#a35d3e" stroke="#643d2b" stroke-width="2"/><path d="M11 13L18 3H49L57 13Z" fill="#9cb4af"/><rect x="3" y="26" width="13" height="6" rx="2" fill="#ea8a58"/><rect x="52" y="26" width="13" height="6" rx="2" fill="#ea8a58"/><rect x="25" y="31" width="18" height="6" fill="#e4dcc0"/></g><path d="M0 224H480V240H0Z" fill="#1b2a23" opacity=".6"/></svg>',
 "voidworks": '<svg viewBox="0 0 480 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="vwbg" x2="0" y2="1"><stop stop-color="#101a24"/><stop offset="1" stop-color="#47555e"/></linearGradient><linearGradient id="vwmetal" x2="0" y2="1"><stop stop-color="#7f919a"/><stop offset=".5" stop-color="#263640"/><stop offset="1" stop-color="#101b23"/></linearGradient><radialGradient id="vwlight"><stop stop-color="#c5e9ed" stop-opacity=".6"/><stop offset="1" stop-color="#c5e9ed" stop-opacity="0"/></radialGradient></defs><rect width="480" height="240" fill="url(#vwbg)"/><path d="M0 0L155 75H325L480 0V240L325 165H155L0 240Z" fill="#34444e"/><path d="M0 240L155 165H325L480 240Z" fill="#4c5c62"/><path d="M0 0L155 75H325L480 0Z" fill="#1b2933"/><rect x="155" y="75" width="170" height="90" fill="#0a151e" stroke="#83949a" stroke-width="5"/><circle cx="275" cy="100" r="17" fill="#698998" opacity=".7"/><g stroke="#71838b" stroke-width="5" fill="none"><path d="M18 7V226M95 42V201M152 72V166M328 72V166M385 42V201M462 7V226"/></g><g stroke="#d8e6de" stroke-width="3"><path d="M25 21L140 77M455 21L340 77M96 47L148 79M384 47L332 79"/></g><ellipse cx="240" cy="111" rx="170" ry="105" fill="url(#vwlight)"/><path d="M94 163L153 129L281 111L371 139L382 158L315 175L150 181Z" fill="url(#vwmetal)" stroke="#93a5aa" stroke-width="1.8"/><path d="M153 129L196 106L270 103L302 117L281 128Z" fill="#647982" stroke="#9dadb4"/><path d="M200 109L269 107L283 116L207 124Z" fill="#193c4e"/><path d="M98 164L150 176L316 171L378 155" fill="none" stroke="#b7aa82" stroke-width="3"/><g stroke="#a6b4b5" stroke-width="3"><path d="M173 179L166 191H151M303 174L309 188H325"/></g><g stroke="#d6a34c" stroke-width="3" fill="none"><path d="M0 226L144 189M480 226L336 189"/></g><g fill="#d8a84f"><rect x="21" y="118" width="8" height="21"/><rect x="451" y="118" width="8" height="21"/></g><g stroke="#6e7f82" opacity=".55"><path d="M0 211H480M0 228H480M202 187L174 240M278 187L306 240"/></g></svg>',
