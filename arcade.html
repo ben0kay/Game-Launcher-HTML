@@ -7940,7 +7940,143 @@ const GAMES = [
         ]
       }
     ]
-  }
+  },
+{
+  "id": "kitchen-companion",
+  "title": "Kitchen Companion",
+  "category": "Application",
+  "planned": true,
+  "file": null,
+  "theme": "kitchen-companion",
+  "description": "Planned mobile-first recipe calculator, smart grocery list, meal planner and personal kitchen assistant.",
+  "summary": "Planned standalone Perchance application, not yet playable or registered. A compact Android-first personal kitchen companion with recipe management, sensible ingredient scaling, food checklists, a voice-dictation-friendly grocery list, and future pantry, freezer and weekly meal-prep tools. Separate from the existing Ben's Kitchen homepage recipe utility.",
+  "contents": [
+    {
+      "title": "Core application",
+      "items": [
+        "Mobile-first recipe catalog with adjustable servings, practical fractions and cooking checklists.",
+        "Smart local grocery parsing, category grid and manual review of unfamiliar items.",
+        "Personal recipes and preferences saved on-device; offline HTML and JSON backup/import."
+      ]
+    },
+    {
+      "title": "Future expansion",
+      "items": [
+        "Pantry and freezer inventories, meal suggestions, weekly planning and consolidated groceries.",
+        "Meal-prep scheduling, estimated nutrition, costs and hands-free-friendly cooking mode."
+      ]
+    }
+  ],
+  "ideas": [
+    {
+      "id": "kitchen-foundation",
+      "title": "01 — Mobile kitchen companion foundation",
+      "description": "Build the fully working starter application in one coherent initial phase.",
+      "preamble": "Build Kitchen Companion as a standalone mobile-first HTML/CSS/JavaScript utility, not a game. Prioritize Android portrait use, compact accessible layouts, real working controls, localStorage persistence with versioned data, and offline HTML export. Implement only this phase, preserve existing data and behavior, reuse modular systems, and test on phone-sized viewports and after reload. Never replace working features with mock buttons or invent unsupported nutrition or conversion data.",
+      "phases": [
+        {
+          "id": "foundation",
+          "title": "Phase 1 — Complete mobile-first recipe and grocery framework",
+          "items": [
+            "Create a polished Android-first portrait application with a sophisticated dark sage-green theme, compact two-column recipe cards, genuine food photographs or embedded image assets, small headings, safe-area-aware bottom navigation and responsive controls. Use Recipes, Groceries, Calculator, Planner and Settings. Avoid desktop-first layouts, excessive scrolling, large banners and placeholder interactions; clearly label features deferred to later phases.",
+            "Create a reusable recipe database with stable IDs, meal category, photo, ingredients with base units and rounding rules, serving count, prep/cook times, nutritional estimates, steps, storage and reheating. Implement search, filters, favorites, create/edit/duplicate/delete with validation and confirmation. Include six example recipes for healthy high-protein handheld meal prep, including sage beef and egg burritos with an omelette attached to the tortilla, chicken cheddar pockets, chicken quesadillas and oat bars.",
+            "Build an interactive recipe detail view: serving +/- and direct entry; scale whole eggs and wraps sensibly, produce to practical quarters, seasonings to measuring-spoon fractions, and weights to whole grams. Use ingredient and preparation-step checkboxes with reset and cooking timers. Include safe refrigeration/freezing and air fryer reheating guidance and estimated nutrition labels.",
+            "Implement a persistent grocery list with manual items, quantities, custom categories, edit/delete, purchase checkboxes, hide/clear purchased, and compact collapsible two-column category tiles. Add scaled recipe ingredients directly. Implement local dictionary longest-phrase parsing for comma-free phone dictation, simple quantities, aliases such as beats→beets, review queue for unfamiliar phrases and locally learned category mappings. Never silently drop unknown text.",
+            "Create standalone recipe scaling, common cooking units, Celsius/Fahrenheit, weight and volume conversion; require an ingredient density for weight-to-volume conversions and distinguish US/metric measures. Implement versioned localStorage, robust validation, JSON backup/import with preview and non-destructive recovery, and a genuinely working standalone HTML export. Add an initial Planner view for basic daily breakfast/lunch assignments, or explicitly label advanced planning as upcoming. Test touch inputs, small phones, refresh persistence, checklists, parsing and exports."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kitchen-planning",
+      "title": "02 — Pantry, planning & meal-prep expansions",
+      "description": "Extend the working app with inventory, suggestions and an efficient weekly cooking workflow.",
+      "preamble": "Build Kitchen Companion as a standalone mobile-first HTML/CSS/JavaScript utility, not a game. Prioritize Android portrait use, compact accessible layouts, real working controls, localStorage persistence with versioned data, and offline HTML export. Implement only this phase, preserve existing data and behavior, reuse modular systems, and test on phone-sized viewports and after reload. Never replace working features with mock buttons or invent unsupported nutrition or conversion data.",
+      "phases": [
+        {
+          "id": "pantry",
+          "title": "Phase 2 — Fridge & pantry inventory",
+          "items": [
+            "Add a compact pantry/fridge registry with ingredient name, amount/unit, location, optional use-by date and notes. Support quick add, edit, consume, restock and move between locations. Match ingredients through stable normalized IDs and learned aliases; preserve ambiguous matches for review.",
+            "Add low-stock and optional expiry indicators, search and collapsible categories. Offer a deliberate grocery-to-pantry transfer when purchases are completed; never silently add inventory or subtract stock. Test partial quantities, duplicate items and persistence."
+          ]
+        },
+        {
+          "id": "suggestions",
+          "title": "Phase 3 — What can I cook?",
+          "items": [
+            "Compare recipe requirements at the selected serving count against the pantry registry. Show ready to cook, nearly ready, and missing ingredients with clear explanations; avoid treating incompatible units as equivalent or unknown stock as available.",
+            "Allow users to filter by meal, time, protein, and freezer/air fryer suitability. Add missing ingredients to groceries with a preview. Suggest substitutions only when they are explicitly defined and compatible; show allergen and nutrition changes where known."
+          ]
+        },
+        {
+          "id": "planner",
+          "title": "Phase 4 — Weekly meal planner",
+          "items": [
+            "Build a compact mobile week view with breakfast, lunch, dinner and optional snacks, date navigation, repeat meals and adjustable servings. Allow selecting saved recipes, leftovers or free-text meals. Distinguish cooking a batch from eating one portion so five burritos are not counted as five separate batches.",
+            "Store plans locally, support copying a week and editing single days, and show prep days and planned leftovers. Test date changes, replacing recipes and deleting a planned meal without deleting the original recipe."
+          ]
+        },
+        {
+          "id": "shopping",
+          "title": "Phase 5 — Combined shopping calculator",
+          "items": [
+            "Generate a grocery preview from selected meals or batch plans. Combine compatible ingredient IDs and units, apply rounding only after totaling when sensible, and offer optional subtraction of confirmed pantry stock. Show recipe contributions and distinguish optional ingredients.",
+            "Let users review quantities, resolve ambiguous units, choose categories and add to the existing grocery list. Avoid silent duplicate imports and preserve existing manually entered items and purchased flags."
+          ]
+        },
+        {
+          "id": "prep-assistant",
+          "title": "Phase 6 — Batch meal-prep assistant",
+          "items": [
+            "Create a cooking-session builder for several recipes with grouped preparation, shared chopping, equipment requirements and timers. Keep recipe-specific safety and sequencing intact; allow tasks to be reordered when compatible and checked individually.",
+            "Show a practical timeline with active versus passive cooking, configurable air fryer capacity and parallel work, not an invented precision schedule. Save session progress and allow reset or resume. Offer a final portioning and storage checklist."
+          ]
+        },
+        {
+          "id": "freezer",
+          "title": "Phase 7 — Freezer & prepared-meal inventory",
+          "items": [
+            "Track prepared meal batches by recipe, date, portions, location, storage notes and reheating instructions. Add fast Cooked batch, Eat one, Thaw and Discard actions with undo or confirmation for destructive changes.",
+            "Display remaining portions and older batches first; distinguish inventory from planned meals and link consumed portions to the planner without double counting. Support manual corrections, fridge transfers and storage guidance, and test six-burrito batch consumption across a week."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kitchen-advanced",
+      "title": "03 — Nutrition, budgeting & cooking experience",
+      "description": "Add useful personal analytics and a focused cooking interface after core workflows are stable.",
+      "preamble": "Build Kitchen Companion as a standalone mobile-first HTML/CSS/JavaScript utility, not a game. Prioritize Android portrait use, compact accessible layouts, real working controls, localStorage persistence with versioned data, and offline HTML export. Implement only this phase, preserve existing data and behavior, reuse modular systems, and test on phone-sized viewports and after reload. Never replace working features with mock buttons or invent unsupported nutrition or conversion data.",
+      "phases": [
+        {
+          "id": "nutrition",
+          "title": "Phase 8 — Nutrition & daily meal tracking",
+          "items": [
+            "Add optional daily meal logging with calories, protein, carbs and fat per serving and day totals. Reuse recipe nutrition records and actual consumed portions; allow manual entry and clear estimates or missing values rather than assuming zero.",
+            "Build compact weekly summaries and editable personal goals without prescribing medical diets. Keep tracking optional, allow date corrections and export, and test fractional portions and repeated meals."
+          ]
+        },
+        {
+          "id": "budget",
+          "title": "Phase 9 — Grocery costs & recipe budgeting",
+          "items": [
+            "Allow users to enter grocery prices manually with package size, unit, store and date, defaulting to CAD with configurable currency. Normalize compatible units and calculate estimated batch and per-portion costs with missing-price warnings.",
+            "Show grocery trip estimates, recent price history and weekly meal budget summaries. Distinguish measured purchase totals from recipe cost estimates; do not invent live supermarket prices. Test package conversions, rounding, substitutions and manual price updates."
+          ]
+        },
+        {
+          "id": "cooking-mode",
+          "title": "Phase 10 — Focused cooking mode",
+          "items": [
+            "Create a distraction-free full-screen step viewer with readable ingredients/quantities, previous/next, step completion, independent timers and an easy exit preserving progress. Design for one-handed use and wet or messy hands; provide larger touch targets here while keeping the rest compact.",
+            "Add optional built-in browser speech synthesis for reading instructions and timer alerts, with mute and accessibility controls; degrade gracefully if speech, notifications or screen wake lock are unavailable. No external voice service required. Test background timer recovery using timestamps, reload/resume, cancellation and offline export."
+          ]
+        }
+      ]
+    }
+  ]
+}
 ];
 // Public owner-supplied Perchance credentials; never use personal account passwords here.
 const DEVELOPMENT = {
@@ -8049,6 +8185,7 @@ const DEVELOPMENT = {
 };
 
 const ART = {
+"kitchen-companion": "<svg viewBox=\"0 0 480 240\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><defs><linearGradient id=\"kc-bg\" x2=\"1\" y2=\"1\"><stop stop-color=\"#193d35\"/><stop offset=\"1\" stop-color=\"#101c26\"/></linearGradient></defs><rect width=\"480\" height=\"240\" fill=\"url(#kc-bg)\"/><circle cx=\"350\" cy=\"120\" r=\"101\" fill=\"#c8b894\" opacity=\".18\"/><circle cx=\"350\" cy=\"120\" r=\"79\" fill=\"#f0d8ad\"/><circle cx=\"350\" cy=\"120\" r=\"66\" fill=\"#9b6442\"/><g fill=\"#f6ce69\"><circle cx=\"332\" cy=\"95\" r=\"15\"/><circle cx=\"370\" cy=\"112\" r=\"18\"/><circle cx=\"346\" cy=\"145\" r=\"17\"/></g><g fill=\"#73a578\"><circle cx=\"355\" cy=\"83\" r=\"11\"/><circle cx=\"311\" cy=\"125\" r=\"13\"/><circle cx=\"384\" cy=\"145\" r=\"10\"/></g><g transform=\"translate(56 20)\"><rect width=\"144\" height=\"200\" rx=\"18\" fill=\"#101925\" stroke=\"#85bcaa\" stroke-width=\"3\"/><rect x=\"15\" y=\"17\" width=\"114\" height=\"45\" rx=\"8\" fill=\"#315447\"/><path d=\"M27 40h67M27 49h40\" stroke=\"#c7e4c9\" stroke-width=\"5\" stroke-linecap=\"round\"/><g fill=\"#253c43\"><rect x=\"15\" y=\"75\" width=\"52\" height=\"40\" rx=\"6\"/><rect x=\"77\" y=\"75\" width=\"52\" height=\"40\" rx=\"6\"/></g><g stroke=\"#a4dbbd\" stroke-width=\"3\" fill=\"none\"><path d=\"m25 95 6 6 13-14m43 8 6 6 13-14\"/><path d=\"M23 137h98M23 153h98M23 169h98\"/></g><rect x=\"48\" y=\"185\" width=\"48\" height=\"4\" rx=\"2\" fill=\"#8baba2\"/></g></svg>",
 "deadgrid-3d": "<svg viewBox=\"0 0 480 240\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><defs><linearGradient id=\"dg3bg\" x2=\"0\" y2=\"1\"><stop stop-color=\"#182a36\"/><stop offset=\"1\" stop-color=\"#080d14\"/></linearGradient><linearGradient id=\"dg3metal\" x2=\"0\" y2=\"1\"><stop stop-color=\"#7e949e\"/><stop offset=\"1\" stop-color=\"#293b46\"/></linearGradient><radialGradient id=\"dg3glow\"><stop stop-color=\"#91ffc8\" stop-opacity=\".8\"/><stop offset=\"1\" stop-color=\"#30b98d\" stop-opacity=\"0\"/></radialGradient></defs><rect width=\"480\" height=\"240\" fill=\"url(#dg3bg)\"/><path d=\"M0 153L240 47 480 153 240 259Z\" fill=\"#253541\" stroke=\"#50616a\"/><g stroke=\"#546570\" opacity=\".4\"><path d=\"M0 153L240 259M48 132L288 238M96 111L336 217M144 90L384 196M192 69L432 175M240 47L480 153M0 153L240 47M48 174L288 68M96 195L336 89M144 216L384 110M192 237L432 131M240 258L480 152\"/></g><g fill=\"url(#dg3metal)\" stroke=\"#17242b\"><path d=\"M18 117L103 79 103 142 18 180Z\"/><path d=\"M103 79L122 88 122 151 103 142Z\" fill=\"#16272e\"/><path d=\"M354 75L459 123 459 179 354 131Z\"/><path d=\"M339 83L354 75 354 131 339 139Z\" fill=\"#526874\"/><path d=\"M144 151L174 137 205 151 175 166Z\"/><path d=\"M144 151V177L175 192V166Z\" fill=\"#34454b\"/><path d=\"M175 166L205 151V177L175 192Z\" fill=\"#1b2b30\"/></g><ellipse cx=\"318\" cy=\"118\" rx=\"72\" ry=\"48\" fill=\"url(#dg3glow)\"/><g fill=\"none\" stroke=\"#60e8b1\"><ellipse cx=\"318\" cy=\"125\" rx=\"28\" ry=\"13\" stroke-width=\"3\"/><path d=\"M290 125Q291 83 318 80Q345 83 346 125\" stroke-width=\"4\"/></g><g transform=\"translate(239 159)\"><ellipse cx=\"0\" cy=\"22\" rx=\"20\" ry=\"7\" fill=\"#090e13\" opacity=\".8\"/><path d=\"M-9 4L-13 20 -6 23 0 10 6 23 13 20 9 4Z\" fill=\"#2e3e45\"/><path d=\"M-12 -9L0 -14 12 -9 9 7 -9 7Z\" fill=\"#82939a\"/><path d=\"M-12 -9L0 -4 12 -9 9 7 0 10 -9 7Z\" fill=\"#4a656d\"/><circle cy=\"-20\" r=\"9\" fill=\"#879ca3\"/><path d=\"M-6 -22H6\" stroke=\"#82f5c6\" stroke-width=\"3\"/><path d=\"M4 -4L31 -17 35 -11 9 4Z\" fill=\"#c1c7b8\"/><path d=\"M36 -15L97 -42\" stroke=\"#ffd37a\" stroke-width=\"2\" stroke-dasharray=\"8 4\"/></g><g fill=\"#729575\" stroke=\"#283b30\" stroke-width=\"2\"><path d=\"M303 139l-8 12 3 12 5-7 6 7 2-12z\"/><circle cx=\"303\" cy=\"133\" r=\"6\"/><path d=\"M373 151l-8 12 3 12 5-7 6 7 2-12z\"/><circle cx=\"373\" cy=\"145\" r=\"6\"/></g><text x=\"240\" y=\"34\" font-family=\"system-ui,sans-serif\" text-anchor=\"middle\" font-size=\"25\" font-weight=\"900\" fill=\"#e4efe9\" letter-spacing=\"4\">DEADGRID <tspan fill=\"#7cf1bb\">3D</tspan></text><text x=\"240\" y=\"52\" font-family=\"monospace\" text-anchor=\"middle\" font-size=\"9\" fill=\"#9fb5b6\" letter-spacing=\"2\">ISOMETRIC SURVIVAL</text></svg>",
   "fieldline": "<svg viewBox=\"0 0 480 240\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><defs><linearGradient id=\"flsky\" x2=\"0\" y2=\"1\"><stop stop-color=\"#334956\"/><stop offset=\"1\" stop-color=\"#b3b9a5\"/></linearGradient><linearGradient id=\"flfield\" x2=\"0\" y2=\"1\"><stop stop-color=\"#687758\"/><stop offset=\"1\" stop-color=\"#252e24\"/></linearGradient></defs><rect width=\"480\" height=\"240\" fill=\"url(#flsky)\"/><path d=\"M0 104Q85 47 181 99T357 87T480 77V170H0Z\" fill=\"#748477\"/><path d=\"M0 135Q112 89 209 123T480 112V240H0Z\" fill=\"#485e4d\"/><path d=\"M0 162Q93 127 213 148T480 133V240H0Z\" fill=\"url(#flfield)\"/><path d=\"M201 240L258 163 330 141 315 142 238 164 150 240Z\" fill=\"#a49d83\" opacity=\".8\"/><g fill=\"#25382e\"><path d=\"M20 154L35 87 50 154ZM47 156L62 93 77 156ZM78 155L93 99 108 155ZM381 151L395 81 409 151ZM404 151L421 77 438 151ZM438 151L452 91 466 151Z\"/></g><g fill=\"#626557\" stroke=\"#2c3731\" stroke-width=\"1.5\"><path d=\"M298 132H339V153H298Z\"/><path d=\"M293 132L319 114 345 132Z\" fill=\"#454d47\"/><rect x=\"319\" y=\"138\" width=\"9\" height=\"15\" fill=\"#29332d\"/></g><g transform=\"translate(85 151)\" fill=\"#202820\"><circle cx=\"18\" cy=\"4\" r=\"11\"/><path d=\"M6 16L30 14 37 50 27 55 32 87H20L17 59 11 87H0L6 49-3 38Z\"/><path d=\"M27 20L45 35 58 30 61 35 43 44 23 32Z\"/><path d=\"M43 32L79 30 79 34 43 38Z\" fill=\"#191f1d\"/></g><path d=\"M0 210Q118 187 213 214T480 201V240H0Z\" fill=\"#202a23\" opacity=\".45\"/></svg>",
   "coop-fantasy-rpg": "<svg viewBox=\"0 0 480 240\" preserveAspectRatio=\"xMidYMid slice\" aria-hidden=\"true\"><defs><linearGradient id=\"cfsky\" x2=\"0\" y2=\"1\"><stop stop-color=\"#182e45\"/><stop offset=\".6\" stop-color=\"#82a6a1\"/><stop offset=\"1\" stop-color=\"#e3c689\"/></linearGradient><linearGradient id=\"cfground\" x2=\"0\" y2=\"1\"><stop stop-color=\"#527253\"/><stop offset=\"1\" stop-color=\"#102622\"/></linearGradient></defs><path fill=\"url(#cfsky)\" d=\"M0 0H480V240H0Z\"/><circle cx=\"355\" cy=\"60\" r=\"29\" fill=\"#ffebbc\" opacity=\".85\"/><path d=\"M0 135L65 37l35 54 28-22 76 76 48-59 39 34 52-80 60 91 30-28 47 42v95H0Z\" fill=\"#526b73\"/><path d=\"M43 70l22-33 35 54-31-17-12 9m265-9 21-34 29 46-28-13-10 6\" fill=\"#c0d0c9\"/><path d=\"M0 155Q70 108 163 151T310 145Q410 106 480 149V240H0Z\" fill=\"#64816a\"/><path d=\"M0 184Q77 144 169 173T329 162Q412 145 480 180V240H0Z\" fill=\"url(#cfground)\"/><path d=\"M271 240Q205 213 276 189T325 145\" fill=\"none\" stroke=\"#baa582\" stroke-width=\"12\" opacity=\".72\"/><g fill=\"#34434a\" stroke=\"#a2a599\" stroke-width=\"1\"><path d=\"M293 136V88h11V77h10v11h13v48m11 0V94h13V79h10v15h13v42M286 136h96v15h-96z\"/><path d=\"M326 98V63l19 8-19 9\" fill=\"#a14443\"/><path d=\"M327 151v-19q8-12 16 0v19\" fill=\"#15262a\"/></g><g fill=\"#142a28\"><path d=\"M20 185l22-65 23 65H20m35 10 24-72 23 72H55m359-6 22-70 23 70h-45m31 17 21-65 14 47v18z\"/></g><g stroke=\"#14232e\" stroke-width=\"3\" stroke-linejoin=\"round\"><circle cx=\"188\" cy=\"166\" r=\"10\" fill=\"#c1a88c\"/><path d=\"M178 177l20-1 9 29-8 29h-9l-3-25-8 25h-9l4-29z\" fill=\"#526c83\"/><path d=\"M178 178l-17 38 15 6 11-30\" fill=\"#355265\"/><path d=\"M200 183l20 26m-2 4 13-35\" fill=\"none\" stroke=\"#c7d3d2\" stroke-width=\"4\"/><circle cx=\"232\" cy=\"171\" r=\"9\" fill=\"#c1a88c\"/><path d=\"M223 181l18-2 10 28-4 27h-9l-6-24-5 24h-9l2-28z\" fill=\"#8f604b\"/><path d=\"M221 183l-11 25 9 8 12-24\" fill=\"#70483d\"/><path d=\"M243 184l12 26 7-38\" fill=\"none\" stroke=\"#b9a578\" stroke-width=\"3\"/></g><path d=\"M0 236H480\" stroke=\"#102522\" stroke-width=\"8\"/></svg>",
@@ -8142,6 +8279,7 @@ const DEVELOPMENT_TAGS = {
  "deadgrid-3d": ["major-development"],
  "coop-fantasy-rpg": ["major-development"],
  "imperium": ["major-development"],
+ "kitchen-companion": ["concept"],
  "fieldline": ["foundation"]
 };
 let developmentFilter="all";
