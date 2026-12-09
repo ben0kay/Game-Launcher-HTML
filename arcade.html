@@ -5290,21 +5290,30 @@ const GAMES = [
     "id": "healing-hands",
     "title": "Healing Hands: Hospital World",
     "category": "Simulation",
-    "planned": true,
-    "file": null,
+    "planned": false,
+    "file": "games/healing-hands-hospital-world-offline.html",
     "theme": "healing-hands",
-    "description": "Planned true isometric 3D hospital management — build and decorate customizable hospitals, purchase furniture and equipment, manage staff and expand across a region.",
-    "summary": "Planned concept, not yet playable. A genuine isometric 3D hospital management game with an orthographic camera, cutaway rooms, visible characters, a substantial extensible catalogue of unique purchasable props and medical machines, and data-driven construction and simulation. Restore and expand a hospital network to earn National Center of Excellence accreditation, then continue in free play.",
+    "description": "Isometric 3D hospital management — build and decorate hospitals, purchase furniture and equipment, manage staff and expand across a region.",
+    "summary": "Healing Hands: Hospital World is an offline isometric 3D hospital management prototype with a rotatable, zoomable view, construction and furnishing tools, a clinic dashboard, staff systems, regional map, and local save import/export. Its longer-term development roadmap remains in Ideas.",
     "contents": [
       {
-        "title": "Proposed true 3D world",
+        "title": "Current HTML export",
+        "items": [
+          "3D hospital view — rotate, zoom and pan; touch controls and graphics quality settings.",
+          "Construction and furnishings — object shop, room tools, asset gallery and build mode.",
+          "Clinic management — clinic dashboard, regional map, clock, pause and speed controls.",
+          "Save tools — save, export/import and main menu."
+        ]
+      },
+      {
+        "title": "Roadmap: true 3D world",
         "items": [
           "Actual 3D — Orthographic rotate/zoom camera, cutaway walls, stylized reusable models, visible patients and staff.",
           "Construction — Shared occupancy, room requirements, furniture footprints, wall/tabletop placement, finishes and previews."
         ]
       },
       {
-        "title": "Proposed catalogue and extensibility",
+        "title": "Roadmap: catalogue and extensibility",
         "items": [
           "80+ starter designs — Plants, chairs, benches, desks, cabinets, signs, lights, utility fixtures and hospital equipment; cosmetic variants separate.",
           "Reusable foundations — Asset and item registries, semantic tags, shared behaviors, interaction slots, model families and stable save IDs.",
@@ -5312,7 +5321,7 @@ const GAMES = [
         ]
       },
       {
-        "title": "Proposed campaign",
+        "title": "Roadmap: campaign",
         "items": [
           "Hospital network — Clinic, specialist campuses, staff, fictional illnesses, research, finances and regional expansion.",
           "Finale — National Center of Excellence accreditation followed by endless play."
@@ -5838,7 +5847,8 @@ const GAMES = [
           }
         ]
       }
-    ]
+    ],
+    "updatedAt": "2026-12-09T23:29:00Z"
   },
   {
     "id": "whispering-pines",
@@ -6290,12 +6300,16 @@ const GAMES = [
     "category": "Action",
     "file": "games/blast-thru-offline.html",
     "theme": "blast-thru",
-    "description": "Classic ball-and-paddle arcade action with armored bricks, fiery chain reactions, blue bonuses and red hazards. Campaign and quick play.",
-    "summary": "Blast Thru — Classic Recreation is a fullscreen 16:9 browser brick-breaker. Aim and launch the ball, bounce it off the paddle and clear every required brick. Armored metal takes multiple hits, lava and ember bricks create chain reactions, ghost bricks hide until approached, and permanent blockers reshape the board. Catch helpful blue pickups while avoiding harmful red ones. Campaign progression and quick play are included.",
+    "description": "Classic ball-and-paddle arcade action with armored bricks, fiery chain reactions, blue bonuses and red hazards. Campaign, bonus boards and level editor.",
+    "summary": "Blast Thru — Classic Recreation is a fullscreen 16:9 browser brick-breaker. Aim and launch the ball, bounce it off the paddle and clear every required brick. Armored metal takes multiple hits, lava and ember bricks create chain reactions, ghost bricks hide until approached, and permanent blockers reshape the board. Catch helpful blue pickups while avoiding harmful red ones. The current export includes 40 campaign boards, 10 bonus boards, quick play, custom play, a level editor, codex and local records.",
     "infoStats": [
       {
-        "value": "3",
+        "value": "40",
         "label": "Campaign boards"
+      },
+      {
+        "value": "10",
+        "label": "Bonus boards"
       },
       {
         "value": "5",
@@ -6314,8 +6328,9 @@ const GAMES = [
       {
         "title": "Arcade modes",
         "items": [
-          "Campaign — Clear each fortress to unlock the next; three campaign boards are included in the current export.",
-          "Quick play — Start a standalone board, with score, lives and restart controls."
+          "Campaign — 40 campaign boards plus 10 optional bonus boards, with difficulty selection and run continuation.",
+          "Quick play — Start a standalone board, with score, lives and restart controls.",
+          "Custom play — level editor, saved maps, board previews, codex and local records."
         ]
       },
       {
@@ -6451,7 +6466,7 @@ const GAMES = [
         ]
       }
     ],
-    "updatedAt": "2026-12-08T06:51:00Z"
+    "updatedAt": "2026-12-09T23:29:00Z"
   },
   {
     "id": "pocket-parlour",
@@ -6834,8 +6849,7 @@ const GAMES = [
         ]
       }
     ]
-  }
-,
+  },
   {
     "id": "rural-driving-simulator",
     "title": "Rural Driving Simulator",
@@ -7091,8 +7105,7 @@ const GAMES = [
         ]
       }
     ]
-  }
-,
+  },
   {
     "id": "sector-dominion",
     "title": "Sector Dominion",
@@ -7941,142 +7954,142 @@ const GAMES = [
       }
     ]
   },
-{
-  "id": "kitchen-companion",
-  "title": "Kitchen Companion",
-  "category": "Application",
-  "planned": true,
-  "file": null,
-  "theme": "kitchen-companion",
-  "description": "Planned mobile-first recipe calculator, smart grocery list, meal planner and personal kitchen assistant.",
-  "summary": "Planned standalone Perchance application, not yet playable or registered. A compact Android-first personal kitchen companion with recipe management, sensible ingredient scaling, food checklists, a voice-dictation-friendly grocery list, and future pantry, freezer and weekly meal-prep tools. Separate from the existing Ben's Kitchen homepage recipe utility.",
-  "contents": [
-    {
-      "title": "Core application",
-      "items": [
-        "Mobile-first recipe catalog with adjustable servings, practical fractions and cooking checklists.",
-        "Smart local grocery parsing, category grid and manual review of unfamiliar items.",
-        "Personal recipes and preferences saved on-device; offline HTML and JSON backup/import."
-      ]
-    },
-    {
-      "title": "Future expansion",
-      "items": [
-        "Pantry and freezer inventories, meal suggestions, weekly planning and consolidated groceries.",
-        "Meal-prep scheduling, estimated nutrition, costs and hands-free-friendly cooking mode."
-      ]
-    }
-  ],
-  "ideas": [
-    {
-      "id": "kitchen-foundation",
-      "title": "01 — Mobile kitchen companion foundation",
-      "description": "Build the fully working starter application in one coherent initial phase.",
-      "preamble": "Build Kitchen Companion as a standalone mobile-first HTML/CSS/JavaScript utility, not a game. Prioritize Android portrait use, compact accessible layouts, real working controls, localStorage persistence with versioned data, and offline HTML export. Implement only this phase, preserve existing data and behavior, reuse modular systems, and test on phone-sized viewports and after reload. Never replace working features with mock buttons or invent unsupported nutrition or conversion data.",
-      "phases": [
-        {
-          "id": "foundation",
-          "title": "Phase 1 — Complete mobile-first recipe and grocery framework",
-          "items": [
-            "Create a polished Android-first portrait application with a sophisticated dark sage-green theme, compact two-column recipe cards, genuine food photographs or embedded image assets, small headings, safe-area-aware bottom navigation and responsive controls. Use Recipes, Groceries, Calculator, Planner and Settings. Avoid desktop-first layouts, excessive scrolling, large banners and placeholder interactions; clearly label features deferred to later phases.",
-            "Create a reusable recipe database with stable IDs, meal category, photo, ingredients with base units and rounding rules, serving count, prep/cook times, nutritional estimates, steps, storage and reheating. Implement search, filters, favorites, create/edit/duplicate/delete with validation and confirmation. Include six example recipes for healthy high-protein handheld meal prep, including sage beef and egg burritos with an omelette attached to the tortilla, chicken cheddar pockets, chicken quesadillas and oat bars.",
-            "Build an interactive recipe detail view: serving +/- and direct entry; scale whole eggs and wraps sensibly, produce to practical quarters, seasonings to measuring-spoon fractions, and weights to whole grams. Use ingredient and preparation-step checkboxes with reset and cooking timers. Include safe refrigeration/freezing and air fryer reheating guidance and estimated nutrition labels.",
-            "Implement a persistent grocery list with manual items, quantities, custom categories, edit/delete, purchase checkboxes, hide/clear purchased, and compact collapsible two-column category tiles. Add scaled recipe ingredients directly. Implement local dictionary longest-phrase parsing for comma-free phone dictation, simple quantities, aliases such as beats→beets, review queue for unfamiliar phrases and locally learned category mappings. Never silently drop unknown text.",
-            "Create standalone recipe scaling, common cooking units, Celsius/Fahrenheit, weight and volume conversion; require an ingredient density for weight-to-volume conversions and distinguish US/metric measures. Implement versioned localStorage, robust validation, JSON backup/import with preview and non-destructive recovery, and a genuinely working standalone HTML export. Add an initial Planner view for basic daily breakfast/lunch assignments, or explicitly label advanced planning as upcoming. Test touch inputs, small phones, refresh persistence, checklists, parsing and exports."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "kitchen-planning",
-      "title": "02 — Pantry, planning & meal-prep expansions",
-      "description": "Extend the working app with inventory, suggestions and an efficient weekly cooking workflow.",
-      "preamble": "Build Kitchen Companion as a standalone mobile-first HTML/CSS/JavaScript utility, not a game. Prioritize Android portrait use, compact accessible layouts, real working controls, localStorage persistence with versioned data, and offline HTML export. Implement only this phase, preserve existing data and behavior, reuse modular systems, and test on phone-sized viewports and after reload. Never replace working features with mock buttons or invent unsupported nutrition or conversion data.",
-      "phases": [
-        {
-          "id": "pantry",
-          "title": "Phase 2 — Fridge & pantry inventory",
-          "items": [
-            "Add a compact pantry/fridge registry with ingredient name, amount/unit, location, optional use-by date and notes. Support quick add, edit, consume, restock and move between locations. Match ingredients through stable normalized IDs and learned aliases; preserve ambiguous matches for review.",
-            "Add low-stock and optional expiry indicators, search and collapsible categories. Offer a deliberate grocery-to-pantry transfer when purchases are completed; never silently add inventory or subtract stock. Test partial quantities, duplicate items and persistence."
-          ]
-        },
-        {
-          "id": "suggestions",
-          "title": "Phase 3 — What can I cook?",
-          "items": [
-            "Compare recipe requirements at the selected serving count against the pantry registry. Show ready to cook, nearly ready, and missing ingredients with clear explanations; avoid treating incompatible units as equivalent or unknown stock as available.",
-            "Allow users to filter by meal, time, protein, and freezer/air fryer suitability. Add missing ingredients to groceries with a preview. Suggest substitutions only when they are explicitly defined and compatible; show allergen and nutrition changes where known."
-          ]
-        },
-        {
-          "id": "planner",
-          "title": "Phase 4 — Weekly meal planner",
-          "items": [
-            "Build a compact mobile week view with breakfast, lunch, dinner and optional snacks, date navigation, repeat meals and adjustable servings. Allow selecting saved recipes, leftovers or free-text meals. Distinguish cooking a batch from eating one portion so five burritos are not counted as five separate batches.",
-            "Store plans locally, support copying a week and editing single days, and show prep days and planned leftovers. Test date changes, replacing recipes and deleting a planned meal without deleting the original recipe."
-          ]
-        },
-        {
-          "id": "shopping",
-          "title": "Phase 5 — Combined shopping calculator",
-          "items": [
-            "Generate a grocery preview from selected meals or batch plans. Combine compatible ingredient IDs and units, apply rounding only after totaling when sensible, and offer optional subtraction of confirmed pantry stock. Show recipe contributions and distinguish optional ingredients.",
-            "Let users review quantities, resolve ambiguous units, choose categories and add to the existing grocery list. Avoid silent duplicate imports and preserve existing manually entered items and purchased flags."
-          ]
-        },
-        {
-          "id": "prep-assistant",
-          "title": "Phase 6 — Batch meal-prep assistant",
-          "items": [
-            "Create a cooking-session builder for several recipes with grouped preparation, shared chopping, equipment requirements and timers. Keep recipe-specific safety and sequencing intact; allow tasks to be reordered when compatible and checked individually.",
-            "Show a practical timeline with active versus passive cooking, configurable air fryer capacity and parallel work, not an invented precision schedule. Save session progress and allow reset or resume. Offer a final portioning and storage checklist."
-          ]
-        },
-        {
-          "id": "freezer",
-          "title": "Phase 7 — Freezer & prepared-meal inventory",
-          "items": [
-            "Track prepared meal batches by recipe, date, portions, location, storage notes and reheating instructions. Add fast Cooked batch, Eat one, Thaw and Discard actions with undo or confirmation for destructive changes.",
-            "Display remaining portions and older batches first; distinguish inventory from planned meals and link consumed portions to the planner without double counting. Support manual corrections, fridge transfers and storage guidance, and test six-burrito batch consumption across a week."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "kitchen-advanced",
-      "title": "03 — Nutrition, budgeting & cooking experience",
-      "description": "Add useful personal analytics and a focused cooking interface after core workflows are stable.",
-      "preamble": "Build Kitchen Companion as a standalone mobile-first HTML/CSS/JavaScript utility, not a game. Prioritize Android portrait use, compact accessible layouts, real working controls, localStorage persistence with versioned data, and offline HTML export. Implement only this phase, preserve existing data and behavior, reuse modular systems, and test on phone-sized viewports and after reload. Never replace working features with mock buttons or invent unsupported nutrition or conversion data.",
-      "phases": [
-        {
-          "id": "nutrition",
-          "title": "Phase 8 — Nutrition & daily meal tracking",
-          "items": [
-            "Add optional daily meal logging with calories, protein, carbs and fat per serving and day totals. Reuse recipe nutrition records and actual consumed portions; allow manual entry and clear estimates or missing values rather than assuming zero.",
-            "Build compact weekly summaries and editable personal goals without prescribing medical diets. Keep tracking optional, allow date corrections and export, and test fractional portions and repeated meals."
-          ]
-        },
-        {
-          "id": "budget",
-          "title": "Phase 9 — Grocery costs & recipe budgeting",
-          "items": [
-            "Allow users to enter grocery prices manually with package size, unit, store and date, defaulting to CAD with configurable currency. Normalize compatible units and calculate estimated batch and per-portion costs with missing-price warnings.",
-            "Show grocery trip estimates, recent price history and weekly meal budget summaries. Distinguish measured purchase totals from recipe cost estimates; do not invent live supermarket prices. Test package conversions, rounding, substitutions and manual price updates."
-          ]
-        },
-        {
-          "id": "cooking-mode",
-          "title": "Phase 10 — Focused cooking mode",
-          "items": [
-            "Create a distraction-free full-screen step viewer with readable ingredients/quantities, previous/next, step completion, independent timers and an easy exit preserving progress. Design for one-handed use and wet or messy hands; provide larger touch targets here while keeping the rest compact.",
-            "Add optional built-in browser speech synthesis for reading instructions and timer alerts, with mute and accessibility controls; degrade gracefully if speech, notifications or screen wake lock are unavailable. No external voice service required. Test background timer recovery using timestamps, reload/resume, cancellation and offline export."
-          ]
-        }
-      ]
-    }
-  ]
-}
+  {
+    "id": "kitchen-companion",
+    "title": "Kitchen Companion",
+    "category": "Application",
+    "planned": true,
+    "file": null,
+    "theme": "kitchen-companion",
+    "description": "Planned mobile-first recipe calculator, smart grocery list, meal planner and personal kitchen assistant.",
+    "summary": "Planned standalone Perchance application, not yet playable or registered. A compact Android-first personal kitchen companion with recipe management, sensible ingredient scaling, food checklists, a voice-dictation-friendly grocery list, and future pantry, freezer and weekly meal-prep tools. Separate from the existing Ben's Kitchen homepage recipe utility.",
+    "contents": [
+      {
+        "title": "Core application",
+        "items": [
+          "Mobile-first recipe catalog with adjustable servings, practical fractions and cooking checklists.",
+          "Smart local grocery parsing, category grid and manual review of unfamiliar items.",
+          "Personal recipes and preferences saved on-device; offline HTML and JSON backup/import."
+        ]
+      },
+      {
+        "title": "Future expansion",
+        "items": [
+          "Pantry and freezer inventories, meal suggestions, weekly planning and consolidated groceries.",
+          "Meal-prep scheduling, estimated nutrition, costs and hands-free-friendly cooking mode."
+        ]
+      }
+    ],
+    "ideas": [
+      {
+        "id": "kitchen-foundation",
+        "title": "01 — Mobile kitchen companion foundation",
+        "description": "Build the fully working starter application in one coherent initial phase.",
+        "preamble": "Build Kitchen Companion as a standalone mobile-first HTML/CSS/JavaScript utility, not a game. Prioritize Android portrait use, compact accessible layouts, real working controls, localStorage persistence with versioned data, and offline HTML export. Implement only this phase, preserve existing data and behavior, reuse modular systems, and test on phone-sized viewports and after reload. Never replace working features with mock buttons or invent unsupported nutrition or conversion data.",
+        "phases": [
+          {
+            "id": "foundation",
+            "title": "Phase 1 — Complete mobile-first recipe and grocery framework",
+            "items": [
+              "Create a polished Android-first portrait application with a sophisticated dark sage-green theme, compact two-column recipe cards, genuine food photographs or embedded image assets, small headings, safe-area-aware bottom navigation and responsive controls. Use Recipes, Groceries, Calculator, Planner and Settings. Avoid desktop-first layouts, excessive scrolling, large banners and placeholder interactions; clearly label features deferred to later phases.",
+              "Create a reusable recipe database with stable IDs, meal category, photo, ingredients with base units and rounding rules, serving count, prep/cook times, nutritional estimates, steps, storage and reheating. Implement search, filters, favorites, create/edit/duplicate/delete with validation and confirmation. Include six example recipes for healthy high-protein handheld meal prep, including sage beef and egg burritos with an omelette attached to the tortilla, chicken cheddar pockets, chicken quesadillas and oat bars.",
+              "Build an interactive recipe detail view: serving +/- and direct entry; scale whole eggs and wraps sensibly, produce to practical quarters, seasonings to measuring-spoon fractions, and weights to whole grams. Use ingredient and preparation-step checkboxes with reset and cooking timers. Include safe refrigeration/freezing and air fryer reheating guidance and estimated nutrition labels.",
+              "Implement a persistent grocery list with manual items, quantities, custom categories, edit/delete, purchase checkboxes, hide/clear purchased, and compact collapsible two-column category tiles. Add scaled recipe ingredients directly. Implement local dictionary longest-phrase parsing for comma-free phone dictation, simple quantities, aliases such as beats→beets, review queue for unfamiliar phrases and locally learned category mappings. Never silently drop unknown text.",
+              "Create standalone recipe scaling, common cooking units, Celsius/Fahrenheit, weight and volume conversion; require an ingredient density for weight-to-volume conversions and distinguish US/metric measures. Implement versioned localStorage, robust validation, JSON backup/import with preview and non-destructive recovery, and a genuinely working standalone HTML export. Add an initial Planner view for basic daily breakfast/lunch assignments, or explicitly label advanced planning as upcoming. Test touch inputs, small phones, refresh persistence, checklists, parsing and exports."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "kitchen-planning",
+        "title": "02 — Pantry, planning & meal-prep expansions",
+        "description": "Extend the working app with inventory, suggestions and an efficient weekly cooking workflow.",
+        "preamble": "Build Kitchen Companion as a standalone mobile-first HTML/CSS/JavaScript utility, not a game. Prioritize Android portrait use, compact accessible layouts, real working controls, localStorage persistence with versioned data, and offline HTML export. Implement only this phase, preserve existing data and behavior, reuse modular systems, and test on phone-sized viewports and after reload. Never replace working features with mock buttons or invent unsupported nutrition or conversion data.",
+        "phases": [
+          {
+            "id": "pantry",
+            "title": "Phase 2 — Fridge & pantry inventory",
+            "items": [
+              "Add a compact pantry/fridge registry with ingredient name, amount/unit, location, optional use-by date and notes. Support quick add, edit, consume, restock and move between locations. Match ingredients through stable normalized IDs and learned aliases; preserve ambiguous matches for review.",
+              "Add low-stock and optional expiry indicators, search and collapsible categories. Offer a deliberate grocery-to-pantry transfer when purchases are completed; never silently add inventory or subtract stock. Test partial quantities, duplicate items and persistence."
+            ]
+          },
+          {
+            "id": "suggestions",
+            "title": "Phase 3 — What can I cook?",
+            "items": [
+              "Compare recipe requirements at the selected serving count against the pantry registry. Show ready to cook, nearly ready, and missing ingredients with clear explanations; avoid treating incompatible units as equivalent or unknown stock as available.",
+              "Allow users to filter by meal, time, protein, and freezer/air fryer suitability. Add missing ingredients to groceries with a preview. Suggest substitutions only when they are explicitly defined and compatible; show allergen and nutrition changes where known."
+            ]
+          },
+          {
+            "id": "planner",
+            "title": "Phase 4 — Weekly meal planner",
+            "items": [
+              "Build a compact mobile week view with breakfast, lunch, dinner and optional snacks, date navigation, repeat meals and adjustable servings. Allow selecting saved recipes, leftovers or free-text meals. Distinguish cooking a batch from eating one portion so five burritos are not counted as five separate batches.",
+              "Store plans locally, support copying a week and editing single days, and show prep days and planned leftovers. Test date changes, replacing recipes and deleting a planned meal without deleting the original recipe."
+            ]
+          },
+          {
+            "id": "shopping",
+            "title": "Phase 5 — Combined shopping calculator",
+            "items": [
+              "Generate a grocery preview from selected meals or batch plans. Combine compatible ingredient IDs and units, apply rounding only after totaling when sensible, and offer optional subtraction of confirmed pantry stock. Show recipe contributions and distinguish optional ingredients.",
+              "Let users review quantities, resolve ambiguous units, choose categories and add to the existing grocery list. Avoid silent duplicate imports and preserve existing manually entered items and purchased flags."
+            ]
+          },
+          {
+            "id": "prep-assistant",
+            "title": "Phase 6 — Batch meal-prep assistant",
+            "items": [
+              "Create a cooking-session builder for several recipes with grouped preparation, shared chopping, equipment requirements and timers. Keep recipe-specific safety and sequencing intact; allow tasks to be reordered when compatible and checked individually.",
+              "Show a practical timeline with active versus passive cooking, configurable air fryer capacity and parallel work, not an invented precision schedule. Save session progress and allow reset or resume. Offer a final portioning and storage checklist."
+            ]
+          },
+          {
+            "id": "freezer",
+            "title": "Phase 7 — Freezer & prepared-meal inventory",
+            "items": [
+              "Track prepared meal batches by recipe, date, portions, location, storage notes and reheating instructions. Add fast Cooked batch, Eat one, Thaw and Discard actions with undo or confirmation for destructive changes.",
+              "Display remaining portions and older batches first; distinguish inventory from planned meals and link consumed portions to the planner without double counting. Support manual corrections, fridge transfers and storage guidance, and test six-burrito batch consumption across a week."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "kitchen-advanced",
+        "title": "03 — Nutrition, budgeting & cooking experience",
+        "description": "Add useful personal analytics and a focused cooking interface after core workflows are stable.",
+        "preamble": "Build Kitchen Companion as a standalone mobile-first HTML/CSS/JavaScript utility, not a game. Prioritize Android portrait use, compact accessible layouts, real working controls, localStorage persistence with versioned data, and offline HTML export. Implement only this phase, preserve existing data and behavior, reuse modular systems, and test on phone-sized viewports and after reload. Never replace working features with mock buttons or invent unsupported nutrition or conversion data.",
+        "phases": [
+          {
+            "id": "nutrition",
+            "title": "Phase 8 — Nutrition & daily meal tracking",
+            "items": [
+              "Add optional daily meal logging with calories, protein, carbs and fat per serving and day totals. Reuse recipe nutrition records and actual consumed portions; allow manual entry and clear estimates or missing values rather than assuming zero.",
+              "Build compact weekly summaries and editable personal goals without prescribing medical diets. Keep tracking optional, allow date corrections and export, and test fractional portions and repeated meals."
+            ]
+          },
+          {
+            "id": "budget",
+            "title": "Phase 9 — Grocery costs & recipe budgeting",
+            "items": [
+              "Allow users to enter grocery prices manually with package size, unit, store and date, defaulting to CAD with configurable currency. Normalize compatible units and calculate estimated batch and per-portion costs with missing-price warnings.",
+              "Show grocery trip estimates, recent price history and weekly meal budget summaries. Distinguish measured purchase totals from recipe cost estimates; do not invent live supermarket prices. Test package conversions, rounding, substitutions and manual price updates."
+            ]
+          },
+          {
+            "id": "cooking-mode",
+            "title": "Phase 10 — Focused cooking mode",
+            "items": [
+              "Create a distraction-free full-screen step viewer with readable ingredients/quantities, previous/next, step completion, independent timers and an easy exit preserving progress. Design for one-handed use and wet or messy hands; provide larger touch targets here while keeping the rest compact.",
+              "Add optional built-in browser speech synthesis for reading instructions and timer alerts, with mute and accessibility controls; degrade gracefully if speech, notifications or screen wake lock are unavailable. No external voice service required. Test background timer recovery using timestamps, reload/resume, cancellation and offline export."
+            ]
+          }
+        ]
+      }
+    ]
+  }
 ];
 // Public owner-supplied Perchance credentials; never use personal account passwords here.
 const DEVELOPMENT = {
