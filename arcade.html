@@ -138,7 +138,7 @@
 <div class="grid" id="grid"></div>
 <div class="empty" id="empty" hidden><strong>No matching games</strong><p>Try a different search or category.</p><button class="btn" id="reset" style="margin-top:15px">Clear filters</button></div>
 <noscript><p>JavaScript is required for the library. Open the games directly:</p><p><a href="games/demonstar-offline.html">Ben's DemonStar</a> · <a href="games/demonstar-rebuild-offline.html">Ben's DemonStar — Rebuild</a> · <a href="games/bens-word-mojo-gold-offline.html">Ben's Word Mojo Gold</a> · <a href="games/nexus-command-offline.html">Nexus Command</a> · <a href="games/castle-wars-kingdoms-rise.html">Castle Wars: Kingdoms Rise</a> · <a href="games/dark-signal-rogue-sector-offline.html">Dark Signal: Rogue Sector</a> · <a href="games/neon-bastion-offline.html">Neon Bastion</a> · <a href="games/planetfall-offline.html">Planetfall</a> · <a href="games/stellar-bastion-offline.html">Stellar Bastion</a> · <a href="games/embervale-offline.html">Embervale</a> · <a href="games/fractured-horizons-offline.html">Fractured Horizons</a> · <a href="games/stellar-forge-offline.html">Stellar Forge</a> · <a href="games/rts-movement-lab.html">RTS Movement Lab</a> · <a href="games/terra-ascendant-offline.html">Terra Ascendant</a> · <a href="games/snooker-club-offline.html">Snooker Club</a> · <a href="games/starfall-frontier-offline.html">Starfall Frontier</a> · <a href="games/castle-of-bricks-offline.html">Castle of Bricks</a></p><p><a href="games/galactic-foundry-offline.html">Galactic Foundry</a> · <a href="games/neon-requiem-offline.html">Neon Requiem</a> · <a href="games/snooker-3d-offline-v1.3.0.html">Snooker 3D</a> · <a href="games/blast-thru-offline.html">Blast Thru — Classic Recreation</a> · <a href="games/terra-machine-war-exp01-phase5-offline.html">Terra-Machine War</a> · <a href="games/whispering-pines-offline.html">Whispering Pines</a></p></noscript>
-<footer class="foot"><span>BEN'S ARCADE • Game launcher v1.23</span><span>Play locally or host online · Play opens each game in its own tab</span></footer>
+<footer class="foot"><span>BEN'S ARCADE • Game launcher v1.24</span><span>Play locally or host online · Play opens each game in its own tab</span></footer>
 <div class="launcher-dock" id="launcher-dock" role="group" aria-label="Always available game browsing controls"><span class="small" id="count" aria-live="polite"></span><select id="sort" aria-label="Sort games"><option value="default">Sort: Default</option><option value="az">Title: A–Z</option><option value="za">Title: Z–A</option><option value="updated">Recently updated</option><option value="oldest">Oldest updated</option><option value="played">Last played</option></select><button class="btn" id="view-toggle" type="button" aria-pressed="false">Compact view</button><button class="btn" id="developer-toggle" type="button" aria-pressed="false">Developer mode: Off</button></div>
 </main>
 <dialog class="info-dialog" id="game-info" aria-labelledby="info-title"><div class="info-head"><span class="eyebrow">Game information</span><button class="btn" id="info-close" type="button" autofocus>Close ✕</button></div><div id="info-art" class="cover" aria-hidden="true"></div><div class="info-body"><span class="tag" id="info-category"></span><h2 id="info-title"></h2><div class="meta-line" id="info-meta"></div><div id="info-dev-tags" class="dev-tag-row" hidden></div><h3>Overview</h3><p id="info-summary"></p><div class="info-stats" id="info-stats" hidden></div><section class="info-content" id="info-contents" hidden><h3>Game contents</h3><div class="info-groups" id="info-list"></div></section><div class="actions"><a class="btn play" id="info-play" target="_blank" rel="noopener">▶ Play game</a></div></div></dialog>
@@ -7990,9 +7990,41 @@ const DEVELOPMENT_STAGES = [
  {id:"on-hold",label:"On hold",description:"Temporarily paused development."}
 ];
 const DEVELOPMENT_TAGS = {
- "fractured-horizons": ["expansion"],
- "starfall-frontier": ["expansion"]
- // Assign other games when the owner specifies their current status.
+ "neonstar": ["major-development"],
+ "demonstar-rebuild": ["major-development"],
+ "word-modo": ["major-development"],
+ "nexus-command": ["major-development"],
+ "castle-wars": ["major-development"],
+ "dark-signal": ["major-development"],
+ "neon-bastion": ["major-development"],
+ "planetfall": ["major-development"],
+ "stellar-bastion": ["major-development"],
+ "embervale": ["major-development"],
+ "fractured-horizons": ["major-development", "expansion"],
+ "stellar-forge": ["major-development"],
+ "rts-movement-lab": ["major-development"],
+ "terra-ascendant": ["major-development"],
+ "snooker-club": ["major-development"],
+ "starfall-frontier": ["major-development", "expansion"],
+ "castle-of-bricks": ["major-development"],
+ "galactic-foundry": ["major-development"],
+ "neon-requiem": ["major-development"],
+ "snooker-3d": ["major-development"],
+ "willowbrook": ["major-development"],
+ "deep-earth": ["major-development"],
+ "healing-hands": ["major-development"],
+ "whispering-pines": ["major-development"],
+ "terra-machine-war": ["major-development"],
+ "blast-thru": ["major-development"],
+ "pocket-parlour": ["major-development"],
+ "voidworks": ["major-development"],
+ "rural-driving-simulator": ["major-development"],
+ "marble-ascension": ["major-development"],
+ "sector-dominion": ["major-development"],
+ "cottage-and-harvest": ["major-development"],
+ "deadgrid": ["major-development"],
+ "coop-fantasy-rpg": ["major-development"],
+ "imperium": ["major-development"]
 };
 let developmentFilter="all";
 function developmentStagesFor(g){
