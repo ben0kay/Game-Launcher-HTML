@@ -7633,6 +7633,121 @@ const GAMES = [
             ]
           }
         ]
+      },
+      {
+        "id": "meridian-visual-design",
+        "title": "02 — Meridian Station: Architecture & Visual Overhaul",
+        "description": "Thirteen independently copyable phases: one shared architecture foundation, eleven focused departments/locations, then station life and performance polish. Build a welcoming bastion of hope using the existing 2D isometric renderer.",
+        "preamble": "Build upon the existing DeadGrid v1.6 game rather than recreating it. Meridian is a safe, inhabited orbital logistics and emergency response station in The Severed Frontier. Aim for grounded industrial sci-fi, rich environmental detail, comfortable lighting and a genuine sense of human life, contrasting with hostile missions. Retain the current Canvas 2D isometric renderer, movement, camera, combat, audio, object and actor registries, peaceful location rules and existing shuttle departure. Use layered isometric artwork, reusable procedural asset families, cached sprites/materials and data-driven placement, not actual 3D meshes or a new engine. Improve only the selected area or phase, reuse earlier architecture and assets, preserve the other departments and let the owner decide exact appearance and gameplay. No new campaign chapters, economy, weapon balance or major systems in this visual plan. Test changed routes, draw order, collision, NPC access and performance before moving on.",
+        "phases": [
+          {
+            "id": "architecture",
+            "title": "Phase 1 — Overall station architecture, materials & reusable assets",
+            "items": [
+              "Start here. Meridian v1.6 has a deterministic 58×38 deck with a courtyard market, medical wards, science, mess, command, armory, quartermaster, sealed crew quarters, staging, engineering and southern shuttle departure. It already has a peaceful-location schema, object registry, NPCs, signs and fading ward canopies. Improve these foundations in place, not a new game or an enlarged empty combat arena.",
+              "Plan a compact coherent orbital logistics station around a welcoming central atrium and connected circulation spine. Give departments believable room proportions, purpose-built entrances, recessed doorways, bulkheads, wall supports, service corridors, compartment boundaries and physical wayfinding. Use the existing gate, departure and important room roles or relocate their data safely; preserve reachable player spawn and shuttle route. Keep closed crew quarters closed unless the owner requests otherwise. Establish layout and architecture only; later phases furnish individual rooms.",
+              "Create reusable station wall, floor and architectural profiles in the existing object/location/renderer architecture: continuous paneled walls with bevels, recessed sections, caps, seams and structural ribs; bulkhead doors, airlock frames, windows, vents, trims, pipes, grilles, integrated lighting and floor guide markings. Replace visually dominant square checkerboard lines with subtle deck plating, layered material detail, restrained wear and coherent shadows. Support department-specific palettes, floor materials, orientation, sizes and collision footprints from shared definitions rather than one-off draw code.",
+              "Retain Canvas 2D isometric projection, character scale, movement, camera and depth sorting. Use layered drawn geometry, cached isometric sprites or prerendered procedural surfaces rather than demanding real 3D meshes or a WebGL rewrite. Cache repeated static assets and visible floor chunks; keep lighting and occlusion inexpensive. Extend existing cutaway/canopy fading where useful. Make a small representative corridor and room look excellent before applying the common kit station-wide. Compare before/after screenshots and confirm player/NPC passage and departure."
+            ]
+          },
+          {
+            "id": "atrium",
+            "title": "Phase 2 — Central atrium & observation lounge",
+            "items": [
+              "Make the central communal area Meridian's signature landmark: welcoming warm white/amber architecture, large planted hydroponic beds, realistic foliage, comfortable curved seating, tables, illuminated information board, Meridian insignia and a clear pedestrian route. Create layered plant, bench and planter asset families with a few reusable variants. Use natural arrangements instead of equidistant rows of props.",
+              "Add a believable observation window along an appropriate exterior wall, showing stars and a nearby planet as a cached decorative view, not an actual 3D space simulation. Use framing ribs, glass reflections and subtle light spill. Add small grouped details such as mugs, belongings and noticeboards; allow nearby NPCs to linger using existing local-crowd logic. Keep access to adjacent districts and avoid overfilling the central promenade."
+            ]
+          },
+          {
+            "id": "commercial",
+            "title": "Phase 3 — Commercial promenade & market",
+            "items": [
+              "Replace the existing five identical striped market stalls with permanent indoor sci-fi shops and service counters fitted against architectural recesses. Give a few establishments distinct identities: general supplies, food/coffee, personal equipment and salvage exchange. Use fascia signs, illuminated displays, cabinets, shelving, vending machines, counter terminals, awnings only if appropriate, crates and product silhouettes. Keep the design grounded, not a neon street market.",
+              "Extend the shared object catalog with reusable shopfront, counter and display variants. Respect existing stationary vendor placement: provide data-driven vendor anchors tied to storefronts or retain compatible stall behavior instead of silently removing vendor NPCs. Create a small queue/seating area without blocking the main lane. This phase is visual only; do not invent a new economy or shopping UI."
+            ]
+          },
+          {
+            "id": "mess",
+            "title": "Phase 4 — Mess hall & recreation",
+            "items": [
+              "Make the existing mess a recognizable crew canteen: kitchen/service line, food dispensers, trays, cups, benches, dining clusters, waste stations, noticeboards, recreation corner and softer warm lighting. Vary seating arrangements, avoid huge unused areas and retain circulation. Add reusable table/seat variants and decorative meal compositions.",
+              "Use existing NPC roles/local wandering to suggest lunch breaks and conversations; seating or idle poses may be lightweight cosmetic hooks if safe. Do not add hunger, cooking or simulation systems. Keep the room's decor reusable for future colonies and ships."
+            ]
+          },
+          {
+            "id": "medical",
+            "title": "Phase 5 — Medical bay & trauma wards",
+            "items": [
+              "Redesign the existing two canopy wards as a clean orbital clinic: white/off-white metal panels, pale blue/teal integrated lighting, real bed silhouettes with mattresses, rails and monitors, privacy dividers, cabinets, medicine storage, diagnostics and a recognizable trauma/stasis section. Keep floor paths clear around beds and treatment stations.",
+              "Reuse and improve the medbed, stasis pod and console families instead of duplicating them. Add medical markings and subtle equipment animations. Preserve existing walk-under roof fade and verify that the player remains visible in both wards. No new healing system or treatment gameplay in this visual phase."
+            ]
+          },
+          {
+            "id": "science",
+            "title": "Phase 6 — Science & biological research laboratory",
+            "items": [
+              "Give the existing science district a believable working research identity: lab benches, sample racks, microscope-like diagnostic units, sealed specimen cabinets, fume/containment hoods, screens, utility connections and cool neutral lighting. Keep early story understated: ordinary industrial research equipment, no fantastical portal machinery or advanced outbreak lore spoilers.",
+              "Use existing reusable workstation and cabinet definitions with lab-specific visual variants; make equipment appear placed for actual workflows. Include scientist work anchors or existing idle routines if available, keeping research progression outside this pass."
+            ]
+          },
+          {
+            "id": "command",
+            "title": "Phase 7 — Command centre & mission dispatch",
+            "items": [
+              "Transform the existing command area from scattered identical consoles into an operational dispatch centre: a central tactical table with a restrained local system map, curved or grouped console banks, chairs, communication screens, status boards, duty officer position and recognizable entrance signage. Show ordinary spacecraft traffic and colony status as decorative displays, not a magical Grid or new mission UI.",
+              "Use cool blue/white lighting with focused warm work lights, layered consoles, cables and recessed panels. Reuse existing holo-table/console definitions and add variations through data. Keep the command area traversable and leave future interaction points for owner-authored missions."
+            ]
+          },
+          {
+            "id": "armory",
+            "title": "Phase 8 — Armory, security & staging",
+            "items": [
+              "Improve the existing armory and staging area with believable secured weapon racks, wall-mounted equipment, armor lockers, ammunition cabinets, preparation benches, safety signage, equipment inspection stations and security checkpoints. Use the existing weapon silhouettes or consistent decorative representations without changing weapon statistics, pickups or unlocks.",
+              "Make the main gate and security passages feel like substantial pressure-rated bulkheads with integrated status indicators and guard posts; use the shared architecture kit. Preserve the existing gate's behavior and guard roles, and do not add firing ranges or new combat mechanics unless separately requested."
+            ]
+          },
+          {
+            "id": "quarters",
+            "title": "Phase 9 — Crew quarters & personal spaces",
+            "items": [
+              "Improve the existing sealed quarters block and visible accommodation areas with bunk beds, mattresses, lockers, personal photos/notices, luggage, desks, small reading lights and modest individual decoration. The station is a working frontier installation, not a luxury hotel, but these spaces should feel human and cared for.",
+              "Use modular room compositions and variations in belongings and fabrics without drawing every object from scratch. Preserve locked doors and access restrictions; decorate visible interiors with cutaway/fade support only where appropriate. Do not add housing management or open closed rooms without owner approval."
+            ]
+          },
+          {
+            "id": "quartermaster",
+            "title": "Phase 10 — Quartermaster & cargo storage",
+            "items": [
+              "Make the existing quartermaster district a functional logistics room: labeled storage bays, shelves of varied cargo cases, inventory terminals, pallet stacks, handling carts, tool cabinets, dispatch counter and floor markings. Arrange stock by purpose and size; use wall-backed racks and clear trolley lanes rather than identical crates scattered across a large floor.",
+              "Create reusable cargo and shelf variants with believable footprints, optional decorative contents and shared color/material overrides. Preserve the existing weapon cache and pickup semantics; decorative supplies are not automatically collectible. Keep the movement corridor and department entrances clear."
+            ]
+          },
+          {
+            "id": "engineering",
+            "title": "Phase 11 — Engineering, power & maintenance",
+            "items": [
+              "Give engineering a distinct industrial silhouette with substantial generators, coolant piping, heat exchangers, pump assemblies, cable trays, ventilation, maintenance panels, grated flooring, hazard stripes, maintenance workbenches and warm amber service lights. Refine existing reactor columns into believable station machinery rather than glowing boxes.",
+              "Use modular machine parts and pipe/duct segments, cached geometry and sparse low-cost animation such as indicator lights or slowly turning fans. Include sensible service access and existing engineer NPC activity. Do not introduce resource or power-grid simulation; the systems are environmental presentation."
+            ]
+          },
+          {
+            "id": "hangar",
+            "title": "Phase 12 — Docking hangar & shuttle",
+            "items": [
+              "Make the southern departure hall a memorable transport bay with an actual recognizable industrial shuttle: layered hull, cockpit canopy, engine housings, landing supports, boarding ramp, utility markings and restrained status lights. Use detailed isometric drawn or cached artwork at the existing perspective and character scale, not a switch to true 3D.",
+              "Frame the bay with large pressure doors, docking equipment, loading lanes, cargo trolleys, maintenance tools, fuel/utility connections, landing markings and crew/pilot activity. Preserve the existing depart target and ensure its boarding trigger is clearly indicated and reachable, without blocking the approach with shuttle geometry. If changing the pad position, update authoritative location data and verify launch to the existing first combat level."
+            ]
+          },
+          {
+            "id": "life-polish",
+            "title": "Phase 13 — Station life, lighting & final acceptance",
+            "items": [
+              "Integrate all completed areas into a single cohesive station. Improve NPC presentation using existing actor foundations: role-appropriate work anchors, modest idle poses, patrol routes, conversations, clothing variations and local activity without expensive new AI. Keep the current crowd count as a starting point; don't just add more people to fill empty space. Reduce repetitive labels/chatter, keep important names visible, and use physical signage.",
+              "Balance lighting by department: welcoming warm civilian spaces, clinical medical light, subdued command and amber industrial engineering; integrated wall/ceiling fixtures, contact shadows and restrained emissive details. Consider a station-only peaceful presentation (holstered weapon/hidden aiming cone) as an optional visual setting, preserving combat input and weapon state on deployment.",
+              "Test player and NPC paths through every accessible district, cutaway/occlusion, door restrictions, stationary vendors, departure, combat tier progression, settings, music, offline export and frame pacing at representative views. Reuse the existing registries and cache static artwork; compare actual performance and screenshots against v1.6. Fix visual/layout regressions before further campaign development. No storyline advancement, new economy or combat balance changes."
+            ]
+          }
+        ]
       }
     ]
   },
