@@ -5973,31 +5973,33 @@ const GAMES = [
     "category": "Survival",
     "file": "games/terra-machine-war-exp01-phase5-offline.html",
     "theme": "terra-machine-war",
-    "description": "Explore a seeded, streamed 3D wilderness with forests, meadows, rocky uplands, roads and changing weather. Phase 5 technical foundation.",
-    "summary": "Expansion 01 Phase 5 is a playable first-person wilderness foundation for a future zombie survival game. Explore a deterministic streamed landscape or a finite 320-unit benchmark, with four blended biomes, dirt roads, stone spires, day/night, mist and rain. The focus is rendering and streaming performance; zombies, combat and survival gameplay are not implemented yet.",
+    "description": "First-person 3D zombie survival in a streamed wilderness — scavenge settlements, manage equipment and vitals, claim shelter and discover abandoned regions.",
+    "summary": "Terra-Machine War's supplied Expansion 04 Phase 15 export extends the first-person wilderness into a survival experience. Explore a seeded streamed world, manage health, stamina and needs, gather supplies, use equipment, evade or confront shamblers, and claim a refuge. Four regional site types introduce progressively riskier exploration and an evacuation-story field log. The export's recent-updates screen calls this progression Phase 24; its HTML title retains an older expansion label.",
     "contents": [
       {
-        "title": "World & exploration",
+        "title": "World, exploration & regions",
         "items": [
-          "Seeded world — Infinite streaming mode and finite 320-unit benchmark, selectable world seed.",
-          "Living geography — Conifer and mixed forest, meadows, rocky uplands, hills, valleys, dirt roads and landmark spires.",
-          "Shared atmosphere — Day/night, mist and budgeted rain."
+          "Seeded streamed wilderness with blended terrain, roads, settlements, interiors, weather and day/night.",
+          "Regional progression — Abandoned farms, towns, industrial works and military depots have distinct loot, threats and objectives.",
+          "Field log — 12 radio, paper and environmental records tell an evacuation story; compass, map and objective tracking guide exploration."
         ]
       },
       {
-        "title": "Performance foundation",
+        "title": "Survival & equipment",
         "items": [
-          "Chunk streaming — Resident rings, job queues, staged activation, resource caches and pooled meshes.",
-          "Level of detail — Terrain resolution tiers and scenery LOD, adjustable Low through Ultra quality.",
-          "Diagnostics — Real frame intervals, percentiles, 1% lows, draw calls, triangles, CPU stages and GPU timing when supported.",
-          "Benchmark routes — Static, turn, sprint and 60-second route tests; baseline recording."
+          "Vitals — Health, stamina, hunger, thirst, fatigue and thermal comfort; configurable survival difficulty.",
+          "Backpack and equipment — Loot containers, clothing, ammunition, dressings, weapons and magazine management.",
+          "Threat — Shamblers react to sound and shelter; bounded spawning and neutral wildlife.",
+          "Refuge — Claim an indoor shelter, rest, stash supplies and craft basic survival items."
         ]
       },
       {
-        "title": "Controls & scope",
+        "title": "Controls, presentation & performance",
         "items": [
-          "First-person — WASD, mouse look, sprint, jump, touch joystick and pause.",
-          "Current build — Expansion 01 Phase 5; no zombies, combat or survival yet. Future phases remain in Ideas."
+          "First-person movement, stances, lean, aim, weapon feedback, remappable controls and mobile touch UI.",
+          "Graphics presets, experimental realism, render-distance settings, terrain streaming and LOD.",
+          "Diagnostics — Dedicated streaming, weapon, entity, wilderness, region, inventory and vitals labs.",
+          "Local saves — Sparse world changes, equipment and region progress; supplied build notes retain save v9 and generator 7."
         ]
       }
     ],
@@ -6274,19 +6276,19 @@ const GAMES = [
         ]
       }
     ],
-    "updatedAt": "2026-12-08T06:51:00Z",
+    "updatedAt": "2026-12-09T23:29:00Z",
     "infoStats": [
       {
-        "value": "5",
-        "label": "Foundation phase"
+        "value": "4",
+        "label": "Region site types"
       },
       {
-        "value": "4",
-        "label": "Biomes"
+        "value": "12",
+        "label": "Field records"
       },
       {
-        "value": "4",
-        "label": "Quality presets"
+        "value": "v9",
+        "label": "Save format"
       },
       {
         "value": "2",
@@ -6301,7 +6303,7 @@ const GAMES = [
     "file": "games/blast-thru-offline.html",
     "theme": "blast-thru",
     "description": "Classic ball-and-paddle arcade action with armored bricks, fiery chain reactions, blue bonuses and red hazards. Campaign, bonus boards and level editor.",
-    "summary": "Blast Thru — Classic Recreation is a fullscreen 16:9 browser brick-breaker. Aim and launch the ball, bounce it off the paddle and clear every required brick. Armored metal takes multiple hits, lava and ember bricks create chain reactions, ghost bricks hide until approached, and permanent blockers reshape the board. Catch helpful blue pickups while avoiding harmful red ones. The current export includes 40 campaign boards, 10 bonus boards, quick play, custom play, a level editor, codex and local records.",
+    "summary": "Blast Thru — Classic Recreation is a fullscreen 16:9 browser brick-breaker. Aim and launch the ball, bounce it off the paddle and clear every required brick. Armored metal takes multiple hits, lava and ember bricks create chain reactions, ghost bricks hide until approached, and permanent blockers reshape the board. Catch helpful blue pickups while avoiding harmful red ones. The current export includes 40 campaign boards, 10 bonus boards, four difficulties, sequential or shuffled runs, saved-run continuation, quick play, custom play, a level editor, codex and local records.",
     "infoStats": [
       {
         "value": "40",
@@ -6328,9 +6330,10 @@ const GAMES = [
       {
         "title": "Arcade modes",
         "items": [
-          "Campaign — 40 campaign boards plus 10 optional bonus boards, with difficulty selection and run continuation.",
-          "Quick play — Start a standalone board, with score, lives and restart controls.",
-          "Custom play — level editor, saved maps, board previews, codex and local records."
+          "Campaign — 40 authored campaign boards plus 10 optional bonus boards; four difficulty levels, sequential or shuffled runs, and saved-run continuation.",
+          "Quick play — Start a standalone board or use board previews to select practice play.",
+          "Custom play — Create and save maps in the level editor, play custom boards, and export/import map packs.",
+          "Codex & records — Browse brick and pickup definitions and local best scores by board and difficulty."
         ]
       },
       {
@@ -7840,32 +7843,48 @@ const GAMES = [
     "id": "imperium",
     "title": "Imperium",
     "category": "Strategy",
-    "planned": true,
-    "file": null,
+    "planned": false,
+    "file": "games/imperium-offline.html",
     "theme": "imperium",
-    "description": "Planned conquest RTS — lead armies, wage real-time battles and expand an empire.",
-    "summary": "Imperium is a real-time strategy conquest project. The owner has confirmed the title and conquest RTS direction. Setting, scale, economy, camera perspective, campaign structure and combat implementation have not yet been confirmed. This card is separate from Sector Dominion and the other RTS games.",
+    "description": "Procedural grand-conquest strategy foundation: explore a 3D world of provinces, collect taxes, recruit warbands and enter individual territory battle maps.",
+    "summary": "Imperium — Grand Conquest is an early strategy prototype built around a procedural world map. Inspect territories and faction borders, recruit warbands in your own provinces, and collect taxes by ending turns. Switch between Classic and sci-fi Xenon worlds, or load individual provinces as roamable 3D battle maps. The current build establishes the campaign and terrain foundations; full real-time battles and conquest systems should not be assumed complete.",
     "contents": [
       {
-        "title": "Confirmed project direction",
+        "title": "World & campaign foundation",
         "items": [
-          "Genre — Real-time strategy focused on conquest.",
-          "Project — Imperium, a separate game."
+          "Procedural world generation — Classic forests, seas and snowy peaks or Xenon alien terrain; selectable seeds and world size.",
+          "Province inspection — Terrain, faction ownership, tax income, garrison and adjacent territories; minimap and map navigation.",
+          "Turn-based economy — Collect taxes from held provinces and recruit warbands for 60 gold."
         ]
       },
       {
-        "title": "Potential gameplay (proposed)",
+        "title": "3D territory exploration",
         "items": [
-          "Conquest — Capture and defend territory with armies.",
-          "Strategy — Army composition, resource management and expansion are possible directions, subject to the owner's design."
+          "Load Map — Enter a selected province's roamable 3D battle map and return to the strategic world map.",
+          "Camera — Pan, zoom, orbit and WASD movement; borders, labels, terrain, shadows and motion toggles."
         ]
       },
       {
-        "title": "Development",
+        "title": "Development scope",
         "items": [
-          "Perchance — Owner-supplied editor link available in Developer Mode.",
-          "Offline export — Not yet registered; this is a non-playable placeholder."
+          "Current export — Campaign-map and battle-terrain foundation; not a completed real-time battle system.",
+          "Perchance editor link retained in Developer Mode."
         ]
+      }
+    ],
+    "updatedAt": "2026-12-09T23:29:00Z",
+    "infoStats": [
+      {
+        "value": "2",
+        "label": "World themes"
+      },
+      {
+        "value": "6",
+        "label": "Factions"
+      },
+      {
+        "value": "60g",
+        "label": "Recruit cost"
       }
     ]
   },
