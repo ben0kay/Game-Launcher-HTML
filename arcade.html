@@ -113,6 +113,17 @@
  .shell.mobile-compact .grid.ultra-compact .qol-inline-fav{font-size:13px;padding:2px 6px;min-height:25px;align-self:flex-end}
  .shell.mobile-compact:has(.grid.ultra-compact) .launcher-dock #view-toggle{font-size:11px}
 }
+
+/* Repository-backed development labels: physical tag silhouette with a punched hole. */
+.dev-tag-bar{display:flex;flex-direction:column;gap:8px;margin:0 0 16px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#101827}
+.dev-tag-bar[hidden],.dev-tag-row[hidden]{display:none!important}
+.dev-tag-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.dev-tag-heading strong{font-size:13px}.dev-tag-filters,.dev-tag-row{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0}
+.dev-stage-tag{--tag-color:#c3cbd7;position:relative;display:inline-flex;align-items:center;justify-content:flex-start;max-width:100%;min-width:0;min-height:24px;padding:4px 8px 4px 20px;border:0;border-radius:2px 5px 5px 2px;background:var(--tag-color);color:#14202e;font-size:11px;line-height:1.15;font-weight:800;text-align:left;overflow-wrap:anywhere;clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%);-webkit-mask-image:radial-gradient(circle at 9px 50%,transparent 3px,#000 3.6px);mask-image:radial-gradient(circle at 9px 50%,transparent 3px,#000 3.6px)}
+.dev-stage-tag.stage-concept{--tag-color:#c1cad8}.dev-stage-tag.stage-foundation{--tag-color:#8fc5ff}.dev-stage-tag.stage-major-development{--tag-color:#d2a6ff}.dev-stage-tag.stage-expansion{--tag-color:#85e3a5}.dev-stage-tag.stage-visual-overhaul{--tag-color:#ffc36f}.dev-stage-tag.stage-polishing{--tag-color:#85e6e9}.dev-stage-tag.stage-on-hold{--tag-color:#f6a1a1}
+.dev-tag-filters button{cursor:pointer;min-height:34px}.dev-tag-filters .dev-stage-tag{font-size:12px}.dev-tag-filter{display:inline-flex;border-radius:6px;background:transparent;border:1px solid transparent;padding:2px;flex:none}.dev-tag-filter[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.dev-tag-filter:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.dev-tag-count{font-weight:650;margin-left:4px;opacity:.8}
+.dev-tag-filters .chip{font-size:12px;padding:5px 10px;flex:none}
+@media(max-width:700px){.dev-tag-bar{padding:7px;margin-bottom:8px;gap:4px}.dev-tag-filters{flex-wrap:nowrap;overflow-x:auto;padding:3px 2px 5px}.dev-tag-filters .dev-stage-tag{white-space:nowrap}.grid.compact .dev-tag-row{gap:3px}.grid.compact .dev-stage-tag{font-size:10px;min-height:20px;padding:3px 5px 3px 16px;clip-path:polygon(8px 0,100% 0,100% 100%,8px 100%,0 50%);-webkit-mask-image:radial-gradient(circle at 7px 50%,transparent 2.5px,#000 3px);mask-image:radial-gradient(circle at 7px 50%,transparent 2.5px,#000 3px)}}
 </style>
 </head>
 <body>
@@ -123,13 +134,14 @@
 <div class="controls"><input class="search" id="search" type="search" placeholder="Search games..." aria-label="Search games"></div><p class="small" id="developer-note" hidden>Perchance development details are public. Project matches are inferred; missing passwords are not confirmed account saves.</p>
 <div class="qol-bar"><button class="btn" id="card-settings" type="button">Card settings</button></div>
 <div class="filters" id="filters" aria-label="Filter games"></div>
+<section class="dev-tag-bar" id="dev-tag-bar" aria-label="Development stage filters" hidden><div class="dev-tag-heading"><strong>Development tags</strong><span class="small" id="dev-tag-summary">Shared across devices · Assigned in the repository</span></div><div class="dev-tag-filters" id="dev-tag-filters" role="group" aria-label="Filter by development tag"></div></section>
 <div class="grid" id="grid"></div>
 <div class="empty" id="empty" hidden><strong>No matching games</strong><p>Try a different search or category.</p><button class="btn" id="reset" style="margin-top:15px">Clear filters</button></div>
 <noscript><p>JavaScript is required for the library. Open the games directly:</p><p><a href="games/demonstar-offline.html">Ben's DemonStar</a> · <a href="games/demonstar-rebuild-offline.html">Ben's DemonStar — Rebuild</a> · <a href="games/bens-word-mojo-gold-offline.html">Ben's Word Mojo Gold</a> · <a href="games/nexus-command-offline.html">Nexus Command</a> · <a href="games/castle-wars-kingdoms-rise.html">Castle Wars: Kingdoms Rise</a> · <a href="games/dark-signal-rogue-sector-offline.html">Dark Signal: Rogue Sector</a> · <a href="games/neon-bastion-offline.html">Neon Bastion</a> · <a href="games/planetfall-offline.html">Planetfall</a> · <a href="games/stellar-bastion-offline.html">Stellar Bastion</a> · <a href="games/embervale-offline.html">Embervale</a> · <a href="games/fractured-horizons-offline.html">Fractured Horizons</a> · <a href="games/stellar-forge-offline.html">Stellar Forge</a> · <a href="games/rts-movement-lab.html">RTS Movement Lab</a> · <a href="games/terra-ascendant-offline.html">Terra Ascendant</a> · <a href="games/snooker-club-offline.html">Snooker Club</a> · <a href="games/starfall-frontier-offline.html">Starfall Frontier</a> · <a href="games/castle-of-bricks-offline.html">Castle of Bricks</a></p><p><a href="games/galactic-foundry-offline.html">Galactic Foundry</a> · <a href="games/neon-requiem-offline.html">Neon Requiem</a> · <a href="games/snooker-3d-offline-v1.3.0.html">Snooker 3D</a> · <a href="games/blast-thru-offline.html">Blast Thru — Classic Recreation</a> · <a href="games/terra-machine-war-exp01-phase5-offline.html">Terra-Machine War</a> · <a href="games/whispering-pines-offline.html">Whispering Pines</a></p></noscript>
-<footer class="foot"><span>BEN'S ARCADE • Game launcher v1.21</span><span>Play locally or host online · Play opens each game in its own tab</span></footer>
+<footer class="foot"><span>BEN'S ARCADE • Game launcher v1.22</span><span>Play locally or host online · Play opens each game in its own tab</span></footer>
 <div class="launcher-dock" id="launcher-dock" role="group" aria-label="Always available game browsing controls"><span class="small" id="count" aria-live="polite"></span><select id="sort" aria-label="Sort games"><option value="default">Sort: Default</option><option value="az">Title: A–Z</option><option value="za">Title: Z–A</option><option value="updated">Recently updated</option><option value="oldest">Oldest updated</option><option value="played">Last played</option></select><button class="btn" id="view-toggle" type="button" aria-pressed="false">Compact view</button><button class="btn" id="developer-toggle" type="button" aria-pressed="false">Developer mode: Off</button></div>
 </main>
-<dialog class="info-dialog" id="game-info" aria-labelledby="info-title"><div class="info-head"><span class="eyebrow">Game information</span><button class="btn" id="info-close" type="button" autofocus>Close ✕</button></div><div id="info-art" class="cover" aria-hidden="true"></div><div class="info-body"><span class="tag" id="info-category"></span><h2 id="info-title"></h2><div class="meta-line" id="info-meta"></div><h3>Overview</h3><p id="info-summary"></p><div class="info-stats" id="info-stats" hidden></div><section class="info-content" id="info-contents" hidden><h3>Game contents</h3><div class="info-groups" id="info-list"></div></section><div class="actions"><a class="btn play" id="info-play" target="_blank" rel="noopener">▶ Play game</a></div></div></dialog>
+<dialog class="info-dialog" id="game-info" aria-labelledby="info-title"><div class="info-head"><span class="eyebrow">Game information</span><button class="btn" id="info-close" type="button" autofocus>Close ✕</button></div><div id="info-art" class="cover" aria-hidden="true"></div><div class="info-body"><span class="tag" id="info-category"></span><h2 id="info-title"></h2><div class="meta-line" id="info-meta"></div><div id="info-dev-tags" class="dev-tag-row" hidden></div><h3>Overview</h3><p id="info-summary"></p><div class="info-stats" id="info-stats" hidden></div><section class="info-content" id="info-contents" hidden><h3>Game contents</h3><div class="info-groups" id="info-list"></div></section><div class="actions"><a class="btn play" id="info-play" target="_blank" rel="noopener">▶ Play game</a></div></div></dialog>
 <dialog class="info-dialog" id="game-ideas" aria-labelledby="ideas-title"><div class="info-head"><span class="eyebrow">Developer · Expansion ideas</span><button class="btn" id="ideas-close" type="button" autofocus>Close ✕</button></div><div class="info-body"><h2 id="ideas-title"></h2><p class="small" id="ideas-description">Choose a major expansion path to see its development phases.</p><div class="ideas-navigation" id="ideas-navigation" hidden><button class="btn" id="ideas-back" type="button">← All expansions</button><h3 id="ideas-path-title" tabindex="-1"></h3></div><section class="ideas-intro" id="ideas-intro" hidden><h3>Standard instruction for every phase</h3><p id="ideas-preamble"></p><span class="small">Automatically included when you copy any phase.</span></section><section id="ideas-progress" class="ideas-progress" hidden><div class="ideas-progress-row"><label class="ideas-check-label"><input type="checkbox" class="ideas-check" id="ideas-complete-all">Mark entire plan implemented</label><span class="small" id="ideas-progress-label" aria-live="polite"></span></div><div class="ideas-progress-track" role="progressbar" id="ideas-progress-track" aria-label="Implemented phases" aria-valuemin="0" aria-valuemax="100"><div class="ideas-progress-fill" id="ideas-progress-fill"></div></div><span class="small">Progress is saved on this browser/device.</span></section><nav id="ideas-index" class="ideas-index" aria-label="Quick phase index" hidden><h3>Quick phase index</h3><span class="small">Check implemented phases or tap a title to jump to its prompt.</span><div id="ideas-index-list" class="ideas-index-list"></div></nav><div id="ideas-list" class="info-groups"></div><div id="ideas-status" class="ideas-status" role="status" aria-live="polite"></div><textarea id="ideas-fallback" class="ideas-fallback" aria-label="Copyable phase prompt" readonly hidden></textarea></div></dialog>
 <dialog class="info-dialog qol-dialog" id="qol-dialog" aria-labelledby="qol-title"><div class="info-head"><span class="eyebrow" id="qol-eyebrow">Arcade workspace</span><button class="btn" id="qol-close" type="button" autofocus>Close ✕</button></div><div class="info-body"><h2 id="qol-title"></h2><div id="qol-content" class="info-groups"></div><div id="qol-message" class="qol-message" role="status" aria-live="polite"></div></div></dialog>
 <section class="player" id="player" aria-label="Game player" hidden>
@@ -7964,6 +7976,62 @@ const IDEAS_PREAMBLE = "Build upon the existing game rather than recreating it. 
 const $=id=>document.getElementById(id);
 let category="All",active=null,lastFocus=null,developerMode=false;
 // Developer mode is deliberately page-local and always starts off on a fresh load.
+
+// Development status is shared repository data, never browser-local.
+// Assign one or more valid stage IDs to a stable GAMES id in DEVELOPMENT_TAGS.
+// Example (illustrative only): "example-game-id": ["foundation", "visual-overhaul"]
+const DEVELOPMENT_STAGES = [
+ {id:"concept",label:"Concept & planning",description:"Ideas and unbuilt projects."},
+ {id:"foundation",label:"Foundation",description:"Building core systems and reusable foundations."},
+ {id:"major-development",label:"Major development",description:"Completing the main game experience."},
+ {id:"expansion",label:"Expansions",description:"Adding new gameplay and content."},
+ {id:"visual-overhaul",label:"Visual overhaul",description:"Improving graphics, assets and presentation."},
+ {id:"polishing",label:"Polishing & balancing",description:"Refinement, optimization and bug fixes."},
+ {id:"on-hold",label:"On hold",description:"Temporarily paused development."}
+];
+const DEVELOPMENT_TAGS = {
+ // Intentionally unassigned until the owner specifies each game's status.
+};
+let developmentFilter="all";
+function developmentStagesFor(g){
+ const raw=Object.prototype.hasOwnProperty.call(DEVELOPMENT_TAGS,g.id)?DEVELOPMENT_TAGS[g.id]:null;
+ return Array.isArray(raw)?DEVELOPMENT_STAGES.filter(stage=>raw.includes(stage.id)):[];
+}
+function matchesDevelopmentStage(g,filter=developmentFilter){
+ if(!developerMode||filter==="all")return true;
+ const stages=developmentStagesFor(g);
+ return filter==="untagged"?!stages.length:stages.some(stage=>stage.id===filter);
+}
+function makeStageTag(stage){
+ const tag=el("span","dev-stage-tag stage-"+stage.id,stage.label);
+ tag.title=stage.description;
+ return tag;
+}
+function makeStageRow(g){
+ const row=el("div","dev-tag-row");
+ row.setAttribute("aria-label","Development status");
+ for(const stage of developmentStagesFor(g))row.append(makeStageTag(stage));
+ row.hidden=!row.childElementCount;
+ return row;
+}
+function drawDevelopmentFilters(games){
+ const bar=$("dev-tag-bar"),filters=$("dev-tag-filters");
+ bar.hidden=!developerMode;
+ if(!developerMode){developmentFilter="all";filters.replaceChildren();return;}
+ const tagged=games.filter(g=>developmentStagesFor(g).length>0).length;
+ $("dev-tag-summary").textContent=tagged+" of "+games.length+" tagged · Shared across devices";
+ const options=[{id:"all",label:"All stages",count:games.length},{id:"untagged",label:"Untagged",count:games.length-tagged},...DEVELOPMENT_STAGES.map(stage=>({...stage,count:games.filter(g=>developmentStagesFor(g).some(x=>x.id===stage.id)).length}))];
+ const scroll=filters.scrollLeft,focused=document.activeElement?.dataset?.developmentFilter;
+ filters.replaceChildren(...options.map(option=>{
+  const button=el("button",option.description?"dev-tag-filter":"chip");
+  button.type="button";button.dataset.developmentFilter=option.id;button.setAttribute("aria-pressed",String(developmentFilter===option.id));button.setAttribute("aria-label",option.label+", "+option.count+" games");
+  if(option.description){const tag=makeStageTag(option);tag.append(el("span","dev-tag-count",String(option.count)));button.append(tag);}else button.textContent=option.label+" ("+option.count+")";
+  button.addEventListener("click",()=>{developmentFilter=option.id;render();});return button;
+ }));
+ if(focused){const replacement=[...filters.children].find(b=>b.dataset.developmentFilter===focused);if(replacement)replacement.focus({preventScroll:true});}
+ filters.scrollLeft=scroll;
+}
+
 const key="bens-arcade-favourites-v1";
 let favourites=new Set();
 try { const saved=JSON.parse(localStorage.getItem(key)||"[]"); if(Array.isArray(saved)) favourites=new Set(saved.filter(x=>typeof x==="string")); } catch {}
@@ -8027,6 +8095,7 @@ function renderInfoContents(g){
 }
 function openInfo(g){infoGame=g;infoPlayed=false;const art=$("info-art");art.className="cover "+(ART[g.theme]?g.theme:"generic");art.innerHTML=ART[g.theme]||"";if(g.cover){const img=el("img");img.src=g.cover;img.alt="";img.addEventListener("error",()=>img.remove());art.append(img);}
 $("info-category").textContent=g.category+(isPlayable(g)?"":" · Planned");$("info-title").textContent=g.title;$("info-summary").textContent=g.summary||g.description;$("info-meta").replaceChildren(gameMeta(g,true));
+const infoTags=$("info-dev-tags");infoTags.replaceChildren();if(developerMode){for(const stage of developmentStagesFor(g))infoTags.append(makeStageTag(stage));}infoTags.hidden=!infoTags.childElementCount;
 renderInfoContents(g);
 const playable=isPlayable(g);$("info-play").hidden=!playable;if(playable)$("info-play").href=gameLaunchUrl(g);else $("info-play").removeAttribute("href");$("game-info").showModal();}
 function visibleCatalogue(){return developerMode?GAMES:GAMES.filter(g=>!g.planned);}
@@ -8146,9 +8215,9 @@ function makeCard(g){
  const direct=el("button","btn","Embed");direct.type="button";direct.title="Play inside the launcher (optional)";direct.setAttribute("aria-label","Embed "+g.title);direct.addEventListener("click",()=>openGame(g,direct));
  const info=el("button","btn","Info");info.type="button";info.setAttribute("aria-label","Information about "+g.title);info.addEventListener("click",()=>openInfo(g));
  const meta=gameMeta(g),playedLabel=meta.querySelector(".last-played");if(playedLabel)playedLabel.dataset.playedId=g.id;
- if(isPlayable(g))actions.append(play,info,direct);else actions.append(el("span","btn play planned-label","Coming soon"),info);body.append(el("span","tag",g.category+(isPlayable(g)?"":" · Planned")),el("h3","",g.title),meta,el("p","",g.description),actions);if(developerMode){const dev=makeDevelopment(g);if((compact&&phoneLayout.matches)||qolMode()==="list"){const fold=el("details","dev-fold");fold.append(el("summary","","Developer tools"),dev);body.append(fold);}else body.append(dev);}qolDecorateCard(g,body,actions,fav);card.append(cover,body);return card;
+ if(isPlayable(g))actions.append(play,info,direct);else actions.append(el("span","btn play planned-label","Coming soon"),info);body.append(el("span","tag",g.category+(isPlayable(g)?"":" · Planned")),el("h3","",g.title));if(developerMode){const stages=makeStageRow(g);if(!stages.hidden)body.append(stages);}body.append(meta,el("p","",g.description),actions);if(developerMode){const dev=makeDevelopment(g);if((compact&&phoneLayout.matches)||qolMode()==="list"){const fold=el("details","dev-fold");fold.append(el("summary","","Developer tools"),dev);body.append(fold);}else body.append(dev);}qolDecorateCard(g,body,actions,fav);card.append(cover,body);return card;
 }
-function render(){$("sort").value=sortMode;$("library").classList.toggle("mobile-compact",compact&&phoneLayout.matches);$("grid").classList.toggle("compact",compact);$("view-toggle").setAttribute("aria-pressed",String(compact));$("view-toggle").textContent=compact?(phoneLayout.matches?"View: Compact · 2 columns":"View: Compact"):"View: Large";$("developer-toggle").setAttribute("aria-pressed",String(developerMode));$("developer-toggle").textContent="Developer mode: "+(developerMode?"On":"Off");$("developer-note").hidden=!developerMode;const catalogue=visibleCatalogue();drawFilters(catalogue);const q=$("search").value.trim().toLowerCase();const shown=catalogue.filter(g=>(category==="All"||category===g.category||(category==="Favourites"&&favourites.has(g.id)))&&[g.title,g.category,g.description].join(" ").toLowerCase().includes(q)).sort(compareGames);qolApplyLayout();$("grid").replaceChildren(...shown.map(makeCard));$("empty").hidden=shown.length>0;const playableCount=catalogue.filter(isPlayable).length,plannedCount=catalogue.filter(g=>g.planned).length;$("count").textContent=shown.length+" of "+catalogue.length+" entries";$("stats").textContent=playableCount+" games"+(plannedCount?" · "+plannedCount+" planned":"")+" · "+new Set(catalogue.map(g=>g.category)).size+" categories · No installation needed";}
+function render(){$("sort").value=sortMode;$("library").classList.toggle("mobile-compact",compact&&phoneLayout.matches);$("grid").classList.toggle("compact",compact);$("view-toggle").setAttribute("aria-pressed",String(compact));$("view-toggle").textContent=compact?(phoneLayout.matches?"View: Compact · 2 columns":"View: Compact"):"View: Large";$("developer-toggle").setAttribute("aria-pressed",String(developerMode));$("developer-toggle").textContent="Developer mode: "+(developerMode?"On":"Off");$("developer-note").hidden=!developerMode;const catalogue=visibleCatalogue();drawFilters(catalogue);drawDevelopmentFilters(catalogue);const q=$("search").value.trim().toLowerCase();const shown=catalogue.filter(g=>(category==="All"||category===g.category||(category==="Favourites"&&favourites.has(g.id)))&&matchesDevelopmentStage(g)&&[g.title,g.category,g.description,...(developerMode?developmentStagesFor(g).map(stage=>stage.label):[])].join(" ").toLowerCase().includes(q)).sort(compareGames);qolApplyLayout();$("grid").replaceChildren(...shown.map(makeCard));$("empty").hidden=shown.length>0;const playableCount=catalogue.filter(isPlayable).length,plannedCount=catalogue.filter(g=>g.planned).length;$("count").textContent=shown.length+" of "+catalogue.length+" entries";$("stats").textContent=playableCount+" games"+(plannedCount?" · "+plannedCount+" planned":"")+" · "+new Set(catalogue.map(g=>g.category)).size+" categories · No installation needed";}
 function openGame(g,trigger){if(!isPlayable(g))return;recordPlay(g);refreshPlayed(g);active=g;lastFocus=trigger;$("playing").textContent=g.title;const url=gameLaunchUrl(g);$("direct").href=url;$("frame").title=g.title;$("library").hidden=true;$("player").hidden=false;$("frame").src=url;$("back").focus();}
 function closeGame(){if(!active)return;if(document.fullscreenElement=== $("player")&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});$("frame").removeAttribute("src");$("player").hidden=true;$("library").hidden=false;active=null;if(sortMode==="played"){const focusId=lastFocus?.getAttribute("aria-label");render();const replacement=[...$("grid").querySelectorAll("button")].find(b=>b.getAttribute("aria-label")===focusId);if(replacement)replacement.focus();}else if(lastFocus&&lastFocus.isConnected)lastFocus.focus();}
 $("sort").addEventListener("change",()=>{sortMode=$("sort").value;savePrefs();render();});
@@ -8161,7 +8230,7 @@ bindFreshLaunch($("info-play"),()=>infoGame,launchTracked);
 bindFreshLaunch($("direct"),()=>active,g=>{recordPlay(g);refreshPlayed(g);});
 window.addEventListener("storage",e=>{if(e.key===historyKey){readHistory();if(!$("game-info").open&&!$("game-ideas").open&&!active)render();else if(infoGame)refreshPlayed(infoGame);}});
 $("developer-toggle").addEventListener("click",()=>{developerMode=!developerMode;render();});
-$("search").addEventListener("input",render);$("reset").addEventListener("click",()=>{category="All";$("search").value="";render();$("search").focus();});$("back").addEventListener("click",closeGame);
+$("search").addEventListener("input",render);$("reset").addEventListener("click",()=>{category="All";developmentFilter="all";$("search").value="";render();$("search").focus();});$("back").addEventListener("click",closeGame);
 
 /* Card customization — device-local appearance only. */
 const QOL_CARD_KEY="bens-arcade-card-customization-v1";
