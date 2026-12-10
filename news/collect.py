@@ -108,7 +108,7 @@ def main(previous_path,output_path):
     old = previous.get("articles",[])
     old_status = {f["id"]:f for f in previous.get("feeds",[])}
     entries, statuses = {}, []
-    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
         for status, items in pool.map(collect,CONFIG["sources"]):
             if not status["ok"]:
                 status["lastSuccess"] = old_status.get(status["id"],{}).get("lastSuccess")
@@ -139,7 +139,7 @@ def main(previous_path,output_path):
                 b["imageUrl"]=a.get("imageUrl")
             continue
         entries[a["url"]]=dict(a,feedIds=ids,categories=sorted({configured[i]["category"] for i in ids}))
-    articles=sorted(entries.values(),key=lambda a:a.get("publishedAt") or "",reverse=True)[:1000]
+    articles=sorted(entries.values(),key=lambda a:a.get("publishedAt") or "",reverse=True)[:1800]
     pathlib.Path(output_path).write_text(json.dumps(dict(generatedAt=utc_now(),feeds=statuses,articles=articles),ensure_ascii=False,separators=(",",":")),encoding="utf-8")
     print(f"{len(articles)} headlines, {sum(f['ok'] for f in statuses)}/{len(statuses)} feeds online")
 if __name__=="__main__":

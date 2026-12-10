@@ -1,13 +1,23 @@
 {
   "categories": [
     "World",
+    "Canada",
+    "Toronto",
     "Canada & US",
+    "United States",
     "UK",
+    "Europe",
     "Politics",
-    "Technology",
+    "Defence",
     "Business",
+    "Technology",
+    "AI",
     "Science",
     "Space",
+    "Climate & Environment",
+    "Health",
+    "Gaming",
+    "Game Development",
     "Sport"
   ],
   "sources": [
@@ -108,6 +118,181 @@
       "category": "Space",
       "url": "https://www.nasa.gov/news-release/feed/",
       "website": "https://www.nasa.gov/news/"
+    },
+    {
+      "id": "cbc-canada",
+      "name": "CBC News",
+      "category": "Canada",
+      "url": "https://www.cbc.ca/webfeed/rss/rss-canada",
+      "website": "https://www.cbc.ca/news"
+    },
+    {
+      "id": "cbc-toronto",
+      "name": "CBC News",
+      "category": "Toronto",
+      "url": "https://www.cbc.ca/webfeed/rss/rss-canada-toronto",
+      "website": "https://www.cbc.ca/news/canada/toronto"
+    },
+    {
+      "id": "cbc-world",
+      "name": "CBC News",
+      "category": "World",
+      "url": "https://www.cbc.ca/webfeed/rss/rss-world",
+      "website": "https://www.cbc.ca/news"
+    },
+    {
+      "id": "cbc-politics",
+      "name": "CBC News",
+      "category": "Politics",
+      "url": "https://www.cbc.ca/webfeed/rss/rss-politics",
+      "website": "https://www.cbc.ca/news/politics"
+    },
+    {
+      "id": "cbc-business",
+      "name": "CBC News",
+      "category": "Business",
+      "url": "https://www.cbc.ca/webfeed/rss/rss-business",
+      "website": "https://www.cbc.ca/news/business"
+    },
+    {
+      "id": "cbc-health",
+      "name": "CBC News",
+      "category": "Health",
+      "url": "https://www.cbc.ca/webfeed/rss/rss-health",
+      "website": "https://www.cbc.ca/news/health"
+    },
+    {
+      "id": "guardian-world",
+      "name": "The Guardian",
+      "category": "World",
+      "url": "https://www.theguardian.com/world/rss",
+      "website": "https://www.theguardian.com/world"
+    },
+    {
+      "id": "guardian-us",
+      "name": "The Guardian",
+      "category": "United States",
+      "url": "https://www.theguardian.com/us-news/rss",
+      "website": "https://www.theguardian.com/us-news"
+    },
+    {
+      "id": "guardian-europe",
+      "name": "The Guardian",
+      "category": "Europe",
+      "url": "https://www.theguardian.com/world/europe-news/rss",
+      "website": "https://www.theguardian.com/world/europe-news"
+    },
+    {
+      "id": "guardian-uk",
+      "name": "The Guardian",
+      "category": "UK",
+      "url": "https://www.theguardian.com/uk-news/rss",
+      "website": "https://www.theguardian.com/uk-news"
+    },
+    {
+      "id": "guardian-tech",
+      "name": "The Guardian",
+      "category": "Technology",
+      "url": "https://www.theguardian.com/technology/rss",
+      "website": "https://www.theguardian.com/technology"
+    },
+    {
+      "id": "guardian-environment",
+      "name": "The Guardian",
+      "category": "Climate & Environment",
+      "url": "https://www.theguardian.com/environment/rss",
+      "website": "https://www.theguardian.com/environment"
+    },
+    {
+      "id": "guardian-science",
+      "name": "The Guardian",
+      "category": "Science",
+      "url": "https://www.theguardian.com/science/rss",
+      "website": "https://www.theguardian.com/science"
+    },
+    {
+      "id": "aljazeera-world",
+      "name": "Al Jazeera",
+      "category": "World",
+      "url": "https://www.aljazeera.com/xml/rss/all.xml",
+      "website": "https://www.aljazeera.com"
+    },
+    {
+      "id": "dw-world",
+      "name": "DW",
+      "category": "World",
+      "url": "https://rss.dw.com/rdf/rss-en-all",
+      "website": "https://www.dw.com/en/"
+    },
+    {
+      "id": "ars-tech",
+      "name": "Ars Technica",
+      "category": "Technology",
+      "url": "https://feeds.arstechnica.com/arstechnica/index",
+      "website": "https://arstechnica.com"
+    },
+    {
+      "id": "ars-gaming",
+      "name": "Ars Technica",
+      "category": "Gaming",
+      "url": "https://feeds.arstechnica.com/arstechnica/gaming",
+      "website": "https://arstechnica.com/gaming/"
+    },
+    {
+      "id": "pcgamer",
+      "name": "PC Gamer",
+      "category": "Gaming",
+      "url": "https://www.pcgamer.com/rss/",
+      "website": "https://www.pcgamer.com"
+    },
+    {
+      "id": "openai",
+      "name": "OpenAI",
+      "category": "AI",
+      "url": "https://openai.com/news/rss.xml",
+      "website": "https://openai.com/news/"
+    },
+    {
+      "id": "mit-tech",
+      "name": "MIT Technology Review",
+      "category": "AI",
+      "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed/",
+      "website": "https://www.technologyreview.com/topic/artificial-intelligence/"
+    },
+    {
+      "id": "defensenews",
+      "name": "Defense News",
+      "category": "Defence",
+      "url": "https://www.defensenews.com/arc/outboundfeeds/rss/?outputType=xml",
+      "website": "https://www.defensenews.com"
+    },
+    {
+      "id": "spacenews",
+      "name": "SpaceNews",
+      "category": "Space",
+      "url": "https://spacenews.com/feed/",
+      "website": "https://spacenews.com"
+    },
+    {
+      "id": "esa",
+      "name": "ESA",
+      "category": "Space",
+      "url": "https://www.esa.int/rssfeed/Our_Activities",
+      "website": "https://www.esa.int"
+    },
+    {
+      "id": "godot",
+      "name": "Godot Engine",
+      "category": "Game Development",
+      "url": "https://godotengine.org/rss.xml",
+      "website": "https://godotengine.org/news/"
+    },
+    {
+      "id": "bbc-health",
+      "name": "BBC News",
+      "category": "Health",
+      "url": "https://feeds.bbci.co.uk/news/health/rss.xml",
+      "website": "https://www.bbc.com/news/health"
     }
   ]
 }

@@ -14,10 +14,15 @@ function groupStories(articles){
     const intersection=total(shared),small=Math.min(total(x.w),total(y.w)),union=total(x.w)+total(y.w)-intersection;
     return intersection/union>=.43&&intersection/small>=.65;
   }
-  const groups=[];
+  const groups=[], index=new Map();
   for(const x of items){
-    const match=groups.find(g=>g.length<15&&g.every(y=>similar(x,y)));
-    if(match)match.push(x);else groups.push([x]);
+    const candidates=new Map();
+    for(const w of x.w)for(const id of index.get(w)||[])candidates.set(id,(candidates.get(id)||0)+1);
+    const match=[...candidates].filter(([id,count])=>count>=3).map(([id])=>id).sort((a,b)=>a-b).find(id=>groups[id].length<15&&groups[id].every(y=>similar(x,y)));
+    if(match!==undefined)groups[match].push(x);else{
+      const id=groups.length;groups.push([x]);
+      for(const w of x.w){if(!index.has(w))index.set(w,[]);index.get(w).push(id)}
+    }
   }
   return groups.map(g=>({id:g.map(x=>x.a.url).sort()[0],articles:g.map(x=>x.a)}));
 }
