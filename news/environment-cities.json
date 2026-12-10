@@ -1,0 +1,392 @@
+[
+  {
+    "name": "Toronto",
+    "lon": -79.391,
+    "lat": 43.666
+  },
+  {
+    "name": "New York",
+    "lon": -73.994,
+    "lat": 40.721
+  },
+  {
+    "name": "Los Angeles",
+    "lon": -118.231,
+    "lat": 34.049
+  },
+  {
+    "name": "Mexico City",
+    "lon": -99.133,
+    "lat": 19.445
+  },
+  {
+    "name": "Chicago",
+    "lon": -87.635,
+    "lat": 41.849
+  },
+  {
+    "name": "Miami",
+    "lon": -80.226,
+    "lat": 25.79
+  },
+  {
+    "name": "Houston",
+    "lon": -95.35,
+    "lat": 29.742
+  },
+  {
+    "name": "San Francisco",
+    "lon": -122.4,
+    "lat": 37.786
+  },
+  {
+    "name": "Montreal",
+    "lon": -73.584,
+    "lat": 45.502
+  },
+  {
+    "name": "Ottawa",
+    "lon": -75.701,
+    "lat": 45.418
+  },
+  {
+    "name": "Havana",
+    "lon": -82.364,
+    "lat": 23.135
+  },
+  {
+    "name": "Guatemala",
+    "lon": -90.529,
+    "lat": 14.623
+  },
+  {
+    "name": "Bogota",
+    "lon": -74.084,
+    "lat": 4.599
+  },
+  {
+    "name": "Lima",
+    "lon": -77.051,
+    "lat": -12.047
+  },
+  {
+    "name": "Santiago",
+    "lon": -70.65,
+    "lat": -33.44
+  },
+  {
+    "name": "Buenos Aires",
+    "lon": -58.432,
+    "lat": -34.609
+  },
+  {
+    "name": "Sao Paulo",
+    "lon": -46.627,
+    "lat": -23.557
+  },
+  {
+    "name": "Rio de Janeiro",
+    "lon": -43.211,
+    "lat": -22.907
+  },
+  {
+    "name": "Brasilia",
+    "lon": -47.92,
+    "lat": -15.78
+  },
+  {
+    "name": "London",
+    "lon": -0.119,
+    "lat": 51.503
+  },
+  {
+    "name": "Paris",
+    "lon": 2.354,
+    "lat": 48.858
+  },
+  {
+    "name": "Berlin",
+    "lon": 13.399,
+    "lat": 52.524
+  },
+  {
+    "name": "Madrid",
+    "lon": -3.686,
+    "lat": 40.4
+  },
+  {
+    "name": "Rome",
+    "lon": 12.481,
+    "lat": 41.897
+  },
+  {
+    "name": "Dublin",
+    "lon": -6.257,
+    "lat": 53.346
+  },
+  {
+    "name": "Lisbon",
+    "lon": -9.148,
+    "lat": 38.726
+  },
+  {
+    "name": "Oslo",
+    "lon": 10.75,
+    "lat": 59.917
+  },
+  {
+    "name": "Stockholm",
+    "lon": 18.065,
+    "lat": 59.324
+  },
+  {
+    "name": "Helsinki",
+    "lon": 24.934,
+    "lat": 60.163
+  },
+  {
+    "name": "Warsaw",
+    "lon": 21.006,
+    "lat": 52.231
+  },
+  {
+    "name": "Moscow",
+    "lon": 37.613,
+    "lat": 55.756
+  },
+  {
+    "name": "Athens",
+    "lon": 23.731,
+    "lat": 37.984
+  },
+  {
+    "name": "Istanbul",
+    "lon": 28.973,
+    "lat": 41.017
+  },
+  {
+    "name": "Cairo",
+    "lon": 31.248,
+    "lat": 30.053
+  },
+  {
+    "name": "Lagos",
+    "lon": 3.391,
+    "lat": 6.445
+  },
+  {
+    "name": "Nairobi",
+    "lon": 36.814,
+    "lat": -1.281
+  },
+  {
+    "name": "Cape Town",
+    "lon": 18.432,
+    "lat": -33.919
+  },
+  {
+    "name": "Johannesburg",
+    "lon": 28.03,
+    "lat": -26.169
+  },
+  {
+    "name": "Dakar",
+    "lon": -17.474,
+    "lat": 14.718
+  },
+  {
+    "name": "Algiers",
+    "lon": 3.049,
+    "lat": 36.765
+  },
+  {
+    "name": "Casablanca",
+    "lon": -7.618,
+    "lat": 33.601
+  },
+  {
+    "name": "Addis Ababa",
+    "lon": 38.696,
+    "lat": 9.037
+  },
+  {
+    "name": "Kinshasa",
+    "lon": 15.314,
+    "lat": -4.327
+  },
+  {
+    "name": "Riyadh",
+    "lon": 46.721,
+    "lat": 24.634
+  },
+  {
+    "name": "Tehran",
+    "lon": 51.422,
+    "lat": 35.673
+  },
+  {
+    "name": "Baghdad",
+    "lon": 44.392,
+    "lat": 33.341
+  },
+  {
+    "name": "Jerusalem",
+    "lon": 35.208,
+    "lat": 31.778
+  },
+  {
+    "name": "Karachi",
+    "lon": 66.989,
+    "lat": 24.873
+  },
+  {
+    "name": "Delhi",
+    "lon": 77.227,
+    "lat": 28.671
+  },
+  {
+    "name": "Mumbai",
+    "lon": 72.875,
+    "lat": 19.068
+  },
+  {
+    "name": "Dhaka",
+    "lon": 90.407,
+    "lat": 23.724
+  },
+  {
+    "name": "Kathmandu",
+    "lon": 85.316,
+    "lat": 27.717
+  },
+  {
+    "name": "Colombo",
+    "lon": 79.859,
+    "lat": 6.931
+  },
+  {
+    "name": "Bangkok",
+    "lon": 100.516,
+    "lat": 13.751
+  },
+  {
+    "name": "Hanoi",
+    "lon": 105.847,
+    "lat": 21.036
+  },
+  {
+    "name": "Singapore",
+    "lon": 103.853,
+    "lat": 1.297
+  },
+  {
+    "name": "Jakarta",
+    "lon": 106.826,
+    "lat": -6.174
+  },
+  {
+    "name": "Manila",
+    "lon": 120.982,
+    "lat": 14.606
+  },
+  {
+    "name": "Hong Kong",
+    "lon": 114.185,
+    "lat": 22.306
+  },
+  {
+    "name": "Beijing",
+    "lon": 116.395,
+    "lat": 39.902
+  },
+  {
+    "name": "Shanghai",
+    "lon": 121.435,
+    "lat": 31.218
+  },
+  {
+    "name": "Tokyo",
+    "lon": 139.748,
+    "lat": 35.686
+  },
+  {
+    "name": "Seoul",
+    "lon": 126.997,
+    "lat": 37.567
+  },
+  {
+    "name": "Taipei",
+    "lon": 121.568,
+    "lat": 25.035
+  },
+  {
+    "name": "Ulaanbaatar",
+    "lon": 106.916,
+    "lat": 47.918
+  },
+  {
+    "name": "Astana",
+    "lon": 71.428,
+    "lat": 51.18
+  },
+  {
+    "name": "Tashkent",
+    "lon": 69.268,
+    "lat": 41.303
+  },
+  {
+    "name": "Sydney",
+    "lon": 151.211,
+    "lat": -33.872
+  },
+  {
+    "name": "Melbourne",
+    "lon": 144.972,
+    "lat": -37.817
+  },
+  {
+    "name": "Wellington",
+    "lon": 174.776,
+    "lat": -41.291
+  },
+  {
+    "name": "Suva",
+    "lon": 178.441,
+    "lat": -18.132
+  },
+  {
+    "name": "Port Moresby",
+    "lon": 147.193,
+    "lat": -9.466
+  },
+  {
+    "name": "Reykjavik",
+    "lon": -21.935,
+    "lat": 64.142
+  },
+  {
+    "name": "Vancouver",
+    "lat": 49.283,
+    "lon": -123.12
+  },
+  {
+    "name": "Dubai",
+    "lat": 25.2,
+    "lon": 55.27
+  },
+  {
+    "name": "Auckland",
+    "lat": -36.85,
+    "lon": 174.76
+  },
+  {
+    "name": "Anchorage",
+    "lat": 61.218,
+    "lon": -149.9
+  },
+  {
+    "name": "Honolulu",
+    "lat": 21.31,
+    "lon": -157.86
+  }
+]

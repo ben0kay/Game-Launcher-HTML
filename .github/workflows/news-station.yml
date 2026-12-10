@@ -19,6 +19,10 @@ on:
       - 'news/layer-registry.json'
       - 'news/map-atlas.json'
       - 'news/event_parsers.py'
+      - 'news/collect_science.py'
+      - 'news/environment-cities.json'
+      - 'news/environment-map.js'
+      - 'news/space.js'
       - 'news/collect_local.py'
       - 'news/local-config.json'
       - 'news/local.js'
@@ -34,7 +38,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 7
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
       - name: Check reader syntax and feed parsing
@@ -53,6 +57,10 @@ jobs:
           node --check news/local.js
           python3 -m py_compile news/collect_local.py
           node news/test_profiles.cjs
+          node --check news/environment-map.js
+          node --check news/space.js
+          python3 -m py_compile news/collect_science.py
+          node news/test_science.cjs
       - name: Collect and publish RSS snapshot
         shell: bash
         run: |
@@ -72,6 +80,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/map-data"
           python3 news/collect_layers.py "$RUNNER_TEMP/map-data" "$parent"
           python3 news/collect_local.py "$RUNNER_TEMP/map-data" "$parent"
+          python3 news/collect_science.py "$RUNNER_TEMP/map-data" "$parent"
           cp "$RUNNER_TEMP/latest.json" "$RUNNER_TEMP/map-data/latest.json"
           tree="$(for file in "$RUNNER_TEMP/map-data/"*.json; do
             blob="$(git hash-object -w "$file")"
