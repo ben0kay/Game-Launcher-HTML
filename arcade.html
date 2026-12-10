@@ -173,10 +173,13 @@
 }
 @media(max-width:700px){#game-ideas .ideas-history,.recent-ideas-dock{display:none!important}}
 </style>
+<link rel="stylesheet" href="portal-header.css?v=1">
 </head>
 <body>
+<header class="portal-header"><div class="portal-inner"><a class="portal-brand" href="index.html"><span class="portal-mark" aria-hidden="true">✦</span><span>BEN'S HOMEPAGE</span></a><nav class="portal-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="arcade.html" aria-current="page">Games</a><a href="recipes.html">Recipes</a><a href="news.html">News</a><a href="watchlist.html">Watchlist</a><a href="planner.html">Life Planner</a></nav></div></header>
+
 <main class="shell" id="library">
-<header class="top"><div class="brand"><span class="mark" aria-hidden="true">✦</span><div>BEN'S ARCADE<div class="small" style="font-weight:400;letter-spacing:0">Personal game collection</div></div></div><nav aria-label="Games navigation" style="display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap"><a class="btn" href="index.html">← Home</a><a class="btn" href="prompt-toolbox.html">Prompt Toolbox</a></nav></header>
+<nav class="portal-subnav" aria-label="Games sections"><a href="arcade.html" aria-current="page">Game library</a><a href="prompt-toolbox.html">Prompt Toolbox</a></nav>
 <section class="hero"><div class="eyebrow">The game collection</div><h1>Choose your adventure.</h1><p>A growing collection of browser games. From fast-paced action to classic word puzzles, pick a game and jump straight in.</p><div class="stats" id="stats"></div></section>
 <div class="heading"><h2>All games</h2></div>
 <div class="controls"><input class="search" id="search" type="search" placeholder="Search games..." aria-label="Search games"></div><p class="small" id="developer-note" hidden>Perchance development details are public. Project matches are inferred; missing passwords are not confirmed account saves.</p>
