@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark"><meta name="theme-color" content="#142420"><link rel="manifest" href="kitchen.webmanifest"><link rel="apple-touch-icon" href="images/kitchen/icon-192.png">
-<title>Recipes · Ben's Homepage</title>
+<title>Recipes · Ben's Nexus</title>
 <style>
 :root{--bg:#0a0e18;--panel:#131c2b;--line:#29374b;--text:#eef3fc;--muted:#a6b4ca;--accent:#9ce9d4;--gold:#f4c58b}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% 0,#25382f,transparent 45%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}a{color:inherit;text-decoration:none}button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
@@ -56,10 +56,10 @@ body.shopping-mode .top,body.shopping-mode .hero,body.shopping-mode .kitchen-nav
 @media(max-width:600px){.grocery-headline h2{font-size:20px}.grocery-headline .action{font-size:11px;padding:5px 7px}.saved-row{gap:4px}.saved-row .action{padding:5px 7px}.kitchen-utility{margin:0 0 7px}.timer-row{gap:5px}.timer-value{font-size:15px}}
 @media print{.kitchen-utility,.kitchen-timers,.step-timer,.reheat-timers,.grocery-extra,.grocery-undo,#shoppingModeBtn{display:none!important}}
 </style>
-<link rel="stylesheet" href="portal-header.css?v=1">
-</head>
+<link rel="stylesheet" href="portal-header.css?v=2">
+<link rel="icon" href="nexus-icon.svg" type="image/svg+xml"><script src="nexus-history.js?v=1" defer></script></head>
 <body>
-<header class="portal-header"><div class="portal-inner"><a class="portal-brand" href="index.html"><span class="portal-mark" aria-hidden="true">✦</span><span>BEN'S HOMEPAGE</span></a><nav class="portal-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="arcade.html">Games</a><a href="recipes.html" aria-current="page">Recipes</a><a href="news.html">News</a><a href="watchlist.html">Watchlist</a><a href="planner.html">Life Planner</a></nav></div></header>
+<header class="portal-header"><div class="portal-inner"><a class="portal-brand" href="index.html"><span class="portal-mark" aria-hidden="true"><img src="nexus-icon.svg" alt="" width="34" height="34"></span><span>BEN'S NEXUS</span></a><nav class="portal-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="arcade.html">Games</a><a href="recipes.html" aria-current="page">Recipes</a><a href="news.html">News</a><a href="watchlist.html">Watchlist</a><a href="planner.html">Life Planner</a></nav></div></header>
 <div class="shell">
 
 <main>
@@ -94,7 +94,7 @@ body.shopping-mode .top,body.shopping-mode .hero,body.shopping-mode .kitchen-nav
 <p id="groceryStatus" class="note" role="status"></p><p id="groceryStorage" class="muted grocery-storage">Saved automatically in this browser on this device. No account or syncing required.</p>
 </div></section>
 <noscript><p>Enable JavaScript to use the recipe catalog, serving calculator and grocery list.</p></noscript>
-</main><footer class="foot">BEN'S HOMEPAGE · RECIPE COLLECTION</footer></div>
+</main><footer class="foot">BEN'S NEXUS · RECIPE COLLECTION</footer></div>
 <script>
 "use strict";
 // Add more recipes to this array. All ingredient quantities are for baseServings.
@@ -263,5 +263,7 @@ installBtn.onclick=async()=>{if(installPrompt){const p=installPrompt;installProm
 if("serviceWorker" in navigator&&window.isSecureContext){navigator.serviceWorker.register("./kitchen-sw.js",{scope:"./recipes.html"}).catch(()=>{el("installNote").textContent="Offline setup unavailable; the online page still works.";});}
 
 loadGroceries();let migratedPurchases=false;for(const item of groceryState.items)if(item.done&&recordPurchase(item))migratedPurchases=true;if(migratedPurchases)saveGroceries();renderGroceries();updateSmartPreview();
+if(location.hash==="#groceries")showKitchenView("groceries");
+window.addEventListener("hashchange",()=>{if(location.hash==="#groceries")showKitchenView("groceries");});
 
 </script></body></html>
