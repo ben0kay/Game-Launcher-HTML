@@ -1,0 +1,219 @@
+{
+  "cities": [
+    {
+      "id": "toronto",
+      "name": "Toronto",
+      "lat": 43.6532,
+      "lon": -79.3832,
+      "aliases": [
+        "toronto",
+        "north york",
+        "scarborough",
+        "etobicoke",
+        "east york",
+        "yorkville"
+      ]
+    },
+    {
+      "id": "mississauga",
+      "name": "Mississauga",
+      "lat": 43.589,
+      "lon": -79.644,
+      "aliases": [
+        "mississauga",
+        "peel",
+        "port credit"
+      ]
+    },
+    {
+      "id": "brampton",
+      "name": "Brampton",
+      "lat": 43.7315,
+      "lon": -79.7624,
+      "aliases": [
+        "brampton",
+        "peel"
+      ]
+    },
+    {
+      "id": "vaughan",
+      "name": "Vaughan",
+      "lat": 43.8361,
+      "lon": -79.4983,
+      "aliases": [
+        "vaughan",
+        "woodbridge",
+        "maple",
+        "thornhill"
+      ]
+    },
+    {
+      "id": "markham",
+      "name": "Markham",
+      "lat": 43.8561,
+      "lon": -79.337,
+      "aliases": [
+        "markham",
+        "unionville",
+        "thornhill"
+      ]
+    },
+    {
+      "id": "richmond-hill",
+      "name": "Richmond Hill",
+      "lat": 43.8828,
+      "lon": -79.4403,
+      "aliases": [
+        "richmond hill"
+      ]
+    },
+    {
+      "id": "oakville",
+      "name": "Oakville",
+      "lat": 43.4675,
+      "lon": -79.6877,
+      "aliases": [
+        "oakville",
+        "halton"
+      ]
+    },
+    {
+      "id": "burlington",
+      "name": "Burlington",
+      "lat": 43.3255,
+      "lon": -79.799,
+      "aliases": [
+        "burlington",
+        "halton"
+      ]
+    },
+    {
+      "id": "pickering",
+      "name": "Pickering",
+      "lat": 43.8384,
+      "lon": -79.0868,
+      "aliases": [
+        "pickering",
+        "durham"
+      ]
+    },
+    {
+      "id": "ajax",
+      "name": "Ajax",
+      "lat": 43.8509,
+      "lon": -79.0204,
+      "aliases": [
+        "ajax",
+        "durham"
+      ]
+    },
+    {
+      "id": "whitby",
+      "name": "Whitby",
+      "lat": 43.8971,
+      "lon": -78.9429,
+      "aliases": [
+        "whitby",
+        "durham"
+      ]
+    },
+    {
+      "id": "oshawa",
+      "name": "Oshawa",
+      "lat": 43.8971,
+      "lon": -78.8658,
+      "aliases": [
+        "oshawa",
+        "durham"
+      ]
+    },
+    {
+      "id": "milton",
+      "name": "Milton",
+      "lat": 43.5183,
+      "lon": -79.8774,
+      "aliases": [
+        "milton",
+        "halton"
+      ]
+    },
+    {
+      "id": "newmarket",
+      "name": "Newmarket",
+      "lat": 44.0592,
+      "lon": -79.4613,
+      "aliases": [
+        "newmarket",
+        "york region"
+      ]
+    },
+    {
+      "id": "aurora",
+      "name": "Aurora",
+      "lat": 44.0065,
+      "lon": -79.4504,
+      "aliases": [
+        "aurora",
+        "york region"
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "cbc-toronto-local",
+      "name": "CBC Toronto",
+      "url": "https://www.cbc.ca/webfeed/rss/rss-canada-toronto",
+      "website": "https://www.cbc.ca/news/canada/toronto",
+      "category": "GTA"
+    },
+    {
+      "id": "global-toronto",
+      "name": "Global News Toronto",
+      "url": "https://globalnews.ca/toronto/feed/",
+      "website": "https://globalnews.ca/toronto/",
+      "category": "GTA"
+    },
+    {
+      "id": "citynews-local",
+      "name": "CityNews Toronto",
+      "url": "https://toronto.citynews.ca/category/local/feed/",
+      "website": "https://toronto.citynews.ca/",
+      "category": "GTA"
+    },
+    {
+      "id": "city-toronto",
+      "name": "City of Toronto",
+      "url": "https://www.toronto.ca/news/feed/",
+      "website": "https://www.toronto.ca/news/",
+      "category": "GTA"
+    },
+    {
+      "id": "cp24-local",
+      "name": "CP24",
+      "url": "https://www.cp24.com/arc/outboundfeeds/rss/?outputType=xml",
+      "website": "https://www.cp24.com/",
+      "category": "GTA"
+    },
+    {
+      "id": "insauga",
+      "name": "INsauga",
+      "url": "https://www.insauga.com/feed/",
+      "website": "https://www.insauga.com/",
+      "category": "GTA"
+    },
+    {
+      "id": "durham",
+      "name": "Durham Radio News",
+      "url": "https://www.durhamradionews.com/feed",
+      "website": "https://www.durhamradionews.com/",
+      "category": "GTA"
+    }
+  ],
+  "alerts": {
+    "id": "toronto-alerts",
+    "name": "Environment Canada",
+    "url": "https://weather.gc.ca/rss/battleboard/on61_e.xml",
+    "website": "https://weather.gc.ca/",
+    "category": "Weather alerts"
+  }
+}

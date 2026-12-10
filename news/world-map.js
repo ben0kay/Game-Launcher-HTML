@@ -2,20 +2,36 @@
 const WorldNewsMap=(()=>{
  const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
  let countries=[],index=[],data=[],country=null,zoom=1,center=[500,230],coverage=null,region='All',hours=72,loaded=false,loading=false,failed=false,drag=null,dragged=false;
+ let profileData={},profileSearch='';
  let mode='news',catalog={},countryIndex={},localData=null,localError='',localLoading=false,localKey=0,eventData=null,eventError='',eventLoading=false,eventKey=0,eventSelected=null;
  const create=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
  function svg(tag,attrs){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e}
  function clampCenter(){const w=1000/zoom,h=460/zoom;center=[Math.min(1000-w/2,Math.max(w/2,center[0])),Math.min(460-h/2,Math.max(h/2,center[1]))]}
  function view(){clampCenter();const w=1000/zoom,h=460/zoom;$('world-svg').setAttribute('viewBox',[center[0]-w/2,center[1]-h/2,w,h].join(' '));$('map-zoom-out').disabled=zoom<=1;$('map-zoom-in').disabled=zoom>=4;$('world-svg').classList.toggle('zoomed',zoom>1)}
- function choose(id){if(mode!=='news')return;country=id||null;$('map-country').value=country||'';localData=null;localError='';localLoading=!!(country&&catalog[country]);draw();loadCountry()}
+ function choose(id){if(mode!=='news')return;country=id||null;profileSearch='';$('map-country').value=country||'';localData=null;localError='';localLoading=!!(country&&catalog[country]);draw();loadCountry()}
  function showRegion(){region=$('map-region').value;country=null;localData=null;localKey++;zoom=1;center=[500,230];draw()}
  function selection(){return countries.filter(c=>region==='All'||c.region===region)}
  function count(c){return coverage?.byCountry.get(c.id)?.length||0}
  function ranked(){return selection().filter(c=>count(c)>0||catalog[c.id]).sort((a,b)=>count(b)-count(a)||a.name.localeCompare(b.name))}
  function reportLink(a){const l=create('a',a.title);try{const u=new URL(a.url);if(!['http:','https:'].includes(u.protocol))return create('span',a.title);l.href=u.href}catch{return create('span',a.title)}l.target='_blank';l.rel='noopener noreferrer';return l}
- function renderList(){if(mode!=='news'){renderEvents();return}const out=$('map-reports');out.replaceChildren();const selected=countries.find(c=>c.id===country);$('map-selection').textContent=selected?selected.name+' · national news':'Top news locations';$('map-clear').hidden=!selected;
+ function renderList(){if(mode!=='news'){renderEvents();return}const out=$('map-reports');out.replaceChildren();const selected=countries.find(c=>c.id===country);$('map-selection').textContent=selected?selected.name+' · intelligence profile':'Top news locations';$('map-clear').hidden=!selected;
  if(selected){
-  const articles=coverage?.byCountry.get(selected.id)||[];
+  const p=profileData[selected.id]||{},head=create('div',undefined,'country-profile'),title=create('div',undefined,'country-profile-head');
+  title.append(create('span',p.flag||'◉','country-flag'),create('strong',selected.name));head.append(title,create('p',[selected.region,p.subregion].filter(Boolean).join(' · '),'map-meta'));
+  const facts=create('div',undefined,'country-facts');
+  const fact=(label,value)=>{const item=create('div');item.append(create('small',label),create('strong',value===null||value===undefined||value===''?'Not available':String(value)));facts.append(item)};
+  fact('Capital',(p.capital||[]).join(', '));fact('Population'+(p.populationYear?' ('+p.populationYear+')':''),Number.isFinite(p.population)?p.population.toLocaleString():null);
+  fact('Currency',(p.currencies||[]).map(x=>x.code).join(' / '));fact('Area',Number.isFinite(p.area)?p.area.toLocaleString()+' km²':null);
+  let localTime=null;if(p.timezone)try{localTime=new Intl.DateTimeFormat(undefined,{timeZone:p.timezone,hour:'2-digit',minute:'2-digit',timeZoneName:'short'}).format(new Date())}catch{}
+  fact('Capital / reference time',localTime);fact('Languages',(p.languages||[]).slice(0,4).join(', '));head.append(facts);
+  head.append(create('p','Reference data: Natural Earth (dated population estimates), countries dataset and IANA time zones.','map-disclaimer'));
+  if(selected.id==='CAN'){const a=create('a','Open GTA Local →','country-local-link');a.href='news-local.html';head.append(a)}
+  out.append(head);
+  const query=create('input');query.type='search';query.placeholder='Search this country’s news';query.value=profileSearch;query.setAttribute('aria-label','Search country headlines');query.className='country-search';
+  query.oninput=()=>{profileSearch=query.value;renderList();const next=out.querySelector('.country-search');next?.focus();try{next?.setSelectionRange(profileSearch.length,profileSearch.length)}catch{}};
+  out.append(query);
+  const matches=a=>!profileSearch||[a.title,a.source].join(' ').toLowerCase().includes(profileSearch.toLowerCase());
+  const articles=(coverage?.byCountry.get(selected.id)||[]).filter(matches);
   const domestic=create('h4','National news','map-subtitle');out.append(domestic);
   if(catalog[selected.id]){
     if(localLoading)out.append(create('p','Loading national outlets…','map-disclaimer'));
@@ -24,8 +40,8 @@ const WorldNewsMap=(()=>{
       const online=(localData.feeds||[]).filter(x=>x.ok).length,total=(localData.feeds||[]).length;
       const stale=localData.clientStale||Date.now()-Date.parse(localData.generatedAt)>45*60000;
       out.append(create('p',online+'/'+total+' feeds online · collected '+new Date(localData.generatedAt).toLocaleString()+(stale?' · stale snapshot':''),'map-disclaimer'));
-      for(const a of (localData.articles||[]).slice(0,35)){const row=create('div',undefined,'map-report');row.append(create('div',a.source+' · '+(a.language||'en').toUpperCase()+' · '+(a.publishedAt?new Date(a.publishedAt).toLocaleString():'Time unavailable'),'map-meta'),reportLink(a));out.append(row)}
-      if(!(localData.articles||[]).length)out.append(create('p','No reports returned by national feeds.','map-disclaimer'));
+      for(const a of (localData.articles||[]).filter(matches).slice(0,35)){const row=create('div',undefined,'map-report');row.append(create('div',a.source+' · '+(a.language||'en').toUpperCase()+' · '+(a.publishedAt?new Date(a.publishedAt).toLocaleString():'Time unavailable'),'map-meta'),reportLink(a));out.append(row)}
+      if(!(localData.articles||[]).filter(matches).length)out.append(create('p','No national reports match these filters.','map-disclaimer'));
       for(const s of (localData.feeds||[]).filter(x=>!x.ok))out.append(create('p',s.name+': '+(s.error||'Unavailable'),'map-disclaimer'));
     }
     const links=create('div',undefined,'map-outlet-links');for(const s of catalog[selected.id])links.append(reportLink({url:s.website,title:s.name+' ↗'}));out.append(links);
@@ -48,7 +64,7 @@ const WorldNewsMap=(()=>{
  for(const c of allowed.filter(c=>count(c)>0||c.id===country||catalog[c.id]).sort((a,b)=>count(b)-count(a))){const n=count(c), r=n?4+Math.sqrt(n/peak)*11:3.5, [x,y]=c.point;const g=svg('g',{transform:'translate('+x+' '+y+')',class:'map-pin'+(c.id===country?' selected':''),role:'button',tabindex:'0','aria-label':c.name+', '+n+' reports'});g.append(svg('circle',{r:r+3,fill:'#91e9d4',opacity:.15}),svg('circle',{r,fill:c.id===country?'#f3cc87':n?'#83dfc8':'#7898cf',stroke:'#0b222e','stroke-width':1.3}));if(n){const t=svg('text',{'text-anchor':'middle','dominant-baseline':'central',fill:'#102631','font-size':Math.max(6,Math.min(11,r)), 'font-weight':800});t.textContent=n;g.append(t)}g.onclick=()=>{if(!dragged)choose(c.id)};g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(c.id);$('map-country').focus()}};const title=svg('title',{});title.textContent=c.name+' · '+n+' reports';g.append(title);pins.append(g)}
  renderList();view();
  }
- async function open(){if(loaded||loading)return;loading=true;failed=false;$('map-stat').textContent='Loading map boundaries…';try{const res=await fetch('news/world-map.json?v=5');if(!res.ok)throw Error('Map file unavailable');countries=await res.json();try{const cr=await fetch('news/country-sources.json?v=6');if(cr.ok)catalog=await cr.json()}catch{}if(!Array.isArray(countries)||!countries.length)throw Error('Invalid map');index=geoIndex(countries);loaded=true;for(const name of [...new Set(countries.map(c=>c.region))].sort()){const o=create('option',name);o.value=name;$('map-region').append(o)}draw()}catch{failed=true;$('map-stat').textContent='Map unavailable. Close and reopen the map to retry.'}finally{loading=false}}
+ async function open(){if(loaded||loading)return;loading=true;failed=false;$('map-stat').textContent='Loading map boundaries…';try{const res=await fetch('news/world-map.json?v=5');if(!res.ok)throw Error('Map file unavailable');countries=await res.json();try{const p=await fetch('news/country-profiles.json?v=1');if(p.ok)profileData=(await p.json()).profiles||{}}catch{}try{const cr=await fetch('news/country-sources.json?v=6');if(cr.ok)catalog=await cr.json()}catch{}if(!Array.isArray(countries)||!countries.length)throw Error('Invalid map');index=geoIndex(countries);loaded=true;for(const name of [...new Set(countries.map(c=>c.region))].sort()){const o=create('option',name);o.value=name;$('map-region').append(o)}draw()}catch{failed=true;$('map-stat').textContent='Map unavailable. Close and reopen the map to retry.'}finally{loading=false}}
  function update(articles){data=articles;if(loaded&&!$('map-panel').hidden){draw();if(mode==='news'&&country&&!localLoading)loadCountry();if(mode!=='news'&&!eventLoading)loadEvents()}}
  async function loadCountry(force=false){
   const id=country,key=++localKey;

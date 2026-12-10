@@ -251,6 +251,14 @@
       "url": "https://www.chinadaily.com.cn/rss/china_rss.xml",
       "website": "https://www.chinadaily.com.cn/china/",
       "category": "National news"
+    },
+    {
+      "id": "national-extra-chn",
+      "name": "CGTN China",
+      "language": "en",
+      "url": "https://www.cgtn.com/subscribe/rss/section/china.xml",
+      "website": "https://www.cgtn.com/",
+      "category": "National news"
     }
   ],
   "BRA": [
@@ -281,6 +289,14 @@
       "url": "https://feeds.news24.com/articles/news24/TopStories/rss",
       "website": "https://www.news24.com/",
       "category": "National news"
+    },
+    {
+      "id": "national-extra-zaf",
+      "name": "SABC News",
+      "language": "en",
+      "url": "https://www.sabcnews.com/sabcnews/feed/",
+      "website": "https://www.sabcnews.com/",
+      "category": "National news"
     }
   ],
   "ISR": [
@@ -290,6 +306,14 @@
       "language": "en",
       "url": "https://www.timesofisrael.com/feed/",
       "website": "https://www.timesofisrael.com/",
+      "category": "National news"
+    },
+    {
+      "id": "national-extra-isr",
+      "name": "Jerusalem Post",
+      "language": "en",
+      "url": "https://www.jpost.com/rss/rssfeedsheadlines.aspx",
+      "website": "https://www.jpost.com/",
       "category": "National news"
     }
   ],
@@ -320,6 +344,56 @@
       "language": "en",
       "url": "https://www.taipeitimes.com/xml/index.rss",
       "website": "https://www.taipeitimes.com/",
+      "category": "National news"
+    }
+  ],
+  "NOR": [
+    {
+      "id": "national-extra-nor",
+      "name": "NRK",
+      "language": "no",
+      "url": "https://www.nrk.no/toppsaker.rss",
+      "website": "https://www.nrk.no/",
+      "category": "National news"
+    }
+  ],
+  "FIN": [
+    {
+      "id": "national-extra-fin",
+      "name": "Yle News",
+      "language": "en",
+      "url": "https://feeds.yle.fi/uutiset/v1/recent.rss?publisherIds=YLE_NEWS",
+      "website": "https://yle.fi/news",
+      "category": "National news"
+    }
+  ],
+  "CHE": [
+    {
+      "id": "national-extra-che",
+      "name": "Swissinfo",
+      "language": "en",
+      "url": "https://www.swissinfo.ch/eng/rss",
+      "website": "https://www.swissinfo.ch/eng/",
+      "category": "National news"
+    }
+  ],
+  "PHL": [
+    {
+      "id": "national-extra-phl",
+      "name": "Philstar",
+      "language": "en",
+      "url": "https://www.philstar.com/rss/headlines",
+      "website": "https://www.philstar.com/",
+      "category": "National news"
+    }
+  ],
+  "IDN": [
+    {
+      "id": "national-extra-idn",
+      "name": "Antara News",
+      "language": "en",
+      "url": "https://en.antaranews.com/rss/news.xml",
+      "website": "https://en.antaranews.com/",
       "category": "National news"
     }
   ]
