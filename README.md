@@ -14,6 +14,8 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 | --- | --- |
 | `AGENTS.md` | Mandatory game-integration standard for AI contributors. |
 | `index.html` | Main homepage and navigation hub. Add future section links here. |
+| `planner.html`, `planner/` | Local-only Life Planner calendar, event editing and JSON backup/restore. |
+| `science-lab.html`, `science/` | Interactive Science Lab under News → Space & Technology. |
 | `news.html` | News Station personal RSS reader. |
 | `news/` | News UI assets, shared source catalogue and Python collector. |
 | `.github/workflows/news-station.yml` | Scheduled collector publishing JSON to the separate `news-data` branch. |
@@ -237,3 +239,9 @@ NOAA aurora imagery uses the provider's northern/southern hemisphere filenames; 
 ### News Station — map heat overlays
 
 Added Markers / Heat overlay / Both display control (Both default, device-local preference). Temperature, wind speed, precipitation and AQI use a cached 360×156 raster with bounded inverse-distance weighting of current city model samples, clipped to land and faded beyond a mode-specific distance. These are interpolated illustrations, not measured or full-resolution forecast fields. Country borders remain visible; selected markers remain selectable through lists and menus in heat-only view. Event modes show relative Gaussian-kernel density for reported points (FIRMS weights by detection count), while provided polygons/tracks are rendered as geometry and GDACS uses provider severity colours. Point halos are not affected areas, and density is not risk or severity. Live news country shading scales by relative report volume. Satellite imagery is unchanged. Added pure numerical tests for gradient, missing coverage, interpolation and dateline wrapping; no new data sources or APIs.
+
+### Life Planner and Science Lab — initial release
+
+Life Planner uses `bens-life-planner-v1` in browser localStorage, with a monthly calendar, selected-day view, upcoming events, categories, completion, editing/deletion and explicit JSON backup/merge. No account, synchronization, server upload or reminder notifications. Entries are not encrypted; same-origin scripts and someone with access to the browser may access them. Closing/reloading or ordinary Pages deployment normally retains storage; clearing site data or changing browser/profile does not. Invalid imports are rejected and failed storage writes preserve prior data.
+
+Science Lab is nested under the existing Space & Technology sub-tab (not a new homepage-level destination). Three interactive educational simulations: solar-system explorer (illustrative circular orbits and logarithmic display scale), Newtonian two-body satellite launch sandbox (velocity Verlet), and idealized planetary free-fall comparison. Controls include pause/play/reset and parameter sliders; animation is paused when hidden, reduced-motion preference respected. No external APIs, fees or shared data. Static syntax and pure numerical/date/storage-schema tests run via portal-tools workflow; full browser/device testing is separate.

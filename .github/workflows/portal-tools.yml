@@ -1,0 +1,25 @@
+name: Portal tools checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'planner/**'
+      - 'science/**'
+      - 'planner.html'
+      - 'science-lab.html'
+      - 'tests/test-tools.cjs'
+      - '.github/workflows/portal-tools.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          node --check planner/model.js
+          node --check planner/planner.js
+          node --check science/physics.js
+          node --check science/lab.js
+          node tests/test-tools.cjs
