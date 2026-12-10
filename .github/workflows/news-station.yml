@@ -22,6 +22,8 @@ on:
       - 'news/collect_science.py'
       - 'news/environment-cities.json'
       - 'news/environment-map.js'
+      - 'news/map-heat.js'
+      - 'news.html'
       - 'news/space.js'
       - 'news/collect_local.py'
       - 'news/local-config.json'
@@ -58,6 +60,8 @@ jobs:
           python3 -m py_compile news/collect_local.py
           node news/test_profiles.cjs
           node --check news/environment-map.js
+          node --check news/map-heat.js
+          node news/test_map_heat.cjs
           node --check news/space.js
           python3 -m py_compile news/collect_science.py
           node news/test_science.cjs
