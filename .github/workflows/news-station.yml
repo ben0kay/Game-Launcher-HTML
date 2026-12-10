@@ -10,6 +10,7 @@ on:
       - 'news/collect.py'
       - 'news/grouping.js'
       - 'news/station.js'
+      - 'news/topics.js'
       - 'news/geography.js'
       - 'news/world-map.js'
       - 'news/world-map.json'
@@ -46,6 +47,8 @@ jobs:
       - name: Check reader syntax and feed parsing
         run: |
           node --check news/station.js
+          node --check news/topics.js
+          node news/test_topics.cjs
           node --check news/grouping.js
           node news/test_grouping.cjs
           node --check news/geography.js
