@@ -167,8 +167,8 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.map-top'))$('
  if(moving&&freshCourse!==null&&speed!==null&&speed<=60&&c.accuracy<=25&&receivedAge<1){predictionSpeed=speed;predictionCourse=freshCourse;}
  else{predictionSpeed=0;predictionCourse=null;}
  if(!smoothEnabled){paintMarker(point,heading);if(follow)camera(first?16.5:undefined);}
- else{if(!marker||visualMoved){paintMarker(visualPoint,visualHeading);if(follow)camera(first?16.5:undefined);visualMoved=false;}scheduleFrame();}
- diagnostics(now);
+ else{if(!marker||visualMoved){paintMarker(visualPoint,visualHeading);if(follow)camera(first?16.5:undefined);visualMoved=false;}}
+ scheduleFrame();diagnostics(now);
  }
  function scheduleFrame(){if(!frameHandle&&watch!==null&&!document.hidden)frameHandle=requestAnimationFrame(renderGps)}
  function renderGps(now){
@@ -231,7 +231,7 @@ function update(p){
 async function requestWake(){if(watch===null||!$('awake').checked||document.hidden||wake)return;if(!('wakeLock' in navigator)){show('wake-state','Keep-awake unavailable');return;}try{const lock=await navigator.wakeLock.request('screen');if(watch===null||!$('awake').checked){await lock.release();return;}wake=lock;show('wake-state','Screen awake');lock.addEventListener('release',()=>{if(wake===lock){wake=null;show('wake-state','Screen lock released')}})}catch{show('wake-state','Keep-awake unavailable')}}
 function releaseWake(){if(wake){const lock=wake;wake=null;lock.release().catch(()=>{});}show('wake-state','Screen normal')}
 function stop(){endGuidance();if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;anchor=null;first=true;resetVisual();if(fix)paintMarker(fix,heading);diagnostics(performance.now());releaseWake();show('speed','—');show('map-speed','—');$('map-stop').disabled=true;status('GPS stopped · last position retained');$('start').disabled=false;$('stop').disabled=true;}
-$('start').onclick=()=>{if(watch!==null)return;if(!isSecureContext||!navigator.geolocation){status('GPS requires HTTPS and a supported browser.');return;}resetVisual();fixTime=0;heading=null;setFollow(true);status('Waiting for GPS permission and position…');$('start').disabled=true;$('stop').disabled=false;$('map-stop').disabled=false;watch=navigator.geolocation.watchPosition(update,e=>{status(['GPS unavailable','Location permission denied','Location unavailable','Waiting for a GPS fix'][e.code]||'GPS error');if(e.code===1){stop();status('Location permission denied. Enable it in browser settings.');}},{enableHighAccuracy:true,maximumAge:0,timeout:15000});requestWake();};
+$('start').onclick=()=>{if(watch!==null)return;if(!isSecureContext||!navigator.geolocation){status('GPS requires HTTPS and a supported browser.');return;}resetVisual();fixTime=0;heading=null;setFollow(true);status('Waiting for GPS permission and position…');$('start').disabled=true;$('stop').disabled=false;$('map-stop').disabled=false;watch=navigator.geolocation.watchPosition(update,e=>{status(['GPS unavailable','Location permission denied','Location unavailable','Waiting for a GPS fix'][e.code]||'GPS error');if(e.code===1){stop();status('Location permission denied. Enable it in browser settings.');}},{enableHighAccuracy:true,maximumAge:0,timeout:15000});diagnostics(performance.now());scheduleFrame();requestWake();};
 $('stop').onclick=stop;
 $('follow').onclick=()=>{setFollow(true);camera(Math.max(map?.getZoom()??16,15));};
 for(const id of ['heading','tilt'])$(id).onchange=()=>{if(follow&&fix)camera();else if(map)map.easeTo({bearing:$('heading').checked?(heading??0):0,pitch:$('tilt').checked?45:0});};
