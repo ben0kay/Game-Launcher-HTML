@@ -1,4 +1,4 @@
-"""Collect configured public RSS headlines; no full article text or images."""
+"""Collect configured public RSS headlines; publisher-provided image URLs only; no full article text."""
 import concurrent.futures
 import datetime as dt
 import email.utils
@@ -45,6 +45,30 @@ def canonical(url):
     except ValueError:
         return None
 
+MEDIA = "{http://search.yahoo.com/mrss/}"
+def image_url(e):
+    candidates = []
+    for c in e.iter():
+        tag = c.tag
+        mime = c.get("type", "").lower()
+        if tag == MEDIA + "thumbnail":
+            priority = 2
+        elif tag == MEDIA + "content" and (c.get("medium") == "image" or mime.startswith("image/")):
+            priority = 3
+        elif tag.rsplit("}", 1)[-1] in ("enclosure", "link") and mime.startswith("image/") and (tag.rsplit("}", 1)[-1] == "enclosure" or c.get("rel") == "enclosure"):
+            priority = 1
+        else:
+            continue
+        url = c.get("url") or c.get("href") or ""
+        try:
+            p = urllib.parse.urlsplit(url)
+            width = int(c.get("width") or "0")
+        except (ValueError, TypeError):
+            continue
+        if p.scheme == "https" and p.netloc and not p.username and not p.password:
+            candidates.append((priority, min(width, 1600), url))
+    return max(candidates)[2] if candidates else None
+
 def parse(raw, source):
     if re.search(br"<!DOCTYPE|<!ENTITY", raw, re.I):
         raise ValueError("Unsafe XML declaration")
@@ -59,7 +83,7 @@ def parse(raw, source):
         url = canonical(url)
         if not title or not url:
             continue
-        result.append(dict(title=title,url=url,source=source["name"],sourceUrl=source["website"],categories=[source["category"]],publishedAt=timestamp(field(e,"pubDate","published","updated","date")),feedIds=[source["id"]]))
+        result.append(dict(title=title,url=url,source=source["name"],sourceUrl=source["website"],categories=[source["category"]],publishedAt=timestamp(field(e,"pubDate","published","updated","date")),feedIds=[source["id"]],imageUrl=image_url(e)))
     if not result:
         raise ValueError("No usable RSS entries")
     return result
@@ -98,9 +122,24 @@ def main(previous_path,output_path):
                     b=entries[key]
                     b["categories"]=sorted(set(b["categories"]+a["categories"]))
                     b["feedIds"]=sorted(set(b["feedIds"]+a["feedIds"]))
+                    if not b.get("imageUrl"):
+                        b["imageUrl"]=a.get("imageUrl")
                 else:
                     entries[key]=a
-    articles=sorted(entries.values(),key=lambda a:a.get("publishedAt") or "",reverse=True)[:600]
+    # Retain recent older reports for timelines, only for still-configured feeds.
+    cutoff=(dt.datetime.now(UTC)-dt.timedelta(days=7)).isoformat()
+    configured={s["id"]:s for s in CONFIG["sources"]}
+    for a in old:
+        ids=[i for i in a.get("feedIds",[]) if i in configured]
+        if not ids or not a.get("publishedAt") or a["publishedAt"]<cutoff:
+            continue
+        if a["url"] in entries:
+            b=entries[a["url"]]
+            if not b.get("imageUrl"):
+                b["imageUrl"]=a.get("imageUrl")
+            continue
+        entries[a["url"]]=dict(a,feedIds=ids,categories=sorted({configured[i]["category"] for i in ids}))
+    articles=sorted(entries.values(),key=lambda a:a.get("publishedAt") or "",reverse=True)[:1000]
     pathlib.Path(output_path).write_text(json.dumps(dict(generatedAt=utc_now(),feeds=statuses,articles=articles),ensure_ascii=False,separators=(",",":")),encoding="utf-8")
     print(f"{len(articles)} headlines, {sum(f['ok'] for f in statuses)}/{len(statuses)} feeds online")
 if __name__=="__main__":

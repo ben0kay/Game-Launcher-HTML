@@ -8,6 +8,9 @@ on:
     paths:
       - 'news/sources.json'
       - 'news/collect.py'
+      - 'news/grouping.js'
+      - 'news/station.js'
+      - 'news/test_*'
       - '.github/workflows/news-station.yml'
 permissions:
   contents: write
@@ -20,6 +23,12 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+      - name: Check reader syntax and feed parsing
+        run: |
+          node --check news/station.js
+          node --check news/grouping.js
+          node news/test_grouping.cjs
+          python3 news/test_collect.py
       - name: Collect and publish RSS snapshot
         shell: bash
         run: |
