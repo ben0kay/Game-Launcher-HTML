@@ -2,7 +2,7 @@
 (()=>{
  const M=PlannerModel,$=id=>document.getElementById(id),colors={Personal:'#85d6b7',Family:'#e3a5d4',Appointment:'#8cb9f2',Work:'#e7b96f',Task:'#b7a7ee',Other:'#a5b2c4'};
  // Repository-published entries are read-only and never included in local saves or backups.
- const publicEvents=[{...M.normalize({id:'dot-return-to-work-2026-12-16',title:'Return to work',date:'2026-12-16',category:'Work'}),published:true}];
+ const publicEvents=NexusPublicData.plannerEvents.map(e=>({...M.normalize(e),published:true}));
  let events=[],storageOK=true,editing=null,selected=M.dateKey(new Date()),view=M.dateFrom(selected),year=view.getFullYear(),month=view.getMonth();
  function status(message,bad=false){$('save-status').textContent=message;$('save-status').classList.toggle('error',bad)}
  function load(){try{events=M.read(localStorage.getItem(M.KEY));status('● Saved on this device · '+events.length+' entries')}catch{storageOK=false;status('Saved data could not be read. Changes are blocked to avoid overwriting it. Keep a backup or check browser storage.',true)}}
