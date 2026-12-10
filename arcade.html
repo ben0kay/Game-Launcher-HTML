@@ -144,6 +144,34 @@
 @media(min-width:1440px){
  #library .grid.compact:not(.list-view){grid-template-columns:repeat(6,minmax(0,1fr))}
 }
+
+/* Desktop Ideas workspace: history is inside the modal top layer, so it
+   remains interactive even while the catalogue behind it is inert. */
+.ideas-history,.recent-ideas-dock{display:none}
+@media(min-width:701px){
+ #game-ideas{width:min(1130px,calc(100% - 36px));max-height:92vh}
+ #game-ideas .ideas-workspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(170px,20vw,235px);align-items:start}
+ #game-ideas .ideas-workspace>.info-body{min-width:0}
+ #game-ideas .ideas-history{display:flex;flex-direction:column;gap:9px;position:sticky;top:70px;align-self:start;min-width:0;margin:16px 14px 16px 0;padding:12px;background:#101927;border:1px solid #34465c;border-radius:12px;max-height:calc(92vh - 92px);overflow:auto;overscroll-behavior:contain}
+ .ideas-history h3{font-size:14px;margin:0;color:var(--accent)}
+ .ideas-history .small{font-size:11px;line-height:1.4}
+ .ideas-history-list{display:grid;gap:5px;min-width:0}
+ .ideas-history-item{display:block;width:100%;min-width:0;text-align:left;background:#192638;color:var(--text);border:1px solid #32455b;border-radius:8px;padding:8px 9px;cursor:pointer;font:inherit;line-height:1.35}
+ .ideas-history-item:hover,.ideas-history-item:focus-visible{border-color:var(--accent)}
+ .ideas-history-item[aria-current=true]{border-color:#659e90;background:#203b39}
+ .ideas-history-item strong{display:block;font-size:12px;overflow-wrap:anywhere}
+ .ideas-history-item small{display:block;font-size:10px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .ideas-history-item[aria-current=true] small{color:#a6e4d2}
+ .ideas-history-clear{align-self:flex-start;border:0;background:transparent;color:var(--muted);font-size:11px;padding:4px 0;cursor:pointer}
+ .ideas-history-clear:hover{color:var(--accent);text-decoration:underline}
+ .recent-ideas-dock{display:block;position:relative;flex:none}
+ .recent-ideas-dock>summary{list-style:none;cursor:pointer;white-space:nowrap;font-size:13px;padding:10px 11px;min-height:43px}
+ .recent-ideas-dock>summary::-webkit-details-marker{display:none}
+ .recent-ideas-dock[open]>summary{border-color:var(--accent)}
+ .recent-ideas-popover{position:absolute;right:0;bottom:calc(100% + 10px);width:min(270px,calc(100vw - 28px));padding:12px;background:#131c2b;border:1px solid #40536c;border-radius:12px;box-shadow:0 10px 32px #0009;max-height:min(60vh,480px);overflow:auto}
+ .recent-ideas-popover h3{font-size:14px;color:var(--accent);margin:0 0 7px}
+}
+@media(max-width:700px){#game-ideas .ideas-history,.recent-ideas-dock{display:none!important}}
 </style>
 </head>
 <body>
@@ -159,10 +187,10 @@
 <div class="empty" id="empty" hidden><strong>No matching games</strong><p>Try a different search or category.</p><button class="btn" id="reset" style="margin-top:15px">Clear filters</button></div>
 <noscript><p>JavaScript is required for the library. Open the games directly:</p><p><a href="games/demonstar-offline.html">Ben's DemonStar</a> · <a href="games/demonstar-rebuild-offline.html">Ben's DemonStar — Rebuild</a> · <a href="games/bens-word-mojo-gold-offline.html">Ben's Word Mojo Gold</a> · <a href="games/nexus-command-offline.html">Nexus Command</a> · <a href="games/castle-wars-kingdoms-rise.html">Castle Wars: Kingdoms Rise</a> · <a href="games/dark-signal-rogue-sector-offline.html">Dark Signal: Rogue Sector</a> · <a href="games/neon-bastion-offline.html">Neon Bastion</a> · <a href="games/planetfall-offline.html">Planetfall</a> · <a href="games/stellar-bastion-offline.html">Stellar Bastion</a> · <a href="games/embervale-offline.html">Embervale</a> · <a href="games/fractured-horizons-offline.html">Fractured Horizons</a> · <a href="games/stellar-forge-offline.html">Stellar Forge</a> · <a href="games/rts-movement-lab.html">RTS Movement Lab</a> · <a href="games/terra-ascendant-offline.html">Terra Ascendant</a> · <a href="games/snooker-club-offline.html">Snooker Club</a> · <a href="games/starfall-frontier-offline.html">Starfall Frontier</a> · <a href="games/castle-of-bricks-offline.html">Castle of Bricks</a></p><p><a href="games/galactic-foundry-offline.html">Galactic Foundry</a> · <a href="games/neon-requiem-offline.html">Neon Requiem</a> · <a href="games/snooker-3d-offline-v1.3.0.html">Snooker 3D</a> · <a href="games/blast-thru-offline.html">Blast Thru — Classic Recreation</a> · <a href="games/terra-machine-war-exp01-phase5-offline.html">Terra-Machine War</a> · <a href="games/whispering-pines-offline.html">Whispering Pines</a></p><p><a href="games/imperium-offline.html">Starfall</a></p></noscript>
 <footer class="foot"><span>BEN'S ARCADE • Game launcher v1.25</span><span>Play locally or host online · Play opens each game in its own tab</span></footer>
-<div class="launcher-dock" id="launcher-dock" role="group" aria-label="Always available game browsing controls"><span class="small" id="count" aria-live="polite"></span><select id="sort" aria-label="Sort games"><option value="default">Sort: Default</option><option value="az">Title: A–Z</option><option value="za">Title: Z–A</option><option value="updated">Recently updated</option><option value="oldest">Oldest updated</option><option value="played">Last played</option></select><button class="btn" id="view-toggle" type="button" aria-pressed="false">Compact view</button><button class="btn" id="developer-toggle" type="button" aria-pressed="false">Developer mode: Off</button></div>
+<div class="launcher-dock" id="launcher-dock" role="group" aria-label="Always available game browsing controls"><span class="small" id="count" aria-live="polite"></span><select id="sort" aria-label="Sort games"><option value="default">Sort: Default</option><option value="az">Title: A–Z</option><option value="za">Title: Z–A</option><option value="updated">Recently updated</option><option value="oldest">Oldest updated</option><option value="played">Last played</option></select><button class="btn" id="view-toggle" type="button" aria-pressed="false">Compact view</button><button class="btn" id="developer-toggle" type="button" aria-pressed="false">Developer mode: Off</button><details class="recent-ideas-dock" id="recent-ideas-dock" hidden><summary class="btn" id="recent-ideas-toggle">Recent Ideas</summary><div class="recent-ideas-popover"><h3>Recent Ideas</h3><div class="ideas-history-list" id="recent-ideas-list"></div></div></details></div>
 </main>
 <dialog class="info-dialog" id="game-info" aria-labelledby="info-title"><div class="info-head"><span class="eyebrow">Game information</span><button class="btn" id="info-close" type="button" autofocus>Close ✕</button></div><div id="info-art" class="cover" aria-hidden="true"></div><div class="info-body"><span class="tag" id="info-category"></span><h2 id="info-title"></h2><div class="meta-line" id="info-meta"></div><div id="info-dev-tags" class="dev-tag-row" hidden></div><h3>Overview</h3><p id="info-summary"></p><div class="info-stats" id="info-stats" hidden></div><section class="info-content" id="info-contents" hidden><h3>Game contents</h3><div class="info-groups" id="info-list"></div></section><div class="actions"><a class="btn play" id="info-play" target="_blank" rel="noopener">▶ Play game</a></div></div></dialog>
-<dialog class="info-dialog" id="game-ideas" aria-labelledby="ideas-title"><div class="info-head"><span class="eyebrow">Developer · Expansion ideas</span><button class="btn" id="ideas-close" type="button" autofocus>Close ✕</button></div><div class="info-body"><h2 id="ideas-title"></h2><p class="small" id="ideas-description">Choose a major expansion path to see its development phases.</p><div class="ideas-navigation" id="ideas-navigation" hidden><button class="btn" id="ideas-back" type="button">← All expansions</button><h3 id="ideas-path-title" tabindex="-1"></h3></div><section class="ideas-intro" id="ideas-intro" hidden><h3>Standard instruction for every phase</h3><p id="ideas-preamble"></p><span class="small">Automatically included when you copy any phase.</span></section><section id="ideas-progress" class="ideas-progress" hidden><div class="ideas-progress-row"><label class="ideas-check-label"><input type="checkbox" class="ideas-check" id="ideas-complete-all">Mark entire plan implemented</label><span class="small" id="ideas-progress-label" aria-live="polite"></span></div><div class="ideas-progress-track" role="progressbar" id="ideas-progress-track" aria-label="Implemented phases" aria-valuemin="0" aria-valuemax="100"><div class="ideas-progress-fill" id="ideas-progress-fill"></div></div><span class="small">Progress is saved on this browser/device.</span></section><nav id="ideas-index" class="ideas-index" aria-label="Quick phase index" hidden><h3>Quick phase index</h3><span class="small">Check implemented phases or tap a title to jump to its prompt.</span><div id="ideas-index-list" class="ideas-index-list"></div></nav><div id="ideas-list" class="info-groups"></div><div id="ideas-status" class="ideas-status" role="status" aria-live="polite"></div><textarea id="ideas-fallback" class="ideas-fallback" aria-label="Copyable phase prompt" readonly hidden></textarea></div></dialog>
+<dialog class="info-dialog" id="game-ideas" aria-labelledby="ideas-title"><div class="info-head"><span class="eyebrow">Developer · Expansion ideas</span><button class="btn" id="ideas-close" type="button" autofocus>Close ✕</button></div><div class="ideas-workspace"><div class="info-body"><h2 id="ideas-title"></h2><p class="small" id="ideas-description">Choose a major expansion path to see its development phases.</p><div class="ideas-navigation" id="ideas-navigation" hidden><button class="btn" id="ideas-back" type="button">← All expansions</button><h3 id="ideas-path-title" tabindex="-1"></h3></div><section class="ideas-intro" id="ideas-intro" hidden><h3>Standard instruction for every phase</h3><p id="ideas-preamble"></p><span class="small">Automatically included when you copy any phase.</span></section><section id="ideas-progress" class="ideas-progress" hidden><div class="ideas-progress-row"><label class="ideas-check-label"><input type="checkbox" class="ideas-check" id="ideas-complete-all">Mark entire plan implemented</label><span class="small" id="ideas-progress-label" aria-live="polite"></span></div><div class="ideas-progress-track" role="progressbar" id="ideas-progress-track" aria-label="Implemented phases" aria-valuemin="0" aria-valuemax="100"><div class="ideas-progress-fill" id="ideas-progress-fill"></div></div><span class="small">Progress is saved on this browser/device.</span></section><nav id="ideas-index" class="ideas-index" aria-label="Quick phase index" hidden><h3>Quick phase index</h3><span class="small">Check implemented phases or tap a title to jump to its prompt.</span><div id="ideas-index-list" class="ideas-index-list"></div></nav><div id="ideas-list" class="info-groups"></div><div id="ideas-status" class="ideas-status" role="status" aria-live="polite"></div><textarea id="ideas-fallback" class="ideas-fallback" aria-label="Copyable phase prompt" readonly hidden></textarea></div><aside class="ideas-history" aria-labelledby="ideas-history-heading"><h3 id="ideas-history-heading">Recent Ideas</h3><p class="small">Jump between games visited in this tab session.</p><div class="ideas-history-list" id="ideas-history-list"></div><button class="ideas-history-clear" id="ideas-history-clear" type="button">Clear history</button></aside></div></dialog>
 <dialog class="info-dialog qol-dialog" id="qol-dialog" aria-labelledby="qol-title"><div class="info-head"><span class="eyebrow" id="qol-eyebrow">Arcade workspace</span><button class="btn" id="qol-close" type="button" autofocus>Close ✕</button></div><div class="info-body"><h2 id="qol-title"></h2><div id="qol-content" class="info-groups"></div><div id="qol-message" class="qol-message" role="status" aria-live="polite"></div></div></dialog>
 <section class="player" id="player" aria-label="Game player" hidden>
 <div class="playerbar"><button class="btn" id="back">← Library</button><strong id="playing"></strong><div class="player-actions"><a class="btn" id="direct" target="_blank" rel="noopener">Open separately ↗</a><button class="btn" id="fullscreen">Fullscreen</button></div></div>
@@ -8509,6 +8537,31 @@ function ideaPaths(g){
  return paths;
 }
 let ideasGame=null,ideasView=0,ideasLastPath=-1,ideasActivePath=null,ideasRefreshProgress=null;
+/* Per-tab history only. No changes to game data or saved phase checkmarks. */
+const IDEAS_HISTORY_KEY="bens-arcade-recent-ideas-session-v1",IDEAS_HISTORY_LIMIT=12;
+let recentIdeas=[];
+try{const raw=JSON.parse(sessionStorage.getItem(IDEAS_HISTORY_KEY)||"[]");if(Array.isArray(raw)){const seen=new Set();for(const x of raw){if(!x||typeof x.id!=="string"||seen.has(x.id)||!GAMES.some(g=>g.id===x.id))continue;seen.add(x.id);recentIdeas.push({id:x.id,path:typeof x.path==="string"?x.path:null,scroll:Number.isFinite(x.scroll)?Math.max(0,x.scroll):0});if(recentIdeas.length>=IDEAS_HISTORY_LIMIT)break;}}}catch{}
+function saveRecentIdeas(){try{sessionStorage.setItem(IDEAS_HISTORY_KEY,JSON.stringify(recentIdeas));}catch{}}
+function rememberIdeasView(){if(!ideasGame||phoneLayout.matches)return;const entry=recentIdeas.find(x=>x.id===ideasGame.id);if(!entry)return;entry.path=ideasActivePath?(ideasActivePath.id||ideasActivePath.title):null;entry.scroll=Math.max(0,$("game-ideas").scrollTop);saveRecentIdeas();}
+function renderRecentIdeas(){
+ const dock=$("recent-ideas-dock");dock.hidden=!developerMode||!recentIdeas.length||phoneLayout.matches;if(dock.hidden)dock.open=false;
+ $("recent-ideas-toggle").textContent="Recent Ideas ("+recentIdeas.length+")";
+ for(const target of [$("ideas-history-list"),$("recent-ideas-list")]){
+  const items=recentIdeas.map(entry=>{
+   const game=GAMES.find(g=>g.id===entry.id);if(!game)return null;
+   const current=$("game-ideas").open&&ideasGame?.id===entry.id;
+   const path=ideaPaths(game).find(p=>(p.id||p.title)===entry.path);
+   const b=el("button","ideas-history-item");b.type="button";if(current)b.setAttribute("aria-current","true");b.append(el("strong","",game.title),el("small","",current?"Currently viewing":path?path.title:"All expansions"));b.title=path?game.title+" — "+path.title:game.title+" — All expansions";
+   b.addEventListener("click",()=>{dock.open=false;openIdeas(game,true);});return b;
+  }).filter(Boolean);
+  target.replaceChildren(...(items.length?items:[el("p","small","Open a game's Ideas to start your history.")]));
+ }
+ $("ideas-history-clear").disabled=recentIdeas.length<2;
+}
+function touchRecentIdeas(g){let entry=recentIdeas.find(x=>x.id===g.id)||{id:g.id,path:null,scroll:0};recentIdeas=[entry,...recentIdeas.filter(x=>x.id!==g.id)].slice(0,IDEAS_HISTORY_LIMIT);saveRecentIdeas();return entry;}
+$("ideas-history-clear").addEventListener("click",()=>{rememberIdeasView();recentIdeas=ideasGame?recentIdeas.filter(x=>x.id===ideasGame.id):[];saveRecentIdeas();renderRecentIdeas();});
+window.addEventListener("pagehide",rememberIdeasView);
+
 const ideasProgressKey="bens-arcade-ideas-progress-v1";
 let ideasDone=new Set();
 function readIdeasProgress(){try{const raw=JSON.parse(localStorage.getItem(ideasProgressKey)||"[]");if(Array.isArray(raw))ideasDone=new Set(raw.filter(x=>typeof x==="string"));}catch{}}
@@ -8573,15 +8626,28 @@ function renderIdeaPhases(g,path){
  };
  ideasRefreshProgress();$("game-ideas").scrollTop=0;$("ideas-path-title").focus();
 }
-function openIdeas(g){
+function openIdeas(g,resume=false){
  if(!developerMode)return;
+ const dialog=$("game-ideas");if(dialog.open&&ideasGame?.id===g.id)return;
+ if(dialog.open)rememberIdeasView();
  readIdeasProgress();ideasGame=g;ideasLastPath=-1;$("ideas-title").textContent=g.title+" — Expansion ideas";
- renderIdeaPaths(g);$("game-ideas").showModal();
+ const entry=phoneLayout.matches?null:touchRecentIdeas(g);
+ const paths=ideaPaths(g),idx=resume&&entry?.path?paths.findIndex(p=>(p.id||p.title)===entry.path):-1;
+ renderIdeaPaths(g);
+ if(!dialog.open)dialog.showModal();
+ if(idx>=0){ideasLastPath=idx;renderIdeaPhases(g,paths[idx]);}
+ else $("ideas-close").focus({preventScroll:true});
+ const restore=resume&&entry?entry.scroll:0;
+ if(entry&&!resume){entry.path=null;entry.scroll=0;saveRecentIdeas();}
+ dialog.scrollTop=restore;const view=ideasView;
+ requestAnimationFrame(()=>{if(dialog.open&&ideasGame?.id===g.id&&ideasView===view)dialog.scrollTop=restore;});
+ renderRecentIdeas();
 }
 $("ideas-complete-all").addEventListener("change",()=>{if(ideasGame&&ideasActivePath)setIdeasDone(ideasGame,ideasActivePath,ideasActivePath.phases,$("ideas-complete-all").checked);});
 $("ideas-back").addEventListener("click",()=>{if(ideasGame)renderIdeaPaths(ideasGame,true);});
-$("ideas-close").addEventListener("click",()=>$("game-ideas").close());
-$("game-ideas").addEventListener("close",()=>{clearIdeaCopy();ideasGame=null;ideasLastPath=-1;ideasActivePath=null;ideasRefreshProgress=null;});
+$("ideas-close").addEventListener("click",()=>{rememberIdeasView();$("game-ideas").close();});
+$("game-ideas").addEventListener("cancel",rememberIdeasView);
+$("game-ideas").addEventListener("close",()=>{clearIdeaCopy();ideasGame=null;ideasLastPath=-1;ideasActivePath=null;ideasRefreshProgress=null;renderRecentIdeas();});
 window.addEventListener("storage",e=>{if(e.key!==ideasProgressKey&&e.key!==null)return;readIdeasProgress();if(ideasRefreshProgress)ideasRefreshProgress();else if(ideasGame&&$("game-ideas").open)renderIdeaPaths(ideasGame);});
 function makeDevelopment(g){
  const panel=el("div","dev-details");panel.append(el("span","tag","Developer tools"));const ideas=el("button","btn","Ideas");ideas.type="button";ideas.setAttribute("aria-label","Expansion ideas for "+g.title);ideas.addEventListener("click",()=>openIdeas(g));panel.append(ideas,el("span","tag","Perchance development"));
@@ -8615,7 +8681,7 @@ function makeCard(g){
  const meta=gameMeta(g),playedLabel=meta.querySelector(".last-played");if(playedLabel)playedLabel.dataset.playedId=g.id;
  if(isPlayable(g))actions.append(play,info,direct);else actions.append(el("span","btn play planned-label","Coming soon"),info);body.append(el("span","tag",g.category+(isPlayable(g)?"":" · Planned")),el("h3","",g.title));const stages=makeStageRow(g);if(!stages.hidden)body.append(stages);body.append(meta,el("p","",g.description),actions);if(developerMode){const dev=makeDevelopment(g);if((compact&&phoneLayout.matches)||qolMode()==="list"){const fold=el("details","dev-fold");fold.append(el("summary","","Developer tools"),dev);body.append(fold);}else body.append(dev);}qolDecorateCard(g,body,actions,fav);card.append(cover,body);return card;
 }
-function render(){$("sort").value=sortMode;$("library").classList.toggle("mobile-compact",compact&&phoneLayout.matches);$("grid").classList.toggle("compact",compact);$("view-toggle").setAttribute("aria-pressed",String(compact));$("view-toggle").textContent=compact?(phoneLayout.matches?"View: Compact · 2 columns":"View: Compact"):"View: Large";$("developer-toggle").setAttribute("aria-pressed",String(developerMode));$("developer-toggle").textContent="Developer mode: "+(developerMode?"On":"Off");$("developer-note").hidden=!developerMode;const catalogue=visibleCatalogue();drawFilters(catalogue);drawDevelopmentFilters(catalogue);const q=$("search").value.trim().toLowerCase();const shown=catalogue.filter(g=>(category==="All"||category===g.category||(category==="Favourites"&&favourites.has(g.id)))&&matchesDevelopmentStage(g)&&[g.title,g.category,g.description,...developmentStagesFor(g).map(stage=>stage.label)].join(" ").toLowerCase().includes(q)).sort(compareGames);qolApplyLayout();$("grid").replaceChildren(...shown.map(makeCard));$("empty").hidden=shown.length>0;const playableCount=catalogue.filter(isPlayable).length,plannedCount=catalogue.filter(g=>g.planned).length;$("count").textContent=shown.length+" of "+catalogue.length+" entries";$("stats").textContent=playableCount+" games"+(plannedCount?" · "+plannedCount+" planned":"")+" · "+new Set(catalogue.map(g=>g.category)).size+" categories · No installation needed";}
+function render(){$("sort").value=sortMode;$("library").classList.toggle("mobile-compact",compact&&phoneLayout.matches);$("grid").classList.toggle("compact",compact);$("view-toggle").setAttribute("aria-pressed",String(compact));$("view-toggle").textContent=compact?(phoneLayout.matches?"View: Compact · 2 columns":"View: Compact"):"View: Large";$("developer-toggle").setAttribute("aria-pressed",String(developerMode));$("developer-toggle").textContent="Developer mode: "+(developerMode?"On":"Off");$("developer-note").hidden=!developerMode;const catalogue=visibleCatalogue();drawFilters(catalogue);drawDevelopmentFilters(catalogue);const q=$("search").value.trim().toLowerCase();const shown=catalogue.filter(g=>(category==="All"||category===g.category||(category==="Favourites"&&favourites.has(g.id)))&&matchesDevelopmentStage(g)&&[g.title,g.category,g.description,...developmentStagesFor(g).map(stage=>stage.label)].join(" ").toLowerCase().includes(q)).sort(compareGames);qolApplyLayout();$("grid").replaceChildren(...shown.map(makeCard));$("empty").hidden=shown.length>0;const playableCount=catalogue.filter(isPlayable).length,plannedCount=catalogue.filter(g=>g.planned).length;$("count").textContent=shown.length+" of "+catalogue.length+" entries";$("stats").textContent=playableCount+" games"+(plannedCount?" · "+plannedCount+" planned":"")+" · "+new Set(catalogue.map(g=>g.category)).size+" categories · No installation needed";renderRecentIdeas();}
 function openGame(g,trigger){if(!isPlayable(g))return;recordPlay(g);refreshPlayed(g);active=g;lastFocus=trigger;$("playing").textContent=g.title;const url=gameLaunchUrl(g);$("direct").href=url;$("frame").title=g.title;$("library").hidden=true;$("player").hidden=false;$("frame").src=url;$("back").focus();}
 function closeGame(){if(!active)return;if(document.fullscreenElement=== $("player")&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});$("frame").removeAttribute("src");$("player").hidden=true;$("library").hidden=false;active=null;if(sortMode==="played"){const focusId=lastFocus?.getAttribute("aria-label");render();const replacement=[...$("grid").querySelectorAll("button")].find(b=>b.getAttribute("aria-label")===focusId);if(replacement)replacement.focus();}else if(lastFocus&&lastFocus.isConnected)lastFocus.focus();}
 $("sort").addEventListener("change",()=>{sortMode=$("sort").value;savePrefs();render();});
