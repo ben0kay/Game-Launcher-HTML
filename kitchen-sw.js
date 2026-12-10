@@ -1,7 +1,7 @@
 /* Only the kitchen page is controlled; other launcher games are untouched. */
-const CACHE="bens-kitchen-offline-v2";
+const CACHE="bens-kitchen-offline-v3";
 const base=new URL("./",self.location.href);
-const shell=["recipes.html","kitchen.webmanifest","images/kitchen/icon-192.png","images/kitchen/icon-512.png","portal-header.css?v=1","images/recipes/sage-beef-egg-burritos.webp"].map(x=>new URL(x,base).href);
-self.addEventListener("install",event=>{event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(shell.slice(0,5));await Promise.allSettled(shell.slice(5).map(x=>cache.add(x)));await self.skipWaiting();})());});
+const shell=["recipes.html","kitchen.webmanifest","images/kitchen/icon-192.png","images/kitchen/icon-512.png","portal-header.css?v=2","nexus-icon.svg","nexus-history.js?v=1","images/recipes/sage-beef-egg-burritos.webp"].map(x=>new URL(x,base).href);
+self.addEventListener("install",event=>{event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(shell.slice(0,7));await Promise.allSettled(shell.slice(7).map(x=>cache.add(x)));await self.skipWaiting();})());});
 self.addEventListener("activate",event=>{event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith("bens-kitchen-offline-")&&key!==CACHE)await caches.delete(key);await self.clients.claim();})());});
 self.addEventListener("fetch",event=>{const req=event.request,u=new URL(req.url);if(req.method!=="GET"||u.origin!==base.origin)return;const kitchenPage=u.pathname===new URL("recipes.html",base).pathname;const isAsset=shell.includes(u.href)||u.pathname.startsWith(new URL("images/recipes/",base).pathname);if(!kitchenPage&&!isAsset)return;event.respondWith((async()=>{const cache=await caches.open(CACHE);try{const response=await fetch(req);if(response.ok){try{await cache.put(req,response.clone());if(kitchenPage&&u.href!==shell[0])await cache.put(shell[0],response.clone());}catch{}}return response;}catch{const hit=await cache.match(req)||(kitchenPage?await cache.match(shell[0]):null);return hit||new Response("Offline asset unavailable",{status:503,headers:{"Content-Type":"text/plain"}});}})());});
