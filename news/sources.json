@@ -293,6 +293,69 @@
       "category": "Health",
       "url": "https://feeds.bbci.co.uk/news/health/rss.xml",
       "website": "https://www.bbc.com/news/health"
+    },
+    {
+      "id": "deepmind",
+      "name": "Google DeepMind",
+      "category": "AI",
+      "url": "https://deepmind.google/blog/rss.xml",
+      "website": "https://deepmind.google/blog/"
+    },
+    {
+      "id": "huggingface",
+      "name": "Hugging Face",
+      "category": "AI",
+      "url": "https://huggingface.co/blog/feed.xml",
+      "website": "https://huggingface.co/blog"
+    },
+    {
+      "id": "techcrunch-ai",
+      "name": "TechCrunch",
+      "category": "AI",
+      "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
+      "website": "https://techcrunch.com/category/artificial-intelligence/"
+    },
+    {
+      "id": "verge-ai",
+      "name": "The Verge",
+      "category": "AI",
+      "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+      "website": "https://www.theverge.com/ai-artificial-intelligence"
+    },
+    {
+      "id": "guardian-ai",
+      "name": "The Guardian",
+      "category": "AI",
+      "url": "https://www.theguardian.com/technology/artificialintelligenceai/rss",
+      "website": "https://www.theguardian.com/technology/artificialintelligenceai"
+    },
+    {
+      "id": "nvidia-ai",
+      "name": "NVIDIA",
+      "category": "AI",
+      "url": "https://blogs.nvidia.com/blog/category/generative-ai/feed/",
+      "website": "https://blogs.nvidia.com/blog/category/generative-ai/"
+    },
+    {
+      "id": "google-ai",
+      "name": "Google AI",
+      "category": "AI",
+      "url": "https://blog.google/innovation-and-ai/technology/ai/rss/",
+      "website": "https://blog.google/innovation-and-ai/technology/ai/"
+    },
+    {
+      "id": "azure-ai",
+      "name": "Microsoft Azure",
+      "category": "AI",
+      "url": "https://azure.microsoft.com/en-us/blog/category/ai-machine-learning/feed/",
+      "website": "https://azure.microsoft.com/en-us/blog/category/ai-machine-learning/"
+    },
+    {
+      "id": "infoq-anthropic",
+      "name": "InfoQ",
+      "category": "AI",
+      "url": "https://feed.infoq.com/anthropic/",
+      "website": "https://www.infoq.com/anthropic/"
     }
   ]
 }
