@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DeadGrid2D — The Severed Frontier</title>
+<style>html,body{margin:0;height:100%;background:#0a1016;color:#e1e9ed;font:16px system-ui,sans-serif}main{min-height:100%;display:grid;place-content:center;text-align:center;padding:24px;box-sizing:border-box}img{width:min(480px,86vw);border-radius:10px;margin:auto}h1{letter-spacing:.12em;margin:16px 0 6px}p{color:#a6b8c7;max-width:480px}progress{width:min(340px,80vw);margin:12px auto;accent-color:#39ff9a}button,a{color:#d9f9ed}button{background:#263d42;border:1px solid #638d86;border-radius:8px;padding:10px;margin:8px;cursor:pointer}</style></head>
+<body><main><img src="../assets/covers/deadgrid.webp" alt="DeadGrid cover"><h1>DEADGRID 2D</h1><p id="status">Preparing the original v4.2 game and its ten soundtrack tracks…</p><progress id="progress" max="11" value="0"></progress><button id="retry" hidden>Retry</button><a href="../arcade.html">Return to launcher</a></main>
+<script>
+"use strict";
+const tracks=[{"url":"https://user.uploads.dev/file/12258367f32d9955f3a6ab36da3ef250.mp3","length":2866259,"paths":["deadgrid-v42/track-1-1.mp3"]},{"url":"https://user.uploads.dev/file/00a7afc122854d3aeb1220773de44f0c.mp3","length":1874771,"paths":["deadgrid-v42/track-2-1.mp3"]},{"url":"https://user.uploads.dev/file/108f60e51da1c9552dc1aed9764b6d0e.mp3","length":2723411,"paths":["deadgrid-v42/track-3-1.mp3","deadgrid-v42/track-3-2.mp3"]},{"url":"https://user.uploads.dev/file/cf7411c6b1f346305efac63da67e68d4.mp3","length":5764691,"paths":["deadgrid-v42/track-4-1.mp3","deadgrid-v42/track-4-2.mp3","deadgrid-v42/track-4-3.mp3"]},{"url":"https://user.uploads.dev/file/98d4d2283233ace77ccc7a0721d2ff21.mp3","length":5951315,"paths":["deadgrid-v42/track-5-1.mp3","deadgrid-v42/track-5-2.mp3","deadgrid-v42/track-5-3.mp3"]},{"url":"https://user.uploads.dev/file/7828747204df3e49dc8911bd7dd0e8a5.mp3","length":5403731,"paths":["deadgrid-v42/track-6-1.mp3","deadgrid-v42/track-6-2.mp3","deadgrid-v42/track-6-3.mp3"]},{"url":"https://user.uploads.dev/file/bf54692248730da3708caa66f766332c.mp3","length":5694035,"paths":["deadgrid-v42/track-7-1.mp3","deadgrid-v42/track-7-2.mp3","deadgrid-v42/track-7-3.mp3"]},{"url":"https://user.uploads.dev/file/2be3458014606cf13662826570212671.mp3","length":5701715,"paths":["deadgrid-v42/track-8-1.mp3","deadgrid-v42/track-8-2.mp3","deadgrid-v42/track-8-3.mp3"]},{"url":"https://user.uploads.dev/file/47f44beb81a1c2ca375610cc81947fe2.mp3","length":2224211,"paths":["deadgrid-v42/track-9-1.mp3"]},{"url":"https://user.uploads.dev/file/f72bad9b9e2700d029dbc6d0cf9ebaa9.mp3","length":2248019,"paths":["deadgrid-v42/track-10-1.mp3"]}];
+const expectedHash="f46169fea42a7da50b7ce27dfe078507b27c910d53f7d6311bbdcd61e9cffdfa";
+const baseURL=new URL(".",location.href);
+async function request(path){const r=await fetch(new URL(path,baseURL));if(!r.ok)throw new Error("Unable to load "+path+" ("+r.status+")");return r;}
+function dataURL(parts){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(new Blob(parts,{type:"audio/mpeg"}));});}
+function downloadOriginal(html){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));a.download="deadgrid-offline-v4.2.html";document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);}
+async function boot(){
+ const status=document.getElementById("status"),progress=document.getElementById("progress"),retry=document.getElementById("retry");retry.hidden=true;progress.value=0;
+ try {
+  const template=await (await request("deadgrid-v42/game-template.txt")).text();if(template.split("__DEADGRID_AUDIO_MAP__").length!==2)throw new Error("Invalid game template");progress.value=1;
+  const music={};
+  for(let i=0;i<tracks.length;i++){const t=tracks[i];status.textContent="Loading soundtrack "+(i+1)+" of "+tracks.length+"…";const bytes=await Promise.all(t.paths.map(async p=>(await request(p)).arrayBuffer()));const data=await dataURL(bytes);if(data.length!==t.length)throw new Error("Incomplete soundtrack "+(i+1));music[t.url]=data;progress.value=i+2;}
+  status.textContent="Verifying original game…";
+  const html=template.replace("__DEADGRID_AUDIO_MAP__",()=>JSON.stringify(music));
+  const bytes=new TextEncoder().encode(html);if(bytes.length!==41101329)throw new Error("Incomplete original game");
+  if(globalThis.crypto&&crypto.subtle){const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),v=>v.toString(16).padStart(2,"0")).join("");if(digest!==expectedHash)throw new Error("Original game integrity check failed");}
+  document.open();document.write(html);document.close();
+  document.addEventListener("click",event=>{const button=event.target.closest&&event.target.closest("#dlBtn");if(!button)return;event.preventDefault();event.stopImmediatePropagation();downloadOriginal(html);},true);
+ }catch(e){status.textContent="Could not load DeadGrid: "+e.message;retry.hidden=false;}
+}
+document.getElementById("retry").addEventListener("click",boot);boot();
+</script></body></html>
