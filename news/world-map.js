@@ -66,7 +66,7 @@ const WorldNewsMap=(()=>{
  renderList();view();
  }
  async function open(){if(loaded||loading)return;loading=true;failed=false;$('map-stat').textContent='Loading map boundaries…';try{const res=await fetch('news/world-map.json?v=8');if(!res.ok)throw Error('Map file unavailable');countries=await res.json();const [lr,ar]=await Promise.allSettled([fetch('news/layer-registry.json?v=8').then(r=>{if(!r.ok)throw Error('Registry unavailable');return r.json()}),fetch('news/map-atlas.json?v=8').then(r=>r.json())]);if(lr.status==='fulfilled')registry=Object.fromEntries(lr.value.map(x=>[x.id,x]));if(ar.status==='fulfilled')atlas=ar.value;renderAtlas();try{const p=await fetch('news/country-profiles.json?v=1');if(p.ok)profileData=(await p.json()).profiles||{}}catch{}try{const cr=await fetch('news/country-sources.json?v=6');if(cr.ok)catalog=await cr.json()}catch{}if(!Array.isArray(countries)||!countries.length)throw Error('Invalid map');index=geoIndex(countries);loaded=true;for(const name of [...new Set(countries.map(c=>c.region))].sort()){const o=create('option',name);o.value=name;$('map-region').append(o)}draw()}catch{failed=true;$('map-stat').textContent='Map unavailable. Close and reopen the map to retry.'}finally{loading=false}}
- function update(articles){data=articles;if(loaded&&!$('map-panel').hidden){draw();if(mode==='news'&&country&&!localLoading)loadCountry();if(mode!=='news'&&!eventLoading)loadEvents()}}
+ function update(articles){data=articles;if(loaded&&!$('map-panel').hidden){if(document.querySelector('.map-health')?.open)refreshHealth();draw();if(mode==='news'&&country&&!localLoading)loadCountry();if(mode!=='news'&&!eventLoading)loadEvents()}}
  async function loadCountry(force=false){
   const id=country,key=++localKey;
   if(mode!=='news'||!id||!catalog[id])return;
@@ -84,11 +84,12 @@ const WorldNewsMap=(()=>{
  }
  async function refreshHealth(force=false){
   const token=++healthToken,el=$('map-health-list');el.textContent='Checking collected snapshots…';
-  const defs=Object.values(registry);
-  const results=await Promise.allSettled(defs.map(d=>MapData.load(d.id,force)));
+  const defs=Object.values(registry);if(!defs.length){el.textContent='Layer configuration unavailable.';return}
+  let manifest=null;try{manifest=await MapData.load('layer-health',force)}catch{};
+  const results=manifest?defs.map(d=>({status:'fulfilled',value:manifest.layers?.[d.id]||null})):await Promise.allSettled(defs.map(d=>MapData.load(d.id,force)));
   if(token!==healthToken)return;el.replaceChildren();
-  for(let i=0;i<defs.length;i++){const d=defs[i],r=results[i],v=r.status==='fulfilled'?r.value:null,age=Date.now()-Date.parse(v?.lastSuccess||''),ok=v?.ok&&!v.clientStale&&Number.isFinite(age)&&age<(d.minutes*2+20)*60000;
-   const row=create('div',undefined,'map-health-row');row.append(create('strong',d.title+' · '+d.provider),create('span',!v?'Unavailable':ok?'Online':v.ok?'Stale':'Degraded',ok?'health-good':'health-bad'),create('small',(v?.lastSuccess?'Last success '+new Date(v.lastSuccess).toLocaleString():'No successful collection')+' · every '+d.minutes+' min'+(v?.durationMs!=null?' · '+v.durationMs+' ms':'')+(v?.error?' · '+v.error:'')));el.append(row)}
+  for(let i=0;i<defs.length;i++){const d=defs[i],r=results[i],v=r.status==='fulfilled'?r.value:null,age=Date.now()-Date.parse(v?.lastSuccess||''),ok=v?.ok&&!v.clientStale&&!manifest?.clientStale&&Number.isFinite(age)&&age<(d.minutes*2+20)*60000;
+   const row=create('div',undefined,'map-health-row');row.append(create('strong',d.title+' · '+d.provider),create('span',!v?'Unavailable':ok?'Online':v.ok?'Stale':'Degraded',ok?'health-good':'health-bad'),create('small',(v?.lastSuccess?'Last success '+new Date(v.lastSuccess).toLocaleString():'No successful collection')+' · every '+d.minutes+' min'+(v?.count!=null?' · '+v.count.toLocaleString()+' records':'')+(v?.durationMs!=null?' · '+v.durationMs+' ms':'')+(v?.error?' · '+v.error:'')));el.append(row)}
  }
  function changeMode(next){
   if(next===mode)return;if(next!=='news'&&!registry[next]){$('map-stat').textContent='Layer configuration unavailable; reopen the map.';return}
@@ -149,6 +150,7 @@ const WorldNewsMap=(()=>{
   out.append(reportLink({url:cfg.sourceUrl,title:cfg.provider+' ↗'}))
  }
  function init(){
+ document.querySelector('.map-health')?.addEventListener('toggle',e=>{if(e.target.open&&loaded)refreshHealth()});
  $('map-toggle').onclick=()=>{const panel=$('map-panel'),show=panel.hidden;panel.hidden=!show;$('map-toggle').setAttribute('aria-expanded',String(show));$('map-toggle').textContent=show?'Hide world map':'Open world map';if(show){open().then(refreshHealth);draw();if(mode==='news'&&country)loadCountry();if(mode!=='news')loadEvents()}};
  $('map-region').onchange=showRegion;$('map-hours').onchange=()=>{hours=Number($('map-hours').value);draw()};$('map-country').onchange=()=>choose($('map-country').value);$('map-clear').onclick=()=>{if(mode==='news')choose(null);else{eventSelected=null;clusterItems=null;drawEventMap()}};for(const b of document.querySelectorAll('[data-map-mode]'))b.onclick=()=>changeMode(b.dataset.mapMode);$('event-hours').onchange=$('map-mag').onchange=$('map-severity').onchange=()=>{eventSelected=null;clusterItems=null;draw()};$('map-refresh').onclick=()=>{refreshHealth(true);if(mode==='news'){if(country)loadCountry(true);else $('refresh').click()}else loadEvents(true)};
  $('map-zoom-in').onclick=()=>{zoom=Math.min(8,zoom*1.5);if(mode!=='news')drawEventMap();else view()};$('map-zoom-out').onclick=()=>{zoom=Math.max(1,zoom/1.5);if(mode!=='news')drawEventMap();else view()};$('map-reset').onclick=()=>{zoom=1;center=[500,230];if(mode!=='news')drawEventMap();else view()};

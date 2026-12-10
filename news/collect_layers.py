@@ -119,3 +119,14 @@ if __name__=="__main__":
     with cf.ThreadPoolExecutor(max_workers=8) as pool:
         tasks=[pool.submit(layer_config,cfg) for cfg in REGISTRY]+[pool.submit(national_feeds)]
         for task in tasks: task.result()
+    health={}
+    for cfg in REGISTRY:
+        name=cfg["id"]+".json"
+        try:
+            value=json.loads((OUT/name).read_text())
+            health[cfg["id"]]={k:value.get(k) for k in ("ok","generatedAt","lastSuccess","error","durationMs")}
+            health[cfg["id"]]["count"]=len(value.get("events",[]))
+        except (OSError,ValueError):
+            health[cfg["id"]]=dict(ok=False,error="Snapshot unavailable")
+    write("layer-health.json",dict(generatedAt=utc_now(),layers=health))
+
