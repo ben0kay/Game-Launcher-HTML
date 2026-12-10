@@ -10,6 +10,9 @@ on:
       - 'news/collect.py'
       - 'news/grouping.js'
       - 'news/station.js'
+      - 'news/geography.js'
+      - 'news/world-map.js'
+      - 'news/world-map.json'
       - 'news/test_*'
       - '.github/workflows/news-station.yml'
 permissions:
@@ -28,6 +31,9 @@ jobs:
           node --check news/station.js
           node --check news/grouping.js
           node news/test_grouping.cjs
+          node --check news/geography.js
+          node --check news/world-map.js
+          node news/test_geography.cjs
           python3 news/test_collect.py
       - name: Collect and publish RSS snapshot
         shell: bash

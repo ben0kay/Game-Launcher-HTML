@@ -1,0 +1,12 @@
+const assert=require('node:assert/strict');const {geoIndex,geoMentions,geoCoverage}=require('./geography.js');const countries=require('./world-map.json');const index=geoIndex(countries);
+assert(geoMentions('Canadian minister visits Kyiv',index).includes('CAN'));
+assert(geoMentions('Canadian minister visits Kyiv',index).includes('UKR'));
+assert.deepEqual(geoMentions('Tell us about the new game',index),[]);
+assert(geoMentions('US and UK leaders meet',index).includes('USA'));
+assert(geoMentions('US and UK leaders meet',index).includes('GBR'));
+assert(!geoMentions('South Sudan and South Korea',index).includes('SDN'));
+assert(geoMentions('South Sudan and South Korea',index).includes('SSD'));
+const a={url:'https://example.test/a',title:'Toronto and Tokyo news',publishedAt:'2026-12-09T11:00:00Z'};
+const old={...a,url:'https://example.test/b',publishedAt:'2026-12-01T11:00:00Z'};
+const coverage=geoCoverage([a,old],index,24,Date.parse('2026-12-09T12:00:00Z'));
+assert.equal(coverage.eligible.length,1);assert.equal(coverage.mapped.size,1);assert.equal(coverage.byCountry.get('CAN').length,1);assert.equal(coverage.byCountry.get('JPN').length,1);assert(countries.length>170);assert(countries.every(c=>c.point.length===2&&c.point.every(Number.isFinite)));console.log('Geography tests passed');
