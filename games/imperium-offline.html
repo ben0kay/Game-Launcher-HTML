@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Imperium — Grand Conquest (offline)</title>
+<title>Starfall — Alien Conquest (offline)</title>
 <style>/*! normalize.css v3.0.3 | MIT License | github.com/necolas/normalize.css */html{font-family:sans-serif;-ms-text-size-adjust:100%;-webkit-text-size-adjust:100%}body{margin:0}article,aside,details,figcaption,figure,footer,header,hgroup,main,menu,nav,section{display:block}audio,canvas,progress,video{display:inline-block;vertical-align:baseline}audio:not([controls]){display:none;height:0}[hidden]{display:none!important}template{display:none}a{background-color:transparent}a:active,a:hover{outline:0}abbr[title]{border-bottom:1px dotted}b,strong{font-weight:700}dfn{font-style:italic}h1{font-size:2em;margin:.67em 0}mark{background:#ff0;color:#000}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sup{top:-.5em}sub{bottom:-.25em}img{border:0}svg:not(:root){overflow:hidden}figure{margin:1em 40px}hr{box-sizing:content-box;height:0}pre{overflow:auto}code,kbd,pre,samp{font-family:monospace,monospace;font-size:1em}button:not([disabled]),input:not([disabled]),optgroup:not([disabled]),select:not([disabled]),textarea:not([disabled]){color:inherit}button,input,optgroup,select,textarea{font:inherit;margin:0}button{overflow:visible}button,select{text-transform:none}button,html input[type=button],input[type=reset],input[type=submit]{-webkit-appearance:button;cursor:pointer}button[disabled],html input[disabled]{cursor:default}button::-moz-focus-inner,input::-moz-focus-inner{border:0;padding:0}input{line-height:normal}input[type=checkbox],input[type=radio]{box-sizing:border-box;padding:0}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{height:auto}input[type=search]{-webkit-appearance:textfield;box-sizing:content-box}input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none}fieldset{border:1px solid #c0c0c0;margin:0 2px;padding:.35em .625em .75em}legend{border:0;padding:0}textarea{overflow:auto}optgroup{font-weight:700}table{border-collapse:collapse;border-spacing:0}td,th{padding:0}
 html{margin:0;padding:0;width:100%;height:100%;box-sizing:border-box}*,*:before,*:after{box-sizing:inherit}body{margin:0;padding:0;text-align:center}hidden{position:fixed;top:-14000px;left:-14000px}body ul,body ol{text-align:left}
 .ldspmzjfhueifssge-ring{display:inline-block;position:relative;width:64px;height:64px}.ldspmzjfhueifssge-ring div{box-sizing:border-box;display:block;position:absolute;width:51px;height:51px;margin:6px;border:6px solid #444;border-radius:50%;animation:lds-ring 1.2s cubic-bezier(.5,0,.5,1) infinite;border-color:#444 transparent transparent transparent}.ldspmzjfhueifssge-ring div:nth-child(1){animation-delay:-.45s}.ldspmzjfhueifssge-ring div:nth-child(2){animation-delay:-.3s}.ldspmzjfhueifssge-ring div:nth-child(3){animation-delay:-.15s}@keyframes lds-ring{0%{transform:rotate(0)}to{transform:rotate(360deg)}}
@@ -49,8 +49,7 @@ html{margin:0;padding:0;width:100%;height:100%;box-sizing:border-box}*,*:before,
 
   /* ===== map area ===== */
   #mapWrap { position: relative; flex: 1; overflow: hidden; }
-  #mapCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
-  #mapCanvas:active { cursor: grabbing; }
+  #mapCanvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34'><path d='M8 3 L8 24 L13.5 19 L16.2 26 L19.4 24.7 L16.7 17.9 L22.5 17.9 Z' fill='%23ffd782' stroke='%23201206' stroke-width='1.7' stroke-linejoin='round'/></svg>") 8 3, default; }
 
   /* ===== left panel ===== */
   #infoPanel {
@@ -80,6 +79,21 @@ html{margin:0;padding:0;width:100%;height:100%;box-sizing:border-box}*,*:before,
   #logList li { padding: 2px 0; border-top: 1px solid rgba(255,255,255,0.05); }
   #logList b { color: var(--gold); }
   #infoPanel.empty .kv, #infoPanel.empty #pNeigh, #infoPanel.empty .rowBtns { display: none; }
+
+  /* ===== bottom-left field intel ===== */
+  #intelPanel {
+    position: absolute; left: 12px; bottom: 12px; width: 248px; z-index: 10;
+    background: var(--panel); border: 1px solid var(--panel-line); border-radius: 10px;
+    padding: 10px 14px; backdrop-filter: blur(4px); box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+  }
+  #intelPanel[hidden] { display: none; }
+  #intelPanel h3 {
+    margin: 0; font-size: 11px; letter-spacing: 2px; color: #9aa2b1;
+    text-transform: uppercase; display: flex; align-items: center; justify-content: space-between;
+  }
+  #intelClose { padding: 1px 9px; font-size: 14px; line-height: 1.4; }
+  #intelSub { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: #8b93a1; margin: 2px 0 4px; }
+  #intelPanel .kv span:last-child { text-align: right; }
 
   /* ===== right column: minimap + view controls ===== */
   #rightCol {
@@ -225,6 +239,34 @@ html{margin:0;padding:0;width:100%;height:100%;box-sizing:border-box}*,*:before,
   #menuNote.warn { color: #ffb37a; }
   #menuNote.good { color: #b5e6a2; }
 
+  /* ===== campaign world-forge options ===== */
+  .gensect { text-align: left; margin: 10px 0 2px; }
+  .gensect > span { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #9aa2b1; }
+  .gensect > span em { font-style: normal; letter-spacing: 0.5px; text-transform: none; opacity: 0.8; }
+  .segrow { display: flex; gap: 6px; margin-top: 6px; }
+  .segrow button {
+    flex: 1; padding: 7px 4px; font-size: 13px; letter-spacing: 0.5px; font-variant: normal;
+    background: rgba(255,255,255,0.04); color: var(--ink);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 8px;
+  }
+  .segrow button:hover { background: rgba(255,255,255,0.10); }
+  .segrow button.on {
+    border-color: var(--gold-hi); color: var(--gold-hi);
+    background: rgba(201,162,39,0.12); box-shadow: 0 0 8px rgba(255,215,130,0.25);
+  }
+  .sliderrow {
+    display: flex; align-items: center; gap: 10px; text-align: left;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px; padding: 7px 12px; margin: 6px 0; font-size: 13px;
+  }
+  .sliderrow > span { flex: 0 0 128px; }
+  .sliderrow input[type=range] { flex: 1; min-width: 0; accent-color: var(--gold); }
+  .sliderrow b { flex: 0 0 78px; text-align: right; color: var(--gold-hi); font-weight: normal; font-size: 12px; }
+  .sliderrow.disabled { opacity: 0.45; }
+  .sliderrow.disabled input { pointer-events: none; }
+  #genEstimate { font-size: 12px; color: #9aa2b1; margin: 8px 0 2px; }
+  #genEstimate b { color: var(--gold-hi); }
+
   @media (max-width: 760px) {
     #topbar { flex-wrap: wrap; row-gap: 6px; }
     #endTurnBtn { margin-left: auto; }
@@ -236,6 +278,13 @@ html{margin:0;padding:0;width:100%;height:100%;box-sizing:border-box}*,*:before,
     #logBox { display: none; }
     #minimapCanvas { width: 110px; height: 110px; }
     #rightCol { bottom: auto; top: 12px; }
+    #intelPanel { top: 12px; bottom: auto; left: 8px; width: 200px; max-width: calc(100vw - 134px); padding: 8px 10px; font-size: 12px; }
+    #intelPanel .kv { font-size: 12px; }
+    /* narrow desktop windows keep the 190px minimap (coarse-pointer phones
+       shrink it to 110px), so the panel gets a slimmer fixed width there */
+    @media (max-width: 760px) and (pointer: fine) {
+      #intelPanel { width: 168px; }
+    }
     #hint { display: none; }
     .toggles { display: none; }
   }
@@ -244,44 +293,53 @@ html{margin:0;padding:0;width:100%;height:100%;box-sizing:border-box}*,*:before,
 <body>
 <div id="app">
   <div id="topbar">
-    <div id="logo">Imperium<small>grand conquest</small></div>
+    <div id="logo">Starfall<small>alien conquest</small></div>
     <div class="stat"><b id="turnEl">Turn 1</b></div>
-    <div class="stat" id="clockEl" title="Time of day — End Turn moves the sun">☀️ Day 1 · 08:00</div>
-    <div class="stat">💰 <b id="goldEl">0g</b></div>
-    <div class="stat" id="incomeEl">+0g/turn</div>
-    <div class="stat" id="provEl">0 provinces</div>
+    <div class="stat" id="clockEl" title="Time of day — End Turn moves the sun">☀️ Day 1 · 09:12</div>
+    <div class="stat">💰 <b id="goldEl">320 cr</b></div>
+    <div class="stat" id="incomeEl">+1902 cr/turn</div>
+    <div class="stat" id="provEl">47 sectors</div>
     <div class="spacer"></div>
-    <span id="seedLabel">Seed …</span>
+    <span id="seedLabel">Seed 424242</span>
     <button id="copySeedBtn" class="ghost" title="Copy map link (seed + shape)">⧉</button>
     <button id="newMapBtn" class="ghost" title="Generate a new world">New Map</button>
-    <button id="themeClassicBtn" class="ghost tbtn" title="Classic world style">🌍</button>
-    <button id="themeXenonBtn" class="ghost tbtn" title="Sci-fi Xenon world style">🛸</button>
+    <button id="themeClassicBtn" class="ghost tbtn" title="Verdant world style">🌍</button>
+    <button id="themeXenonBtn" class="ghost tbtn active" title="Sci-fi Xenon world style">🛸</button>
     <button id="helpBtn" class="ghost" title="Help">?</button>
     <button id="menuBtn" class="ghost" title="Main menu">☰</button>
     <button id="endTurnBtn" title="End turn (Enter)">End Turn ⏭</button>
   </div>
-  <div id="mapWrap">
-    <canvas id="mapCanvas"></canvas>
+  <div id="mapWrap" style="position: relative;">
+    <canvas id="mapCanvas" data-engine="three.js r160" width="1147" height="603" style="touch-action: none; cursor: url(&quot;data:image/svg+xml,&lt;svg xmlns='http://www.w3.org/2000/svg' width='34' height='34'&gt;&lt;path d='M6 6 L18 18' stroke='%23201206' stroke-width='7' stroke-linecap='round'/&gt;&lt;path d='M6 6 L18 18' stroke='%23d7dee3' stroke-width='3.4' stroke-linecap='round'/&gt;&lt;path d='M6 6 L14 14' stroke='%23ffffff' stroke-opacity='0.45' stroke-width='1' stroke-linecap='round'/&gt;&lt;path d='M15.2 20.8 L20.8 15.2' stroke='%23201206' stroke-width='3' stroke-linecap='round'/&gt;&lt;path d='M18 18 L22.5 22.5' stroke='%23201206' stroke-width='3' stroke-linecap='round'/&gt;&lt;circle cx='23.5' cy='23.5' r='2.4' fill='%23d7dee3' stroke='%23201206' stroke-width='1.4'/&gt;&lt;/svg&gt;&quot;) 6 6, pointer;"></canvas>
 
-    <div id="infoPanel" class="empty" hidden="">
-      <h2 id="pName">No province selected</h2>
-      <div id="pSub">Click any territory on the map.</div>
-      <div class="kv"><span>Terrain</span><span id="pTerrain">—</span></div>
-      <div class="kv"><span>Ruled by</span><span id="pOwner">—</span></div>
-      <div class="kv"><span>Taxes</span><span id="pIncome">—</span></div>
-      <div class="kv"><span>Garrison</span><span id="pGarr">—</span></div>
+    <div id="infoPanel" class="" hidden="">
+      <h2 id="pName">Solar</h2>
+      <div id="pSub">Sector</div>
+      <div class="kv"><span>Terrain</span><span id="pTerrain">Coast</span></div>
+      <div class="kv"><span>Held by</span><span id="pOwner"><span class="fdot" style="background: rgb(245, 158, 11);"></span>Helion Dominion</span></div>
+      <div class="kv"><span>Yield</span><span id="pIncome">+24 cr / turn</span></div>
+      <div class="kv"><span>Garrison</span><span id="pGarr">2 squads</span></div>
       <div class="kv"><span>Borders</span></div>
-      <div id="pNeigh"></div>
+      <div id="pNeigh"><button class="nchip" title="Helion Dominion"><i style="background:#f59e0b"></i>Corona</button><button class="nchip" title="Helion Dominion"><i style="background:#f59e0b"></i>Solion</button><button class="nchip" title="Helion Dominion"><i style="background:#f59e0b"></i>Ashis 2</button><button class="nchip" title="Sea"><i style="background:#3a6a8f"></i>Far Sound 95</button></div>
       <div class="rowBtns">
-        <button id="recruitBtn" disabled="">Recruit (60g)</button>
+        <button id="recruitBtn" title="You only control your own sectors." disabled="">Recruit (60 cr)</button>
         <button id="centerBtn" class="ghost">Center</button>
       </div>
-      <div id="legend"><h3>Factions</h3><div id="legendChips"><span title="Your legions. Disciplined, wealthy, surrounded."><span class="fdot" style="background:#3b82f6"></span>Aurelian Empire</span><span title="Fierce hill tribes of the west."><span class="fdot" style="background:#4caf50"></span>Gaelean Clans</span><span title="Merchant princes of the southern coasts."><span class="fdot" style="background:#e8e3d3"></span>Karthago Pact</span><span title="Phalanxes and philosophers of the east."><span class="fdot" style="background:#22d3ee"></span>Hellenic League</span><span title="Sun-worshippers holding the arid south."><span class="fdot" style="background:#f59e0b"></span>Solari Dominion</span><span title="Independent cities and rebels. Ripe for conquest."><span class="fdot" style="background:#9ca3af"></span>Free Cities</span></div></div>
-      <div id="logBox"><h3>Chronicle</h3><ul id="logList"></ul></div>
+      <div id="legend"><h3>Factions</h3><div id="legendChips"><span title="Your expeditionary force. Disciplined, well-supplied, surrounded."><span class="fdot" style="background:#3b82f6"></span>Vanguard Compact</span><span title="Spore-linked hive colonies of the deep wilds."><span class="fdot" style="background:#4caf50"></span>Mycel Collective</span><span title="Off-world trade combines holding the southern coasts."><span class="fdot" style="background:#e8e3d3"></span>Meridian Exchange</span><span title="A distributed machine intelligence spanning the eastern relays."><span class="fdot" style="background:#22d3ee"></span>Halcyon Array</span><span title="Stellar-harvester dynasties ruling the arid belts."><span class="fdot" style="background:#f59e0b"></span>Helion Dominion</span><span title="Independent habitats and outlaw relays. Ripe for annexation."><span class="fdot" style="background:#9ca3af"></span>Freeholds</span></div></div>
+      <div id="logBox"><h3>Chronicle</h3><ul id="logList"><li><b>T1</b> Planetfall complete. The Reach awaits your claim.</li></ul></div>
+    </div>
+
+    <div id="intelPanel">
+      <h3>Field intel <button id="intelClose" class="ghost" title="Dismiss">×</button></h3>
+      <div id="intelSub">Scout report · Turn 1</div>
+      <div class="kv"><span>Climate</span><span id="intelClimate">Arid shore</span></div>
+      <div class="kv"><span>Weather</span><span id="intelWeather" title="Scouts' report for turn 1 — a new report each turn">☀️ Clear</span></div>
+      <div class="kv"><span>Size</span><span id="intelSize" title="Measured from the province's mapped area (121,335 sq. units)">≈ 7,600 km² · Large</span></div>
+      <div class="kv"><span>Access</span><span id="intelAccess">Coastal · 1 shore · 3 land</span></div>
     </div>
 
     <div id="rightCol">
-      <canvas id="minimapCanvas"></canvas>
+      <canvas id="minimapCanvas" style="width: 190px; height: 183px;" width="190" height="183"></canvas>
       <div id="viewCtl">
         <button id="zoomOutBtn" class="ghost">−</button>
         <button id="zoomInBtn" class="ghost">+</button>
@@ -295,27 +353,27 @@ html{margin:0;padding:0;width:100%;height:100%;box-sizing:border-box}*,*:before,
       </div>
     </div>
 
-    <div id="hint">drag to pan · scroll to zoom · click a province to inspect · <b>Enter</b> ends turn</div>
+    <div id="hint">drag to pan · scroll to zoom · click a sector to inspect · <b>Enter</b> ends turn</div>
     <div id="toasts"></div>
-    <button id="loadMapBtn" hidden="">⚔ Load Map</button>
+    <button id="loadMapBtn">⚔ Load Map — Solar</button>
 
     <div id="battleWrap" hidden="">
-      <canvas id="battleCanvas"></canvas>
+      <canvas id="battleCanvas" data-engine="three.js r160" width="1147" height="588" style="touch-action: none;"></canvas>
       <div id="battleTop">
         <button id="battleBackBtn" class="ghost" title="Back to the world map">⟵ World Map</button>
-        <div id="battleTitle">Battle</div>
+        <div id="battleTitle">Solar — coast — ☀️ Day 1 · 08:57</div>
       </div>
       <div id="battleHint">drag to orbit · scroll to zoom · WASD to roam</div>
       <div id="battleLoading" hidden="">
         <div class="spinner"></div>
-        <div id="battleLoadMsg" style="letter-spacing:2px;color:var(--gold-hi)">MUSTERING…</div>
-        <div id="battleLoadTrack"><div id="battleLoadBar"></div></div>
+        <div id="battleLoadMsg" style="letter-spacing:2px;color:var(--gold-hi)">READY</div>
+        <div id="battleLoadTrack"><div id="battleLoadBar" style="width: 100%;"></div></div>
       </div>
     </div>
 
     <div id="loadingEl" hidden>
       <div class="spinner"></div>
-      <div id="loadingMsg" style="letter-spacing:2px;color:var(--gold-hi)">RAISING THE WORLD…</div>
+      <div id="loadingMsg" style="letter-spacing:2px;color:var(--gold-hi)">PAINTING TERRAIN — XENON… 100%</div>
     </div>
 
     <div id="helpModal" hidden="">
@@ -323,60 +381,78 @@ html{margin:0;padding:0;width:100%;height:100%;box-sizing:border-box}*,*:before,
         <h2>How to play (foundation)</h2>
         <ul>
           <li><b>Pan</b> by dragging, <b>zoom</b> with wheel / pinch / <kbd>+</kbd><kbd>−</kbd>. <kbd>WASD</kbd>/arrows work too.</li>
-          <li><b>Click a province</b> to inspect it: terrain, ruler, taxes, garrison, neighbours.</li>
+          <li><b>Click a sector</b> to inspect it: terrain, holder, yield, garrison, neighbours.</li>
+          <li><b>Field intel</b> (bottom-left) reports climate, weather, size and sea access for the selected province.</li>
           <li><b>⚔ Load Map</b> drops you into that province as a roamable 3D battle map — drag to orbit, scroll to zoom, WASD to roam. <b>⟵ World Map</b> returns.</li>
-          <li><b>Recruit</b> warbands in your (blue) provinces for 60g each.</li>
-          <li><b>End Turn</b> (or <kbd>Enter</kbd>) collects taxes from every province you hold.</li>
+          <li><b>Recruit</b> squads in your (blue) sectors for 60 cr each.</li>
+          <li><b>End Turn</b> (or <kbd>Enter</kbd>) collects revenue from every sector you hold.</li>
           <li>Use the <b>minimap</b> to jump across the world. Share any world via its <b>seed</b> (⧉ button).</li>
           <li>Coming next: marching armies, sieges, diplomacy, AI invasions — the state and turn loop are already built for it.</li>
         </ul>
-        <button id="helpClose">To conquest!</button>
+        <button id="helpClose">To the Reach!</button>
       </div>
     </div>
 
     <div id="menuOverlay">
       <div id="menuCard">
-        <h1>Imperium</h1>
-        <div class="sub">grand conquest</div>
+        <h1>Starfall</h1>
+        <div class="sub">alien conquest</div>
         <div class="menubtns" id="menuMain">
-          <button id="campaignBtn">Campaign<small>Choose a world — classic or xenon — and begin the conquest.</small></button>
+          <button id="campaignBtn">Campaign<small>Choose a world — verdant or xenon — and begin the expedition.</small></button>
           <button id="testBtn">Test<small>Jump straight into the current map with all the debug options.</small></button>
-          <button id="optionsBtn">Options<small>Graphics toggles, world size, saved games.</small></button>
+          <button id="optionsBtn">Options<small>Graphics toggles, saved games.</small></button>
           <button id="offlineBtn" disabled="">Download Offline<small>Fetching game files…</small></button>
+          <button id="mapCodeBtn">Download Map Code<small>Readable world-map source pack — a template for future games &amp; AI.</small></button>
           <button id="quitBtn" class="ghost">Quit</button>
         </div>
         <div class="menubtns" id="campaignPanel" hidden="">
           <div class="mapcards">
-            <button class="mapcard sel" id="cardClassic"><span class="big">🌍</span><h3>Classic</h3><p>Green forests, blue seas, white peaks.</p></button>
-            <button class="mapcard" id="cardXenon"><span class="big">🛸</span><h3>Xenon</h3><p>Teal seas, volcano barrens, crystal fields.</p></button>
+            <button class="mapcard" id="cardClassic"><span class="big">🌍</span><h3>Verdant</h3><p>Living green wilds, blue seas, white peaks.</p></button>
+            <button class="mapcard sel" id="cardXenon"><span class="big">🛸</span><h3>Xenon</h3><p>Teal seas, volcano barrens, crystal fields.</p></button>
           </div>
           <div class="seedrow">
             <input id="campaignSeed" inputmode="numeric" placeholder="Seed (blank = random)">
             <button id="seedDice" class="ghost" title="Random seed">🎲</button>
           </div>
-          <button id="startCampaignBtn">Begin Conquest</button>
+          <div class="gensect"><span>World size</span>
+            <div class="segrow" id="genWorldSeg">
+              <button data-v="0.5">0.5×</button><button data-v="0.75">0.75×</button><button data-v="1" class="on">1×</button><button data-v="1.5">1.5×</button><button data-v="2">2×</button>
+            </div>
+          </div>
+          <div class="gensect"><span>Average sector size</span>
+            <div class="segrow" id="genSectorSeg">
+              <button data-v="0.5">½ tiny</button><button data-v="0.75">¾ small</button><button data-v="1" class="">1×</button><button data-v="1.5" class="on">1½ large</button><button data-v="2">2× huge</button>
+            </div>
+          </div>
+          <div class="gensect"><span>Sector variety</span>
+            <label class="sliderrow"><span>Size variety</span><input id="genVariety" type="range" min="0" max="2" step="0.25" value="1"><b id="genVarietyVal">varied</b></label>
+          </div>
+          <div class="gensect"><span>Points of interest <em>— volcanoes, crystals &amp; toxic basins are Xenon-only</em></span>
+            <label class="sliderrow" data-xenon="" title=""><span>Volcanoes</span><input id="genVolcanoes" type="range" min="0" max="3" step="1" value="1"><b id="genVolcanoesVal">3</b></label>
+            <label class="sliderrow" data-xenon="" title=""><span>Crystal fields</span><input id="genCrystals" type="range" min="0" max="8" step="1" value="5"><b id="genCrystalsVal">8</b></label>
+            <label class="sliderrow" data-xenon="" title=""><span>Toxic basins</span><input id="genToxic" type="range" min="0" max="3" step="1" value="1"><b id="genToxicVal">3</b></label>
+            <label class="sliderrow"><span>Peak relief</span><input id="genPeaks" type="range" min="0" max="2" step="0.25" value="1"><b id="genPeaksVal">1.5×</b></label>
+            <label class="sliderrow"><span>Inland lakes</span><input id="genLakes" type="range" min="0" max="12" step="1" value="0"><b id="genLakesVal">5</b></label>
+            <label class="sliderrow"><span>Rivers</span><input id="genRivers" type="range" min="0" max="48" step="2" value="24"><b id="genRiversVal">24</b></label>
+          </div>
+          <div id="genEstimate">≈ <b>213</b> sectors · world <b>1×</b> · avg sector <b>1.5×</b></div>
+          <button id="startCampaignBtn">Make Planetfall</button>
+          <button id="genReset" class="ghost">Reset world options</button>
           <button id="campaignBack" class="ghost">← Back</button>
         </div>
         <div class="menubtns" id="optionsPanel" hidden="">
           <div class="optrow"><label><input type="checkbox" id="optShadows" checked=""> Shadows</label><span>3D sun shadows</span></div>
-          <div class="optrow"><label><input type="checkbox" id="optLabels" checked=""> Labels</label><span>Province names</span></div>
+          <div class="optrow"><label><input type="checkbox" id="optLabels" checked=""> Labels</label><span>Sector names</span></div>
           <div class="optrow"><label><input type="checkbox" id="optBorders" checked=""> Borders</label><span>Faction ribbons</span></div>
           <div class="optrow"><label><input type="checkbox" id="optTerrain" checked=""> Terrain</label><span>Painted relief</span></div>
           <div class="optrow"><label><input type="checkbox" id="optMotion" checked=""> Motion</label><span>Water / lava shimmer</span></div>
-          <div class="optrow"><label for="optSize">World size</label>
-            <select id="optSize">
-              <option value="150">Small — 150 provinces</option>
-              <option value="320" selected="">Very big — 320 provinces</option>
-              <option value="500">Huge — 500 provinces</option>
-            </select>
-          </div>
           <button id="wipeSavesBtn" class="ghost">Erase All Saved Games</button>
           <button id="optionsBack" class="ghost">← Back</button>
         </div>
-        <div id="menuNote"></div>
+        <div id="menuNote" class=""></div>
       </div>
     </div>
-  </div>
+  <div id="tlabels" style="position: absolute; inset: 0px; overflow: hidden; pointer-events: none; z-index: 5;"><div class="tlabel" style="display: none;">Prismis</div><div class="tlabel" style="display: none;">Auros</div><div class="tlabel" style="display: none;">Voltex</div><div class="tlabel cap" style="display: none; transform: translate(450.2px, -35.4px) translate(-50%, 0px);">★ Prismos</div><div class="tlabel" style="display: none;">Prismos 2</div><div class="tlabel" style="display: none;">Lumis</div><div class="tlabel" style="display: none;">Dushold</div><div class="tlabel" style="display: none;">Sablegate</div><div class="tlabel" style="display: none;">Xanos Belt</div><div class="tlabel" style="display: none;">Merex</div><div class="tlabel" style="display: none;">Voltar</div><div class="tlabel cap" style="display: block; transform: translate(887.5px, 2.9px) translate(-50%, 0px);">★ Holton Verge</div><div class="tlabel" style="display: none;">Vaggate</div><div class="tlabel" style="display: none;">Coba</div><div class="tlabel" style="display: none;">Prisma</div><div class="tlabel" style="display: none;">Cobidian</div><div class="tlabel" style="display: none;">Xanex</div><div class="tlabel" style="display: none; transform: translate(359.5px, -38.9px) translate(-50%, 0px);">Volta</div><div class="tlabel" style="display: none;">Voltidian</div><div class="tlabel" style="display: none;">Rookreach</div><div class="tlabel" style="display: none;">Rookford</div><div class="tlabel" style="display: none;">Vaggate 2</div><div class="tlabel" style="display: none;">Holford</div><div class="tlabel" style="display: none;">Corva</div><div class="tlabel" style="display: none;">Flareis Verge</div><div class="tlabel" style="display: none;">Helos</div><div class="tlabel" style="display: none;">Solos</div><div class="tlabel" style="display: none; transform: translate(125.9px, -24.5px) translate(-50%, 0px);">Lumar</div><div class="tlabel" style="display: none; transform: translate(485.2px, 1.4px) translate(-50%, 0px);">Auris</div><div class="tlabel" style="display: none; transform: translate(617.5px, -27.6px) translate(-50%, 0px);">Sorenos</div><div class="tlabel" style="display: none; transform: translate(739.7px, -39px) translate(-50%, 0px);">Vantos</div><div class="tlabel" style="display: none; transform: translate(824.3px, -24.1px) translate(-50%, 0px);">Drayar</div><div class="tlabel" style="display: none; transform: translate(945.5px, -24.4px) translate(-50%, 0px);">Petraon</div><div class="tlabel" style="display: none; transform: translate(1044.6px, -24.1px) translate(-50%, 0px);">Driftton</div><div class="tlabel" style="display: none; transform: translate(1205.4px, -3.1px) translate(-50%, 0px);">Vesperon</div><div class="tlabel" style="display: none;">Ashis</div><div class="tlabel" style="display: none;">Solis Minor</div><div class="tlabel" style="display: none;">Vespar</div><div class="tlabel" style="display: none; transform: translate(33px, 61.7px) translate(-50%, 0px);">Lumis 2</div><div class="tlabel" style="display: none; transform: translate(547.3px, 69.5px) translate(-50%, 0px);">Alderia</div><div class="tlabel" style="display: none; transform: translate(692.5px, 22.1px) translate(-50%, 0px);">Vesperos</div><div class="tlabel" style="display: none; transform: translate(839.6px, 36.7px) translate(-50%, 0px);">Drayis Nova</div><div class="tlabel" style="display: none; transform: translate(956.9px, 22.4px) translate(-50%, 0px);">Vespera Minor</div><div class="tlabel" style="display: none; transform: translate(1081.2px, 11.5px) translate(-50%, 0px);">Tessa</div><div class="tlabel" style="display: none; transform: translate(1189.4px, 67.1px) translate(-50%, 0px);">Petraar</div><div class="tlabel" style="display: none; transform: translate(474.5px, 105.6px) translate(-50%, 0px);">Altaon</div><div class="tlabel" style="display: none; transform: translate(594.8px, 94.4px) translate(-50%, 0px);">Vanton</div><div class="tlabel" style="display: none; transform: translate(726.5px, 90.2px) translate(-50%, 0px);">Junoos</div><div class="tlabel" style="display: none; transform: translate(854.6px, 86.9px) translate(-50%, 0px);">Alderos</div><div class="tlabel" style="display: none; transform: translate(985.9px, 114px) translate(-50%, 0px);">Corva 2</div><div class="tlabel" style="display: none; transform: translate(1074.8px, 71.8px) translate(-50%, 0px);">Junoar</div><div class="tlabel" style="display: none; transform: translate(1196.2px, 110.7px) translate(-50%, 0px);">Junoia Major</div><div class="tlabel" style="display: none;">Flareos Belt</div><div class="tlabel" style="display: none; transform: translate(487.3px, 165.1px) translate(-50%, 0px);">Junoos 2</div><div class="tlabel" style="display: none; transform: translate(631.1px, 153.9px) translate(-50%, 0px);">Rhois</div><div class="tlabel cap" style="display: block; transform: translate(811px, 186.4px) translate(-50%, 0px);">★ Petraia</div><div class="tlabel" style="display: none; transform: translate(818.6px, 149.6px) translate(-50%, 0px);">Corvon</div><div class="tlabel" style="display: none; transform: translate(923.8px, 161.7px) translate(-50%, 0px);">Rhoar</div><div class="tlabel" style="display: none; transform: translate(1119.2px, 158.8px) translate(-50%, 0px);">Junoos Verge</div><div class="tlabel" style="display: none;">Altaon 2</div><div class="tlabel" style="display: none;">Ashion</div><div class="tlabel" style="display: none;">Ashis 2</div><div class="tlabel sel" style="display: none; transform: translate(-9.9px, 257.8px) translate(-50%, 0px);">Solar</div><div class="tlabel" style="display: none; transform: translate(107.4px, 256.7px) translate(-50%, 0px);">Corona</div><div class="tlabel" style="display: none; transform: translate(465.6px, 242.5px) translate(-50%, 0px);">Vesperar</div><div class="tlabel" style="display: none; transform: translate(567.1px, 213.7px) translate(-50%, 0px);">Petraa</div><div class="tlabel" style="display: none; transform: translate(699px, 236.1px) translate(-50%, 0px);">Kaelon</div><div class="tlabel" style="display: none; transform: translate(832.4px, 218.4px) translate(-50%, 0px);">Petrais</div><div class="tlabel" style="display: none; transform: translate(962.3px, 237.2px) translate(-50%, 0px);">Alderon</div><div class="tlabel" style="display: none; transform: translate(1051px, 214.8px) translate(-50%, 0px);">Kaelis</div><div class="tlabel" style="display: none; transform: translate(1187.5px, 238.8px) translate(-50%, 0px);">Vesperos 2</div><div class="tlabel cap" style="display: block; transform: translate(204.3px, 295.7px) translate(-50%, 0px);">★ Ashis 3</div><div class="tlabel" style="display: none; transform: translate(1.7px, 313.5px) translate(-50%, 0px);">Solion</div><div class="tlabel" style="display: none; transform: translate(149.7px, 321.4px) translate(-50%, 0px);">Emberar</div><div class="tlabel" style="display: none; transform: translate(395px, 311.9px) translate(-50%, 0px);">Corvon 2</div><div class="tlabel" style="display: none; transform: translate(492.9px, 321.1px) translate(-50%, 0px);">Kaelis 2</div><div class="tlabel" style="display: none; transform: translate(594.3px, 280.9px) translate(-50%, 0px);">Junoar 2</div><div class="tlabel" style="display: none; transform: translate(722.2px, 293.5px) translate(-50%, 0px);">Corvar</div><div class="tlabel" style="display: none; transform: translate(848.5px, 325.7px) translate(-50%, 0px);">Petraia 2</div><div class="tlabel" style="display: none; transform: translate(1019px, 300.7px) translate(-50%, 0px);">Drayia</div><div class="tlabel" style="display: none; transform: translate(1093.3px, 258.3px) translate(-50%, 0px);">Corvar 2</div><div class="tlabel" style="display: none; transform: translate(1205.3px, 339.7px) translate(-50%, 0px);">Junoar Verge</div><div class="tlabel" style="display: none;">Pyrar</div><div class="tlabel" style="display: none; transform: translate(120px, 398.6px) translate(-50%, 0px);">Pyrion</div><div class="tlabel" style="display: none; transform: translate(230.7px, 379.2px) translate(-50%, 0px);">Cindion</div><div class="tlabel" style="display: none; transform: translate(369.3px, 402.5px) translate(-50%, 0px);">Junoa</div><div class="tlabel" style="display: none; transform: translate(495.1px, 382.8px) translate(-50%, 0px);">Junoar Verge 2</div><div class="tlabel" style="display: none; transform: translate(621.4px, 386.8px) translate(-50%, 0px);">Corvis</div><div class="tlabel" style="display: none; transform: translate(961.2px, 379.7px) translate(-50%, 0px);">Petraar 2</div><div class="tlabel" style="display: none; transform: translate(1096.7px, 368.4px) translate(-50%, 0px);">Tessar</div><div class="tlabel" style="display: none; transform: translate(116.3px, 478.2px) translate(-50%, 0px);">Cordae</div><div class="tlabel" style="display: none; transform: translate(242px, 452.5px) translate(-50%, 0px);">Flarea</div><div class="tlabel" style="display: none; transform: translate(359.2px, 482.4px) translate(-50%, 0px);">Cindis</div><div class="tlabel" style="display: none; transform: translate(732px, 463.6px) translate(-50%, 0px);">Altaar</div><div class="tlabel" style="display: none; transform: translate(22.8px, 518.6px) translate(-50%, 0px);">Amanix Minor</div><div class="tlabel" style="display: none; transform: translate(122.7px, 531.2px) translate(-50%, 0px);">Amancel</div><div class="tlabel" style="display: none; transform: translate(237.2px, 541.5px) translate(-50%, 0px);">Cordcel</div><div class="tlabel" style="display: none; transform: translate(367.8px, 535.2px) translate(-50%, 0px);">Obelos</div><div class="tlabel" style="display: none;">Mycos</div><div class="tlabel" style="display: none; transform: translate(7.6px, 598.3px) translate(-50%, 0px);">Sporos</div><div class="tlabel" style="display: none; transform: translate(121.3px, 581.3px) translate(-50%, 0px);">Glomae</div><div class="tlabel" style="display: none; transform: translate(233.5px, 600.5px) translate(-50%, 0px);">Hyphos Major</div><div class="tlabel" style="display: none; transform: translate(326.9px, 573.9px) translate(-50%, 0px);">Sporium Nova</div><div class="tlabel" style="display: none; transform: translate(465.4px, 594.4px) translate(-50%, 0px);">Ciphex</div><div class="tlabel" style="display: none; transform: translate(696.8px, 595px) translate(-50%, 0px);">Kryon Minor</div><div class="tlabel" style="display: none; transform: translate(831.7px, 610.8px) translate(-50%, 0px);">Zetex</div><div class="tlabel cap" style="display: block; transform: translate(318.7px, 557.2px) translate(-50%, 0px);">★ Glomium</div><div class="tlabel" style="display: none; transform: translate(135.2px, 624px) translate(-50%, 0px);">Myccel</div><div class="tlabel" style="display: none;">Myccel 2</div><div class="tlabel" style="display: none; transform: translate(328.8px, 633.6px) translate(-50%, 0px);">Myae</div><div class="tlabel" style="display: none;">Monolar</div><div class="tlabel" style="display: none; transform: translate(605.8px, 652.2px) translate(-50%, 0px);">Halar</div><div class="tlabel" style="display: none; transform: translate(735.7px, 650.3px) translate(-50%, 0px);">Vectex</div><div class="tlabel cap" style="display: block; transform: translate(889.4px, 556.6px) translate(-50%, 0px);">★ Kryar</div></div></div>
 </div>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
@@ -804,7 +880,7 @@ const CONFIG = {
   // LOD cutoffs (screen-space). Renderer skips detail below these — this is what keeps 500 territories fast.
   lod: {
     labelsMinZoom: 0.16,    // capitals below this are hidden too
-    minorLabelZoom: 0.5,    // minor provinces only label when this close
+    minorLabelZoom: 0.5,    // minor sectors only label when this close
     minorIconsMinZoom: 0.22,// (legacy 2D gate, kept for API parity)
     borderFadeZoom: 0.09,   // below this, borders thin out instead of vanishing
   },
@@ -830,12 +906,12 @@ const CONFIG = {
   },
 
   factions: [
-    { id: "player",  name: "Aurelian Empire", color: "#3b82f6", desc: "Your legions. Disciplined, wealthy, surrounded.", isPlayer: true },
-    { id: "gauls",   name: "Gaelean Clans",   color: "#4caf50", desc: "Fierce hill tribes of the west." },
-    { id: "karth",   name: "Karthago Pact",   color: "#e8e3d3", desc: "Merchant princes of the southern coasts." },
-    { id: "hellas",  name: "Hellenic League", color: "#22d3ee", desc: "Phalanxes and philosophers of the east." },
-    { id: "solis",   name: "Solari Dominion", color: "#f59e0b", desc: "Sun-worshippers holding the arid south." },
-    { id: "rebels",  name: "Free Cities",     color: "#9ca3af", desc: "Independent cities and rebels. Ripe for conquest." },
+    { id: "vanguard", name: "Vanguard Compact", color: "#3b82f6", desc: "Your expeditionary force. Disciplined, well-supplied, surrounded.", isPlayer: true },
+    { id: "mycel",    name: "Mycel Collective", color: "#4caf50", desc: "Spore-linked hive colonies of the deep wilds." },
+    { id: "meridian",  name: "Meridian Exchange", color: "#e8e3d3", desc: "Off-world trade combines holding the southern coasts." },
+    { id: "halcyon",   name: "Halcyon Array",   color: "#22d3ee", desc: "A distributed machine intelligence spanning the eastern relays." },
+    { id: "helion",    name: "Helion Dominion", color: "#f59e0b", desc: "Stellar-harvester dynasties ruling the arid belts." },
+    { id: "freeholds", name: "Freeholds",       color: "#9ca3af", desc: "Independent habitats and outlaw relays. Ripe for annexation." },
   ],
 
   economy: {
@@ -857,18 +933,101 @@ const CONFIG = {
   },
 };
 
+// ---- worldgen parameters (New Campaign screen) ----
+// Every knob has a fixed default that reproduces the original maps, so
+// same seed + defaults => the exact same map as before these options existed.
+// Battle maps are unaffected: they sample the finished world's own fields,
+// never these knobs directly.
+const DEFAULT_GEN = {
+  world: 1,       // linear world-side scale (world area scales quadratically)
+  sector: 1,      // average sector AREA scale (2 = sectors twice as big, ~half as many)
+  variety: 1,     // 0 = uniform grid-like sectors … 2 = wild (tiny + huge side by side)
+  volcanoes: 1,   // xenon vent regions (0-3)
+  crystals: 5,    // xenon crystal field sites (0-8)
+  toxic: 1,       // xenon toxic marsh basins (0-3)
+  peaks: 1,       // mountain/hill relief multiplier (0-2)
+  lakes: 0,       // extra carved inland lakes (0-12), on top of natural seas
+  rivers: 24,     // downhill river traces (0-48)
+  count: 320,     // base sector budget at world=1/sector=1
+};
+
+const GEN_LIMITS = {
+  world: [0.5, 2], sector: [0.5, 2], variety: [0, 2],
+  volcanoes: [0, 3], crystals: [0, 8], toxic: [0, 3],
+  peaks: [0, 2], lakes: [0, 12], rivers: [0, 48], count: [40, 1000],
+};
+
+const GEN_ORDER = ["world", "sector", "variety", "volcanoes", "crystals", "toxic", "peaks", "lakes", "rivers", "count"];
+const GEN_INTS = new Set(["volcanoes", "crystals", "toxic", "lakes", "rivers", "count"]);
+
+function normalizeGen(input) {
+  const g = { ...DEFAULT_GEN };
+  if (input && typeof input === "object") {
+    for (const k of GEN_ORDER) {
+      const v = Number(input[k]);
+      if (Number.isFinite(v)) g[k] = v;
+    }
+  }
+  for (const k of GEN_ORDER) {
+    const [lo, hi] = GEN_LIMITS[k];
+    g[k] = Math.min(hi, Math.max(lo, g[k]));
+  }
+  for (const k of GEN_INTS) g[k] = Math.round(g[k]);
+  return g;
+}
+
+function isDefaultGen(g) {
+  const n = normalizeGen(g);
+  return GEN_ORDER.every((k) => n[k] === DEFAULT_GEN[k]);
+}
+
+// Compact share-link encoding: "1,1,1,1,5,1,1,0,24,320" (fixed GEN_ORDER).
+// Anything unparseable falls back to defaults (old links have no gen at all).
+function encodeGen(g) {
+  const n = normalizeGen(g);
+  return GEN_ORDER.map((k) => String(Math.round(n[k] * 100) / 100)).join(",");
+}
+
+function decodeGen(s) {
+  if (!s || typeof s !== "string") return normalizeGen(null);
+  const parts = s.split(",");
+  if (parts.length !== GEN_ORDER.length) return normalizeGen(null);
+  const o = {};
+  GEN_ORDER.forEach((k, i) => {
+    const v = Number(parts[i]);
+    if (Number.isFinite(v)) o[k] = v;
+  });
+  return normalizeGen(o);
+}
+
+// Derived sector budget: world area grows with world², average sector area
+// with sector — so doubling the world at the same sector size quadruples
+// the count, and doubling sector size halves it.
+function genSectorCount(g) {
+  const n = normalizeGen(g);
+  return Math.min(1000, Math.max(40, Math.round(n.count * n.world * n.world / n.sector)));
+}
+
 
 // ---- src/names.js ----
-// Territory name pools. Roman-flavored + regional sets so faction lands feel distinct.
+// Territory name pools. Alien sets so each faction's lands feel distinct.
 // FUTURE: move into localized data files per culture.
 
-const ROMAN_PREFIX = ["Aure", "Val", "Bell", "Cass", "Drac", "Ferr", "Gall", "Hor", "Lat", "Marc", "Nerv", "Ost", "Pom", "Quint", "Rav", "Sept", "Tib", "Umb", "Vesp"];
-const ROMAN_MID = ["ia", "ica", "entia", "ova", "inium", "asia", "ona", "eria"];
-const GAELIC = ["Bryn", "Caer", "Dun", "Glen", "Aber", "Bal", "Kil", "Loch", "Mor", "Tarn"];
-const GAELIC_END = ["ford", "holm", "wick", "moor", "fell", "garde", "shire", "hold"];
-const EASTERN = ["Antio", "Byzan", "Ephes", "Halicar", "Milet", "Perga", "Sarde", "Tarse", "Nicae", "Smyrn"];
-const SOUTHERN = ["Zaf", "Khemi", "Sah", "Nub", "Punt", "Ax", "Mero", "Theb"];
-const SOUTHERN_END = ["ara", "aris", "uba", "essa", "ira", "onic"];
+const VANGUARD_A = ["Kael", "Rho", "Vant", "Tess", "Dray", "Soren", "Alder", "Corv", "Juno", "Petra", "Vesper", "Alta"];
+const VANGUARD_B = ["is", "ar", "os", "a", "ia", "on"];
+const MYCEL_A = ["My", "Spor", "Hyph", "Glom", "Cord", "Psil", "Aman", "Myc"];
+const MYCEL_B = ["cel", "ora", "ix", "os", "ium", "ae"];
+const MERIDIAN_A = ["Mer", "Xan", "Cob", "Vesp", "Lum", "Aur", "Prism", "Volt"];
+const MERIDIAN_B = ["idian", "ex", "ar", "is", "os", "a"];
+const HALCYON_A = ["Hal", "Nyx", "Obel", "Monol", "Vect", "Ciph", "Kry", "Zet", "Nul"];
+const HALCYON_B = ["on", "ex", "os", "ar", "ix"];
+const HELION_A = ["Hel", "Pyr", "Ember", "Cind", "Ash", "Flare", "Coron", "Sol"];
+const HELION_B = ["ion", "os", "ar", "is", "a"];
+const FREE_A = ["Kess", "Bran", "Dus", "Rook", "Sable", "Vag", "Drift", "Hol"];
+const FREE_B = ["ton", "hold", "reach", "moor", "gate", "ford"];
+const WATER_A = ["Silent", "Sunken", "Hollow", "Shifting", "Glass", "Far"];
+const WATER_B = ["Deep", "Reach", "Expanse", "Trench", "Sound"];
+const FLAVOR = ["Prime", "Minor", "Major", "Nova", "Verge", "Belt"];
 
 function makeNameGenerator(rand) {
   const used = new Set();
@@ -881,13 +1040,15 @@ function makeNameGenerator(rand) {
   function pick(arr) { return arr[Math.floor(rand() * arr.length)]; }
   return function genName(factionId, i) {
     let base;
-    if (factionId === "gauls") base = pick(GAELIC) + pick(GAELIC_END);
-    else if (factionId === "hellas") base = pick(EASTERN) + pick(["a", "os", "ia", "um"]);
-    else if (factionId === "solis") base = pick(SOUTHERN) + pick(SOUTHERN_END);
-    else if (factionId === "karth") base = pick(["Qart", "Suf", "Mel", "Gad", "Uti", "Thap"]) + pick(["hadast", "alis", "ara", "essa"]);
-    else base = pick(ROMAN_PREFIX) + pick(ROMAN_MID);
-    // a few numeric/ordinal flavors for far-flung provinces
-    if (rand() < 0.12) base += " " + pick(["Superior", "Inferior", "Magna", "Minor", "Nova"]);
+    if (factionId === "seas") base = pick(WATER_A) + " " + pick(WATER_B) + " " + (i + 1);
+    else if (factionId === "mycel") base = pick(MYCEL_A) + pick(MYCEL_B);
+    else if (factionId === "halcyon") base = pick(HALCYON_A) + pick(HALCYON_B);
+    else if (factionId === "helion") base = pick(HELION_A) + pick(HELION_B);
+    else if (factionId === "meridian") base = pick(MERIDIAN_A) + pick(MERIDIAN_B);
+    else if (factionId === "freeholds") base = pick(FREE_A) + pick(FREE_B);
+    else base = pick(VANGUARD_A) + pick(VANGUARD_B);
+    // a few numeric flavors for far-flung sectors (never on seas: the index keeps them unique)
+    if (factionId !== "seas" && rand() < 0.12) base += " " + pick(FLAVOR);
     return unique(base);
   };
 }
@@ -920,7 +1081,7 @@ function __th_insidePoly(x, y, poly) {
   return c;
 }
 
-// ---------------- classic Imperium pixel ramp (unchanged look) ----------------
+// ---------------- classic Verdant pixel ramp (unchanged look) ----------------
 function classicPixel(e, mst, steep, lava, seed, i, j, snowline, sea) {
   if (e < sea) {
     const depth = sea - e;
@@ -951,7 +1112,7 @@ function classicPixel(e, mst, steep, lava, seed, i, j, snowline, sea) {
 }
 
 // ---------------- Xenon sci-fi pixel ramp ----------------
-function xenonPixel(e, mst, steep, lava, seed, i, j, snowline, sea, barren = 0, crystal = 0, marsh = 0) {
+function xenonPixel(e, mst, steep, lava, seed, i, j, snowline, sea, barren = 0, crystal = 0, marsh = 0, tone = 0) {
   if (e < sea) {
     const depth = sea - e;
     const dk = __th_sstep(0.0, 0.10, depth);
@@ -987,27 +1148,30 @@ function xenonPixel(e, mst, steep, lava, seed, i, j, snowline, sea, barren = 0, 
   const beachSupp = (1 - Math.min(1, barren) * 0.75) * (1 - Math.min(1, crystal) * 0.6) * (1 - Math.min(1, marsh) * 0.55);
   const beach = (1 - __th_sstep(sea + 0.004, sea + 0.030, e)) * beachSupp;
   r = __th_lerp(r, 185, beach * 0.85); g = __th_lerp(g, 180, beach * 0.85); b = __th_lerp(b, 200, beach * 0.85);
-  // ---- volcanic barrens: scorched cinder + rust ash, near-black vent ----
+  // ---- volcanic barrens: scorched cinder + rust ash, dark vent heart ----
+  // The apron reads as ash TERRAIN (not char): mid rust cinder with a broad
+  // basalt↔pale-ash patchwork, black only in the solid heart near the vent.
   if (barren > 0.01) {
     const bw = Math.min(1, barren);
     const cn = hash2(i * 1.7 + 3, j * 1.3 + 9, seed ^ 0x2bc1);
-    let br = __th_lerp(52, 118, cn);
-    let bg = __th_lerp(38, 74, cn * 0.9);
-    let bb = __th_lerp(46, 60, cn * 0.6);
+    let br = __th_lerp(70, 135, cn);
+    let bg = __th_lerp(52, 92, cn * 0.9);
+    let bb = __th_lerp(58, 74, cn * 0.6);
+    // broad ashfall patchwork (baked per-pixel in decorateThemeFeatures):
+    // -1 = cold dark basalt, 0 = rust cinder, +1 = pale ash
+    const t = Math.max(-1, Math.min(1, tone || 0));
+    if (t < 0) { const k2 = -t; br = __th_lerp(br, 30, k2 * 0.8); bg = __th_lerp(bg, 28, k2 * 0.8); bb = __th_lerp(bb, 44, k2 * 0.75); }
+    else if (t > 0) { br = __th_lerp(br, 166, t * 0.8); bg = __th_lerp(bg, 148, t * 0.8); bb = __th_lerp(bb, 134, t * 0.8); }
     // rare ash dusting (kept mid-gray so it never reads as snow)
     if (cn > 0.88) { br = __th_lerp(br, 128, 0.35); bg = __th_lerp(bg, 116, 0.35); bb = __th_lerp(bb, 114, 0.35); }
     if (cn < 0.16) { br *= 0.62; bg *= 0.62; bb *= 0.66; }
-    // near-vent blackening
-    const vent = __th_sstep(0.55, 0.95, bw);
-    br = __th_lerp(br, 26, vent * 0.82); bg = __th_lerp(bg, 20, vent * 0.82); bb = __th_lerp(bb, 28, vent * 0.82);
+    // scorched halo hugging molten ground: darkens the crater rim and gives
+    // glowing veins burnt edges, while the mid apron keeps its patchwork.
+    // (Keyed on the static lava mask — not the flickering render value.)
+    const vent = __th_sstep(0.25, 0.75, lava || 0);
+    br = __th_lerp(br, 40, vent * 0.7); bg = __th_lerp(bg, 32, vent * 0.7); bb = __th_lerp(bb, 42, vent * 0.7);
     const k = bw * 0.94;
     r = __th_lerp(r, br, k); g = __th_lerp(g, bg, k); b = __th_lerp(b, bb, k);
-    // ember flecks scattered through mid barrens
-    const ef = hash2(i * 2.6 + 13, j * 2.6 + 5, seed ^ 0xe71b);
-    if (ef > 0.962 && bw > 0.32) {
-      const ek = ((ef - 0.962) / 0.038) * 0.7 * bw;
-      r = __th_lerp(r, 255, ek); g = __th_lerp(g, 122, ek); b = __th_lerp(b, 28, ek);
-    }
   }
   // ---- crystal fields: saturated cyan crystal sand, violet rim, sparkle ----
   if (crystal > 0.01) {
@@ -1069,7 +1233,7 @@ function xenonPixel(e, mst, steep, lava, seed, i, j, snowline, sea, barren = 0, 
 const THEMES = {
   imperium: {
     id: "imperium",
-    label: "Classic",
+    label: "Verdant",
     icon: "🌍",
     desc: "The classical world: blue oceans, green forests, white peaks.",
     sky: { bg: "#0d1420", hemiSky: 0xbfd4e6, hemiGround: 0x3a4a3a, hemiInt: 0.85, sun: 0xfff1d6, sunInt: 1.75 },
@@ -1111,25 +1275,49 @@ function getTheme(id) {
 // elevation grid (the 3D mesh samples this same grid), lava masks for the
 // albedo pass, downhill lava flows, wide scorched barren aprons around each
 // vent, and crystal cluster sites with their own tinted ground.
-// Returns { lavaMask, barrenMask, crystalMask, mistMask, flows, volcanoes, crystals, mists }.
-function decorateThemeFeatures(map, seed, theme, elevG, moistG, res, W, H) {
+// Returns { lavaMask, barrenMask, barrenTone, crystalMask, mistMask, flows, volcanoes, crystals, mists }.
+function decorateThemeFeatures(map, seed, theme, elevG, moistG, res, W, H, genInput) {
   const WH = H || W; // world height (rectangular worlds); falls back square
-  const extras = { lavaMask: null, barrenMask: null, crystalMask: null, mistMask: null, flows: [], volcanoes: [], crystals: [], mists: [], maskRes: res, maskW: W, maskH: WH };
+  const gen = normalizeGen(genInput ?? map.gen);
+  // Feature radii are authored for the default 4800² world; scale them with
+  // world area so a volcano reads the same on 0.5x and 2x maps (factor is
+  // exactly 1 at the default size, so classic maps are pixel-identical).
+  const fs = Math.sqrt((W * WH) / (4800 * 4800));
+  const extras = { lavaMask: null, barrenMask: null, barrenTone: null, crystalMask: null, mistMask: null, flows: [], volcanoes: [], crystals: [], mists: [], maskRes: res, maskW: W, maskH: WH };
   if (!theme.features) return extras;
 
   const sea = -0.06; // CONFIG.map.seaLevel (kept literal to avoid import cycle)
   const toPxMax = Math.max(res / W, res / WH);
   const sr = mulberry32(seed >>> 0);
+  // broad ash-blotch field (smooth value noise, map-scale wavelength) shared
+  // by every vent: breaks apron rims into interleaving islands and gives the
+  // barrens their large tonal patchwork. [-1, 1].
+  const ashNoise = makeNoise2D((seed ^ 0xa541) >>> 0);
 
-  // ---- volcano host territory: mountains preferred, hills fallback ----
-  // Single volcano region per map by design.
+  // ---- volcano host territories: mountains preferred, hills fallback ----
   let cands = map.territories.filter((t) => !t.isWater && t.terrain === "mountains");
   if (!cands.length) cands = map.territories.filter((t) => !t.isWater && (t.terrain === "hills" || t.terrain === "mountains"));
-  if (!cands.length) return extras;
-  const hosts = [cands[Math.floor(sr() * cands.length)]];
+  const hosts = [];
+  if (cands.length && gen.volcanoes > 0) hosts.push(cands[Math.floor(sr() * cands.length)]);
+  {
+    // extra vents spread far apart (farthest-point); count 1 == original pick
+    let g2 = 0;
+    while (hosts.length < Math.min(gen.volcanoes, cands.length) && g2++ < 200) {
+      let best = null, bd = -1;
+      for (let k = 0; k < 12; k++) {
+        const c = cands[Math.floor(sr() * cands.length)];
+        if (hosts.includes(c)) continue;
+        let d = Infinity;
+        for (const s of hosts) d = Math.min(d, (c.cx - s.cx) ** 2 + (c.cy - s.cy) ** 2);
+        if (d > bd) { bd = d; best = c; }
+      }
+      if (best) hosts.push(best);
+    }
+  }
 
   const lavaMask = new Float32Array(res * res);
   const barrenMask = new Float32Array(res * res);
+  const barrenTone = new Float32Array(res * res);
   const crystalMask = new Float32Array(res * res);
   const mistMask = new Float32Array(res * res);
   for (const h of hosts) {
@@ -1140,11 +1328,11 @@ function decorateThemeFeatures(map, seed, theme, elevG, moistG, res, W, H) {
       const py = h.bbox.y0 + sr() * (h.bbox.y1 - h.bbox.y0);
       if (__th_insidePoly(px, py, h.poly)) { vx = px; vz = py; break; }
     }
-    const R1 = 55 + sr() * 25;      // cone radius (world units)
+    const R1 = (55 + sr() * 25) * fs;      // cone radius (world units)
     const rimH = 0.20 + sr() * 0.10;
-    const R2 = 16 + sr() * 8;       // crater radius
+    const R2 = (16 + sr() * 8) * fs;       // crater radius
     const craterD = 0.16 + sr() * 0.08;
-    const RB = R1 * 3.9 + 30 + sr() * 40; // scorched barren apron (world units)
+    const RB = R1 * 3.9 + (30 + sr() * 40) * fs; // scorched barren apron (world units)
     const ci = Math.round((vx / W) * res), cj = Math.round((vz / WH) * res);
     const rp = Math.ceil(R1 * 1.6 * toPxMax);
     for (let j = cj - rp; j <= cj + rp; j++) {
@@ -1163,40 +1351,74 @@ function decorateThemeFeatures(map, seed, theme, elevG, moistG, res, W, H) {
         if (l > 0) lavaMask[j * res + i] = Math.max(lavaMask[j * res + i], l);
       }
     }
-    // ---- wide scorched apron: ragged dark barrens, dry sterilized soil ----
+    // ---- wide scorched apron: lobed ashfall that fingers into the native
+    // ground instead of a disc. Same silhouette language as the marsh basins
+    // (lobe union + angular wobble), but the rim dissolves via threshold
+    // noise: in the outer band, broad ash blotches and native ground
+    // interleave and feather to zero, so barrens read as terrain — the way
+    // teal moss melts into lavender dust — not a sticker. ----
     {
-      const rpB = Math.ceil(RB * 1.3 * toPxMax);
+      // lobe field: solid core + 3-4 satellites (extent ~1.25x nominal radius)
+      const lobes = [{ dx: 0, dz: 0, r: RB, w: 1.0 }];
+      const nLobes = 3 + Math.floor(sr() * 2);
+      for (let L = 0; L < nLobes; L++) {
+        const a = sr() * Math.PI * 2;
+        const dd = RB * (0.25 + sr() * 0.35);
+        const lr = RB * (0.35 + sr() * 0.30);
+        lobes.push({ dx: Math.cos(a) * dd, dz: Math.sin(a) * dd, r: lr, w: 0.8 });
+      }
+      const ph1 = sr() * Math.PI * 2, ph2 = sr() * Math.PI * 2;
+      const reach = RB * 1.6; // paint window: lobe union + noise fingers
+      const rpB = Math.ceil(reach * toPxMax);
       for (let j = cj - rpB; j <= cj + rpB; j++) {
         if (j < 0 || j >= res) continue;
         for (let i = ci - rpB; i <= ci + rpB; i++) {
           if (i < 0 || i >= res) continue;
           const wx = ((i + 0.5) / res) * W, wz = ((j + 0.5) / res) * WH;
-          const d = Math.hypot(wx - vx, wz - vz);
-          if (d > RB * 1.3) continue;
-          // ragged edge: solid sterilized core, broken rim so barrens feel natural
-          const wob = (hash2(i * 0.9 + 11, j * 0.9 + 7, seed ^ 0xba66) - 0.5) * RB * 0.30;
-          const dEff = d + wob * Math.min(1, d / (RB * 0.55));
-          const bRagged = 1 - __th_sstep(R1 * 0.7, RB, dEff);
-          const bSolid = 1 - __th_sstep(R1 * 1.1, RB * 0.62, d);
-          const b = Math.max(bRagged, bSolid);
+          // union-of-lobes field: ~-0.5 deep inside, ~0 mid-apron, ~1 at rims
+          let field = Infinity;
+          for (const lb of lobes) {
+            const dL = Math.hypot(wx - (vx + lb.dx), wz - (vz + lb.dz));
+            const v = (dL - lb.r * 0.45) / (lb.r * 0.85);
+            if (v < field) field = v;
+          }
+          const dC = Math.hypot(wx - vx, wz - vz);
+          const ang = Math.atan2(wz - vz, wx - vx);
+          const prox = Math.min(1, dC / (RB * 0.6));
+          // broad ash blotches (map-scale) + fine grain break the rim into
+          // interleaving islands; the wobble grows toward the rim so the
+          // core stays solid while the edge dissolves
+          const blotch = ashNoise(wx * 0.02 + 31, wz * 0.02 + 7);
+          const grain = hash2(i * 0.9 + 11, j * 0.9 + 7, seed ^ 0xba66) - 0.5;
+          const dEff = field
+            + (Math.sin(ang * 3 + ph1) * 0.15 + Math.sin(ang * 5 + ph2) * 0.08) * prox
+            + (blotch * 0.5 + grain * 0.10) * (0.25 + 0.75 * prox);
+          const b = 1 - __th_sstep(-0.2, 0.9, dEff);
           const k = j * res + i;
           if (b > 0) {
-            if (b > barrenMask[k]) barrenMask[k] = b;
+            if (b > barrenMask[k]) {
+              barrenMask[k] = b;
+              // large-scale ash tone rides with the winning mask (rust ↔ basalt ↔
+              // pale ash). blotch is boosted+clipped so patches read BOLD —
+              // raw value noise spends most of its area in wishy-washy mids.
+              const tb = Math.max(-1, Math.min(1, blotch * 1.3));
+              barrenTone[k] = tb + (hash2(i * 0.45 + 3, j * 0.45 + 77, seed ^ 0x70e0) - 0.5) * 0.3;
+            }
             // sterilize: kill the moisture-driven forest signal on barrens
             moistG[k] -= b * 0.55;
-            // ember cracks threading through mid barrens
-            if (b > 0.42) {
+            // rare glowing veins deep in solid barrens (accents, not carpet)
+            if (b > 0.7) {
               const ch = hash2(i * 2.1 + 5, j * 2.1 + 9, seed ^ 0xc4ac);
-              if (ch > 0.935) {
-                const lv = 0.32 + 0.35 * b;
+              if (ch > 0.98) {
+                const lv = 0.25 + 0.25 * b;
                 if (lv > lavaMask[k]) lavaMask[k] = lv;
               }
             }
           }
         }
       }
+      extras.volcanoes.push({ x: vx, z: vz, r: R2, coneR: R1, barrenR: reach });
     }
-    extras.volcanoes.push({ x: vx, z: vz, r: R2, coneR: R1, barrenR: RB });
     // ---- lava flow: steepest descent from the rim to the sea ----
     const flow = traceDownhill(elevG, res, sea, ci, cj, R1 * toPxMax);
     if (flow) {
@@ -1217,10 +1439,11 @@ function decorateThemeFeatures(map, seed, theme, elevG, moistG, res, W, H) {
   const moistCands = map.territories.filter((t) => !t.isWater && t.terrain !== "mountains" && (t.moist ?? 0) > 0.05);
   const pool = moistCands.length >= 3 ? moistCands : map.territories.filter((t) => !t.isWater);
   const sites = [];
-  if (pool.length) {
+  const nCrystals = Math.min(gen.crystals, pool.length);
+  if (nCrystals > 0 && pool.length) {
     sites.push(pool[Math.floor(sr() * pool.length)]);
     let g2 = 0;
-    while (sites.length < Math.min(5, pool.length) && g2++ < 200) {
+    while (sites.length < nCrystals && g2++ < 200) {
       let best = null, bd = -1;
       for (let k = 0; k < 12; k++) {
         const c = pool[Math.floor(sr() * pool.length)];
@@ -1233,7 +1456,7 @@ function decorateThemeFeatures(map, seed, theme, elevG, moistG, res, W, H) {
     }
   }
   for (const s of sites) {
-    const RC = 100 + sr() * 55; // crystal field radius (world units)
+    const RC = (100 + sr() * 55) * fs; // crystal field radius (world units)
     extras.crystals.push({ x: s.cx, z: s.cy, r: RC });
     // tinted crystal ground so the field reads at map scale, not just 3D gems
     const ci = Math.round((s.cx / W) * res), cj = Math.round((s.cy / WH) * res);
@@ -1256,16 +1479,20 @@ function decorateThemeFeatures(map, seed, theme, elevG, moistG, res, W, H) {
 
   extras.lavaMask = lavaMask;
   extras.barrenMask = barrenMask;
+  extras.barrenTone = barrenTone;
   extras.crystalMask = crystalMask;
 
-  // ---- toxic marsh: ONE organic lowland smog basin (the Xenon "wasteland") ----
+  // ---- toxic marsh: organic lowland smog basins (the Xenon "wasteland") ----
   // Host: moist lowland province (forest/plains/coast preferred), kept well
-  // clear of the volcano + crystal sites so each feature owns its own ground.
+  // clear of the volcano + crystal sites (and earlier basins) so each feature
+  // owns its own ground.
   // Shape: 1 central blob + 3 satellite lobes + angular wobble + hash ragged
   // edge — never a circle — feathered to 0 at the rim.
-  {
+  const priorBasins = [];
+  for (let mi = 0; mi < gen.toxic; mi++) {
     const vHost = hosts[0];
     const taken = new Set(sites);
+    for (const b of priorBasins) taken.add(b);
     let mPool = map.territories.filter((t) => !t.isWater && t !== vHost && !taken.has(t) &&
       (t.terrain === "forest" || t.terrain === "plains" || t.terrain === "coast") && (t.moist ?? 0) > -0.05);
     if (!mPool.length) mPool = map.territories.filter((t) => !t.isWater && t !== vHost && !taken.has(t));
@@ -1274,6 +1501,7 @@ function decorateThemeFeatures(map, seed, theme, elevG, moistG, res, W, H) {
       const avoid = [];
       if (vPos) avoid.push(vPos);
       for (const s of sites) avoid.push({ x: s.cx, y: s.cy });
+      for (const b of priorBasins) avoid.push({ x: b.cx, y: b.cy });
       let mHost = null, mBest = -1;
       for (let k = 0; k < 24; k++) {
         const c = mPool[Math.floor(sr() * mPool.length)];
@@ -1290,7 +1518,7 @@ function decorateThemeFeatures(map, seed, theme, elevG, moistG, res, W, H) {
           const py = mHost.bbox.y0 + sr() * (mHost.bbox.y1 - mHost.bbox.y0);
           if (__th_insidePoly(px, py, mHost.poly)) { mx = px; mz = py; break; }
         }
-        const RM = 190 + sr() * 90; // basin radius (world units): a few provinces
+        const RM = (190 + sr() * 90) * fs; // basin radius (world units): a few provinces
         const lobes = [{ dx: 0, dz: 0, r: RM, w: 1.0 }];
         for (let L = 0; L < 3; L++) {
           const a = sr() * Math.PI * 2;
@@ -1329,6 +1557,7 @@ function decorateThemeFeatures(map, seed, theme, elevG, moistG, res, W, H) {
             moistG[k] += m * 0.16;
           }
         }
+        priorBasins.push(mHost);
       }
     }
   }
@@ -1369,7 +1598,9 @@ function traceDownhill(elevG, res, sea, si, sj, minLenPx) {  let i = Math.max(1,
 
 // Field samplers shared with mapGen.js — classification samples these, so the
 // "Forest"/"Mountains" label always agrees with the rendered relief.
-function makeFieldSamplers(seed, W, H) {
+// `lakes` (from mapGen.pickLakeSites) are gaussian bowls subtracted from the
+// base elevation, so classification and the 3D mesh depress identical bowls.
+function makeFieldSamplers(seed, W, H, lakes = null) {
   const elevNoise = makeFbm((seed ^ 0x11ab) >>> 0, 4);
   const moistNoise = makeFbm((seed ^ 0x77cd) >>> 0, 3);
   const wW = W || CONFIG.map.worldBase, wH = H || CONFIG.map.worldBase;
@@ -1377,9 +1608,17 @@ function makeFieldSamplers(seed, W, H) {
     const nx = (x / wW) * 2 - 1, ny = (y / wH) * 2 - 1;
     const dist = Math.sqrt(nx * nx + ny * ny) / Math.SQRT2;
     const falloff = Math.pow(Math.max(0, dist - 0.62) / 0.38, 1.4) * 0.8;
-    return elevNoise(x * 0.0009, y * 0.0009) * 0.75
+    let e = elevNoise(x * 0.0009, y * 0.0009) * 0.75
          + elevNoise(x * 0.004 + 100, y * 0.004 - 50) * 0.25
          - falloff + 0.10;
+    if (lakes) {
+      for (const L of lakes) {
+        const dx = x - L.x, dy = y - L.y;
+        const d2 = (dx * dx + dy * dy) / (L.r * L.r);
+        if (d2 < 4) e -= L.depth * Math.exp(-d2 * 1.8);
+      }
+    }
+    return e;
   }
   function moist(x, y) { return moistNoise(x * 0.0011 + 40, y * 0.0011 - 17); }
   return { elev, moist };
@@ -1408,9 +1647,10 @@ const tick = () => new Promise((r) => requestAnimationFrame(r));
 // the albedo bitmap, the terrain mesh, border ribbons, trees and settlements
 // all sample this. Includes base fields, rolling detail, fine micro relief and
 // gaussian mountain splats.
-async function computeElevationGrid(map, seed, res, onProgress) {
+async function computeElevationGrid(map, seed, res, onProgress, genInput) {
   const W = map.worldW, H = map.worldH;
-  const { elev, moist } = makeFieldSamplers(seed, W, H);
+  const gen = normalizeGen(genInput ?? map.gen);
+  const { elev, moist } = makeFieldSamplers(seed, W, H, map.lakes);
   const detail = makeFbm((seed ^ 0x5eed) >>> 0, 2);
   const micro = makeFbm((seed ^ 0x51c0) >>> 0, 2);
   const elevG = new Float32Array(res * res);
@@ -1430,16 +1670,20 @@ async function computeElevationGrid(map, seed, res, onProgress) {
   }
 
   // ---- mountain / hill splats: real relief bumps where ranges live ----
-  // (world-space circular bumps; pixel windows account for x/y anisotropy)
+  // (world-space circular bumps; pixel windows account for x/y anisotropy.
+  // Radii scale with world area so relief density feels the same on 0.5x and
+  // 2x worlds; at the default size the factor is exactly 1.)
   {
+    const fs = Math.sqrt((W * H) / (4800 * 4800));
     const sr = mulberry32((seed ^ 0x6f5d) >>> 0);
     const toPxX = res / W, toPxY = res / H;
     for (const t of map.territories) {
       if (t.isWater) continue;
       let nB = 0, hMin = 0, hMax = 0, rMin = 0, rMax = 0, sharp = 2.2;
       // Tall narrow cones: snow concentrates on peaks, not whole provinces.
-      if (t.terrain === "mountains") { nB = 4; hMin = 0.13; hMax = 0.26; rMin = 22; rMax = 52; sharp = 3.4; }
-      else if (t.terrain === "hills") { nB = 2; hMin = 0.04; hMax = 0.10; rMin = 25; rMax = 48; sharp = 2.6; }
+      // peaks scales the COUNT (0 = smooth but still classified mountains).
+      if (t.terrain === "mountains") { nB = Math.round(4 * gen.peaks); hMin = 0.13; hMax = 0.26; rMin = 22 * fs; rMax = 52 * fs; sharp = 3.4; }
+      else if (t.terrain === "hills") { nB = Math.round(2 * gen.peaks); hMin = 0.04; hMax = 0.10; rMin = 25 * fs; rMax = 48 * fs; sharp = 2.6; }
       else continue;
       for (let b = 0; b < nB; b++) {
         const px = t.bbox.x0 + sr() * (t.bbox.x1 - t.bbox.x0);
@@ -1465,18 +1709,19 @@ async function computeElevationGrid(map, seed, res, onProgress) {
   return { elev: elevG, moist: moistG };
 }
 
-async function buildTerrainBitmap(map, seed, theme, onProgress) {
+async function buildTerrainBitmap(map, seed, theme, onProgress, genInput) {
   const res = CONFIG.terrain.gridRes;
   const W = map.worldW, H = map.worldH;
+  const gen = normalizeGen(genInput ?? map.gen);
   const sea = CONFIG.map.seaLevel;
   const snowline = theme.snowline ?? CONFIG.terrain.snowline;
 
   const { elev: elevG, moist: moistG } = await computeElevationGrid(
-    map, seed, res, (p) => onProgress && onProgress(p * 0.55));
+    map, seed, res, (p) => onProgress && onProgress(p * 0.55), gen);
 
   // Theme grid features (e.g. Xenon volcano cones/craters carved into the
   // same grid the 3D mesh samples). Classic returns empty extras, untouched.
-  const extras = decorateThemeFeatures(map, seed, theme, elevG, moistG, res, W, H);
+  const extras = decorateThemeFeatures(map, seed, theme, elevG, moistG, res, W, H, gen);
   onProgress && onProgress(0.6); await tick();
   {
     let above = 0, land = 0, mx = -9, s = 0;
@@ -1490,6 +1735,7 @@ async function buildTerrainBitmap(map, seed, theme, onProgress) {
   // ---- color pass: theme pixel ramp (albedo; real 3D lights shade it) ----
   const lavaMask = extras.lavaMask;
   const barrenMask = extras.barrenMask;
+  const barrenTone = extras.barrenTone;
   const crystalMask = extras.crystalMask;
   const mistMask = extras.mistMask;
   const img = new ImageData(res, res);
@@ -1506,7 +1752,7 @@ async function buildTerrainBitmap(map, seed, theme, onProgress) {
       const steep = Math.sqrt(gx * gx + gy * gy);
       const o = k * 4;
 
-      const [r, g, b] = paint(e, mst, steep, lavaMask ? lavaMask[k] : 0, seed, i, j, snowline, sea, barrenMask ? barrenMask[k] : 0, crystalMask ? crystalMask[k] : 0, mistMask ? mistMask[k] : 0);
+      const [r, g, b] = paint(e, mst, steep, lavaMask ? lavaMask[k] : 0, seed, i, j, snowline, sea, barrenMask ? barrenMask[k] : 0, crystalMask ? crystalMask[k] : 0, mistMask ? mistMask[k] : 0, barrenTone ? barrenTone[k] : 0);
 
       // ---- grain (kept out of the theme ramp so art code stays clean) ----
       const gr = 0.93 + hash2(i * 1.7 + 3, j * 1.3 + 9, seed ^ 0x2bc1) * 0.14;
@@ -1523,7 +1769,7 @@ async function buildTerrainBitmap(map, seed, theme, onProgress) {
   cv.width = res; cv.height = res;
   const c2 = cv.getContext("2d");
   c2.putImageData(img, 0, 0);
-  traceRivers(c2, elevG, res, W, sea, seed, theme.river);
+  traceRivers(c2, elevG, res, W, sea, seed, theme.river, gen.rivers);
   drawPaths(c2, res, extras.flows, [[4.2, "#3a0d02", 0.9], [2.0, "#ff7a1a", 0.95], [0.9, "#ffd23f", 0.95]]);
   onProgress && onProgress(1);
   if (typeof console !== "undefined" && extras._diag) console.log("[imperium] terrain diag:", extras._diag);
@@ -1570,9 +1816,9 @@ function drawPaths(c2, res, paths, strokes) {
   c2.globalAlpha = 1;
 }
 
-function traceRivers(c2, elevG, res, W, sea, seed, colors) {
+function traceRivers(c2, elevG, res, W, sea, seed, colors, count = CONFIG.terrain.rivers) {
   const sr = mulberry32((seed ^ 0x7e57) >>> 0);
-  const target = CONFIG.terrain.rivers;
+  const target = count;
   const toPx = (x) => (x / W) * res;
   let drawn = 0, attempts = 0;
   c2.lineCap = "round"; c2.lineJoin = "round";
@@ -1643,7 +1889,7 @@ try {
   console.warn("[mapGen] d3-delaunay unavailable, using grid fallback", e);
 }
 
-function jitteredSites(n, W, H, rand) {
+function jitteredSites(n, W, H, rand, jitterW = 0.7, clump = 0, clumpPts = null) {
   const cols = Math.ceil(Math.sqrt(n * (W / H)));
   const rows = Math.ceil(n / cols);
   const pts = [];
@@ -1651,11 +1897,30 @@ function jitteredSites(n, W, H, rand) {
   for (let r = 0; r < rows && pts.length < n; r++) {
     for (let c = 0; c < cols && pts.length < n; c++) {
       const cw = W / cols, ch = H / rows;
+      // jitterW is the full in-cell width (default 0.7 == the original
+      // 0.15..0.85 placement, bit-for-bit identical at variety 1).
       pts.push([
-        (c + 0.15 + rand() * 0.7) * cw,
-        (r + 0.15 + rand() * 0.7) * ch,
+        (c + 0.5 + (rand() - 0.5) * jitterW) * cw,
+        (r + 0.5 + (rand() - 0.5) * jitterW) * ch,
       ]);
       k++;
+    }
+  }
+  // Size variety: drift sites toward a few attractors so dense clusters
+  // (small sectors) and voids (huge sectors) emerge. clump = 0 is a no-op.
+  if (clump > 0 && clumpPts && clumpPts.length) {
+    const cellArea = (W * H) / Math.max(1, n);
+    for (const p of pts) {
+      let bx = 0, by = 0, bd = Infinity;
+      for (const a of clumpPts) {
+        const dx = a[0] - p[0], dy = a[1] - p[1];
+        const d = dx * dx + dy * dy;
+        if (d < bd) { bd = d; bx = a[0]; by = a[1]; }
+      }
+      const fall = Math.exp(-bd / (cellArea * 4));
+      const f = clump * fall;
+      p[0] += (bx - p[0]) * f;
+      p[1] += (by - p[1]) * f;
     }
   }
   return pts;
@@ -1672,9 +1937,13 @@ function lloydRelax(points, W, H, iters) {
     for (let i = 0; i < pts.length; i++) {
       const cell = vor.cellPolygon(i);
       if (!cell) { next.push(pts[i]); continue; }
+      // cellPolygon returns a CLOSED ring (first point repeated last) —
+      // drop the duplicate or the first vertex gets double weight and the
+      // "centroid" drags every site toward an arbitrary corner forever.
+      const ring = cell.slice(0, -1);
       let sx = 0, sy = 0;
-      for (const p of cell) { sx += p[0]; sy += p[1]; }
-      next.push([sx / cell.length, sy / cell.length]);
+      for (const p of ring) { sx += p[0]; sy += p[1]; }
+      next.push([sx / ring.length, sy / ring.length]);
     }
     pts = next;
   }
@@ -1786,6 +2055,32 @@ function bboxOf(poly) {
   return { x0, y0, x1, y1 };
 }
 
+// Extra carved inland lakes: gaussian bowls sited on safely-above-sea
+// lowlands of the BASE field, so the depression reliably punches below the
+// waterline. Dedicated stream — a lake count of 0 draws nothing and leaves
+// every other stream exactly where the original pipeline had it.
+function pickLakeSites(seed, W, H, count, baseElev) {
+  const out = [];
+  if (!count || count <= 0) return out;
+  const B = Math.sqrt(W * H);
+  const sr = mulberry32((seed ^ 0x1a9e) >>> 0);
+  let tries = 0;
+  while (out.length < count && tries++ < 40 * count) {
+    const x = sr() * W, y = sr() * H;
+    const e = baseElev(x, y);
+    if (e < 0.02 || e > 0.30) continue; // lowland, but not shore/seabed
+    const r = B * (0.018 + sr() * 0.030);
+    const depth = 0.32 + sr() * 0.10;
+    let ok = true;
+    for (const L of out) {
+      const dx = L.x - x, dy = L.y - y;
+      if (Math.hypot(dx, dy) < (L.r + r) * 1.5) { ok = false; break; }
+    }
+    if (ok) out.push({ x, y, r, depth });
+  }
+  return out;
+}
+
 function classifyTerrain(elev, moist) {
   if (elev < -0.28) return "deepWater";
   if (elev < CONFIG.map.seaLevel) return "water";
@@ -1847,7 +2142,7 @@ function assignFactions(cells, points, isLand, factions, rand, seed) {
   // empire that reaches it first. Randomized edge weights make borders organic;
   // rebels spread slower so they hold less. Regions are connected by
   // construction; unreachable islands join the nearest capital below.
-  const speed = factions.map((f) => (f.id === "rebels" ? 0.45 : 1));
+  const speed = factions.map((f) => (f.id === "freeholds" ? 0.45 : 1));
   const dist = new Array(n).fill(Infinity);
   const claimed = new Array(n).fill(false);
   const wCache = new Map();
@@ -1913,22 +2208,40 @@ function assignFactions(cells, points, isLand, factions, rand, seed) {
   return { owner, capitals: starts };
 }
 
-function generateMap(seed, dims) {
+function generateMap(seed, dims, genInput) {
   const W = Math.round(dims?.W) || CONFIG.map.worldBase;
   const H = Math.round(dims?.H) || CONFIG.map.worldBase;
   const shapeKey = `${W}x${H}`;
-  const N = CONFIG.map.territoryCount;
+  const gen = normalizeGen(genInput);
+  const N = genSectorCount(gen);
   const rand = mulberry32(seed >>> 0);
+  // Size variety: jitter width + Lloyd smoothing + attractor clumping.
+  // variety 1 reproduces the original pipeline exactly (0.7 / 2 / none).
+  const jitterW = gen.variety < 1 ? 0.7 - 0.7 * (1 - gen.variety) : 0.7 + 0.3 * (gen.variety - 1);
+  const relaxN = gen.variety < 0.5 ? 6 : gen.variety < 1.5 ? 2 : gen.variety < 1.75 ? 1 : 0;
+  const clump = gen.variety <= 1 ? 0 : Math.min(0.45, (gen.variety - 1) * 0.45);
+  let clumpPts = null;
+  if (clump > 0) {
+    // dedicated stream: default maps never touch it, so their layout is untouched
+    const cr = mulberry32((seed ^ 0xc1a4) >>> 0);
+    const K = Math.min(12, Math.max(2, Math.round(N / 40)));
+    clumpPts = [];
+    for (let i = 0; i < K; i++) clumpPts.push([cr() * W, cr() * H]);
+  }
   // Elevation/moisture fields are SHARED with the relief raster (terrain.js)
-  // so territory labels always match the rendered landscape.
-  const { elev: elevAt, moist: moistAt } = makeFieldSamplers(seed, W, H);
+  // so territory labels always match the rendered landscape. Carved lakes are
+  // sited on the BASE field first, then baked into the shared samplers so
+  // classification and the 3D mesh depress the identical bowls.
+  const baseFields = makeFieldSamplers(seed, W, H);
+  const lakes = pickLakeSites(seed, W, H, gen.lakes, baseFields.elev);
+  const { elev: elevAt, moist: moistAt } = makeFieldSamplers(seed, W, H, lakes);
   const genName = makeNameGenerator(rand);
 
-  let points = jitteredSites(N, W, H, rand);
+  let points = jitteredSites(N, W, H, rand, jitterW, clump, clumpPts);
   const cols = Math.ceil(Math.sqrt(N)), rows = Math.ceil(N / cols);
   let cells;
   if (delaunayCtor) {
-    points = lloydRelax(points, W, H, CONFIG.map.lloydRelaxations);
+    points = lloydRelax(points, W, H, relaxN);
     cells = voronoiCells(points, W, H);
   } else {
     cells = gridFallback(points, W, H, cols, rows, rand);
@@ -1938,9 +2251,10 @@ function generateMap(seed, dims) {
 
   // Terrain FIRST (faction blocks below need the land mask).
   // Island falloff keeps seas at the rim + a few inland seas via noise.
+  const orgJitter = CONFIG.map.organicJitter * (gen.variety < 1 ? 0.3 + 0.7 * gen.variety : 0.55 + 0.45 * gen.variety); // 1 → original
   const polys = [], elevs = [], moists = [], terrainOf = [];
   for (let i = 0; i < cells.length; i++) {
-    const poly = organicPolygon(cells[i].poly, CONFIG.map.organicJitter, seed);
+    const poly = organicPolygon(cells[i].poly, orgJitter, seed);
     polys.push(poly);
     const [cx, cy] = polygonCentroid(poly);
     const elev = elevAt(cx, cy);
@@ -1973,7 +2287,7 @@ function generateMap(seed, dims) {
   }
 
   // Ownership: water is unowned, land keeps its BFS faction (rebels got leftovers).
-  const rebelIdx = factions.findIndex((f) => f.id === "rebels");
+  const rebelIdx = factions.findIndex((f) => f.id === "freeholds");
   territories.forEach((t, i) => {
     if (t.isWater) { t.owner = -1; t.garrison = 0; }
     else t.owner = owner[i];
@@ -1982,9 +2296,7 @@ function generateMap(seed, dims) {
   // Names + income
   const factionOf = (fi) => factions[fi].id;
   territories.forEach((t, i) => {
-    const fId = t.owner === -1 ? "seas" : factionOf(t.owner);
-    if (t.isWater) t.name = `Mare ${i % 2 ? "Occidentis" : "Orientalis"} ${Math.floor(i / 2) + 1}`;
-    else t.name = genName(fId === "seas" ? "rebels" : fId, i);
+    t.name = genName(t.isWater ? "seas" : factionOf(t.owner), i);
     const base = CONFIG.economy.baseIncome[t.terrain] ?? 30;
     t.income = t.isWater ? 0 : Math.round(base * (0.8 + rand() * 0.5));
   });
@@ -2037,6 +2349,7 @@ function generateMap(seed, dims) {
 
   return {
     seed, worldW: W, worldH: H, shapeKey, territories, factions,
+    gen, genKey: encodeGen(gen), lakes,
     playerFaction: 0,
     generatedAt: Date.now(),
   };
@@ -2044,6 +2357,9 @@ function generateMap(seed, dims) {
 
 
 // ---- src/gameState.js ----
+
+// Fresh save namespace (see SAVE_KEY below): pre-worldgen saves used
+// different layouts and must never apply to new maps.
 
 // Game state + turn/economy rules.
 // This is the single source of truth for ALL future mechanics.
@@ -2063,13 +2379,13 @@ function generateMap(seed, dims) {
 //     between the armies present. The seam stays a pure data function so
 //     the campaign map never depends on battle code.
 
-const SAVE_KEY = "imperium-save-v1";
+const SAVE_KEY = "starfall-save-v1";
 
 function createGame(map, opts = {}) {
   const state = {
     map,
     seed: map.seed,
-    themeId: opts.themeId || "imperium",
+    themeId: opts.themeId || "xenon",
     turn: 1,
     timeOfDay: 0.32, day: 1, // world clock: 0=midnight, 0.5=noon; shared with battle maps
     treasury: 320,
@@ -2154,7 +2470,7 @@ function createGame(map, opts = {}) {
 
     canRecruit(t) {
       if (!t || t.isWater) return { ok: false, reason: "Only land territories can recruit." };
-      if (t.owner !== map.playerFaction) return { ok: false, reason: "You only control your own provinces." };
+      if (t.owner !== map.playerFaction) return { ok: false, reason: "You only control your own sectors." };
       return { ok: true };
     },
 
@@ -2163,11 +2479,11 @@ function createGame(map, opts = {}) {
       const chk = api.canRecruit(t);
       if (!chk.ok) { api.notify(chk.reason, "warn"); return false; }
       const cost = 60;
-      if (state.treasury < cost) { api.notify("Not enough gold.", "warn"); return false; }
+      if (state.treasury < cost) { api.notify("Not enough credits.", "warn"); return false; }
       state.treasury -= cost;
       t.garrison += 1;
       state.recruited++;
-      api.addLog(`Recruited 1 warband in ${t.name} (−${cost}g).`);
+      api.addLog(`Recruited 1 squad in ${t.name} (−${cost} cr).`);
       emit("change", { kind: "recruit", id: t.id });
       return true;
     },
@@ -2180,7 +2496,7 @@ function createGame(map, opts = {}) {
       state.turn += 1;
       advanceTime(state, TURN_DAYS); // each turn moves the sun ~2 hours
       aiTurnStub();
-      api.addLog(`Turn ${state.turn}: +${income}g taxes collected. Treasury ${state.treasury}g.`);
+      api.addLog(`Turn ${state.turn}: +${income} cr revenue secured. Reserve ${state.treasury} cr.`);
       try { api.save(); } catch {}
       emit("change", { kind: "turn", turn: state.turn });
     },
@@ -2194,7 +2510,7 @@ function createGame(map, opts = {}) {
 
     serialize() {
       return JSON.stringify({
-        v: 3, seed: state.seed, shapeKey: map.shapeKey, themeId: state.themeId, turn: state.turn, treasury: state.treasury,
+        v: 5, seed: state.seed, shapeKey: map.shapeKey, genKey: map.genKey || null, themeId: state.themeId, turn: state.turn, treasury: state.treasury,
         timeOfDay: state.timeOfDay, day: state.day,
         selectedId: state.selectedId, recruited: state.recruited, log: state.log.slice(0, 30),
         owners: map.territories.map((t) => t.owner),
@@ -2202,15 +2518,18 @@ function createGame(map, opts = {}) {
       });
     },
 
-    save() { localStorage.setItem(SAVE_KEY + ":" + state.seed + ":" + map.shapeKey, api.serialize()); },
+    save() { localStorage.setItem(SAVE_KEY + ":" + state.seed + ":" + map.shapeKey + ":" + (map.genKey || ""), api.serialize()); },
 
     load(json) {
       try {
         const d = typeof json === "string" ? JSON.parse(json) : json;
         if (d.seed !== state.seed) return false;
-        // saves are keyed by world shape too (rectangular worlds); refuse a
-        // same-seed save from a different-shaped world — layouts differ
+        // saves are keyed by world shape AND worldgen params (rectangular
+        // worlds + slider settings); refuse a same-seed save from a different
+        // world — layouts differ. The save namespace was rotated when
+        // worldgen landed, so anything found here is post-layout-fix.
         if (d.shapeKey && d.shapeKey !== map.shapeKey) return false;
+        if (!d.genKey || d.genKey !== map.genKey) return false;
         if (d.themeId) state.themeId = d.themeId;
         state.turn = d.turn; state.treasury = d.treasury;
         state.timeOfDay = d.timeOfDay ?? 0.32; state.day = d.day ?? d.turn ?? 1;
@@ -2229,12 +2548,14 @@ function createGame(map, opts = {}) {
     void 0;
   }
 
-  api.addLog(`Campaign begun. The Senate awaits your conquests.`);
+  api.addLog(`Planetfall complete. The Reach awaits your claim.`);
   return api;
 }
 
-function tryLoadSaved(seed, shapeKey) {
-  try { return localStorage.getItem(SAVE_KEY + ":" + seed + ":" + shapeKey); } catch { return null; }
+function tryLoadSaved(seed, shapeKey, genKey) {
+  try {
+    return localStorage.getItem(SAVE_KEY + ":" + seed + ":" + shapeKey + ":" + (genKey || ""));
+  } catch { return null; }
 }
 
 
@@ -2982,17 +3303,9 @@ class MapRenderer {
     const dummy = new THREE.Object3D();
     for (const v of ex.volcanoes || []) {
       const y = this.heightAt(v.x, v.z) * H;
-      const RB = v.barrenR || (v.coneR ? v.coneR * 3.2 : 180);
       const coneR = v.coneR || 70;
-      // scorched earth disc: guarantees the barren reads even at far zoom
-      const scorch = new THREE.Mesh(
-        new THREE.CircleGeometry(RB * 0.95, 30),
-        new THREE.MeshBasicMaterial({ color: 0x140b0c, transparent: true, opacity: 0.38, depthWrite: false })
-      );
-      scorch.geometry.rotateX(-Math.PI / 2);
-      scorch.position.set(v.x, this.heightAt(v.x, v.z) * H + 3.2, v.z);
-      scorch.renderOrder = 1;
-      this.world.add(scorch);
+      // (no scorch disc: the albedo's lobed ashfall carries the barrens now —
+      // a flat circular mesh would just flatten the patchwork back into a disc)
       // faint heat shimmer ring just outside the cone
       const heat = new THREE.Mesh(
         new THREE.CircleGeometry(coneR * 1.15, 26),
@@ -3296,9 +3609,40 @@ class MapRenderer {
   screenToWorld(sx, sy) {
     this._ndc.set((sx / this.vw) * 2 - 1, -(sy / this.vh) * 2 + 1);
     this._ray.setFromCamera(this._ndc, this.camera);
-    const hit = this._ray.ray.intersectPlane(this._groundPlane, this._hit);
+    const ray = this._ray.ray;
+    const hit = ray.intersectPlane(this._groundPlane, this._hit);
     if (!hit) return [this.cam.cx, this.cam.cy];
-    return [hit.x, hit.z];
+    if (!this.heights) return [hit.x, hit.z];
+    // Refine against the real relief. The mesh rises hundreds of units above
+    // the y=0 plane, so a flat-plane pick lands up to a full territory north
+    // of the cursor on high ground (the camera looks north-down). March the
+    // ray to the heightfield, then bisect for an exact surface hit. Seabed
+    // counts as the water plane above it: the eye stops at the sea surface,
+    // so the march does too (same offset bug, smaller, on open water).
+    const H = CONFIG.webgl.heightScale;
+    const seaSurf = this.seaY + 2; // must match _buildWater's plane lift
+    const ox = ray.origin.x, oy = ray.origin.y, oz = ray.origin.z;
+    const dx = ray.direction.x, dy = ray.direction.y, dz = ray.direction.z;
+    const surf = (x, z) => Math.max(this.heightAt(x, z) * H, seaSurf);
+    if (oy - surf(ox, oz) <= 0) return [hit.x, hit.z]; // (camera buried: shouldn't happen)
+    const tMax = ray.origin.distanceTo(this._hit) * 1.02 + 1;
+    const STEPS = 64;
+    let prevT = 0;
+    for (let i = 1; i <= STEPS; i++) {
+      const t = (tMax * i) / STEPS;
+      if (oy + dy * t - surf(ox + dx * t, oz + dz * t) <= 0) {
+        let a = prevT, b = t;
+        for (let k = 0; k < 12; k++) {
+          const m = (a + b) / 2;
+          if (oy + dy * m - surf(ox + dx * m, oz + dz * m) <= 0) b = m;
+          else a = m;
+        }
+        const tm = (a + b) / 2;
+        return [ox + dx * tm, oz + dz * tm];
+      }
+      prevT = t;
+    }
+    return [hit.x, hit.z]; // ray never met land (sky/void): flat hit deselects
   }
 
   viewIsoRect() {
@@ -3491,6 +3835,11 @@ function setFactionBorders(map) {
 // a good chunk of the playable square, bare rock above the treeline.
 // Relief is normalized per terrain so the map always echoes the province's
 // broad shape (mountains tower, plains roll gently) instead of flattening.
+// A seeded per-map character roll keeps same-terrain maps from feeling
+// stamped out: grove scale, vegetation density, pine/broadleaf mix, one
+// meadow clearing (sometimes with a standing-stone ring), water luck (dry /
+// chained ponds + one big lake), and an occasional carved brook — the same
+// territory always loads the same map.
 // Ground renders through a 3-level LOD (near/mid/far meshes swap by camera
 // distance); trees sway in the wind via a shared GPU time uniform.
 //
@@ -3588,7 +3937,7 @@ class BattleMap {
     this._PLAY = play;
     this._playF = playF;
     this.territoryName = ctx.name || t.name;
-    say(0.02, "SURVEYING " + (this.territoryName || "PROVINCE").toUpperCase() + "…");
+    say(0.02, "SURVEYING " + (this.territoryName || "SECTOR").toUpperCase() + "…");
     await btick();
 
     // ---- sample window: territory bbox + margin, so neighbours continue ----
@@ -3612,6 +3961,49 @@ class BattleMap {
     // centre playable square only. Rim cells are placeholders here and get
     // their smooth surround heights after normalization below.
     const P2 = play / 2;
+    // ---- per-map character: a seeded personality roll so same-terrain
+    // maps don't feel stamped out — grove scale, density, pine/broadleaf
+    // mix, one meadow clearing (sometimes with a stone ring), water luck,
+    // an occasional brook. Same territory → same map, every visit.
+    const chR = mulberry32((ctx.seed ^ 0xc4a4) >>> 0);
+    const char = {
+      groveScale: 0.7 + chR() * 0.7,   // stands: fine patchwork → big old-growth
+      denseF: 0.75 + chR() * 0.5,      // vegetation density
+      broadShift: (chR() - 0.5) * 0.4, // pine/broadleaf mix shift
+      tint: (chR() - 0.5) * 2,         // ground tint jitter [-1,1]
+      clearing: null,
+      ring: null,
+      stream: null,
+      lakeRoll: chR(),
+    };
+    this._char = char;
+    if (chR() < 0.65) {
+      // meadow clearing on dry(ish) open land — never in the drink or on lava
+      const toWorld = (bx, bz) => [x0 + ((bx + P2) / play) * (x1 - x0), z0 + ((bz + P2) / play) * (z1 - z0)];
+      for (let tries = 0; tries < 8 && !char.clearing; tries++) {
+        const cx = (chR() - 0.5) * play * 0.7, cz = (chR() - 0.5) * play * 0.7;
+        const [wx, wz] = toWorld(cx, cz);
+        if (W.heightAt(wx, wz) < sea + 0.02) continue;
+        if (W.maskAt("lava", wx, wz) > 0.4) continue;
+        const edge = Math.max(Math.abs(cx), Math.abs(cz));
+        const cr = Math.max(play * 0.05, Math.min(play * (0.08 + chR() * 0.10), P2 * 0.96 - edge));
+        if (cr > play * 0.05) {
+          char.clearing = { x: cx, z: cz, r: cr };
+          if (chR() < 0.35) {
+            char.ring = { x: cx, z: cz, r: cr * 0.22, n: 5 + Math.floor(chR() * 4), rot: chR() * Math.PI * 2 };
+          }
+        }
+      }
+    }
+    if ((t.terrain === "forest" || t.terrain === "plains" || t.terrain === "hills") && chR() < 0.32) {
+      char.stream = {
+        alongX: chR() < 0.5,
+        amp: play * (0.08 + chR() * 0.12),
+        k: (Math.PI * 2) / (play * (0.5 + chR() * 0.5)),
+        ph: chR() * Math.PI * 2,
+        w: play * (0.014 + chR() * 0.009), // wide enough to read from the air
+      };
+    }
     for (let j = 0; j < N; j++) {
       const bz = ((j + 0.5) / N - 0.5) * S;
       for (let i = 0; i < N; i++) {
@@ -3743,28 +4135,74 @@ class BattleMap {
         }
       }
     }
-    // ---- sprinkle ponds: little obstacles even where the map shows none ----
+    // ---- sprinkle ponds: little obstacles even where the map shows none.
+    // Water luck varies per map: dry maps get almost nothing, wet maps get
+    // a chain of ponds crowned by one big guaranteed-open lake.
     {
-      const want = t.terrain === "mountains" ? 2 : (2 + (sr() < 0.5 ? 1 : 2));
+      const lakeRoll = char.lakeRoll;
+      const want = t.terrain === "mountains" ? 2
+        : lakeRoll < 0.22 ? (sr() < 0.5 ? 0 : 1)
+        : lakeRoll < 0.7 ? (2 + (sr() < 0.5 ? 1 : 2))
+        : (4 + (sr() < 0.5 ? 1 : 2));
+      let bigLeft = lakeRoll >= 0.7 ? 1 : 0; // one big lake on wet maps
+      this._ponds = []; // debug record: every carved basin (verified in live tests)
       for (let p = 0; p < want + 1; p++) {
         const px = (sr() - 0.5) * play * 0.8, pz = (sr() - 0.5) * play * 0.8;
         const wx = x0 + ((px + P2) / play) * (x1 - x0);
         const wz = z0 + ((pz + P2) / play) * (z1 - z0);
         if (!bInsidePoly(wx, wz, t.poly)) continue;
         const e0 = this._bilin(H, N, px, pz, S);
-        if (e0 < sea + 0.005 || e0 > sea + 0.16) continue; // only dent plausible low spots
-        const pr = 170 + sr() * 230, dep = 0.10 + sr() * 0.08;
-        const gr = Math.ceil((pr / S) * N) + 1;
+        const big = bigLeft > 0 && e0 > sea + 0.005 && e0 < sea + 0.30;
+        if (e0 < sea + 0.005 || e0 > sea + (big ? 0.30 : 0.16)) continue; // only dent plausible low spots
+        if (big) bigLeft--;
+        const pr = big ? 380 + sr() * 220 : 170 + sr() * 230;        const dep = big ? 0.34 + sr() * 0.14 : 0.16 + sr() * 0.10;
+        this._ponds.push({ x: px, z: pz, pr, dep, big });
+        // basin profile: every liquid body sits in a DEEP bowl — a broad
+        // catchment dip (so the land visibly falls toward the water) plus a
+        // flat-bottomed inner basin with steep sides (smoothstep from half
+        // radius to the shoreline), so the waterline crosses steep ground
+        // and the foam ring hugs the shore instead of washing far inland.
+        const prO = pr * 2.5, depO = dep * 0.8;
+        const gr = Math.ceil((prO / S) * N) + 1;
         const cfi = ((px + S / 2) / S) * N - 0.5, cfj = ((pz + S / 2) / S) * N - 0.5;
         for (let j = Math.max(0, Math.floor(cfj - gr)); j <= Math.min(N - 1, Math.ceil(cfj + gr)); j++) {
           for (let i = Math.max(0, Math.floor(cfi - gr)); i <= Math.min(N - 1, Math.ceil(cfi + gr)); i++) {
             const dx = (i - cfi) / N * S, dz = (j - cfj) / N * S;
-            const d2 = (dx * dx + dz * dz) / (pr * pr);
-            if (d2 > 1) continue;
+            const dd = dx * dx + dz * dz;
+            const d2o = dd / (prO * prO);
+            if (d2o >= 1) continue;
+            const d2 = dd / (pr * pr);
             const k = j * N + i;
-            H[k] -= dep * Math.exp(-d2 * 2.2);
+            let dent = depO * (Math.cos(Math.sqrt(d2o) * Math.PI) + 1) / 2;
+            if (d2 <= 1) {
+              const rr = Math.sqrt(d2);
+              const bt = Math.max(0, Math.min(1, (1 - rr) / 0.5));
+              dent += dep * bt * bt * (3 - 2 * bt); // flat deep floor, steep banks, eases to 0 at the shoreline
+            }
+            H[k] -= dent;
+            if (d2 < 0.3 && H[k] > (big ? sea - 0.08 : sea - 0.02)) H[k] = big ? sea - 0.08 : sea - 0.02; // guaranteed water core
             if (H[k] < mn) mn = H[k];
           }
+        }
+      }
+    }
+    // ---- brook: one meandering channel carved below sea level, so the
+    // always-on water sheet renders it as a real stream with a shoreline.
+    if (char.stream) {
+      const st = char.stream;
+      for (let j = 0; j < N; j++) {
+        const bz = ((j + 0.5) / N - 0.5) * S;
+        if (Math.abs(bz) > P2) continue;
+        for (let i = 0; i < N; i++) {
+          const bx = ((i + 0.5) / N - 0.5) * S;
+          if (Math.abs(bx) > P2) continue;
+          const u = st.alongX ? bx : bz;
+          const c = st.alongX ? bz : bx;
+          const d = Math.abs(c - st.amp * Math.sin(st.k * u + st.ph));
+          if (d > st.w * 1.5) continue;
+          const pr2 = (Math.cos((d / (st.w * 1.5)) * Math.PI) + 1) / 2;
+          H[j * N + i] -= pr2 * (H[j * N + i] - (sea - 0.12));
+          H[j * N + i] -= 0.09 * pr2; // outer swale: the land dips toward the brook like a valley
         }
       }
     }
@@ -3804,7 +4242,7 @@ class BattleMap {
     this._windTime = { value: 0 };
 
     // ---- ground: 3-level LOD (near/mid/far swap by camera distance) ----
-    const alb = await this._paintBattleGround(W, t, x0, x1, z0, z1, H, N, S, HS, sea, maxY, play, ctx, say);
+    const alb = await this._paintBattleGround(W, t, x0, x1, z0, z1, H, N, S, HS, sea, maxY, play, char, ctx, say);
     // alpine treeline on massif maps: forest holds the foothills, rock and
     // snow own the cone (flat maps keep every tree — line is +Infinity)
     this._treeLine = (t.terrain === "mountains") ? sea * HS + (maxY - sea * HS) * TREELINE_FRAC : Infinity;
@@ -3891,15 +4329,16 @@ class BattleMap {
     // Big field, thinned groves: trees cluster in stands with open meadows
     // between (armies need maneuver room), at ~1/3 the old per-area density.
     // Prop counts hold constant per-area density: they scale with the actual
-    // playable square (playF^2), not with the province's absolute area.
-    const areaF = playF * playF;
+    // playable square (playF^2), not with the province's absolute area —
+    // then this map's own character roll thins or thickens the cover.
+    const areaF = playF * playF * char.denseF;
     const moistF = 0.7 + Math.max(0, Math.min(1, (t.moist ?? 0) + 0.4));
     let treeN = Math.round((TREE_BASE[t.terrain] ?? 40) * areaF * moistF * 24);
     if (mistMax > 0.3) treeN = Math.round(treeN * 0.3); // drowned marsh: stragglers
     const rockN = Math.round((ROCK_BASE[t.terrain] ?? 4) * areaF * 32);
     const grove = makeFbm((ctx.seed ^ 0x9711) >>> 0, 2); // grove/clearing mask
     const groveKeep = (wx, wz) => {
-      const g = grove(wx * 0.008, wz * 0.008); // broad stands + open meadows
+      const g = grove(wx * 0.008 * char.groveScale, wz * 0.008 * char.groveScale); // stands sized by this map's character
       const p = 0.22 + 0.78 * Math.max(0, Math.min(1, (g + 0.35) / 0.8));
       return fr() < p;
     };
@@ -3920,6 +4359,17 @@ class BattleMap {
       const [bx, bz] = toBattle(wx, wz);
       const gy = this.heightAt(bx, bz) * HS - 1;
       if (gy > (this._treeLine ?? Infinity)) continue; // above the treeline: bare rock + snow
+      if (gy < sea * HS + 8) continue; // not in or at the waterline: open banks show the water
+      if (char.stream) { // brooks run through open banks, not through trunks
+        const st = char.stream;
+        const su = st.alongX ? bx : bz, sc = st.alongX ? bz : bx;
+        if (Math.abs(sc - st.amp * Math.sin(st.k * su + st.ph)) < st.w * 0.9) continue;
+      }
+      if (char.clearing) { // meadow clearing: trees thin out toward its heart
+        const cdx = (bx - char.clearing.x) / char.clearing.r, cdz = (bz - char.clearing.z) / char.clearing.r;
+        const cdd = cdx * cdx + cdz * cdz;
+        if (cdd < 1 && fr() > cdd) continue;
+      }
       trees.push([bx, bz, 0.9 + fr() * 1.3, gy]);
     }
     if (trees.length) {
@@ -3927,7 +4377,7 @@ class BattleMap {
       // lowlands — two LOD shapes so forests read as forests up close
       const pines = [], broads = [];
       for (const tr of trees) {
-        const broadOk = th.id === "imperium" && fr() < (t.terrain === "forest" ? 0.55 : 0.25);
+        const broadOk = th.id === "imperium" && fr() < Math.max(0.05, Math.min(0.9, (t.terrain === "forest" ? 0.55 : 0.25) + char.broadShift));
         (broadOk ? broads : pines).push(tr);
       }
       const cLeaf = new THREE.Color();
@@ -4010,6 +4460,38 @@ class BattleMap {
       if (W.heightAt(wx, wz) < sea + 0.004) continue;
       const [bx, bz] = toBattle(wx, wz);
       rocks.push([bx, bz, 0.8 + fr() * 1.6, this.heightAt(bx, bz) * HS + 1]);
+    }
+    if (char.ring) { // standing-stone circle in the clearing: tall grey
+      // pillars in plain sight, built as their own instanced mesh so they
+      // read as landmarks instead of scattered boulders
+      const rg = char.ring;
+      const spots = [];
+      for (let k = 0; k < rg.n; k++) {
+        const a = rg.rot + (k / rg.n) * Math.PI * 2;
+        const bx = rg.x + Math.cos(a) * rg.r, bz = rg.z + Math.sin(a) * rg.r;
+        const gy = this.heightAt(bx, bz) * HS + 1;
+        if (gy < sea * HS + 2) continue; // drowned stones stay drowned (skipped)
+        spots.push([bx, gy, bz]);
+      }
+      if (spots.length) {
+        const inst = new THREE.InstancedMesh(this._rockGeo(1),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0, vertexColors: true, flatShading: true }),
+          spots.length);
+        const rc = new THREE.Color();
+        spots.forEach(([bx, gy, bz], i) => {
+          dummy.position.set(bx, gy - 6, bz);
+          dummy.rotation.set(0, (rg.rot + i * 2.39) % (Math.PI * 2), 0);
+          const s = 1.6 + ((i * 37) % 10) / 12;
+          dummy.scale.set(s * 1.1, s * 5.2, s * 1.1); // tall monoliths, not boulders
+          dummy.updateMatrix();
+          inst.setMatrixAt(i, dummy.matrix);
+          rc.setHex(0x9aa0b4).multiplyScalar(0.85 + ((i * 53) % 10) / 22);
+          inst.setColorAt(i, rc);
+        });
+        if (inst.instanceColor) inst.instanceColor.needsUpdate = true;
+        inst.castShadow = true;
+        this.scene.add(inst);
+      }
     }
     if (rocks.length) {
       // three fused-boulder tors with baked moss/crevice colors; the
@@ -4114,6 +4596,7 @@ class BattleMap {
             const cxp = sx * 450 * playF + dx, czp = dz;
             if (Math.abs(cxp) > P2 - 200 || Math.abs(czp) > P2 - 200) continue;
             const y = this.heightAt(cxp, czp) * HS;
+            if (y < sea * HS + 10) continue; // not in the drink (ponds, brooks)
             if (y < bestY) { bestY = y; best = [cxp, czp]; }
             if (y < snowY - 150) return [cxp, czp];
           }
@@ -4252,7 +4735,7 @@ class BattleMap {
   // fields are precomputed once on a coarse grid and bilinear-sampled per
   // texel, so the full-res pass stays cheap. Past the border every field is
   // frozen at its edge value, so the surround matches the rim seamlessly.
-  async _paintBattleGround(W, t, x0, x1, z0, z1, H, N, S, HS, sea, maxY, play, ctx, say) {
+  async _paintBattleGround(W, t, x0, x1, z0, z1, H, N, S, HS, sea, maxY, play, char, ctx, say) {
     const themeId = getTheme(ctx.theme).id;
     // snow on the upper slopes of THIS map's own relief (fraction of span),
     // so exaggerated mountains stay snowy-capped instead of snow-drowned
@@ -4324,13 +4807,20 @@ class BattleMap {
         const sx = (HG[ip] - HG[im]) / ((ip - im) * tex) * HS;
         const sz = (HG[jp + i] - HG[jm + i]) / ((jp - jm) / R * tex) * HS;
         const steep = Math.sqrt(sx * sx + sz * sz);
-        const mst = gridAt(moistG, bx, bz);
-        const blot = gridAt(blotG, bx, bz);
+        const mst0 = gridAt(moistG, bx, bz);
+        const blot0 = gridAt(blotG, bx, bz);
+        // meadow clearing: lusher, cleaner ground inside the disc
+        let mst = mst0, blot = blot0;
+        if (char.clearing) {
+          const cdx = (bx - char.clearing.x) / char.clearing.r, cdz = (bz - char.clearing.z) / char.clearing.r;
+          const cdd = cdx * cdx + cdz * cdz;
+          if (cdd < 1) { const cf = 1 - cdd; mst += cf * 0.55; blot *= (1 - cf * 0.6); }
+        }
         const lava = gridAt(lavaG, bx, bz);
         const barren = gridAt(barrenG, bx, bz);
         const crystal = gridAt(crysG, bx, bz);
         const marsh = gridAt(marshG, bx, bz);
-        const [r, g, b] = this._battlePixel(themeId, y, mst, blot, steep, lava, barren, crystal, marsh, seaY, snowY, ctx.seed, i, j);
+        const [r, g, b] = this._battlePixel(themeId, y, mst, blot, steep, lava, barren, crystal, marsh, seaY, snowY, ctx.seed, i, j, char.tint);
         const q = o * 4;
         dd[q] = r; dd[q + 1] = g; dd[q + 2] = b; dd[q + 3] = 255;
       }
@@ -4340,7 +4830,7 @@ class BattleMap {
     return cv;
   }
 
-  _battlePixel(themeId, y, mst, blot, steep, lava, barren, crystal, marsh, seaY, snowY, seed, i, j) {
+  _battlePixel(themeId, y, mst, blot, steep, lava, barren, crystal, marsh, seaY, snowY, seed, i, j, tj) {
     const cl = (v) => v < 0 ? 0 : v > 255 ? 255 : v;
     const lp = (a, b, t) => a + (b - a) * t;
     const ss = (a, b, v) => { const t = Math.max(0, Math.min(1, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -4420,15 +4910,18 @@ class BattleMap {
       snow *= 1 - ss(0.9, 1.6, steep) * 0.8;
       r = lp(r, 226, snow); g = lp(g, 231, snow); b = lp(b, 238, snow);
     }
-    // underwater bed: dark weed + mud
+    // underwater bed: dark weed + mud (fades over ~80u so deep basin
+    // centres read darker than the shallows)
     if (y < seaY + 1) {
-      const depth = Math.min(1, (seaY + 1 - y) / 40);
+      const depth = Math.min(1, (seaY + 1 - y) / 80);
       if (themeId === "xenon") { r = lp(r, 30, 0.6 + depth * 0.3); g = lp(g, 120, 0.6 + depth * 0.3); b = lp(b, 110, 0.6 + depth * 0.3); }
       else { r = lp(r, 52, 0.6 + depth * 0.3); g = lp(g, 78, 0.6 + depth * 0.3); b = lp(b, 62, 0.6 + depth * 0.3); }
     }
     // shoreline foam ring
     const foam = 1 - ss(1.5, 5, Math.abs(y - seaY));
     r = lp(r, 235, foam * 0.35); g = lp(g, 242, foam * 0.35); b = lp(b, 240, foam * 0.35);
+    // per-map tint jitter: same palette, never quite the same map
+    r = cl(r + tj * 7); g = cl(g + tj * 5); b = cl(b + tj * 4);
     // close-up grain
     const gr = 0.92 + n1 * 0.16;
     return [cl(r * gr), cl(g * gr), cl(b * gr)];
@@ -4686,6 +5179,89 @@ class BattleMap {
 // HUD wiring: top bar stats, territory panel, legend, toasts, toggles, seed tools.
 // Pure DOM — no canvas code here. Listens to game events via game.on(...).
 
+// ---- field-intel derivations (bottom-left territory readout) ----
+// Pure functions of (territory, seed, day) — no game mutations, so the
+// battle-map generator and movement-cost rules can reuse them later.
+// (Kept in ui.js rather than a new module: the unsaved preview's file
+// service can't serve newly-added src/ files, so a new module 404s here.)
+
+// Climate from moisture + elevation + terrain class. Short labels on purpose:
+// the panel gets one row, not an essay.
+function climateLabel(t) {
+  if (t.isWater) return t.terrain === "deepWater" ? "Deep oceanic" : "Oceanic";
+  const moist = t.moist ?? 0, elev = t.elev ?? 0;
+  if (t.terrain === "mountains") return elev > 0.5 ? "Alpine" : "Highland";
+  if (t.terrain === "coast") {
+    if (moist > 0.05) return "Humid shore";
+    if (moist < -0.15) return "Arid shore";
+    return "Mild shore";
+  }
+  const pre = moist < -0.25 ? "Arid" : moist < 0.05 ? "Dry" : moist < 0.22 ? "Temperate" : "Humid";
+  const suf = t.terrain === "forest" ? "woodland" : t.terrain === "hills" ? "highlands" : "plains";
+  return `${pre} ${suf}`;
+}
+
+// Scouts' weather: deterministic per territory per turn (seed ^ id ^ turn),
+// so every visitor sees the same sky and each End Turn brings new conditions.
+// Wetter ground (high moist) rains more; high ground snows instead.
+function weatherFor(t, seed, turn) {
+  const h = ((seed >>> 0) ^ Math.imul((t.id + 1) >>> 0, 0x9e3779b1) ^ Math.imul(((turn >>> 0) || 1), 0x85ebca6b)) >>> 0;
+  const rand = mulberry32(h);
+  const r = rand(), r2 = rand();
+  const moist = t.moist ?? 0, elev = t.elev ?? 0;
+  if (t.isWater) {
+    if (r < 0.42) return { icon: "☀️", label: "Clear" };
+    if (r < 0.62) return { icon: "⛅", label: "Fair" };
+    if (r < 0.78) return { icon: "☁️", label: "Overcast" };
+    if (r < 0.90) return { icon: "🌧️", label: "Rain" };
+    return { icon: "⛈️", label: "Storm" };
+  }
+  if ((t.terrain === "mountains" || elev > 0.44) && r < 0.30) {
+    return r < 0.12 ? { icon: "❄️", label: "Snow" } : { icon: "🌨️", label: "Light snow" };
+  }
+  if (elev < 0.08 && moist > 0.12 && r2 < 0.14) return { icon: "🌫️", label: "Fog" };
+  const wet = Math.min(0.75, Math.max(0.05, 0.22 + moist * 1.1));
+  const clearU = 0.46 - wet * 0.38;
+  const fairU = clearU + 0.22;
+  const overU = fairU + 0.15;
+  const stormL = 1 - wet * 0.22; // dry lands almost never storm, wet ones do
+  const drizzleU = overU + (stormL - overU) * 0.45;
+  if (r < clearU) return { icon: "☀️", label: "Clear" };
+  if (r < fairU) return { icon: "⛅", label: "Fair" };
+  if (r < overU) return { icon: "☁️", label: "Overcast" };
+  if (r < drizzleU) return { icon: "🌦️", label: "Drizzle" };
+  if (r < stormL) return { icon: "🌧️", label: "Rain" };
+  return { icon: "⛈️", label: "Storm" };
+}
+
+// Rough size from the mapped polygon area. 1 world unit ≈ 0.25 km (the
+// 4800-unit world reads as ~1200 km across), so an average province
+// (~72k sq. units) lands around 4,500 km² — a respectable county.
+function sizeLabel(t) {
+  if (!t.area) return "Uncharted";
+  const km2 = t.area * 0.0625;
+  const pretty = km2 >= 10000 ? Math.round(km2 / 100) * 100
+    : km2 >= 1000 ? Math.round(km2 / 50) * 50
+    : Math.round(km2 / 10) * 10;
+  const word = t.area < 45000 ? "Small" : t.area < 80000 ? "Medium" : t.area < 125000 ? "Large" : "Vast";
+  return `≈ ${pretty.toLocaleString("en-US")} km² · ${word}`;
+}
+
+// Landlocked vs touching ocean, from the neighbour mask — plus how many
+// land borders (i.e. invasion routes) and shores the province has.
+function accessLabel(t, neighbors = []) {
+  if (t.isWater) {
+    const land = neighbors.filter((n) => !n.isWater).length;
+    if (!neighbors.length || land === 0) return "Open sea";
+    return `Strait · ${land} shore${land === 1 ? "" : "s"}`;
+  }
+  const water = neighbors.filter((n) => n.isWater).length;
+  const land = neighbors.length - water;
+  if (neighbors.length && water === 0) return `Landlocked · ${land} borders`;
+  if (land === 0 && water > 0) return "Island";
+  return `Coastal · ${water} shore${water === 1 ? "" : "s"} · ${land} land`;
+}
+
 function initUI(game, renderer, minimap, actions) {
   const $ = (id) => document.getElementById(id);
   const els = {
@@ -4696,7 +5272,9 @@ function initUI(game, renderer, minimap, actions) {
     endTurnBtn: $("endTurnBtn"), newMapBtn: $("newMapBtn"),
     loadMapBtn: $("loadMapBtn"),
     seedLabel: $("seedLabel"), log: $("logList"),
-    toasts: $("toasts"),
+    intel: $("intelPanel"), intelSub: $("intelSub"), intelClimate: $("intelClimate"),
+    intelWeather: $("intelWeather"), intelSize: $("intelSize"), intelAccess: $("intelAccess"),
+    intelClose: $("intelClose"), toasts: $("toasts"),
   };
 
   function toast(msg, kind = "info") {
@@ -4711,9 +5289,9 @@ function initUI(game, renderer, minimap, actions) {
   function refreshTop() {
     els.turn.textContent = "Turn " + game.state.turn;
     refreshClock();
-    els.treasury.textContent = game.state.treasury + "g";
-    els.income.textContent = "+" + game.playerIncome() + "g/turn";
-    els.prov.textContent = game.playerTerritoryCount() + " provinces";
+    els.treasury.textContent = game.state.treasury + " cr";
+    els.income.textContent = "+" + game.playerIncome() + " cr/turn";
+    els.prov.textContent = game.playerTerritoryCount() + " sectors";
     els.seedLabel.textContent = "Seed " + game.state.seed;
     const tc = $("themeClassicBtn"), tx = $("themeXenonBtn");
     if (tc) tc.classList.toggle("active", game.state.themeId !== "xenon");
@@ -4739,15 +5317,16 @@ function initUI(game, renderer, minimap, actions) {
     }
     if (!t) {
       els.panel.classList.add("empty");
-      els.pname.textContent = "No province selected";
+      els.pname.textContent = "No sector selected";
       els.psub.textContent = "Click any territory on the map.";
       els.pneigh.innerHTML = "";
+      if (els.intel) els.intel.hidden = true;
       return;
     }
     els.panel.classList.remove("empty");
     const f = game.factionOf(t);
     els.pname.textContent = (t.isCapital ? "★ " : "") + t.name;
-    els.psub.textContent = t.isCapital ? "Provincial Capital" : t.isWater ? "Open Waters" : "Province";
+    els.psub.textContent = t.isCapital ? "Prime Sector" : t.isWater ? "Open Water" : "Sector";
     els.pterrain.textContent = terrainLabel(t.terrain);
     els.powner.innerHTML = "";
     if (f) {
@@ -4756,8 +5335,8 @@ function initUI(game, renderer, minimap, actions) {
       els.powner.append(dot, document.createTextNode(f.name + (game.isPlayerTerritory(t) ? " (you)" : "")));
     } else els.powner.textContent = "—";
     els.income && 0;
-    els.pincome.textContent = t.isWater ? "—" : `+${t.income}g / turn`;
-    els.pgarr.textContent = t.isWater ? "—" : `${t.garrison} warbands`;
+    els.pincome.textContent = t.isWater ? "—" : `+${t.income} cr / turn`;
+    els.pgarr.textContent = t.isWater ? "—" : `${t.garrison} squads`;
     // neighbors
     els.pneigh.innerHTML = "";
     const nbs = game.neighborsOf(t.id).slice(0, 12);
@@ -4772,7 +5351,19 @@ function initUI(game, renderer, minimap, actions) {
     }
     const chk = game.canRecruit(t);
     els.recruitBtn.disabled = !chk.ok || game.state.treasury < 60;
-    els.recruitBtn.title = chk.ok ? "Raise a warband (60g)" : chk.reason;
+    els.recruitBtn.title = chk.ok ? "Raise a squad (60 cr)" : chk.reason;
+    // bottom-left field intel: physical readout, kept to four rows
+    if (els.intel) {
+      els.intel.hidden = false;
+      els.intelSub.textContent = `Scout report · Turn ${game.state.turn}`;
+      els.intelClimate.textContent = climateLabel(t);
+      const w = weatherFor(t, game.state.seed, game.state.turn);
+      els.intelWeather.textContent = `${w.icon} ${w.label}`;
+      els.intelWeather.title = `Scouts' report for turn ${game.state.turn} — a new report each turn`;
+      els.intelSize.textContent = sizeLabel(t);
+      els.intelSize.title = `Measured from the province's mapped area (${Math.round(t.area ?? 0).toLocaleString("en-US")} sq. units)`;
+      els.intelAccess.textContent = accessLabel(t, game.neighborsOf(t.id));
+    }
   }
 
   function refreshLog() {
@@ -4792,9 +5383,10 @@ function initUI(game, renderer, minimap, actions) {
   game.on("toast", ({ msg, kind }) => toast(msg, kind));
 
   els.recruitBtn.onclick = () => game.recruit();
+  if (els.intelClose) els.intelClose.onclick = () => game.select(-1);
   els.centerBtn.onclick = () => { if (game.state.selectedId >= 0) renderer.focusOn(game.state.selectedId, Math.max(renderer.cam.zoom, 0.6)); };
   if (els.loadMapBtn) els.loadMapBtn.onclick = () => { if (game.state.selectedId >= 0 && actions.enterBattle) actions.enterBattle(game.state.selectedId); };
-  els.endTurnBtn.onclick = () => { game.endTurn(); toast(`Turn ${game.state.turn} — taxes +${game.playerIncome()}g`, "good"); };
+  els.endTurnBtn.onclick = () => { game.endTurn(); toast(`Turn ${game.state.turn} — revenue +${game.playerIncome()} cr`, "good"); };
   els.newMapBtn.onclick = () => actions.newMap();
   const tc = $("themeClassicBtn"), tx = $("themeXenonBtn");
   if (tc) tc.onclick = () => actions.setTheme("imperium");
@@ -4850,6 +5442,7 @@ function escapeHtml(s) {
 // persists options. Boots visible; hidden once a world starts.
 
 const OPT_KEY = "imperium-opts-v1";
+const GEN_KEY = "starfall-gen-v1";
 
 const DEFAULT_OPTS = {
   shadows: true,
@@ -4857,7 +5450,6 @@ const DEFAULT_OPTS = {
   borders: true,
   terrain: true,
   motion: true,
-  size: 320, // territory count for the next generated world
 };
 
 function loadOpts() {
@@ -4874,6 +5466,22 @@ function saveOpts(o) {
   try { localStorage.setItem(OPT_KEY, JSON.stringify(o)); } catch {}
 }
 
+// World-forge params for the next campaign (persisted across sessions;
+// "count" is fixed at DEFAULT_GEN.count — links still reproduce exactly).
+function loadGen() {
+  try {
+    const raw = localStorage.getItem(GEN_KEY);
+    if (!raw) return { ...DEFAULT_GEN };
+    return normalizeGen({ ...DEFAULT_GEN, ...JSON.parse(raw) });
+  } catch {
+    return { ...DEFAULT_GEN };
+  }
+}
+
+function saveGen(g) {
+  try { localStorage.setItem(GEN_KEY, JSON.stringify(normalizeGen(g))); } catch {}
+}
+
 function randomSeed() {
   return (Math.random() * 0xffffffff) >>> 0;
 }
@@ -4885,7 +5493,8 @@ function initMenu(cb) {
   const note = $("menuNote");
   const cardClassic = $("cardClassic"), cardXenon = $("cardXenon");
   const seedInput = $("campaignSeed");
-  let theme = "imperium";
+  let theme = "xenon";
+  let gen = loadGen();
 
   function say(msg, kind = "") {
     note.textContent = msg;
@@ -4897,6 +5506,7 @@ function initMenu(cb) {
     campaign.hidden = which !== "campaign";
     options.hidden = which !== "options";
     if (which === "main") say("");
+    if (which === "campaign") syncGenUI();
   }
 
   function show() {
@@ -4915,9 +5525,100 @@ function initMenu(cb) {
     theme = which;
     cardClassic.classList.toggle("sel", which === "imperium");
     cardXenon.classList.toggle("sel", which === "xenon");
+    syncXenonRows();
   }
   cardClassic.onclick = () => pickCard("imperium");
   cardXenon.onclick = () => pickCard("xenon");
+
+  // ---- world-forge controls ----
+  const fmtMult = (v) => (Number.isInteger(v) ? v + "×" : v + "×");
+  function varietyWord(v) {
+    if (v <= 0) return "uniform";
+    if (v < 1) return "even";
+    if (v === 1) return "balanced";
+    if (v < 2) return "varied";
+    return "wild";
+  }
+  const SLIDERS = [
+    ["genVariety", "genVarietyVal", "variety", varietyWord],
+    ["genVolcanoes", "genVolcanoesVal", "volcanoes", (v) => String(v)],
+    ["genCrystals", "genCrystalsVal", "crystals", (v) => String(v)],
+    ["genToxic", "genToxicVal", "toxic", (v) => String(v)],
+    ["genPeaks", "genPeaksVal", "peaks", fmtMult],
+    ["genLakes", "genLakesVal", "lakes", (v) => String(v)],
+    ["genRivers", "genRiversVal", "rivers", (v) => String(v)],
+  ];
+  function segSet(segId, val) {
+    const seg = $(segId);
+    if (!seg) return;
+    for (const b of seg.querySelectorAll("button")) {
+      b.classList.toggle("on", Number(b.dataset.v) === val);
+    }
+  }
+  function syncXenonRows() {
+    const xenon = theme === "xenon";
+    for (const row of document.querySelectorAll('#campaignPanel [data-xenon]')) {
+      row.classList.toggle("disabled", !xenon);
+      const input = row.querySelector("input");
+      if (input) input.disabled = !xenon;
+      row.title = xenon ? "" : "Xenon world only — pick Xenon above to use this.";
+    }
+  }
+  function updateEstimate() {
+    const el = $("genEstimate");
+    if (!el) return;
+    // the sector budget is fixed (Options → world size was removed); only
+    // share links carry a different count, and they bypass this panel
+    const n = genSectorCount({ ...gen, count: DEFAULT_GEN.count });
+    el.innerHTML = `≈ <b>${n}</b> sectors · world <b>${fmtMult(gen.world)}</b> · avg sector <b>${fmtMult(gen.sector)}</b>`;
+  }
+  function syncGenUI() {
+    gen = normalizeGen(loadGen());
+    segSet("genWorldSeg", gen.world);
+    segSet("genSectorSeg", gen.sector);
+    for (const [inputId, valId, key, fmt] of SLIDERS) {
+      const input = $(inputId), val = $(valId);
+      if (input) input.value = String(gen[key]);
+      if (val) val.textContent = fmt(gen[key]);
+    }
+    syncXenonRows();
+    updateEstimate();
+  }
+  function wireSeg(segId, key) {
+    const seg = $(segId);
+    if (!seg) return;
+    seg.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      gen[key] = Number(b.dataset.v);
+      gen = normalizeGen(gen);
+      saveGen(gen);
+      segSet(segId, gen[key]);
+      updateEstimate();
+    });
+  }
+  wireSeg("genWorldSeg", "world");
+  wireSeg("genSectorSeg", "sector");
+  for (const [inputId, valId, key, fmt] of SLIDERS) {
+    const input = $(inputId);
+    if (!input) continue;
+    input.addEventListener("input", () => {
+      gen[key] = Number(input.value);
+      gen = normalizeGen(gen);
+      saveGen(gen);
+      const val = $(valId);
+      if (val) val.textContent = fmt(gen[key]);
+      updateEstimate();
+    });
+  }
+  const genReset = $("genReset");
+  if (genReset) genReset.onclick = () => {
+    const keepCount = gen.count;
+    gen = normalizeGen({ ...DEFAULT_GEN, count: keepCount });
+    saveGen(gen);
+    syncGenUI();
+    say("World options reset to defaults.", "good");
+  };
 
   // default seed hint (e.g. from ?seed=): prefill so Test/Campaign agree
   try {
@@ -4938,7 +5639,10 @@ function initMenu(cb) {
     else if (/^\d{1,10}$/.test(raw)) seed = parseInt(raw, 10) >>> 0;
     else { say("Seed must be digits only (or blank for random).", "warn"); return; }
     say("");
-    cb.onCampaign(theme, seed);
+    // sector budget is fixed now that Options → world size is gone
+    const finalGen = normalizeGen({ ...gen, count: DEFAULT_GEN.count });
+    saveGen(finalGen);
+    cb.onCampaign(theme, seed, finalGen);
   };
 
   // ---- options panel ----
@@ -4949,20 +5653,11 @@ function initMenu(cb) {
   function syncOptions() {
     const o = loadOpts();
     for (const [id, key] of optIds) { const el = $(id); if (el) el.checked = !!o[key]; }
-    const size = $("optSize");
-    if (size) size.value = String(o.size);
   }
   for (const [id, key] of optIds) {
     const el = $(id);
     if (el) el.onchange = () => { const o = loadOpts(); o[key] = el.checked; saveOpts(o); cb.onOptions(o); };
   }
-  const sizeEl = $("optSize");
-  if (sizeEl) sizeEl.onchange = () => {
-    const o = loadOpts();
-    o.size = parseInt(sizeEl.value, 10) || DEFAULT_OPTS.size;
-    saveOpts(o);
-    say("World size applies to the next new world.", "good");
-  };
   const wipe = $("wipeSavesBtn");
   if (wipe) wipe.onclick = () => {
     let n = 0;
@@ -4970,7 +5665,7 @@ function initMenu(cb) {
       const gone = [];
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (k && k.startsWith("imperium-save-v1:")) gone.push(k);
+        if (k && k.startsWith("starfall-save-v1:")) gone.push(k);
       }
       gone.forEach((k) => localStorage.removeItem(k));
       n = gone.length;
@@ -4994,6 +5689,25 @@ function initMenu(cb) {
     } finally {
       offBtn.innerHTML = orig;
       offBtn.disabled = false;
+    }
+  };
+
+  // ---- download map code pack (readable source, template for reuse) ----
+  const codeBtn = $("mapCodeBtn");
+  if (codeBtn) codeBtn.onclick = async () => {
+    const orig = codeBtn.innerHTML;
+    codeBtn.disabled = true;
+    try {
+      await cb.onDownloadMapCode((p) => {
+        codeBtn.innerHTML = `Download Map Code<small>${p}</small>`;
+      });
+      say("Map code pack downloaded — one readable HTML file with the whole pipeline.", "good");
+    } catch (e) {
+      console.error(e);
+      say("Export failed: " + (e && e.message ? e.message : e), "warn");
+    } finally {
+      codeBtn.innerHTML = orig;
+      codeBtn.disabled = false;
     }
   };
 
@@ -5113,7 +5827,7 @@ async function downloadOfflineGame(progress, opts = {}) {
 
   const html = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n" +
     "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n" +
-    "<title>Imperium \u2014 Grand Conquest (offline)</title>\n<style>" +
+    "<title>Starfall \u2014 Alien Conquest (offline)</title>\n<style>" +
     css.replace(/<\/style/gi, "<\\/style") + "</style>\n</head>\n<body>\n" +
     app + "\n<script>" + escScript(three) + "<\/script>\n<script>" + escScript(d3) +
     "<\/script>\n<script type=\"module\">\n" + escScript(bundle) + "\n<\/script>\n</body>\n</html>\n";
@@ -5143,11 +5857,152 @@ async function downloadOfflineGame(progress, opts = {}) {
   const blob = new Blob([html], { type: "text/html" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "imperium-offline.html";
+  a.download = "starfall-offline.html";
   document.body.appendChild(a);
   a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
   return { bytes: html.length, checks };
+}
+
+// ---- readable map-code pack: the world-map pipeline as one HTML doc ----
+// Same sources the game runs, presented for reading/reuse: a short reuse
+// guide (pipeline, minimal wiring, the game interface render/minimap read,
+// retuning pointers) + every map file verbatim in dependency order. Built
+// for a future AI (or human) to lift the generator + 3D renderer into
+// another game. Lives here (not a new module) because the unsaved preview
+// can't serve newly-added src/ files — see the note in src/ui.js.
+
+const MAP_CODE_FILES = [
+  ["src/rng.js", "Seeded RNG + deterministic value noise + fBm. Every map system builds on this — never Math.random for worldgen."],
+  ["src/config.js", "All tuning in one place: world size, territory count, camera, LOD, relief scale, factions, economy, theme palettes."],
+  ["src/names.js", "Culture-aware province name pools + the seeded generator mapGen uses."],
+  ["src/sky.js", "Shared world clock + dynamic skybox (gradient dome, sun/moon, stars, drifting clouds) that both renderers read every frame."],
+  ["src/themes.js", "Biome definitions (classic + xenon): sky/light keyframes, per-pixel albedo ramps, volcano/crystal/marsh grid features."],
+  ["src/terrain.js", "Elevation/moisture fields shared with mapGen, the shaded-relief bitmap, rivers, and the grid the 3D mesh samples."],
+  ["src/mapGen.js", "The generator: jittered sites -> Voronoi (d3-delaunay) -> organic edges -> terrain classify -> contiguous faction blocks -> names/income/neighbors."],
+  ["src/gameState.js", "Single source of truth the visuals read: territory records, selection, turn/revenue economy, save/load, change events."],
+  ["src/render.js", "Miniature-world 3D renderer (three.js): heightfield mesh, water, instanced flora/settlements, faction ribbons, labels — plus heightfield-accurate screenToWorld/pick."],
+  ["src/minimap.js", "Top-down minimap from the same bitmap + true-polygon faction wash, viewport box, click-to-jump."],
+];
+
+const MAP_CODE_GUIDE = `
+<h2>Reusing this as a template</h2>
+<p>Copy the ten files below into a project (paths don't matter as long as the
+relative imports still resolve), add three.js and d3-delaunay, provide a small
+boot module, and you have the whole pipeline: seeded worldgen, themed relief
+bitmap, day/night 3D map, minimap, selection + turn state.</p>
+<h3>1. Pipeline</h3>
+<pre>seed
+ -&gt; mapGen.generateMap: jittered sites -&gt; Voronoi -&gt; organic edges
+ -&gt; terrain class per cell (elevation/moisture fields from terrain.js)
+ -&gt; contiguous faction blocks (multi-source Dijkstra on the land graph)
+ -&gt; names, income, neighbors  =&gt;  map { territories[], factions[] }
+ -&gt; terrain.buildTerrainBitmap: decorated elevation grid -&gt; themed albedo
+     + rivers  =&gt;  bitmap the 3D mesh AND the minimap both sample
+ -&gt; gameState.createGame(map): selection, turns, revenue, saves, events
+ -&gt; render.MapRenderer: heightfield mesh + water + instanced
+     flora/settlements + faction ribbons + labels (reads game)
+ -&gt; minimap.Minimap: same bitmap + polygon faction wash (reads game)</pre>
+<h3>2. Minimal boot (real API names)</h3>
+<pre>&lt;canvas id="mapCanvas"&gt;&lt;/canvas&gt;
+&lt;canvas id="minimapCanvas"&gt;&lt;/canvas&gt;
+
+const seed = (Math.random() * 4294967295) &gt;&gt;&gt; 0;
+const map = generateMap(seed, { W: 4800, H: 4800 });
+const game = createGame(map, { themeId: "xenon" });
+const built = await buildTerrainBitmap(map, seed, getTheme("xenon"));
+const meshRes = 385; // desktop segments + 1 (257 on coarse pointers)
+const heights = downsampleGrid(built.elev, built.res, meshRes);
+setFactionBorders(map);
+const renderer = new MapRenderer(mapCanvas, game);
+renderer.setHeightfield(heights, meshRes, built.extras);
+renderer.setTerrainBitmap(built.bmp);
+const minimap = new Minimap(minimapCanvas, game, renderer);
+minimap.setWorld(map, built.bmp);
+game.select(map.territories.find(t =&gt; t.isCapital).id);
+
+// per frame: renderer.frame(dt); minimap.render();
+// input: renderer.pick(x, y) -&gt; id -&gt; game.select(id)
+//        renderer.panBy(dxPx, dyPx), renderer.zoomBy(f), renderer.focusOn(id)</pre>
+<h3>3. What render/minimap expect from game</h3>
+<pre>game.state.map           territories[], worldW/H, factions[], playerFaction
+game.state.selectedId    -1 or a territory id
+game.getTerritory(id)    game.neighborsOf(id)   game.factionOf(t)
+game.isPlayerTerritory(t)   game.select(id)   game.on("select"|"change", fn)</pre>
+<p>Territory record: id, poly [[x,y]...], cx, cy, bbox, area, terrain
+(plains|forest|hills|mountains|coast|water|deepWater), elev, moist, isWater,
+neighbors [ids], owner (faction index, -1 = unowned water), name, income,
+isCapital, garrison.</p>
+<h3>4. Retuning for another game</h3>
+<ul>
+<li>Map feel: CONFIG.map (territoryCount, worldBase, seaLevel, organicJitter),
+classifyTerrain thresholds in mapGen.js, CONFIG.webgl.heightScale relief.
+World-forge knobs (DEFAULT_GEN in config.js → generateMap / buildTerrainBitmap
+/ decorateThemeFeatures) scale world size, sector size + variety, and POI
+density (volcanoes, crystals, toxic basins, peaks, lakes, rivers) — same seed
++ same gen always reproduces.</li>
+<li>Look: themes.js pixel ramp per biome; sky.js SKY_PALS keyframes per theme.</li>
+<li>Runtime deps: three@0.160 (render/sky), d3-delaunay@6 (mapGen, ESM CDN with
+a window.d3 UMD fallback already built in).</li>
+</ul>`;
+
+function escPackHtml(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+async function buildMapCodePack() {
+  const files = [];
+  for (const [p, desc] of MAP_CODE_FILES) {
+    const text = await fetchText(p);
+    files.push({ path: p, desc, text, lines: text.split("\n").length, bytes: text.length });
+  }
+  const totalKb = (files.reduce((s, f) => s + f.bytes, 0) / 1024).toFixed(0);
+  const toc = files.map((f, i) =>
+    `<li><a href="#file-${i}">${f.path}</a> — ${escPackHtml(f.desc)} <span class="meta">${f.lines} lines · ${(f.bytes / 1024).toFixed(1)} KiB</span></li>`
+  ).join("\n");
+  const sections = files.map((f, i) =>
+    `<section id="file-${i}"><h2>${i + 1}. ${f.path} <span class="meta">${f.lines} lines</span></h2><p>${escPackHtml(f.desc)}</p><pre>${escPackHtml(f.text)}</pre></section>`
+  ).join("\n");
+  const gen = (typeof window !== "undefined" && window.generatorName) || "imperium";
+  const date = new Date().toISOString().slice(0, 10);
+  const html =
+    "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n" +
+    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n" +
+    `<title>${gen} — world-map code pack</title>\n<style>` +
+    "body{font-family:Georgia,serif;background:#0d1117;color:#e6e1d3;max-width:1000px;margin:0 auto;padding:28px 22px;line-height:1.55}" +
+    "h1{color:#ffd782;font-variant:small-caps;letter-spacing:2px;margin-bottom:0}" +
+    ".sub{color:#8b93a1;margin:4px 0 18px}" +
+    "h2{color:#ffd782;font-variant:small-caps;letter-spacing:1px;border-top:1px solid #c9a22755;padding-top:18px}" +
+    "h3{color:#e8e4d6}" +
+    "a{color:#7cc4ff}" +
+    ".meta{color:#8b93a1;font-size:12px;font-weight:normal}" +
+    "ol.toc li{margin:5px 0}" +
+    "pre{background:#161d27;border:1px solid #ffffff22;border-radius:8px;padding:14px;overflow:auto;font-size:12.5px;line-height:1.5}" +
+    "code{font-family:ui-monospace,Menlo,Consolas,monospace}" +
+    "ul{padding-left:22px}" +
+    "</style>\n</head>\n<body>\n" +
+    `<h1>${gen} — world-map code pack</h1>\n` +
+    `<p class="sub">Readable source for the realtime world-map pipeline · ${date} · ${files.length} files · ~${totalKb} KiB of code</p>\n` +
+    MAP_CODE_GUIDE +
+    "\n<h2>Files (dependency order)</h2>\n<ol class=\"toc\">\n" + toc + "\n</ol>\n" + sections +
+    "\n</body>\n</html>\n";
+  return { html, files: files.map((f) => ({ path: f.path, lines: f.lines, bytes: f.bytes })), bytes: html.length };
+}
+
+async function downloadMapCode(progress) {
+  const say = (p) => { try { progress && progress(p); } catch {} };
+  say("Reading map code…");
+  const pack = await buildMapCodePack();
+  say("Saving…");
+  const gen = (typeof window !== "undefined" && window.generatorName) || "imperium";
+  const blob = new Blob([pack.html], { type: "text/html" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = gen + "-worldmap-code.html";
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  return { bytes: pack.bytes, files: pack.files.length };
 }
 
 
@@ -5187,13 +6042,13 @@ function shapeFromURL() {
   return null;
 }
 
-function canvasDims() {
+function canvasDims(worldScale = 1) {
   // World takes the camera's ground-footprint aspect ratio: the tilted
   // camera foreshortens the vertical axis (×1/sin(elevation)), so the
   // footprint — what min-zoom must frame — is wider per screen pixel
   // horizontally than vertically. Matching the footprint (not the raw screen
   // ratio) makes minimum zoom show the ENTIRE map edge-to-edge: no void,
-  // no cropping. Area stays worldBase^2 so territory size is constant.
+  // no cropping. Area stays (worldBase*scale)^2 so territory size is constant.
   let aspect = 16 / 9;
   try {
     const r = $("mapCanvas").getBoundingClientRect();
@@ -5203,13 +6058,25 @@ function canvasDims() {
   const fw = base * aspect + 120, fh = base / Math.sin(el) + 120; // +60 pad/side
   let a = Math.round((fw / fh) * 100) / 100;
   a = Math.min(CONFIG.map.aspectMax, Math.max(CONFIG.map.aspectMin, a));
-  const B = CONFIG.map.worldBase;
+  const B = CONFIG.map.worldBase * worldScale;
   return { W: Math.round(B * Math.sqrt(a)), H: Math.round(B / Math.sqrt(a)), aspect: a };
+}
+
+// Worldgen params from the share link (?gen=...). Missing or garbage falls
+// back to defaults (old links carry no gen at all — they were all defaults).
+function genFromURL() {
+  try {
+    const u = new URL(location.href);
+    const s = u.searchParams.get("gen");
+    if (s) return decodeGen(s);
+  } catch {}
+  return null;
 }
 
 let game, renderer, minimap, ui, menu;
 let needMinimap = true;
 let battle = null, battleActive = false;
+let currentGen = normalizeGen(null); // worldgen params of the live map
 
 function applyOpts() {
   const o = loadOpts();
@@ -5231,7 +6098,7 @@ function applyOpts() {
   }
 }
 
-function buildWorld(seed, themeId) {
+function buildWorld(seed, themeId, genInput, freshDims = false) {
   const veil = $("loadingEl"), msg = $("loadingMsg");
   veil.hidden = false;
   const say = (t) => { if (msg) msg.textContent = t; };
@@ -5241,12 +6108,19 @@ function buildWorld(seed, themeId) {
     try {
       say("RAISING LAND…");
       await new Promise((r) => requestAnimationFrame(r)); // let the veil paint
-      CONFIG.map.territoryCount = loadOpts().size || CONFIG.map.territoryCount;
-      const dims = shapeFromURL() || canvasDims();
-      const map = generateMap(seed, dims);
+      // Worldgen params: explicit choice (campaign) wins, else the share
+      // link, else defaults. The sector budget is fixed (320) unless a
+      // share link carries its own count.
+      const gen = normalizeGen(genInput ?? genFromURL());
+      currentGen = gen;
+      CONFIG.map.territoryCount = genSectorCount(gen);
+      // Explicit new worlds (campaign start, topbar New Map) measure the live
+      // viewport fresh; only a boot-from-link reuses the URL's stale shape.
+      const dims = (!freshDims && shapeFromURL()) || canvasDims(gen.world);
+      const map = generateMap(seed, dims, gen);
       // game first: an explicit theme choice wins, else keep the save's theme
       game = createGame(map, themeId ? { themeId } : {});
-      const saved = tryLoadSaved(seed, map.shapeKey);
+      const saved = tryLoadSaved(seed, map.shapeKey, map.genKey);
       if (saved) game.load(saved);
       if (themeId) game.state.themeId = themeId;
       const theme = getTheme(game.state.themeId);
@@ -5254,7 +6128,7 @@ function buildWorld(seed, themeId) {
       const t0 = performance.now();
       const built = await buildTerrainBitmap(map, seed, theme, (p) => {
         say(`PAINTING TERRAIN — ${theme.label.toUpperCase()}… ${Math.round(p * 100)}%`);
-      });
+      }, gen);
       // one decorated grid serves both albedo and mesh: downsample for heights
       const meshRes = matchMedia("(pointer: coarse)").matches
         ? CONFIG.webgl.segMobile + 1 : CONFIG.webgl.segDesktop + 1;
@@ -5294,6 +6168,7 @@ function buildWorld(seed, themeId) {
         const u = new URL(location.href);
         u.searchParams.set("seed", String(seed));
         u.searchParams.set("shape", map.shapeKey);
+        u.searchParams.set("gen", map.genKey || encodeGen(gen));
         history.replaceState(null, "", u.toString());
       } catch {}
       ui.refreshAll();
@@ -5308,14 +6183,14 @@ function buildWorld(seed, themeId) {
 
 function newMap() {
   const seed = (Math.random() * 0xffffffff) >>> 0;
-  buildWorld(seed);
+  buildWorld(seed, undefined, currentGen, true);
 }
 
 function setTheme(themeId) {
   if (!game || game.state.themeId === themeId) return;
   game.state.themeId = themeId;
   game.save(); // bank progress (with the new theme) before the visual rebuild
-  buildWorld(game.state.seed, themeId);
+  buildWorld(game.state.seed, themeId, currentGen);
 }
 
 function bindInput(canvas) {
@@ -5324,9 +6199,28 @@ function bindInput(canvas) {
   let hoverRaf = 0;
 
   canvas.style.touchAction = "none";
+  // Custom world-map cursors: gold arrow normally; a sword on hover, tinted
+  // by relation (gold = yours, crimson = foe, steel = sea/neutral); the
+  // closed hand while dragging. (Inline style overrides the stylesheet, so
+  // every state change funnels through here.)
+  const CURSOR_ARROW = `url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34'><path d='M8 3 L8 24 L13.5 19 L16.2 26 L19.4 24.7 L16.7 17.9 L22.5 17.9 Z' fill='%23ffd782' stroke='%23201206' stroke-width='1.7' stroke-linejoin='round'/></svg>") 8 3, default`;
+  const swordCursor = (blade) => `url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34'><path d='M6 6 L18 18' stroke='%23201206' stroke-width='7' stroke-linecap='round'/><path d='M6 6 L18 18' stroke='${blade}' stroke-width='3.4' stroke-linecap='round'/><path d='M6 6 L14 14' stroke='%23ffffff' stroke-opacity='0.45' stroke-width='1' stroke-linecap='round'/><path d='M15.2 20.8 L20.8 15.2' stroke='%23201206' stroke-width='3' stroke-linecap='round'/><path d='M18 18 L22.5 22.5' stroke='%23201206' stroke-width='3' stroke-linecap='round'/><circle cx='23.5' cy='23.5' r='2.4' fill='${blade}' stroke='%23201206' stroke-width='1.4'/></svg>") 6 6, pointer`;
+  const CURSOR_OWN = swordCursor("%23ffd782");
+  const CURSOR_FOE = swordCursor("%23ff7a6b");
+  const CURSOR_SEA = swordCursor("%23d7dee3");
+  function updateCursor() {
+    if (dragging) { canvas.style.cursor = "grabbing"; return; }
+    const id = renderer.hoverId;
+    if (id < 0) { canvas.style.cursor = CURSOR_ARROW; return; }
+    const t = game.getTerritory(id);
+    if (!t || t.isWater || game.factionOf(t)?.id === "freeholds") canvas.style.cursor = CURSOR_SEA;
+    else canvas.style.cursor = game.isPlayerTerritory(t) ? CURSOR_OWN : CURSOR_FOE;
+  }
+  canvas.style.cursor = CURSOR_ARROW;
   canvas.addEventListener("pointerdown", (e) => {
-    canvas.setPointerCapture(e.pointerId);
+    try { canvas.setPointerCapture(e.pointerId); } catch {}
     dragging = true; moved = 0; lastX = e.clientX; lastY = e.clientY;
+    updateCursor();
   });
   canvas.addEventListener("pointermove", (e) => {
     if (dragging) {
@@ -5344,7 +6238,7 @@ function bindInput(canvas) {
         const id = renderer.pick(e.clientX - r.left, e.clientY - r.top);
         if (id !== renderer.hoverId) {
           renderer.hoverId = id;
-          canvas.style.cursor = id >= 0 ? "pointer" : "grab";
+          updateCursor();
         }
       });
     }
@@ -5352,6 +6246,7 @@ function bindInput(canvas) {
   function up(e) {
     if (!dragging) return;
     dragging = false;
+    updateCursor();
     if (moved < 6) {
       const r = canvas.getBoundingClientRect();
       const id = renderer.pick(e.clientX - r.left, e.clientY - r.top);
@@ -5360,7 +6255,7 @@ function bindInput(canvas) {
     }
   }
   canvas.addEventListener("pointerup", up);
-  canvas.addEventListener("pointercancel", () => { dragging = false; });
+  canvas.addEventListener("pointercancel", () => { dragging = false; updateCursor(); });
 
   canvas.addEventListener("wheel", (e) => {
     e.preventDefault();
@@ -5548,9 +6443,9 @@ function showMenu() {
   if (menu) menu.show();
 }
 
-function startCampaign(themeId, seed) {
+function startCampaign(themeId, seed, gen) {
   if (menu) menu.hide();
-  buildWorld(seed >>> 0, themeId);
+  buildWorld(seed >>> 0, themeId, gen, true);
 }
 
 function startTest() {
@@ -5564,10 +6459,11 @@ function startTest() {
 const bootSeed = seedFromURL();
 menu = initMenu({
   getSeedHint() { return bootSeed; },
-  onCampaign: (themeId, seed) => startCampaign(themeId, seed),
+  onCampaign: (themeId, seed, gen) => startCampaign(themeId, seed, gen),
   onTest: () => startTest(),
   onOptions: () => applyOpts(),
   onDownloadOffline: (progress) => downloadOfflineGame(progress),
+  onDownloadMapCode: (progress) => downloadMapCode(progress),
   onQuit: () => {},
 });
 window.__booted = true;
