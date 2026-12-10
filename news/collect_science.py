@@ -51,6 +51,29 @@ def table(url):
     if isinstance(d,list) and d and isinstance(d[0],dict):return d[-96:]
     raise ValueError("Unexpected NOAA table schema")
 
+def solar_wind():
+    errors=[]
+    for endpoint in ("json/rtsw/rtsw_wind_1m.json","products/geospace/propagated-solar-wind-1-hour.json"):
+        try:
+            rows=table(NOAA+endpoint)
+            result=[]
+            for x in rows:
+                speed=next((x[k] for k in ("speed","proton_speed","speed_km_s","proton_speed_km_s","velocity") if x.get(k) is not None),None)
+                density=next((x[k] for k in ("density","proton_density","density_cm3","proton_density_cm3") if x.get(k) is not None),None)
+                try:
+                    speed=float(speed)
+                    if not math.isfinite(speed) or speed<=0:continue
+                except (ValueError,TypeError):continue
+                try:
+                    density=float(density)
+                    if not math.isfinite(density) or density<0:density=None
+                except (ValueError,TypeError):density=None
+                result.append(dict(speed=speed,density=density,time_tag=x.get("time_tag") or x.get("time") or x.get("timestamp")))
+            if result:return result[-96:]
+            raise ValueError("No valid speed readings")
+        except Exception as e:errors.append(str(e))
+    raise ValueError("; ".join(errors)[:170])
+
 def flares():
     d=fetch(NOAA+"json/goes/primary/xray-flares-latest.json")
     if not isinstance(d,list):raise ValueError("Unexpected flare schema")
@@ -78,6 +101,6 @@ def snapshot(name,minutes,fn):
 
 if __name__=="__main__":
     OUT.mkdir(parents=True,exist_ok=True)
-    jobs=[("world-weather",60,lambda:model("weather")),("world-air",120,lambda:model("air")),("space-kp",15,lambda:table(NOAA+"products/noaa-planetary-k-index.json")),("space-wind",15,lambda:table(NOAA+"products/solar-wind/plasma-2-hour.json")),("space-flares",15,flares),("space-launches",180,launches),("space-asteroids",360,asteroids),("space-iss",15,iss)]
+    jobs=[("world-weather",60,lambda:model("weather")),("world-air",120,lambda:model("air")),("space-kp",15,lambda:table(NOAA+"products/noaa-planetary-k-index.json")),("space-wind",15,solar_wind),("space-flares",15,flares),("space-launches",180,launches),("space-asteroids",360,asteroids),("space-iss",15,iss)]
     with cf.ThreadPoolExecutor(max_workers=8) as pool:
         for job in [pool.submit(snapshot,*x) for x in jobs]:job.result()
