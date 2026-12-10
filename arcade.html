@@ -7864,6 +7864,134 @@ const GAMES = [
             ]
           }
         ]
+      },
+      {
+        "id": "deadgrid-level-campaign-editor",
+        "title": "03 — DeadGrid World Builder: Level Editor & Campaign Studio",
+        "description": "Twelve independently implementable phases to turn the existing isometric 2D engine into an in-game, visually faithful map-authoring toolkit. Hand-paint tiled architecture, furnish rooms with free-positioned reusable assets, designate rift spawns and mission endpoints, save and play-test named maps, then assemble them into the existing Severed Frontier campaign without rewriting game code.",
+        "preamble": "Implement ONLY the selected phase, in order, in the owner's current DeadGrid2D project. Treat the existing Campaign Story Guide and Meridian Lived-In Overhaul II as the intended baseline; first inspect which of their systems have actually been implemented and reuse them. The repository's v4.2 baseline uses levels.js ASCII tile maps (P player, X exit, Z spawner), normalizeLevel, arch.js FLOOR_MATS and continuous bulkheads, objects.js OBJECT_TYPES/objectById, iso.js worldToScreen/screenToWorld, game.js parseMap/loadLevel, tile-indexed G.solids/G.foot/G.objKind, and real rift portal effects. The editor must be a first-class in-game tool accessible from the main menu, not a launcher feature, external editor, 3D rewrite, or separate rendering engine. Keep tiled structural geometry and continuous world-space prop instances as distinct layers. Extend the shared runtime and actual painter/collision pipeline once; do not fake free placement with decorative offsets while collision remains tile-centred. Preserve built-in Meridian, prologue, procedural levels, saves, menus, music, controls, visual overhaul and campaign narrative. Owner-authored geometry and assets must never be silently regenerated or re-scattered. Make each phase independently usable and testable; no later phase implementation, no placeholder buttons, no new game mechanics unrelated to authoring. All authored content must survive future Perchance HTML replacements through explicit portable data exports; browser storage alone is not a backup or cross-device sync.",
+        "phases": [
+          {
+            "id": "editor-data-foundation",
+            "title": "Phase 1 — Shared level document, compatibility & editor entry",
+            "items": [
+              "Add a dedicated Level Editor button to the existing main menu with a clean return path. Introduce a versioned map document with stable map ID, name, description, dimensions, coordinate units, theme, seed, tile/floor and wall layers, object instances, markers, architecture metadata, mission rules and optional extensions. Separate display name from ID and authoring data from runtime mutable state. Keep map format declarative JSON, not embedded executable code.",
+              "Implement conversion from the actual existing level definitions: equal-length ASCII rows, materials, guides, windows, queues, signs, canopies, departures, pickups, locals, objectives and object placements. Preserve unknown supported extension fields; use explicit migrations with warnings. Build an adapter to the existing normalizeLevel/parseMap pipeline and a direct load-by-document entry point, avoiding magic campaign indices. Existing LEVELS and genLevel behavior must remain unchanged.",
+              "Add a minimal usable editor shell: new blank map with size/theme, open a read-only built-in map as an editable copy, inspect map metadata, preview using the shared isometric camera and renderer, and return to menu. Author a small sample map and compare imported Meridian/prologue snapshots against their original runtime output; no accidental loss of props, lights, doors or exits. Keep authored maps separate from stock content.",
+              "Acceptance: new and imported map documents load, round-trip through JSON without semantic loss, and run through the existing game loader; old built-in levels, settings and offline download still work. Do not yet build free placement or campaign tooling."
+            ]
+          },
+          {
+            "id": "editor-workspace",
+            "title": "Phase 2 — Professional visual workspace, camera & editing controls",
+            "items": [
+              "Create a usable desktop-first editor: central full-size isometric viewport, top toolbar (New, Open, Save, Undo, Redo, Test, Exit), left tools/layers, right context-sensitive inspector/catalogue, bottom coordinates and selection status. Keep panels collapsible, keyboard shortcuts discoverable, canvas focus isolated from gameplay, and basic touch pan/zoom/selection available where feasible.",
+              "Reuse iso.js projection and inverse projection; cursor world position must be accurate at every zoom and pan. Provide wheel zoom around cursor, middle mouse or Space-drag pan, fit-to-map, optional grid, top-down orthographic layout view and isometric preview of the same data. Provide clear placement ghosts, selected outlines, invalid placement feedback, tooltips and toggles for floors/walls/props/gameplay markers/lighting.",
+              "Create a common command-based editing transaction system supporting undo/redo, brush-stroke grouping, selection/multi-selection, delete, duplicate, copy/paste, drag, cancel, dirty-state tracking and unsaved exit warnings. Prevent editor state from being mutated by the gameplay preview. Use only one source of truth; do not build a second map engine.",
+              "Acceptance: reliably select the intended tile/point under the cursor, undo a multi-tile stroke in one step, zoom/pan without drift, switch view without changing data, and reopen a map without losing edits."
+            ]
+          },
+          {
+            "id": "editor-architecture",
+            "title": "Phase 3 — Paint tiled floors, rooms, corridors, bulkheads & doors",
+            "items": [
+              "Implement tile brush, rectangle fill, flood fill, line/drag tools, eraser, room rectangle and corridor tools. Allow empty/void versus traversable floor versus solid structure; create rooms of different shapes by combining brushes. Paint from actual FLOOR_MATS and urban/station floor variations: metal decking, grating, medical surfaces, worn/cracked floors and any later visual-overhaul materials. Separate surface appearance from walkability.",
+              "Add a wall/bulkhead tool with snapped runs and correct joins, corners and end caps using existing continuous wall painters. Use doors/pressure doors, gates, windows and trim from the real architecture catalogue; door insertion must replace the correct wall segment and preserve its runtime state, clearance and sight behavior. Keep full-tile walls initially rather than introducing arbitrary geometry or confusing thin-wall edge semantics. Support room cutouts and corridor joins.",
+              "Provide named room/zone selection with editable labels, department material brush, guides/safety markings, floor decals, observation windows and canopy/roof regions using current architecture metadata. Allow roof visibility/cutaway while editing. Show walkability overlay and open/closed doors; never make a decoration layer erase structural collision.",
+              "Acceptance: create a small mining depot from an empty map with three differently sized connected rooms, a corridor, closed exterior, doors and several floor materials. Playable geometry must match the editor and the real game renderer without automatic layout changes."
+            ]
+          },
+          {
+            "id": "editor-instance-runtime",
+            "title": "Phase 4 — True off-grid asset instance & collision foundation",
+            "items": [
+              "Inspect post-overhaul object placement first. In v4.2 a tile has one G.objKind/G.foot slot and placeObject anchors lights at the tile centre; this cannot represent multiple naturally positioned furnishings. Introduce or extend shared per-instance records (instance ID, catalogue asset ID, world x/y, supported orientation, optional supported scale/variant, anchor, footprint and layer). Keep existing tile-based structural solids; translate legacy object placements to centred instances only where appropriate, without duplicate drawing/collision.",
+              "Use spatial buckets or another bounded broad phase for prop collision. Movement, AI, projectiles, line of sight, door interaction, and clearance checks must respect actual instance footprint and existing solid=0/1/2 semantics; low blocks remain low blocks. Support multi-tile furniture and nonblocking clutter coexisting with furniture in a tile, and rotated footprints for orientations the real painter supports. For unsupported art rotations/scales, disable controls rather than misalign art and collision.",
+              "Refactor the existing painter dispatch to accept actual world anchors; use the shared isometric depth ordering, ground contact points, shadows, lights, culling and occlusion. Reuse existing assets and later overhaul assemblies; avoid one canvas or expensive per-frame allocation per prop. Separate wall-mounted/attached decorative children from independent collision; their positions follow parent transforms where supported.",
+              "Acceptance: move a table off-centre, put chairs at its sides, place small clutter on/near it, rotate a supported shelf and walk around them in the actual game. Compare visual footprint to live collision and projectile behavior, and verify imported stock levels remain visually and mechanically equivalent. No general gameplay rewrite."
+            ]
+          },
+          {
+            "id": "editor-asset-browser",
+            "title": "Phase 5 — Asset catalogue, free placement & lived-in room composition",
+            "items": [
+              "Build a searchable thumbnail catalogue directly from OBJECT_TYPES and any post-overhaul assembly registries, using the real painter for previews. Categories: architecture, seating, beds, desks, storage, industrial equipment, medical, science, shop, security, lighting, cargo, plants, debris and decoration. Show footprint, walkability, available variants and attachment surfaces. New assets registered later should appear automatically; no copied editor-only asset catalogue.",
+              "Make free placement the default for furnishings and decor; offer optional full/half/quarter-tile snapping, wall alignment, rotation step selection and alignment guides. Drag a ghost into position, click to place, select and move via world coordinates, duplicate, multi-select and group. Inspector supports exact coordinates, supported rotation, variant, scale, light settings and lock; warn of structural/solid overlap but allow intentional decoration and valid surface placement. Keep structure tools snapped.",
+              "Add authorable reusable furniture groups and room-kit stamps (desk + chair + terminal, bunk + locker, cargo stack, medical bay, workshop, canteen corner). Preview entire footprint and rotate supported group orientations; after stamping, individual items remain editable. Optional decoration scatter brush must be opt-in, bounded to the selection, seeded and previewable, never a mandatory generator.",
+              "Acceptance: hand-furnish an asymmetrical cramped mess hall and a repair workshop with deliberate clear paths, attached details and clustered props; there must be no forced tile-centering, equal spacing, or changes when the level is loaded."
+            ]
+          },
+          {
+            "id": "editor-atmosphere-npcs",
+            "title": "Phase 6 — Lighting, environmental storytelling & peaceful actors",
+            "items": [
+              "Expose existing lighting/architecture systems through inspector tools: place lamps, signs, signage text, floor wear, stains, roof/canopy regions, windows, ambient color/darkness, music ID and local light presets. Preview lighting on/off, roof fading, occlusion and minimap using the game renderer. Use bounded light counts and existing culling/caches; no arbitrary shader redesign.",
+              "Add existing NPC/actor catalogue placements, fixed NPC anchors, local crowd regions, vendor/work/rest anchors and patrol points only where supported by current AI. Give authored NPCs stable IDs, names, roles, facing, interaction/dialogue references and optional simple behavior. Avoid introducing a new AI simulation; if a feature is not yet supported, implement the smallest shared runtime adapter needed or leave its control unavailable.",
+              "Support peaceful station, combat and mixed rule presets without assuming all civilians are hostile. Preview player walkways, usable doors, queues, interactions and valid anchor placement. Preserve the campaign's opening bustle and ordinary civilian life. Author an example quiet welfare outpost with personal details, a deserted supply room and contrasting lit/dark zones.",
+              "Acceptance: selected lights and NPCs appear where authored, vendors and interactions work, roof/foreground fades do not hide the player, and peaceful maps never spawn enemies by default."
+            ]
+          },
+          {
+            "id": "editor-gameplay-markers",
+            "title": "Phase 7 — Player start, finish, pickups & mission marker placement",
+            "items": [
+              "Introduce distinct gameplay marker tools with icons and labels for player start/facing, finish/extraction, shuttle departure, optional entry/return points, health/ammo/weapon pickups, and supported interactable/objective markers. One default player start is required per playable map; multiple named arrival markers may be linked later. Place markers on valid floor; display position, radius and reference ID. Markers are editor-only overlays unless the game already renders their runtime effect.",
+              "Configure map rules in an inspector: peaceful or combat, enemy spawning, difficulty tier, existing enemy budget and alive cap, exit open on arrival or after clear/objective, extraction trigger radius, and available supported pickups. Reuse existing player initialization, exit, departure and weapon systems; do not silently change balance or heal/carryover behavior.",
+              "Build a first end-to-end custom mission: start in a docking vestibule, collect supplies, pass through doors, and finish at a clearly marked freight lift. Validate start and finish reachability with actual clearance, account for openable doors and avoid markers hidden inside solids. Warn about missing/duplicate starts, invalid IDs and absent required exit.",
+              "Acceptance: test the authored starting position and facing, pickup placement, exit gating and finish event in the real game; no placeholder teleport or bypass."
+            ]
+          },
+          {
+            "id": "editor-rift-spawners",
+            "title": "Phase 8 — Hand-placed enemy rift portals & randomized encounter director",
+            "items": [
+              "Add a dedicated rift-spawn marker with exact anchor or user-drawn small spawn zone, radius, enabled state, weight, optional group, allowed enemy types/weights from ZOMBIE_TYPES, interval/jitter, per-marker budget and optional concurrent cap. Map-wide settings control total budget, alive/in-flight cap, minimum player distance and start delay; use existing tier and pacing defaults when unspecified. Provide a simple default mode with only position required.",
+              "Adapt current spawnZombie/G.spawners and G.portals pipeline so a weighted eligible authored marker is selected at runtime, a real rift materializes at a valid point within its allowed zone, charges, emits an enemy, lingers and collapses with the existing audio/visual effects. Exact marker mode does not wander. No random spawns elsewhere, freeSpot teleport to distant locations, or random-edge fallback on strict authored maps. If all markers are blocked/ineligible, defer, expose a debug reason, and do not consume budget.",
+              "Allow simple activation choices (on map start, player enters a named zone, objective/trigger event, or manual scripted event through the later mission editor). Respect occupancy, radius clearance, path access, peaceful rules, in-flight portal accounting and finite wave totals; ensure blocked spawners cannot cause endless clear-to-exit softlocks, with editor validation and explicit diagnostics. Optional seeded test encounters aid reproducing bugs; ordinary runs may vary.",
+              "Acceptance: place three rift zones in different rooms, configure weighted randomized bursts, test exact and zone modes, disable one, and prove every enemy originates at an authored eligible marker with the real portal effects. Check no spawns in walls or on the player's arrival point, no cap overshoot, and exit unlock only after the configured completion rule."
+            ]
+          },
+          {
+            "id": "editor-map-library",
+            "title": "Phase 9 — Named map library, save/load, revisions & portable exports",
+            "items": [
+              "Create an in-game map library with New, Open, Rename, Duplicate, Delete (confirm), Save and Save As; show thumbnail, dimensions, theme, type, last edited time, validation status and stable ID. Search/filter hub, combat, industrial, medical, mining, etc. Built-ins remain read-only unless duplicated. Saving a map with the same name must not unintentionally overwrite another map.",
+              "Use IndexedDB or a suitable durable browser store for map documents, separate from existing player saves/settings. Autosave a recoverable draft, retain a small bounded revision history and keep manual saves explicit; surface storage failures and never report success before persistence. Save/load all layers, markers, asset transforms, group IDs, metadata and extension fields.",
+              "Add download/export of individual maps as versioned JSON and import from file, with safe parsing, validation, schema migrations, duplicate-ID conflict choices and missing-asset diagnostics. Add full library backup/restore with preview and conflict handling. No eval or remote code execution. Browser local storage may vanish when Perchance's origin, file or browser changes; explicit JSON backups are the supported way to move maps across devices and later offline HTML exports.",
+              "Acceptance: create and name two maps, reload the game/browser, rename without changing IDs, duplicate and edit independently, and import an export into a clean browser session with equivalent layout, props, lights, markers and playable behavior."
+            ]
+          },
+          {
+            "id": "editor-playtest-validation",
+            "title": "Phase 10 — Instant play-test, validation, debug layers & iteration",
+            "items": [
+              "Add Test Map and Test From Cursor using a cloned document, the same runtime/collision/rendering and a temporary test profile; return to exact editor camera, selection and unsaved draft. Test mode must never alter live campaign progress, unlocks, ammo saves or source document; reset/retry clears runtime actors and portal state. Explicitly distinguish normal start test from cursor-start test.",
+              "Build a validation panel with actionable errors/warnings and click-to-focus on problem positions: missing start/finish, disconnected rooms, doors without clearance, unreachable exit/objectives, invalid spawn zones, conflicting solids, missing catalogue IDs, unsupported transforms, excessive light/prop counts, invalid references and out-of-bounds markers. Use existing validateContent/routeCheck as foundations but add instance-aware actor-radius reachability and openable-door handling; distinguish intentional inaccessible scenery from broken objectives.",
+              "Expose optional walkability, collision shapes, blocked sight, spawn radius/eligibility, navigation, light and depth overlays, current FPS/frame timings, actor counts and reproducible test seed. Disable expensive overlays during normal play. Rebuild caches only on relevant edits and retain offscreen culling/static draw caches; test maps at Meridian scale and denser authored scenes on the owner's actual browser.",
+              "Acceptance: create a deliberately broken map, click validation errors to fix them, complete a real combat playtest and return to editing with no changes lost. Report before/after runtime performance and known limits rather than inventing targets or claiming parity without measurement."
+            ]
+          },
+          {
+            "id": "editor-mission-authoring",
+            "title": "Phase 11 — Mission objectives, triggers, dialogue & encounter sequencing",
+            "items": [
+              "Build a data-driven Mission Inspector on top of the editor, using stable IDs for triggers/zones, NPCs, objectives, doors, spawn groups, items and arrival/exit markers. Offer supported conditions such as enter zone, interact, collect item, defeat group, survive duration or objective complete; actions include show existing dialogue/voiceover, enable/disable rift group, unlock door, update objective, enable extraction and play existing audio cue. Only expose actions with real runtime implementation; no arbitrary code scripting or full visual-programming system.",
+              "Support ordered objective lists and optional prerequisites, one-shot/repeat flags, simple named flags, descriptive mission brief, success/failure handling, objective tracker and checkpoint references where supported. Validate missing IDs, cycles that prevent completion, inaccessible objectives and impossible spawn gates. Keep logic independent of map art so visual revisions do not erase story or mission flow.",
+              "Use the existing Severed Frontier guide for a small proof mission: reach the missing team's welfare facility, inspect a disturbed supply crate/terminal, discover evidence, trigger an authored rift encounter and reach extraction. Preserve the player's civilian motivation and the gradual reveal. Portal markers are enemy effects, not routine human transit. Do not hardcode an outcome for the missing friend or implement the rest of the story.",
+              "Acceptance: create, save, reload and complete this mission using only authoring tools and existing gameplay; test fail/retry and flag reset; confirm objectives and dialogue use the normal HUD and interaction systems."
+            ]
+          },
+          {
+            "id": "editor-campaign-studio",
+            "title": "Phase 12 — Campaign Studio, chapter sequencing & complete workflow",
+            "items": [
+              "Add a separate Campaign Editor/Studio reachable from the main menu/editor. Create, name, duplicate, edit and export a versioned campaign document. Organize chapters and missions in a drag-reorder timeline/list, each referencing a saved map by stable ID plus optional pinned revision, entry/exit marker, briefing, completion condition, difficulty and next mission. Support linear sequencing first, repeat visits to a hub and explicit optional branches only if existing mission flags can validate them. Renaming a map never breaks its campaign links.",
+              "Use the existing campaign loader and transitions via a small shared campaign runner: new campaign selection, map load by ID, mission complete, next chapter, resume and return to hub. Provide explicit carryover policies for health/ammo/weapons/inventory/checkpoints consistent with existing mechanics; no accidental reset or mutation of stock campaign/prologue. Detect missing/deleted maps, incompatible revisions, dangling transitions, unreachable chapters and endings. Keep stock Severed Frontier and parked prologue separately available.",
+              "Export/import a campaign bundle with its referenced map documents and mission data, version/asset dependencies and optional revision pinning. Preview imports and conflicts, and allow selecting a custom campaign to play in a clean compatible offline build. Do not duplicate shared built-in assets/audio or promise cloud sync. Offer an optional built-in content pack path compatible with the game's existing offline-export workflow, without silently rewriting the HTML or overwriting original story.",
+              "End-to-end acceptance: manually create and save three maps (Meridian copy or dock, missing welfare team's outpost, freight extraction sector), sequence them as a short custom chapter, complete objectives and rift encounters, transition with the configured carryover, return to a hub if selected, resume, and export/import the campaign on a clean browser. Confirm the original game/campaign, visual overhaul, procedural/prologue levels and offline download are unaffected. Add a concise in-game help page describing the authoring workflow and known limitations."
+            ]
+          }
+        ]
       }
     ]
   },
