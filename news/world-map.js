@@ -84,9 +84,9 @@ const WorldNewsMap=(()=>{
  }
  async function refreshHealth(force=false){
   const token=++healthToken,el=$('map-health-list');el.textContent='Checking collected snapshots…';
-  const defs=Object.values(registry);if(!defs.length){el.textContent='Layer configuration unavailable.';return}
+  const defs=[...Object.values(registry),{id:'world-weather',title:'City weather',provider:'Open-Meteo',minutes:60},{id:'world-air',title:'Air quality',provider:'Open-Meteo / CAMS',minutes:120}];if(!defs.length){el.textContent='Layer configuration unavailable.';return}
   let manifest=null;try{manifest=await MapData.load('layer-health',force)}catch{};
-  const results=manifest?defs.map(d=>({status:'fulfilled',value:manifest.layers?.[d.id]||null})):await Promise.allSettled(defs.map(d=>MapData.load(d.id,force)));
+  const results=await Promise.allSettled(defs.map(async d=>manifest?.layers?.[d.id]||MapData.load(d.id,force)));
   if(token!==healthToken)return;el.replaceChildren();
   for(let i=0;i<defs.length;i++){const d=defs[i],r=results[i],v=r.status==='fulfilled'?r.value:null,age=Date.now()-Date.parse(v?.lastSuccess||''),ok=v?.ok&&!v.clientStale&&!manifest?.clientStale&&Number.isFinite(age)&&age<(d.minutes*2+20)*60000;
    const row=create('div',undefined,'map-health-row');row.append(create('strong',d.title+' · '+d.provider),create('span',!v?'Unavailable':ok?'Online':v.ok?'Stale':'Degraded',ok?'health-good':'health-bad'),create('small',(v?.lastSuccess?'Last success '+new Date(v.lastSuccess).toLocaleString():'No successful collection')+' · every '+d.minutes+' min'+(v?.count!=null?' · '+v.count.toLocaleString()+' records':'')+(v?.durationMs!=null?' · '+v.durationMs+' ms':'')+(v?.error?' · '+v.error:'')));el.append(row)}
