@@ -1,72 +1,18 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
-<title>Ben's Homepage</title>
-<style>
-:root{--bg:#0a0e18;--panel:#131c2b;--line:#29374b;--text:#eef3fc;--muted:#a6b4ca;--accent:#9ce9d4}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% 0,#202e46,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-a{color:inherit;text-decoration:none}a:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
-.shell{max-width:1150px;margin:auto;padding:0 clamp(18px,5vw,58px) 36px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:24px 0;border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.05em}
-.mark{width:39px;height:39px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(140deg,#9ce9d4,#7897f0);color:#10212c;font-size:21px}
-.small{font-size:12px;color:var(--muted)}
-nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-nav a{padding:8px 14px;border:1px solid transparent;border-radius:9px;color:var(--muted);font-weight:650}
-nav a:hover,nav a[aria-current]{color:var(--text);background:#202d41;border-color:var(--line)}
-.hero{margin:30px 0 34px;padding:clamp(25px,5vw,51px);border:1px solid #34465f;border-radius:22px;background:linear-gradient(110deg,#18283b,#20334a 70%,#293d56);position:relative;overflow:hidden}
-.hero:after{content:"";position:absolute;inset:0 0 0 65%;background:repeating-linear-gradient(135deg,transparent 0 24px,#9ce9d414 25px 26px,transparent 27px 52px);mask-image:linear-gradient(90deg,transparent,#000);pointer-events:none}
-.eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:800;color:var(--accent)}
-h1{font-size:clamp(38px,6vw,67px);letter-spacing:-.045em;line-height:1.05;margin:12px 0}
-h2{font-size:23px;margin:0 0 16px}h3{font-size:25px;margin:6px 0}
-p{margin:0;color:var(--muted)}.hero p{max-width:550px}
-.sections{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:20px}
-.tile{display:flex;align-items:center;gap:24px;padding:clamp(20px,4vw,32px);min-height:190px;background:linear-gradient(135deg,#172a3b,var(--panel));border:1px solid var(--line);border-radius:16px;transition:transform .18s,border-color .18s}
-.tile:hover{transform:translateY(-3px);border-color:var(--accent)}
-.tile-icon{display:grid;place-items:center;flex:0 0 80px;height:80px;background:#203d49;border:1px solid #406971;border-radius:16px;color:var(--accent)}
-.tile-icon svg{width:50px;height:50px}
-.tile-copy{flex:1;min-width:0}.cta{display:inline-flex;align-items:center;gap:8px;color:#0e2728;background:var(--accent);font-weight:750;border-radius:9px;padding:9px 15px;margin-top:16px}
-.foot{margin-top:35px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:12px}
-@media(max-width:480px){.tile{align-items:flex-start;gap:14px}.tile-icon{flex-basis:54px;height:54px}.tile-icon svg{width:34px;height:34px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
-<link rel="stylesheet" href="portal-header.css?v=1">
-</head>
-<body>
-<header class="portal-header"><div class="portal-inner"><a class="portal-brand" href="index.html"><span class="portal-mark" aria-hidden="true">✦</span><span>BEN'S HOMEPAGE</span></a><nav class="portal-nav" aria-label="Main navigation"><a href="index.html" aria-current="page">Home</a><a href="arcade.html">Games</a><a href="recipes.html">Recipes</a><a href="news.html">News</a><a href="watchlist.html">Watchlist</a><a href="planner.html">Life Planner</a></nav></div></header>
-
-<div class="shell">
-
-<main>
-<section class="hero"><div class="eyebrow">Personal hub</div><h1>Welcome to Ben's Homepage.</h1><p>A place for browser games, useful applications and personal projects.</p></section>
-<section aria-labelledby="sections-title"><h2 id="sections-title">Explore</h2>
-<div class="sections">
-<!-- Add new application or tool links as additional tiles here. -->
-<a class="tile" href="arcade.html">
-<span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 19h24c7 0 11 5 13 12l4 14c2 8-6 12-12 6l-9-9H24l-9 9C9 57 1 53 3 45l4-14c2-7 6-12 13-12Z"/><path d="M17 32h14M24 25v14"/><circle cx="45" cy="29" r="2" fill="currentColor"/><circle cx="51" cy="36" r="2" fill="currentColor"/></svg></span>
-<div class="tile-copy"><div class="eyebrow">Browser games</div><h3>Ben's Arcade</h3><p>Browse the game library, discover new adventures and play directly in your browser.</p><span class="cta">Open Games <span aria-hidden="true">→</span></span></div>
-</a>
-<a class="tile" href="recipes.html">
-<span class="tile-icon" aria-hidden="true" style="color:#f4c58b;background:#3c352b;border-color:#69533e"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 10v17c0 8 14 8 14 0V10M21 10v44M46 10c-8 8-10 19-10 25h10v19M46 10v25"/></svg></span>
-<div class="tile-copy"><div class="eyebrow">Meal prep &amp; cooking</div><h3>Ben's Kitchen</h3><p>Browse simple recipes, scale ingredient quantities, plan your shopping and reheat batch-prepared meals.</p><span class="cta">Open Recipes <span aria-hidden="true">→</span></span></div>
-</a>
-<a class="tile" href="news.html">
-<span class="tile-icon" aria-hidden="true" style="color:#9bbdfb;background:#26374e;border-color:#45628b"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="11" width="46" height="42" rx="5"/><path d="M17 21h30M17 28h12v13H17zM36 29h11M36 36h11M17 46h30"/></svg></span>
-<div class="tile-copy"><div class="eyebrow">Global headlines</div><h3>News Station</h3><p>Follow the latest reports across news sources, countries and topics in one place.</p><span class="cta">Open News <span aria-hidden="true">→</span></span></div>
-</a>
-<a class="tile" href="watchlist.html">
-<span class="tile-icon" aria-hidden="true" style="color:#c4b5fd;background:#302d48;border-color:#494267"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="12" width="48" height="33" rx="5"/><path d="m27 22 13 7-13 7zM23 53h18M32 45v8"/></svg></span>
-<div class="tile-copy"><div class="eyebrow">Entertainment</div><h3>My Watchlist</h3><p>Keep track of TV shows and movies to download or watch later.</p><span class="cta">Open Watchlist <span aria-hidden="true">→</span></span></div>
-</a>
-<a class="tile" href="planner.html"><span class="tile-icon" aria-hidden="true" style="color:#a3d9c0;background:#203b3b;border-color:#426961"><svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="13" width="46" height="43" rx="6"/><path d="M9 25h46M20 8v11M44 8v11M22 38l7 7 14-14"/></svg></span><div class="tile-copy"><div class="eyebrow">Personal organization</div><h3>Life Planner</h3><p>Keep your appointments, reminders and tasks in a calendar saved on this browser.</p><span class="cta">Open Planner <span aria-hidden="true">→</span></span></div></a>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Ben's Nexus · Dashboard</title><link rel="icon" href="nexus-icon.svg" type="image/svg+xml"><link rel="stylesheet" href="nexus-dashboard.css?v=1"><link rel="stylesheet" href="portal-header.css?v=2"><script src="planner/model.js?v=1" defer></script><script src="nexus-data.js?v=1" defer></script><script src="nexus-dashboard.js?v=1" defer></script></head><body>
+<header class="portal-header"><div class="portal-inner"><a class="portal-brand" href="index.html"><span class="portal-mark" aria-hidden="true"><img src="nexus-icon.svg" alt="" width="34" height="34"></span><span>BEN'S NEXUS</span></a><nav class="portal-nav" aria-label="Main navigation"><a href="index.html" aria-current="page">Home</a><a href="arcade.html">Games</a><a href="recipes.html">Recipes</a><a href="news.html">News</a><a href="watchlist.html">Watchlist</a><a href="planner.html">Life Planner</a></nav></div></header>
+<main class="dash">
+<section class="welcome"><div><div class="eyebrow">Nexus / personal dashboard</div><h1 id="greeting">Welcome to Nexus.</h1><p>Your games, tools, news and everyday plans in one place.</p></div><div class="clock"><strong id="clock-time">—</strong><span id="clock-date"></span></div></section>
+<section aria-labelledby="quick-title"><h2 class="section-label" id="quick-title">Quick launch</h2><div class="launch">
+<a href="arcade.html"><span class="launch-icon" aria-hidden="true">◈</span>Game library</a><a href="prompt-toolbox.html"><span class="launch-icon" aria-hidden="true">⌘</span>Prompt Toolbox</a><a href="science-lab.html"><span class="launch-icon" aria-hidden="true">⚛</span>Science Lab</a><a href="recipes.html#groceries"><span class="launch-icon" aria-hidden="true">☷</span>Grocery list</a><a href="planner.html"><span class="launch-icon" aria-hidden="true">▦</span>Calendar</a><a href="news-space.html"><span class="launch-icon" aria-hidden="true">◎</span>Space Monitor</a>
+</div></section>
+<h2 class="section-label">At a glance</h2>
+<div class="widgets">
+<section class="widget"><div class="widget-head"><h2><span aria-hidden="true">▦</span> Coming up</h2><a href="planner.html">Planner →</a></div><div id="agenda-count" class="eyebrow">Upcoming events</div><div id="agenda-list" class="data-list"><p class="empty">Loading calendar…</p></div><div class="widget-foot"><span>Public entries + this device</span><a href="planner.html">View calendar</a></div></section>
+<section class="widget news"><div class="widget-head"><h2><span aria-hidden="true">◉</span> Latest headlines</h2><button type="button" id="news-refresh">↻ Refresh</button></div><div id="news-status" class="eyebrow" role="status">Connecting</div><div id="news-list"><p class="empty">Loading collected headlines…</p></div><div class="news-links"><a href="news.html">World News →</a><a href="news-local.html">Local GTA →</a><a href="news-space.html">Space &amp; Technology →</a></div><div class="widget-foot"><span>Publisher headlines · no AI summaries</span><a href="news.html">News Station</a></div></section>
+<section class="widget"><div class="widget-head"><h2><span aria-hidden="true">▣</span> Watchlist</h2><a href="watchlist.html">View all →</a></div><div id="watch-count" class="eyebrow">Pending titles</div><div id="watch-list" class="data-list"><p class="empty">Loading watchlist…</p></div><div class="widget-foot">Shared repository list</div></section>
+<section class="widget"><div class="widget-head"><h2><span aria-hidden="true">☷</span> Grocery list</h2><a href="recipes.html#groceries">Open →</a></div><div><span class="metric" id="grocery-count">—</span> <span>items remaining</span></div><div class="meter" aria-hidden="true"><i id="grocery-meter" style="width:0"></i></div><p id="grocery-caption">Checking saved list…</p><div id="grocery-list" class="data-list"></div><div class="widget-foot">Saved on this device</div></section>
+<section class="widget"><div class="widget-head"><h2><span aria-hidden="true">↶</span> Recently visited</h2></div><div id="recent-list" class="data-list"><p class="empty">Your recently visited sections will appear here.</p></div><div class="widget-foot">History stays on this device</div></section>
 </div>
-</section>
-</main>
-<footer class="foot"><span>BEN'S HOMEPAGE</span><span>Games, applications &amp; projects</span></footer>
-</div>
-</body>
-</html>
+<noscript><p>Enable JavaScript to see dashboard readings. The main navigation still works.</p></noscript>
+<footer class="foot"><span>BEN'S NEXUS · Your personal digital universe</span><span>Dashboard v1 · No AI services required</span></footer></main></body></html>
