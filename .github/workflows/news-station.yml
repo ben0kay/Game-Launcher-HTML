@@ -16,6 +16,9 @@ on:
       - 'news/country-sources.json'
       - 'news/collect_layers.py'
       - 'news/map-layers.js'
+      - 'news/layer-registry.json'
+      - 'news/map-atlas.json'
+      - 'news/event_parsers.py'
       - 'news/collect_local.py'
       - 'news/local-config.json'
       - 'news/local.js'
@@ -45,6 +48,8 @@ jobs:
           python3 news/test_collect.py
           node --check news/map-layers.js
           python3 news/test_layers.py
+          python3 news/test_event_parsers.py
+          node news/test_events.cjs
           node --check news/local.js
           python3 -m py_compile news/collect_local.py
           node news/test_profiles.cjs

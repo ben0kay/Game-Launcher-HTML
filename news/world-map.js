@@ -2,12 +2,13 @@
 const WorldNewsMap=(()=>{
  const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
  let countries=[],index=[],data=[],country=null,zoom=1,center=[500,230],coverage=null,region='All',hours=72,loaded=false,loading=false,failed=false,drag=null,dragged=false;
+ let registry={},atlas=null,healthToken=0,clusterItems=null;
  let profileData={},profileSearch='';
  let mode='news',catalog={},countryIndex={},localData=null,localError='',localLoading=false,localKey=0,eventData=null,eventError='',eventLoading=false,eventKey=0,eventSelected=null;
  const create=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;if(cls)e.className=cls;return e};
  function svg(tag,attrs){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e}
  function clampCenter(){const w=1000/zoom,h=460/zoom;center=[Math.min(1000-w/2,Math.max(w/2,center[0])),Math.min(460-h/2,Math.max(h/2,center[1]))]}
- function view(){clampCenter();const w=1000/zoom,h=460/zoom;$('world-svg').setAttribute('viewBox',[center[0]-w/2,center[1]-h/2,w,h].join(' '));$('map-zoom-out').disabled=zoom<=1;$('map-zoom-in').disabled=zoom>=4;$('world-svg').classList.toggle('zoomed',zoom>1)}
+ function view(){clampCenter();const w=1000/zoom,h=460/zoom;$('world-svg').setAttribute('viewBox',[center[0]-w/2,center[1]-h/2,w,h].join(' '));$('map-zoom-out').disabled=zoom<=1;$('map-zoom-in').disabled=zoom>=8;$('world-svg').classList.toggle('zoomed',zoom>1);$('world-svg').classList.toggle('detail-zoom',zoom>=2.25)}
  function choose(id){if(mode!=='news')return;country=id||null;profileSearch='';$('map-country').value=country||'';localData=null;localError='';localLoading=!!(country&&catalog[country]);draw();loadCountry()}
  function showRegion(){region=$('map-region').value;country=null;localData=null;localKey++;zoom=1;center=[500,230];draw()}
  function selection(){return countries.filter(c=>region==='All'||c.region===region)}
@@ -59,12 +60,12 @@ const WorldNewsMap=(()=>{
  const mapped=coverage.eligible.filter(a=>coverage.mapped.has(a.url)).length;
  $('map-stat').textContent=mapped+' / '+coverage.eligible.length+' reports mention a mapped country · '+selection().filter(c=>count(c)>0).length+' locations with mentions · '+selection().filter(c=>catalog[c.id]).length+' national feeds'+(region==='All'?'':' in '+region);
  const options=$('map-country');options.replaceChildren();const any=create('option','All locations');any.value='';options.append(any);for(const c of allowed.slice().sort((a,b)=>a.name.localeCompare(b.name))){const o=create('option',c.name+' ('+count(c)+' mentions'+(catalog[c.id]?', national':'')+')');o.value=c.id;options.append(o)}options.value=country||'';
- const land=$('world-land'), pins=$('world-pins');land.replaceChildren();pins.replaceChildren();const peak=Math.max(1,...allowed.map(count));
- for(const c of countries){if(!c.path)continue;const n=count(c), on=ids.has(c.id), path=svg('path',{d:c.path,fill:!on?'#15212c':c.id===country?'#76b9ae':n?'#285d66':'#203649',stroke:'#0e202d','stroke-width':.6,'fill-rule':'evenodd','vector-effect':'non-scaling-stroke'});if(on){path.classList.add('map-land');path.addEventListener('click',()=>{if(!dragged)choose(c.id)});path.append(svg('title',{}));path.lastChild.textContent=c.name+' · '+n+' mentions'}land.append(path)}
+ const land=$('world-land'), pins=$('world-pins');land.replaceChildren();pins.replaceChildren();$('world-event-geometry').replaceChildren();const peak=Math.max(1,...allowed.map(count));
+ for(const c of countries){if(!c.path)continue;const n=count(c), on=ids.has(c.id), path=svg('path',{d:c.path,fill:!on?'#15212c':c.id===country?'#76b9ae':n?'#39786f':'url(#land-gradient)',stroke:'#779099','stroke-opacity':.48,'stroke-width':.48,'fill-rule':'evenodd','vector-effect':'non-scaling-stroke'});if(on){path.classList.add('map-land');path.addEventListener('click',()=>{if(!dragged)choose(c.id)});path.append(svg('title',{}));path.lastChild.textContent=c.name+' · '+n+' mentions'}land.append(path)}
  for(const c of allowed.filter(c=>count(c)>0||c.id===country||catalog[c.id]).sort((a,b)=>count(b)-count(a))){const n=count(c), r=n?4+Math.sqrt(n/peak)*11:3.5, [x,y]=c.point;const g=svg('g',{transform:'translate('+x+' '+y+')',class:'map-pin'+(c.id===country?' selected':''),role:'button',tabindex:'0','aria-label':c.name+', '+n+' reports'});g.append(svg('circle',{r:r+3,fill:'#91e9d4',opacity:.15}),svg('circle',{r,fill:c.id===country?'#f3cc87':n?'#83dfc8':'#7898cf',stroke:'#0b222e','stroke-width':1.3}));if(n){const t=svg('text',{'text-anchor':'middle','dominant-baseline':'central',fill:'#102631','font-size':Math.max(6,Math.min(11,r)), 'font-weight':800});t.textContent=n;g.append(t)}g.onclick=()=>{if(!dragged)choose(c.id)};g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(c.id);$('map-country').focus()}};const title=svg('title',{});title.textContent=c.name+' · '+n+' reports';g.append(title);pins.append(g)}
  renderList();view();
  }
- async function open(){if(loaded||loading)return;loading=true;failed=false;$('map-stat').textContent='Loading map boundaries…';try{const res=await fetch('news/world-map.json?v=5');if(!res.ok)throw Error('Map file unavailable');countries=await res.json();try{const p=await fetch('news/country-profiles.json?v=1');if(p.ok)profileData=(await p.json()).profiles||{}}catch{}try{const cr=await fetch('news/country-sources.json?v=6');if(cr.ok)catalog=await cr.json()}catch{}if(!Array.isArray(countries)||!countries.length)throw Error('Invalid map');index=geoIndex(countries);loaded=true;for(const name of [...new Set(countries.map(c=>c.region))].sort()){const o=create('option',name);o.value=name;$('map-region').append(o)}draw()}catch{failed=true;$('map-stat').textContent='Map unavailable. Close and reopen the map to retry.'}finally{loading=false}}
+ async function open(){if(loaded||loading)return;loading=true;failed=false;$('map-stat').textContent='Loading map boundaries…';try{const res=await fetch('news/world-map.json?v=8');if(!res.ok)throw Error('Map file unavailable');countries=await res.json();const [lr,ar]=await Promise.allSettled([fetch('news/layer-registry.json?v=8').then(r=>{if(!r.ok)throw Error('Registry unavailable');return r.json()}),fetch('news/map-atlas.json?v=8').then(r=>r.json())]);if(lr.status==='fulfilled')registry=Object.fromEntries(lr.value.map(x=>[x.id,x]));if(ar.status==='fulfilled')atlas=ar.value;renderAtlas();try{const p=await fetch('news/country-profiles.json?v=1');if(p.ok)profileData=(await p.json()).profiles||{}}catch{}try{const cr=await fetch('news/country-sources.json?v=6');if(cr.ok)catalog=await cr.json()}catch{}if(!Array.isArray(countries)||!countries.length)throw Error('Invalid map');index=geoIndex(countries);loaded=true;for(const name of [...new Set(countries.map(c=>c.region))].sort()){const o=create('option',name);o.value=name;$('map-region').append(o)}draw()}catch{failed=true;$('map-stat').textContent='Map unavailable. Close and reopen the map to retry.'}finally{loading=false}}
  function update(articles){data=articles;if(loaded&&!$('map-panel').hidden){draw();if(mode==='news'&&country&&!localLoading)loadCountry();if(mode!=='news'&&!eventLoading)loadEvents()}}
  async function loadCountry(force=false){
   const id=country,key=++localKey;
@@ -74,12 +75,29 @@ const WorldNewsMap=(()=>{
   catch{if(key!==localKey||mode!=='news'||country!==id)return;localError='National feed snapshot unavailable. Use the publisher links below.'}
   finally{if(key===localKey&&mode==='news'&&country===id){localLoading=false;renderList()}}
  }
+ function renderAtlas(){
+  const g=$('world-atlas');g.replaceChildren();if(!atlas)return;
+  for(const d of atlas.lakes)g.append(svg('path',{d,fill:'#102c40',stroke:'#42677c','stroke-width':.35,'fill-rule':'evenodd'}));
+  for(const d of atlas.rivers)g.append(svg('path',{d,fill:'none',stroke:'#6291a1','stroke-width':.38,opacity:.65}));
+  for(const a of atlas.labels){const t=svg('text',{x:a.point[0],y:a.point[1],class:'atlas-region','text-anchor':'middle'});t.textContent=a.name;g.append(t)}
+  for(const c of atlas.cities){const [x,y]=c.point;const k=svg('g',{class:'atlas-city'+(c.pop>=6000000?' atlas-major':'')});k.append(svg('circle',{cx:x,cy:y,r:.95,fill:'#b8dbdf'}));const t=svg('text',{x:x+2,y:y-2});t.textContent=c.name;k.append(t);g.append(k)}
+ }
+ async function refreshHealth(force=false){
+  const token=++healthToken,el=$('map-health-list');el.textContent='Checking collected snapshots…';
+  const defs=Object.values(registry);
+  const results=await Promise.allSettled(defs.map(d=>MapData.load(d.id,force)));
+  if(token!==healthToken)return;el.replaceChildren();
+  for(let i=0;i<defs.length;i++){const d=defs[i],r=results[i],v=r.status==='fulfilled'?r.value:null,age=Date.now()-Date.parse(v?.lastSuccess||''),ok=v?.ok&&!v.clientStale&&Number.isFinite(age)&&age<(d.minutes*2+20)*60000;
+   const row=create('div',undefined,'map-health-row');row.append(create('strong',d.title+' · '+d.provider),create('span',!v?'Unavailable':ok?'Online':v.ok?'Stale':'Degraded',ok?'health-good':'health-bad'),create('small',(v?.lastSuccess?'Last success '+new Date(v.lastSuccess).toLocaleString():'No successful collection')+' · every '+d.minutes+' min'+(v?.durationMs!=null?' · '+v.durationMs+' ms':'')+(v?.error?' · '+v.error:'')));el.append(row)}
+ }
  function changeMode(next){
-  if(next===mode)return;mode=next;country=null;localData=null;localKey++;eventSelected=null;eventData=null;eventError='';eventKey++;eventLoading=false;zoom=1;center=[500,230];
+  if(next===mode)return;if(next!=='news'&&!registry[next]){$('map-stat').textContent='Layer configuration unavailable; reopen the map.';return}
+  mode=next;country=null;localData=null;localKey++;eventSelected=null;clusterItems=null;eventData=null;eventError='';eventKey++;eventLoading=false;zoom=1;center=[500,230];
   for(const b of document.querySelectorAll('[data-map-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mapMode===mode));
-  $('news-map-controls').hidden=mode!=='news';$('event-map-controls').hidden=mode==='news';$('map-news-note').hidden=mode!=='news';$('map-event-note').hidden=mode==='news';$('magnitude-control').hidden=mode!=='earthquakes';
-  $('event-hours').querySelector('[value="720"]').disabled=mode==='earthquakes';$('event-hours').value=mode==='wildfires'?'720':'168';
-  $('map-legend').textContent=mode==='news'?'Teal: country mentions · blue: dedicated national outlets':mode==='earthquakes'?'Amber circles: earthquake magnitude (USGS)':'Orange markers: latest reported wildfire points (NASA EONET)';
+  $('news-map-controls').hidden=mode!=='news';$('event-map-controls').hidden=mode==='news';$('map-news-note').hidden=mode!=='news';$('map-event-note').hidden=mode==='news';$('magnitude-control').hidden=mode!=='earthquakes';$('severity-control').hidden=mode!=='disaster-alerts';
+  const cfg=registry[mode];if(cfg){const sel=$('event-hours');sel.replaceChildren();for(const h of cfg.options){const opt=create('option',h===24?'Last 24 hours':'Last '+h/24+' days');opt.value=String(h);sel.append(opt)}sel.value=String(cfg.hours)}
+  $('map-legend').textContent=mode==='news'?'Teal: country mentions · blue: dedicated national outlets':cfg.provider+' · '+cfg.note;
+  $('map-event-note').textContent=cfg?cfg.note+' Informational only; not an emergency warning service. Boundaries: Natural Earth.':'';
   draw();if(mode!=='news')loadEvents();
  }
  async function loadEvents(force=false){
@@ -89,41 +107,51 @@ const WorldNewsMap=(()=>{
   finally{if(key===eventKey&&mode===kind){eventLoading=false;draw()}}
  }
  function events(){
-  const h=Number($('event-hours').value),min=Number($('map-mag').value),cutoff=Date.now()-h*3600000;
-  return (eventData?.events||[]).filter(e=>Number.isFinite(e.lon)&&Number.isFinite(e.lat)&&Date.parse(e.time)>=cutoff&&(mode!=='earthquakes'||e.magnitude>=min)).sort((a,b)=>Date.parse(b.time)-Date.parse(a.time))
+  const h=Number($('event-hours').value),min=Number($('map-mag').value),severity=$('map-severity').value,cutoff=Date.now()-h*3600000;
+  return (eventData?.events||[]).filter(e=>Number.isFinite(e.lon)&&Number.isFinite(e.lat)&&Date.parse(e.time)>=cutoff&&(mode!=='earthquakes'||e.magnitude>=min)&&(mode!=='disaster-alerts'||severity==='all'||e.severity===severity)).sort((a,b)=>Date.parse(b.time)-Date.parse(a.time))
  }
+ const xy=(lon,lat)=>[(lon+180)/360*1000,(85-lat)/155*460];
+ function linePath(coords,closed=false){let s='',prev=null;for(const p of coords){const [x,y]=xy(p[0],p[1]);s+=(prev===null||Math.abs(p[0]-prev)>180?'M':'L')+x.toFixed(2)+','+y.toFixed(2);prev=p[0]}return s+(closed?'Z':'')}
+ function eventColor(e){return mode==='disaster-alerts'?({red:'#ff6d75',orange:'#ffb454',green:'#7bdab0'}[e.severity]||'#a7b2bf'):registry[mode]?.color||'#83dfc8'}
+ function showGeometry(e){const out=$('world-event-geometry'),color=eventColor(e);if(e.geometry?.type==='MultiPolygon'){for(const poly of e.geometry.coordinates){out.append(svg('path',{d:poly.map(r=>linePath(r,true)).join(''),fill:color,'fill-opacity':.15,stroke:color,'stroke-width':.8,'fill-rule':'evenodd'}))}}if(e.track?.length>1){out.append(svg('path',{d:linePath(e.track),stroke:color,'stroke-width':1.1,'stroke-dasharray':'3 2',fill:'none',opacity:.85}))}}
+ function pick(e){eventSelected=e.id;clusterItems=null;drawEventMap()}
  function drawEventMap(){
-  const land=$('world-land'),pins=$('world-pins');land.replaceChildren();pins.replaceChildren();
-  for(const c of countries){if(c.path)land.append(svg('path',{d:c.path,fill:'#203649',stroke:'#0e202d','stroke-width':.6,'fill-rule':'evenodd','vector-effect':'non-scaling-stroke'}))}
-  const list=events(), color=mode==='earthquakes'?'#f2c36b':'#fa8055';
-  const status=eventLoading?'Loading dataset…':eventError||(!eventData?'Awaiting collection':(eventData.ok?'':'Feed unavailable · showing last available data · ')+((eventData.clientStale||Date.now()-Date.parse(eventData.lastSuccess)>45*60000)?'Stale · ':'')+list.length+' '+(mode==='earthquakes'?'earthquakes':'reported wildfire events')+' · '+(eventData.lastSuccess?'collected '+new Date(eventData.lastSuccess).toLocaleString():'no successful collection'));
-  $('map-stat').textContent=status;
-  for(const e of list.slice().sort((a,b)=>(b.magnitude||0)-(a.magnitude||0))){
-   if(e.lat>85||e.lat< -70)continue;const x=(e.lon+180)/360*1000,y=(85-e.lat)/155*460,r=mode==='earthquakes'?Math.max(2.5,Math.min(12,2+(e.magnitude-2.5)*2)):4.5;
-   const g=svg('g',{transform:'translate('+x+' '+y+')',class:'map-pin',role:'button',tabindex:'0','aria-label':e.title});
-   g.append(svg('circle',{r:r+3,fill:color,opacity:.14}),svg('circle',{r,fill:e.id===eventSelected?'#fff':color,stroke:'#0b1825','stroke-width':.8,opacity:.9}));
-   const t=svg('title',{});t.textContent=e.title+(mode==='earthquakes'?' · M'+e.magnitude:'');g.append(t);
-   const pick=()=>{eventSelected=e.id;drawEventMap()};g.onclick=()=>{if(!dragged)pick()};g.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();pick();$('map-clear').focus()}};pins.append(g)
+  const cfg=registry[mode];if(!cfg)return;const land=$('world-land'),pins=$('world-pins');land.replaceChildren();pins.replaceChildren();$('world-event-geometry').replaceChildren();
+  for(const c of countries){if(c.path)land.append(svg('path',{d:c.path,fill:'url(#land-gradient)',stroke:'#779099','stroke-opacity':.48,'stroke-width':.48,'fill-rule':'evenodd','vector-effect':'non-scaling-stroke'}))}
+  const list=events(),age=Date.now()-Date.parse(eventData?.lastSuccess||'');
+  $('map-stat').textContent=eventLoading?'Loading '+cfg.provider+'…':eventError||(!eventData?'Awaiting collection':(eventData.ok?'':'Feed unavailable · last available data · ')+((eventData.clientStale||!Number.isFinite(age)||age>(cfg.minutes*2+20)*60000)?'Stale · ':'')+list.length.toLocaleString()+' '+cfg.unit+' · '+(eventData.lastSuccess?'collected '+new Date(eventData.lastSuccess).toLocaleString():'no successful collection'));
+  const selected=list.find(e=>e.id===eventSelected);if(selected)showGeometry(selected);else if(mode==='storms'||mode==='floods')for(const e of list.slice(0,60))showGeometry(e);
+  const buckets=new Map(),cell=13/zoom;
+  for(const e of list){if(e.lat>85||e.lat< -70)continue;const [x,y]=xy(e.lon,e.lat);const k=e.id===eventSelected?'selected':Math.floor(x/cell)+','+Math.floor(y/cell);if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(e)}
+  for(const group of buckets.values()){
+   const e=group[0],n=group.length,[x,y]=xy(e.lon,e.lat),color=eventColor(e),r=(n>1?Math.min(12,5+Math.log2(n)):mode==='earthquakes'?Math.max(2.5,Math.min(12,2+(e.magnitude-2.5)*2)):mode==='fire-hotspots'?Math.min(7,2+Math.log2(e.count||1)):4.5)/Math.sqrt(zoom);
+   const g=svg('g',{transform:'translate('+x+' '+y+')',class:'map-pin',role:'button',tabindex:'0','aria-label':n>1?n+' events':e.title});
+   g.append(svg('circle',{r:r+3/Math.sqrt(zoom),fill:color,opacity:.16}),svg('circle',{r,fill:e.id===eventSelected?'#fff':color,stroke:'#0b1825','stroke-width':.7,opacity:.92}));
+   if(n>1){const t=svg('text',{'text-anchor':'middle','dominant-baseline':'central','font-size':Math.max(3,8/Math.sqrt(zoom)),fill:'#132333','font-weight':800});t.textContent=n;g.append(t)}
+   const title=svg('title',{});title.textContent=n>1?n+' nearby records':e.title;g.append(title);
+   const action=()=>{if(n>1){clusterItems=group;eventSelected=null;if(zoom<8){zoom=Math.min(8,zoom*1.7);center=[x,y]}drawEventMap()}else pick(e)};
+   g.onclick=()=>{if(!dragged)action()};g.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();action()}};pins.append(g)
   }
   renderEvents();view()
  }
  function renderEvents(){
-  const out=$('map-reports');out.replaceChildren();const list=events(),item=list.find(e=>e.id===eventSelected);
-  $('map-selection').textContent=item?item.title:mode==='earthquakes'?'Recent earthquakes':'Reported wildfires';$('map-clear').hidden=!item;
+  const out=$('map-reports');out.replaceChildren();const list=events(),item=list.find(e=>e.id===eventSelected),cfg=registry[mode];if(!cfg)return;
+  $('map-selection').textContent=item?item.title:clusterItems?clusterItems.length+' nearby records':cfg.title;$('map-clear').hidden=!item&&!clusterItems;
   if(item){
-    const p=create('p',(mode==='earthquakes'?'Magnitude '+item.magnitude+(item.magType?' '+item.magType:'')+' · depth '+item.depth+' km · ':'')+item.lat.toFixed(2)+'°, '+item.lon.toFixed(2)+'°','map-disclaimer');out.append(p,create('p','Reported '+new Date(item.time).toLocaleString(),'map-meta'));
-    if(item.url)out.append(reportLink({url:item.url,title:'Official event record ↗'}));
-    for(const s of (item.links||[]))out.append(reportLink({url:s.url,title:(s.id||'Source')+' ↗'}));
-    return
+   const detail=[item.kind,item.country,item.severity?'Alert level: '+item.severity:null,mode==='earthquakes'?'Magnitude '+item.magnitude+' · depth '+item.depth+' km':null,mode==='fire-hotspots'?item.count+' detections · maximum fire radiative power '+item.maxFrp.toFixed(1)+' MW':null,item.unit&&item.magnitude!=null?item.magnitude+' '+item.unit:null,item.closed?'Closed report':null].filter(Boolean).join(' · ');
+   out.append(create('p',detail,'map-disclaimer'),create('p',(item.geometry?.type==='MultiPolygon'?'Footprint vertex: ':mode==='fire-hotspots'?'Grid centre: ':'Reported point: ')+item.lat.toFixed(2)+'°, '+item.lon.toFixed(2)+'°','map-meta'),create('p','Observation/report date '+new Date(item.time).toLocaleString(),'map-meta'));
+   if(item.url)out.append(reportLink({url:item.url,title:'Official source ↗'}));for(const s of (item.links||[]))out.append(reportLink({url:s.url,title:(s.id||'Source')+' ↗'}));return
   }
-  if(!list.length)out.append(create('p',eventLoading?'Loading events…':'No events in this filter or dataset unavailable.','map-disclaimer'));
-  for(const e of list.slice(0,60)){const b=create('button',undefined,'map-event-row');b.type='button';b.append(create('strong',mode==='earthquakes'?'M '+e.magnitude+' · '+e.title:e.title),create('span',new Date(e.time).toLocaleString(),'map-meta'));b.onclick=()=>{eventSelected=e.id;drawEventMap()};out.append(b)}
-  if(list.length>60)out.append(create('p','Showing 60 of '+list.length+' events; all available points appear on map.','map-disclaimer'));
+  const shown=clusterItems?clusterItems.filter(e=>list.some(x=>x.id===e.id)):list;
+  if(!shown.length)out.append(create('p',eventLoading?'Loading events…':'No matching reports in this dataset and time range.','map-disclaimer'));
+  for(const e of shown.slice(0,80)){const b=create('button',undefined,'map-event-row');b.type='button';b.append(create('strong',(mode==='earthquakes'?'M '+e.magnitude+' · ':mode==='fire-hotspots'?e.count+' detections · ':e.severity?e.severity.toUpperCase()+' · ':'')+e.title),create('span',new Date(e.time).toLocaleString(),'map-meta'));b.onclick=()=>pick(e);out.append(b)}
+  if(shown.length>80)out.append(create('p','Showing 80 of '+shown.length+' records; map includes available locations.','map-disclaimer'));
+  out.append(reportLink({url:cfg.sourceUrl,title:cfg.provider+' ↗'}))
  }
  function init(){
- $('map-toggle').onclick=()=>{const panel=$('map-panel'),show=panel.hidden;panel.hidden=!show;$('map-toggle').setAttribute('aria-expanded',String(show));$('map-toggle').textContent=show?'Hide world map':'Open world map';if(show){open();draw();if(mode==='news'&&country)loadCountry();if(mode!=='news')loadEvents()}};
- $('map-region').onchange=showRegion;$('map-hours').onchange=()=>{hours=Number($('map-hours').value);draw()};$('map-country').onchange=()=>choose($('map-country').value);$('map-clear').onclick=()=>{if(mode==='news')choose(null);else{eventSelected=null;drawEventMap()}};for(const b of document.querySelectorAll('[data-map-mode]'))b.onclick=()=>changeMode(b.dataset.mapMode);$('event-hours').onchange=$('map-mag').onchange=()=>{eventSelected=null;draw()};$('map-refresh').onclick=()=>{if(mode==='news'){if(country)loadCountry(true);else $('refresh').click()}else loadEvents(true)};
- $('map-zoom-in').onclick=()=>{zoom=Math.min(4,zoom*1.5);view()};$('map-zoom-out').onclick=()=>{zoom=Math.max(1,zoom/1.5);view()};$('map-reset').onclick=()=>{zoom=1;center=[500,230];view()};
+ $('map-toggle').onclick=()=>{const panel=$('map-panel'),show=panel.hidden;panel.hidden=!show;$('map-toggle').setAttribute('aria-expanded',String(show));$('map-toggle').textContent=show?'Hide world map':'Open world map';if(show){open().then(refreshHealth);draw();if(mode==='news'&&country)loadCountry();if(mode!=='news')loadEvents()}};
+ $('map-region').onchange=showRegion;$('map-hours').onchange=()=>{hours=Number($('map-hours').value);draw()};$('map-country').onchange=()=>choose($('map-country').value);$('map-clear').onclick=()=>{if(mode==='news')choose(null);else{eventSelected=null;clusterItems=null;drawEventMap()}};for(const b of document.querySelectorAll('[data-map-mode]'))b.onclick=()=>changeMode(b.dataset.mapMode);$('event-hours').onchange=$('map-mag').onchange=$('map-severity').onchange=()=>{eventSelected=null;clusterItems=null;draw()};$('map-refresh').onclick=()=>{refreshHealth(true);if(mode==='news'){if(country)loadCountry(true);else $('refresh').click()}else loadEvents(true)};
+ $('map-zoom-in').onclick=()=>{zoom=Math.min(8,zoom*1.5);if(mode!=='news')drawEventMap();else view()};$('map-zoom-out').onclick=()=>{zoom=Math.max(1,zoom/1.5);if(mode!=='news')drawEventMap();else view()};$('map-reset').onclick=()=>{zoom=1;center=[500,230];if(mode!=='news')drawEventMap();else view()};
  const el=$('world-svg');el.addEventListener('pointerdown',e=>{dragged=false;if(zoom===1||e.button!==0)return;drag={x:e.clientX,y:e.clientY,c:[...center],id:e.pointerId}});el.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>5){dragged=true;el.setPointerCapture(e.pointerId);const rect=el.getBoundingClientRect(),scale=Math.min(rect.width/(1000/zoom),rect.height/(460/zoom));center=[drag.c[0]-dx/scale,drag.c[1]-dy/scale];view()}});for(const type of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(type,()=>{drag=null});el.addEventListener('pointerleave',()=>{if(!dragged)drag=null});
  }
  return {init,update};

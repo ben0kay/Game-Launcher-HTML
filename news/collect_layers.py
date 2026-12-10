@@ -3,6 +3,8 @@ import concurrent.futures as cf
 import datetime as dt
 import json
 import math
+import time
+from event_parsers import eonet,gdacs,firms
 import pathlib
 import subprocess
 import sys
@@ -10,6 +12,7 @@ import urllib.request
 from collect import collect, utc_now, ROOT, UTC
 
 CATALOG=json.loads((ROOT/"country-sources.json").read_text())
+REGISTRY=json.loads((ROOT/"layer-registry.json").read_text())
 QUAKE="https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson"
 FIRE="https://eonet.gsfc.nasa.gov/api/v3/events?category=wildfires&status=open&days=30"
 OUT=pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else ROOT
@@ -62,15 +65,31 @@ def fires(raw):
             break
     return result
 
-def layer(key,url,parse):
-    name=key+".json"
+def layer_config(cfg):
+    name=cfg["id"]+".json";previous=old(name)
+    last=previous.get("generatedAt")
+    if last and previous.get("ok"):
+        try:
+            age=(dt.datetime.now(UTC)-dt.datetime.fromisoformat(last)).total_seconds()
+            if age<cfg["minutes"]*60-120:
+                write(name,previous);return
+        except (TypeError,ValueError):pass
+    start=time.monotonic()
     try:
-        events=parse(fetch(url))
+        if cfg["parser"]=="firms":
+            req=urllib.request.Request(cfg["url"],headers={"User-Agent":"NewsStation/1.2"})
+            with urllib.request.urlopen(req,timeout=35) as response:raw=response.read(30_000_001)
+            if len(raw)>30_000_000:raise ValueError("FIRMS data too large")
+            events=firms(raw)
+        else:
+            parser={"quakes":quakes,"eonet":eonet,"gdacs":gdacs}[cfg["parser"]]
+            events=parser(fetch(cfg["url"]))
         obj=dict(ok=True,generatedAt=utc_now(),lastSuccess=utc_now(),events=events)
     except Exception as e:
-        previous=old(name);obj=dict(ok=False,generatedAt=utc_now(),lastSuccess=previous.get("lastSuccess"),events=previous.get("events",[]),error=str(e)[:180])
+        obj=dict(ok=False,generatedAt=utc_now(),lastSuccess=previous.get("lastSuccess"),events=previous.get("events",[]),error=str(e)[:180])
+    obj.update(provider=cfg["provider"],intervalMinutes=cfg["minutes"],durationMs=round((time.monotonic()-start)*1000))
     write(name,obj)
-    print(key,len(obj["events"]),"online" if obj["ok"] else obj.get("error"))
+    print(cfg["id"],len(obj["events"]),"online" if obj["ok"] else obj.get("error"))
 
 def national_feeds():
     jobs=[(country,s) for country,feeds in CATALOG.items() for s in feeds]
@@ -97,6 +116,6 @@ def national_feeds():
 
 if __name__=="__main__":
     OUT.mkdir(parents=True,exist_ok=True)
-    with cf.ThreadPoolExecutor(max_workers=3) as pool:
-        tasks=[pool.submit(layer,"earthquakes",QUAKE,quakes),pool.submit(layer,"wildfires",FIRE,fires),pool.submit(national_feeds)]
+    with cf.ThreadPoolExecutor(max_workers=8) as pool:
+        tasks=[pool.submit(layer_config,cfg) for cfg in REGISTRY]+[pool.submit(national_feeds)]
         for task in tasks: task.result()

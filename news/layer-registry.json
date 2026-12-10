@@ -1,0 +1,130 @@
+[
+  {
+    "id": "earthquakes",
+    "title": "Earthquakes",
+    "provider": "USGS",
+    "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_week.geojson",
+    "parser": "quakes",
+    "color": "#f2c36b",
+    "hours": 168,
+    "options": [
+      24,
+      72,
+      168
+    ],
+    "minutes": 15,
+    "unit": "earthquakes",
+    "note": "Magnitude 2.5+; size indicates magnitude. Preliminary estimates.",
+    "sourceUrl": "https://earthquake.usgs.gov/earthquakes/map/"
+  },
+  {
+    "id": "wildfires",
+    "title": "Wildfire events",
+    "provider": "NASA EONET",
+    "url": "https://eonet.gsfc.nasa.gov/api/v3/events?category=wildfires&status=open&days=30",
+    "parser": "eonet",
+    "color": "#fa8055",
+    "hours": 720,
+    "options": [
+      24,
+      72,
+      168,
+      720
+    ],
+    "minutes": 15,
+    "unit": "reported fire events",
+    "note": "Curated reports, including prescribed burns; not comprehensive. Use Fire hotspots for satellite coverage.",
+    "sourceUrl": "https://eonet.gsfc.nasa.gov/"
+  },
+  {
+    "id": "fire-hotspots",
+    "title": "Fire hotspots",
+    "provider": "NASA FIRMS / NOAA-20 VIIRS",
+    "url": "https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-20-viirs-c2/csv/J1_VIIRS_C2_Global_24h.csv",
+    "parser": "firms",
+    "color": "#ff704d",
+    "hours": 24,
+    "options": [
+      24
+    ],
+    "minutes": 60,
+    "unit": "hotspot grid cells",
+    "note": "Global satellite thermal detections grouped into 0.25° cells; nominal/high confidence. Not confirmed wildfires; agricultural burns and other heat sources may appear.",
+    "sourceUrl": "https://firms.modaps.eosdis.nasa.gov/map/"
+  },
+  {
+    "id": "volcanoes",
+    "title": "Volcanoes",
+    "provider": "NASA EONET",
+    "url": "https://eonet.gsfc.nasa.gov/api/v3/events?category=volcanoes&status=open&days=90",
+    "parser": "eonet",
+    "color": "#ef8bc1",
+    "hours": 2160,
+    "options": [
+      168,
+      720,
+      2160
+    ],
+    "minutes": 60,
+    "unit": "reported volcanic events",
+    "note": "Curated open volcano events; latest observations, not eruption forecasts.",
+    "sourceUrl": "https://eonet.gsfc.nasa.gov/"
+  },
+  {
+    "id": "storms",
+    "title": "Storms",
+    "provider": "NASA EONET",
+    "url": "https://eonet.gsfc.nasa.gov/api/v3/events?category=severeStorms&status=all&days=30",
+    "parser": "eonet",
+    "color": "#b1a3ff",
+    "hours": 720,
+    "options": [
+      24,
+      72,
+      168,
+      720
+    ],
+    "minutes": 15,
+    "unit": "reported storm events",
+    "note": "Includes recently closed events. Tracks are past observations, not forecasts.",
+    "sourceUrl": "https://eonet.gsfc.nasa.gov/"
+  },
+  {
+    "id": "floods",
+    "title": "Floods",
+    "provider": "NASA EONET",
+    "url": "https://eonet.gsfc.nasa.gov/api/v3/events?category=floods&status=all&days=30",
+    "parser": "eonet",
+    "color": "#66c7ff",
+    "hours": 720,
+    "options": [
+      24,
+      72,
+      168,
+      720
+    ],
+    "minutes": 60,
+    "unit": "reported flood events",
+    "note": "Curated flood reports, not comprehensive. Supplied footprints where available.",
+    "sourceUrl": "https://eonet.gsfc.nasa.gov/"
+  },
+  {
+    "id": "disaster-alerts",
+    "title": "Disaster alerts",
+    "provider": "GDACS",
+    "url": "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH",
+    "parser": "gdacs",
+    "color": "#eac47c",
+    "hours": 720,
+    "options": [
+      24,
+      72,
+      168,
+      720
+    ],
+    "minutes": 15,
+    "unit": "disaster alerts",
+    "note": "Provider-assigned green/orange/red alert level; grey unknown. Latest search results, up to 100.",
+    "sourceUrl": "https://www.gdacs.org/"
+  }
+]

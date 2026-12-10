@@ -1,0 +1,1 @@
+const assert=require('node:assert/strict');const r=require('./layer-registry.json');assert.equal(r.length,7);assert.equal(new Set(r.map(x=>x.id)).size,7);assert(r.every(x=>x.options.includes(x.hours)&&x.url.startsWith('https://')));const a=require('./map-atlas.json');assert(a.cities.length>100&&a.rivers.length>0&&a.lakes.length>0);console.log('Registry and atlas tests passed');
