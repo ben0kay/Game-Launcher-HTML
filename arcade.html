@@ -124,6 +124,26 @@
 .dev-tag-filters button{cursor:pointer;min-height:34px}.dev-tag-filters .dev-stage-tag{font-size:12px}.dev-tag-filter{display:inline-flex;border-radius:6px;background:transparent;border:1px solid transparent;padding:2px;flex:none}.dev-tag-filter[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.dev-tag-filter:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.dev-tag-count{font-weight:650;margin-left:4px;opacity:.8}
 .dev-tag-filters .chip{font-size:12px;padding:5px 10px;flex:none}
 @media(max-width:700px){.dev-tag-bar{padding:7px;margin-bottom:8px;gap:4px}.dev-tag-filters{flex-wrap:nowrap;overflow-x:auto;padding:3px 2px 5px}.dev-tag-filters .dev-stage-tag{white-space:nowrap}.grid.compact .dev-tag-row{gap:3px}.grid.compact .dev-stage-tag{font-size:10px;min-height:20px;padding:3px 5px 3px 16px;clip-path:polygon(8px 0,100% 0,100% 100%,8px 100%,0 50%);-webkit-mask-image:radial-gradient(circle at 7px 50%,transparent 2.5px,#000 3px);mask-image:radial-gradient(circle at 7px 50%,transparent 2.5px,#000 3px)}}
+
+/* Wide desktop catalogue. Phone compact/ultra-compact and desktop list mode
+   retain their existing layouts. Use explicit columns on wide viewports. */
+@media(min-width:701px){
+ #library.shell{max-width:1680px;padding-left:clamp(18px,3vw,44px);padding-right:clamp(18px,3vw,44px)}
+ #library .grid:not(.compact):not(.list-view){grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+ #library .grid.compact:not(.list-view){grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ #library .grid .card{min-width:0}
+}
+@media(min-width:1000px){
+ #library .grid:not(.compact):not(.list-view){grid-template-columns:repeat(3,minmax(0,1fr))}
+ #library .grid.compact:not(.list-view){grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:1200px){
+ #library .grid:not(.compact):not(.list-view){grid-template-columns:repeat(4,minmax(0,1fr))}
+ #library .grid.compact:not(.list-view){grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(min-width:1440px){
+ #library .grid.compact:not(.list-view){grid-template-columns:repeat(6,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
