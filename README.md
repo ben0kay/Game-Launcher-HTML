@@ -84,7 +84,7 @@ Follow the complete [game-integration standard in AGENTS.md](AGENTS.md). Every n
 
 ## Arcade browsing and game information
 
-- Cinematic generated or owner-approved key art is the default cover standard (see AGENTS.md). Store optimized local WebP assets in `assets/covers/<game-id>.webp` and register the `cover` field. Seventeen earlier games have registered cinematic artwork with SVG fallbacks; Neon Requiem, Snooker 3D and DemonStar Rebuild use distinct inline SVG fallbacks until cinematic WebP files can be uploaded.
+- Cinematic generated or owner-approved key art is the default cover standard (see AGENTS.md). Store optimized local WebP assets in `assets/covers/<game-id>.webp` and register the `cover` field. Seventeen earlier games have registered cinematic artwork with SVG fallbacks; DemonStar Rebuild also has a locally stored 480 × 270 cinematic WebP preview with its original SVG fallback retained. Neon Requiem and Snooker 3D use distinct inline SVG fallbacks until cinematic WebP files can be uploaded.
 
 - Sort by catalogue order, title, update date or last played. Compact view and sorting preferences are stored locally in the browser.
 - On phones (up to 700px wide), Compact View is the default and uses two columns, smaller covers and controls, a condensed header, horizontally scrollable category filters and collapsible developer tools. Mobile and desktop layout preferences are saved independently; Large View remains available.
@@ -184,7 +184,7 @@ GitHub Pages configuration: **Deploy from a branch → main → / (root)**. Chec
 
 - Snooker 3D v1.3.0: registered as a separate Sports game from Snooker Club, using its own `snooker3d` settings and career keys, supplied editor URL, Info profile, custom SVG fallback and four comparison/refinement phases. All seven inline scripts parse, required DOM IDs exist, and isolated rack/shot physics test passed. Real-browser WebGL, full frame/rules, tournament and in-game offline re-export remain unverified. No game source was changed. Cinematic WebP upload remains outstanding.
 
-- DemonStar Rebuild: added the separate Phase 1 standalone export and supplied editor link. Guarded the missing `btnDownload` event binding (the offline exporter intentionally removes its own download row), which previously prevented main-loop initialization. Verified exact patched game blob against the uploaded source, JavaScript syntax, and Chromium smoke tests via loaded HTML (Start, Pause, Resume, Main Menu; no page errors). The browser policy blocked direct file navigation; full mission, touch, audible sound and live deployment remain untested. Gameplay and original DemonStar file were not changed. The rebuild uses its own SVG cover fallback and dedicated Ideas roadmap.
+- DemonStar Rebuild: added the separate Phase 1 standalone export and supplied editor link. Guarded the missing `btnDownload` event binding (the offline exporter intentionally removes its own download row), which previously prevented main-loop initialization. Verified exact patched game blob against the uploaded source, JavaScript syntax, and Chromium smoke tests via loaded HTML (Start, Pause, Resume, Main Menu; no page errors). The browser policy blocked direct file navigation; full mission, touch, audible sound and live deployment remain untested. Gameplay and original DemonStar file were not changed. The rebuild retains its own SVG cover fallback and dedicated Ideas roadmap; a cinematic WebP preview is now registered.
 
 
 ### December 8 export refresh
