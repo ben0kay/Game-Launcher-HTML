@@ -137,7 +137,7 @@
 <section class="dev-tag-bar" id="dev-tag-bar" aria-label="Development stage filters" hidden><div class="dev-tag-heading"><strong>Development tags</strong><span class="small" id="dev-tag-summary">Shared across devices · Assigned in the repository</span></div><div class="dev-tag-filters" id="dev-tag-filters" role="group" aria-label="Filter by development tag"></div></section>
 <div class="grid" id="grid"></div>
 <div class="empty" id="empty" hidden><strong>No matching games</strong><p>Try a different search or category.</p><button class="btn" id="reset" style="margin-top:15px">Clear filters</button></div>
-<noscript><p>JavaScript is required for the library. Open the games directly:</p><p><a href="games/demonstar-offline.html">Ben's DemonStar</a> · <a href="games/demonstar-rebuild-offline.html">Ben's DemonStar — Rebuild</a> · <a href="games/bens-word-mojo-gold-offline.html">Ben's Word Mojo Gold</a> · <a href="games/nexus-command-offline.html">Nexus Command</a> · <a href="games/castle-wars-kingdoms-rise.html">Castle Wars: Kingdoms Rise</a> · <a href="games/dark-signal-rogue-sector-offline.html">Dark Signal: Rogue Sector</a> · <a href="games/neon-bastion-offline.html">Neon Bastion</a> · <a href="games/planetfall-offline.html">Planetfall</a> · <a href="games/stellar-bastion-offline.html">Stellar Bastion</a> · <a href="games/embervale-offline.html">Embervale</a> · <a href="games/fractured-horizons-offline.html">Fractured Horizons</a> · <a href="games/stellar-forge-offline.html">Stellar Forge</a> · <a href="games/rts-movement-lab.html">RTS Movement Lab</a> · <a href="games/terra-ascendant-offline.html">Terra Ascendant</a> · <a href="games/snooker-club-offline.html">Snooker Club</a> · <a href="games/starfall-frontier-offline.html">Starfall Frontier</a> · <a href="games/castle-of-bricks-offline.html">Castle of Bricks</a></p><p><a href="games/galactic-foundry-offline.html">Galactic Foundry</a> · <a href="games/neon-requiem-offline.html">Neon Requiem</a> · <a href="games/snooker-3d-offline-v1.3.0.html">Snooker 3D</a> · <a href="games/blast-thru-offline.html">Blast Thru — Classic Recreation</a> · <a href="games/terra-machine-war-exp01-phase5-offline.html">Terra-Machine War</a> · <a href="games/whispering-pines-offline.html">Whispering Pines</a></p></noscript>
+<noscript><p>JavaScript is required for the library. Open the games directly:</p><p><a href="games/demonstar-offline.html">Ben's DemonStar</a> · <a href="games/demonstar-rebuild-offline.html">Ben's DemonStar — Rebuild</a> · <a href="games/bens-word-mojo-gold-offline.html">Ben's Word Mojo Gold</a> · <a href="games/nexus-command-offline.html">Nexus Command</a> · <a href="games/castle-wars-kingdoms-rise.html">Castle Wars: Kingdoms Rise</a> · <a href="games/dark-signal-rogue-sector-offline.html">Dark Signal: Rogue Sector</a> · <a href="games/neon-bastion-offline.html">Neon Bastion</a> · <a href="games/planetfall-offline.html">Planetfall</a> · <a href="games/stellar-bastion-offline.html">Stellar Bastion</a> · <a href="games/embervale-offline.html">Embervale</a> · <a href="games/fractured-horizons-offline.html">Fractured Horizons</a> · <a href="games/stellar-forge-offline.html">Stellar Forge</a> · <a href="games/rts-movement-lab.html">RTS Movement Lab</a> · <a href="games/terra-ascendant-offline.html">Terra Ascendant</a> · <a href="games/snooker-club-offline.html">Snooker Club</a> · <a href="games/starfall-frontier-offline.html">Starfall Frontier</a> · <a href="games/castle-of-bricks-offline.html">Castle of Bricks</a></p><p><a href="games/galactic-foundry-offline.html">Galactic Foundry</a> · <a href="games/neon-requiem-offline.html">Neon Requiem</a> · <a href="games/snooker-3d-offline-v1.3.0.html">Snooker 3D</a> · <a href="games/blast-thru-offline.html">Blast Thru — Classic Recreation</a> · <a href="games/terra-machine-war-exp01-phase5-offline.html">Terra-Machine War</a> · <a href="games/whispering-pines-offline.html">Whispering Pines</a></p><p><a href="games/imperium-offline.html">Starfall</a></p></noscript>
 <footer class="foot"><span>BEN'S ARCADE • Game launcher v1.25</span><span>Play locally or host online · Play opens each game in its own tab</span></footer>
 <div class="launcher-dock" id="launcher-dock" role="group" aria-label="Always available game browsing controls"><span class="small" id="count" aria-live="polite"></span><select id="sort" aria-label="Sort games"><option value="default">Sort: Default</option><option value="az">Title: A–Z</option><option value="za">Title: Z–A</option><option value="updated">Recently updated</option><option value="oldest">Oldest updated</option><option value="played">Last played</option></select><button class="btn" id="view-toggle" type="button" aria-pressed="false">Compact view</button><button class="btn" id="developer-toggle" type="button" aria-pressed="false">Developer mode: Off</button></div>
 </main>
@@ -7848,38 +7848,51 @@ const GAMES = [
   },
   {
     "id": "imperium",
-    "title": "Imperium",
+    "title": "Starfall",
     "category": "Strategy",
     "planned": false,
     "file": "games/imperium-offline.html",
     "theme": "imperium",
-    "description": "Procedural grand-conquest strategy foundation: explore a 3D world of provinces, collect taxes, recruit warbands and enter individual territory battle maps.",
-    "summary": "Imperium — Grand Conquest is an early strategy prototype built around a procedural world map. Inspect territories and faction borders, recruit warbands in your own provinces, and collect taxes by ending turns. Switch between Classic and sci-fi Xenon worlds, or load individual provinces as roamable 3D battle maps. The current build establishes the campaign and terrain foundations; full real-time battles and conquest systems should not be assumed complete.",
+    "description": "Procedural sci-fi conquest strategy: forge a 3D world, inspect faction sectors, collect credits, recruit squads and explore terrain-linked 3D battle maps.",
+    "summary": "Starfall — Alien Conquest is a turn-based strategy foundation with a procedural 3D campaign world and roamable 3D battle maps derived from its geography. Generate Verdant or Xenon worlds with configurable terrain features and sector sizes, inspect faction territory and field intelligence, recruit squads and collect revenue. The game currently supports terrain exploration and basic economy; marching armies, sieges, AI invasions and real-time combat remain future development.",
     "contents": [
       {
-        "title": "World & campaign foundation",
+        "title": "World forge & strategic geography",
         "items": [
-          "Procedural world generation — Classic forests, seas and snowy peaks or Xenon alien terrain; selectable seeds and world size.",
-          "Province inspection — Terrain, faction ownership, tax income, garrison and adjacent territories; minimap and map navigation.",
-          "Turn-based economy — Collect taxes from held provinces and recruit warbands for 60 gold."
+          "Two world themes — Verdant green terrain and Xenon alien landscapes with volcanoes, crystal fields and toxic basins.",
+          "Seeded generation — Choose world scale, average sector size, sector-size variation, peak relief, inland lakes and river counts; share a seed and map shape.",
+          "Six factions — Vanguard Compact, Mycel Collective, Meridian Exchange, Halcyon Array, Helion Dominion and Freeholds.",
+          "Sector intelligence — Inspect terrain, owner, yield, garrison, neighbors, climate, weather, size and sea access."
         ]
       },
       {
-        "title": "3D territory exploration",
+        "title": "Terrain-linked 3D battle maps",
         "items": [
-          "Load Map — Enter a selected province's roamable 3D battle map and return to the strategic world map.",
-          "Camera — Pan, zoom, orbit and WASD movement; borders, labels, terrain, shadows and motion toggles."
+          "Load Map — Open a land sector as a roamable 3D scene, then return to the world map.",
+          "Shared geography — The local scene samples the world heightfield, terrain albedo and environmental masks, then adds seeded detail and scaled relief.",
+          "Local variation — Sector area influences playable map size; local terrain and theme influence environmental detail, vegetation and hazards.",
+          "Navigation — Orbit, zoom and WASD roaming; world map minimap, pan, zoom and graphics toggles."
         ]
       },
       {
-        "title": "Development scope",
+        "title": "Campaign economy & current scope",
         "items": [
-          "Current export — Campaign-map and battle-terrain foundation; not a completed real-time battle system.",
-          "Perchance editor link retained in Developer Mode."
+          "Turn-based economy — Earn credits from held sectors and recruit squads for 60 credits.",
+          "Time — End Turn advances the shared day/night clock; the battlefield also shares the world clock.",
+          "Persistence — Campaign saves keyed to world seed, shape and generation settings; settings stored locally.",
+          "Development scope — Foundation only: full marching armies, sieges, diplomacy, AI invasions and battlefield combat are not yet implemented."
+        ]
+      },
+      {
+        "title": "Tools & presentation",
+        "items": [
+          "Campaign and Test — Generate a new world or enter the existing map for exploration.",
+          "Download Map Code — Export a readable world-map source pack for development and reuse.",
+          "Rendering — Embedded Three.js r160, terrain, borders, labels, shadows and motion options."
         ]
       }
     ],
-    "updatedAt": "2026-12-09T23:29:00Z",
+    "updatedAt": "2026-12-10T07:02:00Z",
     "infoStats": [
       {
         "value": "2",
@@ -7890,8 +7903,12 @@ const GAMES = [
         "label": "Factions"
       },
       {
-        "value": "60g",
+        "value": "60 cr",
         "label": "Recruit cost"
+      },
+      {
+        "value": "3D",
+        "label": "Linked map views"
       }
     ]
   },
