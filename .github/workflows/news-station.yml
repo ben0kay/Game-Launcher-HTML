@@ -13,6 +13,9 @@ on:
       - 'news/geography.js'
       - 'news/world-map.js'
       - 'news/world-map.json'
+      - 'news/country-sources.json'
+      - 'news/collect_layers.py'
+      - 'news/map-layers.js'
       - 'news/test_*'
       - 'news/check_map_snapshot.cjs'
       - '.github/workflows/news-station.yml'
@@ -36,6 +39,8 @@ jobs:
           node --check news/world-map.js
           node news/test_geography.cjs
           python3 news/test_collect.py
+          node --check news/map-layers.js
+          python3 news/test_layers.py
       - name: Collect and publish RSS snapshot
         shell: bash
         run: |
@@ -52,8 +57,13 @@ jobs:
           fi
           python3 news/collect.py "$RUNNER_TEMP/previous.json" "$RUNNER_TEMP/latest.json"
           node news/check_map_snapshot.cjs "$RUNNER_TEMP/latest.json"
-          blob="$(git hash-object -w "$RUNNER_TEMP/latest.json")"
-          tree="$(printf '100644 blob %s\tlatest.json\n' "$blob" | git mktree)"
+          mkdir -p "$RUNNER_TEMP/map-data"
+          python3 news/collect_layers.py "$RUNNER_TEMP/map-data" "$parent"
+          cp "$RUNNER_TEMP/latest.json" "$RUNNER_TEMP/map-data/latest.json"
+          tree="$(for file in "$RUNNER_TEMP/map-data/"*.json; do
+            blob="$(git hash-object -w "$file")"
+            printf '100644 blob %s\t%s\n' "$blob" "$(basename "$file")"
+          done | git mktree)"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           if [ -n "$parent" ]; then

@@ -1,0 +1,326 @@
+{
+  "CAN": [
+    {
+      "id": "national-can-0",
+      "name": "CBC News",
+      "language": "en",
+      "url": "https://www.cbc.ca/webfeed/rss/rss-canada",
+      "website": "https://www.cbc.ca/news/canada",
+      "category": "National news"
+    },
+    {
+      "id": "national-can-1",
+      "name": "Global News",
+      "language": "en",
+      "url": "https://globalnews.ca/canada/feed/",
+      "website": "https://globalnews.ca/canada/",
+      "category": "National news"
+    }
+  ],
+  "USA": [
+    {
+      "id": "national-usa-2",
+      "name": "NPR",
+      "language": "en",
+      "url": "https://feeds.npr.org/1003/rss.xml",
+      "website": "https://www.npr.org/sections/national/",
+      "category": "National news"
+    },
+    {
+      "id": "national-usa-3",
+      "name": "ABC News",
+      "language": "en",
+      "url": "https://abcnews.go.com/abcnews/usheadlines",
+      "website": "https://abcnews.go.com/US",
+      "category": "National news"
+    }
+  ],
+  "GBR": [
+    {
+      "id": "national-gbr-4",
+      "name": "BBC News",
+      "language": "en",
+      "url": "https://feeds.bbci.co.uk/news/uk/rss.xml",
+      "website": "https://www.bbc.com/news/uk",
+      "category": "National news"
+    },
+    {
+      "id": "national-gbr-5",
+      "name": "Sky News",
+      "language": "en",
+      "url": "https://feeds.skynews.com/feeds/rss/uk.xml",
+      "website": "https://news.sky.com/uk",
+      "category": "National news"
+    }
+  ],
+  "AUS": [
+    {
+      "id": "national-aus-6",
+      "name": "ABC News Australia",
+      "language": "en",
+      "url": "https://www.abc.net.au/news/feed/51120/rss.xml",
+      "website": "https://www.abc.net.au/news/",
+      "category": "National news"
+    }
+  ],
+  "NZL": [
+    {
+      "id": "national-nzl-7",
+      "name": "RNZ",
+      "language": "en",
+      "url": "https://www.rnz.co.nz/rss/national.xml",
+      "website": "https://www.rnz.co.nz/news/national",
+      "category": "National news"
+    }
+  ],
+  "IRL": [
+    {
+      "id": "national-irl-8",
+      "name": "RTÉ News",
+      "language": "en",
+      "url": "https://www.rte.ie/feeds/rss/?index=/news/ireland/",
+      "website": "https://www.rte.ie/news/ireland/",
+      "category": "National news"
+    }
+  ],
+  "FRA": [
+    {
+      "id": "national-fra-9",
+      "name": "France 24",
+      "language": "en",
+      "url": "https://www.france24.com/en/france/rss",
+      "website": "https://www.france24.com/en/france/",
+      "category": "National news"
+    },
+    {
+      "id": "national-fra-10",
+      "name": "Le Monde",
+      "language": "fr",
+      "url": "https://www.lemonde.fr/societe/rss_full.xml",
+      "website": "https://www.lemonde.fr/societe/",
+      "category": "National news"
+    }
+  ],
+  "DEU": [
+    {
+      "id": "national-deu-11",
+      "name": "Tagesschau",
+      "language": "de",
+      "url": "https://www.tagesschau.de/inland/index~rss2.xml",
+      "website": "https://www.tagesschau.de/inland/",
+      "category": "National news"
+    },
+    {
+      "id": "national-deu-12",
+      "name": "DW Germany",
+      "language": "en",
+      "url": "https://rss.dw.com/rdf/rss-en-ger",
+      "website": "https://www.dw.com/en/germany/s-1432",
+      "category": "National news"
+    }
+  ],
+  "IND": [
+    {
+      "id": "national-ind-13",
+      "name": "Times of India",
+      "language": "en",
+      "url": "https://timesofindia.indiatimes.com/rssfeeds/-2128936835.cms",
+      "website": "https://timesofindia.indiatimes.com/india",
+      "category": "National news"
+    },
+    {
+      "id": "national-ind-14",
+      "name": "The Hindu",
+      "language": "en",
+      "url": "https://www.thehindu.com/news/national/feeder/default.rss",
+      "website": "https://www.thehindu.com/news/national/",
+      "category": "National news"
+    }
+  ],
+  "JPN": [
+    {
+      "id": "national-jpn-15",
+      "name": "NHK",
+      "language": "ja",
+      "url": "https://www.nhk.or.jp/rss/news/cat0.xml",
+      "website": "https://www.nhk.or.jp/news/",
+      "category": "National news"
+    },
+    {
+      "id": "national-jpn-16",
+      "name": "The Japan Times",
+      "language": "en",
+      "url": "https://www.japantimes.co.jp/feed/",
+      "website": "https://www.japantimes.co.jp/",
+      "category": "National news"
+    }
+  ],
+  "KOR": [
+    {
+      "id": "national-kor-17",
+      "name": "Yonhap News",
+      "language": "ko",
+      "url": "https://www.yna.co.kr/rss/news.xml",
+      "website": "https://www.yna.co.kr/",
+      "category": "National news"
+    },
+    {
+      "id": "national-kor-18",
+      "name": "Yonhap English",
+      "language": "en",
+      "url": "https://en.yna.co.kr/RSS/news.xml",
+      "website": "https://en.yna.co.kr/",
+      "category": "National news"
+    }
+  ],
+  "ITA": [
+    {
+      "id": "national-ita-19",
+      "name": "ANSA",
+      "language": "it",
+      "url": "https://www.ansa.it/sito/ansait_rss.xml",
+      "website": "https://www.ansa.it/",
+      "category": "National news"
+    }
+  ],
+  "ESP": [
+    {
+      "id": "national-esp-20",
+      "name": "El País",
+      "language": "es",
+      "url": "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/espana/portada",
+      "website": "https://elpais.com/espana/",
+      "category": "National news"
+    }
+  ],
+  "NLD": [
+    {
+      "id": "national-nld-21",
+      "name": "NOS",
+      "language": "nl",
+      "url": "https://feeds.nos.nl/nosnieuwsbinnenland",
+      "website": "https://nos.nl/nieuws",
+      "category": "National news"
+    }
+  ],
+  "POL": [
+    {
+      "id": "national-pol-22",
+      "name": "TVN24",
+      "language": "pl",
+      "url": "https://tvn24.pl/najnowsze.xml",
+      "website": "https://tvn24.pl/",
+      "category": "National news"
+    }
+  ],
+  "SWE": [
+    {
+      "id": "national-swe-23",
+      "name": "SVT Nyheter",
+      "language": "sv",
+      "url": "https://www.svt.se/nyheter/rss.xml",
+      "website": "https://www.svt.se/nyheter/",
+      "category": "National news"
+    }
+  ],
+  "UKR": [
+    {
+      "id": "national-ukr-24",
+      "name": "Ukrainska Pravda",
+      "language": "en",
+      "url": "https://www.pravda.com.ua/eng/rss/",
+      "website": "https://www.pravda.com.ua/eng/",
+      "category": "National news"
+    }
+  ],
+  "RUS": [
+    {
+      "id": "national-rus-25",
+      "name": "Meduza",
+      "language": "ru",
+      "url": "https://meduza.io/rss/all",
+      "website": "https://meduza.io/",
+      "category": "National news"
+    }
+  ],
+  "CHN": [
+    {
+      "id": "national-chn-26",
+      "name": "China Daily",
+      "language": "en",
+      "url": "https://www.chinadaily.com.cn/rss/china_rss.xml",
+      "website": "https://www.chinadaily.com.cn/china/",
+      "category": "National news"
+    }
+  ],
+  "BRA": [
+    {
+      "id": "national-bra-27",
+      "name": "Agência Brasil",
+      "language": "pt",
+      "url": "https://agenciabrasil.ebc.com.br/rss/ultimasnoticias/feed.xml",
+      "website": "https://agenciabrasil.ebc.com.br/",
+      "category": "National news"
+    }
+  ],
+  "MEX": [
+    {
+      "id": "national-mex-28",
+      "name": "El Universal",
+      "language": "es",
+      "url": "https://www.eluniversal.com.mx/arc/outboundfeeds/rss/?outputType=xml",
+      "website": "https://www.eluniversal.com.mx/",
+      "category": "National news"
+    }
+  ],
+  "ZAF": [
+    {
+      "id": "national-zaf-29",
+      "name": "News24",
+      "language": "en",
+      "url": "https://feeds.news24.com/articles/news24/TopStories/rss",
+      "website": "https://www.news24.com/",
+      "category": "National news"
+    }
+  ],
+  "ISR": [
+    {
+      "id": "national-isr-30",
+      "name": "Times of Israel",
+      "language": "en",
+      "url": "https://www.timesofisrael.com/feed/",
+      "website": "https://www.timesofisrael.com/",
+      "category": "National news"
+    }
+  ],
+  "SGP": [
+    {
+      "id": "national-sgp-31",
+      "name": "CNA",
+      "language": "en",
+      "url": "https://www.channelnewsasia.com/rssfeeds/8395986",
+      "website": "https://www.channelnewsasia.com/singapore",
+      "category": "National news"
+    }
+  ],
+  "PAK": [
+    {
+      "id": "national-pak-32",
+      "name": "Dawn",
+      "language": "en",
+      "url": "https://www.dawn.com/feeds/home",
+      "website": "https://www.dawn.com/",
+      "category": "National news"
+    }
+  ],
+  "TWN": [
+    {
+      "id": "national-twn-33",
+      "name": "Taipei Times",
+      "language": "en",
+      "url": "https://www.taipeitimes.com/xml/index.rss",
+      "website": "https://www.taipeitimes.com/",
+      "category": "National news"
+    }
+  ]
+}

@@ -48,7 +48,7 @@ if(snapshot&&!groups.length&&!failed)$('status').textContent=prefs.view==='multi
 groups=groups.map(g=>({...g,lead:g.articles.find(a=>matching.has(a.url))||g.articles[0]}));
 $('articles').classList.toggle('compact',!!prefs.compact);$('compact').setAttribute('aria-pressed',String(!!prefs.compact));$('images').setAttribute('aria-pressed',String(prefs.images));$('images').textContent='Images: '+(prefs.images?'on':'off');$('articles').replaceChildren();
 for(const group of groups.slice(0,visible)){$('articles').append(articleCard(group))}
-$('more').hidden=visible>=groups.length;updateTicker();WorldNewsMap.update(filtered)}
+$('more').hidden=visible>=groups.length;updateTicker();WorldNewsMap.update(all)}
 function articleCard(group){
 const reports=group.articles,a=group.lead||reports[0],card=node('article','article'),meta=node('div','meta');
 meta.append(node('span','category',a.categories.join(' / ')),node('span','','·'),node('span','',timeAgo(a.publishedAt)));if(a.publishedAt)meta.lastChild.title=new Date(a.publishedAt).toLocaleString();
