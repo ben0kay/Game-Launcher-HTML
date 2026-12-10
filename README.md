@@ -6,12 +6,17 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 
 **Games:** https://ben0kay.github.io/Game-Launcher-HTML/arcade.html
 
+**News Station:** https://ben0kay.github.io/Game-Launcher-HTML/news.html
+
 ## Repository structure
 
 | File | Purpose |
 | --- | --- |
 | `AGENTS.md` | Mandatory game-integration standard for AI contributors. |
 | `index.html` | Main homepage and navigation hub. Add future section links here. |
+| `news.html` | News Station personal RSS reader. |
+| `news/` | News UI assets, shared source catalogue and Python collector. |
+| `.github/workflows/news-station.yml` | Scheduled collector publishing JSON to the separate `news-data` branch. |
 | `arcade.html` | Ben's Arcade: game cards, search, categories, favourites, direct play and optional embedded/fullscreen player. |
 | `games/demonstar-offline.html` | **Ben's DemonStar** — A neon arcade space shooter with missions, bosses and permanent hangar upgrades. |
 | `games/demonstar-rebuild-offline.html` | **Ben's DemonStar — Rebuild** — A separate Phase 1 portrait arcade shooter with one test sortie, three raiders and a three-phase cruiser. |
@@ -185,3 +190,8 @@ GitHub Pages configuration: **Deploy from a branch → main → / (root)**. Chec
 ### December 8 export refresh
 
 Eight source-preserved uploads: Snooker 3D v1.5.0 (existing path), Terra Ascendant, DemonStar Rebuild, Fractured Horizons, Starfall Frontier, Neon Requiem, Blast Thru and Terra-Machine War Phase 5. All eight uploaded scripts passed local Node syntax checks and exact Git blob hashes matched. The ninth supplied export, Galactic Foundry v12.1, was integrated separately at its existing game path. No gameplay fixes or Ideas completion changes. Real-browser smoke tests and live Pages deployment not verified.
+
+
+## News Station foundation
+
+The static reader fetches the public `news-data/latest.json` branch snapshot directly from raw.githubusercontent.com (no Pages rebuild needed). The collector runs on configuration pushes, manually, and at 15-minute scheduled intervals; GitHub scheduling, publisher feeds and CDN caching are best effort. The browser checks for a new snapshot every two minutes when visible. No API key, paid service, article scraping, full article text or third-party imagery. Publisher names and direct links accompany unchanged headlines. Initial sources: BBC News, BBC Sport, Sky News and NASA; review publisher conditions before adding further sources or commercial use. Categories are shared in `news/sources.json`. Source toggles and compact preference are device-local; no account sync. Failed feeds retain their last snapshot with explicit health warnings. The first collection must complete before headlines appear. Run the workflow manually from Actions if needed; public repository scheduled workflows can be disabled after prolonged inactivity. No games or recipe data are modified.

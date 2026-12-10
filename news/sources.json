@@ -1,0 +1,113 @@
+{
+  "categories": [
+    "World",
+    "Canada & US",
+    "UK",
+    "Politics",
+    "Technology",
+    "Business",
+    "Science",
+    "Space",
+    "Sport"
+  ],
+  "sources": [
+    {
+      "id": "bbc-world",
+      "name": "BBC News",
+      "category": "World",
+      "url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+      "website": "https://www.bbc.com/news"
+    },
+    {
+      "id": "bbc-uk",
+      "name": "BBC News",
+      "category": "UK",
+      "url": "https://feeds.bbci.co.uk/news/uk/rss.xml",
+      "website": "https://www.bbc.com/news"
+    },
+    {
+      "id": "bbc-na",
+      "name": "BBC News",
+      "category": "Canada & US",
+      "url": "https://feeds.bbci.co.uk/news/world/us_and_canada/rss.xml",
+      "website": "https://www.bbc.com/news"
+    },
+    {
+      "id": "bbc-tech",
+      "name": "BBC News",
+      "category": "Technology",
+      "url": "https://feeds.bbci.co.uk/news/technology/rss.xml",
+      "website": "https://www.bbc.com/news"
+    },
+    {
+      "id": "bbc-business",
+      "name": "BBC News",
+      "category": "Business",
+      "url": "https://feeds.bbci.co.uk/news/business/rss.xml",
+      "website": "https://www.bbc.com/news"
+    },
+    {
+      "id": "bbc-science",
+      "name": "BBC News",
+      "category": "Science",
+      "url": "https://feeds.bbci.co.uk/news/science_and_environment/rss.xml",
+      "website": "https://www.bbc.com/news"
+    },
+    {
+      "id": "bbc-sport",
+      "name": "BBC Sport",
+      "category": "Sport",
+      "url": "https://feeds.bbci.co.uk/sport/rss.xml",
+      "website": "https://www.bbc.com/sport"
+    },
+    {
+      "id": "sky-world",
+      "name": "Sky News",
+      "category": "World",
+      "url": "https://feeds.skynews.com/feeds/rss/world.xml",
+      "website": "https://news.sky.com"
+    },
+    {
+      "id": "sky-uk",
+      "name": "Sky News",
+      "category": "UK",
+      "url": "https://feeds.skynews.com/feeds/rss/uk.xml",
+      "website": "https://news.sky.com"
+    },
+    {
+      "id": "sky-us",
+      "name": "Sky News",
+      "category": "Canada & US",
+      "url": "https://feeds.skynews.com/feeds/rss/us.xml",
+      "website": "https://news.sky.com"
+    },
+    {
+      "id": "sky-tech",
+      "name": "Sky News",
+      "category": "Technology",
+      "url": "https://feeds.skynews.com/feeds/rss/technology.xml",
+      "website": "https://news.sky.com"
+    },
+    {
+      "id": "sky-business",
+      "name": "Sky News",
+      "category": "Business",
+      "url": "https://feeds.skynews.com/feeds/rss/business.xml",
+      "website": "https://news.sky.com"
+    },
+    {
+      "id": "sky-politics",
+      "name": "Sky News",
+      "category": "Politics",
+      "url": "https://feeds.skynews.com/feeds/rss/politics.xml",
+      "website": "https://news.sky.com"
+    },
+    {
+      "id": "nasa-news",
+      "name": "NASA",
+      "category": "Space",
+      "url": "https://www.nasa.gov/news-release/feed/",
+      "website": "https://www.nasa.gov/news/"
+    }
+  ]
+}
