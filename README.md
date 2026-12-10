@@ -1,4 +1,4 @@
-# Ben's Homepage — Games & Browser Tools
+# Ben's Nexus — Games & Browser Tools
 
 A personal browser-based hub for games, applications and future tools. Ben's Arcade is the dedicated game section, with a growing collection of browser games originally created with Perchance's AI game coder. Friends can browse and play without installing anything.
 
@@ -13,7 +13,9 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 | File | Purpose |
 | --- | --- |
 | `AGENTS.md` | Mandatory game-integration standard for AI contributors. |
-| `index.html` | Main homepage and navigation hub. Add future section links here. |
+| `index.html` | Nexus dashboard: upcoming events, publisher headlines, grocery list, watchlist and quick launch. |
+| `nexus-data.js` | Shared public calendar entries and watchlist; edit here to update both dashboard and dedicated pages. |
+| `nexus-dashboard.js`, `nexus-dashboard.css`, `nexus-history.js` | Dashboard widgets and device-local visit history. |
 | `planner.html`, `planner/` | Local-only Life Planner calendar, event editing and JSON backup/restore. |
 | `science-lab.html`, `science/` | Interactive Science Lab under News → Space & Technology. |
 | `news.html` | News Station personal RSS reader. |
