@@ -8439,14 +8439,14 @@ const GAMES = [
     "file": "games/gpt-theme-park.html",
     "theme": "gpt-theme-park",
     "description": "A colourful 3D theme park tycoon interface prototype — explore Sunshine Meadows, browse construction categories and test the main menu and park HUD.",
-    "summary": "Build a colorful 80 × 80 cartoon park from an empty meadow. Drag paths from the roadside entrance, place attractions and scenery, and watch individual visitors explore connected paths, develop needs, become bored and leave. Tap a guest to inspect their profile and mood. Rides, shop services and operating income remain future passes.",
+    "summary": "Build a colorful 80 × 80 cartoon park from an empty meadow. Drag paths from the roadside entrance, rotate merry-go-rounds and construct single-line queues with curved corners, and watch individual visitors explore connected paths, develop needs, become bored and leave. Tap a guest to inspect their profile and mood. Rides, shop services and operating income remain future passes.",
     "contents": [
       {
         "title": "Phase 2 — Park construction",
         "items": [
           "Sunshine Meadows — 80 × 80 world units, 40 × 40 buildable tiles, empty grass and a permanent entrance connected to an external road.",
-          "Construction — Three path materials, a carousel, lemonade stand, tree, flower bed and bench; snapped footprints, rotation, collision checks and cash deductions.",
-          "Path editor — Drag up to 16 × 16 tiles, preview the price and footprint, release for a staggered tile-drop animation; a single tap builds one tile.",
+          "Construction — Public paving, queue lanes, a merry-go-round, lemonade stand, tree, flower bed and bench; snapped footprints, rotation, collision checks and cash deductions.",
+          "Path editor — Drag rectangular garden and plaza paths up to 16 × 16 tiles. Queue paths use the dedicated ride-owned straight-line tool.",
           "Removal — Select and remove a whole constructed object; no refund in this prototype.",
           "Visitor-safe demolition — Paths cannot be removed if that would strand an active visitor."
         ]
@@ -8476,13 +8476,21 @@ const GAMES = [
           "Needs & thoughts — Hunger, thirst, toilet need, energy, mood and boredom evolve independently; overhead icons and tap-to-inspect detail.",
           "Early park behavior — Guests wander, get bored and leave. No working ride queues, service, income or persistent active visitor records yet."
         ]
+      },
+      {
+        "title": "Phase 3.1 — Ride construction & queue topology",
+        "items": [
+          "Ride placement — Reusable rotated footprints, green/red tile previews and separate blue entrance / orange exit arrows. Placing the merry-go-round automatically selects the queue tool.",
+          "Queue topology — Start at the ride entrance, extend only from the free endpoint in straight single-width segments, and connect to public paving. Curved surface and rail transitions, no crossings or branching.",
+          "Compatibility — Queue lanes are excluded from wandering guest routes until ride service is implemented; legacy unowned queue tiles migrate to plaza paving."
+        ]
       }
     ],
     "ideas": [
       {
         "id": "gpt-park-foundation",
         "title": "Major Plan 1 — Living Theme Park",
-        "description": "Phases 1, 2, 2.1 and 3 visitor foundation implemented in v0.3. Flexible Bullfrog-inspired plan: working attractions and needs fulfillment follow. Device testing remains outstanding. Companion: games/gpt-theme-park/ROADMAP.md.",
+        "description": "Phases 1, 2, 2.1, 3 and 3.1 implemented in v0.3.1. Flexible Bullfrog-inspired plan: operating rides, queues and needs fulfillment follow. Device testing remains outstanding. Companion: games/gpt-theme-park/ROADMAP.md.",
         "phases": [
           {
             "id": "gpt-park-01",
@@ -8510,6 +8518,13 @@ const GAMES = [
             "title": "Phase 3 — Visitor foundation",
             "items": [
               "Implemented v0.3: road arrivals, shared gate-connected path graph, individual ages, gender, access needs, hunger, thirst, toilet, energy, mood and boredom; wander and leave, with thought icons and inspection. Live visitors regenerate after loading a park. Admission, spending and destinations follow in Phases 4–5 and 8."
+            ]
+          },
+          {
+            "id": "gpt-park-031",
+            "title": "Phase 3.1 — Ride placement & queue construction",
+            "items": [
+              "Implemented: reusable rotated building footprints and entrance/exit ports; merry-go-round previews; automatically select the queue tool; straight single-width ride-owned chains, curved corners, no branches/crossings, and public-paving connections. Queue service and visitor decisions remain Phase 4."
             ]
           },
           {
@@ -8585,7 +8600,7 @@ const GAMES = [
         "label": "Visitor needs"
       }
     ],
-    "updatedAt": "2026-12-11T19:25:11Z"
+    "updatedAt": "2026-12-11T19:34:10Z"
   },
   {
     "id": "wobble-park",
