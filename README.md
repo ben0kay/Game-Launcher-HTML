@@ -400,3 +400,8 @@ The authoritative application directory in `core/application-registry.cjs` cover
 ### Unit Simulation Studio — SIM-01
 
 [Unit Simulation Studio](creation-units.html) is a separate lightweight JS reference for Massive RTS: seeded SIM60, 20–5,000 total units, flat scenarios, staggered slot/bounded-local targeting, optional grid separation and damage, headless fixed-tick CPU measurement and JSON reports. It links the existing genuine C# WebAssembly RTS Movement Lab without changing that export. No obstacle navigation, native timing equivalence or automatic C# conversion is claimed. Follow the [11-phase roadmap](creation-units-roadmap.html) for A/B quality gates, reachability, terrain, mixed units, navigation and native parity. No production Godot code is changed. Numerical smoke tests and generated studio navigation checks passed; full browser, native and CI tests remain separate.
+
+
+### CORE-10 — Validation & contributor standards
+
+Read [AGENTS.md](AGENTS.md) first, then the task-specific [standards](docs/standards/) and reusable [templates](docs/templates/). New Studio tools use the compact shared workspace in creation/studio.css: large preview, right-side independent scrolling, horizontal accessible icon tabs and visible primary actions. Existing application layouts are unchanged. Run `node core/check.cjs` for all static regressions and four generator checks; GitHub Actions also provides a local Chromium smoke suite. Dedicated roadmap checks follow registered pages rather than fixed phase counts. CORE-10 remains an implemented foundation until real-browser/offline and live deployment verification are confirmed. See [delivery standard](docs/standards/delivery.md) for smoke tests and rollback.

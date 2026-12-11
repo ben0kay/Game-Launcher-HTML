@@ -3,52 +3,15 @@ on:
   push:
     branches: [main]
     paths:
-      - 'planner/**'
-      - 'science/**'
-      - 'creation/**'
-      - 'creation-*.html'
-      - 'tests/test-creation.cjs'
-      - 'tests/test-dungeon.cjs'
-      - 'tests/test-unit-sim.cjs'
-      - 'tests/test-texture.cjs'
-      - 'tests/test-assets.cjs'
-      - 'tests/test-studio-lighting.cjs'
-      - 'tests/test-environment.cjs'
-      - 'tests/test-geography-edits.cjs'
-      - 'tests/test-terrain-ui.cjs'
-      - 'nexus-whats-new.js'
-      - 'tests/test-whats-new.cjs'
-      - 'index.html'
-      - '*.html'
-      - 'core/**'
-      - 'arcade/**'
-      - 'kitchen/**'
-      - 'gps/**'
-      - 'watchlist/**'
-      - 'toolbox/**'
-      - 'tests/test-modular-apps.cjs'
+      - '**/*.html'
       - '**/*.css'
-      - 'tests/test-design-tokens.cjs'
-      - 'tests/test-ui-components.cjs'
-      - 'tests/test-responsive.cjs'
-      - 'tests/test-themes.cjs'
-      - 'tests/test-settings.cjs'
-      - 'tests/test-dev-tabs.cjs'
-      - 'tests/test-performance.cjs'
-      - 'nexus-dashboard.js'
-      - 'news/station.js'
-      - 'news/local.js'
-      - 'news/space.js'
-      - 'tests/test-navigation.cjs'
-      - 'tests/test-app-registry.cjs'
-      - 'nexus-history.js'
-      - 'kitchen-sw.js'
-      - 'roadmap/**'
-      - '*roadmap.html'
-      - 'tests/test-roadmaps.cjs'
-      - 'planner.html'
-      - 'science-lab.html'
-      - 'tests/test-tools.cjs'
+      - '**/*.js'
+      - '**/*.cjs'
+      - 'core/**'
+      - 'tests/**'
+      - 'docs/**'
+      - 'AGENTS.md'
+      - 'README.md'
       - '.github/workflows/portal-tools.yml'
   workflow_dispatch:
 permissions:
@@ -58,76 +21,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: |
-          node --check planner/model.js
-          node --check planner/planner.js
-          node --check science/physics.js
-          node --check science/lab.js
-          node tests/test-tools.cjs
-          node --check creation/terrain-core.js
-          node --check creation/terrain-renderer.js
-          node --check creation/terrain-worker.js
-          node --check creation/terrain-app.js
-          node tests/test-creation.cjs
-          node --check creation/dungeon-core.js
-          node --check creation/dungeon-app.js
-          node tests/test-dungeon.cjs
-          node --check creation/unit-sim-core.js
-          node --check creation/unit-sim-app.js
-          node tests/test-unit-sim.cjs
-          node --check creation/texture-core.js
-          node --check creation/texture-app.js
-          node --check creation/texture-worker.js
-          node tests/test-texture.cjs
-          node --check creation/asset-scenery.js
-          node --check creation/asset-architecture.js
-          node --check creation/asset-core.js
-          node --check creation/asset-renderer.js
-          node --check creation/asset-registry.js
-          node --check creation/asset-designer-ui.js
-          node --check creation/asset-drafts.js
-          node --check creation/asset-app.js
-          node tests/test-assets.cjs
-          node --check creation/studio-lighting.js
-          node tests/test-studio-lighting.cjs
-          node --check creation/terrain-features.js
-          node --check creation/terrain-environment.js
-          node tests/test-environment.cjs
-          node --check creation/terrain-geography.js
-          node --check creation/terrain-edits.js
-          node tests/test-geography-edits.cjs
-          node tests/test-geography-v2.cjs
-          node tests/test-terrain-ui.cjs
-          node --check creation/nexus-terrain-loader.js
-          node --check creation/terrain-project.js
-          node --check creation/terrain-library.js
-          node tests/test-terrain-project.cjs
-          node tests/test-terrain-camera.cjs
-          node tests/test-terrain-poi.cjs
-          node tests/test-terrain-wonders.cjs
-          node tests/test-terrain-ecology.cjs
-          node --check creation/terrain-infrastructure.js
-          node tests/test-terrain-infrastructure.cjs
-          node --check nexus-whats-new.js
-          node tests/test-whats-new.cjs
-          node tests/test-roadmaps.cjs
-          node core/sync-navigation.cjs --check
-          node tests/test-navigation.cjs
-          node tests/test-app-registry.cjs
-          node tests/test-design-tokens.cjs
-          node --check core/ui.js
-          node --check news/space.js
-          node core/sync-ui.cjs --check
-          node tests/test-ui-components.cjs
-          node core/sync-responsive.cjs --check
-          node tests/test-responsive.cjs
-          node --check core/settings.js
-          node --check core/appearance.js
-          node --check core/dev-options.js
-          node core/sync-themes.cjs --check
-          node tests/test-themes.cjs
-          node tests/test-modular-apps.cjs
-          node tests/test-settings.cjs
-          node tests/test-dev-tabs.cjs
-          node --check core/performance.js
-          node tests/test-performance.cjs
+      - run: node core/check.cjs
+  browser-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install test-only browser tooling
+        run: |
+          npm install --prefix "$RUNNER_TEMP/nexus-browser" --no-save --no-package-lock playwright@1.51.1
+          "$RUNNER_TEMP/nexus-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Local Chromium smoke checks
+        env:
+          NODE_PATH: ${{ runner.temp }}/nexus-browser/node_modules
+        run: node tests/browser-smoke.cjs

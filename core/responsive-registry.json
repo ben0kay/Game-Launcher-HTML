@@ -1291,6 +1291,14 @@
       "path": "core/navigation-path.js",
       "kind": "matchMedia",
       "key": "navigation-mobile"
+    },
+    {
+      "id": "studio-workspace-core10",
+      "path": "creation/studio.css",
+      "kind": "media",
+      "key": "studio-mobile",
+      "space": "",
+      "tail": ""
     }
   ],
   "derivedQueries": {

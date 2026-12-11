@@ -1,0 +1,48 @@
+<!doctype html>
+<!-- CONTRIBUTOR TEMPLATE ONLY: copy to root, replace REPLACE_TITLE/ids as appropriate, wire feature engine and register app; run sync-navigation. This sample is not a working generator. -->
+<html lang="en"><head>
+<meta charset="utf-8">
+<script src="core/settings.js?v=1"></script>
+<script src="core/appearance.js?v=2"></script>
+<script src="core/performance.js?v=1" defer></script>
+<link rel="stylesheet" href="core/design-tokens.css?v=1">
+<link rel="stylesheet" href="core/themes.css?v=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>REPLACE_TITLE · Ben's Nexus</title>
+<link rel="icon" href="nexus-icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="portal-header.css?v=core05">
+<link rel="stylesheet" href="creation/studio.css?v=core10">
+<script src="core/ui.js?v=1" defer></script>
+<script src="core/tabs.js?v=1" defer></script>
+<!-- Add feature-local CSS and ordered core/renderer/app scripts; app calls NexusTabs.connect(document.getElementById('studio-settings-tabs')). -->
+</head><body class="studio-workshop">
+<header class="portal-header"><div class="portal-inner"><a class="portal-brand" href="index.html">BEN'S NEXUS</a><nav class="portal-nav" aria-label="Main navigation"></nav></div></header>
+<main class="studio-shell">
+<nav class="portal-subnav" aria-label="Games sections"></nav>
+<nav class="studio-tabs" aria-label="Creation Studio tools"></nav>
+<section class="studio-hero terrain-hero"><div><div class="eyebrow">CREATION STUDIO</div><h1>REPLACE_TITLE</h1><p>REPLACE_DESCRIPTION</p></div></section>
+<div class="studio-toolbar"><div class="view-tabs" role="group" aria-label="View mode"><button type="button" aria-pressed="true" id="studio-preview-mode">Preview</button></div><div class="view-actions"><button type="button" id="studio-fit">Fit / reset</button><button type="button" id="studio-fullscreen">Fullscreen</button></div></div>
+<div class="studio-workspace" id="studio-workspace">
+<section class="terrain-panel studio-stage" aria-label="Preview">
+<div class="studio-viewport"><canvas id="studio-preview" aria-label="Interactive preview"></canvas></div>
+<p class="terrain-caption" id="studio-status" role="status">Ready</p>
+</section>
+<section class="terrain-panel controls-panel" aria-label="Tool controls">
+<div class="settings-iconbar">
+<div id="studio-settings-tabs" class="settings-tabs" role="tablist" aria-label="Settings categories">
+<button type="button" id="studio-tab-shape" role="tab" aria-controls="studio-pane-shape" aria-selected="true" tabindex="0" aria-label="Shape" title="Shape"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><path d="M4 4h16v16H4zM4 4l16 16"/></svg></button>
+<button type="button" id="studio-tab-export" role="tab" aria-controls="studio-pane-export" aria-selected="false" tabindex="-1" aria-label="Export" title="Export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg></button>
+</div>
+<button type="button" id="studio-reset" class="settings-defaults" aria-label="Restore defaults" title="Restore defaults"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false"><path d="M3 11a9 9 0 1 1 2.6 6.4M3 4v7h7"/></svg></button>
+</div>
+<div class="settings-scroll">
+<section class="settings-pane" role="tabpanel" id="studio-pane-shape" aria-labelledby="studio-tab-shape" tabindex="0">
+<label class="studio-range" for="studio-strength"><span>Strength <output id="studio-strength-value" for="studio-strength">50</output></span><input type="range" id="studio-strength" min="0" max="100" value="50"></label>
+</section>
+<section class="settings-pane" role="tabpanel" id="studio-pane-export" aria-labelledby="studio-tab-export" tabindex="0" hidden><button id="studio-export" type="button" disabled>Export project</button></section>
+</div>
+<div class="studio-generate"><button id="studio-generate" type="button" class="primary">Generate</button></div>
+</section>
+</div>
+<footer class="studio-footer"><span>CREATION STUDIO · Browser-based game development tools</span></footer>
+</main></body></html>

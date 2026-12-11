@@ -1,0 +1,27 @@
+# Portal navigation and application registry
+
+Read [AGENTS.md](../../AGENTS.md) first. For new pages use [portal template](../templates/portal-page.html); for Studio use [Studio standard](studio.md).
+
+## Application metadata (CORE-09)
+
+`core/application-registry.cjs` is the authoritative public metadata directory. Add a stable app ID, existing relative href, name, icon, category, description, parent ID, optional roadmap href, recent eligibility and optional quickOrder/quickLabel or roadmapOrder/roadmapLabel. Register same-document subviews by fragment (not as additional HTML routes). Add menu membership to the appropriate menus array, with explicit contextual label overrides only when needed; keep application logic in its own module. The existing navigation-registry.cjs derives menu links from these entries and retains route-specific active paths. For a new main/nested page, register its route there (Studio tool routes and roadmap routes are generated from membership). Use the shared page shell and subnavigation slots, and do not edit generated menus, dashboard Quick Launch, roadmap directory or core/applications.js by hand. Run `node core/sync-navigation.cjs` to generate all HTML and browser metadata, then `node core/sync-navigation.cjs --check` and `node tests/test-app-registry.cjs`. Keep the current browser history key and format; history is local, only eligible registered page paths, no query strings or arbitrary URLs. Home/Dev Options/Core roadmap and kitchen fragment views are not separately tracked. Quick Launch remains curated; only entries with quickOrder appear. Maintain kitchen offline cache and version if generated browser metadata assets change; preserve stable URLs, accessibility, data and independent game exports. Commit generated outputs, documentation and What's New in the same change.
+
+## CORE-01 — Central navigation standard
+
+Route-specific active paths live in `core/navigation-registry.cjs` (group definitions, route hierarchy, active links and branding; links derive from application metadata) and `core/navigation-renderer.cjs` (markup). Do not hand-edit repeated portal header or subnavigation links in individual pages. Change the registry once, run `node core/sync-navigation.cjs`, and commit any generated HTML with the registry. For a new portal page register its route and put one existing-style portal header and the appropriate ordered subnavigation slots in its template; the generator replaces those slots. Keep existing feature-specific control tabs and standalone game exports independent. `node core/sync-navigation.cjs --check` rejects stale or unregistered navigation; `node tests/test-navigation.cjs` checks parity, active states, link targets and offline markup. This is a contributor-side generator, not a runtime dependency or required Pages build. Preserve static links, relative URLs, existing CSS and the kitchen offline cache contract.
+
+### Desktop navigation path
+
+The central navigation renderer owns hierarchical desktop branch groups and their parent associations. Generated subnavigation includes data-nexus-path-group/parent and the shared core/navigation-path.css/js assets; do not add hand-coded bubbles or arrows to feature pages. The helper positions each bubble and pointer relative to its active parent, using the shared navigation-mobile breakpoint. It only updates on layout/resize/font events, not a continuous loop. Preserve the original mobile navigation and static no-JavaScript links. Add new menu membership to the application registry and group/route definitions to the navigation registry and regenerate with node core/sync-navigation.cjs; run navigation, responsive and theme tests.
+
+
+Recipes uses the central navigation registry's `recipes` group, with same-document fragment links `recipes.html#recipes` and `recipes.html#groceries`. Optional link metadata preserves control IDs and the grocery count. Kitchen app switches views and active aria-current state without reloading; the shared renderer handles the parent bubble. Validate route targets without fragments. Preserve deep links, back/forward behavior, shopping mode, grocery count, recipe state and cooking timers. Update kitchen offline precache when changing shared submenu assets.
+
+The generated navigation path helper is loaded immediately after the shared performance bootstrap, before app-specific deferred scripts; its stylesheet remains last in the head to prevent feature overrides. Keep these managed assets consistent across all submenu pages, including Asset Tools.
+
+## New page workflow
+
+1. Classify main route, submenu, fragment, roadmap or local control. Add application record and menu membership; register a route only for an actual portal HTML page. Optional roadmaps are registered only if supplied. Do not use fake files or duplicate menus.
+2. Copy the closest existing shell or the inert starter template, fill placeholders, keep the shared bootstrap order, use feature-local CSS and scripts. Register all required files before generation. Set stable active parent routes.
+3. Run the generator; inspect both page markup and generated browser registry. Keep shared header and path assets managed by the renderer. Confirm active path, keyboard links, mobile layout and static no-JS links.
+4. Update docs and What's New, run `node core/check.cjs` (all static tests), and smoke-test browser when available. Never expose user records through public registry metadata.

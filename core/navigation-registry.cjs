@@ -1,7 +1,7 @@
 'use strict';
 // CORE-01: authoritative portal navigation. All hrefs are relative to the site root.
 // Keep the existing visual hierarchy and active-state semantics until explicitly redesigned.
-const {app,links}=require('./application-registry.cjs');
+const {apps,links}=require('./application-registry.cjs');
 const groups={
  main:{className:'portal-nav',label:'Main navigation',links:links('main')},
  recipes:{className:'portal-subnav',label:'Recipes sections',links:links('recipes')},
@@ -26,8 +26,8 @@ add('arcade.html','arcade.html',[['games','arcade.html']]);
 add('prompt-toolbox.html','arcade.html',[['games','prompt-toolbox.html']],'true');
 for(const [file] of groups.studio.links){
  add(file,'arcade.html',[['games','creation-studio.html'],['studio',file]]);
- const roadmap=require('./application-registry.cjs').apps.find(a=>a.href===file).roadmap;
- add(roadmap,'arcade.html',[['games','creation-studio.html'],['studio',file]]);
+ const roadmap=apps.find(a=>a.href===file).roadmap;
+ if(roadmap)add(roadmap,'arcade.html',[['games','creation-studio.html'],['studio',file]]);
 }
 add('news.html','news.html',[['news','news.html']]);
 add('news-local.html','news.html',[['news','news-local.html']],'true');
