@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-assets-modular-04","date":"2026-12-11","area":"Creation Studio","summary":"Asset Tools Phase 04: enabled 14 modular building and corridor pieces, metric snap sockets, style controls, two-piece preview and complete GLB kit ZIP export.","href":"creation-assets.html"},
   {"id":"2026-12-11-fantasy-map-02-03","date":"2026-12-11","area":"Creation Studio","summary":"Expanded Fantasy Map Studio with mountain ranges, valley relief, ocean-draining rivers, lakes, climate fields, biome maps and compact geography controls.","href":"creation-fantasy.html"},
   {"id":"2026-12-11-unit-simulation-05","date":"2026-12-11","area":"Creation Studio","summary":"SIM-05: melee and ranged army profiles, preferred-range holding and backsteps, closure policies, movement-stage metrics and engagement overlays.","href":"creation-units.html"},
   {"id":"2026-12-11-gpt-theme-park-phase-021","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park Phase 2.1: drag rectangular paths with live costs, edit grid and cascading placement effects; compact portrait phone layout, touch pan and pinch, plus a flexible development roadmap.","href":"arcade.html"},

@@ -253,6 +253,10 @@ Life Planner uses `bens-life-planner-v1` in browser localStorage, with a monthly
 
 Science Lab is nested under the existing Space & Technology sub-tab (not a new homepage-level destination). Three interactive educational simulations: solar-system explorer (illustrative circular orbits and logarithmic display scale), Newtonian two-body satellite launch sandbox (velocity Verlet), and idealized planetary free-fall comparison. Controls include pause/play/reset and parameter sliders; animation is paused when hidden, reduced-motion preference respected. No external APIs, fees or shared data. Static syntax and pure numerical/date/storage-schema tests run via portal-tools workflow; full browser/device testing is separate.
 
+### Asset Tools — Modular environments (04)
+
+`creation/asset-modular.js` generates 14 modular building/corridor/elevation pieces with a shared metric cell, thickness, snap grid and typed sockets. `match` aligns compatible socket profiles via quarter turns; `preview` combines two pieces without changing standalone exports. The kit ZIP contains 14 individual GLBs plus a manifest with recipes, socket and placement metadata; GLB nodes also retain modular extras. Four style presets, raised trim and metre-planar UVs use the shared designer and preview. No free-placement editor or actual Dungeon/Terrain integration yet. Browser and engine validation remains outstanding.
+
 ### Asset Tools — Furniture, props and machinery (05)
 
 Phase 05 activates the Props family before Phase 04. `creation/asset-props.js` contains 19 parameterized park, furniture and industrial models, reusable box/beam/lathe components and prop-specific control definitions. The shared registry, renderer, drafts and exports are reused. GLB preserves named material slots and colours; portable recipes include prop footprint metadata. Static visual assets only; texture wear, emissive/transparent materials, animation and collision remain future work. Browser and engine import verification remain outstanding.
