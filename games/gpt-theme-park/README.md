@@ -1,9 +1,10 @@
-# GPT Theme Park — v0.4
+# GPT Theme Park — v0.4.1
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
 - `index.html` — menu and HUD.
 - `style.css` — responsive interface.
+- `navy.css` — compact dark game skin.
 - `model.js` — catalogue, grid, construction, finances and saves.
 - `visitors.js` — shared path graph, visitor profiles, needs, arrivals, wandering and departure.
 - `scene.js` — WebGL geometry, materials, camera and ground picking.
@@ -28,3 +29,9 @@ Select the merry-go-round in Rides; R or the Rotate button rotates the footprint
 In Pan mode click a structure to replace the bottom construction toolbar with its inspector. Ride pricing and open/close are interactive; capacity, queue, condition, cycles, revenue and automatic staffing status are displayed. The top-right render readout measures rendered frames per second and submitted triangles, not GPU-visible triangle counts. Phone rendering remains capped more conservatively.
 
 `path-fx.js` is shared by all successful path placements, including queues. Each tile drops, bounces and flashes over 0.72 seconds, with an optional stagger up to 0.65 seconds; successive placements can overlap. The independent Path placement animation setting defaults on unless the OS requests reduced motion. The effect does not change simulation timing or queue topology. Run `node tests/test-gpt-theme-park-operating-rides.cjs` for deterministic lifecycle and animation checks. Real browser/device verification is still required.
+
+## Phase 4.1 — Expanded grounds and compact navy UI
+
+The original 80 × 80 world-unit starter plot (40 × 40 owned tiles) remains unchanged in save coordinates. The surrounding landscape now extends from −80 to 160 on both horizontal axes: 240 × 240 world units, nine times the old land area. The model distinguishes LAND, STARTER and FRONTAGE metadata; construction remains confined to the original grid, not the wider landscape. Tall decorative walls sit outside the owned footprint and meet the gate. A public road runs across the landscape, with a coach stopping bay, marked crosswalk, pedestrian spine and large parking lot on the opposite side. The parking and drop-off areas are scenery only; no vehicle simulation or land acquisition is enabled. Park fits the starter plot and Land fits the broader landscape. Expanded pan/zoom limits and projection depth support the wider map. All frontage geometry is cached in the static terrain batch.
+
+The standalone navy skin uses compact horizontal PC controls and a wide inspector, preserves portrait touch targets, and does not change the game world palette. Existing save and settings keys are unchanged. Run `node tests/test-gpt-theme-park-grounds.cjs` for bounds, save compatibility, gate path and static geometry checks. Actual browser layout and GPU performance remain unverified.
