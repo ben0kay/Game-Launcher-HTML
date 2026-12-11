@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.1. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.2. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -139,3 +139,9 @@ Keep passes small and modular; no required backend or bundler. Preserve local sa
 **Implemented** · `gpt-park-scenery-overlays`
 
 Implemented v0.5.1: trees, benches and flower beds can share public path tiles. The path remains navigable, scenery is removed first, and queue lanes, ride ports and gate access remain clear.
+
+### Scenery expansion — Asset families
+
+**Implemented** · `gpt-park-scenery-collection`
+
+Implemented v0.5.2: 21 buildable scenery assets (18 new), in Trees, Flowers, Shrubs, Furniture and Decor. Compact nested category buttons, cached model-derived thumbnails, public-paving placement and original save IDs. Lamps, bins, seating and fountains are decorative only for now.
