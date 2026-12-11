@@ -29,14 +29,15 @@ const ParkRides=(()=>{
   }
   const price=r=>r.build.price??r.def.price;
   const open=r=>r.build.open!==false;
-  const eligible=g=>[...rides.values()].filter(r=>r.ready&&open(r)&&g.money>=price(r)&&r.queue.length<r.queueTiles&&g.lastRide!==r.id&&(!g.mobility||g.mobility!=='wheelchair'||r.def.accessible!==false));
+  const eligible=g=>[...rides.values()].filter(r=>r.ready&&open(r)&&g.money>=price(r)&&r.queue.length<r.queueTiles&&g.lastRide!==r.id&&(!g.mobility||g.mobility!=='wheelchair'||r.def.slots.some(s=>s.accessible)));
   function destination(g,random){const pool=eligible(g);if(!pool.length)return null;return pool[Math.min(pool.length-1,Math.floor(random()*pool.length))]}
+  function freeSeat(r,g){const occupied=new Set(r.riders.map(v=>v.seat));const free=r.def.slots.map((s,i)=>({s,i})).filter(({i})=>!occupied.has(i));if(g.mobility==='wheelchair')return free.find(({s})=>s.accessible)?.i??-1;return (free.find(({s})=>!s.accessible)||free[0])?.i??-1}
   function join(g,r){
    if(!r?.ready||!open(r)||r.queue.length>=r.queueTiles||g.money<price(r)||r.queue.at(-1)?.queueS<1.55)return false;
    g.stage='queue';g.rideId=r.id;g.node=null;g.target=null;g.queueS=0;g.y=0;Object.assign(g,sample(r.lane,0));r.queue.push(g);return true;
   }
   function discharge(g,r){
-   const p=center({x:r.exitKey%M.GRID,z:Math.floor(r.exitKey/M.GRID)});g.x=p.x;g.z=p.z;g.y=0;g.node=r.exitKey;g.target=null;g.previous=-1;g.stage='wandering';g.rideId=null;g.lastRide=r.id;g.ridesTaken=(g.ridesTaken||0)+1;g.elapsed=0;g.boredom=0;g.mood=Math.min(100,g.mood+28);g.thought='enjoyed';g.cooldown=5;g.seat=-1;
+   const p=center({x:r.exitKey%M.GRID,z:Math.floor(r.exitKey/M.GRID)});g.x=p.x;g.z=p.z;g.y=0;g.node=r.exitKey;g.target=null;g.previous=-1;g.stage='wandering';g.rideId=null;g.lastRide=r.id;g.ridesTaken=(g.ridesTaken||0)+1;g.elapsed=0;g.boredom=0;g.mood=Math.min(100,g.mood+28);g.thought='enjoyed';g.cooldown=5;g.seat=-1;g.accessibleSeat=false;
   }
   function tick(dt,onPayment){
    for(const r of rides.values()){
@@ -53,9 +54,9 @@ const ParkRides=(()=>{
     if(r.phase!=='loading')continue;
     if(!open(r)){if(r.queue.length){const g=r.queue.pop();const p=center({x:r.entryKey%M.GRID,z:Math.floor(r.entryKey/M.GRID)});Object.assign(g,p,{stage:'wandering',node:r.entryKey,target:null,rideId:null,cooldown:4,y:0})}continue}
     while(r.queue.length&&r.riders.length<r.def.slots.length&&r.queue[0].queueS>=r.lane.length-.03){
-     const g=r.queue.shift(),fee=price(r);
+     const g=r.queue[0],fee=price(r),slot=freeSeat(r,g);if(slot<0)break;r.queue.shift();
      if(g.money<fee){discharge(g,r);continue}
-     g.money-=fee;onPayment(fee);r.revenue+=fee;g.stage='riding';g.seat=r.riders.length;g.thought='riding';Object.assign(g,seat(r,g.seat));r.riders.push(g);
+     g.money-=fee;onPayment(fee);r.revenue+=fee;g.stage='riding';g.seat=slot;g.accessibleSeat=!!r.def.slots[slot].accessible;g.thought='riding';Object.assign(g,seat(r,g.seat));r.riders.push(g);
     }
     if(r.riders.length)r.waiting+=dt;else r.waiting=0;
     if(r.riders.length===r.def.slots.length||r.riders.length>=r.def.minRiders&&r.waiting>=3||r.riders.length&&r.waiting>=r.def.wait){r.phase='running';r.time=0}
