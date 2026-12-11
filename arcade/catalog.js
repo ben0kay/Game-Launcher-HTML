@@ -8432,6 +8432,63 @@ const GAMES = [
     ]
   },
   {
+    "id": "gpt-theme-park",
+    "title": "GPT Theme Park",
+    "category": "Simulation",
+    "planned": true,
+    "file": null,
+    "theme": "gpt-theme-park",
+    "description": "Planned standalone GPT-built 3D theme park tycoon experiment — develop a colorful park and compare the interface and gameplay with Wobble Park.",
+    "summary": "Planned concept, not yet playable. An independently developed Theme Park World-inspired browser tycoon, built with GPT rather than Perchance. The first pass focuses on a polished title menu and a compact, readable management interface before adding simulation mechanics.",
+    "contents": [
+      {
+        "title": "Proposed first pass",
+        "items": [
+          "Main menu — New Park, Continue (when saves exist), Settings and a clear return to menu.",
+          "Park interface — An angled 3D viewport, compact finances and visitor indicators, build categories and time controls.",
+          "Independent comparison — Separate game code, assets and saves from Wobble Park."
+        ]
+      },
+      {
+        "title": "Proposed future gameplay",
+        "items": [
+          "Construction — Place paths, rides, shops and scenery.",
+          "Management — Simulate guests, queues, spending and park operations in later passes."
+        ]
+      }
+    ],
+    "ideas": [
+      {
+        "id": "gpt-park-foundation",
+        "title": "Major Plan 1 — Prototype Foundation",
+        "description": "Build a small independent GPT prototype for a fair comparison with Wobble Park. Keep each pass focused and avoid implementing simulation systems before the interface is ready.",
+        "phases": [
+          {
+            "id": "gpt-park-01",
+            "title": "Phase 1 — Main menu & park UI",
+            "items": [
+              "Create a standalone browser game with a colorful Theme Park World-inspired title screen, New Park, Continue (disabled until a save exists), Settings and a return-to-menu flow. Build a small angled 3D park preview and a compact in-game HUD with icon-based build categories, cash, guest count and time controls. Clearly distinguish working controls from future placeholders."
+            ]
+          },
+          {
+            "id": "gpt-park-02",
+            "title": "Phase 2 — Camera & construction",
+            "items": [
+              "Add responsive pan, rotate and zoom controls and a reusable catalogue for placing paths, one ride, one shop and scenery. Validate footprints and deduct construction costs."
+            ]
+          },
+          {
+            "id": "gpt-park-03",
+            "title": "Phase 3 — First operating park",
+            "items": [
+              "Introduce a small visitor simulation, path-following, a working ride and simple income, then persist park state independently of Wobble Park."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "wobble-park",
     "title": "Wobble Park",
     "category": "Simulation",

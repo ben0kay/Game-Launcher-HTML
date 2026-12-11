@@ -48,6 +48,8 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 | `games/terra-machine-war-exp01-phase5-offline.html` | **Terra-Machine War** — Streamed 3D wilderness, Phase 5 foundation. |
 | `games/whispering-pines-offline.html` | **Whispering Pines** — Peaceful first-person procedural 3D forest exploration, seeded finite terrain, instanced foliage and three quality presets. |
 
+**Planned concept (not playable): GPT Theme Park.** Independent GPT-built theme park tycoon experiment alongside Wobble Park, with temporary SVG concept art and three focused foundation phases beginning with the menu and park UI. No playable HTML or Perchance link yet.
+
 **Planned concept (not playable): Willowbrook: Farm & Kitchen.** True isometric 3D Simulation card with 17 main phases (five foundational passes) and 29 optional expansions. Real 3D farm, modular buildings and cutaway interiors, reusable model/item/crop/animal/recipe catalogues, shared placement and agent interactions, 45+ target starter placeables, physical kitchen/cafe and village exploration. The campaign follows an inherited cottage to the Grand Harvest Festival and endless postgame. New roadmap IDs prevent unrelated prior completion marks carrying over. Temporary original SVG concept art; no playable HTML yet; Perchance editor: https://perchance.org/wbaf6ziqx1#edit.
 
 **Planned concept (not playable): Deep Earth: Mining & Haulage.** Simulation card with 12 main campaign phases and 22 optional expansions. Physical underground geology, excavators, finite-load hauling, tunnel/shaft logistics, automated dispatch, ore processing and the Primordial Vein finale. Temporary original SVG concept artwork; no HTML or editor URL.
