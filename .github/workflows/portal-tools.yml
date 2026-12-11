@@ -9,6 +9,7 @@ on:
       - 'creation-*.html'
       - 'tests/test-creation.cjs'
       - 'tests/test-texture.cjs'
+      - 'tests/test-assets.cjs'
       - 'tests/test-environment.cjs'
       - 'tests/test-geography-edits.cjs'
       - 'tests/test-terrain-ui.cjs'
@@ -55,6 +56,10 @@ jobs:
           node --check creation/texture-app.js
           node --check creation/texture-worker.js
           node tests/test-texture.cjs
+          node --check creation/asset-core.js
+          node --check creation/asset-renderer.js
+          node --check creation/asset-app.js
+          node tests/test-assets.cjs
           node --check creation/terrain-features.js
           node --check creation/terrain-environment.js
           node tests/test-environment.cjs
