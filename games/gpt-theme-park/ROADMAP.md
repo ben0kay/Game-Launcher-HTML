@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.3. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.3.1. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -33,6 +33,12 @@ Drag a rectangle to lay paths, show an edit grid and live cost, and animate the 
 **Implemented — device testing outstanding** · `gpt-park-03`
 
 Implemented v0.3: road arrivals, shared gate-connected path graph, individual ages, gender, access needs, hunger, thirst, toilet, energy, mood and boredom; wander and leave, with thought icons and inspection. Live visitors regenerate after loading a park. Admission, spending and destinations follow in Phases 4–5 and 8.
+
+### Phase 3.1 — Ride placement & queue construction
+
+**Implemented — browser verification outstanding** · `gpt-park-031`
+
+Implemented: reusable rotated building footprints and entrance/exit ports; merry-go-round previews; automatically select the queue tool; straight single-width ride-owned chains, curved corners, no branches/crossings, and public-paving connections. Queue service and visitor decisions remain Phase 4.
 
 ### Phase 4 — Working rides & queues
 
