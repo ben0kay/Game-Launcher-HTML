@@ -1340,6 +1340,99 @@ const GAMES = [
             ]
           }
         ]
+      },
+      {
+        "id": "campaign-assault-operations",
+        "title": "Major Plan 3 — Campaign: escalating assault operations",
+        "description": "Expand Neon Bastion's existing six-mission campaign into a curated 12-operation fortress-defense campaign with progressively harder, deliberately authored waves and a named final boss in every operation. Assume all eight original Vector Survival phases and all 16 phases of Major Plans 1 and 2 are fully implemented, tested and available. Reuse chassis, veterancy, flooring, timed construction, utilities, fog/radar, profiles, specialized towers, industrial logistics, power networks and map presets rather than recreating them. Keep the central CPU defense loop; no conquest map, open-world exploration or RPG storyline.",
+        "phases": [
+          {
+            "id": "campaign-framework",
+            "title": "Phase 1 — Authored campaign foundation & operation selection",
+            "items": [
+              "Add a new Advanced Operations campaign beside the existing six-mission Classic Campaign, preserving legacy saves and the endless/Vector Survival modes. Use the completed Vector economy, player chassis, tower, enemy, power and logistics systems in Advanced Operations through a data-driven campaign ruleset, not a separate combat engine.",
+              "Define stable operation IDs, seeded map profiles, starting stockpiles, initial infrastructure, allowed technologies/buildings, optional mechanics, fixed preparation windows, authored wave arrays, briefings, final boss definitions and completion conditions. Unlock the next operation only after the current operation's final boss and required escorts are defeated while the CPU survives.",
+              "Every wave must have explicit authored enemy types, quantities, modifiers, arrival headings, group spacing, staggered release timings and optional named subgroups; do not use a randomized endless-wave budget as the primary campaign generator. Start with one simple group and progressively combine synchronized assaults, flanks, siege and air threats. Preserve existing spawn caps and schedule deferred releases without dropping required enemies.",
+              "Show 12 operation cards with mission number, difficulty, wave count, terrain, introduced threats, recommended defenses, boss silhouette, completion medals and unlock state. Include preview and briefing screens, chassis selection and mission-specific preparation time. Each mission starts with a fresh fortress; commander unlocks may carry, but stockpiles, structures and tower ranks reset per mission.",
+              "Create a wave authoring/validation helper and boss lifecycle state (queued, active, defeated). Track pending spawns and required enemies by wave ID so transport cargo, splitters and queued boss escorts cannot trigger premature victory. Test pause, restart, skip-preparation, defeat, simultaneous CPU/boss death and old campaign save compatibility."
+            ]
+          },
+          {
+            "id": "campaign-act1",
+            "title": "Phase 2 — Operations 01–03: establish the defense",
+            "items": [
+              "Operation 01 — First Contact (6 waves, easiest). Open seeded plains, generous nearby resources, long initial grace. Teach chassis movement, building, basic power, miners, walls and simple defenses. Author waves 1–2 as CPU seekers/crawlers, wave 3 as a small hunter group, waves 4–5 as larger two-direction ground assaults. Wave 6: Bastion Breaker, a heavily armored ground brute with a slow, clearly warned charge and light ground escorts. No air or stealth.",
+              "Operation 02 — Acid Rain (8 waves). Scattered rocky cover and slightly more remote deposits. Introduce ranged spitters, single/triple shooters and shielding counters; vary approach directions and place ranged groups behind melee escorts. Wave 8: Corrosion Titan, a ranged siege boss that telegraphs slow corrosive area attacks and has a vulnerable firing-recovery window. Keep repairs, basic shields and long-range weapons affordable before it arrives.",
+              "Operation 03 — Airborne (9 waves). Open approaches and exposed industry. Early ground attacks establish a base; introduce flying drones and wasps in small numbers, then mixed aerial and ground assaults with orbiting gunships. Wave 9: Sky Tyrant, an armored flying boss with telegraphed strafing passes and limited drone escorts. Provide a clear introduction to anti-air towers, target eligibility and radar before the first aerial attack.",
+              "Write the full explicit wave table for each operation with enemy counts, spawn headings, preparation intervals, escorts and increasing budgets. Let each mission introduce its major threat in isolation before combining it with earlier threats. Provide short counterplay hints and avoid demanding advanced research before the player can realistically afford it.",
+              "Implement all three bosses through reusable enemy modifiers, abilities and shared boss health UI; no separate boss engine. Tune starting resources and build times around completed Major Plans 1 and 2, including timed construction and physical ammo logistics."
+            ]
+          },
+          {
+            "id": "campaign-act2",
+            "title": "Phase 3 — Operations 04–06: industrial warfare",
+            "items": [
+              "Operation 04 — Division (10 waves). Fractured terrain and narrow channels. Introduce splitters, kamikazes and heavy brutes, then combine swarm packs with ranged escorts. Encourage splash, cryo, stasis and powered Shock Grid flooring. Wave 10: Hydra Core, a segmented heavy boss that releases a bounded number of smaller enemies at health thresholds; its segments have readable damage zones and limited total child spawns.",
+              "Operation 05 — Long Guns (11 waves). Long exposed approaches with distant mining clusters. Introduce siege platforms, snipers and shield escorts in authored stages; later waves threaten industrial buildings from multiple directions. Wave 11: Siege Colossus, a slow long-range platform with clearly telegraphed beam/rocket attacks, shielding downtime and escorted approach. Encourage long-range artillery, repairs, backup energy and active interception.",
+              "Operation 06 — Blackout (12 waves). Resource corridors with separated industrial districts. Use infrastructure hunters, shielded groups and mixed attacks to test local power redundancy. Wave 12: Null Engine, a heavy enemy with a brief telegraphed localized disruption pulse that weakens nearby power consumers without instantly shutting off the entire base. Use existing status-effect and local-network systems; allow batteries, reserve capacitors and alternate relays to provide practical counterplay.",
+              "Author every wave individually. Reduce preparation windows gradually, increase group complexity rather than only enemy health, and provide adequate resources to establish physical ammunition and refinery chains. Keep alternate energy weapons viable if logistics fail.",
+              "After each operation provide an industry and defense report: bottlenecks, ammunition downtime, power shortages, structures lost, tower veteran ranks and boss damage. Keep losses informative, not punitive across missions."
+            ]
+          },
+          {
+            "id": "campaign-act3",
+            "title": "Phase 4 — Operations 07–09: advanced combined assaults",
+            "items": [
+              "Operation 07 — Ghost Signal (13 waves). Enable optional campaign-specific fog and radar rules on a scattered-obstacle map. Introduce concealed variants, Phasers and flank groups in controlled waves. Wave 13: Spectre Prime, a stealth-capable boss with periodic visible reveal windows and sensor-detectable approach cues. Ensure radar, close-range reveal and splash weapons provide multiple counters; never make the boss permanently untargetable.",
+              "Operation 08 — Iron Convoy (14 waves). Rich but dispersed industrial deposits; larger combined assaults demand robust transport and ammunition production. Introduce ground/flying transporters, shield support, heavy escorts and simultaneous air/ground groups. Wave 14: Dread Carrier, a slow heavy carrier that releases capped, staggered cargo at defined health thresholds. Destroyed carrier bays or interrupted releases reduce pressure where supported by existing abilities.",
+              "Operation 09 — Redline (15 waves). Tighter preparation and sustained pressure; rotate authored assault directions and use Berserkers, heavy flyers, siege units and shielded formations. Wave 15: Redline Behemoth, a durable Berserker-inspired boss that gains bounded speed and attack cadence as its hull falls. Warn players visually before each threshold and allow control effects and concentrated fire to matter.",
+              "Use deliberate respite waves after especially demanding sequences, even as overall difficulty rises. Include brief baseline trickle between selected later waves only where explicitly authored, with separate accounting so the next major assault cannot be delayed forever.",
+              "Balance all missions for different chassis and defensive layouts, with more than one workable strategy. Avoid compulsory use of a single tower or character ability; use profile-independent test loadouts and verify realistic resource throughput."
+            ]
+          },
+          {
+            "id": "campaign-act4",
+            "title": "Phase 5 — Operations 10–12: the final siege",
+            "items": [
+              "Operation 10 — Crossfire (16 waves). Several defensible corridors with deliberately exposed flanks; combine artillery, hunters, air support and coordinated shielded columns. Wave 16: Twin Dominion, a paired boss encounter with a siege platform and air-support commander sharing a single encounter objective but independently targetable health. Avoid mandatory simultaneous kills; destroying either changes the remaining unit's behavior predictably.",
+              "Operation 11 — Fortress Under Siege (18 waves). Large industrial defense map with remote resources, shorter inter-wave recovery, veteran units and diverse authored enemy formations. Wave 18: Citadel Crusher, a colossal ground siege boss combining telegraphed heavy strikes, bounded shield phases and supporting ground/air units. Give the player warning of its entry direction and a fair window to reinforce.",
+              "Operation 12 — Leviathan Protocol (20 waves, hardest). Culminating mission combining every previously introduced enemy family and industrial challenge. Author early build-up, a mid-mission combined assault, an advanced siege sequence, a short final preparation window and a climactic final wave. Wave 20: Leviathan Prime, an upgraded version of the existing Leviathan with three readable health phases, distinct attack patterns, capped escort releases and a final exposed-hull phase. Victory requires CPU survival and clearing all required encounter enemies.",
+              "Keep the final missions challenging through simultaneous threats, formations, shorter recovery and more demanding infrastructure rather than unbounded damage multipliers or enormous HP pools. Introduce no entirely new mandatory system in the finale; test mastery of everything already learned.",
+              "Author each wave's composition and arrival schedule explicitly; use visual previews of the next major threat, cinematic but skippable boss introductions and a distinctive final victory screen. Reuse existing renderers, audio and enemy systems rather than developing a new game mode engine."
+            ]
+          },
+          {
+            "id": "campaign-boss-polish",
+            "title": "Phase 6 — Boss encounter framework & presentation",
+            "items": [
+              "Consolidate the 12 final encounters into reusable boss definitions with unique name, silhouette/color, hull/shield values, bounded attack patterns, health thresholds, telegraph durations, vulnerabilities, escorts and optional phase transitions. Implement only the abilities not already available from prior plans, as small reusable hooks.",
+              "Provide a clear boss health/shield bar, entrance announcement, direction marker, readable wind-up effects and short post-boss victory moment. Distinguish damageable boss bodies and optional parts from decorative effects. Ensure that visual effects do not obscure ordinary enemies or the CPU.",
+              "Prevent softlocks: bosses must have a reachable legal spawn, remain damageable through at least one accessible counter, resolve cargo/escort accounting once, and never regenerate endlessly. For paired bosses track both identities; health thresholds fire once even with large damage events.",
+              "Keep boss attacks fair when the player is repairing or managing industry. Add optional practice encounter access after completing the operation, with no campaign rewards. Test boss triggers, shield phases, control effects, all chassis, pause, retries and high enemy counts."
+            ]
+          },
+          {
+            "id": "campaign-difficulty",
+            "title": "Phase 7 — Difficulty tiers, medals & replayability",
+            "items": [
+              "Introduce Recruit, Standard and Veteran difficulty presets across the same authored campaign. Keep the standard wave tables canonical; use bounded, data-defined changes to selected group sizes, enemy modifiers and preparation times instead of replacing authored waves with random pressure. Recruit offers more grace and resources; Veteran adds tougher escorts and shorter recovery.",
+              "Unlock operations sequentially and allow replay of all completed missions at any unlocked difficulty. Award a completion medal for clearing the mission, plus optional higher medals for CPU integrity, limited losses or chosen difficulty. Avoid mandatory flawless clears, speedrunning or resource-hoarding objectives for basic progression.",
+              "Use existing commander profiles for campaign progress, best results and nonessential cosmetic/sidegrade rewards. Keep progression fair without requiring earlier grinding; optional permanent stat bonuses should not be necessary for later missions. Provide a stable ID-based save migration and preserve Classic campaign completion separately.",
+              "Add pre-mission threat previews, recommended tower counters, next-wave summary and readable countdowns. Show the upcoming authored wave rather than revealing every later surprise; retain distinct warnings for boss encounters and multi-direction attacks."
+            ]
+          },
+          {
+            "id": "campaign-validation",
+            "title": "Phase 8 — Campaign balancing, validation & release",
+            "items": [
+              "Audit all 12 authored operations, 152 planned waves in total (6+8+9+10+11+12+13+14+15+16+18+20), all enemy/building/ability references, all 12 final bosses and all unlocks. Adjust wave counts only with corresponding mission data and menu updates. Verify the last wave of each operation includes its boss and cannot clear early.",
+              "Playtest the difficulty curve with at least a basic energy-focused fortress and an ammo/logistics-focused fortress, plus each chassis in representative missions. Verify early resource accessibility, viable recovery options after supply disruptions, fair timed construction, sufficient preparation and multiple counters for every required threat.",
+              "Stress-test later missions with full drone traffic, overlapping groups, transport releases, fog, foundation effects, veterancy and local power networks. Keep active enemy/spawn/projectile/visual budgets bounded and avoid expensive per-enemy full-base searches. Profile simulation and rendering before increasing enemy counts.",
+              "Preserve Classic Campaign, Classic Endless and Vector Survival behavior, records and seeded world generation. Validate offline export, menu navigation, save migration, retry/replay and next-mission flow. Update Codex and campaign Info with the actual implemented roster, mission count and mechanics.",
+              "Do not implement a persistent territory map, branching narrative, multiplayer or complex metagame in this plan. The goal is a polished, progressively demanding set of deliberately designed fortress defense levels with satisfying boss finales."
+            ]
+          }
+        ]
       }
     ]
   },
