@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-live-visitor-inspector","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.6: live bottom-left visitor card without pausing, with pulsing destination routes and moving directional arrows.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-hospital-custom-rooms","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Hospital v0.2: custom closed tile-snapped room outlines, empty rooms, one reception, repeatable bathrooms, contextual furniture and accessible doorways.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-named-saves","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park starts new parks with $100,000 and supports named map saves with a main-menu Load picker.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-land-shapes","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.5: large rectangular land purchases and freehand plot painting, with connected ownership, total cost preview and expanding walls.","href":"arcade.html"},

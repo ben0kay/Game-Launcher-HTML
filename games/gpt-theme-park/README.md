@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.5
+# GPT Theme Park — v0.5.6
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -90,3 +90,7 @@ Open Manage and select Buy land. Click or drag a rectangle across the map; the f
 ## Named map saves
 
 New parks start with $100,000. In the park, choose Save and give the map a name. Saving a loaded map under its current name updates that save. A new name makes a separate copy. Use Load on the main menu to pick a saved map. An older single save is listed as Previous park and can be saved under a new name. Saves are stored in the current browser.
+
+## v0.5.6 — Live visitor inspector
+
+Tap a visitor in Pan mode to open a compact nonmodal bottom-left card above the construction tools. The simulation and camera remain active; needs and destination refresh twice per second. A thin cyan route follows the visitor’s existing movement plan, with moving directional arrows and a destination marker. Route display reads shared next-hop maps and queue/exterior waypoints, not new path searches. Wandering guests show only their current next step; stationary guests show a selection marker rather than an invented destination. Close, Escape, empty ground, visitor departure or changing parks clears the selection. Motion preferences disable pulsing and arrow travel. Browser/device layout remains to be verified.
