@@ -12,8 +12,10 @@ const ParkTrack = (() => {
   const t = ((p.x-a.x)*(b.x-a.x)+(p.z-a.z)*(b.z-a.z))/Math.max(.001,length*length);
   return distance(p,mix(a,b,Math.max(0,Math.min(1,t))));
  }
+ function crosses(a,b,c,d) {
+  return cross(a,b,c)*cross(a,b,d)<0&&cross(c,d,a)*cross(c,d,b)<0;
+ }
  function separation(a,b,c,d) {
-  if(cross(a,b,c)*cross(a,b,d)<0&&cross(c,d,a)*cross(c,d,b)<0)return 0;
   return Math.min(pointDistance(a,c,d),pointDistance(b,c,d),pointDistance(c,a,b),pointDistance(d,a,b));
  }
  function anchors(b,item) {
@@ -102,8 +104,21 @@ const ParkTrack = (() => {
   const previous=nodes.at(-2);
   if(dot(previous,tail,p)<-.13*distance(previous,tail)*distance(tail,p))return reject('Turn more gradually');
   if(closing&&dot(tail,p,a.unload)<-1e-8)return reject('Approach the return from behind or from the side');
-  for(let i=1;i<nodes.length-1;i++){
-   if(separation(tail,p,nodes[i-1],nodes[i])<.9)return reject('Flat track cannot cross or overlap itself');
+  // Preserve every clicked point for undo, but treat consecutive straight spans as one bank.
+  const banks=[];
+  for(const node of nodes){
+   const a=banks.at(-2),b=banks.at(-1);
+   if(a&&cross(a,b,node)===0&&dot(a,b,node)>0)banks.pop();
+   banks.push(node);
+  }
+  for(let i=1;i<banks.length-1;i++){
+   const a=banks[i-1],b=banks[i];
+   if(crosses(tail,p,a,b)){
+    const sine=Math.abs(cross(tail,p,{x:tail.x+b.x-a.x,z:tail.z+b.z-a.z}))/(distance(tail,p)*distance(a,b));
+    if(sine<.4)return reject('Cross the channel at a wider angle');
+   }else if(separation(tail,p,a,b)<.9){
+    return reject('Cross through the channel or leave space beside it');
+   }
   }
   if(!closing&&pointDistance(a.return,tail,p)<.85)return reject('Keep the return socket clear');
   const points=[...b.route.points,{x:p.x,z:p.z}],draft={...b,route:{points,complete:closing}};
@@ -116,6 +131,33 @@ const ParkTrack = (() => {
   }
   return {ok:true,reason:closing?'Complete circuit':'Add track point',route:draft.route,line:route(draft,item)};
  }
+ // Clip each bank against the footprint of distant spans so branches share open water.
+ function bankSpans(a,b,own,sections) {
+  const covered=[];
+  const minX=Math.min(a.x,b.x),maxX=Math.max(a.x,b.x),minZ=Math.min(a.z,b.z),maxZ=Math.max(a.z,b.z);
+  for(const other of sections){
+   const gap=Math.max(own.start-other.end,other.start-own.end);
+   if(gap<2.2||own.period&&Math.min(own.start,other.start)+own.period-Math.max(own.end,other.end)<2.2)continue;
+   if(other.maxX<minX||other.minX>maxX||other.maxZ<minZ||other.minZ>maxZ)continue;
+   let lo=0,hi=1;
+   for(let j=0;j<other.corners.length;j++){
+    const p=other.corners[j],q=other.corners[(j+1)%other.corners.length];
+    const from=cross(p,q,a),to=cross(p,q,b);
+    if(from<0&&to<0){lo=1;hi=0;break}
+    if(from<0)lo=Math.max(lo,from/(from-to));
+    if(to<0)hi=Math.min(hi,from/(from-to));
+   }
+   if(hi>lo)covered.push([lo,hi]);
+  }
+  const spans=[];
+  let start=0;
+  for(const [lo,hi] of covered.sort((a,b)=>a[0]-b[0])){
+   if(lo>start)spans.push([start,lo]);
+   start=Math.max(start,hi);
+  }
+  if(start<1)spans.push([start,1]);
+  return spans;
+ }
  function pose(line,progress=0) {
   const s=Math.max(0,Math.min(1,progress))*line.length;
   let lo=0,hi=line.points.length-1;
@@ -124,6 +166,6 @@ const ParkTrack = (() => {
   const p=mix(a,b,(s-a.s)/d),dx=(b.x-a.x)/d,dz=(b.z-a.z)/d;
   return {...p,y:.34,forward:[dx,0,dz],side:[dz,0,-dx],up:[0,1,0]};
  }
- return {anchors,center,covered,mix,plan,pose,route,same};
+ return {anchors,bankSpans,center,covered,mix,plan,pose,route,same};
 })();
 if(typeof module!=='undefined')module.exports=ParkTrack;

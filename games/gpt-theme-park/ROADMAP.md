@@ -68,7 +68,7 @@ Implemented: themed named station, operating 12-seat train following the closed 
 
 **Implemented** · `gpt-park-044`
 
-Place a station, draw and undo track points, then close the circuit at the return socket. Rounded channels and four-seat boats share the same flat route. Public paving added afterward can descend through pedestrian underpasses. Flat ride-track intersections are blocked.
+Place a station, draw and undo track points, then close the circuit at the return socket. Rounded channels and four-seat boats share the same flat route. Public paving added afterward can descend through pedestrian underpasses. A circuit can cross itself at grade. Open banks merge the water at the crossing while the boat stays on its authored route.
 
 ### Phase 4.4 — Day & night atmosphere
 

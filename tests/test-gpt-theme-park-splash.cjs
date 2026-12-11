@@ -5,6 +5,10 @@ const T=require('../games/gpt-theme-park/track');
 const V=require('../games/gpt-theme-park/visitors');
 const R=require('../games/gpt-theme-park/rides');
 
+const water={start:20,end:24,corners:[{x:1,z:-1},{x:3,z:-1},{x:3,z:1},{x:1,z:1}],minX:1,maxX:3,minZ:-1,maxZ:1};
+assert.deepEqual(T.bankSpans({x:0,z:0},{x:4,z:0},{start:0,end:4},[water]),[[0,.25],[.75,1]]);
+assert.deepEqual(T.bankSpans({x:0,z:0},{x:4,z:0},{start:19,end:20},[water]),[[0,1]],'adjacent banks stay intact');
+
 const s=M.defaults();
 assert(!M.place(s,'splash',14,0).ok,'station needs room for both sockets');
 const {build}=M.place(s,'splash',14,29);
@@ -30,7 +34,10 @@ assert(add(15,23).ok);
 assert(add(22,23).ok);
 assert(add(22,20).ok);
 assert(add(18,20).ok);
-assert.match(add(18,27).reason,/cannot cross/);
+assert(add(18,27).ok,'a flat perpendicular self-crossing is allowed');
+assert(add(18,28).ok,'the crossing can be saved as part of a completed circuit');
+assert.deepEqual(M.normalize(structuredClone(s)),s);
+build.route={points:build.route.points.slice(0,-2),complete:false};
 assert(M.undoTrack(build));
 assert(M.undoTrack(build));
 assert(M.undoTrack(build));

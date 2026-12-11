@@ -334,16 +334,32 @@ const ParkScene=(()=>{
    const d=Math.hypot(b.x-a.x,b.z-a.z)||1;
    return (w,y)=>[p.x+(b.z-a.z)*w/d,y,p.z-(b.x-a.x)*w/d];
   });
+  const period=ParkTrack.same(points[0],points.at(-1))?line.length:0;
+  const spans=points.slice(1).map((point,i)=>{
+   const side=(j,width)=>{const [x,,z]=sections[j](width,0);return {x,z}};
+   const corners=[side(i,-.79),side(i,.79),side(i+1,.79),side(i+1,-.79)];
+   return {start:points[i].s,end:point.s,period,corners,
+    minX:Math.min(...corners.map(p=>p.x)),maxX:Math.max(...corners.map(p=>p.x)),
+    minZ:Math.min(...corners.map(p=>p.z)),maxZ:Math.max(...corners.map(p=>p.z))};
+  });
   for(let i=1;i<sections.length;i++){
    const a=sections[i-1],b=sections[i];
-   const strip=(w,y,W,Y,c)=>quad(a(w,y),b(w,y),b(W,Y),a(W,Y),color||c);
+   const edge=(w,y,t)=>a(w,y).map((v,j)=>v+(b(w,y)[j]-v)*t);
+   const strip=(w,y,W,Y,c,lo=0,hi=1)=>quad(edge(w,y,lo),edge(w,y,hi),edge(W,Y,hi),edge(W,Y,lo),color||c);
    if(color){strip(-.38,.66,.38,.66,color);continue}
-   strip(-.61,.265,.61,.265,i%2?'#47bdce':'#44bacb');
-   strip(-.42,.269,-.36,.269,'#84dfdf');
+   // Water extends under the bank caps to meet the other branch through the opening.
+   strip(-.76,.265,.76,.265,'#47bdce');
+   const visible=width=>{
+    const [ax,,az]=a(width,0),[bx,,bz]=b(width,0);
+    return ParkTrack.bankSpans({x:ax,z:az},{x:bx,z:bz},spans[i-1],spans);
+   };
+   for(const [lo,hi] of visible(-.39))strip(-.42,.269,-.36,.269,'#84dfdf',lo,hi);
    for(const sign of [-1,1]){
-    strip(.58*sign,.265,.66*sign,.53,'#348c9c');
-    strip(.66*sign,.53,.76*sign,.53,'#b0e5dd');
-    strip(.76*sign,.53,.79*sign,.045,'#317183');
+    for(const [lo,hi] of visible(.69*sign)){
+     strip(.58*sign,.265,.66*sign,.53,'#348c9c',lo,hi);
+     strip(.66*sign,.53,.76*sign,.53,'#b0e5dd',lo,hi);
+     strip(.76*sign,.53,.79*sign,.045,'#317183',lo,hi);
+    }
    }
   }
  }
