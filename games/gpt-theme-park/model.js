@@ -6,7 +6,111 @@ const ParkModel=(()=>{
  const LAND=Object.freeze({minX:-80,maxX:160,minZ:-80,maxZ:160}),STARTER=Object.freeze({x:0,z:0,w:SIZE,h:SIZE}),FRONTAGE=Object.freeze({gateX:40,gateZ:80,roadZ:90,roadWidth:8,bayX:40,bayZ:84,bayWidth:44,bayDepth:4,parkingX:40,parkingZ:124,parkingWidth:92,parkingDepth:44,driveways:Object.freeze([4,76]),parkingRows:Object.freeze([105,118,130,143]),parkingAisles:Object.freeze([111.5,136.5]),coachStops:Object.freeze([27,53]),crossingWidth:9});
  // Shared parking geometry: stall positions are the same for painted bays and vehicle destinations.
  const PARKING_SLOTS=Object.freeze(FRONTAGE.parkingRows.flatMap((z,row)=>Array.from({length:28},(_,i)=>-2.5+i*3).filter(x=>Math.abs(x-40)>6&&FRONTAGE.driveways.every(d=>Math.abs(x-d)>5)).map(x=>Object.freeze({x,z,row,aisle:FRONTAGE.parkingAisles[row<2?0:1],drive:x<40?4:76,accessible:Math.abs(x-40)<10}))));
+ const PLOT=3,PLOT_PRICE=500,BOUNDS=Object.freeze({minX:-39,maxX:79,minZ:-39,maxZ:40});
+ const STRIDE=BOUNDS.maxX-BOUNDS.minX,KEY_COUNT=STRIDE*(BOUNDS.maxZ-BOUNDS.minZ);
+ const inside=(x,z)=>Number.isInteger(x)&&Number.isInteger(z)&&x>=BOUNDS.minX&&x<BOUNDS.maxX&&z>=BOUNDS.minZ&&z<BOUNDS.maxZ;
+ const tileKey=({x,z})=>(z-BOUNDS.minZ)*STRIDE+x-BOUNDS.minX;
+ const tilePosition=k=>({x:k%STRIDE+BOUNDS.minX,z:Math.floor(k/STRIDE)+BOUNDS.minZ});
+ const gateKeys=Object.freeze([18,19,20,21].map(x=>tileKey({x,z:GRID-1})));
+ const DIRECTIONS=[[0,-1],[1,0],[0,1],[-1,0]];
+ function adjacentKeys(k) {
+  const p=tilePosition(k);
+  return DIRECTIONS.map(([dx,dz])=>({x:p.x+dx,z:p.z+dz})).filter(p=>inside(p.x,p.z)).map(tileKey);
+ }
+ function plotAt(x,z) {
+  if(!inside(x,z)||z>=0&&x>=0&&x<GRID)return null;
+  const origin=z>=0&&x>=GRID?GRID:0;
+  const p={x:origin+Math.floor((x-origin)/PLOT)*PLOT,z:Math.floor(z/PLOT)*PLOT};
+  return p.x+PLOT<=BOUNDS.maxX&&p.z+PLOT<=BOUNDS.maxZ?p:null;
+ }
+ const plotKey=p=>p.x+':'+p.z,parcelCache=new WeakMap(),emptyPlots=new Set();
+ function parcelSet(parcels) {
+  if(!parcels?.length)return emptyPlots;
+  let set=parcelCache.get(parcels);
+  if(!set){set=new Set(parcels.map(plotKey));parcelCache.set(parcels,set)}
+  return set;
+ }
+ function owns(x,z,plots) {
+  if(x>=0&&x<GRID&&z>=0&&z<GRID)return true;
+  const p=plotAt(x,z);
+  return !!p&&plots.has(plotKey(p));
+ }
+ function owned(s,x,z){return inside(x,z)&&owns(x,z,parcelSet(s.parcels))}
+ function touchesOwned(p,plots) {
+  for(let n=0;n<PLOT;n++){
+   if(owns(p.x+n,p.z-1,plots)||owns(p.x+n,p.z+PLOT,plots)||
+      owns(p.x-1,p.z+n,plots)||owns(p.x+PLOT,p.z+n,plots))return true;
+  }
+  return false;
+ }
+ function landPlan(s,a,b=a) {
+  const first=a&&plotAt(a.x,a.z),last=b&&plotAt(b.x,b.z);
+  const fail=(reason,plots=[])=>({ok:false,reason,plots,cost:plots.length*PLOT_PRICE});
+  if(!a||!b||!inside(a.x,a.z)||!inside(b.x,b.z)||!first&&!last)return fail('Choose expansion land beside the park');
+  if(Math.abs(a.x-b.x)>=15||Math.abs(a.z-b.z)>=15)return fail('Drag up to 15 tiles per side');
+  const plots=new Map(),existing=parcelSet(s.parcels);
+  for(let z=Math.min(a.z,b.z);z<=Math.max(a.z,b.z);z++)for(let x=Math.min(a.x,b.x);x<=Math.max(a.x,b.x);x++){
+   const p=plotAt(x,z);
+   if(p&&!existing.has(plotKey(p)))plots.set(plotKey(p),p);
+  }
+  if(!plots.size)return fail('Land is already owned');
+  const chosen=new Set(existing),ordered=[];
+  let added;
+  do{
+   added=false;
+   for(const [k,p] of plots){
+    if(!touchesOwned(p,chosen))continue;
+    plots.delete(k);chosen.add(k);ordered.push(p);added=true;
+   }
+  }while(added&&plots.size);
+  if(!ordered.length)return fail('Plots must share an edge with owned land');
+  const cost=ordered.length*PLOT_PRICE;
+  if(s.cash<cost)return fail('Not enough cash for these plots',ordered);
+  return {ok:true,reason:'Release to buy',plots:ordered,cost};
+ }
+ function buyLand(s,a,b=a) {
+  const plan=landPlan(s,a,b);
+  if(plan.ok){s.parcels=[...(s.parcels||[]),...plan.plots];s.cash-=plan.cost}
+  return plan;
+ }
+ function boundary(s) {
+  const plots=parcelSet(s.parcels),runs=new Map();
+  function add(x,z,dx,dz){
+   if(owns(x+dx,z+dz,plots))return;
+   const alongX=dz!==0,line=alongX?z+(dz>0?1:0):x+(dx>0?1:0),side=dx||dz,start=alongX?x:z;
+   if(alongX&&line===GRID&&side===1&&start>=17&&start<=22)return;
+   const key=[alongX,line,side].join(':');
+   if(!runs.has(key))runs.set(key,{alongX,line,side,starts:[]});
+   runs.get(key).starts.push(start);
+  }
+  function trace(x,z,w,h){
+   for(let X=x;X<x+w;X++){add(X,z,0,-1);add(X,z+h-1,0,1)}
+   for(let Z=z;Z<z+h;Z++){add(x,Z,-1,0);add(x+w-1,Z,1,0)}
+  }
+  trace(0,0,GRID,GRID);
+  for(const p of s.parcels||[])trace(p.x,p.z,PLOT,PLOT);
+  const segments=[];
+  for(const {alongX,line,side,starts} of runs.values()){
+   starts.sort((a,b)=>a-b);
+   let start=starts[0],end=start+1;
+   for(const n of starts.slice(1)){if(n===end){end++;continue}segments.push({alongX,line,side,start,end});start=n;end=n+1}
+   segments.push({alongX,line,side,start,end});
+  }
+  return segments;
+ }
+ function availableLand(s,segments=boundary(s)) {
+  const result=new Map();
+  for(const {alongX,line,side,start,end} of segments){
+   const outside=line+(side<0?-1:0);
+   for(let i=start;i<end;i++){
+    const p=alongX?plotAt(i,outside):plotAt(outside,i);
+    if(p&&!owned(s,p.x,p.z))result.set(plotKey(p),p);
+   }
+  }
+  return [...result.values()];
+ }
  const items={
+ land:{name:'Buy land',cat:'manage',w:PLOT,h:PLOT,cost:PLOT_PRICE},
  garden:{name:'Garden path',cat:'paths',w:1,h:1,cost:30},plaza:{name:'Plaza paving',cat:'paths',w:1,h:1,cost:50},queue:{name:'Queue path',cat:'paths',w:1,h:1,cost:40},
  coaster:{name:'Skyloop',cat:'rides',w:12,h:12,cost:8500,height:9,ride:{kind:'coaster',price:9,minRiders:3,wait:14,duration:24,slots:Array.from({length:12},(_,i)=>({car:Math.floor(i/4),forward:i%4<2?.43:-.43,lateral:i%2?.32:-.32,y:.63,accessible:false}))},ports:[{role:'entrance',x:2,z:12,dx:0,dz:1,apron:3},{role:'exit',x:9,z:12,dx:0,dz:1,apron:3}]},
  carousel:{name:'Merry-go-round',cat:'rides',w:4,h:4,cost:2500,height:5.5,ride:{price:5,minRiders:2,wait:10,duration:12,spinRate:.68,slots:Array.from({length:8},(_,i)=>({x:Math.cos(i*Math.PI/4)*2.5,z:Math.sin(i*Math.PI/4)*2.5,y:i===0?.48:1.36,accessible:i===0}))},ports:[{role:'entrance',x:0,z:4,dx:0,dz:1,apron:2},{role:'exit',x:3,z:4,dx:0,dz:1,apron:2}]},
@@ -41,10 +145,9 @@ const ParkModel=(()=>{
  lily_pond:{name:"Lily pond",cat:'scenery',w:3,h:2,cost:540,height:1}
  };
  const sceneryGroups=[{"key":"trees","title":"Trees","icon":"tree","ids":["tree","pine","birch","maple","palm"]},{"key":"flowers","title":"Flowers","icon":"flower","ids":["flower","roses","tulips","sunflowers","flower_island"]},{"key":"shrubs","title":"Shrubs","icon":"shrubs","ids":["shrub","hedge","topiary","ornamental_grass","hedge_row"]},{"key":"furniture","title":"Furniture","icon":"bench","ids":["bench","iron_bench","picnic","bin","garden_gazebo"]},{"key":"decor","title":"Decor","icon":"decor","ids":["lantern","tall_lamp","fountain","statue","grand_fountain","lily_pond"]}];
- const catalogue={paths:{title:'Paths',icon:'path',ids:['garden','plaza','queue']},rides:{title:'Attractions',icon:'wheel',ids:['carousel','coaster','splash']},shops:{title:'Food & shops',icon:'shop',ids:['lemonade']},scenery:{title:'Scenery',icon:'tree',ids:sceneryGroups.flatMap(g=>g.ids),groups:sceneryGroups},staff:{title:'Staff',icon:'staff',future:['Janitor','Mechanic','Entertainer']},manage:{title:'Park management',icon:'chart',future:['Finances','Guest thoughts','Park rating']}};
+ const catalogue={paths:{title:'Paths',icon:'path',ids:['garden','plaza','queue']},rides:{title:'Attractions',icon:'wheel',ids:['carousel','coaster','splash']},shops:{title:'Food & shops',icon:'shop',ids:['lemonade']},scenery:{title:'Scenery',icon:'tree',ids:sceneryGroups.flatMap(g=>g.ids),groups:sceneryGroups},staff:{title:'Staff',icon:'staff',future:['Janitor','Mechanic','Entertainer']},manage:{title:'Park management',icon:'chart',ids:['land'],future:['Finances','Guest thoughts','Park rating']}};
  const defaults=()=>({version:3,minutes:540,speed:1,cash:25000,builds:[]});
  function footprint(id,x,z,rot=0){const i=items[id];if(!i)return null;return {x,z,w:rot%2?i.h:i.w,h:rot%2?i.w:i.h}}
- const inside=(x,z)=>Number.isInteger(x)&&Number.isInteger(z)&&x>=0&&z>=0&&x<GRID&&z<GRID;
  const publicPath=id=>items[id]?.cat==='paths'&&id!=='queue';
  const same=(a,b)=>!!a&&!!b&&a.x===b.x&&a.z===b.z;
  const adjacent=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z)===1;
@@ -57,16 +160,15 @@ const ParkModel=(()=>{
   });
  }
  const buildingPorts=b=>ports(b.id,b.x,b.z,b.rot);
- function accessMap(s){const m=new Map();for(const b of s.builds)for(const p of buildingPorts(b))if(inside(p.x,p.z))m.set(p.z*GRID+p.x,p);return m}
- function at(s,map,x,z){return inside(x,z)?s.builds[map.get(z*GRID+x)]:undefined}
- function cells(f){const a=[];for(let z=f.z;z<f.z+f.h;z++)for(let x=f.x;x<f.x+f.w;x++)a.push(z*GRID+x);return a}
+ function accessMap(s){const m=new Map();for(const b of s.builds)for(const p of buildingPorts(b))if(inside(p.x,p.z))m.set(tileKey(p),p);return m}
+ function at(s,map,x,z){return inside(x,z)?s.builds[map.get(tileKey({x,z}))]:undefined}
+ function cells(f){const a=[];for(let z=f.z;z<f.z+f.h;z++)for(let x=f.x;x<f.x+f.w;x++)a.push(tileKey({x,z}));return a}
  function reserved(x,z){return z===GRID-1&&x>=17&&x<=22}
  // Public paths remain the primary occupancy layer; scenery is a separate removable overlay.
  function register(map,b,i){if(!map.scenery)map.scenery=new Map();for(const k of cells(footprint(b.id,b.x,b.z,b.rot))){if(items[b.id].cat==='scenery'){map.scenery.set(k,i);if(!map.has(k))map.set(k,i)}else map.set(k,i)}}
  function occupancy(s){const map=new Map();s.builds.forEach((b,i)=>register(map,b,i));return map}
- function removalIndex(s,x,z,map=occupancy(s)){if(!inside(x,z))return undefined;const k=z*GRID+x;return map.scenery?.get(k)??map.get(k)}
+ function removalIndex(s,x,z,map=occupancy(s)){if(!inside(x,z))return undefined;const k=tileKey({x,z});return map.scenery?.get(k)??map.get(k)}
  function sceneryPaving(s,b,map=occupancy(s)){if(items[b.id]?.cat!=='scenery')return null;for(const k of cells(footprint(b.id,b.x,b.z,b.rot))){const base=s.builds[map.get(k)];if(publicPath(base?.id))return base.id}return null}
- const tileKey=p=>p.z*GRID+p.x;
  function shopFront(b) {
   if(!items[b.id]?.service)return null;
   const f=footprint(b.id,b.x,b.z,b.rot),[dx,dz]=[[0,1],[-1,0],[0,-1],[1,0]][b.rot];
@@ -121,7 +223,7 @@ const ParkModel=(()=>{
   const map=occupancy(s),access=accessMap(s),other=tracks(s.builds,b);
   return T.plan(b,items[b.id],p,tile=>{
    const k=tileKey(tile);
-   if(!inside(tile.x,tile.z)||reserved(tile.x,tile.z))return 'Keep track within owned land and clear of the gate';
+   if(!owned(s,tile.x,tile.z)||reserved(tile.x,tile.z))return 'Keep track within owned land and clear of the gate';
    if(other.has(k))return 'Flat tracks cannot intersect each other';
    if(map.has(k)||access.has(k))return 'Track needs clear ground';
    return '';
@@ -152,22 +254,23 @@ const ParkModel=(()=>{
  }
  function check(s,id,x,z,rot=0,map=occupancy(s),ignoreCash=false){
  const f=footprint(id,x,z,rot);if(!f||!Number.isInteger(x)||!Number.isInteger(z)||!Number.isInteger(rot)||rot<0||rot>3)return {ok:false,reason:'Invalid footprint'};
- if(x<0||z<0||x+f.w>GRID||z+f.h>GRID)return {ok:false,reason:'Outside owned park land'};
- for(let Z=z;Z<z+f.h;Z++)for(let X=x;X<x+f.w;X++){if(reserved(X,Z)&&items[id].cat!=='paths')return {ok:false,reason:'Keep the entrance clear'};const k=Z*GRID+X,base=s.builds[map.get(k)];if(map.has(k)&&!(items[id].cat==='scenery'&&publicPath(base?.id)&&!map.scenery?.has(k)))return {ok:false,reason:'Space already occupied'}}
+ if(id==='land')return {ok:false,reason:'Use the land purchase tool'};
+ if(!inside(x,z)||!inside(x+f.w-1,z+f.h-1))return {ok:false,reason:'Outside owned park land'};
+ for(let Z=z;Z<z+f.h;Z++)for(let X=x;X<x+f.w;X++){if(!owned(s,X,Z))return {ok:false,reason:'Outside owned park land'};if(reserved(X,Z)&&items[id].cat!=='paths')return {ok:false,reason:'Keep the entrance clear'};const k=tileKey({x:X,z:Z}),base=s.builds[map.get(k)];if(map.has(k)&&!(items[id].cat==='scenery'&&publicPath(base?.id)&&!map.scenery?.has(k)))return {ok:false,reason:'Space already occupied'}}
  if(!ignoreCash){
   if(id==='queue')return {ok:false,reason:'Start a queue from a ride entrance'};
   const access=accessMap(s),channels=tracks(s.builds);
   for(const k of cells(f))if(channels.has(k)&&!publicPath(id))return {ok:false,reason:'Keep the ride track clear'};
-  for(let Z=z;Z<z+f.h;Z++)for(let X=x;X<x+f.w;X++){const p=access.get(Z*GRID+X);if(p&&!(p.role==='exit'&&publicPath(id)))return {ok:false,reason:p.role==='entrance'?'Reserved ride queue entrance':'Keep ride exit clear'}}
+  for(let Z=z;Z<z+f.h;Z++)for(let X=x;X<x+f.w;X++){const p=access.get(tileKey({x:X,z:Z}));if(p&&!(p.role==='exit'&&publicPath(id)))return {ok:false,reason:p.role==='entrance'?'Reserved ride queue entrance':'Keep ride exit clear'}}
   for(const p of ports(id,x,z,rot)){
-   if(!inside(p.x,p.z)||reserved(p.x,p.z)||access.has(p.z*GRID+p.x)||channels.has(tileKey(p)))return {ok:false,reason:'Entrance and exit need clear tiles'};
+   if(!owned(s,p.x,p.z)||reserved(p.x,p.z)||access.has(tileKey(p))||channels.has(tileKey(p)))return {ok:false,reason:'Entrance and exit need clear tiles'};
    const b=at(s,map,p.x,p.z);if(map.scenery?.has(tileKey(p))||b&&!(p.role==='exit'&&publicPath(b.id)))return {ok:false,reason:'Entrance and exit need clear tiles'};
   }
   if(items[id].track){
    const sockets=T.anchors({id,x,z,rot},items[id]);
-   for(const p of [sockets.launch,sockets.return])if(!inside(p.x,p.z)||reserved(p.x,p.z)||map.has(tileKey(p))||access.has(tileKey(p))||channels.has(tileKey(p)))return {ok:false,reason:'Leave space behind the station for both track sockets'};
+   for(const p of [sockets.launch,sockets.return])if(!owned(s,p.x,p.z)||reserved(p.x,p.z)||map.has(tileKey(p))||access.has(tileKey(p))||channels.has(tileKey(p)))return {ok:false,reason:'Leave space behind the station for both track sockets'};
   }
-  if(publicPath(id)&&tracks(s.builds.filter(b=>b.route&&!b.route.complete)).has(z*GRID+x))return {ok:false,reason:'Complete the ride circuit before crossing it'};
+  if(publicPath(id)&&tracks(s.builds.filter(b=>b.route&&!b.route.complete)).has(tileKey({x,z})))return {ok:false,reason:'Complete the ride circuit before crossing it'};
  }
  if(!ignoreCash&&s.cash<items[id].cost)return {ok:false,reason:'Not enough cash'};
  return {ok:true,reason:'Ready to build',f};
@@ -179,12 +282,12 @@ const ParkModel=(()=>{
   if(!a||!b||![a.x,a.z,b.x,b.z].every(Number.isInteger)||!items[id]||!publicPath(id))return {ok:false,reason:'Invalid path selection',f:null,tiles:[],cost:0};
   const f={x:Math.min(a.x,b.x),z:Math.min(a.z,b.z),w:Math.abs(a.x-b.x)+1,h:Math.abs(a.z-b.z)+1};
   const fail=reason=>({ok:false,reason,f,tiles:[],count:0,cost:0});
-  if(f.x<0||f.z<0||f.x+f.w>GRID||f.z+f.h>GRID)return fail('Outside park boundary');
+  if(!inside(f.x,f.z)||!inside(f.x+f.w-1,f.z+f.h-1))return fail('Outside park boundary');
   if(f.w>PATH_LIMIT||f.h>PATH_LIMIT)return fail('Maximum 16 × 16 tiles per drag');
   const tiles=[],access=accessMap(s),drafts=tracks(s.builds.filter(b=>b.route&&!b.route.complete));
   for(let z=f.z;z<f.z+f.h;z++)for(let x=f.x;x<f.x+f.w;x++){
-   const k=z*GRID+x;
-   if(map.has(k)||drafts.has(k)||access.get(k)?.role==='entrance')continue;
+   const k=tileKey({x,z});
+   if(!owned(s,x,z)||map.has(k)||drafts.has(k)||access.get(k)?.role==='entrance')continue;
    tiles.push({id,x,z,rot:0});
   }
   const count=tiles.length,cost=count*items[id].cost;
@@ -196,7 +299,7 @@ const ParkModel=(()=>{
  }
  function placePaths(s,id,a,b){const r=pathRect(s,id,a,b);if(!r.ok)return r;s.builds.push(...r.tiles);s.cash-=r.cost;return r}
  function queueChain(s,owner){return s.builds.filter(b=>b.id==='queue'&&b.owner===owner).sort((a,b)=>a.order-b.order)}
- function publicNeighbors(s,map,p){return [{x:p.x+1,z:p.z},{x:p.x-1,z:p.z},{x:p.x,z:p.z+1},{x:p.x,z:p.z-1}].filter(n=>publicPath(at(s,map,n.x,n.z)?.id)).sort((a,b)=>map.get(a.z*GRID+a.x)-map.get(b.z*GRID+b.x))}
+ function publicNeighbors(s,map,p){return [{x:p.x+1,z:p.z},{x:p.x-1,z:p.z},{x:p.x,z:p.z+1},{x:p.x,z:p.z-1}].filter(n=>publicPath(at(s,map,n.x,n.z)?.id)).sort((a,b)=>map.get(tileKey(a))-map.get(tileKey(b)))}
  function queueInfo(s,owner,map=occupancy(s)){
   const ride=s.builds.find(b=>items[b.id]?.ports&&ownerKey(b)===owner);if(!ride)return null;
   const entry=buildingPorts(ride).find(p=>p.role==='entrance');if(!entry)return null;const chain=queueChain(s,owner),tail=chain.at(-1)||entry;
@@ -205,14 +308,14 @@ const ParkModel=(()=>{
  }
  function queueStart(s,a,map=occupancy(s)){
   if(!a||!inside(a.x,a.z))return null;
-  const b=at(s,map,a.x,a.z),p=accessMap(s).get(a.z*GRID+a.x);
+  const b=at(s,map,a.x,a.z),p=accessMap(s).get(tileKey(a));
   const q=b?.id==='queue'?queueInfo(s,b.owner,map):p?.role==='entrance'?queueInfo(s,p.owner,map):null;
   return q&&same(q.tail,a)?q:null;
  }
  function queuePlan(s,a,b,map=occupancy(s)){
   const f=a&&b?{x:Math.min(a.x,b.x),z:Math.min(a.z,b.z),w:Math.abs(a.x-b.x)+1,h:Math.abs(a.z-b.z)+1}:null;
   const fail=reason=>({ok:false,reason,f,tiles:[],count:0,cost:0});
-  if(!a||!b||!inside(a.x,a.z)||!inside(b.x,b.z))return fail('Outside park boundary');
+  if(!a||!b||!owned(s,a.x,a.z)||!owned(s,b.x,b.z))return fail('Outside park boundary');
   if(a.x!==b.x&&a.z!==b.z)return fail('Queue must be a single straight line');
   const q=queueStart(s,a,map);if(!q)return fail('Start at a ride entrance or queue endpoint');
   // An existing public connection is provisional: only the final chain tile connects.
@@ -220,10 +323,10 @@ const ParkModel=(()=>{
   if(len+(q.chain.length?0:1)>PATH_LIMIT)return fail('Maximum 16 tiles per drag');
   const tiles=[],access=accessMap(s),channels=tracks(s.builds),start=q.chain.length?1:0,owner=ownerKey(q.ride);
   for(let n=start;n<=len;n++){
-   const x=a.x+dx*n,z=a.z+dz*n,existing=at(s,map,x,z),p=access.get(z*GRID+x);
+   const x=a.x+dx*n,z=a.z+dz*n,existing=at(s,map,x,z),p=access.get(tileKey({x,z}));
    if(existing){if(n===len&&publicPath(existing.id)&&tiles.length)break;return fail('Queue cannot intersect existing construction')}
-   if(channels.has(z*GRID+x))return fail('Queue cannot cross a ride track');
-   if(reserved(x,z)||p&&(p.role!=='entrance'||p.owner!==owner))return fail('Keep entrances and exits clear');
+   if(channels.has(tileKey({x,z})))return fail('Queue cannot cross a ride track');
+   if(!owned(s,x,z)||reserved(x,z)||p&&(p.role!=='entrance'||p.owner!==owner))return fail('Keep entrances and exits clear');
    
    tiles.push({id:'queue',x,z,rot:0,owner,order:q.chain.length+tiles.length});
   }
@@ -235,14 +338,23 @@ const ParkModel=(()=>{
  function removalReason(s,b){if(b?.id==='queue'&&queueChain(s,b.owner).at(-1)!==b)return 'Remove queue from its free end';if(items[b?.id]?.ports&&queueChain(s,ownerKey(b)).length)return 'Remove the ride queue from its end first';return ''}
  function remove(s,x,z){if(!inside(x,z))return false;const n=removalIndex(s,x,z);if(n===undefined||removalReason(s,s.builds[n]))return false;s.builds.splice(n,1);return true}
  function normalize(s){if(!s||![1,2,3].includes(s.version)||!Number.isFinite(s.minutes)||s.minutes<0||!Number.isFinite(s.cash)||s.cash<0||![0,1,2,4].includes(s.speed))return null;
- const out={version:3,minutes:s.minutes,cash:s.cash,speed:s.speed,builds:[]};if(s.version===1)return out;if(!Array.isArray(s.builds)||s.builds.length>2*GRID*GRID)return null;
+ const out={version:3,minutes:s.minutes,cash:s.cash,speed:s.speed,builds:[]};if(s.version===1)return out;if(!Array.isArray(s.builds)||s.builds.length>2*KEY_COUNT)return null;
+ if(s.parcels!==undefined){
+  if(!Array.isArray(s.parcels)||s.parcels.length>KEY_COUNT/(PLOT*PLOT))return null;
+  const ownedPlots=new Set(),parcels=[];
+  for(const p of s.parcels){
+   if(!p||!same(p,plotAt(p.x,p.z))||ownedPlots.has(plotKey(p))||!touchesOwned(p,ownedPlots))return null;
+   ownedPlots.add(plotKey(p));parcels.push({x:p.x,z:p.z});
+  }
+  if(parcels.length)out.parcels=parcels;
+ }
  const routes=[];const map=new Map();for(const raw of s.builds){if(!raw)return null;const b=s.version<3&&raw.id==='queue'?{...raw,id:'plaza'}:raw;const r=check(out,b.id,b.x,b.z,b.rot,map,true);if(!r.ok)return null;const n=out.builds.length,entry={id:b.id,x:b.x,z:b.z,rot:b.rot};if(items[b.id].track)routes.push([entry,b.route]);if(items[b.id].ride){if(Number.isFinite(b.price))entry.price=Math.max(0,Math.min(100,Math.round(b.price)));if(typeof b.open==='boolean')entry.open=b.open;}if(b.id==='queue'){if(typeof b.owner!=='string'||!Number.isInteger(b.order)||b.order<0)return null;entry.owner=b.owner;entry.order=b.order}out.builds.push(entry);register(map,entry,n)}
  const access=accessMap(out);for(const b of out.builds)if(items[b.id].cat==='scenery'&&cells(footprint(b.id,b.x,b.z,b.rot)).some(k=>access.has(k)))return null;
- const validation={builds:out.builds.filter(b=>!publicPath(b.id))};
+ const validation={parcels:out.parcels,builds:out.builds.filter(b=>!publicPath(b.id))};
  for(const [b,raw] of routes){
   if(!raw||typeof raw.complete!=='boolean'||!Array.isArray(raw.points)||raw.points.length>65)return null;
   const sockets=T.anchors(b,items[b.id]),used=occupancy(validation),access=accessMap(out),other=tracks(validation.builds);
-  for(const p of [sockets.launch,sockets.return])if(!inside(p.x,p.z)||reserved(p.x,p.z)||used.has(tileKey(p))||access.has(tileKey(p))||other.has(tileKey(p)))return null;
+  for(const p of [sockets.launch,sockets.return])if(!owned(out,p.x,p.z)||reserved(p.x,p.z)||used.has(tileKey(p))||access.has(tileKey(p))||other.has(tileKey(p)))return null;
   b.route={points:[],complete:false};
   for(const p of raw.points)if(!addTrack(validation,b,p).ok)return null;
   if(b.route.complete!==raw.complete)return null;
@@ -254,6 +366,6 @@ const ParkModel=(()=>{
  function write(store,key,value){try{store.setItem(key,JSON.stringify(value));return true}catch{return false}}
  function prefs(raw,reduced=false){return {quality:[.75,1,1.5].includes(raw?.quality)?raw.quality:1,motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced}}
  function clock(minutes){const m=Math.floor(minutes)%1440;return {day:Math.floor(minutes/1440)+1,time:String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}}
- return {SAVE,PREF,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,PARKING_SLOTS,items,catalogue,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,shopFront,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,cells,occupancy,removalIndex,sceneryPaving,check,place,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock};
+ return {SAVE,PREF,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,boundary,availableLand,items,catalogue,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,shopFront,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,cells,occupancy,removalIndex,sceneryPaving,check,place,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;

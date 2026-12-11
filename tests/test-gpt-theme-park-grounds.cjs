@@ -15,4 +15,10 @@ const gl=new Proxy({getShaderParameter:()=>true,getProgramParameter:()=>true,get
 const canvas={clientWidth:1280,clientHeight:720,getContext:()=>gl,getBoundingClientRect:()=>({left:0,top:0,width:1280,height:720}),addEventListener(){}};
 const S=vm.runInNewContext(fs.readFileSync(path.join(dir,'scene.js'),'utf8')+'\nParkScene;', {document:{getElementById:id=>id==='world'?canvas:{hidden:true}},window:{devicePixelRatio:1},ParkModel:M,console});
 assert(S.available);S.fit();assert.equal(S.pick(640,360).z,43);S.overview();assert.equal(S.pick(640,360).z,40);assert.equal(S.draw(false,0,1,[],null,false,1),tris);assert.equal(draws,1);const before=uploads;for(let i=0;i<60;i++)S.draw(false,0,1,[],null,false,1);assert.equal(uploads,before);
+assert(M.buyLand(s,{x:-1,z:5}).ok);
+const drawExpanded=()=>S.draw(false,0,1,[],null,true,2,null,[],true,new Map(),null,720,[],s.parcels,true);
+const expanded=drawExpanded();assert(expanded>0);
+const expandedUploads=uploads;
+assert.equal(drawExpanded(),expanded);assert.equal(uploads,expandedUploads);
+S.fit(s.parcels);assert(S.pick(640,360).x<40);
 console.log('Theme Park grounds: expansion bounds, starter save compatibility, gate connectivity, overview and static mesh cache passed.');

@@ -2,18 +2,17 @@
 // Visitor foundation: one shared multi-source gate graph, no per-frame route searches.
 const ParkVisitors=(()=>{
  const FULL_QUEUE_WAIT=2,QUEUE_RETRY=.5,FULL_RIDE_COOLDOWN=20;
- const N=40,TILE=2,ROW=39,ROOT_MIN=18,ROOT_MAX=21,OUTSIDE=87.5;
- const clamp=v=>Math.max(0,Math.min(100,v)),key=(x,z)=>z*N+x;
- const center=k=>({x:(k%N+.5)*TILE,z:(Math.floor(k/N)+.5)*TILE});
- // Public routes are shared by all current and future public path types; queue travel is ride-owned.
+ const OUTSIDE=87.5;
+ const clamp=v=>Math.max(0,Math.min(100,v));
  const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js');
+ function center(k){const p=M.tilePosition(k);return {x:(p.x+.5)*M.TILE,z:(p.z+.5)*M.TILE}}
  const isPath=b=>M.publicPath(b.id);
  const R=typeof ParkRides!=='undefined'?ParkRides:(typeof require==='function'?require('./rides.js'):null);
  const Shops=typeof ParkShops!=='undefined'?ParkShops:require('./shops.js');
  function graph(builds){
-  const paths=new Set(builds.filter(isPath).map(b=>key(b.x,b.z))),distance=new Int16Array(N*N).fill(-1),next=new Int16Array(N*N).fill(-1),roots=[],queue=[];
-  function neighbors(k){const x=k%N,z=Math.floor(k/N);return [x>0?k-1:-1,x<N-1?k+1:-1,z>0?k-N:-1,z<N-1?k+N:-1].filter(n=>paths.has(n))}
-  for(let x=ROOT_MIN;x<=ROOT_MAX;x++){const k=key(x,ROW);if(paths.has(k)){roots.push(k);distance[k]=0;queue.push(k)}}
+  const paths=new Set(builds.filter(isPath).map(M.tileKey)),distance=new Int16Array(M.KEY_COUNT).fill(-1),next=new Int16Array(M.KEY_COUNT).fill(-1),roots=[],queue=[];
+  function neighbors(k){return M.adjacentKeys(k).filter(n=>paths.has(n))}
+  for(const k of M.gateKeys)if(paths.has(k)){roots.push(k);distance[k]=0;queue.push(k)}
   for(let i=0;i<queue.length;i++){const k=queue[i];for(const n of neighbors(k)){if(distance[n]>=0)continue;distance[n]=distance[k]+1;next[n]=k;queue.push(n)}}
   return {paths,roots,distance,next,reachable:queue,neighbors};
  }

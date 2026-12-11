@@ -5,8 +5,8 @@ const ParkRides=(()=>{
  const QUEUE_SPACING=1.55;
  const T=typeof ParkTrack!=='undefined'?ParkTrack:require('./track.js');
  const C=typeof ParkCoaster!=='undefined'?ParkCoaster:(typeof require==='function'?require('./coaster.js'):null);
- const center=p=>({x:p.x*2+1,z:p.z*2+1}),key=p=>p.z*M.GRID+p.x;
- function routeMap(net,root){const next=new Int16Array(M.GRID*M.GRID).fill(-1),seen=new Uint8Array(next.length),q=[root];seen[root]=1;for(let i=0;i<q.length;i++){for(const n of net.neighbors(q[i]))if(!seen[n]){seen[n]=1;next[n]=q[i];q.push(n)}}return next}
+ const center=p=>({x:p.x*2+1,z:p.z*2+1}),key=M.tileKey;
+ function routeMap(net,root){const next=new Int16Array(M.KEY_COUNT).fill(-1),seen=new Uint8Array(next.length),q=[root];seen[root]=1;for(let i=0;i<q.length;i++){for(const n of net.neighbors(q[i]))if(!seen[n]){seen[n]=1;next[n]=q[i];q.push(n)}}return next}
  function lane(q){
   const pts=[];let length=0;
   const push=(x,z)=>{const p=pts.at(-1);if(p)length+=Math.hypot(x-p.x,z-p.z);pts.push({x,z,s:length})};
@@ -53,7 +53,7 @@ const ParkRides=(()=>{
    g.stage='queue';g.rideId=r.id;g.node=null;g.target=null;g.queueS=0;g.quotedPrice=price(r);g.y=0;Object.assign(g,sample(r.lane,0));r.queue.push(g);return true;
   }
   function discharge(g,r){
-   const p=center({x:r.exitKey%M.GRID,z:Math.floor(r.exitKey/M.GRID)});g.x=p.x;g.z=p.z;g.y=0;g.node=r.exitKey;g.target=null;g.previous=-1;g.stage='wandering';g.rideId=null;g.lastRide=r.id;g.ridesTaken=(g.ridesTaken||0)+1;g.elapsed=0;g.boredom=0;g.mood=Math.min(100,g.mood+28);g.thought='enjoyed';g.cooldown=5;g.seat=-1;g.accessibleSeat=false;g.rideBasis=null;
+   const p=center(M.tilePosition(r.exitKey));g.x=p.x;g.z=p.z;g.y=0;g.node=r.exitKey;g.target=null;g.previous=-1;g.stage='wandering';g.rideId=null;g.lastRide=r.id;g.ridesTaken=(g.ridesTaken||0)+1;g.elapsed=0;g.boredom=0;g.mood=Math.min(100,g.mood+28);g.thought='enjoyed';g.cooldown=5;g.seat=-1;g.accessibleSeat=false;g.rideBasis=null;
   }
   function tick(dt,onPayment){
    for(const r of rides.values()){
@@ -86,8 +86,8 @@ const ParkRides=(()=>{
     if(M.publicPath(b.id)){const q=M.queueInfo(state,r.id,map);if(!q?.complete||key(q.connection)!==r.entryKey||key(b)===r.exitKey)return true;
      // Check both access points remain connected to the main gate.
      const paths=new Set(altered.filter(o=>M.publicPath(o.id)).map(key)),seen=new Set(),work=[];
-     for(let x=18;x<=21;x++){const k=39*M.GRID+x;if(paths.has(k)){seen.add(k);work.push(k)}}
-     for(let i=0;i<work.length;i++){const k=work[i],x=k%M.GRID;for(const n of [x>0?k-1:-1,x<M.GRID-1?k+1:-1,k-M.GRID,k+M.GRID])if(paths.has(n)&&!seen.has(n)){seen.add(n);work.push(n)}}
+     for(const k of M.gateKeys)if(paths.has(k)){seen.add(k);work.push(k)}
+     for(let i=0;i<work.length;i++)for(const n of M.adjacentKeys(work[i]))if(paths.has(n)&&!seen.has(n)){seen.add(n);work.push(n)}
      if(!seen.has(r.entryKey)||!seen.has(r.exitKey))return true;
     }
    }return false;

@@ -5,10 +5,10 @@ const ParkShops=(()=>{
  const R=typeof ParkRides!=='undefined'?ParkRides:require('./rides.js');
  const services=Object.values(M.items).flatMap(item=>item.service?[item.service]:[]);
  const wantsService=g=>services.some(def=>g[def.need]>=def.threshold);
- const center=k=>({x:(k%M.GRID)*M.TILE+1,z:Math.floor(k/M.GRID)*M.TILE+1});
+ function center(k){const {x,z}=M.tilePosition(k);return {x:x*M.TILE+1,z:z*M.TILE+1}}
  function access(build,net) {
   const f=M.shopFront(build);
-  const key=p=>p.x>=0&&p.z>=0&&p.x<M.GRID&&p.z<M.GRID&&net.distance[M.tileKey(p)]>=0?M.tileKey(p):-1;
+  const key=p=>M.inside(p.x,p.z)&&net.distance[M.tileKey(p)]>=0?M.tileKey(p):-1;
   const left=key(f.left),right=key(f.right);
   if(left<0&&right<0)return null;
   return {entry:left>=0?left:right,exit:right>=0?right:left};

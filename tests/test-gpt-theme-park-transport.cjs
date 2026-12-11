@@ -10,7 +10,7 @@ for(const cap of [20,36]){
  for(let i=0;i<10000;i++){
   sim.tick(.1);assert(sim.guests.length<=cap);assert(sim.transport.vehicles.length<=(cap===20?5:8));const occupied=new Set();
   for(const v of sim.transport.vehicles){assert([v.x,v.z,v.heading].every(Number.isFinite));if(v.slot){assert(!occupied.has(v.slot));occupied.add(v.slot)}if(v.type==='car'&&v.state==='parked')parked=true;if(v.type==='car'&&v.state==='outbound'){departing=true;assert(!sim.guests.some(g=>g.groupId===v.id))}}
-  for(const g of sim.guests){if(g.arrivalType==='car'){carGroups.add(g.groupId);if(g.stage==='outside'&&g.returnWalk)returning=true}else if(g.arrivalType==='coach')coachGroups.add(g.groupId);if(g.inside&&g.stage!=='riding'&&g.stage!=='queue'){const k=Math.floor(g.z/2)*40+Math.floor(g.x/2);assert(sim.network.paths.has(k))}}
+  for(const g of sim.guests){if(g.arrivalType==='car'){carGroups.add(g.groupId);if(g.stage==='outside'&&g.returnWalk)returning=true}else if(g.arrivalType==='coach')coachGroups.add(g.groupId);if(g.inside&&g.stage!=='riding'&&g.stage!=='queue'){const k=M.tileKey({x:Math.floor(g.x/2),z:Math.floor(g.z/2)});assert(sim.network.paths.has(k))}}
  }
  assert(carGroups.size&&coachGroups.size&&returning&&departing&&parked);assert(sim.stats().arrivals>0);
 }

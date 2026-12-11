@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.3
+# GPT Theme Park — v0.5.4
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -82,3 +82,7 @@ The model catalogue now groups 21 scenery assets into five compact families: tre
 ## v0.5.3 — Grand scenery
 
 The scenery catalogue now has 26 assets. Grand fountain (2×2, $620), Flower island (2×2, $210), Garden gazebo (2×2, $480), Long hedge (2×1, $110) and Lily pond (3×2, $540) are grouped in their existing categories. All use the shared rotated footprints, one-time model thumbnails and static mesh cache. Multi-tile scenery detects paving anywhere in its footprint; the low bases extend to ground to avoid floating at mixed grass/paving boundaries. Demolishing any occupied tile removes the entire decoration but preserves paths. Existing visitor routing is unchanged (decorations are not navigation obstacles). No animated water, seating, lighting or new mechanics. The expanded scenery regression passes focused simulated tests; actual browser appearance and full repository CI are outstanding.
+
+## Land expansion
+
+Open Manage and select Buy land. Click or drag over 3 × 3 plots for $500 each. A plot needs to share an edge with the park or another plot purchased in the same drag. Construction, guest routing and the perimeter update immediately. The south frontage stays open for the road, coach stops and parking. Purchased plots save with the park, and the Park camera button fits the expanded footprint.

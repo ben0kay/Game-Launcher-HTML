@@ -1,0 +1,45 @@
+'use strict';
+const assert=require('node:assert/strict');
+const M=require('../games/gpt-theme-park/model');
+const V=require('../games/gpt-theme-park/visitors');
+const p=(x,z)=>({x,z});
+const s=M.defaults();
+assert(M.catalogue.manage.ids.includes('land'));
+assert(!M.place(s,'land',1,1).ok);
+assert(!M.buyLand(s,p(0,40)).ok,'public frontage stays clear');
+assert(!M.buyLand(s,p(-8,8)).ok,'plots cannot be bought in isolation');
+assert(!M.place(s,'tree',-1,6).ok);
+assert(!M.buyLand({...s,cash:499},p(-1,6)).ok);
+
+const west=M.buyLand(s,p(-1,7),p(-6,7));
+assert(west.ok);
+assert.deepEqual(west.plots,[p(-3,6),p(-6,6)]);
+assert.equal(s.cash,24000);
+assert(!M.buyLand(s,p(-3,6)).ok);
+assert(M.place(s,'tree',-1,6).ok);
+assert(!M.place(s,'lemonade',-1,8).ok,'every footprint tile must be owned');
+assert(M.placePaths(s,'garden',p(-6,7),p(2,7)).ok);
+assert.deepEqual(M.tilePosition(M.tileKey(p(-6,7))),p(-6,7));
+assert.notEqual(M.tileKey(p(-1,7)),M.tileKey(p(39,6)));
+
+assert(M.buyLand(s,p(18,0),p(23,-6)).ok);
+assert(M.place(s,'carousel',18,-6).ok);
+assert(M.placeQueue(s,p(18,-2),p(18,-1)).ok);
+assert(M.placePaths(s,'garden',p(19,-2),p(21,-2)).ok);
+for(const [a,b] of [[-1,13],[14,28],[29,39]])assert(M.placePaths(s,'garden',p(19,a),p(19,b)).ok);
+const v=V.create();
+v.updateNetwork(s.builds);
+assert(v.network.distance[M.tileKey(p(21,-2))]>=0);
+assert(v.rides.rides.get('18:-6').ready,'rides can operate on new land');
+assert.equal(v.network.roots.length,1);
+assert.deepEqual(M.normalize(structuredClone(s)),s);
+assert.equal(M.normalize({...s,parcels:[p(-6,6),p(-3,6)]}),null,'isolated saved parcels are invalid');
+assert.equal(M.normalize({...s,parcels:undefined}),null,'saves cannot contain construction on unowned land');
+
+const walls=M.boundary(s);
+const crosses=(wall,n)=>wall.start<=n&&wall.end>n;
+assert(!walls.some(w=>!w.alongX&&w.line===0&&crosses(w,7)),'old shared boundary opens up');
+assert(walls.some(w=>!w.alongX&&w.line===-6&&crosses(w,7)),'outer wall moves with purchase');
+assert(!walls.some(w=>w.alongX&&w.line===40&&crosses(w,19)),'gate opening remains');
+assert(M.availableLand(s).some(q=>q.x===-9&&q.z===6));
+console.log('Land purchase, drag, perimeter, build limits, gate and ride navigation, and saves passed.');

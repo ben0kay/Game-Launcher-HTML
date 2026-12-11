@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.3. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.4. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -110,7 +110,7 @@ Introduce janitors, mechanics, litter, cleaning and basic breakdowns. Give rides
 
 **Planned** · `gpt-park-08`
 
-Introduce admission and ride prices, operating expenses, a compact finances view, park happiness and achievable milestones. Reward expansion and research without excessive micromanagement. Introduce purchasable adjacent land parcels and relocate the perimeter walls while preserving existing buildings and public frontage.
+Introduce admission and ride prices, operating expenses, a compact finances view, park happiness and achievable milestones. Reward expansion and research without excessive micromanagement. Implemented land expansion: purchase adjacent 3 × 3 plots under Manage to extend construction, guest routing and the perimeter. The main gate and public frontage stay in place.
 
 ### Phase 9 — Attraction catalogue & themes
 
