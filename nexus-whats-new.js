@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-phase-021","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park Phase 2.1: drag rectangular paths with live costs, edit grid and cascading placement effects; compact portrait phone layout, touch pan and pinch, plus a flexible development roadmap.","href":"arcade.html"},
   {"id":"2026-12-11-fantasy-map-01","date":"2026-12-11","area":"Creation Studio","summary":"Launched Fantasy Map Studio FMS-01 with seeded continents, islands, oceans, interactive atlas views and a 15-phase world-design roadmap.","href":"creation-fantasy.html"},
   {"id":"2026-12-11-gpt-theme-park-phase-02","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park Phase 2: dedicated game folder, eightfold empty park, cartoon entrance and road, camera controls, eight build items, construction costs and layout saves.","href":"arcade.html"},
   {"id":"2026-12-11-unit-simulation-04","date":"2026-12-11","area":"Creation Studio","summary":"SIM-04: seven separation modes, ordered crowd stress scenarios, correction caps and independent congestion metrics, plus overlap, low-progress and correction overlays.","href":"creation-units.html"},
