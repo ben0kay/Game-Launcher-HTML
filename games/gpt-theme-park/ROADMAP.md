@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.4. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.4.1. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -46,6 +46,12 @@ Implemented: reusable rotated building footprints and entrance/exit ports; merry
 
 Implemented v0.4: eight seat slots, spinning carousel, random reachable ride destinations, FIFO spaced queue movement, ticket prices and income, condition foundation, close/open controls and reusable structure inspector. Shared path placement effects and FPS/triangle metrics. Future ride catalogue, real maintenance/staffing and needs fulfillment remain separate passes.
 
+### Phase 4.1 — Expanded grounds & compact navy UI
+
+**Implemented — browser verification outstanding** · `gpt-park-041`
+
+Implemented: 9× landscape, original starter plot surrounded by tall perimeter walls, public road and coach bay, parking frontage, dark compact UI and full-landscape overview. Expansion purchases and vehicle simulation remain future work.
+
 ### Phase 5 — Shops & visitor needs
 
 **Planned** · `gpt-park-05`
@@ -68,7 +74,7 @@ Introduce janitors, mechanics, litter, cleaning and basic breakdowns. Give rides
 
 **Planned** · `gpt-park-08`
 
-Introduce admission and ride prices, operating expenses, a compact finances view, park happiness and achievable milestones. Reward expansion and research without excessive micromanagement.
+Introduce admission and ride prices, operating expenses, a compact finances view, park happiness and achievable milestones. Reward expansion and research without excessive micromanagement. Introduce purchasable adjacent land parcels and relocate the perimeter walls while preserving existing buildings and public frontage.
 
 ### Phase 9 — Attraction catalogue & themes
 
