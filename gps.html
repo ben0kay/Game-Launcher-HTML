@@ -353,8 +353,11 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.map-top'))$('
    frameDeadline=Math.max(frameDeadline+period,now-period*.25);visualTargetHz=hz;visualSteps++;lastPrediction=work.meters;
    if(smoothEnabled&&visualPoint&&visualTarget){
      const a=1-Math.exp(-dt/115),turn=1-Math.exp(-dt/150);
-     const next=work.residual<=work.positionTolerance?work.target.slice():blendPoint(visualPoint,work.target,a);
-     const nextHeading=visualCourse===null?null:visualHeading===null||work.headingResidual<=work.headingTolerance?visualCourse:(visualHeading+angleDelta(visualHeading,visualCourse)*turn+360)%360;
+     let next=work.residual<=work.positionTolerance?work.target.slice():blendPoint(visualPoint,work.target,a);
+     let nextHeading=visualCourse===null?null:visualHeading===null||work.headingResidual<=work.headingTolerance?visualCourse:(visualHeading+angleDelta(visualHeading,visualCourse)*turn+360)%360;
+     // Finish sub-threshold corrections instead of endlessly scheduling unchanged frames.
+     if(work.residual>work.positionTolerance&&distance(visualPoint,next)<=.015)next=work.target.slice();
+     if(visualHeading!==null&&visualCourse!==null&&work.headingResidual>work.headingTolerance&&Math.abs(angleDelta(visualHeading,nextHeading))<=.08)nextHeading=visualCourse;
      const moved=distance(visualPoint,next)>.015,rotated=nextHeading===null?visualHeading!==null:visualHeading===null||Math.abs(angleDelta(visualHeading,nextHeading))>.08;
      if(moved||rotated){visualPoint=next;visualHeading=nextHeading;paintMarker(visualPoint,visualHeading);}
      if(follow&&(moved||rotated||driveNeedsFrame(visualHeading)))driveView(visualPoint,visualHeading,now,moved||rotated);
@@ -489,9 +492,9 @@ function control(id,on){const el=$(id),v=String(on);if(el.getAttribute('aria-pre
  let directVisual=[],directFix=null,directDest=null;
  function redraw(){
    if(!ready||document.hidden)return;
-   if(fix!==directFix||dest!==directDest||Boolean(directVisual.length)!==Boolean(fix&&dest&&!roadPoints.length)){
-     directFix=fix;directDest=dest;directVisual=fix&&dest&&!roadPoints.length?[fix,dest]:[];
-   }
+   const directActive=Boolean(fix&&dest&&!roadPoints.length);
+   if(directActive){if(!directVisual.length||fix!==directFix||dest!==directDest){directFix=fix;directDest=dest;directVisual=[fix,dest]}}
+   else if(directVisual.length){directVisual=[];directFix=null;directDest=null;}
    uploadLine('trail',trail);uploadLine('route',route);uploadLine('road',roadPoints);uploadLine('direct',directVisual);
    syncRoadVisual();
  }
@@ -517,7 +520,7 @@ function update(p){
  show('speed',Number.isFinite(c.speed)?Math.round(Math.max(0,c.speed)*3.6):'—');show('accuracy','±'+Math.round(c.accuracy)+' m');show('course',heading===null?'—':Math.round(heading)+'°');show('trip',fmt(trip));show('coords',point[1].toFixed(5)+', '+point[0].toFixed(5));
  status(good?'GPS active · '+new Date(p.timestamp).toLocaleTimeString():'GPS active · low accuracy');
  takeVisualFix(point,c,course,p.timestamp,previous,previousTime);
- first=false;redraw();updateDestination();show('map-speed',$('speed').textContent);show('map-trip',fmt(trip));if(good)updateRoadProgress(point,c.accuracy,p.timestamp);
+ first=false;redraw();updateDestination();show('map-speed',$('speed').textContent);show('map-trip',fmt(trip));if(good)updateRoadProgress(point,c.accuracy,p.timestamp);scheduleFrame();
 }
 async function requestWake(){if(watch===null||!$('awake').checked||document.hidden||wake)return;if(!('wakeLock' in navigator)){show('wake-state','Keep-awake unavailable');return;}try{const lock=await navigator.wakeLock.request('screen');if(watch===null||!$('awake').checked){await lock.release();return;}wake=lock;show('wake-state','Screen awake');lock.addEventListener('release',()=>{if(wake===lock){wake=null;show('wake-state','Screen lock released')}})}catch{show('wake-state','Keep-awake unavailable')}}
 function releaseWake(){if(wake){const lock=wake;wake=null;lock.release().catch(()=>{});}show('wake-state','Screen normal')}

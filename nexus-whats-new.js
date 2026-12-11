@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gps-render-settling","date":"2026-12-11","area":"GPS","summary":"Refined tiny animation corrections and empty route-layer caching so the new rendering loop can settle without redundant updates.","href":"gps.html"},
   {"id":"2026-12-11-gps-render-performance","date":"2026-12-11","area":"GPS","summary":"Added selectable rendering profiles, idle and hidden-tab rendering suspension, cached map geometry updates and live app-work counters while preserving actual GPS guidance.","href":"gps.html"},
   {"id":"2026-12-11-core-05-themes","date":"2026-12-11","area":"Nexus Core","summary":"CORE-05: added four optional portal themes and a browser-local Dev Options page with independent homepage theme, density, width, widget visibility and reset controls.","href":"dev-options.html"},
   {"id":"2026-12-11-core-04-responsive","date":"2026-12-11","area":"Nexus Core","summary":"CORE-04: centralized responsive breakpoints, common and fluid grid layouts, and linked width checks while preserving existing desktop, mobile and specialized layouts.","href":"nexus-roadmap.html"},
