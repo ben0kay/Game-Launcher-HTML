@@ -1,0 +1,15 @@
+# Nexus Terrain Format v1
+
+A portable JSON document, independent of any game engine. Load locally using nexus-terrain-loader.js, which exposes NexusTerrain.read(document), sample(t,u,v), waterAt(t,u,v), biomeAt(t,u,v). No network required.
+
+Coordinates: square width/length terrain.world in metres, northwest origin, X east, Z south, Y up. Normalized u and v in [0,1]. Elevations are metres. Heightfield samples at both endpoints; spacing world/(n-1). Row-major index z*n+x. Mesh preview uses a reduced grid, but exported heights are full resolution.
+
+Document: format "nexus-terrain", version 1, generator, name, coordinates, settings, edits, landmarks, terrain. Settings + edits are the regeneration recipe, while terrain is the saved snapshot. Do not regenerate noise to import an exact map. Unknown versions must be rejected.
+
+Arrays: {type,length,encoding:"base64-le",data}. f32 IEEE754 little-endian, i32 signed little-endian, u8 bytes. terrain.heights has n*n samples (128/256/512/1024 square). terrain.environment: seed, waterHeight (null if disabled), biomeResolution, biomes, counts, props. Biome IDs: 0 water,1 shore/sand,2 grassland,3 forest,4 scrub/dryland,5 rock,6 snow. Props: id,type,u,v,h,height,radius,shade; h/height/radius are metres. terrain.geography: n,wet (0 dry,1 river,2 basin),levels (metres),flow,parent (index or -1). Water is approximate coarse-grid/local level plus global plane; use waterAt to combine. terrain.manual: n,biome (0 no override),density (0–2),excluded,landmarks. Landmarks contain id,name,u,v. Feature definitions currently reserved in settings.features, no production types; future schemas may extend the format with new data.
+
+Preset: format "nexus-preset", version 1, name, settings; no height snapshot or edits. Loading a preset resets edits and regenerates its seed. Presets may be reused with another seed.
+
+Height PNG: full-resolution 16-bit grayscale, row-major, min/max metres in companion JSON and PNG text metadata. Decode min + pixel/65535*(max-min). Colour, biome, water and slope PNGs are derived maps at up to 512². Slope grayscale maps 0–90 degrees to 0–255. OBJ is land-only preview at up to 192² in metres, no materials/props/water.
+
+For Perchance: give the AI this spec and the downloadable loader. Ask it to implement a file picker, call read, create terrain from heights and use spatial chunks/LOD and batched props. It is not a native Perchance format. Test importer in the target game. No secrets or executable code are stored in exported terrain JSON. 

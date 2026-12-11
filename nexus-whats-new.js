@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-terrain-size-library-export","date":"2026-12-11","area":"Creation Studio","summary":"Added adjustable world size, local preset and terrain libraries, exact snapshot JSON import/export, heightmaps, masks, OBJ and a Perchance integration kit.","href":"creation-studio.html"},
   {"id":"2026-12-11-terrain-icon-controls","date":"2026-12-11","area":"Creation Studio","summary":"Replaced terrain settings tabs with compact icons, reduced slider spacing and condensed generation controls to show more settings at once.","href":"creation-studio.html"},
   {"id":"2026-12-11-terrain-phase45","date":"2026-12-11","area":"Creation Studio","summary":"Compact terrain settings tabs and persistent preview; added erosion, river and basin geography, manual brushes, landmarks, undo/redo and local drafts.","href":"creation-studio.html"},
   {"id":"2026-12-11-terrain-phase3","date":"2026-12-11","area":"Creation Studio","summary":"Added terrain water, biome maps, procedural surface detail, clustered vegetation and extensible POI hooks; expanded the terrain roadmap through phase 15.","href":"creation-studio.html"},

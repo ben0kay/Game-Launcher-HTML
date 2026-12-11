@@ -44,5 +44,9 @@ jobs:
           node --check creation/terrain-edits.js
           node tests/test-geography-edits.cjs
           node tests/test-terrain-ui.cjs
+          node --check creation/nexus-terrain-loader.js
+          node --check creation/terrain-project.js
+          node --check creation/terrain-library.js
+          node tests/test-terrain-project.cjs
           node --check nexus-whats-new.js
           node tests/test-whats-new.cjs
