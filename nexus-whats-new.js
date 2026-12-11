@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-phase-02","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park Phase 2: dedicated game folder, eightfold empty park, cartoon entrance and road, camera controls, eight build items, construction costs and layout saves.","href":"arcade.html"},
   {"id":"2026-12-11-unit-simulation-04","date":"2026-12-11","area":"Creation Studio","summary":"SIM-04: seven separation modes, ordered crowd stress scenarios, correction caps and independent congestion metrics, plus overlap, low-progress and correction overlays.","href":"creation-units.html"},
   {"id":"2026-12-11-assets-props-05","date":"2026-12-11","area":"Creation Studio","summary":"Asset Tools Phase 05: activated Props with 19 customizable park, furniture and industrial assets, grouped controls, material slots and portable recipes.","href":"creation-assets.html"},
   {"id":"2026-12-11-dungeon-04","date":"2026-12-11","area":"Creation Studio","summary":"Added interactive WebGL dungeon previews with theme-specific walls, floors, open doorway frames, optional ceilings and pillars, cutaway controls and 2D fallback.","href":"creation-dungeon.html"},
