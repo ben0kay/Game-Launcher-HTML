@@ -1,10 +1,10 @@
 'use strict';
 const ParkScene=(()=>{
  const canvas=document.getElementById('world'),fallback=document.getElementById('world-fallback');
- function unavailable(){return {draw(){},resize(){},fit(){},entrance(){},pan(){},rotate(){},zoom(){},pick(){return null},available:false}}
+ function unavailable(){return {draw(){},resize(){},fit(){},entrance(){},pan(){},rotate(){},zoom(){},pick(){return null},project(){return null},available:false}}
  const gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,premultipliedAlpha:false});
  if(!gl){fallback.hidden=false;return unavailable()}
- let program,staticMesh,spinMesh,landMesh,gridMesh,buildMesh,ghostMesh,fxMesh,loc={},size={w:0,h:0}; let buildKey='',ghostKey=''; const camera={x:40,z:42,yaw:.58,span:45};
+ let program,staticMesh,spinMesh,landMesh,gridMesh,buildMesh,ghostMesh,fxMesh,visitorMesh,loc={},size={w:0,h:0}; let buildKey='',ghostKey=''; const camera={x:40,z:42,yaw:.58,span:45};
  const vertex='attribute vec3 aPos; attribute vec3 aColor; attribute float aDelay; uniform float uBuildProgress; varying vec3 vColor; uniform vec3 uRight,uUp,uForward,uCenter; uniform vec2 uScale,uOffset; uniform float uAngle; void main(){vec3 p=aPos; vec2 r=p.xy-vec2(20.4,5.8); float c=cos(uAngle),s=sin(uAngle); if(uAngle!=0.0){p.xy=vec2(c*r.x-s*r.y,s*r.x+c*r.y)+vec2(20.4,5.8);} float flash=0.0; if(uBuildProgress>=0.0){float t=clamp((uBuildProgress-aDelay)/0.42,0.0,1.0); if(uBuildProgress<aDelay){p.y-=2.0;}else{p.y+=1.45*(1.0-t)*(1.0-t)+0.12*sin(t*12.566)*(1.0-t);flash=0.26*(1.0-t);}} vec3 d=p-uCenter; gl_Position=vec4(dot(d,uRight)*uScale.x+uOffset.x,dot(d,uUp)*uScale.y+uOffset.y,-dot(d,uForward)*0.007,1.0); vColor=mix(aColor,vec3(1.0,0.97,0.78),flash);}';
  const fragment='precision mediump float; varying vec3 vColor; void main(){gl_FragColor=vec4(vColor,1.0);}';
  function shader(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
@@ -122,11 +122,40 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
  function zoom(f){camera.span=Math.max(7,Math.min(Math.max(85,70/aspect()),camera.span*f))}
  function pan(dx,dy){const unit=2*camera.span/Math.max(1,canvas.clientHeight),c=Math.cos(camera.yaw),s=Math.sin(camera.yaw),v=dy*unit/Math.sin(elev);camera.x=Math.max(-12,Math.min(92,camera.x-dx*unit*c-v*s));camera.z=Math.max(-12,Math.min(102,camera.z+dx*unit*s-v*c))}
  function pick(clientX,clientY){const r=canvas.getBoundingClientRect(),a=r.width/r.height;if(!r.width||!r.height)return null;const u=((clientX-r.left)/r.width*2-1)*camera.span*a,v=-((1-(clientY-r.top)/r.height*2)*camera.span)/Math.sin(elev),c=Math.cos(camera.yaw),s=Math.sin(camera.yaw);return {x:camera.x+u*c+v*s,z:camera.z-u*s+v*c}}
+ // Reuse small low-poly visitor templates; upload one dynamic crowd batch.
+ const guestTemplates=new Map();
+ function guestTemplate(g){
+  if(guestTemplates.has(g.id))return guestTemplates.get(g.id);
+  const saved=verts;verts=[];const s=g.scale,chair=g.mobility==='wheelchair',bodyY=chair?.45:.48*s;
+  box(0,bodyY,0,.46*s,.60*s,.34*s,g.shirt);
+  sphere(0,bodyY+.74*s,0,.26*s,.29*s,.25*s,g.skin,8,5);
+  sphere(0,bodyY+.90*s,-.035,.265*s,.15*s,.25*s,g.hair,8,4);
+  for(const side of [-1,1]){rod([side*.25*s,bodyY+.46*s,0],[side*.34*s,bodyY+.12*s,.06],.075*s,g.skin,5)}
+  if(chair){box(0,.28,0,.52,.13,.51,'#39495b');box(0,.38,-.26,.54,.55,.12,'#526578');
+   for(const X of [-.32,.32]){sphere(X,.32,0,.065,.32,.32,'#344456',10,6);sphere(X,.32,0,.072,.19,.19,'#9eafbd',8,5)}box(0,.20,.34,.45,.08,.23,'#526578');box(0,.32,.16,.40,.15,.32,'#405474');
+  }else{
+   for(const side of [-1,1]){box(side*.12*s,.12,0,.17*s,.37*s,.19*s,'#405474');box(side*.12*s,.08,.05,.20*s,.13*s,.29*s,'#3a4148')}
+   if(g.mobility==='cane'){rod([.38*s,.10,.18],[.38*s,bodyY+.25*s,.10],.035,'#98633f',6);box(.38*s,bodyY+.24*s,.10,.13,.06,.10,'#e7bf84')}
+  }
+  const data=new Float32Array(verts);verts=saved;guestTemplates.set(g.id,data);return data;
+ }
+ let crowdData=new Float32Array(0);
+ function crowd(guests,animate){
+  const active=new Set(guests.map(g=>g.id));for(const id of guestTemplates.keys())if(!active.has(id))guestTemplates.delete(id);
+  const templates=guests.map(guestTemplate),count=templates.reduce((n,t)=>n+t.length,0);
+  if(crowdData.length<count)crowdData=new Float32Array(Math.max(count,crowdData.length*2,1024));
+  let o=0;
+  for(let k=0;k<guests.length;k++){const g=guests[k],t=templates[k],a=g.heading,c=Math.cos(a),s=Math.sin(a),bob=animate&&g.mobility!=='wheelchair'?Math.abs(Math.sin(g.walk))*.055:0;
+   for(let i=0;i<t.length;i+=6){let x=t[i],y=t[i+1],z=t[i+2];if(animate&&g.mobility!=='wheelchair'&&y<.48*g.scale){z+=Math.sin(g.walk+(x<0?Math.PI:0))*.11*(1-y/(.48*g.scale))}crowdData[o++]=g.x+x*c+z*s;crowdData[o++]=y+.10+bob;crowdData[o++]=g.z-x*s+z*c;crowdData[o++]=t[i+3];crowdData[o++]=t[i+4];crowdData[o++]=t[i+5]}
+  }
+  if(!visitorMesh)visitorMesh={buffer:gl.createBuffer(),count:0};gl.bindBuffer(gl.ARRAY_BUFFER,visitorMesh.buffer);gl.bufferData(gl.ARRAY_BUFFER,crowdData.subarray(0,count),gl.DYNAMIC_DRAW);visitorMesh.count=count/6;return visitorMesh;
+ }
+ function project(x,y,z){const r=canvas.getBoundingClientRect(),a=r.width/Math.max(1,r.height),c=Math.cos(camera.yaw),s=Math.sin(camera.yaw),dx=x-camera.x,dz=z-camera.z;return {x:r.left+r.width*(.5+(dx*c-dz*s)/(2*camera.span*a)),y:r.top+r.height*(.5-(-dx*s*Math.sin(elev)+y*Math.cos(elev)-dz*c*Math.sin(elev))/(2*camera.span)),span:camera.span}}
  function replace(mesh,make){if(mesh){gl.deleteBuffer(mesh.buffer);if(mesh.delayBuffer)gl.deleteBuffer(mesh.delayBuffer)}return upload(make)}
- function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null){resize(quality);if(gl.isContextLost())return;gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const a=size.w/size.h,yaw=menu?.58:camera.yaw,el=menu?.67:elev,c=Math.cos(yaw),s=Math.sin(yaw),ce=Math.cos(el),se=Math.sin(el);
+ function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true){resize(quality);if(gl.isContextLost())return;gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const a=size.w/size.h,yaw=menu?.58:camera.yaw,el=menu?.67:elev,c=Math.cos(yaw),s=Math.sin(yaw),ce=Math.cos(el),se=Math.sin(el);
  gl.uniform3f(loc.uRight,c,0,-s);gl.uniform3f(loc.uUp,-s*se,ce,-c*se);gl.uniform3f(loc.uForward,s*ce,se,c*ce);gl.uniform3f(loc.uCenter,menu?14:camera.x,menu?2:0,menu?14:camera.z);const span=menu?Math.max(a>1.15?21:19,23/a):camera.span;gl.uniform2f(loc.uScale,1/(span*a),1/span);gl.uniform2f(loc.uOffset,menu&&a>1.15?.35:0,menu&&a<=1.15?.43:0);
  function mesh(m,angle=0,progress=-1){if(!m||!m.count)return;gl.uniform1f(loc.uAngle,angle);gl.uniform1f(loc.uBuildProgress,progress);gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);gl.enableVertexAttribArray(loc.aPos);gl.vertexAttribPointer(loc.aPos,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(loc.aColor);gl.vertexAttribPointer(loc.aColor,3,gl.FLOAT,false,24,12);if(m.delayBuffer){gl.bindBuffer(gl.ARRAY_BUFFER,m.delayBuffer);gl.enableVertexAttribArray(loc.aDelay);gl.vertexAttribPointer(loc.aDelay,1,gl.FLOAT,false,4,0)}else{gl.disableVertexAttribArray(loc.aDelay);gl.vertexAttrib1f(loc.aDelay,0)}gl.drawArrays(gl.TRIANGLES,0,m.count)}
- if(menu){mesh(staticMesh);mesh(spinMesh,angle);return}
+ if(menu){guestTemplates.clear();mesh(staticMesh);mesh(spinMesh,angle);return}
  const keyBuild=revision+':'+(fx?fx.id:'static');
  if(buildKey!==keyBuild){
  const pending=new Set(fx?fx.tiles:[]);buildMesh=replace(buildMesh,()=>{builds.forEach(b=>{if(!pending.has(b))object(b)})});
@@ -135,8 +164,8 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
  buildKey=keyBuild;
  }
  const key=ghost?JSON.stringify(ghost):'';if(ghostKey!==key){ghostMesh=replace(ghostMesh,()=>makeGhost(ghost));ghostKey=key}
- mesh(landMesh);if(showGrid)mesh(gridMesh);mesh(buildMesh);if(fx)mesh(fxMesh,0,fx.progress);mesh(ghostMesh);
+ mesh(landMesh);if(showGrid)mesh(gridMesh);mesh(buildMesh);if(fx)mesh(fxMesh,0,fx.progress);mesh(ghostMesh);if(guests.length)mesh(crowd(guests,animate));else guestTemplates.clear();
  }
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
- return {draw,resize,fit,entrance,pan,rotate,zoom,pick,available:true};
+ return {draw,resize,fit,entrance,pan,rotate,zoom,pick,project,available:true};
 })();
