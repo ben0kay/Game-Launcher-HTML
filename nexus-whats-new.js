@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-phase-044","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.4.4: refined Skyloop visuals and subtle clock-driven dawn, sunset and night atmosphere, with reusable night strength for future local lighting.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-phase-044","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.4.5 adds player-built Splash Ride circuits, four-seat boats and pedestrian underpasses beneath completed water channels.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-hospital-phase-011","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Hospital v0.1.1: rounded cartoon furnishings, vibrant expanded grass grounds, clinic/land views and reusable stable-ID asset recipes; existing hospital saves retained.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-phase-043","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.4.3: Skyloop themed station and working 12-seat train, extended connected queues, visual attraction previews and live ride inspector.","href":"arcade.html"},
