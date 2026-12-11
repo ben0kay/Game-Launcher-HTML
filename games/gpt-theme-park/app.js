@@ -99,5 +99,6 @@
  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);if(wake)clearTimeout(wake);raf=0;wake=0;last=0}else invalidate()});
  window.addEventListener('resize',()=>{syncViewport();invalidate()});
  if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(()=>syncViewport());for(const selector of ['.topbar','.clock','.bottom'])observer.observe(document.querySelector(selector))}
+ document.querySelector('.game-updates').open=!phone.matches;
  refreshContinue();ensureFrame();
 })();
