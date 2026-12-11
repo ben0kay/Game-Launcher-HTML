@@ -250,6 +250,10 @@ Life Planner uses `bens-life-planner-v1` in browser localStorage, with a monthly
 
 Science Lab is nested under the existing Space & Technology sub-tab (not a new homepage-level destination). Three interactive educational simulations: solar-system explorer (illustrative circular orbits and logarithmic display scale), Newtonian two-body satellite launch sandbox (velocity Verlet), and idealized planetary free-fall comparison. Controls include pause/play/reset and parameter sliders; animation is paused when hidden, reduced-motion preference respected. No external APIs, fees or shared data. Static syntax and pure numerical/date/storage-schema tests run via portal-tools workflow; full browser/device testing is separate.
 
+### Asset Tools — Buildings and architecture (03)
+
+`creation/asset-architecture.js` generates 13 metric visual building families, including six theme park presets. Reusable facade bays, five roof shapes, framed apertures, configurable doors, trim and colours, ruin damage and shop awnings feed the shared Asset Tools renderer and export pipeline. GLB has named material slots; recipes include footprint and opening descriptors. Interiors, collision and transparent glazing remain future work. Mesh tests cover bounded complexity and export structure; browser and target-engine validation remain outstanding.
+
 ### Asset Tools — Lighting and environment (02B)
 
 `creation-assets.html` shares the portal navigation, tokens, themes and roadmap. `creation/studio-lighting.js` owns nine preview presets and reusable light/shadow math. `creation/asset-renderer.js` applies the key/fill/rim rig, ambient, exposure, tone mapping and optional ground shadows (stencil-projected mesh, up to seven samples). Lighting is preview-only; GLB/OBJ and asset recipes are unchanged. No HDR reflections or self-shadowing yet; live GPU/browser validation remains outstanding. See [Asset Tools roadmap](creation-assets-roadmap.html).
