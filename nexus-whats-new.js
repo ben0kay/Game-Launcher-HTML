@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-phase-031","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.3.1: rotated merry-go-round previews, entrance and exit markers, automatic queue tool and single-line ride-owned queues with curved corners and public paving connections.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-phase-03","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.3: gate-connected visitors, individual needs and boredom, accessible character variants, thought bubbles, guest inspection and main-menu update history.","href":"arcade.html"},
   {"id":"2026-12-11-assets-modular-04","date":"2026-12-11","area":"Creation Studio","summary":"Asset Tools Phase 04: enabled 14 modular building and corridor pieces, metric snap sockets, style controls, two-piece preview and complete GLB kit ZIP export.","href":"creation-assets.html"},
   {"id":"2026-12-11-fantasy-map-02-03","date":"2026-12-11","area":"Creation Studio","summary":"Expanded Fantasy Map Studio with mountain ranges, valley relief, ocean-draining rivers, lakes, climate fields, biome maps and compact geography controls.","href":"creation-fantasy.html"},
