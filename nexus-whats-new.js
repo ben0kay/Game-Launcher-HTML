@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-terrain-climate-ecology","date":"2026-12-11","area":"Creation Studio","summary":"Added climate maps, seasons, wetlands, tundra, forest coverage and species controls, independent scenery and custom biome colours.","href":"creation-studio.html"},
   {"id":"2026-12-11-terrain-natural-wonders","date":"2026-12-11","area":"Creation Studio","summary":"Added ten configurable natural wonder POIs, including volcanoes, crystal regions, ravines, craters, dunes and rock arches.","href":"creation-studio.html"},
   {"id":"2026-12-11-terrain-poi-interface","date":"2026-12-11","area":"Creation Studio","summary":"Added the POI icon tab, manual and seeded automatic placement controls, footprint previews and portable feature data.","href":"creation-studio.html"},
   {"id":"2026-12-11-terrain-poi-core","date":"2026-12-11","area":"Creation Studio","summary":"Added the underlying reusable POI registry, seeded placement rules and local terrain/surface stamps.","href":"creation-studio.html"},
