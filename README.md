@@ -281,3 +281,5 @@ The GPS page offers Classic and Nexus Dark skins. Nexus Dark uses OpenFreeMap Fi
 Phase 4 geography completion pass: bounded 112² shallow-water sediment transport, capacity, deposition and edge runoff, lake outlet channels, continuous local water interpolation and clipped inland meshes, optional escarpment and terrace controls. Default-off preserves original base terrain. This is approximate, not a validated hydraulic solver; manual edits still follow drainage. Browser/GPU tests remain outstanding.
 
 Phase 7 core: trusted data-driven feature registry, pre/post geography stamps, deterministic constrained placement, indexed surface/exclusion hooks, capped stone props, foundation hill/basin/ridge/clearing types. UI and export integration follow separately.
+
+Phase 7 POI catalogue UI: seeded per-type rules, count, size, spacing, elevation, slope, approximate base biome and priorities; fewer placements are possible under constraints. Manual place/move/update/remove from compact POI tab. V1 snapshots retain resolved features and props, presets retain recipes. Freeform splines and specialized wonders remain future work. Browser/GPU testing remains outstanding.

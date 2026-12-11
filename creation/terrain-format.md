@@ -15,3 +15,5 @@ Height PNG: full-resolution 16-bit grayscale, row-major, min/max metres in compa
 For Perchance: give the AI this spec and the downloadable loader. Ask it to implement a file picker, call read, create terrain from heights and use spatial chunks/LOD and batched props. It is not a native Perchance format. Test importer in the target game. No secrets or executable code are stored in exported terrain JSON. 
 
 Geography v2 (optional geography.version=2) uses bilinear wet-cell coverage > .22 and weighted local water elevation. Updated loader handles both old and new water snapshots.
+
+Phase 7 additive v1 extension: settings.features = manual instances, settings.featureRules = automatic placement recipes; terrain.features = resolved instances with type, id, u/v, normalized radius, strength, rotation degrees, falloff, params and source; terrain.featureProps = resolved stone descriptors with h/height/radius in metres and featureId. Do not execute imported data. Old v1 files without these fields remain supported.

@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-terrain-poi-interface","date":"2026-12-11","area":"Creation Studio","summary":"Added the POI icon tab, manual and seeded automatic placement controls, footprint previews and portable feature data.","href":"creation-studio.html"},
   {"id":"2026-12-11-terrain-poi-core","date":"2026-12-11","area":"Creation Studio","summary":"Added the underlying reusable POI registry, seeded placement rules and local terrain/surface stamps.","href":"creation-studio.html"},
   {"id":"2026-12-11-terrain-geography-finish","date":"2026-12-11","area":"Creation Studio","summary":"Expanded geography with hydraulic sediment transport, connected lake outlets, continuous inland water and cliff/terrace controls.","href":"creation-studio.html"},
   {"id":"2026-12-11-gps-nexus-dark","date":"2026-12-11","area":"GPS","summary":"Added optional Nexus Dark GPS skin with dark vector streets, cyan route styling, compact map controls, saved skin preference and original map fallback.","href":"gps.html"},
