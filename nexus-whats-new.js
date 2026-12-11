@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-unit-simulation-02-03","date":"2026-12-11","area":"Creation Studio","summary":"SIM-02/03: added matched worker benchmarks, independent movement quality metrics, detailed phase timing, four targeting strategies and adjustable search budgets, retention and refresh cadence.","href":"creation-units.html"},
   {"id":"2026-12-11-gpt-theme-park-concept","date":"2026-12-11","area":"Arcade","summary":"Added GPT Theme Park as an independent planned tycoon concept with temporary artwork and a three-pass prototype plan alongside Wobble Park.","href":"arcade.html"},
   {"id":"2026-12-11-core-10-asset-icon-wrap","date":"2026-12-11","area":"Creation Studio","summary":"Wrapped Asset Tools setting icons into compact rows without horizontal scrolling, updated the Studio standard, and recorded Core 10's successful local browser and offline verification.","href":"creation-assets.html"},
   {"id":"2026-12-11-core-10-browser-runner","date":"2026-12-11","area":"Nexus Core","summary":"Pinned the browser smoke-test runner to Ubuntu 24.04 for compatibility with its test-only Playwright version.","href":"nexus-roadmap.html"},
