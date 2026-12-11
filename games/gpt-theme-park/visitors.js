@@ -4,7 +4,8 @@ const ParkVisitors=(()=>{
  const N=40,TILE=2,ROW=39,ROOT_MIN=18,ROOT_MAX=21,OUTSIDE=87.5;
  const clamp=v=>Math.max(0,Math.min(100,v)),key=(x,z)=>z*N+x;
  const center=k=>({x:(k%N+.5)*TILE,z:(Math.floor(k/N)+.5)*TILE});
- const isPath=b=>b.id==='garden'||b.id==='plaza'||b.id==='queue';
+ // Queue lanes are reserved for future ride service; wandering guests only use public paving.
+ const isPath=b=>b.id==='garden'||b.id==='plaza';
  function graph(builds){
   const paths=new Set(builds.filter(isPath).map(b=>key(b.x,b.z))),distance=new Int16Array(N*N).fill(-1),next=new Int16Array(N*N).fill(-1),roots=[],queue=[];
   function neighbors(k){const x=k%N,z=Math.floor(k/N);return [x>0?k-1:-1,x<N-1?k+1:-1,z>0?k-N:-1,z<N-1?k+N:-1].filter(n=>paths.has(n))}
