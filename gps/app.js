@@ -375,7 +375,25 @@ function control(id,on){const el=$(id),v=String(on);if(el.getAttribute('aria-pre
  let detailOriginals=new Map(),detailApplied=new Map(),detailFailures=new Set();
  const detailClone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
  const matchClass=(values,fallback,field='class')=>['match',['to-string',['get',field]],...values.flatMap(([k,v])=>[k,v]),fallback];
+ // MapLibre permits zoom only at the root of a step/interpolate paint expression.
+ function containsZoom(value){return Array.isArray(value)&&(value[0]==='zoom'||value.some(containsZoom));}
  function detailColor(layer,group,p){
+   const property=layer.type==='fill'?'fill-color':layer.type==='line'?'line-color':null;
+   const original=property&&layer.paint?.[property];
+   if(!containsZoom(original))return detailColorValue(layer,group,p);
+   const op=original[0],interpolation=['interpolate','interpolate-hcl','interpolate-lab'].includes(op);
+   const first=interpolation?4:2,zoomIndex=interpolation?2:1;
+   if((!interpolation&&op!=='step')||original[zoomIndex]?.[0]!=='zoom')return null;
+   const value=detailClone(original);
+   for(let i=first;i<value.length;i+=2){
+     if(containsZoom(value[i]))return null;
+     const result=detailColorValue({...layer,paint:{...layer.paint,[property]:value[i]}},group,p);
+     if(!result)return null;
+     value[i]=result.value;
+   }
+   return {property,value};
+ }
+ function detailColorValue(layer,group,p){
    const source=layer['source-layer'],id=layer.id.toLowerCase(),type=layer.type,paint=layer.paint||{};
    // A provider pattern or legacy stop object should not be overwritten blindly.
    const property=type==='fill'?'fill-color':type==='line'?'line-color':null;
