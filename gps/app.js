@@ -337,13 +337,13 @@ function control(id,on){const el=$(id),v=String(on);if(el.getAttribute('aria-pre
  // GPS-VISUAL6A/B. All geometry is display-only. The GPS and route arrays are never modified.
  const graphicsKey='nexus-gps-graphics-v1',BUILDING_LAYER='nexus-buildings-3d',DEM_SOURCE='nexus-terrain-dem';
  const DEM_SPEC={type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,minzoom:0,maxzoom:15,encoding:'terrarium',attribution:'<a href="https://registry.opendata.aws/terrain-tiles/">Mapzen / AWS Terrain Tiles</a> · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Elevation data credits</a>'};
- function normalizeGraphics(p){return {buildings:typeof p?.buildings==='boolean'?p.buildings:true,terrain:typeof p?.terrain==='boolean'?p.terrain:false,relief:[1,1.5,2].includes(p?.relief)?p.relief:1}}
+ function normalizeGraphics(p){return {buildings:typeof p?.buildings==='boolean'?p.buildings:true,terrain:typeof p?.terrain==='boolean'?p.terrain:false,relief:[1,1.5,2].includes(p?.relief)?p.relief:1,nature:typeof p?.nature==='boolean'?p.nature:true,roads:typeof p?.roads==='boolean'?p.roads:true}}
  let graphics=normalizeGraphics(null),terrainFailed=false,buildingFailed=false,terrainEpoch=0,graphicsApplying=false;
  try{graphics=normalizeGraphics(JSON.parse(localStorage.getItem(graphicsKey)||'null'))}catch{}
  function persistGraphics(){try{localStorage.setItem(graphicsKey,JSON.stringify(graphics))}catch{}}
  function graphicsPolicy(p,profile,kind){return {buildings:p.buildings&&profile!=='battery'&&kind==='vector',terrain:p.terrain&&profile!=='battery',buildingZoom:profile==='performance'?14.5:15.5}}
  function graphicsUI(){
-   $('graphics-buildings').checked=graphics.buildings;$('graphics-terrain').checked=graphics.terrain;$('graphics-relief').value=String(graphics.relief);
+   $('graphics-buildings').checked=graphics.buildings;$('graphics-terrain').checked=graphics.terrain;$('graphics-relief').value=String(graphics.relief);$('graphics-nature').checked=graphics.nature;$('graphics-roads').checked=graphics.roads;
    control('map-relief',graphics.terrain&&perfMode!=='battery'&&!terrainFailed&&!!map?.getTerrain?.());
    $('map-relief').title=graphics.terrain?(perfMode==='battery'?'Terrain requested · paused by Battery Saver':terrainFailed?'Terrain unavailable · tap to turn off':'Terrain elevation · toggle'):'Enable terrain elevation';
    $('map-relief').setAttribute('aria-label',$('map-relief').title);
@@ -366,8 +366,90 @@ function control(id,on){const el=$(id),v=String(on);if(el.getAttribute('aria-pre
    if(map.getTerrain?.()?.source===DEM_SOURCE)map.setTerrain(null);
    if(map.getSource(DEM_SOURCE))map.removeSource(DEM_SOURCE);
  }
+ // GPS-VISUAL6C/D: restyle provider layers in place, never duplicate map sources or roads.
+ // Keep a snapshot of original paint properties per style. Toggle restoration never touches navigation overlays.
+ const DETAIL_PALETTES={
+   standard:{wood:'#21413b',grass:'#30463e',park:'#29483e',farm:'#444a38',scrub:'#3b4741',sand:'#504b3f',rock:'#41474d',ice:'#607985',wet:'#244c50',water:'#183a55',river:'#285775',industrial:'#403d4b',commercial:'#3a414c',residential:'#273643',highway:'#c5a977',trunk:'#a9a392',arterial:'#8d9aa4',secondary:'#687f90',local:'#455c6e',service:'#394b5b',path:'#435f58',casing:'#101c28',bridge:'#d4c4a3',tunnel:'#536271'},
+   muted:{wood:'#213931',grass:'#2b3c35',park:'#293f37',farm:'#393f32',scrub:'#34403b',sand:'#434139',rock:'#393f45',ice:'#52636c',wet:'#254046',water:'#1a344a',river:'#28485f',industrial:'#383843',commercial:'#353b45',residential:'#25323c',highway:'#b39b74',trunk:'#989583',arterial:'#82909c',secondary:'#617586',local:'#425666',service:'#364755',path:'#3c554e',casing:'#111c26',bridge:'#b9aa91',tunnel:'#4d5b68'}
+ };
+ let detailOriginals=new Map(),detailApplied=new Map(),detailFailures=new Set();
+ const detailClone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
+ const matchClass=(values,fallback,field='class')=>['match',['to-string',['get',field]],...values.flatMap(([k,v])=>[k,v]),fallback];
+ function detailColor(layer,group,p){
+   const source=layer['source-layer'],id=layer.id.toLowerCase(),type=layer.type,paint=layer.paint||{};
+   // A provider pattern or legacy stop object should not be overwritten blindly.
+   const property=type==='fill'?'fill-color':type==='line'?'line-color':null;
+   if(!property||paint[type==='fill'?'fill-pattern':'line-pattern'])return null;
+   const original=paint[property];
+   if(original!==undefined&&typeof original!=='string'&&!Array.isArray(original))return null;
+   if(group==='nature'){
+     if(type==='fill'&&source==='water')return {property,value:p.water};
+     if(type==='line'&&source==='waterway')return {property,value:matchClass([['river',p.river],['canal',p.river],['stream',p.water],['ditch',p.water],['drain',p.water]],original??p.water)};
+     if(type==='fill'&&source==='park')return {property,value:p.park};
+     if(type==='fill'&&(source==='landcover'||source==='landuse')){
+       const fallback=original??p.residential;
+       const subclasses=[['farmland',p.farm],['farm',p.farm],['orchard',p.farm],['vineyard',p.farm],['plant_nursery',p.farm],['forest',p.wood],['wood',p.wood],['wetland',p.wet],['marsh',p.wet],['swamp',p.wet],['reedbed',p.wet],['nature_reserve',p.park],['park',p.park],['garden',p.park],['industrial',p.industrial],['quarry',p.industrial]];
+       const classes=[['wood',p.wood],['forest',p.wood],['grass',p.grass],['meadow',p.grass],['park',p.park],['nature_reserve',p.park],['farmland',p.farm],['agriculture',p.farm],['scrub',p.scrub],['sand',p.sand],['bare_rock',p.rock],['rock',p.rock],['ice',p.ice],['glacier',p.ice],['wetland',p.wet],['industrial',p.industrial],['commercial',p.commercial],['retail',p.commercial],['residential',p.residential]];
+       return {property,value:matchClass(subclasses,matchClass(classes,fallback),'subclass')};
+     }
+     return null;
+   }
+   if(group!=='roads'||type!=='line'||source!=='transportation')return null;
+   // Leave transit, rail, ferries, aerialways, construction and non-road styles alone.
+   if(/rail|transit|ferry|aerial|cable|construction|runway|taxiway|tram|subway/.test(id))return null;
+   if(!/road|highway|motorway|trunk|primary|secondary|tertiary|street|minor|service|path|track|bridge|tunnel|link|ramp|pedestrian/.test(id))return null;
+   const fallback=original??p.local,edge=/casing|outline|case|border|shadow/.test(id);
+   const roadClasses=[['motorway',p.highway],['motorway_link',p.highway],['trunk',p.trunk],['trunk_link',p.trunk],['primary',p.arterial],['primary_link',p.arterial],['secondary',p.secondary],['secondary_link',p.secondary],['tertiary',p.secondary],['tertiary_link',p.secondary],['minor',p.local],['residential',p.local],['service',p.service],['track',p.path],['path',p.path],['pedestrian',p.path]];
+   // Respect existing layer filters, widths, dash arrays, bridge stacking and label rules.
+   // Keep unknown transport classes in their original provider colour.
+   const known=['match',['to-string',['get','class']],roadClasses.map(x=>x[0]),true,false];
+   let color=edge?p.casing:matchClass(roadClasses,fallback);
+   if(!edge){
+     color=['case',['==',['get','brunnel'],'tunnel'],p.tunnel,
+       ['all',['==',['get','brunnel'],'bridge'],['match',['get','class'],['motorway','trunk','primary'],true,false]],p.bridge,color];
+   }
+   return {property,value:['case',known,color,fallback]};
+ }
+ function resetDetailStyles(){detailOriginals.clear();detailApplied.clear();detailFailures.clear();}
+ function applyDetailGroup(group,enabled,paletteName){
+   if(!map||!ready||baseKind!=='vector')return 0;
+   const stamp=enabled?paletteName:'off';
+   if(detailApplied.get(group)===stamp)return [...detailOriginals.values()].filter(x=>x.group===group).length;
+   // Cache only on first use, before changing the provider's paint values.
+   if(![...detailOriginals.values()].some(x=>x.group===group)){
+     for(const layer of map.getStyle().layers||[]){
+       const result=detailColor(layer,group,DETAIL_PALETTES.standard);
+       if(!result)continue;
+       detailOriginals.set(group+':'+layer.id,{group,id:layer.id,layer:detailClone(layer),property:result.property,original:detailClone(layer.paint?.[result.property])});
+     }
+   }
+   let count=0;
+   for(const entry of detailOriginals.values()){
+     if(entry.group!==group||!map.getLayer(entry.id))continue;
+     try{
+       const result=enabled?detailColor(entry.layer,group,DETAIL_PALETTES[paletteName]):null;
+       map.setPaintProperty(entry.id,entry.property,enabled&&result?result.value:entry.original??null);
+       count++;
+     }catch(e){
+       detailFailures.add(group);
+       try{map.setPaintProperty(entry.id,entry.property,entry.original??null)}catch{}
+     }
+   }
+   detailApplied.set(group,stamp);return count;
+ }
+ function applyDetailGraphics(){
+   const palette=perfMode==='battery'?'muted':'standard';
+   for(const [group,on,id,label] of [['nature',graphics.nature,'graphics-nature-state','Geography'],['roads',graphics.roads,'graphics-roads-state','Roads']]){
+     let status=label+': '+(!on?'original palette':baseKind!=='vector'?'requires Nexus Dark vector map':'waiting for vector layers');
+     if(ready&&baseKind==='vector'){
+       const count=applyDetailGroup(group,on,palette);
+       if(on)status=label+': '+(count?(palette==='muted'?'muted · Battery Saver':'enhanced')+(detailFailures.has(group)?' · partial support':''):'provider layers unavailable');
+     }
+     show(id,status);
+   }
+ }
  function applyMapGraphics(){
-   graphicsUI();if(!map||!ready||graphicsApplying)return;
+   graphicsUI();if(!map||!ready||graphicsApplying){if(!graphicsApplying)applyDetailGraphics();return;}
    graphicsApplying=true;
    const policy=graphicsPolicy(graphics,perfMode,baseKind);
    try{
@@ -385,7 +467,7 @@ function control(id,on){const el=$(id),v=String(on);if(el.getAttribute('aria-pre
        }catch(e){terrainFailed=true;try{detachTerrain()}catch{}}
      }
    }finally{
-     graphicsApplying=false;graphicsUI();
+     graphicsApplying=false;graphicsUI();applyDetailGraphics();
      show('graphics-building-state',!graphics.buildings?'Buildings: off':perfMode==='battery'?'Buildings: paused (Battery Saver)':baseKind!=='vector'?'Buildings: requires Nexus Dark vector map':buildingFailed?'Buildings: unavailable':'Buildings: enabled · zoom '+policy.buildingZoom+'+');
      show('graphics-terrain-state',!graphics.terrain?'Terrain: off':perfMode==='battery'?'Terrain: paused (Battery Saver)':terrainFailed?'Terrain: unavailable · flat map retained':map.getTerrain?.()?.source===DEM_SOURCE?'Terrain: enabled · '+graphics.relief+'× relief':'Terrain: waiting for map');
    }
@@ -402,6 +484,8 @@ function control(id,on){const el=$(id),v=String(on);if(el.getAttribute('aria-pre
  $('graphics-buildings').onchange=()=>setGraphics('buildings',$('graphics-buildings').checked);
  $('graphics-terrain').onchange=()=>setGraphics('terrain',$('graphics-terrain').checked);
  $('graphics-relief').onchange=()=>setGraphics('relief',Number($('graphics-relief').value));
+ $('graphics-nature').onchange=()=>setGraphics('nature',$('graphics-nature').checked);
+ $('graphics-roads').onchange=()=>setGraphics('roads',$('graphics-roads').checked);
  $('map-relief').onclick=()=>setGraphics('terrain',!graphics.terrain);
  graphicsUI();
  function restoreOverlays(){
@@ -416,15 +500,15 @@ function control(id,on){const el=$(id),v=String(on);if(el.getAttribute('aria-pre
    if(baseKind==='vector')show('skin-status','Nexus Dark · OpenFreeMap vector streets');
  }
  function changeBase(style,kind){
-   clearTimeout(styleWatchdog);ready=false;baseKind=kind;
+   clearTimeout(styleWatchdog);ready=false;baseKind=kind;resetDetailStyles();
    // Detach DEM before replacing the style so terrain never points at a discarded source.
-   try{detachTerrain()}catch{}buildingFailed=false;
+   try{detachTerrain()}catch{}buildingFailed=false;applyDetailGraphics();
    try{map.setStyle(style,{diff:false});}catch(e){if(kind==='vector'){fallbackSkin('Vector style unavailable');return}throw e}
    if(kind==='vector')styleWatchdog=setTimeout(()=>{if(baseKind==='vector'&&!ready)fallbackSkin('Vector style timed out')},12000);
  }
  function fallbackSkin(reason){
    show('skin-status',reason+' · using original street map with dark tint.');
-   if(baseKind==='vector')changeBase(rasterStyle(),'raster');else paintSkin();
+   if(baseKind==='vector')changeBase(rasterStyle(),'raster');else{paintSkin();applyDetailGraphics();}
  }
  async function setSkin(next,persist=true){
    if(!Object.hasOwn(GPS_SKINS,next))return;
@@ -432,7 +516,7 @@ function control(id,on){const el=$(id),v=String(on);if(el.getAttribute('aria-pre
    if(persist)try{localStorage.setItem(skinKey,skin)}catch{}
    if(!map)return;
    map.resize();paintSkin();
-   if(skin==='classic'){show('skin-status','');if(baseKind!=='raster')changeBase(rasterStyle(),'raster');return;}
+   if(skin==='classic'){show('skin-status','');if(baseKind!=='raster')changeBase(rasterStyle(),'raster');else applyDetailGraphics();return;}
    if(baseKind==='vector'){show('skin-status','Nexus Dark · OpenFreeMap vector streets');return}
    show('skin-status','Loading Nexus Dark vector map…');
    try{
