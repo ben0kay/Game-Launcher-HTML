@@ -6,9 +6,20 @@
 
 Read this file and README.md before making changes. When the owner says they uploaded games, asks to update the launcher, or says "do the necessary", follow the complete integration workflow below. Do not stop after adding a playable link.
 
+## Nexus portal — mandatory new page, tab and module workflow
+
+Read this workflow and the CORE-01–06 standards before adding or modifying a portal section. Ben's Nexus is one shared shell with independent feature engines.
+
+1. Decide whether the change is a main route, nested tab, dedicated roadmap, local application control or standalone game export. Register portal routes and ordered active parent groups in `core/navigation-registry.cjs`; run `node core/sync-navigation.cjs`. Do not duplicate or hand-edit portal navigation.
+2. Use the closest existing page shell (e.g. `watchlist.html` or a Creation Studio page). Load early appearance bootstrap, design tokens, themes and shared header in established order; preserve semantic markup, relative links, stable URLs and accessibility. Keep feature CSS, data and ordered scripts in a dedicated directory. Reuse existing app engines and keep their state ownership separate; no required bundler or backend.
+3. Use semantic CORE-02 design tokens, CORE-03 component families and native helpers, and CORE-04 responsive profiles. Add registered slot bindings to the owning files; run the relevant sync generators. Use explicit page overrides for intentional visual differences. Keep specialized canvas/map/engine controls local. Support Classic and optional CORE-05 skins; do not recolor standalone games or GPS map imagery through global portal CSS.
+4. Preserve stable IDs, storage keys, saved data, focus and event handlers. Device-local preferences must remain local; public repository data must not contain private records. Never introduce an unrelated settings migration or clear storage. Preserve no-JS fallbacks and update offline shell asset URLs/cache version when needed.
+5. Reuse the dedicated roadmap renderer for new tool roadmaps; register their routes. New games follow the game catalogue workflow below, with no shared portal CSS/JS injected into standalone exports.
+6. Update README inventory, actual roadmap status and What's New in the same commit. Extend CI path filters/tests for new feature directories. Run existing Core sync checks and tests plus application syntax/data tests; smoke-test desktop, phone and relevant offline behavior where possible. Disclose untested behavior. Commit atomically to main unless instructed otherwise; never force-push over concurrent work.
+
 ## 1. Identify what changed
 
-- Inspect the latest branch state and recent game-file commits. Compare the actual HTML files under `games/` against the `GAMES` catalogue in `arcade.html`.
+- Inspect the latest branch state and recent game-file commits. Compare the actual HTML files under `games/` against the `GAMES` catalogue in `arcade/catalog.js`.
 - Identify newly uploaded games, replacements of existing games and any missing or duplicate registrations. Do not register a nonexistent file or create a guessed path. If uploads are absent from the repository, report this.
 - Read each new or replaced export: title, game menus, instructions, source modules, content catalogues, gameplay and persistence logic. Use the real in-game title, not merely the filename or the owner's informal label.
 - Check for a functioning HTML document, required interface elements, embedded scripts/assets and startup code. Some Perchance exports have previously omitted the visible interface or included it only as inert editor metadata; consult README.md compatibility notes.
@@ -16,7 +27,7 @@ Read this file and README.md before making changes. When the owner says they upl
 
 ## 2. Standard game card — required for every new game
 
-Register one entry in the existing `GAMES` array in `arcade.html`. Use the current data schema and reuse the shared card, Info and embedded player components.
+Register one entry in the existing `GAMES` array in `arcade/catalog.js`. Use the current data schema and reuse the shared card, Info and embedded player components.
 
 | Field | Standard |
 | --- | --- |
@@ -51,7 +62,7 @@ For an owner-requested concept without an uploaded export, use the same GAMES sc
 
 ## 3. Detailed Info panel — required default
 
-Use the Castle Wars and Stellar Forge profiles in `arcade.html` as the reference standard. Do not leave `contents: []` for a new game as the normal finished state. Populate its Info panel during integration unless the owner explicitly requests that it be deferred.
+Use the Castle Wars and Stellar Forge profiles in `arcade/catalog.js` as the reference standard. Do not leave `contents: []` for a new game as the normal finished state. Populate its Info panel during integration unless the owner explicitly requests that it be deferred.
 
 - Start with a concise summary of the core gameplay loop.
 - Group bullets by actual major modules or feature areas: game modes, progression, units/cards/items, factions, maps, crafting, combat, economy, controls, presentation, reference tools, saves and offline behavior, as applicable.
@@ -111,7 +122,7 @@ Example (illustrative metadata only; never register this fictitious game):
 - Keep each phase feasible for a coding AI such as Perchance. Specify reusable foundations, content examples, balancing, persistence and testing as appropriate. Preserve the established visual identity, existing modes, working systems and saves.
 - Show the shared standard instruction when viewing a path's phases. Every copied prompt includes the standard instruction, game title, expansion title, phase title and complete bullets. If clipboard access fails, expose selectable prompt text. Keep Back, Close, Escape and keyboard focus usable on desktop and mobile; reset the view when opening another game's Ideas dialog.
 - For an owner-approved rebuild or distinct expansion vision, a path may define an optional `preamble` string. Display it and prepend it verbatim to each copied phase instead of the generic `IDEAS_PREAMBLE`; other paths retain the default. Use a new path ID for a genuinely replaced roadmap so old local completion marks cannot transfer to unrelated phases. Never infer that a started layer is complete.
-- The standard paragraph is defined centrally as `IDEAS_PREAMBLE` in arcade.html: "Build upon the existing game rather than recreating it. Preserve the current UI, visual identity, working gameplay, content and saved progression. Reuse and extend existing modular systems; add new components only as needed to support this phase. Balance new features as necessary, keep existing modes compatible, and test the affected systems before finishing."
+- The standard paragraph is defined centrally as `IDEAS_PREAMBLE` in `arcade/art.js`: "Build upon the existing game rather than recreating it. Preserve the current UI, visual identity, working gameplay, content and saved progression. Reuse and extend existing modular systems; add new components only as needed to support this phase. Balance new features as necessary, keep existing modes compatible, and test the affected systems before finishing."
 - Planetfall is the multi-path reference: Galactic Military Conquest, Planetary Military Occupation, and Battlefield Overhaul & Planetary Warfare (recommended first; replaces Large-Scale Military Operations). Other previously authored roadmaps are preserved in Main Expansion Plan. Author ideas when requested or when integrating a new game unless the owner asks to defer; do not populate unapproved paths when the owner requests a pitch first.
 
 
@@ -197,3 +208,8 @@ Every portal page must load `core/design-tokens.css` before its feature styles. 
 ## CORE-05 — Optional appearance and Dev Options
 
 `core/appearance.js` is the early synchronous browser-local bootstrap; every registered portal page loads it before styles and loads `core/themes.css` after the design tokens. The default Classic theme sets no theme attribute and retains original CSS values. `core/theme-palette.json` owns optional palette values and legacy color aliases; run `node core/sync-themes.cjs` after changes. A new legacy color alias uses `var(--nexus-skin-ROLE-HEX,#original)` and must be registered in the palette with its role (bg/fg/edge) and expanded hex; preserve original fallback values and CORE-03 registry ownership for generated UI slots. Prefer semantic CORE-02 tokens for new UI. Keep actual map/canvas/game graphics and GPS's independent skin styles unchanged. Theme preferences use only `nexus-appearance-v1` in localStorage; sanitize values, do not write public repo data, do not reset unrelated keys. Dev Options is a Home subpage reached from the footer, not a new main tab. Home-only overrides use `data-nexus-page="home"` and scoped attributes. Add future homepage options through the versioned preference normalizer and dedicated form. Maintain offline recipe precache of appearance.js and themes.css and retain original no-JS fallbacks. Run `node core/sync-themes.cjs --check` and `node tests/test-themes.cjs`, plus previous core checks. Alternative themes require real-browser visual/contrast testing before claiming complete pixel-level coverage.
+
+
+## CORE-06 — Application modularization
+
+Use thin root HTML shells, feature-local styles and ordered classic scripts (rather than ES modules where file:// compatibility matters). Arcade: `arcade/arcade.css`, `arcade/catalog.js` (GAMES and DEVELOPMENT), `arcade/art.js` (ART and IDEAS_PREAMBLE), `arcade/app.js`. Recipes: `kitchen/kitchen.css`, `kitchen/data.js`, `kitchen/app.js`. GPS: `gps/gps.css`, `gps/app.js`. Watchlist: `watchlist/watchlist.css`, `watchlist/app.js` (public records remain in `nexus-data.js`). Prompt Toolbox: `toolbox/toolbox.css`, `toolbox/templates.js`, `toolbox/app.js` (ordinary prompt cards remain static HTML for no-JS content). Existing terrain, texture, physics, GPS and standalone game engines remain independent. Preserve stylesheet cascade, script order, DOM IDs, storage keys, relative URLs and original behavior. Do not re-inline extracted code. When moving CSS, review relative url() references; when moving JS, check document.currentScript and startup dependencies. Keep UI/responsive registry bindings pointed at the actual owning file without changing slot IDs. Kitchen feature CSS and both scripts are required in the versioned service-worker precache. Coordinate future cache and asset URL versions. Run `node tests/test-modular-apps.cjs` and all previous Core checks; report static tests separately from browser/offline testing.

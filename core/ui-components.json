@@ -79,7 +79,7 @@
   "bindings": [
     {
       "id": "arcade-html-1",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "family": "control",
       "selector": "button,input,a",
       "order": [
@@ -89,7 +89,7 @@
     },
     {
       "id": "arcade-html-2",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "family": "button",
       "selector": "button",
       "order": [
@@ -99,7 +99,7 @@
     },
     {
       "id": "arcade-html-3",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "family": "focus",
       "selector": "button:focus-visible,a:focus-visible,input:focus-visible",
       "order": [
@@ -110,7 +110,7 @@
     },
     {
       "id": "arcade-html-4",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "family": "panel",
       "selector": ".card",
       "order": [
@@ -129,7 +129,7 @@
     },
     {
       "id": "arcade-html-5",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "family": "empty",
       "selector": ".empty",
       "order": [
@@ -146,7 +146,7 @@
     },
     {
       "id": "arcade-html-6",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "family": "dialog",
       "selector": ".info-dialog",
       "order": [
@@ -172,7 +172,7 @@
     },
     {
       "id": "recipes-html-1",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "family": "control",
       "selector": "button,input,select",
       "order": [
@@ -183,7 +183,7 @@
     },
     {
       "id": "recipes-html-2",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "family": "button",
       "selector": "button,select",
       "order": [
@@ -193,7 +193,7 @@
     },
     {
       "id": "recipes-html-3",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "family": "focus",
       "selector": "button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible",
       "order": [
@@ -204,7 +204,7 @@
     },
     {
       "id": "recipes-html-4",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "family": "panel",
       "selector": ".recipe-card",
       "order": [
@@ -229,7 +229,7 @@
     },
     {
       "id": "recipes-html-5",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "family": "button",
       "selector": ".servings button,.action",
       "order": [
@@ -251,7 +251,7 @@
     },
     {
       "id": "recipes-html-6",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "family": "tabs",
       "selector": ".kitchen-tab",
       "order": [
@@ -279,7 +279,7 @@
     },
     {
       "id": "recipes-html-7",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "family": "selected",
       "selector": ".kitchen-tab[aria-pressed=true]",
       "order": [
@@ -294,7 +294,7 @@
     },
     {
       "id": "recipes-html-8",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "family": "disclosure",
       "selector": ".grocery-extra",
       "order": [
@@ -312,7 +312,7 @@
     },
     {
       "id": "recipes-html-9",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "family": "disclosure",
       "selector": ".grocery-extra summary",
       "order": [
@@ -331,7 +331,7 @@
     },
     {
       "id": "watchlist-html-1",
-      "path": "watchlist.html",
+      "path": "watchlist/watchlist.css",
       "family": "focus",
       "selector": "a:focus-visible",
       "order": [
@@ -344,7 +344,7 @@
     },
     {
       "id": "watchlist-html-2",
-      "path": "watchlist.html",
+      "path": "watchlist/watchlist.css",
       "family": "status",
       "selector": ".status",
       "order": [
@@ -366,7 +366,7 @@
     },
     {
       "id": "prompt-toolbox-html-1",
-      "path": "prompt-toolbox.html",
+      "path": "toolbox/toolbox.css",
       "family": "control",
       "selector": "button,input,select,textarea",
       "order": [
@@ -376,7 +376,7 @@
     },
     {
       "id": "prompt-toolbox-html-2",
-      "path": "prompt-toolbox.html",
+      "path": "toolbox/toolbox.css",
       "family": "focus",
       "selector": "a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible",
       "order": [
@@ -387,7 +387,7 @@
     },
     {
       "id": "prompt-toolbox-html-3",
-      "path": "prompt-toolbox.html",
+      "path": "toolbox/toolbox.css",
       "family": "control",
       "selector": "textarea",
       "order": [
@@ -405,7 +405,7 @@
     },
     {
       "id": "prompt-toolbox-html-4",
-      "path": "prompt-toolbox.html",
+      "path": "toolbox/toolbox.css",
       "family": "status",
       "selector": ".status",
       "order": [
@@ -423,7 +423,7 @@
     },
     {
       "id": "prompt-toolbox-html-5",
-      "path": "prompt-toolbox.html",
+      "path": "toolbox/toolbox.css",
       "family": "tabs",
       "selector": ".tool-tab",
       "order": [
@@ -446,7 +446,7 @@
     },
     {
       "id": "prompt-toolbox-html-6",
-      "path": "prompt-toolbox.html",
+      "path": "toolbox/toolbox.css",
       "family": "selected",
       "selector": ".tool-tab[aria-pressed=true]",
       "order": [
@@ -461,7 +461,7 @@
     },
     {
       "id": "gps-html-1",
-      "path": "gps.html",
+      "path": "gps/gps.css",
       "family": "control",
       "selector": "button,input,select",
       "order": [
@@ -484,7 +484,7 @@
     },
     {
       "id": "gps-html-2",
-      "path": "gps.html",
+      "path": "gps/gps.css",
       "family": "button",
       "selector": "button",
       "order": [
@@ -494,7 +494,7 @@
     },
     {
       "id": "gps-html-3",
-      "path": "gps.html",
+      "path": "gps/gps.css",
       "family": "disabled",
       "selector": "button:disabled",
       "order": [
@@ -508,7 +508,7 @@
     },
     {
       "id": "gps-html-4",
-      "path": "gps.html",
+      "path": "gps/gps.css",
       "family": "selected",
       "selector": "button.primary,button[aria-pressed=true]",
       "order": [
@@ -524,7 +524,7 @@
     },
     {
       "id": "gps-html-5",
-      "path": "gps.html",
+      "path": "gps/gps.css",
       "family": "focus",
       "selector": "button:focus-visible,input:focus-visible,select:focus-visible",
       "order": [
@@ -536,7 +536,7 @@
     },
     {
       "id": "gps-html-6",
-      "path": "gps.html",
+      "path": "gps/gps.css",
       "family": "panel",
       "selector": ".metric,.panel",
       "order": [

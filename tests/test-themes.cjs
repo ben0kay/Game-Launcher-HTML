@@ -31,7 +31,7 @@ for(const file of cssFiles)inspect(read(file),file);
 const home=read('index.html');assert(home.includes('href="dev-options.html"')&&home.includes('data-nexus-page="home"'));
 for(const k of Object.keys(A.widgets)){assert(home.includes('data-nexus-widget="'+k+'"'));assert(read('nexus-dashboard.css').includes('data-nexus-hide-'+k))}
 const sw=read('kitchen-sw.js');for(const key of ['core/appearance.js?v=1','core/themes.css?v=1','portal-header.css?v=core05'])assert(sw.includes('"'+key+'"'));
-assert(sw.includes('bens-kitchen-offline-v5')&&sw.includes('shell.slice(0,10)'));
+assert(sw.includes('bens-kitchen-offline-v6')&&sw.includes('shell.slice(0,13)'));
 assert(read('gps.html').includes('data-nexus-page="gps"'));
-assert(read('gps.html').includes('data-gps-skin=nexus-dark'));
+assert(read('gps/gps.css').includes('data-gps-skin=nexus-dark'));
 console.log('Appearance defaults, independent homepage override, sanitized storage/reset, all portal links, palette aliases and offline precache verified');

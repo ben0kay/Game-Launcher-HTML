@@ -5,25 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Watchlist | Ben's Nexus</title>
-<style>
-:root{--bg:var(--nexus-page-bg,var(--nexus-color-bg,#0a0e18));--panel:var(--nexus-page-panel,var(--nexus-color-panel,#131c2b));--line:var(--nexus-page-border,var(--nexus-color-border,#29374b));--text:var(--nexus-page-text,var(--nexus-color-text,#eef3fc));--muted:var(--nexus-page-muted,var(--nexus-color-muted,#a6b4ca));--accent:var(--nexus-page-accent,var(--nexus-color-accent-watchlist,#c4b5fd))}
-*{box-sizing:var(--nexus-box-sizing,border-box)}body{margin:var(--nexus-body-margin,0);min-height:var(--nexus-body-min-height,100vh);background:radial-gradient(ellipse at 75% 0,var(--nexus-skin-bg-26243f,#26243f),transparent 48%),var(--bg);color:var(--text);font:var(--nexus-page-font-size,var(--nexus-font-size-regular,15px))/var(--nexus-page-line-height,var(--nexus-line-height-normal,1.5)) var(--nexus-page-font-family,var(--nexus-font-system,system-ui,-apple-system,"Segoe UI",sans-serif))}
-a{color:inherit;text-decoration:none}/* nexus-ui:watchlist-html-1:start */a:focus-visible{outline:var(--nexus-focus-width,2px) solid var(--accent);outline-offset:4px}/* nexus-ui:watchlist-html-1:end */
-.shell{max-width:var(--nexus-page-max-width,var(--nexus-width-watchlist,1000px));margin:auto;padding:0 clamp(16px,5vw,48px) 36px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:var(--nexus-space-12,12px);flex-wrap:wrap;padding:18px 0;border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:var(--nexus-space-12,12px);font-weight:800;letter-spacing:.05em}.mark{width:39px;height:39px;display:grid;place-items:center;border-radius:var(--nexus-radius-11,11px);background:linear-gradient(140deg,var(--nexus-skin-bg-9ce9d4,#9ce9d4),var(--nexus-skin-bg-7897f0,#7897f0));color:var(--nexus-skin-fg-10212c,#10212c);font-size:21px}
-nav{display:flex;align-items:center;gap:var(--nexus-space-4,4px);flex-wrap:wrap}nav a{padding:7px 10px;border:1px solid transparent;border-radius:var(--nexus-radius-9,9px);color:var(--muted);font-weight:650}nav a:hover,nav a[aria-current]{color:var(--text);background:var(--nexus-skin-bg-202d41,#202d41);border-color:var(--line)}
-.hero{margin:24px 0;padding:clamp(20px,4vw,36px);border:1px solid var(--nexus-skin-edge-42405c,#42405c);border-radius:18px;background:linear-gradient(110deg,var(--nexus-skin-bg-23243b,#23243b),var(--nexus-skin-bg-302b4c,#302b4c))}
-.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:800;color:var(--accent)}
-h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.04em;line-height:1.1;margin:8px 0}p{margin:0;color:var(--muted)}
-.groups{display:grid;/* nexus-responsive:watchlist-html-fluid-1:start */grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))/* nexus-responsive:watchlist-html-fluid-1:end */;gap:var(--nexus-space-16,16px);align-items:start}
-.group{border:1px solid var(--line);border-radius:var(--nexus-radius-14,14px);background:var(--panel);overflow:hidden}
-h2{display:flex;align-items:center;justify-content:space-between;gap:var(--nexus-space-10,10px);font-size:18px;margin:0;padding:15px 16px;border-bottom:1px solid var(--line)}.count{font-size:12px;color:var(--muted);font-weight:600}
-ul{list-style:none;padding:0;margin:0}li{display:flex;align-items:center;gap:var(--nexus-space-12,12px);padding:14px 16px;border-bottom:1px solid var(--line)}li:last-child{border-bottom:0}
-.media-icon{flex:0 0 32px;height:32px;display:grid;place-items:center;background:var(--nexus-skin-bg-302d48,#302d48);border:1px solid var(--nexus-skin-edge-494267,#494267);color:var(--accent);border-radius:var(--nexus-radius-8,8px)}.media-icon svg{width:20px;height:20px}
-.name{font-weight:650;flex:1;min-width:0;overflow-wrap:anywhere}/* nexus-ui:watchlist-html-2:start */.status{font-size:11px;white-space:nowrap;color:var(--nexus-skin-fg-eac88c,#eac88c);background:var(--nexus-skin-bg-322c24,#322c24);border:1px solid var(--nexus-skin-edge-5a4932,#5a4932);padding:4px 7px;border-radius:var(--nexus-radius-6,6px)}/* nexus-ui:watchlist-html-2:end */
-.foot{margin-top:var(--nexus-space-24,24px);padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
-</style>
+<link rel="stylesheet" href="watchlist/watchlist.css?v=core06">
 <link rel="stylesheet" href="portal-header.css?v=core05">
 <link rel="icon" href="nexus-icon.svg" type="image/svg+xml"><script src="nexus-history.js?v=1" defer></script></head>
 <body>
@@ -39,28 +21,6 @@ ul{list-style:none;padding:0;margin:0}li{display:flex;align-items:center;gap:var
 <footer class="foot">Saved in the GitHub repository so the same list is available on every device.</footer>
 </div>
 <script src="nexus-data.js?v=1"></script>
-<script>
-// Repository-backed list. Add new entries here; change status to "Downloaded" or "Watched" when appropriate.
-const entries = NexusPublicData.watchlist;
-const icons = {
-  tv: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>',
-  movie: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4m-4 8h4m10-8h4m-4 8h4"/></svg>'
-};
-for (const [type, label] of [["tv","TV Shows"],["movie","Movies"]]) {
-  const items = entries.filter(entry => entry.type === type);
-  const group = document.createElement("section"); group.className = "group";
-  const heading = document.createElement("h2"); heading.textContent = label;
-  const count = document.createElement("span"); count.className = "count"; count.textContent = items.length + (items.length === 1 ? " title" : " titles"); heading.append(count);
-  const list = document.createElement("ul");
-  for (const entry of items) {
-    const item = document.createElement("li");
-    const icon = document.createElement("span"); icon.className = "media-icon"; icon.setAttribute("aria-hidden","true"); icon.innerHTML = icons[type];
-    const title = document.createElement("span"); title.className = "name"; title.textContent = entry.title;
-    const status = document.createElement("span"); status.className = "status"; status.textContent = entry.status;
-    item.append(icon,title,status); list.append(item);
-  }
-  group.append(heading,list); document.getElementById("watchlist").append(group);
-}
-</script>
+<script src="watchlist/app.js?v=core06"></script>
 </body>
 </html>

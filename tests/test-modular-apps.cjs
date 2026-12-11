@@ -1,0 +1,32 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
+const pages=[
+ ['arcade.html','arcade/arcade.css',['arcade/catalog.js','arcade/art.js','arcade/app.js']],
+ ['recipes.html','kitchen/kitchen.css',['kitchen/data.js','kitchen/app.js']],
+ ['gps.html','gps/gps.css',['gps/app.js']],
+ ['watchlist.html','watchlist/watchlist.css',['watchlist/app.js']],
+ ['prompt-toolbox.html','toolbox/toolbox.css',['toolbox/templates.js','toolbox/app.js']]
+];
+for(const [page,css,files] of pages){
+ const h=read(page);assert(!/<style\b[^>]*>/.test(h),page+' inline CSS');assert(!/<script\s*>/.test(h),page+' inline script');
+ const cssLink=h.indexOf('href="'+css+'?v=core06"');assert(cssLink>h.indexOf('href="core/themes.css?v=1"'),page+' CSS order');
+ assert(read(css).length>100);
+ let previous=h.indexOf('<body');for(const file of files){const tag='<script src="'+file+'?v=core06"></script>',next=h.indexOf(tag);assert(next>previous,page+' script order '+file);assert.equal(h.split(tag).length,2);previous=next;new vm.Script(read(file),{filename:file});}
+ assert(previous<h.indexOf('</body>'),page+' script placement');
+}
+const ctx=vm.createContext({});for(const f of ['arcade/catalog.js','arcade/art.js'])new vm.Script(read(f)).runInContext(ctx);
+assert(new vm.Script('Array.isArray(GAMES)&&GAMES.length>0&&typeof DEVELOPMENT==="object"&&typeof ART==="object"&&typeof IDEAS_PREAMBLE==="string"').runInContext(ctx));
+assert(new vm.Script('new Set(GAMES.map(g=>g.id)).size===GAMES.length').runInContext(ctx));
+const kitchen=vm.createContext({});new vm.Script(read('kitchen/data.js')).runInContext(kitchen);
+assert(new vm.Script('Array.isArray(recipes)&&recipes.length>0&&typeof art==="object"').runInContext(kitchen));
+const toolbox=vm.createContext({});new vm.Script(read('toolbox/templates.js')).runInContext(toolbox);
+assert(new vm.Script('Array.isArray(TEMPLATES)&&TEMPLATES.length>0').runInContext(toolbox));
+assert(read('watchlist.html').indexOf('src="nexus-data.js?v=1"')<read('watchlist.html').indexOf('src="watchlist/app.js?v=core06"'));
+assert(read('gps.html').indexOf('maplibre-gl.js')<read('gps.html').indexOf('src="gps/app.js?v=core06"'));
+const sw=read('kitchen-sw.js');new vm.Script(sw);
+const list=JSON.parse(sw.match(/const shell=(\[[^\n]+\])\.map/)[1]);
+for(const f of ['kitchen/kitchen.css','kitchen/data.js','kitchen/app.js']){const n=list.indexOf(f+'?v=core06');assert(n>=0&&n<13,f+' must be in required offline precache');}
+assert(sw.includes('bens-kitchen-offline-v6')&&sw.includes('shell.slice(0,13)')&&sw.includes('shell.slice(13)'));
+for(const f of ['core/ui-components.json','core/responsive-registry.json'])for(const b of JSON.parse(read(f)).bindings){assert(!pages.some(([p])=>p===b.path),'Stale inline binding '+b.id);}
+console.log('Five modular portal shells, script syntax and ordering, catalogue data, registry paths and kitchen required precache verified');

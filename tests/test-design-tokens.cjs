@@ -30,10 +30,10 @@ for(const file of Object.keys(routes)){
  for(const m of html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g))inspect(m[1],file);
 }
 for(const file of cssFiles)inspect(read(file),file);
-assert(read('watchlist.html').includes('--nexus-color-accent-watchlist,#c4b5fd'));
+assert(read('watchlist/watchlist.css').includes('--nexus-color-accent-watchlist,#c4b5fd'));
 assert(read('news/station.css').includes('--nexus-color-panel-news,#121c2b'));
-assert(read('gps.html').includes('data-gps-skin=nexus-dark'));
+assert(read('gps/gps.css').includes('data-gps-skin=nexus-dark'));
 const recipes=read('recipes.html'),sw=read('kitchen-sw.js');
 for(const m of recipes.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g))assert(sw.includes('"'+m[1]+'"'),m[1]+' missing from offline shell');
-assert(sw.includes('bens-kitchen-offline-v5')&&sw.includes('shell.slice(0,10)'));
+assert(sw.includes('bens-kitchen-offline-v6')&&sw.includes('shell.slice(0,13)'));
 console.log('Shared design tokens, original fallback values, override hooks, all registered pages, navigation and kitchen precache verified');

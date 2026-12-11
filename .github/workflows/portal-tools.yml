@@ -18,6 +18,12 @@ on:
       - 'index.html'
       - '*.html'
       - 'core/**'
+      - 'arcade/**'
+      - 'kitchen/**'
+      - 'gps/**'
+      - 'watchlist/**'
+      - 'toolbox/**'
+      - 'tests/test-modular-apps.cjs'
       - '**/*.css'
       - 'tests/test-design-tokens.cjs'
       - 'tests/test-ui-components.cjs'
@@ -94,3 +100,4 @@ jobs:
           node --check core/dev-options.js
           node core/sync-themes.cjs --check
           node tests/test-themes.cjs
+          node tests/test-modular-apps.cjs

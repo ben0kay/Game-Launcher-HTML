@@ -48,7 +48,7 @@
   "bindings": [
     {
       "id": "arcade-html-1",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "media",
       "key": "phone",
       "space": "",
@@ -56,7 +56,7 @@
     },
     {
       "id": "arcade-html-2",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "media",
       "key": "reduced-motion",
       "space": "",
@@ -64,7 +64,7 @@
     },
     {
       "id": "arcade-html-3",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "media",
       "key": "phone",
       "space": "",
@@ -72,7 +72,7 @@
     },
     {
       "id": "arcade-html-4",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "media",
       "key": "phone",
       "space": "",
@@ -80,7 +80,7 @@
     },
     {
       "id": "arcade-html-5",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "media",
       "key": "library-kitchen-mobile",
       "space": "",
@@ -88,7 +88,7 @@
     },
     {
       "id": "arcade-html-6",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "media",
       "key": "phone",
       "space": "",
@@ -96,7 +96,7 @@
     },
     {
       "id": "arcade-html-7",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "media",
       "key": "phone",
       "space": "",
@@ -104,7 +104,7 @@
     },
     {
       "id": "arcade-html-8",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "media",
       "key": "library-kitchen-mobile",
       "space": "",
@@ -112,7 +112,7 @@
     },
     {
       "id": "arcade-html-9",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "media",
       "key": "library-kitchen-mobile",
       "space": "",
@@ -120,7 +120,7 @@
     },
     {
       "id": "arcade-html-10",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "media",
       "key": "library-kitchen-mobile",
       "space": "",
@@ -128,7 +128,7 @@
     },
     {
       "id": "arcade-html-11",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "media",
       "key": "library-kitchen-mobile",
       "space": "",
@@ -136,7 +136,7 @@
     },
     {
       "id": "arcade-html-12",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "media",
       "key": "library-desktop",
       "space": "",
@@ -144,7 +144,7 @@
     },
     {
       "id": "arcade-html-13",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "media",
       "key": "library-desktop-medium",
       "space": "",
@@ -152,7 +152,7 @@
     },
     {
       "id": "arcade-html-14",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "media",
       "key": "library-desktop-wide",
       "space": "",
@@ -160,7 +160,7 @@
     },
     {
       "id": "arcade-html-15",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "media",
       "key": "library-desktop-ultrawide",
       "space": "",
@@ -168,7 +168,7 @@
     },
     {
       "id": "arcade-html-16",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "media",
       "key": "library-desktop",
       "space": "",
@@ -176,7 +176,7 @@
     },
     {
       "id": "arcade-html-17",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "media",
       "key": "library-kitchen-mobile",
       "space": "",
@@ -184,115 +184,115 @@
     },
     {
       "id": "arcade-html-18",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "grid",
       "key": "shrink-4"
     },
     {
       "id": "arcade-html-19",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "grid",
       "key": "shrink-2"
     },
     {
       "id": "arcade-html-20",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "grid",
       "key": "shrink-2"
     },
     {
       "id": "arcade-html-21",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "grid",
       "key": "shrink-2"
     },
     {
       "id": "arcade-html-22",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "grid",
       "key": "shrink-2"
     },
     {
       "id": "arcade-html-23",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "grid",
       "key": "single-shrink"
     },
     {
       "id": "arcade-html-24",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "grid",
       "key": "single"
     },
     {
       "id": "arcade-html-25",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "grid",
       "key": "single"
     },
     {
       "id": "arcade-html-26",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "grid",
       "key": "single-shrink"
     },
     {
       "id": "arcade-html-27",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "grid",
       "key": "shrink-2"
     },
     {
       "id": "arcade-html-28",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "grid",
       "key": "shrink-2"
     },
     {
       "id": "arcade-html-29",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "grid",
       "key": "shrink-3"
     },
     {
       "id": "arcade-html-30",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "grid",
       "key": "shrink-3"
     },
     {
       "id": "arcade-html-31",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "grid",
       "key": "shrink-4"
     },
     {
       "id": "arcade-html-32",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "grid",
       "key": "shrink-4"
     },
     {
       "id": "arcade-html-33",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "grid",
       "key": "shrink-5"
     },
     {
       "id": "arcade-html-34",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "grid",
       "key": "shrink-6"
     },
     {
       "id": "arcade-html-35",
-      "path": "arcade.html",
+      "path": "arcade/app.js",
       "kind": "matchMedia",
       "key": "library-kitchen-mobile"
     },
     {
       "id": "recipes-html-1",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "kind": "media",
       "key": "library-kitchen-mobile",
       "space": "",
@@ -300,7 +300,7 @@
     },
     {
       "id": "recipes-html-2",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "kind": "media",
       "key": "print",
       "space": " ",
@@ -308,7 +308,7 @@
     },
     {
       "id": "recipes-html-3",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "kind": "media",
       "key": "print",
       "space": " ",
@@ -316,7 +316,7 @@
     },
     {
       "id": "recipes-html-4",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "kind": "media",
       "key": "library-kitchen-mobile",
       "space": "",
@@ -324,7 +324,7 @@
     },
     {
       "id": "recipes-html-5",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "kind": "media",
       "key": "print",
       "space": " ",
@@ -332,7 +332,7 @@
     },
     {
       "id": "recipes-html-6",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "kind": "media",
       "key": "library-kitchen-mobile",
       "space": "",
@@ -340,7 +340,7 @@
     },
     {
       "id": "recipes-html-7",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "kind": "media",
       "key": "print",
       "space": " ",
@@ -348,7 +348,7 @@
     },
     {
       "id": "recipes-html-8",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "kind": "media",
       "key": "standalone",
       "space": "",
@@ -356,7 +356,7 @@
     },
     {
       "id": "recipes-html-9",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "kind": "media",
       "key": "phone",
       "space": "",
@@ -364,7 +364,7 @@
     },
     {
       "id": "recipes-html-10",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "kind": "media",
       "key": "print",
       "space": " ",
@@ -372,61 +372,61 @@
     },
     {
       "id": "recipes-html-11",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "kind": "grid",
       "key": "equal-three"
     },
     {
       "id": "recipes-html-12",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "kind": "grid",
       "key": "equal-two"
     },
     {
       "id": "recipes-html-13",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "kind": "grid",
       "key": "single"
     },
     {
       "id": "recipes-html-14",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "kind": "grid",
       "key": "shrink-2"
     },
     {
       "id": "recipes-html-15",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "kind": "grid",
       "key": "single"
     },
     {
       "id": "recipes-html-16",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "kind": "grid",
       "key": "equal-two"
     },
     {
       "id": "recipes-html-17",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "kind": "grid",
       "key": "shrink-3"
     },
     {
       "id": "recipes-html-18",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "kind": "grid",
       "key": "shrink-2"
     },
     {
       "id": "recipes-html-19",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "kind": "grid",
       "key": "shrink-2"
     },
     {
       "id": "prompt-toolbox-html-1",
-      "path": "prompt-toolbox.html",
+      "path": "toolbox/toolbox.css",
       "kind": "media",
       "key": "phone-small",
       "space": "",
@@ -434,7 +434,7 @@
     },
     {
       "id": "prompt-toolbox-html-2",
-      "path": "prompt-toolbox.html",
+      "path": "toolbox/toolbox.css",
       "kind": "media",
       "key": "phone",
       "space": "",
@@ -442,7 +442,7 @@
     },
     {
       "id": "prompt-toolbox-html-3",
-      "path": "prompt-toolbox.html",
+      "path": "toolbox/toolbox.css",
       "kind": "media",
       "key": "phone",
       "space": "",
@@ -450,7 +450,7 @@
     },
     {
       "id": "prompt-toolbox-html-4",
-      "path": "prompt-toolbox.html",
+      "path": "toolbox/toolbox.css",
       "kind": "media",
       "key": "print",
       "space": " ",
@@ -458,7 +458,7 @@
     },
     {
       "id": "prompt-toolbox-html-5",
-      "path": "prompt-toolbox.html",
+      "path": "toolbox/toolbox.css",
       "kind": "media",
       "key": "phone-small",
       "space": "",
@@ -466,19 +466,19 @@
     },
     {
       "id": "prompt-toolbox-html-6",
-      "path": "prompt-toolbox.html",
+      "path": "toolbox/toolbox.css",
       "kind": "grid",
       "key": "single"
     },
     {
       "id": "prompt-toolbox-html-7",
-      "path": "prompt-toolbox.html",
+      "path": "toolbox/toolbox.css",
       "kind": "grid",
       "key": "shrink-3"
     },
     {
       "id": "gps-html-1",
-      "path": "gps.html",
+      "path": "gps/gps.css",
       "kind": "media",
       "key": "gps-mobile",
       "space": "",
@@ -486,7 +486,7 @@
     },
     {
       "id": "gps-html-2",
-      "path": "gps.html",
+      "path": "gps/gps.css",
       "kind": "media",
       "key": "gps-landscape",
       "space": "",
@@ -494,7 +494,7 @@
     },
     {
       "id": "gps-html-3",
-      "path": "gps.html",
+      "path": "gps/gps.css",
       "kind": "media",
       "key": "gps-narrow",
       "space": "",
@@ -502,7 +502,7 @@
     },
     {
       "id": "gps-html-4",
-      "path": "gps.html",
+      "path": "gps/gps.css",
       "kind": "media",
       "key": "gps-narrow",
       "space": "",
@@ -510,7 +510,7 @@
     },
     {
       "id": "gps-html-5",
-      "path": "gps.html",
+      "path": "gps/gps.css",
       "kind": "media",
       "key": "gps-landscape-short",
       "space": "",
@@ -518,7 +518,7 @@
     },
     {
       "id": "gps-html-6",
-      "path": "gps.html",
+      "path": "gps/gps.css",
       "kind": "media",
       "key": "gps-mobile",
       "space": "",
@@ -526,7 +526,7 @@
     },
     {
       "id": "gps-html-7",
-      "path": "gps.html",
+      "path": "gps/gps.css",
       "kind": "media",
       "key": "gps-landscape-short",
       "space": "",
@@ -534,7 +534,7 @@
     },
     {
       "id": "gps-html-8",
-      "path": "gps.html",
+      "path": "gps/gps.css",
       "kind": "media",
       "key": "gps-narrow",
       "space": "",
@@ -542,7 +542,7 @@
     },
     {
       "id": "gps-html-9",
-      "path": "gps.html",
+      "path": "gps/gps.css",
       "kind": "media",
       "key": "gps-landscape",
       "space": "",
@@ -550,7 +550,7 @@
     },
     {
       "id": "gps-html-10",
-      "path": "gps.html",
+      "path": "gps/gps.css",
       "kind": "media",
       "key": "gps-landscape",
       "space": "",
@@ -558,49 +558,49 @@
     },
     {
       "id": "gps-html-11",
-      "path": "gps.html",
+      "path": "gps/gps.css",
       "kind": "grid",
       "key": "shrink-6"
     },
     {
       "id": "gps-html-12",
-      "path": "gps.html",
+      "path": "gps/gps.css",
       "kind": "grid",
       "key": "equal-two"
     },
     {
       "id": "gps-html-13",
-      "path": "gps.html",
+      "path": "gps/gps.css",
       "kind": "grid",
       "key": "shrink-3"
     },
     {
       "id": "gps-html-14",
-      "path": "gps.html",
+      "path": "gps/gps.css",
       "kind": "grid",
       "key": "single"
     },
     {
       "id": "gps-html-15",
-      "path": "gps.html",
+      "path": "gps/gps.css",
       "kind": "grid",
       "key": "shrink-5"
     },
     {
       "id": "gps-html-16",
-      "path": "gps.html",
+      "path": "gps/gps.css",
       "kind": "grid",
       "key": "shrink-4"
     },
     {
       "id": "gps-html-17",
-      "path": "gps.html",
+      "path": "gps/gps.css",
       "kind": "grid",
       "key": "shrink-2"
     },
     {
       "id": "gps-html-18",
-      "path": "gps.html",
+      "path": "gps/gps.css",
       "kind": "grid",
       "key": "shrink-4"
     },
@@ -1234,49 +1234,49 @@
     },
     {
       "id": "arcade-html-fluid-1",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "grid",
       "key": "fluid-fill-regular"
     },
     {
       "id": "arcade-html-fluid-2",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "grid",
       "key": "fluid-fill-compact"
     },
     {
       "id": "arcade-html-fluid-3",
-      "path": "arcade.html",
+      "path": "arcade/arcade.css",
       "kind": "grid",
       "key": "fluid-fill-dense"
     },
     {
       "id": "recipes-html-fluid-1",
-      "path": "recipes.html",
+      "path": "kitchen/kitchen.css",
       "kind": "grid",
       "key": "fluid-fit-recipes"
     },
     {
       "id": "watchlist-html-fluid-1",
-      "path": "watchlist.html",
+      "path": "watchlist/watchlist.css",
       "kind": "grid",
       "key": "fluid-fit-standard"
     },
     {
       "id": "prompt-toolbox-html-fluid-1",
-      "path": "prompt-toolbox.html",
+      "path": "toolbox/toolbox.css",
       "kind": "grid",
       "key": "fluid-fit-wide"
     },
     {
       "id": "prompt-toolbox-html-fluid-2",
-      "path": "prompt-toolbox.html",
+      "path": "toolbox/toolbox.css",
       "kind": "grid",
       "key": "fluid-fit-standard"
     },
     {
       "id": "prompt-toolbox-html-fluid-3",
-      "path": "prompt-toolbox.html",
+      "path": "toolbox/toolbox.css",
       "kind": "grid",
       "key": "fluid-fit-tools"
     },
