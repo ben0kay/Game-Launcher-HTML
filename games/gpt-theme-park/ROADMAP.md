@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.7. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.8. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -151,3 +151,7 @@ Implemented v0.5.2: 21 buildable scenery assets (18 new), in Trees, Flowers, Shr
 **Implemented** · `gpt-park-grand-scenery`
 
 Implemented v0.5.3: five larger scenery assets — 2×2 Grand fountain, Flower island and Garden gazebo, 2×1 Long hedge, and 3×2 Lily pond. Existing groups, model previews, rotation, footprint validation, public-paving overlays and saves are reused. Water and furniture remain decorative.
+
+### Phone installation and compact controls
+
+**Implemented in v0.5.8.** Standalone Android browser installation, game-scoped offline caching, condensed portrait stats and a single build toolbar with expandable view controls.
