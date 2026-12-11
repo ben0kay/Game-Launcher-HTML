@@ -100,6 +100,18 @@ const apps=[
     "roadmapOrder": 5
   },
   {
+    "id": "units",
+    "href": "creation-units.html",
+    "name": "Unit Simulation Studio",
+    "icon": "⚔",
+    "category": "Creation Studio",
+    "description": "Experiment with seeded army movement, targeting and separation.",
+    "parent": "terrain",
+    "roadmap": "creation-units-roadmap.html",
+    "recent": true,
+    "roadmapOrder": 6
+  },
+  {
     "id": "recipes",
     "href": "recipes.html",
     "name": "Recipes",
@@ -308,6 +320,17 @@ const apps=[
     "parent": "assets",
     "roadmap": null,
     "recent": true
+  },
+  {
+    "id": "units-roadmap",
+    "href": "creation-units-roadmap.html",
+    "name": "Unit Simulation Studio Roadmap",
+    "icon": "⚔",
+    "category": "Creation Studio",
+    "description": "Unit simulation research phases.",
+    "parent": "units",
+    "roadmap": null,
+    "recent": true
   }
 ];
 const byId=new Map(apps.map(a=>[a.id,a]));
@@ -398,6 +421,12 @@ const menus={
     ],
     [
       "assets",
+      null,
+      null,
+      true
+    ],
+    [
+      "units",
       null,
       null,
       true

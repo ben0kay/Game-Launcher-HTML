@@ -1,0 +1,9 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),S=require('../creation/unit-sim-core.js');
+const a=S.create({count:100,seed:12}),b=S.create({count:100,seed:12}),c=S.create({count:100,seed:13});assert.deepEqual(a.x,b.x);assert.notDeepEqual(a.x,c.x);
+for(let i=0;i<120;i++){S.step(a);S.step(b)}assert.deepEqual(a.x,b.x);assert.deepEqual(a.y,b.y);assert.deepEqual(S.snapshot(a),S.snapshot(b));assert.equal(a.tick,120);assert.equal(a.stats.aliveBlue+a.stats.aliveRed,100);
+const idle=S.create({count:100,scenario:'idle',separation:'off'}),x=idle.x.slice(),y=idle.y.slice();S.step(idle);assert.deepEqual(idle.x,x);assert.deepEqual(idle.y,y);assert.equal(idle.stats.pairChecks,0);
+const p=S.create({count:20,scenario:'idle',radius:3,strength:1,budget:64});p.x[0]=100;p.x[1]=101;p.y[0]=p.y[1]=100;S.step(p);assert(p.x[1]-p.x[0]>1);
+const battle=S.create({count:20,combat:true,range:100,speed:120});for(let i=0;i<600;i++)S.step(battle);assert(battle.hp.some(h=>h<100));assert(battle.hp.every(h=>h>=0&&h<=100));
+const big=S.create({count:5000,scenario:'dense'});for(let i=0;i<3;i++)S.step(big);assert(big.x.every(Number.isFinite));assert(big.y.every(Number.isFinite));assert(big.x.every(v=>v>=big.c.radius&&v<=S.W-big.c.radius));assert(big.stats.pairChecks<=big.n*big.c.budget);assert.equal(S.create({count:99999}).n,5000);
+const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'creation-units.html'),'utf8'),app=fs.readFileSync(path.join(root,'creation/unit-sim-app.js'),'utf8');for(const k of Object.keys(S.defaults))assert(html.includes('id="sim-'+k+'"'));for(const m of app.matchAll(/\$\('([^']+)'\)/g))assert(html.includes('id="'+m[1]+'"'),m[1]);assert(html.includes('games/rts-movement-lab.html'));assert(html.includes('creation-units-roadmap.html'));console.log('Unit simulation seed, determinism, idle, correction, combat, 5,000-unit bounded smoke and UI bindings verified');

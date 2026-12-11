@@ -9,6 +9,7 @@ on:
       - 'creation-*.html'
       - 'tests/test-creation.cjs'
       - 'tests/test-dungeon.cjs'
+      - 'tests/test-unit-sim.cjs'
       - 'tests/test-texture.cjs'
       - 'tests/test-assets.cjs'
       - 'tests/test-studio-lighting.cjs'
@@ -71,6 +72,9 @@ jobs:
           node --check creation/dungeon-core.js
           node --check creation/dungeon-app.js
           node tests/test-dungeon.cjs
+          node --check creation/unit-sim-core.js
+          node --check creation/unit-sim-app.js
+          node tests/test-unit-sim.cjs
           node --check creation/texture-core.js
           node --check creation/texture-app.js
           node --check creation/texture-worker.js

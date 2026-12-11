@@ -18,7 +18,7 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 | `nexus-data.js` | Shared public calendar entries and watchlist; edit here to update both dashboard and dedicated pages. |
 | `nexus-dashboard.js`, `nexus-dashboard.css`, `nexus-history.js` | Dashboard widgets and device-local visit history. |
 | `planner.html`, `planner/` | Local-only Life Planner calendar, event editing and JSON backup/restore. |
-| `creation-studio.html`, `creation/`, `creation-*-roadmap.html` | Creation Studio terrain, dungeon, texture and asset workshops, future tool pages and dedicated roadmaps. |
+| `creation-studio.html`, `creation/`, `creation-*-roadmap.html` | Creation Studio terrain, dungeon, texture, planet, asset and unit simulation workshops, future tool pages and dedicated roadmaps. |
 | `science-lab.html`, `science/` | Interactive Science Lab under News → Space & Technology. |
 | `news.html` | News Station personal RSS reader. |
 | `news/` | News UI assets, shared source catalogue and Python collector. |
@@ -396,3 +396,7 @@ The hierarchy helper loads before feature scripts and its shared CSS loads last;
 ### CORE-09 — Application Registry
 
 The authoritative application directory in `core/application-registry.cjs` covers 24 HTML routes and two kitchen fragment views. It defines stable IDs, names, icons, categories, descriptions, parent associations, roadmap links, optional shortcut order and local recent-history eligibility. Navigation, the seven original Quick Launch links, six roadmap directory links and browser metadata derive from the same records. Creation Studio tools/roadmaps and GPS now appear in Recently visited when opened. History uses the existing localStorage key and page-path format. No automatic sync, no upload and no changes to game saves. Regenerate with `node core/sync-navigation.cjs`; see AGENTS.md for adding tools. Kitchen offline shell v10 includes the generated metadata. Browser/offline runtime validation remains outstanding.
+
+### Unit Simulation Studio — SIM-01
+
+[Unit Simulation Studio](creation-units.html) is a separate lightweight JS reference for Massive RTS: seeded SIM60, 20–5,000 total units, flat scenarios, staggered slot/bounded-local targeting, optional grid separation and damage, headless fixed-tick CPU measurement and JSON reports. It links the existing genuine C# WebAssembly RTS Movement Lab without changing that export. No obstacle navigation, native timing equivalence or automatic C# conversion is claimed. Follow the [11-phase roadmap](creation-units-roadmap.html) for A/B quality gates, reachability, terrain, mixed units, navigation and native parity. No production Godot code is changed. Numerical smoke tests and generated studio navigation checks passed; full browser, native and CI tests remain separate.
