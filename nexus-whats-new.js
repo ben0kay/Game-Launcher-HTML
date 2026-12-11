@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-core-10-browser-runner","date":"2026-12-11","area":"Nexus Core","summary":"Pinned the browser smoke-test runner to Ubuntu 24.04 for compatibility with its test-only Playwright version.","href":"nexus-roadmap.html"},
   {"id":"2026-12-11-core-10-contributor-foundation","date":"2026-12-11","area":"Nexus Core","summary":"CORE-10: modular contributor standards, reusable compact Studio and portal templates, and consolidated regression checks with browser smoke coverage.","href":"nexus-roadmap.html"},
   {"id":"2026-12-11-assets-designer-depth-03b567","date":"2026-12-11","area":"Creation Studio","summary":"Asset Tools 03B.5–7: expanded natural scenery and architectural geometry controls, plus remembered per-asset drafts and family selections.","href":"creation-assets.html"},
   {"id":"2026-12-11-unit-simulation-01","date":"2026-12-11","area":"Creation Studio","summary":"SIM-01: launched Unit Simulation Studio with seeded SIM60, targeting and separation controls, headless benchmark and JSON report; linked the existing C# lab and added an 11-phase roadmap.","href":"creation-units.html"},
