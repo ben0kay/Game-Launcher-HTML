@@ -297,3 +297,20 @@ The homepage footer links to `nexus-roadmap.html` with ten proposed CORE phases,
 
 ### CORE-01 — Central navigation (implemented)
 All 23 portal pages use one authoritative route/section registry and header/subnavigation renderer under `core/`. To change a label, link, order or hierarchy, edit `core/navigation-registry.cjs`, run `node core/sync-navigation.cjs` and commit generated HTML. The checked-in HTML is the static output, so navigation is available immediately, with JavaScript disabled, and in the existing offline kitchen shell. No browser navigation script, framework, server or deployment build was introduced. Existing navigation markup, CSS, URLs and active highlights are preserved, including nested Games/Creation Studio and News/Space sections. Application-specific controls and standalone game files are untouched. CI checks `node core/sync-navigation.cjs --check` and `node tests/test-navigation.cjs`. Source parity is verified; live browser/keyboard and offline smoke testing remain outstanding.
+
+### CORE-02 — Global Design Foundation (implemented)
+All 23 portal pages load `core/design-tokens.css` before local styles. The stylesheet is the shared source of default colour, typography, spacing, radius, focus, shadow and layout-size values. Existing feature styles keep their selectors and ordering, with original values as safe fallbacks. News retains its panel colour, Watchlist its purple accent, Recipes its green background treatment, and GPS retains its own skins and map engine. This is not a theme selector or a UI redesign.
+
+A page can set its own root tokens (only in that page's stylesheet), for example:
+
+```css
+:root {
+  --nexus-page-accent: #65d9ff;
+  --nexus-page-panel: #162536;
+  --nexus-page-font-size: 15px;
+}
+/* Local container override; independent of the portal header. */
+.dash { --nexus-page-max-width: 1500px; }
+```
+
+The above is an example, not an applied visual change. Existing palette aliases use the shared tokens and optional page overrides; GPS-specific colours and specialized feature styling remain local. Keep app-specific layouts and JS unchanged unless explicitly requested. Shared base/reset values are referenced in their original selectors to preserve cascade order. Recipe offline precache now includes the exact shared CSS URLs. Static substitution round-trip checks and portal integration checks were performed; real-browser computed-style/screenshot comparison and offline smoke testing remain outstanding. CORE-03 will standardize component structure and interactions.

@@ -1,0 +1,73 @@
+/* CORE-02 · Nexus Classic design defaults. No selectors that change layout.
+   Page styles may override --nexus-page-* at :root (palette/typography) or on
+   an individual layout container (width/gutter). Feature-specific CSS stays local.
+   These values intentionally match the pre-CORE-02 website. */
+:root{
+  --nexus-color-bg:#0a0e18;
+  --nexus-color-panel:#131c2b;
+  --nexus-color-panel-news:#121c2b;
+  --nexus-color-border:#29374b;
+  --nexus-color-text:#eef3fc;
+  --nexus-color-muted:#a6b4ca;
+  --nexus-color-accent:#9ce9d4;
+  --nexus-color-accent-watchlist:#c4b5fd;
+  --nexus-color-blue:#8babef;
+  --nexus-color-gold:#f4c58b;
+  --nexus-color-partial:#eac47c;
+  --nexus-font-system:system-ui,-apple-system,"Segoe UI",sans-serif;
+  --nexus-font-system-news:system-ui,-apple-system,Segoe UI,sans-serif;
+  --nexus-font-system-simple:system-ui,sans-serif;
+  --nexus-font-size-compact:14px;
+  --nexus-font-size-regular:15px;
+  --nexus-line-height-normal:1.5;
+  --nexus-line-height-relaxed:1.55;
+  --nexus-line-height-gps:1.45;
+  --nexus-box-sizing:border-box;
+  --nexus-body-margin:0;
+  --nexus-body-min-height:100vh;
+  --nexus-width-wide:1350px;
+  --nexus-width-standard:1150px;
+  --nexus-width-studio:1450px;
+  --nexus-width-workshop:1600px;
+  --nexus-width-watchlist:1000px;
+  --nexus-width-planner:1160px;
+  --nexus-width-science:1300px;
+  --nexus-width-gps:1200px;
+  --nexus-gutter-wide:clamp(14px,4vw,46px);
+  --nexus-gutter-standard:clamp(14px,4vw,48px);
+  --nexus-shadow-inset-accent:inset 0 0 0 1px var(--accent);
+  --nexus-shadow-map:inset 0 0 32px #06101a;
+  --nexus-shadow-preview:0 0 0 1px #526276;
+  --nexus-border-width:1px;
+  --nexus-focus-width:2px;
+  --nexus-focus-offset:3px;
+  --nexus-space-4:4px;
+  --nexus-space-5:5px;
+  --nexus-space-6:6px;
+  --nexus-space-7:7px;
+  --nexus-space-8:8px;
+  --nexus-space-9:9px;
+  --nexus-space-10:10px;
+  --nexus-space-11:11px;
+  --nexus-space-12:12px;
+  --nexus-space-13:13px;
+  --nexus-space-14:14px;
+  --nexus-space-15:15px;
+  --nexus-space-16:16px;
+  --nexus-space-18:18px;
+  --nexus-space-20:20px;
+  --nexus-space-24:24px;
+  --nexus-space-30:30px;
+  --nexus-space-32:32px;
+  --nexus-space-36:36px;
+  --nexus-space-40:40px;
+  --nexus-radius-6:6px;
+  --nexus-radius-7:7px;
+  --nexus-radius-8:8px;
+  --nexus-radius-9:9px;
+  --nexus-radius-10:10px;
+  --nexus-radius-11:11px;
+  --nexus-radius-12:12px;
+  --nexus-radius-14:14px;
+  --nexus-radius-16:16px;
+}

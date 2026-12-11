@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-core-02-design","date":"2026-12-11","area":"Nexus Core","summary":"CORE-02: added shared design tokens and page-specific style overrides across the portal, retaining the existing visual values and updating the kitchen offline stylesheet cache.","href":"nexus-roadmap.html"},
   {"id":"2026-12-11-core-01-navigation","date":"2026-12-11","area":"Nexus Core","summary":"CORE-01: centralized all portal navigation definitions and added static generation and drift checks, preserving existing tab appearance, links and offline navigation.","href":"nexus-roadmap.html"},
   {"id":"2026-12-11-nexus-core-roadmap","date":"2026-12-11","area":"Nexus Core","summary":"Added the ten-phase Core Framework roadmap and a shared roadmap UI across News and Creation Studio, with expandable phases, automatic indexes and progress counts.","href":"nexus-roadmap.html"},
   {"id":"2026-12-11-gps-driving-camera","date":"2026-12-11","area":"GPS","summary":"Added adaptive driving camera, speed and turn-aware zoom, selectable tilt, compass, route progress highlighting and automatic compact driving HUD.","href":"gps.html"},

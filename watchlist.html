@@ -1,30 +1,30 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><link rel="stylesheet" href="core/design-tokens.css?v=1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Watchlist | Ben's Nexus</title>
 <style>
-:root{--bg:#0a0e18;--panel:#131c2b;--line:#29374b;--text:#eef3fc;--muted:#a6b4ca;--accent:#c4b5fd}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 75% 0,#26243f,transparent 48%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-a{color:inherit;text-decoration:none}a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
-.shell{max-width:1000px;margin:auto;padding:0 clamp(16px,5vw,48px) 36px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 0;border-bottom:1px solid var(--line)}
-.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.05em}.mark{width:39px;height:39px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(140deg,#9ce9d4,#7897f0);color:#10212c;font-size:21px}
-nav{display:flex;align-items:center;gap:4px;flex-wrap:wrap}nav a{padding:7px 10px;border:1px solid transparent;border-radius:9px;color:var(--muted);font-weight:650}nav a:hover,nav a[aria-current]{color:var(--text);background:#202d41;border-color:var(--line)}
+:root{--bg:var(--nexus-page-bg,var(--nexus-color-bg,#0a0e18));--panel:var(--nexus-page-panel,var(--nexus-color-panel,#131c2b));--line:var(--nexus-page-border,var(--nexus-color-border,#29374b));--text:var(--nexus-page-text,var(--nexus-color-text,#eef3fc));--muted:var(--nexus-page-muted,var(--nexus-color-muted,#a6b4ca));--accent:var(--nexus-page-accent,var(--nexus-color-accent-watchlist,#c4b5fd))}
+*{box-sizing:var(--nexus-box-sizing,border-box)}body{margin:var(--nexus-body-margin,0);min-height:var(--nexus-body-min-height,100vh);background:radial-gradient(ellipse at 75% 0,#26243f,transparent 48%),var(--bg);color:var(--text);font:var(--nexus-page-font-size,var(--nexus-font-size-regular,15px))/var(--nexus-page-line-height,var(--nexus-line-height-normal,1.5)) var(--nexus-page-font-family,var(--nexus-font-system,system-ui,-apple-system,"Segoe UI",sans-serif))}
+a{color:inherit;text-decoration:none}a:focus-visible{outline:var(--nexus-focus-width,2px) solid var(--accent);outline-offset:4px}
+.shell{max-width:var(--nexus-page-max-width,var(--nexus-width-watchlist,1000px));margin:auto;padding:0 clamp(16px,5vw,48px) 36px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:var(--nexus-space-12,12px);flex-wrap:wrap;padding:18px 0;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:var(--nexus-space-12,12px);font-weight:800;letter-spacing:.05em}.mark{width:39px;height:39px;display:grid;place-items:center;border-radius:var(--nexus-radius-11,11px);background:linear-gradient(140deg,#9ce9d4,#7897f0);color:#10212c;font-size:21px}
+nav{display:flex;align-items:center;gap:var(--nexus-space-4,4px);flex-wrap:wrap}nav a{padding:7px 10px;border:1px solid transparent;border-radius:var(--nexus-radius-9,9px);color:var(--muted);font-weight:650}nav a:hover,nav a[aria-current]{color:var(--text);background:#202d41;border-color:var(--line)}
 .hero{margin:24px 0;padding:clamp(20px,4vw,36px);border:1px solid #42405c;border-radius:18px;background:linear-gradient(110deg,#23243b,#302b4c)}
 .eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:800;color:var(--accent)}
 h1{font-size:clamp(30px,5vw,48px);letter-spacing:-.04em;line-height:1.1;margin:8px 0}p{margin:0;color:var(--muted)}
-.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
-.group{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
-h2{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:18px;margin:0;padding:15px 16px;border-bottom:1px solid var(--line)}.count{font-size:12px;color:var(--muted);font-weight:600}
-ul{list-style:none;padding:0;margin:0}li{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}li:last-child{border-bottom:0}
-.media-icon{flex:0 0 32px;height:32px;display:grid;place-items:center;background:#302d48;border:1px solid #494267;color:var(--accent);border-radius:8px}.media-icon svg{width:20px;height:20px}
-.name{font-weight:650;flex:1;min-width:0;overflow-wrap:anywhere}.status{font-size:11px;white-space:nowrap;color:#eac88c;background:#322c24;border:1px solid #5a4932;padding:4px 7px;border-radius:6px}
-.foot{margin-top:24px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--nexus-space-16,16px);align-items:start}
+.group{border:1px solid var(--line);border-radius:var(--nexus-radius-14,14px);background:var(--panel);overflow:hidden}
+h2{display:flex;align-items:center;justify-content:space-between;gap:var(--nexus-space-10,10px);font-size:18px;margin:0;padding:15px 16px;border-bottom:1px solid var(--line)}.count{font-size:12px;color:var(--muted);font-weight:600}
+ul{list-style:none;padding:0;margin:0}li{display:flex;align-items:center;gap:var(--nexus-space-12,12px);padding:14px 16px;border-bottom:1px solid var(--line)}li:last-child{border-bottom:0}
+.media-icon{flex:0 0 32px;height:32px;display:grid;place-items:center;background:#302d48;border:1px solid #494267;color:var(--accent);border-radius:var(--nexus-radius-8,8px)}.media-icon svg{width:20px;height:20px}
+.name{font-weight:650;flex:1;min-width:0;overflow-wrap:anywhere}.status{font-size:11px;white-space:nowrap;color:#eac88c;background:#322c24;border:1px solid #5a4932;padding:4px 7px;border-radius:var(--nexus-radius-6,6px)}
+.foot{margin-top:var(--nexus-space-24,24px);padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
 </style>
-<link rel="stylesheet" href="portal-header.css?v=3">
+<link rel="stylesheet" href="portal-header.css?v=core02">
 <link rel="icon" href="nexus-icon.svg" type="image/svg+xml"><script src="nexus-history.js?v=1" defer></script></head>
 <body>
 <header class="portal-header"><div class="portal-inner"><a class="portal-brand" href="index.html"><span class="portal-mark" aria-hidden="true"><img src="nexus-icon.svg" alt="" width="34" height="34"></span><span>BEN'S NEXUS</span></a><nav class="portal-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="arcade.html">Games</a><a href="recipes.html">Recipes</a><a href="news.html">News</a><a href="watchlist.html" aria-current="page">Watchlist</a><a href="planner.html">Life Planner</a><a href="gps.html">GPS</a></nav></div></header>
