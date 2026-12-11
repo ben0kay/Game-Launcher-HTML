@@ -35,3 +35,8 @@ Read this file first, then only the relevant standards below and the current sou
 6. Update docs, roadmap and What's New, run `node core/check.cjs`, test desktop/mobile and relevant offline behavior, then commit and verify.
 
 For exact file paths, schema, examples and test instructions, use the linked standards. If the owner says "do the necessary" after uploading a game, follow the complete Arcade integration workflow (not just a playable link).
+
+
+### Specialized Asset Tools families
+
+Register new asset families and type-specific parameter descriptors in `creation/asset-registry.js` and the relevant generator module; use `asset-designer-ui.js` for shared native controls and icon tooltips. Keep metric Y-up ground-centred meshes, finite normals/UVs, bounded Uint16 indices, deterministic recipes and existing versioned local drafts. Reuse shared lighting and GLB/OBJ exporters; use named groups and family-specific metadata rather than mislabeling props as architecture. Update the shared roadmap, changelog, script order/cache versions and asset regression tests. Do not hardcode a parallel designer interface or change existing recipes unnecessarily.
