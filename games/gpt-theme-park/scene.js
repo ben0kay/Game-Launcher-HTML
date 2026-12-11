@@ -64,7 +64,7 @@ const ParkScene=(()=>{
  // Public pavement is outside the buildable grass; no starter construction inside.
  const L=ParkModel.LAND,F=ParkModel.FRONTAGE,w=L.maxX-L.minX;
  box(40,-.15,84,w,.19,8,'#e3d9b8');box(40,-.14,F.roadZ,w,.19,F.roadWidth,'#596778');box(40,-.14,96,w,.19,4,'#d9cfb8');
- for(let X=L.minX+2.5;X<L.maxX;X+=5)box(X,.055,90,2.65,.016,.13,'#fff4cc');
+ for(let X=L.minX+2.5;X<L.maxX;X+=5)if(Math.abs(X-40)>6)box(X,.055,90,2.65,.016,.13,'#fff4cc');
  for(const Z of [86.18,93.82])box(40,.055,Z,w,.018,.12,'#c5cdd2');
  // Coach lay-by joins the carriageway with tapered ends; leave an uninterrupted walkway by the gate.
  box(F.bayX,.052,F.bayZ,F.bayWidth-8,.025,F.bayDepth,'#657487');
@@ -75,7 +75,7 @@ const ParkScene=(()=>{
  for(const X of [24,56]){box(X,.05,81.2,.12,2.1,.12,palette.dark);box(X,1.75,81.2,.64,.50,.14,palette.teal);box(X,1.86,81.29,.38,.25,.025,palette.cream)}
  
  box(40,.055,81,9.8,.075,2,'#f5d9a3');for(let i=0;i<5;i++)box(36.8+i*1.6,.088,84,.78,.016,3.9,'#f4ecdd');
- for(let i=0;i<6;i++)box(36.1+i*1.55,.034,88.3,.8,.025,2.4,'#f4ecdd');
+ for(let i=0;i<6;i++)box(36.1+i*1.55,.079,90,.8,.015,7.5,'#f4ecdd');
  for(const X of [35.2,44.8]){
  disk(X+.4,z+.1,1.45,1.1,'#79ae50');
  cylinder(X,.04,z,1.28,1.28,.32,palette.edge,32);cylinder(X,.36,z,.94,.94,3.4,palette.cream,32);
@@ -87,7 +87,7 @@ const ParkScene=(()=>{
  box(40,3.65,z+.30,5.8,.88,.48,palette.teal);box(40,3.82,z+.56,5.3,.54,.09,palette.gold);
  // Bright ornamental badges and bunting on the arch.
  for(let i=0;i<7;i++){const X=37+i;const Y=4.82-.045*(X-40)**2;sphere(X,Y,z+.47,.15,.15,.15,i%2?palette.red:palette.gold,12,8)}
- for(const X of [31.8,48.2]){lamp(X,83);flower(X,81.5)}
+ for(const X of [31.8,48.2]){lamp(X,81.4);flower(X,81.1)}
  perimeter();
  }
  // Walls sit just OUTSIDE the owned tiles, so existing saves and navigation remain untouched.
@@ -109,7 +109,7 @@ const ParkScene=(()=>{
    for(let X=x-w/2+3;X<x+w/2-2;X+=3){if(Math.abs(X-x)<5)continue;box(X,.096,Z,.075,.015,5.2,'#e1e5e1')}
    for(const side of [-1,1])box(x+side*24,.096,Z+2.6,39,.015,.08,'#dbe2de');
   }
-  box(x,.10,z,4.5,.025,d,'#d6ccb5');for(let Z=z-d/2+2;Z<z+d/2;Z+=4)box(x,.13,Z,3.6,.015,.45,'#f5e6c9');
+  box(x,.10,z,4.5,.025,d,'#d6ccb5');box(x,.06,98,4.5,.05,8,'#d6ccb5');for(let Z=z-d/2+2;Z<z+d/2;Z+=4)box(x,.13,Z,3.6,.015,.45,'#f5e6c9');
   for(const X of [x-36,x+36]){box(X,.05,98,7,.04,8,'#697687');for(const Z of [z-12,z+12]){box(X,.10,Z,1.7,.16,3.4,'#9fbd75');lamp(X,Z)}}
   // Mark accessible bays close to the pedestrian spine.
   for(const X of [x-7.5,x+7.5]){box(X,.10,z-20,3.7,.02,5.2,'#5087b0');box(X,.125,z-20,2.7,.01,.10,'#f0f4f1');box(X,.125,z-20,.10,.01,3.9,'#f0f4f1')}
