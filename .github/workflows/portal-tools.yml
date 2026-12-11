@@ -5,6 +5,9 @@ on:
     paths:
       - 'planner/**'
       - 'science/**'
+      - 'creation/**'
+      - 'creation-*.html'
+      - 'tests/test-creation.cjs'
       - 'planner.html'
       - 'science-lab.html'
       - 'tests/test-tools.cjs'
@@ -23,3 +26,8 @@ jobs:
           node --check science/physics.js
           node --check science/lab.js
           node tests/test-tools.cjs
+          node --check creation/terrain-core.js
+          node --check creation/terrain-renderer.js
+          node --check creation/terrain-worker.js
+          node --check creation/terrain-app.js
+          node tests/test-creation.cjs

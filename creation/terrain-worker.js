@@ -1,0 +1,1 @@
+'use strict';importScripts('terrain-core.js?v=1');self.onmessage=e=>{try{const t=TerrainCore.generate(e.data.settings);self.postMessage({id:e.data.id,terrain:t},[t.heights.buffer])}catch(error){self.postMessage({id:e.data.id,error:String(error.message||error)})}};
