@@ -8464,7 +8464,233 @@ const GAMES = [
         ]
       }
     ],
-    "updatedAt": "2026-12-11T17:10:00Z"
+    "updatedAt": "2026-12-11T17:10:00Z",
+    "ideas": [
+      {
+        "id": "wobble-core-tycoon-v1",
+        "title": "Major Plan 1 — A Working Theme Park",
+        "description": "Turn the current Episode 1 prototype into a functioning Theme Park World-inspired tycoon. Each phase is deliberately small and can be given to Perchance separately. Keep the quirky stylized 3D cartoon art, camera, build toolbar and existing systems. Save new state compatibly and test each phase before proceeding.",
+        "phases": [
+          {
+            "id": "wp-core-01",
+            "title": "Phase 1 — Building & path foundations",
+            "items": [
+              "Make a shared catalogue for placeable objects with footprint, price, rotation and entrance tiles. Preserve existing drag-path tools; fix path connectivity and derive the gate/apron from map size rather than hardcoded coordinates. Give clear feedback for inaccessible buildings."
+            ]
+          },
+          {
+            "id": "wp-core-02",
+            "title": "Phase 2 — Purposeful visitors",
+            "items": [
+              "Extend existing guest brains so visitors choose reachable destinations based on hunger, thirst, energy, bladder, thrill preferences and patience instead of random walks. Cache path connectivity, stagger decisions and show their current destination and thought when selected."
+            ]
+          },
+          {
+            "id": "wp-core-03",
+            "title": "Phase 3 — Working carousel & queues",
+            "items": [
+              "Make the existing carousel a real attraction: guests approach its entrance, form a visible queue, board in batches, ride, disembark and gain happiness. Add capacity, cycle duration, open/closed state and a simple ride inspection panel."
+            ]
+          },
+          {
+            "id": "wp-core-04",
+            "title": "Phase 4 — Food and drink stalls",
+            "items": [
+              "Make the existing snack stall serve guests and restore hunger. Add a drink stand and burger stall using the same service system; visitors pay, queue briefly and receive the appropriate need benefit."
+            ]
+          },
+          {
+            "id": "wp-core-05",
+            "title": "Phase 5 — Toilets, benches & guest comfort",
+            "items": [
+              "Add toilets, benches and bins. Guests seek reachable toilets or seating when needed; energy and bladder needs recover appropriately. Make comfort and scenery influence happiness locally rather than across the entire park."
+            ]
+          },
+          {
+            "id": "wp-core-06",
+            "title": "Phase 6 — Park prices & finances",
+            "items": [
+              "Add guest spending money, adjustable admission and attraction/shop prices, operating costs and a compact daily income/expense report. Make guests respond to value and insufficient funds; avoid excessive micromanagement."
+            ]
+          },
+          {
+            "id": "wp-core-07",
+            "title": "Phase 7 — Staff & cleanliness",
+            "items": [
+              "Introduce hireable janitors who walk along paths, clean litter and empty bins. Add wages, simple task assignment and a staff panel with current job and workload."
+            ]
+          },
+          {
+            "id": "wp-core-08",
+            "title": "Phase 8 — Ride maintenance",
+            "items": [
+              "Add ride condition, occasional breakdowns and mechanics who travel to repair rides. Show downtime and maintenance warnings; rides must safely release or reroute guests when closed."
+            ]
+          },
+          {
+            "id": "wp-core-09",
+            "title": "Phase 9 — Park rating & real objectives",
+            "items": [
+              "Replace placeholder objective progress with actual milestones. Distinguish cumulative visitors from simultaneous guests (the current simulation caps active guests at 50 while the menu advertises a 400-guest goal). Make happiness, attractions, cleanliness and value influence arrivals and park rating."
+            ]
+          },
+          {
+            "id": "wp-core-10",
+            "title": "Phase 10 — Save games & time controls",
+            "items": [
+              "Add normal/fast time speeds and explicit park opening/closing separate from pause. Persist new ride, staff, finance and objective state in versioned saves; preserve valid zero cash and migrate existing parks. Test a complete operating day."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wobble-attractions-v1",
+        "title": "Major Plan 2 — Rides, Scenery & Park Expansion",
+        "description": "After the core park loop works, expand the attractions and visual personality in small batches. Every ride should plug into the same queue, boarding, pricing and maintenance systems; reuse shared materials and models. Keep assets playful, rounded, colorful and animated rather than realistic or blocky.",
+        "phases": [
+          {
+            "id": "wp-expand-01",
+            "title": "Phase 1 — Gentle ride pack",
+            "items": [
+              "Add a Ferris wheel, spinning teacups and a miniature train-style flat ride. Give each distinctive animated 3D models, capacity, duration and appeal to different guest preferences."
+            ]
+          },
+          {
+            "id": "wp-expand-02",
+            "title": "Phase 2 — Thrill ride pack",
+            "items": [
+              "Add a swinging pirate ship, drop tower and spinning thrill ride. Give them exaggerated cartoon movement, higher excitement and appropriate operating costs."
+            ]
+          },
+          {
+            "id": "wp-expand-03",
+            "title": "Phase 3 — Preset roller coasters",
+            "items": [
+              "Add two compact prebuilt roller coaster layouts with animated cars following tracks, visible boarding stations and satisfying hills/turns. Reuse the existing attraction lifecycle; save layout identity and rotation."
+            ]
+          },
+          {
+            "id": "wp-expand-04",
+            "title": "Phase 4 — Custom coaster construction",
+            "items": [
+              "Build a small track-piece editor with straights, bends, slopes and station pieces. Validate continuous closed circuits, clearance and reachable entrances before opening; animate trains using the existing coaster runtime."
+            ]
+          },
+          {
+            "id": "wp-expand-05",
+            "title": "Phase 5 — Water rides & water scenery",
+            "items": [
+              "Add a splash flume with animated boats and splash effects, plus decorative ponds and fountains. Reuse ride queues and existing placement tools; avoid a complex water simulation."
+            ]
+          },
+          {
+            "id": "wp-expand-06",
+            "title": "Phase 6 — Arcades & little attractions",
+            "items": [
+              "Add a shooting-gallery booth, arcade and funhouse with short visit cycles, distinct animations and different price/appeal values."
+            ]
+          },
+          {
+            "id": "wp-expand-07",
+            "title": "Phase 7 — Scenery & decorative construction",
+            "items": [
+              "Add flowers, hedges, fences, lamps, benches, signs and several tree variants. Support decorative placement and rotation; give nearby scenery modest guest appeal without blocking walking routes unexpectedly."
+            ]
+          },
+          {
+            "id": "wp-expand-08",
+            "title": "Phase 8 — Themed park districts",
+            "items": [
+              "Introduce three themed asset collections: candy/cartoon, pirate and spooky. Use distinct ride skins, stalls, scenery and path materials with consistent exaggerated shapes; reward cohesive local theming lightly."
+            ]
+          },
+          {
+            "id": "wp-expand-09",
+            "title": "Phase 9 — Terrain & landscaping",
+            "items": [
+              "Add simple terrain height editing, grass/sand/rock painting and decorative water placement. Keep path slopes and ride footprints valid; preview invalid terrain and avoid changing occupied areas unexpectedly."
+            ]
+          },
+          {
+            "id": "wp-expand-10",
+            "title": "Phase 10 — Ride research & unlocks",
+            "items": [
+              "Add a modest research budget and a catalogue of unlockable attractions and scenery. Reveal new options gradually as the park grows; keep sandbox unrestricted and avoid a large technology tree."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "wobble-world-v1",
+        "title": "Major Plan 3 — A Flourishing Park & Campaign",
+        "description": "Build on the completed first two plans to make a lively, replayable theme park management game. Add character, management choices and progressively harder parks without making the game an overly complex simulator.",
+        "phases": [
+          {
+            "id": "wp-world-01",
+            "title": "Phase 1 — Guest personalities & park life",
+            "items": [
+              "Give visitors more recognizable personalities, preferences, expressions and short thought bubbles. Add families or small friend groups with shared destinations while retaining inexpensive movement and decision updates."
+            ]
+          },
+          {
+            "id": "wp-world-02",
+            "title": "Phase 2 — Entertainers & park atmosphere",
+            "items": [
+              "Hire cartoon mascot entertainers who roam paths and cheer nearby guests. Add small reactions, balloons, crowd sounds and localized ride/shop audio with adjustable volume."
+            ]
+          },
+          {
+            "id": "wp-world-03",
+            "title": "Phase 3 — Park management dashboard",
+            "items": [
+              "Create compact tabbed views for rides, guests, staff and finances. Highlight long queues, broken rides, unhappy visitors, litter and unprofitable shops; clicking an alert focuses the affected object."
+            ]
+          },
+          {
+            "id": "wp-world-04",
+            "title": "Phase 4 — Weather & day/night atmosphere",
+            "items": [
+              "Introduce gentle day/night lighting and occasional rain or sunshine with modest effects on visitor preferences and ride demand. Keep performance-friendly lighting, optional effects and clear forecasts."
+            ]
+          },
+          {
+            "id": "wp-world-05",
+            "title": "Phase 5 — Park expansion & marketing",
+            "items": [
+              "Let players unlock adjacent land parcels and run simple advertising campaigns that temporarily boost visitor interest. Connect arrivals to reputation, value and available attractions; keep spending and benefits transparent."
+            ]
+          },
+          {
+            "id": "wp-world-06",
+            "title": "Phase 6 — Sandbox mode",
+            "items": [
+              "Enable the existing Sandbox menu option with map size, terrain/theme, starting cash and unlimited-money/unlock toggles. Use the same park simulation and separate saves from campaign."
+            ]
+          },
+          {
+            "id": "wp-world-07",
+            "title": "Phase 7 — Campaign scenarios",
+            "items": [
+              "Expand Meadow Meadows into a sequence of increasingly challenging authored parks: a small starter meadow, a neglected park to restore, a compact urban park, a pirate-themed park and a large flagship park. Give each distinct terrain, budget, starting infrastructure and achievable guest/rating/profit goals."
+            ]
+          },
+          {
+            "id": "wp-world-08",
+            "title": "Phase 8 — Campaign progression & rewards",
+            "items": [
+              "Unlock the next scenario on completion, save medals and best results, and allow replay or continued free building after victory. Award optional themed scenery or ride skins without forcing grinding."
+            ]
+          },
+          {
+            "id": "wp-world-09",
+            "title": "Phase 9 — Large park performance & final polish",
+            "items": [
+              "Test a flourishing park with hundreds of active guests and many rides. Use cached path graphs, staggered decisions, shared geometry/materials and instancing or LOD where measured necessary; ensure saves, queues, staff, finances and goals remain correct. Polish sounds, animations and the existing interface."
+            ]
+          }
+        ]
+      }
+    ]
   }
 ];
 // Public owner-supplied Perchance credentials; never use personal account passwords here.
