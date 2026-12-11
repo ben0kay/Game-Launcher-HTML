@@ -4,8 +4,8 @@ const ParkScene=(()=>{
  function unavailable(){return {draw(){},resize(){},fit(){},entrance(){},pan(){},rotate(){},zoom(){},pick(){return null},project(){return null},available:false}}
  const gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,premultipliedAlpha:false});
  if(!gl){fallback.hidden=false;return unavailable()}
- let program,staticMesh,spinMesh,landMesh,gridMesh,buildMesh,ghostMesh,fxMesh,visitorMesh,accessMesh,loc={},size={w:0,h:0}; let buildKey='',ghostKey=''; const camera={x:40,z:42,yaw:.58,span:45};
- const vertex='attribute vec3 aPos; attribute vec3 aColor; attribute float aDelay; uniform float uBuildProgress; varying vec3 vColor; uniform vec3 uRight,uUp,uForward,uCenter; uniform vec2 uScale,uOffset; uniform float uAngle; void main(){vec3 p=aPos; vec2 r=p.xy-vec2(20.4,5.8); float c=cos(uAngle),s=sin(uAngle); if(uAngle!=0.0){p.xy=vec2(c*r.x-s*r.y,s*r.x+c*r.y)+vec2(20.4,5.8);} float flash=0.0; bool waiting=uBuildProgress>=0.0 && uBuildProgress<aDelay; if(uBuildProgress>=0.0){float t=clamp((uBuildProgress-aDelay)/0.72,0.0,1.0); float settle=clamp((t-0.68)/0.32,0.0,1.0); p.y+=3.8*(1.0-min(t/0.68,1.0))*(1.0-min(t/0.68,1.0))+0.34*sin(settle*3.14159)*(1.0-settle); flash=max(0.38*(1.0-t),0.65*max(0.0,1.0-abs(t-0.68)*7.0));} vec3 d=p-uCenter; gl_Position=vec4(dot(d,uRight)*uScale.x+uOffset.x,dot(d,uUp)*uScale.y+uOffset.y,-dot(d,uForward)*0.007,1.0); if(waiting){gl_Position=vec4(2.0,2.0,2.0,1.0);} vColor=mix(aColor,vec3(1.0,0.97,0.78),flash);}';
+ let program,staticMesh,spinMesh,landMesh,gridMesh,buildMesh,ghostMesh,fxMesh,visitorMesh,accessMesh,loc={},size={w:0,h:0}; let buildKey='',ghostKey='',rideKey='',rideMeshes=new Map(),triangles=0; const camera={x:40,z:42,yaw:.58,span:45};
+ const vertex='attribute vec3 aPos; attribute vec3 aColor; attribute float aDelay; uniform float uBuildProgress; varying vec3 vColor; uniform vec3 uRight,uUp,uForward,uCenter; uniform vec2 uScale,uOffset; uniform float uAngle; uniform vec2 uRidePivot; uniform float uRideAngle; void main(){vec3 p=aPos; vec2 r=p.xy-vec2(20.4,5.8); float c=cos(uAngle),s=sin(uAngle); if(uAngle!=0.0){p.xy=vec2(c*r.x-s*r.y,s*r.x+c*r.y)+vec2(20.4,5.8);} if(uRideAngle!=0.0){vec2 v=p.xz-uRidePivot;float C=cos(uRideAngle),S=sin(uRideAngle);p.xz=vec2(v.x*C-v.y*S,v.x*S+v.y*C)+uRidePivot;} float flash=0.0; bool waiting=uBuildProgress>=0.0 && uBuildProgress<aDelay; if(uBuildProgress>=0.0){float t=clamp((uBuildProgress-aDelay)/0.72,0.0,1.0); float settle=clamp((t-0.68)/0.32,0.0,1.0); p.y+=3.8*(1.0-min(t/0.68,1.0))*(1.0-min(t/0.68,1.0))+0.34*sin(settle*3.14159)*(1.0-settle); flash=max(0.38*(1.0-t),0.65*max(0.0,1.0-abs(t-0.68)*7.0));} vec3 d=p-uCenter; gl_Position=vec4(dot(d,uRight)*uScale.x+uOffset.x,dot(d,uUp)*uScale.y+uOffset.y,-dot(d,uForward)*0.007,1.0); if(waiting){gl_Position=vec4(2.0,2.0,2.0,1.0);} vColor=mix(aColor,vec3(1.0,0.97,0.78),flash);}';
  const fragment='precision mediump float; varying vec3 vColor; void main(){gl_FragColor=vec4(vColor,1.0);}';
  function shader(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
  function rgb(hex){return [parseInt(hex.slice(1,3),16)/255,parseInt(hex.slice(3,5),16)/255,parseInt(hex.slice(5,7),16)/255]}
@@ -88,8 +88,9 @@ const ParkScene=(()=>{
  gate();
  }
  function grid(){for(let i=0;i<=40;i++){const p=i*2;box(p,.041,40,i%5===0?.075:.045,.008,80,i%5===0?'#508746':'#6aa34e');box(40,.041,p,80,.008,i%5===0?.075:.045,i%5===0?'#508746':'#6aa34e')}}
+ function carouselBase(x,z){disk(x+.3,z+.25,3.85,3.7,'#78b64e');cylinder(x,.05,z,3.8,3.8,.23,palette.edge,48)}
  function carousel(x,z){
- disk(x+.3,z+.25,3.85,3.7,'#78b64e');cylinder(x,.05,z,3.8,3.8,.23,palette.edge,48);cylinder(x,.28,z,3.55,3.55,.20,palette.gold,48);
+ cylinder(x,.28,z,3.55,3.55,.20,palette.gold,48);
  cylinder(x,.48,z,.48,.48,3.05,palette.teal,24);cylinder(x,.48,z,1.0,.75,.20,palette.cream,24);
  for(let i=0;i<8;i++){const a=i*Math.PI/4,X=x+Math.cos(a)*2.5,Z=z+Math.sin(a)*2.5,col=i%2?palette.blue:palette.red;
  rod([X,.52,Z],[X,3.65,Z],.07,palette.gold,12);sphere(X,1.2,Z,.55,.37,.36,col);sphere(X+.31,1.53,Z,.25,.34,.24,col);sphere(X+.5,1.65,Z,.20,.16,.21,palette.cream)}
@@ -134,12 +135,13 @@ const ParkScene=(()=>{
   quad(v(-.66,-.15),v(.14,-.15),v(.14,.15),v(-.66,.15),col);
   tri(v(.10,-.48),v(.80,0),v(.10,.48),col);
  }
+ function ridePart(b){const f=ParkModel.footprint(b.id,b.x,b.z,b.rot),x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2;switch(b.id){case 'carousel':carousel(x,z);break;}return undefined}
  function object(b){
  const M=ParkModel,f=M.footprint(b.id,b.x,b.z,b.rot),x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2,from=verts.length;
  switch(b.id){
  case 'queue':queueTile(b,x,z);break;
  case 'garden':case 'plaza':{const col=b.id==='garden'?palette.path:b.id==='plaza'?'#e7dfd1':'#a8d0e8';box(x,.045,z,2,.07,2,palette.edge);box(x,.115,z,2,.035,2,col);if(b.id==='plaza'){box(x,.15,z,2,.015,.045,'#c7bbad');box(x,.15,z,.045,.015,2,'#c7bbad')}if(b.id==='queue'){for(const X of [x-.82,x+.82]){box(X,.15,z,.07,.44,.07,palette.dark);box(X,.50,z,.06,.07,1.95,palette.teal)}}break}
- case 'carousel':carousel(x,z);break;
+ case 'carousel':carouselBase(x,z);break;
  case 'lemonade':disk(x+.25,z+.18,1.85,1.8,'#78b64e');kiosk(x,z);box(x,1.89,z+1.42,1.6,.25,.10,palette.gold);sphere(x,2.93,z,.28,.31,.28,'#ffd83f');break;
  case 'tree':roundedTree(x,z);break;
  case 'flower':flower(x,z);break;
@@ -150,7 +152,7 @@ const ParkScene=(()=>{
  function makeGhost(g){if(!g||!g.f)return;const f=g.f,x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2,w=f.w*2,d=f.h*2,col=g.ok?'#35ca9c':'#ee6c6c';const y=.18;if(g.queue){for(const p of g.tiles||[])box((p.x+.5)*2,.064,(p.z+.5)*2,1.72,.05,1.72,g.ok?'#a1e9ba':'#e9a19a')}else if(g.path||g.ports){const x0=Math.max(0,f.x),z0=Math.max(0,f.z),x1=Math.min(40,f.x+f.w),z1=Math.min(40,f.z+f.h);for(let Z=z0;Z<z1;Z++)for(let X=x0;X<x1;X++)box(X*2+1,.064,Z*2+1,1.84,.05,1.84,g.ok?'#a1e9ba':'#e9a19a')}box(x,y,z-d/2+.07,w,.06,.14,col);box(x,y,z+d/2-.07,w,.06,.14,col);box(x-w/2+.07,y,z,.14,.06,d,col);box(x+w/2-.07,y,z,.14,.06,d,col);for(const X of [x-w/2+.13,x+w/2-.13])for(const Z of [z-d/2+.13,z+d/2-.13])box(X,y,Z,.24,.32,.24,col);for(const p of g.ports||[])accessArrow(p,g.ok)}
 function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);const count=verts.length/6;verts=[];let delayBuffer=null;if(delays){delayBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,delayBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(delays),gl.STATIC_DRAW)}return {buffer,count,delayBuffer}}
 
- try{program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);for(const key of ['aPos','aColor','aDelay'])loc[key]=gl.getAttribLocation(program,key);for(const key of ['uRight','uUp','uForward','uCenter','uScale','uOffset','uAngle','uBuildProgress'])loc[key]=gl.getUniformLocation(program,key);staticMesh=upload(makeStatic);spinMesh=upload(makeWheel);landMesh=upload(land);gridMesh=upload(grid);gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0)}catch(e){console.warn('Park renderer:',e);fallback.hidden=false;return unavailable()}
+ try{program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);for(const key of ['aPos','aColor','aDelay'])loc[key]=gl.getAttribLocation(program,key);for(const key of ['uRight','uUp','uForward','uCenter','uScale','uOffset','uAngle','uBuildProgress','uRidePivot','uRideAngle'])loc[key]=gl.getUniformLocation(program,key);staticMesh=upload(makeStatic);spinMesh=upload(makeWheel);landMesh=upload(land);gridMesh=upload(grid);gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0)}catch(e){console.warn('Park renderer:',e);fallback.hidden=false;return unavailable()}
  function resize(quality){const phone=window.matchMedia?.('(max-width:760px) and (orientation:portrait)').matches;const ratio=Math.min(window.devicePixelRatio||1,phone?1.25:1.6)*quality;const w=Math.max(1,Math.round(canvas.clientWidth*ratio)),h=Math.max(1,Math.round(canvas.clientHeight*ratio));if(w!==size.w||h!==size.h){canvas.width=w;canvas.height=h;size={w,h};gl.viewport(0,0,w,h)}}
  const elev=.72;
  function aspect(){return Math.max(.1,canvas.clientWidth/Math.max(1,canvas.clientHeight))}
@@ -184,16 +186,17 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
   if(crowdData.length<count)crowdData=new Float32Array(Math.max(count,crowdData.length*2,1024));
   let o=0;
   for(let k=0;k<guests.length;k++){const g=guests[k],t=templates[k],a=g.heading,c=Math.cos(a),s=Math.sin(a),bob=animate&&g.mobility!=='wheelchair'?Math.abs(Math.sin(g.walk))*.055:0;
-   for(let i=0;i<t.length;i+=6){let x=t[i],y=t[i+1],z=t[i+2];if(animate&&g.mobility!=='wheelchair'&&y<.48*g.scale){z+=Math.sin(g.walk+(x<0?Math.PI:0))*.11*(1-y/(.48*g.scale))}crowdData[o++]=g.x+x*c+z*s;crowdData[o++]=y+.10+bob;crowdData[o++]=g.z-x*s+z*c;crowdData[o++]=t[i+3];crowdData[o++]=t[i+4];crowdData[o++]=t[i+5]}
+   for(let i=0;i<t.length;i+=6){let x=t[i],y=t[i+1],z=t[i+2];if(animate&&g.mobility!=='wheelchair'&&y<.48*g.scale){z+=Math.sin(g.walk+(x<0?Math.PI:0))*.11*(1-y/(.48*g.scale))}crowdData[o++]=g.x+x*c+z*s;crowdData[o++]=y+.10+(g.y||0)+bob;crowdData[o++]=g.z-x*s+z*c;crowdData[o++]=t[i+3];crowdData[o++]=t[i+4];crowdData[o++]=t[i+5]}
   }
   if(!visitorMesh)visitorMesh={buffer:gl.createBuffer(),count:0};gl.bindBuffer(gl.ARRAY_BUFFER,visitorMesh.buffer);gl.bufferData(gl.ARRAY_BUFFER,crowdData.subarray(0,count),gl.DYNAMIC_DRAW);visitorMesh.count=count/6;return visitorMesh;
  }
  function project(x,y,z){const r=canvas.getBoundingClientRect(),a=r.width/Math.max(1,r.height),c=Math.cos(camera.yaw),s=Math.sin(camera.yaw),dx=x-camera.x,dz=z-camera.z;return {x:r.left+r.width*(.5+(dx*c-dz*s)/(2*camera.span*a)),y:r.top+r.height*(.5-(-dx*s*Math.sin(elev)+y*Math.cos(elev)-dz*c*Math.sin(elev))/(2*camera.span)),span:camera.span}}
  function replace(mesh,make){if(mesh){gl.deleteBuffer(mesh.buffer);if(mesh.delayBuffer)gl.deleteBuffer(mesh.delayBuffer)}return upload(make)}
- function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true){resize(quality);if(gl.isContextLost())return;gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const a=size.w/size.h,yaw=menu?.58:camera.yaw,el=menu?.67:elev,c=Math.cos(yaw),s=Math.sin(yaw),ce=Math.cos(el),se=Math.sin(el);
+ function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map()){triangles=0;resize(quality);if(gl.isContextLost())return;gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const a=size.w/size.h,yaw=menu?.58:camera.yaw,el=menu?.67:elev,c=Math.cos(yaw),s=Math.sin(yaw),ce=Math.cos(el),se=Math.sin(el);
  gl.uniform3f(loc.uRight,c,0,-s);gl.uniform3f(loc.uUp,-s*se,ce,-c*se);gl.uniform3f(loc.uForward,s*ce,se,c*ce);gl.uniform3f(loc.uCenter,menu?14:camera.x,menu?2:0,menu?14:camera.z);const span=menu?Math.max(a>1.15?21:19,23/a):camera.span;gl.uniform2f(loc.uScale,1/(span*a),1/span);gl.uniform2f(loc.uOffset,menu&&a>1.15?.35:0,menu&&a<=1.15?.43:0);
- function mesh(m,angle=0,progress=-1){if(!m||!m.count)return;gl.uniform1f(loc.uAngle,angle);gl.uniform1f(loc.uBuildProgress,progress);gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);gl.enableVertexAttribArray(loc.aPos);gl.vertexAttribPointer(loc.aPos,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(loc.aColor);gl.vertexAttribPointer(loc.aColor,3,gl.FLOAT,false,24,12);if(m.delayBuffer){gl.bindBuffer(gl.ARRAY_BUFFER,m.delayBuffer);gl.enableVertexAttribArray(loc.aDelay);gl.vertexAttribPointer(loc.aDelay,1,gl.FLOAT,false,4,0)}else{gl.disableVertexAttribArray(loc.aDelay);gl.vertexAttrib1f(loc.aDelay,0)}gl.drawArrays(gl.TRIANGLES,0,m.count)}
- if(menu){guestTemplates.clear();mesh(staticMesh);mesh(spinMesh,angle);return}
+ function mesh(m,angle=0,progress=-1,spin=0,pivot=[0,0]){if(!m||!m.count)return;gl.uniform1f(loc.uRideAngle,spin);gl.uniform2f(loc.uRidePivot,pivot[0],pivot[1]);triangles+=m.count/3;gl.uniform1f(loc.uAngle,angle);gl.uniform1f(loc.uBuildProgress,progress);gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);gl.enableVertexAttribArray(loc.aPos);gl.vertexAttribPointer(loc.aPos,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(loc.aColor);gl.vertexAttribPointer(loc.aColor,3,gl.FLOAT,false,24,12);if(m.delayBuffer){gl.bindBuffer(gl.ARRAY_BUFFER,m.delayBuffer);gl.enableVertexAttribArray(loc.aDelay);gl.vertexAttribPointer(loc.aDelay,1,gl.FLOAT,false,4,0)}else{gl.disableVertexAttribArray(loc.aDelay);gl.vertexAttrib1f(loc.aDelay,0)}gl.drawArrays(gl.TRIANGLES,0,m.count)}
+ if(menu){guestTemplates.clear();mesh(staticMesh);mesh(spinMesh,angle);return triangles}
+ if(rideKey!==revision){for(const m of rideMeshes.values())gl.deleteBuffer(m.buffer);rideMeshes=new Map();for(const b of builds)if(ParkModel.items[b.id]?.ride)rideMeshes.set(ParkModel.ownerKey(b),upload(()=>ridePart(b)));rideKey=revision}
  const keyBuild=revision+':'+(fx?fx.id:'static');
  if(buildKey!==keyBuild){
  prepareQueues(builds);accessMesh=replace(accessMesh,()=>{for(const b of builds)for(const p of ParkModel.buildingPorts(b))accessArrow(p)});
@@ -203,7 +206,7 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
  buildKey=keyBuild;
  }
  const key=ghost?JSON.stringify(ghost):'';if(ghostKey!==key){ghostMesh=replace(ghostMesh,()=>makeGhost(ghost));ghostKey=key}
- mesh(landMesh);if(showGrid)mesh(gridMesh);mesh(buildMesh);if(showGrid)mesh(accessMesh);if(fx)mesh(fxMesh,0,fx.progress);mesh(ghostMesh);if(guests.length)mesh(crowd(guests,animate));else guestTemplates.clear();
+ mesh(landMesh);if(showGrid)mesh(gridMesh);mesh(buildMesh);for(const b of builds){if(!ParkModel.items[b.id]?.ride)continue;const id=ParkModel.ownerKey(b),r=rides.get(id),f=ParkModel.footprint(b.id,b.x,b.z,b.rot);mesh(rideMeshes.get(id),0,-1,b.rot*Math.PI/2+(r?.angle||0),[(f.x+f.w/2)*2,(f.z+f.h/2)*2])}if(showGrid)mesh(accessMesh);if(fx)mesh(fxMesh,0,fx.progress);mesh(ghostMesh);if(guests.length)mesh(crowd(guests,animate));else guestTemplates.clear();return Math.round(triangles);
  }
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
  return {draw,resize,fit,entrance,pan,rotate,zoom,pick,project,available:true};
