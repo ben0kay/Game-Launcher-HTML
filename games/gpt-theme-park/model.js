@@ -1,6 +1,8 @@
 'use strict';
 const ParkModel=(()=>{
  const SAVE='gpt-theme-park-save-v1',PREF='gpt-theme-park-settings-v1',SIZE=80,TILE=2,GRID=SIZE/TILE;
+ // Keep local tile coordinates stable while surrounding land is reserved for future expansion.
+ const LAND=Object.freeze({minX:-80,maxX:160,minZ:-80,maxZ:160}),STARTER=Object.freeze({x:0,z:0,w:SIZE,h:SIZE}),FRONTAGE=Object.freeze({gateX:40,gateZ:80,roadZ:90,roadWidth:8,bayX:40,bayZ:84,bayWidth:44,bayDepth:4,parkingX:40,parkingZ:124,parkingWidth:92,parkingDepth:44});
  const items={
  garden:{name:'Garden path',cat:'paths',w:1,h:1,cost:30},plaza:{name:'Plaza paving',cat:'paths',w:1,h:1,cost:50},queue:{name:'Queue path',cat:'paths',w:1,h:1,cost:40},
  carousel:{name:'Merry-go-round',cat:'rides',w:4,h:4,cost:2500,ride:{price:5,minRiders:2,wait:10,duration:12,spinRate:.68,slots:Array.from({length:8},(_,i)=>({x:Math.cos(i*Math.PI/4)*2.5,z:Math.sin(i*Math.PI/4)*2.5,y:i===0?.48:1.36,accessible:i===0}))},ports:[{role:'entrance',x:0,z:4,dx:0,dz:1},{role:'exit',x:3,z:4,dx:0,dz:1}]},
@@ -30,7 +32,7 @@ const ParkModel=(()=>{
  function occupancy(s){const map=new Map();s.builds.forEach((b,i)=>cells(footprint(b.id,b.x,b.z,b.rot)).forEach(k=>map.set(k,i)));return map}
  function check(s,id,x,z,rot=0,map=occupancy(s),ignoreCash=false){
  const f=footprint(id,x,z,rot);if(!f||!Number.isInteger(x)||!Number.isInteger(z)||!Number.isInteger(rot)||rot<0||rot>3)return {ok:false,reason:'Invalid footprint'};
- if(x<0||z<0||x+f.w>GRID||z+f.h>GRID)return {ok:false,reason:'Outside park boundary'};
+ if(x<0||z<0||x+f.w>GRID||z+f.h>GRID)return {ok:false,reason:'Outside owned park land'};
  for(let Z=z;Z<z+f.h;Z++)for(let X=x;X<x+f.w;X++){if(reserved(X,Z)&&items[id].cat!=='paths')return {ok:false,reason:'Keep the entrance clear'};if(map.has(Z*GRID+X))return {ok:false,reason:'Space already occupied'}}
  if(!ignoreCash){
   if(id==='queue')return {ok:false,reason:'Start a queue from a ride entrance'};
@@ -112,6 +114,6 @@ const ParkModel=(()=>{
  function write(store,key,value){try{store.setItem(key,JSON.stringify(value));return true}catch{return false}}
  function prefs(raw,reduced=false){return {quality:[.75,1,1.5].includes(raw?.quality)?raw.quality:1,motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced}}
  function clock(minutes){const m=Math.floor(minutes)%1440;return {day:Math.floor(minutes/1440)+1,time:String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}}
- return {SAVE,PREF,SIZE,TILE,GRID,items,catalogue,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,cells,occupancy,check,place,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock};
+ return {SAVE,PREF,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,items,catalogue,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,cells,occupancy,check,place,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;
