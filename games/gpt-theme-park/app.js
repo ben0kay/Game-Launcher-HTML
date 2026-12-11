@@ -47,7 +47,7 @@
   const box=canvas.getBoundingClientRect(),live=new Set(),max=phone.matches?12:24;
   let shown=0;
   for(const g of visitors.guests){
-   const p=S.project(g.x,g.mobility==='wheelchair'?1.65:1.70*g.scale+.25,g.z);if(!p||p.x<box.left+12||p.x>box.right-12||p.y<box.top+15||p.y>box.bottom-15)continue;
+   const p=S.project(g.x,(g.y||0)+(g.stage==='riding'&&!g.accessibleSeat?1.30*g.scale:g.mobility==='wheelchair'?1.65:1.70*g.scale+.25),g.z);if(!p||p.x<box.left+12||p.x>box.right-12||p.y<box.top+15||p.y>box.bottom-15)continue;
    if(p.span>70&&g.id%3!==0&&g.id!==selectedGuest)continue;if(shown>=max&&g.id!==selectedGuest)continue;shown++;live.add(g.id);
    let e=thoughtNodes.get(g.id);if(!e){e=document.createElement('div');e.className='guest-thought';$('guest-thoughts').append(e);thoughtNodes.set(g.id,e)}
    const t=V.thoughts[g.thought];if(e.dataset.thought!==g.thought){e.dataset.thought=g.thought;e.dataset.color=t.color;e.textContent=t.icon;e.title=t.label}e.style.transform='translate('+Math.round(p.x)+'px,'+Math.round(p.y)+'px) translate(-50%,-100%)';
@@ -56,7 +56,7 @@
  }
  function inspectAt(p){
   let nearest=null,best=24;
-  for(const g of visitors.guests){const q=S.project(g.x,1*g.scale,g.z);if(!q)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<best){best=d;nearest=g}}
+  for(const g of visitors.guests){const q=S.project(g.x,(g.y||0)+1*g.scale,g.z);if(!q)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<best){best=d;nearest=g}}
   if(!nearest){inspectStructure(p);return}selectedGuest=nearest.id;paintGuestDetail();$('visitor-dialog').showModal();invalidate();
  }
  function paintGuestDetail(){
@@ -80,7 +80,7 @@
   const b=selectedStructure;if(!b)return;const i=M.items[b.id],r=visitors.rides.rides.get(M.ownerKey(b));$('structure-name').textContent=i.name;$('structure-size').textContent=i.w+' × '+i.h+' tiles';
   $('ride-controls').hidden=!r;$('structure-basic').hidden=!!r;
   if(!r){$('structure-basic').textContent=i.cat==='shops'?'Shop service and staff controls coming in a later pass.':'Construction cost: $'+i.cost.toLocaleString('en-US');return}
-  $('ride-status').textContent=!r.ready?'Connect queue & exit':!visitors.rides.open(r)?'Closed':r.phase==='running'?'Running':'Boarding / waiting';
+  $('ride-status').textContent=!r.ready?'Connect queue & exit':!visitors.rides.open(r)?(r.riders.length||r.queue.length?'Closing · finishing guests':'Closed'):r.phase==='running'?'Running':'Boarding / waiting';
   $('ride-capacity').textContent=r.riders.length+' / '+r.def.slots.length;$('ride-queue').textContent=r.queue.length+' / '+r.queueTiles;
   $('ride-condition').textContent=Math.round(r.condition)+'%';$('ride-cycles').textContent=String(r.cycles);$('ride-revenue').textContent='$'+r.revenue.toLocaleString('en-US');
   if(force||document.activeElement!==$('ride-price'))$('ride-price').value=String(visitors.rides.price(r));$('ride-open').textContent=visitors.rides.open(r)?'Close ride':'Open ride';$('ride-open').setAttribute('aria-pressed',String(visitors.rides.open(r)));
@@ -117,8 +117,8 @@
  const hadFX=!!fx;fx=inPark?pathFX.frame(now,settings.pathMotion):null;if(fx||hadFX)dirty=true;
  if(dirty){lastTriangles=S.draw(!inPark,angle,settings.quality,state.builds,ghost,editMode(),revision,fx,visitors.guests,settings.motion&&!reduced,visitors.rides.rides)||0;renderCount++;paintThoughts();dirty=false}
  if(inPark){if(!perfStart)perfStart=now;if(now-perfStart>=800){$('perf-fps').textContent=Math.round(renderCount*1000/Math.max(1,now-perfStart))+' FPS';$('perf-tris').textContent=lastTriangles.toLocaleString('en-US')+' tris';renderCount=0;perfStart=now}}
- if(fx||(!inPark&&run&&settings.motion))raf=requestAnimationFrame(frame);
- else if(inPark&&run)wake=setTimeout(()=>{wake=0;raf=requestAnimationFrame(frame)},visitors.guests.length?(phone.matches?42:28):180);
+ if(fx||(!inPark&&run&&settings.motion)||inPark&&run&&visitors.guests.length&&!phone.matches)raf=requestAnimationFrame(frame);
+ else if(inPark)wake=setTimeout(()=>{wake=0;raf=requestAnimationFrame(frame)},run&&visitors.guests.length?17:180);
  else last=0;
  }
  function ensureFrame(){if(wake){clearTimeout(wake);wake=0}if(!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
