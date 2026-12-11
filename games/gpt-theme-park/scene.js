@@ -17,8 +17,8 @@ const ParkScene=(()=>{
  function unavailable(){return {draw(){},resize(){},fit(){},overview(){},entrance(){},pan(){},rotate(){},zoom(){},pick(){return null},project(){return null},hitStructure(){return null},daylight,available:false}}
  const gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,premultipliedAlpha:false});
  if(!gl){fallback.hidden=false;return unavailable()}
- let program,staticMesh,spinMesh,landMesh,gridMesh,plotMesh,buildMesh,ghostMesh,fxMesh,visitorMesh,accessMesh,selectedMesh,selectionOutline,trainMesh,boatMesh,carMeshes,coachMesh,loc={},size={w:0,h:0}; let landKey='',plotKey='',buildKey='',ghostKey='',rideKey='',selectionKey='',rideMeshes=new Map(),triangles=0; const camera={x:40,z:42,yaw:.58,span:45};
- const vertex='attribute vec3 aPos; attribute vec3 aColor; attribute float aDelay; uniform float uBuildProgress; uniform float uSelected; uniform vec3 uAmbient; uniform float uTrain; uniform vec3 uTrainPosition,uTrainSide,uTrainUp,uTrainForward; varying vec3 vColor; uniform vec3 uRight,uUp,uForward,uCenter; uniform vec2 uScale,uOffset; uniform float uAngle; uniform vec2 uRidePivot; uniform float uRideAngle; void main(){vec3 p=aPos; if(uTrain>0.5){p=uTrainPosition+uTrainSide*p.x+uTrainUp*p.y+uTrainForward*p.z;} vec2 r=p.xy-vec2(20.4,5.8); float c=cos(uAngle),s=sin(uAngle); if(uAngle!=0.0){p.xy=vec2(c*r.x-s*r.y,s*r.x+c*r.y)+vec2(20.4,5.8);} if(uRideAngle!=0.0){vec2 v=p.xz-uRidePivot;float C=cos(uRideAngle),S=sin(uRideAngle);p.xz=vec2(v.x*C-v.y*S,v.x*S+v.y*C)+uRidePivot;} float flash=0.0; bool waiting=uBuildProgress>=0.0 && uBuildProgress<aDelay; if(uBuildProgress>=0.0){float t=clamp((uBuildProgress-aDelay)/0.72,0.0,1.0); float settle=clamp((t-0.68)/0.32,0.0,1.0); p.y+=3.8*(1.0-min(t/0.68,1.0))*(1.0-min(t/0.68,1.0))+0.34*sin(settle*3.14159)*(1.0-settle); flash=max(0.38*(1.0-t),0.65*max(0.0,1.0-abs(t-0.68)*7.0));} vec3 d=p-uCenter; gl_Position=vec4(dot(d,uRight)*uScale.x+uOffset.x,dot(d,uUp)*uScale.y+uOffset.y,-dot(d,uForward)*0.0025,1.0); if(waiting){gl_Position=vec4(2.0,2.0,2.0,1.0);} vColor=mix(mix(aColor*uAmbient,vec3(1.0,0.97,0.78),flash),vec3(0.43,0.86,1.0),uSelected);}';
+ let program,staticMesh,spinMesh,landMesh,gridMesh,plotMesh,buildMesh,ghostMesh,fxMesh,visitorMesh,accessMesh,selectedMesh,selectionOutline,trainMesh,boatMesh,carMeshes,coachMesh,loc={},size={w:0,h:0}; let landKey='',plotKey='',buildKey='',ghostKey='',rideKey='',selectionKey='',rideMeshes=new Map(),constructionMeshes=new Map(),triangles=0; const camera={x:40,z:42,yaw:.58,span:45};
+ const vertex='attribute vec3 aPos; attribute vec3 aColor; attribute float aDelay; uniform float uBuildProgress; uniform float uBuildMotion; uniform float uSelected; uniform vec3 uAmbient; uniform float uTrain; uniform vec3 uTrainPosition,uTrainSide,uTrainUp,uTrainForward; varying vec3 vColor; uniform vec3 uRight,uUp,uForward,uCenter; uniform vec2 uScale,uOffset; uniform float uAngle; uniform vec2 uRidePivot; uniform float uRideAngle; void main(){vec3 p=aPos; if(uTrain>0.5){p=uTrainPosition+uTrainSide*p.x+uTrainUp*p.y+uTrainForward*p.z;} vec2 r=p.xy-vec2(20.4,5.8); float c=cos(uAngle),s=sin(uAngle); if(uAngle!=0.0){p.xy=vec2(c*r.x-s*r.y,s*r.x+c*r.y)+vec2(20.4,5.8);} if(uRideAngle!=0.0){vec2 v=p.xz-uRidePivot;float C=cos(uRideAngle),S=sin(uRideAngle);p.xz=vec2(v.x*C-v.y*S,v.x*S+v.y*C)+uRidePivot;} float flash=0.0; bool waiting=uBuildProgress>=0.0 && uBuildProgress<aDelay; if(uBuildProgress>=0.0){float t=clamp((uBuildProgress-aDelay)/0.72,0.0,1.0); float settle=clamp((t-0.68)/0.32,0.0,1.0); p.y+=uBuildMotion*(3.8*(1.0-min(t/0.68,1.0))*(1.0-min(t/0.68,1.0))+0.34*sin(settle*3.14159)*(1.0-settle)); flash=uBuildMotion*max(0.38*(1.0-t),0.65*max(0.0,1.0-abs(t-0.68)*7.0));} vec3 d=p-uCenter; gl_Position=vec4(dot(d,uRight)*uScale.x+uOffset.x,dot(d,uUp)*uScale.y+uOffset.y,-dot(d,uForward)*0.0025,1.0); if(waiting){gl_Position=vec4(2.0,2.0,2.0,1.0);} vColor=mix(mix(aColor*uAmbient,vec3(1.0,0.97,0.78),flash),vec3(0.43,0.86,1.0),uSelected);}';
  const fragment='precision mediump float; varying vec3 vColor; void main(){gl_FragColor=vec4(vColor,1.0);}';
  function shader(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
  function rgb(hex){return [parseInt(hex.slice(1,3),16)/255,parseInt(hex.slice(3,5),16)/255,parseInt(hex.slice(5,7),16)/255]}
@@ -181,12 +181,14 @@ const ParkScene=(()=>{
  }
  // Queue surfaces and railings follow explicit chain links, not incidental neighboring tiles.
  let queueLinks=new Map();
- function prepareQueues(builds){
+ function prepareQueues(builds,rides){
   queueLinks=new Map();const M=ParkModel,state={builds},map=M.occupancy(state);
   for(const owner of new Set(builds.filter(b=>b.id==='queue').map(b=>b.owner))){
    const q=M.queueInfo(state,owner,map);if(!q)continue;
+   const key=rides.get(owner)?.entryKey;
+   const connection=key>=0?M.tilePosition(key):q.connection;
    for(let i=0;i<q.chain.length;i++){
-    const b=q.chain[i],prev=q.chain[i-1]||{x:b.x-q.entry.dx,z:b.z-q.entry.dz},next=q.chain[i+1]||(i===q.chain.length-1?q.connection:null);
+    const b=q.chain[i],prev=q.chain[i-1]||{x:b.x-q.entry.dx,z:b.z-q.entry.dz},next=q.chain[i+1]||(i===q.chain.length-1?connection:null);
     queueLinks.set(b,{a:[prev.x-b.x,prev.z-b.z],b:next?[next.x-b.x,next.z-b.z]:null});
    }
   }
@@ -219,22 +221,50 @@ const ParkScene=(()=>{
  function ridePart(b){const f=ParkModel.footprint(b.id,b.x,b.z,b.rot),x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2;switch(b.id){case 'carousel':carousel(x,z);break;}return undefined}
  // Static coaster assembly: twin rails, ties, lift, columns, station and parked train.
  // Skyloop visuals only: the authored track and all operational transforms stay in coaster.js.
- function coaster(x,z){
+ function coasterSite(x,z){
+  const steel='#cc8e38',deck='#ead194';
+  box(x,.05,z+10,22,.12,3.8,'#a59b84');
+  for(const X of [-10.9,-5.45,0,5.45,10.9]){
+   for(const Z of [8.25,11.9]){
+    box(x+X,.03,z+Z,.43,.13,.43,'#555966');
+    rod([x+X,.16,z+Z],[x+X,5.55,z+Z],.071,steel,5);
+   }
+   for(const h of [1.65,3.35,5.05])rod([x+X,h,z+8.25],[x+X,h,z+11.9],.057,steel,5);
+  }
+  for(const Z of [8.25,11.9])for(let i=0;i<4;i++){
+   const X=x-10.9+i*5.45;
+   for(const h of [1.65,3.35,5.05])rod([X,h,z+Z],[X+5.45,h,z+Z],.055,steel,5);
+   for(const h of [.20,1.85,3.50])rod([X,h,z+Z],[X+5.45,h+1.45,z+Z],.045,'#a86b3a',5);
+   box(X+2.73,3.25,z+Z,5.2,.11,.56,deck);
+  }
+  for(const [X,Z] of [[-9,6.9],[-7.6,6.9],[8.6,6.9]]){box(x+X,.045,z+Z,1.05,.28,.73,'#b18e59');box(x+X,.33,z+Z,.93,.14,.65,'#e4b96f')}
+ }
+ function coaster(x,z,part){
+  if(part==='site'){coasterSite(x,z);return}
+  const delays=part==='track'?[]:null;
+  function assignDelay(start,delay){if(delays)for(let j=start;j<verts.length/6;j++)delays.push(delay)}
+
   const samples=ParkCoaster.samples,rail='#f06b3e',support='#315b79',tie='#f1bc64',navy='#173d58',blue='#3c85a0',cream='#f0dfb7',gold='#f0b553';
   const at=(p,k,h=0)=>[x+p.x+p.side[0]*k+p.up[0]*h,p.y+p.side[1]*k+p.up[1]*h,z+p.z+p.side[2]*k+p.up[2]*h];
   // Soft-edged visual foundation, landscaped rather than a solid grass square.
-  for(const [X,Z,W,D] of [[0,10.15,21.6,3.6]]){box(x+X,.041,z+Z,W,.07,D,'#aab49a');box(x+X,.112,z+Z,W-.18,.035,D-.16,'#ded1b2')}
+  if(part!=='track')for(const [X,Z,W,D] of [[0,10.15,21.6,3.6]]){box(x+X,.041,z+Z,W,.07,D,'#aab49a');box(x+X,.112,z+Z,W-.18,.035,D-.16,'#ded1b2')}
+  if(part!=='station'){
   for(let i=0;i<samples.length;i++){
-   const p=samples[i],q=samples[(i+1)%samples.length];
+   const start=verts.length/6,p=samples[i],q=samples[(i+1)%samples.length];
    for(const side of [-1,1])rod(at(p,.43*side),at(q,.43*side),.105,rail,6);
    rod(at(p,0,-.25),at(q,0,-.25),.13,support,5);
    if(i%2===0){rod(at(p,-.53,-.065),at(p,.53,-.065),.074,tie,5);rod(at(p,-.43),at(p,0,-.25),.047,support,4);rod(at(p,.43),at(p,0,-.25),.047,support,4)}
    if(i%8===0&&!p.loop&&p.y>1.7){const foot=at(p,0,-.30),X=foot[0],Z=foot[2];disk(X+.17,Z+.17,.67,.62,'#80af5c',.043);box(X,.048,Z,.94,.16,.94,'#b3b8ad');box(X,.208,Z,.71,.12,.71,'#d5d7c9');rod([X,.328,Z],foot,.17,support,6);
     if(p.y>4.0){const a=at(p,-.45,-.12),b=at(p,.45,-.12);rod([X,.40,Z],a,.095,support,5);rod([X,.40,Z],b,.095,support,5);box(X,.33,Z,.42,.26,.42,navy)}
    }
+   assignDelay(start,Math.floor(i*24/samples.length)*.11);
   }
+  const inversionStart=verts.length/6;
   // Inversion's distinctive A-frame legs and foundation caps (same support locations).
   for(const X of [x+.4,x+6.6]){for(const Z of [z-8.6,z-3.4]){box(X,.047,Z,.88,.19,.88,'#b5b9ad');box(X,.237,Z,.62,.11,.62,'#d4d6c9')}rod([X,.35,z-8.6],[X,5.9,z-6.0],.19,support,6);rod([X,.35,z-3.4],[X,5.9,z-6.0],.19,support,6);rod([X,1.65,z-7.88],[X,1.65,z-4.12],.075,blue,5)}
+  assignDelay(inversionStart,Math.floor(samples.findIndex(p=>p.loop)*24/samples.length)*.11);
+  }
+  if(part!=='track'){
   // Aero-themed station: a curved roof running along the long axis, layered eaves,
   // warm masonry, glazed end pavilions and clear entry/exit portals.
   box(x,.15,z+10.15,20.9,.31,3.42,'#b7a58c');box(x,.46,z+10.15,20.7,.25,3.34,cream);box(x,.71,z+10.15,20.7,.10,3.34,'#f4e5c4');
@@ -270,12 +300,18 @@ const ParkScene=(()=>{
   for(const [i,ch] of [...'SKYLOOP'].entries()){let prev=null;for(const pt of letters[ch]){if(!pt){prev=null;continue}const v=[x+(i-3)*1.12+(pt[0]-.42)*.94,4.19+pt[1]*.84,signZ+.296];if(prev)rod(prev,v,.065,'#fff3cf',6);prev=v}}
   for(const side of [-1,1]){const X=x+side*4.60;rod([X-side*.31,4.57,signZ+.30],[X+side*.16,4.86,signZ+.30],.06,'#72d2e1',5);rod([X-side*.31,4.57,signZ+.30],[X+side*.16,4.28,signZ+.30],.06,'#72d2e1',5)}
   for(let i=0;i<13;i++)sphere(x+(i-6)*.76,3.91,signZ+.31,.06,.06,.035,'#ffe3a0',6,4);
+  }
+  if(part!=='station'){
+  const plantingStart=verts.length/6;
   // A few low planting islands within the empty centre; keep clear of every rail.
   for(const [X,Z,W,D] of [[-4.5,.8,3.9,2.0],[1.2,2.0,3.4,1.9],[-2.2,5.1,2.9,1.15]]){
    const clear=samples.every(p=>Math.hypot(p.x-X,p.z-Z)>Math.hypot(W,D)/2+.9);if(!clear)continue;
    box(x+X,.045,z+Z,W,.14,D,'#c5b69b');box(x+X,.185,z+Z,W-.22,.045,D-.22,'#779e58');
    for(let i=0;i<5;i++){const xx=x+X+(i-2)*W*.17,zz=z+Z+(i%2?.20:-.20);sphere(xx,.39,zz,.31,.23,.28,i%2?'#6fa650':'#4c924d',8,5);sphere(xx,.59,zz,.09,.075,.09,i%2?'#f4c357':'#ef876b',6,4)}
   }
+  assignDelay(plantingStart,2.44);
+  }
+  return delays;
  }
  function coasterCar(){
   // Same car envelope, seat locations and local axes; bevel-like stacked silhouette.
@@ -470,15 +506,15 @@ const ParkScene=(()=>{
    case 'statue':{box(x,.04,z,1.18,.18,1.18,stone);box(x,.22,z,.82,.82,.82,'#b7c7c5');box(x,1.04,z,.98,.13,.98,stone);const pts=Array.from({length:10},(_,i)=>{const a=Math.PI/2+i*Math.PI/5,r=i%2?.25:.61;return [x+Math.cos(a)*r,1.72+Math.sin(a)*r]});for(let i=0;i<10;i++){const a=pts[i],b=pts[(i+1)%10];tri([x,1.72,z+.12],[a[0],a[1],z+.12],[b[0],b[1],z+.12],'#e5b752');tri([x,1.72,z-.12],[b[0],b[1],z-.12],[a[0],a[1],z-.12],'#c6933c');quad([a[0],a[1],z-.12],[b[0],b[1],z-.12],[b[0],b[1],z+.12],[a[0],a[1],z+.12],'#bd8b40')}break}
   }
  }
- function object(b,paving=null,sceneryBase=null){
+ function object(b,paving=null,sceneryBase=null,part=null){
  const M=ParkModel,f=M.footprint(b.id,b.x,b.z,b.rot),x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2;
  if(paving)for(let Z=f.z;Z<f.z+f.h;Z++)for(let X=f.x;X<f.x+f.w;X++)pavingTile(paving,X*2+1,Z*2+1);
- const from=verts.length;
+ const from=verts.length;let delays;
  switch(b.id){
  case 'queue':queueTile(b,x,z);break;
  case 'garden':case 'plaza':pavingTile(b.id,x,z);break;
  case 'carousel':carouselBase(x,z);break;
- case 'coaster':coaster(x,z);break;
+ case 'coaster':delays=coaster(x,z,part);break;
  case 'splash':splashStation(x,z);break;
  case 'lemonade':{
   if(!paving)disk(x+.25,z+.18,1.85,1.8,'#78b64e');
@@ -495,6 +531,7 @@ const ParkScene=(()=>{
  }
  if(sceneryBase)for(let i=from;i<verts.length;i+=6){if(f.w*f.h===1||verts[i+1]>.055)verts[i+1]+=.14}
  if(b.rot&&b.id!=='queue'){const a=b.rot*Math.PI/2,c=Math.cos(a),s=Math.sin(a);for(let i=from;i<verts.length;i+=6){const X=verts[i]-x,Z=verts[i+2]-z;verts[i]=x+X*c-Z*s;verts[i+2]=z+X*s+Z*c}}
+ return delays;
  }
  function makeGhost(g){if(g?.track){trackGhost(g);return}if(g?.land){for(const p of g.plots){box(p.x*2+3,.06,p.z*2+3,5.7,.013,5.7,g.ok?'#a1e9ba':'#e9a19a');plotOutline(p,g.ok?'#35ca9c':'#ee6c6c',.105)}return}if(!g||!g.f)return;const f=g.f,x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2,w=f.w*2,d=f.h*2,col=g.ok?'#35ca9c':'#ee6c6c';const y=.18;if(g.queue||g.path){const size=g.queue?1.72:1.84;for(const p of g.tiles||[])box((p.x+.5)*2,.064,(p.z+.5)*2,size,.05,size,g.ok?'#a1e9ba':'#e9a19a')}else if(g.ports){const x0=f.x,z0=f.z,x1=f.x+f.w,z1=f.z+f.h;for(let Z=z0;Z<z1;Z++)for(let X=x0;X<x1;X++)box(X*2+1,.064,Z*2+1,1.84,.05,1.84,g.ok?'#a1e9ba':'#e9a19a')}box(x,y,z-d/2+.07,w,.06,.14,col);box(x,y,z+d/2-.07,w,.06,.14,col);box(x-w/2+.07,y,z,.14,.06,d,col);box(x+w/2-.07,y,z,.14,.06,d,col);for(const X of [x-w/2+.13,x+w/2-.13])for(const Z of [z-d/2+.13,z+d/2-.13])box(X,y,Z,.24,.32,.24,col);for(const p of g.ports||[])accessArrow(p,g.ok);if(g.shop){const {x,z,dx,dz,edge}=g.shop;box(x+dx*(edge-.23),.22,z+dz*(edge-.23),dx?.23:3.5,.06,dz?.23:3.5,col)}}
 function roadVehicle(coach,color){const w=coach?2.45:1.63,d=coach?8.5:3.6,h=coach?2.55:1.14;
@@ -505,7 +542,7 @@ function roadVehicle(coach,color){const w=coach?2.45:1.63,d=coach?8.5:3.6,h=coac
  }
 function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);const count=verts.length/6;verts=[];let delayBuffer=null;if(delays){delayBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,delayBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(delays),gl.STATIC_DRAW)}return {buffer,count,delayBuffer}}
 
- try{program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);for(const key of ['aPos','aColor','aDelay'])loc[key]=gl.getAttribLocation(program,key);for(const key of ['uRight','uUp','uForward','uCenter','uScale','uOffset','uAngle','uBuildProgress','uRidePivot','uRideAngle','uSelected','uTrain','uTrainPosition','uTrainSide','uTrainUp','uTrainForward','uAmbient'])loc[key]=gl.getUniformLocation(program,key);trainMesh=upload(coasterCar);boatMesh=upload(splashBoat);carMeshes=['#d9685c','#518bb7','#e7bc65','#69988b','#d4dce5','#a18bc4'].map(color=>upload(()=>roadVehicle(false,color)));coachMesh=upload(()=>roadVehicle(true,'#4a88a7'));staticMesh=upload(makeStatic);spinMesh=upload(makeWheel);landMesh=upload(land);gridMesh=upload(grid);gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0)}catch(e){console.warn('Park renderer:',e);fallback.hidden=false;return unavailable()}
+ try{program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);for(const key of ['aPos','aColor','aDelay'])loc[key]=gl.getAttribLocation(program,key);for(const key of ['uRight','uUp','uForward','uCenter','uScale','uOffset','uAngle','uBuildProgress','uBuildMotion','uRidePivot','uRideAngle','uSelected','uTrain','uTrainPosition','uTrainSide','uTrainUp','uTrainForward','uAmbient'])loc[key]=gl.getUniformLocation(program,key);trainMesh=upload(coasterCar);boatMesh=upload(splashBoat);carMeshes=['#d9685c','#518bb7','#e7bc65','#69988b','#d4dce5','#a18bc4'].map(color=>upload(()=>roadVehicle(false,color)));coachMesh=upload(()=>roadVehicle(true,'#4a88a7'));staticMesh=upload(makeStatic);spinMesh=upload(makeWheel);landMesh=upload(land);gridMesh=upload(grid);gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0)}catch(e){console.warn('Park renderer:',e);fallback.hidden=false;return unavailable()}
  function resize(quality){const phone=window.matchMedia?.('(max-width:760px) and (orientation:portrait)').matches;const ratio=Math.min(window.devicePixelRatio||1,phone?1.25:1.6)*quality;const w=Math.max(1,Math.round(canvas.clientWidth*ratio)),h=Math.max(1,Math.round(canvas.clientHeight*ratio));if(w!==size.w||h!==size.h){canvas.width=w;canvas.height=h;size={w,h};gl.viewport(0,0,w,h)}}
  const elev=.72;
  function aspect(){return Math.max(.1,canvas.clientWidth/Math.max(1,canvas.clientHeight))}
@@ -555,7 +592,7 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
  function replace(mesh,make){if(mesh){gl.deleteBuffer(mesh.buffer);if(mesh.delayBuffer)gl.deleteBuffer(mesh.delayBuffer)}return upload(make)}
  function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map(),selection=null,minutes=720,vehicles=[],parcels=[],landTool=false){triangles=0;resize(quality);if(gl.isContextLost())return;const lighting=daylight(menu?720:minutes);gl.uniform3f(loc.uAmbient,...lighting.ambient);gl.clearColor(.09,.15,.25,lighting.night*.86);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const a=size.w/size.h,yaw=menu?.58:camera.yaw,el=menu?.67:elev,c=Math.cos(yaw),s=Math.sin(yaw),ce=Math.cos(el),se=Math.sin(el);
  gl.uniform3f(loc.uRight,c,0,-s);gl.uniform3f(loc.uUp,-s*se,ce,-c*se);gl.uniform3f(loc.uForward,s*ce,se,c*ce);gl.uniform3f(loc.uCenter,menu?14:camera.x,menu?2:0,menu?14:camera.z);const span=menu?Math.max(a>1.15?21:19,23/a):camera.span;gl.uniform2f(loc.uScale,1/(span*a),1/span);gl.uniform2f(loc.uOffset,menu&&a>1.15?.35:0,menu&&a<=1.15?.43:0);
- function mesh(m,angle=0,progress=-1,spin=0,pivot=[0,0],tint=0,pose=null){if(!m||!m.count)return;gl.uniform1f(loc.uTrain,pose?1:0);if(pose){gl.uniform3f(loc.uTrainPosition,pose.x,pose.y,pose.z);gl.uniform3f(loc.uTrainSide,...pose.side);gl.uniform3f(loc.uTrainUp,...pose.up);gl.uniform3f(loc.uTrainForward,...pose.forward);}gl.uniform1f(loc.uSelected,tint);gl.uniform1f(loc.uRideAngle,spin);gl.uniform2f(loc.uRidePivot,pivot[0],pivot[1]);triangles+=m.count/3;gl.uniform1f(loc.uAngle,angle);gl.uniform1f(loc.uBuildProgress,progress);gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);gl.enableVertexAttribArray(loc.aPos);gl.vertexAttribPointer(loc.aPos,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(loc.aColor);gl.vertexAttribPointer(loc.aColor,3,gl.FLOAT,false,24,12);if(m.delayBuffer){gl.bindBuffer(gl.ARRAY_BUFFER,m.delayBuffer);gl.enableVertexAttribArray(loc.aDelay);gl.vertexAttribPointer(loc.aDelay,1,gl.FLOAT,false,4,0)}else{gl.disableVertexAttribArray(loc.aDelay);gl.vertexAttrib1f(loc.aDelay,0)}gl.drawArrays(gl.TRIANGLES,0,m.count)}
+ function mesh(m,angle=0,progress=-1,spin=0,pivot=[0,0],tint=0,pose=null,motion=1){if(!m||!m.count)return;gl.uniform1f(loc.uTrain,pose?1:0);if(pose){gl.uniform3f(loc.uTrainPosition,pose.x,pose.y,pose.z);gl.uniform3f(loc.uTrainSide,...pose.side);gl.uniform3f(loc.uTrainUp,...pose.up);gl.uniform3f(loc.uTrainForward,...pose.forward);}gl.uniform1f(loc.uSelected,tint);gl.uniform1f(loc.uRideAngle,spin);gl.uniform2f(loc.uRidePivot,pivot[0],pivot[1]);triangles+=m.count/3;gl.uniform1f(loc.uAngle,angle);gl.uniform1f(loc.uBuildProgress,progress);gl.uniform1f(loc.uBuildMotion,motion);gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);gl.enableVertexAttribArray(loc.aPos);gl.vertexAttribPointer(loc.aPos,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(loc.aColor);gl.vertexAttribPointer(loc.aColor,3,gl.FLOAT,false,24,12);if(m.delayBuffer){gl.bindBuffer(gl.ARRAY_BUFFER,m.delayBuffer);gl.enableVertexAttribArray(loc.aDelay);gl.vertexAttribPointer(loc.aDelay,1,gl.FLOAT,false,4,0)}else{gl.disableVertexAttribArray(loc.aDelay);gl.vertexAttrib1f(loc.aDelay,0)}gl.drawArrays(gl.TRIANGLES,0,m.count)}
  if(menu){guestTemplates.clear();mesh(staticMesh);mesh(spinMesh,angle);return triangles}
  const ownedKey=parcels.map(p=>p.x+':'+p.z).join(',');
  if(landKey!==ownedKey){
@@ -569,14 +606,18 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
   plotMesh=replace(plotMesh,()=>{if(landTool)for(const p of ParkModel.availableLand({parcels}))plotOutline(p,'#83cbb0')});
  }
  if(rideKey!==revision){for(const m of rideMeshes.values())gl.deleteBuffer(m.buffer);rideMeshes=new Map();for(const b of builds)if(ParkModel.items[b.id]?.ride&&ParkModel.items[b.id].ride.operational!==false&&ParkModel.items[b.id].ride.spinRate)rideMeshes.set(ParkModel.ownerKey(b),upload(()=>ridePart(b)));rideKey=revision}
+ for(const [b,parts] of constructionMeshes)if(!ParkModel.constructing(b)||!builds.includes(b)){
+  for(const m of Object.values(parts)){gl.deleteBuffer(m.buffer);if(m.delayBuffer)gl.deleteBuffer(m.delayBuffer)}
+  constructionMeshes.delete(b);
+ }
  const park={builds};
  const selectedKey=selection?ParkModel.ownerKey(selection):'';const keyBuild=revision+':'+(fx?fx.id:'static')+':'+selectedKey;
  if(buildKey!==keyBuild){
- prepareQueues(builds);accessMesh=replace(accessMesh,()=>{for(const b of builds)for(const p of ParkModel.buildingPorts(b))accessArrow(p)});
+ prepareQueues(builds,rides);accessMesh=replace(accessMesh,()=>{for(const b of builds)for(const p of ParkModel.buildingPorts(b))accessArrow(p)});
  const pending=new Set(fx?fx.tiles:[]),map=ParkModel.occupancy({builds});
  const paths=new Set(builds.filter(b=>ParkModel.publicPath(b.id)).map(ParkModel.tileKey));
  buildMesh=replace(buildMesh,()=>{builds.forEach(b=>{
-  if(!pending.has(b)&&b!==selection)object(b,ParkModel.shopPaving(park,b,map),ParkModel.sceneryPaving(park,b,map));
+  if(!pending.has(b)&&b!==selection&&!ParkModel.constructing(b))object(b,ParkModel.shopPaving(park,b,map),ParkModel.sceneryPaving(park,b,map));
   if(b.route)channel(rides.get(ParkModel.ownerKey(b))?.track||ParkModel.trackLine(b,paths),null,map);
   accessAprons(b,builds,map);
  })});
@@ -584,9 +625,26 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
  else if(fxMesh){gl.deleteBuffer(fxMesh.buffer);gl.deleteBuffer(fxMesh.delayBuffer);fxMesh=null}
  buildKey=keyBuild;
  }
- const sk=revision+':'+selectedKey;if(selectionKey!==sk){selectedMesh=replace(selectedMesh,()=>{if(selection)object(selection,ParkModel.shopPaving(park,selection,ParkModel.occupancy(park)),ParkModel.sceneryPaving(park,selection,ParkModel.occupancy(park)))});selectionOutline=replace(selectionOutline,()=>{if(selection)selectOutline(selection)});selectionKey=sk}
+ const sk=revision+':'+selectedKey;if(selectionKey!==sk){selectedMesh=replace(selectedMesh,()=>{if(selection&&!ParkModel.constructing(selection))object(selection,ParkModel.shopPaving(park,selection,ParkModel.occupancy(park)),ParkModel.sceneryPaving(park,selection,ParkModel.occupancy(park)))});selectionOutline=replace(selectionOutline,()=>{if(selection)selectOutline(selection)});selectionKey=sk}
  const key=ghost?JSON.stringify(ghost):'';if(ghostKey!==key){ghostMesh=replace(ghostMesh,()=>makeGhost(ghost));ghostKey=key}
- mesh(landMesh);if(landTool)mesh(plotMesh);for(const v of vehicles){const a=v.heading||0,si=Math.sin(a),co=Math.cos(a);mesh(v.type==='coach'?coachMesh:carMeshes[v.color%carMeshes.length],0,-1,0,[0,0],0,{x:v.x,y:.09,z:v.z,side:[co,0,-si],up:[0,1,0],forward:[si,0,co]})}if(showGrid){gl.uniform3f(loc.uAmbient,1,1,1);mesh(gridMesh);gl.uniform3f(loc.uAmbient,...lighting.ambient)}mesh(buildMesh);mesh(selectedMesh,0,-1,0,[0,0],.20);if(selection){gl.uniform3f(loc.uAmbient,1,1,1);mesh(selectionOutline);gl.uniform3f(loc.uAmbient,...lighting.ambient)}for(const b of builds){if(!ParkModel.items[b.id]?.ride||ParkModel.items[b.id].ride.operational===false)continue;const id=ParkModel.ownerKey(b),r=rides.get(id),f=ParkModel.footprint(b.id,b.x,b.z,b.rot);if(b.route){if(r?.track)mesh(boatMesh,0,-1,0,[0,0],b===selection?.20:0,ParkRides.trackPose(r));continue}if(ParkModel.items[b.id].ride.kind==='coaster'){const phase=r?.phase==='running'?r.time/r.def.duration:0;for(let i=0;i<ParkCoaster.cars;i++)mesh(trainMesh,0,-1,0,[0,0],b===selection?.20:0,ParkCoaster.pose(b,i,phase));continue}mesh(rideMeshes.get(id),0,-1,b.rot*Math.PI/2+(r?.angle||0),[(f.x+f.w/2)*2,(f.z+f.h/2)*2],b===selection?.20:0)}if(showGrid){gl.uniform3f(loc.uAmbient,1,1,1);mesh(accessMesh);gl.uniform3f(loc.uAmbient,...lighting.ambient)}if(fx)mesh(fxMesh,0,fx.progress);if(ghost){gl.uniform3f(loc.uAmbient,1,1,1);mesh(ghostMesh);gl.uniform3f(loc.uAmbient,...lighting.ambient)}if(guests.length)mesh(crowd(guests,animate));else guestTemplates.clear();return Math.round(triangles);
+ mesh(landMesh);if(landTool)mesh(plotMesh);for(const v of vehicles){const a=v.heading||0,si=Math.sin(a),co=Math.cos(a);mesh(v.type==='coach'?coachMesh:carMeshes[v.color%carMeshes.length],0,-1,0,[0,0],0,{x:v.x,y:.09,z:v.z,side:[co,0,-si],up:[0,1,0],forward:[si,0,co]})}if(showGrid){gl.uniform3f(loc.uAmbient,1,1,1);mesh(gridMesh);gl.uniform3f(loc.uAmbient,...lighting.ambient)}mesh(buildMesh);mesh(selectedMesh,0,-1,0,[0,0],.20);if(selection){gl.uniform3f(loc.uAmbient,1,1,1);mesh(selectionOutline);gl.uniform3f(loc.uAmbient,...lighting.ambient)}for(const b of builds){if(ParkModel.constructing(b)){
+  let parts=constructionMeshes.get(b);
+  if(!parts){
+   parts={station:upload(()=>object(b,null,null,'station'))};
+   if(b.id==='coaster'){
+    parts.site=upload(()=>object(b,null,null,'site'));
+    parts.track=upload(()=>object(b,null,null,'track'));
+   }
+   constructionMeshes.set(b,parts);
+  }
+  const stage=ParkModel.constructionStatus(b,minutes)||{shell:1,finish:1};
+  const lift=stage.shell*stage.shell*(3-2*stage.shell);
+  if(stage.shell<1)mesh(parts.site);
+  if(animate||stage.shell>=1)mesh(parts.station,0,-1,0,[0,0],b===selection?.20:0,
+   {x:0,y:animate?-5.4*(1-lift):0,z:0,side:[1,0,0],up:[0,1,0],forward:[0,0,1]});
+  if(stage.finish>0)mesh(parts.track,0,stage.finish*3.32,0,[0,0],b===selection?.20:0,null,animate?1:0);
+  continue;
+ }if(!ParkModel.items[b.id]?.ride||ParkModel.items[b.id].ride.operational===false)continue;const id=ParkModel.ownerKey(b),r=rides.get(id),f=ParkModel.footprint(b.id,b.x,b.z,b.rot);if(b.route){if(r?.track)mesh(boatMesh,0,-1,0,[0,0],b===selection?.20:0,ParkRides.trackPose(r));continue}if(ParkModel.items[b.id].ride.kind==='coaster'){const phase=r?.phase==='running'?r.time/r.def.duration:0;for(let i=0;i<ParkCoaster.cars;i++)mesh(trainMesh,0,-1,0,[0,0],b===selection?.20:0,ParkCoaster.pose(b,i,phase));continue}mesh(rideMeshes.get(id),0,-1,b.rot*Math.PI/2+(r?.angle||0),[(f.x+f.w/2)*2,(f.z+f.h/2)*2],b===selection?.20:0)}if(showGrid){gl.uniform3f(loc.uAmbient,1,1,1);mesh(accessMesh);gl.uniform3f(loc.uAmbient,...lighting.ambient)}if(fx)mesh(fxMesh,0,fx.progress);if(ghost){gl.uniform3f(loc.uAmbient,1,1,1);mesh(ghostMesh);gl.uniform3f(loc.uAmbient,...lighting.ambient)}if(guests.length)mesh(crowd(guests,animate));else guestTemplates.clear();return Math.round(triangles);
  }
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
  return {draw,resize,fit,overview,entrance,pan,rotate,zoom,pick,project,hitStructure,preview,daylight,available:true};

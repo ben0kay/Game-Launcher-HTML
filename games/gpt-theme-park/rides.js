@@ -30,14 +30,22 @@ const ParkRides=(()=>{
   function sync(builds,network){
    net=network;park={builds};const map=M.occupancy(park),next=new Map();
    for(const b of builds){const def=M.items[b.id]?.ride;if(!def||def.operational===false)continue;
-    const id=M.ownerKey(b),q=M.queueInfo(park,id,map),exit=M.buildingPorts(b).find(p=>p.role==='exit'),entryKey=q?.connection?key(q.connection):-1,exitKey=exit?key(exit):-1;
+    const id=M.ownerKey(b),q=M.queueInfo(park,id,map),exit=M.buildingPorts(b).find(p=>p.role==='exit'),exitKey=exit?key(exit):-1;
+    if(q?.complete)q.connection=q.connections.find(p=>net.distance[key(p)]>=0)||q.connection;
+    const entryKey=q?.connection?key(q.connection):-1;
     const track=b.route?.complete?M.trackLine(b,net.paths):null;
     const duration=track?Math.max(8,track.length/M.items[b.id].track.speed):def.duration;
-    const ready=!!((!M.items[b.id].track||track)&&q?.complete&&q.chain.length&&entryKey>=0&&exitKey>=0&&net.distance[entryKey]>=0&&net.distance[exitKey]>=0);
+    const warnings=[];
+    if(q&&!q.chain.length)warnings.push({...q.entry,kind:'entrance',label:'Build a queue from the entrance'});
+    else if(q&&!(entryKey>=0&&net.distance[entryKey]>=0)){
+     warnings.push({...q.tail,kind:'queue',label:'Connect the queue end to the gate'});
+    }
+    if(exit&&!(exitKey>=0&&net.distance[exitKey]>=0))warnings.push({...exit,kind:'exit',label:'Connect the exit to the gate'});
+    const ready=!!(!M.constructing(b)&&(!M.items[b.id].track||track)&&q?.complete&&!warnings.length);
     const r=rides.get(id)||{id,phase:'loading',angle:0,time:0,waiting:0,queue:[],riders:[],cycles:0,condition:100,revenue:0};
     const queueLane=q?.complete?lane(q):null;
     const queueCapacity=queueLane?Math.floor(queueLane.length/QUEUE_SPACING)+1:0;
-    Object.assign(r,{build:b,def,ready,track,duration,entryKey,exitKey,lane:queueLane,route:ready?routeMap(net,entryKey):null,queueCapacity});
+    Object.assign(r,{build:b,def,ready,track,duration,entryKey,exitKey,warnings,lane:queueLane,route:ready?routeMap(net,entryKey):null,queueCapacity});
     if(r.track)for(const g of r.riders)Object.assign(g,seat(r,g.seat));
     next.set(id,r);
    }rides=next;
@@ -83,7 +91,7 @@ const ParkRides=(()=>{
    if(![...rides.values()].some(r=>r.queue.length||r.riders.length))return false;
    const altered=builds.filter(o=>o!==b),state={builds:altered},map=M.occupancy(state);
    for(const r of rides.values()){if(!r.queue.length&&!r.riders.length)continue;if(b===r.build||b.id==='queue'&&b.owner===r.id)return true;
-    if(M.publicPath(b.id)){const q=M.queueInfo(state,r.id,map);if(!q?.complete||key(q.connection)!==r.entryKey||key(b)===r.exitKey)return true;
+    if(M.publicPath(b.id)){const q=M.queueInfo(state,r.id,map);if(!q?.connections.some(p=>key(p)===r.entryKey)||key(b)===r.exitKey)return true;
      // Check both access points remain connected to the main gate.
      const paths=new Set(altered.filter(o=>M.publicPath(o.id)).map(key)),seen=new Set(),work=[];
      for(const k of M.gateKeys)if(paths.has(k)){seen.add(k);work.push(k)}

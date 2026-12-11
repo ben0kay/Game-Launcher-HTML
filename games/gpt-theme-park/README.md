@@ -94,3 +94,9 @@ New parks start with $100,000. In the park, choose Save and give the map a name.
 ## v0.5.6 — Live visitor inspector
 
 Tap a visitor in Pan mode to open a compact nonmodal bottom-left card above the construction tools. The simulation and camera remain active; needs and destination refresh twice per second. A thin cyan route follows the visitor’s existing movement plan, with moving directional arrows and a destination marker. Route display reads shared next-hop maps and queue/exterior waypoints, not new path searches. Wandering guests show only their current next step; stationary guests show a selection marker rather than an invented destination. Close, Escape, empty ground, visitor departure or changing parks clears the selection. Motion preferences disable pulsing and arrow travel. Browser/device layout remains to be verified.
+
+## Ride construction and access warnings
+
+Pulsing red bubbles mark a missing queue entrance, a queue end that cannot reach the gate, or an exit without a route to the gate. The ride inspector names the problem.
+
+New Skyloops take eight seconds at normal game speed. The station rises with temporary scaffolding, then track arrives in staggered segments. The countdown follows park speed, pauses with the simulation, and saves with the park. Existing Skyloops stay complete. Other buildings can opt into the construction schedule later.
