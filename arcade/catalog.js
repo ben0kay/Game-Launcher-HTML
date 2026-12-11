@@ -8439,13 +8439,14 @@ const GAMES = [
     "file": "games/gpt-theme-park.html",
     "theme": "gpt-theme-park",
     "description": "A colourful 3D theme park tycoon interface prototype — explore Sunshine Meadows, browse construction categories and test the main menu and park HUD.",
-    "summary": "Phase 2 is a modular, independent GPT-built 3D park construction prototype. New parks begin with an empty 80 × 80 meadow, a colorful permanent entrance and an external access road. Pan, rotate and zoom the camera, place paths, a carousel, a lemonade stand and scenery, then save your layout. Visitors, ride operation and income remain Phase 3.",
+    "summary": "Phase 2 is a modular, independent GPT-built 3D park construction prototype. New parks begin with an empty 80 × 80 meadow, a colorful permanent entrance and an external access road. Pan, rotate and zoom the camera, drag rectangular paths with an animated build effect, place a carousel, a lemonade stand and scenery, then save your layout. Visitors, ride operation and income remain Phase 3.",
     "contents": [
       {
         "title": "Phase 2 — Park construction",
         "items": [
           "Sunshine Meadows — 80 × 80 world units, 40 × 40 buildable tiles, empty grass and a permanent entrance connected to an external road.",
           "Construction — Three path materials, a carousel, lemonade stand, tree, flower bed and bench; snapped footprints, rotation, collision checks and cash deductions.",
+          "Path editor — Drag up to 16 × 16 tiles, preview the price and footprint, release for a staggered tile-drop animation; a single tap builds one tile.",
           "Removal — Select and remove a whole constructed object; no refund in this prototype."
         ]
       },
@@ -8454,7 +8455,8 @@ const GAMES = [
         "items": [
           "Camera — Drag to pan, wheel or pinch to zoom, Q/E or on-screen buttons to rotate, and Fit to view the map.",
           "3D presentation — Bright cartoon colors, smooth foliage, a decorated gate, rounded carousel details and a separate animated title showcase.",
-          "Graphics settings — Three render resolutions and optional title-screen Ferris wheel animation."
+          "Graphics settings — Three render resolutions and optional title-screen Ferris wheel animation.",
+          "Portrait mode — Compact touch HUD, a dedicated unobstructed canvas, pan tool, pinch zoom and lower default render quality."
         ]
       },
       {
@@ -8469,8 +8471,8 @@ const GAMES = [
     "ideas": [
       {
         "id": "gpt-park-foundation",
-        "title": "Major Plan 1 — Prototype Foundation",
-        "description": "Phases 1 and 2 are implemented in v0.2: menu, independent game folder, large empty park, camera and construction. Phase 3 will introduce visitor simulation and operating attractions. Build on the independent GPT prototype in small passes for a fair comparison with Wobble Park.",
+        "title": "Major Plan 1 — Living Theme Park",
+        "description": "Flexible roadmap inspired by Bullfrog's Theme Park World (1999): charming cartoon construction, purposeful visitors, animated rides and readable management. Phases 1, 2 and 2.1 are implemented in v0.2.1; portrait device verification is outstanding. Keep the scope light and revise phases as the game develops. Repository companion: games/gpt-theme-park/ROADMAP.md.",
         "phases": [
           {
             "id": "gpt-park-01",
@@ -8487,10 +8489,73 @@ const GAMES = [
             ]
           },
           {
+            "id": "gpt-park-021",
+            "title": "Phase 2.1 — Path editor & portrait play",
+            "items": [
+              "Drag a rectangle to lay paths, show an edit grid and live cost, and animate the tiles into place. Keep single-tap placement, pinch/pan navigation and touch-friendly portrait UI; preserve existing saves. Implemented v0.2.1; actual phone and browser testing remains outstanding."
+            ]
+          },
+          {
             "id": "gpt-park-03",
             "title": "Phase 3 — First operating park",
             "items": [
-              "Introduce a small visitor simulation, path-following, a working ride and simple income, then persist park state independently of Wobble Park."
+              "Spawn small numbers of visitors from the public road and through the main gate. Walk on connected paths, select a reachable ride or shop, and introduce admission and basic spending. Use a shared, cached path graph rather than individual per-frame searches."
+            ]
+          },
+          {
+            "id": "gpt-park-04",
+            "title": "Phase 4 — Working rides & queues",
+            "items": [
+              "Make the carousel operational: visible queues, boarding, ride cycles, exit paths and simple satisfaction. Add one more gentle attraction using the same reusable ride system."
+            ]
+          },
+          {
+            "id": "gpt-park-05",
+            "title": "Phase 5 — Shops & visitor needs",
+            "items": [
+              "Food, drinks, toilets, benches and basic guest hunger, thirst and energy. Give visitors individual thoughts and purposeful destinations without overcomplicating simulation."
+            ]
+          },
+          {
+            "id": "gpt-park-06",
+            "title": "Phase 6 — Park atmosphere",
+            "items": [
+              "Improve rounded cartoon art, playful animations, scenery, ambient audio and day/night lighting. Add decorative variations and a coherent visual identity."
+            ]
+          },
+          {
+            "id": "gpt-park-07",
+            "title": "Phase 7 — Staff & maintenance",
+            "items": [
+              "Introduce janitors, mechanics, litter, cleaning and basic breakdowns. Give rides and staff simple inspection panels."
+            ]
+          },
+          {
+            "id": "gpt-park-08",
+            "title": "Phase 8 — Economy & progression",
+            "items": [
+              "Introduce admission and ride prices, operating expenses, a compact finances view, park happiness and achievable milestones. Reward expansion and research without excessive micromanagement."
+            ]
+          },
+          {
+            "id": "gpt-park-09",
+            "title": "Phase 9 — Attraction catalogue & themes",
+            "items": [
+              "Expand rides and shop types in small batches. Explore distinct fantasy, spooky and space-themed asset sets while reusing existing construction and service systems."
+            ]
+          },
+          {
+            "id": "gpt-park-10",
+            "title": "Phase 10 — Explore your park",
+            "items": [
+              "Experiment with a visitor-level camera and riding selected attractions, inspired by Theme Park World. Keep management controls accessible and treat this as optional."
+            ]
+          },
+          {
+            "id": "gpt-park-11",
+            "title": "Phase 11 — Scale, mobile & polish",
+            "items": [
+              "Profile larger parks and crowds on desktop and portrait phones. Optimize mesh batches, rendering resolution and simulation scheduling; improve touch controls, save reliability and accessibility."
             ]
           }
         ]
@@ -8510,7 +8575,7 @@ const GAMES = [
         "label": "Render settings"
       }
     ],
-    "updatedAt": "2026-12-11T19:04:04Z"
+    "updatedAt": "2026-12-11T19:14:04Z"
   },
   {
     "id": "wobble-park",
