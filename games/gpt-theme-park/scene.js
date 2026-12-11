@@ -171,37 +171,73 @@ const ParkScene=(()=>{
  }
  function ridePart(b){const f=ParkModel.footprint(b.id,b.x,b.z,b.rot),x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2;switch(b.id){case 'carousel':carousel(x,z);break;}return undefined}
  // Static coaster assembly: twin rails, ties, lift, columns, station and parked train.
+ // Skyloop visuals only: the authored track and all operational transforms stay in coaster.js.
  function coaster(x,z){
-  const samples=ParkCoaster.samples,rail='#e45b3e',support='#35647c',tie='#f1ba62';
+  const samples=ParkCoaster.samples,rail='#f06b3e',support='#315b79',tie='#f1bc64',navy='#173d58',blue='#3c85a0',cream='#f0dfb7',gold='#f0b553';
   const at=(p,k,h=0)=>[x+p.x+p.side[0]*k+p.up[0]*h,p.y+p.side[1]*k+p.up[1]*h,z+p.z+p.side[2]*k+p.up[2]*h];
-  box(x,.043,z,23.8,.08,23.8,'#82ba61');
+  // Soft-edged visual foundation, landscaped rather than a solid grass square.
+  for(const [X,Z,W,D] of [[0,10.15,21.6,3.6]]){box(x+X,.041,z+Z,W,.07,D,'#aab49a');box(x+X,.112,z+Z,W-.18,.035,D-.16,'#ded1b2')}
   for(let i=0;i<samples.length;i++){
    const p=samples[i],q=samples[(i+1)%samples.length];
-   for(const side of [-1,1])rod(at(p,.43*side),at(q,.43*side),.095,rail,6);
-   rod(at(p,0,-.25),at(q,0,-.25),.10,support,5);
-   if(i%2===0){rod(at(p,-.53,-.065),at(p,.53,-.065),.065,tie,5);rod(at(p,-.43),at(p,0,-.25),.045,support,4);rod(at(p,.43),at(p,0,-.25),.045,support,4)}
-   if(i%8===0&&!p.loop&&p.y>1.7){const foot=at(p,0,-.30),X=foot[0],Z=foot[2];box(X,.13,Z,.82,.19,.82,'#bbb4a0');rod([X,.31,Z],foot,.145,support,6);if(p.y>4.0){const a=at(p,-.45,-.12),b=at(p,.45,-.12);rod([X,.31,Z],a,.09,support,5);rod([X,.31,Z],b,.09,support,5)}}
+   for(const side of [-1,1])rod(at(p,.43*side),at(q,.43*side),.105,rail,6);
+   rod(at(p,0,-.25),at(q,0,-.25),.13,support,5);
+   if(i%2===0){rod(at(p,-.53,-.065),at(p,.53,-.065),.074,tie,5);rod(at(p,-.43),at(p,0,-.25),.047,support,4);rod(at(p,.43),at(p,0,-.25),.047,support,4)}
+   if(i%8===0&&!p.loop&&p.y>1.7){const foot=at(p,0,-.30),X=foot[0],Z=foot[2];disk(X+.17,Z+.17,.67,.62,'#80af5c',.043);box(X,.048,Z,.94,.16,.94,'#b3b8ad');box(X,.208,Z,.71,.12,.71,'#d5d7c9');rod([X,.328,Z],foot,.17,support,6);
+    if(p.y>4.0){const a=at(p,-.45,-.12),b=at(p,.45,-.12);rod([X,.40,Z],a,.095,support,5);rod([X,.40,Z],b,.095,support,5);box(X,.33,Z,.42,.26,.42,navy)}
+   }
   }
-  // Loop frame, outside the running rail envelope; crossbeam and paired posts.
-  for(const X of [x+.4,x+6.6]){box(X,.13,z-6.0,.95,.18,.95,'#b7b0a1');rod([X,.31,z-8.6],[X,5.9,z-6.0],.14,support,6);rod([X,.31,z-3.4],[X,5.9,z-6.0],.14,support,6)}
-  // Themed station: substantial end towers, enclosed control booth, roof and front billboard.
-  box(x,.13,z+10.15,19.8,.52,3.5,'#b7a38a');box(x,.65,z+10.15,19.8,.13,3.5,'#e8d9b9');
-  for(const X of [-9.0,-4.6,0,4.6,9.0]){box(x+X,.78,z+11.15,.32,3.05,.32,support);box(x+X,.78,z+9.4,.24,3.05,.24,support)}
-  for(const X of [-9.2,9.2]){box(x+X,.75,z+10.3,2.15,2.85,2.7,'#d3b78d');box(x+X,2.02,z+11.67,1.1,.96,.04,'#4c91b0');box(x+X,3.6,z+10.3,2.4,.17,2.9,'#e7a13c');roof(x+X,3.77,z+10.3,2.4,2.9,.86,'#296c83')}
-  box(x,3.83,z+10.3,18.5,.22,2.85,'#296c83');roof(x,4.05,z+10.3,18.5,2.85,.85,'#397b92');
-  box(x,3.68,z+11.73,10.3,1.60,.35,'#173f59');box(x,3.77,z+11.93,9.95,1.42,.08,'#e7a13c');box(x,3.86,z+11.99,9.70,1.24,.03,'#173f59');
-  const glyph={S:['111','100','111','001','111'],K:['101','101','110','101','101'],Y:['101','101','010','010','010'],L:['100','100','100','100','111'],O:['111','101','101','101','111'],P:['110','101','110','100','100']};
-  for(const [i,ch] of [...'SKYLOOP'].entries())for(let row=0;row<5;row++)for(let col=0;col<3;col++)if(glyph[ch][row][col]==='1')box(x+ (i-3)*1.10+(col-1)*.235,4.88-row*.19,z+12.035,.215,.175,.035,'#fff2bf');
-  for(const X of [-5.05,5.05]){box(x+X,4.25,z+12.04,.26,.55,.10,'#70d1dc')}
-  // Entry/exit gateways and ticket office facade; keep both original access ports.
-  for(const X of [-7,7]){for(const side of [-1,1])box(x+X+side*.78,.75,z+11.75,.19,1.95,.19,support);box(x+X,2.70,z+11.75,1.75,.32,.30,X<0?'#3b8fc1':'#e7a13c')}
+  // Inversion's distinctive A-frame legs and foundation caps (same support locations).
+  for(const X of [x+.4,x+6.6]){for(const Z of [z-8.6,z-3.4]){box(X,.047,Z,.88,.19,.88,'#b5b9ad');box(X,.237,Z,.62,.11,.62,'#d4d6c9')}rod([X,.35,z-8.6],[X,5.9,z-6.0],.19,support,6);rod([X,.35,z-3.4],[X,5.9,z-6.0],.19,support,6);rod([X,1.65,z-7.88],[X,1.65,z-4.12],.075,blue,5)}
+  // Aero-themed station: a curved roof running along the long axis, layered eaves,
+  // warm masonry, glazed end pavilions and clear entry/exit portals.
+  box(x,.15,z+10.15,20.9,.31,3.42,'#b7a58c');box(x,.46,z+10.15,20.7,.25,3.34,cream);box(x,.71,z+10.15,20.7,.10,3.34,'#f4e5c4');
+  const panel=(X,Z,W,H)=>{box(x+X,1.43,z+Z,W+.18,H+.18,.09,navy);box(x+X,1.52,z+Z+.06,W,H,.05,'#5a9eb7');for(const dx of [-W*.25,W*.25])box(x+X+dx,1.52,z+Z+.10,.065,H,.035,'#b6d6de');box(x+X,1.52+H*.70,z+Z+.10,W,.08,.035,'#b6d6de')};
+  for(const X of [-9.4,9.4]){
+   box(x+X,.81,z+10.27,2.45,2.8,2.95,'#d9c49d');box(x+X,.81,z+10.27,2.58,.27,3.06,'#af9d83');panel(X,11.76,1.45,1.08);
+   for(const dx of [-1.08,1.08])box(x+X+dx,1.08,z+11.79,.16,2.36,.15,'#f3e5c7');
+   box(x+X,3.61,z+10.27,2.8,.16,3.25,gold);cylinder(x+X,3.77,z+10.27,1.52,1.10,.78,navy,12);cylinder(x+X,4.55,z+10.27,1.10,.12,.58,blue,12);sphere(x+X,5.19,z+10.27,.14,.18,.14,gold,8,5);
+  }
+  for(const X of [-7,-3.5,0,3.5,7]){box(x+X,.81,z+11.10,.34,2.87,.34,navy);box(x+X,.81,z+11.10,.49,.26,.49,'#b9a381');box(x+X,3.52,z+11.10,.48,.18,.48,gold);box(x+X,.81,z+9.38,.23,2.85,.23,support)}
+  // Low glazed panels between columns, leaving the actual port locations open.
+  for(const X of [-5.25,-1.75,1.75,5.25]){box(x+X,.81,z+11.64,2.60,.40,.18,'#c9b28b');box(x+X,1.21,z+11.64,2.60,.12,.20,gold)}
+  for(const X of [-7,7]){
+   const col=X<0?'#328fbe':'#e8ab4f';
+   for(const side of [-1,1]){box(x+X+side*.80,.81,z+11.79,.18,1.93,.20,navy);box(x+X+side*.80,2.57,z+11.79,.24,.16,.23,col)}
+   box(x+X,2.72,z+11.79,1.84,.26,.25,col);
+   for(const side of [-1,1]){sphere(x+X+side*.61,2.87,z+11.90,.075,.075,.075,'#fff2bc',6,4)}
+  }
+  // Barrel roof with longitudinal ridge and alternating narrow standing seams.
+  const left=x-8.2,right=x+8.2,roofZ=z+10.28,half=1.64,base=3.68;
+  box(x,base-.10,roofZ,17.0,.18,3.40,navy);
+  for(let j=0;j<10;j++){
+   const a=Math.PI*j/10,b=Math.PI*(j+1)/10,Z1=roofZ+half*Math.cos(a),Z2=roofZ+half*Math.cos(b),Y1=base+.12+.91*Math.sin(a),Y2=base+.12+.91*Math.sin(b);
+   quad([left,Y1,Z1],[left,Y2,Z2],[right,Y2,Z2],[right,Y1,Z1],j%2?'#3f819a':'#397991');
+   for(const X of [left,right])tri([X,base+.12,roofZ],[X,Y1,Z1],[X,Y2,Z2],navy);
+   for(const X of [-7.8,-5.2,-2.6,0,2.6,5.2,7.8])rod([x+X,Y1+.026,Z1],[x+X,Y2+.026,Z2],.037,'#64a2b3',4);
+  }
+  for(const Z of [roofZ-half,roofZ+half]){box(x,base-.02,Z,17.0,.17,.18,gold);box(x,base+.16,Z,17.0,.10,.12,navy)}
+  // Sculpted aviation-style marquee. Letter strokes are geometry, not pixel blocks.
+  const signZ=z+11.74;
+  box(x,3.80,signZ,10.5,1.58,.37,navy);box(x,3.89,signZ+.19,10.15,1.40,.10,gold);box(x,3.98,signZ+.255,9.87,1.22,.06,'#204b68');
+  const letters={S:[[.82,1],[.18,1],[0,.82],[0,.61],[.18,.50],[.64,.50],[.82,.36],[.82,.17],[.64,0],[0,0]],K:[[0,0],[0,1],null,[.82,1],[0,.47],[.84,0]],Y:[[0,1],[.42,.53],[.84,1],null,[.42,.53],[.42,0]],L:[[0,1],[0,0],[.84,0]],O:[[.19,0],[0,.18],[0,.82],[.19,1],[.65,1],[.84,.82],[.84,.18],[.65,0],[.19,0]],P:[[0,0],[0,1],[.66,1],[.84,.83],[.84,.65],[.66,.49],[0,.49]]};
+  for(const [i,ch] of [...'SKYLOOP'].entries()){let prev=null;for(const pt of letters[ch]){if(!pt){prev=null;continue}const v=[x+(i-3)*1.12+(pt[0]-.42)*.94,4.19+pt[1]*.84,signZ+.296];if(prev)rod(prev,v,.065,'#fff3cf',6);prev=v}}
+  for(const side of [-1,1]){const X=x+side*4.60;rod([X-side*.31,4.57,signZ+.30],[X+side*.16,4.86,signZ+.30],.06,'#72d2e1',5);rod([X-side*.31,4.57,signZ+.30],[X+side*.16,4.28,signZ+.30],.06,'#72d2e1',5)}
+  for(let i=0;i<13;i++)sphere(x+(i-6)*.76,3.91,signZ+.31,.06,.06,.035,'#ffe3a0',6,4);
+  // A few low planting islands within the empty centre; keep clear of every rail.
+  for(const [X,Z,W,D] of [[-4.5,.8,3.9,2.0],[1.2,2.0,3.4,1.9],[-2.2,5.1,2.9,1.15]]){
+   const clear=samples.every(p=>Math.hypot(p.x-X,p.z-Z)>Math.hypot(W,D)/2+.9);if(!clear)continue;
+   box(x+X,.045,z+Z,W,.14,D,'#c5b69b');box(x+X,.185,z+Z,W-.22,.045,D-.22,'#779e58');
+   for(let i=0;i<5;i++){const xx=x+X+(i-2)*W*.17,zz=z+Z+(i%2?.20:-.20);sphere(xx,.39,zz,.31,.23,.28,i%2?'#6fa650':'#4c924d',8,5);sphere(xx,.59,zz,.09,.075,.09,i%2?'#f4c357':'#ef876b',6,4)}
+  }
  }
  function coasterCar(){
-  box(0,.07,0,1.56,.24,2.12,'#20384e');box(0,.31,0,1.47,.21,2.02,'#efaa3e');
-  box(0,.50,.96,1.40,.42,.19,'#db6942');box(0,.50,-.96,1.40,.42,.19,'#db6942');
-  for(const side of [-1,1]){box(side*.73,.5,0,.13,.32,1.88,'#df7844');for(const Z of [-.70,.70])box(side*.56,-.07,Z,.20,.22,.34,'#283644')}
-  for(const Z of [-.43,.43]){box(0,.50,Z-.31,1.32,.66,.15,'#347e96');box(0,.55,Z,1.30,.12,.50,'#397d95');rod([-.64,1.00,Z+.20],[.64,1.00,Z+.20],.048,'#20384e',6)}
+  // Same car envelope, seat locations and local axes; bevel-like stacked silhouette.
+  box(0,.07,0,1.50,.22,2.06,'#20384e');box(0,.29,0,1.54,.16,2.12,'#c97532');box(0,.45,0,1.42,.13,1.98,'#efb64c');
+  for(const end of [-1,1]){const Z=end*.96;box(0,.50,Z,1.39,.26,.18,'#cf623b');box(0,.76,Z,1.24,.10,.15,'#f1b958');box(0,.57,Z+end*.102,.52,.14,.032,navyColor())}
+  for(const side of [-1,1]){box(side*.73,.50,0,.13,.29,1.80,'#dd793e');box(side*.73,.78,0,.14,.075,1.83,'#ffd07a');box(side*.80,.52,0,.025,.10,1.04,'#f0d39c');for(const Z of [-.70,.70]){box(side*.56,-.07,Z,.20,.22,.34,'#283644');box(side*.61,.015,Z,.11,.13,.18,'#8492a0')}}
+  for(const Z of [-.43,.43]){box(0,.50,Z-.31,1.32,.66,.15,'#234e69');box(0,.55,Z,1.30,.12,.50,'#4c91a7');for(const X of [-.32,.32])box(X,.70,Z-.34,.43,.32,.12,'#427d95');rod([-.64,1.00,Z+.20],[.64,1.00,Z+.20],.048,'#20384e',6)}
  }
+ function navyColor(){return '#28485d'}
  // Automatic apron is confined to a structure's existing footprint; it never changes ownership,
  // cash or the path graph. Only build it where the matching exterior access tile actually exists.
  function accessAprons(b,builds,map){
