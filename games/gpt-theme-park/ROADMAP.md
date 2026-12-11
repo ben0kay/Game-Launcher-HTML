@@ -1,0 +1,87 @@
+# GPT Theme Park — flexible development roadmap
+
+Status: v0.2.1. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+
+## Inspiration
+
+Bullfrog's Theme Park World (1999 / Sim Theme Park): expressive cartoon worlds, accessible management, guest happiness and attraction-level exploration. Original artwork and code only; take inspiration from the experience, not a direct recreation. Wobble Park's existing rectangle-path interaction informed Phase 2.1.
+
+References: https://www.gamespot.com/articles/theme-park-world-ready-to-amuse/1100-2450701/ ; https://en.wikipedia.org/wiki/Theme_Park_World
+
+## Loose roadmap
+
+### Phase 1 — Main menu & park UI
+
+**Implemented** · `gpt-park-01`
+
+Create a standalone browser game with a colorful Theme Park World-inspired title screen, New Park, Continue (disabled until a save exists), Settings and a return-to-menu flow. Build a small angled 3D park preview and a compact in-game HUD with icon-based build categories, cash, guest count and time controls. Clearly distinguish working controls from future placeholders.
+
+### Phase 2 — Camera & construction
+
+**Implemented** · `gpt-park-02`
+
+Add responsive pan, rotate and zoom controls and a reusable catalogue for placing paths, one ride, one shop and scenery. Validate footprints and deduct construction costs.
+
+### Phase 2.1 — Path editor & portrait play
+
+**Implemented — device testing outstanding** · `gpt-park-021`
+
+Drag a rectangle to lay paths, show an edit grid and live cost, and animate the tiles into place. Keep single-tap placement, pinch/pan navigation and touch-friendly portrait UI; preserve existing saves. Implemented v0.2.1; actual phone and browser testing remains outstanding.
+
+### Phase 3 — First operating park
+
+**Planned** · `gpt-park-03`
+
+Spawn small numbers of visitors from the public road and through the main gate. Walk on connected paths, select a reachable ride or shop, and introduce admission and basic spending. Use a shared, cached path graph rather than individual per-frame searches.
+
+### Phase 4 — Working rides & queues
+
+**Planned** · `gpt-park-04`
+
+Make the carousel operational: visible queues, boarding, ride cycles, exit paths and simple satisfaction. Add one more gentle attraction using the same reusable ride system.
+
+### Phase 5 — Shops & visitor needs
+
+**Planned** · `gpt-park-05`
+
+Food, drinks, toilets, benches and basic guest hunger, thirst and energy. Give visitors individual thoughts and purposeful destinations without overcomplicating simulation.
+
+### Phase 6 — Park atmosphere
+
+**Planned** · `gpt-park-06`
+
+Improve rounded cartoon art, playful animations, scenery, ambient audio and day/night lighting. Add decorative variations and a coherent visual identity.
+
+### Phase 7 — Staff & maintenance
+
+**Planned** · `gpt-park-07`
+
+Introduce janitors, mechanics, litter, cleaning and basic breakdowns. Give rides and staff simple inspection panels.
+
+### Phase 8 — Economy & progression
+
+**Planned** · `gpt-park-08`
+
+Introduce admission and ride prices, operating expenses, a compact finances view, park happiness and achievable milestones. Reward expansion and research without excessive micromanagement.
+
+### Phase 9 — Attraction catalogue & themes
+
+**Planned** · `gpt-park-09`
+
+Expand rides and shop types in small batches. Explore distinct fantasy, spooky and space-themed asset sets while reusing existing construction and service systems.
+
+### Phase 10 — Explore your park
+
+**Planned** · `gpt-park-10`
+
+Experiment with a visitor-level camera and riding selected attractions, inspired by Theme Park World. Keep management controls accessible and treat this as optional.
+
+### Phase 11 — Scale, mobile & polish
+
+**Planned** · `gpt-park-11`
+
+Profile larger parks and crowds on desktop and portrait phones. Optimize mesh batches, rendering resolution and simulation scheduling; improve touch controls, save reliability and accessibility.
+
+## Development approach
+
+Keep passes small and modular; no required backend or bundler. Preserve local save compatibility. Test each change on desktop and portrait phones when possible; use batching and lower render resolution before reducing visual identity. Phase order may be adjusted as features develop.
