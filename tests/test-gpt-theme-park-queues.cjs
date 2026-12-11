@@ -1,0 +1,24 @@
+'use strict';
+const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/visitors.js');
+const s=M.defaults(),p=(x,z)=>({x,z});
+const expected=[[10,14,13,14],[9,10,9,13],[13,9,10,9],[14,13,14,10]];
+for(let rot=0;rot<4;rot++){const [a,b]=M.ports('carousel',10,10,rot);assert.deepEqual([a.x,a.z,b.x,b.z],expected[rot]);assert.equal(a.role,'entrance');assert.equal(b.role,'exit')}
+assert(!M.place(M.defaults(),'carousel',10,36).ok);
+assert(M.place(s,'carousel',10,10).ok);
+assert(!M.place(s,'tree',10,14).ok);assert(!M.place(s,'garden',10,14).ok);assert(M.place(s,'plaza',13,14).ok);
+assert(!M.placePaths(s,'queue',p(0,0),p(2,2)).ok);assert(!M.placeQueue(s,p(8,8),p(8,9)).ok);
+assert(!M.placeQueue(s,p(10,14),p(11,15)).ok);
+assert(M.placeQueue(s,p(10,14),p(10,17)).ok);assert(M.placeQueue(s,p(10,17),p(13,17)).ok);
+const before=JSON.stringify(s);
+assert(!M.placeQueue(s,p(10,16),p(9,16)).ok);assert(!M.placeQueue(s,p(13,17),p(10,17)).ok);
+assert.equal(JSON.stringify(s),before);
+assert(M.place(s,'plaza',15,17).ok);assert(!M.placeQueue(s,p(15,17),p(13,17)).ok);assert(M.placeQueue(s,p(13,17),p(15,17)).ok);
+assert.equal(M.queueInfo(s,'10:10').chain.length,8);assert(M.queueInfo(s,'10:10').complete);
+assert(!M.placeQueue(s,p(14,17),p(14,18)).ok);assert(!M.remove(s,10,15));assert(!M.remove(s,10,10));
+assert.deepEqual(M.normalize(JSON.parse(JSON.stringify(s))),s);
+assert.equal(V.graph(s.builds).paths.size,2);
+assert(M.remove(s,14,17));assert(!M.queueInfo(s,'10:10').complete);assert(M.placeQueue(s,p(13,17),p(13,18)).ok);
+const old=M.normalize({version:2,minutes:0,speed:1,cash:12,builds:[{id:'queue',x:1,z:1,rot:0}]});assert.equal(old.version,3);assert.equal(old.builds[0].id,'plaza');assert.equal(old.cash,12);
+const cross=M.defaults();assert(M.place(cross,'carousel',10,10).ok);assert(M.place(cross,'carousel',2,14,3).ok);
+assert(M.placeQueue(cross,p(10,14),p(10,20)).ok);assert(M.placeQueue(cross,p(6,17),p(8,17)).ok);assert(!M.placeQueue(cross,p(8,17),p(12,17)).ok);
+console.log('Ride construction: rotation, port reservations, owned queue topology, connections, migration and visitor separation passed.');
