@@ -135,7 +135,7 @@
   if(b.route.complete){setCategory('paths');choose('queue');toast('Circuit complete · Connect the queue and exit')}
   rebuild();
  }
- function target(p){const t=tileAt(p);if(!t)return null;if(!selected)return t;if(M.items[selected].cat==='shops')return M.shopPlacement(state,selected,t,rotation,occupied);const f=M.footprint(selected,0,0,rotation);return {x:t.x-Math.floor(f.w/2),z:t.z-Math.floor(f.h/2),rot:rotation}}
+ function target(p){const t=tileAt(p);if(!t)return null;if(!selected)return t;if(M.items[selected].service||M.items[selected].cat==='shops')return M.shopPlacement(state,selected,t,rotation,occupied);const f=M.footprint(selected,0,0,rotation);return {x:t.x-Math.floor(f.w/2),z:t.z-Math.floor(f.h/2),rot:rotation}}
  function updateGhost(){$('access-legend').hidden=!inPark||!(isQueue()||M.items[selected]?.ports||category==='rides');ghost=null;if(moving){paintMovePreview();return}if(trackEdit){trackGhost(tileAt(lastPointer));return}if(!inPark||(!selected&&!removing)){statusText(baseStatus());return}
  if(isLand()){
   const t=tileAt(lastPointer);
@@ -203,7 +203,7 @@
   const box=canvas.getBoundingClientRect(),live=new Set(),max=phone.matches?12:24;
   let shown=0;
   for(const g of visitors.guests){
-   if(g.externalDelay>0)continue;const head=g.rideBasis?g.rideBasis.up:[0,1,0],h=g.stage==='riding'&&!g.accessibleSeat?1.30*g.scale:g.mobility==='wheelchair'?1.65:1.70*g.scale+.25;const p=S.project(g.x+head[0]*h,(g.y||0)+head[1]*h,g.z+head[2]*h);if(!p||p.x<box.left+12||p.x>box.right-12||p.y<box.top+15||p.y>box.bottom-15)continue;
+   if(g.externalDelay>0||g.stage==='shopInside')continue;const head=g.rideBasis?g.rideBasis.up:[0,1,0],h=g.stage==='riding'&&!g.accessibleSeat?1.30*g.scale:g.mobility==='wheelchair'?1.65:1.70*g.scale+.25;const p=S.project(g.x+head[0]*h,(g.y||0)+head[1]*h,g.z+head[2]*h);if(!p||p.x<box.left+12||p.x>box.right-12||p.y<box.top+15||p.y>box.bottom-15)continue;
    if(p.span>70&&g.id%3!==0&&g.id!==selectedGuest)continue;if(shown>=max&&g.id!==selectedGuest)continue;shown++;live.add(g.id);
    let e=thoughtNodes.get(g.id);if(!e){e=document.createElement('div');e.className='guest-thought';$('guest-thoughts').append(e);thoughtNodes.set(g.id,e)}
    const t=V.thoughts[g.thought];if(e.dataset.thought!==g.thought){e.dataset.thought=g.thought;e.dataset.color=t.color;e.textContent=t.icon;e.title=t.label}e.style.transform='translate('+Math.round(p.x)+'px,'+Math.round(p.y)+'px) translate(-50%,-100%)';
@@ -212,7 +212,7 @@
  }
  function inspectAt(p){
   let nearest=null,best=24;
-  for(const g of visitors.guests){const q=S.project(g.x,(g.y||0)+1*g.scale,g.z);if(!q)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<best){best=d;nearest=g}}
+  for(const g of visitors.guests){if(g.stage==='shopInside')continue;const q=S.project(g.x,(g.y||0)+1*g.scale,g.z);if(!q)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<best){best=d;nearest=g}}
   if(!nearest||nearest.stage==='riding'){closeGuest();inspectStructure(p);return}
   if(selectedStructure)closeStructure();
   selectedGuest=nearest.id;$('visitor-inspector').hidden=false;layoutGuestCard();paintGuestDetail();invalidate();
@@ -349,12 +349,28 @@
   }
   $('structure-name').textContent=i.name;$('structure-size').textContent=i.w+' × '+i.h+' tiles';
   $('ride-controls').hidden=!r;$('structure-basic').hidden=!!r;
+  const shop=visitors.shops.shops.get(M.ownerKey(b));
+  const indoor=i.service?.indoor;
+  $('shop-visit-controls').hidden=!indoor;
+  if(indoor&&shop){
+   const capacity=visitors.shops.capacity(shop),duration=visitors.shops.duration(shop);
+   const project=M.constructionStatus(b,state.minutes);
+   const occupied=shop.indoorGuests.length;
+   $('structure-basic').textContent=project?'Building shop · '+constructionETA(project):
+    !shop.access?'Face the entrance toward a path connected to the park gate':
+    occupied>=capacity?'Full · Visitors will choose another activity':'Open for browsing';
+   $('shop-occupancy').textContent=occupied+' / '+capacity+' occupied';
+   if(force){
+    $('visitCapacity').value=capacity;
+    $('visitSeconds').value=duration;
+   }
+   return;
+  }
   if(i.service){
-   const shop=visitors.shops.shops.get(M.ownerKey(b));
    $('structure-basic').textContent=shop?.access?'$'+shop.def.price+' per '+shop.def.unit+' · '+shop.line.length+' / '+shop.def.capacity+' in line · '+shop.served+' served · $'+shop.revenue+' revenue':'Face the counter toward a path connected to the park gate';
    return;
   }
-  if(!r){const project=M.constructionStatus(b,state.minutes);if(i.walkIn){$('structure-basic').textContent=project?'Building shop · '+constructionETA(project):'Construction cost: $'+i.cost.toLocaleString('en-US')+' · Shopping service coming later';return}$('structure-basic').textContent=i.ride?.operational===false?'Construction preview · Ride not operating yet. Build its queue and exit using the normal tools. Cost: $'+i.cost.toLocaleString('en-US'):'Construction cost: $'+i.cost.toLocaleString('en-US');return}
+  if(!r){$('structure-basic').textContent=i.ride?.operational===false?'Construction preview · Ride not operating yet. Build its queue and exit using the normal tools. Cost: $'+i.cost.toLocaleString('en-US'):'Construction cost: $'+i.cost.toLocaleString('en-US');return}
   $('track-resume').hidden=!b.route||b.route.complete;
   const project=M.constructionStatus(b,state.minutes);
   $('ride-status').textContent=project?(project.shell<1?'Building station':'Installing track')+' · '+constructionETA(project):
@@ -363,6 +379,17 @@
   $('ride-capacity').textContent=r.riders.length+' / '+r.def.slots.length;$('ride-queue').textContent=r.queue.length+' / '+r.queueCapacity;
   $('ride-condition').textContent=Math.round(r.condition)+'%';$('seat-meter').style.width=(100*r.riders.length/r.def.slots.length)+'%';$('queue-meter').style.width=(100*r.queue.length/Math.max(1,r.queueCapacity))+'%';$('condition-meter').style.width=r.condition+'%';$('ride-status').dataset.state=!r.ready?'setup':!visitors.rides.open(r)?'closed':r.phase==='running'?'running':'loading';$('ride-cycles').textContent=String(r.cycles);$('ride-revenue').textContent='$'+r.revenue.toLocaleString('en-US');
   if(force||document.activeElement!==$('ride-price'))$('ride-price').value=String(visitors.rides.price(r));$('ride-open').textContent=visitors.rides.open(r)?'Close ride':'Open ride';$('ride-open').setAttribute('aria-pressed',String(visitors.rides.open(r)));
+ }
+ for(const [key,[min,max]] of Object.entries(M.visitLimits)){
+  const input=$(key);
+  input.min=min;input.max=max;
+  input.addEventListener('change',()=>{
+   if(!selectedStructure)return;
+   M.setVisitSetting(selectedStructure,key,input.valueAsNumber);
+   const shop=visitors.shops.shops.get(M.ownerKey(selectedStructure));
+   if(shop)input.value=key==='visitCapacity'?visitors.shops.capacity(shop):visitors.shops.duration(shop);
+   paintStructure();
+  });
  }
  $('structure-close').onclick=closeStructure;
  $('structure-move').onclick=beginMove;

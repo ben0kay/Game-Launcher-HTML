@@ -667,7 +667,7 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
  }
  let crowdData=new Float32Array(0);
  function crowd(guests,animate){
-  guests=guests.filter(g=>!(g.externalDelay>0));const active=new Set(guests.map(g=>g.id));for(const id of guestTemplates.keys())if(!active.has(id))guestTemplates.delete(id);
+  guests=guests.filter(g=>!(g.externalDelay>0)&&g.stage!=='shopInside');const active=new Set(guests.map(g=>g.id));for(const id of guestTemplates.keys())if(!active.has(id))guestTemplates.delete(id);
   const templates=guests.map(guestTemplate),count=templates.reduce((n,t)=>n+t.length,0);
   if(crowdData.length<count)crowdData=new Float32Array(Math.max(count,crowdData.length*2,1024));
   let o=0;

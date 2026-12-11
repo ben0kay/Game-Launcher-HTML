@@ -73,7 +73,8 @@ async function run() {
   };
   assert.equal(await request(shell + '?launch=offline', 'navigate'), shell);
   assert.equal(await request(scope, 'navigate'), shell);
-  assert.equal(await request(scope + 'app.js?v=31', 'cors'), scope + 'app.js?v=31');
+  const appUrl=scope+read('index.html').match(/src="(app\.js\?v=\d+)"/)[1];
+  assert.equal(await request(appUrl, 'cors'), appUrl);
   assert.equal(request(origin + '/Game-Launcher-HTML/recipes.html', 'navigate'), undefined);
   console.log('Theme Park install manifest, icons, offline asset coverage and cache isolation passed.');
 }

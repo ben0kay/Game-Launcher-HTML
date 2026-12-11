@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.15
+# GPT Theme Park — v0.5.16
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -153,3 +153,8 @@ Moving a ride removes its old custom track and associated queue, keeps public pa
 ## v0.5.15 — Balloon gift shop
 
 A $850, 2 × 2 walk-in Balloon gift shop uses stable ID `balloon_shop` and Shop, Gifts and Souvenirs tags. A real open doorway, decorative displays, pastel walls, teal roof, striped awning and fixed roof balloon ornaments. It snaps its door toward public paving using shared shop placement without registering a visitor service. Four park-clock minutes of shell construction followed by four minutes of roof and decoration finishing take four seconds at normal speed. The shared construction timer respects pause/speed and saves in-progress builds. No visitor shopping, interior movement, balloon purchases, prices per item, held items or happiness effects are implemented. Offline cache updated; real browser appearance remains to be verified.
+
+
+## v0.5.16 — Indoor shop visits
+
+Visitors enter a completed Balloon gift shop from connected public paving. They disappear inside and rejoin the path through the same door after browsing. The inspector shows live occupancy and saves per-shop capacity and visit duration. Defaults are four visitors and eight simulation seconds. A full shop is skipped, and a visitor already headed there changes plans at the next path tile. Existing guests finish if the capacity is lowered while the shop is occupied. Browsing is free. The same indoor service can be used by future restaurants.

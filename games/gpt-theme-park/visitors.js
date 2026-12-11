@@ -18,7 +18,7 @@ const ParkVisitors=(()=>{
  }
  const names={male:['Oliver','Noah','Leo','Ben','James','Amir','Lucas','Ethan','Kai','Oscar'],female:['Amelia','Sofia','Maya','Ava','Isla','Zoe','Nina','Grace','Lily','Chloe']};
  const shirts=['#e86b5d','#3a9cc2','#edb33f','#846cbd','#35ac83','#e78da9','#6177b5','#f0a166'],skins=['#f0c29c','#b77e56','#8b5437','#e0a77d','#f7d6b3','#63412f'];
- const thoughts={excited:{icon:'★',label:'Excited to explore',color:'gold'},curious:{icon:'?',label:'Looking around',color:'blue'},bored:{icon:'…',label:'Nothing to do',color:'gray'},hungry:{icon:'🍔',label:'Hungry',color:'orange'},thirsty:{icon:'💧',label:'Thirsty',color:'blue'},toilet:{icon:'WC',label:'Needs the toilet',color:'blue'},tired:{icon:'Zz',label:'Tired',color:'gray'},leaving:{icon:'↗',label:'Leaving the park',color:'gray'},unhappy:{icon:'☹',label:'Unhappy',color:'orange'},queue:{icon:'⌛',label:'Waiting for the ride',color:'blue'},riding:{icon:'★',label:'Enjoying the ride',color:'gold'},enjoyed:{icon:'♥',label:'Enjoyed the ride',color:'gold'},shopping:{icon:'💧',label:'Getting a drink',color:'blue'},shopBusy:{icon:'☹',label:'Couldn’t get a drink',color:'orange'},fed:{icon:'🍔',label:'Had a burger',color:'green'},refreshed:{icon:'♥',label:'Enjoyed a drink',color:'gold'},queueFull:{icon:'☹',label:'The queue was full',color:'orange'},destination:{icon:'🎠',label:'Heading to an attraction',color:'blue'}};
+ const thoughts={excited:{icon:'★',label:'Excited to explore',color:'gold'},curious:{icon:'?',label:'Looking around',color:'blue'},bored:{icon:'…',label:'Nothing to do',color:'gray'},hungry:{icon:'🍔',label:'Hungry',color:'orange'},thirsty:{icon:'💧',label:'Thirsty',color:'blue'},toilet:{icon:'WC',label:'Needs the toilet',color:'blue'},tired:{icon:'Zz',label:'Tired',color:'gray'},leaving:{icon:'↗',label:'Leaving the park',color:'gray'},unhappy:{icon:'☹',label:'Unhappy',color:'orange'},queue:{icon:'⌛',label:'Waiting for the ride',color:'blue'},riding:{icon:'★',label:'Enjoying the ride',color:'gold'},enjoyed:{icon:'♥',label:'Enjoyed the ride',color:'gold'},shopping:{icon:'💧',label:'Getting a drink',color:'blue'},browsing:{icon:'✦',label:'Browsing the shop',color:'blue'},browsed:{icon:'✦',label:'Visited a shop',color:'blue'},shopBusy:{icon:'☹',label:'Couldn’t get a drink',color:'orange'},fed:{icon:'🍔',label:'Had a burger',color:'green'},refreshed:{icon:'♥',label:'Enjoyed a drink',color:'gold'},queueFull:{icon:'☹',label:'The queue was full',color:'orange'},destination:{icon:'🎠',label:'Heading to an attraction',color:'blue'}};
  // Read the current movement plan without choosing targets or searching the graph.
  function destinationRoute(g,net,rides,shops){
   if(!g||g.stage==='gone')return {label:'',points:[]};
@@ -32,6 +32,8 @@ const ParkVisitors=(()=>{
    for(const q of ride?.lane?.pts||[])if(q.s>g.queueS)append(q);
    return {label:'Queue · '+rideName,points};
   }
+  if(g.stage==='shopInside')return {label:'Inside '+shopName,points:[]};
+  if(g.stage==='shopEntry'){append(shop?.door);return {label:'Entering '+shopName,points}}
   if(g.stage==='shopLine')return {label:'At '+shopName,points};
   if(g.stage==='shopExit'){
    for(const q of (g.shopWalk||[]).slice(g.shopStep||0))append(q);
@@ -96,14 +98,15 @@ const ParkVisitors=(()=>{
    return !shops.protects(b,n)&&guests.every(g=>g.stage==='outside'||g.stage==='gone'||((g.node===null||n.distance[g.node]>=0)&&(g.target===null||n.distance[g.target]>=0)));
   }
   function setCap(n){activeCap=Math.max(1,Math.min(cap,n))}
+  function headToShop(g,shop){
+   g.stage='headingShop';g.shopId=shop.id;g.indoorTrip=!!shop.def.indoor;
+   if(g.node===shop.access.entry)return shops.join(g,shop);
+   g.target=shop.route[g.node];
+   return true;
+  }
   function seekShop(g) {
    const shop=shops.destination(g,random);
-   if(shop){
-    g.stage='headingShop';g.shopId=shop.id;
-    if(g.node===shop.access.entry)return shops.join(g,shop);
-    g.target=shop.route[g.node];
-    return true;
-   }
+   if(shop)return headToShop(g,shop);
    g.stage='wandering';g.shopId=null;g.shopCooldown=12;g.shopThought='shopBusy';
    Needs.applyEvent(g,Needs.events.shopUnavailable);g.thought='shopBusy';
    if(g.mood<18)g.stage='leaving';
@@ -112,14 +115,22 @@ const ParkVisitors=(()=>{
   function chooseNext(g){
    if(g.stage==='headingShop'){
     const shop=shops.shops.get(g.shopId);
-    if(shop?.access){
+    if(shop?.access&&(!g.indoorTrip||shops.canEnter(g,shop))){
      if(shops.join(g,shop))return;
      const next=shop.route[g.node];
      if(g.node!==shop.access.entry&&next>=0){g.target=next;return}
     }
-    if(seekShop(g))return;
+    if(g.indoorTrip){
+     g.stage='wandering';g.shopId=null;g.indoorTrip=false;g.shopCooldown=6;g.thought='curious';
+    }else if(seekShop(g))return;
    }
-   if(g.stage==='wandering'&&g.shopCooldown<=0&&shops.wantsService(g)&&seekShop(g))return;
+   if(g.stage==='wandering'&&g.shopCooldown<=0){
+    if(shops.wantsService(g)&&seekShop(g))return;
+    if(g.stage==='wandering'&&g.shopCooldown<=0){
+     const indoor=shops.destination(g,random,true);
+     if(indoor&&headToShop(g,indoor))return;
+    }
+   }
    if(g.stage==='headingRide'){
     const r=rides.rides.get(g.rideId);
     if(r?.ready&&rides.open(r)&&g.money>=rides.price(r)){
@@ -155,7 +166,7 @@ const ParkVisitors=(()=>{
    if(g.target===null)g.turnWait=.5;
   }
   function thought(g){
-   if(g.stage==='shopLine'||g.stage==='headingShop')return 'shopping';if(g.shopCooldown>8&&g.shopThought)return g.shopThought;if(g.stage==='riding')return 'riding';if(g.stage==='queue')return 'queue';if(g.fullRideCooldown>FULL_RIDE_COOLDOWN-4)return 'queueFull';if(g.stage==='headingRide')return 'destination';if(g.cooldown>2&&g.ridesTaken>0)return 'enjoyed';
+   if(g.stage==='shopLine'||g.stage==='headingShop')return g.indoorTrip?'browsing':'shopping';if(g.shopCooldown>8&&g.shopThought)return g.shopThought;if(g.stage==='riding')return 'riding';if(g.stage==='queue')return 'queue';if(g.fullRideCooldown>FULL_RIDE_COOLDOWN-4)return 'queueFull';if(g.stage==='headingRide')return 'destination';if(g.cooldown>2&&g.ridesTaken>0)return 'enjoyed';
    if(g.stage==='leaving'||g.stage==='outside')return g.hunger>84?'hungry':g.thirst>84?'thirsty':g.toilet>84?'toilet':'leaving';
    const needs=[['hungry',g.hunger],['thirsty',g.thirst],['toilet',g.toilet],['tired',100-g.energy]];
    needs.sort((a,b)=>b[1]-a[1]);if(needs[0][1]>72)return needs[0][0];
@@ -189,7 +200,7 @@ const ParkVisitors=(()=>{
     g.fullRideCooldown=Math.max(0,g.fullRideCooldown-dt);
     g.shopCooldown=Math.max(0,g.shopCooldown-dt);
     Needs.tick(g,dt);
-    if(g.stage==='queue'||g.stage==='riding'||g.stage==='shopLine'||g.stage==='shopExit')continue;
+    if(g.stage==='queue'||g.stage==='riding'||g.stage==='shopLine'||g.stage==='shopEntry'||g.stage==='shopInside'||g.stage==='shopExit')continue;
     if(g.stage==='wandering'||g.stage==='headingRide'||g.stage==='headingShop'){
      const effects=g.stage==='headingShop'?shops.shops.get(g.shopId)?.def.effects:null;
      if((g.stage==='wandering'&&g.elapsed>=g.patience)||(g.stage==='headingRide'||g.stage==='headingShop')&&g.elapsed>=90||Math.max(effects?.hunger?0:g.hunger,effects?.thirst?0:g.thirst,effects?.toilet?0:g.toilet)>96||g.mood<18){g.stage='leaving';g.rideId=null;g.thought='leaving';if(g.target===null)chooseNext(g)}
