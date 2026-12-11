@@ -62,6 +62,7 @@ jobs:
           node --check creation/texture-app.js
           node --check creation/texture-worker.js
           node tests/test-texture.cjs
+          node --check creation/asset-scenery.js
           node --check creation/asset-core.js
           node --check creation/asset-renderer.js
           node --check creation/asset-app.js
