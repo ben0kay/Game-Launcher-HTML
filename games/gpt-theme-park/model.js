@@ -15,9 +15,28 @@ const ParkModel=(()=>{
   ride:{kind:'track',price:6,minRiders:4,wait:18,slots:Array.from({length:4},(_,i)=>({forward:i<2?.39:-.42,lateral:i%2?.32:-.32,y:.23,accessible:false}))},
   ports:[{role:'entrance',x:1,z:4,dx:0,dz:1,apron:1.5},{role:'exit',x:4,z:4,dx:0,dz:1,apron:1.5}]},
  lemonade:{name:'Lemonade stand',cat:'shops',w:2,h:2,cost:450,service:{need:'thirst',threshold:60,relief:50,price:3,seconds:1.5,capacity:2}},
- tree:{name:'Shade tree',cat:'scenery',w:1,h:1,cost:90},flower:{name:'Flower bed',cat:'scenery',w:1,h:1,cost:55},bench:{name:'Park bench',cat:'scenery',w:1,h:1,cost:75}
+ tree:{name:'Shade tree',cat:'scenery',w:1,h:1,cost:90},flower:{name:'Flower bed',cat:'scenery',w:1,h:1,cost:55},bench:{name:'Park bench',cat:'scenery',w:1,h:1,cost:75},
+ pine:{name:"Pine tree",cat:'scenery',w:1,h:1,cost:110,height:3.7},
+ birch:{name:"Birch tree",cat:'scenery',w:1,h:1,cost:120,height:3.6},
+ maple:{name:"Autumn maple",cat:'scenery',w:1,h:1,cost:135,height:2.9},
+ palm:{name:"Palm tree",cat:'scenery',w:1,h:1,cost:145,height:3.4},
+ roses:{name:"Rose planter",cat:'scenery',w:1,h:1,cost:75,height:0.68},
+ tulips:{name:"Tulip bed",cat:'scenery',w:1,h:1,cost:65,height:0.65},
+ sunflowers:{name:"Sunflower bed",cat:'scenery',w:1,h:1,cost:85,height:1.25},
+ shrub:{name:"Rounded shrub",cat:'scenery',w:1,h:1,cost:45,height:0.9},
+ hedge:{name:"Trimmed hedge",cat:'scenery',w:1,h:1,cost:60,height:0.92},
+ topiary:{name:"Topiary",cat:'scenery',w:1,h:1,cost:100,height:1.85},
+ ornamental_grass:{name:"Ornamental grass",cat:'scenery',w:1,h:1,cost:40,height:0.8},
+ iron_bench:{name:"Ornate bench",cat:'scenery',w:1,h:1,cost:110,height:0.85},
+ picnic:{name:"Picnic table",cat:'scenery',w:1,h:1,cost:145,height:0.85},
+ bin:{name:"Park bin",cat:'scenery',w:1,h:1,cost:35,height:0.82},
+ lantern:{name:"Garden lantern",cat:'scenery',w:1,h:1,cost:85,height:2.15},
+ tall_lamp:{name:"Tall park lamp",cat:'scenery',w:1,h:1,cost:160,height:3.5},
+ fountain:{name:"Stone fountain",cat:'scenery',w:1,h:1,cost:240,height:1.55},
+ statue:{name:"Star monument",cat:'scenery',w:1,h:1,cost:190,height:2.4}
  };
- const catalogue={paths:{title:'Paths',icon:'path',ids:['garden','plaza','queue']},rides:{title:'Attractions',icon:'wheel',ids:['carousel','coaster','splash']},shops:{title:'Food & shops',icon:'shop',ids:['lemonade']},scenery:{title:'Scenery',icon:'tree',ids:['tree','flower','bench']},staff:{title:'Staff',icon:'staff',future:['Janitor','Mechanic','Entertainer']},manage:{title:'Park management',icon:'chart',future:['Finances','Guest thoughts','Park rating']}};
+ const sceneryGroups=[{"key":"trees","title":"Trees","icon":"tree","ids":["tree","pine","birch","maple","palm"]},{"key":"flowers","title":"Flowers","icon":"flower","ids":["flower","roses","tulips","sunflowers"]},{"key":"shrubs","title":"Shrubs","icon":"shrubs","ids":["shrub","hedge","topiary","ornamental_grass"]},{"key":"furniture","title":"Furniture","icon":"bench","ids":["bench","iron_bench","picnic","bin"]},{"key":"decor","title":"Decor","icon":"decor","ids":["lantern","tall_lamp","fountain","statue"]}];
+ const catalogue={paths:{title:'Paths',icon:'path',ids:['garden','plaza','queue']},rides:{title:'Attractions',icon:'wheel',ids:['carousel','coaster','splash']},shops:{title:'Food & shops',icon:'shop',ids:['lemonade']},scenery:{title:'Scenery',icon:'tree',ids:sceneryGroups.flatMap(g=>g.ids),groups:sceneryGroups},staff:{title:'Staff',icon:'staff',future:['Janitor','Mechanic','Entertainer']},manage:{title:'Park management',icon:'chart',future:['Finances','Guest thoughts','Park rating']}};
  const defaults=()=>({version:3,minutes:540,speed:1,cash:25000,builds:[]});
  function footprint(id,x,z,rot=0){const i=items[id];if(!i)return null;return {x,z,w:rot%2?i.h:i.w,h:rot%2?i.w:i.h}}
  const inside=(x,z)=>Number.isInteger(x)&&Number.isInteger(z)&&x>=0&&z>=0&&x<GRID&&z<GRID;
