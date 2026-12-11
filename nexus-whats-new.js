@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gps-lod-throttle","date":"2026-12-11","area":"GPS","summary":"Throttled dynamic detail checks during continuous camera zoom so the LOD system avoids per-frame polling.","href":"gps.html"},
   {"id":"2026-12-11-gps-dynamic-detail","date":"2026-12-11","area":"GPS","summary":"Added optional speed- and zoom-aware dynamic map detail, with hysteresis, building-range adjustment and reversible scenery-layer reduction.","href":"gps.html"},
   {"id":"2026-12-11-asset-lighting-02b","date":"2026-12-11","area":"Creation Studio","summary":"Added Asset Tools lighting studio with nine environment presets, adjustable key/fill/rim lights, exposure, projected ground shadows and shared Phase 02B roadmap.","href":"creation-assets.html"},
   {"id":"2026-12-11-gps-detail-zoom-compat","date":"2026-12-11","area":"GPS","summary":"Preserved provider zoom-dependent colour expressions in enhanced geography and road styling.","href":"gps.html"},

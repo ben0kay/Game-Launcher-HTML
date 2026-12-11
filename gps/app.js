@@ -734,7 +734,9 @@ try{
  map.addControl(new maplibregl.AttributionControl({compact:false}),'bottom-right');
  if('ResizeObserver' in window){const observer=new ResizeObserver(measureDriveLayout);observer.observe(map.getContainer());observer.observe($('map-shell').querySelector('.map-bottom'));}else measureDriveLayout();
  map.on('style.load',restoreOverlays);
- map.on('zoomend',()=>{if(!document.hidden)applyDynamicLOD()});
+ // Programmatic adaptive-camera jumpTo can emit zoomend at animation rate.
+ let lastLODZoomCheck=-Infinity;
+ map.on('zoomend',()=>{const now=performance.now();if(!document.hidden&&now-lastLODZoomCheck>=250){lastLODZoomCheck=now;applyDynamicLOD()}});
  map.on('load',()=>{if(!ready)restoreOverlays();if(skin==='nexus-dark'&&skinRequest===0)setSkin(skin,false)});
  map.on('rotate',()=>{const n=['N','NE','E','SE','S','SW','W','NW'][Math.round(((map.getBearing()+360)%360)/45)%8];if($('map-heading').textContent!==n)show('map-heading',n)});map.on('dragstart',()=>setFollow(false));map.on('rotatestart',e=>{if(e.originalEvent)setFollow(false)});map.on('pitchstart',e=>{if(e.originalEvent)setFollow(false)});map.on('zoomstart',e=>{if(e.originalEvent)setFollow(false)});map.on('click',e=>{if($('pick').checked){setDestination([e.lngLat.lng,e.lngLat.lat],'Map waypoint');$('pick').checked=false;control('map-pick',false);}});
  map.on('error',e=>{if(!handleGraphicsError(e))show('map-state','Map connection issue — GPS readings may still work.');});
