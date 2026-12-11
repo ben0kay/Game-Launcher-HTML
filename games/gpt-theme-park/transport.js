@@ -1,0 +1,52 @@
+'use strict';
+// Lightweight frontage logistics. No road pathfinding: shared, authored lanes and parking stalls.
+const ParkTransport=(()=>{
+ const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js'),F=M.FRONTAGE;
+ const point=(x,z)=>({x,z}),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+ const colors=['#d9685c','#518bb7','#e7bc65','#69988b','#d4dce5','#a18bc4'];
+ function route(points){const result=[points[0]];for(let i=1;i<points.length-1;i++){const a=points[i-1],b=points[i],c=points[i+1],r=Math.min(2.1,dist(a,b)*.38,dist(b,c)*.38);if(r<.01)continue;const p=point(b.x+(a.x-b.x)*r/dist(a,b),b.z+(a.z-b.z)*r/dist(a,b)),q=point(b.x+(c.x-b.x)*r/dist(b,c),b.z+(c.z-b.z)*r/dist(b,c));result.push(p);for(let j=1;j<=5;j++){const t=j/5,u=1-t;result.push(point(u*u*p.x+2*u*t*b.x+t*t*q.x,u*u*p.z+2*u*t*b.z+t*t*q.z))}}result.push(points.at(-1));return result}
+ function carIn(s){return [point(M.LAND.minX-8,92),point(s.drive-7,92),point(s.drive,98),point(s.drive,s.aisle),point(s.x,s.aisle),point(s.x,s.z)]}
+ function carOut(s){return [point(s.x,s.z),point(s.x,s.aisle),point(s.drive,s.aisle),point(s.drive,98),point(s.drive+7,92),point(M.LAND.maxX+8,92)]}
+ function coachIn(x){return [point(M.LAND.maxX+12,88),point(70,88),point(59,84),point(x,84)]}
+ function coachOut(x){return [point(x,84),point(21,84),point(10,88),point(M.LAND.minX-12,88)]}
+ function walkCar(s){return [point(s.x,s.z+(s.aisle>s.z?2.8:-2.8)),point(s.x,s.aisle),point(40,s.aisle),point(40,97),point(40,86),point(40,81)]}
+ function walkCoach(x){return [point(x,82.5),point(x,81.2),point(40,81.2)]}
+ function create({random=Math.random,limit=8,coachEvery=26}={}){
+  let vehicles=[],serial=0,clock=0,lastCoach=-coachEvery+9,carCount=0,coachCount=0,passengers=0;
+  const pick=a=>a[Math.min(a.length-1,Math.floor(random()*a.length))];
+  function start(v,points,state){v.route=route(points);v.index=1;v.state=state;v.x=points[0].x;v.z=points[0].z;v.heading=Math.atan2(v.route[1].x-v.x,v.route[1].z-v.z)}
+  function advance(v,dt){let left=dt*(v.type==='coach'?12:15);while(left>0&&v.index<v.route.length){const q=v.route[v.index],dx=q.x-v.x,dz=q.z-v.z,d=Math.hypot(dx,dz);if(d>.0001){v.heading=Math.atan2(dx,dz);const step=Math.min(d,left);v.x+=dx/d*step;v.z+=dz/d*step;left-=step}if(d<.0001||Math.hypot(q.x-v.x,q.z-v.z)<.001){v.x=q.x;v.z=q.z;v.index++}else break}return v.index>=v.route.length}
+  function tick(dt,{room=0,gate=false,unload=()=>0,groupPresent=()=>false}={}){
+   clock+=dt;const reserved=()=>vehicles.reduce((n,v)=>n+(v.unloaded?0:v.count),0);
+   const busy=()=>vehicles.some(v=>v.type==='car'&&(v.state==='inbound'||v.state==='outbound'));
+   // Keep moving cars serialized; coaches use the opposite carriageway and a separate stop.
+   for(const v of vehicles){
+    if(v.state==='inbound'||v.state==='outbound'){
+     if(!advance(v,dt))continue;
+     if(v.state==='outbound'){v.state='gone';continue}
+     v.state='stopped';v.wait=0;
+    }
+    if(v.state==='stopped'){
+     v.wait+=dt;if(v.wait<1.1)continue;
+     if(!gate){if(v.wait>12){v.unloaded=true;v.state='parked'}continue}
+     const n=unload(v);if(n!==v.count)continue;v.unloaded=true;passengers+=n;v.state='parked';v.wait=0;
+    }
+    if(v.state==='parked'){
+     v.wait+=dt;
+     if(v.type==='coach'&&v.wait>=2.5){start(v,coachOut(v.stop),'outbound');continue}
+     if(v.type==='car'&&v.wait>=4&&!groupPresent(v.id)&&!busy()){start(v,carOut(v.slot),'outbound')}
+    }
+   }
+   vehicles=vehicles.filter(v=>v.state!=='gone');
+   let free=room-reserved();if(!gate||vehicles.length>=limit||free<2)return;
+   const coachDue=clock-lastCoach>=coachEvery;
+   if(coachDue&&free>=7&&!vehicles.some(v=>v.type==='coach')){const count=Math.min(free,10+Math.floor(random()*5));const stop=53;const v={id:++serial,type:'coach',color:1,count,stop,unloaded:false,wait:0,walk:walkCoach(stop)};start(v,coachIn(stop),'inbound');vehicles.push(v);lastCoach=clock;coachCount++;return}
+   if(busy()||clock<2||vehicles.filter(v=>v.type==='car').length>=limit-1)return;
+   const occupied=new Set(vehicles.filter(v=>v.slot).map(v=>v.slot));const choices=M.PARKING_SLOTS.filter(s=>!occupied.has(s)&&!s.accessible).sort((a,b)=>Math.abs(a.x-40)+a.z*.18-Math.abs(b.x-40)-b.z*.18);if(!choices.length)return;
+   const slot=pick(choices.slice(0,Math.min(choices.length,12))),count=Math.min(free,2+Math.floor(random()*4)),v={id:++serial,type:'car',color:Math.floor(random()*colors.length),count,slot,unloaded:false,wait:0,walk:walkCar(slot)};start(v,carIn(slot),'inbound');vehicles.push(v);carCount++;
+  }
+  return {tick,get vehicles(){return vehicles},stats:()=>({cars:carCount,coaches:coachCount,passengers,parked:vehicles.filter(v=>v.state==='parked'&&v.type==='car').length})}
+ }
+ return {create,colors,carIn,carOut,coachIn,coachOut,walkCar,walkCoach,route};
+})();
+if(typeof module!=='undefined')module.exports=ParkTransport;
