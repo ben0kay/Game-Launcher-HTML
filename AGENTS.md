@@ -148,6 +148,14 @@ Example (illustrative metadata only; never register this fictitious game):
 - Verify the resulting commit and paths on GitHub. GitHub Pages deployment can lag behind the commit; distinguish a successful push from verified live deployment.
 - Report game titles, categories, artwork, Info coverage, Perchance links, total game count, commit reference, any missing inputs and actual test results. Explicitly state any limitations or assumptions.
 
+## 7A. Nexus homepage — mandatory What's New entry for every commit
+
+- For **every intentional commit to main** (including new features, fixes, game uploads, metadata, link changes and documentation), update `nexus-whats-new.js` in that same commit. This applies to all contributors/agents and all sections of the repository, not just the arcade.
+- Prepend one concise entry with a unique stable `id`, actual commit date in America/Toronto (`YYYY-MM-DD`), short `area`, and a plain-language `summary` of the change. Use the optional `href` for a relevant existing relative page link. Keep entries newest first and preserve older entries. Do not invent deployment or testing claims. No need to include a commit SHA in its own entry.
+- Use one short summary for all changes in the commit rather than several bullets for individual files. Related historical commits may be grouped when backfilling. If a change is solely maintenance, describe it briefly. Never put credentials, personal appointments, private notes or sensitive details in the public changelog.
+- Automated routine snapshot commits to the separate `news-data` branch are exempt; do not flood the homepage with collection refreshes. Do not create a second recursive commit merely to log the changelog update.
+- Verify the new entry exists, has a valid date and unique ID, and the dashboard still renders the newest five with older entries available under the expandable archive. Include the changelog in the final diff review.
+
 ## Completion checklist
 
 - [ ] New/replaced HTML exports identified and inspected.
@@ -161,6 +169,7 @@ Example (illustrative metadata only; never register this fictitious game):
 - [ ] README inventory and compatibility notes updated.
 - [ ] Existing games, IDs and saves preserved.
 - [ ] Verification performed to available tooling; limitations documented.
+- [ ] Updated the homepage What's New entry in the same main-branch commit.
 - [ ] Commit pushed and verified, unless the owner asked otherwise.
 
 **Design principle:** keep the launcher catalogue-driven, easy to expand and consistent across all games. A new upload should feel like a fully integrated member of Ben's Arcade, not just another HTML hyperlink.

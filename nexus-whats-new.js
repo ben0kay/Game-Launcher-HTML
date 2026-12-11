@@ -1,0 +1,91 @@
+'use strict';
+// Public, curated changelog. Prepend an entry for every intentional main-branch commit.
+// Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
+const NexusUpdates = [
+  {
+    "id": "2026-12-11-whats-new",
+    "date": "2026-12-11",
+    "area": "Nexus",
+    "summary": "Added this What's New panel and a repository-wide rule to record future changes.",
+    "href": "index.html#whats-new"
+  },
+  {
+    "id": "2026-12-11-creation-studio",
+    "date": "2026-12-11",
+    "area": "Creation Studio",
+    "summary": "New 3D terrain generator, adjustable seeds and elevation, four future tool tabs and dedicated roadmaps.",
+    "href": "creation-studio.html"
+  },
+  {
+    "id": "2026-12-11-watchlist",
+    "date": "2026-12-11",
+    "area": "Watchlist",
+    "summary": "Added The Guest (2014) to the shared watchlist.",
+    "href": "watchlist.html"
+  },
+  {
+    "id": "2026-12-10-gps-smoothing",
+    "date": "2026-12-10",
+    "area": "GPS",
+    "summary": "Improved GPS display smoothness, bounded position prediction and live fix diagnostics.",
+    "href": "gps.html"
+  },
+  {
+    "id": "2026-12-10-gps-navigation",
+    "date": "2026-12-10",
+    "area": "GPS",
+    "summary": "Added live trip tracking, place search, route guidance and fullscreen map controls without a paid API key.",
+    "href": "gps.html"
+  },
+  {
+    "id": "2026-12-10-ai-news",
+    "date": "2026-12-10",
+    "area": "News Station",
+    "summary": "Expanded AI news sources, added topic filters and a dedicated AI headlines widget on the dashboard.",
+    "href": "news.html?category=AI"
+  },
+  {
+    "id": "2026-12-10-nexus",
+    "date": "2026-12-10",
+    "area": "Nexus",
+    "summary": "Introduced Ben's Nexus dashboard, shared navigation, quick launch and personal overview widgets.",
+    "href": "index.html"
+  },
+  {
+    "id": "2026-12-10-planner-science",
+    "date": "2026-12-10",
+    "area": "Planner & Science",
+    "summary": "Added a calendar with device-local saving and backup tools, plus three interactive science experiments.",
+    "href": "science-lab.html"
+  },
+  {
+    "id": "2026-12-10-map-heat",
+    "date": "2026-12-10",
+    "area": "World Monitor",
+    "summary": "Added weather heat overlays, fire detection density, country shading and marker/overlay display options.",
+    "href": "news.html"
+  },
+  {
+    "id": "2026-12-10-space-weather",
+    "date": "2026-12-10",
+    "area": "Space & Weather",
+    "summary": "Added Space & Technology monitor, launch countdowns, ISS tracking, asteroid approaches and environmental map modes.",
+    "href": "news-space.html"
+  },
+  {
+    "id": "2026-12-10-disaster-layers",
+    "date": "2026-12-10",
+    "area": "World Monitor",
+    "summary": "Expanded disaster layers and global satellite fire detections; upgraded map detail, labels and source health.",
+    "href": "news.html"
+  }
+];
+if(typeof module!=='undefined')module.exports=NexusUpdates;
+if(typeof document!=='undefined')(()=>{
+ const root=document.getElementById('whats-new');if(!root)return;
+ const latest=root.querySelector('#updates-latest'),older=root.querySelector('#updates-older'),archive=root.querySelector('#updates-archive'),count=root.querySelector('#updates-count');
+ function entry(e){const li=document.createElement('li'),time=document.createElement('time'),body=document.createElement('div'),title=document.createElement('strong'),text=document.createElement('span');time.dateTime=e.date;time.textContent=new Date(e.date+'T12:00:00Z').toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});title.textContent=e.area;text.textContent=' — '+e.summary;body.append(title,text);
+ if(typeof e.href==='string'&&/^[a-z0-9][a-z0-9-]*\.html(?:[?#][a-z0-9_=&%-]+)?$/i.test(e.href)){const a=document.createElement('a');a.href=e.href;a.textContent='Open ↗';a.className='update-link';a.setAttribute('aria-label','Open '+e.area);body.append(' ',a)}
+ li.append(time,body);return li}
+ const entries=NexusUpdates.slice().sort((a,b)=>b.date.localeCompare(a.date));latest.replaceChildren(...entries.slice(0,5).map(entry));older.replaceChildren(...entries.slice(5).map(entry));archive.hidden=entries.length<=5;count.textContent=entries.length>5?'Show '+(entries.length-5)+' earlier updates':'Earlier updates';
+})();

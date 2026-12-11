@@ -8,6 +8,9 @@ on:
       - 'creation/**'
       - 'creation-*.html'
       - 'tests/test-creation.cjs'
+      - 'nexus-whats-new.js'
+      - 'tests/test-whats-new.cjs'
+      - 'index.html'
       - 'planner.html'
       - 'science-lab.html'
       - 'tests/test-tools.cjs'
@@ -31,3 +34,5 @@ jobs:
           node --check creation/terrain-worker.js
           node --check creation/terrain-app.js
           node tests/test-creation.cjs
+          node --check nexus-whats-new.js
+          node tests/test-whats-new.cjs

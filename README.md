@@ -14,6 +14,7 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 | --- | --- |
 | `AGENTS.md` | Mandatory game-integration standard for AI contributors. |
 | `index.html` | Nexus dashboard: upcoming events, publisher headlines, grocery list, watchlist and quick launch. |
+| `nexus-whats-new.js` | Shared public What's New changelog, maintained in every intentional main-branch commit. |
 | `nexus-data.js` | Shared public calendar entries and watchlist; edit here to update both dashboard and dedicated pages. |
 | `nexus-dashboard.js`, `nexus-dashboard.css`, `nexus-history.js` | Dashboard widgets and device-local visit history. |
 | `planner.html`, `planner/` | Local-only Life Planner calendar, event editing and JSON backup/restore. |
@@ -252,3 +253,7 @@ Science Lab is nested under the existing Space & Technology sub-tab (not a new h
 ### Creation Studio — phases 1 and 2
 
 A Games-level sub-tab alongside Game library and Prompt Toolbox, with horizontal terrain, dungeon, texture, planet and asset navigation. Each tool has an independent footer-linked roadmap page; non-terrain generators are explicitly empty placeholders. Terrain Generator uses deterministic layered value noise, domain warping, adjustable amplitude/frequency/roughness/ridges/flatness/detail and rolling/mountain/plain/plateau/island profiles. Full height fields range from 128² to 1024² over a 2 km square. Generation uses a local worker with main-thread fallback. Native WebGL mesh preview (up to 192² vertices, smoothed normals and directional lighting), orbit/pinch/wheel zoom, fullscreen where supported and 2D/heightmap fallback; palette is visual only. No third-party dependencies, APIs, water, erosion, actual biome/vegetation systems or file exports at this stage. Seed and controls reproduce height fields, not saved cross-device presets. Automated deterministic numerical and navigation tests are included; browser/GPU and mobile behavior require a smoke test.
+
+### Nexus What's New
+
+The dashboard shows the latest five curated dated site updates, with an expandable archive and link to GitHub commit history. Entries are repository-shared (not browser-local) and are rendered as text, with optional validated relative navigation links. The initial history groups related earlier commits into readable summaries. AGENTS.md section 7A requires one concise entry in every intentional main-branch commit; routine automated news-data snapshot commits are exempt. This is a contributor maintenance convention, not an automatic GitHub API feed.
