@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-unit-simulation-07","date":"2026-12-11","area":"Creation Studio","summary":"SIM-07: budgeted A*, shared routes and flow fields, portal crossing routes, ranged firing goals and navigation queue diagnostics.","href":"creation-units.html"},
   {"id":"2026-12-11-gpt-theme-hospital-phase-01","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Hospital v0.1: isometric hospital sandbox, six build items, compact navy interface, camera, construction validation and local save/continue. Patient simulation is planned.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-phase-042","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.4.2: preset 12 × 12 looping coaster with station and supports, right-click construction cancel, cyan structure selection and flush ride access paving.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-phase-041","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.4.1: sleek compact navy UI, ninefold surrounding landscape, tall starter park walls, extended road, coach drop-off bay, pedestrian crossing, parking and land overview camera.","href":"arcade.html"},
