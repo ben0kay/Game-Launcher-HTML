@@ -17,6 +17,40 @@
  function isQueue(){return selected==='queue'}
  function queueBusy(q){const r=q&&visitors.rides.rides.get(M.ownerKey(q.ride));return !!(r&&(r.queue.length||r.riders.length))}
  function pathPlan(a,b){if(!isQueue())return M.pathRect(state,selected,a,b,occupied);const plan=M.queuePlan(state,a,b,occupied);if(plan.ok&&queueBusy(M.queueStart(state,a,occupied)))return {...plan,ok:false,reason:'Close ride and let guests finish before extending queue'};return plan}
+ // Queue handles share the model's authoritative endpoints, not the warning icons.
+ const touchUI=matchMedia('(any-pointer: coarse)');
+ let queueTargetRevision=-1,queueTargets=[];
+ function queueHandles(){
+  if(queueTargetRevision!==revision){
+   queueTargetRevision=revision;queueTargets=[];
+   for(const b of state.builds)if(M.items[b.id]?.ports){
+    const q=M.queueInfo(state,M.ownerKey(b),occupied);
+    if(q)queueTargets.push(q);
+   }
+  }
+  return queueTargets;
+ }
+ function touchQueueStart(p,tile){
+  const exact=M.queueStart(state,tile,occupied);
+  if(exact)return queueBusy(exact)?null:tile;
+  // A small screen-space tolerance makes the visible blue handle easy to grab.
+  let best=null,distance=16;
+  for(const q of queueHandles()){
+   if(queueBusy(q))continue;
+   const t=q.tail,v=S.project((t.x+.5)*M.TILE,.2,(t.z+.5)*M.TILE);
+   if(!v)continue;
+   const d=Math.hypot(v.x-p.x,v.y-p.y);
+   if(d<distance){distance=d;best=t}
+  }
+  return best?{x:best.x,z:best.z}:null;
+ }
+ function pathEnd(p,drag){
+  const t=tileAt(p);
+  if(!t||!drag?.touchQueue)return t;
+  const a=drag.start,dx=t.x-a.x,dz=t.z-a.z;
+  // Straight segments remain mandatory. Snap touch drags to the dominant tile axis.
+  return Math.abs(dx)>=Math.abs(dz)?{x:t.x,z:a.z}:{x:a.x,z:t.z};
+ }
  function placementActive(){return inPark&&!!(selected||trackEdit||moving)}
  function syncPlacement(){
   const active=placementActive(),hud=$('placement-hud'),footer=document.querySelector('.bottom'),camera=document.querySelector('.camera-tools'),legend=$('access-legend'),pan=$('pan-mode');
@@ -147,8 +181,8 @@
  }
  const t=target(lastPointer);
  if(removing){if(t&&M.inside(t.x,t.z)){const n=M.removalIndex(state,t.x,t.z,occupied);if(n!==undefined){const b=state.builds[n];ghost={ok:false,f:M.footprint(b.id,b.x,b.z,b.rot)};const reason=M.removalReason(state,b);statusText(reason||'Remove '+M.items[b.id].name+' · No refund',!!reason);return}}statusText('Remove mode · Tap a constructed object');return}
- const i=M.items[selected];if(!t){statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+(isQueue()?' / tile · Start at blue ride entrance or queue end':isPath()?' / tile · Drag a rectangle':i.ports?' · Blue IN / orange OUT · R rotates':i.cat==='shops'?' · Move near paving to snap':i.cat==='scenery'?' · Tap grass or public paving':' · Tap grass to build'));return}
- if(isPath()){const a=pathDrag?.start||t,r=pathPlan(a,t);
+ const i=M.items[selected];if(!t){statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+(isQueue()?(phone.matches||touchUI.matches?' / tile · Drag blue handle · Elsewhere pan':' / tile · Start at blue ride entrance or queue end'):isPath()?' / tile · Drag a rectangle':i.ports?' · Blue IN / orange OUT · R rotates':i.cat==='shops'?' · Move near paving to snap':i.cat==='scenery'?' · Tap grass or public paving':' · Tap grass to build'));return}
+ if(isPath()){const a=pathDrag?.start||t,end=pathDrag?pathEnd(lastPointer,pathDrag):t,r=pathPlan(a,end);
   if(isQueue()&&!pathDrag){const q=M.queueStart(state,t,occupied);const busy=queueBusy(q);ghost={ok:!!q&&!busy,f:{x:t.x,z:t.z,w:1,h:1},queue:true,tiles:[t]};statusText(q?(busy?'Close ride and let guests finish before extending queue':q.complete?'Connected · drag to extend the free end':'Drag from here in a straight line'):'Start at blue ride entrance or free queue end',!q||busy);return}
   ghost=r.f?{ok:r.ok,f:r.f,path:!isQueue(),queue:isQueue(),tiles:r.tiles}:null;statusText(r.ok?r.count+' tile'+(r.count===1?'':'s')+' · $'+r.cost.toLocaleString('en-US')+' · '+(isQueue()?r.reason:'Release to build'):r.reason,!r.ok);return}
  const r=M.check(state,selected,t.x,t.z,t.rot,occupied);
@@ -173,22 +207,25 @@
  function paintRideMarkers(){
   if(!inPark||!S.available){clearRideMarkers();return}
   const bounds=canvas.getBoundingClientRect(),visible=new Set();
-  function marker(key,x,y,z,label,eta=''){
+  function marker(key,x,y,z,label,eta='',handle=false){
    const p=S.project(x,y,z);
    if(!p||p.x<bounds.left+12||p.x>bounds.right-12||p.y<bounds.top+22||p.y>bounds.bottom-10)return;
    visible.add(key);let node=rideMarkers.get(key);
    if(!node){
     node=document.createElement('span');
-    node.className=eta?'ride-world-marker construction-marker':'ride-world-marker access-warning';
+    node.className=handle?'ride-world-marker queue-handle':eta?'ride-world-marker construction-marker':'ride-world-marker access-warning';
     node.title=label;node.setAttribute('aria-label',label);
     $('ride-world-markers').append(node);rideMarkers.set(key,node);
    }
-   const text=eta||'!';
+   const text=handle?'↔':eta||'!';
    if(node.textContent!==text)node.textContent=text;
-   node.style.transform='translate('+Math.round(p.x)+'px,'+Math.round(p.y)+'px) translate(-50%,-100%)';
+   node.style.transform='translate('+Math.round(p.x)+'px,'+Math.round(p.y)+'px) translate(-50%,'+(handle?'-50%':'-100%')+')';
   }
+  const handles=isQueue()&&(phone.matches||touchUI.matches)?queueHandles().filter(q=>!queueBusy(q)):[];
+  const handleOwners=new Set(handles.map(q=>M.ownerKey(q.ride)));
+  for(const q of handles){const t=q.tail;marker(M.ownerKey(q.ride)+':touch-handle',(t.x+.5)*M.TILE,.2,(t.z+.5)*M.TILE,'Drag here to build queue','',true)}
   for(const r of visitors.rides.rides.values()){
-   for(const p of r.warnings)marker(r.id+':'+p.kind,(p.x+.5)*2,1.15,(p.z+.5)*2,p.label);
+   for(const p of r.warnings)if(!handleOwners.has(r.id)||!['entrance','queue'].includes(p.kind))marker(r.id+':'+p.kind,(p.x+.5)*2,1.15,(p.z+.5)*2,p.label);
    const stage=M.constructionStatus(r.build,state.minutes);
    if(!stage)continue;
    const [entry,exit]=M.buildingPorts(r.build);
@@ -434,9 +471,49 @@
  function active(){return inPark&&S.available&&!settingsDialog.open&&!menuDialog.open&&!saveDialog.open}
  canvas.addEventListener('contextmenu',e=>{if(inPark)e.preventDefault()});
  canvas.addEventListener('wheel',e=>{if(!active())return;e.preventDefault();lastPointer=point(e);cameraChange(()=>S.zoom(Math.exp(Math.max(-300,Math.min(300,e.deltaY))*.0015)))},{passive:false});
- canvas.addEventListener('pointerdown',e=>{if(!active()||e.button>2)return;e.preventDefault();if(!pointers.size){gesture=e.button!==0||e.altKey;pinchDistance=0;pathDrag=null}const p=point(e);pointers.set(e.pointerId,{...p,startX:p.x,startY:p.y,button:e.button});try{canvas.setPointerCapture(e.pointerId)}catch{}if(pointers.size>1){gesture=true;pathDrag=null;const a=[...pointers.values()];pinchDistance=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}else if((isPath()||isLand())&&!gesture&&e.button===0){const start=tileAt(p);if(start){pathDrag={start,pointerId:e.pointerId};if(isLand()&&landMode==='brush'){pathDrag.plots=new Map();extendLandStroke(pathDrag,start)}}}lastPointer=p;updateGhost();invalidate()});
- canvas.addEventListener('pointermove',e=>{if(!active())return;const p=point(e),old=pointers.get(e.pointerId);lastPointer=p;if(old){const dx=p.x-old.x,dy=p.y-old.y;const before=[...pointers.values()];pointers.set(e.pointerId,{...old,...p});if(pointers.size>1){gesture=true;const a=[...pointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinchDistance&&d>4)S.zoom(pinchDistance/d);pinchDistance=d;S.pan((a[0].x+a[1].x-before[0].x-before[1].x)/2,(a[0].y+a[1].y-before[0].y-before[1].y)/2)}else if(!pathDrag){if(Math.hypot(p.x-old.startX,p.y-old.startY)>5)gesture=true;if(gesture){if(old.button===2||e.altKey)S.rotate(dx*.008);else S.pan(dx,dy)}}canvas.classList.toggle('dragging',gesture)}if(pathDrag?.pointerId===e.pointerId&&pathDrag.plots&&!gesture)extendLandStroke(pathDrag,tileAt(p));updateGhost();invalidate()});
- function finish(e,cancel=false){const old=pointers.get(e.pointerId);if(!old)return;pointers.delete(e.pointerId);if(!cancel&&old.button===2&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=5&&(trackEdit||moving||selected||removing)){gesture=true;pathDrag=null;lastPointer=null;if(trackEdit){undoPoint();updateGhost();invalidate()}else setCategory(null)}else if(pathDrag?.pointerId===e.pointerId){const drag=pathDrag,start=drag.start;pathDrag=null;if(!cancel&&!gesture&&!pointers.size&&active())(isLand()?commitLand:commitPath)(start,tileAt(point(e)),drag);else{updateGhost();invalidate()}}else if(!cancel&&!gesture&&!pointers.size&&old.button===0&&active())build(point(e),e.pointerType==='touch');if(!pointers.size){gesture=false;pinchDistance=0;canvas.classList.remove('dragging')}if(e.pointerType==='touch'){lastPointer=null;updateGhost();invalidate()}}
+ canvas.addEventListener('pointerdown',e=>{
+  if(!active()||e.button>2)return;e.preventDefault();
+  if(!pointers.size){gesture=e.button!==0||e.altKey;pinchDistance=0;pathDrag=null}
+  const p=point(e),touch=e.pointerType==='touch',record={...p,startX:p.x,startY:p.y,button:e.button,touch,queuePan:false};
+  pointers.set(e.pointerId,record);try{canvas.setPointerCapture(e.pointerId)}catch{}
+  if(pointers.size>1){gesture=true;pathDrag=null;const a=[...pointers.values()];pinchDistance=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}
+  else if((isPath()||isLand())&&!gesture&&e.button===0){
+   let start=tileAt(p);
+   if(touch&&isQueue()){start=touchQueueStart(p,start);record.queuePan=!start}
+   if(start){pathDrag={start,pointerId:e.pointerId,touchQueue:touch&&isQueue()};if(isLand()&&landMode==='brush'){pathDrag.plots=new Map();extendLandStroke(pathDrag,start)}}
+  }
+  lastPointer=record.queuePan||gesture?null:p;updateGhost();invalidate()
+ });
+ canvas.addEventListener('pointermove',e=>{
+  if(!active())return;const p=point(e),old=pointers.get(e.pointerId);lastPointer=p;
+  if(old){
+   const dx=p.x-old.x,dy=p.y-old.y,before=[...pointers.values()];
+   pointers.set(e.pointerId,{...old,...p});
+   if(pointers.size>1){gesture=true;pathDrag=null;const a=[...pointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinchDistance&&d>4)S.zoom(pinchDistance/d);pinchDistance=d;S.pan((a[0].x+a[1].x-before[0].x-before[1].x)/2,(a[0].y+a[1].y-before[0].y-before[1].y)/2)}
+   else if(!pathDrag){
+    const wasGesture=gesture;if(Math.hypot(p.x-old.startX,p.y-old.startY)>(old.touch?8:5))gesture=true;
+    if(gesture){if(old.button===2||e.altKey)S.rotate(dx*.008);else if(old.touch&&!wasGesture)S.pan(p.x-old.startX,p.y-old.startY);else S.pan(dx,dy)}
+   }
+   canvas.classList.toggle('dragging',gesture);
+   if(old.touch&&(gesture||old.queuePan))lastPointer=null;
+  }
+  if(pathDrag?.pointerId===e.pointerId&&pathDrag.plots&&!gesture)extendLandStroke(pathDrag,tileAt(p));
+  updateGhost();invalidate()
+ });
+ function finish(e,cancel=false){
+  const old=pointers.get(e.pointerId);if(!old)return;pointers.delete(e.pointerId);
+  if(!cancel&&old.button===2&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=5&&(trackEdit||moving||selected||removing)){gesture=true;pathDrag=null;lastPointer=null;if(trackEdit){undoPoint();updateGhost();invalidate()}else setCategory(null)}
+  else if(pathDrag?.pointerId===e.pointerId){
+   const drag=pathDrag,start=drag.start;pathDrag=null;
+   if(!cancel&&!gesture&&!pointers.size&&active()){
+    const end=pathEnd(point(e),drag);
+    // A tap on an existing endpoint is a harmless no-op; a fresh entrance can lay one tile.
+    if(!(drag.touchQueue&&end&&end.x===start.x&&end.z===start.z&&M.queueStart(state,start,occupied)?.chain.length))(isLand()?commitLand:commitPath)(start,end,drag);
+   }else{updateGhost();invalidate()}
+  }else if(!cancel&&!gesture&&!pointers.size&&old.button===0&&!old.queuePan&&active())build(point(e),e.pointerType==='touch');
+  if(!pointers.size){gesture=false;pinchDistance=0;canvas.classList.remove('dragging')}
+  if(e.pointerType==='touch'){lastPointer=null;updateGhost();invalidate()}
+ }
  canvas.addEventListener('pointerup',e=>finish(e));canvas.addEventListener('pointercancel',e=>finish(e,true));canvas.addEventListener('lostpointercapture',e=>finish(e,true));canvas.addEventListener('pointerleave',()=>{if(!pointers.size){lastPointer=null;updateGhost();invalidate()}});
  document.addEventListener('keydown',e=>{if(!inPark||settingsDialog.open||menuDialog.open||saveDialog.open||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='escape'){if(selectedStructure)closeStructure();else if(trackEdit||moving||selected||removing)clearTool();else if(selectedGuest!==null)closeGuest();else if(category)setCategory(null);else menuDialog.showModal();return}
  if(!S.available)return;const moves={arrowleft:[35,0],a:[35,0],arrowright:[-35,0],d:[-35,0],arrowup:[0,35],w:[0,35],arrowdown:[0,-35],s:[0,-35]};if(moves[k]){e.preventDefault();cameraChange(()=>S.pan(...moves[k]))}else if(k==='q'||k==='e'){e.preventDefault();cameraChange(()=>S.rotate(k==='q'?-.13:.13))}else if(k==='+'||k==='='){e.preventDefault();cameraChange(()=>S.zoom(.87))}else if(k==='-'){e.preventDefault();cameraChange(()=>S.zoom(1.15))}else if(k==='r')rotateBuild()});

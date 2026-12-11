@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-touch-queue","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.17 adds touch queue handles, drag-to-pan outside connectors, straight touch snapping and a less intrusive mobile placement HUD.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-indoor-shops","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.16 adds indoor balloon shop visits with configurable capacity, visit time, and full-shop rerouting.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-balloon-gift-shop","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.15 adds a buildable balloon gift shop with a walk-in model, staged construction and gift tags; visitor shopping is deferred.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-move-trash","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.14 adds glove selection, move previews and direct trash actions for placed objects while preserving public paths when relocating rides.","href":"games/gpt-theme-park/index.html"},

@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.16
+# GPT Theme Park — v0.5.17
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -158,3 +158,7 @@ A $850, 2 × 2 walk-in Balloon gift shop uses stable ID `balloon_shop` and Shop,
 ## v0.5.16 — Indoor shop visits
 
 Visitors enter a completed Balloon gift shop from connected public paving. They disappear inside and rejoin the path through the same door after browsing. The inspector shows live occupancy and saves per-shop capacity and visit duration. Defaults are four visitors and eight simulation seconds. A full shop is skipped, and a visitor already headed there changes plans at the next path tile. Existing guests finish if the capacity is lowered while the shop is occupied. Browsing is free. The same indoor service can be used by future restaurants.
+
+## v0.5.17 — Touch queue placement
+
+Touch users can drag anywhere except a valid blue queue handle to pan while the queue tool remains selected. Grab the ride entrance or free queue endpoint (16 CSS-pixel tolerance) to lay a straight segment, with touch-only dominant-axis snapping and a preview before release. A second finger cancels an uncommitted drag and supports pinch zoom and pan; a tap away from a handle is harmless. Mouse/keyboard queue controls and construction validation are unchanged. Mobile placement legend is shortened, error toasts move below the map controls and do not intercept touches, and visible queue handles replace corresponding entrance/queue warnings only while the tool is active. Ordinary paths and land retain drag-to-build and two-finger camera gestures. Actual phone layout and feel require browser/device verification.

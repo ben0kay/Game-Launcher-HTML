@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.16. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.17. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -411,3 +411,9 @@ Buildable walk-in souvenir shop with stable tags, shared path-facing placement, 
 ### Indoor facility visits
 
 Implemented v0.5.16. The Balloon gift shop uses shared walk-in service, visible entrance/exit movement, bounded per-building capacity, configurable visit duration and full-shop rerouting. Reuse the indoor service for restaurant entry and occupancy in Major Plan 2 Phase 8.
+
+### Touch queue input and placement HUD
+
+**Implemented — device verification outstanding** · v0.5.17
+
+Touch-only connector/endpoint drag detection, pan elsewhere with queue selected, dominant-axis preview/commit, harmless off-handle taps and pinch cancellation. Compact legend, blue grab handles and non-blocking bottom toasts. Desktop input and path rules preserved.

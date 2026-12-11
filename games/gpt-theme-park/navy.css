@@ -165,3 +165,18 @@ dialog{background:var(--chrome);border:1px solid var(--border);border-radius:12p
 .shop-visit-controls label{display:flex;align-items:center;gap:4px}
 .shop-visit-controls input{width:3.8em;min-height:32px;padding:3px;border:1px solid #54738b;border-radius:5px;background:#13253a;color:#e4f2fd}
 @media(max-width:760px){.shop-visit-controls input{min-height:38px;font-size:16px}}
+
+/* Touch placement: compact, non-blocking guidance and a generous queue grab point. */
+.ride-world-marker.queue-handle{width:27px;height:27px;padding:0;display:grid;place-items:center;border-radius:50%;border:2px solid #d6f5ff;background:#21678a;color:#fff;font-size:16px;font-weight:900;box-shadow:0 0 0 3px #64d3f277,0 2px 7px #102739aa;animation:none;pointer-events:none}
+@media(max-width:760px){
+ .placement-active #toast{top:auto;bottom:max(12px,env(safe-area-inset-bottom));max-width:calc(100% - 20px);padding:7px 10px;font-size:12px;pointer-events:none;box-shadow:none}
+ #placement-hud{width:calc(100% - 12px);align-items:flex-end;gap:3px}
+ #placement-hud .camera-tools{gap:3px;padding:3px;max-width:100%;box-shadow:none}
+ #placement-hud .camera-tools button{min-height:38px;min-width:38px;padding:3px 7px}
+ #placement-hud .access-legend{gap:2px 10px;font-size:10px;padding:2px 6px;box-shadow:none}
+ #placement-hud .access-legend .legend-full{display:none}
+ #placement-hud .access-legend .legend-short{display:inline}
+ #placement-hud .build-status{font-size:10px;line-height:1.2;padding:3px 6px;text-align:right;box-shadow:none}
+}
+.legend-short{display:none}
+@media(max-width:760px){#placement-hud .access-legend .legend-short{display:inline}}
