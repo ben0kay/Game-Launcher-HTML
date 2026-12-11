@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.4.8
+# GPT Theme Park — v0.5
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -8,6 +8,7 @@ Independent WebGL browser game. The arcade continues to launch `../gpt-theme-par
 - `track.js` — reusable track planning, curved routing and vehicle transforms.
 - `model.js` — catalogue, grid, construction, finances and saves.
 - `transport.js` — authored vehicle routes, parking reservations and group arrivals.
+- `shops.js` — walk-up shop access, short counter queues, sales and need relief.
 - `visitors.js` — shared path graph, visitor profiles, needs, arrivals, wandering and departure.
 - `scene.js` — WebGL geometry, materials, camera and ground picking.
 - `app.js` — input, build tools, HUD, save/continue and clock.
@@ -63,3 +64,9 @@ The existing navy skin now has colour-coded category accents, illustrated build 
 ## v0.4.8 — Road frontage and vehicle arrivals
 
 The road, coach stopping lane, curb markings, zebra crossing, parking entrances and parking aisles share a consistent visual layout. `PARKING_SLOTS` defines 72 marked stalls, including accessible bays reserved from the current general traffic system. Cars arrive via the public road, take a reserved space, and unload 2–5 guests (adults and, for larger groups, children or teenagers). Passengers emerge individually and follow exterior waypoints via the pedestrian spine and zebra crossing into the normal park graph. Cars wait for all their visitors to return before leaving. Coaches approach from the opposite direction and unload groups of up to 14, depending on available visitor capacity, then depart. Coach guests currently leave through the exterior gate without a return pickup. A connected gate path is required for arrivals. Inbound vehicles reserve group capacity, sharing the existing 36 desktop / 20 portrait guest limits; active vehicles are capped at 8 / 5. Vehicle geometry is cached and transformed per draw. Vehicle traffic uses authored routes and simple serialization, not full traffic collision/yield or parking-demand simulation. Saves retain existing layouts; live vehicle and guest groups regenerate on reload. `node tests/test-gpt-theme-park-transport.cjs` checks group lifecycles and capacity. Simulated geometry checks passed; actual browser performance and appearance remain unverified.
+
+## Phase 5 — Lemonade stands
+
+Select the lemonade stand from Food & shops and hover near public paving to snap its counter to the path. Its foundation matches the facing paving. One reachable frontage tile is enough for service. Visitors join on the left and leave on the right of the counter, using the available frontage to rejoin public paving.
+
+Thirsty guests check reachable counters for space, try a different stand if their first choice fills up, and lose some happiness when they cannot get a drink. Lemonade costs $3 and reduces thirst. The stand inspector shows current line length, sales and revenue. New service buildings can reuse the counter logic by defining a need, service time, capacity, price and relief amount.

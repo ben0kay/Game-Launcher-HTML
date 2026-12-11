@@ -56,17 +56,20 @@
   if(b.route.complete){setCategory('paths');choose('queue');toast('Circuit complete · Connect the queue and exit')}
   rebuild();
  }
- function target(p){const t=tileAt(p);if(!t)return null;if(!selected)return t;const f=M.footprint(selected,0,0,rotation);return {x:t.x-Math.floor(f.w/2),z:t.z-Math.floor(f.h/2)}}
+ function target(p){const t=tileAt(p);if(!t)return null;if(!selected)return t;if(M.items[selected].service)return M.shopPlacement(state,selected,t,rotation,occupied);const f=M.footprint(selected,0,0,rotation);return {x:t.x-Math.floor(f.w/2),z:t.z-Math.floor(f.h/2),rot:rotation}}
  function updateGhost(){$('access-legend').hidden=!inPark||!(isQueue()||M.items[selected]?.ports||category==='rides');ghost=null;if(trackEdit){trackGhost(tileAt(lastPointer));return}if(!inPark||(!selected&&!removing)){statusText(baseStatus());return}
  const t=target(lastPointer);
  if(removing){if(t&&t.x>=0&&t.z>=0&&t.x<M.GRID&&t.z<M.GRID){const n=occupied.get(t.z*M.GRID+t.x);if(n!==undefined){const b=state.builds[n];ghost={ok:false,f:M.footprint(b.id,b.x,b.z,b.rot)};const reason=M.removalReason(state,b);statusText(reason||'Remove '+M.items[b.id].name+' · No refund',!!reason);return}}statusText('Remove mode · Tap a constructed object');return}
- const i=M.items[selected];if(!t){statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+(isQueue()?' / tile · Start at blue ride entrance or queue end':isPath()?' / tile · Drag a rectangle':i.ports?' · Blue IN / orange OUT · R rotates':' · Tap grass to build'));return}
+ const i=M.items[selected];if(!t){statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+(isQueue()?' / tile · Start at blue ride entrance or queue end':isPath()?' / tile · Drag a rectangle':i.ports?' · Blue IN / orange OUT · R rotates':i.service?' · Move near paving to snap':' · Tap grass to build'));return}
  if(isPath()){const a=pathDrag?.start||t,r=pathPlan(a,t);
   if(isQueue()&&!pathDrag){const q=M.queueStart(state,t,occupied);const busy=queueBusy(q);ghost={ok:!!q&&!busy,f:{x:t.x,z:t.z,w:1,h:1},queue:true,tiles:[t]};statusText(q?(busy?'Close ride and let guests finish before extending queue':q.complete?'Connected · drag to extend the free end':'Drag from here in a straight line'):'Start at blue ride entrance or free queue end',!q||busy);return}
   ghost=r.f?{ok:r.ok,f:r.f,path:!isQueue(),queue:isQueue(),tiles:r.tiles}:null;statusText(r.ok?r.count+' tile'+(r.count===1?'':'s')+' · $'+r.cost.toLocaleString('en-US')+' · '+(isQueue()?r.reason:'Release to build'):r.reason,!r.ok);return}
- const r=M.check(state,selected,t.x,t.z,rotation,occupied);ghost={ok:r.ok,f:M.footprint(selected,t.x,t.z,rotation),ports:i.ports?M.ports(selected,t.x,t.z,rotation):undefined};statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+' · '+r.reason+(i.ports?' · Blue IN / orange OUT':''),!r.ok);
+ const r=M.check(state,selected,t.x,t.z,t.rot,occupied);
+ const paving=i.service&&M.shopPaving(state,t,occupied);
+ ghost={ok:r.ok,f:M.footprint(selected,t.x,t.z,t.rot),ports:i.ports?M.ports(selected,t.x,t.z,t.rot):undefined,shop:paving?M.shopFront(t):null};
+ statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+' · '+(r.ok&&paving?'Counter faces the path':r.reason)+(i.ports?' · Blue IN / orange OUT':''),!r.ok);
  }
- function build(p){lastPointer=p;if(trackEdit){commitTrack(p);return}const t=target(p);if(!t)return;if(removing){const n=t.x>=0&&t.z>=0&&t.x<M.GRID&&t.z<M.GRID?occupied.get(t.z*M.GRID+t.x):undefined;if(n!==undefined&&M.removalReason(state,state.builds[n])){toast(M.removalReason(state,state.builds[n]));return}if(n!==undefined&&!visitors.canRemove(state.builds,state.builds[n])){toast('Visitors need this path to reach the exit');return}if(M.remove(state,t.x,t.z)){pathFX.clear();fx=null;rebuild();toast('Object removed')}else toast('Nothing to remove');return}if(!selected){inspectAt(p);return}if(isPath())return;const r=M.place(state,selected,t.x,t.z,rotation);if(r.ok){const item=M.items[selected];rebuild();if(item.track){beginTrack(r.build);return}if(item.ports?.some(p=>p.role==='entrance')){lastPointer=null;setCategory('paths');choose('queue');toast(item.name+' built · Drag queue from blue entrance')}else toast(item.name+' built')}else{updateGhost();invalidate();toast(r.reason)}}
+ function build(p){lastPointer=p;if(trackEdit){commitTrack(p);return}const t=target(p);if(!t)return;if(removing){const n=t.x>=0&&t.z>=0&&t.x<M.GRID&&t.z<M.GRID?occupied.get(t.z*M.GRID+t.x):undefined;if(n!==undefined&&M.removalReason(state,state.builds[n])){toast(M.removalReason(state,state.builds[n]));return}if(n!==undefined&&!visitors.canRemove(state.builds,state.builds[n])){toast('Visitors need this path to reach the exit');return}if(M.remove(state,t.x,t.z)){pathFX.clear();fx=null;rebuild();toast('Object removed')}else toast('Nothing to remove');return}if(!selected){inspectAt(p);return}if(isPath())return;const r=M.place(state,selected,t.x,t.z,t.rot);if(r.ok){const item=M.items[selected];rebuild();if(item.track){beginTrack(r.build);return}if(item.ports?.some(p=>p.role==='entrance')){lastPointer=null;setCategory('paths');choose('queue');toast(item.name+' built · Drag queue from blue entrance')}else toast(item.name+' built')}else{updateGhost();invalidate();toast(r.reason)}}
  function commitPath(start,end){if(!start||!end||!isPath())return;const queue=isQueue();if(queue){const preview=pathPlan(start,end);if(!preview.ok){toast(preview.reason);updateGhost();invalidate();return}}const r=queue?M.placeQueue(state,start,end):M.placePaths(state,selected,start,end);if(!r.ok){toast(r.reason);updateGhost();invalidate();return}if(settings.pathMotion)pathFX.add(r.tiles,performance.now());lastPointer=null;rebuild();toast((queue?'Laid queue · ':'Laid ')+r.count+' tile'+(r.count===1?'':'s')+' · $'+r.cost.toLocaleString('en-US')+(queue&&r.reason==='Connect to public path'?' · Connected':''))}
  function clearThoughts(){for(const e of thoughtNodes.values())e.remove();thoughtNodes.clear()}
  function paintThoughts(){
@@ -104,7 +107,12 @@
  function paintStructure(force=false){
   const b=selectedStructure;if(!b)return;const i=M.items[b.id],r=visitors.rides.rides.get(M.ownerKey(b));if(force&&S.preview)S.preview(b,$('structure-preview'));$('structure-name').textContent=i.name;$('structure-size').textContent=i.w+' × '+i.h+' tiles';
   $('ride-controls').hidden=!r;$('structure-basic').hidden=!!r;
-  if(!r){$('structure-basic').textContent=i.ride?.operational===false?'Construction preview · Ride not operating yet. Build its queue and exit using the normal tools. Cost: $'+i.cost.toLocaleString('en-US'):i.cat==='shops'?'Shop service and staff controls coming in a later pass.':'Construction cost: $'+i.cost.toLocaleString('en-US');return}
+  if(i.service){
+   const shop=visitors.shops.shops.get(M.ownerKey(b));
+   $('structure-basic').textContent=shop?.access?'$'+shop.def.price+' per drink · '+shop.line.length+' / '+shop.def.capacity+' in line · '+shop.served+' served · $'+shop.revenue+' revenue':'Face the counter toward a path connected to the park gate';
+   return;
+  }
+  if(!r){$('structure-basic').textContent=i.ride?.operational===false?'Construction preview · Ride not operating yet. Build its queue and exit using the normal tools. Cost: $'+i.cost.toLocaleString('en-US'):'Construction cost: $'+i.cost.toLocaleString('en-US');return}
   $('track-resume').hidden=!b.route||b.route.complete;
   $('ride-status').textContent=b.route&&!b.route.complete?'Track incomplete':!r.ready?'Connect queue & exit':!visitors.rides.open(r)?(r.riders.length||r.queue.length?'Closing · finishing guests':'Closed'):r.phase==='running'?'Running':'Boarding / waiting';
   $('ride-capacity').textContent=r.riders.length+' / '+r.def.slots.length;$('ride-queue').textContent=r.queue.length+' / '+r.queueCapacity;

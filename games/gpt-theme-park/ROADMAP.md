@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.4.8. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -90,9 +90,9 @@ Implemented: continuous road and coach lay-by, clear bay markings, improved park
 
 ### Phase 5 — Shops & visitor needs
 
-**Planned** · `gpt-park-05`
+**Implemented foundation** · `gpt-park-05`
 
-Food, drinks, toilets, benches and basic guest hunger, thirst and energy. Give visitors individual thoughts and purposeful destinations without overcomplicating simulation.
+Lemonade stands snap to public paving, match the path at their foundation and serve thirsty guests through short walk-up lines. Guests reroute to another reachable stand when one is busy and lose happiness when they cannot get a drink. Food, toilets and rest service remain planned.
 
 ### Phase 6 — Park atmosphere
 

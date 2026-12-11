@@ -94,6 +94,6 @@ const ParkRides=(()=>{
   }
   return {sync,destination,join,tick,protects,price,open,get rides(){return rides}};
  }
- return {create,lane,sample,seat,trackPose};
+ return {create,lane,sample,seat,trackPose,routeMap};
 })();
 if(typeof module!=='undefined')module.exports=ParkRides;

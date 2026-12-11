@@ -14,7 +14,7 @@ const ParkModel=(()=>{
   track:{launch:1,return:4,dock:1,speed:2.7},
   ride:{kind:'track',price:6,minRiders:4,wait:18,slots:Array.from({length:4},(_,i)=>({forward:i<2?.39:-.42,lateral:i%2?.32:-.32,y:.23,accessible:false}))},
   ports:[{role:'entrance',x:1,z:4,dx:0,dz:1,apron:1.5},{role:'exit',x:4,z:4,dx:0,dz:1,apron:1.5}]},
- lemonade:{name:'Lemonade stand',cat:'shops',w:2,h:2,cost:450},
+ lemonade:{name:'Lemonade stand',cat:'shops',w:2,h:2,cost:450,service:{need:'thirst',threshold:60,relief:50,price:3,seconds:1.5,capacity:2}},
  tree:{name:'Shade tree',cat:'scenery',w:1,h:1,cost:90},flower:{name:'Flower bed',cat:'scenery',w:1,h:1,cost:55},bench:{name:'Park bench',cat:'scenery',w:1,h:1,cost:75}
  };
  const catalogue={paths:{title:'Paths',icon:'path',ids:['garden','plaza','queue']},rides:{title:'Attractions',icon:'wheel',ids:['carousel','coaster','splash']},shops:{title:'Food & shops',icon:'shop',ids:['lemonade']},scenery:{title:'Scenery',icon:'tree',ids:['tree','flower','bench']},staff:{title:'Staff',icon:'staff',future:['Janitor','Mechanic','Entertainer']},manage:{title:'Park management',icon:'chart',future:['Finances','Guest thoughts','Park rating']}};
@@ -39,6 +39,40 @@ const ParkModel=(()=>{
  function reserved(x,z){return z===GRID-1&&x>=17&&x<=22}
  function occupancy(s){const map=new Map();s.builds.forEach((b,i)=>cells(footprint(b.id,b.x,b.z,b.rot)).forEach(k=>map.set(k,i)));return map}
  const tileKey=p=>p.z*GRID+p.x;
+ function shopFront(b) {
+  if(!items[b.id]?.service)return null;
+  const f=footprint(b.id,b.x,b.z,b.rot),[dx,dz]=[[0,1],[-1,0],[0,-1],[1,0]][b.rot];
+  const x=f.x+(f.w-1)/2,z=f.z+(f.h-1)/2,depth=dx?f.w:f.h,width=dx?f.h:f.w;
+  const edge=(depth+1)/2,offset=(width-1)/2;
+  return {x:x*TILE+1,z:z*TILE+1,dx,dz,edge:depth*TILE/2,
+   left:{x:x+dx*edge-dz*offset,z:z+dz*edge+dx*offset},
+   right:{x:x+dx*edge+dz*offset,z:z+dz*edge-dx*offset}};
+ }
+ function shopPaving(s,b,map) {
+  const front=shopFront(b);
+  if(!front)return null;
+  for(const p of [front.left,front.right]){
+   const tile=at(s,map,p.x,p.z);
+   if(publicPath(tile?.id))return tile.id;
+  }
+  return null;
+ }
+ function shopPlacement(s,id,t,rotation,map=occupancy(s)) {
+  const f=footprint(id,0,0,rotation),fallback={id,x:t.x-Math.floor(f.w/2),z:t.z-Math.floor(f.h/2),rot:rotation};
+  if(!items[id].service)return fallback;
+  if(shopPaving(s,fallback,map)&&check(s,id,fallback.x,fallback.z,rotation,map).ok)return fallback;
+  const candidates=[];
+  for(let rot=0;rot<4;rot++){
+   const size=footprint(id,0,0,rot);
+   for(let dz=-1;dz<=1;dz++)for(let dx=-1;dx<=1;dx++){
+    const x=t.x-Math.floor(size.w/2)+dx,z=t.z-Math.floor(size.h/2)+dz,b={id,x,z,rot};
+    const distance=Math.hypot(x+(size.w-1)/2-t.x,z+(size.h-1)/2-t.z);
+    if(distance>1.7||!shopPaving(s,b,map))continue;
+    if(check(s,id,x,z,rot,map).ok)candidates.push({b,score:distance+(rot===rotation?0:.15)});
+   }
+  }
+  return candidates.sort((a,b)=>a.score-b.score)[0]?.b||fallback;
+ }
  const trackCache=new WeakMap();
  function routeTiles(b) {
   let tiles=trackCache.get(b.route);
@@ -191,6 +225,6 @@ const ParkModel=(()=>{
  function write(store,key,value){try{store.setItem(key,JSON.stringify(value));return true}catch{return false}}
  function prefs(raw,reduced=false){return {quality:[.75,1,1.5].includes(raw?.quality)?raw.quality:1,motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced}}
  function clock(minutes){const m=Math.floor(minutes)%1440;return {day:Math.floor(minutes/1440)+1,time:String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}}
- return {SAVE,PREF,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,PARKING_SLOTS,items,catalogue,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,cells,occupancy,check,place,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock};
+ return {SAVE,PREF,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,PARKING_SLOTS,items,catalogue,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,shopFront,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,cells,occupancy,check,place,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;
