@@ -15,6 +15,9 @@ on:
       - 'nexus-whats-new.js'
       - 'tests/test-whats-new.cjs'
       - 'index.html'
+      - 'roadmap/**'
+      - '*roadmap.html'
+      - 'tests/test-roadmaps.cjs'
       - 'planner.html'
       - 'science-lab.html'
       - 'tests/test-tools.cjs'
@@ -62,3 +65,4 @@ jobs:
           node tests/test-terrain-infrastructure.cjs
           node --check nexus-whats-new.js
           node tests/test-whats-new.cjs
+          node tests/test-roadmaps.cjs

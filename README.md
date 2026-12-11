@@ -291,3 +291,6 @@ Phase 9 ecology first pass: separate compact Climate/Ecology tab, deterministic 
 
 ### GPS adaptive driving camera
 Optional speed- and turn-aware zoom, lower-screen vehicle framing, adjustable driving tilt, and a compact automatic HUD during car guidance work with both GPS skins. Manual exploration pauses the adaptive camera until re-centred. The compass, completed-route tint and next maneuver marker are display-only; raw GPS fixes continue to drive routing and trip measurements. Preferences are local to the browser. No new services are required.
+
+### Nexus Core and shared roadmaps
+The homepage footer links to `nexus-roadmap.html` with ten proposed CORE phases, preserving existing URLs and application engines. All seven dedicated roadmaps share `roadmap/roadmap.css` and `roadmap/roadmap.js`; native details remain accessible without JavaScript, with static index and counts. The shared script rebuilds index and counts from phase summaries, opens fragment links (including zero-padded IDs), and provides Expand all / Collapse all. Existing phase content and status wording are preserved; foundation-only statuses count as partial. Placeholder roadmaps use a common empty state. Per-game Ideas dialogs retain their separate existing shared renderer. No core migration phase is marked complete merely for adding this roadmap component.

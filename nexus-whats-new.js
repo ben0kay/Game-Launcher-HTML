@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-nexus-core-roadmap","date":"2026-12-11","area":"Nexus Core","summary":"Added the ten-phase Core Framework roadmap and a shared roadmap UI across News and Creation Studio, with expandable phases, automatic indexes and progress counts.","href":"nexus-roadmap.html"},
   {"id":"2026-12-11-gps-driving-camera","date":"2026-12-11","area":"GPS","summary":"Added adaptive driving camera, speed and turn-aware zoom, selectable tilt, compass, route progress highlighting and automatic compact driving HUD.","href":"gps.html"},
   {"id":"2026-12-11-terrain-climate-ecology","date":"2026-12-11","area":"Creation Studio","summary":"Added climate maps, seasons, wetlands, tundra, forest coverage and species controls, independent scenery and custom biome colours.","href":"creation-studio.html"},
   {"id":"2026-12-11-terrain-natural-wonders","date":"2026-12-11","area":"Creation Studio","summary":"Added ten configurable natural wonder POIs, including volcanoes, crystal regions, ravines, craters, dunes and rock arches.","href":"creation-studio.html"},

@@ -173,3 +173,7 @@ Example (illustrative metadata only; never register this fictitious game):
 - [ ] Commit pushed and verified, unless the owner asked otherwise.
 
 **Design principle:** keep the launcher catalogue-driven, easy to expand and consistent across all games. A new upload should feel like a fully integrated member of Ben's Arcade, not just another HTML hyperlink.
+
+## Shared dedicated roadmap standard
+
+All dedicated development roadmap pages (Nexus Core, News Station and Creation Studio tools) use `roadmap/roadmap.css` and `roadmap/roadmap.js` with a `nexus-roadmap` main, `[data-roadmap]` layout, native `details.road-phase` cards and stable phase IDs. Use the shared summary classes `road-num`, `road-phase-title`, `road-status implemented|partial|planned`, and `road-detail`. Shared behavior derives progress and phase index from summaries, handles expand/collapse and opens linked phases. Maintain static index/stats as a no-JS fallback and keep status repository-based, not browser-local; “Implemented foundation” counts as partial. Keep content and phase IDs intact during style changes. Put every future roadmap appearance or interaction change in the shared files rather than page-specific CSS/JS. Game-specific Ideas dialogs remain the existing separate shared arcade component; do not alter game saves or phase completion keys. Run `node tests/test-roadmaps.cjs` when changing roadmap files.
