@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-scenery-overlay","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.1: place trees, flower beds and benches on public paving, retaining the path underneath and separate scenery demolition.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-lemonade-service","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park lemonade stands snap to paving and serve thirsty guests, who look for another stand if the line is busy.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-road-arrivals","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.4.8: cleaner coach lay-by and road-to-parking entrances, cars with families, coach drop-offs, shared parking reservations and pedestrian arrival routes.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-path-gap-fill","date":"2026-12-11","area":"Arcade","summary":"Theme Park path drags fill open gaps around existing paving and objects, and guests briefly wait at full queues before moving on.","href":"arcade.html"},
