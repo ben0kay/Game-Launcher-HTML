@@ -1,1 +1,1 @@
-'use strict';importScripts('texture-core.js?v=1');self.onmessage=e=>{const {id,settings}=e.data;try{const result=TextureCore.generate(settings);self.postMessage({id,result},[result.pixels.buffer])}catch(error){self.postMessage({id,error:String(error.message||error)})}};
+'use strict';importScripts('texture-core.js?v=2');self.onmessage=e=>{const {id,settings}=e.data;try{const result=TextureCore.generate(settings);self.postMessage({id,result},Object.values(result.maps).map(m=>m.buffer))}catch(error){self.postMessage({id,error:String(error.message||error)})}};
