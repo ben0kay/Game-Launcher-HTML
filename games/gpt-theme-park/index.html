@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GPT Theme Park</title>
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<canvas id="world" aria-label="Interactive stylized 3D theme park"></canvas><div id="world-fallback" hidden>3D preview unavailable on this device. Menu and interface remain usable.</div>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7Z"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v11H3ZM3 7V4h7l3 3h8v2"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-park" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-6 7 6v12M9 21v-5a3 3 0 0 1 6 0v5M3 10l9-8 9 8"/></symbol>
+<symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><circle cx="12" cy="12" r="3"/><path d="M5 12h1m12 0h1"/></symbol>
+<symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M2 20v-3a7 7 0 0 1 14 0v3M17 4a3 3 0 0 1 0 6m5 10v-3a6 6 0 0 0-5-6"/></symbol>
+<symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14q4 5 8 0M8 9h.1M16 9h.1"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M4 3h13l4 4v14H3V3ZM7 3v7h10V3M7 21v-7h10v7"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+<symbol id="i-path" viewBox="0 0 24 24"><path d="M4 21 9 3h6l5 18M12 4v3m0 4v3m0 4v3"/></symbol>
+<symbol id="i-wheel" viewBox="0 0 24 24"><circle cx="12" cy="10" r="7"/><path d="M12 3v14M5 10h14M7 5l10 10M17 5 7 15M7 22l5-12 5 12M5 22h14"/></symbol>
+<symbol id="i-shop" viewBox="0 0 24 24"><path d="M4 10v11h16V10M3 10l2-7h14l2 7M3 10q3 4 6 0 3 4 6 0 3 4 6 0M9 21v-6h6v6"/></symbol>
+<symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 2 5 11h4l-6 7h18l-6-7h4ZM12 18v4"/></symbol>
+<symbol id="i-staff" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3ZM7 4h10"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 16v-4m5 4V8m5 8V5"/></symbol>
+</defs></svg>
+<section id="title-screen" aria-label="Main menu"><div class="title-content"><div class="eyebrow">Build a little wonder</div><h1 class="brand">GPT<span>Theme Park</span></h1><p class="tagline">Dream up your own world of rides, sunshine and unforgettable days.</p><div class="menu">
+<button id="new-park" class="primary"><svg class="icon"><use href="#i-play"/></svg>New Park</button>
+<button id="continue" disabled><svg class="icon"><use href="#i-folder"/></svg>Continue <small id="save-label">No save yet</small></button>
+<button id="title-settings"><svg class="icon"><use href="#i-settings"/></svg>Settings</button>
+</div><div class="title-footer"><span class="version">v0.2 · Build your park</span><a href="../../arcade.html">Back to Ben's Arcade</a></div></div><div class="scene-caption">✦ SUNSHINE MEADOWS · CONCEPT PARK</div></section>
+<section id="park-screen" aria-label="Park management" hidden>
+<header class="topbar"><div class="park-title"><div class="crest"><svg class="icon"><use href="#i-park"/></svg></div><div><strong>Sunshine Meadows</strong><small>Park designer</small></div></div><div class="stats" aria-label="Preview park statistics">
+<div class="stat"><svg class="icon"><use href="#i-cash"/></svg><div><small>Cash</small><b id="cash">$25,000</b></div></div>
+<div class="stat"><svg class="icon"><use href="#i-people"/></svg><div><small>Guests</small><b>0</b></div></div>
+<div class="stat"><svg class="icon"><use href="#i-smile"/></svg><div><small>Rating</small><b>—</b></div></div></div>
+<div class="actions"><button class="square" id="save" title="Save park" aria-label="Save park"><svg class="icon"><use href="#i-save"/></svg></button><button class="square" id="park-settings" title="Settings" aria-label="Settings"><svg class="icon"><use href="#i-settings"/></svg></button><button class="square" id="return-menu" title="Return to main menu" aria-label="Return to main menu"><svg class="icon"><use href="#i-menu"/></svg></button></div></header>
+<div class="mid"><div class="clock"><div class="clock-head"><div><small id="day">Day 1 · Preview</small><b id="time">09:00</b></div><span aria-hidden="true">☀</span></div><div class="speed" aria-label="Preview time speed"><button data-speed="0" title="Pause preview" aria-label="Pause preview" aria-pressed="false">Ⅱ</button><button data-speed="1" title="Normal speed" aria-label="Normal speed" aria-pressed="true">▶</button><button data-speed="2" title="Double speed" aria-label="Double speed" aria-pressed="false">2×</button><button data-speed="4" title="Fast speed" aria-label="Fast speed" aria-pressed="false">4×</button></div></div><aside class="scenario"><small>First park</small><h2>A world of possibilities</h2><p>An empty meadow awaits. Build paths, attractions and shops; visitors arrive in Phase 3.</p><span class="phase">PHASE 02 · CONSTRUCTION</span></aside></div>
+<footer class="bottom"><section id="category-panel" class="panel" hidden aria-label="Build catalogue"><div class="panel-head"><h2 id="category-title">Rides</h2><small id="category-note">Choose an item</small><button id="close-panel" aria-label="Close catalogue">×</button></div><div id="catalogue" class="catalogue"></div></section>
+<nav class="bottom-tools" aria-label="Park build categories">
+<button class="tool" data-cat="paths" aria-pressed="false" title="Paths"><svg class="icon"><use href="#i-path"/></svg>Paths</button>
+<button class="tool" data-cat="rides" aria-pressed="false" title="Rides"><svg class="icon"><use href="#i-wheel"/></svg>Rides</button>
+<button class="tool" data-cat="shops" aria-pressed="false" title="Shops"><svg class="icon"><use href="#i-shop"/></svg>Shops</button>
+<button class="tool" data-cat="scenery" aria-pressed="false" title="Scenery"><svg class="icon"><use href="#i-tree"/></svg>Scenery</button>
+<button class="tool" data-cat="staff" aria-pressed="false" title="Staff"><svg class="icon"><use href="#i-staff"/></svg>Staff</button>
+<button class="tool" data-cat="manage" aria-pressed="false" title="Management"><svg class="icon"><use href="#i-chart"/></svg>Manage</button>
+</nav><div class="camera-tools" aria-label="Camera and construction controls"><button id="cam-left" title="Rotate camera left">↶ View</button><button id="cam-right" title="Rotate camera right">View ↷</button><button id="cam-in" title="Zoom in">＋</button><button id="cam-out" title="Zoom out">−</button><button id="cam-home" title="Fit entire park">Fit</button><button id="build-rotate" title="Rotate selected item">R · Rotate</button><button id="bulldoze" aria-pressed="false" title="Remove a placed object">Remove</button></div><div class="tip build-status" id="build-status" role="status">Drag to pan · Scroll to zoom · Q/E rotate · Choose a build category</div></footer></section>
+<div id="toast" role="status" hidden></div>
+<dialog id="settings"><h2>Settings</h2><p>Make the park comfortable on your device.</p><label class="setting"><span>Render quality<small>Controls internal 3D resolution</small></span><select id="quality"><option value="0.75">Low</option><option value="1">Balanced</option><option value="1.5">High</option></select></label><label class="setting"><span>Ride animations<small>Animate the title-screen Ferris wheel</small></span><input id="motion" type="checkbox"></label><div class="dialog-actions"><button id="reset-settings">Defaults</button><button id="done-settings" class="primary">Done</button></div></dialog>
+<dialog id="menu-dialog"><h2>Return to menu?</h2><p>Save your construction and clock before leaving, or return without saving.</p><div class="dialog-actions"><button id="stay">Stay</button><button id="leave">Return</button><button id="save-leave" class="primary">Save & return</button></div></dialog>
+<script src="model.js?v=2"></script>
+<script src="scene.js?v=2"></script>
+<script src="app.js?v=2"></script>
+</body></html>
