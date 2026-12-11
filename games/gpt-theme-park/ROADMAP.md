@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.4.1. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.4.2. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -51,6 +51,12 @@ Implemented v0.4: eight seat slots, spinning carousel, random reachable ride des
 **Implemented — browser verification outstanding** · `gpt-park-041`
 
 Implemented: 9× landscape, original starter plot surrounded by tall perimeter walls, public road and coach bay, parking frontage, dark compact UI and full-landscape overview. Expansion purchases and vehicle simulation remain future work.
+
+### Phase 4.2 — Coaster prototype & construction polish
+
+**Implemented — browser verification outstanding** · `gpt-park-042`
+
+Implemented: static preset 12 × 12 looping coaster, rotated shared access ports, reusable closed centreline, one vertical inversion, station and parked train; right-click cancel, selected object highlight, and connected paving aprons. Coaster operation and animation are deferred.
 
 ### Phase 5 — Shops & visitor needs
 
