@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GPT Theme Park</title>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <canvas id="world" aria-label="Interactive stylized 3D theme park"></canvas><div id="world-fallback" hidden>3D preview unavailable on this device. Menu and interface remain usable.</div>
@@ -28,7 +28,7 @@
 <button id="new-park" class="primary"><svg class="icon"><use href="#i-play"/></svg>New Park</button>
 <button id="continue" disabled><svg class="icon"><use href="#i-folder"/></svg>Continue <small id="save-label">No save yet</small></button>
 <button id="title-settings"><svg class="icon"><use href="#i-settings"/></svg>Settings</button>
-</div><div class="title-footer"><span class="version">v0.2 · Build your park</span><a href="../../arcade.html">Back to Ben's Arcade</a></div></div><div class="scene-caption">✦ SUNSHINE MEADOWS · CONCEPT PARK</div></section>
+</div><div class="title-footer"><span class="version">v0.2.1 · Build your park</span><a href="../../arcade.html">Back to Ben's Arcade</a></div></div><div class="scene-caption">✦ SUNSHINE MEADOWS · CONCEPT PARK</div></section>
 <section id="park-screen" aria-label="Park management" hidden>
 <header class="topbar"><div class="park-title"><div class="crest"><svg class="icon"><use href="#i-park"/></svg></div><div><strong>Sunshine Meadows</strong><small>Park designer</small></div></div><div class="stats" aria-label="Preview park statistics">
 <div class="stat"><svg class="icon"><use href="#i-cash"/></svg><div><small>Cash</small><b id="cash">$25,000</b></div></div>
@@ -44,11 +44,11 @@
 <button class="tool" data-cat="scenery" aria-pressed="false" title="Scenery"><svg class="icon"><use href="#i-tree"/></svg>Scenery</button>
 <button class="tool" data-cat="staff" aria-pressed="false" title="Staff"><svg class="icon"><use href="#i-staff"/></svg>Staff</button>
 <button class="tool" data-cat="manage" aria-pressed="false" title="Management"><svg class="icon"><use href="#i-chart"/></svg>Manage</button>
-</nav><div class="camera-tools" aria-label="Camera and construction controls"><button id="cam-left" title="Rotate camera left">↶ View</button><button id="cam-right" title="Rotate camera right">View ↷</button><button id="cam-in" title="Zoom in">＋</button><button id="cam-out" title="Zoom out">−</button><button id="cam-home" title="Fit entire park">Fit</button><button id="build-rotate" title="Rotate selected item">R · Rotate</button><button id="bulldoze" aria-pressed="false" title="Remove a placed object">Remove</button></div><div class="tip build-status" id="build-status" role="status">Drag to pan · Scroll to zoom · Q/E rotate · Choose a build category</div></footer></section>
+</nav><div class="camera-tools" aria-label="Camera and construction controls"><button id="pan-mode" aria-pressed="true" title="Pan instead of building" aria-label="Pan instead of building">✋ Pan</button><button id="cam-left" title="Rotate camera left">↶ View</button><button id="cam-right" title="Rotate camera right">View ↷</button><button id="cam-in" title="Zoom in">＋</button><button id="cam-out" title="Zoom out">−</button><button id="cam-home" title="Fit entire park">Fit</button><button id="build-rotate" title="Rotate selected item">R · Rotate</button><button id="bulldoze" aria-pressed="false" title="Remove a placed object">Remove</button></div><div class="tip build-status" id="build-status" role="status">Drag to pan · Scroll to zoom · Q/E rotate · Choose a build category</div></footer></section>
 <div id="toast" role="status" hidden></div>
-<dialog id="settings"><h2>Settings</h2><p>Make the park comfortable on your device.</p><label class="setting"><span>Render quality<small>Controls internal 3D resolution</small></span><select id="quality"><option value="0.75">Low</option><option value="1">Balanced</option><option value="1.5">High</option></select></label><label class="setting"><span>Ride animations<small>Animate the title-screen Ferris wheel</small></span><input id="motion" type="checkbox"></label><div class="dialog-actions"><button id="reset-settings">Defaults</button><button id="done-settings" class="primary">Done</button></div></dialog>
+<dialog id="settings"><h2>Settings</h2><p>Make the park comfortable on your device.</p><label class="setting"><span>Render quality<small>Low recommended for phones</small></span><select id="quality"><option value="0.75">Low</option><option value="1">Balanced</option><option value="1.5">High</option></select></label><label class="setting"><span>Animations<small>Title rides and path placement effects</small></span><input id="motion" type="checkbox"></label><div class="dialog-actions"><button id="reset-settings">Defaults</button><button id="done-settings" class="primary">Done</button></div></dialog>
 <dialog id="menu-dialog"><h2>Return to menu?</h2><p>Save your construction and clock before leaving, or return without saving.</p><div class="dialog-actions"><button id="stay">Stay</button><button id="leave">Return</button><button id="save-leave" class="primary">Save & return</button></div></dialog>
-<script src="model.js?v=2"></script>
-<script src="scene.js?v=2"></script>
-<script src="app.js?v=2"></script>
+<script src="model.js?v=3"></script>
+<script src="scene.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body></html>
