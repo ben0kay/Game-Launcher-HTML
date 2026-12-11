@@ -277,7 +277,7 @@ Discover new attractions, retrofit working rides and grow the park through a few
 
 **Planned** · `gpt-park-research-01`
 
-Add a compact Research panel under Manage with two tracks: Discover Attractions and Improve Existing Rides. Fund one project at a time from park cash, show cost and time remaining, and advance it on the park clock. Save the active project and completed unlocks using stable IDs.
+Add a compact Research panel under Manage with two tracks: Discover Attractions and Improve Existing Rides. Fund one project at a time from park cash, show cost and time remaining, and advance it on the park clock. Save the active project and completed unlocks using stable IDs. When Major Plan 4 Phase 6C is available, assigned scientists advance this same project through the Research Lab.
 
 ### Phase 2 — New attraction blueprints
 
@@ -295,7 +295,7 @@ Start with a Skyloop quicker-loading upgrade. Research unlocks the design park-w
 
 **Planned** · `gpt-park-research-04`
 
-Add one alternative refit, such as reduced wear instead of quicker loading, with visible costs and benefits. Reuse ride cycle and condition logic. Connect mechanic installation to Major Plan 4 staffing when it exists, and use a timed work order in the meantime.
+Add one alternative refit, such as reduced wear instead of quicker loading, with visible costs and benefits. Reuse ride cycle and condition logic. Connect mechanic installation to Major Plan 4 Phase 6B, and use a timed work order while staffing is disabled.
 
 ### Phase 5 — Park milestones and guest demand
 
@@ -311,9 +311,9 @@ Try one late-game blueprint, such as a lantern-lit garden railway. Balance it ag
 
 ## Major Plan 4 — Staff, Facilities & Park Operations
 
-**Planned — 8 phases** · `gpt-park-staff`
+**Planned — 10 phases** · `gpt-park-staff`
 
-Build a Staff Lodge, hire qualified workers and give them the facilities they need. Reuse Major Plan 2’s needs, happiness, routing and facility foundations.
+Hire janitors, mechanics and scientists, and give them the staff facilities they need. Reuse Major Plan 2’s needs, happiness, routing and service foundations.
 
 This expands Major Plan 1’s staff and maintenance phase. Staff use their own roles and schedules with the shared simulation rules from Plan 2. Basic worker assignments and rest can start now. Later staffing passes extend Plan 2’s facility registry, reservations and service access rules as those parts land.
 
@@ -335,7 +335,7 @@ This expands Major Plan 1’s staff and maintenance phase. Staff use their own r
 
 **Planned** · `gpt-park-staff-03`
 
-- Add a Recruitment Office with a short applicant list. Show role, trainee or qualified status, hiring cost and wages. Let players hire ride attendants, cleaners and mechanics. Explain which tasks each qualification unlocks.
+- Add a Recruitment Office with a short applicant list. Show role, trainee or qualified status, hiring cost and wages. Recruit ride attendants, janitors, mechanics and scientists. Explain which tasks each qualification unlocks.
 - Recruit into the same roster used by the starter crew. Save hires and budgets, prevent double charges, and keep onboarding playable from a new or existing park.
 
 ### Phase 4 — Staff toilets and welfare
@@ -352,12 +352,27 @@ This expands Major Plan 1’s staff and maintenance phase. Staff use their own r
 - Start with two simple shift presets. At shift end, workers finish safely, check out at the Staff Lodge and leave through the gate. Stagger breaks and show upcoming coverage gaps in the Staff roster.
 - An unattended ride finishes its current cycle and suspends admissions if staffing is enabled on that ride. Restore normal operation when qualified coverage returns. Handle route loss and save/load during handovers.
 
-### Phase 6 — Cleaning, repairs and work orders
+### Phase 6A — Janitors and park cleaning
 
 **Planned** · `gpt-park-staff-06`
 
-- Give cleaners litter jobs and mechanics condition-based inspections and repairs. Use a shared job list with one reservation per task, nearest reachable assignments and a retry when the route changes.
-- Add a Maintenance Depot once the job loop works. Connect mechanic work orders to Major Plan 3 refits through a shared task interface, with a timed fallback for parks that do not use staffing.
+- Give janitors litter collection, overflowing-bin emptying and public toilet cleaning jobs. Start with automatic assignment to reachable jobs. Add optional work zones once the basic loop works.
+- Use one shared job list with a reservation per task, route checks and reassignment after breaks or path changes. Surface neglected areas in the roster. Reuse Plan 2’s comfort and happiness effects for dirty guest areas.
+
+### Phase 6B — Mechanics, construction and breakdowns
+
+**Planned** · `gpt-park-staff-construction`
+
+- Mechanics build placed buildings and rides. Pilot with Skyloop’s existing staged construction, then extend it through the same construction jobs. Show assigned crew, progress and why work is waiting. Keep the existing timed flow for parks with staffing disabled.
+- Mechanics also inspect, maintain and repair facilities and rides. Prioritize breakdowns over new work, finish or safely resolve any active ride cycle before repairs, and reopen only if the ride was previously open and has valid access. Preserve unfinished jobs on shift changes and save/load.
+- Use a Maintenance Depot for dispatch once the work loop is stable. Reuse the same jobs to install Major Plan 3 ride refits.
+
+### Phase 6C — Scientists and the Research Lab
+
+**Planned** · `gpt-park-staff-research`
+
+- Build a Research Lab and assign a scientist to a lab post. Scientists advance the funded Major Plan 3 project while on duty. Discover Attractions unlocks new ride blueprints, and Improve Existing Rides unlocks upgrade designs for mechanics to install.
+- Use the existing research queue, funding, progress and unlock IDs. Pause staffed research when there is no eligible scientist, preserve progress across breaks and shifts, and show the reason in the Research panel. Keep timed research for parks with staffing disabled.
 
 ### Phase 7 — Staff happiness and development
 

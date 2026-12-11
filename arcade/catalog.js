@@ -8962,7 +8962,7 @@ const GAMES = [
             "id": "gpt-park-research-01",
             "title": "Phase 1 — Research desk",
             "items": [
-              "Add a compact Research panel under Manage with two tracks: Discover Attractions and Improve Existing Rides. Fund one project at a time from park cash, show cost and time remaining, and advance it on the park clock. Save the active project and completed unlocks using stable IDs."
+              "Add a compact Research panel under Manage with two tracks: Discover Attractions and Improve Existing Rides. Fund one project at a time from park cash, show cost and time remaining, and advance it on the park clock. Save the active project and completed unlocks using stable IDs. When Major Plan 4 Phase 6C is available, assigned scientists advance this same project through the Research Lab."
             ]
           },
           {
@@ -8983,7 +8983,7 @@ const GAMES = [
             "id": "gpt-park-research-04",
             "title": "Phase 4 — Meaningful upgrade choices",
             "items": [
-              "Add one alternative refit, such as reduced wear instead of quicker loading, with visible costs and benefits. Reuse ride cycle and condition logic. Connect mechanic installation to Plan 1 staffing when it exists, and use a timed work order in the meantime."
+              "Add one alternative refit, such as reduced wear instead of quicker loading, with visible costs and benefits. Reuse ride cycle and condition logic. Connect mechanic installation to Major Plan 4 Phase 6B, and use a timed work order while staffing is disabled."
             ]
           },
           {
@@ -9005,7 +9005,7 @@ const GAMES = [
       {
         "id": "gpt-park-staff",
         "title": "Major Plan 4 — Staff, Facilities & Park Operations",
-        "description": "Build a Staff Lodge, hire qualified workers and give them the facilities they need. Reuse Major Plan 2’s needs, happiness, routing and facility foundations.",
+        "description": "Hire janitors, mechanics and scientists, and give them the staff facilities they need. Reuse Major Plan 2’s needs, happiness, routing and service foundations.",
         "phases": [
           {
             "id": "gpt-park-staff-01",
@@ -9027,7 +9027,7 @@ const GAMES = [
             "id": "gpt-park-staff-03",
             "title": "Phase 3 — Recruitment Office and qualifications",
             "items": [
-              "Add a Recruitment Office with a short applicant list. Show role, trainee or qualified status, hiring cost and wages. Let players hire ride attendants, cleaners and mechanics. Explain which tasks each qualification unlocks.",
+              "Add a Recruitment Office with a short applicant list. Show role, trainee or qualified status, hiring cost and wages. Recruit ride attendants, janitors, mechanics and scientists. Explain which tasks each qualification unlocks.",
               "Recruit into the same roster used by the starter crew. Save hires and budgets, prevent double charges, and keep onboarding playable from a new or existing park."
             ]
           },
@@ -9049,10 +9049,27 @@ const GAMES = [
           },
           {
             "id": "gpt-park-staff-06",
-            "title": "Phase 6 — Cleaning, repairs and work orders",
+            "title": "Phase 6A — Janitors and park cleaning",
             "items": [
-              "Give cleaners litter jobs and mechanics condition-based inspections and repairs. Use a shared job list with one reservation per task, nearest reachable assignments and a retry when the route changes.",
-              "Add a Maintenance Depot once the job loop works. Connect mechanic work orders to Major Plan 3 refits through a shared task interface, with a timed fallback for parks that do not use staffing."
+              "Give janitors litter collection, overflowing-bin emptying and public toilet cleaning jobs. Start with automatic assignment to reachable jobs. Add optional work zones once the basic loop works.",
+              "Use one shared job list with a reservation per task, route checks and reassignment after breaks or path changes. Surface neglected areas in the roster. Reuse Plan 2’s comfort and happiness effects for dirty guest areas."
+            ]
+          },
+          {
+            "id": "gpt-park-staff-construction",
+            "title": "Phase 6B — Mechanics, construction and breakdowns",
+            "items": [
+              "Mechanics build placed buildings and rides. Pilot with Skyloop’s existing staged construction, then extend it through the same construction jobs. Show assigned crew, progress and why work is waiting. Keep the existing timed flow for parks with staffing disabled.",
+              "Mechanics also inspect, maintain and repair facilities and rides. Prioritize breakdowns over new work, finish or safely resolve any active ride cycle before repairs, and reopen only if the ride was previously open and has valid access. Preserve unfinished jobs on shift changes and save/load.",
+              "Use a Maintenance Depot for dispatch once the work loop is stable. Reuse the same jobs to install Major Plan 3 ride refits."
+            ]
+          },
+          {
+            "id": "gpt-park-staff-research",
+            "title": "Phase 6C — Scientists and the Research Lab",
+            "items": [
+              "Build a Research Lab and assign a scientist to a lab post. Scientists advance the funded Major Plan 3 project while on duty. Discover Attractions unlocks new ride blueprints, and Improve Existing Rides unlocks upgrade designs for mechanics to install.",
+              "Use the existing research queue, funding, progress and unlock IDs. Pause staffed research when there is no eligible scientist, preserve progress across breaks and shifts, and show the reason in the Research panel. Keep timed research for parks with staffing disabled."
             ]
           },
           {
