@@ -8543,7 +8543,7 @@ const GAMES = [
     "file": "games/gpt-theme-park.html",
     "theme": "gpt-theme-park",
     "description": "A colourful 3D theme park tycoon interface prototype — explore Sunshine Meadows, browse construction categories and test the main menu and park HUD.",
-    "summary": "Build a colorful cartoon theme park inside a walled starter plot, with surrounding land reserved for future purchases. Construct paths, queues and working rides, and manage visitors using a compact navy interface. The entrance frontage includes a coach drop-off bay and marked parking; vehicles and land purchases are not yet simulated. A static 12 × 12 looping coaster prototype is available alongside the operating carousel.",
+    "summary": "Build a colorful cartoon theme park inside a walled starter plot, with surrounding land reserved for future purchases. Construct paths, queues and working rides, and manage visitors using a compact navy interface. The entrance frontage includes a coach drop-off bay and marked parking; vehicles and land purchases are not yet simulated. Skyloop, a working 12 × 12 looping coaster, operates alongside the carousel with a three-car train and twelve passenger seats.",
     "contents": [
       {
         "title": "Phase 2 — Park construction",
@@ -8614,13 +8614,21 @@ const GAMES = [
           "Construction — right-click cancels placement; right-drag still rotates the view. Selected structures receive a cyan tint and footprint outline.",
           "Connected rides — matching visual paving aprons fill gaps inside the existing footprint at connected entrance and exit tiles without changing cash, occupancy or navigation."
         ]
+      },
+      {
+        "title": "Phase 4.3 — Skyloop opens",
+        "items": [
+          "Skyloop — Themed station with large physical name sign, three moving cars, 12 designated rider positions, lift/drop speed profile and full 3D orientation through the inversion. $9 default admission; 24 simulation seconds per circuit.",
+          "Queue extension — Extend a connected queue from its free endpoint, even along adjacent public paths. Only the final tile determines the current connection. Close an occupied ride and let guests finish before changing its queue.",
+          "Structure inspector — Model-derived preview, live capacity/queue/condition bars, status badges and highlighted revenue; compact desktop and portrait layouts."
+        ]
       }
     ],
     "ideas": [
       {
         "id": "gpt-park-foundation",
         "title": "Major Plan 1 — Living Theme Park",
-        "description": "Phases 1–4 including 2.1, 3.1, 4.1 and 4.2 are implemented in v0.4.2. Future work includes shops, staff, expanded attractions and land purchasing. Device testing remains outstanding.",
+        "description": "Phases 1–4 including 2.1, 3.1, 4.1, 4.2 and 4.3 are implemented in v0.4.3. Future work includes shops, staff, expanded attractions and land purchasing. Device testing remains outstanding.",
         "phases": [
           {
             "id": "gpt-park-01",
@@ -8676,6 +8684,13 @@ const GAMES = [
             "title": "Phase 4.2 — Coaster prototype & construction polish",
             "items": [
               "Implemented: static preset 12 × 12 looping coaster, rotated shared access ports, reusable closed centreline, one vertical inversion, station and parked train; right-click cancel, selected object highlight, and connected paving aprons. Coaster operation and animation are deferred."
+            ]
+          },
+          {
+            "id": "gpt-park-043",
+            "title": "Phase 4.3 — Skyloop operation & ride inspector",
+            "items": [
+              "Implemented: themed named station, operating 12-seat train following the closed 3D track, ride-specific seat transforms, extendable connected queues, model-derived thumbnails and improved management console. Full browser verification outstanding."
             ]
           },
           {
@@ -8741,11 +8756,11 @@ const GAMES = [
         "label": "Owned tiles"
       },
       {
-        "value": "8",
-        "label": "Carousel seats"
+        "value": "2",
+        "label": "Operating rides"
       }
     ],
-    "updatedAt": "2026-12-11T20:09:40Z"
+    "updatedAt": "2026-12-11T20:22:34Z"
   },
   {
     "id": "wobble-park",
