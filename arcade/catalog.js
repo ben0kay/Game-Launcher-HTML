@@ -8663,6 +8663,12 @@ const GAMES = [
         "items": [
           "Implemented v0.5.2: 21 buildable scenery assets (18 new), in Trees, Flowers, Shrubs, Furniture and Decor. Compact nested category buttons, cached model-derived thumbnails, public-paving placement and original save IDs. Lamps, bins, seating and fountains are decorative only for now."
         ]
+      },
+      {
+        "title": "Grand scenery — v0.5.3",
+        "items": [
+          "Implemented v0.5.3: five larger scenery assets — 2×2 Grand fountain, Flower island and Garden gazebo, 2×1 Long hedge, and 3×2 Lily pond. Existing groups, model previews, rotation, footprint validation, public-paving overlays and saves are reused. Water and furniture remain decorative."
+        ]
       }
     ],
     "ideas": [
@@ -8817,6 +8823,13 @@ const GAMES = [
             "title": "Scenery expansion — Asset families",
             "items": [
               "Implemented v0.5.2: 21 buildable scenery assets (18 new), in Trees, Flowers, Shrubs, Furniture and Decor. Compact nested category buttons, cached model-derived thumbnails, public-paving placement and original save IDs. Lamps, bins, seating and fountains are decorative only for now."
+            ]
+          },
+          {
+            "id": "gpt-park-grand-scenery",
+            "title": "Scenery expansion — Grand decorations",
+            "items": [
+              "Implemented v0.5.3: five larger scenery assets — 2×2 Grand fountain, Flower island and Garden gazebo, 2×1 Long hedge, and 3×2 Lily pond. Existing groups, model previews, rotation, footprint validation, public-paving overlays and saves are reused. Water and furniture remain decorative."
             ]
           }
         ]
