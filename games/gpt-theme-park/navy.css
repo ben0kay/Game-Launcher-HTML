@@ -78,3 +78,14 @@ dialog{background:var(--chrome);border:1px solid var(--border);border-radius:12p
 @media(max-width:760px){.tool{height:44px;border-radius:5px;font-size:9px;gap:2px}.bottom-tools{gap:2px;padding:3px}.tool .icon{width:20px;height:20px}.item-art{width:43px;height:32px}.item{min-height:43px;padding:4px 5px;gap:5px}.clock-head>span.clock-orb{width:22px;height:22px}.clock-orb .icon{width:14px;height:14px}.park-guide{display:none}.catalogue{max-height:108px}.item strong{font-size:10px}.item small{font-size:9px}}
 @media(max-width:360px){.item-art{width:33px;height:26px}.clock-head>span.clock-orb{display:none}.tool{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.tool,.tool .icon,.item,.square,.camera-tools button,.speed button{transition:none!important}#category-panel{animation:none!important}.tool:hover,.tool:hover .icon,#category-panel .item:hover,.square:hover,.camera-tools button:hover{transform:none}}
+
+/* Scenery is a reusable nested catalogue, not a long list. */
+.scenery-tabs{display:flex;gap:4px;margin:0 0 6px;min-width:0;overflow-x:auto}
+.scenery-tabs[hidden]{display:none!important}
+.scenery-tab{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;padding:4px 8px;min-height:31px;border:1px solid #49617a;background:#263c53;color:#c9dfd1;font-size:11px;font-weight:800;border-radius:6px;white-space:nowrap}
+.scenery-tab svg{width:18px;height:18px;flex:none}.scenery-tab[aria-pressed=true]{background:#35584e;border-color:#94dca3;color:#e3fae5;box-shadow:inset 0 -2px #94dca3}
+.scenery-tab:hover{border-color:#94dca3}.scenery-thumb{display:block;width:60px;height:38px;object-fit:contain;flex:none;background:radial-gradient(ellipse,#42655488,transparent 75%);border-radius:5px}
+#category-panel[data-category=scenery] .catalogue{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+#category-panel[data-category=scenery] .item{min-height:43px;padding:3px 6px;gap:5px}
+#category-panel[data-category=scenery] .item strong{font-size:11px}
+@media(max-width:760px){.scenery-tab{font-size:9px;min-height:40px;padding:3px 2px;gap:2px;flex-direction:column}.scenery-tab svg{width:17px;height:17px}.scenery-tabs{gap:3px;margin-bottom:4px}.scenery-thumb{width:42px;height:30px}#category-panel[data-category=scenery] .catalogue{grid-template-columns:repeat(2,minmax(0,1fr));max-height:110px;overflow-y:auto}#category-panel[data-category=scenery] .item{min-height:42px}#category-panel[data-category=scenery] .item strong{font-size:10px}}
