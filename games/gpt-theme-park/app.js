@@ -1,6 +1,7 @@
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id),M=ParkModel,S=ParkScene,canvas=$('world'),store={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)};
+ const V=ParkVisitors;let visitors=V.create(),selectedGuest=null,thoughtNodes=new Map(),lastGuestPaint=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,phone=matchMedia('(max-width:760px) and (orientation:portrait)');
  let settings=M.prefs(M.read(store,M.PREF)||(phone.matches?{quality:.75}:null),reduced),state=M.defaults(),inPark=false,category=null,selected=null,rotation=0,removing=false,ghost=null,lastPointer=null,revision=0,occupied=new Map(),angle=0,toastTimer=0,last=0,raf=0,dirty=true,lastMinute=-1;
  const q=$('quality'),motion=$('motion'),settingsDialog=$('settings'),menuDialog=$('menu-dialog'),status=$('build-status');
@@ -14,10 +15,11 @@
  function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3000)}
  function saveExists(){return M.normalize(M.read(store,M.SAVE))}
  function refreshContinue(){const s=saveExists();$('continue').disabled=!s;$('save-label').textContent=s?'Day '+M.clock(s.minutes).day:'No save yet'}
+ function paintGuests(){const stats=visitors.stats();$('guest-count').textContent=String(stats.inside);$('guest-rating').textContent=stats.mood===null?'—':stats.mood+'%';$('guest-entrance').textContent=visitors.network.roots.length?'Visitors can enter':'Connect a path to the main gate';}
  function paintClock(){const c=M.clock(state.minutes);$('day').textContent='Day '+c.day+' · Build';$('time').textContent=c.time;$('cash').textContent='$'+state.cash.toLocaleString('en-US');for(const b of document.querySelectorAll('[data-speed]'))b.setAttribute('aria-pressed',String(+b.dataset.speed===state.speed))}
- function rebuild(){occupied=M.occupancy(state);revision++;paintClock();updateGhost();invalidate()}
- function showPark(s){state=M.normalize(s)||M.defaults();inPark=true;fx=null;document.body.classList.add('park-active');$('title-screen').hidden=true;$('park-screen').hidden=false;setCategory(null);syncViewport();if(phone.matches)S.entrance();else S.fit();lastPointer=null;rebuild();lastMinute=Math.floor(state.minutes);$('return-menu').focus({preventScroll:true});invalidate()}
- function showTitle(){inPark=false;fx=null;document.body.classList.remove('park-active');clearTool();syncViewport();$('park-screen').hidden=true;$('title-screen').hidden=false;refreshContinue();$('new-park').focus({preventScroll:true});invalidate()}
+ function rebuild(){visitors.updateNetwork(state.builds);paintGuests();occupied=M.occupancy(state);revision++;paintClock();updateGhost();invalidate()}
+ function showPark(s){state=M.normalize(s)||M.defaults();inPark=true;fx=null;visitors=V.create({cap:phone.matches?20:36});selectedGuest=null;lastGuestPaint=0;document.body.classList.add('park-active');$('title-screen').hidden=true;$('park-screen').hidden=false;setCategory(null);syncViewport();if(phone.matches)S.entrance();else S.fit();lastPointer=null;rebuild();lastMinute=Math.floor(state.minutes);$('return-menu').focus({preventScroll:true});invalidate()}
+ function showTitle(){inPark=false;fx=null;selectedGuest=null;clearThoughts();document.body.classList.remove('park-active');clearTool();syncViewport();$('park-screen').hidden=true;$('title-screen').hidden=false;refreshContinue();$('new-park').focus({preventScroll:true});invalidate()}
  function save(){if(M.write(store,M.SAVE,state)){toast('Park saved');refreshContinue();return true}toast('Unable to save: browser storage unavailable');return false}
  function statusText(text,invalid=false){status.textContent=text;status.classList.toggle('invalid',invalid)}
  function clearTool(){selected=null;removing=false;rotation=0;ghost=null;pathDrag=null;$('pan-mode').setAttribute('aria-pressed','true');canvas.classList.remove('building');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed','false');statusText(baseStatus());invalidate()}
@@ -33,12 +35,38 @@
  if(isPath()){const a=pathDrag?.start||t,r=M.pathRect(state,selected,a,t,occupied);ghost=r.f?{ok:r.ok,f:r.f,path:true}:null;statusText(r.count+' tile'+(r.count===1?'':'s')+' · $'+r.cost.toLocaleString('en-US')+' · '+(r.ok?(pathDrag?'Release to build':'Drag to build'):r.reason),!r.ok);return}
  const r=M.check(state,selected,t.x,t.z,rotation,occupied);ghost={ok:r.ok,f:M.footprint(selected,t.x,t.z,rotation)};statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+' · '+r.reason,!r.ok);
  }
- function build(p){lastPointer=p;const t=target(p);if(!t)return;if(removing){if(M.remove(state,t.x,t.z)){fx=null;rebuild();toast('Object removed')}else toast('Nothing to remove');return}if(!selected||isPath())return;const r=M.place(state,selected,t.x,t.z,rotation);if(r.ok){rebuild();toast(M.items[selected].name+' built')}else{updateGhost();invalidate();toast(r.reason)}}
+ function build(p){lastPointer=p;const t=target(p);if(!t)return;if(removing){const n=t.x>=0&&t.z>=0&&t.x<M.GRID&&t.z<M.GRID?occupied.get(t.z*M.GRID+t.x):undefined;if(n!==undefined&&!visitors.canRemove(state.builds,state.builds[n])){toast('Visitors need this path to reach the exit');return}if(M.remove(state,t.x,t.z)){fx=null;rebuild();toast('Object removed')}else toast('Nothing to remove');return}if(!selected){inspectAt(p);return}if(isPath())return;const r=M.place(state,selected,t.x,t.z,rotation);if(r.ok){rebuild();toast(M.items[selected].name+' built')}else{updateGhost();invalidate();toast(r.reason)}}
  function commitPath(start,end){if(!start||!end||!isPath())return;const r=M.placePaths(state,selected,start,end);if(!r.ok){toast(r.reason);updateGhost();invalidate();return}fx=settings.motion&&!reduced?{id:++fxId,tiles:r.tiles,start:performance.now(),duration:r.count===1?320:720,progress:0}:null;lastPointer=null;rebuild();toast('Laid '+r.count+' path tile'+(r.count===1?'':'s')+' · $'+r.cost.toLocaleString('en-US'))}
+ function clearThoughts(){for(const e of thoughtNodes.values())e.remove();thoughtNodes.clear()}
+ function paintThoughts(){
+  if(!inPark||!S.available){clearThoughts();return}
+  const box=canvas.getBoundingClientRect(),live=new Set(),max=phone.matches?12:24;
+  let shown=0;
+  for(const g of visitors.guests){
+   const p=S.project(g.x,g.mobility==='wheelchair'?1.65:1.70*g.scale+.25,g.z);if(!p||p.x<box.left+12||p.x>box.right-12||p.y<box.top+15||p.y>box.bottom-15)continue;
+   if(p.span>70&&g.id%3!==0&&g.id!==selectedGuest)continue;if(shown>=max&&g.id!==selectedGuest)continue;shown++;live.add(g.id);
+   let e=thoughtNodes.get(g.id);if(!e){e=document.createElement('div');e.className='guest-thought';$('guest-thoughts').append(e);thoughtNodes.set(g.id,e)}
+   const t=V.thoughts[g.thought];if(e.dataset.thought!==g.thought){e.dataset.thought=g.thought;e.dataset.color=t.color;e.textContent=t.icon;e.title=t.label}e.style.transform='translate('+Math.round(p.x)+'px,'+Math.round(p.y)+'px) translate(-50%,-100%)';
+  }
+  for(const [id,e] of thoughtNodes)if(!live.has(id)){e.remove();thoughtNodes.delete(id)}
+ }
+ function inspectAt(p){
+  let nearest=null,best=24;
+  for(const g of visitors.guests){const q=S.project(g.x,1*g.scale,g.z);if(!q)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<best){best=d;nearest=g}}
+  if(!nearest)return;selectedGuest=nearest.id;paintGuestDetail();$('visitor-dialog').showModal();invalidate();
+ }
+ function paintGuestDetail(){
+  const g=visitors.guests.find(x=>x.id===selectedGuest);if(!g)return;
+  $('visitor-name').textContent=g.name+' · '+g.age+' years';
+  $('visitor-profile').textContent=g.ageGroup+' · '+(g.gender==='male'?'Male':'Female')+' · '+g.accessibility;
+  $('visitor-thought').textContent=V.thoughts[g.thought].icon+'  '+V.thoughts[g.thought].label;
+  for(const [id,value] of [['hunger',g.hunger],['thirst',g.thirst],['toilet',g.toilet],['energy',g.energy],['mood',g.mood],['boredom',g.boredom]]){const n=Math.round(value);$('need-'+id).value=n;$('value-'+id).textContent=n+'%'}
+ }
  function openSettings(){q.value=String(settings.quality);motion.checked=settings.motion;settingsDialog.showModal()}
  function applySettings(){settings=M.prefs({quality:+q.value,motion:motion.checked},reduced);if(!M.write(store,M.PREF,settings))toast('Settings applied for this session only');invalidate()}
  function cameraChange(fn){if(!inPark||!S.available)return;pathDrag=null;fn();updateGhost();invalidate()}
  function rotateBuild(){if(!selected||isPath())return;rotation=(rotation+1)%4;updateGhost();invalidate()}
+ $('visitor-close').addEventListener('click',()=>$('visitor-dialog').close());$('visitor-dialog').addEventListener('close',()=>{selectedGuest=null;invalidate()});
  $('new-park').addEventListener('click',()=>showPark(M.defaults()));$('continue').addEventListener('click',()=>{const s=saveExists();if(s)showPark(s);else refreshContinue()});$('save').addEventListener('click',save);
  for(const id of ['title-settings','park-settings'])$(id).addEventListener('click',openSettings);
  q.addEventListener('change',applySettings);motion.addEventListener('change',applySettings);$('done-settings').addEventListener('click',()=>settingsDialog.close());$('reset-settings').addEventListener('click',()=>{q.value=phone.matches?'0.75':'1';motion.checked=!reduced;applySettings()});
@@ -48,22 +76,22 @@
  $('pan-mode').onclick=()=>clearTool();$('cam-left').onclick=()=>cameraChange(()=>S.rotate(-Math.PI/8));$('cam-right').onclick=()=>cameraChange(()=>S.rotate(Math.PI/8));$('cam-in').onclick=()=>cameraChange(()=>S.zoom(.8));$('cam-out').onclick=()=>cameraChange(()=>S.zoom(1.25));$('cam-home').onclick=()=>cameraChange(()=>S.fit());$('build-rotate').onclick=rotateBuild;
  $('bulldoze').onclick=()=>{if(!S.available)return;const next=!removing;clearTool();removing=next;$('pan-mode').setAttribute('aria-pressed',String(!next));$('bulldoze').setAttribute('aria-pressed',String(next));canvas.classList.toggle('building',next);updateGhost();invalidate()};
  function point(e){return {x:e.clientX,y:e.clientY}}
- function active(){return inPark&&S.available&&!settingsDialog.open&&!menuDialog.open}
+ function active(){return inPark&&S.available&&!settingsDialog.open&&!menuDialog.open&&!$('visitor-dialog').open}
  canvas.addEventListener('contextmenu',e=>{if(inPark)e.preventDefault()});
  canvas.addEventListener('wheel',e=>{if(!active())return;e.preventDefault();lastPointer=point(e);cameraChange(()=>S.zoom(Math.exp(Math.max(-300,Math.min(300,e.deltaY))*.0015)))},{passive:false});
  canvas.addEventListener('pointerdown',e=>{if(!active()||e.button>2)return;e.preventDefault();if(!pointers.size){gesture=e.button!==0||e.altKey;pinchDistance=0;pathDrag=null}const p=point(e);pointers.set(e.pointerId,{...p,startX:p.x,startY:p.y,button:e.button});try{canvas.setPointerCapture(e.pointerId)}catch{}if(pointers.size>1){gesture=true;pathDrag=null;const a=[...pointers.values()];pinchDistance=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}else if(isPath()&&!gesture&&e.button===0){const start=tileAt(p);if(start)pathDrag={start,pointerId:e.pointerId}}lastPointer=p;updateGhost();invalidate()});
  canvas.addEventListener('pointermove',e=>{if(!active())return;const p=point(e),old=pointers.get(e.pointerId);lastPointer=p;if(old){const dx=p.x-old.x,dy=p.y-old.y;const before=[...pointers.values()];pointers.set(e.pointerId,{...old,...p});if(pointers.size>1){gesture=true;const a=[...pointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinchDistance&&d>4)S.zoom(pinchDistance/d);pinchDistance=d;S.pan((a[0].x+a[1].x-before[0].x-before[1].x)/2,(a[0].y+a[1].y-before[0].y-before[1].y)/2)}else if(!pathDrag){if(Math.hypot(p.x-old.startX,p.y-old.startY)>5)gesture=true;if(gesture){if(old.button===2||e.altKey)S.rotate(dx*.008);else S.pan(dx,dy)}}canvas.classList.toggle('dragging',gesture)}updateGhost();invalidate()});
  function finish(e,cancel=false){const old=pointers.get(e.pointerId);if(!old)return;pointers.delete(e.pointerId);if(pathDrag?.pointerId===e.pointerId){const start=pathDrag.start;pathDrag=null;if(!cancel&&!gesture&&!pointers.size&&active())commitPath(start,tileAt(point(e)));else{updateGhost();invalidate()}}else if(!cancel&&!gesture&&!pointers.size&&old.button===0&&active())build(point(e));if(!pointers.size){gesture=false;pinchDistance=0;canvas.classList.remove('dragging')}if(e.pointerType==='touch'){lastPointer=null;updateGhost();invalidate()}}
  canvas.addEventListener('pointerup',e=>finish(e));canvas.addEventListener('pointercancel',e=>finish(e,true));canvas.addEventListener('lostpointercapture',e=>finish(e,true));canvas.addEventListener('pointerleave',()=>{if(!pointers.size){lastPointer=null;updateGhost();invalidate()}});
- document.addEventListener('keydown',e=>{if(!inPark||settingsDialog.open||menuDialog.open||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='escape'){if(selected||removing)clearTool();else if(category)setCategory(null);else menuDialog.showModal();return}
+ document.addEventListener('keydown',e=>{if(!inPark||settingsDialog.open||menuDialog.open||$('visitor-dialog').open||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='escape'){if(selected||removing)clearTool();else if(category)setCategory(null);else menuDialog.showModal();return}
  if(!S.available)return;const moves={arrowleft:[35,0],a:[35,0],arrowright:[-35,0],d:[-35,0],arrowup:[0,35],w:[0,35],arrowdown:[0,-35],s:[0,-35]};if(moves[k]){e.preventDefault();cameraChange(()=>S.pan(...moves[k]))}else if(k==='q'||k==='e'){e.preventDefault();cameraChange(()=>S.rotate(k==='q'?-.13:.13))}else if(k==='+'||k==='='){e.preventDefault();cameraChange(()=>S.zoom(.87))}else if(k==='-'){e.preventDefault();cameraChange(()=>S.zoom(1.15))}else if(k==='r')rotateBuild()});
- function frame(now){raf=0;if(document.hidden){last=0;return}const dt=last?Math.min((now-last)/1000,.35):0;last=now;const paused=settingsDialog.open||menuDialog.open,run=!paused&&(!inPark||state.speed>0);
- if(inPark&&run){state.minutes+=dt*2*state.speed;const m=Math.floor(state.minutes);if(m!==lastMinute){lastMinute=m;paintClock()}}
+ function frame(now){raf=0;if(document.hidden){last=0;return}const dt=last?Math.min((now-last)/1000,.35):0;last=now;const paused=settingsDialog.open||menuDialog.open||$('visitor-dialog').open,run=!paused&&(!inPark||state.speed>0);
+ if(inPark&&run){visitors.setCap(phone.matches?20:36);visitors.tick(dt*state.speed);if(visitors.guests.length||now-lastGuestPaint>=500){dirty=true}if(now-lastGuestPaint>=500){lastGuestPaint=now;paintGuests()}state.minutes+=dt*2*state.speed;const m=Math.floor(state.minutes);if(m!==lastMinute){lastMinute=m;paintClock()}}
  if(!inPark&&run&&settings.motion){angle=(angle+dt*.15)%(Math.PI*2);dirty=true}
  if(fx){fx.progress=Math.min(1,Math.max(0,(now-fx.start)/fx.duration));if(fx.progress>=1||!settings.motion)fx=null;dirty=true}
- if(dirty){S.draw(!inPark,angle,settings.quality,state.builds,ghost,editMode(),revision,fx);dirty=false}
+ if(dirty){S.draw(!inPark,angle,settings.quality,state.builds,ghost,editMode(),revision,fx,visitors.guests,settings.motion&&!reduced);paintThoughts();dirty=false}
  if(fx||(!inPark&&run&&settings.motion))raf=requestAnimationFrame(frame);
- else if(inPark&&run)wake=setTimeout(()=>{wake=0;raf=requestAnimationFrame(frame)},180);
+ else if(inPark&&run)wake=setTimeout(()=>{wake=0;raf=requestAnimationFrame(frame)},visitors.guests.length?(phone.matches?42:28):180);
  else last=0;
  }
  function ensureFrame(){if(wake){clearTimeout(wake);wake=0}if(!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
