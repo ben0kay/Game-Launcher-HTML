@@ -8552,7 +8552,7 @@ const GAMES = [
     "file": "games/gpt-theme-park.html",
     "theme": "gpt-theme-park",
     "description": "A colourful 3D theme park tycoon interface prototype — explore Sunshine Meadows, browse construction categories and test the main menu and park HUD.",
-    "summary": "Build a colorful cartoon theme park inside a walled starter plot, with surrounding land reserved for future purchases. Construct paths, queues and working rides, and manage visitors using a compact navy interface. The entrance frontage includes a coach drop-off bay and marked parking; vehicles and land purchases are not yet simulated. Skyloop, a working 12 × 12 looping coaster, operates alongside the carousel with a three-car train and twelve passenger seats.",
+    "summary": "Build a colorful cartoon theme park inside a walled starter plot, with surrounding land reserved for future purchases. Construct paths, queues and working rides, and manage visitors using a compact navy interface. The entrance frontage includes a coach drop-off bay and marked parking; cars and coaches now bring visitor groups; land purchasing remains future work. Skyloop, a working 12 × 12 looping coaster, operates alongside the carousel with a three-car train and twelve passenger seats.",
     "contents": [
       {
         "title": "Phase 2 — Park construction",
@@ -8643,6 +8643,14 @@ const GAMES = [
         "items": [
           "Colour-coded category tools, ten original illustrated catalogue cards, tactile button feedback, animated HUD values, live sun/moon clock and collapsible guide. Existing rides, water-channel bridges and game controls retained."
         ]
+      },
+      {
+        "title": "Road arrivals — v0.4.8",
+        "items": [
+          "Cars arrive, reserve a parking stall and unload family groups; they remain parked until the group returns. Coaches unload larger parties in the lay-by and leave.",
+          "Continuous frontage pavement, tapered coach bay, clear road markings and parking entrances. Exterior walking waypoints lead to the existing park gate and public path network.",
+          "Vehicle groups share the existing visitor cap; car and coach models use cached geometry. Live transport state regenerates on load. Traffic collision simulation and coach return pickups are future work."
+        ]
       }
     ],
     "ideas": [
@@ -8726,6 +8734,13 @@ const GAMES = [
             "title": "UI refinement — Park personality",
             "items": [
               "Implemented v0.4.7: colourful category accents, illustrated build cards, tactile hover/press feedback, animated changes to cash/guest/mood values, sun/moon clock icon and collapsible park guide. Navy base, existing game controls and portrait layout retained. No simulation or renderer changes."
+            ]
+          },
+          {
+            "id": "gpt-park-road-arrivals",
+            "title": "Phase 4.8 — Road frontage & visitor transport",
+            "items": [
+              "Implemented: continuous road and coach lay-by, clear bay markings, improved parking entrances and 72 shared parking stalls, cars with family groups, coach drop-offs, exterior pedestrian routes and family return-to-car departures. Vehicle and visitor capacity limits preserve mobile performance. Future work: traffic yielding, pickup schedules and transport demand simulation."
             ]
           },
           {
