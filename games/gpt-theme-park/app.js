@@ -89,7 +89,17 @@
  const sceneryThumbs=new Map();let sceneryGroup='trees';
  function makeItem(c,id,name,subtitle){const row=document.createElement('button');row.type='button';row.className='item';const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');const illustrated=id&&['garden','plaza','queue','carousel','coaster','splash','lemonade','burger','tree','flower','bench'].includes(id);icon.setAttribute('class',illustrated?'item-art':'icon');icon.setAttribute('aria-hidden','true');const use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href',illustrated?'#art-'+id:'#i-'+c.icon);icon.append(use);const text=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=name;small.textContent=subtitle;text.append(strong,small);
   let art=icon;if(id&&M.items[id]?.cat==='scenery'&&S.preview){let src=sceneryThumbs.get(id);if(!src){const cv=document.createElement('canvas');cv.width=128;cv.height=80;try{S.preview({id,x:0,z:0,rot:0},cv);src=cv.toDataURL();sceneryThumbs.set(id,src)}catch{}}if(src){art=document.createElement('img');art.className='scenery-thumb';art.src=src;art.alt='';art.draggable=false}}
-  row.append(art,text);if(id){row.title=name+' · '+subtitle;row.dataset.build=id;row.setAttribute('aria-pressed','false');row.addEventListener('click',()=>choose(id))}else row.disabled=true;return row}
+  row.append(art,text);
+  if(id){
+   const labels=M.buildingTags(id).join(' › ');
+   const tags=document.createElement('small');
+   tags.className='item-tags';tags.textContent=labels;text.append(tags);
+   row.title=name+' · '+subtitle+' · '+labels;
+   row.dataset.build=id;row.setAttribute('aria-pressed','false');
+   row.addEventListener('click',()=>choose(id));
+  }else row.disabled=true;
+  return row;
+ }
  function renderCategory(){
   const c=M.catalogue[category],tabs=$('scenery-tabs'),list=$('catalogue');tabs.hidden=!c.groups;tabs.replaceChildren();list.replaceChildren();
   let ids=c.ids||[];
@@ -261,8 +271,13 @@
   selectedStructure=null;$('structure-panel').hidden=true;document.querySelector('.bottom-tools').hidden=false;document.querySelector('.camera-tools').hidden=false;$('build-status').hidden=false;syncViewport();invalidate();
  }
  function inspectStructure(p){
-  const b=S.hitStructure(p.x,p.y,state.builds);
-  if(!b||M.items[b.id].cat==='paths'){if(selectedStructure)closeStructure();return}
+  let b=S.hitStructure(p.x,p.y,state.builds);
+  if(!b){
+   const tile=tileAt(p);
+   const ground=tile&&M.inside(tile.x,tile.z)?state.builds[occupied.get(M.tileKey(tile))]:null;
+   if(M.items[ground?.id]?.cat==='paths')b=ground;
+  }
+  if(!b){if(selectedStructure)closeStructure();return}
   clearTool();category=null;$('category-panel').hidden=true;selectedStructure=b;$('structure-panel').hidden=false;document.querySelector('.bottom-tools').hidden=true;document.querySelector('.camera-tools').hidden=true;$('build-status').hidden=true;paintStructure(true);syncViewport();invalidate();
  }
  function paintStructure(force=false){

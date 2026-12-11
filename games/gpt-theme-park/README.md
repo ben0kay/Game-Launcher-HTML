@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.12
+# GPT Theme Park — v0.5.13
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -137,3 +137,8 @@ Low navy metal safety fencing with warm post caps now frames Skyloop's existing 
 Select a structure to see its category, need and ride appeal tags in the bottom inspector. The category comes from the build catalogue. Need tags are derived from `service.effects`, keyed by need. Any one matching threshold can make a guest seek the service. One purchase applies all configured relief and any one-off mood effect once. Existing food and drink stand prices and relief values stay the same.
 
 Ride definitions declare appeal tags such as Gentle, Family, Thrill or Water. Future visitor profiles can use these as preferences. Current ride choices and accessibility checks continue to use the existing rules.
+
+
+## v0.5.13 — Tags for all placeables
+
+Build cards show category-first tag hierarchies. The inspector shows the full set for objects and paths. Buy Land shows its tags in Manage. Scenery subcategories reuse the existing catalogue groups. Benches, picnic tables and gazebos share the stable `seating` tag. Bins use `waste-disposal`. Those tags identify candidates for future visitor seating, bin use and janitor jobs.

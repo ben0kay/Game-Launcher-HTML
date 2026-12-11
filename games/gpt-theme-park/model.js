@@ -133,8 +133,8 @@ const ParkModel=(()=>{
   return [...result.values()];
  }
  const items={
- land:{name:'Buy land',cat:'manage',w:PLOT,h:PLOT,cost:PLOT_PRICE},
- garden:{name:'Garden path',cat:'paths',w:1,h:1,cost:30},plaza:{name:'Plaza paving',cat:'paths',w:1,h:1,cost:50},queue:{name:'Queue path',cat:'paths',w:1,h:1,cost:40},
+ land:{name:'Buy land',cat:'manage',w:PLOT,h:PLOT,cost:PLOT_PRICE,tags:['land-expansion']},
+ garden:{name:'Garden path',cat:'paths',w:1,h:1,cost:30,tags:['public-path', 'garden-path']},plaza:{name:'Plaza paving',cat:'paths',w:1,h:1,cost:50,tags:['public-path', 'plaza-paving']},queue:{name:'Queue path',cat:'paths',w:1,h:1,cost:40,tags:['queue-path']},
  coaster:{name:'Skyloop',cat:'rides',w:12,h:12,cost:8500,height:9,construction:{shell:6,finish:10},ride:{kind:'coaster',appeal:['thrill'],price:9,minRiders:3,wait:14,duration:24,slots:Array.from({length:12},(_,i)=>({car:Math.floor(i/4),forward:i%4<2?.43:-.43,lateral:i%2?.32:-.32,y:.63,accessible:false}))},ports:[{role:'entrance',x:2,z:12,dx:0,dz:1,apron:3},{role:'exit',x:9,z:12,dx:0,dz:1,apron:3}]},
  carousel:{name:'Merry-go-round',cat:'rides',w:4,h:4,cost:2500,height:5.5,ride:{appeal:['gentle','family'],price:5,minRiders:2,wait:10,duration:12,spinRate:.68,slots:Array.from({length:8},(_,i)=>({x:Math.cos(i*Math.PI/4)*2.5,z:Math.sin(i*Math.PI/4)*2.5,y:i===0?.48:1.36,accessible:i===0}))},ports:[{role:'entrance',x:0,z:4,dx:0,dz:1,apron:2},{role:'exit',x:3,z:4,dx:0,dz:1,apron:2}]},
  splash:{name:'Splash Ride',cat:'rides',w:6,h:4,cost:4200,height:4.4,
@@ -143,7 +143,7 @@ const ParkModel=(()=>{
   ports:[{role:'entrance',x:1,z:4,dx:0,dz:1,apron:1.5},{role:'exit',x:4,z:4,dx:0,dz:1,apron:1.5}]},
  lemonade:{name:'Lemonade stand',cat:'shops',w:2,h:2,cost:450,tags:['drinks'],service:{effects:{thirst:{threshold:60,relief:50}},price:3,seconds:1.5,capacity:2,unit:'drink',servedThought:'refreshed',moodBonus:12,visitRelief:8,seekWithoutShop:true}},
  burger:{name:'Burger stand',cat:'shops',w:2,h:2,cost:600,tags:['food'],service:{effects:{hunger:{threshold:60,relief:55}},price:5,seconds:2,capacity:2,unit:'burger',servedThought:'fed'}},
- tree:{name:'Shade tree',cat:'scenery',w:1,h:1,cost:90},flower:{name:'Flower bed',cat:'scenery',w:1,h:1,cost:55},bench:{name:'Park bench',cat:'scenery',w:1,h:1,cost:75},
+ tree:{name:'Shade tree',cat:'scenery',w:1,h:1,cost:90},flower:{name:'Flower bed',cat:'scenery',w:1,h:1,cost:55},bench:{name:'Park bench',cat:'scenery',w:1,h:1,cost:75,tags:['seating']},
  pine:{name:"Pine tree",cat:'scenery',w:1,h:1,cost:110,height:3.7},
  birch:{name:"Birch tree",cat:'scenery',w:1,h:1,cost:120,height:3.6},
  maple:{name:"Autumn maple",cat:'scenery',w:1,h:1,cost:135,height:2.9},
@@ -155,32 +155,44 @@ const ParkModel=(()=>{
  hedge:{name:"Trimmed hedge",cat:'scenery',w:1,h:1,cost:60,height:0.92},
  topiary:{name:"Topiary",cat:'scenery',w:1,h:1,cost:100,height:1.85},
  ornamental_grass:{name:"Ornamental grass",cat:'scenery',w:1,h:1,cost:40,height:0.8},
- iron_bench:{name:"Ornate bench",cat:'scenery',w:1,h:1,cost:110,height:0.85},
- picnic:{name:"Picnic table",cat:'scenery',w:1,h:1,cost:145,height:0.85},
- bin:{name:"Park bin",cat:'scenery',w:1,h:1,cost:35,height:0.82},
+ iron_bench:{name:"Ornate bench",cat:'scenery',w:1,h:1,cost:110,height:0.85,tags:['seating']},
+ picnic:{name:"Picnic table",cat:'scenery',w:1,h:1,cost:145,height:0.85,tags:['seating']},
+ bin:{name:"Park bin",cat:'scenery',w:1,h:1,cost:35,height:0.82,tags:['waste-disposal']},
  lantern:{name:"Garden lantern",cat:'scenery',w:1,h:1,cost:85,height:2.15},
  tall_lamp:{name:"Tall park lamp",cat:'scenery',w:1,h:1,cost:160,height:3.5},
  fountain:{name:"Stone fountain",cat:'scenery',w:1,h:1,cost:240,height:1.55},
  statue:{name:"Star monument",cat:'scenery',w:1,h:1,cost:190,height:2.4},
  grand_fountain:{name:"Grand fountain",cat:'scenery',w:2,h:2,cost:620,height:2.8},
  flower_island:{name:"Flower island",cat:'scenery',w:2,h:2,cost:210,height:0.9},
- garden_gazebo:{name:"Garden gazebo",cat:'scenery',w:2,h:2,cost:480,height:3.4},
+ garden_gazebo:{name:"Garden gazebo",cat:'scenery',w:2,h:2,cost:480,height:3.4,tags:['seating', 'shelter']},
  hedge_row:{name:"Long hedge",cat:'scenery',w:2,h:1,cost:110,height:1.1},
  lily_pond:{name:"Lily pond",cat:'scenery',w:3,h:2,cost:540,height:1}
  };
  const sceneryGroups=[{"key":"trees","title":"Trees","icon":"tree","ids":["tree","pine","birch","maple","palm"]},{"key":"flowers","title":"Flowers","icon":"flower","ids":["flower","roses","tulips","sunflowers","flower_island"]},{"key":"shrubs","title":"Shrubs","icon":"shrubs","ids":["shrub","hedge","topiary","ornamental_grass","hedge_row"]},{"key":"furniture","title":"Furniture","icon":"bench","ids":["bench","iron_bench","picnic","bin","garden_gazebo"]},{"key":"decor","title":"Decor","icon":"decor","ids":["lantern","tall_lamp","fountain","statue","grand_fountain","lily_pond"]}];
  const catalogue={paths:{title:'Paths',icon:'path',ids:['garden','plaza','queue']},rides:{title:'Attractions',icon:'wheel',ids:['carousel','coaster','splash']},shops:{title:'Food & shops',icon:'shop',ids:['lemonade','burger']},scenery:{title:'Scenery',icon:'tree',ids:sceneryGroups.flatMap(g=>g.ids),groups:sceneryGroups},staff:{title:'Staff',icon:'staff',future:['Janitor','Mechanic','Entertainer']},manage:{title:'Park management',icon:'chart',ids:['land'],future:['Finances','Guest thoughts','Park rating']}};
- const categoryTags={paths:'path',rides:'ride',shops:'shop',scenery:'scenery',staff:'staff'};
- const tagLabels={path:'Path',ride:'Ride',shop:'Shop',scenery:'Scenery',staff:'Staff',
+ const categoryTags={paths:'path',rides:'ride',shops:'shop',scenery:'scenery',staff:'staff',manage:'management'};
+ const rideTypeTags={coaster:'coaster',track:'water-ride',flat:'flat-ride'};
+ const sceneryGroupById=new Map(sceneryGroups.flatMap(group=>group.ids.map(id=>[id,group.key])));
+ const tagLabels={
+  path:'Path',ride:'Ride',shop:'Shop',scenery:'Scenery',staff:'Staff',management:'Management',
+  'land-expansion':'Land expansion','public-path':'Public path','garden-path':'Garden path',
+  'plaza-paving':'Plaza paving','queue-path':'Queue path',
+  coaster:'Coaster','water-ride':'Water ride','flat-ride':'Flat ride',
   food:'Food',drinks:'Drinks',hunger:'Hunger',thirst:'Thirst',toilet:'Toilet',energy:'Rest',
-  gentle:'Gentle',family:'Family',thrill:'Thrill',water:'Water'};
- function buildingTags(id){
+  gentle:'Gentle',family:'Family',thrill:'Thrill',water:'Water',
+  seating:'Seating',shelter:'Shelter','waste-disposal':'Waste disposal',
+  ...Object.fromEntries(sceneryGroups.map(group=>[group.key,group.title]))
+ };
+ // Category, catalogue subtype, then capabilities, need effects and audience.
+ function buildingTagIds(id){
   const item=items[id];
   if(!item)return [];
-  const keys=new Set([categoryTags[item.cat],...(item.tags||[]),
-   ...Object.keys(item.service?.effects||{}),...(item.ride?.appeal||[])]);
-  return [...keys].filter(key=>Object.hasOwn(tagLabels,key)).map(key=>tagLabels[key]);
+  const subtype=item.ride?rideTypeTags[item.ride.kind||'flat']:sceneryGroupById.get(id);
+  return [...new Set([categoryTags[item.cat],subtype,...(item.tags||[]),
+   ...Object.keys(item.service?.effects||{}),...(item.ride?.appeal||[])])]
+   .filter(key=>Object.hasOwn(tagLabels,key));
  }
+ const buildingTags=id=>buildingTagIds(id).map(key=>tagLabels[key]);
  const defaults=()=>({version:3,minutes:540,speed:1,cash:100000,builds:[]});
  function footprint(id,x,z,rot=0){const i=items[id];if(!i)return null;return {x,z,w:rot%2?i.h:i.w,h:rot%2?i.w:i.h}}
  const publicPath=id=>items[id]?.cat==='paths'&&id!=='queue';
@@ -446,6 +458,6 @@ const ParkModel=(()=>{
  }
  function prefs(raw,reduced=false){return {quality:[.75,1,1.5].includes(raw?.quality)?raw.quality:1,motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced}}
  function clock(minutes){const m=Math.floor(minutes)%1440;return {day:Math.floor(minutes/1440)+1,time:String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}}
- return {SAVE,PREF,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,buildingTags,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,shopFront,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,cells,occupancy,removalIndex,sceneryPaving,check,place,constructing,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock};
+ return {SAVE,PREF,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,buildingTagIds,buildingTags,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,shopFront,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,cells,occupancy,removalIndex,sceneryPaving,check,place,constructing,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;

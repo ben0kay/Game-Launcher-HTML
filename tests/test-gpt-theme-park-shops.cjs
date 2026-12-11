@@ -98,9 +98,22 @@ console.log('Shop snapping, access, queues, save round trip, burger hunger relie
 
 assert.deepEqual(M.buildingTags('lemonade'),['Shop','Drinks','Thirst']);
 assert.deepEqual(M.buildingTags('burger'),['Shop','Food','Hunger']);
-assert.deepEqual(M.buildingTags('carousel'),['Ride','Gentle','Family']);
-assert.deepEqual(M.buildingTags('coaster'),['Ride','Thrill']);
-assert.deepEqual(M.buildingTags('tree'),['Scenery']);
+assert.deepEqual(M.buildingTags('carousel'),['Ride','Flat ride','Gentle','Family']);
+assert.deepEqual(M.buildingTags('coaster'),['Ride','Coaster','Thrill']);
+assert.deepEqual(M.buildingTags('tree'),['Scenery','Trees']);
+
+const categories={manage:'Management',paths:'Path',rides:'Ride',shops:'Shop',scenery:'Scenery'};
+for(const [id,item] of Object.entries(M.items)){
+ const labels=M.buildingTags(id);
+ assert.equal(labels[0],categories[item.cat],id);
+ assert(labels.length>=2,id+' needs a subtype or purpose tag');
+}
+assert.deepEqual(M.buildingTags('bench'),['Scenery','Furniture','Seating']);
+assert.deepEqual(M.buildingTags('bin'),['Scenery','Furniture','Waste disposal']);
+assert.deepEqual(M.buildingTagIds('picnic'),['scenery','furniture','seating']);
+assert.deepEqual(M.buildingTags('land'),['Management','Land expansion']);
+assert.deepEqual(M.buildingTags('queue'),['Path','Queue path']);
+assert.deepEqual(M.buildingTags('plaza'),['Path','Public path','Plaza paving']);
 
 // A meal is a data-only fixture using the real placement and counter service.
 M.items.testMeal={

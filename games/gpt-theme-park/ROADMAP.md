@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.12. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.13. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -204,7 +204,9 @@ Shared rules now drive bounded needs, comfort recovery, boredom and wait discomf
 
 ### Phase 6 — Functional benches & rest areas
 
-**Planned** · `gpt-park-visitor-06`
+**Started — seating tags in v0.5.13** · `gpt-park-visitor-06`
+
+Benches, picnic tables and the garden gazebo now expose a shared Seating tag for future seat discovery.
 
 - Give existing benches, ornate benches, picnic tables and suitable gazebo assets defined seat positions, capacity and a reusable resting activity. Tired guests seek reachable free seats, walk to them, sit, recover energy and gradually improve mood, then rejoin the path.
 - Allow older or low-stamina guests to take longer voluntary rests and people of any age to enjoy a break. Show seated visitors, occupancy and reasons in inspectors. Keep paths navigable and wheelchair spaces accessible; prevent seats being reserved forever.
@@ -356,7 +358,7 @@ This expands Major Plan 1’s staff and maintenance phase. Staff use their own r
 
 **Planned** · `gpt-park-staff-06`
 
-- Give janitors litter collection, overflowing-bin emptying and public toilet cleaning jobs. Start with automatic assignment to reachable jobs. Add optional work zones once the basic loop works.
+- Use the shared Waste disposal tag to find bins visitors can reach. Once the disposal mechanic is enabled, guests can leave litter when they cannot reach a usable bin. Give janitors litter collection, overflowing-bin emptying and public toilet cleaning jobs. Start with automatic assignment to reachable jobs. Add optional work zones once the basic loop works.
 - Use one shared job list with a reservation per task, route checks and reassignment after breaks or path changes. Surface neglected areas in the roster. Reuse Plan 2’s comfort and happiness effects for dirty guest areas.
 
 ### Phase 6B — Mechanics, construction and breakdowns
