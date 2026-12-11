@@ -396,6 +396,32 @@ const ParkScene=(()=>{
    box(x,.15,z,.045,.015,2,'#c7bbad');
   }
  }
+ // Compact scenery variants share the existing mesh primitives and static batch.
+ function sceneryVariant(id,x,z){
+  const leaf='#428b56',dark='#36576a',stone='#d5c7ad';
+  const ball=(X,Y,Z,rx,ry,rz,col)=>sphere(X,Y,Z,rx,ry,rz,col,10,6);
+  const planter=(round=false)=>{if(round){cylinder(x,.04,z,.78,.72,.22,stone,12);cylinder(x,.26,z,.64,.64,.05,'#7e9b63',12)}else{box(x,.04,z,1.65,.18,1.35,stone);box(x,.22,z,1.47,.06,1.17,'#789b60')}};
+  switch(id){
+   case 'pine':cylinder(x,.04,z,.14,.1,1.0,'#9e7656',8);for(let i=0;i<3;i++)cylinder(x,.65+i*.78,z,.85-i*.18,.02,1.45-i*.11,['#347b59','#438f62','#62ad6f'][i],10);break;
+   case 'birch':cylinder(x,.04,z,.12,.085,2.65,'#e6dec2',8);for(let i=0;i<6;i++)box(x+(i%2?.08:-.08),.35+i*.36,z+.075,.11,.07,.025,'#605e55');for(const [dx,dz,y] of [[-.35,0,2.5],[.38,.12,2.65],[0,-.22,2.95]]){rod([x,1.4,z],[x+dx,y-.45,z+dz],.055,'#e5dcc2',6);ball(x+dx,y,z+dz,.48,.69,.48,'#a8cc69')}break;
+   case 'maple':cylinder(x,.04,z,.17,.11,1.35,'#94684a',10);for(const [dx,dz,y,col] of [[0,0,2.0,'#d9703c'],[-.42,.1,1.72,'#ea9149'],[.38,-.12,1.9,'#e8ac4c'],[0,.1,2.36,'#f1b951']])ball(x+dx,y,z+dz,.61,.6,.58,col);break;
+   case 'palm':rod([x,.04,z],[x+.18,2.8,z-.13],.12,'#b49064',8);for(let i=0;i<8;i++){const a=i*Math.PI/4,dx=Math.cos(a),dz=Math.sin(a),cx=x+.18,cz=z-.13;tri([cx,2.85,cz],[cx+dx*.82-dz*.22,2.58,cz+dz*.82+dx*.22],[cx+dx*1.00,2.18,cz+dz*1.00],'#418c65');tri([cx,2.85,cz],[cx+dx*1.00,2.18,cz+dz*1.00],[cx+dx*.82+dz*.22,2.58,cz+dz*.82-dx*.22],'#75b879')}ball(x+.18,2.84,z-.13,.22,.18,.22,'#558e53');break;
+   case 'roses':case 'tulips':case 'sunflowers':{
+    planter(id==='roses');for(let i=0;i<7;i++){const a=i*2.399,r=i===0?0:.48,X=x+Math.cos(a)*r,Z=z+Math.sin(a)*r,H=id==='sunflowers'?.78+(i%3)*.10:.42+(i%3)*.06;rod([X,.27,Z],[X,H,Z],.026,leaf,5);ball(X+.09,H*.72,Z,.12,.055,.07,'#79ad62');
+     if(id==='sunflowers'){ball(X,H+.06,Z,.16,.17,.07,'#f4c64b');ball(X,H+.06,Z+.07,.075,.083,.035,'#966132')}else if(id==='tulips'){cylinder(X,H,Z,.055,.115,.12,['#e98583','#edbc5c','#bd83bd'][i%3],7)}else{ball(X,H+.07,Z,.125,.10,.125,['#d85d78','#f18f9c','#e75f66'][i%3])}}
+    break}
+   case 'shrub':for(let i=0;i<3;i++)ball(x+(i-1)*.36,.43,z+(i%2)*.12,.43,.40,.43,i===1?'#6eb267':'#438e59');break;
+   case 'hedge':box(x,.045,z,1.65,.65,.83,'#408750');for(const dx of [-.57,-.19,.19,.57])ball(x+dx,.67,z,.29,.23,.40,'#6cac63');break;
+   case 'topiary':cylinder(x,.04,z,.43,.33,.29,'#b88661',10);rod([x,.33,z],[x,1.60,z],.07,'#966c48',6);ball(x,.76,z,.48,.40,.48,'#4d925a');ball(x,1.39,z,.34,.35,.34,'#76b96e');break;
+   case 'ornamental_grass':for(let i=0;i<10;i++){const a=i*2.399,dx=Math.cos(a),dz=Math.sin(a),H=.48+(i%4)*.10;tri([x-dz*.10,.04,z+dx*.10],[x+dx*.52,H,z+dz*.52],[x+dz*.10,.04,z-dx*.10],i%2?'#9ebf72':'#6ba05e')}break;
+   case 'iron_bench':for(const dx of [-.60,.60]){rod([x+dx,.04,z-.22],[x+dx,.42,z-.22],.055,dark);rod([x+dx,.04,z+.22],[x+dx,.42,z+.22],.055,dark);rod([x+dx,.45,z+.24],[x+dx,.70,z+.24],.045,dark);rod([x+dx,.70,z+.24],[x+dx,.70,z-.22],.045,dark)}for(let i=0;i<3;i++)box(x,.40,z-.17+i*.17,1.42,.075,.13,'#c89b72');for(let i=0;i<3;i++)box(x,.55+i*.10,z-.25,1.42,.07,.06,'#c89b72');break;
+   case 'picnic':for(const dx of [-.55,.55]){rod([x+dx,.04,z-.62],[x+dx,.72,z+.18],.06,dark);rod([x+dx,.04,z+.62],[x+dx,.72,z-.18],.06,dark)}for(const dz of [-.19,0,.19])box(x,.72,z+dz,1.56,.09,.17,'#c79564');for(const dz of [-.65,.65])box(x,.40,z+dz,1.60,.11,.32,'#d2a36c');break;
+   case 'bin':cylinder(x,.04,z,.28,.31,.68,'#3d817c',10);cylinder(x,.72,z,.34,.31,.08,dark,10);cylinder(x,.80,z,.21,.21,.015,'#152d38',10);for(let i=0;i<8;i++){const a=i*Math.PI/4;rod([x+.29*Math.cos(a),.15,z+.29*Math.sin(a)],[x+.31*Math.cos(a),.65,z+.31*Math.sin(a)],.018,'#a0c5ab',4)}break;
+   case 'lantern':case 'tall_lamp':{const tall=id==='tall_lamp',H=tall?3.2:1.8;cylinder(x,.04,z,.24,.16,.20,dark,8);rod([x,.23,z],[x,H,z],.055,dark,8);if(tall){rod([x-.58,H,z],[x+.58,H,z],.055,dark);for(const dx of [-.52,.52]){box(x+dx,H-.08,z,.42,.20,.34,dark);box(x+dx,H-.12,z,.33,.05,.26,'#ffe4a6')}}else{cylinder(x,H-.18,z,.22,.20,.33,'#f5d6a0',8);for(let i=0;i<4;i++){const a=i*Math.PI/2;rod([x+.20*Math.cos(a),H-.17,z+.20*Math.sin(a)],[x+.20*Math.cos(a),H+.16,z+.20*Math.sin(a)],.025,dark,4)}cylinder(x,H+.15,z,.29,.035,.26,dark,8)}break}
+   case 'fountain':cylinder(x,.045,z,.88,.84,.25,stone,20);cylinder(x,.295,z,.74,.74,.025,'#63b6d3',20);cylinder(x,.31,z,.18,.12,.62,stone,10);cylinder(x,.91,z,.43,.25,.12,stone,14);cylinder(x,1.03,z,.32,.32,.025,'#8ed4e6',14);for(let i=0;i<5;i++){const a=i*Math.PI*2/5,dx=Math.cos(a),dz=Math.sin(a);rod([x,1.27,z],[x+dx*.24,1.12,z+dz*.24],.024,'#b7e9ef',4);rod([x+dx*.24,1.12,z+dz*.24],[x+dx*.42,.34,z+dz*.42],.021,'#9bdce9',4)}ball(x,1.26,z,.075,.1,.075,'#bbe9eb');break;
+   case 'statue':{box(x,.04,z,1.18,.18,1.18,stone);box(x,.22,z,.82,.82,.82,'#b7c7c5');box(x,1.04,z,.98,.13,.98,stone);const pts=Array.from({length:10},(_,i)=>{const a=Math.PI/2+i*Math.PI/5,r=i%2?.25:.61;return [x+Math.cos(a)*r,1.72+Math.sin(a)*r]});for(let i=0;i<10;i++){const a=pts[i],b=pts[(i+1)%10];tri([x,1.72,z+.12],[a[0],a[1],z+.12],[b[0],b[1],z+.12],'#e5b752');tri([x,1.72,z-.12],[b[0],b[1],z-.12],[a[0],a[1],z-.12],'#c6933c');quad([a[0],a[1],z-.12],[b[0],b[1],z-.12],[b[0],b[1],z+.12],[a[0],a[1],z+.12],'#bd8b40')}break}
+  }
+ }
  function object(b,paving=null,sceneryBase=null){
  const M=ParkModel,f=M.footprint(b.id,b.x,b.z,b.rot),x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2;
  if(paving)for(let Z=f.z;Z<f.z+f.h;Z++)for(let X=f.x;X<f.x+f.w;X++)pavingTile(paving,X*2+1,Z*2+1);
@@ -417,6 +443,7 @@ const ParkScene=(()=>{
  case 'tree':roundedTree(x,z);break;
  case 'flower':flower(x,z);break;
  case 'bench':bench(x,z);break;
+ default:if(M.items[b.id].cat==='scenery')sceneryVariant(b.id,x,z);break;
  }
  if(sceneryBase)for(let i=from;i<verts.length;i+=6)verts[i+1]+=.14;
  if(b.rot&&b.id!=='queue'){const a=b.rot*Math.PI/2,c=Math.cos(a),s=Math.sin(a);for(let i=from;i<verts.length;i+=6){const X=verts[i]-x,Z=verts[i+2]-z;verts[i]=x+X*c-Z*s;verts[i+2]=z+X*s+Z*c}}
