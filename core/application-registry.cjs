@@ -331,6 +331,29 @@ const apps=[
     "parent": "units",
     "roadmap": null,
     "recent": true
+  },
+  {
+    "id": "fantasy-map",
+    "href": "creation-fantasy.html",
+    "name": "Fantasy Map Studio",
+    "icon": "✧",
+    "category": "Creation Studio",
+    "description": "Design seeded continents, islands and fantasy campaign worlds.",
+    "parent": "terrain",
+    "roadmap": "creation-fantasy-roadmap.html",
+    "recent": true,
+    "roadmapOrder": 7
+  },
+  {
+    "id": "fantasy-map-roadmap",
+    "href": "creation-fantasy-roadmap.html",
+    "name": "Fantasy Map Studio Roadmap",
+    "icon": "✧",
+    "category": "Creation Studio",
+    "description": "Fantasy world design development phases.",
+    "parent": "fantasy-map",
+    "roadmap": null,
+    "recent": true
   }
 ];
 const byId=new Map(apps.map(a=>[a.id,a]));
@@ -430,7 +453,8 @@ const menus={
       null,
       null,
       true
-    ]
+    ],
+    ["fantasy-map",null,null,true]
   ],
   "news": [
     [
