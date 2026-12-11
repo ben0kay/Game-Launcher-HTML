@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-land-shapes","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.5: large rectangular land purchases and freehand plot painting, with connected ownership, total cost preview and expanding walls.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-land-expansion","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park adds purchasable 3 × 3 land plots under Manage, with moving perimeter walls and full construction and guest routing on the new land.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-grand-scenery","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.3: grand tiered fountain, flower island, gazebo, long hedge and lily pond, with reusable multi-tile scenery placement.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-scenery-collection","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.2: 18 new scenery assets, compact trees/flowers/shrubs/furniture/decor subcategories, and cached 3D model thumbnails.","href":"arcade.html"},

@@ -43,17 +43,16 @@ const ParkModel=(()=>{
   }
   return false;
  }
- function landPlan(s,a,b=a) {
-  const first=a&&plotAt(a.x,a.z),last=b&&plotAt(b.x,b.z);
-  const fail=(reason,plots=[])=>({ok:false,reason,plots,cost:plots.length*PLOT_PRICE});
-  if(!a||!b||!inside(a.x,a.z)||!inside(b.x,b.z)||!first&&!last)return fail('Choose expansion land beside the park');
-  if(Math.abs(a.x-b.x)>=15||Math.abs(a.z-b.z)>=15)return fail('Drag up to 15 tiles per side');
+ // Both selection modes share ownership, connectivity and affordability checks.
+ function landSelection(s,candidates) {
   const plots=new Map(),existing=parcelSet(s.parcels);
-  for(let z=Math.min(a.z,b.z);z<=Math.max(a.z,b.z);z++)for(let x=Math.min(a.x,b.x);x<=Math.max(a.x,b.x);x++){
-   const p=plotAt(x,z);
-   if(p&&!existing.has(plotKey(p)))plots.set(plotKey(p),p);
+  const fail=(reason,plots=[])=>({ok:false,reason,plots,cost:plots.length*PLOT_PRICE});
+  for(const p of candidates){
+   if(!p)continue;
+   const q=plotAt(p.x,p.z);
+   if(q&&q.x===p.x&&q.z===p.z&&!existing.has(plotKey(q)))plots.set(plotKey(q),q);
   }
-  if(!plots.size)return fail('Land is already owned');
+  if(!plots.size)return fail('No unowned expansion plots selected');
   const chosen=new Set(existing),ordered=[];
   let added;
   do{
@@ -63,16 +62,40 @@ const ParkModel=(()=>{
     plots.delete(k);chosen.add(k);ordered.push(p);added=true;
    }
   }while(added&&plots.size);
-  if(!ordered.length)return fail('Plots must share an edge with owned land');
+  if(!ordered.length)return fail('Plots must share an edge with owned land',[...plots.values()]);
   const cost=ordered.length*PLOT_PRICE;
   if(s.cash<cost)return fail('Not enough cash for these plots',ordered);
   return {ok:true,reason:'Release to buy',plots:ordered,cost};
  }
- function buyLand(s,a,b=a) {
-  const plan=landPlan(s,a,b);
+ function landPlan(s,a,b=a) {
+  if(!a||!b||![a.x,a.z,b.x,b.z].every(Number.isInteger))return {ok:false,reason:'Choose expansion land beside the park',plots:[],cost:0};
+  // Clip large rectangles to the finite map. Owned and public land are skipped.
+  const plots=new Map();
+  for(let z=Math.max(BOUNDS.minZ,Math.min(a.z,b.z));z<=Math.min(BOUNDS.maxZ-1,Math.max(a.z,b.z));z++)for(let x=Math.max(BOUNDS.minX,Math.min(a.x,b.x));x<=Math.min(BOUNDS.maxX-1,Math.max(a.x,b.x));x++){
+   const p=plotAt(x,z);
+   if(p)plots.set(plotKey(p),p);
+  }
+  return landSelection(s,plots.values());
+ }
+ // Interpolate sparse pointer samples with cardinal steps, storing unique plots.
+ function landStroke(plots,a,b=a) {
+  if(!a||!b||!inside(a.x,a.z)||!inside(b.x,b.z))return;
+  let x=a.x,z=a.z,ix=0,iz=0;
+  const nx=Math.abs(b.x-x),nz=Math.abs(b.z-z),dx=Math.sign(b.x-x),dz=Math.sign(b.z-z);
+  function add(){const p=plotAt(x,z);if(p)plots.set(plotKey(p),p)}
+  add();
+  while(ix<nx||iz<nz){
+   if(ix<nx&&(iz===nz||(1+2*ix)*nz<=(1+2*iz)*nx)){x+=dx;ix++}
+   else {z+=dz;iz++}
+   add();
+  }
+ }
+ function purchaseLand(s,plan) {
   if(plan.ok){s.parcels=[...(s.parcels||[]),...plan.plots];s.cash-=plan.cost}
   return plan;
  }
+ function buyLand(s,a,b=a){return purchaseLand(s,landPlan(s,a,b))}
+ function buyLandBrush(s,plots){return purchaseLand(s,landSelection(s,plots))}
  function boundary(s) {
   const plots=parcelSet(s.parcels),runs=new Map();
   function add(x,z,dx,dz){
@@ -366,6 +389,6 @@ const ParkModel=(()=>{
  function write(store,key,value){try{store.setItem(key,JSON.stringify(value));return true}catch{return false}}
  function prefs(raw,reduced=false){return {quality:[.75,1,1.5].includes(raw?.quality)?raw.quality:1,motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced}}
  function clock(minutes){const m=Math.floor(minutes)%1440;return {day:Math.floor(minutes/1440)+1,time:String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}}
- return {SAVE,PREF,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,boundary,availableLand,items,catalogue,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,shopFront,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,cells,occupancy,removalIndex,sceneryPaving,check,place,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock};
+ return {SAVE,PREF,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,shopFront,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,cells,occupancy,removalIndex,sceneryPaving,check,place,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;

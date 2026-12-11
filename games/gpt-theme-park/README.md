@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.4
+# GPT Theme Park — v0.5.5
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -85,4 +85,4 @@ The scenery catalogue now has 26 assets. Grand fountain (2×2, $620), Flower isl
 
 ## Land expansion
 
-Open Manage and select Buy land. Click or drag over 3 × 3 plots for $500 each. A plot needs to share an edge with the park or another plot purchased in the same drag. Construction, guest routing and the perimeter update immediately. The south frontage stays open for the road, coach stops and parking. Purchased plots save with the park, and the Park camera button fits the expanded footprint.
+Open Manage and select Buy land. Click or drag a rectangle across the map; the former 15-tile limit is removed. Switch the contextual Rectangle button to Brush to paint an irregular or L-shaped selection. Both modes preview the connected new 3 × 3 plots and their total price ($500 each), and purchase on release only if affordable. Already-owned plots and protected frontage are skipped. A plot needs to share an edge with the park or another plot purchased in the same drag. Construction, guest routing and the perimeter update immediately. The south frontage stays open for the road, coach stops and parking. Purchased plots save with the park, and the Park camera button fits the expanded footprint.
