@@ -10,7 +10,7 @@ const ParkTransport=(()=>{
  function coachIn(x){return [point(M.LAND.maxX+12,88),point(70,88),point(59,84),point(x,84)]}
  function coachOut(x){return [point(x,84),point(21,84),point(10,88),point(M.LAND.minX-12,88)]}
  function walkCar(s){return [point(s.x,s.z+(s.aisle>s.z?2.8:-2.8)),point(s.x,s.aisle),point(40,s.aisle),point(40,97),point(40,86),point(40,81)]}
- function walkCoach(x){return [point(x,82.5),point(x,81.2),point(40,81.2)]}
+ function walkCoach(x){return [point(x,82.0),point(x,81.2),point(40,81.2)]}
  function create({random=Math.random,limit=8,coachEvery=26}={}){
   let vehicles=[],serial=0,clock=0,lastCoach=-coachEvery+9,carCount=0,coachCount=0,passengers=0;
   const pick=a=>a[Math.min(a.length-1,Math.floor(random()*a.length))];
@@ -29,7 +29,7 @@ const ParkTransport=(()=>{
     if(v.state==='stopped'){
      v.wait+=dt;if(v.wait<1.1)continue;
      if(!gate){if(v.wait>12){v.unloaded=true;v.state='parked'}continue}
-     const n=unload(v);if(n!==v.count)continue;v.unloaded=true;passengers+=n;v.state='parked';v.wait=0;
+     const n=unload(v);if(n!==v.count)continue;v.unloaded=true;room-=n;passengers+=n;v.state='parked';v.wait=0;
     }
     if(v.state==='parked'){
      v.wait+=dt;
