@@ -302,9 +302,24 @@ const ParkScene=(()=>{
   for(let i=0;i<13;i++)sphere(x+(i-6)*.76,3.91,signZ+.31,.06,.06,.035,'#ffe3a0',6,4);
   }
   if(part!=='station'){
+  // Low navy safety railing with amber post caps. Use the same delay buffer as
+  // track segments; static objects, thumbnails and rotated rides share the geometry.
+  const fence=ParkCoaster.fencePanels(ParkModel.items.coaster.ports),posts=new Set();
+  for(const [i,panel] of fence.entries()){
+   const start=verts.length/6,[ax,az]=panel.a,[bx,bz]=panel.b,dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz);
+   const A=[x+ax,z+az],B=[x+bx,z+bz],metal='#31556b',cap='#e1ab52';
+   for(const P of [A,B]){
+    const key=P.map(v=>v.toFixed(4)).join(':');if(posts.has(key))continue;posts.add(key);
+    box(P[0],.04,P[1],.15,.16,.15,'#a59e88');box(P[0],.20,P[1],.12,.93,.12,metal);box(P[0],1.13,P[1],.16,.09,.16,cap);
+   }
+   for(const h of [.39,1.02])box((A[0]+B[0])/2,h,(A[1]+B[1])/2,Math.abs(dx)||.075,.08,Math.abs(dz)||.075,metal);
+   const bars=Math.ceil(len/.54);
+   for(let j=1;j<bars;j++){const t=j/bars;box(A[0]+dx*t,.43,A[1]+dz*t,.055,.59,.055,'#456b80')}
+   assignDelay(start,.12+2.38*i/Math.max(1,fence.length-1));
+  }
   const plantingStart=verts.length/6;
   // A few low planting islands within the empty centre; keep clear of every rail.
-  for(const [X,Z,W,D] of [[-4.5,.8,3.9,2.0],[1.2,2.0,3.4,1.9],[-2.2,5.1,2.9,1.15]]){
+  for(const [X,Z,W,D] of [[-4.5,.8,3.9,2.0],[1.2,2.0,3.4,1.9],[-2.2,5.1,2.9,1.15],[-6.3,-10.25,2.2,1.15],[-2.6,-10.25,2.2,1.15]]){
    const clear=samples.every(p=>Math.hypot(p.x-X,p.z-Z)>Math.hypot(W,D)/2+.9);if(!clear)continue;
    box(x+X,.045,z+Z,W,.14,D,'#c5b69b');box(x+X,.185,z+Z,W-.22,.045,D-.22,'#779e58');
    for(let i=0;i<5;i++){const xx=x+X+(i-2)*W*.17,zz=z+Z+(i%2?.20:-.20);sphere(xx,.39,zz,.31,.23,.28,i%2?'#6fa650':'#4c924d',8,5);sphere(xx,.59,zz,.09,.075,.09,i%2?'#f4c357':'#ef876b',6,4)}

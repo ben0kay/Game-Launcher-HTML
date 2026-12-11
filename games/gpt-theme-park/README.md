@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.10
+# GPT Theme Park — v0.5.11
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -126,3 +126,7 @@ Build a 2 × 2 Burger stand from Food & shops for $600. Face its counter toward 
 ## v0.5.10 — Shared visitor needs and happiness
 
 `needs.js` centralizes bounded visitor needs, activity-specific rates and one-off happiness effects. Comfortable visitors gradually regain happiness. High unmet needs, boredom and time in a queue reduce happiness. A ride still gives a one-time enjoyment boost, lemonade retains its immediate relief and mood boost, and burgers improve happiness indirectly by reducing hunger. Rates use simulation time and a rest profile is ready for future benches and restaurants.
+
+## v0.5.11 — Skyloop footprint polish
+
+Low navy metal safety fencing with warm post caps now frames Skyloop's existing 12 × 12 footprint. The two front openings are derived from the ride's existing entrance and exit ports and rotate with the station. Fence panels use the same staggered construction mesh as the rails, and low rear planting beds are added only where clear of the track. Completed and previously saved rides render the finished fence automatically; placement, prices, ride motion, access rules and save formats are unchanged. Updated offline precache versions match the HTML. Actual browser appearance remains unverified.
