@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.1. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -133,3 +133,9 @@ Profile larger parks and crowds on desktop and portrait phones. Optimize mesh ba
 ## Development approach
 
 Keep passes small and modular; no required backend or bundler. Preserve local save compatibility. Test each change on desktop and portrait phones when possible; use batching and lower render resolution before reducing visual identity. Phase order may be adjusted as features develop.
+
+### Scenery refinement — Public paving
+
+**Implemented** · `gpt-park-scenery-overlays`
+
+Implemented v0.5.1: trees, benches and flower beds can share public path tiles. The path remains navigable, scenery is removed first, and queue lanes, ride ports and gate access remain clear.
