@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.2.1. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.3. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -28,11 +28,11 @@ Add responsive pan, rotate and zoom controls and a reusable catalogue for placin
 
 Drag a rectangle to lay paths, show an edit grid and live cost, and animate the tiles into place. Keep single-tap placement, pinch/pan navigation and touch-friendly portrait UI; preserve existing saves. Implemented v0.2.1; actual phone and browser testing remains outstanding.
 
-### Phase 3 — First operating park
+### Phase 3 — Visitor foundation
 
-**Planned** · `gpt-park-03`
+**Implemented — device testing outstanding** · `gpt-park-03`
 
-Spawn small numbers of visitors from the public road and through the main gate. Walk on connected paths, select a reachable ride or shop, and introduce admission and basic spending. Use a shared, cached path graph rather than individual per-frame searches.
+Implemented v0.3: road arrivals, shared gate-connected path graph, individual ages, gender, access needs, hunger, thirst, toilet, energy, mood and boredom; wander and leave, with thought icons and inspection. Live visitors regenerate after loading a park. Admission, spending and destinations follow in Phases 4–5 and 8.
 
 ### Phase 4 — Working rides & queues
 
