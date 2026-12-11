@@ -4,7 +4,7 @@ const ParkScene=(()=>{
  function unavailable(){return {draw(){},resize(){},fit(){},entrance(){},pan(){},rotate(){},zoom(){},pick(){return null},project(){return null},available:false}}
  const gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,premultipliedAlpha:false});
  if(!gl){fallback.hidden=false;return unavailable()}
- let program,staticMesh,spinMesh,landMesh,gridMesh,buildMesh,ghostMesh,fxMesh,visitorMesh,loc={},size={w:0,h:0}; let buildKey='',ghostKey=''; const camera={x:40,z:42,yaw:.58,span:45};
+ let program,staticMesh,spinMesh,landMesh,gridMesh,buildMesh,ghostMesh,fxMesh,visitorMesh,accessMesh,loc={},size={w:0,h:0}; let buildKey='',ghostKey=''; const camera={x:40,z:42,yaw:.58,span:45};
  const vertex='attribute vec3 aPos; attribute vec3 aColor; attribute float aDelay; uniform float uBuildProgress; varying vec3 vColor; uniform vec3 uRight,uUp,uForward,uCenter; uniform vec2 uScale,uOffset; uniform float uAngle; void main(){vec3 p=aPos; vec2 r=p.xy-vec2(20.4,5.8); float c=cos(uAngle),s=sin(uAngle); if(uAngle!=0.0){p.xy=vec2(c*r.x-s*r.y,s*r.x+c*r.y)+vec2(20.4,5.8);} float flash=0.0; if(uBuildProgress>=0.0){float t=clamp((uBuildProgress-aDelay)/0.42,0.0,1.0); if(uBuildProgress<aDelay){p.y-=2.0;}else{p.y+=1.45*(1.0-t)*(1.0-t)+0.12*sin(t*12.566)*(1.0-t);flash=0.26*(1.0-t);}} vec3 d=p-uCenter; gl_Position=vec4(dot(d,uRight)*uScale.x+uOffset.x,dot(d,uUp)*uScale.y+uOffset.y,-dot(d,uForward)*0.007,1.0); vColor=mix(aColor,vec3(1.0,0.97,0.78),flash);}';
  const fragment='precision mediump float; varying vec3 vColor; void main(){gl_FragColor=vec4(vColor,1.0);}';
  function shader(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
@@ -97,19 +97,57 @@ const ParkScene=(()=>{
  cylinder(x,3.27,z,3.5,3.5,.14,palette.gold,48);for(let i=0;i<24;i++){let a=i*Math.PI/12;sphere(x+3.44*Math.cos(a),3.25,z+3.44*Math.sin(a),.13,.13,.13,palette.cream,10,6)}
  sphere(x,5.2,z,.30,.35,.30,palette.gold);
  }
+ // Queue surfaces and railings follow explicit chain links, not incidental neighboring tiles.
+ let queueLinks=new Map();
+ function prepareQueues(builds){
+  queueLinks=new Map();const M=ParkModel,state={builds},map=M.occupancy(state);
+  for(const owner of new Set(builds.filter(b=>b.id==='queue').map(b=>b.owner))){
+   const q=M.queueInfo(state,owner,map);if(!q)continue;
+   for(let i=0;i<q.chain.length;i++){
+    const b=q.chain[i],prev=q.chain[i-1]||{x:b.x-q.entry.dx,z:b.z-q.entry.dz},next=q.chain[i+1]||(i===q.chain.length-1?q.connection:null);
+    queueLinks.set(b,{a:[prev.x-b.x,prev.z-b.z],b:next?[next.x-b.x,next.z-b.z]:null});
+   }
+  }
+ }
+ function queueTile(b,x,z){
+  const link=queueLinks.get(b);if(!link)return;
+  const a=link.a,d=link.b||[-a[0],-a[1]],points=[],n=12;
+  const A=[x+a[0],z+a[1]],B=[x+d[0]*(link.b?1:.85),z+d[1]*(link.b?1:.85)];
+  const straight=a[0]+d[0]===0&&a[1]+d[1]===0;
+  for(let i=0;i<=n;i++){const t=i/n,u=1-t;
+   const px=straight?A[0]+(B[0]-A[0])*t:u*u*A[0]+2*u*t*x+t*t*B[0],pz=straight?A[1]+(B[1]-A[1])*t:u*u*A[1]+2*u*t*z+t*t*B[1];
+   const dx=straight?B[0]-A[0]:2*u*(x-A[0])+2*t*(B[0]-x),dz=straight?B[1]-A[1]:2*u*(z-A[1])+2*t*(B[1]-z),l=Math.hypot(dx,dz)||1;
+   points.push({x:px,z:pz,nx:-dz/l,nz:dx/l});
+  }
+  const pt=(p,w,y)=>[p.x+p.nx*w,y,p.z+p.nz*w];
+  for(let i=0;i<n;i++){const p=points[i],q=points[i+1];
+   quad(pt(p,-.66,.095),pt(q,-.66,.095),pt(q,.66,.095),pt(p,.66,.095),'#597a95');
+   quad(pt(p,-.56,.125),pt(q,-.56,.125),pt(q,.56,.125),pt(p,.56,.125),'#a7d3e8');
+   for(const side of [-1,1])rod(pt(p,side*.65,.55),pt(q,side*.65,.55),.035,palette.teal,6);
+  }
+  for(const i of [0,6,12])for(const side of [-1,1])rod(pt(points[i],side*.65,.11),pt(points[i],side*.65,.55),.035,palette.dark,6);
+ }
+ function accessArrow(p,valid=true){
+  const x=(p.x+.5)*2,z=(p.z+.5)*2,sign=p.role==='entrance'?-1:1,dx=p.dx*sign,dz=p.dz*sign,nx=-dz,nz=dx,col=p.role==='entrance'?'#1689cf':'#ef983d';
+  const v=(d,w,y=.32)=>[x+dx*d+nx*w,y,z+dz*d+nz*w];
+  box(x,.16,z,1.72,.07,1.72,valid?'#e6f5e9':'#ef8e87');
+  quad(v(-.66,-.15),v(.14,-.15),v(.14,.15),v(-.66,.15),col);
+  tri(v(.10,-.48),v(.80,0),v(.10,.48),col);
+ }
  function object(b){
  const M=ParkModel,f=M.footprint(b.id,b.x,b.z,b.rot),x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2,from=verts.length;
  switch(b.id){
- case 'garden':case 'plaza':case 'queue':{const col=b.id==='garden'?palette.path:b.id==='plaza'?'#e7dfd1':'#a8d0e8';box(x,.045,z,2,.07,2,palette.edge);box(x,.115,z,2,.035,2,col);if(b.id==='plaza'){box(x,.15,z,2,.015,.045,'#c7bbad');box(x,.15,z,.045,.015,2,'#c7bbad')}if(b.id==='queue'){for(const X of [x-.82,x+.82]){box(X,.15,z,.07,.44,.07,palette.dark);box(X,.50,z,.06,.07,1.95,palette.teal)}}break}
+ case 'queue':queueTile(b,x,z);break;
+ case 'garden':case 'plaza':{const col=b.id==='garden'?palette.path:b.id==='plaza'?'#e7dfd1':'#a8d0e8';box(x,.045,z,2,.07,2,palette.edge);box(x,.115,z,2,.035,2,col);if(b.id==='plaza'){box(x,.15,z,2,.015,.045,'#c7bbad');box(x,.15,z,.045,.015,2,'#c7bbad')}if(b.id==='queue'){for(const X of [x-.82,x+.82]){box(X,.15,z,.07,.44,.07,palette.dark);box(X,.50,z,.06,.07,1.95,palette.teal)}}break}
  case 'carousel':carousel(x,z);break;
  case 'lemonade':disk(x+.25,z+.18,1.85,1.8,'#78b64e');kiosk(x,z);box(x,1.89,z+1.42,1.6,.25,.10,palette.gold);sphere(x,2.93,z,.28,.31,.28,'#ffd83f');break;
  case 'tree':roundedTree(x,z);break;
  case 'flower':flower(x,z);break;
  case 'bench':bench(x,z);break;
  }
- if(b.rot){const a=b.rot*Math.PI/2,c=Math.cos(a),s=Math.sin(a);for(let i=from;i<verts.length;i+=6){const X=verts[i]-x,Z=verts[i+2]-z;verts[i]=x+X*c-Z*s;verts[i+2]=z+X*s+Z*c}}
+ if(b.rot&&b.id!=='queue'){const a=b.rot*Math.PI/2,c=Math.cos(a),s=Math.sin(a);for(let i=from;i<verts.length;i+=6){const X=verts[i]-x,Z=verts[i+2]-z;verts[i]=x+X*c-Z*s;verts[i+2]=z+X*s+Z*c}}
  }
- function makeGhost(g){if(!g||!g.f)return;const f=g.f,x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2,w=f.w*2,d=f.h*2,col=g.ok?'#35ca9c':'#ee6c6c';const y=.18;if(g.path){const x0=Math.max(0,f.x),z0=Math.max(0,f.z),x1=Math.min(40,f.x+f.w),z1=Math.min(40,f.z+f.h);for(let Z=z0;Z<z1;Z++)for(let X=x0;X<x1;X++)box(X*2+1,.064,Z*2+1,1.84,.05,1.84,g.ok?'#a1e9ba':'#e9a19a')}box(x,y,z-d/2+.07,w,.06,.14,col);box(x,y,z+d/2-.07,w,.06,.14,col);box(x-w/2+.07,y,z,.14,.06,d,col);box(x+w/2-.07,y,z,.14,.06,d,col);for(const X of [x-w/2+.13,x+w/2-.13])for(const Z of [z-d/2+.13,z+d/2-.13])box(X,y,Z,.24,.32,.24,col)}
+ function makeGhost(g){if(!g||!g.f)return;const f=g.f,x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2,w=f.w*2,d=f.h*2,col=g.ok?'#35ca9c':'#ee6c6c';const y=.18;if(g.queue){for(const p of g.tiles||[])box((p.x+.5)*2,.064,(p.z+.5)*2,1.72,.05,1.72,g.ok?'#a1e9ba':'#e9a19a')}else if(g.path||g.ports){const x0=Math.max(0,f.x),z0=Math.max(0,f.z),x1=Math.min(40,f.x+f.w),z1=Math.min(40,f.z+f.h);for(let Z=z0;Z<z1;Z++)for(let X=x0;X<x1;X++)box(X*2+1,.064,Z*2+1,1.84,.05,1.84,g.ok?'#a1e9ba':'#e9a19a')}box(x,y,z-d/2+.07,w,.06,.14,col);box(x,y,z+d/2-.07,w,.06,.14,col);box(x-w/2+.07,y,z,.14,.06,d,col);box(x+w/2-.07,y,z,.14,.06,d,col);for(const X of [x-w/2+.13,x+w/2-.13])for(const Z of [z-d/2+.13,z+d/2-.13])box(X,y,Z,.24,.32,.24,col);for(const p of g.ports||[])accessArrow(p,g.ok)}
 function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);const count=verts.length/6;verts=[];let delayBuffer=null;if(delays){delayBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,delayBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(delays),gl.STATIC_DRAW)}return {buffer,count,delayBuffer}}
 
  try{program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);for(const key of ['aPos','aColor','aDelay'])loc[key]=gl.getAttribLocation(program,key);for(const key of ['uRight','uUp','uForward','uCenter','uScale','uOffset','uAngle','uBuildProgress'])loc[key]=gl.getUniformLocation(program,key);staticMesh=upload(makeStatic);spinMesh=upload(makeWheel);landMesh=upload(land);gridMesh=upload(grid);gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0)}catch(e){console.warn('Park renderer:',e);fallback.hidden=false;return unavailable()}
@@ -158,13 +196,14 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
  if(menu){guestTemplates.clear();mesh(staticMesh);mesh(spinMesh,angle);return}
  const keyBuild=revision+':'+(fx?fx.id:'static');
  if(buildKey!==keyBuild){
+ prepareQueues(builds);accessMesh=replace(accessMesh,()=>{for(const b of builds)for(const p of ParkModel.buildingPorts(b))accessArrow(p)});
  const pending=new Set(fx?fx.tiles:[]);buildMesh=replace(buildMesh,()=>{builds.forEach(b=>{if(!pending.has(b))object(b)})});
  if(fx){const a=fx.tiles[0],dist=b=>Math.abs(b.x-a.x)+Math.abs(b.z-a.z),max=Math.max(1,...fx.tiles.map(dist));fxMesh=replace(fxMesh,()=>{const delays=[];for(const b of fx.tiles){const before=verts.length/6;object(b);const delay=.58*dist(b)/max;for(let i=before;i<verts.length/6;i++)delays.push(delay)}return delays})}
  else if(fxMesh){gl.deleteBuffer(fxMesh.buffer);gl.deleteBuffer(fxMesh.delayBuffer);fxMesh=null}
  buildKey=keyBuild;
  }
  const key=ghost?JSON.stringify(ghost):'';if(ghostKey!==key){ghostMesh=replace(ghostMesh,()=>makeGhost(ghost));ghostKey=key}
- mesh(landMesh);if(showGrid)mesh(gridMesh);mesh(buildMesh);if(fx)mesh(fxMesh,0,fx.progress);mesh(ghostMesh);if(guests.length)mesh(crowd(guests,animate));else guestTemplates.clear();
+ mesh(landMesh);if(showGrid)mesh(gridMesh);mesh(buildMesh);if(showGrid)mesh(accessMesh);if(fx)mesh(fxMesh,0,fx.progress);mesh(ghostMesh);if(guests.length)mesh(crowd(guests,animate));else guestTemplates.clear();
  }
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
  return {draw,resize,fit,entrance,pan,rotate,zoom,pick,project,available:true};
