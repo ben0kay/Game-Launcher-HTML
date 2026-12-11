@@ -1,0 +1,17 @@
+/* Local canvas/workspace layout; controls inherit Creation Studio's shared component styles. */
+.dungeon-workshop .studio-shell{max-width:1600px}
+.dun-workspace{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:var(--nexus-space-10,10px);height:calc(100dvh - 255px);min-height:440px}
+.dun-stage,.dun-controls{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;gap:var(--nexus-space-6,6px)}
+.dun-viewport{position:relative;flex:1;min-height:220px;overflow:hidden;border:1px solid var(--line);border-radius:var(--nexus-radius-8,8px);background:#111923}
+#dun-canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+#dun-canvas:active{cursor:grabbing}
+.dun-overlay,.dun-zoom{position:absolute;display:flex;gap:6px;top:8px;left:8px;pointer-events:none;color:#d1dee8;font-size:11px}
+.dun-overlay span{padding:4px 7px;background:#101923d9;border-radius:5px;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dun-zoom{top:auto;left:auto;right:8px;bottom:8px;pointer-events:auto;flex-direction:column}
+.dun-zoom button{width:32px;height:32px;padding:0}
+.dun-legend{display:flex;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:11px}
+.dun-legend span{display:inline-flex;align-items:center;gap:5px}.dun-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;border:1px solid var(--line)}
+.dun-controls .settings-iconbar button[aria-selected=true]{color:var(--accent);border-color:var(--accent);background:var(--panel)}
+.dun-controls .settings-scroll{flex:1;min-height:0}.dun-controls .settings-foot{margin:0}.dun-controls .studio-generate{padding:6px 10px;min-height:32px}
+.dun-stage:fullscreen{background:var(--bg);padding:10px}.dun-stage:fullscreen .dun-viewport{flex:1}
+@media(max-width:850px){.dun-workspace{grid-template-columns:1fr;height:auto;min-height:0}.dun-stage{min-height:410px}.dun-viewport{min-height:310px;height:48vh;flex:auto}.dun-controls .settings-scroll{max-height:none;overflow:visible}.dun-controls{overflow:visible}.dun-stage:fullscreen .dun-viewport{height:auto;flex:1}}

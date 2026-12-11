@@ -18,7 +18,7 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 | `nexus-data.js` | Shared public calendar entries and watchlist; edit here to update both dashboard and dedicated pages. |
 | `nexus-dashboard.js`, `nexus-dashboard.css`, `nexus-history.js` | Dashboard widgets and device-local visit history. |
 | `planner.html`, `planner/` | Local-only Life Planner calendar, event editing and JSON backup/restore. |
-| `creation-studio.html`, `creation/`, `creation-*-roadmap.html` | Creation Studio terrain, texture and asset workshops, future tool pages and dedicated roadmaps. |
+| `creation-studio.html`, `creation/`, `creation-*-roadmap.html` | Creation Studio terrain, dungeon, texture and asset workshops, future tool pages and dedicated roadmaps. |
 | `science-lab.html`, `science/` | Interactive Science Lab under News → Space & Technology. |
 | `news.html` | News Station personal RSS reader. |
 | `news/` | News UI assets, shared source catalogue and Python collector. |
@@ -260,7 +260,7 @@ Science Lab is nested under the existing Space & Technology sub-tab (not a new h
 
 ### Creation Studio — phases 1 and 2
 
-A Games-level sub-tab alongside Game library and Prompt Toolbox, with horizontal terrain, dungeon, texture, planet and asset navigation. Each tool has an independent footer-linked roadmap page; non-terrain generators are explicitly empty placeholders. Terrain Generator uses deterministic layered value noise, domain warping, adjustable amplitude/frequency/roughness/ridges/flatness/detail and rolling/mountain/plain/plateau/island profiles. Full height fields range from 128² to 1024² over a 2 km square. Generation uses a local worker with main-thread fallback. Native WebGL mesh preview (up to 192² vertices, smoothed normals and directional lighting), orbit/pinch/wheel zoom, fullscreen where supported and 2D/heightmap fallback; palette is visual only. No third-party dependencies, APIs, water, erosion, actual biome/vegetation systems or file exports at this stage. Seed and controls reproduce height fields, not saved cross-device presets. Automated deterministic numerical and navigation tests are included; browser/GPU and mobile behavior require a smoke test.
+A Games-level sub-tab alongside Game library and Prompt Toolbox, with horizontal terrain, dungeon, texture, planet and asset navigation. Each tool has an independent footer-linked roadmap page; unimplemented generator pages are explicitly marked as placeholders. Terrain Generator uses deterministic layered value noise, domain warping, adjustable amplitude/frequency/roughness/ridges/flatness/detail and rolling/mountain/plain/plateau/island profiles. Full height fields range from 128² to 1024² over a 2 km square. Generation uses a local worker with main-thread fallback. Native WebGL mesh preview (up to 192² vertices, smoothed normals and directional lighting), orbit/pinch/wheel zoom, fullscreen where supported and 2D/heightmap fallback; palette is visual only. No third-party dependencies, APIs, water, erosion, actual biome/vegetation systems or file exports at this stage. Seed and controls reproduce height fields, not saved cross-device presets. Automated deterministic numerical and navigation tests are included; browser/GPU and mobile behavior require a smoke test.
 
 ### Nexus What's New
 
@@ -374,3 +374,7 @@ Dev Options uses five horizontal tabs for Appearance, Homepage layout, Preview, 
 
 
 Desktop hierarchical navigation now groups submenus in compact rounded bubbles with parent-aligned pointers (Games → Creation Studio → tools, News → Space & Technology → tools). The central navigation renderer generates parent metadata and shared assets; mobile and no-JavaScript navigation remain unchanged.
+
+
+### Creation Studio — DUN-01 dungeon workshop
+The Dungeon Generator (`creation-dungeon.html`) now creates deterministic single-floor 64–256 tile maps with rectangular rooms, bounded placement, nearest-room orthogonal corridors and flood-fill connectivity checks. Compact settings tabs reuse shared Studio controls; plan and connectivity views support pan, wheel/buttons zoom, fit, fullscreen where supported, grid and room numbers. The actual room count and constrained fallback are reported. The standalone numerical engine and canvas UI live in `creation/dungeon-core.js`, `creation/dungeon-app.js` and `creation/dungeon.css`. No external dependencies, persistent projects or 3D yet. The shared roadmap lists DUN-01 through DUN-14, including materials, furnishing, lighting, vertical layouts, editing, gameplay markers, first-person exploration, exports and integration with the other Creation Studio tools. `node tests/test-dungeon.cjs` covers deterministic layouts, reachability, spacing, bounds, normalization and script syntax; browser/mobile smoke testing remains outstanding.
