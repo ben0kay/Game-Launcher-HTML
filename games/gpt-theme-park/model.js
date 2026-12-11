@@ -3,7 +3,7 @@ const ParkModel=(()=>{
  const SAVE='gpt-theme-park-save-v1',PREF='gpt-theme-park-settings-v1',SIZE=80,TILE=2,GRID=SIZE/TILE;
  const items={
  garden:{name:'Garden path',cat:'paths',w:1,h:1,cost:30},plaza:{name:'Plaza paving',cat:'paths',w:1,h:1,cost:50},queue:{name:'Queue path',cat:'paths',w:1,h:1,cost:40},
- carousel:{name:'Merry-go-round',cat:'rides',w:4,h:4,cost:2500,ride:{price:5,minRiders:2,wait:10,duration:12,spinRate:.68,slots:Array.from({length:8},(_,i)=>({x:Math.cos(i*Math.PI/4)*2.5,z:Math.sin(i*Math.PI/4)*2.5,y:1.48}))},ports:[{role:'entrance',x:0,z:4,dx:0,dz:1},{role:'exit',x:3,z:4,dx:0,dz:1}]},
+ carousel:{name:'Merry-go-round',cat:'rides',w:4,h:4,cost:2500,ride:{price:5,minRiders:2,wait:10,duration:12,spinRate:.68,slots:Array.from({length:8},(_,i)=>({x:Math.cos(i*Math.PI/4)*2.5,z:Math.sin(i*Math.PI/4)*2.5,y:i===0?.48:1.36,accessible:i===0}))},ports:[{role:'entrance',x:0,z:4,dx:0,dz:1},{role:'exit',x:3,z:4,dx:0,dz:1}]},
  lemonade:{name:'Lemonade stand',cat:'shops',w:2,h:2,cost:450},
  tree:{name:'Shade tree',cat:'scenery',w:1,h:1,cost:90},flower:{name:'Flower bed',cat:'scenery',w:1,h:1,cost:55},bench:{name:'Park bench',cat:'scenery',w:1,h:1,cost:75}
  };
@@ -66,7 +66,7 @@ const ParkModel=(()=>{
  }
  function placePaths(s,id,a,b){const r=pathRect(s,id,a,b);if(!r.ok)return r;s.builds.push(...r.tiles);s.cash-=r.cost;return r}
  function queueChain(s,owner){return s.builds.filter(b=>b.id==='queue'&&b.owner===owner).sort((a,b)=>a.order-b.order)}
- function publicNeighbors(s,map,p){return [{x:p.x+1,z:p.z},{x:p.x-1,z:p.z},{x:p.x,z:p.z+1},{x:p.x,z:p.z-1}].filter(n=>publicPath(at(s,map,n.x,n.z)?.id))}
+ function publicNeighbors(s,map,p){return [{x:p.x+1,z:p.z},{x:p.x-1,z:p.z},{x:p.x,z:p.z+1},{x:p.x,z:p.z-1}].filter(n=>publicPath(at(s,map,n.x,n.z)?.id)).sort((a,b)=>map.get(a.z*GRID+a.x)-map.get(b.z*GRID+b.x))}
  function queueInfo(s,owner,map=occupancy(s)){
   const ride=s.builds.find(b=>items[b.id]?.ports&&ownerKey(b)===owner);if(!ride)return null;
   const entry=buildingPorts(ride).find(p=>p.role==='entrance');if(!entry)return null;const chain=queueChain(s,owner),tail=chain.at(-1)||entry;
