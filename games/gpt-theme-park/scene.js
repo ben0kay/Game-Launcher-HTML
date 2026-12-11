@@ -1,11 +1,11 @@
 'use strict';
 const ParkScene=(()=>{
  const canvas=document.getElementById('world'),fallback=document.getElementById('world-fallback');
- function unavailable(){return {draw(){},resize(){},fit(){},pan(){},rotate(){},zoom(){},pick(){return null},available:false}}
+ function unavailable(){return {draw(){},resize(){},fit(){},entrance(){},pan(){},rotate(){},zoom(){},pick(){return null},available:false}}
  const gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,premultipliedAlpha:false});
  if(!gl){fallback.hidden=false;return unavailable()}
- let program,staticMesh,spinMesh,landMesh,gridMesh,buildMesh,ghostMesh,loc={},size={w:0,h:0}; let buildKey='',ghostKey=''; const camera={x:40,z:42,yaw:.58,span:45};
- const vertex='attribute vec3 aPos; attribute vec3 aColor; varying vec3 vColor; uniform vec3 uRight,uUp,uForward,uCenter; uniform vec2 uScale,uOffset; uniform float uAngle; void main(){vec3 p=aPos; vec2 r=p.xy-vec2(20.4,5.8); float c=cos(uAngle),s=sin(uAngle); if(uAngle!=0.0){p.xy=vec2(c*r.x-s*r.y,s*r.x+c*r.y)+vec2(20.4,5.8);} vec3 d=p-uCenter; gl_Position=vec4(dot(d,uRight)*uScale.x+uOffset.x,dot(d,uUp)*uScale.y+uOffset.y,-dot(d,uForward)*0.007,1.0); vColor=aColor;}';
+ let program,staticMesh,spinMesh,landMesh,gridMesh,buildMesh,ghostMesh,fxMesh,loc={},size={w:0,h:0}; let buildKey='',ghostKey=''; const camera={x:40,z:42,yaw:.58,span:45};
+ const vertex='attribute vec3 aPos; attribute vec3 aColor; attribute float aDelay; uniform float uBuildProgress; varying vec3 vColor; uniform vec3 uRight,uUp,uForward,uCenter; uniform vec2 uScale,uOffset; uniform float uAngle; void main(){vec3 p=aPos; vec2 r=p.xy-vec2(20.4,5.8); float c=cos(uAngle),s=sin(uAngle); if(uAngle!=0.0){p.xy=vec2(c*r.x-s*r.y,s*r.x+c*r.y)+vec2(20.4,5.8);} float flash=0.0; if(uBuildProgress>=0.0){float t=clamp((uBuildProgress-aDelay)/0.42,0.0,1.0); if(uBuildProgress<aDelay){p.y-=2.0;}else{p.y+=1.45*(1.0-t)*(1.0-t)+0.12*sin(t*12.566)*(1.0-t);flash=0.26*(1.0-t);}} vec3 d=p-uCenter; gl_Position=vec4(dot(d,uRight)*uScale.x+uOffset.x,dot(d,uUp)*uScale.y+uOffset.y,-dot(d,uForward)*0.007,1.0); vColor=mix(aColor,vec3(1.0,0.97,0.78),flash);}';
  const fragment='precision mediump float; varying vec3 vColor; void main(){gl_FragColor=vec4(vColor,1.0);}';
  function shader(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
  function rgb(hex){return [parseInt(hex.slice(1,3),16)/255,parseInt(hex.slice(3,5),16)/255,parseInt(hex.slice(5,7),16)/255]}
@@ -87,7 +87,7 @@ const ParkScene=(()=>{
  for(let z=0;z<10;z++)box(40,.001,4+z*8,80,.035,8,z%2?palette.grass:palette.grass2);
  gate();
  }
- function grid(){for(let i=0;i<=40;i++){const p=i*2;box(p,.039,40,.035,.004,80,'#a6d67a');box(40,.039,p,80,.004,.035,'#a6d67a')}}
+ function grid(){for(let i=0;i<=40;i++){const p=i*2;box(p,.041,40,i%5===0?.075:.045,.008,80,i%5===0?'#508746':'#6aa34e');box(40,.041,p,80,.008,i%5===0?.075:.045,i%5===0?'#508746':'#6aa34e')}}
  function carousel(x,z){
  disk(x+.3,z+.25,3.85,3.7,'#78b64e');cylinder(x,.05,z,3.8,3.8,.23,palette.edge,48);cylinder(x,.28,z,3.55,3.55,.20,palette.gold,48);
  cylinder(x,.48,z,.48,.48,3.05,palette.teal,24);cylinder(x,.48,z,1.0,.75,.20,palette.cream,24);
@@ -109,27 +109,34 @@ const ParkScene=(()=>{
  }
  if(b.rot){const a=b.rot*Math.PI/2,c=Math.cos(a),s=Math.sin(a);for(let i=from;i<verts.length;i+=6){const X=verts[i]-x,Z=verts[i+2]-z;verts[i]=x+X*c-Z*s;verts[i+2]=z+X*s+Z*c}}
  }
- function makeGhost(g){if(!g||!g.f)return;const f=g.f,x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2,w=f.w*2,d=f.h*2,col=g.ok?'#35ca9c':'#ee6c6c';const y=.18;box(x,y,z-d/2+.07,w,.06,.14,col);box(x,y,z+d/2-.07,w,.06,.14,col);box(x-w/2+.07,y,z,.14,.06,d,col);box(x+w/2-.07,y,z,.14,.06,d,col);for(const X of [x-w/2+.13,x+w/2-.13])for(const Z of [z-d/2+.13,z+d/2-.13])box(X,y,Z,.24,.32,.24,col)}
-function upload(make){verts=[];make();const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);const count=verts.length/6;verts=[];return {buffer,count}}
+ function makeGhost(g){if(!g||!g.f)return;const f=g.f,x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2,w=f.w*2,d=f.h*2,col=g.ok?'#35ca9c':'#ee6c6c';const y=.18;if(g.path){const x0=Math.max(0,f.x),z0=Math.max(0,f.z),x1=Math.min(40,f.x+f.w),z1=Math.min(40,f.z+f.h);for(let Z=z0;Z<z1;Z++)for(let X=x0;X<x1;X++)box(X*2+1,.064,Z*2+1,1.84,.05,1.84,g.ok?'#a1e9ba':'#e9a19a')}box(x,y,z-d/2+.07,w,.06,.14,col);box(x,y,z+d/2-.07,w,.06,.14,col);box(x-w/2+.07,y,z,.14,.06,d,col);box(x+w/2-.07,y,z,.14,.06,d,col);for(const X of [x-w/2+.13,x+w/2-.13])for(const Z of [z-d/2+.13,z+d/2-.13])box(X,y,Z,.24,.32,.24,col)}
+function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);const count=verts.length/6;verts=[];let delayBuffer=null;if(delays){delayBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,delayBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(delays),gl.STATIC_DRAW)}return {buffer,count,delayBuffer}}
 
- try{program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);for(const key of ['aPos','aColor'])loc[key]=gl.getAttribLocation(program,key);for(const key of ['uRight','uUp','uForward','uCenter','uScale','uOffset','uAngle'])loc[key]=gl.getUniformLocation(program,key);staticMesh=upload(makeStatic);spinMesh=upload(makeWheel);landMesh=upload(land);gridMesh=upload(grid);gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0)}catch(e){console.warn('Park renderer:',e);fallback.hidden=false;return unavailable()}
- function resize(quality){const ratio=Math.min(window.devicePixelRatio||1,1.6)*quality;const w=Math.max(1,Math.round(canvas.clientWidth*ratio)),h=Math.max(1,Math.round(canvas.clientHeight*ratio));if(w!==size.w||h!==size.h){canvas.width=w;canvas.height=h;size={w,h};gl.viewport(0,0,w,h)}}
+ try{program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);for(const key of ['aPos','aColor','aDelay'])loc[key]=gl.getAttribLocation(program,key);for(const key of ['uRight','uUp','uForward','uCenter','uScale','uOffset','uAngle','uBuildProgress'])loc[key]=gl.getUniformLocation(program,key);staticMesh=upload(makeStatic);spinMesh=upload(makeWheel);landMesh=upload(land);gridMesh=upload(grid);gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0)}catch(e){console.warn('Park renderer:',e);fallback.hidden=false;return unavailable()}
+ function resize(quality){const phone=window.matchMedia?.('(max-width:760px) and (orientation:portrait)').matches;const ratio=Math.min(window.devicePixelRatio||1,phone?1.25:1.6)*quality;const w=Math.max(1,Math.round(canvas.clientWidth*ratio)),h=Math.max(1,Math.round(canvas.clientHeight*ratio));if(w!==size.w||h!==size.h){canvas.width=w;canvas.height=h;size={w,h};gl.viewport(0,0,w,h)}}
  const elev=.72;
  function aspect(){return Math.max(.1,canvas.clientWidth/Math.max(1,canvas.clientHeight))}
  function fit(){camera.x=40;camera.z=43;camera.span=Math.max(43,59/aspect())}
+ function entrance(){camera.x=40;camera.z=70;camera.span=Math.max(23,17/aspect())}
  function rotate(a){camera.yaw=(camera.yaw+a)%(Math.PI*2)}
  function zoom(f){camera.span=Math.max(7,Math.min(Math.max(85,70/aspect()),camera.span*f))}
  function pan(dx,dy){const unit=2*camera.span/Math.max(1,canvas.clientHeight),c=Math.cos(camera.yaw),s=Math.sin(camera.yaw),v=dy*unit/Math.sin(elev);camera.x=Math.max(-12,Math.min(92,camera.x-dx*unit*c-v*s));camera.z=Math.max(-12,Math.min(102,camera.z+dx*unit*s-v*c))}
  function pick(clientX,clientY){const r=canvas.getBoundingClientRect(),a=r.width/r.height;if(!r.width||!r.height)return null;const u=((clientX-r.left)/r.width*2-1)*camera.span*a,v=-((1-(clientY-r.top)/r.height*2)*camera.span)/Math.sin(elev),c=Math.cos(camera.yaw),s=Math.sin(camera.yaw);return {x:camera.x+u*c+v*s,z:camera.z-u*s+v*c}}
- function replace(mesh,make){if(mesh)gl.deleteBuffer(mesh.buffer);return upload(make)}
- function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0){resize(quality);if(gl.isContextLost())return;gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const a=size.w/size.h,yaw=menu?.58:camera.yaw,el=menu?.67:elev,c=Math.cos(yaw),s=Math.sin(yaw),ce=Math.cos(el),se=Math.sin(el);
+ function replace(mesh,make){if(mesh){gl.deleteBuffer(mesh.buffer);if(mesh.delayBuffer)gl.deleteBuffer(mesh.delayBuffer)}return upload(make)}
+ function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null){resize(quality);if(gl.isContextLost())return;gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const a=size.w/size.h,yaw=menu?.58:camera.yaw,el=menu?.67:elev,c=Math.cos(yaw),s=Math.sin(yaw),ce=Math.cos(el),se=Math.sin(el);
  gl.uniform3f(loc.uRight,c,0,-s);gl.uniform3f(loc.uUp,-s*se,ce,-c*se);gl.uniform3f(loc.uForward,s*ce,se,c*ce);gl.uniform3f(loc.uCenter,menu?14:camera.x,menu?2:0,menu?14:camera.z);const span=menu?Math.max(a>1.15?21:19,23/a):camera.span;gl.uniform2f(loc.uScale,1/(span*a),1/span);gl.uniform2f(loc.uOffset,menu&&a>1.15?.35:0,menu&&a<=1.15?.43:0);
- function mesh(m,angle=0){if(!m||!m.count)return;gl.uniform1f(loc.uAngle,angle);gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);gl.enableVertexAttribArray(loc.aPos);gl.vertexAttribPointer(loc.aPos,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(loc.aColor);gl.vertexAttribPointer(loc.aColor,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,m.count)}
+ function mesh(m,angle=0,progress=-1){if(!m||!m.count)return;gl.uniform1f(loc.uAngle,angle);gl.uniform1f(loc.uBuildProgress,progress);gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);gl.enableVertexAttribArray(loc.aPos);gl.vertexAttribPointer(loc.aPos,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(loc.aColor);gl.vertexAttribPointer(loc.aColor,3,gl.FLOAT,false,24,12);if(m.delayBuffer){gl.bindBuffer(gl.ARRAY_BUFFER,m.delayBuffer);gl.enableVertexAttribArray(loc.aDelay);gl.vertexAttribPointer(loc.aDelay,1,gl.FLOAT,false,4,0)}else{gl.disableVertexAttribArray(loc.aDelay);gl.vertexAttrib1f(loc.aDelay,0)}gl.drawArrays(gl.TRIANGLES,0,m.count)}
  if(menu){mesh(staticMesh);mesh(spinMesh,angle);return}
- if(buildKey!==revision){buildMesh=replace(buildMesh,()=>builds.forEach(object));buildKey=revision}
+ const keyBuild=revision+':'+(fx?fx.id:'static');
+ if(buildKey!==keyBuild){
+ const pending=new Set(fx?fx.tiles:[]);buildMesh=replace(buildMesh,()=>{builds.forEach(b=>{if(!pending.has(b))object(b)})});
+ if(fx){const a=fx.tiles[0],dist=b=>Math.abs(b.x-a.x)+Math.abs(b.z-a.z),max=Math.max(1,...fx.tiles.map(dist));fxMesh=replace(fxMesh,()=>{const delays=[];for(const b of fx.tiles){const before=verts.length/6;object(b);const delay=.58*dist(b)/max;for(let i=before;i<verts.length/6;i++)delays.push(delay)}return delays})}
+ else if(fxMesh){gl.deleteBuffer(fxMesh.buffer);gl.deleteBuffer(fxMesh.delayBuffer);fxMesh=null}
+ buildKey=keyBuild;
+ }
  const key=ghost?JSON.stringify(ghost):'';if(ghostKey!==key){ghostMesh=replace(ghostMesh,()=>makeGhost(ghost));ghostKey=key}
- mesh(landMesh);if(showGrid)mesh(gridMesh);mesh(buildMesh);mesh(ghostMesh);
+ mesh(landMesh);if(showGrid)mesh(gridMesh);mesh(buildMesh);if(fx)mesh(fxMesh,0,fx.progress);mesh(ghostMesh);
  }
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
- return {draw,resize,fit,pan,rotate,zoom,pick,available:true};
+ return {draw,resize,fit,entrance,pan,rotate,zoom,pick,available:true};
 })();
