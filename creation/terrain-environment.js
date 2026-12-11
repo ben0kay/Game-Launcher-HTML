@@ -21,7 +21,7 @@ const TerrainEnvironment=(()=>{
   color=mix(color,[231,237,234],snow);if(snow>.55)biome=6;
   const detail=(C.noise(u*112+9,v*112+2,seed+77)-.5)*.14*s.surfaceDetail/100;
   color=color.map(x=>clamp(x*(1+detail),0,255));
-  if(s.features.length)color=F.paint(s.features,u,v,h,slope,color);const manual=M.at(t,u,v);if(manual.biome){biome=manual.biome;color=BIOMES[biome].color.slice()}
+  if((t.features||s.features).length)color=F.paint(t.features||s.features,u,v,h,slope,color);const manual=M.at(t,u,v);if(manual.biome){biome=manual.biome;color=BIOMES[biome].color.slice()}
   const submerged=level!==null&&h<level;
   return {biome:submerged?0:biome,color,wet,wooded,dry,snow,stone,shore,submerged,level,slope};
  }
@@ -33,13 +33,14 @@ const TerrainEnvironment=(()=>{
   // Seeded jittered grid + clustered moisture mask; positions independent of preview LOD.
   if(density>0){const grid=Math.min(96,Math.max(16,Math.round(66*Math.sqrt(t.world/2000))));outer:for(let y=0;y<grid;y++)for(let x=0;x<grid;x++){
    const r=k=>C.noise(x*1.731+k*18.13+.17,y*1.927+k*9.71+.83,seed+2719+k*7919),u=(x+.13+r(1)*.74)/grid,v=(y+.13+r(2)*.74)/grid,h=C.sample(t,u,v),slope=slopeAt(t,u,v),d=describe(t,u,v,h,slope);
-   const manual=M.at(t,u,v);if(manual.excluded||manual.density<=0||d.submerged||(level!==null&&h<level+2.5)||d.snow>.40||d.stone>.48||slope>.42||d.shore>.55)continue;
+   const manual=M.at(t,u,v);if(F.excluded(t.features||t.settings.features,u,v)||manual.excluded||manual.density<=0||d.submerged||(level!==null&&h<level+2.5)||d.snow>.40||d.stone>.48||slope>.42||d.shore>.55)continue;
    const cluster=C.noise(u*11+10,v*11+6,seed+873),forest=clamp(d.wooded*1.3+cluster*.62-.15,0,1),isTree=t.settings.palette!=='arid'&&d.wet>.43&&r(3)<forest;
    const chance=clamp(density*manual.density*(isTree?(.24+forest*.72):(.08+cluster*.19)),0,1);if(r(4)>chance)continue;
    const type=isTree?'tree':'shrub',height=isTree?10+r(5)*18:2.5+r(5)*4.5;props.push({id:'veg-'+x+'-'+y,type,u,v,h,height,radius:height*(isTree?.22:.47),shade:.82+r(6)*.28});
    
   }}
   if(props.length>2200){const stride=props.length/2200;t.environment.props=Array.from({length:2200},(_,i)=>props[Math.floor(i*stride)])}
+  t.featureProps=F.props(t,t.features||t.settings.features,(u,v)=>C.sample(t,u,v)).filter(p=>!describe(t,p.u,p.v).submerged);
   return t
  }
  function geometry(){return {positions:[],normals:[],colors:[],indices:[]}}
@@ -63,6 +64,7 @@ const TerrainEnvironment=(()=>{
  for(const p of t.environment.props){const x=p.u*2-1,z=p.v*2-1,ground=previewHeight(p.u,p.v);if(t.environment.waterHeight!==null&&ground<=t.environment.waterHeight+.5)continue;const y=ground*scale,h=p.height*scale,r=p.radius*scale;const col=(p.type==='tree'?[42,87,48]:t.settings.palette==='arid'?[117,115,63]:[70,111,61]).map(v=>v*p.shade);
   if(p.type==='tree'){cone(x,y,z,r*.19,h*.48,[92,68,45],4);cone(x,y+h*.20,z,r,h*.58,col);cone(x,y+h*.43,z,r*.72,h*.57,col.map(v=>Math.min(255,v*1.12)))}else cone(x,y,z,r,h,col,5)
  }
+ for(const p of t.featureProps||[]){const x=p.u*2-1,z=p.v*2-1,y=previewHeight(p.u,p.v)*scale;cone(x,y,z,p.radius*scale,p.height*scale,[142,133,115],5)}
  for(const p of t.manual?.landmarks||[]){const x=p.u*2-1,z=p.v*2-1,y=previewHeight(p.u,p.v)*scale;cone(x,y,z,.004,.045,[240,179,75],5)}
  return m.indices.length?finish(m):null
  }

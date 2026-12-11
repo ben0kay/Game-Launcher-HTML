@@ -1,7 +1,7 @@
 'use strict';
 // Bounded coarse-grid geography. Priority-flood routes every interior cell to an edge.
 const TerrainGeography=(()=>{
- const C=typeof module!=='undefined'?require('./terrain-core.js'):TerrainCore;
+ const C=typeof module!=='undefined'?require('./terrain-core.js'):TerrainCore,F=typeof module!=='undefined'?require('./terrain-features.js'):TerrainFeatures;
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),D=[[-1,-1],[0,-1],[1,-1],[-1,0],[1,0],[-1,1],[0,1],[1,1]];
  function sampleGrid(a,n,u,v){const x=clamp(u,0,1)*(n-1),y=clamp(v,0,1)*(n-1),i=Math.floor(x),j=Math.floor(y),k=Math.min(n-1,i+1),l=Math.min(n-1,j+1),s=x-i,t=y-j;return (a[j*n+i]*(1-s)+a[j*n+k]*s)*(1-t)+(a[l*n+i]*(1-s)+a[l*n+k]*s)*t}
  function range(t){let min=Infinity,max=-Infinity;for(const v of t.heights){min=Math.min(min,v);max=Math.max(max,v)}t.min=min;t.max=max}
@@ -23,7 +23,8 @@ const TerrainGeography=(()=>{
  for(let i=0;i<size;i++){a[i]=Math.max(0,a[i]+dh[i]);w[i]=Math.max(0,w[i]+dw[i])*.82;sed[i]=Math.max(0,sed[i]+ds[i])}}
  for(let i=0;i<size;i++)a[i]+=sed[i];return runoff}
  function waterField(g,u,v){if(!g)return {coverage:0,level:0};const n=g.n,x=clamp(u,0,1)*(n-1),y=clamp(v,0,1)*(n-1),a=Math.floor(x),b=Math.floor(y),c=Math.min(n-1,a+1),d=Math.min(n-1,b+1),dx=x-a,dy=y-b;let coverage=0,level=0;for(const [i,w] of [[b*n+a,(1-dx)*(1-dy)],[b*n+c,dx*(1-dy)],[d*n+a,(1-dx)*dy],[d*n+c,dx*dy]])if(g.wet[i]){coverage+=w;level+=w*g.levels[i]}return {coverage,level:coverage?level/coverage:0}}
- function apply(t){const s=t.settings,n=Math.min(t.n,112),original=coarse(t,n),a=original.slice(),iterations=Math.round(s.erosionSteps),spacing=t.world/(n-1);
+ function inspect(t,u,v){const h=C.sample(t,u,v),d=1/(t.n-1),s=Math.atan(Math.hypot(C.sample(t,u+d,v)-C.sample(t,u-d,v),C.sample(t,u,v+d)-C.sample(t,u,v-d))/(2*d*t.world))*180/Math.PI,norm=(h-t.min)/Math.max(1,t.max-t.min),wet=t.settings.moisture/100+(C.noise(u*6+21,v*6+13,C.hashSeed(t.settings.seed)+1301)-.5)*.86-(t.settings.palette==='arid'?.30:0),snow=t.settings.snowline!==100&&norm>t.settings.snowline/100-(t.settings.palette==='alpine'?.24:0),level=t.settings.water>0?t.min+(t.max-t.min)*t.settings.water/100:-100;return {elevation:norm*100,slope:s,biome:h<level?0:Math.abs(h-level)<8?1:snow?6:s>33?5:wet>.63?3:wet<.3?4:2}}
+ function apply(t){const s=t.settings,placed=F.resolve(t,(u,v)=>inspect(t,u,v));t.features=placed.instances;t.featureReport=placed.report;const auto=t.features.filter(p=>p.source==='auto');if(auto.length){F.stamp(t,auto,'pre');range(t)}const n=Math.min(t.n,112),original=coarse(t,n),a=original.slice(),iterations=Math.round(s.erosionSteps),spacing=t.world/(n-1);
  if(s.thermal>0)thermal(a,n,iterations,s.thermal/100,spacing*(.16+s.talus/100*.72));
  if(s.hydraulic>0)hydraulic(a,n,iterations,s.hydraulic/100,s.sediment/100,spacing);
  if(s.terraces>0||s.cliffs>0){const step=s.terraceHeight,k=s.terraces/100,cl=s.cliffs/100;for(let i=0;i<a.length;i++){const x=a[i]/step,b=Math.floor(x),v=x-b,smooth=v*v*(3-2*v),edge=clamp((v-.32)/.36,0,1);a[i]=Math.max(0,a[i]+(step*(b+smooth)-a[i])*k+(step*(b+edge)-a[i])*cl*.55)}}
@@ -35,7 +36,7 @@ const TerrainGeography=(()=>{
  for(const i of d.order){if(!channel[i]||wet[i]===2)continue;const p=d.parent[i],depth=Math.min(a[i],s.riverDepth*(.45+.55*Math.min(1,d.flow[i]/(threshold*4))));if(depth<=.15)continue;wet[i]=1;levels[i]=Math.max(0,a[i]-depth*.22,p>=0&&wet[p]?levels[p]:0);carve[i]=depth;rivers++;const x=i%n,y=Math.floor(i/n),r=.65+s.riverWidth/100*1.8;for(let dz=-Math.ceil(r);dz<=Math.ceil(r);dz++)for(let dx=-Math.ceil(r);dx<=Math.ceil(r);dx++){const xx=x+dx,yy=y+dz;if(xx<0||yy<0||xx>=n||yy>=n)continue;const k=yy*n+xx,dist=Math.hypot(dx,dz);if(dist<r)carve[k]=Math.max(carve[k],depth*(1-dist/r)*.8)}}}
  for(let i=0;i<a.length;i++)a[i]=Math.max(0,a[i]-carve[i]);
  if(s.thermal>0||s.hydraulic>0||s.rivers>0||s.cliffs>0||s.terraces>0){const delta=a.map((v,i)=>v-original[i]);for(let y=0;y<t.n;y++)for(let x=0;x<t.n;x++){const i=y*t.n+x;t.heights[i]=Math.max(0,t.heights[i]+sampleGrid(delta,n,x/(t.n-1),y/(t.n-1)))}range(t)}
- t.geography={version:2,n,wet,levels,flow:d.flow,parent:d.parent,rivers,lakes};return t}
+ if(t.features.length){F.stamp(t,t.features,'post');range(t)}t.geography={version:2,n,wet,levels,flow:d.flow,parent:d.parent,rivers,lakes};return t}
  function localWater(t,u,v,h){const g=t.geography;if(!g)return null;if(g.version===2){const q=waterField(g,u,v);return q.coverage>.22&&h<q.level?q.level:null}const x=Math.round(clamp(u,0,1)*(g.n-1)),y=Math.round(clamp(v,0,1)*(g.n-1)),i=y*g.n+x;return g.wet[i]&&h<g.levels[i]?g.levels[i]:null}
  return {sampleGrid,range,coarse,thermal,hydraulic,drainage,apply,localWater,waterField};
 })();
