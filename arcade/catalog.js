@@ -8435,11 +8435,11 @@ const GAMES = [
     "id": "gpt-theme-hospital",
     "title": "GPT Theme Hospital",
     "category": "Simulation",
-    "description": "Build a charming isometric hospital with a compact navy interface, room placement and a local sandbox save.",
+    "description": "Build a colourful isometric hospital with rounded cartoon furnishings, expansive green grounds and a compact navy interface.",
     "file": "games/gpt-theme-hospital.html",
     "theme": "gpt-theme-hospital",
-    "updatedAt": "2026-12-11T20:08:00Z",
-    "summary": "Start with an empty Meadowbrook Clinic and $30,000. Place furnished rooms and corridor objects, rotate footprints, inspect or remove construction and save locally. Phase 1 establishes the construction and interface foundation; patients, staffing and treatment simulation are planned, not implemented.",
+    "updatedAt": "2026-12-11T20:15:00Z",
+    "summary": "Start with an empty Meadowbrook Clinic and $30,000. Place furnished rooms and corridor objects, rotate footprints, inspect or remove construction and save locally. Phase 1.1 adds a stable-ID asset catalogue, rounded furnishings and a 72 × 66-tile landscaped world around the original 24 × 18 clinic. Patients, staffing and treatment simulation are planned, not implemented.",
     "infoStats": [
       {
         "value": "24 × 18",
@@ -8468,6 +8468,10 @@ const GAMES = [
         ]
       },
       {
+        "title": "Cartoon grounds & assets",
+        "items": ["Landscape — 72 × 66 visible world with deterministic grass patches and tufts; outside the 24 × 18 clinic remains locked.","Visuals — Rounded furnishings, soft shaded foliage, trim and windows, and separate Clinic and Land camera views.","Asset foundation — Persistent catalogue IDs, reusable local-space geometry parts and rotated footprints; no gameplay edits required for new existing-family assets."]
+      },
+      {
         "title": "Interface & camera",
         "items": [
           "Main menu — New Hospital, Continue, Settings and versioned updates.",
@@ -8487,7 +8491,7 @@ const GAMES = [
       {
         "id": "hospital-foundation",
         "title": "Major Plan 1 — Living Hospital",
-        "description": "Phase 1 construction foundation implemented; subsequent passes establish room authoring, patient flows and the tycoon economy.",
+        "description": "Phases 1 and 1.1 construction and asset foundation implemented; subsequent passes establish room authoring, patient flows and the tycoon economy.",
         "phases": [
           {
             "id": "hospital-01",
@@ -8495,6 +8499,11 @@ const GAMES = [
             "items": [
               "Implemented: standalone isometric sandbox, compact navy HUD, four furnished room presets, two objects, placement validation, camera and local save."
             ]
+          },
+          {
+            "id": "hospital-011",
+            "title": "Phase 1.1 — Cartoon graphics & asset foundation",
+            "items": ["Implemented: stable-ID declarative asset catalogue, rounded and shaded visual primitives, 72 × 66 landscaped world, protected starter clinic and separate camera fit controls."]
           },
           {
             "id": "hospital-02",

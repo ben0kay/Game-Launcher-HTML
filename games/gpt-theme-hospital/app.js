@@ -18,7 +18,7 @@ $('title-settings').onclick=$('settings').onclick=()=>$('options').showModal();$
 document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{category=b.dataset.cat;tool=null;hover=null;selected=null;catalogue();refresh()});document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{s.speed=+b.dataset.speed;refresh()});
 function rotate(){if(!tool)return;rot=1-rot;if(hover){hover.rot=rot;hover.error=M.valid(s,tool,hover.x,hover.y,rot)}refresh()}
 $('rotate').onclick=rotate;$('cancel').onclick=cancel;$('close-inspector').onclick=()=>{selected=null;refresh()};$('remove').onclick=()=>{if(selected&&M.remove(s,selected.id)){selected=null;toast('Structure removed');refresh()}};
-$('zoom-in').onclick=()=>{S.zoom(1.2);invalidate()};$('zoom-out').onclick=()=>{S.zoom(1/1.2);invalidate()};$('fit').onclick=()=>{S.fit();invalidate()};
+$('zoom-in').onclick=()=>{S.zoom(1.2);invalidate()};$('zoom-out').onclick=()=>{S.zoom(1/1.2);invalidate()};$('fit').onclick=()=>{S.fit();invalidate()};$('land-fit').onclick=()=>{S.fit(true);hover=null;invalidate()};
 function coords(e){const r=canvas.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
 function preview(p){if(!active||!tool)return;const [x,y]=S.cell(...p);hover={key:tool,x,y,rot,error:M.valid(s,tool,x,y,rot)};invalidate()}
 function click(p){if(!active)return;const [x,y]=S.cell(...p);if(tool){const r=M.place(s,tool,x,y,rot);if(r.error)toast(r.error);else{toast(M.types[tool].name+' built');preview(p)}refresh()}else{selected=M.at(s,x,y)||null;refresh()}}
