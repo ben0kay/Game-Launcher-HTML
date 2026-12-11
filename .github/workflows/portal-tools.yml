@@ -85,6 +85,7 @@ jobs:
           node --check creation/asset-renderer.js
           node --check creation/asset-registry.js
           node --check creation/asset-designer-ui.js
+          node --check creation/asset-drafts.js
           node --check creation/asset-app.js
           node tests/test-assets.cjs
           node --check creation/studio-lighting.js
