@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-grand-scenery","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.3: grand tiered fountain, flower island, gazebo, long hedge and lily pond, with reusable multi-tile scenery placement.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-scenery-collection","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.2: 18 new scenery assets, compact trees/flowers/shrubs/furniture/decor subcategories, and cached 3D model thumbnails.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-scenery-overlay","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.1: place trees, flower beds and benches on public paving, retaining the path underneath and separate scenery demolition.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-lemonade-service","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park lemonade stands snap to paving and serve thirsty guests, who look for another stand if the line is busy.","href":"arcade.html"},
