@@ -1,0 +1,64 @@
+'use strict';
+const TerrainEnvironment=(()=>{
+ const C=typeof module!=='undefined'?require('./terrain-core.js'):TerrainCore,F=typeof module!=='undefined'?require('./terrain-features.js'):TerrainFeatures;
+ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),smooth=(a,b,v)=>{const q=clamp((v-a)/(b-a),0,1);return q*q*(3-2*q)};
+ const BIOMES=[{name:'Water',color:[38,113,144]},{name:'Shore / sand',color:[192,174,125]},{name:'Grassland',color:[104,132,69]},{name:'Forest',color:[48,85,52]},{name:'Scrub / dryland',color:[153,125,83]},{name:'Rock',color:[136,131,121]},{name:'Snow',color:[230,237,235]}];
+ function waterHeight(t){return t.settings.water>0&&t.max>t.min?t.min+(t.max-t.min)*t.settings.water/100:null}
+ function slopeAt(t,u,v){const d=1/(t.n-1),u0=Math.max(0,u-d),u1=Math.min(1,u+d),v0=Math.max(0,v-d),v1=Math.min(1,v+d),dx=(C.sample(t,u1,v)-C.sample(t,u0,v))/Math.max(.001,(u1-u0)*t.world),dz=(C.sample(t,u,v1)-C.sample(t,u,v0))/Math.max(.001,(v1-v0)*t.world);return Math.hypot(dx,dz)}
+ function waterColor(h,level){return mix([76,157,171],[22,67,111],clamp((level-h)/45,0,1))}
+ function describe(t,u,v,h=C.sample(t,u,v),slope=slopeAt(t,u,v)){
+  const s=t.settings,seed=t.environment?.seed??C.hashSeed(s.seed),level=t.environment?t.environment.waterHeight:waterHeight(t),norm=clamp((h-t.min)/Math.max(1,t.max-t.min),0,1);
+  const climate=s.palette,wet=clamp(s.moisture/100+(C.noise(u*6+21,v*6+13,seed+1301)-.5)*.86+(C.noise(u*19,v*19,seed+43)-.5)*.16-(climate==='arid'?.30:0),0,1);
+  const snowStart=clamp(s.snowline/100-(climate==='alpine'?.24:climate==='arid'?-.15:0),0,1);
+  const snow=s.snowline===100?0:smooth(snowStart-.055,snowStart+.045,norm)*(1-smooth(.65,1.45,slope));
+  const stone=smooth(.34,.88,slope),shore=level===null?0:1-smooth(2,10,Math.abs(h-level));
+  const wooded=smooth(.46,.70,wet)*(1-stone)*(1-snow),dry=1-smooth(.24,.5,wet);
+  const grass=climate==='arid'?[146,127,75]:climate==='alpine'?[92,123,96]:[106,139,73],scrub=climate==='arid'?[174,123,76]:[151,134,89];
+  let color=mix(grass,scrub,dry),biome=dry>.55?4:2;color=mix(color,[43,82,46],wooded*.85);if(wooded>.48)biome=3;
+  color=mix(color,climate==='arid'?[149,108,81]:[136,132,123],stone);if(stone>.55)biome=5;
+  color=mix(color,[194,177,126],shore*(1-stone)*(1-snow));if(shore>.6&&stone<.55&&snow<.5)biome=1;
+  color=mix(color,[231,237,234],snow);if(snow>.55)biome=6;
+  const detail=(C.noise(u*112+9,v*112+2,seed+77)-.5)*.14*s.surfaceDetail/100;
+  color=color.map(x=>clamp(x*(1+detail),0,255));
+  if(s.features.length)color=F.paint(s.features,u,v,h,slope,color);
+  const submerged=level!==null&&h<level;
+  return {biome:submerged?0:biome,color,wet,wooded,dry,snow,stone,shore,submerged,level,slope};
+ }
+ function prepare(t){
+  const seed=C.hashSeed(t.settings.seed),level=waterHeight(t),n=Math.min(t.n,128),biomes=new Uint8Array(n*n),counts=Array(BIOMES.length).fill(0),props=[];
+  t.environment={seed,waterHeight:level,biomes,biomeResolution:n,counts,props};
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const b=describe(t,x/(n-1),y/(n-1)).biome;biomes[y*n+x]=b;counts[b]++}
+  const density=t.settings.forest/100;
+  // Seeded jittered grid + clustered moisture mask; positions independent of preview LOD.
+  if(density>0){const grid=66;outer:for(let y=0;y<grid;y++)for(let x=0;x<grid;x++){
+   const r=k=>C.noise(x*1.731+k*18.13+.17,y*1.927+k*9.71+.83,seed+2719+k*7919),u=(x+.13+r(1)*.74)/grid,v=(y+.13+r(2)*.74)/grid,h=C.sample(t,u,v),slope=slopeAt(t,u,v),d=describe(t,u,v,h,slope);
+   if(d.submerged||(level!==null&&h<level+2.5)||d.snow>.40||d.stone>.48||slope>.42||d.shore>.55)continue;
+   const cluster=C.noise(u*11+10,v*11+6,seed+873),forest=clamp(d.wooded*1.3+cluster*.62-.15,0,1),isTree=t.settings.palette!=='arid'&&d.wet>.43&&r(3)<forest;
+   const chance=density*(isTree?(.24+forest*.72):(.08+cluster*.19));if(r(4)>chance)continue;
+   const type=isTree?'tree':'shrub',height=isTree?10+r(5)*18:2.5+r(5)*4.5;props.push({id:'veg-'+x+'-'+y,type,u,v,h,height,radius:height*(isTree?.22:.47),shade:.82+r(6)*.28});
+   if(props.length>=2200)break outer
+  }}
+  return t
+ }
+ function geometry(){return {positions:[],normals:[],colors:[],indices:[]}}
+ function vertex(m,x,y,z,n,c){const i=m.positions.length/3;m.positions.push(x,y,z);m.normals.push(...n);m.colors.push(...c.map(v=>v/255));return i}
+ function finish(m){return {positions:new Float32Array(m.positions),normals:new Float32Array(m.normals),colors:new Float32Array(m.colors),indices:new Uint16Array(m.indices),triangles:m.indices.length/3}}
+ function waterMesh(t){const level=t.environment.waterHeight;if(level===null||!t.environment.counts[0])return null;const m=geometry(),n=64;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=x/(n-1),v=y/(n-1),h=C.sample(t,u,v);vertex(m,u*2-1,level/t.world*2,v*2-1,[0,1,0],waterColor(h,level));if(x<n-1&&y<n-1){const a=y*n+x,b=a+1,c=a+n,d=c+1;m.indices.push(a,c,b,b,c,d)}}return finish(m)}
+ function vegetationMesh(t,terrainMeshN=192){const m=geometry(),scale=2/t.world;
+ // Anchor props to the actual reduced-detail preview surface, not floating above it.
+ function previewHeight(u,v){const x=u*(terrainMeshN-1),y=v*(terrainMeshN-1),i=Math.min(terrainMeshN-2,Math.floor(x)),j=Math.min(terrainMeshN-2,Math.floor(y)),a=x-i,b=y-j,d=1/(terrainMeshN-1),h00=C.sample(t,i*d,j*d),h10=C.sample(t,(i+1)*d,j*d),h01=C.sample(t,i*d,(j+1)*d),h11=C.sample(t,(i+1)*d,(j+1)*d);return a+b<=1?h00+(h10-h00)*a+(h01-h00)*b:h11+(h01-h11)*(1-a)+(h10-h11)*(1-b)}
+ function cone(x,y,z,r,height,col,sides=5){const start=m.positions.length/3,normalY=r/Math.max(.001,height),len=Math.hypot(1,normalY);for(let i=0;i<sides;i++){const a=i/sides*Math.PI*2,co=Math.cos(a),si=Math.sin(a);vertex(m,x+co*r,y,z+si*r,[co/len,normalY/len,si/len],col)}const tip=vertex(m,x,y+height,z,[0,1,0],col.map(v=>Math.min(255,v*1.12)));for(let i=0;i<sides;i++)m.indices.push(start+i,tip,start+(i+1)%sides)}
+ for(const p of t.environment.props){const x=p.u*2-1,z=p.v*2-1,ground=previewHeight(p.u,p.v);if(t.environment.waterHeight!==null&&ground<=t.environment.waterHeight+.5)continue;const y=ground*scale,h=p.height*scale,r=p.radius*scale;const col=(p.type==='tree'?[42,87,48]:t.settings.palette==='arid'?[117,115,63]:[70,111,61]).map(v=>v*p.shade);
+  if(p.type==='tree'){cone(x,y,z,r*.19,h*.48,[92,68,45],4);cone(x,y+h*.20,z,r,h*.58,col);cone(x,y+h*.43,z,r*.72,h*.57,col.map(v=>Math.min(255,v*1.12)))}else cone(x,y,z,r,h,col,5)
+ }
+ return m.indices.length?finish(m):null
+ }
+ function buildScene(t,limit=192){if(!t.environment)prepare(t);const land=C.buildMesh(t,limit,t.settings.palette,(u,v,h,slope)=>describe(t,u,v,h,slope).color);return {land,water:waterMesh(t),vegetation:vegetationMesh(t,land.n),detail:t.settings.surfaceDetail/100}}
+ function makeMap(t,gray=false,biomeMode=false){if(gray)return C.makeMap(t,t.settings.palette,true);if(!t.environment)prepare(t);const n=Math.min(t.n,512),pixels=new Uint8ClampedArray(n*n*4),step=1/(n-1);
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=x*step,v=y*step,h=C.sample(t,u,v),dx=(C.sample(t,u+step,v)-C.sample(t,u-step,v))/(2*t.world*step),dz=(C.sample(t,u,v+step)-C.sample(t,u,v-step))/(2*t.world*step),d=describe(t,u,v,h,Math.hypot(dx,dz)),shade=clamp(.90+(dx*.5+dz*.55),.55,1.23),c=biomeMode?BIOMES[d.biome].color:d.submerged?waterColor(h,d.level):d.color.map(x=>clamp(x*shade,0,255));pixels.set([...c,255],(y*n+x)*4)}
+  if(!biomeMode)for(const p of t.environment.props){const x=Math.round(p.u*(n-1)),y=Math.round(p.v*(n-1)),r=p.type==='tree'?1:0;for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.abs(dx)+Math.abs(dy)>r||x+dx<0||y+dy<0||x+dx>=n||y+dy>=n)continue;const i=((y+dy)*n+x+dx)*4;if(t.environment.waterHeight!==null&&C.sample(t,(x+dx)/(n-1),(y+dy)/(n-1))<=t.environment.waterHeight)continue;pixels.set(p.type==='tree'?[31,69,37,255]:[98,112,60,255],i)}}
+  return {n,pixels}
+ }
+ return {BIOMES,waterHeight,slopeAt,waterColor,describe,prepare,buildScene,makeMap};
+})();
+if(typeof module!=='undefined')module.exports=TerrainEnvironment;

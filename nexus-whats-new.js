@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-terrain-phase3","date":"2026-12-11","area":"Creation Studio","summary":"Added terrain water, biome maps, procedural surface detail, clustered vegetation and extensible POI hooks; expanded the terrain roadmap through phase 15.","href":"creation-studio.html"},
   {
     "id": "2026-12-11-whats-new",
     "date": "2026-12-11",
