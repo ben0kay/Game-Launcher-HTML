@@ -8438,19 +8438,19 @@ const GAMES = [
     "description": "Build a colourful isometric hospital with rounded cartoon furnishings, expansive green grounds and a compact navy interface.",
     "file": "games/gpt-theme-hospital.html",
     "theme": "gpt-theme-hospital",
-    "updatedAt": "2026-12-11T20:15:00Z",
-    "summary": "Start with an empty Meadowbrook Clinic and $30,000. Place furnished rooms and corridor objects, rotate footprints, inspect or remove construction and save locally. Phase 1.1 adds a stable-ID asset catalogue, rounded furnishings and a 72 × 66-tile landscaped world around the original 24 × 18 clinic. Patients, staffing and treatment simulation are planned, not implemented.",
+    "updatedAt": "2026-12-11T22:14:00Z",
+    "summary": "Draw custom tile-snapped orthogonal room outlines, confirm empty rooms, then furnish them with specific medical equipment and shared props. Reception is limited to one; bathrooms and other departments can repeat. The expanded grass grounds remain locked. Patient simulation is planned.",
     "infoStats": [
       {
         "value": "24 × 18",
         "label": "Floor tiles"
       },
       {
-        "value": "4",
+        "value": "5",
         "label": "Room types"
       },
       {
-        "value": "2",
+        "value": "11",
         "label": "Object types"
       },
       {
@@ -8462,9 +8462,9 @@ const GAMES = [
       {
         "title": "Hospital construction",
         "items": [
-          "Rooms — Reception, GP office, pharmacy and ward with distinct furnishings.",
-          "Objects — Waiting benches and plants; validated placement, rotated footprints and cash deductions.",
-          "Corridor — Fixed central entrance and protected access aisle. Room doors and routing are future work."
+          "Rooms — Reception, GP office, pharmacy, ward and bathroom; custom closed orthogonal outlines, initially empty. One reception; other rooms repeat.",
+          "Objects — Room-specific desks, beds, cabinets, toilets and sinks; shared chairs, bins, benches and plants. Selected-room catalogue, rotated footprints and collision checks.",
+          "Corridor — Fixed central entrance and protected access aisle. Automatic accessible doorway and protected access tiles; patient routing is future work."
         ]
       },
       {
@@ -8483,7 +8483,7 @@ const GAMES = [
         "title": "Persistence",
         "items": [
           "Device-local save — Layout, cash, clock and time speed persist under a separate hospital save key.",
-          "Removal — Select a placed object and remove it with no refund."
+          "Removal — Select props or rooms; removing a room also removes its furnishings, with no refund."
         ]
       }
     ],
@@ -8491,7 +8491,7 @@ const GAMES = [
       {
         "id": "hospital-foundation",
         "title": "Major Plan 1 — Living Hospital",
-        "description": "Phases 1 and 1.1 construction and asset foundation implemented; subsequent passes establish room authoring, patient flows and the tycoon economy.",
+        "description": "Phases 1–2 construction, assets and custom rooms implemented; subsequent passes establish room authoring, patient flows and the tycoon economy.",
         "phases": [
           {
             "id": "hospital-01",
@@ -8509,7 +8509,7 @@ const GAMES = [
             "id": "hospital-02",
             "title": "Phase 2 — Room construction & corridors",
             "items": [
-              "Introduce drag-to-build room footprints, modular walls, doors, public corridors and room-specific furnishing requirements. Show valid entrances and prevent isolated rooms."
+              "Implemented: draw closed tile-snapped orthogonal wall outlines, confirm empty rooms, automatic accessible door, one reception and repeatable bathrooms, contextual furnishing with shared and specialized assets. Patient movement and required equipment checks remain future work."
             ]
           },
           {

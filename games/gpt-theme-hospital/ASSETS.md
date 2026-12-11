@@ -7,3 +7,6 @@
 - `land.js` owns visible world bounds, initial owned bounds and deterministic grass noise. The 72 × 66 landscape is decorative; the current 24 × 18 floor remains the only buildable area. Future expansion must move perimeter geometry and update corridor/ownership rules together, preserving existing world coordinates.
 - Renderer is dependency-free Canvas 2D with isometric projection, not a WebGL mesh engine. Background is cached per camera/grid state. Keep asset count and part complexity bounded.
 - Run `node tests/test-gpt-theme-hospital.cjs` and `node core/check.cjs`; verify actual rendering and input in a browser.
+
+## v0.2 room authoring
+Room types use stable IDs, optional `limit` and `minArea`. New rooms use closed orthogonal vertices, derived cells and an automatic doorway; built-in room parts are no longer rendered. Props may declare a `rooms` array of permitted room type IDs; otherwise they are shared. Instances use `roomId` for containment. Version 1 saves migrate preset footprints to empty rooms, preserving IDs, cash and standalone props; old implicit furniture is not materialized. Existing duplicate receptions are grandfathered. New rooms protect door access. Patient routing remains future work.

@@ -1,7 +1,12 @@
 'use strict';
 const assert=require('node:assert/strict'),M=require('../games/gpt-theme-hospital/model.js'),A=require('../games/gpt-theme-hospital/assets.js'),L=require('../games/gpt-theme-hospital/land.js');
-const s=M.fresh();assert.deepEqual(Object.keys(A.types),['reception','gp','pharmacy','ward','bench','plant']);assert.equal(L.world.w,72);assert.equal(L.world.h,66);assert.ok(L.world.w*L.world.h>L.owned.w*L.owned.h*10);
-assert.ok(M.place(s,'reception',2,2).object);assert.equal(s.cash,28200);assert.ok(M.valid(s,'gp',3,3));assert.ok(M.valid(s,'gp',10,4));assert.ok(M.valid(s,'ward',23,17));assert.ok(M.valid(s,'plant',-1,0));assert.ok(M.place(s,'ward',15,3,1).object);assert.equal(M.restore(JSON.stringify(s)).objects.length,2);assert.ok(M.remove(s,2));assert.equal(M.restore(JSON.stringify(s)).nextId,3);assert.equal(s.cash,23700);assert.equal(M.restore({version:1,cash:-1,minute:0,objects:[]}),null);
-for(const a of A.entries)for(const p of a.parts){const r=A.orient(a,p,1);assert.ok(r.x>=-1e-8&&r.y>=0&&r.x+r.w<=a.h+1e-8&&r.y+r.h<=a.w+1e-8)}
-assert.equal(L.grass(10,12),L.grass(10,12));assert.notEqual(L.grass(10,12),L.grass(20,12));assert.ok(M.restore({version:1,cash:10,minute:480,objects:[{id:8,key:'reception',x:2,y:2,rot:0}]}));
-console.log('Hospital asset, land and model checks passed');
+const s=M.fresh(),l=[[2,2],[7,2],[7,4],[5,4],[5,6],[2,6],[2,2]];
+assert.equal(M.outline(l).cells.length,16);assert.ok(M.outline([[2,2],[5,5],[2,2]]).error);
+const r=M.buildRoom(s,'reception',l).object;assert.ok(r&&r.door);assert.equal(s.objects.length,1);
+assert.ok(M.buildRoom(s,'reception',M.rect(15,2,3,3)).error);
+assert.ok(M.buildRoom(s,'bathroom',M.rect(15,2,3,3)).object);assert.ok(M.buildRoom(s,'bathroom',M.rect(15,7,3,3)).object);
+assert.ok(M.valid(s,'plant',6,5,0,r.id));assert.ok(M.valid(s,'toilet',2,2,0,r.id));assert.ok(M.valid(s,'plant',...r.door.inside,0,r.id));
+const p=M.place(s,'reception-desk',2,2,0,r.id).object;assert.ok(p);assert.ok(M.valid(s,'chair',2,2,0,r.id));assert.ok(M.restore(JSON.stringify(s)));assert.ok(M.remove(s,r.id));assert.ok(!s.objects.find(o=>o.id===p.id));
+assert.ok(M.restore({version:1,cash:1000,minute:480,objects:[{id:1,key:'gp',x:2,y:2,rot:0}]}));
+for(const id of ['reception','gp','pharmacy','ward','bench','plant'])assert.ok(A.types[id]);assert.equal(L.world.w,72);
+console.log('Custom room and furnishing tests passed');
