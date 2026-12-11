@@ -70,6 +70,12 @@ Implemented: themed named station, operating 12-seat train following the closed 
 
 Place a station, draw and undo track points, then close the circuit at the return socket. Rounded channels and four-seat boats share the same flat route. Public paving added afterward can descend through pedestrian underpasses. Flat ride-track intersections are blocked.
 
+### Phase 4.4 — Day & night atmosphere
+
+**Implemented — browser verification outstanding** · `gpt-park-044`
+
+Implemented: smooth ambient colour and brightness transitions driven by the saved park clock; warm sunset, cool readable nights, and a reusable night-strength value for future lamps and building emissive details. No changes to building meshes, operation, pathfinding or clock speed.
+
 ### Phase 5 — Shops & visitor needs
 
 **Planned** · `gpt-park-05`
