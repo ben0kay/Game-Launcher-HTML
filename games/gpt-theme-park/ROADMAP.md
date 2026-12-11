@@ -104,7 +104,7 @@ Improve rounded cartoon art, playful animations, scenery, ambient audio and day/
 
 **Planned** · `gpt-park-07`
 
-Introduce janitors, mechanics, litter, cleaning and basic breakdowns. Give rides and staff simple inspection panels.
+Introduce janitors, mechanics, litter, cleaning and basic breakdowns. Major Plan 4 owns the detailed staff rollout and reuses Major Plan 2’s visitor needs and facility foundations.
 
 ### Phase 8 — Economy & progression
 
@@ -295,7 +295,7 @@ Start with a Skyloop quicker-loading upgrade. Research unlocks the design park-w
 
 **Planned** · `gpt-park-research-04`
 
-Add one alternative refit, such as reduced wear instead of quicker loading, with visible costs and benefits. Reuse ride cycle and condition logic. Connect mechanic installation to Plan 1 staffing when it exists, and use a timed work order in the meantime.
+Add one alternative refit, such as reduced wear instead of quicker loading, with visible costs and benefits. Reuse ride cycle and condition logic. Connect mechanic installation to Major Plan 4 staffing when it exists, and use a timed work order in the meantime.
 
 ### Phase 5 — Park milestones and guest demand
 
@@ -308,3 +308,67 @@ Try a few optional milestones, such as operating a gentle ride and a thrill ride
 **Planned** · `gpt-park-research-06`
 
 Try one late-game blueprint, such as a lantern-lit garden railway. Balance it against upgrading existing rides and buying land. Check saved projects and refits, queue recovery, paused and accelerated time, compact phone controls and offline reload.
+
+## Major Plan 4 — Staff, Facilities & Park Operations
+
+**Planned — 8 phases** · `gpt-park-staff`
+
+Build a Staff Lodge, hire qualified workers and give them the facilities they need. Reuse Major Plan 2’s needs, happiness, routing and facility foundations.
+
+This expands Major Plan 1’s staff and maintenance phase. Staff use their own roles and schedules with the shared simulation rules from Plan 2. Basic worker assignments and rest can start now. Later staffing passes extend Plan 2’s facility registry, reservations and service access rules as those parts land.
+
+### Phase 1 — Staff foundation and starter crew
+
+**Planned** · `gpt-park-staff-01`
+
+- Add a starter ride attendant, a compact Staff roster and one assignable work post. Give workers stable IDs, roles, qualification levels and states for walking, working and taking a break. Use the existing path graph and park clock.
+- Use Major Plan 2 Phase 1’s shared needs and happiness rules with staff-specific activity rates. Show energy, toilet need, happiness and current assignment in an inspector. Keep staffed operation optional during this first pass.
+
+### Phase 2 — Staff Lodge and rest breaks
+
+**Planned** · `gpt-park-staff-02`
+
+- Build a small Staff Lodge with four staff-only seats. Tired workers finish their current task, walk to a free seat, recover energy, then return to their assignment. Show occupancy and who is on break.
+- Reuse Plan 2’s resting activity, shared facilities and seat reservations as they become available. Keep the Lodge’s seat data compatible with that interface. A full or disconnected Lodge should prompt a clear warning and a retry without stranding workers.
+
+### Phase 3 — Recruitment Office and qualifications
+
+**Planned** · `gpt-park-staff-03`
+
+- Add a Recruitment Office with a short applicant list. Show role, trainee or qualified status, hiring cost and wages. Let players hire ride attendants, cleaners and mechanics. Explain which tasks each qualification unlocks.
+- Recruit into the same roster used by the starter crew. Save hires and budgets, prevent double charges, and keep onboarding playable from a new or existing park.
+
+### Phase 4 — Staff toilets and welfare
+
+**Planned** · `gpt-park-staff-04`
+
+- Add a Staff Facilities block with a staff-only toilet and handwashing area. Use the same need-relief service contract as Plan 2 guest amenities, with staff eligibility and separate occupancy.
+- Workers use a reachable facility between safe tasks, relieve toilet need and return to work. Show whether the issue is full facilities, disconnected access or too much walking.
+
+### Phase 5 — Shifts, end-of-shift and coverage
+
+**Planned** · `gpt-park-staff-05`
+
+- Start with two simple shift presets. At shift end, workers finish safely, check out at the Staff Lodge and leave through the gate. Stagger breaks and show upcoming coverage gaps in the Staff roster.
+- An unattended ride finishes its current cycle and suspends admissions if staffing is enabled on that ride. Restore normal operation when qualified coverage returns. Handle route loss and save/load during handovers.
+
+### Phase 6 — Cleaning, repairs and work orders
+
+**Planned** · `gpt-park-staff-06`
+
+- Give cleaners litter jobs and mechanics condition-based inspections and repairs. Use a shared job list with one reservation per task, nearest reachable assignments and a retry when the route changes.
+- Add a Maintenance Depot once the job loop works. Connect mechanic work orders to Major Plan 3 refits through a shared task interface, with a timed fallback for parks that do not use staffing.
+
+### Phase 7 — Staff happiness and development
+
+**Planned** · `gpt-park-staff-07`
+
+- Build on Plan 2’s shared happiness effects. Rest, manageable workloads and good facilities help staff recover. Repeatedly missed breaks or heavy workloads lower happiness gradually. Show the main reason in the worker inspector.
+- Try one Training Centre course that promotes a trainee to qualified. Keep the first consequences to visible work and retention trends with a grace period before a worker resigns.
+
+### Phase 8 — Staff dashboard and balance
+
+**Planned** · `gpt-park-staff-08`
+
+- Add compact views for staffing coverage, wages, happiness, queues for staff facilities and overdue jobs. Use a small set of practical alerts for the player to act on.
+- Test a small starter park and a larger mixed park. Exercise full facilities, disconnected paths, removal of a workplace, shift handovers, pause and speed changes, saved assignments and mobile/offline play. Stagger worker decisions and reuse route caches.

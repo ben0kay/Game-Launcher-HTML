@@ -9001,6 +9001,77 @@ const GAMES = [
             ]
           }
         ]
+      },
+      {
+        "id": "gpt-park-staff",
+        "title": "Major Plan 4 — Staff, Facilities & Park Operations",
+        "description": "Build a Staff Lodge, hire qualified workers and give them the facilities they need. Reuse Major Plan 2’s needs, happiness, routing and facility foundations.",
+        "phases": [
+          {
+            "id": "gpt-park-staff-01",
+            "title": "Phase 1 — Staff foundation and starter crew",
+            "items": [
+              "Add a starter ride attendant, a compact Staff roster and one assignable work post. Give workers stable IDs, roles, qualification levels and states for walking, working and taking a break. Use the existing path graph and park clock.",
+              "Use Major Plan 2 Phase 1’s shared needs and happiness rules with staff-specific activity rates. Show energy, toilet need, happiness and current assignment in an inspector. Keep staffed operation optional during this first pass."
+            ]
+          },
+          {
+            "id": "gpt-park-staff-02",
+            "title": "Phase 2 — Staff Lodge and rest breaks",
+            "items": [
+              "Build a small Staff Lodge with four staff-only seats. Tired workers finish their current task, walk to a free seat, recover energy, then return to their assignment. Show occupancy and who is on break.",
+              "Reuse Plan 2’s resting activity, shared facilities and seat reservations as they become available. Keep the Lodge’s seat data compatible with that interface. A full or disconnected Lodge should prompt a clear warning and a retry without stranding workers."
+            ]
+          },
+          {
+            "id": "gpt-park-staff-03",
+            "title": "Phase 3 — Recruitment Office and qualifications",
+            "items": [
+              "Add a Recruitment Office with a short applicant list. Show role, trainee or qualified status, hiring cost and wages. Let players hire ride attendants, cleaners and mechanics. Explain which tasks each qualification unlocks.",
+              "Recruit into the same roster used by the starter crew. Save hires and budgets, prevent double charges, and keep onboarding playable from a new or existing park."
+            ]
+          },
+          {
+            "id": "gpt-park-staff-04",
+            "title": "Phase 4 — Staff toilets and welfare",
+            "items": [
+              "Add a Staff Facilities block with a staff-only toilet and handwashing area. Use the same need-relief service contract as Plan 2 guest amenities, with staff eligibility and separate occupancy.",
+              "Workers use a reachable facility between safe tasks, relieve toilet need and return to work. Show whether the issue is full facilities, disconnected access or too much walking."
+            ]
+          },
+          {
+            "id": "gpt-park-staff-05",
+            "title": "Phase 5 — Shifts, end-of-shift and coverage",
+            "items": [
+              "Start with two simple shift presets. At shift end, workers finish safely, check out at the Staff Lodge and leave through the gate. Stagger breaks and show upcoming coverage gaps in the Staff roster.",
+              "An unattended ride finishes its current cycle and suspends admissions if staffing is enabled on that ride. Restore normal operation when qualified coverage returns. Handle route loss and save/load during handovers."
+            ]
+          },
+          {
+            "id": "gpt-park-staff-06",
+            "title": "Phase 6 — Cleaning, repairs and work orders",
+            "items": [
+              "Give cleaners litter jobs and mechanics condition-based inspections and repairs. Use a shared job list with one reservation per task, nearest reachable assignments and a retry when the route changes.",
+              "Add a Maintenance Depot once the job loop works. Connect mechanic work orders to Major Plan 3 refits through a shared task interface, with a timed fallback for parks that do not use staffing."
+            ]
+          },
+          {
+            "id": "gpt-park-staff-07",
+            "title": "Phase 7 — Staff happiness and development",
+            "items": [
+              "Build on Plan 2’s shared happiness effects. Rest, manageable workloads and good facilities help staff recover. Repeatedly missed breaks or heavy workloads lower happiness gradually. Show the main reason in the worker inspector.",
+              "Try one Training Centre course that promotes a trainee to qualified. Keep the first consequences to visible work and retention trends with a grace period before a worker resigns."
+            ]
+          },
+          {
+            "id": "gpt-park-staff-08",
+            "title": "Phase 8 — Staff dashboard and balance",
+            "items": [
+              "Add compact views for staffing coverage, wages, happiness, queues for staff facilities and overdue jobs. Use a small set of practical alerts for the player to act on.",
+              "Test a small starter park and a larger mixed park. Exercise full facilities, disconnected paths, removal of a workplace, shift handovers, pause and speed changes, saved assignments and mobile/offline play. Stagger worker decisions and reuse route caches."
+            ]
+          }
+        ]
       }
     ],
     "infoStats": [
