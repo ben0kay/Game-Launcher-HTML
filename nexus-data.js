@@ -7,6 +7,7 @@ const NexusPublicData = {
   { title: "Blue Lights", type: "tv", status: "To download" },
   { title: "MobLand", type: "tv", status: "To download" },
   { title: "SAS: Rogue Heroes", type: "tv", status: "To download" },
-  { title: "Kraven the Hunter", type: "movie", status: "To download" }
+  { title: "Kraven the Hunter", type: "movie", status: "To download" },
+  { title: "The Guest (2014)", type: "movie", status: "To download" }
 ]
 };
