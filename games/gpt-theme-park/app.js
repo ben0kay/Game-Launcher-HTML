@@ -10,7 +10,8 @@
  function editMode(){return !!selected||removing||['paths','rides','shops','scenery'].includes(category)}
  function isPath(){return !!selected&&M.items[selected].cat==='paths'}
  function isQueue(){return selected==='queue'}
- function pathPlan(a,b){return isQueue()?M.queuePlan(state,a,b,occupied):M.pathRect(state,selected,a,b,occupied)}
+ function queueBusy(q){const r=q&&visitors.rides.rides.get(M.ownerKey(q.ride));return !!(r&&(r.queue.length||r.riders.length))}
+ function pathPlan(a,b){if(!isQueue())return M.pathRect(state,selected,a,b,occupied);const plan=M.queuePlan(state,a,b,occupied);if(plan.ok&&queueBusy(M.queueStart(state,a,occupied)))return {...plan,ok:false,reason:'Close ride and let guests finish before extending queue'};return plan}
  function syncViewport(){if(!inPark||!phone.matches){document.body.style.removeProperty('--world-top');document.body.style.removeProperty('--world-height');lastLayout='';return}const top=Math.ceil(document.querySelector('.clock').getBoundingClientRect().bottom+4),bottom=Math.floor(document.querySelector('.bottom').getBoundingClientRect().top-4),height=Math.max(90,bottom-top),key=top+':'+height;if(key===lastLayout)return;lastLayout=key;document.body.style.setProperty('--world-top',top+'px');document.body.style.setProperty('--world-height',height+'px');lastPointer=null;pathDrag=null;updateGhost();invalidate()}
 
  function invalidate(){dirty=true;ensureFrame()}
@@ -35,19 +36,19 @@
  if(removing){if(t&&t.x>=0&&t.z>=0&&t.x<M.GRID&&t.z<M.GRID){const n=occupied.get(t.z*M.GRID+t.x);if(n!==undefined){const b=state.builds[n];ghost={ok:false,f:M.footprint(b.id,b.x,b.z,b.rot)};const reason=M.removalReason(state,b);statusText(reason||'Remove '+M.items[b.id].name+' · No refund',!!reason);return}}statusText('Remove mode · Tap a constructed object');return}
  const i=M.items[selected];if(!t){statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+(isQueue()?' / tile · Start at blue ride entrance or queue end':isPath()?' / tile · Drag a rectangle':i.ports?' · Blue IN / orange OUT · R rotates':' · Tap grass to build'));return}
  if(isPath()){const a=pathDrag?.start||t,r=pathPlan(a,t);
-  if(isQueue()&&!pathDrag){const q=M.queueStart(state,t,occupied);ghost={ok:!!q&&!q.complete,f:{x:t.x,z:t.z,w:1,h:1},queue:true,tiles:[t]};statusText(q?(q.complete?'Queue connected · select another ride':'Drag from here in a straight line'):'Start at blue ride entrance or free queue end',!q||q.complete);return}
+  if(isQueue()&&!pathDrag){const q=M.queueStart(state,t,occupied);const busy=queueBusy(q);ghost={ok:!!q&&!busy,f:{x:t.x,z:t.z,w:1,h:1},queue:true,tiles:[t]};statusText(q?(busy?'Close ride and let guests finish before extending queue':q.complete?'Connected · drag to extend the free end':'Drag from here in a straight line'):'Start at blue ride entrance or free queue end',!q||busy);return}
   ghost=r.f?{ok:r.ok,f:r.f,path:!isQueue(),queue:isQueue(),tiles:isQueue()?r.tiles:undefined}:null;statusText(r.ok?r.count+' tile'+(r.count===1?'':'s')+' · $'+r.cost.toLocaleString('en-US')+' · '+(isQueue()?r.reason:'Release to build'):r.reason,!r.ok);return}
  const r=M.check(state,selected,t.x,t.z,rotation,occupied);ghost={ok:r.ok,f:M.footprint(selected,t.x,t.z,rotation),ports:i.ports?M.ports(selected,t.x,t.z,rotation):undefined};statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+' · '+r.reason+(i.ports?' · Blue IN / orange OUT':''),!r.ok);
  }
  function build(p){lastPointer=p;const t=target(p);if(!t)return;if(removing){const n=t.x>=0&&t.z>=0&&t.x<M.GRID&&t.z<M.GRID?occupied.get(t.z*M.GRID+t.x):undefined;if(n!==undefined&&M.removalReason(state,state.builds[n])){toast(M.removalReason(state,state.builds[n]));return}if(n!==undefined&&!visitors.canRemove(state.builds,state.builds[n])){toast('Visitors need this path to reach the exit');return}if(M.remove(state,t.x,t.z)){pathFX.clear();fx=null;rebuild();toast('Object removed')}else toast('Nothing to remove');return}if(!selected){inspectAt(p);return}if(isPath())return;const r=M.place(state,selected,t.x,t.z,rotation);if(r.ok){const item=M.items[selected];rebuild();if(item.ports?.some(p=>p.role==='entrance')){lastPointer=null;setCategory('paths');choose('queue');toast(item.name+' built · Drag queue from blue entrance')}else toast(item.name+' built')}else{updateGhost();invalidate();toast(r.reason)}}
- function commitPath(start,end){if(!start||!end||!isPath())return;const queue=isQueue(),r=queue?M.placeQueue(state,start,end):M.placePaths(state,selected,start,end);if(!r.ok){toast(r.reason);updateGhost();invalidate();return}if(settings.pathMotion)pathFX.add(r.tiles,performance.now());lastPointer=null;rebuild();toast((queue?'Laid queue · ':'Laid ')+r.count+' tile'+(r.count===1?'':'s')+' · $'+r.cost.toLocaleString('en-US')+(queue&&r.reason==='Connect to public path'?' · Connected':''))}
+ function commitPath(start,end){if(!start||!end||!isPath())return;const queue=isQueue();if(queue){const preview=pathPlan(start,end);if(!preview.ok){toast(preview.reason);updateGhost();invalidate();return}}const r=queue?M.placeQueue(state,start,end):M.placePaths(state,selected,start,end);if(!r.ok){toast(r.reason);updateGhost();invalidate();return}if(settings.pathMotion)pathFX.add(r.tiles,performance.now());lastPointer=null;rebuild();toast((queue?'Laid queue · ':'Laid ')+r.count+' tile'+(r.count===1?'':'s')+' · $'+r.cost.toLocaleString('en-US')+(queue&&r.reason==='Connect to public path'?' · Connected':''))}
  function clearThoughts(){for(const e of thoughtNodes.values())e.remove();thoughtNodes.clear()}
  function paintThoughts(){
   if(!inPark||!S.available){clearThoughts();return}
   const box=canvas.getBoundingClientRect(),live=new Set(),max=phone.matches?12:24;
   let shown=0;
   for(const g of visitors.guests){
-   const p=S.project(g.x,(g.y||0)+(g.stage==='riding'&&!g.accessibleSeat?1.30*g.scale:g.mobility==='wheelchair'?1.65:1.70*g.scale+.25),g.z);if(!p||p.x<box.left+12||p.x>box.right-12||p.y<box.top+15||p.y>box.bottom-15)continue;
+   const head=g.rideBasis?g.rideBasis.up:[0,1,0],h=g.stage==='riding'&&!g.accessibleSeat?1.30*g.scale:g.mobility==='wheelchair'?1.65:1.70*g.scale+.25;const p=S.project(g.x+head[0]*h,(g.y||0)+head[1]*h,g.z+head[2]*h);if(!p||p.x<box.left+12||p.x>box.right-12||p.y<box.top+15||p.y>box.bottom-15)continue;
    if(p.span>70&&g.id%3!==0&&g.id!==selectedGuest)continue;if(shown>=max&&g.id!==selectedGuest)continue;shown++;live.add(g.id);
    let e=thoughtNodes.get(g.id);if(!e){e=document.createElement('div');e.className='guest-thought';$('guest-thoughts').append(e);thoughtNodes.set(g.id,e)}
    const t=V.thoughts[g.thought];if(e.dataset.thought!==g.thought){e.dataset.thought=g.thought;e.dataset.color=t.color;e.textContent=t.icon;e.title=t.label}e.style.transform='translate('+Math.round(p.x)+'px,'+Math.round(p.y)+'px) translate(-50%,-100%)';
@@ -75,12 +76,12 @@
   clearTool();category=null;$('category-panel').hidden=true;selectedStructure=b;$('structure-panel').hidden=false;document.querySelector('.bottom-tools').hidden=true;document.querySelector('.camera-tools').hidden=true;$('build-status').hidden=true;paintStructure(true);syncViewport();invalidate();
  }
  function paintStructure(force=false){
-  const b=selectedStructure;if(!b)return;const i=M.items[b.id],r=visitors.rides.rides.get(M.ownerKey(b));$('structure-name').textContent=i.name;$('structure-size').textContent=i.w+' × '+i.h+' tiles';
+  const b=selectedStructure;if(!b)return;const i=M.items[b.id],r=visitors.rides.rides.get(M.ownerKey(b));if(force&&S.preview)S.preview(b,$('structure-preview'));$('structure-name').textContent=i.name;$('structure-size').textContent=i.w+' × '+i.h+' tiles';
   $('ride-controls').hidden=!r;$('structure-basic').hidden=!!r;
   if(!r){$('structure-basic').textContent=i.ride?.operational===false?'Construction preview · Ride not operating yet. Build its queue and exit using the normal tools. Cost: $'+i.cost.toLocaleString('en-US'):i.cat==='shops'?'Shop service and staff controls coming in a later pass.':'Construction cost: $'+i.cost.toLocaleString('en-US');return}
   $('ride-status').textContent=!r.ready?'Connect queue & exit':!visitors.rides.open(r)?(r.riders.length||r.queue.length?'Closing · finishing guests':'Closed'):r.phase==='running'?'Running':'Boarding / waiting';
   $('ride-capacity').textContent=r.riders.length+' / '+r.def.slots.length;$('ride-queue').textContent=r.queue.length+' / '+r.queueTiles;
-  $('ride-condition').textContent=Math.round(r.condition)+'%';$('ride-cycles').textContent=String(r.cycles);$('ride-revenue').textContent='$'+r.revenue.toLocaleString('en-US');
+  $('ride-condition').textContent=Math.round(r.condition)+'%';$('seat-meter').style.width=(100*r.riders.length/r.def.slots.length)+'%';$('queue-meter').style.width=(100*r.queue.length/Math.max(1,r.queueTiles))+'%';$('condition-meter').style.width=r.condition+'%';$('ride-status').dataset.state=!r.ready?'setup':!visitors.rides.open(r)?'closed':r.phase==='running'?'running':'loading';$('ride-cycles').textContent=String(r.cycles);$('ride-revenue').textContent='$'+r.revenue.toLocaleString('en-US');
   if(force||document.activeElement!==$('ride-price'))$('ride-price').value=String(visitors.rides.price(r));$('ride-open').textContent=visitors.rides.open(r)?'Close ride':'Open ride';$('ride-open').setAttribute('aria-pressed',String(visitors.rides.open(r)));
  }
  $('structure-close').onclick=closeStructure;
