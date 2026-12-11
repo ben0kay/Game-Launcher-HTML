@@ -3,13 +3,28 @@ const ParkModel=(()=>{
  const SAVE='gpt-theme-park-save-v1',PREF='gpt-theme-park-settings-v1',SIZE=80,TILE=2,GRID=SIZE/TILE;
  const items={
  garden:{name:'Garden path',cat:'paths',w:1,h:1,cost:30},plaza:{name:'Plaza paving',cat:'paths',w:1,h:1,cost:50},queue:{name:'Queue path',cat:'paths',w:1,h:1,cost:40},
- carousel:{name:'Carousel',cat:'rides',w:4,h:4,cost:2500},
+ carousel:{name:'Merry-go-round',cat:'rides',w:4,h:4,cost:2500,ports:[{role:'entrance',x:0,z:4,dx:0,dz:1},{role:'exit',x:3,z:4,dx:0,dz:1}]},
  lemonade:{name:'Lemonade stand',cat:'shops',w:2,h:2,cost:450},
  tree:{name:'Shade tree',cat:'scenery',w:1,h:1,cost:90},flower:{name:'Flower bed',cat:'scenery',w:1,h:1,cost:55},bench:{name:'Park bench',cat:'scenery',w:1,h:1,cost:75}
  };
  const catalogue={paths:{title:'Paths',icon:'path',ids:['garden','plaza','queue']},rides:{title:'Attractions',icon:'wheel',ids:['carousel']},shops:{title:'Food & shops',icon:'shop',ids:['lemonade']},scenery:{title:'Scenery',icon:'tree',ids:['tree','flower','bench']},staff:{title:'Staff',icon:'staff',future:['Janitor','Mechanic','Entertainer']},manage:{title:'Park management',icon:'chart',future:['Finances','Guest thoughts','Park rating']}};
- const defaults=()=>({version:2,minutes:540,speed:1,cash:25000,builds:[]});
+ const defaults=()=>({version:3,minutes:540,speed:1,cash:25000,builds:[]});
  function footprint(id,x,z,rot=0){const i=items[id];if(!i)return null;return {x,z,w:rot%2?i.h:i.w,h:rot%2?i.w:i.h}}
+ const inside=(x,z)=>Number.isInteger(x)&&Number.isInteger(z)&&x>=0&&z>=0&&x<GRID&&z<GRID;
+ const publicPath=id=>id==='garden'||id==='plaza';
+ const same=(a,b)=>!!a&&!!b&&a.x===b.x&&a.z===b.z;
+ const adjacent=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z)===1;
+ const ownerKey=b=>b.x+':'+b.z;
+ function ports(id,x,z,rot=0){
+  const i=items[id];if(!i?.ports)return [];
+  return i.ports.map(p=>{let X=p.x,Z=p.z,dx=p.dx,dz=p.dz,w=i.w,h=i.h;
+   for(let k=0;k<rot;k++){[X,Z]=[h-1-Z,X];[dx,dz]=[-dz,dx];[w,h]=[h,w]}
+   return {role:p.role,x:x+X,z:z+Z,dx,dz,owner:x+':'+z};
+  });
+ }
+ const buildingPorts=b=>ports(b.id,b.x,b.z,b.rot);
+ function accessMap(s){const m=new Map();for(const b of s.builds)for(const p of buildingPorts(b))m.set(p.z*GRID+p.x,p);return m}
+ function at(s,map,x,z){return inside(x,z)?s.builds[map.get(z*GRID+x)]:undefined}
  function cells(f){const a=[];for(let z=f.z;z<f.z+f.h;z++)for(let x=f.x;x<f.x+f.w;x++)a.push(z*GRID+x);return a}
  function reserved(x,z){return z===GRID-1&&x>=17&&x<=22}
  function occupancy(s){const map=new Map();s.builds.forEach((b,i)=>cells(footprint(b.id,b.x,b.z,b.rot)).forEach(k=>map.set(k,i)));return map}
@@ -17,6 +32,15 @@ const ParkModel=(()=>{
  const f=footprint(id,x,z,rot);if(!f||!Number.isInteger(x)||!Number.isInteger(z)||!Number.isInteger(rot)||rot<0||rot>3)return {ok:false,reason:'Invalid footprint'};
  if(x<0||z<0||x+f.w>GRID||z+f.h>GRID)return {ok:false,reason:'Outside park boundary'};
  for(let Z=z;Z<z+f.h;Z++)for(let X=x;X<x+f.w;X++){if(reserved(X,Z)&&items[id].cat!=='paths')return {ok:false,reason:'Keep the entrance clear'};if(map.has(Z*GRID+X))return {ok:false,reason:'Space already occupied'}}
+ if(!ignoreCash){
+  if(id==='queue')return {ok:false,reason:'Start a queue from a ride entrance'};
+  const access=accessMap(s);
+  for(let Z=z;Z<z+f.h;Z++)for(let X=x;X<x+f.w;X++){const p=access.get(Z*GRID+X);if(p&&!(p.role==='exit'&&publicPath(id)))return {ok:false,reason:p.role==='entrance'?'Reserved ride queue entrance':'Keep ride exit clear'}}
+  for(const p of ports(id,x,z,rot)){
+   if(!inside(p.x,p.z)||reserved(p.x,p.z)||access.has(p.z*GRID+p.x))return {ok:false,reason:'Entrance and exit need clear tiles'};
+   const b=at(s,map,p.x,p.z);if(b&&!(p.role==='exit'&&publicPath(b.id)))return {ok:false,reason:'Entrance and exit need clear tiles'};
+  }
+ }
  if(!ignoreCash&&s.cash<items[id].cost)return {ok:false,reason:'Not enough cash'};
  return {ok:true,reason:'Ready to build',f};
  }
@@ -24,15 +48,16 @@ const ParkModel=(()=>{
  // Wobble-style bounded rectangle. Entire selection commits atomically or not at all.
  const PATH_LIMIT=16;
  function pathRect(s,id,a,b,map=occupancy(s)){
-  if(!a||!b||![a.x,a.z,b.x,b.z].every(Number.isInteger)||!items[id]||items[id].cat!=='paths')return {ok:false,reason:'Invalid path selection',f:null,tiles:[],cost:0};
+  if(!a||!b||![a.x,a.z,b.x,b.z].every(Number.isInteger)||!items[id]||!publicPath(id))return {ok:false,reason:'Invalid path selection',f:null,tiles:[],cost:0};
   const f={x:Math.min(a.x,b.x),z:Math.min(a.z,b.z),w:Math.abs(a.x-b.x)+1,h:Math.abs(a.z-b.z)+1};
   const count=f.w*f.h,cost=count*items[id].cost,fail=reason=>({ok:false,reason,f,tiles:[],count,cost});
   if(f.x<0||f.z<0||f.x+f.w>GRID||f.z+f.h>GRID)return fail('Outside park boundary');
   if(f.w>PATH_LIMIT||f.h>PATH_LIMIT)return fail('Maximum 16 × 16 tiles per drag');
   if(s.cash<cost)return fail('Not enough cash');
-  const tiles=[];
+  const tiles=[],access=accessMap(s);
   for(let z=f.z;z<f.z+f.h;z++)for(let x=f.x;x<f.x+f.w;x++){
    if(map.has(z*GRID+x))return fail('Blocked by existing construction');
+   if(access.get(z*GRID+x)?.role==='entrance')return fail('Reserved ride queue entrance');
    tiles.push({id,x,z,rot:0});
   }
   // Order the visual cascade from the pointer-down corner, even on reverse drags.
@@ -40,14 +65,53 @@ const ParkModel=(()=>{
   return {ok:true,reason:'Release to build',f,tiles,count,cost};
  }
  function placePaths(s,id,a,b){const r=pathRect(s,id,a,b);if(!r.ok)return r;s.builds.push(...r.tiles);s.cash-=r.cost;return r}
- function remove(s,x,z){if(x<0||z<0||x>=GRID||z>=GRID)return false;const n=occupancy(s).get(z*GRID+x);if(n===undefined)return false;s.builds.splice(n,1);return true}
- function normalize(s){if(!s||![1,2].includes(s.version)||!Number.isFinite(s.minutes)||s.minutes<0||!Number.isFinite(s.cash)||s.cash<0||![0,1,2,4].includes(s.speed))return null;
- const out={version:2,minutes:s.minutes,cash:s.cash,speed:s.speed,builds:[]};if(s.version===1)return out;if(!Array.isArray(s.builds)||s.builds.length>GRID*GRID)return null;
- const map=new Map();for(const b of s.builds){if(!b)return null;const r=check(out,b.id,b.x,b.z,b.rot,map,true);if(!r.ok)return null;const n=out.builds.length;out.builds.push({id:b.id,x:b.x,z:b.z,rot:b.rot});cells(r.f).forEach(k=>map.set(k,n))}return out}
+ function queueChain(s,owner){return s.builds.filter(b=>b.id==='queue'&&b.owner===owner).sort((a,b)=>a.order-b.order)}
+ function publicNeighbors(s,map,p){return [{x:p.x+1,z:p.z},{x:p.x-1,z:p.z},{x:p.x,z:p.z+1},{x:p.x,z:p.z-1}].filter(n=>publicPath(at(s,map,n.x,n.z)?.id))}
+ function queueInfo(s,owner,map=occupancy(s)){
+  const ride=s.builds.find(b=>items[b.id]?.ports&&ownerKey(b)===owner);if(!ride)return null;
+  const entry=buildingPorts(ride).find(p=>p.role==='entrance'),chain=queueChain(s,owner),tail=chain.at(-1)||entry;
+  const links=chain.length?publicNeighbors(s,map,tail):[];
+  return {ride,entry,chain,tail,complete:links.length>0,connection:links[0]||null};
+ }
+ function queueStart(s,a,map=occupancy(s)){
+  if(!a||!inside(a.x,a.z))return null;
+  const b=at(s,map,a.x,a.z),p=accessMap(s).get(a.z*GRID+a.x);
+  const q=b?.id==='queue'?queueInfo(s,b.owner,map):p?.role==='entrance'?queueInfo(s,p.owner,map):null;
+  return q&&same(q.tail,a)?q:null;
+ }
+ function queuePlan(s,a,b,map=occupancy(s)){
+  const f=a&&b?{x:Math.min(a.x,b.x),z:Math.min(a.z,b.z),w:Math.abs(a.x-b.x)+1,h:Math.abs(a.z-b.z)+1}:null;
+  const fail=reason=>({ok:false,reason,f,tiles:[],count:0,cost:0});
+  if(!a||!b||!inside(a.x,a.z)||!inside(b.x,b.z))return fail('Outside park boundary');
+  if(a.x!==b.x&&a.z!==b.z)return fail('Queue must be a single straight line');
+  const q=queueStart(s,a,map);if(!q)return fail('Start at a ride entrance or queue endpoint');
+  if(q.complete)return fail('Queue already connects to a public path');
+  const dx=Math.sign(b.x-a.x),dz=Math.sign(b.z-a.z),len=Math.abs(b.x-a.x)+Math.abs(b.z-a.z);
+  if(len>PATH_LIMIT)return fail('Maximum 16 tiles per drag');
+  const tiles=[],access=accessMap(s),start=q.chain.length?1:0,owner=ownerKey(q.ride);
+  for(let n=start;n<=len;n++){
+   const x=a.x+dx*n,z=a.z+dz*n,existing=at(s,map,x,z),p=access.get(z*GRID+x);
+   if(existing){if(n===len&&publicPath(existing.id)&&tiles.length)break;return fail('Queue cannot intersect existing construction')}
+   if(reserved(x,z)||p&&(p.role!=='entrance'||p.owner!==owner))return fail('Keep entrances and exits clear');
+   if(n>start&&publicNeighbors(s,map,tiles.at(-1)).length)return fail('Stop at the first public path');
+   tiles.push({id:'queue',x,z,rot:0,owner,order:q.chain.length+tiles.length});
+  }
+  if(!tiles.length)return fail('Drag outward from the queue endpoint');
+  const cost=tiles.length*items.queue.cost;if(cost>s.cash)return fail('Not enough cash');
+  return {ok:true,reason:publicNeighbors(s,map,tiles.at(-1)).length?'Connect to public path':'Extend queue',f,tiles,count:tiles.length,cost};
+ }
+ function placeQueue(s,a,b){const r=queuePlan(s,a,b);if(r.ok){s.builds.push(...r.tiles);s.cash-=r.cost}return r}
+ function removalReason(s,b){if(b?.id==='queue'&&queueChain(s,b.owner).at(-1)!==b)return 'Remove queue from its free end';if(items[b?.id]?.ports&&queueChain(s,ownerKey(b)).length)return 'Remove the ride queue from its end first';return ''}
+ function remove(s,x,z){if(!inside(x,z))return false;const n=occupancy(s).get(z*GRID+x);if(n===undefined||removalReason(s,s.builds[n]))return false;s.builds.splice(n,1);return true}
+ function normalize(s){if(!s||![1,2,3].includes(s.version)||!Number.isFinite(s.minutes)||s.minutes<0||!Number.isFinite(s.cash)||s.cash<0||![0,1,2,4].includes(s.speed))return null;
+ const out={version:3,minutes:s.minutes,cash:s.cash,speed:s.speed,builds:[]};if(s.version===1)return out;if(!Array.isArray(s.builds)||s.builds.length>GRID*GRID)return null;
+ const map=new Map();for(const raw of s.builds){if(!raw)return null;const b=s.version<3&&raw.id==='queue'?{...raw,id:'plaza'}:raw;const r=check(out,b.id,b.x,b.z,b.rot,map,true);if(!r.ok)return null;const n=out.builds.length,entry={id:b.id,x:b.x,z:b.z,rot:b.rot};if(b.id==='queue'){if(typeof b.owner!=='string'||!Number.isInteger(b.order)||b.order<0)return null;entry.owner=b.owner;entry.order=b.order}out.builds.push(entry);cells(r.f).forEach(k=>map.set(k,n))}
+ for(const owner of new Set(out.builds.filter(b=>b.id==='queue').map(b=>b.owner))){const q=queueInfo(out,owner,map);if(!q||!same(q.entry,q.chain[0]))return null;for(let i=0;i<q.chain.length;i++){const b=q.chain[i];if(b.order!==i||i>0&&!adjacent(b,q.chain[i-1]))return null}}
+ return out}
  function read(store,key){try{return JSON.parse(store.getItem(key))}catch{return null}}
  function write(store,key,value){try{store.setItem(key,JSON.stringify(value));return true}catch{return false}}
  function prefs(raw,reduced=false){return {quality:[.75,1,1.5].includes(raw?.quality)?raw.quality:1,motion:typeof raw?.motion==='boolean'?raw.motion:!reduced}}
  function clock(minutes){const m=Math.floor(minutes)%1440;return {day:Math.floor(minutes/1440)+1,time:String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}}
- return {SAVE,PREF,SIZE,TILE,GRID,items,catalogue,defaults,footprint,cells,occupancy,check,place,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock};
+ return {SAVE,PREF,SIZE,TILE,GRID,items,catalogue,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,cells,occupancy,check,place,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;
