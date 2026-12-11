@@ -46,9 +46,10 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 | `games/snooker-3d-offline-v1.3.0.html` | **Snooker 3D** — Latest v1.5.0 export, retained original registered filename. |
 | `games/blast-thru-offline.html` | **Blast Thru — Classic Recreation** — Arcade brick-breaker with campaign and quick play. |
 | `games/terra-machine-war-exp01-phase5-offline.html` | **Terra-Machine War** — Streamed 3D wilderness, Phase 5 foundation. |
+| `games/gpt-theme-park.html` | **GPT Theme Park** — Standalone WebGL theme park menu and management UI prototype. |
 | `games/whispering-pines-offline.html` | **Whispering Pines** — Peaceful first-person procedural 3D forest exploration, seeded finite terrain, instanced foliage and three quality presets. |
 
-**Planned concept (not playable): GPT Theme Park.** Independent GPT-built theme park tycoon experiment alongside Wobble Park, with temporary SVG concept art and three focused foundation phases beginning with the menu and park UI. No playable HTML or Perchance link yet.
+**GPT Theme Park — Phase 1 (v0.1).** Standalone UI prototype at `games/gpt-theme-park.html`. Independent WebGL low-poly park scene, menu, local save/continue, preview clock, compact HUD and six catalogue categories. No construction or guest simulation yet. Temporary SVG artwork retained; no Perchance link. The next roadmap phases add camera/construction and operating park simulation.
 
 **Planned concept (not playable): Willowbrook: Farm & Kitchen.** True isometric 3D Simulation card with 17 main phases (five foundational passes) and 29 optional expansions. Real 3D farm, modular buildings and cutaway interiors, reusable model/item/crop/animal/recipe catalogues, shared placement and agent interactions, 45+ target starter placeables, physical kitchen/cafe and village exploration. The campaign follows an inherited cottage to the Grand Harvest Festival and endless postgame. New roadmap IDs prevent unrelated prior completion marks carrying over. Temporary original SVG concept art; no playable HTML yet; Perchance editor: https://perchance.org/wbaf6ziqx1#edit.
 

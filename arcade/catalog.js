@@ -8435,25 +8435,33 @@ const GAMES = [
     "id": "gpt-theme-park",
     "title": "GPT Theme Park",
     "category": "Simulation",
-    "planned": true,
-    "file": null,
+    "planned": false,
+    "file": "games/gpt-theme-park.html",
     "theme": "gpt-theme-park",
-    "description": "Planned standalone GPT-built 3D theme park tycoon experiment — develop a colorful park and compare the interface and gameplay with Wobble Park.",
-    "summary": "Planned concept, not yet playable. An independently developed Theme Park World-inspired browser tycoon, built with GPT rather than Perchance. The first pass focuses on a polished title menu and a compact, readable management interface before adding simulation mechanics.",
+    "description": "A colourful 3D theme park tycoon interface prototype — explore Sunshine Meadows, browse construction categories and test the main menu and park HUD.",
+    "summary": "Phase 1 is an independent, self-contained GPT-built browser prototype with a real GPU-rendered low-poly concept park, main menu, settings, local save and continue, and a compact management interface. The Ferris wheel animates and the preview clock can be paused or accelerated. Construction, guests and finances are not yet simulated.",
     "contents": [
       {
-        "title": "Proposed first pass",
+        "title": "Phase 1 — Menu & presentation",
         "items": [
-          "Main menu — New Park, Continue (when saves exist), Settings and a clear return to menu.",
-          "Park interface — An angled 3D viewport, compact finances and visitor indicators, build categories and time controls.",
-          "Independent comparison — Separate game code, assets and saves from Wobble Park."
+          "Sunshine Meadows — Stylized WebGL 3D preview featuring a Ferris wheel, carousel, shops, entrance, paths and scenery.",
+          "Main menu — New Park, Continue when a valid save exists, Settings and return to Ben's Arcade.",
+          "Graphics settings — Three render resolutions and optional Ferris wheel animation."
         ]
       },
       {
-        "title": "Proposed future gameplay",
+        "title": "Park interface",
         "items": [
-          "Construction — Place paths, rides, shops and scenery.",
-          "Management — Simulate guests, queues, spending and park operations in later passes."
+          "Management HUD — $25,000 starting cash, guest and rating placeholders, and a preview day clock with pause, normal, double and fast speeds.",
+          "Construction categories — Six browsable preview catalogues; actual placement and management are not yet implemented.",
+          "Local persistence — Save and restore the preview clock, speed and cash; settings are saved independently of Wobble Park."
+        ]
+      },
+      {
+        "title": "Next passes",
+        "items": [
+          "Camera & construction — Phase 2 will add interaction with the 3D world and real construction.",
+          "Operating park — Phase 3 will introduce visitors, ride service and income."
         ]
       }
     ],
@@ -8461,7 +8469,7 @@ const GAMES = [
       {
         "id": "gpt-park-foundation",
         "title": "Major Plan 1 — Prototype Foundation",
-        "description": "Build a small independent GPT prototype for a fair comparison with Wobble Park. Keep each pass focused and avoid implementing simulation systems before the interface is ready.",
+        "description": "Phase 1 menu and UI foundation implemented in v0.1. Build on the independent GPT prototype in small passes for a fair comparison with Wobble Park. Camera movement, actual construction and guest simulation remain future work.",
         "phases": [
           {
             "id": "gpt-park-01",
@@ -8486,7 +8494,22 @@ const GAMES = [
           }
         ]
       }
-    ]
+    ],
+    "infoStats": [
+      {
+        "value": "6",
+        "label": "UI categories"
+      },
+      {
+        "value": "18",
+        "label": "Preview items"
+      },
+      {
+        "value": "3",
+        "label": "Render settings"
+      }
+    ],
+    "updatedAt": "2026-12-11T18:40:43Z"
   },
   {
     "id": "wobble-park",

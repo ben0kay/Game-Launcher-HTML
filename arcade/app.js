@@ -16,7 +16,7 @@ const DEVELOPMENT_STAGES = [
  {id:"on-hold",label:"On hold",description:"Temporarily paused development."}
 ];
 const DEVELOPMENT_TAGS = {
- "gpt-theme-park": ["concept"],
+ "gpt-theme-park": ["foundation"],
  "stitch-happens": ["concept"],
  "wobble-park": ["foundation"],
  "neonstar": ["major-development"],

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GPT Theme Park</title>
+<style>
+:root{color-scheme:light;--ink:#183c44;--muted:#627b7e;--paper:#fffdf5;--teal:#177e78;--gold:#f5c35d;--line:#dce7dc;--shadow:0 8px 30px #214b4b27;font:15px/1.4 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:linear-gradient(145deg,#91dce0 0%,#dff3df 55%,#f8e9b9 100%);color:var(--ink)}button,select,input{font:inherit}button{color:inherit;cursor:pointer;border:0}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #e79d37;outline-offset:3px}button:disabled{cursor:not-allowed;opacity:.46}button:not(:disabled):active{transform:translateY(1px)}[hidden]{display:none!important}button,a{-webkit-tap-highlight-color:transparent}#world{position:absolute;inset:0;width:100%;height:100%;display:block}#world-fallback{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:#305b58;background:radial-gradient(ellipse at 60% 60%,#b2d395,#d7eecf 50%,#a1d9db);font-weight:700}
+#title-screen{position:absolute;inset:0;padding:clamp(22px,5vw,78px);display:flex;align-items:center;pointer-events:none;background:linear-gradient(90deg,#e9f4e8 0%,#e9f4e8e8 22%,#e9f4e850 48%,transparent 70%)}
+.title-content{width:min(390px,100%);pointer-events:auto}.eyebrow{font-size:11px;letter-spacing:.20em;font-weight:800;text-transform:uppercase;color:#317c73;display:flex;align-items:center;gap:8px}.eyebrow:before{content:"";width:24px;height:3px;background:#e8ab4e;border-radius:4px}.brand{margin:20px 0 10px;font-weight:1000;font-size:clamp(48px,6.8vw,99px);letter-spacing:-.085em;line-height:.83;color:#174f4e;text-shadow:0 3px #fff8e4;white-space:nowrap}.brand span{display:block;color:#db7851;font-size:.75em;letter-spacing:-.075em;margin-top:9px}.tagline{max-width:320px;color:#486b68;font-size:16px;margin:24px 0 29px}.menu{display:grid;gap:9px;max-width:290px}.menu button{border:1px solid #fff;background:#fffdf6e8;box-shadow:0 3px 0 #b4cbc1,0 5px 12px #214b4b0e;border-radius:13px;padding:15px 17px;display:flex;align-items:center;gap:12px;text-align:left;font-size:16px;font-weight:800}.menu button.primary{background:#167b70;color:white;border-color:#34978a;box-shadow:0 4px 0 #0c5d55,0 6px 17px #214b4b27}.menu button:not(:disabled):hover{filter:brightness(1.05)}.menu small{margin-left:auto;font-size:10px;font-weight:600;opacity:.8}.icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:middle}.title-footer{margin-top:28px;display:flex;gap:12px;align-items:center;color:#486b68;font-size:11px}.title-footer a{color:#295e5b;text-decoration:none;font-weight:700}.version{border:1px solid #b8d1c4;border-radius:999px;padding:4px 8px}.scene-caption{position:absolute;right:24px;bottom:20px;background:#fffdf5e6;border-radius:12px;padding:9px 13px;font-size:11px;color:#466d67;box-shadow:var(--shadow);pointer-events:none}
+#park-screen{position:absolute;inset:0;pointer-events:none;padding:14px;display:grid;grid-template-rows:auto 1fr auto;gap:12px}.topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}.park-title,.stats,.clock,.toolbox,.scenario,.actions,.bottom-tools,.tip,.panel{pointer-events:auto}.park-title{display:flex;align-items:center;gap:10px;background:var(--paper);box-shadow:var(--shadow);border:1px solid #fff;border-radius:15px;padding:10px 13px;min-width:162px}.park-title .crest{border-radius:11px;padding:8px;background:#e0f2e6;color:#287e6b}.park-title strong{display:block;font-size:14px;white-space:nowrap}.park-title small,.stat small,.clock small,.scenario small{display:block;font-size:10px;color:var(--muted);font-weight:700;letter-spacing:.045em;text-transform:uppercase}.stats{display:flex;align-items:center;gap:0;background:var(--paper);box-shadow:var(--shadow);border-radius:15px;padding:8px 4px;border:1px solid #fff}.stat{padding:1px 15px;border-right:1px solid var(--line);display:flex;gap:9px;align-items:center}.stat:last-child{border:0}.stat .icon{color:#4c9a83}.stat b{font-size:17px;white-space:nowrap;line-height:1.1;font-variant-numeric:tabular-nums}.actions{display:flex;gap:6px}.square{background:var(--paper);border:1px solid #fff;width:43px;height:43px;border-radius:12px;box-shadow:var(--shadow);display:grid;place-items:center}.square:hover{background:#e6f4e8}.mid{position:relative;min-height:0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.clock{background:var(--paper);border:1px solid #fff;border-radius:13px;padding:9px;box-shadow:var(--shadow);min-width:170px}.clock-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:0 2px 7px}.clock-head b{font-size:16px;font-variant-numeric:tabular-nums}.speed{display:flex;gap:3px;background:#eaf0e8;padding:3px;border-radius:9px}.speed button{flex:1;min-width:34px;height:30px;border-radius:7px;background:transparent;font-size:12px;font-weight:800}.speed button[aria-pressed=true]{background:#217e72;color:white;box-shadow:0 2px 5px #1f5d4d28}.scenario{background:#fffdf5ed;border:1px solid #fff;border-radius:13px;padding:12px 14px;max-width:223px;box-shadow:var(--shadow)}.scenario h2{font-size:14px;margin:4px 0 5px}.scenario p{font-size:12px;margin:0;color:var(--muted)}.scenario .phase{display:inline-flex;align-items:center;gap:5px;color:#9b6b28;font-size:10px;font-weight:800;margin-top:8px}.scenario .phase:before{content:"";width:7px;height:7px;border-radius:50%;background:#e7ac54}
+.bottom{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;justify-content:flex-end}.panel{width:min(610px,100%);background:#fffdf5f5;border:1px solid #fff;border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}.panel-head h2{font-size:14px;margin:0}.panel-head small{color:var(--muted);font-size:11px}.panel-head button{background:transparent;font-size:18px;border-radius:6px;min-width:27px}.catalogue{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.item{background:#f0f3e9;border:1px solid #dde8db;border-radius:10px;display:flex;align-items:center;gap:8px;min-width:0;padding:9px}.item .icon{color:#65978a}.item strong{font-size:12px;display:block}.item small{font-size:10px;color:#73877e;display:block}.bottom-tools{display:flex;gap:5px;max-width:100%;overflow:auto;background:#fffdf7;border:1px solid white;border-radius:17px;padding:6px;box-shadow:var(--shadow)}.tool{border-radius:11px;background:transparent;display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;font-size:10px;font-weight:800;min-width:68px;height:56px;flex:0 0 auto;color:#3f7169}.tool .icon{width:23px;height:23px}.tool:hover{background:#edf5e8}.tool[aria-pressed=true]{background:#d7eee0;color:#12685e;box-shadow:inset 0 0 0 1px #a3d2bd}.tool[data-cat=manage]{border-left:1px solid #e2e8dd;border-radius:0 11px 11px 0}.tip{font-size:11px;color:#335c58;background:#eef7e8c9;padding:4px 10px;border-radius:20px;text-align:center}
+#toast{position:absolute;z-index:10;left:50%;top:20%;transform:translateX(-50%);border-radius:12px;padding:11px 16px;background:#204f4a;color:white;box-shadow:var(--shadow);font-size:13px;max-width:90%;text-align:center}
+dialog{border:0;border-radius:20px;padding:25px;width:min(420px,calc(100% - 30px));color:var(--ink);background:var(--paper);box-shadow:0 20px 80px #183d4460}dialog::backdrop{background:#143c436b;backdrop-filter:blur(3px)}dialog h2{margin:0 0 3px;font-size:24px;letter-spacing:-.04em}dialog p{font-size:13px;color:var(--muted);margin:0 0 20px}.setting{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding:14px 0;font-weight:700;font-size:14px}.setting small{display:block;font-size:11px;font-weight:400;color:var(--muted)}select{border:1px solid #c9dcd1;border-radius:8px;padding:7px;background:white;color:var(--ink)}input[type=checkbox]{accent-color:#167b70;width:20px;height:20px}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}.dialog-actions button{padding:10px 15px;border-radius:9px;background:#e7eee5;font-weight:800}.dialog-actions .primary{background:#167b70;color:white}
+@media(max-width:760px){#title-screen{align-items:flex-end;padding:24px 24px max(24px,env(safe-area-inset-bottom));background:linear-gradient(0deg,#edf5e9 0%,#edf5e9ed 36%,#edf5e955 65%,transparent 85%)}.brand{font-size:58px;margin:10px 0}.brand span{display:inline;font-size:.7em;margin-left:7px}.tagline{font-size:13px;margin:14px 0 18px}.menu{gap:7px;max-width:340px}.menu button{padding:11px 13px;font-size:14px}.title-footer{margin-top:15px}.scene-caption{display:none}#park-screen{padding:8px;gap:8px}.topbar{flex-wrap:wrap;gap:6px}.park-title{padding:6px 9px;min-width:0;flex:1}.park-title .crest{padding:5px}.park-title strong{font-size:13px}.actions{order:1}.square{width:38px;height:38px}.stats{order:2;width:100%;justify-content:space-around;padding:7px 2px}.stat{padding:1px 8px;gap:5px;flex:1;justify-content:center}.stat .icon{width:18px;height:18px}.stat b{font-size:15px}.stat small{font-size:9px}.clock{min-width:145px;padding:7px}.scenario{max-width:155px;padding:8px 9px}.scenario p{font-size:10px}.scenario h2{font-size:12px}.scenario small{font-size:9px}.tool{min-width:49px;height:50px;font-size:9px}.tool .icon{width:20px;height:20px}.bottom-tools{width:max-content;max-width:100%;gap:1px;padding:4px}.panel{padding:9px}.catalogue{gap:4px}.item{padding:6px;gap:4px}.item .icon{width:17px}.item strong{font-size:10px}.item small{font-size:9px}.tip{font-size:10px}}
+@media(max-height:530px){#title-screen{align-items:center;padding:15px 5%;background:linear-gradient(90deg,#edf5e9f5,#edf5e900 75%)}.brand{font-size:45px}.tagline{margin:10px 0;font-size:12px}.menu button{padding:8px 12px}.title-footer{margin-top:10px}.scenario p,.tip{display:none}.panel{padding:7px}.tool{height:44px}.scene-caption{display:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<canvas id="world" aria-label="Stylized 3D theme park preview"></canvas><div id="world-fallback" hidden>3D preview unavailable on this device. Menu and interface remain usable.</div>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true"><defs>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7Z"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v11H3ZM3 7V4h7l3 3h8v2"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-park" viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-6 7 6v12M9 21v-5a3 3 0 0 1 6 0v5M3 10l9-8 9 8"/></symbol>
+<symbol id="i-cash" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><circle cx="12" cy="12" r="3"/><path d="M5 12h1m12 0h1"/></symbol>
+<symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M2 20v-3a7 7 0 0 1 14 0v3M17 4a3 3 0 0 1 0 6m5 10v-3a6 6 0 0 0-5-6"/></symbol>
+<symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14q4 5 8 0M8 9h.1M16 9h.1"/></symbol>
+<symbol id="i-save" viewBox="0 0 24 24"><path d="M4 3h13l4 4v14H3V3ZM7 3v7h10V3M7 21v-7h10v7"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+<symbol id="i-path" viewBox="0 0 24 24"><path d="M4 21 9 3h6l5 18M12 4v3m0 4v3m0 4v3"/></symbol>
+<symbol id="i-wheel" viewBox="0 0 24 24"><circle cx="12" cy="10" r="7"/><path d="M12 3v14M5 10h14M7 5l10 10M17 5 7 15M7 22l5-12 5 12M5 22h14"/></symbol>
+<symbol id="i-shop" viewBox="0 0 24 24"><path d="M4 10v11h16V10M3 10l2-7h14l2 7M3 10q3 4 6 0 3 4 6 0 3 4 6 0M9 21v-6h6v6"/></symbol>
+<symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 2 5 11h4l-6 7h18l-6-7h4ZM12 18v4"/></symbol>
+<symbol id="i-staff" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-3a8 8 0 0 1 16 0v3ZM7 4h10"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 16v-4m5 4V8m5 8V5"/></symbol>
+</defs></svg>
+<section id="title-screen" aria-label="Main menu"><div class="title-content"><div class="eyebrow">Build a little wonder</div><h1 class="brand">GPT<span>Theme Park</span></h1><p class="tagline">Dream up your own world of rides, sunshine and unforgettable days.</p><div class="menu">
+<button id="new-park" class="primary"><svg class="icon"><use href="#i-play"/></svg>New Park</button>
+<button id="continue" disabled><svg class="icon"><use href="#i-folder"/></svg>Continue <small id="save-label">No save yet</small></button>
+<button id="title-settings"><svg class="icon"><use href="#i-settings"/></svg>Settings</button>
+</div><div class="title-footer"><span class="version">v0.1 · UI prototype</span><a href="../arcade.html">Back to Ben's Arcade</a></div></div><div class="scene-caption">✦ SUNSHINE MEADOWS · CONCEPT PARK</div></section>
+<section id="park-screen" aria-label="Park management" hidden>
+<header class="topbar"><div class="park-title"><div class="crest"><svg class="icon"><use href="#i-park"/></svg></div><div><strong>Sunshine Meadows</strong><small>Park designer</small></div></div><div class="stats" aria-label="Preview park statistics">
+<div class="stat"><svg class="icon"><use href="#i-cash"/></svg><div><small>Cash</small><b id="cash">$25,000</b></div></div>
+<div class="stat"><svg class="icon"><use href="#i-people"/></svg><div><small>Guests</small><b>0</b></div></div>
+<div class="stat"><svg class="icon"><use href="#i-smile"/></svg><div><small>Rating</small><b>—</b></div></div></div>
+<div class="actions"><button class="square" id="save" title="Save park" aria-label="Save park"><svg class="icon"><use href="#i-save"/></svg></button><button class="square" id="park-settings" title="Settings" aria-label="Settings"><svg class="icon"><use href="#i-settings"/></svg></button><button class="square" id="return-menu" title="Return to main menu" aria-label="Return to main menu"><svg class="icon"><use href="#i-menu"/></svg></button></div></header>
+<div class="mid"><div class="clock"><div class="clock-head"><div><small id="day">Day 1 · Preview</small><b id="time">09:00</b></div><span aria-hidden="true">☀</span></div><div class="speed" aria-label="Preview time speed"><button data-speed="0" title="Pause preview" aria-label="Pause preview" aria-pressed="false">Ⅱ</button><button data-speed="1" title="Normal speed" aria-label="Normal speed" aria-pressed="true">▶</button><button data-speed="2" title="Double speed" aria-label="Double speed" aria-pressed="false">2×</button><button data-speed="4" title="Fast speed" aria-label="Fast speed" aria-pressed="false">4×</button></div></div><aside class="scenario"><small>First park</small><h2>A world of possibilities</h2><p>Explore the interface and sample attractions. Construction and guests arrive in later passes.</p><span class="phase">PHASE 01 · PREVIEW</span></aside></div>
+<footer class="bottom"><section id="category-panel" class="panel" hidden aria-label="Build catalogue"><div class="panel-head"><h2 id="category-title">Rides</h2><small id="category-note">Preview · Phase 2</small><button id="close-panel" aria-label="Close catalogue">×</button></div><div id="catalogue" class="catalogue"></div></section>
+<nav class="bottom-tools" aria-label="Park build categories">
+<button class="tool" data-cat="paths" aria-pressed="false" title="Paths"><svg class="icon"><use href="#i-path"/></svg>Paths</button>
+<button class="tool" data-cat="rides" aria-pressed="false" title="Rides"><svg class="icon"><use href="#i-wheel"/></svg>Rides</button>
+<button class="tool" data-cat="shops" aria-pressed="false" title="Shops"><svg class="icon"><use href="#i-shop"/></svg>Shops</button>
+<button class="tool" data-cat="scenery" aria-pressed="false" title="Scenery"><svg class="icon"><use href="#i-tree"/></svg>Scenery</button>
+<button class="tool" data-cat="staff" aria-pressed="false" title="Staff"><svg class="icon"><use href="#i-staff"/></svg>Staff</button>
+<button class="tool" data-cat="manage" aria-pressed="false" title="Management"><svg class="icon"><use href="#i-chart"/></svg>Manage</button>
+</nav><div class="tip">Interface prototype · Catalogue items are not buildable yet</div></footer></section>
+<div id="toast" role="status" hidden></div>
+<dialog id="settings"><h2>Settings</h2><p>Make the park comfortable on your device.</p><label class="setting"><span>Render quality<small>Controls internal 3D resolution</small></span><select id="quality"><option value="0.75">Low</option><option value="1">Balanced</option><option value="1.5">High</option></select></label><label class="setting"><span>Ride animations<small>Animate the preview Ferris wheel</small></span><input id="motion" type="checkbox"></label><div class="dialog-actions"><button id="reset-settings">Defaults</button><button id="done-settings" class="primary">Done</button></div></dialog>
+<dialog id="menu-dialog"><h2>Return to menu?</h2><p>You can save the preview clock before leaving, or return without saving.</p><div class="dialog-actions"><button id="stay">Stay</button><button id="leave">Return</button><button id="save-leave" class="primary">Save & return</button></div></dialog>
+<script>
+'use strict';
+// Shared preview state and catalogue. Actual park simulation is intentionally deferred.
+const ParkModel=(()=>{
+ const SAVE='gpt-theme-park-save-v1',PREF='gpt-theme-park-settings-v1';
+ const defaults=()=>({version:1,minutes:540,speed:1,cash:25000});
+ function validate(s){return s&&s.version===1&&Number.isFinite(s.minutes)&&s.minutes>=0&&Number.isFinite(s.cash)&&s.cash>=0&&[0,1,2,4].includes(s.speed)}
+ function read(store,key){try{return JSON.parse(store.getItem(key))}catch{return null}}
+ function write(store,key,value){try{store.setItem(key,JSON.stringify(value));return true}catch{return false}}
+ function prefs(raw,reduced=false){return {quality:[.75,1,1.5].includes(raw?.quality)?raw.quality:1,motion:typeof raw?.motion==='boolean'?raw.motion:!reduced}}
+ function clock(minutes){const m=Math.floor(minutes)%1440;return {day:Math.floor(minutes/1440)+1,time:String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}}
+ const catalogue={paths:{title:'Paths',icon:'path',phase:2,items:['Garden path','Plaza paving','Queue path']},rides:{title:'Attractions',icon:'wheel',phase:2,items:['Ferris wheel','Carousel','Mini coaster']},shops:{title:'Food & shops',icon:'shop',phase:2,items:['Lemonade stand','Burger kiosk','Gift shop']},scenery:{title:'Scenery',icon:'tree',phase:2,items:['Shade tree','Flower bed','Park bench']},staff:{title:'Staff',icon:'staff',phase:3,items:['Janitor','Mechanic','Entertainer']},manage:{title:'Park management',icon:'chart',phase:3,items:['Finances','Guest thoughts','Park rating']}};
+ return {SAVE,PREF,defaults,validate,read,write,prefs,clock,catalogue};
+})();
+// Small independent WebGL 1 renderer. Geometry is generated once; only the wheel rotates.
+const ParkScene=(()=>{
+ const canvas=document.getElementById('world'),fallback=document.getElementById('world-fallback');
+ const gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,premultipliedAlpha:false});
+ if(!gl){fallback.hidden=false;return {draw(){},resize(){}}}
+ let program,staticMesh,spinMesh,loc={},size={w:0,h:0};
+ const vertex='attribute vec3 aPos; attribute vec3 aColor; varying vec3 vColor; uniform vec3 uRight,uUp,uForward,uCenter; uniform vec2 uScale,uOffset; uniform float uAngle; void main(){vec3 p=aPos; vec2 r=p.xy-vec2(20.4,5.8); float c=cos(uAngle),s=sin(uAngle); if(uAngle!=0.0){p.xy=vec2(c*r.x-s*r.y,s*r.x+c*r.y)+vec2(20.4,5.8);} vec3 d=p-uCenter; gl_Position=vec4(dot(d,uRight)*uScale.x+uOffset.x,dot(d,uUp)*uScale.y+uOffset.y,-dot(d,uForward)*0.022,1.0); vColor=aColor;}';
+ const fragment='precision mediump float; varying vec3 vColor; void main(){gl_FragColor=vec4(vColor,1.0);}';
+ function shader(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+ function rgb(hex){return [parseInt(hex.slice(1,3),16)/255,parseInt(hex.slice(3,5),16)/255,parseInt(hex.slice(5,7),16)/255]}
+ const palette={grass:'#91c77b',grass2:'#98cf80',ground:'#6d9d66',path:'#e7cba2',edge:'#b7a27f',cream:'#fff0c7',red:'#da6651',teal:'#3e9d94',gold:'#f3ba54',dark:'#53657b',blue:'#6eacd1',tree:'#4d9c69',tree2:'#6db678',wood:'#9a704e'};
+ let verts=[];
+ function tri(a,b,c,hex){const u=b.map((v,i)=>v-a[i]),v=c.map((x,i)=>x-a[i]);const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],len=Math.hypot(...n)||1;const shade=.72+.28*Math.max(0,(n[0]*-.35+n[1]*.85+n[2]*.38)/len);const color=rgb(hex).map(x=>x*shade);for(const p of [a,b,c])verts.push(...p,...color)}
+ function quad(a,b,c,d,col){tri(a,b,c,col);tri(a,c,d,col)}
+ function box(x,y,z,w,h,d,c){const a=[x-w/2,y,z-d/2],b=[x+w/2,y,z-d/2],e=[x-w/2,y,z+d/2],f=[x+w/2,y,z+d/2],A=[a[0],y+h,a[2]],B=[b[0],y+h,b[2]],E=[e[0],y+h,e[2]],F=[f[0],y+h,f[2]];quad(A,E,F,B,c);quad(e,a,A,E,c);quad(b,f,F,B,c);quad(a,b,B,A,c);quad(f,e,E,F,c);quad(a,e,f,b,c)}
+ function cylinder(x,y,z,r1,r2,h,c,n=16){for(let i=0;i<n;i++){const a=i*Math.PI*2/n,b=(i+1)*Math.PI*2/n;const p=[x+Math.cos(a)*r1,y,z+Math.sin(a)*r1],q=[x+Math.cos(b)*r1,y,z+Math.sin(b)*r1],P=[x+Math.cos(a)*r2,y+h,z+Math.sin(a)*r2],Q=[x+Math.cos(b)*r2,y+h,z+Math.sin(b)*r2];quad(p,P,Q,q,c);tri([x,y+h,z],Q,P,c);tri([x,y,z],p,q,c)}}
+ function sphere(x,y,z,rx,ry,rz,c,n=12,m=7){function pt(a,b){return [x+rx*Math.cos(b)*Math.cos(a),y+ry*Math.sin(b),z+rz*Math.cos(b)*Math.sin(a)]}for(let j=0;j<m;j++){const b=-Math.PI/2+j*Math.PI/m,B=b+Math.PI/m;for(let i=0;i<n;i++){const a=i*2*Math.PI/n,A=a+2*Math.PI/n;quad(pt(a,b),pt(a,B),pt(A,B),pt(A,b),c)}}}
+ function rod(a,b,r,c,n=8){const d=b.map((v,i)=>v-a[i]),len=Math.hypot(...d);if(len<.00001)return;const u=d.map(x=>x/len),t=Math.abs(u[1])>.9?[1,0,0]:[0,1,0],v=[u[1]*t[2]-u[2]*t[1],u[2]*t[0]-u[0]*t[2],u[0]*t[1]-u[1]*t[0]],l=Math.hypot(...v);v.forEach((x,i)=>v[i]=x/l);const w=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const pt=(p,k)=>p.map((x,i)=>x+r*(v[i]*Math.cos(k)+w[i]*Math.sin(k)));for(let i=0;i<n;i++){const k=i*2*Math.PI/n,K=(i+1)*2*Math.PI/n;quad(pt(a,k),pt(b,k),pt(b,K),pt(a,K),c)}}
+ function roof(x,y,z,w,d,h,c){const a=[x-w/2,y,z-d/2],b=[x+w/2,y,z-d/2],e=[x-w/2,y,z+d/2],f=[x+w/2,y,z+d/2],p=[x,y+h,z-d/2],q=[x,y+h,z+d/2];quad(a,e,q,p,c);quad(f,b,p,q,c);tri(a,p,b,c);tri(e,f,q,c)}
+ function tree(x,z,s=1){cylinder(x,.02,z,.12*s,.09*s,.95*s,palette.wood,8);sphere(x,1.45*s,z,.69*s,.86*s,.68*s,palette.tree);sphere(x-.32*s,1.22*s,z+.18*s,.49*s,.53*s,.45*s,palette.tree2)}
+ function flower(x,z){box(x,.03,z,1.35,.16,.72,'#ac8b66');box(x,.18,z,1.2,.06,.58,'#6ba16a');for(let i=0;i<5;i++){const X=x-.48+i*.24,Z=z+(i%2?.15:-.12);rod([X,.2,Z],[X,.43,Z],.025,palette.tree);sphere(X,.45,Z,.105,.075,.105,i%2?'#f2c953':'#e97783',8,5)}}
+ function lamp(x,z){cylinder(x,.03,z,.19,.14,.15,palette.dark,8);rod([x,.15,z],[x,1.7,z],.055,palette.dark);sphere(x,1.72,z,.16,.19,.16,palette.cream,8,5)}
+ function path(x,z,w,d){box(x,.015,z,w,.085,d,palette.edge);box(x,.10,z,w-.09,.025,d-.09,palette.path)}
+ function kiosk(x,z){box(x,0,z,3,0.22,2.7,palette.edge);box(x,.22,z,2.65,1.72,2.3,palette.cream);roof(x,1.94,z,3.12,2.76,.72,palette.teal);box(x,.77,z+1.17,1.8,.73,.09,palette.dark);box(x,.72,z+1.24,2.05,.12,.35,palette.wood);for(let i=0;i<6;i++)box(x-.9+i*.36,1.72,z+1.37,.35,.13,.68,i%2?palette.cream:palette.red);sphere(x,2.72,z,.25,.3,.25,palette.gold)}
+ function bench(x,z){for(const X of [x-.45,x+.45])box(X,.03,z,.1,.36,.44,palette.dark);box(x,.39,z,1.2,.12,.5,palette.wood);box(x,.56,z-.2,1.2,.25,.1,palette.wood)}
+ function makeStatic(){
+ box(14,-.84,14,28,.84,28,palette.ground);
+ for(let x=0;x<7;x++)for(let z=0;z<7;z++)box(2+4*x,0,2+4*z,4,.035,4,(x+z)%2?palette.grass:palette.grass2);
+ path(14,14,3.1,28);path(14,12,23,3.1);path(14,21,19,2.6);
+ path(8,17.4,2.1,8.5);path(20.4,17,2.4,8.5);
+ // Entrance, flower beds and an open plaza.
+ box(10.7,.12,26.1,1.2,2.7,1.2,palette.cream);box(17.3,.12,26.1,1.2,2.7,1.2,palette.cream);
+ roof(10.7,2.82,26.1,1.65,1.6,.82,palette.red);roof(17.3,2.82,26.1,1.65,1.6,.82,palette.red);
+ box(14,2.45,26.1,6.7,.65,.64,palette.teal);box(14,2.62,26.46,3.8,.27,.08,palette.gold);
+ path(14,23.4,6.2,4.2);
+ for(const x of [11,17]){flower(x,23);lamp(x,21.5);bench(x,19)}
+ for(const [x,z,s] of [[2.5,2.8,1.1],[5.2,2.8,.9],[9.1,2.8,1],[17.6,2.5,1],[24.6,2.6,1.15],[26,7,1],[26,15,1.15],[25.7,22,1.1],[2.2,7.5,.95],[2.6,16,1],[3,25,1.1],[7,25,.85],[22,25,.9],[25,26,1]])tree(x,z,s);
+ for(const x of [6,11,17,22])lamp(x,10.1);
+ // Ferris wheel support and platform, fixed frame.
+ cylinder(20.4,.05,7.1,4.05,4.05,.24,palette.edge,32);cylinder(20.4,.29,7.1,3.8,3.8,.1,palette.cream,32);
+ for(const z of [6.55,7.65]){rod([17.2,.4,z],[20.4,5.8,z],.16,palette.dark);rod([23.6,.4,z],[20.4,5.8,z],.16,palette.dark)}
+ rod([20.4,5.8,6.1],[20.4,5.8,8.1],.22,palette.gold);
+ // Carousel with striped cone roof and decorative poles.
+ cylinder(7.8,.05,7.1,3.25,3.25,.25,palette.edge,32);cylinder(7.8,.30,7.1,2.9,2.9,.2,palette.gold,32);
+ cylinder(7.8,.5,7.1,.38,.38,2.8,palette.teal);
+ for(let i=0;i<8;i++){const a=i*Math.PI/4,X=7.8+Math.cos(a)*2,Z=7.1+Math.sin(a)*2;rod([X,.52,Z],[X,3.15,Z],.055,palette.gold);sphere(X,1.13,Z,.38,.33,.2,i%2?palette.blue:palette.red);sphere(X+.25,1.37,Z,.22,.3,.18,i%2?palette.blue:palette.red)}
+ for(let i=0;i<24;i++){const a=i*Math.PI/12,b=(i+1)*Math.PI/12;tri([7.8,4.45,7.1],[7.8+2.95*Math.cos(b),3.1,7.1+2.95*Math.sin(b)],[7.8+2.95*Math.cos(a),3.1,7.1+2.95*Math.sin(a)],i%2?palette.cream:palette.red)}
+ cylinder(7.8,3,7.1,2.97,2.97,.1,palette.gold,32);sphere(7.8,4.53,7.1,.19,.22,.19,palette.gold);
+ kiosk(5,18.5);kiosk(23.3,18.5);flower(4.7,15.8);flower(23.5,15.8);bench(10.3,14.6);bench(17.7,14.6);
+ // Small decorative fountain.
+ cylinder(14,.12,16.7,1.45,1.45,.23,palette.edge,32);cylinder(14,.35,16.7,1.3,1.3,.08,palette.blue,32);cylinder(14,.43,16.7,.24,.22,.8,palette.cream);sphere(14,1.24,16.7,.32,.12,.32,palette.blue,12,6);
+ for(let i=0;i<7;i++){const x=1.6+i*4.1;box(x,.03,1,.13,.6,.13,palette.wood);box(x,.39,1,3.8,.09,.09,palette.cream)}
+ }
+ function makeWheel(){const cx=20.4,cy=5.8,z=7.1,r=4.1;for(let i=0;i<36;i++){const a=i*2*Math.PI/36,b=(i+1)*2*Math.PI/36;for(const Z of [z-.24,z+.24])rod([cx+r*Math.cos(a),cy+r*Math.sin(a),Z],[cx+r*Math.cos(b),cy+r*Math.sin(b),Z],.09,palette.teal,6)}
+ for(let i=0;i<8;i++){const a=i*Math.PI/4,X=cx+r*Math.cos(a),Y=cy+r*Math.sin(a);rod([cx,cy,z],[X,Y,z],.065,palette.dark);rod([X,Y,z-.38],[X,Y,z+.38],.09,palette.gold);sphere(X,Y,z,.40,.39,.49,[palette.red,palette.gold,palette.blue,palette.cream][i%4],12,7)}sphere(cx,cy,z,.31,.31,.42,palette.gold)}
+ function upload(make){verts=[];make();const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);const count=verts.length/6;verts=[];return {buffer,count}}
+ try{program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);for(const key of ['aPos','aColor'])loc[key]=gl.getAttribLocation(program,key);for(const key of ['uRight','uUp','uForward','uCenter','uScale','uOffset','uAngle'])loc[key]=gl.getUniformLocation(program,key);staticMesh=upload(makeStatic);spinMesh=upload(makeWheel);gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0)}catch(e){console.warn('Park renderer:',e);fallback.hidden=false;return {draw(){},resize(){}}}
+ function resize(quality){const ratio=Math.min(window.devicePixelRatio||1,1.6)*quality;const w=Math.max(1,Math.round(canvas.clientWidth*ratio)),h=Math.max(1,Math.round(canvas.clientHeight*ratio));if(w!==size.w||h!==size.h){canvas.width=w;canvas.height=h;size={w,h};gl.viewport(0,0,w,h)}}
+ function draw(menu,angle,quality){resize(quality);if(gl.isContextLost())return;gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const aspect=size.w/size.h,yaw=.58,elev=.67,c=Math.cos(yaw),s=Math.sin(yaw),ce=Math.cos(elev),se=Math.sin(elev);
+ gl.uniform3f(loc.uRight,c,0,-s);gl.uniform3f(loc.uUp,-s*se,ce,-c*se);gl.uniform3f(loc.uForward,s*ce,se,c*ce);gl.uniform3f(loc.uCenter,14,2,14);const span=Math.max(menu&&aspect>1.15?21:19,23/aspect);gl.uniform2f(loc.uScale,1/(span*aspect),1/span);gl.uniform2f(loc.uOffset,menu&&aspect>1.15?.35:0,menu&&aspect<=1.15?.43:0);
+ function mesh(m,a){gl.uniform1f(loc.uAngle,a);gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);gl.enableVertexAttribArray(loc.aPos);gl.vertexAttribPointer(loc.aPos,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(loc.aColor);gl.vertexAttribPointer(loc.aColor,3,gl.FLOAT,false,24,12);gl.drawArrays(gl.TRIANGLES,0,m.count)}
+ mesh(staticMesh,0);mesh(spinMesh,angle)}
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
+ return {draw,resize};
+})();
+// UI controller: no portal dependencies and no shared save keys.
+(()=>{
+ const $=id=>document.getElementById(id),M=ParkModel,store={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)};
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let settings=M.prefs(M.read(store,M.PREF),reduced),state=M.defaults(),inPark=false,category=null,angle=0,toastTimer=0,last=0,raf=0,dirty=true,lastMinute=-1;
+ const q=$('quality'),motion=$('motion'),settingsDialog=$('settings'),menuDialog=$('menu-dialog');
+ function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3000)}
+ function saveExists(){const s=M.read(store,M.SAVE);return M.validate(s)?s:null}
+ function refreshContinue(){const s=saveExists();$('continue').disabled=!s;$('save-label').textContent=s?'Day '+M.clock(s.minutes).day:'No save yet'}
+ function paintClock(){const c=M.clock(state.minutes);$('day').textContent='Day '+c.day+' · Preview';$('time').textContent=c.time;$('cash').textContent='$'+state.cash.toLocaleString('en-US');for(const b of document.querySelectorAll('[data-speed]'))b.setAttribute('aria-pressed',String(+b.dataset.speed===state.speed))}
+ function showPark(s){state={...s};inPark=true;$('title-screen').hidden=true;$('park-screen').hidden=false;setCategory(null);paintClock();lastMinute=Math.floor(state.minutes);dirty=true;$('return-menu').focus({preventScroll:true});ensureFrame()}
+ function showTitle(){inPark=false;$('park-screen').hidden=true;$('title-screen').hidden=false;refreshContinue();dirty=true;$('new-park').focus({preventScroll:true});ensureFrame()}
+ function save(){if(M.write(store,M.SAVE,{...state})){toast('Park preview saved');refreshContinue();return true}toast('Unable to save: browser storage unavailable');return false}
+ function setCategory(key){category=key;for(const b of document.querySelectorAll('[data-cat]'))b.setAttribute('aria-pressed',String(b.dataset.cat===key));$('category-panel').hidden=!key;if(!key)return;const c=M.catalogue[key];$('category-title').textContent=c.title;$('category-note').textContent='Preview · Phase '+c.phase;const list=$('catalogue');list.replaceChildren();for(const name of c.items){const row=document.createElement('div');row.className='item';const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('class','icon');icon.setAttribute('aria-hidden','true');const use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href','#i-'+c.icon);icon.append(use);const text=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=name;small.textContent='Coming later';text.append(strong,small);row.append(icon,text);list.append(row)}}
+ function openSettings(){q.value=String(settings.quality);motion.checked=settings.motion;settingsDialog.showModal()}
+ function applySettings(){settings=M.prefs({quality:+q.value,motion:motion.checked},reduced);if(!M.write(store,M.PREF,settings))toast('Settings applied for this session only');dirty=true;ensureFrame()}
+ $('new-park').addEventListener('click',()=>showPark(M.defaults()));$('continue').addEventListener('click',()=>{const s=saveExists();if(s)showPark(s);else refreshContinue()});$('save').addEventListener('click',save);
+ for(const id of ['title-settings','park-settings'])$(id).addEventListener('click',openSettings);
+ q.addEventListener('change',applySettings);motion.addEventListener('change',applySettings);$('done-settings').addEventListener('click',()=>settingsDialog.close());$('reset-settings').addEventListener('click',()=>{q.value='1';motion.checked=!reduced;applySettings()});
+ $('return-menu').addEventListener('click',()=>menuDialog.showModal());$('stay').addEventListener('click',()=>menuDialog.close());$('leave').addEventListener('click',()=>{menuDialog.close();showTitle()});$('save-leave').addEventListener('click',()=>{if(save()){menuDialog.close();showTitle()}});
+ for(const b of document.querySelectorAll('[data-speed]'))b.addEventListener('click',()=>{state.speed=+b.dataset.speed;paintClock();dirty=true;ensureFrame()});
+ for(const b of document.querySelectorAll('[data-cat]'))b.addEventListener('click',()=>setCategory(category===b.dataset.cat?null:b.dataset.cat));$('close-panel').addEventListener('click',()=>{const key=category;setCategory(null);document.querySelector('[data-cat="'+key+'"]')?.focus()});
+ function frame(now){raf=0;if(document.hidden){last=0;return}const dt=last?Math.min((now-last)/1000,.12):0;last=now;const paused=settingsDialog.open||menuDialog.open,active=!paused&&(!inPark||state.speed>0);
+ if(inPark&&active){state.minutes+=dt*2*state.speed;const m=Math.floor(state.minutes);if(m!==lastMinute){lastMinute=m;paintClock()}}
+ if(active&&settings.motion){angle=(angle+dt*.15*(inPark?state.speed:1))%(Math.PI*2);dirty=true}
+ if(dirty){ParkScene.draw(!inPark,angle,settings.quality);dirty=false}
+ if(active&&(settings.motion||inPark))raf=requestAnimationFrame(frame);else last=0;
+ }
+ function ensureFrame(){if(!raf&&!document.hidden){last=0;raf=requestAnimationFrame(frame)}}
+ for(const d of [settingsDialog,menuDialog])d.addEventListener('close',()=>{dirty=true;ensureFrame()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;last=0}else{dirty=true;ensureFrame()}});
+ window.addEventListener('resize',()=>{dirty=true;ensureFrame()});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&inPark&&!settingsDialog.open&&!menuDialog.open){if(category)setCategory(null);else menuDialog.showModal()}});
+ refreshContinue();ensureFrame();
+})();
+</script>
+</body></html>

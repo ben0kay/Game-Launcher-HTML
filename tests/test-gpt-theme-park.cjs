@@ -1,0 +1,9 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict');
+const root=path.join(__dirname,'..'),file='games/gpt-theme-park.html',html=fs.readFileSync(path.join(root,file),'utf8');
+const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];assert.equal(scripts.length,1);new vm.Script(scripts[0][1]);
+const model=scripts[0][1].split('// Small independent WebGL 1 renderer.')[0];const M=vm.runInNewContext(model+'\nParkModel;');assert(M.validate(M.defaults()));assert(!M.validate({version:1,minutes:NaN,speed:1,cash:1}));assert(!M.validate({version:1,minutes:0,speed:3,cash:1}));assert.equal(M.clock(1440+65).day,2);assert.equal(M.clock(1440+65).time,'01:05');assert.equal(M.prefs({quality:9,motion:false}).quality,1);assert.equal(M.prefs(null,true).motion,false);
+const values=new Map(),store={getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v)};assert(M.write(store,M.SAVE,M.defaults()));assert(M.validate(M.read(store,M.SAVE)));assert.equal(M.write({setItem(){throw Error('blocked')}},M.SAVE,{}),false);assert.equal(Object.keys(M.catalogue).length,6);
+const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);for(const [,id] of scripts[0][1].matchAll(/\$\('([^']+)'\)/g))assert(ids.includes(id),'Missing element '+id);
+const catalog=fs.readFileSync(path.join(root,'arcade/catalog.js'),'utf8');const games=vm.runInNewContext(catalog+'\nGAMES;');const g=games.find(g=>g.id==='gpt-theme-park');assert(g&&!g.planned&&g.file===file);assert.equal(g.ideas[0].phases[0].id,'gpt-park-01');assert(fs.readFileSync(path.join(root,'arcade.html'),'utf8').includes('href="'+file+'"'));
+console.log('GPT Theme Park Phase 1: script syntax, UI IDs, catalogue, clock, settings and save model passed.');
