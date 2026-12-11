@@ -1,6 +1,6 @@
 'use strict';
 (()=>{
- const A=window.NexusAppearance;if(!A)return;
+ const A=window.NexusAppearance,S=window.NexusSettings;if(!A||!S)return;
  const $=id=>document.getElementById(id),form=$('appearance-form'),status=$('appearance-status');
  function paint(el,id){el.dataset.previewTheme=id}
  function element(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e}
@@ -27,4 +27,16 @@
  form.addEventListener('change',()=>{preview();status.textContent='Unsaved changes. Select Save preferences to apply.'});
  form.addEventListener('submit',e=>{e.preventDefault();const result=A.save(window,collect());if(!result.ok){status.textContent='Could not save. Browser storage may be disabled or full.';return}A.apply(document.documentElement,result.value,false);fill(result.value);status.textContent='Saved in this browser. Other devices are unchanged.'});
  $('reset-appearance').addEventListener('click',()=>{const result=A.reset(window);if(!result.ok){status.textContent='Could not reset browser storage.';return}A.apply(document.documentElement,result.value,false);fill(result.value);status.textContent='Original appearance restored. Application data was not changed.'});
+ const groupBox=$('settings-groups'),backup=$('settings-backup'),backupStatus=$('settings-status'),panel=$('settings-panel');
+ for(const group of S.groups()){const label=element('label'),input=element('input');input.type='checkbox';input.value=group.id;input.checked=group.id==='appearance';label.append(input,document.createTextNode(group.label));groupBox.append(label)}
+ const selected=()=>[...groupBox.querySelectorAll('input:checked')].map(i=>i.value);
+ const say=text=>{backupStatus.textContent=text};
+ const refresh=()=>{const v=A.read(window);A.apply(document.documentElement,v,false);fill(v);status.textContent=''};
+ const report=r=>{if(!r.ok){say(r.error+(r.rollback===false?' Storage rollback was incomplete; review preferences.':''));return}if(r.ids.includes('appearance'))refresh();say('Updated '+r.ids.length+' selected group(s) in this browser. Reload other open app tabs before changing their settings. Saved application data is unchanged.')};
+ $('settings-export').onclick=()=>{try{backup.value=S.exportBackup(window,selected());say('Backup ready. Copy the JSON or download it; only selected preferences are included.')}catch(e){say(e.message)}};
+ $('settings-download').onclick=()=>{try{const text=S.exportBackup(window,selected());backup.value=text;const url=URL.createObjectURL(new Blob([text],{type:'application/json'}));const a=element('a');a.href=url;a.download='nexus-preferences.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);say('Requested download of selected preferences.')}catch(e){say(e.message)}};
+ $('settings-preview').onclick=()=>{try{const values=S.parseBackup(backup.value),names=S.groups().filter(g=>Object.hasOwn(values,g.id));for(const i of groupBox.querySelectorAll('input'))i.checked=Object.hasOwn(values,i.value);say('Valid backup: '+names.map(g=>g.label).join(', ')+'. No changes made. Uncheck groups you do not want to restore.')}catch(e){say(e.message)}};
+ $('settings-import').onclick=()=>{try{const values=S.parseBackup(backup.value),ids=selected();if(!ids.length||ids.some(id=>!Object.hasOwn(values,id)))throw Error('Select only groups present in the backup.');if(!window.confirm('Restore the selected preferences? Unsaved appearance edits may be discarded.'))return;report(S.applyBackup(window,backup.value,ids))}catch(e){say(e.message)}};
+ $('settings-reset').onclick=()=>{const ids=selected();if(!ids.length){say('Select at least one preference group.');return}if(window.confirm('Reset only the '+ids.length+' selected preference group(s) to their defaults?'))report(S.resetSelected(window,ids))};
+ panel.hidden=false;
 })();

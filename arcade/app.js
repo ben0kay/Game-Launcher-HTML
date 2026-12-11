@@ -103,11 +103,11 @@ const prefKey="bens-arcade-library-preferences-v1", historyKey="bens-arcade-last
 const sortOptions=["default","az","za","updated","oldest","played"];
 const phoneLayout=/* nexus-responsive:arcade-html-35:start */window.matchMedia("(max-width:700px)")/* nexus-responsive:arcade-html-35:end */;
 let sortMode="default",desktopCompact=false,mobileCompact=true,compact=phoneLayout.matches,history={},infoGame=null,infoPlayed=false;
-try{const p=JSON.parse(localStorage.getItem(prefKey)||"{}");if(sortOptions.includes(p.sort))sortMode=p.sort;desktopCompact=p.compact===true;if(typeof p.mobileCompact==="boolean")mobileCompact=p.mobileCompact;}catch{}
+{const p=NexusSettings.read(window,"arcade-library");sortMode=p.sort;desktopCompact=p.compact;mobileCompact=p.mobileCompact;}
 compact=phoneLayout.matches?mobileCompact:desktopCompact;
 function readHistory(){try{const h=JSON.parse(localStorage.getItem(historyKey)||"{}");if(h&&typeof h==="object"&&!Array.isArray(h))for(const g of GAMES){if(Number.isFinite(h[g.id])&&h[g.id]>0)history[g.id]=Math.max(history[g.id]||0,h[g.id]);}}catch{}}
 readHistory();
-function savePrefs(){try{localStorage.setItem(prefKey,JSON.stringify({sort:sortMode,compact:desktopCompact,mobileCompact}));}catch{}}
+function savePrefs(){NexusSettings.save(window,"arcade-library",{sort:sortMode,compact:desktopCompact,mobileCompact});}
 function isPlayable(g){return !!g&&!g.planned&&typeof g.file==="string"&&g.file.trim().length>0;}
 function recordPlay(g){if(!isPlayable(g))return;readHistory();history[g.id]=Date.now();try{localStorage.setItem(historyKey,JSON.stringify(history));}catch{}}
 function dateLabel(t){return new Intl.DateTimeFormat(undefined,{year:"numeric",month:"short",day:"numeric"}).format(t);}
@@ -338,10 +338,10 @@ $("search").addEventListener("input",render);$("reset").addEventListener("click"
 const QOL_CARD_KEY="bens-arcade-card-customization-v1";
 const QOL_MODES=["large","compact","list"];
 let qolCards={desktop:null,mobile:null,description:"auto",art:true,metadata:true,secondary:"inline"};
-function qolRead(k,f){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v&&typeof v==="object"&&!Array.isArray(v)?v:f;}catch{return f;}}
+function qolRead(k,f){return k===QOL_CARD_KEY?NexusSettings.read(window,"arcade-cards"):f;}
 function qolLoad(){const v=qolRead(QOL_CARD_KEY,{});for(const k of ["desktop","mobile"])qolCards[k]=QOL_MODES.includes(v[k])?v[k]:null;for(const k of ["art","metadata"])qolCards[k]=typeof v[k]==="boolean"?v[k]:true;qolCards.description=["auto","show","hide"].includes(v.description)?v.description:"auto";qolCards.secondary=v.secondary==="menu"?"menu":"inline";}
 function qolMessage(s){$("qol-message").textContent=s;}
-function qolWrite(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true;}catch{qolMessage("Browser storage unavailable. Changes may not persist.");return false;}}
+function qolWrite(k,v){if(k===QOL_CARD_KEY&&NexusSettings.save(window,"arcade-cards",v).ok)return true;qolMessage("Browser storage unavailable. Changes may not persist.");return false;}
 function qolBtn(t,fn,cls=""){const b=el("button","btn"+(cls?" "+cls:""),t);b.type="button";b.addEventListener("click",fn);return b;}
 function qolField(t,n){const l=el("label","qol-field");l.append(el("span","",t),n);return l;}
 function qolSelect(options,v){const s=el("select","qol-input");for(const x of options){const [value,t]=Array.isArray(x)?x:[x,x];const o=el("option","",t);o.value=String(value);s.append(o);}s.value=String(v);return s;}

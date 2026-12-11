@@ -35,5 +35,5 @@ assert(read('news/station.css').includes('--nexus-color-panel-news,#121c2b'));
 assert(read('gps/gps.css').includes('data-gps-skin=nexus-dark'));
 const recipes=read('recipes.html'),sw=read('kitchen-sw.js');
 for(const m of recipes.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g))assert(sw.includes('"'+m[1]+'"'),m[1]+' missing from offline shell');
-assert(sw.includes('bens-kitchen-offline-v6')&&sw.includes('shell.slice(0,13)'));
+assert(sw.includes('bens-kitchen-offline-v7')&&sw.includes('shell.slice(0,14)'));
 console.log('Shared design tokens, original fallback values, override hooks, all registered pages, navigation and kitchen precache verified');

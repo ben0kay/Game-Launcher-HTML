@@ -15,8 +15,8 @@ const searchCache=new Map();
  // Driving camera is a display layer only. Raw coordinates and route matching stay unchanged.
  const driveKey='nexus-gps-drive-v1';
  let drivePrefs={adaptive:true,pitch:38,hud:true},driveSpeed=null,driveSpeedTime=0,driveManual=false,driveHud=false,driveApplied=false,driveOffset=0,driveFrameAt=0,turnAhead=Infinity,driveZoom=null;
- try{const p=JSON.parse(localStorage.getItem(driveKey)||'null');if(p){if(typeof p.adaptive==='boolean')drivePrefs.adaptive=p.adaptive;if([0,25,38,50].includes(p.pitch))drivePrefs.pitch=p.pitch;if(typeof p.hud==='boolean')drivePrefs.hud=p.hud}}catch{}
- function persistDrive(){try{localStorage.setItem(driveKey,JSON.stringify(drivePrefs))}catch{}}
+ drivePrefs=NexusSettings.read(window,'gps-drive');
+ function persistDrive(){NexusSettings.save(window,'gps-drive',drivePrefs)}
  function driveActive(){return drivePrefs.adaptive&&guiding&&routeMode==='car'&&follow&&!driveManual&&watch!==null&&!!fix;}
  function speedZoom(kmh){const stops=[[0,17.8],[30,17.2],[60,16.3],[90,15.5],[120,14.9]];const v=Math.max(0,kmh??0);for(let i=1;i<stops.length;i++){const [a,x]=stops[i-1],[b,y]=stops[i];if(v<=b)return x+(y-x)*(v-a)/(b-a)}return 14.9}
  function targetDriveZoom(kmh,turn){const base=speedZoom(kmh);const approach=Math.max(80,Math.min(280,(kmh??0)*2.4));const t=Number.isFinite(turn)?Math.max(0,Math.min(1,1-turn/approach)):0;return base+(Math.max(base,17.7)-base)*t*t*(3-2*t)}
@@ -198,7 +198,7 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.map-top'))$('
  // Phase 5: presentation-only state. Never write predicted coordinates into fix,
  // trip, route matching, destination distance, or network request origins.
  let smoothEnabled=true,visualPoint=null,visualHeading=null,visualTarget=null,visualCourse=null,predictionSpeed=0,predictionCourse=null,receivedAt=0,receivedAge=0,fixSamples=[],lastFrame=0,frameHandle=0,rateDisplayAt=0,visualMoved=false,stillPoint=null;
- try{smoothEnabled=localStorage.getItem('nexus-gps-smooth-v1')!=='0'}catch{}
+ smoothEnabled=NexusSettings.read(window,'gps-smooth');
  const angleDelta=(a,b)=>((b-a+540)%360+360)%360-180;
  const normLon=x=>((x+180)%360+360)%360-180;
  function blendPoint(a,b,t){return [normLon(a[0]+angleDelta(a[0],b[0])*t),a[1]+(b[1]-a[1])*t]}
@@ -237,9 +237,9 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.map-top'))$('
  // GPS-VISUAL4: demand-driven animation, independent of watchPosition.
  const PERF_PROFILES={auto:{name:'Auto',glyph:'A'},performance:{name:'Performance',glyph:'60'},battery:{name:'Battery Saver',glyph:'30'}};
  let perfMode='auto',perfTimer=0,frameDeadline=0,visualSteps=0,perfLastSteps=0,perfSampleAt=0,perfMeasured=0,geometryUploads=0,geometrySkips=0,visualState='Idle',visualTargetHz=0,lastPrediction=0;
- try{const savedPerf=localStorage.getItem('nexus-gps-render-v1');if(Object.hasOwn(PERF_PROFILES,savedPerf))perfMode=savedPerf}catch{}
+ perfMode=NexusSettings.read(window,'gps-render');
  function updatePerfUI(){const p=PERF_PROFILES[perfMode];$('perf-mode').value=perfMode;show('map-perf',p.glyph);$('map-perf').title='Rendering: '+p.name+' · cycle profile';$('map-perf').setAttribute('aria-label',$('map-perf').title);}
- function setPerfMode(mode){if(!Object.hasOwn(PERF_PROFILES,mode))return;perfMode=mode;try{localStorage.setItem('nexus-gps-render-v1',mode)}catch{}updatePerfUI();cancelVisualFrame();scheduleFrame();perfDiagnostics(performance.now());applyMapGraphics();}
+ function setPerfMode(mode){if(!Object.hasOwn(PERF_PROFILES,mode))return;perfMode=mode;NexusSettings.save(window,'gps-render',mode);updatePerfUI();cancelVisualFrame();scheduleFrame();perfDiagnostics(performance.now());applyMapGraphics();}
  $('perf-mode').onchange=()=>setPerfMode($('perf-mode').value);
  $('map-perf').onclick=()=>{const modes=Object.keys(PERF_PROFILES);setPerfMode(modes[(modes.indexOf(perfMode)+1)%modes.length]);};
  updatePerfUI();
@@ -300,7 +300,7 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.map-top'))$('
    show('perf-target',visualTargetHz?visualTargetHz+' Hz':'Idle');show('perf-rate',watch===null||document.hidden?'0':String(perfMeasured));
    show('perf-uploads',geometryUploads);show('perf-skips',geometrySkips);
  }
- function setSmooth(v){smoothEnabled=v;$('smooth-gps').checked=v;control('map-smooth',v);try{localStorage.setItem('nexus-gps-smooth-v1',v?'1':'0')}catch{}if(fix){visualPoint=fix.slice();visualTarget=fix.slice();visualHeading=heading;visualCourse=heading;stillPoint=null;predictionSpeed=0;predictionCourse=null;paintMarker(fix,heading);if(follow)camera();}cancelVisualFrame();diagnostics(performance.now());scheduleFrame();}
+ function setSmooth(v){smoothEnabled=v;$('smooth-gps').checked=v;control('map-smooth',v);NexusSettings.save(window,'gps-smooth',v);if(fix){visualPoint=fix.slice();visualTarget=fix.slice();visualHeading=heading;visualCourse=heading;stillPoint=null;predictionSpeed=0;predictionCourse=null;paintMarker(fix,heading);if(follow)camera();}cancelVisualFrame();diagnostics(performance.now());scheduleFrame();}
  $('smooth-gps').checked=smoothEnabled;control('map-smooth',smoothEnabled);
  $('smooth-gps').onchange=()=>setSmooth($('smooth-gps').checked);
  $('map-smooth').onclick=()=>setSmooth(!smoothEnabled);
@@ -314,7 +314,7 @@ function control(id,on){const el=$(id),v=String(on);if(el.getAttribute('aria-pre
  const GPS_SKINS={classic:{road:'#327cff'},'nexus-dark':{road:'#45d6ff'}};
  const skinKey='nexus-gps-skin-v1';
  let skin='classic',baseKind='raster',skinRequest=0,styleWatchdog=0,vectorStyle=null;
- try{const savedSkin=localStorage.getItem(skinKey);if(Object.hasOwn(GPS_SKINS,savedSkin))skin=savedSkin}catch{}
+ skin=NexusSettings.read(window,'gps-skin');
  const rasterStyle=()=>({version:8,sources:{osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19,attribution:'<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a>'}},layers:[{id:'streets',type:'raster',source:'osm'}]});
  function setSkinUI(){
    document.body.dataset.gpsSkin=skin;$('gps-skin').value=skin;
@@ -337,10 +337,10 @@ function control(id,on){const el=$(id),v=String(on);if(el.getAttribute('aria-pre
  // GPS-VISUAL6A/B. All geometry is display-only. The GPS and route arrays are never modified.
  const graphicsKey='nexus-gps-graphics-v1',BUILDING_LAYER='nexus-buildings-3d',DEM_SOURCE='nexus-terrain-dem';
  const DEM_SPEC={type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,minzoom:0,maxzoom:15,encoding:'terrarium',attribution:'<a href="https://registry.opendata.aws/terrain-tiles/">Mapzen / AWS Terrain Tiles</a> · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Elevation data credits</a>'};
- function normalizeGraphics(p){return {buildings:typeof p?.buildings==='boolean'?p.buildings:true,terrain:typeof p?.terrain==='boolean'?p.terrain:false,relief:[1,1.5,2].includes(p?.relief)?p.relief:1,nature:typeof p?.nature==='boolean'?p.nature:true,roads:typeof p?.roads==='boolean'?p.roads:true,lod:typeof p?.lod==='boolean'?p.lod:true}}
+ function normalizeGraphics(p){return NexusSettings.normalize('gps-graphics',p)}
  let graphics=normalizeGraphics(null),terrainFailed=false,buildingFailed=false,terrainEpoch=0,graphicsApplying=false;
- try{graphics=normalizeGraphics(JSON.parse(localStorage.getItem(graphicsKey)||'null'))}catch{}
- function persistGraphics(){try{localStorage.setItem(graphicsKey,JSON.stringify(graphics))}catch{}}
+ graphics=NexusSettings.read(window,'gps-graphics');
+ function persistGraphics(){NexusSettings.save(window,'gps-graphics',graphics)}
  function graphicsPolicy(p,profile,kind){return {buildings:p.buildings&&profile!=='battery'&&kind==='vector',terrain:p.terrain&&profile!=='battery',buildingZoom:profile==='performance'?14.5:15.5}}
  function graphicsUI(){
    $('graphics-buildings').checked=graphics.buildings;$('graphics-terrain').checked=graphics.terrain;$('graphics-relief').value=String(graphics.relief);$('graphics-nature').checked=graphics.nature;$('graphics-roads').checked=graphics.roads;$('graphics-lod').checked=graphics.lod;
@@ -609,7 +609,7 @@ function control(id,on){const el=$(id),v=String(on);if(el.getAttribute('aria-pre
  async function setSkin(next,persist=true){
    if(!Object.hasOwn(GPS_SKINS,next))return;
    skin=next;const request=++skinRequest;setSkinUI();
-   if(persist)try{localStorage.setItem(skinKey,skin)}catch{}
+   if(persist)NexusSettings.save(window,'gps-skin',skin);
    if(!map)return;
    map.resize();paintSkin();
    if(skin==='classic'){show('skin-status','');if(baseKind!=='raster')changeBase(rasterStyle(),'raster');else{applyDetailGraphics();applyDynamicLOD()}return;}

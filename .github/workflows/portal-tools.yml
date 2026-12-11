@@ -30,6 +30,7 @@ on:
       - 'tests/test-ui-components.cjs'
       - 'tests/test-responsive.cjs'
       - 'tests/test-themes.cjs'
+      - 'tests/test-settings.cjs'
       - 'news/space.js'
       - 'tests/test-navigation.cjs'
       - 'kitchen-sw.js'
@@ -100,8 +101,10 @@ jobs:
           node tests/test-ui-components.cjs
           node core/sync-responsive.cjs --check
           node tests/test-responsive.cjs
+          node --check core/settings.js
           node --check core/appearance.js
           node --check core/dev-options.js
           node core/sync-themes.cjs --check
           node tests/test-themes.cjs
           node tests/test-modular-apps.cjs
+          node tests/test-settings.cjs
