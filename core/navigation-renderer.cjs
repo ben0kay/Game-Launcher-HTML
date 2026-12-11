@@ -1,5 +1,6 @@
 'use strict';
 const {groups,routes,brand}=require('./navigation-registry.cjs');
+const {renderApplications}=require('./application-renderer.cjs');
 const escape=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 const nav=(spec,group=groups[spec.group],parent=null)=>{
  if(!group)throw Error('Unknown nav group '+spec.group);
@@ -30,9 +31,9 @@ function renderPage(file,html){
  });
  if(i!==specs.length)throw Error(file+': missing subnavigation slot');
  const clean=result.replace(PATH_TAGS,'');
- if(specs.length<=1)return clean;
+ if(specs.length<=1)return renderApplications(file,clean);
  const boot='<script src="core/performance.js?v=1" defer></script>';
  if(!clean.includes(boot))throw Error(file+': missing shared bootstrap');
- return clean.replace(boot,boot+PATH_JS).replace('</head>',PATH_CSS+'</head>');
+ return renderApplications(file,clean.replace(boot,boot+PATH_JS).replace('</head>',PATH_CSS+'</head>'));
 }
 module.exports={renderPage,header,nav};

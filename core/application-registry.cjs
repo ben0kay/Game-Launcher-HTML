@@ -1,0 +1,445 @@
+'use strict';
+// CORE-09: authoritative public application metadata; no user data.
+const apps=[
+  {
+    "id": "home",
+    "href": "index.html",
+    "name": "Home",
+    "icon": "⌂",
+    "category": "Nexus",
+    "description": "Personal dashboard and quick access.",
+    "parent": null,
+    "roadmap": null,
+    "recent": false
+  },
+  {
+    "id": "arcade",
+    "href": "arcade.html",
+    "name": "Game library",
+    "icon": "◈",
+    "category": "Games",
+    "description": "Browse and launch standalone games.",
+    "parent": "home",
+    "roadmap": null,
+    "recent": true,
+    "quickOrder": 0,
+    "quickLabel": "Game library",
+    "recentLabel": "Games"
+  },
+  {
+    "id": "toolbox",
+    "href": "prompt-toolbox.html",
+    "name": "Prompt Toolbox",
+    "icon": "⌘",
+    "category": "Games",
+    "description": "Reusable development prompts.",
+    "parent": "arcade",
+    "roadmap": null,
+    "recent": true,
+    "quickOrder": 1,
+    "quickLabel": "Prompt Toolbox"
+  },
+  {
+    "id": "terrain",
+    "href": "creation-studio.html",
+    "name": "Terrain Generator",
+    "icon": "◈",
+    "category": "Creation Studio",
+    "description": "Generate and export 3D landscapes.",
+    "parent": "arcade",
+    "roadmap": "creation-terrain-roadmap.html",
+    "recent": true,
+    "roadmapOrder": 1
+  },
+  {
+    "id": "dungeon",
+    "href": "creation-dungeon.html",
+    "name": "Dungeon Generator",
+    "icon": "▦",
+    "category": "Creation Studio",
+    "description": "Generate and refine interior layouts.",
+    "parent": "terrain",
+    "roadmap": "creation-dungeon-roadmap.html",
+    "recent": true,
+    "roadmapOrder": 3
+  },
+  {
+    "id": "texture",
+    "href": "creation-texture.html",
+    "name": "Texture Maker",
+    "icon": "▧",
+    "category": "Creation Studio",
+    "description": "Generate seamless materials and maps.",
+    "parent": "terrain",
+    "roadmap": "creation-texture-roadmap.html",
+    "recent": true,
+    "roadmapOrder": 2
+  },
+  {
+    "id": "planet",
+    "href": "creation-planet.html",
+    "name": "Planet Generator",
+    "icon": "◉",
+    "category": "Creation Studio",
+    "description": "Create procedural planetary worlds.",
+    "parent": "terrain",
+    "roadmap": "creation-planet-roadmap.html",
+    "recent": true,
+    "roadmapOrder": 4
+  },
+  {
+    "id": "assets",
+    "href": "creation-assets.html",
+    "name": "Asset Tools",
+    "icon": "◇",
+    "category": "Creation Studio",
+    "description": "Create and export reusable game geometry.",
+    "parent": "terrain",
+    "roadmap": "creation-assets-roadmap.html",
+    "recent": true,
+    "roadmapOrder": 5
+  },
+  {
+    "id": "recipes",
+    "href": "recipes.html",
+    "name": "Recipes",
+    "icon": "♨",
+    "category": "Kitchen",
+    "description": "Browse recipes and use cooking tools.",
+    "parent": "home",
+    "roadmap": null,
+    "recent": true
+  },
+  {
+    "id": "recipe-catalog",
+    "href": "recipes.html#recipes",
+    "name": "Recipe catalog",
+    "icon": "♨",
+    "category": "Kitchen",
+    "description": "Recipe catalogue view.",
+    "parent": "recipes",
+    "roadmap": null,
+    "recent": false
+  },
+  {
+    "id": "groceries",
+    "href": "recipes.html#groceries",
+    "name": "Grocery list",
+    "icon": "☷",
+    "category": "Kitchen",
+    "description": "Manage the local shopping list.",
+    "parent": "recipes",
+    "roadmap": null,
+    "recent": false,
+    "quickOrder": 3,
+    "quickLabel": "Grocery list"
+  },
+  {
+    "id": "news",
+    "href": "news.html",
+    "name": "World News",
+    "icon": "◉",
+    "category": "News",
+    "description": "Collected world news headlines and map.",
+    "parent": "home",
+    "roadmap": "news-roadmap.html",
+    "recent": true,
+    "roadmapOrder": 0,
+    "roadmapLabel": "News Station"
+  },
+  {
+    "id": "local",
+    "href": "news-local.html",
+    "name": "Local GTA",
+    "icon": "⌖",
+    "category": "News",
+    "description": "Local news, weather and alerts.",
+    "parent": "news",
+    "roadmap": null,
+    "recent": true
+  },
+  {
+    "id": "space",
+    "href": "news-space.html",
+    "name": "Space Monitor",
+    "icon": "◎",
+    "category": "Space & Technology",
+    "description": "Space weather, launches and technology.",
+    "parent": "news",
+    "roadmap": null,
+    "recent": true,
+    "quickOrder": 5,
+    "quickLabel": "Space Monitor"
+  },
+  {
+    "id": "science",
+    "href": "science-lab.html",
+    "name": "Science Lab",
+    "icon": "⚛",
+    "category": "Space & Technology",
+    "description": "Interactive science simulations.",
+    "parent": "space",
+    "roadmap": null,
+    "recent": true,
+    "quickOrder": 2,
+    "quickLabel": "Science Lab"
+  },
+  {
+    "id": "watchlist",
+    "href": "watchlist.html",
+    "name": "Watchlist",
+    "icon": "▣",
+    "category": "Personal",
+    "description": "Track films and series.",
+    "parent": "home",
+    "roadmap": null,
+    "recent": true
+  },
+  {
+    "id": "planner",
+    "href": "planner.html",
+    "name": "Life Planner",
+    "icon": "▦",
+    "category": "Personal",
+    "description": "Calendar and upcoming events.",
+    "parent": "home",
+    "roadmap": null,
+    "recent": true,
+    "quickOrder": 4,
+    "quickLabel": "Calendar"
+  },
+  {
+    "id": "gps",
+    "href": "gps.html",
+    "name": "GPS Navigator",
+    "icon": "➤",
+    "category": "Navigation",
+    "description": "Map, directions and trip tracking.",
+    "parent": "home",
+    "roadmap": null,
+    "recent": true,
+    "quickOrder": 6,
+    "quickLabel": "GPS Navigator"
+  },
+  {
+    "id": "dev",
+    "href": "dev-options.html",
+    "name": "Dev Options",
+    "icon": "⚙",
+    "category": "Nexus",
+    "description": "Browser-local preferences and diagnostics.",
+    "parent": "home",
+    "roadmap": null,
+    "recent": false
+  },
+  {
+    "id": "core-roadmap",
+    "href": "nexus-roadmap.html",
+    "name": "Nexus Core roadmap",
+    "icon": "⌘",
+    "category": "Nexus",
+    "description": "Shared framework development phases.",
+    "parent": "home",
+    "roadmap": null,
+    "recent": false
+  },
+  {
+    "id": "news-roadmap",
+    "href": "news-roadmap.html",
+    "name": "News Roadmap",
+    "icon": "◉",
+    "category": "News",
+    "description": "News Station development phases.",
+    "parent": "news",
+    "roadmap": null,
+    "recent": true
+  },
+  {
+    "id": "terrain-roadmap",
+    "href": "creation-terrain-roadmap.html",
+    "name": "Terrain Generator Roadmap",
+    "icon": "◈",
+    "category": "Creation Studio",
+    "description": "Terrain Generator development phases.",
+    "parent": "terrain",
+    "roadmap": null,
+    "recent": true
+  },
+  {
+    "id": "dungeon-roadmap",
+    "href": "creation-dungeon-roadmap.html",
+    "name": "Dungeon Generator Roadmap",
+    "icon": "▦",
+    "category": "Creation Studio",
+    "description": "Dungeon Generator development phases.",
+    "parent": "dungeon",
+    "roadmap": null,
+    "recent": true
+  },
+  {
+    "id": "texture-roadmap",
+    "href": "creation-texture-roadmap.html",
+    "name": "Texture Maker Roadmap",
+    "icon": "▧",
+    "category": "Creation Studio",
+    "description": "Texture Maker development phases.",
+    "parent": "texture",
+    "roadmap": null,
+    "recent": true
+  },
+  {
+    "id": "planet-roadmap",
+    "href": "creation-planet-roadmap.html",
+    "name": "Planet Generator Roadmap",
+    "icon": "◉",
+    "category": "Creation Studio",
+    "description": "Planet Generator development phases.",
+    "parent": "planet",
+    "roadmap": null,
+    "recent": true
+  },
+  {
+    "id": "assets-roadmap",
+    "href": "creation-assets-roadmap.html",
+    "name": "Asset Tools Roadmap",
+    "icon": "◇",
+    "category": "Creation Studio",
+    "description": "Asset Tools development phases.",
+    "parent": "assets",
+    "roadmap": null,
+    "recent": true
+  }
+];
+const byId=new Map(apps.map(a=>[a.id,a]));
+function app(id){const a=byId.get(id);if(!a)throw Error('Unknown application '+id);return a}
+// Group membership and intentional context-specific display labels.
+const menus={
+  "main": [
+    [
+      "home"
+    ],
+    [
+      "arcade",
+      "Games"
+    ],
+    [
+      "recipes"
+    ],
+    [
+      "news",
+      "News"
+    ],
+    [
+      "watchlist"
+    ],
+    [
+      "planner"
+    ],
+    [
+      "gps",
+      "GPS"
+    ]
+  ],
+  "recipes": [
+    [
+      "recipe-catalog",
+      null,
+      {
+        "id": "recipeTab",
+        "controls": "recipeView"
+      }
+    ],
+    [
+      "groceries",
+      null,
+      {
+        "id": "groceryTab",
+        "controls": "groceryView",
+        "badge": "groceryBadge"
+      }
+    ]
+  ],
+  "games": [
+    [
+      "arcade"
+    ],
+    [
+      "toolbox"
+    ],
+    [
+      "terrain",
+      "Creation Studio"
+    ]
+  ],
+  "studio": [
+    [
+      "terrain",
+      null,
+      null,
+      true
+    ],
+    [
+      "dungeon",
+      null,
+      null,
+      true
+    ],
+    [
+      "texture",
+      null,
+      null,
+      true
+    ],
+    [
+      "planet",
+      null,
+      null,
+      true
+    ],
+    [
+      "assets",
+      null,
+      null,
+      true
+    ]
+  ],
+  "news": [
+    [
+      "news",
+      null,
+      null,
+      true
+    ],
+    [
+      "local",
+      null,
+      null,
+      true
+    ],
+    [
+      "space",
+      "Space & Technology"
+    ]
+  ],
+  "space": [
+    [
+      "space"
+    ],
+    [
+      "science",
+      null,
+      null,
+      true
+    ]
+  ],
+  "newsDevelopment": [
+    [
+      "news-roadmap",
+      "Development roadmap"
+    ]
+  ]
+};
+function links(group){return menus[group].map(([id,label,meta,icon])=>{const a=app(id);const entry=[a.href,label||((icon?a.icon+' ':'')+a.name)];if(meta)entry.push(meta);return entry})}
+const quick=()=>apps.filter(a=>Number.isInteger(a.quickOrder)).sort((a,b)=>a.quickOrder-b.quickOrder);
+const directory=()=>apps.filter(a=>a.roadmap&&Number.isInteger(a.roadmapOrder)).sort((a,b)=>a.roadmapOrder-b.roadmapOrder);
+module.exports={apps,app,links,quick,directory,menus};

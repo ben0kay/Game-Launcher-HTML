@@ -391,3 +391,8 @@ The dungeon workshop now supports five room footprint shapes and a themed mixtur
 Recipes now uses the shared portal submenu with Recipe catalog and Grocery list as same-document fragment destinations. Desktop parent pointers, mobile submenu styles and active state use the Nexus foundation. Grocery count, shopping mode, recipe state and cooking timers remain local. Kitchen offline cache v9 includes the new shared path assets.
 
 The hierarchy helper loads before feature scripts and its shared CSS loads last; all submenu pages use the same cache-versioned navigation assets to reduce layout drift during app startup.
+
+
+### CORE-09 — Application Registry
+
+The authoritative application directory in `core/application-registry.cjs` covers 24 HTML routes and two kitchen fragment views. It defines stable IDs, names, icons, categories, descriptions, parent associations, roadmap links, optional shortcut order and local recent-history eligibility. Navigation, the seven original Quick Launch links, six roadmap directory links and browser metadata derive from the same records. Creation Studio tools/roadmaps and GPS now appear in Recently visited when opened. History uses the existing localStorage key and page-path format. No automatic sync, no upload and no changes to game saves. Regenerate with `node core/sync-navigation.cjs`; see AGENTS.md for adding tools. Kitchen offline shell v10 includes the generated metadata. Browser/offline runtime validation remains outstanding.

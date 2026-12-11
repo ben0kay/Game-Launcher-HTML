@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-core-09-app-registry","date":"2026-12-11","area":"Nexus Core","summary":"CORE-09: centralized application metadata, generated dashboard shortcuts and roadmap links, and extended local recent-page history to Creation Studio tools and GPS.","href":"nexus-roadmap.html"},
   {"id":"2026-12-11-assets-designer-framework-03b","date":"2026-12-11","area":"Creation Studio","summary":"Asset Tools 03B.1–4: added horizontal family navigation, data-driven type-specific controls and migrated primitives, scenery and architecture into specialized designers.","href":"creation-assets.html"},
   {"id":"2026-12-11-recipes-shared-navigation","date":"2026-12-11","area":"Recipes","summary":"Integrated the recipe catalog and grocery list into the shared Recipes submenu, including the desktop hierarchy bubble, in-page switching and offline assets; standardized navigation startup across Creation Studio.","href":"recipes.html"},
   {"id":"2026-12-11-dungeon-02-03","date":"2026-12-11","area":"Creation Studio","summary":"Expanded Dungeon Generator with irregular room shapes, branching and extra corridor links, narrow passages, six environment presets and semantic room-type visualization.","href":"creation-dungeon.html"},

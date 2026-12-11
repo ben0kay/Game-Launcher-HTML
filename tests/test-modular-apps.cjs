@@ -26,7 +26,7 @@ assert(read('watchlist.html').indexOf('src="nexus-data.js?v=1"')<read('watchlist
 const gps=read('gps.html'),maplibre=gps.indexOf('maplibre-gl.js'),matcher=gps.indexOf('src="gps/route-matcher.js?'),gpsApp=gps.indexOf('src="gps/app.js?');assert(maplibre>=0&&maplibre<matcher&&matcher<gpsApp,'GPS dependency order');new vm.Script(read('gps/route-matcher.js'));
 const sw=read('kitchen-sw.js');new vm.Script(sw);
 const list=JSON.parse(sw.match(/const shell=(\[[^\n]+\])\.map/)[1]);
-for(const f of ['kitchen/kitchen.css','kitchen/data.js','kitchen/app.js','core/navigation-path.css','core/navigation-path.js']){const n=list.indexOf(f+'?v='+(f==='kitchen/data.js'?'core06':f.startsWith('core/')?'2':'nav09'));assert(n>=0&&n<17,f+' must be in required offline precache');}
-assert(sw.includes('bens-kitchen-offline-v9')&&sw.includes('shell.slice(0,17)')&&sw.includes('shell.slice(17)'));
+for(const f of ['kitchen/kitchen.css','kitchen/data.js','kitchen/app.js','core/navigation-path.css','core/navigation-path.js']){const n=list.indexOf(f+'?v='+(f==='kitchen/data.js'?'core06':f.startsWith('core/')?'2':'nav09'));assert(n>=0&&n<18,f+' must be in required offline precache');}
+assert(sw.includes('bens-kitchen-offline-v10')&&sw.includes('shell.slice(0,18)')&&sw.includes('shell.slice(18)'));
 for(const f of ['core/ui-components.json','core/responsive-registry.json'])for(const b of JSON.parse(read(f)).bindings){assert(!pages.some(([p])=>p===b.path),'Stale inline binding '+b.id);}
 console.log('Five modular portal shells, script syntax and ordering, catalogue data, registry paths and kitchen required precache verified');
