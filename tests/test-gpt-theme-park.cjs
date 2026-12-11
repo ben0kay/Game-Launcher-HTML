@@ -41,4 +41,15 @@ const html=fs.readFileSync(path.join(dir,'index.html'),'utf8'),app=fs.readFileSy
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);for(const [,id] of app.matchAll(/\$\('([^']+)'\)/g))assert(ids.includes(id),'Missing element '+id);
 assert(fs.readFileSync(path.join(root,file),'utf8').includes('gpt-theme-park/index.html'));
 const games=vm.runInNewContext(fs.readFileSync(path.join(root,'arcade/catalog.js'),'utf8')+'\nGAMES;');const g=games.find(g=>g.id==='gpt-theme-park');assert(g&&!g.planned&&g.file===file);assert.equal(g.ideas[0].phases[0].id,'gpt-park-01');assert.equal(g.ideas[0].phases[1].id,'gpt-park-02');assert.equal(g.ideas[0].phases[2].id,'gpt-park-021');assert.equal(g.ideas[0].phases[3].id,'gpt-park-03');assert(fs.existsSync(path.join(dir,'ROADMAP.md')));assert(html.includes('id="pan-mode"'));assert(fs.readFileSync(path.join(root,'arcade.html'),'utf8').includes('href="'+file+'"'));
+// Focus mode moves the original controls rather than duplicating handlers.
+const focusSource=app.slice(app.indexOf(' function placementActive(){'),app.indexOf(' function syncViewport(){'));
+const elements={};for(const id of ['placement-hud','access-legend','pan-mode','build-rotate'])elements[id]={hidden:id==='placement-hud',setAttribute(){},focus(){}};
+const statusNode={},cameraNode={},footerNode={hidden:false,append(...nodes){this.nodes=nodes}},hud=elements['placement-hud'];hud.append=function(...nodes){this.nodes=nodes};
+let layoutCalls=0,guestClosed=0,focusClass=false;
+const doc={querySelector:s=>s==='.bottom'?footerNode:cameraNode,body:{classList:{toggle:(_,v)=>{focusClass=v}}}};
+const focus=vm.runInNewContext('(()=>{let inPark=true,selected=null,trackEdit=null,selectedGuest=5,lastPointer=null,pathDrag=null;const isPath=()=>selected==="garden",isLand=()=>selected==="land";'+focusSource+';return {set(id,track=null){selected=id;trackEdit=track;syncPlacement()}}})()',{$:id=>elements[id],document:doc,status:statusNode,syncViewport:()=>layoutCalls++,closeGuest:()=>guestClosed++});
+focus.set('garden');assert(footerNode.hidden&&!hud.hidden&&focusClass);assert(elements['build-rotate'].hidden);assert.equal(hud.nodes[0],cameraNode);assert.equal(hud.nodes[2],statusNode);assert.equal(guestClosed,1);
+focus.set('carousel');assert(!elements['build-rotate'].hidden);assert.equal(layoutCalls,1,'tool switch does not repeat layout');
+focus.set(null,{});assert(elements['build-rotate'].hidden);assert(footerNode.hidden);
+focus.set(null);assert(!footerNode.hidden&&hud.hidden&&!focusClass);assert.equal(footerNode.nodes[0],cameraNode);assert.equal(elements['pan-mode'].textContent,'✋ Pan');assert.equal(layoutCalls,2);
 console.log('GPT Theme Park Phase 2.1 rectangle, construction, save migration, UI and stable arcade link checks passed.');

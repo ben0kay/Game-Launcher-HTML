@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.6
+# GPT Theme Park — v0.5.7
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -100,3 +100,7 @@ Tap a visitor in Pan mode to open a compact nonmodal bottom-left card above the 
 Pulsing red bubbles mark a missing queue entrance, a queue end that cannot reach the gate, or an exit without a route to the gate. The ride inspector names the problem.
 
 New Skyloops take eight seconds at normal game speed. The station rises with temporary scaffolding, then track arrives in staggered segments. The countdown follows park speed, pauses with the simulation, and saves with the park. Existing Skyloops stay complete. Other buildings can opt into the construction schedule later.
+
+## v0.5.7 — Focused placement
+
+Selecting a build item, path, queue, land purchase or track editor hides the entire bottom footer. The same live status, access legend and relevant camera/tool controls move into a compact upper-right floating panel. On portrait devices the canvas extends to the bottom of the screen. Done, Escape or existing right-click cancellation restore the footer; Done retains the current catalogue. Rotate, land brush, undo, zoom and view rotation remain available as appropriate. Repeated placement and the automatic queue/track transitions remain unchanged. This is a UI-only change; saves, prices and simulation are unaffected. Actual desktop and phone browser layout remains unverified.

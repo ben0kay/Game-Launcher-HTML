@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-focused-placement","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.7 hides the bottom menu while placing buildings and paths, expanding the phone view and retaining compact floating placement controls.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-construction-warnings","date":"2026-12-11","area":"Arcade","summary":"Theme Park marks disconnected ride access with red warnings and builds new Skyloops in timed station and track phases.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-live-visitor-inspector","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.6: live bottom-left visitor card without pausing, with pulsing destination routes and moving directional arrows.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-hospital-custom-rooms","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Hospital v0.2: custom closed tile-snapped room outlines, empty rooms, one reception, repeatable bathrooms, contextual furniture and accessible doorways.","href":"arcade.html"},

@@ -97,3 +97,13 @@ dialog{background:var(--chrome);border:1px solid var(--border);border-radius:12p
 #visitor-inspector .visitor-needs{gap:5px}#visitor-inspector .visitor-need{grid-template-columns:66px minmax(0,1fr) 34px;gap:5px;font-size:11px}#visitor-inspector .visitor-need meter{height:11px}#visitor-inspector .visitor-note{color:var(--muted);margin:8px 0 0!important;font-size:10px!important}
 #guest-route{position:fixed;z-index:1;pointer-events:none;overflow:hidden;fill:none;stroke-linecap:round;stroke-linejoin:round}#guest-route-shadow{stroke:#0b3545;stroke-width:4;opacity:.6}#guest-route-line{stroke:#8cfcff;stroke-width:1.6}#guest-route-arrows{stroke:#e2ffff;stroke-width:1.7}#guest-route-end{stroke:#a6ffff;stroke-width:1.7;fill:#15586f}#guest-route-start{stroke:#e0ffff;stroke-width:1.5;fill:#22b9ce}
 @media(max-width:760px){#visitor-inspector{left:max(8px,env(safe-area-inset-left));width:min(252px,calc(100vw - 16px));padding:8px 10px}#visitor-inspector .visitor-note{display:none}.visitor-card-head h2{font-size:14px}.visitor-card-head button{min-width:35px;height:32px}#visitor-inspector .visitor-needs{gap:3px}#visitor-inspector .visitor-need{font-size:10px}}
+
+/* Focused placement: the normal footer is truly hidden, with its live controls relocated. */
+#placement-hud{position:absolute;right:max(10px,env(safe-area-inset-right));top:100px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;width:min(360px,calc(100% - 20px));pointer-events:none;z-index:5}
+.placement-active .park-guide{display:none}
+#placement-hud .camera-tools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;width:auto;padding:4px;border:1px solid var(--border);border-radius:7px;pointer-events:auto}
+#placement-hud .camera-tools button{min-width:34px;min-height:34px;padding:4px 7px;font-size:11px;white-space:nowrap;flex:0 0 auto}
+#placement-hud #pan-mode{background:#245c69;border-color:#73c5c8;color:#f0ffff}
+#placement-hud #bulldoze,#placement-hud #cam-home,#placement-hud #cam-overview{display:none}
+#placement-hud .build-status,#placement-hud .access-legend{width:auto;max-width:100%;height:auto;min-height:0;max-height:none;padding:4px 7px;font-size:11px;line-height:1.3;text-align:right;overflow-wrap:anywhere}
+@media(max-width:760px){#placement-hud{right:max(6px,env(safe-area-inset-right));width:min(310px,calc(100% - 12px));gap:3px}#placement-hud .camera-tools{gap:3px;padding:3px}#placement-hud .camera-tools button{min-height:40px;min-width:40px;padding:3px 6px;font-size:10px}#placement-hud .build-status,#placement-hud .access-legend{font-size:10px}}
