@@ -8651,6 +8651,12 @@ const GAMES = [
           "Continuous frontage pavement, tapered coach bay, clear road markings and parking entrances. Exterior walking waypoints lead to the existing park gate and public path network.",
           "Vehicle groups share the existing visitor cap; car and coach models use cached geometry. Live transport state regenerates on load. Traffic collision simulation and coach return pickups are future work."
         ]
+      },
+      {
+        "title": "Scenery on paving — v0.5.1",
+        "items": [
+          "Implemented v0.5.1: trees, benches and flower beds can share public path tiles. The path remains navigable, scenery is removed first, and queue lanes, ride ports and gate access remain clear."
+        ]
       }
     ],
     "ideas": [
@@ -8791,6 +8797,13 @@ const GAMES = [
             "title": "Phase 11 — Scale, mobile & polish",
             "items": [
               "Profile larger parks and crowds on desktop and portrait phones. Optimize mesh batches, rendering resolution and simulation scheduling; improve touch controls, save reliability and accessibility."
+            ]
+          },
+          {
+            "id": "gpt-park-scenery-overlays",
+            "title": "Scenery refinement — Public paving",
+            "items": [
+              "Implemented v0.5.1: trees, benches and flower beds can share public path tiles. The path remains navigable, scenery is removed first, and queue lanes, ride ports and gate access remain clear."
             ]
           }
         ]
