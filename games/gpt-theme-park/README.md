@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.4.7
+# GPT Theme Park — v0.4.8
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -7,6 +7,7 @@ Independent WebGL browser game. The arcade continues to launch `../gpt-theme-par
 - `navy.css` — compact dark game skin.
 - `track.js` — reusable track planning, curved routing and vehicle transforms.
 - `model.js` — catalogue, grid, construction, finances and saves.
+- `transport.js` — authored vehicle routes, parking reservations and group arrivals.
 - `visitors.js` — shared path graph, visitor profiles, needs, arrivals, wandering and departure.
 - `scene.js` — WebGL geometry, materials, camera and ground picking.
 - `app.js` — input, build tools, HUD, save/continue and clock.
@@ -58,3 +59,7 @@ The existing saved simulation clock drives smooth cyclic ambient RGB and night-s
 ## v0.4.7 — Park personality UI
 
 The existing navy skin now has colour-coded category accents, illustrated build cards using ten original local SVG symbols (including the Splash Ride), tactile button hover/pressed states, and a collapsible desktop park guide. The clock uses a sun/moon icon matching the existing lighting phase. Cash, guest count and mood animate briefly only when the displayed value changes; motion preferences and reduced-motion settings suppress the value animation, and the CSS respects reduced motion. Portrait controls remain compact and touch-friendly. All existing building, queue, track and simulation code is retained. No new 3D geometry, renderer passes, external assets or gameplay mechanics. Focused syntax, catalogue event wiring and HUD-change checks passed; actual browser layout and FPS remain unverified.
+
+## v0.4.8 — Road frontage and vehicle arrivals
+
+The road, coach stopping lane, curb markings, zebra crossing, parking entrances and parking aisles share a consistent visual layout. `PARKING_SLOTS` defines 72 marked stalls, including accessible bays reserved from the current general traffic system. Cars arrive via the public road, take a reserved space, and unload 2–5 guests (adults and, for larger groups, children or teenagers). Passengers emerge individually and follow exterior waypoints via the pedestrian spine and zebra crossing into the normal park graph. Cars wait for all their visitors to return before leaving. Coaches approach from the opposite direction and unload groups of up to 14, depending on available visitor capacity, then depart. Coach guests currently leave through the exterior gate without a return pickup. A connected gate path is required for arrivals. Inbound vehicles reserve group capacity, sharing the existing 36 desktop / 20 portrait guest limits; active vehicles are capped at 8 / 5. Vehicle geometry is cached and transformed per draw. Vehicle traffic uses authored routes and simple serialization, not full traffic collision/yield or parking-demand simulation. Saves retain existing layouts; live vehicle and guest groups regenerate on reload. `node tests/test-gpt-theme-park-transport.cjs` checks group lifecycles and capacity. Simulated geometry checks passed; actual browser performance and appearance remain unverified.
