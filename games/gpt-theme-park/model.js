@@ -137,7 +137,7 @@ const ParkModel=(()=>{
   for(let Z=z;Z<z+f.h;Z++)for(let X=x;X<x+f.w;X++){const p=access.get(Z*GRID+X);if(p&&!(p.role==='exit'&&publicPath(id)))return {ok:false,reason:p.role==='entrance'?'Reserved ride queue entrance':'Keep ride exit clear'}}
   for(const p of ports(id,x,z,rot)){
    if(!inside(p.x,p.z)||reserved(p.x,p.z)||access.has(p.z*GRID+p.x)||channels.has(tileKey(p)))return {ok:false,reason:'Entrance and exit need clear tiles'};
-   const b=at(s,map,p.x,p.z);if(b&&!(p.role==='exit'&&publicPath(b.id)))return {ok:false,reason:'Entrance and exit need clear tiles'};
+   const b=at(s,map,p.x,p.z);if(map.scenery?.has(tileKey(p))||b&&!(p.role==='exit'&&publicPath(b.id)))return {ok:false,reason:'Entrance and exit need clear tiles'};
   }
   if(items[id].track){
    const sockets=T.anchors({id,x,z,rot},items[id]);
