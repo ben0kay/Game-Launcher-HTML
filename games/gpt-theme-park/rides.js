@@ -1,0 +1,81 @@
+'use strict';
+// Generic ride lifecycle. Queue progress is a scalar distance along a shared curved lane.
+const ParkRides=(()=>{
+ const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js');
+ const center=p=>({x:p.x*2+1,z:p.z*2+1}),key=p=>p.z*M.GRID+p.x;
+ function routeMap(net,root){const next=new Int16Array(M.GRID*M.GRID).fill(-1),seen=new Uint8Array(next.length),q=[root];seen[root]=1;for(let i=0;i<q.length;i++){for(const n of net.neighbors(q[i]))if(!seen[n]){seen[n]=1;next[n]=q[i];q.push(n)}}return next}
+ function lane(q){
+  const pts=[];let length=0;
+  const push=(x,z)=>{const p=pts.at(-1);if(p)length+=Math.hypot(x-p.x,z-p.z);pts.push({x,z,s:length})};
+  for(let i=q.chain.length-1;i>=0;i--){const b=q.chain[i],p=center(b),a=center(q.chain[i+1]||q.connection),d=center(q.chain[i-1]||{x:b.x-q.entry.dx,z:b.z-q.entry.dz});
+   const A={x:(p.x+a.x)/2,z:(p.z+a.z)/2},B={x:(p.x+d.x)/2,z:(p.z+d.z)/2};
+   for(let j=0;j<=12;j++){if(pts.length&&j===0)continue;const t=j/12,u=1-t;push(u*u*A.x+2*u*t*p.x+t*t*B.x,u*u*A.z+2*u*t*p.z+t*t*B.z)}
+  }
+  return {pts,length};
+ }
+ function sample(l,s){const a=l.pts;s=Math.max(0,Math.min(l.length,s));let i=1;while(i<a.length-1&&a[i].s<s)i++;const p=a[i-1],q=a[i],t=(s-p.s)/Math.max(.00001,q.s-p.s);return {x:p.x+(q.x-p.x)*t,z:p.z+(q.z-p.z)*t,heading:Math.atan2(q.x-p.x,q.z-p.z)}}
+ function seat(r,i){const slot=r.def.slots[i],f=M.footprint(r.build.id,r.build.x,r.build.z,r.build.rot),a=r.build.rot*Math.PI/2+r.angle,c=Math.cos(a),s=Math.sin(a);return {x:(f.x+f.w/2)*2+slot.x*c-slot.z*s,z:(f.z+f.h/2)*2+slot.x*s+slot.z*c,y:slot.y,heading:-a}}
+ function create(){
+  let rides=new Map(),net=null,park=null;
+  function sync(builds,network){
+   net=network;park={builds};const map=M.occupancy(park),next=new Map();
+   for(const b of builds){const def=M.items[b.id]?.ride;if(!def)continue;
+    const id=M.ownerKey(b),q=M.queueInfo(park,id,map),exit=M.buildingPorts(b).find(p=>p.role==='exit'),entryKey=q?.connection?key(q.connection):-1,exitKey=exit?key(exit):-1;
+    const ready=!!(q?.complete&&q.chain.length&&entryKey>=0&&exitKey>=0&&net.distance[entryKey]>=0&&net.distance[exitKey]>=0);
+    const r=rides.get(id)||{id,phase:'loading',angle:0,time:0,waiting:0,queue:[],riders:[],cycles:0,condition:100,revenue:0};
+    Object.assign(r,{build:b,def,ready,entryKey,exitKey,lane:ready?lane(q):null,route:ready?routeMap(net,entryKey):null,queueTiles:q?.chain.length||0});
+    next.set(id,r);
+   }rides=next;
+  }
+  const price=r=>r.build.price??r.def.price;
+  const open=r=>r.build.open!==false;
+  const eligible=g=>[...rides.values()].filter(r=>r.ready&&open(r)&&g.money>=price(r)&&r.queue.length<r.queueTiles&&g.lastRide!==r.id&&(!g.mobility||g.mobility!=='wheelchair'||r.def.accessible!==false));
+  function destination(g,random){const pool=eligible(g);if(!pool.length)return null;return pool[Math.min(pool.length-1,Math.floor(random()*pool.length))]}
+  function join(g,r){
+   if(!r?.ready||!open(r)||r.queue.length>=r.queueTiles||g.money<price(r)||r.queue.at(-1)?.queueS<1.55)return false;
+   g.stage='queue';g.rideId=r.id;g.node=null;g.target=null;g.queueS=0;g.y=0;Object.assign(g,sample(r.lane,0));r.queue.push(g);return true;
+  }
+  function discharge(g,r){
+   const p=center({x:r.exitKey%M.GRID,z:Math.floor(r.exitKey/M.GRID)});g.x=p.x;g.z=p.z;g.y=0;g.node=r.exitKey;g.target=null;g.previous=-1;g.stage='wandering';g.rideId=null;g.lastRide=r.id;g.ridesTaken=(g.ridesTaken||0)+1;g.elapsed=0;g.boredom=0;g.mood=Math.min(100,g.mood+28);g.thought='enjoyed';g.cooldown=5;g.seat=-1;
+  }
+  function tick(dt,onPayment){
+   for(const r of rides.values()){
+    if(!r.ready)continue;
+    if(r.phase==='running'){
+     r.time+=dt;r.angle=(r.angle+r.def.spinRate*dt)%(Math.PI*2);
+     for(const g of r.riders)Object.assign(g,seat(r,g.seat));
+     if(r.time>=r.def.duration){for(const g of r.riders)discharge(g,r);r.riders=[];r.phase='loading';r.time=0;r.waiting=0;r.cycles++;r.condition=Math.max(0,r.condition-.35)}
+    }
+    for(let i=0;i<r.queue.length;i++){
+     const g=r.queue[i],limit=i===0?r.lane.length:Math.max(0,r.queue[i-1].queueS-1.55);
+     const before=g.queueS;g.queueS=Math.min(limit,g.queueS+g.pace*dt);g.walk+=(g.queueS-before)*5;Object.assign(g,sample(r.lane,g.queueS));g.thought='queue';
+    }
+    if(r.phase!=='loading')continue;
+    if(!open(r)){if(r.queue.length){const g=r.queue.pop();const p=center({x:r.entryKey%M.GRID,z:Math.floor(r.entryKey/M.GRID)});Object.assign(g,p,{stage:'wandering',node:r.entryKey,target:null,rideId:null,cooldown:4,y:0})}continue}
+    while(r.queue.length&&r.riders.length<r.def.slots.length&&r.queue[0].queueS>=r.lane.length-.03){
+     const g=r.queue.shift(),fee=price(r);
+     if(g.money<fee){discharge(g,r);continue}
+     g.money-=fee;onPayment(fee);r.revenue+=fee;g.stage='riding';g.seat=r.riders.length;g.thought='riding';Object.assign(g,seat(r,g.seat));r.riders.push(g);
+    }
+    if(r.riders.length)r.waiting+=dt;else r.waiting=0;
+    if(r.riders.length===r.def.slots.length||r.riders.length>=r.def.minRiders&&r.waiting>=3||r.riders.length&&r.waiting>=r.def.wait){r.phase='running';r.time=0}
+   }
+  }
+  function protects(builds,b,guests){
+   if(![...rides.values()].some(r=>r.queue.length||r.riders.length))return false;
+   const altered=builds.filter(o=>o!==b),state={builds:altered},map=M.occupancy(state);
+   for(const r of rides.values()){if(!r.queue.length&&!r.riders.length)continue;if(b===r.build||b.id==='queue'&&b.owner===r.id)return true;
+    if(M.publicPath(b.id)){const q=M.queueInfo(state,r.id,map);if(!q?.complete||key(q.connection)!==r.entryKey||key(b)===r.exitKey)return true;
+     // Check both access points remain connected to the main gate.
+     const paths=new Set(altered.filter(o=>M.publicPath(o.id)).map(key)),seen=new Set(),work=[];
+     for(let x=18;x<=21;x++){const k=39*M.GRID+x;if(paths.has(k)){seen.add(k);work.push(k)}}
+     for(let i=0;i<work.length;i++){const k=work[i],x=k%M.GRID;for(const n of [x>0?k-1:-1,x<M.GRID-1?k+1:-1,k-M.GRID,k+M.GRID])if(paths.has(n)&&!seen.has(n)){seen.add(n);work.push(n)}}
+     if(!seen.has(r.entryKey)||!seen.has(r.exitKey))return true;
+    }
+   }return false;
+  }
+  return {sync,destination,join,tick,protects,price,open,get rides(){return rides}};
+ }
+ return {create,lane,sample,seat};
+})();
+if(typeof module!=='undefined')module.exports=ParkRides;
