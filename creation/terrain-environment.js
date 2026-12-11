@@ -46,9 +46,16 @@ const TerrainEnvironment=(()=>{
  function vertex(m,x,y,z,n,c){const i=m.positions.length/3;m.positions.push(x,y,z);m.normals.push(...n);m.colors.push(...c.map(v=>v/255));return i}
  function finish(m){return {positions:new Float32Array(m.positions),normals:new Float32Array(m.normals),colors:new Float32Array(m.colors),indices:new Uint16Array(m.indices),triangles:m.indices.length/3}}
  function waterMesh(t){const level=t.environment.waterHeight;if(level===null||!t.environment.counts[0])return null;const m=geometry(),n=64;for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=x/(n-1),v=y/(n-1),h=C.sample(t,u,v);vertex(m,u*2-1,level/t.world*2,v*2-1,[0,1,0],waterColor(h,level));if(x<n-1&&y<n-1){const a=y*n+x,b=a+1,c=a+n,d=c+1;m.indices.push(a,c,b,b,c,d)}}return finish(m)}
- function inlandMesh(t){const g=t.geography;if(!g)return null;const m=geometry(),n=g.n,half=.5/(n-1),global=t.environment.waterHeight;
+ function legacyInlandMesh(t){const g=t.geography;if(!g)return null;const m=geometry(),n=g.n,half=.5/(n-1),global=t.environment.waterHeight;
  for(let i=0;i<g.wet.length;i++){if(!g.wet[i])continue;const u=(i%n)/(n-1),v=Math.floor(i/n)/(n-1),level=g.levels[i],h=C.sample(t,u,v);if(h>=level||(global!==null&&level<=global))continue;const a=m.positions.length/3;if(a+4>65535)break;const y=level/t.world*2+.0003,col=waterColor(h,level);for(const [x,z] of [[u-half,v-half],[u+half,v-half],[u-half,v+half],[u+half,v+half]])vertex(m,clamp(x,0,1)*2-1,y,clamp(z,0,1)*2-1,[0,1,0],col);m.indices.push(a,a+2,a+1,a+1,a+2,a+3)}
  return m.indices.length?finish(m):null}
+ // Shared-edge shoreline clipping of the interpolated local water field.
+ function inlandMesh(t){const g=t.geography;if(!g||!g.wet.some(Boolean))return null;if(g.version!==2)return legacyInlandMesh(t);const m=geometry(),n=112,global=t.environment.waterHeight,points=[],vertices=new Map();
+ for(let z=0;z<n;z++)for(let x=0;x<n;x++){const u=x/(n-1),v=z/(n-1),h=C.sample(t,u,v),q=G.waterField(g,u,v),level=q.coverage?q.level:h,sign=Math.min((q.coverage-.22)*Math.max(1,t.settings.riverDepth),level-h,global===null?Infinity:level-global);points.push({id:z*n+x,u,v,h,level,sign})}
+ function add(p,key){if(vertices.has(key))return vertices.get(key);const i=vertex(m,p.u*2-1,p.level/t.world*2+.00015,p.v*2-1,[0,1,0],waterColor(p.h,p.level));vertices.set(key,i);return i}
+ function edge(a,b){const key='e'+Math.min(a.id,b.id)+':'+Math.max(a.id,b.id);if(vertices.has(key))return vertices.get(key);const k=clamp(a.sign/(a.sign-b.sign),0,1),mix=(x,y)=>x+(y-x)*k;return add({u:mix(a.u,b.u),v:mix(a.v,b.v),h:mix(a.h,b.h),level:mix(a.level,b.level)},key)}
+ function tri(ids){const poly=[];for(let i=0;i<3;i++){const a=points[ids[i]],b=points[ids[(i+1)%3]];if(a.sign>0)poly.push(add(a,'v'+a.id));if((a.sign>0)!==(b.sign>0))poly.push(edge(a,b))}for(let i=1;i+1<poly.length;i++)m.indices.push(poly[0],poly[i],poly[i+1])}
+ for(let z=0;z<n-1;z++)for(let x=0;x<n-1;x++){const a=z*n+x,b=a+1,c=a+n,d=c+1;tri([a,c,b]);tri([b,c,d])}return m.indices.length?finish(m):null}
  function vegetationMesh(t,terrainMeshN=192){const m=geometry(),scale=2/t.world;
  // Anchor props to the actual reduced-detail preview surface, not floating above it.
  function previewHeight(u,v){const x=u*(terrainMeshN-1),y=v*(terrainMeshN-1),i=Math.min(terrainMeshN-2,Math.floor(x)),j=Math.min(terrainMeshN-2,Math.floor(y)),a=x-i,b=y-j,d=1/(terrainMeshN-1),h00=C.sample(t,i*d,j*d),h10=C.sample(t,(i+1)*d,j*d),h01=C.sample(t,i*d,(j+1)*d),h11=C.sample(t,(i+1)*d,(j+1)*d);return a+b<=1?h00+(h10-h00)*a+(h01-h00)*b:h11+(h01-h11)*(1-a)+(h10-h11)*(1-b)}

@@ -14,18 +14,29 @@ const TerrainGeography=(()=>{
  for(let i=0;i<size;i++){const x=i%n,y=Math.floor(i/n);if(x===0||y===0||x===n-1||y===n-1)add(i,-1)}
  while(heap.length){const i=pop();order.push(i);const x=i%n,y=Math.floor(i/n);for(const [dx,dy] of D){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=n||yy>=n)continue;const j=yy*n+xx;if(!seen[j])add(j,i)}}
  const flow=new Float32Array(size).fill(1);for(let k=order.length-1;k>=0;k--){const i=order[k];if(parent[i]>=0)flow[parent[i]]+=flow[i]}return {filled,parent,flow,order}}
+ // Bounded shallow-water transport, with sediment capacity and conservative outgoing flux.
+ function hydraulic(a,n,steps,strength,deposition,spacing){const size=a.length,w=new Float32Array(size),sed=new Float32Array(size);let runoff=0;for(let k=0;k<steps;k++){const dw=new Float32Array(size),ds=new Float32Array(size),dh=new Float32Array(size);for(let i=0;i<size;i++)w[i]+=.18*strength;
+ for(let i=0;i<size;i++){const x=i%n,y=Math.floor(i/n),head=a[i]+w[i];let sum=0,slope=0;const next=[];for(const [dx,dy] of D){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=n||yy>=n)continue;const j=yy*n+xx,drop=Math.max(0,head-a[j]-w[j]);if(drop){next.push([j,drop]);sum+=drop;slope=Math.max(slope,drop/(spacing*Math.hypot(dx,dy)))}}const out=Math.min(w[i]*.55,sum*.18),cap=out*Math.sqrt(slope)*15*strength;
+ let load=sed[i];if(load<cap){const e=Math.min(a[i],(cap-load)*.35*strength);dh[i]-=e;load+=e;ds[i]+=e}else{const d=(load-cap)*deposition*.5;dh[i]+=d;load-=d;ds[i]-=d}
+ if(out>0&&sum>0){const move=load*out/w[i];dw[i]-=out;ds[i]-=move;for(const [j,drop] of next){dw[j]+=out*drop/sum;ds[j]+=move*drop/sum}}
+ if(x===0||y===0||x===n-1||y===n-1){const drain=w[i]*.2,loss=load*.2;dw[i]-=drain;ds[i]-=loss;runoff+=loss}}
+ for(let i=0;i<size;i++){a[i]=Math.max(0,a[i]+dh[i]);w[i]=Math.max(0,w[i]+dw[i])*.82;sed[i]=Math.max(0,sed[i]+ds[i])}}
+ for(let i=0;i<size;i++)a[i]+=sed[i];return runoff}
+ function waterField(g,u,v){if(!g)return {coverage:0,level:0};const n=g.n,x=clamp(u,0,1)*(n-1),y=clamp(v,0,1)*(n-1),a=Math.floor(x),b=Math.floor(y),c=Math.min(n-1,a+1),d=Math.min(n-1,b+1),dx=x-a,dy=y-b;let coverage=0,level=0;for(const [i,w] of [[b*n+a,(1-dx)*(1-dy)],[b*n+c,dx*(1-dy)],[d*n+a,(1-dx)*dy],[d*n+c,dx*dy]])if(g.wet[i]){coverage+=w;level+=w*g.levels[i]}return {coverage,level:coverage?level/coverage:0}}
  function apply(t){const s=t.settings,n=Math.min(t.n,112),original=coarse(t,n),a=original.slice(),iterations=Math.round(s.erosionSteps),spacing=t.world/(n-1);
  if(s.thermal>0)thermal(a,n,iterations,s.thermal/100,spacing*(.16+s.talus/100*.72));
- // Flow-accumulation erosion is an approximation, not a fluid/sediment solver.
- if(s.hydraulic>0){for(let pass=0;pass<Math.max(1,Math.ceil(iterations/4));pass++){const d=drainage(a,n),delta=new Float32Array(a.length);for(let i=0;i<a.length;i++){const p=d.parent[i];if(p<0)continue;const drop=Math.max(0,a[i]-a[p]);const removed=Math.min(a[i],drop*.10*s.hydraulic/100*Math.min(1,Math.sqrt(d.flow[i])/9));delta[i]-=removed;delta[p]+=removed*s.sediment/100}for(let i=0;i<a.length;i++)a[i]=Math.max(0,a[i]+delta[i])}}
+ if(s.hydraulic>0)hydraulic(a,n,iterations,s.hydraulic/100,s.sediment/100,spacing);
+ if(s.terraces>0||s.cliffs>0){const step=s.terraceHeight,k=s.terraces/100,cl=s.cliffs/100;for(let i=0;i<a.length;i++){const x=a[i]/step,b=Math.floor(x),v=x-b,smooth=v*v*(3-2*v),edge=clamp((v-.32)/.36,0,1);a[i]=Math.max(0,a[i]+(step*(b+smooth)-a[i])*k+(step*(b+edge)-a[i])*cl*.55)}}
  const d=drainage(a,n),wet=new Uint8Array(a.length),levels=new Float32Array(a.length),carve=new Float32Array(a.length);let rivers=0,lakes=0;
  const threshold=Math.max(12,Math.round(n*n*(.028-s.rivers/100*.024)));
- for(let i=0;i<a.length;i++){const p=d.parent[i],x=i%n,y=Math.floor(i/n);if(s.lakes>0&&d.filled[i]-a[i]>=Math.max(1,8-s.lakes*.07)){wet[i]=2;levels[i]=d.filled[i];lakes++}
- if(s.rivers>0&&p>=0&&d.flow[i]>=threshold&&wet[i]!==2){const depth=Math.min(a[i],s.riverDepth*(.45+.55*Math.min(1,d.flow[i]/(threshold*4))));if(depth>.15){wet[i]=1;levels[i]=a[i]-depth*.26;carve[i]=Math.max(carve[i],depth);rivers++;const radius=1+Math.round(s.riverWidth/55);for(let dy=-radius;dy<=radius;dy++)for(let dx=-radius;dx<=radius;dx++){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=n||yy>=n)continue;const k=yy*n+xx,dist=Math.hypot(dx,dy);if(dist<=radius)carve[k]=Math.max(carve[k],depth*(1-dist/(radius+1))*.65)}}}}
+ const channel=new Uint8Array(a.length);if(s.lakes>0)for(let i=0;i<a.length;i++)if(d.filled[i]-a[i]>=Math.max(.6,7-s.lakes*.064)){wet[i]=2;levels[i]=d.filled[i];lakes++}
+ if(s.rivers>0){for(let i=0;i<a.length;i++)if(d.flow[i]>=threshold)channel[i]=1;
+ for(let i=0;i<a.length;i++)if(wet[i]===2&&d.parent[i]>=0&&wet[d.parent[i]]!==2){let p=d.parent[i];while(p>=0&&!channel[p]&&wet[p]!==2){channel[p]=1;p=d.parent[p]}}
+ for(const i of d.order){if(!channel[i]||wet[i]===2)continue;const p=d.parent[i],depth=Math.min(a[i],s.riverDepth*(.45+.55*Math.min(1,d.flow[i]/(threshold*4))));if(depth<=.15)continue;wet[i]=1;levels[i]=Math.max(0,a[i]-depth*.22,p>=0&&wet[p]?levels[p]:0);carve[i]=depth;rivers++;const x=i%n,y=Math.floor(i/n),r=.65+s.riverWidth/100*1.8;for(let dz=-Math.ceil(r);dz<=Math.ceil(r);dz++)for(let dx=-Math.ceil(r);dx<=Math.ceil(r);dx++){const xx=x+dx,yy=y+dz;if(xx<0||yy<0||xx>=n||yy>=n)continue;const k=yy*n+xx,dist=Math.hypot(dx,dz);if(dist<r)carve[k]=Math.max(carve[k],depth*(1-dist/r)*.8)}}}
  for(let i=0;i<a.length;i++)a[i]=Math.max(0,a[i]-carve[i]);
- if(s.thermal>0||s.hydraulic>0||s.rivers>0){const delta=a.map((v,i)=>v-original[i]);for(let y=0;y<t.n;y++)for(let x=0;x<t.n;x++){const i=y*t.n+x;t.heights[i]=Math.max(0,t.heights[i]+sampleGrid(delta,n,x/(t.n-1),y/(t.n-1)))}range(t)}
- t.geography={n,wet,levels,flow:d.flow,parent:d.parent,rivers,lakes};return t}
- function localWater(t,u,v,h){const g=t.geography;if(!g)return null;const x=Math.round(clamp(u,0,1)*(g.n-1)),y=Math.round(clamp(v,0,1)*(g.n-1)),i=y*g.n+x;return g.wet[i]&&h<g.levels[i]?g.levels[i]:null}
- return {sampleGrid,range,coarse,thermal,drainage,apply,localWater};
+ if(s.thermal>0||s.hydraulic>0||s.rivers>0||s.cliffs>0||s.terraces>0){const delta=a.map((v,i)=>v-original[i]);for(let y=0;y<t.n;y++)for(let x=0;x<t.n;x++){const i=y*t.n+x;t.heights[i]=Math.max(0,t.heights[i]+sampleGrid(delta,n,x/(t.n-1),y/(t.n-1)))}range(t)}
+ t.geography={version:2,n,wet,levels,flow:d.flow,parent:d.parent,rivers,lakes};return t}
+ function localWater(t,u,v,h){const g=t.geography;if(!g)return null;if(g.version===2){const q=waterField(g,u,v);return q.coverage>.22&&h<q.level?q.level:null}const x=Math.round(clamp(u,0,1)*(g.n-1)),y=Math.round(clamp(v,0,1)*(g.n-1)),i=y*g.n+x;return g.wet[i]&&h<g.levels[i]?g.levels[i]:null}
+ return {sampleGrid,range,coarse,thermal,hydraulic,drainage,apply,localWater,waterField};
 })();
 if(typeof module!=='undefined')module.exports=TerrainGeography;

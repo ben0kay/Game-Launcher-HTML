@@ -277,3 +277,5 @@ Terrain camera refinement: minimum orbit radius .006 normalized world units (wor
 
 ### GPS appearance
 The GPS page offers Classic and Nexus Dark skins. Nexus Dark uses OpenFreeMap Fiord vector streets with reduced POI labels, cyan guidance, and compact controls; the original OpenStreetMap raster map remains available and is tinted if the vector style cannot load. The skin preference is stored locally. Switching skins does not restart geolocation or clear route/trip state. Both basemaps require internet; public map, search and routing services have no guaranteed availability.
+
+Phase 4 geography completion pass: bounded 112² shallow-water sediment transport, capacity, deposition and edge runoff, lake outlet channels, continuous local water interpolation and clipped inland meshes, optional escarpment and terrace controls. Default-off preserves original base terrain. This is approximate, not a validated hydraulic solver; manual edits still follow drainage. Browser/GPU tests remain outstanding.

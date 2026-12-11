@@ -13,3 +13,5 @@ Preset: format "nexus-preset", version 1, name, settings; no height snapshot or 
 Height PNG: full-resolution 16-bit grayscale, row-major, min/max metres in companion JSON and PNG text metadata. Decode min + pixel/65535*(max-min). Colour, biome, water and slope PNGs are derived maps at up to 512². Slope grayscale maps 0–90 degrees to 0–255. OBJ is land-only preview at up to 192² in metres, no materials/props/water.
 
 For Perchance: give the AI this spec and the downloadable loader. Ask it to implement a file picker, call read, create terrain from heights and use spatial chunks/LOD and batched props. It is not a native Perchance format. Test importer in the target game. No secrets or executable code are stored in exported terrain JSON. 
+
+Geography v2 (optional geography.version=2) uses bilinear wet-cell coverage > .22 and weighted local water elevation. Updated loader handles both old and new water snapshots.

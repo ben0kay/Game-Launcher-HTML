@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-terrain-geography-finish","date":"2026-12-11","area":"Creation Studio","summary":"Expanded geography with hydraulic sediment transport, connected lake outlets, continuous inland water and cliff/terrace controls.","href":"creation-studio.html"},
   {"id":"2026-12-11-gps-nexus-dark","date":"2026-12-11","area":"GPS","summary":"Added optional Nexus Dark GPS skin with dark vector streets, cyan route styling, compact map controls, saved skin preference and original map fallback.","href":"gps.html"},
   {"id":"2026-12-11-terrain-close-camera","date":"2026-12-11","area":"Creation Studio","summary":"Extended terrain zoom to close-range inspection, added panning, distance readout and optional visual relief exaggeration without increasing mesh resolution.","href":"creation-studio.html"},
   {"id":"2026-12-11-terrain-size-library-export","date":"2026-12-11","area":"Creation Studio","summary":"Added adjustable world size, local preset and terrain libraries, exact snapshot JSON import/export, heightmaps, masks, OBJ and a Perchance integration kit.","href":"creation-studio.html"},

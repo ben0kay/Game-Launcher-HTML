@@ -43,6 +43,7 @@ jobs:
           node --check creation/terrain-geography.js
           node --check creation/terrain-edits.js
           node tests/test-geography-edits.cjs
+          node tests/test-geography-v2.cjs
           node tests/test-terrain-ui.cjs
           node --check creation/nexus-terrain-loader.js
           node --check creation/terrain-project.js
