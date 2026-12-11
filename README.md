@@ -382,3 +382,8 @@ The Dungeon Generator (`creation-dungeon.html`) now creates deterministic single
 
 ### Creation Studio — DUN-02 and DUN-03
 The dungeon workshop now supports five room footprint shapes and a themed mixture, adjustable spacing and irregularity, orthogonal or winding candidate routes, branching bias, extra graph connections and narrow-link chance. Flood-fill validates the final tile map. Graph-level dead ends, branches, extra links and narrow links are reported separately from physical navigation; intersecting corridors can produce unplanned connections. Six environment presets set distinct architectural layout parameters, shape families, room roles and 2D palettes (medieval, station, bunker, cavern, industrial, temple). The room-type view uses semantic metadata; actual 3D architecture and materials remain future phases. The deterministic engine returns room ownership, shape, role and route metadata for later mesh generation. No project save format has been introduced. Browser testing remains outstanding.
+
+
+Recipes now uses the shared portal submenu with Recipe catalog and Grocery list as same-document fragment destinations. Desktop parent pointers, mobile submenu styles and active state use the Nexus foundation. Grocery count, shopping mode, recipe state and cooking timers remain local. Kitchen offline cache v9 includes the new shared path assets.
+
+The hierarchy helper loads before feature scripts and its shared CSS loads last; all submenu pages use the same cache-versioned navigation assets to reduce layout drift during app startup.

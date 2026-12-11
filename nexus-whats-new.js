@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-recipes-shared-navigation","date":"2026-12-11","area":"Recipes","summary":"Integrated the recipe catalog and grocery list into the shared Recipes submenu, including the desktop hierarchy bubble, in-page switching and offline assets; standardized navigation startup across Creation Studio.","href":"recipes.html"},
   {"id":"2026-12-11-dungeon-02-03","date":"2026-12-11","area":"Creation Studio","summary":"Expanded Dungeon Generator with irregular room shapes, branching and extra corridor links, narrow passages, six environment presets and semantic room-type visualization.","href":"creation-dungeon.html"},
   {"id":"2026-12-11-dungeon-01","date":"2026-12-11","area":"Creation Studio","summary":"Launched Dungeon Generator DUN-01 with seeded connected room and corridor plans, compact settings, interactive 2D preview and a fourteen-phase interior environment roadmap.","href":"creation-dungeon.html"},
   {"id":"2026-12-11-nav-path-token-defaults","date":"2026-12-11","area":"Nexus Core","summary":"Aligned desktop navigation pointer defaults with the shared design-token validation rules.","href":"creation-assets.html"},

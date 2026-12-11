@@ -11,7 +11,7 @@ for(const file of fs.readdirSync(root).filter(x=>x.endsWith('.html'))){
  if(html.includes('<header class="portal-header"')&&!Object.hasOwn(routes,file))throw Error('Register new portal page: '+file);
 }
 for(const href of new Set([brand.home,brand.icon,...Object.values(groups).flatMap(g=>g.links.map(l=>l[0]))])){
- if(!fs.existsSync(path.join(root,href)))throw Error('Missing navigation target: '+href);
+ if(!fs.existsSync(path.join(root,href.split('#')[0])))throw Error('Missing navigation target: '+href);
 }
 for(const file of files){const full=path.join(root,file),html=fs.readFileSync(full,'utf8'),next=renderPage(file,html);if(next!==html)pending.push({file,full,next})}
 if(check&&pending.length){console.error('Stale generated navigation: '+pending.map(x=>x.file).join(', '));console.error('Run node core/sync-navigation.cjs and commit the generated HTML.');process.exitCode=1}

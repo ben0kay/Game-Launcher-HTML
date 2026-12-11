@@ -250,49 +250,6 @@
       }
     },
     {
-      "id": "recipes-html-6",
-      "path": "kitchen/kitchen.css",
-      "family": "tabs",
-      "selector": ".kitchen-tab",
-      "order": [
-        "display",
-        "align-items",
-        "justify-content",
-        "gap",
-        "min-height",
-        "padding",
-        "border",
-        "border-radius",
-        "background",
-        "color",
-        "font-weight"
-      ],
-      "overrides": {
-        "display": "inline-flex",
-        "align-items": "center",
-        "justify-content": "center",
-        "gap": "var(--nexus-space-9,9px)",
-        "padding": "10px 17px",
-        "border-radius": "var(--nexus-radius-10,10px)",
-        "background": "var(--nexus-skin-bg-131c2b,#131c2b)"
-      }
-    },
-    {
-      "id": "recipes-html-7",
-      "path": "kitchen/kitchen.css",
-      "family": "selected",
-      "selector": ".kitchen-tab[aria-pressed=true]",
-      "order": [
-        "color",
-        "background",
-        "border-color"
-      ],
-      "overrides": {
-        "background": "var(--nexus-skin-bg-203b34,#203b34)",
-        "border-color": "var(--nexus-skin-edge-466359,#466359)"
-      }
-    },
-    {
       "id": "recipes-html-8",
       "path": "kitchen/kitchen.css",
       "family": "disclosure",

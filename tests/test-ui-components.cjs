@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const {registry,render,renderFile}=require('../core/ui-renderer.cjs'),UI=require('../core/ui.js');
 const root=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
-assert(registry.bindings.length>=86);assert.equal(new Set(registry.bindings.map(b=>b.id)).size,registry.bindings.length);
+assert(registry.bindings.length>=84);assert.equal(new Set(registry.bindings.map(b=>b.id)).size,registry.bindings.length);
 for(const file of new Set(registry.bindings.map(b=>b.path))){
  const html=read(file);assert.equal(renderFile(file,html),html,file+' stale CSS');
  const b=registry.bindings.find(b=>b.path===file),rule=render(b);

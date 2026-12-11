@@ -3,6 +3,7 @@
 // Keep the existing visual hierarchy and active-state semantics until explicitly redesigned.
 const groups={
  main:{className:'portal-nav',label:'Main navigation',links:[['index.html','Home'],['arcade.html','Games'],['recipes.html','Recipes'],['news.html','News'],['watchlist.html','Watchlist'],['planner.html','Life Planner'],['gps.html','GPS']]},
+ recipes:{className:'portal-subnav',label:'Recipes sections',links:[['recipes.html#recipes','Recipe catalog',{id:'recipeTab',controls:'recipeView'}],['recipes.html#groceries','Grocery list',{id:'groceryTab',controls:'groceryView',badge:'groceryBadge'}]]},
  games:{className:'portal-subnav',label:'Games sections',links:[['arcade.html','Game library'],['prompt-toolbox.html','Prompt Toolbox'],['creation-studio.html','Creation Studio']]},
  studio:{className:'studio-tabs',label:'Creation Studio tools',links:[['creation-studio.html','◈ Terrain Generator'],['creation-dungeon.html','▦ Dungeon Generator'],['creation-texture.html','▧ Texture Maker'],['creation-planet.html','◉ Planet Generator'],['creation-assets.html','◇ Asset Tools']]},
  news:{className:'news-subnav',label:'News Station sections',links:[['news.html','◉ World News'],['news-local.html','⌖ Local GTA'],['news-space.html','Space & Technology']]},
@@ -16,9 +17,10 @@ function add(file,main,sections=[],mainCurrent='page'){
  if(routes[file])throw Error('Duplicate route: '+file);
  routes[file]=[{group:'main',active:main,current:mainCurrent},...sections.map(([group,active,current='page'])=>({group,active,current}))];
 }
-for(const [file] of groups.main.links)if(!['arcade.html','news.html'].includes(file))add(file,file);
+for(const [file] of groups.main.links)if(!['arcade.html','news.html','recipes.html'].includes(file))add(file,file);
 add('nexus-roadmap.html','index.html',[],'true');
 add('dev-options.html','index.html',[],'true');
+add('recipes.html','recipes.html',[['recipes','recipes.html#recipes']]);
 add('arcade.html','arcade.html',[['games','arcade.html']]);
 add('prompt-toolbox.html','arcade.html',[['games','prompt-toolbox.html']],'true');
 for(const [file] of groups.studio.links){

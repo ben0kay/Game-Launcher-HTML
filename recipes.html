@@ -1,22 +1,19 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><script src="core/settings.js?v=1"></script><script src="core/appearance.js?v=2"></script><script src="core/performance.js?v=1" defer></script><link rel="stylesheet" href="core/design-tokens.css?v=1"><link rel="stylesheet" href="core/themes.css?v=1">
+<meta charset="utf-8"><script src="core/settings.js?v=1"></script><script src="core/appearance.js?v=2"></script><script src="core/performance.js?v=1" defer></script><script src="core/navigation-path.js?v=2" defer></script><link rel="stylesheet" href="core/design-tokens.css?v=1"><link rel="stylesheet" href="core/themes.css?v=1">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark"><meta name="theme-color" content="#142420"><link rel="manifest" href="kitchen.webmanifest"><link rel="apple-touch-icon" href="images/kitchen/icon-192.png">
 <title>Recipes · Ben's Nexus</title>
-<link rel="stylesheet" href="kitchen/kitchen.css?v=core06">
+<link rel="stylesheet" href="kitchen/kitchen.css?v=nav09">
 <link rel="stylesheet" href="portal-header.css?v=core05">
-<link rel="icon" href="nexus-icon.svg" type="image/svg+xml"><script src="nexus-history.js?v=1" defer></script></head>
+<link rel="icon" href="nexus-icon.svg" type="image/svg+xml"><script src="nexus-history.js?v=1" defer></script><link rel="stylesheet" href="core/navigation-path.css?v=2"></head>
 <body>
 <header class="portal-header"><div class="portal-inner"><a class="portal-brand" href="index.html"><span class="portal-mark" aria-hidden="true"><img src="nexus-icon.svg" alt="" width="34" height="34"></span><span>BEN'S NEXUS</span></a><nav class="portal-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="arcade.html">Games</a><a href="recipes.html" aria-current="page">Recipes</a><a href="news.html">News</a><a href="watchlist.html">Watchlist</a><a href="planner.html">Life Planner</a><a href="gps.html">GPS</a></nav></div></header>
 <div class="shell">
 
 <main>
-<div class="kitchen-nav" aria-label="Kitchen sections">
-<button type="button" id="recipeTab" class="kitchen-tab" aria-pressed="true" aria-controls="recipeView">Recipe catalog</button>
-<button type="button" id="groceryTab" class="kitchen-tab" aria-pressed="false" aria-controls="groceryView">Grocery list <span class="kitchen-count" id="groceryBadge">0</span></button>
-</div>
+<nav class="portal-subnav" aria-label="Recipes sections" data-nexus-path-group="recipes" data-nexus-path-parent="main"><a href="recipes.html#recipes" id="recipeTab" aria-controls="recipeView" aria-current="page">Recipe catalog</a><a href="recipes.html#groceries" id="groceryTab" aria-controls="groceryView">Grocery list <span class="kitchen-count" id="groceryBadge">0</span></a></nav>
 <section class="hero"><div class="eyebrow">Personal recipe book</div><h1>Ben's Kitchen</h1><p>Simple, healthy meals for busy days. Batch cook, portion, refrigerate or freeze, and reheat when you're ready.</p></section>
 
 <div class="kitchen-utility"><button type="button" class="action" id="installKitchen">Install app</button><span id="installNote" class="muted kitchen-install-note" role="status"></span></div>
@@ -45,4 +42,4 @@
 </div></section>
 <noscript><p>Enable JavaScript to use the recipe catalog, serving calculator and grocery list.</p></noscript>
 </main><footer class="foot">BEN'S NEXUS · RECIPE COLLECTION</footer></div>
-<script src="kitchen/data.js?v=core06"></script><script src="kitchen/app.js?v=core06"></script></body></html>
+<script src="kitchen/data.js?v=core06"></script><script src="kitchen/app.js?v=nav09"></script></body></html>

@@ -233,3 +233,8 @@ Keep Dev Options as a compact horizontal tab strip (Appearance, Homepage layout,
 ### Desktop navigation path
 
 The central navigation renderer owns hierarchical desktop branch groups and their parent associations. Generated subnavigation includes data-nexus-path-group/parent and the shared core/navigation-path.css/js assets; do not add hand-coded bubbles or arrows to feature pages. The helper positions each bubble and pointer relative to its active parent, using the shared navigation-mobile breakpoint. It only updates on layout/resize/font events, not a continuous loop. Preserve the original mobile navigation and static no-JavaScript links. Add new groups to the existing registry and regenerate with node core/sync-navigation.cjs; run navigation, responsive and theme tests.
+
+
+Recipes uses the central navigation registry's `recipes` group, with same-document fragment links `recipes.html#recipes` and `recipes.html#groceries`. Optional link metadata preserves control IDs and the grocery count. Kitchen app switches views and active aria-current state without reloading; the shared renderer handles the parent bubble. Validate route targets without fragments. Preserve deep links, back/forward behavior, shopping mode, grocery count, recipe state and cooking timers. Update kitchen offline precache when changing shared submenu assets.
+
+The generated navigation path helper is loaded immediately after the shared performance bootstrap, before app-specific deferred scripts; its stylesheet remains last in the head to prevent feature overrides. Keep these managed assets consistent across all submenu pages, including Asset Tools.
