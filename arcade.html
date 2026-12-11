@@ -1377,104 +1377,169 @@ const GAMES = [
     ],
     "ideas": [
       {
-        "id": "main-expansion",
-        "title": "Main Expansion Plan",
-        "description": "The existing development roadmap, organized as one expansion path.",
+        "id": "vector-legacy-extension",
+        "title": "Major Plan 1 — Remaining Vector TD Systems",
+        "description": "Eight ordered phases adapting remaining mechanics from VECTOR_TD_2026 after the completed eight-phase Vector Survival roadmap. Build on the current Neon Bastion HTML, preserve its presentation and modes, and avoid reimplementing already completed economy, drone, power, enemy or wave systems.",
         "phases": [
           {
-            "title": "Phase 1 — Vector-style fortress survival & continuous pressure",
+            "id": "legacy-chassis",
+            "title": "Phase 1 — Player chassis & secondary abilities",
             "items": [
-              "Use the original VECTOR_TD_2026 gameplay direction as the reference: a freely built industrial fortress protecting a central CPU, with a directly controlled combat unit, rather than a conventional fixed-lane tower defense. Retain Neon Bastion's neon presentation, free building placement, existing controls, current six campaign missions and original endless mode.",
-              "Add an optional Vector Survival mode using the existing world generator, building catalogue, combat simulation and menus. Start with a configurable grace period, then introduce low-rate continuous baseline enemies that arrive even between major waves; the player should be able to mine, build, research and fight while under pressure.",
-              "Create separate data-driven baseline, cluster and major-wave schedules. Begin with baseline pressure and simple warned major assaults; later phases expand cluster formations and enemy abilities. Ordinary enemies must not permanently block a major-wave timer or prevent construction.",
-              "Expose elapsed survival time, next major assault countdown, active threats and a short directional warning in the existing HUD. Keep the interface minimal and distinguish baseline enemies from major-wave enemies internally.",
-              "Use a shared enemy spawn queue with capped active enemies, queued spawns and releases per update. Keep Classic modes on their original wave rules; test grace period, overlapping pressure, CPU destruction, restart and performance before expanding the roster."
-            ],
-            "id": "phase-1"
+              "Add a data-driven chassis selector to Vector Survival setup, based on the original Vector TD Assault, Heavy, Engineer and Support chassis. Keep the current Neon Bastion unit available as the default and retain all existing Classic/campaign controls and behavior.",
+              "Assault emphasizes speed and fire rate with a brief combat burst; Heavy trades mobility for hull/shield durability and a secondary explosive projectile; Engineer specializes in manual nearby structure repair; Support temporarily boosts nearby powered towers. Original Vector TD defines these abilities but its alternate-fire handlers are placeholders: implement working versions here rather than copying unfinished handlers.",
+              "Give chassis distinct geometric silhouettes, readable colors, a compact ability cooldown HUD and a dedicated rebindable ability input that does not conflict with firing, build controls or camera navigation. Offer clear stat comparisons before starting a run.",
+              "Use one chassis definition and stat modifier pipeline for base stats, run upgrades and temporary effects. Preserve the existing seven player upgrade tracks, respawn flow and resource accounting. Avoid stacking buffs recursively; test all chassis, targeting, cooldowns, death and restart."
+            ]
           },
           {
-            "title": "Phase 2 — Vector resource economy: Carbon, Silicon & Copper",
+            "id": "legacy-veterancy",
+            "title": "Phase 2 — Tower veterancy, tracking & recoil",
             "items": [
-              "Adapt the original Vector TD economy in the new mode: Credits as currency, Carbon, Silicon and Copper as physical raw materials, and Refined Carbon, Refined Silicon and Refined Copper as processed resources. Keep Neon Bastion's current Metal, Crystal, Components and Research economy unchanged in Classic modes.",
-              "Extend the existing seeded deposit generator to produce distinguishable resource clusters with clear resource colors, richer remote deposits and guaranteed accessible starter deposits. Reuse the existing map art, extractor placement validation and resource-node rendering.",
-              "Add resource-specific Carbon, Silicon and Copper Miners, plus matching storage buildings. A miner accumulates material in a local output hopper; storage capacity comes from compatible storage structures, rather than treating all mined material as instantly spendable.",
-              "Add a configurable Material Refinery with three recipes for refined Carbon, Silicon and Copper, using a shared recipe catalogue with input/output quantities, processing time and power requirements. Make early walls, basic towers and mining affordable before refined resources are needed.",
-              "Give each building a compact inventory/status display; show global stored, reserved and available resources separately. Credits need no physical warehouse. Existing Research can remain as an optional progression currency where useful.",
-              "Author all costs and resources through shared definitions and mode-specific economy settings, not scattered conditionals. Test mining, depletion, storage capacity, refinery input/output conservation and old mode compatibility."
-            ],
-            "id": "phase-2"
+              "Adapt Vector TD's per-tower experience and ten-rank progression. Grant experience for attributable damage or kills using explicit rules; award splash and beam credit once per actual damage event. Store rank/XP per building instance rather than mutating shared tower definitions.",
+              "Use modest rank bonuses to damage, range and cooldown (original defaults are approximately +1%, +0.5%, and -0.5% per rank). Show rank, progress and effective stats in the selected tower card; add restrained promotion effects and a small rank insignia.",
+              "Introduce configurable angular tracking speed and firing tolerance for directional weapons. Radial shockwaves and non-directional effects retain their existing rules. Add lightweight barrel recoil, muzzle flashes and recoil recovery without changing projectile damage or collision geometry.",
+              "Compose veterancy with existing research and status effects using a shared stat calculation. Preserve target priorities, ammo/energy consumption and old modes. Test destruction, target changes, splash attribution, upgrade stacking and performance with large tower districts."
+            ]
           },
           {
-            "title": "Phase 3 — Physical cargo drones & industrial supply chains",
+            "id": "legacy-foundations",
+            "title": "Phase 3 — Functional foundation flooring",
             "items": [
-              "Extend Neon Bastion's current hauler drones to reproduce Vector TD's physical logistics: miners produce into hoppers; cargo drones collect actual material and deliver it into compatible storage or industrial input buffers. Do not award spendable stock before delivery.",
-              "Use a shared cargo-job system with source, destination, resource type, reserved quantity, carried quantity and a small state machine. Reserve destination capacity before pickup and release reservations on delivery, cancellation, destination destruction or drone loss.",
-              "Connect Material Refineries to the same logistics system. Drones must fetch recipe inputs from storage and move refined output back into suitable storage; factories should visibly stop when inputs are missing or outputs are full.",
-              "Add specialized capacity hubs and an ammunition-capable logistics role as extension points for later phases. Preserve existing Drone Bays and ordinary haulers; avoid individual drone micromanagement.",
-              "Provide concise overlays for routes and cargo, with statuses such as waiting for storage, collecting, delivering, starved and output full. Add limited priority settings for critical supply jobs.",
-              "Use cached candidate destinations and staggered job searches rather than scanning all buildings every frame. Verify conservation during destruction, rerouting, full storage, blocked production, restart and large industrial districts."
-            ],
-            "id": "phase-3"
+              "Adapt the original Vector TD Accelerator Foundation, Reinforced Foundation and Shock Grid as a separate passable floor layer beneath ordinary structures. Do not repurpose the existing solid 3×3 Fortress Slab or change wall pathing.",
+              "Accelerator flooring grants a modest player movement/fire-rate bonus and fully supported towers a small fire-rate bonus. Reinforced flooring increases fully supported structure durability and modestly reduces damage to the player standing on it. Shock Grid uses local network power to damage ground enemies traversing it.",
+              "Use data-defined tile effects, full footprint coverage checks and a separate floor placement/removal tool with clear ghosts and drag painting. Prevent overlapping flooring bonuses or retroactive free healing; keep foundation modifiers reversible.",
+              "Use grid lookups and bounded shock damage ticks, not full-map scans. Verify ground navigation, flying enemies, loss of power, multi-cell building coverage, demolition, refunds and construction costs."
+            ]
           },
           {
-            "title": "Phase 4 — Independent energy networks & utility infrastructure",
+            "id": "legacy-capacity",
+            "title": "Phase 4 — Optional fortress capacity & administration",
             "items": [
-              "Follow Vector TD's Solar Generator, Energy Node and Energy Battery model using Neon Bastion's Solar Arrays, Relay Pylons, Flux Batteries and Fusion Reactors. Replace the single shared power pool only in Vector Survival with separate connected local networks.",
-              "Group mutually connected nodes into networks; attach nearby generators, batteries and consumers to a valid node. Isolated outposts with local generation should function independently, while disconnected consumers without supply should stop.",
-              "Maintain actual stored energy per battery. When a relay is destroyed or networks merge or split, redistribute connectivity without duplicating stored energy. Introduce critical/high/normal/low consumer priorities and small local energy buffers where needed.",
-              "Add a selectable energy overlay showing network boundaries or colors, links, generation, demand, battery charge and shortage states. Keep passive walls independent of power.",
-              "Introduce Vector-inspired utility structures: Credit Magnet for nearby dropped credits, Credit Uplink for an ongoing credit income role, Radar Array for extended detection, Restoration Array for repairs, and Shield Generator as a foundation for the next combat phase. Reuse existing repair behavior where appropriate instead of duplicating it.",
-              "Rebuild topology only when infrastructure changes or at a bounded maintenance interval. Test isolated networks, overlapping nodes, brownouts, battery split/merge, destroyed relays and independent outposts."
-            ],
-            "id": "phase-4"
+              "Introduce an optional Vector Survival capacity-rule toggle, default off, based on the original tower, defense, economy, infrastructure and foundation categories. Do not limit existing unrestricted games.",
+              "Add Tower Operations Hub, Defense Coordination Hub, Economy Administration Hub, Infrastructure Control Hub and Foundation Control Hub. Each increases its own category's capacity; keep these separate from the existing Distribution Hub, which is a material warehouse.",
+              "Expose current usage, limit and construction costs in build tabs. Count multi-cell or special structures by data-defined capacity weights; provide configurable starting limits so the mode can be balanced independently.",
+              "If a hub is destroyed, never delete existing buildings. Block further construction in an over-capacity category until capacity is restored. Allow necessary recovery infrastructure to be rebuilt without deadlocking the player; test hub demolition, restart and disabled-rule compatibility."
+            ]
           },
           {
-            "title": "Phase 5 — Fabricators, ammunition & specialized Vector towers",
+            "id": "legacy-construction",
+            "title": "Phase 5 — Timed construction & repair",
             "items": [
-              "Extend the Material Refinery chain with a Fabricator and Ammunition Storage. Add Bullets and Explosives using configurable recipes based on refined resources, with physical delivery via the existing cargo system. Keep quantities and recipes easy to rebalance.",
-              "Give selected ballistic towers a local ammunition magazine and resupply request. Firing consumes ammunition, empty towers wait for delivery, and demolition or destruction handles remaining stock consistently. Energy weapons instead draw power; retain a low-cost basic defensive option so a temporary supply failure is recoverable.",
-              "Expand or adapt the current tower roster to reflect the original Vector TD catalogue: Basic Tower, Anti-Air Tower, Twin Minigun, Explosive Cannon, Shield Laser, Sniper Tower, Cryo Tower, Stasis Tower, Disruptor Tower, Mortar Tower, AA Rocket Tower and Shockwave Tower. Reuse existing Neon Bastion equivalents wherever possible rather than creating redundant towers.",
-              "Distinguish projectile damage, explosive splash, continuous shield-stripping beams, slowing, stasis/control and radial shockwaves. Make Shield Laser effective against shields but relatively weak against exposed hull; give anti-air weapons explicit target eligibility and mortar minimum-range behavior.",
-              "Expose ammunition, energy, target priorities, range and operational status on selected towers. Add warning indicators for disconnected power, ammunition shortage and blocked logistics without filling the battlefield with text.",
-              "Use shared tower, weapon, projectile, beam and status-effect definitions. Balance industrial throughput against ammunition demand; test delivery, magazine consumption, target eligibility, status expiry, splash damage and original Classic tower behavior."
-            ],
-            "id": "phase-5"
+              "Add optional timed construction to Vector Survival using per-building durations and a shared construction-state runtime. Small walls and floor tiles should complete quickly; large refineries, reactors and advanced towers take longer. Keep Classic construction behavior unchanged.",
+              "Pay once when placing a blueprint, reserve the footprint, display a readable scaffold/progress effect and activate the building's combat, production, logistics and power roles only after completion. Define clear unfinished-building collision, damage and cancellation/refund rules.",
+              "Allow the Engineer chassis to accelerate nearby construction as well as repair completed structures. Use bounded assistance modifiers and prevent double charging or spawning duplicate buildings.",
+              "Reuse current build placement, resource ledger and topology dirty flags. Validate destruction mid-build, cancellation, CPU defeat, restart, power-network updates and simultaneous construction. Do not gate all building on new construction drones."
+            ]
           },
           {
-            "title": "Phase 6 — Vector enemy families, shields & tactical targeting",
+            "id": "legacy-utilities",
+            "title": "Phase 6 — Missing utility buildings & local support",
             "items": [
-              "Expand the existing enemy catalogue with behavior families inspired by VECTOR_TD_2026: Weak CPU Seeker, Building Hunter, Phaser, Single Shooter, Triple Shooter, Sniper, Kamikaze Exploder, Heavy Brute, Flying Drone, Heavy Flyer and Orbiting Gunship. Adapt existing Skitters, Crawlers, Spitters, Wasps and Bruisers where roles overlap.",
-              "Use distinct strategic targeting modes for CPU seekers, infrastructure hunters and enemies that target the player; keep target reacquisition bounded. Ordinary ground units should navigate around barriers when a route is available and breach structures when necessary; flying units bypass ground obstacles.",
-              "Implement a shared hull-and-shield damage system with shield capacity, regeneration rules and shield-specific weapon effectiveness. Add a visible temporary support shield for enemies protected by a Shield Generator and a localized friendly shield for structures; keep both systems readable and bounded.",
-              "Introduce telegraphed ranged attacks and specialized movement: phasing with clear visibility cues and defined collision rules, ranged stand-off shooters, orbiting gunships, and area-damage kamikazes. Avoid making enemies merely larger versions of each other.",
-              "Add reusable enemy abilities and modifier definitions so stronger Mk.II or shielded variants can reuse a base type. Make enemy visuals recognizable using Neon Bastion's geometric style.",
-              "Test pathing and blocked routes, player/building/CPU target selection, shield overflow and regeneration, phaser transitions, air eligibility, explosions and performance with hundreds of simulated enemies."
-            ],
-            "id": "phase-6"
+              "Finish the Credit Magnet, Credit Uplink and Radar Array that were specified in the earlier roadmap but absent from the current building catalogue. Use the existing resource, building, power and research definitions; retain Repair Bay and Aegis Dome as the existing repair/shield equivalents.",
+              "Credit Magnet collects nearby dropped credits with readable range and power requirements; prevent double collection with the player. Credit Uplink provides modest ongoing income when powered, with capped or diminishing stacking to prevent infinite passive-income exploits.",
+              "Radar Array introduces a powered sensor radius and visible sweep; initially show nearby threat markers and direction hints without changing ordinary enemy targeting. Provide range, operational status, power use and sensible unlock costs in the build menu and Codex.",
+              "Keep all three compatible with local energy networks and physical logistics. Test disconnected operation, overlapping coverage, destruction and economic balance. Reuse existing utilities instead of creating duplicate repair and shield systems."
+            ]
           },
           {
-            "title": "Phase 7 — Transporters, siege platforms & coordinated clusters",
+            "id": "legacy-intelligence",
+            "title": "Phase 7 — Fog of war, stealth & enemy variation",
             "items": [
-              "Build on existing enemy spawning and splitter behavior to add Vector-style Ground Transporter and Flying Transporter, with data-defined cargo, capped staggered releases and safe spawn positions. Prevent repeated releases or ground cargo appearing inside permanent terrain.",
-              "Add Shield Generator support enemies that pulse temporary shields onto nearby allied units, and Siege Beam Platform and Siege Rocket Platform enemies with clearly telegraphed long-range attacks on fortress infrastructure.",
-              "Introduce Centipede-style segmented enemies or coordinated followers as an optional advanced archetype; keep parent/child lifetime and movement rules explicit and cap spawned children. Preserve the existing Splitter behavior.",
-              "Expand the separate cluster layer from Phase 1 with authored weak, mixed, kamikaze, ranged, air, heavy, transport and air-support groups, plus an adaptive weighted cluster chosen from currently unlocked enemies.",
-              "Use reusable group definitions with entry direction, formation spacing, release timing, target doctrine and allowed modifiers. Include coordinated escorts and shielded assault groups; make side attacks and formations readable rather than random unfair spawns.",
-              "Validate cargo and group accounting, support-shield expiration, safe spawning, formation cleanup, projectile attacks and spawn caps. Use staggered updates and existing spatial hashing for large battles."
-            ],
-            "id": "phase-7"
+              "Introduce optional Vector Survival fog of war using separate currently-visible and previously-explored grid masks, refreshed at a bounded interval by the CPU, player, towers and powered Radar Arrays. Keep previously explored terrain readable while hiding current unseen enemy information.",
+              "Adapt the original stealth runtime into a clearly telegraphed stealth enemy modifier with close-range reveal and radar detection; concealment must be distinct from Phaser movement. Ensure towers cannot acquire unrevealed concealed targets, but existing shots and area effects resolve consistently.",
+              "Add the original Berserker archetype, a building hunter that accelerates as its hull is damaged, with a visible escalation cue and capped speed. Reuse existing modifier, group and spawn definitions rather than introducing a new enemy engine.",
+              "Keep ordinary pressure and major-wave warnings fair with fog enabled; never hide essential HUD, construction legality or critical CPU alerts. Test radar loss, cloak/reveal expiry, targeting, air/ground eligibility, minimap information and hundreds of enemies."
+            ]
           },
           {
-            "title": "Phase 8 — Major waves, milestones & complete Vector Survival progression",
+            "id": "legacy-profiles",
+            "title": "Phase 8 — Commander profiles & persistent progression",
             "items": [
-              "Complete the Vector-inspired layered pressure system with configurable baseline pressure, intermittent authored or adaptive clusters, sequential major waves and milestone-triggered encounters. Base unlocks on survival time and progression rather than only increasing enemy health.",
-              "Author a progression of named major assaults inspired by the source: Weak Swarm, Mixed Assault, Advanced Assault, Air Assault, Heavy Assault and Combined Assault. Add shielded and siege/transport combinations as later challenges. Provide warning time and direction before each major wave.",
-              "Add data-driven milestones such as First Blood Response and a 300-kill harvest event, inspired by the original named milestone catalogue; define thresholds and rewards explicitly rather than copying unverified source balance. Milestones fire once per run and do not block the main schedule.",
-              "Use authored wave groups and allowed enemy pools, with independent spawn modifiers and a late-game loop that repeats advanced encounters instead of restarting the weak introductory sequence. Keep difficulty growth bounded and allow ordinary pressure to continue between major waves.",
-              "Provide a compact Vector Survival scenario setup with seed, difficulty, pressure rate and optional advanced economy settings. Add separate survival records, major waves survived, enemy kills and industrial output summaries; keep Classic scores and campaign progression untouched.",
-              "Extend the existing Codex to document the new economy, power networks, tower logistics, enemies and pressure schedules. Validate all catalogue references, run restart, loss, milestone uniqueness, save migration where applicable, offline export and long-run performance. Do not add unrelated exploration RPG systems, new campaigns or prestige mechanics simply to increase content."
-            ],
-            "id": "phase-8"
+              "Add optional local commander profiles inspired by the original Vector TD's three save slots, including names, lifetime kills, buildings constructed, campaign completion, Vector Survival records and unlocked achievements. Preserve current legacy records through versioned migration without requiring a profile.",
+              "Keep individual-run upgrades separate from profile unlocks. Start with modest sidegrade or cosmetic unlocks, chassis variants and scenario access; any permanent stat bonuses must be explicitly optional or excluded from standard scored survival.",
+              "Add a compact post-run summary with tower ranks, construction, industry, major assaults and player performance. Provide save/export/import and reset controls with confirmation, validation and safe defaults; avoid cloud services or accounts.",
+              "Run integration checks across all eight new phases and the previous completed Vector Survival systems: Classic/campaign isolation, seed repeatability, offline export, save compatibility and frame-time stress. Update the existing Codex and controls rather than replacing the game's UI."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fortress-evolution-light",
+        "title": "Major Plan 2 — Fortress Evolution",
+        "description": "Eight lightweight follow-up phases to deepen the existing fortress-builder and industrial survival loop. Intended after Major Plan 1, with independent optional systems where practical. No new strategic campaign, enemy territory simulation, faction system, RPG, or major engine rewrite.",
+        "phases": [
+          {
+            "id": "evolution-tower-variants",
+            "title": "Phase 1 — More defensive choices & tower specialization",
+            "items": [
+              "Extend the existing tower catalogue with a few distinct, balanced options: a cheap short-range burst sentry, a sustained precision beam, and a close-range interception turret for hostile projectiles where feasible. Reuse existing projectile, beam, targeting, energy and ammo systems; do not duplicate a tower with only different damage values.",
+              "Add one or two mutually exclusive per-tower sidegrades, such as range versus rate of fire or armor versus throughput. Show tradeoffs and costs in the existing selected-building card; preserve veteran XP when specializing.",
+              "Keep the starting arsenal accessible, gate advanced choices through existing research tiers, and ensure each addition has a distinct combat role. Test target eligibility, supply requirements and performance."
+            ]
+          },
+          {
+            "id": "evolution-industrial",
+            "title": "Phase 2 — Industry upgrades & production control",
+            "items": [
+              "Expand existing miners, refineries, fabricators and storage with a small set of research-gated sidegrades: faster mining versus power efficiency, larger output buffers, and higher processing throughput versus energy use.",
+              "Allow refinery/fabricator repeat recipes and a short optional production queue with clear input/output forecasts and low-stock targets. Keep physical cargo jobs and reservations authoritative; do not invent free resources or convert logistics into teleporting stock.",
+              "Add compact production-rate and bottleneck indicators for selected buildings, plus a district-wide summary of raw/refined materials and ammo production/consumption. Use sampled counters and bounded refresh rates."
+            ]
+          },
+          {
+            "id": "evolution-logistics",
+            "title": "Phase 3 — Cargo logistics quality of life",
+            "items": [
+              "Add an optional logistics priority overlay, with low/normal/high settings and a temporary emergency resupply flag for selected towers or industry. Reuse current job priorities and reservation logic instead of adding a competing dispatcher.",
+              "Offer a higher-capacity cargo drone sidegrade or improved Drone Bay that trades speed, capacity and power/cost; cap drone populations and keep ordinary drones useful. Add a clear 'why waiting' status for stranded jobs or insufficient storage.",
+              "Allow a configurable ammunition reserve threshold and automatic resupply request before magazines become empty. Avoid starvation of ordinary industry through bounded priority aging; test destroyed hubs, full buffers and drone losses."
+            ]
+          },
+          {
+            "id": "evolution-power",
+            "title": "Phase 4 — Local power resilience",
+            "items": [
+              "Deepen existing independent energy networks with per-network generation, demand, battery charge and estimated reserve duration. Make brownouts and disconnected structures easy to locate through the existing overlay.",
+              "Add a modest emergency capacitor or backup battery sidegrade that provides brief reserve power to a critical tower, radar or repair structure. It must charge from actual network surplus and never create energy.",
+              "Allow a manual emergency power-priority setting for critical consumers and a temporary economy-saving mode for nonessential production. Preserve existing topology rebuild rules and test network splits, merges and power recovery."
+            ]
+          },
+          {
+            "id": "evolution-building",
+            "title": "Phase 5 — Fortress layout & maintenance tools",
+            "items": [
+              "Add useful construction quality-of-life tools: drag placement of straight walls and foundation rows, quick rotate where relevant, repeat last building and an optional small reusable layout stamp (for example a wall corner or tower pair).",
+              "Use the existing placement validation, footprint reservation, capacity and construction rules for every individual piece. Show total estimated cost, invalid cells and partial placement rules; never bypass economy or allow overlaps.",
+              "Add a damaged-structure filter and one-click focus from alerts. Offer a modest repair priority setting for existing repair structures and an optional manual Engineer repair command. Keep management lightweight and avoid individual worker micromanagement."
+            ]
+          },
+          {
+            "id": "evolution-enemies",
+            "title": "Phase 6 — More interesting assault compositions",
+            "items": [
+              "Add a limited set of new authored groups using existing enemies: a shielded sniper escort, fast raiding pack, heavy siege column and a mixed air/ground distraction attack. Include a clear warning and predictable counters.",
+              "Introduce at most two modest enemy variants using the current modifier/ability system: an armored slow variant that resists light damage, and a volatile variant with a clearly visible delayed effect. Do not replace the existing pressure director or add persistent enemy bases.",
+              "Let later major assaults choose from a bounded mix of unlocked groups without changing the established milestone timing or independent baseline pressure. Preserve spawn caps, fairness, seeded behavior and the readability of attacks."
+            ]
+          },
+          {
+            "id": "evolution-maps",
+            "title": "Phase 7 — Map variety & survival presets",
+            "items": [
+              "Expand the existing seeded generator with a few optional map profiles: open plains, narrow rocky corridors, scattered obstacles and resource-rich frontier. Vary deposit spacing and terrain layout without introducing exploration quests or a new world simulation.",
+              "Expose map profile, resource abundance and obstacle density through the existing Vector Survival setup. Guarantee reachable starting deposits, usable CPU building space and at least one viable enemy approach; do not generate impossible starts.",
+              "Add a handful of named challenge presets that combine existing settings, such as Lean Industry, Heavy Assaults or Extended Grace. Keep default balance and old seeds stable where possible; document any generator-version changes."
+            ]
+          },
+          {
+            "id": "evolution-polish",
+            "title": "Phase 8 — Fortress feedback, statistics & balance",
+            "items": [
+              "Improve the existing visual language with subtle powered/idle/starved states, firing feedback, construction completion, damaged building effects and clearer attack direction indicators. Keep neon geometric art and make effects toggleable for performance.",
+              "Expand the post-run summary with resource throughput, downtime, ammo shortages, highest tower rank, major assaults and damage dealt by weapon family. Use accumulated counters rather than storing every combat event.",
+              "Review pacing across early mining, first defensive line, advanced industry and late assaults. Ensure cheap recovery options remain viable after supply failures; make optional rules independent and retain the current standard mode.",
+              "Test long survival runs with large bases, full drone traffic, fog, timed construction and all existing enemy groups. Profile frame time and cap visual effects, UI refresh and scanning workloads. Preserve Classic/campaign behavior and offline export; update Codex entries."
+            ]
           }
         ]
       }
