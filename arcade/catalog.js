@@ -8657,6 +8657,12 @@ const GAMES = [
         "items": [
           "Implemented v0.5.1: trees, benches and flower beds can share public path tiles. The path remains navigable, scenery is removed first, and queue lanes, ride ports and gate access remain clear."
         ]
+      },
+      {
+        "title": "Scenery collection — v0.5.2",
+        "items": [
+          "Implemented v0.5.2: 21 buildable scenery assets (18 new), in Trees, Flowers, Shrubs, Furniture and Decor. Compact nested category buttons, cached model-derived thumbnails, public-paving placement and original save IDs. Lamps, bins, seating and fountains are decorative only for now."
+        ]
       }
     ],
     "ideas": [
@@ -8804,6 +8810,13 @@ const GAMES = [
             "title": "Scenery refinement — Public paving",
             "items": [
               "Implemented v0.5.1: trees, benches and flower beds can share public path tiles. The path remains navigable, scenery is removed first, and queue lanes, ride ports and gate access remain clear."
+            ]
+          },
+          {
+            "id": "gpt-park-scenery-collection",
+            "title": "Scenery expansion — Asset families",
+            "items": [
+              "Implemented v0.5.2: 21 buildable scenery assets (18 new), in Trees, Flowers, Shrubs, Furniture and Decor. Compact nested category buttons, cached model-derived thumbnails, public-paving placement and original save IDs. Lamps, bins, seating and fountains are decorative only for now."
             ]
           }
         ]
