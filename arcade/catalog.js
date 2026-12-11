@@ -8637,6 +8637,12 @@ const GAMES = [
         "items": [
           "Smooth dawn, daylight, warm sunset and cool nights driven by the existing park clock. Construction markers remain readable. Building models and simulation remain unchanged."
         ]
+      },
+      {
+        "title": "Park personality — v0.4.7",
+        "items": [
+          "Colour-coded category tools, ten original illustrated catalogue cards, tactile button feedback, animated HUD values, live sun/moon clock and collapsible guide. Existing rides, water-channel bridges and game controls retained."
+        ]
       }
     ],
     "ideas": [
@@ -8713,6 +8719,13 @@ const GAMES = [
             "title": "Phase 4.4 — Player-built Splash Ride",
             "items": [
               "Implemented: point-by-point flat water circuits with undo, rounded channels, four-seat boats and pedestrian underpasses where later public paving crosses a completed channel."
+            ]
+          },
+          {
+            "id": "gpt-park-ui-personality",
+            "title": "UI refinement — Park personality",
+            "items": [
+              "Implemented v0.4.7: colourful category accents, illustrated build cards, tactile hover/press feedback, animated changes to cash/guest/mood values, sun/moon clock icon and collapsible park guide. Navy base, existing game controls and portrait layout retained. No simulation or renderer changes."
             ]
           },
           {
