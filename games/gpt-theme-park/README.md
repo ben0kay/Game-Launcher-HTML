@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.4.6
+# GPT Theme Park — v0.4.7
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -54,3 +54,7 @@ Complete the circuit and connect its queue and exit to the gate to open the ride
 ## Phase 4.4 — Ambient day/night lighting
 
 The existing saved simulation clock drives smooth cyclic ambient RGB and night-strength values from `ParkScene.daylight(minutes)`. Daylight retains original colours; sunrise begins at 05:00, sunset begins after 17:00, and full night starts at 21:00. The title scene stays in daylight. A single vertex-shader uniform applies the ambient tint; the background darkens with night strength. Placement previews, access arrows, grid and selection outlines retain their original contrast. Clock and simulation speeds are unchanged. Lighting changes do not rebuild geometry or add draw calls. No building meshes, emitters, local lights, lighting coverage or visitor behaviour have been altered. Future lights can use the shared night-strength input; physical illumination and shadows remain future work. Focused simulated renderer checks passed; actual browser appearance and performance remain unverified.
+
+## v0.4.7 — Park personality UI
+
+The existing navy skin now has colour-coded category accents, illustrated build cards using ten original local SVG symbols (including the Splash Ride), tactile button hover/pressed states, and a collapsible desktop park guide. The clock uses a sun/moon icon matching the existing lighting phase. Cash, guest count and mood animate briefly only when the displayed value changes; motion preferences and reduced-motion settings suppress the value animation, and the CSS respects reduced motion. Portrait controls remain compact and touch-friendly. All existing building, queue, track and simulation code is retained. No new 3D geometry, renderer passes, external assets or gameplay mechanics. Focused syntax, catalogue event wiring and HUD-change checks passed; actual browser layout and FPS remain unverified.
