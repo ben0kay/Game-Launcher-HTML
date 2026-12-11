@@ -8439,7 +8439,7 @@ const GAMES = [
     "file": "games/gpt-theme-park.html",
     "theme": "gpt-theme-park",
     "description": "A colourful 3D theme park tycoon interface prototype — explore Sunshine Meadows, browse construction categories and test the main menu and park HUD.",
-    "summary": "Phase 2 is a modular, independent GPT-built 3D park construction prototype. New parks begin with an empty 80 × 80 meadow, a colorful permanent entrance and an external access road. Pan, rotate and zoom the camera, drag rectangular paths with an animated build effect, place a carousel, a lemonade stand and scenery, then save your layout. Visitors, ride operation and income remain Phase 3.",
+    "summary": "Build a colorful 80 × 80 cartoon park from an empty meadow. Drag paths from the roadside entrance, place attractions and scenery, and watch individual visitors explore connected paths, develop needs, become bored and leave. Tap a guest to inspect their profile and mood. Rides, shop services and operating income remain future passes.",
     "contents": [
       {
         "title": "Phase 2 — Park construction",
@@ -8447,7 +8447,8 @@ const GAMES = [
           "Sunshine Meadows — 80 × 80 world units, 40 × 40 buildable tiles, empty grass and a permanent entrance connected to an external road.",
           "Construction — Three path materials, a carousel, lemonade stand, tree, flower bed and bench; snapped footprints, rotation, collision checks and cash deductions.",
           "Path editor — Drag up to 16 × 16 tiles, preview the price and footprint, release for a staggered tile-drop animation; a single tap builds one tile.",
-          "Removal — Select and remove a whole constructed object; no refund in this prototype."
+          "Removal — Select and remove a whole constructed object; no refund in this prototype.",
+          "Visitor-safe demolition — Paths cannot be removed if that would strand an active visitor."
         ]
       },
       {
@@ -8462,9 +8463,18 @@ const GAMES = [
       {
         "title": "Park interface & persistence",
         "items": [
-          "HUD — $25,000 starting cash, clock controls and six categories. Guests and rating remain placeholders.",
+          "HUD — $25,000 starting cash, clock controls, live guest count and average mood.",
           "Local saves — Construction layouts, cash, clock and speed are saved; existing Phase 1 saves migrate to an empty meadow.",
-          "Phase 3 — Visitor movement, working ride service and income remain planned."
+          "Main menu — Expandable versioned recent updates log; opens by default on desktop."
+        ]
+      },
+      {
+        "title": "Phase 3 — Visitor foundation",
+        "items": [
+          "Arrival & exit — Visitors enter from the external road only when a path reaches the gate. A shared graph prevents off-path walking and guides exits.",
+          "Guest profiles — Individual names, male/female gender, ages, access needs, different appearances, wheelchair and walking-aid variants.",
+          "Needs & thoughts — Hunger, thirst, toilet need, energy, mood and boredom evolve independently; overhead icons and tap-to-inspect detail.",
+          "Early park behavior — Guests wander, get bored and leave. No working ride queues, service, income or persistent active visitor records yet."
         ]
       }
     ],
@@ -8472,7 +8482,7 @@ const GAMES = [
       {
         "id": "gpt-park-foundation",
         "title": "Major Plan 1 — Living Theme Park",
-        "description": "Flexible roadmap inspired by Bullfrog's Theme Park World (1999): charming cartoon construction, purposeful visitors, animated rides and readable management. Phases 1, 2 and 2.1 are implemented in v0.2.1; portrait device verification is outstanding. Keep the scope light and revise phases as the game develops. Repository companion: games/gpt-theme-park/ROADMAP.md.",
+        "description": "Phases 1, 2, 2.1 and 3 visitor foundation implemented in v0.3. Flexible Bullfrog-inspired plan: working attractions and needs fulfillment follow. Device testing remains outstanding. Companion: games/gpt-theme-park/ROADMAP.md.",
         "phases": [
           {
             "id": "gpt-park-01",
@@ -8497,9 +8507,9 @@ const GAMES = [
           },
           {
             "id": "gpt-park-03",
-            "title": "Phase 3 — First operating park",
+            "title": "Phase 3 — Visitor foundation",
             "items": [
-              "Spawn small numbers of visitors from the public road and through the main gate. Walk on connected paths, select a reachable ride or shop, and introduce admission and basic spending. Use a shared, cached path graph rather than individual per-frame searches."
+              "Implemented v0.3: road arrivals, shared gate-connected path graph, individual ages, gender, access needs, hunger, thirst, toilet, energy, mood and boredom; wander and leave, with thought icons and inspection. Live visitors regenerate after loading a park. Admission, spending and destinations follow in Phases 4–5 and 8."
             ]
           },
           {
@@ -8567,15 +8577,15 @@ const GAMES = [
         "label": "Buildable tiles"
       },
       {
-        "value": "8",
-        "label": "Build items"
+        "value": "36",
+        "label": "Desktop guest cap"
       },
       {
-        "value": "3",
-        "label": "Render settings"
+        "value": "6",
+        "label": "Visitor needs"
       }
     ],
-    "updatedAt": "2026-12-11T19:14:04Z"
+    "updatedAt": "2026-12-11T19:25:11Z"
   },
   {
     "id": "wobble-park",
