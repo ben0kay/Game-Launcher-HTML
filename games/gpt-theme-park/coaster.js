@@ -16,6 +16,21 @@ const ParkCoaster=(()=>{
  bez([-10,1.9,5],[-10,1.5,7.5],[-9,1.25,8.5],start,16);
  points.pop(); // Closed implicitly by wrapping indices.
  const samples=points.map((p,i)=>{const a=points[(i+points.length-1)%points.length],b=points[(i+1)%points.length],t=[b.x-a.x,b.y-a.y,b.z-a.z],l=Math.hypot(...t)||1;const tangent=t.map(v=>v/l);let side=p.loop?[0,0,-1]:[-tangent[2],0,tangent[0]];const dot=side.reduce((sum,v,j)=>sum+v*tangent[j],0);side=side.map((v,j)=>v-dot*tangent[j]);const s=Math.hypot(...side)||1;side=side.map(v=>v/s);const up=[side[1]*tangent[2]-side[2]*tangent[1],side[2]*tangent[0]-side[0]*tangent[2],side[0]*tangent[1]-side[1]*tangent[0]];return {...p,tangent,side,up}});
- return {samples,loopCount:1,footprint:24};
+ const distances=[0];for(let i=0;i<samples.length;i++){const a=samples[i],b=samples[(i+1)%samples.length];distances.push(distances[i]+Math.hypot(a.x-b.x,a.y-b.y,a.z-b.z))}
+ const length=distances.at(-1),station=8.6,carSpacing=2.65,cars=3;
+ const normalize=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n)};
+ const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+ function sample(distance){const d=((distance%length)+length)%length;let lo=0,hi=samples.length;while(lo+1<hi){const mid=(lo+hi)>>1;if(distances[mid]<=d)lo=mid;else hi=mid}
+  const a=samples[lo],b=samples[(lo+1)%samples.length],t=(d-distances[lo])/(distances[lo+1]-distances[lo]),lerp=(x,y)=>x+(y-x)*t;
+  const forward=normalize(a.tangent.map((v,i)=>lerp(v,b.tangent[i])));let side=normalize(a.side.map((v,i)=>lerp(v,b.side[i])));const dot=side.reduce((sum,v,i)=>sum+v*forward[i],0);side=normalize(side.map((v,i)=>v-dot*forward[i]));const up=cross(side,forward);
+  return {x:lerp(a.x,b.x),y:lerp(a.y,b.y),z:lerp(a.z,b.z),forward,side,up}
+ }
+ // Precompute a time-to-distance lookup: slower on the lift, faster after the crest, brake at station.
+ const times=[0],travel=[0],steps=512;
+ for(let i=0;i<steps;i++){const d=length*(i+.5)/steps,p=sample(station+d),edge=Math.min(1,(d+.5)/4,(length-d+.5)/5),speed=Math.max(.85,(p.forward[1]>.18?2.3:p.forward[1]<-.15?7.5:5.6)*(.28+.72*edge));travel.push(length*(i+1)/steps);times.push(times.at(-1)+length/steps/speed)}
+ function progress(f){const t=Math.max(0,Math.min(1,f))*times.at(-1);let lo=0,hi=steps;while(lo+1<hi){const mid=(lo+hi)>>1;if(times[mid]<=t)lo=mid;else hi=mid}return travel[lo]+(travel[hi]-travel[lo])*(t-times[lo])/(times[hi]-times[lo])}
+ function pose(b,car,phase=0){const p=sample(station+progress(phase)-car*carSpacing),a=b.rot*Math.PI/2,c=Math.cos(a),s=Math.sin(a),turn=v=>[v[0]*c-v[2]*s,v[1],v[0]*s+v[2]*c];const pos=turn([p.x,p.y,p.z]);return {x:(b.x+6)*2+pos[0],y:pos[1],z:(b.z+6)*2+pos[2],forward:turn(p.forward),side:turn(p.side),up:turn(p.up)}}
+ function passenger(b,slot,phase){const p=pose(b,slot.car,phase),v=[p.x,p.y,p.z].map((v,i)=>v+p.forward[i]*slot.forward+p.side[i]*slot.lateral+p.up[i]*slot.y);return {x:v[0],y:v[1],z:v[2],heading:Math.atan2(p.forward[0],p.forward[2]),rideBasis:{right:p.side,up:p.up,forward:p.forward}}}
+ return {samples,loopCount:1,footprint:24,length,cars,station,carSpacing,sample,progress,pose,passenger};
 })();
 if(typeof module!=='undefined')module.exports=ParkCoaster;
