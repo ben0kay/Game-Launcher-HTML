@@ -18,6 +18,7 @@ function add(file,main,sections=[],mainCurrent='page'){
 }
 for(const [file] of groups.main.links)if(!['arcade.html','news.html'].includes(file))add(file,file);
 add('nexus-roadmap.html','index.html',[],'true');
+add('dev-options.html','index.html',[],'true');
 add('arcade.html','arcade.html',[['games','arcade.html']]);
 add('prompt-toolbox.html','arcade.html',[['games','prompt-toolbox.html']],'true');
 for(const [file] of groups.studio.links){

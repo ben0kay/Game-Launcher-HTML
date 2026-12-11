@@ -1,0 +1,1234 @@
+{
+  "themes": {
+    "midnight": {
+      "name": "Midnight",
+      "scheme": "dark",
+      "bg": "#070b13",
+      "panel": "#101827",
+      "news": "#111b2b",
+      "border": "#34445d",
+      "text": "#e9f1ff",
+      "muted": "#b0bfd5",
+      "accent": "#a4c8ff",
+      "watch": "#c4b5fd",
+      "blue": "#a4c8ff",
+      "gold": "#f5ce8d",
+      "partial": "#f0c879",
+      "surfaceHue": [
+        16,
+        24,
+        39
+      ],
+      "edgeHue": [
+        51,
+        68,
+        93
+      ]
+    },
+    "tactical": {
+      "name": "Tactical",
+      "scheme": "dark",
+      "bg": "#101610",
+      "panel": "#1c261d",
+      "news": "#202b20",
+      "border": "#455740",
+      "text": "#edf3e8",
+      "muted": "#b7c6ad",
+      "accent": "#c2d994",
+      "watch": "#d0bee8",
+      "blue": "#abc9bb",
+      "gold": "#edc58a",
+      "partial": "#e9c67b",
+      "surfaceHue": [
+        28,
+        38,
+        29
+      ],
+      "edgeHue": [
+        69,
+        87,
+        64
+      ]
+    },
+    "light": {
+      "name": "Light",
+      "scheme": "light",
+      "bg": "#e9eef5",
+      "panel": "#ffffff",
+      "news": "#f6f8fc",
+      "border": "#acb9cb",
+      "text": "#172536",
+      "muted": "#46576e",
+      "accent": "#176b60",
+      "watch": "#6b459b",
+      "blue": "#265a95",
+      "gold": "#84520e",
+      "partial": "#84520e",
+      "surfaceHue": [
+        245,
+        248,
+        252
+      ],
+      "edgeHue": [
+        172,
+        185,
+        203
+      ]
+    }
+  },
+  "aliases": {
+    "--nexus-skin-bg-050914": {
+      "role": "bg",
+      "hex": "050914"
+    },
+    "--nexus-skin-bg-070b13": {
+      "role": "bg",
+      "hex": "070b13"
+    },
+    "--nexus-skin-bg-070d19": {
+      "role": "bg",
+      "hex": "070d19"
+    },
+    "--nexus-skin-bg-080e18": {
+      "role": "bg",
+      "hex": "080e18"
+    },
+    "--nexus-skin-bg-080e20": {
+      "role": "bg",
+      "hex": "080e20"
+    },
+    "--nexus-skin-bg-090f19": {
+      "role": "bg",
+      "hex": "090f19"
+    },
+    "--nexus-skin-bg-09182d": {
+      "role": "bg",
+      "hex": "09182d"
+    },
+    "--nexus-skin-bg-0a1426e8": {
+      "role": "bg",
+      "hex": "0a1426e8"
+    },
+    "--nexus-skin-bg-0b243c": {
+      "role": "bg",
+      "hex": "0b243c"
+    },
+    "--nexus-skin-bg-0c1320f5": {
+      "role": "bg",
+      "hex": "0c1320f5"
+    },
+    "--nexus-skin-bg-0c1320fa": {
+      "role": "bg",
+      "hex": "0c1320fa"
+    },
+    "--nexus-skin-bg-0c1422": {
+      "role": "bg",
+      "hex": "0c1422"
+    },
+    "--nexus-skin-bg-0d1623": {
+      "role": "bg",
+      "hex": "0d1623"
+    },
+    "--nexus-skin-bg-100f2b": {
+      "role": "bg",
+      "hex": "100f2b"
+    },
+    "--nexus-skin-bg-101824": {
+      "role": "bg",
+      "hex": "101824"
+    },
+    "--nexus-skin-bg-101827": {
+      "role": "bg",
+      "hex": "101827"
+    },
+    "--nexus-skin-bg-101925": {
+      "role": "bg",
+      "hex": "101925"
+    },
+    "--nexus-skin-bg-101927": {
+      "role": "bg",
+      "hex": "101927"
+    },
+    "--nexus-skin-bg-101a29": {
+      "role": "bg",
+      "hex": "101a29"
+    },
+    "--nexus-skin-bg-101b2a": {
+      "role": "bg",
+      "hex": "101b2a"
+    },
+    "--nexus-skin-bg-101b2b": {
+      "role": "bg",
+      "hex": "101b2b"
+    },
+    "--nexus-skin-bg-101b2d": {
+      "role": "bg",
+      "hex": "101b2d"
+    },
+    "--nexus-skin-bg-101d2c": {
+      "role": "bg",
+      "hex": "101d2c"
+    },
+    "--nexus-skin-bg-102034": {
+      "role": "bg",
+      "hex": "102034"
+    },
+    "--nexus-skin-bg-102235d9": {
+      "role": "bg",
+      "hex": "102235d9"
+    },
+    "--nexus-skin-bg-102235e8": {
+      "role": "bg",
+      "hex": "102235e8"
+    },
+    "--nexus-skin-bg-111a29": {
+      "role": "bg",
+      "hex": "111a29"
+    },
+    "--nexus-skin-bg-112435a0": {
+      "role": "bg",
+      "hex": "112435a0"
+    },
+    "--nexus-skin-bg-121b29": {
+      "role": "bg",
+      "hex": "121b29"
+    },
+    "--nexus-skin-bg-122d42": {
+      "role": "bg",
+      "hex": "122d42"
+    },
+    "--nexus-skin-bg-131c2b": {
+      "role": "bg",
+      "hex": "131c2b"
+    },
+    "--nexus-skin-bg-131c2bf5": {
+      "role": "bg",
+      "hex": "131c2bf5"
+    },
+    "--nexus-skin-bg-131f30": {
+      "role": "bg",
+      "hex": "131f30"
+    },
+    "--nexus-skin-bg-141a38": {
+      "role": "bg",
+      "hex": "141a38"
+    },
+    "--nexus-skin-bg-141d2d": {
+      "role": "bg",
+      "hex": "141d2d"
+    },
+    "--nexus-skin-bg-141e2a": {
+      "role": "bg",
+      "hex": "141e2a"
+    },
+    "--nexus-skin-bg-141e2c": {
+      "role": "bg",
+      "hex": "141e2c"
+    },
+    "--nexus-skin-bg-142028": {
+      "role": "bg",
+      "hex": "142028"
+    },
+    "--nexus-skin-bg-142033": {
+      "role": "bg",
+      "hex": "142033"
+    },
+    "--nexus-skin-bg-142235": {
+      "role": "bg",
+      "hex": "142235"
+    },
+    "--nexus-skin-bg-142334": {
+      "role": "bg",
+      "hex": "142334"
+    },
+    "--nexus-skin-bg-142436": {
+      "role": "bg",
+      "hex": "142436"
+    },
+    "--nexus-skin-bg-14283a": {
+      "role": "bg",
+      "hex": "14283a"
+    },
+    "--nexus-skin-bg-142a36": {
+      "role": "bg",
+      "hex": "142a36"
+    },
+    "--nexus-skin-bg-151a16": {
+      "role": "bg",
+      "hex": "151a16"
+    },
+    "--nexus-skin-bg-15202f": {
+      "role": "bg",
+      "hex": "15202f"
+    },
+    "--nexus-skin-bg-152233": {
+      "role": "bg",
+      "hex": "152233"
+    },
+    "--nexus-skin-bg-152236": {
+      "role": "bg",
+      "hex": "152236"
+    },
+    "--nexus-skin-bg-152638": {
+      "role": "bg",
+      "hex": "152638"
+    },
+    "--nexus-skin-bg-162130": {
+      "role": "bg",
+      "hex": "162130"
+    },
+    "--nexus-skin-bg-162332": {
+      "role": "bg",
+      "hex": "162332"
+    },
+    "--nexus-skin-bg-162336": {
+      "role": "bg",
+      "hex": "162336"
+    },
+    "--nexus-skin-bg-162a39": {
+      "role": "bg",
+      "hex": "162a39"
+    },
+    "--nexus-skin-bg-171b32": {
+      "role": "bg",
+      "hex": "171b32"
+    },
+    "--nexus-skin-bg-172239": {
+      "role": "bg",
+      "hex": "172239"
+    },
+    "--nexus-skin-bg-172436": {
+      "role": "bg",
+      "hex": "172436"
+    },
+    "--nexus-skin-bg-172635": {
+      "role": "bg",
+      "hex": "172635"
+    },
+    "--nexus-skin-bg-172637": {
+      "role": "bg",
+      "hex": "172637"
+    },
+    "--nexus-skin-bg-172739": {
+      "role": "bg",
+      "hex": "172739"
+    },
+    "--nexus-skin-bg-17283a": {
+      "role": "bg",
+      "hex": "17283a"
+    },
+    "--nexus-skin-bg-172b27": {
+      "role": "bg",
+      "hex": "172b27"
+    },
+    "--nexus-skin-bg-172b30": {
+      "role": "bg",
+      "hex": "172b30"
+    },
+    "--nexus-skin-bg-172b40": {
+      "role": "bg",
+      "hex": "172b40"
+    },
+    "--nexus-skin-bg-172c29": {
+      "role": "bg",
+      "hex": "172c29"
+    },
+    "--nexus-skin-bg-182333": {
+      "role": "bg",
+      "hex": "182333"
+    },
+    "--nexus-skin-bg-182637": {
+      "role": "bg",
+      "hex": "182637"
+    },
+    "--nexus-skin-bg-18273a": {
+      "role": "bg",
+      "hex": "18273a"
+    },
+    "--nexus-skin-bg-18283b": {
+      "role": "bg",
+      "hex": "18283b"
+    },
+    "--nexus-skin-bg-182b3e": {
+      "role": "bg",
+      "hex": "182b3e"
+    },
+    "--nexus-skin-bg-183b48": {
+      "role": "bg",
+      "hex": "183b48"
+    },
+    "--nexus-skin-bg-192638": {
+      "role": "bg",
+      "hex": "192638"
+    },
+    "--nexus-skin-bg-19283a": {
+      "role": "bg",
+      "hex": "19283a"
+    },
+    "--nexus-skin-bg-192a28": {
+      "role": "bg",
+      "hex": "192a28"
+    },
+    "--nexus-skin-bg-192a35": {
+      "role": "bg",
+      "hex": "192a35"
+    },
+    "--nexus-skin-bg-192b3e": {
+      "role": "bg",
+      "hex": "192b3e"
+    },
+    "--nexus-skin-bg-19343e": {
+      "role": "bg",
+      "hex": "19343e"
+    },
+    "--nexus-skin-bg-1a3029": {
+      "role": "bg",
+      "hex": "1a3029"
+    },
+    "--nexus-skin-bg-1a3040": {
+      "role": "bg",
+      "hex": "1a3040"
+    },
+    "--nexus-skin-bg-1b293a": {
+      "role": "bg",
+      "hex": "1b293a"
+    },
+    "--nexus-skin-bg-1b302d": {
+      "role": "bg",
+      "hex": "1b302d"
+    },
+    "--nexus-skin-bg-1c2a36": {
+      "role": "bg",
+      "hex": "1c2a36"
+    },
+    "--nexus-skin-bg-1c2b36": {
+      "role": "bg",
+      "hex": "1c2b36"
+    },
+    "--nexus-skin-bg-1c3b45": {
+      "role": "bg",
+      "hex": "1c3b45"
+    },
+    "--nexus-skin-bg-1c3e37": {
+      "role": "bg",
+      "hex": "1c3e37"
+    },
+    "--nexus-skin-bg-1d3247": {
+      "role": "bg",
+      "hex": "1d3247"
+    },
+    "--nexus-skin-bg-1e3047": {
+      "role": "bg",
+      "hex": "1e3047"
+    },
+    "--nexus-skin-bg-1e5063": {
+      "role": "bg",
+      "hex": "1e5063"
+    },
+    "--nexus-skin-bg-1f302e": {
+      "role": "bg",
+      "hex": "1f302e"
+    },
+    "--nexus-skin-bg-20233d": {
+      "role": "bg",
+      "hex": "20233d"
+    },
+    "--nexus-skin-bg-202d41": {
+      "role": "bg",
+      "hex": "202d41"
+    },
+    "--nexus-skin-bg-202e46": {
+      "role": "bg",
+      "hex": "202e46"
+    },
+    "--nexus-skin-bg-202f2c": {
+      "role": "bg",
+      "hex": "202f2c"
+    },
+    "--nexus-skin-bg-202f45": {
+      "role": "bg",
+      "hex": "202f45"
+    },
+    "--nexus-skin-bg-203044": {
+      "role": "bg",
+      "hex": "203044"
+    },
+    "--nexus-skin-bg-20334a": {
+      "role": "bg",
+      "hex": "20334a"
+    },
+    "--nexus-skin-bg-203633": {
+      "role": "bg",
+      "hex": "203633"
+    },
+    "--nexus-skin-bg-20364b": {
+      "role": "bg",
+      "hex": "20364b"
+    },
+    "--nexus-skin-bg-20372f": {
+      "role": "bg",
+      "hex": "20372f"
+    },
+    "--nexus-skin-bg-203833": {
+      "role": "bg",
+      "hex": "203833"
+    },
+    "--nexus-skin-bg-203a33": {
+      "role": "bg",
+      "hex": "203a33"
+    },
+    "--nexus-skin-bg-203b34": {
+      "role": "bg",
+      "hex": "203b34"
+    },
+    "--nexus-skin-bg-203b38": {
+      "role": "bg",
+      "hex": "203b38"
+    },
+    "--nexus-skin-bg-203b39": {
+      "role": "bg",
+      "hex": "203b39"
+    },
+    "--nexus-skin-bg-203b3b": {
+      "role": "bg",
+      "hex": "203b3b"
+    },
+    "--nexus-skin-bg-203b42": {
+      "role": "bg",
+      "hex": "203b42"
+    },
+    "--nexus-skin-bg-203d42": {
+      "role": "bg",
+      "hex": "203d42"
+    },
+    "--nexus-skin-bg-203d4b": {
+      "role": "bg",
+      "hex": "203d4b"
+    },
+    "--nexus-skin-bg-213044": {
+      "role": "bg",
+      "hex": "213044"
+    },
+    "--nexus-skin-bg-213344": {
+      "role": "bg",
+      "hex": "213344"
+    },
+    "--nexus-skin-bg-213b34": {
+      "role": "bg",
+      "hex": "213b34"
+    },
+    "--nexus-skin-bg-22223c": {
+      "role": "bg",
+      "hex": "22223c"
+    },
+    "--nexus-skin-bg-23243b": {
+      "role": "bg",
+      "hex": "23243b"
+    },
+    "--nexus-skin-bg-23364a": {
+      "role": "bg",
+      "hex": "23364a"
+    },
+    "--nexus-skin-bg-233a44": {
+      "role": "bg",
+      "hex": "233a44"
+    },
+    "--nexus-skin-bg-233a45": {
+      "role": "bg",
+      "hex": "233a45"
+    },
+    "--nexus-skin-bg-233d43": {
+      "role": "bg",
+      "hex": "233d43"
+    },
+    "--nexus-skin-bg-243044": {
+      "role": "bg",
+      "hex": "243044"
+    },
+    "--nexus-skin-bg-24394a": {
+      "role": "bg",
+      "hex": "24394a"
+    },
+    "--nexus-skin-bg-243b36": {
+      "role": "bg",
+      "hex": "243b36"
+    },
+    "--nexus-skin-bg-252d47": {
+      "role": "bg",
+      "hex": "252d47"
+    },
+    "--nexus-skin-bg-25376e": {
+      "role": "bg",
+      "hex": "25376e"
+    },
+    "--nexus-skin-bg-25382f": {
+      "role": "bg",
+      "hex": "25382f"
+    },
+    "--nexus-skin-bg-25454e": {
+      "role": "bg",
+      "hex": "25454e"
+    },
+    "--nexus-skin-bg-26243f": {
+      "role": "bg",
+      "hex": "26243f"
+    },
+    "--nexus-skin-bg-263548": {
+      "role": "bg",
+      "hex": "263548"
+    },
+    "--nexus-skin-bg-263747": {
+      "role": "bg",
+      "hex": "263747"
+    },
+    "--nexus-skin-bg-26394d": {
+      "role": "bg",
+      "hex": "26394d"
+    },
+    "--nexus-skin-bg-263a33": {
+      "role": "bg",
+      "hex": "263a33"
+    },
+    "--nexus-skin-bg-263d54": {
+      "role": "bg",
+      "hex": "263d54"
+    },
+    "--nexus-skin-bg-263e35": {
+      "role": "bg",
+      "hex": "263e35"
+    },
+    "--nexus-skin-bg-263f55": {
+      "role": "bg",
+      "hex": "263f55"
+    },
+    "--nexus-skin-bg-264f53": {
+      "role": "bg",
+      "hex": "264f53"
+    },
+    "--nexus-skin-bg-28334b": {
+      "role": "bg",
+      "hex": "28334b"
+    },
+    "--nexus-skin-bg-285367": {
+      "role": "bg",
+      "hex": "285367"
+    },
+    "--nexus-skin-bg-292050": {
+      "role": "bg",
+      "hex": "292050"
+    },
+    "--nexus-skin-bg-29374b": {
+      "role": "bg",
+      "hex": "29374b"
+    },
+    "--nexus-skin-bg-293d56": {
+      "role": "bg",
+      "hex": "293d56"
+    },
+    "--nexus-skin-bg-294b4e": {
+      "role": "bg",
+      "hex": "294b4e"
+    },
+    "--nexus-skin-bg-294c55": {
+      "role": "bg",
+      "hex": "294c55"
+    },
+    "--nexus-skin-bg-2d5045": {
+      "role": "bg",
+      "hex": "2d5045"
+    },
+    "--nexus-skin-bg-302b4c": {
+      "role": "bg",
+      "hex": "302b4c"
+    },
+    "--nexus-skin-bg-302d48": {
+      "role": "bg",
+      "hex": "302d48"
+    },
+    "--nexus-skin-bg-30344e": {
+      "role": "bg",
+      "hex": "30344e"
+    },
+    "--nexus-skin-bg-304b3c": {
+      "role": "bg",
+      "hex": "304b3c"
+    },
+    "--nexus-skin-bg-314561": {
+      "role": "bg",
+      "hex": "314561"
+    },
+    "--nexus-skin-bg-322b24": {
+      "role": "bg",
+      "hex": "322b24"
+    },
+    "--nexus-skin-bg-322c24": {
+      "role": "bg",
+      "hex": "322c24"
+    },
+    "--nexus-skin-bg-355b3c": {
+      "role": "bg",
+      "hex": "355b3c"
+    },
+    "--nexus-skin-bg-38292c": {
+      "role": "bg",
+      "hex": "38292c"
+    },
+    "--nexus-skin-bg-3c3025": {
+      "role": "bg",
+      "hex": "3c3025"
+    },
+    "--nexus-skin-bg-3c352b": {
+      "role": "bg",
+      "hex": "3c352b"
+    },
+    "--nexus-skin-bg-3f444b": {
+      "role": "bg",
+      "hex": "3f444b"
+    },
+    "--nexus-skin-bg-7253a3": {
+      "role": "bg",
+      "hex": "7253a3"
+    },
+    "--nexus-skin-bg-779258": {
+      "role": "bg",
+      "hex": "779258"
+    },
+    "--nexus-skin-bg-7897f0": {
+      "role": "bg",
+      "hex": "7897f0"
+    },
+    "--nexus-skin-bg-7bd3dc": {
+      "role": "bg",
+      "hex": "7bd3dc"
+    },
+    "--nexus-skin-bg-83d6c0": {
+      "role": "bg",
+      "hex": "83d6c0"
+    },
+    "--nexus-skin-bg-83d8b5": {
+      "role": "bg",
+      "hex": "83d8b5"
+    },
+    "--nexus-skin-bg-83dfc8": {
+      "role": "bg",
+      "hex": "83dfc8"
+    },
+    "--nexus-skin-bg-8493a5": {
+      "role": "bg",
+      "hex": "8493a5"
+    },
+    "--nexus-skin-bg-998b6e": {
+      "role": "bg",
+      "hex": "998b6e"
+    },
+    "--nexus-skin-bg-9ce9d4": {
+      "role": "bg",
+      "hex": "9ce9d4"
+    },
+    "--nexus-skin-bg-a2b78a": {
+      "role": "bg",
+      "hex": "a2b78a"
+    },
+    "--nexus-skin-bg-a7cbd0": {
+      "role": "bg",
+      "hex": "a7cbd0"
+    },
+    "--nexus-skin-bg-aa88ed": {
+      "role": "bg",
+      "hex": "aa88ed"
+    },
+    "--nexus-skin-bg-bcf5e6": {
+      "role": "bg",
+      "hex": "bcf5e6"
+    },
+    "--nexus-skin-bg-c0f6e8": {
+      "role": "bg",
+      "hex": "c0f6e8"
+    },
+    "--nexus-skin-bg-c2faeb": {
+      "role": "bg",
+      "hex": "c2faeb"
+    },
+    "--nexus-skin-bg-d1cfb8": {
+      "role": "bg",
+      "hex": "d1cfb8"
+    },
+    "--nexus-skin-edge-233044": {
+      "role": "edge",
+      "hex": "233044"
+    },
+    "--nexus-skin-edge-23354b": {
+      "role": "edge",
+      "hex": "23354b"
+    },
+    "--nexus-skin-edge-283c4e": {
+      "role": "edge",
+      "hex": "283c4e"
+    },
+    "--nexus-skin-edge-29374b80": {
+      "role": "edge",
+      "hex": "29374b80"
+    },
+    "--nexus-skin-edge-29374b88": {
+      "role": "edge",
+      "hex": "29374b88"
+    },
+    "--nexus-skin-edge-293e53": {
+      "role": "edge",
+      "hex": "293e53"
+    },
+    "--nexus-skin-edge-2d4355": {
+      "role": "edge",
+      "hex": "2d4355"
+    },
+    "--nexus-skin-edge-304358": {
+      "role": "edge",
+      "hex": "304358"
+    },
+    "--nexus-skin-edge-304657": {
+      "role": "edge",
+      "hex": "304657"
+    },
+    "--nexus-skin-edge-30485c": {
+      "role": "edge",
+      "hex": "30485c"
+    },
+    "--nexus-skin-edge-314359": {
+      "role": "edge",
+      "hex": "314359"
+    },
+    "--nexus-skin-edge-31465b": {
+      "role": "edge",
+      "hex": "31465b"
+    },
+    "--nexus-skin-edge-32455b": {
+      "role": "edge",
+      "hex": "32455b"
+    },
+    "--nexus-skin-edge-33485c": {
+      "role": "edge",
+      "hex": "33485c"
+    },
+    "--nexus-skin-edge-34465c": {
+      "role": "edge",
+      "hex": "34465c"
+    },
+    "--nexus-skin-edge-34465f": {
+      "role": "edge",
+      "hex": "34465f"
+    },
+    "--nexus-skin-edge-344b50": {
+      "role": "edge",
+      "hex": "344b50"
+    },
+    "--nexus-skin-edge-35465c": {
+      "role": "edge",
+      "hex": "35465c"
+    },
+    "--nexus-skin-edge-35485a": {
+      "role": "edge",
+      "hex": "35485a"
+    },
+    "--nexus-skin-edge-354a62": {
+      "role": "edge",
+      "hex": "354a62"
+    },
+    "--nexus-skin-edge-354e61": {
+      "role": "edge",
+      "hex": "354e61"
+    },
+    "--nexus-skin-edge-355361": {
+      "role": "edge",
+      "hex": "355361"
+    },
+    "--nexus-skin-edge-36485c": {
+      "role": "edge",
+      "hex": "36485c"
+    },
+    "--nexus-skin-edge-36544b": {
+      "role": "edge",
+      "hex": "36544b"
+    },
+    "--nexus-skin-edge-365c60": {
+      "role": "edge",
+      "hex": "365c60"
+    },
+    "--nexus-skin-edge-37485f": {
+      "role": "edge",
+      "hex": "37485f"
+    },
+    "--nexus-skin-edge-37506a": {
+      "role": "edge",
+      "hex": "37506a"
+    },
+    "--nexus-skin-edge-38526b": {
+      "role": "edge",
+      "hex": "38526b"
+    },
+    "--nexus-skin-edge-385568": {
+      "role": "edge",
+      "hex": "385568"
+    },
+    "--nexus-skin-edge-38556a": {
+      "role": "edge",
+      "hex": "38556a"
+    },
+    "--nexus-skin-edge-38595c": {
+      "role": "edge",
+      "hex": "38595c"
+    },
+    "--nexus-skin-edge-395046": {
+      "role": "edge",
+      "hex": "395046"
+    },
+    "--nexus-skin-edge-3a4b50": {
+      "role": "edge",
+      "hex": "3a4b50"
+    },
+    "--nexus-skin-edge-3a4c64": {
+      "role": "edge",
+      "hex": "3a4c64"
+    },
+    "--nexus-skin-edge-3a4e66": {
+      "role": "edge",
+      "hex": "3a4e66"
+    },
+    "--nexus-skin-edge-3a5366": {
+      "role": "edge",
+      "hex": "3a5366"
+    },
+    "--nexus-skin-edge-3a5968": {
+      "role": "edge",
+      "hex": "3a5968"
+    },
+    "--nexus-skin-edge-3b5066": {
+      "role": "edge",
+      "hex": "3b5066"
+    },
+    "--nexus-skin-edge-3b526a": {
+      "role": "edge",
+      "hex": "3b526a"
+    },
+    "--nexus-skin-edge-3b5366": {
+      "role": "edge",
+      "hex": "3b5366"
+    },
+    "--nexus-skin-edge-3d405c": {
+      "role": "edge",
+      "hex": "3d405c"
+    },
+    "--nexus-skin-edge-3e5147": {
+      "role": "edge",
+      "hex": "3e5147"
+    },
+    "--nexus-skin-edge-3e5d5d": {
+      "role": "edge",
+      "hex": "3e5d5d"
+    },
+    "--nexus-skin-edge-40516a": {
+      "role": "edge",
+      "hex": "40516a"
+    },
+    "--nexus-skin-edge-40536c": {
+      "role": "edge",
+      "hex": "40536c"
+    },
+    "--nexus-skin-edge-42405c": {
+      "role": "edge",
+      "hex": "42405c"
+    },
+    "--nexus-skin-edge-426251": {
+      "role": "edge",
+      "hex": "426251"
+    },
+    "--nexus-skin-edge-426b68": {
+      "role": "edge",
+      "hex": "426b68"
+    },
+    "--nexus-skin-edge-45566c": {
+      "role": "edge",
+      "hex": "45566c"
+    },
+    "--nexus-skin-edge-456d6c": {
+      "role": "edge",
+      "hex": "456d6c"
+    },
+    "--nexus-skin-edge-456d79": {
+      "role": "edge",
+      "hex": "456d79"
+    },
+    "--nexus-skin-edge-466359": {
+      "role": "edge",
+      "hex": "466359"
+    },
+    "--nexus-skin-edge-46675f": {
+      "role": "edge",
+      "hex": "46675f"
+    },
+    "--nexus-skin-edge-47766f": {
+      "role": "edge",
+      "hex": "47766f"
+    },
+    "--nexus-skin-edge-494267": {
+      "role": "edge",
+      "hex": "494267"
+    },
+    "--nexus-skin-edge-49647a": {
+      "role": "edge",
+      "hex": "49647a"
+    },
+    "--nexus-skin-edge-497a68": {
+      "role": "edge",
+      "hex": "497a68"
+    },
+    "--nexus-skin-edge-4f817d": {
+      "role": "edge",
+      "hex": "4f817d"
+    },
+    "--nexus-skin-edge-537765": {
+      "role": "edge",
+      "hex": "537765"
+    },
+    "--nexus-skin-edge-537b89": {
+      "role": "edge",
+      "hex": "537b89"
+    },
+    "--nexus-skin-edge-537f6a": {
+      "role": "edge",
+      "hex": "537f6a"
+    },
+    "--nexus-skin-edge-566387": {
+      "role": "edge",
+      "hex": "566387"
+    },
+    "--nexus-skin-edge-5a4932": {
+      "role": "edge",
+      "hex": "5a4932"
+    },
+    "--nexus-skin-edge-5c806c": {
+      "role": "edge",
+      "hex": "5c806c"
+    },
+    "--nexus-skin-edge-61988c": {
+      "role": "edge",
+      "hex": "61988c"
+    },
+    "--nexus-skin-edge-63758a": {
+      "role": "edge",
+      "hex": "63758a"
+    },
+    "--nexus-skin-edge-639b94": {
+      "role": "edge",
+      "hex": "639b94"
+    },
+    "--nexus-skin-edge-659e90": {
+      "role": "edge",
+      "hex": "659e90"
+    },
+    "--nexus-skin-edge-674349": {
+      "role": "edge",
+      "hex": "674349"
+    },
+    "--nexus-skin-edge-6b7d85": {
+      "role": "edge",
+      "hex": "6b7d85"
+    },
+    "--nexus-skin-edge-70b9a9": {
+      "role": "edge",
+      "hex": "70b9a9"
+    },
+    "--nexus-skin-edge-77464a": {
+      "role": "edge",
+      "hex": "77464a"
+    },
+    "--nexus-skin-edge-79bfa8": {
+      "role": "edge",
+      "hex": "79bfa8"
+    },
+    "--nexus-skin-edge-80613c": {
+      "role": "edge",
+      "hex": "80613c"
+    },
+    "--nexus-skin-edge-87c7ca30": {
+      "role": "edge",
+      "hex": "87c7ca30"
+    },
+    "--nexus-skin-edge-8a6b42": {
+      "role": "edge",
+      "hex": "8a6b42"
+    },
+    "--nexus-skin-edge-9ce9d4": {
+      "role": "edge",
+      "hex": "9ce9d4"
+    },
+    "--nexus-skin-edge-bbbbbb": {
+      "role": "edge",
+      "hex": "bbbbbb"
+    },
+    "--nexus-skin-fg-0e2728": {
+      "role": "fg",
+      "hex": "0e2728"
+    },
+    "--nexus-skin-fg-10212c": {
+      "role": "fg",
+      "hex": "10212c"
+    },
+    "--nexus-skin-fg-10282b": {
+      "role": "fg",
+      "hex": "10282b"
+    },
+    "--nexus-skin-fg-102b29": {
+      "role": "fg",
+      "hex": "102b29"
+    },
+    "--nexus-skin-fg-111111": {
+      "role": "fg",
+      "hex": "111111"
+    },
+    "--nexus-skin-fg-14202e": {
+      "role": "fg",
+      "hex": "14202e"
+    },
+    "--nexus-skin-fg-15172c": {
+      "role": "fg",
+      "hex": "15172c"
+    },
+    "--nexus-skin-fg-222222": {
+      "role": "fg",
+      "hex": "222222"
+    },
+    "--nexus-skin-fg-78b9aa": {
+      "role": "fg",
+      "hex": "78b9aa"
+    },
+    "--nexus-skin-fg-80d5c9": {
+      "role": "fg",
+      "hex": "80d5c9"
+    },
+    "--nexus-skin-fg-83d8b5": {
+      "role": "fg",
+      "hex": "83d8b5"
+    },
+    "--nexus-skin-fg-8bc7b7": {
+      "role": "fg",
+      "hex": "8bc7b7"
+    },
+    "--nexus-skin-fg-92d9b9": {
+      "role": "fg",
+      "hex": "92d9b9"
+    },
+    "--nexus-skin-fg-9ce9d4": {
+      "role": "fg",
+      "hex": "9ce9d4"
+    },
+    "--nexus-skin-fg-a6b4ca": {
+      "role": "fg",
+      "hex": "a6b4ca"
+    },
+    "--nexus-skin-fg-a6e4d2": {
+      "role": "fg",
+      "hex": "a6e4d2"
+    },
+    "--nexus-skin-fg-a8c8ed": {
+      "role": "fg",
+      "hex": "a8c8ed"
+    },
+    "--nexus-skin-fg-afbdd1": {
+      "role": "fg",
+      "hex": "afbdd1"
+    },
+    "--nexus-skin-fg-b3bdf9": {
+      "role": "fg",
+      "hex": "b3bdf9"
+    },
+    "--nexus-skin-fg-b4f1df": {
+      "role": "fg",
+      "hex": "b4f1df"
+    },
+    "--nexus-skin-fg-b6f4df": {
+      "role": "fg",
+      "hex": "b6f4df"
+    },
+    "--nexus-skin-fg-b7c8d9": {
+      "role": "fg",
+      "hex": "b7c8d9"
+    },
+    "--nexus-skin-fg-b9e9d5": {
+      "role": "fg",
+      "hex": "b9e9d5"
+    },
+    "--nexus-skin-fg-c0cbd9": {
+      "role": "fg",
+      "hex": "c0cbd9"
+    },
+    "--nexus-skin-fg-c1ddff": {
+      "role": "fg",
+      "hex": "c1ddff"
+    },
+    "--nexus-skin-fg-c4d2e4": {
+      "role": "fg",
+      "hex": "c4d2e4"
+    },
+    "--nexus-skin-fg-c5d6e7": {
+      "role": "fg",
+      "hex": "c5d6e7"
+    },
+    "--nexus-skin-fg-c6d4e5": {
+      "role": "fg",
+      "hex": "c6d4e5"
+    },
+    "--nexus-skin-fg-d0e1e8": {
+      "role": "fg",
+      "hex": "d0e1e8"
+    },
+    "--nexus-skin-fg-d9e5ff": {
+      "role": "fg",
+      "hex": "d9e5ff"
+    },
+    "--nexus-skin-fg-d9e6f4": {
+      "role": "fg",
+      "hex": "d9e6f4"
+    },
+    "--nexus-skin-fg-dcfff4": {
+      "role": "fg",
+      "hex": "dcfff4"
+    },
+    "--nexus-skin-fg-e7c69a": {
+      "role": "fg",
+      "hex": "e7c69a"
+    },
+    "--nexus-skin-fg-eab875": {
+      "role": "fg",
+      "hex": "eab875"
+    },
+    "--nexus-skin-fg-eac88c": {
+      "role": "fg",
+      "hex": "eac88c"
+    },
+    "--nexus-skin-fg-ffb2af": {
+      "role": "fg",
+      "hex": "ffb2af"
+    },
+    "--nexus-skin-fg-ffb58f": {
+      "role": "fg",
+      "hex": "ffb58f"
+    },
+    "--nexus-skin-fg-ffc2b8": {
+      "role": "fg",
+      "hex": "ffc2b8"
+    },
+    "--nexus-skin-fg-ffdc83": {
+      "role": "fg",
+      "hex": "ffdc83"
+    }
+  },
+  "classic": {
+    "name": "Nexus Classic",
+    "scheme": "dark",
+    "bg": "#0a0e18",
+    "panel": "#131c2b",
+    "text": "#eef3fc",
+    "accent": "#9ce9d4",
+    "border": "#29374b"
+  }
+}

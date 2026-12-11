@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-core-05-themes","date":"2026-12-11","area":"Nexus Core","summary":"CORE-05: added four optional portal themes and a browser-local Dev Options page with independent homepage theme, density, width, widget visibility and reset controls.","href":"dev-options.html"},
   {"id":"2026-12-11-core-04-responsive","date":"2026-12-11","area":"Nexus Core","summary":"CORE-04: centralized responsive breakpoints, common and fluid grid layouts, and linked width checks while preserving existing desktop, mobile and specialized layouts.","href":"nexus-roadmap.html"},
   {"id":"2026-12-11-core-03-components","date":"2026-12-11","area":"Nexus Core","summary":"CORE-03: centralized recurring UI style recipes and native-control helpers while preserving existing component styles, page variants and application behavior.","href":"nexus-roadmap.html"},
   {"id":"2026-12-11-core-02-design","date":"2026-12-11","area":"Nexus Core","summary":"CORE-02: added shared design tokens and page-specific style overrides across the portal, retaining the existing visual values and updating the kitchen offline stylesheet cache.","href":"nexus-roadmap.html"},

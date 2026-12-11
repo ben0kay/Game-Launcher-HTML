@@ -8,7 +8,7 @@ assert(tokens.size>=40);
 const link='href="core/design-tokens.css?v=1"',cssFiles=new Set();
 function inspect(css,label){
  for(const m of css.matchAll(/var\((--nexus-[\w-]+)\s*,/g)){
-  if(m[1].startsWith('--nexus-page-'))continue;
+  if(m[1].startsWith('--nexus-page-')||m[1].startsWith('--nexus-skin-'))continue; // skin aliases are checked by test-themes.cjs
   assert(tokens.has(m[1]),label+' unknown token '+m[1]);
   // Parse the fallback including nested functions; it must equal the shared Classic default.
   let start=m.index+m[0].length,i=start,depth=0;
@@ -35,5 +35,5 @@ assert(read('news/station.css').includes('--nexus-color-panel-news,#121c2b'));
 assert(read('gps.html').includes('data-gps-skin=nexus-dark'));
 const recipes=read('recipes.html'),sw=read('kitchen-sw.js');
 for(const m of recipes.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g))assert(sw.includes('"'+m[1]+'"'),m[1]+' missing from offline shell');
-assert(sw.includes('bens-kitchen-offline-v4')&&sw.includes('shell.slice(0,8)'));
-console.log('Shared design tokens, original fallback values, override hooks, 23 pages, navigation and kitchen precache verified');
+assert(sw.includes('bens-kitchen-offline-v5')&&sw.includes('shell.slice(0,10)'));
+console.log('Shared design tokens, original fallback values, override hooks, all registered pages, navigation and kitchen precache verified');
