@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.8. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.9. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -209,7 +209,9 @@ The existing Major Plan 1 remains intact. Its Phase 5 delegates detailed visitor
 
 ### Phase 7 — Food, drinks & essential amenities
 
-**Planned** · `gpt-park-visitor-07`
+**Started — basic burger service in v0.5.9** · `gpt-park-visitor-07`
+
+The burger stand already reduces hunger through the existing shop service. The broader happiness, facility demand and essential amenities work is still planned.
 
 - Add snack and food stalls, a water/drink option and toilets using the shared service foundation. Hunger, thirst and toilet relief should affect happiness and future activity choices; support reasonable prices, waiting times, free toilet access and accessible entry.
 - Make the compact catalogue distinguish food, drinks and amenities. Add facility demand, occupancy and missed-service counts so players understand where more capacity is needed. Do not introduce complex inventories or mandatory staff yet.

@@ -18,7 +18,7 @@ const ParkVisitors=(()=>{
  }
  const names={male:['Oliver','Noah','Leo','Ben','James','Amir','Lucas','Ethan','Kai','Oscar'],female:['Amelia','Sofia','Maya','Ava','Isla','Zoe','Nina','Grace','Lily','Chloe']};
  const shirts=['#e86b5d','#3a9cc2','#edb33f','#846cbd','#35ac83','#e78da9','#6177b5','#f0a166'],skins=['#f0c29c','#b77e56','#8b5437','#e0a77d','#f7d6b3','#63412f'];
- const thoughts={excited:{icon:'★',label:'Excited to explore',color:'gold'},curious:{icon:'?',label:'Looking around',color:'blue'},bored:{icon:'…',label:'Nothing to do',color:'gray'},hungry:{icon:'🍔',label:'Hungry',color:'orange'},thirsty:{icon:'💧',label:'Thirsty',color:'blue'},toilet:{icon:'WC',label:'Needs the toilet',color:'blue'},tired:{icon:'Zz',label:'Tired',color:'gray'},leaving:{icon:'↗',label:'Leaving the park',color:'gray'},unhappy:{icon:'☹',label:'Unhappy',color:'orange'},queue:{icon:'⌛',label:'Waiting for the ride',color:'blue'},riding:{icon:'★',label:'Enjoying the ride',color:'gold'},enjoyed:{icon:'♥',label:'Enjoyed the ride',color:'gold'},shopping:{icon:'💧',label:'Getting a drink',color:'blue'},shopBusy:{icon:'☹',label:'Couldn’t get a drink',color:'orange'},refreshed:{icon:'♥',label:'Enjoyed a drink',color:'gold'},queueFull:{icon:'☹',label:'The queue was full',color:'orange'},destination:{icon:'🎠',label:'Heading to an attraction',color:'blue'}};
+ const thoughts={excited:{icon:'★',label:'Excited to explore',color:'gold'},curious:{icon:'?',label:'Looking around',color:'blue'},bored:{icon:'…',label:'Nothing to do',color:'gray'},hungry:{icon:'🍔',label:'Hungry',color:'orange'},thirsty:{icon:'💧',label:'Thirsty',color:'blue'},toilet:{icon:'WC',label:'Needs the toilet',color:'blue'},tired:{icon:'Zz',label:'Tired',color:'gray'},leaving:{icon:'↗',label:'Leaving the park',color:'gray'},unhappy:{icon:'☹',label:'Unhappy',color:'orange'},queue:{icon:'⌛',label:'Waiting for the ride',color:'blue'},riding:{icon:'★',label:'Enjoying the ride',color:'gold'},enjoyed:{icon:'♥',label:'Enjoyed the ride',color:'gold'},shopping:{icon:'💧',label:'Getting a drink',color:'blue'},shopBusy:{icon:'☹',label:'Couldn’t get a drink',color:'orange'},fed:{icon:'🍔',label:'Had a burger',color:'green'},refreshed:{icon:'♥',label:'Enjoyed a drink',color:'gold'},queueFull:{icon:'☹',label:'The queue was full',color:'orange'},destination:{icon:'🎠',label:'Heading to an attraction',color:'blue'}};
  // Read the current movement plan without choosing targets or searching the graph.
  function destinationRoute(g,net,rides,shops){
   if(!g||g.stage==='gone')return {label:'',points:[]};
@@ -119,7 +119,7 @@ const ParkVisitors=(()=>{
     }
     if(seekShop(g))return;
    }
-   if(g.stage==='wandering'&&g.shopCooldown<=0&&Shops.wantsService(g)&&seekShop(g))return;
+   if(g.stage==='wandering'&&g.shopCooldown<=0&&shops.wantsService(g)&&seekShop(g))return;
    if(g.stage==='headingRide'){
     const r=rides.rides.get(g.rideId);
     if(r?.ready&&rides.open(r)&&g.money>=rides.price(r)){
@@ -191,7 +191,8 @@ const ParkVisitors=(()=>{
     if(g.stage==='queue'||g.stage==='riding'||g.stage==='shopLine'||g.stage==='shopExit')continue;
     if(g.stage==='wandering'||g.stage==='headingRide'||g.stage==='headingShop'){
      g.elapsed+=dt;g.hunger=clamp(g.hunger+dt*.68);g.thirst=clamp(g.thirst+dt*.95);g.toilet=clamp(g.toilet+dt*.60);g.energy=clamp(g.energy-dt*.51);g.boredom=clamp(g.elapsed/g.patience*100);g.mood=clamp(g.mood-dt*(.5+g.boredom*.018+Math.max(0,g.hunger-65,g.thirst-65,g.toilet-65)*.012));
-     if((g.stage==='wandering'&&g.elapsed>=g.patience)||(g.stage==='headingRide'||g.stage==='headingShop')&&g.elapsed>=90||Math.max(g.hunger,g.stage==='headingShop'?0:g.thirst,g.toilet)>96||g.mood<18){g.stage='leaving';g.rideId=null;g.thought='leaving';if(g.target===null)chooseNext(g)}
+     const servedNeed=g.stage==='headingShop'?shops.shops.get(g.shopId)?.def.need:null;
+     if((g.stage==='wandering'&&g.elapsed>=g.patience)||(g.stage==='headingRide'||g.stage==='headingShop')&&g.elapsed>=90||Math.max(servedNeed==='hunger'?0:g.hunger,servedNeed==='thirst'?0:g.thirst,g.toilet)>96||g.mood<18){g.stage='leaving';g.rideId=null;g.thought='leaving';if(g.target===null)chooseNext(g)}
      else if(g.target===null){g.turnWait-=dt;if(g.turnWait<=0)chooseNext(g)}
     }
     move(g,dt);g.thinkIn-=dt;if(g.thinkIn<=0){g.thinkIn=rnd(.9,1.8);g.thought=thought(g)}

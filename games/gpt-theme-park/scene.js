@@ -37,7 +37,7 @@ const ParkScene=(()=>{
  function flower(x,z){box(x,.03,z,1.35,.16,.72,'#ac8b66');box(x,.18,z,1.2,.06,.58,'#6ba16a');for(let i=0;i<5;i++){const X=x-.48+i*.24,Z=z+(i%2?.15:-.12);rod([X,.2,Z],[X,.43,Z],.025,palette.tree);sphere(X,.45,Z,.105,.075,.105,i%2?'#f2c953':'#e97783',8,5)}}
  function lamp(x,z){cylinder(x,.03,z,.19,.14,.15,palette.dark,8);rod([x,.15,z],[x,1.7,z],.055,palette.dark);sphere(x,1.72,z,.16,.19,.16,palette.cream,8,5)}
  function path(x,z,w,d){box(x,.015,z,w,.085,d,palette.edge);box(x,.10,z,w-.09,.025,d-.09,palette.path)}
- function kiosk(x,z){box(x,0,z,3,0.22,2.7,palette.edge);box(x,.22,z,2.65,1.72,2.3,palette.cream);roof(x,1.94,z,3.12,2.76,.72,palette.teal);box(x,.77,z+1.17,1.8,.73,.09,palette.dark);box(x,.72,z+1.24,2.05,.12,.35,palette.wood);for(let i=0;i<6;i++)box(x-.9+i*.36,1.72,z+1.37,.35,.13,.68,i%2?palette.cream:palette.red);sphere(x,2.72,z,.25,.3,.25,palette.gold)}
+ function kiosk(x,z,roofColor=palette.teal,awningColor=palette.red,finial=true){box(x,0,z,3,0.22,2.7,palette.edge);box(x,.22,z,2.65,1.72,2.3,palette.cream);roof(x,1.94,z,3.12,2.76,.72,roofColor);box(x,.77,z+1.17,1.8,.73,.09,palette.dark);box(x,.72,z+1.24,2.05,.12,.35,palette.wood);for(let i=0;i<6;i++)box(x-.9+i*.36,1.72,z+1.37,.35,.13,.68,i%2?palette.cream:awningColor);if(finial)sphere(x,2.72,z,.25,.3,.25,palette.gold)}
  function bench(x,z){for(const X of [x-.45,x+.45])box(X,.03,z,.1,.36,.44,palette.dark);box(x,.39,z,1.2,.12,.5,palette.wood);box(x,.56,z-.2,1.2,.25,.1,palette.wood)}
  function makeStatic(){
  box(14,-.84,14,28,.84,28,palette.ground);
@@ -516,6 +516,17 @@ const ParkScene=(()=>{
  case 'carousel':carouselBase(x,z);break;
  case 'coaster':delays=coaster(x,z,part);break;
  case 'splash':splashStation(x,z);break;
+ case 'burger':{
+  if(!paving)disk(x+.25,z+.18,1.85,1.8,'#78b64e');
+  const stand=z-.38;
+  kiosk(x,stand,'#b9473e','#d15a35',false);
+  box(x,1.89,stand+1.42,1.6,.25,.10,'#eca84f');
+  cylinder(x,2.65,stand,.38,.42,.12,'#d98b3c');
+  cylinder(x,2.77,stand,.44,.44,.10,'#784631');
+  cylinder(x,2.87,stand,.46,.43,.045,'#85ad58');
+  cylinder(x,2.915,stand,.43,.24,.18,'#f3be68');
+  break;
+ }
  case 'lemonade':{
   if(!paving)disk(x+.25,z+.18,1.85,1.8,'#78b64e');
   const stand=z-.38;

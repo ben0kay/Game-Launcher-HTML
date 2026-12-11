@@ -3,8 +3,7 @@
 const ParkShops=(()=>{
  const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js');
  const R=typeof ParkRides!=='undefined'?ParkRides:require('./rides.js');
- const services=Object.values(M.items).flatMap(item=>item.service?[item.service]:[]);
- const wantsService=g=>services.some(def=>g[def.need]>=def.threshold);
+ const defaultServices=Object.values(M.items).flatMap(item=>item.service?.seekWithoutShop?[item.service]:[]);
  function center(k){const {x,z}=M.tilePosition(k);return {x:x*M.TILE+1,z:z*M.TILE+1}}
  function access(build,net) {
   const f=M.shopFront(build);
@@ -24,18 +23,21 @@ const ParkShops=(()=>{
   g.x=p.x;g.z=p.z;return true;
  }
  function create() {
-  let shops=new Map();
+  let shops=new Map(),activeServices=defaultServices;
+  const wantsService=g=>activeServices.some(def=>g[def.need]>=def.threshold);
   function sync(builds,net) {
-   const next=new Map();
+   const next=new Map(),offered=new Set(defaultServices);
    for(const build of builds){
     const def=M.items[build.id]?.service;
     if(!def)continue;
+    offered.add(def);
     const id=M.ownerKey(build),point=access(build,net);
     const shop=shops.get(id)||{id,line:[],departing:[],served:0,revenue:0};
     Object.assign(shop,{build,def,front:M.shopFront(build),access:point,route:point?R.routeMap(net,point.entry):null});
     next.set(id,shop);
    }
    shops=next;
+   activeServices=[...offered];
   }
   const available=(g,shop)=>shop?.access&&shop.line.length<shop.def.capacity&&g.money>=shop.def.price;
   function destination(g,random) {
@@ -64,10 +66,11 @@ const ParkShops=(()=>{
      g.heading=Math.atan2(-shop.front.dx,-shop.front.dz);
      g.serviceTime+=dt;
      if(g.serviceTime<shop.def.seconds)continue;
-     const {price,need,relief}=shop.def;
+     const {price,need,relief,moodBonus,visitRelief,servedThought}=shop.def;
      g.money-=price;g[need]=Math.max(0,g[need]-relief);
-     g.mood=Math.min(100,g.mood+12);g.elapsed=Math.max(0,g.elapsed-8);g.boredom=0;
-     g.shopCooldown=12;g.shopThought='refreshed';g.thought='refreshed';
+     if(moodBonus)g.mood=Math.min(100,g.mood+moodBonus);
+     if(visitRelief){g.elapsed=Math.max(0,g.elapsed-visitRelief);g.boredom=0}
+     g.shopCooldown=12;g.shopThought=servedThought;g.thought=servedThought;
      g.stage='shopExit';g.shopStep=0;g.shopWalk=[position(shop,1.35),center(g.shopExit)];
      shop.departing.push(g);shop.line.shift();shop.served++;shop.revenue+=price;pay(price);
      break;
@@ -83,8 +86,8 @@ const ParkShops=(()=>{
    }
    return false;
   }
-  return {sync,destination,join,tick,protects,get shops(){return shops}};
+  return {sync,wantsService,destination,join,tick,protects,get shops(){return shops}};
  }
- return {create,wantsService};
+ return {create};
 })();
 if(typeof module!=='undefined')module.exports=ParkShops;

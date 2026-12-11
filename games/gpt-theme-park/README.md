@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.8
+# GPT Theme Park — v0.5.9
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -116,3 +116,8 @@ When shipping a game update, bump the worker cache version and keep its precache
 ## Planned visitor-life expansion
 
 The Arcade's GPT Theme Park Ideas now includes Major Plan 2 — Visitor Life, Families & All-Ages Park (14 phases), mirrored in [ROADMAP.md](ROADMAP.md). It extends existing guest needs, services, rides, age profiles and arrival groups into a shared happiness/decision model, functional resting and dining, accessible age-diverse activities, coordinated companions and management feedback. This is a development plan only; current gameplay and save formats are unchanged.
+
+
+## v0.5.9 — Burger stand
+
+Build a 2 × 2 Burger stand from Food & shops for $600. Face its counter toward gate-connected public paving. Guests with hunger at 60% or higher can queue for a $5 burger that reduces hunger by 55 points. It uses the existing walk-up shop system, with its own service data and no direct happiness bonus. The inspector shows the price, line and sales. Broader visitor happiness and age-based decisions remain part of Major Plan 2.
