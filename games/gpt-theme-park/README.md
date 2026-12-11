@@ -1,10 +1,11 @@
-# GPT Theme Park — v0.2.1
+# GPT Theme Park — v0.3
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
 - `index.html` — menu and HUD.
 - `style.css` — responsive interface.
 - `model.js` — catalogue, grid, construction, finances and saves.
+- `visitors.js` — shared path graph, visitor profiles, needs, arrivals, wandering and departure.
 - `scene.js` — WebGL geometry, materials, camera and ground picking.
 - `app.js` — input, build tools, HUD, save/continue and clock.
 
@@ -14,4 +15,4 @@ Portrait mode places the 3D canvas between compact HUD and toolbars, starts near
 
 See [ROADMAP.md](ROADMAP.md) for the flexible Ideas plan inspired by Bullfrog's Theme Park World.
 
-Existing save/settings keys retained; version 1 saves restore clock/cash/speed into an empty Phase 2 park. Visitors, ride service, income and routing remain Phase 3. No external libraries or assets required. Future assets can live under this folder (e.g. assets/models or assets/audio). Run `node tests/test-gpt-theme-park.cjs` and `node core/check.cjs` from repository root. Real browser testing remains required.
+Existing save/settings keys retained; version 1 saves restore clock/cash/speed into an empty Phase 2 park. Phase 3 visitors are live: connect paths to the gate (front row, center four tiles). Visitors arrive from the road, move only on connected paths inside the park, and exit when bored. Needs and thought indicators evolve independently; tap a visitor in Pan mode for details. Desktop cap 36, portrait cap 20. Demolition that would strand guests is blocked. The main menu includes a versioned update log. Visitors are transient and regenerate after loading; construction, clock and cash saves are unchanged. Working rides, shop services, spending and admission remain future passes. No external libraries or assets required. Future assets can live under this folder (e.g. assets/models or assets/audio). Run `node tests/test-gpt-theme-park.cjs` and `node core/check.cjs` from repository root. Real browser testing remains required.
