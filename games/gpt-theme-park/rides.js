@@ -1,6 +1,7 @@
 'use strict';
 // Generic ride lifecycle. Queue progress is a scalar distance along a shared curved lane.
 const ParkRides=(()=>{
+ const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
  const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js');
  const QUEUE_SPACING=1.55;
  const T=typeof ParkTrack!=='undefined'?ParkTrack:require('./track.js');
@@ -61,7 +62,7 @@ const ParkRides=(()=>{
    g.stage='queue';g.rideId=r.id;g.node=null;g.target=null;g.queueS=0;g.quotedPrice=price(r);g.y=0;Object.assign(g,sample(r.lane,0));r.queue.push(g);return true;
   }
   function discharge(g,r){
-   const p=center(M.tilePosition(r.exitKey));g.x=p.x;g.z=p.z;g.y=0;g.node=r.exitKey;g.target=null;g.previous=-1;g.stage='wandering';g.rideId=null;g.lastRide=r.id;g.ridesTaken=(g.ridesTaken||0)+1;g.elapsed=0;g.boredom=0;g.mood=Math.min(100,g.mood+28);g.thought='enjoyed';g.cooldown=5;g.seat=-1;g.accessibleSeat=false;g.rideBasis=null;
+   const p=center(M.tilePosition(r.exitKey));g.x=p.x;g.z=p.z;g.y=0;g.node=r.exitKey;g.target=null;g.previous=-1;g.stage='wandering';g.rideId=null;g.lastRide=r.id;g.ridesTaken=(g.ridesTaken||0)+1;Needs.applyEvent(g,Needs.events.rideEnjoyed);g.thought='enjoyed';g.cooldown=5;g.seat=-1;g.accessibleSeat=false;g.rideBasis=null;
   }
   function tick(dt,onPayment){
    for(const r of rides.values()){

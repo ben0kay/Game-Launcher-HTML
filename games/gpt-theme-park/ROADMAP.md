@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.9. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.10. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -159,15 +159,17 @@ Implemented v0.5.3: five larger scenery assets — 2×2 Grand fountain, Flower i
 
 ## Major Plan 2 — Visitor Life, Families & All-Ages Park
 
-**Planned — 14 phases** · `gpt-park-visitor-life`
+**In progress — 14 phases** · `gpt-park-visitor-life`
 
 A deeper, semi-realistic visitor simulation in 14 small passes, from shared happiness and age profiles to seating, restaurants, family outings and park-wide demand. Make a successful park welcoming to different ages and personalities without forcing the player to micromanage individual guests. Builds on the current visitor, ride, shop, transport and navigation foundations.
 
-The existing Major Plan 1 remains intact. Its Phase 5 delegates detailed visitor needs and facility work to this plan, and its later economy, attraction and performance phases consume the shared systems here. Existing visitors, lemonade, working rides, car/coach arrivals, route visualization and saved parks form the starting point. These are proposed features, not implemented mechanics.
+The existing Major Plan 1 remains intact. Its Phase 5 delegates detailed visitor needs and facility work to this plan, and its later economy, attraction and performance phases consume the shared systems here. Existing visitors, lemonade, working rides, car/coach arrivals, route visualization and saved parks form the starting point. Each phase below shows its implementation status.
 
 ### Phase 1 — Shared needs & happiness
 
-**Planned** · `gpt-park-visitor-01`
+**Implemented in v0.5.10** · `gpt-park-visitor-01`
+
+Shared rules now drive bounded needs, comfort recovery, boredom and wait discomfort. Rides and completed shop service apply one-off effects through the same module. A resting rate is available for Phase 6 seating.
 
 - Extract reusable, tunable visitor need and mood rules from visitors.js and existing ride/shop effects. Keep hunger, thirst, toilet need, energy, boredom and happiness on 0–100 scales; comfortably satisfied needs gradually improve happiness, while unmet needs and prolonged discomfort reduce it. Apply time-based rates appropriately while walking, waiting, riding and resting; avoid double-counting service bonuses.
 - Keep lemonade's existing thirst relief and ride enjoyment working. Add a shared need-relief and happiness-event API so future facilities use stable service definitions rather than hardcoded visitor rules. Test healthy vs neglected guests and different simulation speeds.

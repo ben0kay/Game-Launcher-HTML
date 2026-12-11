@@ -1,0 +1,62 @@
+'use strict';
+
+// Needs and happiness use points per simulation second. One-off effects are
+// applied by the facility when the service or ride actually completes.
+const ParkNeeds=(()=>{
+ const walking={needRate:1,energyRate:-.51,exploring:true};
+ const waiting={needRate:.8,energyRate:-.20,waiting:true};
+ const riding={needRate:.65,energyRate:-.12};
+ const resting={needRate:.55,energyRate:1.2};
+ const activities={
+  wandering:walking,headingRide:walking,headingShop:walking,shopExit:{...walking,exploring:false},
+  queue:waiting,shopLine:waiting,riding,resting
+ };
+ const rates={hunger:.68,thirst:.95,toilet:.60};
+ const balance={
+  comfortable:55,uncomfortable:65,recovery:.30,discomfort:.026,
+  boredomThreshold:40,boredomRate:.010,waitGrace:8,waitRate:.050,maxWaitPenalty:.75
+ };
+ const events={
+  rideEnjoyed:{moodBonus:28,resetVisit:true},
+  shopUnavailable:{moodBonus:-6},
+  rideQueueFull:{moodBonus:-12}
+ };
+ const clamp=value=>Math.max(0,Math.min(100,value));
+ const above=(value,threshold)=>Math.max(0,value-threshold);
+
+ function applyEvent(guest,{moodBonus=0,visitRelief=0,resetVisit=false}){
+  if(moodBonus)guest.mood=clamp(guest.mood+moodBonus);
+  if(resetVisit||visitRelief){
+   guest.elapsed=resetVisit?0:Math.max(0,guest.elapsed-visitRelief);
+   guest.boredom=0;
+  }
+ }
+
+ function relieve(guest,need,amount){
+  if(Object.hasOwn(rates,need))guest[need]=clamp(guest[need]-amount);
+  else if(need==='energy')guest.energy=clamp(guest.energy+amount);
+ }
+
+ function tick(guest,dt){
+  const activity=activities[guest.stage];
+  if(!activity||dt<=0)return;
+  guest.hunger=clamp(guest.hunger+rates.hunger*activity.needRate*dt);
+  guest.thirst=clamp(guest.thirst+rates.thirst*activity.needRate*dt);
+  guest.toilet=clamp(guest.toilet+rates.toilet*activity.needRate*dt);
+  guest.energy=clamp(guest.energy+activity.energyRate*dt);
+  if(activity.exploring){
+   guest.elapsed+=dt;
+   guest.boredom=clamp(guest.elapsed/guest.patience*100);
+  }
+  guest.needWait=activity.waiting?(guest.needWait||0)+dt:0;
+  const discomfort=Math.max(guest.hunger,guest.thirst,guest.toilet,100-guest.energy);
+  const recovery=discomfort<=balance.comfortable?balance.recovery:0;
+  const waitPenalty=Math.min(balance.maxWaitPenalty,above(guest.needWait,balance.waitGrace)*balance.waitRate);
+  const moodRate=recovery-above(discomfort,balance.uncomfortable)*balance.discomfort
+   -above(guest.boredom,balance.boredomThreshold)*balance.boredomRate-waitPenalty;
+  guest.mood=clamp(guest.mood+moodRate*dt);
+ }
+
+ return {applyEvent,relieve,tick,events};
+})();
+if(typeof module!=='undefined')module.exports=ParkNeeds;

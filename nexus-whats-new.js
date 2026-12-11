@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-visitor-happiness","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.10 implements Major Plan 2 Phase 1 with shared visitor needs, happiness, wait discomfort and facility effects.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-research-roadmap","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park Ideas adds a six-phase plan for attraction research, ride refits and park progression.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-burgers","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.9 adds a burger stand that serves hungry visitors through the existing walk-up shop system.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-visitor-life-roadmap","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park Ideas adds a 14-phase Visitor Life, Families & All-Ages Park plan covering happiness, age profiles, rest, restaurants, family outings, guest demand and performance.","href":"arcade.html"},

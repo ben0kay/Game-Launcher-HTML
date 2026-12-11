@@ -30,7 +30,7 @@ waitSim.tick(1);
 assert(waitSim.guests.every(g=>g.stage==='headingRide'&&g.node===busyRide.entryKey));
 for(let i=0;i<30;i++)waitSim.tick(.1);
 const [disappointed,leaving]=waitSim.guests;
-assert.equal(disappointed.stage,'wandering');assert(disappointed.target!==null&&disappointed.mood<69);
+assert.equal(disappointed.stage,'wandering');assert(disappointed.target!==null&&disappointed.mood<=70);
 assert.equal(disappointed.thought,'queueFull');assert.equal(waitSim.rides.destination(disappointed,()=>0),null);
 assert.equal(leaving.stage,'leaving');assert(leaving.mood<18);
 const fx=F.create();fx.add([{id:'plaza',x:1,z:1},{id:'garden',x:1,z:2}],1000);fx.add([{id:'queue',x:2,z:2}],1100);assert.equal(fx.frame(1250).tiles.length,3);assert.equal(fx.frame(3000),null);assert.equal(M.prefs({motion:false}).pathMotion,true);

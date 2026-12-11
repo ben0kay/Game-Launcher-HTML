@@ -27,3 +27,48 @@ const shop={build:{id:'lemonade'},route:map};shops.set('s',shop);
 assert.equal(V.destinationRoute({...g,stage:'headingShop',shopId:'s'},turn,rides,shops).label,M.items.lemonade.name);
 assert.equal(V.destinationRoute({...g,stage:'gone'},turn,rides,shops).points.length,0);
 console.log('Visitor foundation: connected graph, path-only motion, needs, age and mobility, exits, cap and demolition protection passed.');
+
+const Needs=require('../games/gpt-theme-park/needs.js');
+const fresh=(stage,changes={})=>({
+ stage,hunger:20,thirst:20,toilet:20,energy:80,mood:60,boredom:0,elapsed:0,patience:60,...changes
+});
+const comfortable=fresh('wandering'),neglected=fresh('wandering',{hunger:95,thirst:90,energy:20});
+for(let i=0;i<100;i++){
+ Needs.tick(comfortable,.1);
+ Needs.tick(neglected,.1);
+}
+assert(comfortable.mood>60&&neglected.mood<60);
+assert(comfortable.energy<80&&comfortable.elapsed>9.9);
+
+const queued=fresh('queue'),riding=fresh('riding'),resting=fresh('resting');
+for(let i=0;i<300;i++){
+ Needs.tick(queued,.1);
+ Needs.tick(riding,.1);
+ Needs.tick(resting,.1);
+}
+assert(queued.mood<60&&queued.mood<riding.mood,'long waits lower mood');
+assert(queued.hunger>riding.hunger&&riding.hunger>resting.hunger);
+assert(queued.elapsed===0&&riding.elapsed===0,'facilities do not consume the wandering deadline');
+assert(resting.energy===100);
+Needs.applyEvent(queued,Needs.events.rideEnjoyed);
+assert(queued.mood>60);
+const depleted=fresh('wandering',{hunger:100,thirst:100,toilet:100,energy:0,mood:0});
+Needs.tick(depleted,10);
+assert.deepEqual([depleted.hunger,depleted.thirst,depleted.toilet,depleted.energy,depleted.mood],[100,100,100,0,0]);
+Needs.relieve(depleted,'hunger',150);
+Needs.relieve(depleted,'energy',150);
+assert.equal(depleted.hunger,0);
+assert.equal(depleted.energy,100);
+
+// Equal simulation time through different playback speeds yields equal visitor needs.
+function capture(speed){
+ const park=V.create({random:()=>.4,cap:1});
+ park.updateNetwork(s.builds);
+ for(let frame=0;frame<200/speed;frame++)park.tick(.1*speed);
+ const guest=park.guests[0];
+ assert(guest.inside);
+ return [guest.hunger,guest.thirst,guest.toilet,guest.energy,guest.mood,guest.boredom];
+}
+const normalSpeed=capture(1);
+for(const speed of [2,4])capture(speed).forEach((value,i)=>assert(Math.abs(value-normalSpeed[i])<1e-8));
+console.log('Shared needs and happiness: comfort, neglect, waiting, riding, rest, bounds and playback speed passed.');

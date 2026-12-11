@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.9
+# GPT Theme Park — v0.5.10
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -121,3 +121,8 @@ The Arcade's GPT Theme Park Ideas now includes Major Plan 2 — Visitor Life, Fa
 ## v0.5.9 — Burger stand
 
 Build a 2 × 2 Burger stand from Food & shops for $600. Face its counter toward gate-connected public paving. Guests with hunger at 60% or higher can queue for a $5 burger that reduces hunger by 55 points. It uses the existing walk-up shop system, with its own service data and no direct happiness bonus. The inspector shows the price, line and sales. Broader visitor happiness and age-based decisions remain part of Major Plan 2.
+
+
+## v0.5.10 — Shared visitor needs and happiness
+
+`needs.js` centralizes bounded visitor needs, activity-specific rates and one-off happiness effects. Comfortable visitors gradually regain happiness. High unmet needs, boredom and time in a queue reduce happiness. A ride still gives a one-time enjoyment boost, lemonade retains its immediate relief and mood boost, and burgers improve happiness indirectly by reducing hunger. Rates use simulation time and a rest profile is ready for future benches and restaurants.

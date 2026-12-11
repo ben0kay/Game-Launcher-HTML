@@ -1,6 +1,7 @@
 'use strict';
 // Shared counter service for small shops that open directly onto public paving.
 const ParkShops=(()=>{
+ const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
  const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js');
  const R=typeof ParkRides!=='undefined'?ParkRides:require('./rides.js');
  const defaultServices=Object.values(M.items).flatMap(item=>item.service?.seekWithoutShop?[item.service]:[]);
@@ -66,10 +67,10 @@ const ParkShops=(()=>{
      g.heading=Math.atan2(-shop.front.dx,-shop.front.dz);
      g.serviceTime+=dt;
      if(g.serviceTime<shop.def.seconds)continue;
-     const {price,need,relief,moodBonus,visitRelief,servedThought}=shop.def;
-     g.money-=price;g[need]=Math.max(0,g[need]-relief);
-     if(moodBonus)g.mood=Math.min(100,g.mood+moodBonus);
-     if(visitRelief){g.elapsed=Math.max(0,g.elapsed-visitRelief);g.boredom=0}
+     const {price,need,relief,servedThought}=shop.def;
+     g.money-=price;
+     Needs.relieve(g,need,relief);
+     Needs.applyEvent(g,shop.def);
      g.shopCooldown=12;g.shopThought=servedThought;g.thought=servedThought;
      g.stage='shopExit';g.shopStep=0;g.shopWalk=[position(shop,1.35),center(g.shopExit)];
      shop.departing.push(g);shop.line.shift();shop.served++;shop.revenue+=price;pay(price);

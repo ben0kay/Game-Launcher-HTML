@@ -3,7 +3,7 @@
 const ParkVisitors=(()=>{
  const FULL_QUEUE_WAIT=2,QUEUE_RETRY=.5,FULL_RIDE_COOLDOWN=20;
  const OUTSIDE=87.5;
- const clamp=v=>Math.max(0,Math.min(100,v));
+ const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
  const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js');
  function center(k){const p=M.tilePosition(k);return {x:(p.x+.5)*M.TILE,z:(p.z+.5)*M.TILE}}
  const isPath=b=>M.publicPath(b.id);
@@ -105,7 +105,7 @@ const ParkVisitors=(()=>{
     return true;
    }
    g.stage='wandering';g.shopId=null;g.shopCooldown=12;g.shopThought='shopBusy';
-   g.mood=clamp(g.mood-6);g.thought='shopBusy';
+   Needs.applyEvent(g,Needs.events.shopUnavailable);g.thought='shopBusy';
    if(g.mood<18)g.stage='leaving';
    return false;
   }
@@ -132,7 +132,7 @@ const ParkVisitors=(()=>{
       }
       g.fullRide=r.id;
       g.fullRideCooldown=FULL_RIDE_COOLDOWN;
-      g.mood=clamp(g.mood-12);
+      Needs.applyEvent(g,Needs.events.rideQueueFull);
       g.thought='queueFull';
       g.stage=g.mood<18?'leaving':'wandering';
       g.rideId=null;
@@ -188,9 +188,9 @@ const ParkVisitors=(()=>{
     g.cooldown=Math.max(0,g.cooldown-dt);
     g.fullRideCooldown=Math.max(0,g.fullRideCooldown-dt);
     g.shopCooldown=Math.max(0,g.shopCooldown-dt);
+    Needs.tick(g,dt);
     if(g.stage==='queue'||g.stage==='riding'||g.stage==='shopLine'||g.stage==='shopExit')continue;
     if(g.stage==='wandering'||g.stage==='headingRide'||g.stage==='headingShop'){
-     g.elapsed+=dt;g.hunger=clamp(g.hunger+dt*.68);g.thirst=clamp(g.thirst+dt*.95);g.toilet=clamp(g.toilet+dt*.60);g.energy=clamp(g.energy-dt*.51);g.boredom=clamp(g.elapsed/g.patience*100);g.mood=clamp(g.mood-dt*(.5+g.boredom*.018+Math.max(0,g.hunger-65,g.thirst-65,g.toilet-65)*.012));
      const servedNeed=g.stage==='headingShop'?shops.shops.get(g.shopId)?.def.need:null;
      if((g.stage==='wandering'&&g.elapsed>=g.patience)||(g.stage==='headingRide'||g.stage==='headingShop')&&g.elapsed>=90||Math.max(servedNeed==='hunger'?0:g.hunger,servedNeed==='thirst'?0:g.thirst,g.toilet)>96||g.mood<18){g.stage='leaving';g.rideId=null;g.thought='leaving';if(g.target===null)chooseNext(g)}
      else if(g.target===null){g.turnWait-=dt;if(g.turnWait<=0)chooseNext(g)}
