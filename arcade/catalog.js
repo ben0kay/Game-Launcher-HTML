@@ -8631,13 +8631,19 @@ const GAMES = [
           "Queue extension — Extend a connected queue from its free endpoint, even along adjacent public paths. Only the final tile determines the current connection. Close an occupied ride and let guests finish before changing its queue.",
           "Structure inspector — Model-derived preview, live capacity/queue/condition bars, status badges and highlighted revenue; compact desktop and portrait layouts."
         ]
+      },
+      {
+        "title": "Phase 4.4 — Day & night",
+        "items": [
+          "Smooth dawn, daylight, warm sunset and cool nights driven by the existing park clock. Construction markers remain readable. Building models and simulation remain unchanged."
+        ]
       }
     ],
     "ideas": [
       {
         "id": "gpt-park-foundation",
         "title": "Major Plan 1 — Living Theme Park",
-        "description": "Phases 1–4 including 2.1, 3.1, 4.1, 4.2 and 4.3 are implemented in v0.4.3. Future work includes shops, staff, expanded attractions and land purchasing. Device testing remains outstanding.",
+        "description": "Phases 1–4 including 2.1, 3.1, 4.1, 4.2 and 4.3 are implemented in v0.4.4. Future work includes shops, staff, expanded attractions and land purchasing. Device testing remains outstanding. Clock-driven ambient lighting is implemented; local lights follow later.",
         "phases": [
           {
             "id": "gpt-park-01",
