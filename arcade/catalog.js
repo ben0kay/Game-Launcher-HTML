@@ -8952,6 +8952,55 @@ const GAMES = [
             ]
           }
         ]
+      },
+      {
+        "id": "gpt-park-research",
+        "title": "Major Plan 3 — Research, Refits & Park Progression",
+        "description": "Discover new attractions, retrofit working rides and grow the park through a few clear investment choices. Six small passes inspired by Theme Park World.",
+        "phases": [
+          {
+            "id": "gpt-park-research-01",
+            "title": "Phase 1 — Research desk",
+            "items": [
+              "Add a compact Research panel under Manage with two tracks: Discover Attractions and Improve Existing Rides. Fund one project at a time from park cash, show cost and time remaining, and advance it on the park clock. Save the active project and completed unlocks using stable IDs."
+            ]
+          },
+          {
+            "id": "gpt-park-research-02",
+            "title": "Phase 2 — New attraction blueprints",
+            "items": [
+              "Unlock one original gentle ride, such as a Windmill Glider, through research. Add it to the existing build catalogue when the project completes. Show its footprint, build cost, capacity and audience in the preview. Keep the starter catalogue available, including existing food stands."
+            ]
+          },
+          {
+            "id": "gpt-park-research-03",
+            "title": "Phase 3 — Retrofit an operating ride",
+            "items": [
+              "Start with a Skyloop quicker-loading upgrade. Research unlocks the design park-wide, then the player pays to install it on an individual ride from its inspector. Stop new admissions, let riders finish and resolve the queue safely before work starts. Show an entrance work marker, restore the prior operating setting on completion and save the refit state."
+            ]
+          },
+          {
+            "id": "gpt-park-research-04",
+            "title": "Phase 4 — Meaningful upgrade choices",
+            "items": [
+              "Add one alternative refit, such as reduced wear instead of quicker loading, with visible costs and benefits. Reuse ride cycle and condition logic. Connect mechanic installation to Plan 1 staffing when it exists, and use a timed work order in the meantime."
+            ]
+          },
+          {
+            "id": "gpt-park-research-05",
+            "title": "Phase 5 — Park milestones and guest demand",
+            "items": [
+              "Try a few optional milestones, such as operating a gentle ride and a thrill ride together. Reward them with research funding or new project options. Reuse Plan 2 guest demand when available to surface choices like more gentle rides or shorter queues in the Research panel."
+            ]
+          },
+          {
+            "id": "gpt-park-research-06",
+            "title": "Phase 6 — Signature projects and balancing",
+            "items": [
+              "Try one late-game blueprint, such as a lantern-lit garden railway. Balance it against upgrading existing rides and buying land. Check saved projects and refits, queue recovery, paused and accelerated time, compact phone controls and offline reload."
+            ]
+          }
+        ]
       }
     ],
     "infoStats": [

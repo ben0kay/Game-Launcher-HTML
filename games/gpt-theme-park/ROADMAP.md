@@ -264,3 +264,45 @@ The burger stand already reduces hunger through the existing shop service. The b
 
 - Run seeded small and expanded park scenarios with sparse vs well-equipped facilities, varied age profiles, groups, rides and long walking distances. Check need recovery, realistic activity mixes, seating turnover, happy and unhappy exits, affordability, accessible service use and absence of stuck guests.
 - Benchmark increasing guest counts up to a 500-visitor stress target on representative maps; track decision time, path queries, FPS, triangles and memory on desktop and phone separately. Use shared routes, bounded reservations and staggered updates; keep all features fun at normal game speed and avoid increasing live visitor limits before measured performance supports it. Verify save compatibility and offline/mobile play.
+
+## Major Plan 3 — Research, Refits & Park Progression
+
+**Planned — 6 phases** · `gpt-park-research`
+
+Discover new attractions, retrofit working rides and grow the park through a few clear investment choices. Six small passes inspired by Theme Park World. This plan expands Major Plan 1’s economy and progression phase and uses Major Plan 2’s visitor demand when available.
+
+### Phase 1 — Research desk
+
+**Planned** · `gpt-park-research-01`
+
+Add a compact Research panel under Manage with two tracks: Discover Attractions and Improve Existing Rides. Fund one project at a time from park cash, show cost and time remaining, and advance it on the park clock. Save the active project and completed unlocks using stable IDs.
+
+### Phase 2 — New attraction blueprints
+
+**Planned** · `gpt-park-research-02`
+
+Unlock one original gentle ride, such as a Windmill Glider, through research. Add it to the existing build catalogue when the project completes. Show its footprint, build cost, capacity and audience in the preview. Keep the starter catalogue available, including existing food stands.
+
+### Phase 3 — Retrofit an operating ride
+
+**Planned** · `gpt-park-research-03`
+
+Start with a Skyloop quicker-loading upgrade. Research unlocks the design park-wide, then the player pays to install it on an individual ride from its inspector. Stop new admissions, let riders finish and resolve the queue safely before work starts. Show an entrance work marker, restore the prior operating setting on completion and save the refit state.
+
+### Phase 4 — Meaningful upgrade choices
+
+**Planned** · `gpt-park-research-04`
+
+Add one alternative refit, such as reduced wear instead of quicker loading, with visible costs and benefits. Reuse ride cycle and condition logic. Connect mechanic installation to Plan 1 staffing when it exists, and use a timed work order in the meantime.
+
+### Phase 5 — Park milestones and guest demand
+
+**Planned** · `gpt-park-research-05`
+
+Try a few optional milestones, such as operating a gentle ride and a thrill ride together. Reward them with research funding or new project options. Reuse Plan 2 guest demand when available to surface choices like more gentle rides or shorter queues in the Research panel.
+
+### Phase 6 — Signature projects and balancing
+
+**Planned** · `gpt-park-research-06`
+
+Try one late-game blueprint, such as a lantern-lit garden railway. Balance it against upgrading existing rides and buying land. Check saved projects and refits, queue recovery, paused and accelerated time, compact phone controls and offline reload.

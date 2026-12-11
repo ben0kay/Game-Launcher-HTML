@@ -8,6 +8,8 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 
 **News Station:** https://ben0kay.github.io/Game-Launcher-HTML/news.html
 
+[GPT Theme Park's development roadmap](games/gpt-theme-park/ROADMAP.md) includes Major Plan 3 for attraction discoveries, ride refits and park progression.
+
 ## Repository structure
 
 | File | Purpose |
