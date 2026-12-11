@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-visitor-life-roadmap","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park Ideas adds a 14-phase Visitor Life, Families & All-Ages Park plan covering happiness, age profiles, rest, restaurants, family outings, guest demand and performance.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-phone-offline","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.8 adds Android home-screen installation, offline play and a compact phone HUD.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-focused-placement","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.7 hides the bottom menu while placing buildings and paths, expanding the phone view and retaining compact floating placement controls.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-construction-warnings","date":"2026-12-11","area":"Arcade","summary":"Theme Park marks disconnected ride access with red warnings and builds new Skyloops in timed station and track phases.","href":"arcade.html"},

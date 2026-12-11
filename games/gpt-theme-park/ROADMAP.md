@@ -155,3 +155,110 @@ Implemented v0.5.3: five larger scenery assets — 2×2 Grand fountain, Flower i
 ### Phone installation and compact controls
 
 **Implemented in v0.5.8.** Standalone Android browser installation, game-scoped offline caching, condensed portrait stats and a single build toolbar with expandable view controls.
+
+
+## Major Plan 2 — Visitor Life, Families & All-Ages Park
+
+**Planned — 14 phases** · `gpt-park-visitor-life`
+
+A deeper, semi-realistic visitor simulation in 14 small passes, from shared happiness and age profiles to seating, restaurants, family outings and park-wide demand. Make a successful park welcoming to different ages and personalities without forcing the player to micromanage individual guests. Builds on the current visitor, ride, shop, transport and navigation foundations.
+
+The existing Major Plan 1 remains intact. Its Phase 5 delegates detailed visitor needs and facility work to this plan, and its later economy, attraction and performance phases consume the shared systems here. Existing visitors, lemonade, working rides, car/coach arrivals, route visualization and saved parks form the starting point. These are proposed features, not implemented mechanics.
+
+### Phase 1 — Shared needs & happiness
+
+**Planned** · `gpt-park-visitor-01`
+
+- Extract reusable, tunable visitor need and mood rules from visitors.js and existing ride/shop effects. Keep hunger, thirst, toilet need, energy, boredom and happiness on 0–100 scales; comfortably satisfied needs gradually improve happiness, while unmet needs and prolonged discomfort reduce it. Apply time-based rates appropriately while walking, waiting, riding and resting; avoid double-counting service bonuses.
+- Keep lemonade's existing thirst relief and ride enjoyment working. Add a shared need-relief and happiness-event API so future facilities use stable service definitions rather than hardcoded visitor rules. Test healthy vs neglected guests and different simulation speeds.
+
+### Phase 2 — Age profiles & individual personalities
+
+**Planned** · `gpt-park-visitor-02`
+
+- Use the existing Child, Teen, Adult and Older adult age groups with data-driven tendencies for pace, activity intensity, energy use, recovery, thrill preference, appetite, patience and preferred outing length. Apply profiles consistently to car and coach arrivals after their ages are assigned.
+- Children often favour play and repeated activity, teens often seek excitement, adults balance rides and breaks, older adults often favour gentler activities and longer rests. Vary each individual's traits substantially; age is not a disability or an absolute restriction. Keep mobility/access needs independent and preserve accessible ride seats.
+
+### Phase 3 — Purposeful visitor decisions
+
+**Planned** · `gpt-park-visitor-03`
+
+- Replace random ride choice and short fixed wandering timers with a lightweight utility-based activity selector: score reachable opportunities by urgent needs, personal interests, walking distance, affordability, queue length and expected enjoyment. Keep current path graph and cached destination maps; stagger decisions and commit to a sensible target with cooldowns.
+- Let guests explore, reconsider unavailable destinations and return to activities after a break. Explain the chosen goal and reason in the existing live visitor card; avoid per-frame destination searches and rapid target switching.
+
+### Phase 4 — Happiness-based departures & visit duration
+
+**Planned** · `gpt-park-visitor-04`
+
+- Replace the current universal short patience deadline, two-ride limit and abrupt low-mood cutoff with tunable visit intentions, a grace period for reaching services and periodic departure checks (initially every five simulation seconds). Happy guests tend to stay and repeat activities; unhappy guests increasingly want to leave below about 40%, with very low happiness or extreme persistent needs causing urgent departure.
+- Guests can also leave satisfied when their planned visit is complete, budget is exhausted or the park closes in a future schedule system. Track departure reasons and final mood; preserve safe exit routing and returning families. Tune time scales so expanded parks are viable and no guest remains indefinitely.
+
+### Phase 5 — Reusable facility & service foundation
+
+**Planned** · `gpt-park-visitor-05`
+
+- Extend the existing lemonade service and ride interfaces into a common facility registry with stable IDs, supported needs, eligibility, price, capacity, service duration, entry/exit points, reservation/occupancy and optional seat slots. Support free amenities as well as paid services, multiple need effects and clear busy/unavailable states.
+- Reuse existing build footprints, path access validation, cached route maps, inspectors and safe demolition. Keep existing assets and save IDs; prevent double charges, stranded guests or leaked reservations when facilities close or are removed.
+
+### Phase 6 — Functional benches & rest areas
+
+**Planned** · `gpt-park-visitor-06`
+
+- Give existing benches, ornate benches, picnic tables and suitable gazebo assets defined seat positions, capacity and a reusable resting activity. Tired guests seek reachable free seats, walk to them, sit, recover energy and gradually improve mood, then rejoin the path.
+- Allow older or low-stamina guests to take longer voluntary rests and people of any age to enjoy a break. Show seated visitors, occupancy and reasons in inspectors. Keep paths navigable and wheelchair spaces accessible; prevent seats being reserved forever.
+
+### Phase 7 — Food, drinks & essential amenities
+
+**Planned** · `gpt-park-visitor-07`
+
+- Add snack and food stalls, a water/drink option and toilets using the shared service foundation. Hunger, thirst and toilet relief should affect happiness and future activity choices; support reasonable prices, waiting times, free toilet access and accessible entry.
+- Make the compact catalogue distinguish food, drinks and amenities. Add facility demand, occupancy and missed-service counts so players understand where more capacity is needed. Do not introduce complex inventories or mandatory staff yet.
+
+### Phase 8 — Restaurants, outdoor dining & longer stays
+
+**Planned** · `gpt-park-visitor-08`
+
+- Add a casual restaurant with a configurable seating capacity, shared service and table slots; allow adjacent outdoor tables or a connected patio to extend seating using explicit, validated links. Guests order, eat/drink, sit for a while, recover energy, then leave or choose another activity.
+- Use personal preferences to vary stay duration: some older adults may enjoy a long outdoor meal or people-watching; families can eat together and energetic guests may prefer quick snacks. Show table occupancy, queue and revenue. Ensure a closed or full venue does not trap visitors.
+
+### Phase 9 — Play, thrill & gentle attraction variety
+
+**Planned** · `gpt-park-visitor-09`
+
+- Add reusable attraction tags and suitability metadata for play, family rides, thrill rides, gentle scenic experiences and entertainment; support appropriate height/age safety limits where relevant without excluding older guests by age alone.
+- Introduce a small sample of each missing activity type, such as playground, gentle train or observation attraction, and use existing carousel, Skyloop and Splash Ride where appropriate. Children can alternate play/rides, food and recovery; teens may repeat thrill rides; adults and older guests choose activities they personally enjoy.
+
+### Phase 10 — Families, companions & group outings
+
+**Planned** · `gpt-park-visitor-10`
+
+- Extend existing car family and coach group IDs with lightweight companion coordination. Create mixed-age families, adult pairs, older visitors travelling together and other plausible parties; choose shared outings when compatible, allow adults to accompany children, wait nearby, and reunite at a shared meeting point.
+- Keep individual needs, mood and spending; use a shared group intent and sensible timeout instead of full multi-agent planning. Coordinate meal breaks, supervision, rest, leaving and return to the car without deadlocks. Coach arrivals can split into smaller parties.
+
+### Phase 11 — Comfort, scenery & accessible park design
+
+**Planned** · `gpt-park-visitor-11`
+
+- Give locally experienced scenery, shaded seating, gardens, fountains and peaceful areas modest comfort/enjoyment benefits, with distance limits and caps rather than a park-wide stacking bonus. Busy, long walks or extended standing can increase fatigue; pleasant routes and rest stops help.
+- Make accessible paths, seating and suitable attractions matter for visitors with access needs of all ages. Reuse existing scenery placement and route connectivity; keep decorative choices useful without requiring the player to optimize every tile.
+
+### Phase 12 — Queues, value & memorable visits
+
+**Planned** · `gpt-park-visitor-12`
+
+- Introduce age/personality-sensitive wait tolerance, estimated waits and fair value judgments based on price, enjoyment and service quality. Guests can abandon long queues safely, choose alternatives or revisit favourites without repeatedly failing at the same facility.
+- Track a small set of memorable positive/negative experiences, e.g. enjoyed Skyloop, relaxed in a garden, could not find a toilet. Display concise thoughts and mood reasons; keep numbers bounded and avoid expensive long-term personal histories.
+
+### Phase 13 — Guest management dashboard & all-ages demand
+
+**Planned** · `gpt-park-visitor-13`
+
+- Add compact management tabs for age mix, average happiness, unmet needs, facility usage, departure reasons and activity demand. Show counts and percentages by age group and optionally access needs; provide readable map overlays for service shortages or comfort coverage.
+- Let players choose a family-focused, thrill-focused, relaxed or mixed park through building choices. Show practical feedback such as many tired guests or too few gentle activities, rather than mandatory age quotas. Link satisfaction to future demand and reputation carefully, with no runaway feedback loop.
+
+### Phase 14 — Balance, scale & regression testing
+
+**Planned** · `gpt-park-visitor-14`
+
+- Run seeded small and expanded park scenarios with sparse vs well-equipped facilities, varied age profiles, groups, rides and long walking distances. Check need recovery, realistic activity mixes, seating turnover, happy and unhappy exits, affordability, accessible service use and absence of stuck guests.
+- Benchmark increasing guest counts up to a 500-visitor stress target on representative maps; track decision time, path queries, FPS, triangles and memory on desktop and phone separately. Use shared routes, bounded reservations and staggered updates; keep all features fun at normal game speed and avoid increasing live visitor limits before measured performance supports it. Verify save compatibility and offline/mobile play.

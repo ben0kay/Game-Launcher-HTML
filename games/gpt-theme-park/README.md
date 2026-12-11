@@ -112,3 +112,7 @@ On Android, open the game in Chrome while online. Use **Install app** in the gam
 Portrait phones get a shorter top HUD and one row of build categories. Tap **View** to open camera and removal controls. Tap it again to reclaim the space. Build placement keeps the floating **Done** controls from v0.5.7.
 
 When shipping a game update, bump the worker cache version and keep its precache asset URLs in sync with the HTML. A downloaded update activates after the previous game windows close.
+
+## Planned visitor-life expansion
+
+The Arcade's GPT Theme Park Ideas now includes Major Plan 2 — Visitor Life, Families & All-Ages Park (14 phases), mirrored in [ROADMAP.md](ROADMAP.md). It extends existing guest needs, services, rides, age profiles and arrival groups into a shared happiness/decision model, functional resting and dining, accessible age-diverse activities, coordinated companions and management feedback. This is a development plan only; current gameplay and save formats are unchanged.
