@@ -9,6 +9,7 @@ on:
       - 'creation-*.html'
       - 'tests/test-creation.cjs'
       - 'tests/test-environment.cjs'
+      - 'tests/test-geography-edits.cjs'
       - 'nexus-whats-new.js'
       - 'tests/test-whats-new.cjs'
       - 'index.html'
@@ -38,5 +39,8 @@ jobs:
           node --check creation/terrain-features.js
           node --check creation/terrain-environment.js
           node tests/test-environment.cjs
+          node --check creation/terrain-geography.js
+          node --check creation/terrain-edits.js
+          node tests/test-geography-edits.cjs
           node --check nexus-whats-new.js
           node tests/test-whats-new.cjs
