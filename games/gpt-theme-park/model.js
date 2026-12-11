@@ -23,7 +23,7 @@ const ParkModel=(()=>{
   });
  }
  const buildingPorts=b=>ports(b.id,b.x,b.z,b.rot);
- function accessMap(s){const m=new Map();for(const b of s.builds)for(const p of buildingPorts(b))m.set(p.z*GRID+p.x,p);return m}
+ function accessMap(s){const m=new Map();for(const b of s.builds)for(const p of buildingPorts(b))if(inside(p.x,p.z))m.set(p.z*GRID+p.x,p);return m}
  function at(s,map,x,z){return inside(x,z)?s.builds[map.get(z*GRID+x)]:undefined}
  function cells(f){const a=[];for(let z=f.z;z<f.z+f.h;z++)for(let x=f.x;x<f.x+f.w;x++)a.push(z*GRID+x);return a}
  function reserved(x,z){return z===GRID-1&&x>=17&&x<=22}
@@ -69,7 +69,7 @@ const ParkModel=(()=>{
  function publicNeighbors(s,map,p){return [{x:p.x+1,z:p.z},{x:p.x-1,z:p.z},{x:p.x,z:p.z+1},{x:p.x,z:p.z-1}].filter(n=>publicPath(at(s,map,n.x,n.z)?.id))}
  function queueInfo(s,owner,map=occupancy(s)){
   const ride=s.builds.find(b=>items[b.id]?.ports&&ownerKey(b)===owner);if(!ride)return null;
-  const entry=buildingPorts(ride).find(p=>p.role==='entrance'),chain=queueChain(s,owner),tail=chain.at(-1)||entry;
+  const entry=buildingPorts(ride).find(p=>p.role==='entrance');if(!entry)return null;const chain=queueChain(s,owner),tail=chain.at(-1)||entry;
   const links=chain.length?publicNeighbors(s,map,tail):[];
   return {ride,entry,chain,tail,complete:links.length>0,connection:links[0]||null};
  }
@@ -87,7 +87,7 @@ const ParkModel=(()=>{
   const q=queueStart(s,a,map);if(!q)return fail('Start at a ride entrance or queue endpoint');
   if(q.complete)return fail('Queue already connects to a public path');
   const dx=Math.sign(b.x-a.x),dz=Math.sign(b.z-a.z),len=Math.abs(b.x-a.x)+Math.abs(b.z-a.z);
-  if(len>PATH_LIMIT)return fail('Maximum 16 tiles per drag');
+  if(len+(q.chain.length?0:1)>PATH_LIMIT)return fail('Maximum 16 tiles per drag');
   const tiles=[],access=accessMap(s),start=q.chain.length?1:0,owner=ownerKey(q.ride);
   for(let n=start;n<=len;n++){
    const x=a.x+dx*n,z=a.z+dz*n,existing=at(s,map,x,z),p=access.get(z*GRID+x);
