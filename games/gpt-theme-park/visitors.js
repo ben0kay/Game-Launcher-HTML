@@ -4,8 +4,9 @@ const ParkVisitors=(()=>{
  const N=40,TILE=2,ROW=39,ROOT_MIN=18,ROOT_MAX=21,OUTSIDE=87.5;
  const clamp=v=>Math.max(0,Math.min(100,v)),key=(x,z)=>z*N+x;
  const center=k=>({x:(k%N+.5)*TILE,z:(Math.floor(k/N)+.5)*TILE});
- // Queue lanes are reserved for future ride service; wandering guests only use public paving.
- const isPath=b=>b.id==='garden'||b.id==='plaza';
+ // Public routes are shared by all current and future public path types; queue travel is ride-owned.
+ const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js');
+ const isPath=b=>M.publicPath(b.id);
  const R=typeof ParkRides!=='undefined'?ParkRides:(typeof require==='function'?require('./rides.js'):null);
  function graph(builds){
   const paths=new Set(builds.filter(isPath).map(b=>key(b.x,b.z))),distance=new Int16Array(N*N).fill(-1),next=new Int16Array(N*N).fill(-1),roots=[],queue=[];
