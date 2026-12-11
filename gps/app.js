@@ -12,6 +12,8 @@ let map,marker,pin,watch=null,fix=null,anchor=null,heading=null,follow=true,read
 
 let roadPoints=[],segments=[],steps=[],routeLength=0,routeSeconds=0,routeMeters=0,routeProgress=0,stepIndex=-1,guiding=false,roadBusy=false,roadSerial=0,roadController=null,lastRouteRequest=0,lastSearchRequest=0,offSince=0,lastSpoken='',searchBusy=false,fullscreen=false,routeMode='',lastRoadFixTime=0,lastAccuracy=Infinity;
 const searchCache=new Map();
+ let matchState=NexusRouteMatcher.create(),matchResult=null,visualRouteAlong=null;
+ function resetRouteMatch(){matchState=NexusRouteMatcher.create();matchResult=null;visualRouteAlong=null;showMatchState();}
  // Driving camera is a display layer only. Raw coordinates and route matching stay unchanged.
  const driveKey='nexus-gps-drive-v1';
  let drivePrefs={adaptive:true,pitch:38,hud:true},driveSpeed=null,driveSpeedTime=0,driveManual=false,driveHud=false,driveApplied=false,driveOffset=0,driveFrameAt=0,turnAhead=Infinity,driveZoom=null;
@@ -79,7 +81,7 @@ function navStatus(s){show('nav-status',s)}
 const duration=s=>s>=3600?Math.floor(s/3600)+'h '+Math.ceil((s%3600)/60)+'m':Math.max(1,Math.ceil(s/60))+' min';
 const eta=s=>new Date(Date.now()+s*1000).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
 function speak(t){if(voice&&'speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-CA';speechSynthesis.speak(u)}}
-function endGuidance(){if(guiding&&roadBusy){roadSerial++;roadController?.abort();roadController=null;roadBusy=false;$('directions').disabled=false;}guiding=false;offSince=0;lastSpoken='';turnAhead=Infinity;resetDriveCamera();refreshDriveUI();syncRoadVisual(true);$('end-nav').hidden=true;$('navigate').hidden=false;$('navigate').disabled=!roadPoints.length;if('speechSynthesis' in window)speechSynthesis.cancel()}
+function endGuidance(){if(guiding&&roadBusy){roadSerial++;roadController?.abort();roadController=null;roadBusy=false;$('directions').disabled=false;}guiding=false;offSince=0;lastSpoken='';turnAhead=Infinity;resetRouteMatch();releaseRouteDisplay();resetDriveCamera();refreshDriveUI();syncRoadVisual(true);$('end-nav').hidden=true;$('navigate').hidden=false;$('navigate').disabled=!roadPoints.length;if('speechSynthesis' in window)speechSynthesis.cancel()}
 function clearRoad(){endGuidance();roadSerial++;roadController?.abort();roadController=null;roadBusy=false;roadPoints=[];segments=[];steps=[];routeProgress=0;stepIndex=-1;lastRoadFixTime=0;$('directions').disabled=false;$('navigate').disabled=true;$('nav-banner').hidden=true;show('nav-distance','—');show('nav-time','—');show('nav-eta','—');$('step-list').replaceChildren(Object.assign(document.createElement('li'),{textContent:'No road route loaded.'}));redraw()}
 function instruction(s){
  const m=s.maneuver||{},type=m.type||'turn',mod=m.modifier||'',road=s.name||s.ref||'',onto=road?' onto '+road:'';
@@ -93,13 +95,21 @@ function instruction(s){
 }
 function makeSegments(points){
  const out=[];let total=0;
- for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],len=distance(a,b);if(len>0){out.push({a,b,len,start:total});total+=len;}}
+ for(let i=1;i<points.length;i++){const a=points[i-1],b=points[i],len=distance(a,b);if(len>0){out.push({a,b,len,start:total,bearing:bearing(a,b)});total+=len;}}
  return {out,total};
 }
-function nearest(p,lo=0,hi=Infinity){
- let best=null;const k=111195,scale=Math.cos(rad(p[1]));
- for(const seg of segments){if(seg.start+seg.len<lo)continue;if(seg.start>hi)break;const ax=(seg.a[0]-p[0])*k*scale,ay=(seg.a[1]-p[1])*k,bx=(seg.b[0]-p[0])*k*scale,by=(seg.b[1]-p[1])*k,dx=bx-ax,dy=by-ay;const t=Math.max(0,Math.min(1,-(ax*dx+ay*dy)/(dx*dx+dy*dy||1)));const gap=Math.hypot(ax+t*dx,ay+t*dy);if(!best||gap<best.gap)best={gap,along:seg.start+seg.len*t};}
- return best;
+function showMatchState(){
+ const r=matchResult;
+ const label=!guiding?'No active guidance':!r?'Acquiring':({'on-route':r.confidence==='high'?'High confidence':'Provisional',checking:'Checking route',uncertain:'Uncertain','off-route':'Off route','low-accuracy':'Low accuracy',stale:'Stale GPS'})[r.status]||'Acquiring';
+ show('match-state',label);show('match-gap',r?.match?fmt(r.match.gap):'—');show('match-display',smoothEnabled&&guiding&&visualRouteAlong!==null?'Route aligned':'Raw / smoothed GPS');
+}
+function releaseRouteDisplay(){
+ visualRouteAlong=null;predictionSpeed=0;predictionCourse=null;stillPoint=null;
+ if(fix&&smoothEnabled){visualTarget=fix.slice();visualCourse=heading;scheduleFrame();}
+}
+function pauseRouteInstructions(message,symbol='?'){
+ turnAhead=Infinity;syncRoadVisual(true);
+ $('nav-banner').hidden=false;show('nav-symbol',symbol);show('nav-next','Route check');show('nav-instruction',message);navStatus(message);
 }
 function routeStats(along){
  const ratio=routeLength?Math.min(1,Math.max(0,along/routeLength)):0;
@@ -122,21 +132,27 @@ function updateTurn(along,announce){
  const stage=d<35?'now':d<250?'soon':'';
  if(announce&&stage&&lastSpoken!==next+stage){lastSpoken=next+stage;speak((stage==='now'?'Now, ':'In '+fmt(d)+', ')+s.text);}
 }
-function updateRoadProgress(point,accuracy,time){
+function updateRoadProgress(point,accuracy,time,course=null,speed=null){
  if(!roadPoints.length||!guiding||!segments.length||time<=lastRoadFixTime)return;
  lastRoadFixTime=time;
- // Prefer the nearby section ahead of the last matched position, to avoid jumping across loops.
- const local=nearest(point,Math.max(0,routeProgress-65),routeProgress+Math.max(400,accuracy*8));
- let match=local;
- if(!match||match.gap>Math.max(55,accuracy*2)){const global=nearest(point);if(global&&(!match||global.gap+20<match.gap))match=global}
- if(!match)return;
- const threshold=Math.max(55,accuracy*2.5);
- if(match.gap>threshold){turnAhead=Infinity;syncRoadVisual(true);if(!offSince)offSince=time;navStatus('Off route · '+fmt(match.gap)+' from planned path');if($('auto-reroute').checked&&time-offSince>8000&&Date.now()-lastRouteRequest>30000&&!roadBusy){getRoad(true)}return}
+ const r=NexusRouteMatcher.matchFix(matchState,segments,routeLength,{point,accuracy,time,course,speed,stale:Date.now()-time>5000},routeProgress);
+ matchResult=r;
+ if(r.status!=='on-route'){
+   offSince=r.status==='off-route'?r.offSince:0;
+   const message=r.status==='off-route'?'Off route · check your route':r.status==='low-accuracy'?'Low GPS accuracy · waiting for a reliable fix':r.status==='stale'?'GPS signal stale · guidance paused':r.status==='uncertain'?'Route uncertain · waiting for a clearer position':'Checking route · waiting for confirmation';
+   pauseRouteInstructions(message,r.status==='off-route'?'!':'?');
+   if(r.status==='off-route'&&$('auto-reroute').checked&&time-offSince>=8000&&Date.now()-lastRouteRequest>30000&&!roadBusy)getRoad(true);
+   return;
+ }
  offSince=0;
- if(match.along>=routeProgress-65)routeProgress=Math.max(routeProgress,match.along);
+ if(r.recovered){routeProgress=r.match.along;lastSpoken='';stepIndex=-1;}
+ else if(r.match.along>=routeProgress-35)routeProgress=Math.max(routeProgress,r.match.along);
  const remaining=routeStats(routeProgress);
- if(dest&&remaining<45&&distance(point,dest)<Math.max(45,accuracy*1.5)){show('nav-next','Arrived');show('nav-instruction','You are near your destination');show('nav-symbol','⚑');navStatus('Destination reached · trip recording continues');endGuidance();speak('You are near your destination.');return;}
- updateTurn(routeProgress,true);navStatus('Guidance active · '+(routeMode==='car'?'Driving':routeMode==='bike'?'Cycling':'Walking'));
+ if(dest&&matchState.goodCount>=2&&remaining<45&&distance(point,dest)<Math.max(25,Math.min(45,accuracy*1.5))){
+   endGuidance();$('nav-banner').hidden=false;show('nav-next','Arrived');show('nav-instruction','You are near your destination');show('nav-symbol','⚑');navStatus('Destination reached · trip recording continues');speak('You are near your destination.');return;
+ }
+ updateTurn(routeProgress,matchState.goodCount>=2);
+ navStatus((r.recovered?'Route reacquired · ':'Guidance active · ')+(routeMode==='car'?'Driving':routeMode==='bike'?'Cycling':'Walking'));
 }
 async function getRoad(reroute=false){
  if(!dest){navStatus('Choose a destination first.');return}
@@ -159,7 +175,7 @@ async function getRoad(reroute=false){
  if(!raw.length)throw Error('Route instructions missing');
  let start=0;const parsed=raw.map(s=>{const [glyph,text]=instruction(s),d=Math.max(0,Number(s.distance)||0),seconds=Math.max(0,Number(s.duration)||0);const result={glyph,text,distance:d,duration:seconds,start};start+=d;return result});
  const geometry=makeSegments(pts);if(!geometry.total)throw Error('Route has no length');
- roadPoints=pts;segments=geometry.out;routeLength=geometry.total;routeMeters=r.distance;routeSeconds=r.duration;steps=parsed;routeMode=mode;routeProgress=0;stepIndex=-1;lastSpoken='';offSince=0;lastRoadFixTime=0;turnAhead=Infinity;
+ resetRouteMatch();releaseRouteDisplay();roadPoints=pts;segments=geometry.out;routeLength=geometry.total;routeMeters=r.distance;routeSeconds=r.duration;steps=parsed;routeMode=mode;routeProgress=0;stepIndex=-1;lastSpoken='';offSince=0;lastRoadFixTime=0;turnAhead=Infinity;
  drawInstructions();redraw();routeStats(0);updateTurn(0,false);$('navigate').disabled=false;
  if(reroute&&guiding){setFollow(true);camera();navStatus('Route recalculated');speak('Route recalculated.');}
  else{endGuidance();setFollow(false);if(map){const bounds=new maplibregl.LngLatBounds(pts[0],pts[0]);pts.forEach(p=>bounds.extend(p));map.fitBounds(bounds,{padding:{top:110,bottom:155,left:45,right:65},maxZoom:16,duration:500});}navStatus('Route ready · '+fmt(routeMeters)+' · '+duration(routeSeconds)+' · Start guidance');}
@@ -167,7 +183,7 @@ async function getRoad(reroute=false){
  finally{clearTimeout(timer);if(serial===roadSerial){roadBusy=false;roadController=null;$('directions').disabled=false}}
 }
 $('directions').onclick=()=>getRoad(false);
-$('navigate').onclick=()=>{if(!roadPoints.length||watch===null||!fix||Date.now()-fixTime>20000){navStatus('Start GPS and wait for a fresh fix.');if(watch===null)$('start').click();return;}guiding=true;driveManual=false;refreshDriveUI();$('navigate').hidden=true;$('end-nav').hidden=false;setFollow(true);camera(17);navStatus('Guidance active');speak('Starting guidance.');lastRoadFixTime=0;if(lastAccuracy<=50)updateRoadProgress(fix,lastAccuracy,fixTime);else navStatus('Guidance waiting for an accurate GPS fix');};
+$('navigate').onclick=()=>{if(!roadPoints.length||watch===null||!fix||Date.now()-fixTime>20000){navStatus('Start GPS and wait for a fresh fix.');if(watch===null)$('start').click();return;}guiding=true;resetRouteMatch();driveManual=false;refreshDriveUI();$('navigate').hidden=true;$('end-nav').hidden=false;setFollow(true);camera(17);navStatus('Guidance active');speak('Starting guidance.');lastRoadFixTime=0;updateRoadProgress(fix,lastAccuracy,fixTime,null,null);showMatchState();};
 $('end-nav').onclick=()=>{endGuidance();navStatus('Guidance ended · GPS and trip tracking continue');};
 $('travel-mode').onchange=()=>{clearRoad();navStatus('Travel mode changed · select Directions again.');};
 function renderResults(results){const box=$('search-results');box.replaceChildren();box.hidden=false;if(!results.length){box.append(Object.assign(document.createElement('p'),{textContent:'No matches. Try adding a city or postal code.'}));return}for(const item of results){const b=document.createElement('button');b.type='button';b.textContent=item.name;b.onclick=()=>{setDestination(item.point,item.name);$('search-query').value=item.name;$('search-results').hidden=true;if(map){setFollow(false);map.easeTo({center:item.point,zoom:15});}};box.append(b)}}
@@ -205,8 +221,8 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.map-top'))$('
  function forwardPoint(p,course,meters){const d=meters/6371000,theta=rad(course),lat=rad(p[1]),lng=rad(p[0]),lat2=Math.asin(Math.max(-1,Math.min(1,Math.sin(lat)*Math.cos(d)+Math.cos(lat)*Math.sin(d)*Math.cos(theta)))),lng2=lng+Math.atan2(Math.sin(theta)*Math.sin(d)*Math.cos(lat),Math.cos(d)-Math.sin(lat)*Math.sin(lat2));return [normLon(deg(lng2)),deg(lat2)]}
  function fixAge(now){return receivedAt?Math.max(0,(now-receivedAt)/1000+receivedAge):Infinity}
  function rateText(now){if(watch===null||fixSamples.length<2||fixAge(now)>Math.max(5,3*(fixSamples.at(-1)-fixSamples[0])/(1000*(fixSamples.length-1))))return '— Hz';const span=fixSamples.at(-1)-fixSamples[0];return span>0?((fixSamples.length-1)*1000/span).toFixed(2)+' Hz':'— Hz'}
- function diagnostics(now,meters=0){refreshDriveUI();if(map){const cardinal=['N','NE','E','SE','S','SW','W','NW'][Math.round(((map.getBearing()+360)%360)/45)%8];if($('map-heading').textContent!==cardinal)show('map-heading',cardinal)}const rate=rateText(now),age=fixAge(now);show('fix-rate',rate);show('map-fix-rate','GPS '+rate);show('fix-age',watch!==null&&Number.isFinite(age)?age.toFixed(1)+' s':'—');show('render-mode',smoothEnabled?'Smooth':'Raw');show('map-render-mode',smoothEnabled?'Smooth GPS':'Raw GPS');show('prediction-state',watch===null?'—':!smoothEnabled?'Off':meters>0.05?'~'+meters.toFixed(1)+' m':age>2?'Paused':'Ready')}
- function resetVisual(){cancelVisualFrame();driveSpeed=null;driveSpeedTime=0;driveManual=false;driveHud=false;resetDriveCamera();refreshDriveUI();visualPoint=null;visualHeading=null;visualTarget=null;visualCourse=null;predictionSpeed=0;predictionCourse=null;receivedAt=0;receivedAge=0;fixSamples=[];lastFrame=0;rateDisplayAt=0;stillPoint=null;visualMoved=false}
+ function diagnostics(now,meters=0){refreshDriveUI();showMatchState();if(map){const cardinal=['N','NE','E','SE','S','SW','W','NW'][Math.round(((map.getBearing()+360)%360)/45)%8];if($('map-heading').textContent!==cardinal)show('map-heading',cardinal)}const rate=rateText(now),age=fixAge(now);show('fix-rate',rate);show('map-fix-rate','GPS '+rate);show('fix-age',watch!==null&&Number.isFinite(age)?age.toFixed(1)+' s':'—');show('render-mode',smoothEnabled?'Smooth':'Raw');show('map-render-mode',smoothEnabled?'Smooth GPS':'Raw GPS');show('prediction-state',watch===null?'—':!smoothEnabled?'Off':meters>0.05?'~'+meters.toFixed(1)+' m':age>2?'Paused':'Ready')}
+ function resetVisual(){resetRouteMatch();cancelVisualFrame();driveSpeed=null;driveSpeedTime=0;driveManual=false;driveHud=false;resetDriveCamera();refreshDriveUI();visualPoint=null;visualHeading=null;visualTarget=null;visualCourse=null;predictionSpeed=0;predictionCourse=null;receivedAt=0;receivedAge=0;fixSamples=[];lastFrame=0;rateDisplayAt=0;stillPoint=null;visualMoved=false}
  function createMarker(){if(!map)return;if(!marker){const el=document.createElement('div');el.className='gps-arrow';marker=new maplibregl.Marker({element:el,rotationAlignment:'map',pitchAlignment:'viewport'});marker.setLngLat(fix).addTo(map)}}
  function paintMarker(point,course){if(document.hidden||!map||!point)return;createMarker();if(!marker)return;marker.getElement().classList.toggle('unknown',course===null);marker.setLngLat(point).setRotation(course??0)}
  function takeVisualFix(point,c,course,time,previous,previousTime){
@@ -222,13 +238,17 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.map-top'))$('
  // freeze a walking user whose phone does not provide a speed measurement.
  if(stationary&&c.accuracy<=35){if(!stillPoint)stillPoint=(visualTarget||point).slice();if(distance(stillPoint,point)>Math.max(4,Math.min(15,c.accuracy)))stillPoint=point.slice();visualTarget=stillPoint.slice();}
  else{stillPoint=null;visualTarget=point.slice();}
+ visualRouteAlong=null;
+ if(smoothEnabled&&guiding&&matchResult?.snap&&lastRoadFixTime===time){visualTarget=matchResult.match.point.slice();visualRouteAlong=matchResult.match.along;stillPoint=null;}
  if(!visualPoint||!smoothEnabled||distance(visualPoint,visualTarget)>250){visualPoint=visualTarget.slice();visualHeading=heading;visualMoved=true;}
  // Only extrapolate using a fresh course and trustworthy, explicit speed.
  // A stale retained heading or unknown speed must not move the display.
  const freshCourse=Number.isFinite(course)?course:(moving&&inferred!==null&&previous?bearing(previous,point):null);
  if(heading!==null&&(!stationary||visualCourse===null))visualCourse=heading;
+ if(visualRouteAlong!==null&&moving&&freshCourse!==null&&Math.abs(angleDelta(freshCourse,matchResult.match.heading))<=65)visualCourse=matchResult.match.heading;
  if(moving&&freshCourse!==null&&speed!==null&&speed<=60&&c.accuracy<=25&&receivedAge<1){predictionSpeed=speed;predictionCourse=freshCourse;}
  else{predictionSpeed=0;predictionCourse=null;}
+ if(guiding&&matchResult?.status!=='on-route'){predictionSpeed=0;predictionCourse=null;}
  if(!document.hidden){if(!smoothEnabled){paintMarker(point,heading);if(follow)camera(first?16.5:undefined);}
  else{if(!marker||visualMoved){paintMarker(visualPoint,visualHeading);if(follow)camera(first?16.5:undefined);visualMoved=false;}}}
  scheduleFrame();diagnostics(now,predictionMeters(now));
@@ -246,11 +266,16 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.map-top'))$('
  function visualHz(mode,moving){return mode==='battery'?30:mode==='performance'?60:moving?60:30;}
  function cancelVisualFrame(){if(frameHandle)cancelAnimationFrame(frameHandle);if(perfTimer)clearTimeout(perfTimer);frameHandle=0;perfTimer=0;lastFrame=0;frameDeadline=0;}
  function predictionMeters(now){const age=fixAge(now);return age<2&&predictionCourse!==null?Math.min(15,predictionSpeed*Math.min(.75,age)):0;}
+ function predictedDisplayPoint(meters){
+   if(visualRouteAlong===null||!guiding||!matchResult?.snap)return forwardPoint(visualTarget,predictionCourse,meters);
+   const step=steps[stepIndex],limit=step&&routeMeters?Math.max(visualRouteAlong,step.start/routeMeters*routeLength):routeLength;
+   return routePointAt(Math.min(visualRouteAlong+meters,limit,routeLength))?.point||visualTarget;
+ }
  function visualWork(now){
    if(watch===null||document.hidden||!map||!fix)return {active:false,moving:false,meters:0};
    const meters=smoothEnabled?predictionMeters(now):0;
    const predicting=smoothEnabled&&predictionCourse!==null&&predictionSpeed>0&&fixAge(now)<2;
-   const target=smoothEnabled&&visualTarget?(meters>0?forwardPoint(visualTarget,predictionCourse,meters):visualTarget):fix;
+   const target=smoothEnabled&&visualTarget?(meters>0?predictedDisplayPoint(meters):visualTarget):fix;
    const residual=smoothEnabled&&visualPoint?distance(visualPoint,target):0;
    const headingResidual=smoothEnabled&&visualCourse!==null?(visualHeading===null?Infinity:Math.abs(angleDelta(visualHeading,visualCourse))):0;
    const positionTolerance=perfMode==='battery'?.18:.06,headingTolerance=perfMode==='battery'?.35:.12;
@@ -300,7 +325,7 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.map-top'))$('
    show('perf-target',visualTargetHz?visualTargetHz+' Hz':'Idle');show('perf-rate',watch===null||document.hidden?'0':String(perfMeasured));
    show('perf-uploads',geometryUploads);show('perf-skips',geometrySkips);
  }
- function setSmooth(v){smoothEnabled=v;$('smooth-gps').checked=v;control('map-smooth',v);NexusSettings.save(window,'gps-smooth',v);if(fix){visualPoint=fix.slice();visualTarget=fix.slice();visualHeading=heading;visualCourse=heading;stillPoint=null;predictionSpeed=0;predictionCourse=null;paintMarker(fix,heading);if(follow)camera();}cancelVisualFrame();diagnostics(performance.now());scheduleFrame();}
+ function setSmooth(v){smoothEnabled=v;$('smooth-gps').checked=v;control('map-smooth',v);NexusSettings.save(window,'gps-smooth',v);visualRouteAlong=null;if(fix){visualPoint=fix.slice();visualTarget=fix.slice();visualHeading=heading;visualCourse=heading;stillPoint=null;predictionSpeed=0;predictionCourse=null;paintMarker(fix,heading);if(follow)camera();}cancelVisualFrame();diagnostics(performance.now());scheduleFrame();}
  $('smooth-gps').checked=smoothEnabled;control('map-smooth',smoothEnabled);
  $('smooth-gps').onchange=()=>setSmooth($('smooth-gps').checked);
  $('map-smooth').onclick=()=>setSmooth(!smoothEnabled);
@@ -701,8 +726,9 @@ function update(p){
  if(course!==null)heading=course;
  show('speed',Number.isFinite(c.speed)?Math.round(Math.max(0,c.speed)*3.6):'—');show('accuracy','±'+Math.round(c.accuracy)+' m');show('course',heading===null?'—':Math.round(heading)+'°');show('trip',fmt(trip));show('coords',point[1].toFixed(5)+', '+point[0].toFixed(5));
  status(good?'GPS active · '+new Date(p.timestamp).toLocaleTimeString():'GPS active · low accuracy');
+ if(guiding)updateRoadProgress(point,c.accuracy,p.timestamp,Number.isFinite(c.heading)?c.heading:null,Number.isFinite(c.speed)?c.speed:null);
  takeVisualFix(point,c,course,p.timestamp,previous,previousTime);
- first=false;redraw();updateDestination();show('map-speed',$('speed').textContent);show('map-trip',fmt(trip));if(good)updateRoadProgress(point,c.accuracy,p.timestamp);scheduleFrame();
+ first=false;redraw();updateDestination();show('map-speed',$('speed').textContent);show('map-trip',fmt(trip));scheduleFrame();
 }
 async function requestWake(){if(watch===null||!$('awake').checked||document.hidden||wake)return;if(!('wakeLock' in navigator)){show('wake-state','Keep-awake unavailable');return;}try{const lock=await navigator.wakeLock.request('screen');if(watch===null||!$('awake').checked){await lock.release();return;}wake=lock;show('wake-state','Screen awake');lock.addEventListener('release',()=>{if(wake===lock){wake=null;show('wake-state','Screen lock released')}})}catch{show('wake-state','Keep-awake unavailable')}}
 function releaseWake(){if(wake){const lock=wake;wake=null;lock.release().catch(()=>{});}show('wake-state','Screen normal')}
@@ -725,7 +751,7 @@ $('gpx').onchange=async()=>{const file=$('gpx').files[0];if(!file)return;try{if(
 $('clear-route').onclick=()=>{route=[];show('route-info','No imported route');redraw()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelVisualFrame();setVisualIdle('Hidden · rendering paused');}else{requestWake();redraw();measureDriveLayout();applyDynamicLOD();if(fix){paintMarker(smoothEnabled&&visualPoint?visualPoint:fix,smoothEnabled?visualHeading:heading);if(follow)camera()}scheduleFrame();diagnostics(performance.now(),predictionMeters(performance.now()));}});
 window.addEventListener('pagehide',stop);
-setInterval(()=>{if(!document.hidden){const now=performance.now();if(watch!==null){diagnostics(now,predictionMeters(now));scheduleFrame()}perfDiagnostics(now);applyDynamicLOD();}},1000);
+setInterval(()=>{if(!document.hidden){const now=performance.now();if(watch!==null){if(guiding&&fixTime&&Date.now()-fixTime>5000&&matchResult?.status!=='stale'){matchResult=NexusRouteMatcher.matchFix(matchState,segments,routeLength,{point:fix,time:fixTime,accuracy:lastAccuracy,stale:true},routeProgress);offSince=0;releaseRouteDisplay();pauseRouteInstructions('GPS signal stale · guidance paused');}diagnostics(now,predictionMeters(now));scheduleFrame()}perfDiagnostics(now);applyDynamicLOD();}},1000);
 setInterval(()=>{if(watch!==null&&fixTime&&Date.now()-fixTime>20000){show('speed','—');show('map-speed','—');status('GPS signal stale · last known location')}},5000);
 refreshSaved();diagnostics(performance.now());
 try{
