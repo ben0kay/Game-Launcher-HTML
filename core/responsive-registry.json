@@ -1,0 +1,1300 @@
+{
+  "queries": {
+    "phone-narrow": "(max-width:360px)",
+    "roadmap-narrow": "(max-width:380px)",
+    "gps-narrow": "(max-width:400px)",
+    "studio-narrow": "(max-width:420px)",
+    "phone-small": "(max-width:480px)",
+    "phone": "(max-width:600px)",
+    "gps-mobile": "(max-width:650px)",
+    "library-kitchen-mobile": "(max-width:700px)",
+    "content-mobile": "(max-width:760px)",
+    "texture-mobile": "(max-width:780px)",
+    "navigation-mobile": "(max-width:800px)",
+    "studio-mobile": "(max-width:850px)",
+    "dashboard-tablet": "(max-width:960px)",
+    "library-desktop-medium": "(min-width:1000px)",
+    "library-desktop-wide": "(min-width:1200px)",
+    "library-desktop-ultrawide": "(min-width:1440px)",
+    "gps-landscape-short": "(max-height:420px) and (orientation:landscape)",
+    "gps-landscape": "(max-height:500px) and (orientation:landscape)",
+    "reduced-motion": "(prefers-reduced-motion:reduce)",
+    "standalone": "(display-mode:standalone)",
+    "print": "print"
+  },
+  "grids": {
+    "single": "1fr",
+    "single-shrink": "minmax(0,1fr)",
+    "equal-two": "1fr 1fr",
+    "equal-two-repeat": "repeat(2,1fr)",
+    "equal-three": "repeat(3,1fr)",
+    "equal-four": "repeat(4,1fr)",
+    "equal-seven": "repeat(7,1fr)",
+    "shrink-2": "repeat(2,minmax(0,1fr))",
+    "shrink-3": "repeat(3,minmax(0,1fr))",
+    "shrink-4": "repeat(4,minmax(0,1fr))",
+    "shrink-5": "repeat(5,minmax(0,1fr))",
+    "shrink-6": "repeat(6,minmax(0,1fr))",
+    "shrink-7": "repeat(7,minmax(0,1fr))",
+    "fluid-fill-regular": "repeat(auto-fill,minmax(min(100%,320px),1fr))",
+    "fluid-fill-compact": "repeat(auto-fill,minmax(min(100%,230px),1fr))",
+    "fluid-fill-dense": "repeat(auto-fill,minmax(min(100%,170px),1fr))",
+    "fluid-fit-standard": "repeat(auto-fit,minmax(min(100%,300px),1fr))",
+    "fluid-fit-wide": "repeat(auto-fit,minmax(min(100%,420px),1fr))",
+    "fluid-fit-tools": "repeat(auto-fit,minmax(min(100%,380px),1fr))",
+    "fluid-fit-recipes": "repeat(auto-fit,minmax(min(100%,260px),1fr))",
+    "navigation-desktop": "repeat(7,minmax(0,max-content))"
+  },
+  "bindings": [
+    {
+      "id": "arcade-html-1",
+      "path": "arcade.html",
+      "kind": "media",
+      "key": "phone",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "arcade-html-2",
+      "path": "arcade.html",
+      "kind": "media",
+      "key": "reduced-motion",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "arcade-html-3",
+      "path": "arcade.html",
+      "kind": "media",
+      "key": "phone",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "arcade-html-4",
+      "path": "arcade.html",
+      "kind": "media",
+      "key": "phone",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "arcade-html-5",
+      "path": "arcade.html",
+      "kind": "media",
+      "key": "library-kitchen-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "arcade-html-6",
+      "path": "arcade.html",
+      "kind": "media",
+      "key": "phone",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "arcade-html-7",
+      "path": "arcade.html",
+      "kind": "media",
+      "key": "phone",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "arcade-html-8",
+      "path": "arcade.html",
+      "kind": "media",
+      "key": "library-kitchen-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "arcade-html-9",
+      "path": "arcade.html",
+      "kind": "media",
+      "key": "library-kitchen-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "arcade-html-10",
+      "path": "arcade.html",
+      "kind": "media",
+      "key": "library-kitchen-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "arcade-html-11",
+      "path": "arcade.html",
+      "kind": "media",
+      "key": "library-kitchen-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "arcade-html-12",
+      "path": "arcade.html",
+      "kind": "media",
+      "key": "library-desktop",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "arcade-html-13",
+      "path": "arcade.html",
+      "kind": "media",
+      "key": "library-desktop-medium",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "arcade-html-14",
+      "path": "arcade.html",
+      "kind": "media",
+      "key": "library-desktop-wide",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "arcade-html-15",
+      "path": "arcade.html",
+      "kind": "media",
+      "key": "library-desktop-ultrawide",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "arcade-html-16",
+      "path": "arcade.html",
+      "kind": "media",
+      "key": "library-desktop",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "arcade-html-17",
+      "path": "arcade.html",
+      "kind": "media",
+      "key": "library-kitchen-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "arcade-html-18",
+      "path": "arcade.html",
+      "kind": "grid",
+      "key": "shrink-4"
+    },
+    {
+      "id": "arcade-html-19",
+      "path": "arcade.html",
+      "kind": "grid",
+      "key": "shrink-2"
+    },
+    {
+      "id": "arcade-html-20",
+      "path": "arcade.html",
+      "kind": "grid",
+      "key": "shrink-2"
+    },
+    {
+      "id": "arcade-html-21",
+      "path": "arcade.html",
+      "kind": "grid",
+      "key": "shrink-2"
+    },
+    {
+      "id": "arcade-html-22",
+      "path": "arcade.html",
+      "kind": "grid",
+      "key": "shrink-2"
+    },
+    {
+      "id": "arcade-html-23",
+      "path": "arcade.html",
+      "kind": "grid",
+      "key": "single-shrink"
+    },
+    {
+      "id": "arcade-html-24",
+      "path": "arcade.html",
+      "kind": "grid",
+      "key": "single"
+    },
+    {
+      "id": "arcade-html-25",
+      "path": "arcade.html",
+      "kind": "grid",
+      "key": "single"
+    },
+    {
+      "id": "arcade-html-26",
+      "path": "arcade.html",
+      "kind": "grid",
+      "key": "single-shrink"
+    },
+    {
+      "id": "arcade-html-27",
+      "path": "arcade.html",
+      "kind": "grid",
+      "key": "shrink-2"
+    },
+    {
+      "id": "arcade-html-28",
+      "path": "arcade.html",
+      "kind": "grid",
+      "key": "shrink-2"
+    },
+    {
+      "id": "arcade-html-29",
+      "path": "arcade.html",
+      "kind": "grid",
+      "key": "shrink-3"
+    },
+    {
+      "id": "arcade-html-30",
+      "path": "arcade.html",
+      "kind": "grid",
+      "key": "shrink-3"
+    },
+    {
+      "id": "arcade-html-31",
+      "path": "arcade.html",
+      "kind": "grid",
+      "key": "shrink-4"
+    },
+    {
+      "id": "arcade-html-32",
+      "path": "arcade.html",
+      "kind": "grid",
+      "key": "shrink-4"
+    },
+    {
+      "id": "arcade-html-33",
+      "path": "arcade.html",
+      "kind": "grid",
+      "key": "shrink-5"
+    },
+    {
+      "id": "arcade-html-34",
+      "path": "arcade.html",
+      "kind": "grid",
+      "key": "shrink-6"
+    },
+    {
+      "id": "arcade-html-35",
+      "path": "arcade.html",
+      "kind": "matchMedia",
+      "key": "library-kitchen-mobile"
+    },
+    {
+      "id": "recipes-html-1",
+      "path": "recipes.html",
+      "kind": "media",
+      "key": "library-kitchen-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "recipes-html-2",
+      "path": "recipes.html",
+      "kind": "media",
+      "key": "print",
+      "space": " ",
+      "tail": ""
+    },
+    {
+      "id": "recipes-html-3",
+      "path": "recipes.html",
+      "kind": "media",
+      "key": "print",
+      "space": " ",
+      "tail": ""
+    },
+    {
+      "id": "recipes-html-4",
+      "path": "recipes.html",
+      "kind": "media",
+      "key": "library-kitchen-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "recipes-html-5",
+      "path": "recipes.html",
+      "kind": "media",
+      "key": "print",
+      "space": " ",
+      "tail": ""
+    },
+    {
+      "id": "recipes-html-6",
+      "path": "recipes.html",
+      "kind": "media",
+      "key": "library-kitchen-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "recipes-html-7",
+      "path": "recipes.html",
+      "kind": "media",
+      "key": "print",
+      "space": " ",
+      "tail": ""
+    },
+    {
+      "id": "recipes-html-8",
+      "path": "recipes.html",
+      "kind": "media",
+      "key": "standalone",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "recipes-html-9",
+      "path": "recipes.html",
+      "kind": "media",
+      "key": "phone",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "recipes-html-10",
+      "path": "recipes.html",
+      "kind": "media",
+      "key": "print",
+      "space": " ",
+      "tail": ""
+    },
+    {
+      "id": "recipes-html-11",
+      "path": "recipes.html",
+      "kind": "grid",
+      "key": "equal-three"
+    },
+    {
+      "id": "recipes-html-12",
+      "path": "recipes.html",
+      "kind": "grid",
+      "key": "equal-two"
+    },
+    {
+      "id": "recipes-html-13",
+      "path": "recipes.html",
+      "kind": "grid",
+      "key": "single"
+    },
+    {
+      "id": "recipes-html-14",
+      "path": "recipes.html",
+      "kind": "grid",
+      "key": "shrink-2"
+    },
+    {
+      "id": "recipes-html-15",
+      "path": "recipes.html",
+      "kind": "grid",
+      "key": "single"
+    },
+    {
+      "id": "recipes-html-16",
+      "path": "recipes.html",
+      "kind": "grid",
+      "key": "equal-two"
+    },
+    {
+      "id": "recipes-html-17",
+      "path": "recipes.html",
+      "kind": "grid",
+      "key": "shrink-3"
+    },
+    {
+      "id": "recipes-html-18",
+      "path": "recipes.html",
+      "kind": "grid",
+      "key": "shrink-2"
+    },
+    {
+      "id": "recipes-html-19",
+      "path": "recipes.html",
+      "kind": "grid",
+      "key": "shrink-2"
+    },
+    {
+      "id": "prompt-toolbox-html-1",
+      "path": "prompt-toolbox.html",
+      "kind": "media",
+      "key": "phone-small",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "prompt-toolbox-html-2",
+      "path": "prompt-toolbox.html",
+      "kind": "media",
+      "key": "phone",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "prompt-toolbox-html-3",
+      "path": "prompt-toolbox.html",
+      "kind": "media",
+      "key": "phone",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "prompt-toolbox-html-4",
+      "path": "prompt-toolbox.html",
+      "kind": "media",
+      "key": "print",
+      "space": " ",
+      "tail": ""
+    },
+    {
+      "id": "prompt-toolbox-html-5",
+      "path": "prompt-toolbox.html",
+      "kind": "media",
+      "key": "phone-small",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "prompt-toolbox-html-6",
+      "path": "prompt-toolbox.html",
+      "kind": "grid",
+      "key": "single"
+    },
+    {
+      "id": "prompt-toolbox-html-7",
+      "path": "prompt-toolbox.html",
+      "kind": "grid",
+      "key": "shrink-3"
+    },
+    {
+      "id": "gps-html-1",
+      "path": "gps.html",
+      "kind": "media",
+      "key": "gps-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "gps-html-2",
+      "path": "gps.html",
+      "kind": "media",
+      "key": "gps-landscape",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "gps-html-3",
+      "path": "gps.html",
+      "kind": "media",
+      "key": "gps-narrow",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "gps-html-4",
+      "path": "gps.html",
+      "kind": "media",
+      "key": "gps-narrow",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "gps-html-5",
+      "path": "gps.html",
+      "kind": "media",
+      "key": "gps-landscape-short",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "gps-html-6",
+      "path": "gps.html",
+      "kind": "media",
+      "key": "gps-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "gps-html-7",
+      "path": "gps.html",
+      "kind": "media",
+      "key": "gps-landscape-short",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "gps-html-8",
+      "path": "gps.html",
+      "kind": "media",
+      "key": "gps-narrow",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "gps-html-9",
+      "path": "gps.html",
+      "kind": "media",
+      "key": "gps-landscape",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "gps-html-10",
+      "path": "gps.html",
+      "kind": "media",
+      "key": "gps-landscape",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "gps-html-11",
+      "path": "gps.html",
+      "kind": "grid",
+      "key": "shrink-6"
+    },
+    {
+      "id": "gps-html-12",
+      "path": "gps.html",
+      "kind": "grid",
+      "key": "equal-two"
+    },
+    {
+      "id": "gps-html-13",
+      "path": "gps.html",
+      "kind": "grid",
+      "key": "shrink-3"
+    },
+    {
+      "id": "gps-html-14",
+      "path": "gps.html",
+      "kind": "grid",
+      "key": "single"
+    },
+    {
+      "id": "gps-html-15",
+      "path": "gps.html",
+      "kind": "grid",
+      "key": "shrink-5"
+    },
+    {
+      "id": "gps-html-16",
+      "path": "gps.html",
+      "kind": "grid",
+      "key": "shrink-4"
+    },
+    {
+      "id": "gps-html-17",
+      "path": "gps.html",
+      "kind": "grid",
+      "key": "shrink-2"
+    },
+    {
+      "id": "gps-html-18",
+      "path": "gps.html",
+      "kind": "grid",
+      "key": "shrink-4"
+    },
+    {
+      "id": "nexus-dashboard-css-1",
+      "path": "nexus-dashboard.css",
+      "kind": "media",
+      "key": "dashboard-tablet",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "nexus-dashboard-css-2",
+      "path": "nexus-dashboard.css",
+      "kind": "media",
+      "key": "phone",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "nexus-dashboard-css-3",
+      "path": "nexus-dashboard.css",
+      "kind": "media",
+      "key": "reduced-motion",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "nexus-dashboard-css-4",
+      "path": "nexus-dashboard.css",
+      "kind": "media",
+      "key": "phone",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "nexus-dashboard-css-5",
+      "path": "nexus-dashboard.css",
+      "kind": "grid",
+      "key": "shrink-6"
+    },
+    {
+      "id": "nexus-dashboard-css-6",
+      "path": "nexus-dashboard.css",
+      "kind": "grid",
+      "key": "shrink-3"
+    },
+    {
+      "id": "nexus-dashboard-css-7",
+      "path": "nexus-dashboard.css",
+      "kind": "grid",
+      "key": "shrink-3"
+    },
+    {
+      "id": "nexus-dashboard-css-8",
+      "path": "nexus-dashboard.css",
+      "kind": "grid",
+      "key": "shrink-2"
+    },
+    {
+      "id": "nexus-dashboard-css-9",
+      "path": "nexus-dashboard.css",
+      "kind": "grid",
+      "key": "single"
+    },
+    {
+      "id": "news-station-css-1",
+      "path": "news/station.css",
+      "kind": "media",
+      "key": "content-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "news-station-css-2",
+      "path": "news/station.css",
+      "kind": "media",
+      "key": "phone-narrow",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "news-station-css-3",
+      "path": "news/station.css",
+      "kind": "media",
+      "key": "content-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "news-station-css-4",
+      "path": "news/station.css",
+      "kind": "media",
+      "key": "content-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "news-station-css-5",
+      "path": "news/station.css",
+      "kind": "media",
+      "key": "content-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "news-station-css-6",
+      "path": "news/station.css",
+      "kind": "media",
+      "key": "content-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "news-station-css-7",
+      "path": "news/station.css",
+      "kind": "media",
+      "key": "content-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "news-station-css-8",
+      "path": "news/station.css",
+      "kind": "media",
+      "key": "content-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "news-station-css-9",
+      "path": "news/station.css",
+      "kind": "media",
+      "key": "phone",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "news-station-css-10",
+      "path": "news/station.css",
+      "kind": "grid",
+      "key": "equal-four"
+    },
+    {
+      "id": "news-station-css-11",
+      "path": "news/station.css",
+      "kind": "grid",
+      "key": "shrink-2"
+    },
+    {
+      "id": "news-station-css-12",
+      "path": "news/station.css",
+      "kind": "grid",
+      "key": "single"
+    },
+    {
+      "id": "news-station-css-13",
+      "path": "news/station.css",
+      "kind": "grid",
+      "key": "equal-two-repeat"
+    },
+    {
+      "id": "news-station-css-14",
+      "path": "news/station.css",
+      "kind": "grid",
+      "key": "single"
+    },
+    {
+      "id": "news-station-css-15",
+      "path": "news/station.css",
+      "kind": "grid",
+      "key": "shrink-2"
+    },
+    {
+      "id": "news-station-css-16",
+      "path": "news/station.css",
+      "kind": "grid",
+      "key": "single"
+    },
+    {
+      "id": "news-station-css-17",
+      "path": "news/station.css",
+      "kind": "grid",
+      "key": "shrink-2"
+    },
+    {
+      "id": "news-station-css-18",
+      "path": "news/station.css",
+      "kind": "grid",
+      "key": "single"
+    },
+    {
+      "id": "news-station-css-19",
+      "path": "news/station.css",
+      "kind": "grid",
+      "key": "equal-two"
+    },
+    {
+      "id": "creation-studio-css-1",
+      "path": "creation/studio.css",
+      "kind": "media",
+      "key": "studio-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "creation-studio-css-2",
+      "path": "creation/studio.css",
+      "kind": "media",
+      "key": "studio-narrow",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "creation-studio-css-3",
+      "path": "creation/studio.css",
+      "kind": "media",
+      "key": "studio-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "creation-studio-css-4",
+      "path": "creation/studio.css",
+      "kind": "media",
+      "key": "studio-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "creation-studio-css-5",
+      "path": "creation/studio.css",
+      "kind": "media",
+      "key": "studio-desktop-short",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "creation-studio-css-6",
+      "path": "creation/studio.css",
+      "kind": "media",
+      "key": "studio-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "creation-studio-css-7",
+      "path": "creation/studio.css",
+      "kind": "media",
+      "key": "studio-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "creation-studio-css-8",
+      "path": "creation/studio.css",
+      "kind": "media",
+      "key": "studio-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "creation-studio-css-9",
+      "path": "creation/studio.css",
+      "kind": "media",
+      "key": "studio-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "creation-studio-css-10",
+      "path": "creation/studio.css",
+      "kind": "media",
+      "key": "studio-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "creation-studio-css-11",
+      "path": "creation/studio.css",
+      "kind": "media",
+      "key": "phone-small",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "creation-studio-css-12",
+      "path": "creation/studio.css",
+      "kind": "media",
+      "key": "phone-small",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "creation-studio-css-13",
+      "path": "creation/studio.css",
+      "kind": "grid",
+      "key": "shrink-4"
+    },
+    {
+      "id": "creation-studio-css-14",
+      "path": "creation/studio.css",
+      "kind": "grid",
+      "key": "single"
+    },
+    {
+      "id": "creation-studio-css-15",
+      "path": "creation/studio.css",
+      "kind": "grid",
+      "key": "shrink-2"
+    },
+    {
+      "id": "creation-studio-css-16",
+      "path": "creation/studio.css",
+      "kind": "grid",
+      "key": "equal-two"
+    },
+    {
+      "id": "creation-studio-css-17",
+      "path": "creation/studio.css",
+      "kind": "grid",
+      "key": "single"
+    },
+    {
+      "id": "creation-studio-css-18",
+      "path": "creation/studio.css",
+      "kind": "grid",
+      "key": "shrink-2"
+    },
+    {
+      "id": "creation-studio-css-19",
+      "path": "creation/studio.css",
+      "kind": "grid",
+      "key": "single"
+    },
+    {
+      "id": "creation-studio-css-20",
+      "path": "creation/studio.css",
+      "kind": "grid",
+      "key": "shrink-4"
+    },
+    {
+      "id": "creation-studio-css-21",
+      "path": "creation/studio.css",
+      "kind": "grid",
+      "key": "shrink-4"
+    },
+    {
+      "id": "creation-studio-css-22",
+      "path": "creation/studio.css",
+      "kind": "grid",
+      "key": "shrink-2"
+    },
+    {
+      "id": "creation-studio-css-23",
+      "path": "creation/studio.css",
+      "kind": "grid",
+      "key": "equal-two"
+    },
+    {
+      "id": "creation-studio-css-24",
+      "path": "creation/studio.css",
+      "kind": "grid",
+      "key": "equal-two"
+    },
+    {
+      "id": "creation-studio-css-25",
+      "path": "creation/studio.css",
+      "kind": "grid",
+      "key": "equal-two"
+    },
+    {
+      "id": "roadmap-roadmap-css-1",
+      "path": "roadmap/roadmap.css",
+      "kind": "media",
+      "key": "content-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "roadmap-roadmap-css-2",
+      "path": "roadmap/roadmap.css",
+      "kind": "media",
+      "key": "roadmap-narrow",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "roadmap-roadmap-css-3",
+      "path": "roadmap/roadmap.css",
+      "kind": "grid",
+      "key": "shrink-4"
+    },
+    {
+      "id": "roadmap-roadmap-css-4",
+      "path": "roadmap/roadmap.css",
+      "kind": "grid",
+      "key": "single-shrink"
+    },
+    {
+      "id": "roadmap-roadmap-css-5",
+      "path": "roadmap/roadmap.css",
+      "kind": "grid",
+      "key": "single"
+    },
+    {
+      "id": "roadmap-roadmap-css-6",
+      "path": "roadmap/roadmap.css",
+      "kind": "grid",
+      "key": "shrink-2"
+    },
+    {
+      "id": "roadmap-roadmap-css-7",
+      "path": "roadmap/roadmap.css",
+      "kind": "grid",
+      "key": "shrink-2"
+    },
+    {
+      "id": "roadmap-roadmap-css-8",
+      "path": "roadmap/roadmap.css",
+      "kind": "grid",
+      "key": "single"
+    },
+    {
+      "id": "portal-header-css-1",
+      "path": "portal-header.css",
+      "kind": "media",
+      "key": "navigation-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "portal-header-css-2",
+      "path": "portal-header.css",
+      "kind": "media",
+      "key": "print",
+      "space": " ",
+      "tail": ""
+    },
+    {
+      "id": "portal-header-css-3",
+      "path": "portal-header.css",
+      "kind": "grid",
+      "key": "shrink-4"
+    },
+    {
+      "id": "planner-planner-css-1",
+      "path": "planner/planner.css",
+      "kind": "media",
+      "key": "content-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "planner-planner-css-2",
+      "path": "planner/planner.css",
+      "kind": "grid",
+      "key": "shrink-7"
+    },
+    {
+      "id": "planner-planner-css-3",
+      "path": "planner/planner.css",
+      "kind": "grid",
+      "key": "single"
+    },
+    {
+      "id": "science-lab-css-1",
+      "path": "science/lab.css",
+      "kind": "media",
+      "key": "content-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "science-lab-css-2",
+      "path": "science/lab.css",
+      "kind": "grid",
+      "key": "shrink-3"
+    },
+    {
+      "id": "science-lab-css-3",
+      "path": "science/lab.css",
+      "kind": "grid",
+      "key": "equal-two"
+    },
+    {
+      "id": "science-lab-css-4",
+      "path": "science/lab.css",
+      "kind": "grid",
+      "key": "single"
+    },
+    {
+      "id": "science-lab-css-5",
+      "path": "science/lab.css",
+      "kind": "grid",
+      "key": "equal-two-repeat"
+    },
+    {
+      "id": "news-local-css-1",
+      "path": "news/local.css",
+      "kind": "media",
+      "key": "content-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "news-local-css-2",
+      "path": "news/local.css",
+      "kind": "grid",
+      "key": "equal-four"
+    },
+    {
+      "id": "news-local-css-3",
+      "path": "news/local.css",
+      "kind": "grid",
+      "key": "equal-seven"
+    },
+    {
+      "id": "news-local-css-4",
+      "path": "news/local.css",
+      "kind": "grid",
+      "key": "equal-two"
+    },
+    {
+      "id": "news-local-css-5",
+      "path": "news/local.css",
+      "kind": "grid",
+      "key": "equal-two"
+    },
+    {
+      "id": "news-local-css-6",
+      "path": "news/local.css",
+      "kind": "grid",
+      "key": "shrink-2"
+    },
+    {
+      "id": "news-space-css-1",
+      "path": "news/space.css",
+      "kind": "media",
+      "key": "content-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "news-space-css-2",
+      "path": "news/space.css",
+      "kind": "grid",
+      "key": "equal-four"
+    },
+    {
+      "id": "news-space-css-3",
+      "path": "news/space.css",
+      "kind": "grid",
+      "key": "equal-two"
+    },
+    {
+      "id": "news-space-css-4",
+      "path": "news/space.css",
+      "kind": "grid",
+      "key": "shrink-3"
+    },
+    {
+      "id": "news-space-css-5",
+      "path": "news/space.css",
+      "kind": "grid",
+      "key": "single"
+    },
+    {
+      "id": "news-space-css-6",
+      "path": "news/space.css",
+      "kind": "grid",
+      "key": "equal-two"
+    },
+    {
+      "id": "news-space-css-7",
+      "path": "news/space.css",
+      "kind": "grid",
+      "key": "equal-two"
+    },
+    {
+      "id": "news-space-css-8",
+      "path": "news/space.css",
+      "kind": "grid",
+      "key": "shrink-2"
+    },
+    {
+      "id": "creation-texture-css-1",
+      "path": "creation/texture.css",
+      "kind": "media",
+      "key": "texture-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "creation-texture-css-2",
+      "path": "creation/texture.css",
+      "kind": "media",
+      "key": "texture-mobile",
+      "space": "",
+      "tail": ""
+    },
+    {
+      "id": "creation-texture-css-3",
+      "path": "creation/texture.css",
+      "kind": "grid",
+      "key": "equal-two"
+    },
+    {
+      "id": "creation-texture-css-4",
+      "path": "creation/texture.css",
+      "kind": "grid",
+      "key": "single"
+    },
+    {
+      "id": "creation-texture-css-5",
+      "path": "creation/texture.css",
+      "kind": "grid",
+      "key": "shrink-2"
+    },
+    {
+      "id": "creation-texture-css-6",
+      "path": "creation/texture.css",
+      "kind": "grid",
+      "key": "shrink-2"
+    },
+    {
+      "id": "creation-terrain-app-js-1",
+      "path": "creation/terrain-app.js",
+      "kind": "maxWidthCheck",
+      "key": "studio-mobile"
+    },
+    {
+      "id": "arcade-html-fluid-1",
+      "path": "arcade.html",
+      "kind": "grid",
+      "key": "fluid-fill-regular"
+    },
+    {
+      "id": "arcade-html-fluid-2",
+      "path": "arcade.html",
+      "kind": "grid",
+      "key": "fluid-fill-compact"
+    },
+    {
+      "id": "arcade-html-fluid-3",
+      "path": "arcade.html",
+      "kind": "grid",
+      "key": "fluid-fill-dense"
+    },
+    {
+      "id": "recipes-html-fluid-1",
+      "path": "recipes.html",
+      "kind": "grid",
+      "key": "fluid-fit-recipes"
+    },
+    {
+      "id": "watchlist-html-fluid-1",
+      "path": "watchlist.html",
+      "kind": "grid",
+      "key": "fluid-fit-standard"
+    },
+    {
+      "id": "prompt-toolbox-html-fluid-1",
+      "path": "prompt-toolbox.html",
+      "kind": "grid",
+      "key": "fluid-fit-wide"
+    },
+    {
+      "id": "prompt-toolbox-html-fluid-2",
+      "path": "prompt-toolbox.html",
+      "kind": "grid",
+      "key": "fluid-fit-standard"
+    },
+    {
+      "id": "prompt-toolbox-html-fluid-3",
+      "path": "prompt-toolbox.html",
+      "kind": "grid",
+      "key": "fluid-fit-tools"
+    },
+    {
+      "id": "portal-header-css-fluid-1",
+      "path": "portal-header.css",
+      "kind": "grid",
+      "key": "navigation-desktop"
+    }
+  ],
+  "derivedQueries": {
+    "library-desktop": {
+      "from": "library-kitchen-mobile",
+      "template": "(min-width:{next}px)"
+    },
+    "studio-desktop-short": {
+      "from": "studio-mobile",
+      "template": "(max-height:550px) and (min-width:{next}px)"
+    }
+  }
+}

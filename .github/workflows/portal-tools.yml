@@ -20,6 +20,7 @@ on:
       - '**/*.css'
       - 'tests/test-design-tokens.cjs'
       - 'tests/test-ui-components.cjs'
+      - 'tests/test-responsive.cjs'
       - 'news/space.js'
       - 'tests/test-navigation.cjs'
       - 'kitchen-sw.js'
@@ -81,3 +82,5 @@ jobs:
           node --check news/space.js
           node core/sync-ui.cjs --check
           node tests/test-ui-components.cjs
+          node core/sync-responsive.cjs --check
+          node tests/test-responsive.cjs
