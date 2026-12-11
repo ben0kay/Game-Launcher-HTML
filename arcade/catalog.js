@@ -8439,7 +8439,7 @@ const GAMES = [
     "file": "games/gpt-theme-park.html",
     "theme": "gpt-theme-park",
     "description": "A colourful 3D theme park tycoon interface prototype — explore Sunshine Meadows, browse construction categories and test the main menu and park HUD.",
-    "summary": "Build a colorful cartoon theme park inside a walled starter plot, with surrounding land reserved for future purchases. Construct paths, queues and working rides, and manage visitors using a compact navy interface. The entrance frontage includes a coach drop-off bay and marked parking; vehicles and land purchases are not yet simulated.",
+    "summary": "Build a colorful cartoon theme park inside a walled starter plot, with surrounding land reserved for future purchases. Construct paths, queues and working rides, and manage visitors using a compact navy interface. The entrance frontage includes a coach drop-off bay and marked parking; vehicles and land purchases are not yet simulated. A static 12 × 12 looping coaster prototype is available alongside the operating carousel.",
     "contents": [
       {
         "title": "Phase 2 — Park construction",
@@ -8502,13 +8502,21 @@ const GAMES = [
           "Perimeter — Tall decorative park walls connect to the gate, with an extended public road, coach lay-by, pedestrian crossing and marked parking across the road.",
           "Interface — Compact navy-blue panels, horizontal PC construction and camera controls, touch-friendly portrait layout, and separate Park/Land camera fit buttons."
         ]
+      },
+      {
+        "title": "Phase 4.2 — Coaster & construction polish",
+        "items": [
+          "Preset looping coaster — 12 × 12 footprint, 24 × 24 world units, closed track with lift, drop, one vertical inversion, station, supports and parked train. Construction only; guests do not board yet.",
+          "Construction — right-click cancels placement; right-drag still rotates the view. Selected structures receive a cyan tint and footprint outline.",
+          "Connected rides — matching visual paving aprons fill gaps inside the existing footprint at connected entrance and exit tiles without changing cash, occupancy or navigation."
+        ]
       }
     ],
     "ideas": [
       {
         "id": "gpt-park-foundation",
         "title": "Major Plan 1 — Living Theme Park",
-        "description": "Phases 1–4 including 2.1, 3.1 and 4.1 are implemented in v0.4.1. Future work includes shops, staff, expanded attractions and land purchasing. Device testing remains outstanding.",
+        "description": "Phases 1–4 including 2.1, 3.1, 4.1 and 4.2 are implemented in v0.4.2. Future work includes shops, staff, expanded attractions and land purchasing. Device testing remains outstanding.",
         "phases": [
           {
             "id": "gpt-park-01",
@@ -8557,6 +8565,13 @@ const GAMES = [
             "title": "Phase 4.1 — Expanded grounds & compact navy UI",
             "items": [
               "Implemented: 9× landscape, original starter plot surrounded by tall perimeter walls, public road and coach bay, parking frontage, dark compact UI and full-landscape overview. Expansion purchases and vehicle simulation remain future work."
+            ]
+          },
+          {
+            "id": "gpt-park-042",
+            "title": "Phase 4.2 — Coaster prototype & construction polish",
+            "items": [
+              "Implemented: static preset 12 × 12 looping coaster, rotated shared access ports, reusable closed centreline, one vertical inversion, station and parked train; right-click cancel, selected object highlight, and connected paving aprons. Coaster operation and animation are deferred."
             ]
           },
           {
@@ -8626,7 +8641,7 @@ const GAMES = [
         "label": "Carousel seats"
       }
     ],
-    "updatedAt": "2026-12-11T20:00:56Z"
+    "updatedAt": "2026-12-11T20:09:40Z"
   },
   {
     "id": "wobble-park",
