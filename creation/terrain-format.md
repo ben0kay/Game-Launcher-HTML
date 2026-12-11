@@ -17,3 +17,5 @@ For Perchance: give the AI this spec and the downloadable loader. Ask it to impl
 Geography v2 (optional geography.version=2) uses bilinear wet-cell coverage > .22 and weighted local water elevation. Updated loader handles both old and new water snapshots.
 
 Phase 7 additive v1 extension: settings.features = manual instances, settings.featureRules = automatic placement recipes; terrain.features = resolved instances with type, id, u/v, normalized radius, strength, rotation degrees, falloff, params and source; terrain.featureProps = resolved stone descriptors with h/height/radius in metres and featureId. Do not execute imported data. Old v1 files without these fields remain supported.
+
+Phase 8: featureProps.type may also be crystal, geyser, arch or cave-mouth; optional rotation is degrees. These are renderable descriptors, not underground geometry or simulated fluids. Feature rules now store per-type params; the resolved instances contain their actual values. Update older target-game loaders to support the added types.

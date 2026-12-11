@@ -51,5 +51,6 @@ jobs:
           node tests/test-terrain-project.cjs
           node tests/test-terrain-camera.cjs
           node tests/test-terrain-poi.cjs
+          node tests/test-terrain-wonders.cjs
           node --check nexus-whats-new.js
           node tests/test-whats-new.cjs
