@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.11
+# GPT Theme Park — v0.5.12
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -130,3 +130,10 @@ Build a 2 × 2 Burger stand from Food & shops for $600. Face its counter toward 
 ## v0.5.11 — Skyloop footprint polish
 
 Low navy metal safety fencing with warm post caps now frames Skyloop's existing 12 × 12 footprint. The two front openings are derived from the ride's existing entrance and exit ports and rotate with the station. Fence panels use the same staggered construction mesh as the rails, and low rear planting beds are added only where clear of the track. Completed and previously saved rides render the finished fence automatically; placement, prices, ride motion, access rules and save formats are unchanged. Updated offline precache versions match the HTML. Actual browser appearance remains unverified.
+
+
+## v0.5.12 — Building tags and multi-need services
+
+Select a structure to see its category, need and ride appeal tags in the bottom inspector. The category comes from the build catalogue. Need tags are derived from `service.effects`, keyed by need. Any one matching threshold can make a guest seek the service. One purchase applies all configured relief and any one-off mood effect once. Existing food and drink stand prices and relief values stay the same.
+
+Ride definitions declare appeal tags such as Gentle, Family, Thrill or Water. Future visitor profiles can use these as preferences. Current ride choices and accessibility checks continue to use the existing rules.

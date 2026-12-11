@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.11. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.12. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -197,7 +197,7 @@ Shared rules now drive bounded needs, comfort recovery, boredom and wait discomf
 
 ### Phase 5 — Reusable facility & service foundation
 
-**Planned** · `gpt-park-visitor-05`
+**Started — multi-need shop effects and inspector tags in v0.5.12** · `gpt-park-visitor-05`
 
 - Extend the existing lemonade service and ride interfaces into a common facility registry with stable IDs, supported needs, eligibility, price, capacity, service duration, entry/exit points, reservation/occupancy and optional seat slots. Support free amenities as well as paid services, multiple need effects and clear busy/unavailable states.
 - Reuse existing build footprints, path access validation, cached route maps, inspectors and safe demolition. Keep existing assets and save IDs; prevent double charges, stranded guests or leaked reservations when facilities close or are removed.
@@ -227,7 +227,7 @@ The burger stand already reduces hunger through the existing shop service. The b
 
 ### Phase 9 — Play, thrill & gentle attraction variety
 
-**Planned** · `gpt-park-visitor-09`
+**Started — appeal tags on existing rides in v0.5.12** · `gpt-park-visitor-09`
 
 - Add reusable attraction tags and suitability metadata for play, family rides, thrill rides, gentle scenic experiences and entertainment; support appropriate height/age safety limits where relevant without excluding older guests by age alone.
 - Introduce a small sample of each missing activity type, such as playground, gentle train or observation attraction, and use existing carousel, Skyloop and Splash Ride where appropriate. Children can alternate play/rides, food and recovery; teens may repeat thrill rides; adults and older guests choose activities they personally enjoy.

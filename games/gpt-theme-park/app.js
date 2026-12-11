@@ -266,7 +266,19 @@
   clearTool();category=null;$('category-panel').hidden=true;selectedStructure=b;$('structure-panel').hidden=false;document.querySelector('.bottom-tools').hidden=true;document.querySelector('.camera-tools').hidden=true;$('build-status').hidden=true;paintStructure(true);syncViewport();invalidate();
  }
  function paintStructure(force=false){
-  const b=selectedStructure;if(!b)return;const i=M.items[b.id],r=visitors.rides.rides.get(M.ownerKey(b));if(force&&S.preview)S.preview(b,$('structure-preview'));$('structure-name').textContent=i.name;$('structure-size').textContent=i.w+' × '+i.h+' tiles';
+  const b=selectedStructure;if(!b)return;
+  const i=M.items[b.id],r=visitors.rides.rides.get(M.ownerKey(b));
+  if(force){
+   if(S.preview)S.preview(b,$('structure-preview'));
+   const tags=$('structure-tags');
+   tags.replaceChildren(...M.buildingTags(b.id).map(label=>{
+    const chip=document.createElement('li');
+    chip.textContent=label;
+    return chip;
+   }));
+   tags.hidden=!tags.children.length;
+  }
+  $('structure-name').textContent=i.name;$('structure-size').textContent=i.w+' × '+i.h+' tiles';
   $('ride-controls').hidden=!r;$('structure-basic').hidden=!!r;
   if(i.service){
    const shop=visitors.shops.shops.get(M.ownerKey(b));

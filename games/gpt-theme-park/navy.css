@@ -139,3 +139,8 @@ dialog{background:var(--chrome);border:1px solid var(--border);border-radius:12p
  .bottom>.camera-tools #build-rotate{display:none}
  .bottom:has(#bulldoze[aria-pressed=true])>.build-status{display:flex;height:auto;min-height:0;max-height:none;padding:3px 5px}
 }
+
+/* Building tags sit between the inspector heading and live controls. */
+.structure-tags{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0 0 6px;padding:0}
+.structure-tags li{padding:1px 7px;border:1px solid #54738b;border-radius:10px;background:#213e55;color:#d1eafa;font-size:11px;font-weight:700}
+@media(max-width:760px){.structure-tags{gap:3px;margin-bottom:4px}.structure-tags li{padding:1px 5px;font-size:10px}}

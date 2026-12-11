@@ -95,3 +95,41 @@ for(let i=0;i<100;i++)foodSim.tick(.1);
 assert(diner.hunger<55&&diner.money===money-5,'guest reaches burger counter even if hunger becomes urgent en route');
 assert(!empty.shops.wantsService({hunger:90,thirst:20}),'hunger does not retry a shop type that has never been built');
 console.log('Shop snapping, access, queues, save round trip, burger hunger relief and lemonade mood passed.');
+
+assert.deepEqual(M.buildingTags('lemonade'),['Shop','Drinks','Thirst']);
+assert.deepEqual(M.buildingTags('burger'),['Shop','Food','Hunger']);
+assert.deepEqual(M.buildingTags('carousel'),['Ride','Gentle','Family']);
+assert.deepEqual(M.buildingTags('coaster'),['Ride','Thrill']);
+assert.deepEqual(M.buildingTags('tree'),['Scenery']);
+
+// A meal is a data-only fixture using the real placement and counter service.
+M.items.testMeal={
+ ...M.items.burger,tags:['food','drinks','hunger'],
+ service:{
+  ...M.items.burger.service,price:8,unit:'meal',moodBonus:12,
+  effects:{hunger:{threshold:60,relief:55},thirst:{threshold:60,relief:40}}
+ }
+};
+const mealPark=M.defaults();
+assert(M.placePaths(mealPark,'plaza',p(16,37),p(22,37)).ok);
+assert(M.placePaths(mealPark,'plaza',p(19,38),p(19,39)).ok);
+const mealBuild=M.place(mealPark,'testMeal',16,35).build;
+assert(mealBuild);
+const mealShops=Shops.create();
+mealShops.sync(mealPark.builds,V.graph(mealPark.builds));
+const meal=mealShops.shops.get(M.ownerKey(mealBuild));
+const customer={
+ ...guest(),...V.center(meal.access.entry),node:meal.access.entry,hunger:90,thirst:20
+};
+assert.deepEqual(M.buildingTags('testMeal'),['Shop','Food','Drinks','Hunger','Thirst']);
+assert.equal(mealShops.destination(customer,()=>0)?.id,meal.id);
+assert.equal(mealShops.destination({...customer,hunger:20,thirst:90},()=>0)?.id,meal.id);
+assert.equal(mealShops.destination({...customer,hunger:20,thirst:20},()=>0),null);
+assert(mealShops.join(customer,meal));
+let mealRevenue=0;
+for(let i=0;i<180;i++)mealShops.tick(.1,n=>mealRevenue+=n);
+assert.deepEqual([customer.hunger,customer.thirst,customer.money,customer.mood],[35,0,2,72]);
+assert.equal(meal.served,1);
+assert.equal(mealRevenue,8);
+delete M.items.testMeal;
+console.log('Building tags and multi-need service: both needs qualify, one payment and all effects applied once.');

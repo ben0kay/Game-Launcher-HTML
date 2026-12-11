@@ -191,8 +191,8 @@ const ParkVisitors=(()=>{
     Needs.tick(g,dt);
     if(g.stage==='queue'||g.stage==='riding'||g.stage==='shopLine'||g.stage==='shopExit')continue;
     if(g.stage==='wandering'||g.stage==='headingRide'||g.stage==='headingShop'){
-     const servedNeed=g.stage==='headingShop'?shops.shops.get(g.shopId)?.def.need:null;
-     if((g.stage==='wandering'&&g.elapsed>=g.patience)||(g.stage==='headingRide'||g.stage==='headingShop')&&g.elapsed>=90||Math.max(servedNeed==='hunger'?0:g.hunger,servedNeed==='thirst'?0:g.thirst,g.toilet)>96||g.mood<18){g.stage='leaving';g.rideId=null;g.thought='leaving';if(g.target===null)chooseNext(g)}
+     const effects=g.stage==='headingShop'?shops.shops.get(g.shopId)?.def.effects:null;
+     if((g.stage==='wandering'&&g.elapsed>=g.patience)||(g.stage==='headingRide'||g.stage==='headingShop')&&g.elapsed>=90||Math.max(effects?.hunger?0:g.hunger,effects?.thirst?0:g.thirst,effects?.toilet?0:g.toilet)>96||g.mood<18){g.stage='leaving';g.rideId=null;g.thought='leaving';if(g.target===null)chooseNext(g)}
      else if(g.target===null){g.turnWait-=dt;if(g.turnWait<=0)chooseNext(g)}
     }
     move(g,dt);g.thinkIn-=dt;if(g.thinkIn<=0){g.thinkIn=rnd(.9,1.8);g.thought=thought(g)}

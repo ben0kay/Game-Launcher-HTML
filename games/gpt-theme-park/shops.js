@@ -5,6 +5,12 @@ const ParkShops=(()=>{
  const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js');
  const R=typeof ParkRides!=='undefined'?ParkRides:require('./rides.js');
  const defaultServices=Object.values(M.items).flatMap(item=>item.service?.seekWithoutShop?[item.service]:[]);
+ function wantsEffect(guest,service){
+  for(const need in service.effects){
+   if(guest[need]>=service.effects[need].threshold)return true;
+  }
+  return false;
+ }
  function center(k){const {x,z}=M.tilePosition(k);return {x:x*M.TILE+1,z:z*M.TILE+1}}
  function access(build,net) {
   const f=M.shopFront(build);
@@ -25,7 +31,7 @@ const ParkShops=(()=>{
  }
  function create() {
   let shops=new Map(),activeServices=defaultServices;
-  const wantsService=g=>activeServices.some(def=>g[def.need]>=def.threshold);
+  const wantsService=g=>activeServices.some(def=>wantsEffect(g,def));
   function sync(builds,net) {
    const next=new Map(),offered=new Set(defaultServices);
    for(const build of builds){
@@ -42,12 +48,12 @@ const ParkShops=(()=>{
   }
   const available=(g,shop)=>shop?.access&&shop.line.length<shop.def.capacity&&g.money>=shop.def.price;
   function destination(g,random) {
-   const choices=[...shops.values()].filter(shop=>available(g,shop)&&g[shop.def.need]>=shop.def.threshold&&
+   const choices=[...shops.values()].filter(shop=>available(g,shop)&&wantsEffect(g,shop.def)&&
     (g.node===shop.access.entry||shop.route[g.node]>=0));
    return choices[Math.floor(random()*choices.length)]||null;
   }
   function join(g,shop) {
-   if(!available(g,shop)||g.node!==shop.access.entry)return false;
+   if(!available(g,shop)||g.node!==shop.access.entry||!wantsEffect(g,shop.def))return false;
    g.stage='shopLine';g.shopId=shop.id;g.target=null;g.shopExit=shop.access.exit;g.serviceTime=0;g.y=.15;
    shop.line.push(g);return true;
   }
@@ -67,9 +73,9 @@ const ParkShops=(()=>{
      g.heading=Math.atan2(-shop.front.dx,-shop.front.dz);
      g.serviceTime+=dt;
      if(g.serviceTime<shop.def.seconds)continue;
-     const {price,need,relief,servedThought}=shop.def;
+     const {price,effects,servedThought}=shop.def;
      g.money-=price;
-     Needs.relieve(g,need,relief);
+     for(const [need,effect] of Object.entries(effects))Needs.relieve(g,need,effect.relief);
      Needs.applyEvent(g,shop.def);
      g.shopCooldown=12;g.shopThought=servedThought;g.thought=servedThought;
      g.stage='shopExit';g.shopStep=0;g.shopWalk=[position(shop,1.35),center(g.shopExit)];

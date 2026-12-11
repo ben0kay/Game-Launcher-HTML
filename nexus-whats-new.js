@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-building-tags","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.12 shows building tags in the inspector and lets shop services relieve multiple needs through one purchase.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-staff-roles","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park Ideas details janitor cleaning jobs, mechanic construction and breakdown repairs, and scientists staffing the Research Lab.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-skyloop-perimeter","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.11 adds staged Skyloop safety fencing, port-aligned openings and additional low landscaping within the existing footprint.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-staff-roadmap","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park Ideas adds an eight-phase staff plan covering the Staff Lodge, recruitment, staff facilities, shifts, maintenance and happiness.","href":"arcade.html"},
