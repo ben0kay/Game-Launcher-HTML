@@ -110,7 +110,7 @@ const ParkModel=(()=>{
  return out}
  function read(store,key){try{return JSON.parse(store.getItem(key))}catch{return null}}
  function write(store,key,value){try{store.setItem(key,JSON.stringify(value));return true}catch{return false}}
- function prefs(raw,reduced=false){return {quality:[.75,1,1.5].includes(raw?.quality)?raw.quality:1,motion:typeof raw?.motion==='boolean'?raw.motion:!reduced}}
+ function prefs(raw,reduced=false){return {quality:[.75,1,1.5].includes(raw?.quality)?raw.quality:1,motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced}}
  function clock(minutes){const m=Math.floor(minutes)%1440;return {day:Math.floor(minutes/1440)+1,time:String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}}
  return {SAVE,PREF,SIZE,TILE,GRID,items,catalogue,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,cells,occupancy,check,place,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock};
 })();
