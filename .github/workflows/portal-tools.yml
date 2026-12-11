@@ -19,6 +19,8 @@ on:
       - 'core/**'
       - '**/*.css'
       - 'tests/test-design-tokens.cjs'
+      - 'tests/test-ui-components.cjs'
+      - 'news/space.js'
       - 'tests/test-navigation.cjs'
       - 'kitchen-sw.js'
       - 'roadmap/**'
@@ -75,3 +77,7 @@ jobs:
           node core/sync-navigation.cjs --check
           node tests/test-navigation.cjs
           node tests/test-design-tokens.cjs
+          node --check core/ui.js
+          node --check news/space.js
+          node core/sync-ui.cjs --check
+          node tests/test-ui-components.cjs

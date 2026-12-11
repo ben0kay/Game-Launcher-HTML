@@ -1,0 +1,1460 @@
+{
+  "families": {
+    "control": {
+      "font": "inherit",
+      "color": "inherit",
+      "border-radius": "var(--nexus-radius-8,8px)"
+    },
+    "button": {
+      "cursor": "pointer",
+      "border-radius": "var(--nexus-radius-7,7px)",
+      "background": "#9ce9d4",
+      "color": "#102b29",
+      "padding": "var(--nexus-space-7,7px)",
+      "border-color": "#9ce9d4",
+      "font": "inherit",
+      "font-size": "12px"
+    },
+    "focus": {
+      "outline": "var(--nexus-focus-width,2px) solid var(--accent)",
+      "outline-offset": "var(--nexus-focus-offset,3px)"
+    },
+    "panel": {
+      "background": "var(--panel)",
+      "border": "1px solid var(--line)",
+      "border-radius": "var(--nexus-radius-12,12px)",
+      "overflow": "hidden",
+      "display": "flex",
+      "flex-direction": "column",
+      "padding": "var(--nexus-space-16,16px)",
+      "min-width": "0",
+      "margin-bottom": "var(--nexus-space-15,15px)"
+    },
+    "empty": {
+      "text-align": "center"
+    },
+    "dialog": {
+      "overflow": "auto",
+      "color": "var(--text)"
+    },
+    "tabs": {
+      "min-height": "44px",
+      "border": "1px solid var(--line)",
+      "border-radius": "8px 8px 0 0",
+      "background": "var(--panel)",
+      "color": "var(--muted)",
+      "font-weight": "750",
+      "white-space": "nowrap",
+      "border-bottom": "2px solid transparent",
+      "text-decoration": "none"
+    },
+    "selected": {
+      "color": "var(--accent)",
+      "border-color": "var(--accent)"
+    },
+    "disclosure": {
+      "cursor": "pointer"
+    },
+    "status": {
+      "padding": "4px 7px",
+      "border-radius": "var(--nexus-radius-6,6px)"
+    },
+    "disabled": {
+      "opacity": ".5",
+      "cursor": "wait"
+    },
+    "check": {
+      "accent-color": "var(--accent)"
+    },
+    "label": {
+      "display": "grid",
+      "gap": "var(--nexus-space-4,4px)",
+      "color": "var(--muted)",
+      "font-size": "12px"
+    },
+    "slider": {
+      "padding": "0"
+    }
+  },
+  "bindings": [
+    {
+      "id": "arcade-html-1",
+      "path": "arcade.html",
+      "family": "control",
+      "selector": "button,input,a",
+      "order": [
+        "font"
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "arcade-html-2",
+      "path": "arcade.html",
+      "family": "button",
+      "selector": "button",
+      "order": [
+        "cursor"
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "arcade-html-3",
+      "path": "arcade.html",
+      "family": "focus",
+      "selector": "button:focus-visible,a:focus-visible,input:focus-visible",
+      "order": [
+        "outline",
+        "outline-offset"
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "arcade-html-4",
+      "path": "arcade.html",
+      "family": "panel",
+      "selector": ".card",
+      "order": [
+        "background",
+        "border",
+        "border-radius",
+        "overflow",
+        "display",
+        "flex-direction",
+        "transition"
+      ],
+      "overrides": {
+        "border-radius": "var(--nexus-radius-16,16px)",
+        "transition": "transform .18s,border-color .18s"
+      }
+    },
+    {
+      "id": "arcade-html-5",
+      "path": "arcade.html",
+      "family": "empty",
+      "selector": ".empty",
+      "order": [
+        "border",
+        "border-radius",
+        "padding",
+        "text-align"
+      ],
+      "overrides": {
+        "border": "1px dashed #40536c",
+        "border-radius": "var(--nexus-radius-16,16px)",
+        "padding": "34px"
+      }
+    },
+    {
+      "id": "arcade-html-6",
+      "path": "arcade.html",
+      "family": "dialog",
+      "selector": ".info-dialog",
+      "order": [
+        "width",
+        "max-height",
+        "overflow",
+        "padding",
+        "color",
+        "background",
+        "border",
+        "border-radius",
+        "box-shadow"
+      ],
+      "overrides": {
+        "width": "min(680px,calc(100% - 28px))",
+        "max-height": "90vh",
+        "padding": "0",
+        "background": "var(--panel)",
+        "border": "1px solid #40536c",
+        "border-radius": "18px",
+        "box-shadow": "0 20px 80px #0008"
+      }
+    },
+    {
+      "id": "recipes-html-1",
+      "path": "recipes.html",
+      "family": "control",
+      "selector": "button,input,select",
+      "order": [
+        "font",
+        "color"
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "recipes-html-2",
+      "path": "recipes.html",
+      "family": "button",
+      "selector": "button,select",
+      "order": [
+        "cursor"
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "recipes-html-3",
+      "path": "recipes.html",
+      "family": "focus",
+      "selector": "button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible",
+      "order": [
+        "outline",
+        "outline-offset"
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "recipes-html-4",
+      "path": "recipes.html",
+      "family": "panel",
+      "selector": ".recipe-card",
+      "order": [
+        "text-align",
+        "padding",
+        "overflow",
+        "border",
+        "border-radius",
+        "background",
+        "max-width",
+        "width",
+        "display"
+      ],
+      "overrides": {
+        "text-align": "left",
+        "padding": "0",
+        "border-radius": "15px",
+        "max-width": "380px",
+        "width": "100%",
+        "display": "block"
+      }
+    },
+    {
+      "id": "recipes-html-5",
+      "path": "recipes.html",
+      "family": "button",
+      "selector": ".servings button,.action",
+      "order": [
+        "border",
+        "border-radius",
+        "background",
+        "color",
+        "padding",
+        "font-weight"
+      ],
+      "overrides": {
+        "border": "1px solid #466359",
+        "border-radius": "var(--nexus-radius-9,9px)",
+        "background": "#203b34",
+        "color": "var(--accent)",
+        "padding": "9px 13px",
+        "font-weight": "700"
+      }
+    },
+    {
+      "id": "recipes-html-6",
+      "path": "recipes.html",
+      "family": "tabs",
+      "selector": ".kitchen-tab",
+      "order": [
+        "display",
+        "align-items",
+        "justify-content",
+        "gap",
+        "min-height",
+        "padding",
+        "border",
+        "border-radius",
+        "background",
+        "color",
+        "font-weight"
+      ],
+      "overrides": {
+        "display": "inline-flex",
+        "align-items": "center",
+        "justify-content": "center",
+        "gap": "var(--nexus-space-9,9px)",
+        "padding": "10px 17px",
+        "border-radius": "var(--nexus-radius-10,10px)",
+        "background": "#131c2b"
+      }
+    },
+    {
+      "id": "recipes-html-7",
+      "path": "recipes.html",
+      "family": "selected",
+      "selector": ".kitchen-tab[aria-pressed=true]",
+      "order": [
+        "color",
+        "background",
+        "border-color"
+      ],
+      "overrides": {
+        "background": "#203b34",
+        "border-color": "#466359"
+      }
+    },
+    {
+      "id": "recipes-html-8",
+      "path": "recipes.html",
+      "family": "disclosure",
+      "selector": ".grocery-extra",
+      "order": [
+        "border",
+        "border-radius",
+        "background",
+        "margin"
+      ],
+      "overrides": {
+        "border": "1px solid var(--line)",
+        "border-radius": "var(--nexus-radius-10,10px)",
+        "background": "#101925",
+        "margin": "7px 0"
+      }
+    },
+    {
+      "id": "recipes-html-9",
+      "path": "recipes.html",
+      "family": "disclosure",
+      "selector": ".grocery-extra summary",
+      "order": [
+        "padding",
+        "cursor",
+        "font-weight",
+        "color",
+        "font-size"
+      ],
+      "overrides": {
+        "padding": "9px 10px",
+        "font-weight": "700",
+        "color": "var(--accent)",
+        "font-size": "13px"
+      }
+    },
+    {
+      "id": "watchlist-html-1",
+      "path": "watchlist.html",
+      "family": "focus",
+      "selector": "a:focus-visible",
+      "order": [
+        "outline",
+        "outline-offset"
+      ],
+      "overrides": {
+        "outline-offset": "4px"
+      }
+    },
+    {
+      "id": "watchlist-html-2",
+      "path": "watchlist.html",
+      "family": "status",
+      "selector": ".status",
+      "order": [
+        "font-size",
+        "white-space",
+        "color",
+        "background",
+        "border",
+        "padding",
+        "border-radius"
+      ],
+      "overrides": {
+        "font-size": "11px",
+        "white-space": "nowrap",
+        "color": "#eac88c",
+        "background": "#322c24",
+        "border": "1px solid #5a4932"
+      }
+    },
+    {
+      "id": "prompt-toolbox-html-1",
+      "path": "prompt-toolbox.html",
+      "family": "control",
+      "selector": "button,input,select,textarea",
+      "order": [
+        "font"
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "prompt-toolbox-html-2",
+      "path": "prompt-toolbox.html",
+      "family": "focus",
+      "selector": "a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible",
+      "order": [
+        "outline",
+        "outline-offset"
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "prompt-toolbox-html-3",
+      "path": "prompt-toolbox.html",
+      "family": "control",
+      "selector": "textarea",
+      "order": [
+        "width",
+        "margin-top",
+        "resize",
+        "line-height"
+      ],
+      "overrides": {
+        "width": "100%",
+        "margin-top": "var(--nexus-space-8,8px)",
+        "resize": "vertical",
+        "line-height": "1.5"
+      }
+    },
+    {
+      "id": "prompt-toolbox-html-4",
+      "path": "prompt-toolbox.html",
+      "family": "status",
+      "selector": ".status",
+      "order": [
+        "min-height",
+        "margin",
+        "color",
+        "font-size"
+      ],
+      "overrides": {
+        "min-height": "1.5em",
+        "margin": "0 0 10px",
+        "color": "var(--accent)",
+        "font-size": "13px"
+      }
+    },
+    {
+      "id": "prompt-toolbox-html-5",
+      "path": "prompt-toolbox.html",
+      "family": "tabs",
+      "selector": ".tool-tab",
+      "order": [
+        "flex",
+        "min-height",
+        "padding",
+        "border",
+        "border-radius",
+        "background",
+        "color",
+        "font-weight",
+        "cursor"
+      ],
+      "overrides": {
+        "flex": "1",
+        "padding": "9px 12px",
+        "border-radius": "var(--nexus-radius-9,9px)",
+        "cursor": "pointer"
+      }
+    },
+    {
+      "id": "prompt-toolbox-html-6",
+      "path": "prompt-toolbox.html",
+      "family": "selected",
+      "selector": ".tool-tab[aria-pressed=true]",
+      "order": [
+        "border-color",
+        "background",
+        "color"
+      ],
+      "overrides": {
+        "border-color": "#61988c",
+        "background": "#203b39"
+      }
+    },
+    {
+      "id": "gps-html-1",
+      "path": "gps.html",
+      "family": "control",
+      "selector": "button,input,select",
+      "order": [
+        "font",
+        "color",
+        "background",
+        "border",
+        "border-radius",
+        "padding",
+        "min-width"
+      ],
+      "overrides": {
+        "color": "#eaf1fb",
+        "background": "#182638",
+        "border": "1px solid #334b65",
+        "border-radius": "var(--nexus-radius-7,7px)",
+        "padding": "var(--nexus-space-9,9px)",
+        "min-width": "0"
+      }
+    },
+    {
+      "id": "gps-html-2",
+      "path": "gps.html",
+      "family": "button",
+      "selector": "button",
+      "order": [
+        "cursor"
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "gps-html-3",
+      "path": "gps.html",
+      "family": "disabled",
+      "selector": "button:disabled",
+      "order": [
+        "opacity",
+        "cursor"
+      ],
+      "overrides": {
+        "opacity": ".45",
+        "cursor": "default"
+      }
+    },
+    {
+      "id": "gps-html-4",
+      "path": "gps.html",
+      "family": "selected",
+      "selector": "button.primary,button[aria-pressed=true]",
+      "order": [
+        "background",
+        "border-color",
+        "color"
+      ],
+      "overrides": {
+        "background": "#164b48",
+        "border-color": "#58bba6",
+        "color": "#b9ffe7"
+      }
+    },
+    {
+      "id": "gps-html-5",
+      "path": "gps.html",
+      "family": "focus",
+      "selector": "button:focus-visible,input:focus-visible,select:focus-visible",
+      "order": [
+        "outline"
+      ],
+      "overrides": {
+        "outline": "var(--nexus-focus-width,2px) solid #9ce9d4"
+      }
+    },
+    {
+      "id": "gps-html-6",
+      "path": "gps.html",
+      "family": "panel",
+      "selector": ".metric,.panel",
+      "order": [
+        "background",
+        "border",
+        "border-radius",
+        "padding"
+      ],
+      "overrides": {
+        "background": "#121e2c",
+        "border": "1px solid #293b50",
+        "border-radius": "var(--nexus-radius-10,10px)",
+        "padding": "var(--nexus-space-12,12px)"
+      }
+    },
+    {
+      "id": "news-station-css-1",
+      "path": "news/station.css",
+      "family": "control",
+      "selector": "button,input,select",
+      "order": [
+        "font",
+        "color"
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "news-station-css-2",
+      "path": "news/station.css",
+      "family": "control",
+      "selector": "button,select,input",
+      "order": [
+        "background",
+        "border",
+        "border-radius",
+        "padding"
+      ],
+      "overrides": {
+        "background": "#111a29",
+        "border": "1px solid var(--line)",
+        "padding": "var(--nexus-space-10,10px)"
+      }
+    },
+    {
+      "id": "news-station-css-3",
+      "path": "news/station.css",
+      "family": "button",
+      "selector": "button",
+      "order": [
+        "cursor"
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "news-station-css-4",
+      "path": "news/station.css",
+      "family": "selected",
+      "selector": "button:hover,button[aria-pressed=true]",
+      "order": [
+        "border-color",
+        "color"
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "news-station-css-5",
+      "path": "news/station.css",
+      "family": "disabled",
+      "selector": "button:disabled",
+      "order": [
+        "opacity",
+        "cursor"
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "news-station-css-6",
+      "path": "news/station.css",
+      "family": "focus",
+      "selector": "a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible",
+      "order": [
+        "outline",
+        "outline-offset"
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "news-station-css-7",
+      "path": "news/station.css",
+      "family": "check",
+      "selector": "input[type=checkbox]",
+      "order": [
+        "accent-color"
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "news-station-css-8",
+      "path": "news/station.css",
+      "family": "panel",
+      "selector": ".article",
+      "order": [
+        "min-width",
+        "padding",
+        "background",
+        "border",
+        "border-radius",
+        "display",
+        "flex-direction",
+        "gap"
+      ],
+      "overrides": {
+        "padding": "17px",
+        "background": "linear-gradient(145deg,#19283a,var(--panel))",
+        "gap": "var(--nexus-space-10,10px)"
+      }
+    },
+    {
+      "id": "news-station-css-9",
+      "path": "news/station.css",
+      "family": "tabs",
+      "selector": ".news-subnav a",
+      "order": [
+        "white-space",
+        "padding",
+        "border-radius",
+        "font-size",
+        "border-bottom"
+      ],
+      "overrides": {
+        "padding": "10px 14px",
+        "font-size": "13px"
+      }
+    },
+    {
+      "id": "news-station-css-10",
+      "path": "news/station.css",
+      "family": "selected",
+      "selector": ".news-subnav a[aria-current=page]",
+      "order": [
+        "background",
+        "border-bottom-color",
+        "color"
+      ],
+      "overrides": {
+        "background": "#1a3040",
+        "border-bottom-color": "var(--accent)"
+      }
+    },
+    {
+      "id": "creation-studio-css-1",
+      "path": "creation/studio.css",
+      "family": "control",
+      "selector": "button,input,select",
+      "order": [
+        "font",
+        "color"
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "creation-studio-css-2",
+      "path": "creation/studio.css",
+      "family": "control",
+      "selector": "button,input,select",
+      "order": [
+        "background",
+        "border",
+        "border-radius",
+        "padding"
+      ],
+      "overrides": {
+        "background": "#101a29",
+        "border": "1px solid #35465c",
+        "padding": "8px 11px"
+      }
+    },
+    {
+      "id": "creation-studio-css-3",
+      "path": "creation/studio.css",
+      "family": "button",
+      "selector": "button",
+      "order": [
+        "cursor"
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "creation-studio-css-4",
+      "path": "creation/studio.css",
+      "family": "selected",
+      "selector": "button:hover,button[aria-pressed=true]",
+      "order": [
+        "border-color",
+        "color"
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "creation-studio-css-5",
+      "path": "creation/studio.css",
+      "family": "disabled",
+      "selector": "button:disabled",
+      "order": [
+        "opacity",
+        "cursor"
+      ],
+      "overrides": {
+        "opacity": ".6"
+      }
+    },
+    {
+      "id": "creation-studio-css-6",
+      "path": "creation/studio.css",
+      "family": "focus",
+      "selector": "button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible,summary:focus-visible",
+      "order": [
+        "outline",
+        "outline-offset"
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "creation-studio-css-7",
+      "path": "creation/studio.css",
+      "family": "tabs",
+      "selector": ".studio-tabs a",
+      "order": [
+        "padding",
+        "font-size",
+        "color",
+        "border",
+        "border-radius"
+      ],
+      "overrides": {
+        "padding": "8px 13px",
+        "font-size": "12px",
+        "border": "1px solid transparent",
+        "border-radius": "var(--nexus-radius-7,7px)"
+      }
+    },
+    {
+      "id": "creation-studio-css-8",
+      "path": "creation/studio.css",
+      "family": "selected",
+      "selector": ".studio-tabs a:hover,.studio-tabs a[aria-current]",
+      "order": [
+        "color",
+        "background",
+        "border-color"
+      ],
+      "overrides": {
+        "background": "#19343e",
+        "border-color": "#456d6c"
+      }
+    },
+    {
+      "id": "creation-studio-css-9",
+      "path": "creation/studio.css",
+      "family": "panel",
+      "selector": ".terrain-panel",
+      "order": [
+        "background",
+        "border",
+        "border-radius",
+        "padding",
+        "min-width"
+      ],
+      "overrides": {
+        "padding": "var(--nexus-space-13,13px)"
+      }
+    },
+    {
+      "id": "creation-studio-css-10",
+      "path": "creation/studio.css",
+      "family": "label",
+      "selector": ".studio-label",
+      "order": [
+        "display",
+        "gap",
+        "color",
+        "font-size"
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "creation-studio-css-11",
+      "path": "creation/studio.css",
+      "family": "label",
+      "selector": ".studio-range",
+      "order": [
+        "display",
+        "gap",
+        "font-size",
+        "color"
+      ],
+      "overrides": {
+        "gap": "3px"
+      }
+    },
+    {
+      "id": "creation-studio-css-12",
+      "path": "creation/studio.css",
+      "family": "slider",
+      "selector": ".studio-range input",
+      "order": [
+        "padding",
+        "width",
+        "accent-color",
+        "margin",
+        "height"
+      ],
+      "overrides": {
+        "width": "100%",
+        "accent-color": "var(--accent)",
+        "margin": "0",
+        "height": "22px"
+      }
+    },
+    {
+      "id": "creation-studio-css-13",
+      "path": "creation/studio.css",
+      "family": "button",
+      "selector": ".primary",
+      "order": [
+        "background",
+        "color",
+        "border-color",
+        "font-weight",
+        "padding"
+      ],
+      "overrides": {
+        "font-weight": "800",
+        "padding": "var(--nexus-space-11,11px)"
+      }
+    },
+    {
+      "id": "creation-studio-css-14",
+      "path": "creation/studio.css",
+      "family": "check",
+      "selector": ".check input",
+      "order": [
+        "accent-color"
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "planner-planner-css-1",
+      "path": "planner/planner.css",
+      "family": "button",
+      "selector": ".primary",
+      "order": [
+        "background",
+        "color",
+        "border-color",
+        "font-weight",
+        "white-space"
+      ],
+      "overrides": {
+        "font-weight": "750",
+        "white-space": "nowrap"
+      }
+    },
+    {
+      "id": "planner-planner-css-2",
+      "path": "planner/planner.css",
+      "family": "panel",
+      "selector": ".planner-panel",
+      "order": [
+        "background",
+        "border",
+        "border-radius",
+        "padding",
+        "min-width",
+        "margin-bottom"
+      ],
+      "overrides": {
+        "border-radius": "var(--nexus-radius-14,14px)",
+        "margin-bottom": "var(--nexus-space-14,14px)"
+      }
+    },
+    {
+      "id": "planner-planner-css-3",
+      "path": "planner/planner.css",
+      "family": "dialog",
+      "selector": "dialog",
+      "order": [
+        "background",
+        "color",
+        "border",
+        "border-radius",
+        "padding",
+        "width",
+        "max-height",
+        "overflow"
+      ],
+      "overrides": {
+        "background": "#142033",
+        "border": "1px solid #49647a",
+        "border-radius": "var(--nexus-radius-16,16px)",
+        "padding": "var(--nexus-space-18,18px)",
+        "width": "min(92vw,500px)",
+        "max-height": "88dvh"
+      }
+    },
+    {
+      "id": "planner-planner-css-4",
+      "path": "planner/planner.css",
+      "family": "dialog",
+      "selector": "dialog::backdrop",
+      "order": [
+        "background",
+        "backdrop-filter"
+      ],
+      "overrides": {
+        "background": "#030914c9",
+        "backdrop-filter": "blur(3px)"
+      }
+    },
+    {
+      "id": "planner-planner-css-5",
+      "path": "planner/planner.css",
+      "family": "label",
+      "selector": "#event-form label:not(.check-label)",
+      "order": [
+        "display",
+        "gap",
+        "font-size",
+        "color"
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "planner-planner-css-6",
+      "path": "planner/planner.css",
+      "family": "check",
+      "selector": ".check-label input",
+      "order": [
+        "accent-color",
+        "width",
+        "height"
+      ],
+      "overrides": {
+        "accent-color": "#9ce9d4",
+        "width": "18px",
+        "height": "18px"
+      }
+    },
+    {
+      "id": "science-lab-css-1",
+      "path": "science/lab.css",
+      "family": "tabs",
+      "selector": ".experiment-tabs button",
+      "order": [
+        "display",
+        "gap",
+        "text-align",
+        "background",
+        "padding",
+        "border-radius"
+      ],
+      "overrides": {
+        "display": "grid",
+        "gap": "var(--nexus-space-4,4px)",
+        "text-align": "left",
+        "padding": "var(--nexus-space-14,14px)",
+        "border-radius": "var(--nexus-radius-12,12px)"
+      }
+    },
+    {
+      "id": "science-lab-css-2",
+      "path": "science/lab.css",
+      "family": "selected",
+      "selector": ".experiment-tabs button[aria-pressed=true]",
+      "order": [
+        "background",
+        "border-color"
+      ],
+      "overrides": {
+        "background": "#203d4b"
+      }
+    },
+    {
+      "id": "science-lab-css-3",
+      "path": "science/lab.css",
+      "family": "panel",
+      "selector": ".lab-panel",
+      "order": [
+        "background",
+        "border",
+        "border-radius",
+        "padding",
+        "margin-bottom"
+      ],
+      "overrides": {
+        "border-radius": "var(--nexus-radius-14,14px)"
+      }
+    },
+    {
+      "id": "nexus-dashboard-css-1",
+      "path": "nexus-dashboard.css",
+      "family": "focus",
+      "selector": "a:focus-visible,button:focus-visible",
+      "order": [
+        "outline",
+        "outline-offset"
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "nexus-dashboard-css-2",
+      "path": "nexus-dashboard.css",
+      "family": "panel",
+      "selector": ".widget",
+      "order": [
+        "background",
+        "border",
+        "border-radius",
+        "padding",
+        "min-width",
+        "display",
+        "flex-direction",
+        "gap"
+      ],
+      "overrides": {
+        "background": "linear-gradient(145deg,#162332,#121b29)",
+        "border-radius": "13px",
+        "padding": "var(--nexus-space-15,15px)",
+        "gap": "var(--nexus-space-11,11px)"
+      }
+    },
+    {
+      "id": "nexus-dashboard-css-3",
+      "path": "nexus-dashboard.css",
+      "family": "button",
+      "selector": ".widget button",
+      "order": [
+        "background",
+        "border",
+        "border-radius",
+        "padding",
+        "color",
+        "cursor",
+        "font",
+        "font-size"
+      ],
+      "overrides": {
+        "background": "#213044",
+        "border": "1px solid #3a4e66",
+        "padding": "5px 8px",
+        "color": "#d9e6f4",
+        "font-size": "11px"
+      }
+    },
+    {
+      "id": "nexus-dashboard-css-4",
+      "path": "nexus-dashboard.css",
+      "family": "disabled",
+      "selector": ".widget button:disabled",
+      "order": [
+        "opacity"
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "news-local-css-1",
+      "path": "news/local.css",
+      "family": "label",
+      "selector": ".local-toolbar label",
+      "order": [
+        "display",
+        "gap",
+        "font-size",
+        "color",
+        "flex",
+        "min-width"
+      ],
+      "overrides": {
+        "flex": "1",
+        "min-width": "150px"
+      }
+    },
+    {
+      "id": "news-local-css-2",
+      "path": "news/local.css",
+      "family": "panel",
+      "selector": ".local-weather,.local-alerts,.local-news,.local-links",
+      "order": [
+        "border",
+        "background",
+        "border-radius",
+        "padding",
+        "margin-bottom"
+      ],
+      "overrides": {
+        "border-radius": "var(--nexus-radius-14,14px)"
+      }
+    },
+    {
+      "id": "news-local-css-3",
+      "path": "news/local.css",
+      "family": "panel",
+      "selector": ".weather-facts>div,.weather-days>div",
+      "order": [
+        "border",
+        "background",
+        "border-radius",
+        "padding"
+      ],
+      "overrides": {
+        "border": "1px solid #38556a",
+        "background": "#112435a0",
+        "border-radius": "var(--nexus-radius-9,9px)",
+        "padding": "var(--nexus-space-9,9px)"
+      }
+    },
+    {
+      "id": "news-space-css-1",
+      "path": "news/space.css",
+      "family": "panel",
+      "selector": ".space-metrics>div,.space-panel",
+      "order": [
+        "background",
+        "border",
+        "border-radius",
+        "padding",
+        "min-width"
+      ],
+      "overrides": {
+        "padding": "var(--nexus-space-14,14px)"
+      }
+    },
+    {
+      "id": "news-space-css-2",
+      "path": "news/space.css",
+      "family": "panel",
+      "selector": ".launch-card",
+      "order": [
+        "border",
+        "border-radius",
+        "padding",
+        "background"
+      ],
+      "overrides": {
+        "border": "1px solid #354a62",
+        "border-radius": "var(--nexus-radius-9,9px)",
+        "padding": "var(--nexus-space-11,11px)",
+        "background": "#152236"
+      }
+    },
+    {
+      "id": "news-space-css-3",
+      "path": "news/space.css",
+      "family": "button",
+      "selector": ".space-toggle button",
+      "order": [
+        "font-size",
+        "padding"
+      ],
+      "overrides": {}
+    },
+    {
+      "id": "roadmap-roadmap-css-1",
+      "path": "roadmap/roadmap.css",
+      "family": "panel",
+      "selector": ".nexus-roadmap .road-stats>div,.nexus-roadmap .road-next,.nexus-roadmap .road-principles,.nexus-roadmap .road-empty",
+      "order": [
+        "border",
+        "background",
+        "padding",
+        "border-radius"
+      ],
+      "overrides": {
+        "border": "1px solid var(--road-line)",
+        "background": "var(--road-bg)",
+        "padding": "var(--nexus-space-15,15px)"
+      }
+    },
+    {
+      "id": "roadmap-roadmap-css-2",
+      "path": "roadmap/roadmap.css",
+      "family": "button",
+      "selector": ".nexus-roadmap .road-actions button",
+      "order": [
+        "font",
+        "font-size",
+        "background",
+        "border",
+        "color",
+        "padding",
+        "border-radius",
+        "cursor"
+      ],
+      "overrides": {
+        "background": "#172739",
+        "border": "1px solid #35465c",
+        "color": "var(--road-text)",
+        "padding": "7px 11px"
+      }
+    },
+    {
+      "id": "roadmap-roadmap-css-3",
+      "path": "roadmap/roadmap.css",
+      "family": "disclosure",
+      "selector": ".nexus-roadmap .road-phase",
+      "order": [
+        "border",
+        "background",
+        "border-radius",
+        "margin",
+        "scroll-margin-top",
+        "overflow",
+        "padding"
+      ],
+      "overrides": {
+        "border": "1px solid var(--road-line)",
+        "background": "var(--road-bg)",
+        "border-radius": "var(--nexus-radius-12,12px)",
+        "margin": "0 0 9px",
+        "scroll-margin-top": "var(--road-header-offset,135px)",
+        "overflow": "hidden",
+        "padding": "0"
+      }
+    },
+    {
+      "id": "roadmap-roadmap-css-4",
+      "path": "roadmap/roadmap.css",
+      "family": "disclosure",
+      "selector": ".nexus-roadmap .road-phase summary",
+      "order": [
+        "display",
+        "grid-template-columns",
+        "align-items",
+        "gap",
+        "cursor",
+        "padding",
+        "list-style"
+      ],
+      "overrides": {
+        "display": "grid",
+        "grid-template-columns": "minmax(39px,max-content) minmax(0,1fr) auto 14px",
+        "align-items": "center",
+        "gap": "var(--nexus-space-10,10px)",
+        "padding": "var(--nexus-space-13,13px)",
+        "list-style": "none"
+      }
+    },
+    {
+      "id": "roadmap-roadmap-css-5",
+      "path": "roadmap/roadmap.css",
+      "family": "status",
+      "selector": ".nexus-roadmap .road-status",
+      "order": [
+        "font-size",
+        "color",
+        "border",
+        "border-radius",
+        "padding",
+        "text-align"
+      ],
+      "overrides": {
+        "font-size": "10px",
+        "color": "#c0cbd9",
+        "border": "1px solid #45566c",
+        "text-align": "center"
+      }
+    },
+    {
+      "id": "roadmap-roadmap-css-6",
+      "path": "roadmap/roadmap.css",
+      "family": "empty",
+      "selector": ".nexus-roadmap .road-empty",
+      "order": [
+        "min-height",
+        "text-align",
+        "padding"
+      ],
+      "overrides": {
+        "min-height": "160px",
+        "padding": "32px 20px"
+      }
+    },
+    {
+      "id": "roadmap-roadmap-css-7",
+      "path": "roadmap/roadmap.css",
+      "family": "focus",
+      "selector": ".nexus-roadmap :is(a,button,summary):focus-visible",
+      "order": [
+        "outline",
+        "outline-offset"
+      ],
+      "overrides": {
+        "outline": "var(--nexus-focus-width,2px) solid var(--road-accent)",
+        "outline-offset": "-2px"
+      }
+    },
+    {
+      "id": "portal-header-css-1",
+      "path": "portal-header.css",
+      "family": "tabs",
+      "selector": ".portal-header .portal-nav a",
+      "order": [
+        "display",
+        "box-sizing",
+        "text-align",
+        "white-space",
+        "padding",
+        "border",
+        "border-radius",
+        "background",
+        "color",
+        "text-decoration",
+        "font",
+        "letter-spacing"
+      ],
+      "overrides": {
+        "display": "block",
+        "box-sizing": "border-box",
+        "text-align": "center",
+        "padding": "8px 16px",
+        "border": "1px solid var(--nexus-color-border,#29374b)",
+        "border-radius": "var(--nexus-radius-8,8px)",
+        "background": "#141e2c",
+        "color": "#afbdd1",
+        "font": "650 13px/1.35 var(--nexus-page-font-family,var(--nexus-font-system,system-ui,-apple-system,\"Segoe UI\",sans-serif))",
+        "letter-spacing": "0"
+      }
+    },
+    {
+      "id": "portal-header-css-2",
+      "path": "portal-header.css",
+      "family": "selected",
+      "selector": ".portal-header .portal-nav a[aria-current]",
+      "order": [
+        "background",
+        "border-color",
+        "color"
+      ],
+      "overrides": {
+        "background": "#203b42",
+        "border-color": "#70b9a9",
+        "color": "#b4f1df"
+      }
+    },
+    {
+      "id": "portal-header-css-3",
+      "path": "portal-header.css",
+      "family": "focus",
+      "selector": ".portal-header a:focus-visible,.portal-subnav a:focus-visible",
+      "order": [
+        "outline",
+        "outline-offset"
+      ],
+      "overrides": {
+        "outline": "var(--nexus-focus-width,2px) solid var(--nexus-color-accent,#9ce9d4)",
+        "outline-offset": "2px"
+      }
+    },
+    {
+      "id": "portal-header-css-4",
+      "path": "portal-header.css",
+      "family": "tabs",
+      "selector": ".portal-subnav a",
+      "order": [
+        "font",
+        "padding",
+        "color",
+        "text-decoration",
+        "border",
+        "border-bottom",
+        "border-radius"
+      ],
+      "overrides": {
+        "font": "650 13px/1.4 var(--nexus-page-font-family,var(--nexus-font-system,system-ui,-apple-system,\"Segoe UI\",sans-serif))",
+        "padding": "9px 14px",
+        "color": "var(--nexus-color-muted,#a6b4ca)",
+        "border": "1px solid transparent"
+      }
+    },
+    {
+      "id": "creation-texture-css-1",
+      "path": "creation/texture.css",
+      "family": "control",
+      "selector": ".texture-controls input,.texture-controls select",
+      "order": [
+        "padding",
+        "font-size"
+      ],
+      "overrides": {
+        "padding": "5px 7px",
+        "font-size": "12px"
+      }
+    },
+    {
+      "id": "creation-texture-css-2",
+      "path": "creation/texture.css",
+      "family": "slider",
+      "selector": ".texture-controls .studio-range input",
+      "order": [
+        "padding",
+        "height"
+      ],
+      "overrides": {
+        "height": "20px"
+      }
+    },
+    {
+      "id": "creation-texture-css-3",
+      "path": "creation/texture.css",
+      "family": "button",
+      "selector": ".texture-controls .primary",
+      "order": [
+        "padding",
+        "font-size"
+      ],
+      "overrides": {
+        "font-size": "13px"
+      }
+    }
+  ]
+}
