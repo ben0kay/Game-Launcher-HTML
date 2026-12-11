@@ -1,7 +1,7 @@
 'use strict';
 const ParkModel=(()=>{
  const T=typeof ParkTrack!=='undefined'?ParkTrack:require('./track.js');
- const SAVE='gpt-theme-park-save-v1',PREF='gpt-theme-park-settings-v1',SIZE=80,TILE=2,GRID=SIZE/TILE;
+ const SAVE='gpt-theme-park-save-v1',MAPS='gpt-theme-park-maps-v1',PREF='gpt-theme-park-settings-v1',SIZE=80,TILE=2,GRID=SIZE/TILE;
  // Keep local tile coordinates stable while surrounding land is reserved for future expansion.
  const LAND=Object.freeze({minX:-80,maxX:160,minZ:-80,maxZ:160}),STARTER=Object.freeze({x:0,z:0,w:SIZE,h:SIZE}),FRONTAGE=Object.freeze({gateX:40,gateZ:80,roadZ:90,roadWidth:8,bayX:40,bayZ:84,bayWidth:44,bayDepth:4,parkingX:40,parkingZ:124,parkingWidth:92,parkingDepth:44,driveways:Object.freeze([4,76]),parkingRows:Object.freeze([105,118,130,143]),parkingAisles:Object.freeze([111.5,136.5]),coachStops:Object.freeze([27,53]),crossingWidth:9});
  // Shared parking geometry: stall positions are the same for painted bays and vehicle destinations.
@@ -169,7 +169,7 @@ const ParkModel=(()=>{
  };
  const sceneryGroups=[{"key":"trees","title":"Trees","icon":"tree","ids":["tree","pine","birch","maple","palm"]},{"key":"flowers","title":"Flowers","icon":"flower","ids":["flower","roses","tulips","sunflowers","flower_island"]},{"key":"shrubs","title":"Shrubs","icon":"shrubs","ids":["shrub","hedge","topiary","ornamental_grass","hedge_row"]},{"key":"furniture","title":"Furniture","icon":"bench","ids":["bench","iron_bench","picnic","bin","garden_gazebo"]},{"key":"decor","title":"Decor","icon":"decor","ids":["lantern","tall_lamp","fountain","statue","grand_fountain","lily_pond"]}];
  const catalogue={paths:{title:'Paths',icon:'path',ids:['garden','plaza','queue']},rides:{title:'Attractions',icon:'wheel',ids:['carousel','coaster','splash']},shops:{title:'Food & shops',icon:'shop',ids:['lemonade']},scenery:{title:'Scenery',icon:'tree',ids:sceneryGroups.flatMap(g=>g.ids),groups:sceneryGroups},staff:{title:'Staff',icon:'staff',future:['Janitor','Mechanic','Entertainer']},manage:{title:'Park management',icon:'chart',ids:['land'],future:['Finances','Guest thoughts','Park rating']}};
- const defaults=()=>({version:3,minutes:540,speed:1,cash:25000,builds:[]});
+ const defaults=()=>({version:3,minutes:540,speed:1,cash:100000,builds:[]});
  function footprint(id,x,z,rot=0){const i=items[id];if(!i)return null;return {x,z,w:rot%2?i.h:i.w,h:rot%2?i.w:i.h}}
  const publicPath=id=>items[id]?.cat==='paths'&&id!=='queue';
  const same=(a,b)=>!!a&&!!b&&a.x===b.x&&a.z===b.z;
@@ -387,8 +387,34 @@ const ParkModel=(()=>{
  return out}
  function read(store,key){try{return JSON.parse(store.getItem(key))}catch{return null}}
  function write(store,key,value){try{store.setItem(key,JSON.stringify(value));return true}catch{return false}}
+ const mapName=value=>typeof value==='string'?value.trim():'';
+ const mapKey=name=>name.toLowerCase();
+ function savedMaps(store){
+  const raw=read(store,MAPS),maps=[];
+  if(Array.isArray(raw)){
+   for(const entry of raw){
+    const name=mapName(entry?.name),park=normalize(entry?.park);
+    if(name&&name.length<=60&&park)maps.push({name,park});
+   }
+  }
+  const legacy=normalize(read(store,SAVE));
+  if(legacy)maps.push({name:'Previous park (legacy save)',park:legacy,legacy:true});
+  return maps;
+ }
+ function saveMap(store,name,state,currentName=null){
+  name=mapName(name);
+  if(!name||name.length>60)return {ok:false,reason:'Enter a map name of up to 60 characters'};
+  const park=normalize(state);
+  if(!park)return {ok:false,reason:'This park could not be saved'};
+  const maps=savedMaps(store).filter(entry=>!entry.legacy),key=mapKey(name);
+  const existing=maps.findIndex(entry=>mapKey(entry.name)===key);
+  if(existing>=0&&key!==mapKey(currentName||''))return {ok:false,reason:'That map name is already taken. Choose another name.'};
+  if(existing>=0)maps.splice(existing,1);
+  maps.unshift({name,park});
+  return write(store,MAPS,maps)?{ok:true,name}:{ok:false,reason:'Unable to save. Browser storage may be full or unavailable.'};
+ }
  function prefs(raw,reduced=false){return {quality:[.75,1,1.5].includes(raw?.quality)?raw.quality:1,motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced}}
  function clock(minutes){const m=Math.floor(minutes)%1440;return {day:Math.floor(minutes/1440)+1,time:String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}}
- return {SAVE,PREF,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,shopFront,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,cells,occupancy,removalIndex,sceneryPaving,check,place,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock};
+ return {SAVE,PREF,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,shopFront,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,cells,occupancy,removalIndex,sceneryPaving,check,place,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;
