@@ -23,7 +23,7 @@
   $('preview-tiles').replaceChildren(...Object.entries(A.widgets).filter(([id])=>!s.hidden.includes(id)).map(([,name])=>element('span',name)));
   if(!$('preview-tiles').children.length)$('preview-tiles').append(element('span','No sections selected'));
  }
- fill(A.read(window));form.hidden=false;
+ fill(A.read(window));
  form.addEventListener('change',()=>{preview();status.textContent='Unsaved changes. Select Save preferences to apply.'});
  form.addEventListener('submit',e=>{e.preventDefault();const result=A.save(window,collect());if(!result.ok){status.textContent='Could not save. Browser storage may be disabled or full.';return}A.apply(document.documentElement,result.value,false);fill(result.value);status.textContent='Saved in this browser. Other devices are unchanged.'});
  $('reset-appearance').addEventListener('click',()=>{const result=A.reset(window);if(!result.ok){status.textContent='Could not reset browser storage.';return}A.apply(document.documentElement,result.value,false);fill(result.value);status.textContent='Original appearance restored. Application data was not changed.'});
@@ -38,10 +38,9 @@
  $('settings-preview').onclick=()=>{try{const values=S.parseBackup(backup.value),names=S.groups().filter(g=>Object.hasOwn(values,g.id));for(const i of groupBox.querySelectorAll('input'))i.checked=Object.hasOwn(values,i.value);say('Valid backup: '+names.map(g=>g.label).join(', ')+'. No changes made. Uncheck groups you do not want to restore.')}catch(e){say(e.message)}};
  $('settings-import').onclick=()=>{try{const values=S.parseBackup(backup.value),ids=selected();if(!ids.length||ids.some(id=>!Object.hasOwn(values,id)))throw Error('Select only groups present in the backup.');if(!window.confirm('Restore the selected preferences? Unsaved appearance edits may be discarded.'))return;report(S.applyBackup(window,backup.value,ids))}catch(e){say(e.message)}};
  $('settings-reset').onclick=()=>{const ids=selected();if(!ids.length){say('Select at least one preference group.');return}if(window.confirm('Reset only the '+ids.length+' selected preference group(s) to their defaults?'))report(S.resetSelected(window,ids))};
- panel.hidden=false;
- const perf=window.NexusPerformance,perfList=$('performance-samples');
+  const perf=window.NexusPerformance,perfList=$('performance-samples');
  function showPerformance(){perfList.replaceChildren();const list=perf?.read(window)||[];if(!list.length){const row=element('tr'),cell=element('td','No completed page loads recorded in this tab yet. Visit a Nexus page, then return here.');cell.colSpan=7;row.append(cell);perfList.append(row);return}
  for(const s of list){const row=element('tr');for(const v of [s.page,s.load==null?'—':s.load+' ms',s.domReady==null?'—':s.domReady+' ms',s.resources??'—',s.transfer==null?'—':Math.round(s.transfer/1024)+' KiB',s.nodes??'—',s.longTasks==null?'—':s.longTasks+' / '+s.longTaskMs+' ms'])row.append(element('td',String(v)));perfList.append(row)}}
  $('performance-refresh').onclick=showPerformance;$('performance-clear').onclick=()=>{perf?.clear(window);showPerformance()};
- showPerformance();$('performance-panel').hidden=false;
+ window.NexusTabs.connect($('dev-tabs'),{onChange:active=>{form.hidden=!form.contains(active);if(active.id==='performance-panel')showPerformance()}});
 })();

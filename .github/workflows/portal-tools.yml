@@ -31,6 +31,7 @@ on:
       - 'tests/test-responsive.cjs'
       - 'tests/test-themes.cjs'
       - 'tests/test-settings.cjs'
+      - 'tests/test-dev-tabs.cjs'
       - 'tests/test-performance.cjs'
       - 'nexus-dashboard.js'
       - 'news/station.js'
@@ -113,5 +114,6 @@ jobs:
           node tests/test-themes.cjs
           node tests/test-modular-apps.cjs
           node tests/test-settings.cjs
+          node tests/test-dev-tabs.cjs
           node --check core/performance.js
           node tests/test-performance.cjs

@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-dev-options-tabs","date":"2026-12-11","area":"Nexus Core","summary":"Reorganized Dev Options into compact horizontal tabs for appearance, homepage layout, preview, backup and performance, retaining unsaved edits between panels.","href":"dev-options.html"},
   {"id":"2026-12-11-core-08-gps-test","date":"2026-12-11","area":"Nexus Core","summary":"Updated the modular application regression check to recognize the latest GPS route-matching dependency order.","href":"nexus-roadmap.html"},
   {"id":"2026-12-11-core-08-performance","date":"2026-12-11","area":"Nexus Core","summary":"CORE-08: added local performance diagnostics, suspended hidden-tab refresh timers, reduced unnecessary dashboard and Arcade work, and made paused Science Lab rendering demand-driven.","href":"dev-options.html"},
   {"id":"2026-12-11-assets-architecture-03","date":"2026-12-11","area":"Creation Studio","summary":"Added 13 parametric architecture assets including theme park shops, kiosks, pavilions and entrance arches, with facade controls, five roofs and GLB material slots.","href":"creation-assets.html"},
