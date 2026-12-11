@@ -20,7 +20,7 @@ const x=make('button'),y=make('button');UI.setPressed([x,y],y);assert.equal(x.at
 const calls=[],dialog={showModal(){calls.push('open')},close(){calls.push('close')}},focus={focus(){calls.push('focus')}};
 UI.openDialog(dialog,focus);UI.closeDialog(dialog);assert.deepEqual(calls,['open','focus','close']);
 for(const [page,app] of [['planner.html','planner/planner.js'],['creation-texture.html','creation/texture-app.js'],['news-space.html','news/space.js']]){
- const html=read(page),helper=html.indexOf('src="core/ui.js?v=1"'),consumer=html.indexOf('src="'+app+'?v=core03"');assert(helper>=0&&consumer>helper,page);
+ const html=read(page),helper=html.indexOf('src="core/ui.js?v=1"'),consumer=html.indexOf('src="'+app+'?v='+(app==='news/space.js'?'core08':'core03')+'"');assert(helper>=0&&consumer>helper,page);
  assert(read(app).includes('NexusUI.'),app);
 }
 assert(!read('recipes.html').includes('src="core/ui.js'));

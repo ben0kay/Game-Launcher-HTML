@@ -39,4 +39,9 @@
  $('settings-import').onclick=()=>{try{const values=S.parseBackup(backup.value),ids=selected();if(!ids.length||ids.some(id=>!Object.hasOwn(values,id)))throw Error('Select only groups present in the backup.');if(!window.confirm('Restore the selected preferences? Unsaved appearance edits may be discarded.'))return;report(S.applyBackup(window,backup.value,ids))}catch(e){say(e.message)}};
  $('settings-reset').onclick=()=>{const ids=selected();if(!ids.length){say('Select at least one preference group.');return}if(window.confirm('Reset only the '+ids.length+' selected preference group(s) to their defaults?'))report(S.resetSelected(window,ids))};
  panel.hidden=false;
+ const perf=window.NexusPerformance,perfList=$('performance-samples');
+ function showPerformance(){perfList.replaceChildren();const list=perf?.read(window)||[];if(!list.length){const row=element('tr'),cell=element('td','No completed page loads recorded in this tab yet. Visit a Nexus page, then return here.');cell.colSpan=7;row.append(cell);perfList.append(row);return}
+ for(const s of list){const row=element('tr');for(const v of [s.page,s.load==null?'—':s.load+' ms',s.domReady==null?'—':s.domReady+' ms',s.resources??'—',s.transfer==null?'—':Math.round(s.transfer/1024)+' KiB',s.nodes??'—',s.longTasks==null?'—':s.longTasks+' / '+s.longTaskMs+' ms'])row.append(element('td',String(v)));perfList.append(row)}}
+ $('performance-refresh').onclick=showPerformance;$('performance-clear').onclick=()=>{perf?.clear(window);showPerformance()};
+ showPerformance();$('performance-panel').hidden=false;
 })();

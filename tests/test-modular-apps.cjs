@@ -12,8 +12,8 @@ for(const [page,css,files] of pages){
  const h=read(page);assert(!/<style\b[^>]*>/.test(h),page+' inline CSS');assert(!/<script\s*>/.test(h),page+' inline script');
  const cssLink=h.indexOf('href="'+css+'?v=core06"');assert(cssLink>h.indexOf('href="core/themes.css?v=1"'),page+' CSS order');
  assert(read(css).length>100);
- let previous=h.indexOf('<body');for(const file of files){const tag='<script src="'+file+'?v='+(['arcade/app.js','gps/app.js'].includes(file)?'core07':'core06')+'"></script>',next=h.indexOf(tag);assert(next>previous,page+' script order '+file);assert.equal(h.split(tag).length,2);previous=next;new vm.Script(read(file),{filename:file});}
- assert(previous<h.indexOf('</body>'),page+' script placement');
+ const deferred=page==='arcade.html';let previous=h.indexOf(deferred?'<head>':'<body');for(const file of files){const version=file==='arcade/app.js'?'core08':file==='gps/app.js'?'route7':'core06';const tag='<script src="'+file+'?v='+version+'"'+(deferred?' defer':'')+'></script>',next=h.indexOf(tag);assert(next>previous,page+' script order '+file);assert.equal(h.split(tag).length,2);previous=next;new vm.Script(read(file),{filename:file});}
+ assert(previous<h.indexOf(deferred?'</head>':'</body>'),page+' script placement');
 }
 const ctx=vm.createContext({});for(const f of ['arcade/catalog.js','arcade/art.js'])new vm.Script(read(f)).runInContext(ctx);
 assert(new vm.Script('Array.isArray(GAMES)&&GAMES.length>0&&typeof DEVELOPMENT==="object"&&typeof ART==="object"&&typeof IDEAS_PREAMBLE==="string"').runInContext(ctx));
@@ -26,7 +26,7 @@ assert(read('watchlist.html').indexOf('src="nexus-data.js?v=1"')<read('watchlist
 assert(read('gps.html').indexOf('maplibre-gl.js')<read('gps.html').indexOf('src="gps/app.js?v=core07"'));
 const sw=read('kitchen-sw.js');new vm.Script(sw);
 const list=JSON.parse(sw.match(/const shell=(\[[^\n]+\])\.map/)[1]);
-for(const f of ['kitchen/kitchen.css','kitchen/data.js','kitchen/app.js']){const n=list.indexOf(f+'?v=core06');assert(n>=0&&n<14,f+' must be in required offline precache');}
-assert(sw.includes('bens-kitchen-offline-v7')&&sw.includes('shell.slice(0,14)')&&sw.includes('shell.slice(14)'));
+for(const f of ['kitchen/kitchen.css','kitchen/data.js','kitchen/app.js']){const n=list.indexOf(f+'?v=core06');assert(n>=0&&n<15,f+' must be in required offline precache');}
+assert(sw.includes('bens-kitchen-offline-v8')&&sw.includes('shell.slice(0,15)')&&sw.includes('shell.slice(15)'));
 for(const f of ['core/ui-components.json','core/responsive-registry.json'])for(const b of JSON.parse(read(f)).bindings){assert(!pages.some(([p])=>p===b.path),'Stale inline binding '+b.id);}
 console.log('Five modular portal shells, script syntax and ordering, catalogue data, registry paths and kitchen required precache verified');

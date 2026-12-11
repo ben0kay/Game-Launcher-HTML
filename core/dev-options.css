@@ -27,3 +27,5 @@
 .home-preview[data-width="narrow"]{width:65%}.home-preview[data-width="standard"]{width:85%}
 
 #settings-backup{display:block;width:100%;min-height:130px;resize:vertical;font:inherit;color:var(--nexus-color-text,#eef3fc);background:var(--nexus-color-bg,#0a0e18);border:1px solid var(--nexus-color-border,#29374b);border-radius:var(--nexus-radius-8,8px);padding:var(--nexus-space-12,12px);margin:8px 0 12px;overflow-wrap:anywhere}#settings-backup:focus-visible{outline:2px solid var(--nexus-color-accent,#9ce9d4);outline-offset:3px}
+
+.perf-scroll{overflow-x:auto}.perf-table{width:100%;border-collapse:collapse;font-size:13px;text-align:left;white-space:nowrap}.perf-table th,.perf-table td{padding:9px 10px;border-bottom:1px solid var(--nexus-color-border,#29374b)}.perf-table th{color:var(--nexus-color-muted,#a6b4ca)}.perf-table td:first-child{white-space:normal;overflow-wrap:anywhere}.perf-table td[colspan]{white-space:normal}

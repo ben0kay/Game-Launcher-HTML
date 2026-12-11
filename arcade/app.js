@@ -157,7 +157,7 @@ function renderInfoContents(g){
   const list=el("ul");list.append(...group.items.map(makeInfoBullet));section.append(list);return section;
  }));
 }
-function openInfo(g){infoGame=g;infoPlayed=false;const art=$("info-art");art.className="cover "+(ART[g.theme]?g.theme:"generic");art.innerHTML=ART[g.theme]||"";if(g.cover){const img=el("img");img.src=g.cover;img.alt="";img.addEventListener("error",()=>img.remove());art.append(img);}
+function openInfo(g){infoGame=g;infoPlayed=false;const art=$("info-art");art.className="cover "+(ART[g.theme]?g.theme:"generic");art.innerHTML=ART[g.theme]||"";if(g.cover){const img=el("img");img.alt="";img.decoding="async";img.addEventListener("error",()=>img.remove(),{once:true});img.src=g.cover;art.append(img);}
 $("info-category").textContent=g.category+(isPlayable(g)?"":" · Planned");$("info-title").textContent=g.title;$("info-summary").textContent=g.summary||g.description;$("info-meta").replaceChildren(gameMeta(g,true));
 const infoTags=$("info-dev-tags");infoTags.replaceChildren();for(const stage of developmentStagesFor(g))infoTags.append(makeStageTag(stage));infoTags.hidden=!infoTags.childElementCount;
 renderInfoContents(g);
@@ -308,8 +308,8 @@ function makeDevelopment(g){
 }
 function makeCard(g){
  const card=el("article","card"), cover=el("div","cover "+(ART[g.theme]?g.theme:"generic"));
- if(ART[g.theme])cover.innerHTML=ART[g.theme];else cover.append(el("span","game-icon","✦"));
- if(g.cover){const img=el("img");img.src=g.cover;img.alt="";img.loading="lazy";img.addEventListener("error",()=>img.remove());cover.append(img);}
+ if(qolCards.art){if(ART[g.theme])cover.innerHTML=ART[g.theme];else cover.append(el("span","game-icon","✦"));
+ if(g.cover){const img=el("img");img.alt="";img.loading="lazy";img.decoding="async";img.addEventListener("error",()=>img.remove(),{once:true});img.src=g.cover;cover.append(img);}}
  const fav=el("button","fav",favourites.has(g.id)?"★":"☆");fav.type="button";fav.setAttribute("aria-label","Favourite "+g.title);fav.setAttribute("aria-pressed",String(favourites.has(g.id)));fav.title="Toggle favourite";
  fav.addEventListener("click",()=>{if(favourites.has(g.id))favourites.delete(g.id);else favourites.add(g.id);save();if(category==="Favourites")render();else{fav.textContent=favourites.has(g.id)?"★":"☆";fav.setAttribute("aria-pressed",String(favourites.has(g.id)));}});
  cover.append(fav);const body=el("div","body"),actions=el("div","actions");
