@@ -19,7 +19,7 @@ const ParkRides=(()=>{
   let rides=new Map(),net=null,park=null;
   function sync(builds,network){
    net=network;park={builds};const map=M.occupancy(park),next=new Map();
-   for(const b of builds){const def=M.items[b.id]?.ride;if(!def)continue;
+   for(const b of builds){const def=M.items[b.id]?.ride;if(!def||def.operational===false)continue;
     const id=M.ownerKey(b),q=M.queueInfo(park,id,map),exit=M.buildingPorts(b).find(p=>p.role==='exit'),entryKey=q?.connection?key(q.connection):-1,exitKey=exit?key(exit):-1;
     const ready=!!(q?.complete&&q.chain.length&&entryKey>=0&&exitKey>=0&&net.distance[entryKey]>=0&&net.distance[exitKey]>=0);
     const r=rides.get(id)||{id,phase:'loading',angle:0,time:0,waiting:0,queue:[],riders:[],cycles:0,condition:100,revenue:0};
