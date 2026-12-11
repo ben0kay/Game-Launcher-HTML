@@ -1287,18 +1287,19 @@ const GAMES = [
     "id": "neon-bastion",
     "title": "Neon Bastion",
     "category": "Strategy",
-    "description": "Build an industrial fortress, connect power and resources, and defend your CPU core against waves.",
+    "description": "Build an industrial fortress, connect power and resource logistics, and defend your CPU core in classic waves, Vector Survival or campaign.",
     "file": "games/neon-bastion-offline.html",
     "theme": "fortress",
-    "updatedAt": "2026-12-05T03:00:22Z",
-    "summary": "A hybrid fortress-builder, industrial logistics simulator and top-down action shooter. Build a self-sufficient military complex around your CPU core, connect remote mines to a power grid, research advanced weaponry and personally fight alongside your automated defenses. Each campaign introduces new threats, while endless mode tests how far your expanding fortress can withstand escalating attacks.",
+    "updatedAt": "2026-12-11T17:10:00Z",
+    "summary": "A hybrid fortress-builder, industrial logistics simulator and top-down action shooter. Build a military complex around your CPU core, power mines and factories, research weapons and fight alongside automated defenses. Includes classic wave defense, six campaign operations and Vector Survival with continuous baseline pressure, cluster packs and timed major assaults.",
     "contents": [
       {
         "title": "Game modes & objectives",
         "items": [
           "Endless defense — Survive increasingly demanding waves for as long as the CPU core remains intact.",
           "Six-level campaign — First Contact, Acid Rain, Airborne, Division, Long Guns and Leviathan progressively introduce more dangerous enemies.",
-          "Build phases — Use the intervals between attacks to expand production, strengthen weak approaches and prepare for the next wave."
+          "Build phases — Use the intervals between attacks to expand production, strengthen weak approaches and prepare for the next wave.",
+          "Vector Survival — Choose grace period, pressure and starting economy; defend against continuous enemies, cluster packs and timed major assaults."
         ]
       },
       {
@@ -8370,22 +8371,36 @@ const GAMES = [
     "id": "wobble-park",
     "title": "Wobble Park",
     "category": "Simulation",
-    "planned": true,
-    "file": null,
+    "planned": false,
+    "file": "games/wobble-park-offline.html",
     "theme": "wobble-park",
-    "description": "A quirky, stylized 3D cartoon theme park management sandbox — build imaginative rides, design attractions and grow a bustling park.",
-    "summary": "Planned theme park tycoon inspired by Theme Park World. Create a playful park with rides, paths, shops, themed scenery and animated visitors, rendered in colorful, exaggerated 3D cartoon graphics; manage satisfaction, staffing and finances as the park expands.",
+    "description": "A quirky, stylized 3D cartoon theme park tycoon — lay paths, place rides and stalls, and keep visitors happy.",
+    "summary": "Episode 1 introduces Meadow Meadows, a colorful 3D park with $25,000 starting cash and a 400-guest goal. Build paths, carousels, stalls and trees, inspect animated guests and manage money and happiness. Staff, maintenance, research and sandbox mode are planned for later episodes.",
     "contents": [
       {
-        "title": "Concept",
+        "title": "Current playable prototype",
         "items": [
-          "Design park layouts, paths, rides and themed attractions.",
-          "Build food stalls, shops, gardens and decorative scenery.",
-          "Manage visitors, queues, staff, maintenance and park finances.",
-          "Expand into imaginative themed areas with quirky stylized 3D cartoon graphics, exaggerated shapes and playful animations."
+          "Meadow Meadows — First campaign scenario, starting cash $25,000 and goal of 400 guests.",
+          "Construction — Lay paths, place carousels, stalls and trees, or clear builds.",
+          "Park management — Start or pause time, inspect visitors and monitor money, guest count and happiness."
+        ]
+      },
+      {
+        "title": "Controls & options",
+        "items": [
+          "3D camera — Pan, zoom and rotate with keyboard, mouse or touch.",
+          "Save and continue — Save park progress and return to the title menu.",
+          "Graphics and audio — Render scale, shadows, clouds, audio and camera comfort settings."
+        ]
+      },
+      {
+        "title": "Future development",
+        "items": [
+          "Staff hiring, maintenance, research, additional scenarios and sandbox mode are not yet available."
         ]
       }
-    ]
+    ],
+    "updatedAt": "2026-12-11T17:10:00Z"
   }
 ];
 // Public owner-supplied Perchance credentials; never use personal account passwords here.
@@ -8558,7 +8573,7 @@ const DEVELOPMENT_STAGES = [
 ];
 const DEVELOPMENT_TAGS = {
  "stitch-happens": ["concept"],
- "wobble-park": ["concept"],
+ "wobble-park": ["foundation"],
  "neonstar": ["major-development"],
  "demonstar-rebuild": ["major-development"],
  "word-modo": ["major-development"],
