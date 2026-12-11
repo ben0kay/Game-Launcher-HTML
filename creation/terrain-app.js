@@ -20,6 +20,13 @@
  // Quick controls delegate to the canonical inputs to share validation and generation behavior.
  $('quick-seed').oninput=()=>{$('seed').value=$('quick-seed').value};$('quick-seed').onchange=()=>{$('seed').value=$('quick-seed').value;$('seed').onchange()};$('quick-seed').onkeydown=$('seed').onkeydown;$('quick-random-seed').onclick=()=>$('random-seed').onclick();
  for(const k of ['world','resolution'])$('quick-'+k).onchange=()=>{$(k).value=$('quick-'+k).value;$(k).onchange()};
+ // Only generation sliders are randomized: never camera, brush, POI editors, dimensions or resolution.
+ function randomizeTerrain(newSeed=false){clearTimeout(timer);for(const k of controls){const el=$(k);if(el.type!=='range')continue;const min=Number(el.min),max=Number(el.max),step=Number(el.step)||1,steps=Math.floor((max-min)/step+1e-9);el.value=String(Number((min+Math.floor(Math.random()*(steps+1))*step).toFixed(8)))}
+  if(+$('denseDensity').value<+$('regularDensity').value){const a=$('denseDensity').value;$('denseDensity').value=$('regularDensity').value;$('regularDensity').value=a}
+  // The weight sliders only affect planting in Custom mode; preserve automatic habitat selection unless already custom.
+  if(newSeed)$('seed').value='Nexus-'+Math.random().toString(36).slice(2,10);$('preset').value='custom';updateValues();syncQuickSettings();generate()
+ }
+ $('random-sliders').onclick=()=>randomizeTerrain(false);$('random-all').onclick=()=>randomizeTerrain(true);
  $('ecologyPreset').onchange=()=>{const id=$('ecologyPreset').value;if(id!=='auto'){const preset=C.ecologySettings(id);for(const k of controls)if(Object.hasOwn(preset,k))$(k).value=preset[k];updateValues()}queue()};$('palette').onchange=queue;for(const k of ['customGrass','customForest','customRock'])$(k).onchange=queue;
  $('auto-generate').onchange=()=>{if($('auto-generate').checked)generate();else clearTimeout(timer)};$('generate').onclick=generate;$('defaults').onclick=()=>{apply(C.DEFAULTS);generate()};for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>setView(b.dataset.view);
  function cameraReadout(){if(!renderer)return;const d=renderer.distanceMetres();$('camera-distance').textContent='Zoom '+(d>=1000?(d/1000).toFixed(2)+' km':Math.round(d)+' m')+' · relief '+$('relief-view').value+'×'}
