@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.3.1. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.4. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -42,9 +42,9 @@ Implemented: reusable rotated building footprints and entrance/exit ports; merry
 
 ### Phase 4 — Working rides & queues
 
-**Planned** · `gpt-park-04`
+**Implemented — browser verification outstanding** · `gpt-park-04`
 
-Make the carousel operational: visible queues, boarding, ride cycles, exit paths and simple satisfaction. Add one more gentle attraction using the same reusable ride system.
+Implemented v0.4: eight seat slots, spinning carousel, random reachable ride destinations, FIFO spaced queue movement, ticket prices and income, condition foundation, close/open controls and reusable structure inspector. Shared path placement effects and FPS/triangle metrics. Future ride catalogue, real maintenance/staffing and needs fulfillment remain separate passes.
 
 ### Phase 5 — Shops & visitor needs
 
