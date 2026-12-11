@@ -5,7 +5,7 @@ const ParkModel=(()=>{
  const LAND=Object.freeze({minX:-80,maxX:160,minZ:-80,maxZ:160}),STARTER=Object.freeze({x:0,z:0,w:SIZE,h:SIZE}),FRONTAGE=Object.freeze({gateX:40,gateZ:80,roadZ:90,roadWidth:8,bayX:40,bayZ:84,bayWidth:44,bayDepth:4,parkingX:40,parkingZ:124,parkingWidth:92,parkingDepth:44});
  const items={
  garden:{name:'Garden path',cat:'paths',w:1,h:1,cost:30},plaza:{name:'Plaza paving',cat:'paths',w:1,h:1,cost:50},queue:{name:'Queue path',cat:'paths',w:1,h:1,cost:40},
- coaster:{name:'Looping coaster',cat:'rides',w:12,h:12,cost:8500,height:9,ride:{operational:false,slots:[]},ports:[{role:'entrance',x:2,z:12,dx:0,dz:1,apron:3},{role:'exit',x:9,z:12,dx:0,dz:1,apron:3}]},
+ coaster:{name:'Skyloop',cat:'rides',w:12,h:12,cost:8500,height:9,ride:{kind:'coaster',price:9,minRiders:3,wait:14,duration:24,slots:Array.from({length:12},(_,i)=>({car:Math.floor(i/4),forward:i%4<2?.43:-.43,lateral:i%2?.32:-.32,y:.63,accessible:false}))},ports:[{role:'entrance',x:2,z:12,dx:0,dz:1,apron:3},{role:'exit',x:9,z:12,dx:0,dz:1,apron:3}]},
  carousel:{name:'Merry-go-round',cat:'rides',w:4,h:4,cost:2500,height:5.5,ride:{price:5,minRiders:2,wait:10,duration:12,spinRate:.68,slots:Array.from({length:8},(_,i)=>({x:Math.cos(i*Math.PI/4)*2.5,z:Math.sin(i*Math.PI/4)*2.5,y:i===0?.48:1.36,accessible:i===0}))},ports:[{role:'entrance',x:0,z:4,dx:0,dz:1,apron:2},{role:'exit',x:3,z:4,dx:0,dz:1,apron:2}]},
  lemonade:{name:'Lemonade stand',cat:'shops',w:2,h:2,cost:450},
  tree:{name:'Shade tree',cat:'scenery',w:1,h:1,cost:90},flower:{name:'Flower bed',cat:'scenery',w:1,h:1,cost:55},bench:{name:'Park bench',cat:'scenery',w:1,h:1,cost:75}
@@ -88,7 +88,7 @@ const ParkModel=(()=>{
   if(!a||!b||!inside(a.x,a.z)||!inside(b.x,b.z))return fail('Outside park boundary');
   if(a.x!==b.x&&a.z!==b.z)return fail('Queue must be a single straight line');
   const q=queueStart(s,a,map);if(!q)return fail('Start at a ride entrance or queue endpoint');
-  if(q.complete)return fail('Queue already connects to a public path');
+  // An existing public connection is provisional: only the final chain tile connects.
   const dx=Math.sign(b.x-a.x),dz=Math.sign(b.z-a.z),len=Math.abs(b.x-a.x)+Math.abs(b.z-a.z);
   if(len+(q.chain.length?0:1)>PATH_LIMIT)return fail('Maximum 16 tiles per drag');
   const tiles=[],access=accessMap(s),start=q.chain.length?1:0,owner=ownerKey(q.ride);
@@ -96,7 +96,7 @@ const ParkModel=(()=>{
    const x=a.x+dx*n,z=a.z+dz*n,existing=at(s,map,x,z),p=access.get(z*GRID+x);
    if(existing){if(n===len&&publicPath(existing.id)&&tiles.length)break;return fail('Queue cannot intersect existing construction')}
    if(reserved(x,z)||p&&(p.role!=='entrance'||p.owner!==owner))return fail('Keep entrances and exits clear');
-   if(n>start&&publicNeighbors(s,map,tiles.at(-1)).length)return fail('Stop at the first public path');
+   
    tiles.push({id:'queue',x,z,rot:0,owner,order:q.chain.length+tiles.length});
   }
   if(!tiles.length)return fail('Drag outward from the queue endpoint');
