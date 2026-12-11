@@ -77,6 +77,8 @@ jobs:
           node --check creation/asset-architecture.js
           node --check creation/asset-core.js
           node --check creation/asset-renderer.js
+          node --check creation/asset-registry.js
+          node --check creation/asset-designer-ui.js
           node --check creation/asset-app.js
           node tests/test-assets.cjs
           node --check creation/studio-lighting.js

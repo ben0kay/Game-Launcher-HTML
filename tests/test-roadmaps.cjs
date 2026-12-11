@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const pages=['nexus-roadmap.html','news-roadmap.html',...['terrain','texture','dungeon','planet','assets'].map(x=>'creation-'+x+'-roadmap.html')];
-const counts=[10,16,15,10,14,0,16];
+const counts=[10,16,15,10,14,0,18];
 for(const [i,page] of pages.entries()){
  const html=read(page);assert(/href="roadmap\/roadmap\.css(?:\?[^\"]*)?"/.test(html)&&html.includes('roadmap/roadmap.js?v=1'),page);assert(html.includes('data-roadmap')&&html.includes('data-road-index')&&html.includes('data-road-actions'),page);
  const phases=[...html.matchAll(/<details class="road-phase" id="([^"]+)"[^>]*><summary>([\s\S]*?)<\/summary>/g)];
@@ -12,4 +12,4 @@ for(const [i,page] of pages.entries()){
  if(!phases.length)assert(html.includes('No phases defined yet'));
 }
 assert(read('index.html').includes('href="nexus-roadmap.html"'));assert(!read('creation/studio.css').includes('.road-phase'));new vm.Script(read('roadmap/roadmap.js'));
-console.log('Seven shared roadmap pages, 81 stable phase IDs, static indexes, status totals, empty states and script syntax verified');
+console.log('Seven shared roadmap pages, 83 stable phase IDs, static indexes, status totals, empty states and script syntax verified');

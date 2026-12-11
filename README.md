@@ -250,6 +250,10 @@ Life Planner uses `bens-life-planner-v1` in browser localStorage, with a monthly
 
 Science Lab is nested under the existing Space & Technology sub-tab (not a new homepage-level destination). Three interactive educational simulations: solar-system explorer (illustrative circular orbits and logarithmic display scale), Newtonian two-body satellite launch sandbox (velocity Verlet), and idealized planetary free-fall comparison. Controls include pause/play/reset and parameter sliders; animation is paused when hidden, reduced-motion preference respected. No external APIs, fees or shared data. Static syntax and pure numerical/date/storage-schema tests run via portal-tools workflow; full browser/device testing is separate.
 
+### Asset Tools — Specialized designer framework (03B.1–4)
+
+`creation/asset-registry.js` owns family membership and type-specific control definitions, while `creation/asset-designer-ui.js` generates compact native controls and icon tabs from those definitions. The page hosts a local horizontal family strip, with planned categories disabled; `creation/asset-app.js` maintains separate asset and preview lighting state and uses existing generators, mesh sanitization, camera and exports. Recipes can switch families on import. All 33 existing types retain their underlying geometry and settings. New geometry parameters and remembered per-family selections remain planned. Browser/device appearance still requires verification.
+
 ### Asset Tools — Buildings and architecture (03)
 
 `creation/asset-architecture.js` generates 13 metric visual building families, including six theme park presets. Reusable facade bays, five roof shapes, framed apertures, configurable doors, trim and colours, ruin damage and shop awnings feed the shared Asset Tools renderer and export pipeline. GLB has named material slots; recipes include footprint and opening descriptors. Interiors, collision and transparent glazing remain future work. Mesh tests cover bounded complexity and export structure; browser and target-engine validation remain outstanding.
