@@ -15,6 +15,10 @@ on:
       - 'nexus-whats-new.js'
       - 'tests/test-whats-new.cjs'
       - 'index.html'
+      - '*.html'
+      - 'core/**'
+      - 'tests/test-navigation.cjs'
+      - 'kitchen-sw.js'
       - 'roadmap/**'
       - '*roadmap.html'
       - 'tests/test-roadmaps.cjs'
@@ -66,3 +70,5 @@ jobs:
           node --check nexus-whats-new.js
           node tests/test-whats-new.cjs
           node tests/test-roadmaps.cjs
+          node core/sync-navigation.cjs --check
+          node tests/test-navigation.cjs
