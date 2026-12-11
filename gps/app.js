@@ -337,13 +337,13 @@ function control(id,on){const el=$(id),v=String(on);if(el.getAttribute('aria-pre
  // GPS-VISUAL6A/B. All geometry is display-only. The GPS and route arrays are never modified.
  const graphicsKey='nexus-gps-graphics-v1',BUILDING_LAYER='nexus-buildings-3d',DEM_SOURCE='nexus-terrain-dem';
  const DEM_SPEC={type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],tileSize:256,minzoom:0,maxzoom:15,encoding:'terrarium',attribution:'<a href="https://registry.opendata.aws/terrain-tiles/">Mapzen / AWS Terrain Tiles</a> · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Elevation data credits</a>'};
- function normalizeGraphics(p){return {buildings:typeof p?.buildings==='boolean'?p.buildings:true,terrain:typeof p?.terrain==='boolean'?p.terrain:false,relief:[1,1.5,2].includes(p?.relief)?p.relief:1,nature:typeof p?.nature==='boolean'?p.nature:true,roads:typeof p?.roads==='boolean'?p.roads:true}}
+ function normalizeGraphics(p){return {buildings:typeof p?.buildings==='boolean'?p.buildings:true,terrain:typeof p?.terrain==='boolean'?p.terrain:false,relief:[1,1.5,2].includes(p?.relief)?p.relief:1,nature:typeof p?.nature==='boolean'?p.nature:true,roads:typeof p?.roads==='boolean'?p.roads:true,lod:typeof p?.lod==='boolean'?p.lod:true}}
  let graphics=normalizeGraphics(null),terrainFailed=false,buildingFailed=false,terrainEpoch=0,graphicsApplying=false;
  try{graphics=normalizeGraphics(JSON.parse(localStorage.getItem(graphicsKey)||'null'))}catch{}
  function persistGraphics(){try{localStorage.setItem(graphicsKey,JSON.stringify(graphics))}catch{}}
  function graphicsPolicy(p,profile,kind){return {buildings:p.buildings&&profile!=='battery'&&kind==='vector',terrain:p.terrain&&profile!=='battery',buildingZoom:profile==='performance'?14.5:15.5}}
  function graphicsUI(){
-   $('graphics-buildings').checked=graphics.buildings;$('graphics-terrain').checked=graphics.terrain;$('graphics-relief').value=String(graphics.relief);$('graphics-nature').checked=graphics.nature;$('graphics-roads').checked=graphics.roads;
+   $('graphics-buildings').checked=graphics.buildings;$('graphics-terrain').checked=graphics.terrain;$('graphics-relief').value=String(graphics.relief);$('graphics-nature').checked=graphics.nature;$('graphics-roads').checked=graphics.roads;$('graphics-lod').checked=graphics.lod;
    control('map-relief',graphics.terrain&&perfMode!=='battery'&&!terrainFailed&&!!map?.getTerrain?.());
    $('map-relief').title=graphics.terrain?(perfMode==='battery'?'Terrain requested · paused by Battery Saver':terrainFailed?'Terrain unavailable · tap to turn off':'Terrain elevation · toggle'):'Enable terrain elevation';
    $('map-relief').setAttribute('aria-label',$('map-relief').title);
@@ -466,15 +466,91 @@ function control(id,on){const el=$(id),v=String(on);if(el.getAttribute('aria-pre
      show(id,status);
    }
  }
+ // GPS-VISUAL6E — dynamic, reversible vector layer detail. No GPS or route data is modified.
+ const LOD_NAMES=['Full','Balanced','Overview'];
+ // Different enter/exit thresholds prevent speed or zoom noise from thrashing layer visibility.
+ function chooseLOD(previous,zoom,speed,profile,enabled){
+   if(!enabled)return 0;
+   if(profile==='battery')return 2;
+   const fast=profile==='performance';
+   const zFar=fast?12.5:13.5,zNear=fast?15:16;
+   const sFast=fast?110:85,sMedium=fast?65:45;
+   const v=Number.isFinite(speed)?Math.max(0,speed):0;
+   const far=zoom<zFar||v>=sFast;
+   const stayFar=previous===2&&(zoom<zFar+.6||v>sFast-10);
+   if(far||stayFar)return 2;
+   const medium=zoom<zNear||v>=sMedium;
+   const stayMedium=previous>=1&&(zoom<zNear+.5||v>sMedium-10);
+   return medium||stayMedium?1:0;
+ }
+ // Restrict changes to explicit non-navigation source layers. Never alter roads, road
+ // labels, route overlays, water, major landcover, place names, or hidden provider layers.
+ function lodLayerTier(layer,sources){
+   if(!layer||sources?.[layer.source]?.type!=='vector')return null;
+   if(layer.layout?.visibility==='none'||(layer.layout?.visibility!==undefined&&layer.layout.visibility!=='visible'))return null;
+   const source=layer['source-layer'],id=String(layer.id).toLowerCase(),type=layer.type;
+   if(source==='building'&&(type==='fill'||type==='line'))return 2;
+   if(type==='symbol'&&(source==='mountain_peak'||source==='park'||source==='poi'||source==='housenumber'))return 1;
+   if(source==='landuse'&&type==='fill'&&/(?:^|[-_ ])(?:cemetery|pitch|sports|stadium|playground|parking|allotments|orchard|vineyard|school|university)(?:$|[-_ ])/.test(id))return 2;
+   return null;
+ }
+ let lodOriginals=new Map(),lodScanned=false,lodTier=null,lodStamp='',lodHiddenCount=0,lodFailed=false,lodBuildingStamp='';
+ function resetDynamicLOD(){lodOriginals.clear();lodScanned=false;lodTier=null;lodStamp='';lodHiddenCount=0;lodFailed=false;lodBuildingStamp='';}
+ function lodReadSpeed(){return watch!==null&&follow?currentDriveSpeed():null;}
+ function scanLOD(){
+   if(lodScanned)return;
+   const style=map.getStyle();
+   for(const layer of style.layers||[]){
+     const tier=lodLayerTier(layer,style.sources);
+     if(tier!==null)lodOriginals.set(layer.id,{tier,visibility:layer.layout?.visibility||'visible',applied:layer.layout?.visibility||'visible'});
+   }
+   lodScanned=true;
+ }
+ function applyDynamicLOD(){
+   if(!map||!ready||baseKind!=='vector'){
+     show('graphics-lod-state','Detail: '+(!graphics.lod?'off':baseKind!=='vector'?'requires Nexus Dark vector map':'waiting for vector map'));
+     show('graphics-lod-count','Reduced layers: —');return;
+   }
+   if(document.hidden)return;
+   const zoom=map.getZoom(),next=chooseLOD(lodTier,zoom,lodReadSpeed(),perfMode,graphics.lod);
+   const stamp=String(next)+':'+String(graphics.lod)+':'+perfMode;
+   if(!lodScanned)scanLOD();
+   if(lodStamp!==stamp){
+     let hidden=0;
+     for(const [id,entry] of lodOriginals){
+       if(!map.getLayer(id))continue;
+       const desired=graphics.lod&&next>=entry.tier?'none':entry.visibility;
+       try{if(entry.applied!==desired){map.setLayoutProperty(id,'visibility',desired);entry.applied=desired}}
+       catch(e){lodFailed=true;}
+       if(entry.applied==='none')hidden++;
+     }
+     lodHiddenCount=hidden;lodTier=next;lodStamp=stamp;
+   }
+   // Building range changes only when the effective level or profile changes.
+   // Keep the layer installed during travel so speed transitions do not rebuild geometry.
+   const building=map.getLayer(BUILDING_LAYER);
+   const baseZoom=graphicsPolicy(graphics,perfMode,baseKind).buildingZoom;
+   const minZoom=baseZoom+(graphics.lod&&next===1?.75:0);
+   const visibility=graphics.lod&&next===2?'none':'visible';
+   const bStamp=String(minZoom)+':'+visibility;
+   if(building&&lodBuildingStamp!==bStamp){
+     try{map.setLayerZoomRange(BUILDING_LAYER,minZoom,24);map.setLayoutProperty(BUILDING_LAYER,'visibility',visibility);lodBuildingStamp=bStamp}
+     catch(e){lodFailed=true;}
+   }else if(!building)lodBuildingStamp='';
+   show('graphics-lod-state','Detail: '+(!graphics.lod?'off · original layer detail':LOD_NAMES[next])+(graphics.lod&&perfMode==='battery'?' · Battery Saver':'')+(lodFailed?' · partial support':''));
+   show('graphics-lod-count','Reduced layers: '+(lodHiddenCount+(building&&visibility==='none'&&lodBuildingStamp===bStamp?1:0)));
+   if(graphics.buildings&&perfMode!=='battery'&&!buildingFailed&&building){
+     show('graphics-building-state',visibility==='none'&&lodBuildingStamp===bStamp?'Buildings: paused · Overview detail':'Buildings: enabled · zoom '+minZoom+'+');
+   }
+ }
  function applyMapGraphics(){
-   graphicsUI();if(!map||!ready||graphicsApplying){if(!graphicsApplying)applyDetailGraphics();return;}
+   graphicsUI();if(!map||!ready||graphicsApplying){if(!graphicsApplying){applyDetailGraphics();applyDynamicLOD()}return;}
    graphicsApplying=true;
    const policy=graphicsPolicy(graphics,perfMode,baseKind);
    try{
-     if(!policy.buildings){if(map.getLayer(BUILDING_LAYER))map.removeLayer(BUILDING_LAYER);}
+     if(!policy.buildings){if(map.getLayer(BUILDING_LAYER))map.removeLayer(BUILDING_LAYER);lodBuildingStamp='';}
      else if(!buildingFailed){
-       try{if(!map.getLayer(BUILDING_LAYER)){if(!installBuildings(policy.buildingZoom))buildingFailed=true}
-       else if(map.getLayer(BUILDING_LAYER).minzoom!==policy.buildingZoom)map.setLayerZoomRange(BUILDING_LAYER,policy.buildingZoom,24);}
+       try{if(!map.getLayer(BUILDING_LAYER)){lodBuildingStamp='';if(!installBuildings(policy.buildingZoom))buildingFailed=true}}
        catch(e){buildingFailed=true;if(map.getLayer(BUILDING_LAYER))map.removeLayer(BUILDING_LAYER);}
      }
      if(!policy.terrain||terrainFailed){if(map.getSource(DEM_SOURCE)||map.getTerrain?.()?.source===DEM_SOURCE)detachTerrain();}
@@ -488,6 +564,7 @@ function control(id,on){const el=$(id),v=String(on);if(el.getAttribute('aria-pre
      graphicsApplying=false;graphicsUI();applyDetailGraphics();
      show('graphics-building-state',!graphics.buildings?'Buildings: off':perfMode==='battery'?'Buildings: paused (Battery Saver)':baseKind!=='vector'?'Buildings: requires Nexus Dark vector map':buildingFailed?'Buildings: unavailable':'Buildings: enabled · zoom '+policy.buildingZoom+'+');
      show('graphics-terrain-state',!graphics.terrain?'Terrain: off':perfMode==='battery'?'Terrain: paused (Battery Saver)':terrainFailed?'Terrain: unavailable · flat map retained':map.getTerrain?.()?.source===DEM_SOURCE?'Terrain: enabled · '+graphics.relief+'× relief':'Terrain: waiting for map');
+     applyDynamicLOD();
    }
  }
  function setGraphics(key,value){graphics=normalizeGraphics({...graphics,[key]:value});if(key==='terrain')terrainFailed=false;if(key==='buildings')buildingFailed=false;persistGraphics();applyMapGraphics();}
@@ -504,6 +581,7 @@ function control(id,on){const el=$(id),v=String(on);if(el.getAttribute('aria-pre
  $('graphics-relief').onchange=()=>setGraphics('relief',Number($('graphics-relief').value));
  $('graphics-nature').onchange=()=>setGraphics('nature',$('graphics-nature').checked);
  $('graphics-roads').onchange=()=>setGraphics('roads',$('graphics-roads').checked);
+ $('graphics-lod').onchange=()=>{lodTier=null;setGraphics('lod',$('graphics-lod').checked)};
  $('map-relief').onclick=()=>setGraphics('terrain',!graphics.terrain);
  graphicsUI();
  function restoreOverlays(){
@@ -518,15 +596,15 @@ function control(id,on){const el=$(id),v=String(on);if(el.getAttribute('aria-pre
    if(baseKind==='vector')show('skin-status','Nexus Dark · OpenFreeMap vector streets');
  }
  function changeBase(style,kind){
-   clearTimeout(styleWatchdog);ready=false;baseKind=kind;resetDetailStyles();
+   clearTimeout(styleWatchdog);ready=false;baseKind=kind;resetDetailStyles();resetDynamicLOD();
    // Detach DEM before replacing the style so terrain never points at a discarded source.
-   try{detachTerrain()}catch{}buildingFailed=false;applyDetailGraphics();
+   try{detachTerrain()}catch{}buildingFailed=false;applyDetailGraphics();applyDynamicLOD();
    try{map.setStyle(style,{diff:false});}catch(e){if(kind==='vector'){fallbackSkin('Vector style unavailable');return}throw e}
    if(kind==='vector')styleWatchdog=setTimeout(()=>{if(baseKind==='vector'&&!ready)fallbackSkin('Vector style timed out')},12000);
  }
  function fallbackSkin(reason){
    show('skin-status',reason+' · using original street map with dark tint.');
-   if(baseKind==='vector')changeBase(rasterStyle(),'raster');else{paintSkin();applyDetailGraphics();}
+   if(baseKind==='vector')changeBase(rasterStyle(),'raster');else{paintSkin();applyDetailGraphics();applyDynamicLOD();}
  }
  async function setSkin(next,persist=true){
    if(!Object.hasOwn(GPS_SKINS,next))return;
@@ -534,7 +612,7 @@ function control(id,on){const el=$(id),v=String(on);if(el.getAttribute('aria-pre
    if(persist)try{localStorage.setItem(skinKey,skin)}catch{}
    if(!map)return;
    map.resize();paintSkin();
-   if(skin==='classic'){show('skin-status','');if(baseKind!=='raster')changeBase(rasterStyle(),'raster');else applyDetailGraphics();return;}
+   if(skin==='classic'){show('skin-status','');if(baseKind!=='raster')changeBase(rasterStyle(),'raster');else{applyDetailGraphics();applyDynamicLOD()}return;}
    if(baseKind==='vector'){show('skin-status','Nexus Dark · OpenFreeMap vector streets');return}
    show('skin-status','Loading Nexus Dark vector map…');
    try{
@@ -603,7 +681,7 @@ function control(id,on){const el=$(id),v=String(on);if(el.getAttribute('aria-pre
    syncRoadVisual();
  }
 function camera(zoom){if(!map||!fix)return;const p=smoothEnabled&&visualPoint?visualPoint:fix,h=smoothEnabled?visualHeading:heading;driveView(p,h,performance.now(),true,zoom);scheduleFrame();}
-function setFollow(v){follow=v;driveManual=!v;if(!v&&driveApplied)resetDriveCamera();if(v)driveFrameAt=0;control('follow',v);show('follow',v?'Following GPS':'Re-centre');refreshDriveUI();}
+function setFollow(v){follow=v;driveManual=!v;if(!v&&driveApplied)resetDriveCamera();if(v)driveFrameAt=0;control('follow',v);show('follow',v?'Following GPS':'Re-centre');refreshDriveUI();applyDynamicLOD();}
 function updateDestination(){
  if(!dest||!fix){show('remaining','—');show('direction','—');return}
  const d=distance(fix,dest),b=bearing(fix,dest);show('remaining',fmt(d));show('direction',Math.round(b)+'° · '+['N','NE','E','SE','S','SW','W','NW'][Math.round(b/45)%8]);
@@ -628,7 +706,7 @@ function update(p){
 }
 async function requestWake(){if(watch===null||!$('awake').checked||document.hidden||wake)return;if(!('wakeLock' in navigator)){show('wake-state','Keep-awake unavailable');return;}try{const lock=await navigator.wakeLock.request('screen');if(watch===null||!$('awake').checked){await lock.release();return;}wake=lock;show('wake-state','Screen awake');lock.addEventListener('release',()=>{if(wake===lock){wake=null;show('wake-state','Screen lock released')}})}catch{show('wake-state','Keep-awake unavailable')}}
 function releaseWake(){if(wake){const lock=wake;wake=null;lock.release().catch(()=>{});}show('wake-state','Screen normal')}
-function stop(){endGuidance();if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;anchor=null;first=true;resetVisual();if(fix)paintMarker(fix,heading);diagnostics(performance.now());releaseWake();show('speed','—');show('map-speed','—');$('map-stop').disabled=true;status('GPS stopped · last position retained');$('start').disabled=false;$('stop').disabled=true;}
+function stop(){endGuidance();if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;anchor=null;first=true;resetVisual();if(fix)paintMarker(fix,heading);diagnostics(performance.now());releaseWake();show('speed','—');show('map-speed','—');applyDynamicLOD();$('map-stop').disabled=true;status('GPS stopped · last position retained');$('start').disabled=false;$('stop').disabled=true;}
 $('start').onclick=()=>{if(watch!==null)return;if(!isSecureContext||!navigator.geolocation){status('GPS requires HTTPS and a supported browser.');return;}resetVisual();fixTime=0;heading=null;setFollow(true);status('Waiting for GPS permission and position…');$('start').disabled=true;$('stop').disabled=false;$('map-stop').disabled=false;watch=navigator.geolocation.watchPosition(update,e=>{status(['GPS unavailable','Location permission denied','Location unavailable','Waiting for a GPS fix'][e.code]||'GPS error');if(e.code===1){stop();status('Location permission denied. Enable it in browser settings.');}},{enableHighAccuracy:true,maximumAge:0,timeout:15000});diagnostics(performance.now());scheduleFrame();requestWake();};
 $('stop').onclick=stop;
 $('follow').onclick=()=>{setFollow(true);camera(Math.max(map?.getZoom()??16,15));};
@@ -645,9 +723,9 @@ $('favorites').onchange=()=>{const s=saved[Number($('favorites').value)];if($('f
 $('delete').onclick=()=>{if($('favorites').value==='')return;saved.splice(Number($('favorites').value),1);try{localStorage.setItem('nexus-gps-favorites-v1',JSON.stringify(saved))}catch{}refreshSaved()};
 $('gpx').onchange=async()=>{const file=$('gpx').files[0];if(!file)return;try{if(file.size>10e6)throw Error('GPX exceeds 10 MB');const xml=new DOMParser().parseFromString(await file.text(),'application/xml');if(xml.querySelector('parsererror'))throw Error('Invalid GPX');const segments=[...xml.getElementsByTagNameNS('*','trkseg')];const groups=segments.length?segments.map(s=>[...s.getElementsByTagNameNS('*','trkpt')]):[...xml.getElementsByTagNameNS('*','rte')].map(s=>[...s.getElementsByTagNameNS('*','rtept')]);const points=groups[0]||[];const parsed=points.map(n=>n.hasAttribute('lon')&&n.hasAttribute('lat')?[Number(n.getAttribute('lon')),Number(n.getAttribute('lat'))]:null).filter(valid);if(parsed.length<2)throw Error('No usable route or track');route=parsed;redraw();let length=0;for(let i=1;i<route.length;i++)length+=distance(route[i-1],route[i]);show('route-info',fmt(length)+' imported path'+(groups.length>1?' · first segment only':''));setDestination(route[route.length-1],'GPX endpoint');if(map){setFollow(false);const bounds=new maplibregl.LngLatBounds(route[0],route[0]);route.forEach(p=>bounds.extend(p));map.fitBounds(bounds,{padding:55,maxZoom:16,duration:500})}}catch(e){status(e.message||'Unable to read GPX')}finally{$('gpx').value=''}};
 $('clear-route').onclick=()=>{route=[];show('route-info','No imported route');redraw()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelVisualFrame();setVisualIdle('Hidden · rendering paused');}else{requestWake();redraw();measureDriveLayout();if(fix){paintMarker(smoothEnabled&&visualPoint?visualPoint:fix,smoothEnabled?visualHeading:heading);if(follow)camera()}scheduleFrame();diagnostics(performance.now(),predictionMeters(performance.now()));}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelVisualFrame();setVisualIdle('Hidden · rendering paused');}else{requestWake();redraw();measureDriveLayout();applyDynamicLOD();if(fix){paintMarker(smoothEnabled&&visualPoint?visualPoint:fix,smoothEnabled?visualHeading:heading);if(follow)camera()}scheduleFrame();diagnostics(performance.now(),predictionMeters(performance.now()));}});
 window.addEventListener('pagehide',stop);
-setInterval(()=>{if(!document.hidden){const now=performance.now();if(watch!==null){diagnostics(now,predictionMeters(now));scheduleFrame()}perfDiagnostics(now);}},1000);
+setInterval(()=>{if(!document.hidden){const now=performance.now();if(watch!==null){diagnostics(now,predictionMeters(now));scheduleFrame()}perfDiagnostics(now);applyDynamicLOD();}},1000);
 setInterval(()=>{if(watch!==null&&fixTime&&Date.now()-fixTime>20000){show('speed','—');show('map-speed','—');status('GPS signal stale · last known location')}},5000);
 refreshSaved();diagnostics(performance.now());
 try{
@@ -656,6 +734,7 @@ try{
  map.addControl(new maplibregl.AttributionControl({compact:false}),'bottom-right');
  if('ResizeObserver' in window){const observer=new ResizeObserver(measureDriveLayout);observer.observe(map.getContainer());observer.observe($('map-shell').querySelector('.map-bottom'));}else measureDriveLayout();
  map.on('style.load',restoreOverlays);
+ map.on('zoomend',()=>{if(!document.hidden)applyDynamicLOD()});
  map.on('load',()=>{if(!ready)restoreOverlays();if(skin==='nexus-dark'&&skinRequest===0)setSkin(skin,false)});
  map.on('rotate',()=>{const n=['N','NE','E','SE','S','SW','W','NW'][Math.round(((map.getBearing()+360)%360)/45)%8];if($('map-heading').textContent!==n)show('map-heading',n)});map.on('dragstart',()=>setFollow(false));map.on('rotatestart',e=>{if(e.originalEvent)setFollow(false)});map.on('pitchstart',e=>{if(e.originalEvent)setFollow(false)});map.on('zoomstart',e=>{if(e.originalEvent)setFollow(false)});map.on('click',e=>{if($('pick').checked){setDestination([e.lngLat.lng,e.lngLat.lat],'Map waypoint');$('pick').checked=false;control('map-pick',false);}});
  map.on('error',e=>{if(!handleGraphicsError(e))show('map-state','Map connection issue — GPS readings may still work.');});
