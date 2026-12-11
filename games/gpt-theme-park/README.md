@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5
+# GPT Theme Park — v0.5.1
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -70,3 +70,7 @@ The road, coach stopping lane, curb markings, zebra crossing, parking entrances 
 Select the lemonade stand from Food & shops and hover near public paving to snap its counter to the path. Its foundation matches the facing paving. One reachable frontage tile is enough for service. Visitors join on the left and leave on the right of the counter, using the available frontage to rejoin public paving.
 
 Thirsty guests check reachable counters for space, try a different stand if their first choice fills up, and lose some happiness when they cannot get a drink. Lemonade costs $3 and reduces thirst. The stand inspector shows current line length, sales and revenue. New service buildings can reuse the counter logic by defining a need, service time, capacity, price and relief amount.
+
+## v0.5.1 — Scenery on paving
+
+Scenery overlays can share garden and plaza path tiles, while primary occupancy continues to identify public paving for routing and ride/shop access. One decoration per tile. Queue paths, ride ports, gate clearance and track restrictions remain protected. Demolition removes scenery first, preserving the underlying path. Decorations sit above the paved surface. Existing save format and cash rules are unchanged; visitors retain their existing non-colliding movement. No scenery interaction or obstacle avoidance has been added. Focused regression: `node tests/test-gpt-theme-park-scenery.cjs`.
