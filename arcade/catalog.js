@@ -8432,6 +8432,110 @@ const GAMES = [
     ]
   },
   {
+    "id": "gpt-theme-hospital",
+    "title": "GPT Theme Hospital",
+    "category": "Simulation",
+    "description": "Build a charming isometric hospital with a compact navy interface, room placement and a local sandbox save.",
+    "file": "games/gpt-theme-hospital.html",
+    "theme": "gpt-theme-hospital",
+    "updatedAt": "2026-12-11T20:08:00Z",
+    "summary": "Start with an empty Meadowbrook Clinic and $30,000. Place furnished rooms and corridor objects, rotate footprints, inspect or remove construction and save locally. Phase 1 establishes the construction and interface foundation; patients, staffing and treatment simulation are planned, not implemented.",
+    "infoStats": [
+      {
+        "value": "24 × 18",
+        "label": "Floor tiles"
+      },
+      {
+        "value": "4",
+        "label": "Room types"
+      },
+      {
+        "value": "2",
+        "label": "Object types"
+      },
+      {
+        "value": "$30k",
+        "label": "Starting cash"
+      }
+    ],
+    "contents": [
+      {
+        "title": "Hospital construction",
+        "items": [
+          "Rooms — Reception, GP office, pharmacy and ward with distinct furnishings.",
+          "Objects — Waiting benches and plants; validated placement, rotated footprints and cash deductions.",
+          "Corridor — Fixed central entrance and protected access aisle. Room doors and routing are future work."
+        ]
+      },
+      {
+        "title": "Interface & camera",
+        "items": [
+          "Main menu — New Hospital, Continue, Settings and versioned updates.",
+          "Isometric view — Drag to pan, wheel or pinch to zoom, Fit, highlighted selected footprints and right-click cancellation.",
+          "Management HUD — Cash, room count and preview clock with pause and speed controls; patient count intentionally unavailable."
+        ]
+      },
+      {
+        "title": "Persistence",
+        "items": [
+          "Device-local save — Layout, cash, clock and time speed persist under a separate hospital save key.",
+          "Removal — Select a placed object and remove it with no refund."
+        ]
+      }
+    ],
+    "ideas": [
+      {
+        "id": "hospital-foundation",
+        "title": "Major Plan 1 — Living Hospital",
+        "description": "Phase 1 construction foundation implemented; subsequent passes establish room authoring, patient flows and the tycoon economy.",
+        "phases": [
+          {
+            "id": "hospital-01",
+            "title": "Phase 1 — Menu & construction foundation",
+            "items": [
+              "Implemented: standalone isometric sandbox, compact navy HUD, four furnished room presets, two objects, placement validation, camera and local save."
+            ]
+          },
+          {
+            "id": "hospital-02",
+            "title": "Phase 2 — Room construction & corridors",
+            "items": [
+              "Introduce drag-to-build room footprints, modular walls, doors, public corridors and room-specific furnishing requirements. Show valid entrances and prevent isolated rooms."
+            ]
+          },
+          {
+            "id": "hospital-03",
+            "title": "Phase 3 — Patient arrivals & navigation",
+            "items": [
+              "Spawn varied patients outside the clinic, route them to reception and GP offices, add queues and waiting benches, and expose individual patient inspection."
+            ]
+          },
+          {
+            "id": "hospital-04",
+            "title": "Phase 4 — Staff & diagnosis",
+            "items": [
+              "Hire receptionists, doctors and nurses. Assign roles and rooms, add fatigue and diagnosis stages, and route patients between accessible staffed departments."
+            ]
+          },
+          {
+            "id": "hospital-05",
+            "title": "Phase 5 — Treatment & hospital economy",
+            "items": [
+              "Add fictional illnesses, treatment rooms, outcomes, fees, wages and operating costs. Track reputation, queues and finances."
+            ]
+          },
+          {
+            "id": "hospital-06",
+            "title": "Phase 6 — Hospital expansion & polish",
+            "items": [
+              "Add more room types, facilities, land expansion and scenario objectives. Improve animation, visual variety, sound and performance while preserving saves."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "gpt-theme-park",
     "title": "GPT Theme Park",
     "category": "Simulation",
