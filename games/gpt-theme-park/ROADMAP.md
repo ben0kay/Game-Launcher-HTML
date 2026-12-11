@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.4.5. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.4.6. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -68,7 +68,7 @@ Implemented: themed named station, operating 12-seat train following the closed 
 
 **Implemented** · `gpt-park-044`
 
-Place a station, draw and undo track points, then close the circuit at the return socket. Rounded channels and four-seat boats share the same flat route. Public paving added afterward can descend through pedestrian underpasses. A circuit can cross itself at grade. Open banks merge the water at the crossing while the boat stays on its authored route.
+Place a station, draw and undo track points, then close the circuit at the return socket. Rounded channels and four-seat boats share the same route. Public paving added afterward lifts the water channel into a bridge, with level pedestrian access below and pitched boats on the ramps. A circuit can cross itself at grade. Open banks merge the water at the crossing while the boat stays on its authored route.
 
 ### Phase 4.4 — Day & night atmosphere
 

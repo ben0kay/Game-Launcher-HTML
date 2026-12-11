@@ -158,14 +158,51 @@ const ParkTrack = (() => {
   if(start<1)spans.push([start,1]);
   return spans;
  }
+ function bridge(line,tiles) {
+  if(!tiles.length)return line;
+  const clearance=2.55,shoulder=.8,ramp=4.75,reach=shoulder+ramp;
+  const ease=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+  const areas=tiles.map(p=>({x:p.x*2,z:p.z*2}));
+  const points=[];
+  function push(p,s,areas){
+   let nearest=reach;
+   for(const tile of areas){
+    const dx=Math.max(tile.x-p.x,0,p.x-tile.x-2),dz=Math.max(tile.z-p.z,0,p.z-tile.z-2);
+    nearest=Math.min(nearest,Math.hypot(dx,dz));
+   }
+   // Distance to the paving gives crossing branches the same physical water level.
+   const approach=ease(Math.min(s,line.length-s)/2.25);
+   points.push({...p,s,y:clearance*ease((reach-nearest)/ramp)*approach});
+  }
+  push(line.points[0],0,areas);
+  for(let i=1;i<line.points.length;i++){
+   const a=line.points[i-1],b=line.points[i];
+   const nearby=areas.filter(t=>t.x<=Math.max(a.x,b.x)+reach&&t.x+2>=Math.min(a.x,b.x)-reach&&
+    t.z<=Math.max(a.z,b.z)+reach&&t.z+2>=Math.min(a.z,b.z)-reach);
+   const steps=nearby.length?Math.ceil((b.s-a.s)/.28):1;
+   for(let j=1;j<=steps;j++){
+    const t=j/steps;
+    push(mix(a,b,t),a.s+(b.s-a.s)*t,nearby);
+   }
+  }
+  for(let i=0;i<points.length;i++){
+   const a=points[Math.max(0,i-1)],b=points[Math.min(points.length-1,i+1)];
+   points[i].grade=(b.y-a.y)/(b.s-a.s);
+  }
+  points[0].grade=0;points.at(-1).grade=0;
+  return {points,length:line.length};
+ }
  function pose(line,progress=0) {
   const s=Math.max(0,Math.min(1,progress))*line.length;
   let lo=0,hi=line.points.length-1;
   while(hi-lo>1){const mid=(lo+hi)>>1;if(line.points[mid].s<=s)lo=mid;else hi=mid}
   const a=line.points[lo],b=line.points[hi],d=b.s-a.s;
-  const p=mix(a,b,(s-a.s)/d),dx=(b.x-a.x)/d,dz=(b.z-a.z)/d;
-  return {...p,y:.34,forward:[dx,0,dz],side:[dz,0,-dx],up:[0,1,0]};
+  const t=(s-a.s)/d,p=mix(a,b,t),horizontal=distance(a,b);
+  const dx=(b.x-a.x)/horizontal,dz=(b.z-a.z)/horizontal;
+  const grade=(a.grade||0)*(1-t)+(b.grade||0)*t,scale=1/Math.hypot(1,grade);
+  const y=.34+(a.y||0)*(1-t)+(b.y||0)*t;
+  return {...p,y,forward:[dx*scale,grade*scale,dz*scale],side:[dz,0,-dx],up:[-dx*grade*scale,scale,-dz*grade*scale]};
  }
- return {anchors,bankSpans,center,covered,mix,plan,pose,route,same};
+ return {anchors,bankSpans,bridge,center,covered,mix,plan,pose,route,same};
 })();
 if(typeof module!=='undefined')module.exports=ParkTrack;

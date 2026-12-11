@@ -20,8 +20,8 @@ const ParkRides=(()=>{
  function seat(r,i){const slot=r.def.slots[i];
   if(r.track){
    const p=trackPose(r);
-   return {x:p.x+p.forward[0]*slot.forward+p.side[0]*slot.lateral,y:p.y+slot.y,
-    z:p.z+p.forward[2]*slot.forward+p.side[2]*slot.lateral,heading:Math.atan2(p.forward[0],p.forward[2])};
+   const [x,y,z]=[p.x,p.y,p.z].map((v,i)=>v+p.forward[i]*slot.forward+p.side[i]*slot.lateral+p.up[i]*slot.y);
+   return {x,y,z,heading:Math.atan2(p.forward[0],p.forward[2]),rideBasis:{right:p.side,up:p.up,forward:p.forward}};
   }
  if(r.def.kind==='coaster')return C.passenger(r.build,slot,r.phase==='running'?r.time/r.def.duration:0);const f=M.footprint(r.build.id,r.build.x,r.build.z,r.build.rot),a=r.build.rot*Math.PI/2+r.angle,c=Math.cos(a),s=Math.sin(a);return {x:(f.x+f.w/2)*2+slot.x*c-slot.z*s,z:(f.z+f.h/2)*2+slot.x*s+slot.z*c,y:slot.y,heading:-a}}
  function create(){
@@ -30,11 +30,12 @@ const ParkRides=(()=>{
    net=network;park={builds};const map=M.occupancy(park),next=new Map();
    for(const b of builds){const def=M.items[b.id]?.ride;if(!def||def.operational===false)continue;
     const id=M.ownerKey(b),q=M.queueInfo(park,id,map),exit=M.buildingPorts(b).find(p=>p.role==='exit'),entryKey=q?.connection?key(q.connection):-1,exitKey=exit?key(exit):-1;
-    const track=b.route?.complete?T.route(b,M.items[b.id]):null;
+    const track=b.route?.complete?M.trackLine(b,net.paths):null;
     const duration=track?Math.max(8,track.length/M.items[b.id].track.speed):def.duration;
     const ready=!!((!M.items[b.id].track||track)&&q?.complete&&q.chain.length&&entryKey>=0&&exitKey>=0&&net.distance[entryKey]>=0&&net.distance[exitKey]>=0);
     const r=rides.get(id)||{id,phase:'loading',angle:0,time:0,waiting:0,queue:[],riders:[],cycles:0,condition:100,revenue:0};
     Object.assign(r,{build:b,def,ready,track,duration,entryKey,exitKey,lane:ready?lane(q):null,route:ready?routeMap(net,entryKey):null,queueTiles:q?.chain.length||0});
+    if(r.track)for(const g of r.riders)Object.assign(g,seat(r,g.seat));
     next.set(id,r);
    }rides=next;
   }

@@ -51,12 +51,17 @@ assert.deepEqual(T.pose(line,0),T.pose(line,1),'boat returns to the same dock an
 assert(!M.place(s,'bench',15,25).ok);
 
 assert(paving(12,25,17,25).ok);
-const tunnel=M.underpasses(s.builds);
 const crossing=M.tileKey(point(15,25));
-const ramp=M.tileKey(point(14,25));
-assert(tunnel.depth.get(crossing)<-2);
-assert.deepEqual(tunnel.tilePlan.get(ramp).sides,[0,M.tunnelEdge(0,tunnel.depth.get(crossing)),0,0]);
-assert(V.graph(s.builds).neighbors(ramp).includes(crossing));
+const approach=M.tileKey(point(14,25));
+const graph=V.graph(s.builds);
+const raised=M.trackLine(build,graph.paths);
+assert(graph.neighbors(approach).includes(crossing),'pedestrian paving remains connected at ground level');
+assert.equal(Math.max(...raised.points.map(p=>p.y)),2.55);
+assert(raised.points.some(p=>p.grade>.2)&&raised.points.some(p=>p.grade<-.2),'bridge includes climbs and descents');
+assert.deepEqual(T.pose(raised,0),T.pose(raised,1),'dock stays level in both directions');
+assert(M.remove(s,15,25));
+assert.equal(M.trackLine(build,V.graph(s.builds).paths),line,'removing the last crossing lowers the channel');
+assert(paving(15,25,15,25).ok);
 assert.deepEqual(M.normalize(structuredClone(s)),s,'completed circuit and later paving survive load');
 
 assert(paving(18,33,18,39).ok);
@@ -67,18 +72,22 @@ sim.updateNetwork(s.builds);
 const ride=sim.rides.rides.get(M.ownerKey(build));
 assert(ride.ready);
 assert.equal(ride.def.slots.length,4);
-let full=false;
+let full=false,climb=false,descent=false;
 for(let i=0;i<1600&&!ride.cycles;i++){
  sim.tick(.1);
  if(ride.phase==='running'){
   assert.equal(ride.riders.length,4);
   const pose=R.trackPose(ride);
-  assert.equal(pose.y,.34);
+  climb ||= pose.forward[1]>.1;
+  descent ||= pose.forward[1]<-.1;
+  assert(pose.y>=.34-1e-8);
+  assert(ride.riders.every(g=>g.rideBasis.forward[1]===pose.forward[1]));
   assert.equal(new Set(ride.riders.map(g=>g.seat)).size,4);
   assert(ride.riders.every(g=>Math.hypot(g.x-pose.x,g.z-pose.z)<.6));
   full=true;
  }
 }
 assert(full&&ride.cycles===1,'four guests board, ride and return');
+assert(climb&&descent,'boat and riders pitch in both directions during a cycle');
 assert(ride.revenue>=24&&ride.revenue%6===0);
-console.log('Splash Ride: track validation, rotations, undo, saves, tunnel slopes and four-seat dispatch passed.');
+console.log('Splash Ride: track validation, rotations, undo, saves, bridge clearance and pitching and four-seat dispatch passed.');

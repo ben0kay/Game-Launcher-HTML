@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.4.5
+# GPT Theme Park — v0.4.6
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -49,7 +49,7 @@ The former looping coaster prototype is now Skyloop, an operating ride with a th
 
 Build a Splash Ride station under Attractions ($4,200). The attached starter channel points out from the back. Click or tap park tiles to add control points, then click the gold return socket to close the loop. Right-click or press Undo point to remove the last point. Use Pan or Escape to leave a draft and Resume track in the station inspector to pick it up again, including after a save and reload. Points snap to tile centers and the water channel rounds each turn. A straight span can cross its own channel at a clear angle. The banks open into shared water, and the boat follows the points in the order they were placed. Crossings between separate rides and overlapping runs are blocked. Build the circuit before paving over it.
 
-Complete the circuit and connect its queue and exit to the gate to open the ride. One boat has four assigned seats and departs when full. Closing the ride allows a partial group to finish. Garden paths and plaza paving placed across a completed channel automatically form ramps and a tunnel. Leave public paving on both sides for a through route. Queue paving uses its own surface lanes.
+Complete the circuit and connect its queue and exit to the gate to open the ride. One boat has four assigned seats and departs when full. Closing the ride allows a partial group to finish. Garden paths and plaza paving placed across a completed channel keep guests at ground level and raise the channel on either side of the crossing. The boat and its passengers pitch through the climb and descent. Old placements automatically use the bridge geometry, and removing the crossing paving lowers the channel again. Queue paving uses its own surface lanes.
 
 ## Phase 4.4 — Ambient day/night lighting
 

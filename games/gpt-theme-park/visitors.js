@@ -13,7 +13,7 @@ const ParkVisitors=(()=>{
   function neighbors(k){const x=k%N,z=Math.floor(k/N);return [x>0?k-1:-1,x<N-1?k+1:-1,z>0?k-N:-1,z<N-1?k+N:-1].filter(n=>paths.has(n))}
   for(let x=ROOT_MIN;x<=ROOT_MAX;x++){const k=key(x,ROW);if(paths.has(k)){roots.push(k);distance[k]=0;queue.push(k)}}
   for(let i=0;i<queue.length;i++){const k=queue[i];for(const n of neighbors(k)){if(distance[n]>=0)continue;distance[n]=distance[k]+1;next[n]=k;queue.push(n)}}
-  return {paths,roots,distance,next,reachable:queue,neighbors,depth:M.underpasses(builds).depth};
+  return {paths,roots,distance,next,reachable:queue,neighbors};
  }
  const names={male:['Oliver','Noah','Leo','Ben','James','Amir','Lucas','Ethan','Kai','Oscar'],female:['Amelia','Sofia','Maya','Ava','Isla','Zoe','Nina','Grace','Lily','Chloe']};
  const shirts=['#e86b5d','#3a9cc2','#edb33f','#846cbd','#35ac83','#e78da9','#6177b5','#f0a166'],skins=['#f0c29c','#b77e56','#8b5437','#e0a77d','#f7d6b3','#63412f'];
@@ -56,14 +56,6 @@ const ParkVisitors=(()=>{
    needs.sort((a,b)=>b[1]-a[1]);if(needs[0][1]>72)return needs[0][0];
    if(g.boredom>55)return 'bored';if(g.mood<35)return 'unhappy';return g.elapsed<6?'excited':'curious';
   }
-  function groundGuest(g){
-   const from=net.depth.get(g.node)||0,to=net.depth.get(g.target)||0;
-   if(g.node===null||g.target===null||from===to){g.y=from;return}
-   const start=center(g.node);
-   const t=Math.min(1,Math.hypot(g.x-start.x,g.z-start.z)/TILE);
-   const edge=M.tunnelEdge(from,to);
-   g.y=t<.5?from+(edge-from)*t*2:edge+(to-edge)*(t*2-1);
-  }
   function move(g,dt){
    let destination;
    if(g.stage==='outside')destination={x:g.x,z:OUTSIDE};
@@ -71,11 +63,11 @@ const ParkVisitors=(()=>{
    else return;
    const dx=destination.x-g.x,dz=destination.z-g.z,d=Math.hypot(dx,dz),step=g.pace*dt;
    if(d>.0001){g.heading=Math.atan2(dx,dz);g.walk+=Math.min(d,step)*5}
-   if(d>step){g.x+=dx/d*step;g.z+=dz/d*step;groundGuest(g);return}
+   if(d>step){g.x+=dx/d*step;g.z+=dz/d*step;return}
    g.x=destination.x;g.z=destination.z;
    if(g.stage==='outside'){g.stage='gone';departures++;return}
    if(g.stage==='arriving'){g.stage='wandering';g.inside=true;arrivals++}
-   g.previous=g.node;g.node=g.target;g.target=null;groundGuest(g);
+   g.previous=g.node;g.node=g.target;g.target=null;
    chooseNext(g);
   }
   function step(dt){

@@ -73,23 +73,18 @@ const ParkModel=(()=>{
   b.route={points:b.route.points.slice(0,-1),complete:false};
   return true;
  }
- const tunnelEdge=(a,b)=>a===b?a:-1.84;
- function underpasses(builds) {
-  const occupiedTrack=tracks(builds.filter(b=>b.route?.complete));
-  // Only actual channel coverage is underpassed. Station sockets are included in the completed circuit.
-  const paths=new Map(builds.filter(b=>publicPath(b.id)).map(b=>[tileKey(b),b]));
-  const depth=new Map();
-  for(const k of paths.keys())if(occupiedTrack.has(k))depth.set(k,-2.45);
-  const tilePlan=new Map();
-  for(const [k,p] of paths){
-   const y=depth.get(k)||0;
-   const sides=[[0,-1],[1,0],[0,1],[-1,0]].map(([dx,dz])=>{
-    const x=p.x+dx,z=p.z+dz,neighbor=z*GRID+x;
-    return inside(x,z)&&paths.has(neighbor)?tunnelEdge(y,depth.get(neighbor)||0):0;
-   });
-   if(y||sides.some(Boolean))tilePlan.set(k,{y,sides});
-  }
-  return {depth,tilePlan};
+ const bridgeCache=new WeakMap();
+ function trackLine(b,paths) {
+  const line=T.route(b,items[b.id]);
+  if(!b.route.complete)return line;
+  const tiles=routeTiles(b).filter(p=>paths.has(tileKey(p)));
+  if(!tiles.length)return line;
+  const key=tiles.map(tileKey).join(',');
+  const cached=bridgeCache.get(b.route);
+  if(cached?.key===key)return cached.line;
+  const raised=T.bridge(line,tiles);
+  bridgeCache.set(b.route,{key,line:raised});
+  return raised;
  }
  function check(s,id,x,z,rot=0,map=occupancy(s),ignoreCash=false){
  const f=footprint(id,x,z,rot);if(!f||!Number.isInteger(x)||!Number.isInteger(z)||!Number.isInteger(rot)||rot<0||rot>3)return {ok:false,reason:'Invalid footprint'};
@@ -140,8 +135,7 @@ const ParkModel=(()=>{
  function queueInfo(s,owner,map=occupancy(s)){
   const ride=s.builds.find(b=>items[b.id]?.ports&&ownerKey(b)===owner);if(!ride)return null;
   const entry=buildingPorts(ride).find(p=>p.role==='entrance');if(!entry)return null;const chain=queueChain(s,owner),tail=chain.at(-1)||entry;
-  const channels=tracks(s.builds);
-  const links=chain.length?publicNeighbors(s,map,tail).filter(p=>!channels.has(tileKey(p))):[];
+  const links=chain.length?publicNeighbors(s,map,tail):[];
   return {ride,entry,chain,tail,complete:links.length>0,connection:links[0]||null};
  }
  function queueStart(s,a,map=occupancy(s)){
@@ -162,7 +156,7 @@ const ParkModel=(()=>{
   const tiles=[],access=accessMap(s),channels=tracks(s.builds),start=q.chain.length?1:0,owner=ownerKey(q.ride);
   for(let n=start;n<=len;n++){
    const x=a.x+dx*n,z=a.z+dz*n,existing=at(s,map,x,z),p=access.get(z*GRID+x);
-   if(existing){if(n===len&&publicPath(existing.id)&&!channels.has(z*GRID+x)&&tiles.length)break;return fail('Queue cannot intersect existing construction')}
+   if(existing){if(n===len&&publicPath(existing.id)&&tiles.length)break;return fail('Queue cannot intersect existing construction')}
    if(channels.has(z*GRID+x))return fail('Queue cannot cross a ride track');
    if(reserved(x,z)||p&&(p.role!=='entrance'||p.owner!==owner))return fail('Keep entrances and exits clear');
    
@@ -194,6 +188,6 @@ const ParkModel=(()=>{
  function write(store,key,value){try{store.setItem(key,JSON.stringify(value));return true}catch{return false}}
  function prefs(raw,reduced=false){return {quality:[.75,1,1.5].includes(raw?.quality)?raw.quality:1,motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced}}
  function clock(minutes){const m=Math.floor(minutes)%1440;return {day:Math.floor(minutes/1440)+1,time:String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}}
- return {SAVE,PREF,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,items,catalogue,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,tracks,trackPlan,addTrack,undoTrack,underpasses,tunnelEdge,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,cells,occupancy,check,place,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock};
+ return {SAVE,PREF,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,items,catalogue,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,cells,occupancy,check,place,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;

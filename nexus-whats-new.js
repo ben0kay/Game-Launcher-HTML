@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-splash-bridges","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.4.6 replaces Splash Ride pedestrian tunnels with raised water-channel bridges and boats that tilt on the climb and descent.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-splash-crossings","date":"2026-12-11","area":"Arcade","summary":"Splash Ride tracks can cross themselves at water level, with open channel banks and boats following the drawn circuit.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-phase-044","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.4.4: refined Skyloop visuals and subtle clock-driven dawn, sunset and night atmosphere, with reusable night strength for future local lighting.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-phase-044","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.4.5 adds player-built Splash Ride circuits, four-seat boats and pedestrian underpasses beneath completed water channels.","href":"arcade.html"},

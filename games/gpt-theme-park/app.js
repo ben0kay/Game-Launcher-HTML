@@ -65,14 +65,13 @@
  const r=M.check(state,selected,t.x,t.z,rotation,occupied);ghost={ok:r.ok,f:M.footprint(selected,t.x,t.z,rotation),ports:i.ports?M.ports(selected,t.x,t.z,rotation):undefined};statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+' · '+r.reason+(i.ports?' · Blue IN / orange OUT':''),!r.ok);
  }
  function build(p){lastPointer=p;if(trackEdit){commitTrack(p);return}const t=target(p);if(!t)return;if(removing){const n=t.x>=0&&t.z>=0&&t.x<M.GRID&&t.z<M.GRID?occupied.get(t.z*M.GRID+t.x):undefined;if(n!==undefined&&M.removalReason(state,state.builds[n])){toast(M.removalReason(state,state.builds[n]));return}if(n!==undefined&&!visitors.canRemove(state.builds,state.builds[n])){toast('Visitors need this path to reach the exit');return}if(M.remove(state,t.x,t.z)){pathFX.clear();fx=null;rebuild();toast('Object removed')}else toast('Nothing to remove');return}if(!selected){inspectAt(p);return}if(isPath())return;const r=M.place(state,selected,t.x,t.z,rotation);if(r.ok){const item=M.items[selected];rebuild();if(item.track){beginTrack(r.build);return}if(item.ports?.some(p=>p.role==='entrance')){lastPointer=null;setCategory('paths');choose('queue');toast(item.name+' built · Drag queue from blue entrance')}else toast(item.name+' built')}else{updateGhost();invalidate();toast(r.reason)}}
- function commitPath(start,end){if(!start||!end||!isPath())return;const queue=isQueue();if(queue){const preview=pathPlan(start,end);if(!preview.ok){toast(preview.reason);updateGhost();invalidate();return}}const r=queue?M.placeQueue(state,start,end):M.placePaths(state,selected,start,end);if(!r.ok){toast(r.reason);updateGhost();invalidate();return}if(settings.pathMotion){const tunnels=M.underpasses(state.builds).tilePlan;pathFX.add(r.tiles.filter(b=>!tunnels.has(M.tileKey(b))),performance.now());}lastPointer=null;rebuild();toast((queue?'Laid queue · ':'Laid ')+r.count+' tile'+(r.count===1?'':'s')+' · $'+r.cost.toLocaleString('en-US')+(queue&&r.reason==='Connect to public path'?' · Connected':''))}
+ function commitPath(start,end){if(!start||!end||!isPath())return;const queue=isQueue();if(queue){const preview=pathPlan(start,end);if(!preview.ok){toast(preview.reason);updateGhost();invalidate();return}}const r=queue?M.placeQueue(state,start,end):M.placePaths(state,selected,start,end);if(!r.ok){toast(r.reason);updateGhost();invalidate();return}if(settings.pathMotion)pathFX.add(r.tiles,performance.now());lastPointer=null;rebuild();toast((queue?'Laid queue · ':'Laid ')+r.count+' tile'+(r.count===1?'':'s')+' · $'+r.cost.toLocaleString('en-US')+(queue&&r.reason==='Connect to public path'?' · Connected':''))}
  function clearThoughts(){for(const e of thoughtNodes.values())e.remove();thoughtNodes.clear()}
  function paintThoughts(){
   if(!inPark||!S.available){clearThoughts();return}
   const box=canvas.getBoundingClientRect(),live=new Set(),max=phone.matches?12:24;
   let shown=0;
   for(const g of visitors.guests){
-   if(g.y<-.25)continue;
    const head=g.rideBasis?g.rideBasis.up:[0,1,0],h=g.stage==='riding'&&!g.accessibleSeat?1.30*g.scale:g.mobility==='wheelchair'?1.65:1.70*g.scale+.25;const p=S.project(g.x+head[0]*h,(g.y||0)+head[1]*h,g.z+head[2]*h);if(!p||p.x<box.left+12||p.x>box.right-12||p.y<box.top+15||p.y>box.bottom-15)continue;
    if(p.span>70&&g.id%3!==0&&g.id!==selectedGuest)continue;if(shown>=max&&g.id!==selectedGuest)continue;shown++;live.add(g.id);
    let e=thoughtNodes.get(g.id);if(!e){e=document.createElement('div');e.className='guest-thought';$('guest-thoughts').append(e);thoughtNodes.set(g.id,e)}
@@ -82,7 +81,7 @@
  }
  function inspectAt(p){
   let nearest=null,best=24;
-  for(const g of visitors.guests){if(g.y<-.25)continue;const q=S.project(g.x,(g.y||0)+1*g.scale,g.z);if(!q)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<best){best=d;nearest=g}}
+  for(const g of visitors.guests){const q=S.project(g.x,(g.y||0)+1*g.scale,g.z);if(!q)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<best){best=d;nearest=g}}
   if(!nearest||nearest.stage==='riding'){inspectStructure(p);return}selectedGuest=nearest.id;paintGuestDetail();$('visitor-dialog').showModal();invalidate();
  }
  function paintGuestDetail(){
