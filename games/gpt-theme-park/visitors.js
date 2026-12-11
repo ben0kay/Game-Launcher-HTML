@@ -1,6 +1,7 @@
 'use strict';
 // Visitor foundation: one shared multi-source gate graph, no per-frame route searches.
 const ParkVisitors=(()=>{
+ const FULL_QUEUE_WAIT=2,QUEUE_RETRY=.5,FULL_RIDE_COOLDOWN=20;
  const N=40,TILE=2,ROW=39,ROOT_MIN=18,ROOT_MAX=21,OUTSIDE=87.5;
  const clamp=v=>Math.max(0,Math.min(100,v)),key=(x,z)=>z*N+x;
  const center=k=>({x:(k%N+.5)*TILE,z:(Math.floor(k/N)+.5)*TILE});
@@ -17,7 +18,7 @@ const ParkVisitors=(()=>{
  }
  const names={male:['Oliver','Noah','Leo','Ben','James','Amir','Lucas','Ethan','Kai','Oscar'],female:['Amelia','Sofia','Maya','Ava','Isla','Zoe','Nina','Grace','Lily','Chloe']};
  const shirts=['#e86b5d','#3a9cc2','#edb33f','#846cbd','#35ac83','#e78da9','#6177b5','#f0a166'],skins=['#f0c29c','#b77e56','#8b5437','#e0a77d','#f7d6b3','#63412f'];
- const thoughts={excited:{icon:'★',label:'Excited to explore',color:'gold'},curious:{icon:'?',label:'Looking around',color:'blue'},bored:{icon:'…',label:'Nothing to do',color:'gray'},hungry:{icon:'🍔',label:'Hungry',color:'orange'},thirsty:{icon:'💧',label:'Thirsty',color:'blue'},toilet:{icon:'WC',label:'Needs the toilet',color:'blue'},tired:{icon:'Zz',label:'Tired',color:'gray'},leaving:{icon:'↗',label:'Leaving the park',color:'gray'},unhappy:{icon:'☹',label:'Unhappy',color:'orange'},queue:{icon:'⌛',label:'Waiting for the ride',color:'blue'},riding:{icon:'★',label:'Enjoying the ride',color:'gold'},enjoyed:{icon:'♥',label:'Enjoyed the ride',color:'gold'},destination:{icon:'🎠',label:'Heading to an attraction',color:'blue'}};
+ const thoughts={excited:{icon:'★',label:'Excited to explore',color:'gold'},curious:{icon:'?',label:'Looking around',color:'blue'},bored:{icon:'…',label:'Nothing to do',color:'gray'},hungry:{icon:'🍔',label:'Hungry',color:'orange'},thirsty:{icon:'💧',label:'Thirsty',color:'blue'},toilet:{icon:'WC',label:'Needs the toilet',color:'blue'},tired:{icon:'Zz',label:'Tired',color:'gray'},leaving:{icon:'↗',label:'Leaving the park',color:'gray'},unhappy:{icon:'☹',label:'Unhappy',color:'orange'},queue:{icon:'⌛',label:'Waiting for the ride',color:'blue'},riding:{icon:'★',label:'Enjoying the ride',color:'gold'},enjoyed:{icon:'♥',label:'Enjoyed the ride',color:'gold'},queueFull:{icon:'☹',label:'The queue was full',color:'orange'},destination:{icon:'🎠',label:'Heading to an attraction',color:'blue'}};
  function create({random=Math.random,cap=36,onPayment=()=>{}}={}){
   const rides=R.create();
   let net=graph([]),guests=[],serial=0,spawnClock=0,arrivals=0,departures=0,activeCap=cap;
@@ -29,7 +30,7 @@ const ParkVisitors=(()=>{
    const p=center(root),scale=ageGroup==='Child'?.72:ageGroup==='Teen'?.88:1;
    return {id:++serial,name:pick(names[gender]),gender,age,ageGroup,accessibility,mobility,scale,shirt:pick(shirts),skin:pick(skins),hair:pick(['#4d392f','#6b4a32','#ad7a42','#2d3037','#ada4a0']),
     x:p.x,z:OUTSIDE,node:null,target:root,previous:-1,stage:'arriving',inside:false,heading:Math.PI,pace:rnd(1.55,2.35)*(mobility==='cane'?.73:mobility==='wheelchair'?.93:1)* (ageGroup==='Child'?.92:1),walk:0,
-    money:Math.floor(rnd(18,65)),rideId:null,lastRide:null,ridesTaken:0,cooldown:0,y:0,hunger:rnd(8,55),thirst:rnd(10,58),toilet:rnd(4,45),energy:rnd(62,100),mood:rnd(68,94),boredom:0,patience:rnd(19,36),elapsed:0,thought:'excited',thinkIn:rnd(.5,2),turnWait:0};
+    money:Math.floor(rnd(18,65)),rideId:null,lastRide:null,ridesTaken:0,cooldown:0,y:0,hunger:rnd(8,55),thirst:rnd(10,58),toilet:rnd(4,45),energy:rnd(62,100),mood:rnd(68,94),boredom:0,patience:rnd(19,36),elapsed:0,thought:'excited',thinkIn:rnd(.5,2),turnWait:0,queueWait:0,fullRide:null,fullRideCooldown:0};
   }
   function updateNetwork(builds){net=graph(builds);rides.sync(builds,net)}
   function canRemove(builds,b){
@@ -39,9 +40,33 @@ const ParkVisitors=(()=>{
   }
   function setCap(n){activeCap=Math.max(1,Math.min(cap,n))}
   function chooseNext(g){
-   if(g.stage==='headingRide'){const r=rides.rides.get(g.rideId);if(!r?.ready||!rides.open(r)||g.money<rides.price(r)){g.stage='wandering';g.rideId=null;g.cooldown=3}else if(g.node===r.entryKey){if(rides.join(g,r))return;g.target=null;g.turnWait=.5;return}else{const n=r.route[g.node];if(n>=0){g.target=n;return}g.stage='wandering';g.rideId=null;g.cooldown=3}}
+   if(g.stage==='headingRide'){
+    const r=rides.rides.get(g.rideId);
+    if(r?.ready&&rides.open(r)&&g.money>=rides.price(r)){
+     if(g.node===r.entryKey){
+      if(rides.join(g,r))return;
+      if(g.queueWait<=FULL_QUEUE_WAIT){
+       g.queueWait+=QUEUE_RETRY;
+       g.turnWait=QUEUE_RETRY;
+       return;
+      }
+      g.fullRide=r.id;
+      g.fullRideCooldown=FULL_RIDE_COOLDOWN;
+      g.mood=clamp(g.mood-12);
+      g.thought='queueFull';
+      g.stage=g.mood<18?'leaving':'wandering';
+      g.rideId=null;
+     }else if(r.route[g.node]>=0){
+      g.target=r.route[g.node];
+      return;
+     }
+    }
+    if(g.stage==='headingRide'){
+     g.stage='wandering';g.rideId=null;g.cooldown=3;
+    }
+   }
    if(g.stage==='leaving'){if(net.distance[g.node]===0){g.stage='outside';g.inside=false;g.target=null;return}g.target=net.next[g.node];return}
-   if(g.stage==='wandering'&&g.cooldown<=0&&g.ridesTaken<2){const r=rides.destination(g,random);if(r){g.stage='headingRide';g.rideId=r.id;chooseNext(g);return}}
+   if(g.stage==='wandering'&&g.cooldown<=0&&g.ridesTaken<2){const r=rides.destination(g,random);if(r){g.stage='headingRide';g.rideId=r.id;g.queueWait=0;chooseNext(g);return}}
    const options=net.neighbors(g.node).filter(n=>net.distance[n]>=0);
    const preferred=options.filter(n=>n!==g.previous);
    g.target=pick(preferred.length?preferred:options)??null;
@@ -50,7 +75,7 @@ const ParkVisitors=(()=>{
    if(g.target===null)g.turnWait=.5;
   }
   function thought(g){
-   if(g.stage==='riding')return 'riding';if(g.stage==='queue')return 'queue';if(g.stage==='headingRide')return 'destination';if(g.cooldown>2&&g.ridesTaken>0)return 'enjoyed';
+   if(g.stage==='riding')return 'riding';if(g.stage==='queue')return 'queue';if(g.fullRideCooldown>FULL_RIDE_COOLDOWN-4)return 'queueFull';if(g.stage==='headingRide')return 'destination';if(g.cooldown>2&&g.ridesTaken>0)return 'enjoyed';
    if(g.stage==='leaving'||g.stage==='outside')return g.hunger>84?'hungry':g.thirst>84?'thirsty':g.toilet>84?'toilet':'leaving';
    const needs=[['hungry',g.hunger],['thirsty',g.thirst],['toilet',g.toilet],['tired',100-g.energy]];
    needs.sort((a,b)=>b[1]-a[1]);if(needs[0][1]>72)return needs[0][0];
@@ -76,6 +101,7 @@ const ParkVisitors=(()=>{
    rides.tick(dt,onPayment);
    for(const g of guests){
     g.cooldown=Math.max(0,g.cooldown-dt);
+    g.fullRideCooldown=Math.max(0,g.fullRideCooldown-dt);
     if(g.stage==='queue'||g.stage==='riding')continue;
     if(g.stage==='wandering'||g.stage==='headingRide'){
      g.elapsed+=dt;g.hunger=clamp(g.hunger+dt*.68);g.thirst=clamp(g.thirst+dt*.95);g.toilet=clamp(g.toilet+dt*.60);g.energy=clamp(g.energy-dt*.51);g.boredom=clamp(g.elapsed/g.patience*100);g.mood=clamp(g.mood-dt*(.5+g.boredom*.018+Math.max(0,g.hunger-65,g.thirst-65,g.toilet-65)*.012));

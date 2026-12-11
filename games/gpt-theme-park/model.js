@@ -109,22 +109,23 @@ const ParkModel=(()=>{
  return {ok:true,reason:'Ready to build',f};
  }
  function place(s,id,x,z,rot=0){const r=check(s,id,x,z,rot);if(!r.ok)return r;const build={id,x,z,rot};if(items[id].track)build.route={points:[],complete:false};s.builds.push(build);r.build=build;s.cash-=items[id].cost;return r}
- // Wobble-style bounded rectangle. Entire selection commits atomically or not at all.
+ // Fill the available tiles in a bounded rectangle with one transaction.
  const PATH_LIMIT=16;
  function pathRect(s,id,a,b,map=occupancy(s)){
   if(!a||!b||![a.x,a.z,b.x,b.z].every(Number.isInteger)||!items[id]||!publicPath(id))return {ok:false,reason:'Invalid path selection',f:null,tiles:[],cost:0};
   const f={x:Math.min(a.x,b.x),z:Math.min(a.z,b.z),w:Math.abs(a.x-b.x)+1,h:Math.abs(a.z-b.z)+1};
-  const count=f.w*f.h,cost=count*items[id].cost,fail=reason=>({ok:false,reason,f,tiles:[],count,cost});
+  const fail=reason=>({ok:false,reason,f,tiles:[],count:0,cost:0});
   if(f.x<0||f.z<0||f.x+f.w>GRID||f.z+f.h>GRID)return fail('Outside park boundary');
   if(f.w>PATH_LIMIT||f.h>PATH_LIMIT)return fail('Maximum 16 × 16 tiles per drag');
-  if(s.cash<cost)return fail('Not enough cash');
   const tiles=[],access=accessMap(s),drafts=tracks(s.builds.filter(b=>b.route&&!b.route.complete));
   for(let z=f.z;z<f.z+f.h;z++)for(let x=f.x;x<f.x+f.w;x++){
-   if(map.has(z*GRID+x))return fail('Blocked by existing construction');
-   if(drafts.has(z*GRID+x))return fail('Complete the ride circuit before crossing it');
-   if(access.get(z*GRID+x)?.role==='entrance')return fail('Reserved ride queue entrance');
+   const k=z*GRID+x;
+   if(map.has(k)||drafts.has(k)||access.get(k)?.role==='entrance')continue;
    tiles.push({id,x,z,rot:0});
   }
+  const count=tiles.length,cost=count*items[id].cost;
+  if(!count)return fail('No open tiles to pave');
+  if(s.cash<cost)return {ok:false,reason:'Not enough cash',f,tiles,count,cost};
   // Order the visual cascade from the pointer-down corner, even on reverse drags.
   tiles.sort((p,q)=>(Math.abs(p.x-a.x)+Math.abs(p.z-a.z))-(Math.abs(q.x-a.x)+Math.abs(q.z-a.z)));
   return {ok:true,reason:'Release to build',f,tiles,count,cost};

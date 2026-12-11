@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-path-gap-fill","date":"2026-12-11","area":"Arcade","summary":"Theme Park path drags fill open gaps around existing paving and objects, and guests briefly wait at full queues before moving on.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-ui-personality","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.4.7: colourful tactile navy controls, illustrated build catalogue, responsive HUD feedback, sun/moon clock and collapsible park guide.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-splash-bridges","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.4.6 replaces Splash Ride pedestrian tunnels with raised water-channel bridges and boats that tilt on the climb and descent.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-splash-crossings","date":"2026-12-11","area":"Arcade","summary":"Splash Ride tracks can cross themselves at water level, with open channel banks and boats following the drawn circuit.","href":"arcade.html"},

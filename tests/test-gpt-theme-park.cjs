@@ -12,7 +12,16 @@ const values=new Map(),store={getItem:k=>values.get(k)||null,setItem:(k,v)=>valu
 const paths=M.defaults(),a={x:4,z:5},b={x:2,z:3};
 const preview=M.pathRect(paths,'garden',a,b);assert(preview.ok);assert.equal(preview.count,9);assert.equal(preview.cost,270);assert.equal(paths.builds.length,0);assert.equal(paths.cash,25000);
 const laid=M.placePaths(paths,'garden',a,b);assert(laid.ok);assert.equal(laid.tiles[0].x,4);assert.equal(laid.tiles[0].z,5);assert.equal(paths.builds.length,9);assert.equal(paths.cash,24730);
-const before=JSON.stringify(paths);assert(!M.placePaths(paths,'plaza',{x:0,z:0},{x:3,z:4}).ok);assert(!M.placePaths(paths,'queue',{x:0,z:0},{x:16,z:0}).ok);assert(!M.placePaths(paths,'garden',{x:-1,z:0},{x:1,z:0}).ok);assert.equal(JSON.stringify(paths),before);
+assert(M.place(paths,'tree',5,4).ok);
+paths.cash=100;
+const mixed=M.pathRect(paths,'plaza',{x:4,z:4},{x:6,z:4});
+assert.deepEqual(mixed.tiles,[{id:'plaza',x:6,z:4,rot:0}]);assert.equal(mixed.cost,50);
+assert(M.placePaths(paths,'plaza',{x:4,z:4},{x:6,z:4}).ok);assert.equal(paths.cash,50);
+assert(!M.placePaths(paths,'plaza',{x:4,z:4},{x:6,z:4}).ok);assert.equal(paths.cash,50);
+assert.equal(M.pathRect(paths,'plaza',{x:6,z:4},{x:6,z:6}).cost,100);
+assert(!M.placePaths(paths,'plaza',{x:6,z:4},{x:6,z:6}).ok);
+assert.equal(paths.cash,50);
+const before=JSON.stringify(paths);assert(!M.placePaths(paths,'queue',{x:0,z:0},{x:16,z:0}).ok);assert(!M.placePaths(paths,'garden',{x:-1,z:0},{x:1,z:0}).ok);assert.equal(JSON.stringify(paths),before);
 assert(!M.placePaths({...M.defaults(),cash:29},'garden',{x:0,z:0},{x:0,z:0}).ok);assert(!M.placePaths(paths,'queue',{x:20,z:39},{x:20,z:39}).ok);assert(M.placePaths(paths,'plaza',{x:20,z:39},{x:20,z:39}).ok);assert.deepEqual(M.normalize(JSON.parse(JSON.stringify(paths))),paths);
 const html=fs.readFileSync(path.join(dir,'index.html'),'utf8'),app=fs.readFileSync(path.join(dir,'app.js'),'utf8');for(const name of ['model.js','scene.js','app.js']){assert(html.includes(name));new vm.Script(fs.readFileSync(path.join(dir,name),'utf8'))}
 const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);for(const [,id] of app.matchAll(/\$\('([^']+)'\)/g))assert(ids.includes(id),'Missing element '+id);

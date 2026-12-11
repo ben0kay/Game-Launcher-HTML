@@ -2,6 +2,7 @@
 // Generic ride lifecycle. Queue progress is a scalar distance along a shared curved lane.
 const ParkRides=(()=>{
  const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js');
+ const QUEUE_SPACING=1.55;
  const T=typeof ParkTrack!=='undefined'?ParkTrack:require('./track.js');
  const C=typeof ParkCoaster!=='undefined'?ParkCoaster:(typeof require==='function'?require('./coaster.js'):null);
  const center=p=>({x:p.x*2+1,z:p.z*2+1}),key=p=>p.z*M.GRID+p.x;
@@ -34,19 +35,21 @@ const ParkRides=(()=>{
     const duration=track?Math.max(8,track.length/M.items[b.id].track.speed):def.duration;
     const ready=!!((!M.items[b.id].track||track)&&q?.complete&&q.chain.length&&entryKey>=0&&exitKey>=0&&net.distance[entryKey]>=0&&net.distance[exitKey]>=0);
     const r=rides.get(id)||{id,phase:'loading',angle:0,time:0,waiting:0,queue:[],riders:[],cycles:0,condition:100,revenue:0};
-    Object.assign(r,{build:b,def,ready,track,duration,entryKey,exitKey,lane:ready?lane(q):null,route:ready?routeMap(net,entryKey):null,queueTiles:q?.chain.length||0});
+    const queueLane=q?.complete?lane(q):null;
+    const queueCapacity=queueLane?Math.floor(queueLane.length/QUEUE_SPACING)+1:0;
+    Object.assign(r,{build:b,def,ready,track,duration,entryKey,exitKey,lane:queueLane,route:ready?routeMap(net,entryKey):null,queueCapacity});
     if(r.track)for(const g of r.riders)Object.assign(g,seat(r,g.seat));
     next.set(id,r);
    }rides=next;
   }
   const price=r=>r.build.price??r.def.price;
   const open=r=>r.build.open!==false;
-  const eligible=g=>[...rides.values()].filter(r=>r.ready&&open(r)&&g.money>=price(r)&&r.queue.length<r.queueTiles&&g.lastRide!==r.id&&(!g.mobility||g.mobility!=='wheelchair'||r.def.slots.some(s=>s.accessible)));
+  const eligible=g=>[...rides.values()].filter(r=>r.ready&&open(r)&&g.money>=price(r)&&g.lastRide!==r.id&&!(g.fullRideCooldown>0&&g.fullRide===r.id)&&(!g.mobility||g.mobility!=='wheelchair'||r.def.slots.some(s=>s.accessible)));
   function destination(g,random){const pool=eligible(g);if(!pool.length)return null;return pool[Math.min(pool.length-1,Math.floor(random()*pool.length))]}
   function freeSeat(r,g){const occupied=new Set(r.riders.map(v=>v.seat));const free=r.def.slots.map((s,i)=>({s,i})).filter(({i})=>!occupied.has(i));if(g.mobility==='wheelchair')return free.find(({s})=>s.accessible)?.i??-1;return (free.find(({s})=>!s.accessible)||free[0])?.i??-1}
   function join(g,r){
    if(g.mobility==='wheelchair'&&!r?.def.slots.some(s=>s.accessible))return false;
-   if(!r?.ready||!open(r)||r.queue.length>=r.queueTiles||g.money<price(r)||r.queue.at(-1)?.queueS<1.55)return false;
+   if(!r?.ready||!open(r)||r.queue.length>=r.queueCapacity||g.money<price(r)||r.queue.at(-1)?.queueS<QUEUE_SPACING)return false;
    g.stage='queue';g.rideId=r.id;g.node=null;g.target=null;g.queueS=0;g.quotedPrice=price(r);g.y=0;Object.assign(g,sample(r.lane,0));r.queue.push(g);return true;
   }
   function discharge(g,r){
@@ -61,7 +64,7 @@ const ParkRides=(()=>{
      if(r.time>=r.duration){for(const g of r.riders)discharge(g,r);r.riders=[];r.phase='loading';r.time=0;r.waiting=0;r.cycles++;r.condition=Math.max(0,r.condition-.35)}
     }
     for(let i=0;i<r.queue.length;i++){
-     const g=r.queue[i],limit=i===0?r.lane.length:Math.max(0,r.queue[i-1].queueS-1.55);
+     const g=r.queue[i],limit=i===0?r.lane.length:Math.max(0,r.queue[i-1].queueS-QUEUE_SPACING);
      const before=g.queueS;g.queueS=Math.min(limit,g.queueS+g.pace*dt);g.walk+=(g.queueS-before)*5;Object.assign(g,sample(r.lane,g.queueS));g.thought='queue';
     }
     if(r.phase!=='loading')continue;
