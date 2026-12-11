@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gps-buildings-terrain","date":"2026-12-11","area":"GPS","summary":"Added optional 3D buildings and real terrain elevation with relief controls, Battery Saver integration and flat-map fallback.","href":"gps.html"},
   {"id":"2026-12-11-gps-render-settling","date":"2026-12-11","area":"GPS","summary":"Refined tiny animation corrections and empty route-layer caching so the new rendering loop can settle without redundant updates.","href":"gps.html"},
   {"id":"2026-12-11-gps-render-performance","date":"2026-12-11","area":"GPS","summary":"Added selectable rendering profiles, idle and hidden-tab rendering suspension, cached map geometry updates and live app-work counters while preserving actual GPS guidance.","href":"gps.html"},
   {"id":"2026-12-11-core-05-themes","date":"2026-12-11","area":"Nexus Core","summary":"CORE-05: added four optional portal themes and a browser-local Dev Options page with independent homepage theme, density, width, widget visibility and reset controls.","href":"dev-options.html"},
