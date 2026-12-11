@@ -14,7 +14,7 @@ assert(!M.placeQueue(s,p(10,16),p(9,16)).ok);assert(!M.placeQueue(s,p(13,17),p(1
 assert.equal(JSON.stringify(s),before);
 assert(M.place(s,'plaza',15,17).ok);assert(!M.placeQueue(s,p(15,17),p(13,17)).ok);assert(M.placeQueue(s,p(13,17),p(15,17)).ok);
 assert.equal(M.queueInfo(s,'10:10').chain.length,8);assert(M.queueInfo(s,'10:10').complete);
-assert(!M.placeQueue(s,p(14,17),p(14,18)).ok);assert(!M.remove(s,10,15));assert(!M.remove(s,10,10));
+assert(M.queuePlan(s,p(14,17),p(14,18)).ok);assert(M.placeQueue(s,p(14,17),p(14,18)).ok);assert(!M.queueInfo(s,'10:10').complete);assert(M.remove(s,14,18));assert(M.queueInfo(s,'10:10').complete);assert(!M.remove(s,10,15));assert(!M.remove(s,10,10));
 assert.deepEqual(M.normalize(JSON.parse(JSON.stringify(s))),s);
 assert.equal(V.graph(s.builds).paths.size,2);
 assert(M.remove(s,14,17));assert(!M.queueInfo(s,'10:10').complete);assert(M.placeQueue(s,p(13,17),p(13,18)).ok);
