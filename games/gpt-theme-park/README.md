@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.4.2
+# GPT Theme Park — v0.4.3
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -39,3 +39,7 @@ The standalone navy skin uses compact horizontal PC controls and a wide inspecto
 ## Phase 4.2 — Coaster and construction polish
 
 The preset looping coaster occupies 12 × 12 tiles (24 × 24 world units) and costs $8,500. `coaster.js` defines a closed sampled track with one vertical inversion, independent of mesh generation for later train movement. It has a lift, drop, twin rails, cross ties, supports, covered station platform and parked train. Uses shared footprint, rotations, reserved entrances and exits, and automatically equips queue construction. It is explicitly excluded from the operating ride simulation until a later pass. In Pan mode selected structures have a cyan tint and footprint outline; elevated structure picking uses a projected bounding volume. Click the close button or empty ground to deselect. Right-click cancels active placement/demolition; right-drag retains rotation. Matching entrance/exit aprons extend into the existing ride footprint when connected, without adding build tiles or changing path connectivity. Run `node tests/test-gpt-theme-park-coaster.cjs` for the geometry and selection checks. Actual browser appearance remains unverified.
+
+## Phase 4.3 — Skyloop opens
+
+The former looping coaster prototype is now Skyloop, an operating ride with a themed station, large 3D billboard, three cars and twelve seat slots. `coaster.js` provides an arc-length track lookup, precomputed lift/drop/braking speed profile and fully oriented car/passenger transforms. The train runs one circuit per 24 simulation seconds, returns to the station, and discharges riders to the existing exit. Default ticket $9; preferred minimum three passengers, 14-second maximum loading wait. Wheelchair users cannot board this coaster because it has no accessible slot; the existing carousel retains its accessible platform. Price/open state persists; live passengers and cycle statistics regenerate on load. The inspector shows a cached model-derived preview, live capacity, queue and condition bars, status, price and revenue. Queue construction no longer stops at the first neighboring public path: extend the free end, and the current endpoint determines connection. For safety, close an occupied attraction and let guests finish before extending. No real coaster physics, safety simulation or manual track editing is included. Tests: `node tests/test-gpt-theme-park-skyloop.cjs`. Browser and phone verification remains outstanding.
