@@ -23,7 +23,7 @@ assert(new vm.Script('Array.isArray(recipes)&&recipes.length>0&&typeof art==="ob
 const toolbox=vm.createContext({});new vm.Script(read('toolbox/templates.js')).runInContext(toolbox);
 assert(new vm.Script('Array.isArray(TEMPLATES)&&TEMPLATES.length>0').runInContext(toolbox));
 assert(read('watchlist.html').indexOf('src="nexus-data.js?v=1"')<read('watchlist.html').indexOf('src="watchlist/app.js?v=core06"'));
-assert(read('gps.html').indexOf('maplibre-gl.js')<read('gps.html').indexOf('src="gps/app.js?v=core07"'));
+const gps=read('gps.html'),maplibre=gps.indexOf('maplibre-gl.js'),matcher=gps.indexOf('src="gps/route-matcher.js?'),gpsApp=gps.indexOf('src="gps/app.js?');assert(maplibre>=0&&maplibre<matcher&&matcher<gpsApp,'GPS dependency order');new vm.Script(read('gps/route-matcher.js'));
 const sw=read('kitchen-sw.js');new vm.Script(sw);
 const list=JSON.parse(sw.match(/const shell=(\[[^\n]+\])\.map/)[1]);
 for(const f of ['kitchen/kitchen.css','kitchen/data.js','kitchen/app.js']){const n=list.indexOf(f+'?v=core06');assert(n>=0&&n<15,f+' must be in required offline precache');}
