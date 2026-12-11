@@ -1,11 +1,11 @@
 'use strict';
 const ParkScene=(()=>{
  const canvas=document.getElementById('world'),fallback=document.getElementById('world-fallback');
- function unavailable(){return {draw(){},resize(){},fit(){},entrance(){},pan(){},rotate(){},zoom(){},pick(){return null},project(){return null},available:false}}
+ function unavailable(){return {draw(){},resize(){},fit(){},overview(){},entrance(){},pan(){},rotate(){},zoom(){},pick(){return null},project(){return null},available:false}}
  const gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,premultipliedAlpha:false});
  if(!gl){fallback.hidden=false;return unavailable()}
  let program,staticMesh,spinMesh,landMesh,gridMesh,buildMesh,ghostMesh,fxMesh,visitorMesh,accessMesh,loc={},size={w:0,h:0}; let buildKey='',ghostKey='',rideKey='',rideMeshes=new Map(),triangles=0; const camera={x:40,z:42,yaw:.58,span:45};
- const vertex='attribute vec3 aPos; attribute vec3 aColor; attribute float aDelay; uniform float uBuildProgress; varying vec3 vColor; uniform vec3 uRight,uUp,uForward,uCenter; uniform vec2 uScale,uOffset; uniform float uAngle; uniform vec2 uRidePivot; uniform float uRideAngle; void main(){vec3 p=aPos; vec2 r=p.xy-vec2(20.4,5.8); float c=cos(uAngle),s=sin(uAngle); if(uAngle!=0.0){p.xy=vec2(c*r.x-s*r.y,s*r.x+c*r.y)+vec2(20.4,5.8);} if(uRideAngle!=0.0){vec2 v=p.xz-uRidePivot;float C=cos(uRideAngle),S=sin(uRideAngle);p.xz=vec2(v.x*C-v.y*S,v.x*S+v.y*C)+uRidePivot;} float flash=0.0; bool waiting=uBuildProgress>=0.0 && uBuildProgress<aDelay; if(uBuildProgress>=0.0){float t=clamp((uBuildProgress-aDelay)/0.72,0.0,1.0); float settle=clamp((t-0.68)/0.32,0.0,1.0); p.y+=3.8*(1.0-min(t/0.68,1.0))*(1.0-min(t/0.68,1.0))+0.34*sin(settle*3.14159)*(1.0-settle); flash=max(0.38*(1.0-t),0.65*max(0.0,1.0-abs(t-0.68)*7.0));} vec3 d=p-uCenter; gl_Position=vec4(dot(d,uRight)*uScale.x+uOffset.x,dot(d,uUp)*uScale.y+uOffset.y,-dot(d,uForward)*0.007,1.0); if(waiting){gl_Position=vec4(2.0,2.0,2.0,1.0);} vColor=mix(aColor,vec3(1.0,0.97,0.78),flash);}';
+ const vertex='attribute vec3 aPos; attribute vec3 aColor; attribute float aDelay; uniform float uBuildProgress; varying vec3 vColor; uniform vec3 uRight,uUp,uForward,uCenter; uniform vec2 uScale,uOffset; uniform float uAngle; uniform vec2 uRidePivot; uniform float uRideAngle; void main(){vec3 p=aPos; vec2 r=p.xy-vec2(20.4,5.8); float c=cos(uAngle),s=sin(uAngle); if(uAngle!=0.0){p.xy=vec2(c*r.x-s*r.y,s*r.x+c*r.y)+vec2(20.4,5.8);} if(uRideAngle!=0.0){vec2 v=p.xz-uRidePivot;float C=cos(uRideAngle),S=sin(uRideAngle);p.xz=vec2(v.x*C-v.y*S,v.x*S+v.y*C)+uRidePivot;} float flash=0.0; bool waiting=uBuildProgress>=0.0 && uBuildProgress<aDelay; if(uBuildProgress>=0.0){float t=clamp((uBuildProgress-aDelay)/0.72,0.0,1.0); float settle=clamp((t-0.68)/0.32,0.0,1.0); p.y+=3.8*(1.0-min(t/0.68,1.0))*(1.0-min(t/0.68,1.0))+0.34*sin(settle*3.14159)*(1.0-settle); flash=max(0.38*(1.0-t),0.65*max(0.0,1.0-abs(t-0.68)*7.0));} vec3 d=p-uCenter; gl_Position=vec4(dot(d,uRight)*uScale.x+uOffset.x,dot(d,uUp)*uScale.y+uOffset.y,-dot(d,uForward)*0.0025,1.0); if(waiting){gl_Position=vec4(2.0,2.0,2.0,1.0);} vColor=mix(aColor,vec3(1.0,0.97,0.78),flash);}';
  const fragment='precision mediump float; varying vec3 vColor; void main(){gl_FragColor=vec4(vColor,1.0);}';
  function shader(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
  function rgb(hex){return [parseInt(hex.slice(1,3),16)/255,parseInt(hex.slice(3,5),16)/255,parseInt(hex.slice(5,7),16)/255]}
@@ -62,9 +62,19 @@ const ParkScene=(()=>{
  function gate(){
  const x=40,z=80;
  // Public pavement is outside the buildable grass; no starter construction inside.
- box(40,-.15,84,80,.17,8,'#e3d9b8');box(40,-.14,90,88,.16,8,'#626e80');
- for(let i=0;i<18;i++)box(-2+i*5,.035,90,2.65,.02,.13,'#fff4cc');
- box(40,.035,83,9.8,.10,6,'#f5d9a3');box(40,.035,86.0,10.5,.07,.45,'#f9edd2');
+ const L=ParkModel.LAND,F=ParkModel.FRONTAGE,w=L.maxX-L.minX;
+ box(40,-.15,84,w,.19,8,'#e3d9b8');box(40,-.14,F.roadZ,w,.19,F.roadWidth,'#596778');box(40,-.14,96,w,.19,4,'#d9cfb8');
+ for(let X=L.minX+2.5;X<L.maxX;X+=5)box(X,.055,90,2.65,.016,.13,'#fff4cc');
+ for(const Z of [86.18,93.82])box(40,.055,Z,w,.018,.12,'#c5cdd2');
+ // Coach lay-by joins the carriageway with tapered ends; leave an uninterrupted walkway by the gate.
+ box(F.bayX,.052,F.bayZ,F.bayWidth-8,.025,F.bayDepth,'#657487');
+ for(const side of [-1,1]){const X=F.bayX+side*(F.bayWidth/2-4);quad([X,.08,82],[X+side*4,.08,86],[X,.08,86],[X-side*.1,.08,82],'#657487')}
+ for(let X=24;X<=56;X+=4)box(X,.085,85.8,2.2,.013,.13,'#e7ca82');
+ for(let i=0;i<3;i++){const X=25+i*15;box(X,.085,82.35,10.6,.035,.12,'#f8e6b8');for(const side of [-1,1])box(X+side*5.25,.085,83.9,.12,.035,3.2,'#f8e6b8')}
+ // Coach stop signs and compact shelters on the pedestrian side.
+ for(const X of [24,56]){box(X,.05,81.2,.12,2.1,.12,palette.dark);box(X,1.75,81.2,.64,.50,.14,palette.teal);box(X,1.86,81.29,.38,.25,.025,palette.cream)}
+ 
+ box(40,.055,81,9.8,.075,2,'#f5d9a3');for(let i=0;i<5;i++)box(36.8+i*1.6,.088,84,.78,.016,3.9,'#f4ecdd');
  for(let i=0;i<6;i++)box(36.1+i*1.55,.034,88.3,.8,.025,2.4,'#f4ecdd');
  for(const X of [35.2,44.8]){
  disk(X+.4,z+.1,1.45,1.1,'#79ae50');
@@ -78,16 +88,40 @@ const ParkScene=(()=>{
  // Bright ornamental badges and bunting on the arch.
  for(let i=0;i<7;i++){const X=37+i;const Y=4.82-.045*(X-40)**2;sphere(X,Y,z+.47,.15,.15,.15,i%2?palette.red:palette.gold,12,8)}
  for(const X of [31.8,48.2]){lamp(X,83);flower(X,81.5)}
- // Low entrance-side fence defines the frontage without occupying the playfield.
- for(let X=1;X<80;X+=3){if(X>31&&X<49)continue;box(X,.03,79.9,.18,1.0,.18,palette.cream);if(X+3<80&&!(X+3>31&&X+3<49)){box(X+1.5,.30,79.9,3,.12,.12,palette.cream);box(X+1.5,.71,79.9,3,.12,.12,palette.cream)}}
+ perimeter();
+ }
+ // Walls sit just OUTSIDE the owned tiles, so existing saves and navigation remain untouched.
+ function perimeter(){
+  const P=ParkModel.STARTER,wall=(x,z,len,alongX)=>{
+   const w=alongX?len:.85,d=alongX?.85:len;
+   box(x,0,z,w+.12, .30,d+.12,'#ae9476');box(x,.30,z,w,3.15,d,'#dfcba4');box(x,3.45,z,w+.15,.36,d+.15,'#397b83');box(x,3.81,z,w+.22,.14,d+.22,'#d4ac61');
+   const sections=Math.ceil(len/5);
+   for(let i=0;i<=sections;i++){const v=-len/2+i*len/sections,X=x+(alongX?v:0),Z=z+(alongX?0:v);box(X,0,Z,1.02,.38,1.02,'#ae9476');box(X,.38,Z,.94,3.64,.94,'#ebd9b5');box(X,4.02,Z,1.13,.24,1.13,'#397b83');box(X,4.26,Z,.82,.15,.82,'#e7ba6e')}
+  };
+  wall(P.w/2,-.65,P.w+1.3,true);wall(-.65,P.h/2,P.h+1.3,false);wall(P.w+.65,P.h/2,P.h+1.3,false);
+  wall(16.95,80.65,35.2,true);wall(63.05,80.65,35.2,true);
+ }
+ function parking(){
+  const F=ParkModel.FRONTAGE,x=F.parkingX,z=F.parkingZ,w=F.parkingWidth,d=F.parkingDepth;
+  box(x,-.13,z,w+.9,.18,d+.9,'#c6bd9f');box(x,.05,z,w,.04,d,'#697687');
+  // Wide drive aisles between double rows, with a central pedestrian spine.
+  for(const Z of [z-20,z-6,z+6,z+20]){
+   for(let X=x-w/2+3;X<x+w/2-2;X+=3){if(Math.abs(X-x)<5)continue;box(X,.096,Z,.075,.015,5.2,'#e1e5e1')}
+   for(const side of [-1,1])box(x+side*24,.096,Z+2.6,39,.015,.08,'#dbe2de');
+  }
+  box(x,.10,z,4.5,.025,d,'#d6ccb5');for(let Z=z-d/2+2;Z<z+d/2;Z+=4)box(x,.13,Z,3.6,.015,.45,'#f5e6c9');
+  for(const X of [x-36,x+36]){box(X,.05,98,7,.04,8,'#697687');for(const Z of [z-12,z+12]){box(X,.10,Z,1.7,.16,3.4,'#9fbd75');lamp(X,Z)}}
+  // Mark accessible bays close to the pedestrian spine.
+  for(const X of [x-7.5,x+7.5]){box(X,.10,z-20,3.7,.02,5.2,'#5087b0');box(X,.125,z-20,2.7,.01,.10,'#f0f4f1');box(X,.125,z-20,.10,.01,3.9,'#f0f4f1')}
  }
  function land(){
- box(40,-.85,40,80,.85,80,palette.ground);
- // Long gentle tonal bands, not a giant checkerboard.
- for(let z=0;z<10;z++)box(40,.001,4+z*8,80,.035,8,z%2?palette.grass:palette.grass2);
- gate();
+  const L=ParkModel.LAND,w=L.maxX-L.minX,h=L.maxZ-L.minZ;
+  box((L.minX+L.maxX)/2,-.85,(L.minZ+L.maxZ)/2,w,.85,h,palette.ground);
+  for(let Z=L.minZ;Z<L.maxZ;Z+=8)box(40,.001,Z+4,w,.035,8,((Z-L.minZ)/8)%2?'#83b85b':'#89bd61');
+  for(let Z=0;Z<80;Z+=8)box(40,.037,Z+4,80,.008,8,(Z/8)%2?palette.grass:palette.grass2);
+  gate();parking();
  }
- function grid(){for(let i=0;i<=40;i++){const p=i*2;box(p,.041,40,i%5===0?.075:.045,.008,80,i%5===0?'#508746':'#6aa34e');box(40,.041,p,80,.008,i%5===0?.075:.045,i%5===0?'#508746':'#6aa34e')}}
+ function grid(){for(let i=0;i<=40;i++){const p=i*2;box(p,.047,40,i%5===0?.075:.045,.008,80,i%5===0?'#508746':'#6aa34e');box(40,.047,p,80,.008,i%5===0?.075:.045,i%5===0?'#508746':'#6aa34e')}}
  function carouselBase(x,z){disk(x+.3,z+.25,3.85,3.7,'#78b64e');cylinder(x,.05,z,3.8,3.8,.23,palette.edge,48)}
  function carousel(x,z){
  cylinder(x,.28,z,3.55,3.55,.20,palette.gold,48);
@@ -157,10 +191,11 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
  const elev=.72;
  function aspect(){return Math.max(.1,canvas.clientWidth/Math.max(1,canvas.clientHeight))}
  function fit(){camera.x=40;camera.z=43;camera.span=Math.max(43,59/aspect())}
+ function overview(){const L=ParkModel.LAND;camera.x=(L.minX+L.maxX)/2;camera.z=(L.minZ+L.maxZ)/2;camera.span=Math.max(126,175/aspect())}
  function entrance(){camera.x=40;camera.z=70;camera.span=Math.max(23,17/aspect())}
  function rotate(a){camera.yaw=(camera.yaw+a)%(Math.PI*2)}
- function zoom(f){camera.span=Math.max(7,Math.min(Math.max(85,70/aspect()),camera.span*f))}
- function pan(dx,dy){const unit=2*camera.span/Math.max(1,canvas.clientHeight),c=Math.cos(camera.yaw),s=Math.sin(camera.yaw),v=dy*unit/Math.sin(elev);camera.x=Math.max(-12,Math.min(92,camera.x-dx*unit*c-v*s));camera.z=Math.max(-12,Math.min(102,camera.z+dx*unit*s-v*c))}
+ function zoom(f){camera.span=Math.max(7,Math.min(Math.max(180,200/aspect()),camera.span*f))}
+ function pan(dx,dy){const unit=2*camera.span/Math.max(1,canvas.clientHeight),c=Math.cos(camera.yaw),s=Math.sin(camera.yaw),v=dy*unit/Math.sin(elev);camera.x=Math.max(ParkModel.LAND.minX-10,Math.min(ParkModel.LAND.maxX+10,camera.x-dx*unit*c-v*s));camera.z=Math.max(ParkModel.LAND.minZ-10,Math.min(ParkModel.LAND.maxZ+10,camera.z+dx*unit*s-v*c))}
  function pick(clientX,clientY){const r=canvas.getBoundingClientRect(),a=r.width/r.height;if(!r.width||!r.height)return null;const u=((clientX-r.left)/r.width*2-1)*camera.span*a,v=-((1-(clientY-r.top)/r.height*2)*camera.span)/Math.sin(elev),c=Math.cos(camera.yaw),s=Math.sin(camera.yaw);return {x:camera.x+u*c+v*s,z:camera.z-u*s+v*c}}
  // Reuse small low-poly visitor templates; upload one dynamic crowd batch.
  const guestTemplates=new Map();
@@ -209,5 +244,5 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
  mesh(landMesh);if(showGrid)mesh(gridMesh);mesh(buildMesh);for(const b of builds){if(!ParkModel.items[b.id]?.ride)continue;const id=ParkModel.ownerKey(b),r=rides.get(id),f=ParkModel.footprint(b.id,b.x,b.z,b.rot);mesh(rideMeshes.get(id),0,-1,b.rot*Math.PI/2+(r?.angle||0),[(f.x+f.w/2)*2,(f.z+f.h/2)*2])}if(showGrid)mesh(accessMesh);if(fx)mesh(fxMesh,0,fx.progress);mesh(ghostMesh);if(guests.length)mesh(crowd(guests,animate));else guestTemplates.clear();return Math.round(triangles);
  }
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
- return {draw,resize,fit,entrance,pan,rotate,zoom,pick,project,available:true};
+ return {draw,resize,fit,overview,entrance,pan,rotate,zoom,pick,project,available:true};
 })();
