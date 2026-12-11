@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.13
+# GPT Theme Park — v0.5.14
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -142,3 +142,10 @@ Ride definitions declare appeal tags such as Gentle, Family, Thrill or Water. Fu
 ## v0.5.13 — Tags for all placeables
 
 Build cards show category-first tag hierarchies. The inspector shows the full set for objects and paths. Buy Land shows its tags in Manage. Scenery subcategories reuse the existing catalogue groups. Benches, picnic tables and gazebos share the stable `seating` tag. Bins use `waste-disposal`. Those tags identify candidates for future visitor seating, bin use and janitor jobs.
+
+
+## v0.5.14 — Move and trash placed objects
+
+Tap or click a placed buildable with the glove to inspect it. **Move** previews a new footprint. Click to place on desktop, or tap once to preview and again on the same tile to confirm on touch. The source stays in place until the move succeeds. Cancel returns to regular selection. Moving is free. **Trash** removes the selected object without a refund.
+
+Moving a ride removes its old custom track and associated queue, keeps public paving, and places a fresh station at the new location. Draw a new circuit where applicable and connect a new queue. Ride prices and open settings carry over. Queue endpoints can be moved, and trashing a queue tile trims that tile and the segment beyond it. Occupied rides, shops and paths needed for guest access are protected.

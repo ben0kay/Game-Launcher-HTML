@@ -39,7 +39,8 @@ const ParkShops=(()=>{
     if(!def)continue;
     offered.add(def);
     const id=M.ownerKey(build),point=access(build,net);
-    const shop=shops.get(id)||{id,line:[],departing:[],served:0,revenue:0};
+    const previous=shops.get(id);
+    const shop=previous?.build===build?previous:{id,line:[],departing:[],served:0,revenue:0};
     Object.assign(shop,{build,def,front:M.shopFront(build),access:point,route:point?R.routeMap(net,point.entry):null});
     next.set(id,shop);
    }

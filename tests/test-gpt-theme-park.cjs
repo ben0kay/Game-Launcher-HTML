@@ -47,9 +47,34 @@ const elements={};for(const id of ['placement-hud','access-legend','pan-mode','b
 const statusNode={},cameraNode={},footerNode={hidden:false,append(...nodes){this.nodes=nodes}},hud=elements['placement-hud'];hud.append=function(...nodes){this.nodes=nodes};
 let layoutCalls=0,guestClosed=0,focusClass=false;
 const doc={querySelector:s=>s==='.bottom'?footerNode:cameraNode,body:{classList:{toggle:(_,v)=>{focusClass=v}}}};
-const focus=vm.runInNewContext('(()=>{let inPark=true,selected=null,trackEdit=null,selectedGuest=5,lastPointer=null,pathDrag=null;const isPath=()=>selected==="garden",isLand=()=>selected==="land";'+focusSource+';return {set(id,track=null){selected=id;trackEdit=track;syncPlacement()}}})()',{$:id=>elements[id],document:doc,status:statusNode,syncViewport:()=>layoutCalls++,closeGuest:()=>guestClosed++});
+const focus=vm.runInNewContext('(()=>{let inPark=true,selected=null,trackEdit=null,moving=null,selectedGuest=5,lastPointer=null,pathDrag=null;const isPath=()=>selected==="garden",isLand=()=>selected==="land";'+focusSource+';return {set(id,track=null,move=null){selected=id;trackEdit=track;moving=move;syncPlacement()}}})()',{$:id=>elements[id],M,document:doc,status:statusNode,syncViewport:()=>layoutCalls++,closeGuest:()=>guestClosed++});
 focus.set('garden');assert(footerNode.hidden&&!hud.hidden&&focusClass);assert(elements['build-rotate'].hidden);assert.equal(hud.nodes[0],cameraNode);assert.equal(hud.nodes[2],statusNode);assert.equal(guestClosed,1);
 focus.set('carousel');assert(!elements['build-rotate'].hidden);assert.equal(layoutCalls,1,'tool switch does not repeat layout');
 focus.set(null,{});assert(elements['build-rotate'].hidden);assert(footerNode.hidden);
 focus.set(null);assert(!footerNode.hidden&&hud.hidden&&!focusClass);assert.equal(footerNode.nodes[0],cameraNode);assert.equal(elements['pan-mode'].textContent,'✋ Pan');assert.equal(layoutCalls,2);
 console.log('GPT Theme Park Phase 2.1 rectangle, construction, save migration, UI and stable arcade link checks passed.');
+
+focus.set(null,null,{build:{id:'carousel'}});
+assert(footerNode.hidden);
+assert(!elements['build-rotate'].hidden);
+assert.equal(elements['pan-mode'].textContent,'× Cancel move');
+focus.set(null);
+assert(!footerNode.hidden);
+
+const movingPark=M.defaults();
+const paving=M.place(movingPark,'plaza',7,8).build;
+const bench=M.place(movingPark,'bench',7,8).build;
+M.place(movingPark,'tree',9,8);
+movingPark.cash=0;
+const beforeMove=structuredClone(movingPark);
+assert(!M.structureMovePlan(movingPark,bench,{x:9,z:8}).ok);
+assert.deepEqual(movingPark,beforeMove,'invalid moves are atomic');
+const benchMove=M.structureMovePlan(movingPark,bench,{x:8,z:8});
+assert(benchMove.ok,benchMove.reason);
+assert.deepEqual(movingPark,beforeMove,'preview must not change the source');
+assert(benchMove.builds.includes(paving));
+assert(!benchMove.builds.includes(bench));
+movingPark.builds=benchMove.builds;
+assert.equal(movingPark.cash,0,'moves are free');
+assert.deepEqual(M.normalize(structuredClone(movingPark)),movingPark);
+assert.deepEqual(M.prepareStructureEdit(movingPark,benchMove.build).builds,movingPark.builds.filter(b=>b!==benchMove.build));

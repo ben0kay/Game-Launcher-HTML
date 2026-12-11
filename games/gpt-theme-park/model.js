@@ -341,7 +341,16 @@ const ParkModel=(()=>{
   }
   return changed;
  }
- function place(s,id,x,z,rot=0){const r=check(s,id,x,z,rot);if(!r.ok)return r;const build={id,x,z,rot};const duration=constructionTime(id);if(duration)build.completesAt=s.minutes+duration;if(items[id].track)build.route={points:[],complete:false};s.builds.push(build);r.build=build;s.cash-=items[id].cost;return r}
+ function newBuild(s,id,x,z,rot){
+  const build={id,x,z,rot},duration=constructionTime(id);
+  if(duration)build.completesAt=s.minutes+duration;
+  if(items[id].track)build.route={points:[],complete:false};
+  return build;
+ }
+ function place(s,id,x,z,rot=0){
+  const r=check(s,id,x,z,rot);if(!r.ok)return r;
+  r.build=newBuild(s,id,x,z,rot);s.builds.push(r.build);s.cash-=items[id].cost;return r;
+ }
  // Fill the available tiles in a bounded rectangle with one transaction.
  const PATH_LIMIT=16;
  function pathRect(s,id,a,b,map=occupancy(s)){
@@ -403,6 +412,44 @@ const ParkModel=(()=>{
  function placeQueue(s,a,b){const r=queuePlan(s,a,b);if(r.ok){s.builds.push(...r.tiles);s.cash-=r.cost}return r}
  function removalReason(s,b){if(b?.id==='queue'&&queueChain(s,b.owner).at(-1)!==b)return 'Remove queue from its free end';if(items[b?.id]?.ports&&queueChain(s,ownerKey(b)).length)return 'Remove the ride queue from its end first';return ''}
  function remove(s,x,z){if(!inside(x,z))return false;const n=removalIndex(s,x,z);if(n===undefined||removalReason(s,s.builds[n]))return false;s.builds.splice(n,1);return true}
+ function prepareStructureEdit(s,b,{move=false}={}){
+  if(!s.builds.includes(b))return {ok:false,reason:'Select a placed object'};
+  if(b.id==='queue'&&move&&removalReason(s,b))return {ok:false,reason:'Move queues from the free end'};
+  const owner=b.id==='queue'?b.owner:items[b.id].ride?ownerKey(b):null;
+  const firstOrder=b.id==='queue'?b.order:0;
+  const builds=s.builds.filter(o=>o!==b&&!(o.id==='queue'&&o.owner===owner&&o.order>=firstOrder));
+  return {ok:true,builds};
+ }
+ function structureMovePlan(s,b,t,rot=b.rot,edit=prepareStructureEdit(s,b,{move:true})){
+  if(!edit.ok)return edit;
+  const item=items[b.id];
+  // Geometry applies the normal construction rules. Relocating has no purchase cost.
+  const work={...s,builds:edit.builds,cash:Math.max(s.cash,item.cost)},map=occupancy(work);
+  const target=item.service?shopPlacement(work,b.id,t,rot,map):
+   {x:t.x-Math.floor((rot%2?item.h:item.w)/2),z:t.z-Math.floor((rot%2?item.w:item.h)/2),rot};
+  const {x,z}=target;
+  rot=target.rot;
+  const f=footprint(b.id,x,z,rot);
+  if(same(b,target)&&rot===b.rot)return {ok:false,reason:'Choose a new location',f};
+  if(b.id==='queue'){
+   const q=queueInfo(work,b.owner,map);
+   if(!q?.chain.length)return {ok:false,reason:'The queue entrance stays attached to the ride',f};
+   if(!adjacent(q.tail,target))return {ok:false,reason:'The queue end must touch the previous tile',f};
+   const plan=queuePlan(work,q.tail,target,map);
+   if(!plan.ok)return {...plan,f};
+   const build=plan.tiles[0];
+   return {ok:true,build,builds:[...work.builds,build],f};
+  }
+  const checkResult=check(work,b.id,x,z,rot,map);
+  if(!checkResult.ok)return {...checkResult,f};
+  const build=newBuild(s,b.id,x,z,rot);
+  if(item.ride){
+   if(b.price!==undefined)build.price=b.price;
+   if(b.open!==undefined)build.open=b.open;
+  }
+  return {ok:true,build,builds:[...work.builds,build],f,
+   paving:shopPaving(work,build,map),sceneryBase:sceneryPaving(work,build,map)};
+ }
  function normalize(s){if(!s||![1,2,3].includes(s.version)||!Number.isFinite(s.minutes)||s.minutes<0||!Number.isFinite(s.cash)||s.cash<0||![0,1,2,4].includes(s.speed))return null;
  const out={version:3,minutes:s.minutes,cash:s.cash,speed:s.speed,builds:[]};if(s.version===1)return out;if(!Array.isArray(s.builds)||s.builds.length>2*KEY_COUNT)return null;
  if(s.parcels!==undefined){
@@ -458,6 +505,6 @@ const ParkModel=(()=>{
  }
  function prefs(raw,reduced=false){return {quality:[.75,1,1.5].includes(raw?.quality)?raw.quality:1,motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced}}
  function clock(minutes){const m=Math.floor(minutes)%1440;return {day:Math.floor(minutes/1440)+1,time:String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}}
- return {SAVE,PREF,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,buildingTagIds,buildingTags,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,shopFront,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,cells,occupancy,removalIndex,sceneryPaving,check,place,constructing,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock};
+ return {SAVE,PREF,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,buildingTagIds,buildingTags,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,shopFront,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,constructing,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;

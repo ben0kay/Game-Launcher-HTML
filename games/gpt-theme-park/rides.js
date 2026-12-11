@@ -43,7 +43,8 @@ const ParkRides=(()=>{
     }
     if(exit&&!(exitKey>=0&&net.distance[exitKey]>=0))warnings.push({...exit,kind:'exit',label:'Connect the exit to the gate'});
     const ready=!!(!M.constructing(b)&&(!M.items[b.id].track||track)&&q?.complete&&!warnings.length);
-    const r=rides.get(id)||{id,phase:'loading',angle:0,time:0,waiting:0,queue:[],riders:[],cycles:0,condition:100,revenue:0};
+    const previous=rides.get(id);
+    const r=previous?.build===b?previous:{id,phase:'loading',angle:0,time:0,waiting:0,queue:[],riders:[],cycles:0,condition:100,revenue:0};
     const queueLane=q?.complete?lane(q):null;
     const queueCapacity=queueLane?Math.floor(queueLane.length/QUEUE_SPACING)+1:0;
     Object.assign(r,{build:b,def,ready,track,duration,entryKey,exitKey,warnings,lane:queueLane,route:ready?routeMap(net,entryKey):null,queueCapacity});
