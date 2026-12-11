@@ -10,6 +10,7 @@ on:
       - 'tests/test-creation.cjs'
       - 'tests/test-texture.cjs'
       - 'tests/test-assets.cjs'
+      - 'tests/test-studio-lighting.cjs'
       - 'tests/test-environment.cjs'
       - 'tests/test-geography-edits.cjs'
       - 'tests/test-terrain-ui.cjs'
@@ -67,6 +68,8 @@ jobs:
           node --check creation/asset-renderer.js
           node --check creation/asset-app.js
           node tests/test-assets.cjs
+          node --check creation/studio-lighting.js
+          node tests/test-studio-lighting.cjs
           node --check creation/terrain-features.js
           node --check creation/terrain-environment.js
           node tests/test-environment.cjs

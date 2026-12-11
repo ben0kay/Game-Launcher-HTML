@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-asset-lighting-02b","date":"2026-12-11","area":"Creation Studio","summary":"Added Asset Tools lighting studio with nine environment presets, adjustable key/fill/rim lights, exposure, projected ground shadows and shared Phase 02B roadmap.","href":"creation-assets.html"},
   {"id":"2026-12-11-gps-detail-zoom-compat","date":"2026-12-11","area":"GPS","summary":"Preserved provider zoom-dependent colour expressions in enhanced geography and road styling.","href":"gps.html"},
   {"id":"2026-12-11-gps-geography-roads","date":"2026-12-11","area":"GPS","summary":"Added optional enhanced natural geography and road hierarchy to Nexus Dark, with reversible vector-layer styling and Battery Saver integration.","href":"gps.html"},
   {"id":"2026-12-11-core-06-modular-apps","date":"2026-12-11","area":"Nexus Core","summary":"CORE-06: separated five portal applications into feature styles, scripts and data, retained shared registries, updated kitchen offline caching and documented the standard workflow for new pages and modules.","href":"nexus-roadmap.html"},

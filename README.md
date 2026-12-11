@@ -18,7 +18,7 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 | `nexus-data.js` | Shared public calendar entries and watchlist; edit here to update both dashboard and dedicated pages. |
 | `nexus-dashboard.js`, `nexus-dashboard.css`, `nexus-history.js` | Dashboard widgets and device-local visit history. |
 | `planner.html`, `planner/` | Local-only Life Planner calendar, event editing and JSON backup/restore. |
-| `creation-studio.html`, `creation/`, `creation-*-roadmap.html` | Creation Studio terrain workshop, future tool pages and dedicated roadmaps. |
+| `creation-studio.html`, `creation/`, `creation-*-roadmap.html` | Creation Studio terrain, texture and asset workshops, future tool pages and dedicated roadmaps. |
 | `science-lab.html`, `science/` | Interactive Science Lab under News → Space & Technology. |
 | `news.html` | News Station personal RSS reader. |
 | `news/` | News UI assets, shared source catalogue and Python collector. |
@@ -249,6 +249,10 @@ Added Markers / Heat overlay / Both display control (Both default, device-local 
 Life Planner uses `bens-life-planner-v1` in browser localStorage, with a monthly calendar, selected-day view, upcoming events, categories, completion, editing/deletion and explicit JSON backup/merge. No account, synchronization, server upload or reminder notifications. Entries are not encrypted; same-origin scripts and someone with access to the browser may access them. Closing/reloading or ordinary Pages deployment normally retains storage; clearing site data or changing browser/profile does not. Invalid imports are rejected and failed storage writes preserve prior data.
 
 Science Lab is nested under the existing Space & Technology sub-tab (not a new homepage-level destination). Three interactive educational simulations: solar-system explorer (illustrative circular orbits and logarithmic display scale), Newtonian two-body satellite launch sandbox (velocity Verlet), and idealized planetary free-fall comparison. Controls include pause/play/reset and parameter sliders; animation is paused when hidden, reduced-motion preference respected. No external APIs, fees or shared data. Static syntax and pure numerical/date/storage-schema tests run via portal-tools workflow; full browser/device testing is separate.
+
+### Asset Tools — Lighting and environment (02B)
+
+`creation-assets.html` shares the portal navigation, tokens, themes and roadmap. `creation/studio-lighting.js` owns nine preview presets and reusable light/shadow math. `creation/asset-renderer.js` applies the key/fill/rim rig, ambient, exposure, tone mapping and optional ground shadows (stencil-projected mesh, up to seven samples). Lighting is preview-only; GLB/OBJ and asset recipes are unchanged. No HDR reflections or self-shadowing yet; live GPU/browser validation remains outstanding. See [Asset Tools roadmap](creation-assets-roadmap.html).
 
 ### Creation Studio — phases 1 and 2
 
