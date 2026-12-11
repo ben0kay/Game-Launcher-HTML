@@ -93,7 +93,7 @@ const ParkScene=(()=>{
  cylinder(x,.28,z,3.55,3.55,.20,palette.gold,48);
  cylinder(x,.48,z,.48,.48,3.05,palette.teal,24);cylinder(x,.48,z,1.0,.75,.20,palette.cream,24);
  for(let i=0;i<8;i++){const a=i*Math.PI/4,X=x+Math.cos(a)*2.5,Z=z+Math.sin(a)*2.5,col=i%2?palette.blue:palette.red;
- rod([X,.52,Z],[X,3.65,Z],.07,palette.gold,12);sphere(X,1.2,Z,.55,.37,.36,col);sphere(X+.31,1.53,Z,.25,.34,.24,col);sphere(X+.5,1.65,Z,.20,.16,.21,palette.cream)}
+ rod([X,.52,Z],[X,3.65,Z],.07,palette.gold,12);if(i===0){box(X,.48,Z,.94,.10,1.06,palette.teal);for(const side of [-1,1])box(X+side*.49,.58,Z,.07,.39,1.06,palette.gold);box(X,.58,Z-.50,.94,.39,.07,palette.teal);continue}sphere(X,1.2,Z,.55,.37,.36,col);sphere(X+.31,1.53,Z,.25,.34,.24,col);sphere(X+.5,1.65,Z,.20,.16,.21,palette.cream)}
  for(let i=0;i<32;i++){const a=i*Math.PI/16,b=(i+1)*Math.PI/16;const p=[x+3.45*Math.cos(a),3.4,z+3.45*Math.sin(a)],q=[x+3.45*Math.cos(b),3.4,z+3.45*Math.sin(b)],P=[x+1.8*Math.cos(a),4.55,z+1.8*Math.sin(a)],Q=[x+1.8*Math.cos(b),4.55,z+1.8*Math.sin(b)];const col=i%4<2?palette.red:palette.cream;quad(p,P,Q,q,col);tri([x,5.15,z],Q,P,col)}
  cylinder(x,3.27,z,3.5,3.5,.14,palette.gold,48);for(let i=0;i<24;i++){let a=i*Math.PI/12;sphere(x+3.44*Math.cos(a),3.25,z+3.44*Math.sin(a),.13,.13,.13,palette.cream,10,6)}
  sphere(x,5.2,z,.30,.35,.30,palette.gold);
@@ -165,8 +165,8 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
  // Reuse small low-poly visitor templates; upload one dynamic crowd batch.
  const guestTemplates=new Map();
  function guestTemplate(g){
-  if(guestTemplates.has(g.id))return guestTemplates.get(g.id);
-  const saved=verts;verts=[];const s=g.scale,chair=g.mobility==='wheelchair',bodyY=chair?.45:.48*s;
+  const seated=g.stage==='riding'&&!g.accessibleSeat&&g.mobility!=='wheelchair',cacheKey=seated?'seated':'normal';const cached=guestTemplates.get(g.id);if(cached?.key===cacheKey)return cached.data;
+  const saved=verts;verts=[];const s=g.scale,chair=g.mobility==='wheelchair',bodyY=chair?.45:seated?.12*s:.48*s;
   box(0,bodyY,0,.46*s,.60*s,.34*s,g.shirt);
   sphere(0,bodyY+.74*s,0,.26*s,.29*s,.25*s,g.skin,8,5);
   sphere(0,bodyY+.90*s,-.035,.265*s,.15*s,.25*s,g.hair,8,4);
@@ -174,10 +174,10 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
   if(chair){box(0,.28,0,.52,.13,.51,'#39495b');box(0,.38,-.26,.54,.55,.12,'#526578');
    for(const X of [-.32,.32]){sphere(X,.32,0,.065,.32,.32,'#344456',10,6);sphere(X,.32,0,.072,.19,.19,'#9eafbd',8,5)}box(0,.20,.34,.45,.08,.23,'#526578');box(0,.32,.16,.40,.15,.32,'#405474');
   }else{
-   for(const side of [-1,1]){box(side*.12*s,.12,0,.17*s,.37*s,.19*s,'#405474');box(side*.12*s,.08,.05,.20*s,.13*s,.29*s,'#3a4148')}
+   for(const side of [-1,1]){if(seated){box(side*.22*s,-.05,.10*s,.15*s,.15*s,.42*s,'#405474');box(side*.22*s,-.33*s,.27*s,.15*s,.35*s,.16*s,'#405474');box(side*.22*s,-.37*s,.34*s,.19*s,.12*s,.25*s,'#3a4148')}else{box(side*.12*s,.12,0,.17*s,.37*s,.19*s,'#405474');box(side*.12*s,.08,.05,.20*s,.13*s,.29*s,'#3a4148')}}
    if(g.mobility==='cane'){rod([.38*s,.10,.18],[.38*s,bodyY+.25*s,.10],.035,'#98633f',6);box(.38*s,bodyY+.24*s,.10,.13,.06,.10,'#e7bf84')}
   }
-  const data=new Float32Array(verts);verts=saved;guestTemplates.set(g.id,data);return data;
+  const data=new Float32Array(verts);verts=saved;guestTemplates.set(g.id,{key:cacheKey,data});return data;
  }
  let crowdData=new Float32Array(0);
  function crowd(guests,animate){
@@ -185,8 +185,8 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
   const templates=guests.map(guestTemplate),count=templates.reduce((n,t)=>n+t.length,0);
   if(crowdData.length<count)crowdData=new Float32Array(Math.max(count,crowdData.length*2,1024));
   let o=0;
-  for(let k=0;k<guests.length;k++){const g=guests[k],t=templates[k],a=g.heading,c=Math.cos(a),s=Math.sin(a),bob=animate&&g.mobility!=='wheelchair'?Math.abs(Math.sin(g.walk))*.055:0;
-   for(let i=0;i<t.length;i+=6){let x=t[i],y=t[i+1],z=t[i+2];if(animate&&g.mobility!=='wheelchair'&&y<.48*g.scale){z+=Math.sin(g.walk+(x<0?Math.PI:0))*.11*(1-y/(.48*g.scale))}crowdData[o++]=g.x+x*c+z*s;crowdData[o++]=y+.10+(g.y||0)+bob;crowdData[o++]=g.z-x*s+z*c;crowdData[o++]=t[i+3];crowdData[o++]=t[i+4];crowdData[o++]=t[i+5]}
+  for(let k=0;k<guests.length;k++){const g=guests[k],t=templates[k],a=g.heading,c=Math.cos(a),s=Math.sin(a),bob=animate&&g.stage!=='riding'&&g.mobility!=='wheelchair'?Math.abs(Math.sin(g.walk))*.055:0;
+   for(let i=0;i<t.length;i+=6){let x=t[i],y=t[i+1],z=t[i+2];if(animate&&g.stage!=='riding'&&g.mobility!=='wheelchair'&&y<.48*g.scale){z+=Math.sin(g.walk+(x<0?Math.PI:0))*.11*(1-y/(.48*g.scale))}crowdData[o++]=g.x+x*c+z*s;crowdData[o++]=y+.10+(g.y||0)+bob;crowdData[o++]=g.z-x*s+z*c;crowdData[o++]=t[i+3];crowdData[o++]=t[i+4];crowdData[o++]=t[i+5]}
   }
   if(!visitorMesh)visitorMesh={buffer:gl.createBuffer(),count:0};gl.bindBuffer(gl.ARRAY_BUFFER,visitorMesh.buffer);gl.bufferData(gl.ARRAY_BUFFER,crowdData.subarray(0,count),gl.DYNAMIC_DRAW);visitorMesh.count=count/6;return visitorMesh;
  }
