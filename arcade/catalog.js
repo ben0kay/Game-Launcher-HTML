@@ -3462,6 +3462,114 @@ const GAMES = [
             ]
           }
         ]
+      },
+      {
+        "id": "starfall-cohesion-v1",
+        "title": "Major Plan 4 — Frontier Cohesion & Final Gameplay Refinement",
+        "description": "Integration and polish based on the December 11 Starfall Frontier export, its changelog through Optional Update 18, and the implemented Sovereign finale. Assume all earlier three major plans are completed, including remaining optional companions, boarding, faction mini-stories, records, audio and visual work. Reinspect actual code at implementation time; reconcile existing systems instead of duplicating them. Preserve six campaign chapters, one-way expeditions, optional activities, top-down combat and performance. No second huge campaign or RTS-scale faction simulation.",
+        "phases": [
+          {
+            "id": "cohesion-audit",
+            "title": "Phase 1 — Integration audit, progression integrity & release safeguards",
+            "items": [
+              "Read current source, in-game changelog and completed roadmaps. Map each feature to its actual catalogue, runtime, UI, saved fields and consumers; distinguish implemented behavior from intended features. Remove stale future-phase text and correct misleading labels, without replacing working systems.",
+              "Fix Q spawn-test contamination: the reviewed killShip excludes test enemies from contract progress and boss persistence, but still drops ordinary loot and changes kill counters, earned-credit statistics, XP and standing. Propagate test provenance to descendants/pickups and exclude them from every genuine reward, record, mission and reputation path. Keep zero-reward practice hulks and make debug access clearly optional.",
+              "Audit save/jump/respawn transactions, unique boss flags, contract turn-ins, equipment ownership and pending rewards. Add a lightweight optional diagnostic harness for catalogue references, stable IDs, reward invariants and invalid numeric state. Preserve legacy profiles and legitimate earlier progress.",
+              "Check true standalone export: current markup references src/images/relay.jpg and src/images/menu-vista.jpg and Relay recordings use remote audio URLs. Package authorized assets or intentional local fallbacks/captions; test no-network startup, audio, save/load and overlay recovery. Do not claim remote media works offline without testing."
+            ]
+          },
+          {
+            "id": "cohesion-navigation",
+            "title": "Phase 2 — Expedition navigation, safe staging & one-way commitment",
+            "items": [
+              "Unify Galaxy Map, Journey Log, campaign objectives, station directory, route planner, discoveries and tracked contracts around a shared leg-aware destination record and waypoint resolver, with stable ID, position, access and resolved/active state. Keep historical markers clearly separate from reachable destinations.",
+              "Preserve forward-only jumps and hold-within-band preparation. Before committing, show campaign gate/readiness, fuel/O2, completed unclaimed contracts, incomplete jobs that will lapse and known optional sites left behind. Offer turn-in or route actions; never auto-complete jobs or introduce unrestricted backtracking.",
+              "Improve approximate route estimates using distance, fitted hull, actual travel speed, boost, supplies, known hazards and friendly station access. Use stationAccess consistently for docking, nearest safe harbor, emergency aid and respawn; inspect the fixed (120,120) respawn fallback when no friendly loaded dock exists.",
+              "Handle stale destinations including unloaded destroyed stations, spent POIs and defeated bosses. Test migration, hostile standing, low supplies, one-way commitment, postgame travel and mandatory story-site reachability."
+            ]
+          },
+          {
+            "id": "cohesion-contracts",
+            "title": "Phase 3 — Contracts, faction standings & encounter outcomes",
+            "items": [
+              "Use a typed shared gameplay event pipeline with provenance (pilot/companion/NPC, faction, target, leg, source, quantity). Current contractOnKill broadly counts non-neutral/non-player victims, and collectPickup calls contractOnMine for minerals from different sources. Match actual bounty requirements and distinguish extraction, salvage and supply delivery; do not silently redefine advertised contracts.",
+              "Keep supply contract progress synchronized whenever cargo changes, including crafting, selling, buying, loss and salvage. Reuse contractTurnIn's existing hold recheck and consumption. Ensure no duplicate payouts; define mining orders as extraction milestones or deliveries with clear labels.",
+              "Build a few context-sensitive jobs around existing convoy lanes, miner protection, fleet clashes, wreck yards and optional lairs: escort marked convoy, recover named wreck, investigate a signal, support a patrol. Use real existing targets and bounded outcomes rather than another random quest engine.",
+              "Connect participation to existing faction standing, local wire, station offers, survey log and completed faction mini-stories. Avoid passive or friendly-fire farming; preserve neutrality and amends. Handle destroyed/hostile issuers through a fair cancellation or explicit alternative; test jump lapse and reload."
+            ]
+          },
+          {
+            "id": "cohesion-economy",
+            "title": "Phase 4 — Coherent mining, salvage, crafting & outfitting",
+            "items": [
+              "Trace all eight minerals, salvage, refined goods, components, recipes, blueprints and equipment from acquisition through use/sale. Identify obsolete ingredients, contradictory unlocks, duplicate recipes and rewards with no use; make small catalogue fixes rather than adding more currencies.",
+              "Connect rich veins, oversized rocks, motherlodes and wreck yards to station crafting, contracts and outfit goals. Show actual 'used for' hints, next attainable upgrades and acquisition sources from shared definitions; distinguish sale price from crafting value.",
+              "Make existing station roles lightly meaningful: refinery for materials, shipyard for hulls, research for rare technology, military for combat gear, fuel/waystation for expedition support. Keep safe services and bounded stock/price differences; no complex dynamic market simulation.",
+              "Reconcile actual cargo limits and inventory counts with mining, pickups, salvage, crafting, transfers and UI. Correct the reviewed mineral pickup floater's hardcoded +1 for multi-unit gains; prevent silent loss. Preserve non-cargo campaign flags and grant-only modules.",
+              "Measure net income and time-to-useful-upgrade for mining, combat and exploration at each danger band. Keep all three viable and avoid forced repetitive grinding, trivial crafting profit loops or blanket price inflation."
+            ]
+          },
+          {
+            "id": "cohesion-interiors",
+            "title": "Phase 5 — Ship interiors that connect to actual ship systems",
+            "items": [
+              "Inspect completed Optional Update 20 before working. The reviewed interiorDeck uses one fixed layout, and NAV console contains Chapter I and 'future phase' hints. Replace legacy dialogue with actual campaign and postgame state.",
+              "Give hull families recognizable interiors using shared room/console definitions and existing movement/collision: compact light ship, armored heavy hull, mining/cargo and exploration layouts. Make bridge, reactor, life support, cargo and airlock reflect fitted equipment and hull role.",
+              "Bridge opens real navigation/routes; cargo console opens actual inventory; reactor displays heat/power and invokes existing controls; life support shows O2/endurance; fuel uses existing dock service. No parallel inventory, resource or stat systems. Keep quick exterior management available.",
+              "Keep interiors optional and safe; explicitly preserve pause behavior or restrict combat entry if necessary. Verify entering/exiting cannot reset cooldowns, heat, fuel or boss phases. Integrate already completed boarding with salvage and black-box objectives using the same rewards and persistence, not a second boarding system."
+            ]
+          },
+          {
+            "id": "cohesion-builds",
+            "title": "Phase 6 — Meaningful ship roles, loadouts & companion integration",
+            "items": [
+              "Audit available hulls, mounts, module bays, upgrades, specializations, power modes, blueprints and rare gear after all previous plans. Verify advertised modifiers apply and appear in effective stats. Emphasize distinct handling, endurance, mining, sensors, combat sustain and cargo rather than adding many hulls.",
+              "Improve existing outfit comparisons with effective DPS/range, energy/heat burden, shield recovery, actual supply endurance and cargo tradeoffs; readiness should reflect more than damage. Add optional named loadout presets for owned equipment with clear dock eligibility, preview and validation; never duplicate gear or silently purchase.",
+              "Integrate completed companion drones/wingmen from Optional Update 19 into actual targeting, damage attribution, kill/contract/reputation and pilot record systems. Display role/status/commands/recovery in existing views, bound populations and prevent AFK farming or duplicated rewards.",
+              "Test diverse ship builds against patrols, mining, fleet clashes and representative bosses. Make small measured adjustments to problematic extremes and preserve recognizable combat timing and art."
+            ]
+          },
+          {
+            "id": "cohesion-world",
+            "title": "Phase 7 — Connected regions, discoveries & living encounters",
+            "items": [
+              "Use existing seeded geography and entities to add small contextual relationships: a relay charts a nearby ruin, mining facilities have associated patrols or convoys, fleet clashes leave a charted salvage opportunity and local wire reports the outcome. No persistent war simulation.",
+              "Connect faction identity, station roles, convoy routes, rumors, hazards and POI affinities to each region's theme. Preserve quiet sectors, fixed group budgets, deterministic geography and safe approach lanes.",
+              "Let selected discoveries reveal one further existing POI, job or optional named warship through stable leg-aware IDs. Add a bounded set of short optional discovery chains, not an endless mission feed or mandatory rare spawns.",
+              "Use Discovery Index, survey record and codex to link discovered sites and resolved encounters. Keep secrets hidden until discovered. Test sector unload, convoy movement, old snapshots, cleared sites and procedural reproducibility; do not restamp defeated bosses."
+            ]
+          },
+          {
+            "id": "cohesion-postgame",
+            "title": "Phase 8 — Campaign continuity & rewarding postgame",
+            "items": [
+              "Review all six chapters as one continuous journey. Reconcile Relay dialogue, campaign journal, nav consoles, station rumors, codex and actual objective state. Remove obsolete future-phase messaging and repeated early tutorials.",
+              "Connect chapter milestones to existing regional gear, staging services and optional opportunities through concise context, without altering deterministic story gates, keys or boss rewards. Preserve optional play and alternative routes.",
+              "After Sovereign victory, expand Continue Exploring into a compact optional expedition board with reachable unresolved lairs, rare blueprint leads, advanced mining, discovery collections and distant legs. Never resurrect the Sovereign or add a compulsory new antagonist.",
+              "Use existing pilot records/collections from Optional Update 22; distinguish historical missed content from reachable goals under forward-only travel. Avoid impossible completion requirements. Preserve ending, Pact Laurel, all earned equipment and once-only victory record; test old completed saves and postgame travel."
+            ]
+          },
+          {
+            "id": "cohesion-interface",
+            "title": "Phase 9 — Unified interface, guidance & audiovisual consistency",
+            "items": [
+              "Reconcile dock, inventory, codex, guide, map, Journey, HUD, settings and changelog around shared names, icons, effective stats, controls and state. Keep compact neon layout and remove duplicate or stale information instead of redesigning everything.",
+              "Offer one consistent next-action display with selectable campaign waypoint, tracked contract or personal route; keep other goals accessible without HUD clutter. Respect user markers.",
+              "Unify Relay prerecorded audio, contextual captions, radio and alerts using priorities/cooldowns, including low supplies and boss warnings. Caption-only fallback is intentional; no synthesized replacement unless requested.",
+              "Audit Fleet Visual Plan 3 consistency in gameplay and preview scales, weapon emitters, newer Nexus/core-orb, station roles and companions. Retain caching and restrained effects. Check keyboard/touch and overlay pause ownership, particularly Q test bench versus interior power controls, escape/back and dock/interior transitions."
+            ]
+          },
+          {
+            "id": "cohesion-validation",
+            "title": "Phase 10 — Integrated playthrough, balance & release performance",
+            "items": [
+              "Perform a real clean-pilot playthrough from Haven to Sovereign and beyond after all phases. Test representative alternate chassis and mining/combat/exploration routes. Record measured time-to-gear, travel-to-action ratio, supplies, income, boss duration, deaths and readiness; distinguish observed outcomes from static review.",
+              "Test migrated profiles, test rewards, station access, cargo conservation, companion attribution, contract turn-in/lapse, depleted resources, hostile standing, respawn, retreat and boss persistence. Do not redo completed expansion content.",
+              "Stress-test asteroid fields, fleet clashes, capital fights, UI opening, convoy traffic and long expeditions with many saved sectors. Measure frame time, live entities, cache size, saves and autosave spikes; optimize measured problems with bounded updates/culling/cache limits.",
+              "Validate actual standalone HTML in a clean browser with networking disabled, media fallbacks, core actions, settings, save migration and keyboard/touch controls. Update changelog with verified changes and maintain regression checklist. Stop at a coherent polished game; no unrelated giant mechanics."
+            ]
+          }
+        ]
       }
     ]
   },
