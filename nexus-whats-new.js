@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-dungeon-04","date":"2026-12-11","area":"Creation Studio","summary":"Added interactive WebGL dungeon previews with theme-specific walls, floors, open doorway frames, optional ceilings and pillars, cutaway controls and 2D fallback.","href":"creation-dungeon.html"},
   {"id":"2026-12-11-gpt-theme-park-phase-01","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park Phase 1: launched a standalone 3D preview, main menu, park HUD, catalogue tabs, preview time controls, settings and local save/continue.","href":"arcade.html"},
   {"id":"2026-12-11-unit-simulation-02-03","date":"2026-12-11","area":"Creation Studio","summary":"SIM-02/03: added matched worker benchmarks, independent movement quality metrics, detailed phase timing, four targeting strategies and adjustable search budgets, retention and refresh cadence.","href":"creation-units.html"},
   {"id":"2026-12-11-gpt-theme-park-concept","date":"2026-12-11","area":"Arcade","summary":"Added GPT Theme Park as an independent planned tycoon concept with temporary artwork and a three-pass prototype plan alongside Wobble Park.","href":"arcade.html"},
