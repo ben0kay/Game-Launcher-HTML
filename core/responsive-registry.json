@@ -1285,6 +1285,12 @@
       "path": "portal-header.css",
       "kind": "grid",
       "key": "navigation-desktop"
+    },
+    {
+      "id": "nav-path-mobile",
+      "path": "core/navigation-path.js",
+      "kind": "matchMedia",
+      "key": "navigation-mobile"
     }
   ],
   "derivedQueries": {

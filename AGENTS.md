@@ -228,3 +228,8 @@ Load `core/performance.js?v=1` with defer on registered portal pages, before fea
 ### Tabbed Dev Options
 
 Keep Dev Options as a compact horizontal tab strip (Appearance, Homepage layout, Preview, Backup & reset, Performance). Add future settings panels as tabs rather than appending a long page. Use shared `core/tabs.js` (NexusTabs.connect) with native buttons, linked tabpanel IDs, keyboard arrows/Home/End, roving tabindex and hidden inactive panels. Keep the appearance form mounted across its three tabs so unsaved changes and the shared Save preferences action remain intact; backup and performance remain separate. Tabs do not persist or reset settings. Use existing design tokens, a horizontally scrollable strip on narrow screens, and no new portal navigation routes for these panels. Run node tests/test-dev-tabs.cjs.
+
+
+### Desktop navigation path
+
+The central navigation renderer owns hierarchical desktop branch groups and their parent associations. Generated subnavigation includes data-nexus-path-group/parent and the shared core/navigation-path.css/js assets; do not add hand-coded bubbles or arrows to feature pages. The helper positions each bubble and pointer relative to its active parent, using the shared navigation-mobile breakpoint. It only updates on layout/resize/font events, not a continuous loop. Preserve the original mobile navigation and static no-JavaScript links. Add new groups to the existing registry and regenerate with node core/sync-navigation.cjs; run navigation, responsive and theme tests.

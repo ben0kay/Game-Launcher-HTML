@@ -1,5 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const Path=require('../core/navigation-path.js');
 const {groups,routes}=require('../core/navigation-registry.cjs'),{renderPage,nav}=require('../core/navigation-renderer.cjs');
 const root=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
 for(const group of Object.values(groups)){assert(group.links.length>0);assert.equal(new Set(group.links.map(l=>l[0])).size,group.links.length);for(const [href] of group.links)assert(Object.hasOwn(routes,href),'Unregistered navigation target: '+href)}
@@ -7,6 +8,10 @@ assert(Object.keys(routes).length>=23);
 for(const [file,specs] of Object.entries(routes)){
  const html=read(file);
  assert.equal(renderPage(file,html),html,file+' navigation must be generated');
+ const pathGroups=[...html.matchAll(/data-nexus-path-group="([^"]+)" data-nexus-path-parent="([^"]+)"/g)];
+ assert.equal(pathGroups.length,specs.length-1,file+' branch groups');
+ for(let i=1;i<specs.length;i++){assert.equal(pathGroups[i-1][1],specs[i].group);assert.equal(pathGroups[i-1][2],specs.slice(0,i).reverse().find(s=>s.active!==null).group);}
+ assert.equal(html.includes('core/navigation-path.css?v=1'),specs.length>1);assert.equal(html.includes('core/navigation-path.js?v=1'),specs.length>1);
  for(const spec of specs){
   const g=groups[spec.group];assert(g.links.every(([href])=>fs.existsSync(path.join(root,href))),file);
   const markup=nav(spec);assert.equal([...markup.matchAll(/aria-current=/g)].length,spec.active===null?0:1,file);
@@ -21,4 +26,8 @@ assert(read('recipes.html').includes('<header class="portal-header"'));
 assert(read('kitchen-sw.js').includes('"recipes.html"'));
 assert(!read('recipes.html').includes('core/navigation-renderer.cjs'));
 assert.throws(()=>renderPage('unknown.html',''));
+assert.deepEqual(Path.placement(200,300,800),{offset:50,pointer:150});
+assert.deepEqual(Path.placement(25,300,800),{offset:0,pointer:25});
+assert.deepEqual(Path.placement(790,300,800),{offset:500,pointer:286});
+assert.deepEqual(Path.placement(70,400,400),{offset:0,pointer:70});
 console.log('Central navigation parity, active states, targets, regeneration and offline HTML verified');

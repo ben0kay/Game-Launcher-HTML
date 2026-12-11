@@ -371,3 +371,6 @@ All portal routes load a deferred shared performance helper. Dev Options shows l
 
 
 Dev Options uses five horizontal tabs for Appearance, Homepage layout, Preview, Backup & reset and Performance. Only the selected panel is visible; appearance edits survive tab switches until saved/reset. Shared `core/tabs.js` handles selection and keyboard navigation, and the tab strip scrolls horizontally on smaller screens.
+
+
+Desktop hierarchical navigation now groups submenus in compact rounded bubbles with parent-aligned pointers (Games → Creation Studio → tools, News → Space & Technology → tools). The central navigation renderer generates parent metadata and shared assets; mobile and no-JavaScript navigation remain unchanged.
