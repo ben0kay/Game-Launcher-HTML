@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.4.1
+# GPT Theme Park — v0.4.2
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -35,3 +35,7 @@ In Pan mode click a structure to replace the bottom construction toolbar with it
 The original 80 × 80 world-unit starter plot (40 × 40 owned tiles) remains unchanged in save coordinates. The surrounding landscape now extends from −80 to 160 on both horizontal axes: 240 × 240 world units, nine times the old land area. The model distinguishes LAND, STARTER and FRONTAGE metadata; construction remains confined to the original grid, not the wider landscape. Tall decorative walls sit outside the owned footprint and meet the gate. A public road runs across the landscape, with a coach stopping bay, marked crosswalk, pedestrian spine and large parking lot on the opposite side. The parking and drop-off areas are scenery only; no vehicle simulation or land acquisition is enabled. Park fits the starter plot and Land fits the broader landscape. Expanded pan/zoom limits and projection depth support the wider map. All frontage geometry is cached in the static terrain batch.
 
 The standalone navy skin uses compact horizontal PC controls and a wide inspector, preserves portrait touch targets, and does not change the game world palette. Existing save and settings keys are unchanged. Run `node tests/test-gpt-theme-park-grounds.cjs` for bounds, save compatibility, gate path and static geometry checks. Actual browser layout and GPU performance remain unverified.
+
+## Phase 4.2 — Coaster and construction polish
+
+The preset looping coaster occupies 12 × 12 tiles (24 × 24 world units) and costs $8,500. `coaster.js` defines a closed sampled track with one vertical inversion, independent of mesh generation for later train movement. It has a lift, drop, twin rails, cross ties, supports, covered station platform and parked train. Uses shared footprint, rotations, reserved entrances and exits, and automatically equips queue construction. It is explicitly excluded from the operating ride simulation until a later pass. In Pan mode selected structures have a cyan tint and footprint outline; elevated structure picking uses a projected bounding volume. Click the close button or empty ground to deselect. Right-click cancels active placement/demolition; right-drag retains rotation. Matching entrance/exit aprons extend into the existing ride footprint when connected, without adding build tiles or changing path connectivity. Run `node tests/test-gpt-theme-park-coaster.cjs` for the geometry and selection checks. Actual browser appearance remains unverified.
