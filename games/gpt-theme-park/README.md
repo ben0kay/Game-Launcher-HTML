@@ -1,10 +1,11 @@
-# GPT Theme Park — v0.4.3
+# GPT Theme Park — v0.4.5
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
 - `index.html` — menu and HUD.
 - `style.css` — responsive interface.
 - `navy.css` — compact dark game skin.
+- `track.js` — reusable track planning, curved routing and vehicle transforms.
 - `model.js` — catalogue, grid, construction, finances and saves.
 - `visitors.js` — shared path graph, visitor profiles, needs, arrivals, wandering and departure.
 - `scene.js` — WebGL geometry, materials, camera and ground picking.
@@ -43,3 +44,9 @@ The preset looping coaster occupies 12 × 12 tiles (24 × 24 world units) and co
 ## Phase 4.3 — Skyloop opens
 
 The former looping coaster prototype is now Skyloop, an operating ride with a themed station, large 3D billboard, three cars and twelve seat slots. `coaster.js` provides an arc-length track lookup, precomputed lift/drop/braking speed profile and fully oriented car/passenger transforms. The train runs one circuit per 24 simulation seconds, returns to the station, and discharges riders to the existing exit. Default ticket $9; preferred minimum three passengers, 14-second maximum loading wait. Wheelchair users cannot board this coaster because it has no accessible slot; the existing carousel retains its accessible platform. Price/open state persists; live passengers and cycle statistics regenerate on load. The inspector shows a cached model-derived preview, live capacity, queue and condition bars, status, price and revenue. Queue construction no longer stops at the first neighboring public path: extend the free end, and the current endpoint determines connection. For safety, close an occupied attraction and let guests finish before extending. No real coaster physics, safety simulation or manual track editing is included. Tests: `node tests/test-gpt-theme-park-skyloop.cjs`. Browser and phone verification remains outstanding.
+
+## Phase 4.4 — Player-built Splash Ride
+
+Build a Splash Ride station under Attractions ($4,200). The attached starter channel points out from the back. Click or tap park tiles to add control points, then click the gold return socket to close the loop. Right-click or press Undo point to remove the last point. Use Pan or Escape to leave a draft and Resume track in the station inspector to pick it up again, including after a save and reload. Points snap to tile centers and the water channel rounds each turn. Crossovers with other flat channels or with the same channel are rejected. Build the circuit before paving over it.
+
+Complete the circuit and connect its queue and exit to the gate to open the ride. One boat has four assigned seats and departs when full. Closing the ride allows a partial group to finish. Garden paths and plaza paving placed across a completed channel automatically form ramps and a tunnel. Leave public paving on both sides for a through route. Queue paving uses its own surface lanes.

@@ -8703,6 +8703,13 @@ const GAMES = [
             ]
           },
           {
+            "id": "gpt-park-044",
+            "title": "Phase 4.4 — Player-built Splash Ride",
+            "items": [
+              "Implemented: point-by-point flat water circuits with undo, rounded channels, four-seat boats and pedestrian underpasses where later public paving crosses a completed channel."
+            ]
+          },
+          {
             "id": "gpt-park-05",
             "title": "Phase 5 — Shops & visitor needs",
             "items": [

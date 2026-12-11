@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.4.3. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.4.5. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -63,6 +63,12 @@ Implemented: static preset 12 × 12 looping coaster, rotated shared access ports
 **Implemented — browser verification outstanding** · `gpt-park-043`
 
 Implemented: themed named station, operating 12-seat train following the closed 3D track, ride-specific seat transforms, extendable connected queues, model-derived thumbnails and improved management console. Full browser verification outstanding.
+
+### Phase 4.4 — Player-built Splash Ride
+
+**Implemented** · `gpt-park-044`
+
+Place a station, draw and undo track points, then close the circuit at the return socket. Rounded channels and four-seat boats share the same flat route. Public paving added afterward can descend through pedestrian underpasses. Flat ride-track intersections are blocked.
 
 ### Phase 5 — Shops & visitor needs
 

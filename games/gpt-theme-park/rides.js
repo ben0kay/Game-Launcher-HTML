@@ -2,6 +2,7 @@
 // Generic ride lifecycle. Queue progress is a scalar distance along a shared curved lane.
 const ParkRides=(()=>{
  const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js');
+ const T=typeof ParkTrack!=='undefined'?ParkTrack:require('./track.js');
  const C=typeof ParkCoaster!=='undefined'?ParkCoaster:(typeof require==='function'?require('./coaster.js'):null);
  const center=p=>({x:p.x*2+1,z:p.z*2+1}),key=p=>p.z*M.GRID+p.x;
  function routeMap(net,root){const next=new Int16Array(M.GRID*M.GRID).fill(-1),seen=new Uint8Array(next.length),q=[root];seen[root]=1;for(let i=0;i<q.length;i++){for(const n of net.neighbors(q[i]))if(!seen[n]){seen[n]=1;next[n]=q[i];q.push(n)}}return next}
@@ -15,16 +16,25 @@ const ParkRides=(()=>{
   return {pts,length};
  }
  function sample(l,s){const a=l.pts;s=Math.max(0,Math.min(l.length,s));let i=1;while(i<a.length-1&&a[i].s<s)i++;const p=a[i-1],q=a[i],t=(s-p.s)/Math.max(.00001,q.s-p.s);return {x:p.x+(q.x-p.x)*t,z:p.z+(q.z-p.z)*t,heading:Math.atan2(q.x-p.x,q.z-p.z)}}
- function seat(r,i){const slot=r.def.slots[i];if(r.def.kind==='coaster')return C.passenger(r.build,slot,r.phase==='running'?r.time/r.def.duration:0);const f=M.footprint(r.build.id,r.build.x,r.build.z,r.build.rot),a=r.build.rot*Math.PI/2+r.angle,c=Math.cos(a),s=Math.sin(a);return {x:(f.x+f.w/2)*2+slot.x*c-slot.z*s,z:(f.z+f.h/2)*2+slot.x*s+slot.z*c,y:slot.y,heading:-a}}
+ function trackPose(r){return T.pose(r.track,r.phase==='running'?r.time/r.duration:0)}
+ function seat(r,i){const slot=r.def.slots[i];
+  if(r.track){
+   const p=trackPose(r);
+   return {x:p.x+p.forward[0]*slot.forward+p.side[0]*slot.lateral,y:p.y+slot.y,
+    z:p.z+p.forward[2]*slot.forward+p.side[2]*slot.lateral,heading:Math.atan2(p.forward[0],p.forward[2])};
+  }
+ if(r.def.kind==='coaster')return C.passenger(r.build,slot,r.phase==='running'?r.time/r.def.duration:0);const f=M.footprint(r.build.id,r.build.x,r.build.z,r.build.rot),a=r.build.rot*Math.PI/2+r.angle,c=Math.cos(a),s=Math.sin(a);return {x:(f.x+f.w/2)*2+slot.x*c-slot.z*s,z:(f.z+f.h/2)*2+slot.x*s+slot.z*c,y:slot.y,heading:-a}}
  function create(){
   let rides=new Map(),net=null,park=null;
   function sync(builds,network){
    net=network;park={builds};const map=M.occupancy(park),next=new Map();
    for(const b of builds){const def=M.items[b.id]?.ride;if(!def||def.operational===false)continue;
     const id=M.ownerKey(b),q=M.queueInfo(park,id,map),exit=M.buildingPorts(b).find(p=>p.role==='exit'),entryKey=q?.connection?key(q.connection):-1,exitKey=exit?key(exit):-1;
-    const ready=!!(q?.complete&&q.chain.length&&entryKey>=0&&exitKey>=0&&net.distance[entryKey]>=0&&net.distance[exitKey]>=0);
+    const track=b.route?.complete?T.route(b,M.items[b.id]):null;
+    const duration=track?Math.max(8,track.length/M.items[b.id].track.speed):def.duration;
+    const ready=!!((!M.items[b.id].track||track)&&q?.complete&&q.chain.length&&entryKey>=0&&exitKey>=0&&net.distance[entryKey]>=0&&net.distance[exitKey]>=0);
     const r=rides.get(id)||{id,phase:'loading',angle:0,time:0,waiting:0,queue:[],riders:[],cycles:0,condition:100,revenue:0};
-    Object.assign(r,{build:b,def,ready,entryKey,exitKey,lane:ready?lane(q):null,route:ready?routeMap(net,entryKey):null,queueTiles:q?.chain.length||0});
+    Object.assign(r,{build:b,def,ready,track,duration,entryKey,exitKey,lane:ready?lane(q):null,route:ready?routeMap(net,entryKey):null,queueTiles:q?.chain.length||0});
     next.set(id,r);
    }rides=next;
   }
@@ -45,9 +55,9 @@ const ParkRides=(()=>{
    for(const r of rides.values()){
     if(!r.ready)continue;
     if(r.phase==='running'){
-     r.time+=dt;if(r.def.kind!=='coaster')r.angle=(r.angle+r.def.spinRate*dt)%(Math.PI*2);
+     r.time+=dt;if(r.def.spinRate)r.angle=(r.angle+r.def.spinRate*dt)%(Math.PI*2);
      for(const g of r.riders)Object.assign(g,seat(r,g.seat));
-     if(r.time>=r.def.duration){for(const g of r.riders)discharge(g,r);r.riders=[];r.phase='loading';r.time=0;r.waiting=0;r.cycles++;r.condition=Math.max(0,r.condition-.35)}
+     if(r.time>=r.duration){for(const g of r.riders)discharge(g,r);r.riders=[];r.phase='loading';r.time=0;r.waiting=0;r.cycles++;r.condition=Math.max(0,r.condition-.35)}
     }
     for(let i=0;i<r.queue.length;i++){
      const g=r.queue[i],limit=i===0?r.lane.length:Math.max(0,r.queue[i-1].queueS-1.55);
@@ -61,7 +71,8 @@ const ParkRides=(()=>{
      g.money-=fee;onPayment(fee);r.revenue+=fee;g.stage='riding';g.seat=slot;g.accessibleSeat=!!r.def.slots[slot].accessible;g.thought='riding';Object.assign(g,seat(r,g.seat));r.riders.push(g);
     }
     if(r.riders.length)r.waiting+=dt;else r.waiting=0;
-    if(r.riders.length===r.def.slots.length||r.riders.length>=r.def.minRiders&&r.waiting>=3||r.riders.length&&r.waiting>=r.def.wait){r.phase='running';r.time=0}
+    const partial=r.riders.length&&(!r.track||!open(r))&&(r.riders.length>=r.def.minRiders&&r.waiting>=3||r.waiting>=r.def.wait);
+    if(r.riders.length===r.def.slots.length||partial){r.phase='running';r.time=0}
    }
   }
   function protects(builds,b,guests){
@@ -79,6 +90,6 @@ const ParkRides=(()=>{
   }
   return {sync,destination,join,tick,protects,price,open,get rides(){return rides}};
  }
- return {create,lane,sample,seat};
+ return {create,lane,sample,seat,trackPose};
 })();
 if(typeof module!=='undefined')module.exports=ParkRides;
