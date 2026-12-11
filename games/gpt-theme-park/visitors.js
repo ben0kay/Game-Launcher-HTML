@@ -1,0 +1,85 @@
+'use strict';
+// Visitor foundation: one shared multi-source gate graph, no per-frame route searches.
+const ParkVisitors=(()=>{
+ const N=40,TILE=2,ROW=39,ROOT_MIN=18,ROOT_MAX=21,OUTSIDE=87.5;
+ const clamp=v=>Math.max(0,Math.min(100,v)),key=(x,z)=>z*N+x;
+ const center=k=>({x:(k%N+.5)*TILE,z:(Math.floor(k/N)+.5)*TILE});
+ const isPath=b=>b.id==='garden'||b.id==='plaza'||b.id==='queue';
+ function graph(builds){
+  const paths=new Set(builds.filter(isPath).map(b=>key(b.x,b.z))),distance=new Int16Array(N*N).fill(-1),next=new Int16Array(N*N).fill(-1),roots=[],queue=[];
+  function neighbors(k){const x=k%N,z=Math.floor(k/N);return [x>0?k-1:-1,x<N-1?k+1:-1,z>0?k-N:-1,z<N-1?k+N:-1].filter(n=>paths.has(n))}
+  for(let x=ROOT_MIN;x<=ROOT_MAX;x++){const k=key(x,ROW);if(paths.has(k)){roots.push(k);distance[k]=0;queue.push(k)}}
+  for(let i=0;i<queue.length;i++){const k=queue[i];for(const n of neighbors(k)){if(distance[n]>=0)continue;distance[n]=distance[k]+1;next[n]=k;queue.push(n)}}
+  return {paths,roots,distance,next,reachable:queue,neighbors};
+ }
+ const names={male:['Oliver','Noah','Leo','Ben','James','Amir','Lucas','Ethan','Kai','Oscar'],female:['Amelia','Sofia','Maya','Ava','Isla','Zoe','Nina','Grace','Lily','Chloe']};
+ const shirts=['#e86b5d','#3a9cc2','#edb33f','#846cbd','#35ac83','#e78da9','#6177b5','#f0a166'],skins=['#f0c29c','#b77e56','#8b5437','#e0a77d','#f7d6b3','#63412f'];
+ const thoughts={excited:{icon:'★',label:'Excited to explore',color:'gold'},curious:{icon:'?',label:'Looking around',color:'blue'},bored:{icon:'…',label:'Nothing to do',color:'gray'},hungry:{icon:'🍔',label:'Hungry',color:'orange'},thirsty:{icon:'💧',label:'Thirsty',color:'blue'},toilet:{icon:'WC',label:'Needs the toilet',color:'blue'},tired:{icon:'Zz',label:'Tired',color:'gray'},leaving:{icon:'↗',label:'Leaving the park',color:'gray'},unhappy:{icon:'☹',label:'Unhappy',color:'orange'}};
+ function create({random=Math.random,cap=36}={}){
+  let net=graph([]),guests=[],serial=0,spawnClock=0,arrivals=0,departures=0,activeCap=cap;
+  const rnd=(lo,hi)=>lo+(hi-lo)*random(),pick=a=>a[Math.min(a.length-1,Math.floor(random()*a.length))];
+  function make(root){
+   const gender=random()<.5?'male':'female',age=Math.floor(rnd(7,83)),ageGroup=age<13?'Child':age<19?'Teen':age<65?'Adult':'Older adult';
+   const d=random(),accessibility=d<.055?'Wheelchair user':d<.10?'Uses a walking aid':d<.14?'Low vision':d<.18?'Hearing impairment':'No specific access need';
+   const mobility=accessibility==='Wheelchair user'?'wheelchair':accessibility==='Uses a walking aid'?'cane':'walking';
+   const p=center(root),scale=ageGroup==='Child'?.72:ageGroup==='Teen'?.88:1;
+   return {id:++serial,name:pick(names[gender]),gender,age,ageGroup,accessibility,mobility,scale,shirt:pick(shirts),skin:pick(skins),hair:pick(['#4d392f','#6b4a32','#ad7a42','#2d3037','#ada4a0']),
+    x:p.x,z:OUTSIDE,node:null,target:root,previous:-1,stage:'arriving',inside:false,heading:Math.PI,pace:rnd(1.55,2.35)*(mobility==='cane'?.73:mobility==='wheelchair'?.93:1)* (ageGroup==='Child'?.92:1),walk:0,
+    hunger:rnd(8,55),thirst:rnd(10,58),toilet:rnd(4,45),energy:rnd(62,100),mood:rnd(68,94),boredom:0,patience:rnd(19,36),elapsed:0,thought:'excited',thinkIn:rnd(.5,2),turnWait:0};
+  }
+  function updateNetwork(builds){net=graph(builds)}
+  function canRemove(builds,b){
+   if(!isPath(b)||!guests.length)return true;
+   const n=graph(builds.filter(o=>o!==b));
+   return guests.every(g=>g.stage==='outside'||g.stage==='gone'||((g.node===null||n.distance[g.node]>=0)&&(g.target===null||n.distance[g.target]>=0)));
+  }
+  function setCap(n){activeCap=Math.max(1,Math.min(cap,n))}
+  function chooseNext(g){
+   if(g.stage==='leaving'){if(net.distance[g.node]===0){g.stage='outside';g.inside=false;g.target=null;return}g.target=net.next[g.node];return}
+   const options=net.neighbors(g.node).filter(n=>net.distance[n]>=0);
+   const preferred=options.filter(n=>n!==g.previous);
+   g.target=pick(preferred.length?preferred:options)??null;
+   // Tile zero is a valid node.
+   if(g.target===null&&options.includes(0))g.target=0;
+   if(g.target===null)g.turnWait=.5;
+  }
+  function thought(g){
+   if(g.stage==='leaving'||g.stage==='outside')return g.hunger>84?'hungry':g.thirst>84?'thirsty':g.toilet>84?'toilet':'leaving';
+   const needs=[['hungry',g.hunger],['thirsty',g.thirst],['toilet',g.toilet],['tired',100-g.energy]];
+   needs.sort((a,b)=>b[1]-a[1]);if(needs[0][1]>72)return needs[0][0];
+   if(g.boredom>55)return 'bored';if(g.mood<35)return 'unhappy';return g.elapsed<6?'excited':'curious';
+  }
+  function move(g,dt){
+   let destination;
+   if(g.stage==='outside')destination={x:g.x,z:OUTSIDE};
+   else if(g.target!==null&&g.target>=0)destination=center(g.target);
+   else return;
+   const dx=destination.x-g.x,dz=destination.z-g.z,d=Math.hypot(dx,dz),step=g.pace*dt;
+   if(d>.0001){g.heading=Math.atan2(dx,dz);g.walk+=Math.min(d,step)*5}
+   if(d>step){g.x+=dx/d*step;g.z+=dz/d*step;return}
+   g.x=destination.x;g.z=destination.z;
+   if(g.stage==='outside'){g.stage='gone';departures++;return}
+   if(g.stage==='arriving'){g.stage='wandering';g.inside=true;arrivals++}
+   g.previous=g.node;g.node=g.target;g.target=null;
+   chooseNext(g);
+  }
+  function step(dt){
+   if(!Number.isFinite(dt)||dt<=0)return;dt=Math.min(dt,.25);
+   spawnClock+=dt;if(net.roots.length&&guests.length<activeCap&&spawnClock>=2.6){spawnClock=0;guests.push(make(pick(net.roots)))}else if(!net.roots.length)spawnClock=Math.min(spawnClock,2.6);
+   for(const g of guests){
+    if(g.stage==='wandering'){
+     g.elapsed+=dt;g.hunger=clamp(g.hunger+dt*.68);g.thirst=clamp(g.thirst+dt*.95);g.toilet=clamp(g.toilet+dt*.60);g.energy=clamp(g.energy-dt*.51);g.boredom=clamp(g.elapsed/g.patience*100);g.mood=clamp(g.mood-dt*(.5+g.boredom*.018+Math.max(0,g.hunger-65,g.thirst-65,g.toilet-65)*.012));
+     if(g.elapsed>=g.patience||Math.max(g.hunger,g.thirst,g.toilet)>96||g.mood<18){g.stage='leaving';g.thought='leaving';if(g.target===null)chooseNext(g)}
+     else if(g.target===null){g.turnWait-=dt;if(g.turnWait<=0)chooseNext(g)}
+    }
+    move(g,dt);g.thinkIn-=dt;if(g.thinkIn<=0){g.thinkIn=rnd(.9,1.8);g.thought=thought(g)}
+   }
+   guests=guests.filter(g=>g.stage!=='gone');
+  }
+  function tick(dt){for(let left=Math.min(dt,1.5);left>1e-6;){const slice=Math.min(.1,left);step(slice);left-=slice}}
+  function stats(){const inside=guests.filter(g=>g.inside);return {inside:inside.length,arrivals,departures,mood:inside.length?Math.round(inside.reduce((sum,g)=>sum+g.mood,0)/inside.length):null}}
+  return {updateNetwork,canRemove,setCap,tick,stats,get guests(){return guests},get network(){return net}};
+ }
+ return {create,graph,center,isPath,thoughts};
+})();
+if(typeof module!=='undefined')module.exports=ParkVisitors;
