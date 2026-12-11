@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-unit-simulation-06","date":"2026-12-11","area":"Creation Studio","summary":"SIM-06: terrain presets, per-army slope and clearance regions, unreachable-target rejection, swept movement and separation legality, and terrain diagnostics.","href":"creation-units.html"},
   {"id":"2026-12-11-fantasy-map-04","date":"2026-12-11","area":"Creation Studio","summary":"Fantasy Map Studio FMS-04 adds an interactive WebGL miniature world with raised terrain, biome colours, water, orbit controls and zoom-based mesh detail.","href":"creation-fantasy.html"},
   {"id":"2026-12-11-gpt-theme-park-phase-031","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.3.1: rotated merry-go-round previews, entrance and exit markers, automatic queue tool and single-line ride-owned queues with curved corners and public paving connections.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-phase-03","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.3: gate-connected visitors, individual needs and boredom, accessible character variants, thought bubbles, guest inspection and main-menu update history.","href":"arcade.html"},
