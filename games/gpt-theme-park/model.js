@@ -142,6 +142,7 @@ const ParkModel=(()=>{
   ride:{kind:'track',appeal:['family','water'],price:6,minRiders:4,wait:18,slots:Array.from({length:4},(_,i)=>({forward:i<2?.39:-.42,lateral:i%2?.32:-.32,y:.23,accessible:false}))},
   ports:[{role:'entrance',x:1,z:4,dx:0,dz:1,apron:1.5},{role:'exit',x:4,z:4,dx:0,dz:1,apron:1.5}]},
  lemonade:{name:'Lemonade stand',cat:'shops',w:2,h:2,cost:450,tags:['drinks'],service:{effects:{thirst:{threshold:60,relief:50}},price:3,seconds:1.5,capacity:2,unit:'drink',servedThought:'refreshed',moodBonus:12,visitRelief:8,seekWithoutShop:true}},
+ balloon_shop:{name:'Balloon gift shop',cat:'shops',w:2,h:2,cost:850,height:4.25,tags:['gifts','souvenirs'],construction:{shell:4,finish:4,style:'shop'},walkIn:true},
  burger:{name:'Burger stand',cat:'shops',w:2,h:2,cost:600,tags:['food'],service:{effects:{hunger:{threshold:60,relief:55}},price:5,seconds:2,capacity:2,unit:'burger',servedThought:'fed'}},
  tree:{name:'Shade tree',cat:'scenery',w:1,h:1,cost:90},flower:{name:'Flower bed',cat:'scenery',w:1,h:1,cost:55},bench:{name:'Park bench',cat:'scenery',w:1,h:1,cost:75,tags:['seating']},
  pine:{name:"Pine tree",cat:'scenery',w:1,h:1,cost:110,height:3.7},
@@ -169,7 +170,7 @@ const ParkModel=(()=>{
  lily_pond:{name:"Lily pond",cat:'scenery',w:3,h:2,cost:540,height:1}
  };
  const sceneryGroups=[{"key":"trees","title":"Trees","icon":"tree","ids":["tree","pine","birch","maple","palm"]},{"key":"flowers","title":"Flowers","icon":"flower","ids":["flower","roses","tulips","sunflowers","flower_island"]},{"key":"shrubs","title":"Shrubs","icon":"shrubs","ids":["shrub","hedge","topiary","ornamental_grass","hedge_row"]},{"key":"furniture","title":"Furniture","icon":"bench","ids":["bench","iron_bench","picnic","bin","garden_gazebo"]},{"key":"decor","title":"Decor","icon":"decor","ids":["lantern","tall_lamp","fountain","statue","grand_fountain","lily_pond"]}];
- const catalogue={paths:{title:'Paths',icon:'path',ids:['garden','plaza','queue']},rides:{title:'Attractions',icon:'wheel',ids:['carousel','coaster','splash']},shops:{title:'Food & shops',icon:'shop',ids:['lemonade','burger']},scenery:{title:'Scenery',icon:'tree',ids:sceneryGroups.flatMap(g=>g.ids),groups:sceneryGroups},staff:{title:'Staff',icon:'staff',future:['Janitor','Mechanic','Entertainer']},manage:{title:'Park management',icon:'chart',ids:['land'],future:['Finances','Guest thoughts','Park rating']}};
+ const catalogue={paths:{title:'Paths',icon:'path',ids:['garden','plaza','queue']},rides:{title:'Attractions',icon:'wheel',ids:['carousel','coaster','splash']},shops:{title:'Food & shops',icon:'shop',ids:['lemonade','burger','balloon_shop']},scenery:{title:'Scenery',icon:'tree',ids:sceneryGroups.flatMap(g=>g.ids),groups:sceneryGroups},staff:{title:'Staff',icon:'staff',future:['Janitor','Mechanic','Entertainer']},manage:{title:'Park management',icon:'chart',ids:['land'],future:['Finances','Guest thoughts','Park rating']}};
  const categoryTags={paths:'path',rides:'ride',shops:'shop',scenery:'scenery',staff:'staff',manage:'management'};
  const rideTypeTags={coaster:'coaster',track:'water-ride',flat:'flat-ride'};
  const sceneryGroupById=new Map(sceneryGroups.flatMap(group=>group.ids.map(id=>[id,group.key])));
@@ -178,7 +179,7 @@ const ParkModel=(()=>{
   'land-expansion':'Land expansion','public-path':'Public path','garden-path':'Garden path',
   'plaza-paving':'Plaza paving','queue-path':'Queue path',
   coaster:'Coaster','water-ride':'Water ride','flat-ride':'Flat ride',
-  food:'Food',drinks:'Drinks',hunger:'Hunger',thirst:'Thirst',toilet:'Toilet',energy:'Rest',
+  food:'Food',drinks:'Drinks',gifts:'Gifts',souvenirs:'Souvenirs',hunger:'Hunger',thirst:'Thirst',toilet:'Toilet',energy:'Rest',
   gentle:'Gentle',family:'Family',thrill:'Thrill',water:'Water',
   seating:'Seating',shelter:'Shelter','waste-disposal':'Waste disposal',
   ...Object.fromEntries(sceneryGroups.map(group=>[group.key,group.title]))
@@ -217,7 +218,7 @@ const ParkModel=(()=>{
  function removalIndex(s,x,z,map=occupancy(s)){if(!inside(x,z))return undefined;const k=tileKey({x,z});return map.scenery?.get(k)??map.get(k)}
  function sceneryPaving(s,b,map=occupancy(s)){if(items[b.id]?.cat!=='scenery')return null;for(const k of cells(footprint(b.id,b.x,b.z,b.rot))){const base=s.builds[map.get(k)];if(publicPath(base?.id))return base.id}return null}
  function shopFront(b) {
-  if(!items[b.id]?.service)return null;
+  if(items[b.id]?.cat!=='shops')return null;
   const f=footprint(b.id,b.x,b.z,b.rot),[dx,dz]=[[0,1],[-1,0],[0,-1],[1,0]][b.rot];
   const x=f.x+(f.w-1)/2,z=f.z+(f.h-1)/2,depth=dx?f.w:f.h,width=dx?f.h:f.w;
   const edge=(depth+1)/2,offset=(width-1)/2;
@@ -236,7 +237,7 @@ const ParkModel=(()=>{
  }
  function shopPlacement(s,id,t,rotation,map=occupancy(s)) {
   const f=footprint(id,0,0,rotation),fallback={id,x:t.x-Math.floor(f.w/2),z:t.z-Math.floor(f.h/2),rot:rotation};
-  if(!items[id].service)return fallback;
+  if(items[id].cat!=='shops')return fallback;
   if(shopPaving(s,fallback,map)&&check(s,id,fallback.x,fallback.z,rotation,map).ok)return fallback;
   const candidates=[];
   for(let rot=0;rot<4;rot++){

@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.14. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.15. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -400,3 +400,9 @@ Low safety fence panels follow the existing footprint with port-aligned openings
 ### Structure relocation and direct removal
 
 Implemented in v0.5.14. The regular-mode inspector can move or trash placed objects. Moves preview before committing and reuse construction validation. Ride stations relocate with fresh track and queue layouts. Public paving stays in place, and in-use visitor facilities remain protected.
+
+### Balloon gift shop — asset foundation
+
+**Implemented model and construction only** · v0.5.15
+
+Buildable walk-in souvenir shop with stable tags, shared path-facing placement, staged shell/roof/ornament construction and existing save compatibility. Future visitor-life phases will add shopping preferences, entry/exit and balloon carrying with happiness effects; no retail service is active yet.

@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.14
+# GPT Theme Park — v0.5.15
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -149,3 +149,7 @@ Build cards show category-first tag hierarchies. The inspector shows the full se
 Tap or click a placed buildable with the glove to inspect it. **Move** previews a new footprint. Click to place on desktop, or tap once to preview and again on the same tile to confirm on touch. The source stays in place until the move succeeds. Cancel returns to regular selection. Moving is free. **Trash** removes the selected object without a refund.
 
 Moving a ride removes its old custom track and associated queue, keeps public paving, and places a fresh station at the new location. Draw a new circuit where applicable and connect a new queue. Ride prices and open settings carry over. Queue endpoints can be moved, and trashing a queue tile trims that tile and the segment beyond it. Occupied rides, shops and paths needed for guest access are protected.
+
+## v0.5.15 — Balloon gift shop
+
+A $850, 2 × 2 walk-in Balloon gift shop uses stable ID `balloon_shop` and Shop, Gifts and Souvenirs tags. A real open doorway, decorative displays, pastel walls, teal roof, striped awning and fixed roof balloon ornaments. It snaps its door toward public paving using shared shop placement without registering a visitor service. Four park-clock minutes of shell construction followed by four minutes of roof and decoration finishing take four seconds at normal speed. The shared construction timer respects pause/speed and saves in-progress builds. No visitor shopping, interior movement, balloon purchases, prices per item, held items or happiness effects are implemented. Offline cache updated; real browser appearance remains to be verified.
