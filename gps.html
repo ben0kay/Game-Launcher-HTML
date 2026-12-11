@@ -59,10 +59,19 @@ body[data-gps-skin=nexus-dark] #step-list li.active{color:#8de8ff}
 .map-shell.driving-hud #nav-next{font-size:clamp(21px,4vw,28px)}
 .map-shell.driving-hud #map-speed{font-size:clamp(19px,4vw,27px)}
 /* nexus-responsive:gps-html-10:start */@media(max-height:500px) and (orientation:landscape)/* nexus-responsive:gps-html-10:end */{.map-shell.driving-hud .map-bottom{max-width:48%}}
-</style></head><body><header class="portal-header"><div class="portal-inner"><a class="portal-brand" href="index.html"><span class="portal-mark" aria-hidden="true"><img src="nexus-icon.svg" alt="" width="34" height="34"></span><span>BEN'S NEXUS</span></a><nav class="portal-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="arcade.html">Games</a><a href="recipes.html">Recipes</a><a href="news.html">News</a><a href="watchlist.html">Watchlist</a><a href="planner.html">Life Planner</a><a href="gps.html" aria-current="page">GPS</a></nav></div></header><main><div class="bar"><div><div class="phase">Nexus / Navigation lab</div><h1>GPS Navigator</h1><p>Live navigation · address search · road routes · local trip tools</p></div><div class="fields"><label class="skin-picker" for="gps-skin">Skin <select id="gps-skin"><option value="classic">Classic</option><option value="nexus-dark">Nexus Dark</option></select></label><button id="start" class="primary">Start GPS</button><button id="stop" disabled>Stop</button></div></div><div class="bar"><span id="status" role="status">GPS off — start when ready</span><span id="wake-state" class="note">Screen normal</span></div><div class="map-shell" id="map-shell"><div id="map" aria-label="Interactive street map"></div><div class="map-top"><form id="search-form" class="search-box"><input id="search-query" type="search" maxlength="180" placeholder="Search address or place" aria-label="Search address or place" required><button type="submit" id="search-button" aria-label="Search">⌕</button></form><div id="search-results" class="search-results" hidden></div><div id="nav-banner" class="nav-banner" hidden><div id="nav-symbol" aria-hidden="true">↑</div><div><strong id="nav-next">Choose a destination</strong><span id="nav-instruction"></span></div></div></div><div class="map-tools"><button id="map-skin" aria-label="Switch GPS skin" title="Switch GPS skin">◈</button><button id="map-more" aria-label="More map tools" title="More map tools" aria-pressed="false">⋯</button><button id="expand" aria-label="Toggle full screen" title="Full screen">⛶</button><button id="map-locate" aria-label="Start GPS or recenter" title="My location">◎</button><button id="map-heading" aria-label="Toggle heading up" title="Compass · toggle heading up" aria-pressed="true">N</button><button id="map-drive" aria-label="Toggle adaptive driving camera" title="Adaptive driving camera" aria-pressed="true">◉</button><button class="secondary-tool" id="map-tilt" aria-label="Toggle tilt" title="Tilt map" aria-pressed="false">3D</button><button class="secondary-tool" id="map-night" aria-label="Toggle night map" title="Dim map" aria-pressed="false">◐</button><button class="secondary-tool" id="map-voice" aria-label="Toggle spoken directions" title="Voice guidance" aria-pressed="false">♪</button><button class="secondary-tool" id="map-pick" aria-label="Pick destination on map" title="Pick waypoint" aria-pressed="false">⌖</button><button class="secondary-tool" id="map-smooth" aria-label="Toggle smooth GPS" title="Smooth GPS" aria-pressed="true">≈</button><button class="secondary-tool" id="map-stop" aria-label="Stop GPS tracking" title="Stop GPS" disabled>■</button><button id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button></div><div class="map-bottom"><div class="map-gps-mode"><span id="map-fix-rate">GPS — Hz</span><span id="map-render-mode">Smooth GPS</span></div><div class="map-telemetry"><div><strong id="map-speed">—</strong><small>km/h</small></div><div class="map-trip-metric"><strong id="map-trip">0 m</strong><small>Travelled</small></div><div><strong id="nav-distance">—</strong><small>Remaining</small></div><div><strong id="nav-time">—</strong><small>Time left</small></div><div><strong id="nav-eta">—</strong><small>ETA</small></div></div><div class="map-actions"><select id="travel-mode" aria-label="Travel mode"><option value="car">Driving</option><option value="bike">Cycling</option><option value="foot">Walking</option></select><button id="directions" class="primary">Directions</button><button id="navigate" disabled>Start guidance</button><button id="end-nav" hidden>End</button></div><div id="nav-status" class="nav-status" role="status">Choose a destination, then get directions.</div><div class="provider-credit"><span id="vector-credit" hidden>Map: <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> · </span>Search: <a href="https://github.com/komoot/photon" target="_blank" rel="noopener">Photon</a> · Routes: <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">FOSSGIS / OSRM</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Fix the map</a></div></div></div><p id="map-state" class="note" role="status"></p><p id="skin-status" class="note" role="status"></p><div class="controls"><button id="follow" aria-pressed="true">Following GPS</button><label><input type="checkbox" id="heading" checked>Heading up</label><label><input type="checkbox" id="tilt">Tilt view</label><label><input type="checkbox" id="night">Dim map</label><label><input type="checkbox" id="awake" checked>Keep awake</label><label><input type="checkbox" id="smooth-gps" checked>Smooth GPS</label></div><div class="drive-settings"><label><input type="checkbox" id="adaptive-camera" checked> Adaptive driving camera</label><label>Driving tilt <select id="drive-pitch" aria-label="Driving camera tilt"><option value="0">Flat</option><option value="25">25°</option><option value="38" selected>38°</option><option value="50">50°</option></select></label><label><input type="checkbox" id="auto-hud" checked> Automatic driving HUD</label><span id="drive-state" role="status">Ready for driving guidance</span></div><div class="readings"><div class="metric"><small>Speed km/h</small><strong id="speed">—</strong></div><div class="metric"><small>Accuracy</small><strong id="accuracy">—</strong></div><div class="metric"><small>Heading</small><strong id="course">—</strong></div><div class="metric"><small>Trip distance</small><strong id="trip">0 m</strong></div><div class="metric"><small>Direct distance</small><strong id="remaining">—</strong></div><div class="metric"><small>Waypoint bearing</small><strong id="direction">—</strong></div></div><p class="note">Position: <span id="coords">—</span> · Speed and heading depend on device availability.</p><section class="panel gps-phase5"><div class="phase">Phase 5 · Smooth GPS</div><h2>GPS responsiveness</h2><div class="readings gps-diagnostics"><div class="metric"><small>Real GPS fix rate</small><strong id="fix-rate">— Hz</strong></div><div class="metric"><small>Last fix age</small><strong id="fix-age">—</strong></div><div class="metric"><small>Display mode</small><strong id="render-mode">Smooth</strong></div><div class="metric"><small>Prediction</small><strong id="prediction-state">—</strong></div></div><p class="note">Smooth mode animates the arrow and following camera at up to 60 updates per second, filters small stationary drift and briefly predicts motion using reliable speed and course. Toggle Smooth GPS to compare against the original fix-driven view. Both modes request fresh high-accuracy fixes; trip distance, routing and turn guidance use actual readings only. The phone and browser determine the real fix rate.</p></section><div class="legend"><span style="--line:#26c4a3">Trip trail</span><span style="--line:#a98aff">Imported path</span><span data-road-legend style="--line:#327cff">Road route</span><span style="--line:#f3a53d">Direct line (not a road route)</span></div><div class="panels"><section class="panel"><div class="phase">Phase 2 · Waypoint & route</div><h2 id="target">No waypoint</h2><div class="controls"><label><input type="checkbox" id="pick">Tap map to select waypoint</label><button id="clear">Clear waypoint</button></div><div class="fields"><input id="lat" type="number" step="any" placeholder="Latitude" aria-label="Latitude"><input id="lng" type="number" step="any" placeholder="Longitude" aria-label="Longitude"><button id="set">Set</button></div><label class="note" for="gpx">Import a GPX track or route from your device</label><div class="fields"><input id="gpx" type="file" accept=".gpx,application/gpx+xml"><button id="clear-route">Clear path</button></div><p id="route-info">No imported route</p><p class="note">Direct distance is straight-line distance. Use Directions above for an actual road, cycling or walking route.</p></section><section class="panel"><div class="phase">Phase 3 · Trip tools</div><h2>Local places & tracking</h2><div class="fields"><input id="name" maxlength="80" placeholder="Waypoint name" aria-label="Waypoint name"><button id="save">Save place</button></div><div class="fields"><select id="favorites" aria-label="Saved places"></select><button id="delete">Delete selected</button></div><div class="controls"><label><input type="checkbox" id="record" checked>Trip trail</label><button id="reset">Reset trip</button><label><input type="checkbox" id="voice">Voice guidance & arrival alerts</label></div><p class="note">Favorites stay on this browser. Trip trail is session-only. GPS tracking and trip measurements run locally. Search terms go to Photon; route origin and destination go to FOSSGIS, which logs requests.</p></section></div><section class="panel" style="margin-top:10px"><div class="phase">Phase 4 · Sat Nav</div><h2>Route instructions</h2><label><input id="auto-reroute" type="checkbox"> Automatically recalculate when off route (sends updated location to FOSSGIS)</label><ol id="step-list"><li>No road route loaded.</li></ol><p class="note">Estimated times use the route service's typical speeds, not live traffic. Search and routing use free public servers for light personal use; availability is not guaranteed. Search for public places rather than sensitive information. <a href="https://routing.openstreetmap.de/about.html">Routing policy</a> · <a href="https://github.com/komoot/photon#demo-server">Search policy</a>.</p></section><details class="panel" style="margin-top:10px"><summary>Development phases & limitations</summary><p>Phase 1: GPS, speed, follow mode, heading rotation and street map. Phase 2: manual waypoints, straight-line bearing and imported GPX. Phase 3: saved places, trail, tilted view, dim mode, keep-awake and optional spoken proximity alert.</p><p>Phase 4: submitted address/place search, route planning by travel mode, approximate route progress, turn cards, optional speech and opt-in rerouting. Full-screen uses the same live GPS session and trip counters.</p><p>Nexus Dark: optional skin with OpenFreeMap vector streets, reduced points of interest, cyan guidance and compact controls. Classic remains available; skin selection is saved on this browser. Vector map requests go to OpenFreeMap; if the style cannot load, a tinted original map is used. No paid API key is required.</p><p>Driving camera: adaptive zoom uses reliable measured speed and approaching turns during car guidance. The driving tilt and automatic HUD are optional. Manual map movement or zoom pauses adaptation until re-centred. Completed route segments and the next maneuver are highlighted from matched route progress, not predicted GPS coordinates.</p><p>Phase 5: fresh GPS fixes, measured fix frequency, smooth arrow and camera, bounded short-term prediction and stationary jitter filtering. Toggle Smooth GPS for the original display.</p></details><p class="alert">Experimental navigator — set up while stationary. Use an established navigation app for actual driving directions. Mobile browsers may suspend GPS when backgrounded or locked. Internet is needed for map tiles, search and new routes. Guidance is experimental and may misidentify turns or route progress.</p></main><script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script><script>
+
+/* GPS-VISUAL4: performance controls and compact diagnostics. */
+.gps-performance{margin:10px 0}
+.gps-performance summary{cursor:pointer;font-weight:650}
+.gps-performance .perf-options{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:10px 0}
+.gps-performance .perf-options label{display:flex;align-items:center;gap:6px}
+.gps-performance .perf-options select{padding:6px 9px}
+.gps-performance .gps-diagnostics .metric strong{font-variant-numeric:tabular-nums}
+.map-tools #map-perf{font-size:14px;font-weight:700}
+</style></head><body><header class="portal-header"><div class="portal-inner"><a class="portal-brand" href="index.html"><span class="portal-mark" aria-hidden="true"><img src="nexus-icon.svg" alt="" width="34" height="34"></span><span>BEN'S NEXUS</span></a><nav class="portal-nav" aria-label="Main navigation"><a href="index.html">Home</a><a href="arcade.html">Games</a><a href="recipes.html">Recipes</a><a href="news.html">News</a><a href="watchlist.html">Watchlist</a><a href="planner.html">Life Planner</a><a href="gps.html" aria-current="page">GPS</a></nav></div></header><main><div class="bar"><div><div class="phase">Nexus / Navigation lab</div><h1>GPS Navigator</h1><p>Live navigation · address search · road routes · local trip tools</p></div><div class="fields"><label class="skin-picker" for="gps-skin">Skin <select id="gps-skin"><option value="classic">Classic</option><option value="nexus-dark">Nexus Dark</option></select></label><button id="start" class="primary">Start GPS</button><button id="stop" disabled>Stop</button></div></div><div class="bar"><span id="status" role="status">GPS off — start when ready</span><span id="wake-state" class="note">Screen normal</span></div><div class="map-shell" id="map-shell"><div id="map" aria-label="Interactive street map"></div><div class="map-top"><form id="search-form" class="search-box"><input id="search-query" type="search" maxlength="180" placeholder="Search address or place" aria-label="Search address or place" required><button type="submit" id="search-button" aria-label="Search">⌕</button></form><div id="search-results" class="search-results" hidden></div><div id="nav-banner" class="nav-banner" hidden><div id="nav-symbol" aria-hidden="true">↑</div><div><strong id="nav-next">Choose a destination</strong><span id="nav-instruction"></span></div></div></div><div class="map-tools"><button id="map-skin" aria-label="Switch GPS skin" title="Switch GPS skin">◈</button><button id="map-more" aria-label="More map tools" title="More map tools" aria-pressed="false">⋯</button><button id="expand" aria-label="Toggle full screen" title="Full screen">⛶</button><button id="map-locate" aria-label="Start GPS or recenter" title="My location">◎</button><button id="map-heading" aria-label="Toggle heading up" title="Compass · toggle heading up" aria-pressed="true">N</button><button id="map-drive" aria-label="Toggle adaptive driving camera" title="Adaptive driving camera" aria-pressed="true">◉</button><button class="secondary-tool" id="map-tilt" aria-label="Toggle tilt" title="Tilt map" aria-pressed="false">3D</button><button class="secondary-tool" id="map-night" aria-label="Toggle night map" title="Dim map" aria-pressed="false">◐</button><button class="secondary-tool" id="map-voice" aria-label="Toggle spoken directions" title="Voice guidance" aria-pressed="false">♪</button><button class="secondary-tool" id="map-pick" aria-label="Pick destination on map" title="Pick waypoint" aria-pressed="false">⌖</button><button class="secondary-tool" id="map-smooth" aria-label="Toggle smooth GPS" title="Smooth GPS" aria-pressed="true">≈</button><button class="secondary-tool" id="map-stop" aria-label="Stop GPS tracking" title="Stop GPS" disabled>■</button><button class="secondary-tool" id="map-perf" aria-label="Cycle rendering performance profile" title="Rendering: Auto">A</button><button id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button></div><div class="map-bottom"><div class="map-gps-mode"><span id="map-fix-rate">GPS — Hz</span><span id="map-render-mode">Smooth GPS</span></div><div class="map-telemetry"><div><strong id="map-speed">—</strong><small>km/h</small></div><div class="map-trip-metric"><strong id="map-trip">0 m</strong><small>Travelled</small></div><div><strong id="nav-distance">—</strong><small>Remaining</small></div><div><strong id="nav-time">—</strong><small>Time left</small></div><div><strong id="nav-eta">—</strong><small>ETA</small></div></div><div class="map-actions"><select id="travel-mode" aria-label="Travel mode"><option value="car">Driving</option><option value="bike">Cycling</option><option value="foot">Walking</option></select><button id="directions" class="primary">Directions</button><button id="navigate" disabled>Start guidance</button><button id="end-nav" hidden>End</button></div><div id="nav-status" class="nav-status" role="status">Choose a destination, then get directions.</div><div class="provider-credit"><span id="vector-credit" hidden>Map: <a href="https://openfreemap.org/" target="_blank" rel="noopener">OpenFreeMap</a> · </span>Search: <a href="https://github.com/komoot/photon" target="_blank" rel="noopener">Photon</a> · Routes: <a href="https://routing.openstreetmap.de/about.html" target="_blank" rel="noopener">FOSSGIS / OSRM</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noopener">Fix the map</a></div></div></div><p id="map-state" class="note" role="status"></p><p id="skin-status" class="note" role="status"></p><div class="controls"><button id="follow" aria-pressed="true">Following GPS</button><label><input type="checkbox" id="heading" checked>Heading up</label><label><input type="checkbox" id="tilt">Tilt view</label><label><input type="checkbox" id="night">Dim map</label><label><input type="checkbox" id="awake" checked>Keep awake</label><label><input type="checkbox" id="smooth-gps" checked>Smooth GPS</label></div><div class="drive-settings"><label><input type="checkbox" id="adaptive-camera" checked> Adaptive driving camera</label><label>Driving tilt <select id="drive-pitch" aria-label="Driving camera tilt"><option value="0">Flat</option><option value="25">25°</option><option value="38" selected>38°</option><option value="50">50°</option></select></label><label><input type="checkbox" id="auto-hud" checked> Automatic driving HUD</label><span id="drive-state" role="status">Ready for driving guidance</span></div><div class="readings"><div class="metric"><small>Speed km/h</small><strong id="speed">—</strong></div><div class="metric"><small>Accuracy</small><strong id="accuracy">—</strong></div><div class="metric"><small>Heading</small><strong id="course">—</strong></div><div class="metric"><small>Trip distance</small><strong id="trip">0 m</strong></div><div class="metric"><small>Direct distance</small><strong id="remaining">—</strong></div><div class="metric"><small>Waypoint bearing</small><strong id="direction">—</strong></div></div><p class="note">Position: <span id="coords">—</span> · Speed and heading depend on device availability.</p><section class="panel gps-phase5"><div class="phase">Phase 5 · Smooth GPS</div><h2>GPS responsiveness</h2><div class="readings gps-diagnostics"><div class="metric"><small>Real GPS fix rate</small><strong id="fix-rate">— Hz</strong></div><div class="metric"><small>Last fix age</small><strong id="fix-age">—</strong></div><div class="metric"><small>Display mode</small><strong id="render-mode">Smooth</strong></div><div class="metric"><small>Prediction</small><strong id="prediction-state">—</strong></div></div><p class="note">Smooth mode animates the arrow and following camera at up to 60 updates per second, filters small stationary drift and briefly predicts motion using reliable speed and course. Toggle Smooth GPS to compare against the original fix-driven view. Both modes request fresh high-accuracy fixes; trip distance, routing and turn guidance use actual readings only. The phone and browser determine the real fix rate.</p></section><details class="panel gps-performance"><summary>Rendering performance &amp; battery</summary><div class="perf-options"><label for="perf-mode">Rendering profile <select id="perf-mode"><option value="auto">Auto (recommended)</option><option value="performance">Performance</option><option value="battery">Battery Saver</option></select></label><span id="perf-state" class="note">Idle</span></div><div class="readings gps-diagnostics"><div class="metric"><small>Visual update target</small><strong id="perf-target">—</strong></div><div class="metric"><small>Animation steps / sec</small><strong id="perf-rate">—</strong></div><div class="metric"><small>Geometry uploads</small><strong id="perf-uploads">0</strong></div><div class="metric"><small>Unchanged uploads skipped</small><strong id="perf-skips">0</strong></div></div><p class="note">Auto uses up to 60 visual updates/sec when moving and 30 for small corrections. Battery Saver caps GPS animation at 30/sec and settles sooner. Performance targets 60/sec. All profiles sleep when settled and pause visual animation while hidden. Actual high-accuracy GPS, tracking and route guidance are unchanged. These counters measure app work, not GPU FPS or battery power.</p></details><div class="legend"><span style="--line:#26c4a3">Trip trail</span><span style="--line:#a98aff">Imported path</span><span data-road-legend style="--line:#327cff">Road route</span><span style="--line:#f3a53d">Direct line (not a road route)</span></div><div class="panels"><section class="panel"><div class="phase">Phase 2 · Waypoint & route</div><h2 id="target">No waypoint</h2><div class="controls"><label><input type="checkbox" id="pick">Tap map to select waypoint</label><button id="clear">Clear waypoint</button></div><div class="fields"><input id="lat" type="number" step="any" placeholder="Latitude" aria-label="Latitude"><input id="lng" type="number" step="any" placeholder="Longitude" aria-label="Longitude"><button id="set">Set</button></div><label class="note" for="gpx">Import a GPX track or route from your device</label><div class="fields"><input id="gpx" type="file" accept=".gpx,application/gpx+xml"><button id="clear-route">Clear path</button></div><p id="route-info">No imported route</p><p class="note">Direct distance is straight-line distance. Use Directions above for an actual road, cycling or walking route.</p></section><section class="panel"><div class="phase">Phase 3 · Trip tools</div><h2>Local places & tracking</h2><div class="fields"><input id="name" maxlength="80" placeholder="Waypoint name" aria-label="Waypoint name"><button id="save">Save place</button></div><div class="fields"><select id="favorites" aria-label="Saved places"></select><button id="delete">Delete selected</button></div><div class="controls"><label><input type="checkbox" id="record" checked>Trip trail</label><button id="reset">Reset trip</button><label><input type="checkbox" id="voice">Voice guidance & arrival alerts</label></div><p class="note">Favorites stay on this browser. Trip trail is session-only. GPS tracking and trip measurements run locally. Search terms go to Photon; route origin and destination go to FOSSGIS, which logs requests.</p></section></div><section class="panel" style="margin-top:10px"><div class="phase">Phase 4 · Sat Nav</div><h2>Route instructions</h2><label><input id="auto-reroute" type="checkbox"> Automatically recalculate when off route (sends updated location to FOSSGIS)</label><ol id="step-list"><li>No road route loaded.</li></ol><p class="note">Estimated times use the route service's typical speeds, not live traffic. Search and routing use free public servers for light personal use; availability is not guaranteed. Search for public places rather than sensitive information. <a href="https://routing.openstreetmap.de/about.html">Routing policy</a> · <a href="https://github.com/komoot/photon#demo-server">Search policy</a>.</p></section><details class="panel" style="margin-top:10px"><summary>Development phases & limitations</summary><p>Phase 1: GPS, speed, follow mode, heading rotation and street map. Phase 2: manual waypoints, straight-line bearing and imported GPX. Phase 3: saved places, trail, tilted view, dim mode, keep-awake and optional spoken proximity alert.</p><p>Phase 4: submitted address/place search, route planning by travel mode, approximate route progress, turn cards, optional speech and opt-in rerouting. Full-screen uses the same live GPS session and trip counters.</p><p>Nexus Dark: optional skin with OpenFreeMap vector streets, reduced points of interest, cyan guidance and compact controls. Classic remains available; skin selection is saved on this browser. Vector map requests go to OpenFreeMap; if the style cannot load, a tinted original map is used. No paid API key is required.</p><p>Driving camera: adaptive zoom uses reliable measured speed and approaching turns during car guidance. The driving tilt and automatic HUD are optional. Manual map movement or zoom pauses adaptation until re-centred. Completed route segments and the next maneuver are highlighted from matched route progress, not predicted GPS coordinates.</p><p>Rendering performance: Auto, Performance and Battery Saver control visual animation only. Settled displays sleep, hidden tabs pause app rendering, and unchanged geometry is not resubmitted to the map worker. The phone still controls actual GPS fix frequency; no measured battery savings are claimed.</p><p>Phase 5: fresh GPS fixes, measured fix frequency, smooth arrow and camera, bounded short-term prediction and stationary jitter filtering. Toggle Smooth GPS for the original display.</p></details><p class="alert">Experimental navigator — set up while stationary. Use an established navigation app for actual driving directions. Mobile browsers may suspend GPS when backgrounded or locked. Internet is needed for map tiles, search and new routes. Guidance is experimental and may misidentify turns or route progress.</p></main><script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.6.1/dist/maplibre-gl.js"></script><script>
 (() => {
 'use strict';
-const $=id=>document.getElementById(id), show=(id,v)=>$(id).textContent=v;
+const $=id=>document.getElementById(id), show=(id,v)=>{const el=$(id),s=String(v);if(el.textContent!==s)el.textContent=s};
 const rad=x=>x*Math.PI/180, deg=x=>x*180/Math.PI;
 const distance=(a,b)=>{const d=rad(b[1]-a[1]),l=rad(b[0]-a[0]);const h=Math.sin(d/2)**2+Math.cos(rad(a[1]))*Math.cos(rad(b[1]))*Math.sin(l/2)**2;return 6371000*2*Math.asin(Math.sqrt(Math.min(1,h)))};
 const bearing=(a,b)=>{const l=rad(b[0]-a[0]),p=rad(a[1]),q=rad(b[1]);return (deg(Math.atan2(Math.sin(l)*Math.cos(q),Math.cos(p)*Math.sin(q)-Math.sin(p)*Math.cos(q)*Math.cos(l)))+360)%360};
@@ -89,8 +98,7 @@ const searchCache=new Map();
    driveHud=eligible&&(driveHud?speed>4:speed>=8);
    $('map-shell').classList.toggle('driving-hud',driveHud);
    control('map-drive',drivePrefs.adaptive);
-   $('map-drive').title=driveManual?'Adaptive camera paused · tap to resume':'Adaptive driving camera';
-   $('map-drive').setAttribute('aria-label',$('map-drive').title);
+   const title=driveManual?'Adaptive camera paused · tap to resume':'Adaptive driving camera';if($('map-drive').title!==title){$('map-drive').title=title;$('map-drive').setAttribute('aria-label',title)}
    const state=!drivePrefs.adaptive?'Adaptive camera off':driveManual||!follow?'Manual view · re-centre to resume':active?(speed===null?'Driving camera · awaiting reliable speed':'Driving camera active'):'Ready for driving guidance';
    if($('drive-state').textContent!==state)show('drive-state',state);
  }
@@ -98,8 +106,14 @@ const searchCache=new Map();
    driveApplied=false;driveOffset=0;driveZoom=null;driveFrameAt=0;
    if(map){const p=map.getPadding();if(p.top||p.bottom||p.left||p.right)map.jumpTo({padding:{top:0,bottom:0,left:0,right:0}})}
  }
+ // Cache layout reads; ResizeObserver invalidates the target when the HUD changes.
+ let driveLayout={height:0,hud:0};
+ function measureDriveLayout(){if(!map)return;driveLayout={height:map.getContainer().clientHeight,hud:$('map-shell').querySelector('.map-bottom').offsetHeight};scheduleFrame();}
+ function driveTargetOffset(course){const {height,hud}=driveLayout;return $('heading').checked&&course!==null?Math.max(0,Math.min(height*.20,height*.5-hud-42)):0;}
+ function driveNeedsFrame(course){if(!driveActive()||!map)return false;const z=map.getZoom(),speed=currentDriveSpeed(),target=speed===null?(driveZoom??Math.max(15,Math.min(18,z))):targetDriveZoom(speed,turnAhead);
+   return !driveApplied||Math.abs(z-target)>.004||Math.abs(map.getPitch()-drivePrefs.pitch)>.06||Math.abs((map.getPadding().top||0)-driveTargetOffset(course)*2)>.6;}
  function driveView(point,course,now,force=false,zoom){
-   if(!map||!point)return;
+   if(document.hidden||!map||!point)return;
    const active=driveActive(),bearingValue=$('heading').checked?(course??0):0;
    if(!active){
      const had=driveApplied;
@@ -113,10 +127,7 @@ const searchCache=new Map();
    driveZoom=desiredZoom;
    const alpha=1-Math.exp(-dt/850),pitchAlpha=1-Math.exp(-dt/550);
    const desiredPitch=drivePrefs.pitch;
-   const shell=$('map-shell'),height=map.getContainer().clientHeight;
-   // Keep marker below center but above the bottom HUD, even on short landscape screens.
-   const hudHeight=shell.querySelector('.map-bottom').offsetHeight;
-   const offset=$('heading').checked&&course!==null?Math.max(0,Math.min(height*.20,height*.5-hudHeight-42)):0;
+   const offset=driveTargetOffset(course);
    const z=Math.abs(desiredZoom-oldZoom)<.003?desiredZoom:oldZoom+(desiredZoom-oldZoom)*alpha;
    const pitch=Math.abs(desiredPitch-oldPitch)<.05?desiredPitch:oldPitch+(desiredPitch-oldPitch)*pitchAlpha;
    const top=offset*2,oldTop=oldPadding.top||0;
@@ -246,7 +257,7 @@ function setFullscreen(v){fullscreen=v;$('map-shell').classList.toggle('expanded
 $('expand').onclick=async()=>{if(fullscreen){if(document.fullscreenElement=== $('map-shell')){try{await document.exitFullscreen()}catch{}}setFullscreen(false);return}setFullscreen(true);if($('map-shell').requestFullscreen){try{await $('map-shell').requestFullscreen()}catch{/* CSS full viewport fallback */}}};
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&fullscreen)setFullscreen(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('search-results').hidden)$('search-results').hidden=true;else if(fullscreen&&!document.fullscreenElement)setFullscreen(false)}});
-window.addEventListener('resize',()=>map?.resize());
+window.addEventListener('resize',()=>{map?.resize();measureDriveLayout()});
 $('map-locate').onclick=()=>{if(watch===null)$('start').click();else $('follow').click()};$('map-stop').onclick=stop;
  function manualZoom(delta){if(!map)return;if(driveActive()){driveManual=true;resetDriveCamera();refreshDriveUI()}const z=Math.max(0,Math.min(19,map.getZoom()+delta));if(follow)map.jumpTo({zoom:z});else map.easeTo({zoom:z,duration:200})}
  $('zoom-in').onclick=()=>manualZoom(1);$('zoom-out').onclick=()=>manualZoom(-1);
@@ -265,9 +276,9 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.map-top'))$('
  function fixAge(now){return receivedAt?Math.max(0,(now-receivedAt)/1000+receivedAge):Infinity}
  function rateText(now){if(watch===null||fixSamples.length<2||fixAge(now)>Math.max(5,3*(fixSamples.at(-1)-fixSamples[0])/(1000*(fixSamples.length-1))))return '— Hz';const span=fixSamples.at(-1)-fixSamples[0];return span>0?((fixSamples.length-1)*1000/span).toFixed(2)+' Hz':'— Hz'}
  function diagnostics(now,meters=0){refreshDriveUI();if(map){const cardinal=['N','NE','E','SE','S','SW','W','NW'][Math.round(((map.getBearing()+360)%360)/45)%8];if($('map-heading').textContent!==cardinal)show('map-heading',cardinal)}const rate=rateText(now),age=fixAge(now);show('fix-rate',rate);show('map-fix-rate','GPS '+rate);show('fix-age',watch!==null&&Number.isFinite(age)?age.toFixed(1)+' s':'—');show('render-mode',smoothEnabled?'Smooth':'Raw');show('map-render-mode',smoothEnabled?'Smooth GPS':'Raw GPS');show('prediction-state',watch===null?'—':!smoothEnabled?'Off':meters>0.05?'~'+meters.toFixed(1)+' m':age>2?'Paused':'Ready')}
- function resetVisual(){driveSpeed=null;driveSpeedTime=0;driveManual=false;driveHud=false;resetDriveCamera();refreshDriveUI();cancelAnimationFrame(frameHandle);frameHandle=0;visualPoint=null;visualHeading=null;visualTarget=null;visualCourse=null;predictionSpeed=0;predictionCourse=null;receivedAt=0;receivedAge=0;fixSamples=[];lastFrame=0;rateDisplayAt=0;stillPoint=null;visualMoved=false}
+ function resetVisual(){cancelVisualFrame();driveSpeed=null;driveSpeedTime=0;driveManual=false;driveHud=false;resetDriveCamera();refreshDriveUI();visualPoint=null;visualHeading=null;visualTarget=null;visualCourse=null;predictionSpeed=0;predictionCourse=null;receivedAt=0;receivedAge=0;fixSamples=[];lastFrame=0;rateDisplayAt=0;stillPoint=null;visualMoved=false}
  function createMarker(){if(!map)return;if(!marker){const el=document.createElement('div');el.className='gps-arrow';marker=new maplibregl.Marker({element:el,rotationAlignment:'map',pitchAlignment:'viewport'});marker.setLngLat(fix).addTo(map)}}
- function paintMarker(point,course){if(!map||!point)return;createMarker();if(!marker)return;marker.getElement().classList.toggle('unknown',course===null);marker.setLngLat(point).setRotation(course??0)}
+ function paintMarker(point,course){if(document.hidden||!map||!point)return;createMarker();if(!marker)return;marker.getElement().classList.toggle('unknown',course===null);marker.setLngLat(point).setRotation(course??0)}
  function takeVisualFix(point,c,course,time,previous,previousTime){
  const now=performance.now();receivedAt=now||0.001;receivedAge=Math.max(0,(Date.now()-time)/1000);
  if(fixSamples.length&&time-fixSamples.at(-1)>10000)fixSamples=[];
@@ -288,32 +299,75 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.map-top'))$('
  if(heading!==null&&(!stationary||visualCourse===null))visualCourse=heading;
  if(moving&&freshCourse!==null&&speed!==null&&speed<=60&&c.accuracy<=25&&receivedAge<1){predictionSpeed=speed;predictionCourse=freshCourse;}
  else{predictionSpeed=0;predictionCourse=null;}
- if(!smoothEnabled){paintMarker(point,heading);if(follow)camera(first?16.5:undefined);}
- else{if(!marker||visualMoved){paintMarker(visualPoint,visualHeading);if(follow)camera(first?16.5:undefined);visualMoved=false;}}
- scheduleFrame();diagnostics(now);
+ if(!document.hidden){if(!smoothEnabled){paintMarker(point,heading);if(follow)camera(first?16.5:undefined);}
+ else{if(!marker||visualMoved){paintMarker(visualPoint,visualHeading);if(follow)camera(first?16.5:undefined);visualMoved=false;}}}
+ scheduleFrame();diagnostics(now,predictionMeters(now));
  }
- function scheduleFrame(){if(!frameHandle&&watch!==null&&!document.hidden)frameHandle=requestAnimationFrame(renderGps)}
+
+ // GPS-VISUAL4: demand-driven animation, independent of watchPosition.
+ const PERF_PROFILES={auto:{name:'Auto',glyph:'A'},performance:{name:'Performance',glyph:'60'},battery:{name:'Battery Saver',glyph:'30'}};
+ let perfMode='auto',perfTimer=0,frameDeadline=0,visualSteps=0,perfLastSteps=0,perfSampleAt=0,perfMeasured=0,geometryUploads=0,geometrySkips=0,visualState='Idle',visualTargetHz=0,lastPrediction=0;
+ try{const savedPerf=localStorage.getItem('nexus-gps-render-v1');if(Object.hasOwn(PERF_PROFILES,savedPerf))perfMode=savedPerf}catch{}
+ function updatePerfUI(){const p=PERF_PROFILES[perfMode];$('perf-mode').value=perfMode;show('map-perf',p.glyph);$('map-perf').title='Rendering: '+p.name+' · cycle profile';$('map-perf').setAttribute('aria-label',$('map-perf').title);}
+ function setPerfMode(mode){if(!Object.hasOwn(PERF_PROFILES,mode))return;perfMode=mode;try{localStorage.setItem('nexus-gps-render-v1',mode)}catch{}updatePerfUI();cancelVisualFrame();scheduleFrame();perfDiagnostics(performance.now());}
+ $('perf-mode').onchange=()=>setPerfMode($('perf-mode').value);
+ $('map-perf').onclick=()=>{const modes=Object.keys(PERF_PROFILES);setPerfMode(modes[(modes.indexOf(perfMode)+1)%modes.length]);};
+ updatePerfUI();
+ function visualHz(mode,moving){return mode==='battery'?30:mode==='performance'?60:moving?60:30;}
+ function cancelVisualFrame(){if(frameHandle)cancelAnimationFrame(frameHandle);if(perfTimer)clearTimeout(perfTimer);frameHandle=0;perfTimer=0;lastFrame=0;frameDeadline=0;}
+ function predictionMeters(now){const age=fixAge(now);return age<2&&predictionCourse!==null?Math.min(15,predictionSpeed*Math.min(.75,age)):0;}
+ function visualWork(now){
+   if(watch===null||document.hidden||!map||!fix)return {active:false,moving:false,meters:0};
+   const meters=smoothEnabled?predictionMeters(now):0;
+   const predicting=smoothEnabled&&predictionCourse!==null&&predictionSpeed>0&&fixAge(now)<2;
+   const target=smoothEnabled&&visualTarget?(meters>0?forwardPoint(visualTarget,predictionCourse,meters):visualTarget):fix;
+   const residual=smoothEnabled&&visualPoint?distance(visualPoint,target):0;
+   const headingResidual=smoothEnabled&&visualCourse!==null?(visualHeading===null?Infinity:Math.abs(angleDelta(visualHeading,visualCourse))):0;
+   const positionTolerance=perfMode==='battery'?.18:.06,headingTolerance=perfMode==='battery'?.35:.12;
+   const motion=predictionCourse!==null&&predictionSpeed>=.65&&fixAge(now)<2||currentDriveSpeed()>3||residual>1.5;
+   const cameraPending=driveNeedsFrame(smoothEnabled?visualHeading:heading);
+   return {active:predicting||residual>positionTolerance||headingResidual>headingTolerance||cameraPending,moving:motion,meters,target,residual,headingResidual,positionTolerance,headingTolerance};
+ }
+ function setVisualIdle(state='Settled · waiting for GPS'){visualState=state;visualTargetHz=0;frameDeadline=0;lastFrame=0;}
+ function scheduleFrame(){
+   if(frameHandle||perfTimer)return;
+   if(watch===null||document.hidden){setVisualIdle(document.hidden?'Hidden · rendering paused':'GPS off');return}
+   const now=performance.now(),work=visualWork(now);
+   if(!work.active){setVisualIdle(fix?'Settled · waiting for GPS':'Waiting for GPS');return}
+   const hz=visualHz(perfMode,work.moving),period=1000/hz;
+   if(hz!==visualTargetHz||!frameDeadline)frameDeadline=now;
+   visualTargetHz=hz;visualState='Animating';
+   // Sleep between capped updates rather than polling every display frame at 120 Hz.
+   const delay=frameDeadline-now-7;
+   if(delay>5)perfTimer=setTimeout(()=>{perfTimer=0;if(watch!==null&&!document.hidden)frameHandle=requestAnimationFrame(renderGps)},delay);
+   else frameHandle=requestAnimationFrame(renderGps);
+ }
  function renderGps(now){
- frameHandle=0;if(watch===null||document.hidden)return;
- if(smoothEnabled&&visualPoint&&visualTarget&&map){
- const elapsed=lastFrame?now-lastFrame:16.7;
- // Bound the renderer to roughly 60 Hz even on 90/120 Hz screens.
- if(elapsed>=15){
- lastFrame=now;const dt=Math.min(80,elapsed),age=fixAge(now);
- const meters=age<2&&predictionCourse!==null?Math.min(15,predictionSpeed*Math.min(.75,age)):0;
- const target=meters>0?forwardPoint(visualTarget,predictionCourse,meters):visualTarget;
- const a=1-Math.exp(-dt/115),turn=1-Math.exp(-dt/150);
- const next=distance(visualPoint,target)<.06?target.slice():blendPoint(visualPoint,target,a);
- const nextHeading=visualCourse===null?null:visualHeading===null?visualCourse:(visualHeading+angleDelta(visualHeading,visualCourse)*turn+360)%360;
- const moved=distance(visualPoint,next)>.015,rotated=nextHeading===null?visualHeading!==null:visualHeading===null||Math.abs(angleDelta(visualHeading,nextHeading))>.08;
- // Accumulate small changes instead of dropping them at high frame rates.
- if(moved||rotated){visualPoint=next;visualHeading=nextHeading;paintMarker(visualPoint,visualHeading);}if(follow&&(moved||rotated||driveActive()))driveView(visualPoint,visualHeading,now,moved||rotated);
- if(now-rateDisplayAt>=250){rateDisplayAt=now;diagnostics(now,meters)}
+   frameHandle=0;if(watch===null||document.hidden){setVisualIdle(document.hidden?'Hidden · rendering paused':'GPS off');return}
+   const work=visualWork(now);
+   if(!work.active){lastPrediction=work.meters||0;setVisualIdle();return}
+   const hz=visualHz(perfMode,work.moving),period=1000/hz;
+   if(now+2<frameDeadline){scheduleFrame();return}
+   const dt=lastFrame?Math.max(1,Math.min(120,now-lastFrame)):period;lastFrame=now;
+   // Retain deadline phase to avoid 60 Hz becoming 30 Hz on minor timing drift.
+   frameDeadline=Math.max(frameDeadline+period,now-period*.25);visualTargetHz=hz;visualSteps++;lastPrediction=work.meters;
+   if(smoothEnabled&&visualPoint&&visualTarget){
+     const a=1-Math.exp(-dt/115),turn=1-Math.exp(-dt/150);
+     const next=work.residual<=work.positionTolerance?work.target.slice():blendPoint(visualPoint,work.target,a);
+     const nextHeading=visualCourse===null?null:visualHeading===null||work.headingResidual<=work.headingTolerance?visualCourse:(visualHeading+angleDelta(visualHeading,visualCourse)*turn+360)%360;
+     const moved=distance(visualPoint,next)>.015,rotated=nextHeading===null?visualHeading!==null:visualHeading===null||Math.abs(angleDelta(visualHeading,nextHeading))>.08;
+     if(moved||rotated){visualPoint=next;visualHeading=nextHeading;paintMarker(visualPoint,visualHeading);}
+     if(follow&&(moved||rotated||driveNeedsFrame(visualHeading)))driveView(visualPoint,visualHeading,now,moved||rotated);
+   }else if(follow&&fix&&driveNeedsFrame(heading))driveView(fix,heading,now);
+   scheduleFrame();
  }
- }else{if(follow&&fix&&driveActive()&&map&&now-driveFrameAt>=30)driveView(fix,heading,now);if(now-rateDisplayAt>=250){rateDisplayAt=now;diagnostics(now)}}
- scheduleFrame();
+ function perfDiagnostics(now){
+   if(!perfSampleAt||now-perfSampleAt>=900){perfMeasured=perfSampleAt?Math.round((visualSteps-perfLastSteps)*1000/(now-perfSampleAt)):0;perfLastSteps=visualSteps;perfSampleAt=now;}
+   show('perf-state',document.hidden?'Hidden · rendering paused':watch===null?'GPS off':visualState);
+   show('perf-target',visualTargetHz?visualTargetHz+' Hz':'Idle');show('perf-rate',watch===null||document.hidden?'0':String(perfMeasured));
+   show('perf-uploads',geometryUploads);show('perf-skips',geometrySkips);
  }
- function setSmooth(v){smoothEnabled=v;$('smooth-gps').checked=v;control('map-smooth',v);try{localStorage.setItem('nexus-gps-smooth-v1',v?'1':'0')}catch{}if(fix){visualPoint=fix.slice();visualTarget=fix.slice();visualHeading=heading;visualCourse=heading;stillPoint=null;predictionSpeed=0;predictionCourse=null;paintMarker(fix,heading);if(follow)camera();}lastFrame=0;diagnostics(performance.now());scheduleFrame();}
+ function setSmooth(v){smoothEnabled=v;$('smooth-gps').checked=v;control('map-smooth',v);try{localStorage.setItem('nexus-gps-smooth-v1',v?'1':'0')}catch{}if(fix){visualPoint=fix.slice();visualTarget=fix.slice();visualHeading=heading;visualCourse=heading;stillPoint=null;predictionSpeed=0;predictionCourse=null;paintMarker(fix,heading);if(follow)camera();}cancelVisualFrame();diagnostics(performance.now());scheduleFrame();}
  $('smooth-gps').checked=smoothEnabled;control('map-smooth',smoothEnabled);
  $('smooth-gps').onchange=()=>setSmooth($('smooth-gps').checked);
  $('map-smooth').onclick=()=>setSmooth(!smoothEnabled);
@@ -321,7 +375,7 @@ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.map-top'))$('
 let saved=[];try{saved=JSON.parse(localStorage.getItem('nexus-gps-favorites-v1')||'[]');if(!Array.isArray(saved))saved=[];saved=saved.filter(v=>v&&typeof v.name==='string'&&valid(v.point));}catch{saved=[]}
 function valid(p){return Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<=180&&Math.abs(p[1])<=85}
 function status(t){show('status',t);if($('nav-status')&&watch!==null&&/stale|denied|unavailable|low accuracy/i.test(t))navStatus(t);}
-function control(id,on){$(id).setAttribute('aria-pressed',String(on))}
+function control(id,on){const el=$(id),v=String(on);if(el.getAttribute('aria-pressed')!==v)el.setAttribute('aria-pressed',v)}
 
  // Skin changes are presentation-only; retain raw fixes, routes and trip state.
  const GPS_SKINS={classic:{road:'#327cff'},'nexus-dark':{road:'#45d6ff'}};
@@ -355,7 +409,7 @@ function control(id,on){$(id).setAttribute('aria-pressed',String(on))}
      if(id==='road'&&!map.getLayer('road-outline'))map.addLayer({id:'road-outline',type:'line',source:id,paint:{'line-color':'#07131f','line-width':11,'line-opacity':0.9},layout:{'line-cap':'round','line-join':'round'}});
      if(!map.getLayer(id)){const paint={'line-color':color,'line-width':id==='road'?7:id==='route'?4:3};if(dash)paint['line-dasharray']=[2,2];map.addLayer({id,type:'line',source:id,paint,layout:{'line-cap':'round','line-join':'round'}})}
    }
-   ready=true;installRoadVisual();paintSkin();redraw();
+   ready=true;geometryCache.clear();installRoadVisual();paintSkin();redraw();measureDriveLayout();
    if(baseKind==='vector')show('skin-status','Nexus Dark · OpenFreeMap vector streets');
  }
  function changeBase(style,kind){
@@ -396,7 +450,7 @@ function control(id,on){$(id).setAttribute('aria-pressed',String(on))}
  $('map-more').onclick=()=>{const on=$('map-shell').classList.toggle('tools-open');control('map-more',on)};
 
 // Render completed route and next maneuver only when matched route progress changes.
- let roadVisualRef=null,roadVisualProgress=-Infinity,roadVisualStep=-2,roadVisualGuiding=false;
+ let roadVisualRef=null,roadVisualProgress=-Infinity,roadVisualStep=-2,roadVisualGuiding=false,roadVisualTurn=false,roadTurnKey='';
  function routePointAt(along){
    if(!segments.length)return null;const d=Math.max(0,Math.min(routeLength,along));
    let lo=0,hi=segments.length-1;while(lo<hi){const mid=(lo+hi)>>1;if(segments[mid].start+segments[mid].len<d)lo=mid+1;else hi=mid}
@@ -408,23 +462,40 @@ function control(id,on){$(id).setAttribute('aria-pressed',String(on))}
    if(!map.getLayer('road-done'))map.addLayer({id:'road-done',type:'line',source:'road-done',paint:{'line-color':'#8395aa','line-width':7},layout:{'line-cap':'round','line-join':'round'}});
    if(!map.getSource('next-turn'))map.addSource('next-turn',{type:'geojson',data:empty()});
    if(!map.getLayer('next-turn'))map.addLayer({id:'next-turn',type:'circle',source:'next-turn',paint:{'circle-radius':6,'circle-color':'#45d6ff','circle-stroke-width':3,'circle-stroke-color':'#142432'}});
-   roadVisualRef=null;roadVisualProgress=-Infinity;roadVisualStep=-2;
+   roadVisualRef=null;roadVisualProgress=-Infinity;roadVisualStep=-2;roadTurnKey='';
  }
  function syncRoadVisual(force=false){
-   if(!ready||!map?.getSource('road-done')||!map.getSource('next-turn'))return;
-   const changed=force||roadVisualRef!==roadPoints||Math.abs(routeProgress-roadVisualProgress)>=5||stepIndex!==roadVisualStep||guiding!==roadVisualGuiding;
-   if(!changed)return;
-   roadVisualRef=roadPoints;roadVisualProgress=routeProgress;roadVisualStep=stepIndex;roadVisualGuiding=guiding;
-   const done=completedRoute(routeProgress);map.getSource('road-done').setData(done.length>1?feature('LineString',done):empty());
-   const step=steps[stepIndex],at=guiding&&step&&routeMeters&&Number.isFinite(turnAhead)?routePointAt(step.start/routeMeters*routeLength):null;
-   map.getSource('next-turn').setData(at?feature('Point',at.point):empty());
+   if(!ready||document.hidden||!map?.getSource('road-done')||!map.getSource('next-turn'))return;
+   const newRoute=roadVisualRef!==roadPoints,step=steps[stepIndex],turnVisible=Boolean(guiding&&step&&routeMeters&&Number.isFinite(turnAhead));
+   const changed=newRoute||Math.abs(routeProgress-roadVisualProgress)>=(perfMode==='battery'?12:5)||guiding!==roadVisualGuiding;
+   if(changed){const done=completedRoute(routeProgress);map.getSource('road-done').setData(done.length>1?feature('LineString',done):empty());geometryUploads++;roadVisualProgress=routeProgress;}
+   else geometrySkips++;
+   const key=turnVisible?String(stepIndex):'none';
+   if(newRoute||key!==roadTurnKey){const at=turnVisible?routePointAt(step.start/routeMeters*routeLength):null;map.getSource('next-turn').setData(at?feature('Point',at.point):empty());geometryUploads++;roadTurnKey=key;}
+   else geometrySkips++;
+   roadVisualRef=roadPoints;roadVisualStep=stepIndex;roadVisualGuiding=guiding;roadVisualTurn=turnVisible;
  }
+ // GeoJSON source updates cross into the map worker. Avoid re-uploading unchanged geometry.
+ const geometryCache=new Map();
+ function geometryChanged(prev,points){return !prev||prev.ref!==points||prev.length!==points.length||prev.first!==points[0]||prev.last!==points[points.length-1];}
+ function uploadLine(id,points){
+   const src=map.getSource(id);if(!src)return;
+   const prev=geometryCache.get(id);
+   // The route/trail arrays are replaced, appended or shifted; no in-place point edits.
+   if(!geometryChanged(prev,points)){geometrySkips++;return}
+   geometryCache.set(id,{ref:points,length:points.length,first:points[0],last:points[points.length-1]});
+   src.setData(points.length>1?feature('LineString',points):empty());geometryUploads++;
+ }
+ let directVisual=[],directFix=null,directDest=null;
  function redraw(){
- if(!ready)return;
- for(const [id,points] of [['trail',trail],['route',route],['road',roadPoints],['direct',fix&&dest&&!roadPoints.length?[fix,dest]:[]]])map.getSource(id).setData(points.length>1?feature('LineString',points):empty());
- syncRoadVisual();
-}
-function camera(zoom){if(!map||!fix)return;const p=smoothEnabled&&visualPoint?visualPoint:fix,h=smoothEnabled?visualHeading:heading;driveView(p,h,performance.now(),true,zoom);}
+   if(!ready||document.hidden)return;
+   if(fix!==directFix||dest!==directDest||Boolean(directVisual.length)!==Boolean(fix&&dest&&!roadPoints.length)){
+     directFix=fix;directDest=dest;directVisual=fix&&dest&&!roadPoints.length?[fix,dest]:[];
+   }
+   uploadLine('trail',trail);uploadLine('route',route);uploadLine('road',roadPoints);uploadLine('direct',directVisual);
+   syncRoadVisual();
+ }
+function camera(zoom){if(!map||!fix)return;const p=smoothEnabled&&visualPoint?visualPoint:fix,h=smoothEnabled?visualHeading:heading;driveView(p,h,performance.now(),true,zoom);scheduleFrame();}
 function setFollow(v){follow=v;driveManual=!v;if(!v&&driveApplied)resetDriveCamera();if(v)driveFrameAt=0;control('follow',v);show('follow',v?'Following GPS':'Re-centre');refreshDriveUI();}
 function updateDestination(){
  if(!dest||!fix){show('remaining','—');show('direction','—');return}
@@ -467,14 +538,16 @@ $('favorites').onchange=()=>{const s=saved[Number($('favorites').value)];if($('f
 $('delete').onclick=()=>{if($('favorites').value==='')return;saved.splice(Number($('favorites').value),1);try{localStorage.setItem('nexus-gps-favorites-v1',JSON.stringify(saved))}catch{}refreshSaved()};
 $('gpx').onchange=async()=>{const file=$('gpx').files[0];if(!file)return;try{if(file.size>10e6)throw Error('GPX exceeds 10 MB');const xml=new DOMParser().parseFromString(await file.text(),'application/xml');if(xml.querySelector('parsererror'))throw Error('Invalid GPX');const segments=[...xml.getElementsByTagNameNS('*','trkseg')];const groups=segments.length?segments.map(s=>[...s.getElementsByTagNameNS('*','trkpt')]):[...xml.getElementsByTagNameNS('*','rte')].map(s=>[...s.getElementsByTagNameNS('*','rtept')]);const points=groups[0]||[];const parsed=points.map(n=>n.hasAttribute('lon')&&n.hasAttribute('lat')?[Number(n.getAttribute('lon')),Number(n.getAttribute('lat'))]:null).filter(valid);if(parsed.length<2)throw Error('No usable route or track');route=parsed;redraw();let length=0;for(let i=1;i<route.length;i++)length+=distance(route[i-1],route[i]);show('route-info',fmt(length)+' imported path'+(groups.length>1?' · first segment only':''));setDestination(route[route.length-1],'GPX endpoint');if(map){setFollow(false);const bounds=new maplibregl.LngLatBounds(route[0],route[0]);route.forEach(p=>bounds.extend(p));map.fitBounds(bounds,{padding:55,maxZoom:16,duration:500})}}catch(e){status(e.message||'Unable to read GPX')}finally{$('gpx').value=''}};
 $('clear-route').onclick=()=>{route=[];show('route-info','No imported route');redraw()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(frameHandle);frameHandle=0;lastFrame=0;}else{requestWake();scheduleFrame();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelVisualFrame();setVisualIdle('Hidden · rendering paused');}else{requestWake();redraw();measureDriveLayout();if(fix){paintMarker(smoothEnabled&&visualPoint?visualPoint:fix,smoothEnabled?visualHeading:heading);if(follow)camera()}scheduleFrame();diagnostics(performance.now(),predictionMeters(performance.now()));}});
 window.addEventListener('pagehide',stop);
+setInterval(()=>{if(!document.hidden){const now=performance.now();if(watch!==null){diagnostics(now,predictionMeters(now));scheduleFrame()}perfDiagnostics(now);}},1000);
 setInterval(()=>{if(watch!==null&&fixTime&&Date.now()-fixTime>20000){show('speed','—');show('map-speed','—');status('GPS signal stale · last known location')}},5000);
 refreshSaved();diagnostics(performance.now());
 try{
  if(!window.maplibregl)throw Error('Map library did not load');
  map=new maplibregl.Map({container:'map',center:[0,20],zoom:2,style:rasterStyle(),maxZoom:19,attributionControl:false});
  map.addControl(new maplibregl.AttributionControl({compact:false}),'bottom-right');
+ if('ResizeObserver' in window){const observer=new ResizeObserver(measureDriveLayout);observer.observe(map.getContainer());observer.observe($('map-shell').querySelector('.map-bottom'));}else measureDriveLayout();
  map.on('style.load',restoreOverlays);
  map.on('load',()=>{if(!ready)restoreOverlays();if(skin==='nexus-dark'&&skinRequest===0)setSkin(skin,false)});
  map.on('rotate',()=>{const n=['N','NE','E','SE','S','SW','W','NW'][Math.round(((map.getBearing()+360)%360)/45)%8];if($('map-heading').textContent!==n)show('map-heading',n)});map.on('dragstart',()=>setFollow(false));map.on('rotatestart',e=>{if(e.originalEvent)setFollow(false)});map.on('pitchstart',e=>{if(e.originalEvent)setFollow(false)});map.on('zoomstart',e=>{if(e.originalEvent)setFollow(false)});map.on('click',e=>{if($('pick').checked){setDestination([e.lngLat.lng,e.lngLat.lat],'Map waypoint');$('pick').checked=false;control('map-pick',false);}});
