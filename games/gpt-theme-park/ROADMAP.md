@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.4.6. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.4.7. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -75,6 +75,12 @@ Place a station, draw and undo track points, then close the circuit at the retur
 **Implemented — browser verification outstanding** · `gpt-park-044`
 
 Implemented: smooth ambient colour and brightness transitions driven by the saved park clock; warm sunset, cool readable nights, and a reusable night-strength value for future lamps and building emissive details. No changes to building meshes, operation, pathfinding or clock speed.
+
+### UI refinement — Park personality
+
+**Implemented — browser verification outstanding** · `gpt-park-ui-personality`
+
+Implemented v0.4.7: colourful category accents, illustrated build cards, tactile hover/press feedback, animated changes to cash/guest/mood values, sun/moon clock icon and collapsible park guide. Navy base, existing game controls and portrait layout retained. No simulation or renderer changes.
 
 ### Phase 5 — Shops & visitor needs
 
