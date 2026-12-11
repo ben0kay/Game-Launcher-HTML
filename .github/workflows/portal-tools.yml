@@ -48,5 +48,6 @@ jobs:
           node --check creation/terrain-project.js
           node --check creation/terrain-library.js
           node tests/test-terrain-project.cjs
+          node tests/test-terrain-camera.cjs
           node --check nexus-whats-new.js
           node tests/test-whats-new.cjs
