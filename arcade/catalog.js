@@ -8439,7 +8439,7 @@ const GAMES = [
     "file": "games/gpt-theme-park.html",
     "theme": "gpt-theme-park",
     "description": "A colourful 3D theme park tycoon interface prototype — explore Sunshine Meadows, browse construction categories and test the main menu and park HUD.",
-    "summary": "Build a colorful 80 × 80 cartoon park from an empty meadow. Drag paths from the roadside entrance, rotate merry-go-rounds and construct single-line queues with curved corners, and watch individual visitors explore connected paths, develop needs, become bored and leave. Tap a guest to inspect their profile and mood. Rides, shop services and operating income remain future passes.",
+    "summary": "Build a colorful cartoon theme park, construct paths and single-line ride queues, and watch individual visitors choose reachable attractions, queue, board, ride and leave. The first working merry-go-round has eight slots, ticket pricing, an inspector and render diagnostics. Shops and full staffing come later.",
     "contents": [
       {
         "title": "Phase 2 — Park construction",
@@ -8474,7 +8474,7 @@ const GAMES = [
           "Arrival & exit — Visitors enter from the external road only when a path reaches the gate. A shared graph prevents off-path walking and guides exits.",
           "Guest profiles — Individual names, male/female gender, ages, access needs, different appearances, wheelchair and walking-aid variants.",
           "Needs & thoughts — Hunger, thirst, toilet need, energy, mood and boredom evolve independently; overhead icons and tap-to-inspect detail.",
-          "Early park behavior — Guests wander, get bored and leave. No working ride queues, service, income or persistent active visitor records yet."
+          "Early park behavior — Guests wander, get bored and leave. Active visitor records regenerate on reload. Shops and full staffing are pending."
         ]
       },
       {
@@ -8482,7 +8482,17 @@ const GAMES = [
         "items": [
           "Ride placement — Reusable rotated footprints, green/red tile previews and separate blue entrance / orange exit arrows. Placing the merry-go-round automatically selects the queue tool.",
           "Queue topology — Start at the ride entrance, extend only from the free endpoint in straight single-width segments, and connect to public paving. Curved surface and rail transitions, no crossings or branching.",
-          "Compatibility — Queue lanes are excluded from wandering guest routes until ride service is implemented; legacy unowned queue tiles migrate to plaza paving."
+          "Compatibility — Queue lanes are excluded from wandering guest routes; only assigned ride visitors enter them; legacy unowned queue tiles migrate to plaza paving."
+        ]
+      },
+      {
+        "title": "Phase 4 — Operating attractions",
+        "items": [
+          "The merry-go-round has eight reusable ride slots, including one wheelchair-accessible platform; riders follow the rotating assembly.",
+          "Visitors choose random reachable open rides with affordable tickets, use cached public-path routes, and advance along curved queue lanes with FIFO spacing.",
+          "Rides start with two passengers after a short loading period or one after a timeout; guests pay on boarding, enjoy the ride and exit onto public paving.",
+          "Structure inspector — click in Pan mode for price, open/close, occupancy, queue, condition, cycles, revenue and automatic staffing status. Real staffing and repair mechanics remain pending.",
+          "All path types share a longer cascading drop and landing effect, with independent animation setting. Actual render FPS and submitted triangle count appear beneath the menu controls."
         ]
       }
     ],
@@ -8490,7 +8500,7 @@ const GAMES = [
       {
         "id": "gpt-park-foundation",
         "title": "Major Plan 1 — Living Theme Park",
-        "description": "Phases 1, 2, 2.1, 3 and 3.1 implemented in v0.3.1. Flexible Bullfrog-inspired plan: operating rides, queues and needs fulfillment follow. Device testing remains outstanding. Companion: games/gpt-theme-park/ROADMAP.md.",
+        "description": "Phases 1–4 including 2.1 and 3.1 are implemented in v0.4. First operating attraction, destination and queue logic, seat slots, pricing, structure inspector, diagnostics and shared path animation. Future passes cover shops, staff and expanded attractions. Device testing remains outstanding.",
         "phases": [
           {
             "id": "gpt-park-01",
@@ -8531,7 +8541,7 @@ const GAMES = [
             "id": "gpt-park-04",
             "title": "Phase 4 — Working rides & queues",
             "items": [
-              "Make the carousel operational: visible queues, boarding, ride cycles, exit paths and simple satisfaction. Add one more gentle attraction using the same reusable ride system."
+              "Implemented v0.4: eight seat slots, spinning carousel, random reachable ride destinations, FIFO spaced queue movement, ticket prices and income, condition foundation, close/open controls and reusable structure inspector. Shared path placement effects and FPS/triangle metrics. Future ride catalogue, real maintenance/staffing and needs fulfillment remain separate passes."
             ]
           },
           {
@@ -8588,8 +8598,8 @@ const GAMES = [
     ],
     "infoStats": [
       {
-        "value": "1,600",
-        "label": "Buildable tiles"
+        "value": "8",
+        "label": "Ride seats"
       },
       {
         "value": "36",
@@ -8600,7 +8610,7 @@ const GAMES = [
         "label": "Visitor needs"
       }
     ],
-    "updatedAt": "2026-12-11T19:34:10Z"
+    "updatedAt": "2026-12-11T19:51:14Z"
   },
   {
     "id": "wobble-park",
