@@ -8439,29 +8439,30 @@ const GAMES = [
     "file": "games/gpt-theme-park.html",
     "theme": "gpt-theme-park",
     "description": "A colourful 3D theme park tycoon interface prototype — explore Sunshine Meadows, browse construction categories and test the main menu and park HUD.",
-    "summary": "Phase 1 is an independent, self-contained GPT-built browser prototype with a real GPU-rendered low-poly concept park, main menu, settings, local save and continue, and a compact management interface. The Ferris wheel animates and the preview clock can be paused or accelerated. Construction, guests and finances are not yet simulated.",
+    "summary": "Phase 2 is a modular, independent GPT-built 3D park construction prototype. New parks begin with an empty 80 × 80 meadow, a colorful permanent entrance and an external access road. Pan, rotate and zoom the camera, place paths, a carousel, a lemonade stand and scenery, then save your layout. Visitors, ride operation and income remain Phase 3.",
     "contents": [
       {
-        "title": "Phase 1 — Menu & presentation",
+        "title": "Phase 2 — Park construction",
         "items": [
-          "Sunshine Meadows — Stylized WebGL 3D preview featuring a Ferris wheel, carousel, shops, entrance, paths and scenery.",
-          "Main menu — New Park, Continue when a valid save exists, Settings and return to Ben's Arcade.",
-          "Graphics settings — Three render resolutions and optional Ferris wheel animation."
+          "Sunshine Meadows — 80 × 80 world units, 40 × 40 buildable tiles, empty grass and a permanent entrance connected to an external road.",
+          "Construction — Three path materials, a carousel, lemonade stand, tree, flower bed and bench; snapped footprints, rotation, collision checks and cash deductions.",
+          "Removal — Select and remove a whole constructed object; no refund in this prototype."
         ]
       },
       {
-        "title": "Park interface",
+        "title": "Camera & cartoon graphics",
         "items": [
-          "Management HUD — $25,000 starting cash, guest and rating placeholders, and a preview day clock with pause, normal, double and fast speeds.",
-          "Construction categories — Six browsable preview catalogues; actual placement and management are not yet implemented.",
-          "Local persistence — Save and restore the preview clock, speed and cash; settings are saved independently of Wobble Park."
+          "Camera — Drag to pan, wheel or pinch to zoom, Q/E or on-screen buttons to rotate, and Fit to view the map.",
+          "3D presentation — Bright cartoon colors, smooth foliage, a decorated gate, rounded carousel details and a separate animated title showcase.",
+          "Graphics settings — Three render resolutions and optional title-screen Ferris wheel animation."
         ]
       },
       {
-        "title": "Next passes",
+        "title": "Park interface & persistence",
         "items": [
-          "Camera & construction — Phase 2 will add interaction with the 3D world and real construction.",
-          "Operating park — Phase 3 will introduce visitors, ride service and income."
+          "HUD — $25,000 starting cash, clock controls and six categories. Guests and rating remain placeholders.",
+          "Local saves — Construction layouts, cash, clock and speed are saved; existing Phase 1 saves migrate to an empty meadow.",
+          "Phase 3 — Visitor movement, working ride service and income remain planned."
         ]
       }
     ],
@@ -8469,7 +8470,7 @@ const GAMES = [
       {
         "id": "gpt-park-foundation",
         "title": "Major Plan 1 — Prototype Foundation",
-        "description": "Phase 1 menu and UI foundation implemented in v0.1. Build on the independent GPT prototype in small passes for a fair comparison with Wobble Park. Camera movement, actual construction and guest simulation remain future work.",
+        "description": "Phases 1 and 2 are implemented in v0.2: menu, independent game folder, large empty park, camera and construction. Phase 3 will introduce visitor simulation and operating attractions. Build on the independent GPT prototype in small passes for a fair comparison with Wobble Park.",
         "phases": [
           {
             "id": "gpt-park-01",
@@ -8497,19 +8498,19 @@ const GAMES = [
     ],
     "infoStats": [
       {
-        "value": "6",
-        "label": "UI categories"
+        "value": "1,600",
+        "label": "Buildable tiles"
       },
       {
-        "value": "18",
-        "label": "Preview items"
+        "value": "8",
+        "label": "Build items"
       },
       {
         "value": "3",
         "label": "Render settings"
       }
     ],
-    "updatedAt": "2026-12-11T18:40:43Z"
+    "updatedAt": "2026-12-11T19:04:04Z"
   },
   {
     "id": "wobble-park",
