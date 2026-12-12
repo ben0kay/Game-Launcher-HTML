@@ -18,8 +18,9 @@
  let pendingDemolition=null;
  let audioSettings=ParkAudio.prefs(M.read(store,ParkAudio.PREF));
  const audio=ParkAudio.create(window.AudioContext||window.webkitAudioContext,audioSettings),audioEnabled=$('audio-enabled'),audioVolume=$('audio-volume');
+ const soundtrack=ParkSoundtrackUI.connect({document,store,model:M,audio,master:()=>audioSettings});
  let lastAudioScan=-Infinity,audioEmitters=[];
- function applyAudioSettings(){audioSettings=ParkAudio.prefs({enabled:audioEnabled.checked,volume:+audioVolume.value/100});audio.configure(audioSettings);$('audio-volume-value').textContent=Math.round(audioSettings.volume*100)+'%';M.write(store,ParkAudio.PREF,audioSettings);if(audioSettings.enabled)audio.unlock();invalidate()}
+ function applyAudioSettings(){audioSettings=ParkAudio.prefs({enabled:audioEnabled.checked,volume:+audioVolume.value/100});audio.configure(audioSettings);$('audio-volume-value').textContent=Math.round(audioSettings.volume*100)+'%';M.write(store,ParkAudio.PREF,audioSettings);if(audioSettings.enabled)audio.unlock();soundtrack.masterChanged();invalidate()}
  function stopParkAudio(){audio.stopAll(true);lastAudioScan=-Infinity;audioEmitters=[]}
  function updateParkAudio(now,run,blocked){
   if(blocked||!inPark||!S.available||!audio.ready()){stopParkAudio();return}
@@ -28,7 +29,8 @@
   // Path placement is a real-time UI animation even with the park clock stopped.
   audio.update(now,audioEmitters,true,run?undefined:sound=>sound.startsWith('path_'));
  }
- document.addEventListener('pointerdown',()=>audio.unlock(),{capture:true,passive:true});document.addEventListener('keydown',()=>audio.unlock(),{capture:true});
+ function unlockAudio(){audio.unlock();soundtrack.unlock()}
+ document.addEventListener('pointerdown',unlockAudio,{capture:true,passive:true});document.addEventListener('keydown',unlockAudio,{capture:true});
  let currentMap=null,saveAndLeave=false,loadEntries=[];
  const pointers=new Map();let gesture=false,pinchDistance=0,touchLocked=false,mobileTile=null,mobilePan=false,touchSeen=false,pathDrag=null,fx=null,wake=0,lastLayout='';const pathFX=ParkPathFX.create();let landMode='rectangle';
  function landModeUI(){$('land-mode').hidden=!isLand();$('land-mode').textContent=landMode==='rectangle'?'▧ Rectangle':'✎ Brush';$('land-mode').setAttribute('aria-pressed',String(landMode==='brush'))}
@@ -278,7 +280,7 @@
   state=M.normalize(s)||M.defaults();crew=ParkStaff.create(state);
   parkStatistics=ParkStatistics.create(state,M.items);
   parkMilestones=ParkMilestones.create(ParkMilestoneDefinitions,M,state,parkStatistics);
-  closeStaff();inPark=true;pathFX.clear();fx=null;
+  closeStaff();inPark=true;soundtrack.setScreen('game');pathFX.clear();fx=null;
   visitors=V.create({
    cap:phone.matches?20:36,
    vehicleArrivals:true,
@@ -291,7 +293,7 @@
   lastPointer=null;rebuild();lastMinute=Math.floor(state.minutes);
   $('return-menu').focus({preventScroll:true});invalidate();
  }
- function showTitle(){S.cancelFocus?.();showInsight(null);stopParkAudio();inPark=false;closeStaff();closeStructure();pathFX.clear();fx=null;closeGuest();clearThoughts();clearRideMarkers();document.body.classList.remove('park-active');clearTool();syncViewport();$('park-screen').hidden=true;$('title-screen').hidden=false;refreshLoad();$('new-park').focus({preventScroll:true});invalidate()}
+ function showTitle(){S.cancelFocus?.();showInsight(null);stopParkAudio();inPark=false;soundtrack.setScreen('menu');closeStaff();closeStructure();pathFX.clear();fx=null;closeGuest();clearThoughts();clearRideMarkers();document.body.classList.remove('park-active');clearTool();syncViewport();$('park-screen').hidden=true;$('title-screen').hidden=false;refreshLoad();$('new-park').focus({preventScroll:true});invalidate()}
  function openSave(leave=false){
   saveAndLeave=leave;
   $('map-name').value=currentMap||'';
@@ -888,7 +890,7 @@
   guideDialog.showModal();invalidate();
  }
  function openSettings(){
-  audioEnabled.checked=audioSettings.enabled;audioVolume.value=String(Math.round(audioSettings.volume*100));
+  soundtrack.sync();audioEnabled.checked=audioSettings.enabled;audioVolume.value=String(Math.round(audioSettings.volume*100));
   $('audio-volume-value').textContent=audioVolume.value+'%';motion.checked=settings.motion;
   pathMotion.checked=settings.pathMotion;thoughtDisplay.value=settings.thoughtDisplay;
   syncGraphicsControls();settingsDialog.showModal();invalidate();
@@ -964,7 +966,7 @@
  for(const input of [motion,pathMotion,thoughtDisplay])input.addEventListener('change',()=>applySettings());
  $('done-settings').addEventListener('click',()=>settingsDialog.close());
  $('reset-settings').addEventListener('click',()=>{
-  audioEnabled.checked=true;audioVolume.value='55';applyAudioSettings();
+  audioEnabled.checked=true;audioVolume.value='55';applyAudioSettings();soundtrack.reset();
   motion.checked=!reduced;pathMotion.checked=!reduced;thoughtDisplay.value='always';
   applySettings(M.graphicsPreset('classic',phone.matches));
  });
@@ -1111,7 +1113,7 @@
  }
  function ensureFrame(){if(wake){clearTimeout(wake);wake=0}if(!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
  for(const d of [settingsDialog,menuDialog,guideDialog,leaveDialog,saveDialog,loadDialog,recruitmentDialog])d.addEventListener('close',invalidate);
- document.addEventListener('visibilitychange',()=>{if(document.hidden){stopParkAudio();pathFX.discardCues();if(raf)cancelAnimationFrame(raf);if(wake)clearTimeout(wake);raf=0;wake=0;last=0}else invalidate()});
+ document.addEventListener('visibilitychange',()=>{soundtrack.setHidden(document.hidden);if(document.hidden){stopParkAudio();pathFX.discardCues();if(raf)cancelAnimationFrame(raf);if(wake)clearTimeout(wake);raf=0;wake=0;last=0}else invalidate()});
  window.addEventListener('resize',()=>{syncViewport();invalidate()});
  if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(()=>syncViewport());for(const selector of ['.topbar','.clock','.bottom'])observer.observe(document.querySelector(selector))}
  document.querySelector('.game-updates').open=!phone.matches;

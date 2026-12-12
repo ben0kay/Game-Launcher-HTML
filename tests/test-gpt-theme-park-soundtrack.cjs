@@ -1,0 +1,27 @@
+'use strict';
+const assert=require('node:assert/strict');
+const path='../games/gpt-theme-park/audio/soundtrack/';
+const C=require(path+'config.js'),R=require(path+'registry.js'),S=require(path+'manager.js');
+(async()=>{
+ const tracks=[{id:'a',title:'A',src:'a.mp3',playlists:['general']},{id:'b',title:'B',src:'b.mp3',playlists:['general']},{id:'m',title:'Menu',src:'m.mp3',playlists:['menu']},{id:'e',title:'Event',src:'e.mp3',playlists:['event:party']}];
+ assert.deepEqual(C.prefs({volume:2,enabled:false}),{enabled:false,volume:1,shuffle:true});
+ assert.equal(R.select('game',{event:'party'},tracks).key,'event:party');
+ assert.equal(R.select('game',{event:'unknown'},tracks).key,'general');
+ assert.equal(R.select('menu',{},[]).key,null);
+ assert.notEqual(R.queue(tracks.slice(0,2),true,'a',()=>.99)[0].id,'a');
+ const media=[],timers=new Map();let id=0;
+ const makeMedia=()=>{const m={pause(){this.paused=true},load(){},removeAttribute(){},play(){this.paused=false;return Promise.resolve()}};media.push(m);return m};
+ const connect=()=>({gain:{value:0,cancelScheduledValues(){},setValueAtTime(v){this.value=v},linearRampToValueAtTime(v){this.value=v}},now:()=>0,disconnect(){}});
+ const opts={makeMedia,connect,schedule(fn){timers.set(++id,fn);return id},cancel(n){timers.delete(n)}};
+ const empty=S.create(opts);empty.unlock();empty.setScreen('game');assert.equal(media.length,0);
+ const player=S.create({...opts,catalogue:tracks,initial:{shuffle:false}});
+ player.unlock();await Promise.resolve();assert.equal(player.status().title,'Menu');
+ player.setScreen('game');await Promise.resolve();assert.equal(player.status().title,'A');
+ player.skip();await Promise.resolve();assert.equal(player.status().title,'B');
+ player.skip();await Promise.resolve();assert.equal(player.status().title,'A');
+ player.setOverrides({event:'party'});await Promise.resolve();assert.equal(player.status().title,'Event');
+ player.setMaster({enabled:false,volume:1});assert.equal(player.status().title,null);assert.ok(media.every(m=>m.paused));
+ player.setMaster({enabled:true,volume:1});await Promise.resolve();assert.equal(player.status().title,'Event');
+ player.setHidden(true);assert.equal(player.status().title,null);assert.ok(media.every(m=>m.paused));
+ console.log('Theme park soundtrack foundation OK');
+})().catch(e=>{console.error(e);process.exitCode=1});

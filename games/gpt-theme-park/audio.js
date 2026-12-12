@@ -134,6 +134,8 @@ const ParkAudio=(()=>{
   function release(id,immediate=false){const v=voices.get(id);if(!v)return;voices.delete(id);if(immediate){try{v.source.stop()}catch{}disconnect(v);return}retiring.add(v);ramp(v.gain.gain,0,.025);try{v.source.stop(ctx.currentTime+.12)}catch{disconnect(v)}}
   function stopAll(immediate=false){pending.clear();for(const id of [...voices.keys()])release(id,immediate);if(immediate)for(const v of [...retiring]){try{v.source.stop()}catch{}disconnect(v)}last=-Infinity}
   function configure(raw){settings=prefs(raw);if(master)ramp(master.gain,settings.enabled?settings.volume:0,.025);if(!settings.enabled||!settings.volume)stopAll(true)}
+  // Non-spatial media input, independent of positional voices.
+  function connectMusic(element){if(!ctx||!master||!ctx.createMediaElementSource)return null;const source=ctx.createMediaElementSource(element),gain=ctx.createGain();gain.gain.value=0;source.connect(gain);gain.connect(master);return {gain:gain.gain,now:()=>ctx.currentTime,disconnect:()=>{source.disconnect();gain.disconnect()}}}
   function ready(){return !failed&&settings.enabled&&settings.volume>0&&ctx?.state==='running'}
   // Accept short positional events from any future placement tool. Queue is
   // bounded and ephemeral: never replay a missed/offscreen impact later.
@@ -166,7 +168,7 @@ const ParkAudio=(()=>{
     if(v.pan)ramp(v.pan.pan,e.pan);
    }
   }
-  return {unlock,configure,ready,enqueueCue,update,stopAll,stats:()=>({voices:voices.size,context:ctx?.state||'locked',failed})};
+  return {unlock,configure,connectMusic,ready,enqueueCue,update,stopAll,stats:()=>({voices:voices.size,context:ctx?.state||'locked',failed})};
  }
  return {PREF,buses,sounds,prefs,spatial,selectVoices,synthesize,constructionEmitters,crossedCues,worldCue,trackCues,pathCue,create};
 })();
