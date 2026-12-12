@@ -619,7 +619,7 @@ Single building placement (v0.5.75): automatically return to park browsing after
 
 A modular, optional graphics overhaul inspired by the smoother Sunshine Meadows concept. Keep the existing WebGL engine and mobile performance, with independently adjustable lighting, materials, shadows, terrain, models and effects.
 
-This elaborates Major Plan 1 Phase 6 (Park atmosphere), not a separate renderer or new gameplay system. Existing clock tint, moving ground shadows, render resolution and motion controls remain intact. The concept is an artistic target, not a measured real-time screenshot. GFX-01 and GFX-02 shipped in v0.5.77. GFX-03 and GFX-04 shipped in v0.5.79. GFX-06 shipped in v0.5.83. GFX-05 and GFX-07 through GFX-10 remain planned.
+This elaborates Major Plan 1 Phase 6 (Park atmosphere), not a separate renderer or new gameplay system. Existing clock tint, moving ground shadows, render resolution and motion controls remain intact. The concept is an artistic target, not a measured real-time screenshot. GFX-01 and GFX-02 shipped in v0.5.77. GFX-03 and GFX-04 shipped in v0.5.79. GFX-06 shipped in v0.5.83. GFX-07 is implemented in v0.5.130. GFX-05 and GFX-08 through GFX-10 remain planned.
 
 ### GFX-01 — Graphics settings & baseline
 
@@ -669,7 +669,9 @@ The contact pass uses cached footprints and a small guest batch. Benchmark resul
 
 ### GFX-07 — Smooth normals & beveled model foundation
 
-**Planned** · `gfx-07`
+**Implemented** · `gfx-07`
+
+Graphics settings include model detail and smooth shading for the trial assets. Zoomed-out park views use the low-detail batch, and catalogue thumbnails use the balanced profile.
 
 - Add reusable smooth-normal curved primitives, selectively beveled boxes, rounded posts, trim and shared mesh quality options. Preserve intentionally sharp edges. Trial on Ferris wheel cabins/supports, fences, kiosk and trees; keep original IDs, footprints, seats, ports, hit testing and animations. Reuse cached model meshes and existing catalogue previews.
 - Provide model detail and smooth shading options, bounded geometry budgets and lower-detail distant assets where beneficial. Do not globally increase cylinder/sphere segments or rebuild meshes every frame.

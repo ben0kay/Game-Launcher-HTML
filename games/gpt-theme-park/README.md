@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.128
+# GPT Theme Park — v0.5.130
 
 Every Arcade Ideas phase now starts with the shared requirement to read the repository-root and Theme Park `AGENTS.md` files and relevant standards. All existing plan-specific instructions and phase IDs are preserved. This is a planning-only change.
 
@@ -562,3 +562,8 @@ Legacy Recruitment Centres, Staff Lounges and Ferris wheels keep their footprint
 ## v0.5.129 — SCIENTIST-01 recruitment foundation
 
 The existing `model.js` staff role and applicant registry now enables scientists with five stable applicant IDs spanning qualifications 1–5. Hiring uses the same Recruitment Centre, funds checks and saved worker records as mechanics and janitors. Scientists have white uniforms, dark trousers and a shared cached clipboard tool in `assets/models/characters/equipment.js`. No new staff engine or UI. They walk public paths, can patrol and rest using the shared crew system, and are ineligible for mechanic repair jobs. Research Centre, lab assignments, research output, ongoing funding and recurring wages remain future work; RES-04 stays planned.
+
+
+### GFX-07 · Smooth normals and beveled models
+
+Graphics settings offer Low, Balanced and High model detail plus a smooth-shading toggle for the updated Ferris wheel cabins and supports, railings, kiosks and trees. `assets/models/detail-primitives.js` provides bounded tapered cylinders, rods, ellipsoids and selective chamfers through the existing geometry context. Caps, bevel faces and existing sharp primitives retain separate face normals. `assets/models/model-detail.js` defines the shared profiles and zoom thresholds. Zoomed-out orthographic views use Low detail, with separate thresholds for entering and leaving that view. Park batches rebuild when the effective profile changes, Ferris cabin meshes are shared per profile, and catalogue previews use Balanced with smooth shading for stable thumbnails.

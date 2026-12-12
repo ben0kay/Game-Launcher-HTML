@@ -32,8 +32,18 @@ const ParkScene=(()=>{
  const lightingPass=ParkLighting.create(gl,loc,graphicsSupport);
  let verts=[];
  const geo=ParkGeometry.create(()=>verts,vertexStride);
+ let distantModels=false;
+ function updateModelProfile(graphics){
+  distantModels=ParkModelDetail.distant(view.span,distantModels);
+  const next=ParkModelDetail.profile(distantModels?0:graphics?.modelDetail,graphics?.smoothModels);
+  if(geo.getModelProfile()===next)return;
+  geo.setModelProfile(next);
+  buildKey=selectionKey=ghostKey=null;
+  for(const parts of constructionMeshes.values())for(const mesh of Object.values(parts))releaseMesh(mesh);
+  constructionMeshes.clear();
+ }
  const {rgb,palette,tri,quad,box,cylinder,sphere,rod,roof,disk,surface,vertexCount}=geo;
- const treeModels=ParkTreeModels.create(geo,ParkSceneryTools),flowerModels=ParkFlowerModels.create(geo,ParkSceneryTools),shrubModels=ParkShrubModels.create(geo,ParkSceneryTools),furnitureModels=ParkFurnitureModels.create(geo,ParkSceneryTools),decorModels=ParkDecorModels.create(geo,ParkSceneryTools);
+ const treeModels=ParkTreeModels.create(geo),flowerModels=ParkFlowerModels.create(geo,ParkSceneryTools),shrubModels=ParkShrubModels.create(geo,ParkSceneryTools),furnitureModels=ParkFurnitureModels.create(geo,ParkSceneryTools),decorModels=ParkDecorModels.create(geo,ParkSceneryTools);
  const {tree}=treeModels,{flower}=flowerModels,{bench}=furnitureModels,{lamp}=decorModels;
  const sceneryVariants={...treeModels.variants,...flowerModels.variants,...shrubModels.variants,...furnitureModels.variants,...decorModels.variants};
  const {kiosk,models:shopModels}=ParkShopModels.create(geo,ParkModel);
@@ -161,7 +171,7 @@ function upload(make,existing=null,usage=gl.STATIC_DRAW){
   }
   if(!visitorMesh)visitorMesh={buffer:createBuffer(),count:0};bufferUpload(visitorMesh.buffer,crowdBytes.subarray(0,count*4),gl.DYNAMIC_DRAW);visitorMesh.count=count/gpuStride;return visitorMesh;
  }
- function preview(b,canvas){if(!b||!canvas)return false;const ctx=canvas.getContext('2d');if(!ctx)return false;const saved=verts;let data;try{verts=[];const obj={...b,x:0,z:0,rot:0};object(obj);visuals[b.id]?.preview?.(obj);data=verts;}finally{verts=saved;}ctx.clearRect(0,0,canvas.width,canvas.height);if(!data.length)return false;const W=canvas.width,H=canvas.height,ang=.58,el=.65,co=Math.cos(ang),si=Math.sin(ang),ce=Math.cos(el),se=Math.sin(el);const pts=[],faces=[];let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;for(let i=0;i<data.length;i+=vertexStride){const x=data[i],y=data[i+1],z=data[i+2],X=x*co-z*si,Y=-x*si*se+y*ce-z*co*se,D=x*si*ce+y*se+z*co*ce;pts.push([X,Y,D]);minX=Math.min(minX,X);maxX=Math.max(maxX,X);minY=Math.min(minY,Y);maxY=Math.max(maxY,Y)}const scale=Math.min((W-20)/Math.max(1,maxX-minX),(H-16)/Math.max(1,maxY-minY));for(let i=0;i<pts.length;i+=3)faces.push([i,(pts[i][2]+pts[i+1][2]+pts[i+2][2])/3]);faces.sort((a,b)=>a[1]-b[1]);ctx.clearRect(0,0,W,H);for(const [i] of faces){const j=i*vertexStride;ctx.fillStyle='rgb('+[data[j+3],data[j+4],data[j+5]].map(v=>Math.round(v*255)).join(',')+')';ctx.beginPath();for(let k=0;k<3;k++){const p=pts[i+k],x=W/2+(p[0]-(minX+maxX)/2)*scale,y=H/2-(p[1]-(minY+maxY)/2)*scale;k?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.fill()}return true}
+ function preview(b,canvas){if(!b||!canvas)return false;const ctx=canvas.getContext('2d');if(!ctx)return false;const saved=verts,profile=geo.getModelProfile();let data;try{verts=[];geo.setModelProfile(ParkModelDetail.profile());const obj={...b,x:0,z:0,rot:0};object(obj);visuals[b.id]?.preview?.(obj);data=verts;}finally{verts=saved;geo.setModelProfile(profile);}ctx.clearRect(0,0,canvas.width,canvas.height);if(!data.length)return false;const W=canvas.width,H=canvas.height,ang=.58,el=.65,co=Math.cos(ang),si=Math.sin(ang),ce=Math.cos(el),se=Math.sin(el);const pts=[],faces=[];let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;for(let i=0;i<data.length;i+=vertexStride){const x=data[i],y=data[i+1],z=data[i+2],X=x*co-z*si,Y=-x*si*se+y*ce-z*co*se,D=x*si*ce+y*se+z*co*ce;pts.push([X,Y,D]);minX=Math.min(minX,X);maxX=Math.max(maxX,X);minY=Math.min(minY,Y);maxY=Math.max(maxY,Y)}const scale=Math.min((W-20)/Math.max(1,maxX-minX),(H-16)/Math.max(1,maxY-minY));for(let i=0;i<pts.length;i+=3)faces.push([i,(pts[i][2]+pts[i+1][2]+pts[i+2][2])/3]);faces.sort((a,b)=>a[1]-b[1]);ctx.clearRect(0,0,W,H);for(const [i] of faces){const j=i*vertexStride;ctx.fillStyle='rgb('+[data[j+3],data[j+4],data[j+5]].map(v=>Math.round(v*255)).join(',')+')';ctx.beginPath();for(let k=0;k<3;k++){const p=pts[i+k],x=W/2+(p[0]-(minX+maxX)/2)*scale,y=H/2-(p[1]-(minY+maxY)/2)*scale;k?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.fill()}return true}
  function replace(mesh,make){return buffers.replace(mesh,make,upload)}
  function maintenanceBarrier(x,z,length,vertical=false){
   const piece=(offset,y,w,h,depth,color)=>{
@@ -237,6 +247,7 @@ function upload(make,existing=null,usage=gl.STATIC_DRAW){
   if(ground)gl.uniform1f(loc.uGroundDetail,ground);
  }
  if(menu){characterTemplates.clear();mesh(staticMesh);mesh(spinMesh,angle);return triangles}
+ updateModelProfile(graphics);
  const ownedKey=parcels.map(p=>p.x+':'+p.z).join(',');
  if(landKey!==ownedKey){
   landKey=ownedKey;

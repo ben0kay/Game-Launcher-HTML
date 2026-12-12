@@ -802,10 +802,10 @@ const ParkModel=(()=>{
  return out}
  const {read,write}=MapSlots;
  const {savedMaps,saveMap}=MapSlots.create(normalize,weather.update,{legacyKey:SAVE,mapsKey:MAPS});
- const graphicsDefaults={quality:1,dynamicShadows:false,directionalSunlight:false,softDiffuse:true,sunIntensity:.75,ambientFill:1,sunBearing:0,reflections:0,reflectionStrength:.65,contactOcclusion:0,contactStrength:.75,groundDetail:0};
+ const graphicsDefaults={quality:1,dynamicShadows:false,directionalSunlight:false,softDiffuse:true,sunIntensity:.75,ambientFill:1,sunBearing:0,reflections:0,reflectionStrength:.65,contactOcclusion:0,contactStrength:.75,groundDetail:0,modelDetail:1,smoothModels:true};
  const graphicsPresets={
-  classic:{},performance:{quality:.75},balanced:{directionalSunlight:true},
-  enhanced:{quality:1.5,dynamicShadows:true,directionalSunlight:true,reflections:1,contactOcclusion:2,groundDetail:2}
+  classic:{},performance:{quality:.75,modelDetail:0},balanced:{directionalSunlight:true},
+  enhanced:{quality:1.5,dynamicShadows:true,directionalSunlight:true,reflections:1,contactOcclusion:2,groundDetail:2,modelDetail:2}
  };
  function graphicsPreset(name,phone=false){
   const preset=Object.hasOwn(graphicsPresets,name)?name:'classic';
@@ -822,7 +822,9 @@ const ParkModel=(()=>{
    ambientFill:bounded('ambientFill',.55,1.25),sunBearing:bounded('sunBearing',-180,180),
    reflections:[1,2].includes(saved?.reflections)?saved.reflections:0,reflectionStrength:bounded('reflectionStrength',0,1),
    contactOcclusion:[1,2].includes(saved?.contactOcclusion)?saved.contactOcclusion:0,contactStrength:bounded('contactStrength',0,1),
-   groundDetail:[1,2].includes(saved?.groundDetail)?saved.groundDetail:0
+   groundDetail:[1,2].includes(saved?.groundDetail)?saved.groundDetail:0,
+   modelDetail:[0,1,2].includes(saved?.modelDetail)?saved.modelDetail:graphicsDefaults.modelDetail,
+   smoothModels:saved?.smoothModels!==false
   };
  }
  function prefs(raw,reduced=false){return {...graphicsPrefs(raw),motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced,thoughtDisplay:['always','change','hidden'].includes(raw?.thoughtDisplay)?raw.thoughtDisplay:'always'}}

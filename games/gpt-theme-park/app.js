@@ -7,7 +7,7 @@
  let crew=ParkStaff.create(state),selectedStaff=null,patrolDraft=null;
  const recruitmentDialog=$('recruitment-dialog');
  const graphicsFields={
-  quality:$('quality'),dynamicShadows:$('dynamic-shadows'),directionalSunlight:$('directional-sunlight'),
+  quality:$('quality'),modelDetail:$('model-detail'),smoothModels:$('smooth-models'),dynamicShadows:$('dynamic-shadows'),directionalSunlight:$('directional-sunlight'),
   softDiffuse:$('soft-diffuse'),sunIntensity:$('sun-intensity'),ambientFill:$('ambient-fill'),sunBearing:$('sun-bearing'),
   reflections:$('material-reflections'),reflectionStrength:$('reflection-strength'),
   contactOcclusion:$('contact-occlusion'),contactStrength:$('contact-strength'),groundDetail:$('ground-detail')

@@ -1,7 +1,7 @@
 'use strict';
 const ParkFerrisModels=(()=>{
  function create(geo,ParkModel,ParkRides){
- const {palette,box,rod,sphere,surface,appendPose}=geo;
+ const {palette,box,rod,sphere,surface,appendPose,beveledBox,smoothRod,roundedPost,bevelTrim,getModelProfile}=geo;
  function wheelRim(cx,cy,z,r){for(let i=0;i<36;i++){const a=i*2*Math.PI/36,b=(i+1)*2*Math.PI/36;for(const Z of [z-.24,z+.24])rod([cx+r*Math.cos(a),cy+r*Math.sin(a),Z],[cx+r*Math.cos(b),cy+r*Math.sin(b),Z],.09,palette.teal,6)}
  }
  const wheelColors=[palette.red,palette.gold,palette.blue,palette.cream];
@@ -38,15 +38,15 @@ const ParkFerrisModels=(()=>{
    rod([X,.10,Z],[X,-1.53,Z],.035,palette.dark,5);
    rod([0,0,0],[X,.10,Z],.045,trim,5);
   }
-  box(0,-1.71,0,1.58,.15,1.30,palette.dark);
-  box(0,-1.56,-.49,1.56,.95,.17,color);
+  beveledBox(0,-1.71,0,1.58,.15,1.30,palette.dark);
+  beveledBox(0,-1.56,-.49,1.56,.95,.17,color);
   box(0,-1.46,-.20,1.32,.19,.65,color);
   for(const X of [-.72,.72])box(X,-1.56,0,.12,.70,1.12,color);
-  box(0,-1.56,.55,1.55,.38,.11,color);
-  rod([-.72,-.90,.55],[.72,-.90,.55],.036,trim,6);
+  beveledBox(0,-1.56,.55,1.55,.38,.11,color);
+  smoothRod([-.72,-.90,.55],[.72,-.90,.55],.036,trim,6);
   for(const X of [-.72,.72])rod([X,-1.18,.55],[X,-.90,.55],.036,trim,6);
   for(const X of [-.72,.72])box(X,-1.50,.04,.025,.09,.99,trim);
-  box(0,-1.48,.615,1.40,.075,.035,trim);
+  bevelTrim(0,-1.48,.615,1.40,.075,.035,trim);
   for(const X of [-.49,.49])sphere(X,-1.29,.62,.065,.065,.04,'#fff0ba',6,4);
   // Open cabins keep seated visitors visible; no roof intersects heads.
  }
@@ -56,7 +56,7 @@ const ParkFerrisModels=(()=>{
   for(const Z of [-1.35,1.35]){
    for(const X of [-3.1,3.1]){
     box(x+X,.16,z+Z,.68,.30,.68,palette.dark);
-    rod([x+X,.46,z+Z],[x,hub,z+Z],.21,'#e9d3a0',8);
+    smoothRod([x+X,.46,z+Z],[x,hub,z+Z],.21,'#e9d3a0',8);
    }
    rod([x,hub,z+Z],[x,hub,z],.18,palette.dark,8);
   }
@@ -67,7 +67,7 @@ const ParkFerrisModels=(()=>{
    for(const Z of [-.68,0,.68])sphere(x+X,.66,z+2.4+Z,.28,.28,.28,'#69a35d',8,5);
   }
   for(const X of [-5.1,5.1])for(let i=0;i<5;i++){
-   const Z=z-3.2+i*1.12;box(x+X,.16,Z,.13,.87,.13,palette.dark);
+   const Z=z-3.2+i*1.12;roundedPost(x+X,.16,Z,.065,.87,palette.dark);
    if(i<4)box(x+X,.81,Z+.56,.10,.08,1.12,palette.teal);
   }
   for(const X of [-4.9,0,4.9])box(x+X,.16,z+3.55,.14,.85,.14,palette.dark);
@@ -80,8 +80,8 @@ const ParkFerrisModels=(()=>{
   box(x,.28,z+.75,11.7,.12,2.75,'#ccbda1');
   for(const Z of [-1.60,1.60]){
    for(const X of [-4.7,4.7]){
-    box(x+X,.16,z+Z,.92,.30,.86,navy);
-    rod([x+X,.46,z+Z],[x,hub,z+Z],.25,cream,8);
+    beveledBox(x+X,.16,z+Z,.92,.30,.86,navy);
+    smoothRod([x+X,.46,z+Z],[x,hub,z+Z],.25,cream,8);
     rod([x+X*.95,.59,z+Z],[x+.46*X,hub*.57,z+Z],.085,teal,6);
     rod([x+X,.53,z+Z],[x,hub*.57,z+Z],.08,palette.gold,6);
    }
@@ -94,7 +94,7 @@ const ParkFerrisModels=(()=>{
    for(const Z of [-.82,0,.82])sphere(x+X,.65,z+2.20+Z,.31,.33,.30,'#6ba15e',8,5);
    for(let i=0;i<6;i++){
     const Z=z-3.25+i*1.24;
-    box(x+X,.16,Z,.15,.88,.15,navy);
+    roundedPost(x+X,.16,Z,.075,.88,navy);
     if(i<5){box(x+X,.91,Z+.62,.11,.10,1.24,teal);box(x+X,.55,Z+.62,.08,.07,1.24,navy)}
    }
   }
@@ -111,7 +111,7 @@ const ParkFerrisModels=(()=>{
   for(const X of [-.70,0,.70])sphere(x+X,.88,z+3.64,.13,.13,.04,teal,8,5);
  }
  function variant(grand){
-  let rim;
+  let rim,uploadCabin;
   const makeRim=wheel=>ferrisRim(wheel,grand);
   function preview(b){
    const wheel=ParkModel.items[b.id].ride.wheel;
@@ -127,19 +127,21 @@ const ParkFerrisModels=(()=>{
    motion:{
     prepare(upload,item){
      rim=upload(()=>makeRim(item.ride.wheel));
-     cabins??=wheelColors.map(color=>upload(()=>ferrisCabin(color)));
+     uploadCabin=upload;
     },
     draw(mesh,b,r,tint){
-     const angle=r?.angle||0;
+     const key=getModelProfile().key;
+     if(!cabins.has(key))cabins.set(key,wheelColors.map(color=>uploadCabin(()=>ferrisCabin(color))));
+     const models=cabins.get(key),angle=r?.angle||0;
      mesh(rim,0,-1,0,undefined,tint,ParkRides.wheelPose(b,angle));
      for(let i=0;i<ParkModel.items[b.id].ride.wheel.cars;i++){
-      mesh(cabins[i%4],0,-1,0,undefined,tint,ParkRides.wheelPose(b,angle,i));
+      mesh(models[i%4],0,-1,0,undefined,tint,ParkRides.wheelPose(b,angle,i));
      }
     }
    }
   };
  }
- let cabins;
+ const cabins=new Map();
  return {wheelRim,models:{ferris_wheel:variant(true),ferris_wheel_legacy:variant(false)}};
 
  }

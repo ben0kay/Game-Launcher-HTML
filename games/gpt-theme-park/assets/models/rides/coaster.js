@@ -98,7 +98,7 @@ const ParkCoasterModels=(()=>{
    const A=[x+ax,z+az],B=[x+bx,z+bz],metal='#31556b',cap='#e1ab52';
    for(const P of [A,B]){
     const key=P.map(v=>v.toFixed(4)).join(':');if(posts.has(key))continue;posts.add(key);
-    box(P[0],.04,P[1],.15,.16,.15,'#a59e88');box(P[0],.20,P[1],.12,.93,.12,metal);box(P[0],1.13,P[1],.16,.09,.16,cap);
+    box(P[0],.04,P[1],.15,.16,.15,'#a59e88');geo.roundedPost(P[0],.20,P[1],.06,.93,metal);geo.bevelTrim(P[0],1.13,P[1],.16,.09,.16,cap);
    }
    for(const h of [.39,1.02])box((A[0]+B[0])/2,h,(A[1]+B[1])/2,Math.abs(dx)||.075,.08,Math.abs(dz)||.075,metal);
    const bars=Math.ceil(len/.54);

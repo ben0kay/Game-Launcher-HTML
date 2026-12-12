@@ -41,8 +41,8 @@ const run=vm.runInContext(`(()=>{
   players:[{settled:true,slot:0,progress:.66}]}]]);
  const preview={id:'ferris_wheel_legacy',x:22,z:24,rot:1},ghost={preview,f:M.footprint(preview.id,preview.x,preview.z,preview.rot),ok:true};
  const settings=M.graphicsPreset('performance');
- return {available:S.available,draw(revision,animate=true,quality=1){
-  S.draw(false,0,quality,builds,ghost,true,revision,null,[],animate,rides,builds[2],720,[],[],false,carnivals,animate,false,settings);
+ return {available:S.available,zoom:factor=>S.zoom(factor),draw(revision,animate=true,quality=1,graphics=settings){
+  S.draw(false,0,quality,builds,ghost,true,revision,null,[],animate,rides,builds[2],720,[],[],false,carnivals,animate,false,graphics);
   return S.renderStats();
  },previews(){
   let count=0,hash=2166136261;
@@ -53,29 +53,49 @@ const run=vm.runInContext(`(()=>{
  }};
 })()`,context);
 assert(run.available&&fallback.hidden,'WebGL initialization');
-function capture(revision,animate,quality,phone=false){
+function capture(revision,animate,quality,phone=false,graphics){
  context.window.matchMedia=()=>({matches:phone});
  canvas.clientWidth=phone?390:1024;
  canvas.clientHeight=phone?844:768;
  const start=uploads;trace=[];uniforms.clear();
- const stats=run.draw(revision,animate,quality);
+ const stats=run.draw(revision,animate,quality,graphics);
  return {...stats,uploads:uploads-start,width:canvas.width,height:canvas.height,hash:crypto.hash('sha256',JSON.stringify(trace))};
 }
-// Captured from v0.5.103 with its shader material initialization repaired.
-const desktop={triangles:107025,drawCalls:36,bufferBytes:11520948,width:1638,height:1229,
- hash:'cbc8437436ee54ec7d45c4354253a6786ec6a70786aa6c66822cd5e36d7d082b'};
-assert.deepEqual(capture(1,true,1),{...desktop,uploads:17});
-assert.deepEqual(capture(1,true,1),{...desktop,uploads:0});
-assert.deepEqual(capture(1,false,.75,true),{
- triangles:106953,drawCalls:35,bufferBytes:11515236,width:366,height:791,uploads:1,
- hash:'1a720f7b2584cbe32933dfe05aa7c204b78f01d3c17453af0d05c507c4687862'
-});
-assert.deepEqual(Array.from(run.previews(),entry=>Array.from(entry)),[
- ['carousel',14576,188193668],['mini_roundabout',464,3112970455],
- ['ferris_wheel',9748,2017161073],['ferris_wheel_legacy',4852,1209152361],
- ['coaster',23832,3950906463],['splash',2770,2609699524],
- ['carnival_water_blaster',4774,4155789397],['lemonade',1130,3763529588],
- ['lily_pond',3416,993358023],['recruitment_legacy',138,2394950212],
- ['ferris_wheel',9748,2017161073]
-]);
-console.log('Park visual registry, animated draw and mesh parity, preview parity, and cache reuse passed.');
+// GFX-07 low-detail draw fixtures with the existing unaffected preview signatures.
+const desktop={"triangles":106353,"drawCalls":36,"bufferBytes":10694004,"uploads":0,"width":1638,"height":1229,"hash":"eaba1ad36aaedbe785a6fd6ee54f8c675b5bd0c5322579c267ab32d49b0ce592"};
+assert.deepEqual(capture(1,true,1),{...desktop,uploads:21});
+assert.deepEqual(capture(1,true,1),desktop);
+assert.deepEqual(capture(1,false,.75,true),{"triangles":106281,"drawCalls":35,"bufferBytes":10688292,"uploads":1,"width":366,"height":791,"hash":"f4129448f1faafc8e203c1fdb947f0cd7cc4226dae2b2501bdeb5b92d89f556c"});
+const previewSignatures=[
+ ["carousel",14576,188193668],
+ ["mini_roundabout",464,3112970455],
+ ["ferris_wheel",11284,352890267],
+ ["ferris_wheel_legacy",6204,3907735948],
+ ["coaster",26128,3147009700],
+ ["splash",2770,2609699524],
+ ["carnival_water_blaster",4774,4155789397],
+ ["lemonade",890,1372350004],
+ ["lily_pond",3416,993358023],
+ ["recruitment_legacy",138,2394950212],
+ ["ferris_wheel",11284,352890267]
+];
+
+const presets={modelDetail:2,smoothModels:true};
+const close=capture(1,true,1,false,presets);
+assert(close.triangles>desktop.triangles);
+assert.equal(capture(1,true,1,false,presets).uploads,0);
+const faceted=capture(1,true,1,false,{...presets,smoothModels:false});
+assert.equal(faceted.triangles,close.triangles);
+assert.notEqual(faceted.hash,close.hash);
+run.zoom(2);
+const distant=capture(1,true,1,false,presets);
+assert(distant.triangles<close.triangles);
+assert.equal(distant.triangles,desktop.triangles);
+assert.equal(capture(1,true,1,false,presets).uploads,0);
+run.zoom(.8); // Span 72 sits inside the hysteresis band.
+assert.equal(capture(1,true,1,false,presets).uploads,0);
+run.zoom(.7);
+assert.equal(capture(1,true,1,false,presets).triangles,close.triangles);
+assert.deepEqual(Array.from(run.previews(),entry=>Array.from(entry)),previewSignatures);
+console.log('Park visuals: updated draw fixtures, stable previews, smooth/faceted meshes and cached zoom detail passed.');
+console.log('Mixed park fixture: '+close.triangles+' triangles at high detail, '+distant.triangles+' at distant detail.');
