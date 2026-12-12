@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.139
+# GPT Theme Park — v0.5.140
+
+Research Centre (`research_centre`) is now a real, always-available 6×4 staff facility, with a $2,400 provisional build cost, 16 park minutes of assembly construction, public frontage and shared condition maintenance. Its laboratory geometry lives in `assets/models/facilities.js`. Scientist posts, assignment, wages, research inspector and operational research remain for RES-04 onward. No new visitor service or save schema.
 
 Construction completion now plays an industrial ratchet and rising motor sweep resolving in a heavy steel-lock impact, with a short low resonant tail (v0.5.135, replacing the original mallet chime). `ParkAudio.completionCues` captures the shared construction deadline before it is cleared; the existing spatial mixer, master audio settings and one-voice completion limit prevent overlapping or offscreen sounds. Independent of placement animation settings; no replay on load, pause, mute or instant placement. No gameplay or save changes.
 
