@@ -18,8 +18,7 @@ const ParkGuide=(()=>{
  }
  const categories={
   paths:'Garden paths and plazas connect the park gate to attractions and services. Dedicated queue paths lead to ride entrances; public paths connect exits.',
-  rides:'Paid attractions entertain guests. Connect the queue and exit; custom-track rides also need a completed circuit. Age restrictions and preferences affect who rides.',
-  play:'Child-friendly play attractions provide activities for eligible young guests. The Mini Swing Roundabout uses a shared public-path entrance and exit, with direct boarding and no standing queue.',
+  rides:'Rides are grouped into Scenic, Thrill, Gentle and Children. Queued rides need a connected queue and exit; custom tracks need a complete circuit. Walk-up children’s rides use public access with no standing queue. Age restrictions and preferences affect who rides.',
   carnival:'Walk-up games entertain visitors with short sessions and prizes. Provide connected frontage and keep the game maintained.',
   shops:'Food, drinks, gifts and toilets satisfy visitor needs. Restaurants can serve groups; indoor services have limited capacity and may have waiting lines.',
   scenery:'Trees, flowers, fountains and props decorate the park. Usable benches provide rest; scenery is placed on clear ground.',

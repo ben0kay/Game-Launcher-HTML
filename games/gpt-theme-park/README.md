@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.92
+# GPT Theme Park — v0.5.93
+
+The Rides catalogue reuses grouped tabs: Scenic (reserved), Thrill (Skyloop and Splash Ride), Gentle (Merry-go-round and Ferris wheel; default), and Children (Mini Swing Roundabout, formerly Play Area). Group selection is remembered independently for each catalogue category. The mini ride retains its internal play-area type and all existing assets keep their IDs, operational rules and saved data. No new rides are introduced.
 
 Major Plan 7 — Core Foundations & Modular Architecture is available in Arcade Ideas and [ROADMAP.md](ROADMAP.md), with ten individually copyable CORE-01–CORE-10 phases. This is a planning-only release; it extends the existing asset, staff and activity foundations without changing gameplay or saves.
 

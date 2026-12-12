@@ -21,5 +21,5 @@ buttons[1].events.click();assert(!panels[1].hidden&&panels[0].hidden);
 bar.events.keydown({target:buttons[1],key:'ArrowRight',preventDefault(){}});assert(!panels[2].hidden&&buttons[2].focused);
 bar.events.keydown({target:buttons[2],key:'Home',preventDefault(){}});assert(!panels[0].hidden&&buttons[0].focused);
 assert(app.includes(" $('pause-settings').onclick=openSettings"));assert(app.includes(" $('pause-guide').onclick=openGuide"));assert(app.includes("guideDialog.open||leaveDialog.open"));assert(app.includes("if(saveAndLeave){menuDialog.close();showTitle()}"));
-assert(sw.includes("'park-guide.js?v=1'"));
+assert(sw.includes("'park-guide.js?v=2'"));
 console.log('Guide registry, tabs, keyboard and pause/save wiring passed.');

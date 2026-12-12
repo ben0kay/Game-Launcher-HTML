@@ -7,7 +7,7 @@ const R=require('../games/gpt-theme-park/rides.js');
 const park=M.defaults();
 const b=M.place(park,'mini_roundabout',18,31).build;
 assert(b);
-assert(M.catalogue.play.ids.includes(b.id));
+assert(M.catalogue.rides.groups.find(g=>g.key==='children').ids.includes(b.id));
 assert.equal(M.rideMaxAge(b),12);
 assert(M.setRideMaxAge(b,99));
 assert.equal(M.rideMaxAge(b),12);

@@ -217,6 +217,12 @@ const ParkModel=(()=>{
  hedge_row:{name:"Long hedge",cat:'scenery',w:2,h:1,cost:110,height:1.1},
  lily_pond:{name:"Lily pond",cat:'scenery',w:3,h:2,cost:540,height:1}
  };
+ const rideGroups=[
+  {key:'scenic',title:'Scenic',symbol:'ride-scenic',ids:[]},
+  {key:'thrill',title:'Thrill',symbol:'ride-thrill',ids:['coaster','splash']},
+  {key:'gentle',title:'Gentle',symbol:'i-wheel',ids:['carousel','ferris_wheel']},
+  {key:'children',title:'Children',symbol:'i-play-area',ids:['mini_roundabout']}
+ ];
  const sceneryGroups=[{"key":"trees","title":"Trees","icon":"tree","ids":["tree","pine","birch","maple","palm"]},{"key":"flowers","title":"Flowers","icon":"flower","ids":["flower","roses","tulips","sunflowers","flower_island"]},{"key":"shrubs","title":"Shrubs","icon":"shrubs","ids":["shrub","hedge","topiary","ornamental_grass","hedge_row"]},{"key":"furniture","title":"Furniture","icon":"bench","ids":["bench","iron_bench","picnic","bin","garden_gazebo"]},{"key":"decor","title":"Decor","icon":"decor","ids":["lantern","tall_lamp","fountain","statue","grand_fountain","lily_pond"]}];
  // Role metadata is the single source for recruitment, job eligibility and staff appearance.
  const staffRoles=Object.freeze({
@@ -237,7 +243,7 @@ const ParkModel=(()=>{
  });
  const staffRoleFor=id=>staffRoles[staffCandidates[id]?.roleId]??null;
  const staffApplicants=roleId=>Object.entries(staffCandidates).filter(([,candidate])=>candidate.roleId===roleId);
- const catalogue={paths:{title:'Paths',icon:'path',ids:['garden','plaza','queue']},rides:{title:'Attractions',icon:'wheel',ids:['carousel','ferris_wheel','coaster','splash']},play:{title:'Play Area',icon:'play-area',ids:['mini_roundabout']},carnival:{title:'Carnival Games',icon:'carnival',ids:['carnival_water_blaster']},shops:{title:'Food & shops',icon:'shop',ids:['lemonade','burger','restaurant','balloon_shop','restroom']},scenery:{title:'Scenery',icon:'tree',ids:sceneryGroups.flatMap(g=>g.ids),groups:sceneryGroups},staff:{title:'Staff',icon:'staff',ids:['recruitment','staff_lounge']},manage:{title:'Park management',icon:'chart',ids:['land'],future:['Finances','Guest thoughts','Park rating']}};
+ const catalogue={paths:{title:'Paths',icon:'path',ids:['garden','plaza','queue']},rides:{title:'Rides',icon:'wheel',ids:rideGroups.flatMap(g=>g.ids),groups:rideGroups,defaultGroup:'gentle'},carnival:{title:'Carnival Games',icon:'carnival',ids:['carnival_water_blaster']},shops:{title:'Food & shops',icon:'shop',ids:['lemonade','burger','restaurant','balloon_shop','restroom']},scenery:{title:'Scenery',icon:'tree',ids:sceneryGroups.flatMap(g=>g.ids),groups:sceneryGroups},staff:{title:'Staff',icon:'staff',ids:['recruitment','staff_lounge']},manage:{title:'Park management',icon:'chart',ids:['land'],future:['Finances','Guest thoughts','Park rating']}};
  const categoryTags={paths:'path',rides:'ride',play:'play-area',shops:'shop',carnival:'carnival-game',scenery:'scenery',staff:'staff',manage:'management'};
  // Device-local build shortcuts contain stable, currently catalogued asset IDs only.
  const FAVORITES='gpt-theme-park-favorites-v1',FAVORITE_LIMIT=10;
