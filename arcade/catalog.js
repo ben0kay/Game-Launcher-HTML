@@ -9484,7 +9484,7 @@ const GAMES = [
       {
         "id": "gpt-park-renderer-modularisation",
         "title": "Major Plan 8 — Final Renderer Modularisation",
-        "description": "Six staged VIS-08 passes to finish the visual architecture after VIS-01–07 and CORE-06. VIS-08A is implemented in v0.5.111; B–F are separate future tasks. Preserve appearance, input, GPU performance, and working saves. No new visual features in this plan.",
+        "description": "Seven staged VIS-08 passes after VIS-01–07 and CORE-06, with C split into lifecycle and packing. A, B and C1 are implemented; C2–F remain planned. Preserve appearance, input, GPU performance and working saves. No new visual features.",
         "preamble": "Build upon the existing GPT Theme Park rather than recreating it. Preserve the current UI, visual identity, working gameplay, content, stable IDs and saved progression. Reuse and extend existing modular systems; add new components only as needed for this phase. Avoid hardcoded asset-specific gameplay, duplicated systems and unnecessary dependencies. Preserve desktop/mobile compatibility and performance.\n\nClean code and folder organization are mandatory deliverables of every VIS phase, not optional cleanup. Keep files focused on a single responsibility. Do not keep appending unrelated logic to oversized files such as app.js, model.js or scene.js. When working in a growing or already oversized module, extract cohesive responsibilities into clearly named, appropriately grouped feature folders and files where safe. Separate asset/catalogue data and configuration, simulation/gameplay logic, rendering/model builders, UI, and persistence as appropriate; keep entry points and shared interfaces small and easy to understand. Prefer a logical folder structure (for example assets/, simulation/, rendering/, ui/ and persistence/, with feature-specific subfolders when justified), not a flat collection of huge scripts or hundreds of tiny fragments. Reuse existing organization where it works; avoid arbitrary line-count targets, unnecessary layers, circular dependencies, and unrelated mass rewrites. Preserve script loading order, browser and offline support, cache versions, tests and save compatibility whenever files move. Update the relevant contributor documentation and file inventory so future developers and coding AIs can easily find the right module. Test the affected systems before finishing, and report structural changes, remaining oversized files or intentional exceptions, and actual verification results.",
         "phases": [
           {
@@ -9507,11 +9507,20 @@ const GAMES = [
           },
           {
             "id": "vis-08c",
-            "title": "VIS-08C — GPU buffers & mesh management",
+            "title": "VIS-08C1 — GPU buffer lifecycle (implemented v0.5.122)",
             "items": [
-              "Move buffer packing, normal encoding, allocation, upload, release and byte accounting into rendering/mesh-buffers.js. Reuse ParkGeometry's current vertex sink and the registry's motion preparation. Keep GL context ownership and draw scheduling in the scene.",
-              "Preserve packed vertex/auxiliary layouts, typed-array reuse, static/dynamic usage, buffer lifetimes, construction delay/water-distance semantics, render statistics and existing revision caches. Avoid a second mesh pipeline or per-frame copies.",
-              "Compare packed bytes, uploads, draw counts, resource disposal and unchanged-frame zero reuploads against the pre-pass baseline. Include graphics modes, moving rides, construction, selected buildings and custom water tracks."
+              "Already implemented: use rendering/mesh-buffers.js for per-context buffer creation, upload, replacement, release and uploaded-byte accounting. Keep revision caches, GL context and draw scheduling in scene.js. Do not repeat the extraction unless fixing a verified regression.",
+              "Preserve the original static/dynamic usage, buffer reuse, auxiliary-buffer disposal, draw calls and byte totals. No pooling, vertex packing changes or performance feature additions in this pass.",
+              "Verify the buffer lifecycle regression, unchanged-frame cache reuse, resource release, desktop/mobile and shader fallback rendering; real GPU/browser verification remains outstanding."
+            ]
+          },
+          {
+            "id": "vis-08c2",
+            "title": "VIS-08C2 — Vertex packing & mesh preparation",
+            "items": [
+              "Build on VIS-08C1: move existing vertex packing, octahedral normal encoding, material attributes and auxiliary construction-delay/water-distance data into rendering/mesh-buffers.js. Reuse ParkGeometry's vertex sink and existing model registry motion preparation; do not duplicate mesh pipelines.",
+              "Preserve packed byte layout, typed-array reuse, existing static/dynamic buffer semantics, revision caches, construction timing, water flow and render statistics. Leave crowd transforms and batch scheduling for VIS-08D. No speculative optimization.",
+              "Compare packed bytes, uploads, draw counts, resource disposal and unchanged-frame zero reuploads against the latest pre-pass baseline. Include graphics modes, moving rides, construction, selected buildings, crowd and custom water tracks."
             ]
           },
           {

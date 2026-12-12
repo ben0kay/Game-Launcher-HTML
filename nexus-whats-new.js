@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-12-gpt-theme-park-vis08c1","date":"2026-12-12","area":"Arcade","summary":"GPT Theme Park separates GPU buffer lifecycle management and splits the VIS-08C roadmap into two focused passes.","href":"arcade.html"},
   {"id":"2026-12-12-gpt-theme-park-vis08","date":"2026-12-12","area":"Arcade","summary":"GPT Theme Park adds Major Plan 8 with six staged renderer refactors and extracts the camera and projection module in VIS-08A.","href":"arcade.html"},
   {"id":"2026-12-12-deadgrid-gpt-visual-pass","date":"2026-12-12","area":"Arcade","summary":"Deadgrid GPT expands the cargo yard fourfold with an articulated character, rotary minigun, glowing tracers and movement dust.","href":"games/deadgrid-gpt/index.html"},
   {"id":"2026-12-12-gpt-theme-park-graphics-roadmap","date":"2026-12-12","area":"Arcade","summary":"GPT Theme Park Ideas adds Major Plan 6 for optional lighting, materials, terrain, smoother models and performance-friendly graphics settings; no gameplay changes.","href":"arcade.html"},

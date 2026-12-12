@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.121
+# GPT Theme Park — v0.5.122
 
 WEATHER-01: `simulation/time-climate/` owns `calendar.js` (unchanged repeating calendar), `weather-types.js` (registered weather properties), `climate-profiles.js` (four seasonal weight tables) and `weather-system.js` (daily selection and save validation). Sunny is the only implemented weather, weighted 100 in every season. The HUD shows season and weather while retaining time and day/night phase. A loaded/started park initializes weather on its first clock update; daily selection uses absolute elapsed day, and named saves retain the current day and weather ID. Old saves require no migration. To add weather, register its definition and adjust seasonal weights. No lighting, temperature, precipitation, forecast, visitor or ride changes.
 
@@ -522,3 +522,7 @@ The mocked-WebGL regression compares packed buffers, uniforms, draw counts, reup
 ## v0.5.113 — VIS-08B shader, lighting and shadow extraction
 
 `rendering/shaders.js` owns shader source and compilation, `rendering/lighting.js` owns deterministic solar/ambient math, noise, lazy ground texture and lighting uniforms, and `rendering/shadows.js` owns contact geometry and the cached stencil passes. The scene retains the WebGL context, fallback selection, buffer operations, overlay uniforms and pass scheduling. No graphics feature or preference changes. Direct old/new comparisons matched 14487 checks, including shader source, compile fallback, solar samples, noise, texture failure and stencil traces; permanent parity fixtures added. Real GPU/browser verification remains outstanding.
+
+## v0.5.122 — VIS-08C1 GPU buffer lifecycle
+
+`rendering/mesh-buffers.js` owns one per-context allocation/upload/release/replace lifecycle and uploaded-byte accounting. `scene.js` still owns vertex packing, octahedral normals, auxiliary attributes, draw scheduling and revision caches; VIS-08C2 moves packing separately. Crowd and shadow uploads use the same lifecycle as static meshes. No new GPU pooling, optimizations, graphics options or save changes. Exact old/new mock lifecycle trace matched 41 GL operations and 14 accounting checkpoints; packing and normal source preserved. Real GPU/browser checks remain outstanding.

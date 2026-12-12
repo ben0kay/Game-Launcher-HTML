@@ -7,8 +7,10 @@ const ParkScene=(()=>{
  if(!gl){fallback.hidden=false;return unavailable()}
  const shadowSupported=gl.getContextAttributes?.()?.stencil===true;
  const graphicsSupport={sunlight:false,shadows:shadowSupported,reflections:false,contact:shadowSupported,ground:false};
- let lightingSupported=false,drawCalls=0,bufferBytes=0;
- const bufferSizes=new Map(),vertexStride=10,gpuStride=7,vertexBytes=gpuStride*Float32Array.BYTES_PER_ELEMENT;
+ let lightingSupported=false,drawCalls=0;
+ const buffers=ParkMeshBuffers.create(gl);
+ const {createBuffer,bufferUpload,releaseBuffer,releaseMesh}=buffers;
+ const vertexStride=10,gpuStride=7,vertexBytes=gpuStride*Float32Array.BYTES_PER_ELEMENT;
  function writeNormal(bytes,offset,x,y,z,shade){
   // Octahedral normals leave a byte for material ID without increasing the GPU stride.
   const length=Math.abs(x)+Math.abs(y)+Math.abs(z)||1;
@@ -21,15 +23,7 @@ const ParkScene=(()=>{
   bytes[offset+2]=Math.round(255*(shade-2*material));
   bytes[offset+3]=material;
  }
- function bufferUpload(buffer,data,usage){
-  gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,data,usage);
-  const bytes=data.byteLength;
-  bufferBytes+=bytes-(bufferSizes.get(buffer)??0);bufferSizes.set(buffer,bytes);
- }
- function releaseBuffer(buffer){
-  bufferBytes-=bufferSizes.get(buffer)??0;bufferSizes.delete(buffer);gl.deleteBuffer(buffer);
- }
- function renderStats(){return {triangles:Math.round(triangles),drawCalls,bufferBytes}}
+ function renderStats(){return {triangles:Math.round(triangles),drawCalls,bufferBytes:buffers.bufferBytes}}
  let program,staticMesh,spinMesh,landMesh,gridMesh,plotMesh,buildMesh,ghostMesh,fxMesh,visitorMesh,accessMesh,selectedMesh,selectionOutline,carMeshes,coachMesh,loc={},size={w:0,h:0}; let landKey='',plotKey='',buildKey='',ghostKey='',rideKey='',selectionKey='',constructionMeshes=new Map(),triangles=0; let carnivalKey='',carnivalMesh;
  let waterMesh,waterKey=-1;
  let barrierKey='',barrierRevision=-1,barrierCandidates=[],barrierMesh;
@@ -109,14 +103,14 @@ const ParkScene=(()=>{
  }
  function makeGhost(g){if(g?.demolition&&g.f){const f=g.f;box((f.x+f.w/2)*2,.25,(f.z+f.h/2)*2,f.w*2-.1,.045,f.h*2-.1,'#c66d65');for(const p of g.extras||[]){const x=(p.x+p.w/2)*2,z=(p.z+p.h/2)*2;box(x,.22,z,p.w*2,.055,p.h*2,'#e49185')} }if(g?.track){trackGhost(g);return}if(g?.land){for(const p of g.plots){box(p.x*2+3,.06,p.z*2+3,5.7,.013,5.7,g.ok?'#a1e9ba':'#e9a19a');plotOutline(p,g.ok?'#35ca9c':'#ee6c6c',.105)}return}if(!g||!g.f)return;if(g.preview){object(g.preview,g.paving,g.sceneryBase);visuals[g.preview.id]?.ghost?.(g.preview)}const f=g.f,x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2,w=f.w*2,d=f.h*2,col=g.ok?'#35ca9c':'#ee6c6c';const y=.18;if(g.queue||g.path){const size=g.queue?1.72:1.84;for(const p of g.tiles||[])box((p.x+.5)*2,.064,(p.z+.5)*2,size,.05,size,g.ok?'#a1e9ba':'#e9a19a')}else if(g.ports){const x0=f.x,z0=f.z,x1=f.x+f.w,z1=f.z+f.h;for(let Z=z0;Z<z1;Z++)for(let X=x0;X<x1;X++)box(X*2+1,.064,Z*2+1,1.84,.05,1.84,g.ok?'#a1e9ba':'#e9a19a')}box(x,y,z-d/2+.07,w,.06,.14,col);box(x,y,z+d/2-.07,w,.06,.14,col);box(x-w/2+.07,y,z,.14,.06,d,col);box(x+w/2-.07,y,z,.14,.06,d,col);for(const X of [x-w/2+.13,x+w/2-.13])for(const Z of [z-d/2+.13,z+d/2-.13])box(X,y,Z,.24,.32,.24,col);for(const p of g.ports||[])accessArrow(p,g.ok);if(g.shop){const {x,z,dx,dz,edge}=g.shop;box(x+dx*(edge-.23),.22,z+dz*(edge-.23),dx?.23:3.5,.06,dz?.23:3.5,col)}if(g.facing)facingArrow(g.facing)}
 function upload(make,existing=null,usage=gl.STATIC_DRAW){
- verts=[];const delays=make(),buffer=existing?.buffer??gl.createBuffer(),count=verts.length/vertexStride;
+ verts=[];const delays=make(),buffer=existing?.buffer??createBuffer(),count=verts.length/vertexStride;
  const packed=new Float32Array(count*gpuStride),bytes=new Uint8Array(packed.buffer);
  for(let i=0,j=0;i<verts.length;i+=vertexStride,j+=gpuStride){
   for(let k=0;k<6;k++)packed[j+k]=verts[i+k];
   writeNormal(bytes,j*4+24,verts[i+6],verts[i+7],verts[i+8],verts[i+9]);
  }
  bufferUpload(buffer,bytes,usage);verts=[];
- const delayBuffer=delays?gl.createBuffer():null;
+ const delayBuffer=delays?createBuffer():null;
  if(delayBuffer)bufferUpload(delayBuffer,new Float32Array(delays),gl.STATIC_DRAW);
  return {buffer,count,delayBuffer};
 }
@@ -165,10 +159,10 @@ function upload(make,existing=null,usage=gl.STATIC_DRAW){
     o+=gpuStride;
    }
   }
-  if(!visitorMesh)visitorMesh={buffer:gl.createBuffer(),count:0};bufferUpload(visitorMesh.buffer,crowdBytes.subarray(0,count*4),gl.DYNAMIC_DRAW);visitorMesh.count=count/gpuStride;return visitorMesh;
+  if(!visitorMesh)visitorMesh={buffer:createBuffer(),count:0};bufferUpload(visitorMesh.buffer,crowdBytes.subarray(0,count*4),gl.DYNAMIC_DRAW);visitorMesh.count=count/gpuStride;return visitorMesh;
  }
  function preview(b,canvas){if(!b||!canvas)return false;const ctx=canvas.getContext('2d');if(!ctx)return false;const saved=verts;let data;try{verts=[];const obj={...b,x:0,z:0,rot:0};object(obj);visuals[b.id]?.preview?.(obj);data=verts;}finally{verts=saved;}ctx.clearRect(0,0,canvas.width,canvas.height);if(!data.length)return false;const W=canvas.width,H=canvas.height,ang=.58,el=.65,co=Math.cos(ang),si=Math.sin(ang),ce=Math.cos(el),se=Math.sin(el);const pts=[],faces=[];let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;for(let i=0;i<data.length;i+=vertexStride){const x=data[i],y=data[i+1],z=data[i+2],X=x*co-z*si,Y=-x*si*se+y*ce-z*co*se,D=x*si*ce+y*se+z*co*ce;pts.push([X,Y,D]);minX=Math.min(minX,X);maxX=Math.max(maxX,X);minY=Math.min(minY,Y);maxY=Math.max(maxY,Y)}const scale=Math.min((W-20)/Math.max(1,maxX-minX),(H-16)/Math.max(1,maxY-minY));for(let i=0;i<pts.length;i+=3)faces.push([i,(pts[i][2]+pts[i+1][2]+pts[i+2][2])/3]);faces.sort((a,b)=>a[1]-b[1]);ctx.clearRect(0,0,W,H);for(const [i] of faces){const j=i*vertexStride;ctx.fillStyle='rgb('+[data[j+3],data[j+4],data[j+5]].map(v=>Math.round(v*255)).join(',')+')';ctx.beginPath();for(let k=0;k<3;k++){const p=pts[i+k],x=W/2+(p[0]-(minX+maxX)/2)*scale,y=H/2-(p[1]-(minY+maxY)/2)*scale;k?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.fill()}return true}
- function replace(mesh,make){if(mesh){releaseBuffer(mesh.buffer);if(mesh.delayBuffer)releaseBuffer(mesh.delayBuffer)}return upload(make)}
+ function replace(mesh,make){return buffers.replace(mesh,make,upload)}
  function maintenanceBarrier(x,z,length,vertical=false){
   const piece=(offset,y,w,h,depth,color)=>{
    box(x+(vertical?0:offset),y,z+(vertical?offset:0),vertical?depth:w,h,vertical?w:depth,color);
@@ -264,7 +258,7 @@ function upload(make,existing=null,usage=gl.STATIC_DRAW){
   rideKey=revision;
  }
  for(const [b,parts] of constructionMeshes)if(!ParkModel.constructing(b)||!builds.includes(b)){
-  for(const m of Object.values(parts)){releaseBuffer(m.buffer);if(m.delayBuffer)releaseBuffer(m.delayBuffer)}
+  for(const m of Object.values(parts))releaseMesh(m);
   constructionMeshes.delete(b);
  }
  const park={builds};
@@ -301,7 +295,7 @@ function upload(make,existing=null,usage=gl.STATIC_DRAW){
  // The rise runs that timeline backwards, faster, and reversals never jump.
  const liveBuilds=new Set(barrierCandidates);
  const needsHoarding=b=>ParkModel.constructing(b)||(!!ParkModel.items[b.id]?.ride&&rides.get(ParkModel.ownerKey(b))?.ready===false);
- const releaseHoarding=site=>{releaseBuffer(site.mesh.buffer);if(site.mesh.delayBuffer)releaseBuffer(site.mesh.delayBuffer)};
+ const releaseHoarding=site=>releaseMesh(site.mesh);
  for(const [b,site] of hoardingMeshes){
   if(!liveBuilds.has(b)){releaseHoarding(site);hoardingMeshes.delete(b);continue}
   const target=needsHoarding(b)||closedSet.has(b)?0:HOARD_CLEAR;
