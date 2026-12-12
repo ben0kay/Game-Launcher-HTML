@@ -9,11 +9,12 @@ const ParkResearchPanel=(()=>{
  const tabIds=['tree','discoveries','upgrades','milestones'];
  const money=value=>Number.isFinite(value)?'$'+value.toLocaleString('en-US'):'To be set';
 
- function create({dialog,model,view,thumbnails,tabs,getPark,readWork=()=>undefined,showMilestones,onChange,fundingOptions,setFunding}){
+ function create({dialog,model,view,thumbnails,tabs,getPark,readWork=()=>undefined,showMilestones,onChange,fundingOptions,setFunding,onOpen=()=>{}}){
   const doc=dialog.ownerDocument,find=id=>dialog.querySelector('#research-'+id);
   const body=find('body'),detail=find('detail'),filter=find('filter'),field=find('field'),layout=find('layout');
   const panes=new Map(tabIds.slice(0,3).map(id=>[id,find(id+'-nodes')]));
-  let selected=null,list=false;
+  let selected=null,list=false,lastActive,lastMetrics='',lastStatus='';
+  const fieldIcons={rides:'🎡',commercial:'🛍',scenery:'🌳',facilities:'🏛',engineering:'⚙',infrastructure:'🛤'};
   const node=(tag,text,css)=>{
    const el=doc.createElement(tag);
    if(text!==undefined)el.textContent=text;
@@ -83,6 +84,7 @@ const ParkResearchPanel=(()=>{
    detail.append(content);
   }
   function cards(root,rows,empty){
+   const previews=[];
    const branches=node('div',undefined,'research-branches'),byDepth=new Map();
    for(const row of [...rows].sort((a,b)=>a.depth-b.depth)){
     if(!byDepth.has(row.depth)){
@@ -90,17 +92,24 @@ const ParkResearchPanel=(()=>{
      if(root===panes.get('tree'))tier.append(node('h3',row.depth===0?'Starting research':'Research tier '+(row.depth+1)));
      byDepth.set(row.depth,tier);branches.append(tier);
     }
-    const el=button(row.title,'research-node',()=>{
+    const el=button('', 'research-node',()=>{
      selected={kind:'research',id:row.id};
      paintDetails(rowsForDetails);
      detail.focus({preventScroll:true});
     });
     el.dataset.researchId=row.id;
-    el.append(node('small',statusLabels[row.status]));
-    if(row.dependencies.length)el.append(node('small','Requires '+view.describe(row.prerequisites)));
+    el.dataset.status=row.status;
+    const art=node('span',fieldIcons[row.field]??'✦','research-node-art');
+    const assetId=row.previewAssetId??row.assets[0];
+    if(assetId)previews.push({target:art,id:assetId,apply(src){const img=node('img');img.src=src;img.alt='';art.replaceChildren(img);}});
+    const copy=node('span',undefined,'research-node-copy');
+    copy.append(node('strong',row.title),node('small',statusLabels[row.status]));
+    el.append(art,copy);
+    if(row.dependencies.length)copy.append(node('small','Requires '+view.describe(row.prerequisites)));
     byDepth.get(row.depth).append(el);
    }
-   root.replaceChildren(rows.length?branches:node('p',empty));
+   root.replaceChildren(rows.length?branches:node('p',empty,'research-empty'));
+   thumbnails.observe?.(root,previews);
   }
   let rowsForDetails=[];
   function refresh(){
@@ -116,25 +125,47 @@ const ParkResearchPanel=(()=>{
     filter.append(option(group.title,group.id));
     const choice=option(group.available?group.title:group.title+' · no technologies available',group.id);
     choice.disabled=!group.available;field.append(choice);
-    if(!group.available)fieldStatus.append(node('small',group.title+' · no technologies available'));
+    const tile=button('', 'research-field-card',()=>{
+     field.value=group.id;field.onchange();
+    });
+    tile.disabled=!group.available;
+    tile.setAttribute('aria-pressed',String(group.id===selectedField));
+    tile.append(node('span',fieldIcons[group.id]??'✦','research-field-icon'),node('strong',group.title),node('small',group.available?(group.id===selectedField?'Selected':'Available'):'Coming later'));
+    fieldStatus.append(tile);
    }
    field.disabled=!fields.some(group=>group.available);
    filter.value=fields.some(group=>group.id===savedFilter)?savedFilter:'';
    field.value=selectedField??'';
-   const waiting=work.waitingReason??'Research work begins when Research Centres and lab work are available.';
-   find('waiting').textContent=waiting;
-   const metrics=find('metrics');
-   metrics.replaceChildren();
-   for(const [label,value] of [['Funding',work.funding],['Team capacity',work.capacity],
-    ['Effective output',work.output],['Progress',work.progress],['Breakthrough chance',work.breakthroughChance]]){
-    const pair=node('div');pair.append(node('dt',label),node('dd',value??'—'));metrics.append(pair);
-   }
+   lastActive=work.activeId;
+   paintLive(work);
    const shown=rows.filter(row=>!filter.value||row.field===filter.value);
    cards(panes.get('tree'),shown,filter.value?'No technologies are registered in this field.':'No research technologies are registered yet.');
    cards(panes.get('discoveries'),rows.filter(row=>row.discovered&&!row.acquired),'No blueprints awaiting acquisition.');
    cards(panes.get('upgrades'),rows.filter(row=>row.kind==='upgrade'),'No upgrade designs are registered yet.');
    paintDetails(rows);
    showMilestones(find('milestones'));
+  }
+  function paintLive(work){
+   const waiting=work.waitingReason??'Build a Research Centre and hire scientists to begin.';
+   if(waiting!==lastStatus){find('waiting').textContent=waiting;lastStatus=waiting;}
+   const progress=Math.max(0,Math.min(100,Number.parseFloat(work.progress)||0));
+   const bar=find('progress-bar');bar.value=progress;
+   find('progress-number').textContent=progress+'%';
+   const active=rowsForDetails.find(r=>r.id===work.activeId);
+   find('current-title').textContent=active?.title??'Awaiting research';
+   const key=JSON.stringify([work.capacity,work.output,work.breakthroughChance]);
+   if(key===lastMetrics)return;
+   lastMetrics=key;
+   const metrics=find('metrics');metrics.replaceChildren();
+   for(const [label,value] of [['Scientists at work',work.capacity],['Research rate',work.output],['Daily breakthrough chance',work.breakthroughChance]]){
+    const pair=node('div');pair.append(node('dt',label),node('dd',value??'—'));metrics.append(pair);
+   }
+  }
+  function live(){
+   if(!dialog.open)return;
+   const work=readWork()??{};
+   if(work.activeId!==lastActive){refresh();return;}
+   paintLive(work);
   }
   function navigate(ref){
    const [kind,id]=ref.replace(/^blueprint:/,'research:').split(':');
@@ -150,6 +181,7 @@ const ParkResearchPanel=(()=>{
    if(!dialog.open){selected=null;tabs.select(0);dialog.showModal();}
    if(ref)navigate(ref);
    else refresh();
+   onOpen();
   }
   function openAsset(id){
    open();
@@ -170,9 +202,50 @@ const ParkResearchPanel=(()=>{
    refresh();
   };
   layout.onclick=()=>{list=!list;layout.setAttribute('aria-pressed',String(list));body.classList.toggle('research-list',list);};
-  return {open,openAsset,refresh:()=>{if(dialog.open)refresh();}};
+  function openDiscovery(id){open();tabs.select(1);selected={kind:'research',id};paintDetails(rowsForDetails);}
+  return {open,openAsset,openDiscovery,live,refresh:()=>{if(dialog.open)refresh();}};
  }
- return {create};
+ // A queued, transient notification independent of the research window and save data.
+ function createNotice({root,dialog,getRow,thumbnails,openDiscovery,delay=12000,clock=globalThis}){
+  const doc=root.ownerDocument,queue=[];
+  let current=null,timer=null;
+  const find=id=>root.querySelector('#'+id);
+  function host(){
+   const parent=dialog.open?dialog:doc.body;
+   if(root.parentNode===parent)return;
+   if(root.matches?.(':popover-open'))root.hidePopover();
+   parent.append(root);
+   if(current&&!root.hidden)root.showPopover?.();
+  }
+  function hide(){
+   if(timer!==null)clock.clearTimeout(timer);
+   timer=null;
+   if(root.matches?.(':popover-open'))root.hidePopover();
+   root.hidden=true;current=null;
+  }
+  function next(){
+   hide();if(!queue.length)return;
+   current=queue.shift();const def=getRow(current);
+   if(!def){next();return;}
+   const assetId=def.previewAssetId??def.assets[0];
+   const image=find('research-notice-art'),src=assetId&&thumbnails.get(assetId);
+   image.replaceChildren();
+   if(src){const img=doc.createElement('img');img.src=src;img.alt='';image.append(img);}
+   else image.textContent='✦';
+   find('research-notice-title').textContent=def.title;
+   find('research-notice-fee').textContent=Number.isFinite(def.acquisitionFee)?'
+
+if(typeof module!=='undefined')module.exports=ParkResearchPanel;
++def.acquisitionFee.toLocaleString('en-US')+' blueprint · one-time purchase':'New discovery ready to review';
+   host();root.hidden=false;
+   if(!root.matches?.(':popover-open'))root.showPopover?.();
+   timer=clock.setTimeout(next,delay);
+  }
+  find('research-notice-dismiss').onclick=next;
+  find('research-notice-view').onclick=()=>{const id=current;if(!id)return;next();openDiscovery(id);host();};
+  return {show(id){if(id!==current&&!queue.includes(id))queue.push(id);if(!current)next();},syncHost:host,clear(){queue.length=0;hide();}};
+ }
+ return {create,createNotice};
 })();
 
 if(typeof module!=='undefined')module.exports=ParkResearchPanel;

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.151
+# GPT Theme Park — v0.5.152
+
+RES-UI-01: `ui/progression/research-panel.js` and `research.css` present visual field cards, cached model previews, an accessible live progress bar, compact staffing/rate metrics and optional browse controls. Research no longer pauses while the panel is open; live metrics update with the existing half-second UI cadence without rebuilding controls on ordinary ticks. Newly discovered designs queue a centre-screen notification (12 seconds or dismiss, View discovery opens the existing purchase screen); no auto-purchase, save changes or research balancing. Browser verification outstanding.
 
 SCENERY-LINE-01: `simulation/placement/scenery-line.js` plans grid-aligned rows for the shared Scenery tag, using rotated footprints, existing placement validation and one staged payment. Hold and drag then release, or tap for one; blocked spots are skipped and insufficient funds reject the batch. Maximum 24 objects per stroke; Nature growth starts 90 ms apart in drag order, honoring Placement animations. Mobile retains Move camera and two-finger gestures. No save changes; browser verification outstanding.
 

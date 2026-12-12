@@ -85,4 +85,14 @@ assert(detail.children[0].children.find(el=>el.textContent==='Acquire blueprint 
 park.cash=350;panel.refresh();const buy=detail.children[0].children.find(el=>el.textContent==='Acquire blueprint · $350');assert(!buy.disabled);buy.onclick();assert.equal(park.cash,0);assert(park.progression.acquiredBlueprints.includes('wheel'));buy.onclick();assert.equal(park.cash,0);assert(detail.children[0].children.some(el=>el.textContent==='Blueprint owned · no repeat acquisition fee.'));
 const discover=dialog.querySelector('#research-discoveries-nodes');
 assert.equal(discover.children[0].textContent,'No blueprints awaiting acquisition.');
+// Live progress updates do not rebuild field controls.
+let work={activeId:'trim',progress:'12%',capacity:'2 / 3 operational posts',output:'2.00 points / park minute'};
+const livePanel=Panel.create({dialog,model,view:graph,thumbnails:{get:()=>null},tabs:{select(){}},getPark:()=>park,readWork:()=>work,showMilestones(){},onChange(){}});
+livePanel.open();
+const fieldCards=dialog.querySelector('#research-field-status').children;
+work={...work,progress:'24%'};
+livePanel.live();
+assert.equal(dialog.querySelector('#research-progress-bar').value,24);
+assert.equal(dialog.querySelector('#research-progress-number').textContent,'24%');
+assert.equal(dialog.querySelector('#research-field-status').children,fieldCards);
 console.log('Research panel: field selection, dependency tiers, all six statuses, costs and purchase transaction passed.');

@@ -77,3 +77,5 @@ CONSTRUCT-01: operational assets inherit the assembly construction profile at re
 Nature-tagged scenery inherits the shared growth default from `assets/registry.js`. Resolve explicit `placementEffect` overrides (`none` or `grow`) before tag and category defaults at initialization, never per render frame. Keep actual animation in `rendering/scenery-growth.js`; do not duplicate per-asset growth settings or modify construction logic.
 
 SCENERY-LINE-01: `simulation/placement/scenery-line.js` plans held scenery rows by the shared Scenery tag and rotated footprint. Stage purchases through the normal placement API, rebuild once on release, keep previews and pointer gestures in app/overlays, and use the existing cosmetic growth scheduler for staggered Nature effects. Do not add per-asset row rules.
+
+RES-UI-01: `ui/progression/research-panel.js` owns the research presentation and queued discovery notifications. Use the shared model thumbnail cache and authoritative research rows. Update live metrics at the existing UI cadence, not per frame or by rebuilding controls; keep other modal pause behavior and research/save mechanics unchanged.
