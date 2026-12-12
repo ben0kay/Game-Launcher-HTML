@@ -9480,6 +9480,68 @@ const GAMES = [
             ]
           }
         ]
+      },
+      {
+        "id": "gpt-park-renderer-modularisation",
+        "title": "Major Plan 8 — Final Renderer Modularisation",
+        "description": "Six staged VIS-08 passes to finish the visual architecture after VIS-01–07 and CORE-06. VIS-08A is implemented in v0.5.111; B–F are separate future tasks. Preserve appearance, input, GPU performance, and working saves. No new visual features in this plan.",
+        "preamble": "Build upon the existing GPT Theme Park rather than recreating it. Preserve the current UI, visual identity, working gameplay, content, stable IDs and saved progression. Reuse and extend existing modular systems; add new components only as needed for this phase. Avoid hardcoded asset-specific gameplay, duplicated systems and unnecessary dependencies. Preserve desktop/mobile compatibility and performance.\n\nClean code and folder organization are mandatory deliverables of every VIS phase, not optional cleanup. Keep files focused on a single responsibility. Do not keep appending unrelated logic to oversized files such as app.js, model.js or scene.js. When working in a growing or already oversized module, extract cohesive responsibilities into clearly named, appropriately grouped feature folders and files where safe. Separate asset/catalogue data and configuration, simulation/gameplay logic, rendering/model builders, UI, and persistence as appropriate; keep entry points and shared interfaces small and easy to understand. Prefer a logical folder structure (for example assets/, simulation/, rendering/, ui/ and persistence/, with feature-specific subfolders when justified), not a flat collection of huge scripts or hundreds of tiny fragments. Reuse existing organization where it works; avoid arbitrary line-count targets, unnecessary layers, circular dependencies, and unrelated mass rewrites. Preserve script loading order, browser and offline support, cache versions, tests and save compatibility whenever files move. Update the relevant contributor documentation and file inventory so future developers and coding AIs can easily find the right module. Test the affected systems before finishing, and report structural changes, remaining oversized files or intentional exceptions, and actual verification results.",
+        "phases": [
+          {
+            "id": "vis-08a",
+            "title": "VIS-08A — Camera & projection (implemented v0.5.111)",
+            "items": [
+              "Already implemented: inspect rendering/camera.js and the existing ParkScene facade; do not repeat the extraction unless a verified regression needs fixing. Keep camera state, pan, orbit, zoom, fit, overview, entrance and focus easing, screen/world projection, structure picking and title framing together.",
+              "Keep pointer, touch, placement and keyboard gestures in app.js; keep viewport sizing and WebGL resource ownership in scene.js. Preserve CSS-pixel picking versus drawing-buffer aspect, camera limits, all four rotations, portrait sizing and the exact existing focus behavior.",
+              "Verify project/pick round trips, camera cancellation, structure hit tests, title/park projection uniforms, desktop/mobile controls, and existing renderer parity fixtures. Future visitor/ride POV is a separate feature, not this refactor."
+            ]
+          },
+          {
+            "id": "vis-08b",
+            "title": "VIS-08B — Shaders, lighting & shadow systems",
+            "items": [
+              "Extract shader source/compilation into rendering/shaders.js and deterministic day/night, sun direction, ambient and ground noise into rendering/lighting.js. Keep shader material initialization correct and existing enhanced/fallback program contracts. Preserve uniform names, shader math, stencil capability checks, optional graphics settings and texture lifecycle.",
+              "Extract shadow/contact geometry and projection helpers into rendering/shadows.js only where ownership is clean; retain pass order and WebGL state transitions. If shader and shadow changes are too coupled, implement B1 (shader/lighting) then B2 (shadow/contact) as separate commits and test each. No new shading or graphics features; GFX phases own those.",
+              "Compare shader sources/uniforms, day/night samples, texture noise, projected and contact shadow traces across Classic/Enhanced, with and without stencil. Verify fallback and mobile startup, no increased per-frame work."
+            ]
+          },
+          {
+            "id": "vis-08c",
+            "title": "VIS-08C — GPU buffers & mesh management",
+            "items": [
+              "Move buffer packing, normal encoding, allocation, upload, release and byte accounting into rendering/mesh-buffers.js. Reuse ParkGeometry's current vertex sink and the registry's motion preparation. Keep GL context ownership and draw scheduling in the scene.",
+              "Preserve packed vertex/auxiliary layouts, typed-array reuse, static/dynamic usage, buffer lifetimes, construction delay/water-distance semantics, render statistics and existing revision caches. Avoid a second mesh pipeline or per-frame copies.",
+              "Compare packed bytes, uploads, draw counts, resource disposal and unchanged-frame zero reuploads against the pre-pass baseline. Include graphics modes, moving rides, construction, selected buildings and custom water tracks."
+            ]
+          },
+          {
+            "id": "vis-08d",
+            "title": "VIS-08D — Batched crowd renderer",
+            "items": [
+              "Extract crowd batching, visible-guest filtering, world transforms, seated/ride basis, walking animation, normal packing and reusable typed arrays into rendering/crowd.js. Use the existing character template cache and buffer module; leave guest decisions, appearance profiles and staff behavior untouched.",
+              "Retain exactly one crowd batch, cache pruning/clear on menu/empty crowd, hidden/resting/shop rules, mobility aids, reduced motion and passenger alignment. Avoid per-guest draw calls or extra allocations in the hot loop.",
+              "Compare actual packed crowd buffers and draw/upload counts for moving, seated, wheelchair, hidden, staff and ride-passenger fixtures. Benchmark small and large seeded crowds; do not claim GPU speedups from mock GL timings."
+            ]
+          },
+          {
+            "id": "vis-08e",
+            "title": "VIS-08E — Construction, overlays & thumbnails",
+            "items": [
+              "Extract construction/hoarding geometry and cache lifecycle into rendering/construction.js; move selection outlines, placement ghosts, facing/access markers and other overlay builders into rendering/overlays.js; move thumbnail projection/rasterization into rendering/preview.js. Use the existing visual registry, model builders and geometry context. Do not duplicate building or track model geometry.",
+              "Keep existing construction stages, animation lifts and delay attributes, closure safety walls, selection/ghost tint, preview framing, queue/path/land/demolition markers, and reduced-motion behavior. Keep GPU pass scheduling coordinated with scene.js and use clean callbacks rather than a circular dependency.",
+              "Compare staged construction, reversible walls, valid/invalid placement, rotated assets, thumbnails, custom tracks and overlay draw order. Verify unchanged revisions avoid unnecessary mesh rebuilds. Split E internally if needed."
+            ]
+          },
+          {
+            "id": "vis-08f",
+            "title": "VIS-08F — Final integration & regression verification",
+            "items": [
+              "Audit VIS-01–08 and CORE-06 together: preserve the existing registry and ParkScene API, remove only genuinely dead code, document model/rendering/simulation ownership and extension recipes. Keep scene.js a readable coordinator, not an arbitrary line-count target. Resolve remaining explicit dependency or cache-lifecycle issues without rewriting the engine.",
+              "Run node core/check.cjs plus focused camera, character, environment, visual-registration, construction, graphics, save, offline and desktop/mobile regressions. Compare real or mocked packed buffers, draw calls, triangles, buffer bytes and uploads to a pinned pre-pass baseline; measure warmed CPU/GPU/frame timings separately where supported.",
+              "Exercise actual desktop and portrait/mobile browser rendering, pointer/touch controls, rides, construction, preview, quality presets, WebGL fallback/context loss and offline reload when available. Fix relevant regressions, document blocked checks honestly, update roadmap and in-game release notes. Do not mark verified completion without evidence."
+            ]
+          }
+        ]
       }
     ],
     "infoStats": [

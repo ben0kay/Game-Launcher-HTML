@@ -99,7 +99,7 @@ const ParkScene=(()=>{
  let program,staticMesh,spinMesh,landMesh,gridMesh,plotMesh,buildMesh,ghostMesh,fxMesh,visitorMesh,accessMesh,selectedMesh,selectionOutline,carMeshes,coachMesh,loc={},size={w:0,h:0}; let landKey='',plotKey='',buildKey='',ghostKey='',rideKey='',selectionKey='',constructionMeshes=new Map(),triangles=0; let carnivalKey='',carnivalMesh;
  let waterMesh,waterKey=-1;
  let barrierKey='',barrierRevision=-1,barrierCandidates=[],barrierMesh;
- const hoardingMeshes=new Map(),HOARD_HEIGHT=2.65,HOARD_CLEAR=3.2; const camera={x:40,z:42,yaw:.58,span:45};
+ const hoardingMeshes=new Map(),HOARD_HEIGHT=2.65,HOARD_CLEAR=3.2;
  const vertex=`attribute vec3 aPos; attribute vec3 aColor; attribute float aDelay; uniform float uBuildProgress; uniform float uBuildMotion; uniform float uWallClear; uniform float uSelected; uniform mediump vec3 uShadow; varying mediump float vCasterHeight; uniform vec3 uAmbient; uniform float uTrain; uniform vec3 uTrainPosition,uTrainSide,uTrainUp,uTrainForward; varying vec3 vColor; varying mediump float vWaterDistance;
 #ifdef PARK_SUNLIGHT
 attribute vec4 aNormalShade;
@@ -297,38 +297,8 @@ function upload(make,existing=null,usage=gl.STATIC_DRAW){
   graphicsSupport.sunlight=graphicsSupport.reflections=graphicsSupport.ground=lightingSupported;
   gl.useProgram(program);for(const key of ['aPos','aColor','aDelay','aNormalShade'])loc[key]=gl.getAttribLocation(program,key);for(const key of ['uRight','uUp','uForward','uCenter','uScale','uOffset','uAngle','uBuildProgress','uBuildMotion','uWallClear','uRidePivot','uRideAngle','uSelected','uTrain','uTrainPosition','uTrainSide','uTrainUp','uTrainForward','uAmbient','uSunEnabled','uSoftDiffuse','uSkyFill','uSunLight','uReflections','uGroundDetail','uGroundPixels','uGroundNoise','uContact','uShadow','uWaterFlow','uWaterTime'])loc[key]=gl.getUniformLocation(program,key);ParkVisualRegistry.prepare(visuals,ParkModel.items,upload);carMeshes=['#d9685c','#518bb7','#e7bc65','#69988b','#d4dce5','#a18bc4'].map(color=>upload(()=>roadVehicle(false,color)));coachMesh=upload(()=>roadVehicle(true,'#4a88a7'));staticMesh=upload(makeStatic);spinMesh=upload(makeWheel);landMesh=upload(land);gridMesh=upload(grid);gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0)}catch(e){console.warn('Park renderer:',e);fallback.hidden=false;return unavailable()}
  function resize(quality){const phone=window.matchMedia?.('(max-width:760px) and (orientation:portrait)').matches;const ratio=Math.min(window.devicePixelRatio||1,phone?1.25:1.6)*quality;const w=Math.max(1,Math.round(canvas.clientWidth*ratio)),h=Math.max(1,Math.round(canvas.clientHeight*ratio));if(w!==size.w||h!==size.h){canvas.width=w;canvas.height=h;size={w,h};gl.viewport(0,0,w,h)}}
- const elev=.72;
- function aspect(){return Math.max(.1,canvas.clientWidth/Math.max(1,canvas.clientHeight))}
- // Generic one-shot camera focus, independent of employee/guest logic.
- let focusTarget=null;
- function focusAt(x,z,smooth=true){
-  if(!Number.isFinite(x)||!Number.isFinite(z))return false;
-  const span=Math.max(7,Math.min(camera.span,16/Math.min(1,aspect())));
-  if(smooth)focusTarget={x,z,span};else{focusTarget=null;Object.assign(camera,{x,z,span})}
-  return true;
- }
- function cancelFocus(){focusTarget=null}
- function stepFocus(dt){
-  if(!focusTarget)return false;
-  const t=focusTarget,k=1-Math.exp(-Math.max(0,dt)*11);
-  for(const key of ['x','z','span'])camera[key]+=(t[key]-camera[key])*k;
-  if(Math.max(Math.abs(camera.x-t.x),Math.abs(camera.z-t.z),Math.abs(camera.span-t.span))<.04){Object.assign(camera,t);focusTarget=null}
-  return true;
- }
- function focusing(){return !!focusTarget}
- function fit(parcels=[]){cancelFocus();
-  let minX=0,minZ=0,maxX=80;
-  for(const p of parcels){minX=Math.min(minX,p.x*2);minZ=Math.min(minZ,p.z*2);maxX=Math.max(maxX,(p.x+ParkModel.PLOT)*2)}
-  camera.x=(minX+maxX)/2;camera.z=(minZ+86)/2;
-  camera.span=Math.max((86-minZ)/2,(maxX-minX+38)/2/aspect());
- }
- function overview(){cancelFocus();const L=ParkModel.LAND;camera.x=(L.minX+L.maxX)/2;camera.z=(L.minZ+L.maxZ)/2;const radius=Math.hypot(L.maxX-L.minX,L.maxZ-L.minZ)/2;camera.span=Math.max(radius,radius/aspect())}
- function entrance(){cancelFocus();camera.x=40;camera.z=70;camera.span=Math.max(23,17/aspect())}
- function rotate(a){cancelFocus();camera.yaw=(camera.yaw+a)%(Math.PI*2)}
- function zoom(f){cancelFocus();camera.span=Math.max(7,Math.min(Math.max(420,420/aspect()),camera.span*f))}
- function pan(dx,dy){cancelFocus();const unit=2*camera.span/Math.max(1,canvas.clientHeight),c=Math.cos(camera.yaw),s=Math.sin(camera.yaw),v=dy*unit/Math.sin(elev);camera.x=Math.max(ParkModel.LAND.minX-10,Math.min(ParkModel.LAND.maxX+10,camera.x-dx*unit*c-v*s));camera.z=Math.max(ParkModel.LAND.minZ-10,Math.min(ParkModel.LAND.maxZ+10,camera.z+dx*unit*s-v*c))}
- function hitStructure(clientX,clientY,builds){const p=pick(clientX,clientY);if(!p)return null;const sx=Math.sin(camera.yaw)/Math.tan(elev),sz=Math.cos(camera.yaw)/Math.tan(elev);let best=null,depth=-Infinity;for(const b of builds){const item=ParkModel.items[b.id];if(!item||item.cat==='paths')continue;const f=ParkModel.footprint(b.id,b.x,b.z,b.rot),height=item.height??(item.cat==='shops'?3.5:b.id==='tree'?4:1.1);let lo=0,hi=height;for(const [v,d,a,e] of [[p.x,sx,f.x*2,(f.x+f.w)*2],[p.z,sz,f.z*2,(f.z+f.h)*2]]){if(Math.abs(d)<1e-8){if(v<a||v>e){lo=1;hi=0}}else{const t1=(a-v)/d,t2=(e-v)/d;lo=Math.max(lo,Math.min(t1,t2));hi=Math.min(hi,Math.max(t1,t2))}}if(lo<=hi&&hi>depth){depth=hi;best=b}}return best}
- function pick(clientX,clientY){const r=canvas.getBoundingClientRect(),a=r.width/r.height;if(!r.width||!r.height)return null;const u=((clientX-r.left)/r.width*2-1)*camera.span*a,v=-((1-(clientY-r.top)/r.height*2)*camera.span)/Math.sin(elev),c=Math.cos(camera.yaw),s=Math.sin(camera.yaw);return {x:camera.x+u*c+v*s,z:camera.z-u*s+v*c}}
+ const view=ParkCamera.create(canvas,ParkModel);
+ const {fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,project,hitStructure}=view;
  // Reuse small low-poly visitor templates; upload one dynamic crowd batch.
  const characterTemplates=ParkCharacterTemplates.create(ParkGeometry,vertexStride);
  const {guestTemplate}=characterTemplates;
@@ -368,7 +338,6 @@ function upload(make,existing=null,usage=gl.STATIC_DRAW){
   if(!visitorMesh)visitorMesh={buffer:gl.createBuffer(),count:0};bufferUpload(visitorMesh.buffer,crowdBytes.subarray(0,count*4),gl.DYNAMIC_DRAW);visitorMesh.count=count/gpuStride;return visitorMesh;
  }
  function preview(b,canvas){if(!b||!canvas)return;const ctx=canvas.getContext('2d');if(!ctx)return;const saved=verts;verts=[];const obj={...b,x:0,z:0,rot:0};object(obj);visuals[b.id]?.preview?.(obj);const data=verts;verts=saved;const W=canvas.width,H=canvas.height,ang=.58,el=.65,co=Math.cos(ang),si=Math.sin(ang),ce=Math.cos(el),se=Math.sin(el);const pts=[],faces=[];let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;for(let i=0;i<data.length;i+=vertexStride){const x=data[i],y=data[i+1],z=data[i+2],X=x*co-z*si,Y=-x*si*se+y*ce-z*co*se,D=x*si*ce+y*se+z*co*ce;pts.push([X,Y,D]);minX=Math.min(minX,X);maxX=Math.max(maxX,X);minY=Math.min(minY,Y);maxY=Math.max(maxY,Y)}const scale=Math.min((W-20)/Math.max(1,maxX-minX),(H-16)/Math.max(1,maxY-minY));for(let i=0;i<pts.length;i+=3)faces.push([i,(pts[i][2]+pts[i+1][2]+pts[i+2][2])/3]);faces.sort((a,b)=>a[1]-b[1]);ctx.clearRect(0,0,W,H);for(const [i] of faces){const j=i*vertexStride;ctx.fillStyle='rgb('+[data[j+3],data[j+4],data[j+5]].map(v=>Math.round(v*255)).join(',')+')';ctx.beginPath();for(let k=0;k<3;k++){const p=pts[i+k],x=W/2+(p[0]-(minX+maxX)/2)*scale,y=H/2-(p[1]-(minY+maxY)/2)*scale;k?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.fill()}}
- function project(x,y,z){const r=canvas.getBoundingClientRect(),a=r.width/Math.max(1,r.height),c=Math.cos(camera.yaw),s=Math.sin(camera.yaw),dx=x-camera.x,dz=z-camera.z;return {x:r.left+r.width*(.5+(dx*c-dz*s)/(2*camera.span*a)),y:r.top+r.height*(.5-(-dx*s*Math.sin(elev)+y*Math.cos(elev)-dz*c*Math.sin(elev))/(2*camera.span)),span:camera.span}}
  function replace(mesh,make){if(mesh){releaseBuffer(mesh.buffer);if(mesh.delayBuffer)releaseBuffer(mesh.delayBuffer)}return upload(make)}
  function maintenanceBarrier(x,z,length,vertical=false){
   const piece=(offset,y,w,h,depth,color)=>{
@@ -462,12 +431,11 @@ function upload(make,existing=null,usage=gl.STATIC_DRAW){
   gl.uniform1f(loc.uSunEnabled,directional?1:0);
   gl.uniform1f(loc.uReflections,reflection);
   gl.uniform1f(loc.uGroundDetail,ground);
-  gl.uniform1f(loc.uGroundPixels,size.h/(2*camera.span));
+  gl.uniform1f(loc.uGroundPixels,size.h/(2*view.span));
   gl.uniform1f(loc.uSoftDiffuse,graphics?.softDiffuse?1:0);
   gl.uniform1f(loc.uSkyFill,graphics?.ambientFill??1);
   gl.uniform4f(loc.uSunLight,...sun.direction,sun.day*(graphics?.sunIntensity??.75));
- }gl.clearColor(.09,.15,.25,lighting.night*.86);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const a=size.w/size.h,yaw=menu?.58:camera.yaw,el=menu?.67:elev,c=Math.cos(yaw),s=Math.sin(yaw),ce=Math.cos(el),se=Math.sin(el);
- gl.uniform3f(loc.uRight,c,0,-s);gl.uniform3f(loc.uUp,-s*se,ce,-c*se);gl.uniform3f(loc.uForward,s*ce,se,c*ce);gl.uniform3f(loc.uCenter,menu?14:camera.x,menu?2:0,menu?14:camera.z);const span=menu?Math.max(a>1.15?21:19,23/a):camera.span;gl.uniform2f(loc.uScale,1/(span*a),1/span);gl.uniform2f(loc.uOffset,menu&&a>1.15?.35:0,menu&&a<=1.15?.43:0);
+ }gl.clearColor(.09,.15,.25,lighting.night*.86);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);view.applyProjection(gl,loc,menu,size.w,size.h);
  function mesh(m,angle=0,progress=-1,spin=0,pivot=[0,0],tint=0,pose=null,motion=1,wallClear=-1){if(!m||!m.count)return;gl.uniform1f(loc.uWallClear,wallClear);gl.uniform1f(loc.uTrain,pose?1:0);if(pose){gl.uniform3f(loc.uTrainPosition,pose.x,pose.y,pose.z);gl.uniform3f(loc.uTrainSide,...pose.side);gl.uniform3f(loc.uTrainUp,...pose.up);gl.uniform3f(loc.uTrainForward,...pose.forward);}gl.uniform1f(loc.uSelected,tint);gl.uniform1f(loc.uRideAngle,spin);gl.uniform2f(loc.uRidePivot,pivot[0],pivot[1]);triangles+=m.count/3;gl.uniform1f(loc.uAngle,angle);gl.uniform1f(loc.uBuildProgress,progress);gl.uniform1f(loc.uBuildMotion,motion);gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);gl.enableVertexAttribArray(loc.aPos);gl.vertexAttribPointer(loc.aPos,3,gl.FLOAT,false,vertexBytes,0);gl.enableVertexAttribArray(loc.aColor);gl.vertexAttribPointer(loc.aColor,3,gl.FLOAT,false,vertexBytes,12);if(lightingSupported){gl.enableVertexAttribArray(loc.aNormalShade);gl.vertexAttribPointer(loc.aNormalShade,4,gl.UNSIGNED_BYTE,true,vertexBytes,24)}if(m.delayBuffer){gl.bindBuffer(gl.ARRAY_BUFFER,m.delayBuffer);gl.enableVertexAttribArray(loc.aDelay);gl.vertexAttribPointer(loc.aDelay,1,gl.FLOAT,false,4,0)}else{gl.disableVertexAttribArray(loc.aDelay);gl.vertexAttrib1f(loc.aDelay,0)}gl.drawArrays(gl.TRIANGLES,0,m.count);drawCalls++}
  function overlay(m){
   if(directional)gl.uniform1f(loc.uSunEnabled,0);

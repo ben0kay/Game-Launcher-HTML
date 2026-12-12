@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.110
+# GPT Theme Park — v0.5.111
 
 Desktop placement: hold MMB and drag horizontally for 90° turns (48 CSS pixels per step), with the preview anchored while dragging. Scroll always zooms. MMB no longer pans during any placement mode; left-drag still pans except for existing land/demolition selection. Right-drag orbits, stationary RMB cancels, and R/touch rotation remains available.
 
@@ -498,3 +498,7 @@ The mocked-WebGL regression compares packed buffers, uniforms, draw counts, reup
 ## v0.5.109 — VIS-07 character model extraction
 
 `assets/models/characters/` contains `body.js` (visitor and legacy/staff body assembly), `hair.js`, `clothing.js` (garments, sleeves and lower body), `staff.js` (uniforms), `equipment.js` (mobility aids and held tools), and `templates.js` (CPU mesh scratch and per-guest normal/seated cache). The scene retains the existing visibility filter, transforms, walking animation, normal packing and single GPU crowd batch. Appearance data and selection remain in visitors.js; uniform metadata and simulation are unchanged. Shared wheelchair/cane builders preserve original mesh order. Direct before/after comparisons matched 3876 pose/cache cases across 969 deterministic synthetic fixtures; actual demographic and staff regressions remain in the existing suite. Browser verification outstanding.
+
+## v0.5.111 — VIS-08A camera and projection
+
+`rendering/camera.js` owns orthographic camera state, focus, navigation, picking, projection and the title/park projection uniforms. `scene.js` retains viewport resizing, WebGL resources and pass orchestration; app.js retains desktop/mobile gestures including the latest middle-drag placement rotation. The ParkScene facade and settings are unchanged. Major Plan 8 in Arcade Ideas and ROADMAP.md contains six independently copyable VIS-08 phases; manual Ideas completion remains device-local.

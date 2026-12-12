@@ -4,8 +4,10 @@ const lounge={id:'staff_lounge',x:12,z:16,rot:1},a={name:'A',role:'Mechanic',rec
 const rows=Staff.roster([a,b,c]);assert.equal(rows.total,3);assert.equal(rows.working,1);assert.equal(rows.resting,1);assert.equal(rows.idle,1);
 assert.deepEqual(Staff.roster([a,b,c],null,'Mechanic',true).rows,[b]);assert.deepEqual(Staff.roster([a,b,c],lounge).rows,[b]);assert.deepEqual(Staff.location(a),{x:4,z:8});assert.equal(Staff.location(c),null);
 const footprint=M.footprint(lounge.id,lounge.x,lounge.z,lounge.rot);assert.deepEqual(Staff.location(b),{x:(footprint.x+footprint.w/2)*M.TILE,z:(footprint.z+footprint.h/2)*M.TILE});assert.equal(Staff.activity(b),'Resting in lounge');
-const scene=fs.readFileSync(path.join(__dirname,'../games/gpt-theme-park/scene.js'),'utf8'),start=scene.indexOf(' let focusTarget='),end=scene.indexOf(' function fit(',start);
-const camera={x:0,z:0,span:100};const focus=vm.runInNewContext('(()=>{'+scene.slice(start,end)+';return {focusAt,stepFocus,focusing,cancelFocus}})()', {camera,aspect:()=>1});
-assert(focus.focusAt(40,60));assert(focus.focusing());for(let i=0;i<120;i++)focus.stepFocus(1/60);assert(!focus.focusing());assert.equal(camera.x,40);assert.equal(camera.z,60);assert.equal(camera.span,16);
-focus.focusAt(2,3,false);assert.equal(camera.x,2);assert(!focus.focusing());focus.focusAt(7,8);focus.cancelFocus();assert(!focus.stepFocus(.1));
+const Camera=require('../games/gpt-theme-park/rendering/camera.js');
+const canvas={clientWidth:800,clientHeight:800,getBoundingClientRect:()=>({left:0,top:0,width:800,height:800})};
+const focus=Camera.create(canvas,M);
+focus.zoom(100/45);
+assert(focus.focusAt(40,60));assert(focus.focusing());for(let i=0;i<120;i++)focus.stepFocus(1/60);assert(!focus.focusing());assert.deepEqual(focus.pick(400,400),{x:40,z:60});assert.equal(focus.span,16);
+focus.focusAt(2,3,false);assert.deepEqual(focus.pick(400,400),{x:2,z:3});assert(!focus.focusing());focus.focusAt(7,8);focus.cancelFocus();assert(!focus.stepFocus(.1));
 console.log('Staff roster: real statuses, role filters, scoped lounge, unavailable GPS, camera easing and cancel passed.');
