@@ -8551,9 +8551,9 @@ const GAMES = [
     "file": "games/deadgrid-gpt/index.html",
     "theme": "deadgrid-gpt",
     "cover": "assets/covers/deadgrid-gpt.webp",
-    "updatedAt": "2026-12-12T06:12:59Z",
+    "updatedAt": "2026-12-12T14:23:00Z",
     "description": "Move, aim and fire in an isometric sci-fi cargo yard.",
-    "summary": "A standalone DeadGrid2D-inspired prototype with a smooth follow camera and a small industrial arena for testing movement and weapon handling.",
+    "summary": "A standalone DeadGrid2D-inspired prototype with a smooth follow camera and an expanded industrial arena for testing movement and weapon handling.",
     "infoStats": [
       {
         "value": "1",
@@ -8568,14 +8568,15 @@ const GAMES = [
       {
         "title": "Cargo yard",
         "items": [
-          "Arena — Navigate a steel-deck yard with solid containers, crates and marked boundaries.",
-          "Camera — A smooth follow camera tracks your character in a 2:1 isometric view."
+          "Arena — Navigate a 1536 × 1280 steel-deck yard with solid containers, crates and marked boundaries.",
+          "Camera — A smooth follow camera tracks your character in a 2:1 isometric view.",
+          "Character — Articulated walking legs, tactical armor and subtle movement dust."
         ]
       },
       {
         "title": "Weapon handling",
         "items": [
-          "Training blaster — Hold fire for repeated shots. Projectiles strike solid cover with a visible impact.",
+          "Minigun — Hold fire for rapid glowing tracers, layered muzzle flash and visible impacts on solid cover.",
           "Reset — Return to the spawn point and clear active shots."
         ]
       },

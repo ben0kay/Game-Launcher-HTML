@@ -2,7 +2,7 @@
 
 const Deadgrid = (() => {
   const arena = {
-    width: 768, height: 640, tile: 64,
+    width: 1536, height: 1280, tile: 64,
     spawn: { x: 384, y: 352 },
     blocks: [
       { x: 96, y: 96, w: 192, h: 64, z: 44, kind: "container" },
@@ -12,10 +12,24 @@ const Deadgrid = (() => {
       { x: 256, y: 224, w: 48, h: 48, z: 25, kind: "crate" },
       { x: 455, y: 268, w: 40, h: 40, z: 25, kind: "crate" },
       { x: 320, y: 510, w: 44, h: 44, z: 25, kind: "crate" },
+      { x: 890, y: 120, w: 256, h: 64, z: 48, kind: "container" },
+      { x: 1280, y: 240, w: 64, h: 192, z: 48, kind: "container" },
+      { x: 810, y: 470, w: 64, h: 192, z: 44, kind: "container" },
+      { x: 1056, y: 480, w: 192, h: 64, z: 44, kind: "container" },
+      { x: 1216, y: 760, w: 192, h: 64, z: 44, kind: "container" },
+      { x: 200, y: 820, w: 256, h: 64, z: 44, kind: "container" },
+      { x: 96, y: 1040, w: 64, h: 160, z: 44, kind: "container" },
+      { x: 560, y: 1030, w: 192, h: 64, z: 44, kind: "container" },
+      { x: 960, y: 1080, w: 192, h: 64, z: 44, kind: "container" },
+      { x: 550, y: 720, w: 48, h: 48, z: 25, kind: "crate" },
+      { x: 1130, y: 690, w: 48, h: 48, z: 25, kind: "crate" },
+      { x: 1380, y: 1020, w: 48, h: 48, z: 25, kind: "crate" },
+      { x: 380, y: 1120, w: 48, h: 48, z: 25, kind: "crate" },
+      { x: 870, y: 890, w: 48, h: 48, z: 25, kind: "crate" },
     ],
   };
 
-  const weapon = { interval: .16, speed: 660, lifetime: .85, height: 13 };
+  const weapon = { interval: .075, speed: 1120, lifetime: .65, height: 23, muzzle: 38 };
   const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
   const project = (x, y, z = 0) => ({ x: x - y, y: (x + y) / 2 - z });
   const unproject = (x, y) => ({ x: y + x / 2, y: y - x / 2 });
@@ -23,8 +37,8 @@ const Deadgrid = (() => {
   function createWorld(map = arena) {
     return {
       map,
-      player: { ...map.spawn, radius: 12, speed: 174, angle: -Math.PI / 4 },
-      bullets: [], impacts: [], cooldown: 0, flash: 0,
+      player: { ...map.spawn, radius: 12, speed: 174, angle: -Math.PI / 4, walk: 0, gait: 0, moveAngle: -Math.PI / 4 },
+      bullets: [], impacts: [], dust: [], dustDistance: 0, cooldown: 0, flash: 0, spin: 0,
     };
   }
 
@@ -57,6 +71,7 @@ const Deadgrid = (() => {
 
   function step(world, input, dt) {
     const { map, player } = world;
+    const oldX = player.x, oldY = player.y;
     const move = unproject(input.x, input.y);
     const magnitude = Math.min(1, Math.hypot(input.x, input.y));
     const distance = player.speed * dt * magnitude / (Math.hypot(move.x, move.y) || 1);
@@ -65,20 +80,50 @@ const Deadgrid = (() => {
     if (!blocked(map, x, player.y, player.radius)) player.x = x;
     if (!blocked(map, player.x, y, player.radius)) player.y = y;
 
+    const moved = Math.hypot(player.x - oldX, player.y - oldY);
+    player.gait += ((moved > .001 ? 1 : 0) - player.gait) * (1 - Math.exp(-18 * dt));
+    if (moved > .001) {
+      player.moveAngle = Math.atan2(player.y - oldY, player.x - oldX);
+      player.walk += moved * .16;
+      world.dustDistance += moved;
+      if (world.dustDistance >= 17) {
+        world.dustDistance %= 17;
+        const a = player.moveAngle, side = Math.sin(player.walk) * 4;
+        world.dust.push({ x: oldX - Math.cos(a) * 5 - Math.sin(a) * side,
+          y: oldY - Math.sin(a) * 5 + Math.cos(a) * side,
+          vx: -Math.cos(a) * 9, vy: -Math.sin(a) * 9, life: .48 });
+        if (world.dust.length > 32) world.dust.shift();
+      }
+    } else world.dustDistance = 0;
+    world.dust = world.dust.filter(p => {
+      p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+      return p.life > 0;
+    });
     const aim = input.aim;
     if (input.aimDirection) {
       player.angle = Math.atan2(input.aimDirection.y, input.aimDirection.x);
     } else if (aim && (aim.x !== player.x || aim.y !== player.y)) {
       player.angle = Math.atan2(aim.y - player.y, aim.x - player.x);
     }
+    world.spin += ((input.fire ? 1 : 0) - world.spin) * (1 - Math.exp(-14 * dt));
     world.cooldown = Math.max(0, world.cooldown - dt);
     world.flash = Math.max(0, world.flash - dt);
     if (input.fire && world.cooldown === 0) {
       const vx = Math.cos(player.angle) * weapon.speed;
       const vy = Math.sin(player.angle) * weapon.speed;
-      world.bullets.push({ x: player.x, y: player.y, vx, vy, life: weapon.lifetime });
+      const mx = Math.cos(player.angle) * weapon.muzzle;
+      const my = Math.sin(player.angle) * weapon.muzzle;
+      // Check the entire muzzle offset so the longer weapon cannot fire through nearby cover.
+      const hit = Math.min(...map.blocks.map(b => contact(player.x, player.y, mx, my, b)));
+      if (hit <= 1) {
+        world.impacts.push({ x: player.x + mx * hit, y: player.y + my * hit, life: .14 });
+      } else {
+        const x = player.x + mx, y = player.y + my;
+        if (x > 0 && y > 0 && x < map.width && y < map.height)
+          world.bullets.push({ x, y, vx, vy, life: weapon.lifetime, travelled: 0 });
+      }
       world.cooldown = weapon.interval;
-      world.flash = .055;
+      world.flash = .045;
     }
 
     world.impacts = world.impacts.filter(spark => (spark.life -= dt) > 0);
@@ -93,6 +138,7 @@ const Deadgrid = (() => {
         world.impacts.push({ x: bullet.x + dx * hit, y: bullet.y + dy * hit, life: .14 });
         return false;
       }
+      bullet.travelled += Math.hypot(dx, dy);
       bullet.x = nextX;
       bullet.y = nextY;
       bullet.life -= dt;
