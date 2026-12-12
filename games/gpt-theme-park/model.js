@@ -152,7 +152,7 @@ const ParkModel=(()=>{
  lemonade:{name:'Lemonade stand',cat:'shops',w:2,h:2,cost:450,construction:{shell:3,finish:3,style:'assembly',lift:2},tags:['drinks'],service:{effects:{thirst:{threshold:60,relief:50}},price:3,seconds:1.5,capacity:2,unit:'drink',servedThought:'refreshed',moodBonus:12,visitRelief:8,seekWithoutShop:true}},
  balloon_shop:{name:'Balloon gift shop',cat:'shops',w:2,h:2,cost:850,height:4.25,tags:['gifts','souvenirs'],construction:{shell:4,finish:4,style:'shop'},service:{indoor:true,capacity:4,seconds:8,price:0,effects:{},servedThought:'browsed'}},
  burger:{name:'Burger stand',cat:'shops',w:2,h:2,cost:600,construction:{shell:3,finish:3,style:'assembly',lift:2},tags:['food'],service:{effects:{hunger:{threshold:60,relief:55}},price:5,seconds:2,capacity:2,unit:'burger',servedThought:'fed'}},
- tree:{name:'Shade tree',cat:'scenery',w:1,h:1,cost:90},flower:{name:'Flower bed',cat:'scenery',w:1,h:1,cost:55},bench:{name:'Park bench',cat:'scenery',w:1,h:1,cost:75,tags:['seating']},
+ tree:{name:'Shade tree',cat:'scenery',w:1,h:1,cost:90},flower:{name:'Flower bed',cat:'scenery',w:1,h:1,cost:55},bench:{facing:true,name:'Park bench',cat:'scenery',w:1,h:1,cost:75,tags:['seating']},
  pine:{name:"Pine tree",cat:'scenery',w:1,h:1,cost:110,height:3.7},
  birch:{name:"Birch tree",cat:'scenery',w:1,h:1,cost:120,height:3.6},
  maple:{name:"Autumn maple",cat:'scenery',w:1,h:1,cost:135,height:2.9},
@@ -164,9 +164,9 @@ const ParkModel=(()=>{
  hedge:{name:"Trimmed hedge",cat:'scenery',w:1,h:1,cost:60,height:0.92},
  topiary:{name:"Topiary",cat:'scenery',w:1,h:1,cost:100,height:1.85},
  ornamental_grass:{name:"Ornamental grass",cat:'scenery',w:1,h:1,cost:40,height:0.8},
- iron_bench:{name:"Ornate bench",cat:'scenery',w:1,h:1,cost:110,height:0.85,tags:['seating']},
+ iron_bench:{facing:true,name:"Ornate bench",cat:'scenery',w:1,h:1,cost:110,height:0.85,tags:['seating']},
  picnic:{name:"Picnic table",cat:'scenery',w:1,h:1,cost:145,height:0.85,tags:['seating']},
- bin:{name:"Park bin",cat:'scenery',w:1,h:1,cost:35,height:0.82,tags:['waste-disposal']},
+ bin:{facing:true,name:"Park bin",cat:'scenery',w:1,h:1,cost:35,height:0.82,tags:['waste-disposal']},
  lantern:{name:"Garden lantern",cat:'scenery',w:1,h:1,cost:85,height:2.15},
  tall_lamp:{name:"Tall park lamp",cat:'scenery',w:1,h:1,cost:160,height:3.5},
  fountain:{name:"Stone fountain",cat:'scenery',w:1,h:1,cost:240,height:1.55},
@@ -241,6 +241,16 @@ const ParkModel=(()=>{
   const item=items[id];
   return !!(item&&(item.service||item.carnival||item.staffRest||item.cat==='shops'||item.recruitment));
  }
+ // A facing capability is separate from path access: future cameras and props
+ // can opt in without becoming shops or changing their navigation.
+ function hasFacing(id){const item=items[id];return !!(item&&(item.facing??(item.ports?.length>0||usesFrontage(id))))}
+ function wheelRotates(id){const item=items[id];return !!(item&&item.cat!=='paths'&&id!=='land'&&(hasFacing(id)||item.w!==item.h))}
+ function placementFacing(id,f,rot=0){
+  if(!f||!hasFacing(id))return null;
+  const [dx,dz]=[[0,1],[-1,0],[0,-1],[1,0]][rot];
+  const x=(f.x+f.w/2)*TILE,z=(f.z+f.h/2)*TILE,edge=(dx?f.w:f.h)*TILE/2;
+  return {x:x+dx*edge,z:z+dz*edge,dx,dz,width:(dx?f.h:f.w)*TILE};
+ }
  function shopFront(b) {
   if(!usesFrontage(b.id))return null;
   const f=footprint(b.id,b.x,b.z,b.rot),[dx,dz]=[[0,1],[-1,0],[0,-1],[1,0]][b.rot];
@@ -265,12 +275,13 @@ const ParkModel=(()=>{
   }
   return null;
  }
- function shopPlacement(s,id,t,rotation,map=occupancy(s)) {
+ function shopPlacement(s,id,t,rotation,map=occupancy(s),lockRotation=false) {
   const f=footprint(id,0,0,rotation),fallback={id,x:t.x-Math.floor(f.w/2),z:t.z-Math.floor(f.h/2),rot:rotation};
   if(!usesFrontage(id))return fallback;
   if(shopPaving(s,fallback,map)&&check(s,id,fallback.x,fallback.z,rotation,map).ok)return fallback;
   const candidates=[],carnival=items[id].carnival;
   for(let rot=0;rot<4;rot++){
+   if(lockRotation&&rot!==rotation)continue;
    const size=footprint(id,0,0,rot),radius=carnival?Math.ceil(Math.max(size.w,size.h)/2):1;
    for(let dz=-radius;dz<=radius;dz++)for(let dx=-radius;dx<=radius;dx++){
     const x=t.x-Math.floor(size.w/2)+dx,z=t.z-Math.floor(size.h/2)+dz,b={id,x,z,rot};
@@ -460,17 +471,17 @@ const ParkModel=(()=>{
   const builds=s.builds.filter(o=>o!==b&&!(o.id==='queue'&&o.owner===owner&&o.order>=firstOrder));
   return {ok:true,builds};
  }
- function structureMovePlan(s,b,t,rot=b.rot,edit=prepareStructureEdit(s,b,{move:true})){
+ function structureMovePlan(s,b,t,rot=b.rot,edit=prepareStructureEdit(s,b,{move:true}),lockRotation=false){
   if(!edit.ok)return edit;
   const id=b.id==='recruitment_legacy'?'recruitment':b.id,item=items[id];
   // Geometry applies the normal construction rules. Relocating has no purchase cost.
   const work={...s,builds:edit.builds,cash:Math.max(s.cash,item.cost)},map=occupancy(work);
-  const target=usesFrontage(id)?shopPlacement(work,id,t,rot,map):
+  const target=usesFrontage(id)?shopPlacement(work,id,t,rot,map,lockRotation):
    {x:t.x-Math.floor((rot%2?item.h:item.w)/2),z:t.z-Math.floor((rot%2?item.w:item.h)/2),rot};
   const {x,z}=target;
   rot=target.rot;
   const f=footprint(id,x,z,rot);
-  if(id===b.id&&same(b,target)&&rot===b.rot)return {ok:false,reason:'Choose a new location',f};
+  if(id===b.id&&same(b,target)&&rot===b.rot)return {ok:false,reason:'Choose a new location',f,rot};
   if(b.id==='queue'){
    const q=queueInfo(work,b.owner,map);
    if(!q?.chain.length)return {ok:false,reason:'The queue entrance stays attached to the ride',f};
@@ -481,7 +492,7 @@ const ParkModel=(()=>{
    return {ok:true,build,builds:[...work.builds,build],f};
   }
   const checkResult=check(work,id,x,z,rot,map);
-  if(!checkResult.ok)return {...checkResult,f};
+  if(!checkResult.ok)return {...checkResult,f,rot};
   const build=newBuild(s,id,x,z,rot);
   for(const key of Object.keys(visitLimits))setVisitSetting(build,key,b[key]);
   setGuestPrice(build,b.price);
@@ -570,6 +581,6 @@ const ParkModel=(()=>{
  }
  function prefs(raw,reduced=false){return {quality:[.75,1,1.5].includes(raw?.quality)?raw.quality:1,motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced}}
  function clock(minutes){const m=Math.floor(minutes)%1440;return {day:Math.floor(minutes/1440)+1,time:String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}}
- return {SAVE,PREF,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,staffCandidates,buildingTagIds,buildingTags,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,constructing,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock};
+ return {SAVE,PREF,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,staffCandidates,buildingTagIds,buildingTags,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,constructing,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;

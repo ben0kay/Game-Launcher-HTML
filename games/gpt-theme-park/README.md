@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.37
+# GPT Theme Park — v0.5.38
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -241,3 +241,7 @@ Skyloop retains its existing asset ID, footprint, station, track coordinates, tr
 ## v0.5.37 — Shared construction expansion
 
 All current placeable operational buildings now have construction metadata, cached shell/finish meshes, temporary hoarding and countdowns. Food stands take 3 seconds, Staff Lounge 4, Merry-go-round/Splash/Water Blaster 5, Ferris wheel 7 at normal speed. Existing custom animations remain. Rides require connected access before wall clearance. Shops, lounges and games cannot admit visitors or staff during construction. Previously finished buildings remain finished on load; paths and scenery retain instant placement. Contributor entry point: [AGENTS.md](AGENTS.md), [building standard](docs/building-creation.md). Browser visual verification outstanding.
+
+## v0.5.38 — Placement orientation
+
+Mouse wheel rotates directional or non-square assets by 90 degrees, including moves; Shift+wheel zooms and Ctrl/Meta+wheel preserve zoom. Normal browsing, path, land, track and removal modes retain zoom. R and the touch rotate button still work. A high-contrast yellow arrow on the front footprint edge reflects the actual snapped or manually rotated orientation, including invalid placements. Ride access arrows remain distinct. Explicit rotation locks shop frontage orientation until changing tool; automatic positional snapping still works. Future directional props declare `facing:true`. No save schema changes. Browser visual/device verification outstanding.

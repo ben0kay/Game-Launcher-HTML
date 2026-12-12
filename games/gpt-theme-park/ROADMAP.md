@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.37. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.38. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -459,3 +459,5 @@ Skyloop uses an independent closed-circuit motion engine and retains the origina
 ### Universal operational building construction
 
 **Implemented v0.5.37.** Existing operational assets share the construction clock, perimeter hoarding, cached staged geometry and readiness checks. See [building creation standard](docs/building-creation.md). Paths/scenery retain lightweight placement.
+
+Placement orientation (v0.5.38): shared directional metadata, wheel rotation, manual frontage lock, high-contrast front arrow and mobile rotate control preservation.

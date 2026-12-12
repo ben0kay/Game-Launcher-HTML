@@ -4,7 +4,7 @@ Applies to all GPT Theme Park placeables. Read [AGENTS.md](../AGENTS.md) first.
 
 ## 1. Define the asset once
 
-Register a stable snake_case ID in model.js items and the appropriate catalogue group; never rename an existing ID or silently enlarge a legacy footprint. Declare name, category, tile width/depth, build cost, height, tags and capabilities (ride, service, carnival, staffRest, recruitment). Tile size is 2 world units; +Z is front before rotation. Use the shared footprint/occupancy/placement/rotation/land rules. Keep models within the footprint. For old layout changes, migrate explicitly without destroying adjacent objects.
+Register a stable snake_case ID in model.js items and the appropriate catalogue group; never rename an existing ID or silently enlarge a legacy footprint. Declare name, category, tile width/depth, build cost, height, tags and capabilities (ride, service, carnival, staffRest, recruitment). Tile size is 2 world units; +Z is front before rotation. Declare `facing:true` for directional props (benches, bins, cameras); ride ports and shop/staff frontage infer facing automatically. Shared `placementFacing` supplies the yellow front arrow and `wheelRotates` enables wheel rotation for directional/non-square assets. Manual rotation overrides automatic frontage orientation; do not add asset-specific rotation controls. Use the shared footprint/occupancy/placement/rotation/land rules. Keep models within the footprint. For old layout changes, migrate explicitly without destroying adjacent objects.
 
 ## 2. Model and art
 

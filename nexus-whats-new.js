@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-placement-orientation","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.38 adds scroll-wheel building rotation and a prominent front-facing placement arrow.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-universal-construction","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.37 adds staged construction to remaining operational buildings and documents the shared building creation standard.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-track-core","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.36 separates Skyloop track motion into a reusable 3D engine with pillar-based draft curves for future custom coasters.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-visit-pacing","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.35 spaces out departure checks for happier visitors.","href":"games/gpt-theme-park/index.html"},
