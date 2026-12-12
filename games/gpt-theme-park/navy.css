@@ -51,7 +51,7 @@ dialog{background:var(--chrome);border:1px solid var(--border);border-radius:12p
 .tool[data-cat=rides],#category-panel[data-category=rides]{--category:#f5ad86;--category-bg:#583b40}
 .tool[data-cat=shops],#category-panel[data-category=shops]{--category:#ffd36d;--category-bg:#514934}
 .tool[data-cat=scenery],#category-panel[data-category=scenery]{--category:#94dca3;--category-bg:#304e49}
-.tool[data-cat=staff],#category-panel[data-category=staff]{--category:#8fd9ee;--category-bg:#2e4b60}
+.tool[data-cat=facilities],#category-panel[data-category=facilities]{--category:#8fd9ee;--category-bg:#2e4b60}
 .tool[data-cat=manage],#category-panel[data-category=manage]{--category:#c0b0f4;--category-bg:#454365}
 .bottom-tools{gap:4px;padding:4px}.tool{position:relative;isolation:isolate;border:1px solid #4c6178;background:linear-gradient(150deg,#344b64,#253950);color:#e5edf6;transition:background .14s,border-color .14s,transform .14s;box-shadow:0 2px 0 #101d30;border-radius:7px}
 .tool .icon{color:var(--category);filter:drop-shadow(0 1px 0 #081724);transition:transform .16s}

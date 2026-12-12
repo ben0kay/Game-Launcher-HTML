@@ -63,3 +63,7 @@ Public paths use two selected corners (up to PATH_LIMIT × PATH_LIMIT); queues u
 ### Staff service jobs
 
 A staff job provider supplies a worker role, an approach route from public paving, optional service waypoints, a safe-to-start check, a work duration and a completion callback. Ride repairs use the existing ride lane and wait for riders and queue occupants to clear. Keep job progress with the building and clear only the specific shutdown reason the job addresses. Preserve access until the worker returns to public paving.
+
+### Planned catalogue items
+
+Use a catalogue category or group `future: ['Display name', ...]` list for unimplemented content. The shared `makePlaceholder` renderer creates a disabled Coming later card with one generic icon, no asset ID, price, footprint, favorite or placement handler. Never add placeholders to `items` or `ids`. When implementing an asset, remove the planned name and add its stable real ID to the group's `ids`; the category's flattened IDs and existing build interface handle the rest. Catalogue membership is presentation metadata; keep existing internal asset types and save IDs when moving an asset between categories.

@@ -8,7 +8,7 @@ const key=(x,z)=>M.tileKey(point(x,z));
 const park={...M.defaults(),speed:0};
 const crew=Staff.create(park,()=>.6);
 assert.equal(crew.workers.length,0);
-assert(M.catalogue.staff.ids.includes('recruitment'));
+assert(M.catalogue.facilities.ids.includes('recruitment'));
 const centre=M.place(park,'recruitment',16,34).build;
 assert(centre&&M.constructing(centre),'centre uses staged construction');
 assert.deepEqual(M.footprint(centre.id,centre.x,centre.z,centre.rot),{x:16,z:34,w:5,h:3});

@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/visitors.js'),Shops=require('../games/gpt-theme-park/shops.js');
 const s=M.defaults(),p=(x,z)=>({x,z}),id='restroom';
-assert(M.catalogue.shops.ids.includes(id));
+assert(M.catalogue.facilities.groups.find(g=>g.key==='hygiene').ids.includes(id));
 assert(M.placePaths(s,'plaza',p(16,37),p(22,37)).ok);
 assert(M.placePaths(s,'plaza',p(19,38),p(19,39)).ok);
 const b=M.place(s,id,16,35).build;assert(b);assert.equal(M.guestPrice(b),0);

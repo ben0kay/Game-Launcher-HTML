@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/visitors.js'),C=require('../games/gpt-theme-park/coaster.js'),T=require('../games/gpt-theme-park/track.js'),R=require('../games/gpt-theme-park/rides.js');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),dir=path.join(__dirname,'../games/gpt-theme-park');
-const groups=M.catalogue.scenery.groups,ids=groups.flatMap(g=>g.ids);assert.equal(groups.length,5);assert.equal(ids.length,26);assert.equal(new Set(ids).size,26);assert.deepEqual(ids,M.catalogue.scenery.ids);
+const groups=M.catalogue.scenery.groups,decorIds=groups.flatMap(g=>g.ids);assert.equal(groups.length,5);assert.equal(decorIds.length,25);assert.deepEqual(decorIds,M.catalogue.scenery.ids);assert(!decorIds.includes('bin'));const ids=[...decorIds,...M.catalogue.facilities.groups.find(g=>g.key==='waste').ids];assert.equal(ids.length,26);assert.equal(new Set(ids).size,26);
 const s=M.defaults();assert(M.placePaths(s,'plaza',{x:22,z:2},{x:36,z:17}).ok);const paths=V.graph(s.builds).paths.size;
 ids.forEach((id,i)=>{assert.equal(M.items[id].cat,'scenery');assert(M.place(s,id,2+(i%5)*3,2+Math.floor(i/5)*3,i%4).ok)});
 assert.equal(V.graph(s.builds).paths.size,paths);assert.deepEqual(M.normalize(JSON.parse(JSON.stringify(s))),s);

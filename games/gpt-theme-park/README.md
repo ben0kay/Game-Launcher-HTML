@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.94
+# GPT Theme Park — v0.5.95
+
+Facilities replaces the Staff toolbar category with Staff, Hygiene, Medical, Waste, Utilities and Security. Existing recruitment, lounge, restroom and bin IDs and mechanics are unchanged; the toilet and bin are now found in Facilities rather than Shops or Scenery. A shared `future` list and disabled catalogue card renderer support planned items without registering them as buildings. No new operational facilities or cleaning mechanics are added.
 
 Major Plan 7 now includes a plan-specific shared prompt requiring focused modules, clean feature folders, safe extraction of oversized files, clear documentation and compatibility checks in every CORE phase. No source files are reorganized in this planning-only update.
 

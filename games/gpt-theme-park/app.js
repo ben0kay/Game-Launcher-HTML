@@ -35,7 +35,7 @@
  function landModeUI(){$('land-mode').hidden=!isLand();$('land-mode').textContent=landMode==='rectangle'?'▧ Rectangle':'✎ Brush';$('land-mode').setAttribute('aria-pressed',String(landMode==='brush'))}
  function extendLandStroke(d,t){if(!d?.plots)return;if(!t||!M.inside(t.x,t.z)){d.last=null;return}M.landStroke(d.plots,d.last||t,t);d.last=t}
  const baseStatus=()=>phone.matches?'Drag to pan · Pinch to zoom · Twist to orbit':'Middle-drag to pan · Right-drag to orbit · Scroll to zoom';
- function editMode(){return !!trackEdit||!!moving||!!selected||removing||['paths','rides','play','shops','carnival','scenery'].includes(category)}
+ function editMode(){return !!trackEdit||!!moving||!!selected||removing||['paths','rides','play','shops','carnival','scenery','facilities'].includes(category)}
  function isLand(){return selected==='land'}
  function isPath(){return !!selected&&M.items[selected].cat==='paths'}
  function isQueue(){return selected==='queue'}
@@ -301,7 +301,7 @@
   });
   return button;
  }
- function makeItem(c,id,name,subtitle){const row=document.createElement('button');row.type='button';row.className='item';const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');const illustrated=id&&['garden','plaza','queue','carousel','ferris_wheel','coaster','splash','lemonade','burger','restaurant','balloon_shop','restroom','tree','flower','bench'].includes(id);icon.setAttribute('class',illustrated?'item-art':'icon');icon.setAttribute('aria-hidden','true');const use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href',illustrated?'#art-'+id:'#i-'+c.icon);icon.append(use);const text=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=name;small.textContent=subtitle;text.append(strong,small);
+ function makeItem(c,id,name,subtitle){const row=document.createElement('button');row.type='button';row.className='item';const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');const illustrated=id&&['garden','plaza','queue','carousel','ferris_wheel','coaster','splash','lemonade','burger','restaurant','balloon_shop','restroom','tree','flower','bench'].includes(id);icon.setAttribute('class',illustrated?'item-art':'icon');icon.setAttribute('aria-hidden','true');const use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href',illustrated?'#art-'+id:id?'#i-'+c.icon:'#i-planned');icon.append(use);const text=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=name;small.textContent=subtitle;text.append(strong,small);
   let art=icon;if(id&&['scenery','carnival','play'].includes(M.items[id]?.cat)&&S.preview){let src=sceneryThumbs.get(id);if(!src){const cv=document.createElement('canvas');cv.width=128;cv.height=80;try{S.preview({id,x:0,z:0,rot:0},cv);src=cv.toDataURL();sceneryThumbs.set(id,src)}catch{}}if(src){art=document.createElement('img');art.className='scenery-thumb';art.src=src;art.alt='';art.draggable=false}}
   row.append(art,text);
   if(id){
@@ -311,22 +311,24 @@
    row.title=name+' · '+subtitle+' · '+labels;
    row.dataset.build=id;row.setAttribute('aria-pressed','false');
    row.addEventListener('click',()=>choose(id));
-  }else row.disabled=true;
+  }else {row.disabled=true;row.title=name+' · '+subtitle;}
   if(!id||!M.canFavorite(id))return row;
   const card=document.createElement('div');card.className='item-card';
   card.append(row,favoriteControl(id,name));
   return card;
  }
+ // Shared catalogue-only placeholder: no ID, price, footprint, favorite or placement handler.
+ function makePlaceholder(c,name){return makeItem(c,null,name,'Coming later')}
  function renderCategory(){
   const c=categoryInfo(category),tabs=$('scenery-tabs'),list=$('catalogue');tabs.hidden=!c.groups;tabs.replaceChildren();list.replaceChildren();
-  let ids=c.ids||[];
-  if(c.groups){const group=c.groups.find(g=>g.key===groupSelections.get(category))||c.groups.find(g=>g.key===c.defaultGroup)||c.groups[0];groupSelections.set(category,group.key);ids=group.ids;
-   for(const g of c.groups){const btn=document.createElement('button');btn.type='button';btn.className='scenery-tab';btn.setAttribute('aria-pressed',String(g.key===group.key));btn.title=g.title+' · '+g.ids.length+' assets';const icon=document.createElementNS('http://www.w3.org/2000/svg','svg'),use=document.createElementNS('http://www.w3.org/2000/svg','use');icon.setAttribute('aria-hidden','true');use.setAttribute('href','#'+(g.symbol||'scenery-'+g.icon));icon.append(use);const label=document.createElement('span');label.textContent=g.title;btn.append(icon,label);btn.addEventListener('click',()=>{if(groupSelections.get(category)===g.key)return;clearTool();groupSelections.set(category,g.key);renderCategory();updateGhost();syncViewport();invalidate()});tabs.append(btn)}
+  let ids=c.ids||[],future=c.future||[];
+  if(c.groups){const group=c.groups.find(g=>g.key===groupSelections.get(category))||c.groups.find(g=>g.key===c.defaultGroup)||c.groups[0];groupSelections.set(category,group.key);ids=group.ids;future=group.future||[];
+   for(const g of c.groups){const btn=document.createElement('button');btn.type='button';btn.className='scenery-tab';btn.setAttribute('aria-pressed',String(g.key===group.key));btn.title=g.title+' · '+g.ids.length+' assets'+(g.future?.length?' · '+g.future.length+' planned':'');const icon=document.createElementNS('http://www.w3.org/2000/svg','svg'),use=document.createElementNS('http://www.w3.org/2000/svg','use');icon.setAttribute('aria-hidden','true');use.setAttribute('href','#'+(g.symbol||'scenery-'+g.icon));icon.append(use);const label=document.createElement('span');label.textContent=g.title;btn.append(icon,label);btn.addEventListener('click',()=>{if(groupSelections.get(category)===g.key)return;clearTool();groupSelections.set(category,g.key);renderCategory();updateGhost();syncViewport();invalidate()});tabs.append(btn)}
   }
-  $('category-note').textContent=category==='favorites'?ids.length+' / '+M.FAVORITE_LIMIT+' saved':c.groups?(ids.length?ids.length+' assets':'Coming in a future update'):c.ids?'Choose an item to build':'Coming in a future update';
+  $('category-note').textContent=category==='favorites'?ids.length+' / '+M.FAVORITE_LIMIT+' saved':c.groups?(future.length?ids.length+' available · '+future.length+' planned':ids.length?ids.length+' assets':'Coming in a future update'):c.ids?'Choose an item to build':'Coming in a future update';
   if(category==='favorites'&&!ids.length){const empty=document.createElement('p');empty.className='favorites-empty';empty.textContent='Tap the star on any build item to save it here.';list.append(empty)}
-  if(c.groups&&!ids.length){const empty=document.createElement('p');empty.className='favorites-empty';empty.textContent='No assets in this category yet.';list.append(empty)}
-  for(const id of ids){const i=M.items[id];list.append(makeItem(M.catalogue[i.cat]||Object.values(M.catalogue).find(group=>group.ids?.includes(id))||c,id,i.name,'$'+i.cost.toLocaleString('en-US')+' · '+i.w+'×'+i.h+' tiles'))}for(const name of c.future||[])list.append(makeItem(c,null,name,'Coming later'));
+  if(c.groups&&!ids.length&&!future.length){const empty=document.createElement('p');empty.className='favorites-empty';empty.textContent='No assets in this category yet.';list.append(empty)}
+  for(const id of ids){const i=M.items[id];list.append(makeItem(Object.values(M.catalogue).find(group=>group.ids?.includes(id))||c,id,i.name,'$'+i.cost.toLocaleString('en-US')+' · '+i.w+'×'+i.h+' tiles'))}for(const name of future)list.append(makePlaceholder(c,name));
  }
  function setCategory(key){closeStructure();clearTool();category=key;for(const b of document.querySelectorAll('[data-cat]'))b.setAttribute('aria-pressed',String(b.dataset.cat===key));$('category-panel').hidden=!key;if(!key){syncViewport();return}const c=categoryInfo(key);$('category-panel').dataset.category=key;$('category-title').textContent=c.title;renderCategory();updateGhost();syncViewport();invalidate()}
  function tileAt(p){if(!p)return null;const w=S.pick(p.x,p.y);return w?{x:Math.floor(w.x/M.TILE),z:Math.floor(w.z/M.TILE)}:null}

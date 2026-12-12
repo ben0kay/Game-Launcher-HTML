@@ -26,9 +26,23 @@ const harness=new Function('M',`
  const $=id=>nodes[id]??(nodes[id]=node('div')),document={createElement:node,createElementNS:(_ns,t)=>node(t)};
  const S={},store={getItem:()=>null},choose=()=>{},toast=()=>{},clearTool=()=>{},updateGhost=()=>{},syncViewport=()=>{},invalidate=()=>{};
  ${source}
- return {open(key){category=key;renderCategory()},tab(i){$('scenery-tabs').children[i].click()},ids:()=>$('catalogue').children.map(c=>c.children[0]?.dataset.build).filter(Boolean),note:()=>$('category-note').textContent,active:()=>$('scenery-tabs').children.find(c=>c.attrs['aria-pressed']==='true')?.children[1].textContent};
+ return {open(key){category=key;renderCategory()},tab(i){$('scenery-tabs').children[i].click()},ids:()=>$('catalogue').children.map(c=>c.children[0]?.dataset.build).filter(Boolean),cards:()=>$('catalogue').children,note:()=>$('category-note').textContent,active:()=>$('scenery-tabs').children.find(c=>c.attrs['aria-pressed']==='true')?.children[1].textContent};
 `);
 const h=harness(M);h.open('rides');assert.deepEqual(h.ids(),['carousel','ferris_wheel']);assert.equal(h.active(),'Gentle');
 h.tab(0);assert.deepEqual(h.ids(),[]);assert.match(h.note(),/future update/);h.tab(1);assert.deepEqual(h.ids(),['coaster','splash']);
 h.open('scenery');h.tab(1);assert.equal(h.active(),'Flowers');h.open('rides');assert.equal(h.active(),'Thrill');h.tab(3);assert.deepEqual(h.ids(),['mini_roundabout']);h.open('scenery');assert.equal(h.active(),'Flowers');
 console.log('Ride groups, empty Scenic state, children, favorite IDs and independent selection passed.');
+
+const facilities=M.catalogue.facilities,facilityGroups=facilities.groups;
+assert.deepEqual(facilityGroups.map(g=>g.key),['staff','hygiene','medical','waste','utilities','security']);
+assert.deepEqual(facilityGroups.map(g=>g.ids),[['recruitment','staff_lounge'],['restroom'],[],['bin'],[],[]]);
+assert.deepEqual(facilityGroups.map(g=>g.future),[['Information booth'],['Showers'],['First aid stall','Medical building'],['Recycling building'],['Power','Water'],['CCTV station','Security cameras']]);
+assert(!M.catalogue.staff);assert(!html.includes('data-cat="staff"'));assert(html.includes('data-cat="facilities"'));
+assert(!M.catalogue.shops.ids.includes('restroom'));assert(!M.catalogue.scenery.ids.includes('bin'));
+assert.equal(M.items.restroom.cat,'shops');assert.equal(M.items.bin.cat,'scenery');assert.equal(M.items.recruitment.cat,'staff');
+for(const id of facilities.ids)assert(M.canFavorite(id));
+for(const g of facilityGroups){assert(html.includes('id="'+g.symbol+'"'));for(const name of g.future){assert(!M.items[name]);assert(!M.canFavorite(name))}}
+h.open('facilities');assert.equal(h.active(),'Staff');assert.deepEqual(h.ids(),['recruitment','staff_lounge']);assert.equal(h.cards().length,3);
+for(let i=0;i<facilityGroups.length;i++){const g=facilityGroups[i];h.tab(i);assert.deepEqual(h.ids(),g.ids);const placeholders=h.cards().slice(g.ids.length);assert.equal(placeholders.length,g.future.length);for(let j=0;j<placeholders.length;j++){const p=placeholders[j];assert(p.disabled);assert.equal(p.children[1].children[0].textContent,g.future[j]);assert.equal(p.children[1].children[1].textContent,'Coming later');assert(!p.dataset.build);assert(!p.click);assert.equal(p.children[0].children[0].attrs.href,'#i-planned')}}
+h.open('rides');assert.equal(h.active(),'Children');h.open('facilities');assert.equal(h.active(),'Security');
+console.log('Facilities grouping, existing IDs, reusable disabled placeholders, favorites and group memory passed.');

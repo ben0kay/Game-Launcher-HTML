@@ -223,7 +223,16 @@ const ParkModel=(()=>{
   {key:'gentle',title:'Gentle',symbol:'i-wheel',ids:['carousel','ferris_wheel']},
   {key:'children',title:'Children',symbol:'i-play-area',ids:['mini_roundabout']}
  ];
- const sceneryGroups=[{"key":"trees","title":"Trees","icon":"tree","ids":["tree","pine","birch","maple","palm"]},{"key":"flowers","title":"Flowers","icon":"flower","ids":["flower","roses","tulips","sunflowers","flower_island"]},{"key":"shrubs","title":"Shrubs","icon":"shrubs","ids":["shrub","hedge","topiary","ornamental_grass","hedge_row"]},{"key":"furniture","title":"Furniture","icon":"bench","ids":["bench","iron_bench","picnic","bin","garden_gazebo"]},{"key":"decor","title":"Decor","icon":"decor","ids":["lantern","tall_lamp","fountain","statue","grand_fountain","lily_pond"]}];
+ // Future entries are display-only names, never asset IDs or operational buildings.
+ const facilityGroups=[
+  {key:'staff',title:'Staff',symbol:'i-staff',ids:['recruitment','staff_lounge'],future:['Information booth']},
+  {key:'hygiene',title:'Hygiene',symbol:'facility-hygiene',ids:['restroom'],future:['Showers']},
+  {key:'medical',title:'Medical',symbol:'facility-medical',ids:[],future:['First aid stall','Medical building']},
+  {key:'waste',title:'Waste',symbol:'facility-waste',ids:['bin'],future:['Recycling building']},
+  {key:'utilities',title:'Utilities',symbol:'facility-utilities',ids:[],future:['Power','Water']},
+  {key:'security',title:'Security',symbol:'facility-security',ids:[],future:['CCTV station','Security cameras']}
+ ];
+ const sceneryGroups=[{"key":"trees","title":"Trees","icon":"tree","ids":["tree","pine","birch","maple","palm"]},{"key":"flowers","title":"Flowers","icon":"flower","ids":["flower","roses","tulips","sunflowers","flower_island"]},{"key":"shrubs","title":"Shrubs","icon":"shrubs","ids":["shrub","hedge","topiary","ornamental_grass","hedge_row"]},{"key":"furniture","title":"Furniture","icon":"bench","ids":["bench","iron_bench","picnic","garden_gazebo"]},{"key":"decor","title":"Decor","icon":"decor","ids":["lantern","tall_lamp","fountain","statue","grand_fountain","lily_pond"]}];
  // Role metadata is the single source for recruitment, job eligibility and staff appearance.
  const staffRoles=Object.freeze({
   mechanic:{id:'mechanic',name:'Mechanic',icon:'⚙',description:'Keep attractions running and maintain park equipment.',recruitable:true,uniform:{hair:'#392d2a',shirt:'#f5f2e9',bib:'#346da3',hat:'#f7d34e',hatStyle:'helmet',trousers:'#405474',portrait:'#397f89'}},
@@ -243,7 +252,7 @@ const ParkModel=(()=>{
  });
  const staffRoleFor=id=>staffRoles[staffCandidates[id]?.roleId]??null;
  const staffApplicants=roleId=>Object.entries(staffCandidates).filter(([,candidate])=>candidate.roleId===roleId);
- const catalogue={paths:{title:'Paths',icon:'path',ids:['garden','plaza','queue']},rides:{title:'Rides',icon:'wheel',ids:rideGroups.flatMap(g=>g.ids),groups:rideGroups,defaultGroup:'gentle'},carnival:{title:'Carnival Games',icon:'carnival',ids:['carnival_water_blaster']},shops:{title:'Food & shops',icon:'shop',ids:['lemonade','burger','restaurant','balloon_shop','restroom']},scenery:{title:'Scenery',icon:'tree',ids:sceneryGroups.flatMap(g=>g.ids),groups:sceneryGroups},staff:{title:'Staff',icon:'staff',ids:['recruitment','staff_lounge']},manage:{title:'Park management',icon:'chart',ids:['land'],future:['Finances','Guest thoughts','Park rating']}};
+ const catalogue={paths:{title:'Paths',icon:'path',ids:['garden','plaza','queue']},rides:{title:'Rides',icon:'wheel',ids:rideGroups.flatMap(g=>g.ids),groups:rideGroups,defaultGroup:'gentle'},carnival:{title:'Carnival Games',icon:'carnival',ids:['carnival_water_blaster']},shops:{title:'Food & shops',icon:'shop',ids:['lemonade','burger','restaurant','balloon_shop']},scenery:{title:'Scenery',icon:'tree',ids:sceneryGroups.flatMap(g=>g.ids),groups:sceneryGroups},facilities:{title:'Facilities',icon:'facility',ids:facilityGroups.flatMap(g=>g.ids),groups:facilityGroups,defaultGroup:'staff'},manage:{title:'Park management',icon:'chart',ids:['land'],future:['Finances','Guest thoughts','Park rating']}};
  const categoryTags={paths:'path',rides:'ride',play:'play-area',shops:'shop',carnival:'carnival-game',scenery:'scenery',staff:'staff',manage:'management'};
  // Device-local build shortcuts contain stable, currently catalogued asset IDs only.
  const FAVORITES='gpt-theme-park-favorites-v1',FAVORITE_LIMIT=10;
