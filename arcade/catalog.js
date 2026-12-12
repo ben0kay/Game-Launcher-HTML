@@ -9220,6 +9220,27 @@ const GAMES = [
             "items": [
               "Make the main entrance gate selectable, with an inspector showing park status, remaining visitors and Open Park / Close Park controls. Closing immediately stops new admissions, then directs all visitors to leave in small staggered batches using the existing departure and pathfinding systems; allow guests already on rides to disembark safely, clear queues and prevent new boarding. Keep the exit open until the last visitor has left, then slowly animate the gate doors shut and mark the park Closed. Reopening animates the doors open before admitting new guests. Show closing progress and blocked departures, preserve staff operations and save the gate state; never despawn guests merely to finish closing."
             ]
+          },
+          {
+            "id": "gpt-park-extra-19",
+            "title": "Idea 19 — Queue frustration & abandonment",
+            "items": [
+              "Extend existing queue patience and visitor happiness rules: as actual waiting time exceeds an individual's tolerance, frustration gradually rises and periodic, bounded probability checks may cause them to abandon the queue. Never force every visitor to leave at the same threshold; preferences, personality, anticipated enjoyment and current needs influence the chance. Release their queue reservation, let others advance, record a negative thought and choose another activity or leave the park if overall happiness is too low. Show abandonment and average waiting statistics in the existing ride inspector."
+            ]
+          },
+          {
+            "id": "gpt-park-extra-20",
+            "title": "Idea 20 — Separate male/female toilet queues",
+            "items": [
+              "Give toilets two independent, clearly marked male/female entrance queues with separate service capacities and simultaneous operation. Reuse the existing facility and queue systems, route each visitor to an appropriate queue based on their assigned restroom preference, and preserve accessible/family or all-gender options where available. Display both queue lengths, waiting times and capacity in the inspector; ensure guests can leave queues safely and do not block public paths."
+            ]
+          },
+          {
+            "id": "gpt-park-extra-21",
+            "title": "Idea 21 — Vandalism & damaged property",
+            "items": [
+              "Add occasional vandalism incidents that can damage park scenery, benches, bins, signs and suitable facility fixtures, with visible damage variants and modest local happiness effects. Integrate with the existing planned crime, security guard and CCTV systems: camera coverage can detect incidents, guards investigate/respond, and existing maintenance staff repair damaged assets through shared job reservations. Use stable asset IDs, persist damage and repair state, avoid destroying essential path access, and balance incident frequency so security investment is useful without constant disruption."
+            ]
           }
         ]
       }
