@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.63. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.64. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -525,3 +525,5 @@ Mobile construction (v0.5.61): world-tile pinned building/move previews, explici
 Gesture polish (v0.5.62): preserve an existing preview through stationary first contact and small touch jitter before a camera gesture.
 
 Building condition (v0.5.63): shared persistent slow wear, random wear multipliers, mechanical breakdown, independent manual/breakdown/hazard shutdown causes and interim manual repairs. Future weather and mechanic AI should call the shared lifecycle API.
+
+UI startup hotfix (v0.5.64): restore app initialization and native single-tap controls; preserve building condition and touch gestures.

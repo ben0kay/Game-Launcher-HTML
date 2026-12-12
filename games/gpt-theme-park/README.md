@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.63
+# GPT Theme Park — v0.5.64
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -347,3 +347,7 @@ Defer a stationary first touch until release or movement beyond the existing 8 p
 ## v0.5.63 — Building condition and shutdown reasons
 
 Shared persistent condition for rides, shops, carnival games, staff buildings and usable amenities (paths and purely decorative scenery excluded). One wear pass per park minute; nominal rates 1.2 percentage points/day for rides/games, 0.6 for facilities; 0.8–1.2× persistent random multiplier with 15% of rides at 1.5–2.25×. Closed buildings wear at 25% rate. Mechanical breakdown chance begins at 40% for rides, increasing from 1% to 12% per park hour as condition approaches zero; zero is guaranteed failure. Carnival retains its existing 25% maintenance cutoff and tiny session wear. Manual open flag, breakdown and hazard independently persist and gate services. Ride evacuation uses existing closure logic; hazards are an API foundation, not simulated weather yet. Temporary paid repair restores condition and clears only breakdown, not manual/hazard closure; staff repair AI deferred. Wear preserved on save and move. Live browser and full CI verification pending.
+
+## v0.5.64 — UI startup hotfix
+
+Corrected a malformed repair-price expression and duplicated script tail in v0.5.63 which prevented all app.js event bindings from loading. Building condition, independent closure reasons, wear ticking and mobile canvas gestures remain intact. Added HTML-referenced script syntax and cache consistency regression. Actual phone verification outstanding.
