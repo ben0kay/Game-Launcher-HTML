@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.142
+# GPT Theme Park — v0.5.143
 
 Research Centre (`research_centre`) is now a real, always-available 6×4 staff facility, with a $2,400 provisional build cost, 16 park minutes of assembly construction, public frontage and shared condition maintenance. Its laboratory geometry lives in `assets/models/facilities.js`. Scientist posts, assignment, wages, research inspector and operational research remain for RES-04 onward. No new visitor service or save schema.
 
@@ -611,3 +611,8 @@ The explicit Placement animations setting now controls Shade Tree growth consist
 ## v0.5.142 — Shared Nature placement defaults
 
 `assets/registry.js` resolves placement animation once per asset at registry initialization: explicit override, then ordered tag defaults, then category defaults. Nature-tagged scenery automatically inherits `grow`; `placementEffect:'none'` opts out, and explicit `grow` can opt other lightweight scenery in. Operational construction is unaffected. All 15 existing Nature assets use the same 1.4-second cached growth effect; no per-frame tag checks, new saved fields or new animation engine. Planter/container geometry grows with the plant as a single mesh. Actual browser visual verification outstanding.
+
+
+### RES-04 · Research Centre staffing
+
+Hire scientists at the Recruitment Centre and connect a completed Research Centre entrance to the public path network. The staff dispatcher assigns reachable scientists to three posts per lab. The lab inspector lists each post, its assigned scientist and qualifications, and links to the shared Park Research panel. Scientists can leave for lounge breaks and safely exit a closed laboratory. Move or demolish it once staff are outside. Staffing is recalculated from the saved roster and layout when a park loads. `simulation/staff/research-posts.js` defines the lab job provider, and `crew.researchWorkers()` exposes physically occupied operational posts to RES-05. Research progress and recurring wages await their respective systems.

@@ -338,7 +338,7 @@ const ParkModel=(function createForMap(definition){
   const front=shopFront(b);
   if(!front)return null;
   const plaza=items[b.id].capabilities?.access==='plazaFrontage';
-  for(const p of plaza?frontageTiles(front):[front.middle,front.left,front.right].filter(Boolean)){
+  for(const p of plaza||items[b.id].researchPosts?frontageTiles(front):[front.middle,front.left,front.right].filter(Boolean)){
    const tile=at(s,map,p.x,p.z);
    if(plaza?items[tile?.id]?.capabilities?.paving==='plaza':publicPath(tile?.id))return tile.id;
   }

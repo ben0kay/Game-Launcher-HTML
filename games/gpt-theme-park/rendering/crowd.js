@@ -1,6 +1,6 @@
 'use strict';
 const ParkCrowdRenderer=(()=>{
- const visibleGuest=g=>!(g.externalDelay>0)&&(g.stage!=='shopInside'||g.shopSeat!=null)&&g.stage!=='staffResting'&&!g.hidden;
+ const visibleGuest=g=>!(g.externalDelay>0)&&(g.stage!=='shopInside'||g.shopSeat!=null)&&g.stage!=='staffResting'&&!g.staffInterior&&!g.hidden;
  function create(buffers,usage,Geometry,Templates,{vertexStride,gpuStride,writeNormal}){
  const {createBuffer,bufferUpload}=buffers;
  let mesh;

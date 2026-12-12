@@ -83,6 +83,7 @@ const ParkAssetRegistry=(()=>{
     if(!Object.hasOwn(capabilityValidators,name))throw new Error('Unknown capability for '+id+': '+name);
     if(!capabilityValidators[name](value))throw new Error('Invalid capability for '+id+': '+name);
    }
+   if(item.researchPosts!==undefined&&(!Number.isInteger(item.researchPosts)||item.researchPosts<1||item.researchPosts>8||capabilities.access!=='publicFrontage'))throw new Error('Invalid research posts for '+id);
    const placementEffect=resolvePlacementEffect(item);
    items[id]=placementEffect===undefined||placementEffect===item.placementEffect?item:{...item,placementEffect};
    if(catalogueOrder===undefined&&catalogueGroup===undefined)continue; // Save-only asset.

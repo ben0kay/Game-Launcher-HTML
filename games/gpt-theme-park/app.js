@@ -842,7 +842,7 @@
  const structureInspector=ParkStructureInspector.create({
   document,model:M,carnival:ParkCarnival,getBuilding:()=>selectedStructure,
   getRuntime:()=>({state,visitors,crew}),preview:S.preview,constructionETA,
-  actions:{invalidate,refreshOperatingStatistics,paintClock,paintStaff,openRecruitment,openStaffRoster,beginTrack}
+  actions:{invalidate,openResearch,refreshOperatingStatistics,paintClock,paintStaff,openRecruitment,openStaffRoster,beginTrack}
  });
  function paintStructure(force=false){structureInspector.paint(force);}
  $('structure-close').onclick=closeStructure;
@@ -892,6 +892,14 @@
  const researchPanel=ParkResearchPanel.create({
   dialog:researchDialog,model:M,view:researchView,thumbnails:sceneryThumbs,
   tabs:ParkGuide.tabs(researchDialog),getPark:()=>state,
+  readWork(){
+   const capacity=state.builds.reduce((total,b)=>{
+    const info=M.items[b.id].researchPosts&&crew.researchInfo(b);
+    return total+(info?.status==='Operational'?info.capacity:0);
+   },0);
+   return {capacity:crew.researchWorkers().length+' / '+capacity+' operational posts',
+    waitingReason:'Research work will be enabled in a later update.'};
+  },
   showMilestones:root=>ParkMilestoneView.render(root,parkStatistics,parkMilestones,ParkStatistics.metrics),
   onChange:()=>syncResearchProgress()
  });
@@ -910,7 +918,8 @@
    (findFavorite?row?.parentElement.querySelector('.item-favorite'):row)?.focus({preventScroll:true});
   }
  }
- $('research-toggle').onclick=()=>{refreshOperatingStatistics();researchPanel.open();invalidate()};
+ function openResearch(){refreshOperatingStatistics();researchPanel.open();invalidate()}
+ $('research-toggle').onclick=openResearch;
  $('research-done').onclick=()=>researchDialog.close();
  let guideBuilt=false;
  function openGuide(){

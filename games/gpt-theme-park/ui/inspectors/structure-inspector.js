@@ -4,6 +4,7 @@ const ParkStructureInspector=(()=>{
  const Shared=typeof ParkInspectorShared!=='undefined'?ParkInspectorShared:require('./shared-sections.js');
  const Services=typeof ParkInspectorServices!=='undefined'?ParkInspectorServices:require('./service-sections.js');
  const Staff=typeof ParkInspectorStaff!=='undefined'?ParkInspectorStaff:require('./staff-section.js');
+ const Research=typeof ParkInspectorResearch!=='undefined'?ParkInspectorResearch:require('./research-section.js');
  const Rides=typeof ParkInspectorRides!=='undefined'?ParkInspectorRides:require('./attraction-sections.js');
  const stateLabels={active:'Active',closed:'Closed',hazard:'Hazard closure',broken:'Broken down',
   construction:'Under construction',setup:'Awaiting access'};
@@ -17,9 +18,10 @@ const ParkStructureInspector=(()=>{
    const r=visitors.rides.rides.get(key),game=visitors.carnival.games.get(key),shop=visitors.shops.shops.get(key);
    const facility=i.service||i.amenity?visitors.facilities.get(key):null;
    const construction=M.constructionStatus(b,state.minutes);
-   const stateName=M.buildingState(b,r||game||(i.service&&facility?{ready:facility.available}:null));
+   const research=i.researchPosts?crew.researchInfo(b):null;
+   const stateName=M.buildingState(b,r||game||(research?{ready:research.status==='Operational'}:i.service&&facility?{ready:facility.available}:null));
    const lounge=i.staffRest?crew.loungeInfo(b):null;
-   return {b,i,r,game,shop,facility,lounge,construction,stateName,state,visitors,crew};
+   return {b,i,r,game,shop,facility,lounge,research,construction,stateName,state,visitors,crew};
   }
   function text(id,value){
    const node=$(id),label=String(value);
@@ -94,7 +96,7 @@ const ParkStructureInspector=(()=>{
     'Construction cost: $'+price;
   }
   const api={$,text,M,C,doc,paint,actions,focusClose,constructionETA};
-  for(const factory of [Shared,Services,Staff,Rides]){
+  for(const factory of [Shared,Services,Staff,Rides,Research]){
    for(const section of factory.create(api))register(section);
   }
   return {paint,register,reset(){

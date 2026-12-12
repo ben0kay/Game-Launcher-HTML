@@ -1,0 +1,61 @@
+'use strict';
+const assert=require('node:assert/strict');
+const M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/visitors.js');
+const Staff=require('../games/gpt-theme-park/staff.js');
+
+const park=M.defaults();
+const build=(id,x,z)=>{const placed=M.place(park,id,x,z);assert(placed.ok,placed.reason);return placed.build;};
+const path=(x,z,endX=x,endZ=z)=>assert(M.placePaths(park,'plaza',{x,z},{x:endX,z:endZ}).ok);
+const office=build('recruitment',15,28),lab=build('research_centre',20,24),extra=build('research_centre',27,24);
+const lounge=build('staff_lounge',21,29);
+path(19,33,19,39);
+path(19,33,30,33);
+path(19,31,19,32);
+path(21,32);
+path(22,28,22,28); // Isolated path directly beside the lab entrance.
+const crew=Staff.create(park,()=>.3);
+const sync=()=>crew.sync(park.builds,V.graph(park.builds));
+const advance=condition=>{
+ for(let i=0;i<1800;i++){if(condition())return;crew.tick(.1);}
+ assert(condition(),'staff action did not complete');
+};
+sync();
+assert.equal(crew.researchInfo(lab).status,'Under construction');
+park.minutes+=30;M.finishConstruction(park.builds,park.minutes);sync();
+assert.equal(crew.researchInfo(lab).status,'Connect the entrance to the park gate');
+// Run the branch between the buildings and join both lab frontages.
+path(26,28,26,32);
+path(23,28,31,28);
+sync();
+assert.equal(crew.researchInfo(lab).status,'Operational');
+assert.equal(crew.researchInfo(extra).capacity,3);
+for(const [id] of M.staffApplicants('scientist'))assert(crew.hire(office,id).ok);
+assert(crew.hire(office,'maya').ok);
+advance(()=>crew.researchWorkers().length===5);
+assert.equal(new Set(crew.researchWorkers()).size,5);
+assert(crew.researchWorkers().every(w=>w.staffInterior&&w.roleId==='scientist'));
+assert(crew.researchInfo(lab).posts.filter(post=>post.worker).length<=3);
+const labWorkers=crew.researchInfo(lab).posts.filter(post=>post.worker);
+assert(labWorkers.length>0);
+assert(crew.protects(lab));
+assert(crew.protectsAccess(park.builds.filter(b=>!(b.id==='plaza'&&b.x===26&&b.z===30))));
+const tired=labWorkers[0].worker;
+tired.stamina=20;
+advance(()=>tired.rest?.phase==='resting');
+assert(!crew.researchWorkers().includes(tired));
+assert(crew.loungeInfo(lounge).occupants.includes(tired));
+advance(()=>crew.researchWorkers().length===5);
+M.setDownReason(lab,'manual',true);
+advance(()=>!crew.protects(lab));
+assert.equal(crew.researchInfo(lab).status,'Closed');
+assert(crew.researchInfo(lab).posts.every(post=>!post.worker));
+assert(M.remove(park,lab.x,lab.z));sync();
+assert.equal(crew.researchInfo(lab),null);
+const loaded=M.normalize(JSON.parse(JSON.stringify(park)));
+assert(loaded);
+const restored=Staff.create(loaded,()=>.3);
+restored.sync(loaded.builds,V.graph(loaded.builds));
+assert.equal(restored.workers.filter(w=>w.roleId==='scientist').length,5);
+assert.equal(restored.researchWorkers().length,0);
+assert(restored.workers.every(w=>!w.staffInterior));
+console.log('Research staffing: connected operational posts, capacity, lounge breaks, closure, demolition and reload passed.');

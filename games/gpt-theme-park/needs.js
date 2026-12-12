@@ -12,9 +12,10 @@ const ParkNeeds=(()=>{
  const profiles={
   walking,waiting,riding,resting,dining,shopExit:{...walking,exploring:false},carnivalPlay:{needRate:.6,staminaRate:0},
   staffWalking:{needRate:.32,staminaRate:-.95},staffIdle:{needRate:.20,staminaRate:0},
+  staffLab:{needRate:.20,staminaRate:-.35},
   staffResting:{needRate:.12,staminaRate:5,moodRecovery:.45}
  };
- const sharedProfiles={wandering:'walking',staffWalking:'staffWalking',staffIdle:'staffIdle',staffResting:'staffResting'};
+ const sharedProfiles={wandering:'walking',staffWalking:'staffWalking',staffIdle:'staffIdle',staffLab:'staffLab',staffResting:'staffResting'};
  const rates={hunger:.68,thirst:.95,toilet:.60};
  const services=new Map();
  function registerServiceNeed({id,label,direction=-1}={}){
