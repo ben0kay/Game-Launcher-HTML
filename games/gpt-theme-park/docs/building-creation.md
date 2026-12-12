@@ -34,3 +34,7 @@ Use existing inspector, placement preview, tags, move/trash and construction cou
 ### Indoor need-driven facilities
 
 Declare `service.indoor:true`, a nonempty `effects` object for need-driven repeat visits, optional `queueCapacity` (zero by default), `doorInset`, and `seekingThought`/`waitingThought`/`servedThought`. Browsing-only services use empty effects and retain one-visit behavior. Shared FIFO queue uses a recessed front apron with two columns; fit declared queue capacity to physical space (current six slots on a 2×2 asset). Optional `service.gender` is an eligibility filter for future facilities; omit for universal access. Use shared price quotes, indoor occupancy and exit protection; never create a separate toilet AI or renderer.
+
+### Water ride visuals
+
+Reuse `channelSections` and ordered track arc length for channel highlights. The cached shared water mesh carries arc length in its auxiliary vertex buffer; `uWaterTime` advances downstream with park time. Respect decorative motion and pause; never rebuild geometry per frame or run a fluid simulation for decorative flow. Keep decorative signs out of access lanes and update asset height for selection/preview.
