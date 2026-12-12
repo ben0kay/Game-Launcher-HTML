@@ -3,6 +3,7 @@
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
   {"id":"2026-12-12-gpt-theme-park-hud-transitions","date":"2026-12-12","area":"Arcade","summary":"GPT Theme Park pins the right-side HUD icons and adds shared slide-and-fade entrances for inspectors and other park panels.","href":"games/gpt-theme-park/index.html"},
+  {"id":"2026-12-12-deadgrid-gpt-phase-1","date":"2026-12-12","area":"Arcade","summary":"Deadgrid GPT opens a playable isometric cargo yard with a follow camera, desktop and touch controls, and a training blaster.","href":"games/deadgrid-gpt/index.html"},
   {"id":"2026-12-12-gpt-theme-park-usage-wear","date":"2026-12-12","area":"Arcade","summary":"GPT Theme Park v0.5.70 reduces idle and closed ride wear and scales moving ride deterioration with passenger load.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-12-gpt-theme-park-sun-shadows","date":"2026-12-12","area":"Arcade","summary":"GPT Theme Park adds optional sun shadows that shift in direction and length with the park clock.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-12-gpt-theme-park-guest-visit-preferences","date":"2026-12-12","area":"Arcade","summary":"GPT Theme Park adds preference-based indoor visit times, shared family dining tables, and venue occupancy, queue and revenue details.","href":"games/gpt-theme-park/index.html"},

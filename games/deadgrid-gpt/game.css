@@ -1,0 +1,16 @@
+:root { color-scheme: dark; font: 15px system-ui, sans-serif; background: #10171b; color: #e2ece9; }
+* { box-sizing: border-box; }
+body { height: 100vh; height: 100dvh; margin: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+header, footer { padding: .7rem clamp(.65rem, 3vw, 1.5rem); background: #151e23; }
+header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; border-bottom: 1px solid #354744; }
+h1 { margin: 0; font-size: clamp(1rem, 4vw, 1.45rem); text-transform: uppercase; letter-spacing: .12em; }
+a, h1 span { color: #91e2c7; }
+a { text-decoration: none; }
+button { font: inherit; padding: .4rem .7rem; color: inherit; background: #263438; border: 1px solid #506461; border-radius: 4px; }
+main { position: relative; min-width: 0; overflow: hidden; }
+canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+canvas:focus-visible { outline: 2px solid #91e2c7; outline-offset: -2px; }
+.arena-name { position: absolute; top: .8rem; left: 1rem; color: #bacdc7; font: 700 .75rem monospace; letter-spacing: .17em; text-transform: uppercase; pointer-events: none; }
+footer { text-align: center; font-size: .82rem; color: #c0d1cd; border-top: 1px solid #354744; }
+.touch { display: none; }
+@media (pointer: coarse) { .touch { display: inline; } .desktop { display: none; } }

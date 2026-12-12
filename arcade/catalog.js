@@ -8545,6 +8545,67 @@ const GAMES = [
     ]
   },
   {
+    "id": "deadgrid-gpt",
+    "title": "Deadgrid GPT",
+    "category": "Action",
+    "file": "games/deadgrid-gpt/index.html",
+    "theme": "deadgrid-gpt",
+    "cover": "assets/covers/deadgrid-gpt.webp",
+    "updatedAt": "2026-12-12T06:12:59Z",
+    "description": "Move, aim and fire in an isometric sci-fi cargo yard.",
+    "summary": "A standalone DeadGrid2D-inspired prototype with a smooth follow camera and a small industrial arena for testing movement and weapon handling.",
+    "infoStats": [
+      {
+        "value": "1",
+        "label": "Arena"
+      },
+      {
+        "value": "1",
+        "label": "Weapon"
+      }
+    ],
+    "contents": [
+      {
+        "title": "Cargo yard",
+        "items": [
+          "Arena — Navigate a steel-deck yard with solid containers, crates and marked boundaries.",
+          "Camera — A smooth follow camera tracks your character in a 2:1 isometric view."
+        ]
+      },
+      {
+        "title": "Weapon handling",
+        "items": [
+          "Training blaster — Hold fire for repeated shots. Projectiles strike solid cover with a visible impact.",
+          "Reset — Return to the spawn point and clear active shots."
+        ]
+      },
+      {
+        "title": "Controls",
+        "items": [
+          "Desktop — WASD or arrow keys for screen-relative movement, mouse to aim, click or Space to shoot.",
+          "Touch — Drag on the left to move and drag on the right to aim and fire independently."
+        ]
+      }
+    ],
+    "ideas": [
+      {
+        "id": "arena-foundation",
+        "title": "Arena Foundation",
+        "description": "Build on the standalone isometric shooter prototype.",
+        "phases": [
+          {
+            "id": "phase-1",
+            "title": "Phase 1 — Movement and weapon sandbox",
+            "items": [
+              "Load a small industrial arena from map data and use a shared collision layer for cover.",
+              "Keep isometric projection, follow camera and simulation separate from input and rendering. Support keyboard and mouse as well as twin-stick touch."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "gpt-theme-park",
     "title": "GPT Theme Park",
     "category": "Simulation",

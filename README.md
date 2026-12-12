@@ -48,6 +48,7 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 | `games/snooker-3d-offline-v1.3.0.html` | **Snooker 3D** — Latest v1.5.0 export, retained original registered filename. |
 | `games/blast-thru-offline.html` | **Blast Thru — Classic Recreation** — Arcade brick-breaker with campaign and quick play. |
 | `games/terra-machine-war-exp01-phase5-offline.html` | **Terra-Machine War** — Streamed 3D wilderness, Phase 5 foundation. |
+| `games/deadgrid-gpt/index.html` | **Deadgrid GPT** — Phase 1 isometric cargo yard with a follow camera, screen-relative controls and a training blaster. |
 | `games/gpt-theme-park.html` | **GPT Theme Park** — Standalone WebGL theme park construction prototype (game modules in `games/gpt-theme-park/`). |
 | `games/gpt-theme-hospital.html` | **GPT Theme Hospital** — Isometric hospital construction sandbox v0.2.1 with perimeter-assisted room outlines, manual doors and contextual furnishings; stable-ID asset recipes, rounded visuals and a 72 × 66 landscaped world around the 24 × 18 starter clinic. Independent modules in `games/gpt-theme-hospital/`. |
 | `games/whispering-pines-offline.html` | **Whispering Pines** — Peaceful first-person procedural 3D forest exploration, seeded finite terrain, instanced foliage and three quality presets. |

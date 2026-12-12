@@ -1,0 +1,137 @@
+"use strict";
+
+const canvas = document.querySelector("canvas");
+const ctx = canvas.getContext("2d");
+const keys = new Set();
+const moveKeys = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight", "Space"]);
+const sticks = { move: null, aim: null };
+let world = Deadgrid.createWorld();
+let camera = Deadgrid.createCamera(world.player);
+let cursor = null;
+let mouseDown = false;
+let ratio = 1;
+let frameId = 0;
+let lastTime = null;
+let accumulator = 0;
+const tick = 1 / 120;
+
+function resize() {
+  const rect = canvas.getBoundingClientRect();
+  ratio = Math.min(window.devicePixelRatio || 1, 2);
+  camera.width = rect.width;
+  camera.height = rect.height;
+  camera.zoom = Math.min(1, Math.max(.5, rect.width / 850));
+  canvas.width = Math.round(rect.width * ratio);
+  canvas.height = Math.round(rect.height * ratio);
+}
+
+function clearInput() {
+  keys.clear();
+  sticks.move = null;
+  sticks.aim = null;
+  cursor = null;
+  mouseDown = false;
+}
+
+function position(event) {
+  const rect = canvas.getBoundingClientRect();
+  return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+}
+
+window.addEventListener("keydown", event => {
+  if (!moveKeys.has(event.code) || event.target.closest?.("a, button")) return;
+  event.preventDefault();
+  keys.add(event.code);
+});
+window.addEventListener("keyup", event => keys.delete(event.code));
+window.addEventListener("blur", clearInput);
+canvas.addEventListener("pointerdown", event => {
+  if (event.button !== 0) return;
+  const point = position(event);
+  if (event.pointerType === "mouse") {
+    cursor = point;
+    mouseDown = true;
+    canvas.focus({ preventScroll: true });
+  } else {
+    const role = point.x < camera.width / 2 ? "move" : "aim";
+    if (sticks[role]) return;
+    cursor = null;
+    sticks[role] = { id: event.pointerId, ...point, dx: 0, dy: 0 };
+  }
+  canvas.setPointerCapture(event.pointerId);
+});
+canvas.addEventListener("pointermove", event => {
+  const point = position(event);
+  if (event.pointerType === "mouse") {
+    cursor = point;
+    return;
+  }
+  const stick = Object.values(sticks).find(control => control?.id === event.pointerId);
+  if (!stick) return;
+  const dx = point.x - stick.x;
+  const dy = point.y - stick.y;
+  const scale = Math.max(44, Math.hypot(dx, dy));
+  stick.dx = dx / scale;
+  stick.dy = dy / scale;
+});
+function releasePointer(event) {
+  if (event.pointerType === "mouse") mouseDown = false;
+  for (const role of Object.keys(sticks)) {
+    if (sticks[role]?.id === event.pointerId) sticks[role] = null;
+  }
+}
+for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+  canvas.addEventListener(type, releasePointer);
+}
+canvas.addEventListener("pointerleave", event => {
+  if (event.pointerType === "mouse") cursor = null;
+});
+
+document.querySelector("#reset").addEventListener("click", () => {
+  world = Deadgrid.createWorld();
+  camera = Deadgrid.createCamera(world.player);
+  clearInput();
+  resize();
+  canvas.focus({ preventScroll: true });
+});
+
+function sampleInput() {
+  const { move, aim } = sticks;
+  const x = move?.dx ?? (Number(keys.has("KeyD") || keys.has("ArrowRight")) - Number(keys.has("KeyA") || keys.has("ArrowLeft")));
+  const y = move?.dy ?? (Number(keys.has("KeyS") || keys.has("ArrowDown")) - Number(keys.has("KeyW") || keys.has("ArrowUp")));
+  if (aim && Math.hypot(aim.dx, aim.dy) > .14) {
+    return { x, y, aimDirection: Deadgrid.unproject(aim.dx, aim.dy), fire: true };
+  }
+  return {
+    x, y,
+    aim: cursor && camera.toWorld(cursor.x, cursor.y, Deadgrid.weapon.height),
+    fire: mouseDown || keys.has("Space"),
+  };
+}
+
+function frame(time) {
+  accumulator += lastTime === null ? 0 : Math.min((time - lastTime) / 1000, .05);
+  lastTime = time;
+  while (accumulator >= tick) {
+    Deadgrid.step(world, sampleInput(), tick);
+    camera.follow(world.player, tick);
+    accumulator -= tick;
+  }
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  drawDeadgrid(ctx, world, camera, Object.values(sticks), cursor);
+  frameId = requestAnimationFrame(frame);
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    clearInput();
+    cancelAnimationFrame(frameId);
+    lastTime = null;
+    accumulator = 0;
+  } else {
+    frameId = requestAnimationFrame(frame);
+  }
+});
+new ResizeObserver(resize).observe(canvas);
+resize();
+if (!document.hidden) frameId = requestAnimationFrame(frame);
