@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-garden-restaurant","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.60 adds a 9 × 6 Garden Restaurant with 16 outdoor seats, 50 total capacity and meals that satisfy hunger and thirst.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-splash-visuals","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.59 improves restroom signage and Splash Ride visuals with animated downstream water highlights.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-compact-queues","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.58 halves conventional ride queue spacing, roughly doubling capacity.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-meaningful-ride-preferences","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.57 makes ride choices reflect visitor personalities, with cubic preference weights and the option to skip attractions.","href":"games/gpt-theme-park/index.html"},

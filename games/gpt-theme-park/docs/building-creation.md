@@ -38,3 +38,7 @@ Declare `service.indoor:true`, a nonempty `effects` object for need-driven repea
 ### Water ride visuals
 
 Reuse `channelSections` and ordered track arc length for channel highlights. The cached shared water mesh carries arc length in its auxiliary vertex buffer; `uWaterTime` advances downstream with park time. Respect decorative motion and pause; never rebuild geometry per frame or run a fluid simulation for decorative flow. Keep decorative signs out of access lanes and update asset height for selection/preview.
+
+### Indoor facilities with visible seating
+
+Optional `service.slots` declares building-centred world-unit offsets `x,z,y,heading` shared by geometry and the indoor seat allocator. Assign free seats only on arrival, keep overflow guests hidden, retain the common indoor capacity and fee, clear the seat on exit and use the normal door/approach path. `durationRange` gives simulation-second dwell bounds; existing per-building visitSeconds override is fixed. `maxCapacity` declares the allowed capacity override, `centerAccess` prefers the middle front path and `activity` can opt into a shared needs activity. Keep visible seated diners in the existing crowd batch, no separate per-table animation loop.

@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.59 This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.60. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -517,3 +517,5 @@ Natural personalities (v0.5.54): continuous bounded ride preference distribution
 Meaningful ride preferences (v0.5.57): cubic attraction weights, optional ride decisions and a 15-second declined-decision cooldown. Separate ride eligibility constraints remain future work.
 
 Visual polish (v0.5.59): roof-height universal restroom wayfinding, playful Splash Ride pavilion, cached directional channel highlights using track arc length.
+
+Garden Restaurant (v0.5.60): reusable indoor visible seats, four outdoor tables, 16 rendered diners and 50 total capacity; randomized 30–60 park-minute hunger/thirst service and shared inspector controls.

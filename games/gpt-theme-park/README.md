@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.59
+# GPT Theme Park — v0.5.60
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -331,3 +331,7 @@ The shared ride queue spacing decreases from 1.55 to 0.775 world units. Lane cap
 ## v0.5.59 — Splash park visuals
 
 The universal toilet has a tall four-sided navy/cream male/female pictogram sign above its roof, keeping the queue area clear. Splash Ride uses a striped aqua canopy, coral and cream accents, life rings, taller lettering and a sculpted splash crest. Existing footprints, route, boarding and construction contracts remain unchanged. One cached water highlight mesh uses the existing route arc length and a shader phase tied to park time; it follows bends and raised crossings, respects pause/decorative-motion settings, and adds no per-frame geometry uploads. The water strip is subtle, not a fluid simulation. Actual browser shader/visual verification outstanding.
+
+## v0.5.60 — Garden Restaurant
+
+A 9 × 6 (18 × 12 world unit) restaurant with four terrace tables, four seats each, 50 total capacity, $4,800 build cost and $12 adjustable meal price. Shared indoor service reserves capacity on arrival, assigns the first available visible seat after reaching the door, hides overflow diners and releases seats on completion before the normal exit walk. Default random visit 15–30 simulation seconds = 30–60 park minutes; existing visit-seconds override sets a fixed duration. Both hunger and thirst relieved by 100 on completion; dining continues need simulation, recovers some stamina and grants +18 mood. Shared construction, price, closure/demolition protection, route graph, and cached scene renderer. Existing active visitor cap (36 desktop/20 mobile) unchanged; 50 capacity is future-ready, not a promise of 50 simultaneous live guests on current cap. Browser checks outstanding.

@@ -1069,6 +1069,67 @@ const ParkScene=(()=>{
    }
   }
  }
+ function restaurant(x,z,part){
+  const cream='#efd9b8',stone='#bc9b76',teal='#397e79',red='#b45142',gold='#e8bd72',glass='#78a7ad',wood='#866447';
+  const def=ParkModel.items.restaurant.service;
+  if(part!=='track'){
+   box(x,.03,z,17.78,.13,11.78,stone);
+   box(x,.16,z+2.90,17.45,.055,5.65,'#e3cbb0');
+   // Broad enclosed dining hall behind the open-air terrace.
+   box(x,.16,z-2.55,16.85,3.25,6.72,cream);
+   box(x,.16,z-2.55,16.96,.32,6.78,stone);
+   const front=z+.86;
+   for(const side of [-1,1]){
+    for(let i=0;i<4;i++){
+     const X=x+side*(2.05+i*1.72);
+     box(X,.80,front,1.42,1.70,.13,teal);
+     box(X,.90,front+.09,1.25,1.50,.05,glass);
+     box(X,1.57,front+.13,1.25,.06,.04,cream);
+     box(X-.04,.90,front+.13,.08,1.50,.04,cream);
+    }
+    for(const Z of [-4.2,-2.1,-.2]){
+     box(x+side*8.45,.80,z+Z,.10,1.60,1.44,teal);
+     box(x+side*8.51,.88,z+Z,.055,1.44,1.25,glass);
+    }
+    box(x+side*.79,.16,front+.10,.14,2.55,.20,teal);
+   }
+   box(x,.16,front+.12,1.35,2.43,.09,'#314b4d');
+   box(x,2.60,front+.12,2.20,.53,.20,teal);
+   box(x,2.68,front+.24,1.96,.35,.05,gold);
+   // Terrace floor and railing leave the central route open.
+   for(const side of [-1,1]){
+    box(x+side*8.60,.20,z+3.30,.16,.65,4.75,stone);
+    for(const X of [3.95,8.25]){box(x+side*X,.20,z+5.66,.42,.45,.36,stone);box(x+side*X,.65,z+5.66,.32,.24,.28,'#6f9957')}
+   }
+  }
+  if(part!=='station'){
+   box(x,3.41,z-2.55,17.40,.28,7.10,teal);
+   roof(x,3.69,z-2.55,17.35,6.95,.82,red);
+   box(x,3.48,z+1.03,17.45,.13,.24,gold);
+   for(let i=0;i<20;i++)box(x-8.08+i*.85,2.77,z+1.47,.83,.13,1.11,i%2?cream:teal);
+   // Central restaurant emblem: plate with fork and knife.
+   box(x,3.72,z+.99,3.15,.66,.22,teal);
+   sphere(x,4.05,z+1.12,.30,.30,.05,cream,12,6);
+   for(const side of [-1,1])rod([x+side*.58,3.85,z+1.15],[x+side*.58,4.24,z+1.15],.035,gold,6);
+   for(const t of def.tables){
+    const X=x+t.x,Z=z+t.z;
+    cylinder(X,.21,Z,.28,.22,.74,wood,10);
+    cylinder(X,.95,Z,.73,.73,.12,cream,16);
+    for(const slot of def.slots.filter(s=>Math.hypot(s.x-t.x,s.z-t.z)<1.2)){
+     const Xs=x+slot.x,Zs=z+slot.z,dx=slot.x-t.x,dz=slot.z-t.z;
+     // Seat pads and outward backrests share the authored guest pose.
+     box(Xs,.22,Zs,.42,.20,.42,wood);
+     box(Xs,.42,Zs,.55,.13,.55,teal);
+     box(Xs+dx*.24,.55,Zs+dz*.24,dx? .10:.56,.47,dz? .10:.56,teal);
+     cylinder(X+dx*.36,1.07,Z+dz*.36,.15,.15,.025,'#faf1db',10);
+    }
+    // Small central parasol with unobstructed seated silhouettes.
+    rod([X,1.07,Z],[X,2.52,Z],.045,wood,6);
+    cylinder(X,2.52,Z,1.35,.10,.52,red,12);
+    sphere(X,3.05,Z,.10,.10,.10,gold,8,5);
+   }
+  }
+ }
  function object(b,paving=null,sceneryBase=null,part=null){
  const M=ParkModel,f=M.footprint(b.id,b.x,b.z,b.rot),x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2;
  if(paving)for(let Z=f.z;Z<f.z+f.h;Z++)for(let X=f.x;X<f.x+f.w;X++)pavingTile(paving,X*2+1,Z*2+1);
@@ -1117,6 +1178,7 @@ const ParkScene=(()=>{
   break;
  }
  case 'restroom':restroom(x,z,part);break;
+ case 'restaurant':restaurant(x,z,part);break;
  case 'balloon_shop':delays=balloonShop(x,z,part);break;
  case 'burger':{
   if(part!=='track'&&!paving)disk(x+.25,z+.18,1.85,1.8,'#78b64e');
@@ -1242,7 +1304,7 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
   }
  }
  function guestTemplate(g){
-  const seated=(g.stage==='riding'||g.stage==='resting')&&!g.accessibleSeat&&g.mobility!=='wheelchair',cacheKey=seated?'seated':'normal';
+  const seated=(g.stage==='riding'||g.stage==='resting'||g.shopSeat!=null)&&!g.accessibleSeat&&g.mobility!=='wheelchair',cacheKey=seated?'seated':'normal';
   let cached=guestTemplates.get(g.id);if(cached?.guest===g&&cached[cacheKey])return cached[cacheKey];
   if(cached?.guest!==g){cached={guest:g};guestTemplates.set(g.id,cached)}
   const saved=verts;verts=[];const s=g.scale,chair=g.mobility==='wheelchair',bodyY=chair?.45:seated?.12*s:.48*s;
@@ -1269,12 +1331,12 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
  }
  let crowdData=new Float32Array(0);
  function crowd(guests,animate){
-  guests=guests.filter(g=>!(g.externalDelay>0)&&g.stage!=='shopInside'&&g.stage!=='staffResting'&&!g.hidden);const active=new Set(guests.map(g=>g.id));for(const id of guestTemplates.keys())if(!active.has(id))guestTemplates.delete(id);
+  guests=guests.filter(g=>!(g.externalDelay>0)&&(g.stage!=='shopInside'||g.shopSeat!=null)&&g.stage!=='staffResting'&&!g.hidden);const active=new Set(guests.map(g=>g.id));for(const id of guestTemplates.keys())if(!active.has(id))guestTemplates.delete(id);
   const templates=guests.map(guestTemplate),count=templates.reduce((n,t)=>n+t.length,0);
   if(crowdData.length<count)crowdData=new Float32Array(Math.max(count,crowdData.length*2,1024));
   let o=0;
-  for(let k=0;k<guests.length;k++){const g=guests[k],t=templates[k],a=g.heading,c=Math.cos(a),s=Math.sin(a),bob=animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.mobility!=='wheelchair'?Math.abs(Math.sin(g.walk))*.055:0;
-   for(let i=0;i<t.length;i+=6){let x=t[i],y=t[i+1],z=t[i+2];if(animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.mobility!=='wheelchair'&&y<.48*g.scale){z+=Math.sin(g.walk+(x<0?Math.PI:0))*.11*(1-y/(.48*g.scale))}if(g.rideBasis){const {right,up,forward}=g.rideBasis;crowdData[o++]=g.x+x*right[0]+(y+.10)*up[0]+z*forward[0];crowdData[o++]=g.y+x*right[1]+(y+.10)*up[1]+z*forward[1];crowdData[o++]=g.z+x*right[2]+(y+.10)*up[2]+z*forward[2]}else{crowdData[o++]=g.x+x*c+z*s;crowdData[o++]=y+.10+(g.y||0)+bob;crowdData[o++]=g.z-x*s+z*c;}crowdData[o++]=t[i+3];crowdData[o++]=t[i+4];crowdData[o++]=t[i+5]}
+  for(let k=0;k<guests.length;k++){const g=guests[k],t=templates[k],a=g.heading,c=Math.cos(a),s=Math.sin(a),bob=animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.shopSeat==null&&g.mobility!=='wheelchair'?Math.abs(Math.sin(g.walk))*.055:0;
+   for(let i=0;i<t.length;i+=6){let x=t[i],y=t[i+1],z=t[i+2];if(animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.shopSeat==null&&g.mobility!=='wheelchair'&&y<.48*g.scale){z+=Math.sin(g.walk+(x<0?Math.PI:0))*.11*(1-y/(.48*g.scale))}if(g.rideBasis){const {right,up,forward}=g.rideBasis;crowdData[o++]=g.x+x*right[0]+(y+.10)*up[0]+z*forward[0];crowdData[o++]=g.y+x*right[1]+(y+.10)*up[1]+z*forward[1];crowdData[o++]=g.z+x*right[2]+(y+.10)*up[2]+z*forward[2]}else{crowdData[o++]=g.x+x*c+z*s;crowdData[o++]=y+.10+(g.y||0)+bob;crowdData[o++]=g.z-x*s+z*c;}crowdData[o++]=t[i+3];crowdData[o++]=t[i+4];crowdData[o++]=t[i+5]}
   }
   if(!visitorMesh)visitorMesh={buffer:gl.createBuffer(),count:0};gl.bindBuffer(gl.ARRAY_BUFFER,visitorMesh.buffer);gl.bufferData(gl.ARRAY_BUFFER,crowdData.subarray(0,count),gl.DYNAMIC_DRAW);visitorMesh.count=count/6;return visitorMesh;
  }

@@ -7,6 +7,7 @@ const ParkNeeds=(()=>{
  const waiting={needRate:.8,staminaRate:-.20,waiting:true};
  const riding={needRate:.65,staminaRate:-.12};
  const resting={needRate:.55,staminaRate:1.2};
+ const dining={needRate:.45,staminaRate:.65};
  const activities={
   restApproach:walking,headingRest:walking,headingCarnival:walking,wandering:walking,headingRide:walking,headingShop:walking,shopExit:{...walking,exploring:false},
   queue:waiting,shopLine:waiting,riding,resting,carnivalWait:waiting,carnivalPlay:{needRate:.6,staminaRate:0},
@@ -41,7 +42,7 @@ const ParkNeeds=(()=>{
  }
 
  function tick(guest,dt){
-  const activity=activities[guest.stage];
+  const activity=guest.stage==='shopInside'&&guest.shopActivity==='dining'?dining:activities[guest.stage];
   if(!activity||dt<=0)return;
   const needRate=activity.needRate*(guest.needPace??1);
   guest.hunger=clamp(guest.hunger+rates.hunger*needRate*(guest.personality?.appetite??1)*dt);

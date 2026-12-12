@@ -15,6 +15,7 @@ const ParkShops=(()=>{
  function access(build,net) {
   const f=M.shopFront(build);
   const key=p=>M.inside(p.x,p.z)&&net.distance[M.tileKey(p)]>=0?M.tileKey(p):-1;
+  if(M.items[build.id].service.centerAccess&&f.middle){const middle=key(f.middle);if(middle>=0)return {entry:middle,exit:middle}}
   const left=key(f.left),right=key(f.right);
   if(left<0&&right<0)return null;
   return {entry:left>=0?left:right,exit:right>=0?right:left};
@@ -59,8 +60,22 @@ const ParkShops=(()=>{
  }
  // Queue slots occupy the facility's recessed frontage, not the public graph.
  function waitingPosition(shop,i){const {x,z,dx,dz,edge}=shop.front,side=(i%2?1:-1)*.95,depth=edge-.23-Math.floor(i/2)*.38;return {x:x+dx*depth+dz*side,z:z+dz*depth-dx*side}}
- function enterIndoor(shop,g){g.stage='shopEntry';g.serviceTime=duration(shop);g.thought=shop.def.seekingThought||'browsing';shop.indoorGuests.push(g)}
- function create() {
+ function enterIndoor(shop,g,random){
+  g.stage='shopEntry';
+  const range=shop.def.durationRange;
+  g.serviceTime=range&&shop.build.visitSeconds===undefined?range[0]+random()*(range[1]-range[0]):duration(shop);
+  g.thought=shop.def.seekingThought||'browsing';
+  g.shopApproach=!!shop.apron;shop.indoorGuests.push(g);
+ }
+ // Indoor services may declare visible local seat slots; the rest stay offscreen.
+ function seatGuest(shop,g){
+  const slots=shop.def.slots;if(!slots?.length)return;
+  const used=new Set(shop.indoorGuests.filter(other=>other!==g&&other.shopSeat!=null).map(other=>other.shopSeat));
+  const i=slots.findIndex((_,index)=>!used.has(index));if(i<0)return;
+  const slot=slots[i],{x,z,dx,dz}=shop.front;
+  Object.assign(g,{shopSeat:i,x:x+dz*slot.x+dx*slot.z,z:z-dx*slot.x+dz*slot.z,y:g.mobility==='wheelchair'?.15:slot.y,heading:slot.heading+Math.atan2(dx,dz),walk:0});
+ }
+ function create(random=Math.random) {
   let shops=new Map(),activeServices=defaultServices,indoorShops=[];
   const wantsService=g=>activeServices.some(def=>wantsEffect(g,def));
   function sync(builds,net) {
@@ -77,6 +92,7 @@ const ParkShops=(()=>{
      const {x,z,dx,dz,edge}=shop.front;
      const inset=def.doorInset??.55;
      shop.door={x:x+dx*(edge-inset),z:z+dz*(edge-inset)};
+     shop.apron=def.slots?.length?{x:x+dx*(edge-.18),z:z+dz*(edge-.18)}:null;
     }
     next.set(id,shop);
    }
@@ -96,7 +112,7 @@ const ParkShops=(()=>{
    g.shopQuote=price(shop);
    if(shop.def.indoor){
     g.shopId=shop.id;g.target=null;g.shopExit=shop.access.entry;
-    if(!shop.line.length&&shop.indoorGuests.length<capacity(shop))enterIndoor(shop,g);
+    if(!shop.line.length&&shop.indoorGuests.length<capacity(shop))enterIndoor(shop,g,random);
     else {g.stage='shopLine';g.thought=shop.def.waitingThought||'browsing';shop.line.push(g)}
     return true;
    }
@@ -113,23 +129,26 @@ const ParkShops=(()=>{
      g.stage='wandering';g.shopId=null;g.indoorTrip=false;g.node=g.shopExit;g.target=null;g.previous=-1;g.y=0;g.turnWait=0;
      shop.departing.splice(i,1);
     }
-    for(let i=shop.indoorGuests.length-1;i>=0;i--){
+    for(let i=0;i<shop.indoorGuests.length;i++){
      const g=shop.indoorGuests[i];
      if(g.stage==='shopEntry'){
-      if(walk(g,shop.door,dt))g.stage='shopInside';
+      if(g.shopApproach){if(walk(g,shop.apron,dt))g.shopApproach=false;continue}
+      if(walk(g,shop.door,dt)){g.stage='shopInside';g.shopActivity=shop.def.activity;seatGuest(shop,g)}
       continue;
      }
      g.serviceTime-=dt;
      if(g.serviceTime>1e-6)continue;
      if(!needDriven(shop.def))g.lastIndoorShop=shop.id;
      completeService(shop,g,pay);
-     shop.indoorGuests.splice(i,1);
-     leaveShop(shop,g,[]);
+     shop.indoorGuests.splice(i--,1);
+     delete g.shopSeat;delete g.shopActivity;delete g.shopApproach;
+     Object.assign(g,shop.door,{y:0});
+     leaveShop(shop,g,shop.apron?[shop.apron]:[]);
     }
     if(shop.def.indoor){
      // Cancel waiting guests safely; admitted guests finish their accepted service.
      for(let i=shop.line.length-1;i>=0;i--){const g=shop.line[i];if(g.departureReason||shop.build.open===false||M.constructing(shop.build)){shop.line.splice(i,1);delete g.shopQuote;g.shopCooldown=6;leaveShop(shop,g,[])}}
-     while(shop.line.length&&shop.indoorGuests.length<capacity(shop))enterIndoor(shop,shop.line.shift());
+     while(shop.line.length&&shop.indoorGuests.length<capacity(shop))enterIndoor(shop,shop.line.shift(),random);
      for(let i=0;i<shop.line.length;i++){const g=shop.line[i];walk(g,waitingPosition(shop,i),dt);g.heading=Math.atan2(-shop.front.dx,-shop.front.dz)}
      continue;
     }
