@@ -37,7 +37,7 @@ assert.equal(effects.reflectionStrength,1);
 assert.equal(effects.contactStrength,0);
 assert.deepEqual(M.prefs(JSON.parse(JSON.stringify(effects))),effects);
 
-const source=fs.readFileSync(require.resolve('../games/gpt-theme-park/scene.js'),'utf8');
+const source=require('./helpers/gpt-theme-park-scene.cjs')();
 const canvas={getContext:()=>null};
 const context=vm.createContext({document:{getElementById:()=>canvas}});
 vm.runInContext(source,context);

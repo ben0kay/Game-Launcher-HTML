@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('nod
 const M=require('../games/gpt-theme-park/model.js');
 const canvas={getContext:()=>null};
 const context=vm.createContext({document:{getElementById:()=>canvas}});
-vm.runInContext(fs.readFileSync(require.resolve('../games/gpt-theme-park/scene.js'),'utf8'),context);
+vm.runInContext(require('./helpers/gpt-theme-park-scene.cjs')(),context);
 const sun=vm.runInContext('ParkScene.sunShadow',context);
 const dawn=sun(390),morning=sun(510),noon=sun(750),evening=sun(990),dusk=sun(1110);
 const length=value=>Math.hypot(value.x,value.z);

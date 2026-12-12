@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.101
+# GPT Theme Park — v0.5.102
 
 Attractions replaces the Carnival toolbar button. Registry groups are Carnival (Water Blaster Race), Shows, Exhibitions, Experiences, Events and Sports. Thirteen planned items use the shared `future` placeholder renderer. No new operational attraction systems are added; the existing carnival asset retains its ID, internal category and gameplay. Building tags and Guide reflect the new categories.
 
@@ -459,3 +459,7 @@ External terrain extends from z=160 to z=280, adding 120 world units of depth (6
 ## v0.5.99 — Building tags guide
 
 Public tags derive from catalogue category and group independently of engine categories. Toilets show Facility / Hygiene / Toilet, bins Facility / Waste / Waste disposal, staff buildings Facility / Staff, children’s rides Ride / Children / Play Area (plus ride type and appeal). Shop product groups are included; Drink and drinks share a single tag. Rest amenities include their declared stamina effect as Rest. Legacy staff buildings retain facility classification. Shared tag definitions and examples drive the Guide, build cards and inspector. Unused tags are marked without current catalogue examples. No asset IDs, gameplay categories or save schemas changed.
+
+## v0.5.102 — VIS-01–04 modular static models
+
+`assets/models/geometry.js` owns shared primitives, material IDs and palette. `scenery-tools.js` supplies small shared scenery helpers. `trees.js`, `flowers.js`, `shrubs.js`, `furniture.js`, `decor.js`, `shops.js` and `facilities.js` own the extracted model builders. Factories receive the same renderer-owned vertex sink via geometry and optional model metadata. `scene.js` retains dispatch, transforms, preview, batching, GL upload, lighting, animation and all ride, terrain and crowd rendering. Models reuse the original coordinates, colors and construction delay contracts. No asset IDs, saves or gameplay changed. Baseline mesh parity covers 248 cases across 35 static assets. Browser verification outstanding.

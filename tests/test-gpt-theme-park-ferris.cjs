@@ -24,7 +24,7 @@ for(let rot=0;rot<4;rot++){const build={...b,rot},pose=R.wheelPose(build,Math.PI
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),dir=path.join(__dirname,'../games/gpt-theme-park');
 let uploads=0;const gl=new Proxy({getShaderParameter:()=>true,getProgramParameter:()=>true,getAttribLocation:()=>0,getUniformLocation:(_p,k)=>k,createBuffer:()=>({}),bufferData:(_t,a)=>{uploads++;assert(a.every(Number.isFinite))},isContextLost:()=>false},{get:(o,k)=>o[k]??(()=>{})});
 const cv={clientWidth:1280,clientHeight:720,getContext:()=>gl,getBoundingClientRect:()=>({left:0,top:0,width:1280,height:720}),addEventListener(){}};
-const S=vm.runInNewContext(fs.readFileSync(path.join(dir,'scene.js'),'utf8')+'\nParkScene;', {document:{getElementById:i=>i==='world'?cv:{hidden:true}},window:{devicePixelRatio:1},ParkModel:M,ParkCoaster:C,ParkRides:R,console});
+const S=vm.runInNewContext(require('./helpers/gpt-theme-park-scene.cjs')()+'\nParkScene;', {document:{getElementById:i=>i==='world'?cv:{hidden:true}},window:{devicePixelRatio:1},ParkModel:M,ParkCoaster:C,ParkRides:R,console});
 assert(S.available);assert(S.draw(false,0,1,s.builds,null,false,1,null,[],true,sim.rides,b)>0);const count=uploads;r.angle+=.2;S.draw(false,0,1,s.builds,null,false,1,null,[],true,sim.rides,b);assert.equal(uploads,count,'wheel geometry cached');
 console.log('Ferris wheel: connected ride, two-seat gondola, partial dispatch, full-revolution exit, closure, rotated upright poses, saves and cached meshes passed.');
 

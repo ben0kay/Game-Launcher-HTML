@@ -1,9 +1,10 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),V=require('../games/gpt-theme-park/visitors.js');
 const scene=fs.readFileSync(path.join(__dirname,'../games/gpt-theme-park/scene.js'),'utf8');
-const geometry=scene.slice(scene.indexOf(' function rgb('),scene.indexOf(' function roof('));
+const ParkGeometry=require('../games/gpt-theme-park/assets/models/geometry.js');
+const geometry='let verts=[];const {rgb,palette,tri,quad,box,cylinder,sphere,rod,roof,disk,surface}=ParkGeometry.create(()=>verts);';
 const template=scene.slice(scene.indexOf(' const guestTemplates='),scene.indexOf(' let crowdData='));
-const api=vm.runInNewContext('(()=>{'+geometry+'\n'+template+';return {guestTemplate,cache:guestTemplates}})()', {});
+const api=vm.runInNewContext('(()=>{'+geometry+'\n'+template+';return {guestTemplate,cache:guestTemplates}})()', {ParkGeometry});
 const styles=new Set(),outfits=new Set();let maxTriangles=0;const guests=[];
 for(const [age,ageGroup,scale] of [[8,'Child',.72],[16,'Teen',.88],[35,'Adult',1],[72,'Older adult',1]])for(const gender of ['male','female'])for(let i=1;i<=80;i++){
  const g={id:i,age,ageGroup,scale,gender,shirt:'#3a9cc2',skin:'#e0a77d',hair:'#4d392f',mobility:'walking',stage:'wandering'};

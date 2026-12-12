@@ -38,3 +38,7 @@ Document new module entry points in the game README. Keep classic browser script
 ## Delivery to main
 
 Ben wants completed GPT Theme Park changes pushed to `main` as part of delivery. Fetch the latest `main`, preserve concurrent changes, run the relevant checks, and use a non-force update. Verify the published commit and report the actual CI status.
+
+## Static visual models (VIS-01–04)
+
+Author primitives and material metadata in `assets/models/geometry.js`; model families in `assets/models/trees.js`, `flowers.js`, `shrubs.js`, `furniture.js`, `decor.js`, `shops.js`, or `facilities.js`. Shared small scenery helpers live in `scenery-tools.js`. Factories accept the shared geometry context, not WebGL or independent buffers. Keep `scene.js` responsible for object dispatch, transforms, batching, previews, animation and rendering. Reuse declared asset capabilities; preserve legacy IDs and staged construction/delay outputs. Add model scripts before `scene.js` in HTML and the offline cache when needed. Use the mesh parity tests for architecture-only moves; intentionally changed visual fixtures should be reviewed.

@@ -23,7 +23,7 @@ Tile size is 2 world units and +Z is front before rotation. The shared `placemen
 
 ## 2. Model and art
 
-Use scene.js geometry helpers and object dispatch; match the stylized park aesthetic, visible silhouette, readable entrances, modest integrated decor, bounded triangle counts. Model in ground-relative coordinates. Reuse geometry for world, ghost and inspector preview; optionally add catalogue SVG art and declare its symbol in the asset definition. Avoid new textures, per-instance render loops or duplicate models unless justified. Ride moving parts share a pose with seated guests (rides.js); keep local/world transforms consistent at all four rotations.
+Use the shared geometry context in `assets/models/geometry.js` and the relevant static model family module (`trees`, `flowers`, `shrubs`, `furniture`, `decor`, `shops`, `facilities`). `scene.js` owns object dispatch and transforms; ride geometry stays there for now. Model factories write through the shared geometry context and preserve the construction delay contract; do not create independent vertex buffers.  match the stylized park aesthetic, visible silhouette, readable entrances, modest integrated decor, bounded triangle counts. Model in ground-relative coordinates. Reuse geometry for world, ghost and inspector preview; optionally add catalogue SVG art and declare its symbol in the asset definition. Avoid new textures, per-instance render loops or duplicate models unless justified. Ride moving parts share a pose with seated guests (rides.js); keep local/world transforms consistent at all four rotations.
 
 ## 3. Construction
 

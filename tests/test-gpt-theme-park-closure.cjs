@@ -82,7 +82,7 @@ const gl=new Proxy({
  createBuffer:()=>({}),bufferData:(_target,data)=>assert(data.every(Number.isFinite))
 },{get:(target,key)=>target[key]??(()=>{})});
 const canvas={getContext:()=>gl,clientWidth:1000,clientHeight:700,addEventListener(){}};
-const source=fs.readFileSync(path.join(__dirname,'../games/gpt-theme-park/scene.js'),'utf8');
+const source=require('./helpers/gpt-theme-park-scene.cjs')();
 const scene=vm.runInNewContext(source+'\nParkScene;',{
  document:{getElementById:id=>id==='world'?canvas:{hidden:true}},
  window:{devicePixelRatio:1},ParkModel:M,ParkCoaster:C,console
