@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.42
+# GPT Theme Park — v0.5.43
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -261,3 +261,7 @@ Settings offers Always show (existing default), On change (three real seconds in
 ## v0.5.42 — Right-mouse camera orbit
 
 In normal play, hold RMB and drag horizontally to orbit the current camera centre using the existing yaw control. RMB remains reserved for cancellation/undo in placement, relocation, track editing and removal modes; patrol editing is also excluded. Middle drag pans, wheel zooms or rotates a placement, and mobile gestures are unchanged. Browser verification outstanding.
+
+## v0.5.43 — AUDIO-01 positional audio foundation
+
+`audio.js` owns a lazy Web Audio context, master gain and compressor, category buses (construction, rides, ambience, effects, UI), stable sound definitions, prioritized voice selection and cached procedural buffers. Construction uses an original eight-second layered hammer/metal/tool/machinery sound. Active construction projects use camera projection for stereo position, viewport edge fade and zoom attenuation (silent at span 85). Four voices total including fading voices, two selected construction voices, incumbent priority bonus and shared headroom. Only active construction plays; completed closed/unconnected rides remain silent. Audio stops on pause, modals, title, hidden tab and completion; no additional polling timer. Master mute/volume persist separately from graphics settings and park saves. First click/key unlocks audio subject to browser policies. Only construction is implemented; future sound families require new definitions and integration. Browser listening remains required.

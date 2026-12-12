@@ -9,6 +9,13 @@
  const recruitmentDialog=$('recruitment-dialog');
  const q=$('quality'),motion=$('motion'),pathMotion=$('path-motion'),thoughtDisplay=$('thought-display'),settingsDialog=$('settings'),menuDialog=$('menu-dialog'),status=$('build-status');
  const saveDialog=$('save-dialog'),loadDialog=$('load-dialog');
+ let audioSettings=ParkAudio.prefs(M.read(store,ParkAudio.PREF));
+ const audio=ParkAudio.create(window.AudioContext||window.webkitAudioContext,audioSettings),audioEnabled=$('audio-enabled'),audioVolume=$('audio-volume');
+ let lastAudioScan=-Infinity,audioEmitters=[];
+ function applyAudioSettings(){audioSettings=ParkAudio.prefs({enabled:audioEnabled.checked,volume:+audioVolume.value/100});audio.configure(audioSettings);$('audio-volume-value').textContent=Math.round(audioSettings.volume*100)+'%';M.write(store,ParkAudio.PREF,audioSettings);if(audioSettings.enabled)audio.unlock();invalidate()}
+ function stopParkAudio(){audio.stopAll(true);lastAudioScan=-Infinity;audioEmitters=[]}
+ function updateParkAudio(now,run){if(!run||!inPark||!S.available||!audio.ready()||!buildingProjects.length){stopParkAudio();return}if(now-lastAudioScan>=100){lastAudioScan=now;audioEmitters=ParkAudio.constructionEmitters(buildingProjects,M,S,canvas.getBoundingClientRect(),state.minutes)}audio.update(now,audioEmitters)}
+ document.addEventListener('pointerdown',()=>audio.unlock(),{capture:true,passive:true});document.addEventListener('keydown',()=>audio.unlock(),{capture:true});
  let currentMap=null,saveAndLeave=false,loadEntries=[];
  const pointers=new Map();let gesture=false,pinchDistance=0,pathDrag=null,fx=null,wake=0,lastLayout='';const pathFX=ParkPathFX.create();let landMode='rectangle';
  function landModeUI(){$('land-mode').hidden=!isLand();$('land-mode').textContent=landMode==='rectangle'?'▧ Rectangle':'✎ Brush';$('land-mode').setAttribute('aria-pressed',String(landMode==='brush'))}
@@ -119,8 +126,8 @@
  function paintGuests(){const stats=visitors.stats();hudValue('guest-count',stats.inside);hudValue('guest-rating',stats.mood===null?'—':stats.mood+'%');$('guest-rating').dataset.mood=stats.mood===null?'empty':stats.mood>=75?'happy':stats.mood>=45?'okay':'low';const t=visitors.transport?.stats();$('guest-entrance').textContent=visitors.network.roots.length?(t&&t.passengers?'Arrivals · '+t.parked+' parked cars':'Visitors arriving by road'):'Connect a path to the main gate';}
  function paintClock(){const c=M.clock(state.minutes);const phase=S.daylight(state.minutes).phase;$('day').textContent='Day '+c.day+' · '+phase;$('time').textContent=c.time;const symbol=$('clock-symbol');if(symbol){symbol.setAttribute('href',phase==='Night'||phase==='Dusk'?'#i-moon':'#i-sun');symbol.dataset.phase=phase}hudValue('cash','$'+state.cash.toLocaleString('en-US'));for(const b of document.querySelectorAll('[data-speed]'))b.setAttribute('aria-pressed',String(+b.dataset.speed===state.speed))}
  function rebuild(){buildingProjects=state.builds.filter(M.constructing);visitors.updateNetwork(state.builds);crew.sync(state.builds,visitors.network);paintGuests();occupied=M.occupancy(state);revision++;paintClock();updateGhost();invalidate()}
- function showPark(s,name=null){clearThoughts();currentMap=name;renderCount=0;perfStart=0;state=M.normalize(s)||M.defaults();crew=ParkStaff.create(state);closeStaff();inPark=true;pathFX.clear();fx=null;visitors=V.create({cap:phone.matches?20:36,vehicleArrivals:true,onPayment:fee=>{state.cash+=fee;paintClock()}});closeGuest();closeStructure();lastGuestPaint=0;document.body.classList.add('park-active');$('title-screen').hidden=true;$('park-screen').hidden=false;setCategory(null);syncViewport();if(phone.matches)S.entrance();else S.fit(state.parcels);lastPointer=null;rebuild();lastMinute=Math.floor(state.minutes);$('return-menu').focus({preventScroll:true});invalidate()}
- function showTitle(){inPark=false;closeStaff();closeStructure();pathFX.clear();fx=null;closeGuest();clearThoughts();clearRideMarkers();document.body.classList.remove('park-active');clearTool();syncViewport();$('park-screen').hidden=true;$('title-screen').hidden=false;refreshLoad();$('new-park').focus({preventScroll:true});invalidate()}
+ function showPark(s,name=null){stopParkAudio();clearThoughts();currentMap=name;renderCount=0;perfStart=0;state=M.normalize(s)||M.defaults();crew=ParkStaff.create(state);closeStaff();inPark=true;pathFX.clear();fx=null;visitors=V.create({cap:phone.matches?20:36,vehicleArrivals:true,onPayment:fee=>{state.cash+=fee;paintClock()}});closeGuest();closeStructure();lastGuestPaint=0;document.body.classList.add('park-active');$('title-screen').hidden=true;$('park-screen').hidden=false;setCategory(null);syncViewport();if(phone.matches)S.entrance();else S.fit(state.parcels);lastPointer=null;rebuild();lastMinute=Math.floor(state.minutes);$('return-menu').focus({preventScroll:true});invalidate()}
+ function showTitle(){stopParkAudio();inPark=false;closeStaff();closeStructure();pathFX.clear();fx=null;closeGuest();clearThoughts();clearRideMarkers();document.body.classList.remove('park-active');clearTool();syncViewport();$('park-screen').hidden=true;$('title-screen').hidden=false;refreshLoad();$('new-park').focus({preventScroll:true});invalidate()}
  function openSave(leave=false){
   saveAndLeave=leave;
   $('map-name').value=currentMap||'';
@@ -738,7 +745,7 @@
   visitors.setRideOpen(r,selectedStructure.open===false);
   paintStructure();invalidate();
  };
- function openSettings(){q.value=String(settings.quality);motion.checked=settings.motion;pathMotion.checked=settings.pathMotion;thoughtDisplay.value=settings.thoughtDisplay;settingsDialog.showModal()}
+ function openSettings(){audioEnabled.checked=audioSettings.enabled;audioVolume.value=String(Math.round(audioSettings.volume*100));$('audio-volume-value').textContent=audioVolume.value+'%';q.value=String(settings.quality);motion.checked=settings.motion;pathMotion.checked=settings.pathMotion;thoughtDisplay.value=settings.thoughtDisplay;settingsDialog.showModal()}
  function applySettings(){const before=settings.thoughtDisplay;settings=M.prefs({quality:+q.value,motion:motion.checked,pathMotion:pathMotion.checked,thoughtDisplay:thoughtDisplay.value},reduced);if(before!==settings.thoughtDisplay)clearThoughts();if(!M.write(store,M.PREF,settings))toast('Settings applied for this session only');invalidate()}
  function cameraChange(fn){if(!inPark||!S.available)return;pathDrag=null;fn();updateGhost();invalidate()}
  function rotateBuild(step=1){if(trackEdit||removing||patrolDraft||(moving?M.items[moving.build.id].cat==='paths':!selected||isPath()||isLand()))return false;rotation=((ghost?.rot??rotation)+(step===-1?3:1))%4;manualRotation=true;updateGhost();invalidate();return true}
@@ -762,7 +769,8 @@
   showPark(entry.park,entry.legacy?null:entry.name);
  });
  for(const id of ['title-settings','park-settings'])$(id).addEventListener('click',openSettings);
- q.addEventListener('change',applySettings);motion.addEventListener('change',applySettings);pathMotion.addEventListener('change',applySettings);thoughtDisplay.addEventListener('change',applySettings);$('done-settings').addEventListener('click',()=>settingsDialog.close());$('reset-settings').addEventListener('click',()=>{q.value=phone.matches?'0.75':'1';motion.checked=!reduced;pathMotion.checked=!reduced;thoughtDisplay.value='always';applySettings()});
+ audioEnabled.addEventListener('change',applyAudioSettings);audioVolume.addEventListener('input',applyAudioSettings);
+ q.addEventListener('change',applySettings);motion.addEventListener('change',applySettings);pathMotion.addEventListener('change',applySettings);thoughtDisplay.addEventListener('change',applySettings);$('done-settings').addEventListener('click',()=>settingsDialog.close());$('reset-settings').addEventListener('click',()=>{audioEnabled.checked=true;audioVolume.value='55';applyAudioSettings();q.value=phone.matches?'0.75':'1';motion.checked=!reduced;pathMotion.checked=!reduced;thoughtDisplay.value='always';applySettings()});
  $('return-menu').addEventListener('click',()=>menuDialog.showModal());$('stay').addEventListener('click',()=>menuDialog.close());$('leave').addEventListener('click',()=>{menuDialog.close();showTitle()});$('save-leave').onclick=()=>openSave(true);
  for(const b of document.querySelectorAll('[data-speed]'))b.addEventListener('click',()=>{state.speed=+b.dataset.speed;paintClock();invalidate()});
  for(const b of document.querySelectorAll('[data-cat]'))b.addEventListener('click',()=>setCategory(category===b.dataset.cat?null:b.dataset.cat));$('close-panel').addEventListener('click',()=>{const key=category;setCategory(null);document.querySelector('[data-cat="'+key+'"]')?.focus()});
@@ -836,8 +844,9 @@
  canvas.addEventListener('pointerup',e=>finish(e));canvas.addEventListener('pointercancel',e=>finish(e,true));canvas.addEventListener('lostpointercapture',e=>finish(e,true));canvas.addEventListener('pointerleave',()=>{if(!pointers.size){lastPointer=null;updateGhost();invalidate()}});
  document.addEventListener('keydown',e=>{if(!inPark||settingsDialog.open||menuDialog.open||saveDialog.open||recruitmentDialog.open||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='escape'){if(patrolDraft){patrolDraft=null;paintStaff();invalidate()}else if(selectedStaff)closeStaff();else if(selectedStructure)closeStructure();else if(trackEdit||moving||selected||removing)clearTool();else if(selectedGuest!==null)closeGuest();else if(category)setCategory(null);else menuDialog.showModal();return}
  if(!S.available)return;const moves={arrowleft:[35,0],a:[35,0],arrowright:[-35,0],d:[-35,0],arrowup:[0,35],w:[0,35],arrowdown:[0,-35],s:[0,-35]};if(moves[k]){e.preventDefault();cameraChange(()=>S.pan(...moves[k]))}else if(k==='q'||k==='e'){e.preventDefault();cameraChange(()=>S.rotate(k==='q'?-.13:.13))}else if(k==='+'||k==='='){e.preventDefault();cameraChange(()=>S.zoom(.87))}else if(k==='-'){e.preventDefault();cameraChange(()=>S.zoom(1.15))}else if(k==='r')rotateBuild()});
- function frame(now){raf=0;if(document.hidden){last=0;return}const dt=last?Math.min((now-last)/1000,.35):0;last=now;const paused=settingsDialog.open||menuDialog.open||saveDialog.open||recruitmentDialog.open,run=!paused&&(!inPark||state.speed>0);
+ function frame(now){raf=0;if(document.hidden){stopParkAudio();last=0;return}const dt=last?Math.min((now-last)/1000,.35):0;last=now;const paused=settingsDialog.open||menuDialog.open||saveDialog.open||recruitmentDialog.open,run=!paused&&(!inPark||state.speed>0);
  if(inPark&&run){visitors.setCap(phone.matches?20:36);visitors.tick(dt*state.speed);crew.tick(dt*state.speed);if(crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||now-lastGuestPaint>=500){dirty=true}if(now-lastGuestPaint>=500){lastGuestPaint=now;paintGuests();paintStructure();paintStaff();if(selectedGuest!==null)paintGuestDetail()}state.minutes+=dt*2*state.speed;if(buildingProjects.length){dirty=true;if(M.finishConstruction(buildingProjects,state.minutes)){rebuild();paintStructure()}}const m=Math.floor(state.minutes);if(m!==lastMinute){lastMinute=m;paintClock();dirty=true}}
+ updateParkAudio(now,run&&!loadDialog.open);
  if(!inPark&&run&&settings.motion){angle=(angle+dt*.15)%(Math.PI*2);dirty=true}
  const hadFX=!!fx;fx=inPark?pathFX.frame(now,settings.pathMotion):null;if(fx||hadFX)dirty=true;
  if(inPark&&run&&S.hoardingAnimating?.())dirty=true;
@@ -852,7 +861,7 @@
  }
  function ensureFrame(){if(wake){clearTimeout(wake);wake=0}if(!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
  for(const d of [settingsDialog,menuDialog,saveDialog,loadDialog,recruitmentDialog])d.addEventListener('close',invalidate);
- document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);if(wake)clearTimeout(wake);raf=0;wake=0;last=0}else invalidate()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){stopParkAudio();if(raf)cancelAnimationFrame(raf);if(wake)clearTimeout(wake);raf=0;wake=0;last=0}else invalidate()});
  window.addEventListener('resize',()=>{syncViewport();invalidate()});
  if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(()=>syncViewport());for(const selector of ['.topbar','.clock','.bottom'])observer.observe(document.querySelector(selector))}
  document.querySelector('.game-updates').open=!phone.matches;

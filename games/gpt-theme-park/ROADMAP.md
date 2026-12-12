@@ -471,3 +471,9 @@ Taller lift, steeper descent, enlarged inversion and faster 22-second circuit wi
 Visitor thought display (v0.5.41): device-local Always, On change and Hidden preferences; transient bubbles expire without changing simulation or inspector detail.
 
 Camera controls (v0.5.42): right-drag orbit in normal play, right-click cancel/undo in construction, existing pan/zoom and touch gestures retained.
+
+### AUDIO-01 — Positional audio and mixing foundation
+
+**Implemented foundation — v0.5.43** · `gpt-park-audio-01`
+
+Original construction sound with camera-based panning, offscreen/zoom culling, prioritization, category buses, master volume and shared voice budget. Future passes: ride motors and train effects, visitor ambience, water, UI cues, music and configurable per-bus volume. Actual browser listening still required.
