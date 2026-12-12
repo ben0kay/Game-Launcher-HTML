@@ -1,0 +1,56 @@
+'use strict';
+const assert=require('node:assert/strict');
+const M=require('../games/gpt-theme-park/model.js');
+const V=require('../games/gpt-theme-park/visitors.js');
+const Staff=require('../games/gpt-theme-park/staff.js');
+const point=(x,z)=>({x,z});
+const key=(x,z)=>M.tileKey(point(x,z));
+const park={...M.defaults(),speed:0};
+const crew=Staff.create(park,()=>.6);
+assert.equal(crew.workers.length,0);
+assert(M.catalogue.staff.ids.includes('recruitment'));
+const centre=M.place(park,'recruitment',16,35).build;
+assert(centre&&!M.constructing(centre),'centre can be built while paused');
+assert(M.placePaths(park,'plaza',point(16,37),point(22,37)).ok);
+assert(M.placePaths(park,'plaza',point(26,37),point(27,37)).ok);
+const sync=()=>crew.sync(park.builds,V.graph(park.builds));
+sync();
+const before=park.cash;
+assert(!crew.hire({...centre},'maya').ok);
+const result=crew.hire(centre,'maya');
+assert(result.ok);
+const worker=result.worker;
+assert.equal(park.cash,before-M.staffCandidates.maya.cost);
+assert(!crew.hire(centre,'maya').ok);
+assert.equal(worker.node,null);
+assert.equal(worker.target,key(16,37));
+assert(worker.z<V.center(worker.target).z,'spawns at the entrance, before reaching pavement');
+assert(!crew.setPatrol(worker,[key(16,37),key(26,37)]));
+assert(!crew.setPatrol(worker,[key(16,37),key(16,37)]));
+assert(crew.setPatrol(worker,[key(17,37),key(21,37)]));
+const seen=[];
+for(let i=0;i<250;i++){
+ crew.tick(.1);
+ if(worker.node===key(17,37)||worker.node===key(21,37)){
+  if(seen.at(-1)!==worker.node)seen.push(worker.node);
+ }
+}
+assert.deepEqual(seen.slice(0,3),[key(17,37),key(21,37),key(17,37)]);
+assert(worker.hunger>M.staffCandidates.maya.hunger);
+assert.equal(worker.energy,100,'stamina is deferred');
+const saved=M.normalize(structuredClone(park));
+assert.deepEqual(saved,park);
+const restored=Staff.create(saved);
+restored.sync(saved.builds,V.graph(saved.builds));
+assert(restored.workers[0].routes);
+assert.equal(restored.workers[0].hunger,worker.hunger);
+const divider=park.builds.find(b=>b.x===19&&b.z===37);
+park.builds=park.builds.filter(b=>b!==divider);
+sync();
+assert.equal(worker.routes,null);
+park.builds.push(divider);sync();
+assert(worker.routes);
+park.cash=1;
+assert(!crew.hire(centre,'lucas').ok);
+assert.equal(park.cash,1);
+console.log('Mechanic hiring, entrance spawn, connected patrols, shared needs, route recovery and saves passed.');

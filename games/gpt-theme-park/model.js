@@ -133,6 +133,7 @@ const ParkModel=(()=>{
   return [...result.values()];
  }
  const items={
+ recruitment:{name:'Recruitment Centre',cat:'staff',w:2,h:2,cost:900,height:3.15,tags:['recruitment']},
  land:{name:'Buy land',cat:'manage',w:PLOT,h:PLOT,cost:PLOT_PRICE,tags:['land-expansion']},
  garden:{name:'Garden path',cat:'paths',w:1,h:1,cost:30,tags:['public-path', 'garden-path']},plaza:{name:'Plaza paving',cat:'paths',w:1,h:1,cost:50,tags:['public-path', 'plaza-paving']},queue:{name:'Queue path',cat:'paths',w:1,h:1,cost:40,tags:['queue-path']},
  coaster:{name:'Skyloop',cat:'rides',w:12,h:12,cost:8500,height:9,construction:{shell:6,finish:10},ride:{kind:'coaster',appeal:['thrill'],price:9,minRiders:3,wait:14,duration:24,slots:Array.from({length:12},(_,i)=>({car:Math.floor(i/4),forward:i%4<2?.43:-.43,lateral:i%2?.32:-.32,y:.63,accessible:false}))},ports:[{role:'entrance',x:2,z:12,dx:0,dz:1,apron:3},{role:'exit',x:9,z:12,dx:0,dz:1,apron:3}]},
@@ -170,12 +171,17 @@ const ParkModel=(()=>{
  lily_pond:{name:"Lily pond",cat:'scenery',w:3,h:2,cost:540,height:1}
  };
  const sceneryGroups=[{"key":"trees","title":"Trees","icon":"tree","ids":["tree","pine","birch","maple","palm"]},{"key":"flowers","title":"Flowers","icon":"flower","ids":["flower","roses","tulips","sunflowers","flower_island"]},{"key":"shrubs","title":"Shrubs","icon":"shrubs","ids":["shrub","hedge","topiary","ornamental_grass","hedge_row"]},{"key":"furniture","title":"Furniture","icon":"bench","ids":["bench","iron_bench","picnic","bin","garden_gazebo"]},{"key":"decor","title":"Decor","icon":"decor","ids":["lantern","tall_lamp","fountain","statue","grand_fountain","lily_pond"]}];
- const catalogue={paths:{title:'Paths',icon:'path',ids:['garden','plaza','queue']},rides:{title:'Attractions',icon:'wheel',ids:['carousel','coaster','splash']},shops:{title:'Food & shops',icon:'shop',ids:['lemonade','burger','balloon_shop']},scenery:{title:'Scenery',icon:'tree',ids:sceneryGroups.flatMap(g=>g.ids),groups:sceneryGroups},staff:{title:'Staff',icon:'staff',future:['Janitor','Mechanic','Entertainer']},manage:{title:'Park management',icon:'chart',ids:['land'],future:['Finances','Guest thoughts','Park rating']}};
+ const staffCandidates=Object.freeze({
+  maya:{name:'Maya Patel',age:29,stars:4,pace:2.2,hunger:18,cost:350,skin:'#b9815d'},
+  lucas:{name:'Lucas Chen',age:42,stars:5,pace:1.95,hunger:24,cost:450,skin:'#d7a07b'},
+  sam:{name:'Sam Brooks',age:24,stars:3,pace:2.45,hunger:15,cost:250,skin:'#a06b4c'}
+ });
+ const catalogue={paths:{title:'Paths',icon:'path',ids:['garden','plaza','queue']},rides:{title:'Attractions',icon:'wheel',ids:['carousel','coaster','splash']},shops:{title:'Food & shops',icon:'shop',ids:['lemonade','burger','balloon_shop']},scenery:{title:'Scenery',icon:'tree',ids:sceneryGroups.flatMap(g=>g.ids),groups:sceneryGroups},staff:{title:'Staff',icon:'staff',ids:['recruitment']},manage:{title:'Park management',icon:'chart',ids:['land'],future:['Finances','Guest thoughts','Park rating']}};
  const categoryTags={paths:'path',rides:'ride',shops:'shop',scenery:'scenery',staff:'staff',manage:'management'};
  const rideTypeTags={coaster:'coaster',track:'water-ride',flat:'flat-ride'};
  const sceneryGroupById=new Map(sceneryGroups.flatMap(group=>group.ids.map(id=>[id,group.key])));
  const tagLabels={
-  path:'Path',ride:'Ride',shop:'Shop',scenery:'Scenery',staff:'Staff',management:'Management',
+  path:'Path',ride:'Ride',shop:'Shop',scenery:'Scenery',staff:'Staff',recruitment:'Recruitment',management:'Management',
   'land-expansion':'Land expansion','public-path':'Public path','garden-path':'Garden path',
   'plaza-paving':'Plaza paving','queue-path':'Queue path',
   coaster:'Coaster','water-ride':'Water ride','flat-ride':'Flat ride',
@@ -226,7 +232,7 @@ const ParkModel=(()=>{
  }
  function shopFront(b) {
   const item=items[b.id];
-  if(!item?.service&&item?.cat!=='shops')return null;
+  if(!item?.service&&item?.cat!=='shops'&&b.id!=='recruitment')return null;
   const f=footprint(b.id,b.x,b.z,b.rot),[dx,dz]=[[0,1],[-1,0],[0,-1],[1,0]][b.rot];
   const x=f.x+(f.w-1)/2,z=f.z+(f.h-1)/2,depth=dx?f.w:f.h,width=dx?f.h:f.w;
   const edge=(depth+1)/2,offset=(width-1)/2;
@@ -245,7 +251,7 @@ const ParkModel=(()=>{
  }
  function shopPlacement(s,id,t,rotation,map=occupancy(s)) {
   const f=footprint(id,0,0,rotation),fallback={id,x:t.x-Math.floor(f.w/2),z:t.z-Math.floor(f.h/2),rot:rotation};
-  if(!items[id].service&&items[id].cat!=='shops')return fallback;
+  if(!items[id].service&&items[id].cat!=='shops'&&id!=='recruitment')return fallback;
   if(shopPaving(s,fallback,map)&&check(s,id,fallback.x,fallback.z,rotation,map).ok)return fallback;
   const candidates=[];
   for(let rot=0;rot<4;rot++){
@@ -434,7 +440,7 @@ const ParkModel=(()=>{
   const item=items[b.id];
   // Geometry applies the normal construction rules. Relocating has no purchase cost.
   const work={...s,builds:edit.builds,cash:Math.max(s.cash,item.cost)},map=occupancy(work);
-  const target=item.service?shopPlacement(work,b.id,t,rot,map):
+  const target=item.service||b.id==='recruitment'?shopPlacement(work,b.id,t,rot,map):
    {x:t.x-Math.floor((rot%2?item.h:item.w)/2),z:t.z-Math.floor((rot%2?item.w:item.h)/2),rot};
   const {x,z}=target;
   rot=target.rot;
@@ -484,6 +490,18 @@ const ParkModel=(()=>{
   if(!b.route.complete){const draft=tracks([b]);if(out.builds.some(p=>publicPath(p.id)&&draft.has(tileKey(p))))return null;}
  }
  for(const owner of new Set(out.builds.filter(b=>b.id==='queue').map(b=>b.owner))){const q=queueInfo(out,owner,map);if(!q||!same(q.entry,q.chain[0]))return null;for(let i=0;i<q.chain.length;i++){const b=q.chain[i];if(b.order!==i||i>0&&!adjacent(b,q.chain[i-1]))return null}}
+ if(Array.isArray(s.staff)){
+  const staff=[],seen=new Set();
+  for(const raw of s.staff){
+   if(!raw||!Object.hasOwn(staffCandidates,raw.id)||seen.has(raw.id))continue;
+   const record={id:raw.id,home:typeof raw.home==='string'&&/^-?\d+:-?\d+$/.test(raw.home)?raw.home:''};
+   if(Array.isArray(raw.patrol)&&raw.patrol.length===2&&raw.patrol[0]!==raw.patrol[1]&&
+    raw.patrol.every(k=>Number.isInteger(k)&&k>=0&&k<KEY_COUNT))record.patrol=raw.patrol.slice();
+   for(const key of ['hunger','thirst','toilet','mood'])if(Number.isFinite(raw[key]))record[key]=Math.max(0,Math.min(100,raw[key]));
+   seen.add(raw.id);staff.push(record);
+  }
+  if(staff.length)out.staff=staff;
+ }
  return out}
  function read(store,key){try{return JSON.parse(store.getItem(key))}catch{return null}}
  function write(store,key,value){try{store.setItem(key,JSON.stringify(value));return true}catch{return false}}
@@ -515,6 +533,6 @@ const ParkModel=(()=>{
  }
  function prefs(raw,reduced=false){return {quality:[.75,1,1.5].includes(raw?.quality)?raw.quality:1,motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced}}
  function clock(minutes){const m=Math.floor(minutes)%1440;return {day:Math.floor(minutes/1440)+1,time:String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}}
- return {SAVE,PREF,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,buildingTagIds,buildingTags,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,shopFront,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,constructing,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock};
+ return {SAVE,PREF,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,staffCandidates,buildingTagIds,buildingTags,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,shopFront,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,constructing,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;

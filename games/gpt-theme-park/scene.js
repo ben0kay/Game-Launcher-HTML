@@ -593,6 +593,19 @@ const ParkScene=(()=>{
  case 'carousel':carouselBase(x,z);break;
  case 'coaster':delays=coaster(x,z,part);break;
  case 'splash':splashStation(x,z);break;
+ case 'recruitment':{
+  box(x,.025,z,3.72,.13,3.70,'#c4b59b');
+  box(x,.155,z-1.52,3.28,2.22,.20,'#f2e3c9');
+  for(const side of [-1,1]){
+   box(x+1.54*side,.155,z,.20,2.22,3.17,'#a2c5d2');
+   box(x+1.12*side,.155,z+1.50,.84,2.22,.22,'#f2e3c9');
+  }
+  box(x,1.82,z+1.51,1.62,.50,.23,'#274969');
+  roof(x,2.30,z,3.75,3.45,.68,'#416b93');
+  box(x,2.02,z+1.66,1.85,.25,.12,'#274969');
+  for(const offset of [-.44,0,.44])box(x+offset,2.10,z+1.74,.23,.12,.06,'#f4cf75');
+  break;
+ }
  case 'balloon_shop':delays=balloonShop(x,z,part);break;
  case 'burger':{
   if(!paving)disk(x+.25,z+.18,1.85,1.8,'#78b64e');
@@ -656,6 +669,12 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
   box(0,bodyY,0,.46*s,.60*s,.34*s,g.shirt);
   sphere(0,bodyY+.74*s,0,.26*s,.29*s,.25*s,g.skin,8,5);
   sphere(0,bodyY+.90*s,-.035,.265*s,.15*s,.25*s,g.hair,8,4);
+  if(g.role==='Mechanic'){
+   box(0,bodyY+.06,0,.47,.36,.35,'#346da3');
+   for(const side of [-1,1])box(side*.13,bodyY+.34,0,.075,.26,.36,'#346da3');
+   cylinder(0,bodyY+.91,0,.29,.29,.04,'#f7d34e',12);
+   sphere(0,bodyY+.97,0,.25,.16,.25,'#f7d34e',10,5);
+  }
   for(const side of [-1,1]){rod([side*.25*s,bodyY+.46*s,0],[side*.34*s,bodyY+.12*s,.06],.075*s,g.skin,5)}
   if(chair){box(0,.28,0,.52,.13,.51,'#39495b');box(0,.38,-.26,.54,.55,.12,'#526578');
    for(const X of [-.32,.32]){sphere(X,.32,0,.065,.32,.32,'#344456',10,6);sphere(X,.32,0,.072,.19,.19,'#9eafbd',8,5)}box(0,.20,.34,.45,.08,.23,'#526578');box(0,.32,.16,.40,.15,.32,'#405474');
@@ -667,7 +686,7 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
  }
  let crowdData=new Float32Array(0);
  function crowd(guests,animate){
-  guests=guests.filter(g=>!(g.externalDelay>0)&&g.stage!=='shopInside');const active=new Set(guests.map(g=>g.id));for(const id of guestTemplates.keys())if(!active.has(id))guestTemplates.delete(id);
+  guests=guests.filter(g=>!(g.externalDelay>0)&&g.stage!=='shopInside'&&!g.hidden);const active=new Set(guests.map(g=>g.id));for(const id of guestTemplates.keys())if(!active.has(id))guestTemplates.delete(id);
   const templates=guests.map(guestTemplate),count=templates.reduce((n,t)=>n+t.length,0);
   if(crowdData.length<count)crowdData=new Float32Array(Math.max(count,crowdData.length*2,1024));
   let o=0;

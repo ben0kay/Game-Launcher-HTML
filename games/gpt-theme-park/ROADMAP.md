@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.17. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.18. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -321,10 +321,10 @@ This expands Major Plan 1’s staff and maintenance phase. Staff use their own r
 
 ### Phase 1 — Staff foundation and starter crew
 
-**Planned** · `gpt-park-staff-01`
+**Started — mechanic-first hiring, inspection and patrols in v0.5.18** · `gpt-park-staff-01`
 
-- Add a starter ride attendant, a compact Staff roster and one assignable work post. Give workers stable IDs, roles, qualification levels and states for walking, working and taking a break. Use the existing path graph and park clock.
-- Use Major Plan 2 Phase 1’s shared needs and happiness rules with staff-specific activity rates. Show energy, toilet need, happiness and current assignment in an inspector. Keep staffed operation optional during this first pass.
+- Begin with an empty, paused park. Build the Recruitment Centre and hire a mechanic. Add ride attendants and work posts in a later pass. Give workers stable IDs, roles, qualification levels and states for walking, working and taking a break. Use the existing path graph and park clock.
+- Use Major Plan 2 Phase 1’s shared needs and happiness rules with staff-specific activity rates. Show hunger, happiness, walking pace and patrol status in a corner inspector. Add stamina, rest and work assignments in later passes.
 
 ### Phase 2 — Staff Lodge and rest breaks
 
@@ -335,7 +335,7 @@ This expands Major Plan 1’s staff and maintenance phase. Staff use their own r
 
 ### Phase 3 — Recruitment Office and qualifications
 
-**Planned** · `gpt-park-staff-03`
+**Started — Recruitment Centre and mechanic applicants in v0.5.18** · `gpt-park-staff-03`
 
 - Add a Recruitment Office with a short applicant list. Show role, trainee or qualified status, hiring cost and wages. Recruit ride attendants, janitors, mechanics and scientists. Explain which tasks each qualification unlocks.
 - Recruit into the same roster used by the starter crew. Save hires and budgets, prevent double charges, and keep onboarding playable from a new or existing park.

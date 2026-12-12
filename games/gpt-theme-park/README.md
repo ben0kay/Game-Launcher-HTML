@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.17
+# GPT Theme Park — v0.5.18
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -162,3 +162,8 @@ Visitors enter a completed Balloon gift shop from connected public paving. They 
 ## v0.5.17 — Touch queue placement
 
 Touch users can drag anywhere except a valid blue queue handle to pan while the queue tool remains selected. Grab the ride entrance or free queue endpoint (16 CSS-pixel tolerance) to lay a straight segment, with touch-only dominant-axis snapping and a preview before release. A second finger cancels an uncommitted drag and supports pinch zoom and pan; a tap away from a handle is harmless. Mouse/keyboard queue controls and construction validation are unchanged. Mobile placement legend is shortened, error toasts move below the map controls and do not intercept touches, and visible queue handles replace corresponding entrance/queue warnings only while the tool is active. Ordinary paths and land retain drag-to-build and two-finger camera gestures. Actual phone layout and feel require browser/device verification.
+
+
+## v0.5.18 — Mechanic recruitment and patrols
+
+New parks start paused with no staff. Build the instant $900 Recruitment Centre under Staff, then select it to compare and hire mechanics. Employees emerge from the centre when the clock runs and walk public paths. Select a mechanic to inspect their hunger, happiness and pace and assign two connected path tiles as a patrol. Hires and patrol orders are saved. Staff share visitor needs and happiness rules, with staff-specific rates. Stamina, staff rest and work jobs are future phases.

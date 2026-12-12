@@ -9011,8 +9011,8 @@ const GAMES = [
             "id": "gpt-park-staff-01",
             "title": "Phase 1 — Staff foundation and starter crew",
             "items": [
-              "Add a starter ride attendant, a compact Staff roster and one assignable work post. Give workers stable IDs, roles, qualification levels and states for walking, working and taking a break. Use the existing path graph and park clock.",
-              "Use Major Plan 2 Phase 1’s shared needs and happiness rules with staff-specific activity rates. Show energy, toilet need, happiness and current assignment in an inspector. Keep staffed operation optional during this first pass."
+              "Start new parks paused and unstaffed. Build a Recruitment Centre, hire the first mechanics and let them roam public paths or patrol two connected tiles. Give workers stable IDs and use the existing path graph and park clock. Add ride attendants and work posts in a later pass.",
+              "Use Major Plan 2 Phase 1’s shared needs and happiness rules with staff-specific activity rates. Show hunger, happiness, walking pace and patrol status in a corner inspector. Add stamina, rest and work assignments in later passes."
             ]
           },
           {

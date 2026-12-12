@@ -102,7 +102,7 @@ assert.deepEqual(M.buildingTags('carousel'),['Ride','Flat ride','Gentle','Family
 assert.deepEqual(M.buildingTags('coaster'),['Ride','Coaster','Thrill']);
 assert.deepEqual(M.buildingTags('tree'),['Scenery','Trees']);
 
-const categories={manage:'Management',paths:'Path',rides:'Ride',shops:'Shop',scenery:'Scenery'};
+const categories={manage:'Management',paths:'Path',rides:'Ride',shops:'Shop',scenery:'Scenery',staff:'Staff'};
 for(const [id,item] of Object.entries(M.items)){
  const labels=M.buildingTags(id);
  assert.equal(labels[0],categories[item.cat],id);

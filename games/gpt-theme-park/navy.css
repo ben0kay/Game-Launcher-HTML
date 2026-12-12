@@ -180,3 +180,18 @@ dialog{background:var(--chrome);border:1px solid var(--border);border-radius:12p
 }
 .legend-short{display:none}
 @media(max-width:760px){#placement-hud .access-legend .legend-short{display:inline}}
+
+#recruitment-dialog{width:min(660px,calc(100vw - 24px));max-height:85dvh;overflow:auto}
+#recruitment-dialog h3{font-size:14px;margin:8px 0}
+#recruitment-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px}
+#recruitment-list article{display:grid;align-content:start;gap:6px;padding:10px;border:1px solid var(--border);border-radius:8px;background:#182e46}
+#recruitment-list h4,#recruitment-list p{margin:0}
+#recruitment-list p,#recruitment-status{font-size:12px;color:#bfd5e7}
+#recruitment-dialog .panel-head button{min-width:40px;min-height:40px}
+#recruitment-list button,.staff-actions button{min-height:40px;border-radius:6px;padding:6px 9px;background:#254e62;color:#e8f9ff;border:1px solid #54738b}
+#staff-inspector{position:fixed;z-index:7;left:max(8px,env(safe-area-inset-left));width:min(260px,calc(100vw - 16px));overflow:auto;background:#172b43f5;color:#e5f2ff;border:1px solid #54738b;border-radius:8px;padding:9px 10px}
+#staff-inspector p{margin:4px 0;font-size:11px}
+#staff-task{color:#a4ece0}
+.staff-actions{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.staff-map-marker{position:fixed;z-index:2;pointer-events:none;transform:translate(-50%,-50%);width:24px;height:14px;border:2px solid #a3ffdf;border-radius:50%;box-shadow:0 0 5px #103442}
+.patrol-point{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#173b4c;color:#e7fff8;font-size:11px;font-weight:800}

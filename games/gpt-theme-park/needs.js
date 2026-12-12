@@ -9,7 +9,8 @@ const ParkNeeds=(()=>{
  const resting={needRate:.55,energyRate:1.2};
  const activities={
   wandering:walking,headingRide:walking,headingShop:walking,shopExit:{...walking,exploring:false},
-  queue:waiting,shopLine:waiting,riding,resting
+  queue:waiting,shopLine:waiting,riding,resting,
+  staffWalking:{needRate:.32,energyRate:0},staffIdle:{needRate:.20,energyRate:0}
  };
  const rates={hunger:.68,thirst:.95,toilet:.60};
  const balance={
