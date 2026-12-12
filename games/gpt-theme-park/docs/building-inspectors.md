@@ -1,6 +1,6 @@
 # Building inspectors
 
-The compact desktop and mobile panel lives in `index.html`. Its stable IDs, labels and layout are shared across buildings. `app.js` owns selection, camera and tool changes. `ui/inspectors/structure-inspector.js` reads the selected building and live records, manages its preview and tags, and runs matching inspector sections.
+The compact desktop and mobile panel lives in `index.html`. Its stable IDs, labels and layout are shared across buildings. `app.js` owns selection, camera and tool changes. `ui/inspectors/structure-inspector.js` reads the selected building and live records, manages its preview, tags and shared asset description, and runs matching inspector sections. `structure-description` reads `i.description` below the tags on selection/forced refresh, is hidden when absent, and remains independent of the operational summary and capability sections.
 
 Create a section in the appropriate `ui/inspectors/` module. Register it during setup with `inspector.register(section)` or return it from an existing section factory. Select sections using asset capabilities such as `i.service` or `i.staffRest`, or the relevant live record.
 

@@ -410,3 +410,8 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
 /* Ten scenery tabs remain on one scrollable row rather than shrinking their labels. */
 #category-panel[data-category=scenery] .scenery-tab{flex:1 0 auto;min-width:84px}
 @media(max-width:760px){#category-panel[data-category=scenery] .scenery-tab{min-width:76px;padding-inline:5px}}
+
+/* Shared asset description, separate from dynamic operational status. */
+.structure-description{margin:0 0 6px;color:#b9d1e2;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+.structure-description[hidden]{display:none!important}
+@media(max-width:760px){.structure-description{font-size:11px;margin-bottom:5px}}

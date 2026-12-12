@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.117
+# GPT Theme Park — v0.5.118
+
+CODEX-02 adds concise descriptions to all 43 public build items and three save-only legacy models. The Assets guide displays description, shared tags and height in world units where explicitly declared, alongside existing footprint and base cost. The selected-structure inspector displays the same description directly below its tags, independent of dynamic operational status. Missing optional metadata is omitted; new authored assets must include a meaningful description (maximum 240 characters). The registry validates supplied descriptions and heights. No models, gameplay, storage or IDs change. Real desktop/mobile appearance verification outstanding.
 
 The park clock and saved-map picker now display a repeating 365-day calendar. New parks begin May 1 at 09:00; existing saves derive their date from their unchanged absolute `minutes` value. `simulation/calendar.js` exposes `clock(minutes)` via `ParkModel.clock`, returning the existing elapsed `day` and `time` plus one-based `month`, `dayOfMonth`, `dayOfYear` and display `date`. December 31 rolls into January 1 and February always has 28 days. Calendar dates are presentation and future climate inputs only; construction, wear, repairs, visitor timers and daylight retain their existing time base. No years, weather or seasonal effects are added.
 

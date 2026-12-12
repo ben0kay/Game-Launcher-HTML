@@ -46,7 +46,12 @@ const ParkStructureInspector=(()=>{
    const focused=doc.activeElement,ownedFocus=!!focused&&panel.contains(focused);
    force=force||previous!==b;
    previous=b;
-   if(force)preview?.(b,$('structure-preview'));
+   if(force){
+    preview?.(b,$('structure-preview'));
+    const description=i.description??'';
+    text('structure-description',description);
+    $('structure-description').hidden=!description;
+   }
    const indicator=$('building-state');
    indicator.dataset.state=stateName;
    text('building-state',stateName==='closing'?(M.isDown(b)?'Closing':'Reopening'):stateLabels[stateName]);

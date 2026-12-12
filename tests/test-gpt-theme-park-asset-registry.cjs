@@ -44,3 +44,8 @@ assert.equal(M.guestPrice(loaded.builds[2]),8);
 assert.equal(M.condition(loaded.builds[2]),70);
 
 console.log('Theme Park asset validation, catalogue order, extension and legacy save compatibility passed.');
+
+for(const asset of definitions)assert(typeof asset.description==='string'&&asset.description.trim()&&asset.description.length<=240,asset.id);
+for(const value of ['', '   ', 5, null, 'x'.repeat(241)])assert.throws(()=>create([{...garden,description:value}]),/Invalid description for garden/);
+for(const value of [0,-1,Infinity,NaN,'3',null])assert.throws(()=>create([{...garden,height:value}]),/Invalid height for garden/);
+const {description:omitted,...withoutDescription}=garden;assert.equal(create([withoutDescription]).items.garden.description,undefined);

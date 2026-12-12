@@ -63,6 +63,8 @@ const ParkAssetRegistry=(()=>{
    if(typeof id!=='string'||!/^[a-z][a-z0-9_]*$/.test(id))throw new Error('Invalid asset ID: '+id);
    if(Object.hasOwn(items,id))throw new Error('Duplicate asset ID: '+id);
    if(![w,h].every(n=>Number.isSafeInteger(n)&&n>0))throw new Error('Invalid footprint for '+id);
+   if(item.description!==undefined&&(typeof item.description!=='string'||!item.description.trim()||item.description.length>240))throw new Error('Invalid description for '+id);
+   if(item.height!==undefined&&(!Number.isFinite(item.height)||item.height<=0))throw new Error('Invalid height for '+id);
    if(!assetCategories.has(cat))throw new Error('Unknown category for '+id+': '+cat);
    for(const [name,value] of Object.entries(capabilities)){
     if(!Object.hasOwn(capabilityValidators,name))throw new Error('Unknown capability for '+id+': '+name);

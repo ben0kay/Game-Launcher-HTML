@@ -9,7 +9,8 @@ const ParkAssetCodex=(()=>{
     const asset=M.items[id];
     if(!asset||seen.has(id))continue;
     seen.add(id);
-    result.push({id,name:asset.name,w:asset.w,h:asset.h,cost:asset.cost,art:asset.capabilities?.catalogueArt});
+    result.push({id,name:asset.name,w:asset.w,h:asset.h,cost:asset.cost,art:asset.capabilities?.catalogueArt,
+     description:asset.description??'',height:asset.height,tags:M.buildingTags?.(id)??[]});
    }
    return result;
   }
@@ -52,6 +53,13 @@ const ParkAssetCodex=(()=>{
       card.dataset.assetId=asset.id;
       card.append(icon(asset.art||'i-'+category.icon),body);
       body.append(el('strong','',asset.name),el('small','',asset.w+' × '+asset.h+' tiles · $'+asset.cost.toLocaleString('en-US')));
+      if(asset.description)body.append(el('p','codex-description',asset.description));
+      if(asset.height!==undefined)body.append(el('small','codex-height','Height: '+asset.height+' world units'));
+      if(asset.tags.length){
+       const tags=el('ul','structure-tags codex-tags');tags.setAttribute('aria-label','Asset tags');
+       for(const label of asset.tags)tags.append(el('li','',label));
+       body.append(tags);
+      }
       cards.append(card);
      }
      block.append(cards);

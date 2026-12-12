@@ -14,7 +14,8 @@ for(const category of result.categories){
  if(c.groups)assert.deepEqual(category.groups.map(g=>g.id),c.groups.map(g=>g.key));
  for(const group of category.groups)for(const a of group.assets){
   const def=M.items[a.id];
-  assert.deepEqual([a.name,a.w,a.h,a.cost],[def.name,def.w,def.h,def.cost]);
+  assert.deepEqual([a.name,a.w,a.h,a.cost,a.description,a.height],[def.name,def.w,def.h,def.cost,def.description,def.height]);
+  assert(a.description.trim());assert.deepEqual(a.tags,M.buildingTags(a.id));
  }
 }
 assert(!all.some(a=>a.id.endsWith('_legacy')));
@@ -22,10 +23,10 @@ assert(!all.some(a=>a.name==='Wooden fence'));
 assert(result.categories.find(c=>c.id==='scenery').groups.find(g=>g.id==='fences').assets.length===0);
 assert(result.categories.find(c=>c.id==='facilities').groups.find(g=>g.id==='hygiene').assets.some(a=>a.id==='restroom'));
 assert(result.categories.find(c=>c.id==='facilities').groups.find(g=>g.id==='waste').assets.some(a=>a.id==='bin'));
-const synthetic={...M.items.tree,id:'test_codex_tree',name:'Test tree',catalogueOrder:99,w:2,h:2,cost:345};
+const synthetic={...M.items.tree,id:'test_codex_tree',name:'Test tree',description:'A test-only larger tree.',height:5.5,catalogueOrder:99,w:2,h:2,cost:345};
 const expanded=registry.create([...defs,synthetic]),added=Codex.content(expanded);
 assert.equal(added.total,result.total+1);
-assert.deepEqual(added.categories.find(c=>c.id==='scenery').groups.find(g=>g.id==='trees').assets.at(-1),{id:synthetic.id,name:synthetic.name,w:2,h:2,cost:345,art:synthetic.capabilities.catalogueArt});
+assert.deepEqual(added.categories.find(c=>c.id==='scenery').groups.find(g=>g.id==='trees').assets.at(-1),{id:synthetic.id,name:synthetic.name,w:2,h:2,cost:345,art:synthetic.capabilities.catalogueArt,description:synthetic.description,height:5.5,tags:[]});
 const newCategory={...expanded.catalogue,synthetic:{title:'Test category',icon:'tree',groups:[{key:'test',title:'Test subgroup',ids:[synthetic.id]}],ids:[synthetic.id]}};
 // A new category/subgroup is also read automatically; move the synthetic item to it.
 const catalogue={...newCategory,scenery:{...newCategory.scenery,ids:newCategory.scenery.ids.filter(id=>id!==synthetic.id),groups:newCategory.scenery.groups.map(g=>({...g,ids:g.ids.filter(id=>id!==synthetic.id)}))}};
@@ -40,6 +41,15 @@ const flatten=n=>[n,...n.children.flatMap(flatten)];
 const cards=flatten(root).filter(n=>n.dataset.assetId);
 assert.equal(cards.length,result.total);
 assert.equal(cards.find(n=>n.dataset.assetId==='tree').children[1].children[1].textContent,'1 × 1 tiles · $90');
+const treeBody=cards.find(n=>n.dataset.assetId==='tree').children[1];
+assert.equal(treeBody.children.find(n=>n.className==='codex-description').textContent,M.items.tree.description);
+assert(!treeBody.children.some(n=>n.className==='codex-height'));
+const pineBody=cards.find(n=>n.dataset.assetId==='pine').children[1];
+assert.equal(pineBody.children.find(n=>n.className==='codex-height').textContent,'Height: 3.7 world units');
+assert.deepEqual(pineBody.children.find(n=>n.className==='structure-tags codex-tags').children.map(n=>n.textContent),M.buildingTags('pine'));
+const {description:missing,...withoutDescription}=M.items.tree;
+const optional={...M,items:{...M.items,tree:withoutDescription}};
+Codex.render(root,optional,document);assert(!flatten(root).find(n=>n.dataset.assetId==='tree').children[1].children.some(n=>n.className==='codex-description'));
 assert.equal(JSON.stringify(state),before);
 Codex.render(root,M,document);assert.equal(flatten(root).filter(n=>n.dataset.assetId).length,result.total);
 const html=fs.readFileSync(path.join(dir,'index.html'),'utf8'),app=fs.readFileSync(path.join(dir,'app.js'),'utf8'),sw=fs.readFileSync(path.join(dir,'park-sw.js'),'utf8');
@@ -47,8 +57,8 @@ assert(html.indexOf('id="title-guide"')<html.indexOf('id="park-screen"'));
 assert.equal((html.match(/id="guide-dialog"/g)||[]).length,1);
 assert(html.includes('id="guide-tab-assets" aria-controls="guide-panel-assets"'));
 assert(html.includes('id="guide-panel-assets" aria-labelledby="guide-tab-assets" hidden'));
-assert(html.indexOf('ui/codex/asset-codex.js?v=1')<html.indexOf('app.js?v=93'));
+assert(html.indexOf('ui/codex/asset-codex.js?v=2')<html.indexOf('<script src="app.js?v='));
 assert(app.includes("$('title-guide').onclick=openGuide")&&app.includes("$('pause-guide').onclick=openGuide"));
 assert(app.includes("ParkAssetCodex.render($('guide-assets'),M)"));
-assert(sw.includes("'ui/codex/asset-codex.js?v=1'")&&sw.includes("'ui/codex/codex.css?v=1'"));
+assert(sw.includes("'ui/codex/asset-codex.js?v=2'")&&sw.includes("'ui/codex/codex.css?v=2'"));
 console.log('Asset Codex: '+result.total+' registered entries, dynamic extension, category/group membership, safe read-only rendering, shared Guide and cache passed.');
