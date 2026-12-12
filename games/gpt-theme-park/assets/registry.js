@@ -1,0 +1,78 @@
+'use strict';
+const ParkAssetRegistry=(()=>{
+ const categories={
+  paths:{title:'Paths',icon:'path'},
+  rides:{title:'Rides',icon:'wheel',defaultGroup:'gentle',groups:[
+   {key:'scenic',title:'Scenic',symbol:'ride-scenic'},
+   {key:'thrill',title:'Thrill',symbol:'ride-thrill'},
+   {key:'gentle',title:'Gentle',symbol:'i-wheel'},
+   {key:'children',title:'Children',symbol:'i-play-area'}
+  ]},
+  carnival:{title:'Carnival Games',icon:'carnival'},
+  shops:{title:'Food & shops',icon:'shop'},
+  scenery:{title:'Scenery',icon:'tree',groups:[
+   {key:'trees',title:'Trees',icon:'tree'},
+   {key:'flowers',title:'Flowers',icon:'flower'},
+   {key:'shrubs',title:'Shrubs',icon:'shrubs'},
+   {key:'furniture',title:'Furniture',icon:'bench'},
+   {key:'decor',title:'Decor',icon:'decor'}
+  ]},
+  facilities:{title:'Facilities',icon:'facility',defaultGroup:'staff',groups:[
+   {key:'staff',title:'Staff',symbol:'i-staff',future:['Information booth']},
+   {key:'hygiene',title:'Hygiene',symbol:'facility-hygiene',future:['Showers']},
+   {key:'medical',title:'Medical',symbol:'facility-medical',future:['First aid stall','Medical building']},
+   {key:'waste',title:'Waste',symbol:'facility-waste',future:['Recycling building']},
+   {key:'utilities',title:'Utilities',symbol:'facility-utilities',future:['Power','Water']},
+   {key:'security',title:'Security',symbol:'facility-security',future:['CCTV station','Security cameras']}
+  ]},
+  manage:{title:'Park management',icon:'chart',future:['Finances','Guest thoughts','Park rating']}
+ };
+ const assetCategories=new Set([...Object.keys(categories).filter(key=>key!=='facilities'),'staff','play']);
+ const capabilityValidators={
+  placement:value=>['publicPath','queuePath','landPurchase','scenery'].includes(value),
+  paving:value=>value==='plaza',
+  access:value=>['publicFrontage','plazaFrontage'].includes(value),
+  maintenance:value=>value==='condition',
+  model:value=>['parkBench','shadeTree','flowerBed','lemonadeKiosk','universalToilet'].includes(value),
+  catalogueArt:value=>typeof value==='string'&&/^art-[a-z][a-z0-9_]*$/.test(value)
+ };
+ function create(definitions){
+  const items=Object.create(null),members=new Map();
+  for(const item of definitions){
+   const {id,cat,w,h,catalogueOrder,catalogueGroup,catalogueCategory=cat,capabilities={}}=item;
+   if(typeof id!=='string'||!/^[a-z][a-z0-9_]*$/.test(id))throw new Error('Invalid asset ID: '+id);
+   if(Object.hasOwn(items,id))throw new Error('Duplicate asset ID: '+id);
+   if(![w,h].every(n=>Number.isSafeInteger(n)&&n>0))throw new Error('Invalid footprint for '+id);
+   if(!assetCategories.has(cat))throw new Error('Unknown category for '+id+': '+cat);
+   for(const [name,value] of Object.entries(capabilities)){
+    if(!Object.hasOwn(capabilityValidators,name))throw new Error('Unknown capability for '+id+': '+name);
+    if(!capabilityValidators[name](value))throw new Error('Invalid capability for '+id+': '+name);
+   }
+   items[id]=item;
+   if(catalogueOrder===undefined&&catalogueGroup===undefined)continue; // Save-only asset.
+   if(!Number.isSafeInteger(catalogueOrder)||catalogueOrder<0)throw new Error('Invalid catalogue order for '+id);
+   if(!Object.hasOwn(categories,catalogueCategory))throw new Error('Unknown catalogue category for '+id+': '+catalogueCategory);
+   const groups=categories[catalogueCategory].groups;
+   if(groups?!groups.some(group=>group.key===catalogueGroup):catalogueGroup!==undefined)
+    throw new Error('Unknown catalogue group for '+id+': '+catalogueGroup);
+   if(!members.has(catalogueCategory))members.set(catalogueCategory,[]);
+   members.get(catalogueCategory).push(item);
+  }
+
+  const catalogue={};
+  for(const [key,{groups,...category}] of Object.entries(categories)){
+   const ordered=(members.get(key)??[]).sort((a,b)=>a.catalogueOrder-b.catalogueOrder);
+   if(groups){
+    const groupEntries=groups.map(group=>({...group,ids:ordered.filter(item=>item.catalogueGroup===group.key).map(item=>item.id)}));
+    const {defaultGroup,...label}=category;
+    catalogue[key]={...label,ids:groupEntries.flatMap(group=>group.ids),groups:groupEntries};
+    if(defaultGroup)catalogue[key].defaultGroup=defaultGroup;
+   }else{
+    catalogue[key]={...category,ids:ordered.map(item=>item.id)};
+   }
+  }
+  return {items,catalogue};
+ }
+ return {create};
+})();
+if(typeof module!=='undefined')module.exports=ParkAssetRegistry;

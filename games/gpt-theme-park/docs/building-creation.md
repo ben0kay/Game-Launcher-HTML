@@ -4,11 +4,26 @@ Applies to all GPT Theme Park placeables. Read [AGENTS.md](../AGENTS.md) first.
 
 ## 1. Define the asset once
 
-Register a stable snake_case ID in model.js items and the appropriate catalogue group; never rename an existing ID or silently enlarge a legacy footprint. Declare name, category, tile width/depth, build cost, height, tags and capabilities (ride, service, carnival, staffRest, recruitment). Tile size is 2 world units; +Z is front before rotation. Declare `facing:true` for directional props (benches, bins, cameras); ride ports and shop/staff frontage infer facing automatically. Shared `placementFacing` supplies the yellow front arrow and `wheelRotates` enables wheel rotation for directional/non-square assets. Manual rotation overrides automatic frontage orientation; do not add asset-specific rotation controls. Use the shared footprint/occupancy/placement/rotation/land rules. Keep models within the footprint. For old layout changes, migrate explicitly without destroying adjacent objects.
+Add one entry with a stable snake_case `id` to [assets/definitions.js](../assets/definitions.js). Declare name, category (`cat`), tile width/depth (`w`, `h`), build cost, height and any tags. Set `catalogueOrder` within the category or group (use a new order number), and set `catalogueGroup` for grouped categories. The registry builds the menu from these fields. Use `catalogueCategory` only when the menu group differs from the asset’s gameplay category, as with the Mini Swing Roundabout. Omit both catalogue fields for save-only legacy definitions. Preserve existing IDs and footprints.
+
+Reuse the appropriate capability fields for the asset:
+
+| Field | Existing behavior |
+| --- | --- |
+| `capabilities.placement` | Defaults to ordinary structure placement. `publicPath`, `queuePath`, `landPurchase` and `scenery` use the existing placement rules for those asset families. |
+| `facing`, `ports`, `capabilities.access` | Directional props opt into facing. Ride ports supply entry and exit tiles. Frontage assets use `publicFrontage` or `plazaFrontage`; plaza paving declares `capabilities.paving:'plaza'`. |
+| `construction`, `track` | Existing assembly timing and custom track configuration. |
+| `service`, `ride`, `carnival`, `amenity`, `staffRest`, `recruitment` | Existing activity definitions supply prices, capacity, effects and related behavior. |
+| `capabilities.maintenance:'condition'`, `maintenanceStats` | Shared wear and shutdown lifecycle, with optional durability and resistance. |
+| `capabilities.model`, `capabilities.catalogueArt` | Select a reusable model and optional SVG symbol. Without a catalogue art symbol the menu uses its category icon. |
+
+For example, a new drinks kiosk can start from the lemonade definition with a new ID, name, price and menu order. Keep `model:'lemonadeKiosk'`, public frontage and the service shape to reuse geometry, placement, construction and guest behavior. Add engine code only when introducing a new shared capability. The existing `ParkModel.items[id]`, `ParkModel.catalogue` and model helpers remain the runtime interfaces.
+
+Tile size is 2 world units and +Z is front before rotation. The shared `placementFacing` and `wheelRotates` helpers drive the preview arrow and mouse wheel. Manual rotation overrides automatic frontage orientation. Use the shared footprint, occupancy and land rules. Keep models within their footprints. For old layout changes, migrate explicitly without destroying adjacent objects.
 
 ## 2. Model and art
 
-Use scene.js geometry helpers and object dispatch; match the stylized park aesthetic, visible silhouette, readable entrances, modest integrated decor, bounded triangle counts. Model in ground-relative coordinates. Reuse geometry for world, ghost and inspector preview; add catalogue SVG art and register it in app.js illustrated IDs. Avoid new textures, per-instance render loops or duplicate models unless justified. Ride moving parts share a pose with seated guests (rides.js); keep local/world transforms consistent at all four rotations.
+Use scene.js geometry helpers and object dispatch; match the stylized park aesthetic, visible silhouette, readable entrances, modest integrated decor, bounded triangle counts. Model in ground-relative coordinates. Reuse geometry for world, ghost and inspector preview; optionally add catalogue SVG art and declare its symbol in the asset definition. Avoid new textures, per-instance render loops or duplicate models unless justified. Ride moving parts share a pose with seated guests (rides.js); keep local/world transforms consistent at all four rotations.
 
 ## 3. Construction
 
@@ -31,7 +46,7 @@ Use existing inspector, placement preview, tags, move/trash and construction cou
 - Access/occupancy, no service before completion, pricing, safe closure and reconnect.
 - Mesh cache reuse, no non-finite vertices, no duplicate IDs, offline cache/script version parity.
 - Test actual PC and mobile appearance and controls where possible. Add focused regression under tests/test-gpt-theme-park-*.cjs; advance the construction clock explicitly in fixtures that need completed buildings.
-- Update README, ROADMAP, Nexus What's New and AGENTS/standards if changing a shared contract.
+- Update README, ROADMAP, the in-game release notes and AGENTS/standards if changing a shared contract.
 
 ### Indoor need-driven facilities
 

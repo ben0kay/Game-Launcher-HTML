@@ -670,7 +670,7 @@ Clean code and folder organization are mandatory deliverables of every CORE phas
 
 ### CORE-01 — Asset & capability registry
 
-**Planned — extend existing asset catalogue** · `core-01`
+**Implemented in v0.5.96** · `core-01`
 
 - Extend the existing ParkModel.items catalogue into a validated asset/capability registry. Keep every current asset ID, footprint, price, category, tags, ports and behavior. Declare reusable placement, access, construction, service, maintenance and presentation capabilities instead of branching on individual asset IDs. Keep unique content values in asset definitions, not core logic.
 - Migrate representative existing assets and derive build catalogue membership where practical without changing its order or appearance. Validate duplicate IDs, unknown capabilities and invalid footprints. Document how to add an asset without editing unrelated engine modules; retain compatibility adapters for later phases.

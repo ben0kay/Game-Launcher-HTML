@@ -29,7 +29,7 @@ const cache = {
     for (const {url, cache} of requests) {
       assert.equal(cache, 'reload');
       assert(url.startsWith(scope));
-      assert(fs.existsSync(path.join(dir, new URL(url).pathname.split('/').at(-1))), url);
+      assert(fs.existsSync(path.join(dir, new URL(url).pathname.slice(new URL(scope).pathname.length))), url);
       stored.add(url);
     }
   },

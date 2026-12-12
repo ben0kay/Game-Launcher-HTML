@@ -1438,9 +1438,10 @@ if(uWaterFlow>0.5){float p=fract((vWaterDistance-uWaterTime)/2.6);float crest=sm
  const M=ParkModel,f=M.footprint(b.id,b.x,b.z,b.rot),x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2;
  if(paving)for(let Z=f.z;Z<f.z+f.h;Z++)for(let X=f.x;X<f.x+f.w;X++)pavingTile(paving,X*2+1,Z*2+1);
  const from=verts.length;let delays;
- const assembly=M.items[b.id]?.construction?.style==='assembly';
+ const item=M.items[b.id];
+ const assembly=item.construction?.style==='assembly';
  if(assembly&&part==='site'){box(x,.03,z,f.w*2-.24,.09,f.h*2-.24,'#bcb19a');return}
- switch(b.id){
+ switch(item.capabilities?.model??b.id){
  case 'queue':queueTile(b,x,z);break;
  case 'garden':case 'plaza':pavingTile(b.id,x,z);break;
  case 'mini_roundabout':
@@ -1485,7 +1486,7 @@ if(uWaterFlow>0.5){float p=fract((vWaterDistance-uWaterTime)/2.6);float crest=sm
   for(const offset of [-.44,0,.44])box(x+offset,2.10,z+1.74,.23,.12,.06,'#f4cf75');
   break;
  }
- case 'restroom':restroom(x,z,part);break;
+ case 'universalToilet':restroom(x,z,part);break;
  case 'restaurant':restaurant(x,z,part);break;
  case 'balloon_shop':delays=balloonShop(x,z,part);break;
  case 'burger':{
@@ -1501,7 +1502,7 @@ if(uWaterFlow>0.5){float p=fract((vWaterDistance-uWaterTime)/2.6);float crest=sm
   }
   break;
  }
- case 'lemonade':{
+ case 'lemonadeKiosk':{
   if(part!=='track'&&!paving)disk(x+.25,z+.18,1.85,1.8,'#78b64e');
   const stand=z-.38;
   kiosk(x,stand,palette.teal,palette.red,true,part);
@@ -1511,9 +1512,9 @@ if(uWaterFlow>0.5){float p=fract((vWaterDistance-uWaterTime)/2.6);float crest=sm
   }
   break;
  }
- case 'tree':roundedTree(x,z);break;
- case 'flower':flower(x,z);break;
- case 'bench':bench(x,z);break;
+ case 'shadeTree':roundedTree(x,z);break;
+ case 'flowerBed':flower(x,z);break;
+ case 'parkBench':bench(x,z);break;
  default:if(M.items[b.id].cat==='scenery')sceneryVariant(b.id,x,z);break;
  }
  if(sceneryBase)for(let i=from;i<verts.length;i+=vertexStride){if(f.w*f.h===1||verts[i+1]>.055)verts[i+1]+=.14}

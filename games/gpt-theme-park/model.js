@@ -1,6 +1,9 @@
 'use strict';
 const ParkModel=(()=>{
  const T=typeof ParkTrack!=='undefined'?ParkTrack:require('./track.js');
+ const AssetRegistry=typeof ParkAssetRegistry!=='undefined'?ParkAssetRegistry:require('./assets/registry.js');
+ const definitions=typeof ParkAssetDefinitions!=='undefined'?ParkAssetDefinitions:require('./assets/definitions.js');
+ const {items,catalogue}=AssetRegistry.create(definitions);
  const SAVE='gpt-theme-park-save-v1',MAPS='gpt-theme-park-maps-v1',PREF='gpt-theme-park-settings-v1',SIZE=80,TILE=2,GRID=SIZE/TILE;
  // Keep local tile coordinates stable while surrounding land is reserved for future expansion.
  const LAND=Object.freeze({minX:-266,maxX:346,minZ:-338,maxZ:280}),STARTER=Object.freeze({x:0,z:0,w:SIZE,h:SIZE}),FRONTAGE=Object.freeze({gateX:40,gateZ:80,roadZ:90,roadWidth:8,bayX:40,bayZ:84,bayWidth:44,bayDepth:4,parkingX:40,parkingZ:124,parkingWidth:92,parkingDepth:44,driveways:Object.freeze([4,76]),parkingRows:Object.freeze([105,118,130,143]),parkingAisles:Object.freeze([111.5,136.5]),coachStops:Object.freeze([27,53]),crossingWidth:9});
@@ -24,7 +27,7 @@ const ParkModel=(()=>{
  }
  // Shared parking geometry: stall positions are the same for painted bays and vehicle destinations.
  const PARKING_SLOTS=Object.freeze(FRONTAGE.parkingRows.flatMap((z,row)=>Array.from({length:28},(_,i)=>-2.5+i*3).filter(x=>Math.abs(x-40)>6&&FRONTAGE.driveways.every(d=>Math.abs(x-d)>5)).map(x=>Object.freeze({x,z,row,aisle:FRONTAGE.parkingAisles[row<2?0:1],drive:x<40?4:76,accessible:Math.abs(x-40)<10}))));
- const PLOT=3,PLOT_PRICE=500,BOUNDS=Object.freeze({minX:-132,maxX:172,minZ:-168,maxZ:40});
+ const PLOT=items.land.w,PLOT_PRICE=items.land.cost,BOUNDS=Object.freeze({minX:-132,maxX:172,minZ:-168,maxZ:40});
  // Preserve all original numeric path/patrol keys, including saved staff patrols.
  const LEGACY=Object.freeze({minX:-39,maxX:79,minZ:-39,maxZ:40});
  const LEGACY_STRIDE=LEGACY.maxX-LEGACY.minX,LEGACY_COUNT=LEGACY_STRIDE*(LEGACY.maxZ-LEGACY.minZ);
@@ -155,84 +158,6 @@ const ParkModel=(()=>{
   }
   return [...result.values()];
  }
- const benchRest={seconds:14,effects:{stamina:{recovery:true}},slots:[
-  {x:-.32,z:.02,y:.30},{x:.32,z:.02,y:.30}
- ]};
- // Local dining layout shared by geometry and the indoor seat allocator.
- const restaurantTables=Object.freeze([-6.45,-2.25,2.25,6.45].map(x=>Object.freeze({x,z:3.25})));
- const restaurantSeats=Object.freeze(restaurantTables.flatMap((t,table)=>[[0,-1.10],[1.10,0],[0,1.10],[-1.10,0]].map(([dx,dz])=>Object.freeze({x:t.x+dx,z:t.z+dz,y:.43,heading:Math.atan2(-dx,-dz),table}))));
- const items={
- carnival_water_blaster:{name:'Water Blaster Race',cat:'carnival',w:4,h:3,cost:1200,construction:{shell:5,finish:5,style:'assembly',lift:3.6},height:4.7,
-  carnival:{price:3,capacity:4,waitLimit:4,seconds:8,appeal:['family','gentle','competitive'],
-   staminaCost:2,enjoyment:8,winBonus:7,prize:{id:'ribbon',quantity:1},staffRequired:0,
-   maintenance:{wear:.8,threshold:25,cost:35}}},
- staff_lounge:{name:'Staff Lounge',cat:'staff',w:5,h:3,cost:1250,construction:{shell:6,finish:6,style:'assembly',lift:2.8},height:3.9,tags:['staff-only','rest','seating'],staffRest:{capacity:10}},
- staff_lounge_legacy:{name:'Staff Lounge',cat:'staff',w:2,h:2,cost:650,construction:{shell:4,finish:4,style:'assembly',lift:2.4},height:2.9,tags:['staff-only','rest','seating'],staffRest:{capacity:4}},
- recruitment:{name:'Recruitment Centre',cat:'staff',w:5,h:3,cost:900,height:4.5,tags:['recruitment'],recruitment:true,construction:{shell:6,finish:6,style:'office'}},
- recruitment_legacy:{name:'Recruitment Centre',cat:'staff',w:2,h:2,cost:900,height:3.15,tags:['recruitment'],recruitment:true},
- land:{name:'Buy land',cat:'manage',w:PLOT,h:PLOT,cost:PLOT_PRICE,tags:['land-expansion']},
- garden:{name:'Garden path',cat:'paths',w:1,h:1,cost:30,tags:['public-path', 'garden-path']},plaza:{name:'Plaza paving',cat:'paths',w:1,h:1,cost:50,tags:['public-path', 'plaza-paving']},queue:{name:'Queue path',cat:'paths',w:1,h:1,cost:40,tags:['queue-path']},
- coaster:{name:'Skyloop',cat:'rides',maintenanceStats:{durability:45,resistance:45},w:12,h:12,cost:8500,height:15,construction:{shell:6,finish:10},ride:{kind:'coaster',appeal:['thrill'],price:9,duration:22,slots:Array.from({length:12},(_,i)=>({car:Math.floor(i/4),forward:i%4<2?.43:-.43,lateral:i%2?.32:-.32,y:.63,accessible:false}))},ports:[{role:'entrance',x:2,z:12,dx:0,dz:1,apron:3},{role:'exit',x:9,z:12,dx:0,dz:1,apron:3}]},
- ferris_wheel:{name:'Ferris wheel',cat:'rides',maintenanceStats:{durability:55,resistance:55},w:8,h:4,cost:4200,construction:{shell:6,finish:8,style:'assembly',lift:8.4},height:14.9,ride:{kind:'ferris',appeal:['gentle','family'],price:6,duration:32,wheel:{cars:8,radius:6.25,hub:8.20,moveSeconds:1.8,dwellSeconds:2.5},slots:Array.from({length:16},(_,i)=>({car:Math.floor(i/2),x:i%2?.38:-.38,y:-1.22,z:0,accessible:false}))},ports:[{role:'entrance',x:1,z:4,dx:0,dz:1,apron:2},{role:'exit',x:6,z:4,dx:0,dz:1,apron:2}]},
- ferris_wheel_legacy:{name:'Ferris wheel',cat:'rides',maintenanceStats:{durability:55,resistance:55},w:6,h:4,cost:4200,construction:{shell:6,finish:8,style:'assembly',lift:6.6},height:11.3,ride:{kind:'ferris',appeal:['gentle','family'],price:6,duration:32,wheel:{cars:8,radius:4.5,hub:6.45,moveSeconds:1.8,dwellSeconds:2.5},slots:Array.from({length:16},(_,i)=>({car:Math.floor(i/2),x:i%2?.38:-.38,y:-1.22,z:0,accessible:false}))},ports:[{role:'entrance',x:1,z:4,dx:0,dz:1,apron:2},{role:'exit',x:4,z:4,dx:0,dz:1,apron:2}]},
- mini_roundabout:{name:'Mini Swing Roundabout',cat:'play',w:3,h:3,cost:950,height:3.2,
-  construction:{shell:3,finish:4,style:'assembly',lift:.65},
-  ride:{walkUp:true,appeal:['gentle','family'],price:0,minAge:4,maxAge:12,adjustableMaxAge:true,
-   duration:8,dispatchDelay:2,spinRate:.85,slots:Array.from({length:4},(_,i)=>{
-    const a=i*Math.PI/2;
-    return {x:Math.cos(a)*1.55,z:Math.sin(a)*1.55,y:.59,heading:Math.PI/2-a};
-   })},ports:[{role:'exit',x:1,z:3,dx:0,dz:1,apron:.7}]},
- carousel:{name:'Merry-go-round',cat:'rides',maintenanceStats:{durability:50,resistance:60},w:4,h:4,cost:2500,construction:{shell:4,finish:6,style:'assembly',lift:0.5},height:5.5,ride:{appeal:['gentle','family'],price:5,duration:12,spinRate:.68,slots:Array.from({length:8},(_,i)=>({x:Math.cos(i*Math.PI/4)*2.5,z:Math.sin(i*Math.PI/4)*2.5,y:i===0?.48:1.36,accessible:i===0}))},ports:[{role:'entrance',x:0,z:4,dx:0,dz:1,apron:2},{role:'exit',x:3,z:4,dx:0,dz:1,apron:2}]},
- splash:{name:'Splash Ride',cat:'rides',maintenanceStats:{durability:50,resistance:50},w:6,h:4,cost:4200,construction:{shell:5,finish:5,style:'assembly',lift:3.2},height:5.8,
-  track:{launch:1,return:4,dock:1,speed:2.7},
-  ride:{kind:'track',appeal:['family','water'],price:6,slots:Array.from({length:4},(_,i)=>({forward:i<2?.39:-.42,lateral:i%2?.32:-.32,y:.23,accessible:false}))},
-  ports:[{role:'entrance',x:1,z:4,dx:0,dz:1,apron:1.5},{role:'exit',x:4,z:4,dx:0,dz:1,apron:1.5}]},
- lemonade:{name:'Lemonade stand',cat:'shops',w:2,h:2,cost:450,construction:{shell:3,finish:3,style:'assembly',lift:2},tags:['drinks'],service:{effects:{thirst:{threshold:60,relief:50}},price:3,seconds:1.5,capacity:2,unit:'drink',servedThought:'refreshed',moodBonus:12,visitRelief:8,seekWithoutShop:true}},
- restroom:{name:'Universal toilet',cat:'shops',w:2,h:2,cost:500,height:5.31,tags:['toilet'],construction:{shell:3,finish:3,style:'assembly',lift:2.7},service:{indoor:true,capacity:4,seconds:5,dwellVariation:.35,queueCapacity:6,doorInset:1.3,price:0,effects:{toilet:{threshold:60,relief:100}},seekingThought:'toilet',waitingThought:'toiletWait',servedThought:'toiletRelieved'}},
- restaurant:{name:'Garden Restaurant',cat:'shops',w:9,h:6,cost:4800,height:4.75,tags:['food','drinks','seating'],construction:{shell:10,finish:8,style:'assembly',lift:3.3},service:{indoor:true,capacity:50,maxCapacity:50,seconds:22.5,dwellVariation:1,durationRange:[15,30],doorInset:5.12,centerAccess:true,activity:'dining',tables:restaurantTables,slots:restaurantSeats,price:12,effects:{hunger:{threshold:60,relief:100},thirst:{threshold:60,relief:100}},seekingThought:'dining',servedThought:'mealEnjoyed',moodBonus:18,visitRelief:15,unit:'meal'}},
- balloon_shop:{name:'Balloon gift shop',cat:'shops',w:2,h:2,cost:850,height:4.25,tags:['gifts','souvenirs'],construction:{shell:4,finish:4,style:'shop'},service:{indoor:true,capacity:4,seconds:8,dwellVariation:.85,price:0,effects:{},servedThought:'browsed'}},
- burger:{name:'Burger stand',cat:'shops',w:2,h:2,cost:600,construction:{shell:3,finish:3,style:'assembly',lift:2},tags:['food'],service:{effects:{hunger:{threshold:60,relief:55}},price:5,seconds:2,capacity:2,unit:'burger',servedThought:'fed'}},
- tree:{name:'Shade tree',cat:'scenery',w:1,h:1,cost:90},flower:{name:'Flower bed',cat:'scenery',w:1,h:1,cost:55},bench:{facing:true,name:'Park bench',cat:'scenery',w:1,h:1,cost:75,tags:['seating'],amenity:benchRest},
- pine:{name:"Pine tree",cat:'scenery',w:1,h:1,cost:110,height:3.7},
- birch:{name:"Birch tree",cat:'scenery',w:1,h:1,cost:120,height:3.6},
- maple:{name:"Autumn maple",cat:'scenery',w:1,h:1,cost:135,height:2.9},
- palm:{name:"Palm tree",cat:'scenery',w:1,h:1,cost:145,height:3.4},
- roses:{name:"Rose planter",cat:'scenery',w:1,h:1,cost:75,height:0.68},
- tulips:{name:"Tulip bed",cat:'scenery',w:1,h:1,cost:65,height:0.65},
- sunflowers:{name:"Sunflower bed",cat:'scenery',w:1,h:1,cost:85,height:1.25},
- shrub:{name:"Rounded shrub",cat:'scenery',w:1,h:1,cost:45,height:0.9},
- hedge:{name:"Trimmed hedge",cat:'scenery',w:1,h:1,cost:60,height:0.92},
- topiary:{name:"Topiary",cat:'scenery',w:1,h:1,cost:100,height:1.85},
- ornamental_grass:{name:"Ornamental grass",cat:'scenery',w:1,h:1,cost:40,height:0.8},
- iron_bench:{facing:true,name:"Ornate bench",cat:'scenery',w:1,h:1,cost:110,height:0.85,tags:['seating'],amenity:benchRest},
- picnic:{name:"Picnic table",cat:'scenery',w:1,h:1,cost:145,height:0.85,tags:['seating']},
- bin:{facing:true,name:"Park bin",cat:'scenery',w:1,h:1,cost:35,height:0.82,tags:['waste-disposal']},
- lantern:{name:"Garden lantern",cat:'scenery',w:1,h:1,cost:85,height:2.15},
- tall_lamp:{name:"Tall park lamp",cat:'scenery',w:1,h:1,cost:160,height:3.5},
- fountain:{name:"Stone fountain",cat:'scenery',w:1,h:1,cost:240,height:1.55},
- statue:{name:"Star monument",cat:'scenery',w:1,h:1,cost:190,height:2.4},
- grand_fountain:{name:"Grand fountain",cat:'scenery',w:2,h:2,cost:620,height:2.8},
- flower_island:{name:"Flower island",cat:'scenery',w:2,h:2,cost:210,height:0.9},
- garden_gazebo:{name:"Garden gazebo",cat:'scenery',w:2,h:2,cost:480,height:3.4,tags:['seating', 'shelter']},
- hedge_row:{name:"Long hedge",cat:'scenery',w:2,h:1,cost:110,height:1.1},
- lily_pond:{name:"Lily pond",cat:'scenery',w:3,h:2,cost:540,height:1}
- };
- const rideGroups=[
-  {key:'scenic',title:'Scenic',symbol:'ride-scenic',ids:[]},
-  {key:'thrill',title:'Thrill',symbol:'ride-thrill',ids:['coaster','splash']},
-  {key:'gentle',title:'Gentle',symbol:'i-wheel',ids:['carousel','ferris_wheel']},
-  {key:'children',title:'Children',symbol:'i-play-area',ids:['mini_roundabout']}
- ];
- // Future entries are display-only names, never asset IDs or operational buildings.
- const facilityGroups=[
-  {key:'staff',title:'Staff',symbol:'i-staff',ids:['recruitment','staff_lounge'],future:['Information booth']},
-  {key:'hygiene',title:'Hygiene',symbol:'facility-hygiene',ids:['restroom'],future:['Showers']},
-  {key:'medical',title:'Medical',symbol:'facility-medical',ids:[],future:['First aid stall','Medical building']},
-  {key:'waste',title:'Waste',symbol:'facility-waste',ids:['bin'],future:['Recycling building']},
-  {key:'utilities',title:'Utilities',symbol:'facility-utilities',ids:[],future:['Power','Water']},
-  {key:'security',title:'Security',symbol:'facility-security',ids:[],future:['CCTV station','Security cameras']}
- ];
- const sceneryGroups=[{"key":"trees","title":"Trees","icon":"tree","ids":["tree","pine","birch","maple","palm"]},{"key":"flowers","title":"Flowers","icon":"flower","ids":["flower","roses","tulips","sunflowers","flower_island"]},{"key":"shrubs","title":"Shrubs","icon":"shrubs","ids":["shrub","hedge","topiary","ornamental_grass","hedge_row"]},{"key":"furniture","title":"Furniture","icon":"bench","ids":["bench","iron_bench","picnic","garden_gazebo"]},{"key":"decor","title":"Decor","icon":"decor","ids":["lantern","tall_lamp","fountain","statue","grand_fountain","lily_pond"]}];
  // Role metadata is the single source for recruitment, job eligibility and staff appearance.
  const staffRoles=Object.freeze({
   mechanic:{id:'mechanic',name:'Mechanic',icon:'⚙',description:'Keep attractions running and maintain park equipment.',recruitable:true,uniform:{hair:'#392d2a',shirt:'#f5f2e9',bib:'#346da3',hat:'#f7d34e',hatStyle:'helmet',trousers:'#405474',portrait:'#397f89'}},
@@ -252,7 +177,6 @@ const ParkModel=(()=>{
  });
  const staffRoleFor=id=>staffRoles[staffCandidates[id]?.roleId]??null;
  const staffApplicants=roleId=>Object.entries(staffCandidates).filter(([,candidate])=>candidate.roleId===roleId);
- const catalogue={paths:{title:'Paths',icon:'path',ids:['garden','plaza','queue']},rides:{title:'Rides',icon:'wheel',ids:rideGroups.flatMap(g=>g.ids),groups:rideGroups,defaultGroup:'gentle'},carnival:{title:'Carnival Games',icon:'carnival',ids:['carnival_water_blaster']},shops:{title:'Food & shops',icon:'shop',ids:['lemonade','burger','restaurant','balloon_shop']},scenery:{title:'Scenery',icon:'tree',ids:sceneryGroups.flatMap(g=>g.ids),groups:sceneryGroups},facilities:{title:'Facilities',icon:'facility',ids:facilityGroups.flatMap(g=>g.ids),groups:facilityGroups,defaultGroup:'staff'},manage:{title:'Park management',icon:'chart',ids:['land'],future:['Finances','Guest thoughts','Park rating']}};
  const categoryTags={paths:'path',rides:'ride',play:'play-area',shops:'shop',carnival:'carnival-game',scenery:'scenery',staff:'staff',manage:'management'};
  // Device-local build shortcuts contain stable, currently catalogued asset IDs only.
  const FAVORITES='gpt-theme-park-favorites-v1',FAVORITE_LIMIT=10;
@@ -275,7 +199,6 @@ const ParkModel=(()=>{
   ids.push(id);return {ok:true,ids};
  }
  const rideTypeTags={ferris:'flat-ride',coaster:'coaster',track:'water-ride',flat:'flat-ride'};
- const sceneryGroupById=new Map(sceneryGroups.flatMap(group=>group.ids.map(id=>[id,group.key])));
  const tagLabels={
   path:'Path',ride:'Ride','play-area':'Play Area',shop:'Shop','carnival-game':'Carnival Game',competitive:'Competitive',scenery:'Scenery',staff:'Staff','staff-only':'Staff only',recruitment:'Recruitment',management:'Management',
   'land-expansion':'Land expansion','public-path':'Public path','garden-path':'Garden path',
@@ -284,13 +207,13 @@ const ParkModel=(()=>{
   food:'Food',drinks:'Drinks',gifts:'Gifts',souvenirs:'Souvenirs',hunger:'Hunger',thirst:'Thirst',toilet:'Toilet',stamina:'Rest',
   rest:'Rest',gentle:'Gentle',family:'Family',thrill:'Thrill',water:'Water',
   seating:'Seating',shelter:'Shelter','waste-disposal':'Waste disposal',
-  ...Object.fromEntries(sceneryGroups.map(group=>[group.key,group.title]))
+  ...Object.fromEntries(catalogue.scenery.groups.map(group=>[group.key,group.title]))
  };
  // Category, catalogue subtype, then capabilities, need effects and audience.
  function buildingTagIds(id){
   const item=items[id];
   if(!item)return [];
-  const subtype=item.ride?rideTypeTags[item.ride.kind||'flat']:sceneryGroupById.get(id);
+  const subtype=item.ride?rideTypeTags[item.ride.kind||'flat']:item.cat==='scenery'&&!item.catalogueCategory?item.catalogueGroup:undefined;
   return [...new Set([categoryTags[item.cat],subtype,...(item.tags||[]),
    ...Object.keys(item.service?.effects||{}),...(item.ride?.appeal||item.carnival?.appeal||[])])]
    .filter(key=>Object.hasOwn(tagLabels,key));
@@ -298,7 +221,7 @@ const ParkModel=(()=>{
  const buildingTags=id=>buildingTagIds(id).map(key=>tagLabels[key]);
  const defaults=()=>({version:3,minutes:540,speed:1,cash:100000,builds:[]});
  function footprint(id,x,z,rot=0){const i=items[id];if(!i)return null;return {x,z,w:rot%2?i.h:i.w,h:rot%2?i.w:i.h}}
- const publicPath=id=>items[id]?.cat==='paths'&&id!=='queue';
+ const publicPath=id=>items[id]?.capabilities?.placement==='publicPath';
  const same=(a,b)=>!!a&&!!b&&a.x===b.x&&a.z===b.z;
  const adjacent=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.z-b.z)===1;
  const ownerKey=b=>b.x+':'+b.z;
@@ -334,13 +257,12 @@ const ParkModel=(()=>{
   return true;
  }
  function usesFrontage(id){
-  const item=items[id];
-  return !!(item&&(item.service||item.carnival||item.staffRest||item.cat==='shops'||item.recruitment));
+  return !!items[id]?.capabilities?.access;
  }
  // A facing capability is separate from path access: future cameras and props
  // can opt in without becoming shops or changing their navigation.
  function hasFacing(id){const item=items[id];return !!(item&&(item.facing??(item.ports?.length>0||usesFrontage(id))))}
- function wheelRotates(id){const item=items[id];return !!(item&&item.cat!=='paths'&&id!=='land'&&(hasFacing(id)||item.w!==item.h))}
+ function wheelRotates(id){const item=items[id];return !!(item&&item.cat!=='paths'&&item.capabilities?.placement!=='landPurchase'&&(hasFacing(id)||item.w!==item.h))}
  function placementFacing(id,f,rot=0){
   if(!f||!hasFacing(id))return null;
   const [dx,dz]=[[0,1],[-1,0],[0,-1],[1,0]][rot];
@@ -365,9 +287,10 @@ const ParkModel=(()=>{
  function shopPaving(s,b,map) {
   const front=shopFront(b);
   if(!front)return null;
-  for(const p of items[b.id].carnival?frontageTiles(front):[front.middle,front.left,front.right].filter(Boolean)){
+  const plaza=items[b.id].capabilities?.access==='plazaFrontage';
+  for(const p of plaza?frontageTiles(front):[front.middle,front.left,front.right].filter(Boolean)){
    const tile=at(s,map,p.x,p.z);
-   if(items[b.id].carnival?tile?.id==='plaza':publicPath(tile?.id))return tile.id;
+   if(plaza?items[tile?.id]?.capabilities?.paving==='plaza':publicPath(tile?.id))return tile.id;
   }
   return null;
  }
@@ -375,14 +298,14 @@ const ParkModel=(()=>{
   const f=footprint(id,0,0,rotation),fallback={id,x:t.x-Math.floor(f.w/2),z:t.z-Math.floor(f.h/2),rot:rotation};
   if(!usesFrontage(id))return fallback;
   if(shopPaving(s,fallback,map)&&check(s,id,fallback.x,fallback.z,rotation,map).ok)return fallback;
-  const candidates=[],carnival=items[id].carnival;
+  const candidates=[],wideFrontage=items[id].capabilities?.access==='plazaFrontage';
   for(let rot=0;rot<4;rot++){
    if(lockRotation&&rot!==rotation)continue;
-   const size=footprint(id,0,0,rot),radius=carnival?Math.ceil(Math.max(size.w,size.h)/2):1;
+   const size=footprint(id,0,0,rot),radius=wideFrontage?Math.ceil(Math.max(size.w,size.h)/2):1;
    for(let dz=-radius;dz<=radius;dz++)for(let dx=-radius;dx<=radius;dx++){
     const x=t.x-Math.floor(size.w/2)+dx,z=t.z-Math.floor(size.h/2)+dz,b={id,x,z,rot};
     const distance=Math.hypot(x+(size.w-1)/2-t.x,z+(size.h-1)/2-t.z);
-    if(distance>(carnival?radius+.6:1.7)||!shopPaving(s,b,map))continue;
+    if(distance>(wideFrontage?radius+.6:1.7)||!shopPaving(s,b,map))continue;
     if(check(s,id,x,z,rot,map).ok)candidates.push({b,score:distance+(rot===rotation?0:.15)});
    }
   }
@@ -439,11 +362,12 @@ const ParkModel=(()=>{
  }
  function check(s,id,x,z,rot=0,map=occupancy(s),ignoreCash=false){
  const f=footprint(id,x,z,rot);if(!f||!Number.isInteger(x)||!Number.isInteger(z)||!Number.isInteger(rot)||rot<0||rot>3)return {ok:false,reason:'Invalid footprint'};
- if(id==='land')return {ok:false,reason:'Use the land purchase tool'};
+ const placement=items[id].capabilities?.placement;
+ if(placement==='landPurchase')return {ok:false,reason:'Use the land purchase tool'};
  if(!inside(x,z)||!inside(x+f.w-1,z+f.h-1))return {ok:false,reason:'Outside owned park land'};
- for(let Z=z;Z<z+f.h;Z++)for(let X=x;X<x+f.w;X++){if(!owned(s,X,Z))return {ok:false,reason:'Outside owned park land'};if(reserved(X,Z)&&items[id].cat!=='paths')return {ok:false,reason:'Keep the entrance clear'};const k=tileKey({x:X,z:Z}),base=s.builds[map.get(k)];if(map.has(k)&&!(ignoreCash&&items[id].cat==='scenery'&&publicPath(base?.id)&&!map.scenery?.has(k)))return {ok:false,reason:'Space already occupied'}}
+ for(let Z=z;Z<z+f.h;Z++)for(let X=x;X<x+f.w;X++){if(!owned(s,X,Z))return {ok:false,reason:'Outside owned park land'};if(reserved(X,Z)&&items[id].cat!=='paths')return {ok:false,reason:'Keep the entrance clear'};const k=tileKey({x:X,z:Z}),base=s.builds[map.get(k)];if(map.has(k)&&!(ignoreCash&&placement==='scenery'&&publicPath(base?.id)&&!map.scenery?.has(k)))return {ok:false,reason:'Space already occupied'}}
  if(!ignoreCash){
-  if(id==='queue')return {ok:false,reason:'Start a queue from a ride entrance'};
+  if(placement==='queuePath')return {ok:false,reason:'Start a queue from a ride entrance'};
   const access=accessMap(s),channels=tracks(s.builds);
   for(const k of cells(f))if(channels.has(k)&&!publicPath(id))return {ok:false,reason:'Keep the ride track clear'};
   for(let Z=z;Z<z+f.h;Z++)for(let X=x;X<x+f.w;X++){const p=access.get(tileKey({x:X,z:Z}));if(p&&!(p.role==='exit'&&publicPath(id)))return {ok:false,reason:p.role==='entrance'?'Reserved ride queue entrance':'Keep ride exit clear'}}
@@ -467,7 +391,7 @@ const ParkModel=(()=>{
  }
  // Shared building lifecycle: legacy open=false is manual closure.
  const shutdownReasons=Object.freeze(['manual','breakdown','hazard']);
- const maintainable=b=>{const i=items[b?.id];return !!(i&&(i.ride||i.service||i.carnival||i.staffRest||i.recruitment||i.amenity))};
+ const maintainable=b=>items[b?.id]?.capabilities?.maintenance==='condition';
  const condition=b=>Math.max(0,Math.min(100,Number.isFinite(b?.condition)?b.condition:100));
  // Shared ratings and maintenance attributes; 50 is the neutral baseline.
  const conditionRatings=Object.freeze([

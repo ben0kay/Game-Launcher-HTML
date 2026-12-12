@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.95
+# GPT Theme Park — v0.5.96
 
 Facilities replaces the Staff toolbar category with Staff, Hygiene, Medical, Waste, Utilities and Security. Existing recruitment, lounge, restroom and bin IDs and mechanics are unchanged; the toilet and bin are now found in Facilities rather than Shops or Scenery. A shared `future` list and disabled catalogue card renderer support planned items without registering them as buildings. No new operational facilities or cleaning mechanics are added.
 
@@ -6,7 +6,7 @@ Major Plan 7 now includes a plan-specific shared prompt requiring focused module
 
 The Rides catalogue reuses grouped tabs: Scenic (reserved), Thrill (Skyloop and Splash Ride), Gentle (Merry-go-round and Ferris wheel; default), and Children (Mini Swing Roundabout, formerly Play Area). Group selection is remembered independently for each catalogue category. The mini ride retains its internal play-area type and all existing assets keep their IDs, operational rules and saved data. No new rides are introduced.
 
-Major Plan 7 — Core Foundations & Modular Architecture is available in Arcade Ideas and [ROADMAP.md](ROADMAP.md), with ten individually copyable CORE-01–CORE-10 phases. This is a planning-only release; it extends the existing asset, staff and activity foundations without changing gameplay or saves.
+Major Plan 7 — Core Foundations & Modular Architecture is available in Arcade Ideas and [ROADMAP.md](ROADMAP.md), with ten individually copyable CORE-01–CORE-10 phases. CORE-01 validates asset IDs, footprints and capabilities at startup. Asset definitions supply build menu membership, order and art. See the [building creation standard](docs/building-creation.md).
 
 Visitor decisions use ordered activity providers. See the [visitor activity contract](docs/visitor-activities.md) for registering an activity, its stages and optional lifecycle handlers.
 
@@ -44,7 +44,9 @@ Independent WebGL browser game. The arcade continues to launch `../gpt-theme-par
 - `track.js` — existing Splash Ride planning, curved routing and vehicle transforms.
 - `track-core.js` — independent 3D cubic sampling, pillar curves, closed-circuit arc length, speed profile, frames and vehicle/seat transforms.
 - `coaster.js` — authored Skyloop track and perimeter definition; delegates motion to Track Core.
-- `model.js` — catalogue, grid, construction, finances and saves.
+- `assets/definitions.js` — build and save-only asset definitions.
+- `assets/registry.js` — validation and derived build catalogue.
+- `model.js` — grid, construction, finances and saves, with existing catalogue accessors.
 - `transport.js` — authored vehicle routes, parking reservations and group arrivals.
 - `shops.js` — walk-up shop access, short counter queues, sales and need relief.
 - `visitors.js` — shared path graph, visitor profiles, needs, arrivals, wandering and departure.
