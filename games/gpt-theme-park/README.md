@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.78
+# GPT Theme Park — v0.5.79
+
+Optional material reflections add sky-tinted highlights to the Ferris wheel and kiosks. Contact shading grounds structures, trees, fence posts and visitors. Both controls have independent quality and strength settings, with existing profiles left opt-in.
 
 Graphics settings include Classic, Performance, Balanced and Enhanced presets. Resolution, projected shadows, sun intensity, sky fill and the sun path can be adjusted separately. Classic preserves the original appearance, and unsupported lighting controls are hidden. See the [GFX-01 and GFX-02 baseline](docs/graphics-baseline.md) for fixed-scene measurements.
 

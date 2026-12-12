@@ -9,7 +9,9 @@
  const recruitmentDialog=$('recruitment-dialog');
  const graphicsFields={
   quality:$('quality'),dynamicShadows:$('dynamic-shadows'),directionalSunlight:$('directional-sunlight'),
-  softDiffuse:$('soft-diffuse'),sunIntensity:$('sun-intensity'),ambientFill:$('ambient-fill'),sunBearing:$('sun-bearing')
+  softDiffuse:$('soft-diffuse'),sunIntensity:$('sun-intensity'),ambientFill:$('ambient-fill'),sunBearing:$('sun-bearing'),
+  reflections:$('material-reflections'),reflectionStrength:$('reflection-strength'),
+  contactOcclusion:$('contact-occlusion'),contactStrength:$('contact-strength')
  };
  const graphicsPreset=$('graphics-preset');
  const motion=$('motion'),pathMotion=$('path-motion'),dynamicShadows=$('dynamic-shadows'),thoughtDisplay=$('thought-display'),settingsDialog=$('settings'),menuDialog=$('menu-dialog'),status=$('build-status');
@@ -909,6 +911,12 @@
  function syncGraphicsControls(){
   const support=S.graphicsSupport;
   $('shadow-setting').hidden=!support.shadows;
+  $('reflections-setting').hidden=!support.reflections;
+  $('reflection-strength-setting').hidden=!support.reflections||!settings.reflections;
+  $('contact-setting').hidden=!support.contact;
+  $('contact-strength-setting').hidden=!support.contact||!settings.contactOcclusion;
+  $('reflection-strength-value').textContent=Math.round(settings.reflectionStrength*100)+'%';
+  $('contact-strength-value').textContent=Math.round(settings.contactStrength*100)+'%';
   $('sunlight-setting').hidden=!support.sunlight;
   $('sunlight-controls').hidden=!support.sunlight||!settings.directionalSunlight;
   $('sun-bearing-setting').hidden=!(support.sunlight&&settings.directionalSunlight||support.shadows&&settings.dynamicShadows);
@@ -921,7 +929,8 @@
   $('sun-bearing-value').textContent=settings.sunBearing+'°';
   const usable=name=>{
    const preset=M.graphicsPreset(name,phone.matches);
-   return (!preset.directionalSunlight||support.sunlight)&&(!preset.dynamicShadows||support.shadows);
+   return (!preset.directionalSunlight||support.sunlight)&&(!preset.dynamicShadows||support.shadows)&&
+    (!preset.reflections||support.reflections)&&(!preset.contactOcclusion||support.contact);
   };
   for(const option of graphicsPreset.options)if(option.value!=='custom')option.hidden=!usable(option.value);
   graphicsPreset.value=[...new Set([settings.graphicsPresetId,'classic','performance','balanced','enhanced'])].find(name=>{

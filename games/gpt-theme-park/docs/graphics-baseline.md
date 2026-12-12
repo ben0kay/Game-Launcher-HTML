@@ -28,3 +28,28 @@ After five warm-up draws, each sample rendered 31 frames. Frame interval is the 
 The sampled Classic framebuffers matched the prior version exactly at both viewport sizes. Sunlight changed shading without adding triangles or draw calls. The packed normal and shade attribute added about 1.04 MiB in the small park and 2.59 MiB in the crowded park. The combined option added two draw calls in these fixtures for the existing projected-shadow pass. That pass accounted for most of the measured increase in crowded-scene frame interval. Software rendering timings varied across runs and viewport sizes.
 
 Browser checks covered title previews, device-local legacy settings, preset switching, overrides, pause, defaults, cached offline launch, and forced optional-shader failure. The fallback used the Classic shader and hid unavailable lighting controls.
+
+## GFX-03 and GFX-04 comparison
+
+Headless Chromium with SwiftShader, render resolution 0.75, 09:10 park time and paused guests. The fixed small scene used one Ferris wheel, a lemonade kiosk, a tree and four guests. The crowded scene added 126 trees and 32 guests. Each mode recorded 12 animation-frame intervals. Enhanced reflections and High contact shading were tested individually and together at their default strengths. Projected sun shadows were off during timings. Browser checks also exercised pixel differences with projected shadows on, independent settings and cached offline restart.
+
+| Viewport | Scene | Effects | Mean frame interval (ms) | Triangles | Draw calls | Buffers (MiB) |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| Desktop 960×600 | Small | Off | 18.1 | 36,882 | 12 | 5.760 |
+| Desktop 960×600 | Small | Reflections | 48.6 | 36,882 | 12 | 5.760 |
+| Desktop 960×600 | Small | Contact | 91.7 | 37,032 | 14 | 5.772 |
+| Desktop 960×600 | Small | Both | 76.4 | 37,032 | 14 | 5.772 |
+| Desktop 960×600 | Crowded | Off | 15.3 | 44,050 | 12 | 6.334 |
+| Desktop 960×600 | Crowded | Reflections | 31.9 | 44,050 | 12 | 6.334 |
+| Desktop 960×600 | Crowded | Contact | 84.7 | 44,516 | 14 | 6.372 |
+| Desktop 960×600 | Crowded | Both | 84.7 | 44,516 | 14 | 6.372 |
+| Phone 293×460 | Small | Off | 16.7 | 36,882 | 12 | 5.760 |
+| Phone 293×460 | Small | Reflections | 16.7 | 36,882 | 12 | 5.760 |
+| Phone 293×460 | Small | Contact | 47.2 | 37,032 | 14 | 5.772 |
+| Phone 293×460 | Small | Both | 47.2 | 37,032 | 14 | 5.772 |
+| Phone 293×460 | Crowded | Off | 16.7 | 44,050 | 12 | 6.334 |
+| Phone 293×460 | Crowded | Reflections | 16.7 | 44,050 | 12 | 6.334 |
+| Phone 293×460 | Crowded | Contact | 50.0 | 44,516 | 14 | 6.372 |
+| Phone 293×460 | Crowded | Both | 45.8 | 44,516 | 14 | 6.372 |
+
+Reflections preserved both the draw count and buffer allocation. Contact shading added two calls for static footprints and guests. SwiftShader showed a substantial frame-time cost for the contact pass, so it remains optional and no screen-space occlusion pass was added. These small samples measure software rendering and are not physical-device performance estimates.

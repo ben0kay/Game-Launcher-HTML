@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.78. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.79. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -548,7 +548,7 @@ Single building placement (v0.5.75): automatically return to park browsing after
 
 A modular, optional graphics overhaul inspired by the smoother Sunshine Meadows concept. Keep the existing WebGL engine and mobile performance, with independently adjustable lighting, materials, shadows, terrain, models and effects.
 
-This elaborates Major Plan 1 Phase 6 (Park atmosphere), not a separate renderer or new gameplay system. Existing clock tint, moving ground shadows, render resolution and motion controls remain intact. The concept is an artistic target, not a measured real-time screenshot. GFX-01 and GFX-02 shipped in v0.5.77. GFX-03 through GFX-10 remain planned.
+This elaborates Major Plan 1 Phase 6 (Park atmosphere), not a separate renderer or new gameplay system. Existing clock tint, moving ground shadows, render resolution and motion controls remain intact. The concept is an artistic target, not a measured real-time screenshot. GFX-01 and GFX-02 shipped in v0.5.77. GFX-03 and GFX-04 shipped in v0.5.79. GFX-05 through GFX-10 remain planned.
 
 ### GFX-01 — Graphics settings & baseline
 
@@ -568,14 +568,16 @@ This elaborates Major Plan 1 Phase 6 (Park atmosphere), not a separate renderer 
 
 ### GFX-03 — Shared material library & subtle reflections
 
-**Planned** · `gfx-03`
+**Implemented in v0.5.79** · `gfx-03`
 
 - Build reusable material descriptors with stable IDs for painted metal, polished metal, plastic, glass-like surfaces, wood, concrete, foliage and emissive fixtures. Support albedo, roughness and affordable specular response; use a simple sky/environment approximation rather than real-time scene reflections initially. Preserve existing asset colours and batch compatibility; migrate a Ferris wheel and kiosk as visual trials.
 - Expose material reflections Off/Low/Enhanced or equivalent and sensible strength control. Prevent over-glossy grass or plastic, excessive highlights and transparent sorting regressions. Avoid per-object material draw calls where possible; use shared attributes or grouped batches.
 
 ### GFX-04 — Ambient occlusion & grounded contact shadows
 
-**Planned** · `gfx-04`
+**Implemented in v0.5.79** · `gfx-04`
+
+The contact pass uses cached footprints and a small guest batch. Benchmark results are in the [graphics baseline](docs/graphics-baseline.md).
 
 - Add optional cheap contact shading under structures, fence posts, trees and guests, using cached geometry, analytical gradients or other lightweight methods. Distinguish contact occlusion from existing time-of-day projected shadows. Keep soft grounding visible in diffuse daylight without black halos or double-darkening.
 - Expose ambient occlusion Off/Low/High and strength. Evaluate optional screen-space AO only after benchmarking and capability checks; require correct depth data, scaled buffers and a mobile fallback. Do not add a mandatory expensive post-processing pipeline.

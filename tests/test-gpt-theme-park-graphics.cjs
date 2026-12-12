@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const M=require('../games/gpt-theme-park/model.js');
 const legacy=M.prefs({quality:1.5,dynamicShadows:true,motion:false,pathMotion:false,thoughtDisplay:'hidden'});
-assert.equal(legacy.graphicsVersion,1);
+assert.equal(legacy.graphicsVersion,2);
 assert.equal(legacy.quality,1.5);
 assert.equal(legacy.dynamicShadows,true);
 assert.equal(legacy.directionalSunlight,false);
@@ -21,6 +21,18 @@ assert.equal(custom.sunBearing,-180);
 assert.equal(custom.softDiffuse,false);
 assert.equal(custom.graphicsPresetId,'enhanced');
 assert.deepEqual(M.prefs(JSON.parse(JSON.stringify(custom))),custom);
+
+const fromGfx02=M.prefs({graphicsVersion:1,quality:1.5,directionalSunlight:true,dynamicShadows:true,sunBearing:35});
+assert.equal(fromGfx02.directionalSunlight,true);
+assert.equal(fromGfx02.sunBearing,35);
+assert.equal(fromGfx02.reflections,0);
+assert.equal(fromGfx02.contactOcclusion,0);
+assert.equal(M.graphicsPreset('enhanced').reflections,1);
+assert.equal(M.graphicsPreset('enhanced').contactOcclusion,2);
+const effects=M.prefs({...M.graphicsPreset('balanced'),reflections:2,reflectionStrength:2,contactOcclusion:1,contactStrength:-1});
+assert.equal(effects.reflectionStrength,1);
+assert.equal(effects.contactStrength,0);
+assert.deepEqual(M.prefs(JSON.parse(JSON.stringify(effects))),effects);
 
 const source=fs.readFileSync(require.resolve('../games/gpt-theme-park/scene.js'),'utf8');
 const canvas={getContext:()=>null};

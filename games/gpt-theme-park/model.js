@@ -712,24 +712,26 @@ const ParkModel=(()=>{
   maps.unshift({name,park});
   return write(store,MAPS,maps)?{ok:true,name}:{ok:false,reason:'Unable to save. Browser storage may be full or unavailable.'};
  }
- const graphicsDefaults={quality:1,dynamicShadows:false,directionalSunlight:false,softDiffuse:true,sunIntensity:.75,ambientFill:1,sunBearing:0};
+ const graphicsDefaults={quality:1,dynamicShadows:false,directionalSunlight:false,softDiffuse:true,sunIntensity:.75,ambientFill:1,sunBearing:0,reflections:0,reflectionStrength:.65,contactOcclusion:0,contactStrength:.75};
  const graphicsPresets={
   classic:{},performance:{quality:.75},balanced:{directionalSunlight:true},
-  enhanced:{quality:1.5,dynamicShadows:true,directionalSunlight:true}
+  enhanced:{quality:1.5,dynamicShadows:true,directionalSunlight:true,reflections:1,contactOcclusion:2}
  };
  function graphicsPreset(name,phone=false){
   const preset=Object.hasOwn(graphicsPresets,name)?name:'classic';
-  return {...graphicsDefaults,graphicsVersion:1,graphicsPresetId:preset,quality:preset==='classic'&&phone ? .75 : 1,...graphicsPresets[preset]};
+  return {...graphicsDefaults,graphicsVersion:2,graphicsPresetId:preset,quality:preset==='classic'&&phone ? .75 : 1,...graphicsPresets[preset]};
  }
  function graphicsPrefs(raw){
-  const saved=raw?.graphicsVersion===1?raw:null;
+  const saved=[1,2].includes(raw?.graphicsVersion)?raw:null;
   const bounded=(key,min,max)=>Number.isFinite(saved?.[key])?Math.max(min,Math.min(max,saved[key])):graphicsDefaults[key];
   return {
-   graphicsVersion:1,graphicsPresetId:Object.hasOwn(graphicsPresets,saved?.graphicsPresetId)?saved.graphicsPresetId:'classic',
+   graphicsVersion:2,graphicsPresetId:Object.hasOwn(graphicsPresets,saved?.graphicsPresetId)?saved.graphicsPresetId:'classic',
    quality:[.75,1,1.5].includes(raw?.quality)?raw.quality:1,
    dynamicShadows:raw?.dynamicShadows===true,directionalSunlight:saved?.directionalSunlight===true,
    softDiffuse:saved?.softDiffuse!==false,sunIntensity:bounded('sunIntensity',0,1.25),
-   ambientFill:bounded('ambientFill',.55,1.25),sunBearing:bounded('sunBearing',-180,180)
+   ambientFill:bounded('ambientFill',.55,1.25),sunBearing:bounded('sunBearing',-180,180),
+   reflections:[1,2].includes(saved?.reflections)?saved.reflections:0,reflectionStrength:bounded('reflectionStrength',0,1),
+   contactOcclusion:[1,2].includes(saved?.contactOcclusion)?saved.contactOcclusion:0,contactStrength:bounded('contactStrength',0,1)
   };
  }
  function prefs(raw,reduced=false){return {...graphicsPrefs(raw),motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced,thoughtDisplay:['always','change','hidden'].includes(raw?.thoughtDisplay)?raw.thoughtDisplay:'always'}}
