@@ -4,7 +4,8 @@ const ParkModel=(()=>{
  const AssetRegistry=typeof ParkAssetRegistry!=='undefined'?ParkAssetRegistry:require('./assets/registry.js');
  const definitions=typeof ParkAssetDefinitions!=='undefined'?ParkAssetDefinitions:require('./assets/definitions.js');
  const {items,catalogue}=AssetRegistry.create(definitions);
- const {clock}=typeof ParkCalendar!=='undefined'?ParkCalendar:require('./simulation/calendar.js');
+ const {clock}=typeof ParkCalendar!=='undefined'?ParkCalendar:require('./simulation/time-climate/calendar.js');
+ const weather=typeof ParkWeather!=='undefined'?ParkWeather:require('./simulation/time-climate/weather-system.js');
  const SAVE='gpt-theme-park-save-v1',MAPS='gpt-theme-park-maps-v1',PREF='gpt-theme-park-settings-v1',SIZE=80,TILE=2,GRID=SIZE/TILE;
  // Keep local tile coordinates stable while surrounding land is reserved for future expansion.
  const LAND=Object.freeze({minX:-266,maxX:346,minZ:-338,maxZ:280}),STARTER=Object.freeze({x:0,z:0,w:SIZE,h:SIZE}),FRONTAGE=Object.freeze({gateX:40,gateZ:80,roadZ:90,roadWidth:8,bayX:40,bayZ:84,bayWidth:44,bayDepth:4,parkingX:40,parkingZ:124,parkingWidth:92,parkingDepth:44,driveways:Object.freeze([4,76]),parkingRows:Object.freeze([105,118,130,143]),parkingAisles:Object.freeze([111.5,136.5]),coachStops:Object.freeze([27,53]),crossingWidth:9});
@@ -702,7 +703,7 @@ const ParkModel=(()=>{
   }
  }
  function normalize(s){if(!s||![1,2,3].includes(s.version)||!Number.isFinite(s.minutes)||s.minutes<0||!Number.isFinite(s.cash)||s.cash<0||![0,1,2,4].includes(s.speed))return null;
- const out={version:3,minutes:s.minutes,cash:s.cash,speed:s.speed,builds:[]};if(s.version===1)return out;if(!Array.isArray(s.builds)||s.builds.length>2*KEY_COUNT)return null;
+ const out={version:3,minutes:s.minutes,cash:s.cash,speed:s.speed,builds:[]};const savedWeather=weather.restore(s.weather,s.minutes);if(savedWeather)out.weather=savedWeather;if(s.version===1)return out;if(!Array.isArray(s.builds)||s.builds.length>2*KEY_COUNT)return null;
  if(s.parcels!==undefined){
   if(!Array.isArray(s.parcels)||s.parcels.length>KEY_COUNT/(PLOT*PLOT))return null;
   const ownedPlots=new Set(),parcels=[];
@@ -765,6 +766,7 @@ const ParkModel=(()=>{
   if(!name||name.length>60)return {ok:false,reason:'Enter a map name of up to 60 characters'};
   const park=normalize(state);
   if(!park)return {ok:false,reason:'This park could not be saved'};
+  weather.update(park);
   const maps=savedMaps(store).filter(entry=>!entry.legacy),key=mapKey(name);
   const existing=maps.findIndex(entry=>mapKey(entry.name)===key);
   if(existing>=0&&key!==mapKey(currentName||''))return {ok:false,reason:'That map name is already taken. Choose another name.'};
@@ -796,6 +798,6 @@ const ParkModel=(()=>{
   };
  }
  function prefs(raw,reduced=false){return {...graphicsPrefs(raw),motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced,thoughtDisplay:['always','change','hidden'].includes(raw?.thoughtDisplay)?raw.thoughtDisplay:'always'}}
- return {SAVE,PREF,FAVORITES,FAVORITE_LIMIT,canFavorite,normalizeFavorites,toggleFavorite,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,ARRIVAL,arrivalShoreX,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,staffRoles,staffCandidates,staffRoleFor,staffApplicants,buildingTagIds,buildingTags,buildingTagGuide,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,rideMaxAge,setRideMaxAge,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,constructing,HOARD_RISE,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,maintainable,condition,conditionRating,durability,resistance,rideHappinessMultiplier,isDown,downReasons,setDownReason,tickWear,repairCost,finishRepair,repairBuilding,graphicsPreset};
+ return {SAVE,PREF,FAVORITES,FAVORITE_LIMIT,canFavorite,normalizeFavorites,toggleFavorite,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,ARRIVAL,arrivalShoreX,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,staffRoles,staffCandidates,staffRoleFor,staffApplicants,buildingTagIds,buildingTags,buildingTagGuide,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,rideMaxAge,setRideMaxAge,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,constructing,HOARD_RISE,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,weather,maintainable,condition,conditionRating,durability,resistance,rideHappinessMultiplier,isDown,downReasons,setDownReason,tickWear,repairCost,finishRepair,repairBuilding,graphicsPreset};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;

@@ -1,0 +1,31 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const dir=path.join(__dirname,'../games/gpt-theme-park'),M=require(path.join(dir,'model.js')),W=require(path.join(dir,'simulation/time-climate/weather-system.js'));
+assert.equal(M.weather,W);
+assert.deepEqual(Object.keys(W.types),['sunny']);
+assert.equal(W.types.sunny.lightMultiplier,1);assert.equal(W.types.sunny.precipitation,0);assert.equal(W.types.sunny.cloudCover,0);
+assert.deepEqual(Array.from({length:12},(_,i)=>W.season(i+1).id),['winter','winter','spring','spring','spring','summer','summer','summer','autumn','autumn','autumn','winter']);
+for(const s of Object.values(W.seasons))assert.deepEqual(s.weights,{sunny:100});
+const s=M.defaults(),noRandom=()=>{throw Error('Single weather type must not consume random numbers')};
+for(let i=0;i<730;i++){
+ s.minutes=i*1440;const date=M.clock(s.minutes);
+ assert.equal(W.update(s,date,noRandom).id,'sunny');assert.deepEqual(s.weather,{day:i+1,id:'sunny'});
+ const current=s.weather;W.update(s,date,noRandom);assert.equal(s.weather,current);
+}
+assert.equal(W.select({unknown:100,sunny:0},noRandom),'sunny');
+assert.equal(W.select({unknown:100,sunny:100},noRandom),'sunny');
+const saved=M.normalize(JSON.parse(JSON.stringify(s)));assert.deepEqual(saved,s);
+assert.equal(W.update(saved,M.clock(saved.minutes),noRandom).id,'sunny');
+assert.equal(W.restore({day:1,id:'sunny'},s.minutes),null);
+assert.equal(W.restore({day:s.weather.day,id:'unknown'},s.minutes),null);
+const old=M.normalize({...M.defaults(),minutes:1505});assert(!old.weather);W.update(old,M.clock(old.minutes),noRandom);assert.deepEqual(old.weather,{day:2,id:'sunny'});
+const malformed=M.normalize({...old,weather:{day:2,id:'rain'}});assert(!malformed.weather);
+const storage=new Map(),store={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)};
+assert(M.saveMap(store,'Weather test',old).ok);assert.deepEqual(M.savedMaps(store)[0].park.weather,old.weather);
+const legacy=M.defaults();assert(M.saveMap(store,'Legacy test',legacy).ok);assert.deepEqual(M.savedMaps(store)[0].park.weather,{day:1,id:'sunny'});
+const read=n=>fs.readFileSync(path.join(dir,n),'utf8'),app=read('app.js'),html=read('index.html'),sw=read('park-sw.js');
+assert(app.includes('M.weather.update(state,c)'));assert(app.includes("$('weather-status')"));
+assert(html.includes('id="weather-status">Spring · Sunny'));
+const modules=['calendar','weather-types','climate-profiles','weather-system'].map(n=>'simulation/time-climate/'+n+'.js?v=1');
+let prior=-1;for(const url of modules){const index=html.indexOf(url);assert(index>prior);prior=index;assert(sw.includes("'"+url+"'"))}assert(prior<html.indexOf('model.js?v=76'));
+console.log('Weather foundation: four seasons, 730 sunny days, daily persistence, legacy saves, invalid weather and HUD/cache wiring passed.');

@@ -34,7 +34,7 @@ assert(!M.saveMap(store,'quick park',s).ok,'unrelated save cannot replace an exi
 const updated={...paths,cash:42};
 assert(M.saveMap(store,'Quick park',updated,'Quick park').ok);
 assert.deepEqual(M.savedMaps(store).map(entry=>entry.name),['Quick park','Second park','Previous park (legacy save)']);
-assert.deepEqual(M.savedMaps(store)[0].park,updated);
+assert.deepEqual(M.savedMaps(store)[0].park,{...updated,weather:{day:M.clock(updated.minutes).day,id:'sunny'}});
 assert.equal(M.savedMaps(store)[2].park.cash,1234);
 assert(!M.saveMap({getItem:store.getItem,setItem(){throw Error('blocked')}},'Third park',s).ok);
 const html=fs.readFileSync(path.join(dir,'index.html'),'utf8'),app=fs.readFileSync(path.join(dir,'app.js'),'utf8');for(const name of ['model.js','scene.js','app.js']){assert(html.includes(name));new vm.Script(fs.readFileSync(path.join(dir,name),'utf8'))}

@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const dir=path.join(__dirname,'../games/gpt-theme-park'),C=require(path.join(dir,'simulation/calendar.js')),M=require(path.join(dir,'model.js'));
+const dir=path.join(__dirname,'../games/gpt-theme-park'),C=require(path.join(dir,'simulation/time-climate/calendar.js')),M=require(path.join(dir,'model.js'));
 const D=C.MINUTES_PER_DAY;
 assert.equal(C.DAYS_PER_CYCLE,365);
 assert.equal(M.clock,C.clock);
@@ -25,6 +25,6 @@ const read=n=>fs.readFileSync(path.join(dir,n),'utf8'),app=read('app.js'),html=r
 assert(app.includes("option.textContent=name+' · '+M.clock(park.minutes).date"));
 assert(app.includes("$('day').textContent=c.date+' · '+phase"));
 assert(html.includes('id="day">May 1 · Preview'));
-assert(html.indexOf('simulation/calendar.js?v=1')<html.indexOf('model.js?v=75'));
-assert(sw.includes("'simulation/calendar.js?v=1'"));
+assert(html.indexOf('simulation/time-climate/calendar.js?v=1')<html.indexOf('model.js?v=76'));
+assert(sw.includes("'simulation/time-climate/calendar.js?v=1'"));
 console.log('Park calendar: all 365 dates, midnight, month and cycle rollover, elapsed time, save compatibility and HUD wiring passed.');
