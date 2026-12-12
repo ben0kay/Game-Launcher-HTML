@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.70
+# GPT Theme Park — v0.5.71
+
+Panels can opt into the shared entrance in `navy.css` with `data-panel-enter="left"`, `"right"`, or `"bottom"`. The panel keeps its existing visibility and focus handling. Entrances respect the system reduced-motion preference.
 
 Settings includes optional time-of-day shadows. With a stencil-capable WebGL context, buildings, scenery, and the park boundary cast ground shadows that rotate with the park clock and fade out at night.
 

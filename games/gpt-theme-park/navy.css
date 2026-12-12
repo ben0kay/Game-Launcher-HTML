@@ -58,7 +58,7 @@ dialog{background:var(--chrome);border:1px solid var(--border);border-radius:12p
 .tool[aria-pressed=true]{background:linear-gradient(145deg,var(--category-bg),#2b4056);border-color:var(--category);color:#fff9ef;box-shadow:inset 0 1px #ffffff23,0 2px 0 #142234}
 .tool[aria-pressed=true]:after{content:'';position:absolute;height:3px;border-radius:3px;bottom:2px;left:19%;right:19%;background:var(--category)}
 .tool[data-cat=manage]{border-left-color:#4c6178}
-#category-panel{border-top:2px solid var(--category);animation:panel-arrive .16s ease-out}
+#category-panel{border-top:2px solid var(--category)}
 #category-title{color:var(--category);font-size:14px;font-weight:850;letter-spacing:.01em}
 #category-panel .item{position:relative;border:1px solid #4b6179;background:linear-gradient(150deg,#30485f,#20344c);border-radius:7px;box-shadow:0 2px 0 #102036;transition:background .14s,border-color .14s,transform .14s;overflow:hidden}
 #category-panel .item[aria-pressed=true]{border-color:var(--category);background:linear-gradient(150deg,var(--category-bg),#29405a);box-shadow:inset 0 0 0 1px var(--category)}
@@ -73,11 +73,10 @@ dialog{background:var(--chrome);border:1px solid var(--border);border-radius:12p
 .menu button.primary{background:linear-gradient(145deg,#3c7490,#28526f);box-shadow:0 3px 0 #102840}.menu button .icon{color:#f4ce83}.game-updates summary span{color:#f3d494}
 @media(hover:hover) and (pointer:fine){.tool:hover,.tool[aria-pressed=true]:hover{border-color:var(--category);transform:translateY(-1px)}.tool:hover .icon{transform:translateY(-1px) scale(1.12)}#category-panel .item:not(:disabled):hover{border-color:var(--category);background:linear-gradient(145deg,#3c526a,#2d435b);transform:translateY(-1px)}.square:hover,.camera-tools button:hover{border-color:#a3bfd0;transform:translateY(-1px)}}
 .tool:not(:disabled):active,.camera-tools button:not(:disabled):active,#category-panel .item:not(:disabled):active{transform:translateY(1px);box-shadow:none}
-@keyframes panel-arrive{from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(min-width:761px){.bottom{width:min(1250px,100%)}.tool{height:38px;gap:7px;font-size:12px}.tool .icon{width:21px;height:21px}.camera-tools button{min-height:38px}.bottom>.panel{padding:7px 9px}.catalogue{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:5px}.item{min-height:49px;padding:4px 9px;gap:9px}.item strong{font-size:12px}.item small{font-size:10px}.park-guide{min-width:138px}.stat b{font-size:16px}}
 @media(max-width:760px){.tool{height:44px;border-radius:5px;font-size:9px;gap:2px}.bottom-tools{gap:2px;padding:3px}.tool .icon{width:20px;height:20px}.item-art{width:43px;height:32px}.item{min-height:43px;padding:4px 5px;gap:5px}.clock-head>span.clock-orb{width:22px;height:22px}.clock-orb .icon{width:14px;height:14px}.park-guide{display:none}.catalogue{max-height:108px}.item strong{font-size:10px}.item small{font-size:9px}}
 @media(max-width:360px){.item-art{width:33px;height:26px}.clock-head>span.clock-orb{display:none}.tool{font-size:8px}}
-@media(prefers-reduced-motion:reduce){.tool,.tool .icon,.item,.square,.camera-tools button,.speed button{transition:none!important}#category-panel{animation:none!important}.tool:hover,.tool:hover .icon,#category-panel .item:hover,.square:hover,.camera-tools button:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.tool,.tool .icon,.item,.square,.camera-tools button,.speed button{transition:none!important}.tool:hover,.tool:hover .icon,#category-panel .item:hover,.square:hover,.camera-tools button:hover{transform:none}}
 
 /* Scenery is a reusable nested catalogue, not a long list. */
 .scenery-tabs{display:flex;gap:4px;margin:0 0 6px;min-width:0;overflow-x:auto}
@@ -295,16 +294,28 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
 #condition-meter[data-rating=fair],#condition-meter[data-rating=worn]{background:#e9ad61}
 #condition-meter[data-rating=poor],#condition-meter[data-rating=critical],#condition-meter[data-rating=failed]{background:#e47c7c}
 
-.park-insights{position:absolute;z-index:2;inset:35px 0 0 auto;display:flex;flex-direction:row-reverse;align-items:center;gap:8px;max-width:100%;pointer-events:none}
+.park-insights{position:fixed;z-index:2;inset:0 max(10px,env(safe-area-inset-right)) 0 auto;display:flex;flex-direction:row-reverse;align-items:center;gap:8px;max-width:100%;pointer-events:none}
 .insight-buttons{display:grid;gap:6px;pointer-events:auto}
 .insight-buttons .square{width:44px;height:44px}
+.insight-buttons .square:hover{transform:none}
 .insight-buttons .square[aria-expanded="true"]{border-color:#8edbec;background:#31546c}
 .insight-buttons #happiness-toggle .icon{color:#ffd17a}
-.insight-window{width:min(290px,calc(100vw - 78px));max-height:100%;overflow:auto;overscroll-behavior:contain;pointer-events:auto;padding:10px 12px;background:linear-gradient(150deg,#253e58,#15263c);border:1px solid #59758c;border-radius:9px;box-shadow:0 5px 22px #07132688}
+.insight-window{width:min(290px,calc(100vw - 78px - env(safe-area-inset-right)));max-height:calc(100dvh - 24px);overflow:auto;overscroll-behavior:contain;pointer-events:auto;padding:10px 12px;background:linear-gradient(150deg,#253e58,#15263c);border:1px solid #59758c;border-radius:9px;box-shadow:0 5px 22px #07132688}
 .insight-window p,.insight-demand-row small{display:block;margin:3px 0;color:var(--muted);font-size:11px}
 .insight-line{display:flex;gap:8px;justify-content:space-between;align-items:center;font-size:13px}
 .insight-window meter{display:block;width:100%;height:11px;margin:3px 0}
 .insight-demand-row{border-top:1px solid var(--line);padding:5px 0}
 .insight-buttons button:focus-visible,.insight-window button:focus-visible{outline:2px solid #a6f5ff;outline-offset:2px}
-.placement-active .park-insights{display:none}
-@media(max-width:760px){.park-insights{top:44px;gap:5px}.insight-window{padding:7px 9px}}
+@media(max-width:760px){.park-insights{right:max(6px,env(safe-area-inset-right));gap:5px}.insight-window{padding:7px 9px}}
+
+/* Panels opt in with their screen edge. Visibility stays owned by the panel. */
+[data-panel-enter="left"]{--panel-enter-x:calc(-100% - 24px)}
+[data-panel-enter="right"]{--panel-enter-x:calc(100% + 72px)}
+[data-panel-enter="bottom"]{--panel-enter-y:calc(100% + 150px)}
+@media(prefers-reduced-motion:no-preference){
+ [data-panel-enter]:not([hidden]){animation:park-panel-enter .23s cubic-bezier(.18,.75,.24,1) both}
+}
+@keyframes park-panel-enter{
+ from{opacity:0;translate:var(--panel-enter-x,0px) var(--panel-enter-y,0px)}
+ to{opacity:1;translate:0 0}
+}
