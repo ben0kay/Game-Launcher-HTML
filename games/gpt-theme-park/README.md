@@ -603,3 +603,7 @@ Construction stages, placement overlays and shared model thumbnails now have ded
 ### v0.5.139 — VIS-08F
 
 Scene coordination, rendering modules and the shared visual registry are integrated and covered by renderer parity tests.
+
+## v0.5.141 — NATURE-01 growth visibility fix
+
+The explicit Placement animations setting now controls Shade Tree growth consistently with path placement; OS reduced motion supplies the initial default, not a second veto. The first render frame starts the 1.4-second timeline at seedling size and elapsed steps are capped at 100 ms to keep delayed or interrupted frames from skipping the animation. Cached meshes, permanent placement and other asset behavior remain unchanged. Browser verification outstanding.

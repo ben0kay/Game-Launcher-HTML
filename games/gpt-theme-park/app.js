@@ -463,7 +463,7 @@
   // End single-building placement, but preserve the catalogue and its group.
   // clearTool restores the existing footer without rebuilding or closing its cards.
   if(item.cat!=='scenery')clearTool();
-  growthFX.add(r.build,item,performance.now(),settings.pathMotion&&!reduced);
+  growthFX.add(r.build,item,performance.now(),settings.pathMotion);
   rebuild();
   const message=item.name+(M.constructing(r.build)?' construction started':' built');
   const next=item.track?' · Tap the track marker to build the circuit':
@@ -1133,7 +1133,7 @@
  updateParkAudio(now,run,paused||loadDialog.open);
  if(!inPark&&run&&settings.motion){angle=(angle+dt*.15)%(Math.PI*2);dirty=true}
  const hadFX=!!fx;fx=inPark?pathFX.frame(now,settings.pathMotion):null;if(fx||hadFX)dirty=true;
- const hadGrowth=!!growthFrame;growthFrame=inPark?growthFX.frame(now,settings.pathMotion&&!reduced):null;if(growthFrame||hadGrowth)dirty=true;
+ const hadGrowth=!!growthFrame;growthFrame=inPark?growthFX.frame(now,settings.pathMotion):null;if(growthFrame||hadGrowth)dirty=true;
  const flowing=inPark&&run&&settings.motion&&!reduced&&S.waterAnimating?.();
  if(inPark&&run&&(S.hoardingAnimating?.()||flowing))dirty=true;
  if(inPark&&S.stepFocus?.(dt))dirty=true;

@@ -1,14 +1,15 @@
 'use strict';
 // Real-time cosmetic placement only; never changes asset occupancy, cost or save state.
 const ParkSceneryGrowth=(()=>{
- const DURATION=950,MAX_ACTIVE=24;
+ const DURATION=1400,MAX_ACTIVE=24,MAX_FRAME_STEP=100;
  function eligible(item){return item?.cat==='scenery'&&item.tags?.includes('nature')&&item.placementEffect==='grow'}
  function scaleAt(progress){
   const t=Math.max(0,Math.min(1,progress));
   if(t===1)return 1;
-  // Quick sprout, organic ease-out, and a tiny settle at full size.
-  const base=.06+.94*(1-Math.pow(1-t,3));
-  return base+.065*Math.sin(Math.PI*t)*Math.sin(Math.PI*t);
+  // Visible seedling, sustained growth and gentle spring settle at the end.
+  const rise=Math.min(1,t/.84),smooth=rise*rise*(3-2*rise);
+  const settle=t>.84?.035*Math.sin(Math.PI*(t-.84)/.16):0;
+  return .07+.93*smooth+settle;
  }
  function poseAt(x,z,scale){return {x:x*(1-scale),y:0,z:z*(1-scale),side:[scale,0,0],up:[0,scale,0],forward:[0,0,scale]}}
  function create(){
@@ -17,16 +18,19 @@ const ParkSceneryGrowth=(()=>{
   function add(build,item,now,enabled=true){
    if(!enabled||!build||!eligible(item)||!Number.isFinite(now))return false;
    active=active.filter(e=>e.build!==build);
-   active.push({build,start:now});
+   active.push({build,last:null,elapsed:0});
    if(active.length>MAX_ACTIVE)active.shift();
    revision++;return true;
   }
   function frame(now,enabled=true){
    if(!enabled){clear();return null}
-   const next=active.filter(e=>now-e.start<DURATION);
+   // Begin on the first presentation frame, not the click timestamp. A slow
+   // rebuild or background-tab gap must not consume the whole animation.
+   for(const e of active){if(e.last!==null)e.elapsed+=Math.min(MAX_FRAME_STEP,Math.max(0,now-e.last));e.last=now}
+   const next=active.filter(e=>e.elapsed<DURATION);
    if(next.length!==active.length){active=next;revision++}
    if(!active.length)return null;
-   return {id:revision,entries:active.map(e=>({build:e.build,scale:scaleAt((now-e.start)/DURATION)}))};
+   return {id:revision,entries:active.map(e=>({build:e.build,scale:scaleAt(e.elapsed/DURATION)}))};
   }
   return {add,frame,clear};
  }
