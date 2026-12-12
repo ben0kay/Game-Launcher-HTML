@@ -1,0 +1,3 @@
+/* Non-interactive world label; the shared 3D footprint outline is rendered separately. */
+#asset-hover-label{position:fixed;left:0;top:0;z-index:2;pointer-events:none;max-width:min(260px,80vw);padding:5px 10px;border-radius:7px;background:#172b40f5;color:#eaf6ff;border:1px solid #799eaf;box-shadow:0 2px 7px #10253855;font-size:12px;font-weight:700;line-height:1.3;text-align:center;white-space:normal}
+#asset-hover-label::after{content:'';position:absolute;left:calc(50% - 3px);bottom:-4px;width:6px;height:6px;background:#172b40;border-right:1px solid #799eaf;border-bottom:1px solid #799eaf;transform:rotate(45deg)}

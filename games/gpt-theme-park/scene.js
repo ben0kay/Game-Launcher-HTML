@@ -15,6 +15,7 @@ const ParkScene=(()=>{
  const loc={};
  let size={w:0,h:0},triangles=0;
  let staticMesh,spinMesh,landMesh,gridMesh,plotMesh,buildMesh,ghostMesh,fxMesh;
+ let hoverOutline=null,hoverKey=null;
  let accessMesh,selectedMesh,selectionOutline,carMeshes,coachMesh,carnivalMesh,waterMesh;
  let landKey='',plotKey='',buildKey='',ghostKey='',rideKey='',selectionKey='',carnivalKey='',waterKey=-1;
  const {makeProgram}=ParkShaders.create(gl,ParkGeometry.materials);
@@ -126,7 +127,7 @@ const ParkScene=(()=>{
  });
  const growthMeshes=ParkSceneryGrowth.meshes({upload,release:releaseMesh,footprint:ParkModel.footprint,build:b=>object(b)});
  function waterAnimating(){return !!waterMesh?.count}
- function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map(),selection=null,minutes=720,vehicles=[],parcels=[],landTool=false,carnivals=null,placementMotion=animate,dynamicShadows=false,graphics=null,growth=null){
+ function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map(),selection=null,minutes=720,vehicles=[],parcels=[],landTool=false,carnivals=null,placementMotion=animate,dynamicShadows=false,graphics=null,growth=null,hovered=null){
  triangles=0;drawCalls=0;resize(quality);
  if(gl.isContextLost())return;
  const {lighting,sun,directional,reflection,ground}=lightingPass.apply(menu,minutes,graphics,lightingSupported,size.h,view.span);
@@ -162,7 +163,7 @@ const ParkScene=(()=>{
   if(reflection)gl.uniform1f(loc.uReflections,reflection);
   if(ground)gl.uniform1f(loc.uGroundDetail,ground);
  }
- if(menu){growthMeshes.clear();crowd.clear();mesh(staticMesh);mesh(spinMesh,angle);return triangles}
+ if(menu){if(hoverOutline)releaseMesh(hoverOutline);hoverOutline=hoverKey=null;growthMeshes.clear();crowd.clear();mesh(staticMesh);mesh(spinMesh,angle);return triangles}
  updateModelProfile(graphics);
  const ownedKey=parcels.map(p=>p.x+':'+p.z).join(',');
  if(landKey!==ownedKey){
@@ -233,6 +234,9 @@ const ParkScene=(()=>{
    return distances;
   });
  }
+ const hover=hovered!==selection?hovered:null;
+ const hk=hover?hover.id+':'+ParkModel.ownerKey(hover)+':'+hover.rot:null;
+ if(hoverKey!==hk){if(hoverOutline)releaseMesh(hoverOutline);hoverOutline=hover?upload(()=>selectOutline(hover,true)):null;hoverKey=hk}
  const sk=revision+':'+growthKey+':'+selectedKey;
  if(selectionKey!==sk){
   selectedMesh=replace(selectedMesh,()=>{
@@ -276,6 +280,7 @@ const ParkScene=(()=>{
  }
  construction.drawBarriers(mesh);
  mesh(carnivalMesh);
+ if(hoverOutline)overlay(hoverOutline);
  if(selection)overlay(selectionOutline);
  for(const b of builds){
   if(ParkModel.constructing(b)){

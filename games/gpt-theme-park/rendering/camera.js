@@ -1,6 +1,7 @@
 'use strict';
 // Orthographic camera and CSS-pixel world projection. Input gestures stay in app.js.
 const ParkCamera=(()=>{
+ const assetHeight=(item,id)=>item.height??(item.cat==='paths'?.2:item.cat==='shops'?3.5:id==='tree'?4:1.1);
  function create(canvas,ParkModel){
   const {STARTER:S,FRONTAGE:F,TILE}=ParkModel;
   const camera={x:S.x+S.w/2,z:S.z+S.h/2+2,yaw:.58,span:45};
@@ -34,7 +35,7 @@ const ParkCamera=(()=>{
  function rotate(a){cancelFocus();camera.yaw=(camera.yaw+a)%(Math.PI*2)}
  function zoom(f){cancelFocus();camera.span=Math.max(7,Math.min(Math.max(420,420/aspect()),camera.span*f))}
  function pan(dx,dy){cancelFocus();const unit=2*camera.span/Math.max(1,canvas.clientHeight),c=Math.cos(camera.yaw),s=Math.sin(camera.yaw),v=dy*unit/Math.sin(elev);camera.x=Math.max(ParkModel.LAND.minX-10,Math.min(ParkModel.LAND.maxX+10,camera.x-dx*unit*c-v*s));camera.z=Math.max(ParkModel.LAND.minZ-10,Math.min(ParkModel.LAND.maxZ+10,camera.z+dx*unit*s-v*c))}
- function hitStructure(clientX,clientY,builds){const p=pick(clientX,clientY);if(!p)return null;const sx=Math.sin(camera.yaw)/Math.tan(elev),sz=Math.cos(camera.yaw)/Math.tan(elev);let best=null,depth=-Infinity;for(const b of builds){const item=ParkModel.items[b.id];if(!item||item.cat==='paths')continue;const f=ParkModel.footprint(b.id,b.x,b.z,b.rot),height=item.height??(item.cat==='shops'?3.5:b.id==='tree'?4:1.1);let lo=0,hi=height;for(const [v,d,a,e] of [[p.x,sx,f.x*2,(f.x+f.w)*2],[p.z,sz,f.z*2,(f.z+f.h)*2]]){if(Math.abs(d)<1e-8){if(v<a||v>e){lo=1;hi=0}}else{const t1=(a-v)/d,t2=(e-v)/d;lo=Math.max(lo,Math.min(t1,t2));hi=Math.min(hi,Math.max(t1,t2))}}if(lo<=hi&&hi>depth){depth=hi;best=b}}return best}
+ function hitStructure(clientX,clientY,builds){const p=pick(clientX,clientY);if(!p)return null;const sx=Math.sin(camera.yaw)/Math.tan(elev),sz=Math.cos(camera.yaw)/Math.tan(elev);let best=null,depth=-Infinity;for(const b of builds){const item=ParkModel.items[b.id];if(!item||item.cat==='paths')continue;const f=ParkModel.footprint(b.id,b.x,b.z,b.rot),height=assetHeight(item,b.id);let lo=0,hi=height;for(const [v,d,a,e] of [[p.x,sx,f.x*2,(f.x+f.w)*2],[p.z,sz,f.z*2,(f.z+f.h)*2]]){if(Math.abs(d)<1e-8){if(v<a||v>e){lo=1;hi=0}}else{const t1=(a-v)/d,t2=(e-v)/d;lo=Math.max(lo,Math.min(t1,t2));hi=Math.min(hi,Math.max(t1,t2))}}if(lo<=hi&&hi>depth){depth=hi;best=b}}return best}
  function pick(clientX,clientY){const r=canvas.getBoundingClientRect(),a=r.width/r.height;if(!r.width||!r.height)return null;const u=((clientX-r.left)/r.width*2-1)*camera.span*a,v=-((1-(clientY-r.top)/r.height*2)*camera.span)/Math.sin(elev),c=Math.cos(camera.yaw),s=Math.sin(camera.yaw);return {x:camera.x+u*c+v*s,z:camera.z-u*s+v*c}}
  function project(x,y,z){const r=canvas.getBoundingClientRect(),a=r.width/Math.max(1,r.height),c=Math.cos(camera.yaw),s=Math.sin(camera.yaw),dx=x-camera.x,dz=z-camera.z;return {x:r.left+r.width*(.5+(dx*c-dz*s)/(2*camera.span*a)),y:r.top+r.height*(.5-(-dx*s*Math.sin(elev)+y*Math.cos(elev)-dz*c*Math.sin(elev))/(2*camera.span)),span:camera.span}}
  // Preserve the title diorama framing and actual drawing-buffer aspect ratio.
@@ -44,6 +45,6 @@ const ParkCamera=(()=>{
  }
  return {fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,project,hitStructure,applyProjection,get span(){return camera.span}};
  }
- return {create};
+ return {create,assetHeight};
 })();
 if(typeof module!=='undefined')module.exports=ParkCamera;

@@ -635,3 +635,7 @@ New assembly assets default to `construction.geometry:'generic'` (no special mod
 ### RES-05 · Funded discoveries
 
 Fund Rides and staff a connected Research Centre to discover the Ferris wheel design. Cash is charged by funded working time and qualified, occupied posts contribute to the shared effort. The park saves each field's selected design, points, checkpoints and random state. `assets/progression/research.js` defines technologies and funding. `simulation/progression/research-work.js` handles discovery and funding. The Ferris wheel needs its blueprint for new construction, and existing wheels remain usable. Blueprint purchases open in RES-06.
+
+## v0.5.150 — Asset hover labels
+
+`ui/inspectors/asset-hover.js` owns a 500 ms mouse dwell and one non-interactive projected name bubble using the existing asset registry and shared structure picker (including path fallback). `rendering/overlays.js` shares selection footprint geometry with a quieter hover style; scene caches one independent temporary outline without rebuilding static assets. Hover cancels on placement, demolition, patrol editing, modal dialogs, camera changes, pointer leave, touch and hidden tabs; selected objects keep their existing outline. No save or simulation changes. Browser visual verification outstanding.

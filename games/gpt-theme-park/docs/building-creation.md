@@ -99,3 +99,7 @@ Use a catalogue category or group `future: ['Display name', ...]` list for unimp
 ### Asset Codex thumbnails
 
 The codex generates static model thumbnails automatically through the registered visual builder and `ParkScene.preview`. Supply a reusable `preview` hook only when a static build alone omits moving or context-dependent parts; reuse the actual geometry. The session cache is shared with catalogue thumbnails. No separate image file or asset-specific codex wiring is required. Nonvisual tools or unavailable models retain their catalogue icon.
+
+### Asset hover feedback
+
+Placed assets automatically inherit the shared delayed name bubble and muted selection-style footprint outline from their registry name, footprint, height and existing inspector picker. Do not add asset-specific hover handlers. Touch keeps the normal tap-to-inspect behavior.
