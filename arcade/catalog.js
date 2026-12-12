@@ -9178,6 +9178,41 @@ const GAMES = [
             "items": [
               "Add a compact sports theme with mini-golf, bowling or a small interactive sports arena. Guests participate in timed sessions using the shared attraction/service system; vary appeal, stamina use, capacity and pricing, with themed scenery and readable playful animations."
             ]
+          },
+          {
+            "id": "gpt-park-extra-13",
+            "title": "Idea 13 — Security cameras",
+            "items": [
+              "Add placeable CCTV cameras on poles or buildings with a visible coverage overlay and optional live camera view. Cameras detect nearby security incidents and alert existing guards through their job system; they do not replace guards. Keep surveillance checks lightweight and use existing security alerts."
+            ]
+          },
+          {
+            "id": "gpt-park-extra-14",
+            "title": "Idea 14 — Seasons & yearly park calendar",
+            "items": [
+              "Introduce spring, summer, autumn and winter driven by the in-game calendar, with gradual changes in daylight, temperature, foliage and weather. Let seasons modestly influence visitor clothing, attendance, drink demand and attraction preferences; keep the park playable year-round and save the current date."
+            ]
+          },
+          {
+            "id": "gpt-park-extra-15",
+            "title": "Idea 15 — Seasonal meshes, props & events",
+            "items": [
+              "Add seasonal variants of selected existing meshes, such as blossoming trees, autumn leaves and snow-covered roofs, using shared asset IDs and automatic visual swaps. Add optional seasonal decorations, stalls and themed props for spring festivals, summer holidays, Halloween and winter celebrations. Reuse existing attraction and scenery mechanics without duplicating buildings or changing their footprints."
+            ]
+          },
+          {
+            "id": "gpt-park-extra-16",
+            "title": "Idea 16 — Optional timed park challenges",
+            "items": [
+              "Add an optional Challenges panel with data-driven objectives, in-game day limits, progress tracking and modest rewards. Example: give 1,000 unique child visitors a balloon within 60 in-game days, tracked through real balloon transactions and guest age IDs. Include other challenges for attendance, ride usage, cleanliness, happiness and profits; save progress, prevent duplicate counts and avoid penalties for declining or failing optional challenges."
+            ]
+          },
+          {
+            "id": "gpt-park-extra-17",
+            "title": "Idea 17 — Tour guide staff",
+            "items": [
+              "Recruit tour guides using the existing staff framework, with shifts, wages and stamina. Allow guides to lead small groups of interested visitors along reachable routes between selected rides, exhibits and landmarks, pausing at stops to provide entertainment or educational value. Let guests leave tours to meet needs, keep group pathing inexpensive and show tour status in the staff inspector."
+            ]
           }
         ]
       }
