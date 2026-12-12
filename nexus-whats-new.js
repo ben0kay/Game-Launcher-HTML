@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-rmb-orbit","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.42 enables right-mouse camera orbit outside placement mode.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-thought-display","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.41 adds always-visible, on-change and hidden visitor thought bubble settings.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-functional-benches","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.40 adds a shared facility registry and two reservable seats on park and ornate benches.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-skyloop-thrills","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.39 gives Skyloop a taller lift hill, bigger inversion and faster circuit while preserving its compact footprint.","href":"games/gpt-theme-park/index.html"},

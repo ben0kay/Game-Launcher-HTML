@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.41
+# GPT Theme Park — v0.5.42
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -257,3 +257,7 @@ Skyloop keeps its 12 × 12 tile footprint, station, three cars, twelve seats, $8
 ## v0.5.41 — Visitor thought display
 
 Settings offers Always show (existing default), On change (three real seconds including a 0.6-second fade), and Hidden (no bubble projection or DOM creation). The preference is device-local, uses the existing settings store, and does not affect guest thoughts, needs or inspector detail. Changed-only history survives viewport culling and is pruned when guests depart; it is reset on changing modes or maps. Reduced/decorative-motion-off uses an immediate hide at expiry. Paused parks can expire bubbles without redrawing WebGL. Browser visual testing remains outstanding.
+
+## v0.5.42 — Right-mouse camera orbit
+
+In normal play, hold RMB and drag horizontally to orbit the current camera centre using the existing yaw control. RMB remains reserved for cancellation/undo in placement, relocation, track editing and removal modes; patrol editing is also excluded. Middle drag pans, wheel zooms or rotates a placement, and mobile gestures are unchanged. Browser verification outstanding.

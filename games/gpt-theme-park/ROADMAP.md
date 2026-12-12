@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.41. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.42. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -469,3 +469,5 @@ Placement orientation (v0.5.38): shared directional metadata, wheel rotation, ma
 Taller lift, steeper descent, enlarged inversion and faster 22-second circuit within the original footprint. Skyloop remains the compact starter coaster; larger layouts and custom track construction remain future work.
 
 Visitor thought display (v0.5.41): device-local Always, On change and Hidden preferences; transient bubbles expire without changing simulation or inspector detail.
+
+Camera controls (v0.5.42): right-drag orbit in normal play, right-click cancel/undo in construction, existing pan/zoom and touch gestures retained.

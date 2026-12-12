@@ -40,3 +40,17 @@ console.log('Touch queue gestures: pan, no-op tap, straight snapping, pinch canc
  for(const [name,xx,yy] of [['pointerdown',...center(entry)],['pointermove',center(entry)[0]+40,center(entry)[1]],['pointerup',center(entry)[0]+40,center(entry)[1]]])accessHandlers[name]({pointerType:'touch',pointerId:1,button:0,clientX:xx,clientY:yy,altKey:false,preventDefault(){}});
  assert.equal(api.selected(),null);assert(panEvents.length);assert.equal(park.builds.length,1);
  console.log('Ride access shortcuts: rotated tiles, warning, touch switch, no accidental placement, same-tool build, pan and other tools passed.');
+
+// RMB orbit shares the pointer handlers, but never consumes a placement cancel.
+const orbitHandlers={},turns=[],cancelled=[],undos=[],middlePans=[],normalClicks=[];
+const orbitCtx={...ctx,canvas:{...canvas,addEventListener:(k,v)=>orbitHandlers[k]=v},S:{...S,rotate:a=>turns.push(a),pan:(...v)=>middlePans.push(v)},cancelled,undos,normalClicks};
+const orbit=vm.runInNewContext('(()=>{let gesture=false,pinchDistance=0,pathDrag=null,lastPointer=null,trackEdit=null,moving=null,selected=null,removing=false,patrolDraft=null;const pointers=new Map();const isPath=()=>selected==="queue",isQueue=()=>isPath(),isLand=()=>selected==="land",setCategory=()=>{cancelled.push(1);selected=null;moving=null;removing=false},undoPoint=()=>undos.push(1),build=p=>normalClicks.push(p);'+helpers+events+';return {mode:m=>{selected=m==="placement"?"burger":null;moving=m==="move"?{}:null;trackEdit=m==="track"?{}:null;removing=m==="remove";patrolDraft=m==="patrol"?{}:null}}})()',orbitCtx);
+const mouse=(name,x,y,button=2)=>orbitHandlers[name]({pointerType:'mouse',pointerId:1,button,clientX:x,clientY:y,altKey:false,preventDefault(){}});
+const drag=(button=2)=>{mouse('pointerdown',100,100,button);mouse('pointermove',150,110,button);mouse('pointerup',150,110,button)};
+const tap=()=>{mouse('pointerdown',100,100);mouse('pointerup',100,100)};
+drag();assert.equal(turns.length,1);assert.equal(turns[0],.4);tap();assert.equal(turns.length,1);assert.equal(normalClicks.length,0);
+for(const m of ['placement','move','track','remove','patrol']){orbit.mode(m);drag();assert.equal(turns.length,1,m+' must not orbit')}
+for(const m of ['placement','move','remove']){orbit.mode(m);tap()}
+assert.equal(cancelled.length,3);orbit.mode('track');tap();assert.equal(undos.length,1);
+orbit.mode('normal');drag(1);assert.equal(middlePans.length,1);
+console.log('RMB orbit, normal click, construction cancel, track undo, patrol exclusion and middle pan passed.');
