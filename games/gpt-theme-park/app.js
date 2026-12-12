@@ -154,7 +154,7 @@
   list.replaceChildren();
   loadEntries.forEach(({name,park},i)=>{
    const option=document.createElement('option');
-   option.value=String(i);option.textContent=name+' · Day '+M.clock(park.minutes).day;
+   option.value=String(i);option.textContent=name+' · '+M.clock(park.minutes).date;
    list.append(option);
   });
   loadDialog.showModal();
@@ -254,7 +254,7 @@
   }
  }
  function paintGuests(){const stats=visitors.stats();hudValue('guest-count',stats.inside);paintInsights(stats);const t=visitors.transport?.stats();$('guest-entrance').textContent=visitors.network.roots.length?(t&&t.passengers?'Arrivals · '+t.parked+' parked cars':'Visitors arriving by road'):'Connect a path to the main gate';}
- function paintClock(){const c=M.clock(state.minutes);const phase=S.daylight(state.minutes).phase;$('day').textContent='Day '+c.day+' · '+phase;$('time').textContent=c.time;const symbol=$('clock-symbol');if(symbol){symbol.setAttribute('href',phase==='Night'||phase==='Dusk'?'#i-moon':'#i-sun');symbol.dataset.phase=phase}hudValue('cash','$'+state.cash.toLocaleString('en-US'));for(const b of document.querySelectorAll('[data-speed]'))b.setAttribute('aria-pressed',String(+b.dataset.speed===state.speed))}
+ function paintClock(){const c=M.clock(state.minutes);const phase=S.daylight(state.minutes).phase;$('day').textContent=c.date+' · '+phase;$('time').textContent=c.time;const symbol=$('clock-symbol');if(symbol){symbol.setAttribute('href',phase==='Night'||phase==='Dusk'?'#i-moon':'#i-sun');symbol.dataset.phase=phase}hudValue('cash','$'+state.cash.toLocaleString('en-US'));for(const b of document.querySelectorAll('[data-speed]'))b.setAttribute('aria-pressed',String(+b.dataset.speed===state.speed))}
  function rebuild(){buildingProjects=state.builds.filter(M.constructing);visitors.updateNetwork(state.builds);crew.sync(state.builds,visitors.network,visitors.rides.rides);paintGuests();occupied=M.occupancy(state);revision++;paintClock();updateGhost();invalidate()}
  function showPark(s,name=null){showInsight(null);stopParkAudio();clearThoughts();currentMap=name;renderCount=0;perfStart=0;state=M.normalize(s)||M.defaults();crew=ParkStaff.create(state);closeStaff();inPark=true;pathFX.clear();fx=null;visitors=V.create({cap:phone.matches?20:36,vehicleArrivals:true,onPayment:fee=>{state.cash+=fee;paintClock()}});closeGuest();closeStructure();lastGuestPaint=0;document.body.classList.add('park-active');$('title-screen').hidden=true;$('park-screen').hidden=false;setCategory(null);syncViewport();if(phone.matches)S.entrance();else S.fit(state.parcels);lastPointer=null;rebuild();lastMinute=Math.floor(state.minutes);$('return-menu').focus({preventScroll:true});invalidate()}
  function showTitle(){S.cancelFocus?.();showInsight(null);stopParkAudio();inPark=false;closeStaff();closeStructure();pathFX.clear();fx=null;closeGuest();clearThoughts();clearRideMarkers();document.body.classList.remove('park-active');clearTool();syncViewport();$('park-screen').hidden=true;$('title-screen').hidden=false;refreshLoad();$('new-park').focus({preventScroll:true});invalidate()}

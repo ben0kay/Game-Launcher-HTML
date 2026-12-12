@@ -4,6 +4,7 @@ const ParkModel=(()=>{
  const AssetRegistry=typeof ParkAssetRegistry!=='undefined'?ParkAssetRegistry:require('./assets/registry.js');
  const definitions=typeof ParkAssetDefinitions!=='undefined'?ParkAssetDefinitions:require('./assets/definitions.js');
  const {items,catalogue}=AssetRegistry.create(definitions);
+ const {clock}=typeof ParkCalendar!=='undefined'?ParkCalendar:require('./simulation/calendar.js');
  const SAVE='gpt-theme-park-save-v1',MAPS='gpt-theme-park-maps-v1',PREF='gpt-theme-park-settings-v1',SIZE=80,TILE=2,GRID=SIZE/TILE;
  // Keep local tile coordinates stable while surrounding land is reserved for future expansion.
  const LAND=Object.freeze({minX:-266,maxX:346,minZ:-338,maxZ:280}),STARTER=Object.freeze({x:0,z:0,w:SIZE,h:SIZE}),FRONTAGE=Object.freeze({gateX:40,gateZ:80,roadZ:90,roadWidth:8,bayX:40,bayZ:84,bayWidth:44,bayDepth:4,parkingX:40,parkingZ:124,parkingWidth:92,parkingDepth:44,driveways:Object.freeze([4,76]),parkingRows:Object.freeze([105,118,130,143]),parkingAisles:Object.freeze([111.5,136.5]),coachStops:Object.freeze([27,53]),crossingWidth:9});
@@ -795,7 +796,6 @@ const ParkModel=(()=>{
   };
  }
  function prefs(raw,reduced=false){return {...graphicsPrefs(raw),motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced,thoughtDisplay:['always','change','hidden'].includes(raw?.thoughtDisplay)?raw.thoughtDisplay:'always'}}
- function clock(minutes){const m=Math.floor(minutes)%1440;return {day:Math.floor(minutes/1440)+1,time:String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}}
  return {SAVE,PREF,FAVORITES,FAVORITE_LIMIT,canFavorite,normalizeFavorites,toggleFavorite,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,ARRIVAL,arrivalShoreX,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,staffRoles,staffCandidates,staffRoleFor,staffApplicants,buildingTagIds,buildingTags,buildingTagGuide,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,rideMaxAge,setRideMaxAge,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,constructing,HOARD_RISE,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,maintainable,condition,conditionRating,durability,resistance,rideHappinessMultiplier,isDown,downReasons,setDownReason,tickWear,repairCost,finishRepair,repairBuilding,graphicsPreset};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;

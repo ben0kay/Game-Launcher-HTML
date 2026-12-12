@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.116
+# GPT Theme Park — v0.5.117
+
+The park clock and saved-map picker now display a repeating 365-day calendar. New parks begin May 1 at 09:00; existing saves derive their date from their unchanged absolute `minutes` value. `simulation/calendar.js` exposes `clock(minutes)` via `ParkModel.clock`, returning the existing elapsed `day` and `time` plus one-based `month`, `dayOfMonth`, `dayOfYear` and display `date`. December 31 rolls into January 1 and February always has 28 days. Calendar dates are presentation and future climate inputs only; construction, wear, repairs, visitor timers and daylight retain their existing time base. No years, weather or seasonal effects are added.
 
 Path placement help now explains the current click/tap step, including moving the mouse to preview an area and clicking the end tile. Queue help explains continuous extension and Done. Tile totals, prices, validation and placement behavior are unchanged.
 
