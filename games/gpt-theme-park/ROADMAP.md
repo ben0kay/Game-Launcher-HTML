@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.122. WEATHER-01 implements calendar-driven seasons, a sunny-only weather registry, daily weighted selection, persistence and a compact HUD indicator; later weather visuals and gameplay remain deferred. CODEX-03 adds lazy registry-model thumbnails shared with the build catalogue. CODEX-02 adds asset metadata and shared selected-structure descriptions. Repeating 365-day park calendar starts May 1; future seasons and climate can consume the shared date fields without resetting elapsed simulation time. Connected ride queues display an automatic entrance arch at the guest-facing end; this is visual-only. CODEX-01 adds the main-menu Guide and registry-backed Assets tab. Ten Scenery catalogue groups and shared planned cards are implemented; existing scenery visuals and mechanics remain unchanged. Attractions catalogue groups and planned-item placeholders are implemented; only the existing carnival game is buildable. Shop catalogue groups (Food, Drink, Sweets, Clothing, Gifts, Photo Shops, Premium Luxury) are implemented; empty groups are reserved for future content. Facilities catalogue groups and reusable planned-item cards are implemented; planned services remain unimplemented. Ride catalogue groups (Scenic, Thrill, Gentle, Children) are implemented; Scenic is reserved for future assets. Existing ride mechanics are unchanged. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.123. Major Plan 3 expanded to ten planned progression phases, including reusable research/milestone requirements; this is documentation only. WEATHER-01 implements calendar-driven seasons, a sunny-only weather registry, daily weighted selection, persistence and a compact HUD indicator; later weather visuals and gameplay remain deferred. CODEX-03 adds lazy registry-model thumbnails shared with the build catalogue. CODEX-02 adds asset metadata and shared selected-structure descriptions. Repeating 365-day park calendar starts May 1; future seasons and climate can consume the shared date fields without resetting elapsed simulation time. Connected ride queues display an automatic entrance arch at the guest-facing end; this is visual-only. CODEX-01 adds the main-menu Guide and registry-backed Assets tab. Ten Scenery catalogue groups and shared planned cards are implemented; existing scenery visuals and mechanics remain unchanged. Attractions catalogue groups and planned-item placeholders are implemented; only the existing carnival game is buildable. Shop catalogue groups (Food, Drink, Sweets, Clothing, Gifts, Photo Shops, Premium Luxury) are implemented; empty groups are reserved for future content. Facilities catalogue groups and reusable planned-item cards are implemented; planned services remain unimplemented. Ride catalogue groups (Scenic, Thrill, Gentle, Children) are implemented; Scenic is reserved for future assets. Existing ride mechanics are unchanged. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -273,47 +273,93 @@ Play Area launched in v0.5.76 with the walk-up Mini Swing Roundabout. The catego
 - Run seeded small and expanded park scenarios with sparse vs well-equipped facilities, varied age profiles, groups, rides and long walking distances. Check need recovery, realistic activity mixes, seating turnover, happy and unhappy exits, affordability, accessible service use and absence of stuck guests.
 - Benchmark increasing guest counts up to a 500-visitor stress target on representative maps; track decision time, path queries, FPS, triangles and memory on desktop and phone separately. Use shared routes, bounded reservations and staggered updates; keep all features fun at normal game speed and avoid increasing live visitor limits before measured performance supports it. Verify save compatibility and offline/mobile play.
 
-## Major Plan 3 — Research, Refits & Park Progression
+## Major Plan 3 — Research, Upgrades & Park Progression
 
-**Planned — 6 phases** · `gpt-park-research`
+**Planned — 10 phases** · `gpt-park-research`
 
-Discover new attractions, retrofit working rides and grow the park through a few clear investment choices. Six small passes inspired by Theme Park World. This plan expands Major Plan 1’s economy and progression phase and uses Major Plan 2’s visitor demand when available.
+A shared park-specific progression foundation for research, milestone rewards, asset unlock requirements and individual building upgrades. Build a staffed Research Centre, expose progress through a compact flask panel, and preserve existing assets and saves. Ten ordered phases; integrate existing staff, facility, ride and asset systems instead of creating parallel mechanics.
 
-### Phase 1 — Research desk
+### Phase 1 — Universal unlock requirements & progression foundation (RES-01)
 
-**Planned** · `gpt-park-research-01`
+**Planned** · `gpt-park-research-foundation`
 
-Add a compact Research panel under Manage with two tracks: Discover Attractions and Improve Existing Rides. Fund one project at a time from park cash, show cost and time remaining, and advance it on the park clock. Save the active project and completed unlocks using stable IDs. When Major Plan 4 Phase 6C is available, assigned scientists advance this same project through the Research Lab.
+- Create a data-driven progression foundation for every asset category, not just rides. Add optional `unlockRequirements` to the existing asset definition; omitted or empty requirements mean available from the start. A requirement may reference a completed research project or an achieved milestone by stable ID. Support explicit `all` and `any` groups, including combinations, with a single validated evaluator returning availability and unmet requirements. Do not store a hardcoded locked flag or duplicate the asset catalogue.
+- Example: Aquarium requires both `research:unlock_aquarium` and `milestone:peak_visitors_1000`; a decoration may require only a milestone, and a new ride may require only research. Allow several assets to share one requirement. Research project prerequisites use the same evaluator; validate unknown IDs, invalid groups and circular dependencies, and ensure the starter economy, Recruitment Centre and Research Centre are not gated behind their own research.
+- Store park-specific completed research, achieved milestone IDs and permanently granted asset IDs in normalized save data; never derive unlock status from device-local favorites or mutate shared definitions. Once legitimately earned, an asset remains available even if attendance, cash or rating later falls. Preserve every existing asset ID and existing starter availability; do not retroactively lock existing builds or prevent loading, moving or demolishing them. Enforce locks in the authoritative new-placement path, including favorites, bulk tools and direct placement calls; loading and relocating already-owned assets must use a distinct trusted path rather than a generic bypass.
+- Use focused modules under `assets/progression/` for definitions and `simulation/progression/` for shared requirement evaluation and save state. Keep the model facade small. Test research-only, milestone-only, combined all/any, invalid references, old saves, independent parks and placement bypass attempts. No live research or asset locks need to be enabled yet.
 
-### Phase 2 — New attraction blueprints
-
-**Planned** · `gpt-park-research-02`
-
-Unlock one original gentle ride, such as a Windmill Glider, through research. Add it to the existing build catalogue when the project completes. Show its footprint, build cost, capacity and audience in the preview. Keep the starter catalogue available, including existing food stands.
-
-### Phase 3 — Retrofit an operating ride
-
-**Planned** · `gpt-park-research-03`
-
-Start with a Skyloop quicker-loading upgrade. Research unlocks the design park-wide, then the player pays to install it on an individual ride from its inspector. Stop new admissions, let riders finish and resolve the queue safely before work starts. Show an entrance work marker, restore the prior operating setting on completion and save the refit state.
-
-### Phase 4 — Meaningful upgrade choices
-
-**Planned** · `gpt-park-research-04`
-
-Add one alternative refit, such as reduced wear instead of quicker loading, with visible costs and benefits. Reuse ride cycle and condition logic. Connect mechanic installation to Major Plan 4 Phase 6B, and use a timed work order while staffing is disabled.
-
-### Phase 5 — Park milestones and guest demand
+### Phase 2 — Milestones & park statistics (RES-02)
 
 **Planned** · `gpt-park-research-05`
 
-Try a few optional milestones, such as operating a gentle ride and a thrill ride together. Reward them with research funding or new project options. Reuse Plan 2 guest demand when available to surface choices like more gentle rides or shorter queues in the Research panel.
+- Add a reusable milestone registry and cached park-statistic providers. Distinguish concurrent visitors currently inside the park, peak concurrent visitors, lifetime admissions, completed operating assets, cumulative sales/profit and other future metrics. Define precisely what each metric counts; do not count people outside the gate, staff or total lifetime visitors toward a concurrent-visitor target.
+- Persist historical peaks, cumulative counters and achieved milestone IDs; update from existing simulation events or bounded aggregate updates, not per-asset or per-visitor polling each frame. Support target thresholds, prerequisite milestones and one-time rewards. Examples: reach 100 concurrent visitors, reach 1,000 concurrent visitors, operate one gentle and one thrill ride, or reach a future park-rating threshold. Display progress as current/best versus target, with explanatory labels and a completed state.
+- Keep milestone unlocks independent of the Research Centre and research funding. Reuse the requirements evaluator so milestones can unlock buildings directly, unlock research projects, or combine with research. Optional one-time funding rewards must be idempotent and saved; no double reward after reload.
+- The 1,000-concurrent-visitor example is a future stretch milestone, not an immediately attainable live goal: current visitor limits and the Plan 2 performance benchmark must be respected. Do not raise caps or gate starter content behind unreachable targets. Pilot reachable thresholds and validate milestone tracking across save/load, visitor departures, demolition, pauses and accelerated time.
 
-### Phase 6 — Signature projects and balancing
+### Phase 3 — Research panel, locked cards & progression UI (RES-03)
+
+**Planned** · `gpt-park-research-01`
+
+- Add a compact flask/test-tube Research button on the right-side management HUD, opening a shared research/progression panel with Discover Assets, Upgrades, Milestones and Completed tabs. Keep the current compact desktop and mobile layout; use existing panel, icon, focus and scrolling patterns. Show project cost, prerequisites, work required, progress, remaining estimate when meaningful, and exact waiting reasons. One active funded project per park initially; no automatic background work without staff.
+- Keep implemented locked assets visible in their correct build category with a real model preview, name, footprint, cost, padlock and concise unmet requirements. Clicking the card opens its research project or milestone details rather than placement; make favorites honor the same lock and display. Distinguish locked implemented assets from unimplemented Coming later cards. On completion, refresh the current catalogue without closing it or losing subgroup selection.
+- Reuse the existing Assets Codex metadata and preview pipeline. Show static requirement descriptions in the main-menu Codex without inventing a park state, and actual unlocked/locked status in a loaded park. Show all/any requirements clearly, with partial progress such as peak visitors 420 / 1,000 and completed checks. Keep existing assets unlocked and do not create fake project content or simulate a working lab yet.
+
+### Phase 4 — Research Centre & scientist recruitment (RES-04)
+
+**Planned** · `gpt-park-research-centre`
+
+- Implement an always-available Research Centre under Facilities → Staff, initially a suggested 4×3 footprint with three scientist posts. Register a stable asset ID, description, actual model, capacity, frontage, construction and maintenance using the existing asset, facility, rendering and inspector contracts. The building inspector shows assigned staff and opens the same global Research panel as the flask button; no second research UI.
+- Enable the existing Scientist staff role through Recruitment Centre, with stable applicant IDs, qualifications, hiring cost and wages using the shared staff roster, needs, walking, lounge and persistence systems. Do not duplicate staff simulation or introduce a scientist-only path graph. Coordinate with Major Plan 4 Phase 6C; this phase establishes the building and recruitment, not actual research work.
+- Prevent progression deadlocks: the Research Centre and Recruitment Centre require no research or milestone. Support multiple centres in the data model while keeping one active project. Validate construction, connected frontage, safe deletion/move, recruitment, saved staff, and desktop/mobile placement.
+
+### Phase 5 — Funded research & scientist work (RES-05)
+
+**Planned** · `gpt-park-research-work`
+
+- Define research projects by stable ID, title, description, track, research cost, work requirement in scientist-hours, optional prerequisites and rewards. Reuse the progression evaluator for prerequisites. Fund one project at a time, deduct the fee once, persist paid status and accumulated work, and clearly define cancellation or switching (initially disallow switching until completion or explicit cancellation; no accidental double payment). Research completion grants its ID atomically, then resolves dependent unlocks.
+- Scientists must physically reach a completed, connected, operational Research Centre and occupy an assigned post before contributing. Use shared staff assignments and job reservations; no progress from en-route, absent, resting or unqualified staff. Suggested skill multipliers: 0.70, 0.85, 1.00, 1.15, 1.30 for five qualification levels. Sum active contributions; use elapsed park minutes rather than render frames. Show scientists working/capacity and effective research rate.
+- Pause without losing progress when no scientist is working, a centre is disconnected, closed, under construction, removed, or the clock is paused. Reassign workers safely and allow breaks via existing staff systems. Preserve progress after save/load and avoid duplicate reservations, research charges or completion notifications. The default game must require a working scientist; any future explicit staffing-disabled scenario may use a deliberate alternative, never an implicit free timer.
+- Implement the scientist work provider together with Major Plan 4 Phase 6C, not a duplicate research engine. Keep project data in `assets/progression/research-projects.js` and work in `simulation/progression/` or existing shared job modules. Test one and multiple scientists, skill effects, pause/speed, loss of access, removal, and save/load.
+
+### Phase 6 — First unlockable assets & combined requirements (RES-06)
+
+**Planned** · `gpt-park-research-02`
+
+- Pilot three distinct implemented unlock paths using the existing asset registry: a research-only original gentle ride (e.g. Windmill Glider), a milestone-only decorative asset, and an asset requiring both research and a reachable milestone. These are examples, not finalized content or prices. Each needs stable IDs, a real model, description, footprint, appropriate shared capabilities and a clear unlock requirement; remove any matching planned placeholder only when the asset is implemented.
+- Keep every current starter building available. Demonstrate automatic catalogue/Codex unlocks, individual and shared blueprint requirements, permanent availability and independent progression per park. Verify unaffordable and locked states separately: unlocking grants the right to build, not a free building. Reuse guest demand and existing ride/facility systems; do not write bespoke unlock handlers.
+
+### Phase 7 — Reusable upgrade registry & building inspector (RES-07)
+
+**Planned** · `gpt-park-research-upgrades`
+
+- Separate researching an upgrade design from applying that upgrade. Define stable upgrade IDs, eligible asset IDs or supported capabilities, optional research/milestone requirements, installation cost, work duration, effects and mutually exclusive groups in `assets/progression/upgrades.js`. Support per-building upgrades and reserve explicit park-wide scope for later. Avoid arbitrary callbacks or hardcoded asset-specific stat logic; validate supported effect keys and compatibility.
+- Expose an Upgrades section in the existing building inspector with locked, available, installing and installed states, visible current/proposed stats and costs. Save installed IDs and active work on the individual building and preserve them during relocation. One building's upgrade does not automatically modify others. Prevent duplicate purchase, incompatible combinations and unknown saved effects; old buildings have no upgrades by default.
+- Add a shared effective-stat calculation over existing baseline ride/service/maintenance definitions; preserve base asset definitions and guest price controls. Do not enable effects before installation completes. Test eligibility, persistence, same-type building independence, lock enforcement and no change to baseline behavior.
+
+### Phase 8 — First retrofit & mechanic installation (RES-08)
+
+**Planned** · `gpt-park-research-03`
+
+- Pilot the existing Skyloop quicker-loading design: research unlocks installation park-wide, then the player pays to retrofit an individual ride through its inspector. Suggested effect is 20% faster boarding, subject to balancing. Use the shared upgrade registry and effective-stat interface, not a Skyloop-specific research branch.
+- Connect installation to Major Plan 4 Phase 6B mechanic work orders. Stop new admissions, finish active rides and safely resolve the queue; use the existing independent shutdown reasons or an explicitly owned refit reason without clearing manual, breakdown or hazard closures. A mechanic travels to the work site, installs the upgrade and leaves safely; show progress and an entrance work marker. Reopen only if previous operating state and access permit. Preserve paid cost and progress across pause, loss of worker/access, cancellation policy, demolition and save/load. A timed alternative belongs only to a deliberate staffing-disabled mode if that mode exists.
+- Test no double charge, no instant upgrade before work completes, no stranded guests or staff, interrupted work and recovery, save during installation, and multiple copies of the same ride.
+
+### Phase 9 — Meaningful upgrade choices & advanced prerequisites (RES-09)
+
+**Planned** · `gpt-park-research-04`
+
+- Add an alternative refit such as reinforced machinery reducing wear instead of faster loading; optionally add food service efficiency or seating improvements using supported shared effects. Show costs, benefits, tradeoffs and incompatible choices; reuse condition, durability, ride cycle and service logic. Tune baseline values rather than multiplying effects accidentally.
+- Extend project and upgrade prerequisites through the shared all/any evaluator, including staged research chains and milestone gates. Consider park-wide improvements such as staff training only with an explicit global scope and shared modifier API. Keep prerequisites and unlock requirements distinct from ongoing operational conditions and construction affordability.
+- Use Major Plan 2 visitor demand to surface useful research recommendations once the relevant statistics exist. Test combined requirements, incompatible upgrades, progression deadlocks, balanced stacking, and that choices stay meaningful without compulsory micromanagement.
+
+### Phase 10 — Signature projects, progression balancing & verification (RES-10)
 
 **Planned** · `gpt-park-research-06`
 
-Try one late-game blueprint, such as a lantern-lit garden railway. Balance it against upgrading existing rides and buying land. Check saved projects and refits, queue recovery, paused and accelerated time, compact phone controls and offline reload.
+- Add a late-game blueprint such as a lantern-lit garden railway using a research chain plus a suitable milestone. Balance discovery, individual upgrades, operating costs and land expansion; expand content across scenery, facilities, shops and attractions using the same requirement definitions. Treat thresholds and prices as tunable, not hardcoded engine rules.
+- Review attainable milestones against actual visitor limits and benchmark capacity before enabling stretch targets such as 1,000 concurrent guests. Ensure a new park can earn money, hire scientists and start research without needing an unavailable asset. Preserve completed unlocks through attendance drops, demolition, future catalogue changes and old saves.
+- Run end-to-end checks for all requirement types, duplicate reward/charge prevention, research progress, refits, queue safety, staff breaks, paused/accelerated calendar time, multiple saved parks, compact desktop/mobile controls and offline reload. Document extension recipes for a research project, milestone, asset requirement and upgrade; report actual performance and browser verification. Keep all phases planned until implemented.
 
 ## Major Plan 4 — Staff, Facilities & Park Operations
 
@@ -379,8 +425,8 @@ The shared staff dispatcher reserves reachable breakdown jobs, routes mechanics 
 
 **Planned** · `gpt-park-staff-research`
 
-- Build a Research Lab and assign a scientist to a lab post. Scientists advance the funded Major Plan 3 project while on duty. Discover Attractions unlocks new ride blueprints, and Improve Existing Rides unlocks upgrade designs for mechanics to install.
-- Use the existing research queue, funding, progress and unlock IDs. Pause staffed research when there is no eligible scientist, preserve progress across breaks and shifts, and show the reason in the Research panel. Keep timed research for parks with staffing disabled.
+- Coordinate with Major Plan 3 RES-04 and RES-05: implement the Research Centre, scientist recruitment and shared job provider there, using the existing staff role, routing, reservations and lounge/break systems. This staff phase integrates and verifies the same implementation rather than creating a second lab, research panel or project engine.
+- Only eligible scientists physically working at connected operational centres contribute to the single funded park project. Preserve work across breaks, access loss, removal and save/load. Default gameplay requires staffed research; an explicit future staffing-disabled mode may provide a deliberate timed alternative. Reuse the shared progression evaluator for asset and upgrade unlocks.
 
 ### Phase 7 — Staff happiness and development
 

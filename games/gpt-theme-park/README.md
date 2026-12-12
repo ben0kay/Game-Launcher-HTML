@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.122
+# GPT Theme Park — v0.5.123
+
+Planning only: Major Plan 3 is expanded to ten ordered Research, Upgrades & Park Progression phases in ROADMAP.md and the Arcade Ideas catalogue. Proposed asset requirements support research, milestones and all/any combinations, with permanent per-park unlocks. The staff research phase references the same Research Centre and scientist work. No research, milestone or upgrade gameplay has been implemented by this update.
 
 WEATHER-01: `simulation/time-climate/` owns `calendar.js` (unchanged repeating calendar), `weather-types.js` (registered weather properties), `climate-profiles.js` (four seasonal weight tables) and `weather-system.js` (daily selection and save validation). Sunny is the only implemented weather, weighted 100 in every season. The HUD shows season and weather while retaining time and day/night phase. A loaded/started park initializes weather on its first clock update; daily selection uses absolute elapsed day, and named saves retain the current day and weather ID. Old saves require no migration. To add weather, register its definition and adjust seasonal weights. No lighting, temperature, precipitation, forecast, visitor or ride changes.
 
