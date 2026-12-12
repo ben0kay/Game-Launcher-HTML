@@ -771,7 +771,9 @@ Clean code and folder organization are mandatory deliverables of every CORE phas
 
 ### CORE-07 — Asset versioning & save migrations
 
-**Planned** · `core-07`
+**Implemented in v0.5.127** · `core-07`
+
+See the [save compatibility guide](docs/save-compatibility.md) for migration rules, slot protection and rollback constraints.
 
 - Formalize versioned asset layouts and registered migration rules around current normalization. Move existing recruitment centre, staff lounge and Ferris wheel footprint migrations into compatibility metadata while retaining their stable IDs and legacy layouts. Define explicit rules for future footprint or capability changes; never silently resize an occupied building.
 - Keep save keys, map slots, visitor/staff data, tile-key mapping, routes, prices, favorites and research/upgrade records where present. Test old save fixtures, malformed/unknown versions, round-trip normalization and no destructive partial loads. Preserve the original save on failure; document migration/version conventions and rollback constraints.

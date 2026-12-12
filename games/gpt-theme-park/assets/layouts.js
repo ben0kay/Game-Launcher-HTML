@@ -1,0 +1,10 @@
+'use strict';
+
+// Layout 1 predates the on-disk layout marker. Each target keeps its own
+// footprint, ports, capabilities and visuals in the asset catalogue.
+const ParkAssetLayouts=Object.freeze({
+ recruitment:Object.freeze({current:2,legacy:Object.freeze({1:'recruitment_legacy'})}),
+ staff_lounge:Object.freeze({current:2,legacy:Object.freeze({1:'staff_lounge_legacy'})}),
+ ferris_wheel:Object.freeze({current:2,legacy:Object.freeze({1:'ferris_wheel_legacy'})})
+});
+if(typeof module!=='undefined')module.exports=ParkAssetLayouts;

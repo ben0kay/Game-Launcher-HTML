@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.125
+# GPT Theme Park — v0.5.127
 
 Planning only: Major Plan 3 is expanded to ten ordered Research, Upgrades & Park Progression phases in ROADMAP.md and the Arcade Ideas catalogue. Proposed asset requirements support research, milestones and all/any combinations, with permanent per-park unlocks. The staff research phase references the same Research Centre and scientist work. No research, milestone or upgrade gameplay has been implemented by this update.
 
@@ -80,7 +80,10 @@ Independent WebGL browser game. The arcade continues to launch `../gpt-theme-par
 - `coaster.js` — authored Skyloop track and perimeter definition; delegates motion to Track Core.
 - `assets/definitions.js` — build and save-only asset definitions.
 - `assets/registry.js` — validation and derived build catalogue.
-- `model.js` — grid, construction, finances and saves, with existing catalogue accessors.
+- `assets/layouts.js` — current layout numbers and legacy asset IDs.
+- `persistence/migrations.js` — park format and asset layout compatibility rules.
+- `persistence/map-slots.js` — named map storage, legacy slot reads and safe replacement.
+- `model.js` — grid, construction, finances and world validation for restored parks.
 - `transport.js` — authored vehicle routes, parking reservations and group arrivals.
 - `shops.js` — walk-up shop access, short counter queues, sales and need relief.
 - `visitors.js` — shared path graph, guest profiles, arrivals, walking and departure.
@@ -545,6 +548,11 @@ Open **Park Guide → Milestones** in a loaded park. The first goals are five an
 
 `audio/soundtrack/config.js` holds device-local defaults (enabled, 25% relative volume, shuffle, 2.5-second fades). `registry.js` owns stable track IDs and named playlists; `manager.js` owns non-spatial streaming media inputs, lifecycle, shuffle and transitions. `ui/soundtrack-settings.js` binds the existing Audio tab and storage. The existing ParkAudio master mixer is shared; positional voice selection/culling is untouched. Music continues during in-game pause and suspends in hidden tabs. The registry starts empty; add MP3 files under `audio/soundtrack/tracks/` and register game-relative URLs. Menu and general are automatic; theme, seasonal and event overrides are future integration hooks. Browser listening and actual MP3 testing remain outstanding.
 
+
 ## v0.5.126 — Research discovery roadmap
 
 Major Plan 3 RES-03–10 specifies category-only autonomous research, qualified scientists, recurring funding, increasing breakthrough probability with guaranteed completion, and separate one-time blueprint acquisition before construction or individual retrofit. The shared research tree and discovery inbox show discovery, acquisition and availability distinctly. RES-01 and RES-02 remain implemented and unchanged. No research gameplay or save-schema changes are introduced by this roadmap revision. See [Major Plan 3](ROADMAP.md#major-plan-3--research-upgrades--park-progression) and mirrored Arcade Ideas.
+
+## v0.5.127 — CORE-07 save compatibility
+
+Legacy Recruitment Centres, Staff Lounges and Ferris wheels keep their footprint, pose and stable compatibility ID. Named saves preserve other slots even if this game version cannot open them. See the [save compatibility guide](docs/save-compatibility.md) for layout markers, format revisions and rollback constraints.

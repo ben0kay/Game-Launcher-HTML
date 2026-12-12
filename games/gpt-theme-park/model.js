@@ -4,6 +4,10 @@ const ParkModel=(()=>{
  const AssetRegistry=typeof ParkAssetRegistry!=='undefined'?ParkAssetRegistry:require('./assets/registry.js');
  const definitions=typeof ParkAssetDefinitions!=='undefined'?ParkAssetDefinitions:require('./assets/definitions.js');
  const {items,catalogue}=AssetRegistry.create(definitions);
+ const layouts=typeof ParkAssetLayouts!=='undefined'?ParkAssetLayouts:require('./assets/layouts.js');
+ const Migrations=typeof ParkSaveMigrations!=='undefined'?ParkSaveMigrations:require('./persistence/migrations.js');
+ const MapSlots=typeof ParkMapSlots!=='undefined'?ParkMapSlots:require('./persistence/map-slots.js');
+ const {stamp,restoreBuilding}=Migrations.create(items,layouts);
  const Progression=typeof ParkProgression!=='undefined'?ParkProgression:require('./simulation/progression/state.js');
  const progressionDefinitions=typeof ParkProgressionDefinitions!=='undefined'?ParkProgressionDefinitions:require('./assets/progression/definitions.js');
  const progression=Progression.create(items,progressionDefinitions);
@@ -287,7 +291,7 @@ const ParkModel=(()=>{
    for(const tag of buildingTagIds(id))examples.get(tag).add(items[id].name);
   return Object.values(tagDefinitions).map(tag=>({...tag,examples:[...examples.get(tag.id)]}));
  }
- const defaults=()=>({version:3,minutes:540,speed:1,cash:100000,builds:[],progression:progression.normalize(),statistics:Statistics.normalize()});
+ const defaults=()=>({version:Migrations.currentVersion,minutes:540,speed:1,cash:100000,builds:[],progression:progression.normalize(),statistics:Statistics.normalize()});
  function footprint(id,x,z,rot=0){const i=items[id];if(!i)return null;return {x,z,w:rot%2?i.h:i.w,h:rot%2?i.w:i.h}}
  const publicPath=id=>items[id]?.capabilities?.placement==='publicPath';
  const same=(a,b)=>!!a&&!!b&&a.x===b.x&&a.z===b.z;
@@ -572,8 +576,7 @@ const ParkModel=(()=>{
   return changed;
  }
  function newBuild(s,id,x,z,rot){
-  const build={id,x,z,rot},duration=constructionTime(id);
-  if(id==='recruitment'||id==='staff_lounge'||id==='ferris_wheel')build.layout=2;
+  const build=stamp({id,x,z,rot}),duration=constructionTime(id);
   if(duration)build.completesAt=s.minutes+duration;
   if(items[id].track)build.route={points:[],complete:false};
   return build;
@@ -728,8 +731,8 @@ const ParkModel=(()=>{
    if(Number.isFinite(source[key]))build[key]=Math.min(max,Math.max(min,key==='condition'?source[key]:Math.round(source[key])));
   }
  }
- function normalize(s){if(!s||![1,2,3].includes(s.version)||!Number.isFinite(s.minutes)||s.minutes<0||!Number.isFinite(s.cash)||s.cash<0||![0,1,2,4].includes(s.speed))return null;
- const out={version:3,minutes:s.minutes,cash:s.cash,speed:s.speed,builds:[],progression:progression.normalize(s.version===1?undefined:s.progression),statistics:Statistics.normalize(s.statistics)};const savedWeather=weather.restore(s.weather,s.minutes);if(savedWeather)out.weather=savedWeather;if(s.version===1)return out;if(!Array.isArray(s.builds)||s.builds.length>2*KEY_COUNT)return null;
+ function normalize(s){if(!s||!Migrations.supports(s.version)||!Number.isFinite(s.minutes)||s.minutes<0||!Number.isFinite(s.cash)||s.cash<0||![0,1,2,4].includes(s.speed))return null;
+ const out={version:Migrations.currentVersion,minutes:s.minutes,cash:s.cash,speed:s.speed,builds:[],progression:progression.normalize(s.version===1?undefined:s.progression),statistics:Statistics.normalize(s.statistics)};const savedWeather=weather.restore(s.weather,s.minutes);if(savedWeather)out.weather=savedWeather;if(s.version===1)return out;if(!Array.isArray(s.builds)||s.builds.length>2*KEY_COUNT)return null;
  if(s.parcels!==undefined){
   if(!Array.isArray(s.parcels)||s.parcels.length>KEY_COUNT/(PLOT*PLOT))return null;
   const ownedPlots=new Set(),parcels=[];
@@ -739,7 +742,28 @@ const ParkModel=(()=>{
   }
   if(parcels.length)out.parcels=parcels;
  }
- const routes=[];const map=new Map();for(const raw of s.builds){if(!raw)return null;const b=raw.id==='recruitment'&&raw.layout!==2?{...raw,id:'recruitment_legacy'}:raw.id==='staff_lounge'&&raw.layout!==2?{...raw,id:'staff_lounge_legacy'}:raw.id==='ferris_wheel'&&raw.layout!==2?{...raw,id:'ferris_wheel_legacy'}:s.version<3&&raw.id==='queue'?{...raw,id:'plaza'}:raw;const r=validateFootprint(out,b.id,b.x,b.z,b.rot,map,true);if(!r.ok)return null;const n=out.builds.length,entry={id:b.id,x:b.x,z:b.z,rot:b.rot};if(b.id==='recruitment'||b.id==='staff_lounge'||b.id==='ferris_wheel')entry.layout=2;if(constructing(b)&&b.completesAt>out.minutes)entry.completesAt=Math.min(b.completesAt,out.minutes+constructionTime(b.id));if(items[b.id].track)routes.push([entry,b.route]);setGuestPrice(entry,b.price);setRideMaxAge(entry,b.maxRideAge);if(items[b.id].carnival)copyCarnivalSettings(entry,b);if(typeof b.open==='boolean')entry.open=b.open;copyLifecycle(entry,b);if(b.id==='queue'){if(typeof b.owner!=='string'||!Number.isInteger(b.order)||b.order<0)return null;entry.owner=b.owner;entry.order=b.order}for(const key of Object.keys(visitLimits))setVisitSetting(entry,key,b[key]);out.builds.push(entry);register(map,entry,n)}
+ const routes=[],map=new Map();
+ for(const raw of s.builds){
+  const b=restoreBuilding(raw,s.version);
+  if(!b||!validateFootprint(out,b.id,b.x,b.z,b.rot,map,true).ok)return null;
+  const entry=stamp({id:b.id,x:b.x,z:b.z,rot:b.rot}),item=items[b.id];
+  if(constructing(b)&&b.completesAt>out.minutes)entry.completesAt=Math.min(b.completesAt,out.minutes+constructionTime(b.id));
+  if(item.track)routes.push([entry,b.route]);
+  setGuestPrice(entry,b.price);
+  setRideMaxAge(entry,b.maxRideAge);
+  if(item.carnival)copyCarnivalSettings(entry,b);
+  if(typeof b.open==='boolean')entry.open=b.open;
+  copyLifecycle(entry,b);
+  if(b.id==='queue'){
+   if(typeof b.owner!=='string'||!Number.isInteger(b.order)||b.order<0)return null;
+   entry.owner=b.owner;
+   entry.order=b.order;
+  }
+  for(const key of Object.keys(visitLimits))setVisitSetting(entry,key,b[key]);
+  const index=out.builds.length;
+  out.builds.push(entry);
+  register(map,entry,index);
+ }
  const access=accessMap(out);for(const b of out.builds)if(items[b.id].cat==='scenery'&&cells(footprint(b.id,b.x,b.z,b.rot)).some(k=>access.has(k)))return null;
  const validation={parcels:out.parcels,builds:out.builds.filter(b=>!publicPath(b.id))};
  for(const [b,raw] of routes){
@@ -771,35 +795,8 @@ const ParkModel=(()=>{
   if(staff.length)out.staff=staff;
  }
  return out}
- function read(store,key){try{return JSON.parse(store.getItem(key))}catch{return null}}
- function write(store,key,value){try{store.setItem(key,JSON.stringify(value));return true}catch{return false}}
- const mapName=value=>typeof value==='string'?value.trim():'';
- const mapKey=name=>name.toLowerCase();
- function savedMaps(store){
-  const raw=read(store,MAPS),maps=[];
-  if(Array.isArray(raw)){
-   for(const entry of raw){
-    const name=mapName(entry?.name),park=normalize(entry?.park);
-    if(name&&name.length<=60&&park)maps.push({name,park});
-   }
-  }
-  const legacy=normalize(read(store,SAVE));
-  if(legacy)maps.push({name:'Previous park (legacy save)',park:legacy,legacy:true});
-  return maps;
- }
- function saveMap(store,name,state,currentName=null){
-  name=mapName(name);
-  if(!name||name.length>60)return {ok:false,reason:'Enter a map name of up to 60 characters'};
-  const park=normalize(state);
-  if(!park)return {ok:false,reason:'This park could not be saved'};
-  weather.update(park);
-  const maps=savedMaps(store).filter(entry=>!entry.legacy),key=mapKey(name);
-  const existing=maps.findIndex(entry=>mapKey(entry.name)===key);
-  if(existing>=0&&key!==mapKey(currentName||''))return {ok:false,reason:'That map name is already taken. Choose another name.'};
-  if(existing>=0)maps.splice(existing,1);
-  maps.unshift({name,park});
-  return write(store,MAPS,maps)?{ok:true,name}:{ok:false,reason:'Unable to save. Browser storage may be full or unavailable.'};
- }
+ const {read,write}=MapSlots;
+ const {savedMaps,saveMap}=MapSlots.create(normalize,weather.update,{legacyKey:SAVE,mapsKey:MAPS});
  const graphicsDefaults={quality:1,dynamicShadows:false,directionalSunlight:false,softDiffuse:true,sunIntensity:.75,ambientFill:1,sunBearing:0,reflections:0,reflectionStrength:.65,contactOcclusion:0,contactStrength:.75,groundDetail:0};
  const graphicsPresets={
   classic:{},performance:{quality:.75},balanced:{directionalSunlight:true},

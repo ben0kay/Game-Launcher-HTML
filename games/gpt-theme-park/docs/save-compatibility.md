@@ -1,0 +1,19 @@
+# Park save compatibility
+
+The park payload is currently version 3. The existing browser storage keys and named-map array format are part of the compatibility contract. Keep favorites and settings in their existing keys. Staff records, saved prices, route points, progression, statistics and weather continue through the existing park normalizer. Visitors are transient and are regenerated when a park opens.
+
+## Version an asset layout
+
+Record historical layouts in [assets/layouts.js](../assets/layouts.js). A missing layout marker means layout 1. When a footprint, port, or saved capability contract changes incompatibly, assign the new layout a higher integer. Preserve each previous layout under a stable, save-only asset ID in the asset registry and register its number against the current asset ID. Keep its matching geometry, access rules and service capabilities. Changes such as copy edits or cosmetic model improvements can keep the existing layout number.
+
+The current Recruitment Centre, Staff Lounge and Ferris wheel write layout 2. Historical layout 1 resolves to each asset's existing legacy ID at the original coordinates and rotation. Canonical legacy records keep their existing IDs without a version marker. Unknown or malformed layout numbers reject the park. Never expand a historical building in place. Any future opt-in conversion must validate the new footprint, access, routes and occupancy before changing the park.
+
+## Migrate a park format
+
+[persistence/migrations.js](../persistence/migrations.js) owns supported payload versions and historical asset resolution. Version 1 restores the park clock, cash and speed with an empty build list. Version 2 queue tiles migrate to plaza paving because they predate owned queues. Add explicit transitions for future schema revisions. Resolve historical asset IDs before asking [model.js](../model.js) to validate the world. The normalizer constructs a separate state and publishes it only after validating land, occupancy, tracks and queues. Keep source records immutable during normalization. Preserve coordinates, tile keys, owner references and progression IDs.
+
+## Save slots and rollback
+
+[persistence/map-slots.js](../persistence/map-slots.js) lists compatible parks for loading. A save writes only its target slot and carries every other stored slot forward, including unreadable entries and their metadata. An unreadable target reserves its name. If the entire map list is unreadable, writes fail and the original value stays in browser storage. Loading never writes back a migration. The legacy single-save entry stays available independently of the named map list.
+
+Keep regression fixtures for the old and current formats, unknown versions, footprint conflicts and failed writes. Preserve backups when rolling back across format changes. A build from before CORE-07 can discard slots it cannot read when it rewrites the map list. Avoid saving with such a build if newer or unreadable slots are present.

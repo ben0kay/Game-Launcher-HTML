@@ -59,3 +59,8 @@ Shader source/compilation, lighting/ground texture, and stencil/contact shadow p
 CODEX-03: use `ui/asset-thumbnails.js` for static catalogue/codex previews. Keep the single registered model pipeline, cached by asset ID, and generate visible cards only; keep icon fallbacks and do not create preview-only asset geometry. `ParkScene.preview` returns true only for drawn geometry, restoring its temporary vertex buffer even on error. Context-dependent path geometry may use representative preview parameters without altering live links.
 
 VIS-08C1: `rendering/mesh-buffers.js` owns GPU buffer lifecycle and uploaded-byte totals for a single GL context. Keep scene revision decisions and drawing separate. VIS-08C2 will extract existing packing and normal encoding; avoid pooling or layout changes during either phase.
+
+
+## Save compatibility
+
+Follow the [save compatibility guide](docs/save-compatibility.md) when changing persisted asset layouts, park data or named map slots. Keep world validation in the model and use the persistence modules for migrations and storage.

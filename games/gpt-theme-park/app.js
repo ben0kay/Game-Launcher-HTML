@@ -276,8 +276,10 @@
   occupied=M.occupancy(state);revision++;paintClock();updateGhost();invalidate();
  }
  function showPark(s,name=null){
+  const park=M.normalize(s);
+  if(!park){toast('This saved park could not be loaded');return}
   showInsight(null);stopParkAudio();clearThoughts();currentMap=name;renderCount=0;perfStart=0;
-  state=M.normalize(s)||M.defaults();crew=ParkStaff.create(state);
+  state=park;crew=ParkStaff.create(state);
   parkStatistics=ParkStatistics.create(state,M.items);
   parkMilestones=ParkMilestones.create(ParkMilestoneDefinitions,M,state,parkStatistics);
   closeStaff();inPark=true;soundtrack.setScreen('game');pathFX.clear();fx=null;
