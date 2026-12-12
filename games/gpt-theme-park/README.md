@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.133
+# GPT Theme Park — v0.5.134
 
 Construction completion now plays a soft three-note rising mallet chime at the building's position. `ParkAudio.completionCues` captures the shared construction deadline before it is cleared; the existing spatial mixer, master audio settings and one-voice completion limit prevent overlapping or offscreen sounds. Independent of placement animation settings; no replay on load, pause, mute or instant placement. No gameplay or save changes.
 
@@ -580,3 +580,7 @@ The right-side flask opens Research Tree, Discoveries, Upgrades and Milestones. 
 ## v0.5.132 — CORE-08 map configuration
 
 The [map configuration guide](docs/map-configuration.md) describes the shared map, layout extension points and save-key constraints. Sunshine Meadows retains its tile keys, land prices, frontage geometry and arrival routes. A two-entrance test layout exercises connectivity, save identity and memory bounds.
+
+### v0.5.134 — VIS-08C2
+
+Mesh buffers now own vertex packing, normal encoding and construction and water attributes.
