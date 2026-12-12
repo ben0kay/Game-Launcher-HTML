@@ -222,7 +222,13 @@ const ParkFacilityModels=(()=>{
   box(x,2.02,z+1.66,1.85,.25,.12,'#274969');
   for(const offset of [-.44,0,.44])box(x+offset,2.10,z+1.74,.23,.12,.06,'#f4cf75');
    }
-  return {restroomSign,restroom,recruitmentOffice,staffLounge,legacyStaffLounge,legacyRecruitment};
+  return {restroomSign,restroom,models:{
+   staff_lounge:{build:({x,z,part})=>staffLounge(x,z,part)},
+   staff_lounge_legacy:{build:({x,z,part,paving})=>legacyStaffLounge(x,z,part,paving)},
+   recruitment:{build:({x,z,part})=>recruitmentOffice(x,z,part)},
+   recruitment_legacy:{build:({x,z,part,paving})=>legacyRecruitment(x,z,part,paving)},
+   universalToilet:{build:({x,z,part})=>restroom(x,z,part)}
+  }};
  }
  return {create};
 })();

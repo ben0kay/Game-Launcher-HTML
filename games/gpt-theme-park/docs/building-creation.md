@@ -23,7 +23,18 @@ Tile size is 2 world units and +Z is front before rotation. The shared `placemen
 
 ## 2. Model and art
 
-Use the shared geometry context in `assets/models/geometry.js` and the relevant static model family module (`trees`, `flowers`, `shrubs`, `furniture`, `decor`, `shops`, `facilities`). `scene.js` owns object dispatch and transforms; ride geometry stays there for now. Model factories write through the shared geometry context and preserve the construction delay contract; do not create independent vertex buffers.  match the stylized park aesthetic, visible silhouette, readable entrances, modest integrated decor, bounded triangle counts. Model in ground-relative coordinates. Reuse geometry for world, ghost and inspector preview; optionally add catalogue SVG art and declare its symbol in the asset definition. Avoid new textures, per-instance render loops or duplicate models unless justified. Ride moving parts share a pose with seated guests (rides.js); keep local/world transforms consistent at all four rotations.
+Add a descriptor to the relevant family in `assets/models/`. The registry resolves `capabilities.model` first and otherwise uses the stable asset ID. A family can return several builders, including save-only variants. New entries in an existing family require no scene changes. If a family needs a new script, load it before `scene.js`, include it in the offline precache, and pass its descriptors to the registry at startup.
+
+| Descriptor | Contract |
+| --- | --- |
+| `build({b,item,f,x,z,part,paving})` | Required. Emit static geometry or the requested construction part via the shared geometry context. Keep the existing optional per-vertex delay return. The scene handles world rotation and paving. |
+| `preview(b)`, `ghost(b)` | Optional. Add moving geometry at rest to the thumbnail or placement ghost after the base model. Omit either hook for static models. |
+| `motion.prepare(upload,item)` | Optional. Build reusable mesh templates once per renderer. Ferris cabins are shared by both wheel variants. |
+| `motion.build(b)` | Optional. Emit instance geometry through the same context. The renderer uploads and releases it on scene revision changes, as it does for spinners. |
+| `motion.draw(mesh,b,ride,tint,instance)` | Draw cached parts through the scene's existing mesh callback. Read the pose from the ride or track module so seated visitors and vehicles stay aligned. |
+| `effect(game,animate)` | Optional. Emit an active carnival effect into the existing time-bucketed effects batch. Respect reduced motion while retaining gameplay feedback. |
+
+Keep geometry within the asset footprint and preserve the park's scale, silhouette and readable entrances. Use the shared material palette, GPU buffers and legacy stage names. Validate all four rotations. Use catalogue SVG art only where it complements the actual model preview. Model IDs, geometry and effect hooks stay separate from simulation and save data.
 
 ## 3. Construction
 

@@ -85,7 +85,7 @@ const canvas={getContext:()=>gl,clientWidth:1000,clientHeight:700,addEventListen
 const source=require('./helpers/gpt-theme-park-scene.cjs')();
 const scene=vm.runInNewContext(source+'\nParkScene;',{
  document:{getElementById:id=>id==='world'?canvas:{hidden:true}},
- window:{devicePixelRatio:1},ParkModel:M,ParkCoaster:C,console
+ window:{devicePixelRatio:1},...require('./helpers/gpt-theme-park-scene.cjs').globals,ParkModel:M,ParkCoaster:C,console
 });
 assert(scene.available);
 let renderMinutes=720;

@@ -8,3 +8,9 @@ function sceneSource(){
   .map(m=>fs.readFileSync(path.join(dir,m[1]),'utf8')).join('\n');
 }
 module.exports=sceneSource;
+
+
+// Supply the production simulation dependencies to tests that initialize WebGL.
+sceneSource.globals=Object.fromEntries(['model','rides','coaster','carnival','track','transport'].map(name=>[
+ 'Park'+name[0].toUpperCase()+name.slice(1),require(path.join(dir,name+'.js'))
+]));

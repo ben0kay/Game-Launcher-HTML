@@ -16,7 +16,7 @@ const ParkFlowerModels=(()=>{
     for(let i=0;i<5;i++){const a=i*Math.PI*2/5;ball(x+Math.cos(a)*.46,.57,z+Math.sin(a)*.46,.36,.31,.36,'#6bb06c')}ball(x,.83,z,.37,.35,.37,'#87c881');break}
    }
   }
-  return {flower,variants:Object.fromEntries(["roses","tulips","sunflowers","flower_island"].map(id=>[id,variant]))};
+  return {flower,models:{flowerBed:{build:({x,z})=>flower(x,z)}},variants:Object.fromEntries(["roses","tulips","sunflowers","flower_island"].map(id=>[id,variant]))};
  }
  return {create};
 })();

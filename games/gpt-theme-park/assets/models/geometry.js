@@ -24,8 +24,23 @@ const ParkGeometry=(()=>{
  function rod(a,b,r,c,n=8){const d=b.map((v,i)=>v-a[i]),len=Math.hypot(...d);if(len<.00001)return;const u=d.map(x=>x/len),t=Math.abs(u[1])>.9?[1,0,0]:[0,1,0],v=[u[1]*t[2]-u[2]*t[1],u[2]*t[0]-u[0]*t[2],u[0]*t[1]-u[1]*t[0]],l=Math.hypot(...v);v.forEach((x,i)=>v[i]=x/l);const w=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];const pt=(p,k)=>p.map((x,i)=>x+r*(v[i]*Math.cos(k)+w[i]*Math.sin(k)));for(let i=0;i<n;i++){const k=i*2*Math.PI/n,K=(i+1)*2*Math.PI/n;quad(pt(a,k),pt(b,k),pt(b,K),pt(a,K),c)}}
  function roof(x,y,z,w,d,h,c){const a=[x-w/2,y,z-d/2],b=[x+w/2,y,z-d/2],e=[x-w/2,y,z+d/2],f=[x+w/2,y,z+d/2],p=[x,y+h,z-d/2],q=[x,y+h,z+d/2];quad(a,e,q,p,c);quad(f,b,p,q,c);tri(a,p,b,c);tri(e,f,q,c)}
  function disk(x,z,rx,rz,col,y=.043){for(let i=0;i<32;i++){let a=i*Math.PI/16,b=(i+1)*Math.PI/16;tri([x,y,z],[x+Math.cos(b)*rx,y,z+Math.sin(b)*rz],[x+Math.cos(a)*rx,y,z+Math.sin(a)*rz],col)}}
+  // Bake a moving part at rest for a construction or catalogue preview.
+  function appendPose(make,pose,transformNormals=true){
+   const verts=getVertices(),from=verts.length;
+   make();
+   for(let i=from;i<verts.length;i+=vertexStride){
+    const x=verts[i],y=verts[i+1],z=verts[i+2];
+    verts[i]=pose.x+x*pose.side[0]+y*pose.up[0]+z*pose.forward[0];
+    verts[i+1]=pose.y+x*pose.side[1]+y*pose.up[1]+z*pose.forward[1];
+    verts[i+2]=pose.z+x*pose.side[2]+y*pose.up[2]+z*pose.forward[2];
+    if(transformNormals){
+     const nx=verts[i+6],ny=verts[i+7],nz=verts[i+8];
+     for(let axis=0;axis<3;axis++)verts[i+6+axis]=nx*pose.side[axis]+ny*pose.up[axis]+nz*pose.forward[axis];
+    }
+   }
+  }
   const vertexCount=()=>getVertices().length/vertexStride;
-  return {rgb,palette,tri,quad,box,cylinder,sphere,rod,roof,disk,surface,materials,vertexCount};
+  return {rgb,palette,tri,quad,box,cylinder,sphere,rod,roof,disk,surface,materials,vertexCount,appendPose};
  }
  return {create,materials,surface};
 })();

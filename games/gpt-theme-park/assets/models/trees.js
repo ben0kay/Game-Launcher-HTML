@@ -13,7 +13,7 @@ const ParkTreeModels=(()=>{
    case 'palm':rod([x,.04,z],[x+.18,2.8,z-.13],.12,'#b49064',8);for(let i=0;i<8;i++){const a=i*Math.PI/4,dx=Math.cos(a),dz=Math.sin(a),cx=x+.18,cz=z-.13;tri([cx,2.85,cz],[cx+dx*.82-dz*.22,2.58,cz+dz*.82+dx*.22],[cx+dx*1.00,2.18,cz+dz*1.00],'#418c65');tri([cx,2.85,cz],[cx+dx*1.00,2.18,cz+dz*1.00],[cx+dx*.82+dz*.22,2.58,cz+dz*.82-dx*.22],'#75b879')}ball(x+.18,2.84,z-.13,.22,.18,.22,'#558e53');break;
    }
   }
-  return {tree,roundedTree,variants:Object.fromEntries(["pine","birch","maple","palm"].map(id=>[id,variant]))};
+  return {tree,roundedTree,models:{shadeTree:{build:({x,z})=>roundedTree(x,z)}},variants:Object.fromEntries(["pine","birch","maple","palm"].map(id=>[id,variant]))};
  }
  return {create};
 })();

@@ -14,7 +14,7 @@ const ParkFurnitureModels=(()=>{
     cylinder(x,2.52,z,1.86,1.86,.13,'#d9b575',8);cylinder(x,2.65,z,1.83,.24,.65,'#3e8597',8);cylinder(x,3.30,z,.24,.12,.12,'#e4bc65',8);ball(x,3.48,z,.12,.14,.12,'#edc46f');break}
    }
   }
-  return {bench,variants:Object.fromEntries(["iron_bench","picnic","garden_gazebo"].map(id=>[id,variant]))};
+  return {bench,models:{parkBench:{build:({x,z})=>bench(x,z)}},variants:Object.fromEntries(["iron_bench","picnic","garden_gazebo"].map(id=>[id,variant]))};
  }
  return {create};
 })();

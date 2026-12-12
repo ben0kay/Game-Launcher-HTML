@@ -705,7 +705,7 @@ Clean code and folder organization are mandatory deliverables of every CORE phas
 
 ### CORE-06 — Model & animation registration
 
-**Planned** · `core-06`
+**Implemented in v0.5.104** · `core-06`
 
 - Replace the growing scene.js asset-ID rendering switch incrementally with registered model builders and optional visual/animation descriptors. Reuse existing geometry functions, material library, construction stages, seat transforms, hit testing, preview and render batching. Keep existing geometry, colors and animation behavior rather than redesigning assets.
 - Migrate representative rides, shops and scenery, including legacy variants; allow an asset to register static geometry, moving parts and optional effects without modifying a central switch. Validate builder references, preserve geometry/cache keys and mobile fallback; compare draw calls, triangle counts and frame timing. Coordinate with GFX-07/08 rather than duplicating their visual upgrades.
@@ -742,4 +742,4 @@ Building tag guide (v0.5.99): public classification follows catalogue category/g
 
 ### Visual model refactor — VIS-01–04 (implemented v0.5.102)
 
-VIS-01 shared geometry/material palette; VIS-02 tree/flower/shrub families; VIS-03 furniture and decor; VIS-04 shops and facilities including legacy models. Preserve mesh parity, construction stages, thumbnail and world dispatch, caching and saved assets. VIS-05 ride geometry, VIS-06 terrain/transport, VIS-07 visitor/staff models and VIS-08 renderer/registration cleanup remain future work.
+VIS-01 shared geometry/material palette; VIS-02 tree/flower/shrub families; VIS-03 furniture and decor; VIS-04 shops and facilities including legacy models. Preserve mesh parity, construction stages, thumbnail and world dispatch, caching and saved assets. CORE-06 delivered the VIS-05 ride geometry extraction and placeable registration. VIS-06 terrain/transport, VIS-07 visitor/staff models and the remaining VIS-08 renderer cleanup are future work. GFX-07/08 own geometry and visual polish.

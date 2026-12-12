@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.103
+# GPT Theme Park — v0.5.104
 
 CORE-05 moves building inspector controls into capability-based sections. See the [building inspector contract](docs/building-inspectors.md).
 
@@ -62,7 +62,12 @@ Independent WebGL browser game. The arcade continues to launch `../gpt-theme-par
 - `simulation/visitors/built-in-activities.js` — existing ride, shop, rest and carnival activity policies.
 - `simulation/visitors/route-preview.js` — route preview traversal and shared park labels.
 - `needs.js` — shared rates, stamina, need relief and happiness effects.
-- `scene.js` — WebGL geometry, materials, camera and ground picking.
+- `assets/models/geometry.js` and `assets/models/scenery-tools.js` — shared mesh primitives, materials and scenery helpers.
+- `assets/models/registry.js` — validated placeable visual registration.
+- `assets/models/{trees,flowers,shrubs,furniture,decor,shops,facilities}.js` — static model families and saved variants.
+- `assets/models/rides/spinners.js`, `ferris.js`, `coaster.js`, `splash.js` — ride models, construction stages and moving-part descriptors.
+- `assets/models/carnival.js` — Water Blaster booth, water jets and winner flash.
+- `scene.js` — WebGL orchestration, camera, hit testing, rendering, batching, overlays and previews.
 - `app.js` — input, build tools, HUD, save/continue and clock.
 - `ui/inspectors/structure-inspector.js` — section registry, selection and focus, shared header and preview.
 - `ui/inspectors/shared-sections.js` — condition, shutdown and price controls.
@@ -291,7 +296,7 @@ Middle-button drag pans even with a construction tool equipped. Right-click canc
 
 ## v0.5.36 — TRACK-CORE-01
 
-Skyloop retains its existing asset ID, footprint, station, track coordinates, train mesh, ride duration and gameplay. `ParkTrackCore.createCircuit({points, station, carSpacing, cars, width, depth, tileSize, speeds})` compiles a closed circuit once. `cubic`, `pillarSegment` and `pillarPath` generate geometry for future authored and custom tracks. Pillar data uses world x/y/z, yaw/pitch/bank in radians and an optional positive tangent handle length. Open pillar paths are draft geometry only; closed paths omit the duplicate final sample. Track core supplies shared samples and poses; existing Skyloop-specific support meshes stay in scene.js. The legacy Splash Ride planner is unchanged. No coaster builder UI, collision/clearance validator, construction pricing or draft save format is included yet. Regression: `node tests/test-gpt-theme-park-track-core.cjs`.
+Skyloop retains its existing asset ID, footprint, station, track coordinates, train mesh, ride duration and gameplay. `ParkTrackCore.createCircuit({points, station, carSpacing, cars, width, depth, tileSize, speeds})` compiles a closed circuit once. `cubic`, `pillarSegment` and `pillarPath` generate geometry for future authored and custom tracks. Pillar data uses world x/y/z, yaw/pitch/bank in radians and an optional positive tangent handle length. Open pillar paths are draft geometry only; closed paths omit the duplicate final sample. Track core supplies shared samples and poses. As of CORE-06, Skyloop-specific geometry lives in `assets/models/rides/coaster.js`. The legacy Splash Ride planner is unchanged. No coaster builder UI, collision/clearance validator, construction pricing or draft save format is included yet. Regression: `node tests/test-gpt-theme-park-track-core.cjs`.
 
 ## v0.5.37 — Shared construction expansion
 
@@ -469,4 +474,11 @@ Public tags derive from catalogue category and group independently of engine cat
 
 ## v0.5.102 — VIS-01–04 modular static models
 
-`assets/models/geometry.js` owns shared primitives, material IDs and palette. `scenery-tools.js` supplies small shared scenery helpers. `trees.js`, `flowers.js`, `shrubs.js`, `furniture.js`, `decor.js`, `shops.js` and `facilities.js` own the extracted model builders. Factories receive the same renderer-owned vertex sink via geometry and optional model metadata. `scene.js` retains dispatch, transforms, preview, batching, GL upload, lighting, animation and all ride, terrain and crowd rendering. Models reuse the original coordinates, colors and construction delay contracts. No asset IDs, saves or gameplay changed. Baseline mesh parity covers 248 cases across 35 static assets. Browser verification outstanding.
+`assets/models/geometry.js` owns shared primitives, material IDs and palette. `scenery-tools.js` supplies small shared scenery helpers. `trees.js`, `flowers.js`, `shrubs.js`, `furniture.js`, `decor.js`, `shops.js` and `facilities.js` own the extracted model builders. Factories receive the same renderer-owned vertex sink via geometry and optional model metadata. VIS-01–04 left dispatch and ride rendering in `scene.js`. CORE-06 subsequently moved them to registered model families. Models reuse the original coordinates, colors and construction delay contracts. No asset IDs, saves or gameplay changed. Baseline mesh parity covers 248 cases across 35 static assets. Browser verification outstanding.
+
+
+## v0.5.104 — CORE-06 model and animation registration
+
+The [building creation guide](docs/building-creation.md#2-model-and-art) describes model and motion hooks. The registry covers catalogue and save-only models, reports missing keys or duplicate registrations, and resolves each asset once at renderer startup. The ride modules reuse simulation poses. Scene orchestration retains the same revision-based mesh caches and staged construction, water-flow, placement and selection paths. Shader source now reads the shared material table before interpolation, fixing the initialization error on the WebGL path introduced by the static model extraction.
+
+The mocked-WebGL regression compares packed buffers, uniforms, draw counts, reuploads and previews to v0.5.103 with the same shader initialization fix applied for the baseline. The mixed park draws 36 calls and 107,025 triangles with motion enabled, and 35 calls and 106,953 triangles on the portrait reduced-motion fixture, with identical counts before and after. An unchanged frame issues zero buffer uploads. Median warmed CPU submission with mock GL was 0.107 ms before and 0.097 ms after. This timing excludes GPU and display work. `scene.js` still owns terrain and frontage, crowd rendering, camera, shared shaders and batching. `app.js` and `model.js` remain larger orchestration modules. GFX-07/08 retain responsibility for smoothing, bevels and visual polish.

@@ -1,10 +1,10 @@
 'use strict';
-const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),C=require('../games/gpt-theme-park/coaster.js');
-const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),dir=path.join(__dirname,'../games/gpt-theme-park');
+const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js');
+const vm=require('node:vm');
 let uploads=0,wallProgress=[],deleted=0,shaderText='',motion=1,progress=-1,trackMotion=[],shellOffsets=[];
 const gl=new Proxy({getShaderParameter:()=>true,getProgramParameter:()=>true,getAttribLocation:()=>0,getUniformLocation:(_p,k)=>k,createBuffer:()=>({}),bufferData:(_t,a)=>{uploads++;assert(a.every(Number.isFinite))},deleteBuffer:()=>deleted++,uniform1f:(k,v)=>{if(k==='uWallClear')wallProgress.push(v);if(k==='uBuildMotion')motion=v;if(k==='uBuildProgress'){progress=v}},uniform3f:(k,x,y,z)=>{if(k==='uTrainPosition'&&x===0&&z===0)shellOffsets.push(y)},drawArrays:()=>{if(progress>=0)trackMotion.push(motion)},shaderSource:(_s,source)=>shaderText+=source,isContextLost:()=>false},{get:(o,k)=>o[k]??(()=>{})});
 const cv={clientWidth:1280,clientHeight:720,getContext:()=>gl,getBoundingClientRect:()=>({left:0,top:0,width:1280,height:720}),addEventListener(){}};
-const S=vm.runInNewContext(fs.readFileSync(path.join(dir,'scene.js'),'utf8')+'\nParkScene;', {document:{getElementById:i=>i==='world'?cv:{hidden:true}},window:{devicePixelRatio:1},ParkModel:M,ParkCoaster:C,console});
+const S=vm.runInNewContext(require('./helpers/gpt-theme-park-scene.cjs')()+'\nParkScene;', {document:{getElementById:i=>i==='world'?cv:{hidden:true}},window:{devicePixelRatio:1},...require('./helpers/gpt-theme-park-scene.cjs').globals,console});
 assert(S.available);assert(shaderText.includes('p.y-=2.85*drop'));
 for(const id of ['coaster','balloon_shop','recruitment','carousel'])for(let rot=0;rot<4;rot++){
  const b={id,x:6,z:7,rot},f=M.footprint(id,b.x,b.z,rot),panels=S.hoardingPanels(b);

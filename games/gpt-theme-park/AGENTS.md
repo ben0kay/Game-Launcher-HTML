@@ -40,6 +40,6 @@ Document new module entry points in the game README. Keep classic browser script
 
 Ben wants completed GPT Theme Park changes pushed to `main` as part of delivery. Fetch the latest `main`, preserve concurrent changes, run the relevant checks, and use a non-force update. Verify the published commit and report the actual CI status.
 
-## Static visual models (VIS-01–04)
+## Visual models and animation
 
-Author primitives and material metadata in `assets/models/geometry.js`; model families in `assets/models/trees.js`, `flowers.js`, `shrubs.js`, `furniture.js`, `decor.js`, `shops.js`, or `facilities.js`. Shared small scenery helpers live in `scenery-tools.js`. Factories accept the shared geometry context, not WebGL or independent buffers. Keep `scene.js` responsible for object dispatch, transforms, batching, previews, animation and rendering. Reuse declared asset capabilities; preserve legacy IDs and staged construction/delay outputs. Add model scripts before `scene.js` in HTML and the offline cache when needed. Use the mesh parity tests for architecture-only moves; intentionally changed visual fixtures should be reviewed.
+Use the [building creation standard](docs/building-creation.md#2-model-and-art) to register static geometry, ride motion and visual effects. Shared primitives and material metadata live in `assets/models/geometry.js`. Extend the nearest model family, including `assets/models/rides/` for ride shells and moving parts. Keep simulation poses in the existing ride and track modules. The scene owns transforms, shader and buffer operations, preview orchestration and batching. Mirror model scripts in HTML and the offline cache. Compare mesh and draw parity for architecture-only moves.

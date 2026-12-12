@@ -149,7 +149,12 @@ const ParkShopModels=(()=>{
   sphere(x,2.93,stand,.28,.31,.28,surface('#ffd83f','plastic'));
   }
    }
-  return {kiosk,balloonShop,restaurant,burger,lemonadeKiosk};
+  return {kiosk,models:{
+   restaurant:{build:({x,z,part})=>restaurant(x,z,part)},
+   balloon_shop:{build:({x,z,part})=>balloonShop(x,z,part)},
+   burger:{build:({x,z,part,paving})=>burger(x,z,part,paving)},
+   lemonadeKiosk:{build:({x,z,part,paving})=>lemonadeKiosk(x,z,part,paving)}
+  }};
  }
  return {create};
 })();
