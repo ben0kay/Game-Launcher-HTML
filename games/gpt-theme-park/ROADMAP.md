@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.61. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.62. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -521,3 +521,5 @@ Visual polish (v0.5.59): roof-height universal restroom wayfinding, playful Spla
 Garden Restaurant (v0.5.60): reusable indoor visible seats, four outdoor tables, 16 rendered diners and 50 total capacity; randomized 30–60 park-minute hunger/thirst service and shared inspector controls.
 
 Mobile construction (v0.5.61): world-tile pinned building/move previews, explicit confirmation, two-finger pan/pinch/twist with all-fingers-up release latch, compact bottom controls and one-handed Move camera toggle. Existing drag-based construction and desktop controls retained. Device verification outstanding.
+
+Gesture polish (v0.5.62): preserve an existing preview through stationary first contact and small touch jitter before a camera gesture.

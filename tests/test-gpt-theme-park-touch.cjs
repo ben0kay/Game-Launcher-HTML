@@ -21,7 +21,7 @@ const harness=new Function(`
 const h=harness(),e=(...args)=>h.send(...args);
 e('pointerdown',1,15,25);e('pointermove',1,25,35);e('pointerup',1,25,35);
 assert.deepEqual(h.state().mobileTile,{x:2,z:3});assert.equal(h.state().commits,0);
-e('pointerdown',1,25,35);e('pointerdown',2,50,35);e('pointermove',2,55,50);
+e('pointerdown',1,65,35);e('pointermove',1,68,36);assert.deepEqual(h.state().mobileTile,{x:2,z:3},'first contact and small jitter must not move the pinned preview');e('pointerdown',2,90,35);e('pointermove',2,55,50);
 assert(h.state().touchLocked);assert(h.state().pans&&h.state().zooms&&h.state().rotates);assert.deepEqual(h.state().mobileTile,{x:2,z:3});
 e('pointerup',2,55,50);e('pointermove',1,95,95);e('pointerup',1,95,95);
 assert.deepEqual(h.state().mobileTile,{x:2,z:3});assert(!h.state().touchLocked);assert.equal(h.state().commits,0);

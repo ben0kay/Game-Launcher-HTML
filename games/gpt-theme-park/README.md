@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.61
+# GPT Theme Park — v0.5.62
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -339,3 +339,7 @@ A 9 × 6 (18 × 12 world unit) restaurant with four terrace tables, four seats e
 ## v0.5.61 — Mobile construction controls
 
 Touch building placement and relocation use a world-tile preview, explicit Place, Rotate and Cancel. Two-finger centroid pan, pinch and shortest-angle twist work during all tools; the gesture remains camera-only until every pointer lifts. Move camera toggles one-finger panning without moving the preview. Paths, queue handles, land, demolition and custom track points retain their existing commit gestures, with camera-only multitouch interruption and the one-handed toggle. Existing mouse/keyboard behavior, saves and construction rules retained. Physical phone verification outstanding.
+
+### v0.5.62 — Gesture polish
+
+Defer a stationary first touch until release or movement beyond the existing 8 px touch-drag threshold, preventing accidental preview jumps before the second finger of a camera gesture lands.

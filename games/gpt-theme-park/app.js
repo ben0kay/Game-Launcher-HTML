@@ -874,7 +874,8 @@
    if(touch)touchSeen=true;else if(!touchLocked)mobileTile=null;
    if(pointers.size>1){gesture=true;touchLocked=true;pathDrag=null;const a=[...pointers.values()];pinchDistance=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);lastPointer=null;updateGhost();invalidate();return}
    if(touch&&mobilePan&&placementActive()){gesture=true;lastPointer=null;updateGhost();invalidate();return}
-   if(touch&&mobilePreview()){positionMobile(p);return}
+   // A stationary first contact may be the start of a pinch, not a placement tap.
+   if(touch&&mobilePreview()){lastPointer=null;updateGhost();invalidate();return}
   else if(removing&&!gesture&&e.button===0){const start=tileAt(p);if(start)pathDrag={start,pointerId:e.pointerId,demolition:true}}
   else if((isPath()||isLand())&&!gesture&&e.button===0){
    let start=tileAt(p);
@@ -892,7 +893,7 @@
     lastPointer=null;canvas.classList.add('dragging');updateGhost();invalidate();return;
    }
    if(old?.touch&&mobilePan&&placementActive()){pointers.set(e.pointerId,{...old,...p,moved:true});S.pan(p.x-old.x,p.y-old.y);lastPointer=null;canvas.classList.add('dragging');updateGhost();invalidate();return}
-   if(old?.touch&&mobilePreview()){pointers.set(e.pointerId,{...old,...p,moved:true});positionMobile(p);return}
+   if(old?.touch&&mobilePreview()){const moved=old.moved||Math.hypot(p.x-old.startX,p.y-old.startY)>8;pointers.set(e.pointerId,{...old,...p,moved});if(moved)positionMobile(p);return}
    if(e.pointerType!=='touch')mobileTile=null;
    lastPointer=p;
    if(old){
