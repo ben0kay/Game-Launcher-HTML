@@ -3,7 +3,7 @@
 const ParkAudio=(()=>{
  const PREF='gpt-theme-park-audio-v1',clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
  const buses={construction:.85,rides:.8,ambience:.6,effects:.85,ui:.7};
- const sounds={construction_complete:{bus:'effects',priority:105,limit:1,level:.70,loop:false},construction_work:{bus:'construction',priority:50,limit:2,level:.72,loop:true},track_land:{bus:'effects',priority:85,limit:2,level:.94,loop:false},path_garden:{bus:'effects',priority:60,limit:2,group:'path',level:.32,loop:false},path_plaza:{bus:'effects',priority:60,limit:2,group:'path',level:.32,loop:false},path_queue:{bus:'effects',priority:60,limit:2,group:'path',level:.32,loop:false}};
+ const sounds={construction_complete:{bus:'effects',priority:105,limit:1,level:.78,loop:false},construction_work:{bus:'construction',priority:50,limit:2,level:.72,loop:true},track_land:{bus:'effects',priority:85,limit:2,level:.94,loop:false},path_garden:{bus:'effects',priority:60,limit:2,group:'path',level:.32,loop:false},path_plaza:{bus:'effects',priority:60,limit:2,group:'path',level:.32,loop:false},path_queue:{bus:'effects',priority:60,limit:2,group:'path',level:.32,loop:false}};
  function prefs(raw){return {enabled:typeof raw?.enabled==='boolean'?raw.enabled:true,volume:Number.isFinite(raw?.volume)?clamp(raw.volume):.55}}
  function spatial(p,r){
   if(!p||!r||r.width<=0||r.height<=0||![p.x,p.y,p.span].every(Number.isFinite))return {gain:0,pan:0};
@@ -54,18 +54,40 @@ const ParkAudio=(()=>{
    return out;
   }
   if(id==='construction_complete'){
-   // Original gentle mallet/bell arpeggio, with rounded attacks and a warm tail.
-   const duration=.84,out=new Float32Array(Math.round(rate*duration)),tau=Math.PI*2;
-   const notes=[[0,523.25,.31],[.115,659.25,.32],[.23,783.99,.40]];
-   for(let i=0;i<out.length;i++){
-    const t=i/rate;let v=0;
-    for(const [at,hz,level] of notes){
-     const age=t-at;if(age<=0)continue;
-     const attack=Math.min(1,age/.018),env=attack*attack*Math.exp(-age*8);
-     v+=level*env*(Math.sin(tau*hz*age)+.18*Math.sin(tau*hz*2*age)*Math.exp(-age*9)+.07*Math.sin(tau*hz*3*age)*Math.exp(-age*16));
+   // Mechanical completion: ratchet, lifting motor, final steel lock and short body resonance.
+   // No pitched note sequence; the upward sweep resolves into a decisive low impact.
+   const duration=1.08,out=new Float32Array(Math.round(rate*duration)),tau=Math.PI*2;
+   let seed=0x5ca2f713,low=0,mid=0;
+   const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+   for(let i=1;i<out.length-1;i++){
+    const t=i/rate;seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    const noise=seed/4294967296*2-1;low+=.065*(noise-low);mid+=.26*(noise-mid);
+    let v=0;
+    // Three subdued fastening impacts, each slightly heavier than the last.
+    for(let k=0;k<3;k++){
+     const q=t-(.012+k*.092);if(q<=0||q>.13)continue;
+     const env=smooth(q/.004)*Math.exp(-q*37);
+     v+=(.12+k*.025)*env*(Math.sin(tau*(190+k*22)*q)+.6*Math.sin(tau*(603+k*37)*q)+1.1*(mid-low));
     }
-    const tail=clamp((out.length-1-i)/(rate*.10));
-    out[i]=Math.tanh(v)*tail;
+    // A brief motor/gear sweep rising in pitch and effort, cut off by the lock.
+    const u=t-.075;
+    if(u>0&&u<.405){
+     const env=smooth(u/.085)*smooth((.405-u)/.045);
+     const phase=tau*(78*u+125*u*u);
+     v+=env*(.16*Math.sin(phase)+.065*Math.sin(phase*2.02)+.035*Math.sin(phase*4.07)+.12*low)
+       *( .84+.16*Math.sin(tau*34*u));
+    }
+    // Final assembly settles with a broad low thud, inharmonic steel and a short pneumatic release.
+    const q=t-.46;
+    if(q>0){
+     const attack=smooth(q/.006),body=.55*Math.sin(tau*(104*q-34*q*q))*Math.exp(-q*13);
+     const steel=(.19*Math.sin(tau*337*q)+.13*Math.sin(tau*591*q)+.065*Math.sin(tau*947*q))*Math.exp(-q*18);
+     const ring=(.13*Math.sin(tau*142*q)+.075*Math.sin(tau*216*q))*Math.exp(-q*6);
+     const air=.19*(mid-low)*smooth(q/.028)*Math.exp(-q*12);
+     const latch=.23*mid*Math.exp(-q*46);
+     v+=attack*(body+steel+ring+air+latch);
+    }
+    out[i]=Math.tanh(v*1.10)*smooth((duration-t)/.12);
    }
    return out;
   }

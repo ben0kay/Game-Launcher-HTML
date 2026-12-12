@@ -1,6 +1,6 @@
-# GPT Theme Park — v0.5.133
+# GPT Theme Park — v0.5.135
 
-Construction completion now plays a soft three-note rising mallet chime at the building's position. `ParkAudio.completionCues` captures the shared construction deadline before it is cleared; the existing spatial mixer, master audio settings and one-voice completion limit prevent overlapping or offscreen sounds. Independent of placement animation settings; no replay on load, pause, mute or instant placement. No gameplay or save changes.
+Construction completion now plays an industrial ratchet and rising motor sweep resolving in a heavy steel-lock impact, with a short low resonant tail (v0.5.135, replacing the original mallet chime). `ParkAudio.completionCues` captures the shared construction deadline before it is cleared; the existing spatial mixer, master audio settings and one-voice completion limit prevent overlapping or offscreen sounds. Independent of placement animation settings; no replay on load, pause, mute or instant placement. No gameplay or save changes.
 
 Every Arcade Ideas phase now starts with the shared requirement to read the repository-root and Theme Park `AGENTS.md` files and relevant standards. All existing plan-specific instructions and phase IDs are preserved. This is a planning-only change.
 

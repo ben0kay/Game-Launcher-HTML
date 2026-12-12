@@ -47,12 +47,16 @@ const b={id:'coaster',x:6,z:12,rot:1,completesAt:16},model2={constructing:()=>tr
 const hits=A.trackCues([b],model2,C,6,16);assert.equal(hits.length,24);assert.equal(A.trackCues([b],model2,C,16,17).length,0);assert(Math.abs(hits[0].x-(24-C.placement.cues[0].z))<1e-8);assert(Math.abs(hits[0].z-(36+C.placement.cues[0].x))<1e-8);
 console.log('Track placement cues: exact timeline crossings, rotated emitters, one-shot priority, culling and voice budget passed.');
 
-// The completion chime is independent of track/path animation and uses one voice.
+// The industrial completion sound is independent of track/path animation and uses one voice.
 const completion=A.synthesize('construction_complete');
-assert.equal(completion.length,Math.round(22050*.84));
+assert.equal(completion.length,Math.round(22050*1.08));
 assert(completion.every(Number.isFinite));assert(completion.every(v=>Math.abs(v)<=1));
 assert.equal(completion[0],0);assert.equal(completion.at(-1),0);
 assert(completion.some(v=>Math.abs(v)>.2));
+const peak=(a,b)=>completion.slice(Math.round(a*22050),Math.round(b*22050)).reduce((m,v)=>Math.max(m,Math.abs(v)),0);
+assert(peak(.46,.65)>peak(0,.43)*1.4,'final lock is the strongest impact');
+assert(peak(.90,1.08)<peak(.46,.65)*.20,'short settling tail');
+assert(peak(.075,.43)>.1,'audible mechanical buildup');
 assert.deepEqual(completion,A.synthesize('construction_complete'));
 const completed={id:'x',x:4,z:8,rot:1,completesAt:20,key:'4:8'};
 const cm={TILE:2,items:{x:{height:3}},constructing:b=>Number.isFinite(b.completesAt),footprint:()=>({x:4,z:8,w:3,h:2}),ownerKey:b=>b.key};
@@ -72,4 +76,4 @@ done.configure({enabled:false,volume:.55});assert.equal(done.enqueueCue(cues[0],
 const app=require('node:fs').readFileSync(require('node:path').join(__dirname,'../games/gpt-theme-park/app.js'),'utf8');
 assert(app.includes('if(audio.ready()&&!loadDialog.open){const cues=ParkAudio.completionCues'));
 assert(app.indexOf('ParkAudio.completionCues')<app.indexOf('M.finishConstruction(buildingProjects,state.minutes)'));
-console.log('Construction completion: deterministic soft chime, deadline crossing, no replay, one-voice limit, mute, spatial culling and live hook passed.');
+console.log('Construction completion: deterministic industrial finish, deadline crossing, no replay, one-voice limit, mute, spatial culling and live hook passed.');
