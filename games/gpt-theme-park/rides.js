@@ -20,7 +20,14 @@ const ParkRides=(()=>{
  }
  function sample(l,s){const a=l.pts;s=Math.max(0,Math.min(l.length,s));let i=1;while(i<a.length-1&&a[i].s<s)i++;const p=a[i-1],q=a[i],t=(s-p.s)/Math.max(.00001,q.s-p.s);return {x:p.x+(q.x-p.x)*t,z:p.z+(q.z-p.z)*t,heading:Math.atan2(q.x-p.x,q.z-p.z)}}
  function trackPose(r){return T.pose(r.track,r.phase==='running'?r.time/r.duration:0)}
+ // Indexed wheels use the same local pose for renderer and riders. Gondolas stay upright.
+ function wheelPose(b,angle=0,car=null){
+  const w=M.items[b.id].ride.wheel,f=M.footprint(b.id,b.x,b.z,b.rot),yaw=b.rot*Math.PI/2,c=Math.cos(yaw),s=Math.sin(yaw),a=angle+(car===null?0:car*2*Math.PI/w.cars),u=car===null?0:w.radius*Math.sin(a),v=car===null?0:-w.radius*Math.cos(a);
+  const side=car===null?[c*Math.cos(angle),Math.sin(angle),s*Math.cos(angle)]:[c,0,s],up=car===null?[-c*Math.sin(angle),Math.cos(angle),-s*Math.sin(angle)]:[0,1,0];
+  return {x:(f.x+f.w/2)*2+u*c,y:w.hub+v,z:(f.z+f.h/2)*2+u*s,side,up,forward:[-s,0,c]};
+ }
  function seat(r,i){const slot=r.def.slots[i];
+  if(r.def.wheel){const p=wheelPose(r.build,r.angle,slot.car);return {x:p.x+slot.x*p.side[0]+slot.z*p.forward[0],y:p.y+slot.y,z:p.z+slot.x*p.side[2]+slot.z*p.forward[2],heading:-r.build.rot*Math.PI/2,rideBasis:{right:p.side,up:p.up,forward:p.forward}}}
   if(r.track){
    const p=trackPose(r);
    const [x,y,z]=[p.x,p.y,p.z].map((v,i)=>v+p.forward[i]*slot.forward+p.side[i]*slot.lateral+p.up[i]*slot.y);
@@ -78,7 +85,7 @@ const ParkRides=(()=>{
    for(let i=0;i<pool.length;i++)if((pick-=weights[i])<0)return pool[i];
    return pool.at(-1);
   }
-  function freeSeat(r,g){const occupied=new Set(r.riders.map(v=>v.seat));const free=r.def.slots.map((s,i)=>({s,i})).filter(({i})=>!occupied.has(i));if(g.mobility==='wheelchair')return free.find(({s})=>s.accessible)?.i??-1;return (free.find(({s})=>!s.accessible)||free[0])?.i??-1}
+  function freeSeat(r,g,car=null){const occupied=new Set(r.riders.map(v=>v.seat));const free=r.def.slots.map((s,i)=>({s,i})).filter(({s,i})=>!occupied.has(i)&&(car===null||s.car===car));if(g.mobility==='wheelchair')return free.find(({s})=>s.accessible)?.i??-1;return (free.find(({s})=>!s.accessible)||free[0])?.i??-1}
   function join(g,r){
    if(g.mobility==='wheelchair'&&!r?.def.slots.some(s=>s.accessible))return false;
    if(!r?.ready||!open(r)||r.queue.length>=r.queueCapacity||g.money<price(r)||r.queue.at(-1)?.queueS<QUEUE_SPACING)return false;
@@ -114,10 +121,58 @@ const ParkRides=(()=>{
     }
    }
   }
+  // Shared queue progression and boarding; indexed rides only restrict which seats are at the platform.
+  function advanceQueue(r,dt){
+   for(let i=0;i<r.queue.length;i++){
+    const g=r.queue[i],limit=i===0?r.lane.length:Math.max(0,r.queue[i-1].queueS-QUEUE_SPACING);
+    const before=g.queueS;g.queueS=Math.min(limit,g.queueS+Needs.walkingPace(g)*dt);g.walk+=(g.queueS-before)*5;Object.assign(g,sample(r.lane,g.queueS));g.thought='queue';
+   }
+  }
+  function board(r,onPayment,car=null){
+   const before=r.riders.length;
+   while(r.queue.length&&r.riders.length<r.def.slots.length&&r.queue[0].queueS>=r.lane.length-.03){
+    const g=r.queue[0],fee=g.quotedPrice??price(r),slot=freeSeat(r,g,car);if(slot<0)break;r.queue.shift();
+    if(g.money<fee){if(r.def.wheel)leaveWithoutRide(g,r.exitKey);else discharge(g,r);continue}
+    g.money-=fee;g.rideFare=fee;onPayment(fee);r.revenue+=fee;g.stage='riding';g.seat=slot;g.accessibleSeat=!!r.def.slots[slot].accessible;g.thought='riding';
+    if(r.def.wheel)g.wheelExitStep=r.wheelSteps+r.def.wheel.cars;
+    Object.assign(g,seat(r,g.seat));r.riders.push(g);
+   }
+   return r.riders.length-before;
+  }
+  function tickWheel(r,dt,onPayment){
+   const w=r.def.wheel,step=2*Math.PI/w.cars;
+   r.wheelSteps??=0;r.wheelDwell??=0;
+   if(r.evacuating)clearQueue(r,dt);else if(open(r))advanceQueue(r,dt);
+   if(r.phase==='running'){
+    r.time=Math.min(w.moveSeconds,r.time+dt);
+    const t=r.time/w.moveSeconds,ease=t*t*(3-2*t);
+    r.angle=(r.wheelSteps%w.cars+ease)*step;
+    for(const g of r.riders)Object.assign(g,seat(r,g.seat));
+    if(t<1)return;
+    r.wheelSteps++;r.angle=(r.wheelSteps%w.cars)*step;r.phase='loading';r.time=0;r.wheelDwell=0;
+    // Only the returning gondola unloads; all other passengers stay aboard.
+    for(let i=r.riders.length-1;i>=0;i--){
+     const g=r.riders[i];if(g.wheelExitStep>r.wheelSteps)continue;
+     delete g.wheelExitStep;discharge(g,r);r.riders.splice(i,1);
+    }
+    if(r.wheelSteps%w.cars===0){r.cycles++;r.condition=Math.max(0,r.condition-.35)}
+    return;
+   }
+   if(r.evacuating&&!r.queue.length&&!r.riders.length){r.evacuating=false;return}
+   const car=(w.cars-r.wheelSteps%w.cars)%w.cars;
+   if(open(r))board(r,onPayment,car);
+   const occupied=r.riders.filter(g=>r.def.slots[g.seat].car===car).length;
+   if(!r.riders.length&&!r.queue.length){r.wheelDwell=0;return}
+   r.wheelDwell+=dt;
+   // Empty gondolas keep moving if somebody is aboard, including during closure.
+   const wait=r.evacuating||(!r.queue.length&&!occupied)?.65:w.dwellSeconds;
+   if(occupied===2||r.wheelDwell>=wait){r.phase='running';r.time=0;r.wheelDwell=0}
+  }
   function tick(dt,onPayment){
    for(const r of rides.values()){
     if(!r.ready)continue;
     if(r.build.open===false&&(r.queue.length||r.riders.length))r.evacuating=true;
+    if(r.def.wheel){tickWheel(r,dt,onPayment);continue}
     if(r.phase==='running'){
      r.time+=dt;if(r.def.spinRate)r.angle=(r.angle+r.def.spinRate*dt)%(Math.PI*2);
      for(const g of r.riders)Object.assign(g,seat(r,g.seat));
@@ -139,17 +194,10 @@ const ParkRides=(()=>{
      continue;
     }
     if(!open(r))continue;
-    for(let i=0;i<r.queue.length;i++){
-     const g=r.queue[i],limit=i===0?r.lane.length:Math.max(0,r.queue[i-1].queueS-QUEUE_SPACING);
-     const before=g.queueS;g.queueS=Math.min(limit,g.queueS+Needs.walkingPace(g)*dt);g.walk+=(g.queueS-before)*5;Object.assign(g,sample(r.lane,g.queueS));g.thought='queue';
-    }
+    advanceQueue(r,dt);
     if(r.phase!=='loading')continue;
     const ridersBefore=r.riders.length;
-    while(r.queue.length&&r.riders.length<r.def.slots.length&&r.queue[0].queueS>=r.lane.length-.03){
-     const g=r.queue[0],fee=g.quotedPrice??price(r),slot=freeSeat(r,g);if(slot<0)break;r.queue.shift();
-     if(g.money<fee){discharge(g,r);continue}
-     g.money-=fee;g.rideFare=fee;onPayment(fee);r.revenue+=fee;g.stage='riding';g.seat=slot;g.accessibleSeat=!!r.def.slots[slot].accessible;g.thought='riding';Object.assign(g,seat(r,g.seat));r.riders.push(g);
-    }
+    board(r,onPayment);
     // Each successful boarding resets the shared dispatch timer.
     if(!r.riders.length||r.riders.length>ridersBefore)r.sinceBoarding=0;
     else r.sinceBoarding+=dt;
@@ -174,6 +222,6 @@ const ParkRides=(()=>{
   }
   return {sync,destination,join,tick,protects,price,open,setOpen,get rides(){return rides}};
  }
- return {create,lane,sample,seat,trackPose,routeMap};
+ return {create,lane,sample,seat,trackPose,routeMap,wheelPose};
 })();
 if(typeof module!=='undefined')module.exports=ParkRides;

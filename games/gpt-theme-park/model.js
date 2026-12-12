@@ -139,6 +139,7 @@ const ParkModel=(()=>{
  land:{name:'Buy land',cat:'manage',w:PLOT,h:PLOT,cost:PLOT_PRICE,tags:['land-expansion']},
  garden:{name:'Garden path',cat:'paths',w:1,h:1,cost:30,tags:['public-path', 'garden-path']},plaza:{name:'Plaza paving',cat:'paths',w:1,h:1,cost:50,tags:['public-path', 'plaza-paving']},queue:{name:'Queue path',cat:'paths',w:1,h:1,cost:40,tags:['queue-path']},
  coaster:{name:'Skyloop',cat:'rides',w:12,h:12,cost:8500,height:9,construction:{shell:6,finish:10},ride:{kind:'coaster',appeal:['thrill'],price:9,duration:24,slots:Array.from({length:12},(_,i)=>({car:Math.floor(i/4),forward:i%4<2?.43:-.43,lateral:i%2?.32:-.32,y:.63,accessible:false}))},ports:[{role:'entrance',x:2,z:12,dx:0,dz:1,apron:3},{role:'exit',x:9,z:12,dx:0,dz:1,apron:3}]},
+ ferris_wheel:{name:'Ferris wheel',cat:'rides',w:6,h:4,cost:4200,height:10.6,ride:{kind:'ferris',appeal:['gentle','family'],price:6,duration:32,wheel:{cars:8,radius:4.5,hub:5.9,moveSeconds:1.8,dwellSeconds:2.5},slots:Array.from({length:16},(_,i)=>({car:Math.floor(i/2),x:i%2?.38:-.38,y:-.67,z:0,accessible:false}))},ports:[{role:'entrance',x:1,z:4,dx:0,dz:1,apron:2},{role:'exit',x:4,z:4,dx:0,dz:1,apron:2}]},
  carousel:{name:'Merry-go-round',cat:'rides',w:4,h:4,cost:2500,height:5.5,ride:{appeal:['gentle','family'],price:5,duration:12,spinRate:.68,slots:Array.from({length:8},(_,i)=>({x:Math.cos(i*Math.PI/4)*2.5,z:Math.sin(i*Math.PI/4)*2.5,y:i===0?.48:1.36,accessible:i===0}))},ports:[{role:'entrance',x:0,z:4,dx:0,dz:1,apron:2},{role:'exit',x:3,z:4,dx:0,dz:1,apron:2}]},
  splash:{name:'Splash Ride',cat:'rides',w:6,h:4,cost:4200,height:4.4,
   track:{launch:1,return:4,dock:1,speed:2.7},
@@ -178,9 +179,9 @@ const ParkModel=(()=>{
   lucas:{name:'Lucas Chen',age:42,stars:5,pace:1.95,hunger:24,cost:450,skin:'#d7a07b'},
   sam:{name:'Sam Brooks',age:24,stars:3,pace:2.45,hunger:15,cost:250,skin:'#a06b4c'}
  });
- const catalogue={paths:{title:'Paths',icon:'path',ids:['garden','plaza','queue']},rides:{title:'Attractions',icon:'wheel',ids:['carousel','coaster','splash']},shops:{title:'Food & shops',icon:'shop',ids:['lemonade','burger','balloon_shop']},scenery:{title:'Scenery',icon:'tree',ids:sceneryGroups.flatMap(g=>g.ids),groups:sceneryGroups},staff:{title:'Staff',icon:'staff',ids:['recruitment','staff_lounge']},manage:{title:'Park management',icon:'chart',ids:['land'],future:['Finances','Guest thoughts','Park rating']}};
+ const catalogue={paths:{title:'Paths',icon:'path',ids:['garden','plaza','queue']},rides:{title:'Attractions',icon:'wheel',ids:['carousel','ferris_wheel','coaster','splash']},shops:{title:'Food & shops',icon:'shop',ids:['lemonade','burger','balloon_shop']},scenery:{title:'Scenery',icon:'tree',ids:sceneryGroups.flatMap(g=>g.ids),groups:sceneryGroups},staff:{title:'Staff',icon:'staff',ids:['recruitment','staff_lounge']},manage:{title:'Park management',icon:'chart',ids:['land'],future:['Finances','Guest thoughts','Park rating']}};
  const categoryTags={paths:'path',rides:'ride',shops:'shop',scenery:'scenery',staff:'staff',manage:'management'};
- const rideTypeTags={coaster:'coaster',track:'water-ride',flat:'flat-ride'};
+ const rideTypeTags={ferris:'flat-ride',coaster:'coaster',track:'water-ride',flat:'flat-ride'};
  const sceneryGroupById=new Map(sceneryGroups.flatMap(group=>group.ids.map(id=>[id,group.key])));
  const tagLabels={
   path:'Path',ride:'Ride',shop:'Shop',scenery:'Scenery',staff:'Staff',recruitment:'Recruitment',management:'Management',

@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.24
+# GPT Theme Park — v0.5.25
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -195,3 +195,7 @@ New 5 × 3 corporate Recruitment Centre, unchanged $900 construction cost, stone
 ## v0.5.24 — Visitor age profiles and shared stamina
 
 Child, Teen, Adult and Older adult profiles guide walking pace, appetite, stamina use and recovery, patience, outing length and ride preferences. Guests vary within every age group. Car and coach guests use their final assigned age. Ride appeal influences choices after accessibility and ordinary ride eligibility checks. Visitors and staff use the same stamina and happiness model. Older staff saves using the original energy field are converted on load.
+
+## v0.5.25 — Ferris wheel
+
+The 6 × 4, $4,200 Ferris wheel (`ferris_wheel`) is a gentle family flat ride, with eight two-person gondolas and a $6 default fare. The shared queue, ticket, happiness, inspector, path ports and closure systems are reused. A full gondola dispatches immediately; otherwise a 2.5 simulation-second dwell lets a lone rider board, with a smooth 1.8-second index motion. Guests exit only when their own gondola returns after eight advances. Closing clears the queue and advances remaining riders to the platform without new boarding. No wheelchair-accessible gondola is authored in this first model. The renderer reuses the title-wheel rim geometry and cached upright cabins, with a shared seat pose. Actual browser visuals remain unverified.

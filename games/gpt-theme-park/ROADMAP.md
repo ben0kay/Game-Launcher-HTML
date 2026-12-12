@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.24. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.25. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -427,3 +427,7 @@ Ride shutdowns now clear queues, finish active cycles and show reusable maintena
 ### Recruitment Centre visual overhaul
 
 **Implemented — browser verification outstanding** · v0.5.23. New 5 × 3 corporate office with staged construction, central entrance and landscaped frontage. Legacy compact centres preserve occupied tiles; relocating upgrades to the new footprint. Hiring and staff persistence preserved.
+
+### Ferris wheel — indexed family ride
+
+**Implemented — browser verification outstanding** · v0.5.25. Eight two-seat gondolas, indexed boarding/unloading after full revolution, shared ride foundation and title-wheel-inspired geometry. Full or timed partial departure and safe closing; cached upright cabins and passenger poses. No new wheelchair-accessible cabin yet.
