@@ -99,12 +99,18 @@ const ParkVisitors=(()=>{
    personality,visitLength:varied(profile.outing,25)};
  }
  const visitBalance={
-  checkSeconds:5,arrivalGrace:25,serviceGrace:24,criticalThreshold:96,criticalSeconds:15,
+  checkSeconds:5,happyMood:65,happyCheckSeconds:10,veryHappyMood:85,veryHappyCheckSeconds:15,arrivalGrace:25,serviceGrace:24,criticalThreshold:96,criticalSeconds:15,
   unhappyMood:40,urgentMood:15,plannedExtension:45,maxVisit:210,needPace:.65
  };
  function criticalNeed(g,threshold){
   return ['hunger','thirst','toilet'].reduce((worst,need)=>
    g[need]>=threshold&&(!worst||g[need]>g[worst])?need:worst,null);
+ }
+ function departureInterval(g,parkOpen,balance=visitBalance){
+  if(!parkOpen||g.money<=0||g.criticalNeed||g.visitTime>=balance.maxVisit)return balance.checkSeconds;
+  if(g.mood>=balance.veryHappyMood)return balance.veryHappyCheckSeconds;
+  if(g.mood>=balance.happyMood)return balance.happyCheckSeconds;
+  return balance.checkSeconds;
  }
  function departureDecision(g,service,parkOpen,random,balance=visitBalance){
   if(!parkOpen)return 'parkClosed';
@@ -136,7 +142,7 @@ const ParkVisitors=(()=>{
    const p=center(root);
    const guest={id:++serial,name:pick(names[gender]),gender,age,accessibility,mobility,shirt:pick(shirts),skin:pick(skins),hair:pick(['#4d392f','#6b4a32','#ad7a42','#2d3037','#ada4a0']),
     x:p.x,z:OUTSIDE,node:null,target:root,previous:-1,stage:'arriving',inside:false,heading:Math.PI,pace:rnd(1.55,2.35),walk:0,
-    money:Math.floor(rnd(18,65)),rideId:null,lastRide:null,ridesTaken:0,cooldown:0,y:0,hunger:rnd(8,55),thirst:rnd(10,58),toilet:rnd(4,45),stamina:rnd(62,100),mood:rnd(68,94),boredom:0,patience:rnd(19,36),elapsed:0,thought:'excited',thinkIn:rnd(.5,2),turnWait:0,queueWait:0,fullRide:null,fullRideCooldown:0,shopId:null,shopCooldown:0,visitTime:0,needPace:balance.needPace,criticalFor:0,departureCheck:balance.checkSeconds};
+    money:Math.floor(rnd(18,65)),rideId:null,lastRide:null,ridesTaken:0,cooldown:0,y:0,hunger:rnd(8,55),thirst:rnd(10,58),toilet:rnd(4,45),stamina:rnd(62,100),mood:rnd(68,94),boredom:0,patience:rnd(19,36),elapsed:0,thought:'excited',thinkIn:rnd(.5,2),turnWait:0,queueWait:0,fullRide:null,fullRideCooldown:0,shopId:null,shopCooldown:0,visitTime:0,needPace:balance.needPace,criticalFor:0,lastDepartureCheck:0};
    Object.assign(guest,profileForAge(age,mobility,guest.pace,random));
    guest.patience*=guest.personality.patience;
    return guest;
@@ -278,8 +284,8 @@ const ParkVisitors=(()=>{
    g.criticalFor=need?(g.criticalNeed===need?g.criticalFor:0)+dt:0;
    g.criticalNeed=need;
    if(g.stage==='leaving'||g.departureReason)return;
-   if(g.visitTime+1e-6<g.departureCheck)return;
-   g.departureCheck+=balance.checkSeconds;
+   if(g.visitTime-g.lastDepartureCheck+1e-6<departureInterval(g,open,balance))return;
+   g.lastDepartureCheck=g.visitTime;
    const shop=['headingShop','shopLine','shopEntry'].includes(g.stage)?shops.shops.get(g.shopId):null;
    const service=shop?.access&&shop.build.open!==false?shop.def:null;
    g.departureReason=departureDecision(g,service,open,random,balance);
@@ -316,6 +322,6 @@ const ParkVisitors=(()=>{
   function stats(){const inside=guests.filter(g=>g.inside);return {inside:inside.length,arrivals,departures,departureReasons:{...departureReasons},lastDeparture:lastDeparture&&{...lastDeparture},finalMood:departures?Math.round(departureMood/departures):null,mood:inside.length?Math.round(inside.reduce((sum,g)=>sum+g.mood,0)/inside.length):null}}
   return {updateNetwork,canRemove,setRideOpen,setCap,tick,stats,rides,shops,carnival,transport,destinationRoute:g=>destinationRoute(g,net,rides.rides,shops.shops,carnival.games),get guests(){return guests},get network(){return net}};
  }
- return {create,graph,center,profileForAge,isPath,thoughts,destinationRoute,departureDecision,visitBalance};
+ return {create,graph,center,profileForAge,isPath,thoughts,destinationRoute,departureDecision,departureInterval,visitBalance};
 })();
 if(typeof module!=='undefined')module.exports=ParkVisitors;
