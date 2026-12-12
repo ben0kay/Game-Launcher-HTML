@@ -69,6 +69,33 @@ const ParkAssetRegistry=(()=>{
   for(const [tag,effect] of Object.entries(placementDefaults.tags))if(item.tags?.includes(tag))return effect;
   return placementDefaults.categories[item.cat];
  }
+ // Operational profiles are resolved once, independently of cosmetic placement.
+ const constructionProfiles=Object.freeze({
+  assembly:Object.freeze({shell:4,finish:4,lift:2.4}),
+  track:Object.freeze({shell:6,finish:10,lift:5.4})
+ });
+ const constructionCategories=new Set(['rides','play','carnival','attractions','shops','staff']);
+ const legacyLifts=Object.freeze({office:3.45,shop:2.55,assembly:5.4});
+ function resolveConstruction(item){
+  const raw=item.construction,operational=constructionCategories.has(item.cat)&&!item.capabilities?.placement;
+  // Save-only records without a schedule retain their historic instant placement.
+  if(raw===undefined&&(!operational||item.catalogueOrder===undefined))return undefined;
+  if(!operational||!raw&&raw!==undefined||raw!==undefined&&(typeof raw!=='object'||Array.isArray(raw)))
+   throw new Error('Invalid construction for '+item.id);
+  const c=raw??{},profile=c.profile??'assembly';
+  if(!Object.hasOwn(constructionProfiles,profile)||c.profile===null)
+   throw new Error('Invalid construction profile for '+item.id);
+  if(c.style!==undefined&&(!Object.hasOwn(legacyLifts,c.style)||profile!=='assembly'))
+   throw new Error('Invalid construction style for '+item.id);
+  const defaults=constructionProfiles[profile];
+  const shell=c.shell===undefined?defaults.shell:c.shell;
+  const finish=c.finish===undefined?defaults.finish:c.finish;
+  const lift=c.lift===undefined?(c.style===undefined?defaults.lift:legacyLifts[c.style]):c.lift;
+  if(![shell,finish].every(n=>Number.isFinite(n)&&n>0)||!Number.isFinite(shell+finish)||!Number.isFinite(lift)||lift<0)
+   throw new Error('Invalid construction timing or lift for '+item.id);
+  // Preserve legacy style metadata and allow a profile-only declaration.
+  return {...c,profile,shell,finish,lift};
+ }
  function create(definitions){
   const items=Object.create(null),members=new Map();
   for(const item of definitions){
@@ -85,7 +112,9 @@ const ParkAssetRegistry=(()=>{
    }
    if(item.researchPosts!==undefined&&(!Number.isInteger(item.researchPosts)||item.researchPosts<1||item.researchPosts>8||capabilities.access!=='publicFrontage'))throw new Error('Invalid research posts for '+id);
    const placementEffect=resolvePlacementEffect(item);
-   items[id]=placementEffect===undefined||placementEffect===item.placementEffect?item:{...item,placementEffect};
+   const construction=resolveConstruction(item);
+   const resolved=placementEffect===undefined||placementEffect===item.placementEffect?item:{...item,placementEffect};
+   items[id]=construction===undefined?resolved:{...resolved,construction};
    if(catalogueOrder===undefined&&catalogueGroup===undefined)continue; // Save-only asset.
    if(!Number.isSafeInteger(catalogueOrder)||catalogueOrder<0)throw new Error('Invalid catalogue order for '+id);
    if(!Object.hasOwn(categories,catalogueCategory))throw new Error('Unknown catalogue category for '+id+': '+catalogueCategory);
@@ -110,6 +139,6 @@ const ParkAssetRegistry=(()=>{
   }
   return {items,catalogue};
  }
- return {create};
+ return {create,constructionProfiles};
 })();
 if(typeof module!=='undefined')module.exports=ParkAssetRegistry;

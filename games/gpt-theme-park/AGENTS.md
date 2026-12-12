@@ -72,4 +72,6 @@ Follow the [map configuration guide](docs/map-configuration.md). Keep the shippe
 
 VIS-08E: `construction.js` owns stage and hoarding caches. `overlays.js` builds placement and access markers. `preview.js` uses the shared placed-model registry and restores the mesh sink and detail profile after drawing.
 
+CONSTRUCT-01: operational assets inherit the assembly construction profile at registry initialization; declare `construction:{profile:'track'}` for a preset track ride. Override shell, finish and lift only when needed. Preserve existing custom geometry and timings; legacy save-only assets without construction stay instant. Model builders must still supply the site/station/track parts until CONSTRUCT-02 adds generic geometry. Track-specific sequencing and audio generalization belong to CONSTRUCT-03. Do not put building construction in the cosmetic placement system.
+
 Nature-tagged scenery inherits the shared growth default from `assets/registry.js`. Resolve explicit `placementEffect` overrides (`none` or `grow`) before tag and category defaults at initialization, never per render frame. Keep actual animation in `rendering/scenery-growth.js`; do not duplicate per-asset growth settings or modify construction logic.

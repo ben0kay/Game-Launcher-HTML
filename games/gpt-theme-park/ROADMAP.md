@@ -954,3 +954,19 @@ NATURE-01 follow-up (v0.5.141): explicit placement-motion preference, first-fram
 ### NATURE-02 — Shared placement animation defaults
 
 **Implemented v0.5.142** · Registry resolves explicit override before tag/category defaults. All 15 Nature-tagged scenery assets inherit `grow`; `none` opts out. Existing cached growth, timing and placement-animation setting retained. Browser visual verification outstanding.
+
+### CONSTRUCT-01 — Default construction profiles
+
+**Implemented v0.5.144** · Operational catalogue assets default to assembly (4+4 park minutes, 2.4 lift). Explicit track profile (6+10, 5.4 lift) and timing/lift overrides resolve once in the asset registry. Existing construction schedules, office/shop lifts, nature effects and save-only instant records remain unchanged. Skyloop declares track rather than being selected by ID in the construction renderer. Generic construction geometry and reusable track impact audio are later phases; browser visual verification outstanding.
+
+### CONSTRUCT-02 — Universal assembly
+
+**Planned** · Generic footprint-aware construction pad and scaffolding, full-model rise fallback, optional custom stage meshes. Preserve existing bespoke geometry, caches, construction lifecycle and completed models.
+
+### CONSTRUCT-03 — Track construction
+
+**Planned** · Generalize authored track segment sequencing and contact cues via declared track capabilities, preserving Skyloop and the distinct player-built Splash Ride circuit.
+
+### CONSTRUCT-04 — Placement profiles and integration
+
+**Planned** · Lightweight drop placement, explicit cosmetic defaults and overrides, regression and device verification. Preserve separate path and nature motion and operational construction.
