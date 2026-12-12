@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.93. Ride catalogue groups (Scenic, Thrill, Gentle, Children) are implemented; Scenic is reserved for future assets. Existing ride mechanics are unchanged. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.94. Ride catalogue groups (Scenic, Thrill, Gentle, Children) are implemented; Scenic is reserved for future assets. Existing ride mechanics are unchanged. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -661,6 +661,12 @@ Janitor recruitment, three unique applicants, green/cream uniforms, carried mops
 Ten incremental technical passes to remove expansion bottlenecks and preserve existing gameplay, visuals, saves and mobile performance. Extend the current foundations rather than rebuilding; staff roles and visitor activity providers already have working first passes.
 
 Use the existing Arcade Ideas plan `gpt-park-core-foundations` and stable phase IDs below. These are technical passes, not new gameplay features. No phase is marked fully complete merely because part of its foundation already exists. Keep existing behavior and compatibility; implement one phase at a time and record actual tests.
+
+### Shared instructions for every CORE phase
+
+Build upon the existing GPT Theme Park rather than recreating it. Preserve the current UI, visual identity, working gameplay, content, stable IDs and saved progression. Reuse and extend existing modular systems; add new components only as needed for this phase. Avoid hardcoded asset-specific gameplay, duplicated systems and unnecessary dependencies. Preserve desktop/mobile compatibility and performance.
+
+Clean code and folder organization are mandatory deliverables of every CORE phase, not optional cleanup. Keep files focused on a single responsibility. Do not keep appending unrelated logic to oversized files such as app.js, model.js or scene.js. When working in a growing or already oversized module, extract cohesive responsibilities into clearly named, appropriately grouped feature folders and files where safe. Separate asset/catalogue data and configuration, simulation/gameplay logic, rendering/model builders, UI, and persistence as appropriate; keep entry points and shared interfaces small and easy to understand. Prefer a logical folder structure (for example assets/, simulation/, rendering/, ui/ and persistence/, with feature-specific subfolders when justified), not a flat collection of huge scripts or hundreds of tiny fragments. Reuse existing organization where it works; avoid arbitrary line-count targets, unnecessary layers, circular dependencies, and unrelated mass rewrites. Preserve script loading order, browser and offline support, cache versions, tests and save compatibility whenever files move. Update the relevant contributor documentation and file inventory so future developers and coding AIs can easily find the right module. Test the affected systems before finishing, and report structural changes, remaining oversized files or intentional exceptions, and actual verification results.
 
 ### CORE-01 — Asset & capability registry
 

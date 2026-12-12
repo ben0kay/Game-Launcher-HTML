@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.93
+# GPT Theme Park — v0.5.94
+
+Major Plan 7 now includes a plan-specific shared prompt requiring focused modules, clean feature folders, safe extraction of oversized files, clear documentation and compatibility checks in every CORE phase. No source files are reorganized in this planning-only update.
 
 The Rides catalogue reuses grouped tabs: Scenic (reserved), Thrill (Skyloop and Splash Ride), Gentle (Merry-go-round and Ferris wheel; default), and Children (Mini Swing Roundabout, formerly Play Area). Group selection is remembered independently for each catalogue category. The mini ride retains its internal play-area type and all existing assets keep their IDs, operational rules and saved data. No new rides are introduced.
 
