@@ -50,6 +50,10 @@ const ParkProgression=(()=>{
     const acquired=[...new Set(raw.acquiredBlueprints.filter(id=>progress.completedResearch.includes(id)))];
     if(acquired.length)progress.acquiredBlueprints=acquired;
    }
+   if(Array.isArray(raw?.unreadResearch)){
+    const unread=[...new Set(raw.unreadResearch.filter(id=>progress.completedResearch.includes(id)))];
+    if(unread.length)progress.unreadResearch=unread;
+   }
    const work=Work.normalize(raw?.researchWork,definitions.research,progress.completedResearch);
    if(work)progress.researchWork=work;
    const grants=new Set(Array.isArray(raw?.grantedAssets)?raw.grantedAssets.filter(id=>typeof id==='string'&&Object.hasOwn(items,id)):[]);

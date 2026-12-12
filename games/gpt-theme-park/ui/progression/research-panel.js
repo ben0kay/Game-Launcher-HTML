@@ -104,9 +104,27 @@ const ParkResearchPanel=(()=>{
     if(assetId)previews.push({target:art,id:assetId,apply(src){const img=node('img');img.src=src;img.alt='';art.replaceChildren(img);}});
     const copy=node('span',undefined,'research-node-copy');
     copy.append(node('strong',row.title),node('small',statusLabels[row.status]));
+    if(root===panes.get('discoveries')){
+     if(row.description)copy.append(node('small',row.description));
+     copy.append(node('small',row.acquired?'Blueprint owned':Number.isFinite(row.acquisitionFee)?'Blueprint · '+money(row.acquisitionFee):'Review design','research-discovery-price'));
+    }
     el.append(art,copy);
     if(row.dependencies.length)copy.append(node('small','Requires '+view.describe(row.prerequisites)));
-    byDepth.get(row.depth).append(el);
+    if(root===panes.get('discoveries')){
+     const card=node('article',undefined,'research-discovery-card');card.append(el);
+     if(!row.acquired&&row.status==='discovered'){
+      const purchase=model.blueprintAvailability(getPark(),row.id);
+      const buy=button('Acquire blueprint · '+money(purchase.fee),'research-link',()=>{
+       const result=model.acquireBlueprint(getPark(),row.id);
+       if(result.ok)onChange(result);
+       selected={kind:'research',id:row.id};refresh();detail.focus({preventScroll:true});
+      });
+      buy.disabled=!purchase.ok;
+      card.append(buy);
+      if(!purchase.ok&&purchase.reason)card.append(node('small',purchase.reason));
+     }
+     byDepth.get(row.depth).append(card);
+    }else byDepth.get(row.depth).append(el);
    }
    root.replaceChildren(rows.length?branches:node('p',empty,'research-empty'));
    thumbnails.observe?.(root,previews);
@@ -140,7 +158,7 @@ const ParkResearchPanel=(()=>{
    paintLive(work);
    const shown=rows.filter(row=>!filter.value||row.field===filter.value);
    cards(panes.get('tree'),shown,filter.value?'No technologies are registered in this field.':'No research technologies are registered yet.');
-   cards(panes.get('discoveries'),rows.filter(row=>row.discovered&&!row.acquired),'No blueprints awaiting acquisition.');
+   cards(panes.get('discoveries'),rows.filter(row=>row.discovered),'No discoveries yet. Fund a research field to begin.');
    cards(panes.get('upgrades'),rows.filter(row=>row.kind==='upgrade'),'No upgrade designs are registered yet.');
    paintDetails(rows);
    showMilestones(find('milestones'));
@@ -206,7 +224,7 @@ const ParkResearchPanel=(()=>{
   return {open,openAsset,openDiscovery,live,refresh:()=>{if(dialog.open)refresh();}};
  }
  // A queued, transient notification independent of the research window and save data.
- function createNotice({root,dialog,getRow,thumbnails,openDiscovery,delay=12000,clock=globalThis}){
+ function createNotice({root,dialog,getRow,thumbnails,openDiscovery,onReveal=()=>{},motion=()=>true,delay=12000,clock=globalThis}){
   const doc=root.ownerDocument,queue=[];
   let current=null,timer=null;
   const find=id=>root.querySelector('#'+id);
@@ -233,19 +251,29 @@ const ParkResearchPanel=(()=>{
    if(src){const img=doc.createElement('img');img.src=src;img.alt='';image.append(img);}
    else image.textContent='✦';
    find('research-notice-title').textContent=def.title;
-   find('research-notice-fee').textContent=Number.isFinite(def.acquisitionFee)?'
-
-if(typeof module!=='undefined')module.exports=ParkResearchPanel;
-+def.acquisitionFee.toLocaleString('en-US')+' blueprint · one-time purchase':'New discovery ready to review';
+   find('research-notice-fee').textContent=Number.isFinite(def.acquisitionFee)?money(def.acquisitionFee)+' blueprint · one-time purchase':'New discovery ready to review';
+   root.dataset.motion=motion()?'on':'off';
    host();root.hidden=false;
    if(!root.matches?.(':popover-open'))root.showPopover?.();
+   onReveal(current);
    timer=clock.setTimeout(next,delay);
   }
   find('research-notice-dismiss').onclick=next;
   find('research-notice-view').onclick=()=>{const id=current;if(!id)return;next();openDiscovery(id);host();};
   return {show(id){if(id!==current&&!queue.includes(id))queue.push(id);if(!current)next();},syncHost:host,clear(){queue.length=0;hide();}};
  }
- return {create,createNotice};
+ function createUnread({getPark,paint}){
+  const ids=()=>getPark().progression.unreadResearch??[];
+  function refresh(){paint(ids().length);}
+  function add(id){
+   const progress=getPark().progression;
+   if(!progress.completedResearch.includes(id)||ids().includes(id))return;
+   progress.unreadResearch=[...ids(),id];refresh();
+  }
+  function viewed(){delete getPark().progression.unreadResearch;refresh();}
+  return {add,viewed,refresh};
+ }
+ return {create,createNotice,createUnread};
 })();
 
 if(typeof module!=='undefined')module.exports=ParkResearchPanel;

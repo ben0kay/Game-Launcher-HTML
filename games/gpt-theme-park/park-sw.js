@@ -1,7 +1,7 @@
 'use strict';
 
 const PREFIX = 'gpt-theme-park-offline-';
-const CACHE = PREFIX + 'v0.5.154';
+const CACHE = PREFIX + 'v0.5.155';
 const scope = self.registration.scope;
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
@@ -9,7 +9,7 @@ const assets = new Set([
   'style.css?v=26',
   'navy.css?v=55',
   'ui/codex/codex.css?v=3',
-  'ui/progression/research.css?v=3',
+  'ui/progression/research.css?v=4',
    'ui/inspectors/asset-hover.css?v=1',
   'track.js?v=14',
   'assets/definitions.js?v=13',
@@ -20,7 +20,7 @@ const assets = new Set([
   'simulation/progression/requirements.js?v=2',
   'simulation/progression/research-work.js?v=1',
   'simulation/progression/blueprint-acquisition.js?v=1',
-  'simulation/progression/state.js?v=4',
+  'simulation/progression/state.js?v=5',
   'simulation/time-climate/calendar.js?v=1',
   'simulation/time-climate/weather-types.js?v=1',
   'simulation/time-climate/climate-profiles.js?v=1',
@@ -98,7 +98,7 @@ const assets = new Set([
   'rendering/preview.js?v=1',
   'rendering/construction.js?v=4',
   'scene.js?v=81',
-  'audio.js?v=10',
+  'audio.js?v=11',
   'audio/soundtrack/config.js?v=1',
   'audio/soundtrack/registry.js?v=1',
   'audio/soundtrack/manager.js?v=1',
@@ -114,9 +114,9 @@ const assets = new Set([
   'ui/inspectors/research-section.js?v=1',
   'ui/inspectors/structure-inspector.js?v=3',
   'ui/progression/milestones.js?v=2',
-  'ui/progression/research-panel.js?v=4',
+  'ui/progression/research-panel.js?v=5',
   'ui/inspectors/asset-hover.js?v=1',
-   'app.js?v=114',
+   'app.js?v=115',
   'park-install.js?v=1',
   'park.webmanifest',
   'icon-192.png',

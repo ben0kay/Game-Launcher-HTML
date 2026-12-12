@@ -27,7 +27,7 @@
   if(!run){lastAudioScan=-Infinity;audioEmitters=[]}
   else if(now-lastAudioScan>=100){lastAudioScan=now;audioEmitters=ParkAudio.constructionEmitters(buildingProjects,M,S,canvas.getBoundingClientRect(),state.minutes)}
   // Path placement is a real-time UI animation even with the park clock stopped.
-  audio.update(now,audioEmitters,true,run?undefined:sound=>sound.startsWith('path_'));
+  audio.update(now,audioEmitters,true,run?undefined:sound=>sound.startsWith('path_')||sound==='research_discovery');
  }
  function unlockAudio(){audio.unlock();soundtrack.unlock()}
  document.addEventListener('pointerdown',unlockAudio,{capture:true,passive:true});document.addEventListener('keydown',unlockAudio,{capture:true});
@@ -281,7 +281,7 @@
   const park=M.normalize(s);
   if(!park){toast('This saved park could not be loaded');return}
   researchNotice.clear();showInsight(null);stopParkAudio();clearThoughts();currentMap=name;renderCount=0;perfStart=0;
-  state=park;crew=ParkStaff.create(state);parkResearch=ParkResearchWork.create(state,M);
+  state=park;researchUnread.refresh();crew=ParkStaff.create(state);parkResearch=ParkResearchWork.create(state,M);
   parkStatistics=ParkStatistics.create(state,M.items);
   parkMilestones=ParkMilestones.create(ParkMilestoneDefinitions,M,state,parkStatistics);
   closeStaff();inPark=true;soundtrack.setScreen('game');pathFX.clear();fx=null;growthFX.clear();growthFrame=null;
@@ -926,8 +926,17 @@
    if(result?.ok){paintClock();toast('Blueprint acquired · '+ParkResearchDefinitions.technologies[result.id].title);invalidate()}
   }
  });
+ const researchUnread=ParkResearchPanel.createUnread({getPark:()=>state,paint(count){
+  const badge=$('research-unread'),toggle=$('research-toggle');badge.hidden=!count;badge.textContent=count>99?'99+':String(count);
+  toggle.setAttribute('aria-label',count?'Research · '+count+' unread discoveries':'Research');
+ }});
+ function markDiscoveriesViewed(){if(researchDialog.open&&$('research-tab-discoveries').getAttribute('aria-selected')==='true')researchUnread.viewed();}
+ researchDialog.addEventListener('click',markDiscoveriesViewed);
+ researchDialog.addEventListener('keydown',markDiscoveriesViewed);
  const researchNotice=ParkResearchPanel.createNotice({root:$('research-notice'),dialog:researchDialog,thumbnails:sceneryThumbs,
-  getRow:id=>researchView.snapshot(state).rows.find(row=>row.id===id),openDiscovery:id=>{researchPanel.openDiscovery(id);invalidate();}});
+  getRow:id=>researchView.snapshot(state).rows.find(row=>row.id===id),motion:()=>settings.motion&&!reduced,
+  onReveal:id=>{audio.enqueueUI({id:'research:'+id,sound:'research_discovery'},performance.now());invalidate();},
+  openDiscovery:id=>{researchPanel.openDiscovery(id);markDiscoveriesViewed();invalidate();}});
  researchDialog.addEventListener('close',()=>researchNotice.syncHost());
  let observedProgress;
  function syncResearchProgress(){
@@ -947,8 +956,8 @@
  function advanceResearch(minutes){
   const discovered=parkResearch.advance(minutes,crew.researchTeam);
   if(!discovered.length)return;
-  for(const id of discovered)researchNotice.show(id);
-  syncResearchProgress();
+  for(const id of discovered){researchUnread.add(id);researchNotice.show(id);}
+  syncResearchProgress();markDiscoveriesViewed();
  }
  function openResearch(){refreshOperatingStatistics();researchPanel.open();invalidate()}
  $('research-toggle').onclick=openResearch;

@@ -78,3 +78,9 @@ const app=require('node:fs').readFileSync(require('node:path').join(__dirname,'.
 assert(app.includes('if(audio.ready()&&!loadDialog.open){const cues=ParkAudio.completionCues'));
 assert(app.indexOf('ParkAudio.completionCues')<app.indexOf('M.finishConstruction(buildingProjects,state.minutes)'));
 console.log('Construction completion: deterministic industrial finish, deadline crossing, no replay, one-voice limit, mute, spatial culling and live hook passed.');
+
+const discovery=A.synthesize('research_discovery');assert.equal(discovery.length,Math.round(22050*1.55));assert(discovery.every(Number.isFinite));assert(discovery.some(v=>Math.abs(v)>.1));assert.equal(discovery[0],0);assert.equal(discovery.at(-1),0);
+const ui=A.create(FakeContext);assert(!ui.enqueueUI({id:'r',sound:'research_discovery'},0));ui.unlock();
+const beforeUI=started;assert(ui.enqueueUI({id:'r',sound:'research_discovery'},0));assert(!ui.enqueueUI({id:'r',sound:'research_discovery'},0));
+ui.update(0,[]);assert.equal(started-beforeUI,1);assert.equal(ui.stats().voices,1);
+ui.configure({enabled:false,volume:.55});assert(!ui.enqueueUI({id:'r2',sound:'research_discovery'},1));

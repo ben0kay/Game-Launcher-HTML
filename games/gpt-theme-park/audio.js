@@ -3,7 +3,7 @@
 const ParkAudio=(()=>{
  const PREF='gpt-theme-park-audio-v1',clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
  const buses={construction:.85,rides:.8,ambience:.6,effects:.85,ui:.7};
- const sounds={construction_complete:{bus:'effects',priority:105,limit:1,level:.78,loop:false},construction_work:{bus:'construction',priority:50,limit:2,level:.72,loop:true},track_land:{bus:'effects',priority:85,limit:2,level:.94,loop:false},path_garden:{bus:'effects',priority:60,limit:2,group:'path',level:.32,loop:false},path_plaza:{bus:'effects',priority:60,limit:2,group:'path',level:.32,loop:false},path_queue:{bus:'effects',priority:60,limit:2,group:'path',level:.32,loop:false}};
+ const sounds={research_discovery:{bus:'ui',priority:115,limit:1,level:.62,loop:false,fixedPitch:true},construction_complete:{bus:'effects',priority:105,limit:1,level:.78,loop:false},construction_work:{bus:'construction',priority:50,limit:2,level:.72,loop:true},track_land:{bus:'effects',priority:85,limit:2,level:.94,loop:false},path_garden:{bus:'effects',priority:60,limit:2,group:'path',level:.32,loop:false},path_plaza:{bus:'effects',priority:60,limit:2,group:'path',level:.32,loop:false},path_queue:{bus:'effects',priority:60,limit:2,group:'path',level:.32,loop:false}};
  function prefs(raw){return {enabled:typeof raw?.enabled==='boolean'?raw.enabled:true,volume:Number.isFinite(raw?.volume)?clamp(raw.volume):.55}}
  function spatial(p,r){
   if(!p||!r||r.width<=0||r.height<=0||![p.x,p.y,p.span].every(Number.isFinite))return {gain:0,pan:0};
@@ -22,6 +22,19 @@ const ParkAudio=(()=>{
  }
  // Original eight-second construction soundscape. Cached once, staggered per site.
  function synthesize(id,rate=22050){
+  if(id==='research_discovery'){
+   const out=new Float32Array(Math.round(rate*1.55)),tau=2*Math.PI;
+   const tones=[[0,523.25],[.14,659.25],[.28,783.99],[.48,1046.50],[.48,659.25],[.48,783.99]];
+   for(let i=1;i<out.length-1;i++){
+    const t=i/rate;let value=0;
+    for(const [at,hz] of tones){const q=t-at;if(q<=0)continue;
+     const env=Math.min(1,q/.018)*Math.exp(-q*4.8);
+     value+=env*(.17*Math.sin(tau*hz*q)+.055*Math.sin(tau*hz*2*q)*Math.exp(-q*5)+.025*Math.sin(tau*hz*3.01*q)*Math.exp(-q*8));
+    }
+    out[i]=Math.tanh(value)*Math.min(1,(1.55-t)/.12);
+   }
+   return out;
+  }
   // Low-key rolling material feedback. Rounded attacks and band-limited
   // texture keep repeated placements comfortably below construction impacts.
   if(['path_garden','path_plaza','path_queue'].includes(id)){
@@ -200,6 +213,11 @@ const ParkAudio=(()=>{
    if(pending.size>=32)return false;
    pending.set(cue.id,{...cue,...p,expires:now+100});return true;
   }
+  function enqueueUI(cue,now){
+   const def=sounds[cue.sound];
+   if(!ready()||!def||def.bus!=='ui'||def.loop||pending.has(cue.id)||voices.has(cue.id)||pending.size>=32)return false;
+   pending.set(cue.id,{...cue,gain:1,pan:0,expires:now+500});return true;
+  }
   function update(now,emitters,run=true,allow=()=>true){
    if(!run||!ready()){stopAll(true);return}
    for(const [id,v] of voices)if(!allow(v.event.sound))release(id,true);
@@ -216,14 +234,14 @@ const ParkAudio=(()=>{
      source.connect(gain);if(pan){gain.connect(pan);pan.connect(channels[e.def.bus]);pan.pan.value=e.pan}else gain.connect(channels[e.def.bus]);
      v={source,gain,pan,event:e};source.onended=()=>{if(voices.get(e.id)===v)voices.delete(e.id);disconnect(v)};
      let hash=0;for(const c of String(e.id))hash=(Math.imul(hash,31)+c.charCodeAt(0))>>>0;
-     if(e.def.loop)source.start(0,(hash%7000)/1000);else{if(source.playbackRate)source.playbackRate.value=.91+(hash%19)/100;source.start(0)}
+     if(e.def.loop)source.start(0,(hash%7000)/1000);else{if(source.playbackRate)source.playbackRate.value=e.def.fixedPitch?1:.91+(hash%19)/100;source.start(0)}
      voices.set(e.id,v);
     }catch{failed=true;stopAll(true);return}}
     if(e.def.loop)ramp(v.gain.gain,e.gain*e.def.level*mix*(impacts?.68:1),.035);
     if(v.pan)ramp(v.pan.pan,e.pan);
    }
   }
-  return {unlock,configure,connectMusic,ready,enqueueCue,update,stopAll,stats:()=>({voices:voices.size,context:ctx?.state||'locked',failed})};
+  return {unlock,configure,connectMusic,ready,enqueueCue,enqueueUI,update,stopAll,stats:()=>({voices:voices.size,context:ctx?.state||'locked',failed})};
  }
  return {PREF,buses,sounds,prefs,spatial,selectVoices,synthesize,constructionEmitters,crossedCues,completionCues,worldCue,trackCues,pathCue,create};
 })();

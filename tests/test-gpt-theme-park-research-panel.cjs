@@ -84,7 +84,9 @@ assert(detail.children[0].children.some(el=>el.textContent==='Tree · Constructi
 assert(detail.children[0].children.find(el=>el.textContent==='Acquire blueprint · $350').disabled);
 park.cash=350;panel.refresh();const buy=detail.children[0].children.find(el=>el.textContent==='Acquire blueprint · $350');assert(!buy.disabled);buy.onclick();assert.equal(park.cash,0);assert(park.progression.acquiredBlueprints.includes('wheel'));buy.onclick();assert.equal(park.cash,0);assert(detail.children[0].children.some(el=>el.textContent==='Blueprint owned · no repeat acquisition fee.'));
 const discover=dialog.querySelector('#research-discoveries-nodes');
-assert.equal(discover.children[0].textContent,'No blueprints awaiting acquisition.');
+const historyCard=discover.children[0].children[0].children[0];
+assert.equal(historyCard.children[0].dataset.researchId,'wheel');
+assert.equal(historyCard.children.length,1,'acquired history has no duplicate purchase button');
 // Live progress updates do not rebuild field controls.
 let work={activeId:'trim',progress:'12%',capacity:'2 / 3 operational posts',output:'2.00 points / park minute'};
 const livePanel=Panel.create({dialog,model,view:graph,thumbnails:{get:()=>null},tabs:{select(){}},getPark:()=>park,readWork:()=>work,showMilestones(){},onChange(){}});
@@ -96,3 +98,20 @@ assert.equal(dialog.querySelector('#research-progress-bar').value,24);
 assert.equal(dialog.querySelector('#research-progress-number').textContent,'24%');
 assert.equal(dialog.querySelector('#research-field-status').children,fieldCards);
 console.log('Research panel: field selection, dependency tiers, all six statuses, costs and purchase transaction passed.');
+
+let counts=[];
+const unread=Panel.createUnread({getPark:()=>park,paint:n=>counts.push(n)});
+unread.refresh();unread.add('wheel');unread.add('wheel');unread.add('invalid');
+assert.deepEqual(counts,[0,1]);assert.deepEqual(park.progression.unreadResearch,['wheel']);
+assert.deepEqual(engine.normalize({...park.progression,unreadResearch:['wheel','wheel','invalid']}).unreadResearch,['wheel']);
+unread.viewed();assert.equal(counts.at(-1),0);assert.equal(park.progression.unreadResearch,undefined);
+// Exercise the notification lifecycle, fee formatting and no sound replay on clear.
+const noticeElements=new Map(),body=element(),noticeRoot=element();
+body.append=function(el){el.parentNode=this;};noticeRoot.parentNode=body;noticeRoot.ownerDocument={createElement:element,body};
+noticeRoot.querySelector=id=>{if(!noticeElements.has(id))noticeElements.set(id,element());return noticeElements.get(id);};
+let reveal=[],opened=[],timeout;
+const notice=Panel.createNotice({root:noticeRoot,dialog:{open:false},getRow:id=>row(id),thumbnails:{get:()=>null},openDiscovery:id=>opened.push(id),onReveal:id=>reveal.push(id),motion:()=>false,clock:{setTimeout(fn){timeout=fn;return 1;},clearTimeout(){}}});
+notice.show('wheel');notice.show('wheel');assert.deepEqual(reveal,['wheel']);assert.equal(noticeRoot.dataset.motion,'off');
+assert.equal(noticeRoot.querySelector('#research-notice-fee').textContent,'$350 blueprint · one-time purchase');
+noticeRoot.querySelector('#research-notice-view').onclick();assert.deepEqual(opened,['wheel']);assert(noticeRoot.hidden);
+notice.clear();assert.deepEqual(reveal,['wheel']);
