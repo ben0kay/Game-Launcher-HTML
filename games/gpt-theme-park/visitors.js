@@ -1,22 +1,22 @@
 'use strict';
 // Visitor foundation: one shared multi-source gate graph, no per-frame route searches.
 const ParkVisitors=(()=>{
- const OUTSIDE=87.5;
  const Planner=typeof ParkActivityPlanner!=='undefined'?ParkActivityPlanner:require('./simulation/visitors/activity-planner.js');
  const Builtins=typeof ParkVisitorActivities!=='undefined'?ParkVisitorActivities:require('./simulation/visitors/built-in-activities.js');
  const Route=typeof ParkVisitorRoute!=='undefined'?ParkVisitorRoute:require('./simulation/visitors/route-preview.js');
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
  const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js');
  function center(k){const p=M.tilePosition(k);return {x:(p.x+.5)*M.TILE,z:(p.z+.5)*M.TILE}}
+ const OUTSIDE=M.FRONTAGE.roadZ-2.5;
  const isPath=b=>M.publicPath(b.id);
  const R=typeof ParkRides!=='undefined'?ParkRides:(typeof require==='function'?require('./rides.js'):null);
  const Facilities=typeof ParkFacilities!=='undefined'?ParkFacilities:require('./facilities.js');
  const Carnival=typeof ParkCarnival!=='undefined'?ParkCarnival:require('./carnival.js');
  const Shops=typeof ParkShops!=='undefined'?ParkShops:require('./shops.js');
- function graph(builds){
-  const paths=new Set(builds.filter(isPath).map(M.tileKey)),distance=new Int32Array(M.KEY_COUNT).fill(-1),next=new Int32Array(M.KEY_COUNT).fill(-1),roots=[],queue=[];
-  function neighbors(k){return M.adjacentKeys(k).filter(n=>paths.has(n))}
-  for(const k of M.gateKeys)if(paths.has(k)){roots.push(k);distance[k]=0;queue.push(k)}
+ function graph(builds,model=M){
+  const paths=new Set(builds.filter(b=>model.publicPath(b.id)).map(model.tileKey)),distance=new Int32Array(model.KEY_COUNT).fill(-1),next=new Int32Array(model.KEY_COUNT).fill(-1),roots=[],queue=[];
+  function neighbors(k){return model.adjacentKeys(k).filter(n=>paths.has(n))}
+  for(const k of model.gateKeys)if(paths.has(k)){roots.push(k);distance[k]=0;queue.push(k)}
   for(let i=0;i<queue.length;i++){const k=queue[i];for(const n of neighbors(k)){if(distance[n]>=0)continue;distance[n]=distance[k]+1;next[n]=k;queue.push(n)}}
   return {paths,roots,distance,next,reachable:queue,neighbors};
  }

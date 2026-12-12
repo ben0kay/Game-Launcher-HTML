@@ -64,3 +64,8 @@ VIS-08C1: `rendering/mesh-buffers.js` owns GPU buffer lifecycle and uploaded-byt
 ## Save compatibility
 
 Follow the [save compatibility guide](docs/save-compatibility.md) when changing persisted asset layouts, park data or named map slots. Keep world validation in the model and use the persistence modules for migrations and storage.
+
+
+## Map layouts
+
+Follow the [map configuration guide](docs/map-configuration.md). Keep the shipped layout in `maps/sunshine-meadows.js`. Derive navigation and visual coordinates from the compiled map and preserve the existing tile-key grids for saves.

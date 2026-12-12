@@ -2,7 +2,8 @@
 // Orthographic camera and CSS-pixel world projection. Input gestures stay in app.js.
 const ParkCamera=(()=>{
  function create(canvas,ParkModel){
-  const camera={x:40,z:42,yaw:.58,span:45};
+  const {STARTER:S,FRONTAGE:F,TILE}=ParkModel;
+  const camera={x:S.x+S.w/2,z:S.z+S.h/2+2,yaw:.58,span:45};
  const elev=.72;
  function aspect(){return Math.max(.1,canvas.clientWidth/Math.max(1,canvas.clientHeight))}
  // Generic one-shot camera focus, independent of employee/guest logic.
@@ -23,13 +24,13 @@ const ParkCamera=(()=>{
  }
  function focusing(){return !!focusTarget}
  function fit(parcels=[]){cancelFocus();
-  let minX=0,minZ=0,maxX=80;
-  for(const p of parcels){minX=Math.min(minX,p.x*2);minZ=Math.min(minZ,p.z*2);maxX=Math.max(maxX,(p.x+ParkModel.PLOT)*2)}
-  camera.x=(minX+maxX)/2;camera.z=(minZ+86)/2;
-  camera.span=Math.max((86-minZ)/2,(maxX-minX+38)/2/aspect());
+  let minX=S.x,minZ=S.z,maxX=S.x+S.w;
+  for(const p of parcels){minX=Math.min(minX,p.x*TILE);minZ=Math.min(minZ,p.z*TILE);maxX=Math.max(maxX,(p.x+ParkModel.PLOT)*TILE)}
+  camera.x=(minX+maxX)/2;camera.z=(minZ+F.roadNear)/2;
+  camera.span=Math.max((F.roadNear-minZ)/2,(maxX-minX+38)/2/aspect());
  }
  function overview(){cancelFocus();const L=ParkModel.LAND;camera.x=(L.minX+L.maxX)/2;camera.z=(L.minZ+L.maxZ)/2;const radius=Math.hypot(L.maxX-L.minX,L.maxZ-L.minZ)/2;camera.span=Math.max(radius,radius/aspect())}
- function entrance(){cancelFocus();camera.x=40;camera.z=70;camera.span=Math.max(23,17/aspect())}
+ function entrance(){cancelFocus();camera.x=F.gateX;camera.z=F.gateZ-10;camera.span=Math.max(23,17/aspect())}
  function rotate(a){cancelFocus();camera.yaw=(camera.yaw+a)%(Math.PI*2)}
  function zoom(f){cancelFocus();camera.span=Math.max(7,Math.min(Math.max(420,420/aspect()),camera.span*f))}
  function pan(dx,dy){cancelFocus();const unit=2*camera.span/Math.max(1,canvas.clientHeight),c=Math.cos(camera.yaw),s=Math.sin(camera.yaw),v=dy*unit/Math.sin(elev);camera.x=Math.max(ParkModel.LAND.minX-10,Math.min(ParkModel.LAND.maxX+10,camera.x-dx*unit*c-v*s));camera.z=Math.max(ParkModel.LAND.minZ-10,Math.min(ParkModel.LAND.maxZ+10,camera.z+dx*unit*s-v*c))}

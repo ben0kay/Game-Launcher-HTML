@@ -92,7 +92,7 @@ const ParkEntranceModels=(()=>{
    const a=i*Math.PI/4;
    rod([x+.48*Math.cos(a),8.35+.48*Math.sin(a),z],[x+.76*Math.cos(a),8.35+.76*Math.sin(a),z],.075,gold,6);
   }
-  for(const side of [-1,1]){lamp(x+side*10.6,81.38);flower(x+side*10.6,80.95)}
+  for(const side of [-1,1]){lamp(x+side*10.6,z+1.38);flower(x+side*10.6,z+.95)}
  }
  // Permanent park perimeter: one cached land mesh; independent of construction hoarding.
  // Keep the existing boundary offsets and width so purchased land and gate access stay unchanged.

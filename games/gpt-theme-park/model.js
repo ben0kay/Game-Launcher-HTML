@@ -1,5 +1,5 @@
 'use strict';
-const ParkModel=(()=>{
+const ParkModel=(function createForMap(definition){
  const T=typeof ParkTrack!=='undefined'?ParkTrack:require('./track.js');
  const AssetRegistry=typeof ParkAssetRegistry!=='undefined'?ParkAssetRegistry:require('./assets/registry.js');
  const definitions=typeof ParkAssetDefinitions!=='undefined'?ParkAssetDefinitions:require('./assets/definitions.js');
@@ -17,50 +17,23 @@ const ParkModel=(()=>{
  const placementLock=(s,id)=>progression.placementLock(s.progression,id);
  const {clock}=typeof ParkCalendar!=='undefined'?ParkCalendar:require('./simulation/time-climate/calendar.js');
  const weather=typeof ParkWeather!=='undefined'?ParkWeather:require('./simulation/time-climate/weather-system.js');
- const SAVE='gpt-theme-park-save-v1',MAPS='gpt-theme-park-maps-v1',PREF='gpt-theme-park-settings-v1',SIZE=80,TILE=2,GRID=SIZE/TILE;
- // Keep local tile coordinates stable while surrounding land is reserved for future expansion.
- const LAND=Object.freeze({minX:-266,maxX:346,minZ:-338,maxZ:280}),STARTER=Object.freeze({x:0,z:0,w:SIZE,h:SIZE}),FRONTAGE=Object.freeze({gateX:40,gateZ:80,roadZ:90,roadWidth:8,bayX:40,bayZ:84,bayWidth:44,bayDepth:4,parkingX:40,parkingZ:124,parkingWidth:92,parkingDepth:44,driveways:Object.freeze([4,76]),parkingRows:Object.freeze([105,118,130,143]),parkingAisles:Object.freeze([111.5,136.5]),coachStops:Object.freeze([27,53]),crossingWidth:9});
- // External arrival district is separate from purchasable park tiles. Stable
- // world-space shoreline and reserved extents can later drive transport upgrades.
- const ARRIVAL=Object.freeze({
-  startZ:104,
-  shore:Object.freeze([[104,-266],[120,-234],[136,-192],[152,-151],[176,-116],[192,-106],[248,-106],[264,-112],[280,-125]].map(([z,x])=>Object.freeze({z,x}))),
-  parkingReserve:Object.freeze({minX:-12,maxX:130,minZ:150,maxZ:268}),
-  coachReserve:Object.freeze({minX:140,maxX:240,minZ:108,maxZ:268}),
-  dockReserve:Object.freeze({minX:-100,maxX:-36,minZ:192,maxZ:248})
- });
- function arrivalShoreX(z){
-  const points=ARRIVAL.shore;
-  if(z<=points[0].z)return points[0].x;
-  for(let i=1;i<points.length;i++){
-   const b=points[i],a=points[i-1];
-   if(z<=b.z)return a.x+(b.x-a.x)*(z-a.z)/(b.z-a.z);
-  }
-  return points.at(-1).x;
- }
- // Shared parking geometry: stall positions are the same for painted bays and vehicle destinations.
- const PARKING_SLOTS=Object.freeze(FRONTAGE.parkingRows.flatMap((z,row)=>Array.from({length:28},(_,i)=>-2.5+i*3).filter(x=>Math.abs(x-40)>6&&FRONTAGE.driveways.every(d=>Math.abs(x-d)>5)).map(x=>Object.freeze({x,z,row,aisle:FRONTAGE.parkingAisles[row<2?0:1],drive:x<40?4:76,accessible:Math.abs(x-40)<10}))));
- const PLOT=items.land.w,PLOT_PRICE=items.land.cost,BOUNDS=Object.freeze({minX:-132,maxX:172,minZ:-168,maxZ:40});
- // Preserve all original numeric path/patrol keys, including saved staff patrols.
- const LEGACY=Object.freeze({minX:-39,maxX:79,minZ:-39,maxZ:40});
- const LEGACY_STRIDE=LEGACY.maxX-LEGACY.minX,LEGACY_COUNT=LEGACY_STRIDE*(LEGACY.maxZ-LEGACY.minZ);
- const STRIDE=BOUNDS.maxX-BOUNDS.minX,KEY_COUNT=LEGACY_COUNT+STRIDE*(BOUNDS.maxZ-BOUNDS.minZ);
- const inside=(x,z)=>Number.isInteger(x)&&Number.isInteger(z)&&x>=BOUNDS.minX&&x<BOUNDS.maxX&&z>=BOUNDS.minZ&&z<BOUNDS.maxZ;
- const legacyTile=(x,z)=>x>=LEGACY.minX&&x<LEGACY.maxX&&z>=LEGACY.minZ&&z<LEGACY.maxZ;
- const tileKey=({x,z})=>legacyTile(x,z)?(z-LEGACY.minZ)*LEGACY_STRIDE+x-LEGACY.minX:LEGACY_COUNT+(z-BOUNDS.minZ)*STRIDE+x-BOUNDS.minX;
- const tilePosition=k=>k<LEGACY_COUNT?{x:k%LEGACY_STRIDE+LEGACY.minX,z:Math.floor(k/LEGACY_STRIDE)+LEGACY.minZ}:{x:(k-LEGACY_COUNT)%STRIDE+BOUNDS.minX,z:Math.floor((k-LEGACY_COUNT)/STRIDE)+BOUNDS.minZ};
- const validKey=k=>Number.isInteger(k)&&k>=0&&k<KEY_COUNT&&tileKey(tilePosition(k))===k;
- const gateKeys=Object.freeze([18,19,20,21].map(x=>tileKey({x,z:GRID-1})));
- const DIRECTIONS=[[0,-1],[1,0],[0,1],[-1,0]];
- function adjacentKeys(k) {
-  const p=tilePosition(k);
-  return DIRECTIONS.map(([dx,dz])=>({x:p.x+dx,z:p.z+dz})).filter(p=>inside(p.x,p.z)).map(tileKey);
- }
+ const Maps=typeof ParkMapConfiguration!=='undefined'?ParkMapConfiguration:require('./maps/configuration.js');
+ const defaultMap=typeof ParkSunshineMeadows!=='undefined'?ParkSunshineMeadows:require('./maps/sunshine-meadows.js');
+ if(definition&&definition!==defaultMap&&definition.id===defaultMap.id)throw new Error('Map variants require a distinct id');
+ const MAP=Maps.create(definition??defaultMap);
+ const mapIdentity=MAP.id===defaultMap.id?{}:{mapId:MAP.id};
+ const SAVE='gpt-theme-park-save-v1',MAPS='gpt-theme-park-maps-v1',PREF='gpt-theme-park-settings-v1';
+ const {tile:TILE,starter:STARTER,starterTiles,bounds:BOUNDS,land:LAND,frontage:FRONTAGE,
+  arrival:ARRIVAL,parkingSlots:PARKING_SLOTS,keyCount:KEY_COUNT,arrivalShoreX,
+  inside,tileKey,tilePosition,validKey,adjacentKeys,gateKeys,reserved}=MAP;
+ const SIZE=STARTER.w,GRID=SIZE/TILE,PLOT=items.land.w,PLOT_PRICE=items.land.cost;
+ const starterOwns=(x,z)=>x>=starterTiles.minX&&x<starterTiles.maxX&&z>=starterTiles.minZ&&z<starterTiles.maxZ;
  function plotAt(x,z) {
-  if(!inside(x,z)||z>=0&&x>=0&&x<GRID)return null;
-  const origin=z>=0&&x>=GRID?GRID:0;
-  const p={x:origin+Math.floor((x-origin)/PLOT)*PLOT,z:Math.floor(z/PLOT)*PLOT};
-  return p.x+PLOT<=BOUNDS.maxX&&p.z+PLOT<=BOUNDS.maxZ?p:null;
+  if(!inside(x,z)||starterOwns(x,z))return null;
+  const sx=starterTiles.minX,sz=starterTiles.minZ;
+  const origin=z>=sz&&x>=starterTiles.maxX?starterTiles.maxX:sx;
+  const p={x:origin+Math.floor((x-origin)/PLOT)*PLOT,z:sz+Math.floor((z-sz)/PLOT)*PLOT};
+  return inside(p.x,p.z)&&inside(p.x+PLOT-1,p.z+PLOT-1)?p:null;
  }
  const plotKey=p=>p.x+':'+p.z,parcelCache=new WeakMap(),emptyPlots=new Set();
  function parcelSet(parcels) {
@@ -70,7 +43,7 @@ const ParkModel=(()=>{
   return set;
  }
  function owns(x,z,plots) {
-  if(x>=0&&x<GRID&&z>=0&&z<GRID)return true;
+  if(starterOwns(x,z))return true;
   const p=plotAt(x,z);
   return !!p&&plots.has(plotKey(p));
  }
@@ -141,7 +114,7 @@ const ParkModel=(()=>{
   function add(x,z,dx,dz){
    if(owns(x+dx,z+dz,plots))return;
    const alongX=dz!==0,line=alongX?z+(dz>0?1:0):x+(dx>0?1:0),side=dx||dz,start=alongX?x:z;
-   if(alongX&&line===GRID&&side===1&&start>=17&&start<=22)return;
+   if(alongX&&side===1&&reserved(x,z))return;
    const key=[alongX,line,side].join(':');
    if(!runs.has(key))runs.set(key,{alongX,line,side,starts:[]});
    runs.get(key).starts.push(start);
@@ -150,7 +123,7 @@ const ParkModel=(()=>{
    for(let X=x;X<x+w;X++){add(X,z,0,-1);add(X,z+h-1,0,1)}
    for(let Z=z;Z<z+h;Z++){add(x,Z,-1,0);add(x+w-1,Z,1,0)}
   }
-  trace(0,0,GRID,GRID);
+  trace(starterTiles.minX,starterTiles.minZ,STARTER.w/TILE,STARTER.h/TILE);
   for(const p of s.parcels||[])trace(p.x,p.z,PLOT,PLOT);
   const segments=[];
   for(const {alongX,line,side,starts} of runs.values()){
@@ -296,7 +269,7 @@ const ParkModel=(()=>{
    for(const tag of buildingTagIds(id))examples.get(tag).add(items[id].name);
   return Object.values(tagDefinitions).map(tag=>({...tag,examples:[...examples.get(tag.id)]}));
  }
- const defaults=()=>({version:Migrations.currentVersion,minutes:540,speed:1,cash:100000,builds:[],progression:progression.normalize(),statistics:Statistics.normalize()});
+ const defaults=()=>({version:Migrations.currentVersion,...mapIdentity,minutes:540,speed:1,cash:100000,builds:[],progression:progression.normalize(),statistics:Statistics.normalize()});
  function footprint(id,x,z,rot=0){const i=items[id];if(!i)return null;return {x,z,w:rot%2?i.h:i.w,h:rot%2?i.w:i.h}}
  const publicPath=id=>items[id]?.capabilities?.placement==='publicPath';
  const same=(a,b)=>!!a&&!!b&&a.x===b.x&&a.z===b.z;
@@ -313,7 +286,6 @@ const ParkModel=(()=>{
  function accessMap(s){const m=new Map();for(const b of s.builds)for(const p of buildingPorts(b))if(inside(p.x,p.z))m.set(tileKey(p),p);return m}
  function at(s,map,x,z){return inside(x,z)?s.builds[map.get(tileKey({x,z}))]:undefined}
  function cells(f){const a=[];for(let z=f.z;z<f.z+f.h;z++)for(let x=f.x;x<f.x+f.w;x++)a.push(tileKey({x,z}));return a}
- function reserved(x,z){return z===GRID-1&&x>=17&&x<=22}
  // Public paths remain the primary occupancy layer; scenery is a separate removable overlay.
  function register(map,b,i){if(!map.scenery)map.scenery=new Map();for(const k of cells(footprint(b.id,b.x,b.z,b.rot))){if(items[b.id].cat==='scenery'){map.scenery.set(k,i);if(!map.has(k))map.set(k,i)}else map.set(k,i)}}
  function occupancy(s){const map=new Map();s.builds.forEach((b,i)=>register(map,b,i));return map}
@@ -736,8 +708,8 @@ const ParkModel=(()=>{
    if(Number.isFinite(source[key]))build[key]=Math.min(max,Math.max(min,key==='condition'?source[key]:Math.round(source[key])));
   }
  }
- function normalize(s){if(!s||!Migrations.supports(s.version)||!Number.isFinite(s.minutes)||s.minutes<0||!Number.isFinite(s.cash)||s.cash<0||![0,1,2,4].includes(s.speed))return null;
- const out={version:Migrations.currentVersion,minutes:s.minutes,cash:s.cash,speed:s.speed,builds:[],progression:progression.normalize(s.version===1?undefined:s.progression),statistics:Statistics.normalize(s.statistics)};const savedWeather=weather.restore(s.weather,s.minutes);if(savedWeather)out.weather=savedWeather;if(s.version===1)return out;if(!Array.isArray(s.builds)||s.builds.length>2*KEY_COUNT)return null;
+ function normalize(s){if(!s||!Migrations.supports(s.version)||(s.mapId===undefined?MAP.id!==defaultMap.id:s.mapId!==MAP.id)||!Number.isFinite(s.minutes)||s.minutes<0||!Number.isFinite(s.cash)||s.cash<0||![0,1,2,4].includes(s.speed))return null;
+ const out={version:Migrations.currentVersion,...mapIdentity,minutes:s.minutes,cash:s.cash,speed:s.speed,builds:[],progression:progression.normalize(s.version===1?undefined:s.progression),statistics:Statistics.normalize(s.statistics)};const savedWeather=weather.restore(s.weather,s.minutes);if(savedWeather)out.weather=savedWeather;if(s.version===1)return out;if(!Array.isArray(s.builds)||s.builds.length>2*KEY_COUNT)return null;
  if(s.parcels!==undefined){
   if(!Array.isArray(s.parcels)||s.parcels.length>KEY_COUNT/(PLOT*PLOT))return null;
   const ownedPlots=new Set(),parcels=[];
@@ -828,6 +800,6 @@ const ParkModel=(()=>{
   };
  }
  function prefs(raw,reduced=false){return {...graphicsPrefs(raw),motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced,thoughtDisplay:['always','change','hidden'].includes(raw?.thoughtDisplay)?raw.thoughtDisplay:'always'}}
- return {SAVE,PREF,FAVORITES,FAVORITE_LIMIT,canFavorite,normalizeFavorites,toggleFavorite,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,ARRIVAL,arrivalShoreX,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,assetAvailability,progressionPrerequisites,recordProgression:progression.record,selectResearchField:progression.selectField,staffRoles,staffCandidates,staffRoleFor,staffApplicants,buildingTagIds,buildingTags,buildingTagGuide,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,rideMaxAge,setRideMaxAge,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,constructing,HOARD_RISE,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,weather,maintainable,condition,conditionRating,durability,resistance,rideHappinessMultiplier,isDown,downReasons,setDownReason,tickWear,repairCost,finishRepair,repairBuilding,graphicsPreset};
+ return {MAP,createForMap,SAVE,PREF,FAVORITES,FAVORITE_LIMIT,canFavorite,normalizeFavorites,toggleFavorite,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,ARRIVAL,arrivalShoreX,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,assetAvailability,progressionPrerequisites,recordProgression:progression.record,selectResearchField:progression.selectField,staffRoles,staffCandidates,staffRoleFor,staffApplicants,buildingTagIds,buildingTags,buildingTagGuide,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,rideMaxAge,setRideMaxAge,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,constructing,HOARD_RISE,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,weather,maintainable,condition,conditionRating,durability,resistance,rideHappinessMultiplier,isDown,downReasons,setDownReason,tickWear,repairCost,finishRepair,repairBuilding,graphicsPreset};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;

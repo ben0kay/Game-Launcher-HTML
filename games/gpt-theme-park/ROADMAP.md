@@ -790,7 +790,9 @@ See the [save compatibility guide](docs/save-compatibility.md) for migration rul
 
 ### CORE-08 — Configurable maps, gates & arrival districts
 
-**Partial foundation — existing land/frontage and arrival district configuration** · `core-08`
+**Implemented in v0.5.132** · `core-08`
+
+See the [map configuration guide](docs/map-configuration.md) for key compatibility, entrance spans and arrival district extension points.
 
 - Consolidate the current starter land, bounds, gate keys, frontage, parking and waterfront metadata into a validated map configuration. Derive shared geometry and navigation from the same configuration rather than repeating coordinates; preserve the current map and all legacy tile keys, ownership, road/crossing and car/coach routes.
 - Define compatible extension points for map variants, multiple entrances, expanded parking and future bus/port districts. Do not add transport gameplay or alter existing land prices in this pass. Test the current map plus a small synthetic layout, connectivity, map bounds, saves and bounded route memory. Never change tile-key stride for existing maps without a tested migration.

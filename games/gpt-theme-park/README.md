@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.131
+# GPT Theme Park — v0.5.132
 
 Every Arcade Ideas phase now starts with the shared requirement to read the repository-root and Theme Park `AGENTS.md` files and relevant standards. All existing plan-specific instructions and phase IDs are preserved. This is a planning-only change.
 
@@ -86,7 +86,9 @@ Independent WebGL browser game. The arcade continues to launch `../gpt-theme-par
 - `persistence/migrations.js` — park format and asset layout compatibility rules.
 - `persistence/map-slots.js` — named map storage, legacy slot reads and safe replacement.
 - `model.js` — grid, construction, finances and world validation for restored parks.
-- `transport.js` — authored vehicle routes, parking reservations and group arrivals.
+- `maps/sunshine-meadows.js` — shipped starter land, entrances, frontage and arrival districts.
+- `maps/configuration.js` — validation, stable tile keys, gate spans, parking stalls and shoreline interpolation.
+- `transport.js` — vehicle and walking routes derived from frontage, parking reservations and group arrivals.
 - `shops.js` — walk-up shop access, short counter queues, sales and need relief.
 - `visitors.js` — shared path graph, guest profiles, arrivals, walking and departure.
 - `simulation/visitors/activity-planner.js` — validated registration, decision priorities and stage ownership.
@@ -572,3 +574,7 @@ Graphics settings offer Low, Balanced and High model detail plus a smooth-shadin
 ### RES-03 · Park research panel
 
 The right-side flask opens Research Tree, Discoveries, Upgrades and Milestones. `assets/progression/research.js` defines the research fields and the shared technology registry. `simulation/progression/research-view.js` builds dependency tiers and projects progression and future lab telemetry into read-only UI data. The research field is saved per park when eligible fields exist. `ui/progression/research-panel.js` shares previews and milestone cards with the park catalogue and Guide. Existing technologies and assets remain as authored. RES-05 will supply live technologies and lab output, and RES-06 will enable blueprint purchases.
+
+## v0.5.132 — CORE-08 map configuration
+
+The [map configuration guide](docs/map-configuration.md) describes the shared map, layout extension points and save-key constraints. Sunshine Meadows retains its tile keys, land prices, frontage geometry and arrival routes. A two-entrance test layout exercises connectivity, save identity and memory bounds.
