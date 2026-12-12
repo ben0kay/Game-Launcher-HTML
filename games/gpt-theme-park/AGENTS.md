@@ -53,3 +53,5 @@ Camera mathematics, focus, hit-testing and projection live in `rendering/camera.
 ## Asset Codex
 
 `ui/codex/asset-codex.js` reads the same public catalogue and asset definitions as the build menu. Add new assets to the authoritative registry, never to a codex-specific list. Exclude save-only legacy records and planned placeholder names from public asset entries. Use shared Guide tabs and read-only data; keep future metadata in definitions and previews in the existing model pipeline. Feature styling lives in `ui/codex/codex.css`.
+
+Shader source/compilation, lighting/ground texture, and stencil/contact shadow passes live in `rendering/shaders.js`, `lighting.js`, and `shadows.js`. Preserve material IDs, uniform contracts, enhanced/fallback support, stencil/depth/blend order and revision caches. The scene retains pass scheduling and GPU buffer ownership until VIS-08C. Use the lighting parity fixtures before changing architecture; actual GFX improvements are separate.

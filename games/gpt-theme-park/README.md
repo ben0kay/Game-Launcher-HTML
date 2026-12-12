@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.112
+# GPT Theme Park — v0.5.113
 
 CODEX-01 adds the shared Park Guide to the title menu and introduces a read-only Assets tab. `ui/codex/asset-codex.js` derives category and subgroup membership, name, tile footprint, base cost and catalogue icon from `ParkModel.catalogue` / `ParkModel.items`. Native expandable categories and the existing guide grid keep browsing compact; planned placeholders and save-only legacy definitions are not entries. `ui/codex/codex.css` owns codex styling. No new save state or simulation behavior. Descriptions, real model thumbnails, filtering and details are later phases. Browser/device verification outstanding.
 
@@ -504,3 +504,7 @@ The mocked-WebGL regression compares packed buffers, uniforms, draw counts, reup
 ## v0.5.111 — VIS-08A camera and projection
 
 `rendering/camera.js` owns orthographic camera state, focus, navigation, picking, projection and the title/park projection uniforms. `scene.js` retains viewport resizing, WebGL resources and pass orchestration; app.js retains desktop/mobile gestures including the latest middle-drag placement rotation. The ParkScene facade and settings are unchanged. Major Plan 8 in Arcade Ideas and ROADMAP.md contains six independently copyable VIS-08 phases; manual Ideas completion remains device-local.
+
+## v0.5.113 — VIS-08B shader, lighting and shadow extraction
+
+`rendering/shaders.js` owns shader source and compilation, `rendering/lighting.js` owns deterministic solar/ambient math, noise, lazy ground texture and lighting uniforms, and `rendering/shadows.js` owns contact geometry and the cached stencil passes. The scene retains the WebGL context, fallback selection, buffer operations, overlay uniforms and pass scheduling. No graphics feature or preference changes. Direct old/new comparisons matched 14487 checks, including shader source, compile fallback, solar samples, noise, texture failure and stencil traces; permanent parity fixtures added. Real GPU/browser verification remains outstanding.
