@@ -56,6 +56,19 @@ const ParkAssetRegistry=(()=>{
   model:value=>['parkBench','shadeTree','flowerBed','lemonadeKiosk','universalToilet'].includes(value),
   catalogueArt:value=>typeof value==='string'&&/^art-[a-z][a-z0-9_]*$/.test(value)
  };
+ // Resolve once at registration. Explicit overrides win; rule order is priority.
+ const placementDefaults=Object.freeze({tags:Object.freeze({nature:'grow'}),categories:Object.freeze({})});
+ function resolvePlacementEffect(item){
+  if(item.placementEffect!==undefined){
+   if(!['none','grow'].includes(item.placementEffect)||item.placementEffect==='grow'&&item.cat!=='scenery')
+    throw new Error('Invalid placement effect for '+item.id);
+   return item.placementEffect;
+  }
+  // Only lightweight scenery participates; operational construction remains separate.
+  if(item.cat!=='scenery')return undefined;
+  for(const [tag,effect] of Object.entries(placementDefaults.tags))if(item.tags?.includes(tag))return effect;
+  return placementDefaults.categories[item.cat];
+ }
  function create(definitions){
   const items=Object.create(null),members=new Map();
   for(const item of definitions){
@@ -70,7 +83,8 @@ const ParkAssetRegistry=(()=>{
     if(!Object.hasOwn(capabilityValidators,name))throw new Error('Unknown capability for '+id+': '+name);
     if(!capabilityValidators[name](value))throw new Error('Invalid capability for '+id+': '+name);
    }
-   items[id]=item;
+   const placementEffect=resolvePlacementEffect(item);
+   items[id]=placementEffect===undefined||placementEffect===item.placementEffect?item:{...item,placementEffect};
    if(catalogueOrder===undefined&&catalogueGroup===undefined)continue; // Save-only asset.
    if(!Number.isSafeInteger(catalogueOrder)||catalogueOrder<0)throw new Error('Invalid catalogue order for '+id);
    if(!Object.hasOwn(categories,catalogueCategory))throw new Error('Unknown catalogue category for '+id+': '+catalogueCategory);

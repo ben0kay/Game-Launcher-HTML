@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.140
+# GPT Theme Park — v0.5.142
 
 Research Centre (`research_centre`) is now a real, always-available 6×4 staff facility, with a $2,400 provisional build cost, 16 park minutes of assembly construction, public frontage and shared condition maintenance. Its laboratory geometry lives in `assets/models/facilities.js`. Scientist posts, assignment, wages, research inspector and operational research remain for RES-04 onward. No new visitor service or save schema.
 
@@ -607,3 +607,7 @@ Scene coordination, rendering modules and the shared visual registry are integra
 ## v0.5.141 — NATURE-01 growth visibility fix
 
 The explicit Placement animations setting now controls Shade Tree growth consistently with path placement; OS reduced motion supplies the initial default, not a second veto. The first render frame starts the 1.4-second timeline at seedling size and elapsed steps are capped at 100 ms to keep delayed or interrupted frames from skipping the animation. Cached meshes, permanent placement and other asset behavior remain unchanged. Browser verification outstanding.
+
+## v0.5.142 — Shared Nature placement defaults
+
+`assets/registry.js` resolves placement animation once per asset at registry initialization: explicit override, then ordered tag defaults, then category defaults. Nature-tagged scenery automatically inherits `grow`; `placementEffect:'none'` opts out, and explicit `grow` can opt other lightweight scenery in. Operational construction is unaffected. All 15 existing Nature assets use the same 1.4-second cached growth effect; no per-frame tag checks, new saved fields or new animation engine. Planter/container geometry grows with the plant as a single mesh. Actual browser visual verification outstanding.

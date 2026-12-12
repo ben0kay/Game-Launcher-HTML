@@ -2,7 +2,30 @@
 const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),G=require('../games/gpt-theme-park/rendering/scenery-growth.js');
 for(const id of ['tree','pine','birch','maple','palm','flower','roses','tulips','sunflowers','flower_island','shrub','hedge','topiary','ornamental_grass','hedge_row'])assert(M.buildingTagIds(id).includes('nature'),id);
 for(const id of ['bench','fountain','statue','garden_gazebo','lily_pond'])assert(!M.buildingTagIds(id).includes('nature'),id);
-assert(G.eligible(M.items.tree));assert(!G.eligible(M.items.pine));assert(!G.eligible(M.items.bench));
+const Registry=require('../games/gpt-theme-park/assets/registry.js'),definitions=require('../games/gpt-theme-park/assets/definitions.js');
+const nature=definitions.filter(item=>item.tags?.includes('nature'));
+assert(nature.length>=15);
+for(const item of nature){assert.equal(M.items[item.id].placementEffect,'grow');assert(G.eligible(M.items[item.id]),item.id)}
+for(const item of definitions.filter(i=>!i.tags?.includes('nature')&&!i.placementEffect))assert(!G.eligible(M.items[item.id]),item.id);
+const sample={...definitions.find(i=>i.id==='tree'),id:'test_nature'};
+const raw=Object.freeze(sample),resolved=Registry.create([raw]).items[raw.id];
+assert.equal(raw.placementEffect,undefined);assert.equal(resolved.placementEffect,'grow');assert(G.eligible(resolved));
+const optOut=Registry.create([{...sample,placementEffect:'none'}]).items[sample.id];
+assert.equal(optOut.placementEffect,'none');assert(!G.eligible(optOut));
+const explicit=Registry.create([{...sample,tags:[],placementEffect:'grow'}]).items[sample.id];
+assert(G.eligible(explicit));
+assert(!G.eligible(Registry.create([{...sample,tags:[]}]).items[sample.id]));
+assert.throws(()=>Registry.create([{...sample,placementEffect:'unknown'}]),/Invalid placement effect/);
+const building=definitions.find(i=>i.id==='carousel');
+assert(!G.eligible(Registry.create([{...building,tags:['nature']}]).items[building.id]));
+assert.throws(()=>Registry.create([{...building,placementEffect:'grow'}]),/Invalid placement effect/);
+for(const item of nature){
+ const park=M.defaults(),placed=M.place(park,item.id,10,10,1);
+ assert(placed.ok,item.id);
+ const effect=G.create();assert(effect.add(placed.build,M.items[item.id],0));
+ assert.equal(effect.frame(0).entries[0].build,placed.build);
+ assert.deepEqual(M.normalize(structuredClone(park)),park);
+}
 const park=M.defaults(),b=M.place(park,'tree',10,10).build;assert(b);
 const fx=G.create();assert(!fx.add(b,M.items.tree,0,false));assert.equal(fx.frame(0),null);
 assert(fx.add(b,M.items.tree,0));const first=fx.frame(2000); // First frame may be much later than placement.

@@ -71,3 +71,5 @@ Follow the [save compatibility guide](docs/save-compatibility.md) when changing 
 Follow the [map configuration guide](docs/map-configuration.md). Keep the shipped layout in `maps/sunshine-meadows.js`. Derive navigation and visual coordinates from the compiled map and preserve the existing tile-key grids for saves.
 
 VIS-08E: `construction.js` owns stage and hoarding caches. `overlays.js` builds placement and access markers. `preview.js` uses the shared placed-model registry and restores the mesh sink and detail profile after drawing.
+
+Nature-tagged scenery inherits the shared growth default from `assets/registry.js`. Resolve explicit `placementEffect` overrides (`none` or `grow`) before tag and category defaults at initialization, never per render frame. Keep actual animation in `rendering/scenery-growth.js`; do not duplicate per-asset growth settings or modify construction logic.

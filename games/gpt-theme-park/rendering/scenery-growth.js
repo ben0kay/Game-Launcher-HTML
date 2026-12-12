@@ -2,7 +2,7 @@
 // Real-time cosmetic placement only; never changes asset occupancy, cost or save state.
 const ParkSceneryGrowth=(()=>{
  const DURATION=1400,MAX_ACTIVE=24,MAX_FRAME_STEP=100;
- function eligible(item){return item?.cat==='scenery'&&item.tags?.includes('nature')&&item.placementEffect==='grow'}
+ function eligible(item){return item?.cat==='scenery'&&item.placementEffect==='grow'}
  function scaleAt(progress){
   const t=Math.max(0,Math.min(1,progress));
   if(t===1)return 1;
