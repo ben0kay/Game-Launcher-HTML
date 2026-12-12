@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.84
+# GPT Theme Park — v0.5.85
 
 Ground detail is optional in Graphics settings. Low replaces the visible grass bands with subdued meadow variation and adds gentle path mottling. High adds close-up grain that fades when zooming out. The shared deterministic noise texture adds no geometry or draw calls.
 
@@ -415,3 +415,7 @@ Shared accessible tabs in Settings (Graphics, Motion & visitors, Audio) and Park
 ## v0.5.84 — Stable graphics settings
 
 Supported lighting, reflection and contact-shading child controls remain visible and disabled when inactive, preserving their values and the layout. Sun path rotation stays usable when either directional sunlight or moving shadows is enabled. Unsupported device features retain their existing visibility filtering. No graphics rendering or preference changes.
+
+## v0.5.85 — Build favorites
+
+Star buildable catalogue assets using independent sibling buttons. Favorites holds up to ten stable IDs in insertion order, excludes management tools, and is saved separately in browser-local storage across parks. Open Favorites beside Remove; minus removes a shortcut, not the placed asset. Mixed categories use original artwork, tags, placement behavior and the shared catalogue. Unknown/retired and duplicate IDs are discarded on load; unavailable storage falls back to the session. Desktop/mobile placement and category restoration remain unchanged.

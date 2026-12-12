@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.84. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.85. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -634,3 +634,5 @@ Path placement (v0.5.81): two-click rectangles and straight queue segments, 64-t
 Pause menu and guide (v0.5.82): reusable accessible dialog tabs, vertical pause actions, shared settings, data-driven visitor icon and building catalogue reference, mechanics and controls tabs. Future guide content should extend the shared registry-backed renderer.
 
 Graphics settings polish (v0.5.84): keep supported dependent controls visible but disabled and dimmed when their feature is off; preserve values and device capability checks.
+
+Build favorites (v0.5.85): ten locally persistent build shortcuts, independent star/remove controls and shared catalogue placement.
