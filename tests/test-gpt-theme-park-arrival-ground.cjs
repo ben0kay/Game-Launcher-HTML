@@ -15,12 +15,11 @@ for(const rect of [A.parkingReserve,A.coachReserve,A.dockReserve]){
  assert(!M.inside(Math.floor(rect.minX/M.TILE),Math.floor(rect.minZ/M.TILE)));
 }
 const state=M.defaults();assert(!M.owned(state,20,75));assert(!M.landPlan(state,{x:20,z:75},{x:22,z:77}).ok);
-const scene=fs.readFileSync(path.join(__dirname,'../games/gpt-theme-park/scene.js'),'utf8');
-const source=scene.slice(scene.indexOf(' function arrivalGround(){'),scene.indexOf(' function land(parcels='));
+const {create}=require('../games/gpt-theme-park/assets/models/environment/waterfront.js');
 const triangles=[];
 const tri=(a,b,c,col)=>triangles.push({points:[a,b,c],col});
 const quad=(a,b,c,d,col)=>{tri(a,b,c,col);tri(a,c,d,col)};
-new Function('ParkModel','surface','palette','tri','quad',source+';arrivalGround();')(M,(hex,kind)=>[hex,kind],{ground:'#53884a'},tri,quad);
+create({surface:(hex,kind)=>[hex,kind],palette:{ground:'#53884a'},tri,quad},M).arrivalGround();
 assert(triangles.length>100&&triangles.length<1500);
 for(const t of triangles)for(const [x,y,z] of t.points){assert(Number.isFinite(x)&&Number.isFinite(y)&&Number.isFinite(z));assert(x>=L.minX&&x<=L.maxX&&z>=A.startZ&&z<=L.maxZ)}
 for(const t of triangles.filter(t=>Array.isArray(t.col)))for(const [x,,z] of t.points)assert(x>=M.arrivalShoreX(z)-1e-8,'grass must not cover water');

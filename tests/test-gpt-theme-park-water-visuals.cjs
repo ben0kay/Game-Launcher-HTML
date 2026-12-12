@@ -6,8 +6,9 @@ const funcs='let verts=[];const geo=ParkGeometry.create(()=>verts,vertexStride);
 const rest='const {restroom}=ParkFacilityModels.create(geo,ParkModel);';
 const splash=fs.readFileSync(path.join(__dirname,'../games/gpt-theme-park/assets/models/rides/splash.js'),'utf8');
 const splashBinding='const {splash:{build:splashStation}}=ParkSplashModels.create(geo);';
-const flow=source.slice(source.indexOf(' function channelSections('),source.indexOf(' function channel('));
-const api=vm.runInNewContext('(()=>{const vertexStride=10;'+funcs+rest+splash+splashBinding+flow+';return {model:(fn,part)=>{verts=[];fn===\'restroom\'?restroom(0,0,part):splashStation({x:0,z:0,part});return verts},flow:line=>{verts=[];return {distances:waterFlow(line),verts}}}})()', {ParkGeometry,ParkFacilityModels,ParkModel:M});
+const ParkCustomTrackModels=require('../games/gpt-theme-park/assets/models/rides/custom-track.js');
+const flow='const {waterFlow}=ParkCustomTrackModels.create(geo,ParkModel,ParkTrack);';
+const api=vm.runInNewContext('(()=>{const vertexStride=10;'+funcs+rest+splash+splashBinding+flow+';return {model:(fn,part)=>{verts=[];fn===\'restroom\'?restroom(0,0,part):splashStation({x:0,z:0,part});return verts},flow:line=>{verts=[];return {distances:waterFlow(line),verts}}}})()', {ParkGeometry,ParkFacilityModels,ParkModel:M,ParkTrack:T,ParkCustomTrackModels});
 for(const [fn,id] of [['restroom','restroom'],['splashStation','splash']]){
  const def=M.items[id],whole=api.model(fn,null),shell=api.model(fn,'station'),finish=api.model(fn,'track');
  assert.equal(whole.length,shell.length+finish.length);

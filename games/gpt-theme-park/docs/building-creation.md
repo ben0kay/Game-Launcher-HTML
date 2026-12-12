@@ -34,7 +34,7 @@ Add a descriptor to the relevant family in `assets/models/`. The registry resolv
 | `motion.draw(mesh,b,ride,tint,instance)` | Draw cached parts through the scene's existing mesh callback. Read the pose from the ride or track module so seated visitors and vehicles stay aligned. |
 | `effect(game,animate)` | Optional. Emit an active carnival effect into the existing time-bucketed effects batch. Respect reduced motion while retaining gameplay feedback. |
 
-Keep geometry within the asset footprint and preserve the park's scale, silhouette and readable entrances. Use the shared material palette, GPU buffers and legacy stage names. Validate all four rotations. Use catalogue SVG art only where it complements the actual model preview. Model IDs, geometry and effect hooks stay separate from simulation and save data.
+Keep geometry within the asset footprint and preserve the park's scale, silhouette and readable entrances. Use the shared material palette, GPU buffers and legacy stage names. Validate all four rotations. Use catalogue SVG art only where it complements the actual model preview. Model IDs, geometry and effect hooks stay separate from simulation and save data. Public path and queue builders live in `assets/models/environment/paths.js`; non-placeable environment builders live alongside it. Custom track geometry and distance attributes live in `assets/models/rides/custom-track.js`, using the existing track simulation. Do not introduce a second render pipeline or new ownership coordinates.
 
 ## 3. Construction
 

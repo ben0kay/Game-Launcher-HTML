@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.105
+# GPT Theme Park — v0.5.106
 
 The public Flat ride tag is removed from building inspectors and the Guide. Gentle, Family, Children and other classifications remain; internal ride mechanics, preferences, categories and saves are unchanged.
 
@@ -484,3 +484,7 @@ Public tags derive from catalogue category and group independently of engine cat
 The [building creation guide](docs/building-creation.md#2-model-and-art) describes model and motion hooks. The registry covers catalogue and save-only models, reports missing keys or duplicate registrations, and resolves each asset once at renderer startup. The ride modules reuse simulation poses. Scene orchestration retains the same revision-based mesh caches and staged construction, water-flow, placement and selection paths. Shader source now reads the shared material table before interpolation, fixing the initialization error on the WebGL path introduced by the static model extraction.
 
 The mocked-WebGL regression compares packed buffers, uniforms, draw counts, reuploads and previews to v0.5.103 with the same shader initialization fix applied for the baseline. The mixed park draws 36 calls and 107,025 triangles with motion enabled, and 35 calls and 106,953 triangles on the portrait reduced-motion fixture, with identical counts before and after. An unchanged frame issues zero buffer uploads. Median warmed CPU submission with mock GL was 0.107 ms before and 0.097 ms after. This timing excludes GPU and display work. `scene.js` still owns terrain and frontage, crowd rendering, camera, shared shaders and batching. `app.js` and `model.js` remain larger orchestration modules. GFX-07/08 retain responsibility for smoothing, bevels and visual polish.
+
+## v0.5.106 — VIS-06 environment model extraction
+
+`assets/models/environment/` contains `terrain.js` (ground/grid/plot previews), `waterfront.js` (coast), `roads.js` (road/crossing/bus bays), `parking.js`, `entrance.js` (gate and boundary), `vehicles.js`, `paths.js` (public paving/queue chains/aprons) and `title-diorama.js`. `assets/models/rides/custom-track.js` owns channels, supports, flow-distance geometry and track previews, completing remaining VIS-05 geometry. All use the renderer's existing vertex sink. Scene retains registered placeable dispatch, shadow/contact callbacks, route/camera transforms, revision caches, GPU upload and draw scheduling. No simulation, layout, ownership, asset IDs or save changes. Direct old/new vertex comparisons passed 21 environment/track fixture cases; title and frontage isolated fixtures use shared stub decorations. Browser verification outstanding.
