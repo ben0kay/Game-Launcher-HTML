@@ -7,7 +7,7 @@ const s=M.defaults();assert(M.place(s,'carousel',10,10).ok);
 const start=M.buildingPorts(s.builds[0]).find(p=>p.role==='entrance'),handlers={},pans=[],commits=[],builds=[],zooms=[];
 const canvas={addEventListener:(k,fn)=>{handlers[k]=fn},setPointerCapture(){},classList:{toggle(){},remove(){}}};
 const S={project:(x,y,z)=>({x:x*10,y:z*10}),pan:(...v)=>pans.push(v),zoom:v=>zooms.push(v),rotate(){}};
-const ctx={M,S,canvas,state:s,matchMedia:()=>({matches:true}),occupied:M.occupancy(s),revision:1,active:()=>true,isPath:()=>true,isQueue:()=>true,isLand:()=>false,queueBusy:()=>false,point:e=>({x:e.clientX,y:e.clientY}),tileAt:p=>p?{x:Math.floor(p.x/20),z:Math.floor(p.y/20)}:null,updateGhost(){},invalidate(){},commitPath:(a,b)=>commits.push([a,b]),build:(...v)=>builds.push(v),setCategory(){},undoPoint(){},extendLandStroke(){},console};
+const ctx={M,S,canvas,state:s,visitors:{rides:{rides:new Map()}},rideMarkers:new Map(),patrolDraft:null,choose(){},matchMedia:()=>({matches:true}),occupied:M.occupancy(s),revision:1,active:()=>true,isPath:()=>true,isQueue:()=>true,isLand:()=>false,queueBusy:()=>false,point:e=>({x:e.clientX,y:e.clientY}),tileAt:p=>p?{x:Math.floor(p.x/20),z:Math.floor(p.y/20)}:null,updateGhost(){},invalidate(){},commitPath:(a,b)=>commits.push([a,b]),build:(...v)=>builds.push(v),setCategory(){},undoPoint(){},extendLandStroke(){},console};
 vm.runInNewContext('let gesture=false,pinchDistance=0,pathDrag=null,lastPointer=null,trackEdit=null,moving=null,selected="queue",removing=false;const pointers=new Map();'+helpers+events,ctx);
 const event=(name,x,z,type='touch',id=1)=>handlers[name]({pointerType:type,pointerId:id,button:0,clientX:x,clientY:z,altKey:false,preventDefault(){}});
 const x=(start.x+.5)*20,z=(start.z+.5)*20;
@@ -20,3 +20,23 @@ assert.equal(commits.length,1,'pinch cancels construction');assert(zooms.length)
 event('pointerdown',40,40,'mouse');event('pointermove',90,60,'mouse');event('pointerup',90,60,'mouse');assert.equal(commits.length,2,'desktop still uses original drag validation');
 event('pointerdown',x,z,'mouse');event('pointermove',x+45,z+22,'mouse');event('pointerup',x+45,z+22,'mouse');assert.equal(commits[2][1].z,start.z+1,'mouse diagonal is not snapped');
 console.log('Touch queue gestures: pan, no-op tap, straight snapping, pinch cancellation and desktop preservation passed.');
+
+ // Exercise the actual shortcut helper and pointer handlers with mutable selected tool.
+ const accessHandlers={},equipped=[],laid=[],inspected=[],panEvents=[];
+ const park=M.defaults();assert(M.place(park,'coaster',10,10,1).ok);
+ const ride=park.builds[0],ports=M.buildingPorts(ride),entry=ports.find(p=>p.role==='entrance'),exit=ports.find(p=>p.role==='exit');
+ const warning={...entry,kind:'entrance'},marker={getBoundingClientRect:()=>({left:50,right:74,top:80,bottom:104})};
+ const rc={...ctx,state:park,occupied:M.occupancy(park),canvas:{...canvas,addEventListener:(k,fn)=>accessHandlers[k]=fn},S:{...S,pan:(...v)=>panEvents.push(v)},visitors:{rides:{rides:new Map([[M.ownerKey(ride),{id:M.ownerKey(ride),warnings:[warning]}]])}},rideMarkers:new Map([[M.ownerKey(ride)+':entrance',marker]]),equipped,laid,inspected};
+ const api=vm.runInNewContext('(()=>{let gesture=false,pinchDistance=0,pathDrag=null,lastPointer=null,trackEdit=null,moving=null,selected=null,removing=false,patrolDraft=null;const pointers=new Map();const isPath=()=>!!selected&&M.items[selected].cat==="paths",isQueue=()=>selected==="queue",isLand=()=>selected==="land",setCategory=()=>{selected=null},choose=id=>{selected=id;equipped.push(id)},commitPath=(a,b)=>laid.push([a,b]),build=p=>inspected.push(p);'+helpers+events+';return {set:id=>selected=id,selected:()=>selected}})()',rc);
+ const click=(x,y,type='mouse')=>{for(const name of ['pointerdown','pointerup'])accessHandlers[name]({pointerType:type,pointerId:1,button:0,clientX:x,clientY:y,altKey:false,preventDefault(){}})};
+ const center=t=>[(t.x+.5)*20,(t.z+.5)*20];
+ click(...center(entry));assert.equal(api.selected(),'queue');assert.equal(laid.length,0);assert.equal(inspected.length,0);
+ click(...center(exit),'touch');assert.equal(api.selected(),'plaza');assert.equal(laid.length,0);
+ click(...center(exit));assert.equal(laid.length,1,'equipped plaza still places normally');
+ api.set(null);click(62,92);assert.equal(api.selected(),'queue','floating marker selects queue');
+ click(62,92);assert.equal(laid.length,1,'same tool warning does not lay a tile');
+ api.set('tree');click(...center(exit));assert.equal(api.selected(),'tree','non-path tool not interrupted');
+ api.set(null);
+ for(const [name,xx,yy] of [['pointerdown',...center(entry)],['pointermove',center(entry)[0]+40,center(entry)[1]],['pointerup',center(entry)[0]+40,center(entry)[1]]])accessHandlers[name]({pointerType:'touch',pointerId:1,button:0,clientX:xx,clientY:yy,altKey:false,preventDefault(){}});
+ assert.equal(api.selected(),null);assert(panEvents.length);assert.equal(park.builds.length,1);
+ console.log('Ride access shortcuts: rotated tiles, warning, touch switch, no accidental placement, same-tool build, pan and other tools passed.');

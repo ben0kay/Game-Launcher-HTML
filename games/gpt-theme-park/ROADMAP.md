@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.18. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.19. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -417,3 +417,7 @@ Implemented v0.5.16. The Balloon gift shop uses shared walk-in service, visible 
 **Implemented — device verification outstanding** · v0.5.17
 
 Touch-only connector/endpoint drag detection, pan elsewhere with queue selected, dominant-axis preview/commit, harmless off-handle taps and pinch cancellation. Compact legend, blue grab handles and non-blocking bottom toasts. Desktop input and path rules preserved.
+
+### Ride access shortcuts
+
+**Implemented** · v0.5.19 — Click/tap entrance or queue-end warnings for Queue path, exit warnings for Plaza paving. Actual rotated access tiles also select tools. No automatic purchases; existing drag and mobile pan controls are preserved. Browser verification outstanding.

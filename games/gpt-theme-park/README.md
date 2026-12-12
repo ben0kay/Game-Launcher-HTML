@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.18
+# GPT Theme Park — v0.5.19
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -167,3 +167,7 @@ Touch users can drag anywhere except a valid blue queue handle to pan while the 
 ## v0.5.18 — Mechanic recruitment and patrols
 
 New parks start paused with no staff. Build the instant $900 Recruitment Centre under Staff, then select it to compare and hire mechanics. Employees emerge from the centre when the clock runs and walk public paths. Select a mechanic to inspect their hunger, happiness and pace and assign two connected path tiles as a patrol. Hires and patrol orders are saved. Staff share visitor needs and happiness rules, with staff-specific rates. Stamina, staff rest and work jobs are future phases.
+
+## v0.5.19 — Ride access shortcuts
+
+Click or tap a ride entrance tile or its warning to equip Queue path; click or tap the exit tile or warning to equip Plaza paving. Disconnected queue-tail warnings also select the queue tool. Shortcuts work in normal inspection and path modes, select only (no tile or cash change), and never intercept a drag, pinch, active move, removal, patrol, track editing or non-path construction. An already-selected tool retains normal tile placement. The warning overlays remain pointer-transparent. Actual browser testing remains outstanding.

@@ -53,6 +53,28 @@
   // Straight segments remain mandatory. Snap touch drags to the dominant tile axis.
   return Math.abs(dx)>=Math.abs(dz)?{x:t.x,z:a.z}:{x:a.x,z:t.z};
  }
+ // Tap a ride access tile or its floating warning to equip the appropriate path.
+ // Keep overlays pointer-transparent so camera pans and touch queue drags still work.
+ function equipRideAccess(p){
+  if(trackEdit||moving||removing||patrolDraft||(selected&& !isPath()))return false;
+  let port=null,markerHit=false,best=Infinity;
+  for(const r of visitors.rides.rides.values())for(const w of r.warnings){
+   const node=rideMarkers.get(r.id+':'+w.kind);if(!node)continue;
+   const b=node.getBoundingClientRect();
+   if(p.x<b.left-4||p.x>b.right+4||p.y<b.top-4||p.y>b.bottom+4)continue;
+   const d=Math.hypot(p.x-(b.left+b.right)/2,p.y-(b.top+b.bottom)/2);
+   if(d<best){best=d;port=w;markerHit=true}
+  }
+  if(!port){const t=tileAt(p);if(t&&M.inside(t.x,t.z))port=M.accessMap(state).get(M.tileKey(t))}
+  if(!port)return false;
+  const tool=port.kind==='queue'||port.role==='entrance'?'queue':port.role==='exit'?'plaza':null;
+  if(!tool)return false;
+  // An already-equipped path keeps normal tile placement; clicking its warning
+  // simply keeps the tool selected rather than building at the raised icon.
+  if(selected===tool)return markerHit;
+  setCategory('paths');choose(tool);lastPointer=null;updateGhost();invalidate();
+  return true;
+ }
  function placementActive(){return inPark&&!!(selected||trackEdit||moving)}
  function syncPlacement(){
   const active=placementActive(),hud=$('placement-hud'),footer=document.querySelector('.bottom'),camera=document.querySelector('.camera-tools'),legend=$('access-legend'),pan=$('pan-mode');
@@ -227,7 +249,7 @@
   const handleOwners=new Set(handles.map(q=>M.ownerKey(q.ride)));
   for(const q of handles){const t=q.tail;marker(M.ownerKey(q.ride)+':touch-handle',(t.x+.5)*M.TILE,.2,(t.z+.5)*M.TILE,'Drag here to build queue','',true)}
   for(const r of visitors.rides.rides.values()){
-   for(const p of r.warnings)if(!handleOwners.has(r.id)||!['entrance','queue'].includes(p.kind))marker(r.id+':'+p.kind,(p.x+.5)*2,1.15,(p.z+.5)*2,p.label);
+   for(const p of r.warnings)if(!handleOwners.has(r.id)||!['entrance','queue'].includes(p.kind))marker(r.id+':'+p.kind,(p.x+.5)*2,1.15,(p.z+.5)*2,p.label+' · Click or tap to select '+(p.kind==='exit'?'plaza paving':'queue paving'));
    const stage=M.constructionStatus(r.build,state.minutes);
    if(!stage)continue;
    const [entry,exit]=M.buildingPorts(r.build);
@@ -568,7 +590,7 @@
   if(!active())return;const p=point(e),old=pointers.get(e.pointerId);lastPointer=p;
   if(old){
    const dx=p.x-old.x,dy=p.y-old.y,before=[...pointers.values()];
-   pointers.set(e.pointerId,{...old,...p});
+   pointers.set(e.pointerId,{...old,...p,moved:old.moved||Math.hypot(p.x-old.startX,p.y-old.startY)>(old.touch?8:5)});
    if(pointers.size>1){gesture=true;pathDrag=null;const a=[...pointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinchDistance&&d>4)S.zoom(pinchDistance/d);pinchDistance=d;S.pan((a[0].x+a[1].x-before[0].x-before[1].x)/2,(a[0].y+a[1].y-before[0].y-before[1].y)/2)}
    else if(!pathDrag){
     const wasGesture=gesture;if(Math.hypot(p.x-old.startX,p.y-old.startY)>(old.touch?8:5))gesture=true;
@@ -583,6 +605,7 @@
  function finish(e,cancel=false){
   const old=pointers.get(e.pointerId);if(!old)return;pointers.delete(e.pointerId);
   if(!cancel&&old.button===2&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=5&&(trackEdit||moving||selected||removing)){gesture=true;pathDrag=null;lastPointer=null;if(trackEdit){undoPoint();updateGhost();invalidate()}else setCategory(null)}
+  else if(!cancel&&!gesture&&!pointers.size&&old.button===0&&!old.moved&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=(old.touch?8:5)&&equipRideAccess(point(e))){pathDrag=null;}
   else if(pathDrag?.pointerId===e.pointerId){
    const drag=pathDrag,start=drag.start;pathDrag=null;
    if(!cancel&&!gesture&&!pointers.size&&active()){
