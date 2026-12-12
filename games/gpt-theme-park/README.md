@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.51
+# GPT Theme Park — v0.5.52
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -299,3 +299,7 @@ Purchasable expansion increases from 845 to 6,800 three-by-three parcels (8.05×
 ## v0.5.51 — Track continuation and placement orbit
 
 RMB drag now orbits in all active camera modes, including build and track placement. The five-pixel gesture threshold separates orbit from RMB click cancel/undo; existing middle-pan and touch controls remain. `ParkTrack.resumeTile(build,item)` is a generic unfinished custom-route adapter (last point or launch anchor). Ride warnings include a track kind with an amber rail icon at that tile, hidden while editing that same ride. Clicking/tapping the marker or the free endpoint resumes the existing route in the shared track editor; completed routes do not show it. No hardcoded Splash Ride ID or save changes. Future custom track formats can extend the endpoint adapter/editor. Browser input and appearance testing remain outstanding.
+
+## v0.5.52 — Faster path audio
+
+Path placement rolls start 35 ms after each grouped visual drop begins, instead of waiting 490 ms for ground contact. Groups are 120 ms apart rather than 320 ms, with at most six groups across a maximum wave per material. Samples have a short rounded 8 ms attack, 180–200 ms duration and faster rolling accents. Existing quiet gain, spatial culling, two-path/four-total voice budget, pause behavior and instant-placement feedback are unchanged. Live listening remains unverified.

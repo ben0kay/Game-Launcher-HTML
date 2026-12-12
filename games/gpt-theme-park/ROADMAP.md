@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.50. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.52 This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -503,3 +503,5 @@ Grand entrance (v0.5.47): monumental arch and twin towers with two hinged orname
 Staff retreat and vast grounds (v0.5.50): 5 × 3 staff-only lounge with ten rest slots and safe legacy layout migration; 6,800 purchasable plots (8.05× the previous expansion), starter area and public frontage unchanged.
 
 **Track editor QoL — v0.5.51**: right-drag orbit throughout placement, generic custom-track continuation warning and direct endpoint resume. Splash Ride is the first consumer; future buildable track rides reuse the shared route adapter.
+
+Path audio timing (v0.5.52): early drop-start cues, tighter 120 ms rolling groups and shorter quiet samples; no animation speed or gameplay changes.

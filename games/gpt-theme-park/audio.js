@@ -25,28 +25,28 @@ const ParkAudio=(()=>{
   // Low-key rolling material feedback. Rounded attacks and band-limited
   // texture keep repeated placements comfortably below construction impacts.
   if(['path_garden','path_plaza','path_queue'].includes(id)){
-   const duration=id==='path_queue'?.46:id==='path_garden'?.42:.40;
+   const duration=id==='path_queue'?.20:id==='path_garden'?.19:.18;
    const out=new Float32Array(Math.round(rate*duration));let seed=0x2b7a13f9,lo=0,mid=0,soft=0;
    const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
    const pulse=(t,at,width)=>{const q=(t-at)/width;return q>0&&q<1?Math.sin(Math.PI*q)**2:0};
    for(let i=0;i<out.length;i++){
     const t=i/rate;seed=(Math.imul(seed,1664525)+1013904223)>>>0;
     const n=seed/4294967296*2-1;lo+=.025*(n-lo);mid+=.12*(n-mid);
-    const texture=mid-lo,env=smooth(t/.045)*smooth((duration-t)/.11);
-    const roll=.65+.35*Math.sin(Math.PI*clamp(t/duration))**2;
+    const texture=mid-lo,env=smooth(t/.008)*smooth((duration-t)/.045);
+    const roll=.58+.42*Math.sin(Math.PI*clamp(t/duration)*2)**2;
     let v=0;
     if(id==='path_garden'){
      // Muted soil and fine gravel brushing into place.
-     v=.54*texture*roll+.16*lo+.11*Math.sin(2*Math.PI*66*t)*pulse(t,0,.18);
-     v+=.12*texture*(pulse(t,.10,.13)+pulse(t,.24,.14));
+     v=.54*texture*roll+.16*lo+.11*Math.sin(2*Math.PI*66*t)*pulse(t,0,.075);
+     v+=.12*texture*(pulse(t,.038,.055)+pulse(t,.102,.068));
     }else if(id==='path_plaza'){
      // Soft, layered slab settling: low rounded weight and a brushed stone tail.
-     v=.22*Math.sin(2*Math.PI*83*t)*pulse(t,0,.17)+.075*Math.sin(2*Math.PI*142*t)*pulse(t,.08,.20);
+     v=.22*Math.sin(2*Math.PI*83*t)*pulse(t,0,.068)+.075*Math.sin(2*Math.PI*142*t)*pulse(t,.035,.085);
      v+=.40*texture*roll+.12*lo;
     }else{
      // Soft carpet unfurl with two subdued low metallic fastening accents.
-     v=.45*mid*roll+.09*Math.sin(2*Math.PI*73*t)*pulse(t,0,.16);
-     for(const at of [.10,.24])v+=.075*Math.sin(2*Math.PI*430*(t-at))*pulse(t,at,.085);
+     v=.45*mid*roll+.09*Math.sin(2*Math.PI*73*t)*pulse(t,0,.07);
+     for(const at of [.035,.105])v+=.075*Math.sin(2*Math.PI*430*(t-at))*pulse(t,at,.042);
     }
     soft+=.22*(v-soft);
     out[i]=Math.tanh(soft*env*1.35)*.85;
