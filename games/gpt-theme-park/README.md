@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.26
+# GPT Theme Park — v0.5.28
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -207,3 +207,7 @@ Raised the hub and lowered the seats into open-top gondolas, preserving platform
 ### Carnival Games
 
 Place Water Blaster Race from **Carnival** with any tile along the booth's front facing a connected plaza path. The booth defaults to four waiting slots, including visitors on their way, and four players per eight-second game. It starts a smaller group after a short wait. Guests pay when admitted to the session. The inspector controls price, waiting capacity, opening and manual servicing. Water Blaster Race runs without assigned staff. Its prize definition is available for future inventory features.
+
+## v0.5.28 — Recruitment Centre interface
+
+Recruitment now uses a wider responsive management dialog with six keyboard-accessible role tabs, local illustrated mechanic portraits keyed to stable candidate IDs, available applicant count and current park funds. Mechanic hiring, costs, walking pace, hunger and saved staff records are unchanged. Janitor, Security, Medic, Scientist and Entertainer tabs are previews only; no new simulation roles are enabled. The offline shell version is updated alongside the CSS and script.

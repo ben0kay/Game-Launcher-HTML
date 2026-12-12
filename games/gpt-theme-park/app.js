@@ -342,29 +342,104 @@
   else toast('Choose a different path tile connected to this mechanic and the first point');
   paintStaff();invalidate();
  }
- function openRecruitment(){
-  if(!M.items[selectedStructure?.id]?.recruitment||M.constructing(selectedStructure))return;
+ // Recruitment UI roles are presentation-only until their simulation is implemented.
+ const recruitmentRoles=[
+  {id:'mechanic',name:'Mechanic',icon:'⚙',description:'Keep attractions running and maintain park equipment.'},
+  {id:'janitor',name:'Janitor',icon:'✦',description:'Keep paths, facilities and public spaces clean.'},
+  {id:'security',name:'Security',icon:'⬟',description:'Help maintain a safe and orderly park.'},
+  {id:'medic',name:'Medic',icon:'✚',description:'Provide first aid and visitor care.'},
+  {id:'scientist',name:'Scientist',icon:'⚗',description:'Research new attractions and improvements.'},
+  {id:'entertainer',name:'Entertainer',icon:'★',description:'Bring energy and enjoyment to visitors.'}
+ ];
+ const recruitmentPortraits={
+  maya:{hair:'#302337',light:'#d99e77',skin:'#b9815d',shirt:'#397f89',bg:'#345d72',style:'long'},
+  lucas:{hair:'#252d39',light:'#edbb98',skin:'#d7a07b',shirt:'#436d9d',bg:'#3c587c',style:'short'},
+  sam:{hair:'#3b2a25',light:'#c18c68',skin:'#a06b4c',shirt:'#437f79',bg:'#315f60',style:'curl'}
+ };
+ let recruitmentRole='mechanic';
+ function recruitmentElement(tag,cls,value){
+  const el=document.createElement(tag);if(cls)el.className=cls;if(value!==undefined)el.textContent=value;return el;
+ }
+ function recruitmentPortrait(id){
+  const p=recruitmentPortraits[id]||recruitmentPortraits.sam;
+  const el=recruitmentElement('div','recruitment-portrait');
+  el.setAttribute('aria-hidden','true');
+  const back=p.style==='long'?'<path d="M24 46Q19 12 48 10Q78 10 73 47L79 77H19Z" fill="'+p.hair+'"/>':'';
+  const hair=p.style==='long'?'<path d="M26 43Q19 17 42 12Q68 5 73 34L66 43Q62 24 48 23Q36 37 26 43Z" />':p.style==='curl'?'<path d="M24 39Q16 30 25 21Q23 11 37 12Q43 3 54 12Q68 7 72 20Q83 24 72 39L66 31Q52 38 40 24L30 39Z"/>':'<path d="M25 39Q18 21 32 14Q53 3 70 17Q80 27 71 39L65 30Q47 32 36 23L29 39Z"/>';
+  const glasses=id==='lucas'?'<g fill="none" stroke="#394755" stroke-width="1.8"><rect x="30" y="40" width="15" height="10" rx="3"/><rect x="51" y="40" width="15" height="10" rx="3"/><path d="M45 44H51"/></g>':'';
+  el.innerHTML='<svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg" focusable="false"><rect width="96" height="96" rx="16" fill="'+p.bg+'"/><circle cx="48" cy="40" r="33" fill="#ffffff" opacity=".07"/>'+back+'<path d="M8 96Q10 77 30 70L39 66H57L66 70Q86 77 88 96Z" fill="'+p.shirt+'"/><path d="M38 59V72L48 79L58 72V59" fill="'+p.skin+'"/><path d="M28 44Q21 36 23 49Q25 55 30 54M68 44Q75 36 73 49Q71 55 66 54" fill="'+p.skin+'"/><path d="M28 31Q29 17 48 17Q67 17 68 31L67 51Q63 68 48 69Q33 68 29 51Z" fill="'+p.light+'"/><g fill="'+p.hair+'">'+hair+'<path d="M33 39Q39 35 44 39L43 40Q38 38 33 41ZM52 39Q58 35 63 39L63 41Q58 38 53 40Z"/></g><g fill="#25313c"><ellipse cx="39" cy="44" rx="2.2" ry="2.7"/><ellipse cx="57" cy="44" rx="2.2" ry="2.7"/></g><path d="M48 45L46 53H50" fill="none" stroke="'+p.skin+'" stroke-width="1.6" stroke-linecap="round"/><path d="M41 58Q48 62 55 58" fill="none" stroke="#7e4943" stroke-width="1.7" stroke-linecap="round"/>'+glasses+'<path d="M30 70L48 79L39 87L29 73M66 70L48 79L57 87L67 73" fill="#d4e7e8" opacity=".8"/><rect x="65" y="83" width="12" height="7" rx="2" fill="#c3dfeb" opacity=".8"/></svg>';
+  return el;
+ }
+ function setRecruitmentRole(id,focus=false){
+  if(!recruitmentRoles.some(role=>role.id===id))return;
+  recruitmentRole=id;
+  for(const tab of $('recruitment-tabs').children){
+   const active=tab.dataset.role===id;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;
+   if(active&&focus){tab.focus();tab.scrollIntoView({block:'nearest',inline:'nearest'});}
+  }
+  $('recruitment-panel').setAttribute('aria-labelledby','recruitment-tab-'+id);
   $('recruitment-status').textContent='';
   paintRecruitment();
+ }
+ function initRecruitmentTabs(){
+  const tabs=$('recruitment-tabs');
+  for(const role of recruitmentRoles){
+   const tab=recruitmentElement('button','recruitment-tab');tab.type='button';tab.id='recruitment-tab-'+role.id;tab.dataset.role=role.id;
+   tab.setAttribute('role','tab');tab.setAttribute('aria-controls','recruitment-panel');tab.setAttribute('aria-selected','false');tab.tabIndex=-1;
+   const icon=recruitmentElement('span','recruitment-role-icon',role.icon);icon.setAttribute('aria-hidden','true');
+   tab.append(icon,recruitmentElement('span','',role.name));
+   tab.addEventListener('click',()=>setRecruitmentRole(role.id));tabs.append(tab);
+  }
+  tabs.addEventListener('keydown',event=>{
+   const i=recruitmentRoles.findIndex(role=>role.id===recruitmentRole),n=recruitmentRoles.length;
+   const next=event.key==='ArrowRight'?(i+1)%n:event.key==='ArrowLeft'?(i+n-1)%n:event.key==='Home'?0:event.key==='End'?n-1:-1;
+   if(next<0)return;event.preventDefault();setRecruitmentRole(recruitmentRoles[next].id,true);
+  });
+ }
+ function openRecruitment(){
+  if(!M.items[selectedStructure?.id]?.recruitment||M.constructing(selectedStructure))return;
+  if(!$('recruitment-tabs').children.length)initRecruitmentTabs();
+  setRecruitmentRole('mechanic');
   if(!recruitmentDialog.open)recruitmentDialog.showModal();
   invalidate();
  }
  function paintRecruitment(){
+  const role=recruitmentRoles.find(r=>r.id===recruitmentRole);
   const list=$('recruitment-list');list.replaceChildren();
-  for(const [id,candidate] of Object.entries(M.staffCandidates)){
-   const card=document.createElement('article'),name=document.createElement('h4'),details=document.createElement('p'),button=document.createElement('button');
-   name.textContent=candidate.name+' · '+candidate.age;
-   details.textContent='★'.repeat(candidate.stars)+'☆'.repeat(5-candidate.stars)+' · '+candidate.pace+' units/s · Hunger '+candidate.hunger+'% · Rested';
+  const candidates=Object.entries(M.staffCandidates);
+  const available=candidates.filter(([id])=>!crew.workers.some(worker=>worker.record.id===id)).length;
+  $('recruitment-role-title').textContent=role.name+' applicants';
+  $('recruitment-role-description').textContent=role.description;
+  $('recruitment-available').textContent=role.id==='mechanic'?available+' available':'Coming soon';
+  $('recruitment-budget').textContent='$'+Math.floor(state.cash).toLocaleString('en-US');
+  list.classList.toggle('recruitment-unavailable',role.id!=='mechanic');
+  if(role.id!=='mechanic'){
+   const empty=recruitmentElement('div','recruitment-empty'),icon=recruitmentElement('span','recruitment-empty-icon',role.icon);
+   icon.setAttribute('aria-hidden','true');
+   empty.append(icon,recruitmentElement('h4','',role.name+' recruitment is coming soon'),recruitmentElement('p','','This role will become available in a future staff update.'));list.append(empty);return;
+  }
+  for(const [id,candidate] of candidates){
+   const card=recruitmentElement('article','recruitment-applicant'),header=recruitmentElement('div','recruitment-applicant-head'),identity=recruitmentElement('div','recruitment-identity');
+   const name=recruitmentElement('h4','',candidate.name),age=recruitmentElement('p','',candidate.age+' years old · Mechanic');
+   identity.append(name,age);header.append(recruitmentPortrait(id),identity);
+   const rating=recruitmentElement('div','recruitment-rating');
+   const stars=recruitmentElement('span','recruitment-stars','★'.repeat(candidate.stars)+'☆'.repeat(5-candidate.stars));stars.setAttribute('aria-hidden','true');
+   rating.append(stars,recruitmentElement('span','',candidate.stars+'/5 skill'));
+   const stats=recruitmentElement('dl','recruitment-stats');
+   for(const [label,value] of [['Walking pace',candidate.pace+' units/s'],['Hunger',candidate.hunger+'%'],['Condition','Rested']]){
+    stats.append(recruitmentElement('dt','',label),recruitmentElement('dd','',value));
+   }
    const hired=crew.workers.some(worker=>worker.record.id===id);
-   button.type='button';button.className='primary';
-   button.textContent=hired?'Hired':'Hire · $'+candidate.cost;
-   button.disabled=hired||state.cash<candidate.cost;
+   const button=recruitmentElement('button','primary recruitment-hire',hired?'Already hired':state.cash<candidate.cost?'Need $'+candidate.cost:'Hire · $'+candidate.cost);
+   button.type='button';button.disabled=hired||state.cash<candidate.cost;
+   button.setAttribute('aria-label',hired?candidate.name+' already hired':state.cash<candidate.cost?'Not enough cash to hire '+candidate.name:'Hire '+candidate.name+' for $'+candidate.cost);
    button.addEventListener('click',()=>{
     const result=crew.hire(selectedStructure,id);
     $('recruitment-status').textContent=result.ok?candidate.name+' hired. Start the clock to see them walk.':result.reason;
     if(result.ok){paintClock();paintRecruitment();invalidate();$('recruitment-close').focus();}
    });
-   card.append(name,details,button);list.append(card);
+   if(hired)card.classList.add('recruitment-hired');
+   card.append(header,rating,stats,button);list.append(card);
   }
  }
  function closeGuest(){

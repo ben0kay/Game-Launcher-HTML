@@ -335,7 +335,7 @@ This expands Major Plan 1’s staff and maintenance phase. Staff use their own r
 
 ### Phase 3 — Recruitment Office and qualifications
 
-**Started — Recruitment Centre and mechanic applicants in v0.5.18** · `gpt-park-staff-03`
+**Started — mechanic applicants in v0.5.18; six recruitment role tabs and portraits in v0.5.28 (other roles remain previews)** · `gpt-park-staff-03`
 
 - Add a Recruitment Office with a short applicant list. Show role, trainee or qualified status, hiring cost and wages. Recruit ride attendants, janitors, mechanics and scientists. Explain which tasks each qualification unlocks.
 - Recruit into the same roster used by the starter crew. Save hires and budgets, prevent double charges, and keep onboarding playable from a new or existing park.
