@@ -195,3 +195,9 @@ dialog{background:var(--chrome);border:1px solid var(--border);border-radius:12p
 .staff-actions{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
 .staff-map-marker{position:fixed;z-index:2;pointer-events:none;transform:translate(-50%,-50%);width:24px;height:14px;border:2px solid #a3ffdf;border-radius:50%;box-shadow:0 0 5px #103442}
 .patrol-point{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:#173b4c;color:#e7fff8;font-size:11px;font-weight:800}
+
+.building-state{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;font-size:10px;color:#e5f2ff}
+.building-state::before{content:"";width:8px;height:8px;border-radius:50%;flex:none;background:#ffd070}
+.building-state[data-state=active]::before{background:#67e3a1}
+.building-state[data-state=broken]::before{background:#ff7775}
+#structure-panel .panel-head{flex-wrap:wrap}

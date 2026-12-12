@@ -18,7 +18,7 @@ const ParkVisitors=(()=>{
  }
  const names={male:['Oliver','Noah','Leo','Ben','James','Amir','Lucas','Ethan','Kai','Oscar'],female:['Amelia','Sofia','Maya','Ava','Isla','Zoe','Nina','Grace','Lily','Chloe']};
  const shirts=['#e86b5d','#3a9cc2','#edb33f','#846cbd','#35ac83','#e78da9','#6177b5','#f0a166'],skins=['#f0c29c','#b77e56','#8b5437','#e0a77d','#f7d6b3','#63412f'];
- const thoughts={excited:{icon:'★',label:'Excited to explore',color:'gold'},curious:{icon:'?',label:'Looking around',color:'blue'},bored:{icon:'…',label:'Nothing to do',color:'gray'},hungry:{icon:'🍔',label:'Hungry',color:'orange'},thirsty:{icon:'💧',label:'Thirsty',color:'blue'},toilet:{icon:'WC',label:'Needs the toilet',color:'blue'},tired:{icon:'Zz',label:'Tired',color:'gray'},leaving:{icon:'↗',label:'Leaving the park',color:'gray'},unhappy:{icon:'☹',label:'Unhappy',color:'orange'},queue:{icon:'⌛',label:'Waiting for the ride',color:'blue'},riding:{icon:'★',label:'Enjoying the ride',color:'gold'},enjoyed:{icon:'♥',label:'Enjoyed the ride',color:'gold'},shopping:{icon:'💧',label:'Getting a drink',color:'blue'},browsing:{icon:'✦',label:'Browsing the shop',color:'blue'},browsed:{icon:'✦',label:'Visited a shop',color:'blue'},shopBusy:{icon:'☹',label:'Couldn’t get a drink',color:'orange'},fed:{icon:'🍔',label:'Had a burger',color:'green'},refreshed:{icon:'♥',label:'Enjoyed a drink',color:'gold'},queueFull:{icon:'☹',label:'The queue was full',color:'orange'},destination:{icon:'🎠',label:'Heading to an attraction',color:'blue'}};
+ const thoughts={excited:{icon:'★',label:'Excited to explore',color:'gold'},curious:{icon:'?',label:'Looking around',color:'blue'},bored:{icon:'…',label:'Nothing to do',color:'gray'},hungry:{icon:'🍔',label:'Hungry',color:'orange'},thirsty:{icon:'💧',label:'Thirsty',color:'blue'},toilet:{icon:'WC',label:'Needs the toilet',color:'blue'},tired:{icon:'Zz',label:'Tired',color:'gray'},leaving:{icon:'↗',label:'Leaving the park',color:'gray'},unhappy:{icon:'☹',label:'Unhappy',color:'orange'},queue:{icon:'⌛',label:'Waiting for the ride',color:'blue'},riding:{icon:'★',label:'Enjoying the ride',color:'gold'},enjoyed:{icon:'♥',label:'Enjoyed the ride',color:'gold'},shopping:{icon:'💧',label:'Getting a drink',color:'blue'},browsing:{icon:'✦',label:'Browsing the shop',color:'blue'},browsed:{icon:'✦',label:'Visited a shop',color:'blue'},shopBusy:{icon:'☹',label:'Couldn’t get a drink',color:'orange'},fed:{icon:'🍔',label:'Had a burger',color:'green'},refreshed:{icon:'♥',label:'Enjoyed a drink',color:'gold'},rideClosed:{icon:'↩',label:'Ride closed',color:'gray'},queueFull:{icon:'☹',label:'The queue was full',color:'orange'},destination:{icon:'🎠',label:'Heading to an attraction',color:'blue'}};
  // Read the current movement plan without choosing targets or searching the graph.
  function destinationRoute(g,net,rides,shops){
   if(!g||g.stage==='gone')return {label:'',points:[]};
@@ -28,6 +28,12 @@ const ParkVisitors=(()=>{
   const rideName=ride?M.items[ride.build.id].name:'Attraction',shopName=shop?M.items[shop.build.id].name:'Shop';
   let label='Exploring · next path tile';
   if(g.stage==='riding')return {label:'On '+rideName,points};
+  if(g.stage==='queueExit'){
+   const lane=ride?.lane?.pts||[];
+   for(let i=lane.length-1;i>=0;i--)if(lane[i].s<g.queueS)append(lane[i]);
+   if(valid(ride?.entryKey))append(center(ride.entryKey));
+   return {label:'Leaving queue · '+rideName,points};
+  }
   if(g.stage==='queue'){
    for(const q of ride?.lane?.pts||[])if(q.s>g.queueS)append(q);
    return {label:'Queue · '+rideName,points};
@@ -96,6 +102,15 @@ const ParkVisitors=(()=>{
    if(rides.protects(builds,b,guests)||shops.protects(b))return false;if(!isPath(b)||!guests.length)return true;
    const n=graph(builds.filter(o=>o!==b));
    return !shops.protects(b,n)&&guests.every(g=>g.stage==='outside'||g.stage==='gone'||((g.node===null||n.distance[g.node]>=0)&&(g.target===null||n.distance[g.target]>=0)));
+  }
+  function setRideOpen(ride,value){
+   if(!ride)return;
+   rides.setOpen(ride,value);
+   if(value)return;
+   // Finish the current path segment, then choose a new destination.
+   for(const g of guests)if(g.stage==='headingRide'&&g.rideId===ride.id){
+    g.stage='wandering';g.rideId=null;g.cooldown=3;g.turnWait=0;g.thought='rideClosed';
+   }
   }
   function setCap(n){activeCap=Math.max(1,Math.min(cap,n))}
   function headToShop(g,shop){
@@ -200,7 +215,7 @@ const ParkVisitors=(()=>{
     g.fullRideCooldown=Math.max(0,g.fullRideCooldown-dt);
     g.shopCooldown=Math.max(0,g.shopCooldown-dt);
     Needs.tick(g,dt);
-    if(g.stage==='queue'||g.stage==='riding'||g.stage==='shopLine'||g.stage==='shopEntry'||g.stage==='shopInside'||g.stage==='shopExit')continue;
+    if(g.stage==='queue'||g.stage==='queueExit'||g.stage==='riding'||g.stage==='shopLine'||g.stage==='shopEntry'||g.stage==='shopInside'||g.stage==='shopExit')continue;
     if(g.stage==='wandering'||g.stage==='headingRide'||g.stage==='headingShop'){
      const effects=g.stage==='headingShop'?shops.shops.get(g.shopId)?.def.effects:null;
      if((g.stage==='wandering'&&g.elapsed>=g.patience)||(g.stage==='headingRide'||g.stage==='headingShop')&&g.elapsed>=90||Math.max(effects?.hunger?0:g.hunger,effects?.thirst?0:g.thirst,effects?.toilet?0:g.toilet)>96||g.mood<18){g.stage='leaving';g.rideId=null;g.thought='leaving';if(g.target===null)chooseNext(g)}
@@ -212,7 +227,7 @@ const ParkVisitors=(()=>{
   }
   function tick(dt){for(let left=Math.min(dt,1.5);left>1e-6;){const slice=Math.min(.1,left);step(slice);left-=slice}}
   function stats(){const inside=guests.filter(g=>g.inside);return {inside:inside.length,arrivals,departures,mood:inside.length?Math.round(inside.reduce((sum,g)=>sum+g.mood,0)/inside.length):null}}
-  return {updateNetwork,canRemove,setCap,tick,stats,rides,shops,transport,destinationRoute:g=>destinationRoute(g,net,rides.rides,shops.shops),get guests(){return guests},get network(){return net}};
+  return {updateNetwork,canRemove,setRideOpen,setCap,tick,stats,rides,shops,transport,destinationRoute:g=>destinationRoute(g,net,rides.rides,shops.shops),get guests(){return guests},get network(){return net}};
  }
  return {create,graph,center,isPath,thoughts,destinationRoute};
 })();

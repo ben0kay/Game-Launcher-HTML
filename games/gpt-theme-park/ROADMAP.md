@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.20. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.21. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -421,3 +421,5 @@ Touch-only connector/endpoint drag detection, pan elsewhere with queue selected,
 ### Ride access shortcuts
 
 **Implemented** · v0.5.19 — Click/tap entrance or queue-end warnings for Queue path, exit warnings for Plaza paving. Actual rotated access tiles also select tools. No automatic purchases; existing drag and mobile pan controls are preserved. Browser verification outstanding.
+
+Ride shutdowns now clear queues, finish active cycles and show reusable maintenance barriers (v0.5.21). The shared inspector exposes the broken-down display state for future maintenance work.

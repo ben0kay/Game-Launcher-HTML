@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.20
+# GPT Theme Park — v0.5.21
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -176,3 +176,8 @@ Click or tap a ride entrance tile or its warning to equip Queue path; click or t
 ## v0.5.20 — Shared ride dispatch
 
 All operating rides launch immediately at capacity or after 10 simulation seconds without a successful boarding. Each new rider resets the timer. Empty rides stay at the station. Future ride definitions can override the shared delay with `dispatchDelay` in simulation seconds.
+
+
+## v0.5.21 — Ride closures and building status
+
+Closing a ride stops destinations and admissions immediately. Guests walk back out of the queue while an active ride finishes. Riders seated before dispatch are released and refunded. Once everyone clears, reusable orange maintenance barriers mark the building perimeter and the queue entrance. The inspector uses green for active and yellow for closing or closed, with a red state reserved for breakdowns.

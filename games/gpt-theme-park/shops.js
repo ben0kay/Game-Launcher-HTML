@@ -32,7 +32,7 @@ const ParkShops=(()=>{
  const capacity=shop=>shop.build.visitCapacity??shop.def.capacity;
  const duration=shop=>shop.build.visitSeconds??shop.def.seconds;
  function canEnter(g,shop){
-  if(!shop?.access||M.constructing(shop.build)||g.money<shop.def.price)return false;
+  if(!shop?.access||shop.build.open===false||M.constructing(shop.build)||g.money<shop.def.price)return false;
   if(shop.def.indoor)return shop.indoorGuests.length<capacity(shop)&&g.lastIndoorShop!==shop.id;
   return shop.line.length<capacity(shop)&&wantsEffect(g,shop.def);
  }
