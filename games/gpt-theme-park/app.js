@@ -296,9 +296,9 @@
   if(isPath()||isLand())return;
   const item=M.items[selected],r=M.place(state,selected,t.x,t.z,t.rot);
   if(!r.ok){updateGhost();invalidate();toast(r.reason);return}
-  // Only repeat-placement assets stay equipped. Use the normal full UI reset,
-  // including mobile preview and camera toggle, for every building placement.
-  if(item.cat!=='scenery')setCategory(null);
+  // End single-building placement, but preserve the catalogue and its group.
+  // clearTool restores the existing footer without rebuilding or closing its cards.
+  if(item.cat!=='scenery')clearTool();
   rebuild();
   const message=item.name+(M.constructing(r.build)?' construction started':' built');
   const next=item.track?' · Tap the track marker to build the circuit':

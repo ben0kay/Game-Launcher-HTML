@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.79. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.80. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -626,3 +626,5 @@ The contact pass uses cached footprints and a small guest batch. Benchmark resul
 
 
 Catalogue layout polish (v0.5.78): grouped build categories expand upward from main toolbar to subcategory tabs to asset cards.
+
+Placement flow polish (v0.5.80): successful single-building placement returns to the existing open catalogue rather than closing it.

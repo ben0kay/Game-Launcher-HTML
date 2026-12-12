@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.79
+# GPT Theme Park — v0.5.80
 
 Optional material reflections add sky-tinted highlights to the Ferris wheel and kiosks. Contact shading grounds structures, trees, fence posts and visitors. Both controls have independent quality and strength settings, with existing profiles left opt-in.
 
@@ -397,3 +397,7 @@ Successful new building placement closes the catalogue and placement HUD, clears
 ## v0.5.78 — Bottom-up build catalogue
 
 Grouped build categories now show asset cards above subcategory tabs, with the tabs nearest the main build toolbar. Shared catalogue DOM, existing compact desktop/mobile card grids, scrolling, group selection and panel transitions remain unchanged.
+
+## v0.5.80 — Return to build catalogue
+
+Successful single-building placement uses the existing tool reset to restore the footer, keeping the active category, subgroup and catalogue DOM intact. Mobile placement preview and camera toggle reset normally; no building remains equipped. Scenery and path repeat tools, failed placements and ride access shortcuts remain unchanged.
