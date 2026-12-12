@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.30
+# GPT Theme Park — v0.5.31
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -219,3 +219,7 @@ Closed attractions receive continuous 2.65-world-unit-high blue-grey constructio
 ## v0.5.30 — Independent placement motion
 
 The existing saved `pathMotion` preference now controls path drops, staged building shell movement, track/roof settling and hoarding removal. The Settings label is Placement animations. Decorative animations remain independent (guest walking, title and UI motion); a device's reduced-motion preference still supplies the initial defaults, but no longer silently overrides an explicit placement-animation choice. No save schema, geometry, construction time or simulation changes. Live visual verification outstanding.
+
+## v0.5.31 — Ride readiness hoarding
+
+All operational rides keep perimeter walls while construction, required track layout or gate-connected queue/exit access is incomplete. The shared ride readiness flag drives the wall lifecycle, including instant-build attractions and disconnected rides loaded from a save. Once ready, the existing 3.2 park-minute staggered reveal starts at the current park time. If access is lost during or after removal, walls return. Closed rides retain their existing closure barriers; non-ride staged construction is unchanged. The reveal respects pause, speed and placement-motion settings, and walls are visual only. Live browser verification outstanding.

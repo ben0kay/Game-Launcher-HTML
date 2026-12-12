@@ -1032,16 +1032,23 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
   barrierKey=nextBarrierKey;
   barrierMesh=replace(barrierMesh,()=>{for(const b of closed)closedBuildingBarriers(b,rides.get(ParkModel.ownerKey(b)))});
  }
- // Construction screens appear before the first shell frame. Keep the cached mesh
- // through completion so staggered removal never rebuilds vertex buffers.
+ // Keep hoarding until construction AND the shared ride readiness check pass.
+ // Start the reveal at the moment access is completed, not the old build deadline.
  const liveBuilds=new Set(barrierCandidates);
+ const needsHoarding=b=>ParkModel.constructing(b)||(!!ParkModel.items[b.id]?.ride&&rides.get(ParkModel.ownerKey(b))?.ready===false);
  for(const [b,site] of hoardingMeshes){
-  if(!liveBuilds.has(b)||closedSet.has(b)||(!ParkModel.constructing(b)&&(!placementMotion||minutes-site.finishAt>=HOARD_CLEAR))){
+  if(!liveBuilds.has(b)||closedSet.has(b)){
    gl.deleteBuffer(site.mesh.buffer);gl.deleteBuffer(site.mesh.delayBuffer);hoardingMeshes.delete(b);
-  }else if(!ParkModel.constructing(b))site.clearAt=site.finishAt;
+   continue;
+  }
+  if(needsHoarding(b)){site.clearAt=null;continue}
+  if(site.clearAt===null)site.clearAt=minutes;
+  if(!placementMotion||minutes-site.clearAt>=HOARD_CLEAR){
+   gl.deleteBuffer(site.mesh.buffer);gl.deleteBuffer(site.mesh.delayBuffer);hoardingMeshes.delete(b);
+  }
  }
- for(const b of barrierCandidates)if(ParkModel.constructing(b)&&!closedSet.has(b)&&!hoardingMeshes.has(b)){
-  hoardingMeshes.set(b,{mesh:upload(()=>hoarding(b,true)),finishAt:b.completesAt,clearAt:null});
+ for(const b of barrierCandidates)if(needsHoarding(b)&&!closedSet.has(b)&&!hoardingMeshes.has(b)){
+  hoardingMeshes.set(b,{mesh:upload(()=>hoarding(b,true)),clearAt:null});
  }
  const animated=carnivals?[...carnivals.values()].filter(g=>(g.time>0&&g.players.length)||g.flash>0):[];
  const nextCarnivalKey=animated.length?revision+':'+animate+':'+animated.map(g=>

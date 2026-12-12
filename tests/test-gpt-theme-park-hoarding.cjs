@@ -48,3 +48,29 @@ const finishAt=ride.completesAt;M.finishConstruction(park.builds,finishAt);
 paint(finishAt,7,false,true);assert(S.hoardingAnimating(),'wall clearing follows placement motion');
 paint(finishAt+4,7,false,true);assert(!S.hoardingAnimating());
 console.log('Placement animations independent of decorative motion: shell, track and hoarding passed.');
+
+ // Real network integration: the ride stays screened long after construction
+ // until BOTH public access connections reach the main gate.
+const V=require('../games/gpt-theme-park/visitors.js'),R=require('../games/gpt-theme-park/rides.js');
+const connected=M.defaults(),point=(x,z)=>({x,z}),wheel=M.place(connected,'carousel',14,24).build;
+const ops=R.create();let rev=8;
+const render=(minutes,placement=true)=>S.draw(false,0,1,connected.builds,null,false,rev,null,[],true,ops.rides,null,minutes,[],connected.parcels,false,null,placement);
+const sync=()=>{ops.sync(connected.builds,V.graph(connected.builds));rev++};
+sync();const get=()=>ops.rides.get(M.ownerKey(wheel));
+assert(!get().ready);const screened=render(900);assert(!S.hoardingAnimating());
+wallProgress=[];render(950);assert(wallProgress.every(x=>x<0),'indefinite waiting never starts removal');
+assert(M.placeQueue(connected,point(14,28),point(14,30)).ok);
+assert(M.placePaths(connected,'plaza',point(14,31),point(19,31)).ok);
+assert(M.placePaths(connected,'plaza',point(19,32),point(19,39)).ok);
+sync();assert(!get().ready);assert(get().warnings.some(w=>w.kind==='exit'));
+render(1000);assert(!S.hoardingAnimating());
+assert(M.placePaths(connected,'plaza',point(17,28),point(17,30)).ok);
+sync();assert(get().ready);
+wallProgress=[];render(1100);assert(S.hoardingAnimating());assert(wallProgress.includes(0),'new reveal begins now, not original construction time');
+wallProgress=[];render(1101);assert(wallProgress.includes(1));
+const exit=connected.builds.find(b=>b.id==='plaza'&&b.x===17&&b.z===28);
+connected.builds=connected.builds.filter(b=>b!==exit);sync();assert(!get().ready);
+wallProgress=[];render(1101.5);assert(!S.hoardingAnimating());assert(wallProgress.every(x=>x<0),'lost connection restores walls');
+assert(M.placePaths(connected,'plaza',point(17,28),point(17,28)).ok);
+sync();assert(get().ready);wallProgress=[];render(1200);assert(wallProgress.includes(0));render(1204);assert(!S.hoardingAnimating());
+console.log('Ride readiness hoarding: real queue and gate routes, missing exit, delayed reveal, interrupted reveal and reconnection passed.');

@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-ready-hoarding","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.31 retains ride construction walls until queue, exit and required track connections are complete.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-placement-motion","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.30 restores independent construction and track drop animation under the placement animation setting.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-hoarding","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.29 adds full-height perimeter hoarding to closed attractions and staged construction, with staggered panel removal.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-recruitment-ui","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.28 expands recruitment with six role tabs, illustrated mechanic portraits and clearer applicant cards.","href":"games/gpt-theme-park/index.html"},
