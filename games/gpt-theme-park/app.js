@@ -14,7 +14,7 @@
   contactOcclusion:$('contact-occlusion'),contactStrength:$('contact-strength')
  };
  const graphicsPreset=$('graphics-preset');
- const motion=$('motion'),pathMotion=$('path-motion'),dynamicShadows=$('dynamic-shadows'),thoughtDisplay=$('thought-display'),settingsDialog=$('settings'),menuDialog=$('menu-dialog'),status=$('build-status');
+ const motion=$('motion'),pathMotion=$('path-motion'),dynamicShadows=$('dynamic-shadows'),thoughtDisplay=$('thought-display'),settingsDialog=$('settings'),menuDialog=$('menu-dialog'),guideDialog=$('guide-dialog'),leaveDialog=$('leave-dialog'),status=$('build-status');
  const saveDialog=$('save-dialog'),loadDialog=$('load-dialog'),demolitionDialog=$('demolition-dialog');
  let pendingDemolition=null;
  let audioSettings=ParkAudio.prefs(M.read(store,ParkAudio.PREF));
@@ -952,11 +952,14 @@
    return usable(name)&&Object.keys(graphicsFields).every(key=>settings[key]===preset[key]);
   })??'custom';
  }
+ const settingsTabs=ParkGuide.tabs(settingsDialog),guideTabs=ParkGuide.tabs(guideDialog);
+ let guideBuilt=false;
+ function openGuide(){if(!guideBuilt){ParkGuide.render(guideDialog,M,V);guideBuilt=true}guideDialog.showModal();invalidate()}
  function openSettings(){
   audioEnabled.checked=audioSettings.enabled;audioVolume.value=String(Math.round(audioSettings.volume*100));
   $('audio-volume-value').textContent=audioVolume.value+'%';motion.checked=settings.motion;
   pathMotion.checked=settings.pathMotion;thoughtDisplay.value=settings.thoughtDisplay;
-  syncGraphicsControls();settingsDialog.showModal();
+  syncGraphicsControls();settingsDialog.showModal();invalidate();
  }
  function applySettings(overrides={}){
   const before=settings.thoughtDisplay;
@@ -1034,7 +1037,17 @@
   motion.checked=!reduced;pathMotion.checked=!reduced;thoughtDisplay.value='always';
   applySettings(M.graphicsPreset('classic',phone.matches));
  });
- $('return-menu').addEventListener('click',()=>menuDialog.showModal());$('stay').addEventListener('click',()=>menuDialog.close());$('leave').addEventListener('click',()=>{menuDialog.close();showTitle()});$('save-leave').onclick=()=>openSave(true);
+ function openPauseMenu(){if(!menuDialog.open){menuDialog.showModal();invalidate()}}
+ $('return-menu').addEventListener('click',openPauseMenu);
+ $('stay').addEventListener('click',()=>menuDialog.close());
+ $('pause-settings').onclick=openSettings;
+ $('pause-guide').onclick=openGuide;
+ $('guide-done').onclick=()=>guideDialog.close();
+ $('pause-save').onclick=()=>openSave(false);
+ $('pause-return').onclick=()=>leaveDialog.showModal();
+ $('cancel-leave').onclick=()=>leaveDialog.close();
+ $('leave').onclick=()=>{leaveDialog.close();menuDialog.close();showTitle()};
+ $('save-leave').onclick=()=>{leaveDialog.close();openSave(true)};
  for(const b of document.querySelectorAll('[data-speed]'))b.addEventListener('click',()=>{state.speed=+b.dataset.speed;paintClock();invalidate()});
  for(const b of document.querySelectorAll('[data-cat]'))b.addEventListener('click',()=>setCategory(category===b.dataset.cat?null:b.dataset.cat));$('close-panel').addEventListener('click',()=>{const key=category;setCategory(null);document.querySelector('[data-cat="'+key+'"]')?.focus()});
  $('mobile-view').onclick=()=>{
@@ -1048,7 +1061,7 @@
  $('mobile-place').onclick=()=>{if(!active()||pointers.size||!mobilePreview()||!mobileTile)return;build(null,false,mobileTile);updateGhost();invalidate()};
  $('bulldoze').onclick=()=>{if(!S.available)return;const next=!removing;closeStaff();setCategory(null);removing=next;$('pan-mode').setAttribute('aria-pressed',String(!next));$('bulldoze').setAttribute('aria-pressed',String(next));canvas.classList.toggle('building',next);syncPlacement();updateGhost();invalidate()};
  function point(e){return {x:e.clientX,y:e.clientY}}
- function active(){return inPark&&S.available&&!settingsDialog.open&&!menuDialog.open&&!saveDialog.open&&!recruitmentDialog.open&&!demolitionDialog.open}
+ function active(){return inPark&&S.available&&!settingsDialog.open&&!menuDialog.open&&!guideDialog.open&&!leaveDialog.open&&!saveDialog.open&&!recruitmentDialog.open&&!demolitionDialog.open}
  canvas.addEventListener('contextmenu',e=>{if(inPark)e.preventDefault()});
  canvas.addEventListener('auxclick',e=>{if(active()&&e.button===1)e.preventDefault()});
  function placementWheel(e){
@@ -1124,9 +1137,9 @@
   if(e.pointerType==='touch'){lastPointer=null;updateGhost();invalidate()}
  }
  canvas.addEventListener('pointerup',e=>finish(e));canvas.addEventListener('pointercancel',e=>finish(e,true));canvas.addEventListener('lostpointercapture',e=>finish(e,true));canvas.addEventListener('pointerleave',()=>{if(!pointers.size){lastPointer=null;updateGhost();invalidate()}});
- document.addEventListener('keydown',e=>{if(!inPark||settingsDialog.open||menuDialog.open||saveDialog.open||recruitmentDialog.open||demolitionDialog.open||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='escape'){if(insight)showInsight(null,true);else if(patrolDraft){patrolDraft=null;paintStaff();invalidate()}else if(selectedStaff)closeStaff();else if(selectedStructure)closeStructure();else if(trackEdit||moving||selected||removing)clearTool();else if(selectedGuest!==null)closeGuest();else if(category)setCategory(null);else menuDialog.showModal();return}
+ document.addEventListener('keydown',e=>{if(!inPark||settingsDialog.open||menuDialog.open||guideDialog.open||leaveDialog.open||saveDialog.open||recruitmentDialog.open||demolitionDialog.open||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='escape'){if(insight)showInsight(null,true);else if(patrolDraft){patrolDraft=null;paintStaff();invalidate()}else if(selectedStaff)closeStaff();else if(selectedStructure)closeStructure();else if(trackEdit||moving||selected||removing)clearTool();else if(selectedGuest!==null)closeGuest();else if(category)setCategory(null);else openPauseMenu();return}
  if(!S.available)return;const moves={arrowleft:[35,0],a:[35,0],arrowright:[-35,0],d:[-35,0],arrowup:[0,35],w:[0,35],arrowdown:[0,-35],s:[0,-35]};if(moves[k]){e.preventDefault();cameraChange(()=>S.pan(...moves[k]))}else if(k==='q'||k==='e'){e.preventDefault();cameraChange(()=>S.rotate(k==='q'?-.13:.13))}else if(k==='+'||k==='='){e.preventDefault();cameraChange(()=>S.zoom(.87))}else if(k==='-'){e.preventDefault();cameraChange(()=>S.zoom(1.15))}else if(k==='r')rotateBuild()});
- function frame(now){raf=0;if(document.hidden){stopParkAudio();last=0;return}const dt=last?Math.min((now-last)/1000,.35):0;last=now;const paused=settingsDialog.open||menuDialog.open||saveDialog.open||recruitmentDialog.open||demolitionDialog.open,run=!paused&&(!inPark||state.speed>0);
+ function frame(now){raf=0;if(document.hidden){stopParkAudio();last=0;return}const dt=last?Math.min((now-last)/1000,.35):0;last=now;const paused=settingsDialog.open||menuDialog.open||guideDialog.open||leaveDialog.open||saveDialog.open||recruitmentDialog.open||demolitionDialog.open,run=!paused&&(!inPark||state.speed>0);
  if(inPark&&run){visitors.setCap(phone.matches?20:36);visitors.tick(dt*state.speed);crew.tick(dt*state.speed);if(crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||now-lastGuestPaint>=500){dirty=true}if(now-lastGuestPaint>=500){lastGuestPaint=now;paintGuests();paintStructure();paintStaff();if(selectedGuest!==null)paintGuestDetail()}const previousMinutes=state.minutes;state.minutes+=dt*2*state.speed;if(settings.pathMotion&&audio.ready()&&buildingProjects.length){const cues=ParkAudio.trackCues(buildingProjects,M,ParkCoaster,previousMinutes,state.minutes);if(cues.length){const rect=canvas.getBoundingClientRect();for(const cue of cues)audio.enqueueCue(cue,now,S,rect)}}if(buildingProjects.length){dirty=true;if(M.finishConstruction(buildingProjects,state.minutes)){rebuild();paintStructure()}}const m=Math.floor(state.minutes);if(m!==lastMinute){M.tickWear(state.builds,m-lastMinute,Math.random,visitors.rides.rides);lastMinute=m;paintClock();dirty=true}}
  const pathCues=pathFX.takeCues(now);
  if(inPark&&!paused&&!loadDialog.open&&audio.ready()&&pathCues.length){const rect=canvas.getBoundingClientRect();for(const group of pathCues){const cue=ParkAudio.pathCue(group,S,rect);if(cue)audio.enqueueCue(cue,now,S,rect)}}
@@ -1148,7 +1161,7 @@
  else last=0;
  }
  function ensureFrame(){if(wake){clearTimeout(wake);wake=0}if(!raf&&!document.hidden)raf=requestAnimationFrame(frame)}
- for(const d of [settingsDialog,menuDialog,saveDialog,loadDialog,recruitmentDialog])d.addEventListener('close',invalidate);
+ for(const d of [settingsDialog,menuDialog,guideDialog,leaveDialog,saveDialog,loadDialog,recruitmentDialog])d.addEventListener('close',invalidate);
  document.addEventListener('visibilitychange',()=>{if(document.hidden){stopParkAudio();pathFX.discardCues();if(raf)cancelAnimationFrame(raf);if(wake)clearTimeout(wake);raf=0;wake=0;last=0}else invalidate()});
  window.addEventListener('resize',()=>{syncViewport();invalidate()});
  if(typeof ResizeObserver!=='undefined'){const observer=new ResizeObserver(()=>syncViewport());for(const selector of ['.topbar','.clock','.bottom'])observer.observe(document.querySelector(selector))}

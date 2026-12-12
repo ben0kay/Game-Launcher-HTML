@@ -331,3 +331,39 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
 .settings-group .setting{padding:6px 0;min-height:38px}
 .settings-group .setting input[type="range"]{width:min(110px,36%)}
 .settings-group output{color:#a6dced;margin-left:4px;font-variant-numeric:tabular-nums}
+
+/* Shared pause and tabbed reference dialogs. */
+.park-tab-dialog,.park-pause-dialog{box-sizing:border-box;max-height:90dvh;max-width:calc(100vw - 24px);overflow:auto;padding:24px}
+#settings.park-tab-dialog{width:min(660px,calc(100vw - 24px))}
+#guide-dialog.park-tab-dialog{width:min(880px,calc(100vw - 24px))}
+.park-tab-dialog>p,.park-pause-dialog>p{margin:0 0 16px}
+.park-dialog-tabs{display:flex;gap:5px;padding:4px;border:1px solid var(--border);border-radius:9px;background:#101e32;margin-bottom:12px}
+.park-dialog-tabs button{flex:1 1 0;min-width:0;min-height:42px;padding:8px 5px;font-weight:800;font-size:12px;border-radius:6px;background:transparent;color:var(--muted);border:1px solid transparent;white-space:normal}
+.park-dialog-tabs button[aria-selected=true]{background:#28516b;color:#eaf8ff;border-color:#619bb6;box-shadow:0 2px 5px #07132655}
+.park-dialog-tabs button:focus-visible,.pause-actions button:focus-visible{outline:2px solid #91d9ed;outline-offset:2px}
+.park-dialog-content{max-height:calc(90dvh - 190px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.park-dialog-content [role=tabpanel][hidden]{display:none!important}
+.park-tab-dialog .settings-group{margin:0;padding:0 12px}
+.park-tab-dialog .setting:first-of-type{border-top:0}
+.park-tab-dialog .setting{min-height:44px}
+.park-visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.park-pause-dialog{width:min(390px,calc(100vw - 24px));background:linear-gradient(155deg,#213951,#14253b 70%)}
+.pause-kicker{font-weight:800;letter-spacing:.16em;color:#85cce5;font-size:10px;margin-bottom:8px}
+.pause-actions{display:grid;gap:8px}
+.pause-actions button{display:flex;align-items:center;gap:14px;min-height:48px;text-align:left;padding:12px 15px;border:1px solid var(--border);border-radius:8px;background:var(--control);color:var(--ink);font-weight:800}
+.pause-actions button>span:first-child,.pause-actions .icon{width:23px;flex:none;text-align:center;color:#f0ce88;font-size:21px}
+.pause-actions button.primary{background:#24506e;border-color:#5995b3}
+.pause-actions button:last-child{margin-top:6px}
+.guide-content>section>p{margin:0 0 10px;font-size:12px}
+.guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.guide-card{display:flex;align-items:flex-start;gap:10px;padding:11px;background:var(--control);border:1px solid var(--border);border-radius:8px;min-width:0}
+.guide-card-body{min-width:0;flex:1}
+.guide-card strong{font-size:13px;color:var(--ink)}
+.guide-card p{margin:5px 0 0;font-size:12px;line-height:1.45}
+.guide-card small{display:block;color:#a4c9df;margin-top:6px;font-size:11px;line-height:1.4}
+.guide-thought-icon.guest-thought{position:relative;left:auto;top:auto;flex:none;width:31px;height:28px;min-width:31px;box-sizing:border-box;will-change:auto}
+.guide-building-icon{color:#9ccee3}
+.guide-ratings{grid-column:1/-1}
+.guide-rating-row{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12px}
+.guide-rating-row span:last-child{text-align:right}
+@media(max-width:600px){.park-tab-dialog,.park-pause-dialog{padding:15px;max-height:92dvh}.park-dialog-content{max-height:calc(92dvh - 172px)}.park-dialog-tabs{gap:2px}.park-dialog-tabs button{font-size:11px;padding:6px 3px}.guide-grid{grid-template-columns:1fr}.guide-card{padding:9px}.park-tab-dialog .settings-group{padding:0 8px}}

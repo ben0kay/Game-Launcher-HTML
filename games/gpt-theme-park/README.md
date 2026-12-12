@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.81
+# GPT Theme Park — v0.5.82
 
 Optional material reflections add sky-tinted highlights to the Ferris wheel and kiosks. Contact shading grounds structures, trees, fence posts and visitors. Both controls have independent quality and strength settings, with existing profiles left opt-in.
 
@@ -405,3 +405,7 @@ Successful single-building placement uses the existing tool reset to restore the
 ## v0.5.81 — Two-click paths
 
 Garden/plaza paving and queue paths use two clicks or taps: select the start, preview the end, select again to build. Same-tile selection lays one tile. Dragging pans instead; camera moves retain the start. Queue starts must be valid entrances or tails; touch endpoints snap to the dominant axis. Invalid end selections keep the start for retry. Done, cancellation or tool change clears the start. Public rectangles allow 64×64 tiles, queue segments up to 64 newly placed tiles. Land and demolition drag tools are unchanged. New scenery placement and relocation onto paths are blocked; legacy overlays remain loadable and removable. Browser verification outstanding.
+
+## v0.5.82 — Pause menu and guide
+
+Shared accessible tabs in Settings (Graphics, Motion & visitors, Audio) and Park Guide (Visitor icons, Buildings, Mechanics, Controls). Wider desktop dialogs, scrollable responsive content, existing settings IDs and live preference handlers preserved. Pause menu keeps the simulation paused while nested settings, guide, save and return confirmation are open; resume preserves previous speed. Guide builds actual thoughts and catalogue examples from current registries and condition ratings from model API. Offline cache includes park-guide.js. Device verification outstanding.
