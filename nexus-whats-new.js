@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-12-gpt-theme-park-graphics-roadmap","date":"2026-12-12","area":"Arcade","summary":"GPT Theme Park Ideas adds Major Plan 6 for optional lighting, materials, terrain, smoother models and performance-friendly graphics settings; no gameplay changes.","href":"arcade.html"},
   {"id":"2026-12-12-gpt-theme-park-single-building-placement","date":"2026-12-12","area":"Arcade","summary":"GPT Theme Park v0.5.75 automatically exits building placement while retaining repeat path and scenery tools.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-12-gpt-theme-park-rising-walls","date":"2026-12-12","area":"Arcade","summary":"GPT Theme Park v0.5.74 animates temporary walls rising before construction and after safe closure, then sinking when buildings reopen.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-12-gpt-theme-park-ride-ages","date":"2026-12-12","area":"Arcade","summary":"GPT Theme Park adds optional minimum ride ages to guest decisions, queue admission and the attraction inspector.","href":"games/gpt-theme-park/index.html"},

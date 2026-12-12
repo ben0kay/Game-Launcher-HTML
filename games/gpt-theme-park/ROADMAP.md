@@ -539,3 +539,82 @@ Grand Ferris wheel (v0.5.72): enlarged 8 × 4 attraction, decorative wheel and p
 Rising construction walls (v0.5.74): shared reversible staggered temporary wall animation for new builds, setup and operational closures; preserved deadlines and cached geometry.
 
 Single building placement (v0.5.75): automatically return to park browsing after a successful new building, retaining continuous path/scenery placement and map marker shortcuts for ride setup.
+
+## Major Plan 6 — Graphics, Lighting & Visual Polish
+
+**Planned — documentation only** · `gpt-park-graphics-overhaul`
+
+A modular, optional graphics overhaul inspired by the smoother Sunshine Meadows concept. Keep the existing WebGL engine and mobile performance, with independently adjustable lighting, materials, shadows, terrain, models and effects.
+
+This elaborates Major Plan 1 Phase 6 (Park atmosphere), not a separate renderer or new gameplay system. Existing clock tint, moving ground shadows, render resolution and motion controls remain intact. The concept is an artistic target, not a measured real-time screenshot. Implement only selected phases on request; all are pending.
+
+### GFX-01 — Graphics settings & baseline
+
+**Planned** · `gfx-01`
+
+- Extend the existing Settings dialog with compact graphics groups and device-local, versioned preferences; retain Low/Balanced/High render resolution and the existing time-of-day shadow toggle. Add Classic/Performance/Balanced/Enhanced presets and independent overrides as each effect becomes available; do not show nonfunctional options. Preserve current settings and defaults for existing players, with reset and safe unsupported-device fallbacks.
+- Record comparable frame time, FPS, submitted triangles, draw calls and buffer memory on a small and crowded park at fixed camera, time and resolution. Test desktop and phone, including pause, title previews and offline launch. Preserve park saves and gameplay.
+
+### GFX-02 — Directional sunlight & soft ambient shading
+
+**Planned** · `gfx-02`
+
+- Current scene.js bakes fixed face-direction shading into vertex colours and applies clock-driven ambient tint in its shader. Introduce reusable normal/albedo data or an equivalent compatible lighting representation; retain the classic rendering path or equivalent appearance when disabled. Add a configurable sun direction tied to the existing clock, warm direct sunlight, cool/neutral sky fill, ambient intensity and optional soft diffuse shading. Keep sun and existing projected shadows aligned; no mesh rebuild per frame.
+- Expose directional sunlight, intensity and ambient fill controls with restrained defaults. Correctly transform normals for moving rides, trains, rotating props and visitors; preserve selection, water flow, construction effects, placement previews and night readability.
+
+### GFX-03 — Shared material library & subtle reflections
+
+**Planned** · `gfx-03`
+
+- Build reusable material descriptors with stable IDs for painted metal, polished metal, plastic, glass-like surfaces, wood, concrete, foliage and emissive fixtures. Support albedo, roughness and affordable specular response; use a simple sky/environment approximation rather than real-time scene reflections initially. Preserve existing asset colours and batch compatibility; migrate a Ferris wheel and kiosk as visual trials.
+- Expose material reflections Off/Low/Enhanced or equivalent and sensible strength control. Prevent over-glossy grass or plastic, excessive highlights and transparent sorting regressions. Avoid per-object material draw calls where possible; use shared attributes or grouped batches.
+
+### GFX-04 — Ambient occlusion & grounded contact shadows
+
+**Planned** · `gfx-04`
+
+- Add optional cheap contact shading under structures, fence posts, trees and guests, using cached geometry, analytical gradients or other lightweight methods. Distinguish contact occlusion from existing time-of-day projected shadows. Keep soft grounding visible in diffuse daylight without black halos or double-darkening.
+- Expose ambient occlusion Off/Low/High and strength. Evaluate optional screen-space AO only after benchmarking and capability checks; require correct depth data, scaled buffers and a mobile fallback. Do not add a mandatory expensive post-processing pipeline.
+
+### GFX-05 — Softer time-of-day shadows
+
+**Planned** · `gfx-05`
+
+- Extend rather than replace the existing stencil-based ground shadow pass. Offer shadow softness and strength, with an efficient hard/soft approximation and optional higher-quality shadow technique only when justified. Preserve clock-based direction and length, night fade, camera rotation and stencil-unavailable fallback.
+- Avoid excessive overlap darkening, detached shadows, shadow acne and flicker. Maintain bounded shadow caster work, distance/detail limits, cached static geometry and independently switchable shadows.
+
+### GFX-06 — Natural grass & path surfaces
+
+**Planned** · `gfx-06`
+
+- Replace flat-looking meadow colours with deterministic world-space low-frequency grass colour variation, subtle fine grain and naturally shaded patches; avoid prominent repeating stripes, visual noise and per-tile geometry. Add restrained stone/plaza, garden/gravel and queue surface detail while retaining clear tile boundaries and construction readability.
+- Expose ground detail Off/Low/High, with procedural shading or small reusable textures, distance fade and low-cost fallback. Preserve the large land expansion, existing tile IDs, path categories, placement grid and path animations. No gameplay terrain changes.
+
+### GFX-07 — Smooth normals & beveled model foundation
+
+**Planned** · `gfx-07`
+
+- Add reusable smooth-normal curved primitives, selectively beveled boxes, rounded posts, trim and shared mesh quality options. Preserve intentionally sharp edges. Trial on Ferris wheel cabins/supports, fences, kiosk and trees; keep original IDs, footprints, seats, ports, hit testing and animations. Reuse cached model meshes and existing catalogue previews.
+- Provide model detail and smooth shading options, bounded geometry budgets and lower-detail distant assets where beneficial. Do not globally increase cylinder/sphere segments or rebuild meshes every frame.
+
+### GFX-08 — Asset & visitor visual polish
+
+**Planned** · `gfx-08`
+
+- Apply the shared material, lighting and geometry foundations incrementally to existing rides, shops, signs, scenery and visitors. Add readable decorative trim, rounded cabins, awnings, layered foliage and varied palettes; retain the existing visitor appearance pools, age silhouettes, staff uniforms, accessibility aids and single crowd batch. Use the concept's cheerful stylized miniature look as inspiration, not a requirement to reproduce every detail.
+- Keep decorations inside intended footprints unless explicitly approved; retain path access, ride motion, construction/closure visual states and legacy saves. Compare close and normal zoom; prioritize readability over triangle counts.
+
+### GFX-09 — Emissive fixtures & optional atmosphere
+
+**Planned** · `gfx-09`
+
+- Add reusable emissive material response and bounded optional glow for ride bulbs, signs and lamps, driven by existing day/night values. Keep functional park lighting and coverage mechanics separate for future gameplay; no new lighting-based needs or hazards. Consider restrained optional bloom, exposure/colour tone and vignette only if they improve readability.
+- Expose separate glow/bloom and atmosphere controls. Use cheap emissive colour fallback without post-processing; if bloom is introduced, use reduced-resolution buffers, capability checks and no per-light full-scene passes. Keep daytime glow restrained and HUD crisp.
+
+### GFX-10 — Quality presets, performance & regression
+
+**Planned** · `gfx-10`
+
+- Consolidate options into compact lighting, materials, shadows, terrain, geometry and effects categories. Classic restores original look; Performance favors phones; Balanced uses measured low-cost enhancements; Enhanced is opt-in. Allow custom overrides, immediate safe preview, device-local persistence and reset without touching park saves. Retain resolution as an independent control.
+- Compare the fixed GFX-01 scenes with effects individually and combined, including dense buildings/crowds, large land, night, construction, camera gestures, placement, title, catalogue previews and offline mode. Check frame-time spikes, draw calls, buffer memory, shader compile/context fallback and visual regressions. Avoid claims of speed or visual parity without measured browser/device evidence.
+

@@ -1,5 +1,7 @@
 # GPT Theme Park — v0.5.75
 
+Major Plan 6 — Graphics, Lighting & Visual Polish is documented in [ROADMAP.md](ROADMAP.md) and Arcade Ideas (GFX-01–GFX-10). This is a planned optional renderer/material/terrain/model upgrade, not an implemented graphics change; existing settings and gameplay remain unchanged.
+
 A ride can declare an optional minimum age. The inspector shows the age requirement, and the same rule applies when guests choose a ride or try to enter its queue. Existing rides remain open to all ages.
 
 Panels can opt into the shared entrance in `navy.css` with `data-panel-enter="left"`, `"right"`, or `"bottom"`. The panel keeps its existing visibility and focus handling. Entrances respect the system reduced-motion preference.
