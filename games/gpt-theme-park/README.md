@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.49
+# GPT Theme Park — v0.5.50
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -289,3 +289,9 @@ All three path materials retain their stable sound IDs and positional placement 
 ## v0.5.49 — Visitor appearance
 
 Visitors receive one immutable visual profile at spawn. Age and gender influence overlapping hair/outfit pools, shoulder/waist/head proportions and palette; children retain their shorter scale with a proportionally larger head. Eight hairstyles and ten outfit families include shorts, trousers, skirts, dresses, polos, hoodies, cardigans and jackets. Cosmetic randomness is independent of simulation randomness. The shared renderer caches standing/seated templates per live guest and continues to upload one crowd batch. Staff uniforms, wheelchair/cane equipment and ride transforms remain compatible. Visual-only, no save schema changes. Live visual/device verification outstanding.
+
+## v0.5.50 — Staff retreat and vast grounds
+
+New Staff Lounge is a 5 × 3 restrained staff-only clubhouse with restricted-access signage, card reader, shaded entrance, muted slate/sage finish and ten rest slots. Cost $1,250, staged construction 6+6 park minutes. Only staff use the existing recovery service; guest facilities remain separate. Saved 2 × 2 lounges retain the legacy footprint and four seats; moving them upgrades to the new layout only after normal placement validation. New layouts carry layout:2.
+
+Purchasable expansion increases from 845 to 6,800 three-by-three parcels (8.05×); the 40 × 40 starter park and public frontage stay unchanged. Expanded bounds are x −132…171 and z −168…39 tiles; the surrounding rendered meadow, overview, zoom and depth range grow accordingly. Original numeric tile keys are preserved for saved patrols, and new routes use 32-bit arrays. Empty grass remains batched. Actual browser performance and visual verification outstanding.

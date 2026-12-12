@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/visitors.js');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 assert.equal(M.SIZE,80);assert.equal(M.GRID,40);
-assert.equal(M.LAND.maxX-M.LAND.minX,240);assert.equal(M.LAND.maxZ-M.LAND.minZ,240);
+assert.equal(M.LAND.maxX-M.LAND.minX,612);assert.equal(M.LAND.maxZ-M.LAND.minZ,498);
 assert.equal(M.STARTER.w,M.SIZE);assert.equal(M.FRONTAGE.gateZ,M.SIZE);
 assert(M.FRONTAGE.parkingZ-M.FRONTAGE.parkingDepth/2>M.FRONTAGE.roadZ+M.FRONTAGE.roadWidth/2);
 const s=M.defaults();assert(!M.place(s,'tree',-1,5).ok);assert(!M.place(s,'tree',40,20).ok);assert(!M.placePaths(s,'plaza',{x:19,z:39},{x:19,z:40}).ok);
@@ -14,7 +14,7 @@ let uploads=0,tris=0,draws=0;
 const gl=new Proxy({getShaderParameter:()=>true,getProgramParameter:()=>true,getAttribLocation:()=>0,getUniformLocation:()=>0,createBuffer:()=>({}),bufferData:(_t,arr)=>{uploads++;assert(arr.every(Number.isFinite))},drawArrays:(_a,_b,n)=>{draws++;tris+=n/3},isContextLost:()=>false},{get:(o,k)=>o[k]??(()=>{})});
 const canvas={clientWidth:1280,clientHeight:720,getContext:()=>gl,getBoundingClientRect:()=>({left:0,top:0,width:1280,height:720}),addEventListener(){}};
 const S=vm.runInNewContext(fs.readFileSync(path.join(dir,'scene.js'),'utf8')+'\nParkScene;', {document:{getElementById:id=>id==='world'?canvas:{hidden:true}},window:{devicePixelRatio:1},ParkModel:M,console});
-assert(S.available);S.fit();assert.equal(S.pick(640,360).z,43);S.overview();assert.equal(S.pick(640,360).z,40);assert.equal(S.draw(false,0,1,[],null,false,1),tris);assert.equal(draws,1);const before=uploads;for(let i=0;i<60;i++)S.draw(false,0,1,[],null,false,1);assert.equal(uploads,before);
+assert(S.available);S.fit();assert.equal(S.pick(640,360).z,43);S.overview();assert.equal(S.pick(640,360).z,(M.LAND.minZ+M.LAND.maxZ)/2);assert.equal(S.draw(false,0,1,[],null,false,1),tris);assert.equal(draws,1);const before=uploads;for(let i=0;i<60;i++)S.draw(false,0,1,[],null,false,1);assert.equal(uploads,before);
 assert(M.buyLand(s,{x:-1,z:5}).ok);
 const drawExpanded=()=>S.draw(false,0,1,[],null,true,2,null,[],true,new Map(),null,720,[],s.parcels,true);
 const expanded=drawExpanded();assert(expanded>0);

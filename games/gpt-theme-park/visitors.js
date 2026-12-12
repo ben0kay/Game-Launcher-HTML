@@ -12,7 +12,7 @@ const ParkVisitors=(()=>{
  const Carnival=typeof ParkCarnival!=='undefined'?ParkCarnival:require('./carnival.js');
  const Shops=typeof ParkShops!=='undefined'?ParkShops:require('./shops.js');
  function graph(builds){
-  const paths=new Set(builds.filter(isPath).map(M.tileKey)),distance=new Int16Array(M.KEY_COUNT).fill(-1),next=new Int16Array(M.KEY_COUNT).fill(-1),roots=[],queue=[];
+  const paths=new Set(builds.filter(isPath).map(M.tileKey)),distance=new Int32Array(M.KEY_COUNT).fill(-1),next=new Int32Array(M.KEY_COUNT).fill(-1),roots=[],queue=[];
   function neighbors(k){return M.adjacentKeys(k).filter(n=>paths.has(n))}
   for(const k of M.gateKeys)if(paths.has(k)){roots.push(k);distance[k]=0;queue.push(k)}
   for(let i=0;i<queue.length;i++){const k=queue[i];for(const n of neighbors(k)){if(distance[n]>=0)continue;distance[n]=distance[k]+1;next[n]=k;queue.push(n)}}

@@ -61,17 +61,17 @@ console.log('Mechanic hiring, entrance spawn, connected patrols, shared needs, r
 const restPark=M.defaults();
 const office=M.place(restPark,'recruitment',16,34).build;
 restPark.minutes+=12;M.finishConstruction(restPark.builds,restPark.minutes);
-const lounge=M.place(restPark,'staff_lounge',21,35).build;
+const lounge=M.place(restPark,'staff_lounge',21,34).build;
 assert(lounge);restPark.minutes=lounge.completesAt;M.finishConstruction(restPark.builds,restPark.minutes);
 assert(M.placePaths(restPark,'plaza',point(16,37),point(23,37)).ok);
-assert.deepEqual(M.buildingTags('staff_lounge'),['Staff','Rest','Seating']);
+assert.deepEqual(M.buildingTags('staff_lounge'),['Staff','Staff only','Rest','Seating']);
 const restingCrew=Staff.create(restPark,()=>.5);
 const restNet=V.graph(restPark.builds);
 restingCrew.sync(restPark.builds,restNet);
-assert.equal(restingCrew.loungeInfo(lounge).capacity,4);
+assert.equal(restingCrew.loungeInfo(lounge).capacity,10);
 const first=restingCrew.hire(office,'maya').worker;
 const second=restingCrew.hire(office,'lucas').worker;
-const front=key(21,37);
+const front=key(23,37);
 for(const mechanic of [first,second]){
  Object.assign(mechanic,V.center(front),{node:front,target:null,stamina:25,mood:75});
  assert(restingCrew.setPatrol(mechanic,[key(20,37),key(23,37)]));
@@ -113,7 +113,7 @@ try{
  for(let i=0;i<50&&second.rest;i++)restingCrew.tick(.1);
  assert.equal(second.rest,null,'fully rested staff go back out automatically');
  assert.deepEqual(M.normalize(structuredClone(restPark)),restPark,'stamina saves and reloads');
-}finally{def.capacity=4;}
+}finally{def.capacity=10;}
 console.log('Staff Lounge capacity, reserved entry, recovery, early return, reduced pace and saved stamina passed.');
 
 const oldPark=M.defaults();
@@ -135,3 +135,7 @@ assert(legacyCrew.hire(migrated.builds[0],'lucas').ok);
 const upgrade=M.structureMovePlan(migrated,migrated.builds[0],point(10,15));
 assert(upgrade.ok,upgrade.reason);assert.equal(upgrade.build.id,'recruitment');assert.equal(upgrade.f.w,5);assert.equal(upgrade.build.layout,2);
 console.log('Recruitment office: 5x3, construction, central access, legacy save and relocation upgrade passed.');
+
+const oldLounge={...M.defaults(),builds:[{id:'staff_lounge',x:10,z:10,rot:0},{id:'plaza',x:10,z:12,rot:0}]};
+const restoredLounge=M.normalize(oldLounge);assert(restoredLounge);assert.equal(restoredLounge.builds[0].id,'staff_lounge_legacy');assert.equal(M.items.staff_lounge_legacy.staffRest.capacity,4);assert.deepEqual(M.normalize(structuredClone(restoredLounge)),restoredLounge);assert.equal(M.items.staff_lounge.w,5);assert.equal(M.items.staff_lounge.h,3);
+const loungeUpgrade=M.structureMovePlan(restoredLounge,restoredLounge.builds[0],point(20,20));assert(loungeUpgrade.ok,loungeUpgrade.reason);assert.equal(loungeUpgrade.build.id,'staff_lounge');assert.equal(loungeUpgrade.build.layout,2);

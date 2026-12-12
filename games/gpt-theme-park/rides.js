@@ -8,7 +8,7 @@ const ParkRides=(()=>{
  const T=typeof ParkTrack!=='undefined'?ParkTrack:require('./track.js');
  const C=typeof ParkCoaster!=='undefined'?ParkCoaster:(typeof require==='function'?require('./coaster.js'):null);
  const center=p=>({x:p.x*2+1,z:p.z*2+1}),key=M.tileKey;
- function routeMap(net,root){const next=new Int16Array(M.KEY_COUNT).fill(-1),seen=new Uint8Array(next.length),q=[root];seen[root]=1;for(let i=0;i<q.length;i++){for(const n of net.neighbors(q[i]))if(!seen[n]){seen[n]=1;next[n]=q[i];q.push(n)}}return next}
+ function routeMap(net,root){const next=new Int32Array(M.KEY_COUNT).fill(-1),seen=new Uint8Array(next.length),q=[root];seen[root]=1;for(let i=0;i<q.length;i++){for(const n of net.neighbors(q[i]))if(!seen[n]){seen[n]=1;next[n]=q[i];q.push(n)}}return next}
  function lane(q){
   const pts=[];let length=0;
   const push=(x,z)=>{const p=pts.at(-1);if(p)length+=Math.hypot(x-p.x,z-p.z);pts.push({x,z,s:length})};

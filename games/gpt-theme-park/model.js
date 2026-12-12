@@ -3,14 +3,19 @@ const ParkModel=(()=>{
  const T=typeof ParkTrack!=='undefined'?ParkTrack:require('./track.js');
  const SAVE='gpt-theme-park-save-v1',MAPS='gpt-theme-park-maps-v1',PREF='gpt-theme-park-settings-v1',SIZE=80,TILE=2,GRID=SIZE/TILE;
  // Keep local tile coordinates stable while surrounding land is reserved for future expansion.
- const LAND=Object.freeze({minX:-80,maxX:160,minZ:-80,maxZ:160}),STARTER=Object.freeze({x:0,z:0,w:SIZE,h:SIZE}),FRONTAGE=Object.freeze({gateX:40,gateZ:80,roadZ:90,roadWidth:8,bayX:40,bayZ:84,bayWidth:44,bayDepth:4,parkingX:40,parkingZ:124,parkingWidth:92,parkingDepth:44,driveways:Object.freeze([4,76]),parkingRows:Object.freeze([105,118,130,143]),parkingAisles:Object.freeze([111.5,136.5]),coachStops:Object.freeze([27,53]),crossingWidth:9});
+ const LAND=Object.freeze({minX:-266,maxX:346,minZ:-338,maxZ:160}),STARTER=Object.freeze({x:0,z:0,w:SIZE,h:SIZE}),FRONTAGE=Object.freeze({gateX:40,gateZ:80,roadZ:90,roadWidth:8,bayX:40,bayZ:84,bayWidth:44,bayDepth:4,parkingX:40,parkingZ:124,parkingWidth:92,parkingDepth:44,driveways:Object.freeze([4,76]),parkingRows:Object.freeze([105,118,130,143]),parkingAisles:Object.freeze([111.5,136.5]),coachStops:Object.freeze([27,53]),crossingWidth:9});
  // Shared parking geometry: stall positions are the same for painted bays and vehicle destinations.
  const PARKING_SLOTS=Object.freeze(FRONTAGE.parkingRows.flatMap((z,row)=>Array.from({length:28},(_,i)=>-2.5+i*3).filter(x=>Math.abs(x-40)>6&&FRONTAGE.driveways.every(d=>Math.abs(x-d)>5)).map(x=>Object.freeze({x,z,row,aisle:FRONTAGE.parkingAisles[row<2?0:1],drive:x<40?4:76,accessible:Math.abs(x-40)<10}))));
- const PLOT=3,PLOT_PRICE=500,BOUNDS=Object.freeze({minX:-39,maxX:79,minZ:-39,maxZ:40});
- const STRIDE=BOUNDS.maxX-BOUNDS.minX,KEY_COUNT=STRIDE*(BOUNDS.maxZ-BOUNDS.minZ);
+ const PLOT=3,PLOT_PRICE=500,BOUNDS=Object.freeze({minX:-132,maxX:172,minZ:-168,maxZ:40});
+ // Preserve all original numeric path/patrol keys, including saved staff patrols.
+ const LEGACY=Object.freeze({minX:-39,maxX:79,minZ:-39,maxZ:40});
+ const LEGACY_STRIDE=LEGACY.maxX-LEGACY.minX,LEGACY_COUNT=LEGACY_STRIDE*(LEGACY.maxZ-LEGACY.minZ);
+ const STRIDE=BOUNDS.maxX-BOUNDS.minX,KEY_COUNT=LEGACY_COUNT+STRIDE*(BOUNDS.maxZ-BOUNDS.minZ);
  const inside=(x,z)=>Number.isInteger(x)&&Number.isInteger(z)&&x>=BOUNDS.minX&&x<BOUNDS.maxX&&z>=BOUNDS.minZ&&z<BOUNDS.maxZ;
- const tileKey=({x,z})=>(z-BOUNDS.minZ)*STRIDE+x-BOUNDS.minX;
- const tilePosition=k=>({x:k%STRIDE+BOUNDS.minX,z:Math.floor(k/STRIDE)+BOUNDS.minZ});
+ const legacyTile=(x,z)=>x>=LEGACY.minX&&x<LEGACY.maxX&&z>=LEGACY.minZ&&z<LEGACY.maxZ;
+ const tileKey=({x,z})=>legacyTile(x,z)?(z-LEGACY.minZ)*LEGACY_STRIDE+x-LEGACY.minX:LEGACY_COUNT+(z-BOUNDS.minZ)*STRIDE+x-BOUNDS.minX;
+ const tilePosition=k=>k<LEGACY_COUNT?{x:k%LEGACY_STRIDE+LEGACY.minX,z:Math.floor(k/LEGACY_STRIDE)+LEGACY.minZ}:{x:(k-LEGACY_COUNT)%STRIDE+BOUNDS.minX,z:Math.floor((k-LEGACY_COUNT)/STRIDE)+BOUNDS.minZ};
+ const validKey=k=>Number.isInteger(k)&&k>=0&&k<KEY_COUNT&&tileKey(tilePosition(k))===k;
  const gateKeys=Object.freeze([18,19,20,21].map(x=>tileKey({x,z:GRID-1})));
  const DIRECTIONS=[[0,-1],[1,0],[0,1],[-1,0]];
  function adjacentKeys(k) {
@@ -140,7 +145,8 @@ const ParkModel=(()=>{
   carnival:{price:3,capacity:4,waitLimit:4,seconds:8,appeal:['family','gentle','competitive'],
    staminaCost:2,enjoyment:8,winBonus:7,prize:{id:'ribbon',quantity:1},staffRequired:0,
    maintenance:{wear:.8,threshold:25,cost:35}}},
- staff_lounge:{name:'Staff Lounge',cat:'staff',w:2,h:2,cost:650,construction:{shell:4,finish:4,style:'assembly',lift:2.4},height:2.9,tags:['rest','seating'],staffRest:{capacity:4}},
+ staff_lounge:{name:'Staff Lounge',cat:'staff',w:5,h:3,cost:1250,construction:{shell:6,finish:6,style:'assembly',lift:2.8},height:3.9,tags:['staff-only','rest','seating'],staffRest:{capacity:10}},
+ staff_lounge_legacy:{name:'Staff Lounge',cat:'staff',w:2,h:2,cost:650,construction:{shell:4,finish:4,style:'assembly',lift:2.4},height:2.9,tags:['staff-only','rest','seating'],staffRest:{capacity:4}},
  recruitment:{name:'Recruitment Centre',cat:'staff',w:5,h:3,cost:900,height:4.5,tags:['recruitment'],recruitment:true,construction:{shell:6,finish:6,style:'office'}},
  recruitment_legacy:{name:'Recruitment Centre',cat:'staff',w:2,h:2,cost:900,height:3.15,tags:['recruitment'],recruitment:true},
  land:{name:'Buy land',cat:'manage',w:PLOT,h:PLOT,cost:PLOT_PRICE,tags:['land-expansion']},
@@ -191,7 +197,7 @@ const ParkModel=(()=>{
  const rideTypeTags={ferris:'flat-ride',coaster:'coaster',track:'water-ride',flat:'flat-ride'};
  const sceneryGroupById=new Map(sceneryGroups.flatMap(group=>group.ids.map(id=>[id,group.key])));
  const tagLabels={
-  path:'Path',ride:'Ride',shop:'Shop','carnival-game':'Carnival Game',competitive:'Competitive',scenery:'Scenery',staff:'Staff',recruitment:'Recruitment',management:'Management',
+  path:'Path',ride:'Ride',shop:'Shop','carnival-game':'Carnival Game',competitive:'Competitive',scenery:'Scenery',staff:'Staff','staff-only':'Staff only',recruitment:'Recruitment',management:'Management',
   'land-expansion':'Land expansion','public-path':'Public path','garden-path':'Garden path',
   'plaza-paving':'Plaza paving','queue-path':'Queue path',
   coaster:'Coaster','water-ride':'Water ride','flat-ride':'Flat ride',
@@ -396,7 +402,7 @@ const ParkModel=(()=>{
  }
  function newBuild(s,id,x,z,rot){
   const build={id,x,z,rot},duration=constructionTime(id);
-  if(id==='recruitment')build.layout=2;
+  if(id==='recruitment'||id==='staff_lounge')build.layout=2;
   if(duration)build.completesAt=s.minutes+duration;
   if(items[id].track)build.route={points:[],complete:false};
   return build;
@@ -476,7 +482,7 @@ const ParkModel=(()=>{
  }
  function structureMovePlan(s,b,t,rot=b.rot,edit=prepareStructureEdit(s,b,{move:true}),lockRotation=false){
   if(!edit.ok)return edit;
-  const id=b.id==='recruitment_legacy'?'recruitment':b.id,item=items[id];
+  const id=b.id==='recruitment_legacy'?'recruitment':b.id==='staff_lounge_legacy'?'staff_lounge':b.id,item=items[id];
   // Geometry applies the normal construction rules. Relocating has no purchase cost.
   const work={...s,builds:edit.builds,cash:Math.max(s.cash,item.cost)},map=occupancy(work);
   const target=usesFrontage(id)?shopPlacement(work,id,t,rot,map,lockRotation):
@@ -526,7 +532,7 @@ const ParkModel=(()=>{
   }
   if(parcels.length)out.parcels=parcels;
  }
- const routes=[];const map=new Map();for(const raw of s.builds){if(!raw)return null;const b=raw.id==='recruitment'&&raw.layout!==2?{...raw,id:'recruitment_legacy'}:s.version<3&&raw.id==='queue'?{...raw,id:'plaza'}:raw;const r=check(out,b.id,b.x,b.z,b.rot,map,true);if(!r.ok)return null;const n=out.builds.length,entry={id:b.id,x:b.x,z:b.z,rot:b.rot};if(b.id==='recruitment')entry.layout=2;if(constructing(b)&&b.completesAt>out.minutes)entry.completesAt=Math.min(b.completesAt,out.minutes+constructionTime(b.id));if(items[b.id].track)routes.push([entry,b.route]);setGuestPrice(entry,b.price);if(items[b.id].carnival)copyCarnivalSettings(entry,b);if(typeof b.open==='boolean')entry.open=b.open;if(b.id==='queue'){if(typeof b.owner!=='string'||!Number.isInteger(b.order)||b.order<0)return null;entry.owner=b.owner;entry.order=b.order}for(const key of Object.keys(visitLimits))setVisitSetting(entry,key,b[key]);out.builds.push(entry);register(map,entry,n)}
+ const routes=[];const map=new Map();for(const raw of s.builds){if(!raw)return null;const b=raw.id==='recruitment'&&raw.layout!==2?{...raw,id:'recruitment_legacy'}:raw.id==='staff_lounge'&&raw.layout!==2?{...raw,id:'staff_lounge_legacy'}:s.version<3&&raw.id==='queue'?{...raw,id:'plaza'}:raw;const r=check(out,b.id,b.x,b.z,b.rot,map,true);if(!r.ok)return null;const n=out.builds.length,entry={id:b.id,x:b.x,z:b.z,rot:b.rot};if(b.id==='recruitment'||b.id==='staff_lounge')entry.layout=2;if(constructing(b)&&b.completesAt>out.minutes)entry.completesAt=Math.min(b.completesAt,out.minutes+constructionTime(b.id));if(items[b.id].track)routes.push([entry,b.route]);setGuestPrice(entry,b.price);if(items[b.id].carnival)copyCarnivalSettings(entry,b);if(typeof b.open==='boolean')entry.open=b.open;if(b.id==='queue'){if(typeof b.owner!=='string'||!Number.isInteger(b.order)||b.order<0)return null;entry.owner=b.owner;entry.order=b.order}for(const key of Object.keys(visitLimits))setVisitSetting(entry,key,b[key]);out.builds.push(entry);register(map,entry,n)}
  const access=accessMap(out);for(const b of out.builds)if(items[b.id].cat==='scenery'&&cells(footprint(b.id,b.x,b.z,b.rot)).some(k=>access.has(k)))return null;
  const validation={parcels:out.parcels,builds:out.builds.filter(b=>!publicPath(b.id))};
  for(const [b,raw] of routes){
@@ -545,7 +551,7 @@ const ParkModel=(()=>{
    if(!raw||!Object.hasOwn(staffCandidates,raw.id)||seen.has(raw.id))continue;
    const record={id:raw.id,home:typeof raw.home==='string'&&/^-?\d+:-?\d+$/.test(raw.home)?raw.home:''};
    if(Array.isArray(raw.patrol)&&raw.patrol.length===2&&raw.patrol[0]!==raw.patrol[1]&&
-    raw.patrol.every(k=>Number.isInteger(k)&&k>=0&&k<KEY_COUNT))record.patrol=raw.patrol.slice();
+    raw.patrol.every(validKey))record.patrol=raw.patrol.slice();
    for(const key of ['hunger','thirst','toilet','mood'])if(Number.isFinite(raw[key]))record[key]=Math.max(0,Math.min(100,raw[key]));
    const stamina=raw.stamina??raw.energy;
    if(Number.isFinite(stamina))record.stamina=Math.max(0,Math.min(100,stamina));

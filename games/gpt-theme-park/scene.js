@@ -20,7 +20,7 @@ const ParkScene=(()=>{
  let program,staticMesh,spinMesh,landMesh,gridMesh,plotMesh,buildMesh,ghostMesh,fxMesh,visitorMesh,accessMesh,selectedMesh,selectionOutline,trainMesh,boatMesh,carMeshes,coachMesh,loc={},size={w:0,h:0}; let landKey='',plotKey='',buildKey='',ghostKey='',rideKey='',selectionKey='',rideMeshes=new Map(),constructionMeshes=new Map(),triangles=0; let carnivalKey='',carnivalMesh;
  let barrierKey='',barrierRevision=-1,barrierCandidates=[],barrierMesh;
  const hoardingMeshes=new Map(),HOARD_HEIGHT=2.65,HOARD_CLEAR=3.2; const camera={x:40,z:42,yaw:.58,span:45};
- const vertex='attribute vec3 aPos; attribute vec3 aColor; attribute float aDelay; uniform float uBuildProgress; uniform float uBuildMotion; uniform float uWallClear; uniform float uSelected; uniform vec3 uAmbient; uniform float uTrain; uniform vec3 uTrainPosition,uTrainSide,uTrainUp,uTrainForward; varying vec3 vColor; uniform vec3 uRight,uUp,uForward,uCenter; uniform vec2 uScale,uOffset; uniform float uAngle; uniform vec2 uRidePivot; uniform float uRideAngle; void main(){vec3 p=aPos; if(uTrain>0.5){p=uTrainPosition+uTrainSide*p.x+uTrainUp*p.y+uTrainForward*p.z;} vec2 r=p.xy-vec2(20.4,5.8); float c=cos(uAngle),s=sin(uAngle); if(uAngle!=0.0){p.xy=vec2(c*r.x-s*r.y,s*r.x+c*r.y)+vec2(20.4,5.8);} if(uRideAngle!=0.0){vec2 v=p.xz-uRidePivot;float C=cos(uRideAngle),S=sin(uRideAngle);p.xz=vec2(v.x*C-v.y*S,v.x*S+v.y*C)+uRidePivot;} float flash=0.0; bool waiting=uBuildProgress>=0.0 && uBuildProgress<aDelay; if(uBuildProgress>=0.0){float t=clamp((uBuildProgress-aDelay)/0.72,0.0,1.0); float settle=clamp((t-0.68)/0.32,0.0,1.0); p.y+=uBuildMotion*(3.8*(1.0-min(t/0.68,1.0))*(1.0-min(t/0.68,1.0))+0.34*sin(settle*3.14159)*(1.0-settle)); flash=uBuildMotion*max(0.38*(1.0-t),0.65*max(0.0,1.0-abs(t-0.68)*7.0));} if(uWallClear>=0.0){float drop=clamp((uWallClear-aDelay)/0.72,0.0,1.0);p.y-=2.85*drop*drop*(3.0-2.0*drop);waiting=waiting||drop>=1.0;} vec3 d=p-uCenter; gl_Position=vec4(dot(d,uRight)*uScale.x+uOffset.x,dot(d,uUp)*uScale.y+uOffset.y,-dot(d,uForward)*0.0025,1.0); if(waiting){gl_Position=vec4(2.0,2.0,2.0,1.0);} vColor=mix(mix(aColor*uAmbient,vec3(1.0,0.97,0.78),flash),vec3(0.43,0.86,1.0),uSelected);}';
+ const vertex='attribute vec3 aPos; attribute vec3 aColor; attribute float aDelay; uniform float uBuildProgress; uniform float uBuildMotion; uniform float uWallClear; uniform float uSelected; uniform vec3 uAmbient; uniform float uTrain; uniform vec3 uTrainPosition,uTrainSide,uTrainUp,uTrainForward; varying vec3 vColor; uniform vec3 uRight,uUp,uForward,uCenter; uniform vec2 uScale,uOffset; uniform float uAngle; uniform vec2 uRidePivot; uniform float uRideAngle; void main(){vec3 p=aPos; if(uTrain>0.5){p=uTrainPosition+uTrainSide*p.x+uTrainUp*p.y+uTrainForward*p.z;} vec2 r=p.xy-vec2(20.4,5.8); float c=cos(uAngle),s=sin(uAngle); if(uAngle!=0.0){p.xy=vec2(c*r.x-s*r.y,s*r.x+c*r.y)+vec2(20.4,5.8);} if(uRideAngle!=0.0){vec2 v=p.xz-uRidePivot;float C=cos(uRideAngle),S=sin(uRideAngle);p.xz=vec2(v.x*C-v.y*S,v.x*S+v.y*C)+uRidePivot;} float flash=0.0; bool waiting=uBuildProgress>=0.0 && uBuildProgress<aDelay; if(uBuildProgress>=0.0){float t=clamp((uBuildProgress-aDelay)/0.72,0.0,1.0); float settle=clamp((t-0.68)/0.32,0.0,1.0); p.y+=uBuildMotion*(3.8*(1.0-min(t/0.68,1.0))*(1.0-min(t/0.68,1.0))+0.34*sin(settle*3.14159)*(1.0-settle)); flash=uBuildMotion*max(0.38*(1.0-t),0.65*max(0.0,1.0-abs(t-0.68)*7.0));} if(uWallClear>=0.0){float drop=clamp((uWallClear-aDelay)/0.72,0.0,1.0);p.y-=2.85*drop*drop*(3.0-2.0*drop);waiting=waiting||drop>=1.0;} vec3 d=p-uCenter; gl_Position=vec4(dot(d,uRight)*uScale.x+uOffset.x,dot(d,uUp)*uScale.y+uOffset.y,-dot(d,uForward)*0.0009,1.0); if(waiting){gl_Position=vec4(2.0,2.0,2.0,1.0);} vColor=mix(mix(aColor*uAmbient,vec3(1.0,0.97,0.78),flash),vec3(0.43,0.86,1.0),uSelected);}';
  const fragment='precision mediump float; varying vec3 vColor; void main(){gl_FragColor=vec4(vColor,1.0);}';
  function shader(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
  function rgb(hex){return [parseInt(hex.slice(1,3),16)/255,parseInt(hex.slice(3,5),16)/255,parseInt(hex.slice(5,7),16)/255]}
@@ -404,8 +404,8 @@ const ParkScene=(()=>{
  }
  function land(parcels=[],segments=ParkModel.boundary({parcels})){
   const L=ParkModel.LAND,w=L.maxX-L.minX;
-  box(40,-.85,40,w,.85,L.maxZ-L.minZ,palette.ground);
-  for(let z=L.minZ;z<L.maxZ;z+=8)box(40,.001,z+4,w,.035,8,((z-L.minZ)/8)%2?'#83b85b':'#89bd61');
+  box((L.minX+L.maxX)/2,-.85,(L.minZ+L.maxZ)/2,w,.85,L.maxZ-L.minZ,palette.ground);
+  for(let z=L.minZ;z<L.maxZ;z+=8){const d=Math.min(8,L.maxZ-z);box((L.minX+L.maxX)/2,.001,z+d/2,w,.035,d,((z-L.minZ)/8)%2?'#83b85b':'#89bd61')}
   for(let z=0;z<80;z+=8)box(40,.037,z+4,80,.008,8,(z/8)%2?palette.grass:palette.grass2);
   const size=ParkModel.PLOT*ParkModel.TILE;
   for(const p of parcels)box(p.x*2+size/2,.037,p.z*2+size/2,size,.008,size,palette.grass2);
@@ -936,6 +936,54 @@ const ParkScene=(()=>{
    }
   }
  }
+ function staffLounge(x,z,part){
+  const stone='#d4cec0',slate='#374c52',sage='#768e82',glass='#587984',trim='#a9b5ae',brass='#c8b47c';
+  if(part!=='track'){
+   box(x,.03,z,9.76,.14,5.76,'#b7b2a4');
+   // Quiet staff clubhouse: solid rear and side walls, recessed central entrance.
+   box(x,.17,z-2.30,9.14,2.86,.25,stone);
+   for(const side of [-1,1]){
+    const X=x+side*2.88;
+    box(X,.17,z-.30,3.38,2.86,4.15,stone);
+    box(x+side*4.52,.17,z-.25,.18,2.86,4.38,sage);
+    for(const u of [-.81,.81]){
+     box(X+u,1.05,z+1.81,1.30,1.25,.11,slate);
+     box(X+u,1.13,z+1.88,1.14,1.09,.06,glass);
+     for(const y of [1.38,1.70,2.02])box(X+u,y,z+1.93,1.17,.055,.055,trim);
+    }
+    box(x+side*1.17,.17,z+1.78,.18,2.86,.36,slate);
+    box(x+side*.61,.17,z+1.40,1.08,2.35,.15,slate);
+    box(x+side*.61,1.15,z+1.49,.85,.89,.045,glass);
+    box(x+side*.15,1.00,z+1.54,.08,.28,.07,brass);
+    box(x+side*3.95,.17,z+2.38,.75,.36,.66,'#727d73');
+    box(x+side*3.95,.53,z+2.38,.61,.28,.53,'#638360');
+   }
+   box(x,.17,z-1.95,2.35,2.86,.20,stone);
+   box(x,2.53,z+1.65,3.20,.50,.26,slate);
+   // Restricted-access plaque and keycard reader.
+   box(x,2.59,z+1.80,2.94,.36,.06,slate);
+   const glyphs={S:['111','100','111','001','111'],T:['111','010','010','010','010'],A:['010','101','111','101','101'],F:['111','100','110','100','100'],O:['111','101','101','101','111'],N:['101','111','111','111','101'],L:['100','100','100','100','111'],Y:['101','101','010','010','010']};
+   const label='STAFF ONLY',pixel=.062;
+   for(let i=0;i<label.length;i++){
+    const glyph=glyphs[label[i]];if(!glyph)continue;
+    for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(glyph[r][c]==='1')box(x+(i*4+c-19)*pixel,2.91-(r+1)*pixel,z+1.85,pixel*.9,pixel*.9,.025,'#f3e7c8');
+   }
+   box(x+1.23,1.07,z+1.99,.16,.27,.11,slate);
+   box(x+1.23,1.23,z+2.05,.07,.06,.03,'#b7d99f');
+  }
+  if(part!=='station'){
+   box(x,3.03,z-.23,9.62,.25,4.86,slate);
+   box(x,3.28,z-.23,9.29,.11,4.54,sage);
+   for(const side of [-1,1])box(x+side*4.56,3.39,z-.23,.16,.22,4.54,slate);
+   for(const Z of [-2.42,1.96])box(x,3.39,z+Z,9.22,.22,.16,slate);
+   box(x,2.98,z+2.15,3.34,.20,1.30,slate);
+   for(const side of [-1,1]){
+    box(x+side*1.48,.17,z+2.62,.12,2.80,.12,slate);
+    box(x+side*2.95,3.39,z-.7,1.12,.37,.76,'#9ba6a3');
+    for(let i=0;i<4;i++)box(x+side*2.95-.36+i*.24,3.76,z-.7,.10,.035,.54,slate);
+   }
+  }
+ }
  function object(b,paving=null,sceneryBase=null,part=null){
  const M=ParkModel,f=M.footprint(b.id,b.x,b.z,b.rot),x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2;
  if(paving)for(let Z=f.z;Z<f.z+f.h;Z++)for(let X=f.x;X<f.x+f.w;X++)pavingTile(paving,X*2+1,Z*2+1);
@@ -949,7 +997,8 @@ const ParkScene=(()=>{
  case 'ferris_wheel':if(part!=='track')ferrisBase(x,z);else ferrisPreview({...b,rot:0,x:f.x+(f.w-M.items[b.id].w)/2,z:f.z+(f.h-M.items[b.id].h)/2});break;
  case 'coaster':delays=coaster(x,z,part);break;
  case 'splash':splashStation(x,z,part);break;
- case 'staff_lounge':{
+ case 'staff_lounge':staffLounge(x,z,part);break;
+ case 'staff_lounge_legacy':{
   if(part!=='track'){
   box(x,.03,z,3.76,.13,3.70,'#b9af9a');
   box(x,.16,z-1.50,3.28,2.11,.20,'#d1c2a3');
@@ -1035,10 +1084,10 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
   camera.x=(minX+maxX)/2;camera.z=(minZ+86)/2;
   camera.span=Math.max((86-minZ)/2,(maxX-minX+38)/2/aspect());
  }
- function overview(){const L=ParkModel.LAND;camera.x=(L.minX+L.maxX)/2;camera.z=(L.minZ+L.maxZ)/2;camera.span=Math.max(126,175/aspect())}
+ function overview(){const L=ParkModel.LAND;camera.x=(L.minX+L.maxX)/2;camera.z=(L.minZ+L.maxZ)/2;const radius=Math.hypot(L.maxX-L.minX,L.maxZ-L.minZ)/2;camera.span=Math.max(radius,radius/aspect())}
  function entrance(){camera.x=40;camera.z=70;camera.span=Math.max(23,17/aspect())}
  function rotate(a){camera.yaw=(camera.yaw+a)%(Math.PI*2)}
- function zoom(f){camera.span=Math.max(7,Math.min(Math.max(180,200/aspect()),camera.span*f))}
+ function zoom(f){camera.span=Math.max(7,Math.min(Math.max(420,420/aspect()),camera.span*f))}
  function pan(dx,dy){const unit=2*camera.span/Math.max(1,canvas.clientHeight),c=Math.cos(camera.yaw),s=Math.sin(camera.yaw),v=dy*unit/Math.sin(elev);camera.x=Math.max(ParkModel.LAND.minX-10,Math.min(ParkModel.LAND.maxX+10,camera.x-dx*unit*c-v*s));camera.z=Math.max(ParkModel.LAND.minZ-10,Math.min(ParkModel.LAND.maxZ+10,camera.z+dx*unit*s-v*c))}
  function hitStructure(clientX,clientY,builds){const p=pick(clientX,clientY);if(!p)return null;const sx=Math.sin(camera.yaw)/Math.tan(elev),sz=Math.cos(camera.yaw)/Math.tan(elev);let best=null,depth=-Infinity;for(const b of builds){const item=ParkModel.items[b.id];if(!item||item.cat==='paths')continue;const f=ParkModel.footprint(b.id,b.x,b.z,b.rot),height=item.height??(item.cat==='shops'?3.5:b.id==='tree'?4:1.1);let lo=0,hi=height;for(const [v,d,a,e] of [[p.x,sx,f.x*2,(f.x+f.w)*2],[p.z,sz,f.z*2,(f.z+f.h)*2]]){if(Math.abs(d)<1e-8){if(v<a||v>e){lo=1;hi=0}}else{const t1=(a-v)/d,t2=(e-v)/d;lo=Math.max(lo,Math.min(t1,t2));hi=Math.min(hi,Math.max(t1,t2))}}if(lo<=hi&&hi>depth){depth=hi;best=b}}return best}
  function pick(clientX,clientY){const r=canvas.getBoundingClientRect(),a=r.width/r.height;if(!r.width||!r.height)return null;const u=((clientX-r.left)/r.width*2-1)*camera.span*a,v=-((1-(clientY-r.top)/r.height*2)*camera.span)/Math.sin(elev),c=Math.cos(camera.yaw),s=Math.sin(camera.yaw);return {x:camera.x+u*c+v*s,z:camera.z-u*s+v*c}}

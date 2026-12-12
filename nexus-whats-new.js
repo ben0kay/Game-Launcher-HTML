@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-staff-retreat-vast-grounds","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.50 expands the staff-only lounge to 5 × 3 and increases purchasable grassland to 6,800 plots while keeping the starter park unchanged.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-visitor-appearance","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.49 adds age and gender silhouettes, eight hairstyles and ten outfit families for visitors.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-soft-path-audio","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.48 softens garden, plaza and queue placement audio with quieter rolling waves for bulk paving.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-grand-entrance","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.47 adds a monumental twin-tower entrance with a sun crest and wide hinged ornamental doors held open.","href":"games/gpt-theme-park/index.html"},
