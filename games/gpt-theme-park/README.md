@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.32
+# GPT Theme Park — v0.5.33
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -227,3 +227,7 @@ All operational rides keep perimeter walls while construction, required track la
 ## v0.5.32 — Individual guest prices
 
 All revenue-capable rides, carnival games and shops have a shared inspector slider ($0–$100, whole dollars), live value and reset-to-default action. Prices are per placed building and survive saves and relocation. The catalogue defaults and construction costs are unchanged. Shops now check the actual individual price when choosing or entering and retain the accepted quote through service; rides retain their existing queue quote and carnival games charge at admission. Balloon gift shop remains free by default; an optional visit fee does not implement balloon purchases. Non-commercial scenery and staff facilities have no guest price. Actual browser layout remains unverified.
+
+## v0.5.33 — Desktop camera controls
+
+Middle-button drag pans even with a construction tool equipped. Right-click cancels/undoes placement and right-drag no longer moves the camera. Left-drag and touch gestures keep their existing behaviour; Q/E and Alt+left-drag rotate the camera. The offline shell tracks the new app script version.

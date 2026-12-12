@@ -416,7 +416,7 @@ Implemented v0.5.16. The Balloon gift shop uses shared walk-in service, visible 
 
 **Implemented — device verification outstanding** · v0.5.17
 
-Touch-only connector/endpoint drag detection, pan elsewhere with queue selected, dominant-axis preview/commit, harmless off-handle taps and pinch cancellation. Compact legend, blue grab handles and non-blocking bottom toasts. Desktop input and path rules preserved.
+Touch-only connector/endpoint drag detection, pan elsewhere with queue selected, dominant-axis preview/commit, harmless off-handle taps and pinch cancellation. Compact legend, blue grab handles and non-blocking bottom toasts. Desktop path rules preserved. v0.5.33 assigns middle-button camera panning and reserves right-click for cancellation/undo; touch input is unchanged.
 
 ### Ride access shortcuts
 

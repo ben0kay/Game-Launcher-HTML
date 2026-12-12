@@ -13,7 +13,7 @@
  const pointers=new Map();let gesture=false,pinchDistance=0,pathDrag=null,fx=null,wake=0,lastLayout='';const pathFX=ParkPathFX.create();let landMode='rectangle';
  function landModeUI(){$('land-mode').hidden=!isLand();$('land-mode').textContent=landMode==='rectangle'?'▧ Rectangle':'✎ Brush';$('land-mode').setAttribute('aria-pressed',String(landMode==='brush'))}
  function extendLandStroke(d,t){if(!d?.plots)return;if(!t||!M.inside(t.x,t.z)){d.last=null;return}M.landStroke(d.plots,d.last||t,t);d.last=t}
- const baseStatus=()=>phone.matches?'Drag to move · Pinch to zoom · Choose a build tool':'Drag to pan · Scroll to zoom · Right-click cancels building';
+ const baseStatus=()=>phone.matches?'Drag to move · Pinch to zoom · Choose a build tool':'Middle-drag to pan · Scroll to zoom · Right-click cancels building';
  function editMode(){return !!trackEdit||!!moving||!!selected||removing||['paths','rides','shops','carnival','scenery'].includes(category)}
  function isLand(){return selected==='land'}
  function isPath(){return !!selected&&M.items[selected].cat==='paths'}
@@ -753,6 +753,7 @@
  function point(e){return {x:e.clientX,y:e.clientY}}
  function active(){return inPark&&S.available&&!settingsDialog.open&&!menuDialog.open&&!saveDialog.open&&!recruitmentDialog.open}
  canvas.addEventListener('contextmenu',e=>{if(inPark)e.preventDefault()});
+ canvas.addEventListener('auxclick',e=>{if(active()&&e.button===1)e.preventDefault()});
  canvas.addEventListener('wheel',e=>{if(!active())return;e.preventDefault();lastPointer=point(e);cameraChange(()=>S.zoom(Math.exp(Math.max(-300,Math.min(300,e.deltaY))*.0015)))},{passive:false});
  canvas.addEventListener('pointerdown',e=>{
   if(!active()||e.button>2)return;e.preventDefault();
@@ -775,17 +776,17 @@
    if(pointers.size>1){gesture=true;pathDrag=null;const a=[...pointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinchDistance&&d>4)S.zoom(pinchDistance/d);pinchDistance=d;S.pan((a[0].x+a[1].x-before[0].x-before[1].x)/2,(a[0].y+a[1].y-before[0].y-before[1].y)/2)}
    else if(!pathDrag){
     const wasGesture=gesture;if(Math.hypot(p.x-old.startX,p.y-old.startY)>(old.touch?8:5))gesture=true;
-    if(gesture){if(old.button===2||e.altKey)S.rotate(dx*.008);else if(old.touch&&!wasGesture)S.pan(p.x-old.startX,p.y-old.startY);else S.pan(dx,dy)}
+    if(gesture){if(old.button===1)S.pan(dx,dy);else if(old.button===2){/* RMB is reserved for click-to-cancel/undo. */}else if(e.altKey)S.rotate(dx*.008);else if(old.touch&&!wasGesture)S.pan(p.x-old.startX,p.y-old.startY);else S.pan(dx,dy)}
    }
    canvas.classList.toggle('dragging',gesture);
-   if(old.touch&&(gesture||old.queuePan))lastPointer=null;
+   if((old.touch&&(gesture||old.queuePan))||old.button===1||old.button===2)lastPointer=null;
   }
   if(pathDrag?.pointerId===e.pointerId&&pathDrag.plots&&!gesture)extendLandStroke(pathDrag,tileAt(p));
   updateGhost();invalidate()
  });
  function finish(e,cancel=false){
   const old=pointers.get(e.pointerId);if(!old)return;pointers.delete(e.pointerId);
-  if(!cancel&&old.button===2&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=5&&(trackEdit||moving||selected||removing)){gesture=true;pathDrag=null;lastPointer=null;if(trackEdit){undoPoint();updateGhost();invalidate()}else setCategory(null)}
+  if(!cancel&&old.button===2&&!old.moved&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=5&&(trackEdit||moving||selected||removing)){gesture=true;pathDrag=null;lastPointer=null;if(trackEdit){undoPoint();updateGhost();invalidate()}else setCategory(null)}
   else if(!cancel&&!gesture&&!pointers.size&&old.button===0&&!old.moved&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=(old.touch?8:5)&&equipRideAccess(point(e))){pathDrag=null;}
   else if(pathDrag?.pointerId===e.pointerId){
    const drag=pathDrag,start=drag.start;pathDrag=null;
