@@ -3,6 +3,7 @@
 const ParkProgression=(()=>{
  const R=typeof ParkRequirements!=='undefined'?ParkRequirements:require('./requirements.js');
  const Work=typeof ParkResearchWork!=='undefined'?ParkResearchWork:require('./research-work.js');
+ const Blueprints=typeof ParkBlueprintAcquisition!=='undefined'?ParkBlueprintAcquisition:require('./blueprint-acquisition.js');
  const fields={research:'completedResearch',milestone:'achievedMilestones'};
  const requiredStarterAssets=['recruitment','research_centre'];
 
@@ -94,7 +95,8 @@ const ParkProgression=(()=>{
    return true;
   }
 
-  return {normalize,assetStatus,placementLock,prerequisiteStatus,record,selectField};
+  const blueprints=Blueprints.create(definitions.research,known,normalize);
+  return {normalize,assetStatus,placementLock,prerequisiteStatus,record,selectField,blueprintAvailability:blueprints.status,acquireBlueprint:blueprints.acquire};
  }
  return {create};
 })();

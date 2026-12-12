@@ -24,9 +24,9 @@ const model={
  items,
  assetAvailability:(park,id)=>engine.assetStatus(park.progression,id),
  progressionPrerequisites:(park,kind,id)=>engine.prerequisiteStatus(park.progression,kind,id),
- selectResearchField:engine.selectField
+ selectResearchField:engine.selectField,blueprintAvailability:engine.blueprintAvailability,acquireBlueprint:engine.acquireBlueprint
 };
-const park={progression:engine.normalize()},graph=View.create(catalogue,model);
+const park={cash:349,progression:engine.normalize()},graph=View.create(catalogue,model);
 const row=(id,work)=>graph.snapshot(park,work).rows.find(n=>n.id===id);
 assert.equal(row('wheel').status,'eligible');
 assert.equal(row('trim').status,'blocked');
@@ -81,7 +81,8 @@ assert.equal(park.progression.researchField,'rides','inspecting a node changes n
 const detail=dialog.querySelector('#research-detail');
 assert(detail.children[0].children.some(el=>el.textContent==='Blueprint acquisition $350'));
 assert(detail.children[0].children.some(el=>el.textContent==='Tree · Construction $350'));
-assert(detail.children[0].children.find(el=>el.textContent==='Acquire blueprint').disabled);
+assert(detail.children[0].children.find(el=>el.textContent==='Acquire blueprint · $350').disabled);
+park.cash=350;panel.refresh();const buy=detail.children[0].children.find(el=>el.textContent==='Acquire blueprint · $350');assert(!buy.disabled);buy.onclick();assert.equal(park.cash,0);assert(park.progression.acquiredBlueprints.includes('wheel'));buy.onclick();assert.equal(park.cash,0);assert(detail.children[0].children.some(el=>el.textContent==='Blueprint owned · no repeat acquisition fee.'));
 const discover=dialog.querySelector('#research-discoveries-nodes');
-assert(discover.children[0].children.length);
-console.log('Research panel: field selection, dependency tiers, all six statuses, costs and disabled purchase passed.');
+assert.equal(discover.children[0].textContent,'No blueprints awaiting acquisition.');
+console.log('Research panel: field selection, dependency tiers, all six statuses, costs and purchase transaction passed.');

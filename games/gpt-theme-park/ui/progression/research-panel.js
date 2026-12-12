@@ -55,9 +55,17 @@ const ParkResearchPanel=(()=>{
      content.append(node('p',asset.name+' · Construction '+money(asset.cost)));
     }
     if(row.status==='discovered'){
-     const acquire=button('Acquire blueprint','research-link',null);
-     acquire.disabled=true;content.append(acquire,node('small','Blueprint acquisition opens in a later update.'));
-    }
+     const purchase=model.blueprintAvailability(getPark(),id);
+     const acquire=button('Acquire blueprint · '+money(purchase.fee),'research-link',()=>{
+      const result=model.acquireBlueprint(getPark(),id);
+      if(result.ok)onChange(result);
+      refresh();detail.focus({preventScroll:true});
+     });
+     acquire.disabled=!purchase.ok;
+     content.append(acquire);
+     content.append(node('small',purchase.ok?'One-time payment per park. Construction costs are separate.':purchase.reason));
+     if(purchase.unmetRequirements)content.append(node('p','Purchase requires '+view.describe(purchase.unmetRequirements)),requirementLinks(purchase.unmetRequirements));
+    }else if(row.acquired)content.append(node('p','Blueprint owned · no repeat acquisition fee.'));
     for(const lock of row.assetLocks)if(row.acquired)content.append(node('small',model.items[lock.id].name+' requires '+view.describe(lock.unmetRequirements)));
     if(row.acquired&&row.upgradeRequirements)content.append(node('small','Still needed · '+view.describe(row.upgradeRequirements)));
    }

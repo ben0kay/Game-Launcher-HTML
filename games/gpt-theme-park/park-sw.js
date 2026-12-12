@@ -1,7 +1,7 @@
 'use strict';
 
 const PREFIX = 'gpt-theme-park-offline-';
-const CACHE = PREFIX + 'v0.5.147';
+const CACHE = PREFIX + 'v0.5.148';
 const scope = self.registration.scope;
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
@@ -18,7 +18,8 @@ const assets = new Set([
   'assets/progression/definitions.js?v=3',
   'simulation/progression/requirements.js?v=2',
   'simulation/progression/research-work.js?v=1',
-  'simulation/progression/state.js?v=3',
+  'simulation/progression/blueprint-acquisition.js?v=1',
+  'simulation/progression/state.js?v=4',
   'simulation/time-climate/calendar.js?v=1',
   'simulation/time-climate/weather-types.js?v=1',
   'simulation/time-climate/climate-profiles.js?v=1',
@@ -31,7 +32,7 @@ const assets = new Set([
   'simulation/progression/research-view.js?v=2',
   'maps/sunshine-meadows.js?v=1',
   'maps/configuration.js?v=1',
-  'model.js?v=85',
+  'model.js?v=86',
   'path-fx.js?v=12',
   'rendering/scenery-growth.js?v=3',
   'track-core.js?v=2',
@@ -110,8 +111,8 @@ const assets = new Set([
   'ui/inspectors/research-section.js?v=1',
   'ui/inspectors/structure-inspector.js?v=3',
   'ui/progression/milestones.js?v=2',
-  'ui/progression/research-panel.js?v=2',
-  'app.js?v=109',
+  'ui/progression/research-panel.js?v=3',
+  'app.js?v=110',
   'park-install.js?v=1',
   'park.webmanifest',
   'icon-192.png',

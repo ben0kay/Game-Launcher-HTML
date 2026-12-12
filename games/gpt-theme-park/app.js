@@ -903,7 +903,10 @@
   },
   fundingOptions:ParkResearchWork.funding,setFunding:id=>parkResearch.setFunding(id),
   showMilestones:root=>ParkMilestoneView.render(root,parkStatistics,parkMilestones,ParkStatistics.metrics),
-  onChange:()=>syncResearchProgress()
+  onChange:result=>{
+   syncResearchProgress();
+   if(result?.ok){paintClock();toast('Blueprint acquired · '+ParkResearchDefinitions.technologies[result.id].title);invalidate()}
+  }
  });
  let observedProgress;
  function syncResearchProgress(){

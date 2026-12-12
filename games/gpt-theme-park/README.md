@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.147
+# GPT Theme Park — v0.5.148
+
+RES-06: `simulation/progression/blueprint-acquisition.js` owns manual, one-time blueprint transactions. Research definitions declare an explicit nonnegative integer `acquisitionFee` (zero supported) and optional `purchaseRequirements` using the existing all/any references. `ParkModel.blueprintAvailability(park,id)` and `acquireBlueprint(park,id)` validate discovery, requirements and cash; successful purchases deduct once and normalize permanent grants. Discoveries and Tree share the purchase action, and the HUD/catalogue update immediately. Ferris wheel remains $4,200 to build after its $1,200 blueprint is bought. Other live starter assets are unchanged; milestone-only and combined gates are exercised by test fixtures, not newly imposed on existing buildings. Save format remains version 3.
 
 Locked catalogue cards (including favorites) use shared `ui/progression/locked-cards.js` for a desaturated thumbnail, padlock, dark slate background and concise LOCKED label. A single viewport-positioned hover/keyboard-focus tooltip uses the authoritative unmet requirement tree, preserving ALL/ANY groups and differentiating research, milestone and blueprint purchase requirements. Click/tap still opens the existing Research panel. No changes to progression or saves.
 
