@@ -449,3 +449,9 @@ Placement motion correction (v0.5.30): staged construction and hoarding use the 
 Ride readiness hoarding (v0.5.31): walls remain until the shared operational readiness check passes, including connected queue and exit, then begin staggered removal. No change to path validation or ride operations.
 
 Individual guest pricing (v0.5.32): shared model validation, per-building saved price slider, reset, shop affordability and service quotes. Price-sensitive value judgments and retail merchandise are future work.
+
+### TRACK-CORE-01 — Shared 3D track foundation
+
+**Implemented foundation — v0.5.36** · `gpt-park-track-core-01`
+
+Skyloop uses an independent closed-circuit motion engine and retains the original authored layout. Pillar-based draft curves expose position, yaw, pitch, bank and tangent length for future custom tracks. New preset layouts can reuse the engine; ride-specific meshes and access rules still require integration. Next: interactive pillar placement and adjustment, smooth curve preview, undo, clearance and circuit validation, generated supports, cost/land checks, save/load, then operation using the compiled circuit. Leave Splash Ride on its existing planner until a separate compatibility pass.

@@ -1,11 +1,13 @@
-# GPT Theme Park — v0.5.33
+# GPT Theme Park — v0.5.36
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
 - `index.html` — menu and HUD.
 - `style.css` — responsive interface.
 - `navy.css` — compact dark game skin.
-- `track.js` — reusable track planning, curved routing and vehicle transforms.
+- `track.js` — existing Splash Ride planning, curved routing and vehicle transforms.
+- `track-core.js` — independent 3D cubic sampling, pillar curves, closed-circuit arc length, speed profile, frames and vehicle/seat transforms.
+- `coaster.js` — authored Skyloop track and perimeter definition; delegates motion to Track Core.
 - `model.js` — catalogue, grid, construction, finances and saves.
 - `transport.js` — authored vehicle routes, parking reservations and group arrivals.
 - `shops.js` — walk-up shop access, short counter queues, sales and need relief.
@@ -231,3 +233,7 @@ All revenue-capable rides, carnival games and shops have a shared inspector slid
 ## v0.5.33 — Desktop camera controls
 
 Middle-button drag pans even with a construction tool equipped. Right-click cancels/undoes placement and right-drag no longer moves the camera. Left-drag and touch gestures keep their existing behaviour; Q/E and Alt+left-drag rotate the camera. The offline shell tracks the new app script version.
+
+## v0.5.36 — TRACK-CORE-01
+
+Skyloop retains its existing asset ID, footprint, station, track coordinates, train mesh, ride duration and gameplay. `ParkTrackCore.createCircuit({points, station, carSpacing, cars, width, depth, tileSize, speeds})` compiles a closed circuit once. `cubic`, `pillarSegment` and `pillarPath` generate geometry for future authored and custom tracks. Pillar data uses world x/y/z, yaw/pitch/bank in radians and an optional positive tangent handle length. Open pillar paths are draft geometry only; closed paths omit the duplicate final sample. Track core supplies shared samples and poses; existing Skyloop-specific support meshes stay in scene.js. The legacy Splash Ride planner is unchanged. No coaster builder UI, collision/clearance validator, construction pricing or draft save format is included yet. Regression: `node tests/test-gpt-theme-park-track-core.cjs`.
