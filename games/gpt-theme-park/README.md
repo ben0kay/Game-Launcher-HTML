@@ -544,3 +544,7 @@ Open **Park Guide → Milestones** in a loaded park. The first goals are five an
 ## v0.5.125 — MUSIC-01–03 soundtrack foundation
 
 `audio/soundtrack/config.js` holds device-local defaults (enabled, 25% relative volume, shuffle, 2.5-second fades). `registry.js` owns stable track IDs and named playlists; `manager.js` owns non-spatial streaming media inputs, lifecycle, shuffle and transitions. `ui/soundtrack-settings.js` binds the existing Audio tab and storage. The existing ParkAudio master mixer is shared; positional voice selection/culling is untouched. Music continues during in-game pause and suspends in hidden tabs. The registry starts empty; add MP3 files under `audio/soundtrack/tracks/` and register game-relative URLs. Menu and general are automatic; theme, seasonal and event overrides are future integration hooks. Browser listening and actual MP3 testing remain outstanding.
+
+## v0.5.126 — Research discovery roadmap
+
+Major Plan 3 RES-03–10 specifies category-only autonomous research, qualified scientists, recurring funding, increasing breakthrough probability with guaranteed completion, and separate one-time blueprint acquisition before construction or individual retrofit. The shared research tree and discovery inbox show discovery, acquisition and availability distinctly. RES-01 and RES-02 remain implemented and unchanged. No research gameplay or save-schema changes are introduced by this roadmap revision. See [Major Plan 3](ROADMAP.md#major-plan-3--research-upgrades--park-progression) and mirrored Arcade Ideas.

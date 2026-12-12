@@ -12,4 +12,9 @@ const staff=g.ideas.find(p=>p.id==='gpt-park-staff').phases.find(p=>p.id==='gpt-
 for(const item of staff.items)assert(roadmap.includes('- '+item));
 assert(plan.phases[0].items.some(s=>s.includes('unlockRequirements')&&s.includes('all')&&s.includes('any')));
 assert(plan.phases.some(p=>p.items.some(s=>s.includes('1,000-concurrent-visitor example is a future stretch milestone'))));
+assert.equal(plan.phases.length,10);
+assert(plan.phases[2].items.some(s=>s.includes('never a specific building')));
+assert(plan.phases[4].items.some(s=>s.includes('guaranteed discovery')&&s.includes('random state')));
+assert(plan.phases[5].items.some(s=>s.includes('blueprint:unlock_windmill_glider')));
+assert(plan.phases[6].items.some(s=>s.includes('once per park')&&s.includes('install')));
 console.log('Progression roadmap: stable phase IDs, mirrored prompts and shared staff dependencies passed.');
