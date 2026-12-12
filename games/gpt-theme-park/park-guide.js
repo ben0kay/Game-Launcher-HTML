@@ -20,7 +20,7 @@ const ParkGuide=(()=>{
   paths:'Garden paths and plazas connect the park gate to attractions and services. Dedicated queue paths lead to ride entrances; public paths connect exits.',
   rides:'Rides are grouped into Scenic, Thrill, Gentle and Children. Queued rides need a connected queue and exit; custom tracks need a complete circuit. Walk-up children’s rides use public access with no standing queue. Age restrictions and preferences affect who rides.',
   carnival:'Walk-up games entertain visitors with short sessions and prizes. Provide connected frontage and keep the game maintained.',
-  shops:'Food, drinks and gifts satisfy visitor needs. Restaurants can serve groups; indoor services have limited capacity and may have waiting lines.',
+  shops:'Shops are grouped into Food, Drink, Sweets, Clothing, Gifts, Photo Shops and Premium Luxury. Restaurants serve groups and lemonade relieves thirst; gifts support browsing. Empty categories are reserved for future content. Indoor services have limited capacity and may have waiting lines.',
   scenery:'Trees, flowers, fountains and props decorate the park. Usable benches provide rest; scenery is placed on clear ground.',
   facilities:'Staff, Hygiene, Medical, Waste, Utilities and Security group park services. Recruit staff at a Recruitment Centre, provide a connected Staff Lounge and toilets, and place bins. Planned cards are not yet buildable.',
   manage:'Purchase neighbouring land plots to expand your park. Use the separate Facility Demand and Guest Happiness windows to inspect park performance.'

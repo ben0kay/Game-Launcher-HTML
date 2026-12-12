@@ -46,3 +46,14 @@ h.open('facilities');assert.equal(h.active(),'Staff');assert.deepEqual(h.ids(),[
 for(let i=0;i<facilityGroups.length;i++){const g=facilityGroups[i];h.tab(i);assert.deepEqual(h.ids(),g.ids);const placeholders=h.cards().slice(g.ids.length);assert.equal(placeholders.length,g.future.length);for(let j=0;j<placeholders.length;j++){const p=placeholders[j];assert(p.disabled);assert.equal(p.children[1].children[0].textContent,g.future[j]);assert.equal(p.children[1].children[1].textContent,'Coming later');assert(!p.dataset.build);assert(!p.click);assert.equal(p.children[0].children[0].attrs.href,'#i-planned')}}
 h.open('rides');assert.equal(h.active(),'Children');h.open('facilities');assert.equal(h.active(),'Security');
 console.log('Facilities grouping, existing IDs, reusable disabled placeholders, favorites and group memory passed.');
+
+const shopGroups=M.catalogue.shops.groups;
+assert.deepEqual(shopGroups.map(g=>g.key),['food','drink','sweet','clothing','gifts','photoshops','premium_luxury']);
+assert.deepEqual(shopGroups.map(g=>g.ids),[['burger','restaurant'],['lemonade'],[],[],['balloon_shop'],[],[]]);
+assert.equal(M.catalogue.shops.defaultGroup,'food');
+assert.deepEqual(M.catalogue.shops.ids,shopGroups.flatMap(g=>g.ids));
+for(const g of shopGroups){assert(html.includes('id="'+g.symbol+'"'));for(const id of g.ids){assert.equal(M.items[id].cat,'shops');assert(M.items[id].service);assert(M.canFavorite(id))}}
+h.open('shops');assert.equal(h.active(),'Food');assert.deepEqual(h.ids(),['burger','restaurant']);
+for(let i=0;i<shopGroups.length;i++){const g=shopGroups[i];h.tab(i);assert.deepEqual(h.ids(),g.ids);if(!g.ids.length){assert.match(h.note(),/future update/);assert.equal(h.cards()[0].className,'favorites-empty')}}
+h.tab(4);h.open('facilities');assert.equal(h.active(),'Security');h.open('shops');assert.equal(h.active(),'Gifts');assert.deepEqual(h.ids(),['balloon_shop']);
+console.log('Shop groups, empty future categories, stable IDs, favorites and selection memory passed.');

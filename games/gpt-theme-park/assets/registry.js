@@ -9,7 +9,15 @@ const ParkAssetRegistry=(()=>{
    {key:'children',title:'Children',symbol:'i-play-area'}
   ]},
   carnival:{title:'Carnival Games',icon:'carnival'},
-  shops:{title:'Food & shops',icon:'shop'},
+  shops:{title:'Shops',icon:'shop',defaultGroup:'food',groups:[
+   {key:'food',title:'Food',symbol:'shop-food'},
+   {key:'drink',title:'Drink',symbol:'shop-drink'},
+   {key:'sweet',title:'Sweets',symbol:'shop-sweet'},
+   {key:'clothing',title:'Clothing',symbol:'shop-clothing'},
+   {key:'gifts',title:'Gifts',symbol:'shop-gifts'},
+   {key:'photoshops',title:'Photo Shops',symbol:'shop-photo'},
+   {key:'premium_luxury',title:'Premium Luxury',symbol:'shop-premium'}
+  ]},
   scenery:{title:'Scenery',icon:'tree',groups:[
    {key:'trees',title:'Trees',icon:'tree'},
    {key:'flowers',title:'Flowers',icon:'flower'},

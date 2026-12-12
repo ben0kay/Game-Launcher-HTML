@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.97
+# GPT Theme Park — v0.5.98
+
+Shops now uses seven registry-defined subcategories: Food (Burger stand, Garden Restaurant), Drink (Lemonade stand), Sweets, Clothing, Gifts (Balloon gift shop), Photo Shops and Premium Luxury. Food is the default and the four unused groups show the shared empty state. Existing asset IDs, service capabilities, prices and saved parks are unchanged.
 
 CORE-03 registers facilities through a shared lifecycle and aggregates demand from registered service needs. See the [facility provider contract](docs/facility-providers.md).
 

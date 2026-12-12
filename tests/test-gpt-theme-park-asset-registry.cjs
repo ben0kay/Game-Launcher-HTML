@@ -9,7 +9,7 @@ const {items,catalogue}=create(definitions);
 assert.equal(Object.keys(items).length,definitions.length);
 assert.deepEqual(catalogue,M.catalogue);
 assert.deepEqual(catalogue.rides.ids,['coaster','splash','carousel','ferris_wheel','mini_roundabout']);
-assert.deepEqual(catalogue.shops.ids,['lemonade','burger','restaurant','balloon_shop']);
+assert.deepEqual(catalogue.shops.ids,['burger','restaurant','lemonade','balloon_shop']);
 assert.deepEqual(catalogue.facilities.groups[0].ids,['recruitment','staff_lounge']);
 assert.deepEqual(catalogue.scenery.groups.map(group=>group.key),['trees','flowers','shrubs','furniture','decor']);
 assert.deepEqual(catalogue.scenery.groups.find(group=>group.key==='furniture').ids,
@@ -27,7 +27,7 @@ assert.throws(()=>create([{...garden,capabilities:{placement:'floating'}}]),/Inv
 
 const extraKiosk={...items.lemonade,id:'juice_kiosk',name:'Juice kiosk',catalogueOrder:5};
 const extended=create([...definitions,extraKiosk]);
-assert.equal(extended.catalogue.shops.ids.at(-1),'juice_kiosk');
+assert.deepEqual(extended.catalogue.shops.groups.find(g=>g.key==='drink').ids,['lemonade','juice_kiosk']);
 assert.equal(extended.items.juice_kiosk.capabilities.model,'lemonadeKiosk');
 assert.equal(extended.items.juice_kiosk.service.capacity,2);
 
