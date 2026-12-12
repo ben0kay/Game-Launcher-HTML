@@ -483,3 +483,9 @@ Original construction sound with camera-based panning, offscreen/zoom culling, p
 **Implemented foundation — v0.5.44** · `gpt-park-audio-02`
 
 Skyloop track contact sounds share the track placement timeline and prioritized positional cue queue. Future player-authored track tools can enqueue the same cue at segment contact. Custom track construction UI remains planned.
+
+### AUDIO-03 — Material-specific path placement
+
+**Implemented foundation — v0.5.45** · `gpt-park-audio-03`
+
+Garden soil/gravel, plaza concrete and queue fabric/bolts use shared positional cues timed to path contact; dense placements are grouped and budgeted. Future placement assets can extend sound definitions. Browser listening remains outstanding.

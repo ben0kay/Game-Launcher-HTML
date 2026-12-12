@@ -2,18 +2,29 @@
 // Shared placement timeline for any catalogue item in the paths category.
 // Simulation commits immediately; this module only schedules visual presentation.
 const ParkPathFX=(()=>{
- const DROP=.72,STAGGER=.055,MAX_WAVE=.65;
+ const DROP=.72,STAGGER=.055,MAX_WAVE=.65,CONTACT=.68,AUDIO_STEP=.16;
  function create(){
-  let batches=[],epoch=null,revision=0;
-  function clear(){if(batches.length)revision++;batches=[];epoch=null}
-  function add(tiles,now){
+  let batches=[],epoch=null,revision=0,cues=[],serial=0;
+  function clear(){if(batches.length)revision++;batches=[];epoch=null;cues=[]}
+  function add(tiles,now,animated=true){
    if(!Array.isArray(tiles)||!tiles.length||!Number.isFinite(now))return;
    if(epoch===null)epoch=now;
    const start=Math.max(0,(now-epoch)/1000),origin=tiles[0];
    const dist=b=>Math.abs(b.x-origin.x)+Math.abs(b.z-origin.z);
    const max=Math.max(0,...tiles.map(dist)),wave=Math.min(MAX_WAVE,max*STAGGER);
    const delays=tiles.map(b=>start+(max?dist(b)/max*wave:0));
-   batches.push({tiles:tiles.slice(),delays,end:start+wave+DROP});revision++;
+   // Group nearby contact times by material: one audible representative per
+   // wave, not one voice per tile. The mixer selects the best visible tile.
+   const groups=new Map(),batch=++serial;
+   for(let i=0;i<tiles.length;i++){
+    const tile=tiles[i],delay=animated?delays[i]-start:0,key=tile.id+':'+Math.floor((delay+1e-7)/AUDIO_STEP);
+    let group=groups.get(key);
+    if(!group){group={id:'path:'+batch+':'+key,at:now+(animated?(delay+DROP*CONTACT)*1000:0),tiles:[]};groups.set(key,group)}
+    group.at=Math.min(group.at,now+(animated?(delay+DROP*CONTACT)*1000:0));group.tiles.push(tile);
+   }
+   cues.push(...groups.values());if(cues.length>128)cues=cues.slice(-128);
+   if(animated){batches.push({tiles:tiles.slice(),delays,end:start+wave+DROP});revision++}
+   else if(!batches.length)epoch=null;
   }
   function frame(now,enabled=true){
    if(!enabled){clear();return null}
@@ -25,7 +36,13 @@ const ParkPathFX=(()=>{
    for(const batch of batches){tiles.push(...batch.tiles);delays.push(...batch.delays)}
    return {id:revision,tiles,delays,progress};
   }
-  return {add,frame,clear};
+  function takeCues(now){
+   const due=[],future=[];
+   for(const cue of cues){if(cue.at>now)future.push(cue);else if(now-cue.at<=100)due.push(cue)}
+   cues=future;return due;
+  }
+  function discardCues(){cues=[]}
+  return {add,frame,clear,takeCues,discardCues};
  }
  return {create,DROP,STAGGER,MAX_WAVE};
 })();

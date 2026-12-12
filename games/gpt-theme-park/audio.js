@@ -3,7 +3,7 @@
 const ParkAudio=(()=>{
  const PREF='gpt-theme-park-audio-v1',clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
  const buses={construction:.85,rides:.8,ambience:.6,effects:.85,ui:.7};
- const sounds={construction_work:{bus:'construction',priority:50,limit:2,level:.72,loop:true},track_land:{bus:'effects',priority:85,limit:2,level:.94,loop:false}};
+ const sounds={construction_work:{bus:'construction',priority:50,limit:2,level:.72,loop:true},track_land:{bus:'effects',priority:85,limit:2,level:.94,loop:false},path_garden:{bus:'effects',priority:80,limit:2,group:'path',level:.85,loop:false},path_plaza:{bus:'effects',priority:80,limit:2,group:'path',level:.9,loop:false},path_queue:{bus:'effects',priority:80,limit:2,group:'path',level:.88,loop:false}};
  function prefs(raw){return {enabled:typeof raw?.enabled==='boolean'?raw.enabled:true,volume:Number.isFinite(raw?.volume)?clamp(raw.volume):.55}}
  function spatial(p,r){
   if(!p||!r||r.width<=0||r.height<=0||![p.x,p.y,p.span].every(Number.isFinite))return {gain:0,pan:0};
@@ -11,17 +11,47 @@ const ParkAudio=(()=>{
   return {gain:clamp((1-edge)/.22)*zoom*zoom*(1-.45*clamp(Math.hypot(x,y)/1.4)),pan:clamp(x*.9,-1,1)};
  }
  function selectVoices(emitters,active=new Set(),max=4){
-  const ranked=[],seen=new Set(),counts={},chosen=[];
+  const ranked=[],seen=new Set(),counts={},groups={},chosen=[];
   for(const e of emitters){const def=sounds[e.sound];if(!def||!Number.isFinite(e.gain)||e.gain<.012||seen.has(e.id))continue;seen.add(e.id);
    const gain=clamp(e.gain),priority=Number.isFinite(e.priority)?e.priority:def.priority;
    ranked.push({...e,gain,pan:clamp(Number.isFinite(e.pan)?e.pan:0,-1,1),def,score:priority+gain*30+(active.has(e.id)?2:0)});
   }
   ranked.sort((a,b)=>b.score-a.score||String(a.id).localeCompare(String(b.id)));
-  for(const e of ranked){if(chosen.length>=max)break;if((counts[e.sound]||0)>=e.def.limit)continue;counts[e.sound]=(counts[e.sound]||0)+1;chosen.push(e)}
+  for(const e of ranked){if(chosen.length>=max)break;if((counts[e.sound]||0)>=e.def.limit||e.def.group&&(groups[e.def.group]||0)>=2)continue;counts[e.sound]=(counts[e.sound]||0)+1;if(e.def.group)groups[e.def.group]=(groups[e.def.group]||0)+1;chosen.push(e)}
   return chosen;
  }
  // Original eight-second construction soundscape. Cached once, staggered per site.
  function synthesize(id,rate=22050){
+  // Three original material-specific foley-style impacts, all cached.
+  if(['path_garden','path_plaza','path_queue'].includes(id)){
+   const duration=id==='path_queue'?.38:id==='path_garden'?.32:.27;
+   const out=new Float32Array(Math.round(rate*duration));let seed=0x2b7a13f9,lo=0,mid=0,prev=0;
+   for(let i=0;i<out.length;i++){
+    const t=i/rate;seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    const n=seed/4294967296*2-1;lo+=.045*(n-lo);mid+=.28*(n-mid);
+    const grit=mid-lo,high=n-mid,attack=Math.min(1,t/.002),tail=Math.min(1,(out.length-1-i)/(rate*.025));
+    const hit=(f,d)=>Math.sin(2*Math.PI*f*t)*Math.exp(-d*t);
+    let v=0;
+    if(id==='path_garden'){
+     // Soft earth compression, scattering gravel and a leafy brush.
+     const crunch=Math.exp(-t*13)*(.7+.3*Math.sin(2*Math.PI*31*t));
+     v=.32*hit(78,32)+.20*lo*Math.exp(-t*18)+(.68*grit+.07*high)*crunch;
+     for(const delay of [.045,.094,.15]){const q=t-delay;if(q>=0)v+=.23*grit*Math.exp(-q*35)*Math.min(1,q/.003)}
+     v+=.10*high*Math.sin(Math.PI*Math.min(1,t/.27))**2;
+    }else if(id==='path_plaza'){
+     // Weighty concrete slab landing, dense stone knock and a short settling scrape.
+     v=.44*hit(92,29)+.18*hit(204,44)+.075*hit(510,48)+.40*mid*Math.exp(-t*53);
+     const q=t-.065;if(q>0)v+=(.13*Math.sin(2*Math.PI*160*q)*Math.exp(-q*42)+.28*grit*Math.exp(-q*27))*Math.min(1,q/.003);
+    }else{
+     // Padded runner/fabric unfolding, then two short railing/bolt clicks.
+     const roll=Math.sin(Math.PI*Math.min(1,t/.24))**2;
+     v=.23*hit(92,30)+.30*mid*roll+.15*grit*roll;
+     for(const [delay,pitch] of [[.075,1],[.19,1.17]]){const q=t-delay;if(q>=0)v+=Math.min(1,q/.0015)*((.21*Math.sin(2*Math.PI*920*pitch*q)+.14*Math.sin(2*Math.PI*1750*pitch*q)+.08*Math.sin(2*Math.PI*2630*pitch*q))*Math.exp(-q*38)+.24*high*Math.exp(-q*90))}
+    }
+    out[i]=Math.tanh(v*attack*tail*1.65)*.85;
+   }
+   return out;
+  }
   if(id==='track_land'){
    const out=new Float32Array(Math.round(rate*.23));let seed=0x379c51f2,low=0;
    for(let i=0;i<out.length;i++){
@@ -76,6 +106,18 @@ const ParkAudio=(()=>{
   }
   return result;
  }
+ // Select the most audible tile in a material wave; never play an offscreen
+ // representative when a visible part of the same placement is available.
+ const pathSounds={garden:'path_garden',plaza:'path_plaza',queue:'path_queue'};
+ function pathCue(group,scene,rect){
+  let best=null,gain=0;
+  for(const tile of group.tiles){const sound=pathSounds[tile.id];if(!sound)continue;
+   const cue={id:group.id,sound,x:tile.x*2+1,y:.15,z:tile.z*2+1};
+   const s=spatial(scene.project(cue.x,cue.y,cue.z),rect);
+   if(s.gain>gain){best=cue;gain=s.gain}
+  }
+  return gain>=.012?best:null;
+ }
  function create(Context,initial){
   let settings=prefs(initial),ctx=null,master=null,failed=false,last=-Infinity;
   const channels={},buffers=new Map(),voices=new Map(),retiring=new Set(),pending=new Map();
@@ -100,12 +142,13 @@ const ParkAudio=(()=>{
    if(pending.size>=32)return false;
    pending.set(cue.id,{...cue,...p,expires:now+100});return true;
   }
-  function update(now,emitters,run=true){
+  function update(now,emitters,run=true,allow=()=>true){
    if(!run||!ready()){stopAll(true);return}
-   const fresh=[...pending.values()].filter(e=>e.expires>=now);pending.clear();
+   for(const [id,v] of voices)if(!allow(v.event.sound))release(id,true);
+   const fresh=[...pending.values()].filter(e=>e.expires>=now&&allow(e.sound));pending.clear();
    if(!fresh.length&&now-last<100)return;last=now;
    const ongoing=[...voices.values()].filter(v=>v.event&&!v.event.def.loop).map(v=>v.event);
-   const chosen=selectVoices([...emitters,...ongoing,...fresh],new Set(voices.keys())),wanted=new Set(chosen.map(e=>e.id));
+   const chosen=selectVoices([...emitters.filter(e=>allow(e.sound)),...ongoing,...fresh],new Set(voices.keys())),wanted=new Set(chosen.map(e=>e.id));
    const impacts=chosen.filter(e=>!e.def.loop).length;
    for(const id of voices.keys())if(!wanted.has(id))release(id,impacts>0);
    const mix=1/Math.sqrt(Math.max(1,chosen.length));
@@ -124,6 +167,6 @@ const ParkAudio=(()=>{
   }
   return {unlock,configure,ready,enqueueCue,update,stopAll,stats:()=>({voices:voices.size,context:ctx?.state||'locked',failed})};
  }
- return {PREF,buses,sounds,prefs,spatial,selectVoices,synthesize,constructionEmitters,crossedCues,worldCue,trackCues,create};
+ return {PREF,buses,sounds,prefs,spatial,selectVoices,synthesize,constructionEmitters,crossedCues,worldCue,trackCues,pathCue,create};
 })();
 if(typeof module!=='undefined')module.exports=ParkAudio;

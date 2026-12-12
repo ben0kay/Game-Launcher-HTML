@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.44
+# GPT Theme Park — v0.5.45
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -269,3 +269,7 @@ In normal play, hold RMB and drag horizontally to orbit the current camera centr
 ## v0.5.44 — AUDIO-02 track placement cues
 
 Skyloop shares a `ParkTrackCore.placementTimeline` between the staggered construction mesh and positional sound events. Each of 24 track groups has one `track_land` impact at the shader's 68% contact point (0.72-unit drop), not per triangle/rail. World positions follow ride rotation and track height. Events are evaluated on simulation-time crossings before completion removes the project; paused, hidden, muted, disabled-animation and past/load events do not replay. `audio.enqueueCue(cue, now, scene, rect)` accepts stable ID, sound ID and world x/y/z for future custom track placements. The bounded queue drops stale/inaudible impacts and uses the existing four-voice budget, at most two simultaneous impacts, priority over construction ambience and brief ambience ducking. A short generated metallic impact buffer is cached and pitch-varied. No new timer or saved data. Actual browser listening remains outstanding.
+
+## v0.5.45 — AUDIO-03 path placement foley
+
+Garden paths (`path_garden`) use a soft earth/gravel crunch, plaza (`path_plaza`) a dense concrete thud and settling scrape, and queue (`path_queue`) a fabric roll and metallic bolt clicks. The existing path drop timeline schedules groups at 68% contact, grouped by material and 160ms wave intervals. The most audible tile represents each group. Sounds use the shared positional queue, two path voices across all three materials and existing four-voice master limit. Successful placement only; no sounds for invalid previews, hidden tabs or stale cues. Path feedback works while the park clock is paused; disabling placement animations produces an immediate grouped cue. No extra timer or save data. Browser listening is outstanding.
