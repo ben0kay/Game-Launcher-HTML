@@ -19,7 +19,7 @@ const harness=new Function('M',`
  let category='shops',chosen=[],toasts=[],saved=null;
  const nodes={};function node(tag){return {tag,children:[],dataset:{},attrs:{},addEventListener(k,f){this[k]=f},setAttribute(k,v){this.attrs[k]=v},append(...v){this.children.push(...v)},replaceChildren(){this.children=[]},querySelector(){return this.children.find(n=>n.children?.[1]?.className==='item-favorite')?.children[1]},focus(){}}}
  const $=id=>nodes[id]??(nodes[id]=node('div')),document={createElement:node,createElementNS:(_ns,t)=>node(t)};
- const S={},store={getItem:()=>saved,setItem:(_k,v)=>saved=v},choose=id=>chosen.push(id),toast=t=>toasts.push(t),syncViewport=()=>{},invalidate=()=>{},clearTool=()=>{},updateGhost=()=>{};
+ const state=M.defaults(),researchView={},ParkLockedCards={create:()=>({hide(){},decorate(_row,art){return art}})},ParkAssetThumbnails={create:()=>({get:()=>null})},S={},store={getItem:()=>saved,setItem:(_k,v)=>saved=v},choose=id=>chosen.push(id),toast=t=>toasts.push(t),syncViewport=()=>{},invalidate=()=>{},clearTool=()=>{},updateGhost=()=>{};
  ${source}
  return {open(key){category=key;renderCategory();return $('catalogue').children},tab(key){$('scenery-tabs').children.find(b=>b.children[1].textContent===key).click();return $('catalogue').children},chosen,toasts,saved:()=>saved,favorites:()=>favorites}
 `);

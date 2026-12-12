@@ -322,6 +322,7 @@
  function clearTool(){mobileTile=null;mobilePan=false;pendingDemolition=null;trackEdit=null;moving=null;$('track-undo').hidden=true;$('access-legend').hidden=true;selected=null;removing=false;rotation=0;manualRotation=false;ghost=null;pathDrag=null;pathAnchor=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','true');canvas.classList.remove('building');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed','false');syncPlacement();syncMobileControls();statusText(baseStatus());invalidate()}
  function choose(id){if(!M.assetAvailability(state,id).available){researchPanel.openAsset(id);invalidate();return}closeStaff();if(!S.available){toast('3D rendering is unavailable on this device');return}if(selected===id){clearTool();return}if(trackEdit)clearTool();selected=id;mobileTile=null;mobilePan=false;removing=false;rotation=0;manualRotation=false;pathDrag=null;pathAnchor=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','false');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed',String(b.dataset.build===id));canvas.classList.add('building');syncPlacement();if(mobilePreview())seedMobileTile();updateGhost();invalidate()}
  const sceneryThumbs=ParkAssetThumbnails.create({model:M,preview:S.preview,document}),groupSelections=new Map();
+ const lockedCards=ParkLockedCards.create(document);
  let favorites=M.normalizeFavorites(M.read(store,M.FAVORITES));
  const categoryInfo=key=>key==='favorites'?{title:'Favorites',ids:favorites}:M.catalogue[key];
  function favoriteControl(id,name){
@@ -352,20 +353,18 @@
  function makeItem(c,id,name,subtitle){const row=document.createElement('button');row.type='button';row.className='item';const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');const artSymbol=M.items[id]?.capabilities?.catalogueArt;icon.setAttribute('class',artSymbol?'item-art':'icon');icon.setAttribute('aria-hidden','true');const use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href',artSymbol?'#'+artSymbol:id?'#i-'+c.icon:'#i-planned');icon.append(use);const text=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=name;small.textContent=subtitle;text.append(strong,small);
   const lock=id?M.assetAvailability(state,id):null;
   let art=icon;if(id&&(!lock.available||['scenery','carnival','play'].includes(M.items[id]?.cat))&&S.preview){const src=sceneryThumbs.get(id);if(src){art=document.createElement('img');art.className='scenery-thumb';art.src=src;art.alt='';art.draggable=false}}
-  row.append(art,text);
   if(id){
    const labels=M.buildingTags(id).join(' › ');
    const tags=document.createElement('small');
    tags.className='item-tags';tags.textContent=labels;text.append(tags);
    row.title=name+' · '+subtitle+' · '+labels;
    if(!lock.available){
-    const reason='Locked · '+researchView.describe(lock.unmetRequirements);
-    text.append(Object.assign(document.createElement('small'),{className:'item-tags',textContent:reason}));
-    row.classList.add('research-locked');row.title+=' · '+reason;
+    art=lockedCards.decorate(row,art,text,{name,subtitle,labels,rule:lock.unmetRequirements,view:researchView,progress:state.progression});
    }
    row.dataset.build=id;row.setAttribute('aria-pressed','false');
    row.addEventListener('click',()=>choose(id));
   }else {row.disabled=true;row.title=name+' · '+subtitle;}
+  row.append(art,text);
   if(!id||!M.canFavorite(id))return row;
   const card=document.createElement('div');card.className='item-card';
   card.append(row,favoriteControl(id,name));
@@ -374,6 +373,7 @@
  // Shared catalogue-only placeholder: no ID, price, footprint, favorite or placement handler.
  function makePlaceholder(c,name){return makeItem(c,null,name,'Coming later')}
  function renderCategory(){
+  lockedCards.hide();
   const c=categoryInfo(category),tabs=$('scenery-tabs'),list=$('catalogue');tabs.hidden=!c.groups;tabs.replaceChildren();list.replaceChildren();
   let ids=c.ids||[],future=c.future||[];
   if(c.groups){const group=c.groups.find(g=>g.key===groupSelections.get(category))||c.groups.find(g=>g.key===c.defaultGroup)||c.groups[0];groupSelections.set(category,group.key);ids=group.ids;future=group.future||[];
@@ -384,7 +384,7 @@
   if(c.groups&&!ids.length&&!future.length){const empty=document.createElement('p');empty.className='favorites-empty';empty.textContent='No assets in this category yet.';list.append(empty)}
   for(const id of ids){const i=M.items[id];list.append(makeItem(M.catalogue[i.catalogueCategory??i.cat]||c,id,i.name,'$'+i.cost.toLocaleString('en-US')+' · '+i.w+'×'+i.h+' tiles'))}for(const name of future)list.append(makePlaceholder(c,name));
  }
- function setCategory(key){closeStructure();clearTool();category=key;for(const b of document.querySelectorAll('[data-cat]'))b.setAttribute('aria-pressed',String(b.dataset.cat===key));$('category-panel').hidden=!key;if(!key){syncViewport();return}const c=categoryInfo(key);$('category-panel').dataset.category=key;$('category-title').textContent=c.title;renderCategory();updateGhost();syncViewport();invalidate()}
+ function setCategory(key){lockedCards.hide();closeStructure();clearTool();category=key;for(const b of document.querySelectorAll('[data-cat]'))b.setAttribute('aria-pressed',String(b.dataset.cat===key));$('category-panel').hidden=!key;if(!key){syncViewport();return}const c=categoryInfo(key);$('category-panel').dataset.category=key;$('category-title').textContent=c.title;renderCategory();updateGhost();syncViewport();invalidate()}
  function tileAt(p){if(!p)return null;const w=S.pick(p.x,p.y);return w?{x:Math.floor(w.x/M.TILE),z:Math.floor(w.z/M.TILE)}:null}
  function resumeTrack(b){if(!inPark||!b||!state.builds.includes(b)||!T.resumeTile(b,M.items[b.id])||trackEdit||moving||removing||patrolDraft||(selected&&!isPath()))return false;setCategory(null);beginTrack(b);toast(M.items[b.id].name+' · Continue your track');return true}
  function beginTrack(b){

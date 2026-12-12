@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.146
+# GPT Theme Park — v0.5.147
+
+Locked catalogue cards (including favorites) use shared `ui/progression/locked-cards.js` for a desaturated thumbnail, padlock, dark slate background and concise LOCKED label. A single viewport-positioned hover/keyboard-focus tooltip uses the authoritative unmet requirement tree, preserving ALL/ANY groups and differentiating research, milestone and blueprint purchase requirements. Click/tap still opens the existing Research panel. No changes to progression or saves.
 
 Research Centre (`research_centre`) is now a real, always-available 6×4 staff facility, with a $2,400 provisional build cost, 16 park minutes of assembly construction, public frontage and shared condition maintenance. Its laboratory geometry lives in `assets/models/facilities.js`. Scientist posts, assignment, wages, research inspector and operational research remain for RES-04 onward. No new visitor service or save schema.
 
