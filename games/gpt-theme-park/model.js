@@ -218,11 +218,25 @@ const ParkModel=(()=>{
  lily_pond:{name:"Lily pond",cat:'scenery',w:3,h:2,cost:540,height:1}
  };
  const sceneryGroups=[{"key":"trees","title":"Trees","icon":"tree","ids":["tree","pine","birch","maple","palm"]},{"key":"flowers","title":"Flowers","icon":"flower","ids":["flower","roses","tulips","sunflowers","flower_island"]},{"key":"shrubs","title":"Shrubs","icon":"shrubs","ids":["shrub","hedge","topiary","ornamental_grass","hedge_row"]},{"key":"furniture","title":"Furniture","icon":"bench","ids":["bench","iron_bench","picnic","bin","garden_gazebo"]},{"key":"decor","title":"Decor","icon":"decor","ids":["lantern","tall_lamp","fountain","statue","grand_fountain","lily_pond"]}];
- const staffCandidates=Object.freeze({
-  maya:{name:'Maya Patel',age:29,stars:4,pace:2.2,hunger:18,cost:350,skin:'#b9815d'},
-  lucas:{name:'Lucas Chen',age:42,stars:5,pace:1.95,hunger:24,cost:450,skin:'#d7a07b'},
-  sam:{name:'Sam Brooks',age:24,stars:3,pace:2.45,hunger:15,cost:250,skin:'#a06b4c'}
+ // Role metadata is the single source for recruitment, job eligibility and staff appearance.
+ const staffRoles=Object.freeze({
+  mechanic:{id:'mechanic',name:'Mechanic',icon:'⚙',description:'Keep attractions running and maintain park equipment.',recruitable:true,uniform:{hair:'#392d2a',shirt:'#f5f2e9',bib:'#346da3',hat:'#f7d34e',hatStyle:'helmet',trousers:'#405474',portrait:'#397f89'}},
+  janitor:{id:'janitor',name:'Janitor',icon:'✦',description:'Keep paths, facilities and public spaces clean. Cleaning jobs follow in the next update.',recruitable:true,uniform:{shirt:'#f0e8cf',bib:'#34865b',hat:'#34865b',hatStyle:'cap',trousers:'#315b48',portrait:'#34865b',tool:'mop',pouch:'#bda875'}},
+  security:{id:'security',name:'Security',icon:'⬟',description:'Help maintain a safe and orderly park.'},
+  medic:{id:'medic',name:'Medic',icon:'✚',description:'Provide first aid and visitor care.'},
+  scientist:{id:'scientist',name:'Scientist',icon:'⚗',description:'Research new attractions and improvements.'},
+  entertainer:{id:'entertainer',name:'Entertainer',icon:'★',description:'Bring energy and enjoyment to visitors.'}
  });
+ const staffCandidates=Object.freeze({
+  maya:{roleId:'mechanic',name:'Maya Patel',age:29,stars:4,pace:2.2,hunger:18,cost:350,skin:'#b9815d',portrait:{hair:'#302337',light:'#d99e77',shirt:'#397f89',bg:'#345d72',style:'long'}},
+  lucas:{roleId:'mechanic',name:'Lucas Chen',age:42,stars:5,pace:1.95,hunger:24,cost:450,skin:'#d7a07b',portrait:{hair:'#252d39',light:'#edbb98',shirt:'#436d9d',bg:'#3c587c',style:'short',glasses:true}},
+  sam:{roleId:'mechanic',name:'Sam Brooks',age:24,stars:3,pace:2.45,hunger:15,cost:250,skin:'#a06b4c',portrait:{hair:'#3b2a25',light:'#c18c68',shirt:'#437f79',bg:'#315f60',style:'curl'}},
+  janitor_ella:{roleId:'janitor',name:'Ella Morgan',age:32,stars:4,pace:2.2,hunger:18,cost:300,skin:'#d5a17d',portrait:{hair:'#623b2e',light:'#eac19f',bg:'#365f51',style:'long'}},
+  janitor_noah:{roleId:'janitor',name:'Noah Rivera',age:46,stars:5,pace:1.95,hunger:22,cost:400,skin:'#ad7656',portrait:{hair:'#352b26',light:'#ca946f',bg:'#385e51',style:'short',glasses:true}},
+  janitor_amina:{roleId:'janitor',name:'Amina Okafor',age:25,stars:3,pace:2.45,hunger:15,cost:200,skin:'#875a43',portrait:{hair:'#2e2523',light:'#ab7858',bg:'#345b54',style:'curl'}}
+ });
+ const staffRoleFor=id=>staffRoles[staffCandidates[id]?.roleId]??null;
+ const staffApplicants=roleId=>Object.entries(staffCandidates).filter(([,candidate])=>candidate.roleId===roleId);
  const catalogue={paths:{title:'Paths',icon:'path',ids:['garden','plaza','queue']},rides:{title:'Attractions',icon:'wheel',ids:['carousel','ferris_wheel','coaster','splash']},play:{title:'Play Area',icon:'play-area',ids:['mini_roundabout']},carnival:{title:'Carnival Games',icon:'carnival',ids:['carnival_water_blaster']},shops:{title:'Food & shops',icon:'shop',ids:['lemonade','burger','restaurant','balloon_shop','restroom']},scenery:{title:'Scenery',icon:'tree',ids:sceneryGroups.flatMap(g=>g.ids),groups:sceneryGroups},staff:{title:'Staff',icon:'staff',ids:['recruitment','staff_lounge']},manage:{title:'Park management',icon:'chart',ids:['land'],future:['Finances','Guest thoughts','Park rating']}};
  const categoryTags={paths:'path',rides:'ride',play:'play-area',shops:'shop',carnival:'carnival-game',scenery:'scenery',staff:'staff',manage:'management'};
  // Device-local build shortcuts contain stable, currently catalogued asset IDs only.
@@ -718,6 +732,10 @@ const ParkModel=(()=>{
   for(const raw of s.staff){
    if(!raw||!Object.hasOwn(staffCandidates,raw.id)||seen.has(raw.id))continue;
    const record={id:raw.id,home:typeof raw.home==='string'&&/^-?\d+:-?\d+$/.test(raw.home)?raw.home:''};
+   const role=staffRoleFor(raw.id);
+   if(!role?.recruitable)continue;
+   // Legacy mechanic records omit roleId; stable candidate IDs still identify their role.
+   if(raw.roleId!==undefined||role.id!=='mechanic')record.roleId=role.id;
    if(Array.isArray(raw.patrol)&&raw.patrol.length===2&&raw.patrol[0]!==raw.patrol[1]&&
     raw.patrol.every(validKey))record.patrol=raw.patrol.slice();
    for(const key of ['hunger','thirst','toilet','mood'])if(Number.isFinite(raw[key]))record[key]=Math.max(0,Math.min(100,raw[key]));
@@ -781,6 +799,6 @@ const ParkModel=(()=>{
  }
  function prefs(raw,reduced=false){return {...graphicsPrefs(raw),motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced,thoughtDisplay:['always','change','hidden'].includes(raw?.thoughtDisplay)?raw.thoughtDisplay:'always'}}
  function clock(minutes){const m=Math.floor(minutes)%1440;return {day:Math.floor(minutes/1440)+1,time:String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}}
- return {SAVE,PREF,FAVORITES,FAVORITE_LIMIT,canFavorite,normalizeFavorites,toggleFavorite,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,ARRIVAL,arrivalShoreX,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,staffCandidates,buildingTagIds,buildingTags,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,rideMaxAge,setRideMaxAge,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,constructing,HOARD_RISE,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,maintainable,condition,conditionRating,durability,resistance,rideHappinessMultiplier,isDown,downReasons,setDownReason,tickWear,repairCost,finishRepair,repairBuilding,graphicsPreset};
+ return {SAVE,PREF,FAVORITES,FAVORITE_LIMIT,canFavorite,normalizeFavorites,toggleFavorite,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,ARRIVAL,arrivalShoreX,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,staffRoles,staffCandidates,staffRoleFor,staffApplicants,buildingTagIds,buildingTags,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,rideMaxAge,setRideMaxAge,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,constructing,HOARD_RISE,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,maintainable,condition,conditionRating,durability,resistance,rideHappinessMultiplier,isDown,downReasons,setDownReason,tickWear,repairCost,finishRepair,repairBuilding,graphicsPreset};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;

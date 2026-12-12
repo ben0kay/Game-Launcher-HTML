@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.89. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.90. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -337,7 +337,7 @@ This expands Major Plan 1’s staff and maintenance phase. Staff use their own r
 
 ### Phase 3 — Recruitment Office and qualifications
 
-**Started — mechanic applicants in v0.5.18; six recruitment role tabs and portraits in v0.5.28 (other roles remain previews)** · `gpt-park-staff-03`
+**Started — mechanic applicants in v0.5.18; six recruitment role tabs and portraits in v0.5.28 (janitors enabled in v0.5.90; other roles remain previews)** · `gpt-park-staff-03`
 
 - Add a Recruitment Office with a short applicant list. Show role, trainee or qualified status, hiring cost and wages. Recruit ride attendants, janitors, mechanics and scientists. Explain which tasks each qualification unlocks.
 - Recruit into the same roster used by the starter crew. Save hires and budgets, prevent double charges, and keep onboarding playable from a new or existing park.
@@ -358,7 +358,7 @@ This expands Major Plan 1’s staff and maintenance phase. Staff use their own r
 
 ### Phase 6A — Janitors and park cleaning
 
-**Planned** · `gpt-park-staff-06`
+**Started — JANITOR-01 recruitment and shared staff foundation in v0.5.90; cleaning jobs pending** · `gpt-park-staff-06`
 
 - Use the shared Waste disposal tag to find bins visitors can reach. Once the disposal mechanic is enabled, guests can leave litter when they cannot reach a usable bin. Give janitors litter collection, overflowing-bin emptying and public toilet cleaning jobs. Start with automatic assignment to reachable jobs. Add optional work zones once the basic loop works.
 - Use one shared job list with a reservation per task, route checks and reassignment after breaks or path changes. Surface neglected areas in the roster. Reuse Plan 2’s comfort and happiness effects for dirty guest areas.
@@ -646,3 +646,10 @@ Staff management (v0.5.86): live park-wide/scoped roster, role and resting filte
 ### Arrival district and waterfront (v0.5.89)
 
 Implemented: deeper external terrain, left-side coastal inlet and shared ARRIVAL shoreline/reserve metadata. Preserve gate, parking geometry, car/coach routes, park tile keys and ownership. Future: transport-specific parking capacity upgrades, additional coach bays, terminal/port construction and ship arrivals using the reserved district (not ordinary park land purchases).
+
+
+### JANITOR-01 — Shared staff role foundation
+
+**Implemented in v0.5.90** · `janitor-01`
+
+Janitor recruitment, three unique applicants, green/cream uniforms, carried mops, shared navigation, patrol, needs, lounge and roster/GPS. Role IDs and candidates are catalogue-driven; legacy mechanics retain compatibility. JANITOR-02 will add toilet condition/closure jobs; later passes cover preventative cleaning, bins/litter and work zones. No cleaning jobs or new deterioration in this pass.

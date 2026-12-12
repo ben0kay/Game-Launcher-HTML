@@ -15,7 +15,7 @@ const ParkStaff=(()=>{
  // A provider supplies a public approach, off-path waypoints, a safe start and completion.
  // The dispatcher and worker lifecycle do not depend on the type of venue.
  const rideRepairs={
-  role:'Mechanic',label:'Repairing',
+  roleId:'mechanic',label:'Repairing',
   sites:(_builds,rides)=>rides?.values()??[],
   target(ride){
    const build=ride.build;
@@ -65,8 +65,9 @@ const ParkStaff=(()=>{
   const workers=[];
   function make(record){
    const candidate=M.staffCandidates[record.id];
-   return {...candidate,id:'staff:'+record.id,record,role:'Mechanic',scale:1,shirt:'#f5f2e9',
-    skin:candidate.skin,hair:'#392d2a',mobility:'walking',x:0,z:0,y:0,heading:0,walk:0,
+   const role=M.staffRoleFor(record.id);
+   return {...candidate,id:'staff:'+record.id,record,roleId:role.id,role:role.name,uniform:role.uniform,scale:1,shirt:role.uniform.shirt,
+    skin:candidate.skin,hair:role.uniform.hair??candidate.portrait.hair,mobility:'walking',x:0,z:0,y:0,heading:0,walk:0,
     stage:'staffIdle',node:null,target:null,previous:null,routes:null,goal:0,
     hunger:record.hunger??candidate.hunger,thirst:record.thirst??20,toilet:record.toilet??12,
     stamina:record.stamina??100,mood:record.mood??80,boredom:0};
@@ -134,13 +135,13 @@ const ParkStaff=(()=>{
   }
 
   function hire(centre,id){
-   const candidate=M.staffCandidates[id];
-   if(!candidate||!builds.includes(centre)||!M.items[centre.id]?.recruitment)return {ok:false,reason:'Select a Recruitment Centre'};
+   const candidate=M.staffCandidates[id],role=M.staffRoleFor(id);
+   if(!candidate||!role?.recruitable||!builds.includes(centre)||!M.items[centre.id]?.recruitment)return {ok:false,reason:'Select a Recruitment Centre'};
    if(M.isDown(centre))return {ok:false,reason:'Recruitment centre is closed'};
    if(M.constructing(centre))return {ok:false,reason:'Wait for construction to finish'};
    if(workers.some(w=>w.record.id===id))return {ok:false,reason:'Already hired'};
    if(state.cash<candidate.cost)return {ok:false,reason:'Not enough cash'};
-   const record={id,home:M.ownerKey(centre)};
+   const record={id,roleId:role.id,home:M.ownerKey(centre)};
    const worker=make(record);
    placeAtEntrance(worker,centre);
    state.cash-=candidate.cost;
@@ -282,7 +283,7 @@ const ParkStaff=(()=>{
     if(job.worker||!job.target.route)continue;
     let winner=null,best=Infinity;
     for(const worker of available){
-     if(worker.job||worker.role!==job.provider.role)continue;
+     if(worker.job||worker.roleId!==job.provider.roleId)continue;
      const eta=approachSeconds(worker,job.target);
      if(eta<best){winner=worker;best=eta;}
     }

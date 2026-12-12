@@ -22,3 +22,7 @@ Keep stable IDs, save compatibility, construction/closure safety and independent
 ## Visitor appearance
 
 Extend `appearancePools`, `outfits` and `appearanceFor` in visitors.js for cosmetic variants; author shared hair/garment geometry in scene.js. Use a separate cosmetic random stream, assign once at spawn, preserve scale/seat transforms and accessibility equipment. Cache templates per guest/pose and keep the single crowd batch. Do not add cosmetic decisions to per-tick simulation.
+
+## Staff roles
+
+Declare stable role metadata and applicants in `model.js` (`staffRoles`, `staffCandidates`); recruitment, saves and worker creation use the same catalogue. Use role IDs for job eligibility, display names only for UI. Declare shared uniform colours, hat style and optional held tool on the role; author reusable tool geometry in `scene.js` and reuse cached crowd templates. Do not duplicate pathing, patrol, needs, lounge or roster logic for new roles. Preserve legacy candidate IDs and role-less mechanic records.

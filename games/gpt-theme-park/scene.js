@@ -1643,6 +1643,32 @@ function upload(make,existing=null,usage=gl.STATIC_DRAW){
    if(g.mobility==='cane'){rod([.38*s,.10,.18],[.38*s,bodyY+.25*s,.10],.035,'#98633f',6);box(.38*s,bodyY+.24*s,.10,.13,.06,.10,'#e7bf84')}
   }
  }
+ function staffUniform(g,s,bodyY){
+  const u=g.uniform;if(!u)return;
+  if(u.bib){
+   box(0,bodyY+.06*s,0,.47*s,.36*s,.35*s,u.bib);
+   for(const side of [-1,1])box(side*.13*s,bodyY+.34*s,0,.075*s,.26*s,.36*s,u.bib);
+  }
+  if(u.hatStyle==='helmet'){
+   cylinder(0,bodyY+.91*s,0,.29*s,.29*s,.04*s,u.hat,12);
+   sphere(0,bodyY+.97*s,0,.25*s,.16*s,.25*s,u.hat,10,5);
+  }else if(u.hatStyle==='cap'){
+   sphere(0,bodyY+.91*s,0,.265*s,.13*s,.25*s,u.hat,10,5);
+   box(0,bodyY+.86*s,.21*s,.38*s,.045*s,.24*s,u.hat);
+  }
+  if(u.pouch)box(-.25*s,bodyY+.015*s,-.02*s,.16*s,.20*s,.20*s,u.pouch);
+  staffTools[u.tool]?.(s,bodyY);
+ }
+ // Held tool geometry is authored once per cached character pose, not per frame.
+ const staffTools={
+  mop(s,bodyY){
+   const low=[.35*s,bodyY+.035*s,.09*s],high=[.29*s,bodyY+1.22*s,-.28*s];
+   rod(low,high,.034*s,'#bb9267',6);
+   rod([.30*s,bodyY+1.04*s,-.224*s],high,.044*s,'#346c62',6);
+   box(low[0],low[1]-.025*s,low[2],.19*s,.10*s,.19*s,'#5f817b');
+   for(const dx of [-.085,0,.085])box(low[0]+dx*s,low[1]-.115*s,low[2]+.055*s,.065*s,.13*s,.18*s,'#e8dfc3');
+  }
+ };
  function guestTemplate(g){
   const seated=(g.stage==='riding'||g.stage==='resting'||g.shopSeat!=null)&&!g.accessibleSeat&&g.mobility!=='wheelchair',cacheKey=seated?'seated':'normal';
   let cached=guestTemplates.get(g.id);if(cached?.guest===g&&cached[cacheKey])return cached[cacheKey];
@@ -1653,17 +1679,12 @@ function upload(make,existing=null,usage=gl.STATIC_DRAW){
   box(0,bodyY,0,.46*s,.60*s,.34*s,g.shirt);
   sphere(0,bodyY+.74*s,0,.26*s,.29*s,.25*s,g.skin,8,5);
   sphere(0,bodyY+.90*s,-.035,.265*s,.15*s,.25*s,g.hair,8,4);
-  if(g.role==='Mechanic'){
-   box(0,bodyY+.06,0,.47,.36,.35,'#346da3');
-   for(const side of [-1,1])box(side*.13,bodyY+.34,0,.075,.26,.36,'#346da3');
-   cylinder(0,bodyY+.91,0,.29,.29,.04,'#f7d34e',12);
-   sphere(0,bodyY+.97,0,.25,.16,.25,'#f7d34e',10,5);
-  }
+  staffUniform(g,s,bodyY);
   for(const side of [-1,1]){rod([side*.25*s,bodyY+.46*s,0],[side*.34*s,bodyY+.12*s,.06],.075*s,g.skin,5)}
   if(chair){box(0,.28,0,.52,.13,.51,'#39495b');box(0,.38,-.26,.54,.55,.12,'#526578');
-   for(const X of [-.32,.32]){sphere(X,.32,0,.065,.32,.32,'#344456',10,6);sphere(X,.32,0,.072,.19,.19,'#9eafbd',8,5)}box(0,.20,.34,.45,.08,.23,'#526578');box(0,.32,.16,.40,.15,.32,'#405474');
+   for(const X of [-.32,.32]){sphere(X,.32,0,.065,.32,.32,'#344456',10,6);sphere(X,.32,0,.072,.19,.19,'#9eafbd',8,5)}box(0,.20,.34,.45,.08,.23,'#526578');box(0,.32,.16,.40,.15,.32,(g.uniform?.trousers??'#405474'));
   }else{
-   for(const side of [-1,1]){if(seated){box(side*.22*s,-.05,.10*s,.15*s,.15*s,.42*s,'#405474');box(side*.22*s,-.33*s,.27*s,.15*s,.35*s,.16*s,'#405474');box(side*.22*s,-.37*s,.34*s,.19*s,.12*s,.25*s,'#3a4148')}else{box(side*.12*s,.12,0,.17*s,.37*s,.19*s,'#405474');box(side*.12*s,.08,.05,.20*s,.13*s,.29*s,'#3a4148')}}
+   for(const side of [-1,1]){if(seated){box(side*.22*s,-.05,.10*s,.15*s,.15*s,.42*s,(g.uniform?.trousers??'#405474'));box(side*.22*s,-.33*s,.27*s,.15*s,.35*s,.16*s,(g.uniform?.trousers??'#405474'));box(side*.22*s,-.37*s,.34*s,.19*s,.12*s,.25*s,'#3a4148')}else{box(side*.12*s,.12,0,.17*s,.37*s,.19*s,(g.uniform?.trousers??'#405474'));box(side*.12*s,.08,.05,.20*s,.13*s,.29*s,'#3a4148')}}
    if(g.mobility==='cane'){rod([.38*s,.10,.18],[.38*s,bodyY+.25*s,.10],.035,'#98633f',6);box(.38*s,bodyY+.24*s,.10,.13,.06,.10,'#e7bf84')}
   }
   }

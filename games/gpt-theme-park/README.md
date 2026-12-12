@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.89
+# GPT Theme Park — v0.5.90
+
+JANITOR-01 enables three janitor applicants via the shared role catalogue, recruitment tabs, staff movement, two-point patrols, needs, lounges and roster/GPS. Green/cream uniform, cap, pouch and held mop use cached character geometry. Stable applicant IDs and roleId persist; legacy mechanic records retain compatibility. Only mechanics take ride repairs; janitor cleaning jobs are deferred to JANITOR-02. Browser/device verification outstanding.
 
 Placement uses the existing camera and build-status controls at the bottom centre, in place of the normal footer. Desktop help is larger and bolder; touch buttons remain compact and safe-area aware, and placement notifications appear above the world rather than over the buttons.
 
