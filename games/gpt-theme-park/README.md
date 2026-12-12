@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.38
+# GPT Theme Park — v0.5.39
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -245,3 +245,7 @@ All current placeable operational buildings now have construction metadata, cach
 ## v0.5.38 — Placement orientation
 
 Mouse wheel rotates directional or non-square assets by 90 degrees, including moves; Shift+wheel zooms and Ctrl/Meta+wheel preserve zoom. Normal browsing, path, land, track and removal modes retain zoom. R and the touch rotate button still work. A high-contrast yellow arrow on the front footprint edge reflects the actual snapped or manually rotated orientation, including invalid placements. Ride access arrows remain distinct. Explicit rotation locks shop frontage orientation until changing tool; automatic positional snapping still works. Future directional props declare `facing:true`. No save schema changes. Browser visual/device verification outstanding.
+
+## v0.5.39 — Skyloop thrills
+
+Skyloop keeps its 12 × 12 tile footprint, station, three cars, twelve seats, $8,500 construction and $9 default fare. The authored track rises to approximately 13.1 world units (previously 8.2), with a steeper drop, 8-unit-tall inversion, widened loop separation and raised return hill. A circuit takes 22 simulation seconds instead of 24; the shared track engine uses a stronger downhill speed profile. Loop supports follow sampled inversion attachments and the selection height is updated. Existing saved Skyloops automatically use the revised preset. The shared engine, save schema and queue/exit rules are unchanged.

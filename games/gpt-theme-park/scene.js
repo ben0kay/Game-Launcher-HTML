@@ -492,8 +492,13 @@ const ParkScene=(()=>{
    assignDelay(start,Math.floor(i*24/samples.length)*.11);
   }
   const inversionStart=verts.length/6;
-  // Inversion's distinctive A-frame legs and foundation caps (same support locations).
-  for(const X of [x+.4,x+6.6]){for(const Z of [z-8.6,z-3.4]){box(X,.047,Z,.88,.19,.88,'#b5b9ad');box(X,.237,Z,.62,.11,.62,'#d4d6c9')}rod([X,.35,z-8.6],[X,5.9,z-6.0],.19,support,6);rod([X,.35,z-3.4],[X,5.9,z-6.0],.19,support,6);rod([X,1.65,z-7.88],[X,1.65,z-4.12],.075,blue,5)}
+  // Loop support attachment points follow the authored rail spine.
+  const loop=samples.filter(p=>p.loop);
+  for(const [fraction,outer] of [[.22,-1],[.72,1]]){
+   const p=loop[Math.floor(loop.length*fraction)],foot=at(p,0,-.36),Z=z+p.z+outer*2.2,X=foot[0];
+   for(const dx of [-.65,.65]){box(X+dx,.047,Z,.88,.19,.88,'#b5b9ad');box(X+dx,.237,Z,.62,.11,.62,'#d4d6c9');rod([X+dx,.35,Z],[X,foot[1],Z],.16,support,6)}
+   rod([X,foot[1],Z],foot,.17,support,6);rod([X,.35,Z],[X,foot[1],Z],.12,blue,5);
+  }
   assignDelay(inversionStart,Math.floor(samples.findIndex(p=>p.loop)*24/samples.length)*.11);
   }
   if(part!=='track'){

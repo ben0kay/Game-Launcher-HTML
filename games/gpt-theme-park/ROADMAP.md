@@ -461,3 +461,9 @@ Skyloop uses an independent closed-circuit motion engine and retains the origina
 **Implemented v0.5.37.** Existing operational assets share the construction clock, perimeter hoarding, cached staged geometry and readiness checks. See [building creation standard](docs/building-creation.md). Paths/scenery retain lightweight placement.
 
 Placement orientation (v0.5.38): shared directional metadata, wheel rotation, manual frontage lock, high-contrast front arrow and mobile rotate control preservation.
+
+### Skyloop starter coaster thrill pass
+
+**Implemented — v0.5.39** · `gpt-park-skyloop-thrills`
+
+Taller lift, steeper descent, enlarged inversion and faster 22-second circuit within the original footprint. Skyloop remains the compact starter coaster; larger layouts and custom track construction remain future work.
