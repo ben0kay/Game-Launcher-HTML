@@ -450,7 +450,7 @@ const ParkModel=(()=>{
   if(!maintainable(b)||!shutdownReasons.includes(reason))return false;
   if(reason==='manual')b.open=!active;
   else if(active)b[reason]=true;
-  else delete b[reason];
+  else {delete b[reason];if(reason==='breakdown')delete b.repairWork;}
   return true;
  }
  function copyLifecycle(b,source){
@@ -459,6 +459,8 @@ const ParkModel=(()=>{
   for(const key of ['durabilityBonus','resistanceBonus'])if(Number.isFinite(source[key]))b[key]=Math.max(-100,Math.min(100,source[key]));
   if(Number.isFinite(source.wearMultiplier))b.wearMultiplier=Math.max(.8,Math.min(2.25,source.wearMultiplier));
   for(const reason of ['breakdown','hazard'])if(source[reason]===true)b[reason]=true;
+  if(b.breakdown&&items[b.id]?.ride&&Number.isFinite(source.repairWork))
+   b.repairWork=Math.max(0,Math.min(1,source.repairWork));
  }
  // One pass per elapsed park minute, not per frame or guest.
  function tickWear(builds,minutes,random=Math.random,rideOperations=null){
@@ -489,9 +491,13 @@ const ParkModel=(()=>{
   }
  }
  const repairCost=b=>items[b.id]?.carnival?.maintenance.cost??Math.max(10,Math.ceil((items[b.id]?.cost??0)*.12*(100-condition(b))/100));
+ function finishRepair(b){
+  if(!maintainable(b)||constructing(b))return false;
+  b.condition=100;setDownReason(b,'breakdown',false);return true;
+ }
  function repairBuilding(b,state){
   if(!maintainable(b)||constructing(b)||(condition(b)>=100&&!b.breakdown)||state.cash<repairCost(b))return false;
-  state.cash-=repairCost(b);b.condition=100;setDownReason(b,'breakdown',false);return true;
+  state.cash-=repairCost(b);return finishRepair(b);
  }
  function buildingState(b,operation){
   if(operation?.evacuating||(isDown(b)&&(operation?.queue?.length||operation?.riders?.length)))return 'closing';
@@ -757,6 +763,6 @@ const ParkModel=(()=>{
  }
  function prefs(raw,reduced=false){return {...graphicsPrefs(raw),motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced,thoughtDisplay:['always','change','hidden'].includes(raw?.thoughtDisplay)?raw.thoughtDisplay:'always'}}
  function clock(minutes){const m=Math.floor(minutes)%1440;return {day:Math.floor(minutes/1440)+1,time:String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}}
- return {SAVE,PREF,FAVORITES,FAVORITE_LIMIT,canFavorite,normalizeFavorites,toggleFavorite,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,staffCandidates,buildingTagIds,buildingTags,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,rideMaxAge,setRideMaxAge,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,constructing,HOARD_RISE,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,maintainable,condition,conditionRating,durability,resistance,rideHappinessMultiplier,isDown,downReasons,setDownReason,tickWear,repairCost,repairBuilding,graphicsPreset};
+ return {SAVE,PREF,FAVORITES,FAVORITE_LIMIT,canFavorite,normalizeFavorites,toggleFavorite,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,staffCandidates,buildingTagIds,buildingTags,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,rideMaxAge,setRideMaxAge,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,constructing,HOARD_RISE,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,maintainable,condition,conditionRating,durability,resistance,rideHappinessMultiplier,isDown,downReasons,setDownReason,tickWear,repairCost,finishRepair,repairBuilding,graphicsPreset};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;

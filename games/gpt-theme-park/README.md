@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.86
+# GPT Theme Park — v0.5.87
+
+Broken rides dispatch the closest available mechanic by walking time. The mechanic waits for evacuation, follows the queue to the ride, repairs it and walks back out. Work starts at one park hour, scales by skill and ride cost, and continues from saved progress. Automatic repairs have no call-out fee.
 
 Ground detail is optional in Graphics settings. Low replaces the visible grass bands with subdued meadow variation and adds gentle path mottling. High adds close-up grain that fades when zooming out. The shared deterministic noise texture adds no geometry or draw calls.
 

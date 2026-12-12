@@ -58,3 +58,8 @@ Ride wear is usage-sensitive: `tickWear` reads phase and rider count from the ex
 ### Path and scenery placement
 
 Public paths use two selected corners (up to PATH_LIMIT × PATH_LIMIT); queues use a valid entrance or tail and straight end (PATH_LIMIT new tiles). Do not reintroduce drag-to-build for paths. Existing scenery overlays on public paving are legacy save-compatible; new scenery placements and moves must use unoccupied ground.
+
+
+### Staff service jobs
+
+A staff job provider supplies a worker role, an approach route from public paving, optional service waypoints, a safe-to-start check, a work duration and a completion callback. Ride repairs use the existing ride lane and wait for riders and queue occupants to clear. Keep job progress with the building and clear only the specific shutdown reason the job addresses. Preserve access until the worker returns to public paving.

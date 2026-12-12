@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.86 This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.87. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -365,11 +365,13 @@ This expands Major Plan 1’s staff and maintenance phase. Staff use their own r
 
 ### Phase 6B — Mechanics, construction and breakdowns
 
-**Planned** · `gpt-park-staff-construction`
+**Started — automatic ride breakdown repairs in v0.5.87** · `gpt-park-staff-construction`
 
 - Mechanics build placed buildings and rides. Pilot with Skyloop’s existing staged construction, then extend it through the same construction jobs. Show assigned crew, progress and why work is waiting. Keep the existing timed flow for parks with staffing disabled.
 - Mechanics also inspect, maintain and repair facilities and rides. Prioritize breakdowns over new work, finish or safely resolve any active ride cycle before repairs, and reopen only if the ride was previously open and has valid access. Preserve unfinished jobs on shift changes and save/load.
 - Use a Maintenance Depot for dispatch once the work loop is stable. Reuse the same jobs to install Major Plan 3 ride refits.
+
+The shared staff dispatcher reserves reachable breakdown jobs, routes mechanics through ride queues after evacuation, and preserves repair progress in park saves.
 
 ### Phase 6C — Scientists and the Research Lab
 

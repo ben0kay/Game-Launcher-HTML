@@ -39,7 +39,7 @@
  function isLand(){return selected==='land'}
  function isPath(){return !!selected&&M.items[selected].cat==='paths'}
  function isQueue(){return selected==='queue'}
- function queueBusy(q){const r=q&&visitors.rides.rides.get(M.ownerKey(q.ride));return !!(r&&(r.queue.length||r.riders.length))}
+ function queueBusy(q){const r=q&&visitors.rides.rides.get(M.ownerKey(q.ride));return !!(r&&(r.queue.length||r.riders.length||crew.protects(r.build)))}
  function pathPlan(a,b){if(!isQueue())return M.pathRect(state,selected,a,b,occupied);const plan=M.queuePlan(state,a,b,occupied);if(plan.ok&&queueBusy(M.queueStart(state,a,occupied)))return {...plan,ok:false,reason:'Close ride and let guests finish before extending queue'};return plan}
  // Queue handles share the model's authoritative endpoints, not the warning icons.
  const touchUI=matchMedia('(any-pointer: coarse)');
@@ -246,7 +246,7 @@
  }
  function paintGuests(){const stats=visitors.stats();hudValue('guest-count',stats.inside);paintInsights(stats);const t=visitors.transport?.stats();$('guest-entrance').textContent=visitors.network.roots.length?(t&&t.passengers?'Arrivals · '+t.parked+' parked cars':'Visitors arriving by road'):'Connect a path to the main gate';}
  function paintClock(){const c=M.clock(state.minutes);const phase=S.daylight(state.minutes).phase;$('day').textContent='Day '+c.day+' · '+phase;$('time').textContent=c.time;const symbol=$('clock-symbol');if(symbol){symbol.setAttribute('href',phase==='Night'||phase==='Dusk'?'#i-moon':'#i-sun');symbol.dataset.phase=phase}hudValue('cash','$'+state.cash.toLocaleString('en-US'));for(const b of document.querySelectorAll('[data-speed]'))b.setAttribute('aria-pressed',String(+b.dataset.speed===state.speed))}
- function rebuild(){buildingProjects=state.builds.filter(M.constructing);visitors.updateNetwork(state.builds);crew.sync(state.builds,visitors.network);paintGuests();occupied=M.occupancy(state);revision++;paintClock();updateGhost();invalidate()}
+ function rebuild(){buildingProjects=state.builds.filter(M.constructing);visitors.updateNetwork(state.builds);crew.sync(state.builds,visitors.network,visitors.rides.rides);paintGuests();occupied=M.occupancy(state);revision++;paintClock();updateGhost();invalidate()}
  function showPark(s,name=null){showInsight(null);stopParkAudio();clearThoughts();currentMap=name;renderCount=0;perfStart=0;state=M.normalize(s)||M.defaults();crew=ParkStaff.create(state);closeStaff();inPark=true;pathFX.clear();fx=null;visitors=V.create({cap:phone.matches?20:36,vehicleArrivals:true,onPayment:fee=>{state.cash+=fee;paintClock()}});closeGuest();closeStructure();lastGuestPaint=0;document.body.classList.add('park-active');$('title-screen').hidden=true;$('park-screen').hidden=false;setCategory(null);syncViewport();if(phone.matches)S.entrance();else S.fit(state.parcels);lastPointer=null;rebuild();lastMinute=Math.floor(state.minutes);$('return-menu').focus({preventScroll:true});invalidate()}
  function showTitle(){S.cancelFocus?.();showInsight(null);stopParkAudio();inPark=false;closeStaff();closeStructure();pathFX.clear();fx=null;closeGuest();clearThoughts();clearRideMarkers();document.body.classList.remove('park-active');clearTool();syncViewport();$('park-screen').hidden=true;$('title-screen').hidden=false;refreshLoad();$('new-park').focus({preventScroll:true});invalidate()}
  function openSave(leave=false){
@@ -414,7 +414,7 @@
  }
  function demolitionSafety(plan){
   if(!plan.ok)return plan.reason;
-  if(plan.removed.some(b=>crew.protects(b)))return 'Let staff leave the lounge before demolishing it or its access';
+  if(plan.removed.some(b=>crew.protects(b))||plan.removed.some(b=>M.publicPath(b.id))&&crew.protectsAccess(plan.builds))return 'Staff are using this building or need its access path';
   if(!visitors.canRemoveBatch(state.builds,plan.removed))return 'Guests are using these objects or need the selected paths to reach the exit';
   return '';
  }
@@ -738,7 +738,7 @@
   clearTool();category=null;$('category-panel').hidden=true;selectedStructure=b;$('structure-panel').hidden=false;document.querySelector('.bottom-tools').hidden=true;document.querySelector('.camera-tools').hidden=true;$('build-status').hidden=true;paintStructure(true);syncViewport();invalidate();
  }
  function canEditStructure(b){
-  if(crew.protects(b)){toast('Let staff leave the lounge before editing it or its access');return false}
+  if(crew.protects(b)||M.publicPath(b.id)&&crew.protectsAccess(state.builds.filter(item=>item!==b))){toast('Staff are using this building or need its access path');return false}
   if(visitors.canRemove(state.builds,b))return true;
   const item=M.items[b.id];
   toast(item.ride||b.id==='queue'?'Close the ride and let guests finish before editing it.':
@@ -881,9 +881,19 @@
     $('building-down-reasons').textContent=reasons.map(reason=>({manual:'Manual closure',breakdown:'Breakdown',hazard:'Hazard'}[reason])).join(' · ')||'No shutdown reasons';
     $('building-manual').hidden=!!r||!!game;
     $('building-manual').textContent=b.open===false?'Open building':'Close building';
-    $('building-repair').hidden=!!game;
+    const automatic=!!r&&reasons.includes('breakdown'),repairStatus=$('building-repair-status');
+    repairStatus.hidden=!automatic;
+    if(automatic){
+     const {worker,phase,connected,progress,minutes,severity}=crew.repairInfo(b);
+     const status=worker?({approach:worker.name+' is on the way',waiting:'Waiting for riders and queue to clear',
+      enter:worker.name+' is walking to the ride',work:worker.name+' repairing · '+Math.floor(progress*100)+'%',
+      exit:'Repair complete · mechanic leaving'})[phase]:
+      !connected?'Connect the ride’s public access':!crew.workers.length?'Hire a mechanic at the Recruitment Centre':'Waiting for an available mechanic';
+     repairStatus.textContent=status+' · '+minutes+' park min of work · '+severity.toFixed(1)+'× complexity';
+    }
+    $('building-repair').hidden=!!game||automatic;
     $('building-repair').textContent='Repair · $'+M.repairCost(b).toLocaleString('en-US');
-    $('building-repair').disabled=!!construction||!!(r&&(r.queue.length||r.riders.length||r.evacuating))||M.condition(b)>=100&&!b.breakdown||state.cash<M.repairCost(b);
+    $('building-repair').disabled=automatic||!!construction||!!(r&&(r.queue.length||r.riders.length||r.evacuating))||M.condition(b)>=100&&!b.breakdown||state.cash<M.repairCost(b);
    }
   indicator.dataset.state=stateName;
   indicator.textContent={active:'Active',closing:M.isDown(b)?'Closing':'Reopening',closed:'Closed',hazard:'Hazard closure',
