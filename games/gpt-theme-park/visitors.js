@@ -367,7 +367,7 @@ const ParkVisitors=(()=>{
    if(g.visitTime-g.lastDepartureCheck+1e-6<departureInterval(g,open,balance))return;
    g.lastDepartureCheck=g.visitTime;
    const shop=['headingShop','shopLine','shopEntry','shopInside'].includes(g.stage)?shops.shops.get(g.shopId):null;
-   const service=shop?.access&&shop.build.open!==false?shop.def:null;
+   const service=shop?.access&&!M.isDown(shop.build)?shop.def:null;
    g.departureReason=departureDecision(g,service,open,random,balance);
   }
   function step(dt){

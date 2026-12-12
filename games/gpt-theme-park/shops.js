@@ -37,7 +37,7 @@ const ParkShops=(()=>{
  const capacity=shop=>shop.build.visitCapacity??shop.def.capacity;
  const duration=shop=>shop.build.visitSeconds??shop.def.seconds;
  function canEnter(g,shop){
-  if(!shop?.access||shop.build.open===false||M.constructing(shop.build)||g.money<price(shop)||!eligible(g,shop.def))return false;
+  if(!shop?.access||M.isDown(shop.build)||M.constructing(shop.build)||g.money<price(shop)||!eligible(g,shop.def))return false;
   if(shop.def.indoor){
    if(needDriven(shop.def)?!wantsEffect(g,shop.def):g.lastIndoorShop===shop.id)return false;
    return (!shop.line.length&&shop.indoorGuests.length<capacity(shop))||shop.line.length<queueCapacity(shop);
@@ -147,7 +147,7 @@ const ParkShops=(()=>{
     }
     if(shop.def.indoor){
      // Cancel waiting guests safely; admitted guests finish their accepted service.
-     for(let i=shop.line.length-1;i>=0;i--){const g=shop.line[i];if(g.departureReason||shop.build.open===false||M.constructing(shop.build)){shop.line.splice(i,1);delete g.shopQuote;g.shopCooldown=6;leaveShop(shop,g,[])}}
+     for(let i=shop.line.length-1;i>=0;i--){const g=shop.line[i];if(g.departureReason||M.isDown(shop.build)||M.constructing(shop.build)){shop.line.splice(i,1);delete g.shopQuote;g.shopCooldown=6;leaveShop(shop,g,[])}}
      while(shop.line.length&&shop.indoorGuests.length<capacity(shop))enterIndoor(shop,shop.line.shift(),random);
      for(let i=0;i<shop.line.length;i++){const g=shop.line[i];walk(g,waitingPosition(shop,i),dt);g.heading=Math.atan2(-shop.front.dx,-shop.front.dz)}
      continue;

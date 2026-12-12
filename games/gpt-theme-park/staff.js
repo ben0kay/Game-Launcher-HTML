@@ -91,6 +91,7 @@ const ParkStaff=(()=>{
   function hire(centre,id){
    const candidate=M.staffCandidates[id];
    if(!candidate||!builds.includes(centre)||!M.items[centre.id]?.recruitment)return {ok:false,reason:'Select a Recruitment Centre'};
+   if(M.isDown(centre))return {ok:false,reason:'Recruitment centre is closed'};
    if(M.constructing(centre))return {ok:false,reason:'Wait for construction to finish'};
    if(workers.some(w=>w.record.id===id))return {ok:false,reason:'Already hired'};
    if(state.cash<candidate.cost)return {ok:false,reason:'Not enough cash'};
@@ -129,7 +130,7 @@ const ParkStaff=(()=>{
   function seekLounge(worker){
    let closest=null,distance=Infinity;
    for(const [b,lounge] of lounges){
-    if(!lounge.route||M.constructing(b)||b.open===false||occupied(b).length>=lounge.capacity)continue;
+    if(!lounge.route||M.constructing(b)||M.isDown(b)||occupied(b).length>=lounge.capacity)continue;
     if(worker.node!==lounge.entry&&lounge.route[worker.node]<0)continue;
     const d=Math.hypot(worker.x-lounge.door.x,worker.z-lounge.door.z);
     if(d<distance){closest=b;distance=d;}

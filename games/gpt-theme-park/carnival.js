@@ -20,7 +20,7 @@ const ParkCarnival=(()=>{
  function create(random=Math.random,staffCount=()=>0){
   let games=new Map(),net;
   const requests=new Map();
-  const available=g=>g.ready&&g.build.open!==false&&condition(g)>=g.def.maintenance.threshold&&staffCount(g.build)>=g.def.staffRequired;
+  const available=g=>g.ready&&!M.isDown(g.build)&&staffCount(g.build)>=g.def.staffRequired;
 
   function finishWalk(person,key){
    Object.assign(person,center(key),{node:key,target:null,previous:-1,stage:'wandering',carnivalId:null,turnWait:0});
@@ -149,7 +149,7 @@ const ParkCarnival=(()=>{
       if(game.time>=def.seconds-1e-6){
        const winner=game.players.reduce((best,p)=>p.rate>best.rate?p:best);
        game.winner=winner.slot;game.flash=2;game.sessions++;game.build.carnivalSessions=game.sessions;
-       game.build.condition=Math.max(0,condition(game)-def.maintenance.wear);
+       game.build.condition=Math.max(0,condition(game)-.005);
        for(const p of game.players){
         Needs.relieve(p.person,'stamina',-def.staminaCost);
         Needs.applyEvent(p.person,{moodBonus:def.enjoyment+(p===winner?def.winBonus:0),visitRelief:6});
@@ -182,7 +182,7 @@ const ParkCarnival=(()=>{
      if(!walk(person,center(game.entry),dt))continue;
      finishWalk(person,game.entry);game.exiting.splice(i,1);
     }
-    game.evacuating=game.build.open===false&&!!(game.players.length||game.exiting.length||game.waiting.some(e=>e.arrival));
+    game.evacuating=M.isDown(game.build)&&!!(game.players.length||game.exiting.length||game.waiting.some(e=>e.arrival));
    }
   }
   function protects(build,alternateNet){
@@ -195,7 +195,7 @@ const ParkCarnival=(()=>{
   function service(game,state){
    const cost=game.def.maintenance.cost;
    if(game.players.length||condition(game)>=100||state.cash<cost)return false;
-   state.cash-=cost;game.build.condition=100;return true;
+   return M.repairBuilding(game.build,state);
   }
   return {sync,reserve,advance,tick,protects,available,service,get games(){return games}};
  }

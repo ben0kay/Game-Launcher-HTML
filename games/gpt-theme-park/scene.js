@@ -1440,7 +1440,7 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
  if(barrierRevision!==revision){
   barrierRevision=revision;barrierCandidates=builds.filter(b=>ParkModel.items[b.id].cat!=='paths');
  }
- const closed=barrierCandidates.filter(b=>b.open===false&&ParkModel.buildingState(b,rides.get(ParkModel.ownerKey(b))||carnivals?.get(ParkModel.ownerKey(b)))==='closed');
+ const closed=barrierCandidates.filter(b=>ParkModel.isDown(b)&&['closed','broken','hazard'].includes(ParkModel.buildingState(b,rides.get(ParkModel.ownerKey(b))||carnivals?.get(ParkModel.ownerKey(b)))));
  const closedSet=new Set(closed),nextBarrierKey=revision+':'+closed.map(ParkModel.ownerKey).join(',');
  if(barrierKey!==nextBarrierKey){
   barrierKey=nextBarrierKey;

@@ -382,9 +382,51 @@ const ParkModel=(()=>{
   const c=items[id]?.construction;
   return c?c.shell+c.finish:0;
  }
+ // Shared building lifecycle: legacy open=false is manual closure.
+ const shutdownReasons=Object.freeze(['manual','breakdown','hazard']);
+ const maintainable=b=>{const i=items[b?.id];return !!(i&&(i.ride||i.service||i.carnival||i.staffRest||i.recruitment||i.amenity))};
+ const condition=b=>Math.max(0,Math.min(100,Number.isFinite(b?.condition)?b.condition:100));
+ const breakdownThreshold=b=>items[b.id]?.carnival?.maintenance.threshold??40;
+ const isDown=b=>!!b&&(b.open===false||b.breakdown===true||b.hazard===true||!!(items[b.id]?.carnival&&condition(b)<breakdownThreshold(b)));
+ function downReasons(b){return shutdownReasons.filter(reason=>reason==='manual'?b.open===false:reason==='breakdown'?b.breakdown===true||!!(items[b.id]?.carnival&&condition(b)<breakdownThreshold(b)):b.hazard===true)}
+ function setDownReason(b,reason,active){
+  if(!maintainable(b)||!shutdownReasons.includes(reason))return false;
+  if(reason==='manual')b.open=!active;
+  else if(active)b[reason]=true;
+  else delete b[reason];
+  return true;
+ }
+ function copyLifecycle(b,source){
+  if(!maintainable(b))return;
+  if(Number.isFinite(source.condition))b.condition=condition(source);
+  if(Number.isFinite(source.wearMultiplier))b.wearMultiplier=Math.max(.8,Math.min(2.25,source.wearMultiplier));
+  for(const reason of ['breakdown','hazard'])if(source[reason]===true)b[reason]=true;
+ }
+ // One pass per elapsed park minute, not per frame or guest.
+ function tickWear(builds,minutes,random=Math.random){
+  if(!Number.isFinite(minutes)||minutes<=0)return;
+  for(const b of builds){
+   if(!maintainable(b)||constructing(b))continue;
+   const item=items[b.id],ride=!!item.ride,mechanical=ride||!!item.carnival;
+   if(!Number.isFinite(b.wearMultiplier))b.wearMultiplier=ride&&random()<.15?1.5+random()*.75:.8+random()*.4;
+   const base=mechanical?1.2:.6,rate=isDown(b) ? .25 : 1;
+   b.condition=Math.max(0,condition(b)-base*b.wearMultiplier*minutes/1440*rate);
+   const threshold=breakdownThreshold(b);
+   if(mechanical&&!b.breakdown&&b.condition<=threshold){
+    const hazardPerHour=.01+.11*(1-b.condition/threshold);
+    if(b.condition<=0||random()<1-Math.exp(-hazardPerHour*minutes/60))setDownReason(b,'breakdown',true);
+   }
+  }
+ }
+ const repairCost=b=>items[b.id]?.carnival?.maintenance.cost??Math.max(10,Math.ceil((items[b.id]?.cost??0)*.12*(100-condition(b))/100));
+ function repairBuilding(b,state){
+  if(!maintainable(b)||constructing(b)||(condition(b)>=100&&!b.breakdown)||state.cash<repairCost(b))return false;
+  state.cash-=repairCost(b);b.condition=100;setDownReason(b,'breakdown',false);return true;
+ }
  function buildingState(b,operation){
-  if(operation?.broken)return 'broken';
-  if(operation?.evacuating||(b.open===false&&(operation?.queue?.length||operation?.riders?.length)))return 'closing';
+  if(operation?.evacuating||(isDown(b)&&(operation?.queue?.length||operation?.riders?.length)))return 'closing';
+  if(operation?.broken||downReasons(b).includes('breakdown'))return 'broken';
+  if(b.hazard===true)return 'hazard';
   if(b.open===false)return 'closed';
   if(constructing(b))return 'construction';
   if(operation&&!operation.ready)return 'setup';
@@ -535,6 +577,7 @@ const ParkModel=(()=>{
   setGuestPrice(build,b.price);
   if(item.carnival)copyCarnivalSettings(build,b);
   if(typeof b.open==='boolean')build.open=b.open;
+   copyLifecycle(build,b);
   return {ok:true,build,builds:[...work.builds,build],f,
    paving:shopPaving(work,build,map),sceneryBase:sceneryPaving(work,build,map)};
  }
@@ -560,7 +603,7 @@ const ParkModel=(()=>{
   }
   if(parcels.length)out.parcels=parcels;
  }
- const routes=[];const map=new Map();for(const raw of s.builds){if(!raw)return null;const b=raw.id==='recruitment'&&raw.layout!==2?{...raw,id:'recruitment_legacy'}:raw.id==='staff_lounge'&&raw.layout!==2?{...raw,id:'staff_lounge_legacy'}:s.version<3&&raw.id==='queue'?{...raw,id:'plaza'}:raw;const r=check(out,b.id,b.x,b.z,b.rot,map,true);if(!r.ok)return null;const n=out.builds.length,entry={id:b.id,x:b.x,z:b.z,rot:b.rot};if(b.id==='recruitment'||b.id==='staff_lounge')entry.layout=2;if(constructing(b)&&b.completesAt>out.minutes)entry.completesAt=Math.min(b.completesAt,out.minutes+constructionTime(b.id));if(items[b.id].track)routes.push([entry,b.route]);setGuestPrice(entry,b.price);if(items[b.id].carnival)copyCarnivalSettings(entry,b);if(typeof b.open==='boolean')entry.open=b.open;if(b.id==='queue'){if(typeof b.owner!=='string'||!Number.isInteger(b.order)||b.order<0)return null;entry.owner=b.owner;entry.order=b.order}for(const key of Object.keys(visitLimits))setVisitSetting(entry,key,b[key]);out.builds.push(entry);register(map,entry,n)}
+ const routes=[];const map=new Map();for(const raw of s.builds){if(!raw)return null;const b=raw.id==='recruitment'&&raw.layout!==2?{...raw,id:'recruitment_legacy'}:raw.id==='staff_lounge'&&raw.layout!==2?{...raw,id:'staff_lounge_legacy'}:s.version<3&&raw.id==='queue'?{...raw,id:'plaza'}:raw;const r=check(out,b.id,b.x,b.z,b.rot,map,true);if(!r.ok)return null;const n=out.builds.length,entry={id:b.id,x:b.x,z:b.z,rot:b.rot};if(b.id==='recruitment'||b.id==='staff_lounge')entry.layout=2;if(constructing(b)&&b.completesAt>out.minutes)entry.completesAt=Math.min(b.completesAt,out.minutes+constructionTime(b.id));if(items[b.id].track)routes.push([entry,b.route]);setGuestPrice(entry,b.price);if(items[b.id].carnival)copyCarnivalSettings(entry,b);if(typeof b.open==='boolean')entry.open=b.open;copyLifecycle(entry,b);if(b.id==='queue'){if(typeof b.owner!=='string'||!Number.isInteger(b.order)||b.order<0)return null;entry.owner=b.owner;entry.order=b.order}for(const key of Object.keys(visitLimits))setVisitSetting(entry,key,b[key]);out.builds.push(entry);register(map,entry,n)}
  const access=accessMap(out);for(const b of out.builds)if(items[b.id].cat==='scenery'&&cells(footprint(b.id,b.x,b.z,b.rot)).some(k=>access.has(k)))return null;
  const validation={parcels:out.parcels,builds:out.builds.filter(b=>!publicPath(b.id))};
  for(const [b,raw] of routes){
@@ -618,6 +661,6 @@ const ParkModel=(()=>{
  }
  function prefs(raw,reduced=false){return {quality:[.75,1,1.5].includes(raw?.quality)?raw.quality:1,motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced,thoughtDisplay:['always','change','hidden'].includes(raw?.thoughtDisplay)?raw.thoughtDisplay:'always'}}
  function clock(minutes){const m=Math.floor(minutes)%1440;return {day:Math.floor(minutes/1440)+1,time:String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}}
- return {SAVE,PREF,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,staffCandidates,buildingTagIds,buildingTags,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,constructing,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock};
+ return {SAVE,PREF,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,staffCandidates,buildingTagIds,buildingTags,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,constructing,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,maintainable,condition,isDown,downReasons,setDownReason,tickWear,repairCost,repairBuilding};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;

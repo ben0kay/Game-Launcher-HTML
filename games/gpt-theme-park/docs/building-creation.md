@@ -42,3 +42,7 @@ Reuse `channelSections` and ordered track arc length for channel highlights. The
 ### Indoor facilities with visible seating
 
 Optional `service.slots` declares building-centred world-unit offsets `x,z,y,heading` shared by geometry and the indoor seat allocator. Assign free seats only on arrival, keep overflow guests hidden, retain the common indoor capacity and fee, clear the seat on exit and use the normal door/approach path. `durationRange` gives simulation-second dwell bounds; existing per-building visitSeconds override is fixed. `maxCapacity` declares the allowed capacity override, `centerAccess` prefers the middle front path and `activity` can opt into a shared needs activity. Keep visible seated diners in the existing crowd batch, no separate per-table animation loop.
+
+### Condition and shutdown lifecycle
+
+Use `ParkModel.maintainable`, `condition`, `isDown`, `downReasons`, `setDownReason(build, reason, active)` and `repairBuilding`. Reasons are `manual`, `breakdown`, `hazard`; never clear unrelated reasons. Admission checks must use isDown, not the manual open flag. Rides finish/evacuate through their shared closure loop. Weather should set/clear hazard only. Mechanic jobs should use the shared repair foundation. Condition and multiplier survive save/relocation. Wear is advanced once per elapsed park minute, not per frame. Avoid a parallel building condition counter.

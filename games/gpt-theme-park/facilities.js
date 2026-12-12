@@ -42,7 +42,7 @@ const ParkFacilities=(()=>{
    for(const [guest,claim] of reservations)if(next.get(claim.site.id)!==claim.site)release(guest);
    sites=next;
   }
-  const open=site=>site.ready&&site.build.open!==false&&!M.constructing(site.build);
+  const open=site=>site.ready&&!M.isDown(site.build)&&!M.constructing(site.build);
   function advance(guest){
    const claim=reservations.get(guest);
    if(!claim)return false;
@@ -102,7 +102,7 @@ const ParkFacilities=(()=>{
     eligible:g=>g.money>=rides.price(r)&&(admits(g)||r.def.slots.some(s=>s.accessible))})},
    {find:id=>shops.shops.get(id),describe:s=>describe(s.build,{kind:'shop',price:shops.price(s),capacity:shops.capacity(s),
     duration:shops.duration(s),entry:s.access?.entry,exit:s.access?.entry,route:s.route,effects:s.def.effects,
-    occupied:s.def.indoor?s.indoorGuests.length:s.line.length,reserved:s.def.indoor?s.line.length:0,available:!!s.access&&s.build.open!==false&&!M.constructing(s.build),
+    occupied:s.def.indoor?s.indoorGuests.length:s.line.length,reserved:s.def.indoor?s.line.length:0,available:!!s.access&&!M.isDown(s.build)&&!M.constructing(s.build),
     busy:s.def.indoor?s.indoorGuests.length>=shops.capacity(s)&&s.line.length>=shops.queueCapacity(s):s.line.length>=shops.capacity(s),eligible:g=>shops.canEnter(g,s)})},
    {find:id=>carnival.games.get(id),describe:c=>describe(c.build,{kind:'carnival',price:Carnival.price(c),capacity:c.def.capacity,
     duration:c.def.seconds,entry:c.entry,exit:c.entry,route:c.route,effects:{enjoyment:true},reserved:c.waiting.length,

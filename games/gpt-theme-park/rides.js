@@ -55,7 +55,7 @@ const ParkRides=(()=>{
     if(exit&&!(exitKey>=0&&net.distance[exitKey]>=0))warnings.push({...exit,kind:'exit',label:'Connect the exit to the gate'});
     const ready=!!(!M.constructing(b)&&(!M.items[b.id].track||track)&&q?.complete&&!warnings.length);
     const previous=rides.get(id);
-    const r=previous?.build===b?previous:{id,phase:'loading',angle:0,time:0,sinceBoarding:0,queue:[],riders:[],cycles:0,condition:100,revenue:0};
+    const r=previous?.build===b?previous:{id,phase:'loading',angle:0,time:0,sinceBoarding:0,queue:[],riders:[],cycles:0,get condition(){return M.condition(this.build)},revenue:0};
     const queueLane=q?.complete?lane(q):null;
     const queueCapacity=queueLane?Math.floor(queueLane.length/QUEUE_SPACING)+1:0;
     Object.assign(r,{build:b,def,ready,track,duration,entryKey,exitKey,warnings,lane:queueLane,route:ready?routeMap(net,entryKey):null,queueCapacity});
@@ -64,10 +64,10 @@ const ParkRides=(()=>{
    }rides=next;
   }
   const price=r=>M.guestPrice(r.build)??r.def.price;
-  const open=r=>r.build.open!==false&&!r.evacuating;
+  const open=r=>!M.isDown(r.build)&&!r.evacuating;
   function setOpen(r,value){
-   r.build.open=value;
-   if(!value&&(r.queue.length||r.riders.length)){
+   M.setDownReason(r.build,'manual',!value);
+   if(M.isDown(r.build)&&(r.queue.length||r.riders.length)){
     r.evacuating=true;
     for(const guest of r.queue){guest.stage='queueExit';guest.thought='rideClosed';}
    }
@@ -173,7 +173,7 @@ const ParkRides=(()=>{
      const g=r.riders[i];if(g.wheelExitStep>r.wheelSteps)continue;
      delete g.wheelExitStep;discharge(g,r);r.riders.splice(i,1);
     }
-    if(r.wheelSteps%w.cars===0){r.cycles++;r.condition=Math.max(0,r.condition-.35)}
+    if(r.wheelSteps%w.cars===0){r.cycles++}
     return;
    }
    if(r.evacuating&&!r.queue.length&&!r.riders.length){r.evacuating=false;return}
@@ -189,12 +189,12 @@ const ParkRides=(()=>{
   function tick(dt,onPayment){
    for(const r of rides.values()){
     if(!r.ready)continue;
-    if(r.build.open===false&&(r.queue.length||r.riders.length))r.evacuating=true;
+    if(M.isDown(r.build)&&(r.queue.length||r.riders.length))r.evacuating=true;
     if(r.def.wheel){tickWheel(r,dt,onPayment);continue}
     if(r.phase==='running'){
      r.time+=dt;if(r.def.spinRate)r.angle=(r.angle+r.def.spinRate*dt)%(Math.PI*2);
      for(const g of r.riders)Object.assign(g,seat(r,g.seat));
-     if(r.time>=r.duration){for(const g of r.riders)discharge(g,r);r.riders=[];r.phase='loading';r.time=0;r.sinceBoarding=0;r.cycles++;r.condition=Math.max(0,r.condition-.35)}
+     if(r.time>=r.duration){for(const g of r.riders)discharge(g,r);r.riders=[];r.phase='loading';r.time=0;r.sinceBoarding=0;r.cycles++}
     }
     if(r.evacuating){
      clearQueue(r,dt);
