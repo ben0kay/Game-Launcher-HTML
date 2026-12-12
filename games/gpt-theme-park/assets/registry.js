@@ -25,12 +25,17 @@ const ParkAssetRegistry=(()=>{
    {key:'photoshops',title:'Photo Shops',symbol:'shop-photo'},
    {key:'premium_luxury',title:'Premium Luxury',symbol:'shop-premium'}
   ]},
-  scenery:{title:'Scenery',icon:'tree',groups:[
+  scenery:{title:'Scenery',icon:'tree',defaultGroup:'trees',groups:[
    {key:'trees',title:'Trees',icon:'tree'},
    {key:'flowers',title:'Flowers',icon:'flower'},
    {key:'shrubs',title:'Shrubs',icon:'shrubs'},
    {key:'furniture',title:'Furniture',icon:'bench'},
-   {key:'decor',title:'Decor',icon:'decor'}
+   {key:'lighting',title:'Lighting',icon:'lighting',future:['Ground lights','String lights']},
+   {key:'water',title:'Water',icon:'water',future:['Waterfall','Reflecting pool']},
+   {key:'fences',title:'Fences & Walls',icon:'fences',future:['Wooden fence','Iron railing','Stone wall']},
+   {key:'structures',title:'Structures',icon:'structures',future:['Pergola','Archway','Pavilion']},
+   {key:'decor',title:'Decor',icon:'decor',future:['Decorative rocks','Flagpole']},
+   {key:'theming',title:'Theming',icon:'theming',future:['Pirate props','Medieval props','Sci-fi props']}
   ]},
   facilities:{title:'Facilities',icon:'facility',defaultGroup:'staff',groups:[
    {key:'staff',title:'Staff',symbol:'i-staff',future:['Information booth']},

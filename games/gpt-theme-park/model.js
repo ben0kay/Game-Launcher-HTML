@@ -255,7 +255,11 @@ const ParkModel=(()=>{
   trees:['Trees','Tree scenery.'],flowers:['Flowers','Flower beds and floral scenery.'],
   shrubs:['Shrubs','Hedges, shrubs and ornamental planting.'],
   furniture:['Furniture','Benches, tables and other park furnishings.'],
-  decor:['Decor','Decorative structures and props.']
+  lighting:['Lighting','Decorative lamps and light fixtures; functional illumination is a separate capability.'],
+  fences:['Fences & Walls','Decorative fences, railings and walls; navigation blocking is not implied.'],
+  structures:['Structures','Gazebos, shelters, archways and other decorative structures.'],
+  decor:['Decor','Decorative structures and props.'],
+  theming:['Theming','Decorative props for themed areas of the park.']
  }).map(([id,[label,description]])=>[id,Object.freeze({id,label,description})])));
  const tagAlias=key=>key==='stamina'?'rest':key==='drink'?'drinks':key==='carnival'?'carnival-game':key;
  function buildingTagIds(id){

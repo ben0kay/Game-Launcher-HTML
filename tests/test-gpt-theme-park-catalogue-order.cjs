@@ -70,3 +70,18 @@ h.open('attractions');assert.equal(h.active(),'Carnival');assert.deepEqual(h.ids
 for(let i=1;i<attractionGroups.length;i++){const g=attractionGroups[i];h.tab(i);assert.deepEqual(h.ids(),[]);assert.equal(h.cards().length,g.future.length);for(let j=0;j<g.future.length;j++){const p=h.cards()[j];assert(p.disabled);assert(!p.dataset.build);assert(!p.click);assert.equal(p.children[1].children[0].textContent,g.future[j]);assert.equal(p.children[1].children[1].textContent,'Coming later');assert.equal(p.children[0].children[0].attrs.href,'#i-planned')}}
 h.open('shops');assert.equal(h.active(),'Gifts');h.open('attractions');assert.equal(h.active(),'Sports');
 console.log('Attractions groups, carnival compatibility, planned cards and selection memory passed.');
+
+const sceneryGroups=M.catalogue.scenery.groups;
+assert.deepEqual(sceneryGroups.map(g=>g.key),['trees','flowers','shrubs','furniture','lighting','water','fences','structures','decor','theming']);
+assert.deepEqual(sceneryGroups.map(g=>g.ids),[['tree','pine','birch','maple','palm'],['flower','roses','tulips','sunflowers','flower_island'],['shrub','hedge','topiary','ornamental_grass','hedge_row'],['bench','iron_bench','picnic'],['lantern','tall_lamp'],['fountain','grand_fountain','lily_pond'],[],['garden_gazebo'],['statue'],[]]);
+assert.equal(M.catalogue.scenery.ids.length,25);assert.equal(new Set(M.catalogue.scenery.ids).size,25);
+assert.equal(M.catalogue.scenery.defaultGroup,'trees');assert.match(css,/#category-panel\[data-category=scenery\] \.scenery-tab\{flex:1 0 auto;min-width:84px\}/);
+h.open('scenery');assert.equal(h.active(),'Flowers');
+for(let i=0;i<sceneryGroups.length;i++){
+ const g=sceneryGroups[i];h.tab(i);assert.deepEqual(h.ids(),g.ids);assert(html.includes('id="scenery-'+g.icon+'"'));
+ for(const id of g.ids){assert(M.canFavorite(id));assert.equal(M.items[id].cat,'scenery');}
+ const planned=g.future||[];assert.equal(h.cards().length,g.ids.length+planned.length);
+ for(let j=0;j<planned.length;j++){const p=h.cards()[g.ids.length+j];assert(p.disabled);assert(!p.dataset.build);assert(!p.click);assert.equal(p.children[1].children[0].textContent,planned[j]);assert.equal(p.children[1].children[1].textContent,'Coming later');assert.equal(p.children[0].children[0].attrs.href,'#i-planned');assert(!M.items[planned[j]]);}
+}
+h.open('facilities');assert.equal(h.active(),'Security');h.open('scenery');assert.equal(h.active(),'Theming');
+console.log('Scenery ten groups, 25 stable assets, planned cards, icons, horizontal tab sizing and group memory passed.');

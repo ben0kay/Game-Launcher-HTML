@@ -56,15 +56,15 @@ const ParkAssetDefinitions=(()=>{
   {id:'iron_bench',catalogueOrder:16,catalogueGroup:'furniture',capabilities:{placement:'scenery',maintenance:'condition'},facing:true,name:"Ornate bench",cat:'scenery',w:1,h:1,cost:110,height:0.85,tags:['seating'],amenity:benchRest},
   {id:'picnic',catalogueOrder:17,catalogueGroup:'furniture',capabilities:{placement:'scenery'},name:"Picnic table",cat:'scenery',w:1,h:1,cost:145,height:0.85,tags:['seating']},
   {id:'bin',catalogueOrder:0,catalogueGroup:'waste',catalogueCategory:'facilities',capabilities:{placement:'scenery'},facing:true,name:"Park bin",cat:'scenery',w:1,h:1,cost:35,height:0.82,tags:['waste-disposal']},
-  {id:'lantern',catalogueOrder:20,catalogueGroup:'decor',capabilities:{placement:'scenery'},name:"Garden lantern",cat:'scenery',w:1,h:1,cost:85,height:2.15},
-  {id:'tall_lamp',catalogueOrder:21,catalogueGroup:'decor',capabilities:{placement:'scenery'},name:"Tall park lamp",cat:'scenery',w:1,h:1,cost:160,height:3.5},
-  {id:'fountain',catalogueOrder:22,catalogueGroup:'decor',capabilities:{placement:'scenery'},name:"Stone fountain",cat:'scenery',w:1,h:1,cost:240,height:1.55},
+  {id:'lantern',catalogueOrder:20,catalogueGroup:'lighting',capabilities:{placement:'scenery'},name:"Garden lantern",cat:'scenery',w:1,h:1,cost:85,height:2.15},
+  {id:'tall_lamp',catalogueOrder:21,catalogueGroup:'lighting',capabilities:{placement:'scenery'},name:"Tall park lamp",cat:'scenery',w:1,h:1,cost:160,height:3.5},
+  {id:'fountain',catalogueOrder:22,catalogueGroup:'water',capabilities:{placement:'scenery'},name:"Stone fountain",cat:'scenery',w:1,h:1,cost:240,height:1.55},
   {id:'statue',catalogueOrder:23,catalogueGroup:'decor',capabilities:{placement:'scenery'},name:"Star monument",cat:'scenery',w:1,h:1,cost:190,height:2.4},
-  {id:'grand_fountain',catalogueOrder:24,catalogueGroup:'decor',capabilities:{placement:'scenery'},name:"Grand fountain",cat:'scenery',w:2,h:2,cost:620,height:2.8},
+  {id:'grand_fountain',catalogueOrder:24,catalogueGroup:'water',capabilities:{placement:'scenery'},name:"Grand fountain",cat:'scenery',w:2,h:2,cost:620,height:2.8},
   {id:'flower_island',catalogueOrder:9,catalogueGroup:'flowers',capabilities:{placement:'scenery'},name:"Flower island",cat:'scenery',w:2,h:2,cost:210,height:0.9},
-  {id:'garden_gazebo',catalogueOrder:19,catalogueGroup:'furniture',capabilities:{placement:'scenery'},name:"Garden gazebo",cat:'scenery',w:2,h:2,cost:480,height:3.4,tags:['seating', 'shelter']},
+  {id:'garden_gazebo',catalogueOrder:19,catalogueGroup:'structures',capabilities:{placement:'scenery'},name:"Garden gazebo",cat:'scenery',w:2,h:2,cost:480,height:3.4,tags:['seating', 'shelter']},
   {id:'hedge_row',catalogueOrder:14,catalogueGroup:'shrubs',capabilities:{placement:'scenery'},name:"Long hedge",cat:'scenery',w:2,h:1,cost:110,height:1.1},
-  {id:'lily_pond',catalogueOrder:25,catalogueGroup:'decor',capabilities:{placement:'scenery'},name:"Lily pond",cat:'scenery',w:3,h:2,cost:540,height:1}
+  {id:'lily_pond',catalogueOrder:25,catalogueGroup:'water',capabilities:{placement:'scenery'},name:"Lily pond",cat:'scenery',w:3,h:2,cost:540,height:1}
   ];
 })();
 if(typeof module!=='undefined')module.exports=ParkAssetDefinitions;

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.106
+# GPT Theme Park — v0.5.107
+
+Scenery now has ten registry-defined groups: Trees, Flowers, Shrubs, Furniture, Lighting, Water, Fences & Walls, Structures, Decor and Theming. The 25 existing scenery assets are retained; lamps, fountains/pond and gazebo move to the appropriate groups, while Park bin remains under Facilities → Waste. Fifteen planned items use the shared disabled Coming later cards, without asset IDs or gameplay. The existing tab strip scrolls horizontally at narrow widths. Models, prices, footprints, placement, saves and favorites remain unchanged. Building tags and Guide reflect the new groups. Browser/device verification outstanding.
 
 The public Flat ride tag is removed from building inspectors and the Guide. Gentle, Family, Children and other classifications remain; internal ride mechanics, preferences, categories and saves are unchanged.
 

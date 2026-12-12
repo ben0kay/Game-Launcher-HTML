@@ -11,9 +11,9 @@ assert.deepEqual(catalogue,M.catalogue);
 assert.deepEqual(catalogue.rides.ids,['coaster','splash','carousel','ferris_wheel','mini_roundabout']);
 assert.deepEqual(catalogue.shops.ids,['burger','restaurant','lemonade','balloon_shop']);
 assert.deepEqual(catalogue.facilities.groups[0].ids,['recruitment','staff_lounge']);
-assert.deepEqual(catalogue.scenery.groups.map(group=>group.key),['trees','flowers','shrubs','furniture','decor']);
+assert.deepEqual(catalogue.scenery.groups.map(group=>group.key),['trees','flowers','shrubs','furniture','lighting','water','fences','structures','decor','theming']);
 assert.deepEqual(catalogue.scenery.groups.find(group=>group.key==='furniture').ids,
- ['bench','iron_bench','picnic','garden_gazebo']);
+ ['bench','iron_bench','picnic']);
 assert.equal(items.ferris_wheel_legacy.w,6);
 assert.equal(items.ferris_wheel.w,8);
 assert(!catalogue.rides.ids.includes('ferris_wheel_legacy'));

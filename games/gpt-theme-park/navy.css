@@ -406,3 +406,7 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
 @media(max-width:760px){#staff-window{max-height:55dvh}.staff-roster-row .staff-gps{min-height:44px}.staff-filters select{min-height:34px}}
 
 #building-repair-status{flex-basis:100%;color:#f1d492}
+
+/* Ten scenery tabs remain on one scrollable row rather than shrinking their labels. */
+#category-panel[data-category=scenery] .scenery-tab{flex:1 0 auto;min-width:84px}
+@media(max-width:760px){#category-panel[data-category=scenery] .scenery-tab{min-width:76px;padding-inline:5px}}
