@@ -82,12 +82,23 @@ const ParkCarnival=(()=>{
      if(guest!==leader&&guest.groupId===leader.groupId&&(guest.target??guest.node)===(leader.target??leader.node)&&qualifies(guest,game))party.push(guest);
     }
    }
-   for(const person of party){
-    const booking={person,party:leader.id,game,remaining:32,arrival:false,settled:false};
-    game.waiting.push(booking);requests.set(person,booking);
-    person.carnivalId=game.id;person.stage='headingCarnival';person.thought='carnivalWait';
-    if(person.target==null)advance(person);
-   }
+   for(const person of party)reserveAt(person,game,leader.id);
+   return true;
+  }
+  function reserveAt(person,game,party=person.id){
+   if(requests.has(person)||!available(game)||game.waiting.length>=limit(game)||!qualifies(person,game))return false;
+   const booking={person,party,game,remaining:32,arrival:false,settled:false};
+   game.waiting.push(booking);requests.set(person,booking);
+   person.carnivalId=game.id;person.stage='headingCarnival';person.thought='carnivalWait';
+   if(person.target==null)advance(person);
+   return true;
+  }
+  function cancelWaiting(person,game){
+   const entry=requests.get(person),index=game.waiting.indexOf(entry);
+   if(index<0)return false;
+   game.waiting.splice(index,1);
+   if(entry.arrival)sendOut(game,person);
+   else cancel(entry);
    return true;
   }
   function advance(person){
@@ -197,7 +208,7 @@ const ParkCarnival=(()=>{
    if(game.players.length||condition(game)>=100||state.cash<cost)return false;
    return M.repairBuilding(game.build,state);
   }
-  return {sync,reserve,advance,tick,protects,available,service,get games(){return games}};
+  return {sync,reserve,reserveAt,cancelWaiting,qualifies,advance,tick,protects,available,service,get games(){return games}};
  }
  const stationX=(width,capacity,slot)=>(slot-(capacity-1)/2)*(width*1.65/capacity);
  return {create,stationX,local,price,limit,condition};

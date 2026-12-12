@@ -245,7 +245,7 @@ const ParkVisitors=(()=>{
   }
   function updateNetwork(builds){net=graph(builds);facilities.sync(builds,net)}
   function canRemove(builds,b){
-   if(rides.protects(builds,b,guests)||facilities.protects(b))return false;if(!isPath(b)||!guests.length)return true;
+   if(facilities.protects(b,null,{builds}))return false;if(!isPath(b)||!guests.length)return true;
    const n=graph(builds.filter(o=>o!==b));
    return !facilities.protects(b,n)&&guests.every(g=>g.stage==='outside'||g.stage==='gone'||((g.node===null||n.distance[g.node]>=0)&&(g.target===null||n.distance[g.target]>=0)));
   }
@@ -253,17 +253,9 @@ const ParkVisitors=(()=>{
   // Do not mutate guests, facilities, rides or the original park during planning.
   function canRemoveBatch(builds,removed){
    const cut=new Set(removed),remaining=builds.filter(b=>!cut.has(b));
-   for(const b of removed)if(facilities.protects(b))return false;
-   const active=[...rides.rides.values()].filter(r=>r.queue.length||r.riders.length);
-   const owners=new Set(active.map(r=>r.id));
-   if(removed.some(b=>active.some(r=>r.build===b)||b.id==='queue'&&owners.has(b.owner)))return false;
-   if(!removed.some(isPath))return true;
-   const n=graph(remaining),state={builds:remaining},map=active.length?M.occupancy(state):null;
-   for(const r of active){
-    const q=M.queueInfo(state,r.id,map);
-    if((!r.def.walkUp&&!q?.connections.some(p=>M.tileKey(p)===r.entryKey))||n.distance[r.entryKey]<0||n.distance[r.exitKey]<0)return false;
-   }
-   if(facilities.protects(null,n))return false;
+   const n=removed.some(isPath)?graph(remaining):null;
+   if(facilities.protectsBatch(builds,removed,n))return false;
+   if(!n)return true;
    return guests.every(g=>g.stage==='outside'||g.stage==='gone'||((g.node===null||n.distance[g.node]>=0)&&(g.target===null||n.distance[g.target]>=0)));
   }
   function setRideOpen(ride,value){

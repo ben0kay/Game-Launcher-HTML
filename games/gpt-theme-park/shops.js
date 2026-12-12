@@ -172,7 +172,7 @@ const ParkShops=(()=>{
    }
   }
   function join(g,shop) {
-   if(!canEnter(g,shop)||g.node!==shop.access.entry)return false;
+   if(g.shopQuote!==undefined||g.stage==='shopExit'||!canEnter(g,shop)||g.node!==shop.access.entry)return false;
    g.shopQuote=price(shop);
    if(shop.def.indoor){
     g.shopId=shop.id;g.target=null;g.shopExit=shop.access.entry;
@@ -182,6 +182,17 @@ const ParkShops=(()=>{
    }
    g.stage='shopLine';g.shopId=shop.id;g.target=null;g.shopExit=shop.access.exit;g.serviceTime=0;g.y=.15;
    shop.line.push(g);return true;
+  }
+  function cancelWaiting(g,shop,reason=6){
+   // Counter guests have already been admitted. Indoor queue entries can back out.
+   const index=shop.def.indoor?shop.line.indexOf(g):-1;
+   if(index<0)return false;
+   shop.line.splice(index,1);
+   cancel(g,shop,reason);
+   delete g.shopQuote;
+   g.shopCooldown=6;
+   leaveShop(shop,g,[]);
+   return true;
   }
   function tick(dt,pay) {
    for(const shop of shops.values()){
@@ -211,7 +222,7 @@ const ParkShops=(()=>{
     }
     if(shop.def.indoor){
      // Cancel waiting guests safely; admitted guests finish their accepted service.
-     for(let i=shop.line.length-1;i>=0;i--){const g=shop.line[i];if(g.departureReason||!shop.access||M.isDown(shop.build)||M.constructing(shop.build)){shop.line.splice(i,1);cancel(g,shop,g.departureReason?6:2);delete g.shopQuote;g.shopCooldown=6;leaveShop(shop,g,[])}}
+     for(let i=shop.line.length-1;i>=0;i--){const g=shop.line[i];if(g.departureReason||!shop.access||M.isDown(shop.build)||M.constructing(shop.build))cancelWaiting(g,shop,g.departureReason?6:2)}
      while(shop.line.length&&shop.indoorGuests.length<capacity(shop))enterIndoor(shop,shop.line.shift(),random);
      for(let i=0;i<shop.line.length;i++){const g=shop.line[i];walk(g,waitingPosition(shop,i),dt);g.heading=Math.atan2(-shop.front.dx,-shop.front.dz)}
      continue;
@@ -238,7 +249,7 @@ const ParkShops=(()=>{
    }
    return false;
   }
-  return {sync,wantsService,destination,audit,cancel,canEnter,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
+  return {sync,wantsService,destination,audit,cancel,cancelWaiting,canEnter,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
  }
  return {create};
 })();

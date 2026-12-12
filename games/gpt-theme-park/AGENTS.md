@@ -8,6 +8,7 @@ Scope: this directory. Also follow [repository AGENTS.md](../../AGENTS.md).
 - Existing plans and stable phase IDs: [ROADMAP.md](ROADMAP.md).
 - Source inventory and release history: [README.md](README.md).
 - UI and responsive changes: [UI standard](../../docs/standards/ui.md).
+- Facility provider and demand changes: [Facility provider contract](docs/facility-providers.md).
 - Runtime, storage and optimization: [runtime standard](../../docs/standards/runtime.md).
 - Testing and commits: [delivery standard](../../docs/standards/delivery.md).
 
@@ -32,3 +33,7 @@ Declare stable role metadata and applicants in `model.js` (`staffRoles`, `staffC
 Keep modules focused on one responsibility. Put asset data, shared gameplay rules, rendering and UI wiring in the files that own those concerns. When a feature has several cohesive parts, group them in a clearly named feature folder with descriptive filenames, as in `assets/definitions.js` and `assets/registry.js`. When touching a long file, first look for a natural extraction of the code you are changing, such as a definition table, validator or independent subsystem. Keep entry points and compatibility adapters thin. Use responsibility boundaries to decide where to split, and avoid unrelated file moves or arbitrary line limits.
 
 Document new module entry points in the game README. Keep classic browser scripts in dependency order, mirror versioned URLs in the offline precache and preserve CommonJS entry points used by tests. Check startup, saves and the affected gameplay when moving code.
+
+## Delivery to main
+
+Ben wants completed GPT Theme Park changes pushed to `main` as part of delivery. Fetch the latest `main`, preserve concurrent changes, run the relevant checks, and use a non-force update. Verify the published commit and report the actual CI status.

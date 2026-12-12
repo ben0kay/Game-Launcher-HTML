@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.96
+# GPT Theme Park — v0.5.97
+
+CORE-03 registers facilities through a shared lifecycle and aggregates demand from registered service needs. See the [facility provider contract](docs/facility-providers.md).
 
 Facilities replaces the Staff toolbar category with Staff, Hygiene, Medical, Waste, Utilities and Security. Existing recruitment, lounge, restroom and bin IDs and mechanics are unchanged; the toilet and bin are now found in Facilities rather than Shops or Scenery. A shared `future` list and disabled catalogue card renderer support planned items without registering them as buildings. No new operational facilities or cleaning mechanics are added.
 
@@ -290,7 +292,7 @@ Skyloop keeps its 12 × 12 tile footprint, station, three cars, twelve seats, $8
 
 ### Guest facilities and bench seating
 
-`facilities.js` exposes ride, shop, carnival and amenity availability through a common registry. Facility-specific engines continue to handle service delivery and payments. Park and ornate benches are free amenities with two local seat poses. Tired guests reserve a seat, approach from a connected path, recover stamina through the shared needs system and return to public paving. The inspector shows current occupancy and guests on their way.
+`facilities.js` adapts rides, shops, carnival games and amenities to the registry in `simulation/facilities/registry.js`. Demand reporting lives in `simulation/facilities/demand.js`; bench routing, reservations and local seat poses live in `simulation/facilities/amenities.js`. Facility-specific engines continue to handle service delivery and payments. Park and ornate benches are free amenities with two local seat poses. Tired guests reserve a seat, approach from a connected path, recover stamina through the shared needs system and return to public paving. The inspector shows current occupancy and guests on their way.
 
 ## v0.5.41 — Visitor thought display
 

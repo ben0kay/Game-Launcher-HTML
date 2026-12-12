@@ -684,7 +684,7 @@ Clean code and folder organization are mandatory deliverables of every CORE phas
 
 ### CORE-03 — Extensible facility & service registration
 
-**Partial foundation — shared facility descriptors exist** · `core-03`
+**Implemented in v0.5.97** · `core-03`
 
 - Extend ParkFacilities’ existing common descriptors into validated provider registration with lookup, enumeration, synchronization, occupancy/reservation, admission/eligibility, routing, availability, service effects and safe cancellation/protection hooks. Reuse ride, shop, carnival and amenity implementations, not a second facility engine. Remove fixed provider-family lists where practical.
 - Derive demand labels, counters and capacity aggregation from registered needs/providers rather than fixed four-need arrays. Preserve current demand statistics, guest prices, seat positions, queues and accessibility. Test an additional synthetic provider/need, close/remove behavior, no double payments or leaked reservations, and existing toilets/restaurants/benches.

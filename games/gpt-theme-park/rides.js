@@ -113,7 +113,7 @@ const ParkRides=(()=>{
   }
   function freeSeat(r,g,car=null){const occupied=new Set(r.riders.map(v=>v.seat));const free=r.def.slots.map((s,i)=>({s,i})).filter(({s,i})=>!occupied.has(i)&&(car===null||s.car===car));if(g.mobility==='wheelchair')return free.find(({s})=>s.accessible)?.i??-1;return (free.find(({s})=>!s.accessible)||free[0])?.i??-1}
   function join(g,r,onPayment=()=>{}){
-   if(!canApproach(g,r))return false;
+   if(!canApproach(g,r)||r.queue.includes(g)||r.riders.includes(g))return false;
    if(r.def.walkUp){
     if(g.node!==r.entryKey)return false;
     const slot=freeSeat(r,g);
@@ -245,7 +245,25 @@ const ParkRides=(()=>{
     }
    }
   }
-  function protects(builds,b,guests){
+  function cancelApproach(g,ride){
+   if(g.stage!=='headingRide'||g.rideId!==ride.id)return false;
+   g.stage='wandering';g.rideId=null;g.cooldown=3;
+   return true;
+  }
+  function protectsBatch(builds,removed,net){
+   const active=[...rides.values()].filter(r=>r.queue.length||r.riders.length);
+   if(!active.length)return false;
+   const owners=new Set(active.map(r=>r.id)),stations=new Set(active.map(r=>r.build));
+   if(removed.some(b=>stations.has(b)||b.id==='queue'&&owners.has(b.owner)))return true;
+   if(!net)return false;
+   const cut=new Set(removed),state={builds:builds.filter(b=>!cut.has(b))},map=M.occupancy(state);
+   return active.some(r=>{
+    const q=M.queueInfo(state,r.id,map);
+    return (!r.def.walkUp&&!q?.connections.some(p=>key(p)===r.entryKey))||
+     net.distance[r.entryKey]<0||net.distance[r.exitKey]<0;
+   });
+  }
+  function protects(builds,b){
    if(![...rides.values()].some(r=>r.queue.length||r.riders.length))return false;
    const altered=builds.filter(o=>o!==b),state={builds:altered},map=M.occupancy(state);
    for(const r of rides.values()){if(!r.queue.length&&!r.riders.length)continue;if(b===r.build||b.id==='queue'&&b.owner===r.id)return true;
@@ -258,7 +276,7 @@ const ParkRides=(()=>{
     }
    }return false;
   }
-  return {sync,destination,join,tick,protects,price,open,canRide,canApproach,hasWalkUpSpace,setOpen,get rides(){return rides}};
+  return {sync,destination,join,tick,protects,protectsBatch,cancelApproach,price,open,canRide,canApproach,hasWalkUpSpace,setOpen,get rides(){return rides}};
  }
  return {create,lane,sample,seat,trackPose,routeMap,wheelPose};
 })();

@@ -15,6 +15,17 @@ const ParkNeeds=(()=>{
   staffResting:{needRate:.12,staminaRate:5,moodRecovery:.45}
  };
  const rates={hunger:.68,thirst:.95,toilet:.60};
+ const services=new Map();
+ function registerServiceNeed({id,label,direction=-1}={}){
+  if(typeof id!=='string'||!/^[a-z][a-z0-9_-]*$/.test(id)||(typeof label!=='string'||!label.trim())||![-1,1].includes(direction))
+   throw new TypeError('Invalid service need');
+  if(services.has(id))throw new Error('Duplicate service need: '+id);
+  services.set(id,Object.freeze({id,label,direction}));
+ }
+ registerServiceNeed({id:'hunger',label:'Food'});
+ registerServiceNeed({id:'thirst',label:'Drinks'});
+ registerServiceNeed({id:'toilet',label:'Toilets'});
+ registerServiceNeed({id:'stamina',label:'Rest',direction:1});
  const balance={
   comfortable:55,uncomfortable:65,recovery:.30,discomfort:.026,
   boredomThreshold:40,boredomRate:.010,waitGrace:8,waitRate:.050,maxWaitPenalty:.75
@@ -37,8 +48,9 @@ const ParkNeeds=(()=>{
  }
 
  function relieve(guest,need,amount){
-  if(Object.hasOwn(rates,need))guest[need]=clamp(guest[need]-amount);
-  else if(need==='stamina')guest.stamina=clamp(guest.stamina+amount);
+  const service=services.get(need);
+  if(service&&Number.isFinite(guest[need])&&Number.isFinite(amount))
+   guest[need]=clamp(guest[need]+amount*service.direction);
  }
 
  function tick(guest,dt){
@@ -64,6 +76,6 @@ const ParkNeeds=(()=>{
   guest.mood=clamp(guest.mood+moodRate*dt);
  }
 
- return {applyEvent,relieve,tick,walkingPace,events};
+ return {applyEvent,relieve,tick,walkingPace,events,registerServiceNeed,serviceNeed:id=>services.get(id),serviceNeeds:()=>[...services.values()]};
 })();
 if(typeof module!=='undefined')module.exports=ParkNeeds;

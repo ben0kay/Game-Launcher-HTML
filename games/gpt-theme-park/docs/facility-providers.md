@@ -1,0 +1,18 @@
+# Facility providers
+
+`facilities.js` adapts the existing ride, shop, carnival and amenity engines to the common registry. Register a provider before the next network synchronization with `simulation.facilities.register(provider)`. The registry rejects duplicate or invalid provider IDs and checks its required hooks.
+
+| Hook | Responsibility |
+| --- | --- |
+| `find(id)`, `records()` | Find a live record by facility ID and enumerate live records. Built-in providers use the building owner key. |
+| `describe(record)` | Expose identity, entry and exit nodes, cached route, price, duration, effects, optional slots, capacity, occupancy, reservations, availability, busy state and an eligibility check. Use `waiting` only for reservations counted as waiting in Facility Demand. |
+| `sync(builds, net)` | Refresh records and routes when the build network changes. Preserve live records across unrelated edits and release invalid claims safely. |
+| `admit(guest, record, context)` | Validate current access, eligibility and capacity and make at most one reservation or admission. The service engine owns quote capture and the payment event. |
+| `cancel(guest, record)` | Release a cancellable claim and return whether it was released. Admitted guests can finish safely when required by the existing engine. |
+| `protects(build, alternateNet, context)` | Signal when deletion or changed access would strand a guest. An optional `protectsBatch(builds, removed, alternateNet)` supports providers, such as rides, that need to inspect the full proposed edit. |
+
+Use `get(id, providerId?)` or `all()` for current descriptors. An unqualified lookup keeps registration order for compatibility. Supply a provider ID when two providers share a facility ID. Admission and cancellation resolve the current live record at the time of the call. The visitor activity planner still controls which service a visitor seeks and how stages advance. Register a visitor activity when a new service needs custom decisions or movement.
+
+For a new reportable need, call `ParkNeeds.registerServiceNeed({id,label,direction})`. `direction` defaults to `-1` for relief that lowers a meter. Providers name that need in their descriptor's `effects` and can record misses with `simulation.facilities.reportMiss(guest, needId, reasonIndex)`. The provider or activity owns the need's trigger, guest initialization and any ongoing rate. Reporting derives rows and capacities from those registrations, and retains hourly deduplication and the 24-hour reporting window.
+
+Keep provider registration, routing and descriptor data out of the rendering loop. Store live bookings with the service engine. Keep durable settings on the existing building/save records.
