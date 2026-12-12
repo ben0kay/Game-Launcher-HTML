@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.38. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.40. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -197,14 +197,14 @@ Shared rules now drive bounded needs, comfort recovery, boredom and wait discomf
 
 ### Phase 5 — Reusable facility & service foundation
 
-**Started — multi-need shop effects and inspector tags in v0.5.12** · `gpt-park-visitor-05`
+**Implemented — shared facility registry in v0.5.40** · `gpt-park-visitor-05`
 
 - Extend the existing lemonade service and ride interfaces into a common facility registry with stable IDs, supported needs, eligibility, price, capacity, service duration, entry/exit points, reservation/occupancy and optional seat slots. Support free amenities as well as paid services, multiple need effects and clear busy/unavailable states.
 - Reuse existing build footprints, path access validation, cached route maps, inspectors and safe demolition. Keep existing assets and save IDs; prevent double charges, stranded guests or leaked reservations when facilities close or are removed.
 
 ### Phase 6 — Functional benches & rest areas
 
-**Started — seating tags in v0.5.13** · `gpt-park-visitor-06`
+**Started — functional park and ornate benches in v0.5.40** · `gpt-park-visitor-06`
 
 Benches, picnic tables and the garden gazebo now expose a shared Seating tag for future seat discovery.
 

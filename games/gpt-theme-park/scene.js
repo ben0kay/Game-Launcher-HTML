@@ -940,7 +940,7 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
  // Reuse small low-poly visitor templates; upload one dynamic crowd batch.
  const guestTemplates=new Map();
  function guestTemplate(g){
-  const seated=g.stage==='riding'&&!g.accessibleSeat&&g.mobility!=='wheelchair',cacheKey=seated?'seated':'normal';const cached=guestTemplates.get(g.id);if(cached?.key===cacheKey)return cached.data;
+  const seated=(g.stage==='riding'||g.stage==='resting')&&!g.accessibleSeat&&g.mobility!=='wheelchair',cacheKey=seated?'seated':'normal';const cached=guestTemplates.get(g.id);if(cached?.key===cacheKey)return cached.data;
   const saved=verts;verts=[];const s=g.scale,chair=g.mobility==='wheelchair',bodyY=chair?.45:seated?.12*s:.48*s;
   box(0,bodyY,0,.46*s,.60*s,.34*s,g.shirt);
   sphere(0,bodyY+.74*s,0,.26*s,.29*s,.25*s,g.skin,8,5);
@@ -966,8 +966,8 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
   const templates=guests.map(guestTemplate),count=templates.reduce((n,t)=>n+t.length,0);
   if(crowdData.length<count)crowdData=new Float32Array(Math.max(count,crowdData.length*2,1024));
   let o=0;
-  for(let k=0;k<guests.length;k++){const g=guests[k],t=templates[k],a=g.heading,c=Math.cos(a),s=Math.sin(a),bob=animate&&g.stage!=='riding'&&g.mobility!=='wheelchair'?Math.abs(Math.sin(g.walk))*.055:0;
-   for(let i=0;i<t.length;i+=6){let x=t[i],y=t[i+1],z=t[i+2];if(animate&&g.stage!=='riding'&&g.mobility!=='wheelchair'&&y<.48*g.scale){z+=Math.sin(g.walk+(x<0?Math.PI:0))*.11*(1-y/(.48*g.scale))}if(g.rideBasis){const {right,up,forward}=g.rideBasis;crowdData[o++]=g.x+x*right[0]+(y+.10)*up[0]+z*forward[0];crowdData[o++]=g.y+x*right[1]+(y+.10)*up[1]+z*forward[1];crowdData[o++]=g.z+x*right[2]+(y+.10)*up[2]+z*forward[2]}else{crowdData[o++]=g.x+x*c+z*s;crowdData[o++]=y+.10+(g.y||0)+bob;crowdData[o++]=g.z-x*s+z*c;}crowdData[o++]=t[i+3];crowdData[o++]=t[i+4];crowdData[o++]=t[i+5]}
+  for(let k=0;k<guests.length;k++){const g=guests[k],t=templates[k],a=g.heading,c=Math.cos(a),s=Math.sin(a),bob=animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.mobility!=='wheelchair'?Math.abs(Math.sin(g.walk))*.055:0;
+   for(let i=0;i<t.length;i+=6){let x=t[i],y=t[i+1],z=t[i+2];if(animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.mobility!=='wheelchair'&&y<.48*g.scale){z+=Math.sin(g.walk+(x<0?Math.PI:0))*.11*(1-y/(.48*g.scale))}if(g.rideBasis){const {right,up,forward}=g.rideBasis;crowdData[o++]=g.x+x*right[0]+(y+.10)*up[0]+z*forward[0];crowdData[o++]=g.y+x*right[1]+(y+.10)*up[1]+z*forward[1];crowdData[o++]=g.z+x*right[2]+(y+.10)*up[2]+z*forward[2]}else{crowdData[o++]=g.x+x*c+z*s;crowdData[o++]=y+.10+(g.y||0)+bob;crowdData[o++]=g.z-x*s+z*c;}crowdData[o++]=t[i+3];crowdData[o++]=t[i+4];crowdData[o++]=t[i+5]}
   }
   if(!visitorMesh)visitorMesh={buffer:gl.createBuffer(),count:0};gl.bindBuffer(gl.ARRAY_BUFFER,visitorMesh.buffer);gl.bufferData(gl.ARRAY_BUFFER,crowdData.subarray(0,count),gl.DYNAMIC_DRAW);visitorMesh.count=count/6;return visitorMesh;
  }

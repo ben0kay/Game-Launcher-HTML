@@ -132,6 +132,9 @@ const ParkModel=(()=>{
   }
   return [...result.values()];
  }
+ const benchRest={seconds:14,effects:{stamina:{recovery:true}},slots:[
+  {x:-.32,z:.02,y:.30},{x:.32,z:.02,y:.30}
+ ]};
  const items={
  carnival_water_blaster:{name:'Water Blaster Race',cat:'carnival',w:4,h:3,cost:1200,construction:{shell:5,finish:5,style:'assembly',lift:3.6},height:4.7,
   carnival:{price:3,capacity:4,waitLimit:4,seconds:8,appeal:['family','gentle','competitive'],
@@ -152,7 +155,7 @@ const ParkModel=(()=>{
  lemonade:{name:'Lemonade stand',cat:'shops',w:2,h:2,cost:450,construction:{shell:3,finish:3,style:'assembly',lift:2},tags:['drinks'],service:{effects:{thirst:{threshold:60,relief:50}},price:3,seconds:1.5,capacity:2,unit:'drink',servedThought:'refreshed',moodBonus:12,visitRelief:8,seekWithoutShop:true}},
  balloon_shop:{name:'Balloon gift shop',cat:'shops',w:2,h:2,cost:850,height:4.25,tags:['gifts','souvenirs'],construction:{shell:4,finish:4,style:'shop'},service:{indoor:true,capacity:4,seconds:8,price:0,effects:{},servedThought:'browsed'}},
  burger:{name:'Burger stand',cat:'shops',w:2,h:2,cost:600,construction:{shell:3,finish:3,style:'assembly',lift:2},tags:['food'],service:{effects:{hunger:{threshold:60,relief:55}},price:5,seconds:2,capacity:2,unit:'burger',servedThought:'fed'}},
- tree:{name:'Shade tree',cat:'scenery',w:1,h:1,cost:90},flower:{name:'Flower bed',cat:'scenery',w:1,h:1,cost:55},bench:{facing:true,name:'Park bench',cat:'scenery',w:1,h:1,cost:75,tags:['seating']},
+ tree:{name:'Shade tree',cat:'scenery',w:1,h:1,cost:90},flower:{name:'Flower bed',cat:'scenery',w:1,h:1,cost:55},bench:{facing:true,name:'Park bench',cat:'scenery',w:1,h:1,cost:75,tags:['seating'],amenity:benchRest},
  pine:{name:"Pine tree",cat:'scenery',w:1,h:1,cost:110,height:3.7},
  birch:{name:"Birch tree",cat:'scenery',w:1,h:1,cost:120,height:3.6},
  maple:{name:"Autumn maple",cat:'scenery',w:1,h:1,cost:135,height:2.9},
@@ -164,7 +167,7 @@ const ParkModel=(()=>{
  hedge:{name:"Trimmed hedge",cat:'scenery',w:1,h:1,cost:60,height:0.92},
  topiary:{name:"Topiary",cat:'scenery',w:1,h:1,cost:100,height:1.85},
  ornamental_grass:{name:"Ornamental grass",cat:'scenery',w:1,h:1,cost:40,height:0.8},
- iron_bench:{facing:true,name:"Ornate bench",cat:'scenery',w:1,h:1,cost:110,height:0.85,tags:['seating']},
+ iron_bench:{facing:true,name:"Ornate bench",cat:'scenery',w:1,h:1,cost:110,height:0.85,tags:['seating'],amenity:benchRest},
  picnic:{name:"Picnic table",cat:'scenery',w:1,h:1,cost:145,height:0.85,tags:['seating']},
  bin:{facing:true,name:"Park bin",cat:'scenery',w:1,h:1,cost:35,height:0.82,tags:['waste-disposal']},
  lantern:{name:"Garden lantern",cat:'scenery',w:1,h:1,cost:85,height:2.15},

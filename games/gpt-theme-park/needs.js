@@ -8,7 +8,7 @@ const ParkNeeds=(()=>{
  const riding={needRate:.65,staminaRate:-.12};
  const resting={needRate:.55,staminaRate:1.2};
  const activities={
-  headingCarnival:walking,wandering:walking,headingRide:walking,headingShop:walking,shopExit:{...walking,exploring:false},
+  restApproach:walking,headingRest:walking,headingCarnival:walking,wandering:walking,headingRide:walking,headingShop:walking,shopExit:{...walking,exploring:false},
   queue:waiting,shopLine:waiting,riding,resting,carnivalWait:waiting,carnivalPlay:{needRate:.6,staminaRate:0},
   staffWalking:{needRate:.32,staminaRate:-.95},staffIdle:{needRate:.20,staminaRate:0},
   staffResting:{needRate:.12,staminaRate:5,moodRecovery:.45}

@@ -249,3 +249,7 @@ Mouse wheel rotates directional or non-square assets by 90 degrees, including mo
 ## v0.5.39 — Skyloop thrills
 
 Skyloop keeps its 12 × 12 tile footprint, station, three cars, twelve seats, $8,500 construction and $9 default fare. The authored track rises to approximately 13.1 world units (previously 8.2), with a steeper drop, 8-unit-tall inversion, widened loop separation and raised return hill. A circuit takes 22 simulation seconds instead of 24; the shared track engine uses a stronger downhill speed profile. Loop supports follow sampled inversion attachments and the selection height is updated. Existing saved Skyloops automatically use the revised preset. The shared engine, save schema and queue/exit rules are unchanged.
+
+### Guest facilities and bench seating
+
+`facilities.js` exposes ride, shop, carnival and amenity availability through a common registry. Facility-specific engines continue to handle service delivery and payments. Park and ornate benches are free amenities with two local seat poses. Tired guests reserve a seat, approach from a connected path, recover stamina through the shared needs system and return to public paving. The inspector shows current occupancy and guests on their way.

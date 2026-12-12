@@ -633,6 +633,11 @@
   $('shop-visit-controls').hidden=!indoor;
   const lounge=crew.loungeInfo(b);
   $('lounge-inspector').hidden=!lounge;
+  if(i.amenity){
+   const facility=visitors.facilities.get(M.ownerKey(b));
+   $('structure-basic').textContent=facility?.available?facility.occupied+' / '+facility.capacity+' seated · '+facility.reserved+' on their way':'Connect the bench front to a public path';
+   return;
+  }
   if(lounge){
    $('structure-basic').textContent=construction?'Under construction · '+constructionETA(construction):lounge.connected?'Staff rest area':'Connect the lounge entrance to a public path';
    paintLounge(lounge);return;
