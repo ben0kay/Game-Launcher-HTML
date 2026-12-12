@@ -987,9 +987,10 @@
     lastPointer=null;canvas.classList.add('dragging');updateGhost();invalidate();return;
    }
    if(old?.middlePlacement){
-    // Horizontal travel is accumulated in 48 CSS-pixel quarter turns; retain the remainder.
-    const steps=Math.trunc((p.x-old.turnX)/48);
-    const record={...old,...p,moved:true,turnX:old.turnX+steps*48};
+    // Deliberate horizontal movement: a full 144 CSS pixels per quarter turn,
+    // in either direction. Retain the remainder so small reversals cannot flip the preview.
+    const quarterTurnPixels=144,steps=Math.trunc((p.x-old.turnX)/quarterTurnPixels);
+    const record={...old,...p,moved:true,turnX:old.turnX+steps*quarterTurnPixels};
     pointers.set(e.pointerId,record);
     if(steps&&old.rotateAsset&&placementActive()&&old.rotateAsset===(moving?.build?.id??selected)){
      rotateBuild(steps);

@@ -40,19 +40,23 @@ const scroll=(dy,shiftKey=false)=>handlers.wheel({deltaY:dy,shiftKey,clientX:100
 const mouse=(name,x,y=100,button=1)=>handlers[name]({pointerId:1,pointerType:'mouse',button,clientX:x,clientY:y,altKey:false,preventDefault(){}});
 const drag=(dx,button=1)=>{mouse('pointerdown',100,100,button);mouse('pointermove',100+dx,100,button);mouse('pointerup',100+dx,100,button)};
 api.set('burger',2);scroll(100);scroll(-100,true);assert.equal(api.read().rotation,2);assert(!api.read().manualRotation);assert.equal(zooms.length,2);assert(zooms[0]>1&&zooms[1]<1);
-mouse('pointerdown',100);mouse('pointermove',147);assert.equal(api.read().rotation,2);
-mouse('pointermove',148);assert.equal(api.read().rotation,3);assert(api.read().manualRotation);
+mouse('pointerdown',100);mouse('pointermove',148);assert.equal(api.read().rotation,2,'old threshold no longer rotates');
+mouse('pointermove',243);assert.equal(api.read().rotation,2);assert(!api.read().manualRotation);
+mouse('pointermove',244);assert.equal(api.read().rotation,3);assert(api.read().manualRotation);
 assert.deepEqual(api.read().lastPointer,{x:100,y:100},'held preview stays anchored');
-mouse('pointermove',196);assert.equal(api.read().rotation,0);
-mouse('pointermove',148);assert.equal(api.read().rotation,3);
+mouse('pointermove',230);assert.equal(api.read().rotation,3,'small reverse does not snap');
+mouse('pointermove',101);assert.equal(api.read().rotation,3,'reverse needs full threshold');
+mouse('pointermove',100);assert.equal(api.read().rotation,2);
+mouse('pointermove',388);assert.equal(api.read().rotation,0,'two full steps');
+mouse('pointermove',244);assert.equal(api.read().rotation,3);
 scroll(100);assert.equal(api.read().rotation,3);assert.deepEqual(api.read().lastPointer,{x:100,y:100});
-mouse('pointerup',148);assert.deepEqual(api.read().lastPointer,{x:148,y:100});
+mouse('pointerup',244);assert.deepEqual(api.read().lastPointer,{x:244,y:100});
 assert.equal(pans.length,0);assert.equal(placements.length,0);
-api.set('carousel');drag(96);assert.equal(api.read().rotation,2);
-api.set(null);api.move('bench');drag(-48);assert.equal(api.read().rotation,3);
-for(const id of ['plaza','queue','land','tree']){api.set(id);drag(96);assert.equal(api.read().rotation,0,id);scroll(100)}
-api.set('carousel');api.track();drag(96);assert.equal(api.read().rotation,0);
-api.set(null);api.remove();drag(96);assert.equal(pans.length,0,'non-rotatable placement never pans on MMB');
+api.set('carousel');drag(288);assert.equal(api.read().rotation,2);
+api.set(null);api.move('bench');drag(-144);assert.equal(api.read().rotation,3);
+for(const id of ['plaza','queue','land','tree']){api.set(id);drag(288);assert.equal(api.read().rotation,0,id);scroll(100)}
+api.set('carousel');api.track();drag(288);assert.equal(api.read().rotation,0);
+api.set(null);api.remove();drag(288);assert.equal(pans.length,0,'non-rotatable placement never pans on MMB');
 api.set('burger');mouse('pointerdown',100);mouse('pointermove',100,180);assert.equal(api.read().rotation,0);mouse('pointercancel',100,180);assert.equal(api.read().lastPointer,null);
 drag(70,0);assert.equal(pans.length,1,'LMB still pans');drag(70,2);assert.equal(orbits.length,1,'RMB still orbits');
 api.set(null);drag(70);assert.equal(pans.length,2,'MMB pans in normal browsing');
