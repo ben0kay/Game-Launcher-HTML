@@ -10,7 +10,8 @@ const ParkNeeds=(()=>{
  const activities={
   wandering:walking,headingRide:walking,headingShop:walking,shopExit:{...walking,exploring:false},
   queue:waiting,shopLine:waiting,riding,resting,
-  staffWalking:{needRate:.32,energyRate:0},staffIdle:{needRate:.20,energyRate:0}
+  staffWalking:{needRate:.32,energyRate:-.95},staffIdle:{needRate:.20,energyRate:0},
+  staffResting:{needRate:.12,energyRate:5,moodRecovery:.45}
  };
  const rates={hunger:.68,thirst:.95,toilet:.60};
  const balance={
@@ -53,7 +54,7 @@ const ParkNeeds=(()=>{
   const discomfort=Math.max(guest.hunger,guest.thirst,guest.toilet,100-guest.energy);
   const recovery=discomfort<=balance.comfortable?balance.recovery:0;
   const waitPenalty=Math.min(balance.maxWaitPenalty,above(guest.needWait,balance.waitGrace)*balance.waitRate);
-  const moodRate=recovery-above(discomfort,balance.uncomfortable)*balance.discomfort
+  const moodRate=recovery+(activity.moodRecovery||0)-above(discomfort,balance.uncomfortable)*balance.discomfort
    -above(guest.boredom,balance.boredomThreshold)*balance.boredomRate-waitPenalty;
   guest.mood=clamp(guest.mood+moodRate*dt);
  }

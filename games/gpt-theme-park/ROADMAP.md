@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.21. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.22. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -328,7 +328,7 @@ This expands Major Plan 1’s staff and maintenance phase. Staff use their own r
 
 ### Phase 2 — Staff Lodge and rest breaks
 
-**Planned** · `gpt-park-staff-02`
+**Implemented — staff stamina, lounge breaks and early return in v0.5.22** · `gpt-park-staff-02`
 
 - Build a small Staff Lodge with four staff-only seats. Tired workers finish their current task, walk to a free seat, recover energy, then return to their assignment. Show occupancy and who is on break.
 - Reuse Plan 2’s resting activity, shared facilities and seat reservations as they become available. Keep the Lodge’s seat data compatible with that interface. A full or disconnected Lodge should prompt a clear warning and a retry without stranding workers.

@@ -37,7 +37,7 @@ for(let i=0;i<250;i++){
 }
 assert.deepEqual(seen.slice(0,3),[key(17,37),key(21,37),key(17,37)]);
 assert(worker.hunger>M.staffCandidates.maya.hunger);
-assert.equal(worker.energy,100,'stamina is deferred');
+assert(worker.energy<100,'walking uses stamina');
 const saved=M.normalize(structuredClone(park));
 assert.deepEqual(saved,park);
 const restored=Staff.create(saved);
@@ -54,3 +54,60 @@ park.cash=1;
 assert(!crew.hire(centre,'lucas').ok);
 assert.equal(park.cash,1);
 console.log('Mechanic hiring, entrance spawn, connected patrols, shared needs, route recovery and saves passed.');
+
+const restPark=M.defaults();
+const office=M.place(restPark,'recruitment',16,35).build;
+const lounge=M.place(restPark,'staff_lounge',21,35).build;
+assert(lounge);
+assert(M.placePaths(restPark,'plaza',point(16,37),point(23,37)).ok);
+assert.deepEqual(M.buildingTags('staff_lounge'),['Staff','Rest','Seating']);
+const restingCrew=Staff.create(restPark,()=>.5);
+const restNet=V.graph(restPark.builds);
+restingCrew.sync(restPark.builds,restNet);
+assert.equal(restingCrew.loungeInfo(lounge).capacity,4);
+const first=restingCrew.hire(office,'maya').worker;
+const second=restingCrew.hire(office,'lucas').worker;
+const front=key(21,37);
+for(const mechanic of [first,second]){
+ Object.assign(mechanic,V.center(front),{node:front,target:null,energy:25,mood:75});
+ assert(restingCrew.setPatrol(mechanic,[key(20,37),key(23,37)]));
+}
+// Use a single-seat fixture to verify the approach reservation prevents overbooking.
+const def=M.items.staff_lounge.staffRest;
+def.capacity=1;
+try{
+ restingCrew.sync(restPark.builds,restNet);
+ restingCrew.tick(.1);
+ assert(first.rest?.build===lounge);
+ assert.equal(second.rest,undefined);
+ for(let i=0;i<40&&first.stage!=='staffResting';i++)restingCrew.tick(.1);
+ assert.equal(first.stage,'staffResting');
+ assert.deepEqual(restingCrew.loungeInfo(lounge).occupants,[first]);
+ assert(restingCrew.protects(lounge));
+ assert(restingCrew.protects(restPark.builds.find(b=>M.tileKey(b)===front)));
+ const stamina=first.energy;
+ for(let i=0;i<20;i++)restingCrew.tick(.1);
+ assert(first.energy>stamina);
+ const mood=first.mood,unused=first.energy;
+ assert(restingCrew.eject(first));
+ assert(!restingCrew.eject(first));
+ assert.equal(first.energy,unused);
+ assert(first.mood<mood);
+ assert(Staff.walkingPace(first)<first.pace);
+ for(let i=0;i<50&&first.rest;i++)restingCrew.tick(.1);
+ assert.equal(first.rest,null);
+ assert(first.routes);
+ assert.deepEqual(first.record.patrol,[key(20,37),key(23,37)]);
+ for(let i=0;i<60&&!second.rest;i++)restingCrew.tick(.1);
+ assert(second.rest);
+ let recovered=false;
+ for(let i=0;i<450;i++){
+  restingCrew.tick(.1);
+  if(second.energy===100){recovered=true;break;}
+ }
+ assert(recovered);
+ for(let i=0;i<50&&second.rest;i++)restingCrew.tick(.1);
+ assert.equal(second.rest,null,'fully rested staff go back out automatically');
+ assert.deepEqual(M.normalize(structuredClone(restPark)),restPark,'stamina saves and reloads');
+}finally{def.capacity=4;}
+console.log('Staff Lounge capacity, reserved entry, recovery, early return, reduced pace and saved stamina passed.');

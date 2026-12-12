@@ -6,8 +6,18 @@ const ParkStaff=(()=>{
  const R=typeof ParkRides!=='undefined'?ParkRides:require('./rides.js');
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
 
+ const TIRED=35,EARLY_RETURN_COOLDOWN=12;
+ const walkingPace=worker=>worker.pace*(.55+.45*worker.energy/100);
+ function walkTo(worker,p,dt){
+  const dx=p.x-worker.x,dz=p.z-worker.z,distance=Math.hypot(dx,dz),step=walkingPace(worker)*dt;
+  if(distance>0){worker.heading=Math.atan2(dx,dz);worker.walk+=Math.min(distance,step)*5;}
+  if(distance<=step){Object.assign(worker,p);return true}
+  worker.x+=dx/distance*step;worker.z+=dz/distance*step;
+  return false;
+ }
+
  function create(state,random=Math.random){
-  let net=V.graph([]),builds=[];
+  let net=V.graph([]),builds=[],lounges=new Map();
   const workers=[];
   function make(record){
    const candidate=M.staffCandidates[record.id];
@@ -15,9 +25,14 @@ const ParkStaff=(()=>{
     skin:candidate.skin,hair:'#392d2a',mobility:'walking',x:0,z:0,y:0,heading:0,walk:0,
     stage:'staffIdle',node:null,target:null,previous:null,routes:null,goal:0,
     hunger:record.hunger??candidate.hunger,thirst:record.thirst??20,toilet:record.toilet??12,
-    energy:100,mood:record.mood??80,boredom:0};
+    energy:record.energy??100,mood:record.mood??80,boredom:0};
   }
   for(const record of state.staff||[])workers.push(make(record));
+
+  function frontagePath(front){
+   const path=[front.left,front.right].find(p=>M.inside(p.x,p.z)&&net.paths.has(M.tileKey(p)));
+   return path?M.tileKey(path):null;
+  }
 
   function placeAtEntrance(worker,preferred){
    const centre=preferred||builds.find(b=>b.id==='recruitment'&&M.ownerKey(b)===worker.record.home)||
@@ -28,8 +43,7 @@ const ParkStaff=(()=>{
     worker.x=front.x+front.dx*(front.edge-.4);
     worker.z=front.z+front.dz*(front.edge-.4);
     worker.heading=Math.atan2(front.dx,front.dz);
-    const path=[front.left,front.right].find(p=>M.inside(p.x,p.z)&&net.paths.has(M.tileKey(p)));
-    if(path)worker.target=M.tileKey(path);
+    worker.target=frontagePath(front);
    }else{
     const fallback=net.roots[0]??net.paths.values().next().value;
     if(fallback!==undefined){Object.assign(worker,V.center(fallback));worker.node=fallback;}
@@ -48,7 +62,22 @@ const ParkStaff=(()=>{
 
   function sync(nextBuilds,nextNet){
    builds=nextBuilds;net=nextNet;
+   lounges=new Map();
+   for(const b of builds){
+    const def=M.items[b.id].staffRest;
+    if(!def)continue;
+    const front=M.shopFront(b),entry=frontagePath(front);
+    lounges.set(b,{capacity:def.capacity,entry,route:entry===null?null:R.routeMap(net,entry),
+     door:{x:front.x+front.dx*(front.edge-.55),z:front.z+front.dz*(front.edge-.55)}});
+   }
    for(const worker of workers){
+    if(worker.rest&&!lounges.get(worker.rest.build)?.route){
+     const entry=worker.rest.entry;
+     worker.rest=null;
+     if(net.paths.has(entry)){Object.assign(worker,V.center(entry));worker.node=entry;worker.target=null;}
+     else placeAtEntrance(worker);
+     worker.stage='staffIdle';
+    }
     if(worker.node===null){
      if(worker.target===null||!net.paths.has(worker.target))placeAtEntrance(worker);
     }else if(!net.paths.has(worker.node))placeAtEntrance(worker);
@@ -83,8 +112,68 @@ const ParkStaff=(()=>{
    return true;
   }
 
+  function occupied(b){
+   return workers.filter(w=>w.rest?.build===b);
+  }
+  function loungeInfo(b){
+   const lounge=lounges.get(b);
+   if(!lounge)return null;
+   return {capacity:lounge.capacity,connected:lounge.entry!==null,
+    occupants:occupied(b).filter(w=>w.rest.phase==='resting')};
+  }
+  function protects(b){
+   return workers.some(w=>w.rest&&w.rest.phase!=='approach'&&
+    (w.rest.build===b||M.publicPath(b.id)&&M.tileKey(b)===w.rest.entry));
+  }
+  function seekLounge(worker){
+   let closest=null,distance=Infinity;
+   for(const [b,lounge] of lounges){
+    if(!lounge.route||b.open===false||occupied(b).length>=lounge.capacity)continue;
+    if(worker.node!==lounge.entry&&lounge.route[worker.node]<0)continue;
+    const d=Math.hypot(worker.x-lounge.door.x,worker.z-lounge.door.z);
+    if(d<distance){closest=b;distance=d;}
+   }
+   if(closest)worker.rest={build:closest,phase:'approach',entry:lounges.get(closest).entry};
+  }
+  function eject(worker){
+   if(worker.rest?.phase!=='resting')return false;
+   Needs.applyEvent(worker,{moodBonus:-(100-worker.energy)*.08});
+   worker.rest.phase='exit';
+   worker.restCooldown=EARLY_RETURN_COOLDOWN;
+   worker.stage='staffWalking';
+   return true;
+  }
+  function visitLounge(worker,dt){
+   const visit=worker.rest;
+   if(!visit||visit.phase==='approach')return false;
+   const lounge=lounges.get(visit.build);
+   if(visit.phase==='resting'){
+    worker.stage='staffResting';
+    if(worker.energy>=100){visit.phase='exit';worker.stage='staffWalking';}
+   }else if(visit.phase==='enter'){
+    worker.stage='staffWalking';
+    if(walkTo(worker,lounge.door,dt)){visit.phase='resting';worker.stage='staffResting';}
+   }else{
+    worker.stage='staffWalking';
+    if(walkTo(worker,V.center(visit.entry),dt)){
+     worker.node=visit.entry;worker.previous=null;worker.rest=null;
+    }
+   }
+   return true;
+  }
+
   function choose(worker){
    if(worker.node===null)return;
+   if(!worker.rest&&worker.energy<=TIRED&&!(worker.restCooldown>0))seekLounge(worker);
+   if(worker.rest?.phase==='approach'){
+    const lounge=lounges.get(worker.rest.build);
+    if(worker.node===lounge.entry){
+     worker.rest.entry=lounge.entry;worker.rest.phase='enter';return;
+    }
+    const next=lounge.route[worker.node];
+    if(next>=0){worker.target=next;return;}
+    worker.rest=null;
+   }
    if(worker.routes){
     const points=worker.record.patrol;
     if(worker.node===points[worker.goal])worker.goal=1-worker.goal;
@@ -99,26 +188,22 @@ const ParkStaff=(()=>{
   function tick(dt){
    for(const worker of workers){
     if(worker.hidden)continue;
-    if(worker.target===null)choose(worker);
-    worker.stage=worker.target===null?'staffIdle':'staffWalking';
-    if(worker.target!==null){
-     const p=V.center(worker.target),dx=p.x-worker.x,dz=p.z-worker.z;
-     const distance=Math.hypot(dx,dz),step=worker.pace*dt;
-     if(distance>0){worker.heading=Math.atan2(dx,dz);worker.walk+=Math.min(distance,step)*5;}
-     if(distance<=step){
-      Object.assign(worker,p);worker.previous=worker.node;worker.node=worker.target;worker.target=null;
-     }else{
-      worker.x+=dx/distance*step;worker.z+=dz/distance*step;
+    if(worker.restCooldown>0)worker.restCooldown=Math.max(0,worker.restCooldown-dt);
+    if(worker.target===null&&(!worker.rest||worker.rest.phase==='approach'))choose(worker);
+    if(!visitLounge(worker,dt)){
+     worker.stage=worker.target===null?'staffIdle':'staffWalking';
+     if(worker.target!==null&&walkTo(worker,V.center(worker.target),dt)){
+      worker.previous=worker.node;worker.node=worker.target;worker.target=null;
      }
     }
     Needs.tick(worker,dt);
-    const {hunger,thirst,toilet,mood}=worker;
-    Object.assign(worker.record,{hunger,thirst,toilet,mood});
+    const {hunger,thirst,toilet,energy,mood}=worker;
+    Object.assign(worker.record,{hunger,thirst,toilet,energy,mood});
    }
   }
 
-  return {workers,sync,hire,setPatrol,tick};
+  return {workers,sync,hire,setPatrol,tick,loungeInfo,eject,protects};
  }
- return {create};
+ return {create,walkingPace};
 })();
 if(typeof module!=='undefined')module.exports=ParkStaff;

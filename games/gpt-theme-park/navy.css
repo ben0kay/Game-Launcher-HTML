@@ -201,3 +201,12 @@ dialog{background:var(--chrome);border:1px solid var(--border);border-radius:12p
 .building-state[data-state=active]::before{background:#67e3a1}
 .building-state[data-state=broken]::before{background:#ff7775}
 #structure-panel .panel-head{flex-wrap:wrap}
+
+.lounge-inspector{margin-top:7px;color:#d8e9f6}
+#lounge-empty{margin:4px 0;color:#b8ccdf;font-size:11px}
+#lounge-occupants{list-style:none;margin:5px 0 0;padding:0;display:grid;gap:4px}
+#lounge-occupants li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 5px;align-items:center;padding:4px 6px;border:1px solid #49647d;border-radius:6px}
+#lounge-occupants strong{font-size:12px}
+#lounge-occupants span{grid-column:1;font-size:10px;color:#b9dbe6}
+#lounge-occupants button{grid-column:2;grid-row:1/3;min-height:34px;border:1px solid #637e94;background:#29475f;color:#f2f7ff;padding:3px 7px;border-radius:5px;font-size:10px}
+@media(max-width:760px){#lounge-occupants button{min-height:40px}}

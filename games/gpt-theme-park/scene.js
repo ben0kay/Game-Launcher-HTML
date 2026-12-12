@@ -593,6 +593,20 @@ const ParkScene=(()=>{
  case 'carousel':carouselBase(x,z);break;
  case 'coaster':delays=coaster(x,z,part);break;
  case 'splash':splashStation(x,z);break;
+ case 'staff_lounge':{
+  box(x,.03,z,3.76,.13,3.70,'#b9af9a');
+  box(x,.16,z-1.50,3.28,2.11,.20,'#d1c2a3');
+  for(const side of [-1,1]){
+   box(x+side*1.53,.16,z,.22,2.11,3.12,'#91af99');
+   box(x+side*1.12,.16,z+1.49,.79,2.11,.22,'#d1c2a3');
+   box(x+side*1.09,.84,z+1.62,.49,.63,.09,'#628891');
+   box(x+side*1.09,1.12,z+1.68,.50,.06,.05,'#d8e8dc');
+  }
+  box(x,1.86,z+1.51,1.55,.40,.24,'#3f6956');
+  roof(x,2.18,z,3.72,3.47,.62,'#426d5a');
+  box(x,1.88,z+1.69,1.15,.18,.10,'#f0d897');
+  break;
+ }
  case 'recruitment':{
   box(x,.025,z,3.72,.13,3.70,'#c4b59b');
   box(x,.155,z-1.52,3.28,2.22,.20,'#f2e3c9');
@@ -686,7 +700,7 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
  }
  let crowdData=new Float32Array(0);
  function crowd(guests,animate){
-  guests=guests.filter(g=>!(g.externalDelay>0)&&g.stage!=='shopInside'&&!g.hidden);const active=new Set(guests.map(g=>g.id));for(const id of guestTemplates.keys())if(!active.has(id))guestTemplates.delete(id);
+  guests=guests.filter(g=>!(g.externalDelay>0)&&g.stage!=='shopInside'&&g.stage!=='staffResting'&&!g.hidden);const active=new Set(guests.map(g=>g.id));for(const id of guestTemplates.keys())if(!active.has(id))guestTemplates.delete(id);
   const templates=guests.map(guestTemplate),count=templates.reduce((n,t)=>n+t.length,0);
   if(crowdData.length<count)crowdData=new Float32Array(Math.max(count,crowdData.length*2,1024));
   let o=0;

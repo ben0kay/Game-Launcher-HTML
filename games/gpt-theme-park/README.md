@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.21
+# GPT Theme Park — v0.5.22
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -181,3 +181,8 @@ All operating rides launch immediately at capacity or after 10 simulation second
 ## v0.5.21 — Ride closures and building status
 
 Closing a ride stops destinations and admissions immediately. Guests walk back out of the queue while an active ride finishes. Riders seated before dispatch are released and refunded. Once everyone clears, reusable orange maintenance barriers mark the building perimeter and the queue entrance. The inspector uses green for active and yellow for closing or closed, with a red state reserved for breakdowns.
+
+
+## v0.5.22 — Staff Lounge and stamina
+
+Build the $650 Staff Lounge under Staff and face it toward public paving. Staff lose stamina on foot, slow down as it falls, and seek a reachable space at 35% or below. The lounge holds four staff who rest until fully recovered, then resume their existing patrol or roaming. The inspector lists each resting worker’s stamina and happiness. Send back ends a break early, lowers happiness in proportion to missing stamina and gives the worker a short window before they can seek another break. Stamina is saved with each worker.

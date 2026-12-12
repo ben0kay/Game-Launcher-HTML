@@ -5,6 +5,7 @@
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,phone=matchMedia('(max-width:760px) and (orientation:portrait)');
  let settings=M.prefs(M.read(store,M.PREF)||(phone.matches?{quality:.75}:null),reduced),state=M.defaults(),inPark=false,category=null,selected=null,rotation=0,removing=false,ghost=null,lastPointer=null,revision=0,occupied=new Map(),angle=0,toastTimer=0,last=0,raf=0,dirty=true,lastMinute=-1;
  let crew=ParkStaff.create(state),selectedStaff=null,patrolDraft=null;
+ const loungeRows=new Map();
  const recruitmentDialog=$('recruitment-dialog');
  const q=$('quality'),motion=$('motion'),pathMotion=$('path-motion'),settingsDialog=$('settings'),menuDialog=$('menu-dialog'),status=$('build-status');
  const saveDialog=$('save-dialog'),loadDialog=$('load-dialog');
@@ -193,7 +194,7 @@
   if(b.route.complete){setCategory('paths');choose('queue');toast('Circuit complete · Connect the queue and exit')}
   rebuild();
  }
- function target(p){const t=tileAt(p);if(!t)return null;if(!selected)return t;if(M.items[selected].service||M.items[selected].cat==='shops'||selected==='recruitment')return M.shopPlacement(state,selected,t,rotation,occupied);const f=M.footprint(selected,0,0,rotation);return {x:t.x-Math.floor(f.w/2),z:t.z-Math.floor(f.h/2),rot:rotation}}
+ function target(p){const t=tileAt(p);if(!t)return null;if(!selected)return t;if(M.usesFrontage(selected))return M.shopPlacement(state,selected,t,rotation,occupied);const f=M.footprint(selected,0,0,rotation);return {x:t.x-Math.floor(f.w/2),z:t.z-Math.floor(f.h/2),rot:rotation}}
  function updateGhost(){$('access-legend').hidden=!inPark||!(isQueue()||M.items[selected]?.ports||category==='rides');ghost=null;if(moving){paintMovePreview();return}if(trackEdit){trackGhost(tileAt(lastPointer));return}if(!inPark||(!selected&&!removing)){statusText(baseStatus());return}
  if(isLand()){
   const t=tileAt(lastPointer);
@@ -210,11 +211,11 @@
   if(isQueue()&&!pathDrag){const q=M.queueStart(state,t,occupied);const busy=queueBusy(q);ghost={ok:!!q&&!busy,f:{x:t.x,z:t.z,w:1,h:1},queue:true,tiles:[t]};statusText(q?(busy?'Close ride and let guests finish before extending queue':q.complete?'Connected · drag to extend the free end':'Drag from here in a straight line'):'Start at blue ride entrance or free queue end',!q||busy);return}
   ghost=r.f?{ok:r.ok,f:r.f,path:!isQueue(),queue:isQueue(),tiles:r.tiles}:null;statusText(r.ok?r.count+' tile'+(r.count===1?'':'s')+' · $'+r.cost.toLocaleString('en-US')+' · '+(isQueue()?r.reason:'Release to build'):r.reason,!r.ok);return}
  const r=M.check(state,selected,t.x,t.z,t.rot,occupied);
- const paving=(i.cat==='shops'||selected==='recruitment')&&M.shopPaving(state,t,occupied);
+ const paving=M.usesFrontage(selected)&&M.shopPaving(state,t,occupied);
  ghost={ok:r.ok,f:M.footprint(selected,t.x,t.z,t.rot),ports:i.ports?M.ports(selected,t.x,t.z,t.rot):undefined,shop:paving?M.shopFront(t):null};
  statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+' · '+(r.ok&&paving?(i.walkIn?'Door faces the path':'Counter faces the path'):r.reason)+(i.ports?' · Blue IN / orange OUT':''),!r.ok);
  }
- function build(p,touch=false){lastPointer=p;if(patrolDraft){pickPatrolPoint(p);return}if(moving){commitMove(p,touch);return}if(trackEdit){commitTrack(p);return}const t=target(p);if(!t)return;if(removing){const n=M.removalIndex(state,t.x,t.z,occupied);if(n!==undefined&&M.removalReason(state,state.builds[n])){toast(M.removalReason(state,state.builds[n]));return}if(n!==undefined&&!visitors.canRemove(state.builds,state.builds[n])){toast('Visitors need this path to reach the exit');return}if(M.remove(state,t.x,t.z)){pathFX.clear();fx=null;rebuild();toast('Object removed')}else toast('Nothing to remove');return}if(!selected){inspectAt(p);return}if(isPath()||isLand())return;const r=M.place(state,selected,t.x,t.z,t.rot);if(r.ok){const item=M.items[selected];rebuild();if(item.track){beginTrack(r.build);return}if(item.ports?.some(p=>p.role==='entrance')){lastPointer=null;setCategory('paths');choose('queue');toast(M.constructing(r.build)?item.name+' construction started · You can lay the queue now':item.name+' built · Drag queue from blue entrance')}else toast(item.name+(M.constructing(r.build)?' construction started':' built'))}else{updateGhost();invalidate();toast(r.reason)}}
+ function build(p,touch=false){lastPointer=p;if(patrolDraft){pickPatrolPoint(p);return}if(moving){commitMove(p,touch);return}if(trackEdit){commitTrack(p);return}const t=target(p);if(!t)return;if(removing){const n=M.removalIndex(state,t.x,t.z,occupied);if(n!==undefined&&M.removalReason(state,state.builds[n])){toast(M.removalReason(state,state.builds[n]));return}if(n!==undefined&&crew.protects(state.builds[n])){toast('Let staff leave the lounge before editing its access');return}if(n!==undefined&&!visitors.canRemove(state.builds,state.builds[n])){toast('Visitors need this path to reach the exit');return}if(M.remove(state,t.x,t.z)){pathFX.clear();fx=null;rebuild();toast('Object removed')}else toast('Nothing to remove');return}if(!selected){inspectAt(p);return}if(isPath()||isLand())return;const r=M.place(state,selected,t.x,t.z,t.rot);if(r.ok){const item=M.items[selected];rebuild();if(item.track){beginTrack(r.build);return}if(item.ports?.some(p=>p.role==='entrance')){lastPointer=null;setCategory('paths');choose('queue');toast(M.constructing(r.build)?item.name+' construction started · You can lay the queue now':item.name+' built · Drag queue from blue entrance')}else toast(item.name+(M.constructing(r.build)?' construction started':' built'))}else{updateGhost();invalidate();toast(r.reason)}}
  function commitPath(start,end){if(!start||!end||!isPath())return;const queue=isQueue();if(queue){const preview=pathPlan(start,end);if(!preview.ok){toast(preview.reason);updateGhost();invalidate();return}}const r=queue?M.placeQueue(state,start,end):M.placePaths(state,selected,start,end);if(!r.ok){toast(r.reason);updateGhost();invalidate();return}if(settings.pathMotion)pathFX.add(r.tiles,performance.now());lastPointer=null;rebuild();toast((queue?'Laid queue · ':'Laid ')+r.count+' tile'+(r.count===1?'':'s')+' · $'+r.cost.toLocaleString('en-US')+(queue&&r.reason==='Connect to public path'?' · Connected':''))}
  function commitLand(start,end,drag){
   if(!end&&!drag?.plots)return;
@@ -273,7 +274,7 @@
  }
  function inspectAt(p){
   let nearest=null,best=24;
-  for(const g of worldPeople()){if(g.stage==='shopInside'||g.hidden)continue;const q=S.project(g.x,(g.y||0)+1*g.scale,g.z);if(!q)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<best){best=d;nearest=g}}
+  for(const g of worldPeople()){if(g.stage==='shopInside'||g.stage==='staffResting'||g.hidden)continue;const q=S.project(g.x,(g.y||0)+1*g.scale,g.z);if(!q)continue;const d=Math.hypot(q.x-p.x,q.y-p.y);if(d<best){best=d;nearest=g}}
   if(nearest?.role){selectStaff(nearest);return}
   closeStaff();
   if(!nearest||nearest.stage==='riding'){closeGuest();inspectStructure(p);return}
@@ -308,9 +309,10 @@
  function paintStaff(){
   const worker=selectedStaff;if(!worker)return;
   $('staff-name').textContent=worker.name+' · '+worker.age;
-  $('staff-profile').textContent=worker.role+' · '+worker.stars+'/5 stars · '+worker.pace+' units/s';
-  $('staff-needs').textContent='Hunger '+Math.round(worker.hunger)+'% · Happiness '+Math.round(worker.mood)+'%';
+  $('staff-profile').textContent=worker.role+' · '+worker.stars+'/5 stars · '+ParkStaff.walkingPace(worker).toFixed(2)+' units/s';
+  $('staff-needs').textContent='Hunger '+Math.round(worker.hunger)+'% · Happiness '+Math.round(worker.mood)+'% · Stamina '+Math.round(worker.energy)+'%';
   $('staff-task').textContent=patrolDraft?(patrolDraft.first===null?'Tap the first patrol point on a path':'Tap the second patrol point on a connected path'):
+   worker.rest?({approach:'Walking to lounge',enter:'Entering lounge',resting:'Resting in lounge',exit:'Returning to work'}[worker.rest.phase]):
    worker.routes?'Patrolling':worker.record.patrol?'Patrol disconnected':worker.target===null&&worker.node===null?'Waiting for paving':'Walking the paths';
   $('staff-patrol').textContent=patrolDraft?'Cancel patrol setup':'Set patrol';
   $('staff-clear-patrol').hidden=!worker.record.patrol||!!patrolDraft;
@@ -324,7 +326,8 @@
  function paintStaffMarkers(){
   const worker=selectedStaff;
   if(!worker||worker.hidden){for(const id of ['staff-marker','patrol-a','patrol-b'])$(id).hidden=true;return}
-  placeStaffMarker('staff-marker',worker.x,worker.z);
+  if(worker.stage==='staffResting')$('staff-marker').hidden=true;
+  else placeStaffMarker('staff-marker',worker.x,worker.z);
   const points=patrolDraft?[patrolDraft.first]:worker.record.patrol;
   for(const [i,id] of ['patrol-a','patrol-b'].entries()){
    const key=points?.[i],p=key!=null&&visitors.network.paths.has(key)?V.center(key):null;
@@ -417,6 +420,7 @@
   clearTool();category=null;$('category-panel').hidden=true;selectedStructure=b;$('structure-panel').hidden=false;document.querySelector('.bottom-tools').hidden=true;document.querySelector('.camera-tools').hidden=true;$('build-status').hidden=true;paintStructure(true);syncViewport();invalidate();
  }
  function canEditStructure(b){
+  if(crew.protects(b)){toast('Let staff leave the lounge before editing it or its access');return false}
   if(visitors.canRemove(state.builds,b))return true;
   const item=M.items[b.id];
   toast(item.ride||b.id==='queue'?'Close the ride and let guests finish before editing it.':
@@ -467,6 +471,31 @@
   state.builds=edit.builds;pathFX.clear();fx=null;closeStructure();rebuild();
   toast(M.items[b.id].name+' removed · No refund');
  }
+ function paintLounge(lounge){
+  const list=$('lounge-occupants');
+  $('lounge-capacity').textContent=lounge.occupants.length+' / '+lounge.capacity+' inside';
+  $('lounge-empty').hidden=!!lounge.occupants.length;
+  const present=new Set(lounge.occupants);
+  for(const [worker,row] of loungeRows)if(!present.has(worker)){row.item.remove();loungeRows.delete(worker);}
+  for(const worker of lounge.occupants){
+   let row=loungeRows.get(worker);
+   if(!row){
+    const item=document.createElement('li'),name=document.createElement('strong');
+    const info=document.createElement('span'),button=document.createElement('button');
+    name.textContent=worker.name;button.type='button';button.textContent='Send back';
+    button.setAttribute('aria-label','Send '+worker.name+' back to work');
+    button.onclick=()=>{
+     if(crew.eject(worker)){
+      paintStructure();paintStaff();invalidate();
+      $('structure-close').focus({preventScroll:true});
+     }
+    };
+    item.append(name,info,button);list.append(item);
+    row={item,info};loungeRows.set(worker,row);
+   }
+   row.info.textContent='Stamina '+Math.round(worker.energy)+'% · Happiness '+Math.round(worker.mood)+'%';
+  }
+ }
  function paintStructure(force=false){
   const b=selectedStructure;if(!b)return;
   const i=M.items[b.id],r=visitors.rides.rides.get(M.ownerKey(b));
@@ -490,6 +519,12 @@
   const shop=visitors.shops.shops.get(M.ownerKey(b));
   const indoor=i.service?.indoor;
   $('shop-visit-controls').hidden=!indoor;
+  const lounge=crew.loungeInfo(b);
+  $('lounge-inspector').hidden=!lounge;
+  if(lounge){
+   $('structure-basic').textContent=lounge.connected?'Staff rest area':'Connect the lounge entrance to a public path';
+   paintLounge(lounge);return;
+  }
   if(indoor&&shop){
    const capacity=visitors.shops.capacity(shop),duration=visitors.shops.duration(shop);
    const project=M.constructionStatus(b,state.minutes);
