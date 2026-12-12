@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.90. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.91. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -183,7 +183,9 @@ Shared rules now drive bounded needs, comfort recovery, boredom and wait discomf
 
 ### Phase 3 — Purposeful visitor decisions
 
-**Planned** · `gpt-park-visitor-03`
+**Started — activity providers in v0.5.91** · `gpt-park-visitor-03`
+
+Shops, rest, carnival games and rides use an ordered activity interface. Each provider still owns the attractiveness and availability rules for its own destinations.
 
 - Replace random ride choice and short fixed wandering timers with a lightweight utility-based activity selector: score reachable opportunities by urgent needs, personal interests, walking distance, affordability, queue length and expected enjoyment. Keep current path graph and cached destination maps; stagger decisions and commit to a sensible target with cooldowns.
 - Let guests explore, reconsider unavailable destinations and return to activities after a break. Explain the chosen goal and reason in the existing live visitor card; avoid per-frame destination searches and rapid target switching.

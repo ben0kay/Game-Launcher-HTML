@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.90
+# GPT Theme Park — v0.5.91
+
+Visitor decisions use ordered activity providers. See the [visitor activity contract](docs/visitor-activities.md) for registering an activity, its stages and optional lifecycle handlers.
 
 JANITOR-01 enables three janitor applicants via the shared role catalogue, recruitment tabs, staff movement, two-point patrols, needs, lounges and roster/GPS. Green/cream uniform, cap, pouch and held mop use cached character geometry. Stable applicant IDs and roleId persist; legacy mechanic records retain compatibility. Only mechanics take ride repairs; janitor cleaning jobs are deferred to JANITOR-02. Browser/device verification outstanding.
 

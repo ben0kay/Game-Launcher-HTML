@@ -183,6 +183,32 @@ const ParkVisitors=(()=>{
   return null;
  }
  const departureLabels={parkClosed:'Park closed',visitLimit:'End of visit',urgentNeed:'Unmet needs',unhappy:'Unhappy',budget:'Budget spent',visitComplete:'Visit complete'};
+ // Priority is between activity types. Each provider ranks its own destinations
+ // and owns its admission, prices, appeal, reservations and service lifecycle.
+ function createActivityPlanner(){
+  const providers=new Map(),stages=new Map();
+  let decisions=[],updates=[];
+  function register(provider){
+   if(!provider.id||providers.has(provider.id))throw Error('Duplicate or missing activity provider ID');
+   if(!Number.isFinite(provider.priority)||typeof provider.tryStart!=='function')throw Error('Activity provider requires a priority and start handler');
+   const owned=[provider.headingStage,...(provider.managedStages??[])].filter(Boolean);
+   if(new Set(owned).size!==owned.length||owned.some(stage=>stages.has(stage)||stage==='wandering'||stage==='leaving'))
+    throw Error('Activity provider stage is already registered');
+   providers.set(provider.id,provider);
+   for(const stage of owned)stages.set(stage,provider);
+   decisions=[...providers.values()].sort((a,b)=>a.priority-b.priority);
+   updates=[...providers.values()].filter(p=>p.tick).sort((a,b)=>(a.tickPriority??a.priority)-(b.tickPriority??b.priority));
+  }
+  function seek(guest,after=-Infinity){
+   for(const provider of decisions){
+    if(guest.stage!=='wandering')return false;
+    if(provider.priority>after&&(!provider.eligible||provider.eligible(guest))&&provider.tryStart(guest))return true;
+   }
+   return false;
+  }
+  function tick(dt){for(const provider of updates)provider.tick(dt)}
+  return {register,seek,tick,forStage:stage=>stages.get(stage)};
+ }
  function create({random=Math.random,cap=36,onPayment=()=>{},vehicleArrivals=false,carnivalStaffCount,parkOpen=()=>true,visitSettings={}}={}){
   const balance={...visitBalance,...visitSettings},departureReasons={};
   let lastDeparture=null,departureMood=0;
@@ -265,63 +291,92 @@ const ParkVisitors=(()=>{
    Needs.applyEvent(g,Needs.events.shopUnavailable);g.thought='shopBusy';
    return false;
   }
-  function chooseNext(g){
-   if(g.stage==='headingRest'&&rest.advance(g))return;
-   if(g.stage==='headingCarnival'&&carnival.advance(g))return;
-   if(g.stage==='headingShop'){
-    const shop=shops.shops.get(g.shopId);
-    if(shop?.access&&(!g.indoorTrip||shops.canEnter(g,shop))){
-     if(shops.join(g,shop))return;
-     const next=shop.route[g.node];
-     if(g.node!==shop.access.entry&&next>=0){g.target=next;return}
-    }
-    if(g.indoorTrip){
-     shops.audit(g);
-     g.stage='wandering';g.shopId=null;g.indoorTrip=false;g.shopCooldown=6;g.thought='curious';
-    }else if(seekShop(g))return;
+  function advanceShop(g){
+   const shop=shops.shops.get(g.shopId);
+   if(shop?.access&&(!g.indoorTrip||shops.canEnter(g,shop))){
+    if(shops.join(g,shop))return true;
+    const next=shop.route[g.node];
+    if(g.node!==shop.access.entry&&next>=0){g.target=next;return true}
    }
-   if(g.stage==='wandering'&&g.shopCooldown<=0){
-    if(shops.wantsService(g)){
-     if(seekShop(g))return;
-    }else shops.audit(g);
-    if(g.stage==='wandering'&&g.shopCooldown<=0){
-     const indoor=shops.destination(g,random,true);
-     if(indoor&&headToShop(g,indoor))return;
+   if(!g.indoorTrip)return seekShop(g);
+   shops.audit(g);
+   g.stage='wandering';g.shopId=null;g.indoorTrip=false;g.shopCooldown=6;g.thought='curious';
+   return false;
+  }
+  function startShop(g){
+   if(shops.wantsService(g)){
+    if(seekShop(g))return true;
+   }else shops.audit(g);
+   if(g.stage!=='wandering'||g.shopCooldown>0)return false;
+   const indoor=shops.destination(g,random,true);
+   return !!indoor&&headToShop(g,indoor);
+  }
+  function advanceRide(g){
+   const r=rides.rides.get(g.rideId);
+   if(rides.canApproach(g,r)){
+    if(g.node===r.entryKey){
+     if(rides.join(g,r,onPayment))return true;
+     if(!r.def.walkUp&&g.queueWait<=FULL_QUEUE_WAIT*(g.personality?.patience??1)){
+      g.queueWait+=QUEUE_RETRY;
+      g.turnWait=QUEUE_RETRY;
+      return true;
+     }
+     g.fullRide=r.id;
+     g.fullRideCooldown=FULL_RIDE_COOLDOWN;
+     Needs.applyEvent(g,Needs.events.rideQueueFull);
+     g.thought='queueFull';
+     g.stage='wandering';g.rideId=null;
+    }else if(r.route[g.node]>=0){
+     g.target=r.route[g.node];
+     return true;
     }
    }
    if(g.stage==='headingRide'){
-    const r=rides.rides.get(g.rideId);
-    if(rides.canApproach(g,r)){
-     if(g.node===r.entryKey){
-      if(rides.join(g,r,onPayment))return;
-      if(!r.def.walkUp&&g.queueWait<=FULL_QUEUE_WAIT*(g.personality?.patience??1)){
-       g.queueWait+=QUEUE_RETRY;
-       g.turnWait=QUEUE_RETRY;
-       return;
-      }
-      g.fullRide=r.id;
-      g.fullRideCooldown=FULL_RIDE_COOLDOWN;
-      Needs.applyEvent(g,Needs.events.rideQueueFull);
-      g.thought='queueFull';
-      g.stage='wandering';
-      g.rideId=null;
-     }else if(r.route[g.node]>=0){
-      g.target=r.route[g.node];
-      return;
-     }
-    }
-    if(g.stage==='headingRide'){
-     g.stage='wandering';g.rideId=null;g.cooldown=3;
-    }
+    g.stage='wandering';g.rideId=null;g.cooldown=3;
    }
+   return false;
+  }
+  function startRide(g){
+   const ride=rides.destination(g,random);
+   if(!ride){g.rideDecisionCooldown=RIDE_DECISION_RETRY;return false}
+   g.stage='headingRide';g.rideId=ride.id;g.queueWait=0;
+   chooseNext(g);
+   return true;
+  }
+
+  const priority={services:10,rest:20,carnival:30,rides:40};
+  const activities=createActivityPlanner();
+  for(const provider of [
+   {id:'shops',priority:priority.services,headingStage:'headingShop',retryAtNode:true,leavesWhileHeading:true,
+    managedStages:['shopLine','shopEntry','shopInside','shopExit'],
+    eligible:g=>g.shopCooldown<=0,tryStart:startShop,advance:advanceShop,
+    departureService:g=>{
+     if(g.stage==='shopExit')return null;
+     const shop=shops.shops.get(g.shopId);
+     return shop?.access&&!M.isDown(shop.build)?shop.def:null;
+    },
+    onDeparture:g=>{
+     const shop=shops.shops.get(g.shopId);
+     if(g.stage==='headingShop'&&shop)shops.cancel(g,shop,6);
+    },tickPriority:10,tick:dt=>shops.tick(dt,onPayment)},
+   {id:'rest',priority:priority.rest,headingStage:'headingRest',managedStages:['resting','restApproach'],
+    tryStart:rest.seek,advance:rest.advance,onDeparture:rest.release,tickPriority:40,tick:rest.tick},
+   {id:'carnival',priority:priority.carnival,headingStage:'headingCarnival',leavesWhileHeading:true,
+    managedStages:['carnivalWait','carnivalPlay','carnivalExit'],
+    eligible:g=>g.cooldown<=0,tryStart:g=>carnival.reserve(g,guests,true),advance:carnival.advance,
+    tickPriority:30,tick:dt=>carnival.tick(dt,onPayment)},
+   {id:'rides',priority:priority.rides,headingStage:'headingRide',retryAtNode:true,leavesWhileHeading:true,
+    // An abandoned ride previously resumed at the rest/carnival tier.
+    managedStages:['queue','queueExit','riding'],skipPrioritiesThrough:priority.services,
+    eligible:g=>g.cooldown<=0&&!(g.rideDecisionCooldown>0),tryStart:startRide,advance:advanceRide,
+    tickPriority:20,tick:dt=>rides.tick(dt,onPayment)}
+  ])activities.register(provider);
+
+  function chooseNext(g){
+   const active=activities.forStage(g.stage);
+   if(active?.headingStage===g.stage&&active.advance?.(g))return;
    if(g.stage==='leaving'){if(net.distance[g.node]===0){g.stage='outside';g.inside=false;g.target=null;if(g.returnWalk){g.external=g.returnWalk;g.externalIndex=0}return}g.target=net.next[g.node];return}
-   if(g.stage==='wandering'&&rest.seek(g))return;
-   if(g.stage==='wandering'&&g.cooldown<=0&&carnival.reserve(g,guests,true))return;
-   if(g.stage==='wandering'&&g.cooldown<=0&&!(g.rideDecisionCooldown>0)){
-     const r=rides.destination(g,random);
-     if(r){g.stage='headingRide';g.rideId=r.id;g.queueWait=0;chooseNext(g);return}
-     g.rideDecisionCooldown=RIDE_DECISION_RETRY;
-    }
+   if(activities.seek(g,active?.skipPrioritiesThrough))return;
    const options=net.neighbors(g.node).filter(n=>net.distance[n]>=0);
    const preferred=options.filter(n=>n!==g.previous);
    g.target=pick(preferred.length?preferred:options)??null;
@@ -371,8 +426,7 @@ const ParkVisitors=(()=>{
    if(g.stage==='leaving'||g.departureReason)return;
    if(g.visitTime-g.lastDepartureCheck+1e-6<departureInterval(g,open,balance))return;
    g.lastDepartureCheck=g.visitTime;
-   const shop=['headingShop','shopLine','shopEntry','shopInside'].includes(g.stage)?shops.shops.get(g.shopId):null;
-   const service=shop?.access&&!M.isDown(shop.build)?shop.def:null;
+   const service=activities.forStage(g.stage)?.departureService?.(g)??null;
    g.departureReason=departureDecision(g,service,open,random,balance);
   }
   function step(dt){
@@ -381,10 +435,7 @@ const ParkVisitors=(()=>{
    const open=parkOpen();
    if(transport)transport.tick(dt,{room:Math.max(0,activeCap-guests.length),gate:open&&!!net.roots.length,unload,groupPresent:id=>guests.some(g=>g.groupId===id&&g.stage!=='gone')});
    else {spawnClock+=dt;if(open&&net.roots.length&&guests.length<activeCap&&spawnClock>=2.6){spawnClock=0;guests.push(make(pick(net.roots)))}else if(!net.roots.length)spawnClock=Math.min(spawnClock,2.6);}
-   shops.tick(dt,onPayment);
-   rides.tick(dt,onPayment);
-   carnival.tick(dt,onPayment);
-   rest.tick(dt);
+   activities.tick(dt);
    for(const g of guests){
     g.cooldown=Math.max(0,g.cooldown-dt);
      if(g.rideDecisionCooldown>0)g.rideDecisionCooldown=Math.max(0,g.rideDecisionCooldown-dt);
@@ -393,17 +444,18 @@ const ParkVisitors=(()=>{
     if(g.carnivalCooldown>0)g.carnivalCooldown=Math.max(0,g.carnivalCooldown-dt);
     Needs.tick(g,dt);
     if(g.inside)checkDeparture(g,dt,open);
-    if(g.departureReason&&g.restId)rest.release(g);
-    if(g.departureReason&&['wandering','headingRide','headingShop','headingCarnival'].includes(g.stage)){
-     const shop=shops.shops.get(g.shopId);
-     if(g.stage==='headingShop'&&shop)shops.cancel(g,shop,6);
-     g.stage='leaving';g.rideId=null;g.shopId=null;g.thought='leaving';
-     if(g.target===null)chooseNext(g);
+    let activity=activities.forStage(g.stage);
+    if(g.departureReason){
+     activity?.onDeparture?.(g);
+     activity=activities.forStage(g.stage);
+     if(g.stage==='wandering'||(activity?.headingStage===g.stage&&activity.leavesWhileHeading)){
+      g.stage='leaving';g.rideId=null;g.shopId=null;g.thought='leaving';
+      if(g.target===null)chooseNext(g);
+      activity=activities.forStage(g.stage);
+     }
     }
-    if(g.stage==='resting'||g.stage==='restApproach')continue;
-    if(g.stage==='carnivalWait'||g.stage==='carnivalPlay'||g.stage==='carnivalExit')continue;
-    if(g.stage==='queue'||g.stage==='queueExit'||g.stage==='riding'||g.stage==='shopLine'||g.stage==='shopEntry'||g.stage==='shopInside'||g.stage==='shopExit')continue;
-    if(['wandering','headingRide','headingShop'].includes(g.stage)&&g.target===null){
+    if(activity&&activity.headingStage!==g.stage)continue;
+    if((g.stage==='wandering'||activity?.retryAtNode)&&g.target===null){
      g.turnWait-=dt;if(g.turnWait<=0)chooseNext(g);
     }
     move(g,dt);g.thinkIn-=dt;if(g.thinkIn<=0){g.thinkIn=rnd(.9,1.8);g.thought=thought(g)}
@@ -412,8 +464,8 @@ const ParkVisitors=(()=>{
   }
   function tick(dt){for(let left=Math.min(dt,1.5);left>1e-6;){const slice=Math.min(.1,left);step(slice);left-=slice}}
   function stats(){const inside=guests.filter(g=>g.inside);return {inside:inside.length,arrivals,departures,departureReasons:{...departureReasons},lastDeparture:lastDeparture&&{...lastDeparture},finalMood:departures?Math.round(departureMood/departures):null,mood:inside.length?Math.round(inside.reduce((sum,g)=>sum+g.mood,0)/inside.length):null}}
-  return {updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,tick,stats,rides,shops,carnival,transport,facilities,destinationRoute:g=>destinationRoute(g,net,rides.rides,shops.shops,carnival.games,rest.sites),get guests(){return guests},get network(){return net}};
+  return {registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,tick,stats,rides,shops,carnival,transport,facilities,destinationRoute:g=>destinationRoute(g,net,rides.rides,shops.shops,carnival.games,rest.sites),get guests(){return guests},get network(){return net}};
  }
- return {create,graph,center,profileForAge,appearanceFor,hairStyles,outfits,isPath,thoughts,destinationRoute,departureDecision,departureInterval,visitBalance};
+ return {create,createActivityPlanner,graph,center,profileForAge,appearanceFor,hairStyles,outfits,isPath,thoughts,destinationRoute,departureDecision,departureInterval,visitBalance};
 })();
 if(typeof module!=='undefined')module.exports=ParkVisitors;
