@@ -4,6 +4,7 @@ const ParkRides=(()=>{
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
  const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js');
  const QUEUE_SPACING=1.55;
+ const DEFAULT_DISPATCH_DELAY=10;
  const T=typeof ParkTrack!=='undefined'?ParkTrack:require('./track.js');
  const C=typeof ParkCoaster!=='undefined'?ParkCoaster:(typeof require==='function'?require('./coaster.js'):null);
  const center=p=>({x:p.x*2+1,z:p.z*2+1}),key=M.tileKey;
@@ -44,7 +45,7 @@ const ParkRides=(()=>{
     if(exit&&!(exitKey>=0&&net.distance[exitKey]>=0))warnings.push({...exit,kind:'exit',label:'Connect the exit to the gate'});
     const ready=!!(!M.constructing(b)&&(!M.items[b.id].track||track)&&q?.complete&&!warnings.length);
     const previous=rides.get(id);
-    const r=previous?.build===b?previous:{id,phase:'loading',angle:0,time:0,waiting:0,queue:[],riders:[],cycles:0,condition:100,revenue:0};
+    const r=previous?.build===b?previous:{id,phase:'loading',angle:0,time:0,sinceBoarding:0,queue:[],riders:[],cycles:0,condition:100,revenue:0};
     const queueLane=q?.complete?lane(q):null;
     const queueCapacity=queueLane?Math.floor(queueLane.length/QUEUE_SPACING)+1:0;
     Object.assign(r,{build:b,def,ready,track,duration,entryKey,exitKey,warnings,lane:queueLane,route:ready?routeMap(net,entryKey):null,queueCapacity});
@@ -71,22 +72,27 @@ const ParkRides=(()=>{
     if(r.phase==='running'){
      r.time+=dt;if(r.def.spinRate)r.angle=(r.angle+r.def.spinRate*dt)%(Math.PI*2);
      for(const g of r.riders)Object.assign(g,seat(r,g.seat));
-     if(r.time>=r.duration){for(const g of r.riders)discharge(g,r);r.riders=[];r.phase='loading';r.time=0;r.waiting=0;r.cycles++;r.condition=Math.max(0,r.condition-.35)}
+     if(r.time>=r.duration){for(const g of r.riders)discharge(g,r);r.riders=[];r.phase='loading';r.time=0;r.sinceBoarding=0;r.cycles++;r.condition=Math.max(0,r.condition-.35)}
     }
     for(let i=0;i<r.queue.length;i++){
      const g=r.queue[i],limit=i===0?r.lane.length:Math.max(0,r.queue[i-1].queueS-QUEUE_SPACING);
      const before=g.queueS;g.queueS=Math.min(limit,g.queueS+g.pace*dt);g.walk+=(g.queueS-before)*5;Object.assign(g,sample(r.lane,g.queueS));g.thought='queue';
     }
     if(r.phase!=='loading')continue;
+    const ridersBefore=r.riders.length;
     // Closing stops new admissions but safely serves guests already in line.
     while(r.queue.length&&r.riders.length<r.def.slots.length&&r.queue[0].queueS>=r.lane.length-.03){
      const g=r.queue[0],fee=g.quotedPrice??price(r),slot=freeSeat(r,g);if(slot<0)break;r.queue.shift();
      if(g.money<fee){discharge(g,r);continue}
      g.money-=fee;onPayment(fee);r.revenue+=fee;g.stage='riding';g.seat=slot;g.accessibleSeat=!!r.def.slots[slot].accessible;g.thought='riding';Object.assign(g,seat(r,g.seat));r.riders.push(g);
     }
-    if(r.riders.length)r.waiting+=dt;else r.waiting=0;
-    const partial=r.riders.length&&(!r.track||!open(r))&&(r.riders.length>=r.def.minRiders&&r.waiting>=3||r.waiting>=r.def.wait);
-    if(r.riders.length===r.def.slots.length||partial){r.phase='running';r.time=0}
+    // Each successful boarding resets the shared dispatch timer.
+    if(!r.riders.length||r.riders.length>ridersBefore)r.sinceBoarding=0;
+    else r.sinceBoarding+=dt;
+    const delay=r.def.dispatchDelay??DEFAULT_DISPATCH_DELAY;
+    if(r.riders.length&&(r.riders.length===r.def.slots.length||r.sinceBoarding>=delay-1e-6)){
+     r.phase='running';r.time=0;
+    }
    }
   }
   function protects(builds,b,guests){

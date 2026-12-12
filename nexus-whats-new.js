@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-ride-dispatch","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.20 gives all rides a shared dispatch rule: launch at capacity or 10 simulation seconds after the last rider boards.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-ride-access-shortcuts","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.19 adds entrance and exit click/tap shortcuts for queue and plaza path tools without automatically placing tiles.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-mechanic-recruitment","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.18 adds paused park setup, a Recruitment Centre, hireable mechanics and two-point patrols.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-touch-queue","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.17 adds touch queue handles, drag-to-pan outside connectors, straight touch snapping and a less intrusive mobile placement HUD.","href":"arcade.html"},

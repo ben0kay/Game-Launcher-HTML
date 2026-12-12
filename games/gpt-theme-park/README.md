@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.19
+# GPT Theme Park — v0.5.20
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -171,3 +171,8 @@ New parks start paused with no staff. Build the instant $900 Recruitment Centre 
 ## v0.5.19 — Ride access shortcuts
 
 Click or tap a ride entrance tile or its warning to equip Queue path; click or tap the exit tile or warning to equip Plaza paving. Disconnected queue-tail warnings also select the queue tool. Shortcuts work in normal inspection and path modes, select only (no tile or cash change), and never intercept a drag, pinch, active move, removal, patrol, track editing or non-path construction. An already-selected tool retains normal tile placement. The warning overlays remain pointer-transparent. Actual browser testing remains outstanding.
+
+
+## v0.5.20 — Shared ride dispatch
+
+All operating rides launch immediately at capacity or after 10 simulation seconds without a successful boarding. Each new rider resets the timer. Empty rides stay at the station. Future ride definitions can override the shared delay with `dispatchDelay` in simulation seconds.
