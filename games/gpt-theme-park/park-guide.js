@@ -43,7 +43,7 @@ const ParkGuide=(()=>{
  const controls=[
  ['Desktop','Middle-drag to pan, right-drag to orbit, scroll to zoom. In placement mode, directional buildings can use R or the wheel to rotate; Shift+wheel zooms.'],
  ['Phone & tablet','Drag to pan while browsing. Pinch to zoom and twist two fingers to orbit. In building placement, drag anywhere to move the preview relative to your finger; Move camera changes one-finger dragging to pan. Tap Place to confirm.'],
- ['Building & inspection','Choose a category and asset, then place on valid tiles. Paths use two clicks or taps to select the start and end; scenery allows repeated placement. Other buildings return to the build catalogue. Tap or click a visitor or structure to inspect it.'],
+ ['Building & inspection','Choose a category and asset, then place on valid tiles. Public paths use two clicks or taps to select the start and end. Click or tap a blue entrance or free queue end, then place successive straight queue segments; each new segment starts at the last queue tile. Choose Done (or right-click on desktop) to finish; right-drag still orbits. Scenery allows repeated placement. Other buildings return to the build catalogue. Tap or click a visitor or structure to inspect it.'],
  ['Pause & saving','Open the menu to pause, change settings, read this guide or save. Resume returns to your previous simulation speed. Save & return keeps the map before leaving; Return without saving discards unsaved progress.']
  ];
  function content(M,V){

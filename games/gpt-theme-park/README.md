@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.107
+# GPT Theme Park — v0.5.108
+
+Queue placement now continues from the last actual queue tile after each valid segment, including segments ending next to public paving. Select a blue entrance, free queue end or access warning once, then click/tap successive straight endpoints; invalid segments retain the start. Done or stationary RMB exits, while drag/pan/orbit/pinch gestures remain available. Public paths still use independent two-click rectangles.
 
 Scenery now has ten registry-defined groups: Trees, Flowers, Shrubs, Furniture, Lighting, Water, Fences & Walls, Structures, Decor and Theming. The 25 existing scenery assets are retained; lamps, fountains/pond and gazebo move to the appropriate groups, while Park bin remains under Facilities → Waste. Fifteen planned items use the shared disabled Coming later cards, without asset IDs or gameplay. The existing tab strip scrolls horizontally at narrow widths. Models, prices, footprints, placement, saves and favorites remain unchanged. Building tags and Guide reflect the new groups. Browser/device verification outstanding.
 

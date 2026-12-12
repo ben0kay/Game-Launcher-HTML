@@ -85,11 +85,17 @@
    if(isQueue()){const q=M.queueStart(state,t,occupied);if(!q||queueBusy(q))return}
    pathAnchor={start:t,touchQueue:touch&&isQueue()};lastPointer=p;updateGhost();invalidate();return;
   }
-  const start=pathAnchor.start,end=pathEnd(p,pathAnchor);
-  if(commitPath(start,end)){pathAnchor=null;lastPointer=null}
+  pathAnchor.touchQueue=touch&&isQueue();
+  const start=pathAnchor.start,end=pathEnd(p,pathAnchor),result=commitPath(start,end);
+  if(result){
+   // A public paving endpoint may not itself have been laid as queue.
+   const tail=isQueue()?result.tiles.at(-1):null;
+   pathAnchor=tail?{start:{x:tail.x,z:tail.z},touchQueue:touch}:null;
+   lastPointer=null;
+  }
   updateGhost();invalidate();
  }
- function equipRideAccess(p){
+ function equipRideAccess(p,touch=false){
   if(trackEdit||moving||removing||patrolDraft||(selected&& !isPath()))return false;
   let port=null,owner=null,markerHit=false,best=Infinity;
   for(const r of visitors.rides.rides.values())for(const w of r.warnings){
@@ -104,10 +110,15 @@
   if(port.kind==='track')return resumeTrack(owner);
   const tool=port.kind==='queue'||port.role==='entrance'?'queue':port.role==='exit'?'plaza':null;
   if(!tool)return false;
-  // An already-equipped path keeps normal tile placement; clicking its warning
-  // simply keeps the tool selected rather than building at the raised icon.
-  if(selected===tool)return markerHit;
-  setCategory('paths');choose(tool);lastPointer=null;updateGhost();invalidate();
+  // Queue shortcuts select the actual entrance/tail, not the raised warning's screen tile.
+  // Public paving retains its ordinary two-click placement behavior.
+  if(selected===tool&&tool!=='queue')return markerHit;
+  if(selected!==tool){setCategory('paths');choose(tool)}
+  if(tool==='queue'){
+   const q=M.queueStart(state,port,occupied);
+   if(q&&!queueBusy(q))pathAnchor={start:{x:q.tail.x,z:q.tail.z},touchQueue:touch};
+  }
+  lastPointer=null;updateGhost();invalidate();
   return true;
  }
  function placementActive(){return inPark&&!!(selected||trackEdit||moving||removing)}
@@ -378,9 +389,9 @@
  }
  const i=M.items[selected];if(!t&&!(isPath()&&pathAnchor)){statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+(isQueue()?' / tile · Select blue entrance or queue end':isPath()?' / tile · Select start, then end':mobilePreview()?' · Drag anywhere to position · Place to build':i.ports?' · Blue IN / orange OUT · Scroll/R rotates':i.cat==='shops'?' · Move near paving to snap':i.cat==='scenery'?' · Tap grass':' · Tap grass to build'));return}
  if(isPath()){const a=pathAnchor?.start||t,end=pathAnchor?(pathEnd(lastPointer,pathAnchor)||a):t,r=pathPlan(a,end);
-  if(pathAnchor&&!lastPointer){ghost={ok:true,f:{x:a.x,z:a.z,w:1,h:1},path:!isQueue(),queue:isQueue(),tiles:[a]};statusText('Start selected · Select end to build');return}
+  if(pathAnchor&&!lastPointer){ghost={ok:true,f:{x:a.x,z:a.z,w:1,h:1},path:!isQueue(),queue:isQueue(),tiles:[a]};statusText(isQueue()?'Queue start selected · Select next end · Done to finish':'Start selected · Select end to build');return}
   if(isQueue()&&!pathAnchor){const q=M.queueStart(state,t,occupied);const busy=queueBusy(q);ghost={ok:!!q&&!busy,f:{x:t.x,z:t.z,w:1,h:1},queue:true,tiles:[t]};statusText(q?(busy?'Close ride and let guests finish before extending queue':q.complete?'Connected · select to extend':'Select start of straight segment'):'Start at blue ride entrance or free queue end',!q||busy);return}
-  ghost=r.f?{ok:r.ok,f:r.f,path:!isQueue(),queue:isQueue(),tiles:r.tiles}:null;statusText(r.ok?r.count+' tile'+(r.count===1?'':'s')+' · $'+r.cost.toLocaleString('en-US')+' · '+(pathAnchor?'Select end to build':'Select start'):r.reason,!r.ok);return}
+  ghost=r.f?{ok:r.ok,f:r.f,path:!isQueue(),queue:isQueue(),tiles:r.tiles}:null;statusText(r.ok?r.count+' tile'+(r.count===1?'':'s')+' · $'+r.cost.toLocaleString('en-US')+' · '+(pathAnchor?(isQueue()?'Select next end · Done to finish':'Select end to build'):'Select start'):r.reason,!r.ok);return}
  const r=M.check(state,selected,t.x,t.z,t.rot,occupied);
  const paving=M.usesFrontage(selected)&&M.shopPaving(state,t,occupied);
  ghost={ok:r.ok,f:M.footprint(selected,t.x,t.z,t.rot),ports:i.ports?M.ports(selected,t.x,t.z,t.rot):undefined,shop:paving?M.shopFront(t):null,facing:M.placementFacing(selected,M.footprint(selected,t.x,t.z,t.rot),t.rot),rot:t.rot};
@@ -438,7 +449,7 @@
  $('demolition-cancel').onclick=()=>demolitionDialog.close();
  $('demolition-confirm').onclick=()=>{if(!pendingDemolition)return;const plan=M.demolitionPlan(state,pendingDemolition.objects);if(applyDemolition(plan))demolitionDialog.close();else demolitionDialog.close()};
  demolitionDialog.addEventListener('close',()=>{pendingDemolition=null;lastPointer=null;updateGhost();invalidate()});
- function commitPath(start,end){if(!start||!end||!isPath())return;const queue=isQueue();if(queue){const preview=pathPlan(start,end);if(!preview.ok){toast(preview.reason);updateGhost();invalidate();return}}const r=queue?M.placeQueue(state,start,end):M.placePaths(state,selected,start,end);if(!r.ok){toast(r.reason);updateGhost();invalidate();return}pathFX.add(r.tiles,performance.now(),settings.pathMotion);pathAnchor=null;lastPointer=null;rebuild();toast((queue?'Laid queue · ':'Laid ')+r.count+' tile'+(r.count===1?'':'s')+' · $'+r.cost.toLocaleString('en-US')+(queue&&r.reason==='Connect to public path'?' · Connected':''));return true}
+ function commitPath(start,end){if(!start||!end||!isPath())return;const queue=isQueue();if(queue){const preview=pathPlan(start,end);if(!preview.ok){toast(preview.reason);updateGhost();invalidate();return}}const r=queue?M.placeQueue(state,start,end):M.placePaths(state,selected,start,end);if(!r.ok){toast(r.reason);updateGhost();invalidate();return}pathFX.add(r.tiles,performance.now(),settings.pathMotion);rebuild();toast((queue?'Laid queue · ':'Laid ')+r.count+' tile'+(r.count===1?'':'s')+' · $'+r.cost.toLocaleString('en-US')+(queue&&r.reason==='Connect to public path'?' · Connected':''));return r}
  function commitLand(start,end,drag){
   if(!end&&!drag?.plots)return;
   extendLandStroke(drag,end);
@@ -972,7 +983,7 @@
    }
    if(old?.touch&&mobilePan&&placementActive()){pointers.set(e.pointerId,{...old,...p,moved:true});S.pan(p.x-old.x,p.y-old.y);lastPointer=null;canvas.classList.add('dragging');updateGhost();invalidate();return}
    if(old?.touch&&mobilePreview()){const moved=old.moved||Math.hypot(p.x-old.startX,p.y-old.startY)>8;pointers.set(e.pointerId,{...old,...p,moved});if(moved)positionMobile(p,old.previewDrag);return}
-   if(e.pointerType!=='touch')mobileTile=null;
+   if(e.pointerType!=='touch'){mobileTile=null;if(isQueue()&&pathAnchor)pathAnchor.touchQueue=false;}
    lastPointer=p;
    if(old){
    const dx=p.x-old.x,dy=p.y-old.y;
@@ -992,7 +1003,7 @@
    if(touchLocked){pathDrag=null;lastPointer=null;if(!pointers.size)resetPointerGesture();else if(pointers.size===2){const a=[...pointers.values()];pinchDistance=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}updateGhost();invalidate();return}
    if(old.touch&&(mobilePan&&placementActive()||mobilePreview())){if(!cancel&&active()&&!mobilePan&&mobilePreview()&&(old.moved||Math.hypot(e.clientX-old.startX,e.clientY-old.startY)>8))positionMobile(point(e),old.previewDrag);if(!pointers.size)resetPointerGesture();lastPointer=null;updateGhost();invalidate();return}
    if(!cancel&&old.button===2&&!old.moved&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=5&&(trackEdit||moving||selected||removing||patrolDraft)){gesture=true;pathDrag=null;lastPointer=null;if(trackEdit){undoPoint();updateGhost();invalidate()}else if(patrolDraft){patrolDraft=null;paintStaff();invalidate()}else setCategory(null)}
-  else if(!cancel&&!gesture&&!pointers.size&&old.button===0&&!old.moved&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=(old.touch?8:5)&&(!isPath()||!pathAnchor)&&equipRideAccess(point(e))){pathDrag=null;}
+  else if(!cancel&&!gesture&&!pointers.size&&old.button===0&&!old.moved&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=(old.touch?8:5)&&(!isPath()||!pathAnchor)&&equipRideAccess(point(e),old.touch)){pathDrag=null;}
   else if(pathDrag?.pointerId===e.pointerId){
    const drag=pathDrag,start=drag.start;pathDrag=null;
    if(!cancel&&!gesture&&!pointers.size&&active()){

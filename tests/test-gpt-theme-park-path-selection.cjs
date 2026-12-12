@@ -17,3 +17,25 @@ api.click(p(8,8));assert.equal(laid.length,0);assert(api.anchor());api.click(p(9
 api.click(p(10,10));api.click(p(10,10));assert.equal(laid[1].count,1);
 api.click(p(4,4));api.click(p(5,5));assert(api.anchor(),'invalid end retains start');
 console.log('64 tile selection, ground-only scenery, legacy overlays, two-click and invalid-end retry passed.');
+
+// Exercise the real commit and click functions with model validation and fresh occupancy.
+const queuePark=M.defaults();assert(M.place(queuePark,'carousel',10,10).ok);assert(M.place(queuePark,'plaza',15,17).ok);
+const effects=[],queueCtx={M,state:queuePark,occupied:M.occupancy(queuePark),tileAt:p=>p,isPath:()=>true,isQueue:()=>true,pathEnd:p=>p,queueBusy:()=>false,updateGhost(){},invalidate(){},settings:{pathMotion:true},performance:{now:()=>0},pathFX:{add:tiles=>effects.push(tiles)},toast(){}};
+queueCtx.pathPlan=(a,b)=>M.queuePlan(queuePark,a,b,queueCtx.occupied);
+queueCtx.rebuild=()=>{queueCtx.occupied=M.occupancy(queuePark)};
+const commit=app.match(/^ function commitPath\(start,end\).*$/m)[0];
+const qapi=vm.runInNewContext('(()=>{let pathAnchor=null,lastPointer=null;'+src+commit+';return {click:pathClick,anchor:()=>pathAnchor?.start}})()',queueCtx);
+const anchor=()=>JSON.parse(JSON.stringify(qapi.anchor()));
+const cash=queuePark.cash;
+qapi.click(p(10,14));assert.equal(effects.length,0);
+qapi.click(p(10,17));assert.deepEqual(anchor(),p(10,17));
+qapi.click(p(11,18));assert.deepEqual(anchor(),p(10,17));assert.equal(effects.length,1);
+qapi.click(p(13,17));assert.deepEqual(anchor(),p(13,17));
+qapi.click(p(15,17));assert.deepEqual(anchor(),p(14,17),'public paving is not the committed queue tail');
+assert(M.queueInfo(queuePark,'10:10').complete);
+qapi.click(p(14,18));assert.deepEqual(anchor(),p(14,18));
+assert(!M.queueInfo(queuePark,'10:10').complete);
+assert.equal(M.queueInfo(queuePark,'10:10').chain.length,9);
+assert.equal(cash-queuePark.cash,9*M.items.queue.cost);
+assert.equal(effects.length,4);
+console.log('Continuous queue segments, corners, invalid retries, actual public-path tail and costs passed.');
