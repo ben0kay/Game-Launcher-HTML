@@ -98,6 +98,7 @@ try{
  assert.equal(first.stamina,unused);
  assert(first.mood<mood);
  assert(Staff.walkingPace(first)<first.pace);
+ for(const stamina of [0,10,25,50,75,100])assert(Math.abs(Staff.walkingPace({pace:2,stamina})-2*(.55+.45*stamina/100))<1e-10,'staff pace remains unchanged');
  for(let i=0;i<50&&first.rest;i++)restingCrew.tick(.1);
  assert.equal(first.rest,null);
  assert(first.routes);

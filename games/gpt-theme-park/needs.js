@@ -37,7 +37,16 @@ const ParkNeeds=(()=>{
   rideQueueFull:{moodBonus:-12}
  };
  const clamp=value=>Math.max(0,Math.min(100,value));
- const walkingPace=person=>person.pace*(.55+.45*(person.stamina??100)/100);
+ // Movement policy is separate from stamina consumption/recovery.
+ const paceProfiles=Object.freeze({
+  visitor:Object.freeze({fullSpeedAt:50,maxPenalty:.20}),
+  staff:Object.freeze({fullSpeedAt:100,maxPenalty:.45})
+ });
+ function walkingPace(person,profile='visitor'){
+  const {fullSpeedAt,maxPenalty}=paceProfiles[profile]??paceProfiles.visitor;
+  const fraction=Math.min(1,clamp(person.stamina??100)/fullSpeedAt);
+  return person.pace*((1-maxPenalty)+maxPenalty*fraction);
+ }
  const above=(value,threshold)=>Math.max(0,value-threshold);
 
  function applyEvent(guest,{moodBonus=0,visitRelief=0,resetVisit=false}){

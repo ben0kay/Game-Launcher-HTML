@@ -7,7 +7,7 @@ const ParkStaff=(()=>{
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
 
  const TIRED=35,EARLY_RETURN_COOLDOWN=12;
- const walkingPace=Needs.walkingPace;
+ const walkingPace=worker=>Needs.walkingPace(worker,'staff');
  const REPAIR_MINUTES=60, PARK_MINUTES_PER_SECOND=2;
  const repairSkill=stars=>Math.max(.7,Math.min(1.5,1.5-(stars-3)*.4));
  const repairSeverity=b=>1+Math.max(0,Math.min(1,((M.items[b.id]?.cost??0)-2500)/6000));

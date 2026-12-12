@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.118
+# GPT Theme Park — v0.5.119
+
+Visitors retain full individual walking pace at 50–100% stamina, with a linear slowdown below 50% to a maximum 20% penalty at zero stamina. The shared `ParkNeeds.walkingPace` uses a visitor balance profile by default and an explicit staff profile for employee movement and dispatch ETA calculations. Age, mobility, stamina consumption/recovery, staff walking speed and repair durations remain unchanged.
 
 CODEX-02 adds concise descriptions to all 43 public build items and three save-only legacy models. The Assets guide displays description, shared tags and height in world units where explicitly declared, alongside existing footprint and base cost. The selected-structure inspector displays the same description directly below its tags, independent of dynamic operational status. Missing optional metadata is omitted; new authored assets must include a meaningful description (maximum 240 characters). The registry validates supplied descriptions and heights. No models, gameplay, storage or IDs change. Real desktop/mobile appearance verification outstanding.
 

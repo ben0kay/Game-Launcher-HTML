@@ -95,6 +95,16 @@ activeChild.stamina=activeAdult.stamina=40;
 Needs.tick(activeChild,1);Needs.tick(activeAdult,1);
 assert(activeChild.stamina>activeAdult.stamina);
 assert(Needs.walkingPace({pace:2,stamina:40})<Needs.walkingPace({pace:2,stamina:100}));
+// The shared walking policy preserves each individual baseline above 50 stamina.
+for(const [stamina,fraction] of [[100,1],[75,1],[50,1],[40,.96],[25,.90],[10,.84],[0,.80],[-5,.80],[105,1]]){
+ for(const pace of [1.1,2,2.65])assert(Math.abs(Needs.walkingPace({pace,stamina})-pace*fraction)<1e-10);
+}
+assert.equal(Needs.walkingPace({pace:2}),2);
+for(const age of [9,16,35,70]){
+ const person=profile(age);
+ assert.equal(Needs.walkingPace({...person,stamina:50}),person.pace);
+ assert(Math.abs(Needs.walkingPace({...person,stamina:0})-person.pace*.8)<1e-10);
+}
 
 const R=require('../games/gpt-theme-park/rides.js'),destinations=R.create();
 for(const id of ['carousel','coaster']){
