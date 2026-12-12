@@ -367,3 +367,8 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
 .guide-rating-row{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:6px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12px}
 .guide-rating-row span:last-child{text-align:right}
 @media(max-width:600px){.park-tab-dialog,.park-pause-dialog{padding:15px;max-height:92dvh}.park-dialog-content{max-height:calc(92dvh - 172px)}.park-dialog-tabs{gap:2px}.park-dialog-tabs button{font-size:11px;padding:6px 3px}.guide-grid{grid-template-columns:1fr}.guide-card{padding:9px}.park-tab-dialog .settings-group{padding:0 8px}}
+
+/* Graphics dependencies stay in place when a supported parent feature is off. */
+#settings .setting-inactive{color:var(--muted)}
+#settings .setting-inactive.setting>span,#settings .setting-inactive .setting>span{opacity:.48}
+#settings .setting-inactive input:disabled,#settings .setting-inactive select:disabled{opacity:.45;cursor:not-allowed;filter:grayscale(.8)}

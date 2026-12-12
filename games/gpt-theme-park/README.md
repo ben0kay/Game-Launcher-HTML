@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.83
+# GPT Theme Park — v0.5.84
 
 Ground detail is optional in Graphics settings. Low replaces the visible grass bands with subdued meadow variation and adds gentle path mottling. High adds close-up grain that fades when zooming out. The shared deterministic noise texture adds no geometry or draw calls.
 
@@ -411,3 +411,7 @@ Garden/plaza paving and queue paths use two clicks or taps: select the start, pr
 ## v0.5.82 — Pause menu and guide
 
 Shared accessible tabs in Settings (Graphics, Motion & visitors, Audio) and Park Guide (Visitor icons, Buildings, Mechanics, Controls). Wider desktop dialogs, scrollable responsive content, existing settings IDs and live preference handlers preserved. Pause menu keeps the simulation paused while nested settings, guide, save and return confirmation are open; resume preserves previous speed. Guide builds actual thoughts and catalogue examples from current registries and condition ratings from model API. Offline cache includes park-guide.js. Device verification outstanding.
+
+## v0.5.84 — Stable graphics settings
+
+Supported lighting, reflection and contact-shading child controls remain visible and disabled when inactive, preserving their values and the layout. Sun path rotation stays usable when either directional sunlight or moving shadows is enabled. Unsupported device features retain their existing visibility filtering. No graphics rendering or preference changes.

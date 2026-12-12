@@ -922,19 +922,25 @@
   visitors.setRideOpen(r,selectedStructure.open===false);
   paintStructure();invalidate();
  };
+ function setGraphicsDependency(id,supported,enabled){
+  const row=$(id);
+  row.hidden=!supported;
+  row.classList.toggle('setting-inactive',!enabled);
+  for(const control of row.querySelectorAll('input,select,button'))control.disabled=!supported||!enabled;
+ }
  function syncGraphicsControls(){
   const support=S.graphicsSupport;
   $('shadow-setting').hidden=!support.shadows;
   $('ground-detail-setting').hidden=!support.ground;
   $('reflections-setting').hidden=!support.reflections;
-  $('reflection-strength-setting').hidden=!support.reflections||!settings.reflections;
+  setGraphicsDependency('reflection-strength-setting',support.reflections,!!settings.reflections);
   $('contact-setting').hidden=!support.contact;
-  $('contact-strength-setting').hidden=!support.contact||!settings.contactOcclusion;
+  setGraphicsDependency('contact-strength-setting',support.contact,!!settings.contactOcclusion);
   $('reflection-strength-value').textContent=Math.round(settings.reflectionStrength*100)+'%';
   $('contact-strength-value').textContent=Math.round(settings.contactStrength*100)+'%';
   $('sunlight-setting').hidden=!support.sunlight;
-  $('sunlight-controls').hidden=!support.sunlight||!settings.directionalSunlight;
-  $('sun-bearing-setting').hidden=!(support.sunlight&&settings.directionalSunlight||support.shadows&&settings.dynamicShadows);
+  setGraphicsDependency('sunlight-controls',support.sunlight,settings.directionalSunlight);
+  setGraphicsDependency('sun-bearing-setting',support.sunlight||support.shadows,!!(support.sunlight&&settings.directionalSunlight||support.shadows&&settings.dynamicShadows));
   for(const [name,field] of Object.entries(graphicsFields)){
    if(field.type==='checkbox')field.checked=settings[name];
    else field.value=String(settings[name]);
