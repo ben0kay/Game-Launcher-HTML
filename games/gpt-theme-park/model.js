@@ -271,6 +271,20 @@ const ParkModel=(function createForMap(definition){
   return Object.values(tagDefinitions).map(tag=>({...tag,examples:[...examples.get(tag.id)]}));
  }
  const defaults=()=>({version:Migrations.currentVersion,...mapIdentity,minutes:540,speed:1,cash:100000,builds:[],progression:progression.normalize({researchField:'all'}),statistics:Statistics.normalize()});
+ // Cosmetic variation is separate from the quarter-turn grid rotation.
+ function sceneryRandomizable(id){const i=items[id];return !!(i&&i.cat==='scenery'&&i.w===i.h&&buildingTagIds(id).includes('scenery')&&!i.ports&&!i.track)}
+ function sceneryAppearance(b){const v=b?.sceneryVariant;
+  if(!sceneryRandomizable(b?.id)||!v||!Number.isFinite(v.yaw)||v.yaw<0||v.yaw>=360||!Number.isFinite(v.height)||v.height<.9||v.height>1.1)return null;
+  return {yaw:v.yaw,height:v.height};
+ }
+ function setSceneryVariation(b,v){const a=sceneryAppearance({...b,sceneryVariant:v});if(a)b.sceneryVariant=a;else delete b.sceneryVariant;return a}
+ function sceneryVariation(id,seed,x,z){
+  if(!sceneryRandomizable(id)||!Number.isInteger(seed)||!Number.isInteger(x)||!Number.isInteger(z))return null;
+  // Stable per-cell draws: pointer movement and re-rendering never consume randomness.
+  let k=(seed^Math.imul(x,0x9e3779b1)^Math.imul(z,0x85ebca77))>>>0;
+  const next=()=>{k=(k+0x6d2b79f5)>>>0;let t=Math.imul(k^(k>>>15),k|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296};
+  return {yaw:next()*360,height:.9+next()*.2};
+ }
  function footprint(id,x,z,rot=0){const i=items[id];if(!i)return null;return {x,z,w:rot%2?i.h:i.w,h:rot%2?i.w:i.h}}
  const publicPath=id=>items[id]?.capabilities?.placement==='publicPath';
  const same=(a,b)=>!!a&&!!b&&a.x===b.x&&a.z===b.z;
@@ -689,6 +703,7 @@ const ParkModel=(function createForMap(definition){
   const checkResult=validateFootprint(work,id,x,z,rot,map);
   if(!checkResult.ok)return {...checkResult,f,rot};
   const build=newBuild(s,id,x,z,rot);
+  setSceneryVariation(build,b.sceneryVariant);
   for(const key of Object.keys(visitLimits))setVisitSetting(build,key,b[key]);
   setGuestPrice(build,b.price);
   setRideMaxAge(build,b.maxRideAge);
@@ -725,6 +740,7 @@ const ParkModel=(function createForMap(definition){
   const b=restoreBuilding(raw,s.version);
   if(!b||!validateFootprint(out,b.id,b.x,b.z,b.rot,map,true).ok)return null;
   const entry=stamp({id:b.id,x:b.x,z:b.z,rot:b.rot}),item=items[b.id];
+  setSceneryVariation(entry,b.sceneryVariant);
   if(constructing(b)&&b.completesAt>out.minutes)entry.completesAt=Math.min(b.completesAt,out.minutes+constructionTime(b.id));
   if(item.track)routes.push([entry,b.route]);
   setGuestPrice(entry,b.price);
@@ -801,6 +817,6 @@ const ParkModel=(function createForMap(definition){
   };
  }
  function prefs(raw,reduced=false){return {...graphicsPrefs(raw),motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced,thoughtDisplay:['always','change','hidden'].includes(raw?.thoughtDisplay)?raw.thoughtDisplay:'always'}}
- return {MAP,createForMap,SAVE,PREF,FAVORITES,FAVORITE_LIMIT,canFavorite,normalizeFavorites,toggleFavorite,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,ARRIVAL,arrivalShoreX,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,assetAvailability,progressionPrerequisites,recordProgression:progression.record,selectResearchField:progression.selectField,blueprintAvailability:progression.blueprintAvailability,acquireBlueprint:progression.acquireBlueprint,staffRoles,staffCandidates,staffRoleFor,staffApplicants,buildingTagIds,buildingTags,buildingTagGuide,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,rideMaxAge,setRideMaxAge,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,constructing,HOARD_RISE,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,weather,maintainable,condition,conditionRating,durability,resistance,rideHappinessMultiplier,isDown,downReasons,setDownReason,tickWear,repairCost,finishRepair,repairBuilding,graphicsPreset};
+ return {MAP,createForMap,sceneryRandomizable,sceneryAppearance,setSceneryVariation,sceneryVariation,SAVE,PREF,FAVORITES,FAVORITE_LIMIT,canFavorite,normalizeFavorites,toggleFavorite,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,ARRIVAL,arrivalShoreX,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,assetAvailability,progressionPrerequisites,recordProgression:progression.record,selectResearchField:progression.selectField,blueprintAvailability:progression.blueprintAvailability,acquireBlueprint:progression.acquireBlueprint,staffRoles,staffCandidates,staffRoleFor,staffApplicants,buildingTagIds,buildingTags,buildingTagGuide,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,rideMaxAge,setRideMaxAge,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,constructing,HOARD_RISE,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,weather,maintainable,condition,conditionRating,durability,resistance,rideHappinessMultiplier,isDown,downReasons,setDownReason,tickWear,repairCost,finishRepair,repairBuilding,graphicsPreset};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;

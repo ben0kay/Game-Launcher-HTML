@@ -1,0 +1,20 @@
+'use strict';
+const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),L=require('../games/gpt-theme-park/simulation/placement/scenery-line.js'),P=require('../games/gpt-theme-park/rendering/placed-models.js'),A=require('../games/gpt-theme-park/simulation/facilities/amenities.js');
+for(const id of ['tree','hedge','flower_island','grand_fountain','bench'])assert(M.sceneryRandomizable(id),id);
+for(const id of ['hedge_row','lily_pond','carousel','plaza','bin'])assert(!M.sceneryRandomizable(id),id);
+const v=M.sceneryVariation('hedge',123,10,10);
+assert.deepEqual(v,M.sceneryVariation('hedge',123,10,10));
+assert.notDeepEqual(v,M.sceneryVariation('hedge',123,11,10));
+for(let x=0;x<100;x++){const a=M.sceneryVariation('tree',123,x,0);assert(a.yaw>=0&&a.yaw<360&&a.height>=.9&&a.height<=1.1)}
+const s=M.defaults(),r=L.place(M,s,'tree',{x:10,z:10},{x:14,z:10});
+assert(r.ok);for(const b of r.builds)M.setSceneryVariation(b,M.sceneryVariation(b.id,123,b.x,b.z));
+assert.equal(new Set(r.builds.map(b=>b.sceneryVariant.yaw)).size,r.count);
+assert.deepEqual(M.normalize(structuredClone(s)),s);
+const b=r.builds[0],m=M.structureMovePlan(s,b,{x:20,z:20},1);assert(m.ok);assert.deepEqual(m.build.sceneryVariant,b.sceneryVariant);
+const invalid=structuredClone(s);invalid.builds[0].sceneryVariant={yaw:360,height:8};assert.equal(M.normalize(invalid).builds[0].sceneryVariant,undefined);
+const bench={id:'bench',x:10,z:10,rot:0,sceneryVariant:{yaw:90,height:1.1}},slot={x:.4,y:.5,z:.2};
+const pose=A.seatPose(bench,slot);assert(Math.abs(pose.x-20.8)<1e-8);assert(Math.abs(pose.z-21.4)<1e-8);assert(Math.abs(pose.y-.55)<1e-8);assert(Math.abs(pose.heading+Math.PI/2)<1e-8);
+const verts=[],object=P.create({box(){}},M,{tree:{build:({x,z})=>verts.push(x+1,2,z,1,1,1,0,1,0,1)}},()=>{},()=>verts,10);
+object({id:'tree',x:10,z:10,rot:0,sceneryVariant:{yaw:90,height:1.1}});
+assert(Math.abs(verts[0]-21)<1e-8);assert(Math.abs(verts[1]-2.2)<1e-8);assert(Math.abs(verts[2]-22)<1e-8);assert(Math.abs(verts[7]-1)<1e-8);
+console.log('Square scenery variation, deterministic rows, saves, moves, geometry and seating passed.');

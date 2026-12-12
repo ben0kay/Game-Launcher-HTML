@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.157
+# GPT Theme Park — v0.5.158
+
+SCENERY-RANDOM-01: the placement toolbar offers a session-local Randomize toggle for square-footprint Scenery-tagged objects. Each cell receives a stable cosmetic yaw offset in [0,360) degrees and a height multiplier in [0.9,1.1]. Single placement and drag rows use the same seeded per-cell variation. Normal grid rotation, costs and footprints remain unchanged; rectangular scenery is excluded. The shared placed-model renderer applies the transform once when building meshes, corrects normals, and composes with growth/drop effects. Functional bench seat poses and entry preference follow the variant. Optional `sceneryVariant` fields survive saves and moves; missing/invalid variants use normal geometry. Browser/device verification outstanding.
 
 Random research: All Fields — Random is the default focus for new parks (funding remains off). The existing weighted candidate selector chooses an eligible design across registered fields, keeps one active project, and advances to another on discovery. Manual and random modes share per-field checkpoints. Optional `researchWork.autoField` preserves the active random choice across saves; existing focus selections and unselected older parks remain unchanged. No balancing or secrecy changes.
 

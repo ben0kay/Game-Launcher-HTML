@@ -8,9 +8,11 @@ const ParkAmenities=(()=>{
  const admits=g=>g.mobility!=='wheelchair';
  const rotation=[[0,1],[-1,0],[0,-1],[1,0]];
  function seatPose(build,slot){
-  const [dx,dz]=rotation[build.rot??0];
+  const variation=M.sceneryAppearance(build);
+  const a=(build.rot??0)*Math.PI/2+(variation?.yaw??0)*Math.PI/180;
+  const [dx,dz]=variation?[-Math.sin(a),Math.cos(a)]:rotation[build.rot??0];
   return {x:build.x*2+1+slot.x*dz+slot.z*dx,z:build.z*2+1-slot.x*dx+slot.z*dz,
-   y:slot.y,heading:Math.atan2(dx,dz)};
+   y:slot.y*(variation?.height??1),heading:Math.atan2(dx,dz)};
  }
  function createAmenities(miss){
   let sites=new Map(),net;
@@ -30,8 +32,10 @@ const ParkAmenities=(()=>{
    for(const build of builds){
     const def=M.items[build.id]?.amenity;
     if(!def)continue;
-    const id=M.ownerKey(build),[dx,dz]=rotation[build.rot??0],old=sites.get(id);
+    const id=M.ownerKey(build),variation=M.sceneryAppearance(build),old=sites.get(id);
+    const turn=((build.rot??0)+Math.round((variation?.yaw??0)/90))%4,[dx,dz]=rotation[turn];
     const points=[{x:build.x+dx,z:build.z+dz},build];
+    if(variation)for(const [x,z] of rotation)if(x!==dx||z!==dz)points.push({x:build.x+x,z:build.z+z});
     const access=points.filter(p=>M.inside(p.x,p.z)).map(M.tileKey).find(key=>net.distance[key]>=0);
     const ready=access!==undefined,site=old?.build===build&&old.entry===access?old:{id,build,def,claims:new Map()};
     if(ready&&!routes.has(access))routes.set(access,R.routeMap(net,access));

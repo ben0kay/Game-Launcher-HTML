@@ -10,8 +10,16 @@ const ParkPlacedModels=(()=>{
  const assembly=item.construction?.style==='assembly';
  if(assembly&&part==='site'){box(x,.03,z,f.w*2-.24,.09,f.h*2-.24,'#bcb19a');return}
  const delays=visuals[b.id]?.build({b,item,f,x,z,part,paving});
+ const variation=M.sceneryAppearance?.(b),height=variation?.height??1;
+ if(variation){ // Height-only scaling, with inverse-transpose normal correction.
+  for(let i=from;i<verts.length;i+=vertexStride){
+   verts[i+1]*=height;
+   const nx=verts[i+6],ny=verts[i+7]/height,nz=verts[i+8],len=Math.hypot(nx,ny,nz)||1;
+   verts[i+6]=nx/len;verts[i+7]=ny/len;verts[i+8]=nz/len;
+  }
+ }
  if(sceneryBase)for(let i=from;i<verts.length;i+=vertexStride){if(f.w*f.h===1||verts[i+1]>.055)verts[i+1]+=.14}
- if(b.rot&&b.id!=='queue'){const a=b.rot*Math.PI/2,c=Math.cos(a),s=Math.sin(a);for(let i=from;i<verts.length;i+=vertexStride){const X=verts[i]-x,Z=verts[i+2]-z;verts[i]=x+X*c-Z*s;verts[i+2]=z+X*s+Z*c;const nx=verts[i+6],nz=verts[i+8];verts[i+6]=nx*c-nz*s;verts[i+8]=nx*s+nz*c}}
+ if((b.rot||variation)&&b.id!=='queue'){const a=b.rot*Math.PI/2+(variation?.yaw??0)*Math.PI/180,c=Math.cos(a),s=Math.sin(a);for(let i=from;i<verts.length;i+=vertexStride){const X=verts[i]-x,Z=verts[i+2]-z;verts[i]=x+X*c-Z*s;verts[i+2]=z+X*s+Z*c;const nx=verts[i+6],nz=verts[i+8];verts[i+6]=nx*c-nz*s;verts[i+8]=nx*s+nz*c}}
  if(assembly&&part==='track')return Array((verts.length-from)/vertexStride).fill(.12);
  return delays;
  }
