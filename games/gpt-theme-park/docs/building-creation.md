@@ -50,3 +50,5 @@ Use `ParkModel.maintainable`, `condition`, `isDown`, `downReasons`, `setDownReas
 ### Condition ratings and maintenance attributes
 
 Use `conditionRating(build)` for shared display and `rideHappinessMultiplier(build)` only for ride completion mood gain. Optional catalogue `maintenanceStats:{durability,resistance}` defaults to 50/100. `durabilityBonus` and `resistanceBonus` are bounded optional per-building modifiers preserved by lifecycle copying; use the shared attribute accessors rather than duplicating wear/hazard formulas. Runtime passes the existing ride registry to `tickWear` for running/idle distinction. Keep these attributes hidden in the compact inspector until a dedicated statistics UI is introduced.
+
+Ride wear is usage-sensitive: `tickWear` reads phase and rider count from the existing ride registry. Idle, boarding, empty motion, occupied motion and stationary closure use distinct rates; do not add a second occupancy tracker or age counter. Durability still scales the resulting wear.

@@ -15,7 +15,7 @@ sim.rides.set('test',r);assert(!sim.open(r));sim.setOpen(r,true);assert(!sim.ope
 assert.deepEqual(M.downReasons(b),['breakdown','hazard']);
 const cash=state.cash;assert(M.repairBuilding(b,state));assert(state.cash<cash);assert.equal(M.condition(b),100);assert.deepEqual(M.downReasons(b),['hazard']);assert(!sim.open(r));
 M.setDownReason(b,'hazard',false);assert(sim.open(r));
-M.setDownReason(b,'manual',true);M.setDownReason(b,'hazard',true);M.tickWear([b],1440,()=>.5);assert(Math.abs(b.condition-99.7)<1e-8);
+M.setDownReason(b,'manual',true);M.setDownReason(b,'hazard',true);M.tickWear([b],1440,()=>.5);assert(Math.abs(b.condition-99.94)<1e-8);
 assert.deepEqual(M.normalize(structuredClone(state)),state);
 const move=M.structureMovePlan(state,b,{x:14,z:14});assert(move.ok,move.reason);assert.equal(move.build.condition,b.condition);assert.equal(move.build.wearMultiplier,b.wearMultiplier);assert.deepEqual(M.downReasons(move.build),['manual','hazard']);
 console.log('Building lifecycle: calendar wear, fast wear, independent shutdown causes, repair, save and move passed.');

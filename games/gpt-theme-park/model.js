@@ -433,7 +433,17 @@ const ParkModel=(()=>{
    if(!Number.isFinite(b.wearMultiplier))b.wearMultiplier=ride&&random()<.15?1.5+random()*.75:.8+random()*.4;
    const base=mechanical?1.2:.6;
    const operation=ride&&rideOperations?.get(ownerKey(b));
-   const rate=isDown(b)?.25:ride&&rideOperations?(operation?.phase==='running'?1.1:.9):1;
+   // A stationary ride ages slowly; mechanical motion and passenger load cause most wear.
+   // Finish an occupied cycle at its normal wear rate even during safe evacuation.
+   let rate=isDown(b)?.25:1;
+   if(ride){
+    if(operation?.phase==='running'){
+     const count=operation.riders?.length??0;
+     const capacity=Math.max(1,operation.def?.slots?.length??item.ride.slots.length);
+     rate=count>0?.65+.45*Math.min(1,count/capacity):.25;
+    }else if(isDown(b))rate=.05;
+    else if(rideOperations)rate=operation?.riders?.length?.15:.10;
+   }
    b.condition=Math.max(0,condition(b)-base*b.wearMultiplier*minutes/1440*rate*maintenanceFactor(durability(b)));
    const threshold=breakdownThreshold(b);
    if(mechanical&&!b.breakdown&&b.condition<=threshold){

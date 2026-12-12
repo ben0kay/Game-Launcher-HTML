@@ -8,8 +8,15 @@ for(const [c,id,mult] of [[100,'excellent',1.1],[95,'excellent',1.1],[94.99,'ver
 const a=make(),durable={...make(),durabilityBonus:20},running=make(),idle=make(),closed={...make(),open:false};
 const near=(x,y)=>assert(Math.abs(x-y)<1e-8,x+' != '+y);
 M.tickWear([a,durable],1440,()=>1);near(a.condition,98.8);near(durable.condition,99.04);
-for(const [b,phase] of [[running,'running'],[idle,'loading'],[closed,'running']])M.tickWear([b],1440,()=>1,new Map([[M.ownerKey(b),{phase}]]));
-near(running.condition,98.68);near(idle.condition,98.92);near(closed.condition,99.7);
+const half=make(),empty=make(),boarding=make(),missing=make(),evacuating={...make(),open:false};
+const seats=M.items.carousel.ride.slots.length;
+for(const [b,phase,count] of [[running,'running',seats],[half,'running',seats/2],[empty,'running',0],[idle,'loading',0],[boarding,'loading',1],[closed,'loading',0],[evacuating,'running',seats]]){
+ M.tickWear([b],1440,()=>1,new Map([[M.ownerKey(b),{phase,riders:Array(count).fill({})}]]));
+}
+M.tickWear([missing],1440,()=>1,new Map());
+near(running.condition,98.68);near(half.condition,98.95);near(empty.condition,99.7);
+near(idle.condition,99.88);near(boarding.condition,99.82);near(closed.condition,99.94);
+near(missing.condition,99.88);near(evacuating.condition,98.68);
 const weak={...make(39),resistanceBonus:-30},strong={...make(39),resistanceBonus:30};
 M.tickWear([weak,strong],60,()=>.012);assert.equal(weak.breakdown,true);assert(!strong.breakdown);
 const zero=make(0);M.tickWear([zero],1,()=>1);assert(zero.breakdown);
