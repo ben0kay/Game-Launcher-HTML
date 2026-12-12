@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.87
+# GPT Theme Park — v0.5.88
+
+Placement uses the existing camera and build-status controls at the bottom centre, in place of the normal footer. Desktop help is larger and bolder; touch buttons remain compact and safe-area aware, and placement notifications appear above the world rather than over the buttons.
 
 Broken rides dispatch the closest available mechanic by walking time. The mechanic waits for evacuation, follows the queue to the ride, repairs it and walks back out. Work starts at one park hour, scales by skill and ride cost, and continues from saved progress. Automatic repairs have no call-out fee.
 

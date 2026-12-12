@@ -98,14 +98,15 @@ dialog{background:var(--chrome);border:1px solid var(--border);border-radius:12p
 @media(max-width:760px){#visitor-inspector{left:max(8px,env(safe-area-inset-left));width:min(252px,calc(100vw - 16px));padding:8px 10px}#visitor-inspector .visitor-note{display:none}.visitor-card-head h2{font-size:14px}.visitor-card-head button{min-width:35px;height:32px}#visitor-inspector .visitor-needs{gap:3px}#visitor-inspector .visitor-need{font-size:10px}}
 
 /* Focused placement: the normal footer is truly hidden, with its live controls relocated. */
-#placement-hud{position:absolute;right:max(10px,env(safe-area-inset-right));top:100px;display:flex;flex-direction:column;align-items:flex-end;gap:4px;width:min(360px,calc(100% - 20px));pointer-events:none;z-index:5}
+#placement-hud{position:absolute;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));margin-inline:auto;display:flex;flex-direction:column;align-items:center;gap:5px;width:auto;max-width:760px;pointer-events:none;z-index:5}
 .placement-active .park-guide{display:none}
-#placement-hud .camera-tools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;width:auto;padding:4px;border:1px solid var(--border);border-radius:7px;pointer-events:auto}
+#placement-hud .camera-tools{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;width:auto;max-width:100%;padding:4px;border:1px solid var(--border);border-radius:7px;pointer-events:auto}
 #placement-hud .camera-tools button{min-width:34px;min-height:34px;padding:4px 7px;font-size:11px;white-space:nowrap;flex:0 0 auto}
 #placement-hud #pan-mode{background:#245c69;border-color:#73c5c8;color:#f0ffff}
 #placement-hud #bulldoze,#placement-hud #cam-home,#placement-hud #cam-overview{display:none}
-#placement-hud .build-status,#placement-hud .access-legend{width:auto;max-width:100%;height:auto;min-height:0;max-height:none;padding:4px 7px;font-size:11px;line-height:1.3;text-align:right;overflow-wrap:anywhere}
-@media(max-width:760px){#placement-hud{right:max(6px,env(safe-area-inset-right));width:min(310px,calc(100% - 12px));gap:3px}#placement-hud .camera-tools{gap:3px;padding:3px}#placement-hud .camera-tools button{min-height:40px;min-width:40px;padding:3px 6px;font-size:10px}#placement-hud .build-status,#placement-hud .access-legend{font-size:10px}}
+#placement-hud .build-status,#placement-hud .access-legend{width:auto;max-width:100%;height:auto;min-height:0;max-height:none;padding:4px 7px;font-size:11px;line-height:1.3;text-align:center;overflow-wrap:anywhere;pointer-events:none}
+@media(min-width:761px){.bottom>.build-status,#placement-hud .build-status{display:block;font-size:13px;font-weight:700;line-height:1.4;padding:6px 12px;min-height:30px}#placement-hud .camera-tools button{min-height:38px;font-size:12px}}
+@media(max-width:760px){#placement-hud{left:max(6px,env(safe-area-inset-left));right:max(6px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));gap:3px}#placement-hud .camera-tools{gap:3px;padding:3px}#placement-hud .camera-tools button{min-height:40px;min-width:40px;padding:3px 6px;font-size:10px}#placement-hud .build-status,#placement-hud .access-legend{font-size:10px}}
 
 /* Phone HUD: a compact header and one toolbar row with optional camera controls. */
 .mobile-view-button{display:none}
@@ -170,14 +171,14 @@ dialog{background:var(--chrome);border:1px solid var(--border);border-radius:12p
 /* Touch placement: compact, non-blocking guidance and a generous queue grab point. */
 .ride-world-marker.queue-handle{width:27px;height:27px;padding:0;display:grid;place-items:center;border-radius:50%;border:2px solid #d6f5ff;background:#21678a;color:#fff;font-size:16px;font-weight:900;box-shadow:0 0 0 3px #64d3f277,0 2px 7px #102739aa;animation:none;pointer-events:none}
 @media(max-width:760px){
- .placement-active #toast{top:auto;bottom:max(12px,env(safe-area-inset-bottom));max-width:calc(100% - 20px);padding:7px 10px;font-size:12px;pointer-events:none;box-shadow:none}
- #placement-hud{width:calc(100% - 12px);align-items:flex-end;gap:3px}
+ .placement-active #toast{top:calc(var(--world-top,140px) + 8px);bottom:auto;max-width:calc(100% - 20px);padding:7px 10px;font-size:12px;pointer-events:none;box-shadow:none}
+ #placement-hud{align-items:center;gap:3px}
  #placement-hud .camera-tools{gap:3px;padding:3px;max-width:100%;box-shadow:none}
  #placement-hud .camera-tools button{min-height:38px;min-width:38px;padding:3px 7px}
  #placement-hud .access-legend{gap:2px 10px;font-size:10px;padding:2px 6px;box-shadow:none}
  #placement-hud .access-legend .legend-full{display:none}
  #placement-hud .access-legend .legend-short{display:inline}
- #placement-hud .build-status{font-size:10px;line-height:1.2;padding:3px 6px;text-align:right;box-shadow:none}
+ #placement-hud .build-status{display:block;font-size:10px;line-height:1.2;padding:3px 6px;text-align:center;box-shadow:none}
 }
 .legend-short{display:none}
 @media(max-width:760px){#placement-hud .access-legend .legend-short{display:inline}}
@@ -274,14 +275,14 @@ dialog{background:var(--chrome);border:1px solid var(--border);border-radius:12p
 body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2232%22%20height%3D%2232%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cg%20stroke%3D%22%2325303a%22%20stroke-width%3D%221.5%22%20stroke-linejoin%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%2220%22%20width%3D%2219%22%20height%3D%228%22%20rx%3D%224%22%20fill%3D%22%23384553%22%2F%3E%3Crect%20x%3D%227%22%20y%3D%2222%22%20width%3D%2211%22%20height%3D%224%22%20rx%3D%222%22%20fill%3D%22%23a0a9ae%22%2F%3E%3Cpath%20d%3D%22M5%2020V14h7V6h8v8l4%206z%22%20fill%3D%22%23f2b742%22%2F%3E%3Cpath%20d%3D%22M14%208h4v6h-4z%22%20fill%3D%22%23b7deed%22%2F%3E%3Cpath%20d%3D%22M21%2019l5-3%202%202-5%205z%22%20fill%3D%22%23e29a2e%22%2F%3E%3Cpath%20d%3D%22M26%2012h3v13l-5%203v-4l2-2z%22%20fill%3D%22%23ffc857%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M27%2030h5M30%2027v5%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M28%2030h4M30%2028v4%22%20stroke%3D%22%2324313b%22%20stroke-width%3D%221%22%2F%3E%3C%2Fsvg%3E") 30 30,crosshair}
 
 /* Touch-only controls reuse the focused placement HUD. */
-.touch-placement #placement-hud{top:auto!important;bottom:max(8px,env(safe-area-inset-bottom));left:max(6px,env(safe-area-inset-left));right:max(6px,env(safe-area-inset-right));width:auto;max-width:460px;margin:0 auto;align-items:stretch;flex-direction:column-reverse;gap:3px}
+.touch-placement #placement-hud{bottom:max(8px,env(safe-area-inset-bottom));left:max(6px,env(safe-area-inset-left));right:max(6px,env(safe-area-inset-right));max-width:460px;align-items:stretch;flex-direction:column-reverse;gap:3px}
 .touch-placement #placement-hud .camera-tools{display:flex;width:100%;justify-content:stretch;gap:4px;padding:4px;box-sizing:border-box}
 .touch-placement #placement-hud .camera-tools button{min-height:44px;flex:1 1 auto;font-size:11px;padding:5px 7px}
 .touch-placement #placement-hud :is(#cam-left,#cam-right,#cam-in,#cam-out){display:none}
 .touch-placement #placement-hud #mobile-place{flex:2 1 90px;background:linear-gradient(#347b69,#235748);border-color:#8ed5ae;color:#fff;font-weight:900}
 .touch-placement #placement-hud #mobile-place:disabled{opacity:.45}
-.touch-placement #placement-hud .build-status,.touch-placement #placement-hud .access-legend{align-self:flex-end}
-.touch-placement #toast{bottom:90px;top:auto}
+.touch-placement #placement-hud .build-status,.touch-placement #placement-hud .access-legend{align-self:center}
+.touch-placement #toast{top:calc(var(--world-top,140px) + 8px);bottom:auto}
 #mobile-pan[hidden],#mobile-place[hidden]{display:none!important}
 
 /* Shared condition inspector: concise text and bar, independent of ride-only stats. */
