@@ -30,6 +30,8 @@ const ParkMilestoneView=(()=>{
   const goals=node('div',null,'guide-grid'),summary=node('div',null,'guide-grid');
   for(const row of rows){
    const body=card(goals,row.title);
+   body.parentElement.dataset.milestoneId=row.id;
+   body.parentElement.tabIndex=-1;
    for(const {metric,current,best,target} of row.targets){
     body.append(node('p',metrics[metric].label+' · '+number(metric,current)+' / '+number(metric,target)+
      (best===undefined?'':' · Best '+number(metric,best))));

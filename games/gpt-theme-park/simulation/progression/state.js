@@ -7,11 +7,16 @@ const ParkProgression=(()=>{
 
  function create(items,definitions){
   const known={research:new Set(Object.keys(definitions.research)),milestone:new Set(Object.keys(definitions.milestone))};
-  const prerequisites=new Map(),assetRules=new Map();
+  const prerequisites=new Map(),assetRules=new Map(),selectableFields=new Set();
   for(const kind of Object.keys(fields)){
    for(const id of known[kind]){
     if(!/^[a-z][a-z0-9_]*$/.test(id))throw new Error('Invalid '+kind+' ID: '+id);
-    const ref=kind+':'+id,rule=definitions[kind][id].prerequisites;
+    const definition=definitions[kind][id];
+    if(kind==='research'&&definitions.fields){
+     if(!Object.hasOwn(definitions.fields,definition.field))throw new Error('Unknown research field for '+id);
+     selectableFields.add(definition.field);
+    }
+    const ref=kind+':'+id,rule=definition.prerequisites;
     prerequisites.set(ref,rule===undefined?null:R.compile(rule,known,ref));
    }
   }
@@ -42,6 +47,7 @@ const ParkProgression=(()=>{
    const grants=new Set(Array.isArray(raw?.grantedAssets)?raw.grantedAssets.filter(id=>typeof id==='string'&&Object.hasOwn(items,id)):[]);
    for(const [id,rule] of assetRules)if(!R.unmet(rule,progress))grants.add(id);
    progress.grantedAssets=[...grants];
+   if(selectableFields.has(raw?.researchField))progress.researchField=raw.researchField;
    return progress;
   }
 
@@ -74,7 +80,14 @@ const ParkProgression=(()=>{
    return true;
   }
 
-  return {normalize,assetStatus,placementLock,prerequisiteStatus,record};
+  function selectField(park,id){
+   if(!selectableFields.has(id))return false;
+   const progress=park.progression??normalize();
+   if(progress.researchField!==id)park.progression={...progress,researchField:id};
+   return true;
+  }
+
+  return {normalize,assetStatus,placementLock,prerequisiteStatus,record,selectField};
  }
  return {create};
 })();

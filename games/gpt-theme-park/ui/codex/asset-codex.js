@@ -59,6 +59,10 @@ const ParkAssetCodex=(()=>{
        img.addEventListener('error',()=>art.replaceChildren(fallback),{once:true});art.replaceChildren(img);
       }});
       body.append(el('strong','',asset.name),el('small','',asset.w+' × '+asset.h+' tiles · $'+asset.cost.toLocaleString('en-US')));
+      if(M.items[asset.id].unlockRequirements!==undefined){
+       const requirements=el('small','codex-requirements');
+       requirements.hidden=true;body.append(requirements);
+      }
       if(asset.description)body.append(el('p','codex-description',asset.description));
       if(asset.height!==undefined)body.append(el('small','codex-height','Height: '+asset.height+' world units'));
       if(asset.tags.length){
@@ -80,6 +84,17 @@ const ParkAssetCodex=(()=>{
   thumbnails?.observe(root,pending);
   return {total,categories:categories.length};
  }
- return {content,render};
+ function updateRequirements(root,model,describe,park){
+  for(const card of root.querySelectorAll('[data-asset-id]')){
+   const line=card.querySelector('.codex-requirements');
+   if(!line)continue;
+   const id=card.dataset.assetId,staticRule=model.items[id].unlockRequirements;
+   const state=park?model.assetAvailability(park,id):null;
+   const text=describe(state?state.unmetRequirements:staticRule);
+   line.textContent=text?'Requires '+text:state?.available&&describe(staticRule)?'Available in this park':'';
+   line.hidden=!line.textContent;
+  }
+ }
+ return {content,render,updateRequirements};
 })();
 if(typeof module!=='undefined')module.exports=ParkAssetCodex;

@@ -1,0 +1,61 @@
+'use strict';
+
+const ParkResearchView=(()=>{
+ const Requirements=typeof ParkRequirements!=='undefined'?ParkRequirements:require('./requirements.js');
+
+ function create(definitions,model){
+  const known={research:new Set(Object.keys(definitions.research)),milestone:new Set(Object.keys(definitions.milestone))};
+  const refs=(rule,label)=>rule===undefined?[]:Requirements.references(Requirements.compile(rule,known,label));
+  const nodes=new Map(Object.entries(definitions.research).map(([id,d])=>[id,{
+   ...d,id,dependencies:refs(d.prerequisites,id),assets:[]
+  }]));
+  function depth(node){
+   if(node.depth!==undefined)return node.depth;
+   node.depth=Math.max(0,...node.dependencies.filter(ref=>ref.startsWith('research:'))
+    .map(ref=>1+depth(nodes.get(ref.slice(9)))));
+   return node.depth;
+  }
+  for(const node of nodes.values())depth(node);
+  const fields=Object.entries(definitions.fields).map(([id,title])=>({
+   id,title,available:[...nodes.values()].some(node=>node.field===id)
+  }));
+  for(const asset of Object.values(model.items)){
+   for(const ref of new Set(refs(asset.unlockRequirements,asset.id))){
+    if(ref.startsWith('research:'))nodes.get(ref.slice(9)).assets.push(asset.id);
+   }
+  }
+
+  function label(ref){
+   const [kind,id]=ref.split(':');
+   const item=kind==='milestone'?definitions.milestone[id]:nodes.get(id);
+   return item?.title??id;
+  }
+  function describe(rule){
+   if(typeof rule==='string')return label(rule);
+   if(!rule)return '';
+   const [operator,children]=Array.isArray(rule)?['all',rule]:Object.entries(rule)[0];
+   const labels=children.map(describe);
+   return labels.length>1?'('+labels.join(operator==='any'?' or ':' and ')+')':labels[0]??'';
+  }
+  function snapshot(park,work={}){
+   const progress=park.progression;
+   const rows=[...nodes.values()].map(node=>{
+    const discovered=progress?.completedResearch?.includes(node.id)??false;
+    const acquired=work.acquiredBlueprints?.includes(node.id)??false;
+    const {unmetRequirements}=model.progressionPrerequisites(park,'research',node.id);
+    const assetLocks=node.assets.flatMap(id=>{
+     const {available,unmetRequirements}=model.assetAvailability(park,id);
+     return available?[]:[{id,unmetRequirements}];
+    });
+    const status=acquired?(assetLocks.length||work.upgradeRequirements?.[node.id]?'acquired-blocked':'available'):
+     discovered?'discovered':work.activeId===node.id?'researching':unmetRequirements?'blocked':'eligible';
+    return {...node,status,discovered,acquired,unmetRequirements,assetLocks,upgradeRequirements:work.upgradeRequirements?.[node.id]};
+   });
+   return {fields,rows,selectedField:progress?.researchField,work};
+  }
+  return {snapshot,describe,label,dependencies:id=>refs(model.items[id]?.unlockRequirements,id)};
+ }
+ return {create};
+})();
+
+if(typeof module!=='undefined')module.exports=ParkResearchView;

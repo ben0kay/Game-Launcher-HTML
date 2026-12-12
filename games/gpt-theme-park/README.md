@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.130
+# GPT Theme Park — v0.5.131
 
 Every Arcade Ideas phase now starts with the shared requirement to read the repository-root and Theme Park `AGENTS.md` files and relevant standards. All existing plan-specific instructions and phase IDs are preserved. This is a planning-only change.
 
@@ -567,3 +567,8 @@ The existing `model.js` staff role and applicant registry now enables scientists
 ### GFX-07 · Smooth normals and beveled models
 
 Graphics settings offer Low, Balanced and High model detail plus a smooth-shading toggle for the updated Ferris wheel cabins and supports, railings, kiosks and trees. `assets/models/detail-primitives.js` provides bounded tapered cylinders, rods, ellipsoids and selective chamfers through the existing geometry context. Caps, bevel faces and existing sharp primitives retain separate face normals. `assets/models/model-detail.js` defines the shared profiles and zoom thresholds. Zoomed-out orthographic views use Low detail, with separate thresholds for entering and leaving that view. Park batches rebuild when the effective profile changes, Ferris cabin meshes are shared per profile, and catalogue previews use Balanced with smooth shading for stable thumbnails.
+
+
+### RES-03 · Park research panel
+
+The right-side flask opens Research Tree, Discoveries, Upgrades and Milestones. `assets/progression/research.js` defines the research fields and the shared technology registry. `simulation/progression/research-view.js` builds dependency tiers and projects progression and future lab telemetry into read-only UI data. The research field is saved per park when eligible fields exist. `ui/progression/research-panel.js` shares previews and milestone cards with the park catalogue and Guide. Existing technologies and assets remain as authored. RES-05 will supply live technologies and lab output, and RES-06 will enable blueprint purchases.
