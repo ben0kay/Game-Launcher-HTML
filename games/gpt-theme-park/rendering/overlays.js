@@ -1,0 +1,68 @@
+'use strict';
+const ParkOverlays=(()=>{
+ function create(geo,ParkModel,visuals,{object,trackGhost,plotOutline}={}){
+ const {box,quad,tri}=geo;
+ // Draw the orientation independently of access arrows, straddling the front
+ // footprint boundary so the model cannot conceal the arrowhead.
+ function facingArrow(f){
+  const length=1.75,half=Math.min(1.05,f.width*.40),tail=half*.35;
+  const v=(d,w,y)=>[f.x+f.dx*d-f.dz*w,y,f.z+f.dz*d+f.dx*w];
+  const arrow=(extra,y,col)=>{
+   quad(v(-.34-extra,-tail-extra,y),v(.65,-tail-extra,y),v(.65,tail+extra,y),v(-.34-extra,tail+extra,y),col);
+   tri(v(.55-extra,-half-extra,y),v(length+extra,0,y),v(.55-extra,half+extra,y),col);
+  };
+  arrow(.09,.36,'#213447');arrow(0,.38,'#ffe56c');
+ }
+ function accessArrow(p,valid=true){
+  const x=(p.x+.5)*2,z=(p.z+.5)*2,sign=p.role==='entrance'?-1:1,dx=p.dx*sign,dz=p.dz*sign,nx=-dz,nz=dx,col=p.role==='entrance'?'#1689cf':'#ef983d';
+  const v=(d,w,y=.32)=>[x+dx*d+nx*w,y,z+dz*d+nz*w];
+  box(x,.16,z,1.72,.07,1.72,valid?'#e6f5e9':'#ef8e87');
+  quad(v(-.66,-.15),v(.14,-.15),v(.14,.15),v(-.66,.15),col);
+  tri(v(.10,-.48),v(.80,0),v(.10,.48),col);
+ }
+ function selectOutline(b){const f=ParkModel.footprint(b.id,b.x,b.z,b.rot),x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2,w=f.w*2,d=f.h*2,col='#76e9ff';
+  for(const side of [-1,1]){box(x,.22,z+side*(d/2+.05),w+.24,.065,.19,col);box(x+side*(w/2+.05),.22,z,.19,.065,d+.24,col)}
+  for(const X of [x-w/2,x+w/2])for(const Z of [z-d/2,z+d/2]){box(X,.20,Z,.30,.45,.30,col)}
+ }
+ function makeGhost(g){
+  if(g?.demolition&&g.f){
+   const f=g.f;
+   box((f.x+f.w/2)*2,.25,(f.z+f.h/2)*2,f.w*2-.1,.045,f.h*2-.1,'#c66d65');
+   for(const p of g.extras||[])box((p.x+p.w/2)*2,.22,(p.z+p.h/2)*2,p.w*2,.055,p.h*2,'#e49185');
+  }
+  if(g?.track){trackGhost(g);return}
+  if(g?.land){
+   for(const p of g.plots){
+    box(p.x*2+3,.06,p.z*2+3,5.7,.013,5.7,g.ok?'#a1e9ba':'#e9a19a');
+    plotOutline(p,g.ok?'#35ca9c':'#ee6c6c',.105);
+   }
+   return;
+  }
+  if(!g||!g.f)return;
+  if(g.preview){
+   object(g.preview,g.paving,g.sceneryBase);
+   visuals[g.preview.id]?.ghost?.(g.preview);
+  }
+  const f=g.f,x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2,w=f.w*2,d=f.h*2,col=g.ok?'#35ca9c':'#ee6c6c';
+  const y=.18;
+  if(g.queue||g.path){
+   const size=g.queue?1.72:1.84;
+   for(const p of g.tiles||[])box((p.x+.5)*2,.064,(p.z+.5)*2,size,.05,size,g.ok?'#a1e9ba':'#e9a19a');
+  }else if(g.ports){
+   for(let Z=f.z;Z<f.z+f.h;Z++)for(let X=f.x;X<f.x+f.w;X++)box(X*2+1,.064,Z*2+1,1.84,.05,1.84,g.ok?'#a1e9ba':'#e9a19a');
+  }
+  box(x,y,z-d/2+.07,w,.06,.14,col);box(x,y,z+d/2-.07,w,.06,.14,col);
+  box(x-w/2+.07,y,z,.14,.06,d,col);box(x+w/2-.07,y,z,.14,.06,d,col);
+  for(const X of [x-w/2+.13,x+w/2-.13])for(const Z of [z-d/2+.13,z+d/2-.13])box(X,y,Z,.24,.32,.24,col);
+  for(const p of g.ports||[])accessArrow(p,g.ok);
+  if(g.shop){
+   const {x,z,dx,dz,edge}=g.shop;
+   box(x+dx*(edge-.23),.22,z+dz*(edge-.23),dx?.23:3.5,.06,dz?.23:3.5,col);
+  }
+  if(g.facing)facingArrow(g.facing);
+ }
+ return {accessArrow,facingArrow,selectOutline,makeGhost};
+ }
+ return {create};
+})();
+if(typeof module!=='undefined')module.exports=ParkOverlays;

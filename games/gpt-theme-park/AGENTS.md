@@ -69,3 +69,5 @@ Follow the [save compatibility guide](docs/save-compatibility.md) when changing 
 ## Map layouts
 
 Follow the [map configuration guide](docs/map-configuration.md). Keep the shipped layout in `maps/sunshine-meadows.js`. Derive navigation and visual coordinates from the compiled map and preserve the existing tile-key grids for saves.
+
+VIS-08E: `construction.js` owns stage and hoarding caches. `overlays.js` builds placement and access markers. `preview.js` uses the shared placed-model registry and restores the mesh sink and detail profile after drawing.

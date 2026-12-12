@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),M=require('../games/gpt-theme-park/model.js');
 const app=fs.readFileSync(path.join(__dirname,'../games/gpt-theme-park/app.js'),'utf8');
-const scene=fs.readFileSync(path.join(__dirname,'../games/gpt-theme-park/scene.js'),'utf8');
+const overlays=require('../games/gpt-theme-park/rendering/overlays.js');
 for(const id of ['carousel','ferris_wheel','coaster','splash','burger','lemonade','balloon_shop','recruitment','staff_lounge','carnival_water_blaster','bench','iron_bench','bin']){
  assert(M.hasFacing(id),id);assert(M.wheelRotates(id));
  for(let rot=0;rot<4;rot++){
@@ -62,9 +62,8 @@ drag(70,0);assert.equal(pans.length,1,'LMB still pans');drag(70,2);assert.equal(
 api.set(null);drag(70);assert.equal(pans.length,2,'MMB pans in normal browsing');
 assert.equal(placements.length,0);
 // Execute the actual arrow builder and ensure the head extends beyond the footprint in each orientation.
-const arrow=scene.slice(scene.indexOf(' function facingArrow('),scene.indexOf(' function accessArrow('));
 const pts=[],collect=(...args)=>pts.push(...args.slice(0,-1));
-const draw=vm.runInNewContext(arrow+'\nfacingArrow;', {quad:collect,tri:collect});
+const {facingArrow:draw}=overlays.create({quad:collect,tri:collect},M);
 for(let rot=0;rot<4;rot++){
  pts.length=0;const a=M.placementFacing('bench',M.footprint('bench',10,10,rot),rot);draw(a);
  assert(pts.every(p=>p.every(Number.isFinite)));assert(pts.some(p=>(p[0]-a.x)*a.dx+(p[2]-a.z)*a.dz>1.7));

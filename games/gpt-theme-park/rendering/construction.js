@@ -1,0 +1,131 @@
+'use strict';
+const ParkConstructionRenderer=(()=>{
+ function create(geo,ParkModel,{object,upload,replace,releaseMesh,progress}){
+ const {box,vertexCount}=geo;
+ const constructionMeshes=new Map(),hoardingMeshes=new Map();
+ const HOARD_HEIGHT=2.65,HOARD_CLEAR=3.2;
+ let barrierKey='',barrierRevision=-1,barrierCandidates=[],barrierMesh;
+ function maintenanceBarrier(x,z,length,vertical=false){
+  const piece=(offset,y,w,h,depth,color)=>{
+   box(x+(vertical?0:offset),y,z+(vertical?offset:0),vertical?depth:w,h,vertical?w:depth,color);
+  };
+  for(const side of [-1,1]){
+   piece(side*(length/2-.09),.03,.20,.12,.45,'#343d46');
+   piece(side*(length/2-.09),.11,.11,.73,.12,'#cc7c33');
+  }
+  piece(0,.42,length,.27,.14,'#ec923b');
+  const stripes=Math.max(2,Math.round(length/.42));
+  for(let n=0;n<stripes;n+=2)piece((n+.5)*length/stripes-length/2,.43,length/stripes,.25,.152,'#fff2d7');
+ }
+ // One panel per perimeter tile, with all corners joined and no public tiles occupied.
+ function hoardingPanels(b){
+  const f=ParkModel.footprint(b.id,b.x,b.z,b.rot),inset=.12;
+  const x0=f.x*2+inset,x1=(f.x+f.w)*2-inset,z0=f.z*2+inset,z1=(f.z+f.h)*2-inset;
+  const panels=[];
+  for(const z of [z0,z1])for(let i=0;i<f.w;i++)panels.push({x:x0+(i+.5)*(x1-x0)/f.w,z,length:(x1-x0)/f.w,vertical:false});
+  for(const x of [x0,x1])for(let i=0;i<f.h;i++)panels.push({x,z:z0+(i+.5)*(z1-z0)/f.h,length:(z1-z0)/f.h,vertical:true});
+  // Deterministic shuffled pairs with tiny offsets; no per-frame random work.
+  let seed=((b.x+1)*73856093^(b.z+1)*19349663^(b.rot+1)*83492791)>>>0;
+  const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const groups=Array.from({length:Math.ceil(panels.length/2)},(_,i)=>i);
+  for(let i=groups.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[groups[i],groups[j]]=[groups[j],groups[i]]}
+  return panels.map((panel,i)=>({...panel,delay:groups[Math.floor(i/2)]/Math.max(1,groups.length-1)*2.24+rnd()*.18}));
+ }
+ function hoarding(b,stagger=false){
+  const delays=[];
+  for(const [i,p] of hoardingPanels(b).entries()){
+   const start=vertexCount();
+   const piece=(offset,y,w,h,depth,color)=>box(p.x+(p.vertical?0:offset),y,p.z+(p.vertical?offset:0),p.vertical?depth:w,h,p.vertical?w:depth,color);
+   // Solid industrial blue-grey panels with cream caps and a visible amber safety stripe.
+   piece(0,.025,p.length,HOARD_HEIGHT,.16,i%3===0?'#647b89':'#778d99');
+   piece(0,2.50,p.length,.16,.19,'#d7d5c8');
+   piece(0,1.94,p.length,.19,.18,'#dca45c');
+   piece(0,.06,p.length,.18,.19,'#3b4c58');
+   piece(-p.length/2+.055,.025,.11,HOARD_HEIGHT,.22,'#4e6473');
+   if(stagger)for(let v=start;v<vertexCount();v++)delays.push(p.delay);
+  }
+  return stagger?delays:undefined;
+ }
+ function hoardingAnimating(){for(const site of hoardingMeshes.values())if(site.wallTime!==site.target)return true;return false}
+ function closedBuildingBarriers(b,r){
+  // Entrance safety barricade remains separate from the animated perimeter.
+  const start=r?.lane?.pts[0];
+  if(start&&r.entryKey>=0){
+   const entry=ParkModel.tilePosition(r.entryKey);
+   maintenanceBarrier(start.x,start.z,1.85,Math.abs(start.x-(entry.x*2+1))>Math.abs(start.z-(entry.z*2+1)));
+  }else{
+   const p=ParkModel.buildingPorts(b).find(port=>port.role==='entrance');
+   if(p)maintenanceBarrier(p.x*2+1,p.z*2+1,1.75,!!p.dx);
+  }
+ }
+ function clearStages(){
+  for(const parts of constructionMeshes.values())for(const mesh of Object.values(parts))releaseMesh(mesh);
+  constructionMeshes.clear();
+ }
+ function prune(builds){
+ for(const [b,parts] of constructionMeshes)if(!ParkModel.constructing(b)||!builds.includes(b)){
+  for(const m of Object.values(parts))releaseMesh(m);
+  constructionMeshes.delete(b);
+ }
+ }
+ function update(builds,rides,carnivals,revision,minutes,placementMotion){
+ if(barrierRevision!==revision){
+  barrierRevision=revision;barrierCandidates=builds.filter(b=>ParkModel.items[b.id].cat!=='paths');
+ }
+ const closed=barrierCandidates.filter(b=>ParkModel.isDown(b)&&['closed','broken','hazard'].includes(ParkModel.buildingState(b,rides.get(ParkModel.ownerKey(b))||carnivals?.get(ParkModel.ownerKey(b)))));
+ const closedSet=new Set(closed),nextBarrierKey=revision+':'+closed.map(ParkModel.ownerKey).join(',');
+ if(barrierKey!==nextBarrierKey){
+  barrierKey=nextBarrierKey;
+  barrierMesh=replace(barrierMesh,()=>{for(const b of closed)closedBuildingBarriers(b,rides.get(ParkModel.ownerKey(b)))});
+ }
+ // One cached, reversible perimeter animation for construction, setup and closure.
+ // wallTime is the existing sink shader's timeline: 0 = up; HOARD_CLEAR = hidden.
+ // The rise runs that timeline backwards, faster, and reversals never jump.
+ const liveBuilds=new Set(barrierCandidates);
+ const needsHoarding=b=>ParkModel.constructing(b)||(!!ParkModel.items[b.id]?.ride&&rides.get(ParkModel.ownerKey(b))?.ready===false);
+ for(const [b,site] of hoardingMeshes){
+  if(!liveBuilds.has(b)){releaseMesh(site.mesh);hoardingMeshes.delete(b);continue}
+  const target=needsHoarding(b)||closedSet.has(b)?0:HOARD_CLEAR;
+  const dt=site.target===target?Math.max(0,minutes-site.last):0;
+  site.target=target;site.last=minutes;
+  const stage=ParkModel.constructionStatus(b,minutes);
+  if(!placementMotion)site.wallTime=target;
+  else if(stage&&target===0)site.wallTime=HOARD_CLEAR*(1-stage.wallRise);
+  else if(target===0)site.wallTime=Math.max(0,site.wallTime-dt*HOARD_CLEAR/ParkModel.HOARD_RISE);
+  else site.wallTime=Math.min(HOARD_CLEAR,site.wallTime+dt);
+  if(Math.abs(site.wallTime-target)<1e-8)site.wallTime=target;
+  if(site.wallTime===HOARD_CLEAR&&target===HOARD_CLEAR){releaseMesh(site.mesh);hoardingMeshes.delete(b)}
+ }
+ for(const b of barrierCandidates)if((needsHoarding(b)||closedSet.has(b))&&!hoardingMeshes.has(b)){
+  const stage=ParkModel.constructionStatus(b,minutes);
+  const wallTime=!placementMotion?0:stage?HOARD_CLEAR*(1-stage.wallRise):HOARD_CLEAR;
+  hoardingMeshes.set(b,{mesh:upload(()=>hoarding(b,true)),wallTime,target:0,last:minutes});
+ }
+ }
+ function drawBuilding(mesh,b,park,selection,minutes,placementMotion){
+  let parts=constructionMeshes.get(b);
+  if(!parts){
+   const paving=ParkModel.shopPaving(park,b,ParkModel.occupancy(park));
+   parts={station:upload(()=>object(b,paving,null,'station'))};
+   if(b.id==='coaster'||['shop','office','assembly'].includes(ParkModel.items[b.id]?.construction?.style)){
+    parts.site=upload(()=>object(b,null,null,'site'));
+    parts.track=upload(()=>object(b,null,null,'track'));
+   }
+   constructionMeshes.set(b,parts);
+  }
+  const stage=ParkModel.constructionStatus(b,minutes)||{wallRise:1,shell:1,finish:1};
+  const lift=stage.shell*stage.shell*(3-2*stage.shell);
+  if(stage.shell<1)mesh(parts.site);
+  if(stage.wallRise>=1&&(placementMotion||stage.shell>=1))mesh(parts.station,0,-1,0,[0,0],b===selection?.20:0,
+   {x:0,y:placementMotion?-(ParkModel.items[b.id]?.construction?.lift??(ParkModel.items[b.id]?.construction?.style==='office'?3.45:ParkModel.items[b.id]?.construction?.style==='shop'?2.55:5.4))*(1-lift):0,z:0,side:[1,0,0],up:[0,1,0],forward:[0,0,1]});
+  if(stage.finish>0)mesh(parts.track,0,progress(stage.finish),0,[0,0],b===selection?.20:0,null,placementMotion?1:0);
+ }
+ function drawBarriers(mesh){
+  mesh(barrierMesh);
+  for(const site of hoardingMeshes.values())mesh(site.mesh,0,-1,0,[0,0],0,null,1,site.wallTime===0?-1:site.wallTime);
+ }
+ return {hoardingPanels,hoardingAnimating,clearStages,prune,update,drawBuilding,drawBarriers};
+ }
+ return {create};
+})();
+if(typeof module!=='undefined')module.exports=ParkConstructionRenderer;

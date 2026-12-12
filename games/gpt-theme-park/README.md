@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.135
+# GPT Theme Park — v0.5.136
 
 Construction completion now plays a soft three-note rising mallet chime at the building's position. `ParkAudio.completionCues` captures the shared construction deadline before it is cleared; the existing spatial mixer, master audio settings and one-voice completion limit prevent overlapping or offscreen sounds. Independent of placement animation settings; no replay on load, pause, mute or instant placement. No gameplay or save changes.
 
@@ -588,3 +588,7 @@ Mesh buffers now own vertex packing, normal encoding and construction and water 
 ### v0.5.135 — VIS-08D
 
 Visitor and staff models share a dedicated renderer and the existing crowd batch.
+
+### v0.5.136 — VIS-08E
+
+Construction stages, placement overlays and shared model thumbnails now have dedicated renderer modules.

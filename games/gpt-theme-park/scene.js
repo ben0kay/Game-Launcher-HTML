@@ -12,10 +12,8 @@ const ParkScene=(()=>{
  const {releaseBuffer,releaseMesh}=buffers;
  const {vertexStride}=ParkMeshBuffers;
  function renderStats(){return {triangles:Math.round(triangles),drawCalls,bufferBytes:buffers.bufferBytes}}
- let program,staticMesh,spinMesh,landMesh,gridMesh,plotMesh,buildMesh,ghostMesh,fxMesh,accessMesh,selectedMesh,selectionOutline,carMeshes,coachMesh,loc={},size={w:0,h:0}; let landKey='',plotKey='',buildKey='',ghostKey='',rideKey='',selectionKey='',constructionMeshes=new Map(),triangles=0; let carnivalKey='',carnivalMesh;
+ let program,staticMesh,spinMesh,landMesh,gridMesh,plotMesh,buildMesh,ghostMesh,fxMesh,accessMesh,selectedMesh,selectionOutline,carMeshes,coachMesh,loc={},size={w:0,h:0}; let landKey='',plotKey='',buildKey='',ghostKey='',rideKey='',selectionKey='',triangles=0; let carnivalKey='',carnivalMesh;
  let waterMesh,waterKey=-1;
- let barrierKey='',barrierRevision=-1,barrierCandidates=[],barrierMesh;
- const hoardingMeshes=new Map(),HOARD_HEIGHT=2.65,HOARD_CLEAR=3.2;
  const {makeProgram}=ParkShaders.create(gl,ParkGeometry.materials);
  const lightingPass=ParkLighting.create(gl,loc,graphicsSupport);
  let verts=[];
@@ -27,8 +25,7 @@ const ParkScene=(()=>{
   if(geo.getModelProfile()===next)return;
   geo.setModelProfile(next);
   buildKey=selectionKey=ghostKey=null;
-  for(const parts of constructionMeshes.values())for(const mesh of Object.values(parts))releaseMesh(mesh);
-  constructionMeshes.clear();
+  construction.clearStages();
  }
  const {rgb,palette,tri,quad,box,cylinder,sphere,rod,roof,disk,surface,vertexCount}=geo;
  const treeModels=ParkTreeModels.create(geo),flowerModels=ParkFlowerModels.create(geo,ParkSceneryTools),shrubModels=ParkShrubModels.create(geo,ParkSceneryTools),furnitureModels=ParkFurnitureModels.create(geo,ParkSceneryTools),decorModels=ParkDecorModels.create(geo,ParkSceneryTools);
@@ -64,42 +61,12 @@ const ParkScene=(()=>{
   shopModels,facilityModels,treeModels.models,flowerModels.models,furnitureModels.models,
   Object.fromEntries(Object.entries(sceneryVariants).map(([id,build])=>[id,{build:({x,z})=>build(id,x,z)}]))
  );
- // Draw the orientation independently of access arrows, straddling the front
- // footprint boundary so the model cannot conceal the arrowhead.
- function facingArrow(f){
-  const length=1.75,half=Math.min(1.05,f.width*.40),tail=half*.35;
-  const v=(d,w,y)=>[f.x+f.dx*d-f.dz*w,y,f.z+f.dz*d+f.dx*w];
-  const arrow=(extra,y,col)=>{
-   quad(v(-.34-extra,-tail-extra,y),v(.65,-tail-extra,y),v(.65,tail+extra,y),v(-.34-extra,tail+extra,y),col);
-   tri(v(.55-extra,-half-extra,y),v(length+extra,0,y),v(.55-extra,half+extra,y),col);
-  };
-  arrow(.09,.36,'#213447');arrow(0,.38,'#ffe56c');
+ const object=ParkPlacedModels.create(geo,ParkModel,visuals,pavingTile,()=>verts,vertexStride);
+ const {accessArrow,selectOutline,makeGhost}=ParkOverlays.create(geo,ParkModel,visuals,{object,trackGhost,plotOutline});
+ function captureVertices(make){
+  const saved=verts;
+  try{verts=[];make();return verts}finally{verts=saved}
  }
- function accessArrow(p,valid=true){
-  const x=(p.x+.5)*2,z=(p.z+.5)*2,sign=p.role==='entrance'?-1:1,dx=p.dx*sign,dz=p.dz*sign,nx=-dz,nz=dx,col=p.role==='entrance'?'#1689cf':'#ef983d';
-  const v=(d,w,y=.32)=>[x+dx*d+nx*w,y,z+dz*d+nz*w];
-  box(x,.16,z,1.72,.07,1.72,valid?'#e6f5e9':'#ef8e87');
-  quad(v(-.66,-.15),v(.14,-.15),v(.14,.15),v(-.66,.15),col);
-  tri(v(.10,-.48),v(.80,0),v(.10,.48),col);
- }
- function selectOutline(b){const f=ParkModel.footprint(b.id,b.x,b.z,b.rot),x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2,w=f.w*2,d=f.h*2,col='#76e9ff';
-  for(const side of [-1,1]){box(x,.22,z+side*(d/2+.05),w+.24,.065,.19,col);box(x+side*(w/2+.05),.22,z,.19,.065,d+.24,col)}
-  for(const X of [x-w/2,x+w/2])for(const Z of [z-d/2,z+d/2]){box(X,.20,Z,.30,.45,.30,col)}
- }
- function object(b,paving=null,sceneryBase=null,part=null){
- const M=ParkModel,f=M.footprint(b.id,b.x,b.z,b.rot),x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2;
- if(paving)for(let Z=f.z;Z<f.z+f.h;Z++)for(let X=f.x;X<f.x+f.w;X++)pavingTile(paving,X*2+1,Z*2+1);
- const from=verts.length;
- const item=M.items[b.id];
- const assembly=item.construction?.style==='assembly';
- if(assembly&&part==='site'){box(x,.03,z,f.w*2-.24,.09,f.h*2-.24,'#bcb19a');return}
- const delays=visuals[b.id]?.build({b,item,f,x,z,part,paving});
- if(sceneryBase)for(let i=from;i<verts.length;i+=vertexStride){if(f.w*f.h===1||verts[i+1]>.055)verts[i+1]+=.14}
- if(b.rot&&b.id!=='queue'){const a=b.rot*Math.PI/2,c=Math.cos(a),s=Math.sin(a);for(let i=from;i<verts.length;i+=vertexStride){const X=verts[i]-x,Z=verts[i+2]-z;verts[i]=x+X*c-Z*s;verts[i+2]=z+X*s+Z*c;const nx=verts[i+6],nz=verts[i+8];verts[i+6]=nx*c-nz*s;verts[i+8]=nx*s+nz*c}}
- if(assembly&&part==='track')return Array((verts.length-from)/vertexStride).fill(.12);
- return delays;
- }
- function makeGhost(g){if(g?.demolition&&g.f){const f=g.f;box((f.x+f.w/2)*2,.25,(f.z+f.h/2)*2,f.w*2-.1,.045,f.h*2-.1,'#c66d65');for(const p of g.extras||[]){const x=(p.x+p.w/2)*2,z=(p.z+p.h/2)*2;box(x,.22,z,p.w*2,.055,p.h*2,'#e49185')} }if(g?.track){trackGhost(g);return}if(g?.land){for(const p of g.plots){box(p.x*2+3,.06,p.z*2+3,5.7,.013,5.7,g.ok?'#a1e9ba':'#e9a19a');plotOutline(p,g.ok?'#35ca9c':'#ee6c6c',.105)}return}if(!g||!g.f)return;if(g.preview){object(g.preview,g.paving,g.sceneryBase);visuals[g.preview.id]?.ghost?.(g.preview)}const f=g.f,x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2,w=f.w*2,d=f.h*2,col=g.ok?'#35ca9c':'#ee6c6c';const y=.18;if(g.queue||g.path){const size=g.queue?1.72:1.84;for(const p of g.tiles||[])box((p.x+.5)*2,.064,(p.z+.5)*2,size,.05,size,g.ok?'#a1e9ba':'#e9a19a')}else if(g.ports){const x0=f.x,z0=f.z,x1=f.x+f.w,z1=f.z+f.h;for(let Z=z0;Z<z1;Z++)for(let X=x0;X<x1;X++)box(X*2+1,.064,Z*2+1,1.84,.05,1.84,g.ok?'#a1e9ba':'#e9a19a')}box(x,y,z-d/2+.07,w,.06,.14,col);box(x,y,z+d/2-.07,w,.06,.14,col);box(x-w/2+.07,y,z,.14,.06,d,col);box(x+w/2-.07,y,z,.14,.06,d,col);for(const X of [x-w/2+.13,x+w/2-.13])for(const Z of [z-d/2+.13,z+d/2-.13])box(X,y,Z,.24,.32,.24,col);for(const p of g.ports||[])accessArrow(p,g.ok);if(g.shop){const {x,z,dx,dz,edge}=g.shop;box(x+dx*(edge-.23),.22,z+dz*(edge-.23),dx?.23:3.5,.06,dz?.23:3.5,col)}if(g.facing)facingArrow(g.facing)}
  function upload(make,existing=null,usage=gl.STATIC_DRAW){
   verts=[];
   const auxiliary=make();
@@ -117,61 +84,10 @@ const ParkScene=(()=>{
  const view=ParkCamera.create(canvas,ParkModel);
  const {fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,project,hitStructure}=view;
  const crowd=ParkCrowdRenderer.create(buffers,gl.DYNAMIC_DRAW,ParkGeometry,ParkCharacterTemplates,ParkMeshBuffers);
- function preview(b,canvas){if(!b||!canvas)return false;const ctx=canvas.getContext('2d');if(!ctx)return false;const saved=verts,profile=geo.getModelProfile();let data;try{verts=[];geo.setModelProfile(ParkModelDetail.profile());const obj={...b,x:0,z:0,rot:0};object(obj);visuals[b.id]?.preview?.(obj);data=verts;}finally{verts=saved;geo.setModelProfile(profile);}ctx.clearRect(0,0,canvas.width,canvas.height);if(!data.length)return false;const W=canvas.width,H=canvas.height,ang=.58,el=.65,co=Math.cos(ang),si=Math.sin(ang),ce=Math.cos(el),se=Math.sin(el);const pts=[],faces=[];let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;for(let i=0;i<data.length;i+=vertexStride){const x=data[i],y=data[i+1],z=data[i+2],X=x*co-z*si,Y=-x*si*se+y*ce-z*co*se,D=x*si*ce+y*se+z*co*ce;pts.push([X,Y,D]);minX=Math.min(minX,X);maxX=Math.max(maxX,X);minY=Math.min(minY,Y);maxY=Math.max(maxY,Y)}const scale=Math.min((W-20)/Math.max(1,maxX-minX),(H-16)/Math.max(1,maxY-minY));for(let i=0;i<pts.length;i+=3)faces.push([i,(pts[i][2]+pts[i+1][2]+pts[i+2][2])/3]);faces.sort((a,b)=>a[1]-b[1]);ctx.clearRect(0,0,W,H);for(const [i] of faces){const j=i*vertexStride;ctx.fillStyle='rgb('+[data[j+3],data[j+4],data[j+5]].map(v=>Math.round(v*255)).join(',')+')';ctx.beginPath();for(let k=0;k<3;k++){const p=pts[i+k],x=W/2+(p[0]-(minX+maxX)/2)*scale,y=H/2-(p[1]-(minY+maxY)/2)*scale;k?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.fill()}return true}
+ const preview=ParkModelPreview.create(geo,ParkModelDetail,visuals,object,captureVertices,vertexStride);
  function replace(mesh,make){return buffers.replace(mesh,make,upload)}
- function maintenanceBarrier(x,z,length,vertical=false){
-  const piece=(offset,y,w,h,depth,color)=>{
-   box(x+(vertical?0:offset),y,z+(vertical?offset:0),vertical?depth:w,h,vertical?w:depth,color);
-  };
-  for(const side of [-1,1]){
-   piece(side*(length/2-.09),.03,.20,.12,.45,'#343d46');
-   piece(side*(length/2-.09),.11,.11,.73,.12,'#cc7c33');
-  }
-  piece(0,.42,length,.27,.14,'#ec923b');
-  const stripes=Math.max(2,Math.round(length/.42));
-  for(let n=0;n<stripes;n+=2)piece((n+.5)*length/stripes-length/2,.43,length/stripes,.25,.152,'#fff2d7');
- }
- // One panel per perimeter tile, with all corners joined and no public tiles occupied.
- function hoardingPanels(b){
-  const f=ParkModel.footprint(b.id,b.x,b.z,b.rot),inset=.12;
-  const x0=f.x*2+inset,x1=(f.x+f.w)*2-inset,z0=f.z*2+inset,z1=(f.z+f.h)*2-inset;
-  const panels=[];
-  for(const z of [z0,z1])for(let i=0;i<f.w;i++)panels.push({x:x0+(i+.5)*(x1-x0)/f.w,z,length:(x1-x0)/f.w,vertical:false});
-  for(const x of [x0,x1])for(let i=0;i<f.h;i++)panels.push({x,z:z0+(i+.5)*(z1-z0)/f.h,length:(z1-z0)/f.h,vertical:true});
-  // Deterministic shuffled pairs with tiny offsets; no per-frame random work.
-  let seed=((b.x+1)*73856093^(b.z+1)*19349663^(b.rot+1)*83492791)>>>0;
-  const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-  const groups=Array.from({length:Math.ceil(panels.length/2)},(_,i)=>i);
-  for(let i=groups.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[groups[i],groups[j]]=[groups[j],groups[i]]}
-  return panels.map((panel,i)=>({...panel,delay:groups[Math.floor(i/2)]/Math.max(1,groups.length-1)*2.24+rnd()*.18}));
- }
- function hoarding(b,stagger=false){
-  const delays=[];
-  for(const [i,p] of hoardingPanels(b).entries()){
-   const start=verts.length/vertexStride;
-   const piece=(offset,y,w,h,depth,color)=>box(p.x+(p.vertical?0:offset),y,p.z+(p.vertical?offset:0),p.vertical?depth:w,h,p.vertical?w:depth,color);
-   // Solid industrial blue-grey panels with cream caps and a visible amber safety stripe.
-   piece(0,.025,p.length,HOARD_HEIGHT,.16,i%3===0?'#647b89':'#778d99');
-   piece(0,2.50,p.length,.16,.19,'#d7d5c8');
-   piece(0,1.94,p.length,.19,.18,'#dca45c');
-   piece(0,.06,p.length,.18,.19,'#3b4c58');
-   piece(-p.length/2+.055,.025,.11,HOARD_HEIGHT,.22,'#4e6473');
-   if(stagger)for(let v=start;v<verts.length/vertexStride;v++)delays.push(p.delay);
-  }
-  return stagger?delays:undefined;
- }
- function hoardingAnimating(){for(const site of hoardingMeshes.values())if(site.wallTime!==site.target)return true;return false}
- function closedBuildingBarriers(b,r){
-  // Entrance safety barricade remains separate from the animated perimeter.
-  const start=r?.lane?.pts[0];
-  if(start&&r.entryKey>=0){
-   const entry=ParkModel.tilePosition(r.entryKey);
-   maintenanceBarrier(start.x,start.z,1.85,Math.abs(start.x-(entry.x*2+1))>Math.abs(start.z-(entry.z*2+1)));
-  }else{
-   const p=ParkModel.buildingPorts(b).find(port=>port.role==='entrance');
-   if(p)maintenanceBarrier(p.x*2+1,p.z*2+1,1.75,!!p.dx);
-  }
- }
+ const construction=ParkConstructionRenderer.create(geo,ParkModel,{object,upload,replace,releaseMesh,progress:ParkCoaster.placement.progress});
+ const {hoardingPanels,hoardingAnimating}=construction;
  const shadowPass=ParkShadows.create(gl,loc,shadowSupported,{
   replace,upload,releaseBuffer,
   staticContact:(builds,parcels,high)=>shadowGeometry.staticContact(builds,parcels,high,perimeter),
@@ -214,10 +130,7 @@ const ParkScene=(()=>{
   }
   rideKey=revision;
  }
- for(const [b,parts] of constructionMeshes)if(!ParkModel.constructing(b)||!builds.includes(b)){
-  for(const m of Object.values(parts))releaseMesh(m);
-  constructionMeshes.delete(b);
- }
+ construction.prune(builds);
  const park={builds};
  const selectedKey=selection?selection.id+':'+ParkModel.ownerKey(selection):'';const keyBuild=revision+':'+(fx?fx.id:'static')+':'+selectedKey;
  if(buildKey!==keyBuild){
@@ -238,39 +151,7 @@ const ParkScene=(()=>{
   waterMesh=replace(waterMesh,()=>{const distances=[];for(const b of builds)if(b.route){const line=rides.get(ParkModel.ownerKey(b))?.track||ParkModel.trackLine(b,paths);distances.push(...waterFlow(line))}return distances});
  }
  const sk=revision+':'+selectedKey;if(selectionKey!==sk){selectedMesh=replace(selectedMesh,()=>{if(selection&&!ParkModel.constructing(selection))object(selection,ParkModel.shopPaving(park,selection,ParkModel.occupancy(park)),ParkModel.sceneryPaving(park,selection,ParkModel.occupancy(park)))});selectionOutline=replace(selectionOutline,()=>{if(selection)selectOutline(selection)});selectionKey=sk}
- if(barrierRevision!==revision){
-  barrierRevision=revision;barrierCandidates=builds.filter(b=>ParkModel.items[b.id].cat!=='paths');
- }
- const closed=barrierCandidates.filter(b=>ParkModel.isDown(b)&&['closed','broken','hazard'].includes(ParkModel.buildingState(b,rides.get(ParkModel.ownerKey(b))||carnivals?.get(ParkModel.ownerKey(b)))));
- const closedSet=new Set(closed),nextBarrierKey=revision+':'+closed.map(ParkModel.ownerKey).join(',');
- if(barrierKey!==nextBarrierKey){
-  barrierKey=nextBarrierKey;
-  barrierMesh=replace(barrierMesh,()=>{for(const b of closed)closedBuildingBarriers(b,rides.get(ParkModel.ownerKey(b)))});
- }
- // One cached, reversible perimeter animation for construction, setup and closure.
- // wallTime is the existing sink shader's timeline: 0 = up; HOARD_CLEAR = hidden.
- // The rise runs that timeline backwards, faster, and reversals never jump.
- const liveBuilds=new Set(barrierCandidates);
- const needsHoarding=b=>ParkModel.constructing(b)||(!!ParkModel.items[b.id]?.ride&&rides.get(ParkModel.ownerKey(b))?.ready===false);
- const releaseHoarding=site=>releaseMesh(site.mesh);
- for(const [b,site] of hoardingMeshes){
-  if(!liveBuilds.has(b)){releaseHoarding(site);hoardingMeshes.delete(b);continue}
-  const target=needsHoarding(b)||closedSet.has(b)?0:HOARD_CLEAR;
-  const dt=site.target===target?Math.max(0,minutes-site.last):0;
-  site.target=target;site.last=minutes;
-  const stage=ParkModel.constructionStatus(b,minutes);
-  if(!placementMotion)site.wallTime=target;
-  else if(stage&&target===0)site.wallTime=HOARD_CLEAR*(1-stage.wallRise);
-  else if(target===0)site.wallTime=Math.max(0,site.wallTime-dt*HOARD_CLEAR/ParkModel.HOARD_RISE);
-  else site.wallTime=Math.min(HOARD_CLEAR,site.wallTime+dt);
-  if(Math.abs(site.wallTime-target)<1e-8)site.wallTime=target;
-  if(site.wallTime===HOARD_CLEAR&&target===HOARD_CLEAR){releaseHoarding(site);hoardingMeshes.delete(b)}
- }
- for(const b of barrierCandidates)if((needsHoarding(b)||closedSet.has(b))&&!hoardingMeshes.has(b)){
-  const stage=ParkModel.constructionStatus(b,minutes);
-  const wallTime=!placementMotion?0:stage?HOARD_CLEAR*(1-stage.wallRise):HOARD_CLEAR;
-  hoardingMeshes.set(b,{mesh:upload(()=>hoarding(b,true)),wallTime,target:0,last:minutes});
- }
+ construction.update(builds,rides,carnivals,revision,minutes,placementMotion);
  const animated=carnivals?[...carnivals.values()].filter(g=>(g.time>0&&g.players.length)||g.flash>0):[];
  const nextCarnivalKey=animated.length?revision+':'+animate+':'+animated.map(g=>
   g.id+'/'+g.sessions+'/'+Math.floor(g.time*12)+'/'+Math.ceil(g.flash*12)).join(','):'';
@@ -279,23 +160,8 @@ const ParkScene=(()=>{
   carnivalMesh=replace(carnivalMesh,()=>{for(const game of animated)visuals[game.build?.id]?.effect?.(game,animate)});
  }
  const key=ghost?JSON.stringify(ghost):'';if(ghostKey!==key){ghostMesh=replace(ghostMesh,()=>makeGhost(ghost));ghostKey=key}
- mesh(landMesh);if(landTool)mesh(plotMesh);for(const v of vehicles){const a=v.heading||0,si=Math.sin(a),co=Math.cos(a);mesh(v.type==='coach'?coachMesh:carMeshes[v.color%carMeshes.length],0,-1,0,[0,0],0,{x:v.x,y:.09,z:v.z,side:[co,0,-si],up:[0,1,0],forward:[si,0,co]})}if(showGrid){overlay(gridMesh)}mesh(buildMesh);mesh(selectedMesh,0,-1,0,[0,0],.20);shadowPass.drawContact(ownedKey,shadowPass.drawSunShadows(ownedKey,dynamicShadows,sun,parcels,buildMesh,selectedMesh,mesh),graphics,contact,lighting,revision,builds,parcels,guests,mesh);if(animate&&waterMesh?.count){gl.uniform1f(loc.uWaterFlow,1);gl.uniform1f(loc.uWaterTime,(minutes*.8)%2.6);mesh(waterMesh);gl.uniform1f(loc.uWaterFlow,0)}mesh(barrierMesh);for(const site of hoardingMeshes.values())mesh(site.mesh,0,-1,0,[0,0],0,null,1,site.wallTime===0?-1:site.wallTime);mesh(carnivalMesh);if(selection){overlay(selectionOutline)}for(const b of builds){if(ParkModel.constructing(b)){
-  let parts=constructionMeshes.get(b);
-  if(!parts){
-   const paving=ParkModel.shopPaving(park,b,ParkModel.occupancy(park));
-   parts={station:upload(()=>object(b,paving,null,'station'))};
-   if(b.id==='coaster'||['shop','office','assembly'].includes(ParkModel.items[b.id]?.construction?.style)){
-    parts.site=upload(()=>object(b,null,null,'site'));
-    parts.track=upload(()=>object(b,null,null,'track'));
-   }
-   constructionMeshes.set(b,parts);
-  }
-  const stage=ParkModel.constructionStatus(b,minutes)||{wallRise:1,shell:1,finish:1};
-  const lift=stage.shell*stage.shell*(3-2*stage.shell);
-  if(stage.shell<1)mesh(parts.site);
-  if(stage.wallRise>=1&&(placementMotion||stage.shell>=1))mesh(parts.station,0,-1,0,[0,0],b===selection?.20:0,
-   {x:0,y:placementMotion?-(ParkModel.items[b.id]?.construction?.lift??(ParkModel.items[b.id]?.construction?.style==='office'?3.45:ParkModel.items[b.id]?.construction?.style==='shop'?2.55:5.4))*(1-lift):0,z:0,side:[1,0,0],up:[0,1,0],forward:[0,0,1]});
-  if(stage.finish>0)mesh(parts.track,0,ParkCoaster.placement.progress(stage.finish),0,[0,0],b===selection?.20:0,null,placementMotion?1:0);
+ mesh(landMesh);if(landTool)mesh(plotMesh);for(const v of vehicles){const a=v.heading||0,si=Math.sin(a),co=Math.cos(a);mesh(v.type==='coach'?coachMesh:carMeshes[v.color%carMeshes.length],0,-1,0,[0,0],0,{x:v.x,y:.09,z:v.z,side:[co,0,-si],up:[0,1,0],forward:[si,0,co]})}if(showGrid){overlay(gridMesh)}mesh(buildMesh);mesh(selectedMesh,0,-1,0,[0,0],.20);shadowPass.drawContact(ownedKey,shadowPass.drawSunShadows(ownedKey,dynamicShadows,sun,parcels,buildMesh,selectedMesh,mesh),graphics,contact,lighting,revision,builds,parcels,guests,mesh);if(animate&&waterMesh?.count){gl.uniform1f(loc.uWaterFlow,1);gl.uniform1f(loc.uWaterTime,(minutes*.8)%2.6);mesh(waterMesh);gl.uniform1f(loc.uWaterFlow,0)}construction.drawBarriers(mesh);mesh(carnivalMesh);if(selection){overlay(selectionOutline)}for(const b of builds){if(ParkModel.constructing(b)){
+  construction.drawBuilding(mesh,b,park,selection,minutes,placementMotion);
   continue;
  }
  const motion=visuals[b.id]?.motion;

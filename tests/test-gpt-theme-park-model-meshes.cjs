@@ -2,9 +2,9 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const dir=path.join(__dirname,'../games/gpt-theme-park'),read=name=>fs.readFileSync(path.join(dir,name),'utf8'),M=require('../games/gpt-theme-park/model.js');
 const scene=read('scene.js');
-const modelScripts=[...read('index.html').matchAll(/<script src="(assets\/models\/[^"?]+\.js|rendering\/shadows\.js)\?v=\d+"/g)].map(([,name])=>read(name));
-const bindings=scene.slice(scene.indexOf(' let verts=[];'),scene.indexOf(' // Draw the orientation'));
-const object=scene.slice(scene.indexOf(' function object('),scene.indexOf(' function makeGhost('));
+const modelScripts=[...read('index.html').matchAll(/<script src="(assets\/models\/[^"?]+\.js|rendering\/(?:shadows|placed-models)\.js)\?v=\d+"/g)].map(([,name])=>read(name));
+const bindings=scene.slice(scene.indexOf(' let verts=[];'),scene.indexOf(' const object='));
+const object='const object=ParkPlacedModels.create(geo,ParkModel,visuals,pavingTile,()=>verts,vertexStride);';
 const dependencies=['rides','coaster','carnival','track'].map(name=>require(path.join(dir,name+'.js')));
 const render=new Function('ParkModel','ParkRides','ParkCoaster','ParkCarnival','ParkTrack',modelScripts.join('\n')+'\nconst vertexStride=10;\n'+bindings+object+';return (b,paving,base,part)=>{verts=[];const delays=object(b,paving,base,part);return {verts,delays}}')(M,...dependencies);
 function hash(value){let h=2166136261;for(const n of value){const q=Math.round(n*1e6);h=Math.imul(h^(q|0),16777619)}return h>>>0}
