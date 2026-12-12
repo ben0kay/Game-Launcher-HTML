@@ -428,6 +428,11 @@
   statusText(plan.ok?plan.plots.length+' plot'+(plan.plots.length===1?'':'s')+' · $'+plan.cost.toLocaleString('en-US')+' · Release to buy':plan.reason+(plan.plots.length?' · '+plan.plots.length+' plots · $'+plan.cost.toLocaleString('en-US'):''),!plan.ok);
   return;
  }
+ if(pathDrag?.scenery){
+   const end=tileAt(lastPointer)||pathDrag.start,r=ParkSceneryLine.plan(M,state,selected,pathDrag.start,end,rotation,occupied);
+   ghost={sceneryLine:true,ok:r.ok,entries:r.entries.map(e=>({f:e.f,ok:r.ok&&e.ok})),rot:rotation};
+   statusText(r.count+' '+M.items[selected].name+' · $'+r.cost.toLocaleString('en-US')+' · '+r.reason+(r.capped?' · Max '+ParkSceneryLine.LIMIT+' per drag':''),!r.ok);return;
+  }
  const t=target(lastPointer,mobilePreview()?mobileTile||tileAt(lastPointer):tileAt(lastPointer));
  if(removing){
   if(pathDrag?.demolition&&t&&(pathDrag.start.x!==t.x||pathDrag.start.z!==t.z)){
@@ -439,7 +444,7 @@
   if(b){ghost={demolition:true,f:M.footprint(b.id,b.x,b.z,b.rot)};statusText('Remove '+M.items[b.id].name+' · '+(M.items[b.id].cat==='paths'?'Click to remove':'Click to review')+' · Drag for area');return}
   statusText('Bulldozer · Click an object or drag a rectangle');return;
  }
- const i=M.items[selected];if(!t&&!(isPath()&&pathAnchor)){statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+(isPath()?' / tile · '+currentPathHint():mobilePreview()?' · Drag anywhere to position · Place to build':i.ports?' · Blue IN / orange OUT':i.cat==='shops'?' · Move near paving to snap':i.cat==='scenery'?' · Tap grass':' · Tap grass to build')+(!phone.matches&&M.wheelRotates(selected)?' · Middle-drag rotates · Scroll zooms':''));return}
+ const i=M.items[selected];if(!t&&!(isPath()&&pathAnchor)){statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+(isPath()?' / tile · '+currentPathHint():mobilePreview()?' · Drag anywhere to position · Place to build':i.ports?' · Blue IN / orange OUT':i.cat==='shops'?' · Move near paving to snap':i.cat==='scenery'?' · Hold and drag a row · Release to build':' · Tap grass to build')+(!phone.matches&&M.wheelRotates(selected)?' · Middle-drag rotates · Scroll zooms':''));return}
  if(isPath()){const a=pathAnchor?.start||t,end=pathAnchor?(pathEnd(lastPointer,pathAnchor)||a):t,r=pathPlan(a,end);
   if(pathAnchor&&!lastPointer){ghost={ok:true,f:{x:a.x,z:a.z,w:1,h:1},path:!isQueue(),queue:isQueue(),tiles:[a]};statusText(currentPathHint());return}
   if(isQueue()&&!pathAnchor){const q=M.queueStart(state,t,occupied);const busy=queueBusy(q);ghost={ok:!!q&&!busy,f:{x:t.x,z:t.z,w:1,h:1},queue:true,tiles:[t]};statusText(q?(busy?'Close ride and let guests finish before extending queue':q.complete?'Connected · '+currentPathHint():currentPathHint()):currentPathHint(),!q||busy);return}
@@ -447,7 +452,14 @@
  const r=M.check(state,selected,t.x,t.z,t.rot,occupied);
  const paving=M.usesFrontage(selected)&&M.shopPaving(state,t,occupied);
  ghost={ok:r.ok,f:M.footprint(selected,t.x,t.z,t.rot),ports:i.ports?M.ports(selected,t.x,t.z,t.rot):undefined,shop:paving?M.shopFront(t):null,facing:M.placementFacing(selected,M.footprint(selected,t.x,t.z,t.rot),t.rot),rot:t.rot};
- statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+' · '+(r.ok&&paving?(i.walkIn?'Door faces the path':'Counter faces the path'):r.reason)+(i.ports?' · Blue IN / orange OUT':'')+(!phone.matches&&M.wheelRotates(selected)?' · Middle-drag rotates · Scroll zooms':''),!r.ok);
+ statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+' · '+(r.ok&&paving?(i.walkIn?'Door faces the path':'Counter faces the path'):r.reason)+(i.ports?' · Blue IN / orange OUT':i.cat==='scenery'?' · Hold and drag a row':'')+(!phone.matches&&M.wheelRotates(selected)?' · Middle-drag rotates · Scroll zooms':''),!r.ok);
+ }
+ function commitSceneryLine(start,end){
+  const id=selected,r=ParkSceneryLine.place(M,state,id,start,end,rotation);
+  if(!r.ok){updateGhost();invalidate();toast(r.reason);return}
+  const now=performance.now();
+  r.builds.forEach((b,i)=>growthFX.add(b,M.items[id],now,settings.pathMotion,i*ParkSceneryLine.STAGGER));
+  rebuild();toast('Built '+r.count+' × '+M.items[id].name+' · $'+r.cost.toLocaleString('en-US'));
  }
  function build(p,touch=false,tile=tileAt(p)){
   lastPointer=p;
@@ -957,7 +969,7 @@
   if(!M.write(store,M.PREF,settings))toast('Settings applied for this session only');
   syncGraphicsControls();invalidate();
  }
- function mobilePreview(){return (touchUI.matches||touchSeen)&&placementActive()&&!trackEdit&&!removing&&!patrolDraft&&(!!moving||!!selected&&!isPath()&&!isLand())}
+ function mobilePreview(){return (touchUI.matches||touchSeen)&&placementActive()&&!trackEdit&&!removing&&!patrolDraft&&(!!moving||!!selected&&!isPath()&&!isLand()&&!M.buildingTagIds?.(selected)?.includes('scenery'))}
  function syncMobileControls(){
   const touch=(touchUI.matches||touchSeen)&&placementActive(),preview=mobilePreview();
   document.body.classList.toggle('touch-placement',touch);
@@ -1078,6 +1090,9 @@
    if(touch&&mobilePan&&placementActive()){gesture=true;lastPointer=null;updateGhost();invalidate();return}
    // Record the starting tile and ground contact; never jump the preview under a finger.
    if(touch&&mobilePreview()){startMobileDrag(record,p);lastPointer=null;updateGhost();invalidate();return}
+  else if(!gesture&&e.button===0&&!moving&&!trackEdit&&!patrolDraft&&!removing&&M.buildingTagIds?.(selected)?.includes('scenery')){
+   const start=tileAt(p);if(start)pathDrag={start,pointerId:e.pointerId,scenery:true};
+  }
   else if(removing&&!gesture&&e.button===0){const start=tileAt(p);if(start)pathDrag={start,pointerId:e.pointerId,demolition:true}}
   else if(isLand()&&!gesture&&e.button===0){
    const start=tileAt(p);
@@ -1131,8 +1146,13 @@
   else if(pathDrag?.pointerId===e.pointerId){
    const drag=pathDrag,start=drag.start;pathDrag=null;
    if(!cancel&&!gesture&&!pointers.size&&active()){
-    const end=pathEnd(point(e),drag);
-    if(drag.demolition){if(end&&(old.moved||end.x!==start.x||end.z!==start.z)){const selection=M.demolitionSelection(state,start,end);requestDemolition(selection.objects,true)}else build(point(e),old.touch);}
+    const end=drag.scenery?tileAt(point(e)):pathEnd(point(e),drag);
+    if(drag.scenery){
+     if(end&&(end.x!==start.x||end.z!==start.z))commitSceneryLine(start,end);
+     else if(end)build(point(e),old.touch,end);
+     else {updateGhost();invalidate()}
+    }
+    else if(drag.demolition){if(end&&(old.moved||end.x!==start.x||end.z!==start.z)){const selection=M.demolitionSelection(state,start,end);requestDemolition(selection.objects,true)}else build(point(e),old.touch);}
     else {
     commitLand(start,end,drag);
     }

@@ -1,7 +1,7 @@
 'use strict';
 
 const PREFIX = 'gpt-theme-park-offline-';
-const CACHE = PREFIX + 'v0.5.148';
+const CACHE = PREFIX + 'v0.5.149';
 const scope = self.registration.scope;
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
@@ -33,8 +33,9 @@ const assets = new Set([
   'maps/sunshine-meadows.js?v=1',
   'maps/configuration.js?v=1',
   'model.js?v=86',
+  'simulation/placement/scenery-line.js?v=1',
   'path-fx.js?v=12',
-  'rendering/scenery-growth.js?v=3',
+  'rendering/scenery-growth.js?v=4',
   'track-core.js?v=2',
   'coaster.js?v=13',
   'simulation/visitors/activity-planner.js?v=1',
@@ -91,7 +92,7 @@ const assets = new Set([
   'rendering/mesh-buffers.js?v=2',
   'rendering/crowd.js?v=2',
   'rendering/placed-models.js?v=1',
-  'rendering/overlays.js?v=1',
+  'rendering/overlays.js?v=2',
   'rendering/preview.js?v=1',
   'rendering/construction.js?v=3',
   'scene.js?v=78',
@@ -100,7 +101,7 @@ const assets = new Set([
   'audio/soundtrack/registry.js?v=1',
   'audio/soundtrack/manager.js?v=1',
   'ui/soundtrack-settings.js?v=1',
-  'park-guide.js?v=9',
+  'park-guide.js?v=10',
   'ui/asset-thumbnails.js?v=1',
   'ui/progression/locked-cards.js?v=1',
   'ui/codex/asset-codex.js?v=4',
@@ -112,7 +113,7 @@ const assets = new Set([
   'ui/inspectors/structure-inspector.js?v=3',
   'ui/progression/milestones.js?v=2',
   'ui/progression/research-panel.js?v=3',
-  'app.js?v=110',
+  'app.js?v=111',
   'park-install.js?v=1',
   'park.webmanifest',
   'icon-192.png',

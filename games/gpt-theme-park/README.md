@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.148
+# GPT Theme Park — v0.5.149
+
+SCENERY-LINE-01: `simulation/placement/scenery-line.js` plans grid-aligned rows for the shared Scenery tag, using rotated footprints, existing placement validation and one staged payment. Hold and drag then release, or tap for one; blocked spots are skipped and insufficient funds reject the batch. Maximum 24 objects per stroke; Nature growth starts 90 ms apart in drag order, honoring Placement animations. Mobile retains Move camera and two-finger gestures. No save changes; browser verification outstanding.
 
 RES-06: `simulation/progression/blueprint-acquisition.js` owns manual, one-time blueprint transactions. Research definitions declare an explicit nonnegative integer `acquisitionFee` (zero supported) and optional `purchaseRequirements` using the existing all/any references. `ParkModel.blueprintAvailability(park,id)` and `acquireBlueprint(park,id)` validate discovery, requirements and cash; successful purchases deduct once and normalize permanent grants. Discoveries and Tree share the purchase action, and the HUD/catalogue update immediately. Ferris wheel remains $4,200 to build after its $1,200 blueprint is bought. Other live starter assets are unchanged; milestone-only and combined gates are exercised by test fixtures, not newly imposed on existing buildings. Save format remains version 3.
 

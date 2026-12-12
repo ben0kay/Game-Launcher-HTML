@@ -15,10 +15,10 @@ const ParkSceneryGrowth=(()=>{
  function create(){
   let active=[],revision=0;
   function clear(){if(active.length){active=[];revision++}}
-  function add(build,item,now,enabled=true){
+  function add(build,item,now,enabled=true,delay=0){
    if(!enabled||!build||!eligible(item)||!Number.isFinite(now))return false;
    active=active.filter(e=>e.build!==build);
-   active.push({build,last:null,elapsed:0});
+   active.push({build,last:null,elapsed:-Math.max(0,Number.isFinite(delay)?delay:0)});
    if(active.length>MAX_ACTIVE)active.shift();
    revision++;return true;
   }
@@ -30,7 +30,7 @@ const ParkSceneryGrowth=(()=>{
    const next=active.filter(e=>e.elapsed<DURATION);
    if(next.length!==active.length){active=next;revision++}
    if(!active.length)return null;
-   return {id:revision,entries:active.map(e=>({build:e.build,scale:scaleAt(e.elapsed/DURATION)}))};
+   return {id:revision,entries:active.map(e=>({build:e.build,scale:e.elapsed<0?0:scaleAt(e.elapsed/DURATION)}))};
   }
   return {add,frame,clear};
  }
@@ -45,6 +45,7 @@ const ParkSceneryGrowth=(()=>{
   }
   function draw(frame,mesh,selection=null){
    for(const {build:b,scale} of frame?.entries||[]){
+    if(scale<=0)continue;
     const f=footprint(b.id,b.x,b.z,b.rot);
     if(f)mesh(cache.get(b),0,-1,0,[0,0],b===selection?.20:0,poseAt((f.x+f.w/2)*2,(f.z+f.h/2)*2,scale));
    }
