@@ -1,0 +1,23 @@
+'use strict';
+const ParkCharacterEquipment=(()=>{
+ function create(geo){
+  const {box,sphere,rod}=geo;
+ function wheelchair(bottomColor){box(0,.28,0,.52,.13,.51,'#39495b');box(0,.38,-.26,.54,.55,.12,'#526578');
+   for(const X of [-.32,.32]){sphere(X,.32,0,.065,.32,.32,'#344456',10,6);sphere(X,.32,0,.072,.19,.19,'#9eafbd',8,5)}box(0,.20,.34,.45,.08,.23,'#526578');box(0,.32,.16,.40,.15,.32,bottomColor);
+ }
+ function cane(s,bodyY){rod([.38*s,.10,.18],[.38*s,bodyY+.25*s,.10],.035,'#98633f',6);box(.38*s,bodyY+.24*s,.10,.13,.06,.10,'#e7bf84')}
+ // Held tool geometry is authored once per cached character pose, not per frame.
+ const staffTools={
+  mop(s,bodyY){
+   const low=[.35*s,bodyY+.035*s,.09*s],high=[.29*s,bodyY+1.22*s,-.28*s];
+   rod(low,high,.034*s,'#bb9267',6);
+   rod([.30*s,bodyY+1.04*s,-.224*s],high,.044*s,'#346c62',6);
+   box(low[0],low[1]-.025*s,low[2],.19*s,.10*s,.19*s,'#5f817b');
+   for(const dx of [-.085,0,.085])box(low[0]+dx*s,low[1]-.115*s,low[2]+.055*s,.065*s,.13*s,.18*s,'#e8dfc3');
+  }
+ };
+  return {wheelchair,cane,staffTools};
+ }
+ return {create};
+})();
+if(typeof module!=='undefined')module.exports=ParkCharacterEquipment;

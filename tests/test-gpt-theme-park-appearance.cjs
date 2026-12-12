@@ -1,10 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),V=require('../games/gpt-theme-park/visitors.js');
-const scene=fs.readFileSync(path.join(__dirname,'../games/gpt-theme-park/scene.js'),'utf8');
-const ParkGeometry=require('../games/gpt-theme-park/assets/models/geometry.js');
-const geometry='let verts=[];const {rgb,palette,tri,quad,box,cylinder,sphere,rod,roof,disk,surface}=ParkGeometry.create(()=>verts);';
-const template=scene.slice(scene.indexOf(' const guestTemplates='),scene.indexOf(' let crowdData='));
-const api=vm.runInNewContext('(()=>{'+geometry+'\n'+template+';return {guestTemplate,cache:guestTemplates}})()', {ParkGeometry});
+const dir=path.join(__dirname,'../games/gpt-theme-park'),read=name=>fs.readFileSync(path.join(dir,name),'utf8');
+const scripts=[...read('index.html').matchAll(/<script src="(assets\/models\/(?:geometry\.js|characters\/[^"?]+\.js))\?v=\d+"/g)].map(([,name])=>read(name));
+const api=vm.runInNewContext(scripts.join('\n')+'\nParkCharacterTemplates.create(ParkGeometry)');
 const styles=new Set(),outfits=new Set();let maxTriangles=0;const guests=[];
 for(const [age,ageGroup,scale] of [[8,'Child',.72],[16,'Teen',.88],[35,'Adult',1],[72,'Older adult',1]])for(const gender of ['male','female'])for(let i=1;i<=80;i++){
  const g={id:i,age,ageGroup,scale,gender,shirt:'#3a9cc2',skin:'#e0a77d',hair:'#4d392f',mobility:'walking',stage:'wandering'};

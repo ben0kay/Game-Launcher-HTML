@@ -24,11 +24,11 @@ Keep stable IDs, save compatibility, construction/closure safety and independent
 
 ## Visitor appearance
 
-Extend `appearancePools`, `outfits` and `appearanceFor` in visitors.js for cosmetic variants; author shared hair/garment geometry in scene.js. Use a separate cosmetic random stream, assign once at spawn, preserve scale/seat transforms and accessibility equipment. Cache templates per guest/pose and keep the single crowd batch. Do not add cosmetic decisions to per-tick simulation.
+Extend `appearancePools`, `outfits` and `appearanceFor` in visitors.js for cosmetic variants; author shared hair/garment geometry in `assets/models/characters/`. Use a separate cosmetic random stream, assign once at spawn, preserve scale/seat transforms and accessibility equipment. Cache templates per guest/pose and keep the single crowd batch. Do not add cosmetic decisions to per-tick simulation.
 
 ## Staff roles
 
-Declare stable role metadata and applicants in `model.js` (`staffRoles`, `staffCandidates`); recruitment, saves and worker creation use the same catalogue. Use role IDs for job eligibility, display names only for UI. Declare shared uniform colours, hat style and optional held tool on the role; author reusable tool geometry in `scene.js` and reuse cached crowd templates. Do not duplicate pathing, patrol, needs, lounge or roster logic for new roles. Preserve legacy candidate IDs and role-less mechanic records.
+Declare stable role metadata and applicants in `model.js` (`staffRoles`, `staffCandidates`); recruitment, saves and worker creation use the same catalogue. Use role IDs for job eligibility, display names only for UI. Declare shared uniform colours, hat style and optional held tool on the role; author reusable tool geometry in `assets/models/characters/equipment.js` and reuse cached crowd templates. Do not duplicate pathing, patrol, needs, lounge or roster logic for new roles. Preserve legacy candidate IDs and role-less mechanic records.
 
 ## File and folder organization
 
@@ -45,3 +45,5 @@ Ben wants completed GPT Theme Park changes pushed to `main` as part of delivery.
 Use the [building creation standard](docs/building-creation.md#2-model-and-art) to register static geometry, ride motion and visual effects. Shared primitives and material metadata live in `assets/models/geometry.js`. Extend the nearest model family, including `assets/models/rides/` for ride shells and moving parts. Keep simulation poses in the existing ride and track modules. The scene owns transforms, shader and buffer operations, preview orchestration and batching. Mirror model scripts in HTML and the offline cache. Compare mesh and draw parity for architecture-only moves.
 
 Environment geometry belongs in `assets/models/environment/` (terrain, waterfront, roads, parking, entrance, vehicles, paths and title diorama). Custom channel, flow distance and track preview geometry belong in `assets/models/rides/custom-track.js`. Keep ParkModel frontage and land metadata, queue links and track simulation as authoritative inputs; the scene owns revision scheduling, shadows and GPU resources. Preserve the single terrain batch and existing contact/shadow callbacks.
+
+Character geometry and pose templates live in `assets/models/characters/`: use shared primitives, body assembly, hair, clothing, uniforms and equipment rather than role-specific meshes in the scene. `templates.js` owns normal/seated CPU mesh caching; the scene owns visibility, transforms, animation and GPU crowd batching. Preserve the existing appearance and simulation metadata, cache invalidation and vertex order in refactors.

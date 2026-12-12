@@ -330,120 +330,12 @@ function upload(make,existing=null,usage=gl.STATIC_DRAW){
  function hitStructure(clientX,clientY,builds){const p=pick(clientX,clientY);if(!p)return null;const sx=Math.sin(camera.yaw)/Math.tan(elev),sz=Math.cos(camera.yaw)/Math.tan(elev);let best=null,depth=-Infinity;for(const b of builds){const item=ParkModel.items[b.id];if(!item||item.cat==='paths')continue;const f=ParkModel.footprint(b.id,b.x,b.z,b.rot),height=item.height??(item.cat==='shops'?3.5:b.id==='tree'?4:1.1);let lo=0,hi=height;for(const [v,d,a,e] of [[p.x,sx,f.x*2,(f.x+f.w)*2],[p.z,sz,f.z*2,(f.z+f.h)*2]]){if(Math.abs(d)<1e-8){if(v<a||v>e){lo=1;hi=0}}else{const t1=(a-v)/d,t2=(e-v)/d;lo=Math.max(lo,Math.min(t1,t2));hi=Math.min(hi,Math.max(t1,t2))}}if(lo<=hi&&hi>depth){depth=hi;best=b}}return best}
  function pick(clientX,clientY){const r=canvas.getBoundingClientRect(),a=r.width/r.height;if(!r.width||!r.height)return null;const u=((clientX-r.left)/r.width*2-1)*camera.span*a,v=-((1-(clientY-r.top)/r.height*2)*camera.span)/Math.sin(elev),c=Math.cos(camera.yaw),s=Math.sin(camera.yaw);return {x:camera.x+u*c+v*s,z:camera.z-u*s+v*c}}
  // Reuse small low-poly visitor templates; upload one dynamic crowd batch.
- const guestTemplates=new Map();
- // Shared tapered garment and low-poly hair pieces.
- function garment(y,h,bottom,top,depth,color){
-  const a=[-bottom/2,y,-depth/2],b=[bottom/2,y,-depth/2],c=[bottom/2,y,depth/2],d=[-bottom/2,y,depth/2],
-   A=[-top/2,y+h,-depth/2],B=[top/2,y+h,-depth/2],C=[top/2,y+h,depth/2],D=[-top/2,y+h,depth/2];
-  quad(A,D,C,B,color);quad(a,b,B,A,color);quad(b,c,C,B,color);quad(c,d,D,C,color);quad(d,a,A,D,color);quad(a,d,c,b,color);
- }
- function guestHair(a,s,y){
-  const r=a.head*s,color=a.hairColor;
-  sphere(0,y+.15*r,-.035*r,.265*r,.14*r,.25*r,color,8,4);
-  switch(a.style){
-   case 'crop':break;
-   case 'side_part':sphere(-.07*r,y+.19*r,.035*r,.20*r,.11*r,.22*r,color,6,3);break;
-   case 'messy':for(const x of [-.13,.02,.15])sphere(x*r,y+.23*r,-.015*r,.10*r,.09*r,.13*r,color,5,3);break;
-   case 'bob':case 'shoulder':{
-    const h=(a.style==='shoulder'?.45:.28)*r;
-    box(0,y+.09*r-h,-.19*r,.43*r,h,.16*r,color);
-    for(const side of [-1,1])box(side*.205*r,y+.07*r-h,-.035*r,.12*r,h,.26*r,color);
-    break;
-   }
-   case 'ponytail':sphere(0,y+.04*r,-.29*r,.11*r,.13*r,.13*r,color,6,3);box(0,y-.27*r,-.32*r,.15*r,.31*r,.15*r,color);break;
-   case 'bun':sphere(0,y+.21*r,-.21*r,.15*r,.14*r,.15*r,color,6,3);break;
-   case 'pigtails':for(const side of [-1,1]){sphere(side*.25*r,y-.01*r,-.09*r,.105*r,.13*r,.11*r,color,5,3);box(side*.27*r,y-.22*r,-.11*r,.13*r,.22*r,.14*r,color)}break;
-  }
- }
- function visitorBody(g,s,bodyY,seated,chair){
-  const a=g.appearance,w=.46*s*a.shoulder,waist=w*a.waist,depth=.34*s*a.torso,headY=bodyY+.74*s,r=a.head*s;
-  garment(bodyY,.60*s,waist,w,depth,a.topColor);
-  sphere(0,headY,0,.26*r,.29*r,.25*r,g.skin,8,5);
-  guestHair(a,s,headY);
-  const long=['hoodie','cardigan','jacket'].includes(a.top);
-  if(a.top==='polo'||a.top==='blouse')box(0,bodyY+.49*s,depth*.49,.14*s,.11*s,.035*s,a.accent);
-  if(a.top==='hoodie')sphere(0,bodyY+.51*s,-depth*.48,.21*s,.17*s,.12*s,a.topColor,6,3);
-  if(a.top==='cardigan'||a.top==='jacket')box(0,bodyY+.06*s,depth*.50,.12*s,.46*s,.035*s,a.accent);
-  for(const side of [-1,1]){
-   const shoulder=[side*(w/2+.025*s),bodyY+.46*s,0],elbow=[side*(w/2+.085*s),bodyY+.25*s,.035*s],hand=[side*(w/2+.105*s),bodyY+.12*s,.06*s];
-   rod(shoulder,long?hand:elbow,.083*s,a.topColor,5);
-   if(!long)rod(elbow,hand,.065*s,g.skin,5);
-   else box(hand[0],hand[1]-.07*s,hand[2],.12*s,.12*s,.12*s,g.skin);
-  }
-  const trousers=a.bottom==='trousers',skirt=a.bottom==='skirt',shorts=a.bottom==='shorts';
-  if(chair){box(0,.28,0,.52,.13,.51,'#39495b');box(0,.38,-.26,.54,.55,.12,'#526578');
-   for(const X of [-.32,.32]){sphere(X,.32,0,.065,.32,.32,'#344456',10,6);sphere(X,.32,0,.072,.19,.19,'#9eafbd',8,5)}box(0,.20,.34,.45,.08,.23,'#526578');box(0,.32,.16,.40,.15,.32,a.bottomColor);
-  }else{
-   if(skirt){
-    if(seated)box(0,bodyY-.12*s,.09*s,Math.max(waist,.42*s),.18*s,.37*s,a.bottomColor);
-    else garment(bodyY-.29*s,.32*s,Math.max(w,.51*s),waist,depth+.08*s,a.bottomColor);
-   }
-   for(const side of [-1,1]){
-    const x=side*(seated?.17:.12)*s;
-    if(seated){
-     box(x,-.05,.10*s,.15*s,.15*s,.42*s,a.bottomColor);
-     box(x,-.33*s,.27*s,.15*s,.35*s,.16*s,trousers?a.bottomColor:g.skin);
-     box(x,-.37*s,.34*s,.19*s,.12*s,.25*s,a.shoes);
-    }else{
-     box(x,.12*s,0,.17*s,.37*s,.19*s,trousers?a.bottomColor:g.skin);
-     if(shorts)box(x,.32*s,0,.19*s,.17*s,.21*s,a.bottomColor);
-     box(x,.08*s,.05*s,.20*s,.13*s,.29*s,a.shoes);
-    }
-   }
-   if(g.mobility==='cane'){rod([.38*s,.10,.18],[.38*s,bodyY+.25*s,.10],.035,'#98633f',6);box(.38*s,bodyY+.24*s,.10,.13,.06,.10,'#e7bf84')}
-  }
- }
- function staffUniform(g,s,bodyY){
-  const u=g.uniform;if(!u)return;
-  if(u.bib){
-   box(0,bodyY+.06*s,0,.47*s,.36*s,.35*s,u.bib);
-   for(const side of [-1,1])box(side*.13*s,bodyY+.34*s,0,.075*s,.26*s,.36*s,u.bib);
-  }
-  if(u.hatStyle==='helmet'){
-   cylinder(0,bodyY+.91*s,0,.29*s,.29*s,.04*s,u.hat,12);
-   sphere(0,bodyY+.97*s,0,.25*s,.16*s,.25*s,u.hat,10,5);
-  }else if(u.hatStyle==='cap'){
-   sphere(0,bodyY+.91*s,0,.265*s,.13*s,.25*s,u.hat,10,5);
-   box(0,bodyY+.86*s,.21*s,.38*s,.045*s,.24*s,u.hat);
-  }
-  if(u.pouch)box(-.25*s,bodyY+.015*s,-.02*s,.16*s,.20*s,.20*s,u.pouch);
-  staffTools[u.tool]?.(s,bodyY);
- }
- // Held tool geometry is authored once per cached character pose, not per frame.
- const staffTools={
-  mop(s,bodyY){
-   const low=[.35*s,bodyY+.035*s,.09*s],high=[.29*s,bodyY+1.22*s,-.28*s];
-   rod(low,high,.034*s,'#bb9267',6);
-   rod([.30*s,bodyY+1.04*s,-.224*s],high,.044*s,'#346c62',6);
-   box(low[0],low[1]-.025*s,low[2],.19*s,.10*s,.19*s,'#5f817b');
-   for(const dx of [-.085,0,.085])box(low[0]+dx*s,low[1]-.115*s,low[2]+.055*s,.065*s,.13*s,.18*s,'#e8dfc3');
-  }
- };
- function guestTemplate(g){
-  const seated=(g.stage==='riding'||g.stage==='resting'||g.shopSeat!=null)&&!g.accessibleSeat&&g.mobility!=='wheelchair',cacheKey=seated?'seated':'normal';
-  let cached=guestTemplates.get(g.id);if(cached?.guest===g&&cached[cacheKey])return cached[cacheKey];
-  if(cached?.guest!==g){cached={guest:g};guestTemplates.set(g.id,cached)}
-  const saved=verts;verts=[];const s=g.scale,chair=g.mobility==='wheelchair',bodyY=chair?.45:seated?.12*s:.48*s;
-  if(g.appearance&&!g.role)visitorBody(g,s,bodyY,seated,chair);
-  else{
-  box(0,bodyY,0,.46*s,.60*s,.34*s,g.shirt);
-  sphere(0,bodyY+.74*s,0,.26*s,.29*s,.25*s,g.skin,8,5);
-  sphere(0,bodyY+.90*s,-.035,.265*s,.15*s,.25*s,g.hair,8,4);
-  staffUniform(g,s,bodyY);
-  for(const side of [-1,1]){rod([side*.25*s,bodyY+.46*s,0],[side*.34*s,bodyY+.12*s,.06],.075*s,g.skin,5)}
-  if(chair){box(0,.28,0,.52,.13,.51,'#39495b');box(0,.38,-.26,.54,.55,.12,'#526578');
-   for(const X of [-.32,.32]){sphere(X,.32,0,.065,.32,.32,'#344456',10,6);sphere(X,.32,0,.072,.19,.19,'#9eafbd',8,5)}box(0,.20,.34,.45,.08,.23,'#526578');box(0,.32,.16,.40,.15,.32,(g.uniform?.trousers??'#405474'));
-  }else{
-   for(const side of [-1,1]){if(seated){box(side*.22*s,-.05,.10*s,.15*s,.15*s,.42*s,(g.uniform?.trousers??'#405474'));box(side*.22*s,-.33*s,.27*s,.15*s,.35*s,.16*s,(g.uniform?.trousers??'#405474'));box(side*.22*s,-.37*s,.34*s,.19*s,.12*s,.25*s,'#3a4148')}else{box(side*.12*s,.12,0,.17*s,.37*s,.19*s,(g.uniform?.trousers??'#405474'));box(side*.12*s,.08,.05,.20*s,.13*s,.29*s,'#3a4148')}}
-   if(g.mobility==='cane'){rod([.38*s,.10,.18],[.38*s,bodyY+.25*s,.10],.035,'#98633f',6);box(.38*s,bodyY+.24*s,.10,.13,.06,.10,'#e7bf84')}
-  }
-  }
-  const data=new Float32Array(verts);verts=saved;cached[cacheKey]=data;return data;
- }
+ const characterTemplates=ParkCharacterTemplates.create(ParkGeometry,vertexStride);
+ const {guestTemplate}=characterTemplates;
  let crowdData=new Float32Array(0),crowdBytes=new Uint8Array(0);
  const visibleGuest=g=>!(g.externalDelay>0)&&(g.stage!=='shopInside'||g.shopSeat!=null)&&g.stage!=='staffResting'&&!g.hidden;
  function crowd(guests,animate,directional){
-  guests=guests.filter(visibleGuest);const active=new Set(guests.map(g=>g.id));for(const id of guestTemplates.keys())if(!active.has(id))guestTemplates.delete(id);
+  guests=guests.filter(visibleGuest);const active=new Set(guests.map(g=>g.id));characterTemplates.prune(active);
   const templates=guests.map(guestTemplate),count=templates.reduce((n,t)=>n+t.length/vertexStride*gpuStride,0);
   if(crowdData.length<count){crowdData=new Float32Array(Math.max(count,crowdData.length*2,1024));crowdBytes=new Uint8Array(crowdData.buffer)}
   let o=0;
@@ -586,7 +478,7 @@ function upload(make,existing=null,usage=gl.STATIC_DRAW){
   if(reflection)gl.uniform1f(loc.uReflections,reflection);
   if(ground)gl.uniform1f(loc.uGroundDetail,ground);
  }
- if(menu){guestTemplates.clear();mesh(staticMesh);mesh(spinMesh,angle);return triangles}
+ if(menu){characterTemplates.clear();mesh(staticMesh);mesh(spinMesh,angle);return triangles}
  function beginGroundShade(clear){
   if(clear)gl.clear(gl.STENCIL_BUFFER_BIT);
   gl.enable(gl.STENCIL_TEST);
@@ -754,7 +646,7 @@ function upload(make,existing=null,usage=gl.STATIC_DRAW){
   const key=ParkModel.ownerKey(b);
   motion.draw(mesh,b,rides.get(key),b===selection?.20:0,motion.build?rideMeshes.get(key):null);
  }
- }if(showGrid){overlay(accessMesh)}if(fx)mesh(fxMesh,0,fx.progress);if(ghost){overlay(ghostMesh)}if(guests.length)mesh(crowd(guests,animate,directional));else guestTemplates.clear();return Math.round(triangles);
+ }if(showGrid){overlay(accessMesh)}if(fx)mesh(fxMesh,0,fx.progress);if(ghost){overlay(ghostMesh)}if(guests.length)mesh(crowd(guests,animate,directional));else characterTemplates.clear();return Math.round(triangles);
  }
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
  return {draw,resize,fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,project,hitStructure,preview,daylight,sunShadow,sunlight,groundNoise,graphicsSupport,renderStats,hoardingPanels,hoardingAnimating,waterAnimating,available:true};

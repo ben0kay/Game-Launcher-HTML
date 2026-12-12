@@ -43,12 +43,9 @@ assert.equal(repairCrew.repairInfo(rideBuild).worker,repairCrew.workers[1]);asse
 console.log('Janitors: role registry, recruitment, patrol, lounge, roster, saves and mechanic-only repair dispatch passed.');
 
 // Cached staff appearance is rendered via the declared uniform/tool, not role-name branching.
-const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const scene=fs.readFileSync(path.join(__dirname,'../games/gpt-theme-park/scene.js'),'utf8');
-const calls=[],record=(...args)=>calls.push(args);
-const start=scene.indexOf(' function staffUniform('),end=scene.indexOf(' function guestTemplate(',start);
-assert(start>=0&&end>start);
-const render=vm.runInNewContext('(()=>{'+scene.slice(start,end)+';return staffUniform})()', {box:record,cylinder:record,sphere:record,rod:record});
+const Equipment=require('../games/gpt-theme-park/assets/models/characters/equipment.js'),Uniform=require('../games/gpt-theme-park/assets/models/characters/staff.js');
+const calls=[],record=(...args)=>calls.push(args),geo={box:record,cylinder:record,sphere:record,rod:record};
+const render=Uniform.create(geo,Equipment.create(geo)).staffUniform;
 render(j,1,.48);assert(calls.some(args=>args.includes(j.uniform.bib)));assert(calls.some(args=>args.includes('#bb9267')));assert(calls.some(args=>args.includes('#e8dfc3')));
 calls.length=0;render(m,1,.48);assert(calls.some(args=>args.includes(m.uniform.hat)));assert(!calls.some(args=>args.includes('#bb9267')));
 console.log('Staff uniform and mop geometry use shared descriptors.');

@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.108
+# GPT Theme Park — v0.5.109
 
 Queue placement now continues from the last actual queue tile after each valid segment, including segments ending next to public paving. Select a blue entrance, free queue end or access warning once, then click/tap successive straight endpoints; invalid segments retain the start. Done or stationary RMB exits, while drag/pan/orbit/pinch gestures remain available. Public paths still use independent two-click rectangles.
 
@@ -492,3 +492,7 @@ The mocked-WebGL regression compares packed buffers, uniforms, draw counts, reup
 ## v0.5.106 — VIS-06 environment model extraction
 
 `assets/models/environment/` contains `terrain.js` (ground/grid/plot previews), `waterfront.js` (coast), `roads.js` (road/crossing/bus bays), `parking.js`, `entrance.js` (gate and boundary), `vehicles.js`, `paths.js` (public paving/queue chains/aprons) and `title-diorama.js`. `assets/models/rides/custom-track.js` owns channels, supports, flow-distance geometry and track previews, completing remaining VIS-05 geometry. All use the renderer's existing vertex sink. Scene retains registered placeable dispatch, shadow/contact callbacks, route/camera transforms, revision caches, GPU upload and draw scheduling. No simulation, layout, ownership, asset IDs or save changes. Direct old/new vertex comparisons passed 21 environment/track fixture cases; title and frontage isolated fixtures use shared stub decorations. Browser verification outstanding.
+
+## v0.5.109 — VIS-07 character model extraction
+
+`assets/models/characters/` contains `body.js` (visitor and legacy/staff body assembly), `hair.js`, `clothing.js` (garments, sleeves and lower body), `staff.js` (uniforms), `equipment.js` (mobility aids and held tools), and `templates.js` (CPU mesh scratch and per-guest normal/seated cache). The scene retains the existing visibility filter, transforms, walking animation, normal packing and single GPU crowd batch. Appearance data and selection remain in visitors.js; uniform metadata and simulation are unchanged. Shared wheelchair/cane builders preserve original mesh order. Direct before/after comparisons matched 3876 pose/cache cases across 969 deterministic synthetic fixtures; actual demographic and staff regressions remain in the existing suite. Browser verification outstanding.
