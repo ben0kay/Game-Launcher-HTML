@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.115
+# GPT Theme Park — v0.5.116
+
+Path placement help now explains the current click/tap step, including moving the mouse to preview an area and clicking the end tile. Queue help explains continuous extension and Done. Tile totals, prices, validation and placement behavior are unchanged.
 
 Connected ride queues have a small rounded teal arch with a cream header at the public-paving end. `assets/models/environment/paths.js` uses the existing queue chain and selected public connection, adding geometry to the same cached queue tile mesh. Extending, shortening or reconnecting a queue moves or removes the arch on the next build revision. No new save fields, placement rules or simulation behavior.
 

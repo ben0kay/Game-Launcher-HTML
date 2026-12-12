@@ -39,3 +39,15 @@ assert.equal(M.queueInfo(queuePark,'10:10').chain.length,9);
 assert.equal(cash-queuePark.cash,9*M.items.queue.cost);
 assert.equal(effects.length,4);
 console.log('Continuous queue segments, corners, invalid retries, actual public-path tail and costs passed.');
+
+const hintSource=app.slice(app.indexOf(' function pathPlacementHint('),app.indexOf(' function currentPathHint('));
+const hint=vm.runInNewContext(hintSource+'\npathPlacementHint;', {});
+assert.equal(hint(false,false,false),'Click the starting tile, then click the end tile to build');
+assert.equal(hint(false,true,false),'Move the mouse to preview, then click the end tile to build');
+assert.equal(hint(false,true,true),'Tap the end tile to build');
+assert(hint(false,false,true).startsWith('Tap the starting tile'));
+assert(hint(true,false,false).includes('blue entrance or free queue end'));
+assert(hint(true,true,false).includes('Done to finish'));
+assert(hint(true,true,true).startsWith('Tap the next end tile'));
+assert(app.includes("+' · '+currentPathHint():r.reason+' · '+currentPathHint()"));
+console.log('Path instructions: desktop and touch, before/after start, queue continuation and validation feedback passed.');
