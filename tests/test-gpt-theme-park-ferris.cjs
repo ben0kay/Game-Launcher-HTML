@@ -1,6 +1,11 @@
 'use strict';
 const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),R=require('../games/gpt-theme-park/rides.js'),V=require('../games/gpt-theme-park/visitors.js'),C=require('../games/gpt-theme-park/coaster.js');
-const p=(x,z)=>({x,z}),s=M.defaults(),b=M.place(s,'ferris_wheel',14,24).build;
+const p=(x,z)=>({x,z}),s=withBlueprint(),b=M.place(s,'ferris_wheel',14,24).build;
+function withBlueprint(){
+ const park=M.defaults(),id='unlock_ferris_wheel';
+ park.progression.completedResearch=[id];park.progression.acquiredBlueprints=[id];
+ return M.normalize(park);
+}
 assert(b);assert.equal(b.layout,2);assert.equal(M.items[b.id].w,8);assert.equal(M.items[b.id].h,4);assert(M.catalogue.rides.ids.includes(b.id));assert.deepEqual(M.buildingTags(b.id),['Ride','Flat ride','Gentle','Family']);
 assert(M.placeQueue(s,p(15,28),p(15,30)).ok);assert(M.placePaths(s,'plaza',p(15,31),p(19,31)).ok);
 assert(M.placePaths(s,'plaza',p(20,28),p(20,31)).ok);assert(M.placePaths(s,'plaza',p(19,32),p(19,39)).ok);
@@ -29,7 +34,7 @@ assert(S.available);assert(S.draw(false,0,1,s.builds,null,false,1,null,[],true,s
 console.log('Ferris wheel: connected ride, two-seat gondola, partial dispatch, full-revolution exit, closure, rotated upright poses, saves and cached meshes passed.');
 
 // A legacy save with an adjacent building and its original queue remains valid.
-const old=M.defaults(),legacy=M.place(old,'ferris_wheel_legacy',10,10).build;
+const old=withBlueprint(),legacy=M.place(old,'ferris_wheel_legacy',10,10).build;
 assert(legacy);assert(M.place(old,'tree',16,10).ok);
 assert(M.placeQueue(old,p(11,14),p(11,15)).ok);
 legacy.id='ferris_wheel';legacy.condition=83;legacy.price=9;

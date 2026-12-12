@@ -9,6 +9,7 @@ const harness=new Function('M',`
  let selected=null,category=null,trackEdit=null,moving=null,removing=false,patrolDraft=null,lastPointer=null,mobileTile=null,mobilePan=false,ghost=null,rotation=0,manualRotation=false,pathDrag=null,pathAnchor=null,pendingDemolition=null;
  let rebuilds=0,notices=[],inspections=0,hud=true,footer=false,sceneryGroup='flowers';
  const nodes={},$=id=>nodes[id]??(nodes[id]={hidden:false,setAttribute(){}});
+ const growthFX={add(){}},settings={pathMotion:true};
  const document={querySelectorAll:()=>[]},canvas={classList:{remove(){}}};
  const state=M.defaults(),tileAt=p=>p,target=(p,t)=>t,isPath=()=>M.items[selected]?.cat==='paths',isLand=()=>selected==='land';
  const landModeUI=()=>{},syncMobileControls=()=>{},statusText=()=>{},baseStatus=()=>'',invalidate=()=>{},closeStructure=()=>{},syncViewport=()=>{};
@@ -24,7 +25,13 @@ const harness=new Function('M',`
 `);
 for(const id of ['balloon_shop','burger','restaurant','restroom','carousel','ferris_wheel','coaster','splash','recruitment','carnival_water_blaster']){
  for(const mobile of [false,true]){
-  const g=harness(M);g.pick(id);g.place(10,10,mobile);const s=g.state();
+  const model=id==='ferris_wheel'?{...M,defaults(){
+   const park=M.defaults();
+   park.progression.completedResearch=['unlock_ferris_wheel'];
+   park.progression.acquiredBlueprints=['unlock_ferris_wheel'];
+   return M.normalize(park);
+  }}:M;
+  const g=harness(model);g.pick(id);g.place(10,10,mobile);const s=g.state();
   assert.equal(s.buildings,1,id);assert.equal(s.selected,null,id);assert.equal(s.category,M.items[id].cat,id+' retains catalogue category');assert.equal(s.sceneryGroup,'flowers');
   assert.equal(s.mobileTile,null);assert.equal(s.mobilePan,false);assert.equal(s.ghost,null);
   assert(!s.hud&&s.footer&&!s.hidden,id+' restores open catalogue');assert.equal(s.rebuilds,1);

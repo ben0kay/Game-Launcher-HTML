@@ -1,7 +1,7 @@
 'use strict';
 
 const PREFIX = 'gpt-theme-park-offline-';
-const CACHE = PREFIX + 'v0.5.145';
+const CACHE = PREFIX + 'v0.5.146';
 const scope = self.registration.scope;
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
@@ -11,13 +11,14 @@ const assets = new Set([
   'ui/codex/codex.css?v=3',
   'ui/progression/research.css?v=1',
   'track.js?v=14',
-  'assets/definitions.js?v=11',
+  'assets/definitions.js?v=12',
   'assets/registry.js?v=9',
   'assets/progression/milestones.js?v=1',
-  'assets/progression/research.js?v=1',
+  'assets/progression/research.js?v=2',
   'assets/progression/definitions.js?v=3',
-  'simulation/progression/requirements.js?v=1',
-  'simulation/progression/state.js?v=2',
+  'simulation/progression/requirements.js?v=2',
+  'simulation/progression/research-work.js?v=1',
+  'simulation/progression/state.js?v=3',
   'simulation/time-climate/calendar.js?v=1',
   'simulation/time-climate/weather-types.js?v=1',
   'simulation/time-climate/climate-profiles.js?v=1',
@@ -27,7 +28,7 @@ const assets = new Set([
   'assets/layouts.js?v=1',
   'persistence/migrations.js?v=1',
   'persistence/map-slots.js?v=1',
-  'simulation/progression/research-view.js?v=1',
+  'simulation/progression/research-view.js?v=2',
   'maps/sunshine-meadows.js?v=1',
   'maps/configuration.js?v=1',
   'model.js?v=85',
@@ -49,7 +50,7 @@ const assets = new Set([
   'facilities.js?v=7',
   'visitors.js?v=48',
   'simulation/staff/research-posts.js?v=1',
-  'staff.js?v=11',
+  'staff.js?v=12',
   'assets/models/model-detail.js?v=1',
   'assets/models/detail-primitives.js?v=1',
   'assets/models/geometry.js?v=3',
@@ -108,8 +109,8 @@ const assets = new Set([
   'ui/inspectors/research-section.js?v=1',
   'ui/inspectors/structure-inspector.js?v=3',
   'ui/progression/milestones.js?v=2',
-  'ui/progression/research-panel.js?v=1',
-  'app.js?v=107',
+  'ui/progression/research-panel.js?v=2',
+  'app.js?v=108',
   'park-install.js?v=1',
   'park.webmanifest',
   'icon-192.png',

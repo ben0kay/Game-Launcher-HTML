@@ -13,7 +13,7 @@ const Progression=require(path.join(dir,'simulation/progression/state.js'));
 
 const research='research:blueprint',milestone='milestone:attendance';
 const catalog={
- research:{blueprint:{prerequisites:milestone},alternate:{}},
+ research:{blueprint:{prerequisites:milestone},alternate:{},unlock_ferris_wheel:{}},
  milestone:{attendance:{}}
 };
 const rules={
@@ -31,7 +31,7 @@ const point=(x,z)=>({x,z});
 const park=Model.defaults(),other=Model.defaults();
 const empty={completedResearch:[],achievedMilestones:[],grantedAssets:[]};
 
-for(const id of Object.keys(original.items))assert(original.assetAvailability(original.defaults(),id).available,id);
+for(const id of Object.keys(original.items))assert.equal(original.assetAvailability(original.defaults(),id).available,!id.startsWith('ferris_wheel'),id);
 assert.deepEqual(data(Model.normalize({version:1,minutes:0,cash:0,speed:1}).progression),empty);
 assert.deepEqual(data(Model.assetAvailability(park,'flower')),{
  available:false,unmetRequirements:{all:[milestone,{any:[research,'research:alternate']}]}

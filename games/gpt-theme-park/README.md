@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.145
+# GPT Theme Park — v0.5.146
 
 Research Centre (`research_centre`) is now a real, always-available 6×4 staff facility, with a $2,400 provisional build cost, 16 park minutes of assembly construction, public frontage and shared condition maintenance. Its laboratory geometry lives in `assets/models/facilities.js`. Scientist posts, assignment, wages, research inspector and operational research remain for RES-04 onward. No new visitor service or save schema.
 
@@ -624,3 +624,8 @@ Hire scientists at the Recruitment Centre and connect a completed Research Centr
 ### CONSTRUCT-02 · Universal assembly
 
 New assembly assets default to `construction.geometry:'generic'` (no special model branches needed). `rendering/construction.js` creates a footprint-aligned pad and bounded steel scaffold with cross-braces and work platforms once per active site, rises the normal cached static model during shell, then lowers scaffolding during finish. It uses the existing hoarding, timing, motion preference and cache lifecycle. Existing stage-aware assets explicitly declare `geometry:'custom'`; track uses custom stages. Height determines scaffold scale (1.8–12 world units); adjust lift for tall models. No new assets, save schema or gameplay timing changes. Generic dynamic ride finish poses and track cues remain custom. Browser appearance not yet verified.
+
+
+### RES-05 · Funded discoveries
+
+Fund Rides and staff a connected Research Centre to discover the Ferris wheel design. Cash is charged by funded working time and qualified, occupied posts contribute to the shared effort. The park saves each field's selected design, points, checkpoints and random state. `assets/progression/research.js` defines technologies and funding. `simulation/progression/research-work.js` handles discovery and funding. The Ferris wheel needs its blueprint for new construction, and existing wheels remain usable. Blueprint purchases open in RES-06.

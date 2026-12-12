@@ -9,7 +9,13 @@ assert(S.available);
 const ids=['lemonade','burger','staff_lounge','carousel','ferris_wheel','splash','carnival_water_blaster'];
 let revision=100;
 for(const id of ids)for(let rot=0;rot<4;rot++){
- const s=M.defaults(),result=M.place(s,id,14,23,rot),b=result.build;
+ let s=M.defaults();
+ if(id==='ferris_wheel'){
+  s.progression.completedResearch=['unlock_ferris_wheel'];
+  s.progression.acquiredBlueprints=['unlock_ferris_wheel'];
+  s=M.normalize(s);
+ }
+ const result=M.place(s,id,14,23,rot),b=result.build;
  assert(result.ok,id+': '+result.reason);assert(M.constructing(b));
  const c=M.items[id].construction,start=s.minutes,finish=b.completesAt;
  assert.equal(finish,start+c.shell+c.finish);assert.deepEqual(M.normalize(structuredClone(s)),s);

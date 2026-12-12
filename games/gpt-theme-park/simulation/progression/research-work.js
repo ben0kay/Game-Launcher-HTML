@@ -1,0 +1,125 @@
+'use strict';
+
+const ParkResearchWork=(()=>{
+ const config=typeof ParkResearchDefinitions!=='undefined'?ParkResearchDefinitions:require('../../assets/progression/research.js');
+ const DAY=1440,EPS=1e-8;
+ const {funding,skills}=config;
+ const own=(object,key)=>typeof key==='string'&&Object.hasOwn(object,key);
+ const bound=(value,min,max)=>Number.isFinite(value)?Math.max(min,Math.min(max,value)):min;
+ const chance=fraction=>fraction<.2?0:Math.min(.6,.6*((fraction-.2)/.8)**2);
+
+ function normalize(raw,definitions,completed){
+  if(!raw||typeof raw!=='object')return;
+  const seed=Number.isInteger(raw.seed)&&raw.seed>0&&raw.seed<=0xffffffff?raw.seed:0;
+  const out={funding:own(funding,raw.funding)?raw.funding:'off',seed,carry:bound(raw.carry,0,1-EPS),fields:{}};
+  for(const [field,entry] of Object.entries(raw.fields??{})){
+   const id=entry?.id;
+   if(!own(definitions,id)||completed.includes(id))continue;
+   const node=definitions[id];
+   if(node.field!==field||!(node.work>0)||!Number.isFinite(node.work))continue;
+   const time=bound(entry.time,0,1e9);
+   out.fields[field]={id,points:bound(entry.points,0,node.work),time,checkpoint:Math.floor((time+EPS)/DAY)};
+  }
+  return out;
+ }
+
+ function create(park,model,definitions=config.technologies,seed=()=>Math.random()){
+  const fundedRate=tier=>tier.daily*100/DAY;
+  const getWork=()=>park.progression.researchWork;
+  const choices=new Map();
+  for(const [id,node] of Object.entries(definitions)){
+   if(!(Number.isFinite(node.work)&&node.work>0&&Number.isFinite(node.weight)&&node.weight>0))
+    throw new Error('Invalid research work definition: '+id);
+   if(!choices.has(node.field))choices.set(node.field,[]);
+   choices.get(node.field).push({id,weight:node.weight});
+  }
+  function setFunding(id){
+   if(!own(funding,id))return false;
+   const work=getWork()??(park.progression.researchWork=normalize({},definitions,[]));
+   work.funding=id;
+   return true;
+  }
+  function roll(work){
+   let next=work.seed||((seed()*0x100000000)>>>0)||1;
+   next^=next<<13;next^=next>>>17;next^=next<<5;
+   work.seed=next>>>0;
+   return work.seed/0x100000000;
+  }
+  function candidates(field){
+   const remaining=(choices.get(field)??[]).filter(({id})=>!park.progression.completedResearch.includes(id));
+   return {remaining,eligible:remaining.filter(({id})=>model.progressionPrerequisites(park,'research',id).available)};
+  }
+  function pick(eligible,work){
+   let remainder=roll(work)*eligible.reduce((sum,item)=>sum+item.weight,0);
+   return eligible.find(item=>(remainder-=item.weight)<0)??eligible.at(-1);
+  }
+  const rate=(team,tier)=>skills.reduce((sum,multiplier,i)=>sum+multiplier*(team[i]??0),0)*tier.multiplier;
+  function waiting(field,work,team,capacity){
+   if(!field)return 'Choose a research field.';
+   if(!(work&&funding[work.funding].daily))return 'Research funding is off.';
+   if(park.cash<.01||park.cash*100<=work.carry)return 'Insufficient research funds.';
+   if(!capacity)return 'Build and connect a Research Centre.';
+   if(!team.some(Boolean))return 'Waiting for scientists to occupy lab posts.';
+   return '';
+  }
+  function advance(minutes,team){
+   let work=getWork();
+   const field=park.progression.researchField;
+   if(!Number.isFinite(minutes)||minutes<=0||waiting(field,work,team,1))return [];
+   const tier=funding[work.funding],speed=rate(team,tier),cost=fundedRate(tier),discoveries=[];
+   let remaining=minutes;
+   while(remaining>EPS){
+    const cash=Math.floor(park.cash*100+EPS);
+    if(cash<1||cash<=work.carry)break;
+    let entry=work.fields[field];
+    if(!entry){
+     const {eligible}=candidates(field);
+     if(!eligible.length)break;
+     entry=work.fields[field]={id:pick(eligible,work).id,points:0,time:0,checkpoint:0};
+    }
+    if(!model.progressionPrerequisites(park,'research',entry.id).available)break;
+    const node=definitions[entry.id],next=(entry.checkpoint+1)*DAY;
+    const elapsed=Math.min(remaining,(cash-work.carry)/cost,(node.work-entry.points)/speed,next-entry.time);
+    if(elapsed<0)break;
+    const due=work.carry+elapsed*cost,charge=Math.min(cash,Math.floor(due+EPS));
+    work.carry=Math.max(0,due-charge);
+    if(charge)park.cash=Math.max(0,park.cash-charge/100);
+    entry.points+=elapsed*speed;entry.time+=elapsed;remaining-=elapsed;
+    let finished=entry.points>=node.work-EPS;
+    if(!finished&&entry.time>=next-EPS){
+     entry.checkpoint++;
+     finished=roll(work)<chance(entry.points/node.work);
+    }
+    if(finished){
+     delete work.fields[field];
+     if(!model.recordProgression(park,'research',entry.id))break;
+     discoveries.push(entry.id);
+     work=getWork();
+     continue;
+    }
+    if(elapsed<=EPS)break;
+   }
+   return discoveries;
+  }
+
+  function snapshot(team,capacity,paused=false){
+   const work=getWork(),field=park.progression.researchField,id=work?.funding??'off',tier=funding[id];
+   const entry=work?.fields[field],node=entry&&definitions[entry.id];
+   const progress=node?Math.min(1,entry.points/node.work):0;
+   const {remaining,eligible}=field?candidates(field):{remaining:[],eligible:[]};
+   const blocked=entry?!model.progressionPrerequisites(park,'research',entry.id).available:!eligible.length;
+   const reason=field&&blocked?remaining.length?'No eligible designs. Check prerequisites.':'All designs in this field are discovered.':
+    waiting(field,work,team,capacity)||(paused?'Park clock is paused.':'Funded research runs while the park is playing.');
+   return {fundingId:id,funding:tier.label+' · $'+tier.daily+'/working day',
+    capacity:team.reduce((sum,count)=>sum+count,0)+' / '+capacity+' operational posts',
+    output:rate(team,tier).toFixed(2)+' points / park minute',progress:Math.floor(progress*100)+'%',
+    breakthroughChance:node?Math.round(chance(progress)*100)+'% at current progress':'—',
+    activeId:entry?.id,waitingReason:reason};
+  }
+
+  return {advance,setFunding,snapshot};
+ }
+ return {create,normalize,funding};
+})();
+
+if(typeof module!=='undefined')module.exports=ParkResearchWork;

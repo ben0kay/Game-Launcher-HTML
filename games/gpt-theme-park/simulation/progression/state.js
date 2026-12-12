@@ -2,6 +2,7 @@
 
 const ParkProgression=(()=>{
  const R=typeof ParkRequirements!=='undefined'?ParkRequirements:require('./requirements.js');
+ const Work=typeof ParkResearchWork!=='undefined'?ParkResearchWork:require('./research-work.js');
  const fields={research:'completedResearch',milestone:'achievedMilestones'};
  const requiredStarterAssets=['recruitment','research_centre'];
 
@@ -25,7 +26,7 @@ const ParkProgression=(()=>{
    if(visiting.has(ref))throw new Error('Circular progression prerequisite: '+ref);
    if(validated.has(ref))return;
    visiting.add(ref);
-   for(const dependency of R.references(prerequisites.get(ref)))visit(dependency);
+   for(const dependency of R.references(prerequisites.get(ref)))visit(dependency.replace(/^blueprint:/,'research:'));
    visiting.delete(ref);
    validated.add(ref);
   }
@@ -44,6 +45,12 @@ const ParkProgression=(()=>{
    for(const [kind,field] of Object.entries(fields)){
     if(Array.isArray(raw?.[field]))progress[field]=[...new Set(raw[field].filter(id=>known[kind].has(id)))];
    }
+   if(Array.isArray(raw?.acquiredBlueprints)){
+    const acquired=[...new Set(raw.acquiredBlueprints.filter(id=>progress.completedResearch.includes(id)))];
+    if(acquired.length)progress.acquiredBlueprints=acquired;
+   }
+   const work=Work.normalize(raw?.researchWork,definitions.research,progress.completedResearch);
+   if(work)progress.researchWork=work;
    const grants=new Set(Array.isArray(raw?.grantedAssets)?raw.grantedAssets.filter(id=>typeof id==='string'&&Object.hasOwn(items,id)):[]);
    for(const [id,rule] of assetRules)if(!R.unmet(rule,progress))grants.add(id);
    progress.grantedAssets=[...grants];

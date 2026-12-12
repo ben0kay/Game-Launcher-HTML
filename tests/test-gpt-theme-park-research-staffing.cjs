@@ -33,6 +33,14 @@ for(const [id] of M.staffApplicants('scientist'))assert(crew.hire(office,id).ok)
 assert(crew.hire(office,'maya').ok);
 advance(()=>crew.researchWorkers().length===5);
 assert.equal(new Set(crew.researchWorkers()).size,5);
+crew.tick(.1);
+assert.deepEqual(crew.researchTeam,[1,1,1,1,1]);
+const Work=require('../games/gpt-theme-park/simulation/progression/research-work.js');
+M.selectResearchField(park,'rides');
+const research=Work.create(park,M,undefined,()=>.5);
+research.setFunding('standard');
+research.advance(10,crew.researchTeam);
+assert.equal(park.progression.researchWork.fields.rides.points,53);
 assert(crew.researchWorkers().every(w=>w.staffInterior&&w.roleId==='scientist'));
 assert(crew.researchInfo(lab).posts.filter(post=>post.worker).length<=3);
 const labWorkers=crew.researchInfo(lab).posts.filter(post=>post.worker);

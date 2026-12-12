@@ -11,24 +11,26 @@ const ParkResearchView=(()=>{
   }]));
   function depth(node){
    if(node.depth!==undefined)return node.depth;
-   node.depth=Math.max(0,...node.dependencies.filter(ref=>ref.startsWith('research:'))
-    .map(ref=>1+depth(nodes.get(ref.slice(9)))));
+   node.depth=Math.max(0,...node.dependencies.filter(ref=>!ref.startsWith('milestone:'))
+    .map(ref=>1+depth(nodes.get(ref.split(':')[1]))));
    return node.depth;
   }
   for(const node of nodes.values())depth(node);
   const fields=Object.entries(definitions.fields).map(([id,title])=>({
    id,title,available:[...nodes.values()].some(node=>node.field===id)
   }));
+  const publicAssets=model.catalogue?new Set(Object.values(model.catalogue).flatMap(category=>category.ids??[])):null;
   for(const asset of Object.values(model.items)){
+   if(publicAssets&&!publicAssets.has(asset.id))continue;
    for(const ref of new Set(refs(asset.unlockRequirements,asset.id))){
-    if(ref.startsWith('research:'))nodes.get(ref.slice(9)).assets.push(asset.id);
+    if(!ref.startsWith('milestone:'))nodes.get(ref.split(':')[1]).assets.push(asset.id);
    }
   }
 
   function label(ref){
    const [kind,id]=ref.split(':');
    const item=kind==='milestone'?definitions.milestone[id]:nodes.get(id);
-   return item?.title??id;
+   return (item?.title??id)+(kind==='blueprint'?' blueprint':'');
   }
   function describe(rule){
    if(typeof rule==='string')return label(rule);
@@ -41,7 +43,7 @@ const ParkResearchView=(()=>{
    const progress=park.progression;
    const rows=[...nodes.values()].map(node=>{
     const discovered=progress?.completedResearch?.includes(node.id)??false;
-    const acquired=work.acquiredBlueprints?.includes(node.id)??false;
+    const acquired=(work.acquiredBlueprints??progress?.acquiredBlueprints)?.includes(node.id)??false;
     const {unmetRequirements}=model.progressionPrerequisites(park,'research',node.id);
     const assetLocks=node.assets.flatMap(id=>{
      const {available,unmetRequirements}=model.assetAvailability(park,id);

@@ -380,13 +380,19 @@ const ParkStaff=(()=>{
    return {worker,phase:job?.phase,connected:!!job?.target.route,progress:b.repairWork??0,
     minutes:Math.ceil((1-(b.repairWork??0))*repairMinutes(b,worker)),severity:repairSeverity(b)};
   }
+  const researchTeam=[0,0,0,0,0];
   function tick(dt){
+   researchTeam.fill(0);
    dispatchIn-=dt;
    if(dispatchIn<=0){dispatch();dispatchIn=.5;}
    for(const worker of workers){
     if(worker.hidden)continue;
     if(worker.restCooldown>0)worker.restCooldown=Math.max(0,worker.restCooldown-dt);
-    if(worker.job)stepJob(worker,dt);
+    if(worker.job){
+     const job=worker.job,working=job.provider===research.provider&&job.phase==='work';
+     stepJob(worker,dt);
+     if(working&&job.phase==='work')researchTeam[worker.stars-1]++;
+    }
     else {
      if(worker.target===null&&(!worker.rest||worker.rest.phase==='approach'))choose(worker);
      if(!visitLounge(worker,dt))walkPublic(worker,dt);
@@ -401,7 +407,7 @@ const ParkStaff=(()=>{
    return [...jobs.values()].filter(job=>job.provider===research.provider&&job.phase==='work'&&job.target.safe()).map(job=>job.worker);
   }
 
-  return {workers,sync,hire,setPatrol,tick,loungeInfo,eject,protects,protectsAccess,repairInfo,researchWorkers,researchInfo:build=>research.info(build,jobs)};
+  return {workers,sync,hire,setPatrol,tick,loungeInfo,eject,protects,protectsAccess,repairInfo,researchWorkers,researchTeam,researchInfo:build=>research.info(build,jobs)};
  }
  return {create,walkingPace,activity,roster,location,repairMinutes};
 })();

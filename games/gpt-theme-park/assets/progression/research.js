@@ -9,7 +9,20 @@ const ParkResearchDefinitions=Object.freeze({
   engineering:'Engineering',
   infrastructure:'Infrastructure'
  }),
- technologies:Object.freeze({})
+ skills:Object.freeze([.70,.85,1,1.25,1.50]),
+ funding:Object.freeze({
+  off:{label:'Off',daily:0,multiplier:0},
+  low:{label:'Low',daily:50,multiplier:.65},
+  standard:{label:'Standard',daily:150,multiplier:1},
+  high:{label:'High',daily:300,multiplier:1.30},
+  intensive:{label:'Intensive',daily:600,multiplier:1.60}
+ }),
+ technologies:Object.freeze({
+  unlock_ferris_wheel:{
+   title:'Ferris wheel design',field:'rides',description:'An observation wheel blueprint with colourful gondolas.',
+   work:3600,weight:1,acquisitionFee:1200
+  }
+ })
 });
 
 if(typeof module!=='undefined')module.exports=ParkResearchDefinitions;

@@ -9,7 +9,7 @@ const ParkResearchPanel=(()=>{
  const tabIds=['tree','discoveries','upgrades','milestones'];
  const money=value=>Number.isFinite(value)?'$'+value.toLocaleString('en-US'):'To be set';
 
- function create({dialog,model,view,thumbnails,tabs,getPark,readWork=()=>undefined,showMilestones,onChange}){
+ function create({dialog,model,view,thumbnails,tabs,getPark,readWork=()=>undefined,showMilestones,onChange,fundingOptions,setFunding}){
   const doc=dialog.ownerDocument,find=id=>dialog.querySelector('#research-'+id);
   const body=find('body'),detail=find('detail'),filter=find('filter'),field=find('field'),layout=find('layout');
   const panes=new Map(tabIds.slice(0,3).map(id=>[id,find(id+'-nodes')]));
@@ -98,6 +98,7 @@ const ParkResearchPanel=(()=>{
   function refresh(){
    const park=getPark(),{rows,fields,work,selectedField}=view.snapshot(park,readWork());
    rowsForDetails=rows;
+   if(fundingOptions)find('funding').value=work.fundingId;
    const savedFilter=filter.value;
    filter.replaceChildren(option('All fields',''));
    field.replaceChildren(option('Choose a field',''));
@@ -128,7 +129,7 @@ const ParkResearchPanel=(()=>{
    showMilestones(find('milestones'));
   }
   function navigate(ref){
-   const [kind,id]=ref.split(':');
+   const [kind,id]=ref.replace(/^blueprint:/,'research:').split(':');
    if(kind==='milestone'){
     selected=null;tabs.select(3);refresh();
     const heading=[...find('milestones').querySelectorAll('[data-milestone-id]')].find(el=>el.dataset.milestoneId===id);
@@ -145,8 +146,15 @@ const ParkResearchPanel=(()=>{
   function openAsset(id){
    open();
    const dependencies=view.dependencies(id);
-   if(dependencies.length===1&&dependencies[0].startsWith('research:')){navigate(dependencies[0]);return;}
+   if(dependencies.length===1&&!dependencies[0].startsWith('milestone:')){navigate(dependencies[0].replace(/^blueprint:/,'research:'));return;}
    selected={kind:'asset',id};tabs.select(0);paintDetails(rowsForDetails);detail.focus({preventScroll:true});body.scrollTop=0;
+  }
+  if(fundingOptions){
+   const funding=find('funding');
+   for(const [id,tier] of Object.entries(fundingOptions)){
+    funding.append(option(tier.label+' · $'+tier.daily+'/day',id));
+   }
+   funding.onchange=()=>{setFunding(funding.value);refresh();};
   }
   filter.onchange=refresh;
   field.onchange=()=>{

@@ -21,7 +21,13 @@ assert.equal(restored.builds[3].price,9);
 assert.equal(restored.builds[3].condition,83);
 assert.deepEqual(M.normalize(JSON.parse(JSON.stringify(restored))),restored);
 for(const id of Object.keys(layouts)){
- const current=M.defaults(),result=M.place(current,id,4,4,1);
+ let current=M.defaults();
+ if(id==='ferris_wheel'){
+  current.progression.completedResearch=['unlock_ferris_wheel'];
+  current.progression.acquiredBlueprints=['unlock_ferris_wheel'];
+  current=M.normalize(current);
+ }
+ const result=M.place(current,id,4,4,1);
  assert(result.ok,result.reason);
  assert.equal(result.build.layout,2);
  assert.equal(M.normalize(current).builds[0].id,id);
