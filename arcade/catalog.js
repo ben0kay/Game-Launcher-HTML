@@ -9089,6 +9089,97 @@ const GAMES = [
             ]
           }
         ]
+      },
+      {
+        "id": "gpt-park-extras-v1",
+        "title": "Major Plan 5 — Expanded Park Life & Attractions",
+        "description": "Independent, bite-sized expansion ideas requested by the park designer. Pick any item in any order once its relevant foundations are available; numbering is for reference only, not a required implementation sequence. Reuse existing visitor, staff, service, research, construction and ride systems from Plans 1–4, preserve the current cartoon 3D style and saved parks, and test each addition separately.",
+        "phases": [
+          {
+            "id": "gpt-park-extra-01",
+            "title": "Idea 01 — Visitor litter & disposal bins",
+            "items": [
+              "After consuming food or drinks, visitors look for a nearby reachable bin with free capacity; if none is available, they may drop litter. Give bins fill levels and visible trash, and connect litter/bin-emptying jobs to the existing janitor system and local guest cleanliness/happiness. Avoid litter spam and keep pathing inexpensive."
+            ]
+          },
+          {
+            "id": "gpt-park-extra-02",
+            "title": "Idea 02 — Security guards",
+            "items": [
+              "Add hireable security guards through the existing staff recruitment system, with wages, stamina, shifts and optional patrol zones. Guards respond to occasional vandalism, disruptive visitors or unsafe situations; use a small incident/job system with clear alerts and modest effects on guest comfort."
+            ]
+          },
+          {
+            "id": "gpt-park-extra-03",
+            "title": "Idea 03 — Selected person POV camera",
+            "items": [
+              "Allow first-person viewing from any selected visitor or staff member, following their walking direction at appropriate eye height. Continue following the same person when they board, ride and disembark from an attraction; preserve simulation behavior, provide an easy exit to the previous camera view and handle departure or despawn safely."
+            ]
+          },
+          {
+            "id": "gpt-park-extra-04",
+            "title": "Idea 04 — Improved ride POV cameras",
+            "items": [
+              "Improve the existing ride camera with seat-level first-person views that follow actual vehicle/seat transforms on coasters, splash rides and flat rides. Add optional seat selection, a stable cinematic tracking view and simple comfort controls; keep the camera clear of geometry and return smoothly to management view."
+            ]
+          },
+          {
+            "id": "gpt-park-extra-05",
+            "title": "Idea 05 — Individual building prices",
+            "items": [
+              "When selecting an individual ride, shop or paid facility, let the player adjust its own admission or product prices in the existing inspector. Display sensible defaults, recent revenue and visitor value feedback; use actual per-instance prices in guest decisions and transactions and save them without changing other buildings of the same type."
+            ]
+          },
+          {
+            "id": "gpt-park-extra-06",
+            "title": "Idea 06 — Trauma & Medical Centre",
+            "items": [
+              "Add a small first-aid station and a larger Trauma/Medical Centre with distinct footprints, treatment capacity and operating costs. Visitors and staff with occasional minor illness or injuries seek reachable care; more serious cases use the centre. Reuse the facility/service system, keep incidents rare and non-graphic, and provide safe departure/assistance if care is unavailable."
+            ]
+          },
+          {
+            "id": "gpt-park-extra-07",
+            "title": "Idea 07 — Medical staff",
+            "items": [
+              "Add recruitable medics or nurses with qualifications, wages, shifts and welfare needs using the existing staff framework. Assign them to medical facilities or nearby assistance calls; care should require available staffing, with clear treatment capacity, response status and workload. Keep medical simulation light."
+            ]
+          },
+          {
+            "id": "gpt-park-extra-08",
+            "title": "Idea 08 — Science Centre",
+            "items": [
+              "Add a larger Science Centre with a playful architectural model, interactive exhibits and educational appeal to families and curious guests. Allow an optional staffed research wing to improve the existing research project's efficiency; reuse the Research Lab's scientist jobs, project queue and unlock system, with no second independent research currency."
+            ]
+          },
+          {
+            "id": "gpt-park-extra-09",
+            "title": "Idea 09 — Aquarium attractions",
+            "items": [
+              "Introduce an aquarium theme with viewing tanks, an underwater tunnel and marine-life exhibits. Visitors walk through or stop at viewing areas using existing attraction capacity and dwell-time rules; provide animated fish, water effects and ocean-themed scenery without a heavy animal simulation."
+            ]
+          },
+          {
+            "id": "gpt-park-extra-10",
+            "title": "Idea 10 — Dinosaur attractions",
+            "items": [
+              "Introduce a prehistoric theme with animated dinosaur models, fossil exhibits, themed viewing trails and a gentle dinosaur-themed ride. Reuse attraction and scenery definitions; keep dinosaurs as safe exhibit/animatronic attractions rather than adding complex animal management."
+            ]
+          },
+          {
+            "id": "gpt-park-extra-11",
+            "title": "Idea 11 — Theatre & live shows",
+            "items": [
+              "Add a theatre or amphitheatre with scheduled short performances, seating capacity, ticket pricing and guests arriving before showtime. Reuse queue/boarding logic for admission and release, show the next performance in the inspector, and add simple animated performers and crowd reactions."
+            ]
+          },
+          {
+            "id": "gpt-park-extra-12",
+            "title": "Idea 12 — Sports & activity attractions",
+            "items": [
+              "Add a compact sports theme with mini-golf, bowling or a small interactive sports arena. Guests participate in timed sessions using the shared attraction/service system; vary appeal, stamina use, capacity and pricing, with themed scenery and readable playful animations."
+            ]
+          }
+        ]
       }
     ],
     "infoStats": [
