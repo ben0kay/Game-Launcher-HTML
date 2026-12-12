@@ -8609,6 +8609,7 @@ const GAMES = [
   {
     "id": "gpt-theme-park",
     "title": "GPT Theme Park",
+    "ideasInstructionPrefix": "Before making any changes, read and follow the repository-root AGENTS.md and games/gpt-theme-park/AGENTS.md. Read any relevant standards and scoped AGENTS.md files referenced by those instructions, inspect the latest existing code, and follow their requirements throughout implementation and verification.",
     "category": "Simulation",
     "planned": false,
     "file": "games/gpt-theme-park.html",

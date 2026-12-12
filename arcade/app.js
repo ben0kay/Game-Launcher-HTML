@@ -213,8 +213,12 @@ function setIdeasDone(g,path,phases,done){
  if(ideasRefreshProgress)ideasRefreshProgress();
 }
 function ideaProgress(g,path){return path.phases.filter(p=>phaseDone(g,path,p)).length;}
-function ideaPreamble(path){return typeof path?.preamble==="string"&&path.preamble.trim()?path.preamble:IDEAS_PREAMBLE;}
-function ideaPrompt(g,phase,path){return ideaPreamble(path)+"\n\nGame: "+g.title+(path?"\nExpansion: "+path.title:"")+"\n\n"+phase.title+"\n\n"+phase.items.map(item=>"- "+item).join("\n");}
+function ideaPreamble(path,g){
+ const standard=typeof path?.preamble==="string"&&path.preamble.trim()?path.preamble:IDEAS_PREAMBLE;
+ const prefix=typeof g?.ideasInstructionPrefix==="string"?g.ideasInstructionPrefix.trim():"";
+ return prefix?prefix+"\n\n"+standard:standard;
+}
+function ideaPrompt(g,phase,path){return ideaPreamble(path,g)+"\n\nGame: "+g.title+(path?"\nExpansion: "+path.title:"")+"\n\n"+phase.title+"\n\n"+phase.items.map(item=>"- "+item).join("\n");}
 function clearIdeaCopy(){ideasView++;$("ideas-status").textContent="";$("ideas-fallback").hidden=true;$("ideas-fallback").value="";}
 async function copyIdea(g,phase,button,path){
  const prompt=ideaPrompt(g,phase,path),fallback=$("ideas-fallback"),status=$("ideas-status"),view=ideasView;
@@ -243,7 +247,7 @@ function makeIdeaCheck(g,path,phase,where){
 function renderIdeaPhases(g,path){
  clearIdeaCopy();ideasActivePath=path;$("ideas-navigation").hidden=false;$("ideas-intro").hidden=false;$("ideas-progress").hidden=false;$("ideas-index").hidden=false;$("ideas-path-title").textContent=path.title;
  $("ideas-description").textContent=(path.description?path.description+" ":"")+"Copy one phase at a time into your coding AI.";
- $("ideas-preamble").textContent=ideaPreamble(path);
+ $("ideas-preamble").textContent=ideaPreamble(path,g);
  const sections=[],rows=[],controls=[];
  path.phases.forEach((phase,i)=>{
   const section=el("section","info-group ideas-phase"),head=el("div","ideas-phase-head"),title=el("h4","",phase.title),copy=el("button","btn","Copy phase prompt");

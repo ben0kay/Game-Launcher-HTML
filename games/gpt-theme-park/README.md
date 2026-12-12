@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.127
+# GPT Theme Park — v0.5.128
+
+Every Arcade Ideas phase now starts with the shared requirement to read the repository-root and Theme Park `AGENTS.md` files and relevant standards. All existing plan-specific instructions and phase IDs are preserved. This is a planning-only change.
 
 Planning only: Major Plan 3 is expanded to ten ordered Research, Upgrades & Park Progression phases in ROADMAP.md and the Arcade Ideas catalogue. Proposed asset requirements support research, milestones and all/any combinations, with permanent per-park unlocks. The staff research phase references the same Research Centre and scientist work. No research, milestone or upgrade gameplay has been implemented by this update.
 
