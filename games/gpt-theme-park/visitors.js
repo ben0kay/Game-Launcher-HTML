@@ -202,6 +202,23 @@ const ParkVisitors=(()=>{
    const n=graph(builds.filter(o=>o!==b));
    return !facilities.protects(b,n)&&guests.every(g=>g.stage==='outside'||g.stage==='gone'||((g.node===null||n.distance[g.node]>=0)&&(g.target===null||n.distance[g.target]>=0)));
   }
+  // Validate an entire proposed deletion against the final network once.
+  // Do not mutate guests, facilities, rides or the original park during planning.
+  function canRemoveBatch(builds,removed){
+   const cut=new Set(removed),remaining=builds.filter(b=>!cut.has(b));
+   for(const b of removed)if(facilities.protects(b))return false;
+   const active=[...rides.rides.values()].filter(r=>r.queue.length||r.riders.length);
+   const owners=new Set(active.map(r=>r.id));
+   if(removed.some(b=>active.some(r=>r.build===b)||b.id==='queue'&&owners.has(b.owner)))return false;
+   if(!removed.some(isPath))return true;
+   const n=graph(remaining),state={builds:remaining},map=active.length?M.occupancy(state):null;
+   for(const r of active){
+    const q=M.queueInfo(state,r.id,map);
+    if(!q?.connections.some(p=>M.tileKey(p)===r.entryKey)||n.distance[r.entryKey]<0||n.distance[r.exitKey]<0)return false;
+   }
+   if(facilities.protects(null,n))return false;
+   return guests.every(g=>g.stage==='outside'||g.stage==='gone'||((g.node===null||n.distance[g.node]>=0)&&(g.target===null||n.distance[g.target]>=0)));
+  }
   function setRideOpen(ride,value){
    if(!ride)return;
    rides.setOpen(ride,value);
@@ -362,7 +379,7 @@ const ParkVisitors=(()=>{
   }
   function tick(dt){for(let left=Math.min(dt,1.5);left>1e-6;){const slice=Math.min(.1,left);step(slice);left-=slice}}
   function stats(){const inside=guests.filter(g=>g.inside);return {inside:inside.length,arrivals,departures,departureReasons:{...departureReasons},lastDeparture:lastDeparture&&{...lastDeparture},finalMood:departures?Math.round(departureMood/departures):null,mood:inside.length?Math.round(inside.reduce((sum,g)=>sum+g.mood,0)/inside.length):null}}
-  return {updateNetwork,canRemove,setRideOpen,setCap,tick,stats,rides,shops,carnival,transport,facilities,destinationRoute:g=>destinationRoute(g,net,rides.rides,shops.shops,carnival.games,rest.sites),get guests(){return guests},get network(){return net}};
+  return {updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,tick,stats,rides,shops,carnival,transport,facilities,destinationRoute:g=>destinationRoute(g,net,rides.rides,shops.shops,carnival.games,rest.sites),get guests(){return guests},get network(){return net}};
  }
  return {create,graph,center,profileForAge,appearanceFor,hairStyles,outfits,isPath,thoughts,destinationRoute,departureDecision,departureInterval,visitBalance};
 })();

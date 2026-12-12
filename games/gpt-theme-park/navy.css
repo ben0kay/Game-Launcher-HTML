@@ -264,3 +264,6 @@ dialog{background:var(--chrome);border:1px solid var(--border);border-radius:12p
 .guest-price-control button:disabled{opacity:.4}
 .guest-price-control input[type=range]{grid-column:1/-1;width:100%;min-width:0;min-height:28px;margin:0;accent-color:#82c5e0;touch-action:pan-y}
 @media(max-width:760px){.guest-price-control input[type=range]{min-height:36px}.guest-price-control button{min-height:36px}}
+
+/* Dedicated demolition tool and destructive action confirmation. */
+#bulldoze.tool{--category:#ffb4a1;--category-bg:#603a40}#demolition-summary{font-weight:750;color:#ffe0ce;margin:12px 0}#demolition-dialog .danger{background:#74363f;border-color:#e59b91;color:#fff4ef}#demolition-dialog .danger:hover{background:#91434d}@media(max-width:760px){.bottom-tools{grid-template-columns:repeat(9,minmax(37px,1fr));overflow-x:auto}}

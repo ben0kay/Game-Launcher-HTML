@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.52
+# GPT Theme Park — v0.5.53
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -303,3 +303,7 @@ RMB drag now orbits in all active camera modes, including build and track placem
 ## v0.5.52 — Faster path audio
 
 Path placement rolls start 35 ms after each grouped visual drop begins, instead of waiting 490 ms for ground contact. Groups are 120 ms apart rather than 320 ms, with at most six groups across a maximum wave per material. Samples have a short rounded 8 ms attack, 180–200 ms duration and faster rolling accents. Existing quiet gain, spatial culling, two-path/four-total voice budget, pause behavior and instant-placement feedback are unchanged. Live listening remains unverified.
+
+## v0.5.53 — Bulldozer
+
+Bottom toolbar Remove opens the existing placement HUD. Single safe path tiles remove immediately; other objects and every drag rectangle require confirmation. Filled tile-aligned selection includes intersecting entire objects and both paving/scenery layers. Attached ride queues are included in the confirmation; isolated queue cuts must include the suffix to the free end. Pure model planning followed by final-network visitor/ride/facility safety checks and staff lounge checks makes deletion atomic. No refund, no save changes. Inspector trash uses the same confirmation. RMB click cancels, RMB drag orbits, MMB pans, pinch gestures cancel selection. Browser verification outstanding.

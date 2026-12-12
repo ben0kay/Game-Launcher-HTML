@@ -472,6 +472,29 @@ const ParkModel=(()=>{
  function placeQueue(s,a,b){const r=queuePlan(s,a,b);if(r.ok){s.builds.push(...r.tiles);s.cash-=r.cost}return r}
  function removalReason(s,b){if(b?.id==='queue'&&queueChain(s,b.owner).at(-1)!==b)return 'Remove queue from its free end';if(items[b?.id]?.ports&&queueChain(s,ownerKey(b)).length)return 'Remove the ride queue from its end first';return ''}
  function remove(s,x,z){if(!inside(x,z))return false;const n=removalIndex(s,x,z);if(n===undefined||removalReason(s,s.builds[n]))return false;s.builds.splice(n,1);return true}
+ // Pure selection and dependency planning: no mutation until the UI confirms.
+ // A rectangle includes both occupancy layers and entire intersected objects.
+ function demolitionSelection(s,a,b){
+  if(!a||!b||![a.x,a.z,b.x,b.z].every(Number.isInteger))return {f:null,objects:[]};
+  const f={x:Math.min(a.x,b.x),z:Math.min(a.z,b.z),w:Math.abs(a.x-b.x)+1,h:Math.abs(a.z-b.z)+1};
+  const objects=s.builds.filter(o=>{const p=footprint(o.id,o.x,o.z,o.rot);return p&&p.x<f.x+f.w&&p.x+p.w>f.x&&p.z<f.z+f.h&&p.z+p.h>f.z});
+  return {f,objects};
+ }
+ function demolitionPlan(s,objects){
+  const fail=reason=>({ok:false,reason});
+  const live=new Set(s.builds),chosen=new Set(objects);
+  if(!chosen.size)return fail('Nothing to remove');
+  for(const b of chosen)if(!live.has(b))return fail('Selection changed · Select again');
+  const owners=new Set([...chosen].filter(b=>items[b.id]?.ports).map(ownerKey));
+  let attached=0;
+  for(const b of s.builds)if(b.id==='queue'&&owners.has(b.owner)&&!chosen.has(b)){chosen.add(b);attached++}
+  // A queue can only be shortened from its free end unless its ride is removed.
+  const first=new Map();
+  for(const b of chosen)if(b.id==='queue')first.set(b.owner,Math.min(first.get(b.owner)??Infinity,b.order));
+  for(const b of s.builds)if(b.id==='queue'&&first.has(b.owner)&&b.order>=first.get(b.owner)&&!chosen.has(b))return fail('Include the remaining queue tiles to its free end');
+  const removed=[...chosen],paths=removed.filter(b=>items[b.id]?.cat==='paths').length;
+  return {ok:true,removed,builds:s.builds.filter(b=>!chosen.has(b)),paths,objects:removed.length-paths,attached};
+ }
  function prepareStructureEdit(s,b,{move=false}={}){
   if(!s.builds.includes(b))return {ok:false,reason:'Select a placed object'};
   if(b.id==='queue'&&move&&removalReason(s,b))return {ok:false,reason:'Move queues from the free end'};
@@ -590,6 +613,6 @@ const ParkModel=(()=>{
  }
  function prefs(raw,reduced=false){return {quality:[.75,1,1.5].includes(raw?.quality)?raw.quality:1,motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced,thoughtDisplay:['always','change','hidden'].includes(raw?.thoughtDisplay)?raw.thoughtDisplay:'always'}}
  function clock(minutes){const m=Math.floor(minutes)%1440;return {day:Math.floor(minutes/1440)+1,time:String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}}
- return {SAVE,PREF,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,staffCandidates,buildingTagIds,buildingTags,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,constructing,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock};
+ return {SAVE,PREF,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,staffCandidates,buildingTagIds,buildingTags,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,constructing,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;

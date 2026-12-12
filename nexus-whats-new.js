@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-bulldozer","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.53 adds a dedicated bulldozer, safe path removal and confirmed rectangular demolition.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-faster-path-audio","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.52 starts path placement sounds sooner with quicker rolling pulses synchronized to drops.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-track-continuation","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.51 enables right-drag orbit during placement and reusable unfinished custom-track warning icons.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-staff-retreat-vast-grounds","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.50 expands the staff-only lounge to 5 × 3 and increases purchasable grassland to 6,800 plots while keeping the starter park unchanged.","href":"games/gpt-theme-park/index.html"},

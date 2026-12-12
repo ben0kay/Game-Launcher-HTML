@@ -505,3 +505,5 @@ Staff retreat and vast grounds (v0.5.50): 5 × 3 staff-only lounge with ten rest
 **Track editor QoL — v0.5.51**: right-drag orbit throughout placement, generic custom-track continuation warning and direct endpoint resume. Splash Ride is the first consumer; future buildable track rides reuse the shared route adapter.
 
 Path audio timing (v0.5.52): early drop-start cues, tighter 120 ms rolling groups and shorter quiet samples; no animation speed or gameplay changes.
+
+**Bulldozer QoL — v0.5.53**: dedicated bottom toolbar, single safe path removal, confirmed buildings and filled drag rectangles, shared atomic demolition planner with access protections.
