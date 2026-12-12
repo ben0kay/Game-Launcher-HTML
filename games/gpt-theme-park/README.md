@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.50
+# GPT Theme Park — v0.5.51
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -295,3 +295,7 @@ Visitors receive one immutable visual profile at spawn. Age and gender influence
 New Staff Lounge is a 5 × 3 restrained staff-only clubhouse with restricted-access signage, card reader, shaded entrance, muted slate/sage finish and ten rest slots. Cost $1,250, staged construction 6+6 park minutes. Only staff use the existing recovery service; guest facilities remain separate. Saved 2 × 2 lounges retain the legacy footprint and four seats; moving them upgrades to the new layout only after normal placement validation. New layouts carry layout:2.
 
 Purchasable expansion increases from 845 to 6,800 three-by-three parcels (8.05×); the 40 × 40 starter park and public frontage stay unchanged. Expanded bounds are x −132…171 and z −168…39 tiles; the surrounding rendered meadow, overview, zoom and depth range grow accordingly. Original numeric tile keys are preserved for saved patrols, and new routes use 32-bit arrays. Empty grass remains batched. Actual browser performance and visual verification outstanding.
+
+## v0.5.51 — Track continuation and placement orbit
+
+RMB drag now orbits in all active camera modes, including build and track placement. The five-pixel gesture threshold separates orbit from RMB click cancel/undo; existing middle-pan and touch controls remain. `ParkTrack.resumeTile(build,item)` is a generic unfinished custom-route adapter (last point or launch anchor). Ride warnings include a track kind with an amber rail icon at that tile, hidden while editing that same ride. Clicking/tapping the marker or the free endpoint resumes the existing route in the shared track editor; completed routes do not show it. No hardcoded Splash Ride ID or save changes. Future custom track formats can extend the endpoint adapter/editor. Browser input and appearance testing remain outstanding.

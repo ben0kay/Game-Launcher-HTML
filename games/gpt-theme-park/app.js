@@ -71,16 +71,17 @@
  // Keep overlays pointer-transparent so camera pans and touch queue drags still work.
  function equipRideAccess(p){
   if(trackEdit||moving||removing||patrolDraft||(selected&& !isPath()))return false;
-  let port=null,markerHit=false,best=Infinity;
+  let port=null,owner=null,markerHit=false,best=Infinity;
   for(const r of visitors.rides.rides.values())for(const w of r.warnings){
    const node=rideMarkers.get(r.id+':'+w.kind);if(!node)continue;
    const b=node.getBoundingClientRect();
    if(p.x<b.left-4||p.x>b.right+4||p.y<b.top-4||p.y>b.bottom+4)continue;
    const d=Math.hypot(p.x-(b.left+b.right)/2,p.y-(b.top+b.bottom)/2);
-   if(d<best){best=d;port=w;markerHit=true}
+   if(d<best){best=d;port=w;owner=r.build;markerHit=true}
   }
-  if(!port){const t=tileAt(p);if(t&&M.inside(t.x,t.z))port=M.accessMap(state).get(M.tileKey(t))}
+  if(!port){const t=tileAt(p);if(t&&M.inside(t.x,t.z)){port=M.accessMap(state).get(M.tileKey(t));if(!port)for(const r of visitors.rides.rides.values()){const w=r.warnings.find(w=>w.kind==='track'&&w.x===t.x&&w.z===t.z);if(w){port=w;owner=r.build;break}}}}
   if(!port)return false;
+  if(port.kind==='track')return resumeTrack(owner);
   const tool=port.kind==='queue'||port.role==='entrance'?'queue':port.role==='exit'?'plaza':null;
   if(!tool)return false;
   // An already-equipped path keeps normal tile placement; clicking its warning
@@ -183,6 +184,7 @@
  }
  function setCategory(key){closeStructure();clearTool();category=key;for(const b of document.querySelectorAll('[data-cat]'))b.setAttribute('aria-pressed',String(b.dataset.cat===key));$('category-panel').hidden=!key;if(!key){syncViewport();return}const c=M.catalogue[key];$('category-panel').dataset.category=key;$('category-title').textContent=c.title;renderCategory();updateGhost();syncViewport();invalidate()}
  function tileAt(p){if(!p)return null;const w=S.pick(p.x,p.y);return w?{x:Math.floor(w.x/M.TILE),z:Math.floor(w.z/M.TILE)}:null}
+ function resumeTrack(b){if(!inPark||!b||!state.builds.includes(b)||!T.resumeTile(b,M.items[b.id])||trackEdit||moving||removing||patrolDraft||(selected&&!isPath()))return false;setCategory(null);beginTrack(b);toast(M.items[b.id].name+' · Continue your track');return true}
  function beginTrack(b){
   clearTool();closeStructure();trackEdit=b;pathDrag=null;lastPointer=null;
   $('track-undo').hidden=false;$('pan-mode').setAttribute('aria-pressed','false');
@@ -197,7 +199,7 @@
   const before=pts.at(-2)||(pts.length?a.launch:a.dock);
   const plan=t?M.trackPlan(state,b,t):null;
   ghost={track:true,tail,before,return:a.return,target:t,ok:!!plan?.ok,line:plan?.line};
-  const controls=phone.matches?'Tap to add · Undo button':'Left-click to add · Right-click to undo';
+  const controls=phone.matches?'Tap to add · Undo button':'Left-click to add · Right-click undo · Right-drag orbit';
   statusText((plan?.reason||'Build back to the gold return marker')+' · '+controls,!!plan&&!plan.ok);
   $('track-undo').disabled=!pts.length;
  }
@@ -245,25 +247,31 @@
  function paintRideMarkers(){
   if(!inPark||!S.available){clearRideMarkers();return}
   const bounds=canvas.getBoundingClientRect(),visible=new Set();
-  function marker(key,x,y,z,label,eta='',handle=false){
+  function marker(key,x,y,z,label,eta='',handle=false,trackOwner=null){
    const p=S.project(x,y,z);
    if(!p||p.x<bounds.left+12||p.x>bounds.right-12||p.y<bounds.top+22||p.y>bounds.bottom-10)return;
    visible.add(key);let node=rideMarkers.get(key);
    if(!node){
-    node=document.createElement('span');
-    node.className=handle?'ride-world-marker queue-handle':eta?'ride-world-marker construction-marker':'ride-world-marker access-warning';
+    node=document.createElement(trackOwner?'button':'span');
+    if(trackOwner){node.type='button';node.className='ride-world-marker track-warning';node.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 3L5 21M17 3L19 21M5 6H19M5 12H19M3 18H21"/></svg>';node.addEventListener('click',()=>resumeTrack(node.trackOwner))}
+    else node.className=handle?'ride-world-marker queue-handle':eta?'ride-world-marker construction-marker':'ride-world-marker access-warning';
     node.title=label;node.setAttribute('aria-label',label);
     $('ride-world-markers').append(node);rideMarkers.set(key,node);
    }
+   if(trackOwner)node.trackOwner=trackOwner;
    const text=handle?'↔':eta||'!';
-   if(node.textContent!==text)node.textContent=text;
+   if(!trackOwner&&node.textContent!==text)node.textContent=text;
    node.style.transform='translate('+Math.round(p.x)+'px,'+Math.round(p.y)+'px) translate(-50%,'+(handle?'-50%':'-100%')+')';
   }
   const handles=isQueue()&&(phone.matches||touchUI.matches)?queueHandles().filter(q=>!queueBusy(q)):[];
   const handleOwners=new Set(handles.map(q=>M.ownerKey(q.ride)));
   for(const q of handles){const t=q.tail;marker(M.ownerKey(q.ride)+':touch-handle',(t.x+.5)*M.TILE,.2,(t.z+.5)*M.TILE,'Drag here to build queue','',true)}
   for(const r of visitors.rides.rides.values()){
-   for(const p of r.warnings)if(!handleOwners.has(r.id)||!['entrance','queue'].includes(p.kind))marker(r.id+':'+p.kind,(p.x+.5)*2,1.15,(p.z+.5)*2,p.label+' · Click or tap to select '+(p.kind==='exit'?'plaza paving':'queue paving'));
+   for(const p of r.warnings){
+    if(p.kind==='track'){
+     if(trackEdit!==r.build)marker(r.id+':track',(p.x+.5)*2,.85,(p.z+.5)*2,'Continue custom track · Click or tap to edit','',false,r.build);
+    }else if(!handleOwners.has(r.id)||!['entrance','queue'].includes(p.kind))marker(r.id+':'+p.kind,(p.x+.5)*2,1.15,(p.z+.5)*2,p.label+' · Click or tap to select '+(p.kind==='exit'?'plaza paving':'queue paving'));
+   }
   }
   for(const b of buildingProjects){const stage=M.constructionStatus(b,state.minutes);if(!stage)continue;const f=M.footprint(b.id,b.x,b.z,b.rot),item=M.items[b.id];marker(M.ownerKey(b)+':build',(f.x+f.w/2)*2,Math.max(3.1,(item.height||3.2)+.5),(f.z+f.h/2)*2,item.name+' construction time remaining',constructionETA(stage))}
   for(const [key,node] of rideMarkers)if(!visible.has(key)){node.remove();rideMarkers.delete(key)}
@@ -806,7 +814,7 @@
  canvas.addEventListener('pointerdown',e=>{
   if(!active()||e.button>2)return;e.preventDefault();
   if(!pointers.size){gesture=e.button!==0||e.altKey;pinchDistance=0;pathDrag=null}
-  const p=point(e),touch=e.pointerType==='touch',record={...p,startX:p.x,startY:p.y,button:e.button,touch,queuePan:false,orbit:e.button===2&&!selected&&!trackEdit&&!moving&&!removing&&!patrolDraft};
+  const p=point(e),touch=e.pointerType==='touch',record={...p,startX:p.x,startY:p.y,button:e.button,touch,queuePan:false};
   pointers.set(e.pointerId,record);try{canvas.setPointerCapture(e.pointerId)}catch{}
   if(pointers.size>1){gesture=true;pathDrag=null;const a=[...pointers.values()];pinchDistance=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}
   else if((isPath()||isLand())&&!gesture&&e.button===0){
@@ -824,7 +832,7 @@
    if(pointers.size>1){gesture=true;pathDrag=null;const a=[...pointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinchDistance&&d>4)S.zoom(pinchDistance/d);pinchDistance=d;S.pan((a[0].x+a[1].x-before[0].x-before[1].x)/2,(a[0].y+a[1].y-before[0].y-before[1].y)/2)}
    else if(!pathDrag){
     const wasGesture=gesture;if(Math.hypot(p.x-old.startX,p.y-old.startY)>(old.touch?8:5))gesture=true;
-    if(gesture){if(old.button===1)S.pan(dx,dy);else if(old.button===2){if(old.orbit&&!selected&&!trackEdit&&!moving&&!removing&&!patrolDraft){S.rotate(dx*.008)}}else if(e.altKey)S.rotate(dx*.008);else if(old.touch&&!wasGesture)S.pan(p.x-old.startX,p.y-old.startY);else S.pan(dx,dy)}
+    if(gesture){if(old.button===1)S.pan(dx,dy);else if(old.button===2){if(old.moved||Math.hypot(p.x-old.startX,p.y-old.startY)>5){S.rotate((old.moved?dx:p.x-old.startX)*.008)}}else if(e.altKey)S.rotate(dx*.008);else if(old.touch&&!wasGesture)S.pan(p.x-old.startX,p.y-old.startY);else S.pan(dx,dy)}
    }
    canvas.classList.toggle('dragging',gesture);
    if((old.touch&&(gesture||old.queuePan))||old.button===1||old.button===2)lastPointer=null;
@@ -834,7 +842,7 @@
  });
  function finish(e,cancel=false){
   const old=pointers.get(e.pointerId);if(!old)return;pointers.delete(e.pointerId);
-  if(!cancel&&old.button===2&&!old.orbit&&!old.moved&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=5&&(trackEdit||moving||selected||removing)){gesture=true;pathDrag=null;lastPointer=null;if(trackEdit){undoPoint();updateGhost();invalidate()}else setCategory(null)}
+  if(!cancel&&old.button===2&&!old.moved&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=5&&(trackEdit||moving||selected||removing||patrolDraft)){gesture=true;pathDrag=null;lastPointer=null;if(trackEdit){undoPoint();updateGhost();invalidate()}else if(patrolDraft){patrolDraft=null;paintStaff();invalidate()}else setCategory(null)}
   else if(!cancel&&!gesture&&!pointers.size&&old.button===0&&!old.moved&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=(old.touch?8:5)&&equipRideAccess(point(e))){pathDrag=null;}
   else if(pathDrag?.pointerId===e.pointerId){
    const drag=pathDrag,start=drag.start;pathDrag=null;

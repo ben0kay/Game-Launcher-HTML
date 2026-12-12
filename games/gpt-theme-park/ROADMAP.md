@@ -501,3 +501,5 @@ Grand entrance (v0.5.47): monumental arch and twin towers with two hinged orname
 **Implemented v0.5.49.** Age/gender silhouettes, eight low-poly hairstyles, ten outfit families, colour palettes and cached standing/seated geometry. Existing staff and accessibility models preserved. Future clothing and hair assets extend the shared appearance catalogue, not visitor AI.
 
 Staff retreat and vast grounds (v0.5.50): 5 × 3 staff-only lounge with ten rest slots and safe legacy layout migration; 6,800 purchasable plots (8.05× the previous expansion), starter area and public frontage unchanged.
+
+**Track editor QoL — v0.5.51**: right-drag orbit throughout placement, generic custom-track continuation warning and direct endpoint resume. Splash Ride is the first consumer; future buildable track rides reuse the shared route adapter.

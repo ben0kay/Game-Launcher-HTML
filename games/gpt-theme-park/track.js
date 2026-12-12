@@ -30,6 +30,13 @@ const ParkTrack = (() => {
    dock:rotate(def.launch,def.dock),unload:rotate(def.return,def.dock+1),turn:rotate(def.launch,def.dock+1)
   };
  }
+ // Any buildable-track ride can expose its unfinished endpoint through this
+ // adapter. Keep the marker independent of a particular attraction asset ID.
+ function resumeTile(b,item){
+  if(!item?.track||!b?.route||b.route.complete)return null;
+  const p=b.route.points?.at(-1)||anchors(b,item).launch;
+  return Number.isInteger(p?.x)&&Number.isInteger(p?.z)?{x:p.x,z:p.z}:null;
+ }
  function sampleLine(nodes) {
   const points=[];
   let length=0;
@@ -203,6 +210,6 @@ const ParkTrack = (() => {
   const y=.34+(a.y||0)*(1-t)+(b.y||0)*t;
   return {...p,y,forward:[dx*scale,grade*scale,dz*scale],side:[dz,0,-dx],up:[-dx*grade*scale,scale,-dz*grade*scale]};
  }
- return {anchors,bankSpans,bridge,center,covered,mix,plan,pose,route,same};
+ return {anchors,resumeTile,bankSpans,bridge,center,covered,mix,plan,pose,route,same};
 })();
 if(typeof module!=='undefined')module.exports=ParkTrack;

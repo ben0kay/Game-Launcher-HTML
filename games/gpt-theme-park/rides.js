@@ -45,6 +45,8 @@ const ParkRides=(()=>{
     const track=b.route?.complete?M.trackLine(b,net.paths):null;
     const duration=track?Math.max(8,track.length/M.items[b.id].track.speed):def.duration;
     const warnings=[];
+    const resume=T.resumeTile(b,M.items[b.id]);
+    if(resume)warnings.push({...resume,kind:'track',label:'Complete the custom track'});
     if(q&&!q.chain.length)warnings.push({...q.entry,kind:'entrance',label:'Build a queue from the entrance'});
     else if(q&&!(entryKey>=0&&net.distance[entryKey]>=0)){
      warnings.push({...q.tail,kind:'queue',label:'Connect the queue end to the gate'});
