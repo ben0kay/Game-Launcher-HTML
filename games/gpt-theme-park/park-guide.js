@@ -22,7 +22,7 @@ const ParkGuide=(()=>{
   carnival:'Walk-up games entertain visitors with short sessions and prizes. Provide connected frontage and keep the game maintained.',
   shops:'Shops are grouped into Food, Drink, Sweets, Clothing, Gifts, Photo Shops and Premium Luxury. Restaurants serve groups and lemonade relieves thirst; gifts support browsing. Empty categories are reserved for future content. Indoor services have limited capacity and may have waiting lines.',
   scenery:'Trees, flowers, fountains and props decorate the park. Usable benches provide rest; scenery is placed on clear ground.',
-  facilities:'Staff, Hygiene, Medical, Waste, Utilities and Security group park services. Recruit staff at a Recruitment Centre, provide a connected Staff Lounge and toilets, and place bins. Planned cards are not yet buildable.',
+  facilities:'Staff, Hygiene, Medical, Waste, Utilities and Security group park services. Recruit staff at a Recruitment Centre, provide a connected Staff Lounge and toilets, and place bins. Toilets belong to Hygiene, and bins to Waste; neither is classified as a shop or scenery in the build tags. Planned cards are not yet buildable.',
   manage:'Purchase neighbouring land plots to expand your park. Use the separate Facility Demand and Guest Happiness windows to inspect park performance.'
  };
  const thoughtDetails={
@@ -49,7 +49,7 @@ const ParkGuide=(()=>{
  function content(M,V){
   return {thoughts:Object.entries(V.thoughts).map(([id,t])=>({id,...t,description:thoughtDetails[id]||t.label})),
    buildings:Object.entries(M.catalogue).map(([id,c])=>({id,title:c.title,icon:c.icon,description:categories[id]||'See the building inspector for its available services and access requirements.',examples:[...new Set(c.ids||c.groups?.flatMap(g=>g.ids)||[])].map(id=>M.items[id]?.name).filter(Boolean)})),
-   mechanics:mechanics.map(([title,description])=>({title,description})),controls:controls.map(([title,description])=>({title,description}))};
+   tags:M.buildingTagGuide().map(tag=>({...tag,title:tag.label})),mechanics:mechanics.map(([title,description])=>({title,description})),controls:controls.map(([title,description])=>({title,description}))};
  }
  function render(root,M,V){
   const data=content(M,V),el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
@@ -61,7 +61,8 @@ const ParkGuide=(()=>{
     else{
      if(entry.icon){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),use=document.createElementNS('http://www.w3.org/2000/svg','use');svg.setAttribute('class','icon guide-building-icon');svg.setAttribute('aria-hidden','true');use.setAttribute('href','#i-'+entry.icon);svg.append(use);card.append(svg)}
      body.append(el('strong',null,entry.title),el('p',null,entry.description));
-     if(entry.examples?.length)body.append(el('small',null,entry.examples.join(' · ')));
+     if(entry.examples?.length)body.append(el('small',null,(key==='tags'?'Examples: ':'')+entry.examples.join(' · ')));
+     else if(key==='tags')body.append(el('small',null,'No current catalogue examples'));
     }
     card.append(body);list.append(card);
    }

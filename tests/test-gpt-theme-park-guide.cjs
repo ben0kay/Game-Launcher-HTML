@@ -7,10 +7,29 @@ const M=require('../games/gpt-theme-park/model.js');
 const vs=read('visitors.js'),thoughtSource=vs.slice(vs.indexOf('const thoughts='),vs.indexOf(' // Read the current movement plan'));
 const V=new Function(thoughtSource+';return {thoughts};')();
 const data=G.content(M,V);
+assert.deepEqual(M.buildingTags('restroom'),['Facility','Hygiene','Toilet']);
+assert.deepEqual(M.buildingTags('bin'),['Facility','Waste','Waste disposal']);
+assert(M.buildingTags('staff_lounge').includes('Facility'));
+assert(M.buildingTags('staff_lounge_legacy').includes('Facility'));
+assert(M.buildingTags('mini_roundabout').includes('Children'));
+assert(M.buildingTags('mini_roundabout').includes('Ride'));
+assert(M.buildingTags('coaster').includes('Thrill'));
+assert(M.buildingTags('bench').includes('Rest'));
+assert.equal(M.items.restroom.cat,'shops');assert.equal(M.items.bin.cat,'scenery');
+assert.equal(data.tags.length,M.buildingTagGuide().length);
+const tags=new Map(data.tags.map(tag=>[tag.id,tag]));
+for(const c of Object.values(M.catalogue))for(const id of c.ids)for(const tag of M.buildingTagIds(id)){
+ assert(tags.has(tag));assert(tags.get(tag).description);assert(tags.get(tag).examples.includes(M.items[id].name));
+}
+assert(tags.get('hygiene').examples.includes(M.items.restroom.name));
+assert(!tags.get('shop').examples.includes(M.items.restroom.name));
+assert.equal(tags.get('scenic').examples.length,0);
+assert(tags.get('drinks').examples.includes(M.items.lemonade.name));
+for(const id of ['sweet','clothing','photoshops','premium_luxury'])assert(tags.has(id));
 assert.equal(data.thoughts.length,Object.keys(V.thoughts).length);
 assert.equal(data.buildings.length,Object.keys(M.catalogue).length);
 for(const category of data.buildings){assert(category.examples.length);assert(category.description.length>20)}
-for(const [prefix,keys] of [['settings',['graphics','motion','audio']],['guide',['thoughts','buildings','mechanics','controls']]]){
+for(const [prefix,keys] of [['settings',['graphics','motion','audio']],['guide',['thoughts','buildings','tags','mechanics','controls']]]){
  for(const key of keys){assert(html.includes('id="'+prefix+'-tab-'+key+'"'));assert(html.includes('id="'+prefix+'-panel-'+key+'"'))}
 }
 const buttons=Array.from({length:3},(_,i)=>({attrs:{'aria-controls':'p'+i},events:{},getAttribute(k){return this.attrs[k]},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,fn){this.events[k]=fn},focus(){this.focused=true}}));
@@ -21,5 +40,5 @@ buttons[1].events.click();assert(!panels[1].hidden&&panels[0].hidden);
 bar.events.keydown({target:buttons[1],key:'ArrowRight',preventDefault(){}});assert(!panels[2].hidden&&buttons[2].focused);
 bar.events.keydown({target:buttons[2],key:'Home',preventDefault(){}});assert(!panels[0].hidden&&buttons[0].focused);
 assert(app.includes(" $('pause-settings').onclick=openSettings"));assert(app.includes(" $('pause-guide').onclick=openGuide"));assert(app.includes("guideDialog.open||leaveDialog.open"));assert(app.includes("if(saveAndLeave){menuDialog.close();showTitle()}"));
-assert(sw.includes("'park-guide.js?v=4'"));
+assert(sw.includes("'park-guide.js?v=5'"));
 console.log('Guide registry, tabs, keyboard and pause/save wiring passed.');

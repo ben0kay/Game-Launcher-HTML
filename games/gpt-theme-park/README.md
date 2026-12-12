@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.98
+# GPT Theme Park — v0.5.99
 
 Shops now uses seven registry-defined subcategories: Food (Burger stand, Garden Restaurant), Drink (Lemonade stand), Sweets, Clothing, Gifts (Balloon gift shop), Photo Shops and Premium Luxury. Food is the default and the four unused groups show the shared empty state. Existing asset IDs, service capabilities, prices and saved parks are unchanged.
 
@@ -449,3 +449,7 @@ The right-side insight rail includes a shared Staff Management panel. Recruitmen
 ## v0.5.89 — Waterfront arrivals
 
 External terrain extends from z=160 to z=280, adding 120 world units of depth (60 tile widths). The parking lot, road, gate, vehicle routes, parking stalls, owned park coordinates and purchasable plot bounds are unchanged. ARRIVAL metadata defines a gently stepped/interpolated shoreline, future parking and coach expansion extents, and a straight dock-side land reserve. The coast uses a cached terrain mesh with a sandy bank, shallow/deeper blue water and subtle static glints; no new draw pass or water simulation. Arrival reserves are conceptual geometry only, not yet buildable or upgradeable. The existing Land overview includes the expanded terrain. Device verification outstanding.
+
+## v0.5.99 — Building tags guide
+
+Public tags derive from catalogue category and group independently of engine categories. Toilets show Facility / Hygiene / Toilet, bins Facility / Waste / Waste disposal, staff buildings Facility / Staff, children’s rides Ride / Children / Play Area (plus ride type and appeal). Shop product groups are included; Drink and drinks share a single tag. Rest amenities include their declared stamina effect as Rest. Legacy staff buildings retain facility classification. Shared tag definitions and examples drive the Guide, build cards and inspector. Unused tags are marked without current catalogue examples. No asset IDs, gameplay categories or save schemas changed.

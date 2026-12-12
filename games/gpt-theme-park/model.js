@@ -177,7 +177,7 @@ const ParkModel=(()=>{
  });
  const staffRoleFor=id=>staffRoles[staffCandidates[id]?.roleId]??null;
  const staffApplicants=roleId=>Object.entries(staffCandidates).filter(([,candidate])=>candidate.roleId===roleId);
- const categoryTags={paths:'path',rides:'ride',play:'play-area',shops:'shop',carnival:'carnival-game',scenery:'scenery',staff:'staff',manage:'management'};
+ const categoryTags={paths:'path',rides:'ride',play:'ride',shops:'shop',carnival:'carnival-game',scenery:'scenery',staff:'facility',facilities:'facility',manage:'management'};
  // Device-local build shortcuts contain stable, currently catalogued asset IDs only.
  const FAVORITES='gpt-theme-park-favorites-v1',FAVORITE_LIMIT=10;
  const favoriteAssets=new Set(Object.entries(catalogue).filter(([key])=>key!=='manage').flatMap(([,c])=>c.ids||[]));
@@ -199,26 +199,75 @@ const ParkModel=(()=>{
   ids.push(id);return {ok:true,ids};
  }
  const rideTypeTags={ferris:'flat-ride',coaster:'coaster',track:'water-ride',flat:'flat-ride'};
- const tagLabels={
-  path:'Path',ride:'Ride','play-area':'Play Area',shop:'Shop','carnival-game':'Carnival Game',competitive:'Competitive',scenery:'Scenery',staff:'Staff','staff-only':'Staff only',recruitment:'Recruitment',management:'Management',
-  'land-expansion':'Land expansion','public-path':'Public path','garden-path':'Garden path',
-  'plaza-paving':'Plaza paving','queue-path':'Queue path',
-  coaster:'Coaster','water-ride':'Water ride','flat-ride':'Flat ride',
-  food:'Food',drinks:'Drinks',gifts:'Gifts',souvenirs:'Souvenirs',hunger:'Hunger',thirst:'Thirst',toilet:'Toilet',stamina:'Rest',
-  rest:'Rest',gentle:'Gentle',family:'Family',thrill:'Thrill',water:'Water',
-  seating:'Seating',shelter:'Shelter','waste-disposal':'Waste disposal',
-  ...Object.fromEntries(catalogue.scenery.groups.map(group=>[group.key,group.title]))
- };
- // Category, catalogue subtype, then capabilities, need effects and audience.
+ // Public classification follows the menu, not internal simulation categories.
+ const tagDefinitions=Object.freeze(Object.fromEntries(Object.entries({
+  path:['Path','Paving for guest and staff movement.'],
+  ride:['Ride','An attraction using the ride lifecycle.'],
+  'play-area':['Play Area','Play-oriented attractions, including children’s rides.'],
+  shop:['Shop','Food, drinks, gifts or other retail services.'],
+  'carnival-game':['Carnival Game','Walk-up games with short sessions and possible prizes.'],
+  scenery:['Scenery','Decorative or amenity objects placed on park ground.'],
+  facility:['Facility','Park support services, including staff, hygiene and waste.'],
+  staff:['Staff','Facilities for recruiting or supporting employees.'],
+  'staff-only':['Staff only','Intended for employees rather than ordinary visitors.'],
+  recruitment:['Recruitment','Allows staff to be hired.'],
+  hygiene:['Hygiene','Facilities for visitor hygiene, such as toilets.'],
+  medical:['Medical','Medical or first-aid services.'],
+  waste:['Waste','Waste collection and disposal facilities.'],
+  utilities:['Utilities','Park infrastructure such as power and water.'],
+  security:['Security','Security facilities and equipment.'],
+  management:['Management','Park-level management and expansion tools.'],
+  'land-expansion':['Land expansion','Purchase neighbouring plots to enlarge the park.'],
+  'public-path':['Public path','General pedestrian paving connected to the park network.'],
+  'garden-path':['Garden path','Standard garden-style pedestrian path.'],
+  'plaza-paving':['Plaza paving','Public paving suitable for plaza-frontage activities.'],
+  'queue-path':['Queue path','Dedicated waiting lane leading to a ride entrance.'],
+  scenic:['Scenic','Sightseeing-oriented rides.'],
+  thrill:['Thrill','Activities appealing to guests seeking excitement.'],
+  gentle:['Gentle','Activities offering a calmer experience.'],
+  children:['Children','Attractions designed for younger guests; check individual age rules.'],
+  family:['Family','An attraction or game with family-oriented appeal.'],
+  coaster:['Coaster','A roller coaster following a track.'],
+  'water-ride':['Water ride','A ride using a water-based track.'],
+  'flat-ride':['Flat ride','A ride operating within its own footprint rather than a travelling track.'],
+  competitive:['Competitive','A game with a competitive activity or prize outcome.'],
+  food:['Food','Provides food or meal services.'],
+  drinks:['Drinks','Provides beverages (the Drink shop group).'],
+  sweet:['Sweets','Shops selling sweet treats.'],
+  clothing:['Clothing','Shops selling clothing.'],
+  gifts:['Gifts','A shop offering gifts.'],
+  photoshops:['Photo Shops','Shops offering photographs or photo souvenirs.'],
+  premium_luxury:['Premium Luxury','Shops offering premium or luxury products.'],
+  souvenirs:['Souvenirs','A shop offering items to remember the visit.'],
+  hunger:['Hunger','Can satisfy a visitor’s hunger need.'],
+  thirst:['Thirst','Can satisfy a visitor’s thirst need.'],
+  toilet:['Toilet','Provides a restroom service to relieve toilet need.'],
+  rest:['Rest','Supports stamina recovery for eligible guests or staff.'],
+  water:['Water','A water-themed asset or activity.'],
+  seating:['Seating','Contains seats; actual usable seats depend on the declared service or amenity.'],
+  shelter:['Shelter','Provides a covered structure; not necessarily a simulated weather effect.'],
+  'waste-disposal':['Waste disposal','An asset intended for waste collection; litter simulation is not implied.'],
+  trees:['Trees','Tree scenery.'],flowers:['Flowers','Flower beds and floral scenery.'],
+  shrubs:['Shrubs','Hedges, shrubs and ornamental planting.'],
+  furniture:['Furniture','Benches, tables and other park furnishings.'],
+  decor:['Decor','Decorative structures and props.']
+ }).map(([id,[label,description]])=>[id,Object.freeze({id,label,description})])));
+ const tagAlias=key=>key==='stamina'?'rest':key==='drink'?'drinks':key;
  function buildingTagIds(id){
-  const item=items[id];
-  if(!item)return [];
-  const subtype=item.ride?rideTypeTags[item.ride.kind||'flat']:item.cat==='scenery'&&!item.catalogueCategory?item.catalogueGroup:undefined;
-  return [...new Set([categoryTags[item.cat],subtype,...(item.tags||[]),
-   ...Object.keys(item.service?.effects||{}),...(item.ride?.appeal||item.carnival?.appeal||[])])]
-   .filter(key=>Object.hasOwn(tagLabels,key));
+  const item=items[id];if(!item)return [];
+  const category=item.catalogueCategory??item.cat,group=item.catalogueGroup??(item.cat==='staff'?'staff':undefined);
+  const subtype=item.ride?rideTypeTags[item.ride.kind||'flat']:undefined;
+  return [...new Set([categoryTags[category],group,subtype,item.cat==='play'?'play-area':undefined,...(item.tags||[]),
+   ...Object.keys(item.service?.effects||{}),...Object.keys(item.amenity?.effects||{}),...(item.ride?.appeal||item.carnival?.appeal||[])].map(tagAlias))]
+   .filter(key=>Object.hasOwn(tagDefinitions,key));
  }
- const buildingTags=id=>buildingTagIds(id).map(key=>tagLabels[key]);
+ const buildingTags=id=>buildingTagIds(id).map(key=>tagDefinitions[key].label);
+ function buildingTagGuide(){
+  const examples=new Map(Object.keys(tagDefinitions).map(id=>[id,new Set()]));
+  for(const c of Object.values(catalogue))for(const id of c.ids||[])
+   for(const tag of buildingTagIds(id))examples.get(tag).add(items[id].name);
+  return Object.values(tagDefinitions).map(tag=>({...tag,examples:[...examples.get(tag.id)]}));
+ }
  const defaults=()=>({version:3,minutes:540,speed:1,cash:100000,builds:[]});
  function footprint(id,x,z,rot=0){const i=items[id];if(!i)return null;return {x,z,w:rot%2?i.h:i.w,h:rot%2?i.w:i.h}}
  const publicPath=id=>items[id]?.capabilities?.placement==='publicPath';
@@ -738,6 +787,6 @@ const ParkModel=(()=>{
  }
  function prefs(raw,reduced=false){return {...graphicsPrefs(raw),motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced,thoughtDisplay:['always','change','hidden'].includes(raw?.thoughtDisplay)?raw.thoughtDisplay:'always'}}
  function clock(minutes){const m=Math.floor(minutes)%1440;return {day:Math.floor(minutes/1440)+1,time:String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}}
- return {SAVE,PREF,FAVORITES,FAVORITE_LIMIT,canFavorite,normalizeFavorites,toggleFavorite,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,ARRIVAL,arrivalShoreX,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,staffRoles,staffCandidates,staffRoleFor,staffApplicants,buildingTagIds,buildingTags,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,rideMaxAge,setRideMaxAge,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,constructing,HOARD_RISE,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,maintainable,condition,conditionRating,durability,resistance,rideHappinessMultiplier,isDown,downReasons,setDownReason,tickWear,repairCost,finishRepair,repairBuilding,graphicsPreset};
+ return {SAVE,PREF,FAVORITES,FAVORITE_LIMIT,canFavorite,normalizeFavorites,toggleFavorite,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,ARRIVAL,arrivalShoreX,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,staffRoles,staffCandidates,staffRoleFor,staffApplicants,buildingTagIds,buildingTags,buildingTagGuide,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,rideMaxAge,setRideMaxAge,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,constructing,HOARD_RISE,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,maintainable,condition,conditionRating,durability,resistance,rideHappinessMultiplier,isDown,downReasons,setDownReason,tickWear,repairCost,finishRepair,repairBuilding,graphicsPreset};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;
