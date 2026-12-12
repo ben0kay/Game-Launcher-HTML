@@ -222,10 +222,10 @@ Food, drinks, toilets and rest have demand bars, live occupancy and missed-servi
 
 ### Phase 8 — Restaurants, outdoor dining & longer stays
 
-**Planned** · `gpt-park-visitor-08`
+**Started — restaurant and personal visit preferences in v0.5.68** · `gpt-park-visitor-08`
 
 - Add a casual restaurant with a configurable seating capacity, shared service and table slots; allow adjacent outdoor tables or a connected patio to extend seating using explicit, validated links. Guests order, eat/drink, sit for a while, recover stamina, then leave or choose another activity.
-- Use personal preferences to vary stay duration: some older adults may enjoy a long outdoor meal or people-watching; families can eat together and energetic guests may prefer quick snacks. Show table occupancy, queue and revenue. Ensure a closed or full venue does not trap visitors.
+- Indoor facilities vary stay duration around their baseline, families can share restaurant tables, and active guests lean toward quick counter service. Inspectors show table occupancy, queues and revenue. Closed venues clear queues while admitted guests finish their visit.
 
 ### Phase 9 — Play, thrill & gentle attraction variety
 

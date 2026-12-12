@@ -35,3 +35,50 @@ for(let rot=0;rot<4;rot++){
  assert.deepEqual(M.normalize(structuredClone(park)),park);
 }
 console.log('Restaurant: footprint, all rotations, 50 capacity, 16 unique visible seats, duration, needs, safe closure, payment and saves passed.');
+
+const park=M.defaults();
+const venues=[
+ M.place(park,'restaurant',12,12,0).build,
+ M.place(park,'balloon_shop',24,12,0).build,
+ M.place(park,'restroom',28,12,0).build
+];
+park.minutes+=30;
+M.finishConstruction(park.builds,park.minutes);
+const net={distance:new Int32Array(M.KEY_COUNT).fill(-1),neighbors:()=>[]};
+for(const venue of venues){
+ const front=M.shopFront(venue);
+ net.distance[M.tileKey(front.middle??front.left)]=0;
+}
+const shops=S.create(()=>.5);
+shops.sync(venues,net);
+const older=V.profileForAge(72,'walking',1,()=>.5).personality;
+const energetic=V.profileForAge(16,'walking',1,()=>.5).personality;
+function visitor(shop,personality,extra={}){
+ return {node:shop.access.entry,x:shop.door.x,z:shop.door.z,walk:0,pace:3,
+  hunger:90,thirst:90,toilet:90,stamina:80,money:50,personality,...extra};
+}
+for(const venue of venues){
+ const shop=shops.shops.get(M.ownerKey(venue));
+ assert(M.setVisitSetting(venue,'visitSeconds',10));
+ const slow=visitor(shop,older),quick=visitor(shop,energetic);
+ assert(shops.join(slow,shop)&&shops.join(quick,shop));
+ assert(slow.serviceTime>10&&quick.serviceTime<10,venue.id+' scales the configured baseline');
+}
+const dining=shops.shops.get(M.ownerKey(venues[0]));
+const first=visitor(dining,older,{family:true,groupId:42});
+const second=visitor(dining,energetic,{family:true,groupId:42});
+const third=visitor(dining,energetic,{family:true,groupId:43});
+assert(shops.join(first,dining));
+assert.equal(shops.destination(second,()=>.99),dining);
+assert(shops.join(third,dining)&&shops.join(second,dining));
+for(const g of dining.indoorGuests)g.shopApproach=false;
+shops.tick(.1,()=>assert.fail('early charge'));
+assert.equal(def.slots[first.shopSeat].table,def.slots[second.shopSeat].table);
+assert.notEqual(def.slots[first.shopSeat].table,def.slots[third.shopSeat].table);
+venues[0].open=false;
+assert(!shops.join(visitor(dining,older),dining));
+shops.tick(20,()=>{});
+assert.equal(dining.revenue,5*def.price);
+assert.equal(dining.indoorGuests.length,0);
+assert.equal(first.shopSeat,undefined);
+console.log('Visit preferences: baseline scaling for all indoor venues, family routing and seating, and revenue on safe completion passed.');

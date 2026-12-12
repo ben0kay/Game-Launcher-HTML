@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.67
+# GPT Theme Park — v0.5.68
+
+Indoor visits use the configured baseline and each guest’s preferences, with a smaller effect at toilets. Family members who choose the same restaurant try to share a terrace table when seats are free. Indoor facility inspectors show occupancy, queue counts where supported, and revenue for the current session.
 
 The two right-side icons open Facility Demand and Guest Happiness. Demand shows recent missed attempts for food, drinks, toilets and rest, plus live occupancy and waiting counts. Repeated failed searches by the same guest for the same need count at most once per park hour. The happiness window shows current and departing guest averages.
 

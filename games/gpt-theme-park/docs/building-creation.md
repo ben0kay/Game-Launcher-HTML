@@ -41,7 +41,7 @@ Reuse `channelSections` and ordered track arc length for channel highlights. The
 
 ### Indoor facilities with visible seating
 
-Optional `service.slots` declares building-centred world-unit offsets `x,z,y,heading` shared by geometry and the indoor seat allocator. Assign free seats only on arrival, keep overflow guests hidden, retain the common indoor capacity and fee, clear the seat on exit and use the normal door/approach path. `durationRange` gives simulation-second dwell bounds; existing per-building visitSeconds override is fixed. `maxCapacity` declares the allowed capacity override, `centerAccess` prefers the middle front path and `activity` can opt into a shared needs activity. Keep visible seated diners in the existing crowd batch, no separate per-table animation loop.
+Optional `service.slots` declares building-centred world-unit offsets `x,z,y,heading` shared by geometry and the indoor seat allocator. Assign free seats only on arrival, keep overflow guests hidden, retain the common indoor capacity and fee, clear the seat on exit and use the normal door/approach path. `durationRange` gives simulation-second dwell bounds; a per-building visitSeconds override replaces that range with a baseline. Optional dwellVariation scales how far guest preferences can move visit time around that baseline. Slots can declare a table index to allow members of the same family to sit together when space permits. `maxCapacity` declares the allowed capacity override, `centerAccess` prefers the middle front path and `activity` can opt into a shared needs activity. Keep visible seated diners in the existing crowd batch, no separate per-table animation loop.
 
 ### Condition and shutdown lifecycle
 

@@ -142,7 +142,7 @@ const ParkModel=(()=>{
  ]};
  // Local dining layout shared by geometry and the indoor seat allocator.
  const restaurantTables=Object.freeze([-6.45,-2.25,2.25,6.45].map(x=>Object.freeze({x,z:3.25})));
- const restaurantSeats=Object.freeze(restaurantTables.flatMap(t=>[[0,-1.10],[1.10,0],[0,1.10],[-1.10,0]].map(([dx,dz])=>Object.freeze({x:t.x+dx,z:t.z+dz,y:.43,heading:Math.atan2(-dx,-dz)}))));
+ const restaurantSeats=Object.freeze(restaurantTables.flatMap((t,table)=>[[0,-1.10],[1.10,0],[0,1.10],[-1.10,0]].map(([dx,dz])=>Object.freeze({x:t.x+dx,z:t.z+dz,y:.43,heading:Math.atan2(-dx,-dz),table}))));
  const items={
  carnival_water_blaster:{name:'Water Blaster Race',cat:'carnival',w:4,h:3,cost:1200,construction:{shell:5,finish:5,style:'assembly',lift:3.6},height:4.7,
   carnival:{price:3,capacity:4,waitLimit:4,seconds:8,appeal:['family','gentle','competitive'],
@@ -162,9 +162,9 @@ const ParkModel=(()=>{
   ride:{kind:'track',appeal:['family','water'],price:6,slots:Array.from({length:4},(_,i)=>({forward:i<2?.39:-.42,lateral:i%2?.32:-.32,y:.23,accessible:false}))},
   ports:[{role:'entrance',x:1,z:4,dx:0,dz:1,apron:1.5},{role:'exit',x:4,z:4,dx:0,dz:1,apron:1.5}]},
  lemonade:{name:'Lemonade stand',cat:'shops',w:2,h:2,cost:450,construction:{shell:3,finish:3,style:'assembly',lift:2},tags:['drinks'],service:{effects:{thirst:{threshold:60,relief:50}},price:3,seconds:1.5,capacity:2,unit:'drink',servedThought:'refreshed',moodBonus:12,visitRelief:8,seekWithoutShop:true}},
- restroom:{name:'Universal toilet',cat:'shops',w:2,h:2,cost:500,height:5.31,tags:['toilet'],construction:{shell:3,finish:3,style:'assembly',lift:2.7},service:{indoor:true,capacity:4,seconds:5,queueCapacity:6,doorInset:1.3,price:0,effects:{toilet:{threshold:60,relief:100}},seekingThought:'toilet',waitingThought:'toiletWait',servedThought:'toiletRelieved'}},
- restaurant:{name:'Garden Restaurant',cat:'shops',w:9,h:6,cost:4800,height:4.75,tags:['food','drinks','seating'],construction:{shell:10,finish:8,style:'assembly',lift:3.3},service:{indoor:true,capacity:50,maxCapacity:50,seconds:22.5,durationRange:[15,30],doorInset:5.12,centerAccess:true,activity:'dining',tables:restaurantTables,slots:restaurantSeats,price:12,effects:{hunger:{threshold:60,relief:100},thirst:{threshold:60,relief:100}},seekingThought:'dining',servedThought:'mealEnjoyed',moodBonus:18,visitRelief:15,unit:'meal'}},
- balloon_shop:{name:'Balloon gift shop',cat:'shops',w:2,h:2,cost:850,height:4.25,tags:['gifts','souvenirs'],construction:{shell:4,finish:4,style:'shop'},service:{indoor:true,capacity:4,seconds:8,price:0,effects:{},servedThought:'browsed'}},
+ restroom:{name:'Universal toilet',cat:'shops',w:2,h:2,cost:500,height:5.31,tags:['toilet'],construction:{shell:3,finish:3,style:'assembly',lift:2.7},service:{indoor:true,capacity:4,seconds:5,dwellVariation:.35,queueCapacity:6,doorInset:1.3,price:0,effects:{toilet:{threshold:60,relief:100}},seekingThought:'toilet',waitingThought:'toiletWait',servedThought:'toiletRelieved'}},
+ restaurant:{name:'Garden Restaurant',cat:'shops',w:9,h:6,cost:4800,height:4.75,tags:['food','drinks','seating'],construction:{shell:10,finish:8,style:'assembly',lift:3.3},service:{indoor:true,capacity:50,maxCapacity:50,seconds:22.5,dwellVariation:1,durationRange:[15,30],doorInset:5.12,centerAccess:true,activity:'dining',tables:restaurantTables,slots:restaurantSeats,price:12,effects:{hunger:{threshold:60,relief:100},thirst:{threshold:60,relief:100}},seekingThought:'dining',servedThought:'mealEnjoyed',moodBonus:18,visitRelief:15,unit:'meal'}},
+ balloon_shop:{name:'Balloon gift shop',cat:'shops',w:2,h:2,cost:850,height:4.25,tags:['gifts','souvenirs'],construction:{shell:4,finish:4,style:'shop'},service:{indoor:true,capacity:4,seconds:8,dwellVariation:.85,price:0,effects:{},servedThought:'browsed'}},
  burger:{name:'Burger stand',cat:'shops',w:2,h:2,cost:600,construction:{shell:3,finish:3,style:'assembly',lift:2},tags:['food'],service:{effects:{hunger:{threshold:60,relief:55}},price:5,seconds:2,capacity:2,unit:'burger',servedThought:'fed'}},
  tree:{name:'Shade tree',cat:'scenery',w:1,h:1,cost:90},flower:{name:'Flower bed',cat:'scenery',w:1,h:1,cost:55},bench:{facing:true,name:'Park bench',cat:'scenery',w:1,h:1,cost:75,tags:['seating'],amenity:benchRest},
  pine:{name:"Pine tree",cat:'scenery',w:1,h:1,cost:110,height:3.7},

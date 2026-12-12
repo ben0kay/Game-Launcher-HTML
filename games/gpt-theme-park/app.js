@@ -783,11 +783,21 @@
     !shop.access?'Face the entrance toward a path connected to the park gate':
     M.isDown(b)?'Closed':occupied>=capacity?(visitors.shops.queueCapacity(shop)&&shop.line.length<visitors.shops.queueCapacity(shop)?'Full · Waiting area available':'Full · Visitors will choose another activity'):(Object.keys(shop.def.effects||{}).length?'Open for service':'Open for browsing');
    const waiting=visitors.shops.queueCapacity(shop);
-   $('shop-occupancy').textContent=occupied+' / '+capacity+' occupied'+(waiting?' · '+shop.line.length+' / '+waiting+' waiting · '+shop.served+' served':'');
-   if(shop.def.slots?.length){const seated=shop.indoorGuests.filter(g=>g.shopSeat!=null).length;$('shop-occupancy').textContent+=' · '+seated+' / '+shop.def.slots.length+' terrace · '+shop.served+' served';}
+   const queue=waiting?' · '+shop.line.length+' / '+waiting+' waiting':shop.def.tables?.length?' · No queue':'';
+   $('shop-occupancy').textContent=occupied+' / '+capacity+' occupied'+queue+' · '+shop.served+' served · $'+shop.revenue.toLocaleString('en-US')+' revenue';
+   const tables=$('shop-tables');
+   tables.hidden=!shop.def.tables?.length;
+   if(!tables.hidden){
+    const seats=shop.def.tables.map(()=>({occupied:0,capacity:0}));
+    for(const slot of shop.def.slots)seats[slot.table].capacity++;
+    for(const guest of shop.indoorGuests){
+     if(guest.shopSeat!=null)seats[shop.def.slots[guest.shopSeat].table].occupied++;
+    }
+    tables.textContent=seats.map((table,i)=>'Table '+(i+1)+' '+table.occupied+'/'+table.capacity).join(' · ');
+   }
    if(force){
     $('visitCapacity').max=shop.def.maxCapacity??M.visitLimits.visitCapacity[1];
-    $('visitSeconds').title=shop.def.durationRange?'Default random '+shop.def.durationRange.map(v=>v*2).join('–')+' park minutes; editing sets a fixed duration':'Visit duration in simulation seconds';
+    $('visitSeconds').title=shop.def.durationRange?'Default baseline '+shop.def.durationRange.map(v=>v*2).join('–')+' park minutes before guest preferences. Editing sets the baseline.':'Baseline in simulation seconds before guest preferences';
     $('visitCapacity').value=capacity;
     $('visitSeconds').value=duration;
    }
