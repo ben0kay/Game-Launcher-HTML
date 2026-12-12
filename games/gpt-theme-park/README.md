@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.74
+# GPT Theme Park — v0.5.75
 
 A ride can declare an optional minimum age. The inspector shows the age requirement, and the same rule applies when guests choose a ride or try to enter its queue. Existing rides remain open to all ages.
 
@@ -381,3 +381,7 @@ New Ferris wheels occupy 8 × 4 tiles (16 × 8 world units), with radius 6.25 in
 ## v0.5.74 — Rising construction walls
 
 Shared temporary perimeter panels reverse the cached staggered sinking timeline to rise in 1.4 park minutes (about 0.7 seconds at 1×), before the shell begins. The rise is included in existing construction time; saved deadlines and finish timing are unchanged. The same cached wall state handles incomplete ride setup, manual closure, breakdown and hazard closure after existing safe evacuation; reopening sinks the walls over the original 3.2 park minutes. Mid-transition changes reverse smoothly, placement-motion off snaps walls to their final state, and simulation pause freezes animation. Entrance safety barricades still appear immediately at safe closure. Construction work audio starts after wall rise. Permanent park perimeter unaffected. Automated and live browser checks pending.
+
+## v0.5.75 — Single building placement
+
+Successful new building placement closes the catalogue and placement HUD, clears the tool, preview and mobile camera toggle, and restores browsing controls. Paths and scenery retain repeat placement. Ride stations no longer automatically select queue or custom-track tools: existing access and unfinished-track markers resume those workflows. Failed placements stay active; relocation, demolition, land purchase and manual track completion retain their existing behavior. Same shared build handler serves desktop and mobile.

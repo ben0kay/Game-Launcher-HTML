@@ -278,7 +278,26 @@
  ghost={ok:r.ok,f:M.footprint(selected,t.x,t.z,t.rot),ports:i.ports?M.ports(selected,t.x,t.z,t.rot):undefined,shop:paving?M.shopFront(t):null,facing:M.placementFacing(selected,M.footprint(selected,t.x,t.z,t.rot),t.rot),rot:t.rot};
  statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+' · '+(r.ok&&paving?(i.walkIn?'Door faces the path':'Counter faces the path'):r.reason)+(i.ports?' · Blue IN / orange OUT':'')+(!phone.matches&&M.wheelRotates(selected)?' · Scroll rotates · Shift+scroll zooms':''),!r.ok);
  }
- function build(p,touch=false,tile=tileAt(p)){lastPointer=p;if(patrolDraft){pickPatrolPoint(p);return}if(moving){commitMove(p,touch,tile);return}if(trackEdit){commitTrack(p);return}const t=target(p,tile);if(!t)return;if(removing){requestDemolition([demolitionTarget(p)].filter(Boolean),false);return}if(!selected){inspectAt(p);return}if(isPath()||isLand())return;const r=M.place(state,selected,t.x,t.z,t.rot);if(r.ok){const item=M.items[selected];rebuild();if(item.track){beginTrack(r.build);return}if(item.ports?.some(p=>p.role==='entrance')){lastPointer=null;setCategory('paths');choose('queue');toast(M.constructing(r.build)?item.name+' construction started · You can lay the queue now':item.name+' built · Drag queue from blue entrance')}else toast(item.name+(M.constructing(r.build)?' construction started':' built'))}else{updateGhost();invalidate();toast(r.reason)}}
+ function build(p,touch=false,tile=tileAt(p)){
+  lastPointer=p;
+  if(patrolDraft){pickPatrolPoint(p);return}
+  if(moving){commitMove(p,touch,tile);return}
+  if(trackEdit){commitTrack(p);return}
+  const t=target(p,tile);if(!t)return;
+  if(removing){requestDemolition([demolitionTarget(p)].filter(Boolean),false);return}
+  if(!selected){inspectAt(p);return}
+  if(isPath()||isLand())return;
+  const item=M.items[selected],r=M.place(state,selected,t.x,t.z,t.rot);
+  if(!r.ok){updateGhost();invalidate();toast(r.reason);return}
+  // Only repeat-placement assets stay equipped. Use the normal full UI reset,
+  // including mobile preview and camera toggle, for every building placement.
+  if(item.cat!=='scenery')setCategory(null);
+  rebuild();
+  const message=item.name+(M.constructing(r.build)?' construction started':' built');
+  const next=item.track?' · Tap the track marker to build the circuit':
+   item.ports?.some(p=>p.role==='entrance')?' · Tap the entrance marker to build a queue':'';
+  toast(message+next);
+ }
  function demolitionTarget(p){
   if(!p)return null;
   const structure=S.hitStructure(p.x,p.y,state.builds);
