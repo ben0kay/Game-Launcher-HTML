@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.31
+# GPT Theme Park — v0.5.32
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -223,3 +223,7 @@ The existing saved `pathMotion` preference now controls path drops, staged build
 ## v0.5.31 — Ride readiness hoarding
 
 All operational rides keep perimeter walls while construction, required track layout or gate-connected queue/exit access is incomplete. The shared ride readiness flag drives the wall lifecycle, including instant-build attractions and disconnected rides loaded from a save. Once ready, the existing 3.2 park-minute staggered reveal starts at the current park time. If access is lost during or after removal, walls return. Closed rides retain their existing closure barriers; non-ride staged construction is unchanged. The reveal respects pause, speed and placement-motion settings, and walls are visual only. Live browser verification outstanding.
+
+## v0.5.32 — Individual guest prices
+
+All revenue-capable rides, carnival games and shops have a shared inspector slider ($0–$100, whole dollars), live value and reset-to-default action. Prices are per placed building and survive saves and relocation. The catalogue defaults and construction costs are unchanged. Shops now check the actual individual price when choosing or entering and retain the accepted quote through service; rides retain their existing queue quote and carnival games charge at admission. Balloon gift shop remains free by default; an optional visit fee does not implement balloon purchases. Non-commercial scenery and staff facilities have no guest price. Actual browser layout remains unverified.

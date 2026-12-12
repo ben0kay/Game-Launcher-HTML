@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.31. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.32. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -447,3 +447,5 @@ Carnival Games use plaza frontage and reserve a short line before guests travel.
 Placement motion correction (v0.5.30): staged construction and hoarding use the same saved animation preference as paths, independently of decorative guest motion.
 
 Ride readiness hoarding (v0.5.31): walls remain until the shared operational readiness check passes, including connected queue and exit, then begin staggered removal. No change to path validation or ride operations.
+
+Individual guest pricing (v0.5.32): shared model validation, per-building saved price slider, reset, shop affordability and service quotes. Price-sensitive value judgments and retail merchandise are future work.

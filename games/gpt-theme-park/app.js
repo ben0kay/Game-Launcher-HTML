@@ -585,15 +585,28 @@
   $('carnival-open').textContent=game.build.open===false?'Open game':'Close game';
   $('carnival-service').textContent='Service · $'+def.maintenance.cost;
   $('carnival-service').disabled=!!playing||ParkCarnival.condition(game)>=100||state.cash<def.maintenance.cost;
-  if(force||document.activeElement!==$('carnival-price'))$('carnival-price').value=ParkCarnival.price(game);
   if(force||document.activeElement!==$('carnival-wait'))$('carnival-wait').value=ParkCarnival.limit(game);
  }
  function currentCarnival(){
   return selectedStructure&&visitors.carnival.games.get(M.ownerKey(selectedStructure));
  }
+ // Shared, compact slider presentation for every revenue-generating building.
+ const priceControls=['ride-price','carnival-price','shop-price'];
+ function paintPrice(b){
+  const item=M.items[b.id],id=item.ride?'ride-price':item.carnival?'carnival-price':item.service?'shop-price':null;
+  for(const key of priceControls)$(key+'-control').hidden=key!==id||M.defaultGuestPrice(b)===null;
+  if(!id||M.defaultGuestPrice(b)===null)return;
+  const value=M.guestPrice(b);
+  $(id).value=String(value);$(id+'-value').textContent=value?'$'+value:'Free';
+  $(id).setAttribute('aria-valuetext',value?'$'+value:'Free');
+  $(id+'-reset').disabled=value===M.defaultGuestPrice(b);
+  $(id+'-reset').title='Restore default ($'+M.defaultGuestPrice(b)+')';
+  if(id==='shop-price')$(id+'-control').querySelector('label').textContent=item.service.indoor?'Visit fee':'Price per '+(item.service.unit||'item');
+ }
  function paintStructure(force=false){
   const b=selectedStructure;if(!b)return;
   const i=M.items[b.id],r=visitors.rides.rides.get(M.ownerKey(b));
+  paintPrice(b);
   if(force){
    if(S.preview)S.preview(b,$('structure-preview'));
    const tags=$('structure-tags');
@@ -641,7 +654,7 @@
    return;
   }
   if(i.service){
-   $('structure-basic').textContent=shop?.access?'$'+shop.def.price+' per '+shop.def.unit+' · '+shop.line.length+' / '+shop.def.capacity+' in line · '+shop.served+' served · $'+shop.revenue+' revenue':'Face the counter toward a path connected to the park gate';
+   $('structure-basic').textContent=shop?.access?'$'+M.guestPrice(b)+' per '+shop.def.unit+' · '+shop.line.length+' / '+shop.def.capacity+' in line · '+shop.served+' served · $'+shop.revenue+' revenue':'Face the counter toward a path connected to the park gate';
    return;
   }
   if(!r){const project=M.constructionStatus(b,state.minutes);if(i.recruitment&&project){$('structure-basic').textContent='Building Recruitment Centre · '+constructionETA(project);return}$('structure-basic').textContent=i.ride?.operational===false?'Construction preview · Ride not operating yet. Build its queue and exit using the normal tools. Cost: $'+i.cost.toLocaleString('en-US'):'Construction cost: $'+i.cost.toLocaleString('en-US');return}
@@ -654,7 +667,7 @@
    r.def.wheel?(r.phase==='running'?'Indexing next gondola':'Boarding / unloading gondola'):r.phase==='running'?'Running':'Boarding / waiting';
   $('ride-capacity').textContent=r.riders.length+' / '+r.def.slots.length;$('ride-queue').textContent=r.queue.length+' / '+r.queueCapacity;
   $('ride-condition').textContent=Math.round(r.condition)+'%';$('seat-meter').style.width=(100*r.riders.length/r.def.slots.length)+'%';$('queue-meter').style.width=(100*r.queue.length/Math.max(1,r.queueCapacity))+'%';$('condition-meter').style.width=r.condition+'%';$('ride-status').dataset.state=stateName==='active'?(r.phase==='running'?'running':'loading'):stateName;$('ride-cycles').textContent=String(r.cycles);$('ride-revenue').textContent='$'+r.revenue.toLocaleString('en-US');
-  if(force||document.activeElement!==$('ride-price'))$('ride-price').value=String(visitors.rides.price(r));$('ride-open').textContent=b.open===false?'Open ride':'Close ride';$('ride-open').setAttribute('aria-pressed',String(b.open!==false));
+  $('ride-open').textContent=b.open===false?'Open ride':'Close ride';$('ride-open').setAttribute('aria-pressed',String(b.open!==false));
  }
  for(const [key,[min,max]] of Object.entries(M.visitLimits)){
   const input=$(key);
@@ -673,7 +686,11 @@
  $('track-resume').onclick=()=>{if(selectedStructure?.route&&!selectedStructure.route.complete)beginTrack(selectedStructure)};
  $('track-undo').onclick=undoPoint;
  $('land-mode').onclick=()=>{if(!isLand())return;pathDrag=null;landMode=landMode==='rectangle'?'brush':'rectangle';landModeUI();lastPointer=null;updateGhost();invalidate()};
- $('ride-price').addEventListener('change',()=>{if(!selectedStructure)return;const n=Number($('ride-price').value);if(Number.isFinite(n))selectedStructure.price=Math.max(0,Math.min(100,Math.round(n)));paintStructure(true)});
+ for(const id of priceControls){
+  const input=$(id);input.max=M.PRICE_MAX;
+  input.addEventListener('input',()=>{if(selectedStructure&&!$(id+'-control').hidden&&M.setGuestPrice(selectedStructure,input.valueAsNumber))paintStructure()});
+  $(id+'-reset').onclick=()=>{if(selectedStructure&&!$(id+'-control').hidden&&M.resetGuestPrice(selectedStructure))paintStructure()};
+ }
  $('carnival-open').onclick=()=>{
   const game=currentCarnival();if(!game)return;
   game.build.open=game.build.open===false;
@@ -683,11 +700,6 @@
  $('carnival-service').onclick=()=>{
   const game=currentCarnival();
   if(game&&visitors.carnival.service(game,state)){paintClock();paintStructure();invalidate()}
- };
- $('carnival-price').onchange=()=>{
-  const game=currentCarnival(),value=$('carnival-price').valueAsNumber;
-  if(game&&Number.isFinite(value))game.build.price=Math.max(0,Math.min(100,Math.round(value)));
-  paintStructure(true);
  };
  $('carnival-wait').onchange=()=>{
   const game=currentCarnival(),value=$('carnival-wait').valueAsNumber;

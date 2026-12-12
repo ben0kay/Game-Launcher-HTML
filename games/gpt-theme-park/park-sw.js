@@ -1,26 +1,26 @@
 'use strict';
 
 const PREFIX = 'gpt-theme-park-offline-';
-const CACHE = PREFIX + 'v0.5.31';
+const CACHE = PREFIX + 'v0.5.32';
 const scope = self.registration.scope;
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
   'style.css?v=25',
-  'navy.css?v=32',
+  'navy.css?v=33',
   'track.js?v=13',
-  'model.js?v=40',
+  'model.js?v=41',
   'path-fx.js?v=9',
   'coaster.js?v=10',
   'needs.js?v=5',
-  'rides.js?v=31',
+  'rides.js?v=32',
   'transport.js?v=16',
-  'shops.js?v=28',
-  'carnival.js?v=1',
+  'shops.js?v=29',
+  'carnival.js?v=2',
   'visitors.js?v=29',
   'staff.js?v=4',
   'scene.js?v=40',
-  'app.js?v=45',
+  'app.js?v=46',
   'park-install.js?v=1',
   'park.webmanifest',
   'icon-192.png',

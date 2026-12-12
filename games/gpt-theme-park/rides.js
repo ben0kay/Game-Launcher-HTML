@@ -60,7 +60,7 @@ const ParkRides=(()=>{
     next.set(id,r);
    }rides=next;
   }
-  const price=r=>r.build.price??r.def.price;
+  const price=r=>M.guestPrice(r.build)??r.def.price;
   const open=r=>r.build.open!==false&&!r.evacuating;
   function setOpen(r,value){
    r.build.open=value;

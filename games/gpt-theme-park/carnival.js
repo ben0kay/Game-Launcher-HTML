@@ -8,7 +8,7 @@ const ParkCarnival=(()=>{
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
  const center=k=>{const p=M.tilePosition(k);return {x:p.x*2+1,z:p.z*2+1}};
  const local=(f,x,z)=>({x:f.x+f.dz*x+f.dx*z,z:f.z-f.dx*x+f.dz*z});
- const price=g=>g.build.price??g.def.price;
+ const price=g=>M.guestPrice(g.build)??g.def.price;
  const limit=g=>g.build.waitLimit??g.def.waitLimit;
  const condition=g=>g.build.condition??100;
  function walk(person,p,dt){

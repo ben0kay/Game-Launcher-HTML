@@ -29,10 +29,11 @@ const ParkShops=(()=>{
   if(d>step){g.x+=dx/d*step;g.z+=dz/d*step;return false}
   g.x=p.x;g.z=p.z;return true;
  }
+ const price=shop=>M.guestPrice(shop.build)??shop.def.price;
  const capacity=shop=>shop.build.visitCapacity??shop.def.capacity;
  const duration=shop=>shop.build.visitSeconds??shop.def.seconds;
  function canEnter(g,shop){
-  if(!shop?.access||shop.build.open===false||M.constructing(shop.build)||g.money<shop.def.price)return false;
+  if(!shop?.access||shop.build.open===false||M.constructing(shop.build)||g.money<price(shop))return false;
   if(shop.def.indoor)return shop.indoorGuests.length<capacity(shop)&&g.lastIndoorShop!==shop.id;
   return shop.line.length<capacity(shop)&&wantsEffect(g,shop.def);
  }
@@ -41,13 +42,14 @@ const ParkShops=(()=>{
   shop.departing.push(g);
  }
  function completeService(shop,g,pay){
-  const {price,effects,servedThought}=shop.def;
-  g.money-=price;
+  const {effects,servedThought}=shop.def,fee=g.shopQuote??price(shop);
+  delete g.shopQuote;
+  g.money-=fee;
   for(const [need,effect] of Object.entries(effects))Needs.relieve(g,need,effect.relief);
   Needs.applyEvent(g,shop.def);
   g.shopCooldown=12;g.shopThought=servedThought;g.thought=servedThought;
-  shop.served++;shop.revenue+=price;
-  if(price)pay(price);
+  shop.served++;shop.revenue+=fee;
+  if(fee)pay(fee);
  }
  function create() {
   let shops=new Map(),activeServices=defaultServices,indoorShops=[];
@@ -81,6 +83,7 @@ const ParkShops=(()=>{
   }
   function join(g,shop) {
    if(!canEnter(g,shop)||g.node!==shop.access.entry)return false;
+   g.shopQuote=price(shop);
    if(shop.def.indoor){
     g.stage='shopEntry';g.shopId=shop.id;g.target=null;
     g.shopExit=shop.access.entry;g.serviceTime=duration(shop);
@@ -136,7 +139,7 @@ const ParkShops=(()=>{
    }
    return false;
   }
-  return {sync,wantsService,destination,canEnter,join,tick,protects,capacity,duration,get shops(){return shops}};
+  return {sync,wantsService,destination,canEnter,join,tick,protects,price,capacity,duration,get shops(){return shops}};
  }
  return {create};
 })();
