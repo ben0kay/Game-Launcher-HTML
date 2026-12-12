@@ -129,3 +129,7 @@
 #research-dialog .research-node.research-secret{background:#172735;border-color:#405263}
 .codex-card.research-secret{justify-content:center;align-items:center;min-height:86px;background:#15202c}
 @media(max-width:600px){.asset-secret-emblem{width:46px;height:46px}}
+
+/* Random mode is a full-width alternative to choosing a specific field. */
+#research-dialog .research-field-random{grid-column:1/-1;min-height:52px;grid-template-columns:auto auto;justify-content:center;align-items:center;gap:3px 9px}
+#research-dialog .research-field-random .research-field-icon{grid-row:1/3}

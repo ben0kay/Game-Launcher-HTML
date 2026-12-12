@@ -270,7 +270,7 @@ const ParkModel=(function createForMap(definition){
    for(const tag of buildingTagIds(id))examples.get(tag).add(items[id].name);
   return Object.values(tagDefinitions).map(tag=>({...tag,examples:[...examples.get(tag.id)]}));
  }
- const defaults=()=>({version:Migrations.currentVersion,...mapIdentity,minutes:540,speed:1,cash:100000,builds:[],progression:progression.normalize(),statistics:Statistics.normalize()});
+ const defaults=()=>({version:Migrations.currentVersion,...mapIdentity,minutes:540,speed:1,cash:100000,builds:[],progression:progression.normalize({researchField:'all'}),statistics:Statistics.normalize()});
  function footprint(id,x,z,rot=0){const i=items[id];if(!i)return null;return {x,z,w:rot%2?i.h:i.w,h:rot%2?i.w:i.h}}
  const publicPath=id=>items[id]?.capabilities?.placement==='publicPath';
  const same=(a,b)=>!!a&&!!b&&a.x===b.x&&a.z===b.z;

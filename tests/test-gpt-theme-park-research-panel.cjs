@@ -133,3 +133,8 @@ assert.equal(previewRequests.length,0);
 secretPanel.openAsset('tree');assert(dialog.querySelector('#research-detail').hidden);
 assert(engine.record(secretPark,'research','wheel'));secretPanel.refresh();
 assert(flatten(dialog.querySelector('#research-discoveries-nodes')).some(n=>n.textContent==='Wheel design'));
+
+assert(engine.selectField(park,'all'));panel.refresh();
+assert.equal(field.value,'all');
+assert(field.children.some(option=>option.value==='all'&&option.textContent==='All Fields — Random'));
+assert(dialog.querySelector('#research-field-status').children.some(tile=>tile.className.includes('research-field-random')&&tile.attributes['aria-pressed']==='true'));

@@ -14,7 +14,7 @@ const ParkResearchPanel=(()=>{
   const body=find('body'),detail=find('detail'),filter=find('filter'),field=find('field'),layout=find('layout');
   const panes=new Map(tabIds.slice(0,3).map(id=>[id,find(id+'-nodes')]));
   let selected=null,list=false,lastActive,lastMetrics='',lastStatus='';
-  const fieldIcons={rides:'🎡',commercial:'🛍',scenery:'🌳',facilities:'🏛',engineering:'⚙',infrastructure:'🛤'};
+  const fieldIcons={all:'🔀',rides:'🎡',commercial:'🛍',scenery:'🌳',facilities:'🏛',engineering:'⚙',infrastructure:'🛤'};
   const node=(tag,text,css)=>{
    const el=doc.createElement(tag);
    if(text!==undefined)el.textContent=text;
@@ -152,16 +152,18 @@ const ParkResearchPanel=(()=>{
    field.replaceChildren(option('Choose a field',''));
    const fieldStatus=find('field-status');
    fieldStatus.replaceChildren();
-   for(const group of fields){
-    filter.append(option(group.title,group.id));
+   const modes=[{id:'all',title:'All Fields — Random',available:fields.some(group=>group.available)},...fields];
+   for(const group of modes){
+    if(group.id!=='all')filter.append(option(group.title,group.id));
     const choice=option(group.available?group.title:group.title+' · no technologies available',group.id);
     choice.disabled=!group.available;field.append(choice);
     const tile=button('', 'research-field-card',()=>{
      field.value=group.id;field.onchange();
     });
     tile.disabled=!group.available;
+    if(group.id==='all')tile.className+=' research-field-random';
     tile.setAttribute('aria-pressed',String(group.id===selectedField));
-    tile.append(node('span',fieldIcons[group.id]??'✦','research-field-icon'),node('strong',group.title),node('small',group.available?(group.id===selectedField?'Selected':'Available'):'Coming later'));
+    tile.append(node('span',fieldIcons[group.id]??'✦','research-field-icon'),node('strong',group.title),node('small',group.available?(group.id==='all'?'Automatic selection':group.id===selectedField?'Selected':'Available'):'Coming later'));
     fieldStatus.append(tile);
    }
    field.disabled=!fields.some(group=>group.available);
@@ -230,7 +232,7 @@ const ParkResearchPanel=(()=>{
   }
   filter.onchange=refresh;
   field.onchange=()=>{
-   if(model.selectResearchField(getPark(),field.value)){filter.value=field.value;onChange();}
+   if(model.selectResearchField(getPark(),field.value)){filter.value=field.value==='all'?'':field.value;onChange();}
    refresh();
   };
   layout.onclick=()=>{list=!list;layout.setAttribute('aria-pressed',String(list));body.classList.toggle('research-list',list);};

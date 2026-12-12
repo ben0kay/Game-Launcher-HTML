@@ -22,6 +22,7 @@ const ParkProgression=(()=>{
     prerequisites.set(ref,rule===undefined?null:R.compile(rule,known,ref));
    }
   }
+  if(selectableFields.size)selectableFields.add('all');
   const visiting=new Set(),validated=new Set();
   function visit(ref){
    if(visiting.has(ref))throw new Error('Circular progression prerequisite: '+ref);

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.156
+# GPT Theme Park — v0.5.157
+
+Random research: All Fields — Random is the default focus for new parks (funding remains off). The existing weighted candidate selector chooses an eligible design across registered fields, keeps one active project, and advances to another on discovery. Manual and random modes share per-field checkpoints. Optional `researchWork.autoField` preserves the active random choice across saves; existing focus selections and unselected older parks remain unchanged. No balancing or secrecy changes.
 
 RES-HIDE-01: `ParkResearchView.assetHidden(park,id)` derives secrecy from existing research/blueprint references and permanent availability. Before any linked design is discovered, an unavailable asset has an anonymous dark circular padlock in the catalogue, favourites and Asset Codex (including the main menu without an active park). Research rows, active title, details and dependency labels redact undiscovered names and skip previews. Discovery reveals the design; acquisition and all other gates still control placement. Milestone-only locks remain visible. No new save fields, balance changes or asset-specific exceptions. Browser verification outstanding.
 
