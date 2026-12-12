@@ -22,17 +22,41 @@ const moved=M.structureMovePlan(park,b,point(21,35),2,undefined,true);
 assert(moved.ok);assert.equal(moved.build.rot,2);
 const rotate=app.slice(app.indexOf(' function rotateBuild('),app.indexOf(" $('staff-close').onclick"));
 const wheel=app.slice(app.indexOf(' function placementWheel('),app.indexOf(" canvas.addEventListener('pointerdown'"));
-const handlers={},zooms=[],updates=[];
-const api=vm.runInNewContext('(()=>{let selected="burger",moving=null,trackEdit=null,removing=false,patrolDraft=null,rotation=0,manualRotation=false,ghost={rot:2},lastPointer=null;const pointers=new Map();const isPath=()=>["plaza","queue"].includes(selected),isLand=()=>selected==="land";'+rotate+wheel+';return {set:(id,rot=0)=>{selected=id;rotation=rot;ghost={rot};manualRotation=false;moving=null;trackEdit=null},move:id=>moving={build:{id}},track:()=>trackEdit={},read:()=>({rotation,manualRotation})}})()',{
- M,canvas:{addEventListener:(k,v)=>handlers[k]=v},S:{zoom:n=>zooms.push(n)},active:()=>true,point:e=>({x:e.clientX,y:e.clientY}),cameraChange:fn=>fn(),updateGhost:()=>updates.push(1),invalidate(){}
+const handlers={},zooms=[],updates=[],pans=[],orbits=[],placements=[];
+const events=app.slice(app.indexOf(" canvas.addEventListener('pointerdown'"),app.indexOf(" document.addEventListener('keydown'"));
+const api=vm.runInNewContext(`(()=>{
+ let selected="burger",moving=null,trackEdit=null,removing=false,patrolDraft=null,rotation=0,manualRotation=false,ghost={rot:2},lastPointer=null;
+ let gesture=false,pinchDistance=0,touchLocked=false,pathDrag=null,mobileTile=null,mobilePan=false,touchSeen=false,pathAnchor=null;
+ const pointers=new Map(),isPath=()=>["plaza","queue"].includes(selected),isQueue=()=>selected==="queue",isLand=()=>selected==="land";
+ const placementActive=()=>!!(selected||moving||trackEdit||removing),mobilePreview=()=>false,tileAt=p=>p,active=()=>true;
+ function updateGhost(){if(manualRotation)ghost={rot:rotation};updates.push(lastPointer)}
+ function resetPointerGesture(){gesture=false;pinchDistance=0;touchLocked=false}
+ function cameraChange(fn){fn();updateGhost()}
+ const equipRideAccess=()=>false,build=p=>placements.push(p),setCategory=()=>{selected=null;moving=null},extendLandStroke=()=>{};
+ `+rotate+wheel+events+`;return {set:(id,rot=0)=>{selected=id;rotation=rot;ghost={rot};manualRotation=false;moving=null;trackEdit=null;removing=false;lastPointer=null},move:id=>moving={build:{id}},track:()=>trackEdit={},remove:()=>removing=true,read:()=>({rotation,manualRotation,lastPointer})}})()`,{
+ M,canvas:{addEventListener:(k,v)=>handlers[k]=v,setPointerCapture(){},classList:{toggle(){},remove(){},add(){}}},S:{zoom:n=>zooms.push(n),pan:(...p)=>pans.push(p),rotate:n=>orbits.push(n)},point:e=>({x:e.clientX,y:e.clientY}),invalidate(){},updates,placements
 });
-const scroll=(dy,shiftKey=false)=>handlers.wheel({deltaY:dy,shiftKey,preventDefault(){}});
-scroll(100);assert.equal(api.read().rotation,3);assert(api.read().manualRotation);assert.equal(zooms.length,0);
-api.set('burger',3);scroll(-100);assert.equal(api.read().rotation,2);
-scroll(100,true);assert.equal(zooms.length,1);
-for(const id of ['plaza','land','tree',null]){api.set(id);scroll(100);assert.equal(api.read().rotation,0)}
-assert.equal(zooms.length,5);api.set(null);api.move('bench');scroll(-100);assert.equal(api.read().rotation,3);
-api.set('carousel');api.track();scroll(100);assert.equal(zooms.length,6);
+const scroll=(dy,shiftKey=false)=>handlers.wheel({deltaY:dy,shiftKey,clientX:100,clientY:100,preventDefault(){}});
+const mouse=(name,x,y=100,button=1)=>handlers[name]({pointerId:1,pointerType:'mouse',button,clientX:x,clientY:y,altKey:false,preventDefault(){}});
+const drag=(dx,button=1)=>{mouse('pointerdown',100,100,button);mouse('pointermove',100+dx,100,button);mouse('pointerup',100+dx,100,button)};
+api.set('burger',2);scroll(100);scroll(-100,true);assert.equal(api.read().rotation,2);assert(!api.read().manualRotation);assert.equal(zooms.length,2);assert(zooms[0]>1&&zooms[1]<1);
+mouse('pointerdown',100);mouse('pointermove',147);assert.equal(api.read().rotation,2);
+mouse('pointermove',148);assert.equal(api.read().rotation,3);assert(api.read().manualRotation);
+assert.deepEqual(api.read().lastPointer,{x:100,y:100},'held preview stays anchored');
+mouse('pointermove',196);assert.equal(api.read().rotation,0);
+mouse('pointermove',148);assert.equal(api.read().rotation,3);
+scroll(100);assert.equal(api.read().rotation,3);assert.deepEqual(api.read().lastPointer,{x:100,y:100});
+mouse('pointerup',148);assert.deepEqual(api.read().lastPointer,{x:148,y:100});
+assert.equal(pans.length,0);assert.equal(placements.length,0);
+api.set('carousel');drag(96);assert.equal(api.read().rotation,2);
+api.set(null);api.move('bench');drag(-48);assert.equal(api.read().rotation,3);
+for(const id of ['plaza','queue','land','tree']){api.set(id);drag(96);assert.equal(api.read().rotation,0,id);scroll(100)}
+api.set('carousel');api.track();drag(96);assert.equal(api.read().rotation,0);
+api.set(null);api.remove();drag(96);assert.equal(pans.length,0,'non-rotatable placement never pans on MMB');
+api.set('burger');mouse('pointerdown',100);mouse('pointermove',100,180);assert.equal(api.read().rotation,0);mouse('pointercancel',100,180);assert.equal(api.read().lastPointer,null);
+drag(70,0);assert.equal(pans.length,1,'LMB still pans');drag(70,2);assert.equal(orbits.length,1,'RMB still orbits');
+api.set(null);drag(70);assert.equal(pans.length,2,'MMB pans in normal browsing');
+assert.equal(placements.length,0);
 // Execute the actual arrow builder and ensure the head extends beyond the footprint in each orientation.
 const arrow=scene.slice(scene.indexOf(' function facingArrow('),scene.indexOf(' function accessArrow('));
 const pts=[],collect=(...args)=>pts.push(...args.slice(0,-1));
@@ -41,4 +65,4 @@ for(let rot=0;rot<4;rot++){
  pts.length=0;const a=M.placementFacing('bench',M.footprint('bench',10,10,rot),rot);draw(a);
  assert(pts.every(p=>p.every(Number.isFinite)));assert(pts.some(p=>(p[0]-a.x)*a.dx+(p[2]-a.z)*a.dz>1.7));
 }
-console.log('Orientation: asset capabilities, four rotations, manual frontage, move, wheel/zoom routing and visible arrow geometry passed.');
+console.log('Orientation: asset capabilities, four rotations, manual frontage, move, MMB rotation, wheel zoom and pan routing and visible arrow geometry passed.');

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.109
+# GPT Theme Park — v0.5.110
+
+Desktop placement: hold MMB and drag horizontally for 90° turns (48 CSS pixels per step), with the preview anchored while dragging. Scroll always zooms. MMB no longer pans during any placement mode; left-drag still pans except for existing land/demolition selection. Right-drag orbits, stationary RMB cancels, and R/touch rotation remains available.
 
 Queue placement now continues from the last actual queue tile after each valid segment, including segments ending next to public paving. Select a blue entrance, free queue end or access warning once, then click/tap successive straight endpoints; invalid segments retain the start. Done or stationary RMB exits, while drag/pan/orbit/pinch gestures remain available. Public paths still use independent two-click rectangles.
 
@@ -310,7 +312,7 @@ All current placeable operational buildings now have construction metadata, cach
 
 ## v0.5.38 — Placement orientation
 
-Mouse wheel rotates directional or non-square assets by 90 degrees, including moves; Shift+wheel zooms and Ctrl/Meta+wheel preserve zoom. Normal browsing, path, land, track and removal modes retain zoom. R and the touch rotate button still work. A high-contrast yellow arrow on the front footprint edge reflects the actual snapped or manually rotated orientation, including invalid placements. Ride access arrows remain distinct. Explicit rotation locks shop frontage orientation until changing tool; automatic positional snapping still works. Future directional props declare `facing:true`. No save schema changes. Browser visual/device verification outstanding.
+Middle-button horizontal drag rotates directional or non-square assets by 90 degrees during placement, including moves. Scroll always zooms, and middle-button drag never pans in placement. R and the touch rotate button still work. A high-contrast yellow arrow on the front footprint edge reflects the actual snapped or manually rotated orientation, including invalid placements. Ride access arrows remain distinct. Explicit rotation locks shop frontage orientation until changing tool; automatic positional snapping still works. Future directional props declare `facing:true`. No save schema changes. Browser visual/device verification outstanding.
 
 ## v0.5.39 — Skyloop thrills
 
@@ -326,7 +328,7 @@ Settings offers Always show (existing default), On change (three real seconds in
 
 ## v0.5.42 — Right-mouse camera orbit
 
-In normal play, hold RMB and drag horizontally to orbit the current camera centre using the existing yaw control. RMB remains reserved for cancellation/undo in placement, relocation, track editing and removal modes; patrol editing is also excluded. Middle drag pans, wheel zooms or rotates a placement, and mobile gestures are unchanged. Browser verification outstanding.
+In normal play, hold RMB and drag horizontally to orbit the current camera centre using the existing yaw control. RMB remains reserved for cancellation/undo in placement, relocation, track editing and removal modes; patrol editing is also excluded. Middle drag pans outside placement only; during placement it rotates supported buildings. Wheel always zooms and mobile gestures are unchanged. Browser verification outstanding.
 
 ## v0.5.43 — AUDIO-01 positional audio foundation
 
@@ -372,7 +374,7 @@ Path placement rolls start 35 ms after each grouped visual drop begins, instead 
 
 ## v0.5.53 — Bulldozer
 
-Bottom toolbar Remove opens the existing placement HUD. Single safe path tiles remove immediately; other objects and every drag rectangle require confirmation. Filled tile-aligned selection includes intersecting entire objects and both paving/scenery layers. Attached ride queues are included in the confirmation; isolated queue cuts must include the suffix to the free end. Pure model planning followed by final-network visitor/ride/facility safety checks and staff lounge checks makes deletion atomic. No refund, no save changes. Inspector trash uses the same confirmation. RMB click cancels, RMB drag orbits, MMB pans, pinch gestures cancel selection. Browser verification outstanding.
+Bottom toolbar Remove opens the existing placement HUD. Single safe path tiles remove immediately; other objects and every drag rectangle require confirmation. Filled tile-aligned selection includes intersecting entire objects and both paving/scenery layers. Attached ride queues are included in the confirmation; isolated queue cuts must include the suffix to the free end. Pure model planning followed by final-network visitor/ride/facility safety checks and staff lounge checks makes deletion atomic. No refund, no save changes. Inspector trash uses the same confirmation. RMB click cancels, RMB drag orbits, MMB is reserved for placement rotation (no effect in demolition), and pinch gestures cancel selection. Browser verification outstanding.
 
 ## v0.5.54 — Natural personalities
 
