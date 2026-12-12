@@ -1,0 +1,92 @@
+'use strict';
+
+const ParkInspectorRides=(()=>{
+ const closedLabels={closed:'Closed',broken:'Broken down',hazard:'Hazard closure'};
+ function create({$,text,M,C,doc,paint,actions,constructionETA}){
+  function rideStatus({b,i,r,construction,stateName}){
+   if(stateName==='closing')return r.phase==='running'?'Finishing current ride':'Clearing the queue';
+   if(closedLabels[stateName])return closedLabels[stateName];
+   if(construction){
+    const stage=construction.shell<1?'Building structure':i.construction?.style==='assembly'?'Installing ride components':'Installing track';
+    return stage+' · '+constructionETA(construction);
+   }
+   if(b.route&&!b.route.complete)return 'Track incomplete';
+   if(!r.ready)return r.warnings.length>1?'Connect queue and exit':r.warnings[0]?.label||'Connect ride access';
+   if(r.def.wheel)return r.phase==='running'?'Indexing next gondola':'Boarding / unloading gondola';
+   return r.phase==='running'?'Running':r.def.walkUp?'Walk-up boarding':'Boarding / waiting';
+  }
+  const ride={id:'ride-operations',root:'ride-controls',showSummary:false,matches:({r})=>!!r,
+   bind(on){
+    on('track-resume','click',({b})=>{if(b.route&&!b.route.complete)actions.beginTrack(b);});
+    on('ride-open','click',({b,r,visitors})=>{
+     visitors.setRideOpen(r,b.open===false);paint();actions.invalidate();
+    });
+   },
+   paint(ctx){
+    const {b,r,stateName}=ctx;
+    $('track-resume').hidden=!b.route||b.route.complete;
+    text('ride-status',rideStatus(ctx));
+    text('ride-capacity',r.riders.length+' / '+r.def.slots.length);
+    text('ride-queue',r.def.walkUp?'Walk-up':r.queue.length+' / '+r.queueCapacity);
+    $('ride-queue').closest('.ride-field').hidden=!!r.def.walkUp;
+    $('seat-meter').style.width=(100*r.riders.length/r.def.slots.length)+'%';
+    $('queue-meter').style.width=(100*r.queue.length/Math.max(1,r.queueCapacity))+'%';
+    $('ride-status').dataset.state=stateName==='active'?(r.phase==='running'?'running':'loading'):stateName;
+    text('ride-cycles',r.cycles);
+    text('ride-revenue','$'+r.revenue.toLocaleString('en-US'));
+    text('ride-open',b.open===false?'Open ride':'Close ride');
+    $('ride-open').setAttribute('aria-pressed',String(b.open!==false));
+   }};
+  const age={id:'ride-age',matches:({i})=>!!i.ride,
+   bind(on){
+    on('ride-age-max','input',(_ctx,input)=>text('ride-age-value',input.value));
+    on('ride-age-max','change',({b},input)=>{if(M.setRideMaxAge(b,input.valueAsNumber))paint(true);});
+   },
+   paint({b,i},force){
+    $('ride-age-control').hidden=!i.ride.adjustableMaxAge;
+    if(!force||!i.ride.adjustableMaxAge)return;
+    const slider=$('ride-age-max'),maxAge=M.rideMaxAge(b);
+    slider.min=i.ride.minAge??0;slider.max=i.ride.maxAge;slider.value=maxAge;
+    text('ride-age-value',maxAge);
+   },
+   tags({b,i},labels){
+    const maxAge=M.rideMaxAge(b),minAge=i.ride.minAge;
+    if(maxAge!=null)labels.push(minAge!=null?'Ages '+minAge+'–'+maxAge:'Ages '+maxAge+' and under');
+    else if(minAge!=null)labels.push('Ages '+minAge+'+');
+   }};
+  const carnival={id:'carnival-operations',root:'carnival-controls',showSummary:false,matches:({game})=>!!game,
+   bind(on){
+    on('carnival-open','click',({game})=>{
+     M.setDownReason(game.build,'manual',game.build.open!==false);
+     game.evacuating=M.isDown(game.build)&&!!(game.players.length||game.exiting.length||game.waiting.some(e=>e.arrival));
+     paint();actions.invalidate();
+    });
+    on('carnival-service','click',({game,state,visitors})=>{
+     if(visitors.carnival.service(game,state)){actions.paintClock();paint();actions.invalidate();}
+    });
+    on('carnival-wait','change',({game},input)=>{
+     const value=input.valueAsNumber;
+     if(Number.isFinite(value))game.build.waitLimit=Math.max(1,game.waiting.length,Math.min(8,Math.round(value)));
+     paint(true);
+    });
+   },
+   paint({game,state,construction},force){
+    const playing=game.players.length,waiting=game.waiting.length,def=game.def,condition=C.condition(game),limit=C.limit(game);
+    text('carnival-status',construction?'Under construction · '+constructionETA(construction):
+     M.isDown(game.build)?(game.evacuating?'Closing · finishing the session':'Closed'):
+     !game.ready?'Connect the front to gate-connected plaza paving':
+     condition<def.maintenance.threshold?'Maintenance needed':playing?'Game in progress':waiting?'Waiting to start':'Ready for players');
+    text('carnival-counts',playing+' / '+def.capacity+' playing · '+waiting+' / '+limit+' waiting or on their way');
+    text('carnival-stats',game.sessions+' games · $'+game.revenue+' revenue · '+Math.round(condition)+'% condition');
+    text('carnival-staffing',def.staffRequired?def.staffRequired+' staff required':'Self-service');
+    text('carnival-open',game.build.open===false?'Open game':'Close game');
+    text('carnival-service','Service · $'+def.maintenance.cost);
+    $('carnival-service').disabled=!!playing||condition>=100||state.cash<def.maintenance.cost;
+    const input=$('carnival-wait');
+    if(force||doc.activeElement!==input)input.value=limit;
+   }};
+  return [ride,age,carnival];
+ }
+ return {create};
+})();
+if(typeof module!=='undefined')module.exports=ParkInspectorRides;

@@ -1,0 +1,18 @@
+# Building inspectors
+
+The compact desktop and mobile panel lives in `index.html`. Its stable IDs, labels and layout are shared across buildings. `app.js` owns selection, camera and tool changes. `ui/inspectors/structure-inspector.js` reads the selected building and live records, manages its preview and tags, and runs matching inspector sections.
+
+Create a section in the appropriate `ui/inspectors/` module. Register it during setup with `inspector.register(section)` or return it from an existing section factory. Select sections using asset capabilities such as `i.service` or `i.staffRest`, or the relevant live record.
+
+| Section field | Purpose |
+| --- | --- |
+| `id`, `matches(context)` | A unique ID and the selection predicate. |
+| `root` | Optional ID of an existing wrapper. The inspector toggles its visibility according to the predicate. |
+| `paint(context, force)` | Update text and controls in place. `force` identifies a new selection or explicit refresh. Use it to refresh editable values or previews that should survive periodic updates. |
+| `bind(on)` | Bind inputs once with `on(controlId, event, handler)`. The handler gets the current context and control, and runs only for a visible, enabled control on a matching selection. |
+| `summary(context)`, `tags(context, labels)` | Optionally contribute access/status text or display tags. Set `showSummary:false` when the section already displays the building's status. |
+| `deactivate()` | Optionally release temporary UI state when the section hides or the inspector closes. |
+
+Use the existing model and simulation APIs for edits. Keep prices, capacity, repair eligibility and occupancy with their owning systems. Existing modules update at the current inspector cadence. Keep reusable controls native and labelled, retain their IDs, and avoid replacing focused elements during live refresh. Reconcile variable-length lists by record identity. The controller moves focus to Close when the focused inspector control becomes unavailable.
+
+Include new inspector scripts before `app.js` and mirror their versions in `park-sw.js`. Cover selection transitions, keyboard focus, hidden or disabled controls, and live updates in the inspector regression.

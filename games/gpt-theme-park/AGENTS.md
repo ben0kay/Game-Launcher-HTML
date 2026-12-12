@@ -9,6 +9,7 @@ Scope: this directory. Also follow [repository AGENTS.md](../../AGENTS.md).
 - Source inventory and release history: [README.md](README.md).
 - UI and responsive changes: [UI standard](../../docs/standards/ui.md).
 - Visitor decisions and activity registration: [Visitor activity contract](docs/visitor-activities.md).
+- Building inspector changes: [Building inspector contract](docs/building-inspectors.md).
 - Facility provider and demand changes: [Facility provider contract](docs/facility-providers.md).
 - Runtime, storage and optimization: [runtime standard](../../docs/standards/runtime.md).
 - Testing and commits: [delivery standard](../../docs/standards/delivery.md).

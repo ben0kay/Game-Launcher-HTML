@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.102. Attractions catalogue groups and planned-item placeholders are implemented; only the existing carnival game is buildable. Shop catalogue groups (Food, Drink, Sweets, Clothing, Gifts, Photo Shops, Premium Luxury) are implemented; empty groups are reserved for future content. Facilities catalogue groups and reusable planned-item cards are implemented; planned services remain unimplemented. Ride catalogue groups (Scenic, Thrill, Gentle, Children) are implemented; Scenic is reserved for future assets. Existing ride mechanics are unchanged. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.103. Attractions catalogue groups and planned-item placeholders are implemented; only the existing carnival game is buildable. Shop catalogue groups (Food, Drink, Sweets, Clothing, Gifts, Photo Shops, Premium Luxury) are implemented; empty groups are reserved for future content. Facilities catalogue groups and reusable planned-item cards are implemented; planned services remain unimplemented. Ride catalogue groups (Scenic, Thrill, Gentle, Children) are implemented; Scenic is reserved for future assets. Existing ride mechanics are unchanged. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -698,7 +698,7 @@ Clean code and folder organization are mandatory deliverables of every CORE phas
 
 ### CORE-05 — Modular building inspectors
 
-**Planned** · `core-05`
+**Implemented in v0.5.103** · `core-05`
 
 - Extract reusable inspector sections from the current structure UI for condition/closure, pricing, service capacity, occupancy, access, staff and ride-specific controls. Use declared capabilities or a section registry to select modules, with stable control IDs, accessible names and shared event/update hooks. Keep the current compact desktop/mobile layout and visual identity.
 - Migrate existing ride, shop, carnival, toilet and staff inspectors without changing functionality. Future cleanliness, electricity or security modules should attach without adding per-building branches; do not implement those gameplay mechanics here. Test selection changes, focus, pricing, maintenance, live updates and hide/disable states; avoid rebuilding DOM each simulation tick.

@@ -16,5 +16,6 @@ for(const name of ['paintStructure','frame','openSettings','mobilePreview']){
  assert.equal([...app.matchAll(new RegExp('function '+name+'\\s*\\(','g'))].length,1,name+' must not be duplicated');
 }
 assert(app.includes("M.tickWear(state.builds,m-lastMinute,Math.random,visitors.rides.rides)"),'wear ticking must remain enabled');
-assert(app.includes("M.repairCost(b).toLocaleString"),'repair price must be intact');
+const shared=read('ui/inspectors/shared-sections.js');
+assert(shared.includes('cost=M.repairCost(b)')&&shared.includes("cost.toLocaleString('en-US')"),'repair price must be intact');
 console.log('Theme park startup: all referenced scripts parse, cache versions match, core functions are not duplicated.');

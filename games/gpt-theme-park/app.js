@@ -5,7 +5,6 @@
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,phone=matchMedia('(max-width:760px) and (orientation:portrait)');
  let settings=M.prefs(M.read(store,M.PREF)||(phone.matches?{quality:.75}:null),reduced),state=M.defaults(),inPark=false,category=null,selected=null,rotation=0,manualRotation=false,removing=false,ghost=null,lastPointer=null,revision=0,occupied=new Map(),angle=0,toastTimer=0,last=0,raf=0,dirty=true,lastMinute=-1;
  let crew=ParkStaff.create(state),selectedStaff=null,patrolDraft=null;
- const loungeRows=new Map();
  const recruitmentDialog=$('recruitment-dialog');
  const graphicsFields={
   quality:$('quality'),dynamicShadows:$('dynamic-shadows'),directionalSunlight:$('directional-sunlight'),
@@ -219,7 +218,6 @@
  $('staff-role').onchange=()=>{staffRole=$('staff-role').value;paintStaffRoster()};
  $('staff-rest-only').onchange=()=>{staffRestOnly=$('staff-rest-only').checked;paintStaffRoster()};
  $('staff-all').onclick=()=>openStaffRoster();
- $('staff-building-open').onclick=()=>openStaffRoster(M.items[selectedStructure?.id]?.staffRest?selectedStructure:null);
  $('recruitment-roster').onclick=()=>{recruitmentDialog.close();openStaffRoster()};
  function paintInsights(stats){
   if(insight==='staff')paintStaffRoster();
@@ -715,7 +713,7 @@
   $('guest-route-arrows').setAttribute('d',arrows);
  }
  function closeStructure(){
-  selectedStructure=null;$('structure-panel').hidden=true;document.querySelector('.bottom-tools').hidden=false;document.querySelector('.camera-tools').hidden=false;$('build-status').hidden=false;syncViewport();invalidate();
+  selectedStructure=null;structureInspector.reset();$('structure-panel').hidden=true;document.querySelector('.bottom-tools').hidden=false;document.querySelector('.camera-tools').hidden=false;$('build-status').hidden=false;syncViewport();invalidate();
  }
  function inspectStructure(p){
   let b=S.hitStructure(p.x,p.y,state.builds);
@@ -777,242 +775,17 @@
   toast(i.name+' moved'+(i.ride?' · Build a new queue':''));
  }
  function trashStructure(){if(selectedStructure)requestDemolition([selectedStructure],false)}
- function paintLounge(lounge){
-  const list=$('lounge-occupants');
-  $('lounge-capacity').textContent=lounge.occupants.length+' / '+lounge.capacity+' inside';
-  $('lounge-empty').hidden=!!lounge.occupants.length;
-  const present=new Set(lounge.occupants);
-  for(const [worker,row] of loungeRows)if(!present.has(worker)){row.item.remove();loungeRows.delete(worker);}
-  for(const worker of lounge.occupants){
-   let row=loungeRows.get(worker);
-   if(!row){
-    const item=document.createElement('li'),name=document.createElement('strong');
-    const info=document.createElement('span'),button=document.createElement('button');
-    name.textContent=worker.name;button.type='button';button.textContent='Send back';
-    button.setAttribute('aria-label','Send '+worker.name+' back to work');
-    button.onclick=()=>{
-     if(crew.eject(worker)){
-      paintStructure();paintStaff();invalidate();
-      $('structure-close').focus({preventScroll:true});
-     }
-    };
-    item.append(name,info,button);list.append(item);
-    row={item,info};loungeRows.set(worker,row);
-   }
-   row.info.textContent='Stamina '+Math.round(worker.stamina)+'% · Happiness '+Math.round(worker.mood)+'%';
-  }
- }
- function paintCarnival(game,force){
-  const playing=game.players.length,waiting=game.waiting.length,def=game.def;
-  $('carnival-status').textContent=M.isDown(game.build)?
-   (game.evacuating?'Closing · finishing the session':'Closed'):
-   !game.ready?'Connect the front to gate-connected plaza paving':
-   ParkCarnival.condition(game)<def.maintenance.threshold?'Maintenance needed':
-   playing?'Game in progress':waiting?'Waiting to start':'Ready for players';
-  $('carnival-counts').textContent=playing+' / '+def.capacity+' playing · '+waiting+' / '+ParkCarnival.limit(game)+' waiting or on their way';
-  $('carnival-stats').textContent=game.sessions+' games · $'+game.revenue+' revenue · '+Math.round(ParkCarnival.condition(game))+'% condition';
-  $('carnival-staffing').textContent=def.staffRequired?def.staffRequired+' staff required':'Self-service';
-  $('carnival-open').textContent=game.build.open===false?'Open game':'Close game';
-  $('carnival-service').textContent='Service · $'+def.maintenance.cost;
-  $('carnival-service').disabled=!!playing||ParkCarnival.condition(game)>=100||state.cash<def.maintenance.cost;
-  if(force||document.activeElement!==$('carnival-wait'))$('carnival-wait').value=ParkCarnival.limit(game);
- }
- function currentCarnival(){
-  return selectedStructure&&visitors.carnival.games.get(M.ownerKey(selectedStructure));
- }
- // Shared, compact slider presentation for every revenue-generating building.
- const priceControls=['ride-price','carnival-price','shop-price'];
- function paintPrice(b){
-  const item=M.items[b.id],id=item.ride?'ride-price':item.carnival?'carnival-price':item.service?'shop-price':null;
-  for(const key of priceControls)$(key+'-control').hidden=key!==id||M.defaultGuestPrice(b)===null;
-  if(!id||M.defaultGuestPrice(b)===null)return;
-  const value=M.guestPrice(b);
-  $(id).value=String(value);$(id+'-value').textContent=value?'$'+value:'Free';
-  $(id).setAttribute('aria-valuetext',value?'$'+value:'Free');
-  $(id+'-reset').disabled=value===M.defaultGuestPrice(b);
-  $(id+'-reset').title='Restore default ($'+M.defaultGuestPrice(b)+')';
-  if(id==='shop-price')$(id+'-control').querySelector('label').textContent=item.service.indoor?'Visit fee':'Price per '+(item.service.unit||'item');
- }
- function paintStructure(force=false){
-  const b=selectedStructure;if(!b)return;
-  const i=M.items[b.id],r=visitors.rides.rides.get(M.ownerKey(b));
-  paintPrice(b);
-  if(force){
-   if(S.preview)S.preview(b,$('structure-preview'));
-   const tags=$('structure-tags');
-   const labels=M.buildingTags(b.id);
-   const maxAge=M.rideMaxAge(b);
-   if(maxAge!=null)labels.push(i.ride.minAge!=null?'Ages '+i.ride.minAge+'–'+maxAge:'Ages '+maxAge+' and under');
-   else if(i.ride?.minAge!=null)labels.push('Ages '+i.ride.minAge+'+');
-   const age=$('ride-age-max');
-   $('ride-age-control').hidden=!i.ride?.adjustableMaxAge;
-   if(i.ride?.adjustableMaxAge){
-    age.min=i.ride.minAge??0;age.max=i.ride.maxAge;age.value=maxAge;
-    $('ride-age-value').textContent=maxAge;
-   }
-   tags.replaceChildren(...labels.map(label=>{
-    const chip=document.createElement('li');
-    chip.textContent=label;
-    return chip;
-   }));
-   tags.hidden=!tags.children.length;
-  }
-  const game=visitors.carnival.games.get(M.ownerKey(b));
-  const construction=M.constructionStatus(b,state.minutes);
-  const serviceState=i.service?visitors.facilities.get(M.ownerKey(b)):null;
-  const stateName=M.buildingState(b,r||game||(serviceState?{ready:serviceState.available}:null)),indicator=$('building-state');
-   const maintainable=M.maintainable(b),reasons=M.downReasons(b);
-   $('building-maintenance').hidden=!maintainable;
-   if(maintainable){
-    const condition=M.condition(b),rating=M.conditionRating(b);
-    const conditionLabel=$('building-condition'),meter=$('condition-meter');
-    conditionLabel.textContent=rating.label+' · '+(condition>0?Math.max(.1,Math.floor(condition*10)/10):0).toFixed(1)+'%';
-    conditionLabel.dataset.rating=rating.id;
-    conditionLabel.title=i.ride?'Ride happiness gain ×'+rating.happiness.toFixed(2):'Current physical condition';
-    meter.style.width=condition+'%';meter.dataset.rating=rating.id;
-    meter.parentElement.setAttribute('aria-valuenow',String(condition));
-    meter.parentElement.setAttribute('aria-valuetext',conditionLabel.textContent);
-    $('building-down-reasons').textContent=reasons.map(reason=>({manual:'Manual closure',breakdown:'Breakdown',hazard:'Hazard'}[reason])).join(' · ')||'No shutdown reasons';
-    $('building-manual').hidden=!!r||!!game;
-    $('building-manual').textContent=b.open===false?'Open building':'Close building';
-    const automatic=!!r&&reasons.includes('breakdown'),repairStatus=$('building-repair-status');
-    repairStatus.hidden=!automatic;
-    if(automatic){
-     const {worker,phase,connected,progress,minutes,severity}=crew.repairInfo(b);
-     const status=worker?({approach:worker.name+' is on the way',waiting:'Waiting for riders and queue to clear',
-      enter:worker.name+' is walking to the ride',work:worker.name+' repairing · '+Math.floor(progress*100)+'%',
-      exit:'Repair complete · mechanic leaving'})[phase]:
-      !connected?'Connect the ride’s public access':!crew.workers.some(w=>w.roleId==='mechanic')?'Hire a mechanic at the Recruitment Centre':'Waiting for an available mechanic';
-     repairStatus.textContent=status+' · '+minutes+' park min of work · '+severity.toFixed(1)+'× complexity';
-    }
-    $('building-repair').hidden=!!game||automatic;
-    $('building-repair').textContent='Repair · $'+M.repairCost(b).toLocaleString('en-US');
-    $('building-repair').disabled=automatic||!!construction||!!(r&&(r.queue.length||r.riders.length||r.evacuating))||M.condition(b)>=100&&!b.breakdown||state.cash<M.repairCost(b);
-   }
-  indicator.dataset.state=stateName;
-  indicator.textContent={active:'Active',closing:M.isDown(b)?'Closing':'Reopening',closed:'Closed',hazard:'Hazard closure',
-   broken:'Broken down',construction:'Under construction',setup:'Awaiting access'}[stateName];
-  $('structure-name').textContent=i.name;$('structure-size').textContent=i.w+' × '+i.h+' tiles';
-  $('recruitment-open').hidden=!i.recruitment||M.constructing(b);
-  $('staff-building-open').hidden=!i.recruitment&&!i.staffRest;
-  $('staff-building-open').textContent=i.staffRest?'View resting staff':'Manage staff';
-  $('ride-controls').hidden=!r;$('structure-basic').hidden=!!r||!!game;
-  $('carnival-controls').hidden=!game;
-  if(game){
-   $('shop-visit-controls').hidden=true;$('lounge-inspector').hidden=true;
-   paintCarnival(game,force);if(construction)$('carnival-status').textContent='Under construction · '+constructionETA(construction);return;
-  }
-  const shop=visitors.shops.shops.get(M.ownerKey(b));
-  const indoor=i.service?.indoor;
-  $('shop-visit-controls').hidden=!indoor;
-  const lounge=crew.loungeInfo(b);
-  $('lounge-inspector').hidden=!lounge;
-  if(i.amenity){
-   const facility=visitors.facilities.get(M.ownerKey(b));
-   $('structure-basic').textContent=facility?.available?facility.occupied+' / '+facility.capacity+' seated · '+facility.reserved+' on their way':'Connect the bench front to a public path';
-   return;
-  }
-  if(lounge){
-   $('structure-basic').textContent=construction?'Under construction · '+constructionETA(construction):lounge.connected?'Staff rest area':'Connect the lounge entrance to a public path';
-   paintLounge(lounge);return;
-  }
-  if(indoor&&shop){
-   const capacity=visitors.shops.capacity(shop),duration=visitors.shops.duration(shop);
-   const project=M.constructionStatus(b,state.minutes);
-   const occupied=shop.indoorGuests.length;
-   $('structure-basic').textContent=project?'Under construction · '+constructionETA(project):
-    !shop.access?'Face the entrance toward a path connected to the park gate':
-    M.isDown(b)?'Closed':occupied>=capacity?(visitors.shops.queueCapacity(shop)&&shop.line.length<visitors.shops.queueCapacity(shop)?'Full · Waiting area available':'Full · Visitors will choose another activity'):(Object.keys(shop.def.effects||{}).length?'Open for service':'Open for browsing');
-   const waiting=visitors.shops.queueCapacity(shop);
-   const queue=waiting?' · '+shop.line.length+' / '+waiting+' waiting':shop.def.tables?.length?' · No queue':'';
-   $('shop-occupancy').textContent=occupied+' / '+capacity+' occupied'+queue+' · '+shop.served+' served · $'+shop.revenue.toLocaleString('en-US')+' revenue';
-   const tables=$('shop-tables');
-   tables.hidden=!shop.def.tables?.length;
-   if(!tables.hidden){
-    const seats=shop.def.tables.map(()=>({occupied:0,capacity:0}));
-    for(const slot of shop.def.slots)seats[slot.table].capacity++;
-    for(const guest of shop.indoorGuests){
-     if(guest.shopSeat!=null)seats[shop.def.slots[guest.shopSeat].table].occupied++;
-    }
-    tables.textContent=seats.map((table,i)=>'Table '+(i+1)+' '+table.occupied+'/'+table.capacity).join(' · ');
-   }
-   if(force){
-    $('visitCapacity').max=shop.def.maxCapacity??M.visitLimits.visitCapacity[1];
-    $('visitSeconds').title=shop.def.durationRange?'Default baseline '+shop.def.durationRange.map(v=>v*2).join('–')+' park minutes before guest preferences. Editing sets the baseline.':'Baseline in simulation seconds before guest preferences';
-    $('visitCapacity').value=capacity;
-    $('visitSeconds').value=duration;
-   }
-   return;
-  }
-  if(i.service){
-   const facility=visitors.facilities.get(M.ownerKey(b));
-   $('structure-basic').textContent=construction?'Under construction · '+constructionETA(construction):shop?.access?'$'+M.guestPrice(b)+' per '+shop.def.unit+' · '+facility.occupied+' / '+facility.capacity+' in line · '+shop.served+' served · $'+shop.revenue+' revenue':'Face the counter toward a path connected to the park gate';
-   return;
-  }
-  if(!r){const project=M.constructionStatus(b,state.minutes);if(i.recruitment&&project){$('structure-basic').textContent='Building Recruitment Centre · '+constructionETA(project);return}$('structure-basic').textContent=i.ride?.operational===false?'Construction preview · Ride not operating yet. Build its queue and exit using the normal tools. Cost: $'+i.cost.toLocaleString('en-US'):'Construction cost: $'+i.cost.toLocaleString('en-US');return}
-  $('track-resume').hidden=!b.route||b.route.complete;
-  const project=M.constructionStatus(b,state.minutes);
-  $('ride-status').textContent=stateName==='closing'?
-   (r.phase==='running'?'Finishing current ride':'Clearing the queue'):
-   stateName==='closed'?'Closed':stateName==='broken'?'Broken down':stateName==='hazard'?'Hazard closure':project?(project.shell<1?'Building structure':M.items[b.id].construction?.style==='assembly'?'Installing ride components':'Installing track')+' · '+constructionETA(project):
-   b.route&&!b.route.complete?'Track incomplete':!r.ready?(r.warnings.length>1?'Connect queue and exit':r.warnings[0]?.label||'Connect ride access'):
-   r.def.wheel?(r.phase==='running'?'Indexing next gondola':'Boarding / unloading gondola'):r.phase==='running'?'Running':r.def.walkUp?'Walk-up boarding':'Boarding / waiting';
-  $('ride-capacity').textContent=r.riders.length+' / '+r.def.slots.length;$('ride-queue').textContent=r.def.walkUp?'Walk-up':r.queue.length+' / '+r.queueCapacity;
-  $('ride-queue').closest('.ride-field').hidden=!!r.def.walkUp;
-  $('seat-meter').style.width=(100*r.riders.length/r.def.slots.length)+'%';$('queue-meter').style.width=(100*r.queue.length/Math.max(1,r.queueCapacity))+'%';$('ride-status').dataset.state=stateName==='active'?(r.phase==='running'?'running':'loading'):stateName;$('ride-cycles').textContent=String(r.cycles);$('ride-revenue').textContent='$'+r.revenue.toLocaleString('en-US');
-  $('ride-open').textContent=b.open===false?'Open ride':'Close ride';$('ride-open').setAttribute('aria-pressed',String(b.open!==false));
- }
- for(const [key,[min,max]] of Object.entries(M.visitLimits)){
-  const input=$(key);
-  input.min=min;input.max=max;
-  input.addEventListener('change',()=>{
-   if(!selectedStructure)return;
-   M.setVisitSetting(selectedStructure,key,input.valueAsNumber);
-   const shop=visitors.shops.shops.get(M.ownerKey(selectedStructure));
-   if(shop)input.value=key==='visitCapacity'?visitors.shops.capacity(shop):visitors.shops.duration(shop);
-   paintStructure();
-  });
- }
- $('building-manual').onclick=()=>{const b=selectedStructure;if(b&&M.setDownReason(b,'manual',b.open!==false)){paintStructure();invalidate()}};
- $('building-repair').onclick=()=>{const b=selectedStructure;if(b&&!$('building-repair').disabled&&M.repairBuilding(b,state)){paintClock();paintStructure();invalidate()}};
+ const structureInspector=ParkStructureInspector.create({
+  document,model:M,carnival:ParkCarnival,getBuilding:()=>selectedStructure,
+  getRuntime:()=>({state,visitors,crew}),preview:S.preview,constructionETA,
+  actions:{invalidate,paintClock,paintStaff,openRecruitment,openStaffRoster,beginTrack}
+ });
+ function paintStructure(force=false){structureInspector.paint(force);}
  $('structure-close').onclick=closeStructure;
  $('structure-move').onclick=beginMove;
  $('structure-trash').onclick=trashStructure;
- $('track-resume').onclick=()=>{if(selectedStructure?.route&&!selectedStructure.route.complete)beginTrack(selectedStructure)};
  $('track-undo').onclick=undoPoint;
  $('land-mode').onclick=()=>{if(!isLand())return;pathDrag=null;landMode=landMode==='rectangle'?'brush':'rectangle';landModeUI();lastPointer=null;updateGhost();invalidate()};
- for(const id of priceControls){
-  const input=$(id);input.max=M.PRICE_MAX;
-  input.addEventListener('input',()=>{if(selectedStructure&&!$(id+'-control').hidden&&M.setGuestPrice(selectedStructure,input.valueAsNumber))paintStructure()});
-  $(id+'-reset').onclick=()=>{if(selectedStructure&&!$(id+'-control').hidden&&M.resetGuestPrice(selectedStructure))paintStructure()};
- }
- $('carnival-open').onclick=()=>{
-  const game=currentCarnival();if(!game)return;
-  M.setDownReason(game.build,'manual',game.build.open!==false);
-  game.evacuating=M.isDown(game.build)&&!!(game.players.length||game.exiting.length||game.waiting.some(e=>e.arrival));
-  paintStructure();invalidate();
- };
- $('carnival-service').onclick=()=>{
-  const game=currentCarnival();
-  if(game&&visitors.carnival.service(game,state)){paintClock();paintStructure();invalidate()}
- };
- $('carnival-wait').onchange=()=>{
-  const game=currentCarnival(),value=$('carnival-wait').valueAsNumber;
-  if(game&&Number.isFinite(value)){
-   game.build.waitLimit=Math.max(1,game.waiting.length,Math.min(8,Math.round(value)));
-  }
-  paintStructure(true);
- };
- $('ride-age-max').oninput=()=>$('ride-age-value').textContent=$('ride-age-max').value;
- $('ride-age-max').onchange=()=>{
-  if(selectedStructure&&M.setRideMaxAge(selectedStructure,$('ride-age-max').valueAsNumber))paintStructure(true);
- };
- $('ride-open').onclick=()=>{
-  if(!selectedStructure)return;
-  const r=visitors.rides.rides.get(M.ownerKey(selectedStructure));
-  visitors.setRideOpen(r,selectedStructure.open===false);
-  paintStructure();invalidate();
- };
  function setGraphicsDependency(id,supported,enabled){
   const row=$(id);
   row.hidden=!supported;
@@ -1106,7 +879,6 @@
  $('staff-close').onclick=closeStaff;
  $('staff-patrol').onclick=()=>{if(selectedStaff){patrolDraft=patrolDraft?null:{first:null};paintStaff();invalidate();}};
  $('staff-clear-patrol').onclick=()=>{if(selectedStaff){delete selectedStaff.record.patrol;selectedStaff.routes=null;paintStaff();invalidate();}};
- $('recruitment-open').onclick=openRecruitment;
  $('recruitment-close').onclick=()=>recruitmentDialog.close();
  $('visitor-close').addEventListener('click',closeGuest);
  $('new-park').onclick=()=>showPark({...M.defaults(),speed:0});

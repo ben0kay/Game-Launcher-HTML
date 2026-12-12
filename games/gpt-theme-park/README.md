@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.102
+# GPT Theme Park — v0.5.103
+
+CORE-05 moves building inspector controls into capability-based sections. See the [building inspector contract](docs/building-inspectors.md).
 
 Attractions replaces the Carnival toolbar button. Registry groups are Carnival (Water Blaster Race), Shows, Exhibitions, Experiences, Events and Sports. Thirteen planned items use the shared `future` placeholder renderer. No new operational attraction systems are added; the existing carnival asset retains its ID, internal category and gameplay. Building tags and Guide reflect the new categories.
 
@@ -62,6 +64,11 @@ Independent WebGL browser game. The arcade continues to launch `../gpt-theme-par
 - `needs.js` — shared rates, stamina, need relief and happiness effects.
 - `scene.js` — WebGL geometry, materials, camera and ground picking.
 - `app.js` — input, build tools, HUD, save/continue and clock.
+- `ui/inspectors/structure-inspector.js` — section registry, selection and focus, shared header and preview.
+- `ui/inspectors/shared-sections.js` — condition, shutdown and price controls.
+- `ui/inspectors/service-sections.js` — service access, occupancy, capacity and visit duration.
+- `ui/inspectors/staff-section.js` — recruitment, staff roster and lounge occupants.
+- `ui/inspectors/attraction-sections.js` — ride access, queues, age limits and carnival operations.
 
 80 × 80 world units / 40 × 40 tiles (8.16× the former 28 × 28 preview footprint). New Park starts with empty grass, a fixed entrance and public road outside the boundary. Eight build items: three paths, carousel, lemonade stand, shade tree, flowers and bench. Builds are validated and paid for; removal does not refund cash. Camera drag, wheel/pinch, Q/E, WASD/arrow keys and on-screen controls. R rotates an item; Escape cancels the tool. Select garden or plaza paving, drag an inclusive rectangle (up to 16 × 16), preview the cost and release to build. A tap lays one tile. Start on grass or existing paving. The drag fills and charges only for free, buildable tiles, skipping existing construction, reserved entrances, and incomplete ride tracks. If the new tiles exceed your budget, the drag makes no changes. The construction grid appears in build categories and removal mode; the Pan button clears the active tool. Two-finger gestures cancel a path drag. Path tiles cascade into place using a temporary GPU batch, unless motion is disabled.
 
