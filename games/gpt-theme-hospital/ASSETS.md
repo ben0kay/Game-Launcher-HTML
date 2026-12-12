@@ -10,3 +10,6 @@
 
 ## v0.2 room authoring
 Room types use stable IDs, optional `limit` and `minArea`. New rooms use closed orthogonal vertices, derived cells and an automatic doorway; built-in room parts are no longer rendered. Props may declare a `rooms` array of permitted room type IDs; otherwise they are shared. Instances use `roomId` for containment. Version 1 saves migrate preset footprints to empty rooms, preserving IDs, cash and standalone props; old implicit furniture is not materialized. Existing duplicate receptions are grandfathered. New rooms protect door access. Patient routing remains future work.
+
+## v0.2.1 perimeter and doors
+Open wall chains may close along the existing exterior perimeter (excluding the main entrance). If two valid perimeter closures exist, preview the smaller enclosed area. Room construction creates no doors. Manual doors are room-owned edge records in `doors`, with protected interior/exterior tiles; outer-facing and room-to-room doors are not supported yet. Version 2 saves preserve existing single doors as one-element arrays; version 1 rooms migrate without newly generated doors. Door placement/removal is free in this prototype.

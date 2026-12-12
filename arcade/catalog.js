@@ -8438,7 +8438,7 @@ const GAMES = [
     "description": "Build a colourful isometric hospital with rounded cartoon furnishings, expansive green grounds and a compact navy interface.",
     "file": "games/gpt-theme-hospital.html",
     "theme": "gpt-theme-hospital",
-    "updatedAt": "2026-12-11T22:14:00Z",
+    "updatedAt": "2026-12-12T00:28:00Z",
     "summary": "Draw custom tile-snapped orthogonal room outlines, confirm empty rooms, then furnish them with specific medical equipment and shared props. Reception is limited to one; bathrooms and other departments can repeat. The expanded grass grounds remain locked. Patient simulation is planned.",
     "infoStats": [
       {
@@ -8464,7 +8464,7 @@ const GAMES = [
         "items": [
           "Rooms — Reception, GP office, pharmacy, ward and bathroom; custom closed orthogonal outlines, initially empty. One reception; other rooms repeat.",
           "Objects — Room-specific desks, beds, cabinets, toilets and sinks; shared chairs, bins, benches and plants. Selected-room catalogue, rotated footprints and collision checks.",
-          "Corridor — Fixed central entrance and protected access aisle. Automatic accessible doorway and protected access tiles; patient routing is future work."
+          "Corridor — Fixed central entrance and protected access aisle. Existing outer walls close room outlines without duplicate walls; manual multiple doors, accessible corridor validation and protected access tiles. Patient routing is future work."
         ]
       },
       {
@@ -8509,7 +8509,7 @@ const GAMES = [
             "id": "hospital-02",
             "title": "Phase 2 — Room construction & corridors",
             "items": [
-              "Implemented: draw closed tile-snapped orthogonal wall outlines, confirm empty rooms, automatic accessible door, one reception and repeatable bathrooms, contextual furnishing with shared and specialized assets. Patient movement and required equipment checks remain future work."
+              "Implemented: draw closed tile-snapped orthogonal wall outlines, confirm empty rooms, manual doors and exterior-wall closure, one reception and repeatable bathrooms, contextual furnishing with shared and specialized assets. Patient movement and required equipment checks remain future work."
             ]
           },
           {

@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-hospital-perimeter-doors","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Hospital v0.2.1: existing outer walls complete room outlines, no duplicate perimeter walls, and manual placement/removal of multiple corridor-facing doors.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-recruitment-office","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.23 redesigns the Recruitment Centre as a 5 × 3 corporate office with staged construction and safe legacy save handling.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-staff-lounge","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.22 adds staff stamina, automatic Staff Lounge breaks and a live inspector for sending staff back early.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-ride-closures","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.21 safely clears closing rides and adds maintenance barriers and color-coded building status.","href":"games/gpt-theme-park/index.html"},
