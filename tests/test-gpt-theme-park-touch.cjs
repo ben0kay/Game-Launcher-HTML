@@ -14,15 +14,15 @@ const ctx={M,S,canvas,state:s,visitors:{rides:{rides:new Map()}},rideMarkers:new
 vm.runInNewContext('let gesture=false,pinchDistance=0,'+touchState+'pathDrag=null,lastPointer=null,trackEdit=null,moving=null,selected="queue",removing=false;const pointers=new Map();'+helpers+mobileScope+mobileHelpers+events,ctx);
 const event=(name,x,z,type='touch',id=1)=>handlers[name]({pointerType:type,pointerId:id,button:0,clientX:x,clientY:z,altKey:false,preventDefault(){}});
 const x=(start.x+.5)*20,z=(start.z+.5)*20;
-event('pointerdown',40,40);event('pointermove',90,60);event('pointerup',90,60);assert(pans.length&&commits.length===0&&builds.length===0,'touch away from connector pans');
-event('pointerdown',40,40);event('pointerup',40,40);assert.equal(builds.length,0,'off-handle tap does not build');
-event('pointerdown',x,z);event('pointermove',x+45,z+22);event('pointerup',x+45,z+22);
-assert.deepEqual(JSON.parse(JSON.stringify(commits[0])),[{x:start.x,z:start.z},{x:start.x+2,z:start.z}],'touch diagonal snaps to dominant axis');
-event('pointerdown',x,z);event('pointerdown',x+40,z,'touch',2);event('pointermove',x+70,z,'touch',2);event('pointerup',x+70,z,'touch',2);event('pointerup',x,z);
-assert.equal(commits.length,1,'pinch cancels construction');assert(zooms.length);
-event('pointerdown',40,40,'mouse');event('pointermove',90,60,'mouse');event('pointerup',90,60,'mouse');assert.equal(commits.length,2,'desktop still uses original drag validation');
-event('pointerdown',x,z,'mouse');event('pointermove',x+45,z+22,'mouse');event('pointerup',x+45,z+22,'mouse');assert.equal(commits[2][1].z,start.z+1,'mouse diagonal is not snapped');
-console.log('Touch queue gestures: pan, no-op tap, straight snapping, pinch cancellation and desktop preservation passed.');
+const tapAt=(x,z,type='touch')=>{event('pointerdown',x,z,type);event('pointerup',x,z,type)};
+event('pointerdown',40,40);event('pointermove',90,60);event('pointerup',90,60);assert(pans.length&&commits.length===0&&builds.length===0,'drag pans');
+tapAt(40,40);assert.equal(commits.length,0,'invalid queue start');
+tapAt(x,z);assert.equal(commits.length,0,'first tap only selects start');
+event('pointerdown',x,z);event('pointermove',x+45,z+22);event('pointerup',x+45,z+22);assert.equal(commits.length,0,'drag does not build');
+event('pointerdown',x,z);event('pointerdown',x+40,z,'touch',2);event('pointermove',x+70,z,'touch',2);event('pointerup',x+70,z,'touch',2);event('pointerup',x,z);assert(zooms.length);assert.equal(commits.length,0);
+tapAt(x+45,z+22);assert.deepEqual(JSON.parse(JSON.stringify(commits[0])),[{x:start.x,z:start.z},{x:start.x+2,z:start.z}],'touch end snaps after panning');
+tapAt(x,z,'mouse');tapAt(x+45,z+22,'mouse');assert.equal(commits[1][1].z,start.z+1,'mouse diagonal remains subject to validation');
+console.log('Two-click queue gestures: pan, pinch, tap selection, straight snapping and desktop endpoints passed.');
 
  // Exercise the actual shortcut helper and pointer handlers with mutable selected tool.
  const accessHandlers={},equipped=[],laid=[],inspected=[],panEvents=[];
@@ -30,12 +30,12 @@ console.log('Touch queue gestures: pan, no-op tap, straight snapping, pinch canc
  const ride=park.builds[0],ports=M.buildingPorts(ride),entry=ports.find(p=>p.role==='entrance'),exit=ports.find(p=>p.role==='exit');
  const warning={...entry,kind:'entrance'},marker={getBoundingClientRect:()=>({left:50,right:74,top:80,bottom:104})};
  const rc={...ctx,state:park,occupied:M.occupancy(park),canvas:{...canvas,addEventListener:(k,fn)=>accessHandlers[k]=fn},S:{...S,pan:(...v)=>panEvents.push(v)},visitors:{rides:{rides:new Map([[M.ownerKey(ride),{id:M.ownerKey(ride),warnings:[warning]}]])}},rideMarkers:new Map([[M.ownerKey(ride)+':entrance',marker]]),equipped,laid,inspected};
- const api=vm.runInNewContext('(()=>{let gesture=false,pinchDistance=0,'+touchState+'pathDrag=null,lastPointer=null,trackEdit=null,moving=null,selected=null,removing=false,patrolDraft=null;const pointers=new Map();const isPath=()=>!!selected&&M.items[selected].cat==="paths",isQueue=()=>selected==="queue",isLand=()=>selected==="land",setCategory=()=>{selected=null},choose=id=>{selected=id;equipped.push(id)},commitPath=(a,b)=>laid.push([a,b]),build=p=>inspected.push(p);'+helpers+mobileScope+mobileHelpers+events+';return {set:id=>selected=id,selected:()=>selected}})()',rc);
+ const api=vm.runInNewContext('(()=>{let gesture=false,pinchDistance=0,'+touchState+'pathDrag=null,lastPointer=null,trackEdit=null,moving=null,selected=null,removing=false,patrolDraft=null;const pointers=new Map();const isPath=()=>!!selected&&M.items[selected].cat==="paths",isQueue=()=>selected==="queue",isLand=()=>selected==="land",setCategory=()=>{selected=null;pathAnchor=null},choose=id=>{selected=id;pathAnchor=null;equipped.push(id)},commitPath=(a,b)=>laid.push([a,b]),build=p=>inspected.push(p);'+helpers+mobileScope+mobileHelpers+events+';return {set:id=>{selected=id;pathAnchor=null},selected:()=>selected}})()',rc);
  const click=(x,y,type='mouse')=>{for(const name of ['pointerdown','pointerup'])accessHandlers[name]({pointerType:type,pointerId:1,button:0,clientX:x,clientY:y,altKey:false,preventDefault(){}})};
  const center=t=>[(t.x+.5)*20,(t.z+.5)*20];
  click(...center(entry));assert.equal(api.selected(),'queue');assert.equal(laid.length,0);assert.equal(inspected.length,0);
  click(...center(exit),'touch');assert.equal(api.selected(),'plaza');assert.equal(laid.length,0);
- click(...center(exit));assert.equal(laid.length,1,'equipped plaza still places normally');
+ click(...center(exit));assert.equal(laid.length,0,'first click selects start');click(...center(exit));assert.equal(laid.length,1,'second click lays one tile');
  api.set(null);click(62,92);assert.equal(api.selected(),'queue','floating marker selects queue');
  click(62,92);assert.equal(laid.length,1,'same tool warning does not lay a tile');
  api.set('tree');click(...center(exit));assert.equal(api.selected(),'tree','non-path tool not interrupted');

@@ -63,7 +63,7 @@ assert(!footerNode.hidden);
 
 const movingPark=M.defaults();
 const paving=M.place(movingPark,'plaza',7,8).build;
-const bench=M.place(movingPark,'bench',7,8).build;
+assert(!M.place(movingPark,'bench',7,8).ok);const bench={id:'bench',x:7,z:8,rot:0};movingPark.builds.push(bench);
 M.place(movingPark,'tree',9,8);
 movingPark.cash=0;
 const beforeMove=structuredClone(movingPark);

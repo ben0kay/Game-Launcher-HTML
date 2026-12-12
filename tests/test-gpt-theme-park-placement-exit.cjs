@@ -6,7 +6,7 @@ const build=app.slice(app.indexOf(' function build(p,touch=false,tile=tileAt(p))
 const clear=app.slice(app.indexOf(' function clearTool(){'),app.indexOf(' function choose('));
 const categorySource=app.slice(app.indexOf(' function setCategory('),app.indexOf(' function tileAt('));
 const harness=new Function('M',`
- let selected=null,category=null,trackEdit=null,moving=null,removing=false,patrolDraft=null,lastPointer=null,mobileTile=null,mobilePan=false,ghost=null,rotation=0,manualRotation=false,pathDrag=null,pendingDemolition=null;
+ let selected=null,category=null,trackEdit=null,moving=null,removing=false,patrolDraft=null,lastPointer=null,mobileTile=null,mobilePan=false,ghost=null,rotation=0,manualRotation=false,pathDrag=null,pathAnchor=null,pendingDemolition=null;
  let rebuilds=0,notices=[],inspections=0,hud=true,footer=false,sceneryGroup='flowers';
  const nodes={},$=id=>nodes[id]??(nodes[id]={hidden:false,setAttribute(){}});
  const document={querySelectorAll:()=>[]},canvas={classList:{remove(){}}};

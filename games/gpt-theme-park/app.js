@@ -43,6 +43,7 @@
  function pathPlan(a,b){if(!isQueue())return M.pathRect(state,selected,a,b,occupied);const plan=M.queuePlan(state,a,b,occupied);if(plan.ok&&queueBusy(M.queueStart(state,a,occupied)))return {...plan,ok:false,reason:'Close ride and let guests finish before extending queue'};return plan}
  // Queue handles share the model's authoritative endpoints, not the warning icons.
  const touchUI=matchMedia('(any-pointer: coarse)');
+ let pathAnchor=null;
  let queueTargetRevision=-1,queueTargets=[];
  function queueHandles(){
   if(queueTargetRevision!==revision){
@@ -72,11 +73,23 @@
   const t=tileAt(p);
   if(!t||!drag?.touchQueue)return t;
   const a=drag.start,dx=t.x-a.x,dz=t.z-a.z;
-  // Straight segments remain mandatory. Snap touch drags to the dominant tile axis.
+  // Straight segments remain mandatory. Snap touch endpoints to the dominant tile axis.
   return Math.abs(dx)>=Math.abs(dz)?{x:t.x,z:a.z}:{x:a.x,z:t.z};
  }
  // Tap a ride access tile or its floating warning to equip the appropriate path.
- // Keep overlays pointer-transparent so camera pans and touch queue drags still work.
+ // Keep overlays pointer-transparent so camera pans and touch path taps still work.
+ function pathClick(p,touch=false){
+  let t=tileAt(p);if(!t)return;
+  if(!pathAnchor){
+   if(isQueue()&&touch)t=touchQueueStart(p,t);
+   if(!t||!M.owned(state,t.x,t.z))return;
+   if(isQueue()){const q=M.queueStart(state,t,occupied);if(!q||queueBusy(q))return}
+   pathAnchor={start:t,touchQueue:touch&&isQueue()};lastPointer=p;updateGhost();invalidate();return;
+  }
+  const start=pathAnchor.start,end=pathEnd(p,pathAnchor);
+  if(commitPath(start,end)){pathAnchor=null;lastPointer=null}
+  updateGhost();invalidate();
+ }
  function equipRideAccess(p){
   if(trackEdit||moving||removing||patrolDraft||(selected&& !isPath()))return false;
   let port=null,owner=null,markerHit=false,best=Infinity;
@@ -203,8 +216,8 @@
   toast('Saved '+result.name);
  }
  function statusText(text,invalid=false){status.textContent=text;status.classList.toggle('invalid',invalid)}
- function clearTool(){mobileTile=null;mobilePan=false;pendingDemolition=null;trackEdit=null;moving=null;$('track-undo').hidden=true;$('access-legend').hidden=true;selected=null;removing=false;rotation=0;manualRotation=false;ghost=null;pathDrag=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','true');canvas.classList.remove('building');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed','false');syncPlacement();syncMobileControls();statusText(baseStatus());invalidate()}
- function choose(id){closeStaff();if(!S.available){toast('3D rendering is unavailable on this device');return}if(selected===id){clearTool();return}if(trackEdit)clearTool();selected=id;mobileTile=null;mobilePan=false;removing=false;rotation=0;manualRotation=false;pathDrag=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','false');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed',String(b.dataset.build===id));canvas.classList.add('building');syncPlacement();if(mobilePreview())seedMobileTile();updateGhost();invalidate()}
+ function clearTool(){mobileTile=null;mobilePan=false;pendingDemolition=null;trackEdit=null;moving=null;$('track-undo').hidden=true;$('access-legend').hidden=true;selected=null;removing=false;rotation=0;manualRotation=false;ghost=null;pathDrag=null;pathAnchor=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','true');canvas.classList.remove('building');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed','false');syncPlacement();syncMobileControls();statusText(baseStatus());invalidate()}
+ function choose(id){closeStaff();if(!S.available){toast('3D rendering is unavailable on this device');return}if(selected===id){clearTool();return}if(trackEdit)clearTool();selected=id;mobileTile=null;mobilePan=false;removing=false;rotation=0;manualRotation=false;pathDrag=null;pathAnchor=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','false');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed',String(b.dataset.build===id));canvas.classList.add('building');syncPlacement();if(mobilePreview())seedMobileTile();updateGhost();invalidate()}
  const sceneryThumbs=new Map();let sceneryGroup='trees';
  function makeItem(c,id,name,subtitle){const row=document.createElement('button');row.type='button';row.className='item';const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');const illustrated=id&&['garden','plaza','queue','carousel','ferris_wheel','coaster','splash','lemonade','burger','restaurant','balloon_shop','restroom','tree','flower','bench'].includes(id);icon.setAttribute('class',illustrated?'item-art':'icon');icon.setAttribute('aria-hidden','true');const use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href',illustrated?'#art-'+id:'#i-'+c.icon);icon.append(use);const text=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=name;small.textContent=subtitle;text.append(strong,small);
   let art=icon;if(id&&['scenery','carnival','play'].includes(M.items[id]?.cat)&&S.preview){let src=sceneryThumbs.get(id);if(!src){const cv=document.createElement('canvas');cv.width=128;cv.height=80;try{S.preview({id,x:0,z:0,rot:0},cv);src=cv.toDataURL();sceneryThumbs.set(id,src)}catch{}}if(src){art=document.createElement('img');art.className='scenery-thumb';art.src=src;art.alt='';art.draggable=false}}
@@ -276,10 +289,11 @@
   if(b){ghost={demolition:true,f:M.footprint(b.id,b.x,b.z,b.rot)};statusText('Remove '+M.items[b.id].name+' · '+(M.items[b.id].cat==='paths'?'Click to remove':'Click to review')+' · Drag for area');return}
   statusText('Bulldozer · Click an object or drag a rectangle');return;
  }
- const i=M.items[selected];if(!t){statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+(isQueue()?(phone.matches||touchUI.matches?' / tile · Drag blue handle · Elsewhere pan':' / tile · Start at blue ride entrance or queue end'):isPath()?' / tile · Drag a rectangle':mobilePreview()?' · Drag anywhere to position · Place to build':i.ports?' · Blue IN / orange OUT · Scroll/R rotates':i.cat==='shops'?' · Move near paving to snap':i.cat==='scenery'?' · Tap grass or public paving':' · Tap grass to build'));return}
- if(isPath()){const a=pathDrag?.start||t,end=pathDrag?pathEnd(lastPointer,pathDrag):t,r=pathPlan(a,end);
-  if(isQueue()&&!pathDrag){const q=M.queueStart(state,t,occupied);const busy=queueBusy(q);ghost={ok:!!q&&!busy,f:{x:t.x,z:t.z,w:1,h:1},queue:true,tiles:[t]};statusText(q?(busy?'Close ride and let guests finish before extending queue':q.complete?'Connected · drag to extend the free end':'Drag from here in a straight line'):'Start at blue ride entrance or free queue end',!q||busy);return}
-  ghost=r.f?{ok:r.ok,f:r.f,path:!isQueue(),queue:isQueue(),tiles:r.tiles}:null;statusText(r.ok?r.count+' tile'+(r.count===1?'':'s')+' · $'+r.cost.toLocaleString('en-US')+' · '+(isQueue()?r.reason:'Release to build'):r.reason,!r.ok);return}
+ const i=M.items[selected];if(!t&&!(isPath()&&pathAnchor)){statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+(isQueue()?' / tile · Select blue entrance or queue end':isPath()?' / tile · Select start, then end':mobilePreview()?' · Drag anywhere to position · Place to build':i.ports?' · Blue IN / orange OUT · Scroll/R rotates':i.cat==='shops'?' · Move near paving to snap':i.cat==='scenery'?' · Tap grass':' · Tap grass to build'));return}
+ if(isPath()){const a=pathAnchor?.start||t,end=pathAnchor?(pathEnd(lastPointer,pathAnchor)||a):t,r=pathPlan(a,end);
+  if(pathAnchor&&!lastPointer){ghost={ok:true,f:{x:a.x,z:a.z,w:1,h:1},path:!isQueue(),queue:isQueue(),tiles:[a]};statusText('Start selected · Select end to build');return}
+  if(isQueue()&&!pathAnchor){const q=M.queueStart(state,t,occupied);const busy=queueBusy(q);ghost={ok:!!q&&!busy,f:{x:t.x,z:t.z,w:1,h:1},queue:true,tiles:[t]};statusText(q?(busy?'Close ride and let guests finish before extending queue':q.complete?'Connected · select to extend':'Select start of straight segment'):'Start at blue ride entrance or free queue end',!q||busy);return}
+  ghost=r.f?{ok:r.ok,f:r.f,path:!isQueue(),queue:isQueue(),tiles:r.tiles}:null;statusText(r.ok?r.count+' tile'+(r.count===1?'':'s')+' · $'+r.cost.toLocaleString('en-US')+' · '+(pathAnchor?'Select end to build':'Select start'):r.reason,!r.ok);return}
  const r=M.check(state,selected,t.x,t.z,t.rot,occupied);
  const paving=M.usesFrontage(selected)&&M.shopPaving(state,t,occupied);
  ghost={ok:r.ok,f:M.footprint(selected,t.x,t.z,t.rot),ports:i.ports?M.ports(selected,t.x,t.z,t.rot):undefined,shop:paving?M.shopFront(t):null,facing:M.placementFacing(selected,M.footprint(selected,t.x,t.z,t.rot),t.rot),rot:t.rot};
@@ -337,7 +351,7 @@
  $('demolition-cancel').onclick=()=>demolitionDialog.close();
  $('demolition-confirm').onclick=()=>{if(!pendingDemolition)return;const plan=M.demolitionPlan(state,pendingDemolition.objects);if(applyDemolition(plan))demolitionDialog.close();else demolitionDialog.close()};
  demolitionDialog.addEventListener('close',()=>{pendingDemolition=null;lastPointer=null;updateGhost();invalidate()});
- function commitPath(start,end){if(!start||!end||!isPath())return;const queue=isQueue();if(queue){const preview=pathPlan(start,end);if(!preview.ok){toast(preview.reason);updateGhost();invalidate();return}}const r=queue?M.placeQueue(state,start,end):M.placePaths(state,selected,start,end);if(!r.ok){toast(r.reason);updateGhost();invalidate();return}pathFX.add(r.tiles,performance.now(),settings.pathMotion);lastPointer=null;rebuild();toast((queue?'Laid queue · ':'Laid ')+r.count+' tile'+(r.count===1?'':'s')+' · $'+r.cost.toLocaleString('en-US')+(queue&&r.reason==='Connect to public path'?' · Connected':''))}
+ function commitPath(start,end){if(!start||!end||!isPath())return;const queue=isQueue();if(queue){const preview=pathPlan(start,end);if(!preview.ok){toast(preview.reason);updateGhost();invalidate();return}}const r=queue?M.placeQueue(state,start,end):M.placePaths(state,selected,start,end);if(!r.ok){toast(r.reason);updateGhost();invalidate();return}pathFX.add(r.tiles,performance.now(),settings.pathMotion);pathAnchor=null;lastPointer=null;rebuild();toast((queue?'Laid queue · ':'Laid ')+r.count+' tile'+(r.count===1?'':'s')+' · $'+r.cost.toLocaleString('en-US')+(queue&&r.reason==='Connect to public path'?' · Connected':''));return true}
  function commitLand(start,end,drag){
   if(!end&&!drag?.plots)return;
   extendLandStroke(drag,end);
@@ -1051,7 +1065,7 @@
  canvas.addEventListener('pointerdown',e=>{
   if(!active()||e.button>2)return;e.preventDefault();
   if(!pointers.size){gesture=e.button!==0||e.altKey;pinchDistance=0;touchLocked=false;pathDrag=null}
-  const p=point(e),touch=e.pointerType==='touch',record={...p,startX:p.x,startY:p.y,button:e.button,touch,queuePan:false};
+  const p=point(e),touch=e.pointerType==='touch',record={...p,startX:p.x,startY:p.y,button:e.button,touch};
   pointers.set(e.pointerId,record);try{canvas.setPointerCapture(e.pointerId)}catch{}
    if(touch)touchSeen=true;else if(!touchLocked)mobileTile=null;
    if(pointers.size>1){gesture=true;touchLocked=true;pathDrag=null;const a=[...pointers.values()];pinchDistance=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);lastPointer=null;updateGhost();invalidate();return}
@@ -1059,12 +1073,11 @@
    // Record the starting tile and ground contact; never jump the preview under a finger.
    if(touch&&mobilePreview()){startMobileDrag(record,p);lastPointer=null;updateGhost();invalidate();return}
   else if(removing&&!gesture&&e.button===0){const start=tileAt(p);if(start)pathDrag={start,pointerId:e.pointerId,demolition:true}}
-  else if((isPath()||isLand())&&!gesture&&e.button===0){
-   let start=tileAt(p);
-   if(touch&&isQueue()){start=touchQueueStart(p,start);record.queuePan=!start}
-   if(start){pathDrag={start,pointerId:e.pointerId,touchQueue:touch&&isQueue()};if(isLand()&&landMode==='brush'){pathDrag.plots=new Map();extendLandStroke(pathDrag,start)}}
+  else if(isLand()&&!gesture&&e.button===0){
+   const start=tileAt(p);
+   if(start){pathDrag={start,pointerId:e.pointerId};if(isLand()&&landMode==='brush'){pathDrag.plots=new Map();extendLandStroke(pathDrag,start)}}
   }
-  lastPointer=record.queuePan||gesture?null:p;updateGhost();invalidate()
+  lastPointer=gesture?null:p;updateGhost();invalidate()
  });
  canvas.addEventListener('pointermove',e=>{
   if(!active())return;const p=point(e),old=pointers.get(e.pointerId);
@@ -1086,7 +1099,7 @@
     if(gesture){if(old.button===1)S.pan(dx,dy);else if(old.button===2){if(old.moved||Math.hypot(p.x-old.startX,p.y-old.startY)>5){S.rotate((old.moved?dx:p.x-old.startX)*.008)}}else if(e.altKey)S.rotate(dx*.008);else if(old.touch&&!wasGesture)S.pan(p.x-old.startX,p.y-old.startY);else S.pan(dx,dy)}
    }
    canvas.classList.toggle('dragging',gesture);
-   if((old.touch&&(gesture||old.queuePan))||old.button===1||old.button===2)lastPointer=null;
+   if((old.touch&&gesture)||old.button===1||old.button===2)lastPointer=null;
   }
   if(pathDrag?.pointerId===e.pointerId&&pathDrag.plots&&!gesture)extendLandStroke(pathDrag,tileAt(p));
   updateGhost();invalidate()
@@ -1096,18 +1109,17 @@
    if(touchLocked){pathDrag=null;lastPointer=null;if(!pointers.size)resetPointerGesture();else if(pointers.size===2){const a=[...pointers.values()];pinchDistance=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}updateGhost();invalidate();return}
    if(old.touch&&(mobilePan&&placementActive()||mobilePreview())){if(!cancel&&active()&&!mobilePan&&mobilePreview()&&(old.moved||Math.hypot(e.clientX-old.startX,e.clientY-old.startY)>8))positionMobile(point(e),old.previewDrag);if(!pointers.size)resetPointerGesture();lastPointer=null;updateGhost();invalidate();return}
    if(!cancel&&old.button===2&&!old.moved&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=5&&(trackEdit||moving||selected||removing||patrolDraft)){gesture=true;pathDrag=null;lastPointer=null;if(trackEdit){undoPoint();updateGhost();invalidate()}else if(patrolDraft){patrolDraft=null;paintStaff();invalidate()}else setCategory(null)}
-  else if(!cancel&&!gesture&&!pointers.size&&old.button===0&&!old.moved&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=(old.touch?8:5)&&equipRideAccess(point(e))){pathDrag=null;}
+  else if(!cancel&&!gesture&&!pointers.size&&old.button===0&&!old.moved&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=(old.touch?8:5)&&(!isPath()||!pathAnchor)&&equipRideAccess(point(e))){pathDrag=null;}
   else if(pathDrag?.pointerId===e.pointerId){
    const drag=pathDrag,start=drag.start;pathDrag=null;
    if(!cancel&&!gesture&&!pointers.size&&active()){
     const end=pathEnd(point(e),drag);
     if(drag.demolition){if(end&&(old.moved||end.x!==start.x||end.z!==start.z)){const selection=M.demolitionSelection(state,start,end);requestDemolition(selection.objects,true)}else build(point(e),old.touch);}
     else {
-    // A tap on an existing endpoint is a harmless no-op; a fresh entrance can lay one tile.
-    if(!(drag.touchQueue&&end&&end.x===start.x&&end.z===start.z&&M.queueStart(state,start,occupied)?.chain.length))(isLand()?commitLand:commitPath)(start,end,drag);
+    commitLand(start,end,drag);
     }
    }else{updateGhost();invalidate()}
-  }else if(!cancel&&!gesture&&!pointers.size&&old.button===0&&!old.queuePan&&active())build(point(e),e.pointerType==='touch');
+  }else if(!cancel&&!gesture&&!pointers.size&&old.button===0&&!old.moved&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=(old.touch?8:5)){if(isPath())pathClick(point(e),old.touch);else build(point(e),old.touch);}
   if(!pointers.size)resetPointerGesture()
   if(e.pointerType==='touch'){lastPointer=null;updateGhost();invalidate()}
  }

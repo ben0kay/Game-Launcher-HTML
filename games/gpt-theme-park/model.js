@@ -374,7 +374,7 @@ const ParkModel=(()=>{
  const f=footprint(id,x,z,rot);if(!f||!Number.isInteger(x)||!Number.isInteger(z)||!Number.isInteger(rot)||rot<0||rot>3)return {ok:false,reason:'Invalid footprint'};
  if(id==='land')return {ok:false,reason:'Use the land purchase tool'};
  if(!inside(x,z)||!inside(x+f.w-1,z+f.h-1))return {ok:false,reason:'Outside owned park land'};
- for(let Z=z;Z<z+f.h;Z++)for(let X=x;X<x+f.w;X++){if(!owned(s,X,Z))return {ok:false,reason:'Outside owned park land'};if(reserved(X,Z)&&items[id].cat!=='paths')return {ok:false,reason:'Keep the entrance clear'};const k=tileKey({x:X,z:Z}),base=s.builds[map.get(k)];if(map.has(k)&&!(items[id].cat==='scenery'&&publicPath(base?.id)&&!map.scenery?.has(k)))return {ok:false,reason:'Space already occupied'}}
+ for(let Z=z;Z<z+f.h;Z++)for(let X=x;X<x+f.w;X++){if(!owned(s,X,Z))return {ok:false,reason:'Outside owned park land'};if(reserved(X,Z)&&items[id].cat!=='paths')return {ok:false,reason:'Keep the entrance clear'};const k=tileKey({x:X,z:Z}),base=s.builds[map.get(k)];if(map.has(k)&&!(ignoreCash&&items[id].cat==='scenery'&&publicPath(base?.id)&&!map.scenery?.has(k)))return {ok:false,reason:'Space already occupied'}}
  if(!ignoreCash){
   if(id==='queue')return {ok:false,reason:'Start a queue from a ride entrance'};
   const access=accessMap(s),channels=tracks(s.builds);
@@ -511,13 +511,13 @@ const ParkModel=(()=>{
   r.build=newBuild(s,id,x,z,rot);s.builds.push(r.build);s.cash-=items[id].cost;return r;
  }
  // Fill the available tiles in a bounded rectangle with one transaction.
- const PATH_LIMIT=16;
+ const PATH_LIMIT=64;
  function pathRect(s,id,a,b,map=occupancy(s)){
   if(!a||!b||![a.x,a.z,b.x,b.z].every(Number.isInteger)||!items[id]||!publicPath(id))return {ok:false,reason:'Invalid path selection',f:null,tiles:[],cost:0};
   const f={x:Math.min(a.x,b.x),z:Math.min(a.z,b.z),w:Math.abs(a.x-b.x)+1,h:Math.abs(a.z-b.z)+1};
   const fail=reason=>({ok:false,reason,f,tiles:[],count:0,cost:0});
   if(!inside(f.x,f.z)||!inside(f.x+f.w-1,f.z+f.h-1))return fail('Outside park boundary');
-  if(f.w>PATH_LIMIT||f.h>PATH_LIMIT)return fail('Maximum 16 × 16 tiles per drag');
+  if(f.w>PATH_LIMIT||f.h>PATH_LIMIT)return fail('Maximum '+PATH_LIMIT+' × '+PATH_LIMIT+' tiles per selection');
   const tiles=[],access=accessMap(s),drafts=tracks(s.builds.filter(b=>b.route&&!b.route.complete));
   for(let z=f.z;z<f.z+f.h;z++)for(let x=f.x;x<f.x+f.w;x++){
    const k=tileKey({x,z});
@@ -527,9 +527,9 @@ const ParkModel=(()=>{
   const count=tiles.length,cost=count*items[id].cost;
   if(!count)return fail('No open tiles to pave');
   if(s.cash<cost)return {ok:false,reason:'Not enough cash',f,tiles,count,cost};
-  // Order the visual cascade from the pointer-down corner, even on reverse drags.
+  // Order the visual cascade from the selected start corner.
   tiles.sort((p,q)=>(Math.abs(p.x-a.x)+Math.abs(p.z-a.z))-(Math.abs(q.x-a.x)+Math.abs(q.z-a.z)));
-  return {ok:true,reason:'Release to build',f,tiles,count,cost};
+  return {ok:true,reason:'Select end to build',f,tiles,count,cost};
  }
  function placePaths(s,id,a,b){const r=pathRect(s,id,a,b);if(!r.ok)return r;s.builds.push(...r.tiles);s.cash-=r.cost;return r}
  function queueChain(s,owner){return s.builds.filter(b=>b.id==='queue'&&b.owner===owner).sort((a,b)=>a.order-b.order)}
@@ -554,7 +554,7 @@ const ParkModel=(()=>{
   const q=queueStart(s,a,map);if(!q)return fail('Start at a ride entrance or queue endpoint');
   // An existing public connection is provisional: only the final chain tile connects.
   const dx=Math.sign(b.x-a.x),dz=Math.sign(b.z-a.z),len=Math.abs(b.x-a.x)+Math.abs(b.z-a.z);
-  if(len+(q.chain.length?0:1)>PATH_LIMIT)return fail('Maximum 16 tiles per drag');
+  if(len+(q.chain.length?0:1)>PATH_LIMIT)return fail('Maximum '+PATH_LIMIT+' tiles per segment');
   const tiles=[],access=accessMap(s),channels=tracks(s.builds),start=q.chain.length?1:0,owner=ownerKey(q.ride);
   for(let n=start;n<=len;n++){
    const x=a.x+dx*n,z=a.z+dz*n,existing=at(s,map,x,z),p=access.get(tileKey({x,z}));
@@ -564,7 +564,7 @@ const ParkModel=(()=>{
    
    tiles.push({id:'queue',x,z,rot:0,owner,order:q.chain.length+tiles.length});
   }
-  if(!tiles.length)return fail('Drag outward from the queue endpoint');
+  if(!tiles.length)return fail('Choose an end beyond the queue endpoint');
   const cost=tiles.length*items.queue.cost;if(cost>s.cash)return fail('Not enough cash');
   return {ok:true,reason:publicNeighbors(s,map,tiles.at(-1)).length?'Connect to public path':'Extend queue',f,tiles,count:tiles.length,cost};
  }
