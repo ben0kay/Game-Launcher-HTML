@@ -155,7 +155,8 @@ const ParkModel=(()=>{
  land:{name:'Buy land',cat:'manage',w:PLOT,h:PLOT,cost:PLOT_PRICE,tags:['land-expansion']},
  garden:{name:'Garden path',cat:'paths',w:1,h:1,cost:30,tags:['public-path', 'garden-path']},plaza:{name:'Plaza paving',cat:'paths',w:1,h:1,cost:50,tags:['public-path', 'plaza-paving']},queue:{name:'Queue path',cat:'paths',w:1,h:1,cost:40,tags:['queue-path']},
  coaster:{name:'Skyloop',cat:'rides',maintenanceStats:{durability:45,resistance:45},w:12,h:12,cost:8500,height:15,construction:{shell:6,finish:10},ride:{kind:'coaster',appeal:['thrill'],price:9,duration:22,slots:Array.from({length:12},(_,i)=>({car:Math.floor(i/4),forward:i%4<2?.43:-.43,lateral:i%2?.32:-.32,y:.63,accessible:false}))},ports:[{role:'entrance',x:2,z:12,dx:0,dz:1,apron:3},{role:'exit',x:9,z:12,dx:0,dz:1,apron:3}]},
- ferris_wheel:{name:'Ferris wheel',cat:'rides',maintenanceStats:{durability:55,resistance:55},w:6,h:4,cost:4200,construction:{shell:6,finish:8,style:'assembly',lift:6.6},height:11.3,ride:{kind:'ferris',appeal:['gentle','family'],price:6,duration:32,wheel:{cars:8,radius:4.5,hub:6.45,moveSeconds:1.8,dwellSeconds:2.5},slots:Array.from({length:16},(_,i)=>({car:Math.floor(i/2),x:i%2?.38:-.38,y:-1.22,z:0,accessible:false}))},ports:[{role:'entrance',x:1,z:4,dx:0,dz:1,apron:2},{role:'exit',x:4,z:4,dx:0,dz:1,apron:2}]},
+ ferris_wheel:{name:'Ferris wheel',cat:'rides',maintenanceStats:{durability:55,resistance:55},w:8,h:4,cost:4200,construction:{shell:6,finish:8,style:'assembly',lift:8.4},height:14.9,ride:{kind:'ferris',appeal:['gentle','family'],price:6,duration:32,wheel:{cars:8,radius:6.25,hub:8.20,moveSeconds:1.8,dwellSeconds:2.5},slots:Array.from({length:16},(_,i)=>({car:Math.floor(i/2),x:i%2?.38:-.38,y:-1.22,z:0,accessible:false}))},ports:[{role:'entrance',x:1,z:4,dx:0,dz:1,apron:2},{role:'exit',x:6,z:4,dx:0,dz:1,apron:2}]},
+ ferris_wheel_legacy:{name:'Ferris wheel',cat:'rides',maintenanceStats:{durability:55,resistance:55},w:6,h:4,cost:4200,construction:{shell:6,finish:8,style:'assembly',lift:6.6},height:11.3,ride:{kind:'ferris',appeal:['gentle','family'],price:6,duration:32,wheel:{cars:8,radius:4.5,hub:6.45,moveSeconds:1.8,dwellSeconds:2.5},slots:Array.from({length:16},(_,i)=>({car:Math.floor(i/2),x:i%2?.38:-.38,y:-1.22,z:0,accessible:false}))},ports:[{role:'entrance',x:1,z:4,dx:0,dz:1,apron:2},{role:'exit',x:4,z:4,dx:0,dz:1,apron:2}]},
  carousel:{name:'Merry-go-round',cat:'rides',maintenanceStats:{durability:50,resistance:60},w:4,h:4,cost:2500,construction:{shell:4,finish:6,style:'assembly',lift:0.5},height:5.5,ride:{appeal:['gentle','family'],price:5,duration:12,spinRate:.68,slots:Array.from({length:8},(_,i)=>({x:Math.cos(i*Math.PI/4)*2.5,z:Math.sin(i*Math.PI/4)*2.5,y:i===0?.48:1.36,accessible:i===0}))},ports:[{role:'entrance',x:0,z:4,dx:0,dz:1,apron:2},{role:'exit',x:3,z:4,dx:0,dz:1,apron:2}]},
  splash:{name:'Splash Ride',cat:'rides',maintenanceStats:{durability:50,resistance:50},w:6,h:4,cost:4200,construction:{shell:5,finish:5,style:'assembly',lift:3.2},height:5.8,
   track:{launch:1,return:4,dock:1,speed:2.7},
@@ -483,7 +484,7 @@ const ParkModel=(()=>{
  }
  function newBuild(s,id,x,z,rot){
   const build={id,x,z,rot},duration=constructionTime(id);
-  if(id==='recruitment'||id==='staff_lounge')build.layout=2;
+  if(id==='recruitment'||id==='staff_lounge'||id==='ferris_wheel')build.layout=2;
   if(duration)build.completesAt=s.minutes+duration;
   if(items[id].track)build.route={points:[],complete:false};
   return build;
@@ -586,7 +587,7 @@ const ParkModel=(()=>{
  }
  function structureMovePlan(s,b,t,rot=b.rot,edit=prepareStructureEdit(s,b,{move:true}),lockRotation=false){
   if(!edit.ok)return edit;
-  const id=b.id==='recruitment_legacy'?'recruitment':b.id==='staff_lounge_legacy'?'staff_lounge':b.id,item=items[id];
+  const id=b.id==='recruitment_legacy'?'recruitment':b.id==='staff_lounge_legacy'?'staff_lounge':b.id==='ferris_wheel_legacy'?'ferris_wheel':b.id,item=items[id];
   // Geometry applies the normal construction rules. Relocating has no purchase cost.
   const work={...s,builds:edit.builds,cash:Math.max(s.cash,item.cost)},map=occupancy(work);
   const target=usesFrontage(id)?shopPlacement(work,id,t,rot,map,lockRotation):
@@ -637,7 +638,7 @@ const ParkModel=(()=>{
   }
   if(parcels.length)out.parcels=parcels;
  }
- const routes=[];const map=new Map();for(const raw of s.builds){if(!raw)return null;const b=raw.id==='recruitment'&&raw.layout!==2?{...raw,id:'recruitment_legacy'}:raw.id==='staff_lounge'&&raw.layout!==2?{...raw,id:'staff_lounge_legacy'}:s.version<3&&raw.id==='queue'?{...raw,id:'plaza'}:raw;const r=check(out,b.id,b.x,b.z,b.rot,map,true);if(!r.ok)return null;const n=out.builds.length,entry={id:b.id,x:b.x,z:b.z,rot:b.rot};if(b.id==='recruitment'||b.id==='staff_lounge')entry.layout=2;if(constructing(b)&&b.completesAt>out.minutes)entry.completesAt=Math.min(b.completesAt,out.minutes+constructionTime(b.id));if(items[b.id].track)routes.push([entry,b.route]);setGuestPrice(entry,b.price);if(items[b.id].carnival)copyCarnivalSettings(entry,b);if(typeof b.open==='boolean')entry.open=b.open;copyLifecycle(entry,b);if(b.id==='queue'){if(typeof b.owner!=='string'||!Number.isInteger(b.order)||b.order<0)return null;entry.owner=b.owner;entry.order=b.order}for(const key of Object.keys(visitLimits))setVisitSetting(entry,key,b[key]);out.builds.push(entry);register(map,entry,n)}
+ const routes=[];const map=new Map();for(const raw of s.builds){if(!raw)return null;const b=raw.id==='recruitment'&&raw.layout!==2?{...raw,id:'recruitment_legacy'}:raw.id==='staff_lounge'&&raw.layout!==2?{...raw,id:'staff_lounge_legacy'}:raw.id==='ferris_wheel'&&raw.layout!==2?{...raw,id:'ferris_wheel_legacy'}:s.version<3&&raw.id==='queue'?{...raw,id:'plaza'}:raw;const r=check(out,b.id,b.x,b.z,b.rot,map,true);if(!r.ok)return null;const n=out.builds.length,entry={id:b.id,x:b.x,z:b.z,rot:b.rot};if(b.id==='recruitment'||b.id==='staff_lounge'||b.id==='ferris_wheel')entry.layout=2;if(constructing(b)&&b.completesAt>out.minutes)entry.completesAt=Math.min(b.completesAt,out.minutes+constructionTime(b.id));if(items[b.id].track)routes.push([entry,b.route]);setGuestPrice(entry,b.price);if(items[b.id].carnival)copyCarnivalSettings(entry,b);if(typeof b.open==='boolean')entry.open=b.open;copyLifecycle(entry,b);if(b.id==='queue'){if(typeof b.owner!=='string'||!Number.isInteger(b.order)||b.order<0)return null;entry.owner=b.owner;entry.order=b.order}for(const key of Object.keys(visitLimits))setVisitSetting(entry,key,b[key]);out.builds.push(entry);register(map,entry,n)}
  const access=accessMap(out);for(const b of out.builds)if(items[b.id].cat==='scenery'&&cells(footprint(b.id,b.x,b.z,b.rot)).some(k=>access.has(k)))return null;
  const validation={parcels:out.parcels,builds:out.builds.filter(b=>!publicPath(b.id))};
  for(const [b,raw] of routes){

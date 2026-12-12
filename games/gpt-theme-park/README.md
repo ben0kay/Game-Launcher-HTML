@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.71
+# GPT Theme Park — v0.5.72
 
 Panels can opt into the shared entrance in `navy.css` with `data-panel-enter="left"`, `"right"`, or `"bottom"`. The panel keeps its existing visibility and focus handling. Entrances respect the system reduced-motion preference.
 
@@ -371,3 +371,7 @@ A single shared condition label and colour-coded meter replaces duplicate ride c
 ## v0.5.70 — Usage-based ride wear
 
 Ride wear now uses the existing ride registry: idle/unconnected 0.10×, boarding with passengers 0.15×, moving empty 0.25×, moving occupied 0.65× + 0.45× seat occupancy, stationary closed 0.05×. A moving ride finishing safe evacuation still incurs movement/load wear. The legacy registry-free wear call retains normal open base rate for compatibility. Non-ride wear, random variation, durability, resistance, breakdown probability, repairs and saved conditions are unchanged. Focused regression checks cover these rates; phone verification outstanding.
+
+## v0.5.72 — Grand Ferris wheel
+
+New Ferris wheels occupy 8 × 4 tiles (16 × 8 world units), with radius 6.25 instead of 4.5, hub height 8.20 instead of 6.45, taller braced supports, decorative rim rings, golden accents, fixed decorative bulbs, landscaped boarding plaza and trimmed open gondolas. Eight two-seat gondolas, price, timing, durability and resistance unchanged. New builds carry layout:2; previous unversioned ferris_wheel saves migrate to ferris_wheel_legacy (6 × 4) with unchanged port positions and condition. Moving an old wheel upgrades to the new footprint using existing placement checks and queue rebuilding. Both rim variants are cached; pose, preview and construction reuse the catalogue dimensions. Browser visual verification outstanding.
