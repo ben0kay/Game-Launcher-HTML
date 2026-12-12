@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.28
+# GPT Theme Park — v0.5.29
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -211,3 +211,7 @@ Place Water Blaster Race from **Carnival** with any tile along the booth's front
 ## v0.5.28 — Recruitment Centre interface
 
 Recruitment now uses a wider responsive management dialog with six keyboard-accessible role tabs, local illustrated mechanic portraits keyed to stable candidate IDs, available applicant count and current park funds. Mechanic hiring, costs, walking pace, hunger and saved staff records are unchanged. Janitor, Security, Medic, Scientist and Entertainer tabs are previews only; no new simulation roles are enabled. The offline shell version is updated alongside the CSS and script.
+
+## v0.5.29 — Shared perimeter hoarding
+
+Closed attractions receive continuous 2.65-world-unit-high blue-grey construction panels within their rotated footprint, with the original striped entrance warning retained. Walls appear after the existing closure/evacuation lifecycle completes, and reopen removes them. Every already-staged construction site (Skyloop, Balloon gift shop and Recruitment Centre) immediately receives the same panels. On completion, seeded shuffled pairs sink in staggered groups over 3.2 park minutes (1.6 seconds at normal speed). Animation obeys pause/speed and decorative-motion settings. Geometry is cached per active site and closed walls are batched; no per-frame mesh rebuild for wall removal. Existing instant-build items, simulation timings, routing and saves are unchanged. Live browser testing remains outstanding.

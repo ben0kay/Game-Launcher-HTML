@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.27. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.29. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -439,3 +439,7 @@ Ferris wheel cabin clearance polished in v0.5.26; open cabins leave passengers v
 **Implemented** · `carnival_water_blaster`
 
 Carnival Games use plaza frontage and reserve a short line before guests travel. Water Blaster Race uses up to four stations, starts with smaller groups after a brief wait, and applies shared visitor stamina and happiness. Price, line capacity, condition and operating totals persist in the park save.
+
+### Shared construction and closure hoarding
+
+**Implemented — browser verification outstanding** · v0.5.29. Continuous tall panels inside building footprints, full construction coverage, deterministic staggered pair removal, motion settings and cached meshes. Entrance signs and existing closure safety preserved. Instant-placement items retain their current behavior.

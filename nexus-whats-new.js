@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-hoarding","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.29 adds full-height perimeter hoarding to closed attractions and staged construction, with staggered panel removal.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-recruitment-ui","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.28 expands recruitment with six role tabs, illustrated mechanic portraits and clearer applicant cards.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-carnival-games","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.27 adds the Carnival Games category and Water Blaster Race, with plaza access, short reserved lines and four animated stations.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-ferris-cabins","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.26 refines Ferris wheel gondola seating and headroom while retaining indexed boarding.","href":"arcade.html"},
