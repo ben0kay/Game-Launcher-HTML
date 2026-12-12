@@ -1,7 +1,7 @@
 'use strict';
 // Visitor foundation: one shared multi-source gate graph, no per-frame route searches.
 const ParkVisitors=(()=>{
- const FULL_QUEUE_WAIT=2,QUEUE_RETRY=.5,FULL_RIDE_COOLDOWN=20;
+ const FULL_QUEUE_WAIT=2,QUEUE_RETRY=.5,FULL_RIDE_COOLDOWN=20,RIDE_DECISION_RETRY=15;
  const OUTSIDE=87.5;
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
  const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js');
@@ -197,7 +197,7 @@ const ParkVisitors=(()=>{
    const p=center(root);
    const guest={id:++serial,name:pick(names[gender]),gender,age,accessibility,mobility,shirt:pick(shirts),skin:pick(skins),hair:pick(['#4d392f','#6b4a32','#ad7a42','#2d3037','#ada4a0']),
     x:p.x,z:OUTSIDE,node:null,target:root,previous:-1,stage:'arriving',inside:false,heading:Math.PI,pace:rnd(1.55,2.35),walk:0,
-    money:Math.floor(rnd(18,65)),rideId:null,lastRide:null,ridesTaken:0,cooldown:0,y:0,hunger:rnd(8,55),thirst:rnd(10,58),toilet:rnd(4,45),stamina:rnd(62,100),mood:rnd(68,94),boredom:0,patience:rnd(19,36),elapsed:0,thought:'excited',thinkIn:rnd(.5,2),turnWait:0,queueWait:0,fullRide:null,fullRideCooldown:0,shopId:null,shopCooldown:0,visitTime:0,needPace:balance.needPace,criticalFor:0,lastDepartureCheck:0};
+    money:Math.floor(rnd(18,65)),rideId:null,lastRide:null,ridesTaken:0,cooldown:0,rideDecisionCooldown:0,y:0,hunger:rnd(8,55),thirst:rnd(10,58),toilet:rnd(4,45),stamina:rnd(62,100),mood:rnd(68,94),boredom:0,patience:rnd(19,36),elapsed:0,thought:'excited',thinkIn:rnd(.5,2),turnWait:0,queueWait:0,fullRide:null,fullRideCooldown:0,shopId:null,shopCooldown:0,visitTime:0,needPace:balance.needPace,criticalFor:0,lastDepartureCheck:0};
    Object.assign(guest,profileForAge(age,mobility,guest.pace,random));
    guest.patience*=guest.personality.patience;
    guest.appearance=appearanceFor(guest);
@@ -312,7 +312,11 @@ const ParkVisitors=(()=>{
    if(g.stage==='leaving'){if(net.distance[g.node]===0){g.stage='outside';g.inside=false;g.target=null;if(g.returnWalk){g.external=g.returnWalk;g.externalIndex=0}return}g.target=net.next[g.node];return}
    if(g.stage==='wandering'&&rest.seek(g))return;
    if(g.stage==='wandering'&&g.cooldown<=0&&carnival.reserve(g,guests,true))return;
-   if(g.stage==='wandering'&&g.cooldown<=0){const r=rides.destination(g,random);if(r){g.stage='headingRide';g.rideId=r.id;g.queueWait=0;chooseNext(g);return}}
+   if(g.stage==='wandering'&&g.cooldown<=0&&!(g.rideDecisionCooldown>0)){
+     const r=rides.destination(g,random);
+     if(r){g.stage='headingRide';g.rideId=r.id;g.queueWait=0;chooseNext(g);return}
+     g.rideDecisionCooldown=RIDE_DECISION_RETRY;
+    }
    const options=net.neighbors(g.node).filter(n=>net.distance[n]>=0);
    const preferred=options.filter(n=>n!==g.previous);
    g.target=pick(preferred.length?preferred:options)??null;
@@ -377,6 +381,7 @@ const ParkVisitors=(()=>{
    rest.tick(dt);
    for(const g of guests){
     g.cooldown=Math.max(0,g.cooldown-dt);
+     if(g.rideDecisionCooldown>0)g.rideDecisionCooldown=Math.max(0,g.rideDecisionCooldown-dt);
     g.fullRideCooldown=Math.max(0,g.fullRideCooldown-dt);
     g.shopCooldown=Math.max(0,g.shopCooldown-dt);
     if(g.carnivalCooldown>0)g.carnivalCooldown=Math.max(0,g.carnivalCooldown-dt);

@@ -101,11 +101,11 @@ for(const id of ['carousel','coaster']){
  destinations.rides.set(id,{id,def:M.items[id].ride,build:{id},ready:true});
 }
 const coasterPicks=personality=>Array.from({length:100},(_,i)=>
- destinations.destination({money:100,personality},()=>(i+.5)/100).id
+ destinations.destination({money:100,personality},()=>(i+.5)/100)?.id
 ).filter(id=>id==='coaster').length;
 assert(coasterPicks(teen.personality)>coasterPicks(older.personality));
 assert(coasterPicks(older.personality)>0);
-assert.equal(destinations.destination({money:100,mobility:'wheelchair',personality:teen.personality},()=>.99).id,'carousel');
+assert.equal(destinations.destination({money:100,mobility:'wheelchair',personality:teen.personality},()=>0).id,'carousel');
 console.log('Final-age profiles, individual overlap, shared stamina rates and accessibility-safe ride preferences passed.');
 
 const intention=(changes={})=>({visitTime:50,visitLength:65,mood:80,money:12,thirst:25,hunger:20,toilet:30,criticalFor:0,...changes});

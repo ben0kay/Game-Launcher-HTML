@@ -72,20 +72,35 @@ const ParkRides=(()=>{
    }
   }
   const eligible=g=>[...rides.values()].filter(r=>r.ready&&open(r)&&g.money>=price(r)&&(g.lastRide!==r.id||g.personality)&&!(g.fullRideCooldown>0&&g.fullRide===r.id)&&(!g.mobility||g.mobility!=='wheelchair'||r.def.slots.some(s=>s.accessible)));
+  // A real ride decision has two outcomes: opt in, then select among suitable interests,
+  // or opt out and keep exploring. Use one random draw for both steps.
   function destination(g,random){
    const pool=eligible(g);
    if(!pool.length)return null;
    const profile=g.personality;
    if(!profile)return pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];
+   let best=0,total=0;
    const weights=pool.map(r=>{
-    const interests=(r.def.appeal||[]).filter(tag=>Object.hasOwn(profile,tag));
-    const appeal=interests.length?interests.reduce((sum,tag)=>sum+profile[tag],0)/interests.length:0;
+    const interests=(r.def.appeal||[]).filter(tag=>Number.isFinite(profile[tag]));
+    const appeal=interests.length?Math.max(0,Math.min(1,interests.reduce((sum,tag)=>sum+profile[tag],0)/interests.length)):0;
+    best=Math.max(best,appeal);
     const repeat=r.id===g.lastRide ? .35 : 1;
-    return repeat*(1+appeal);
+    const weight=repeat*appeal**3;
+    total+=weight;
+    return weight;
    });
-   let pick=random()*weights.reduce((a,b)=>a+b,0);
-   for(let i=0;i<pool.length;i++)if((pick-=weights[i])<0)return pool[i];
-   return pool.at(-1);
+   if(total<=0)return null;
+   // Cubic odds of accepting vs declining the best available attraction.
+   // Independent of catalogue size: duplicating a disliked ride cannot force a visit.
+   const accept=best**3/(best**3+(1-best)**3),roll=random();
+   if(roll>=accept)return null;
+   let pick=roll/accept*total,last=null;
+   for(let i=0;i<pool.length;i++){
+    if(weights[i]<=0)continue;
+    last=pool[i];
+    if((pick-=weights[i])<0)return last;
+   }
+   return last;
   }
   function freeSeat(r,g,car=null){const occupied=new Set(r.riders.map(v=>v.seat));const free=r.def.slots.map((s,i)=>({s,i})).filter(({s,i})=>!occupied.has(i)&&(car===null||s.car===car));if(g.mobility==='wheelchair')return free.find(({s})=>s.accessible)?.i??-1;return (free.find(({s})=>!s.accessible)||free[0])?.i??-1}
   function join(g,r){

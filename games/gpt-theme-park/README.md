@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.56
+# GPT Theme Park — v0.5.57
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -319,3 +319,7 @@ The existing demolition tool pressed state drives a local 32px yellow bulldozer 
 ## v0.5.56 — Universal toilet and indoor queues
 
 Food & shops includes a 2×2 universal toilet ($500, free by default, four indoor spaces, five-second service, six waiting slots, three-second construction). Need-driven indoor services now participate in the ordinary need search, can be revisited after the need returns, and support FIFO frontage queues and optional gender eligibility metadata. The same indoor disappearance, accepted fee, need relief, safe exit and demolition protection are reused. Browsing shops retain their previous one-visit behavior and no queue unless declared. Inspector shows occupancy and waiting count. No dedicated queue tiles needed; future separate facilities can extend the same metadata. Live visual verification outstanding.
+
+## v0.5.57 — Meaningful ride preferences
+
+Shared destination choice removes the guaranteed +1 attraction weight. Relative ride weight is the cube of mean declared appeal, multiplied by the existing repeat penalty. Visitors may decline all rides: cubic accept/decline odds from the best eligible appeal (`a³ / (a³ + (1−a)³)`) are independent of ride count; a zero-appeal pool cannot be selected. One random draw determines both opt-in and relative selection. A declined decision waits 15 simulated seconds before retrying, while ordinary wandering, shops, carnival and rest continue. Existing accessibility, money, queue, closure, and ride operation checks are unchanged; no new age restrictions. Guests without personality retain the legacy fallback for compatibility. Runtime/browser balancing remains to be measured.

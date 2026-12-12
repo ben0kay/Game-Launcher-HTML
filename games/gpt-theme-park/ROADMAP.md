@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.56 This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.57. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -513,3 +513,5 @@ Natural personalities (v0.5.54): continuous bounded ride preference distribution
 ### Universal restroom and reusable indoor service queues
 
 **Implemented v0.5.56.** Need-driven indoor service, FIFO optional waiting capacity, repeated visits, eligibility metadata, 2×2 universal toilet asset and shared construction/pricing. Separate gendered queues and larger restroom layouts are future work.
+
+Meaningful ride preferences (v0.5.57): cubic attraction weights, optional ride decisions and a 15-second declined-decision cooldown. Separate ride eligibility constraints remain future work.

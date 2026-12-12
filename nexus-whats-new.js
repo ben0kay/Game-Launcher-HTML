@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-meaningful-ride-preferences","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.57 makes ride choices reflect visitor personalities, with cubic preference weights and the option to skip attractions.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-universal-toilet","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.56 adds a universal restroom and reusable indoor facility queues.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-bulldozer-cursor","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.55 adds a dedicated yellow bulldozer cursor for demolition mode.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-natural-personalities","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.54 replaces broad uniform ride preferences with continuous bell-shaped personality variation and rare extreme tails.","href":"games/gpt-theme-park/index.html"},
