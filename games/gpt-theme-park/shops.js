@@ -24,7 +24,7 @@ const ParkShops=(()=>{
   return {x:x+dx*(edge-.33)+dz*side,z:z+dz*(edge-.33)-dx*side};
  }
  function walk(g,p,dt) {
-  const dx=p.x-g.x,dz=p.z-g.z,d=Math.hypot(dx,dz),step=g.pace*dt;
+  const dx=p.x-g.x,dz=p.z-g.z,d=Math.hypot(dx,dz),step=Needs.walkingPace(g)*dt;
   if(d>1e-5){g.heading=Math.atan2(dx,dz);g.walk+=Math.min(d,step)*5}
   if(d>step){g.x+=dx/d*step;g.z+=dz/d*step;return false}
   g.x=p.x;g.z=p.z;return true;

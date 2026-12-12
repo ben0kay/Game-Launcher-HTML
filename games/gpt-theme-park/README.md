@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.23
+# GPT Theme Park — v0.5.24
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -190,3 +190,8 @@ Build the $650 Staff Lounge under Staff and face it toward public paving. Staff 
 ## v0.5.23 — Recruitment Centre office
 
 New 5 × 3 corporate Recruitment Centre, unchanged $900 construction cost, stone/glass facade, navy flat roof and entrance canopy, geometric sign, flags and planters. Reuses staged construction (12 park minutes, six seconds at normal speed; paused builds wait). Hiring is available on completion. A layout marker distinguishes new offices from pre-existing 2 × 2 centres; legacy saves retain those exact footprints and remain operational. Move upgrades a legacy centre to the new size after normal placement validation and updates staff home references. Frontage considers the central path tile for odd-width buildings. Real browser appearance remains unverified.
+
+
+## v0.5.24 — Visitor age profiles and shared stamina
+
+Child, Teen, Adult and Older adult profiles guide walking pace, appetite, stamina use and recovery, patience, outing length and ride preferences. Guests vary within every age group. Car and coach guests use their final assigned age. Ride appeal influences choices after accessibility and ordinary ride eligibility checks. Visitors and staff use the same stamina and happiness model. Older staff saves using the original energy field are converted on load.

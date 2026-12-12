@@ -6,7 +6,7 @@ sim.updateNetwork([{id:'garden',x:4,z:4}]);for(let i=0;i<200;i++)sim.tick(.1);as
 assert(M.placePaths(s,'garden',{x:19,z:39},{x:19,z:30}).ok);assert(M.placePaths(s,'plaza',{x:20,z:31},{x:24,z:31}).ok);sim.updateNetwork(s.builds);
 assert.equal(sim.network.reachable.length,15);
 const thoughts=new Set(),genders=new Set(),ages=new Set(),mobility=new Set();let blocked=false,max=0;
-for(let i=0;i<2100;i++){sim.tick(.1);max=Math.max(max,sim.guests.length);for(const g of sim.guests){thoughts.add(g.thought);genders.add(g.gender);ages.add(g.ageGroup);mobility.add(g.mobility);if(g.inside){const k=M.tileKey({x:Math.floor(g.x/2),z:Math.floor(g.z/2)});assert(sim.network.paths.has(k),'guest left path');if(!sim.canRemove(s.builds,s.builds.find(b=>b.x===19&&b.z===39)))blocked=true}assert([g.hunger,g.thirst,g.toilet,g.energy,g.mood,g.boredom].every(x=>x>=0&&x<=100))}}
+for(let i=0;i<2100;i++){sim.tick(.1);max=Math.max(max,sim.guests.length);for(const g of sim.guests){thoughts.add(g.thought);genders.add(g.gender);ages.add(g.ageGroup);mobility.add(g.mobility);if(g.inside){const k=M.tileKey({x:Math.floor(g.x/2),z:Math.floor(g.z/2)});assert(sim.network.paths.has(k),'guest left path');if(!sim.canRemove(s.builds,s.builds.find(b=>b.x===19&&b.z===39)))blocked=true}assert([g.hunger,g.thirst,g.toilet,g.stamina,g.mood,g.boredom].every(x=>x>=0&&x<=100))}}
 assert(sim.stats().departures>0);assert(max<=20);assert(blocked);assert(thoughts.has('bored'));assert.equal(genders.size,2);assert.equal(ages.size,4);assert.equal(mobility.size,3);
 const isolated=V.create({random,cap:3});isolated.updateNetwork([{id:'garden',x:19,z:39}]);for(let i=0;i<900;i++)isolated.tick(.1);assert(isolated.stats().departures>0,'single tile guests can leave');
 // Read-only selected visitor route follows actual next-hop maps.
@@ -30,15 +30,15 @@ console.log('Visitor foundation: connected graph, path-only motion, needs, age a
 
 const Needs=require('../games/gpt-theme-park/needs.js');
 const fresh=(stage,changes={})=>({
- stage,hunger:20,thirst:20,toilet:20,energy:80,mood:60,boredom:0,elapsed:0,patience:60,...changes
+ stage,hunger:20,thirst:20,toilet:20,stamina:80,mood:60,boredom:0,elapsed:0,patience:60,...changes
 });
-const comfortable=fresh('wandering'),neglected=fresh('wandering',{hunger:95,thirst:90,energy:20});
+const comfortable=fresh('wandering'),neglected=fresh('wandering',{hunger:95,thirst:90,stamina:20});
 for(let i=0;i<100;i++){
  Needs.tick(comfortable,.1);
  Needs.tick(neglected,.1);
 }
 assert(comfortable.mood>60&&neglected.mood<60);
-assert(comfortable.energy<80&&comfortable.elapsed>9.9);
+assert(comfortable.stamina<80&&comfortable.elapsed>9.9);
 
 const queued=fresh('queue'),riding=fresh('riding'),resting=fresh('resting');
 for(let i=0;i<300;i++){
@@ -49,16 +49,16 @@ for(let i=0;i<300;i++){
 assert(queued.mood<60&&queued.mood<riding.mood,'long waits lower mood');
 assert(queued.hunger>riding.hunger&&riding.hunger>resting.hunger);
 assert(queued.elapsed===0&&riding.elapsed===0,'facilities do not consume the wandering deadline');
-assert(resting.energy===100);
+assert(resting.stamina===100);
 Needs.applyEvent(queued,Needs.events.rideEnjoyed);
 assert(queued.mood>60);
-const depleted=fresh('wandering',{hunger:100,thirst:100,toilet:100,energy:0,mood:0});
+const depleted=fresh('wandering',{hunger:100,thirst:100,toilet:100,stamina:0,mood:0});
 Needs.tick(depleted,10);
-assert.deepEqual([depleted.hunger,depleted.thirst,depleted.toilet,depleted.energy,depleted.mood],[100,100,100,0,0]);
+assert.deepEqual([depleted.hunger,depleted.thirst,depleted.toilet,depleted.stamina,depleted.mood],[100,100,100,0,0]);
 Needs.relieve(depleted,'hunger',150);
-Needs.relieve(depleted,'energy',150);
+Needs.relieve(depleted,'stamina',150);
 assert.equal(depleted.hunger,0);
-assert.equal(depleted.energy,100);
+assert.equal(depleted.stamina,100);
 
 // Equal simulation time through different playback speeds yields equal visitor needs.
 function capture(speed){
@@ -67,8 +67,43 @@ function capture(speed){
  for(let frame=0;frame<200/speed;frame++)park.tick(.1*speed);
  const guest=park.guests[0];
  assert(guest.inside);
- return [guest.hunger,guest.thirst,guest.toilet,guest.energy,guest.mood,guest.boredom];
+ return [guest.hunger,guest.thirst,guest.toilet,guest.stamina,guest.mood,guest.boredom];
 }
 const normalSpeed=capture(1);
 for(const speed of [2,4])capture(speed).forEach((value,i)=>assert(Math.abs(value-normalSpeed[i])<1e-8));
 console.log('Shared needs and happiness: comfort, neglect, waiting, riding, rest, bounds and playback speed passed.');
+
+const profile=(age,mobility='walking',random=()=>.5)=>V.profileForAge(age,mobility,2,random);
+assert.deepEqual([12,13,18,19,64,65].map(age=>profile(age).ageGroup),
+ ['Child','Teen','Teen','Adult','Adult','Older adult']);
+const child=profile(8),teen=profile(16),adult=profile(35),older=profile(72);
+assert(child.personality.appetite>adult.personality.appetite);
+assert(teen.pace>older.pace);
+assert(teen.personality.thrill>adult.personality.thrill);
+assert(older.personality.gentle>teen.personality.gentle);
+assert(older.personality.patience>child.personality.patience);
+assert(older.visitLength>child.visitLength);
+assert(profile(72,'walking',()=>.99).personality.thrill>profile(16,'walking',()=>.01).personality.thrill);
+assert(Math.abs(profile(35,'cane').pace/adult.pace-.73)<1e-9);
+
+const activeChild=fresh('wandering',{personality:child.personality});
+const activeAdult=fresh('wandering',{personality:adult.personality});
+Needs.tick(activeChild,1);Needs.tick(activeAdult,1);
+assert(activeChild.stamina<activeAdult.stamina&&activeChild.hunger>activeAdult.hunger);
+activeChild.stage=activeAdult.stage='resting';
+activeChild.stamina=activeAdult.stamina=40;
+Needs.tick(activeChild,1);Needs.tick(activeAdult,1);
+assert(activeChild.stamina>activeAdult.stamina);
+assert(Needs.walkingPace({pace:2,stamina:40})<Needs.walkingPace({pace:2,stamina:100}));
+
+const R=require('../games/gpt-theme-park/rides.js'),destinations=R.create();
+for(const id of ['carousel','coaster']){
+ destinations.rides.set(id,{id,def:M.items[id].ride,build:{id},ready:true});
+}
+const coasterPicks=personality=>Array.from({length:100},(_,i)=>
+ destinations.destination({money:100,personality},()=>(i+.5)/100).id
+).filter(id=>id==='coaster').length;
+assert(coasterPicks(teen.personality)>coasterPicks(older.personality));
+assert(coasterPicks(older.personality)>0);
+assert.equal(destinations.destination({money:100,mobility:'wheelchair',personality:teen.personality},()=>.99).id,'carousel');
+console.log('Final-age profiles, individual overlap, shared stamina rates and accessibility-safe ride preferences passed.');

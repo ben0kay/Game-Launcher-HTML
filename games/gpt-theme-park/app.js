@@ -287,7 +287,7 @@
   $('visitor-profile').textContent=g.ageGroup+' · '+(g.gender==='male'?'Male':'Female')+' · '+g.accessibility;
   $('visitor-thought').textContent=V.thoughts[g.thought].icon+'  '+V.thoughts[g.thought].label;
   $('visitor-destination').textContent=visitors.destinationRoute(g).label;
-  for(const [id,value] of [['hunger',g.hunger],['thirst',g.thirst],['toilet',g.toilet],['energy',g.energy],['mood',g.mood],['boredom',g.boredom]]){const n=Math.round(value);$('need-'+id).value=n;$('value-'+id).textContent=n+'%'}
+  for(const [id,value] of [['hunger',g.hunger],['thirst',g.thirst],['toilet',g.toilet],['stamina',g.stamina],['mood',g.mood],['boredom',g.boredom]]){const n=Math.round(value);$('need-'+id).value=n;$('value-'+id).textContent=n+'%'}
  }
  function layoutGuestCard(){
   const card=selectedStaff?$('staff-inspector'):$('visitor-inspector');if(!card||card.hidden||!inPark)return;
@@ -310,7 +310,7 @@
   const worker=selectedStaff;if(!worker)return;
   $('staff-name').textContent=worker.name+' · '+worker.age;
   $('staff-profile').textContent=worker.role+' · '+worker.stars+'/5 stars · '+ParkStaff.walkingPace(worker).toFixed(2)+' units/s';
-  $('staff-needs').textContent='Hunger '+Math.round(worker.hunger)+'% · Happiness '+Math.round(worker.mood)+'% · Stamina '+Math.round(worker.energy)+'%';
+  $('staff-needs').textContent='Hunger '+Math.round(worker.hunger)+'% · Happiness '+Math.round(worker.mood)+'% · Stamina '+Math.round(worker.stamina)+'%';
   $('staff-task').textContent=patrolDraft?(patrolDraft.first===null?'Tap the first patrol point on a path':'Tap the second patrol point on a connected path'):
    worker.rest?({approach:'Walking to lounge',enter:'Entering lounge',resting:'Resting in lounge',exit:'Returning to work'}[worker.rest.phase]):
    worker.routes?'Patrolling':worker.record.patrol?'Patrol disconnected':worker.target===null&&worker.node===null?'Waiting for paving':'Walking the paths';
@@ -494,7 +494,7 @@
     item.append(name,info,button);list.append(item);
     row={item,info};loungeRows.set(worker,row);
    }
-   row.info.textContent='Stamina '+Math.round(worker.energy)+'% · Happiness '+Math.round(worker.mood)+'%';
+   row.info.textContent='Stamina '+Math.round(worker.stamina)+'% · Happiness '+Math.round(worker.mood)+'%';
   }
  }
  function paintStructure(force=false){

@@ -7,7 +7,7 @@ const ParkStaff=(()=>{
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
 
  const TIRED=35,EARLY_RETURN_COOLDOWN=12;
- const walkingPace=worker=>worker.pace*(.55+.45*worker.energy/100);
+ const walkingPace=Needs.walkingPace;
  function walkTo(worker,p,dt){
   const dx=p.x-worker.x,dz=p.z-worker.z,distance=Math.hypot(dx,dz),step=walkingPace(worker)*dt;
   if(distance>0){worker.heading=Math.atan2(dx,dz);worker.walk+=Math.min(distance,step)*5;}
@@ -25,7 +25,7 @@ const ParkStaff=(()=>{
     skin:candidate.skin,hair:'#392d2a',mobility:'walking',x:0,z:0,y:0,heading:0,walk:0,
     stage:'staffIdle',node:null,target:null,previous:null,routes:null,goal:0,
     hunger:record.hunger??candidate.hunger,thirst:record.thirst??20,toilet:record.toilet??12,
-    energy:record.energy??100,mood:record.mood??80,boredom:0};
+    stamina:record.stamina??100,mood:record.mood??80,boredom:0};
   }
   for(const record of state.staff||[])workers.push(make(record));
 
@@ -138,7 +138,7 @@ const ParkStaff=(()=>{
   }
   function eject(worker){
    if(worker.rest?.phase!=='resting')return false;
-   Needs.applyEvent(worker,{moodBonus:-(100-worker.energy)*.08});
+   Needs.applyEvent(worker,{moodBonus:-(100-worker.stamina)*.08});
    worker.rest.phase='exit';
    worker.restCooldown=EARLY_RETURN_COOLDOWN;
    worker.stage='staffWalking';
@@ -150,7 +150,7 @@ const ParkStaff=(()=>{
    const lounge=lounges.get(visit.build);
    if(visit.phase==='resting'){
     worker.stage='staffResting';
-    if(worker.energy>=100){visit.phase='exit';worker.stage='staffWalking';}
+    if(worker.stamina>=100){visit.phase='exit';worker.stage='staffWalking';}
    }else if(visit.phase==='enter'){
     worker.stage='staffWalking';
     if(walkTo(worker,lounge.door,dt)){visit.phase='resting';worker.stage='staffResting';}
@@ -165,7 +165,7 @@ const ParkStaff=(()=>{
 
   function choose(worker){
    if(worker.node===null)return;
-   if(!worker.rest&&worker.energy<=TIRED&&!(worker.restCooldown>0))seekLounge(worker);
+   if(!worker.rest&&worker.stamina<=TIRED&&!(worker.restCooldown>0))seekLounge(worker);
    if(worker.rest?.phase==='approach'){
     const lounge=lounges.get(worker.rest.build);
     if(worker.node===lounge.entry){
@@ -198,8 +198,8 @@ const ParkStaff=(()=>{
      }
     }
     Needs.tick(worker,dt);
-    const {hunger,thirst,toilet,energy,mood}=worker;
-    Object.assign(worker.record,{hunger,thirst,toilet,energy,mood});
+    const {hunger,thirst,toilet,stamina,mood}=worker;
+    Object.assign(worker.record,{hunger,thirst,toilet,stamina,mood});
    }
   }
 

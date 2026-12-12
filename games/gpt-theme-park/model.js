@@ -187,7 +187,7 @@ const ParkModel=(()=>{
   'land-expansion':'Land expansion','public-path':'Public path','garden-path':'Garden path',
   'plaza-paving':'Plaza paving','queue-path':'Queue path',
   coaster:'Coaster','water-ride':'Water ride','flat-ride':'Flat ride',
-  food:'Food',drinks:'Drinks',gifts:'Gifts',souvenirs:'Souvenirs',hunger:'Hunger',thirst:'Thirst',toilet:'Toilet',energy:'Rest',
+  food:'Food',drinks:'Drinks',gifts:'Gifts',souvenirs:'Souvenirs',hunger:'Hunger',thirst:'Thirst',toilet:'Toilet',stamina:'Rest',
   rest:'Rest',gentle:'Gentle',family:'Family',thrill:'Thrill',water:'Water',
   seating:'Seating',shelter:'Shelter','waste-disposal':'Waste disposal',
   ...Object.fromEntries(sceneryGroups.map(group=>[group.key,group.title]))
@@ -510,7 +510,9 @@ const ParkModel=(()=>{
    const record={id:raw.id,home:typeof raw.home==='string'&&/^-?\d+:-?\d+$/.test(raw.home)?raw.home:''};
    if(Array.isArray(raw.patrol)&&raw.patrol.length===2&&raw.patrol[0]!==raw.patrol[1]&&
     raw.patrol.every(k=>Number.isInteger(k)&&k>=0&&k<KEY_COUNT))record.patrol=raw.patrol.slice();
-   for(const key of ['hunger','thirst','toilet','energy','mood'])if(Number.isFinite(raw[key]))record[key]=Math.max(0,Math.min(100,raw[key]));
+   for(const key of ['hunger','thirst','toilet','mood'])if(Number.isFinite(raw[key]))record[key]=Math.max(0,Math.min(100,raw[key]));
+   const stamina=raw.stamina??raw.energy;
+   if(Number.isFinite(stamina))record.stamina=Math.max(0,Math.min(100,stamina));
    seen.add(raw.id);staff.push(record);
   }
   if(staff.length)out.staff=staff;

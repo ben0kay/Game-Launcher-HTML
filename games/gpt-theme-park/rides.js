@@ -62,8 +62,22 @@ const ParkRides=(()=>{
     for(const guest of r.queue){guest.stage='queueExit';guest.thought='rideClosed';}
    }
   }
-  const eligible=g=>[...rides.values()].filter(r=>r.ready&&open(r)&&g.money>=price(r)&&g.lastRide!==r.id&&!(g.fullRideCooldown>0&&g.fullRide===r.id)&&(!g.mobility||g.mobility!=='wheelchair'||r.def.slots.some(s=>s.accessible)));
-  function destination(g,random){const pool=eligible(g);if(!pool.length)return null;return pool[Math.min(pool.length-1,Math.floor(random()*pool.length))]}
+  const eligible=g=>[...rides.values()].filter(r=>r.ready&&open(r)&&g.money>=price(r)&&(g.lastRide!==r.id||g.personality)&&!(g.fullRideCooldown>0&&g.fullRide===r.id)&&(!g.mobility||g.mobility!=='wheelchair'||r.def.slots.some(s=>s.accessible)));
+  function destination(g,random){
+   const pool=eligible(g);
+   if(!pool.length)return null;
+   const profile=g.personality;
+   if(!profile)return pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];
+   const weights=pool.map(r=>{
+    const interests=(r.def.appeal||[]).filter(tag=>Object.hasOwn(profile,tag));
+    const appeal=interests.length?interests.reduce((sum,tag)=>sum+profile[tag],0)/interests.length:0;
+    const repeat=r.id===g.lastRide ? .35 : 1;
+    return repeat*(1+appeal);
+   });
+   let pick=random()*weights.reduce((a,b)=>a+b,0);
+   for(let i=0;i<pool.length;i++)if((pick-=weights[i])<0)return pool[i];
+   return pool.at(-1);
+  }
   function freeSeat(r,g){const occupied=new Set(r.riders.map(v=>v.seat));const free=r.def.slots.map((s,i)=>({s,i})).filter(({i})=>!occupied.has(i));if(g.mobility==='wheelchair')return free.find(({s})=>s.accessible)?.i??-1;return (free.find(({s})=>!s.accessible)||free[0])?.i??-1}
   function join(g,r){
    if(g.mobility==='wheelchair'&&!r?.def.slots.some(s=>s.accessible))return false;
@@ -85,7 +99,7 @@ const ParkRides=(()=>{
     const g=r.queue[i],ahead=r.queue[i+1];
     const limit=ahead?Math.max(-distance,ahead.queueS+QUEUE_SPACING):-distance;
     const before=g.queueS;
-    g.queueS=Math.min(before,Math.max(limit,before-g.pace*dt));
+    g.queueS=Math.min(before,Math.max(limit,before-Needs.walkingPace(g)*dt));
     g.walk+=(before-g.queueS)*5;
     g.stage='queueExit';g.thought='rideClosed';
     if(g.queueS<=-distance){
@@ -127,7 +141,7 @@ const ParkRides=(()=>{
     if(!open(r))continue;
     for(let i=0;i<r.queue.length;i++){
      const g=r.queue[i],limit=i===0?r.lane.length:Math.max(0,r.queue[i-1].queueS-QUEUE_SPACING);
-     const before=g.queueS;g.queueS=Math.min(limit,g.queueS+g.pace*dt);g.walk+=(g.queueS-before)*5;Object.assign(g,sample(r.lane,g.queueS));g.thought='queue';
+     const before=g.queueS;g.queueS=Math.min(limit,g.queueS+Needs.walkingPace(g)*dt);g.walk+=(g.queueS-before)*5;Object.assign(g,sample(r.lane,g.queueS));g.thought='queue';
     }
     if(r.phase!=='loading')continue;
     const ridersBefore=r.riders.length;

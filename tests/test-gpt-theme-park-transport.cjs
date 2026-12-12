@@ -10,7 +10,12 @@ for(const cap of [20,36]){
  for(let i=0;i<10000;i++){
   sim.tick(.1);assert(sim.guests.length<=cap);assert(sim.transport.vehicles.length<=(cap===20?5:8));const occupied=new Set();
   for(const v of sim.transport.vehicles){assert([v.x,v.z,v.heading].every(Number.isFinite));if(v.slot){assert(!occupied.has(v.slot));occupied.add(v.slot)}if(v.type==='car'&&v.state==='parked')parked=true;if(v.type==='car'&&v.state==='outbound'){departing=true;assert(!sim.guests.some(g=>g.groupId===v.id))}}
-  for(const g of sim.guests){if(g.arrivalType==='car'){carGroups.add(g.groupId);if(g.stage==='outside'&&g.returnWalk)returning=true}else if(g.arrivalType==='coach')coachGroups.add(g.groupId);if(g.inside&&g.stage!=='riding'&&g.stage!=='queue'){const k=M.tileKey({x:Math.floor(g.x/2),z:Math.floor(g.z/2)});assert(sim.network.paths.has(k))}}
+  for(const g of sim.guests){
+   const lower=V.profileForAge(g.age,g.mobility,1.55,()=>.5),upper=V.profileForAge(g.age,g.mobility,2.35,()=>.5);
+   assert.equal(g.ageGroup,lower.ageGroup);
+   assert.equal(g.scale,lower.scale);
+   assert(g.pace>=lower.pace-1e-9&&g.pace<=upper.pace+1e-9,'apply final family or coach age to walking pace');
+   if(g.arrivalType==='car'){carGroups.add(g.groupId);if(g.stage==='outside'&&g.returnWalk)returning=true}else if(g.arrivalType==='coach')coachGroups.add(g.groupId);if(g.inside&&g.stage!=='riding'&&g.stage!=='queue'){const k=M.tileKey({x:Math.floor(g.x/2),z:Math.floor(g.z/2)});assert(sim.network.paths.has(k))}}
  }
  assert(carGroups.size&&coachGroups.size&&returning&&departing&&parked);assert(sim.stats().arrivals>0);
 }

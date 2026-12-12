@@ -3,15 +3,15 @@
 // Needs and happiness use points per simulation second. One-off effects are
 // applied by the facility when the service or ride actually completes.
 const ParkNeeds=(()=>{
- const walking={needRate:1,energyRate:-.51,exploring:true};
- const waiting={needRate:.8,energyRate:-.20,waiting:true};
- const riding={needRate:.65,energyRate:-.12};
- const resting={needRate:.55,energyRate:1.2};
+ const walking={needRate:1,staminaRate:-.51,exploring:true};
+ const waiting={needRate:.8,staminaRate:-.20,waiting:true};
+ const riding={needRate:.65,staminaRate:-.12};
+ const resting={needRate:.55,staminaRate:1.2};
  const activities={
   wandering:walking,headingRide:walking,headingShop:walking,shopExit:{...walking,exploring:false},
   queue:waiting,shopLine:waiting,riding,resting,
-  staffWalking:{needRate:.32,energyRate:-.95},staffIdle:{needRate:.20,energyRate:0},
-  staffResting:{needRate:.12,energyRate:5,moodRecovery:.45}
+  staffWalking:{needRate:.32,staminaRate:-.95},staffIdle:{needRate:.20,staminaRate:0},
+  staffResting:{needRate:.12,staminaRate:5,moodRecovery:.45}
  };
  const rates={hunger:.68,thirst:.95,toilet:.60};
  const balance={
@@ -24,6 +24,7 @@ const ParkNeeds=(()=>{
   rideQueueFull:{moodBonus:-12}
  };
  const clamp=value=>Math.max(0,Math.min(100,value));
+ const walkingPace=person=>person.pace*(.55+.45*(person.stamina??100)/100);
  const above=(value,threshold)=>Math.max(0,value-threshold);
 
  function applyEvent(guest,{moodBonus=0,visitRelief=0,resetVisit=false}){
@@ -36,22 +37,24 @@ const ParkNeeds=(()=>{
 
  function relieve(guest,need,amount){
   if(Object.hasOwn(rates,need))guest[need]=clamp(guest[need]-amount);
-  else if(need==='energy')guest.energy=clamp(guest.energy+amount);
+  else if(need==='stamina')guest.stamina=clamp(guest.stamina+amount);
  }
 
  function tick(guest,dt){
   const activity=activities[guest.stage];
   if(!activity||dt<=0)return;
-  guest.hunger=clamp(guest.hunger+rates.hunger*activity.needRate*dt);
+  guest.hunger=clamp(guest.hunger+rates.hunger*activity.needRate*(guest.personality?.appetite??1)*dt);
   guest.thirst=clamp(guest.thirst+rates.thirst*activity.needRate*dt);
   guest.toilet=clamp(guest.toilet+rates.toilet*activity.needRate*dt);
-  guest.energy=clamp(guest.energy+activity.energyRate*dt);
+  const profile=guest.personality;
+  const effort=activity.staminaRate<0?(profile?.staminaUse??1):(profile?.recovery??1);
+  guest.stamina=clamp(guest.stamina+activity.staminaRate*effort*dt);
   if(activity.exploring){
    guest.elapsed+=dt;
    guest.boredom=clamp(guest.elapsed/guest.patience*100);
   }
   guest.needWait=activity.waiting?(guest.needWait||0)+dt:0;
-  const discomfort=Math.max(guest.hunger,guest.thirst,guest.toilet,100-guest.energy);
+  const discomfort=Math.max(guest.hunger,guest.thirst,guest.toilet,100-guest.stamina);
   const recovery=discomfort<=balance.comfortable?balance.recovery:0;
   const waitPenalty=Math.min(balance.maxWaitPenalty,above(guest.needWait,balance.waitGrace)*balance.waitRate);
   const moodRate=recovery+(activity.moodRecovery||0)-above(discomfort,balance.uncomfortable)*balance.discomfort
@@ -59,6 +62,6 @@ const ParkNeeds=(()=>{
   guest.mood=clamp(guest.mood+moodRate*dt);
  }
 
- return {applyEvent,relieve,tick,events};
+ return {applyEvent,relieve,tick,walkingPace,events};
 })();
 if(typeof module!=='undefined')module.exports=ParkNeeds;

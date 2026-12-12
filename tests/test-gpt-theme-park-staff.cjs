@@ -40,7 +40,7 @@ for(let i=0;i<250;i++){
 }
 assert.deepEqual(seen.slice(0,3),[key(17,37),key(21,37),key(17,37)]);
 assert(worker.hunger>M.staffCandidates.maya.hunger);
-assert(worker.energy<100,'walking uses stamina');
+assert(worker.stamina<100,'walking uses stamina');
 const saved=M.normalize(structuredClone(park));
 assert.deepEqual(saved,park);
 const restored=Staff.create(saved);
@@ -73,7 +73,7 @@ const first=restingCrew.hire(office,'maya').worker;
 const second=restingCrew.hire(office,'lucas').worker;
 const front=key(21,37);
 for(const mechanic of [first,second]){
- Object.assign(mechanic,V.center(front),{node:front,target:null,energy:25,mood:75});
+ Object.assign(mechanic,V.center(front),{node:front,target:null,stamina:25,mood:75});
  assert(restingCrew.setPatrol(mechanic,[key(20,37),key(23,37)]));
 }
 // Use a single-seat fixture to verify the approach reservation prevents overbooking.
@@ -89,13 +89,13 @@ try{
  assert.deepEqual(restingCrew.loungeInfo(lounge).occupants,[first]);
  assert(restingCrew.protects(lounge));
  assert(restingCrew.protects(restPark.builds.find(b=>M.tileKey(b)===front)));
- const stamina=first.energy;
+ const stamina=first.stamina;
  for(let i=0;i<20;i++)restingCrew.tick(.1);
- assert(first.energy>stamina);
- const mood=first.mood,unused=first.energy;
+ assert(first.stamina>stamina);
+ const mood=first.mood,unused=first.stamina;
  assert(restingCrew.eject(first));
  assert(!restingCrew.eject(first));
- assert.equal(first.energy,unused);
+ assert.equal(first.stamina,unused);
  assert(first.mood<mood);
  assert(Staff.walkingPace(first)<first.pace);
  for(let i=0;i<50&&first.rest;i++)restingCrew.tick(.1);
@@ -107,7 +107,7 @@ try{
  let recovered=false;
  for(let i=0;i<450;i++){
   restingCrew.tick(.1);
-  if(second.energy===100){recovered=true;break;}
+  if(second.stamina===100){recovered=true;break;}
  }
  assert(recovered);
  for(let i=0;i<50&&second.rest;i++)restingCrew.tick(.1);
@@ -115,6 +115,13 @@ try{
  assert.deepEqual(M.normalize(structuredClone(restPark)),restPark,'stamina saves and reloads');
 }finally{def.capacity=4;}
 console.log('Staff Lounge capacity, reserved entry, recovery, early return, reduced pace and saved stamina passed.');
+
+const oldPark=M.defaults();
+oldPark.staff=[{id:'sam',home:'',energy:42}];
+const migratedStamina=M.normalize(oldPark);
+assert.equal(migratedStamina.staff[0].stamina,42);
+assert(!Object.hasOwn(migratedStamina.staff[0],'energy'));
+assert.equal(Staff.create(migratedStamina).workers[0].stamina,42);
 
 // Older saves keep the original 2x2 building and adjacent path.
 const old={...M.defaults(),builds:[{id:'recruitment',x:16,z:35,rot:0},{id:'plaza',x:16,z:37,rot:0}],staff:[{id:'maya',home:'16:35'}]};

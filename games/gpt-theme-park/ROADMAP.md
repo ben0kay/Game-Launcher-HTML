@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.23. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.24. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -32,7 +32,7 @@ Drag a rectangle to lay paths, show an edit grid and live cost, and animate the 
 
 **Implemented — device testing outstanding** · `gpt-park-03`
 
-Implemented v0.3: road arrivals, shared gate-connected path graph, individual ages, gender, access needs, hunger, thirst, toilet, energy, mood and boredom; wander and leave, with thought icons and inspection. v0.5.6: nonmodal live corner inspector and animated route visualization using existing next-hop maps. Live visitors regenerate after loading a park. Admission, spending and destinations follow in Phases 4–5 and 8.
+Implemented v0.3: road arrivals, shared gate-connected path graph, individual ages, gender, access needs, hunger, thirst, toilet, stamina, mood and boredom; wander and leave, with thought icons and inspection. v0.5.6: nonmodal live corner inspector and animated route visualization using existing next-hop maps. Live visitors regenerate after loading a park. Admission, spending and destinations follow in Phases 4–5 and 8.
 
 ### Phase 3.1 — Ride placement & queue construction
 
@@ -171,14 +171,14 @@ The existing Major Plan 1 remains intact. Its Phase 5 delegates detailed visitor
 
 Shared rules now drive bounded needs, comfort recovery, boredom and wait discomfort. Rides and completed shop service apply one-off effects through the same module. A resting rate is available for Phase 6 seating.
 
-- Extract reusable, tunable visitor need and mood rules from visitors.js and existing ride/shop effects. Keep hunger, thirst, toilet need, energy, boredom and happiness on 0–100 scales; comfortably satisfied needs gradually improve happiness, while unmet needs and prolonged discomfort reduce it. Apply time-based rates appropriately while walking, waiting, riding and resting; avoid double-counting service bonuses.
+- Extract reusable, tunable visitor need and mood rules from visitors.js and existing ride/shop effects. Keep hunger, thirst, toilet need, stamina, boredom and happiness on 0–100 scales; comfortably satisfied needs gradually improve happiness, while unmet needs and prolonged discomfort reduce it. Apply time-based rates appropriately while walking, waiting, riding and resting; avoid double-counting service bonuses.
 - Keep lemonade's existing thirst relief and ride enjoyment working. Add a shared need-relief and happiness-event API so future facilities use stable service definitions rather than hardcoded visitor rules. Test healthy vs neglected guests and different simulation speeds.
 
 ### Phase 2 — Age profiles & individual personalities
 
-**Planned** · `gpt-park-visitor-02`
+**Implemented in v0.5.24** · `gpt-park-visitor-02`
 
-- Use the existing Child, Teen, Adult and Older adult age groups with data-driven tendencies for pace, activity intensity, energy use, recovery, thrill preference, appetite, patience and preferred outing length. Apply profiles consistently to car and coach arrivals after their ages are assigned.
+- Use the existing Child, Teen, Adult and Older adult age groups with data-driven tendencies for pace, activity intensity, stamina use, recovery, thrill preference, appetite, patience and preferred outing length. Apply profiles consistently to car and coach arrivals after their ages are assigned.
 - Children often favour play and repeated activity, teens often seek excitement, adults balance rides and breaks, older adults often favour gentler activities and longer rests. Vary each individual's traits substantially; age is not a disability or an absolute restriction. Keep mobility/access needs independent and preserve accessible ride seats.
 
 ### Phase 3 — Purposeful visitor decisions
@@ -208,7 +208,7 @@ Shared rules now drive bounded needs, comfort recovery, boredom and wait discomf
 
 Benches, picnic tables and the garden gazebo now expose a shared Seating tag for future seat discovery.
 
-- Give existing benches, ornate benches, picnic tables and suitable gazebo assets defined seat positions, capacity and a reusable resting activity. Tired guests seek reachable free seats, walk to them, sit, recover energy and gradually improve mood, then rejoin the path.
+- Give existing benches, ornate benches, picnic tables and suitable gazebo assets defined seat positions, capacity and a reusable resting activity. Tired guests seek reachable free seats, walk to them, sit, recover stamina and gradually improve mood, then rejoin the path.
 - Allow older or low-stamina guests to take longer voluntary rests and people of any age to enjoy a break. Show seated visitors, occupancy and reasons in inspectors. Keep paths navigable and wheelchair spaces accessible; prevent seats being reserved forever.
 
 ### Phase 7 — Food, drinks & essential amenities
@@ -224,7 +224,7 @@ The burger stand already reduces hunger through the existing shop service. The b
 
 **Planned** · `gpt-park-visitor-08`
 
-- Add a casual restaurant with a configurable seating capacity, shared service and table slots; allow adjacent outdoor tables or a connected patio to extend seating using explicit, validated links. Guests order, eat/drink, sit for a while, recover energy, then leave or choose another activity.
+- Add a casual restaurant with a configurable seating capacity, shared service and table slots; allow adjacent outdoor tables or a connected patio to extend seating using explicit, validated links. Guests order, eat/drink, sit for a while, recover stamina, then leave or choose another activity.
 - Use personal preferences to vary stay duration: some older adults may enjoy a long outdoor meal or people-watching; families can eat together and energetic guests may prefer quick snacks. Show table occupancy, queue and revenue. Ensure a closed or full venue does not trap visitors.
 
 ### Phase 9 — Play, thrill & gentle attraction variety
@@ -330,7 +330,7 @@ This expands Major Plan 1’s staff and maintenance phase. Staff use their own r
 
 **Implemented — staff stamina, lounge breaks and early return in v0.5.22** · `gpt-park-staff-02`
 
-- Build a small Staff Lodge with four staff-only seats. Tired workers finish their current task, walk to a free seat, recover energy, then return to their assignment. Show occupancy and who is on break.
+- Build a small Staff Lodge with four staff-only seats. Tired workers finish their current task, walk to a free seat, recover stamina, then return to their assignment. Show occupancy and who is on break.
 - Reuse Plan 2’s resting activity, shared facilities and seat reservations as they become available. Keep the Lodge’s seat data compatible with that interface. A full or disconnected Lodge should prompt a clear warning and a retry without stranding workers.
 
 ### Phase 3 — Recruitment Office and qualifications
