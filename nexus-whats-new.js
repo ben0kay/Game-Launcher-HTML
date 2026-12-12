@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-visitor-departures","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.34 adds happiness-based departures, longer visits and repeat activities.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-middle-mouse-pan","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.33 assigns middle mouse drag to camera panning and keeps right-click for cancel or undo.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-building-prices","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.32 adds individual guest-price sliders for rides, carnival games and shops with saved prices and default resets.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-ready-hoarding","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.31 retains ride construction walls until queue, exit and required track connections are complete.","href":"arcade.html"},

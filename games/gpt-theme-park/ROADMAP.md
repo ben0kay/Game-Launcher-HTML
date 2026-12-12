@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.32. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.34. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -190,7 +190,7 @@ Shared rules now drive bounded needs, comfort recovery, boredom and wait discomf
 
 ### Phase 4 — Happiness-based departures & visit duration
 
-**Planned** · `gpt-park-visitor-04`
+**Implemented** · `gpt-park-visitor-04`
 
 - Replace the current universal short patience deadline, two-ride limit and abrupt low-mood cutoff with tunable visit intentions, a grace period for reaching services and periodic departure checks (initially every five simulation seconds). Happy guests tend to stay and repeat activities; unhappy guests increasingly want to leave below about 40%, with very low happiness or extreme persistent needs causing urgent departure.
 - Guests can also leave satisfied when their planned visit is complete, budget is exhausted or the park closes in a future schedule system. Track departure reasons and final mood; preserve safe exit routing and returning families. Tune time scales so expanded parks are viable and no guest remains indefinitely.

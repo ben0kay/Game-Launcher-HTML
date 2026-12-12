@@ -8,7 +8,7 @@ const ParkNeeds=(()=>{
  const riding={needRate:.65,staminaRate:-.12};
  const resting={needRate:.55,staminaRate:1.2};
  const activities={
-  wandering:walking,headingRide:walking,headingShop:walking,shopExit:{...walking,exploring:false},
+  headingCarnival:walking,wandering:walking,headingRide:walking,headingShop:walking,shopExit:{...walking,exploring:false},
   queue:waiting,shopLine:waiting,riding,resting,carnivalWait:waiting,carnivalPlay:{needRate:.6,staminaRate:0},
   staffWalking:{needRate:.32,staminaRate:-.95},staffIdle:{needRate:.20,staminaRate:0},
   staffResting:{needRate:.12,staminaRate:5,moodRecovery:.45}
@@ -43,9 +43,10 @@ const ParkNeeds=(()=>{
  function tick(guest,dt){
   const activity=activities[guest.stage];
   if(!activity||dt<=0)return;
-  guest.hunger=clamp(guest.hunger+rates.hunger*activity.needRate*(guest.personality?.appetite??1)*dt);
-  guest.thirst=clamp(guest.thirst+rates.thirst*activity.needRate*dt);
-  guest.toilet=clamp(guest.toilet+rates.toilet*activity.needRate*dt);
+  const needRate=activity.needRate*(guest.needPace??1);
+  guest.hunger=clamp(guest.hunger+rates.hunger*needRate*(guest.personality?.appetite??1)*dt);
+  guest.thirst=clamp(guest.thirst+rates.thirst*needRate*dt);
+  guest.toilet=clamp(guest.toilet+rates.toilet*needRate*dt);
   const profile=guest.personality;
   const effort=activity.staminaRate<0?(profile?.staminaUse??1):(profile?.recovery??1);
   guest.stamina=clamp(guest.stamina+activity.staminaRate*effort*dt);
