@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-condition-startup-check","date":"2026-12-11","area":"Arcade","summary":"Align the GPT Theme Park startup regression with the shared activity-aware wear call.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-condition-ratings","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.66 adds compact condition ratings, behind-the-scenes durability and resistance, and condition-based ride happiness gains.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-relative-placement","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.65 supports relative building-preview dragging anywhere on the map without jumping to the finger.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-ui-startup-fix","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.64 restores menu and game UI responsiveness by repairing a script startup error in the building-condition inspector.","href":"games/gpt-theme-park/index.html"},
