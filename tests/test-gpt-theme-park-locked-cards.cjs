@@ -19,3 +19,7 @@ row.pointerleave();assert(tip.hidden);row.focus();assert(!tip.hidden);row.blur()
 row.focus();handlers.keydown({key:'Escape'});assert(tip.hidden);
 const second=node('button');cards.decorate(second,node('svg'),node('div'),opts);second.focus();assert.equal(doc.body.children.length,1);assert(!tip.hidden);second.click();assert(tip.hidden);
 console.log('Locked asset cards: typed nested requirements, shared tooltip, hover/focus, touch exclusion and dismissal passed.');
+
+let opened=0;const secret=cards.secret(()=>opened++);
+assert.equal(secret.attrs['aria-label'],'Locked · Discover through research');assert.equal(secret.children.length,1);
+assert.equal(secret.children[0].className,'asset-secret-emblem');assert.equal(secret.children[0].children[0].className,'asset-lock-padlock');secret.click();assert.equal(opened,1);

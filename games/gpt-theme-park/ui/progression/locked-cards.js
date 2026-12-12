@@ -61,7 +61,15 @@ const ParkLockedCards=(()=>{
    row.addEventListener('click',hide);
    return wrapper;
   }
-  return {decorate,hide};
+  function secret(action){
+   const row=node('button','item research-locked research-secret');row.type='button';
+   row.setAttribute('aria-label','Locked · Discover through research');
+   row.title='Discover through research';
+   const emblem=node('span','asset-secret-emblem'),lock=node('span','asset-lock-padlock');
+   emblem.setAttribute('aria-hidden','true');emblem.append(lock);row.append(emblem);
+   row.addEventListener('click',action);return row;
+  }
+  return {decorate,secret,hide};
  }
  return {create,requirementTree};
 })();

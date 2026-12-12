@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.155
+# GPT Theme Park — v0.5.156
+
+RES-HIDE-01: `ParkResearchView.assetHidden(park,id)` derives secrecy from existing research/blueprint references and permanent availability. Before any linked design is discovered, an unavailable asset has an anonymous dark circular padlock in the catalogue, favourites and Asset Codex (including the main menu without an active park). Research rows, active title, details and dependency labels redact undiscovered names and skip previews. Discovery reveals the design; acquisition and all other gates still control placement. Milestone-only locks remain visible. No new save fields, balance changes or asset-specific exceptions. Browser verification outstanding.
 
 RES-UI-02: the queued centre-screen notification now uses a blueprint-style silhouette of the cached registered model, a grid-to-colour reveal, finite CSS spark/sweep effects and a short original non-positional UI chime via `ParkAudio.enqueueUI`. Respects motion and audio settings. `ParkResearchPanel.createUnread` tracks newly discovered IDs per park; optional `progression.unreadResearch` is normalized against completed research and survives saves, clearing on viewing Discoveries. Old saves do not replay historical discoveries. Discoveries keeps acquired designs and uses the existing validated purchase transaction for direct purchases. Corrects the prior notice fee syntax error. Browser verification outstanding.
 

@@ -27,16 +27,25 @@ const ParkResearchView=(()=>{
    }
   }
 
-  function label(ref){
+  // Visibility is a presentation rule, not an additional unlock gate.
+  const assetRefs=new Map(Object.values(model.items).map(item=>[item.id,refs(item.unlockRequirements,item.id)]));
+  const discovered=(park,id)=>park?.progression?.completedResearch?.includes(id)??false;
+  function assetHidden(park,id){
+   if(park&&model.assetAvailability(park,id).available)return false;
+   const research=(assetRefs.get(id)??[]).filter(ref=>!ref.startsWith('milestone:'));
+   return research.length>0&&!research.some(ref=>discovered(park,ref.split(':')[1]));
+  }
+  function label(ref,park){
    const [kind,id]=ref.split(':');
+   if(park!==undefined&&kind!=='milestone'&&!discovered(park,id))return 'Unknown research';
    const item=kind==='milestone'?definitions.milestone[id]:nodes.get(id);
    return (item?.title??id)+(kind==='blueprint'?' blueprint':'');
   }
-  function describe(rule){
-   if(typeof rule==='string')return label(rule);
+  function describe(rule,park){
+   if(typeof rule==='string')return label(rule,park);
    if(!rule)return '';
    const [operator,children]=Array.isArray(rule)?['all',rule]:Object.entries(rule)[0];
-   const labels=children.map(describe);
+   const labels=children.map(child=>describe(child,park));
    return labels.length>1?'('+labels.join(operator==='any'?' or ':' and ')+')':labels[0]??'';
   }
   function snapshot(park,work={}){
@@ -55,7 +64,7 @@ const ParkResearchView=(()=>{
    });
    return {fields,rows,selectedField:progress?.researchField,work};
   }
-  return {snapshot,describe,label,dependencies:id=>refs(model.items[id]?.unlockRequirements,id)};
+  return {snapshot,describe,label,assetHidden,dependencies:id=>assetRefs.get(id)??[]};
  }
  return {create};
 })();

@@ -29,6 +29,9 @@ const model={
 const park={cash:349,progression:engine.normalize()},graph=View.create(catalogue,model);
 const row=(id,work)=>graph.snapshot(park,work).rows.find(n=>n.id===id);
 assert.equal(row('wheel').status,'eligible');
+assert(graph.assetHidden(park,'tree'));assert(graph.assetHidden(null,'tree'));assert(!graph.assetHidden(park,'bench'));
+assert.equal(graph.label('research:wheel',park),'Unknown research');
+assert.equal(graph.describe({all:['research:wheel','milestone:attendance']},park),'(Unknown research and Attendance)');
 assert.equal(row('trim').status,'blocked');
 assert.equal(row('seats').depth,2);
 assert.equal(row('wheel',{activeId:'wheel'}).status,'researching');
@@ -40,6 +43,7 @@ assert.equal(engine.normalize({researchField:'scenery'}).researchField,undefined
 assert.deepEqual(graph.dependencies('tree'),['research:wheel','milestone:attendance']);
 assert.equal(graph.describe(items.tree.unlockRequirements),'(Wheel design and Attendance)');
 assert(engine.record(park,'research','wheel'));
+assert(!graph.assetHidden(park,'tree'));assert.equal(graph.label('research:wheel',park),'Wheel design');
 assert.equal(row('wheel').status,'discovered');
 assert.equal(row('wheel',{acquiredBlueprints:['wheel']}).status,'acquired-blocked');
 assert.equal(row('trim').status,'eligible');
@@ -115,3 +119,17 @@ notice.show('wheel');notice.show('wheel');assert.deepEqual(reveal,['wheel']);ass
 assert.equal(noticeRoot.querySelector('#research-notice-fee').textContent,'$350 blueprint · one-time purchase');
 noticeRoot.querySelector('#research-notice-view').onclick();assert.deepEqual(opened,['wheel']);assert(noticeRoot.hidden);
 notice.clear();assert.deepEqual(reveal,['wheel']);
+
+const secretPark={cash:1000,progression:engine.normalize()};
+let previewRequests=[];
+const secretPanel=Panel.create({dialog,model,view:graph,thumbnails:{get:id=>{previewRequests.push(id);return null;},observe:(root,entries)=>previewRequests.push(...entries.map(e=>e.id))},tabs:{select(){}},getPark:()=>secretPark,readWork:()=>({activeId:'wheel',progress:'42%'}),showMilestones(){},onChange(){}});
+dialog.open=false;secretPanel.open();
+const flatten=n=>[n,...n.children.flatMap(flatten)];
+const secretNodes=flatten(dialog.querySelector('#research-tree-nodes'));
+assert(secretNodes.some(n=>n.textContent==='Unknown research'));
+assert(!secretNodes.some(n=>n.textContent?.includes('Wheel design')||n.dataset.researchId==='wheel'));
+assert.equal(dialog.querySelector('#research-current-title').textContent,'Unknown research');
+assert.equal(previewRequests.length,0);
+secretPanel.openAsset('tree');assert(dialog.querySelector('#research-detail').hidden);
+assert(engine.record(secretPark,'research','wheel'));secretPanel.refresh();
+assert(flatten(dialog.querySelector('#research-discoveries-nodes')).some(n=>n.textContent==='Wheel design'));

@@ -1,7 +1,7 @@
 'use strict';
 
 const PREFIX = 'gpt-theme-park-offline-';
-const CACHE = PREFIX + 'v0.5.155';
+const CACHE = PREFIX + 'v0.5.156';
 const scope = self.registration.scope;
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
@@ -9,7 +9,7 @@ const assets = new Set([
   'style.css?v=26',
   'navy.css?v=55',
   'ui/codex/codex.css?v=3',
-  'ui/progression/research.css?v=4',
+  'ui/progression/research.css?v=5',
    'ui/inspectors/asset-hover.css?v=1',
   'track.js?v=14',
   'assets/definitions.js?v=13',
@@ -30,7 +30,7 @@ const assets = new Set([
   'assets/layouts.js?v=1',
   'persistence/migrations.js?v=1',
   'persistence/map-slots.js?v=1',
-  'simulation/progression/research-view.js?v=2',
+  'simulation/progression/research-view.js?v=3',
   'maps/sunshine-meadows.js?v=1',
   'maps/configuration.js?v=1',
   'model.js?v=86',
@@ -105,8 +105,8 @@ const assets = new Set([
   'ui/soundtrack-settings.js?v=1',
   'park-guide.js?v=10',
   'ui/asset-thumbnails.js?v=1',
-  'ui/progression/locked-cards.js?v=1',
-  'ui/codex/asset-codex.js?v=4',
+  'ui/progression/locked-cards.js?v=2',
+  'ui/codex/asset-codex.js?v=5',
   'ui/inspectors/shared-sections.js?v=2',
   'ui/inspectors/service-sections.js?v=1',
   'ui/inspectors/staff-section.js?v=1',
@@ -114,9 +114,9 @@ const assets = new Set([
   'ui/inspectors/research-section.js?v=1',
   'ui/inspectors/structure-inspector.js?v=3',
   'ui/progression/milestones.js?v=2',
-  'ui/progression/research-panel.js?v=5',
+  'ui/progression/research-panel.js?v=6',
   'ui/inspectors/asset-hover.js?v=1',
-   'app.js?v=115',
+   'app.js?v=116',
   'park-install.js?v=1',
   'park.webmanifest',
   'icon-192.png',

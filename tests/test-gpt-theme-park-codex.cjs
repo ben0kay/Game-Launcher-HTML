@@ -57,11 +57,20 @@ assert(html.indexOf('id="title-guide"')<html.indexOf('id="park-screen"'));
 assert.equal((html.match(/id="guide-dialog"/g)||[]).length,1);
 assert(html.includes('id="guide-tab-assets" aria-controls="guide-panel-assets"'));
 assert(html.includes('id="guide-panel-assets" aria-labelledby="guide-tab-assets" hidden'));
-assert(html.indexOf('ui/codex/asset-codex.js?v=4')<html.indexOf('<script src="app.js?v='));
+assert(html.indexOf('ui/codex/asset-codex.js?v=5')<html.indexOf('<script src="app.js?v='));
 assert(app.includes("$('title-guide').onclick=openGuide")&&app.includes("$('pause-guide').onclick=openGuide"));
-assert(app.includes("ParkAssetCodex.render($('guide-assets'),M,document,sceneryThumbs)"));
-assert(sw.includes("'ui/codex/asset-codex.js?v=4'")&&sw.includes("'ui/codex/codex.css?v=3'"));
+assert(app.includes("ParkAssetCodex.render($('guide-assets'),M,document,sceneryThumbs,{hidden:id=>researchView.assetHidden(park,id)})"));
+assert(sw.includes("'ui/codex/asset-codex.js?v=5'")&&sw.includes("'ui/codex/codex.css?v=3'"));
 console.log('Asset Codex: '+result.total+' registered entries, dynamic extension, category/group membership, safe read-only rendering, shared Guide and cache passed.');
 
-assert(html.indexOf('ui/asset-thumbnails.js?v=1')<html.indexOf('ui/codex/asset-codex.js?v=4'));
+assert(html.indexOf('ui/asset-thumbnails.js?v=1')<html.indexOf('ui/codex/asset-codex.js?v=5'));
 assert(sw.includes("'ui/asset-thumbnails.js?v=1'"));
+
+const View=require('../games/gpt-theme-park/simulation/progression/research-view.js'),Defs=require('../games/gpt-theme-park/assets/progression/definitions.js');
+const view=View.create(Defs,M);
+const hiddenIds=expected.filter(id=>view.assetHidden(state,id));assert(hiddenIds.length>0);
+let thumbnailIds=[];
+Codex.render(root,M,document,{observe(_root,entries){thumbnailIds=entries.map(e=>e.id);}}, {hidden:id=>view.assetHidden(state,id)});
+const redacted=flatten(root);
+for(const id of hiddenIds){assert(!redacted.some(n=>n.dataset.assetId===id||n.textContent===M.items[id].name));assert(!thumbnailIds.includes(id));}
+assert.equal(redacted.filter(n=>n.className==='guide-card codex-card research-secret').length,hiddenIds.length);

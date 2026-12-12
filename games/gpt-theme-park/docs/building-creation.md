@@ -114,6 +114,8 @@ Decide whether the asset is available at the start or needs a permanent park unl
 
 An array of references is shorthand for ALL. Nested `all`/`any` objects support mixed requirements; each object must have exactly one operator with an array. Prefer nonempty groups, known references and simple reachable dependencies. Unknown IDs and cyclic prerequisites fail validation. Blueprint references use a research technology ID that has an actual acquisition fee. Keep Recruitment Centre and Research Centre permanently available to avoid locking the research system behind itself.
 
+**Discovery secrecy (RES-HIDE-01):** An unavailable asset with a research or blueprint reference is anonymous until at least one linked design is discovered. The catalogue, favourites and Asset Codex display only the shared dark padlock; no names, models, silhouettes, costs, footprint or tags. The main-menu codex has no active park and conceals all research-linked assets. Milestone-only locks remain known. A discovered design reveals its details; existing gates still govern construction. No per-asset secrecy flag is required. Use the shared `ParkResearchView.assetHidden` and park-aware dependency labels in player-facing UI.
+
 **Research definition** — add a stable technology key in [assets/progression/research.js](../assets/progression/research.js), separate from the asset ID:
 
 ```js

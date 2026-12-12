@@ -27,10 +27,12 @@ const ParkResearchPanel=(()=>{
   function option(text,value){
    const el=node('option',text);el.value=value;return el;
   }
+  const describe=rule=>view.describe(rule,getPark());
+  function secretArt(){const emblem=node('span',undefined,'asset-secret-emblem');emblem.setAttribute('aria-hidden','true');emblem.append(node('span',undefined,'asset-lock-padlock'));return emblem;}
   function requirementLinks(rule){
    const wrap=node('div',undefined,'research-links');
    function visit(r){
-    if(typeof r==='string')wrap.append(button(view.label(r),'research-link',()=>navigate(r)));
+    if(typeof r==='string')wrap.append(button(view.label(r,getPark()),'research-link',()=>navigate(r)));
     else if(r)for(const rules of Array.isArray(r)?[r]:Object.values(r))for(const child of rules)visit(child);
    }
    visit(rule);
@@ -42,6 +44,11 @@ const ParkResearchPanel=(()=>{
    const id=selected.id,item=selected.kind==='asset'?model.items[id]:null,row=rows.find(entry=>entry.id===id);
    if(!item&&!row){detail.hidden=true;return;}
    const content=node('div',undefined,'guide-card-body');
+   if(item?view.assetHidden(getPark(),id):!row.discovered){
+    detail.append(secretArt(),content);
+    content.append(node('strong','Unknown research'),node('p','Fund the appropriate research field to discover this design.'),button('Close details','research-link',()=>{selected=null;paintDetails(rows);}));
+    return;
+   }
    content.append(node('strong',item?.name??row.title));
    const desc=item?.description??row.description;
    if(desc)content.append(node('p',desc));
@@ -53,7 +60,7 @@ const ParkResearchPanel=(()=>{
     if(Number.isFinite(row.installationCost))content.append(node('p','Installation '+money(row.installationCost)));
     for(const assetId of row.assets){
      const asset=model.items[assetId];
-     content.append(node('p',asset.name+' · Construction '+money(asset.cost)));
+     if(!view.assetHidden(getPark(),assetId))content.append(node('p',asset.name+' · Construction '+money(asset.cost)));
     }
     if(row.status==='discovered'){
      const purchase=model.blueprintAvailability(getPark(),id);
@@ -65,12 +72,12 @@ const ParkResearchPanel=(()=>{
      acquire.disabled=!purchase.ok;
      content.append(acquire);
      content.append(node('small',purchase.ok?'One-time payment per park. Construction costs are separate.':purchase.reason));
-     if(purchase.unmetRequirements)content.append(node('p','Purchase requires '+view.describe(purchase.unmetRequirements)),requirementLinks(purchase.unmetRequirements));
+     if(purchase.unmetRequirements)content.append(node('p','Purchase requires '+describe(purchase.unmetRequirements)),requirementLinks(purchase.unmetRequirements));
     }else if(row.acquired)content.append(node('p','Blueprint owned · no repeat acquisition fee.'));
-    for(const lock of row.assetLocks)if(row.acquired)content.append(node('small',model.items[lock.id].name+' requires '+view.describe(lock.unmetRequirements)));
-    if(row.acquired&&row.upgradeRequirements)content.append(node('small','Still needed · '+view.describe(row.upgradeRequirements)));
+    for(const lock of row.assetLocks)if(row.acquired)content.append(node('small',(view.assetHidden(getPark(),lock.id)?'Unknown asset':model.items[lock.id].name)+' requires '+describe(lock.unmetRequirements)));
+    if(row.acquired&&row.upgradeRequirements)content.append(node('small','Still needed · '+describe(row.upgradeRequirements)));
    }
-   const label=view.describe(requirements);
+   const label=describe(requirements);
    if(label)content.append(node('p','Requires '+label),requirementLinks(requirements));
    const previewId=item?.id??row?.previewAssetId??row?.assets[0];
    const src=previewId&&thumbnails.get(previewId);
@@ -97,6 +104,12 @@ const ParkResearchPanel=(()=>{
      paintDetails(rowsForDetails);
      detail.focus({preventScroll:true});
     });
+    if(!row.discovered){
+     el.className='research-node research-secret';el.dataset.status=row.status;
+     el.setAttribute('aria-label','Unknown research · '+statusLabels[row.status]);
+     const copy=node('span',undefined,'research-node-copy');copy.append(node('strong','Unknown research'),node('small',statusLabels[row.status]));
+     el.append(secretArt(),copy);byDepth.get(row.depth).append(el);continue;
+    }
     el.dataset.researchId=row.id;
     el.dataset.status=row.status;
     const art=node('span',fieldIcons[row.field]??'✦','research-node-art');
@@ -109,7 +122,7 @@ const ParkResearchPanel=(()=>{
      copy.append(node('small',row.acquired?'Blueprint owned':Number.isFinite(row.acquisitionFee)?'Blueprint · '+money(row.acquisitionFee):'Review design','research-discovery-price'));
     }
     el.append(art,copy);
-    if(row.dependencies.length)copy.append(node('small','Requires '+view.describe(row.prerequisites)));
+    if(row.dependencies.length)copy.append(node('small','Requires '+describe(row.prerequisites)));
     if(root===panes.get('discoveries')){
      const card=node('article',undefined,'research-discovery-card');card.append(el);
      if(!row.acquired&&row.status==='discovered'){
@@ -170,7 +183,7 @@ const ParkResearchPanel=(()=>{
    const bar=find('progress-bar');bar.value=progress;
    find('progress-number').textContent=progress+'%';
    const active=rowsForDetails.find(r=>r.id===work.activeId);
-   find('current-title').textContent=active?.title??'Awaiting research';
+   find('current-title').textContent=active?(active.discovered?active.title:'Unknown research'):'Awaiting research';
    const key=JSON.stringify([work.capacity,work.output,work.breakthroughChance]);
    if(key===lastMetrics)return;
    lastMetrics=key;
@@ -203,6 +216,7 @@ const ParkResearchPanel=(()=>{
   }
   function openAsset(id){
    open();
+   if(view.assetHidden(getPark(),id)){selected=null;tabs.select(0);paintDetails(rowsForDetails);return;}
    const dependencies=view.dependencies(id);
    if(dependencies.length===1&&!dependencies[0].startsWith('milestone:')){navigate(dependencies[0].replace(/^blueprint:/,'research:'));return;}
    selected={kind:'asset',id};tabs.select(0);paintDetails(rowsForDetails);detail.focus({preventScroll:true});body.scrollTop=0;

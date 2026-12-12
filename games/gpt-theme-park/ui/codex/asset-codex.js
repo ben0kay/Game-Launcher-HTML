@@ -21,7 +21,7 @@ const ParkAssetCodex=(()=>{
   });
   return {categories,total:seen.size};
  }
- function render(root,M,doc=root.ownerDocument,thumbnails=null){
+ function render(root,M,doc=root.ownerDocument,thumbnails=null,visibility=null){
   const {categories,total}=content(M);
   const el=(tag,cls,value)=>{
    const node=doc.createElement(tag);
@@ -51,6 +51,11 @@ const ParkAssetCodex=(()=>{
      const cards=el('div','guide-grid');
      for(const asset of group.assets){
       const card=el('article','guide-card codex-card'),body=el('div','guide-card-body');
+      if(visibility?.hidden(asset.id)){
+       card.className='guide-card codex-card research-secret';
+       const emblem=el('span','asset-secret-emblem');emblem.setAttribute('aria-hidden','true');emblem.append(el('span','asset-lock-padlock'));
+       card.setAttribute('aria-label','Locked · Discover through research');card.append(emblem);cards.append(card);continue;
+      }
       card.dataset.assetId=asset.id;
       const fallback=icon(asset.art||'i-'+category.icon),art=el('div','codex-art');
       art.append(fallback);card.append(art,body);

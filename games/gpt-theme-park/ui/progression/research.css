@@ -118,3 +118,14 @@
 .research-discovery-card>small{display:block;color:var(--muted);padding-top:5px}
 #research-dialog .research-discovery-price{color:#edca83;font-weight:700}
 @media(prefers-reduced-motion:reduce){#research-notice[data-motion=on] #research-notice-art::before,#research-notice[data-motion=on] #research-notice-art::after,#research-notice[data-motion=on] #research-notice-art img,#research-notice[data-motion=on]::after{animation:none}}
+
+/* RES-HIDE-01 — opaque generic lock, never an asset image or silhouette. */
+.asset-secret-emblem{position:relative;display:inline-grid;place-items:center;width:54px;height:54px;flex:none;border-radius:50%;background:radial-gradient(circle,#182330,#090f18 78%);border:1px solid #344455;box-shadow:inset 0 2px 9px #0008}
+.asset-secret-emblem .asset-lock-padlock{background:transparent;box-shadow:none}
+.asset-secret-emblem .asset-lock-padlock:before{border-color:#8191a2}
+.asset-secret-emblem .asset-lock-padlock:after{background:radial-gradient(circle at 50% 40%,#26313c 1.5px,transparent 2px),#8191a2}
+#category-panel .item.research-secret{display:flex;justify-content:center;align-items:center;min-height:67px;padding:5px;background:#15202c;border-color:#364653}
+#category-panel .item.research-secret:hover{background:#1d2c3a}
+#research-dialog .research-node.research-secret{background:#172735;border-color:#405263}
+.codex-card.research-secret{justify-content:center;align-items:center;min-height:86px;background:#15202c}
+@media(max-width:600px){.asset-secret-emblem{width:46px;height:46px}}
