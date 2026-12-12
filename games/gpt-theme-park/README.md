@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.45
+# GPT Theme Park — v0.5.46
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -273,3 +273,7 @@ Skyloop shares a `ParkTrackCore.placementTimeline` between the staggered constru
 ## v0.5.45 — AUDIO-03 path placement foley
 
 Garden paths (`path_garden`) use a soft earth/gravel crunch, plaza (`path_plaza`) a dense concrete thud and settling scrape, and queue (`path_queue`) a fabric roll and metallic bolt clicks. The existing path drop timeline schedules groups at 68% contact, grouped by material and 160ms wave intervals. The most audible tile represents each group. Sounds use the shared positional queue, two path voices across all three materials and existing four-voice master limit. Successful placement only; no sounds for invalid previews, hidden tabs or stale cues. Path feedback works while the park clock is paused; disabling placement animations produces an immediate grouped cue. No extra timer or save data. Browser listening is outstanding.
+
+## v0.5.46 — Grand park perimeter
+
+Permanent perimeter panels rise from 3.95 to 4.86 world units; ornamental teal and gold pillars reach 5.60 instead of 4.41. Warm sandstone relief panels, layered cornices and low-poly crowns match the gate palette. Existing boundary coordinates, expansion, gate opening, construction hoarding, saves and cached land mesh remain unchanged. Browser visual verification outstanding.

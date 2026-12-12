@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.42. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.46. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -489,3 +489,5 @@ Skyloop track contact sounds share the track placement timeline and prioritized 
 **Implemented foundation — v0.5.45** · `gpt-park-audio-03`
 
 Garden soil/gravel, plaza concrete and queue fabric/bolts use shared positional cues timed to path contact; dense placements are grouped and budgeted. Future placement assets can extend sound definitions. Browser listening remains outstanding.
+
+Permanent park perimeter visual polish (v0.5.46): taller sandstone walls, framed bays, teal/gold cornices and crowned pillars on the existing dynamic boundary; no change to land ownership or construction hoarding.

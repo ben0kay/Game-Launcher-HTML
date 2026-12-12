@@ -262,13 +262,37 @@ const ParkScene=(()=>{
  for(let i=0;i<7;i++){const X=37+i;const Y=4.82-.045*(X-40)**2;sphere(X,Y,z+.47,.15,.15,.15,i%2?palette.red:palette.gold,12,8)}
  for(const X of [31.8,48.2]){lamp(X,81.4);flower(X,81.1)}
  }
- // Walls sit just OUTSIDE the owned tiles, so existing saves and navigation remain untouched.
+ // Permanent park perimeter: one cached land mesh; independent of construction hoarding.
+ // Keep the existing boundary offsets and width so purchased land and gate access stay unchanged.
  function perimeter(segments){
+  const style={thickness:.85,spacing:5,base:'#b49b7d',stone:'#e1cba3',panel:'#f0dbb4',teal:'#397b83',gold:'#d4ac61',pillar:'#ebd9b5'};
+  const posts=new Set();
   const wall=(x,z,len,alongX)=>{
-   const w=alongX?len:.85,d=alongX?.85:len;
-   box(x,0,z,w+.12, .30,d+.12,'#ae9476');box(x,.30,z,w,3.15,d,'#dfcba4');box(x,3.45,z,w+.15,.36,d+.15,'#397b83');box(x,3.81,z,w+.22,.14,d+.22,'#d4ac61');
-   const sections=Math.ceil(len/5);
-   for(let i=0;i<=sections;i++){const v=-len/2+i*len/sections,X=x+(alongX?v:0),Z=z+(alongX?0:v);box(X,0,Z,1.02,.38,1.02,'#ae9476');box(X,.38,Z,.94,3.64,.94,'#ebd9b5');box(X,4.02,Z,1.13,.24,1.13,'#397b83');box(X,4.26,Z,.82,.15,.82,'#e7ba6e')}
+   const band=(y,h,depth,color,length=len,offset=0)=>box(x+(alongX?offset:0),y,z+(alongX?0:offset),alongX?length:depth,h,alongX?depth:length,color);
+   band(0,.38,.97,style.base);
+   band(.38,4.02,style.thickness,style.stone);
+   band(.43,.16,.98,style.gold);
+   band(4.10,.17,.96,style.gold);
+   band(4.40,.32,1.00,style.teal);
+   band(4.72,.14,1.07,style.gold);
+   const sections=Math.max(1,Math.ceil(len/style.spacing)),bay=len/sections;
+   for(let i=0;i<sections;i++){
+    // A shallow raised sandstone panel reads on both sides without separate face meshes.
+    if(bay>1.45)band(.88,2.95,.89,style.panel,bay-1.18,-len/2+(i+.5)*bay);
+   }
+   for(let i=0;i<=sections;i++){
+    const v=-len/2+i*bay,X=x+(alongX?v:0),Z=z+(alongX?0:v);
+    const key=Math.round(X*20)+':'+Math.round(Z*20);
+    if(posts.has(key))continue;
+    posts.add(key);
+    box(X,0,Z,1.02,.45,1.02,style.base);
+    box(X,.45,Z,.94,4.36,.94,style.pillar);
+    box(X,.70,Z,1.00,.14,1.00,style.gold);
+    box(X,4.81,Z,1.13,.21,1.13,style.teal);
+    box(X,5.02,Z,1.04,.12,1.04,style.gold);
+    cylinder(X,5.14,Z,.53,.18,.32,style.teal,8);
+    cylinder(X,5.46,Z,.19,.10,.14,style.gold,8);
+   }
   };
   const T=ParkModel.TILE;
   for(const {alongX,line,side,start,end} of segments){
