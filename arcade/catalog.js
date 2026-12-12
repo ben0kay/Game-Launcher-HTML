@@ -9056,7 +9056,7 @@ const GAMES = [
             "title": "Phase 4 — Research Centre & scientist recruitment (RES-04)",
             "items": [
               "Implement an always-available Research Centre under Facilities → Staff, initially a suggested 4×3 footprint with three scientist posts. Register stable ID, description, real model, capacity, frontage, construction and maintenance through existing asset, facility, rendering and inspector contracts. The inspector shows assigned scientists, occupied posts, qualifications and operational status; it opens the same global Research panel as the flask button.",
-              "Enable the existing Scientist staff role through Recruitment Centre, with stable applicant IDs, five qualification levels, qualification-linked hiring costs and wages, shared staff roster, needs, walking, lounge and persistence. Scientists physically occupy valid lab posts before contributing in RES-05. Reuse existing job reservations and path graph; coordinate with Major Plan 4 Phase 6C.",
+              "Reuse SCIENTIST-01 recruitment already enabled in v0.5.129: five stable applicants covering all qualification levels, hiring costs, distinctive uniforms, shared roster, needs, walking, lounge and persistence. Add qualification-linked recurring wages through the shared staff finance system when available; no separate payroll or duplicate recruitment. Scientists physically occupy valid lab posts before contributing in RES-05. Reuse existing job reservations and path graph; coordinate with Major Plan 4 Phase 6C.",
               "Keep Recruitment Centre and Research Centre free of research or milestone gates. Support multiple centres with one shared active research field and one active discovery per park initially. Extra occupied posts contribute to the common effort, not duplicate research. Validate construction, frontage, safe move/deletion, recruitment, saves and desktop/mobile placement. This phase establishes building and recruitment only, not actual research work."
             ]
           },
@@ -9186,7 +9186,7 @@ const GAMES = [
             "id": "gpt-park-staff-research",
             "title": "Phase 6C — Scientists and the Research Lab",
             "items": [
-              "Coordinate with Major Plan 3 RES-04 and RES-05: implement the Research Centre, scientist recruitment and shared job provider there, using the existing staff role, routing, reservations and lounge/break systems. This staff phase integrates and verifies the same implementation rather than creating a second lab, research panel or project engine.",
+              "SCIENTIST-01 recruitment foundation is implemented in v0.5.129. Coordinate with Major Plan 3 RES-04 and RES-05 for the remaining Research Centre and shared job provider, using existing scientists, routing, reservations and lounge/break systems. Integrate and verify the same implementation rather than creating a second lab, recruitment system, panel or research engine.",
               "Only eligible scientists physically occupying posts at connected operational centres contribute to the single active category-based discovery effort. Use RES-05 qualification rates, funding, breakthrough checkpoints and saved targets rather than a second project engine. Preserve work across breaks, access loss, removal, field switching and saves. Default gameplay requires staffed research; an explicit staffing-disabled mode may offer a deliberate alternative. RES-06 owns blueprint acquisition; discovery alone does not grant build rights for paid blueprints."
             ]
           },

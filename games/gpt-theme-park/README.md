@@ -558,3 +558,7 @@ Major Plan 3 RES-03–10 specifies category-only autonomous research, qualified 
 ## v0.5.127 — CORE-07 save compatibility
 
 Legacy Recruitment Centres, Staff Lounges and Ferris wheels keep their footprint, pose and stable compatibility ID. Named saves preserve other slots even if this game version cannot open them. See the [save compatibility guide](docs/save-compatibility.md) for layout markers, format revisions and rollback constraints.
+
+## v0.5.129 — SCIENTIST-01 recruitment foundation
+
+The existing `model.js` staff role and applicant registry now enables scientists with five stable applicant IDs spanning qualifications 1–5. Hiring uses the same Recruitment Centre, funds checks and saved worker records as mechanics and janitors. Scientists have white uniforms, dark trousers and a shared cached clipboard tool in `assets/models/characters/equipment.js`. No new staff engine or UI. They walk public paths, can patrol and rest using the shared crew system, and are ineligible for mechanic repair jobs. Research Centre, lab assignments, research output, ongoing funding and recurring wages remain future work; RES-04 stays planned.

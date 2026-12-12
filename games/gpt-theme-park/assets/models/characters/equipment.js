@@ -8,6 +8,12 @@ const ParkCharacterEquipment=(()=>{
  function cane(s,bodyY){rod([.38*s,.10,.18],[.38*s,bodyY+.25*s,.10],.035,'#98633f',6);box(.38*s,bodyY+.24*s,.10,.13,.06,.10,'#e7bf84')}
  // Held tool geometry is authored once per cached character pose, not per frame.
  const staffTools={
+  clipboard(s,bodyY){
+   const x=.36*s,y=bodyY+.17*s,z=.16*s;
+   box(x,y,z,.23*s,.31*s,.055*s,'#46657b');
+   box(x,y+.005*s,z+.033*s,.18*s,.25*s,.013*s,'#f5f2e9');
+   box(x,y+.135*s,z+.045*s,.095*s,.035*s,.028*s,'#a9b7bc');
+  },
   mop(s,bodyY){
    const low=[.35*s,bodyY+.035*s,.09*s],high=[.29*s,bodyY+1.22*s,-.28*s];
    rod(low,high,.034*s,'#bb9267',6);
