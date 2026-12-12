@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.64
+# GPT Theme Park — v0.5.65
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -351,3 +351,7 @@ Shared persistent condition for rides, shops, carnival games, staff buildings an
 ## v0.5.64 — UI startup hotfix
 
 Corrected a malformed repair-price expression and duplicated script tail in v0.5.63 which prevented all app.js event bindings from loading. Building condition, independent closure reasons, wear ticking and mobile canvas gestures remain intact. Added HTML-referenced script syntax and cache consistency regression. Actual phone verification outstanding.
+
+## v0.5.65 — Relative mobile placement
+
+New touch building previews start at the canvas center; relocations start at the original footprint center. A touch drag captures the starting tile and ground-space contact and translates the preview by the rounded ground-space delta, never jumping under the finger. Tap alone does not move the preview. Move camera and multi-touch remain camera-only; explicit Place uses the same validated tile. Existing frontage snapping, desktop mouse controls and path/track tools retained. Physical phone verification outstanding.

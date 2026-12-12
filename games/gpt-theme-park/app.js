@@ -159,7 +159,7 @@
  }
  function statusText(text,invalid=false){status.textContent=text;status.classList.toggle('invalid',invalid)}
  function clearTool(){mobileTile=null;mobilePan=false;pendingDemolition=null;trackEdit=null;moving=null;$('track-undo').hidden=true;$('access-legend').hidden=true;selected=null;removing=false;rotation=0;manualRotation=false;ghost=null;pathDrag=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','true');canvas.classList.remove('building');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed','false');syncPlacement();syncMobileControls();statusText(baseStatus());invalidate()}
- function choose(id){closeStaff();if(!S.available){toast('3D rendering is unavailable on this device');return}if(selected===id){clearTool();return}if(trackEdit)clearTool();selected=id;mobileTile=null;mobilePan=false;removing=false;rotation=0;manualRotation=false;pathDrag=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','false');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed',String(b.dataset.build===id));canvas.classList.add('building');syncPlacement();updateGhost();invalidate()}
+ function choose(id){closeStaff();if(!S.available){toast('3D rendering is unavailable on this device');return}if(selected===id){clearTool();return}if(trackEdit)clearTool();selected=id;mobileTile=null;mobilePan=false;removing=false;rotation=0;manualRotation=false;pathDrag=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','false');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed',String(b.dataset.build===id));canvas.classList.add('building');syncPlacement();if(mobilePreview())seedMobileTile();updateGhost();invalidate()}
  const sceneryThumbs=new Map();let sceneryGroup='trees';
  function makeItem(c,id,name,subtitle){const row=document.createElement('button');row.type='button';row.className='item';const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');const illustrated=id&&['garden','plaza','queue','carousel','ferris_wheel','coaster','splash','lemonade','burger','restaurant','balloon_shop','restroom','tree','flower','bench'].includes(id);icon.setAttribute('class',illustrated?'item-art':'icon');icon.setAttribute('aria-hidden','true');const use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href',illustrated?'#art-'+id:'#i-'+c.icon);icon.append(use);const text=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=name;small.textContent=subtitle;text.append(strong,small);
   let art=icon;if(id&&['scenery','carnival'].includes(M.items[id]?.cat)&&S.preview){let src=sceneryThumbs.get(id);if(!src){const cv=document.createElement('canvas');cv.width=128;cv.height=80;try{S.preview({id,x:0,z:0,rot:0},cv);src=cv.toDataURL();sceneryThumbs.set(id,src)}catch{}}if(src){art=document.createElement('img');art.className='scenery-thumb';art.src=src;art.alt='';art.draggable=false}}
@@ -231,7 +231,7 @@
   if(b){ghost={demolition:true,f:M.footprint(b.id,b.x,b.z,b.rot)};statusText('Remove '+M.items[b.id].name+' · '+(M.items[b.id].cat==='paths'?'Click to remove':'Click to review')+' · Drag for area');return}
   statusText('Bulldozer · Click an object or drag a rectangle');return;
  }
- const i=M.items[selected];if(!t){statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+(isQueue()?(phone.matches||touchUI.matches?' / tile · Drag blue handle · Elsewhere pan':' / tile · Start at blue ride entrance or queue end'):isPath()?' / tile · Drag a rectangle':mobilePreview()?' · Tap or drag to preview · Place to build':i.ports?' · Blue IN / orange OUT · Scroll/R rotates':i.cat==='shops'?' · Move near paving to snap':i.cat==='scenery'?' · Tap grass or public paving':' · Tap grass to build'));return}
+ const i=M.items[selected];if(!t){statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+(isQueue()?(phone.matches||touchUI.matches?' / tile · Drag blue handle · Elsewhere pan':' / tile · Start at blue ride entrance or queue end'):isPath()?' / tile · Drag a rectangle':mobilePreview()?' · Drag anywhere to position · Place to build':i.ports?' · Blue IN / orange OUT · Scroll/R rotates':i.cat==='shops'?' · Move near paving to snap':i.cat==='scenery'?' · Tap grass or public paving':' · Tap grass to build'));return}
  if(isPath()){const a=pathDrag?.start||t,end=pathDrag?pathEnd(lastPointer,pathDrag):t,r=pathPlan(a,end);
   if(isQueue()&&!pathDrag){const q=M.queueStart(state,t,occupied);const busy=queueBusy(q);ghost={ok:!!q&&!busy,f:{x:t.x,z:t.z,w:1,h:1},queue:true,tiles:[t]};statusText(q?(busy?'Close ride and let guests finish before extending queue':q.complete?'Connected · drag to extend the free end':'Drag from here in a straight line'):'Start at blue ride entrance or free queue end',!q||busy);return}
   ghost=r.f?{ok:r.ok,f:r.f,path:!isQueue(),queue:isQueue(),tiles:r.tiles}:null;statusText(r.ok?r.count+' tile'+(r.count===1?'':'s')+' · $'+r.cost.toLocaleString('en-US')+' · '+(isQueue()?r.reason:'Release to build'):r.reason,!r.ok);return}
@@ -591,7 +591,7 @@
   moving={build:b,edit,touchTarget:null};
   rotation=b.rot;manualRotation=false;
   $('pan-mode').setAttribute('aria-pressed','false');
-  canvas.classList.add('building');syncPlacement();updateGhost();invalidate();
+  canvas.classList.add('building');syncPlacement();if(mobilePreview())seedMobileTile();updateGhost();invalidate();
  }
  function movePlan(t){return M.structureMovePlan(state,moving.build,t,rotation,moving.edit,manualRotation)}
  function paintMovePreview(){
@@ -823,7 +823,28 @@
   if(touch)$('pan-mode').textContent=preview?'Cancel':'Done';
   else if(placementActive())$('pan-mode').textContent=moving?'× Cancel move':'✓ Done';
  }
- function positionMobile(p){const t=tileAt(p);if(t)mobileTile=t;lastPointer=null;updateGhost();invalidate()}
+ function seedMobileTile(){
+  if(mobileTile)return;
+  if(moving){
+   const b=moving.build,f=M.footprint(b.id,b.x,b.z,b.rot);
+   mobileTile={x:f.x+Math.floor(f.w/2),z:f.z+Math.floor(f.h/2)};return;
+  }
+  const r=canvas.getBoundingClientRect();
+  mobileTile=tileAt({x:r.left+r.width/2,y:r.top+r.height/2});
+ }
+ function startMobileDrag(record,p){
+  seedMobileTile();
+  const start=S.pick(p.x,p.y);
+  if(start&&mobileTile)record.previewDrag={start,tile:{...mobileTile}};
+ }
+ function positionMobile(p,drag){
+  if(!drag)return;
+  const world=S.pick(p.x,p.y);
+  if(!world)return;
+  const t={x:drag.tile.x+Math.round((world.x-drag.start.x)/M.TILE),z:drag.tile.z+Math.round((world.z-drag.start.z)/M.TILE)};
+  if(mobileTile&&t.x===mobileTile.x&&t.z===mobileTile.z)return;
+  mobileTile=t;lastPointer=null;updateGhost();invalidate()
+ }
  function resetPointerGesture(){gesture=false;pinchDistance=0;touchLocked=false;canvas.classList.remove('dragging')}
  // Shortest signed twist across the ±π seam.
  function touchTwist(before,after){const a=Math.atan2(before[1].y-before[0].y,before[1].x-before[0].x),b=Math.atan2(after[1].y-after[0].y,after[1].x-after[0].x);return Math.atan2(Math.sin(b-a),Math.cos(b-a))}
@@ -887,8 +908,8 @@
    if(touch)touchSeen=true;else if(!touchLocked)mobileTile=null;
    if(pointers.size>1){gesture=true;touchLocked=true;pathDrag=null;const a=[...pointers.values()];pinchDistance=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);lastPointer=null;updateGhost();invalidate();return}
    if(touch&&mobilePan&&placementActive()){gesture=true;lastPointer=null;updateGhost();invalidate();return}
-   // A stationary first contact may be the start of a pinch, not a placement tap.
-   if(touch&&mobilePreview()){lastPointer=null;updateGhost();invalidate();return}
+   // Record the starting tile and ground contact; never jump the preview under a finger.
+   if(touch&&mobilePreview()){startMobileDrag(record,p);lastPointer=null;updateGhost();invalidate();return}
   else if(removing&&!gesture&&e.button===0){const start=tileAt(p);if(start)pathDrag={start,pointerId:e.pointerId,demolition:true}}
   else if((isPath()||isLand())&&!gesture&&e.button===0){
    let start=tileAt(p);
@@ -906,7 +927,7 @@
     lastPointer=null;canvas.classList.add('dragging');updateGhost();invalidate();return;
    }
    if(old?.touch&&mobilePan&&placementActive()){pointers.set(e.pointerId,{...old,...p,moved:true});S.pan(p.x-old.x,p.y-old.y);lastPointer=null;canvas.classList.add('dragging');updateGhost();invalidate();return}
-   if(old?.touch&&mobilePreview()){const moved=old.moved||Math.hypot(p.x-old.startX,p.y-old.startY)>8;pointers.set(e.pointerId,{...old,...p,moved});if(moved)positionMobile(p);return}
+   if(old?.touch&&mobilePreview()){const moved=old.moved||Math.hypot(p.x-old.startX,p.y-old.startY)>8;pointers.set(e.pointerId,{...old,...p,moved});if(moved)positionMobile(p,old.previewDrag);return}
    if(e.pointerType!=='touch')mobileTile=null;
    lastPointer=p;
    if(old){
@@ -925,7 +946,7 @@
  function finish(e,cancel=false){
   const old=pointers.get(e.pointerId);if(!old)return;pointers.delete(e.pointerId);
    if(touchLocked){pathDrag=null;lastPointer=null;if(!pointers.size)resetPointerGesture();else if(pointers.size===2){const a=[...pointers.values()];pinchDistance=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}updateGhost();invalidate();return}
-   if(old.touch&&(mobilePan&&placementActive()||mobilePreview())){if(!cancel&&active()&&!mobilePan&&mobilePreview())positionMobile(point(e));if(!pointers.size)resetPointerGesture();lastPointer=null;updateGhost();invalidate();return}
+   if(old.touch&&(mobilePan&&placementActive()||mobilePreview())){if(!cancel&&active()&&!mobilePan&&mobilePreview()&&(old.moved||Math.hypot(e.clientX-old.startX,e.clientY-old.startY)>8))positionMobile(point(e),old.previewDrag);if(!pointers.size)resetPointerGesture();lastPointer=null;updateGhost();invalidate();return}
    if(!cancel&&old.button===2&&!old.moved&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=5&&(trackEdit||moving||selected||removing||patrolDraft)){gesture=true;pathDrag=null;lastPointer=null;if(trackEdit){undoPoint();updateGhost();invalidate()}else if(patrolDraft){patrolDraft=null;paintStaff();invalidate()}else setCategory(null)}
   else if(!cancel&&!gesture&&!pointers.size&&old.button===0&&!old.moved&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=(old.touch?8:5)&&equipRideAccess(point(e))){pathDrag=null;}
   else if(pathDrag?.pointerId===e.pointerId){

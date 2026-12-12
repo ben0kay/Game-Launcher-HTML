@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-relative-placement","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.65 supports relative building-preview dragging anywhere on the map without jumping to the finger.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-ui-startup-fix","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.64 restores menu and game UI responsiveness by repairing a script startup error in the building-condition inspector.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-building-condition","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.63 introduces slow persistent wear, ride breakdowns, repairs and independent closure reasons.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-touch-regression-coverage","date":"2026-12-11","area":"Arcade","summary":"Retain GPT Theme Park queue, access shortcut and desktop orbit regression coverage alongside the new mobile placement tests.","href":"games/gpt-theme-park/index.html"},
