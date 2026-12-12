@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.39
+# GPT Theme Park — v0.5.41
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -253,3 +253,7 @@ Skyloop keeps its 12 × 12 tile footprint, station, three cars, twelve seats, $8
 ### Guest facilities and bench seating
 
 `facilities.js` exposes ride, shop, carnival and amenity availability through a common registry. Facility-specific engines continue to handle service delivery and payments. Park and ornate benches are free amenities with two local seat poses. Tired guests reserve a seat, approach from a connected path, recover stamina through the shared needs system and return to public paving. The inspector shows current occupancy and guests on their way.
+
+## v0.5.41 — Visitor thought display
+
+Settings offers Always show (existing default), On change (three real seconds including a 0.6-second fade), and Hidden (no bubble projection or DOM creation). The preference is device-local, uses the existing settings store, and does not affect guest thoughts, needs or inspector detail. Changed-only history survives viewport culling and is pruned when guests depart; it is reset on changing modes or maps. Reduced/decorative-motion-off uses an immediate hide at expiry. Paused parks can expire bubbles without redrawing WebGL. Browser visual testing remains outstanding.

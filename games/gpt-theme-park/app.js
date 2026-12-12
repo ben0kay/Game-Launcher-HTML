@@ -7,7 +7,7 @@
  let crew=ParkStaff.create(state),selectedStaff=null,patrolDraft=null;
  const loungeRows=new Map();
  const recruitmentDialog=$('recruitment-dialog');
- const q=$('quality'),motion=$('motion'),pathMotion=$('path-motion'),settingsDialog=$('settings'),menuDialog=$('menu-dialog'),status=$('build-status');
+ const q=$('quality'),motion=$('motion'),pathMotion=$('path-motion'),thoughtDisplay=$('thought-display'),settingsDialog=$('settings'),menuDialog=$('menu-dialog'),status=$('build-status');
  const saveDialog=$('save-dialog'),loadDialog=$('load-dialog');
  let currentMap=null,saveAndLeave=false,loadEntries=[];
  const pointers=new Map();let gesture=false,pinchDistance=0,pathDrag=null,fx=null,wake=0,lastLayout='';const pathFX=ParkPathFX.create();let landMode='rectangle';
@@ -119,7 +119,7 @@
  function paintGuests(){const stats=visitors.stats();hudValue('guest-count',stats.inside);hudValue('guest-rating',stats.mood===null?'—':stats.mood+'%');$('guest-rating').dataset.mood=stats.mood===null?'empty':stats.mood>=75?'happy':stats.mood>=45?'okay':'low';const t=visitors.transport?.stats();$('guest-entrance').textContent=visitors.network.roots.length?(t&&t.passengers?'Arrivals · '+t.parked+' parked cars':'Visitors arriving by road'):'Connect a path to the main gate';}
  function paintClock(){const c=M.clock(state.minutes);const phase=S.daylight(state.minutes).phase;$('day').textContent='Day '+c.day+' · '+phase;$('time').textContent=c.time;const symbol=$('clock-symbol');if(symbol){symbol.setAttribute('href',phase==='Night'||phase==='Dusk'?'#i-moon':'#i-sun');symbol.dataset.phase=phase}hudValue('cash','$'+state.cash.toLocaleString('en-US'));for(const b of document.querySelectorAll('[data-speed]'))b.setAttribute('aria-pressed',String(+b.dataset.speed===state.speed))}
  function rebuild(){buildingProjects=state.builds.filter(M.constructing);visitors.updateNetwork(state.builds);crew.sync(state.builds,visitors.network);paintGuests();occupied=M.occupancy(state);revision++;paintClock();updateGhost();invalidate()}
- function showPark(s,name=null){currentMap=name;renderCount=0;perfStart=0;state=M.normalize(s)||M.defaults();crew=ParkStaff.create(state);closeStaff();inPark=true;pathFX.clear();fx=null;visitors=V.create({cap:phone.matches?20:36,vehicleArrivals:true,onPayment:fee=>{state.cash+=fee;paintClock()}});closeGuest();closeStructure();lastGuestPaint=0;document.body.classList.add('park-active');$('title-screen').hidden=true;$('park-screen').hidden=false;setCategory(null);syncViewport();if(phone.matches)S.entrance();else S.fit(state.parcels);lastPointer=null;rebuild();lastMinute=Math.floor(state.minutes);$('return-menu').focus({preventScroll:true});invalidate()}
+ function showPark(s,name=null){clearThoughts();currentMap=name;renderCount=0;perfStart=0;state=M.normalize(s)||M.defaults();crew=ParkStaff.create(state);closeStaff();inPark=true;pathFX.clear();fx=null;visitors=V.create({cap:phone.matches?20:36,vehicleArrivals:true,onPayment:fee=>{state.cash+=fee;paintClock()}});closeGuest();closeStructure();lastGuestPaint=0;document.body.classList.add('park-active');$('title-screen').hidden=true;$('park-screen').hidden=false;setCategory(null);syncViewport();if(phone.matches)S.entrance();else S.fit(state.parcels);lastPointer=null;rebuild();lastMinute=Math.floor(state.minutes);$('return-menu').focus({preventScroll:true});invalidate()}
  function showTitle(){inPark=false;closeStaff();closeStructure();pathFX.clear();fx=null;closeGuest();clearThoughts();clearRideMarkers();document.body.classList.remove('park-active');clearTool();syncViewport();$('park-screen').hidden=true;$('title-screen').hidden=false;refreshLoad();$('new-park').focus({preventScroll:true});invalidate()}
  function openSave(leave=false){
   saveAndLeave=leave;
@@ -255,18 +255,39 @@
   for(const b of buildingProjects){const stage=M.constructionStatus(b,state.minutes);if(!stage)continue;const f=M.footprint(b.id,b.x,b.z,b.rot),item=M.items[b.id];marker(M.ownerKey(b)+':build',(f.x+f.w/2)*2,Math.max(3.1,(item.height||3.2)+.5),(f.z+f.h/2)*2,item.name+' construction time remaining',constructionETA(stage))}
   for(const [key,node] of rideMarkers)if(!visible.has(key)){node.remove();rideMarkers.delete(key)}
  }
- function clearThoughts(){for(const e of thoughtNodes.values())e.remove();thoughtNodes.clear()}
- function paintThoughts(){
-  if(!inPark||!S.available){clearThoughts();return}
-  const box=canvas.getBoundingClientRect(),live=new Set(),max=phone.matches?12:24;
+ // Thought history is independent of visible DOM nodes: panning away or
+ // exceeding the bubble cap never retriggers an unchanged thought.
+ const thoughtHistory=new Map(),THOUGHT_HOLD=2400,THOUGHT_LIFETIME=3000;
+ function clearThoughts(){for(const e of thoughtNodes.values())e.remove();thoughtNodes.clear();thoughtHistory.clear()}
+ function paintThoughts(now){
+  const mode=settings.thoughtDisplay;
+  if(!inPark||!S.available||mode==='hidden'){if(thoughtNodes.size||thoughtHistory.size)clearThoughts();return}
+  const changedOnly=mode==='change';
+  const box=canvas.getBoundingClientRect(),live=new Set(),seen=changedOnly?new Set():null,max=phone.matches?12:24;
   let shown=0;
   for(const g of visitors.guests){
-   if(g.externalDelay>0||g.stage==='shopInside')continue;const head=g.rideBasis?g.rideBasis.up:[0,1,0],h=g.stage==='riding'&&!g.accessibleSeat?1.30*g.scale:g.mobility==='wheelchair'?1.65:1.70*g.scale+.25;const p=S.project(g.x+head[0]*h,(g.y||0)+head[1]*h,g.z+head[2]*h);if(!p||p.x<box.left+12||p.x>box.right-12||p.y<box.top+15||p.y>box.bottom-15)continue;
+   let opacity=1;
+   if(changedOnly){
+    seen.add(g.id);let previous=thoughtHistory.get(g.id);
+    if(!previous||previous.thought!==g.thought){previous={thought:g.thought,until:now+THOUGHT_LIFETIME};thoughtHistory.set(g.id,previous)}
+    const remaining=previous.until-now;
+    if(remaining<=0)continue;
+    if(settings.motion&&!reduced)opacity=Math.min(1,remaining/(THOUGHT_LIFETIME-THOUGHT_HOLD));
+   }
+   if(g.externalDelay>0||g.stage==='shopInside')continue;
+   const t=V.thoughts[g.thought];if(!t)continue;
+   const head=g.rideBasis?g.rideBasis.up:[0,1,0],h=g.stage==='riding'&&!g.accessibleSeat?1.30*g.scale:g.mobility==='wheelchair'?1.65:1.70*g.scale+.25;
+   const p=S.project(g.x+head[0]*h,(g.y||0)+head[1]*h,g.z+head[2]*h);
+   if(!p||p.x<box.left+12||p.x>box.right-12||p.y<box.top+15||p.y>box.bottom-15)continue;
    if(p.span>70&&g.id%3!==0&&g.id!==selectedGuest)continue;if(shown>=max&&g.id!==selectedGuest)continue;shown++;live.add(g.id);
    let e=thoughtNodes.get(g.id);if(!e){e=document.createElement('div');e.className='guest-thought';$('guest-thoughts').append(e);thoughtNodes.set(g.id,e)}
-   const t=V.thoughts[g.thought];if(e.dataset.thought!==g.thought){e.dataset.thought=g.thought;e.dataset.color=t.color;e.textContent=t.icon;e.title=t.label}e.style.transform='translate('+Math.round(p.x)+'px,'+Math.round(p.y)+'px) translate(-50%,-100%)';
+   if(e.dataset.thought!==g.thought){e.dataset.thought=g.thought;e.dataset.color=t.color;e.textContent=t.icon;e.title=t.label}
+   const transform='translate('+Math.round(p.x)+'px,'+Math.round(p.y)+'px) translate(-50%,-100%)';
+   if(e.style.transform!==transform)e.style.transform=transform;
+   const alpha=String(Math.round(opacity*100)/100);if(e.style.opacity!==alpha)e.style.opacity=alpha;
   }
   for(const [id,e] of thoughtNodes)if(!live.has(id)){e.remove();thoughtNodes.delete(id)}
+  if(seen)for(const id of thoughtHistory.keys())if(!seen.has(id))thoughtHistory.delete(id);
  }
  function inspectAt(p){
   let nearest=null,best=24;
@@ -717,8 +738,8 @@
   visitors.setRideOpen(r,selectedStructure.open===false);
   paintStructure();invalidate();
  };
- function openSettings(){q.value=String(settings.quality);motion.checked=settings.motion;pathMotion.checked=settings.pathMotion;settingsDialog.showModal()}
- function applySettings(){settings=M.prefs({quality:+q.value,motion:motion.checked,pathMotion:pathMotion.checked},reduced);if(!M.write(store,M.PREF,settings))toast('Settings applied for this session only');invalidate()}
+ function openSettings(){q.value=String(settings.quality);motion.checked=settings.motion;pathMotion.checked=settings.pathMotion;thoughtDisplay.value=settings.thoughtDisplay;settingsDialog.showModal()}
+ function applySettings(){const before=settings.thoughtDisplay;settings=M.prefs({quality:+q.value,motion:motion.checked,pathMotion:pathMotion.checked,thoughtDisplay:thoughtDisplay.value},reduced);if(before!==settings.thoughtDisplay)clearThoughts();if(!M.write(store,M.PREF,settings))toast('Settings applied for this session only');invalidate()}
  function cameraChange(fn){if(!inPark||!S.available)return;pathDrag=null;fn();updateGhost();invalidate()}
  function rotateBuild(step=1){if(trackEdit||removing||patrolDraft||(moving?M.items[moving.build.id].cat==='paths':!selected||isPath()||isLand()))return false;rotation=((ghost?.rot??rotation)+(step===-1?3:1))%4;manualRotation=true;updateGhost();invalidate();return true}
  $('staff-close').onclick=closeStaff;
@@ -741,7 +762,7 @@
   showPark(entry.park,entry.legacy?null:entry.name);
  });
  for(const id of ['title-settings','park-settings'])$(id).addEventListener('click',openSettings);
- q.addEventListener('change',applySettings);motion.addEventListener('change',applySettings);pathMotion.addEventListener('change',applySettings);$('done-settings').addEventListener('click',()=>settingsDialog.close());$('reset-settings').addEventListener('click',()=>{q.value=phone.matches?'0.75':'1';motion.checked=!reduced;pathMotion.checked=!reduced;applySettings()});
+ q.addEventListener('change',applySettings);motion.addEventListener('change',applySettings);pathMotion.addEventListener('change',applySettings);thoughtDisplay.addEventListener('change',applySettings);$('done-settings').addEventListener('click',()=>settingsDialog.close());$('reset-settings').addEventListener('click',()=>{q.value=phone.matches?'0.75':'1';motion.checked=!reduced;pathMotion.checked=!reduced;thoughtDisplay.value='always';applySettings()});
  $('return-menu').addEventListener('click',()=>menuDialog.showModal());$('stay').addEventListener('click',()=>menuDialog.close());$('leave').addEventListener('click',()=>{menuDialog.close();showTitle()});$('save-leave').onclick=()=>openSave(true);
  for(const b of document.querySelectorAll('[data-speed]'))b.addEventListener('click',()=>{state.speed=+b.dataset.speed;paintClock();invalidate()});
  for(const b of document.querySelectorAll('[data-cat]'))b.addEventListener('click',()=>setCategory(category===b.dataset.cat?null:b.dataset.cat));$('close-panel').addEventListener('click',()=>{const key=category;setCategory(null);document.querySelector('[data-cat="'+key+'"]')?.focus()});
@@ -820,7 +841,9 @@
  if(!inPark&&run&&settings.motion){angle=(angle+dt*.15)%(Math.PI*2);dirty=true}
  const hadFX=!!fx;fx=inPark?pathFX.frame(now,settings.pathMotion):null;if(fx||hadFX)dirty=true;
  if(inPark&&run&&S.hoardingAnimating?.())dirty=true;
- if(dirty){lastTriangles=S.draw(!inPark,angle,settings.quality,state.builds,ghost,editMode(),revision,fx,worldPeople(),settings.motion&&!reduced,visitors.rides.rides,selectedStructure,state.minutes,visitors.transport?.vehicles||[],state.parcels,isLand(),visitors.carnival.games,settings.pathMotion)||0;renderCount++;paintRideMarkers();paintThoughts();paintStaffMarkers();if(selectedGuest!==null)paintGuestRoute(now,run);dirty=false}
+ if(dirty){lastTriangles=S.draw(!inPark,angle,settings.quality,state.builds,ghost,editMode(),revision,fx,worldPeople(),settings.motion&&!reduced,visitors.rides.rides,selectedStructure,state.minutes,visitors.transport?.vehicles||[],state.parcels,isLand(),visitors.carnival.games,settings.pathMotion)||0;renderCount++;paintRideMarkers();paintThoughts(now);paintStaffMarkers();if(selectedGuest!==null)paintGuestRoute(now,run);dirty=false}
+ // Paused parks still expire visible thought bubbles without redrawing WebGL.
+ else if(inPark&&settings.thoughtDisplay==='change'&&thoughtNodes.size)paintThoughts(now);
  if(inPark){if(!perfStart)perfStart=now;if(now-perfStart>=800){$('perf-fps').textContent=Math.round(renderCount*1000/Math.max(1,now-perfStart))+' FPS';$('perf-tris').textContent=lastTriangles.toLocaleString('en-US')+' tris';renderCount=0;perfStart=now}}
  const wallMotion=inPark&&run&&S.hoardingAnimating?.();
  if(fx||wallMotion||(!inPark&&run&&settings.motion)||inPark&&run&&(crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||buildingProjects.length)&&!phone.matches)raf=requestAnimationFrame(frame);
