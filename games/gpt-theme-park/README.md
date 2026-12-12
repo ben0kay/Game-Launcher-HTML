@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.57
+# GPT Theme Park — v0.5.58
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -323,3 +323,7 @@ Food & shops includes a 2×2 universal toilet ($500, free by default, four indoo
 ## v0.5.57 — Meaningful ride preferences
 
 Shared destination choice removes the guaranteed +1 attraction weight. Relative ride weight is the cube of mean declared appeal, multiplied by the existing repeat penalty. Visitors may decline all rides: cubic accept/decline odds from the best eligible appeal (`a³ / (a³ + (1−a)³)`) are independent of ride count; a zero-appeal pool cannot be selected. One random draw determines both opt-in and relative selection. A declined decision waits 15 simulated seconds before retrying, while ordinary wandering, shops, carnival and rest continue. Existing accessibility, money, queue, closure, and ride operation checks are unchanged; no new age restrictions. Guests without personality retain the legacy fallback for compatibility. Runtime/browser balancing remains to be measured.
+
+## v0.5.58 — Compact ride queues
+
+The shared ride queue spacing decreases from 1.55 to 0.775 world units. Lane capacity, admission spacing, forward progression and queue evacuation all use the same value; paths and ride footprints are unchanged. Food, carnival and other facility queues are unaffected. No save changes. Browser visual verification remains outstanding.

@@ -3,7 +3,8 @@
 const ParkRides=(()=>{
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
  const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js');
- const QUEUE_SPACING=1.55;
+ // Shared ride queue spacing, in world units (half the former 1.55).
+ const QUEUE_SPACING=.775;
  const DEFAULT_DISPATCH_DELAY=10;
  const T=typeof ParkTrack!=='undefined'?ParkTrack:require('./track.js');
  const C=typeof ParkCoaster!=='undefined'?ParkCoaster:(typeof require==='function'?require('./coaster.js'):null);
