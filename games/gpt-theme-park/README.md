@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.76
+# GPT Theme Park — v0.5.77
+
+Graphics settings include Classic, Performance, Balanced and Enhanced presets. Resolution, projected shadows, sun intensity, sky fill and the sun path can be adjusted separately. Classic preserves the original appearance, and unsupported lighting controls are hidden. See the [GFX-01 and GFX-02 baseline](docs/graphics-baseline.md) for fixed-scene measurements.
 
 Play Area starts with a 3×3 Mini Swing Roundabout. Connect its shared entrance and exit to a public path leading to the gate. Up to four kids can board directly, with a short seated dispatch delay and no standing queue. The ride is free by default. Its inspector can lower the maximum age from 12 to as young as 4.
 

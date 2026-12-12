@@ -5,16 +5,16 @@ const funcs=source.slice(source.indexOf(' function rgb('),source.indexOf(' funct
 const rest=source.slice(source.indexOf(' function restroomSign('),source.indexOf(' function balloonShop('));
 const splash=source.slice(source.indexOf(' function splashStation('),source.indexOf(' function splashBoat('));
 const flow=source.slice(source.indexOf(' function channelSections('),source.indexOf(' function channel('));
-const api=vm.runInNewContext('(()=>{'+funcs+rest+splash+flow+';return {model:(fn,part)=>{verts=[];({restroom,splashStation})[fn](0,0,part);return verts},flow:line=>{verts=[];return {distances:waterFlow(line),verts}}}})()', {});
+const api=vm.runInNewContext('(()=>{const vertexStride=10;'+funcs+rest+splash+flow+';return {model:(fn,part)=>{verts=[];({restroom,splashStation})[fn](0,0,part);return verts},flow:line=>{verts=[];return {distances:waterFlow(line),verts}}}})()', {});
 for(const [fn,id] of [['restroom','restroom'],['splashStation','splash']]){
  const def=M.items[id],whole=api.model(fn,null),shell=api.model(fn,'station'),finish=api.model(fn,'track');
  assert.equal(whole.length,shell.length+finish.length);
- let maxY=0;for(let i=0;i<whole.length;i+=6){assert(whole.slice(i,i+6).every(Number.isFinite));assert(Math.abs(whole[i])<=def.w+1e-7,fn+' x');assert(Math.abs(whole[i+2])<=def.h+1e-7,fn+' z');maxY=Math.max(maxY,whole[i+1])}
+ let maxY=0;for(let i=0;i<whole.length;i+=10){assert(whole.slice(i,i+10).every(Number.isFinite));assert(Math.abs(whole[i])<=def.w+1e-7,fn+' x');assert(Math.abs(whole[i+2])<=def.h+1e-7,fn+' z');maxY=Math.max(maxY,whole[i+1])}
  assert(maxY>5&&maxY<=def.height+1e-7,fn+' height '+maxY);
 }
 const line={points:[{x:0,z:0,y:0,s:0},{x:2,z:0,y:1,s:2},{x:4,z:0,y:2,s:4}],length:4};
-const result=api.flow(line);assert.equal(result.distances.length,result.verts.length/6);
+const result=api.flow(line);assert.equal(result.distances.length,result.verts.length/10);
 assert.deepEqual(Array.from(result.distances),[0,2,2,0,2,0,2,4,4,2,4,2]);
-assert(result.verts.every(Number.isFinite));assert(Math.abs(result.verts[7]-1.271)<1e-7);
+assert(result.verts.every(Number.isFinite));assert(Math.abs(result.verts[11]-1.271)<1e-7);
 assert(source.includes('vWaterDistance-uWaterTime'));assert(source.includes('waterKey!==revision'));
 console.log('Water visuals: finite in-footprint models, staged parity, sign heights, directional route distances and raised water surface passed.');

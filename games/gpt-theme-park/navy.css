@@ -324,3 +324,10 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
 #ride-age-control{margin:0 0 6px;padding:4px 6px;font-size:11px}
 #ride-age-value{color:#ffc983;font-weight:800}
 #ride-age-max{width:min(180px,46%)}
+
+#settings{max-height:calc(100dvh - 24px);overflow:auto}
+.settings-group{min-inline-size:0;margin:12px 0 0;padding:0 8px;border:1px solid var(--border);border-radius:7px}
+.settings-group legend{padding:0 5px;font-size:12px;font-weight:800;color:#b6d8ef}
+.settings-group .setting{padding:6px 0;min-height:38px}
+.settings-group .setting input[type="range"]{width:min(110px,36%)}
+.settings-group output{color:#a6dced;margin-left:4px;font-variant-numeric:tabular-nums}

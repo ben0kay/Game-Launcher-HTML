@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.76. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.77. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -548,18 +548,20 @@ Single building placement (v0.5.75): automatically return to park browsing after
 
 A modular, optional graphics overhaul inspired by the smoother Sunshine Meadows concept. Keep the existing WebGL engine and mobile performance, with independently adjustable lighting, materials, shadows, terrain, models and effects.
 
-This elaborates Major Plan 1 Phase 6 (Park atmosphere), not a separate renderer or new gameplay system. Existing clock tint, moving ground shadows, render resolution and motion controls remain intact. The concept is an artistic target, not a measured real-time screenshot. Implement only selected phases on request; all are pending.
+This elaborates Major Plan 1 Phase 6 (Park atmosphere), not a separate renderer or new gameplay system. Existing clock tint, moving ground shadows, render resolution and motion controls remain intact. The concept is an artistic target, not a measured real-time screenshot. GFX-01 and GFX-02 shipped in v0.5.77. GFX-03 through GFX-10 remain planned.
 
 ### GFX-01 — Graphics settings & baseline
 
-**Planned** · `gfx-01`
+**Implemented in v0.5.77** · `gfx-01`
+
+[Fixed-scene desktop and phone-layout measurements](docs/graphics-baseline.md)
 
 - Extend the existing Settings dialog with compact graphics groups and device-local, versioned preferences; retain Low/Balanced/High render resolution and the existing time-of-day shadow toggle. Add Classic/Performance/Balanced/Enhanced presets and independent overrides as each effect becomes available; do not show nonfunctional options. Preserve current settings and defaults for existing players, with reset and safe unsupported-device fallbacks.
 - Record comparable frame time, FPS, submitted triangles, draw calls and buffer memory on a small and crowded park at fixed camera, time and resolution. Test desktop and phone, including pause, title previews and offline launch. Preserve park saves and gameplay.
 
 ### GFX-02 — Directional sunlight & soft ambient shading
 
-**Planned** · `gfx-02`
+**Implemented in v0.5.77** · `gfx-02`
 
 - Current scene.js bakes fixed face-direction shading into vertex colours and applies clock-driven ambient tint in its shader. Introduce reusable normal/albedo data or an equivalent compatible lighting representation; retain the classic rendering path or equivalent appearance when disabled. Add a configurable sun direction tied to the existing clock, warm direct sunlight, cool/neutral sky fill, ambient intensity and optional soft diffuse shading. Keep sun and existing projected shadows aligned; no mesh rebuild per frame.
 - Expose directional sunlight, intensity and ambient fill controls with restrained defaults. Correctly transform normals for moving rides, trains, rotating props and visitors; preserve selection, water flow, construction effects, placement previews and night readability.
