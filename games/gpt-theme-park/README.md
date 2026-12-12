@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.46
+# GPT Theme Park — v0.5.47
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -277,3 +277,7 @@ Garden paths (`path_garden`) use a soft earth/gravel crunch, plaza (`path_plaza`
 ## v0.5.46 — Grand park perimeter
 
 Permanent perimeter panels rise from 3.95 to 4.86 world units; ornamental teal and gold pillars reach 5.60 instead of 4.41. Warm sandstone relief panels, layered cornices and low-poly crowns match the gate palette. Existing boundary coordinates, expansion, gate opening, construction hoarding, saves and cached land mesh remain unchanged. Browser visual verification outstanding.
+
+## v0.5.47 — Grand entrance
+
+The permanent entrance is now a twin-tower sandstone gateway with red spires, teal/gold arch, ornamental marquee, sun crest and pennants. Two 4.05-unit wrought-metal leaves use a reusable hinge-local pose (0 closed, 1 folded open). They currently render fully open against the exterior wall, clear of the central crossing and buildable land. No closure UI, animation loop, admission or path graph changes; a future gate controller can drive the pose after adding closure/access rules and dynamic mesh handling. Static land caching is retained. Browser visual verification outstanding.

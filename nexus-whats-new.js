@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-grand-entrance","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.47 adds a monumental twin-tower entrance with a sun crest and wide hinged ornamental doors held open.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-grand-perimeter","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.46 gives the expanding park perimeter taller sandstone walls, teal and gold cornices and ornamental crowned pillars.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-path-placement-audio","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.45 adds material-specific garden, plaza and queue placement sounds using the shared positional audio mixer.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-track-placement-audio","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.44 synchronizes positional metallic impacts with Skyloop track placement and adds reusable one-shot audio cues.","href":"games/gpt-theme-park/index.html"},
