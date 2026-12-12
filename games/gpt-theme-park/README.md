@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.54
+# GPT Theme Park — v0.5.55
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -311,3 +311,7 @@ Bottom toolbar Remove opens the existing placement HUD. Single safe path tiles r
 ## v0.5.54 — Natural personalities
 
 Thrill, gentle and family preferences use a bounded logit-normal distribution (Gaussian log-odds, one random draw per preference) instead of uniform ±55-point variation and clipping. Existing age baselines are medians. Teen thrill at or below 20% and older-adult thrill at or above 80% are each calibrated to approximately 0.01% of their respective age groups, with smoothly decreasing tails and no special exception roll or hard preference cutoff. Other ride preference spreads use 0.65 log-odds standard deviation. Activity, stamina, appetite, patience, visit time and ride eligibility/selection rules are unchanged. This calibrates preferences, not actual ride frequency; ride suitability is a separate future pass.
+
+## v0.5.55 — Bulldozer cursor
+
+The existing demolition tool pressed state drives a local 32px yellow bulldozer cursor with a blade-side hotspot. It restores the normal cursor when leaving demolition mode, and camera drags retain the existing gesture cursor. Touch input and demolition behavior are unchanged. Browser visual verification outstanding.
