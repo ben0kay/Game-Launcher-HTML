@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.85. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.86 This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -636,3 +636,5 @@ Pause menu and guide (v0.5.82): reusable accessible dialog tabs, vertical pause 
 Graphics settings polish (v0.5.84): keep supported dependent controls visible but disabled and dimmed when their feature is off; preserve values and device capability checks.
 
 Build favorites (v0.5.85): ten locally persistent build shortcuts, independent star/remove controls and shared catalogue placement.
+
+Staff management (v0.5.86): live park-wide/scoped roster, role and resting filters, stamina, individual inspector and reusable camera focus. Recruitment remains independent of workforce management.

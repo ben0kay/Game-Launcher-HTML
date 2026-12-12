@@ -8,6 +8,27 @@ const ParkStaff=(()=>{
 
  const TIRED=35,EARLY_RETURN_COOLDOWN=12;
  const walkingPace=Needs.walkingPace;
+ // Shared descriptions for inspectors and the park-wide staff roster.
+ function activity(w){
+  if(w.hidden)return 'Waiting for a location';
+  if(w.rest)return ({approach:'Walking to lounge',enter:'Entering lounge',resting:'Resting in lounge',exit:'Returning to work'})[w.rest.phase]||'Rest break';
+  return w.routes?'Patrolling':w.record.patrol?'Patrol disconnected':w.target===null&&w.node===null?'Waiting for paving':'Walking the paths';
+ }
+ function roster(workers,scope=null,role='all',restOnly=false){
+  const pool=scope?workers.filter(w=>w.rest?.build===scope&&w.rest.phase==='resting'):workers;
+  const resting=pool.filter(w=>w.rest?.phase==='resting').length;
+  const idle=pool.filter(w=>w.hidden||!w.rest&&(w.target===null&&w.node===null)).length;
+  return {total:pool.length,resting,idle,working:pool.length-resting-idle,
+   roles:[...new Set(pool.map(w=>w.role))].sort(),
+   rows:pool.filter(w=>(role==='all'||w.role===role)&&(!restOnly||w.rest?.phase==='resting'))};
+ }
+ function location(w){
+  if(w.rest?.phase==='resting'){
+   const b=w.rest.build,f=M.footprint(b.id,b.x,b.z,b.rot);
+   if(f)return {x:(f.x+f.w/2)*M.TILE,z:(f.z+f.h/2)*M.TILE};
+  }
+  return !w.hidden&&Number.isFinite(w.x)&&Number.isFinite(w.z)?{x:w.x,z:w.z}:null;
+ }
  function walkTo(worker,p,dt){
   const dx=p.x-worker.x,dz=p.z-worker.z,distance=Math.hypot(dx,dz),step=walkingPace(worker)*dt;
   if(distance>0){worker.heading=Math.atan2(dx,dz);worker.walk+=Math.min(distance,step)*5;}
@@ -206,6 +227,6 @@ const ParkStaff=(()=>{
 
   return {workers,sync,hire,setPatrol,tick,loungeInfo,eject,protects};
  }
- return {create,walkingPace};
+ return {create,walkingPace,activity,roster,location};
 })();
 if(typeof module!=='undefined')module.exports=ParkStaff;

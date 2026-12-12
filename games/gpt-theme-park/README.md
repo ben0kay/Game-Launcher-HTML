@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.85
+# GPT Theme Park — v0.5.86
 
 Ground detail is optional in Graphics settings. Low replaces the visible grass bands with subdued meadow variation and adds gentle path mottling. High adds close-up grain that fades when zooming out. The shared deterministic noise texture adds no geometry or draw calls.
 
@@ -419,3 +419,7 @@ Supported lighting, reflection and contact-shading child controls remain visible
 ## v0.5.85 — Build favorites
 
 Star buildable catalogue assets using independent sibling buttons. Favorites holds up to ten stable IDs in insertion order, excludes management tools, and is saved separately in browser-local storage across parks. Open Favorites beside Remove; minus removes a shortcut, not the placed asset. Mixed categories use original artwork, tags, placement behavior and the shared catalogue. Unknown/retired and duplicate IDs are discarded on load; unavailable storage falls back to the session. Desktop/mobile placement and category restoration remain unchanged.
+
+## v0.5.86 — Staff management
+
+The right-side insight rail includes a shared Staff Management panel. Recruitment Centre inspector and hiring dialog open the global roster; Staff Lounge opens the scoped resting roster. Live activity, role, stamina and counts derive from real workers; filters are presentation only. Name opens the existing inspector; GPS closes the roster, selects/highlights the employee and smoothly focuses the camera (instant with motion off). Resting employees locate their lounge, unlocated staff disable GPS. Refresh uses the existing half-second UI update and keyed DOM rows only while open. No new staff gameplay or save fields. Browser verification outstanding.
