@@ -86,7 +86,7 @@ const ParkAudio=(()=>{
   for(let i=0;i<length;i++)out[i]=Math.tanh(out[i]*1.45)*.84;return out;
  }
  function constructionEmitters(projects,model,scene,rect,minutes){
-  const out=[];for(const b of projects){if(!model.constructionStatus(b,minutes))continue;const f=model.footprint(b.id,b.x,b.z,b.rot);if(!f)continue;
+  const out=[];for(const b of projects){const stage=model.constructionStatus(b,minutes);if(!stage||(stage.wallRise??1)<1)continue;const f=model.footprint(b.id,b.x,b.z,b.rot);if(!f)continue;
    const p=scene.project((f.x+f.w/2)*2,Math.min(2,(model.items[b.id]?.height||2)*.45),(f.z+f.h/2)*2),s=spatial(p,rect);
    if(s.gain>=.012)out.push({id:'construction:'+model.ownerKey(b),sound:'construction_work',...s});
   }return out;

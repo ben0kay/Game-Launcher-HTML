@@ -14,7 +14,11 @@ for(const id of ids)for(let rot=0;rot<4;rot++){
  const c=M.items[id].construction,start=s.minutes,finish=b.completesAt;
  assert.equal(finish,start+c.shell+c.finish);assert.deepEqual(M.normalize(structuredClone(s)),s);
  const draw=t=>{draws=[];return S.draw(false,0,1,s.builds,null,false,revision,null,[],true,new Map(),null,t,[],s.parcels,false,null,true)};
- revision++;assert(draw(start)>0);assert(!S.hoardingAnimating());
+ revision++;assert(draw(start)>0);assert(S.hoardingAnimating());
+ assert.equal(M.constructionStatus(b,start).wallRise,0);assert.equal(M.constructionStatus(b,start+.7).shell,0);
+ const initialWall=draws.find(d=>d.wall>=3.19);assert(initialWall,'wall starts hidden');
+ const initialUploads=uploads;draw(start+.7);assert(draws.some(d=>d.wall>0&&d.wall<3.19));assert.equal(uploads,initialUploads);
+ draw(start+M.HOARD_RISE);assert(!S.hoardingAnimating());assert.equal(M.constructionStatus(b,start+M.HOARD_RISE).shell,0);
  const n=uploads;draw(start+c.shell/2);assert.equal(uploads,n,'shell cached '+id);
  draw(start+c.shell+c.finish/2);assert(draws.some(d=>d.progress>0&&d.n>0),'finish geometry '+id);assert.equal(uploads,n,'finish cached '+id);
  s.minutes=finish;assert(M.finishConstruction(s.builds,finish));assert(!M.constructing(b));revision++;

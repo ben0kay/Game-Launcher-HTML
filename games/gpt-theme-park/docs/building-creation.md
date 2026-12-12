@@ -12,7 +12,7 @@ Use scene.js geometry helpers and object dispatch; match the stylized park aesth
 
 ## 3. Construction
 
-Every operational building declares construction metadata: shell and finish in park minutes (2 park minutes per real second at 1x). Example: construction:{shell:4,finish:4,style:'assembly',lift:2.4}. Use existing assembly renderer: site pad, station/shell, track/finish (historical part names, not limited to tracks). Author shell and finish geometry as separate branches of the SAME model function. The normal null part draws the complete static model. For dynamic rides, the static object is the base; use the existing moving geometry for the finish preview, then shared live pose after completion. For bespoke track sections, return one delay per vertex. Keep transitions seamless and cached; never rebuild model vertices each frame. Use existing drop/settle shader and placement-motion preference. Shared hoarding appears immediately, stays until construction finishes and rides have connected queue, exit and required track, then sinks in shuffled pairs. Do not add a separate wall system. Paths and small scenery use lightweight placement instead.
+Every operational building declares construction metadata: shell and finish in park minutes (2 park minutes per real second at 1x). Example: construction:{shell:4,finish:4,style:'assembly',lift:2.4}. Use existing assembly renderer: site pad, station/shell, track/finish (historical part names, not limited to tracks). Author shell and finish geometry as separate branches of the SAME model function. The normal null part draws the complete static model. For dynamic rides, the static object is the base; use the existing moving geometry for the finish preview, then shared live pose after completion. For bespoke track sections, return one delay per vertex. Keep transitions seamless and cached; never rebuild model vertices each frame. Use existing drop/settle shader and placement-motion preference. Shared hoarding rises in shuffled pairs over the first 1.4 park minutes of construction (included in shell timing), before main shell assembly. It stays until construction finishes and rides have connected queue, exit and required track, then sinks in shuffled pairs. The same cached reversible timeline handles safe building closure and reopening; placement-motion off snaps to the target. Do not add a separate wall system. Paths and small scenery use lightweight placement instead.
 
 ## 4. Operations and access
 
@@ -25,7 +25,7 @@ Use existing inspector, placement preview, tags, move/trash and construction cou
 ## 6. Acceptance checklist
 
 - Catalogue, footprint, rotation, preview, placement, cost, move/trash and old saves.
-- Construction immediate walls, shell/finish stages, pause/speed, reduced motion, saved in-progress state, correct final model, readiness wall removal.
+- Construction rising walls before shell/finish stages, pause/speed, reduced motion, saved in-progress state, correct final model, readiness wall removal.
 - Access/occupancy, no service before completion, pricing, safe closure and reconnect.
 - Mesh cache reuse, no non-finite vertices, no duplicate IDs, offline cache/script version parity.
 - Test actual PC and mobile appearance and controls where possible. Add focused regression under tests/test-gpt-theme-park-*.cjs; advance the construction clock explicitly in fixtures that need completed buildings.

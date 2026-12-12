@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.72. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.74. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -535,3 +535,5 @@ Condition ratings (v0.5.66): compact shared rating/meter, catalogue durability/r
 Usage-based ride wear (v0.5.70): slow passive ageing, separate moving-empty and passenger-loaded wear, negligible closed-idle wear; reuse existing ride registry without per-guest scans. Existing lifecycle and research-ready modifiers retained.
 
 Grand Ferris wheel (v0.5.72): enlarged 8 × 4 attraction, decorative wheel and platform, safe legacy footprint migration and shared gondola animation.
+
+Rising construction walls (v0.5.74): shared reversible staggered temporary wall animation for new builds, setup and operational closures; preserved deadlines and cached geometry.

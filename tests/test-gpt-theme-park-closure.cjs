@@ -88,13 +88,20 @@ const scene=vm.runInNewContext(source+'\nParkScene;',{
  window:{devicePixelRatio:1},ParkModel:M,ParkCoaster:C,console
 });
 assert(scene.available);
-const rendered=()=>scene.draw(false,0,1,park.builds,null,false,1,null,[],true,rides.rides);
+let renderMinutes=720;
+const rendered=()=>scene.draw(false,0,1,park.builds,null,false,1,null,[],true,rides.rides,null,renderMinutes);
 const activeTriangles=rendered();
 r.riders.push({...guest(),seat:0,stage:'riding'});
 r.phase='running';r.time=0;
 visitors.setRideOpen(r,false);
 assert.equal(rendered(),activeTriangles,'barriers stay out while guests are riding');
 rides.tick(r.duration,()=>{});
-assert(rendered()>activeTriangles,'barriers appear after the last rider clears without a construction revision');
+assert(rendered()>activeTriangles,'barrier geometry begins rising after the last rider clears');
+assert(scene.hoardingAnimating());renderMinutes+=M.HOARD_RISE+.01;rendered();assert(!scene.hoardingAnimating());
 visitors.setRideOpen(r,true);
-assert.equal(rendered(),activeTriangles,'reopening clears the barriers');
+rendered();assert(scene.hoardingAnimating(),'reopening lowers the walls');
+renderMinutes+=1;rendered();assert(scene.hoardingAnimating());
+visitors.setRideOpen(r,false);rendered();assert(scene.hoardingAnimating(),'mid-animation closure reverses');
+renderMinutes+=M.HOARD_RISE+.01;rendered();assert(!scene.hoardingAnimating());
+visitors.setRideOpen(r,true);rendered();renderMinutes+=4;
+assert.equal(rendered(),activeTriangles,'reopening finishes clearing barriers');assert(!scene.hoardingAnimating());

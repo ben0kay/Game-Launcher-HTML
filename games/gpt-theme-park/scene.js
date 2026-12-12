@@ -1452,9 +1452,9 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
   }
   return stagger?delays:undefined;
  }
- function hoardingAnimating(){return [...hoardingMeshes.values()].some(site=>site.clearAt!==null)}
+ function hoardingAnimating(){for(const site of hoardingMeshes.values())if(site.wallTime!==site.target)return true;return false}
  function closedBuildingBarriers(b,r){
-  hoarding(b);
+  // Entrance safety barricade remains separate from the animated perimeter.
   const start=r?.lane?.pts[0];
   if(start&&r.entryKey>=0){
    const entry=ParkModel.tilePosition(r.entryKey);
@@ -1543,23 +1543,29 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
   barrierKey=nextBarrierKey;
   barrierMesh=replace(barrierMesh,()=>{for(const b of closed)closedBuildingBarriers(b,rides.get(ParkModel.ownerKey(b)))});
  }
- // Keep hoarding until construction AND the shared ride readiness check pass.
- // Start the reveal at the moment access is completed, not the old build deadline.
+ // One cached, reversible perimeter animation for construction, setup and closure.
+ // wallTime is the existing sink shader's timeline: 0 = up; HOARD_CLEAR = hidden.
+ // The rise runs that timeline backwards, faster, and reversals never jump.
  const liveBuilds=new Set(barrierCandidates);
  const needsHoarding=b=>ParkModel.constructing(b)||(!!ParkModel.items[b.id]?.ride&&rides.get(ParkModel.ownerKey(b))?.ready===false);
+ const releaseHoarding=site=>{gl.deleteBuffer(site.mesh.buffer);if(site.mesh.delayBuffer)gl.deleteBuffer(site.mesh.delayBuffer)};
  for(const [b,site] of hoardingMeshes){
-  if(!liveBuilds.has(b)||closedSet.has(b)){
-   gl.deleteBuffer(site.mesh.buffer);gl.deleteBuffer(site.mesh.delayBuffer);hoardingMeshes.delete(b);
-   continue;
-  }
-  if(needsHoarding(b)){site.clearAt=null;continue}
-  if(site.clearAt===null)site.clearAt=minutes;
-  if(!placementMotion||minutes-site.clearAt>=HOARD_CLEAR){
-   gl.deleteBuffer(site.mesh.buffer);gl.deleteBuffer(site.mesh.delayBuffer);hoardingMeshes.delete(b);
-  }
+  if(!liveBuilds.has(b)){releaseHoarding(site);hoardingMeshes.delete(b);continue}
+  const target=needsHoarding(b)||closedSet.has(b)?0:HOARD_CLEAR;
+  const dt=site.target===target?Math.max(0,minutes-site.last):0;
+  site.target=target;site.last=minutes;
+  const stage=ParkModel.constructionStatus(b,minutes);
+  if(!placementMotion)site.wallTime=target;
+  else if(stage&&target===0)site.wallTime=HOARD_CLEAR*(1-stage.wallRise);
+  else if(target===0)site.wallTime=Math.max(0,site.wallTime-dt*HOARD_CLEAR/ParkModel.HOARD_RISE);
+  else site.wallTime=Math.min(HOARD_CLEAR,site.wallTime+dt);
+  if(Math.abs(site.wallTime-target)<1e-8)site.wallTime=target;
+  if(site.wallTime===HOARD_CLEAR&&target===HOARD_CLEAR){releaseHoarding(site);hoardingMeshes.delete(b)}
  }
- for(const b of barrierCandidates)if(needsHoarding(b)&&!closedSet.has(b)&&!hoardingMeshes.has(b)){
-  hoardingMeshes.set(b,{mesh:upload(()=>hoarding(b,true)),clearAt:null});
+ for(const b of barrierCandidates)if((needsHoarding(b)||closedSet.has(b))&&!hoardingMeshes.has(b)){
+  const stage=ParkModel.constructionStatus(b,minutes);
+  const wallTime=!placementMotion?0:stage?HOARD_CLEAR*(1-stage.wallRise):HOARD_CLEAR;
+  hoardingMeshes.set(b,{mesh:upload(()=>hoarding(b,true)),wallTime,target:0,last:minutes});
  }
  const animated=carnivals?[...carnivals.values()].filter(g=>(g.time>0&&g.players.length)||g.flash>0):[];
  const nextCarnivalKey=animated.length?revision+':'+animate+':'+animated.map(g=>
@@ -1569,7 +1575,7 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
   carnivalMesh=replace(carnivalMesh,()=>{for(const game of animated)carnivalEffects(game,animate)});
  }
  const key=ghost?JSON.stringify(ghost):'';if(ghostKey!==key){ghostMesh=replace(ghostMesh,()=>makeGhost(ghost));ghostKey=key}
- mesh(landMesh);if(landTool)mesh(plotMesh);for(const v of vehicles){const a=v.heading||0,si=Math.sin(a),co=Math.cos(a);mesh(v.type==='coach'?coachMesh:carMeshes[v.color%carMeshes.length],0,-1,0,[0,0],0,{x:v.x,y:.09,z:v.z,side:[co,0,-si],up:[0,1,0],forward:[si,0,co]})}if(showGrid){gl.uniform3f(loc.uAmbient,1,1,1);mesh(gridMesh);gl.uniform3f(loc.uAmbient,...lighting.ambient)}mesh(buildMesh);mesh(selectedMesh,0,-1,0,[0,0],.20);drawSunShadows(ownedKey);if(animate&&waterMesh?.count){gl.uniform1f(loc.uWaterFlow,1);gl.uniform1f(loc.uWaterTime,(minutes*.8)%2.6);mesh(waterMesh);gl.uniform1f(loc.uWaterFlow,0)}mesh(barrierMesh);for(const site of hoardingMeshes.values())mesh(site.mesh,0,-1,0,[0,0],0,null,1,site.clearAt===null?-1:Math.max(0,minutes-site.clearAt));mesh(carnivalMesh);if(selection){gl.uniform3f(loc.uAmbient,1,1,1);mesh(selectionOutline);gl.uniform3f(loc.uAmbient,...lighting.ambient)}for(const b of builds){if(ParkModel.constructing(b)){
+ mesh(landMesh);if(landTool)mesh(plotMesh);for(const v of vehicles){const a=v.heading||0,si=Math.sin(a),co=Math.cos(a);mesh(v.type==='coach'?coachMesh:carMeshes[v.color%carMeshes.length],0,-1,0,[0,0],0,{x:v.x,y:.09,z:v.z,side:[co,0,-si],up:[0,1,0],forward:[si,0,co]})}if(showGrid){gl.uniform3f(loc.uAmbient,1,1,1);mesh(gridMesh);gl.uniform3f(loc.uAmbient,...lighting.ambient)}mesh(buildMesh);mesh(selectedMesh,0,-1,0,[0,0],.20);drawSunShadows(ownedKey);if(animate&&waterMesh?.count){gl.uniform1f(loc.uWaterFlow,1);gl.uniform1f(loc.uWaterTime,(minutes*.8)%2.6);mesh(waterMesh);gl.uniform1f(loc.uWaterFlow,0)}mesh(barrierMesh);for(const site of hoardingMeshes.values())mesh(site.mesh,0,-1,0,[0,0],0,null,1,site.wallTime===0?-1:site.wallTime);mesh(carnivalMesh);if(selection){gl.uniform3f(loc.uAmbient,1,1,1);mesh(selectionOutline);gl.uniform3f(loc.uAmbient,...lighting.ambient)}for(const b of builds){if(ParkModel.constructing(b)){
   let parts=constructionMeshes.get(b);
   if(!parts){
    const paving=ParkModel.shopPaving(park,b,ParkModel.occupancy(park));
@@ -1580,10 +1586,10 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
    }
    constructionMeshes.set(b,parts);
   }
-  const stage=ParkModel.constructionStatus(b,minutes)||{shell:1,finish:1};
+  const stage=ParkModel.constructionStatus(b,minutes)||{wallRise:1,shell:1,finish:1};
   const lift=stage.shell*stage.shell*(3-2*stage.shell);
   if(stage.shell<1)mesh(parts.site);
-  if(placementMotion||stage.shell>=1)mesh(parts.station,0,-1,0,[0,0],b===selection?.20:0,
+  if(stage.wallRise>=1&&(placementMotion||stage.shell>=1))mesh(parts.station,0,-1,0,[0,0],b===selection?.20:0,
    {x:0,y:placementMotion?-(ParkModel.items[b.id]?.construction?.lift??(ParkModel.items[b.id]?.construction?.style==='office'?3.45:ParkModel.items[b.id]?.construction?.style==='shop'?2.55:5.4))*(1-lift):0,z:0,side:[1,0,0],up:[0,1,0],forward:[0,0,1]});
   if(stage.finish>0)mesh(parts.track,0,ParkCoaster.placement.progress(stage.finish),0,[0,0],b===selection?.20:0,null,placementMotion?1:0);
   continue;
