@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.60
+# GPT Theme Park — v0.5.61
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -335,3 +335,7 @@ The universal toilet has a tall four-sided navy/cream male/female pictogram sign
 ## v0.5.60 — Garden Restaurant
 
 A 9 × 6 (18 × 12 world unit) restaurant with four terrace tables, four seats each, 50 total capacity, $4,800 build cost and $12 adjustable meal price. Shared indoor service reserves capacity on arrival, assigns the first available visible seat after reaching the door, hides overflow diners and releases seats on completion before the normal exit walk. Default random visit 15–30 simulation seconds = 30–60 park minutes; existing visit-seconds override sets a fixed duration. Both hunger and thirst relieved by 100 on completion; dining continues need simulation, recovers some stamina and grants +18 mood. Shared construction, price, closure/demolition protection, route graph, and cached scene renderer. Existing active visitor cap (36 desktop/20 mobile) unchanged; 50 capacity is future-ready, not a promise of 50 simultaneous live guests on current cap. Browser checks outstanding.
+
+## v0.5.61 — Mobile construction controls
+
+Touch building placement and relocation use a world-tile preview, explicit Place, Rotate and Cancel. Two-finger centroid pan, pinch and shortest-angle twist work during all tools; the gesture remains camera-only until every pointer lifts. Move camera toggles one-finger panning without moving the preview. Paths, queue handles, land, demolition and custom track points retain their existing commit gestures, with camera-only multitouch interruption and the one-handed toggle. Existing mouse/keyboard behavior, saves and construction rules retained. Physical phone verification outstanding.

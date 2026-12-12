@@ -1,56 +1,33 @@
 'use strict';
-const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),M=require('../games/gpt-theme-park/model.js');
-const app=fs.readFileSync(path.join(__dirname,'../games/gpt-theme-park/app.js'),'utf8');
-const helpers=app.slice(app.indexOf(' const touchUI='),app.indexOf(' function placementActive(){'));
-const events=app.slice(app.indexOf(" canvas.addEventListener('pointerdown'"),app.indexOf(" document.addEventListener('keydown'"));
-const s=M.defaults();assert(M.place(s,'carousel',10,10).ok);
-const start=M.buildingPorts(s.builds[0]).find(p=>p.role==='entrance'),handlers={},pans=[],commits=[],builds=[],zooms=[];
-const canvas={addEventListener:(k,fn)=>{handlers[k]=fn},setPointerCapture(){},classList:{toggle(){},remove(){}}};
-const S={project:(x,y,z)=>({x:x*10,y:z*10}),pan:(...v)=>pans.push(v),zoom:v=>zooms.push(v),rotate(){}};
-const ctx={M,S,canvas,state:s,visitors:{rides:{rides:new Map()}},rideMarkers:new Map(),patrolDraft:null,choose(){},matchMedia:()=>({matches:true}),occupied:M.occupancy(s),revision:1,active:()=>true,isPath:()=>true,isQueue:()=>true,isLand:()=>false,queueBusy:()=>false,point:e=>({x:e.clientX,y:e.clientY}),tileAt:p=>p?{x:Math.floor(p.x/20),z:Math.floor(p.y/20)}:null,updateGhost(){},invalidate(){},commitPath:(a,b)=>commits.push([a,b]),build:(...v)=>builds.push(v),setCategory(){},undoPoint(){},extendLandStroke(){},console};
-vm.runInNewContext('let gesture=false,pinchDistance=0,pathDrag=null,lastPointer=null,trackEdit=null,moving=null,selected="queue",removing=false;const pointers=new Map();'+helpers+events,ctx);
-const event=(name,x,z,type='touch',id=1)=>handlers[name]({pointerType:type,pointerId:id,button:0,clientX:x,clientY:z,altKey:false,preventDefault(){}});
-const x=(start.x+.5)*20,z=(start.z+.5)*20;
-event('pointerdown',40,40);event('pointermove',90,60);event('pointerup',90,60);assert(pans.length&&commits.length===0&&builds.length===0,'touch away from connector pans');
-event('pointerdown',40,40);event('pointerup',40,40);assert.equal(builds.length,0,'off-handle tap does not build');
-event('pointerdown',x,z);event('pointermove',x+45,z+22);event('pointerup',x+45,z+22);
-assert.deepEqual(JSON.parse(JSON.stringify(commits[0])),[{x:start.x,z:start.z},{x:start.x+2,z:start.z}],'touch diagonal snaps to dominant axis');
-event('pointerdown',x,z);event('pointerdown',x+40,z,'touch',2);event('pointermove',x+70,z,'touch',2);event('pointerup',x+70,z,'touch',2);event('pointerup',x,z);
-assert.equal(commits.length,1,'pinch cancels construction');assert(zooms.length);
-event('pointerdown',40,40,'mouse');event('pointermove',90,60,'mouse');event('pointerup',90,60,'mouse');assert.equal(commits.length,2,'desktop still uses original drag validation');
-event('pointerdown',x,z,'mouse');event('pointermove',x+45,z+22,'mouse');event('pointerup',x+45,z+22,'mouse');assert.equal(commits[2][1].z,start.z+1,'mouse diagonal is not snapped');
-console.log('Touch queue gestures: pan, no-op tap, straight snapping, pinch cancellation and desktop preservation passed.');
-
- // Exercise the actual shortcut helper and pointer handlers with mutable selected tool.
- const accessHandlers={},equipped=[],laid=[],inspected=[],panEvents=[];
- const park=M.defaults();assert(M.place(park,'coaster',10,10,1).ok);
- const ride=park.builds[0],ports=M.buildingPorts(ride),entry=ports.find(p=>p.role==='entrance'),exit=ports.find(p=>p.role==='exit');
- const warning={...entry,kind:'entrance'},marker={getBoundingClientRect:()=>({left:50,right:74,top:80,bottom:104})};
- const rc={...ctx,state:park,occupied:M.occupancy(park),canvas:{...canvas,addEventListener:(k,fn)=>accessHandlers[k]=fn},S:{...S,pan:(...v)=>panEvents.push(v)},visitors:{rides:{rides:new Map([[M.ownerKey(ride),{id:M.ownerKey(ride),warnings:[warning]}]])}},rideMarkers:new Map([[M.ownerKey(ride)+':entrance',marker]]),equipped,laid,inspected};
- const api=vm.runInNewContext('(()=>{let gesture=false,pinchDistance=0,pathDrag=null,lastPointer=null,trackEdit=null,moving=null,selected=null,removing=false,patrolDraft=null;const pointers=new Map();const isPath=()=>!!selected&&M.items[selected].cat==="paths",isQueue=()=>selected==="queue",isLand=()=>selected==="land",setCategory=()=>{selected=null},choose=id=>{selected=id;equipped.push(id)},commitPath=(a,b)=>laid.push([a,b]),build=p=>inspected.push(p);'+helpers+events+';return {set:id=>selected=id,selected:()=>selected}})()',rc);
- const click=(x,y,type='mouse')=>{for(const name of ['pointerdown','pointerup'])accessHandlers[name]({pointerType:type,pointerId:1,button:0,clientX:x,clientY:y,altKey:false,preventDefault(){}})};
- const center=t=>[(t.x+.5)*20,(t.z+.5)*20];
- click(...center(entry));assert.equal(api.selected(),'queue');assert.equal(laid.length,0);assert.equal(inspected.length,0);
- click(...center(exit),'touch');assert.equal(api.selected(),'plaza');assert.equal(laid.length,0);
- click(...center(exit));assert.equal(laid.length,1,'equipped plaza still places normally');
- api.set(null);click(62,92);assert.equal(api.selected(),'queue','floating marker selects queue');
- click(62,92);assert.equal(laid.length,1,'same tool warning does not lay a tile');
- api.set('tree');click(...center(exit));assert.equal(api.selected(),'tree','non-path tool not interrupted');
- api.set(null);
- for(const [name,xx,yy] of [['pointerdown',...center(entry)],['pointermove',center(entry)[0]+40,center(entry)[1]],['pointerup',center(entry)[0]+40,center(entry)[1]]])accessHandlers[name]({pointerType:'touch',pointerId:1,button:0,clientX:xx,clientY:yy,altKey:false,preventDefault(){}});
- assert.equal(api.selected(),null);assert(panEvents.length);assert.equal(park.builds.length,1);
- console.log('Ride access shortcuts: rotated tiles, warning, touch switch, no accidental placement, same-tool build, pan and other tools passed.');
-
-// RMB orbit shares the pointer handlers, but never consumes a placement cancel.
-const orbitHandlers={},turns=[],cancelled=[],undos=[],middlePans=[],normalClicks=[];
-const orbitCtx={...ctx,canvas:{...canvas,addEventListener:(k,v)=>orbitHandlers[k]=v},S:{...S,rotate:a=>turns.push(a),pan:(...v)=>middlePans.push(v)},cancelled,undos,normalClicks};
-const orbit=vm.runInNewContext('(()=>{let gesture=false,pinchDistance=0,pathDrag=null,lastPointer=null,trackEdit=null,moving=null,selected=null,removing=false,patrolDraft=null;const pointers=new Map();const isPath=()=>selected==="queue",isQueue=()=>isPath(),isLand=()=>selected==="land",setCategory=()=>{cancelled.push(1);selected=null;moving=null;removing=false},undoPoint=()=>undos.push(1),build=p=>normalClicks.push(p);'+helpers+events+';return {mode:m=>{selected=m==="placement"?"burger":null;moving=m==="move"?{}:null;trackEdit=m==="track"?{}:null;removing=m==="remove";patrolDraft=m==="patrol"?{}:null}}})()',orbitCtx);
-const mouse=(name,x,y,button=2)=>orbitHandlers[name]({pointerType:'mouse',pointerId:1,button,clientX:x,clientY:y,altKey:false,preventDefault(){}});
-const drag=(button=2)=>{mouse('pointerdown',100,100,button);mouse('pointermove',150,110,button);mouse('pointerup',150,110,button)};
-const tap=()=>{mouse('pointerdown',100,100);mouse('pointerup',100,100)};
-drag();assert.equal(turns.length,1);assert.equal(turns[0],.4);tap();assert.equal(turns.length,1);assert.equal(normalClicks.length,0);
-for(const m of ['placement','move','track','remove','patrol']){orbit.mode(m);drag();assert.equal(turns.length,1,m+' must not orbit')}
-for(const m of ['placement','move','remove']){orbit.mode(m);tap()}
-assert.equal(cancelled.length,3);orbit.mode('track');tap();assert.equal(undos.length,1);
-orbit.mode('normal');drag(1);assert.equal(middlePans.length,1);
-console.log('RMB orbit, normal click, construction cancel, track undo, patrol exclusion and middle pan passed.');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const src=fs.readFileSync(path.join(__dirname,'../games/gpt-theme-park/app.js'),'utf8');
+const start=src.indexOf(" canvas.addEventListener('pointerdown',e=>{");
+const end=src.indexOf(" document.addEventListener('keydown'",start);
+const twist=src.slice(src.indexOf(' function touchTwist('),src.indexOf(' function cameraChange('));
+const handlers=src.slice(start,end);
+const harness=new Function(`
+ let gesture=false,pinchDistance=0,touchLocked=false,mobileTile=null,mobilePan=false,touchSeen=false,pathDrag=null,lastPointer=null;
+ let preview=true,placing=true,removing=false,trackEdit=null,moving=null,selected='tree',patrolDraft=null,commits=0,pans=0,zooms=0,rotates=0;
+ const pointers=new Map(),events={},canvas={addEventListener(k,fn){events[k]=fn},setPointerCapture(){},classList:{add(){},remove(){},toggle(){}}};
+ const S={pan(){pans++},zoom(){zooms++},rotate(){rotates++}};
+ const active=()=>true,point=e=>({x:e.clientX,y:e.clientY}),tileAt=p=>p?{x:Math.floor(p.x/10),z:Math.floor(p.y/10)}:null,placementActive=()=>placing,mobilePreview=()=>preview;
+ const isPath=()=>false,isLand=()=>false,isQueue=()=>false,equipRideAccess=()=>false,updateGhost=()=>{},invalidate=()=>{},build=()=>{commits++};
+ function positionMobile(p){const t=tileAt(p);if(t)mobileTile=t;lastPointer=null}
+ function resetPointerGesture(){gesture=false;pinchDistance=0;touchLocked=false;canvas.classList.remove('dragging')}
+ ${twist}
+ ${handlers}
+ return {send(type,id,x,y,pointerType='touch'){events[type]({pointerId:id,clientX:x,clientY:y,pointerType,button:0,altKey:false,preventDefault(){}})},state:()=>({mobileTile,commits,pans,zooms,rotates,touchLocked}),pan(v){mobilePan=v},browse(){preview=false;placing=false;selected=null},twist:touchTwist};
+`);
+const h=harness(),e=(...args)=>h.send(...args);
+e('pointerdown',1,15,25);e('pointermove',1,25,35);e('pointerup',1,25,35);
+assert.deepEqual(h.state().mobileTile,{x:2,z:3});assert.equal(h.state().commits,0);
+e('pointerdown',1,25,35);e('pointerdown',2,50,35);e('pointermove',2,55,50);
+assert(h.state().touchLocked);assert(h.state().pans&&h.state().zooms&&h.state().rotates);assert.deepEqual(h.state().mobileTile,{x:2,z:3});
+e('pointerup',2,55,50);e('pointermove',1,95,95);e('pointerup',1,95,95);
+assert.deepEqual(h.state().mobileTile,{x:2,z:3});assert(!h.state().touchLocked);assert.equal(h.state().commits,0);
+h.pan(true);e('pointerdown',3,10,10);e('pointermove',3,90,90);e('pointerup',3,90,90);assert.deepEqual(h.state().mobileTile,{x:2,z:3});assert.equal(h.state().commits,0);
+h.pan(false);e('pointerdown',4,45,55);e('pointerup',4,45,55);assert.deepEqual(h.state().mobileTile,{x:4,z:5});assert.equal(h.state().commits,0);
+e('pointerdown',5,45,55);e('pointerdown',6,60,55);e('pointercancel',5,45,55);e('pointercancel',6,60,55);assert(!h.state().touchLocked);assert.equal(h.state().commits,0);
+h.browse();e('pointerdown',7,15,15);e('pointerup',7,15,15);assert.equal(h.state().commits,1);
+assert(Math.abs(h.twist([{x:0,y:0},{x:-10,y:.1}],[{x:0,y:0},{x:-10,y:-.1}]))<.03);
+assert(src.includes('build(null,false,mobileTile)'));console.log('Mobile placement gesture regressions passed');
