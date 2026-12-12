@@ -815,7 +815,7 @@ Building tag guide (v0.5.99): public classification follows catalogue category/g
 
 ### Visual model refactor — VIS-01–04 (implemented v0.5.102)
 
-VIS-01 shared geometry/material palette; VIS-02 tree/flower/shrub families; VIS-03 furniture and decor; VIS-04 shops and facilities including legacy models. Preserve mesh parity, construction stages, thumbnail and world dispatch, caching and saved assets. CORE-06 delivered the VIS-05 ride geometry extraction and placeable registration. VIS-06 terrain/transport and the remaining VIS-05 custom-track geometry are implemented in v0.5.106. VIS-07 visitor/staff models are implemented in v0.5.109; VIS-08A camera extraction is implemented in v0.5.111; VIS-08B shader/lighting/shadows implemented in v0.5.113; VIS-08C1 GPU buffer lifecycle implemented in v0.5.122; VIS-08C2 is implemented; D–F remain planned. GFX-07/08 own geometry and visual polish.
+VIS-01 shared geometry/material palette; VIS-02 tree/flower/shrub families; VIS-03 furniture and decor; VIS-04 shops and facilities including legacy models. Preserve mesh parity, construction stages, thumbnail and world dispatch, caching and saved assets. CORE-06 delivered the VIS-05 ride geometry extraction and placeable registration. VIS-06 terrain/transport and the remaining VIS-05 custom-track geometry are implemented in v0.5.106. VIS-07 visitor/staff models are implemented in v0.5.109; VIS-08A camera extraction is implemented in v0.5.111; VIS-08B shader/lighting/shadows implemented in v0.5.113; VIS-08C1 GPU buffer lifecycle implemented in v0.5.122; VIS-08C2 and D are implemented; E–F remain planned. GFX-07/08 own geometry and visual polish.
 
 Ride tag simplification (v0.5.105): omit the Flat ride label from the shared public tag registry and Guide; preserve existing ride types, appeal and catalogue groups.
 
@@ -830,7 +830,7 @@ Desktop placement controls (v0.5.110): wheel always zooms, middle-button horizon
 
 ## Major Plan 8 — Final Renderer Modularisation
 
-Seven staged VIS-08 passes after VIS-01–07 and CORE-06, with C split into lifecycle and packing. A, B and C1 are implemented; C2 is implemented; D–F remain planned. Preserve appearance, input, GPU performance and working saves. No new visual features.
+Seven staged VIS-08 passes after VIS-01–07 and CORE-06, with C split into lifecycle and packing. A, B and C1 are implemented; C2 and D are implemented; E–F remain planned. Preserve appearance, input, GPU performance and working saves. No new visual features.
 
 Build upon the existing GPT Theme Park rather than recreating it. Preserve the current UI, visual identity, working gameplay, content, stable IDs and saved progression. Reuse and extend existing modular systems; add new components only as needed for this phase. Avoid hardcoded asset-specific gameplay, duplicated systems and unnecessary dependencies. Preserve desktop/mobile compatibility and performance.
 
@@ -870,7 +870,7 @@ Clean code and folder organization are mandatory deliverables of every VIS phase
 
 ### VIS-08D — Batched crowd renderer
 
-**Planned** · `vis-08d`
+**Implemented v0.5.135; live-browser verification outstanding** · `vis-08d`
 
 - Extract crowd batching, visible-guest filtering, world transforms, seated/ride basis, walking animation, normal packing and reusable typed arrays into rendering/crowd.js. Use the existing character template cache and buffer module; leave guest decisions, appearance profiles and staff behavior untouched.
 - Retain exactly one crowd batch, cache pruning/clear on menu/empty crowd, hidden/resting/shop rules, mobility aids, reduced motion and passenger alignment. Avoid per-guest draw calls or extra allocations in the hot loop.

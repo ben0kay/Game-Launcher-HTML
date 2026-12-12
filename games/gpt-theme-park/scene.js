@@ -9,10 +9,10 @@ const ParkScene=(()=>{
  const graphicsSupport={sunlight:false,shadows:shadowSupported,reflections:false,contact:shadowSupported,ground:false};
  let lightingSupported=false,drawCalls=0;
  const buffers=ParkMeshBuffers.create(gl);
- const {createBuffer,bufferUpload,releaseBuffer,releaseMesh}=buffers;
- const {vertexStride,gpuStride,writeNormal}=ParkMeshBuffers;
+ const {releaseBuffer,releaseMesh}=buffers;
+ const {vertexStride}=ParkMeshBuffers;
  function renderStats(){return {triangles:Math.round(triangles),drawCalls,bufferBytes:buffers.bufferBytes}}
- let program,staticMesh,spinMesh,landMesh,gridMesh,plotMesh,buildMesh,ghostMesh,fxMesh,visitorMesh,accessMesh,selectedMesh,selectionOutline,carMeshes,coachMesh,loc={},size={w:0,h:0}; let landKey='',plotKey='',buildKey='',ghostKey='',rideKey='',selectionKey='',constructionMeshes=new Map(),triangles=0; let carnivalKey='',carnivalMesh;
+ let program,staticMesh,spinMesh,landMesh,gridMesh,plotMesh,buildMesh,ghostMesh,fxMesh,accessMesh,selectedMesh,selectionOutline,carMeshes,coachMesh,loc={},size={w:0,h:0}; let landKey='',plotKey='',buildKey='',ghostKey='',rideKey='',selectionKey='',constructionMeshes=new Map(),triangles=0; let carnivalKey='',carnivalMesh;
  let waterMesh,waterKey=-1;
  let barrierKey='',barrierRevision=-1,barrierCandidates=[],barrierMesh;
  const hoardingMeshes=new Map(),HOARD_HEIGHT=2.65,HOARD_CLEAR=3.2;
@@ -116,44 +116,7 @@ const ParkScene=(()=>{
  function resize(quality){const phone=window.matchMedia?.('(max-width:760px) and (orientation:portrait)').matches;const ratio=Math.min(window.devicePixelRatio||1,phone?1.25:1.6)*quality;const w=Math.max(1,Math.round(canvas.clientWidth*ratio)),h=Math.max(1,Math.round(canvas.clientHeight*ratio));if(w!==size.w||h!==size.h){canvas.width=w;canvas.height=h;size={w,h};gl.viewport(0,0,w,h)}}
  const view=ParkCamera.create(canvas,ParkModel);
  const {fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,project,hitStructure}=view;
- // Reuse small low-poly visitor templates; upload one dynamic crowd batch.
- const characterTemplates=ParkCharacterTemplates.create(ParkGeometry,vertexStride);
- const {guestTemplate}=characterTemplates;
- let crowdData=new Float32Array(0),crowdBytes=new Uint8Array(0);
- const visibleGuest=g=>!(g.externalDelay>0)&&(g.stage!=='shopInside'||g.shopSeat!=null)&&g.stage!=='staffResting'&&!g.hidden;
- function crowd(guests,animate,directional){
-  guests=guests.filter(visibleGuest);const active=new Set(guests.map(g=>g.id));characterTemplates.prune(active);
-  const templates=guests.map(guestTemplate),count=templates.reduce((n,t)=>n+t.length/vertexStride*gpuStride,0);
-  if(crowdData.length<count){crowdData=new Float32Array(Math.max(count,crowdData.length*2,1024));crowdBytes=new Uint8Array(crowdData.buffer)}
-  let o=0;
-  for(let k=0;k<guests.length;k++){const g=guests[k],t=templates[k],a=g.heading,c=Math.cos(a),s=Math.sin(a),bob=animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.shopSeat==null&&g.mobility!=='wheelchair'?Math.abs(Math.sin(g.walk))*.055:0;
-   const basis=g.rideBasis;
-   for(let i=0;i<t.length;i+=vertexStride){
-    const x=t[i],y=t[i+1],nx=t[i+6],ny=t[i+7],nz=t[i+8];
-    let z=t[i+2];
-    if(animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.shopSeat==null&&g.mobility!=='wheelchair'&&y<.48*g.scale){
-     z+=Math.sin(g.walk+(x<0?Math.PI:0))*.11*(1-y/(.48*g.scale));
-    }
-    if(basis){
-     const {right,up,forward}=basis;
-     crowdData[o]=g.x+x*right[0]+(y+.10)*up[0]+z*forward[0];
-     crowdData[o+1]=g.y+x*right[1]+(y+.10)*up[1]+z*forward[1];
-     crowdData[o+2]=g.z+x*right[2]+(y+.10)*up[2]+z*forward[2];
-     if(directional)writeNormal(crowdBytes,o*4+24,
-      nx*right[0]+ny*up[0]+nz*forward[0],nx*right[1]+ny*up[1]+nz*forward[1],
-      nx*right[2]+ny*up[2]+nz*forward[2],t[i+9]);
-    }else{
-     crowdData[o]=g.x+x*c+z*s;
-     crowdData[o+1]=y+.10+(g.y||0)+bob;
-     crowdData[o+2]=g.z-x*s+z*c;
-     if(directional)writeNormal(crowdBytes,o*4+24,nx*c+nz*s,ny,-nx*s+nz*c,t[i+9]);
-    }
-    crowdData[o+3]=t[i+3];crowdData[o+4]=t[i+4];crowdData[o+5]=t[i+5];
-    o+=gpuStride;
-   }
-  }
-  if(!visitorMesh)visitorMesh={buffer:createBuffer(),count:0};bufferUpload(visitorMesh.buffer,crowdBytes.subarray(0,count*4),gl.DYNAMIC_DRAW);visitorMesh.count=count/gpuStride;return visitorMesh;
- }
+ const crowd=ParkCrowdRenderer.create(buffers,gl.DYNAMIC_DRAW,ParkGeometry,ParkCharacterTemplates,ParkMeshBuffers);
  function preview(b,canvas){if(!b||!canvas)return false;const ctx=canvas.getContext('2d');if(!ctx)return false;const saved=verts,profile=geo.getModelProfile();let data;try{verts=[];geo.setModelProfile(ParkModelDetail.profile());const obj={...b,x:0,z:0,rot:0};object(obj);visuals[b.id]?.preview?.(obj);data=verts;}finally{verts=saved;geo.setModelProfile(profile);}ctx.clearRect(0,0,canvas.width,canvas.height);if(!data.length)return false;const W=canvas.width,H=canvas.height,ang=.58,el=.65,co=Math.cos(ang),si=Math.sin(ang),ce=Math.cos(el),se=Math.sin(el);const pts=[],faces=[];let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;for(let i=0;i<data.length;i+=vertexStride){const x=data[i],y=data[i+1],z=data[i+2],X=x*co-z*si,Y=-x*si*se+y*ce-z*co*se,D=x*si*ce+y*se+z*co*ce;pts.push([X,Y,D]);minX=Math.min(minX,X);maxX=Math.max(maxX,X);minY=Math.min(minY,Y);maxY=Math.max(maxY,Y)}const scale=Math.min((W-20)/Math.max(1,maxX-minX),(H-16)/Math.max(1,maxY-minY));for(let i=0;i<pts.length;i+=3)faces.push([i,(pts[i][2]+pts[i+1][2]+pts[i+2][2])/3]);faces.sort((a,b)=>a[1]-b[1]);ctx.clearRect(0,0,W,H);for(const [i] of faces){const j=i*vertexStride;ctx.fillStyle='rgb('+[data[j+3],data[j+4],data[j+5]].map(v=>Math.round(v*255)).join(',')+')';ctx.beginPath();for(let k=0;k<3;k++){const p=pts[i+k],x=W/2+(p[0]-(minX+maxX)/2)*scale,y=H/2-(p[1]-(minY+maxY)/2)*scale;k?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.fill()}return true}
  function replace(mesh,make){return buffers.replace(mesh,make,upload)}
  function maintenanceBarrier(x,z,length,vertical=false){
@@ -212,7 +175,7 @@ const ParkScene=(()=>{
  const shadowPass=ParkShadows.create(gl,loc,shadowSupported,{
   replace,upload,releaseBuffer,
   staticContact:(builds,parcels,high)=>shadowGeometry.staticContact(builds,parcels,high,perimeter),
-  guestContact:(guests,high)=>shadowGeometry.guestContact(guests,high,visibleGuest),
+  guestContact:(guests,high)=>shadowGeometry.guestContact(guests,high,ParkCrowdRenderer.visibleGuest),
   boundary:parcels=>{gate();perimeter(ParkModel.boundary({parcels}))}
  });
  function waterAnimating(){return !!waterMesh?.count}
@@ -229,7 +192,7 @@ const ParkScene=(()=>{
   if(reflection)gl.uniform1f(loc.uReflections,reflection);
   if(ground)gl.uniform1f(loc.uGroundDetail,ground);
  }
- if(menu){characterTemplates.clear();mesh(staticMesh);mesh(spinMesh,angle);return triangles}
+ if(menu){crowd.clear();mesh(staticMesh);mesh(spinMesh,angle);return triangles}
  updateModelProfile(graphics);
  const ownedKey=parcels.map(p=>p.x+':'+p.z).join(',');
  if(landKey!==ownedKey){
@@ -340,7 +303,7 @@ const ParkScene=(()=>{
   const key=ParkModel.ownerKey(b);
   motion.draw(mesh,b,rides.get(key),b===selection?.20:0,motion.build?rideMeshes.get(key):null);
  }
- }if(showGrid){overlay(accessMesh)}if(fx)mesh(fxMesh,0,fx.progress);if(ghost){overlay(ghostMesh)}if(guests.length)mesh(crowd(guests,animate,directional));else characterTemplates.clear();return Math.round(triangles);
+ }if(showGrid){overlay(accessMesh)}if(fx)mesh(fxMesh,0,fx.progress);if(ghost){overlay(ghostMesh)}if(guests.length)mesh(crowd.upload(guests,animate,directional));else crowd.clear();return Math.round(triangles);
  }
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
  return {draw,resize,fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,project,hitStructure,preview,daylight,sunShadow,sunlight,groundNoise,graphicsSupport,renderStats,hoardingPanels,hoardingAnimating,waterAnimating,available:true};
