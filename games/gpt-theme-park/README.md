@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.88
+# GPT Theme Park — v0.5.89
 
 Placement uses the existing camera and build-status controls at the bottom centre, in place of the normal footer. Desktop help is larger and bolder; touch buttons remain compact and safe-area aware, and placement notifications appear above the world rather than over the buttons.
 
@@ -427,3 +427,7 @@ Star buildable catalogue assets using independent sibling buttons. Favorites hol
 ## v0.5.86 — Staff management
 
 The right-side insight rail includes a shared Staff Management panel. Recruitment Centre inspector and hiring dialog open the global roster; Staff Lounge opens the scoped resting roster. Live activity, role, stamina and counts derive from real workers; filters are presentation only. Name opens the existing inspector; GPS closes the roster, selects/highlights the employee and smoothly focuses the camera (instant with motion off). Resting employees locate their lounge, unlocated staff disable GPS. Refresh uses the existing half-second UI update and keyed DOM rows only while open. No new staff gameplay or save fields. Browser verification outstanding.
+
+## v0.5.89 — Waterfront arrivals
+
+External terrain extends from z=160 to z=280, adding 120 world units of depth (60 tile widths). The parking lot, road, gate, vehicle routes, parking stalls, owned park coordinates and purchasable plot bounds are unchanged. ARRIVAL metadata defines a gently stepped/interpolated shoreline, future parking and coach expansion extents, and a straight dock-side land reserve. The coast uses a cached terrain mesh with a sandy bank, shallow/deeper blue water and subtle static glints; no new draw pass or water simulation. Arrival reserves are conceptual geometry only, not yet buildable or upgradeable. The existing Land overview includes the expanded terrain. Device verification outstanding.

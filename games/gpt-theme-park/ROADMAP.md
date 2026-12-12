@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.88. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.89. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -642,3 +642,7 @@ Graphics settings polish (v0.5.84): keep supported dependent controls visible bu
 Build favorites (v0.5.85): ten locally persistent build shortcuts, independent star/remove controls and shared catalogue placement.
 
 Staff management (v0.5.86): live park-wide/scoped roster, role and resting filters, stamina, individual inspector and reusable camera focus. Recruitment remains independent of workforce management.
+
+### Arrival district and waterfront (v0.5.89)
+
+Implemented: deeper external terrain, left-side coastal inlet and shared ARRIVAL shoreline/reserve metadata. Preserve gate, parking geometry, car/coach routes, park tile keys and ownership. Future: transport-specific parking capacity upgrades, additional coach bays, terminal/port construction and ship arrivals using the reserved district (not ordinary park land purchases).

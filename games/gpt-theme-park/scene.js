@@ -652,10 +652,47 @@ if(uWaterFlow>0.5){float p=fract((vWaterDistance-uWaterTime)/2.6);float crest=sm
   for(const Z of F.parkingAisles){box(x,.132,Z,4.5,.015,6.2,asphalt);for(let i=0;i<4;i++)box(x-1.55+i*1.03,.154,Z,.53,.012,5.7,'#f2e9d4')}
   for(const X of [x-27,x+27])for(const Z of [z-1,z+1]){if(Z===z+1)continue;box(X,.107,Z,2.4,.12,2.1,'#9fbd75');lamp(X,Z)}
  }
+ // The arrival district is static, batched terrain; no water physics or extra
+ // rendering pass. Shared shore coordinates also reserve a straight dock frontage.
+ function arrivalGround(){
+  const L=ParkModel.LAND,A=ParkModel.ARRIVAL,shore=ParkModel.arrivalShoreX;
+  const cuts=[...new Set([...A.shore.map(p=>p.z),...Array.from({length:Math.ceil((L.maxZ-A.startZ)/8)+1},(_,i)=>Math.min(L.maxZ,A.startZ+i*8))])].sort((a,b)=>a-b);
+  const edge=(x,d)=>Math.max(L.minX,x-d);
+  const strip=(a,b,l0,r0,l1,r1,y0,y1,col)=>{
+   if(r0<=l0&&r1<=l1)return;
+   const p=[l0,y0,a],q=[l1,y0,b],r=[r1,y1,b],t=[r0,y1,a];
+   if(r1>l1)tri(p,q,r,col);
+   if(r0>l0)tri(p,r,t,col);
+  };
+  const waterY=-.10;
+  for(let i=1;i<cuts.length;i++){
+   const a=cuts[i-1],b=cuts[i],x0=shore(a),x1=shore(b);
+   const x=(v,d)=>edge(v,d);
+   const grass=surface(Math.floor((a-L.minZ)/8)%2?'#83b85b':'#89bd61','meadow');
+   strip(a,b,x0,L.maxX,x1,L.maxX,.036,.036,grass);
+   strip(a,b,x(x0,4),x0,x(x1,4),x1,waterY,.036,'#d2c29a');
+   strip(a,b,x(x0,10),x(x0,4),x(x1,10),x(x1,4),waterY,waterY,'#80bdbd');
+   strip(a,b,x(x0,22),x(x0,10),x(x1,22),x(x1,10),waterY,waterY,'#5ba7b7');
+   strip(a,b,L.minX,x(x0,22),L.minX,x(x1,22),waterY,waterY,'#438fa8');
+   // Outer visible land edge remains a thin earth bank, not a floating grass sheet.
+   quad([L.maxX,-.85,a],[L.maxX,-.85,b],[L.maxX,.036,b],[L.maxX,.036,a],palette.ground);
+  }
+  const end=shore(L.maxZ);
+  quad([end,-.85,L.maxZ],[L.maxX,-.85,L.maxZ],[L.maxX,.036,L.maxZ],[end,.036,L.maxZ],palette.ground);
+  // Subtle short water glints, baked once with the terrain. Keep the future
+  // docking edge clear and avoid adding animation work to the frame loop.
+  for(let z=A.startZ+18;z<L.maxZ-4;z+=12){
+   for(let x=L.minX+9+(Math.floor(z/12)%2)*6;x<shore(z+1)-26;x+=20){
+    const len=3+((Math.abs(Math.floor(x*3+z))%5)*.6),y=waterY+.008;
+    quad([x,y,z],[x+.45,y,z+.22],[x+len,y,z+.36],[x+len-.55,y,z+.13],'#66a8b9');
+   }
+  }
+ }
  function land(parcels=[],segments=ParkModel.boundary({parcels})){
-  const L=ParkModel.LAND,w=L.maxX-L.minX;
-  box((L.minX+L.maxX)/2,-.85,(L.minZ+L.maxZ)/2,w,.85,L.maxZ-L.minZ,palette.ground);
-  for(let z=L.minZ;z<L.maxZ;z+=8){const d=Math.min(8,L.maxZ-z);box((L.minX+L.maxX)/2,.001,z+d/2,w,.035,d,surface(((z-L.minZ)/8)%2?'#83b85b':'#89bd61','meadow'))}
+  const L=ParkModel.LAND,w=L.maxX-L.minX,end=ParkModel.ARRIVAL.startZ;
+  box((L.minX+L.maxX)/2,-.85,(L.minZ+end)/2,w,.85,end-L.minZ,palette.ground);
+  for(let z=L.minZ;z<end;z+=8){const d=Math.min(8,end-z);box((L.minX+L.maxX)/2,.001,z+d/2,w,.035,d,surface(((z-L.minZ)/8)%2?'#83b85b':'#89bd61','meadow'))}
+  arrivalGround();
   for(let z=0;z<80;z+=8)box(40,.037,z+4,80,.008,8,surface((z/8)%2?palette.grass:palette.grass2,'meadow'));
   const size=ParkModel.PLOT*ParkModel.TILE;
   for(const p of parcels)box(p.x*2+size/2,.037,p.z*2+size/2,size,.008,size,surface(palette.grass2,'meadow'));
