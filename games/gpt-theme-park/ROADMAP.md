@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.82. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.83. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -548,7 +548,7 @@ Single building placement (v0.5.75): automatically return to park browsing after
 
 A modular, optional graphics overhaul inspired by the smoother Sunshine Meadows concept. Keep the existing WebGL engine and mobile performance, with independently adjustable lighting, materials, shadows, terrain, models and effects.
 
-This elaborates Major Plan 1 Phase 6 (Park atmosphere), not a separate renderer or new gameplay system. Existing clock tint, moving ground shadows, render resolution and motion controls remain intact. The concept is an artistic target, not a measured real-time screenshot. GFX-01 and GFX-02 shipped in v0.5.77. GFX-03 and GFX-04 shipped in v0.5.79. GFX-05 through GFX-10 remain planned.
+This elaborates Major Plan 1 Phase 6 (Park atmosphere), not a separate renderer or new gameplay system. Existing clock tint, moving ground shadows, render resolution and motion controls remain intact. The concept is an artistic target, not a measured real-time screenshot. GFX-01 and GFX-02 shipped in v0.5.77. GFX-03 and GFX-04 shipped in v0.5.79. GFX-06 shipped in v0.5.83. GFX-05 and GFX-07 through GFX-10 remain planned.
 
 ### GFX-01 — Graphics settings & baseline
 
@@ -591,7 +591,7 @@ The contact pass uses cached footprints and a small guest batch. Benchmark resul
 
 ### GFX-06 — Natural grass & path surfaces
 
-**Planned** · `gfx-06`
+**Implemented in v0.5.83** · `gfx-06`
 
 - Replace flat-looking meadow colours with deterministic world-space low-frequency grass colour variation, subtle fine grain and naturally shaded patches; avoid prominent repeating stripes, visual noise and per-tile geometry. Add restrained stone/plaza, garden/gravel and queue surface detail while retaining clear tile boundaries and construction readability.
 - Expose ground detail Off/Low/High, with procedural shading or small reusable textures, distance fade and low-cost fallback. Preserve the large land expansion, existing tile IDs, path categories, placement grid and path animations. No gameplay terrain changes.

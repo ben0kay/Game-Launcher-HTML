@@ -26,6 +26,9 @@ const fromGfx02=M.prefs({graphicsVersion:1,quality:1.5,directionalSunlight:true,
 assert.equal(fromGfx02.directionalSunlight,true);
 assert.equal(fromGfx02.sunBearing,35);
 assert.equal(fromGfx02.reflections,0);
+assert.equal(fromGfx02.groundDetail,0);
+assert.equal(M.graphicsPreset('enhanced').groundDetail,2);
+assert.equal(M.prefs({...M.graphicsPreset('classic'),groundDetail:1}).groundDetail,1);
 assert.equal(fromGfx02.contactOcclusion,0);
 assert.equal(M.graphicsPreset('enhanced').reflections,1);
 assert.equal(M.graphicsPreset('enhanced').contactOcclusion,2);
@@ -38,7 +41,11 @@ const source=fs.readFileSync(require.resolve('../games/gpt-theme-park/scene.js')
 const canvas={getContext:()=>null};
 const context=vm.createContext({document:{getElementById:()=>canvas}});
 vm.runInContext(source,context);
-const {sunlight}=vm.runInContext('ParkScene',context);
+const {sunlight,groundNoise}=vm.runInContext('ParkScene',context);
+const noise=groundNoise();
+assert.equal(noise.length,128*128*2);
+assert.deepEqual(noise,groundNoise());
+assert(new Set(noise).size>100);
 for(const bearing of [-180,-45,0,90,180]){
  const {shadow,direction,day}=sunlight(550,bearing);
  assert(day>0);

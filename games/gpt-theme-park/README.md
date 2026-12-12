@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.82
+# GPT Theme Park — v0.5.83
+
+Ground detail is optional in Graphics settings. Low replaces the visible grass bands with subdued meadow variation and adds gentle path mottling. High adds close-up grain that fades when zooming out. The shared deterministic noise texture adds no geometry or draw calls.
 
 Optional material reflections add sky-tinted highlights to the Ferris wheel and kiosks. Contact shading grounds structures, trees, fence posts and visitors. Both controls have independent quality and strength settings, with existing profiles left opt-in.
 

@@ -34,13 +34,53 @@ const ParkScene=(()=>{
   paintedMetal:{id:1,roughness:.58,reflection:.29},polishedMetal:{id:2,roughness:.24,reflection:.69},
   plastic:{id:3,roughness:.65,reflection:.17},glass:{id:4,roughness:.21,reflection:.48},
   wood:{id:5,roughness:.86,reflection:.08},concrete:{id:6,roughness:.92,reflection:.045},
-  foliage:{id:7,roughness:.93,reflection:.025},emissive:{id:8,roughness:.71,reflection:0}
+  foliage:{id:7,roughness:.93,reflection:.025},emissive:{id:8,roughness:.71,reflection:0},
+  meadow:{id:9,roughness:1,reflection:0},gardenPath:{id:10,roughness:1,reflection:0},
+  plazaPath:{id:11,roughness:1,reflection:0},queuePath:{id:12,roughness:1,reflection:0}
  });
  const surface=(hex,kind)=>[hex,materials[kind].id];
- function unavailable(){return {draw(){},resize(){},fit(){},overview(){},entrance(){},pan(){},rotate(){},zoom(){},pick(){return null},project(){return null},hitStructure(){return null},daylight,sunShadow,sunlight,graphicsSupport:{sunlight:false,shadows:false,reflections:false,contact:false},renderStats:()=>({triangles:0,drawCalls:0,bufferBytes:0}),available:false}}
+ function groundNoise(size=128){
+  const data=new Uint8Array(size*size*2);
+  const hash=(x,y,seed)=>{
+   let n=Math.imul(x+seed,374761393)^Math.imul(y+seed,668265263);
+   n=Math.imul(n^(n>>>13),1274126177);
+   return ((n^(n>>>16))>>>24)/255;
+  };
+  function octave(x,y,cells,seed){
+   const a=x*cells/size,b=y*cells/size,i=Math.floor(a),j=Math.floor(b);
+   const u=a-i,v=b-j,s=u*u*(3-2*u),t=v*v*(3-2*v),k=(i+1)%cells,l=(j+1)%cells;
+   const top=hash(i,j,seed),bottom=hash(i,l,seed);
+   return (top+(hash(k,j,seed)-top)*s)*(1-t)+(bottom+(hash(k,l,seed)-bottom)*s)*t;
+  }
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+   const i=(y*size+x)*2;
+   data[i]=Math.round(255*(.63*octave(x,y,5,21)+.25*octave(x,y,11,41)+.12*octave(x,y,23,67)));
+   data[i+1]=Math.round(255*hash(x,y,91));
+  }
+  return data;
+ }
+ function unavailable(){return {draw(){},resize(){},fit(){},overview(){},entrance(){},pan(){},rotate(){},zoom(){},pick(){return null},project(){return null},hitStructure(){return null},daylight,sunShadow,sunlight,groundNoise,graphicsSupport:{sunlight:false,shadows:false,reflections:false,contact:false,ground:false},renderStats:()=>({triangles:0,drawCalls:0,bufferBytes:0}),available:false}}
  const gl=canvas.getContext('webgl',{alpha:true,antialias:true,depth:true,stencil:true,premultipliedAlpha:false});
  if(!gl){fallback.hidden=false;return unavailable()}
  const shadowSupported=gl.getContextAttributes?.()?.stencil===true;
+ let groundTexture=null;
+ const graphicsSupport={sunlight:false,shadows:shadowSupported,reflections:false,contact:shadowSupported,ground:false};
+ function prepareGroundTexture(){
+  if(groundTexture)return true;
+  const size=128,texture=gl.createTexture();
+  if(!texture){graphicsSupport.ground=false;return false}
+  gl.bindTexture(gl.TEXTURE_2D,texture);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.LUMINANCE_ALPHA,size,size,0,gl.LUMINANCE_ALPHA,gl.UNSIGNED_BYTE,groundNoise(size));
+  gl.generateMipmap(gl.TEXTURE_2D);
+  if(gl.getError()!==gl.NO_ERROR){gl.deleteTexture(texture);graphicsSupport.ground=false;return false}
+  groundTexture=texture;
+  gl.uniform1i(loc.uGroundNoise,0);
+  return true;
+ }
  let lightingSupported=false,drawCalls=0,bufferBytes=0;
  const bufferSizes=new Map(),vertexStride=10,gpuStride=7,vertexBytes=gpuStride*Float32Array.BYTES_PER_ELEMENT;
  function writeNormal(bytes,offset,x,y,z,shade){
@@ -73,6 +113,8 @@ const ParkScene=(()=>{
 #ifdef PARK_SUNLIGHT
 attribute vec4 aNormalShade;
 uniform float uSunEnabled,uSoftDiffuse,uSkyFill,uReflections;
+uniform mediump float uGroundDetail;
+varying mediump vec3 vGround;
 vec2 materialResponse(float id){
  ${Object.values(materials).map(({id,roughness,reflection})=>`if(id<${id+.5})return vec2(${roughness.toFixed(3)},${reflection.toFixed(3)});`).join('\n ')}
  return vec2(1.0,0.0);
@@ -88,6 +130,7 @@ uniform vec4 uSunLight;
  uniform mediump float uContact; uniform vec3 uRight,uUp,uForward,uCenter; uniform vec2 uScale,uOffset; uniform float uAngle; uniform vec2 uRidePivot; uniform float uRideAngle; void main(){vWaterDistance=aDelay;vec3 p=aPos;
 #ifdef PARK_SUNLIGHT
 vec3 normal=decodeNormal(aNormalShade.xy);
+vGround=vec3(0.0);
 #endif
  if(uTrain>0.5){p=uTrainPosition+uTrainSide*p.x+uTrainUp*p.y+uTrainForward*p.z;
 #ifdef PARK_SUNLIGHT
@@ -103,6 +146,13 @@ normal.xz=vec2(C*normal.x-S*normal.z,S*normal.x+C*normal.z);
 #endif
 } float flash=0.0; bool waiting=uBuildProgress>=0.0 && uBuildProgress<aDelay; if(uBuildProgress>=0.0){float t=clamp((uBuildProgress-aDelay)/0.72,0.0,1.0); float settle=clamp((t-0.68)/0.32,0.0,1.0); p.y+=uBuildMotion*(3.8*(1.0-min(t/0.68,1.0))*(1.0-min(t/0.68,1.0))+0.34*sin(settle*3.14159)*(1.0-settle)); flash=uBuildMotion*max(0.38*(1.0-t),0.65*max(0.0,1.0-abs(t-0.68)*7.0));} if(uWallClear>=0.0){float drop=clamp((uWallClear-aDelay)/0.72,0.0,1.0);p.y-=2.85*drop*drop*(3.0-2.0*drop);waiting=waiting||drop>=1.0;} vCasterHeight=p.y; if(uShadow.z>0.0){p.xz+=uShadow.xy*max(0.0,p.y-0.16);p.y=0.16;} vec3 d=p-uCenter; gl_Position=vec4(dot(d,uRight)*uScale.x+uOffset.x,dot(d,uUp)*uScale.y+uOffset.y,-dot(d,uForward)*0.0009,1.0); if(waiting){gl_Position=vec4(2.0,2.0,2.0,1.0);} if(uContact>0.0){vColor=aColor;return;} vec3 surface=aColor*uAmbient;
 #ifdef PARK_SUNLIGHT
+float materialId=floor(aNormalShade.w*255.0+0.5);
+vec3 assetColor=aColor;
+if(uGroundDetail>0.0 && materialId>=9.0 && normal.y>0.65 && uShadow.z<=0.0){
+ vGround=vec3(p.xz,materialId);
+ if(materialId==9.0)assetColor=vec3(0.52,0.73,0.34)*aNormalShade.z;
+ surface=assetColor*uAmbient;
+}
 if(uSunEnabled>0.5 && uShadow.z<=0.0){
  vec3 n=normal*inversesqrt(max(dot(normal,normal),0.0001));
  float ndl=dot(n,uSunLight.xyz);
@@ -110,9 +160,8 @@ if(uSunEnabled>0.5 && uShadow.z<=0.0){
  float sky=0.5+0.5*n.y;
  vec3 fill=mix(vec3(0.62,0.64,0.67),vec3(0.76,0.80,0.86),sky)*uSkyFill;
  vec3 direct=vec3(1.0,0.91,0.75)*diffuse*uSunLight.w*0.42;
- surface=clamp((aColor/max(0.60,aNormalShade.z))*(fill+direct)*uAmbient,0.0,1.0);
+ surface=clamp((assetColor/max(0.60,aNormalShade.z))*(fill+direct)*uAmbient,0.0,1.0);
 }
- float materialId=floor(aNormalShade.w*255.0+0.5);
  if(uReflections>0.0 && materialId>0.0 && uShadow.z<=0.0){
   vec2 material=materialResponse(materialId);
   vec3 n=normalize(normal),view=normalize(uForward);
@@ -126,13 +175,41 @@ if(uSunEnabled>0.5 && uShadow.z<=0.0){
  }
 #endif
 vColor=mix(mix(surface,vec3(1.0,0.97,0.78),flash),vec3(0.43,0.86,1.0),uSelected);}`;
- const fragment='precision mediump float; varying vec3 vColor; varying mediump float vWaterDistance; uniform float uWaterFlow; uniform float uWaterTime; uniform mediump vec3 uShadow; varying mediump float vCasterHeight; uniform mediump float uContact; void main(){if(uContact>0.0){vec2 p=vColor.xy;float d=vColor.z>0.0?max(abs(p.x),abs(p.y)):length(p);float fade=(1.0-smoothstep(vColor.z>0.0?0.74:0.30,1.0,d))*abs(vColor.z)*uContact;if(fade<0.008)discard;gl_FragColor=vec4(0.16,0.21,0.19,fade);return;}if(uShadow.z>0.0){if(vCasterHeight<0.24)discard;gl_FragColor=vec4(0.09,0.14,0.20,uShadow.z);return;}vec3 col=vColor;if(uWaterFlow>0.5){float p=fract((vWaterDistance-uWaterTime)/2.6);float crest=smoothstep(0.49,0.70,p)*(1.0-smoothstep(0.70,0.88,p));col=mix(col,col*vec3(1.30,1.12,1.07),crest*0.55);}gl_FragColor=vec4(col,1.0);}';
+ const fragment=`precision mediump float; varying vec3 vColor; varying mediump float vWaterDistance; uniform float uWaterFlow; uniform float uWaterTime; uniform mediump vec3 uShadow; varying mediump float vCasterHeight; uniform mediump float uContact;
+#ifdef PARK_SUNLIGHT
+varying mediump vec3 vGround;
+uniform mediump float uGroundDetail;
+uniform float uGroundPixels;
+uniform sampler2D uGroundNoise;
+vec3 groundTint(vec3 color){
+ if(uGroundDetail<=0.0 || vGround.z<8.5)return color;
+ vec2 position=vGround.xy;
+ float meadow=1.0-step(9.5,vGround.z);
+ float coarse=texture2D(uGroundNoise,position*mix(0.082,0.007,meadow)).r-0.5;
+ vec3 tint=mix(vec3(0.14,0.12,0.10),vec3(0.33,0.27,0.14),meadow)*coarse;
+ if(uGroundDetail>1.5){
+  float near=smoothstep(4.5,17.0,uGroundPixels);
+  if(near>0.0){
+   float grain=texture2D(uGroundNoise,position*0.047+vec2(0.19,0.34)).a-0.5;
+   float mottling=texture2D(uGroundNoise,position*0.21+vec2(0.37,0.57)).r-0.5;
+   float gain=vGround.z>11.5?0.06:0.10;
+   tint+=vec3((grain*gain+mottling*0.08)*near);
+  }
+ }
+ return color*(1.0+tint);
+}
+#endif
+void main(){if(uContact>0.0){vec2 p=vColor.xy;float d=vColor.z>0.0?max(abs(p.x),abs(p.y)):length(p);float fade=(1.0-smoothstep(vColor.z>0.0?0.74:0.30,1.0,d))*abs(vColor.z)*uContact;if(fade<0.008)discard;gl_FragColor=vec4(0.16,0.21,0.19,fade);return;}if(uShadow.z>0.0){if(vCasterHeight<0.24)discard;gl_FragColor=vec4(0.09,0.14,0.20,uShadow.z);return;}vec3 col=vColor;
+#ifdef PARK_SUNLIGHT
+col=groundTint(col);
+#endif
+if(uWaterFlow>0.5){float p=fract((vWaterDistance-uWaterTime)/2.6);float crest=smoothstep(0.49,0.70,p)*(1.0-smoothstep(0.70,0.88,p));col=mix(col,col*vec3(1.30,1.12,1.07),crest*0.55);}gl_FragColor=vec4(col,1.0);}`;
  function shader(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
  function makeProgram(enhanced){
   const result=gl.createProgram(),stages=[];
   try{
    stages.push(shader(gl.VERTEX_SHADER,(enhanced?'#define PARK_SUNLIGHT\n':'')+vertex));
-   stages.push(shader(gl.FRAGMENT_SHADER,fragment));
+   stages.push(shader(gl.FRAGMENT_SHADER,(enhanced?'#define PARK_SUNLIGHT\n':'')+fragment));
    for(const stage of stages)gl.attachShader(result,stage);
    gl.linkProgram(result);
    if(!gl.getProgramParameter(result,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(result));
@@ -578,10 +655,10 @@ vColor=mix(mix(surface,vec3(1.0,0.97,0.78),flash),vec3(0.43,0.86,1.0),uSelected)
  function land(parcels=[],segments=ParkModel.boundary({parcels})){
   const L=ParkModel.LAND,w=L.maxX-L.minX;
   box((L.minX+L.maxX)/2,-.85,(L.minZ+L.maxZ)/2,w,.85,L.maxZ-L.minZ,palette.ground);
-  for(let z=L.minZ;z<L.maxZ;z+=8){const d=Math.min(8,L.maxZ-z);box((L.minX+L.maxX)/2,.001,z+d/2,w,.035,d,((z-L.minZ)/8)%2?'#83b85b':'#89bd61')}
-  for(let z=0;z<80;z+=8)box(40,.037,z+4,80,.008,8,(z/8)%2?palette.grass:palette.grass2);
+  for(let z=L.minZ;z<L.maxZ;z+=8){const d=Math.min(8,L.maxZ-z);box((L.minX+L.maxX)/2,.001,z+d/2,w,.035,d,surface(((z-L.minZ)/8)%2?'#83b85b':'#89bd61','meadow'))}
+  for(let z=0;z<80;z+=8)box(40,.037,z+4,80,.008,8,surface((z/8)%2?palette.grass:palette.grass2,'meadow'));
   const size=ParkModel.PLOT*ParkModel.TILE;
-  for(const p of parcels)box(p.x*2+size/2,.037,p.z*2+size/2,size,.008,size,palette.grass2);
+  for(const p of parcels)box(p.x*2+size/2,.037,p.z*2+size/2,size,.008,size,surface(palette.grass2,'meadow'));
   gate();parking();perimeter(segments);
  }
  function grid(parcels=[]){
@@ -765,7 +842,7 @@ vColor=mix(mix(surface,vec3(1.0,0.97,0.78),flash),vec3(0.43,0.86,1.0),uSelected)
   const pt=(p,w,y)=>[p.x+p.nx*w,y,p.z+p.nz*w];
   for(let i=0;i<n;i++){const p=points[i],q=points[i+1];
    quad(pt(p,-.66,.095),pt(q,-.66,.095),pt(q,.66,.095),pt(p,.66,.095),'#597a95');
-   quad(pt(p,-.56,.125),pt(q,-.56,.125),pt(q,.56,.125),pt(p,.56,.125),'#a7d3e8');
+   quad(pt(p,-.56,.125),pt(q,-.56,.125),pt(q,.56,.125),pt(p,.56,.125),surface('#a7d3e8','queuePath'));
    for(const side of [-1,1])rod(pt(p,side*.65,.55),pt(q,side*.65,.55),.035,palette.teal,6);
   }
   for(const i of [0,6,12])for(const side of [-1,1])rod(pt(points[i],side*.65,.11),pt(points[i],side*.65,.55),.035,palette.dark,6);
@@ -1075,7 +1152,7 @@ vColor=mix(mix(surface,vec3(1.0,0.97,0.78),flash),vec3(0.43,0.86,1.0),uSelected)
    if(p.role==='entrance'?(src.id!=='queue'||src.owner!==M.ownerKey(b)||src.order!==0):!M.publicPath(src.id))continue;
    const def=item.ports.find(k=>k.role===p.role),depth=def.apron||1.5,x=(p.x+.5)*2-p.dx*(1+depth/2),z=(p.z+.5)*2-p.dz*(1+depth/2),queue=p.role==='entrance',width=queue?1.32:2;
    const w=p.dx?depth:width,d=p.dz?depth:width;
-   box(x,.046,z,w,.072,d,queue?'#597a95':palette.edge);box(x,.119,z,p.dx?depth:width-.19,.035,p.dz?depth:width-.19,queue?'#a7d3e8':src.id==='plaza'?'#e7dfd1':palette.path);
+   box(x,.046,z,w,.072,d,queue?'#597a95':palette.edge);box(x,.119,z,p.dx?depth:width-.19,.035,p.dz?depth:width-.19,queue?surface('#a7d3e8','queuePath'):src.id==='plaza'?surface('#e7dfd1','plazaPath'):surface(palette.path,'gardenPath'));
    if(queue){const nx=-p.dz,nz=p.dx;for(const side of [-1,1]){const X=x+nx*side*.65,Z=z+nz*side*.65;rod([X-p.dx*depth/2,.55,Z-p.dz*depth/2],[X+p.dx*depth/2,.55,Z+p.dz*depth/2],.035,palette.teal,6);rod([X,.12,Z],[X,.55,Z],.035,palette.dark,6)}}
   }
  }
@@ -1085,7 +1162,7 @@ vColor=mix(mix(surface,vec3(1.0,0.97,0.78),flash),vec3(0.43,0.86,1.0),uSelected)
  }
  function pavingTile(id,x,z) {
   box(x,.045,z,2,.07,2,palette.edge);
-  box(x,.115,z,2,.035,2,id==='garden'?palette.path:'#e7dfd1');
+  box(x,.115,z,2,.035,2,id==='garden'?surface(palette.path,'gardenPath'):surface('#e7dfd1','plazaPath'));
   if(id==='plaza'){
    box(x,.15,z,2,.015,.045,'#c7bbad');
    box(x,.15,z,.045,.015,2,'#c7bbad');
@@ -1430,7 +1507,8 @@ function upload(make,existing=null,usage=gl.STATIC_DRAW){
  try{
   try{program=makeProgram(true);lightingSupported=true}
   catch(error){console.warn('Park sunlight unavailable:',error);program=makeProgram(false)}
-  gl.useProgram(program);for(const key of ['aPos','aColor','aDelay','aNormalShade'])loc[key]=gl.getAttribLocation(program,key);for(const key of ['uRight','uUp','uForward','uCenter','uScale','uOffset','uAngle','uBuildProgress','uBuildMotion','uWallClear','uRidePivot','uRideAngle','uSelected','uTrain','uTrainPosition','uTrainSide','uTrainUp','uTrainForward','uAmbient','uSunEnabled','uSoftDiffuse','uSkyFill','uSunLight','uReflections','uContact','uShadow','uWaterFlow','uWaterTime'])loc[key]=gl.getUniformLocation(program,key);trainMesh=upload(coasterCar);boatMesh=upload(splashBoat);carMeshes=['#d9685c','#518bb7','#e7bc65','#69988b','#d4dce5','#a18bc4'].map(color=>upload(()=>roadVehicle(false,color)));coachMesh=upload(()=>roadVehicle(true,'#4a88a7'));staticMesh=upload(makeStatic);spinMesh=upload(makeWheel);for(const id of ['ferris_wheel','ferris_wheel_legacy'])ferrisRimMeshes.set(id,upload(()=>ferrisRim(id)));ferrisCabinMeshes=wheelColors.map(color=>upload(()=>ferrisCabin(color)));landMesh=upload(land);gridMesh=upload(grid);gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0)}catch(e){console.warn('Park renderer:',e);fallback.hidden=false;return unavailable()}
+  graphicsSupport.sunlight=graphicsSupport.reflections=graphicsSupport.ground=lightingSupported;
+  gl.useProgram(program);for(const key of ['aPos','aColor','aDelay','aNormalShade'])loc[key]=gl.getAttribLocation(program,key);for(const key of ['uRight','uUp','uForward','uCenter','uScale','uOffset','uAngle','uBuildProgress','uBuildMotion','uWallClear','uRidePivot','uRideAngle','uSelected','uTrain','uTrainPosition','uTrainSide','uTrainUp','uTrainForward','uAmbient','uSunEnabled','uSoftDiffuse','uSkyFill','uSunLight','uReflections','uGroundDetail','uGroundPixels','uGroundNoise','uContact','uShadow','uWaterFlow','uWaterTime'])loc[key]=gl.getUniformLocation(program,key);trainMesh=upload(coasterCar);boatMesh=upload(splashBoat);carMeshes=['#d9685c','#518bb7','#e7bc65','#69988b','#d4dce5','#a18bc4'].map(color=>upload(()=>roadVehicle(false,color)));coachMesh=upload(()=>roadVehicle(true,'#4a88a7'));staticMesh=upload(makeStatic);spinMesh=upload(makeWheel);for(const id of ['ferris_wheel','ferris_wheel_legacy'])ferrisRimMeshes.set(id,upload(()=>ferrisRim(id)));ferrisCabinMeshes=wheelColors.map(color=>upload(()=>ferrisCabin(color)));landMesh=upload(land);gridMesh=upload(grid);gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0)}catch(e){console.warn('Park renderer:',e);fallback.hidden=false;return unavailable()}
  function resize(quality){const phone=window.matchMedia?.('(max-width:760px) and (orientation:portrait)').matches;const ratio=Math.min(window.devicePixelRatio||1,phone?1.25:1.6)*quality;const w=Math.max(1,Math.round(canvas.clientWidth*ratio)),h=Math.max(1,Math.round(canvas.clientHeight*ratio));if(w!==size.w||h!==size.h){canvas.width=w;canvas.height=h;size={w,h};gl.viewport(0,0,w,h)}}
  const elev=.72;
  function aspect(){return Math.max(.1,canvas.clientWidth/Math.max(1,canvas.clientHeight))}
@@ -1659,12 +1737,15 @@ function upload(make,existing=null,usage=gl.STATIC_DRAW){
  function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map(),selection=null,minutes=720,vehicles=[],parcels=[],landTool=false,carnivals=null,placementMotion=animate,dynamicShadows=false,graphics=null){triangles=0;drawCalls=0;resize(quality);if(gl.isContextLost())return;const lighting=daylight(menu?720:minutes),sun=sunlight(menu?720:minutes,graphics?.sunBearing??0);
  const directional=lightingSupported&&graphics?.directionalSunlight===true;
  const reflection=lightingSupported&&(graphics?.reflections??0)>0?(graphics.reflections===2?.92:.48)*(graphics.reflectionStrength??.65):0;
+ const ground=!menu&&graphicsSupport.ground&&graphics?.groundDetail&&prepareGroundTexture()?graphics.groundDetail:0;
  const contact=shadowSupported&&!menu?(graphics?.contactOcclusion??0):0;
  gl.uniform1f(loc.uContact,0);
  gl.uniform3f(loc.uAmbient,...lighting.ambient);
  if(lightingSupported){
   gl.uniform1f(loc.uSunEnabled,directional?1:0);
   gl.uniform1f(loc.uReflections,reflection);
+  gl.uniform1f(loc.uGroundDetail,ground);
+  gl.uniform1f(loc.uGroundPixels,size.h/(2*camera.span));
   gl.uniform1f(loc.uSoftDiffuse,graphics?.softDiffuse?1:0);
   gl.uniform1f(loc.uSkyFill,graphics?.ambientFill??1);
   gl.uniform4f(loc.uSunLight,...sun.direction,sun.day*(graphics?.sunIntensity??.75));
@@ -1674,9 +1755,11 @@ function upload(make,existing=null,usage=gl.STATIC_DRAW){
  function overlay(m){
   if(directional)gl.uniform1f(loc.uSunEnabled,0);
   if(reflection)gl.uniform1f(loc.uReflections,0);
+  if(ground)gl.uniform1f(loc.uGroundDetail,0);
   gl.uniform3f(loc.uAmbient,1,1,1);mesh(m);gl.uniform3f(loc.uAmbient,...lighting.ambient);
   if(directional)gl.uniform1f(loc.uSunEnabled,1);
   if(reflection)gl.uniform1f(loc.uReflections,reflection);
+  if(ground)gl.uniform1f(loc.uGroundDetail,ground);
  }
  if(menu){guestTemplates.clear();mesh(staticMesh);mesh(spinMesh,angle);return triangles}
  function beginGroundShade(clear){
@@ -1835,5 +1918,5 @@ function upload(make,existing=null,usage=gl.STATIC_DRAW){
  }if(!ParkModel.items[b.id]?.ride||ParkModel.items[b.id].ride.operational===false)continue;const id=ParkModel.ownerKey(b),r=rides.get(id),f=ParkModel.footprint(b.id,b.x,b.z,b.rot);if(ParkModel.items[b.id].ride.wheel){const angle=r?.angle||0,tint=b===selection?.20:0;mesh(ferrisRimMeshes.get(b.id),0,-1,0,[0,0],tint,ParkRides.wheelPose(b,angle));for(let i=0;i<ParkModel.items[b.id].ride.wheel.cars;i++)mesh(ferrisCabinMeshes[i%4],0,-1,0,[0,0],tint,ParkRides.wheelPose(b,angle,i));continue}if(b.route){if(r?.track)mesh(boatMesh,0,-1,0,[0,0],b===selection?.20:0,ParkRides.trackPose(r));continue}if(ParkModel.items[b.id].ride.kind==='coaster'){const phase=r?.phase==='running'?r.time/r.def.duration:0;for(let i=0;i<ParkCoaster.cars;i++)mesh(trainMesh,0,-1,0,[0,0],b===selection?.20:0,ParkCoaster.pose(b,i,phase));continue}mesh(rideMeshes.get(id),0,-1,b.rot*Math.PI/2+(r?.angle||0),[(f.x+f.w/2)*2,(f.z+f.h/2)*2],b===selection?.20:0)}if(showGrid){overlay(accessMesh)}if(fx)mesh(fxMesh,0,fx.progress);if(ghost){overlay(ghostMesh)}if(guests.length)mesh(crowd(guests,animate,directional));else guestTemplates.clear();return Math.round(triangles);
  }
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
- return {draw,resize,fit,overview,entrance,pan,rotate,zoom,pick,project,hitStructure,preview,daylight,sunShadow,sunlight,graphicsSupport:{sunlight:lightingSupported,shadows:shadowSupported,reflections:lightingSupported,contact:shadowSupported},renderStats,hoardingPanels,hoardingAnimating,waterAnimating,available:true};
+ return {draw,resize,fit,overview,entrance,pan,rotate,zoom,pick,project,hitStructure,preview,daylight,sunShadow,sunlight,groundNoise,graphicsSupport,renderStats,hoardingPanels,hoardingAnimating,waterAnimating,available:true};
 })();

@@ -11,7 +11,7 @@
   quality:$('quality'),dynamicShadows:$('dynamic-shadows'),directionalSunlight:$('directional-sunlight'),
   softDiffuse:$('soft-diffuse'),sunIntensity:$('sun-intensity'),ambientFill:$('ambient-fill'),sunBearing:$('sun-bearing'),
   reflections:$('material-reflections'),reflectionStrength:$('reflection-strength'),
-  contactOcclusion:$('contact-occlusion'),contactStrength:$('contact-strength')
+  contactOcclusion:$('contact-occlusion'),contactStrength:$('contact-strength'),groundDetail:$('ground-detail')
  };
  const graphicsPreset=$('graphics-preset');
  const motion=$('motion'),pathMotion=$('path-motion'),dynamicShadows=$('dynamic-shadows'),thoughtDisplay=$('thought-display'),settingsDialog=$('settings'),menuDialog=$('menu-dialog'),guideDialog=$('guide-dialog'),leaveDialog=$('leave-dialog'),status=$('build-status');
@@ -925,6 +925,7 @@
  function syncGraphicsControls(){
   const support=S.graphicsSupport;
   $('shadow-setting').hidden=!support.shadows;
+  $('ground-detail-setting').hidden=!support.ground;
   $('reflections-setting').hidden=!support.reflections;
   $('reflection-strength-setting').hidden=!support.reflections||!settings.reflections;
   $('contact-setting').hidden=!support.contact;
@@ -944,7 +945,7 @@
   const usable=name=>{
    const preset=M.graphicsPreset(name,phone.matches);
    return (!preset.directionalSunlight||support.sunlight)&&(!preset.dynamicShadows||support.shadows)&&
-    (!preset.reflections||support.reflections)&&(!preset.contactOcclusion||support.contact);
+    (!preset.reflections||support.reflections)&&(!preset.contactOcclusion||support.contact)&&(!preset.groundDetail||support.ground);
   };
   for(const option of graphicsPreset.options)if(option.value!=='custom')option.hidden=!usable(option.value);
   graphicsPreset.value=[...new Set([settings.graphicsPresetId,'classic','performance','balanced','enhanced'])].find(name=>{

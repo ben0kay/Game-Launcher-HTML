@@ -53,3 +53,9 @@ Headless Chromium with SwiftShader, render resolution 0.75, 09:10 park time and 
 | Phone 293×460 | Crowded | Both | 45.8 | 44,516 | 14 | 6.372 |
 
 Reflections preserved both the draw count and buffer allocation. Contact shading added two calls for static footprints and guests. SwiftShader showed a substantial frame-time cost for the contact pass, so it remains optional and no screen-space occlusion pass was added. These small samples measure software rendering and are not physical-device performance estimates.
+
+## GFX-06 ground detail
+
+Chromium with SwiftShader rendered a fixed, paused park at 09:10 with an expansion parcel, garden paths, plaza and queue paving. At 0.75 resolution the desktop framebuffer was 960 × 600 and the emulated phone framebuffer was 293 × 460. All three detail levels used 39,884 submitted triangles, three draw calls and 6,943,944 bytes of vertex and delay buffers. The shared 128 × 128 two-channel noise texture uses about 43 KiB with mipmaps.
+
+The browser tests verified that both detail levels visibly change the close-up view, that High matches Low in the far overview, and that switching back to Off restores the original framebuffer. Both layouts retained the setting after an offline reload. Short software-rendered timing samples varied substantially, especially for High, so no hardware performance conclusion was drawn.
