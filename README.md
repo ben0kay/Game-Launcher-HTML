@@ -8,7 +8,7 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 
 **News Station:** https://ben0kay.github.io/Game-Launcher-HTML/news.html
 
-[GPT Theme Park's development roadmap](games/gpt-theme-park/ROADMAP.md) includes Major Plan 3 for attraction discoveries, ride refits and park progression. The right-side HUD opens Facility Demand and Happiness, and restaurant inspectors show table occupancy and revenue.
+[GPT Theme Park's development roadmap](games/gpt-theme-park/ROADMAP.md) includes Major Plan 3 for attraction discoveries, ride refits and park progression. The right-side HUD opens Facility Demand and Happiness, and restaurant inspectors show table occupancy and revenue. The game also offers optional time-of-day shadows.
 
 ## Repository structure
 

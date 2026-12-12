@@ -7,7 +7,7 @@
  let crew=ParkStaff.create(state),selectedStaff=null,patrolDraft=null;
  const loungeRows=new Map();
  const recruitmentDialog=$('recruitment-dialog');
- const q=$('quality'),motion=$('motion'),pathMotion=$('path-motion'),thoughtDisplay=$('thought-display'),settingsDialog=$('settings'),menuDialog=$('menu-dialog'),status=$('build-status');
+ const q=$('quality'),motion=$('motion'),pathMotion=$('path-motion'),dynamicShadows=$('dynamic-shadows'),thoughtDisplay=$('thought-display'),settingsDialog=$('settings'),menuDialog=$('menu-dialog'),status=$('build-status');
  const saveDialog=$('save-dialog'),loadDialog=$('load-dialog'),demolitionDialog=$('demolition-dialog');
  let pendingDemolition=null;
  let audioSettings=ParkAudio.prefs(M.read(store,ParkAudio.PREF));
@@ -867,8 +867,8 @@
   visitors.setRideOpen(r,selectedStructure.open===false);
   paintStructure();invalidate();
  };
- function openSettings(){audioEnabled.checked=audioSettings.enabled;audioVolume.value=String(Math.round(audioSettings.volume*100));$('audio-volume-value').textContent=audioVolume.value+'%';q.value=String(settings.quality);motion.checked=settings.motion;pathMotion.checked=settings.pathMotion;thoughtDisplay.value=settings.thoughtDisplay;settingsDialog.showModal()}
- function applySettings(){const before=settings.thoughtDisplay;settings=M.prefs({quality:+q.value,motion:motion.checked,pathMotion:pathMotion.checked,thoughtDisplay:thoughtDisplay.value},reduced);if(before!==settings.thoughtDisplay)clearThoughts();if(!M.write(store,M.PREF,settings))toast('Settings applied for this session only');invalidate()}
+ function openSettings(){audioEnabled.checked=audioSettings.enabled;audioVolume.value=String(Math.round(audioSettings.volume*100));$('audio-volume-value').textContent=audioVolume.value+'%';q.value=String(settings.quality);motion.checked=settings.motion;pathMotion.checked=settings.pathMotion;dynamicShadows.checked=settings.dynamicShadows;thoughtDisplay.value=settings.thoughtDisplay;settingsDialog.showModal()}
+ function applySettings(){const before=settings.thoughtDisplay;settings=M.prefs({quality:+q.value,motion:motion.checked,pathMotion:pathMotion.checked,dynamicShadows:dynamicShadows.checked,thoughtDisplay:thoughtDisplay.value},reduced);if(before!==settings.thoughtDisplay)clearThoughts();if(!M.write(store,M.PREF,settings))toast('Settings applied for this session only');invalidate()}
  function mobilePreview(){return (touchUI.matches||touchSeen)&&placementActive()&&!trackEdit&&!removing&&!patrolDraft&&(!!moving||!!selected&&!isPath()&&!isLand())}
  function syncMobileControls(){
   const touch=(touchUI.matches||touchSeen)&&placementActive(),preview=mobilePreview();
@@ -927,7 +927,7 @@
  });
  for(const id of ['title-settings','park-settings'])$(id).addEventListener('click',openSettings);
  audioEnabled.addEventListener('change',applyAudioSettings);audioVolume.addEventListener('input',applyAudioSettings);
- q.addEventListener('change',applySettings);motion.addEventListener('change',applySettings);pathMotion.addEventListener('change',applySettings);thoughtDisplay.addEventListener('change',applySettings);$('done-settings').addEventListener('click',()=>settingsDialog.close());$('reset-settings').addEventListener('click',()=>{audioEnabled.checked=true;audioVolume.value='55';applyAudioSettings();q.value=phone.matches?'0.75':'1';motion.checked=!reduced;pathMotion.checked=!reduced;thoughtDisplay.value='always';applySettings()});
+ q.addEventListener('change',applySettings);motion.addEventListener('change',applySettings);pathMotion.addEventListener('change',applySettings);dynamicShadows.addEventListener('change',applySettings);thoughtDisplay.addEventListener('change',applySettings);$('done-settings').addEventListener('click',()=>settingsDialog.close());$('reset-settings').addEventListener('click',()=>{audioEnabled.checked=true;audioVolume.value='55';applyAudioSettings();q.value=phone.matches?'0.75':'1';motion.checked=!reduced;pathMotion.checked=!reduced;dynamicShadows.checked=false;thoughtDisplay.value='always';applySettings()});
  $('return-menu').addEventListener('click',()=>menuDialog.showModal());$('stay').addEventListener('click',()=>menuDialog.close());$('leave').addEventListener('click',()=>{menuDialog.close();showTitle()});$('save-leave').onclick=()=>openSave(true);
  for(const b of document.querySelectorAll('[data-speed]'))b.addEventListener('click',()=>{state.speed=+b.dataset.speed;paintClock();invalidate()});
  for(const b of document.querySelectorAll('[data-cat]'))b.addEventListener('click',()=>setCategory(category===b.dataset.cat?null:b.dataset.cat));$('close-panel').addEventListener('click',()=>{const key=category;setCategory(null);document.querySelector('[data-cat="'+key+'"]')?.focus()});
@@ -1031,7 +1031,7 @@
  const hadFX=!!fx;fx=inPark?pathFX.frame(now,settings.pathMotion):null;if(fx||hadFX)dirty=true;
  const flowing=inPark&&run&&settings.motion&&!reduced&&S.waterAnimating?.();
  if(inPark&&run&&(S.hoardingAnimating?.()||flowing))dirty=true;
- if(dirty){lastTriangles=S.draw(!inPark,angle,settings.quality,state.builds,ghost,editMode(),revision,fx,worldPeople(),settings.motion&&!reduced,visitors.rides.rides,selectedStructure,state.minutes,visitors.transport?.vehicles||[],state.parcels,isLand(),visitors.carnival.games,settings.pathMotion)||0;renderCount++;paintRideMarkers();paintThoughts(now);paintStaffMarkers();if(selectedGuest!==null)paintGuestRoute(now,run);dirty=false}
+ if(dirty){lastTriangles=S.draw(!inPark,angle,settings.quality,state.builds,ghost,editMode(),revision,fx,worldPeople(),settings.motion&&!reduced,visitors.rides.rides,selectedStructure,state.minutes,visitors.transport?.vehicles||[],state.parcels,isLand(),visitors.carnival.games,settings.pathMotion,settings.dynamicShadows)||0;renderCount++;paintRideMarkers();paintThoughts(now);paintStaffMarkers();if(selectedGuest!==null)paintGuestRoute(now,run);dirty=false}
  // Paused parks still expire visible thought bubbles without redrawing WebGL.
  else if(inPark&&settings.thoughtDisplay==='change'&&thoughtNodes.size)paintThoughts(now);
  if(inPark){if(!perfStart)perfStart=now;if(now-perfStart>=800){$('perf-fps').textContent=Math.round(renderCount*1000/Math.max(1,now-perfStart))+' FPS';$('perf-tris').textContent=lastTriangles.toLocaleString('en-US')+' tris';renderCount=0;perfStart=now}}

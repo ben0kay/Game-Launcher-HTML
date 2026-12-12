@@ -96,9 +96,9 @@ Lemonade stands snap to public paving, match the path at their foundation and se
 
 ### Phase 6 — Park atmosphere
 
-**Planned** · `gpt-park-06`
+**Started — optional time-of-day shadows in v0.5.69** · `gpt-park-06`
 
-Improve rounded cartoon art, playful animations, scenery, ambient audio and day/night lighting. Add decorative variations and a coherent visual identity.
+Improve rounded cartoon art, playful animations, scenery, ambient audio and day/night lighting. Add decorative variations and a coherent visual identity. The optional shadow pass follows the park clock, with longer shadows near dawn and sunset.
 
 ### Phase 7 — Staff & maintenance
 

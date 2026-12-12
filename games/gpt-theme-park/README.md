@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.68
+# GPT Theme Park — v0.5.69
+
+Settings includes optional time-of-day shadows. With a stencil-capable WebGL context, buildings, scenery, and the park boundary cast ground shadows that rotate with the park clock and fade out at night.
 
 Indoor visits use the configured baseline and each guest’s preferences, with a smaller effect at toilets. Family members who choose the same restaurant try to share a terrace table when seats are free. Indoor facility inspectors show occupancy, queue counts where supported, and revenue for the current session.
 

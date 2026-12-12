@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-12-gpt-theme-park-sun-shadows","date":"2026-12-12","area":"Arcade","summary":"GPT Theme Park adds optional sun shadows that shift in direction and length with the park clock.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-12-gpt-theme-park-guest-visit-preferences","date":"2026-12-12","area":"Arcade","summary":"GPT Theme Park adds preference-based indoor visit times, shared family dining tables, and venue occupancy, queue and revenue details.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-12-gpt-theme-park-insights","date":"2026-12-12","area":"Arcade","summary":"GPT Theme Park adds compact Facility Demand and Guest Happiness windows with live occupancy and missed-service counts.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-durability-regression","date":"2026-12-11","area":"Arcade","summary":"Update the original building lifecycle regression to reflect Skyloop's declared durability while retaining shutdown and repair checks.","href":"games/gpt-theme-park/index.html"},
