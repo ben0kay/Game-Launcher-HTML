@@ -9213,6 +9213,13 @@ const GAMES = [
             "items": [
               "Recruit tour guides using the existing staff framework, with shifts, wages and stamina. Allow guides to lead small groups of interested visitors along reachable routes between selected rides, exhibits and landmarks, pausing at stops to provide entertainment or educational value. Let guests leave tours to meet needs, keep group pathing inexpensive and show tour status in the staff inspector."
             ]
+          },
+          {
+            "id": "gpt-park-extra-18",
+            "title": "Idea 18 — Main gate & park closing procedure",
+            "items": [
+              "Make the main entrance gate selectable, with an inspector showing park status, remaining visitors and Open Park / Close Park controls. Closing immediately stops new admissions, then directs all visitors to leave in small staggered batches using the existing departure and pathfinding systems; allow guests already on rides to disembark safely, clear queues and prevent new boarding. Keep the exit open until the last visitor has left, then slowly animate the gate doors shut and mark the park Closed. Reopening animates the doors open before admitting new guests. Show closing progress and blocked departures, preserve staff operations and save the gate state; never despawn guests merely to finish closing."
+            ]
           }
         ]
       }
