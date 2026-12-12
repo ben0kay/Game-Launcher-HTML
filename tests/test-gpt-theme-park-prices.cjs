@@ -10,6 +10,7 @@ assert.equal(M.defaultGuestPrice({id:'balloon_shop'}),0);assert.equal(M.guestPri
 assert(!M.setGuestPrice(a,NaN));assert.equal(M.guestPrice(a),9);
 assert.deepEqual(M.normalize(JSON.parse(JSON.stringify(s))),s);
 const moved=M.structureMovePlan(s,a,p(27,27));assert(moved.ok,moved.reason);assert.equal(moved.build.price,9);
+s.minutes+=6;M.finishConstruction(s.builds,s.minutes);
 const shops=Shops.create();shops.sync(s.builds,V.graph(s.builds));const shop=shops.shops.get(M.ownerKey(a)),free=shops.shops.get(M.ownerKey(b));
 const guest=money=>({...V.center(shop.access.entry),node:shop.access.entry,stage:'wandering',pace:2,stamina:100,walk:0,money,mood:60,hunger:90,thirst:10,boredom:0,elapsed:0,patience:60});
 assert(!shops.canEnter(guest(8),shop));assert(shops.canEnter(guest(0),free));

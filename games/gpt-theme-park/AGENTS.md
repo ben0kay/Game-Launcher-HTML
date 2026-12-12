@@ -1,0 +1,20 @@
+# GPT Theme Park — contributor instructions
+
+Scope: this directory. Also follow [repository AGENTS.md](../../AGENTS.md).
+
+## Read the relevant standards first
+
+- New or changed buildings, rides, shops, staff facilities or scenery: [Building creation standard](docs/building-creation.md).
+- Existing plans and stable phase IDs: [ROADMAP.md](ROADMAP.md).
+- Source inventory and release history: [README.md](README.md).
+- UI and responsive changes: [UI standard](../../docs/standards/ui.md).
+- Runtime, storage and optimization: [runtime standard](../../docs/standards/runtime.md).
+- Testing and commits: [delivery standard](../../docs/standards/delivery.md).
+
+## Owner preferences
+
+Ben prefers clean, modular, data-driven code; reuse existing systems before writing new ones. Avoid hardcoded per-building gameplay, duplicate interfaces and special-case loops. Asset-specific geometry and declared capabilities belong in the catalogue/model builders; reusable logic belongs in the appropriate engine module. Keep UI compact, with consistent controls, helpful tooltips and desktop/mobile input preserved.
+
+Performance matters: cache meshes and routes, rebuild on relevant revisions, avoid per-frame allocation, avoid per-guest searches or per-building draw calls where batching is feasible, and measure before claiming an optimization. Prefer staged work and lightweight mobile quality options. No unnecessary dependency or framework.
+
+Keep stable IDs, save compatibility, construction/closure safety and independent guest prices. Add focused regressions, update README, ROADMAP and Nexus What's New, align script/CSS query versions and service-worker cache. Read current main before committing; preserve concurrent updates. Run node core/check.cjs and browser/device checks when possible; report actual checks and blockers.

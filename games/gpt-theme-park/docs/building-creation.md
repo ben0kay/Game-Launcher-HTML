@@ -1,0 +1,32 @@
+# Building creation standard
+
+Applies to all GPT Theme Park placeables. Read [AGENTS.md](../AGENTS.md) first.
+
+## 1. Define the asset once
+
+Register a stable snake_case ID in model.js items and the appropriate catalogue group; never rename an existing ID or silently enlarge a legacy footprint. Declare name, category, tile width/depth, build cost, height, tags and capabilities (ride, service, carnival, staffRest, recruitment). Tile size is 2 world units; +Z is front before rotation. Use the shared footprint/occupancy/placement/rotation/land rules. Keep models within the footprint. For old layout changes, migrate explicitly without destroying adjacent objects.
+
+## 2. Model and art
+
+Use scene.js geometry helpers and object dispatch; match the stylized park aesthetic, visible silhouette, readable entrances, modest integrated decor, bounded triangle counts. Model in ground-relative coordinates. Reuse geometry for world, ghost and inspector preview; add catalogue SVG art and register it in app.js illustrated IDs. Avoid new textures, per-instance render loops or duplicate models unless justified. Ride moving parts share a pose with seated guests (rides.js); keep local/world transforms consistent at all four rotations.
+
+## 3. Construction
+
+Every operational building declares construction metadata: shell and finish in park minutes (2 park minutes per real second at 1x). Example: construction:{shell:4,finish:4,style:'assembly',lift:2.4}. Use existing assembly renderer: site pad, station/shell, track/finish (historical part names, not limited to tracks). Author shell and finish geometry as separate branches of the SAME model function. The normal null part draws the complete static model. For dynamic rides, the static object is the base; use the existing moving geometry for the finish preview, then shared live pose after completion. For bespoke track sections, return one delay per vertex. Keep transitions seamless and cached; never rebuild model vertices each frame. Use existing drop/settle shader and placement-motion preference. Shared hoarding appears immediately, stays until construction finishes and rides have connected queue, exit and required track, then sinks in shuffled pairs. Do not add a separate wall system. Paths and small scenery use lightweight placement instead.
+
+## 4. Operations and access
+
+Use model.js buildingState, constructing, constructionStatus, buildingPorts / shopFront, and existing readiness checks. Rides use the shared queue and gate-connected exit in rides.js; shops use shops.js public access, capacity, effects and accepted price quote; walk-up games use carnival.js; staff use staff.js. Never admit guests, sell products or provide rest/hiring services during construction. Preserve safe evacuation, closure and access protection. Keep guest-facing fees separate from purchase cost, using guestPrice/setGuestPrice and the shared inspector slider. Reuse needs.js and preferences rather than bespoke hunger/happiness/stamina calculations.
+
+## 5. UI, persistence and performance
+
+Use existing inspector, placement preview, tags, move/trash and construction countdown. No bespoke full-screen panel for an ordinary building. Preserve desktop mouse and mobile touch gestures. Store only validated per-building settings and existing completesAt timestamp; old completed saves stay completed. Reuse normalization, relocation and payment handlers. Cache static geometry, delay buffers and path maps; batch static meshes and release obsolete GPU buffers. Avoid pathfinding or mesh creation per frame. Keep animation preferences independent of decorative motion.
+
+## 6. Acceptance checklist
+
+- Catalogue, footprint, rotation, preview, placement, cost, move/trash and old saves.
+- Construction immediate walls, shell/finish stages, pause/speed, reduced motion, saved in-progress state, correct final model, readiness wall removal.
+- Access/occupancy, no service before completion, pricing, safe closure and reconnect.
+- Mesh cache reuse, no non-finite vertices, no duplicate IDs, offline cache/script version parity.
+- Test actual PC and mobile appearance and controls where possible. Add focused regression under tests/test-gpt-theme-park-*.cjs; advance the construction clock explicitly in fixtures that need completed buildings.
+- Update README, ROADMAP, Nexus What's New and AGENTS/standards if changing a shared contract.

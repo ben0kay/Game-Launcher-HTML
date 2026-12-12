@@ -70,6 +70,7 @@ assert.deepEqual(M.normalize(structuredClone(s)),s,'completed circuit and later 
 assert(paving(18,33,18,39).ok);
 assert(paving(15,36,17,36).ok);
 assert(M.placeQueue(s,point(15,33),point(15,35)).ok);
+s.minutes=build.completesAt;M.finishConstruction(s.builds,s.minutes);
 const sim=V.create({random:()=>.53,cap:20});
 sim.updateNetwork(s.builds);
 const ride=sim.rides.rides.get(M.ownerKey(build));

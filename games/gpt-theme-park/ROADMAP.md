@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.34. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.37. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -455,3 +455,7 @@ Individual guest pricing (v0.5.32): shared model validation, per-building saved 
 **Implemented foundation — v0.5.36** · `gpt-park-track-core-01`
 
 Skyloop uses an independent closed-circuit motion engine and retains the original authored layout. Pillar-based draft curves expose position, yaw, pitch, bank and tangent length for future custom tracks. New preset layouts can reuse the engine; ride-specific meshes and access rules still require integration. Next: interactive pillar placement and adjustment, smooth curve preview, undo, clearance and circuit validation, generated supports, cost/land checks, save/load, then operation using the compiled circuit. Leave Splash Ride on its existing planner until a separate compatibility pass.
+
+### Universal operational building construction
+
+**Implemented v0.5.37.** Existing operational assets share the construction clock, perimeter hoarding, cached staged geometry and readiness checks. See [building creation standard](docs/building-creation.md). Paths/scenery retain lightweight placement.

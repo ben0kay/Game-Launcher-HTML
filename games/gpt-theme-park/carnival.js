@@ -48,7 +48,7 @@ const ParkCarnival=(()=>{
     // Keep the existing outlet for anyone physically at the booth.
     if(old?.build===build&&old.entry!==null&&plazas.has(old.entry)&&net.distance[old.entry]>=0)entry=old.entry;
     const game=old?.build===build?old:{id,waiting:[],players:[],exiting:[],time:0,load:0,flash:0,winner:-1,sessions:build.carnivalSessions??0,revenue:build.carnivalRevenue??0};
-    Object.assign(game,{build,def,front,width,entry,ready:entry!==null,route:entry===null?null:R.routeMap(net,entry)});
+    Object.assign(game,{build,def,front,width,entry,ready:entry!==null&&!M.constructing(build),route:entry===null?null:R.routeMap(net,entry)});
     next.set(id,game);
    }
    for(const [id,game] of games){

@@ -11,6 +11,7 @@ assert(M.placeQueue(park,p(14,32),p(18,32)).ok);
 assert(M.placePaths(park,'plaza',p(19,32),p(19,39)).ok);
 assert(M.placePaths(park,'plaza',p(17,28),p(19,28)).ok);
 assert(M.placePaths(park,'plaza',p(19,29),p(19,31)).ok);
+park.minutes=b.completesAt;M.finishConstruction(park.builds,park.minutes);
 const visitors=V.create({random:()=>.4,cap:1});
 visitors.updateNetwork(park.builds);
 for(let i=0;i<180;i++)visitors.tick(.1);

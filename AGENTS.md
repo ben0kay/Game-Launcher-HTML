@@ -40,3 +40,7 @@ For exact file paths, schema, examples and test instructions, use the linked sta
 ### Specialized Asset Tools families
 
 Register new asset families and type-specific parameter descriptors in `creation/asset-registry.js` and the relevant generator module; use `asset-designer-ui.js` for shared native controls and icon tooltips. Keep metric Y-up ground-centred meshes, finite normals/UVs, bounded Uint16 indices, deterministic recipes and existing versioned local drafts. Reuse shared lighting and GLB/OBJ exporters; use named groups and family-specific metadata rather than mislabeling props as architecture. Update the shared roadmap, changelog, script order/cache versions and asset regression tests. Do not hardcode a parallel designer interface or change existing recipes unnecessarily.
+
+### GPT Theme Park
+
+For changes under `games/gpt-theme-park/`, read its [local AGENTS.md](games/gpt-theme-park/AGENTS.md) and the linked [building creation standard](games/gpt-theme-park/docs/building-creation.md) before adding or modifying placeables. Reuse the game engine, construction, access, pricing, needs and inspection foundations; avoid duplicated mechanics and keep CPU/GPU work bounded.

@@ -251,12 +251,8 @@
   for(const q of handles){const t=q.tail;marker(M.ownerKey(q.ride)+':touch-handle',(t.x+.5)*M.TILE,.2,(t.z+.5)*M.TILE,'Drag here to build queue','',true)}
   for(const r of visitors.rides.rides.values()){
    for(const p of r.warnings)if(!handleOwners.has(r.id)||!['entrance','queue'].includes(p.kind))marker(r.id+':'+p.kind,(p.x+.5)*2,1.15,(p.z+.5)*2,p.label+' · Click or tap to select '+(p.kind==='exit'?'plaza paving':'queue paving'));
-   const stage=M.constructionStatus(r.build,state.minutes);
-   if(!stage)continue;
-   const [entry,exit]=M.buildingPorts(r.build);
-   if(entry&&exit)marker(r.id+':build',(entry.x+exit.x+1)-entry.dx*2,5.8,(entry.z+exit.z+1)-entry.dz*2,
-    M.items[r.build.id].name+' construction time remaining',constructionETA(stage));
   }
+  for(const b of buildingProjects){const stage=M.constructionStatus(b,state.minutes);if(!stage)continue;const f=M.footprint(b.id,b.x,b.z,b.rot),item=M.items[b.id];marker(M.ownerKey(b)+':build',(f.x+f.w/2)*2,Math.max(3.1,(item.height||3.2)+.5),(f.z+f.h/2)*2,item.name+' construction time remaining',constructionETA(stage))}
   for(const [key,node] of rideMarkers)if(!visible.has(key)){node.remove();rideMarkers.delete(key)}
  }
  function clearThoughts(){for(const e of thoughtNodes.values())e.remove();thoughtNodes.clear()}
@@ -618,6 +614,7 @@
    tags.hidden=!tags.children.length;
   }
   const game=visitors.carnival.games.get(M.ownerKey(b));
+  const construction=M.constructionStatus(b,state.minutes);
   const stateName=M.buildingState(b,r||game),indicator=$('building-state');
   indicator.dataset.state=stateName;
   indicator.textContent={active:'Active',closing:b.open===false?'Closing':'Reopening',closed:'Closed',
@@ -628,7 +625,7 @@
   $('carnival-controls').hidden=!game;
   if(game){
    $('shop-visit-controls').hidden=true;$('lounge-inspector').hidden=true;
-   paintCarnival(game,force);return;
+   paintCarnival(game,force);if(construction)$('carnival-status').textContent='Under construction · '+constructionETA(construction);return;
   }
   const shop=visitors.shops.shops.get(M.ownerKey(b));
   const indoor=i.service?.indoor;
@@ -636,7 +633,7 @@
   const lounge=crew.loungeInfo(b);
   $('lounge-inspector').hidden=!lounge;
   if(lounge){
-   $('structure-basic').textContent=lounge.connected?'Staff rest area':'Connect the lounge entrance to a public path';
+   $('structure-basic').textContent=construction?'Under construction · '+constructionETA(construction):lounge.connected?'Staff rest area':'Connect the lounge entrance to a public path';
    paintLounge(lounge);return;
   }
   if(indoor&&shop){
@@ -654,7 +651,7 @@
    return;
   }
   if(i.service){
-   $('structure-basic').textContent=shop?.access?'$'+M.guestPrice(b)+' per '+shop.def.unit+' · '+shop.line.length+' / '+shop.def.capacity+' in line · '+shop.served+' served · $'+shop.revenue+' revenue':'Face the counter toward a path connected to the park gate';
+   $('structure-basic').textContent=construction?'Under construction · '+constructionETA(construction):shop?.access?'$'+M.guestPrice(b)+' per '+shop.def.unit+' · '+shop.line.length+' / '+shop.def.capacity+' in line · '+shop.served+' served · $'+shop.revenue+' revenue':'Face the counter toward a path connected to the park gate';
    return;
   }
   if(!r){const project=M.constructionStatus(b,state.minutes);if(i.recruitment&&project){$('structure-basic').textContent='Building Recruitment Centre · '+constructionETA(project);return}$('structure-basic').textContent=i.ride?.operational===false?'Construction preview · Ride not operating yet. Build its queue and exit using the normal tools. Cost: $'+i.cost.toLocaleString('en-US'):'Construction cost: $'+i.cost.toLocaleString('en-US');return}
@@ -662,7 +659,7 @@
   const project=M.constructionStatus(b,state.minutes);
   $('ride-status').textContent=stateName==='closing'?
    (r.phase==='running'?'Finishing current ride':'Clearing the queue'):
-   stateName==='closed'?'Closed':project?(project.shell<1?'Building station':'Installing track')+' · '+constructionETA(project):
+   stateName==='closed'?'Closed':project?(project.shell<1?'Building structure':M.items[b.id].construction?.style==='assembly'?'Installing ride components':'Installing track')+' · '+constructionETA(project):
    b.route&&!b.route.complete?'Track incomplete':!r.ready?(r.warnings.length>1?'Connect queue and exit':r.warnings[0]?.label||'Connect ride access'):
    r.def.wheel?(r.phase==='running'?'Indexing next gondola':'Boarding / unloading gondola'):r.phase==='running'?'Running':'Boarding / waiting';
   $('ride-capacity').textContent=r.riders.length+' / '+r.def.slots.length;$('ride-queue').textContent=r.queue.length+' / '+r.queueCapacity;

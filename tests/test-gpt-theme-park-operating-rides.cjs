@@ -4,6 +4,7 @@ const s=M.defaults(),p=(x,z)=>({x,z});
 assert(M.place(s,'carousel',14,24).ok);
 assert(M.placeQueue(s,p(14,28),p(14,32)).ok);assert(M.placeQueue(s,p(14,32),p(18,32)).ok);
 assert(M.placePaths(s,'plaza',p(19,32),p(19,39)).ok);assert(M.placePaths(s,'plaza',p(17,28),p(19,28)).ok);assert(M.placePaths(s,'plaza',p(19,29),p(19,31)).ok);
+s.minutes+=10;M.finishConstruction(s.builds,s.minutes);
 let seed=123,paid=0;const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 const sim=V.create({random,cap:36,onPayment:n=>paid+=n});sim.updateNetwork(s.builds);
 const r=sim.rides.rides.get('14:24');assert(r.ready);r.build.price=7;
@@ -32,6 +33,9 @@ for(let i=0;i<30;i++)waitSim.tick(.1);
 const [disappointed,leaving]=waitSim.guests;
 assert.equal(disappointed.stage,'wandering');assert(disappointed.target!==null&&disappointed.mood<=70);
 assert.equal(disappointed.thought,'queueFull');assert.equal(waitSim.rides.destination(disappointed,()=>0),null);
-assert.equal(leaving.stage,'leaving');assert(leaving.mood<18);
+assert(leaving.mood<18,'queue failure lowers happiness');
+// Current departure policy checks periodically after arrival grace, rather than immediately at queue failure.
+Object.assign(leaving,{visitTime:30,lastDepartureCheck:0,mood:10});waitSim.tick(.1);
+assert.equal(leaving.stage,'leaving');assert.equal(leaving.departureReason,'unhappy');
 const fx=F.create();fx.add([{id:'plaza',x:1,z:1},{id:'garden',x:1,z:2}],1000);fx.add([{id:'queue',x:2,z:2}],1100);assert.equal(fx.frame(1250).tiles.length,3);assert.equal(fx.frame(3000),null);assert.equal(M.prefs({motion:false}).pathMotion,true);
 console.log('Operating rides: destinations, spacing, seats, accessibility, income, closing, save settings and shared path effects passed.');

@@ -5,6 +5,7 @@ assert(b);assert(M.catalogue.rides.ids.includes(b.id));assert.deepEqual(M.buildi
 assert(M.placeQueue(s,p(15,28),p(15,30)).ok);assert(M.placePaths(s,'plaza',p(15,31),p(19,31)).ok);
 assert(M.placePaths(s,'plaza',p(18,28),p(18,30)).ok);assert(M.placePaths(s,'plaza',p(19,32),p(19,39)).ok);
 assert.deepEqual(M.normalize(JSON.parse(JSON.stringify(s))),s);
+s.minutes=b.completesAt;M.finishConstruction(s.builds,s.minutes);
 const sim=R.create();sim.sync(s.builds,V.graph(s.builds));const r=sim.rides.get(M.ownerKey(b));assert(r.ready);
 const make=()=>({pace:2,walk:0,money:100,stamina:100,mood:60,boredom:0,patience:100,elapsed:0,hunger:10,thirst:10,toilet:10});
 let cash=0;const tick=(dt=.1)=>sim.tick(dt,n=>cash+=n);

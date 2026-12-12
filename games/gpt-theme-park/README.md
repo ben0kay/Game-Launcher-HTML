@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.36
+# GPT Theme Park — v0.5.37
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -237,3 +237,7 @@ Middle-button drag pans even with a construction tool equipped. Right-click canc
 ## v0.5.36 — TRACK-CORE-01
 
 Skyloop retains its existing asset ID, footprint, station, track coordinates, train mesh, ride duration and gameplay. `ParkTrackCore.createCircuit({points, station, carSpacing, cars, width, depth, tileSize, speeds})` compiles a closed circuit once. `cubic`, `pillarSegment` and `pillarPath` generate geometry for future authored and custom tracks. Pillar data uses world x/y/z, yaw/pitch/bank in radians and an optional positive tangent handle length. Open pillar paths are draft geometry only; closed paths omit the duplicate final sample. Track core supplies shared samples and poses; existing Skyloop-specific support meshes stay in scene.js. The legacy Splash Ride planner is unchanged. No coaster builder UI, collision/clearance validator, construction pricing or draft save format is included yet. Regression: `node tests/test-gpt-theme-park-track-core.cjs`.
+
+## v0.5.37 — Shared construction expansion
+
+All current placeable operational buildings now have construction metadata, cached shell/finish meshes, temporary hoarding and countdowns. Food stands take 3 seconds, Staff Lounge 4, Merry-go-round/Splash/Water Blaster 5, Ferris wheel 7 at normal speed. Existing custom animations remain. Rides require connected access before wall clearance. Shops, lounges and games cannot admit visitors or staff during construction. Previously finished buildings remain finished on load; paths and scenery retain instant placement. Contributor entry point: [AGENTS.md](AGENTS.md), [building standard](docs/building-creation.md). Browser visual verification outstanding.

@@ -62,7 +62,7 @@ const restPark=M.defaults();
 const office=M.place(restPark,'recruitment',16,34).build;
 restPark.minutes+=12;M.finishConstruction(restPark.builds,restPark.minutes);
 const lounge=M.place(restPark,'staff_lounge',21,35).build;
-assert(lounge);
+assert(lounge);restPark.minutes=lounge.completesAt;M.finishConstruction(restPark.builds,restPark.minutes);
 assert(M.placePaths(restPark,'plaza',point(16,37),point(23,37)).ok);
 assert.deepEqual(M.buildingTags('staff_lounge'),['Staff','Rest','Seating']);
 const restingCrew=Staff.create(restPark,()=>.5);

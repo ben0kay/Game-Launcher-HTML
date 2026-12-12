@@ -53,6 +53,7 @@ console.log('Placement animations independent of decorative motion: shell, track
  // until BOTH public access connections reach the main gate.
 const V=require('../games/gpt-theme-park/visitors.js'),R=require('../games/gpt-theme-park/rides.js');
 const connected=M.defaults(),point=(x,z)=>({x,z}),wheel=M.place(connected,'carousel',14,24).build;
+connected.minutes=wheel.completesAt;M.finishConstruction(connected.builds,connected.minutes);
 const ops=R.create();let rev=8;
 const render=(minutes,placement=true)=>S.draw(false,0,1,connected.builds,null,false,rev,null,[],true,ops.rides,null,minutes,[],connected.parcels,false,null,placement);
 const sync=()=>{ops.sync(connected.builds,V.graph(connected.builds));rev++};

@@ -24,6 +24,7 @@ assert.equal(M.shopPaving(park,build,M.occupancy(park)),'plaza');
 
 let seed=0;
 const sim=C.create(()=>((seed+=.31)%1));
+park.minutes=build.completesAt;M.finishConstruction(park.builds,park.minutes);
 const network=V.graph(park.builds);
 sim.sync(park.builds,network);
 const game=sim.games.get(M.ownerKey(build));
