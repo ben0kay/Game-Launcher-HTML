@@ -335,15 +335,18 @@ const ParkScene=(()=>{
  }
  function ferrisCabin(color){
   // The hanger is the origin; the cabin hangs below it and never spins with the rim.
-  for(const X of [-.67,.67])for(const Z of [-.48,.48])rod([0,0,0],[X,-.42,Z],.035,palette.dark,5);
-  box(0,-1.16,0,1.58,.15,1.30,palette.dark);
-  box(0,-1.01,-.49,1.56,.70,.17,color);
-  box(0,-.91,-.20,1.32,.19,.65,color);
-  for(const X of [-.72,.72])box(X,-1.01,0,.12,.55,1.12,color);
-  box(0,-1.01,.55,1.55,.26,.11,color);
-  rod([-.72,-.51,.55],[.72,-.51,.55],.036,palette.gold,6);
-  for(const X of [-.72,.72])rod([X,-.74,.55],[X,-.51,.55],.036,palette.gold,6);
-  box(0,-.37,0,1.57,.10,1.30,color);
+  for(const X of [-.70,.70])for(const Z of [-.48,.48]){
+   rod([X,.10,Z],[X,-1.53,Z],.035,palette.dark,5);
+   rod([0,0,0],[X,.10,Z],.045,palette.gold,5);
+  }
+  box(0,-1.71,0,1.58,.15,1.30,palette.dark);
+  box(0,-1.56,-.49,1.56,.95,.17,color);
+  box(0,-1.46,-.20,1.32,.19,.65,color);
+  for(const X of [-.72,.72])box(X,-1.56,0,.12,.70,1.12,color);
+  box(0,-1.56,.55,1.55,.38,.11,color);
+  rod([-.72,-.90,.55],[.72,-.90,.55],.036,palette.gold,6);
+  for(const X of [-.72,.72])rod([X,-1.18,.55],[X,-.90,.55],.036,palette.gold,6);
+  // Open cabins keep seated visitors visible; no roof intersects heads.
  }
  function ferrisBase(x,z){
   box(x,.025,z,11.76,.13,7.76,'#c1bba9');
