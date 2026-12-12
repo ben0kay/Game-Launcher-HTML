@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.75
+# GPT Theme Park — v0.5.76
+
+Play Area starts with a 3×3 Mini Swing Roundabout. Connect its shared entrance and exit to a public path leading to the gate. Up to four kids can board directly, with a short seated dispatch delay and no standing queue. The ride is free by default. Its inspector can lower the maximum age from 12 to as young as 4.
 
 Major Plan 6 — Graphics, Lighting & Visual Polish is documented in [ROADMAP.md](ROADMAP.md) and Arcade Ideas (GFX-01–GFX-10). This is a planned optional renderer/material/terrain/model upgrade, not an implemented graphics change; existing settings and gameplay remain unchanged.
 

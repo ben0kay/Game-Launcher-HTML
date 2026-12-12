@@ -679,7 +679,20 @@ const ParkScene=(()=>{
   quad(v(-.66,-.15),v(.14,-.15),v(.14,.15),v(-.66,.15),col);
   tri(v(.10,-.48),v(.80,0),v(.10,.48),col);
  }
- function ridePart(b){const f=ParkModel.footprint(b.id,b.x,b.z,b.rot),x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2;switch(b.id){case 'carousel':carousel(x,z);break;}return undefined}
+ function roundaboutSwings(x,z){
+  cylinder(x,2.48,z,.96,.42,.28,'#efa758',18);
+  for(const [i,slot] of ParkModel.items.mini_roundabout.ride.slots.entries()){
+   const X=x+slot.x,Z=z+slot.z,color=['#e76869','#62acd4','#f5bd54','#74bd90'][i];
+   rod([x,2.53,z],[X,2.53,Z],.078,'#3f7a85',7);
+   for(const side of [-1,1]){
+    const u=slot.z*.16*side,v=-slot.x*.16*side;
+    rod([X+u,2.53,Z+v],[X+u,.59,Z+v],.027,'#a4b8bc',5);
+   }
+   box(X,.47,Z,.62,.14,.62,color);
+   box(X-slot.x*.16,.61,Z-slot.z*.16,.19,.29,.19,color);
+  }
+ }
+ function ridePart(b){const f=ParkModel.footprint(b.id,b.x,b.z,b.rot),x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2;switch(b.id){case 'carousel':carousel(x,z);break;case 'mini_roundabout':roundaboutSwings(x,z);break;}return undefined}
  // Static coaster assembly: twin rails, ties, lift, columns, station and parked train.
  // Skyloop visuals only: the authored track and all operational transforms stay in coaster.js.
  function coasterSite(x,z){
@@ -1207,6 +1220,10 @@ const ParkScene=(()=>{
  switch(b.id){
  case 'queue':queueTile(b,x,z);break;
  case 'garden':case 'plaza':pavingTile(b.id,x,z);break;
+ case 'mini_roundabout':
+  if(part==='track')roundaboutSwings(x,z);
+  else {cylinder(x,.04,z,2.5,2.47,.13,'#68aab0',28);cylinder(x,.18,z,.17,.15,2.41,'#557e91',12)}
+  break;
  case 'carousel':if(part!=='track')carouselBase(x,z);else carousel(x,z);break;
  case 'ferris_wheel':case 'ferris_wheel_legacy':if(part!=='track')ferrisBase(x,z,b.id);else ferrisPreview({...b,rot:0,x:f.x+(f.w-M.items[b.id].w)/2,z:f.z+(f.h-M.items[b.id].h)/2});break;
  case 'coaster':delays=coaster(x,z,part);break;

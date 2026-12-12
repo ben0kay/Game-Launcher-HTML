@@ -136,7 +136,7 @@ const ParkFacilities=(()=>{
   const providers=[
    {find:id=>rides.rides.get(id),describe:r=>describe(r.build,{kind:'ride',price:rides.price(r),capacity:r.def.slots.length,
     duration:r.duration,entry:r.entryKey,exit:r.exitKey,route:r.route,slots:r.def.slots,effects:{enjoyment:true},reserved:r.queue.length,
-    occupied:r.riders.length,available:r.ready&&rides.open(r),busy:r.queue.length>=r.queueCapacity,
+    occupied:r.riders.length,available:r.ready&&rides.open(r),busy:r.def.walkUp?!rides.hasWalkUpSpace(r):r.queue.length>=r.queueCapacity,
     eligible:g=>rides.canRide(g,r)})},
    {find:id=>shops.shops.get(id),describe:s=>describe(s.build,{kind:'shop',price:shops.price(s),capacity:shops.capacity(s),
     duration:shops.duration(s),entry:s.access?.entry,exit:s.access?.entry,route:s.route,effects:s.def.effects,

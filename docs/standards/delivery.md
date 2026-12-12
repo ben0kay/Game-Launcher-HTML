@@ -4,7 +4,7 @@ Read [AGENTS.md](../../AGENTS.md) first.
 
 ## 7A. Nexus homepage — mandatory What's New entry for every commit
 
-- For **every intentional commit to main** (including new features, fixes, game uploads, metadata, link changes and documentation), update `nexus-whats-new.js` in that same commit. This applies to all contributors/agents and all sections of the repository, not just the arcade.
+- For **every intentional commit to main** (including new features, fixes, game uploads, metadata, link changes and documentation), update `nexus-whats-new.js` in that same commit. This applies across the repository. GPT Theme Park-only updates use the game’s own release notes instead.
 - Prepend one concise entry with a unique stable `id`, actual commit date in America/Toronto (`YYYY-MM-DD`), short `area`, and a plain-language `summary` of the change. Use the optional `href` for a relevant existing relative page link. Keep entries newest first and preserve older entries. Do not invent deployment or testing claims. No need to include a commit SHA in its own entry.
 - Use one short summary for all changes in the commit rather than several bullets for individual files. Related historical commits may be grouped when backfilling. If a change is solely maintenance, describe it briefly. Never put credentials, personal appointments, private notes or sensitive details in the public changelog.
 - Automated routine snapshot commits to the separate `news-data` branch are exempt; do not flood the homepage with collection refreshes. Do not create a second recursive commit merely to log the changelog update.

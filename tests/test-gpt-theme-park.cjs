@@ -8,7 +8,7 @@ assert.deepEqual(M.normalize(JSON.parse(JSON.stringify(s))),s);assert(M.remove(s
 assert(!M.place({...s,cash:0},'tree',1,1).ok);assert.equal(M.normalize({version:1,minutes:0,speed:0,cash:0}).cash,0);
 assert.equal(M.normalize({...s,builds:[{id:'tree',x:-1,z:0,rot:0}]}),null);assert.equal(M.normalize({...s,builds:[{id:'tree',x:1,z:1,rot:0},{id:'garden',x:1,z:1,rot:0}]}),null);
 assert(!M.normalize({version:1,minutes:NaN,speed:1,cash:1}));assert(!M.normalize({version:1,minutes:0,speed:3,cash:1}));assert.equal(M.clock(1505).day,2);assert.equal(M.clock(1505).time,'01:05');assert.equal(M.prefs({quality:9,motion:false}).quality,1);assert.equal(M.prefs(null,true).motion,false);
-const values=new Map(),store={getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v)};assert(M.write(store,M.SAVE,M.defaults()));assert(M.normalize(M.read(store,M.SAVE)));assert.equal(M.write({setItem(){throw Error('blocked')}},M.SAVE,{}),false);assert.equal(Object.keys(M.catalogue).length,7);
+const values=new Map(),store={getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v)};assert(M.write(store,M.SAVE,M.defaults()));assert(M.normalize(M.read(store,M.SAVE)));assert.equal(M.write({setItem(){throw Error('blocked')}},M.SAVE,{}),false);assert.equal(Object.keys(M.catalogue).length,8);
 const paths=M.defaults(),a={x:4,z:5},b={x:2,z:3};
 const preview=M.pathRect(paths,'garden',a,b);assert(preview.ok);assert.equal(preview.count,9);assert.equal(preview.cost,270);assert.equal(paths.builds.length,0);assert.equal(paths.cash,100000);
 const laid=M.placePaths(paths,'garden',a,b);assert(laid.ok);assert.equal(laid.tiles[0].x,4);assert.equal(laid.tiles[0].z,5);assert.equal(paths.builds.length,9);assert.equal(paths.cash,99730);

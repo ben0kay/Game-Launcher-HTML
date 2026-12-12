@@ -17,7 +17,7 @@ Ben prefers clean, modular, data-driven code; reuse existing systems before writ
 
 Performance matters: cache meshes and routes, rebuild on relevant revisions, avoid per-frame allocation, avoid per-guest searches or per-building draw calls where batching is feasible, and measure before claiming an optimization. Prefer staged work and lightweight mobile quality options. No unnecessary dependency or framework.
 
-Keep stable IDs, save compatibility, construction/closure safety and independent guest prices. Add focused regressions, update README, ROADMAP and Nexus What's New, align script/CSS query versions and service-worker cache. Read current main before committing; preserve concurrent updates. Run node core/check.cjs and browser/device checks when possible; report actual checks and blockers.
+Keep stable IDs, save compatibility, construction/closure safety and independent guest prices. Add focused regressions and update the game README, roadmap and in-game release notes. Use the game’s release notes for Theme Park-only updates. Keep script and CSS query versions aligned with the service-worker cache. Read current main before committing; preserve concurrent updates. Run node core/check.cjs and browser/device checks when possible; report actual checks and blockers.
 
 ## Visitor appearance
 

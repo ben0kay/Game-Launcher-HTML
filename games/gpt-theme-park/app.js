@@ -28,7 +28,7 @@
  function landModeUI(){$('land-mode').hidden=!isLand();$('land-mode').textContent=landMode==='rectangle'?'▧ Rectangle':'✎ Brush';$('land-mode').setAttribute('aria-pressed',String(landMode==='brush'))}
  function extendLandStroke(d,t){if(!d?.plots)return;if(!t||!M.inside(t.x,t.z)){d.last=null;return}M.landStroke(d.plots,d.last||t,t);d.last=t}
  const baseStatus=()=>phone.matches?'Drag to pan · Pinch to zoom · Twist to orbit':'Middle-drag to pan · Right-drag to orbit · Scroll to zoom';
- function editMode(){return !!trackEdit||!!moving||!!selected||removing||['paths','rides','shops','carnival','scenery'].includes(category)}
+ function editMode(){return !!trackEdit||!!moving||!!selected||removing||['paths','rides','play','shops','carnival','scenery'].includes(category)}
  function isLand(){return selected==='land'}
  function isPath(){return !!selected&&M.items[selected].cat==='paths'}
  function isQueue(){return selected==='queue'}
@@ -200,7 +200,7 @@
  function choose(id){closeStaff();if(!S.available){toast('3D rendering is unavailable on this device');return}if(selected===id){clearTool();return}if(trackEdit)clearTool();selected=id;mobileTile=null;mobilePan=false;removing=false;rotation=0;manualRotation=false;pathDrag=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','false');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed',String(b.dataset.build===id));canvas.classList.add('building');syncPlacement();if(mobilePreview())seedMobileTile();updateGhost();invalidate()}
  const sceneryThumbs=new Map();let sceneryGroup='trees';
  function makeItem(c,id,name,subtitle){const row=document.createElement('button');row.type='button';row.className='item';const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');const illustrated=id&&['garden','plaza','queue','carousel','ferris_wheel','coaster','splash','lemonade','burger','restaurant','balloon_shop','restroom','tree','flower','bench'].includes(id);icon.setAttribute('class',illustrated?'item-art':'icon');icon.setAttribute('aria-hidden','true');const use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href',illustrated?'#art-'+id:'#i-'+c.icon);icon.append(use);const text=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=name;small.textContent=subtitle;text.append(strong,small);
-  let art=icon;if(id&&['scenery','carnival'].includes(M.items[id]?.cat)&&S.preview){let src=sceneryThumbs.get(id);if(!src){const cv=document.createElement('canvas');cv.width=128;cv.height=80;try{S.preview({id,x:0,z:0,rot:0},cv);src=cv.toDataURL();sceneryThumbs.set(id,src)}catch{}}if(src){art=document.createElement('img');art.className='scenery-thumb';art.src=src;art.alt='';art.draggable=false}}
+  let art=icon;if(id&&['scenery','carnival','play'].includes(M.items[id]?.cat)&&S.preview){let src=sceneryThumbs.get(id);if(!src){const cv=document.createElement('canvas');cv.width=128;cv.height=80;try{S.preview({id,x:0,z:0,rot:0},cv);src=cv.toDataURL();sceneryThumbs.set(id,src)}catch{}}if(src){art=document.createElement('img');art.className='scenery-thumb';art.src=src;art.alt='';art.draggable=false}}
   row.append(art,text);
   if(id){
    const labels=M.buildingTags(id).join(' › ');
@@ -741,7 +741,15 @@
    if(S.preview)S.preview(b,$('structure-preview'));
    const tags=$('structure-tags');
    const labels=M.buildingTags(b.id);
-   if(i.ride?.minAge!=null)labels.push('Ages '+i.ride.minAge+'+');
+   const maxAge=M.rideMaxAge(b);
+   if(maxAge!=null)labels.push(i.ride.minAge!=null?'Ages '+i.ride.minAge+'–'+maxAge:'Ages '+maxAge+' and under');
+   else if(i.ride?.minAge!=null)labels.push('Ages '+i.ride.minAge+'+');
+   const age=$('ride-age-max');
+   $('ride-age-control').hidden=!i.ride?.adjustableMaxAge;
+   if(i.ride?.adjustableMaxAge){
+    age.min=i.ride.minAge??0;age.max=i.ride.maxAge;age.value=maxAge;
+    $('ride-age-value').textContent=maxAge;
+   }
    tags.replaceChildren(...labels.map(label=>{
     const chip=document.createElement('li');
     chip.textContent=label;
@@ -836,8 +844,9 @@
    (r.phase==='running'?'Finishing current ride':'Clearing the queue'):
    stateName==='closed'?'Closed':stateName==='broken'?'Broken down':stateName==='hazard'?'Hazard closure':project?(project.shell<1?'Building structure':M.items[b.id].construction?.style==='assembly'?'Installing ride components':'Installing track')+' · '+constructionETA(project):
    b.route&&!b.route.complete?'Track incomplete':!r.ready?(r.warnings.length>1?'Connect queue and exit':r.warnings[0]?.label||'Connect ride access'):
-   r.def.wheel?(r.phase==='running'?'Indexing next gondola':'Boarding / unloading gondola'):r.phase==='running'?'Running':'Boarding / waiting';
-  $('ride-capacity').textContent=r.riders.length+' / '+r.def.slots.length;$('ride-queue').textContent=r.queue.length+' / '+r.queueCapacity;
+   r.def.wheel?(r.phase==='running'?'Indexing next gondola':'Boarding / unloading gondola'):r.phase==='running'?'Running':r.def.walkUp?'Walk-up boarding':'Boarding / waiting';
+  $('ride-capacity').textContent=r.riders.length+' / '+r.def.slots.length;$('ride-queue').textContent=r.def.walkUp?'Walk-up':r.queue.length+' / '+r.queueCapacity;
+  $('ride-queue').closest('.ride-field').hidden=!!r.def.walkUp;
   $('seat-meter').style.width=(100*r.riders.length/r.def.slots.length)+'%';$('queue-meter').style.width=(100*r.queue.length/Math.max(1,r.queueCapacity))+'%';$('ride-status').dataset.state=stateName==='active'?(r.phase==='running'?'running':'loading'):stateName;$('ride-cycles').textContent=String(r.cycles);$('ride-revenue').textContent='$'+r.revenue.toLocaleString('en-US');
   $('ride-open').textContent=b.open===false?'Open ride':'Close ride';$('ride-open').setAttribute('aria-pressed',String(b.open!==false));
  }
@@ -881,6 +890,10 @@
    game.build.waitLimit=Math.max(1,game.waiting.length,Math.min(8,Math.round(value)));
   }
   paintStructure(true);
+ };
+ $('ride-age-max').oninput=()=>$('ride-age-value').textContent=$('ride-age-max').value;
+ $('ride-age-max').onchange=()=>{
+  if(selectedStructure&&M.setRideMaxAge(selectedStructure,$('ride-age-max').valueAsNumber))paintStructure(true);
  };
  $('ride-open').onclick=()=>{
   if(!selectedStructure)return;

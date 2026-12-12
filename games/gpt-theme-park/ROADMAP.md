@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.75. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.76. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -228,6 +228,8 @@ Food, drinks, toilets and rest have demand bars, live occupancy and missed-servi
 - Indoor facilities vary stay duration around their baseline, families can share restaurant tables, and active guests lean toward quick counter service. Inspectors show table occupancy, queues and revenue. Closed venues clear queues while admitted guests finish their visit.
 
 ### Phase 9 — Play, thrill & gentle attraction variety
+
+Play Area launched in v0.5.76 with the walk-up Mini Swing Roundabout. The category can expand to playgrounds, adventure climbing frames, trampolines, sandpits, ball pits and interactive splash pads.
 
 **Started — appeal tags on existing rides in v0.5.12** · `gpt-park-visitor-09`
 

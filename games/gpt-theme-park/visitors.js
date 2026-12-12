@@ -235,7 +235,7 @@ const ParkVisitors=(()=>{
    const n=graph(remaining),state={builds:remaining},map=active.length?M.occupancy(state):null;
    for(const r of active){
     const q=M.queueInfo(state,r.id,map);
-    if(!q?.connections.some(p=>M.tileKey(p)===r.entryKey)||n.distance[r.entryKey]<0||n.distance[r.exitKey]<0)return false;
+    if((!r.def.walkUp&&!q?.connections.some(p=>M.tileKey(p)===r.entryKey))||n.distance[r.entryKey]<0||n.distance[r.exitKey]<0)return false;
    }
    if(facilities.protects(null,n))return false;
    return guests.every(g=>g.stage==='outside'||g.stage==='gone'||((g.node===null||n.distance[g.node]>=0)&&(g.target===null||n.distance[g.target]>=0)));
@@ -291,10 +291,10 @@ const ParkVisitors=(()=>{
    }
    if(g.stage==='headingRide'){
     const r=rides.rides.get(g.rideId);
-    if(r?.ready&&rides.open(r)&&rides.canRide(g,r)){
+    if(rides.canApproach(g,r)){
      if(g.node===r.entryKey){
-      if(rides.join(g,r))return;
-      if(g.queueWait<=FULL_QUEUE_WAIT*(g.personality?.patience??1)){
+      if(rides.join(g,r,onPayment))return;
+      if(!r.def.walkUp&&g.queueWait<=FULL_QUEUE_WAIT*(g.personality?.patience??1)){
        g.queueWait+=QUEUE_RETRY;
        g.turnWait=QUEUE_RETRY;
        return;

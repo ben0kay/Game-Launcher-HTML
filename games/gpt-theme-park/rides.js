@@ -34,7 +34,7 @@ const ParkRides=(()=>{
    const [x,y,z]=[p.x,p.y,p.z].map((v,i)=>v+p.forward[i]*slot.forward+p.side[i]*slot.lateral+p.up[i]*slot.y);
    return {x,y,z,heading:Math.atan2(p.forward[0],p.forward[2]),rideBasis:{right:p.side,up:p.up,forward:p.forward}};
   }
- if(r.def.kind==='coaster')return C.passenger(r.build,slot,r.phase==='running'?r.time/r.def.duration:0);const f=M.footprint(r.build.id,r.build.x,r.build.z,r.build.rot),a=r.build.rot*Math.PI/2+r.angle,c=Math.cos(a),s=Math.sin(a);return {x:(f.x+f.w/2)*2+slot.x*c-slot.z*s,z:(f.z+f.h/2)*2+slot.x*s+slot.z*c,y:slot.y,heading:-a}}
+ if(r.def.kind==='coaster')return C.passenger(r.build,slot,r.phase==='running'?r.time/r.def.duration:0);const f=M.footprint(r.build.id,r.build.x,r.build.z,r.build.rot),a=r.build.rot*Math.PI/2+r.angle,c=Math.cos(a),s=Math.sin(a);return {x:(f.x+f.w/2)*2+slot.x*c-slot.z*s,z:(f.z+f.h/2)*2+slot.x*s+slot.z*c,y:slot.y,heading:(slot.heading??0)-a}}
  function create(){
   let rides=new Map(),net=null,park=null;
   function sync(builds,network){
@@ -42,7 +42,7 @@ const ParkRides=(()=>{
    for(const b of builds){const def=M.items[b.id]?.ride;if(!def||def.operational===false)continue;
     const id=M.ownerKey(b),q=M.queueInfo(park,id,map),exit=M.buildingPorts(b).find(p=>p.role==='exit'),exitKey=exit?key(exit):-1;
     if(q?.complete)q.connection=q.connections.find(p=>net.distance[key(p)]>=0)||q.connection;
-    const entryKey=q?.connection?key(q.connection):-1;
+    const entryKey=def.walkUp?exitKey:q?.connection?key(q.connection):-1;
     const track=b.route?.complete?M.trackLine(b,net.paths):null;
     const duration=track?Math.max(8,track.length/M.items[b.id].track.speed):def.duration;
     const warnings=[];
@@ -52,8 +52,8 @@ const ParkRides=(()=>{
     else if(q&&!(entryKey>=0&&net.distance[entryKey]>=0)){
      warnings.push({...q.tail,kind:'queue',label:'Connect the queue end to the gate'});
     }
-    if(exit&&!(exitKey>=0&&net.distance[exitKey]>=0))warnings.push({...exit,kind:'exit',label:'Connect the exit to the gate'});
-    const ready=!!(!M.constructing(b)&&(!M.items[b.id].track||track)&&q?.complete&&!warnings.length);
+    if(exit&&!(exitKey>=0&&net.distance[exitKey]>=0))warnings.push({...exit,kind:'exit',label:def.walkUp?'Connect a public path to the gate':'Connect the exit to the gate'});
+    const ready=!!(!M.constructing(b)&&(!M.items[b.id].track||track)&&(def.walkUp?entryKey>=0:q?.complete)&&!warnings.length);
     const previous=rides.get(id);
     const r=previous?.build===b?previous:{id,phase:'loading',angle:0,time:0,sinceBoarding:0,queue:[],riders:[],cycles:0,get condition(){return M.condition(this.build)},revenue:0};
     const queueLane=q?.complete?lane(q):null;
@@ -64,9 +64,12 @@ const ParkRides=(()=>{
    }rides=next;
   }
   const price=r=>M.guestPrice(r.build)??r.def.price;
-  const canRide=(guest,ride)=>!!ride&&guest.money>=price(ride)&&
-   (ride.def.minAge==null||Number.isFinite(guest.age)&&guest.age>=ride.def.minAge)&&
+  const canRide=(guest,ride)=>{
+   if(!ride||guest.money<price(ride))return false;
+   const min=ride.def.minAge,max=M.rideMaxAge(ride.build)??ride.def.maxAge;
+   return (min==null&&max==null||Number.isFinite(guest.age)&&guest.age>=(min??0)&&guest.age<=(max??Infinity))&&
    (guest.mobility!=='wheelchair'||ride.def.slots.some(slot=>slot.accessible));
+  };
   const open=r=>!M.isDown(r.build)&&!r.evacuating;
   function setOpen(r,value){
    M.setDownReason(r.build,'manual',!value);
@@ -75,7 +78,9 @@ const ParkRides=(()=>{
     for(const guest of r.queue){guest.stage='queueExit';guest.thought='rideClosed';}
    }
   }
-  const eligible=g=>[...rides.values()].filter(r=>r.ready&&open(r)&&canRide(g,r)&&(g.lastRide!==r.id||g.personality)&&!(g.fullRideCooldown>0&&g.fullRide===r.id));
+  const hasWalkUpSpace=r=>r.phase==='loading'&&r.riders.length<r.def.slots.length;
+  const canApproach=(g,r)=>!!r?.ready&&open(r)&&canRide(g,r)&&(!r.def.walkUp||hasWalkUpSpace(r));
+  const eligible=g=>[...rides.values()].filter(r=>canApproach(g,r)&&(g.lastRide!==r.id||g.personality)&&!(g.fullRideCooldown>0&&g.fullRide===r.id));
   // A real ride decision has two outcomes: opt in, then select among suitable interests,
   // or opt out and keep exploring. Use one random draw for both steps.
   function destination(g,random){
@@ -107,8 +112,17 @@ const ParkRides=(()=>{
    return last;
   }
   function freeSeat(r,g,car=null){const occupied=new Set(r.riders.map(v=>v.seat));const free=r.def.slots.map((s,i)=>({s,i})).filter(({s,i})=>!occupied.has(i)&&(car===null||s.car===car));if(g.mobility==='wheelchair')return free.find(({s})=>s.accessible)?.i??-1;return (free.find(({s})=>!s.accessible)||free[0])?.i??-1}
-  function join(g,r){
-   if(!r?.ready||!open(r)||!canRide(g,r)||r.queue.length>=r.queueCapacity||r.queue.at(-1)?.queueS<QUEUE_SPACING)return false;
+  function join(g,r,onPayment=()=>{}){
+   if(!canApproach(g,r))return false;
+   if(r.def.walkUp){
+    if(g.node!==r.entryKey)return false;
+    const slot=freeSeat(r,g);
+    if(slot<0)return false;
+    boardGuest(r,g,slot,price(r),onPayment);
+    r.sinceBoarding=0;
+    return true;
+   }
+   if(r.queue.length>=r.queueCapacity||r.queue.at(-1)?.queueS<QUEUE_SPACING)return false;
    g.stage='queue';g.rideId=r.id;g.node=null;g.target=null;g.queueS=0;g.quotedPrice=price(r);g.y=0;Object.assign(g,sample(r.lane,0));r.queue.push(g);return true;
   }
   function discharge(g,r){
@@ -148,14 +162,18 @@ const ParkRides=(()=>{
     const before=g.queueS;g.queueS=Math.min(limit,g.queueS+Needs.walkingPace(g)*dt);g.walk+=(g.queueS-before)*5;Object.assign(g,sample(r.lane,g.queueS));g.thought='queue';
    }
   }
+  function boardGuest(r,g,slot,fee,onPayment){
+   g.money-=fee;g.rideFare=fee;onPayment(fee);r.revenue+=fee;
+   Object.assign(g,{stage:'riding',rideId:r.id,node:null,target:null,seat:slot,accessibleSeat:!!r.def.slots[slot].accessible,thought:'riding'});
+   if(r.def.wheel)g.wheelExitStep=r.wheelSteps+r.def.wheel.cars;
+   Object.assign(g,seat(r,g.seat));r.riders.push(g);
+  }
   function board(r,onPayment,car=null){
    const before=r.riders.length;
    while(r.queue.length&&r.riders.length<r.def.slots.length&&r.queue[0].queueS>=r.lane.length-.03){
     const g=r.queue[0],fee=g.quotedPrice??price(r),slot=freeSeat(r,g,car);if(slot<0)break;r.queue.shift();
     if(g.money<fee){if(r.def.wheel)leaveWithoutRide(g,r.exitKey);else discharge(g,r);continue}
-    g.money-=fee;g.rideFare=fee;onPayment(fee);r.revenue+=fee;g.stage='riding';g.seat=slot;g.accessibleSeat=!!r.def.slots[slot].accessible;g.thought='riding';
-    if(r.def.wheel)g.wheelExitStep=r.wheelSteps+r.def.wheel.cars;
-    Object.assign(g,seat(r,g.seat));r.riders.push(g);
+    boardGuest(r,g,slot,fee,onPayment);
    }
    return r.riders.length-before;
   }
@@ -231,7 +249,7 @@ const ParkRides=(()=>{
    if(![...rides.values()].some(r=>r.queue.length||r.riders.length))return false;
    const altered=builds.filter(o=>o!==b),state={builds:altered},map=M.occupancy(state);
    for(const r of rides.values()){if(!r.queue.length&&!r.riders.length)continue;if(b===r.build||b.id==='queue'&&b.owner===r.id)return true;
-    if(M.publicPath(b.id)){const q=M.queueInfo(state,r.id,map);if(!q?.connections.some(p=>key(p)===r.entryKey)||key(b)===r.exitKey)return true;
+    if(M.publicPath(b.id)){const q=M.queueInfo(state,r.id,map);if((!r.def.walkUp&&!q?.connections.some(p=>key(p)===r.entryKey))||key(b)===r.exitKey)return true;
      // Check both access points remain connected to the main gate.
      const paths=new Set(altered.filter(o=>M.publicPath(o.id)).map(key)),seen=new Set(),work=[];
      for(const k of M.gateKeys)if(paths.has(k)){seen.add(k);work.push(k)}
@@ -240,7 +258,7 @@ const ParkRides=(()=>{
     }
    }return false;
   }
-  return {sync,destination,join,tick,protects,price,open,canRide,setOpen,get rides(){return rides}};
+  return {sync,destination,join,tick,protects,price,open,canRide,canApproach,hasWalkUpSpace,setOpen,get rides(){return rides}};
  }
  return {create,lane,sample,seat,trackPose,routeMap,wheelPose};
 })();
