@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.77
+# GPT Theme Park — v0.5.78
 
 Graphics settings include Classic, Performance, Balanced and Enhanced presets. Resolution, projected shadows, sun intensity, sky fill and the sun path can be adjusted separately. Classic preserves the original appearance, and unsupported lighting controls are hidden. See the [GFX-01 and GFX-02 baseline](docs/graphics-baseline.md) for fixed-scene measurements.
 
@@ -391,3 +391,7 @@ Shared temporary perimeter panels reverse the cached staggered sinking timeline 
 ## v0.5.75 — Single building placement
 
 Successful new building placement closes the catalogue and placement HUD, clears the tool, preview and mobile camera toggle, and restores browsing controls. Paths and scenery retain repeat placement. Ride stations no longer automatically select queue or custom-track tools: existing access and unfinished-track markers resume those workflows. Failed placements stay active; relocation, demolition, land purchase and manual track completion retain their existing behavior. Same shared build handler serves desktop and mobile.
+
+## v0.5.78 — Bottom-up build catalogue
+
+Grouped build categories now show asset cards above subcategory tabs, with the tabs nearest the main build toolbar. Shared catalogue DOM, existing compact desktop/mobile card grids, scrolling, group selection and panel transitions remain unchanged.

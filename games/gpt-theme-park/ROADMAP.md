@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.77. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.78. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -622,3 +622,5 @@ This elaborates Major Plan 1 Phase 6 (Park atmosphere), not a separate renderer 
 - Consolidate options into compact lighting, materials, shadows, terrain, geometry and effects categories. Classic restores original look; Performance favors phones; Balanced uses measured low-cost enhancements; Enhanced is opt-in. Allow custom overrides, immediate safe preview, device-local persistence and reset without touching park saves. Retain resolution as an independent control.
 - Compare the fixed GFX-01 scenes with effects individually and combined, including dense buildings/crowds, large land, night, construction, camera gestures, placement, title, catalogue previews and offline mode. Check frame-time spikes, draw calls, buffer memory, shader compile/context fallback and visual regressions. Avoid claims of speed or visual parity without measured browser/device evidence.
 
+
+Catalogue layout polish (v0.5.78): grouped build categories expand upward from main toolbar to subcategory tabs to asset cards.
