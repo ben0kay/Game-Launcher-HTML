@@ -186,8 +186,9 @@ const ParkVisitors=(()=>{
  function create({random=Math.random,cap=36,onPayment=()=>{},vehicleArrivals=false,carnivalStaffCount,parkOpen=()=>true,visitSettings={}}={}){
   const balance={...visitBalance,...visitSettings},departureReasons={};
   let lastDeparture=null,departureMood=0;
-  const rides=R.create(),shops=Shops.create(random),carnival=Carnival.create(random,carnivalStaffCount);const transport=vehicleArrivals?(typeof ParkTransport!=='undefined'?ParkTransport:require('./transport.js')).create({random,limit:cap<=20?5:8}):null;
-  const facilities=Facilities.create(rides,shops,carnival),rest=facilities.amenities;
+  const demand=Facilities.createDemand();
+  const rides=R.create(),shops=Shops.create(random,demand),carnival=Carnival.create(random,carnivalStaffCount);const transport=vehicleArrivals?(typeof ParkTransport!=='undefined'?ParkTransport:require('./transport.js')).create({random,limit:cap<=20?5:8}):null;
+  const facilities=Facilities.create(rides,shops,carnival,demand),rest=facilities.amenities;
   let net=graph([]),guests=[],serial=0,spawnClock=0,arrivals=0,departures=0,activeCap=cap;
   const rnd=(lo,hi)=>lo+(hi-lo)*random(),pick=a=>a[Math.min(a.length-1,Math.floor(random()*a.length))];
   function make(root,assignedAge){
@@ -258,6 +259,7 @@ const ParkVisitors=(()=>{
   }
   function seekShop(g) {
    const shop=shops.destination(g,random);
+   shops.audit(g,shop);
    if(shop)return headToShop(g,shop);
    g.stage='wandering';g.shopId=null;g.shopCooldown=12;g.shopThought='shopBusy';
    Needs.applyEvent(g,Needs.events.shopUnavailable);g.thought='shopBusy';
@@ -274,11 +276,14 @@ const ParkVisitors=(()=>{
      if(g.node!==shop.access.entry&&next>=0){g.target=next;return}
     }
     if(g.indoorTrip){
+     shops.audit(g);
      g.stage='wandering';g.shopId=null;g.indoorTrip=false;g.shopCooldown=6;g.thought='curious';
     }else if(seekShop(g))return;
    }
    if(g.stage==='wandering'&&g.shopCooldown<=0){
-    if(shops.wantsService(g)&&seekShop(g))return;
+    if(shops.wantsService(g)){
+     if(seekShop(g))return;
+    }else shops.audit(g);
     if(g.stage==='wandering'&&g.shopCooldown<=0){
      const indoor=shops.destination(g,random,true);
      if(indoor&&headToShop(g,indoor))return;
@@ -372,6 +377,7 @@ const ParkVisitors=(()=>{
   }
   function step(dt){
    if(!Number.isFinite(dt)||dt<=0)return;dt=Math.min(dt,.25);
+   demand.advance(dt);
    const open=parkOpen();
    if(transport)transport.tick(dt,{room:Math.max(0,activeCap-guests.length),gate:open&&!!net.roots.length,unload,groupPresent:id=>guests.some(g=>g.groupId===id&&g.stage!=='gone')});
    else {spawnClock+=dt;if(open&&net.roots.length&&guests.length<activeCap&&spawnClock>=2.6){spawnClock=0;guests.push(make(pick(net.roots)))}else if(!net.roots.length)spawnClock=Math.min(spawnClock,2.6);}
@@ -389,6 +395,8 @@ const ParkVisitors=(()=>{
     if(g.inside)checkDeparture(g,dt,open);
     if(g.departureReason&&g.restId)rest.release(g);
     if(g.departureReason&&['wandering','headingRide','headingShop','headingCarnival'].includes(g.stage)){
+     const shop=shops.shops.get(g.shopId);
+     if(g.stage==='headingShop'&&shop)shops.cancel(g,shop,6);
      g.stage='leaving';g.rideId=null;g.shopId=null;g.thought='leaving';
      if(g.target===null)chooseNext(g);
     }

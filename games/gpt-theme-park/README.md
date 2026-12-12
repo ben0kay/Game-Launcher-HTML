@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.66
+# GPT Theme Park — v0.5.67
+
+The two right-side icons open Facility Demand and Guest Happiness. Demand shows recent missed attempts for food, drinks, toilets and rest, plus live occupancy and waiting counts. Repeated failed searches by the same guest for the same need count at most once per park hour. The happiness window shows current and departing guest averages.
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 

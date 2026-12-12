@@ -5,6 +5,12 @@ const ParkShops=(()=>{
  const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js');
  const R=typeof ParkRides!=='undefined'?ParkRides:require('./rides.js');
  const defaultServices=Object.values(M.items).flatMap(item=>item.service?.seekWithoutShop?[item.service]:[]);
+ const needThresholds=new Map();
+ for(const item of Object.values(M.items)){
+  for(const [need,effect] of Object.entries(item.service?.effects??{})){
+   needThresholds.set(need,Math.min(needThresholds.get(need)??Infinity,effect.threshold));
+  }
+ }
  function wantsEffect(guest,service){
   for(const need in service.effects){
    if(guest[need]>=service.effects[need].threshold)return true;
@@ -75,7 +81,7 @@ const ParkShops=(()=>{
   const slot=slots[i],{x,z,dx,dz}=shop.front;
   Object.assign(g,{shopSeat:i,x:x+dz*slot.x+dx*slot.z,z:z-dx*slot.x+dz*slot.z,y:g.mobility==='wheelchair'?.15:slot.y,heading:slot.heading+Math.atan2(dx,dz),walk:0});
  }
- function create(random=Math.random) {
+ function create(random=Math.random,demand=null) {
   let shops=new Map(),activeServices=defaultServices,indoorShops=[];
   const wantsService=g=>activeServices.some(def=>wantsEffect(g,def));
   function sync(builds,net) {
@@ -106,6 +112,33 @@ const ParkShops=(()=>{
    const choices=candidates.filter(shop=>canEnter(g,shop)&&
     (g.node===shop.access.entry||shop.route[g.node]>=0));
    return choices[Math.floor(random()*choices.length)]||null;
+  }
+  function audit(g,selected){
+   if(!demand)return;
+   for(const [need,threshold] of needThresholds){
+    if(!(g[need]>=threshold)||Object.hasOwn(selected?.def.effects??{},need)||!demand.shouldCheck(g,need))continue;
+    let reason=0;
+    for(const shop of shops.values()){
+     const effect=shop.def.effects[need];
+     if(!effect||g[need]<effect.threshold)continue;
+     reason=Math.max(reason,1);
+     if(!shop.access||(g.node!==shop.access.entry&&!(shop.route[g.node]>=0)))continue;
+     reason=Math.max(reason,2);
+     if(M.isDown(shop.build)||M.constructing(shop.build))continue;
+     reason=Math.max(reason,3);
+     if(!eligible(g,shop.def))continue;
+     reason=Math.max(reason,4);
+     if(g.money<price(shop))continue;
+     if(canEnter(g,shop)){reason=-1;break}
+     reason=5;
+    }
+    if(reason>=0)demand.miss(g,need,reason);
+   }
+  }
+  function cancel(g,shop,reason){
+   for(const [need,effect] of Object.entries(shop.def.effects)){
+    if(g[need]>=effect.threshold)demand?.miss(g,need,reason);
+   }
   }
   function join(g,shop) {
    if(!canEnter(g,shop)||g.node!==shop.access.entry)return false;
@@ -147,7 +180,7 @@ const ParkShops=(()=>{
     }
     if(shop.def.indoor){
      // Cancel waiting guests safely; admitted guests finish their accepted service.
-     for(let i=shop.line.length-1;i>=0;i--){const g=shop.line[i];if(g.departureReason||M.isDown(shop.build)||M.constructing(shop.build)){shop.line.splice(i,1);delete g.shopQuote;g.shopCooldown=6;leaveShop(shop,g,[])}}
+     for(let i=shop.line.length-1;i>=0;i--){const g=shop.line[i];if(g.departureReason||M.isDown(shop.build)||M.constructing(shop.build)){shop.line.splice(i,1);cancel(g,shop,g.departureReason?6:2);delete g.shopQuote;g.shopCooldown=6;leaveShop(shop,g,[])}}
      while(shop.line.length&&shop.indoorGuests.length<capacity(shop))enterIndoor(shop,shop.line.shift(),random);
      for(let i=0;i<shop.line.length;i++){const g=shop.line[i];walk(g,waitingPosition(shop,i),dt);g.heading=Math.atan2(-shop.front.dx,-shop.front.dz)}
      continue;
@@ -174,7 +207,7 @@ const ParkShops=(()=>{
    }
    return false;
   }
-  return {sync,wantsService,destination,canEnter,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
+  return {sync,wantsService,destination,audit,cancel,canEnter,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
  }
  return {create};
 })();

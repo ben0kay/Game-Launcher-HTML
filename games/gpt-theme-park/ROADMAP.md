@@ -213,12 +213,12 @@ Benches, picnic tables and the garden gazebo now expose a shared Seating tag for
 
 ### Phase 7 — Food, drinks & essential amenities
 
-**Started — basic burger service in v0.5.9** · `gpt-park-visitor-07`
+**Started — service demand and happiness windows in v0.5.67** · `gpt-park-visitor-07`
 
-The burger stand already reduces hunger through the existing shop service. The broader happiness, facility demand and essential amenities work is still planned.
+Food, drinks, toilets and rest have demand bars, live occupancy and missed-service counts with leading reasons. The right-side Happiness window shows average current and departing guest mood.
 
 - Add snack and food stalls, a water/drink option and toilets using the shared service foundation. Hunger, thirst and toilet relief should affect happiness and future activity choices; support reasonable prices, waiting times, free toilet access and accessible entry.
-- Make the compact catalogue distinguish food, drinks and amenities. Add facility demand, occupancy and missed-service counts so players understand where more capacity is needed. Do not introduce complex inventories or mandatory staff yet.
+- Make the compact catalogue distinguish food, drinks and amenities. Do not introduce complex inventories or mandatory staff yet.
 
 ### Phase 8 — Restaurants, outdoor dining & longer stays
 

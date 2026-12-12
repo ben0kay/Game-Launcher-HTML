@@ -13,7 +13,41 @@ const ParkFacilities=(()=>{
   return {x:build.x*2+1+slot.x*dz+slot.z*dx,z:build.z*2+1-slot.x*dx+slot.z*dz,
    y:slot.y,heading:Math.atan2(dx,dz)};
  }
- function createAmenities(){
+ const demandLabels={hunger:'Food',thirst:'Drinks',toilet:'Toilets',stamina:'Rest'};
+ const reasons=['No facility','No reachable entrance','Facilities closed or building','No suitable facility','Too expensive','Full','Left before service'];
+ function createDemand(){
+  const hour=30; // 30 simulation seconds equal one park hour.
+  const hours=24,buckets=Array.from({length:hours},()=>({stamp:-1,counts:new Uint32Array(4*reasons.length)}));
+  const needs=Object.keys(demandLabels),lastMiss=new WeakMap();
+  let elapsed=0;
+  const shouldCheck=(guest,need)=>elapsed-(lastMiss.get(guest)?.[needs.indexOf(need)]??-Infinity)>=hour;
+  function miss(guest,need,reason){
+   const index=needs.indexOf(need);
+   if(index<0||!shouldCheck(guest,need))return;
+   let last=lastMiss.get(guest);
+   if(!last){last=[-Infinity,-Infinity,-Infinity,-Infinity];lastMiss.set(guest,last)}
+   last[index]=elapsed;
+   const stamp=Math.floor(elapsed/hour),bucket=buckets[stamp%hours];
+   if(bucket.stamp!==stamp){bucket.stamp=stamp;bucket.counts.fill(0)}
+   bucket.counts[index*reasons.length+reason]++;
+  }
+  function summary(){
+   const totals=new Uint32Array(4*reasons.length),stamp=Math.floor(elapsed/hour);
+   for(const bucket of buckets){
+    if(bucket.stamp<0||stamp-bucket.stamp>=hours)continue;
+    bucket.counts.forEach((count,index)=>{totals[index]+=count});
+   }
+   return needs.map((need,index)=>{
+    const counts=totals.subarray(index*reasons.length,(index+1)*reasons.length);
+    const missed=counts.reduce((total,count)=>total+count,0);
+    const leading=counts.indexOf(Math.max(...counts));
+    const level=missed>=15?'High':missed>=5?'Moderate':'Low';
+    return {need,label:demandLabels[need],missed,level,reason:missed?reasons[leading]:'',occupied:0,capacity:0,waiting:0};
+   });
+  }
+  return {miss,shouldCheck,summary,advance:dt=>{elapsed+=dt}};
+ }
+ function createAmenities(miss){
   let sites=new Map(),net;
   const reservations=new Map();
   function release(guest){
@@ -54,17 +88,21 @@ const ParkFacilities=(()=>{
    return true;
   }
   function seek(guest){
-   if(!sites.size||guest.stamina>58||!admits(guest)||guest.visitTime<(guest.restRetry??0))return false;
+   if(guest.stamina>58||!admits(guest)||guest.visitTime<(guest.restRetry??0))return false;
+   if(!sites.size){miss(guest,'stamina',0);return false;}
    guest.restRetry=guest.visitTime+5;
-   let best=null,steps=Infinity;
+   let best=null,steps=Infinity,reason=1;
    for(const site of sites.values()){
-    if(!open(site)||site.claims.size>=site.def.slots.length)continue;
+    if(!site.ready||(guest.node!==site.entry&&!(site.route[guest.node]>=0)))continue;
+    reason=Math.max(reason,2);
+    if(!open(site))continue;
+    reason=5;
+    if(site.claims.size>=site.def.slots.length)continue;
     // Route maps expose next hops, so compare nearby eligible seats geometrically.
-    if(guest.node!==site.entry&&site.route[guest.node]<0)continue;
     const p=center(site.entry),length=Math.abs(p.x-guest.x)+Math.abs(p.z-guest.z);
     if(length<steps){steps=length;best=site;}
    }
-   if(!best)return false;
+   if(!best){miss(guest,'stamina',reason);return false;}
    const slot=best.def.slots.findIndex((_,i)=>!best.claims.has(i));
    best.claims.set(slot,guest);
    reservations.set(guest,{site:best,slot,sitting:false,until:guest.visitTime+36});
@@ -92,8 +130,8 @@ const ParkFacilities=(()=>{
   }
   return {sync,seek,advance,tick,release,protects,open,get sites(){return sites}};
  }
- function create(rides,shops,carnival){
-  const amenities=createAmenities();
+ function create(rides,shops,carnival,demand=createDemand()){
+  const amenities=createAmenities(demand.miss);
   function describe(build,fields){return {id:M.ownerKey(build),assetId:build.id,build,...fields};}
   const providers=[
    {find:id=>rides.rides.get(id),describe:r=>describe(r.build,{kind:'ride',price:rides.price(r),capacity:r.def.slots.length,
@@ -124,8 +162,23 @@ const ParkFacilities=(()=>{
   }
   function sync(builds,net){rides.sync(builds,net);shops.sync(builds,net);carnival.sync(builds,net);amenities.sync(builds,net);}
   function protects(build,net){return shops.protects(build,net)||carnival.protects(build,net)||amenities.protects(build,net);}
-  return {get,sync,protects,amenities};
+  function demandSummary(){
+   const rows=demand.summary(),byNeed=new Map(rows.map(row=>[row.need,row]));
+   for(const id of [...shops.shops.keys(),...amenities.sites.keys()]){
+    const facility=get(id);
+    for(const need of Object.keys(facility.effects)){
+     const row=byNeed.get(need);
+     if(!row)continue;
+     row.occupied+=facility.occupied;
+     // Include occupied places while a closed facility finishes serving guests.
+     row.capacity+=facility.available?facility.capacity:facility.occupied;
+     if(facility.kind==='shop')row.waiting+=facility.reserved;
+    }
+   }
+   return rows;
+  }
+  return {get,sync,protects,amenities,demandSummary};
  }
- return {create,seatPose};
+ return {create,seatPose,createDemand};
 })();
 if(typeof module!=='undefined')module.exports=ParkFacilities;
