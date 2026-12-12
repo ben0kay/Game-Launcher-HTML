@@ -697,7 +697,14 @@
    const maintainable=M.maintainable(b),reasons=M.downReasons(b);
    $('building-maintenance').hidden=!maintainable;
    if(maintainable){
-    $('building-condition').textContent=M.condition(b).toFixed(1)+'%';
+    const condition=M.condition(b),rating=M.conditionRating(b);
+    const conditionLabel=$('building-condition'),meter=$('condition-meter');
+    conditionLabel.textContent=rating.label+' · '+(condition>0?Math.max(.1,Math.floor(condition*10)/10):0).toFixed(1)+'%';
+    conditionLabel.dataset.rating=rating.id;
+    conditionLabel.title=i.ride?'Ride happiness gain ×'+rating.happiness.toFixed(2):'Current physical condition';
+    meter.style.width=condition+'%';meter.dataset.rating=rating.id;
+    meter.parentElement.setAttribute('aria-valuenow',String(condition));
+    meter.parentElement.setAttribute('aria-valuetext',conditionLabel.textContent);
     $('building-down-reasons').textContent=reasons.map(reason=>({manual:'Manual closure',breakdown:'Breakdown',hazard:'Hazard'}[reason])).join(' · ')||'No shutdown reasons';
     $('building-manual').hidden=!!r||!!game;
     $('building-manual').textContent=b.open===false?'Open building':'Close building';
@@ -761,7 +768,7 @@
    b.route&&!b.route.complete?'Track incomplete':!r.ready?(r.warnings.length>1?'Connect queue and exit':r.warnings[0]?.label||'Connect ride access'):
    r.def.wheel?(r.phase==='running'?'Indexing next gondola':'Boarding / unloading gondola'):r.phase==='running'?'Running':'Boarding / waiting';
   $('ride-capacity').textContent=r.riders.length+' / '+r.def.slots.length;$('ride-queue').textContent=r.queue.length+' / '+r.queueCapacity;
-  $('ride-condition').textContent=Math.round(r.condition)+'%';$('seat-meter').style.width=(100*r.riders.length/r.def.slots.length)+'%';$('queue-meter').style.width=(100*r.queue.length/Math.max(1,r.queueCapacity))+'%';$('condition-meter').style.width=r.condition+'%';$('ride-status').dataset.state=stateName==='active'?(r.phase==='running'?'running':'loading'):stateName;$('ride-cycles').textContent=String(r.cycles);$('ride-revenue').textContent='$'+r.revenue.toLocaleString('en-US');
+  $('seat-meter').style.width=(100*r.riders.length/r.def.slots.length)+'%';$('queue-meter').style.width=(100*r.queue.length/Math.max(1,r.queueCapacity))+'%';$('ride-status').dataset.state=stateName==='active'?(r.phase==='running'?'running':'loading'):stateName;$('ride-cycles').textContent=String(r.cycles);$('ride-revenue').textContent='$'+r.revenue.toLocaleString('en-US');
   $('ride-open').textContent=b.open===false?'Open ride':'Close ride';$('ride-open').setAttribute('aria-pressed',String(b.open!==false));
  }
  for(const [key,[min,max]] of Object.entries(M.visitLimits)){
@@ -967,7 +974,7 @@
  document.addEventListener('keydown',e=>{if(!inPark||settingsDialog.open||menuDialog.open||saveDialog.open||recruitmentDialog.open||demolitionDialog.open||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='escape'){if(patrolDraft){patrolDraft=null;paintStaff();invalidate()}else if(selectedStaff)closeStaff();else if(selectedStructure)closeStructure();else if(trackEdit||moving||selected||removing)clearTool();else if(selectedGuest!==null)closeGuest();else if(category)setCategory(null);else menuDialog.showModal();return}
  if(!S.available)return;const moves={arrowleft:[35,0],a:[35,0],arrowright:[-35,0],d:[-35,0],arrowup:[0,35],w:[0,35],arrowdown:[0,-35],s:[0,-35]};if(moves[k]){e.preventDefault();cameraChange(()=>S.pan(...moves[k]))}else if(k==='q'||k==='e'){e.preventDefault();cameraChange(()=>S.rotate(k==='q'?-.13:.13))}else if(k==='+'||k==='='){e.preventDefault();cameraChange(()=>S.zoom(.87))}else if(k==='-'){e.preventDefault();cameraChange(()=>S.zoom(1.15))}else if(k==='r')rotateBuild()});
  function frame(now){raf=0;if(document.hidden){stopParkAudio();last=0;return}const dt=last?Math.min((now-last)/1000,.35):0;last=now;const paused=settingsDialog.open||menuDialog.open||saveDialog.open||recruitmentDialog.open||demolitionDialog.open,run=!paused&&(!inPark||state.speed>0);
- if(inPark&&run){visitors.setCap(phone.matches?20:36);visitors.tick(dt*state.speed);crew.tick(dt*state.speed);if(crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||now-lastGuestPaint>=500){dirty=true}if(now-lastGuestPaint>=500){lastGuestPaint=now;paintGuests();paintStructure();paintStaff();if(selectedGuest!==null)paintGuestDetail()}const previousMinutes=state.minutes;state.minutes+=dt*2*state.speed;if(settings.pathMotion&&audio.ready()&&buildingProjects.length){const cues=ParkAudio.trackCues(buildingProjects,M,ParkCoaster,previousMinutes,state.minutes);if(cues.length){const rect=canvas.getBoundingClientRect();for(const cue of cues)audio.enqueueCue(cue,now,S,rect)}}if(buildingProjects.length){dirty=true;if(M.finishConstruction(buildingProjects,state.minutes)){rebuild();paintStructure()}}const m=Math.floor(state.minutes);if(m!==lastMinute){M.tickWear(state.builds,m-lastMinute);lastMinute=m;paintClock();dirty=true}}
+ if(inPark&&run){visitors.setCap(phone.matches?20:36);visitors.tick(dt*state.speed);crew.tick(dt*state.speed);if(crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||now-lastGuestPaint>=500){dirty=true}if(now-lastGuestPaint>=500){lastGuestPaint=now;paintGuests();paintStructure();paintStaff();if(selectedGuest!==null)paintGuestDetail()}const previousMinutes=state.minutes;state.minutes+=dt*2*state.speed;if(settings.pathMotion&&audio.ready()&&buildingProjects.length){const cues=ParkAudio.trackCues(buildingProjects,M,ParkCoaster,previousMinutes,state.minutes);if(cues.length){const rect=canvas.getBoundingClientRect();for(const cue of cues)audio.enqueueCue(cue,now,S,rect)}}if(buildingProjects.length){dirty=true;if(M.finishConstruction(buildingProjects,state.minutes)){rebuild();paintStructure()}}const m=Math.floor(state.minutes);if(m!==lastMinute){M.tickWear(state.builds,m-lastMinute,Math.random,visitors.rides.rides);lastMinute=m;paintClock();dirty=true}}
  const pathCues=pathFX.takeCues(now);
  if(inPark&&!paused&&!loadDialog.open&&audio.ready()&&pathCues.length){const rect=canvas.getBoundingClientRect();for(const group of pathCues){const cue=ParkAudio.pathCue(group,S,rect);if(cue)audio.enqueueCue(cue,now,S,rect)}}
  updateParkAudio(now,run,paused||loadDialog.open);

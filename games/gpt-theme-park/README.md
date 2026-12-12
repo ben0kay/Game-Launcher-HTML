@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.65
+# GPT Theme Park — v0.5.66
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -355,3 +355,7 @@ Corrected a malformed repair-price expression and duplicated script tail in v0.5
 ## v0.5.65 — Relative mobile placement
 
 New touch building previews start at the canvas center; relocations start at the original footprint center. A touch drag captures the starting tile and ground-space contact and translates the preview by the rounded ground-space delta, never jumping under the finger. Tap alone does not move the preview. Move camera and multi-touch remain camera-only; explicit Place uses the same validated tile. Existing frontage snapping, desktop mouse controls and path/track tools retained. Physical phone verification outstanding.
+
+## v0.5.66 — Condition ratings and mechanical attributes
+
+A single shared condition label and colour-coded meter replaces duplicate ride condition stats. Excellent ≥95%, Very good ≥85%, Good ≥70%, Fair ≥55%, Worn ≥40%, Poor ≥20%, Critical >0%, Failed at 0. Ride completion mood gain uses rating factors 1.10, 1.05, 1.00, .98, .95, .90, .80, 0 respectively; no global guest mood multiplier. Shared catalogue maintenanceStats durability/resistance use neutral 50/100; each +10 reduces corresponding wear/breakdown hazard by 10% of baseline. Optional validated per-building durabilityBonus/resistanceBonus survive save and move for future upgrades; no research UI yet. Running rides wear at 1.1×, idle at .9×, closed at .25×; old random wear variation, breakdown threshold, evacuations and repairs retained. Attributes deliberately hidden from the immediate inspector. Device verification outstanding.

@@ -46,3 +46,7 @@ Optional `service.slots` declares building-centred world-unit offsets `x,z,y,hea
 ### Condition and shutdown lifecycle
 
 Use `ParkModel.maintainable`, `condition`, `isDown`, `downReasons`, `setDownReason(build, reason, active)` and `repairBuilding`. Reasons are `manual`, `breakdown`, `hazard`; never clear unrelated reasons. Admission checks must use isDown, not the manual open flag. Rides finish/evacuate through their shared closure loop. Weather should set/clear hazard only. Mechanic jobs should use the shared repair foundation. Condition and multiplier survive save/relocation. Wear is advanced once per elapsed park minute, not per frame. Avoid a parallel building condition counter.
+
+### Condition ratings and maintenance attributes
+
+Use `conditionRating(build)` for shared display and `rideHappinessMultiplier(build)` only for ride completion mood gain. Optional catalogue `maintenanceStats:{durability,resistance}` defaults to 50/100. `durabilityBonus` and `resistanceBonus` are bounded optional per-building modifiers preserved by lifecycle copying; use the shared attribute accessors rather than duplicating wear/hazard formulas. Runtime passes the existing ride registry to `tickWear` for running/idle distinction. Keep these attributes hidden in the compact inspector until a dedicated statistics UI is introduced.

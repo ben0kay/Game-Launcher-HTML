@@ -154,10 +154,10 @@ const ParkModel=(()=>{
  recruitment_legacy:{name:'Recruitment Centre',cat:'staff',w:2,h:2,cost:900,height:3.15,tags:['recruitment'],recruitment:true},
  land:{name:'Buy land',cat:'manage',w:PLOT,h:PLOT,cost:PLOT_PRICE,tags:['land-expansion']},
  garden:{name:'Garden path',cat:'paths',w:1,h:1,cost:30,tags:['public-path', 'garden-path']},plaza:{name:'Plaza paving',cat:'paths',w:1,h:1,cost:50,tags:['public-path', 'plaza-paving']},queue:{name:'Queue path',cat:'paths',w:1,h:1,cost:40,tags:['queue-path']},
- coaster:{name:'Skyloop',cat:'rides',w:12,h:12,cost:8500,height:15,construction:{shell:6,finish:10},ride:{kind:'coaster',appeal:['thrill'],price:9,duration:22,slots:Array.from({length:12},(_,i)=>({car:Math.floor(i/4),forward:i%4<2?.43:-.43,lateral:i%2?.32:-.32,y:.63,accessible:false}))},ports:[{role:'entrance',x:2,z:12,dx:0,dz:1,apron:3},{role:'exit',x:9,z:12,dx:0,dz:1,apron:3}]},
- ferris_wheel:{name:'Ferris wheel',cat:'rides',w:6,h:4,cost:4200,construction:{shell:6,finish:8,style:'assembly',lift:6.6},height:11.3,ride:{kind:'ferris',appeal:['gentle','family'],price:6,duration:32,wheel:{cars:8,radius:4.5,hub:6.45,moveSeconds:1.8,dwellSeconds:2.5},slots:Array.from({length:16},(_,i)=>({car:Math.floor(i/2),x:i%2?.38:-.38,y:-1.22,z:0,accessible:false}))},ports:[{role:'entrance',x:1,z:4,dx:0,dz:1,apron:2},{role:'exit',x:4,z:4,dx:0,dz:1,apron:2}]},
- carousel:{name:'Merry-go-round',cat:'rides',w:4,h:4,cost:2500,construction:{shell:4,finish:6,style:'assembly',lift:0.5},height:5.5,ride:{appeal:['gentle','family'],price:5,duration:12,spinRate:.68,slots:Array.from({length:8},(_,i)=>({x:Math.cos(i*Math.PI/4)*2.5,z:Math.sin(i*Math.PI/4)*2.5,y:i===0?.48:1.36,accessible:i===0}))},ports:[{role:'entrance',x:0,z:4,dx:0,dz:1,apron:2},{role:'exit',x:3,z:4,dx:0,dz:1,apron:2}]},
- splash:{name:'Splash Ride',cat:'rides',w:6,h:4,cost:4200,construction:{shell:5,finish:5,style:'assembly',lift:3.2},height:5.8,
+ coaster:{name:'Skyloop',cat:'rides',maintenanceStats:{durability:45,resistance:45},w:12,h:12,cost:8500,height:15,construction:{shell:6,finish:10},ride:{kind:'coaster',appeal:['thrill'],price:9,duration:22,slots:Array.from({length:12},(_,i)=>({car:Math.floor(i/4),forward:i%4<2?.43:-.43,lateral:i%2?.32:-.32,y:.63,accessible:false}))},ports:[{role:'entrance',x:2,z:12,dx:0,dz:1,apron:3},{role:'exit',x:9,z:12,dx:0,dz:1,apron:3}]},
+ ferris_wheel:{name:'Ferris wheel',cat:'rides',maintenanceStats:{durability:55,resistance:55},w:6,h:4,cost:4200,construction:{shell:6,finish:8,style:'assembly',lift:6.6},height:11.3,ride:{kind:'ferris',appeal:['gentle','family'],price:6,duration:32,wheel:{cars:8,radius:4.5,hub:6.45,moveSeconds:1.8,dwellSeconds:2.5},slots:Array.from({length:16},(_,i)=>({car:Math.floor(i/2),x:i%2?.38:-.38,y:-1.22,z:0,accessible:false}))},ports:[{role:'entrance',x:1,z:4,dx:0,dz:1,apron:2},{role:'exit',x:4,z:4,dx:0,dz:1,apron:2}]},
+ carousel:{name:'Merry-go-round',cat:'rides',maintenanceStats:{durability:50,resistance:60},w:4,h:4,cost:2500,construction:{shell:4,finish:6,style:'assembly',lift:0.5},height:5.5,ride:{appeal:['gentle','family'],price:5,duration:12,spinRate:.68,slots:Array.from({length:8},(_,i)=>({x:Math.cos(i*Math.PI/4)*2.5,z:Math.sin(i*Math.PI/4)*2.5,y:i===0?.48:1.36,accessible:i===0}))},ports:[{role:'entrance',x:0,z:4,dx:0,dz:1,apron:2},{role:'exit',x:3,z:4,dx:0,dz:1,apron:2}]},
+ splash:{name:'Splash Ride',cat:'rides',maintenanceStats:{durability:50,resistance:50},w:6,h:4,cost:4200,construction:{shell:5,finish:5,style:'assembly',lift:3.2},height:5.8,
   track:{launch:1,return:4,dock:1,speed:2.7},
   ride:{kind:'track',appeal:['family','water'],price:6,slots:Array.from({length:4},(_,i)=>({forward:i<2?.39:-.42,lateral:i%2?.32:-.32,y:.23,accessible:false}))},
   ports:[{role:'entrance',x:1,z:4,dx:0,dz:1,apron:1.5},{role:'exit',x:4,z:4,dx:0,dz:1,apron:1.5}]},
@@ -386,6 +386,27 @@ const ParkModel=(()=>{
  const shutdownReasons=Object.freeze(['manual','breakdown','hazard']);
  const maintainable=b=>{const i=items[b?.id];return !!(i&&(i.ride||i.service||i.carnival||i.staffRest||i.recruitment||i.amenity))};
  const condition=b=>Math.max(0,Math.min(100,Number.isFinite(b?.condition)?b.condition:100));
+ // Shared ratings and maintenance attributes; 50 is the neutral baseline.
+ const conditionRatings=Object.freeze([
+  {min:95,id:'excellent',label:'Excellent',happiness:1.10},
+  {min:85,id:'very-good',label:'Very good',happiness:1.05},
+  {min:70,id:'good',label:'Good',happiness:1},
+  {min:55,id:'fair',label:'Fair',happiness:.98},
+  {min:40,id:'worn',label:'Worn',happiness:.95},
+  {min:20,id:'poor',label:'Poor',happiness:.90},
+  {min:0,id:'critical',label:'Critical',happiness:.80}
+ ].map(Object.freeze));
+ const failedRating=Object.freeze({id:'failed',label:'Failed',happiness:0});
+ function conditionRating(b){const c=condition(b);return c===0?failedRating:conditionRatings.find(r=>c>=r.min)}
+ const maintenanceAttribute=(b,key)=>{
+  const base=items[b?.id]?.maintenanceStats?.[key]??50;
+  const bonus=b?.[key+'Bonus'];
+  return Math.max(0,Math.min(100,base+(Number.isFinite(bonus)?bonus:0)));
+ };
+ const durability=b=>maintenanceAttribute(b,'durability');
+ const resistance=b=>maintenanceAttribute(b,'resistance');
+ const maintenanceFactor=value=>1-(value-50)/100;
+ const rideHappinessMultiplier=b=>conditionRating(b).happiness;
  const breakdownThreshold=b=>items[b.id]?.carnival?.maintenance.threshold??40;
  const isDown=b=>!!b&&(b.open===false||b.breakdown===true||b.hazard===true||!!(items[b.id]?.carnival&&condition(b)<breakdownThreshold(b)));
  function downReasons(b){return shutdownReasons.filter(reason=>reason==='manual'?b.open===false:reason==='breakdown'?b.breakdown===true||!!(items[b.id]?.carnival&&condition(b)<breakdownThreshold(b)):b.hazard===true)}
@@ -399,21 +420,24 @@ const ParkModel=(()=>{
  function copyLifecycle(b,source){
   if(!maintainable(b))return;
   if(Number.isFinite(source.condition))b.condition=condition(source);
+  for(const key of ['durabilityBonus','resistanceBonus'])if(Number.isFinite(source[key]))b[key]=Math.max(-100,Math.min(100,source[key]));
   if(Number.isFinite(source.wearMultiplier))b.wearMultiplier=Math.max(.8,Math.min(2.25,source.wearMultiplier));
   for(const reason of ['breakdown','hazard'])if(source[reason]===true)b[reason]=true;
  }
  // One pass per elapsed park minute, not per frame or guest.
- function tickWear(builds,minutes,random=Math.random){
+ function tickWear(builds,minutes,random=Math.random,rideOperations=null){
   if(!Number.isFinite(minutes)||minutes<=0)return;
   for(const b of builds){
    if(!maintainable(b)||constructing(b))continue;
    const item=items[b.id],ride=!!item.ride,mechanical=ride||!!item.carnival;
    if(!Number.isFinite(b.wearMultiplier))b.wearMultiplier=ride&&random()<.15?1.5+random()*.75:.8+random()*.4;
-   const base=mechanical?1.2:.6,rate=isDown(b) ? .25 : 1;
-   b.condition=Math.max(0,condition(b)-base*b.wearMultiplier*minutes/1440*rate);
+   const base=mechanical?1.2:.6;
+   const operation=ride&&rideOperations?.get(ownerKey(b));
+   const rate=isDown(b)?.25:ride&&rideOperations?(operation?.phase==='running'?1.1:.9):1;
+   b.condition=Math.max(0,condition(b)-base*b.wearMultiplier*minutes/1440*rate*maintenanceFactor(durability(b)));
    const threshold=breakdownThreshold(b);
    if(mechanical&&!b.breakdown&&b.condition<=threshold){
-    const hazardPerHour=.01+.11*(1-b.condition/threshold);
+    const hazardPerHour=(.01+.11*(1-b.condition/threshold))*maintenanceFactor(resistance(b));
     if(b.condition<=0||random()<1-Math.exp(-hazardPerHour*minutes/60))setDownReason(b,'breakdown',true);
    }
   }
@@ -661,6 +685,6 @@ const ParkModel=(()=>{
  }
  function prefs(raw,reduced=false){return {quality:[.75,1,1.5].includes(raw?.quality)?raw.quality:1,motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced,thoughtDisplay:['always','change','hidden'].includes(raw?.thoughtDisplay)?raw.thoughtDisplay:'always'}}
  function clock(minutes){const m=Math.floor(minutes)%1440;return {day:Math.floor(minutes/1440)+1,time:String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}}
- return {SAVE,PREF,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,staffCandidates,buildingTagIds,buildingTags,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,constructing,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,maintainable,condition,isDown,downReasons,setDownReason,tickWear,repairCost,repairBuilding};
+ return {SAVE,PREF,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,staffCandidates,buildingTagIds,buildingTags,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,constructing,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,maintainable,condition,conditionRating,durability,resistance,rideHappinessMultiplier,isDown,downReasons,setDownReason,tickWear,repairCost,repairBuilding};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;
