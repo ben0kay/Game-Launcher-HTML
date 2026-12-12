@@ -1,8 +1,8 @@
 'use strict';
 const ParkConstructionRenderer=(()=>{
  function create(geo,ParkModel,{object,upload,replace,releaseMesh,progress}){
- const {box,vertexCount}=geo;
- const constructionMeshes=new Map(),hoardingMeshes=new Map();
+ const {box,rod,vertexCount}=geo;
+ const constructionMeshes=new Map(),hoardingMeshes=new Map(),scaffoldHeights=new WeakMap();
  const HOARD_HEIGHT=2.65,HOARD_CLEAR=3.2;
  let barrierKey='',barrierRevision=-1,barrierCandidates=[],barrierMesh;
  function maintenanceBarrier(x,z,length,vertical=false){
@@ -102,18 +102,76 @@ const ParkConstructionRenderer=(()=>{
   hoardingMeshes.set(b,{mesh:upload(()=>hoarding(b,true)),wallTime,target:0,last:minutes});
  }
  }
+ // Generic site geometry is world-aligned to the rotated footprint; no model-specific
+ // stages or extra persisted state. Cap bays and tiers to bound mesh cost.
+ function genericSite(b){
+  const f=ParkModel.footprint(b.id,b.x,b.z,b.rot),tile=ParkModel.TILE??2;
+  const w=f.w*tile,d=f.h*tile,x=(f.x+f.w/2)*tile,z=(f.z+f.h/2)*tile;
+  const height=Math.min(12,Math.max(1.8,ParkModel.items[b.id].height??Math.min(w,d)*.65));
+  return {x,z,w,d,height};
+ }
+ function genericPad(s){
+  box(s.x,.025,s.z,s.w-.34,.10,s.d-.34,'#bcb19a');
+ }
+ function genericScaffold(s){
+  const x0=s.x-s.w/2+.38,x1=s.x+s.w/2-.38,z0=s.z-s.d/2+.38,z1=s.z+s.d/2-.38;
+  const tiers=Math.min(4,Math.max(1,Math.ceil(s.height/2.7))),steel='#9b8764',brace='#b8a17a',deck='#87765a';
+  const sides=[[[x0,z0],[x1,z0]],[[x1,z0],[x1,z1]],[[x1,z1],[x0,z1]],[[x0,z1],[x0,z0]]];
+  for(const [a,b] of sides){
+   const dx=b[0]-a[0],dz=b[1]-a[1],length=Math.hypot(dx,dz),bays=Math.min(6,Math.max(1,Math.ceil(length/2.8)));
+   const at=(i,y)=>[a[0]+dx*i/bays,y,a[1]+dz*i/bays];
+   for(let i=0;i<bays;i++){
+    const p=at(i,.13);
+    box(p[0],.13,p[2],.13,s.height,.13,steel);
+    for(let t=0;t<tiers;t++){
+     const lo=.16+t*s.height/tiers,hi=.13+(t+1)*s.height/tiers;
+     rod(at(i,hi),at(i+1,hi),.045,steel,4);
+     rod(at(i,lo),at(i+1,hi),.033,brace,4);
+     rod(at(i,hi),at(i+1,lo),.033,brace,4);
+    }
+   }
+   // Narrow work platforms along the perimeter, inside the temporary walls.
+   for(let t=1;t<=tiers;t++){
+    const y=.13+t*s.height/tiers-.08;
+    box((a[0]+b[0])/2,y,(a[1]+b[1])/2,dx?length:.22,.08,dz?length:.22,deck);
+   }
+  }
+ }
+ const verticalPose=y=>({x:0,y,z:0,side:[1,0,0],up:[0,1,0],forward:[0,0,1]});
+ const smooth=t=>t*t*(3-2*t);
+ function drawGeneric(mesh,parts,stage,selection,placementMotion,lift,scaffoldHeight){
+  if(stage.wallRise<1&&placementMotion)return;
+  if(stage.shell<1)mesh(parts.site);
+  if(stage.shell<1||placementMotion&&stage.finish<1){
+   const sink=placementMotion?-scaffoldHeight*smooth(stage.finish):0;
+   mesh(parts.scaffold,0,-1,0,[0,0],0,verticalPose(sink));
+  }
+  if(placementMotion||stage.shell>=1)
+   mesh(parts.station,0,-1,0,[0,0],selection?.20:0,verticalPose(placementMotion?-lift*(1-smooth(stage.shell)):0));
+ }
  function drawBuilding(mesh,b,park,selection,minutes,placementMotion){
+  const config=ParkModel.items[b.id]?.construction;
   let parts=constructionMeshes.get(b);
   if(!parts){
    const paving=ParkModel.shopPaving(park,b,ParkModel.occupancy(park));
-   parts={station:upload(()=>object(b,paving,null,'station'))};
-   if(ParkModel.items[b.id]?.construction?.profile){
-    parts.site=upload(()=>object(b,null,null,'site'));
-    parts.track=upload(()=>object(b,null,null,'track'));
+   if(config?.geometry==='generic'){
+    const site=genericSite(b);
+    parts={station:upload(()=>object(b,paving)),site:upload(()=>genericPad(site)),scaffold:upload(()=>genericScaffold(site))};
+    scaffoldHeights.set(parts.scaffold,site.height+.15);
+   }else{
+    parts={station:upload(()=>object(b,paving,null,'station'))};
+    if(config?.profile){
+     parts.site=upload(()=>object(b,null,null,'site'));
+     parts.track=upload(()=>object(b,null,null,'track'));
+    }
    }
    constructionMeshes.set(b,parts);
   }
   const stage=ParkModel.constructionStatus(b,minutes)||{wallRise:1,shell:1,finish:1};
+  if(config?.geometry==='generic'){
+   drawGeneric(mesh,parts,stage,b===selection,placementMotion,config.lift,scaffoldHeights.get(parts.scaffold));
+   return;
+  }
   const lift=stage.shell*stage.shell*(3-2*stage.shell);
   if(stage.shell<1)mesh(parts.site);
   if(stage.wallRise>=1&&(placementMotion||stage.shell>=1))mesh(parts.station,0,-1,0,[0,0],b===selection?.20:0,

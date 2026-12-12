@@ -87,6 +87,9 @@ const ParkAssetRegistry=(()=>{
    throw new Error('Invalid construction profile for '+item.id);
   if(c.style!==undefined&&(!Object.hasOwn(legacyLifts,c.style)||profile!=='assembly'))
    throw new Error('Invalid construction style for '+item.id);
+  const geometry=c.geometry===undefined?(profile==='track'?'custom':'generic'):c.geometry;
+  if(!['generic','custom'].includes(geometry)||profile==='track'&&geometry!=='custom')
+   throw new Error('Invalid construction geometry for '+item.id);
   const defaults=constructionProfiles[profile];
   const shell=c.shell===undefined?defaults.shell:c.shell;
   const finish=c.finish===undefined?defaults.finish:c.finish;
@@ -94,7 +97,7 @@ const ParkAssetRegistry=(()=>{
   if(![shell,finish].every(n=>Number.isFinite(n)&&n>0)||!Number.isFinite(shell+finish)||!Number.isFinite(lift)||lift<0)
    throw new Error('Invalid construction timing or lift for '+item.id);
   // Preserve legacy style metadata and allow a profile-only declaration.
-  return {...c,profile,shell,finish,lift};
+  return {...c,profile,geometry,shell,finish,lift};
  }
  function create(definitions){
   const items=Object.create(null),members=new Map();

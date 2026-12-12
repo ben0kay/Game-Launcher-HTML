@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.144
+# GPT Theme Park — v0.5.145
 
 Research Centre (`research_centre`) is now a real, always-available 6×4 staff facility, with a $2,400 provisional build cost, 16 park minutes of assembly construction, public frontage and shared condition maintenance. Its laboratory geometry lives in `assets/models/facilities.js`. Scientist posts, assignment, wages, research inspector and operational research remain for RES-04 onward. No new visitor service or save schema.
 
@@ -620,3 +620,7 @@ Hire scientists at the Recruitment Centre and connect a completed Research Centr
 ### CONSTRUCT-01 · Default construction profiles
 
 `assets/registry.js` resolves assembly/track profiles and finite positive shell/finish timings with nonnegative lift at initialization. Public operational assets default to assembly (4+4 park minutes, 2.4 lift); authored track rides opt into track (6+10, 5.4 lift). All existing schedules and lifts are preserved, including legacy instant recruitment. `rendering/construction.js` selects staged parts by resolved profile rather than a Skyloop ID. Nature, paths, saved state and readiness remain independent. Stage geometry still belongs to the model; generic scaffolding/full-model fallback and reusable track cue wiring are later phases.
+
+### CONSTRUCT-02 · Universal assembly
+
+New assembly assets default to `construction.geometry:'generic'` (no special model branches needed). `rendering/construction.js` creates a footprint-aligned pad and bounded steel scaffold with cross-braces and work platforms once per active site, rises the normal cached static model during shell, then lowers scaffolding during finish. It uses the existing hoarding, timing, motion preference and cache lifecycle. Existing stage-aware assets explicitly declare `geometry:'custom'`; track uses custom stages. Height determines scaffold scale (1.8–12 world units); adjust lift for tall models. No new assets, save schema or gameplay timing changes. Generic dynamic ride finish poses and track cues remain custom. Browser appearance not yet verified.

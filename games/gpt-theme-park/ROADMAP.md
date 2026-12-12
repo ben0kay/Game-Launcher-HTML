@@ -961,7 +961,7 @@ NATURE-01 follow-up (v0.5.141): explicit placement-motion preference, first-fram
 
 ### CONSTRUCT-02 — Universal assembly
 
-**Planned** · Generic footprint-aware construction pad and scaffolding, full-model rise fallback, optional custom stage meshes. Preserve existing bespoke geometry, caches, construction lifecycle and completed models.
+**Implemented v0.5.145** · New assembly models default to generic pad/scaffold geometry, scaled to the rotated footprint and declared height, with cached full-model rise and scaffold removal. Existing authored models explicitly retain custom stages; track requires custom stages. No save fields, simulation changes or per-frame mesh rebuilding. Focused regression added; browser visual verification outstanding.
 
 ### CONSTRUCT-03 — Track construction
 
