@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.91
+# GPT Theme Park — v0.5.92
+
+Major Plan 7 — Core Foundations & Modular Architecture is available in Arcade Ideas and [ROADMAP.md](ROADMAP.md), with ten individually copyable CORE-01–CORE-10 phases. This is a planning-only release; it extends the existing asset, staff and activity foundations without changing gameplay or saves.
 
 Visitor decisions use ordered activity providers. See the [visitor activity contract](docs/visitor-activities.md) for registering an activity, its stages and optional lifecycle handlers.
 

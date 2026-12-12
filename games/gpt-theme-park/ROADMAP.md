@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.91. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.92. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -655,3 +655,79 @@ Implemented: deeper external terrain, left-side coastal inlet and shared ARRIVAL
 **Implemented in v0.5.90** · `janitor-01`
 
 Janitor recruitment, three unique applicants, green/cream uniforms, carried mops, shared navigation, patrol, needs, lounge and roster/GPS. Role IDs and candidates are catalogue-driven; legacy mechanics retain compatibility. JANITOR-02 will add toilet condition/closure jobs; later passes cover preventative cleaning, bins/litter and work zones. No cleaning jobs or new deterioration in this pass.
+
+## Major Plan 7 — Core Foundations & Modular Architecture
+
+Ten incremental technical passes to remove expansion bottlenecks and preserve existing gameplay, visuals, saves and mobile performance. Extend the current foundations rather than rebuilding; staff roles and visitor activity providers already have working first passes.
+
+Use the existing Arcade Ideas plan `gpt-park-core-foundations` and stable phase IDs below. These are technical passes, not new gameplay features. No phase is marked fully complete merely because part of its foundation already exists. Keep existing behavior and compatibility; implement one phase at a time and record actual tests.
+
+### CORE-01 — Asset & capability registry
+
+**Planned — extend existing asset catalogue** · `core-01`
+
+- Extend the existing ParkModel.items catalogue into a validated asset/capability registry. Keep every current asset ID, footprint, price, category, tags, ports and behavior. Declare reusable placement, access, construction, service, maintenance and presentation capabilities instead of branching on individual asset IDs. Keep unique content values in asset definitions, not core logic.
+- Migrate representative existing assets and derive build catalogue membership where practical without changing its order or appearance. Validate duplicate IDs, unknown capabilities and invalid footprints. Document how to add an asset without editing unrelated engine modules; retain compatibility adapters for later phases.
+
+### CORE-02 — Staff roles & reusable job providers
+
+**Partial foundation — JANITOR-01 shipped in v0.5.90; additional job-provider work remains** · `core-02`
+
+- Extend and verify JANITOR-01’s existing staffRoles/staffCandidates, role IDs, uniforms, recruitment, shared navigation and saves. Do not recreate these foundations. Make job-provider registration extensible beyond the existing ride repair provider; declare role eligibility, priority, target/access, safe start, duration, progress, completion and cancellation. Make repair duration policies and severity configurable, preserving existing mechanic defaults.
+- Use the existing mechanic repair and janitor role as regression examples. Support future toilet work, security, research and tour jobs through the same dispatcher; do not implement new gameplay jobs in this technical pass. Preserve legacy candidate IDs, active jobs, staff needs, patrols, lounge use, roster and safe route/closure behavior. Coordinate with Major Plan 4 and JANITOR-02.
+
+### CORE-03 — Extensible facility & service registration
+
+**Partial foundation — shared facility descriptors exist** · `core-03`
+
+- Extend ParkFacilities’ existing common descriptors into validated provider registration with lookup, enumeration, synchronization, occupancy/reservation, admission/eligibility, routing, availability, service effects and safe cancellation/protection hooks. Reuse ride, shop, carnival and amenity implementations, not a second facility engine. Remove fixed provider-family lists where practical.
+- Derive demand labels, counters and capacity aggregation from registered needs/providers rather than fixed four-need arrays. Preserve current demand statistics, guest prices, seat positions, queues and accessibility. Test an additional synthetic provider/need, close/remove behavior, no double payments or leaked reservations, and existing toilets/restaurants/benches.
+
+### CORE-04 — Visitor activity & decision extensibility
+
+**Partial foundation — ordered activity providers shipped in v0.5.91; follow-up audit remains** · `core-04`
+
+- Build on v0.5.91’s existing ordered registerActivity provider contract and docs/visitor-activities.md. Audit remaining hardcoded stage checks, route labels, thoughts, needs activity rates, departure and cleanup hooks; delegate appropriate behavior to registered activities while leaving general park entry, walking and departure safety in the shared visitor engine.
+- Preserve existing priority, cooldowns, random consumption and service/ride preferences unless a separately approved balance change is needed. Validate unique stages and provider IDs; add a synthetic activity through the public contract without modifying central decision branches. Reuse cached routes and avoid expensive per-guest scans or allocations. Test reservations, full queues, closure, departures and seeded visitor behavior.
+
+### CORE-05 — Modular building inspectors
+
+**Planned** · `core-05`
+
+- Extract reusable inspector sections from the current structure UI for condition/closure, pricing, service capacity, occupancy, access, staff and ride-specific controls. Use declared capabilities or a section registry to select modules, with stable control IDs, accessible names and shared event/update hooks. Keep the current compact desktop/mobile layout and visual identity.
+- Migrate existing ride, shop, carnival, toilet and staff inspectors without changing functionality. Future cleanliness, electricity or security modules should attach without adding per-building branches; do not implement those gameplay mechanics here. Test selection changes, focus, pricing, maintenance, live updates and hide/disable states; avoid rebuilding DOM each simulation tick.
+
+### CORE-06 — Model & animation registration
+
+**Planned** · `core-06`
+
+- Replace the growing scene.js asset-ID rendering switch incrementally with registered model builders and optional visual/animation descriptors. Reuse existing geometry functions, material library, construction stages, seat transforms, hit testing, preview and render batching. Keep existing geometry, colors and animation behavior rather than redesigning assets.
+- Migrate representative rides, shops and scenery, including legacy variants; allow an asset to register static geometry, moving parts and optional effects without modifying a central switch. Validate builder references, preserve geometry/cache keys and mobile fallback; compare draw calls, triangle counts and frame timing. Coordinate with GFX-07/08 rather than duplicating their visual upgrades.
+
+### CORE-07 — Asset versioning & save migrations
+
+**Planned** · `core-07`
+
+- Formalize versioned asset layouts and registered migration rules around current normalization. Move existing recruitment centre, staff lounge and Ferris wheel footprint migrations into compatibility metadata while retaining their stable IDs and legacy layouts. Define explicit rules for future footprint or capability changes; never silently resize an occupied building.
+- Keep save keys, map slots, visitor/staff data, tile-key mapping, routes, prices, favorites and research/upgrade records where present. Test old save fixtures, malformed/unknown versions, round-trip normalization and no destructive partial loads. Preserve the original save on failure; document migration/version conventions and rollback constraints.
+
+### CORE-08 — Configurable maps, gates & arrival districts
+
+**Partial foundation — existing land/frontage and arrival district configuration** · `core-08`
+
+- Consolidate the current starter land, bounds, gate keys, frontage, parking and waterfront metadata into a validated map configuration. Derive shared geometry and navigation from the same configuration rather than repeating coordinates; preserve the current map and all legacy tile keys, ownership, road/crossing and car/coach routes.
+- Define compatible extension points for map variants, multiple entrances, expanded parking and future bus/port districts. Do not add transport gameplay or alter existing land prices in this pass. Test the current map plus a small synthetic layout, connectivity, map bounds, saves and bounded route memory. Never change tile-key stride for existing maps without a tested migration.
+
+### CORE-09 — Extensible construction & placement tools
+
+**Partial foundation — shared bottom placement HUD exists** · `core-09`
+
+- Extend the existing placement HUD and build-tool foundation into registered tool definitions with stable IDs and callbacks for preview, validation, commit, cancel/undo, rotation, input mode, status help and optional controls. Reuse the bottom-centre toolbar, existing input/gesture handling and shared build transactions rather than creating separate interfaces.
+- Migrate existing single-building, scenery, two-click path/queue, custom track, relocation, land and bulldoze tools in safe increments. Preserve costs, construction, confirmation, access protection, favorites, catalogue restoration and desktop/mobile controls. Add a test-only tool to demonstrate extensibility; no new terrain/water gameplay in this pass.
+
+### CORE-10 — Performance, compatibility & regression verification
+
+**Planned** · `core-10`
+
+- Audit CORE-01 through CORE-09 for duplicated registries, remaining asset-ID branches, hot-loop allocations and accidental behavior changes. Run node core/check.cjs and focused park regressions; use seeded simulations, old/new save fixtures, placement/closure/demolition tests and fixed small/large park benchmarks. Compare frame time, draw calls, route memory and simulation costs at equivalent camera/settings.
+- Smoke-test desktop/mobile, keyboard/touch controls, inspectors, offline shell, cache upgrades and live deployment when available. Document extension recipes for a building, staff role/job, facility/activity and placement tool in local contributor docs. Record measured results, remaining intentional hardcoding and unverified cases; do not mark the phase fully verified until outstanding checks are resolved.
