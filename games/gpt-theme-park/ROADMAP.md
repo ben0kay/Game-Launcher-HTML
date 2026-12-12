@@ -6,7 +6,7 @@ Before making any changes, read and follow the repository-root AGENTS.md and gam
 
 This instruction precedes every Arcade Ideas prompt, including the specialized CORE and VIS preambles. Existing plan-specific requirements still apply.
 
-Status: v0.5.133. SCIENTIST-01 enables scientist recruitment and shared staff behavior ahead of RES-03–05; actual lab work and wages remain planned. MUSIC-01–03 adds the empty soundtrack foundation and settings; MP3 content is deferred. Major Plan 3 RES-01 through RES-03 are implemented; RES-04–10 plan category-only autonomous research, ongoing funding and breakthroughs followed by blueprint acquisition. WEATHER-01 implements calendar-driven seasons, a sunny-only weather registry, daily weighted selection, persistence and a compact HUD indicator; later weather visuals and gameplay remain deferred. CODEX-03 adds lazy registry-model thumbnails shared with the build catalogue. CODEX-02 adds asset metadata and shared selected-structure descriptions. Repeating 365-day park calendar starts May 1; future seasons and climate can consume the shared date fields without resetting elapsed simulation time. Connected ride queues display an automatic entrance arch at the guest-facing end; this is visual-only. CODEX-01 adds the main-menu Guide and registry-backed Assets tab. Ten Scenery catalogue groups and shared planned cards are implemented; existing scenery visuals and mechanics remain unchanged. Attractions catalogue groups and planned-item placeholders are implemented; only the existing carnival game is buildable. Shop catalogue groups (Food, Drink, Sweets, Clothing, Gifts, Photo Shops, Premium Luxury) are implemented; empty groups are reserved for future content. Facilities catalogue groups and reusable planned-item cards are implemented; planned services remain unimplemented. Ride catalogue groups (Scenic, Thrill, Gentle, Children) are implemented; Scenic is reserved for future assets. Existing ride mechanics are unchanged. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.135. NATURE-01 adds the Nature tag and a Shade Tree growth-animation pilot; other tagged scenery remains unchanged. SCIENTIST-01 enables scientist recruitment and shared staff behavior ahead of RES-03–05; actual lab work and wages remain planned. MUSIC-01–03 adds the empty soundtrack foundation and settings; MP3 content is deferred. Major Plan 3 RES-01 through RES-03 are implemented; RES-04–10 plan category-only autonomous research, ongoing funding and breakthroughs followed by blueprint acquisition. WEATHER-01 implements calendar-driven seasons, a sunny-only weather registry, daily weighted selection, persistence and a compact HUD indicator; later weather visuals and gameplay remain deferred. CODEX-03 adds lazy registry-model thumbnails shared with the build catalogue. CODEX-02 adds asset metadata and shared selected-structure descriptions. Repeating 365-day park calendar starts May 1; future seasons and climate can consume the shared date fields without resetting elapsed simulation time. Connected ride queues display an automatic entrance arch at the guest-facing end; this is visual-only. CODEX-01 adds the main-menu Guide and registry-backed Assets tab. Ten Scenery catalogue groups and shared planned cards are implemented; existing scenery visuals and mechanics remain unchanged. Attractions catalogue groups and planned-item placeholders are implemented; only the existing carnival game is buildable. Shop catalogue groups (Food, Drink, Sweets, Clothing, Gifts, Photo Shops, Premium Luxury) are implemented; empty groups are reserved for future content. Facilities catalogue groups and reusable planned-item cards are implemented; planned services remain unimplemented. Ride catalogue groups (Scenic, Thrill, Gentle, Children) are implemented; Scenic is reserved for future assets. Existing ride mechanics are unchanged. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -815,7 +815,7 @@ Building tag guide (v0.5.99): public classification follows catalogue category/g
 
 ### Visual model refactor — VIS-01–04 (implemented v0.5.102)
 
-VIS-01 shared geometry/material palette; VIS-02 tree/flower/shrub families; VIS-03 furniture and decor; VIS-04 shops and facilities including legacy models. Preserve mesh parity, construction stages, thumbnail and world dispatch, caching and saved assets. CORE-06 delivered the VIS-05 ride geometry extraction and placeable registration. VIS-06 terrain/transport and the remaining VIS-05 custom-track geometry are implemented in v0.5.106. VIS-07 visitor/staff models are implemented in v0.5.109; VIS-08A camera extraction is implemented in v0.5.111; VIS-08B shader/lighting/shadows implemented in v0.5.113; VIS-08C1 GPU buffer lifecycle implemented in v0.5.122; VIS-08C2, D and E are implemented; F remains planned. GFX-07/08 own geometry and visual polish.
+VIS-01 shared geometry/material palette; VIS-02 tree/flower/shrub families; VIS-03 furniture and decor; VIS-04 shops and facilities including legacy models. Preserve mesh parity, construction stages, thumbnail and world dispatch, caching and saved assets. CORE-06 delivered the VIS-05 ride geometry extraction and placeable registration. VIS-06 terrain/transport and the remaining VIS-05 custom-track geometry are implemented in v0.5.106. VIS-07 visitor/staff models are implemented in v0.5.109; VIS-08A camera extraction is implemented in v0.5.111; VIS-08B shader/lighting/shadows implemented in v0.5.113; VIS-08C1 GPU buffer lifecycle implemented in v0.5.122; VIS-08C2–F are integrated. GFX-07/08 own geometry and visual polish.
 
 Ride tag simplification (v0.5.105): omit the Flat ride label from the shared public tag registry and Guide; preserve existing ride types, appeal and catalogue groups.
 
@@ -830,7 +830,7 @@ Desktop placement controls (v0.5.110): wheel always zooms, middle-button horizon
 
 ## Major Plan 8 — Final Renderer Modularisation
 
-Seven staged VIS-08 passes after VIS-01–07 and CORE-06, with C split into lifecycle and packing. A, B and C1 are implemented; C2, D and E are implemented; F remains planned. Preserve appearance, input, GPU performance and working saves. No new visual features.
+Seven staged VIS-08 passes after VIS-01–07 and CORE-06, with C split into lifecycle and packing. A, B and C1 are implemented; C2–F are integrated. Preserve appearance, input, GPU performance and working saves. No new visual features.
 
 Build upon the existing GPT Theme Park rather than recreating it. Preserve the current UI, visual identity, working gameplay, content, stable IDs and saved progression. Reuse and extend existing modular systems; add new components only as needed for this phase. Avoid hardcoded asset-specific gameplay, duplicated systems and unnecessary dependencies. Preserve desktop/mobile compatibility and performance.
 
@@ -862,7 +862,7 @@ Clean code and folder organization are mandatory deliverables of every VIS phase
 
 ### VIS-08C2 — Vertex packing & mesh preparation
 
-**Implemented v0.5.134; live-browser verification outstanding** · `vis-08c2`
+**Implemented v0.5.136; live-browser verification outstanding** · `vis-08c2`
 
 - Build on VIS-08C1: move existing vertex packing, octahedral normal encoding, material attributes and auxiliary construction-delay/water-distance data into rendering/mesh-buffers.js. Reuse ParkGeometry's vertex sink and existing model registry motion preparation; do not duplicate mesh pipelines.
 - Preserve packed byte layout, typed-array reuse, existing static/dynamic buffer semantics, revision caches, construction timing, water flow and render statistics. Leave crowd transforms and batch scheduling for VIS-08D. No speculative optimization.
@@ -870,7 +870,7 @@ Clean code and folder organization are mandatory deliverables of every VIS phase
 
 ### VIS-08D — Batched crowd renderer
 
-**Implemented v0.5.135; live-browser verification outstanding** · `vis-08d`
+**Implemented v0.5.137; live-browser verification outstanding** · `vis-08d`
 
 - Extract crowd batching, visible-guest filtering, world transforms, seated/ride basis, walking animation, normal packing and reusable typed arrays into rendering/crowd.js. Use the existing character template cache and buffer module; leave guest decisions, appearance profiles and staff behavior untouched.
 - Retain exactly one crowd batch, cache pruning/clear on menu/empty crowd, hidden/resting/shop rules, mobility aids, reduced motion and passenger alignment. Avoid per-guest draw calls or extra allocations in the hot loop.
@@ -878,7 +878,7 @@ Clean code and folder organization are mandatory deliverables of every VIS phase
 
 ### VIS-08E — Construction, overlays & thumbnails
 
-**Implemented v0.5.136; live-browser verification outstanding** · `vis-08e`
+**Implemented v0.5.138; live-browser verification outstanding** · `vis-08e`
 
 - Extract construction/hoarding geometry and cache lifecycle into rendering/construction.js; move selection outlines, placement ghosts, facing/access markers and other overlay builders into rendering/overlays.js; move thumbnail projection/rasterization into rendering/preview.js. Use the existing visual registry, model builders and geometry context. Do not duplicate building or track model geometry.
 - Keep existing construction stages, animation lifts and delay attributes, closure safety walls, selection/ghost tint, preview framing, queue/path/land/demolition markers, and reduced-motion behavior. Keep GPU pass scheduling coordinated with scene.js and use clean callbacks rather than a circular dependency.
@@ -886,7 +886,7 @@ Clean code and folder organization are mandatory deliverables of every VIS phase
 
 ### VIS-08F — Final integration & regression verification
 
-**Planned** · `vis-08f`
+**Implemented v0.5.139; live-browser verification outstanding** · `vis-08f`
 
 - Audit VIS-01–08 and CORE-06 together: preserve the existing registry and ParkScene API, remove only genuinely dead code, document model/rendering/simulation ownership and extension recipes. Keep scene.js a readable coordinator, not an arbitrary line-count target. Resolve remaining explicit dependency or cache-lifecycle issues without rewriting the engine.
 - Run node core/check.cjs plus focused camera, character, environment, visual-registration, construction, graphics, save, offline and desktop/mobile regressions. Compare real or mocked packed buffers, draw calls, triangles, buffer bytes and uploads to a pinned pre-pass baseline; measure warmed CPU/GPU/frame timings separately where supported.
@@ -940,3 +940,9 @@ Path placement help (v0.5.116): use clear stage-specific click/tap instructions 
 Visitor walking balance (v0.5.119): retain full baseline pace at 50% stamina or higher, then interpolate to 80% pace at zero. Use the shared pace function for all visitor activities; staff select their unchanged movement profile. No navigation, age profile, stamina rate or save changes.
 
 Construction completion audio (v0.5.133): original short rising chime on actual construction deadline crossings, shared positional mixer, one simultaneous completion voice, independent of placement animations. No past-event replay or construction timing changes.
+
+### NATURE-01 — Natural scenery placement growth
+
+**Implemented pilot — v0.5.134** · Nature tag for trees, shrubs, flowers and grass; Shade Tree only opts into the reusable cosmetic growth effect. Existing placement-motion and reduced-motion preferences respected. Further plant or rock animation profiles are optional future content; browser visual verification outstanding.
+
+Construction completion sound refinement (v0.5.135): replace the melodic notification-like chime with a short mechanical fastening sequence, rising motor sweep and definitive steel-lock impact. Existing cue timing, spatial audio, voice limit and save behavior are unchanged.

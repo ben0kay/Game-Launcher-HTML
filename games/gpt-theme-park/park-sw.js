@@ -1,7 +1,7 @@
 'use strict';
 
 const PREFIX = 'gpt-theme-park-offline-';
-const CACHE = PREFIX + 'v0.5.136';
+const CACHE = PREFIX + 'v0.5.139';
 const scope = self.registration.scope;
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
@@ -11,7 +11,7 @@ const assets = new Set([
   'ui/codex/codex.css?v=3',
   'ui/progression/research.css?v=1',
   'track.js?v=14',
-  'assets/definitions.js?v=5',
+  'assets/definitions.js?v=6',
   'assets/registry.js?v=5',
   'assets/progression/milestones.js?v=1',
   'assets/progression/research.js?v=1',
@@ -30,8 +30,9 @@ const assets = new Set([
   'simulation/progression/research-view.js?v=1',
   'maps/sunshine-meadows.js?v=1',
   'maps/configuration.js?v=1',
-  'model.js?v=83',
+  'model.js?v=84',
   'path-fx.js?v=12',
+  'rendering/scenery-growth.js?v=1',
   'track-core.js?v=2',
   'coaster.js?v=13',
   'simulation/visitors/activity-planner.js?v=1',
@@ -83,15 +84,15 @@ const assets = new Set([
   'rendering/camera.js?v=2',
   'rendering/shaders.js?v=1',
   'rendering/lighting.js?v=1',
-  'rendering/shadows.js?v=1',
+  'rendering/shadows.js?v=2',
   'rendering/mesh-buffers.js?v=2',
   'rendering/crowd.js?v=1',
   'rendering/placed-models.js?v=1',
   'rendering/overlays.js?v=1',
   'rendering/preview.js?v=1',
   'rendering/construction.js?v=1',
-  'scene.js?v=77',
-  'audio.js?v=8',
+  'scene.js?v=78',
+  'audio.js?v=9',
   'audio/soundtrack/config.js?v=1',
   'audio/soundtrack/registry.js?v=1',
   'audio/soundtrack/manager.js?v=1',
@@ -106,7 +107,7 @@ const assets = new Set([
   'ui/inspectors/structure-inspector.js?v=2',
   'ui/progression/milestones.js?v=2',
   'ui/progression/research-panel.js?v=1',
-  'app.js?v=104',
+  'app.js?v=105',
   'park-install.js?v=1',
   'park.webmanifest',
   'icon-192.png',

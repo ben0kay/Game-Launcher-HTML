@@ -205,6 +205,7 @@ const ParkModel=(function createForMap(definition){
   events:['Events','Special scheduled entertainment such as parades and fireworks.'],
   sports:['Sports','Recreational activities such as mini golf, climbing and bowling.'],
   scenery:['Scenery','Decorative or amenity objects placed on park ground.'],
+  nature:['Nature','Natural scenery such as trees, shrubs, flowers, plants and rocks.'],
   facility:['Facility','Park support services, including staff, hygiene and waste.'],
   staff:['Staff','Facilities for recruiting or supporting employees.'],
   'staff-only':['Staff only','Intended for employees rather than ordinary visitors.'],

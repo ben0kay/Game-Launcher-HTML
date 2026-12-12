@@ -32,3 +32,25 @@ const a=Buffers.create(gl),b=Buffers.create(gl),primary=a.createBuffer(),aux=a.c
 a.bufferUpload(primary,new Uint8Array(7),0);a.bufferUpload(aux,new Uint8Array(3),0);
 assert.equal(a.bufferBytes,10);assert.equal(b.bufferBytes,0);a.releaseMesh({buffer:primary,delayBuffer:aux});assert.deepEqual(released,[primary,aux]);assert.equal(a.bufferBytes,0);
 console.log('GPU buffer lifecycle: exact allocation, upload, reuse, replacement and release trace; byte accounting and independent contexts passed.');
+
+// Static mesh attributes use six floats, four packed bytes and a separate scalar.
+const attributes=[],layoutGL={
+ ARRAY_BUFFER:1,FLOAT:2,UNSIGNED_BYTE:3,
+ bindBuffer:(...args)=>attributes.push(['bind',...args]),
+ enableVertexAttribArray:()=>{},
+ vertexAttribPointer:(...args)=>attributes.push(['attribute',...args]),
+ disableVertexAttribArray:index=>attributes.push(['disable',index]),
+ vertexAttrib1f:(...args)=>attributes.push(['constant',...args])
+};
+const layout=Buffers.create(layoutGL),loc={aPos:0,aColor:1,aNormalShade:2,aDelay:3};
+layout.bindAttributes({buffer:'mesh',delayBuffer:'aux'},loc,true);
+assert.deepEqual(attributes,[
+ ['bind',1,'mesh'],['attribute',0,3,2,false,28,0],['attribute',1,3,2,false,28,12],
+ ['attribute',2,4,3,true,28,24],['bind',1,'aux'],['attribute',3,1,2,false,4,0]
+]);
+attributes.length=0;
+layout.bindAttributes({buffer:'mesh'},loc,false);
+assert.deepEqual(attributes,[
+ ['bind',1,'mesh'],['attribute',0,3,2,false,28,0],['attribute',1,3,2,false,28,12],
+ ['disable',3],['constant',3,0]
+]);

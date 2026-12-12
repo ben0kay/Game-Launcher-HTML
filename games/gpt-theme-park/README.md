@@ -1,6 +1,6 @@
-# GPT Theme Park — v0.5.136
+# GPT Theme Park — v0.5.139
 
-Construction completion now plays a soft three-note rising mallet chime at the building's position. `ParkAudio.completionCues` captures the shared construction deadline before it is cleared; the existing spatial mixer, master audio settings and one-voice completion limit prevent overlapping or offscreen sounds. Independent of placement animation settings; no replay on load, pause, mute or instant placement. No gameplay or save changes.
+Construction completion now plays an industrial ratchet and rising motor sweep resolving in a heavy steel-lock impact, with a short low resonant tail (v0.5.135, replacing the original mallet chime). `ParkAudio.completionCues` captures the shared construction deadline before it is cleared; the existing spatial mixer, master audio settings and one-voice completion limit prevent overlapping or offscreen sounds. Independent of placement animation settings; no replay on load, pause, mute or instant placement. No gameplay or save changes.
 
 Every Arcade Ideas phase now starts with the shared requirement to read the repository-root and Theme Park `AGENTS.md` files and relevant standards. All existing plan-specific instructions and phase IDs are preserved. This is a planning-only change.
 
@@ -102,7 +102,8 @@ Independent WebGL browser game. The arcade continues to launch `../gpt-theme-par
 - `assets/models/{trees,flowers,shrubs,furniture,decor,shops,facilities}.js` — static model families and saved variants.
 - `assets/models/rides/spinners.js`, `ferris.js`, `coaster.js`, `splash.js` — ride models, construction stages and moving-part descriptors.
 - `assets/models/carnival.js` — Water Blaster booth, water jets and winner flash.
-- `scene.js` — WebGL orchestration, camera, hit testing, rendering, batching, overlays and previews.
+- `scene.js` — WebGL startup, model wiring, revision scheduling and draw order.
+- `rendering/{mesh-buffers,crowd,construction,overlays,placed-models,preview}.js` — mesh packing, crowd batches, construction caches, placement guides, model transforms and thumbnails.
 - `app.js` — input, build tools, HUD, save/continue and clock.
 - `ui/inspectors/structure-inspector.js` — section registry, selection and focus, shared header and preview.
 - `ui/inspectors/shared-sections.js` — condition, shutdown and price controls.
@@ -581,14 +582,22 @@ The right-side flask opens Research Tree, Discoveries, Upgrades and Milestones. 
 
 The [map configuration guide](docs/map-configuration.md) describes the shared map, layout extension points and save-key constraints. Sunshine Meadows retains its tile keys, land prices, frontage geometry and arrival routes. A two-entrance test layout exercises connectivity, save identity and memory bounds.
 
-### v0.5.134 — VIS-08C2
+## v0.5.134 — NATURE-01 scenery growth pilot
+
+Natural trees, flower beds, shrubs and ornamental grasses declare the explicit nature tag in assets/definitions.js. Shade tree additionally opts into placementEffect:'grow'. rendering/scenery-growth.js owns the transient 950 ms growth curve and bounded temporary mesh lifecycle; scene uses the existing pose transform and projected shadow pass, then returns the tree to the normal static batch. Growth honors placement animations and reduced motion; saves, prices, occupancy and previews remain unchanged. Other tagged assets do not animate until individually opted in. No standalone rock asset currently exists. Browser/device visual verification outstanding.
+
+### v0.5.136 — VIS-08C2
 
 Mesh buffers now own vertex packing, normal encoding and construction and water attributes.
 
-### v0.5.135 — VIS-08D
+### v0.5.137 — VIS-08D
 
 Visitor and staff models share a dedicated renderer and the existing crowd batch.
 
-### v0.5.136 — VIS-08E
+### v0.5.138 — VIS-08E
 
 Construction stages, placement overlays and shared model thumbnails now have dedicated renderer modules.
+
+### v0.5.139 — VIS-08F
+
+Scene coordination, rendering modules and the shared visual registry are integrated and covered by renderer parity tests.

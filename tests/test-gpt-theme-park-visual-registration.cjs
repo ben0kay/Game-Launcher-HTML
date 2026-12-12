@@ -53,9 +53,12 @@ const run=vm.runInContext(`(()=>{
   {...standing,id:5,uniform:{shirt:'#447744',bib:'#28382e',hat:'#447744',hatStyle:'helmet'}},
   {...standing,id:6,stage:'staffResting'},{...standing,id:7,hidden:true},{...standing,id:8,externalDelay:2}
  ];
+ const tree={id:'tree',x:6,z:17,rot:0},withTree=[...builds,tree];
  const settings=M.graphicsPreset('performance');
- return {available:S.available,zoom:factor=>S.zoom(factor),draw(revision,animate=true,quality=1,graphics=settings,crowd=false,minutes=720){
-  S.draw(false,0,quality,builds,ghost,true,revision,null,crowd?guests:[],animate,rides,builds[2],minutes,[],[],false,carnivals,animate,false,graphics);
+ return {available:S.available,zoom:factor=>S.zoom(factor),draw(revision,animate=true,quality=1,graphics=settings,crowd=false,minutes=720,growthScale=null){
+  const growth=growthScale===null?null:{id:1,entries:[{build:tree,scale:growthScale}]};
+  S.draw(false,0,quality,growth?withTree:builds,ghost,true,revision,null,crowd?guests:[],animate,
+   rides,growth?tree:builds[2],minutes,[],[],false,carnivals,animate,!!growth,graphics,growth);
   return S.renderStats();
  },previews(){
   let count=0,hash=2166136261;
@@ -66,12 +69,12 @@ const run=vm.runInContext(`(()=>{
  }};
 })()`,context);
 assert(run.available&&fallback.hidden,'WebGL initialization');
-function capture(revision,animate,quality,phone=false,graphics,crowd=false,minutes=720){
+function capture(revision,animate,quality,phone=false,graphics,crowd=false,minutes=720,growthScale=null){
  context.window.matchMedia=()=>({matches:phone});
  canvas.clientWidth=phone?390:1024;
  canvas.clientHeight=phone?844:768;
  const start=uploads;trace=[];uniforms.clear();
- const stats=run.draw(revision,animate,quality,graphics,crowd,minutes);
+ const stats=run.draw(revision,animate,quality,graphics,crowd,minutes,growthScale);
  return {...stats,uploads:uploads-start,width:canvas.width,height:canvas.height,hash:crypto.hash('sha256',JSON.stringify(trace))};
 }
 // GFX-07 low-detail draw fixtures with the existing unaffected preview signatures.
@@ -121,5 +124,13 @@ const integrated=[
 const integration={frames:integrated,transfers:crypto.hash('sha256',JSON.stringify(transfers))};
 // VIS-08 baseline captured from v0.5.133, before extracting packing and crowd/overlay passes.
 assert.deepEqual(integration, {"frames":[{"triangles":117601,"drawCalls":37,"bufferBytes":11763636,"uploads":11,"width":1638,"height":1229,"hash":"de7b207d07b0c93cac49d26abef633f25e42590d750844b49b938b1564ee2ed7"},{"triangles":117601,"drawCalls":37,"bufferBytes":11763636,"uploads":1,"width":1638,"height":1229,"hash":"d4de7c9286915189a813de2e3819574b58d7a458472cae3bac674fa8532e172a"},{"triangles":117529,"drawCalls":36,"bufferBytes":11757924,"uploads":2,"width":366,"height":791,"hash":"b3f94aa959ffa0e98edc62b01ebdca00a8969d230499da63618de886b32a1388"},{"triangles":115777,"drawCalls":35,"bufferBytes":11757924,"uploads":0,"width":366,"height":791,"hash":"f987b512d733de3dabc3424bf0eaea78edee228d5cf9724519ab88daf2ec2d04"}],"transfers":"c8262c02bf995104865696ce7b1a62258a2a68c9dca5b1f9701884624c60fc75"});
+transfers=[];
+const growthFrames=[
+ capture(3,true,1,false,lit,true,721,.4),
+ capture(3,true,1,false,lit,true,721,.75),
+ capture(4,false,.75,true,lit,false,721)
+];
+const growthTrace={frames:growthFrames,transfers:crypto.hash('sha256',JSON.stringify(transfers))};
+assert.deepEqual(growthTrace,{"frames":[{"triangles":179173,"drawCalls":40,"bufferBytes":13334100,"uploads":13,"width":1638,"height":1229,"hash":"d2f791efb42e9ebe2ee40353699237aac92e6090d3d7b7ce8dce28e69f9dfb20"},{"triangles":179173,"drawCalls":40,"bufferBytes":13334100,"uploads":1,"width":1638,"height":1229,"hash":"53e137f2517424c9e4605a763e92f74811db6e1612028f1919cf3c2f503c603a"},{"triangles":115777,"drawCalls":35,"bufferBytes":11757924,"uploads":10,"width":366,"height":791,"hash":"f987b512d733de3dabc3424bf0eaea78edee228d5cf9724519ab88daf2ec2d04"}],"transfers":"8ecc458684ffcda13c6d7634918c284f68c1ed090dc711a0f5a5ef805d46be3b"});
 console.log('Park visuals: updated draw fixtures, stable previews, smooth/faceted meshes and cached zoom detail passed.');
 console.log('Mixed park fixture: '+close.triangles+' triangles at high detail, '+distant.triangles+' at distant detail.');

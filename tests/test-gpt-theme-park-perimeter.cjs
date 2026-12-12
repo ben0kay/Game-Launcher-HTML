@@ -1,14 +1,11 @@
 'use strict';
-const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const assert=require('node:assert/strict');
 const M=require('../games/gpt-theme-park/model.js');
-const source=fs.readFileSync(path.join(__dirname,'../games/gpt-theme-park/scene.js'),'utf8');
-const a=source.indexOf(' function perimeter(segments){'),b=source.indexOf(' function parking(){',a);
-assert(a>=0&&b>a);
 const parts=[];
-const perimeter=vm.runInNewContext(source.slice(a,b)+'\nperimeter;',{
- ParkModel:M,box:(x,y,z,w,h,d,c)=>parts.push({x,y,z,w,h,d,c}),
+const {perimeter}=require('../games/gpt-theme-park/assets/models/environment/entrance.js').create({
+ box:(x,y,z,w,h,d,c)=>parts.push({x,y,z,w,h,d,c}),
  cylinder:(x,y,z,r1,r2,h,c,n)=>parts.push({x,y,z,w:r1*2,h,d:r1*2,c,n})
-});
+},M);
 const s=M.defaults();
 perimeter(M.boundary(s));
 assert(parts.length>0);

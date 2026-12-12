@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const source=fs.readFileSync(path.join(__dirname,'../games/gpt-theme-park/scene.js'),'utf8');
+const source=fs.readFileSync(path.join(__dirname,'../games/gpt-theme-park/assets/models/environment/entrance.js'),'utf8');
 const a=source.indexOf(' function gateLeafPose('),b=source.indexOf(' // A solid, layered elliptical arch',a);
 assert(a>=0&&b>a);
 const parts=[];

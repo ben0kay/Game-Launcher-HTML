@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const dir=path.join(__dirname,'../games/gpt-theme-park'),read=name=>fs.readFileSync(path.join(dir,name),'utf8');
-const scripts=[...read('index.html').matchAll(/<script src="(assets\/models\/(?:geometry\.js|characters\/[^"?]+\.js))\?v=\d+"/g)].map(([,name])=>read(name));
+const scripts=[...read('index.html').matchAll(/<script src="(assets\/models\/(?:geometry\.js|model-detail\.js|detail-primitives\.js|characters\/[^"?]+\.js))\?v=\d+"/g)].map(([,name])=>read(name));
 const api=vm.runInNewContext(scripts.join('\n')+'\nParkCharacterTemplates.create(ParkGeometry)');
 function fixtures(){
  const rows=[];let id=0;
