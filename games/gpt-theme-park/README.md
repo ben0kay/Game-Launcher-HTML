@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.104
+# GPT Theme Park — v0.5.105
+
+The public Flat ride tag is removed from building inspectors and the Guide. Gentle, Family, Children and other classifications remain; internal ride mechanics, preferences, categories and saves are unchanged.
 
 CORE-05 moves building inspector controls into capability-based sections. See the [building inspector contract](docs/building-inspectors.md).
 

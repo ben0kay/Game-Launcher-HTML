@@ -198,7 +198,7 @@ const ParkModel=(()=>{
   if(ids.length>=FAVORITE_LIMIT)return {ok:false,ids,reason:'Favorites full · Remove an item first (10 maximum)'};
   ids.push(id);return {ok:true,ids};
  }
- const rideTypeTags={ferris:'flat-ride',coaster:'coaster',track:'water-ride',flat:'flat-ride'};
+ const rideTypeTags={coaster:'coaster',track:'water-ride'};
  // Public classification follows the menu, not internal simulation categories.
  const tagDefinitions=Object.freeze(Object.fromEntries(Object.entries({
   path:['Path','Paving for guest and staff movement.'],
@@ -235,7 +235,6 @@ const ParkModel=(()=>{
   family:['Family','An attraction or game with family-oriented appeal.'],
   coaster:['Coaster','A roller coaster following a track.'],
   'water-ride':['Water ride','A ride using a water-based track.'],
-  'flat-ride':['Flat ride','A ride operating within its own footprint rather than a travelling track.'],
   competitive:['Competitive','A game with a competitive activity or prize outcome.'],
   food:['Food','Provides food or meal services.'],
   drinks:['Drinks','Provides beverages (the Drink shop group).'],
@@ -262,7 +261,7 @@ const ParkModel=(()=>{
  function buildingTagIds(id){
   const item=items[id];if(!item)return [];
   const category=item.catalogueCategory??item.cat,group=item.catalogueGroup??(item.cat==='staff'?'staff':undefined);
-  const subtype=item.ride?rideTypeTags[item.ride.kind||'flat']:undefined;
+  const subtype=item.ride?rideTypeTags[item.ride.kind]:undefined;
   return [...new Set([categoryTags[category],group,subtype,item.cat==='play'?'play-area':undefined,...(item.tags||[]),
    ...Object.keys(item.service?.effects||{}),...Object.keys(item.amenity?.effects||{}),...(item.ride?.appeal||item.carnival?.appeal||[])].map(tagAlias))]
    .filter(key=>Object.hasOwn(tagDefinitions,key));

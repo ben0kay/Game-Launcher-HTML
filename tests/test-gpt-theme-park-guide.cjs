@@ -17,6 +17,14 @@ assert(M.buildingTags('bench').includes('Rest'));
 assert.equal(M.items.restroom.cat,'shops');assert.equal(M.items.bin.cat,'scenery');
 assert.equal(data.tags.length,M.buildingTagGuide().length);
 const tags=new Map(data.tags.map(tag=>[tag.id,tag]));
+assert(!tags.has('flat-ride'));
+for(const id of Object.keys(M.items))assert(!M.buildingTagIds(id).includes('flat-ride'),id);
+for(const id of ['ferris_wheel','ferris_wheel_legacy','carousel','mini_roundabout']){
+ assert(M.buildingTags(id).includes('Gentle'),id);
+ assert(M.buildingTags(id).includes('Family'),id);
+}
+assert(M.buildingTags('coaster').includes('Coaster'));
+assert(M.buildingTags('splash').includes('Water ride'));
 for(const c of Object.values(M.catalogue))for(const id of c.ids)for(const tag of M.buildingTagIds(id)){
  assert(tags.has(tag));assert(tags.get(tag).description);assert(tags.get(tag).examples.includes(M.items[id].name));
 }

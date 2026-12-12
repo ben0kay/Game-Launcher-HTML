@@ -1,7 +1,7 @@
 'use strict';
 
 const PREFIX = 'gpt-theme-park-offline-';
-const CACHE = PREFIX + 'v0.5.104';
+const CACHE = PREFIX + 'v0.5.105';
 const scope = self.registration.scope;
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
@@ -11,7 +11,7 @@ const assets = new Set([
   'track.js?v=14',
   'assets/definitions.js?v=3',
   'assets/registry.js?v=3',
-  'model.js?v=72',
+  'model.js?v=73',
   'path-fx.js?v=12',
   'track-core.js?v=2',
   'coaster.js?v=13',
