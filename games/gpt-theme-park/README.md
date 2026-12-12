@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.72
+# GPT Theme Park — v0.5.73
+
+A ride can declare an optional minimum age. The inspector shows the age requirement, and the same rule applies when guests choose a ride or try to enter its queue. Existing rides remain open to all ages.
 
 Panels can opt into the shared entrance in `navy.css` with `data-panel-enter="left"`, `"right"`, or `"bottom"`. The panel keeps its existing visibility and focus handling. Entrances respect the system reduced-motion preference.
 

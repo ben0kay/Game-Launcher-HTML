@@ -291,7 +291,7 @@ const ParkVisitors=(()=>{
    }
    if(g.stage==='headingRide'){
     const r=rides.rides.get(g.rideId);
-    if(r?.ready&&rides.open(r)&&g.money>=rides.price(r)){
+    if(r?.ready&&rides.open(r)&&rides.canRide(g,r)){
      if(g.node===r.entryKey){
       if(rides.join(g,r))return;
       if(g.queueWait<=FULL_QUEUE_WAIT*(g.personality?.patience??1)){

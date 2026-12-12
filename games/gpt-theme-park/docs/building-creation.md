@@ -16,7 +16,7 @@ Every operational building declares construction metadata: shell and finish in p
 
 ## 4. Operations and access
 
-Use model.js buildingState, constructing, constructionStatus, buildingPorts / shopFront, and existing readiness checks. Rides use the shared queue and gate-connected exit in rides.js; shops use shops.js public access, capacity, effects and accepted price quote; walk-up games use carnival.js; staff use staff.js. Never admit guests, sell products or provide rest/hiring services during construction. Preserve safe evacuation, closure and access protection. Keep guest-facing fees separate from purchase cost, using guestPrice/setGuestPrice and the shared inspector slider. Reuse needs.js and preferences rather than bespoke hunger/happiness/stamina calculations.
+Use model.js buildingState, constructing, constructionStatus, buildingPorts / shopFront, and existing readiness checks. Rides use the shared queue and gate-connected exit in rides.js. Set an optional inclusive ride.minAge in years for attractions that need an age restriction, and use the shared rides.canRide check; shops use shops.js public access, capacity, effects and accepted price quote; walk-up games use carnival.js; staff use staff.js. Never admit guests, sell products or provide rest/hiring services during construction. Preserve safe evacuation, closure and access protection. Keep guest-facing fees separate from purchase cost, using guestPrice/setGuestPrice and the shared inspector slider. Reuse needs.js and preferences rather than bespoke hunger/happiness/stamina calculations.
 
 ## 5. UI, persistence and performance
 

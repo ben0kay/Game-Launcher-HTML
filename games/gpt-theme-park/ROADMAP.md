@@ -514,7 +514,7 @@ Natural personalities (v0.5.54): continuous bounded ride preference distribution
 
 **Implemented v0.5.56.** Need-driven indoor service, FIFO optional waiting capacity, repeated visits, eligibility metadata, 2×2 universal toilet asset and shared construction/pricing. Separate gendered queues and larger restroom layouts are future work.
 
-Meaningful ride preferences (v0.5.57): cubic attraction weights, optional ride decisions and a 15-second declined-decision cooldown. Separate ride eligibility constraints remain future work.
+Meaningful ride preferences (v0.5.57): cubic attraction weights, optional ride decisions and a 15-second declined-decision cooldown. Optional minimum ages are enforced when guests choose rides and enter queues as of v0.5.73. Height restrictions remain future work.
 
 Visual polish (v0.5.59): roof-height universal restroom wayfinding, playful Splash Ride pavilion, cached directional channel highlights using track arc length.
 

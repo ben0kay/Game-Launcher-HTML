@@ -25,6 +25,24 @@ const count=g=>Array.from({length:10000},(_,i)=>pick(g,(i+.5)/10000)).filter(id=
 assert(count(guest(.95,.05))>9900);
 assert(count(guest(.05,.95))<=2);
 assert.equal(pick(guest(1,1,1,{lastRide:'sky'}),.30),'gentle','repeat penalty retained');
+const restricted=rides.rides.get('sky');
+restricted.def={...restricted.def,minAge:13};
+restricted.queue=[];
+restricted.queueCapacity=2;
+restricted.riders=[];
+restricted.lane=R.lane({chain:[{x:1,z:1}],connection:{x:1,z:2},entry:{dx:0,dz:1}});
+const child=guest(1,1,1,{age:12}),teen=guest(1,1,1,{age:13});
+assert.equal(pick(child,0),'gentle','too-young guests choose another ride');
+assert.equal(pick(teen,0),'sky','the minimum age is inclusive');
+assert(!rides.join(child,restricted));
+assert(!rides.canRide(guest(1),restricted),'unknown age cannot bypass a restriction');
+assert(rides.canRide(guest(1),rides.rides.get('gentle')),'all-ages rides accept legacy guest records');
+const F=require('../games/gpt-theme-park/facilities.js');
+const facilities=F.create(rides,{},{});
+assert(!facilities.get('sky').eligible(child));
+assert(facilities.get('sky').eligible(teen));
+assert(rides.join(teen,restricted));
+assert.deepEqual(restricted.queue,[teen]);
 // An empty park still permits exploration, but declined ride decisions do not reroll each node.
 const sim=V.create({random:()=>.5,cap:1});
 sim.updateNetwork([{id:'garden',x:19,z:39},{id:'garden',x:19,z:38}]);

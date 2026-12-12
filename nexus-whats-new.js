@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-12-gpt-theme-park-ride-ages","date":"2026-12-12","area":"Arcade","summary":"GPT Theme Park adds optional minimum ride ages to guest decisions, queue admission and the attraction inspector.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-12-gpt-theme-park-grand-ferris","date":"2026-12-12","area":"Arcade","summary":"GPT Theme Park v0.5.72 enlarges the Ferris wheel to 8 × 4 tiles with a decorative rim and landscaped boarding area, preserving existing saved wheels.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-12-gpt-theme-park-hud-transitions","date":"2026-12-12","area":"Arcade","summary":"GPT Theme Park pins the right-side HUD icons and adds shared slide-and-fade entrances for inspectors and other park panels.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-12-deadgrid-gpt-phase-1","date":"2026-12-12","area":"Arcade","summary":"Deadgrid GPT opens a playable isometric cargo yard with a follow camera, desktop and touch controls, and a training blaster.","href":"games/deadgrid-gpt/index.html"},

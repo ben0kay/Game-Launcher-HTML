@@ -64,6 +64,9 @@ const ParkRides=(()=>{
    }rides=next;
   }
   const price=r=>M.guestPrice(r.build)??r.def.price;
+  const canRide=(guest,ride)=>!!ride&&guest.money>=price(ride)&&
+   (ride.def.minAge==null||Number.isFinite(guest.age)&&guest.age>=ride.def.minAge)&&
+   (guest.mobility!=='wheelchair'||ride.def.slots.some(slot=>slot.accessible));
   const open=r=>!M.isDown(r.build)&&!r.evacuating;
   function setOpen(r,value){
    M.setDownReason(r.build,'manual',!value);
@@ -72,7 +75,7 @@ const ParkRides=(()=>{
     for(const guest of r.queue){guest.stage='queueExit';guest.thought='rideClosed';}
    }
   }
-  const eligible=g=>[...rides.values()].filter(r=>r.ready&&open(r)&&g.money>=price(r)&&(g.lastRide!==r.id||g.personality)&&!(g.fullRideCooldown>0&&g.fullRide===r.id)&&(!g.mobility||g.mobility!=='wheelchair'||r.def.slots.some(s=>s.accessible)));
+  const eligible=g=>[...rides.values()].filter(r=>r.ready&&open(r)&&canRide(g,r)&&(g.lastRide!==r.id||g.personality)&&!(g.fullRideCooldown>0&&g.fullRide===r.id));
   // A real ride decision has two outcomes: opt in, then select among suitable interests,
   // or opt out and keep exploring. Use one random draw for both steps.
   function destination(g,random){
@@ -105,8 +108,7 @@ const ParkRides=(()=>{
   }
   function freeSeat(r,g,car=null){const occupied=new Set(r.riders.map(v=>v.seat));const free=r.def.slots.map((s,i)=>({s,i})).filter(({s,i})=>!occupied.has(i)&&(car===null||s.car===car));if(g.mobility==='wheelchair')return free.find(({s})=>s.accessible)?.i??-1;return (free.find(({s})=>!s.accessible)||free[0])?.i??-1}
   function join(g,r){
-   if(g.mobility==='wheelchair'&&!r?.def.slots.some(s=>s.accessible))return false;
-   if(!r?.ready||!open(r)||r.queue.length>=r.queueCapacity||g.money<price(r)||r.queue.at(-1)?.queueS<QUEUE_SPACING)return false;
+   if(!r?.ready||!open(r)||!canRide(g,r)||r.queue.length>=r.queueCapacity||r.queue.at(-1)?.queueS<QUEUE_SPACING)return false;
    g.stage='queue';g.rideId=r.id;g.node=null;g.target=null;g.queueS=0;g.quotedPrice=price(r);g.y=0;Object.assign(g,sample(r.lane,0));r.queue.push(g);return true;
   }
   function discharge(g,r){
@@ -238,7 +240,7 @@ const ParkRides=(()=>{
     }
    }return false;
   }
-  return {sync,destination,join,tick,protects,price,open,setOpen,get rides(){return rides}};
+  return {sync,destination,join,tick,protects,price,open,canRide,setOpen,get rides(){return rides}};
  }
  return {create,lane,sample,seat,trackPose,routeMap,wheelPose};
 })();

@@ -721,7 +721,9 @@
   if(force){
    if(S.preview)S.preview(b,$('structure-preview'));
    const tags=$('structure-tags');
-   tags.replaceChildren(...M.buildingTags(b.id).map(label=>{
+   const labels=M.buildingTags(b.id);
+   if(i.ride?.minAge!=null)labels.push('Ages '+i.ride.minAge+'+');
+   tags.replaceChildren(...labels.map(label=>{
     const chip=document.createElement('li');
     chip.textContent=label;
     return chip;
