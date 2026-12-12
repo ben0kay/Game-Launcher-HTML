@@ -210,3 +210,13 @@ dialog{background:var(--chrome);border:1px solid var(--border);border-radius:12p
 #lounge-occupants span{grid-column:1;font-size:10px;color:#b9dbe6}
 #lounge-occupants button{grid-column:2;grid-row:1/3;min-height:34px;border:1px solid #637e94;background:#29475f;color:#f2f7ff;padding:3px 7px;border-radius:5px;font-size:10px}
 @media(max-width:760px){#lounge-occupants button{min-height:40px}}
+
+.tool[data-cat=carnival],#category-panel[data-category=carnival]{--category:#81e6df;--category-bg:#294f59}
+.carnival-controls{display:grid;gap:5px;font-size:11px}
+.carnival-controls p{margin:0}
+.carnival-controls .carnival-actions{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.carnival-actions button,.carnival-actions input{min-height:34px;border:1px solid #557386;border-radius:6px;background:#213c53;color:#eef9ff;padding:4px 7px}
+.carnival-actions input{width:3.5em}
+@media(max-width:760px) and (orientation:portrait){
+ .bottom-tools{grid-template-columns:repeat(8,minmax(37px,1fr));overflow-x:auto}
+}

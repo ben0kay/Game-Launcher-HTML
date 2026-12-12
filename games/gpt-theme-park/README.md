@@ -203,3 +203,7 @@ The 6 × 4, $4,200 Ferris wheel (`ferris_wheel`) is a gentle family flat ride, w
 ## v0.5.26 — Ferris wheel cabin clearance
 
 Raised the hub and lowered the seats into open-top gondolas, preserving platform-level boarding and leaving room for seated visitor geometry. Ride simulation and price unchanged. Actual visual confirmation remains outstanding.
+
+### Carnival Games
+
+Place Water Blaster Race from **Carnival** with any tile along the booth's front facing a connected plaza path. The booth defaults to four waiting slots, including visitors on their way, and four players per eight-second game. It starts a smaller group after a short wait. Guests pay when admitted to the session. The inspector controls price, waiting capacity, opening and manual servicing. Water Blaster Race runs without assigned staff. Its prize definition is available for future inventory features.

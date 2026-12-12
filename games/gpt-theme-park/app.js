@@ -14,7 +14,7 @@
  function landModeUI(){$('land-mode').hidden=!isLand();$('land-mode').textContent=landMode==='rectangle'?'▧ Rectangle':'✎ Brush';$('land-mode').setAttribute('aria-pressed',String(landMode==='brush'))}
  function extendLandStroke(d,t){if(!d?.plots)return;if(!t||!M.inside(t.x,t.z)){d.last=null;return}M.landStroke(d.plots,d.last||t,t);d.last=t}
  const baseStatus=()=>phone.matches?'Drag to move · Pinch to zoom · Choose a build tool':'Drag to pan · Scroll to zoom · Right-click cancels building';
- function editMode(){return !!trackEdit||!!moving||!!selected||removing||['paths','rides','shops','scenery'].includes(category)}
+ function editMode(){return !!trackEdit||!!moving||!!selected||removing||['paths','rides','shops','carnival','scenery'].includes(category)}
  function isLand(){return selected==='land'}
  function isPath(){return !!selected&&M.items[selected].cat==='paths'}
  function isQueue(){return selected==='queue'}
@@ -147,7 +147,7 @@
  function choose(id){closeStaff();if(!S.available){toast('3D rendering is unavailable on this device');return}if(selected===id){clearTool();return}if(trackEdit)clearTool();selected=id;removing=false;rotation=0;pathDrag=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','false');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed',String(b.dataset.build===id));canvas.classList.add('building');syncPlacement();updateGhost();invalidate()}
  const sceneryThumbs=new Map();let sceneryGroup='trees';
  function makeItem(c,id,name,subtitle){const row=document.createElement('button');row.type='button';row.className='item';const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');const illustrated=id&&['garden','plaza','queue','carousel','ferris_wheel','coaster','splash','lemonade','burger','balloon_shop','tree','flower','bench'].includes(id);icon.setAttribute('class',illustrated?'item-art':'icon');icon.setAttribute('aria-hidden','true');const use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href',illustrated?'#art-'+id:'#i-'+c.icon);icon.append(use);const text=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=name;small.textContent=subtitle;text.append(strong,small);
-  let art=icon;if(id&&M.items[id]?.cat==='scenery'&&S.preview){let src=sceneryThumbs.get(id);if(!src){const cv=document.createElement('canvas');cv.width=128;cv.height=80;try{S.preview({id,x:0,z:0,rot:0},cv);src=cv.toDataURL();sceneryThumbs.set(id,src)}catch{}}if(src){art=document.createElement('img');art.className='scenery-thumb';art.src=src;art.alt='';art.draggable=false}}
+  let art=icon;if(id&&['scenery','carnival'].includes(M.items[id]?.cat)&&S.preview){let src=sceneryThumbs.get(id);if(!src){const cv=document.createElement('canvas');cv.width=128;cv.height=80;try{S.preview({id,x:0,z:0,rot:0},cv);src=cv.toDataURL();sceneryThumbs.set(id,src)}catch{}}if(src){art=document.createElement('img');art.className='scenery-thumb';art.src=src;art.alt='';art.draggable=false}}
   row.append(art,text);
   if(id){
    const labels=M.buildingTags(id).join(' › ');
@@ -497,6 +497,25 @@
    row.info.textContent='Stamina '+Math.round(worker.stamina)+'% · Happiness '+Math.round(worker.mood)+'%';
   }
  }
+ function paintCarnival(game,force){
+  const playing=game.players.length,waiting=game.waiting.length,def=game.def;
+  $('carnival-status').textContent=game.build.open===false?
+   (game.evacuating?'Closing · finishing the session':'Closed'):
+   !game.ready?'Connect the front to gate-connected plaza paving':
+   ParkCarnival.condition(game)<def.maintenance.threshold?'Maintenance needed':
+   playing?'Game in progress':waiting?'Waiting to start':'Ready for players';
+  $('carnival-counts').textContent=playing+' / '+def.capacity+' playing · '+waiting+' / '+ParkCarnival.limit(game)+' waiting or on their way';
+  $('carnival-stats').textContent=game.sessions+' games · $'+game.revenue+' revenue · '+Math.round(ParkCarnival.condition(game))+'% condition';
+  $('carnival-staffing').textContent=def.staffRequired?def.staffRequired+' staff required':'Self-service';
+  $('carnival-open').textContent=game.build.open===false?'Open game':'Close game';
+  $('carnival-service').textContent='Service · $'+def.maintenance.cost;
+  $('carnival-service').disabled=!!playing||ParkCarnival.condition(game)>=100||state.cash<def.maintenance.cost;
+  if(force||document.activeElement!==$('carnival-price'))$('carnival-price').value=ParkCarnival.price(game);
+  if(force||document.activeElement!==$('carnival-wait'))$('carnival-wait').value=ParkCarnival.limit(game);
+ }
+ function currentCarnival(){
+  return selectedStructure&&visitors.carnival.games.get(M.ownerKey(selectedStructure));
+ }
  function paintStructure(force=false){
   const b=selectedStructure;if(!b)return;
   const i=M.items[b.id],r=visitors.rides.rides.get(M.ownerKey(b));
@@ -510,13 +529,19 @@
    }));
    tags.hidden=!tags.children.length;
   }
-  const stateName=M.buildingState(b,r),indicator=$('building-state');
+  const game=visitors.carnival.games.get(M.ownerKey(b));
+  const stateName=M.buildingState(b,r||game),indicator=$('building-state');
   indicator.dataset.state=stateName;
   indicator.textContent={active:'Active',closing:b.open===false?'Closing':'Reopening',closed:'Closed',
    broken:'Broken down',construction:'Under construction',setup:'Awaiting access'}[stateName];
   $('structure-name').textContent=i.name;$('structure-size').textContent=i.w+' × '+i.h+' tiles';
   $('recruitment-open').hidden=!i.recruitment||M.constructing(b);
-  $('ride-controls').hidden=!r;$('structure-basic').hidden=!!r;
+  $('ride-controls').hidden=!r;$('structure-basic').hidden=!!r||!!game;
+  $('carnival-controls').hidden=!game;
+  if(game){
+   $('shop-visit-controls').hidden=true;$('lounge-inspector').hidden=true;
+   paintCarnival(game,force);return;
+  }
   const shop=visitors.shops.shops.get(M.ownerKey(b));
   const indoor=i.service?.indoor;
   $('shop-visit-controls').hidden=!indoor;
@@ -574,6 +599,28 @@
  $('track-undo').onclick=undoPoint;
  $('land-mode').onclick=()=>{if(!isLand())return;pathDrag=null;landMode=landMode==='rectangle'?'brush':'rectangle';landModeUI();lastPointer=null;updateGhost();invalidate()};
  $('ride-price').addEventListener('change',()=>{if(!selectedStructure)return;const n=Number($('ride-price').value);if(Number.isFinite(n))selectedStructure.price=Math.max(0,Math.min(100,Math.round(n)));paintStructure(true)});
+ $('carnival-open').onclick=()=>{
+  const game=currentCarnival();if(!game)return;
+  game.build.open=game.build.open===false;
+  game.evacuating=!game.build.open&&!!(game.players.length||game.exiting.length||game.waiting.some(e=>e.arrival));
+  paintStructure();invalidate();
+ };
+ $('carnival-service').onclick=()=>{
+  const game=currentCarnival();
+  if(game&&visitors.carnival.service(game,state)){paintClock();paintStructure();invalidate()}
+ };
+ $('carnival-price').onchange=()=>{
+  const game=currentCarnival(),value=$('carnival-price').valueAsNumber;
+  if(game&&Number.isFinite(value))game.build.price=Math.max(0,Math.min(100,Math.round(value)));
+  paintStructure(true);
+ };
+ $('carnival-wait').onchange=()=>{
+  const game=currentCarnival(),value=$('carnival-wait').valueAsNumber;
+  if(game&&Number.isFinite(value)){
+   game.build.waitLimit=Math.max(1,game.waiting.length,Math.min(8,Math.round(value)));
+  }
+  paintStructure(true);
+ };
  $('ride-open').onclick=()=>{
   if(!selectedStructure)return;
   const r=visitors.rides.rides.get(M.ownerKey(selectedStructure));
@@ -671,7 +718,7 @@
  if(inPark&&run){visitors.setCap(phone.matches?20:36);visitors.tick(dt*state.speed);crew.tick(dt*state.speed);if(crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||now-lastGuestPaint>=500){dirty=true}if(now-lastGuestPaint>=500){lastGuestPaint=now;paintGuests();paintStructure();paintStaff();if(selectedGuest!==null)paintGuestDetail()}state.minutes+=dt*2*state.speed;if(buildingProjects.length){dirty=true;if(M.finishConstruction(buildingProjects,state.minutes)){rebuild();paintStructure()}}const m=Math.floor(state.minutes);if(m!==lastMinute){lastMinute=m;paintClock();dirty=true}}
  if(!inPark&&run&&settings.motion){angle=(angle+dt*.15)%(Math.PI*2);dirty=true}
  const hadFX=!!fx;fx=inPark?pathFX.frame(now,settings.pathMotion):null;if(fx||hadFX)dirty=true;
- if(dirty){lastTriangles=S.draw(!inPark,angle,settings.quality,state.builds,ghost,editMode(),revision,fx,worldPeople(),settings.motion&&!reduced,visitors.rides.rides,selectedStructure,state.minutes,visitors.transport?.vehicles||[],state.parcels,isLand())||0;renderCount++;paintRideMarkers();paintThoughts();paintStaffMarkers();if(selectedGuest!==null)paintGuestRoute(now,run);dirty=false}
+ if(dirty){lastTriangles=S.draw(!inPark,angle,settings.quality,state.builds,ghost,editMode(),revision,fx,worldPeople(),settings.motion&&!reduced,visitors.rides.rides,selectedStructure,state.minutes,visitors.transport?.vehicles||[],state.parcels,isLand(),visitors.carnival.games)||0;renderCount++;paintRideMarkers();paintThoughts();paintStaffMarkers();if(selectedGuest!==null)paintGuestRoute(now,run);dirty=false}
  if(inPark){if(!perfStart)perfStart=now;if(now-perfStart>=800){$('perf-fps').textContent=Math.round(renderCount*1000/Math.max(1,now-perfStart))+' FPS';$('perf-tris').textContent=lastTriangles.toLocaleString('en-US')+' tris';renderCount=0;perfStart=now}}
  if(fx||(!inPark&&run&&settings.motion)||inPark&&run&&(crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||buildingProjects.length)&&!phone.matches)raf=requestAnimationFrame(frame);
  else if(inPark)wake=setTimeout(()=>{wake=0;raf=requestAnimationFrame(frame)},run&&(crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||buildingProjects.length)?17:180);

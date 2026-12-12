@@ -1,0 +1,205 @@
+'use strict';
+
+// Walk-up games use the public path graph. A waiting slot is claimed before
+// travel and retained until boarding, cancellation or a reservation timeout.
+const ParkCarnival=(()=>{
+ const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js');
+ const R=typeof ParkRides!=='undefined'?ParkRides:require('./rides.js');
+ const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
+ const center=k=>{const p=M.tilePosition(k);return {x:p.x*2+1,z:p.z*2+1}};
+ const local=(f,x,z)=>({x:f.x+f.dz*x+f.dx*z,z:f.z-f.dx*x+f.dz*z});
+ const price=g=>g.build.price??g.def.price;
+ const limit=g=>g.build.waitLimit??g.def.waitLimit;
+ const condition=g=>g.build.condition??100;
+ function walk(person,p,dt){
+  const x=p.x-person.x,z=p.z-person.z,d=Math.hypot(x,z),step=Needs.walkingPace(person)*dt;
+  if(d>0){person.heading=Math.atan2(x,z);person.walk+=Math.min(d,step)*5;}
+  if(d<=step){Object.assign(person,p);return true;}
+  person.x+=x/d*step;person.z+=z/d*step;return false;
+ }
+ function create(random=Math.random,staffCount=()=>0){
+  let games=new Map(),net;
+  const requests=new Map();
+  const available=g=>g.ready&&g.build.open!==false&&condition(g)>=g.def.maintenance.threshold&&staffCount(g.build)>=g.def.staffRequired;
+
+  function finishWalk(person,key){
+   Object.assign(person,center(key),{node:key,target:null,previous:-1,stage:'wandering',carnivalId:null,turnWait:0});
+  }
+  function cancel(entry){
+   const person=entry.person;
+   requests.delete(person);
+   if(person.stage==='headingCarnival'){
+    person.stage='wandering';
+   }
+   person.carnivalId=null;
+   person.carnivalCooldown=8;
+  }
+  function sync(builds,network){
+   net=network;
+   const next=new Map();
+   const plazas=new Set(builds.filter(b=>b.id==='plaza').map(M.tileKey));
+   for(const build of builds){
+    const def=M.items[build.id]?.carnival;
+    if(!def)continue;
+    const id=M.ownerKey(build),front=M.shopFront(build),old=games.get(id);
+    const frontage=M.frontageTiles(front),width=frontage.length;
+    const access=frontage.find(tile=>M.inside(tile.x,tile.z)&&plazas.has(M.tileKey(tile))&&net.distance[M.tileKey(tile)]>=0);
+    let entry=access?M.tileKey(access):null;
+    // Keep the existing outlet for anyone physically at the booth.
+    if(old?.build===build&&old.entry!==null&&plazas.has(old.entry)&&net.distance[old.entry]>=0)entry=old.entry;
+    const game=old?.build===build?old:{id,waiting:[],players:[],exiting:[],time:0,load:0,flash:0,winner:-1,sessions:build.carnivalSessions??0,revenue:build.carnivalRevenue??0};
+    Object.assign(game,{build,def,front,width,entry,ready:entry!==null,route:entry===null?null:R.routeMap(net,entry)});
+    next.set(id,game);
+   }
+   for(const [id,game] of games){
+    if(next.get(id)===game)continue;
+    for(const entry of game.waiting)cancel(entry);
+   }
+   games=next;
+  }
+  function reachable(person,g){
+   const node=person.target??person.node;
+   return node!==null&&(node===g.entry||g.route?.[node]>=0);
+  }
+  function qualifies(person,g){
+   return person.inside&&person.stage==='wandering'&&!(person.carnivalCooldown>0)&&person.money>=price(g)&&reachable(person,g);
+  }
+  function reserve(leader,guests,optional=false){
+   if(!games.size||!leader.inside||leader.stage!=='wandering'||leader.carnivalCooldown>0)return false;
+   const candidates=[...games.values()].filter(g=>available(g)&&g.waiting.length<limit(g)&&qualifies(leader,g));
+   if(!candidates.length)return false;
+   const personality=leader.personality;
+   const appeal=g=>1+g.def.appeal.reduce((sum,tag)=>sum+(personality?.[tag]??(tag==='competitive'?personality?.activity??0:0)),0)/g.def.appeal.length;
+   let pick=random()*candidates.reduce((sum,g)=>sum+appeal(g),0);
+   const game=candidates.find(g=>(pick-=appeal(g))<0)||candidates.at(-1);
+   const budget=Math.min(1,leader.money/Math.max(1,price(game)*2));
+   if(optional&&random()>=(.19+.38*(appeal(game)-1))*budget)return false;
+   const room=Math.min(game.def.capacity,limit(game)-game.waiting.length);
+   const party=[leader];
+   if(leader.family&&leader.groupId!=null){
+    for(const guest of guests){
+     if(party.length>=room)break;
+     if(guest!==leader&&guest.groupId===leader.groupId&&(guest.target??guest.node)===(leader.target??leader.node)&&qualifies(guest,game))party.push(guest);
+    }
+   }
+   for(const person of party){
+    const booking={person,party:leader.id,game,remaining:32,arrival:false,settled:false};
+    game.waiting.push(booking);requests.set(person,booking);
+    person.carnivalId=game.id;person.stage='headingCarnival';person.thought='carnivalWait';
+    if(person.target==null)advance(person);
+   }
+   return true;
+  }
+  function advance(person){
+   const request=requests.get(person),game=request?.game;
+   if(!game||!available(game)||!reachable(person,game)){
+    if(request){game.waiting.splice(game.waiting.indexOf(request),1);cancel(request);}
+    else{person.stage='wandering';person.carnivalId=null;}
+    return false;
+   }
+   if(person.node===game.entry){
+    request.arrival=true;person.stage='carnivalWait';person.target=null;return true;
+   }
+   person.target=game.route[person.node];
+   return true;
+  }
+  function sendOut(game,person){
+   requests.delete(person);
+   person.stage='carnivalExit';person.carnivalCooldown=Math.max(person.carnivalCooldown??0,8);
+   game.exiting.push(person);
+  }
+  function begin(game,entries,pay){
+   game.time=0;game.flash=0;game.winner=-1;
+   const rates=entries.map(()=>.62+random()*.38),fastest=Math.max(...rates);
+   game.players=entries.map(({person},slot)=>{
+    const cost=price(game);person.money-=cost;if(cost)pay(cost);
+    game.revenue+=cost;game.build.carnivalRevenue=game.revenue;requests.delete(person);
+    person.stage='carnivalPlay';person.thought='carnivalPlay';
+    return {person,slot,rate:rates[slot]/fastest,progress:0,settled:false};
+   });
+  }
+  function tick(dt,pay){
+   for(const game of games.values()){
+    const {def,front}=game;
+    game.flash=Math.max(0,game.flash-dt);
+    const accepts=available(game);
+    for(let i=game.waiting.length-1;i>=0;i--){
+     const entry=game.waiting[i],person=entry.person;
+     entry.remaining-=dt;
+     if(!accepts||person.money<price(game)||(!entry.arrival&&(entry.remaining<=0||person.stage!=='headingCarnival'||!reachable(person,game)))){
+      game.waiting.splice(i,1);
+      if(entry.arrival)sendOut(game,person);else cancel(entry);
+     }
+    }
+    for(let i=0;i<game.waiting.length;i++){
+     const e=game.waiting[i];
+     if(e.arrival)e.settled=walk(e.person,local(front,(i%4-1.5)*.78,front.edge-.48-Math.floor(i/4)*.52),dt);
+    }
+    if(game.players.length){
+     let seated=true;
+     for(const p of game.players){
+      const position=local(front,stationX(game.width,def.capacity,p.slot),.56);
+      if(!p.settled)p.settled=walk(p.person,position,dt);
+      if(p.settled)p.person.heading=Math.atan2(-front.dx,-front.dz);
+      seated&&=p.settled;
+     }
+     if(seated){
+      game.time+=dt;
+      for(const p of game.players)p.progress=Math.min(1,game.time/def.seconds*p.rate);
+      if(game.time>=def.seconds-1e-6){
+       const winner=game.players.reduce((best,p)=>p.rate>best.rate?p:best);
+       game.winner=winner.slot;game.flash=2;game.sessions++;game.build.carnivalSessions=game.sessions;
+       game.build.condition=Math.max(0,condition(game)-def.maintenance.wear);
+       for(const p of game.players){
+        Needs.relieve(p.person,'stamina',-def.staminaCost);
+        Needs.applyEvent(p.person,{moodBonus:def.enjoyment+(p===winner?def.winBonus:0),visitRelief:6});
+        p.person.carnivalCooldown=24;p.person.thought=p===winner?'carnivalWin':'enjoyed';
+        sendOut(game,p.person);
+       }
+       game.players=[];
+      }
+     }
+    }else if(accepts&&game.flash<=0){
+     const ready=game.waiting.filter(e=>e.settled);
+     game.load=ready.length?game.load+dt:0;
+     const parties=new Map();
+     for(const entry of game.waiting){
+      if(!parties.has(entry.party))parties.set(entry.party,[]);
+      parties.get(entry.party).push(entry);
+     }
+     const entries=[];
+     for(const party of parties.values()){
+      const settled=party.filter(entry=>entry.settled);
+      if((settled.length===party.length||game.load>=6)&&settled.length<=def.capacity-entries.length)entries.push(...settled);
+     }
+     if(entries.length&&(entries.length>=def.capacity||game.load>=3)){
+      game.waiting=game.waiting.filter(e=>!entries.includes(e));game.load=0;
+      begin(game,entries,pay);
+     }
+    }
+    for(let i=game.exiting.length-1;i>=0;i--){
+     const person=game.exiting[i];
+     if(!walk(person,center(game.entry),dt))continue;
+     finishWalk(person,game.entry);game.exiting.splice(i,1);
+    }
+    game.evacuating=game.build.open===false&&!!(game.players.length||game.exiting.length||game.waiting.some(e=>e.arrival));
+   }
+  }
+  function protects(build,alternateNet){
+   for(const game of games.values()){
+    const present=game.players.length||game.exiting.length||game.waiting.some(e=>e.arrival);
+    if(present&&(game.build===build||(alternateNet&&alternateNet.distance[game.entry]<0)))return true;
+   }
+   return false;
+  }
+  function service(game,state){
+   const cost=game.def.maintenance.cost;
+   if(game.players.length||condition(game)>=100||state.cash<cost)return false;
+   state.cash-=cost;game.build.condition=100;return true;
+  }
+  return {sync,reserve,advance,tick,protects,available,service,get games(){return games}};
+ }
+ const stationX=(width,capacity,slot)=>(slot-(capacity-1)/2)*(width*1.65/capacity);
+ return {create,stationX,local,price,limit,condition};
+})();
+if(typeof module!=='undefined')module.exports=ParkCarnival;

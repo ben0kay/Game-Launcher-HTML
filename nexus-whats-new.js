@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-11-gpt-theme-park-carnival-games","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.27 adds the Carnival Games category and Water Blaster Race, with plaza access, short reserved lines and four animated stations.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-11-gpt-theme-park-ferris-cabins","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.26 refines Ferris wheel gondola seating and headroom while retaining indexed boarding.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-ferris-wheel","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.25 adds a 16-seat Ferris wheel with incremental gondola boarding, full-revolution trips and shared ride controls.","href":"arcade.html"},
   {"id":"2026-12-11-gpt-theme-park-visitor-age-profiles","date":"2026-12-11","area":"Arcade","summary":"GPT Theme Park v0.5.24 adds age-based visitor personalities, ride appeal preferences and shared visitor and staff stamina.","href":"games/gpt-theme-park/index.html"},
