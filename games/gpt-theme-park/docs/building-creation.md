@@ -30,3 +30,7 @@ Use existing inspector, placement preview, tags, move/trash and construction cou
 - Mesh cache reuse, no non-finite vertices, no duplicate IDs, offline cache/script version parity.
 - Test actual PC and mobile appearance and controls where possible. Add focused regression under tests/test-gpt-theme-park-*.cjs; advance the construction clock explicitly in fixtures that need completed buildings.
 - Update README, ROADMAP, Nexus What's New and AGENTS/standards if changing a shared contract.
+
+### Indoor need-driven facilities
+
+Declare `service.indoor:true`, a nonempty `effects` object for need-driven repeat visits, optional `queueCapacity` (zero by default), `doorInset`, and `seekingThought`/`waitingThought`/`servedThought`. Browsing-only services use empty effects and retain one-visit behavior. Shared FIFO queue uses a recessed front apron with two columns; fit declared queue capacity to physical space (current six slots on a 2×2 asset). Optional `service.gender` is an eligibility filter for future facilities; omit for universal access. Use shared price quotes, indoor occupancy and exit protection; never create a separate toilet AI or renderer.

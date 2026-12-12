@@ -44,6 +44,38 @@ const ParkScene=(()=>{
  if(part!=='station'){roof(x,1.94,z,3.12,2.76,.72,roofColor);for(let i=0;i<6;i++)box(x-.9+i*.36,1.72,z+1.37,.35,.13,.68,i%2?palette.cream:awningColor);if(finial)sphere(x,2.72,z,.25,.3,.25,palette.gold)}
  }
  // Walk-in gift shop: shell and finishing geometry share the construction clock.
+ // Accessible universal restroom: recessed front forecourt with two waiting
+ // columns. Shell and roof share the same geometry in preview and construction.
+ function restroom(x,z,part){
+  const cream='#e9e3d4',teal='#407c87',dark='#325d6b',tile='#c7d9d6',gold='#e9c78c';
+  if(part!=='track'){
+   box(x,.025,z,3.78,.10,3.78,'#bcb9a5');
+   box(x,.13,z,3.56,.06,3.56,tile);
+   box(x,.19,z-1.62,3.48,2.42,.20,cream);
+   for(const side of [-1,1]){
+    box(x+side*1.64,.19,z-.43,.20,2.42,2.58,cream);
+    box(x+side*1.02,.19,z+.76,1.24,2.42,.20,cream);
+    box(x+side*1.02,.19,z+.88,1.23,.58,.06,teal);
+    box(x+side*1.08,1.78,z+.88,.63,.42,.055,'#8db9bd');
+    for(let i=0;i<3;i++){
+     box(x+side*.95,.25,z+1.77-i*.38,.67,.035,.29,'#e6eee4');
+    }
+   }
+   box(x,.19,z+.69,.86,2.08,.10,'#344e68');
+   box(x,.19,z+.58,.70,1.94,.09,'#547f85');
+   box(x,2.27,z+.76,3.48,.34,.20,dark);
+  }
+  if(part!=='station'){
+   box(x,2.61,z-.37,3.72,.19,2.83,teal);
+   roof(x,2.80,z-.37,3.75,2.85,.38,dark);
+   box(x,2.16,z+1.08,1.42,.12,.66,teal);
+   box(x,2.35,z+.91,1.26,.48,.11,'#f3f5e8');
+   // WC lettering uses simple strokes, no textures or extra draw calls.
+   const line=(a,b)=>rod([x+a[0],2.47+a[1],z+.98],[x+b[0],2.47+b[1],z+.98],.024,dark,4);
+   for(const [a,b] of [[[-.48,.21],[-.39,0]],[[-.39,0],[-.30,.13]],[[-.30,.13],[-.21,0]],[[-.21,0],[-.12,.21]],[[.39,.20],[.12,.20]],[[.12,.20],[.12,0]],[[.12,0],[.39,0]]])line(a,b);
+   for(const side of [-1,1])box(x+side*.83,2.34,z+.90,.09,.42,.09,gold);
+  }
+ }
  function balloonShop(x,z,part){
   const plum='#795d9d',cream='#f7e2c2',pink='#d97697',teal='#4ca9ad',gold='#e8ba67';
   if(part==='site'){
@@ -1031,6 +1063,7 @@ const ParkScene=(()=>{
   for(const offset of [-.44,0,.44])box(x+offset,2.10,z+1.74,.23,.12,.06,'#f4cf75');
   break;
  }
+ case 'restroom':restroom(x,z,part);break;
  case 'balloon_shop':delays=balloonShop(x,z,part);break;
  case 'burger':{
   if(part!=='track'&&!paving)disk(x+.25,z+.18,1.85,1.8,'#78b64e');

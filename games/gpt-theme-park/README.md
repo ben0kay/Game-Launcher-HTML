@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.55
+# GPT Theme Park — v0.5.56
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -315,3 +315,7 @@ Thrill, gentle and family preferences use a bounded logit-normal distribution (G
 ## v0.5.55 — Bulldozer cursor
 
 The existing demolition tool pressed state drives a local 32px yellow bulldozer cursor with a blade-side hotspot. It restores the normal cursor when leaving demolition mode, and camera drags retain the existing gesture cursor. Touch input and demolition behavior are unchanged. Browser visual verification outstanding.
+
+## v0.5.56 — Universal toilet and indoor queues
+
+Food & shops includes a 2×2 universal toilet ($500, free by default, four indoor spaces, five-second service, six waiting slots, three-second construction). Need-driven indoor services now participate in the ordinary need search, can be revisited after the need returns, and support FIFO frontage queues and optional gender eligibility metadata. The same indoor disappearance, accepted fee, need relief, safe exit and demolition protection are reused. Browsing shops retain their previous one-visit behavior and no queue unless declared. Inspector shows occupancy and waiting count. No dedicated queue tiles needed; future separate facilities can extend the same metadata. Live visual verification outstanding.

@@ -161,7 +161,7 @@
  function clearTool(){pendingDemolition=null;trackEdit=null;moving=null;$('track-undo').hidden=true;$('access-legend').hidden=true;selected=null;removing=false;rotation=0;manualRotation=false;ghost=null;pathDrag=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','true');canvas.classList.remove('building');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed','false');syncPlacement();statusText(baseStatus());invalidate()}
  function choose(id){closeStaff();if(!S.available){toast('3D rendering is unavailable on this device');return}if(selected===id){clearTool();return}if(trackEdit)clearTool();selected=id;removing=false;rotation=0;manualRotation=false;pathDrag=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','false');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed',String(b.dataset.build===id));canvas.classList.add('building');syncPlacement();updateGhost();invalidate()}
  const sceneryThumbs=new Map();let sceneryGroup='trees';
- function makeItem(c,id,name,subtitle){const row=document.createElement('button');row.type='button';row.className='item';const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');const illustrated=id&&['garden','plaza','queue','carousel','ferris_wheel','coaster','splash','lemonade','burger','balloon_shop','tree','flower','bench'].includes(id);icon.setAttribute('class',illustrated?'item-art':'icon');icon.setAttribute('aria-hidden','true');const use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href',illustrated?'#art-'+id:'#i-'+c.icon);icon.append(use);const text=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=name;small.textContent=subtitle;text.append(strong,small);
+ function makeItem(c,id,name,subtitle){const row=document.createElement('button');row.type='button';row.className='item';const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');const illustrated=id&&['garden','plaza','queue','carousel','ferris_wheel','coaster','splash','lemonade','burger','balloon_shop','restroom','tree','flower','bench'].includes(id);icon.setAttribute('class',illustrated?'item-art':'icon');icon.setAttribute('aria-hidden','true');const use=document.createElementNS('http://www.w3.org/2000/svg','use');use.setAttribute('href',illustrated?'#art-'+id:'#i-'+c.icon);icon.append(use);const text=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');strong.textContent=name;small.textContent=subtitle;text.append(strong,small);
   let art=icon;if(id&&['scenery','carnival'].includes(M.items[id]?.cat)&&S.preview){let src=sceneryThumbs.get(id);if(!src){const cv=document.createElement('canvas');cv.width=128;cv.height=80;try{S.preview({id,x:0,z:0,rot:0},cv);src=cv.toDataURL();sceneryThumbs.set(id,src)}catch{}}if(src){art=document.createElement('img');art.className='scenery-thumb';art.src=src;art.alt='';art.draggable=false}}
   row.append(art,text);
   if(id){
@@ -693,7 +693,8 @@
   }
   const game=visitors.carnival.games.get(M.ownerKey(b));
   const construction=M.constructionStatus(b,state.minutes);
-  const stateName=M.buildingState(b,r||game),indicator=$('building-state');
+  const serviceState=i.service?visitors.facilities.get(M.ownerKey(b)):null;
+  const stateName=M.buildingState(b,r||game||(serviceState?{ready:serviceState.available}:null)),indicator=$('building-state');
   indicator.dataset.state=stateName;
   indicator.textContent={active:'Active',closing:b.open===false?'Closing':'Reopening',closed:'Closed',
    broken:'Broken down',construction:'Under construction',setup:'Awaiting access'}[stateName];
@@ -723,10 +724,11 @@
    const capacity=visitors.shops.capacity(shop),duration=visitors.shops.duration(shop);
    const project=M.constructionStatus(b,state.minutes);
    const occupied=shop.indoorGuests.length;
-   $('structure-basic').textContent=project?'Building shop · '+constructionETA(project):
+   $('structure-basic').textContent=project?'Under construction · '+constructionETA(project):
     !shop.access?'Face the entrance toward a path connected to the park gate':
-    occupied>=capacity?'Full · Visitors will choose another activity':'Open for browsing';
-   $('shop-occupancy').textContent=occupied+' / '+capacity+' occupied';
+    b.open===false?'Closed':occupied>=capacity?(visitors.shops.queueCapacity(shop)&&shop.line.length<visitors.shops.queueCapacity(shop)?'Full · Waiting area available':'Full · Visitors will choose another activity'):(Object.keys(shop.def.effects||{}).length?'Open for service':'Open for browsing');
+   const waiting=visitors.shops.queueCapacity(shop);
+   $('shop-occupancy').textContent=occupied+' / '+capacity+' occupied'+(waiting?' · '+shop.line.length+' / '+waiting+' waiting · '+shop.served+' served':'');
    if(force){
     $('visitCapacity').value=capacity;
     $('visitSeconds').value=duration;

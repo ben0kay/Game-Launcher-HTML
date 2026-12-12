@@ -29,12 +29,18 @@ const ParkShops=(()=>{
   if(d>step){g.x+=dx/d*step;g.z+=dz/d*step;return false}
   g.x=p.x;g.z=p.z;return true;
  }
+ const needDriven=def=>Object.keys(def.effects||{}).length>0;
+ const queueCapacity=shop=>shop.def.indoor?Math.max(0,shop.def.queueCapacity||0):0;
+ const eligible=(g,def)=>!def.gender||g.gender===def.gender;
  const price=shop=>M.guestPrice(shop.build)??shop.def.price;
  const capacity=shop=>shop.build.visitCapacity??shop.def.capacity;
  const duration=shop=>shop.build.visitSeconds??shop.def.seconds;
  function canEnter(g,shop){
-  if(!shop?.access||shop.build.open===false||M.constructing(shop.build)||g.money<price(shop))return false;
-  if(shop.def.indoor)return shop.indoorGuests.length<capacity(shop)&&g.lastIndoorShop!==shop.id;
+  if(!shop?.access||shop.build.open===false||M.constructing(shop.build)||g.money<price(shop)||!eligible(g,shop.def))return false;
+  if(shop.def.indoor){
+   if(needDriven(shop.def)?!wantsEffect(g,shop.def):g.lastIndoorShop===shop.id)return false;
+   return (!shop.line.length&&shop.indoorGuests.length<capacity(shop))||shop.line.length<queueCapacity(shop);
+  }
   return shop.line.length<capacity(shop)&&wantsEffect(g,shop.def);
  }
  function leaveShop(shop,g,waypoints){
@@ -51,6 +57,9 @@ const ParkShops=(()=>{
   shop.served++;shop.revenue+=fee;
   if(fee)pay(fee);
  }
+ // Queue slots occupy the facility's recessed frontage, not the public graph.
+ function waitingPosition(shop,i){const {x,z,dx,dz,edge}=shop.front,side=(i%2?1:-1)*.95,depth=edge-.23-Math.floor(i/2)*.38;return {x:x+dx*depth+dz*side,z:z+dz*depth-dx*side}}
+ function enterIndoor(shop,g){g.stage='shopEntry';g.serviceTime=duration(shop);g.thought=shop.def.seekingThought||'browsing';shop.indoorGuests.push(g)}
  function create() {
   let shops=new Map(),activeServices=defaultServices,indoorShops=[];
   const wantsService=g=>activeServices.some(def=>wantsEffect(g,def));
@@ -59,24 +68,25 @@ const ParkShops=(()=>{
    for(const build of builds){
     const def=M.items[build.id]?.service;
     if(!def)continue;
-    if(!def.indoor)offered.add(def);
+    if(!def.indoor||needDriven(def))offered.add(def);
     const id=M.ownerKey(build),point=access(build,net);
     const previous=shops.get(id);
     const shop=previous?.build===build?previous:{id,line:[],indoorGuests:[],departing:[],served:0,revenue:0};
     Object.assign(shop,{build,def,front:M.shopFront(build),access:point,route:point?R.routeMap(net,point.entry):null});
     if(def.indoor){
      const {x,z,dx,dz,edge}=shop.front;
-     shop.door={x:x+dx*(edge-.55),z:z+dz*(edge-.55)};
+     const inset=def.doorInset??.55;
+     shop.door={x:x+dx*(edge-inset),z:z+dz*(edge-inset)};
     }
     next.set(id,shop);
    }
    shops=next;
    activeServices=[...offered];
-   indoorShops=[...next.values()].filter(shop=>shop.def.indoor);
+   indoorShops=[...next.values()].filter(shop=>shop.def.indoor&&!needDriven(shop.def));
   }
   function destination(g,random,indoor=false) {
    if(indoor&&!indoorShops.length)return null;
-   const candidates=indoor?indoorShops:[...shops.values()].filter(shop=>!shop.def.indoor);
+   const candidates=indoor?indoorShops:[...shops.values()].filter(shop=>!shop.def.indoor||needDriven(shop.def));
    const choices=candidates.filter(shop=>canEnter(g,shop)&&
     (g.node===shop.access.entry||shop.route[g.node]>=0));
    return choices[Math.floor(random()*choices.length)]||null;
@@ -85,10 +95,9 @@ const ParkShops=(()=>{
    if(!canEnter(g,shop)||g.node!==shop.access.entry)return false;
    g.shopQuote=price(shop);
    if(shop.def.indoor){
-    g.stage='shopEntry';g.shopId=shop.id;g.target=null;
-    g.shopExit=shop.access.entry;g.serviceTime=duration(shop);
-    g.thought='browsing';
-    shop.indoorGuests.push(g);
+    g.shopId=shop.id;g.target=null;g.shopExit=shop.access.entry;
+    if(!shop.line.length&&shop.indoorGuests.length<capacity(shop))enterIndoor(shop,g);
+    else {g.stage='shopLine';g.thought=shop.def.waitingThought||'browsing';shop.line.push(g)}
     return true;
    }
    g.stage='shopLine';g.shopId=shop.id;g.target=null;g.shopExit=shop.access.exit;g.serviceTime=0;g.y=.15;
@@ -112,10 +121,17 @@ const ParkShops=(()=>{
      }
      g.serviceTime-=dt;
      if(g.serviceTime>1e-6)continue;
-     g.lastIndoorShop=shop.id;
+     if(!needDriven(shop.def))g.lastIndoorShop=shop.id;
      completeService(shop,g,pay);
      shop.indoorGuests.splice(i,1);
      leaveShop(shop,g,[]);
+    }
+    if(shop.def.indoor){
+     // Cancel waiting guests safely; admitted guests finish their accepted service.
+     for(let i=shop.line.length-1;i>=0;i--){const g=shop.line[i];if(g.departureReason||shop.build.open===false||M.constructing(shop.build)){shop.line.splice(i,1);delete g.shopQuote;g.shopCooldown=6;leaveShop(shop,g,[])}}
+     while(shop.line.length&&shop.indoorGuests.length<capacity(shop))enterIndoor(shop,shop.line.shift());
+     for(let i=0;i<shop.line.length;i++){const g=shop.line[i];walk(g,waitingPosition(shop,i),dt);g.heading=Math.atan2(-shop.front.dx,-shop.front.dz)}
+     continue;
     }
     for(let i=0;i<shop.line.length;i++){
      const g=shop.line[i],side=-.2-i*1.2;
@@ -139,7 +155,7 @@ const ParkShops=(()=>{
    }
    return false;
   }
-  return {sync,wantsService,destination,canEnter,join,tick,protects,price,capacity,duration,get shops(){return shops}};
+  return {sync,wantsService,destination,canEnter,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
  }
  return {create};
 })();
