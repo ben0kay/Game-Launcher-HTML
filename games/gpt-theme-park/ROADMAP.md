@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.52 This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.54. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -507,3 +507,5 @@ Staff retreat and vast grounds (v0.5.50): 5 × 3 staff-only lounge with ten rest
 Path audio timing (v0.5.52): early drop-start cues, tighter 120 ms rolling groups and shorter quiet samples; no animation speed or gameplay changes.
 
 **Bulldozer QoL — v0.5.53**: dedicated bottom toolbar, single safe path removal, confirmed buildings and filled drag rectangles, shared atomic demolition planner with access protections.
+
+Natural personalities (v0.5.54): continuous bounded ride preference distributions with rare extreme tails; ride selection weighting and admission suitability remain separate follow-up work.

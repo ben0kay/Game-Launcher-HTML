@@ -87,16 +87,36 @@ const ParkVisitors=(()=>{
   {before:65,label:'Adult',scale:1,pace:1,activity:1,staminaUse:1,recovery:1,thrill:.65,gentle:.67,family:.73,appetite:1,patience:1,outing:92},
   {before:Infinity,label:'Older adult',scale:1,pace:.87,activity:.81,staminaUse:.89,recovery:.83,thrill:.35,gentle:.98,family:.66,appetite:.90,patience:1.18,outing:100}
  ];
+ // Continuous logit-normal preferences: a Gaussian deviation in log-odds,
+ // mapped smoothly into (0,1), with no clipping spikes or special rare-event roll.
+ // Rational inverse-normal approximation (absolute z error < 0.0005).
+ function normalQuantile(p){
+  p=Math.max(Number.EPSILON,Math.min(1-Number.EPSILON,p));
+  if(p===.5)return 0;
+  const t=Math.sqrt(-2*Math.log(Math.min(p,1-p)));
+  const z=t-(2.515517+.802853*t+.010328*t*t)/(1+1.432788*t+.189269*t*t+.001308*t*t*t);
+  return p<.5?-z:z;
+ }
+ const logOdds=p=>Math.log(p/(1-p));
+ const preferenceSpread=.65,rareTailZ=3.719016485;
+ // Continuous tail calibration, not a cutoff: roughly 0.01% of teenagers
+ // score <=20% thrill; roughly 0.01% of older adults score >=80%.
+ const thrillSpreads=Object.freeze({
+  Teen:(logOdds(.94)-logOdds(.20))/rareTailZ,
+  'Older adult':(logOdds(.80)-logOdds(.35))/rareTailZ
+ });
+ function preference(value,random,spread=preferenceSpread){
+  return 1/(1+Math.exp(-(logOdds(value)+spread*normalQuantile(random()))));
+ }
  function profileForAge(age,mobility,paceRoll,random){
   const profile=ageProfiles.find(group=>age<group.before);
   const varied=(value,range)=>value+(random()*2-1)*range;
-  const preference=value=>Math.max(0,Math.min(1,varied(value,.55)));
   const mobilityPace=mobility==='cane'?.73:mobility==='wheelchair'?.93:1;
   const personality={
    activity:varied(profile.activity,.29),
    staminaUse:varied(profile.staminaUse,.25),
    recovery:varied(profile.recovery,.25),
-   thrill:preference(profile.thrill),gentle:preference(profile.gentle),family:preference(profile.family),
+   thrill:preference(profile.thrill,random,thrillSpreads[profile.label]??preferenceSpread),gentle:preference(profile.gentle,random),family:preference(profile.family,random),
    appetite:varied(profile.appetite,.27),patience:varied(profile.patience,.25)
   };
   return {ageGroup:profile.label,scale:profile.scale,pace:paceRoll*profile.pace*mobilityPace,

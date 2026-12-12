@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.53
+# GPT Theme Park — v0.5.54
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -307,3 +307,7 @@ Path placement rolls start 35 ms after each grouped visual drop begins, instead 
 ## v0.5.53 — Bulldozer
 
 Bottom toolbar Remove opens the existing placement HUD. Single safe path tiles remove immediately; other objects and every drag rectangle require confirmation. Filled tile-aligned selection includes intersecting entire objects and both paving/scenery layers. Attached ride queues are included in the confirmation; isolated queue cuts must include the suffix to the free end. Pure model planning followed by final-network visitor/ride/facility safety checks and staff lounge checks makes deletion atomic. No refund, no save changes. Inspector trash uses the same confirmation. RMB click cancels, RMB drag orbits, MMB pans, pinch gestures cancel selection. Browser verification outstanding.
+
+## v0.5.54 — Natural personalities
+
+Thrill, gentle and family preferences use a bounded logit-normal distribution (Gaussian log-odds, one random draw per preference) instead of uniform ±55-point variation and clipping. Existing age baselines are medians. Teen thrill at or below 20% and older-adult thrill at or above 80% are each calibrated to approximately 0.01% of their respective age groups, with smoothly decreasing tails and no special exception roll or hard preference cutoff. Other ride preference spreads use 0.65 log-odds standard deviation. Activity, stamina, appetite, patience, visit time and ride eligibility/selection rules are unchanged. This calibrates preferences, not actual ride frequency; ride suitability is a separate future pass.
