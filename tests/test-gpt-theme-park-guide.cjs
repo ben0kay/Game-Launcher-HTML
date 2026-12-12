@@ -62,4 +62,4 @@ assert(tags.get('fences').examples.length===0&&tags.get('theming').examples.leng
 
 assert(app.includes(" $('title-guide').onclick=openGuide"));
 assert(html.includes('id="title-guide"'));
-assert(app.includes("ParkAssetCodex.render($('guide-assets'),M)"));
+assert(app.includes("ParkAssetCodex.render($('guide-assets'),M,document,sceneryThumbs)"));

@@ -54,13 +54,13 @@ const ParkScene=(()=>{
  const {parking}=ParkParkingModels.create(geo,ParkModel,lamp);
  const {arrivalGround}=ParkWaterfrontModels.create(geo,ParkModel);
  const {land,grid,plotOutline}=ParkTerrainModels.create(geo,ParkModel,arrivalGround,gate,parking,perimeter);
- const {prepareQueues,queueTile,accessAprons,pavingTile}=ParkPathModels.create(geo,ParkModel);
+ const {prepareQueues,queueTile,previewQueue,accessAprons,pavingTile}=ParkPathModels.create(geo,ParkModel);
  const {roadVehicle}=ParkVehicleModels.create(geo);
  const {makeStatic,makeWheel}=ParkTitleDiorama.create(geo,tree,flower,bench,lamp,kiosk,wheelRim);
  const {channel,waterFlow,trackGhost}=ParkCustomTrackModels.create(geo,ParkModel,ParkTrack);
  const visuals=ParkVisualRegistry.create(ParkModel.items,
   {
-   queue:{build:({b,x,z})=>queueTile(b,x,z)},
+   queue:{build:({b,x,z})=>queueTile(b,x,z),preview:previewQueue},
    garden:{build:({b,x,z})=>pavingTile(b.id,x,z)},
    plaza:{build:({b,x,z})=>pavingTile(b.id,x,z)}
   },
@@ -167,7 +167,7 @@ function upload(make,existing=null,usage=gl.STATIC_DRAW){
   }
   if(!visitorMesh)visitorMesh={buffer:gl.createBuffer(),count:0};bufferUpload(visitorMesh.buffer,crowdBytes.subarray(0,count*4),gl.DYNAMIC_DRAW);visitorMesh.count=count/gpuStride;return visitorMesh;
  }
- function preview(b,canvas){if(!b||!canvas)return;const ctx=canvas.getContext('2d');if(!ctx)return;const saved=verts;verts=[];const obj={...b,x:0,z:0,rot:0};object(obj);visuals[b.id]?.preview?.(obj);const data=verts;verts=saved;const W=canvas.width,H=canvas.height,ang=.58,el=.65,co=Math.cos(ang),si=Math.sin(ang),ce=Math.cos(el),se=Math.sin(el);const pts=[],faces=[];let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;for(let i=0;i<data.length;i+=vertexStride){const x=data[i],y=data[i+1],z=data[i+2],X=x*co-z*si,Y=-x*si*se+y*ce-z*co*se,D=x*si*ce+y*se+z*co*ce;pts.push([X,Y,D]);minX=Math.min(minX,X);maxX=Math.max(maxX,X);minY=Math.min(minY,Y);maxY=Math.max(maxY,Y)}const scale=Math.min((W-20)/Math.max(1,maxX-minX),(H-16)/Math.max(1,maxY-minY));for(let i=0;i<pts.length;i+=3)faces.push([i,(pts[i][2]+pts[i+1][2]+pts[i+2][2])/3]);faces.sort((a,b)=>a[1]-b[1]);ctx.clearRect(0,0,W,H);for(const [i] of faces){const j=i*vertexStride;ctx.fillStyle='rgb('+[data[j+3],data[j+4],data[j+5]].map(v=>Math.round(v*255)).join(',')+')';ctx.beginPath();for(let k=0;k<3;k++){const p=pts[i+k],x=W/2+(p[0]-(minX+maxX)/2)*scale,y=H/2-(p[1]-(minY+maxY)/2)*scale;k?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.fill()}}
+ function preview(b,canvas){if(!b||!canvas)return false;const ctx=canvas.getContext('2d');if(!ctx)return false;const saved=verts;let data;try{verts=[];const obj={...b,x:0,z:0,rot:0};object(obj);visuals[b.id]?.preview?.(obj);data=verts;}finally{verts=saved;}ctx.clearRect(0,0,canvas.width,canvas.height);if(!data.length)return false;const W=canvas.width,H=canvas.height,ang=.58,el=.65,co=Math.cos(ang),si=Math.sin(ang),ce=Math.cos(el),se=Math.sin(el);const pts=[],faces=[];let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;for(let i=0;i<data.length;i+=vertexStride){const x=data[i],y=data[i+1],z=data[i+2],X=x*co-z*si,Y=-x*si*se+y*ce-z*co*se,D=x*si*ce+y*se+z*co*ce;pts.push([X,Y,D]);minX=Math.min(minX,X);maxX=Math.max(maxX,X);minY=Math.min(minY,Y);maxY=Math.max(maxY,Y)}const scale=Math.min((W-20)/Math.max(1,maxX-minX),(H-16)/Math.max(1,maxY-minY));for(let i=0;i<pts.length;i+=3)faces.push([i,(pts[i][2]+pts[i+1][2]+pts[i+2][2])/3]);faces.sort((a,b)=>a[1]-b[1]);ctx.clearRect(0,0,W,H);for(const [i] of faces){const j=i*vertexStride;ctx.fillStyle='rgb('+[data[j+3],data[j+4],data[j+5]].map(v=>Math.round(v*255)).join(',')+')';ctx.beginPath();for(let k=0;k<3;k++){const p=pts[i+k],x=W/2+(p[0]-(minX+maxX)/2)*scale,y=H/2-(p[1]-(minY+maxY)/2)*scale;k?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.closePath();ctx.fill()}return true}
  function replace(mesh,make){if(mesh){releaseBuffer(mesh.buffer);if(mesh.delayBuffer)releaseBuffer(mesh.delayBuffer)}return upload(make)}
  function maintenanceBarrier(x,z,length,vertical=false){
   const piece=(offset,y,w,h,depth,color)=>{

@@ -21,7 +21,7 @@ const ParkAssetCodex=(()=>{
   });
   return {categories,total:seen.size};
  }
- function render(root,M,doc=root.ownerDocument){
+ function render(root,M,doc=root.ownerDocument,thumbnails=null){
   const {categories,total}=content(M);
   const el=(tag,cls,value)=>{
    const node=doc.createElement(tag);
@@ -36,6 +36,7 @@ const ParkAssetCodex=(()=>{
    const use=doc.createElementNS('http://www.w3.org/2000/svg','use');
    use.setAttribute('href','#'+symbol);svg.append(use);return svg;
   }
+  const pending=[];
   root.replaceChildren();
   root.append(el('p','codex-total',total+' registered build items · '+categories.length+' categories'));
   for(const category of categories){
@@ -51,7 +52,12 @@ const ParkAssetCodex=(()=>{
      for(const asset of group.assets){
       const card=el('article','guide-card codex-card'),body=el('div','guide-card-body');
       card.dataset.assetId=asset.id;
-      card.append(icon(asset.art||'i-'+category.icon),body);
+      const fallback=icon(asset.art||'i-'+category.icon),art=el('div','codex-art');
+      art.append(fallback);card.append(art,body);
+      if(thumbnails)pending.push({id:asset.id,target:art,apply:src=>{
+       const img=el('img','codex-thumbnail');img.alt='';img.draggable=false;img.decoding='async';img.src=src;
+       img.addEventListener('error',()=>art.replaceChildren(fallback),{once:true});art.replaceChildren(img);
+      }});
       body.append(el('strong','',asset.name),el('small','',asset.w+' × '+asset.h+' tiles · $'+asset.cost.toLocaleString('en-US')));
       if(asset.description)body.append(el('p','codex-description',asset.description));
       if(asset.height!==undefined)body.append(el('small','codex-height','Height: '+asset.height+' world units'));
@@ -71,6 +77,7 @@ const ParkAssetCodex=(()=>{
   // Native expandable categories keep even a large catalogue compact on phones.
   const first=root.querySelector('.codex-category');
   if(first)first.open=true;
+  thumbnails?.observe(root,pending);
   return {total,categories:categories.length};
  }
  return {content,render};

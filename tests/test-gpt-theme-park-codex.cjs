@@ -57,8 +57,11 @@ assert(html.indexOf('id="title-guide"')<html.indexOf('id="park-screen"'));
 assert.equal((html.match(/id="guide-dialog"/g)||[]).length,1);
 assert(html.includes('id="guide-tab-assets" aria-controls="guide-panel-assets"'));
 assert(html.includes('id="guide-panel-assets" aria-labelledby="guide-tab-assets" hidden'));
-assert(html.indexOf('ui/codex/asset-codex.js?v=2')<html.indexOf('<script src="app.js?v='));
+assert(html.indexOf('ui/codex/asset-codex.js?v=3')<html.indexOf('<script src="app.js?v='));
 assert(app.includes("$('title-guide').onclick=openGuide")&&app.includes("$('pause-guide').onclick=openGuide"));
-assert(app.includes("ParkAssetCodex.render($('guide-assets'),M)"));
-assert(sw.includes("'ui/codex/asset-codex.js?v=2'")&&sw.includes("'ui/codex/codex.css?v=2'"));
+assert(app.includes("ParkAssetCodex.render($('guide-assets'),M,document,sceneryThumbs)"));
+assert(sw.includes("'ui/codex/asset-codex.js?v=3'")&&sw.includes("'ui/codex/codex.css?v=3'"));
 console.log('Asset Codex: '+result.total+' registered entries, dynamic extension, category/group membership, safe read-only rendering, shared Guide and cache passed.');
+
+assert(html.indexOf('ui/asset-thumbnails.js?v=1')<html.indexOf('ui/codex/asset-codex.js?v=3'));
+assert(sw.includes("'ui/asset-thumbnails.js?v=1'"));

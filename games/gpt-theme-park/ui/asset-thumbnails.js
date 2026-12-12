@@ -1,0 +1,54 @@
+'use strict';
+// One CPU-rendered thumbnail cache shared by codex and catalogue, independent of park state.
+const ParkAssetThumbnails=(()=>{
+ function create({model,preview,document:doc,limit=96,view=doc.defaultView}){
+  const cache=new Map(),observers=new WeakMap();
+  const capacity=Math.max(1,Math.floor(limit)||96);
+  function get(id){
+   if(!model.items[id]||model.items[id].capabilities?.placement==='landPurchase'||typeof preview!=='function')return null;
+   if(cache.has(id)){const src=cache.get(id);cache.delete(id);cache.set(id,src);return src;}
+   let src=null;
+   try{
+    const canvas=doc.createElement('canvas');canvas.width=256;canvas.height=160;
+    if(preview({id,x:0,z:0,rot:0},canvas)===true){
+     const data=canvas.toDataURL();if(data.startsWith('data:image/'))src=data;
+    }
+   }catch{/* Keep the catalogue icon on unavailable or failed models. */}
+   cache.set(id,src);if(cache.size>capacity)cache.delete(cache.keys().next().value);
+   return src;
+  }
+  function observe(root,entries){
+   observers.get(root)?.();
+   // Without visibility observation, keep the original icons rather than eagerly drawing every model.
+   if(!view?.IntersectionObserver||!view.requestAnimationFrame)return;
+   const pending=new Map(),byTarget=new Map(entries.map(e=>[e.target,e]));
+   let frame=null,stopped=false;
+   const observer=new view.IntersectionObserver(changes=>{
+    if(stopped)return;
+    for(const change of changes){
+     if(change.isIntersecting&&byTarget.has(change.target))pending.set(change.target,byTarget.get(change.target));
+     else pending.delete(change.target);
+    }
+    schedule();
+   },{root:root.closest('.park-dialog-content')});
+   function schedule(){if(!stopped&&frame===null&&pending.size)frame=view.requestAnimationFrame(step);}
+   function step(){
+    frame=null;if(stopped)return;
+    const [target,entry]=pending.entries().next().value??[];
+    if(!target)return;
+    pending.delete(target);
+    // Closed dialogs, collapsed groups and removed cards must not trigger work.
+    if(target.isConnected&&target.getClientRects().length&&root.closest('dialog')?.open!==false&&!root.closest('[hidden]')){
+     const src=get(entry.id);if(src)entry.apply(src);
+     observer.unobserve(target);byTarget.delete(target);
+    }
+    schedule();
+   }
+   observers.set(root,()=>{stopped=true;observer.disconnect();pending.clear();if(frame!==null)view.cancelAnimationFrame(frame);});
+   for(const entry of entries)observer.observe(entry.target);
+  }
+  return {get,observe};
+ }
+ return {create};
+})();
+if(typeof module!=='undefined')module.exports=ParkAssetThumbnails;

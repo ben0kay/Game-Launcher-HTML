@@ -39,8 +39,8 @@ const ParkPathModels=(()=>{
   piece(0,1.95,.64,.25,.20,trim);
   piece(0,2.17,.66,.05,.22,palette.teal);
  }
- function queueTile(b,x,z){
-  const link=queueLinks.get(b);if(!link)return;
+ function queueTile(b,x,z,link=queueLinks.get(b)){
+  if(!link)return;
   const a=link.a,d=link.b||[-a[0],-a[1]],points=[],n=12;
   const A=[x+a[0],z+a[1]],B=[x+d[0]*(link.b?1:.85),z+d[1]*(link.b?1:.85)];
   const straight=a[0]+d[0]===0&&a[1]+d[1]===0;
@@ -79,7 +79,9 @@ const ParkPathModels=(()=>{
    box(x,.15,z,.045,.015,2,'#c7bbad');
   }
  }
- return {prepareQueues,queueTile,accessAprons,pavingTile};
+ // Standalone preview uses the same rail and paving geometry without mutating live links.
+ function previewQueue(b){queueTile(b,(b.x+.5)*2,(b.z+.5)*2,{a:[0,-1],b:[0,1]});}
+ return {prepareQueues,queueTile,previewQueue,accessAprons,pavingTile};
  }
  return {create};
 })();

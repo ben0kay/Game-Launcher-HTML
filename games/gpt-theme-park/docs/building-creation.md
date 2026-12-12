@@ -93,3 +93,7 @@ A staff job provider supplies a worker role, an approach route from public pavin
 ### Planned catalogue items
 
 Use a catalogue category or group `future: ['Display name', ...]` list for unimplemented content. The shared `makePlaceholder` renderer creates a disabled Coming later card with one generic icon, no asset ID, price, footprint, favorite or placement handler. Never add placeholders to `items` or `ids`. When implementing an asset, remove the planned name and add its stable real ID to the group's `ids`; the category's flattened IDs and existing build interface handle the rest. Catalogue membership is presentation metadata; keep existing internal asset types and save IDs when moving an asset between categories.
+
+### Asset Codex thumbnails
+
+The codex generates static model thumbnails automatically through the registered visual builder and `ParkScene.preview`. Supply a reusable `preview` hook only when a static build alone omits moving or context-dependent parts; reuse the actual geometry. The session cache is shared with catalogue thumbnails. No separate image file or asset-specific codex wiring is required. Nonvisual tools or unavailable models retain their catalogue icon.
