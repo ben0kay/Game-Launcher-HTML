@@ -1,0 +1,23 @@
+/* CODEX-01: read-only catalogue inside the existing Guide dialog. */
+#guide-dialog .park-dialog-tabs{overflow-x:auto}
+#guide-dialog .park-dialog-tabs button{flex:1 0 auto;min-width:72px;white-space:nowrap}
+.asset-codex{display:grid;gap:7px}
+.codex-total{margin:0 0 3px;color:var(--muted);font-size:12px}
+.codex-category{border:1px solid var(--border);border-radius:8px;background:var(--control);min-width:0}
+.codex-category-summary{display:flex;align-items:center;gap:8px;padding:10px;min-height:42px;box-sizing:border-box;cursor:pointer;list-style:none;color:var(--ink)}
+.codex-category-summary::-webkit-details-marker{display:none}
+.codex-category-summary::after{content:'▸';color:var(--muted)}
+.codex-category[open]>.codex-category-summary::after{transform:rotate(90deg)}
+.codex-category-summary:focus-visible{outline:2px solid #91d9ed;outline-offset:-2px;border-radius:8px}
+.codex-count{margin-left:auto;color:var(--muted);white-space:nowrap}
+.codex-group{padding:0 10px 10px}
+.codex-group-title{font-size:12px;margin:4px 0 7px;color:var(--ink)}
+.codex-empty{margin:0;color:var(--muted);font-size:12px}
+.codex-card .icon{width:32px;height:32px}
+.codex-card{background:#16293e}
+@media(max-width:600px){
+ #guide-dialog .park-dialog-tabs button{min-width:68px;padding-inline:8px}
+ .codex-category-summary{padding:8px}
+ .codex-group{padding:0 8px 8px}
+ .codex-card .icon{width:26px;height:26px}
+}

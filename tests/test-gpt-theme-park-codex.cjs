@@ -1,0 +1,54 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const dir=path.join(__dirname,'../games/gpt-theme-park');
+const M=require('../games/gpt-theme-park/model.js'),Codex=require('../games/gpt-theme-park/ui/codex/asset-codex.js');
+const defs=require('../games/gpt-theme-park/assets/definitions.js'),registry=require('../games/gpt-theme-park/assets/registry.js');
+const result=Codex.content(M),all=result.categories.flatMap(c=>c.groups.flatMap(g=>g.assets));
+const expected=Object.values(M.catalogue).flatMap(c=>c.ids);
+assert.deepEqual(all.map(a=>a.id),expected);
+assert.equal(result.total,expected.length);assert.equal(new Set(expected).size,expected.length);
+assert.deepEqual(result.categories.map(c=>c.id),Object.keys(M.catalogue));
+for(const category of result.categories){
+ const c=M.catalogue[category.id];
+ assert.equal(category.count,c.ids.length);
+ if(c.groups)assert.deepEqual(category.groups.map(g=>g.id),c.groups.map(g=>g.key));
+ for(const group of category.groups)for(const a of group.assets){
+  const def=M.items[a.id];
+  assert.deepEqual([a.name,a.w,a.h,a.cost],[def.name,def.w,def.h,def.cost]);
+ }
+}
+assert(!all.some(a=>a.id.endsWith('_legacy')));
+assert(!all.some(a=>a.name==='Wooden fence'));
+assert(result.categories.find(c=>c.id==='scenery').groups.find(g=>g.id==='fences').assets.length===0);
+assert(result.categories.find(c=>c.id==='facilities').groups.find(g=>g.id==='hygiene').assets.some(a=>a.id==='restroom'));
+assert(result.categories.find(c=>c.id==='facilities').groups.find(g=>g.id==='waste').assets.some(a=>a.id==='bin'));
+const synthetic={...M.items.tree,id:'test_codex_tree',name:'Test tree',catalogueOrder:99,w:2,h:2,cost:345};
+const expanded=registry.create([...defs,synthetic]),added=Codex.content(expanded);
+assert.equal(added.total,result.total+1);
+assert.deepEqual(added.categories.find(c=>c.id==='scenery').groups.find(g=>g.id==='trees').assets.at(-1),{id:synthetic.id,name:synthetic.name,w:2,h:2,cost:345,art:synthetic.capabilities.catalogueArt});
+const newCategory={...expanded.catalogue,synthetic:{title:'Test category',icon:'tree',groups:[{key:'test',title:'Test subgroup',ids:[synthetic.id]}],ids:[synthetic.id]}};
+// A new category/subgroup is also read automatically; move the synthetic item to it.
+const catalogue={...newCategory,scenery:{...newCategory.scenery,ids:newCategory.scenery.ids.filter(id=>id!==synthetic.id),groups:newCategory.scenery.groups.map(g=>({...g,ids:g.ids.filter(id=>id!==synthetic.id)}))}};
+assert.equal(Codex.content({...expanded,catalogue}).categories.at(-1).groups[0].assets[0].id,synthetic.id);
+function node(tag){
+ return {tag,children:[],dataset:{},attrs:{},append(...children){this.children.push(...children)},replaceChildren(){this.children=[]},setAttribute(k,v){this.attrs[k]=v},querySelector(s){return this.children.find(c=>'.'+c.className===s)}};
+}
+const document={createElement:node,createElementNS:(_ns,tag)=>node(tag)},root=node('div');
+const state=M.defaults(),before=JSON.stringify(state);
+Codex.render(root,M,document);assert.equal(root.children.length,result.categories.length+1);assert(root.children[1].open);
+const flatten=n=>[n,...n.children.flatMap(flatten)];
+const cards=flatten(root).filter(n=>n.dataset.assetId);
+assert.equal(cards.length,result.total);
+assert.equal(cards.find(n=>n.dataset.assetId==='tree').children[1].children[1].textContent,'1 × 1 tiles · $90');
+assert.equal(JSON.stringify(state),before);
+Codex.render(root,M,document);assert.equal(flatten(root).filter(n=>n.dataset.assetId).length,result.total);
+const html=fs.readFileSync(path.join(dir,'index.html'),'utf8'),app=fs.readFileSync(path.join(dir,'app.js'),'utf8'),sw=fs.readFileSync(path.join(dir,'park-sw.js'),'utf8');
+assert(html.indexOf('id="title-guide"')<html.indexOf('id="park-screen"'));
+assert.equal((html.match(/id="guide-dialog"/g)||[]).length,1);
+assert(html.includes('id="guide-tab-assets" aria-controls="guide-panel-assets"'));
+assert(html.includes('id="guide-panel-assets" aria-labelledby="guide-tab-assets" hidden'));
+assert(html.indexOf('ui/codex/asset-codex.js?v=1')<html.indexOf('app.js?v=93'));
+assert(app.includes("$('title-guide').onclick=openGuide")&&app.includes("$('pause-guide').onclick=openGuide"));
+assert(app.includes("ParkAssetCodex.render($('guide-assets'),M)"));
+assert(sw.includes("'ui/codex/asset-codex.js?v=1'")&&sw.includes("'ui/codex/codex.css?v=1'"));
+console.log('Asset Codex: '+result.total+' registered entries, dynamic extension, category/group membership, safe read-only rendering, shared Guide and cache passed.');

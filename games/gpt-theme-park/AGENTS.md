@@ -49,3 +49,7 @@ Environment geometry belongs in `assets/models/environment/` (terrain, waterfron
 Character geometry and pose templates live in `assets/models/characters/`: use shared primitives, body assembly, hair, clothing, uniforms and equipment rather than role-specific meshes in the scene. `templates.js` owns normal/seated CPU mesh caching; the scene owns visibility, transforms, animation and GPU crowd batching. Preserve the existing appearance and simulation metadata, cache invalidation and vertex order in refactors.
 
 Camera mathematics, focus, hit-testing and projection live in `rendering/camera.js`; retain the ParkScene facade and CSS-pixel input coordinates. Keep app.js gestures separate from camera math and scene.js viewport sizing. Major Plan 8 in ROADMAP.md defines the ordered VIS-08 renderer passes; avoid duplicate registries and new graphics features during architecture-only work.
+
+## Asset Codex
+
+`ui/codex/asset-codex.js` reads the same public catalogue and asset definitions as the build menu. Add new assets to the authoritative registry, never to a codex-specific list. Exclude save-only legacy records and planned placeholder names from public asset entries. Use shared Guide tabs and read-only data; keep future metadata in definitions and previews in the existing model pipeline. Feature styling lives in `ui/codex/codex.css`.

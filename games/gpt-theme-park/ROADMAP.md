@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.111. Ten Scenery catalogue groups and shared planned cards are implemented; existing scenery visuals and mechanics remain unchanged. Attractions catalogue groups and planned-item placeholders are implemented; only the existing carnival game is buildable. Shop catalogue groups (Food, Drink, Sweets, Clothing, Gifts, Photo Shops, Premium Luxury) are implemented; empty groups are reserved for future content. Facilities catalogue groups and reusable planned-item cards are implemented; planned services remain unimplemented. Ride catalogue groups (Scenic, Thrill, Gentle, Children) are implemented; Scenic is reserved for future assets. Existing ride mechanics are unchanged. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.112. CODEX-01 adds the main-menu Guide and registry-backed Assets tab. Ten Scenery catalogue groups and shared planned cards are implemented; existing scenery visuals and mechanics remain unchanged. Attractions catalogue groups and planned-item placeholders are implemented; only the existing carnival game is buildable. Shop catalogue groups (Food, Drink, Sweets, Clothing, Gifts, Photo Shops, Premium Luxury) are implemented; empty groups are reserved for future content. Facilities catalogue groups and reusable planned-item cards are implemented; planned services remain unimplemented. Ride catalogue groups (Scenic, Thrill, Gentle, Children) are implemented; Scenic is reserved for future assets. Existing ride mechanics are unchanged. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -810,3 +810,44 @@ Clean code and folder organization are mandatory deliverables of every VIS phase
 - Audit VIS-01–08 and CORE-06 together: preserve the existing registry and ParkScene API, remove only genuinely dead code, document model/rendering/simulation ownership and extension recipes. Keep scene.js a readable coordinator, not an arbitrary line-count target. Resolve remaining explicit dependency or cache-lifecycle issues without rewriting the engine.
 - Run node core/check.cjs plus focused camera, character, environment, visual-registration, construction, graphics, save, offline and desktop/mobile regressions. Compare real or mocked packed buffers, draw calls, triangles, buffer bytes and uploads to a pinned pre-pass baseline; measure warmed CPU/GPU/frame timings separately where supported.
 - Exercise actual desktop and portrait/mobile browser rendering, pointer/touch controls, rides, construction, preview, quality presets, WebGL fallback/context loss and offline reload when available. Fix relevant regressions, document blocked checks honestly, update roadmap and in-game release notes. Do not mark verified completion without evidence.
+
+
+## Asset Codex — staged development
+
+Reuse the existing Guide dialog and asset/model registry. Do not maintain a separate asset list, metadata database or visual model. Preserve stable IDs, current gameplay, main/pause menu behavior, responsive layout and offline caching. Keep codex UI in `ui/codex/` and validate new content with registry-driven regression tests.
+
+### CODEX-01 — Guide access and catalogue foundation
+
+**Implemented in v0.5.112** · `codex-01`
+
+Main-menu Guide opens the same dialog as Pause → Park Guide. Assets tab derives every public catalogue category, subgroup and registered build item, displaying name, tile footprint and base cost. Native expandable categories; existing catalogue icons only. Include empty groups as empty states; exclude planned names and save-only legacy variants. No duplicate definitions or runtime mutations.
+
+### CODEX-02 — Asset metadata
+
+**Planned** · `codex-02`
+
+Declare descriptions in the authoritative asset definitions, backfill existing assets and validate optional metadata. Display description, tags, footprint and declared height without inventing missing measurements. Document the asset authoring contract.
+
+### CODEX-03 — Automatic asset previews
+
+**Planned** · `codex-03`
+
+Use the existing registered model preview pipeline, centre and fit geometry, generate on demand and share/cache thumbnails where appropriate. Fall back to existing icons for unavailable models or nonvisual tools. Bound mobile work; no external images or separate meshes.
+
+### CODEX-04 — Browsing and filtering
+
+**Planned** · `codex-04`
+
+Dynamic category/subcategory filters, search names/descriptions/tags, sort by name/cost/size, display counts and keep desktop/mobile browsing compact. Preserve keyboard access and avoid repeated expensive preview generation.
+
+### CODEX-05 — Detailed asset information
+
+**Planned** · `codex-05`
+
+Capability-based details such as capacity, need relief, construction timing, access, age limits, durability and accessibility; reuse existing registry and model helpers. No per-asset UI branches or live park mutations.
+
+### CODEX-06 — Interactive 3D previews (optional)
+
+**Planned** · `codex-06`
+
+Reuse the actual registered models and motion descriptors for rotate/zoom and optional ride animation inspection. Keep preview state isolated, dispose GPU resources, respect reduced motion and retain a static fallback.

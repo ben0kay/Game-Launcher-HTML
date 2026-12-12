@@ -1,0 +1,70 @@
+'use strict';
+// Read-only view of the public build catalogue. No second asset database.
+const ParkAssetCodex=(()=>{
+ function content(M){
+  const seen=new Set();
+  function entries(ids){
+   const result=[];
+   for(const id of ids??[]){
+    const asset=M.items[id];
+    if(!asset||seen.has(id))continue;
+    seen.add(id);
+    result.push({id,name:asset.name,w:asset.w,h:asset.h,cost:asset.cost,art:asset.capabilities?.catalogueArt});
+   }
+   return result;
+  }
+  const categories=Object.entries(M.catalogue).map(([id,c])=>{
+   const groups=c.groups?c.groups.map(g=>({id:g.key,title:g.title,assets:entries(g.ids)})):
+    [{id:null,title:null,assets:entries(c.ids)}];
+   return {id,title:c.title,icon:c.icon,groups,count:groups.reduce((n,g)=>n+g.assets.length,0)};
+  });
+  return {categories,total:seen.size};
+ }
+ function render(root,M,doc=root.ownerDocument){
+  const {categories,total}=content(M);
+  const el=(tag,cls,value)=>{
+   const node=doc.createElement(tag);
+   if(cls)node.className=cls;
+   if(value!==undefined)node.textContent=value;
+   return node;
+  };
+  function icon(symbol){
+   const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg');
+   svg.setAttribute('class','icon guide-building-icon');
+   svg.setAttribute('aria-hidden','true');
+   const use=doc.createElementNS('http://www.w3.org/2000/svg','use');
+   use.setAttribute('href','#'+symbol);svg.append(use);return svg;
+  }
+  root.replaceChildren();
+  root.append(el('p','codex-total',total+' registered build items · '+categories.length+' categories'));
+  for(const category of categories){
+   const section=el('details','codex-category'),summary=el('summary','codex-category-summary');
+   summary.append(icon('i-'+category.icon),el('strong','',category.title),el('small','codex-count',category.count+' items'));
+   section.append(summary);
+   for(const group of category.groups){
+    const block=el('section','codex-group');
+    if(group.title)block.append(el('h3','codex-group-title',group.title+' · '+group.assets.length));
+    if(!group.assets.length)block.append(el('p','codex-empty','No registered assets yet.'));
+    else{
+     const cards=el('div','guide-grid');
+     for(const asset of group.assets){
+      const card=el('article','guide-card codex-card'),body=el('div','guide-card-body');
+      card.dataset.assetId=asset.id;
+      card.append(icon(asset.art||'i-'+category.icon),body);
+      body.append(el('strong','',asset.name),el('small','',asset.w+' × '+asset.h+' tiles · $'+asset.cost.toLocaleString('en-US')));
+      cards.append(card);
+     }
+     block.append(cards);
+    }
+    section.append(block);
+   }
+   root.append(section);
+  }
+  // Native expandable categories keep even a large catalogue compact on phones.
+  const first=root.querySelector('.codex-category');
+  if(first)first.open=true;
+  return {total,categories:categories.length};
+ }
+ return {content,render};
+})();
+if(typeof module!=='undefined')module.exports=ParkAssetCodex;

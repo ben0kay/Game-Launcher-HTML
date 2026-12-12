@@ -36,7 +36,7 @@ for(const id of ['sweet','clothing','photoshops','premium_luxury'])assert(tags.h
 assert.equal(data.thoughts.length,Object.keys(V.thoughts).length);
 assert.equal(data.buildings.length,Object.keys(M.catalogue).length);
 for(const category of data.buildings){assert(category.examples.length);assert(category.description.length>20)}
-for(const [prefix,keys] of [['settings',['graphics','motion','audio']],['guide',['thoughts','buildings','tags','mechanics','controls']]]){
+for(const [prefix,keys] of [['settings',['graphics','motion','audio']],['guide',['thoughts','buildings','tags','mechanics','controls','assets']]]){
  for(const key of keys){assert(html.includes('id="'+prefix+'-tab-'+key+'"'));assert(html.includes('id="'+prefix+'-panel-'+key+'"'))}
 }
 const buttons=Array.from({length:3},(_,i)=>({attrs:{'aria-controls':'p'+i},events:{},getAttribute(k){return this.attrs[k]},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,fn){this.events[k]=fn},focus(){this.focused=true}}));
@@ -59,3 +59,7 @@ assert.deepEqual(M.buildingTags('lantern'),['Scenery','Lighting']);
 assert.deepEqual(M.buildingTags('fountain'),['Scenery','Water']);
 assert.deepEqual(M.buildingTags('garden_gazebo'),['Scenery','Structures','Seating','Shelter']);
 assert(tags.get('fences').examples.length===0&&tags.get('theming').examples.length===0);
+
+assert(app.includes(" $('title-guide').onclick=openGuide"));
+assert(html.includes('id="title-guide"'));
+assert(app.includes("ParkAssetCodex.render($('guide-assets'),M)"));

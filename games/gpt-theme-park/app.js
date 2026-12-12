@@ -836,7 +836,7 @@
  }
  const settingsTabs=ParkGuide.tabs(settingsDialog),guideTabs=ParkGuide.tabs(guideDialog);
  let guideBuilt=false;
- function openGuide(){if(!guideBuilt){ParkGuide.render(guideDialog,M,V);guideBuilt=true}guideDialog.showModal();invalidate()}
+ function openGuide(){if(!guideBuilt){ParkGuide.render(guideDialog,M,V);ParkAssetCodex.render($('guide-assets'),M);guideBuilt=true}guideDialog.showModal();invalidate()}
  function openSettings(){
   audioEnabled.checked=audioSettings.enabled;audioVolume.value=String(Math.round(audioSettings.volume*100));
   $('audio-volume-value').textContent=audioVolume.value+'%';motion.checked=settings.motion;
@@ -923,6 +923,7 @@
  $('stay').addEventListener('click',()=>menuDialog.close());
  $('pause-settings').onclick=openSettings;
  $('pause-guide').onclick=openGuide;
+ $('title-guide').onclick=openGuide;
  $('guide-done').onclick=()=>guideDialog.close();
  $('pause-save').onclick=()=>openSave(false);
  $('pause-return').onclick=()=>leaveDialog.showModal();

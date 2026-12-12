@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.111
+# GPT Theme Park — v0.5.112
+
+CODEX-01 adds the shared Park Guide to the title menu and introduces a read-only Assets tab. `ui/codex/asset-codex.js` derives category and subgroup membership, name, tile footprint, base cost and catalogue icon from `ParkModel.catalogue` / `ParkModel.items`. Native expandable categories and the existing guide grid keep browsing compact; planned placeholders and save-only legacy definitions are not entries. `ui/codex/codex.css` owns codex styling. No new save state or simulation behavior. Descriptions, real model thumbnails, filtering and details are later phases. Browser/device verification outstanding.
 
 Desktop placement: hold MMB and drag horizontally for 90° turns (48 CSS pixels per step), with the preview anchored while dragging. Scroll always zooms. MMB no longer pans during any placement mode; left-drag still pans except for existing land/demolition selection. Right-drag orbits, stationary RMB cancels, and R/touch rotation remains available.
 
