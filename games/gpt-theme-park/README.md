@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.22
+# GPT Theme Park — v0.5.23
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -186,3 +186,7 @@ Closing a ride stops destinations and admissions immediately. Guests walk back o
 ## v0.5.22 — Staff Lounge and stamina
 
 Build the $650 Staff Lounge under Staff and face it toward public paving. Staff lose stamina on foot, slow down as it falls, and seek a reachable space at 35% or below. The lounge holds four staff who rest until fully recovered, then resume their existing patrol or roaming. The inspector lists each resting worker’s stamina and happiness. Send back ends a break early, lowers happiness in proportion to missing stamina and gives the worker a short window before they can seek another break. Stamina is saved with each worker.
+
+## v0.5.23 — Recruitment Centre office
+
+New 5 × 3 corporate Recruitment Centre, unchanged $900 construction cost, stone/glass facade, navy flat roof and entrance canopy, geometric sign, flags and planters. Reuses staged construction (12 park minutes, six seconds at normal speed; paused builds wait). Hiring is available on completion. A layout marker distinguishes new offices from pre-existing 2 × 2 centres; legacy saves retain those exact footprints and remain operational. Move upgrades a legacy centre to the new size after normal placement validation and updates staff home references. Frontage considers the central path tile for odd-width buildings. Real browser appearance remains unverified.

@@ -100,6 +100,94 @@ const ParkScene=(()=>{
   }
   return delays;
  }
+ // A wide corporate office, kept within its 10 x 6 world-unit footprint.
+ function recruitmentOffice(x,z,part){
+  const stone='#e4d8c2',navy='#294961',glass='#699eb0',trim='#9cb8bd',gold='#dcb86a';
+  if(part==='site'){
+   box(x,.035,z,9.78,.10,5.78,'#bcb19a');
+   for(const X of [-4.65,4.65])for(const Z of [-2.65,2.65]){
+    box(x+X,.14,z+Z,.22,.15,.22,'#8d8170');
+    rod([x+X,.29,z+Z],[x+X,3.5,z+Z],.055,'#c18b45',5);
+   }
+   for(const Z of [-2.65,2.65])rod([x-4.65,3.1,z+Z],[x+4.65,3.1,z+Z],.05,'#c18b45',5);
+   return;
+  }
+  const delays=part==='track'?[]:null;
+  const mark=(start,delay)=>{if(delays)for(let i=start;i<verts.length/6;i++)delays.push(delay)};
+  if(part!=='track'){
+   box(x,.025,z,9.78,.13,5.78,'#c1b6a5');box(x,.155,z+.14,9.40,.055,5.45,'#d9d0bf');
+   // Recessed central lobby with two symmetrical stone office wings.
+   for(const side of [-1,1]){
+    const X=x+side*2.88;
+    box(X,.21,z-.42,3.34,3.01,3.98,stone);
+    box(X,.21,z-.42,3.42,.35,4.02,'#a8a8a0');
+    for(let i=0;i<3;i++){
+     const xx=X+(i-1)*1.02;
+     box(xx,.84,z+1.59,.88,1.64,.08,navy);
+     box(xx,.92,z+1.65,.75,1.48,.055,glass);
+     box(xx,1.62,z+1.69,.78,.055,.045,trim);
+     box(xx,.92,z+1.69,.046,1.48,.045,trim);
+    }
+    for(const Z of [-1.35,.10]){
+     box(x+side*4.57,.84,z+Z,.065,1.65,1.12,navy);
+     box(x+side*4.62,.92,z+Z,.045,1.48,.98,glass);
+    }
+    box(X,2.71,z+1.62,3.36,.11,.12,trim);
+    box(x+side*1.22,.21,z+1.45,.18,3.02,.28,navy);
+   }
+   box(x,.21,z-2.30,2.30,3.01,.24,stone);
+   // Entrance is visually open, with glass sidelights and double-door frame.
+   for(const side of [-1,1]){
+    box(x+side*.92,.21,z+1.28,.40,2.39,.10,glass);
+    box(x+side*.72,.21,z+1.34,.10,2.42,.15,navy);
+    box(x+side*1.13,.21,z+1.34,.11,2.42,.15,navy);
+   }
+   box(x,2.60,z+1.30,2.36,.62,.19,navy);
+   box(x,.21,z+1.98,2.35,.06,1.38,'#e9dfcd');
+   for(const X of [-1,1])box(x+X,.27,z+2.54,.13,2.33,.13,navy);
+  }
+  if(part!=='station'){
+   let start=verts.length/6;
+   // Stepped flat roof, inset mechanical detail, and broad floating entrance canopy.
+   for(const side of [-1,1]){
+    const X=x+side*2.88;
+    box(X,3.22,z-.42,3.60,.18,4.22,navy);
+    box(X,3.40,z-.42,3.34,.11,3.98,'#b7c5c8');
+    for(const Z of [-2.35,1.51])box(X,3.51,z+Z,3.34,.17,.12,navy);
+    for(const xx of [-1.61,1.61])box(X+xx,3.51,z-.42,.12,.17,3.98,navy);
+   }
+   box(x,3.22,z-.45,2.56,.46,4.10,navy);
+   box(x,3.68,z-.45,2.70,.12,4.18,trim);
+   box(x,3.80,z-.45,1.72,.22,1.40,'#a0aeb1');
+   box(x,2.65,z+2.04,2.78,.17,1.70,navy);
+   box(x,2.82,z+2.04,2.78,.07,1.70,gold);
+   box(x,2.62,z+2.91,2.56,.18,.09,'#f3e6bb');
+   mark(start,.10);
+   start=verts.length/6;
+   // Legible geometric lettering on a dark corporate fascia.
+   box(x,3.00,z+1.74,5.62,.64,.18,navy);
+   box(x,3.05,z+1.84,5.44,.50,.055,'#355b73');
+   const glyph={R:[[0,0],[0,1],[.66,1],[.8,.8],[.66,.55],[0,.55],null,[.4,.55],[.85,0]],E:[[.8,1],[0,1],[0,0],[.8,0],null,[0,.52],[.65,.52]],C:[[.8,1],[.15,1],[0,.8],[0,.2],[.15,0],[.8,0]],U:[[0,1],[0,.15],[.16,0],[.65,0],[.8,.15],[.8,1]],I:[[.1,1],[.7,1],null,[.4,1],[.4,0],null,[.1,0],[.7,0]],T:[[0,1],[.8,1],null,[.4,1],[.4,0]],M:[[0,0],[0,1],[.4,.5],[.8,1],[.8,0]],N:[[0,0],[0,1],[.8,0],[.8,1]]};
+   const word='RECRUITMENT CENTRE';
+   for(let i=0;i<word.length;i++){
+    let prev=null;
+    for(const v of glyph[word[i]]||[]){if(!v){prev=null;continue}const pos=[x+(i-(word.length-1)/2)*.296+(v[0]-.4)*.27,3.12+v[1]*.32,z+1.88];if(prev)rod(prev,pos,.017,'#fff2d3',5);prev=pos;}
+   }
+   // Low planters, accent lighting and a small flag at each corner.
+   for(const side of [-1,1]){
+    const X=x+side*3.25;
+    box(X,.21,z+2.40,2.45,.25,.77,'#8b9c9f');
+    box(X,.46,z+2.40,2.23,.045,.58,'#627f50');
+    for(const d of [-.78,0,.78])sphere(X+d,.66,z+2.40,.28,.26,.25,'#6ea25e',8,5);
+    rod([x+side*4.47,.21,z+2.40],[x+side*4.47,3.85,z+2.40],.036,'#a3b9c0',6);
+    const px=x+side*4.47;
+    quad([px,3.75,z+2.40],[px-side*.67,3.67,z+2.40],[px-side*.67,3.22,z+2.40],[px,3.30,z+2.40],navy);
+    quad([px,3.30,z+2.40],[px-side*.67,3.22,z+2.40],[px-side*.67,3.12,z+2.40],[px,3.20,z+2.40],gold);
+   }
+   mark(start,1.48);
+  }
+  return delays;
+ }
  function bench(x,z){for(const X of [x-.45,x+.45])box(X,.03,z,.1,.36,.44,palette.dark);box(x,.39,z,1.2,.12,.5,palette.wood);box(x,.56,z-.2,1.2,.25,.1,palette.wood)}
  function makeStatic(){
  box(14,-.84,14,28,.84,28,palette.ground);
@@ -607,7 +695,8 @@ const ParkScene=(()=>{
   box(x,1.88,z+1.69,1.15,.18,.10,'#f0d897');
   break;
  }
- case 'recruitment':{
+ case 'recruitment':delays=recruitmentOffice(x,z,part);break;
+ case 'recruitment_legacy':{
   box(x,.025,z,3.72,.13,3.70,'#c4b59b');
   box(x,.155,z-1.52,3.28,2.22,.20,'#f2e3c9');
   for(const side of [-1,1]){
@@ -792,7 +881,7 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
   let parts=constructionMeshes.get(b);
   if(!parts){
    parts={station:upload(()=>object(b,null,null,'station'))};
-   if(b.id==='coaster'||ParkModel.items[b.id]?.construction?.style==='shop'){
+   if(b.id==='coaster'||['shop','office'].includes(ParkModel.items[b.id]?.construction?.style)){
     parts.site=upload(()=>object(b,null,null,'site'));
     parts.track=upload(()=>object(b,null,null,'track'));
    }
@@ -802,7 +891,7 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
   const lift=stage.shell*stage.shell*(3-2*stage.shell);
   if(stage.shell<1)mesh(parts.site);
   if(animate||stage.shell>=1)mesh(parts.station,0,-1,0,[0,0],b===selection?.20:0,
-   {x:0,y:animate?-(ParkModel.items[b.id]?.construction?.style==='shop'?2.55:5.4)*(1-lift):0,z:0,side:[1,0,0],up:[0,1,0],forward:[0,0,1]});
+   {x:0,y:animate?-(ParkModel.items[b.id]?.construction?.style==='office'?3.45:ParkModel.items[b.id]?.construction?.style==='shop'?2.55:5.4)*(1-lift):0,z:0,side:[1,0,0],up:[0,1,0],forward:[0,0,1]});
   if(stage.finish>0)mesh(parts.track,0,stage.finish*3.32,0,[0,0],b===selection?.20:0,null,animate?1:0);
   continue;
  }if(!ParkModel.items[b.id]?.ride||ParkModel.items[b.id].ride.operational===false)continue;const id=ParkModel.ownerKey(b),r=rides.get(id),f=ParkModel.footprint(b.id,b.x,b.z,b.rot);if(b.route){if(r?.track)mesh(boatMesh,0,-1,0,[0,0],b===selection?.20:0,ParkRides.trackPose(r));continue}if(ParkModel.items[b.id].ride.kind==='coaster'){const phase=r?.phase==='running'?r.time/r.def.duration:0;for(let i=0;i<ParkCoaster.cars;i++)mesh(trainMesh,0,-1,0,[0,0],b===selection?.20:0,ParkCoaster.pose(b,i,phase));continue}mesh(rideMeshes.get(id),0,-1,b.rot*Math.PI/2+(r?.angle||0),[(f.x+f.w/2)*2,(f.z+f.h/2)*2],b===selection?.20:0)}if(showGrid){gl.uniform3f(loc.uAmbient,1,1,1);mesh(accessMesh);gl.uniform3f(loc.uAmbient,...lighting.ambient)}if(fx)mesh(fxMesh,0,fx.progress);if(ghost){gl.uniform3f(loc.uAmbient,1,1,1);mesh(ghostMesh);gl.uniform3f(loc.uAmbient,...lighting.ambient)}if(guests.length)mesh(crowd(guests,animate));else guestTemplates.clear();return Math.round(triangles);

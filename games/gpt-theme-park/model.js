@@ -134,7 +134,8 @@ const ParkModel=(()=>{
  }
  const items={
  staff_lounge:{name:'Staff Lounge',cat:'staff',w:2,h:2,cost:650,height:2.9,tags:['rest','seating'],staffRest:{capacity:4}},
- recruitment:{name:'Recruitment Centre',cat:'staff',w:2,h:2,cost:900,height:3.15,tags:['recruitment']},
+ recruitment:{name:'Recruitment Centre',cat:'staff',w:5,h:3,cost:900,height:4.5,tags:['recruitment'],recruitment:true,construction:{shell:6,finish:6,style:'office'}},
+ recruitment_legacy:{name:'Recruitment Centre',cat:'staff',w:2,h:2,cost:900,height:3.15,tags:['recruitment'],recruitment:true},
  land:{name:'Buy land',cat:'manage',w:PLOT,h:PLOT,cost:PLOT_PRICE,tags:['land-expansion']},
  garden:{name:'Garden path',cat:'paths',w:1,h:1,cost:30,tags:['public-path', 'garden-path']},plaza:{name:'Plaza paving',cat:'paths',w:1,h:1,cost:50,tags:['public-path', 'plaza-paving']},queue:{name:'Queue path',cat:'paths',w:1,h:1,cost:40,tags:['queue-path']},
  coaster:{name:'Skyloop',cat:'rides',w:12,h:12,cost:8500,height:9,construction:{shell:6,finish:10},ride:{kind:'coaster',appeal:['thrill'],price:9,duration:24,slots:Array.from({length:12},(_,i)=>({car:Math.floor(i/4),forward:i%4<2?.43:-.43,lateral:i%2?.32:-.32,y:.63,accessible:false}))},ports:[{role:'entrance',x:2,z:12,dx:0,dz:1,apron:3},{role:'exit',x:9,z:12,dx:0,dz:1,apron:3}]},
@@ -233,7 +234,7 @@ const ParkModel=(()=>{
  }
  function usesFrontage(id){
   const item=items[id];
-  return !!(item&&(item.service||item.staffRest||item.cat==='shops'||id==='recruitment'));
+  return !!(item&&(item.service||item.staffRest||item.cat==='shops'||item.recruitment));
  }
  function shopFront(b) {
   if(!usesFrontage(b.id))return null;
@@ -241,13 +242,14 @@ const ParkModel=(()=>{
   const x=f.x+(f.w-1)/2,z=f.z+(f.h-1)/2,depth=dx?f.w:f.h,width=dx?f.h:f.w;
   const edge=(depth+1)/2,offset=(width-1)/2;
   return {x:x*TILE+1,z:z*TILE+1,dx,dz,edge:depth*TILE/2,
+   ...(width%2?{middle:{x:x+dx*edge,z:z+dz*edge}}:{}),
    left:{x:x+dx*edge-dz*offset,z:z+dz*edge+dx*offset},
    right:{x:x+dx*edge+dz*offset,z:z+dz*edge-dx*offset}};
  }
  function shopPaving(s,b,map) {
   const front=shopFront(b);
   if(!front)return null;
-  for(const p of [front.left,front.right]){
+  for(const p of [front.middle,front.left,front.right].filter(Boolean)){
    const tile=at(s,map,p.x,p.z);
    if(publicPath(tile?.id))return tile.id;
   }
@@ -370,6 +372,7 @@ const ParkModel=(()=>{
  }
  function newBuild(s,id,x,z,rot){
   const build={id,x,z,rot},duration=constructionTime(id);
+  if(id==='recruitment')build.layout=2;
   if(duration)build.completesAt=s.minutes+duration;
   if(items[id].track)build.route={points:[],complete:false};
   return build;
@@ -449,15 +452,15 @@ const ParkModel=(()=>{
  }
  function structureMovePlan(s,b,t,rot=b.rot,edit=prepareStructureEdit(s,b,{move:true})){
   if(!edit.ok)return edit;
-  const item=items[b.id];
+  const id=b.id==='recruitment_legacy'?'recruitment':b.id,item=items[id];
   // Geometry applies the normal construction rules. Relocating has no purchase cost.
   const work={...s,builds:edit.builds,cash:Math.max(s.cash,item.cost)},map=occupancy(work);
-  const target=usesFrontage(b.id)?shopPlacement(work,b.id,t,rot,map):
+  const target=usesFrontage(id)?shopPlacement(work,id,t,rot,map):
    {x:t.x-Math.floor((rot%2?item.h:item.w)/2),z:t.z-Math.floor((rot%2?item.w:item.h)/2),rot};
   const {x,z}=target;
   rot=target.rot;
-  const f=footprint(b.id,x,z,rot);
-  if(same(b,target)&&rot===b.rot)return {ok:false,reason:'Choose a new location',f};
+  const f=footprint(id,x,z,rot);
+  if(id===b.id&&same(b,target)&&rot===b.rot)return {ok:false,reason:'Choose a new location',f};
   if(b.id==='queue'){
    const q=queueInfo(work,b.owner,map);
    if(!q?.chain.length)return {ok:false,reason:'The queue entrance stays attached to the ride',f};
@@ -467,9 +470,9 @@ const ParkModel=(()=>{
    const build=plan.tiles[0];
    return {ok:true,build,builds:[...work.builds,build],f};
   }
-  const checkResult=check(work,b.id,x,z,rot,map);
+  const checkResult=check(work,id,x,z,rot,map);
   if(!checkResult.ok)return {...checkResult,f};
-  const build=newBuild(s,b.id,x,z,rot);
+  const build=newBuild(s,id,x,z,rot);
   for(const key of Object.keys(visitLimits))setVisitSetting(build,key,b[key]);
   if(item.ride&&b.price!==undefined)build.price=b.price;
   if(typeof b.open==='boolean')build.open=b.open;
@@ -487,7 +490,7 @@ const ParkModel=(()=>{
   }
   if(parcels.length)out.parcels=parcels;
  }
- const routes=[];const map=new Map();for(const raw of s.builds){if(!raw)return null;const b=s.version<3&&raw.id==='queue'?{...raw,id:'plaza'}:raw;const r=check(out,b.id,b.x,b.z,b.rot,map,true);if(!r.ok)return null;const n=out.builds.length,entry={id:b.id,x:b.x,z:b.z,rot:b.rot};if(constructing(b)&&b.completesAt>out.minutes)entry.completesAt=Math.min(b.completesAt,out.minutes+constructionTime(b.id));if(items[b.id].track)routes.push([entry,b.route]);if(items[b.id].ride){if(Number.isFinite(b.price))entry.price=Math.max(0,Math.min(100,Math.round(b.price)));}if(typeof b.open==='boolean')entry.open=b.open;if(b.id==='queue'){if(typeof b.owner!=='string'||!Number.isInteger(b.order)||b.order<0)return null;entry.owner=b.owner;entry.order=b.order}for(const key of Object.keys(visitLimits))setVisitSetting(entry,key,b[key]);out.builds.push(entry);register(map,entry,n)}
+ const routes=[];const map=new Map();for(const raw of s.builds){if(!raw)return null;const b=raw.id==='recruitment'&&raw.layout!==2?{...raw,id:'recruitment_legacy'}:s.version<3&&raw.id==='queue'?{...raw,id:'plaza'}:raw;const r=check(out,b.id,b.x,b.z,b.rot,map,true);if(!r.ok)return null;const n=out.builds.length,entry={id:b.id,x:b.x,z:b.z,rot:b.rot};if(b.id==='recruitment')entry.layout=2;if(constructing(b)&&b.completesAt>out.minutes)entry.completesAt=Math.min(b.completesAt,out.minutes+constructionTime(b.id));if(items[b.id].track)routes.push([entry,b.route]);if(items[b.id].ride){if(Number.isFinite(b.price))entry.price=Math.max(0,Math.min(100,Math.round(b.price)));}if(typeof b.open==='boolean')entry.open=b.open;if(b.id==='queue'){if(typeof b.owner!=='string'||!Number.isInteger(b.order)||b.order<0)return null;entry.owner=b.owner;entry.order=b.order}for(const key of Object.keys(visitLimits))setVisitSetting(entry,key,b[key]);out.builds.push(entry);register(map,entry,n)}
  const access=accessMap(out);for(const b of out.builds)if(items[b.id].cat==='scenery'&&cells(footprint(b.id,b.x,b.z,b.rot)).some(k=>access.has(k)))return null;
  const validation={parcels:out.parcels,builds:out.builds.filter(b=>!publicPath(b.id))};
  for(const [b,raw] of routes){

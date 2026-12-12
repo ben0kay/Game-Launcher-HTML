@@ -30,13 +30,13 @@ const ParkStaff=(()=>{
   for(const record of state.staff||[])workers.push(make(record));
 
   function frontagePath(front){
-   const path=[front.left,front.right].find(p=>M.inside(p.x,p.z)&&net.paths.has(M.tileKey(p)));
+   const path=[front.middle,front.left,front.right].filter(Boolean).find(p=>M.inside(p.x,p.z)&&net.paths.has(M.tileKey(p)));
    return path?M.tileKey(path):null;
   }
 
   function placeAtEntrance(worker,preferred){
-   const centre=preferred||builds.find(b=>b.id==='recruitment'&&M.ownerKey(b)===worker.record.home)||
-    builds.find(b=>b.id==='recruitment');
+   const centre=preferred||builds.find(b=>M.items[b.id]?.recruitment&&M.ownerKey(b)===worker.record.home)||
+    builds.find(b=>M.items[b.id]?.recruitment);
    const front=centre&&M.shopFront(centre);
    worker.node=null;worker.target=null;worker.previous=null;
    if(front){
@@ -90,7 +90,8 @@ const ParkStaff=(()=>{
 
   function hire(centre,id){
    const candidate=M.staffCandidates[id];
-   if(!candidate||!builds.includes(centre)||centre.id!=='recruitment')return {ok:false,reason:'Select a Recruitment Centre'};
+   if(!candidate||!builds.includes(centre)||!M.items[centre.id]?.recruitment)return {ok:false,reason:'Select a Recruitment Centre'};
+   if(M.constructing(centre))return {ok:false,reason:'Wait for construction to finish'};
    if(workers.some(w=>w.record.id===id))return {ok:false,reason:'Already hired'};
    if(state.cash<candidate.cost)return {ok:false,reason:'Not enough cash'};
    const record={id,home:M.ownerKey(centre)};

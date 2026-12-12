@@ -343,7 +343,7 @@
   paintStaff();invalidate();
  }
  function openRecruitment(){
-  if(selectedStructure?.id!=='recruitment')return;
+  if(!M.items[selectedStructure?.id]?.recruitment||M.constructing(selectedStructure))return;
   $('recruitment-status').textContent='';
   paintRecruitment();
   if(!recruitmentDialog.open)recruitmentDialog.showModal();
@@ -414,7 +414,7 @@
   }
   if(!b){if(selectedStructure)closeStructure();return}
   selectStructure(b);
-  if(b.id==='recruitment')openRecruitment();
+  if(M.items[b.id]?.recruitment&&!M.constructing(b))openRecruitment();
  }
  function selectStructure(b){
   clearTool();category=null;$('category-panel').hidden=true;selectedStructure=b;$('structure-panel').hidden=false;document.querySelector('.bottom-tools').hidden=true;document.querySelector('.camera-tools').hidden=true;$('build-status').hidden=true;paintStructure(true);syncViewport();invalidate();
@@ -458,6 +458,7 @@
   if(!plan.ok){toast(plan.reason);updateGhost();invalidate();return}
   if(!canEditStructure(moving.build))return;
   const b=plan.build,i=M.items[b.id];
+  if(i.recruitment)for(const record of state.staff||[])if(record.home===M.ownerKey(moving.build))record.home=M.ownerKey(b);
   state.builds=plan.builds;pathFX.clear();fx=null;clearTool();rebuild();
   if(i.track){beginTrack(b);toast(i.name+' moved · Draw a new circuit and queue');return}
   selectStructure(b);
@@ -514,7 +515,7 @@
   indicator.textContent={active:'Active',closing:b.open===false?'Closing':'Reopening',closed:'Closed',
    broken:'Broken down',construction:'Under construction',setup:'Awaiting access'}[stateName];
   $('structure-name').textContent=i.name;$('structure-size').textContent=i.w+' × '+i.h+' tiles';
-  $('recruitment-open').hidden=b.id!=='recruitment';
+  $('recruitment-open').hidden=!i.recruitment||M.constructing(b);
   $('ride-controls').hidden=!r;$('structure-basic').hidden=!!r;
   const shop=visitors.shops.shops.get(M.ownerKey(b));
   const indoor=i.service?.indoor;
@@ -543,7 +544,7 @@
    $('structure-basic').textContent=shop?.access?'$'+shop.def.price+' per '+shop.def.unit+' · '+shop.line.length+' / '+shop.def.capacity+' in line · '+shop.served+' served · $'+shop.revenue+' revenue':'Face the counter toward a path connected to the park gate';
    return;
   }
-  if(!r){$('structure-basic').textContent=i.ride?.operational===false?'Construction preview · Ride not operating yet. Build its queue and exit using the normal tools. Cost: $'+i.cost.toLocaleString('en-US'):'Construction cost: $'+i.cost.toLocaleString('en-US');return}
+  if(!r){const project=M.constructionStatus(b,state.minutes);if(i.recruitment&&project){$('structure-basic').textContent='Building Recruitment Centre · '+constructionETA(project);return}$('structure-basic').textContent=i.ride?.operational===false?'Construction preview · Ride not operating yet. Build its queue and exit using the normal tools. Cost: $'+i.cost.toLocaleString('en-US'):'Construction cost: $'+i.cost.toLocaleString('en-US');return}
   $('track-resume').hidden=!b.route||b.route.complete;
   const project=M.constructionStatus(b,state.minutes);
   $('ride-status').textContent=stateName==='closing'?
