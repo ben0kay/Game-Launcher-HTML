@@ -2,7 +2,7 @@
 // Shared placement timeline for any catalogue item in the paths category.
 // Simulation commits immediately; this module only schedules visual presentation.
 const ParkPathFX=(()=>{
- const DROP=.72,STAGGER=.055,MAX_WAVE=.65,CONTACT=.68,AUDIO_STEP=.16;
+ const DROP=.72,STAGGER=.055,MAX_WAVE=.65,CONTACT=.68,AUDIO_STEP=.32;
  function create(){
   let batches=[],epoch=null,revision=0,cues=[],serial=0;
   function clear(){if(batches.length)revision++;batches=[];epoch=null;cues=[]}

@@ -3,7 +3,7 @@
 const ParkAudio=(()=>{
  const PREF='gpt-theme-park-audio-v1',clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
  const buses={construction:.85,rides:.8,ambience:.6,effects:.85,ui:.7};
- const sounds={construction_work:{bus:'construction',priority:50,limit:2,level:.72,loop:true},track_land:{bus:'effects',priority:85,limit:2,level:.94,loop:false},path_garden:{bus:'effects',priority:80,limit:2,group:'path',level:.85,loop:false},path_plaza:{bus:'effects',priority:80,limit:2,group:'path',level:.9,loop:false},path_queue:{bus:'effects',priority:80,limit:2,group:'path',level:.88,loop:false}};
+ const sounds={construction_work:{bus:'construction',priority:50,limit:2,level:.72,loop:true},track_land:{bus:'effects',priority:85,limit:2,level:.94,loop:false},path_garden:{bus:'effects',priority:60,limit:2,group:'path',level:.32,loop:false},path_plaza:{bus:'effects',priority:60,limit:2,group:'path',level:.32,loop:false},path_queue:{bus:'effects',priority:60,limit:2,group:'path',level:.32,loop:false}};
  function prefs(raw){return {enabled:typeof raw?.enabled==='boolean'?raw.enabled:true,volume:Number.isFinite(raw?.volume)?clamp(raw.volume):.55}}
  function spatial(p,r){
   if(!p||!r||r.width<=0||r.height<=0||![p.x,p.y,p.span].every(Number.isFinite))return {gain:0,pan:0};
@@ -22,33 +22,34 @@ const ParkAudio=(()=>{
  }
  // Original eight-second construction soundscape. Cached once, staggered per site.
  function synthesize(id,rate=22050){
-  // Three original material-specific foley-style impacts, all cached.
+  // Low-key rolling material feedback. Rounded attacks and band-limited
+  // texture keep repeated placements comfortably below construction impacts.
   if(['path_garden','path_plaza','path_queue'].includes(id)){
-   const duration=id==='path_queue'?.38:id==='path_garden'?.32:.27;
-   const out=new Float32Array(Math.round(rate*duration));let seed=0x2b7a13f9,lo=0,mid=0,prev=0;
+   const duration=id==='path_queue'?.46:id==='path_garden'?.42:.40;
+   const out=new Float32Array(Math.round(rate*duration));let seed=0x2b7a13f9,lo=0,mid=0,soft=0;
+   const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+   const pulse=(t,at,width)=>{const q=(t-at)/width;return q>0&&q<1?Math.sin(Math.PI*q)**2:0};
    for(let i=0;i<out.length;i++){
     const t=i/rate;seed=(Math.imul(seed,1664525)+1013904223)>>>0;
-    const n=seed/4294967296*2-1;lo+=.045*(n-lo);mid+=.28*(n-mid);
-    const grit=mid-lo,high=n-mid,attack=Math.min(1,t/.002),tail=Math.min(1,(out.length-1-i)/(rate*.025));
-    const hit=(f,d)=>Math.sin(2*Math.PI*f*t)*Math.exp(-d*t);
+    const n=seed/4294967296*2-1;lo+=.025*(n-lo);mid+=.12*(n-mid);
+    const texture=mid-lo,env=smooth(t/.045)*smooth((duration-t)/.11);
+    const roll=.65+.35*Math.sin(Math.PI*clamp(t/duration))**2;
     let v=0;
     if(id==='path_garden'){
-     // Soft earth compression, scattering gravel and a leafy brush.
-     const crunch=Math.exp(-t*13)*(.7+.3*Math.sin(2*Math.PI*31*t));
-     v=.32*hit(78,32)+.20*lo*Math.exp(-t*18)+(.68*grit+.07*high)*crunch;
-     for(const delay of [.045,.094,.15]){const q=t-delay;if(q>=0)v+=.23*grit*Math.exp(-q*35)*Math.min(1,q/.003)}
-     v+=.10*high*Math.sin(Math.PI*Math.min(1,t/.27))**2;
+     // Muted soil and fine gravel brushing into place.
+     v=.54*texture*roll+.16*lo+.11*Math.sin(2*Math.PI*66*t)*pulse(t,0,.18);
+     v+=.12*texture*(pulse(t,.10,.13)+pulse(t,.24,.14));
     }else if(id==='path_plaza'){
-     // Weighty concrete slab landing, dense stone knock and a short settling scrape.
-     v=.44*hit(92,29)+.18*hit(204,44)+.075*hit(510,48)+.40*mid*Math.exp(-t*53);
-     const q=t-.065;if(q>0)v+=(.13*Math.sin(2*Math.PI*160*q)*Math.exp(-q*42)+.28*grit*Math.exp(-q*27))*Math.min(1,q/.003);
+     // Soft, layered slab settling: low rounded weight and a brushed stone tail.
+     v=.22*Math.sin(2*Math.PI*83*t)*pulse(t,0,.17)+.075*Math.sin(2*Math.PI*142*t)*pulse(t,.08,.20);
+     v+=.40*texture*roll+.12*lo;
     }else{
-     // Padded runner/fabric unfolding, then two short railing/bolt clicks.
-     const roll=Math.sin(Math.PI*Math.min(1,t/.24))**2;
-     v=.23*hit(92,30)+.30*mid*roll+.15*grit*roll;
-     for(const [delay,pitch] of [[.075,1],[.19,1.17]]){const q=t-delay;if(q>=0)v+=Math.min(1,q/.0015)*((.21*Math.sin(2*Math.PI*920*pitch*q)+.14*Math.sin(2*Math.PI*1750*pitch*q)+.08*Math.sin(2*Math.PI*2630*pitch*q))*Math.exp(-q*38)+.24*high*Math.exp(-q*90))}
+     // Soft carpet unfurl with two subdued low metallic fastening accents.
+     v=.45*mid*roll+.09*Math.sin(2*Math.PI*73*t)*pulse(t,0,.16);
+     for(const at of [.10,.24])v+=.075*Math.sin(2*Math.PI*430*(t-at))*pulse(t,at,.085);
     }
-    out[i]=Math.tanh(v*attack*tail*1.65)*.85;
+    soft+=.22*(v-soft);
+    out[i]=Math.tanh(soft*env*1.35)*.85;
    }
    return out;
   }
@@ -149,7 +150,7 @@ const ParkAudio=(()=>{
    if(!fresh.length&&now-last<100)return;last=now;
    const ongoing=[...voices.values()].filter(v=>v.event&&!v.event.def.loop).map(v=>v.event);
    const chosen=selectVoices([...emitters.filter(e=>allow(e.sound)),...ongoing,...fresh],new Set(voices.keys())),wanted=new Set(chosen.map(e=>e.id));
-   const impacts=chosen.filter(e=>!e.def.loop).length;
+   const impacts=chosen.filter(e=>!e.def.loop&&!e.def.group).length;
    for(const id of voices.keys())if(!wanted.has(id))release(id,impacts>0);
    const mix=1/Math.sqrt(Math.max(1,chosen.length));
    for(const e of chosen){let v=voices.get(e.id);

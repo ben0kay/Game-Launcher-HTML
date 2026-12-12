@@ -493,3 +493,5 @@ Garden soil/gravel, plaza concrete and queue fabric/bolts use shared positional 
 Permanent park perimeter visual polish (v0.5.46): taller sandstone walls, framed bays, teal/gold cornices and crowned pillars on the existing dynamic boundary; no change to land ownership or construction hoarding.
 
 Grand entrance (v0.5.47): monumental arch and twin towers with two hinged ornamental gate leaves, held open using a reusable swing pose. Future operational closure requires guest-access and dynamic rendering integration.
+
+**AUDIO-03 tuning — v0.5.48**: quieter rounded path sounds and wider wave grouping for bulk paving, following player feedback. No changes to building/track sound assets.

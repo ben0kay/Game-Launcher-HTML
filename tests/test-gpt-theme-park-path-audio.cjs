@@ -7,7 +7,7 @@ assert.notDeepEqual(samples[0],samples[1]);assert.notDeepEqual(samples[1],sample
 const f=F.create(),tiles=Array.from({length:256},(_,i)=>({id:'garden',x:i%16,z:Math.floor(i/16)}));
 f.add(tiles,1000);assert.equal(f.takeCues(1489).length,0);
 const first=f.takeCues(1490);assert.equal(first.length,1);assert.equal(A.pathCue(first[0],scene,rect).sound,'path_garden');
-let count=1;for(let t=1500;t<=2200;t+=20)count+=f.takeCues(t).length;assert(count<=5&&count>1);
+let count=1;for(let t=1500;t<=2200;t+=20)count+=f.takeCues(t).length;assert(count<=3&&count>1);
 assert.equal(f.takeCues(2250).length,0);assert.equal(f.frame(2400),null);
 f.add([{id:'queue',x:1,z:2}],3000,false);assert.equal(A.pathCue(f.takeCues(3000)[0],scene,rect).sound,'path_queue');
 f.add([{id:'plaza',x:1,z:2}],4000);assert.equal(f.takeCues(6000).length,0);
@@ -16,3 +16,6 @@ const group={id:'g',tiles:[{id:'plaza',x:999,z:0},{id:'plaza',x:1,z:0}]};assert.
 assert.equal(A.pathCue({id:'g',tiles:[{id:'garden',x:999,z:0}]},scene,rect),null);
 const ranked=A.selectVoices(ids.map((sound,i)=>({id:String(i),sound,gain:1,pan:0})));assert.equal(ranked.length,2);
 console.log('Path audio: distinct waveforms, timed grouping, immediate feedback, stale culling and shared budget passed.');
+
+// Path effects must remain much quieter than the primary construction cues.
+for(const id of ids){assert(A.sounds[id].level<=.35);const s=A.synthesize(id);let peak=0;for(const v of s)peak=Math.max(peak,Math.abs(v));assert(peak*A.sounds[id].level<.15);assert(Math.abs(s.at(-1))<1e-6)}

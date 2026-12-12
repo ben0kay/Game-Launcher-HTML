@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.47
+# GPT Theme Park — v0.5.48
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -281,3 +281,7 @@ Permanent perimeter panels rise from 3.95 to 4.86 world units; ornamental teal a
 ## v0.5.47 — Grand entrance
 
 The permanent entrance is now a twin-tower sandstone gateway with red spires, teal/gold arch, ornamental marquee, sun crest and pennants. Two 4.05-unit wrought-metal leaves use a reusable hinge-local pose (0 closed, 1 folded open). They currently render fully open against the exterior wall, clear of the central crossing and buildable land. No closure UI, animation loop, admission or path graph changes; a future gate controller can drive the pose after adding closure/access rules and dynamic mesh handling. Static land caching is retained. Browser visual verification outstanding.
+
+## v0.5.48 — Softer path placement audio
+
+All three path materials retain their stable sound IDs and positional placement timing, but now use rounded 45ms attacks, filtered texture, softer low-frequency tones and long fades. Per-path gain is 0.32 (previously 0.85–0.90); material waves are grouped every 320ms rather than 160ms. Path feedback no longer ducks general construction ambience or outranks track impacts by default. The existing voice limits, animations, building and track sound samples, and save data are unchanged. Browser listening remains necessary.
