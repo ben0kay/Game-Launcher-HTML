@@ -117,7 +117,7 @@ const ParkScene=(()=>{
  const crowd=ParkCrowdRenderer.create(buffers,gl.DYNAMIC_DRAW,ParkGeometry,ParkCharacterTemplates,ParkMeshBuffers);
  const preview=ParkModelPreview.create(geo,ParkModelDetail,visuals,object,captureVertices,vertexStride);
  function replace(mesh,make){return buffers.replace(mesh,make,upload)}
- const construction=ParkConstructionRenderer.create(geo,ParkModel,{object,upload,replace,releaseMesh,progress:ParkCoaster.placement.progress});
+ const construction=ParkConstructionRenderer.create(geo,ParkModel,{object,upload,replace,releaseMesh,progress:(finish,config)=>ParkTrackPresets.progress(config,finish)});
  const {hoardingPanels,hoardingAnimating}=construction;
  const shadowPass=ParkShadows.create(gl,loc,shadowSupported,{
   replace,upload,releaseBuffer,

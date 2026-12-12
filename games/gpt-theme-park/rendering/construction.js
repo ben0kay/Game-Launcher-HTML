@@ -176,7 +176,7 @@ const ParkConstructionRenderer=(()=>{
   if(stage.shell<1)mesh(parts.site);
   if(stage.wallRise>=1&&(placementMotion||stage.shell>=1))mesh(parts.station,0,-1,0,[0,0],b===selection?.20:0,
    {x:0,y:placementMotion?-(ParkModel.items[b.id]?.construction?.lift??5.4)*(1-lift):0,z:0,side:[1,0,0],up:[0,1,0],forward:[0,0,1]});
-  if(stage.finish>0)mesh(parts.track,0,progress(stage.finish),0,[0,0],b===selection?.20:0,null,placementMotion?1:0);
+  if(stage.finish>0)mesh(parts.track,0,progress(stage.finish,config),0,[0,0],b===selection?.20:0,null,placementMotion?1:0);
  }
  function drawBarriers(mesh){
   mesh(barrierMesh);

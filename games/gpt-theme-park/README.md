@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.149
+# GPT Theme Park — v0.5.151
 
 SCENERY-LINE-01: `simulation/placement/scenery-line.js` plans grid-aligned rows for the shared Scenery tag, using rotated footprints, existing placement validation and one staged payment. Hold and drag then release, or tap for one; blocked spots are skipped and insufficient funds reject the batch. Maximum 24 objects per stroke; Nature growth starts 90 ms apart in drag order, honoring Placement animations. Mobile retains Move camera and two-finger gestures. No save changes; browser verification outstanding.
 
@@ -639,3 +639,7 @@ Fund Rides and staff a connected Research Centre to discover the Ferris wheel de
 ## v0.5.150 — Asset hover labels
 
 `ui/inspectors/asset-hover.js` owns a 500 ms mouse dwell and one non-interactive projected name bubble using the existing asset registry and shared structure picker (including path fallback). `rendering/overlays.js` shares selection footprint geometry with a quieter hover style; scene caches one independent temporary outline without rebuilding static assets. Hover cancels on placement, demolition, patrol editing, modal dialogs, camera changes, pointer leave, touch and hidden tabs; selected objects keep their existing outline. No save or simulation changes. Browser visual verification outstanding.
+
+### CONSTRUCT-03 · Shared authored track construction
+
+`assets/tracks/presets.js` registers named preset circuits with a single `ParkTrackCore.placementTimeline` per circuit. Assets select one with `construction:{profile:'track',trackPreset:'skyloop'}`. Renderer progress and positional `track_land` cues resolve that same timeline; no Skyloop-specific checks in either shared path. Configurable group count, stagger and duration retain the shader's fixed contact/drop timing. Skyloop geometry, 24 contact cues, 3.32 progress range, construction timing and ride operation remain unchanged. Splash Ride's player-authored track, saves, audio mixer limits and readiness are unchanged. Synthetic second preset covers distinct timeline duration, rotations, cue crossings and renderer progress. Browser/audio verification outstanding.

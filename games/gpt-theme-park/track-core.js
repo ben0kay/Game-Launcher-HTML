@@ -65,15 +65,29 @@ const ParkTrackCore=(()=>{
  // Shared authored/custom track placement timeline. Each group falls, contacts
  // its supports at 68% of the drop animation, then settles. Times are in the
  // renderer's construction-progress units, not real-time seconds.
- function placementTimeline(samples,{groups=24,stagger=.11,drop=.72,contact=.68,duration=3.32}={}){
-  const count=Math.min(groups,samples.length),delay=i=>Math.floor(i*count/samples.length)*stagger;
+ const PLACEMENT_DROP=.72,PLACEMENT_CONTACT=.68,DEFAULT_FINISH_PROGRESS=3.32;
+ const placementProgress=(finish,duration=DEFAULT_FINISH_PROGRESS)=>Math.max(0,Math.min(1,finish))*duration;
+ function placementTimeline(samples,{groups=24,stagger=.11,drop=PLACEMENT_DROP,contact=PLACEMENT_CONTACT,duration}={}){
+  if(!Array.isArray(samples)||!samples.length||samples.length>65536||!samples.every(p=>p&&finite3(xyz(p))))throw new TypeError('Invalid placement samples');
+  count(groups,128);
+  if(!Number.isFinite(stagger)||stagger<0||drop!==PLACEMENT_DROP||contact!==PLACEMENT_CONTACT)
+   throw new RangeError('Invalid placement timing; drop and contact must match the shared shader');
+  const n=Math.min(groups,samples.length),end=(n-1)*stagger+drop;
+  duration=duration===undefined?Math.max(DEFAULT_FINISH_PROGRESS,end):duration;
+  if(!Number.isFinite(duration)||duration<end||duration<=0)throw new RangeError('Placement duration must cover the last settling segment');
+  const delay=i=>{
+   if(!Number.isInteger(i)||i<0||i>=samples.length)throw new RangeError('Invalid placement sample index');
+   return Math.floor(i*n/samples.length)*stagger;
+  };
   const cues=[];
-  for(let i=0;i<count;i++){
-   const first=Math.ceil(i*samples.length/count),last=Math.ceil((i+1)*samples.length/count)-1,p=samples[Math.floor((first+last)/2)];
-   cues.push({id:i,at:i*stagger+drop*contact,x:p.x,y:p.y,z:p.z});
+  for(let i=0;i<n;i++){
+   const first=Math.ceil(i*samples.length/n),last=Math.ceil((i+1)*samples.length/n)-1,p=samples[Math.floor((first+last)/2)];
+   cues.push(Object.freeze({id:i,at:i*stagger+drop*contact,x:p.x,y:p.y,z:p.z}));
   }
-  return {delay,progress:finish=>Math.max(0,Math.min(1,finish))*duration,cues};
+  // One value per vertex: supports, rails and ties may share the same group.
+  function appendDelays(target,from,to,value){for(let i=from;i<to;i++)target.push(value)}
+  return Object.freeze({delay,appendDelays,progress:finish=>placementProgress(finish,duration),duration,cues:Object.freeze(cues)});
  }
- return {cubic,pillarSegment,pillarPath,createCircuit,placementTimeline};
+ return {cubic,pillarSegment,pillarPath,createCircuit,placementTimeline,placementProgress};
 })();
 if(typeof module!=='undefined')module.exports=ParkTrackCore;

@@ -1,0 +1,64 @@
+'use strict';
+const assert=require('node:assert/strict');
+const T=require('../games/gpt-theme-park/track-core.js');
+const C=require('../games/gpt-theme-park/coaster.js');
+const Presets=require('../games/gpt-theme-park/assets/tracks/presets.js');
+const Registry=require('../games/gpt-theme-park/assets/registry.js');
+const definitions=require('../games/gpt-theme-park/assets/definitions.js');
+const Audio=require('../games/gpt-theme-park/audio.js');
+const Renderer=require('../games/gpt-theme-park/rendering/construction.js');
+const items=Registry.create(definitions).items;
+Presets.validate(items);
+assert.equal(Presets.timelineFor(items.coaster.construction),C.placement);
+assert.equal(C.placement.cues.length,24);
+assert.equal(C.placement.progress(1),3.32);
+assert.equal(Presets.timelineFor(items.splash.construction),null);
+assert.equal(Presets.progress(items.splash.construction,.5),1.66);
+const points=[{x:-2,y:1,z:-3},{x:2,y:2,z:-3},{x:2,y:3,z:3},{x:-2,y:1,z:3}];
+const circuit=T.createCircuit({points,width:8,depth:10});
+const placement=T.placementTimeline(circuit.samples,{groups:3,stagger:.25,duration:1.4});
+const presets=Presets.create({skyloop:C,mini_train:{...circuit,placement}});
+const future={id:'mini_train',cat:'rides',w:4,h:5,catalogueOrder:9,catalogueGroup:'scenic',construction:{profile:'track',trackPreset:'mini_train',finish:8}};
+const asset=Registry.create([future]).items.mini_train,cfg=asset.construction;
+presets.validate({mini_train:asset});
+assert.equal(presets.timelineFor(cfg),placement);
+assert.equal(presets.progress(cfg,.5),.7);
+assert.equal(placement.cues.length,3);
+assert.deepEqual([0,1,2,3].map(placement.delay),[0,0,.25,.5]);
+const delays=[];placement.appendDelays(delays,3,6,placement.delay(2));assert.deepEqual(delays,[.25,.25,.25]);
+assert.throws(()=>T.placementTimeline([],{}),/Invalid placement samples/);
+assert.throws(()=>T.placementTimeline(points,{groups:0}),/count out of range/);
+assert.throws(()=>T.placementTimeline(points,{duration:.1}),/duration/);
+assert.throws(()=>T.placementTimeline(points,{drop:1}),/shader/);
+assert.throws(()=>presets.timelineFor({...cfg,trackPreset:'missing'}),/Unknown authored track preset/);
+assert.throws(()=>Registry.create([{...future,construction:{profile:'track'}}]),/track preset/);
+assert.throws(()=>Registry.create([{...future,track:{},construction:cfg}]),/track preset/);
+assert.throws(()=>Registry.create([{...future,construction:{profile:'assembly',trackPreset:'mini_train'}}]),/track preset/);
+for(let rot=0;rot<4;rot++){
+ const b={id:future.id,x:4,z:7,rot,completesAt:20},f={w:rot%2?5:4,h:rot%2?4:5};
+ const stage={wallRise:1,shell:1,finish:.5};
+ const model={items:{...items,[b.id]:asset},TILE:2,constructing:b=>Number.isFinite(b.completesAt),footprint:()=>f,ownerKey:b=>b.id+':'+b.x+':'+b.z,
+  shopPaving:()=>null,occupancy:()=>null,constructionStatus:()=>stage};
+ const a=rot*Math.PI/2,cos=Math.cos(a),sin=Math.sin(a);
+ const all=Audio.trackCues([b,{...b,id:'splash'}],model,presets,12,20);
+ assert.equal(all.length,3);
+ for(let i=0;i<all.length;i++){
+  const c=placement.cues[i],hit=all[i];
+  assert(Math.abs(hit.x-((b.x+f.w/2)*2+c.x*cos-c.z*sin))<1e-8);
+  assert(Math.abs(hit.z-((b.z+f.h/2)*2+c.x*sin+c.z*cos))<1e-8);
+  assert.equal(hit.y,c.y);assert.equal(hit.sound,'track_land');
+ }
+ const sliced=[];for(let i=12;i<20;i+=.25)sliced.push(...Audio.trackCues([b],model,presets,i,i+.25));
+ assert.deepEqual(sliced,all);
+ assert.equal(Audio.trackCues([b],model,presets,20,21).length,0);
+ assert.equal(Audio.trackCues([b],model,presets,15,15).length,0);
+ assert.equal(Audio.trackCues([b],model,presets,15,14).length,0);
+ let uploads=0,draws=[];
+ const renderer=Renderer.create({box(){},rod(){},vertexCount:()=>0},model,{object(){},upload(fn){fn();return {id:++uploads}},replace(){},releaseMesh(){},progress:(finish,config)=>presets.progress(config,finish)});
+ renderer.drawBuilding((mesh,angle,progress,spin,pivot,tint,pose,motion)=>draws.push({mesh,progress,motion}),b,{},null,16,true);
+ assert.equal(draws.at(-1).progress,.7);
+ assert.equal(draws.at(-1).motion,1);
+ draws=[];renderer.drawBuilding((mesh,angle,progress,spin,pivot,tint,pose,motion)=>draws.push({mesh,progress,motion}),b,{},null,16,false);
+ assert.equal(draws.at(-1).progress,.7);assert.equal(draws.at(-1).motion,0);assert.equal(uploads,3);
+}
+console.log('Shared track construction: Skyloop parity, second preset, per-vertex delays, four rotations, crossing and render timeline passed.');

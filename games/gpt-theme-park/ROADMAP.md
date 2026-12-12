@@ -973,7 +973,7 @@ NATURE-01 follow-up (v0.5.141): explicit placement-motion preference, first-fram
 
 ### CONSTRUCT-03 — Track construction
 
-**Planned** · Generalize authored track segment sequencing and contact cues via declared track capabilities, preserving Skyloop and the distinct player-built Splash Ride circuit.
+**Implemented v0.5.151** · Named authored preset registry shares each compiled placement timeline between rendering, per-vertex segment delays and positional contact cues. Validated preset references, configurable groups/stagger/duration, existing shader timing and mixer. Skyloop retains its 24 groups and exact animation; Splash Ride stays on its player-built route workflow. Synthetic second preset regression; live browser/audio verification outstanding.
 
 ### CONSTRUCT-04 — Placement profiles and integration
 

@@ -25,7 +25,7 @@ const ParkCoasterModels=(()=>{
  function coaster(x,z,part){
   if(part==='site'){coasterSite(x,z);return}
   const delays=part==='track'?[]:null;
-  function assignDelay(start,delay){if(delays)for(let j=start;j<vertexCount();j++)delays.push(delay)}
+  function assignDelay(start,delay){if(delays)ParkCoaster.placement.appendDelays(delays,start,vertexCount(),delay)}
 
   const samples=ParkCoaster.samples,rail='#f06b3e',support='#315b79',tie='#f1bc64',navy='#173d58',blue='#3c85a0',cream='#f0dfb7',gold='#f0b553';
   const at=(p,k,h=0)=>[x+p.x+p.side[0]*k+p.up[0]*h,p.y+p.side[1]*k+p.up[1]*h,z+p.z+p.side[2]*k+p.up[2]*h];

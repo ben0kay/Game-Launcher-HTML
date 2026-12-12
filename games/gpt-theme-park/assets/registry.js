@@ -90,6 +90,10 @@ const ParkAssetRegistry=(()=>{
   const geometry=c.geometry===undefined?(profile==='track'?'custom':'generic'):c.geometry;
   if(!['generic','custom'].includes(geometry)||profile==='track'&&geometry!=='custom')
    throw new Error('Invalid construction geometry for '+item.id);
+  if(profile==='track'){
+   if(typeof c.trackPreset!=='string'||!/^[a-z][a-z0-9_]*$/.test(c.trackPreset)||item.track)
+    throw new Error('Invalid construction track preset for '+item.id);
+  }else if(c.trackPreset!==undefined)throw new Error('Invalid construction track preset for '+item.id);
   const defaults=constructionProfiles[profile];
   const shell=c.shell===undefined?defaults.shell:c.shell;
   const finish=c.finish===undefined?defaults.finish:c.finish;

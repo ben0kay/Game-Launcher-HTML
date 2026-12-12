@@ -144,17 +144,21 @@ const ParkAudio=(()=>{
   }
   return result;
  }
- function worldCue(c,b,footprint){
+ function worldCue(c,b,footprint,tile=2){
   const a=b.rot*Math.PI/2,cos=Math.cos(a),sin=Math.sin(a);
-  return {...c,x:(b.x+footprint.w/2)*2+c.x*cos-c.z*sin,z:(b.z+footprint.h/2)*2+c.x*sin+c.z*cos};
+  return {...c,x:(b.x+footprint.w/2)*tile+c.x*cos-c.z*sin,z:(b.z+footprint.h/2)*tile+c.x*sin+c.z*cos};
  }
- function trackCues(projects,model,coaster,previous,next){
+ function trackCues(projects,model,presets,previous,next){
   const result=[];
-  for(const b of projects){if(b.id!=='coaster'||!model.constructing(b))continue;
-   const def=model.items[b.id].construction,finishStart=b.completesAt-def.finish;
-   const before=coaster.placement.progress((previous-finishStart)/def.finish),after=coaster.placement.progress((next-finishStart)/def.finish);
-   const f=model.footprint(b.id,b.x,b.z,b.rot);
-   for(const c of crossedCues(coaster.placement.cues,before,after))result.push({...worldCue(c,b,f),id:'track:'+model.ownerKey(b)+':'+b.completesAt+':'+c.id,sound:'track_land'});
+  if(!(next>previous))return result;
+  for(const b of projects){
+   if(!model.constructing(b))continue;
+   const def=model.items[b.id]?.construction;
+   const timeline=presets.timelineFor(def);if(!timeline)continue;
+   const finishStart=b.completesAt-def.finish;
+   const before=timeline.progress((previous-finishStart)/def.finish),after=timeline.progress((next-finishStart)/def.finish);
+   const f=model.footprint(b.id,b.x,b.z,b.rot);if(!f)continue;
+   for(const c of crossedCues(timeline.cues,before,after))result.push({...worldCue(c,b,f,model.TILE),id:'track:'+model.ownerKey(b)+':'+b.completesAt+':'+c.id,sound:'track_land'});
   }
   return result;
  }
