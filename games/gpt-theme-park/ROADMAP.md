@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.47. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.49 This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -495,3 +495,7 @@ Permanent park perimeter visual polish (v0.5.46): taller sandstone walls, framed
 Grand entrance (v0.5.47): monumental arch and twin towers with two hinged ornamental gate leaves, held open using a reusable swing pose. Future operational closure requires guest-access and dynamic rendering integration.
 
 **AUDIO-03 tuning — v0.5.48**: quieter rounded path sounds and wider wave grouping for bulk paving, following player feedback. No changes to building/track sound assets.
+
+### VISUAL-GUEST-01 — Modular visitor appearance
+
+**Implemented v0.5.49.** Age/gender silhouettes, eight low-poly hairstyles, ten outfit families, colour palettes and cached standing/seated geometry. Existing staff and accessibility models preserved. Future clothing and hair assets extend the shared appearance catalogue, not visitor AI.

@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.48
+# GPT Theme Park — v0.5.49
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -285,3 +285,7 @@ The permanent entrance is now a twin-tower sandstone gateway with red spires, te
 ## v0.5.48 — Softer path placement audio
 
 All three path materials retain their stable sound IDs and positional placement timing, but now use rounded 45ms attacks, filtered texture, softer low-frequency tones and long fades. Per-path gain is 0.32 (previously 0.85–0.90); material waves are grouped every 320ms rather than 160ms. Path feedback no longer ducks general construction ambience or outranks track impacts by default. The existing voice limits, animations, building and track sound samples, and save data are unchanged. Browser listening remains necessary.
+
+## v0.5.49 — Visitor appearance
+
+Visitors receive one immutable visual profile at spawn. Age and gender influence overlapping hair/outfit pools, shoulder/waist/head proportions and palette; children retain their shorter scale with a proportionally larger head. Eight hairstyles and ten outfit families include shorts, trousers, skirts, dresses, polos, hoodies, cardigans and jackets. Cosmetic randomness is independent of simulation randomness. The shared renderer caches standing/seated templates per live guest and continues to upload one crowd batch. Staff uniforms, wheelchair/cane equipment and ride transforms remain compatible. Visual-only, no save schema changes. Live visual/device verification outstanding.

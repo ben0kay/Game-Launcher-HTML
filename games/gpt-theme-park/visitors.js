@@ -102,6 +102,36 @@ const ParkVisitors=(()=>{
   return {ageGroup:profile.label,scale:profile.scale,pace:paceRoll*profile.pace*mobilityPace,
    personality,visitLength:varied(profile.outing,25)};
  }
+ // Cosmetic choices use a private deterministic stream, not simulation RNG.
+ const hairStyles=['crop','side_part','messy','bob','ponytail','bun','shoulder','pigtails'];
+ const outfits={
+  tee_shorts:{top:'tee',bottom:'shorts'},tee_jeans:{top:'tee',bottom:'trousers'},
+  polo:{top:'polo',bottom:'trousers'},hoodie:{top:'hoodie',bottom:'trousers'},
+  blouse_skirt:{top:'blouse',bottom:'skirt'},dress:{top:'dress',bottom:'skirt'},
+  cardigan:{top:'cardigan',bottom:'trousers'},cardigan_skirt:{top:'cardigan',bottom:'skirt'},
+  blouse_shorts:{top:'blouse',bottom:'shorts'},jacket:{top:'jacket',bottom:'trousers'}
+ };
+ const appearancePools={
+  Child:{male:{hair:['crop','side_part','messy','bob'],outfits:['tee_shorts','tee_jeans','hoodie','polo']},female:{hair:['bob','pigtails','ponytail','crop','shoulder'],outfits:['tee_shorts','blouse_shorts','tee_jeans','dress','hoodie']}},
+  Teen:{male:{hair:['crop','messy','side_part','ponytail'],outfits:['tee_shorts','tee_jeans','hoodie','jacket']},female:{hair:['bob','ponytail','bun','shoulder','messy'],outfits:['tee_jeans','hoodie','dress','blouse_skirt','blouse_shorts']}},
+  Adult:{male:{hair:['crop','side_part','messy','bun','ponytail'],outfits:['tee_shorts','tee_jeans','polo','hoodie','jacket','cardigan']},female:{hair:['bob','ponytail','bun','shoulder','crop','side_part'],outfits:['blouse_skirt','dress','tee_jeans','cardigan','cardigan_skirt','blouse_shorts','jacket']}},
+  'Older adult':{male:{hair:['crop','side_part','messy','bob'],outfits:['polo','cardigan','jacket','tee_jeans','tee_shorts']},female:{hair:['bob','bun','crop','shoulder','side_part'],outfits:['cardigan_skirt','cardigan','dress','blouse_skirt','jacket','tee_jeans']}}
+ };
+ const bodyProfiles={Child:{head:1.10,shoulder:.91,torso:.95},Teen:{head:1.02,shoulder:.96,torso:1},Adult:{head:1,shoulder:1,torso:1},'Older adult':{head:1,shoulder:.95,torso:1.02}};
+ function appearanceFor(g){
+  let seed=(Math.imul(Number(g.id)||1,2654435761)^Math.imul(g.age||35,2246822519))>>>0;
+  const roll=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+  const pick=a=>a[Math.floor(roll()*a.length)];
+  const group=appearancePools[g.ageGroup]?g.ageGroup:'Adult',sex=g.gender==='female'?'female':'male',pool=appearancePools[group][sex],body=bodyProfiles[group];
+  const style=pick(pool.hair),outfit=pick(pool.outfits),clothes=outfits[outfit],female=sex==='female',child=group==='Child';
+  const topColor=group==='Older adult'?pick(['#75929a','#a6947d','#8b9a79','#8d799c','#b5857d']):g.shirt;
+  return Object.freeze({style,outfit,top:clothes.top,bottom:clothes.bottom,
+   shoulder:body.shoulder*(child?1:female?.91:1.12)*(.96+roll()*.08),
+   waist:child?.94:female?.79:.94,head:body.head,torso:body.torso,
+   hairColor:group==='Older adult'&&roll()<.65?pick(['#b4b3af','#777b81','#d0c5b8']):g.hair,
+   topColor,bottomColor:clothes.top==='dress'?topColor:pick(['#405474','#516b78','#a68f74','#55505e','#7796b3','#586b55']),
+   shoes:pick(['#343e46','#6a5041','#e4e0d6']),accent:pick(['#eee3ce','#e0bb76','#526e86','#b9d6ce'])});
+ }
  const visitBalance={
   checkSeconds:5,happyMood:65,happyCheckSeconds:10,veryHappyMood:85,veryHappyCheckSeconds:15,arrivalGrace:25,serviceGrace:24,criticalThreshold:96,criticalSeconds:15,
   unhappyMood:40,urgentMood:15,plannedExtension:45,maxVisit:210,needPace:.65
@@ -150,6 +180,7 @@ const ParkVisitors=(()=>{
     money:Math.floor(rnd(18,65)),rideId:null,lastRide:null,ridesTaken:0,cooldown:0,y:0,hunger:rnd(8,55),thirst:rnd(10,58),toilet:rnd(4,45),stamina:rnd(62,100),mood:rnd(68,94),boredom:0,patience:rnd(19,36),elapsed:0,thought:'excited',thinkIn:rnd(.5,2),turnWait:0,queueWait:0,fullRide:null,fullRideCooldown:0,shopId:null,shopCooldown:0,visitTime:0,needPace:balance.needPace,criticalFor:0,lastDepartureCheck:0};
    Object.assign(guest,profileForAge(age,mobility,guest.pace,random));
    guest.patience*=guest.personality.patience;
+   guest.appearance=appearanceFor(guest);
    return guest;
   }
    // Group arrivals become ordinary visitors at the gate; exterior waypoints never enter the park path graph.
@@ -333,6 +364,6 @@ const ParkVisitors=(()=>{
   function stats(){const inside=guests.filter(g=>g.inside);return {inside:inside.length,arrivals,departures,departureReasons:{...departureReasons},lastDeparture:lastDeparture&&{...lastDeparture},finalMood:departures?Math.round(departureMood/departures):null,mood:inside.length?Math.round(inside.reduce((sum,g)=>sum+g.mood,0)/inside.length):null}}
   return {updateNetwork,canRemove,setRideOpen,setCap,tick,stats,rides,shops,carnival,transport,facilities,destinationRoute:g=>destinationRoute(g,net,rides.rides,shops.shops,carnival.games,rest.sites),get guests(){return guests},get network(){return net}};
  }
- return {create,graph,center,profileForAge,isPath,thoughts,destinationRoute,departureDecision,departureInterval,visitBalance};
+ return {create,graph,center,profileForAge,appearanceFor,hairStyles,outfits,isPath,thoughts,destinationRoute,departureDecision,departureInterval,visitBalance};
 })();
 if(typeof module!=='undefined')module.exports=ParkVisitors;

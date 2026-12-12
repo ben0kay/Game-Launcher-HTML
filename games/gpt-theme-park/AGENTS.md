@@ -18,3 +18,7 @@ Ben prefers clean, modular, data-driven code; reuse existing systems before writ
 Performance matters: cache meshes and routes, rebuild on relevant revisions, avoid per-frame allocation, avoid per-guest searches or per-building draw calls where batching is feasible, and measure before claiming an optimization. Prefer staged work and lightweight mobile quality options. No unnecessary dependency or framework.
 
 Keep stable IDs, save compatibility, construction/closure safety and independent guest prices. Add focused regressions, update README, ROADMAP and Nexus What's New, align script/CSS query versions and service-worker cache. Read current main before committing; preserve concurrent updates. Run node core/check.cjs and browser/device checks when possible; report actual checks and blockers.
+
+## Visitor appearance
+
+Extend `appearancePools`, `outfits` and `appearanceFor` in visitors.js for cosmetic variants; author shared hair/garment geometry in scene.js. Use a separate cosmetic random stream, assign once at spawn, preserve scale/seat transforms and accessibility equipment. Cache templates per guest/pose and keep the single crowd batch. Do not add cosmetic decisions to per-tick simulation.
