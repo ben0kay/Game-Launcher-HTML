@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.100
+# GPT Theme Park — v0.5.101
 
 Attractions replaces the Carnival toolbar button. Registry groups are Carnival (Water Blaster Race), Shows, Exhibitions, Experiences, Events and Sports. Thirteen planned items use the shared `future` placeholder renderer. No new operational attraction systems are added; the existing carnival asset retains its ID, internal category and gameplay. Building tags and Guide reflect the new categories.
 
@@ -14,7 +14,7 @@ The Rides catalogue reuses grouped tabs: Scenic (reserved), Thrill (Skyloop and 
 
 Major Plan 7 — Core Foundations & Modular Architecture is available in Arcade Ideas and [ROADMAP.md](ROADMAP.md), with ten individually copyable CORE-01–CORE-10 phases. CORE-01 validates asset IDs, footprints and capabilities at startup. Asset definitions supply build menu membership, order and art. See the [building creation standard](docs/building-creation.md).
 
-Visitor decisions use ordered activity providers. See the [visitor activity contract](docs/visitor-activities.md) for registering an activity, its stages and optional lifecycle handlers.
+CORE-04 extends the ordered visitor activity interface with route previews, thoughts, needs profiles and departure hooks. See the [visitor activity contract](docs/visitor-activities.md) for registering an activity, its stages and optional lifecycle handlers.
 
 JANITOR-01 enables three janitor applicants via the shared role catalogue, recruitment tabs, staff movement, two-point patrols, needs, lounges and roster/GPS. Green/cream uniform, cap, pouch and held mop use cached character geometry. Stable applicant IDs and roleId persist; legacy mechanic records retain compatibility. Only mechanics take ride repairs; janitor cleaning jobs are deferred to JANITOR-02. Browser/device verification outstanding.
 
@@ -55,7 +55,11 @@ Independent WebGL browser game. The arcade continues to launch `../gpt-theme-par
 - `model.js` — grid, construction, finances and saves, with existing catalogue accessors.
 - `transport.js` — authored vehicle routes, parking reservations and group arrivals.
 - `shops.js` — walk-up shop access, short counter queues, sales and need relief.
-- `visitors.js` — shared path graph, visitor profiles, needs, arrivals, wandering and departure.
+- `visitors.js` — shared path graph, guest profiles, arrivals, walking and departure.
+- `simulation/visitors/activity-planner.js` — validated registration, decision priorities and stage ownership.
+- `simulation/visitors/built-in-activities.js` — existing ride, shop, rest and carnival activity policies.
+- `simulation/visitors/route-preview.js` — route preview traversal and shared park labels.
+- `needs.js` — shared rates, stamina, need relief and happiness effects.
 - `scene.js` — WebGL geometry, materials, camera and ground picking.
 - `app.js` — input, build tools, HUD, save/continue and clock.
 

@@ -505,7 +505,7 @@
     if(settings.motion&&!reduced)opacity=Math.min(1,remaining/(THOUGHT_LIFETIME-THOUGHT_HOLD));
    }
    if(g.externalDelay>0||(g.stage==='shopInside'&&g.shopSeat==null))continue;
-   const t=V.thoughts[g.thought];if(!t)continue;
+   const t=visitors.thoughtInfo(g.thought);if(!t)continue;
    const head=g.rideBasis?g.rideBasis.up:[0,1,0],h=g.stage==='riding'&&!g.accessibleSeat?1.30*g.scale:g.mobility==='wheelchair'?1.65:1.70*g.scale+.25;
    const p=S.project(g.x+head[0]*h,(g.y||0)+head[1]*h,g.z+head[2]*h);
    if(!p||p.x<box.left+12||p.x>box.right-12||p.y<box.top+15||p.y>box.bottom-15)continue;
@@ -532,7 +532,8 @@
   const g=visitors.guests.find(x=>x.id===selectedGuest);if(!g){if(selectedGuest!==null)closeGuest();return}
   $('visitor-name').textContent=g.name+' · '+g.age+' years';
   $('visitor-profile').textContent=g.ageGroup+' · '+(g.gender==='male'?'Male':'Female')+' · '+g.accessibility;
-  $('visitor-thought').textContent=V.thoughts[g.thought].icon+'  '+V.thoughts[g.thought].label;
+  const thought=visitors.thoughtInfo(g.thought)??V.thoughts.curious;
+  $('visitor-thought').textContent=thought.icon+'  '+thought.label;
   $('visitor-destination').textContent=visitors.destinationRoute(g).label;
   for(const [id,value] of [['hunger',g.hunger],['thirst',g.thirst],['toilet',g.toilet],['stamina',g.stamina],['mood',g.mood],['boredom',g.boredom]]){const n=Math.round(value);$('need-'+id).value=n;$('value-'+id).textContent=n+'%'}
  }

@@ -8,6 +8,7 @@ const source=app.slice(app.indexOf(' const thoughtHistory='),app.indexOf(' funct
 const thoughtNodes=new Map(),settings={thoughtDisplay:'change',motion:true},visitors={guests:[]};
 let projections=0,creations=0,visible=true;
 const ctx={settings,thoughtNodes,visitors,inPark:true,reduced:false,phone:{matches:false},selectedGuest:null,S:{available:true,project:()=>{projections++;return visible?{x:100,y:100,span:10}:null}},canvas:{getBoundingClientRect:()=>({left:0,right:500,top:0,bottom:500})},V:{thoughts:{happy:{icon:'+',color:'gold',label:'Happy'},hungry:{icon:'!',color:'orange',label:'Hungry'}}},document:{createElement:()=>{creations++;return {dataset:{},style:{},remove(){}}}},$:()=>({append(){}})};
+visitors.thoughtInfo=id=>ctx.V.thoughts[id];
 const api=vm.runInNewContext('(()=>{'+source+';return {paintThoughts,clearThoughts,history:thoughtHistory}})()',ctx);
 const g={id:1,thought:'happy',x:2,z:2,scale:1,stage:'wandering'};visitors.guests=[g];
 api.paintThoughts(0);assert.equal(thoughtNodes.size,1);assert.equal(thoughtNodes.get(1).style.opacity,'1');

@@ -1,6 +1,6 @@
 # GPT Theme Park — flexible development roadmap
 
-Status: v0.5.100. Attractions catalogue groups and planned-item placeholders are implemented; only the existing carnival game is buildable. Shop catalogue groups (Food, Drink, Sweets, Clothing, Gifts, Photo Shops, Premium Luxury) are implemented; empty groups are reserved for future content. Facilities catalogue groups and reusable planned-item cards are implemented; planned services remain unimplemented. Ride catalogue groups (Scenic, Thrill, Gentle, Children) are implemented; Scenic is reserved for future assets. Existing ride mechanics are unchanged. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
+Status: v0.5.101. Attractions catalogue groups and planned-item placeholders are implemented; only the existing carnival game is buildable. Shop catalogue groups (Food, Drink, Sweets, Clothing, Gifts, Photo Shops, Premium Luxury) are implemented; empty groups are reserved for future content. Facilities catalogue groups and reusable planned-item cards are implemented; planned services remain unimplemented. Ride catalogue groups (Scenic, Thrill, Gentle, Children) are implemented; Scenic is reserved for future assets. Existing ride mechanics are unchanged. This is a living plan, not a fixed feature contract. The Arcade card's Ideas → Major Plan 1 — Living Theme Park mirrors these phases; stable IDs keep existing local completion marks. Repo status below reflects implementation, not manual checkbox state.
 
 ## Inspiration
 
@@ -691,7 +691,7 @@ Clean code and folder organization are mandatory deliverables of every CORE phas
 
 ### CORE-04 — Visitor activity & decision extensibility
 
-**Partial foundation — ordered activity providers shipped in v0.5.91; follow-up audit remains** · `core-04`
+**Implemented in v0.5.101** · `core-04`
 
 - Build on v0.5.91’s existing ordered registerActivity provider contract and docs/visitor-activities.md. Audit remaining hardcoded stage checks, route labels, thoughts, needs activity rates, departure and cleanup hooks; delegate appropriate behavior to registered activities while leaving general park entry, walking and departure safety in the shared visitor engine.
 - Preserve existing priority, cooldowns, random consumption and service/ride preferences unless a separately approved balance change is needed. Validate unique stages and provider IDs; add a synthetic activity through the public contract without modifying central decision branches. Reuse cached routes and avoid expensive per-guest scans or allocations. Test reservations, full queues, closure, departures and seeded visitor behavior.

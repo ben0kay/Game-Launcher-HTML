@@ -32,3 +32,62 @@ assert.equal(sim.guests[0]?.stage,'testActivity');
 assert.equal(sim.guests[0]?.target,null);
 assert.equal(updates,240);
 console.log('Visitor providers: ordered eligibility, continuation lookup, lifecycle updates, duplicate stages and custom registration passed.');
+
+for(const stage of ['arriving','wandering','leaving','outside','gone']){
+ assert.throws(()=>planner.register({id:'reserved',priority:1,tryStart:()=>false,managedStages:[stage]}),/already registered/);
+}
+assert.throws(()=>planner.register({id:'bad',priority:1,tryStart:()=>false,managedStages:['same','same']}),/already registered/);
+assert.throws(()=>planner.register({id:'bad',priority:1,tryStart:()=>false,route:true}),/Invalid activity hook: route/);
+
+const M=require('../games/gpt-theme-park/model.js');
+const R=require('../games/gpt-theme-park/rides.js');
+const parkPath=[39,38,37].map(z=>({id:'plaza',x:19,z,rot:0}));
+const target=M.tileKey(parkPath.at(-1));
+let open=true,claim=null,releases=0,routeReads=0,tourRoute;
+const tour=V.create({random:()=>.5,cap:1,parkOpen:()=>open});
+tour.registerActivity({
+ id:'tour',priority:5,headingStage:'headingTour',managedStages:['tourService'],
+ leavesWhileHeading:true,thoughtPriority:0,
+ thoughts:{tourReady:{icon:'T',label:'Taking a tour',color:'blue'}},
+ eligible:g=>!g.toured,
+ tryStart(g){claim=g;g.stage='headingTour';g.toured=true;return advance(g);},
+ advance,
+ needsProfile:g=>g.stage==='headingTour'?'walking':'resting',
+ thought:(_g,active)=>active?'tourReady':null,
+ route(g){routeReads++;return g.stage==='tourService'?{label:'Tour stop',complete:true}:{label:'Guided tour',next:tourRoute};},
+ onDeparture(g){
+  if(claim!==g)return;
+  claim=null;releases++;g.stage='wandering';
+ }
+});
+function advance(g){
+ if(g.node===target){g.stage='tourService';g.target=null;return true;}
+ g.target=tourRoute[g.node];
+ return true;
+}
+tour.updateNetwork(parkPath);
+tourRoute=R.routeMap(tour.network,target);
+for(let i=0;i<200&&tour.guests[0]?.stage!=='tourService';i++){
+ tour.tick(.1);
+ if(tour.guests[0]?.stage==='headingTour'){
+  const before=routeReads,guest=tour.guests[0],next=guest.target;
+  const route=tour.destinationRoute(guest);
+  assert.equal(route.label,'Guided tour');
+  assert.equal(guest.target,next);
+  assert.equal(routeReads,before+1);
+ }
+}
+const active=tour.guests[0];
+assert.equal(active.stage,'tourService');
+assert.equal(active.thought,'tourReady');
+assert.equal(tour.thoughtInfo(active.thought).label,'Taking a tour');
+assert.equal(tour.destinationRoute(active).label,'Tour stop');
+const stamina=active.stamina;
+tour.tick(.5);
+assert(active.stamina>stamina,'custom stage uses the shared rest profile');
+open=false;
+for(let i=0;i<200&&!tour.stats().departures;i++)tour.tick(.1);
+assert.equal(claim,null);
+assert.equal(releases,1);
+assert.equal(tour.stats().departureReasons.parkClosed,1);
+console.log('Custom activity route, thought, needs profile, reservation release and park departure passed.');

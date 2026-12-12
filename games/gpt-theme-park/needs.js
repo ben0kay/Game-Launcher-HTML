@@ -8,12 +8,13 @@ const ParkNeeds=(()=>{
  const riding={needRate:.65,staminaRate:-.12};
  const resting={needRate:.55,staminaRate:1.2};
  const dining={needRate:.45,staminaRate:.65};
- const activities={
-  restApproach:walking,headingRest:walking,headingCarnival:walking,wandering:walking,headingRide:walking,headingShop:walking,shopExit:{...walking,exploring:false},
-  queue:waiting,shopLine:waiting,riding,resting,carnivalWait:waiting,carnivalPlay:{needRate:.6,staminaRate:0},
+ const Builtins=typeof ParkVisitorActivities!=='undefined'?ParkVisitorActivities:require('./simulation/visitors/built-in-activities.js');
+ const profiles={
+  walking,waiting,riding,resting,dining,shopExit:{...walking,exploring:false},carnivalPlay:{needRate:.6,staminaRate:0},
   staffWalking:{needRate:.32,staminaRate:-.95},staffIdle:{needRate:.20,staminaRate:0},
   staffResting:{needRate:.12,staminaRate:5,moodRecovery:.45}
  };
+ const sharedProfiles={wandering:'walking',staffWalking:'staffWalking',staffIdle:'staffIdle',staffResting:'staffResting'};
  const rates={hunger:.68,thirst:.95,toilet:.60};
  const services=new Map();
  function registerServiceNeed({id,label,direction=-1}={}){
@@ -53,8 +54,8 @@ const ParkNeeds=(()=>{
    guest[need]=clamp(guest[need]+amount*service.direction);
  }
 
- function tick(guest,dt){
-  const activity=guest.stage==='shopInside'&&guest.shopActivity==='dining'?dining:activities[guest.stage];
+ function tick(guest,dt,profileId=Builtins.profileFor(guest)??sharedProfiles[guest.stage]){
+  const activity=typeof profileId==='string'&&Object.hasOwn(profiles,profileId)?profiles[profileId]:null;
   if(!activity||dt<=0)return;
   const needRate=activity.needRate*(guest.needPace??1);
   guest.hunger=clamp(guest.hunger+rates.hunger*needRate*(guest.personality?.appetite??1)*dt);
