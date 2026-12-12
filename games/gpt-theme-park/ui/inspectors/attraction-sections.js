@@ -19,7 +19,7 @@ const ParkInspectorRides=(()=>{
    bind(on){
     on('track-resume','click',({b})=>{if(b.route&&!b.route.complete)actions.beginTrack(b);});
     on('ride-open','click',({b,r,visitors})=>{
-     visitors.setRideOpen(r,b.open===false);paint();actions.invalidate();
+     visitors.setRideOpen(r,b.open===false);actions.refreshOperatingStatistics?.();paint();actions.invalidate();
     });
    },
    paint(ctx){
@@ -59,10 +59,10 @@ const ParkInspectorRides=(()=>{
     on('carnival-open','click',({game})=>{
      M.setDownReason(game.build,'manual',game.build.open!==false);
      game.evacuating=M.isDown(game.build)&&!!(game.players.length||game.exiting.length||game.waiting.some(e=>e.arrival));
-     paint();actions.invalidate();
+     actions.refreshOperatingStatistics?.();paint();actions.invalidate();
     });
     on('carnival-service','click',({game,state,visitors})=>{
-     if(visitors.carnival.service(game,state)){actions.paintClock();paint();actions.invalidate();}
+     if(visitors.carnival.service(game,state)){actions.refreshOperatingStatistics?.();actions.paintClock();paint();actions.invalidate();}
     });
     on('carnival-wait','change',({game},input)=>{
      const value=input.valueAsNumber;

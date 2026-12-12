@@ -29,10 +29,10 @@ const ParkInspectorShared=(()=>{
   const maintenance={id:'maintenance',root:'building-maintenance',matches:({b})=>M.maintainable(b),
    bind(on){
     on('building-manual','click',({b})=>{
-     if(M.setDownReason(b,'manual',b.open!==false)){paint();actions.invalidate();}
+     if(M.setDownReason(b,'manual',b.open!==false)){actions.refreshOperatingStatistics?.();paint();actions.invalidate();}
     });
     on('building-repair','click',({b,state})=>{
-     if(M.repairBuilding(b,state)){actions.paintClock();paint();actions.invalidate();}
+     if(M.repairBuilding(b,state)){actions.refreshOperatingStatistics?.();actions.paintClock();paint();actions.invalidate();}
     });
    },
    paint({b,i,r,game,construction,crew,state}){

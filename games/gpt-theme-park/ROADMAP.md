@@ -275,7 +275,7 @@ Play Area launched in v0.5.76 with the walk-up Mini Swing Roundabout. The catego
 
 ## Major Plan 3 — Research, Upgrades & Park Progression
 
-**1 of 10 phases implemented** · `gpt-park-research`
+**2 of 10 phases implemented** · `gpt-park-research`
 
 A shared park-specific progression foundation for research, milestone rewards, asset unlock requirements and individual building upgrades. Build a staffed Research Centre, expose progress through a compact flask panel, and preserve existing assets and saves. Ten ordered phases; integrate existing staff, facility, ride and asset systems instead of creating parallel mechanics.
 
@@ -290,7 +290,7 @@ A shared park-specific progression foundation for research, milestone rewards, a
 
 ### Phase 2 — Milestones & park statistics (RES-02)
 
-**Planned** · `gpt-park-research-05`
+**Implemented** · `gpt-park-research-05`
 
 - Add a reusable milestone registry and cached park-statistic providers. Distinguish concurrent visitors currently inside the park, peak concurrent visitors, lifetime admissions, completed operating assets, cumulative sales/profit and other future metrics. Define precisely what each metric counts; do not count people outside the gate, staff or total lifetime visitors toward a concurrent-visitor target.
 - Persist historical peaks, cumulative counters and achieved milestone IDs; update from existing simulation events or bounded aggregate updates, not per-asset or per-visitor polling each frame. Support target thresholds, prerequisite milestones and one-time rewards. Examples: reach 100 concurrent visitors, reach 1,000 concurrent visitors, operate one gentle and one thrill ride, or reach a future park-rating threshold. Display progress as current/best versus target, with explanatory labels and a completed state.

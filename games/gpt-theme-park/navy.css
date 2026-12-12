@@ -415,3 +415,10 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
 .structure-description{margin:0 0 6px;color:#b9d1e2;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
 .structure-description[hidden]{display:none!important}
 @media(max-width:760px){.structure-description{font-size:11px;margin-bottom:5px}}
+
+
+@media(max-width:600px){
+ #guide-dialog .park-dialog-tabs{flex-wrap:wrap}
+ #guide-dialog .park-dialog-tabs button{flex:1 0 22%}
+ #guide-dialog .park-dialog-content{max-height:calc(92dvh - 216px)}
+}

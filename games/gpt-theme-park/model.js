@@ -7,6 +7,7 @@ const ParkModel=(()=>{
  const Progression=typeof ParkProgression!=='undefined'?ParkProgression:require('./simulation/progression/state.js');
  const progressionDefinitions=typeof ParkProgressionDefinitions!=='undefined'?ParkProgressionDefinitions:require('./assets/progression/definitions.js');
  const progression=Progression.create(items,progressionDefinitions);
+ const Statistics=typeof ParkStatistics!=='undefined'?ParkStatistics:require('./simulation/progression/statistics.js');
  const assetAvailability=(s,id)=>progression.assetStatus(s.progression,id);
  const progressionPrerequisites=(s,kind,id)=>progression.prerequisiteStatus(s.progression,kind,id);
  const placementLock=(s,id)=>progression.placementLock(s.progression,id);
@@ -286,7 +287,7 @@ const ParkModel=(()=>{
    for(const tag of buildingTagIds(id))examples.get(tag).add(items[id].name);
   return Object.values(tagDefinitions).map(tag=>({...tag,examples:[...examples.get(tag.id)]}));
  }
- const defaults=()=>({version:3,minutes:540,speed:1,cash:100000,builds:[],progression:progression.normalize()});
+ const defaults=()=>({version:3,minutes:540,speed:1,cash:100000,builds:[],progression:progression.normalize(),statistics:Statistics.normalize()});
  function footprint(id,x,z,rot=0){const i=items[id];if(!i)return null;return {x,z,w:rot%2?i.h:i.w,h:rot%2?i.w:i.h}}
  const publicPath=id=>items[id]?.capabilities?.placement==='publicPath';
  const same=(a,b)=>!!a&&!!b&&a.x===b.x&&a.z===b.z;
@@ -541,7 +542,8 @@ const ParkModel=(()=>{
  }
  function repairBuilding(b,state){
   if(!maintainable(b)||constructing(b)||(condition(b)>=100&&!b.breakdown)||state.cash<repairCost(b))return false;
-  state.cash-=repairCost(b);return finishRepair(b);
+  const cost=repairCost(b);
+  state.cash-=cost;Statistics.recordPaidRepair(state,cost);return finishRepair(b);
  }
  function buildingState(b,operation){
   if(operation?.evacuating||(isDown(b)&&(operation?.queue?.length||operation?.riders?.length)))return 'closing';
@@ -727,7 +729,7 @@ const ParkModel=(()=>{
   }
  }
  function normalize(s){if(!s||![1,2,3].includes(s.version)||!Number.isFinite(s.minutes)||s.minutes<0||!Number.isFinite(s.cash)||s.cash<0||![0,1,2,4].includes(s.speed))return null;
- const out={version:3,minutes:s.minutes,cash:s.cash,speed:s.speed,builds:[],progression:progression.normalize(s.version===1?undefined:s.progression)};const savedWeather=weather.restore(s.weather,s.minutes);if(savedWeather)out.weather=savedWeather;if(s.version===1)return out;if(!Array.isArray(s.builds)||s.builds.length>2*KEY_COUNT)return null;
+ const out={version:3,minutes:s.minutes,cash:s.cash,speed:s.speed,builds:[],progression:progression.normalize(s.version===1?undefined:s.progression),statistics:Statistics.normalize(s.statistics)};const savedWeather=weather.restore(s.weather,s.minutes);if(savedWeather)out.weather=savedWeather;if(s.version===1)return out;if(!Array.isArray(s.builds)||s.builds.length>2*KEY_COUNT)return null;
  if(s.parcels!==undefined){
   if(!Array.isArray(s.parcels)||s.parcels.length>KEY_COUNT/(PLOT*PLOT))return null;
   const ownedPlots=new Set(),parcels=[];

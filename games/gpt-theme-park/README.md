@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.124
+# GPT Theme Park — v0.5.125
 
 Planning only: Major Plan 3 is expanded to ten ordered Research, Upgrades & Park Progression phases in ROADMAP.md and the Arcade Ideas catalogue. Proposed asset requirements support research, milestones and all/any combinations, with permanent per-park unlocks. The staff research phase references the same Research Centre and scientist work. No research, milestone or upgrade gameplay has been implemented by this update.
 
@@ -533,3 +533,10 @@ The mocked-WebGL regression compares packed buffers, uniforms, draw counts, reup
 ### RES-01 · Park progression foundation
 
 `assets/progression/definitions.js` registers stable research and milestone IDs. Asset definitions can declare `unlockRequirements` using references such as `research:unlock_aquarium`, or nested `all` and `any` groups. `simulation/progression/requirements.js` validates and evaluates the rules, and `simulation/progression/state.js` records achievements and permanent grants in each park save. Use `ParkModel.assetAvailability` to read availability and missing requirements, `progressionPrerequisites` to inspect project prerequisites, and `recordProgression` when the simulation confirms completion. All existing catalogue items remain available.
+
+
+### RES-02 · Park milestones and statistics
+
+Open **Park Guide → Milestones** in a loaded park. The first goals are five and ten guests inside at once, and one operating Gentle ride and one operating Thrill ride at the same time. Ten guests awards $250 once. The 100- and 1,000-guest goals are marked as future goals under the existing caps.
+
+`assets/progression/milestones.js` declares targets, prerequisites and optional funding. `simulation/progression/statistics.js` records gate crossings, guest payments, refunds and paid repairs, and samples operating facilities from the shared facility registry on network rebuilds, operating controls and at most once per four park minutes during ordinary play. Guests count from entering until crossing back out. Occupancy restarts with new guests when a save loads. Peak occupancy, lifetime gate entries, financial totals and earned milestones persist. Older saves start tracking from their first RES-02 session. Operating profit counts guest sales minus refunds and paid repairs. One-time grants, construction, hiring and land purchases are outside this measure. The view lives in `ui/progression/milestones.js`.

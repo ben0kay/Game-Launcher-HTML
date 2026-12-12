@@ -133,7 +133,7 @@ const ParkVisitors=(()=>{
  function destinationRoute(g,net,rides,shops,carnivals,amenities){
   return routePreview(g,net,(guest,context)=>Builtins.legacyRoute(guest,context,{rides,shops,carnivals,amenities},M.items));
  }
- function create({random=Math.random,cap=36,onPayment=()=>{},vehicleArrivals=false,carnivalStaffCount,parkOpen=()=>true,visitSettings={}}={}){
+ function create({random=Math.random,cap=36,onPayment=()=>{},onGateCrossing=()=>{},vehicleArrivals=false,carnivalStaffCount,parkOpen=()=>true,visitSettings={}}={}){
   const balance={...visitBalance,...visitSettings},departureReasons={};
   let lastDeparture=null,departureMood=0;
   const demand=Facilities.createDemand();
@@ -190,7 +190,7 @@ const ParkVisitors=(()=>{
   function chooseNext(g){
    const active=activities.forStage(g.stage);
    if(active?.headingStage===g.stage&&active.advance?.(g))return;
-   if(g.stage==='leaving'){if(net.distance[g.node]===0){g.stage='outside';g.inside=false;g.target=null;if(g.returnWalk){g.external=g.returnWalk;g.externalIndex=0}return}g.target=net.next[g.node];return}
+   if(g.stage==='leaving'){if(net.distance[g.node]===0){g.stage='outside';if(g.inside){g.inside=false;onGateCrossing(false)}g.target=null;if(g.returnWalk){g.external=g.returnWalk;g.externalIndex=0}return}g.target=net.next[g.node];return}
    if(activities.seek(g,active?.skipPrioritiesThrough))return;
    const options=net.neighbors(g.node).filter(n=>net.distance[n]>=0);
    const preferred=options.filter(n=>n!==g.previous);
@@ -220,7 +220,7 @@ const ParkVisitors=(()=>{
    g.x=destination.x;g.z=destination.z;
    if(g.external&&g.externalIndex<g.external.length){g.externalIndex++;if(g.externalIndex<g.external.length)return;g.external=null;if(g.stage==='outside'){recordDeparture(g);return}return}
    if(g.stage==='outside'){recordDeparture(g);return}
-   if(g.stage==='arriving'){g.stage='wandering';g.inside=true;arrivals++;if(!parkOpen())g.departureReason='parkClosed'}
+   if(g.stage==='arriving'){g.stage='wandering';g.inside=true;arrivals++;onGateCrossing(true);if(!parkOpen())g.departureReason='parkClosed'}
    if(g.departureReason&&g.stage==='wandering')g.stage='leaving';
    g.previous=g.node;g.node=g.target;g.target=null;
    chooseNext(g);

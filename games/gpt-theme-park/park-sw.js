@@ -1,25 +1,28 @@
 'use strict';
 
 const PREFIX = 'gpt-theme-park-offline-';
-const CACHE = PREFIX + 'v0.5.124';
+const CACHE = PREFIX + 'v0.5.125';
 const scope = self.registration.scope;
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
   'style.css?v=26',
-  'navy.css?v=54',
+  'navy.css?v=55',
   'ui/codex/codex.css?v=3',
   'track.js?v=14',
   'assets/definitions.js?v=5',
   'assets/registry.js?v=5',
-  'assets/progression/definitions.js?v=1',
+  'assets/progression/milestones.js?v=1',
+  'assets/progression/definitions.js?v=2',
   'simulation/progression/requirements.js?v=1',
   'simulation/progression/state.js?v=1',
   'simulation/time-climate/calendar.js?v=1',
   'simulation/time-climate/weather-types.js?v=1',
   'simulation/time-climate/climate-profiles.js?v=1',
   'simulation/time-climate/weather-system.js?v=1',
-  'model.js?v=77',
+  'simulation/progression/statistics.js?v=1',
+  'simulation/progression/milestones.js?v=1',
+  'model.js?v=78',
   'path-fx.js?v=12',
   'track-core.js?v=2',
   'coaster.js?v=13',
@@ -35,7 +38,7 @@ const assets = new Set([
   'simulation/facilities/demand.js?v=1',
   'simulation/facilities/amenities.js?v=1',
   'facilities.js?v=7',
-  'visitors.js?v=46',
+  'visitors.js?v=47',
   'staff.js?v=10',
   'assets/models/geometry.js?v=2',
   'assets/models/scenery-tools.js?v=1',
@@ -77,12 +80,13 @@ const assets = new Set([
   'park-guide.js?v=9',
   'ui/asset-thumbnails.js?v=1',
   'ui/codex/asset-codex.js?v=3',
-  'ui/inspectors/shared-sections.js?v=1',
+  'ui/inspectors/shared-sections.js?v=2',
   'ui/inspectors/service-sections.js?v=1',
   'ui/inspectors/staff-section.js?v=1',
-  'ui/inspectors/attraction-sections.js?v=1',
+  'ui/inspectors/attraction-sections.js?v=2',
   'ui/inspectors/structure-inspector.js?v=2',
-  'app.js?v=98',
+  'ui/progression/milestones.js?v=1',
+  'app.js?v=99',
   'park-install.js?v=1',
   'park.webmanifest',
   'icon-192.png',
