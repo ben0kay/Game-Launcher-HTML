@@ -987,7 +987,7 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
    if(p)maintenanceBarrier(p.x*2+1,p.z*2+1,1.75,!!p.dx);
   }
  }
- function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map(),selection=null,minutes=720,vehicles=[],parcels=[],landTool=false,carnivals=null){triangles=0;resize(quality);if(gl.isContextLost())return;const lighting=daylight(menu?720:minutes);gl.uniform3f(loc.uAmbient,...lighting.ambient);gl.clearColor(.09,.15,.25,lighting.night*.86);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const a=size.w/size.h,yaw=menu?.58:camera.yaw,el=menu?.67:elev,c=Math.cos(yaw),s=Math.sin(yaw),ce=Math.cos(el),se=Math.sin(el);
+ function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map(),selection=null,minutes=720,vehicles=[],parcels=[],landTool=false,carnivals=null,placementMotion=animate){triangles=0;resize(quality);if(gl.isContextLost())return;const lighting=daylight(menu?720:minutes);gl.uniform3f(loc.uAmbient,...lighting.ambient);gl.clearColor(.09,.15,.25,lighting.night*.86);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);const a=size.w/size.h,yaw=menu?.58:camera.yaw,el=menu?.67:elev,c=Math.cos(yaw),s=Math.sin(yaw),ce=Math.cos(el),se=Math.sin(el);
  gl.uniform3f(loc.uRight,c,0,-s);gl.uniform3f(loc.uUp,-s*se,ce,-c*se);gl.uniform3f(loc.uForward,s*ce,se,c*ce);gl.uniform3f(loc.uCenter,menu?14:camera.x,menu?2:0,menu?14:camera.z);const span=menu?Math.max(a>1.15?21:19,23/a):camera.span;gl.uniform2f(loc.uScale,1/(span*a),1/span);gl.uniform2f(loc.uOffset,menu&&a>1.15?.35:0,menu&&a<=1.15?.43:0);
  function mesh(m,angle=0,progress=-1,spin=0,pivot=[0,0],tint=0,pose=null,motion=1,wallClear=-1){if(!m||!m.count)return;gl.uniform1f(loc.uWallClear,wallClear);gl.uniform1f(loc.uTrain,pose?1:0);if(pose){gl.uniform3f(loc.uTrainPosition,pose.x,pose.y,pose.z);gl.uniform3f(loc.uTrainSide,...pose.side);gl.uniform3f(loc.uTrainUp,...pose.up);gl.uniform3f(loc.uTrainForward,...pose.forward);}gl.uniform1f(loc.uSelected,tint);gl.uniform1f(loc.uRideAngle,spin);gl.uniform2f(loc.uRidePivot,pivot[0],pivot[1]);triangles+=m.count/3;gl.uniform1f(loc.uAngle,angle);gl.uniform1f(loc.uBuildProgress,progress);gl.uniform1f(loc.uBuildMotion,motion);gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);gl.enableVertexAttribArray(loc.aPos);gl.vertexAttribPointer(loc.aPos,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(loc.aColor);gl.vertexAttribPointer(loc.aColor,3,gl.FLOAT,false,24,12);if(m.delayBuffer){gl.bindBuffer(gl.ARRAY_BUFFER,m.delayBuffer);gl.enableVertexAttribArray(loc.aDelay);gl.vertexAttribPointer(loc.aDelay,1,gl.FLOAT,false,4,0)}else{gl.disableVertexAttribArray(loc.aDelay);gl.vertexAttrib1f(loc.aDelay,0)}gl.drawArrays(gl.TRIANGLES,0,m.count)}
  if(menu){guestTemplates.clear();mesh(staticMesh);mesh(spinMesh,angle);return triangles}
@@ -1036,7 +1036,7 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
  // through completion so staggered removal never rebuilds vertex buffers.
  const liveBuilds=new Set(barrierCandidates);
  for(const [b,site] of hoardingMeshes){
-  if(!liveBuilds.has(b)||closedSet.has(b)||(!ParkModel.constructing(b)&&(!animate||minutes-site.finishAt>=HOARD_CLEAR))){
+  if(!liveBuilds.has(b)||closedSet.has(b)||(!ParkModel.constructing(b)&&(!placementMotion||minutes-site.finishAt>=HOARD_CLEAR))){
    gl.deleteBuffer(site.mesh.buffer);gl.deleteBuffer(site.mesh.delayBuffer);hoardingMeshes.delete(b);
   }else if(!ParkModel.constructing(b))site.clearAt=site.finishAt;
  }
@@ -1064,9 +1064,9 @@ function upload(make){verts=[];const delays=make();const buffer=gl.createBuffer(
   const stage=ParkModel.constructionStatus(b,minutes)||{shell:1,finish:1};
   const lift=stage.shell*stage.shell*(3-2*stage.shell);
   if(stage.shell<1)mesh(parts.site);
-  if(animate||stage.shell>=1)mesh(parts.station,0,-1,0,[0,0],b===selection?.20:0,
-   {x:0,y:animate?-(ParkModel.items[b.id]?.construction?.style==='office'?3.45:ParkModel.items[b.id]?.construction?.style==='shop'?2.55:5.4)*(1-lift):0,z:0,side:[1,0,0],up:[0,1,0],forward:[0,0,1]});
-  if(stage.finish>0)mesh(parts.track,0,stage.finish*3.32,0,[0,0],b===selection?.20:0,null,animate?1:0);
+  if(placementMotion||stage.shell>=1)mesh(parts.station,0,-1,0,[0,0],b===selection?.20:0,
+   {x:0,y:placementMotion?-(ParkModel.items[b.id]?.construction?.style==='office'?3.45:ParkModel.items[b.id]?.construction?.style==='shop'?2.55:5.4)*(1-lift):0,z:0,side:[1,0,0],up:[0,1,0],forward:[0,0,1]});
+  if(stage.finish>0)mesh(parts.track,0,stage.finish*3.32,0,[0,0],b===selection?.20:0,null,placementMotion?1:0);
   continue;
  }if(!ParkModel.items[b.id]?.ride||ParkModel.items[b.id].ride.operational===false)continue;const id=ParkModel.ownerKey(b),r=rides.get(id),f=ParkModel.footprint(b.id,b.x,b.z,b.rot);if(ParkModel.items[b.id].ride.wheel){const angle=r?.angle||0,tint=b===selection?.20:0;mesh(ferrisRimMesh,0,-1,0,[0,0],tint,ParkRides.wheelPose(b,angle));for(let i=0;i<ParkModel.items[b.id].ride.wheel.cars;i++)mesh(ferrisCabinMeshes[i%4],0,-1,0,[0,0],tint,ParkRides.wheelPose(b,angle,i));continue}if(b.route){if(r?.track)mesh(boatMesh,0,-1,0,[0,0],b===selection?.20:0,ParkRides.trackPose(r));continue}if(ParkModel.items[b.id].ride.kind==='coaster'){const phase=r?.phase==='running'?r.time/r.def.duration:0;for(let i=0;i<ParkCoaster.cars;i++)mesh(trainMesh,0,-1,0,[0,0],b===selection?.20:0,ParkCoaster.pose(b,i,phase));continue}mesh(rideMeshes.get(id),0,-1,b.rot*Math.PI/2+(r?.angle||0),[(f.x+f.w/2)*2,(f.z+f.h/2)*2],b===selection?.20:0)}if(showGrid){gl.uniform3f(loc.uAmbient,1,1,1);mesh(accessMesh);gl.uniform3f(loc.uAmbient,...lighting.ambient)}if(fx)mesh(fxMesh,0,fx.progress);if(ghost){gl.uniform3f(loc.uAmbient,1,1,1);mesh(ghostMesh);gl.uniform3f(loc.uAmbient,...lighting.ambient)}if(guests.length)mesh(crowd(guests,animate));else guestTemplates.clear();return Math.round(triangles);
  }

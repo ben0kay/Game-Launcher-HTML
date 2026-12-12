@@ -1,8 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),C=require('../games/gpt-theme-park/coaster.js');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),dir=path.join(__dirname,'../games/gpt-theme-park');
-let uploads=0,wallProgress=[],deleted=0,shaderText='';
-const gl=new Proxy({getShaderParameter:()=>true,getProgramParameter:()=>true,getAttribLocation:()=>0,getUniformLocation:(_p,k)=>k,createBuffer:()=>({}),bufferData:(_t,a)=>{uploads++;assert(a.every(Number.isFinite))},deleteBuffer:()=>deleted++,uniform1f:(k,v)=>{if(k==='uWallClear')wallProgress.push(v)},shaderSource:(_s,source)=>shaderText+=source,isContextLost:()=>false},{get:(o,k)=>o[k]??(()=>{})});
+let uploads=0,wallProgress=[],deleted=0,shaderText='',motion=1,progress=-1,trackMotion=[],shellOffsets=[];
+const gl=new Proxy({getShaderParameter:()=>true,getProgramParameter:()=>true,getAttribLocation:()=>0,getUniformLocation:(_p,k)=>k,createBuffer:()=>({}),bufferData:(_t,a)=>{uploads++;assert(a.every(Number.isFinite))},deleteBuffer:()=>deleted++,uniform1f:(k,v)=>{if(k==='uWallClear')wallProgress.push(v);if(k==='uBuildMotion')motion=v;if(k==='uBuildProgress'){progress=v}},uniform3f:(k,x,y,z)=>{if(k==='uTrainPosition'&&x===0&&z===0)shellOffsets.push(y)},drawArrays:()=>{if(progress>=0)trackMotion.push(motion)},shaderSource:(_s,source)=>shaderText+=source,isContextLost:()=>false},{get:(o,k)=>o[k]??(()=>{})});
 const cv={clientWidth:1280,clientHeight:720,getContext:()=>gl,getBoundingClientRect:()=>({left:0,top:0,width:1280,height:720}),addEventListener(){}};
 const S=vm.runInNewContext(fs.readFileSync(path.join(dir,'scene.js'),'utf8')+'\nParkScene;', {document:{getElementById:i=>i==='world'?cv:{hidden:true}},window:{devicePixelRatio:1},ParkModel:M,ParkCoaster:C,console});
 assert(S.available);assert(shaderText.includes('p.y-=2.85*drop'));
@@ -31,3 +31,20 @@ const cached=uploads;draw(finish+4,3,true,rides);assert.equal(uploads,cached);
 b.open=true;assert.equal(draw(finish+4,3,true,rides),closing);
 const shop=M.place(s,'balloon_shop',22,22).build;draw(s.minutes,4,false);M.finishConstruction([shop],shop.completesAt);draw(s.minutes+9,5,false);assert(!S.hoardingAnimating(),'reduced motion removes immediately');
 console.log('Hoarding: all perimeter tiles, rotation, deterministic removal, cached buffers, closure/evacuation, reopening and reduced motion passed.');
+
+// The decorative-motion toggle must not suppress the independently enabled
+// placement timeline, and vice versa.
+const park=M.defaults(),ride=M.place(park,'coaster',7,12).build;
+const paint=(minutes,revision,decorative,placement)=>S.draw(false,0,1,park.builds,null,false,revision,null,[],decorative,new Map(),null,minutes,[],park.parcels,false,null,placement);
+shellOffsets=[];paint(park.minutes+3,6,false,true);
+assert(shellOffsets.some(y=>y<0),'shell still rises with decorative motion off');
+trackMotion=[];paint(park.minutes+9,6,false,true);
+assert(trackMotion.includes(1),'track still drops with decorative motion off');
+shellOffsets=[];paint(park.minutes+3,6,true,false);
+assert(!shellOffsets.some(y=>y<0),'placement motion off suppresses shell rise');
+trackMotion=[];paint(park.minutes+9,6,true,false);
+assert(trackMotion.length&&trackMotion.every(x=>x===0),'placement motion off suppresses track drops');
+const finishAt=ride.completesAt;M.finishConstruction(park.builds,finishAt);
+paint(finishAt,7,false,true);assert(S.hoardingAnimating(),'wall clearing follows placement motion');
+paint(finishAt+4,7,false,true);assert(!S.hoardingAnimating());
+console.log('Placement animations independent of decorative motion: shell, track and hoarding passed.');

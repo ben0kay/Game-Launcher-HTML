@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.29
+# GPT Theme Park — v0.5.30
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -215,3 +215,7 @@ Recruitment now uses a wider responsive management dialog with six keyboard-acce
 ## v0.5.29 — Shared perimeter hoarding
 
 Closed attractions receive continuous 2.65-world-unit-high blue-grey construction panels within their rotated footprint, with the original striped entrance warning retained. Walls appear after the existing closure/evacuation lifecycle completes, and reopen removes them. Every already-staged construction site (Skyloop, Balloon gift shop and Recruitment Centre) immediately receives the same panels. On completion, seeded shuffled pairs sink in staggered groups over 3.2 park minutes (1.6 seconds at normal speed). Animation obeys pause/speed and decorative-motion settings. Geometry is cached per active site and closed walls are batched; no per-frame mesh rebuild for wall removal. Existing instant-build items, simulation timings, routing and saves are unchanged. Live browser testing remains outstanding.
+
+## v0.5.30 — Independent placement motion
+
+The existing saved `pathMotion` preference now controls path drops, staged building shell movement, track/roof settling and hoarding removal. The Settings label is Placement animations. Decorative animations remain independent (guest walking, title and UI motion); a device's reduced-motion preference still supplies the initial defaults, but no longer silently overrides an explicit placement-animation choice. No save schema, geometry, construction time or simulation changes. Live visual verification outstanding.
