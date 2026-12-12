@@ -580,3 +580,7 @@ The right-side flask opens Research Tree, Discoveries, Upgrades and Milestones. 
 ## v0.5.132 — CORE-08 map configuration
 
 The [map configuration guide](docs/map-configuration.md) describes the shared map, layout extension points and save-key constraints. Sunshine Meadows retains its tile keys, land prices, frontage geometry and arrival routes. A two-entrance test layout exercises connectivity, save identity and memory bounds.
+
+## v0.5.134 — NATURE-01 scenery growth pilot
+
+Natural trees, flower beds, shrubs and ornamental grasses declare the explicit nature tag in assets/definitions.js. Shade tree additionally opts into placementEffect:'grow'. rendering/scenery-growth.js owns the transient 950 ms growth curve and bounded temporary mesh lifecycle; scene uses the existing pose transform and projected shadow pass, then returns the tree to the normal static batch. Growth honors placement animations and reduced motion; saves, prices, occupancy and previews remain unchanged. Other tagged assets do not animate until individually opted in. No standalone rock asset currently exists. Browser/device visual verification outstanding.

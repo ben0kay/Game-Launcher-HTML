@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),G=require('../games/gpt-theme-park/rendering/scenery-growth.js');
+for(const id of ['tree','pine','birch','maple','palm','flower','roses','tulips','sunflowers','flower_island','shrub','hedge','topiary','ornamental_grass','hedge_row'])assert(M.buildingTagIds(id).includes('nature'),id);
+for(const id of ['bench','fountain','statue','garden_gazebo','lily_pond'])assert(!M.buildingTagIds(id).includes('nature'),id);
+assert(G.eligible(M.items.tree));assert(!G.eligible(M.items.pine));assert(!G.eligible(M.items.bench));
+const park=M.defaults(),b=M.place(park,'tree',10,10).build;assert(b);
+const fx=G.create();assert(!fx.add(b,M.items.tree,0,false));assert.equal(fx.frame(0),null);
+assert(fx.add(b,M.items.tree,0));const first=fx.frame(0),mid=fx.frame(500);assert.equal(first.id,mid.id);assert(first.entries[0].scale<mid.entries[0].scale);assert.equal(G.scaleAt(1),1);
+const s=.4,p=G.poseAt(21,21,s);assert(Math.abs(p.x+p.side[0]*21-21)<1e-8);assert(Math.abs(p.z+p.forward[2]*21-21)<1e-8);
+let uploads=0,releases=0,draws=0;
+const cache=G.meshes({upload(fn){fn();return {count:3,id:++uploads}},release(){releases++},footprint:M.footprint,build(){}});
+cache.sync(first);cache.sync(mid);assert.equal(uploads,1);cache.draw(mid,(mesh,a,progress,spin,pivot,tint,pose)=>{assert(mesh);assert(pose.up[1]>0);draws++},b);assert.equal(draws,1);
+assert.equal(fx.frame(G.DURATION),null);cache.sync(null);assert.equal(releases,1);
+assert(fx.add(b,M.items.tree,1000));assert.equal(fx.frame(1000,false),null);assert.equal(fx.frame(1001),null);
+for(let i=0;i<G.MAX_ACTIVE+5;i++)fx.add({id:'tree',x:i,z:0,rot:0},M.items.tree,2000);
+assert.equal(fx.frame(2000).entries.length,G.MAX_ACTIVE);fx.clear();assert.equal(fx.frame(2001),null);
+assert.deepEqual(M.normalize(structuredClone(park)),park);
+console.log('Nature tags, growth timeline, cached meshes, placement preference and saves passed.');

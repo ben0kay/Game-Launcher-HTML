@@ -72,7 +72,7 @@ const ParkShadows=(()=>{
  }
  // Project existing silhouettes once per pixel. A stencil mask keeps the
  // overlapping triangles of each object from repeatedly darkening the ground.
- function drawSunShadows(ownedKey,dynamicShadows,sun,parcels,buildMesh,selectedMesh,mesh){
+ function drawSunShadows(ownedKey,dynamicShadows,sun,parcels,buildMesh,selectedMesh,mesh,drawTemporary=null){
   if(!dynamicShadows||!shadowSupported){
    if(boundaryShadowMesh){releaseBuffer(boundaryShadowMesh.buffer);boundaryShadowMesh=null;boundaryShadowKey=null}
    return;
@@ -88,6 +88,7 @@ const ParkShadows=(()=>{
   mesh(boundaryShadowMesh);
   mesh(buildMesh);
   mesh(selectedMesh);
+  drawTemporary?.();
   gl.uniform3f(loc.uShadow,0,0,0);
   endGroundShade();
   return true;
