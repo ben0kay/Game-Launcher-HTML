@@ -187,7 +187,8 @@ const ParkScene=(()=>{
  }
  construction.prune(builds);
  const park={builds};
- growthMeshes.sync(growth);
+ let growthOccupancy;
+ growthMeshes.sync(growth,b=>object(b,null,ParkModel.sceneryPaving(park,b,growthOccupancy??=ParkModel.occupancy(park))));
  const growthKey=growth?growth.id:'static',growing=new Set(growth?.entries.map(e=>e.build)||[]);
  const selectedKey=selection?selection.id+':'+ParkModel.ownerKey(selection):'';
  const keyBuild=revision+':'+(fx?fx.id:'static')+':'+growthKey+':'+selectedKey;

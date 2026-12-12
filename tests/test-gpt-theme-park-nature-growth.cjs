@@ -6,7 +6,7 @@ const Registry=require('../games/gpt-theme-park/assets/registry.js'),definitions
 const nature=definitions.filter(item=>item.tags?.includes('nature'));
 assert(nature.length>=15);
 for(const item of nature){assert.equal(M.items[item.id].placementEffect,'grow');assert(G.eligible(M.items[item.id]),item.id)}
-for(const item of definitions.filter(i=>!i.tags?.includes('nature')&&!i.placementEffect))assert(!G.eligible(M.items[item.id]),item.id);
+for(const item of definitions.filter(i=>!i.tags?.includes('nature')&&!i.placementEffect))assert.equal(G.eligible(M.items[item.id]),item.cat==='scenery',item.id);
 const sample={...definitions.find(i=>i.id==='tree'),id:'test_nature'};
 const raw=Object.freeze(sample),resolved=Registry.create([raw]).items[raw.id];
 assert.equal(raw.placementEffect,undefined);assert.equal(resolved.placementEffect,'grow');assert(G.eligible(resolved));
@@ -14,7 +14,7 @@ const optOut=Registry.create([{...sample,placementEffect:'none'}]).items[sample.
 assert.equal(optOut.placementEffect,'none');assert(!G.eligible(optOut));
 const explicit=Registry.create([{...sample,tags:[],placementEffect:'grow'}]).items[sample.id];
 assert(G.eligible(explicit));
-assert(!G.eligible(Registry.create([{...sample,tags:[]}]).items[sample.id]));
+assert.equal(Registry.create([{...sample,tags:[]}]).items[sample.id].placementEffect,'drop');
 assert.throws(()=>Registry.create([{...sample,placementEffect:'unknown'}]),/Invalid placement effect/);
 const building=definitions.find(i=>i.id==='carousel');
 assert(!G.eligible(Registry.create([{...building,tags:['nature']}]).items[building.id]));

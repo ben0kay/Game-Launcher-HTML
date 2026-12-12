@@ -57,10 +57,10 @@ const ParkAssetRegistry=(()=>{
   catalogueArt:value=>typeof value==='string'&&/^art-[a-z][a-z0-9_]*$/.test(value)
  };
  // Resolve once at registration. Explicit overrides win; rule order is priority.
- const placementDefaults=Object.freeze({tags:Object.freeze({nature:'grow'}),categories:Object.freeze({})});
+ const placementDefaults=Object.freeze({tags:Object.freeze({nature:'grow'}),categories:Object.freeze({scenery:'drop'})});
  function resolvePlacementEffect(item){
   if(item.placementEffect!==undefined){
-   if(!['none','grow'].includes(item.placementEffect)||item.placementEffect==='grow'&&item.cat!=='scenery')
+   if(!['none','grow','drop'].includes(item.placementEffect)||item.placementEffect!=='none'&&item.cat!=='scenery')
     throw new Error('Invalid placement effect for '+item.id);
    return item.placementEffect;
   }

@@ -979,7 +979,7 @@ NATURE-01 follow-up (v0.5.141): explicit placement-motion preference, first-fram
 
 ### CONSTRUCT-04 — Placement profiles and integration
 
-**Planned** · Lightweight drop placement, explicit cosmetic defaults and overrides, regression and device verification. Preserve separate path and nature motion and operational construction.
+**Implemented v0.5.153** · Shared cosmetic placement scheduler now supports a 650 ms full-size drop and settle for non-Nature scenery, 1.4 s Nature growth unchanged, explicit grow/drop/none overrides and existing staggered rows. Cached temporary meshes retain paved-scenery elevation; existing settings, paths, construction, occupancy and saves remain independent. Focused regression added; live desktop/mobile visual verification outstanding.
 
 Locked asset catalogue polish (v0.5.147): shared locked-card presentation and hover/focus requirements tooltip, with nested ALL/ANY logic, blueprint/research/milestone labels, unchanged click/tap and favorites behavior.
 

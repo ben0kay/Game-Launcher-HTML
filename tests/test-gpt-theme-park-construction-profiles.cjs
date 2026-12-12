@@ -23,7 +23,7 @@ for(const a of definitions){
  assert.equal(r.profile,a.id==='coaster'?'track':'assembly');
 }
 assert.equal(items.tree.placementEffect,'grow');
-assert.equal(items.bench.placementEffect,undefined);
+assert.equal(items.bench.placementEffect,'drop');
 assert.equal(items.recruitment_legacy.construction,undefined);
 assert.throws(()=>Registry.create([{...definitions.find(a=>a.id==='tree'),construction:{profile:'assembly'}}]),/Invalid construction/);
 assert.equal(newKiosk.construction,undefined);

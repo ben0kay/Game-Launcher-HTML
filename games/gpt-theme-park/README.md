@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.152
+# GPT Theme Park — v0.5.153
 
 RES-UI-01: `ui/progression/research-panel.js` and `research.css` present visual field cards, cached model previews, an accessible live progress bar, compact staffing/rate metrics and optional browse controls. Research no longer pauses while the panel is open; live metrics update with the existing half-second UI cadence without rebuilding controls on ordinary ticks. Newly discovered designs queue a centre-screen notification (12 seconds or dismiss, View discovery opens the existing purchase screen); no auto-purchase, save changes or research balancing. Browser verification outstanding.
 
@@ -645,3 +645,7 @@ Fund Rides and staff a connected Research Centre to discover the Ferris wheel de
 ### CONSTRUCT-03 · Shared authored track construction
 
 `assets/tracks/presets.js` registers named preset circuits with a single `ParkTrackCore.placementTimeline` per circuit. Assets select one with `construction:{profile:'track',trackPreset:'skyloop'}`. Renderer progress and positional `track_land` cues resolve that same timeline; no Skyloop-specific checks in either shared path. Configurable group count, stagger and duration retain the shader's fixed contact/drop timing. Skyloop geometry, 24 contact cues, 3.32 progress range, construction timing and ride operation remain unchanged. Splash Ride's player-authored track, saves, audio mixer limits and readiness are unchanged. Synthetic second preset covers distinct timeline duration, rotations, cue crossings and renderer progress. Browser/audio verification outstanding.
+
+### CONSTRUCT-04 · Scenery placement profiles
+
+`assets/registry.js` resolves explicit `placementEffect` (grow/drop/none) before Nature tag and scenery category defaults. Non-Nature scenery defaults to a 650 ms drop from 1.35 world units above its finished position with a subtle settle; Nature retains the existing 1.4 s growth. `rendering/scenery-growth.js` retains the existing API, real-time scheduler, 24-object limit, cached mesh and first-frame timing; both effects share row stagger and Placement animations. Temporary geometry now respects the same paved-scenery elevation as the static batch. No new audio, save fields, construction timers or gameplay changes. Desktop/mobile appearance still requires live verification.
