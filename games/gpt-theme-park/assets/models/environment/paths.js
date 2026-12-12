@@ -9,12 +9,35 @@ const ParkPathModels=(()=>{
   for(const owner of new Set(builds.filter(b=>b.id==='queue').map(b=>b.owner))){
    const q=M.queueInfo(state,owner,map);if(!q)continue;
    const key=rides.get(owner)?.entryKey;
-   const connection=key>=0?M.tilePosition(key):q.connection;
+   const preferred=key>=0?M.tilePosition(key):null;
+   const connection=preferred&&q.connections?.some(p=>p.x===preferred.x&&p.z===preferred.z)?preferred:q.connection;
    for(let i=0;i<q.chain.length;i++){
     const b=q.chain[i],prev=q.chain[i-1]||{x:b.x-q.entry.dx,z:b.z-q.entry.dz},next=q.chain[i+1]||(i===q.chain.length-1?connection:null);
-    queueLinks.set(b,{a:[prev.x-b.x,prev.z-b.z],b:next?[next.x-b.x,next.z-b.z]:null});
+    queueLinks.set(b,{a:[prev.x-b.x,prev.z-b.z],b:next?[next.x-b.x,next.z-b.z]:null,entrance:i===q.chain.length-1&&!!connection});
    }
   }
+ }
+ // Cosmetic entrance geometry shares the cached queue tile mesh.
+ function queueEntranceArch(x,z,d){
+  const nx=-d[1],nz=d[0],cx=x+d[0]*.82,cz=z+d[1]*.82;
+  const metal=surface('#3c8b94','paintedMetal'),trim=surface('#d9e8df','paintedMetal');
+  const point=(w,y)=>[cx+nx*w,y,cz+nz*w];
+  const piece=(w,y,width,height,depth,color)=>{
+   const [X,,Z]=point(w,y);box(X,y,Z,d[0]?depth:width,height,d[0]?width:depth,color);
+  };
+  for(const side of [-1,1]){
+   piece(side*.65,.11,.22,.13,.24,palette.dark);
+   piece(side*.65,.24,.15,1.34,.16,metal);
+   piece(side*.65,1.49,.20,.10,.20,trim);
+  }
+  // Rounded crown and small cream header, clear of the walking lane.
+  const segments=8;
+  for(let i=0;i<segments;i++){
+   const a=Math.PI*i/segments,b=Math.PI*(i+1)/segments;
+   rod(point(.65*Math.cos(a),1.56+.53*Math.sin(a)),point(.65*Math.cos(b),1.56+.53*Math.sin(b)),.085,metal,6);
+  }
+  piece(0,1.95,.64,.25,.20,trim);
+  piece(0,2.17,.66,.05,.22,palette.teal);
  }
  function queueTile(b,x,z){
   const link=queueLinks.get(b);if(!link)return;
@@ -33,6 +56,7 @@ const ParkPathModels=(()=>{
    for(const side of [-1,1])rod(pt(p,side*.65,.55),pt(q,side*.65,.55),.035,palette.teal,6);
   }
   for(const i of [0,6,12])for(const side of [-1,1])rod(pt(points[i],side*.65,.11),pt(points[i],side*.65,.55),.035,palette.dark,6);
+  if(link.entrance)queueEntranceArch(x,z,d);
  }
  // Automatic apron is confined to a structure's existing footprint; it never changes ownership,
  // cash or the path graph. Only build it where the matching exterior access tile actually exists.
