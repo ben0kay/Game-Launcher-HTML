@@ -37,6 +37,6 @@ const ParkCoaster=(()=>{
   side('x',-edge,gaps(0,-1));side('z',edge,gaps(1,0));side('x',edge,gaps(0,1));side('z',-edge,gaps(-1,0));
   return panels;
  }
- return {...circuit,fencePanels,loopCount:1,footprint:24};
+ return {...circuit,fencePanels,placement:T.placementTimeline(circuit.samples),loopCount:1,footprint:24};
 })();
 if(typeof module!=='undefined')module.exports=ParkCoaster;

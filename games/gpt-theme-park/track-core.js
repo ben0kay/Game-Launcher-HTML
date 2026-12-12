@@ -62,6 +62,18 @@ const ParkTrackCore=(()=>{
  function passenger(b,slot,phase){const p=pose(b,slot.car,phase),v=[p.x,p.y,p.z].map((v,i)=>v+p.forward[i]*slot.forward+p.side[i]*slot.lateral+p.up[i]*slot.y);return {x:v[0],y:v[1],z:v[2],heading:Math.atan2(p.forward[0],p.forward[2]),rideBasis:{right:p.side,up:p.up,forward:p.forward}}}
  return {samples,length,cars,station,carSpacing,sample,progress,localPose,pose,passenger,nominalDuration:times.at(-1)};
  }
- return {cubic,pillarSegment,pillarPath,createCircuit};
+ // Shared authored/custom track placement timeline. Each group falls, contacts
+ // its supports at 68% of the drop animation, then settles. Times are in the
+ // renderer's construction-progress units, not real-time seconds.
+ function placementTimeline(samples,{groups=24,stagger=.11,drop=.72,contact=.68,duration=3.32}={}){
+  const count=Math.min(groups,samples.length),delay=i=>Math.floor(i*count/samples.length)*stagger;
+  const cues=[];
+  for(let i=0;i<count;i++){
+   const first=Math.ceil(i*samples.length/count),last=Math.ceil((i+1)*samples.length/count)-1,p=samples[Math.floor((first+last)/2)];
+   cues.push({id:i,at:i*stagger+drop*contact,x:p.x,y:p.y,z:p.z});
+  }
+  return {delay,progress:finish=>Math.max(0,Math.min(1,finish))*duration,cues};
+ }
+ return {cubic,pillarSegment,pillarPath,createCircuit,placementTimeline};
 })();
 if(typeof module!=='undefined')module.exports=ParkTrackCore;

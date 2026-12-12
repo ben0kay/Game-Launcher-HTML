@@ -3,7 +3,7 @@
 const ParkAudio=(()=>{
  const PREF='gpt-theme-park-audio-v1',clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
  const buses={construction:.85,rides:.8,ambience:.6,effects:.85,ui:.7};
- const sounds={construction_work:{bus:'construction',priority:50,limit:2,level:.72,loop:true}};
+ const sounds={construction_work:{bus:'construction',priority:50,limit:2,level:.72,loop:true},track_land:{bus:'effects',priority:85,limit:2,level:.94,loop:false}};
  function prefs(raw){return {enabled:typeof raw?.enabled==='boolean'?raw.enabled:true,volume:Number.isFinite(raw?.volume)?clamp(raw.volume):.55}}
  function spatial(p,r){
   if(!p||!r||r.width<=0||r.height<=0||![p.x,p.y,p.span].every(Number.isFinite))return {gain:0,pan:0};
@@ -22,6 +22,19 @@ const ParkAudio=(()=>{
  }
  // Original eight-second construction soundscape. Cached once, staggered per site.
  function synthesize(id,rate=22050){
+  if(id==='track_land'){
+   const out=new Float32Array(Math.round(rate*.23));let seed=0x379c51f2,low=0;
+   for(let i=0;i<out.length;i++){
+    const t=i/rate;seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    const n=seed/4294967296*2-1;low+=.27*(n-low);
+    const attack=Math.min(1,t/.0015),end=Math.min(1,(out.length-1-i)/(rate*.025));
+    const thud=.43*Math.sin(2*Math.PI*(128*t-100*t*t))*Math.exp(-t*35);
+    const metal=(.22*Math.sin(2*Math.PI*745*t)+.15*Math.sin(2*Math.PI*1337*t)+.09*Math.sin(2*Math.PI*2143*t))*Math.exp(-t*23);
+    const latch=t>.045?.17*Math.sin(2*Math.PI*470*(t-.045))*Math.exp(-(t-.045)*65):0;
+    out[i]=Math.tanh((thud+metal+latch+.34*low*Math.exp(-t*65))*attack*end*1.45)*.85;
+   }
+   return out;
+  }
   if(id!=='construction_work')throw Error('Unknown sound: '+id);
   const length=Math.round(rate*8),out=new Float32Array(length);let seed=0x4da73b21;
   const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
@@ -47,9 +60,25 @@ const ParkAudio=(()=>{
    if(s.gain>=.012)out.push({id:'construction:'+model.ownerKey(b),sound:'construction_work',...s});
   }return out;
  }
+ // A generic timeline crossing query: no replay when paused, loaded or rewound.
+ function crossedCues(cues,previous,next){return next>previous?cues.filter(c=>c.at>previous&&c.at<=next):[]}
+ function worldCue(c,b,footprint){
+  const a=b.rot*Math.PI/2,cos=Math.cos(a),sin=Math.sin(a);
+  return {...c,x:(b.x+footprint.w/2)*2+c.x*cos-c.z*sin,z:(b.z+footprint.h/2)*2+c.x*sin+c.z*cos};
+ }
+ function trackCues(projects,model,coaster,previous,next){
+  const result=[];
+  for(const b of projects){if(b.id!=='coaster'||!model.constructing(b))continue;
+   const def=model.items[b.id].construction,finishStart=b.completesAt-def.finish;
+   const before=coaster.placement.progress((previous-finishStart)/def.finish),after=coaster.placement.progress((next-finishStart)/def.finish);
+   const f=model.footprint(b.id,b.x,b.z,b.rot);
+   for(const c of crossedCues(coaster.placement.cues,before,after))result.push({...worldCue(c,b,f),id:'track:'+model.ownerKey(b)+':'+b.completesAt+':'+c.id,sound:'track_land'});
+  }
+  return result;
+ }
  function create(Context,initial){
   let settings=prefs(initial),ctx=null,master=null,failed=false,last=-Infinity;
-  const channels={},buffers=new Map(),voices=new Map(),retiring=new Set();
+  const channels={},buffers=new Map(),voices=new Map(),retiring=new Set(),pending=new Map();
   const ramp=(param,value,time=.07)=>{param.cancelScheduledValues(ctx.currentTime);param.setTargetAtTime(value,ctx.currentTime,time)};
   function unlock(){
    if(!settings.enabled||!settings.volume||failed||!Context)return;
@@ -60,26 +89,41 @@ const ParkAudio=(()=>{
   function buffer(id){if(!buffers.has(id)){const rate=22050,a=synthesize(id,rate),b=ctx.createBuffer(1,a.length,rate);b.getChannelData(0).set(a);buffers.set(id,b)}return buffers.get(id)}
   function disconnect(v){v.source.disconnect();v.gain.disconnect();v.pan?.disconnect();retiring.delete(v)}
   function release(id,immediate=false){const v=voices.get(id);if(!v)return;voices.delete(id);if(immediate){try{v.source.stop()}catch{}disconnect(v);return}retiring.add(v);ramp(v.gain.gain,0,.025);try{v.source.stop(ctx.currentTime+.12)}catch{disconnect(v)}}
-  function stopAll(immediate=false){for(const id of [...voices.keys()])release(id,immediate);if(immediate)for(const v of [...retiring]){try{v.source.stop()}catch{}disconnect(v)}last=-Infinity}
+  function stopAll(immediate=false){pending.clear();for(const id of [...voices.keys()])release(id,immediate);if(immediate)for(const v of [...retiring]){try{v.source.stop()}catch{}disconnect(v)}last=-Infinity}
   function configure(raw){settings=prefs(raw);if(master)ramp(master.gain,settings.enabled?settings.volume:0,.025);if(!settings.enabled||!settings.volume)stopAll(true)}
   function ready(){return !failed&&settings.enabled&&settings.volume>0&&ctx?.state==='running'}
+  // Accept short positional events from any future placement tool. Queue is
+  // bounded and ephemeral: never replay a missed/offscreen impact later.
+  function enqueueCue(cue,now,scene,rect){
+   if(!ready()||!sounds[cue.sound]||sounds[cue.sound].loop||pending.has(cue.id)||voices.has(cue.id))return false;
+   const p=spatial(scene.project(cue.x,cue.y,cue.z),rect);if(p.gain<.012)return false;
+   if(pending.size>=32)return false;
+   pending.set(cue.id,{...cue,...p,expires:now+100});return true;
+  }
   function update(now,emitters,run=true){
-   if(!run||!ready()){stopAll(true);return}if(now-last<100)return;last=now;
-   const chosen=selectVoices(emitters,new Set(voices.keys())),wanted=new Set(chosen.map(e=>e.id));
-   for(const id of voices.keys())if(!wanted.has(id))release(id);
+   if(!run||!ready()){stopAll(true);return}
+   const fresh=[...pending.values()].filter(e=>e.expires>=now);pending.clear();
+   if(!fresh.length&&now-last<100)return;last=now;
+   const ongoing=[...voices.values()].filter(v=>v.event&&!v.event.def.loop).map(v=>v.event);
+   const chosen=selectVoices([...emitters,...ongoing,...fresh],new Set(voices.keys())),wanted=new Set(chosen.map(e=>e.id));
+   const impacts=chosen.filter(e=>!e.def.loop).length;
+   for(const id of voices.keys())if(!wanted.has(id))release(id,impacts>0);
    const mix=1/Math.sqrt(Math.max(1,chosen.length));
    for(const e of chosen){let v=voices.get(e.id);
     if(!v){if(voices.size+retiring.size>=4)continue;try{const source=ctx.createBufferSource(),gain=ctx.createGain(),pan=ctx.createStereoPanner?ctx.createStereoPanner():null;
-     source.buffer=buffer(e.sound);source.loop=e.def.loop;gain.gain.value=0;source.connect(gain);if(pan){gain.connect(pan);pan.connect(channels[e.def.bus]);pan.pan.value=e.pan}else gain.connect(channels[e.def.bus]);
-     v={source,gain,pan};source.onended=()=>{if(voices.get(e.id)===v)voices.delete(e.id);disconnect(v)};
+     source.buffer=buffer(e.sound);source.loop=e.def.loop;gain.gain.value=e.def.loop?0:e.gain*e.def.level*mix;
+     source.connect(gain);if(pan){gain.connect(pan);pan.connect(channels[e.def.bus]);pan.pan.value=e.pan}else gain.connect(channels[e.def.bus]);
+     v={source,gain,pan,event:e};source.onended=()=>{if(voices.get(e.id)===v)voices.delete(e.id);disconnect(v)};
      let hash=0;for(const c of String(e.id))hash=(Math.imul(hash,31)+c.charCodeAt(0))>>>0;
-     source.start(0,(hash%7000)/1000);voices.set(e.id,v);
+     if(e.def.loop)source.start(0,(hash%7000)/1000);else{if(source.playbackRate)source.playbackRate.value=.91+(hash%19)/100;source.start(0)}
+     voices.set(e.id,v);
     }catch{failed=true;stopAll(true);return}}
-    ramp(v.gain.gain,e.gain*e.def.level*mix);if(v.pan)ramp(v.pan.pan,e.pan);
+    if(e.def.loop)ramp(v.gain.gain,e.gain*e.def.level*mix*(impacts?.68:1),.035);
+    if(v.pan)ramp(v.pan.pan,e.pan);
    }
   }
-  return {unlock,configure,ready,update,stopAll,stats:()=>({voices:voices.size,context:ctx?.state||'locked',failed})};
+  return {unlock,configure,ready,enqueueCue,update,stopAll,stats:()=>({voices:voices.size,context:ctx?.state||'locked',failed})};
  }
- return {PREF,buses,sounds,prefs,spatial,selectVoices,synthesize,constructionEmitters,create};
+ return {PREF,buses,sounds,prefs,spatial,selectVoices,synthesize,constructionEmitters,crossedCues,worldCue,trackCues,create};
 })();
 if(typeof module!=='undefined')module.exports=ParkAudio;

@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.43
+# GPT Theme Park — v0.5.44
 
 Independent WebGL browser game. The arcade continues to launch `../gpt-theme-park.html`, which redirects here while retaining query parameters and bookmarks.
 
@@ -265,3 +265,7 @@ In normal play, hold RMB and drag horizontally to orbit the current camera centr
 ## v0.5.43 — AUDIO-01 positional audio foundation
 
 `audio.js` owns a lazy Web Audio context, master gain and compressor, category buses (construction, rides, ambience, effects, UI), stable sound definitions, prioritized voice selection and cached procedural buffers. Construction uses an original eight-second layered hammer/metal/tool/machinery sound. Active construction projects use camera projection for stereo position, viewport edge fade and zoom attenuation (silent at span 85). Four voices total including fading voices, two selected construction voices, incumbent priority bonus and shared headroom. Only active construction plays; completed closed/unconnected rides remain silent. Audio stops on pause, modals, title, hidden tab and completion; no additional polling timer. Master mute/volume persist separately from graphics settings and park saves. First click/key unlocks audio subject to browser policies. Only construction is implemented; future sound families require new definitions and integration. Browser listening remains required.
+
+## v0.5.44 — AUDIO-02 track placement cues
+
+Skyloop shares a `ParkTrackCore.placementTimeline` between the staggered construction mesh and positional sound events. Each of 24 track groups has one `track_land` impact at the shader's 68% contact point (0.72-unit drop), not per triangle/rail. World positions follow ride rotation and track height. Events are evaluated on simulation-time crossings before completion removes the project; paused, hidden, muted, disabled-animation and past/load events do not replay. `audio.enqueueCue(cue, now, scene, rect)` accepts stable ID, sound ID and world x/y/z for future custom track placements. The bounded queue drops stale/inaudible impacts and uses the existing four-voice budget, at most two simultaneous impacts, priority over construction ambience and brief ambience ducking. A short generated metallic impact buffer is cached and pitch-varied. No new timer or saved data. Actual browser listening remains outstanding.

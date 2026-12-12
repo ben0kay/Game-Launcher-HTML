@@ -32,3 +32,17 @@ mixer.update(240,[]);assert.equal(mixer.stats().voices,0);assert.equal(stopped,2
 mixer.update(360,events);mixer.configure({enabled:false,volume:.55});assert.equal(mixer.stats().voices,0);
 mixer.update(480,events);assert.equal(mixer.stats().voices,0);
 console.log('Park audio: procedural buffer, spatial culling, voice budget, lazy unlock, reuse and mute passed.');
+
+const T=require('../games/gpt-theme-park/track-core.js'),C=require('../games/gpt-theme-park/coaster.js');
+const timeline=C.placement;assert.equal(timeline.cues.length,24);assert.equal(timeline.delay(0),0);assert.equal(timeline.progress(1),3.32);
+assert.equal(A.crossedCues(timeline.cues,0,3.32).length,24);assert.equal(A.crossedCues(timeline.cues,1,1).length,0);
+let count=0;for(let i=0;i<332;i++)count+=A.crossedCues(timeline.cues,i*.01,(i+1)*.01).length;assert.equal(count,24);
+const shot=A.synthesize('track_land');assert(shot.length<6000&&shot.every(Number.isFinite)&&shot.some(v=>Math.abs(v)>.2));
+const project={project:()=>({x:500,y:400,span:20})};const fx=A.create(FakeContext);fx.unlock();fx.update(0,events);const initial=started;
+for(let i=0;i<8;i++)fx.enqueueCue({id:'hit'+i,sound:'track_land',x:0,y:0,z:0},10,project,rect);
+fx.update(10,events);assert.equal(started-initial,2);assert.equal(fx.stats().voices,4);fx.update(20,events);assert.equal(started-initial,2);
+assert.equal(fx.enqueueCue({id:'off',sound:'track_land',x:0,y:0,z:0},30,{project:()=>({x:1500,y:400,span:20})},rect),false);
+fx.stopAll(true);assert.equal(fx.stats().voices,0);
+const b={id:'coaster',x:6,z:12,rot:1,completesAt:16},model2={constructing:()=>true,items:{coaster:{construction:{finish:10}}},footprint:()=>({w:12,h:12}),ownerKey:()=> '6:12'};
+const hits=A.trackCues([b],model2,C,6,16);assert.equal(hits.length,24);assert.equal(A.trackCues([b],model2,C,16,17).length,0);assert(Math.abs(hits[0].x-(24-C.placement.cues[0].z))<1e-8);assert(Math.abs(hits[0].z-(36+C.placement.cues[0].x))<1e-8);
+console.log('Track placement cues: exact timeline crossings, rotated emitters, one-shot priority, culling and voice budget passed.');

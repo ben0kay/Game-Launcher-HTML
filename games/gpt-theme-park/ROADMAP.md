@@ -477,3 +477,9 @@ Camera controls (v0.5.42): right-drag orbit in normal play, right-click cancel/u
 **Implemented foundation — v0.5.43** · `gpt-park-audio-01`
 
 Original construction sound with camera-based panning, offscreen/zoom culling, prioritization, category buses, master volume and shared voice budget. Future passes: ride motors and train effects, visitor ambience, water, UI cues, music and configurable per-bus volume. Actual browser listening still required.
+
+### AUDIO-02 — Animation-synchronized track cues
+
+**Implemented foundation — v0.5.44** · `gpt-park-audio-02`
+
+Skyloop track contact sounds share the track placement timeline and prioritized positional cue queue. Future player-authored track tools can enqueue the same cue at segment contact. Custom track construction UI remains planned.
