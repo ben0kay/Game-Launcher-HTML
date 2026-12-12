@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.153
+# GPT Theme Park — v0.5.154
+
+The [Building Creation Standard](docs/building-creation.md) is the single asset-authoring reference: required/optional fields, category and capability keys, inherited animations, research/blueprint/milestone gates, example definitions, existing model/operation contracts and acceptance checks. Documentation-only update; no gameplay changes.
 
 RES-UI-01: `ui/progression/research-panel.js` and `research.css` present visual field cards, cached model previews, an accessible live progress bar, compact staffing/rate metrics and optional browse controls. Research no longer pauses while the panel is open; live metrics update with the existing half-second UI cadence without rebuilding controls on ordinary ticks. Newly discovered designs queue a centre-screen notification (12 seconds or dismiss, View discovery opens the existing purchase screen); no auto-purchase, save changes or research balancing. Browser verification outstanding.
 

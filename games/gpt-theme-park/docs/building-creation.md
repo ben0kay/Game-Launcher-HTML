@@ -1,6 +1,6 @@
 # Building creation standard
 
-Applies to all GPT Theme Park placeables. Read [AGENTS.md](../AGENTS.md) first.
+Applies to all GPT Theme Park placeables: rides, attractions, shops, facilities, scenery, paths and land tools. This is the single authoritative building/asset creation standard, including the definition reference, examples, unlocking, model registration, operations, construction and acceptance checks. Read [AGENTS.md](../AGENTS.md) first for repository-wide workflow; keep asset-specific instructions here rather than creating a competing standard. The running registry and simulation are the source of truth for implemented fields. Update this document whenever their asset contract changes.
 
 ## 1. Define the asset once
 
@@ -20,6 +20,204 @@ Reuse the appropriate capability fields for the asset:
 For example, a new drinks kiosk can start from the lemonade definition with a new ID, name, price and menu order. Keep `model:'lemonadeKiosk'`, public frontage and the service shape to reuse geometry, placement, construction and guest behavior. Add engine code only when introducing a new shared capability. The existing `ParkModel.items[id]`, `ParkModel.catalogue` and model helpers remain the runtime interfaces.
 
 Tile size is 2 world units and +Z is front before rotation. The shared `placementFacing` and `wheelRotates` helpers drive the preview arrow and middle-button drag rotation (the latter retains its historical API name). The mouse wheel always zooms. Manual rotation overrides automatic frontage orientation. Use the shared footprint, occupancy and land rules. Keep models within their footprints. For old layout changes, migrate explicitly without destroying adjacent objects.
+
+
+### 1A. Master definition reference
+
+Before authoring a placeable, decide its identity, physical dimensions, menu location, price, gameplay role, availability, tags, access, model and animation. Review every row below; declare only fields that apply. "Required" means required by this authoring standard for a new public asset, even if the runtime does not reject every omission. Optional fields should be omitted rather than filled with fake values, empty objects or speculative features.
+
+| Field | Requirement | Meaning / accepted values |
+| --- | --- | --- |
+| `id` | Required | Unique stable lowercase snake_case, starting with a letter. Never recycle a saved ID. |
+| `name` | Required | Short human-readable display name. Shared by menu, inspector, hover and Codex. |
+| `description` | Required | Meaningful nonblank text, at most 240 characters; actual appearance and implemented functionality only. |
+| `cat` | Required | Gameplay category: `paths`, `rides`, `play`, `carnival`, `attractions`, `shops`, `staff`, `scenery`, `manage`. Facilities is a menu category, not a gameplay cat. |
+| `w`, `h` | Required | Positive safe integers in tiles, unrotated width/depth. One tile = two world units. |
+| `height` | Recommended | Actual maximum model height, positive finite world units; omit if not known. No conversion from footprint. |
+| `cost` | Required | Nonnegative finite build/purchase price in park dollars; use integer dollars for new assets. Not the guest charge or blueprint fee. |
+| `catalogueOrder` | Required for public assets | Nonnegative safe integer, choose unused order within intended group. |
+| `catalogueGroup` | Required for grouped menus | Registered group key; omit for ungrouped Paths/Manage. |
+| `catalogueCategory` | Conditional | Menu category override when different from gameplay cat (e.g. staff to facilities). |
+| `tags` | Optional | Array of recognized tag IDs, not display labels. Include `nature` deliberately for natural scenery; avoid duplicating automatically derived tags. |
+| `capabilities` | Conditional | Declare only implemented placement/access/maintenance/model/art keys; see 1B. Omit for no special capability. |
+| `facing` | Optional | `true` for directional props, using shared placement orientation. |
+| `ports` | Conditional | Explicit ride entry/exit locations in local tiles; see 4. Frontage services generally use access capability instead. |
+| `construction` | Optional / conditional | Operational assembly defaults automatically; preset track requires profile and preset key. See 3. |
+| `placementEffect` | Optional | `grow`, `drop`, `none`; scenery only for animated effects. Default resolved by tag/category. |
+| `maintenanceStats` | Optional | `{durability,resistance}` with ratings on the shared 0–100 scale; both default to 50 before modifiers. Only relevant to maintainable assets. |
+| `unlockRequirements` | Optional | Omit for available-from-start assets. Registered research, blueprint or milestone references, or ALL/ANY tree. See 1D. |
+| `service` | Conditional | Visitor service/retail behavior, needs, price, duration and capacity. |
+| `ride` | Conditional | Ride lifecycle, seat poses, appeal, admission price and applicable ride parameters. |
+| `track` | Conditional | Player-built track configuration, not a preset-track animation selector. |
+| `carnival` | Conditional | Walk-up game session, waiting capacity, prizes and wear configuration. |
+| `amenity` | Conditional | Shared scenery activity, e.g. bench stamina recovery and seat slots. |
+| `staffRest` | Conditional | Staff lounge behavior, e.g. `{capacity:10}`. |
+| `recruitment` | Conditional | `true` for existing recruitment facility capability. Keep recruitment available at start. |
+| `researchPosts` | Conditional | Integer 1–8 scientist posts; requires `capabilities.access:'publicFrontage'`. Keep the starter Research Centre available. |
+
+Do not store runtime state in definitions (condition, construction deadline, current guest price, visitors, assigned employees, research progress, acquired blueprints, routes, occupancy). Runtime state belongs to the existing simulation/save systems. Do not invent keys such as `locked:true`, `animationStyle`, `capacity` at the top level, or `requiresResearch` as substitutes for the actual contract.
+
+### 1B. Capability and catalogue keys
+
+| Capability | Accepted values / default |
+| --- | --- |
+| `placement` | `publicPath`, `queuePath`, `landPurchase`, `scenery`; omit for ordinary operational structures. |
+| `paving` | `plaza` only, where appropriate for public paving. |
+| `access` | `publicFrontage` or `plazaFrontage`; omit if neither applies (e.g. ride with explicit ports). |
+| `maintenance` | `condition`; omit for no shared condition/repair lifecycle. |
+| `model` | Existing registered alias: `parkBench`, `shadeTree`, `flowerBed`, `lemonadeKiosk`, `universalToilet`. Omit for a new model registered under the asset ID. Extend the alias validator and model registry together only when necessary. |
+| `catalogueArt` | Registered SVG symbol matching `art-[a-z][a-z0-9_]*`; omit for shared category icon. Model thumbnails are automatic. |
+
+| Menu category | Registered groups (use exact keys) |
+| --- | --- |
+| `paths` | Ungrouped |
+| `rides` | `scenic`, `thrill`, `gentle`, `children` |
+| `attractions` | `carnival`, `shows`, `exhibitions`, `experiences`, `events`, `sports` |
+| `shops` | `food`, `drink`, `sweet`, `clothing`, `gifts`, `photoshops`, `premium_luxury` |
+| `scenery` | `trees`, `flowers`, `shrubs`, `furniture`, `lighting`, `water`, `fences`, `structures`, `decor`, `theming` |
+| `facilities` | `staff`, `hygiene`, `medical`, `waste`, `utilities`, `security` |
+| `manage` | Ungrouped |
+
+For example, a children's walk-up ride uses `cat:'play',catalogueCategory:'rides',catalogueGroup:'children'`; a toilet uses `cat:'shops',catalogueCategory:'facilities',catalogueGroup:'hygiene'`; a waste bin uses `cat:'scenery',catalogueCategory:'facilities',catalogueGroup:'waste'`. Menu grouping alone does not implement gameplay.
+
+Tags are resolved by `ParkModel.buildingTagIds` from the menu category, group, ride subtype, explicit tags, service/amenity effects and ride/carnival appeal. Read the shared tag definitions and aliases in [model.js](../model.js). Common authored tags include `nature`, `seating`, `food`, `drinks`, `toilet`, `staff-only`, `rest`, `recruitment`, `waste-disposal`, `gifts` and `souvenirs`. Unknown display tags are filtered out. A tag describes an asset; it only enables gameplay where a shared system expressly recognizes it. Do not promise a new function solely by adding a tag. Nature placement inheritance specifically reads explicit `tags:['nature']` on the raw definition.
+
+### 1C. Animation and automatic behavior decision table
+
+| Desired animation | Declaration | Result |
+| --- | --- | --- |
+| Ordinary structure assembly | Omit construction or `construction:{profile:'assembly'}` | Generic pad, scaffolding, walls, model rise; 4+4 park minutes, lift 2.4. |
+| Bespoke structure assembly | `construction:{profile:'assembly',geometry:'custom'}` | Author site/station/track parts, shared staged renderer. |
+| Preset track assembly | `construction:{profile:'track',trackPreset:'registered_key'}` | Custom stages, shared stagger/impact timeline; 6+10 park minutes, lift 5.4. |
+| Natural growth | `cat:'scenery',tags:['nature']` | 1.4 real seconds growth. |
+| Scenery drop | `cat:'scenery'`, no Nature tag | 650 ms drop/settle; no construction timer. |
+| Explicit scenery override | `placementEffect:'grow'` or `'drop'` | Overrides the tag/category effect. |
+| Instant scenery | `placementEffect:'none'` | No cosmetic animation; not an operational-building bypass. |
+| Paths/queues | Existing placement capability | Existing path placement, not a scenery effect. |
+
+Assembly optional keys: `shell` and `finish` positive finite park minutes; `lift` finite nonnegative world units; `geometry:'generic'|'custom'`. Track requires custom geometry and a registered preset key, and cannot coexist with the player-built `track` object. Preserve historical `style:'office'|'shop'|'assembly'` on existing authored models; prefer the profile/geometry fields for new models. Save-only records without a construction schedule retain legacy instant behavior. There is no general operational `instant` construction profile. Do not add timers or animation hooks for each individual asset.
+
+Shared systems automatically provide catalogue membership, favorites, Codex thumbnails, hover/selection, placement validation, cost, rotation, save/load and the relevant construction/placement effect once the definition and visual descriptor are registered. Gameplay admission, needs, staff jobs, prices and maintenance require the corresponding actual capabilities/behavior data.
+
+### 1D. Research, blueprints and milestones
+
+Decide whether the asset is available at the start or needs a permanent park unlock. The **only** asset unlock field is `unlockRequirements`. Omit it for ordinary available assets. Do not introduce a separate locked flag, modify menu buttons by ID or add another unlock store.
+
+| Requirement | Actual declaration |
+| --- | --- |
+| Available from start | Omit `unlockRequirements`. |
+| Research discovery | `unlockRequirements:'research:unlock_ferris_wheel'` (syntax example; use an appropriate technology). |
+| Purchased blueprint | `unlockRequirements:'blueprint:unlock_ferris_wheel'` (actual Ferris wheel). |
+| Achieved milestone | `unlockRequirements:'milestone:peak_visitors_10'` |
+| All conditions | `unlockRequirements:{all:['blueprint:unlock_ferris_wheel','milestone:peak_visitors_10']}` |
+| Any condition | `unlockRequirements:{any:['milestone:gentle_and_thrill','milestone:peak_visitors_10']}` |
+
+An array of references is shorthand for ALL. Nested `all`/`any` objects support mixed requirements; each object must have exactly one operator with an array. Prefer nonempty groups, known references and simple reachable dependencies. Unknown IDs and cyclic prerequisites fail validation. Blueprint references use a research technology ID that has an actual acquisition fee. Keep Recruitment Centre and Research Centre permanently available to avoid locking the research system behind itself.
+
+**Research definition** — add a stable technology key in [assets/progression/research.js](../assets/progression/research.js), separate from the asset ID:
+
+```js
+unlock_example_ride: {
+  title: 'Example ride design',
+  field: 'rides',
+  description: 'Discover the design for the example ride.',
+  work: 3600,
+  weight: 1,
+  acquisitionFee: 1200,
+  // Optional, if appropriate:
+  purchaseRequirements: 'milestone:peak_visitors_10'
+}
+```
+
+This is a template, not a new live technology. Supported fields are `rides`, `commercial`, `scenery`, `facilities`, `engineering`, `infrastructure`. `work` and `weight` must be finite positive numbers; weight affects candidate selection, not build cost. Optional `prerequisites` controls discovery eligibility using the same requirement syntax; optional `purchaseRequirements` controls blueprint acquisition after discovery. A purchasable blueprint needs an explicit nonnegative safe-integer `acquisitionFee` (zero is supported). For discovery-only unlocks omit the fee and purchase requirements and use a research reference. Choose costs/work from appropriate existing designs and gameplay balance rather than blindly copying this sample.
+
+**Milestone definition** — use [assets/progression/milestones.js](../assets/progression/milestones.js). Declare title, `targets` against the shared statistics metrics, optional `prerequisites` and `funding`. Current metric keys include `visitorsInside`, `peakVisitors`, `lifetimeAdmissions`, `operatingAssets`, `gentleRides`, `thrillRides`, `grossSales`, `operatingProfit`; use the existing statistics and milestone evaluator contract, not a new polling loop. For a concurrent visitor milestone, use `peakVisitors` rather than lifetime admissions. Planned 100/1,000 visitor milestones currently have `future:true`; do not depend on planned milestones for a live unlock until enabled and achievable.
+
+Research discovery, one-time blueprint purchase, and per-instance construction cost are three distinct steps. For example, the Ferris wheel costs $1,200 once to acquire its discovered blueprint and $4,200 each time it is built. Research funding and qualified occupied scientist posts use the existing research engine. Unlocks are permanent per saved park via shared progression normalization, and locked cards/requirements tooltips are generated from these rules. Preserve existing buildings and old saves; locks govern new placement rather than removing existing assets. Test a fresh park, unmet requirements, discovery, purchase with sufficient/insufficient funds, repeated purchase, permanent grant after save/load, and already-placed buildings. Use `ParkModel.assetAvailability`, `placementLock`, `blueprintAvailability` and `acquireBlueprint` rather than duplicating checks.
+
+### 1E. Copy-ready definition examples
+
+These examples illustrate metadata only: the named new models must be registered, prices are illustrative, and unused catalogue orders must be checked against current definitions. Do not paste placeholders into the live registry. For a new gameplay family, extend the shared engine only if existing providers cannot implement it.
+
+**Natural scenery** — ordinary full static model, automatic growth:
+
+```js
+{
+  id:'example_rock', name:'Garden rock',
+  description:'A natural stone formation for landscaped gardens.',
+  cat:'scenery', catalogueGroup:'decor', catalogueOrder:90,
+  w:2, h:1, height:1.8, cost:150,
+  tags:['nature'], capabilities:{placement:'scenery'}
+}
+```
+
+**Decorative scenery / waste facility** — auto drop, no new disposal mechanic implied:
+
+```js
+{
+  id:'example_bin', name:'Decorative bin',
+  description:'A decorative waste bin for park walkways.',
+  cat:'scenery', catalogueCategory:'facilities', catalogueGroup:'waste',
+  catalogueOrder:90, w:1, h:1, height:.82, cost:45, facing:true,
+  tags:['waste-disposal'], capabilities:{placement:'scenery'}
+}
+```
+
+**Service kiosk** — shared public frontage, visitor needs, price and automatic assembly:
+
+```js
+{
+  id:'example_drinks', name:'Drinks kiosk',
+  description:'A small kiosk serving refreshing drinks.',
+  cat:'shops', catalogueGroup:'drink', catalogueOrder:90,
+  w:2, h:2, cost:550, tags:['drinks'],
+  capabilities:{model:'lemonadeKiosk',access:'publicFrontage',maintenance:'condition'},
+  construction:{profile:'assembly',geometry:'custom',style:'assembly',shell:3,finish:3,lift:2},
+  service:{effects:{thirst:{threshold:60,relief:50}},
+    price:3, seconds:1.5, capacity:2, unit:'drink', servedThought:'refreshed'}
+}
+```
+
+Here the reused model already has custom stage geometry; a newly authored ordinary static kiosk can omit the model alias and construction field to use generic assembly. If the model depends on a legacy style branch, retain that style; see the source asset's construction metadata before cloning. For an exact existing model clone use its original construction object, including any legacy style.
+
+**Gentle ride** — copy the existing carousel definition and model/pose contract; illustrative metadata for a new compatible spinner:
+
+```js
+{
+  id:'example_spinner', name:'Garden spinner',
+  description:'A gentle rotating ride with eight seats.',
+  cat:'rides', catalogueGroup:'gentle', catalogueOrder:90,
+  w:4, h:4, height:5.5, cost:2500,
+  capabilities:{maintenance:'condition'},
+  maintenanceStats:{durability:50,resistance:60},
+  construction:{profile:'assembly',geometry:'custom',style:'assembly',shell:4,finish:6,lift:.5},
+  ride:{appeal:['gentle','family'],price:5,duration:12,spinRate:.68,
+    slots:Array.from({length:8},(_,i)=>({
+      x:Math.cos(i*Math.PI/4)*2.5,z:Math.sin(i*Math.PI/4)*2.5,y:1.36
+    }))},
+  ports:[{role:'entrance',x:0,z:4,dx:0,dz:1,apron:2},
+         {role:'exit',x:3,z:4,dx:0,dz:1,apron:2}]
+}
+```
+
+The ride still needs matching model and motion descriptor, appropriate seat accessibility and admission tests. Do not infer these from the animation profile. For a preset track ride, use Skyloop as the existing full reference and register a new circuit and timeline as described in section 3; for a custom route ride use Splash Ride. Neither profile alone implements a new ride's passenger movement.
+
+**Staff facility** — standard menu mapping, existing staff rest capability:
+
+```js
+{
+  id:'example_staff_lounge', name:'Staff retreat',
+  description:'A staff facility where employees recover stamina.',
+  cat:'staff', catalogueCategory:'facilities', catalogueGroup:'staff',
+  catalogueOrder:90, w:3, h:3, height:3.5, cost:1000,
+  tags:['staff-only','rest','seating'],
+  capabilities:{access:'publicFrontage',maintenance:'condition'},
+  staffRest:{capacity:6}
+}
+```
+
+Use the existing `staff_lounge`, `recruitment` and `research_centre` definitions for their distinct capabilities; a generic staff tag does not create a new job. If the user asks for a locked building, add the appropriate gate from 1D, not a separate lock implementation.
+
 
 ## 2. Model and art
 
@@ -57,6 +255,8 @@ Use existing inspector, placement preview, tags, move/trash and construction cou
 - Catalogue, footprint, rotation, preview, placement, cost, move/trash and old saves.
 - Construction rising walls before shell/finish stages, pause/speed, reduced motion, saved in-progress state, correct final model, readiness wall removal.
 - Access/occupancy, no service before completion, pricing, safe closure and reconnect.
+- Explicitly consider every definition field in section 1A, including whether the asset starts unlocked; test actual research/blueprint/milestone gates if declared. Verify appropriate tags, category/group, inherited animation and reusable model registration.
+- For new public assets, verify the name, actual height if declared, meaningful description, generated Codex/thumbnail, hover and inspector, with no redundant asset-specific UI or engine logic.
 - Mesh cache reuse, no non-finite vertices, no duplicate IDs, offline cache/script version parity.
 - Test actual PC and mobile appearance and controls where possible. Add focused regression under tests/test-gpt-theme-park-*.cjs; advance the construction clock explicitly in fixtures that need completed buildings.
 - Update README, ROADMAP, the in-game release notes and AGENTS/standards if changing a shared contract.
@@ -79,7 +279,7 @@ Use `ParkModel.maintainable`, `condition`, `isDown`, `downReasons`, `setDownReas
 
 ### Condition ratings and maintenance attributes
 
-Use `conditionRating(build)` for shared display and `rideHappinessMultiplier(build)` only for ride completion mood gain. Optional catalogue `maintenanceStats:{durability,resistance}` defaults to 50/100. `durabilityBonus` and `resistanceBonus` are bounded optional per-building modifiers preserved by lifecycle copying; use the shared attribute accessors rather than duplicating wear/hazard formulas. Runtime passes the existing ride registry to `tickWear` for running/idle distinction. Keep these attributes hidden in the compact inspector until a dedicated statistics UI is introduced.
+Use `conditionRating(build)` for shared display and `rideHappinessMultiplier(build)` only for ride completion mood gain. Optional catalogue `maintenanceStats:{durability,resistance}` defaults to 50 for each attribute. `durabilityBonus` and `resistanceBonus` are bounded optional per-building modifiers preserved by lifecycle copying; use the shared attribute accessors rather than duplicating wear/hazard formulas. Runtime passes the existing ride registry to `tickWear` for running/idle distinction. Keep these attributes hidden in the compact inspector until a dedicated statistics UI is introduced.
 
 Ride wear is usage-sensitive: `tickWear` reads phase and rider count from the existing ride registry. Idle, boarding, empty motion, occupied motion and stationary closure use distinct rates; do not add a second occupancy tracker or age counter. Durability still scales the resulting wear.
 
@@ -94,7 +294,7 @@ A staff job provider supplies a worker role, an approach route from public pavin
 
 ### Planned catalogue items
 
-Use a catalogue category or group `future: ['Display name', ...]` list for unimplemented content. The shared `makePlaceholder` renderer creates a disabled Coming later card with one generic icon, no asset ID, price, footprint, favorite or placement handler. Never add placeholders to `items` or `ids`. When implementing an asset, remove the planned name and add its stable real ID to the group's `ids`; the category's flattened IDs and existing build interface handle the rest. Catalogue membership is presentation metadata; keep existing internal asset types and save IDs when moving an asset between categories.
+Use a catalogue category or group `future: ['Display name', ...]` list for unimplemented content. The shared `makePlaceholder` renderer creates a disabled Coming later card with one generic icon, no asset ID, price, footprint, favorite or placement handler. Never add placeholders to `items` or `ids`. When implementing an asset, remove the planned name and register its real asset definition with the appropriate catalogue fields; the registry generates the group and flattened IDs automatically. Catalogue membership is presentation metadata; keep existing internal asset types and save IDs when moving an asset between categories.
 
 ### Asset Codex thumbnails
 

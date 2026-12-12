@@ -986,3 +986,5 @@ Locked asset catalogue polish (v0.5.147): shared locked-card presentation and ho
 ### UI — Delayed asset hover (v0.5.150)
 
 Implemented: 500 ms desktop mouse dwell, projected asset name and cached subtle footprint outline using shared inspection picking. No hover effects during placement, gestures or touch; actual browser verification outstanding.
+
+Building creation standard consolidation (v0.5.154): documented the current asset definition fields, capability/group values, automatic profiles, progression gates and authoring examples in the existing single standard. No new feature or gameplay changes.
