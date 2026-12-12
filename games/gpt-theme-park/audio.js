@@ -3,7 +3,7 @@
 const ParkAudio=(()=>{
  const PREF='gpt-theme-park-audio-v1',clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
  const buses={construction:.85,rides:.8,ambience:.6,effects:.85,ui:.7};
- const sounds={construction_work:{bus:'construction',priority:50,limit:2,level:.72,loop:true},track_land:{bus:'effects',priority:85,limit:2,level:.94,loop:false},path_garden:{bus:'effects',priority:60,limit:2,group:'path',level:.32,loop:false},path_plaza:{bus:'effects',priority:60,limit:2,group:'path',level:.32,loop:false},path_queue:{bus:'effects',priority:60,limit:2,group:'path',level:.32,loop:false}};
+ const sounds={construction_complete:{bus:'effects',priority:105,limit:1,level:.70,loop:false},construction_work:{bus:'construction',priority:50,limit:2,level:.72,loop:true},track_land:{bus:'effects',priority:85,limit:2,level:.94,loop:false},path_garden:{bus:'effects',priority:60,limit:2,group:'path',level:.32,loop:false},path_plaza:{bus:'effects',priority:60,limit:2,group:'path',level:.32,loop:false},path_queue:{bus:'effects',priority:60,limit:2,group:'path',level:.32,loop:false}};
  function prefs(raw){return {enabled:typeof raw?.enabled==='boolean'?raw.enabled:true,volume:Number.isFinite(raw?.volume)?clamp(raw.volume):.55}}
  function spatial(p,r){
   if(!p||!r||r.width<=0||r.height<=0||![p.x,p.y,p.span].every(Number.isFinite))return {gain:0,pan:0};
@@ -53,6 +53,22 @@ const ParkAudio=(()=>{
    }
    return out;
   }
+  if(id==='construction_complete'){
+   // Original gentle mallet/bell arpeggio, with rounded attacks and a warm tail.
+   const duration=.84,out=new Float32Array(Math.round(rate*duration)),tau=Math.PI*2;
+   const notes=[[0,523.25,.31],[.115,659.25,.32],[.23,783.99,.40]];
+   for(let i=0;i<out.length;i++){
+    const t=i/rate;let v=0;
+    for(const [at,hz,level] of notes){
+     const age=t-at;if(age<=0)continue;
+     const attack=Math.min(1,age/.018),env=attack*attack*Math.exp(-age*8);
+     v+=level*env*(Math.sin(tau*hz*age)+.18*Math.sin(tau*hz*2*age)*Math.exp(-age*9)+.07*Math.sin(tau*hz*3*age)*Math.exp(-age*16));
+    }
+    const tail=clamp((out.length-1-i)/(rate*.10));
+    out[i]=Math.tanh(v)*tail;
+   }
+   return out;
+  }
   if(id==='track_land'){
    const out=new Float32Array(Math.round(rate*.23));let seed=0x379c51f2,low=0;
    for(let i=0;i<out.length;i++){
@@ -93,6 +109,19 @@ const ParkAudio=(()=>{
  }
  // A generic timeline crossing query: no replay when paused, loaded or rewound.
  function crossedCues(cues,previous,next){return next>previous?cues.filter(c=>c.at>previous&&c.at<=next):[]}
+ // Capture the exact construction deadline before the model clears it.
+ // No cue for already-completed, instant, overdue-on-load or paused projects.
+ function completionCues(projects,model,previous,next){
+  const result=[];
+  if(!(next>previous))return result;
+  for(const b of projects){
+   if(!model.constructing(b)||!(b.completesAt>previous&&b.completesAt<=next))continue;
+   const f=model.footprint(b.id,b.x,b.z,b.rot);if(!f)continue;
+   result.push({id:'complete:'+model.ownerKey(b)+':'+b.completesAt,sound:'construction_complete',
+    x:(f.x+f.w/2)*model.TILE,z:(f.z+f.h/2)*model.TILE,y:Math.min(2,(model.items[b.id]?.height||2)*.45)});
+  }
+  return result;
+ }
  function worldCue(c,b,footprint){
   const a=b.rot*Math.PI/2,cos=Math.cos(a),sin=Math.sin(a);
   return {...c,x:(b.x+footprint.w/2)*2+c.x*cos-c.z*sin,z:(b.z+footprint.h/2)*2+c.x*sin+c.z*cos};
@@ -170,6 +199,6 @@ const ParkAudio=(()=>{
   }
   return {unlock,configure,connectMusic,ready,enqueueCue,update,stopAll,stats:()=>({voices:voices.size,context:ctx?.state||'locked',failed})};
  }
- return {PREF,buses,sounds,prefs,spatial,selectVoices,synthesize,constructionEmitters,crossedCues,worldCue,trackCues,pathCue,create};
+ return {PREF,buses,sounds,prefs,spatial,selectVoices,synthesize,constructionEmitters,crossedCues,completionCues,worldCue,trackCues,pathCue,create};
 })();
 if(typeof module!=='undefined')module.exports=ParkAudio;

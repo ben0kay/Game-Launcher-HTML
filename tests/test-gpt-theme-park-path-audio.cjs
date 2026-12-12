@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),A=require('../games/gpt-theme-park/audio.js'),F=require('../games/gpt-theme-park/path-fx.js');
 const rect={left:0,top:0,width:1000,height:800},scene={project:(x,y,z)=>({x:500+x,y:400+z,span:20})};
 const ids=['path_garden','path_plaza','path_queue'],samples=ids.map(id=>A.synthesize(id));
-for(const sample of samples){assert(sample.every(Number.isFinite));assert(sample.some(v=>Math.abs(v)>.1));assert(sample.every(v=>Math.abs(v)<=1));assert.equal(sample[0],0)}
+for(const sample of samples){assert(sample.every(Number.isFinite));assert(sample.some(v=>Math.abs(v)>.1));assert(sample.every(v=>Math.abs(v)<=1));assert.equal(Math.abs(sample[0]),0)}
 assert.notDeepEqual(samples[0],samples[1]);assert.notDeepEqual(samples[1],samples[2]);
 const f=F.create(),tiles=Array.from({length:256},(_,i)=>({id:'garden',x:i%16,z:Math.floor(i/16)}));
 f.add(tiles,1000);assert.equal(f.takeCues(1034).length,0);
