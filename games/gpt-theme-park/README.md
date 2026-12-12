@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.123
+# GPT Theme Park — v0.5.124
 
 Planning only: Major Plan 3 is expanded to ten ordered Research, Upgrades & Park Progression phases in ROADMAP.md and the Arcade Ideas catalogue. Proposed asset requirements support research, milestones and all/any combinations, with permanent per-park unlocks. The staff research phase references the same Research Centre and scientist work. No research, milestone or upgrade gameplay has been implemented by this update.
 
@@ -528,3 +528,8 @@ The mocked-WebGL regression compares packed buffers, uniforms, draw counts, reup
 ## v0.5.122 — VIS-08C1 GPU buffer lifecycle
 
 `rendering/mesh-buffers.js` owns one per-context allocation/upload/release/replace lifecycle and uploaded-byte accounting. `scene.js` still owns vertex packing, octahedral normals, auxiliary attributes, draw scheduling and revision caches; VIS-08C2 moves packing separately. Crowd and shadow uploads use the same lifecycle as static meshes. No new GPU pooling, optimizations, graphics options or save changes. Exact old/new mock lifecycle trace matched 41 GL operations and 14 accounting checkpoints; packing and normal source preserved. Real GPU/browser checks remain outstanding.
+
+
+### RES-01 · Park progression foundation
+
+`assets/progression/definitions.js` registers stable research and milestone IDs. Asset definitions can declare `unlockRequirements` using references such as `research:unlock_aquarium`, or nested `all` and `any` groups. `simulation/progression/requirements.js` validates and evaluates the rules, and `simulation/progression/state.js` records achievements and permanent grants in each park save. Use `ParkModel.assetAvailability` to read availability and missing requirements, `progressionPrerequisites` to inspect project prerequisites, and `recordProgression` when the simulation confirms completion. All existing catalogue items remain available.

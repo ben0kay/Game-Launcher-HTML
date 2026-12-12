@@ -4,6 +4,12 @@ const ParkModel=(()=>{
  const AssetRegistry=typeof ParkAssetRegistry!=='undefined'?ParkAssetRegistry:require('./assets/registry.js');
  const definitions=typeof ParkAssetDefinitions!=='undefined'?ParkAssetDefinitions:require('./assets/definitions.js');
  const {items,catalogue}=AssetRegistry.create(definitions);
+ const Progression=typeof ParkProgression!=='undefined'?ParkProgression:require('./simulation/progression/state.js');
+ const progressionDefinitions=typeof ParkProgressionDefinitions!=='undefined'?ParkProgressionDefinitions:require('./assets/progression/definitions.js');
+ const progression=Progression.create(items,progressionDefinitions);
+ const assetAvailability=(s,id)=>progression.assetStatus(s.progression,id);
+ const progressionPrerequisites=(s,kind,id)=>progression.prerequisiteStatus(s.progression,kind,id);
+ const placementLock=(s,id)=>progression.placementLock(s.progression,id);
  const {clock}=typeof ParkCalendar!=='undefined'?ParkCalendar:require('./simulation/time-climate/calendar.js');
  const weather=typeof ParkWeather!=='undefined'?ParkWeather:require('./simulation/time-climate/weather-system.js');
  const SAVE='gpt-theme-park-save-v1',MAPS='gpt-theme-park-maps-v1',PREF='gpt-theme-park-settings-v1',SIZE=80,TILE=2,GRID=SIZE/TILE;
@@ -75,6 +81,7 @@ const ParkModel=(()=>{
  function landSelection(s,candidates) {
   const plots=new Map(),existing=parcelSet(s.parcels);
   const fail=(reason,plots=[])=>({ok:false,reason,plots,cost:plots.length*PLOT_PRICE});
+  const locked=placementLock(s,'land');if(locked)return {...fail(locked.reason),...locked};
   for(const p of candidates){
    if(!p)continue;
    const q=plotAt(p.x,p.z);
@@ -279,7 +286,7 @@ const ParkModel=(()=>{
    for(const tag of buildingTagIds(id))examples.get(tag).add(items[id].name);
   return Object.values(tagDefinitions).map(tag=>({...tag,examples:[...examples.get(tag.id)]}));
  }
- const defaults=()=>({version:3,minutes:540,speed:1,cash:100000,builds:[]});
+ const defaults=()=>({version:3,minutes:540,speed:1,cash:100000,builds:[],progression:progression.normalize()});
  function footprint(id,x,z,rot=0){const i=items[id];if(!i)return null;return {x,z,w:rot%2?i.h:i.w,h:rot%2?i.w:i.h}}
  const publicPath=id=>items[id]?.capabilities?.placement==='publicPath';
  const same=(a,b)=>!!a&&!!b&&a.x===b.x&&a.z===b.z;
@@ -355,9 +362,12 @@ const ParkModel=(()=>{
   return null;
  }
  function shopPlacement(s,id,t,rotation,map=occupancy(s),lockRotation=false) {
+  return findShopPlacement(s,id,t,rotation,map,lockRotation,check);
+ }
+ function findShopPlacement(s,id,t,rotation,map,lockRotation,validate) {
   const f=footprint(id,0,0,rotation),fallback={id,x:t.x-Math.floor(f.w/2),z:t.z-Math.floor(f.h/2),rot:rotation};
   if(!usesFrontage(id))return fallback;
-  if(shopPaving(s,fallback,map)&&check(s,id,fallback.x,fallback.z,rotation,map).ok)return fallback;
+  if(shopPaving(s,fallback,map)&&validate(s,id,fallback.x,fallback.z,rotation,map).ok)return fallback;
   const candidates=[],wideFrontage=items[id].capabilities?.access==='plazaFrontage';
   for(let rot=0;rot<4;rot++){
    if(lockRotation&&rot!==rotation)continue;
@@ -366,7 +376,7 @@ const ParkModel=(()=>{
     const x=t.x-Math.floor(size.w/2)+dx,z=t.z-Math.floor(size.h/2)+dz,b={id,x,z,rot};
     const distance=Math.hypot(x+(size.w-1)/2-t.x,z+(size.h-1)/2-t.z);
     if(distance>(wideFrontage?radius+.6:1.7)||!shopPaving(s,b,map))continue;
-    if(check(s,id,x,z,rot,map).ok)candidates.push({b,score:distance+(rot===rotation?0:.15)});
+    if(validate(s,id,x,z,rot,map).ok)candidates.push({b,score:distance+(rot===rotation?0:.15)});
    }
   }
   return candidates.sort((a,b)=>a.score-b.score)[0]?.b||fallback;
@@ -420,13 +430,16 @@ const ParkModel=(()=>{
   bridgeCache.set(b.route,{key,line:raised});
   return raised;
  }
- function check(s,id,x,z,rot=0,map=occupancy(s),ignoreCash=false){
+ function check(s,id,x,z,rot=0,map=occupancy(s)){
+  return placementLock(s,id)||validateFootprint(s,id,x,z,rot,map);
+ }
+ function validateFootprint(s,id,x,z,rot,map,restoring=false){
  const f=footprint(id,x,z,rot);if(!f||!Number.isInteger(x)||!Number.isInteger(z)||!Number.isInteger(rot)||rot<0||rot>3)return {ok:false,reason:'Invalid footprint'};
  const placement=items[id].capabilities?.placement;
  if(placement==='landPurchase')return {ok:false,reason:'Use the land purchase tool'};
  if(!inside(x,z)||!inside(x+f.w-1,z+f.h-1))return {ok:false,reason:'Outside owned park land'};
- for(let Z=z;Z<z+f.h;Z++)for(let X=x;X<x+f.w;X++){if(!owned(s,X,Z))return {ok:false,reason:'Outside owned park land'};if(reserved(X,Z)&&items[id].cat!=='paths')return {ok:false,reason:'Keep the entrance clear'};const k=tileKey({x:X,z:Z}),base=s.builds[map.get(k)];if(map.has(k)&&!(ignoreCash&&placement==='scenery'&&publicPath(base?.id)&&!map.scenery?.has(k)))return {ok:false,reason:'Space already occupied'}}
- if(!ignoreCash){
+ for(let Z=z;Z<z+f.h;Z++)for(let X=x;X<x+f.w;X++){if(!owned(s,X,Z))return {ok:false,reason:'Outside owned park land'};if(reserved(X,Z)&&items[id].cat!=='paths')return {ok:false,reason:'Keep the entrance clear'};const k=tileKey({x:X,z:Z}),base=s.builds[map.get(k)];if(map.has(k)&&!(restoring&&placement==='scenery'&&publicPath(base?.id)&&!map.scenery?.has(k)))return {ok:false,reason:'Space already occupied'}}
+ if(!restoring){
   if(placement==='queuePath')return {ok:false,reason:'Start a queue from a ride entrance'};
   const access=accessMap(s),channels=tracks(s.builds);
   for(const k of cells(f))if(channels.has(k)&&!publicPath(id))return {ok:false,reason:'Keep the ride track clear'};
@@ -441,7 +454,7 @@ const ParkModel=(()=>{
   }
   if(publicPath(id)&&tracks(s.builds.filter(b=>b.route&&!b.route.complete)).has(tileKey({x,z})))return {ok:false,reason:'Complete the ride circuit before crossing it'};
  }
- if(!ignoreCash&&s.cash<items[id].cost)return {ok:false,reason:'Not enough cash'};
+ if(!restoring&&s.cash<items[id].cost)return {ok:false,reason:'Not enough cash'};
  return {ok:true,reason:'Ready to build',f};
  }
  const HOARD_RISE=1.4; // park minutes, included in the existing shell phase
@@ -573,6 +586,7 @@ const ParkModel=(()=>{
   if(!a||!b||![a.x,a.z,b.x,b.z].every(Number.isInteger)||!items[id]||!publicPath(id))return {ok:false,reason:'Invalid path selection',f:null,tiles:[],cost:0};
   const f={x:Math.min(a.x,b.x),z:Math.min(a.z,b.z),w:Math.abs(a.x-b.x)+1,h:Math.abs(a.z-b.z)+1};
   const fail=reason=>({ok:false,reason,f,tiles:[],count:0,cost:0});
+  const locked=placementLock(s,id);if(locked)return {...fail(locked.reason),...locked};
   if(!inside(f.x,f.z)||!inside(f.x+f.w-1,f.z+f.h-1))return fail('Outside park boundary');
   if(f.w>PATH_LIMIT||f.h>PATH_LIMIT)return fail('Maximum '+PATH_LIMIT+' × '+PATH_LIMIT+' tiles per selection');
   const tiles=[],access=accessMap(s),drafts=tracks(s.builds.filter(b=>b.route&&!b.route.complete));
@@ -604,8 +618,12 @@ const ParkModel=(()=>{
   return q&&same(q.tail,a)?q:null;
  }
  function queuePlan(s,a,b,map=occupancy(s)){
+  return planQueue(s,a,b,map,placementLock(s,'queue'));
+ }
+ function planQueue(s,a,b,map,locked=null){
   const f=a&&b?{x:Math.min(a.x,b.x),z:Math.min(a.z,b.z),w:Math.abs(a.x-b.x)+1,h:Math.abs(a.z-b.z)+1}:null;
   const fail=reason=>({ok:false,reason,f,tiles:[],count:0,cost:0});
+  if(locked)return {...fail(locked.reason),...locked};
   if(!a||!b||!owned(s,a.x,a.z)||!owned(s,b.x,b.z))return fail('Outside park boundary');
   if(a.x!==b.x&&a.z!==b.z)return fail('Queue must be a single straight line');
   const q=queueStart(s,a,map);if(!q)return fail('Start at a ride entrance or queue endpoint');
@@ -651,20 +669,26 @@ const ParkModel=(()=>{
   const removed=[...chosen],paths=removed.filter(b=>items[b.id]?.cat==='paths').length;
   return {ok:true,removed,builds:s.builds.filter(b=>!chosen.has(b)),paths,objects:removed.length-paths,attached};
  }
+ const moveEdits=new WeakMap();
  function prepareStructureEdit(s,b,{move=false}={}){
   if(!s.builds.includes(b))return {ok:false,reason:'Select a placed object'};
   if(b.id==='queue'&&move&&removalReason(s,b))return {ok:false,reason:'Move queues from the free end'};
   const owner=b.id==='queue'?b.owner:items[b.id].ride?ownerKey(b):null;
   const firstOrder=b.id==='queue'?b.order:0;
   const builds=s.builds.filter(o=>o!==b&&!(o.id==='queue'&&o.owner===owner&&o.order>=firstOrder));
-  return {ok:true,builds};
+  const edit={ok:true,builds};
+  if(move)moveEdits.set(edit,{park:s,build:b,source:s.builds,builds:Object.freeze(builds)});
+  return edit;
  }
- function structureMovePlan(s,b,t,rot=b.rot,edit=prepareStructureEdit(s,b,{move:true}),lockRotation=false){
-  if(!edit.ok)return edit;
+ function structureMovePlan(s,b,t,rot=b?.rot,edit=prepareStructureEdit(s,b,{move:true}),lockRotation=false){
+  if(!s.builds.includes(b))return {ok:false,reason:'Select a placed object'};
+  if(!edit?.ok)return edit||{ok:false,reason:'Select a placed object'};
+  const prepared=moveEdits.get(edit);
+  if(prepared?.park!==s||prepared.build!==b||prepared.source!==s.builds)return {ok:false,reason:'Select a placed object'};
   const id=b.id==='recruitment_legacy'?'recruitment':b.id==='staff_lounge_legacy'?'staff_lounge':b.id==='ferris_wheel_legacy'?'ferris_wheel':b.id,item=items[id];
   // Geometry applies the normal construction rules. Relocating has no purchase cost.
-  const work={...s,builds:edit.builds,cash:Math.max(s.cash,item.cost)},map=occupancy(work);
-  const target=usesFrontage(id)?shopPlacement(work,id,t,rot,map,lockRotation):
+  const work={...s,builds:prepared.builds,cash:Math.max(s.cash,item.cost)},map=occupancy(work);
+  const target=usesFrontage(id)?findShopPlacement(work,id,t,rot,map,lockRotation,validateFootprint):
    {x:t.x-Math.floor((rot%2?item.h:item.w)/2),z:t.z-Math.floor((rot%2?item.w:item.h)/2),rot};
   const {x,z}=target;
   rot=target.rot;
@@ -674,12 +698,12 @@ const ParkModel=(()=>{
    const q=queueInfo(work,b.owner,map);
    if(!q?.chain.length)return {ok:false,reason:'The queue entrance stays attached to the ride',f};
    if(!adjacent(q.tail,target))return {ok:false,reason:'The queue end must touch the previous tile',f};
-   const plan=queuePlan(work,q.tail,target,map);
+   const plan=planQueue(work,q.tail,target,map);
    if(!plan.ok)return {...plan,f};
    const build=plan.tiles[0];
    return {ok:true,build,builds:[...work.builds,build],f};
   }
-  const checkResult=check(work,id,x,z,rot,map);
+  const checkResult=validateFootprint(work,id,x,z,rot,map);
   if(!checkResult.ok)return {...checkResult,f,rot};
   const build=newBuild(s,id,x,z,rot);
   for(const key of Object.keys(visitLimits))setVisitSetting(build,key,b[key]);
@@ -703,7 +727,7 @@ const ParkModel=(()=>{
   }
  }
  function normalize(s){if(!s||![1,2,3].includes(s.version)||!Number.isFinite(s.minutes)||s.minutes<0||!Number.isFinite(s.cash)||s.cash<0||![0,1,2,4].includes(s.speed))return null;
- const out={version:3,minutes:s.minutes,cash:s.cash,speed:s.speed,builds:[]};const savedWeather=weather.restore(s.weather,s.minutes);if(savedWeather)out.weather=savedWeather;if(s.version===1)return out;if(!Array.isArray(s.builds)||s.builds.length>2*KEY_COUNT)return null;
+ const out={version:3,minutes:s.minutes,cash:s.cash,speed:s.speed,builds:[],progression:progression.normalize(s.version===1?undefined:s.progression)};const savedWeather=weather.restore(s.weather,s.minutes);if(savedWeather)out.weather=savedWeather;if(s.version===1)return out;if(!Array.isArray(s.builds)||s.builds.length>2*KEY_COUNT)return null;
  if(s.parcels!==undefined){
   if(!Array.isArray(s.parcels)||s.parcels.length>KEY_COUNT/(PLOT*PLOT))return null;
   const ownedPlots=new Set(),parcels=[];
@@ -713,7 +737,7 @@ const ParkModel=(()=>{
   }
   if(parcels.length)out.parcels=parcels;
  }
- const routes=[];const map=new Map();for(const raw of s.builds){if(!raw)return null;const b=raw.id==='recruitment'&&raw.layout!==2?{...raw,id:'recruitment_legacy'}:raw.id==='staff_lounge'&&raw.layout!==2?{...raw,id:'staff_lounge_legacy'}:raw.id==='ferris_wheel'&&raw.layout!==2?{...raw,id:'ferris_wheel_legacy'}:s.version<3&&raw.id==='queue'?{...raw,id:'plaza'}:raw;const r=check(out,b.id,b.x,b.z,b.rot,map,true);if(!r.ok)return null;const n=out.builds.length,entry={id:b.id,x:b.x,z:b.z,rot:b.rot};if(b.id==='recruitment'||b.id==='staff_lounge'||b.id==='ferris_wheel')entry.layout=2;if(constructing(b)&&b.completesAt>out.minutes)entry.completesAt=Math.min(b.completesAt,out.minutes+constructionTime(b.id));if(items[b.id].track)routes.push([entry,b.route]);setGuestPrice(entry,b.price);setRideMaxAge(entry,b.maxRideAge);if(items[b.id].carnival)copyCarnivalSettings(entry,b);if(typeof b.open==='boolean')entry.open=b.open;copyLifecycle(entry,b);if(b.id==='queue'){if(typeof b.owner!=='string'||!Number.isInteger(b.order)||b.order<0)return null;entry.owner=b.owner;entry.order=b.order}for(const key of Object.keys(visitLimits))setVisitSetting(entry,key,b[key]);out.builds.push(entry);register(map,entry,n)}
+ const routes=[];const map=new Map();for(const raw of s.builds){if(!raw)return null;const b=raw.id==='recruitment'&&raw.layout!==2?{...raw,id:'recruitment_legacy'}:raw.id==='staff_lounge'&&raw.layout!==2?{...raw,id:'staff_lounge_legacy'}:raw.id==='ferris_wheel'&&raw.layout!==2?{...raw,id:'ferris_wheel_legacy'}:s.version<3&&raw.id==='queue'?{...raw,id:'plaza'}:raw;const r=validateFootprint(out,b.id,b.x,b.z,b.rot,map,true);if(!r.ok)return null;const n=out.builds.length,entry={id:b.id,x:b.x,z:b.z,rot:b.rot};if(b.id==='recruitment'||b.id==='staff_lounge'||b.id==='ferris_wheel')entry.layout=2;if(constructing(b)&&b.completesAt>out.minutes)entry.completesAt=Math.min(b.completesAt,out.minutes+constructionTime(b.id));if(items[b.id].track)routes.push([entry,b.route]);setGuestPrice(entry,b.price);setRideMaxAge(entry,b.maxRideAge);if(items[b.id].carnival)copyCarnivalSettings(entry,b);if(typeof b.open==='boolean')entry.open=b.open;copyLifecycle(entry,b);if(b.id==='queue'){if(typeof b.owner!=='string'||!Number.isInteger(b.order)||b.order<0)return null;entry.owner=b.owner;entry.order=b.order}for(const key of Object.keys(visitLimits))setVisitSetting(entry,key,b[key]);out.builds.push(entry);register(map,entry,n)}
  const access=accessMap(out);for(const b of out.builds)if(items[b.id].cat==='scenery'&&cells(footprint(b.id,b.x,b.z,b.rot)).some(k=>access.has(k)))return null;
  const validation={parcels:out.parcels,builds:out.builds.filter(b=>!publicPath(b.id))};
  for(const [b,raw] of routes){
@@ -798,6 +822,6 @@ const ParkModel=(()=>{
   };
  }
  function prefs(raw,reduced=false){return {...graphicsPrefs(raw),motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced,thoughtDisplay:['always','change','hidden'].includes(raw?.thoughtDisplay)?raw.thoughtDisplay:'always'}}
- return {SAVE,PREF,FAVORITES,FAVORITE_LIMIT,canFavorite,normalizeFavorites,toggleFavorite,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,ARRIVAL,arrivalShoreX,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,staffRoles,staffCandidates,staffRoleFor,staffApplicants,buildingTagIds,buildingTags,buildingTagGuide,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,rideMaxAge,setRideMaxAge,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,constructing,HOARD_RISE,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,weather,maintainable,condition,conditionRating,durability,resistance,rideHappinessMultiplier,isDown,downReasons,setDownReason,tickWear,repairCost,finishRepair,repairBuilding,graphicsPreset};
+ return {SAVE,PREF,FAVORITES,FAVORITE_LIMIT,canFavorite,normalizeFavorites,toggleFavorite,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,ARRIVAL,arrivalShoreX,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,assetAvailability,progressionPrerequisites,recordProgression:progression.record,staffRoles,staffCandidates,staffRoleFor,staffApplicants,buildingTagIds,buildingTags,buildingTagGuide,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,rideMaxAge,setRideMaxAge,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,constructing,HOARD_RISE,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,weather,maintainable,condition,conditionRating,durability,resistance,rideHappinessMultiplier,isDown,downReasons,setDownReason,tickWear,repairCost,finishRepair,repairBuilding,graphicsPreset};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;

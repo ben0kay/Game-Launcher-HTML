@@ -275,13 +275,13 @@ Play Area launched in v0.5.76 with the walk-up Mini Swing Roundabout. The catego
 
 ## Major Plan 3 — Research, Upgrades & Park Progression
 
-**Planned — 10 phases** · `gpt-park-research`
+**1 of 10 phases implemented** · `gpt-park-research`
 
 A shared park-specific progression foundation for research, milestone rewards, asset unlock requirements and individual building upgrades. Build a staffed Research Centre, expose progress through a compact flask panel, and preserve existing assets and saves. Ten ordered phases; integrate existing staff, facility, ride and asset systems instead of creating parallel mechanics.
 
 ### Phase 1 — Universal unlock requirements & progression foundation (RES-01)
 
-**Planned** · `gpt-park-research-foundation`
+**Implemented** · `gpt-park-research-foundation`
 
 - Create a data-driven progression foundation for every asset category, not just rides. Add optional `unlockRequirements` to the existing asset definition; omitted or empty requirements mean available from the start. A requirement may reference a completed research project or an achieved milestone by stable ID. Support explicit `all` and `any` groups, including combinations, with a single validated evaluator returning availability and unmet requirements. Do not store a hardcoded locked flag or duplicate the asset catalogue.
 - Example: Aquarium requires both `research:unlock_aquarium` and `milestone:peak_visitors_1000`; a decoration may require only a milestone, and a new ride may require only research. Allow several assets to share one requirement. Research project prerequisites use the same evaluator; validate unknown IDs, invalid groups and circular dependencies, and ensure the starter economy, Recruitment Centre and Research Centre are not gated behind their own research.
