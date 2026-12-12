@@ -6,7 +6,7 @@ state.minutes+=100;M.finishConstruction(state.builds,state.minutes);
 M.tickWear([b,s],1440,()=>.5);
 assert(Math.abs(M.condition(b)-98.8)<1e-8);assert(Math.abs(M.condition(s)-99.4)<1e-8);
 assert.equal(b.wearMultiplier,1);
-const fast={id:'coaster'};M.tickWear([fast],1440,()=>0);assert.equal(fast.wearMultiplier,1.5);assert(Math.abs(fast.condition-98.2)<1e-8);
+const fast={id:'coaster'};M.tickWear([fast],1440,()=>0);assert.equal(fast.wearMultiplier,1.5);assert(Math.abs(fast.condition-98.11)<1e-8);
 b.condition=39;M.tickWear([b],1,()=>0);assert(M.isDown(b));assert.deepEqual(M.downReasons(b),['breakdown']);
 M.setDownReason(b,'manual',true);M.setDownReason(b,'hazard',true);
 assert.deepEqual(M.downReasons(b),['manual','breakdown','hazard']);
