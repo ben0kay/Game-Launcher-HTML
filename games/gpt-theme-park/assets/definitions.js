@@ -7,7 +7,7 @@ const ParkAssetDefinitions=(()=>{
  const restaurantTables=Object.freeze([-6.45,-2.25,2.25,6.45].map(x=>Object.freeze({x,z:3.25})));
  const restaurantSeats=Object.freeze(restaurantTables.flatMap((t,table)=>[[0,-1.10],[1.10,0],[0,1.10],[-1.10,0]].map(([dx,dz])=>Object.freeze({x:t.x+dx,z:t.z+dz,y:.43,heading:Math.atan2(-dx,-dz),table}))));
  return [
-  {id:'carnival_water_blaster',catalogueOrder:0,capabilities:{access:'plazaFrontage',maintenance:'condition'},name:'Water Blaster Race',cat:'carnival',w:4,h:3,cost:1200,construction:{shell:5,finish:5,style:'assembly',lift:3.6},height:4.7,
+  {id:'carnival_water_blaster',catalogueOrder:0,catalogueCategory:'attractions',catalogueGroup:'carnival',capabilities:{access:'plazaFrontage',maintenance:'condition'},name:'Water Blaster Race',cat:'carnival',w:4,h:3,cost:1200,construction:{shell:5,finish:5,style:'assembly',lift:3.6},height:4.7,
   carnival:{price:3,capacity:4,waitLimit:4,seconds:8,appeal:['family','gentle','competitive'],
    staminaCost:2,enjoyment:8,winBonus:7,prize:{id:'ribbon',quantity:1},staffRequired:0,
    maintenance:{wear:.8,threshold:25,cost:35}}},

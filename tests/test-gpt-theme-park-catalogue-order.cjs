@@ -57,3 +57,16 @@ h.open('shops');assert.equal(h.active(),'Food');assert.deepEqual(h.ids(),['burge
 for(let i=0;i<shopGroups.length;i++){const g=shopGroups[i];h.tab(i);assert.deepEqual(h.ids(),g.ids);if(!g.ids.length){assert.match(h.note(),/future update/);assert.equal(h.cards()[0].className,'favorites-empty')}}
 h.tab(4);h.open('facilities');assert.equal(h.active(),'Security');h.open('shops');assert.equal(h.active(),'Gifts');assert.deepEqual(h.ids(),['balloon_shop']);
 console.log('Shop groups, empty future categories, stable IDs, favorites and selection memory passed.');
+
+const attractionGroups=M.catalogue.attractions.groups;
+assert.deepEqual(attractionGroups.map(g=>g.key),['carnival','shows','exhibitions','experiences','events','sports']);
+assert.deepEqual(attractionGroups.map(g=>g.ids),[['carnival_water_blaster'],[],[],[],[],[]]);
+assert.deepEqual(attractionGroups.map(g=>g.future||[]),[[],['Theatre','Magic show','Musical'],['Museum','Science centre','Aquarium'],['Hedge maze','Gardens'],['Parade','Fireworks'],['Crazy golf','Rock climbing','Bowling']]);
+assert.equal(M.catalogue.attractions.defaultGroup,'carnival');
+assert(!M.catalogue.carnival);assert(!html.includes('data-cat="carnival"'));assert(html.includes('data-cat="attractions"'));
+assert.equal(M.items.carnival_water_blaster.cat,'carnival');assert(M.items.carnival_water_blaster.carnival);assert(M.canFavorite('carnival_water_blaster'));
+for(const g of attractionGroups){assert(html.includes('id="'+g.symbol+'"'));for(const name of g.future||[]){assert(!M.items[name]);assert(!M.canFavorite(name))}}
+h.open('attractions');assert.equal(h.active(),'Carnival');assert.deepEqual(h.ids(),['carnival_water_blaster']);
+for(let i=1;i<attractionGroups.length;i++){const g=attractionGroups[i];h.tab(i);assert.deepEqual(h.ids(),[]);assert.equal(h.cards().length,g.future.length);for(let j=0;j<g.future.length;j++){const p=h.cards()[j];assert(p.disabled);assert(!p.dataset.build);assert(!p.click);assert.equal(p.children[1].children[0].textContent,g.future[j]);assert.equal(p.children[1].children[1].textContent,'Coming later');assert.equal(p.children[0].children[0].attrs.href,'#i-planned')}}
+h.open('shops');assert.equal(h.active(),'Gifts');h.open('attractions');assert.equal(h.active(),'Sports');
+console.log('Attractions groups, carnival compatibility, planned cards and selection memory passed.');

@@ -177,7 +177,7 @@ const ParkModel=(()=>{
  });
  const staffRoleFor=id=>staffRoles[staffCandidates[id]?.roleId]??null;
  const staffApplicants=roleId=>Object.entries(staffCandidates).filter(([,candidate])=>candidate.roleId===roleId);
- const categoryTags={paths:'path',rides:'ride',play:'ride',shops:'shop',carnival:'carnival-game',scenery:'scenery',staff:'facility',facilities:'facility',manage:'management'};
+ const categoryTags={paths:'path',rides:'ride',play:'ride',shops:'shop',carnival:'carnival-game',attractions:'attraction',scenery:'scenery',staff:'facility',facilities:'facility',manage:'management'};
  // Device-local build shortcuts contain stable, currently catalogued asset IDs only.
  const FAVORITES='gpt-theme-park-favorites-v1',FAVORITE_LIMIT=10;
  const favoriteAssets=new Set(Object.entries(catalogue).filter(([key])=>key!=='manage').flatMap(([,c])=>c.ids||[]));
@@ -205,7 +205,13 @@ const ParkModel=(()=>{
   ride:['Ride','An attraction using the ride lifecycle.'],
   'play-area':['Play Area','Play-oriented attractions, including children’s rides.'],
   shop:['Shop','Food, drinks, gifts or other retail services.'],
+  attraction:['Attraction','Non-ride entertainment and experiences for park visitors.'],
   'carnival-game':['Carnival Game','Walk-up games with short sessions and possible prizes.'],
+  shows:['Shows','Live theatre, magic and musical performances.'],
+  exhibitions:['Exhibitions','Educational or display-oriented venues such as museums and aquariums.'],
+  experiences:['Experiences','Walkthrough or exploratory attractions such as gardens and mazes.'],
+  events:['Events','Special scheduled entertainment such as parades and fireworks.'],
+  sports:['Sports','Recreational activities such as mini golf, climbing and bowling.'],
   scenery:['Scenery','Decorative or amenity objects placed on park ground.'],
   facility:['Facility','Park support services, including staff, hygiene and waste.'],
   staff:['Staff','Facilities for recruiting or supporting employees.'],
@@ -252,7 +258,7 @@ const ParkModel=(()=>{
   furniture:['Furniture','Benches, tables and other park furnishings.'],
   decor:['Decor','Decorative structures and props.']
  }).map(([id,[label,description]])=>[id,Object.freeze({id,label,description})])));
- const tagAlias=key=>key==='stamina'?'rest':key==='drink'?'drinks':key;
+ const tagAlias=key=>key==='stamina'?'rest':key==='drink'?'drinks':key==='carnival'?'carnival-game':key;
  function buildingTagIds(id){
   const item=items[id];if(!item)return [];
   const category=item.catalogueCategory??item.cat,group=item.catalogueGroup??(item.cat==='staff'?'staff':undefined);

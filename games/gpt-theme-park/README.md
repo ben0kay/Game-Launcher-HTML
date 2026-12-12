@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.99
+# GPT Theme Park — v0.5.100
+
+Attractions replaces the Carnival toolbar button. Registry groups are Carnival (Water Blaster Race), Shows, Exhibitions, Experiences, Events and Sports. Thirteen planned items use the shared `future` placeholder renderer. No new operational attraction systems are added; the existing carnival asset retains its ID, internal category and gameplay. Building tags and Guide reflect the new categories.
 
 Shops now uses seven registry-defined subcategories: Food (Burger stand, Garden Restaurant), Drink (Lemonade stand), Sweets, Clothing, Gifts (Balloon gift shop), Photo Shops and Premium Luxury. Food is the default and the four unused groups show the shared empty state. Existing asset IDs, service capabilities, prices and saved parks are unchanged.
 

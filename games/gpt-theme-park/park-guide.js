@@ -19,7 +19,7 @@ const ParkGuide=(()=>{
  const categories={
   paths:'Garden paths and plazas connect the park gate to attractions and services. Dedicated queue paths lead to ride entrances; public paths connect exits.',
   rides:'Rides are grouped into Scenic, Thrill, Gentle and Children. Queued rides need a connected queue and exit; custom tracks need a complete circuit. Walk-up children’s rides use public access with no standing queue. Age restrictions and preferences affect who rides.',
-  carnival:'Walk-up games entertain visitors with short sessions and prizes. Provide connected frontage and keep the game maintained.',
+  attractions:'Carnival, Shows, Exhibitions, Experiences, Events and Sports group non-ride entertainment. The Water Blaster Race is a walk-up carnival game with short sessions and prizes; provide connected frontage. Planned attractions are not yet buildable.',
   shops:'Shops are grouped into Food, Drink, Sweets, Clothing, Gifts, Photo Shops and Premium Luxury. Restaurants serve groups and lemonade relieves thirst; gifts support browsing. Empty categories are reserved for future content. Indoor services have limited capacity and may have waiting lines.',
   scenery:'Trees, flowers, fountains and props decorate the park. Usable benches provide rest; scenery is placed on clear ground.',
   facilities:'Staff, Hygiene, Medical, Waste, Utilities and Security group park services. Recruit staff at a Recruitment Centre, provide a connected Staff Lounge and toilets, and place bins. Toilets belong to Hygiene, and bins to Waste; neither is classified as a shop or scenery in the build tags. Planned cards are not yet buildable.',

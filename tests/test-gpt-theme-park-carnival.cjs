@@ -10,9 +10,9 @@ const Coaster=require('../games/gpt-theme-park/coaster.js');
 
 const id='carnival_water_blaster',point=(x,z)=>({x,z});
 const park=M.defaults();
-assert.deepEqual(M.catalogue.carnival.ids,[id]);
+assert.deepEqual(M.catalogue.attractions.groups.find(g=>g.key==='carnival').ids,[id]);
 assert.equal(M.items.carousel.cat,'rides');
-assert.deepEqual(M.buildingTags(id),['Carnival Game','Family','Gentle','Competitive']);
+assert.deepEqual(M.buildingTags(id),['Attraction','Carnival Game','Family','Gentle','Competitive']);
 assert(M.placePaths(park,'plaza',point(16,37),point(22,37)).ok);
 assert(M.placePaths(park,'garden',point(19,38),point(19,39)).ok);
 const placement=M.shopPlacement(park,id,point(17,37),0);

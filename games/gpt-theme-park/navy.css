@@ -248,7 +248,7 @@ dialog{background:var(--chrome);border:1px solid var(--border);border-radius:12p
 @media(max-width:760px){#lounge-occupants button{min-height:40px}}
 
 .tool[data-cat=play],#category-panel[data-category=play]{--category:#ffc983;--category-bg:#614430}
-.tool[data-cat=carnival],#category-panel[data-category=carnival]{--category:#81e6df;--category-bg:#294f59}
+.tool[data-cat=attractions],#category-panel[data-category=attractions]{--category:#81e6df;--category-bg:#294f59}
 .carnival-controls{display:grid;gap:5px;font-size:11px}
 .carnival-controls p{margin:0}
 .carnival-controls .carnival-actions{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
