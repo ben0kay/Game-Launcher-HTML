@@ -1,5 +1,7 @@
 # GPT Theme Park — v0.5.257
 
+Roadmap planning only: COASTER-01 now audits and verifies every physical asset height and updates the building creation standard. COASTER-01B owns shared footprint/height clearance volumes and station profiles. Pillar editing and reverse placement validation are clarified; no gameplay, asset geometry or height changes yet.
+
 LIGHT-02: Skyloop declares 20 cyan (#8beaff) fence-post lights with radius 2.4 world units, strength .24 and height 1.22. The existing cap meshes read the same authored positions and tint via emissive material, without additional static geometry. The shared LIGHT-01 ground-light renderer handles rotation, batching, construction eligibility and removal. Access gaps, construction delays, ride footprint, operation and saves unchanged. Browser appearance verification outstanding.
 
 FOUND-04D.1B: The same Original/20/10/5 Hz Debug selector now batches every existing visitor needs profile, including walking to destinations, queueing, riding, dining, resting and carnival play. Preserve null profiles (no new needs where the original engine did not integrate any), full-rate staff, movement, provider timers, critical needs and shared service effects. Retain the previous profile on accrued time and flush on profile changes, decision/event boundaries, removal and mode changes. Original remains default. Nonlinear mood and stamina-dependent pace may differ slightly in experimental modes; device performance and gameplay validation pending.
