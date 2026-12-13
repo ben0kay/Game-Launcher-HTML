@@ -1210,3 +1210,6 @@ PERF-07 scale follow-up (v0.5.202): optimize thought bubble presentation indepen
 
 
 Guide maintenance (v0.5.207): refreshed existing Park Guide Mechanics cards against live gameplay through RES-08, including queue patience, mechanic dispatch, scientist lab work, secret discoveries, one-time blueprints, per-building Skyloop retrofits, milestones, calendar/lighting, POV and thought display. Documentation only; no new mechanics or performance phase completion implied.
+
+
+Guide accuracy pass (v0.5.208): verified live mechanics against gameplay sources and inspector controls, refined scenery mood penalties, carnival plaza access and capacity, queue/dispatch/closure behaviour, repair and retrofit timing, funding and research checkpoints; added service, closure and time cards. Corrected stale scientist recruitment copy. No gameplay changes.

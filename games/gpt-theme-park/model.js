@@ -158,7 +158,7 @@ const ParkModel=(function createForMap(definition){
   janitor:{id:'janitor',name:'Janitor',icon:'✦',description:'Keep paths, facilities and public spaces clean. Cleaning jobs follow in the next update.',recruitable:true,uniform:{shirt:'#f0e8cf',bib:'#34865b',hat:'#34865b',hatStyle:'cap',trousers:'#315b48',portrait:'#34865b',tool:'mop',pouch:'#bda875'}},
   security:{id:'security',name:'Security',icon:'⬟',description:'Help maintain a safe and orderly park.'},
   medic:{id:'medic',name:'Medic',icon:'✚',description:'Provide first aid and visitor care.'},
-  scientist:{id:'scientist',name:'Scientist',icon:'⚗',description:'Research new attractions and improvements. Research Centre work follows in a future update.',recruitable:true,uniform:{shirt:'#f5f6ef',trousers:'#34435b',portrait:'#d9e6e9',tool:'clipboard'}},
+  scientist:{id:'scientist',name:'Scientist',icon:'⚗',description:'Work in connected Research Centres to discover new attractions and improvements.',recruitable:true,uniform:{shirt:'#f5f6ef',trousers:'#34435b',portrait:'#d9e6e9',tool:'clipboard'}},
   entertainer:{id:'entertainer',name:'Entertainer',icon:'★',description:'Bring energy and enjoyment to visitors.'}
  });
  const staffCandidates=Object.freeze({

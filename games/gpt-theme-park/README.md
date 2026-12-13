@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.207
+# GPT Theme Park — v0.5.208
 
 RES-08: Engineering can discover Rapid loading controls. Acquire its $1,400 park blueprint, then install it on individual Skyloop rides for $950 and 75 park minutes of mechanic work. It applies a 1.2× loading-speed factor after installation and mechanic exit. The ride drains through its normal shutdown, and interrupted work survives saving or reassignment. Active work blocks moving and demolition.
 
@@ -794,3 +794,6 @@ Thought bubble optimization: `ui/visitors/thought-bubbles.js` owns active change
 
 
 Mechanics guide refresh: park-guide.js documents current guest needs, queue patience, walking/scenery, ride and carnival operation, automatic repairs, staff jobs, research/discovery/blueprint acquisition, Skyloop retrofit installation, milestones, calendar/lighting, POV and thought display. No gameplay or saved-state changes; existing guide layout and condition legend retained. Guide regression checks current topics and HTML/offline script alignment.
+
+
+Mechanics accuracy review: cross-checked guide prose against needs, ride operation, repair/job, research, retrofit and service implementations; distinguish boredom from its mood penalty, plaza from generic frontage, simulation seconds from park minutes and real-time UI, and closure refunds from completed rides. Added indoor capacity/duration and closure/clock cards. Corrected stale scientist role description. Guide regression checks live definition prices, duration, multiplier and lab/carnival metadata. Documentation only; no rules changed.
