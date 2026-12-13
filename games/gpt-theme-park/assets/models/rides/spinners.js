@@ -79,14 +79,16 @@ const ParkSpinnerModels=(()=>{
  }
  // Swept, faceted mantle, broad skull, narrow jaw and angular brow.
  function krakenHead(w){
-  const k=w.root/1.85,p=(x,y,z)=>[x*k,y*k,z*k];
+  // Enlarged mantle only: retain the mechanical hub and arm/seat pose dimensions.
+  const k=w.root/1.85*1.6,p=(x,y,z)=>[x*k,y*k,z*k];
   const ring=(y,rx,rz,zc)=>Array.from({length:12},(_,i)=>{
    const a=i*Math.PI/6;return p(rx*Math.cos(a)*(1+.055*Math.cos(3*a)),y,zc+rz*Math.sin(a));
   });
   const rings=[ring(.05,.82,.85,.05),ring(.66,1.48,1.3,.05),ring(1.65,2.02,1.67,-.12),ring(2.65,2.24,1.82,-.37),ring(3.56,1.73,1.51,-.77),ring(4.22,.88,.85,-1.08),ring(4.48,.12,.14,-1.27)];
   for(let j=0;j<rings.length-1;j++)for(let i=0;i<12;i++){const n=(i+1)%12,a=rings[j],b=rings[j+1];quad(a[i],b[i],b[n],a[n],i%3===0?ridge:j<2?slate:skin)}
   for(let i=0;i<12;i++){const n=(i+1)%12;tri(rings[6][i],p(0,4.52,-1.27),rings[6][n],ridge);tri(rings[0][n],p(0,.05,.05),rings[0][i],slate)}
-  cylinder(0,-.13*k,0,1.1*k,1.26*k,.45*k,ink,16);
+  const mount=w.root/1.85;
+  cylinder(0,-.13*mount,0,1.1*mount,1.26*mount,.45*mount,ink,16);
   for(const side of [-1,0,1])for(let j=0;j<3;j++){
    const X=side*(1.18-.20*j),Y=2.55+.49*j,Z=-1.95+.10*j;
    tri(p(X-.26,Y-.23,Z+.36),p(X,Y+.46,Z-.38),p(X+.26,Y+.04,Z+.24),ridge);

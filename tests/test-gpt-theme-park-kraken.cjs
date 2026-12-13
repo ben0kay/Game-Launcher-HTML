@@ -45,3 +45,32 @@ assert(!M.catalogue.rides.ids.includes('kraken_legacy'));assert.deepEqual(M.norm
 const placed=M.place(park,'kraken',10,10);assert(placed.ok,placed.reason);assert.equal(placed.build.layout,2);assert.equal(M.buildingPorts(placed.build)[0].z,22);
 const legacyDef=M.items.kraken_legacy.ride;
 for(let i=0;i<8;i++)for(let j=0;j<=48;j++){const p=R.radialWavePose(restored.builds[0],legacyDef,j/48*legacyDef.duration,i,true);assert(Math.hypot(p.x-30,p.z-30)+1.3<10)}
+
+// The enlarged visual stays within the registered height and clear of passenger pods.
+const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=path.join(__dirname,'../games/gpt-theme-park');
+const scripts=['assets/models/model-detail.js','assets/models/detail-primitives.js','assets/models/geometry.js','assets/models/rides/spinners.js'];
+const graphics=vm.runInNewContext(scripts.map(p=>fs.readFileSync(path.join(root,p),'utf8')).join('\n')+'\n;({ParkGeometry,ParkSpinnerModels})');
+let vertices=[];
+const geo=graphics.ParkGeometry.create(()=>vertices),visuals=graphics.ParkSpinnerModels.create(geo,M,R);
+for(const id of ['kraken','kraken_legacy']){
+ const item=M.items[id],b={id,x:0,z:0,rot:0},def=item.ride;
+ visuals[id].motion.prepare(make=>{vertices=[];make();return vertices.slice()});
+ let top=0,headRadius=0,podRadius=Infinity;
+ for(let t=0;t<=def.duration;t+=.5){
+  let part=0;
+  visuals[id].motion.draw((mesh,_a,_b,_c,_d,_e,p)=>{
+   const n=part++;
+   for(let i=0;i<mesh.length;i+=10){
+    const x=p.x+mesh[i]*p.side[0]+mesh[i+1]*p.up[0]+mesh[i+2]*p.forward[0];
+    const y=p.y+mesh[i]*p.side[1]+mesh[i+1]*p.up[1]+mesh[i+2]*p.forward[1];
+    const z=p.z+mesh[i]*p.side[2]+mesh[i+1]*p.up[2]+mesh[i+2]*p.forward[2];
+    assert(Number.isFinite(x+y+z));assert(x>=0&&z>=0&&x<=item.w*2&&z<=item.h*2);assert(y<=item.height);
+    const radius=Math.hypot(x-item.w,z-item.h);
+    if(n===0){top=Math.max(top,y);headRadius=Math.max(headRadius,radius)}else if(n%2===0)podRadius=Math.min(podRadius,radius);
+   }
+  },b,{phase:'running',time:t},0);
+ }
+ assert(top>(id==='kraken'?8.7:6.8));assert(headRadius<podRadius);
+}
+console.log('Colossal Kraken: both cached head meshes fit their footprints, registered heights and passenger clearance.');

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.169
+# GPT Theme Park — v0.5.170
+
+KRAKEN-VIS-03: enlarge the Kraken mantle and facial details by 60% in all three axes, while leaving the mechanical mounting collar, tentacles, platforms, seating and shared radial-wave motion unchanged. Update registered model height for both layouts; no save or gameplay changes. Cached mesh triangle counts are unchanged. Live appearance verification outstanding.
 
 KRAKEN-VIS-02: Kraken now has a 12×12 current layout with a wider sweep, eight faster lifting waves per 24-second cycle, four counter-rotating head turns, a faceted ridged mantle, amber eyes under angled brows, chitin beak, tapered continuous tentacles with paired sucker cups, and dark armored seats. Shared radial-wave pose, boarding, seat offsets, price and blueprint are retained. Legacy layout 1 loads as `kraken_legacy` on its original 10×10 footprint with the new size-aware art and original motion. Moving a legacy Kraken uses validated current layout placement. Both moving mesh sizes are cached independently. Browser appearance and performance verification outstanding.
 
