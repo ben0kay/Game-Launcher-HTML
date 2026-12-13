@@ -137,6 +137,11 @@ const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http:/
  const citySignature=await page.locator('#city-stat-signature').textContent();assert(/^[a-f0-9]{8}$/.test(citySignature));
  await tab('#city-tab-roads','#city-pane-roads');await page.locator('#city-generate').click();await page.waitForFunction(()=>!document.getElementById('city-generate').disabled);assert.equal(await page.locator('#city-stat-signature').textContent(),citySignature);
  await page.locator('#city-seed').fill('city-smoke-other');await page.locator('#city-generate').click();await page.waitForFunction(()=>!document.getElementById('city-generate').disabled);assert.notEqual(await page.locator('#city-stat-signature').textContent(),citySignature);
+ await page.locator('#city-preset').selectOption('downtown');await page.waitForFunction(()=>document.getElementById('city-status').textContent.startsWith('Generated 1200 × 1200 m'));
+ await tab('#city-tab-layout','#city-pane-layout');await page.locator('[data-city-size="500"]').click();await page.waitForFunction(()=>document.getElementById('city-status').textContent.startsWith('Generated 500 × 500 m'));
+ await page.locator('#city-width').fill('800');await page.waitForFunction(()=>document.getElementById('city-status').textContent.startsWith('Generated 800 × 500 m'));
+ await page.locator('#city-auto').uncheck();const beforeManual=await page.locator('#city-stat-size').textContent();await page.locator('#city-depth').fill('900');assert.equal(await page.locator('#city-stat-size').textContent(),beforeManual);await page.locator('#city-generate').click();await page.waitForFunction(()=>document.getElementById('city-status').textContent.startsWith('Generated 800 × 900 m'));
+ await page.locator('#city-auto').check();await page.waitForFunction(()=>document.getElementById('city-status').textContent.startsWith('Generated 800 × 900 m'));
  await page.locator('#city-plus').click();await page.waitForFunction(()=>document.getElementById('city-zoom-label').textContent==='130%');await page.locator('#city-fit').click();await page.waitForFunction(()=>document.getElementById('city-zoom-label').textContent==='100%');
  await tab('#city-tab-display','#city-pane-display');await page.locator('#city-palette').selectOption('blueprint');
 

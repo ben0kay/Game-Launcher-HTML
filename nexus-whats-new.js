@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-13-city-01-qol","date":"2026-12-13","area":"Creation Studio","summary":"City Generator adds instant presets, quick city sizes, optional auto update, visible settings labels and clearer controls without changing the generation engine.","href":"creation-city.html"},
   {"id":"2026-12-13-frostwild-gpt-01","date":"2026-12-13","area":"Arcade","summary":"Added Frostwild GPT, a first-person WebGL winter forest exploration prototype with wind-swaying evergreens, inverted mouse look and a main menu.","href":"arcade.html"},
   {"id":"2026-12-13-utility-market-roadmap-footers","date":"2026-12-13","area":"Nexus","summary":"Standardized Utility Toolbox and Stock Market footers with dedicated Development Roadmap buttons and included both feature folders in shared validation.","href":"utility-toolbox.html"},
   {"id":"2026-12-13-stock-market-foundation","date":"2026-12-13","area":"Stock Market","summary":"Added Stock Market as a major Nexus category with a fictional educational chart preview and 14-phase roadmap for market data, investing education and paper investing.","href":"stock-market.html"},

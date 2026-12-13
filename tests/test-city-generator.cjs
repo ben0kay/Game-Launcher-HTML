@@ -34,4 +34,5 @@ const large=C.generate({width:4000,depth:4000,spacing:60,roadWidth:30,variation:
 const a={zoom:1,x:0,z:0},p=R.worldAt(R.camera(large,700,500,a),150,240),next=R.zoomAt(large,700,500,a,2,150,240),q=R.worldAt(R.camera(large,700,500,next),150,240);assert(Math.abs(p.x-q.x)<1e-8&&Math.abs(p.z-q.z)<1e-8);
 for(const id of ['layout','roads','districts','display']){assert(page.includes('id="city-tab-'+id+'"'));assert(page.includes('id="city-pane-'+id+'"'));}
 const scripts=['city-data','city-core','city-renderer','city-app'];let last=-1;for(const f of scripts){const n=page.indexOf('creation/'+f+'.js?v=city01');assert(n>last);last=n}
+assert(page.includes('id="city-auto" checked'));assert(page.includes('Detailed statistics'));assert.equal([...page.matchAll(/data-city-size="\d+"/g)].length,3);
 console.log('City routes, roadmap, presets, deterministic graph, bounds, statistics and camera verified.');

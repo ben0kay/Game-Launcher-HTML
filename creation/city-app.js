@@ -3,7 +3,7 @@
  const $=id=>document.getElementById('city-'+id),D=window.NexusCityData,C=window.NexusCity,R=window.NexusCityRenderer,canvas=$('canvas'),ctx=canvas.getContext('2d');
  if(!ctx){$('status').textContent='Canvas 2D is unavailable in this browser.';$('generate').disabled=true;return}
  const inputs=Object.keys(D.ranges),display=['districts','grid','junctions','outlines','palette'],pointers=new Map();
- let model=null,camera={zoom:1,x:0,z:0},frame=0,busy=false,elapsed=0;
+ let model=null,camera={zoom:1,x:0,z:0},frame=0,busy=false,elapsed=0,autoTimer=0;
  NexusTabs.connect($('tabs'));
  for(const [id,p] of Object.entries(D.presets)){const option=document.createElement('option');option.value=id;option.textContent=p.label;$('preset').append(option)}
  for(const [id] of Object.entries(R.palettes)){const option=document.createElement('option');option.value=id;option.textContent=id[0].toUpperCase()+id.slice(1);$('palette').append(option)}
@@ -18,19 +18,29 @@
  function fit(){camera={zoom:1,x:0,z:0};invalidate()}
  function zoom(f,x,y){if(!model)return;const {w,h}=dimensions();camera=R.zoomAt(model,w,h,camera,f,x??w/2,y??h/2);invalidate()}
  function stats(){const s=model.stats;$('stat-size').textContent=(s.area/1e6).toFixed(2)+' km²';$('stat-blocks').textContent=s.blockCount.toLocaleString();$('stat-roads').textContent=(s.roadLength/1000).toFixed(2)+' km';$('stat-nodes').textContent=s.nodeCount.toLocaleString();$('stat-time').textContent=elapsed.toFixed(1)+' ms';$('stat-signature').textContent=model.signature;$('stat-segments').textContent=s.roadCount.toLocaleString();$('stat-coverage').textContent=(s.roadArea/s.area*100).toFixed(1)+'%'}
- function setDirty(){output();if(!busy)$('status').textContent='Settings changed — Generate to apply.'}
- function setBusy(value){busy=value;$('generate').disabled=value;$('reset').disabled=value;$('random').disabled=value;$('preset').disabled=value;$('seed').disabled=value;for(const k of inputs)$(k).disabled=value;$('workspace').setAttribute('aria-busy',String(value))}
- function generate(){
-  if(busy)return;const settings=read();write(settings);setBusy(true);$('status').textContent='Generating city…';
+ function clearAuto(){if(autoTimer){clearTimeout(autoTimer);autoTimer=0}}
+ function validDimensions(){return ['width','depth'].every(k=>{const v=$(k).value;return v!==''&&Number.isFinite(+v)&&+v>=D.ranges[k][0]&&+v<=D.ranges[k][1]})}
+ function setDirty(){
+  output();clearAuto();if(busy)return;
+  if(!validDimensions()){$('status').textContent='Enter a width and depth between 500 and 4,000 m.';return}
+  if(!$('auto').checked){$('status').textContent='Settings changed — Generate to apply.';return}
+  $('status').textContent='Updating preview…';autoTimer=setTimeout(()=>{autoTimer=0;generate(false)},250);
+ }
+ function setBusy(value){busy=value;$('generate').disabled=value;$('reset').disabled=value;$('random').disabled=value;$('preset').disabled=value;$('seed').disabled=value;for(const k of inputs)$(k).disabled=value;for(const b of sizeButtons)b.disabled=value;$('workspace').setAttribute('aria-busy',String(value))}
+ function generate(refit=true){
+  clearAuto();if(busy)return;const settings=read();write(settings);setBusy(true);$('status').textContent='Generating city…';
   // Let the busy state paint before the bounded synchronous generation.
-  setTimeout(()=>{try{const start=performance.now(),next=C.generate(settings);elapsed=performance.now()-start;model=next;fit();stats();$('status').textContent='Generated '+next.settings.width+' × '+next.settings.depth+' m · Seed '+next.settings.seed+' · '+next.signature}
+  setTimeout(()=>{try{const start=performance.now(),next=C.generate(settings);elapsed=performance.now()-start;const boundsChanged=!model||model.settings.width!==next.settings.width||model.settings.depth!==next.settings.depth;model=next;if(refit||boundsChanged)fit();stats();$('status').textContent='Generated '+next.settings.width+' × '+next.settings.depth+' m · Seed '+next.settings.seed+' · '+next.signature}
   catch(err){$('status').textContent='Generation failed: '+(err?.message||'Unknown error')+' — adjust settings and retry.'}
   finally{setBusy(false);invalidate()}},0)
  }
- $('preset').addEventListener('change',()=>{write(C.normalize({preset:$('preset').value,seed:$('seed').value}));setDirty()});
+ $('preset').addEventListener('change',()=>{write(C.normalize({preset:$('preset').value,seed:$('seed').value}));generate()});
+ const sizeButtons=[...document.querySelectorAll('[data-city-size]')];
+ for(const b of sizeButtons)b.addEventListener('click',()=>{if(busy)return;$('width').value=b.dataset.citySize;$('depth').value=b.dataset.citySize;generate()});
+ $('auto').addEventListener('change',()=>{clearAuto();if($('auto').checked)setDirty();else if(!busy)$('status').textContent='Auto update off — Generate to apply changes.'});
  $('seed').addEventListener('input',setDirty);for(const k of inputs)$(k).addEventListener('input',setDirty);
  $('random').addEventListener('click',()=>{let value;if(window.crypto?.getRandomValues){const a=new Uint32Array(2);window.crypto.getRandomValues(a);value=Array.from(a,n=>n.toString(36)).join('-')}else value=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);$('seed').value=value;generate()});
- $('generate').addEventListener('click',generate);$('seed').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();generate()}});
+ $('generate').addEventListener('click',()=>generate(false));$('seed').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();generate()}});
  $('reset').addEventListener('click',()=>{write(D.defaults);$('palette').value='atlas';$('districts').checked=true;$('outlines').checked=true;$('grid').checked=false;$('junctions').checked=false;legend();generate()});
  for(const k of display)$(k).addEventListener('change',()=>{legend();invalidate()});
  $('fit').addEventListener('click',fit);$('plus').addEventListener('click',()=>zoom(1.3));$('minus').addEventListener('click',()=>zoom(1/1.3));
