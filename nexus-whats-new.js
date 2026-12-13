@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-13-entertainment-overview","date":"2026-12-13","area":"Entertainment","summary":"ENT-03 adds combined movie and TV discovery, genre chips, poster and compact list layouts, recent release shelves and collection diagnostics.","href":"entertainment.html"},
   {"id":"2026-12-13-deadgrid-gpt-3d-only","date":"2026-12-13","area":"Arcade","summary":"Deadgrid GPT v0.1.3 is now a dedicated 3D game; removed the 2D training renderer and mode switch while preserving combat, HUD and controls.","href":"games/deadgrid-gpt/index.html"},
   {"id":"2026-12-13-entertainment-data","date":"2026-12-13","area":"Entertainment","summary":"ENT-02 adds scheduled TMDB/TVmaze snapshots, genre-filtered movie and TV poster shelves, source diagnostics and cached fallback. TMDB needs an Actions secret.","href":"entertainment.html"},
   {"id":"2026-12-12-deadgrid-gpt-vitals","date":"2026-12-12","area":"Arcade","summary":"Deadgrid GPT v0.1.2 adds animated enemy strikes, projectile knockback, sprint stamina, weapon magazines and a compact vitals HUD.","href":"games/deadgrid-gpt/index.html"},
