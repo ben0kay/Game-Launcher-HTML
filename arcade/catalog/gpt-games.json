@@ -2256,5 +2256,95 @@
         ]
       }
     ]
+  },
+  {
+    "id": "blacksite-gpt",
+    "title": "Blacksite GPT",
+    "platform": "gpt",
+    "category": "Action",
+    "description": "A gritty desktop first-person science-fiction shooter prototype in an industrial test chamber with a GPU-rendered pistol.",
+    "file": "games/blacksite-gpt/index.html",
+    "sourcePath": "games/blacksite-gpt",
+    "roadmapPath": "games/blacksite-gpt/ROADMAP.md",
+    "guidePath": "games/blacksite-gpt/AGENTS.md",
+    "theme": "blacksite-gpt",
+    "updatedAt": "2026-12-13T22:53:00Z",
+    "summary": "Explore a 12 × 16 metre concrete and steel facility room, aim with default inverted mouse look and test a pistol with recoil, flash and reload. Native WebGL, static meshes, fixed-step movement and collision. No enemies or damage yet; desktop keyboard and mouse.",
+    "infoStats": [
+      {
+        "value": "1",
+        "label": "Test chamber"
+      },
+      {
+        "value": "1",
+        "label": "Weapon"
+      },
+      {
+        "value": "60 Hz",
+        "label": "Simulation"
+      }
+    ],
+    "contents": [
+      {
+        "title": "First-person controls",
+        "items": [
+          "Movement — Arrow keys or WASD, collision with walls, columns and crates.",
+          "Aim — Inverted Y by default; mouse capture or drag fallback. Escape pauses."
+        ]
+      },
+      {
+        "title": "Weapon",
+        "items": [
+          "Pistol — Camera-space 3D mesh, 12-round magazine, left click fire, recoil, muzzle flash and R reload. No target damage yet."
+        ]
+      },
+      {
+        "title": "Rendering and scope",
+        "items": [
+          "WebGL — Static batched room and weapon geometry, procedural grime, three quality levels and live FPS counter.",
+          "Prototype — One room, no enemies, campaign, damage or save system. Desktop only."
+        ]
+      }
+    ],
+    "ideasInstructionPrefix": "Read and follow root AGENTS.md and games/blacksite-gpt/AGENTS.md before making changes.",
+    "ideas": [
+      {
+        "id": "main-expansion",
+        "title": "Main Expansion Plan",
+        "description": "Build an original atmospheric facility shooter on the existing lightweight foundations.",
+        "phases": [
+          {
+            "id": "bs-02",
+            "title": "BS-02 — Weapon and impact foundation",
+            "items": [
+              "Add reusable weapon definitions, raycast targets, impact effects and audio.",
+              "Retain bounded GPU work and separate simulation from presentation."
+            ]
+          },
+          {
+            "id": "bs-03",
+            "title": "BS-03 — Facility level foundation",
+            "items": [
+              "Build modular rooms, connected doors, switches and stable level definitions.",
+              "Use static batches and conservative visibility for larger levels."
+            ]
+          },
+          {
+            "id": "bs-04",
+            "title": "BS-04 — Enemy and health foundation",
+            "items": [
+              "Add data-driven fictional enemies, damage and health, and budgeted AI updates."
+            ]
+          },
+          {
+            "id": "bs-05",
+            "title": "BS-05 — Campaign foundation",
+            "items": [
+              "Create original objectives, checkpoints and facility narrative; profile before expanding."
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]

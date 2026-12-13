@@ -1,0 +1,2 @@
+'use strict';
+Blacksite.releases=[{version:'0.1.0',date:'2026-12-13',title:'Sector 04 — first playable foundation',notes:['One enclosed industrial chamber with GPU-rendered concrete, metalwork, crates and lighting.','Arrow keys or WASD, mouse look with inverted Y on by default, wall and crate collision.','First-person pistol with recoil, muzzle flash, 12-round magazine and reload.','Quality selector, pause menu, FPS display and modular fixed-step simulation.']}];
