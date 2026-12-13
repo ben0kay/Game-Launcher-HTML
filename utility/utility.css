@@ -13,4 +13,3 @@ body{margin:0;min-height:100vh;background:var(--nexus-page-bg,var(--nexus-color-
 .utility-icon{display:block;color:var(--nexus-page-accent,var(--nexus-color-accent));font-size:24px}
 .utility-card h3{font-size:14px;margin:6px 0}
 .utility-card p{margin:0 0 8px;color:var(--nexus-page-muted,var(--nexus-color-muted))}
-.utility-footer{padding:24px 0}

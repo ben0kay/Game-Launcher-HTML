@@ -27,6 +27,18 @@ const gps=read('gps.html'),maplibre=gps.indexOf('maplibre-gl.js'),matcher=gps.in
 const sw=read('kitchen-sw.js');new vm.Script(sw);
 const list=JSON.parse(sw.match(/const shell=(\[[^\n]+\])\.map/)[1]);
 for(const f of ['kitchen/kitchen.css','kitchen/data.js','kitchen/app.js','core/navigation-path.css','core/navigation-path.js']){const n=list.indexOf(f+'?v='+(f==='kitchen/data.js'?'core06':f.startsWith('core/')?'2':'nav09'));assert(n>=0&&n<18,f+' must be in required offline precache');}
-assert(sw.includes('bens-kitchen-offline-v13')&&sw.includes('shell.slice(0,18)')&&sw.includes('shell.slice(18)'));
+assert(sw.includes('bens-kitchen-offline-v15')&&sw.includes('shell.slice(0,18)')&&sw.includes('shell.slice(18)'));
 for(const f of ['core/ui-components.json','core/responsive-registry.json'])for(const b of JSON.parse(read(f)).bindings){assert(!pages.some(([p])=>p===b.path),'Stale inline binding '+b.id);}
-console.log('Five modular portal shells, script syntax and ordering, catalogue data, registry paths and kitchen required precache verified');
+const {app}=require('../core/application-registry.cjs');
+for(const [id,css] of [['utility-toolbox','utility/utility.css'],['stock-market','markets/markets.css']]){
+ const a=app(id),h=read(a.href),footer=h.match(/<footer class="portal-app-footer">[\s\S]*?<\/footer>/);
+ assert(footer&&footer[0].includes('class="portal-roadmap-button" href="'+a.roadmap+'"'),id+' standard roadmap footer');
+ assert(footer[0].includes('Development Roadmap')&&footer[0].includes("Ben's Nexus · "+a.name),id+' footer label');
+ assert(h.includes('href="'+css+'?v=2"')&&h.includes('href="core/portal-footer.css?v=1"'),id+' modular CSS');
+ assert(h.indexOf('href="'+css+'?v=2"')<h.indexOf('href="core/portal-footer.css?v=1"'),id+' shared footer CSS cascade');
+ assert(!/<style\b[^>]*>/.test(h)&&!/<script\s*>/.test(h),id+' no inline CSS or JS');
+ assert(read(css).length>100&&read(a.roadmap).includes('roadmap/roadmap.css'));
+}
+assert(read('core/portal-footer.css').includes('.portal-app-footer .portal-roadmap-button'));
+assert(read('core/check.cjs').includes("'utility','markets'"));
+console.log('Seven modular portal shells, script syntax and ordering, catalogue data, registry paths and kitchen required precache verified');

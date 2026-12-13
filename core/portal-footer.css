@@ -1,0 +1,6 @@
+/* Shared footer and roadmap action for modular portal applications. */
+.portal-app-footer{margin:24px 0 0;padding:14px 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--nexus-color-border);color:var(--nexus-color-muted);font-size:13px}
+.portal-app-footer-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
+.portal-app-footer .portal-roadmap-button{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--nexus-color-border);border-radius:var(--nexus-radius-8);padding:7px 10px;background:var(--nexus-color-panel);color:var(--nexus-color-accent);text-decoration:none;font-size:12px;font-weight:650}
+.portal-app-footer .portal-roadmap-button:hover{text-decoration:underline;border-color:var(--nexus-color-accent)}
+.portal-app-footer .portal-roadmap-button:focus-visible{outline:2px solid var(--nexus-color-accent);outline-offset:3px}
