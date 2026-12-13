@@ -23,8 +23,8 @@ const ParkScene=(()=>{
  let verts=[];
  const geo=ParkGeometry.create(()=>verts,vertexStride);
  let distantModels=false;
- function updateModelProfile(graphics){
-  distantModels=ParkModelDetail.distant(view.span,distantModels);
+ function updateModelProfile(graphics,automatic=false){
+  distantModels=ParkModelDetail.distant(view.span,distantModels,automatic);
   const next=ParkModelDetail.profile(distantModels?0:graphics?.modelDetail,graphics?.smoothModels);
   if(geo.getModelProfile()===next)return;
   geo.setModelProfile(next);
@@ -174,7 +174,7 @@ const ParkScene=(()=>{
   if(ground)gl.uniform1f(loc.uGroundDetail,ground);
  }
  if(menu){if(hoverOutline)releaseMesh(hoverOutline);hoverOutline=hoverKey=null;growthMeshes.clear();upgradeVisuals.clear();crowd.clear();if(staticChunks.size)staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}mesh(staticMesh);mesh(spinMesh,angle);buffers.setProfiler?.(null);return triangles}
- if(!perspective)updateModelProfile(graphics);
+ if(!perspective)updateModelProfile(graphics,diag?.worldLOD===true);
  const ownedKey=parcels.map(p=>p.x+':'+p.z).join(',');
  if(landKey!==ownedKey){
   landKey=ownedKey;

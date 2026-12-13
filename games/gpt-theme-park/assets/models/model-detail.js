@@ -5,7 +5,7 @@ const ParkModelDetail=(()=>{
  const profile=(level=1,smooth=true)=>profiles[level]?.[smooth===false?0:1]??profiles[1][1];
  // Orthographic distance is screen scale. Use hysteresis to avoid repeatedly
  // rebuilding a shared batch when the zoom is near the threshold.
- function distant(span,wasDistant){return wasDistant?span>64:span>=80}
+ function distant(span,wasDistant,automatic=true){return automatic&&(wasDistant?span>64:span>=80)}
  return {profile,distant};
 })();
 

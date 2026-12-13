@@ -1196,3 +1196,6 @@ PERF-07A.2 (v0.5.192): owner Enhanced baseline 911→928 objects, 14 guests, 12 
 
 
 PERF-07A.2 follow-up (v0.5.195): placement capture validated 59.98 FPS (904→940 objects, 0 guests), peak static 18.1 ms. Zoom capture (1426 objects, 2035 guests) exposed 56 simultaneous chunk replacements, 426.7 ms static peak and 466.8 ms maximum interval. Budget ordinary profile-only replacements at one chunk per render, keep previous meshes until replacement, handle zoom reversal and immediate content edits, continue paused scheduling, and defer profile-only detail batch to a separate frame. Full-layout invalidation remains immediate. GPU atlas saturation is separate PERF-07 validation work. Device zoom validation outstanding.
+
+
+PERF-07A.2 optional world LOD (v0.5.196): owner zoom capture with 904 objects and 2000 visitors showed 54.79 FPS, 83.3 ms maximum interval, 72.1 ms peak static rebuild, 111 profile replacements at maximum one per frame. Automatic static geometry LOD is now an opt-in Debug/Profiler switch, off by default; fixed graphics profile avoids zoom-triggered mesh regeneration. Preserve chunk cache, character LOD and staggered opt-in behavior. Compare fixed and dynamic world detail with identical camera movement and populated park before further optimization.

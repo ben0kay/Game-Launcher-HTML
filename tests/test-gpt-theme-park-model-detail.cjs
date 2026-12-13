@@ -52,3 +52,19 @@ assert.equal(M.graphicsPreset('enhanced').modelDetail,2);
 assert.equal(M.prefs({graphicsVersion:2,modelDetail:99,smoothModels:false}).modelDetail,1);
 assert.equal(M.prefs({graphicsVersion:2,modelDetail:99,smoothModels:false}).smoothModels,false);
 console.log('Model detail: winding, normals, bounds, material IDs, presets and geometry budgets passed.');
+
+for(const level of [0,1,2]){
+ for(const smooth of [true,false]){
+  for(const previous of [false,true]){
+   for(const span of [32,64,72,80,120]){
+    assert.equal(D.distant(span,previous,false),false);
+    assert.equal(D.profile(D.distant(span,previous,false)?0:level,smooth),D.profile(level,smooth));
+   }
+  }
+ }
+}
+assert.equal(D.distant(80,false,true),true);
+assert.equal(D.distant(72,true,true),true);
+assert.equal(D.distant(72,false,true),false);
+assert.equal(D.distant(64,true,true),false);
+console.log('Fixed world detail preserves graphics profile across zoom; opt-in hysteresis retained.');

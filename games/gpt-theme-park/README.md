@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.195
+# GPT Theme Park — v0.5.196
 
 GFX-09A uses the existing emissive material and clock-driven night strength for lamp bulbs, lanterns, tall lamps and the lemonade stand sign. It adds one world-shader uniform and uses existing geometry, buffers and draw calls. The basic shader retains the original fixture colours. Ground light pools remain planned.
 
@@ -767,3 +767,6 @@ PERF-07A.2 foundation: `rendering/static-chunks.js` caches placed-object meshes 
 
 
 PERF-07A.2 zoom follow-up: owner Enhanced placement capture (904→940 objects, 0 guests) reached 59.98 FPS, 18.1 ms peak static rebuild and 16.9 ms maximum frame interval. Separate zoom-in capture (1426 objects, 2035 guests) rebuilt all 56 chunks in 426.7 ms; maximum interval 466.8 ms. Profile-only static changes now use a one-chunk-per-frame budget, retaining old drawable meshes and coalescing reversals. Real content changes and full-layout invalidation remain synchronous. Profile-only channel/apron detail updates run separately after chunk transitions. Debug reports profile rebuild/peak/pending counts. GPU atlas pressure (96 MiB, 897 CPU instances) remains separate; device revalidation pending.
+
+
+PERF-07A.2 optional world LOD: automatic static detail switching defaults off, including when debug is unavailable. Debug → Profiler → Automatic world LOD (buildings & scenery) enables the existing staggered transition and hysteresis. Fixed mode retains selected Low/Balanced/High and smooth shading at every zoom; toggling from distant mode restores the selected profile once. Character LOD is independent and defaults on. Restore default switches/park reset restores world LOD off. No extra meshes retained; device A/B validation pending.
