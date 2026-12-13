@@ -8,7 +8,8 @@ const ParkCrowdRenderer=(()=>{
  const characterTemplates=Templates.create(Geometry,vertexStride);
  const {guestTemplate}=characterTemplates;
  let crowdData=new Float32Array(0),crowdBytes=new Uint8Array(0);
- function upload(guests,animate,directional){
+ function upload(guests,animate,directional,prof){
+  const mark=prof?.mark();
   guests=guests.filter(visibleGuest);const active=new Set(guests.map(g=>g.id));characterTemplates.prune(active);
   const templates=guests.map(guestTemplate),count=templates.reduce((n,t)=>n+t.length/vertexStride*gpuStride,0);
   if(crowdData.length<count){crowdData=new Float32Array(Math.max(count,crowdData.length*2,1024));crowdBytes=new Uint8Array(crowdData.buffer)}
@@ -40,7 +41,8 @@ const ParkCrowdRenderer=(()=>{
    }
   }
   if(!mesh)mesh={buffer:createBuffer(),count:0};
-  bufferUpload(mesh.buffer,crowdBytes.subarray(0,count*4),usage);
+  prof?.end('crowd',mark);prof?.count('visiblePeople',guests.length);prof?.count('characterTriangles',count/gpuStride/3);
+  const uploadMark=prof?.mark();bufferUpload(mesh.buffer,crowdBytes.subarray(0,count*4),usage);prof?.end('crowdUpload',uploadMark);
   mesh.count=count/gpuStride;
   return mesh;
  }

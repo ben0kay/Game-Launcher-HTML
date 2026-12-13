@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.163
+# GPT Theme Park — v0.5.164
 
 PATH-CONTINUE-01: Public paving shares the queue placement anchor lifecycle. Select a start once, then click/tap successive endpoints to lay lines or rectangles. Successful placements retain the chosen public path endpoint (or nearest newly paved tile when blocked); failed placements retain the prior anchor. Done, stationary RMB, Escape or tool change exits. Existing prices, 64×64 limit, animations and camera gestures are unchanged.
 
@@ -673,3 +673,7 @@ A 10×10 octopus ride with eight lifting arms, two upright seats per arm, indepe
 ### Temporary desktop debug panel
 
 `debug.js` owns the left-side temporary panel and all test commands. Desktop (fine pointer/hover, width >760px) only, in an active park. Add $100,000 to current cash; queue 500 direct ordinary gate arrivals at five per 250 ms while simulation runs, waiting for connected gate access and room under 536 total guests; ordinary traffic cap is unchanged. No mass vehicle creation or special guest behavior. Unlock all grants currently locked public asset IDs using existing saved grants without changing research completions, milestone awards or blueprint purchases. Cash and grants persist if the test park is saved; guest queue is transient and clears on park changes. Disable/remove by removing debug.js script from HTML and matching offline precache entry (bump cache); app hooks are optional. Browser verification outstanding.
+
+### PERF-01 · Desktop profiler
+
+The optional `debug/performance.js` module owns live statistics, a 10-second capture and copy report. `debug.js` hosts Cheats/Profiler tabs. CPU timings separate visitor/activities, staff, research, HUD, world submission, crowd CPU geometry, crowd upload, shadows and thought/overlay UI; nested timing values are subtracted in display. Average CPU timings are per callback, FPS is rendered frames per elapsed second, frame percentiles use rendered intervals. Visible people means actually submitted characters, not camera-frustum visibility. Reports include triangle counts, draw calls, buffer MiB, upload MiB/s and settings. GPU execution time is not measured; no synchronous GPU stalls are introduced. Diagnostic switches bypass visitor+ride simulation, people meshes, walking motion, people contact shadows, thought bubbles and moving ride meshes; switches reset on park changes and do not persist. No performance improvement claimed. Browser/device verification outstanding.

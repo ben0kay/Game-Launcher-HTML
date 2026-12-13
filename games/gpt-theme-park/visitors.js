@@ -250,13 +250,13 @@ const ParkVisitors=(()=>{
    const service=activity?.departureService?.(g)??null;
    g.departureReason=departureDecision(g,service,open,random,balance);
   }
-  function step(dt){
+  function step(dt,prof){
    if(!Number.isFinite(dt)||dt<=0)return;dt=Math.min(dt,.25);
    demand.advance(dt);
    const open=parkOpen();
    if(transport)transport.tick(dt,{room:Math.max(0,activeCap-guests.length),gate:open&&!!net.roots.length,unload,groupPresent:id=>guests.some(g=>g.groupId===id&&g.stage!=='gone')});
    else {spawnClock+=dt;if(open&&net.roots.length&&guests.length<activeCap&&spawnClock>=2.6){spawnClock=0;guests.push(make(pick(net.roots)))}else if(!net.roots.length)spawnClock=Math.min(spawnClock,2.6);}
-   activities.tick(dt);
+   const activityMark=prof?.mark();activities.tick(dt);prof?.end('activities',activityMark);
    for(const g of guests){
     g.cooldown=Math.max(0,g.cooldown-dt);
      if(g.rideDecisionCooldown>0)g.rideDecisionCooldown=Math.max(0,g.rideDecisionCooldown-dt);
@@ -283,7 +283,7 @@ const ParkVisitors=(()=>{
    }
    guests=guests.filter(g=>g.stage!=='gone');
   }
-  function tick(dt){for(let left=Math.min(dt,1.5);left>1e-6;){const slice=Math.min(.1,left);step(slice);left-=slice}}
+  function tick(dt,prof){for(let left=Math.min(dt,1.5);left>1e-6;){const slice=Math.min(.1,left);step(slice,prof);left-=slice}}
   function stats(){const inside=guests.filter(g=>g.inside);return {inside:inside.length,arrivals,departures,departureReasons:{...departureReasons},lastDeparture:lastDeparture&&{...lastDeparture},finalMood:departures?Math.round(departureMood/departures):null,mood:inside.length?Math.round(inside.reduce((sum,g)=>sum+g.mood,0)/inside.length):null}}
   return {registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,facilities,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route),get guests(){return guests},get network(){return net}};
  }

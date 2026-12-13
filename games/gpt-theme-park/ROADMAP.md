@@ -1037,3 +1037,5 @@ Building creation standard consolidation (v0.5.154): documented the current asse
 Kraken (v0.5.159): 10×10 radial-wave thrill ride, eight moving arms, 16 seats, shared passenger/mesh pose, counter-rotating head, front entrance and rear exit, research blueprint and staged construction. Browser and balance verification outstanding.
 
 Temporary desktop debug tools (v0.5.161): isolated debug.js panel, cash grant, staggered ordinary guest injection, all public asset grants; no mobile panel, normal traffic limit unchanged. Remove after testing.
+
+PERF-01 (v0.5.164): desktop-only live CPU profiler, capture/report and temporary diagnostic switches. Measure first; GPU execution timing not implemented. Further optimization pending measured captures.

@@ -127,9 +127,10 @@ const ParkScene=(()=>{
  });
  const growthMeshes=ParkSceneryGrowth.meshes({upload,release:releaseMesh,footprint:ParkModel.footprint,build:b=>object(b)});
  function waterAnimating(){return !!waterMesh?.count}
- function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map(),selection=null,minutes=720,vehicles=[],parcels=[],landTool=false,carnivals=null,placementMotion=animate,dynamicShadows=false,graphics=null,growth=null,hovered=null){
+ function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map(),selection=null,minutes=720,vehicles=[],parcels=[],landTool=false,carnivals=null,placementMotion=animate,dynamicShadows=false,graphics=null,growth=null,hovered=null,prof=null,diag=null){
  triangles=0;drawCalls=0;resize(quality);
  if(gl.isContextLost())return;
+ buffers.setProfiler?.(prof);
  const {lighting,sun,directional,reflection,ground}=lightingPass.apply(menu,minutes,graphics,lightingSupported,size.h,view.span);
  const contact=shadowSupported&&!menu?(graphics?.contactOcclusion??0):0;
  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);view.applyProjection(gl,loc,menu,size.w,size.h);
@@ -163,7 +164,7 @@ const ParkScene=(()=>{
   if(reflection)gl.uniform1f(loc.uReflections,reflection);
   if(ground)gl.uniform1f(loc.uGroundDetail,ground);
  }
- if(menu){if(hoverOutline)releaseMesh(hoverOutline);hoverOutline=hoverKey=null;growthMeshes.clear();crowd.clear();mesh(staticMesh);mesh(spinMesh,angle);return triangles}
+ if(menu){if(hoverOutline)releaseMesh(hoverOutline);hoverOutline=hoverKey=null;growthMeshes.clear();crowd.clear();mesh(staticMesh);mesh(spinMesh,angle);buffers.setProfiler?.(null);return triangles}
  updateModelProfile(graphics);
  const ownedKey=parcels.map(p=>p.x+':'+p.z).join(',');
  if(landKey!==ownedKey){
@@ -271,8 +272,9 @@ const ParkScene=(()=>{
  mesh(buildMesh);
  mesh(selectedMesh,0,-1,0,[0,0],.20);
  growthMeshes.draw(growth,mesh,selection);
+ const shadowMark=prof?.mark();
  const sunPass=shadowPass.drawSunShadows(ownedKey,dynamicShadows,sun,parcels,buildMesh,selectedMesh,mesh,()=>growthMeshes.draw(growth,mesh));
- shadowPass.drawContact(ownedKey,sunPass,graphics,contact,lighting,revision,builds,parcels,guests,mesh);
+ shadowPass.drawContact(ownedKey,sunPass,graphics,contact,lighting,revision,builds,parcels,diag?.shadows===false?[]:guests,mesh);prof?.end('shadows',shadowMark);
  if(animate&&waterMesh?.count){
   gl.uniform1f(loc.uWaterFlow,1);
   gl.uniform1f(loc.uWaterTime,(minutes*.8)%2.6);
@@ -289,7 +291,7 @@ const ParkScene=(()=>{
    continue;
   }
   const motion=visuals[b.id]?.motion;
-  if(motion&&ParkModel.items[b.id].ride?.operational!==false){
+  if(diag?.rides!==false&&motion&&ParkModel.items[b.id].ride?.operational!==false){
    const key=ParkModel.ownerKey(b);
    motion.draw(mesh,b,rides.get(key),b===selection?.20:0,motion.build?rideMeshes.get(key):null);
   }
@@ -297,7 +299,8 @@ const ParkScene=(()=>{
  if(showGrid)overlay(accessMesh);
  if(fx)mesh(fxMesh,0,fx.progress);
  if(ghost)overlay(ghostMesh);
- if(guests.length)mesh(crowd.upload(guests,animate,directional));else crowd.clear();
+ if(guests.length&&diag?.crowd!==false)mesh(crowd.upload(guests,animate&&diag?.walking!==false,directional,prof));else crowd.clear();
+ buffers.setProfiler?.(null);
  return Math.round(triangles);
 
  }

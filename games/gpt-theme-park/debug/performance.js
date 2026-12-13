@@ -1,0 +1,93 @@
+'use strict';
+// Optional CPU instrumentation. No GPU synchronization or saved settings.
+const ParkPerformance=(()=>{
+ const keys=['visitors','activities','staff','research','hud','scene','crowd','crowdUpload','shadows','thoughts','overlays'];
+ const labels={visitors:'Visitor logic',activities:'Activity / ride sim',staff:'Staff sim',research:'Research',hud:'HUD / inspectors',scene:'World rendering (CPU)',crowd:'Crowd CPU geometry',crowdUpload:'Crowd upload (CPU)',shadows:'Shadows (CPU)',thoughts:'Thought bubbles',overlays:'Other overlays',other:'Other frame work'};
+ const flagLabels={simulation:'Visitor + ride simulation',crowd:'People rendering',walking:'Walking animation',shadows:'People contact shadows',thoughts:'Thought bubbles',rides:'Moving ride meshes'};
+ const freshFlags=()=>Object.fromEntries(Object.keys(flagLabels).map(k=>[k,true]));
+ const empty=()=>Object.fromEntries(keys.map(k=>[k,0]));
+ function summarize(samples,elapsed){
+  const n=samples.length,drawn=samples.filter(s=>s.drawn),intervals=drawn.slice(1).map((s,i)=>s.now-drawn[i].now).filter(v=>v>0).sort((a,b)=>a-b);
+  const sum=(list,fn)=>list.reduce((v,s)=>v+fn(s),0),avg=(list,fn)=>list.length?sum(list,fn)/list.length:0;
+  const values=Object.fromEntries(keys.map(k=>[k,avg(samples,s=>s.times[k]??0)]));
+  // Nested categories are exclusive in the display.
+  values.visitors=Math.max(0,values.visitors-values.activities);
+  values.scene=Math.max(0,values.scene-values.crowd-values.crowdUpload-values.shadows);
+  const cpu=avg(samples,s=>s.cpu),other=Math.max(0,cpu-Object.values(values).reduce((a,b)=>a+b,0));
+  const round=v=>+v.toFixed(2),latest=drawn.at(-1)??samples.at(-1),sec=Math.max(.001,elapsed/1000);
+  return {seconds:round(elapsed/1000),callbacks:n,rendered:drawn.length,fps:round(drawn.length/sec),averageFrameMs:intervals.length?round(avg(intervals,v=>v)):null,
+   minFps:intervals.length?round(1000/intervals.at(-1)):null,peakFps:intervals.length?round(1000/intervals[0]):null,
+   p95FrameMs:intervals.length?round(intervals[Math.ceil(intervals.length*.95)-1]):null,cpuMs:round(cpu),
+   timingsMs:Object.fromEntries(Object.entries({...values,other}).map(([k,v])=>[k,round(v)])),
+   people:latest?.people??0,visiblePeople:latest?.visiblePeople??0,characterTriangles:latest?.characterTriangles??0,
+   triangles:latest?.triangles??0,drawCalls:latest?.drawCalls??0,bufferMiB:round((latest?.bufferBytes??0)/1048576),
+   uploadMiBPerSecond:round(sum(samples,s=>s.uploadBytes??0)/1048576/sec),gpuMs:null};
+ }
+ function create({clock=()=>performance.now(),onUpdate=()=>{}}={}){
+  let active=false,current=null,live=[],liveStart=null,lastUpdate=null,capture=null,report=null,latest=null;
+  function reset(){active=false;current=null;live=[];liveStart=null;lastUpdate=null;capture=null;report=null;latest=null}
+  function setActive(value){active=!!value;if(!active){live=[];liveStart=null;lastUpdate=null}}
+  function begin(now){
+   if(!active&&!capture)return false;
+   current={now,start:clock(),times:empty(),uploadBytes:0,visiblePeople:0,characterTriangles:0,drawn:false};
+   return true;
+  }
+  function mark(){return clock()}
+  function end(key,start){if(current&&Number.isFinite(start)&&Object.hasOwn(current.times,key))current.times[key]+=Math.max(0,clock()-start)}
+  function count(key,value){if(current&&Number.isFinite(value))current[key]=(current[key]??0)+value}
+  function finish(data){
+   if(!current)return;
+   const s={...current,...data,cpu:Math.max(0,clock()-current.start)};current=null;
+   if(liveStart===null)liveStart=s.now;
+   live.push(s);
+   if(capture){if(capture.start===null)capture.start=s.now;capture.samples.push(s);
+    if(s.now-capture.start>=10000){report={...summarize(capture.samples,s.now-capture.start),configuration:capture.configuration,endConfiguration:data.configuration};capture=null}}
+   if(lastUpdate===null)lastUpdate=s.now;
+   if(s.now-lastUpdate>=500){latest=summarize(live,s.now-liveStart);live=[];liveStart=s.now;lastUpdate=s.now;onUpdate(latest,report,capture?Math.min(10,(s.now-capture.start)/1000):null)}
+  }
+  function record(configuration){if(capture)return false;capture={start:null,samples:[],configuration};report=null;return true}
+  function cancel(){capture=null;current=null;live=[];liveStart=null;lastUpdate=null}
+  return {reset,setActive,begin,mark,end,count,finish,record,cancel,get recording(){return !!capture},get report(){return report},get latest(){return latest}};
+ }
+ function mount({document,host,enabled,invalidate,configuration}){
+  const flags=freshFlags();
+  const el=(tag,text)=>{const node=document.createElement(tag);if(text!==undefined)node.textContent=text;return node};
+  const summary=el('output','Waiting for frames…'),table=el('div');table.className='debug-timings';
+  const rows=Object.fromEntries(Object.entries(labels).map(([key,label])=>{const row=el('div'),name=el('span',label),value=el('b','—');row.append(name,value);table.append(row);return [key,value]}));
+  const counters=el('output',''),notice=el('output','CPU timings; GPU execution not measured.');
+  const actions=el('div');actions.className='debug-actions';
+  const record=el('button','Record 10s'),copy=el('button','Copy report');record.type=copy.type='button';actions.append(record,copy);
+  const toggles=el('div');toggles.className='debug-toggles';toggles.append(el('strong','Diagnostic switches'));
+  const checks={};
+  const getConfig=()=>({...configuration(),diagnostics:{...flags}});
+  const profiler=create({onUpdate:(s,r,progress)=>{
+   summary.textContent=s.fps.toFixed(1)+' FPS · CPU '+s.cpuMs.toFixed(2)+' ms · p95 '+(s.p95FrameMs??'—')+' ms';
+   for(const [k,node] of Object.entries(rows))node.textContent=(s.timingsMs[k]??0).toFixed(2)+' ms';
+   counters.textContent='People '+s.visiblePeople+'/'+s.people+' · '+s.characterTriangles.toLocaleString()+' character tris / '+s.triangles.toLocaleString()+' total · '+s.drawCalls+' draws · '+s.bufferMiB+' MiB buffers · '+s.uploadMiBPerSecond+' MiB/s uploads';
+   record.disabled=progress!==null;record.textContent=progress===null?'Record 10s':'Recording '+progress.toFixed(1)+'s';
+   if(r)notice.textContent='10-second capture ready. Copy report.';
+  }});
+  record.addEventListener('click',()=>{if(enabled()&&profiler.record(getConfig())){record.disabled=true;record.textContent='Recording…';notice.textContent='Capturing frames…';invalidate()}});
+  copy.addEventListener('click',async()=>{
+   if(!enabled())return;
+   const data=profiler.report??(profiler.latest&&{...profiler.latest,configuration:getConfig()});
+   if(!data){notice.textContent='No samples yet';return}
+   const text='GPT Theme Park PERF-01\n'+JSON.stringify(data,null,2);
+   try{await navigator.clipboard.writeText(text);notice.textContent='Report copied'}catch{
+    const area=el('textarea');area.value=text;area.readOnly=true;host.append(area);area.select();notice.textContent='Copy the selected report manually';
+   }
+  });
+  for(const [key,label] of Object.entries(flagLabels)){
+   const row=el('label'),check=el('input');check.type='checkbox';check.checked=true;checks[key]=check;
+   check.addEventListener('change',()=>{if(!enabled())return;flags[key]=check.checked;invalidate()});row.append(check,el('span',label));toggles.append(row);
+  }
+  const restore=el('button','Restore all switches');restore.type='button';
+  function restoreFlags(){Object.assign(flags,freshFlags());for(const c of Object.values(checks))c.checked=true}
+  restore.addEventListener('click',()=>{restoreFlags();invalidate()});toggles.append(restore);
+  host.append(summary,actions,table,counters,toggles,notice);
+  function reset(){restoreFlags();profiler.reset();record.disabled=false;record.textContent='Record 10s';notice.textContent='CPU timings; GPU execution not measured.';summary.textContent='Waiting for frames…';counters.textContent='';for(const node of Object.values(rows))node.textContent='—'}
+  return {profiler,flags,reset,getConfig};
+ }
+ return {create,summarize,freshFlags,mount};
+})();
+if(typeof module!=='undefined')module.exports=ParkPerformance;

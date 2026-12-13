@@ -16,12 +16,12 @@ const ParkMeshBuffers=(()=>{
   bytes[offset+3]=material;
  }
  function create(gl){
-  let bufferBytes=0;
+  let bufferBytes=0,prof=null;
   const bufferSizes=new Map();
   const createBuffer=()=>gl.createBuffer();
  function bufferUpload(buffer,data,usage){
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,data,usage);
-  const bytes=data.byteLength;
+  const bytes=data.byteLength;prof?.count('uploadBytes',bytes);
   bufferBytes+=bytes-(bufferSizes.get(buffer)??0);bufferSizes.set(buffer,bytes);
  }
  function releaseBuffer(buffer){
@@ -68,7 +68,7 @@ const ParkMeshBuffers=(()=>{
   releaseMesh(mesh);
   return upload(make);
  }
- return {createBuffer,bufferUpload,upload,bindAttributes,releaseBuffer,releaseMesh,replace,get bufferBytes(){return bufferBytes}};
+ return {setProfiler(value){prof=value},createBuffer,bufferUpload,upload,bindAttributes,releaseBuffer,releaseMesh,replace,get bufferBytes(){return bufferBytes}};
  }
  return {create,vertexStride,gpuStride,writeNormal};
 })();
