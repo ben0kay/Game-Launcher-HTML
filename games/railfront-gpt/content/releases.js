@@ -1,6 +1,13 @@
 'use strict';
 (function(R){
  R.releases=Object.freeze([
+  {version:'0.5.0',date:'2026-12-13',title:'Detailed locomotive interior & working wipers',notes:[
+   'Working front windscreen wiper switch, continuous sweep, smooth reversal and automatic parking after switch-off.',
+   'Switchable overhead cab light and visible button indicators; existing mouse interaction and train controls preserved.',
+   'Inset window seals, sun visors, instrument hood, radio face, fasteners, equipment cabinets, textured non-slip floor, padded seats, rear door, vents and small personal/work items.',
+   'Subtle transparent glazing, cab-local paint/rubber/fabric/metal materials, and static GPU wiper meshes animated by transforms.',
+   'No rain or dirt-removal simulation yet. Browser visual and hardware checks remain separate.'
+  ]},
   {version:'0.4.0',date:'2026-12-13',title:'Rolling hills & organic railway alignment',notes:[
    'Broad rolling countryside with a natural valley-side profile, gentle horizontal curves and subtle rising/falling grades.',
    'Metric centreline samples, distance-based sleepers, smooth ballast and rail strips, graded shoulders and route-aware vegetation.',

@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),base='../games/railfront-gpt/';
-for(const p of ['core/config','world/route','world/terrain','train/vehicles','train/state','train/physics','train/controls','rendering/mesh','rendering/railway','rendering/scenery','rendering/chunks','rendering/materials','rendering/stream','content/releases','train/cab-labels','train/instruments','train/cab-controls','train/cab','rendering/camera'])require(base+p+'.js');
+for(const p of ['core/config','world/route','world/terrain','train/vehicles','train/accessories','train/state','train/physics','train/controls','rendering/mesh','rendering/railway','rendering/scenery','rendering/chunks','rendering/materials','rendering/stream','content/releases','train/cab-labels','train/instruments','train/cab-interior','train/wipers','train/cab-controls','train/cab','rendering/camera'])require(base+p+'.js');
 const R=globalThis.Rail,C=R.config;
 assert(R.route.definition.end-R.route.definition.start>16384&&R.route.definition.end-R.route.definition.start<16600);
 assert.equal(R.terrain.height(0,0),0);
@@ -120,3 +120,31 @@ for(let z=-6;z<=6;z++){
  assert.deepEqual([...new Set(T.row(b0,edge,T.nearRoute(b0)))],[...new Set(T.row(b1,edge,T.nearRoute(b1)))]);
 }
 console.log('Railfront curved arc-length route, gauge, trackbed clearance, rolling hills, grade physics, aligned picking, seam rows and memory pass.');
+
+const accessory=R.train.create(),park=R.accessories.angle(accessory);
+assert.equal(accessory.wipers,false);assert.equal(accessory.cabLight,false);assert.equal(R.physics.active(accessory),false);
+const originalKey=R.cabControls.key(accessory);
+R.controls.activate(accessory,'wiper');assert(R.physics.active(accessory));assert(accessory.wipers);
+sim(accessory,.6);assert(Math.abs(R.accessories.angle(accessory))<1e-8);assert.equal(accessory.speed,0);
+const sweepingKey=R.cabControls.key(accessory);assert(sweepingKey!==originalKey);
+sim(accessory,.6);assert(Math.abs(R.accessories.angle(accessory)+park)<1e-8);
+assert.equal(R.cabControls.key(accessory),sweepingKey,'wiper movement must not rebuild the dynamic instrument buffer');
+R.controls.activate(accessory,'wiper');assert(R.physics.active(accessory));assert.equal(R.controls.value(R.controls.byId.wiper,accessory),'Parking');
+sim(accessory,1.3);assert.equal(accessory.wiperPhase,0);assert.equal(R.accessories.angle(accessory),park);assert(!R.physics.active(accessory));
+R.controls.activate(accessory,'cab-light');assert(accessory.cabLight);assert(!R.physics.active(accessory));assert.equal(R.controls.value(R.controls.byId['cab-light'],accessory),'On');assert(R.cabControls.key(accessory)!==originalKey);
+for(const mesh of [R.wipers.build(),R.cabInterior.glass(),R.cab.build(),R.cabControls.build(accessory)]){assert(mesh.length>0&&mesh.length%30===0);assert(mesh.every(Number.isFinite));}
+assert.equal(R.cabInterior.glass().length/30,12);
+for(const distance of [0,600,5000]){
+ accessory.distance=distance;const cab=R.route.frame(R.train.pose(accessory));
+ const wf=R.wipers.frames(cab,accessory);assert.equal(wf.length,2);
+ for(let i=0;i<2;i++){
+  assert.deepEqual(wf[i].origin,R.route.point(cab,R.wipers.pivots[i]));
+  const v=R.route.vector(wf[i],[0,1,0]);assert(Math.abs(Math.hypot(...v)-1)<1e-9);
+ }
+}
+// Both wipers remain inside their own panes for the entire angular sweep.
+for(const pivot of R.wipers.pivots)for(const angle of [-.68,0,.68]){
+ const x=pivot[0]-.815*Math.sin(angle),y=pivot[1]+.815*Math.cos(angle);
+ assert(Math.abs(x)>.078&&Math.abs(x)<1.325);assert(y>1.99&&y<3.25);
+}
+console.log('Railfront cab accessories, automatic wiper parking, stationary sleep, independent mesh transforms and glass geometry pass.');

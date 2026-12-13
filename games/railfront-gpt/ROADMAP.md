@@ -5,3 +5,5 @@
 - RAIL-04 — Camera modes: cab, external orbit, chase and trackside, shared camera registry and input routing.
 - RAIL-05 — World content: countryside scenery, stations, signals, crossings and terrain materials using deterministic data-driven placement.
 - RAIL-06 — Scale and performance: measure hardware frame times, streaming while moving, LOD hysteresis, geometry/index batching and long-distance terrain visibility. Tune against reproducible runs before asserting 60 FPS.
+
+- RAIL-CAB-01 — v0.5.0 cab presentation and accessories: detailed interior, transparent glazing, reusable local materials, working wipers with parking and cab lighting. Future optional: weather-driven glass effects, horn/audio, headlights, instrument backlight and additional locomotive variants.

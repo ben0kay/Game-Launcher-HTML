@@ -10624,14 +10624,14 @@ const GAMES = [
     "title": "Railfront GPT",
     "platform": "gpt",
     "category": "Simulation",
-    "description": "Operate a diesel locomotive with real mouse-controlled cab instruments along a gently curved railway through rolling, GPU-rendered countryside.",
+    "description": "Operate a diesel locomotive with real mouse-controlled instruments, wipers and cab light along a gently curved railway through rolling GPU-rendered countryside.",
     "file": "games/railfront-gpt/index.html",
     "sourcePath": "games/railfront-gpt",
     "roadmapPath": "games/railfront-gpt/ROADMAP.md",
     "guidePath": "games/railfront-gpt/AGENTS.md",
     "theme": "railfront-gpt",
-    "updatedAt": "2026-12-13T20:38:00Z",
-    "summary": "Start a diesel-electric locomotive, release its brake and drive a roughly 16.5 km curving, gently graded railway through streamed rolling countryside. The track follows a broad hillside and graded shoulders rather than a raised artificial ramp. Actual 3D controls and live gauges use fixed-step traction, power limits, gravity, resistance and braking. Single locomotive, forward only; no physical carriages yet. Desktop only, with a start menu and release history.",
+    "updatedAt": "2026-12-13T20:45:00Z",
+    "summary": "Start a diesel-electric locomotive, release its brake and drive a roughly 16.5 km curving, gently graded railway through streamed rolling countryside. The track follows a broad hillside and graded shoulders rather than a raised artificial ramp. Detailed locomotive interior, working front wipers, cab lighting, actual 3D controls and live gauges use fixed-step traction, power limits, gravity, resistance and braking. Single locomotive, forward only; no physical carriages yet. Desktop only, with a start menu and release history.",
     "infoStats": [
       {
         "value": "16.5 km",
@@ -10664,7 +10664,9 @@ const GAMES = [
       {
         "title": "Cab and controls",
         "items": [
-          "Main menu — Start Game loads the map; return releases world resources; What's New displays version history."
+          "Main menu — Start Game loads the map; return releases world resources; What's New displays version history.",
+          "Cab interior — Inset window seals, glass, instrument cowl, radio face, panel fasteners, floor textures, seats, rear door, vents and small personal/work items.",
+          "Accessories — Mouse-operated front wipers with continuous sweep and automatic parking; overhead cab light switch. No simulated rain or dirt clearing yet."
         ]
       },
       {

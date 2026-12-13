@@ -5,7 +5,7 @@
   let worker=null,pending=null,ready=null,queue=[],targets=new Map(),origin='',lastX=Infinity,lastZ=Infinity,serial=0,bytes=0,dead=false;
   function fallback(){worker?.terminate();worker=null;if(pending&&!ready){queue.unshift(pending);pending=null;}wake();}
   if(!options.sync&&typeof Worker==='function')try{
-   worker=new Worker('rendering/chunk-worker.js?v=5');
+   worker=new Worker('rendering/chunk-worker.js?v=6');
    worker.onmessage=e=>{if(dead||e.data.token!==pending?.token)return;if(e.data.error){fallback();return;}ready=e.data.mesh;wake();};
    worker.onerror=e=>{e.preventDefault();if(!dead)fallback();};
   }catch{}

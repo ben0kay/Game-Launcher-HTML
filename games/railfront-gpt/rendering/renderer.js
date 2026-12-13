@@ -9,13 +9,15 @@
    function buffer(vertices){const b=gl.createBuffer();if(!b)throw Error('GPU buffer allocation failed');gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);if(gl.getError()!==gl.NO_ERROR){gl.deleteBuffer(b);throw Error('GPU upload failed');}return b;}
    function record(vertices){return {buffer:buffer(vertices),count:vertices.length/R.mesh.stride,bytes:vertices.byteLength};}
    const cab=record(R.cab.build());owned.push(['deleteBuffer',cab.buffer]);
+   const wiper=record(R.wipers.build());owned.push(['deleteBuffer',wiper.buffer]);
+   const glass=record(R.cabInterior.glass());owned.push(['deleteBuffer',glass.buffer]);
    const moving=gl.createBuffer();if(!moving)throw Error('Cab control buffer allocation failed');owned.push(['deleteBuffer',moving]);
    let movingKey='',movingCount=0,movingCapacity=0;
    const quad=buffer(new Float32Array([-1,-1,1,-1,-1,1,1,1]));owned.push(['deleteBuffer',quad]);
    stream=R.stream.create(m=>({...record(m.vertices),x:m.x,z:m.z,lod:m.lod}),m=>gl.deleteBuffer(m.buffer),wake);
    const grass=R.materials.create(gl,'grass');owned.push(['deleteTexture',grass]);
    const gravel=R.materials.create(gl,'gravel');owned.push(['deleteTexture',gravel]);
-   const common=['uRight','uUp','uForward','uAspect'],u=R.webgl.uniforms(gl,scene,[...common,'uEye','uOffset','uModel','uGrass','uGravel']),s=R.webgl.uniforms(gl,sky,common);
+   const common=['uRight','uUp','uForward','uAspect'],u=R.webgl.uniforms(gl,scene,[...common,'uEye','uOffset','uModel','uGrass','uGravel','uCabLight']),s=R.webgl.uniforms(gl,sky,common);
    const attrs=['aPosition','aNormal','aColor','aKind'].map((n,i)=>({loc:gl.getAttribLocation(scene,n),size:i===3?1:3,offset:i*12})),skyLoc=gl.getAttribLocation(sky,'aPosition');
    const identity=new Float32Array([1,0,0,0,1,0,0,0,1]);
    const stats={triangles:0,drawCalls:0,loaded:0,target:0,bytes:0,lods:[0,0,0]};
@@ -35,7 +37,9 @@
     for(const a of attrs)gl.enableVertexAttribArray(a.loc);
     function mesh(m){gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);for(const a of attrs)gl.vertexAttribPointer(a.loc,a.size,gl.FLOAT,false,40,a.offset);gl.drawArrays(gl.TRIANGLES,0,m.count);stats.drawCalls++;stats.triangles+=m.count/3;}
     // Opaque cab first; avoid shading landscape behind solid walls.
-    const frame=R.route.frame(R.train.pose(train));gl.uniformMatrix3fv(u.uModel,false,frame.basis);gl.uniform3fv(u.uOffset,frame.origin);mesh(cab);
+    const frame=R.route.frame(R.train.pose(train));
+    function model(f){gl.uniformMatrix3fv(u.uModel,false,f.basis);gl.uniform3fv(u.uOffset,f.origin);}
+    gl.uniform1f(u.uCabLight,train.cabLight?1:0);model(frame);mesh(cab);
     // Small dynamic cockpit batch updates only when a displayed value changes.
     const key=R.cabControls.key(train);
     if(key!==movingKey){
@@ -44,10 +48,17 @@
      gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices);movingCount=vertices.length/R.mesh.stride;movingKey=key;
     }
     if(movingCount)mesh({buffer:moving,count:movingCount});
+    // Wiper meshes remain static on the GPU; only the two model transforms change.
+    gl.uniform1f(u.uCabLight,0);
+    for(const f of R.wipers.frames(frame,train)){model(f);mesh(wiper);}
     gl.uniform3f(u.uOffset,0,0,0);gl.uniformMatrix3fv(u.uModel,false,identity);
     for(const m of stream.resident.values()){stats.lods[m.lod]++;if(R.camera.visible(camera,m.x,m.z))mesh(m);}
     for(const a of attrs)gl.disableVertexAttribArray(a.loc);
-    gl.depthMask(false);gl.depthFunc(gl.LEQUAL);gl.useProgram(sky);view(s);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.enableVertexAttribArray(skyLoc);gl.vertexAttribPointer(skyLoc,2,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.disableVertexAttribArray(skyLoc);gl.depthMask(true);stats.drawCalls++;
+    gl.depthMask(false);gl.depthFunc(gl.LEQUAL);gl.useProgram(sky);view(s);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.enableVertexAttribArray(skyLoc);gl.vertexAttribPointer(skyLoc,2,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.disableVertexAttribArray(skyLoc);stats.drawCalls++;
+    // Draw translucent glazing after the opaque landscape and sky, with depth testing but no depth writes.
+    gl.useProgram(scene);model(frame);for(const a of attrs)gl.enableVertexAttribArray(a.loc);
+    gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);mesh(glass);gl.disable(gl.BLEND);
+    for(const a of attrs)gl.disableVertexAttribArray(a.loc);gl.depthMask(true);
     stats.loaded=stream.resident.size;stats.target=stream.target;stats.bytes=stream.bytes;return stats;
    }
    return {prepare,draw,stream,dispose};

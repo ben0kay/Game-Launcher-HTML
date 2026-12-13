@@ -10,11 +10,11 @@ const server=http.createServer((req,res)=>{const p=path.resolve(root,'.'+new URL
  await page.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;window.webglRequests=0;HTMLCanvasElement.prototype.getContext=function(type,...args){if(type==='webgl')window.webglRequests++;return get.call(this,type,...args);};});
  await page.goto('http://127.0.0.1:'+server.address().port+'/games/railfront-gpt/index.html');
  await page.locator('#start').waitFor({state:'visible'});assert.equal(await page.evaluate(()=>window.webglRequests),0);
- await page.locator('#show-notes').click();assert.match(await page.locator('#release-notes').innerText(),/v0\.4\.0/);assert.match(await page.locator('#release-notes').innerText(),/v0\.1\.0/);
+ await page.locator('#show-notes').click();assert.match(await page.locator('#release-notes').innerText(),/v0\.5\.0/);assert.match(await page.locator('#release-notes').innerText(),/v0\.1\.0/);
  await page.screenshot({path:'railfront-menu.png'});
  await page.locator('#start').click();await page.locator('#loading').waitFor({state:'visible'});
  await page.locator('#return-menu').waitFor({state:'visible',timeout:90000});
- assert.match(await page.locator('#stats').innerText(),/chunks.*tris.*v0\.4\.0/);
+ assert.match(await page.locator('#stats').innerText(),/chunks.*tris.*v0\.5\.0/);
  assert.equal(await page.evaluate(()=>window.webglRequests),1);
  await page.screenshot({path:'railfront-cab.png'});
  const controls=await page.evaluate(()=>{
@@ -24,6 +24,15 @@ const server=http.createServer((req,res)=>{const p=path.resolve(root,'.'+new URL
  });
  const hover=async id=>{const p=controls[id];await page.mouse.move(p.x,p.y);await page.waitForFunction(id=>document.querySelector('#view').dataset.control===id,id);};
  const drag=async(id,dy)=>{const p=controls[id];await hover(id);await page.mouse.down();await page.mouse.move(p.x,p.y+dy,{steps:8});await page.mouse.up();};
+ await hover('wiper');await page.mouse.click(controls.wiper.x,controls.wiper.y);
+ await page.waitForFunction(()=>document.querySelector('#hint').textContent.includes('Front window wipers · On'));
+ await page.screenshot({path:'railfront-wipers.png'});
+ await page.mouse.click(controls.wiper.x,controls.wiper.y);
+ await page.waitForFunction(()=>document.querySelector('#hint').textContent.includes('Front window wipers · Off'),null,{timeout:15000});
+ await hover('cab-light');await page.mouse.click(controls['cab-light'].x,controls['cab-light'].y);
+ await page.waitForFunction(()=>document.querySelector('#hint').textContent.includes('Cab light · On'));
+ await page.screenshot({path:'railfront-cab-light.png'});
+ await page.mouse.click(controls['cab-light'].x,controls['cab-light'].y);
  await hover('engine');assert.equal(await page.locator('#view').evaluate(e=>e.style.cursor),'pointer');
  await page.mouse.click(controls.engine.x,controls.engine.y);
  await page.waitForFunction(()=>document.querySelector('#train-mode').textContent.includes('ENGINE RUNNING'),null,{timeout:15000});

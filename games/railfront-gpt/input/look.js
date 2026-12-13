@@ -2,7 +2,7 @@
 (function(R){
  function attach(canvas,camera,train,settings,wake,status,active=()=>true){
   let mode=null,hover=null,drag=null,pointer=null;
-  const baseHint='Left click engine · drag levers upward/downward · right drag to look · R resets';
+  const baseHint='Click cab buttons · drag levers upward/downward · right drag to look · R resets';
   function hit(e){
    if(!active()||camera.mode!=='cab')return null;
    const rect=canvas.getBoundingClientRect();if(!rect.width||!rect.height)return null;

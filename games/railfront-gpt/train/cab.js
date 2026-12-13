@@ -2,10 +2,10 @@
 (function(R){
  // Local metric cockpit geometry. Painted metal, instrument glass and rubber have separate materials.
  function build(){
-  const m=R.mesh.builder(),wall=[.48,.48,.43],trim=[.17,.20,.20],desk=[.27,.32,.31],rubber=[.085,.10,.105],metal=[.46,.49,.48],cream=[.79,.80,.71];
+  const m=R.mesh.builder(),wall=[.52,.54,.50],trim=[.17,.20,.20],desk=[.29,.34,.34],rubber=[.085,.10,.105],metal=[.46,.49,.48],cream=[.79,.80,.71];
   const box=(x,y,z,w,h,d,c)=>m.box(x,y,z,w,h,d,c,6);
   const bevel=(x,y,z,w,h,d,r,c,kind=6)=>m.bevelBox(x,y,z,w,h,d,r,c,kind);
-  box(0,1.16,.15,3,.18,3.4,[.23,.25,.23]);box(0,3.57,.15,3,.18,3.4,wall);
+  m.box(0,1.16,.15,3,.18,3.4,[.26,.28,.27],10);box(0,3.57,.15,3,.18,3.4,wall);
   bevel(0,1.57,-1.50,3,.74,.18,.045,wall);bevel(0,3.39,-1.50,3,.19,.20,.04,trim);
   for(const x of [-1.42,0,1.42])bevel(x,2.72,-1.50,x===0?.069:.16,1.29,.17,.025,trim);
   for(const x of [-1.48,1.48]){
@@ -26,13 +26,8 @@
   R.cabControls.staticMeshes(m);
   // Small non-interactive switch bank to the left of the engine button.
   for(let i=0;i<3;i++){const x=-.40+i*.12;bevel(x,2.125,-.86,.075,.035,.075,.013,rubber,8);m.tube([x,2.14,-.86],[x,2.16,-.86],.024,.024,12,[.32,.42,.37],6);}
-  // Windshield wiper, mounting pivot and rubber blade.
-  for(const x of [-.72,.72]){
-   m.tube([x,2.09,-1.395],[x,2.11,-1.34],.035,.035,12,trim,8);
-   m.tube([x,2.11,-1.34],[x+.32,2.57,-1.34],.012,.012,8,trim,8);
-   m.tube([x+.23,2.40,-1.34],[x+.42,2.79,-1.34],.014,.014,8,rubber,8);
-  }
-  bevel(-.55,1.53,.48,.65,.20,.60,.055,[.16,.18,.17],8);bevel(-.55,1.95,.78,.65,.74,.16,.05,[.19,.21,.20],8);
+  R.cabInterior.append(m);
+  R.wipers.mounts(m);
   // Rounded exterior nose, low enough to retain the track sightline.
   bevel(0,1.16,-3.16,2.47,.94,3.1,.20,[.25,.34,.31]);
   bevel(0,1.64,-3.16,2.40,.10,3.02,.024,[.39,.44,.38]);

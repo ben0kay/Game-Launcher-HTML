@@ -20,6 +20,7 @@
  }
  function step(t,dt=STEP){
   if(!Number.isFinite(dt)||dt<=0||dt>.1)return;
+  R.accessories.step(t,dt);
   if(t.engine==='starting'){t.startRemaining=Math.max(0,t.startRemaining-dt);if(t.startRemaining<=1e-6){t.engine='running';t.startRemaining=0;}}
   const c=t.consist,goal=targets(t),old=t.speed;
   t.brakeApplied=approach(t.brakeApplied,goal.brake,dt*.65);
@@ -37,7 +38,7 @@
  function active(t){
   const goal=targets(t);
   const grade=R.train.pose(t).grade, downhill=grade<0&&-t.consist.mass*9.81*grade>t.consist.rollingForce+t.consist.brakeEffort*t.brakeApplied;
-  return t.engine==='starting'||t.speed>0||downhill||Math.abs(goal.brake-t.brakeApplied)>1e-6||Math.abs(goal.traction-t.traction)>1e-4;
+  return R.accessories.active(t)||t.engine==='starting'||t.speed>0||downhill||Math.abs(goal.brake-t.brakeApplied)>1e-6||Math.abs(goal.traction-t.traction)>1e-4;
  }
  function clock(){
   let last=null,acc=0;

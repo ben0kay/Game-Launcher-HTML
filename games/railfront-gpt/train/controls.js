@@ -2,6 +2,8 @@
 (function(R){
  const definitions=Object.freeze([
   Object.freeze({id:'engine',label:'Engine start / stop',type:'button',center:[.05,2.20,-.76],radius:.083}),
+  Object.freeze({id:'wiper',label:'Front window wipers',type:'button',center:[.29,2.20,-.76],radius:.060,plate:'WIPER'}),
+  Object.freeze({id:'cab-light',label:'Cab light',type:'button',center:[.52,2.20,-.76],radius:.060,plate:'CAB LIGHT'}),
   Object.freeze({id:'throttle',label:'Throttle',type:'lever',x:-.66,y:2.16,z:-.76,radius:.108,min:0,max:8}),
   Object.freeze({id:'brake',label:'Service brake',type:'lever',x:.94,y:2.16,z:-.76,radius:.108,min:0,max:1})
  ]);
@@ -13,10 +15,12 @@
  }
  function center(d,t){return d.type==='button'?d.center:handle(d,t);}
  function value(d,t){
+  if(d.id==='wiper')return t.wipers?'On':t.wiperPhase>0?'Parking':'Off';
+  if(d.id==='cab-light')return t.cabLight?'On':'Off';
   if(d.id==='engine')return t.engine==='starting'?'Starting…':t.engine==='running'?'Running':'Off';
   return d.id==='throttle'?(t.throttle===0?'Idle':'Notch '+t.throttle+'/8'):Math.round(t.brake*100)+'%';
  }
- function activate(t,id){if(id==='engine')R.physics.toggleEngine(t);}
+ function activate(t,id){if(id==='engine')R.physics.toggleEngine(t);else R.accessories.toggle(t,id);}
  function change(t,id,v){if(id==='throttle')R.physics.setThrottle(t,v);if(id==='brake')R.physics.setBrake(t,v);}
  function pick(camera,train,nx,ny){
   // Ray in the same camera basis used by WebGL; hit local cab control volumes.

@@ -5,9 +5,9 @@
   for(const d of R.controls.definitions){
    const x=d.type==='button'?d.center[0]:d.x;
    m.bevelBox(x,2.025,-.574,.23,.045,.018,.005,bezel,8);
-   R.cabLabels.text(m,d.id.toUpperCase(),x,2.025,-.562,.021);
+   R.cabLabels.text(m,(d.plate||d.id.toUpperCase()),x,2.025,-.562,.021);
    if(d.type==='button'){
-    const [x,y,z]=d.center;m.tube([x,y-.052,z],[x,y-.019,z],.057,.057,24,metal,2);m.tube([x,y-.021,z],[x,y-.006,z],.046,.046,24,rubber,8);
+    const [x,y,z]=d.center,r=d.id==='engine'?.057:.043;m.tube([x,y-.102,z],[x,y-.019,z],r,r,24,metal,12);m.tube([x,y-.021,z],[x,y-.006,z],r*.81,r*.81,24,rubber,8);
    }else{
     m.bevelBox(d.x,d.y-.035,d.z,.23,.09,.40,.023,rubber,8);
     m.bevelBox(d.x,d.y+.016,d.z,.11,.022,.33,.005,bezel,6);
@@ -19,8 +19,9 @@
  function dynamicMeshes(m,t){
   for(const d of R.controls.definitions){
    if(d.type==='button'){
-    const [x,y,z]=d.center,c=t.engine==='running'?[.20,.78,.38]:t.engine==='starting'?[.95,.57,.12]:[.63,.16,.12];
-    m.tube([x,y-.007,z],[x,y+.012,z],.040,.036,24,c,7);
+    const [x,y,z]=d.center,on=d.id==='wiper'?t.wipers:t.cabLight;
+    const c=d.id==='engine'?(t.engine==='running'?[.20,.78,.38]:t.engine==='starting'?[.95,.57,.12]:[.63,.16,.12]):on?[.22,.70,.55]:[.23,.28,.28];
+    const r=d.id==='engine'?.040:.031;m.tube([x,y-.007,z],[x,y+.012,z],r,r*.9,24,c,7);
    }else{
     const a=R.controls.pivot(d),h=R.controls.handle(d,t);
     m.tube(a,h,.021,.018,12,metal,2);
@@ -31,10 +32,10 @@
  }
  function key(t){
   const v=R.instruments.readout(t);
-  return [t.engine,t.throttle,t.brake,v.speed,v.needleSpeed,v.pressure].join(':');
+  return [t.engine,t.throttle,t.brake,v.speed,v.needleSpeed,v.pressure,t.wipers,t.cabLight].join(':');
  }
  function build(t){
-  const m=R.mesh.builder();dynamicMeshes(m,t);R.instruments.dynamicMeshes(m,t);return m.finish();
+  const m=R.mesh.builder();dynamicMeshes(m,t);R.instruments.dynamicMeshes(m,t);R.cabInterior.light(m,t);return m.finish();
  }
  R.cabControls={staticMeshes,dynamicMeshes,key,build};
 })(globalThis.Rail);
