@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.245
+# GPT Theme Park — v0.5.246
+
+Park Guide shortcut: title-screen and in-park buttons reference the same open-book SVG symbol.
 
 LIGHT-01 hotfix: rename reserved GLSL ES identifier `packed` to `tintCode` in the shared vertex shader. Basic/enhanced world and derived crowd source use the corrected identifier. RGB decoding math, lighting, gameplay and saves unchanged. Updated shader-source/mock-compile fingerprints and reserved-token regression; real browser compile verification outstanding because local WebGL initialization is unavailable.
 
