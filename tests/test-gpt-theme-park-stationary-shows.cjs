@@ -36,6 +36,9 @@ for(let rot=0;rot<4;rot++){
  assert.equal(cache.free(false),2);assert.equal(cache.free(true),0);
  cache.occupy(0);assert.equal(cache.free(true),1);cache.occupy(1);assert.equal(cache.free(true),-1);
  cache.reset();assert.equal(cache.free(true),0);
+ for(let j=2;j<80;j++)cache.occupy(j);
+ assert.equal(cache.free(false),-1,'ordinary visitors never use wheelchair spaces');assert.equal(cache.free(true),0);
+ cache.reset();
  assert.equal(Motion.stationarySeats(build,item.ride,cache),cache);
  assert.notEqual(Motion.stationarySeats({...build,x:build.x+1},item.ride,cache),cache);
 }
@@ -65,6 +68,13 @@ assert(audience.every(g=>g.completed===1&&g.stage==='wandering'));assert.equal(r
 assert.equal(total,328);assert.equal(r.stationarySeats.free(false),2);
 rides.setOpen(r,true);tick(0);
 const broke=guest();queue(broke);broke.money=0;tick(0);assert.equal(broke.completed,undefined);assert.equal(r.riders.length,0);assert.equal(total,328);
+// All ordinary chairs occupied: the next ordinary visitor waits, no phantom seat or fare.
+const ordinary=Array.from({length:78},()=>guest());for(const g of ordinary)board(g);
+const overflow=guest();queue(overflow);tick(0);
+assert.equal(r.riders.length,78);assert.equal(overflow.stage,'queue');assert.equal(overflow.money,100);
+tick(30);assert.equal(r.phase,'running');assert.equal(r.riders.length,78);
+tick(60);assert.equal(overflow.stage,'riding');assert.equal(overflow.seat,2);
+rides.setOpen(r,false);tick(0);assert.equal(overflow.money,100);
 // A profile without an explicit delay inherits the original 10 seconds.
 const defaultItem=Registry.create([{...def,id:'fixture_default',ride:{...def.ride,dispatchDelay:undefined}}]).items.fixture_default;
 M.items.fixture_default=defaultItem;

@@ -83,11 +83,11 @@ const ParkRideMotion=(()=>{
   let nextOrdinary=0,nextAccessible=0;
   for(const guest of riders)occupied[guest.seat]=1;
   function peek(indices,cursor){while(cursor<indices.length&&occupied[indices[cursor]])cursor++;return cursor;}
-  return {def,x:build.x,z:build.z,rot:build.rot,poses,hasAccessible:accessible.length>0,
+  return {def,x:build.x,z:build.z,rot:build.rot,poses,hasAccessible:accessible.length>0,hasOrdinary:ordinary.length>0,
    free(wheelchair){
     if(!wheelchair){
      nextOrdinary=peek(ordinary,nextOrdinary);
-     if(nextOrdinary<ordinary.length)return ordinary[nextOrdinary];
+     return ordinary[nextOrdinary]??-1;
     }
     nextAccessible=peek(accessible,nextAccessible);
     return accessible[nextAccessible]??-1;

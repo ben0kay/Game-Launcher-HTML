@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.280
+# GPT Theme Park — v0.5.281
+
+**SHOW-01–03 review:** Previous focused CI tests passed. The stage now opts into ordinary structural condition/maintenance so shared close/reopen and save flags work. Stationary wheelchair spaces are reserved for wheelchair users; ordinary guests wait for the next cycle if chairs are full. The shared dance/bow bank lazily uploads only requested visible poses, removing the initial 44-mesh burst; repeated poses are reused. No changes to existing moving rides, 30/60-second timings or staffing. Added real-model closure/save and reserved-seat tests; current CI/device validation pending.
 
 **Roadmap planning only — COASTER:** revised Idea 25 to verify permanent footprint × height operating boxes for fixed rides and stations, and reserve every touched tile of individual custom-track sections (never the circuit's whole rectangle). New profiles start with conservative full-tile blocking; later clearance checks use cached per-section vertical intervals. Preserve Splash bridge/save behavior and avoid runtime collision scans. No gameplay or asset changes.
 

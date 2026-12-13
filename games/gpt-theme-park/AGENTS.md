@@ -231,3 +231,6 @@ SHOW-01 — v0.5.279: declare `ride.motion:'stationary'` for queued seated enter
 
 
 SHOW-02/03 — v0.5.280: `open_air_stage` uses stationary ride profile under Attractions > Shows. 80 immutable positions drive static chairs/accessibility spaces and shared guest poses. `assets/models/rides/stage.js` owns stage geometry and cached costume/pose bank, no staff entities. Use existing visual registry, model/character primitives, ride clock and single bottom inspector. Cosmetic motion is visibility-culled, honors reduced motion and pause; first visible running show prewarms one bounded shared bank. Do not add actor AI, wages, per-frame geometry or per-asset inspector window. SHOW-04–06 remain planned.
+
+
+SHOW-01–03 review — v0.5.281: stationary shows reserve authored wheelchair spaces for wheelchair users; never place ordinary guests in those spaces. Stage uses ordinary condition maintenance (not mechanical breakdown profile) to participate in shared shutdown. Cache each requested visible performer frame once across all stages; no all-frame upload burst at dispatch. Maintain FIFO, timing, existing ride behavior and save compatibility.

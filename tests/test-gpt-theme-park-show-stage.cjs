@@ -4,7 +4,7 @@ const root=path.join(__dirname,'../games/gpt-theme-park');
 const defs=require(path.join(root,'assets/definitions.js'));
 const stage=defs.find(d=>d.id==='open_air_stage');
 assert(stage);assert.equal(stage.cat,'attractions');assert.equal(stage.catalogueGroup,'shows');
-assert.equal(stage.ride.motion,'stationary');assert.equal(stage.ride.slots.length,80);assert.equal(stage.ride.slots.filter(s=>s.accessible).length,2);
+assert.equal(stage.ride.motion,'stationary');assert.equal(stage.capabilities.maintenance,'condition');assert.equal(stage.maintenanceProfile.profile,'ordinary');assert.equal(stage.ride.slots.length,80);assert.equal(stage.ride.slots.filter(s=>s.accessible).length,2);
 assert.equal(new Set(stage.ride.slots.map(s=>s.x+':'+s.z)).size,80);
 assert.equal(new Set(stage.ride.slots.map(s=>s.z)).size,8);
 assert(stage.ride.slots.every(s=>Math.abs(s.x)>=2&&Math.abs(s.x)<stage.w&&Math.abs(s.z)<stage.h));
@@ -31,8 +31,11 @@ visual.motion.draw(draw,b,r,0,null,true,()=>false);assert.equal(uploads,0);asser
 visual.motion.draw(draw,b,r,0,null,true,()=>true);assert.equal(uploads,1);assert.equal(draws,1);
 r.phase='running';r.time=1;
 visual.motion.draw(draw,b,r,0,null,false);assert.equal(uploads,1);
-visual.motion.draw(draw,b,r,0,null,true);assert.equal(uploads,1+Stage.LOOP_FRAMES+Stage.BOW_FRAMES);
-const warmed=uploads;
+visual.motion.draw(draw,b,r,0,null,true);assert.equal(uploads,2,'first visible show uploads only the requested pose');
+visual.motion.draw(draw,b,r,0,null,true);assert.equal(uploads,2,'same pose is reused across stages');
+for(let i=0;i<Stage.LOOP_FRAMES;i++){r.time=(i+.25)*4/Stage.LOOP_FRAMES;visual.motion.draw(draw,b,r,0,null,true);}
+for(let i=0;i<Stage.BOW_FRAMES;i++){r.time=58+(i+.25)*2/Stage.BOW_FRAMES;visual.motion.draw(draw,b,r,0,null,true);}
+const warmed=uploads;assert.equal(warmed,1+Stage.LOOP_FRAMES+Stage.BOW_FRAMES);
 for(let i=0;i<100;i++){r.time=i*.59;visual.motion.draw(draw,b,r,0,null,true);}
 assert.equal(uploads,warmed,'repeated performances reuse cached mesh bank');
 assert.equal(Stage.frameFor({...r,time:0}),Stage.frameFor({...r,time:4}));
@@ -40,6 +43,24 @@ assert(Stage.frameFor({...r,time:59})>=Stage.LOOP_FRAMES);
 assert.equal(Stage.frameFor(r,false),-1);
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),sw=fs.readFileSync(path.join(root,'park-sw.js'),'utf8');
 assert(html.includes('art-open_air_stage'));
-assert(html.indexOf('assets/models/characters/clothing.js?v=1')<html.indexOf('assets/models/rides/stage.js?v=1'));
-assert(html.indexOf('assets/models/rides/stage.js?v=1')<html.indexOf('rendering/scene.js?v=111'));assert(html.includes('assets/models/rides/stage.js?v=1')&&sw.includes('assets/models/rides/stage.js?v=1'));
+assert(html.indexOf('assets/models/characters/clothing.js?v=1')<html.indexOf('assets/models/rides/stage.js?v=2'));
+assert(html.indexOf('assets/models/rides/stage.js?v=2')<html.indexOf('rendering/scene.js?v=111'));assert(html.includes('assets/models/rides/stage.js?v=2')&&sw.includes('assets/models/rides/stage.js?v=2'));
 console.log('Open-air Stage: 80 positions, bounds/height, automatic cached performers, reduced motion and visibility.');
+
+// Real-model integration: verify the asset is placeable and actually participates in shutdown.
+const M=require(path.join(root,'model.js')),R=require(path.join(root,'simulation/rides/rides.js')),V=require(path.join(root,'simulation/visitors/visitors.js'));
+const park=M.defaults(),p=(x,z)=>({x,z}),placement=M.place(park,stage.id,6,12);
+assert(placement.ok,placement.reason);const building=placement.build;
+assert(M.placeQueue(park,p(8,22),p(8,26)).ok);
+assert(M.placePaths(park,'plaza',p(9,26),p(19,26)).ok);
+assert(M.placePaths(park,'plaza',p(19,27),p(19,39)).ok);
+assert(M.placePaths(park,'plaza',p(15,22),p(19,22)).ok);
+assert(M.placePaths(park,'plaza',p(19,23),p(19,25)).ok);
+assert(M.finishConstruction(park.builds,building.completesAt));
+const engine=R.create(),network=V.graph(park.builds);
+engine.sync(park.builds,network);const live=engine.rides.get(M.ownerKey(building));
+assert(live.ready,JSON.stringify(live.warnings));assert(M.maintainable(building));
+engine.setOpen(live,false);assert.equal(building.open,false);assert(!engine.available(live));
+const restored=M.normalize(JSON.parse(JSON.stringify(park)));assert(restored);assert.equal(restored.builds.find(x=>x.id===stage.id).open,false);
+engine.setOpen(live,true);assert.equal(building.open,true);assert(engine.available(live));
+console.log('Real stage placement, queue/exit readiness, closure, saved closed flag and reopening passed.');

@@ -86,7 +86,7 @@ const ParkStageModels=(()=>{
    const p=idle?0:frame/LOOP_FRAMES*TAU+index*.65;
    const bow=bowing?Math.sin(Math.PI*(frame-LOOP_FRAMES)/(BOW_FRAMES-1))*.68:0;
    const step=idle||bowing?0:Math.sin(p)*.30,bob=idle||bowing?0:Math.abs(Math.sin(p*2))*.075;
-   const yaw=idle||bowing?0:Math.sin(p)*.42+(index===1?Math.sin(p*.5)*.18:0);
+   const yaw=idle||bowing?0:Math.sin(p)*.42+(index===1?Math.sin(p*2)*.18:0);
    appendPose(()=>{
     const hip=.75+bob;
     for(const sign of [-1,1]){
@@ -115,7 +115,7 @@ const ParkStageModels=(()=>{
    },pose((index-1)*3.6+step,.85,-6.65,yaw));
   }
   function performers(frame){for(let i=0;i<costumes.length;i++)actor(i,frame);}
-  let upload,idleMesh,frames;
+  let upload,idleMesh;const frames=[];
   function prepare(make){upload=make;}
   function draw(mesh,b,r,tint,_instance,animate=true,visible){
    if(!r?.ready||!upload)return;
@@ -123,10 +123,10 @@ const ParkStageModels=(()=>{
    const centerX=world.x+world.forward[0]*-6.65,centerZ=world.z+world.forward[2]*-6.65;
    if(visible&&!visible(centerX,1.8,centerZ,5.6))return;
    const frame=frameFor(r,animate);
-   // One shared bank, built once at the first visible running show; never per visitor or per frame.
-   // Idle or reduced-motion scenes allocate only the single rest pose.
+   // Each requested pose is uploaded at most once across all stages. Do not burst-upload
+   // the whole bank at dispatch; idle/reduced motion needs only the single rest pose.
    if(frame<0){idleMesh??=upload(()=>performers(-1));mesh(idleMesh,0,-1,0,undefined,tint,world);return;}
-   frames??=Array.from({length:LOOP_FRAMES+BOW_FRAMES},(_,i)=>upload(()=>performers(i)));
+   frames[frame]??=upload(()=>performers(frame));
    mesh(frames[frame],0,-1,0,undefined,tint,world);
   }
   return {open_air_stage:{build:structure,motion:{prepare,draw,cosmetic:true}}};

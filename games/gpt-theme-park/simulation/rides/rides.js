@@ -63,7 +63,8 @@ const ParkRides=(()=>{
    if(!ride||guest.money<price(ride))return false;
    const min=ride.def.minAge,max=M.rideMaxAge(ride.build)??ride.def.maxAge;
    return (min==null&&max==null||Number.isFinite(guest.age)&&guest.age>=(min??0)&&guest.age<=(max??Infinity))&&
-   (guest.mobility!=='wheelchair'||(ride.stationarySeats?.hasAccessible??ride.def.slots.some(slot=>slot.accessible)));
+   (ride.stationarySeats?(guest.mobility==='wheelchair'?ride.stationarySeats.hasAccessible:ride.stationarySeats.hasOrdinary):
+    guest.mobility!=='wheelchair'||ride.def.slots.some(slot=>slot.accessible));
   };
   const hasGuests=r=>!!(r.queue?.length||r.riders?.length||r.exiting?.length);
   const open=r=>M.operationalAvailable(r.build,!r.evacuating,true);

@@ -418,3 +418,6 @@ A queued show can declare `cat:'attractions', catalogueGroup:'shows', ride:{moti
 
 
 SHOW-02/03 pilot: `open_air_stage` uses 80 positions from the definition (78 physical chairs plus two level rear-aisle accessible spaces). Static model uses these exact seat offsets and separate front ports. `assets/models/rides/stage.js` uses shared clothing, hair and geometry; three cosmetic performers share a renderer-local pre-baked four-second dance and end bow, with one mesh draw per visible stage. `motion.cosmetic` opts into existing camera sphere culling and receives the decorative-motion flag; no worker or guest registration. Keep SHOW-04 timing controls, SHOW-05 aisle movement and SHOW-06 real staff separate.
+
+
+SHOW review: use ordinary structural condition maintenance on the stage so the shared shutdown API can close/reopen it. Stationary accessible slots are wheelchair-only, ordinary chairs serve other guests; the original timeout still dispatches a partial audience. Cache each requested visible cosmetic pose once, rather than uploading an entire animation bank at first dispatch.

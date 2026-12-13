@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.280';
+const CACHE = PREFIX + 'v0.5.281';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -19,7 +19,7 @@ const assets = new Set([
    'ui/inspectors/asset-hover.css?v=1',
   'ui/placement/cursor-hint.css?v=2',
   'simulation/tracks/track.js?v=14',
-  'assets/definitions.js?v=29',
+  'assets/definitions.js?v=30',
   'assets/models/upgrade-visuals.js?v=1',
   'simulation/maintenance/condition.js?v=1',
   'assets/registry.js?v=16',
@@ -81,8 +81,8 @@ const assets = new Set([
   'simulation/movement.js?v=1',
   'simulation/visitors/route-choice.js?v=2',
   'simulation/visitors/queue-patience.js?v=5',
-  'simulation/rides/motion.js?v=3',
-  'simulation/rides/rides.js?v=55',
+  'simulation/rides/motion.js?v=4',
+  'simulation/rides/rides.js?v=56',
   'simulation/transport/arrival-demand.js?v=1',
   'simulation/transport/transport.js?v=18',
   'simulation/facilities/shops.js?v=43',
@@ -130,7 +130,7 @@ const assets = new Set([
   'assets/models/rides/custom-track.js?v=1',
   'assets/models/characters/hair.js?v=1',
   'assets/models/characters/clothing.js?v=1',
-  'assets/models/rides/stage.js?v=1',
+  'assets/models/rides/stage.js?v=2',
   'assets/models/characters/equipment.js?v=2',
   'assets/models/characters/staff.js?v=1',
   'assets/models/characters/body.js?v=4',
