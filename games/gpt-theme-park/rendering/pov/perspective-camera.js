@@ -14,7 +14,17 @@ const ParkPerspectiveCamera=(()=>{
   const halfHeight=Math.tan(verticalFov/2);
   let x=0,y=0,z=0,heading=0,sin=0,cos=1,turning=false;
 
-  let wasRiding=false,lastSeatHeading=0;
+  let wasRiding=false,lastSeatHeading=0,lookYaw=0;
+  function updateFacing(){
+   sin=Math.sin(heading+lookYaw);cos=Math.cos(heading+lookYaw);
+  }
+  function setLookYaw(yaw){
+   const next=Math.max(-Math.PI/2,Math.min(Math.PI/2,yaw));
+   if(next===lookYaw)return false;
+   lookYaw=next;
+   updateFacing();
+   return true;
+  }
   const shortestTurn=angle=>Math.atan2(Math.sin(angle),Math.cos(angle));
 
   function follow(person,eyeHeight,dt=null){
@@ -45,7 +55,7 @@ const ParkPerspectiveCamera=(()=>{
     turning=true;
    }
    wasRiding=riding;lastSeatHeading=target;
-   sin=Math.sin(heading);cos=Math.cos(heading);
+   updateFacing();
    // Ride position changes at boarding and unloading are authoritative.
    // Interpolating them would move the viewer through intervening geometry.
    x=eyeX;y=eyeY;z=eyeZ;
@@ -88,7 +98,7 @@ const ParkPerspectiveCamera=(()=>{
    const conservativeDepth=depth-2.5*Math.max(1,person.scale);
    return conservativeDepth>near&&height>0&&person.scale>0?height*1.8*person.scale/(2*conservativeDepth*halfHeight):Infinity;
   }
-  return {follow,applyProjection,project,sphereVisibility,projectedHeight,get turning(){return turning}};
+  return {follow,setLookYaw,get lookYaw(){return lookYaw},applyProjection,project,sphereVisibility,projectedHeight,get turning(){return turning}};
  }
  return {create};
 })();

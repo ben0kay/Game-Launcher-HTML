@@ -668,6 +668,8 @@ The full ideas list remains in the Arcade catalogue. Idea 03 — Selected person
 
 ### POV-04 — Interface and desktop/mobile controls
 
+**Partial in v0.5.191.** Toggle Look around to drag up to 90° per side with mouse or touch, or turn with arrow keys on the focused toggle. Switching it off recenters. Field-of-view adjustment remains planned.
+
 - Add a POV action to visitor and staff inspectors and compact HUD with name, activity, recenter and exit. Suspend conflicting construction controls and overlays, restoring the previous view on exit or Escape.
 - Support mouse drag and one-finger look-around, optional return to forward and wheel/pinch field-of-view adjustment. Preserve autonomous behavior, pause and speed controls.
 

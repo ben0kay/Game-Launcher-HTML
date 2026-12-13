@@ -1134,7 +1134,7 @@
    staff:{button:$('staff-pov'),selected:()=>crew.workers.includes(selectedStaff)?selectedStaff:null,
     find:id=>crew.workers.find(w=>w.id===id),interiorLabel:ParkStaff.activity}
   },
-  exitButton:$('walking-pov-exit'),screen:$('park-screen'),focusFallback:$('return-menu'),
+  exitButton:$('walking-pov-exit'),lookButton:$('walking-pov-look'),screen:$('park-screen'),focusFallback:$('return-menu'),
   hud:$('walking-pov-hud'),name:$('walking-pov-name'),activity:$('walking-pov-activity'),scene:S,canvas,land:M.LAND,
   allowed:()=>active()&&!editMode()&&!patrolDraft&&!pointers.size&&!loadDialog.open,
   invalidate,notify:toast,onEnter:()=>{assetHover.clear();showInsight(null)}

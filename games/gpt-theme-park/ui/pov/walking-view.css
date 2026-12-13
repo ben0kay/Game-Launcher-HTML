@@ -12,7 +12,8 @@ body:has(#park-screen.walking-pov) :is(#visitor-inspector,#staff-inspector,#gues
  pointer-events:auto;
  display:flex;
  align-items:center;
- gap:12px;
+ gap:8px;
+ flex-wrap:wrap;
  max-width:calc(100% - 24px);
  padding:6px 8px 6px 12px;
  border:1px solid #52749a;
@@ -24,3 +25,6 @@ body:has(#park-screen.walking-pov) :is(#visitor-inspector,#staff-inspector,#gues
 #walking-pov-exit {white-space:nowrap;min-height:40px}
 #park-screen.walking-pov .park-insights {visibility:hidden}
 #walking-pov-activity {display:block;margin-top:3px;color:#c4d6e8}
+
+#walking-pov-look {white-space:nowrap;min-height:40px}
+#walking-pov-look[aria-pressed="true"] {background:#a5d9ff;color:#132438}

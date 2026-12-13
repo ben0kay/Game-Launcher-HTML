@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.190
+# GPT Theme Park — v0.5.191
+
+POV look-around adds a session-only control for mouse, touch and keyboard. Horizontal look is limited to 90° per side relative to the followed heading. Turning the control off recenters the view.
 
 POV-03 follows the selected guest through boarding, the ride and unloading. It uses the shared passenger pose and seat-local eye offset, follows ongoing seat yaw directly, eases heading at transitions and keeps the horizon level.
 
