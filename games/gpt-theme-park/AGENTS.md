@@ -225,3 +225,6 @@ GATE-01/02: use permanent map entrance selection and shared bottom inspector ada
 
 
 OPS-03H.2 — v0.5.278: assignment selection passes the existing rotated footprint plus declared asset height to rendering/overlays.js. Draw an open green cage in the existing cached ghost mesh; missing height falls back to the original ground outline. Do not alter eligibility, add per-frame staff scans or modify ordinary placement ghosts. Browser/device validation pending.
+
+
+SHOW-01 — v0.5.279: declare `ride.motion:'stationary'` for queued seated entertainment with explicit separate entrance/exit ports and finite positive duration/optional dispatch delay. `assets/registry.js` validates and freezes local `{x,y,z,heading,accessible}` seats (maximum 512); `simulation/rides/motion.js` caches world poses and tracks ordinary/accessibility free indices per placement. `rides.js` reuses ordinary queued dispatch, payment/refund and completion, skips stationary per-tick pose updates and resets allocation on completion/undispatched closure. No new runtime assets, save fields, decisions or schedulers. SHOW-02 authors the stage; SHOW-04 owns editable timings via CORE-16. Preserve moving ride behavior.

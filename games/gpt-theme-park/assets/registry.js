@@ -145,6 +145,42 @@ const ParkAssetRegistry=(()=>{
    return point(p);
   }))});
  }
+ // Stationary audience metadata is validated and frozen once at registration.
+ function resolveStationaryRide(item){
+  const ride=item.ride;
+  if(ride?.motion!=='stationary')return undefined;
+  const invalid=()=>{throw new Error('Invalid stationary ride for '+item.id)};
+  if(item.track||ride.wheel||ride.walkUp||ride.spinRate!==undefined||
+     ride.operational===false||!Number.isFinite(ride.duration)||ride.duration<=0||
+     (ride.dispatchDelay!==undefined&&(!Number.isFinite(ride.dispatchDelay)||ride.dispatchDelay<=0))||
+     !Array.isArray(ride.slots)||!ride.slots.length||ride.slots.length>512||
+     !Array.isArray(item.ports)||item.ports.filter(p=>p?.role==='entrance').length!==1||
+     item.ports.filter(p=>p?.role==='exit').length!==1)invalid();
+  const portKeys=new Set();
+  for(const p of item.ports){
+   if(!p||!['entrance','exit'].includes(p.role)||![p.x,p.z,p.dx,p.dz].every(Number.isInteger)||
+      Math.abs(p.dx)+Math.abs(p.dz)!==1||
+      !(p.dx===-1&&p.x===-1&&p.z>=0&&p.z<item.h||
+        p.dx===1&&p.x===item.w&&p.z>=0&&p.z<item.h||
+        p.dz===-1&&p.z===-1&&p.x>=0&&p.x<item.w||
+        p.dz===1&&p.z===item.h&&p.x>=0&&p.x<item.w))invalid();
+   const key=p.x+':'+p.z;
+   if(portKeys.has(key))invalid();
+   portKeys.add(key);
+  }
+  const positions=new Set();
+  const slots=Object.freeze(Array.from(ride.slots,slot=>{
+   if(!slot||![slot.x,slot.y,slot.z,slot.heading??0].every(Number.isFinite)||
+      Math.abs(slot.x)>item.w||Math.abs(slot.z)>item.h||slot.y<0||
+      (item.height!==undefined&&slot.y>item.height)||
+      (slot.accessible!==undefined&&typeof slot.accessible!=='boolean'))invalid();
+   const key=slot.x+':'+slot.y+':'+slot.z;
+   if(positions.has(key))invalid();
+   positions.add(key);
+   return Object.freeze({x:slot.x,y:slot.y,z:slot.z,heading:slot.heading??0,accessible:slot.accessible===true});
+  }));
+  return Object.freeze({...ride,slots});
+ }
  function create(definitions){
   const items=Object.create(null),members=new Map();
   for(const item of definitions){
@@ -165,11 +201,12 @@ const ParkAssetRegistry=(()=>{
     if(cat!=='scenery'||!s||typeof s!=='object'||Array.isArray(s)||!Number.isInteger(s.radius)||s.radius<1||s.radius>16||!Number.isFinite(s.strength)||s.strength<=0||s.strength>1)
      throw new Error('Invalid scenery influence for '+id);
    }
+   const stationaryRide=resolveStationaryRide(item);
    const placementEffect=resolvePlacementEffect(item);
    const construction=resolveConstruction(item);
    const resolved=placementEffect===undefined||placementEffect===item.placementEffect?item:{...item,placementEffect};
    const visualMetadata=UpgradeVisuals.normalizeAsset(item),lights=resolveLights(item),attendantPost=resolveAttendantPost(item);
-   const registered=Object.keys(visualMetadata).length||lights!==undefined||attendantPost!==undefined?{...resolved,...visualMetadata,...(lights===undefined?{}:{lights}),...(attendantPost===undefined?{}:{attendantPost})}:resolved;
+   const registered=Object.keys(visualMetadata).length||lights!==undefined||attendantPost!==undefined||stationaryRide!==undefined?{...resolved,...visualMetadata,...(lights===undefined?{}:{lights}),...(attendantPost===undefined?{}:{attendantPost}),...(stationaryRide===undefined?{}:{ride:stationaryRide})}:resolved;
    const conditionProfile=Maintenance.resolveProfile(item);
    items[id]=construction===undefined&&conditionProfile===undefined&&!Object.hasOwn(registered,'conditionProfile')?registered:{...registered,
     ...(construction===undefined?{}:{construction}),conditionProfile};

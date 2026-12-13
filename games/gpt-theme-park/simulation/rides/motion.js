@@ -65,7 +65,43 @@ const ParkRideMotion=(()=>{
   const f=M.footprint(b.id,b.x,b.z,b.rot),a=b.rot*Math.PI/2,c=Math.cos(a),s=Math.sin(a);
   return {x:(f.x+f.w/2)*M.TILE,y:dropHeight(M.items[b.id].ride,runningTime(r)),z:(f.z+f.h/2)*M.TILE,side:[c,0,s],up:[0,1,0],forward:[-s,0,c]};
  }
+ // Fixed seating uses the same world transform as existing local spinner seats,
+ // without a moving angle. Compile immutable poses only when placement changes.
+ function stationaryPose(build){return spinnerPose(build,null)}
+ function stationarySeat(p,slot){
+  const c=Math.cos(p.yaw),s=Math.sin(p.yaw);
+  return {x:p.x+slot.x*c-slot.z*s,z:p.z+slot.x*s+slot.z*c,y:slot.y,heading:(slot.heading??0)-p.yaw};
+ }
+ function stationarySeats(build,def,previous,riders=[]){
+  if(previous&&previous.def===def&&previous.x===build.x&&previous.z===build.z&&previous.rot===build.rot)return previous;
+  const p=stationaryPose(build),ordinary=[],accessible=[];
+  const poses=Object.freeze(def.slots.map((slot,i)=>{
+   (slot.accessible?accessible:ordinary).push(i);
+   return Object.freeze(stationarySeat(p,slot));
+  }));
+  const occupied=new Uint8Array(poses.length);
+  let nextOrdinary=0,nextAccessible=0;
+  for(const guest of riders)occupied[guest.seat]=1;
+  function peek(indices,cursor){while(cursor<indices.length&&occupied[indices[cursor]])cursor++;return cursor;}
+  return {def,x:build.x,z:build.z,rot:build.rot,poses,hasAccessible:accessible.length>0,
+   free(wheelchair){
+    if(!wheelchair){
+     nextOrdinary=peek(ordinary,nextOrdinary);
+     if(nextOrdinary<ordinary.length)return ordinary[nextOrdinary];
+    }
+    nextAccessible=peek(accessible,nextAccessible);
+    return accessible[nextAccessible]??-1;
+   },
+   occupy(index){occupied[index]=1;},
+   reset(){occupied.fill(0);nextOrdinary=0;nextAccessible=0;}
+  };
+ }
  const motions={
+  stationary:{
+   stationary:true,
+   pose:stationaryPose,
+   seat(b,r,slot){return stationarySeat(stationaryPose(b),slot);}
+  },
   'vertical-drop':{
    pose:dropPose,
    seat(b,r,slot){
@@ -103,7 +139,7 @@ const ParkRideMotion=(()=>{
  function partPose(build,ride,part,index){return resolve(build).pose(build,ride,part,index)}
  function seat(ride,index){
   const build=ride.build,motion=ride.motion??resolve(build),slot=ride.def.slots[index];
-  return motion.seat(build,ride,slot);
+  return ride.stationarySeats?.poses[index]??motion.seat(build,ride,slot);
  }
  for(const item of Object.values(M.items)){
   if(item.ride&&!Object.hasOwn(motions,item.ride.motion))throw new Error('Unknown ride motion for '+item.id);
@@ -116,7 +152,7 @@ const ParkRideMotion=(()=>{
     throw new Error('Invalid vertical drop motion for '+item.id);
   }
  }
- return {resolve,partPose,seat,trackPose,wheelPose,radialWavePose,dropHeight};
+ return {resolve,partPose,seat,trackPose,wheelPose,radialWavePose,dropHeight,stationarySeats};
 })();
 
 if(typeof module!=='undefined')module.exports=ParkRideMotion;

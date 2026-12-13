@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.278
+# GPT Theme Park — v0.5.279
+
+**SHOW-01 — implemented foundation:** stationary ride profile (`ride.motion:'stationary'`) uses validated frozen local seats, placement-keyed cached world poses and indexed ordinary/accessibility seat allocation in the shared ride motion and lifecycle. Full or inactivity timeout dispatch, completion, closure and refunds reuse existing ride behavior. No public show, actor, UI or save changes; SHOW-02 supplies the first asset. Focused regression added; full CI/device verification pending.
 
 **Roadmap planning only — Idea 27 (SHOW-01–06):** Major Plan 5 adds the reusable stationary seated show profile, 80-seat open-air stage, cosmetic performers, CORE-16 timing controls, audience movement and later entertainer integration. No runtime or save changes.
 
