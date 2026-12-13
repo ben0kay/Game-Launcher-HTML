@@ -14,7 +14,7 @@ const ParkScene=(()=>{
  function renderStats(){return {triangles:Math.round(triangles),drawCalls,bufferBytes:buffers.bufferBytes}}
  const loc={};
  let size={w:0,h:0},triangles=0;
- let staticMesh,spinMesh,landMesh,gridMesh,plotMesh,detailsMesh,ghostMesh,fxMesh;
+ let titleMeshes,landMesh,gridMesh,plotMesh,detailsMesh,ghostMesh,fxMesh;
  let hoverOutline=null,hoverKey=null;
  let accessMesh,selectedMesh,selectionOutline,carMeshes,coachMesh,carnivalMesh,waterMesh;
  let landKey='',plotKey='',buildKey='',ghostKey='',rideKey='',selectionKey='',carnivalKey='',waterKey=-1,queueKey=null,accessKey=null,detailsKey=null,fxKey=null,detailsRevision=null,detailsPending=false;
@@ -51,7 +51,7 @@ const ParkScene=(()=>{
  const {land,grid,plotOutline}=ParkTerrainModels.create(geo,ParkModel,arrivalGround,gate,parking,perimeter);
  const {prepareQueues,queueTile,previewQueue,accessAprons,pavingTile,queueSignature}=ParkPathModels.create(geo,ParkModel);
  const {roadVehicle}=ParkVehicleModels.create(geo);
- const {makeStatic,makeWheel}=ParkTitleDiorama.create(geo,tree,flower,bench,lamp,kiosk,wheelRim);
+ const titleDiorama=ParkTitleDiorama.create(geo,tree,flower,bench,lamp,kiosk,wheelRim);
  const {channel,waterFlow,trackGhost}=ParkCustomTrackModels.create(geo,ParkModel,ParkTrack);
  const visuals=ParkVisualRegistry.create(ParkModel.items,
   {
@@ -94,8 +94,7 @@ const ParkScene=(()=>{
   ParkVisualRegistry.prepare(visuals,ParkModel.items,upload);
   carMeshes=['#d9685c','#518bb7','#e7bc65','#69988b','#d4dce5','#a18bc4'].map(color=>upload(()=>roadVehicle(false,color)));
   coachMesh=upload(()=>roadVehicle(true,'#4a88a7'));
-  staticMesh=upload(makeStatic);
-  spinMesh=upload(makeWheel);
+  titleMeshes=titleDiorama.prepare(upload,roadVehicle);
   landMesh=upload(land);
   gridMesh=upload(grid);
   gl.enable(gl.DEPTH_TEST);
@@ -143,7 +142,7 @@ const ParkScene=(()=>{
  const contact=shadowSupported&&!menu?(graphics?.contactOcclusion??0):0;
  gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
  if(perspective&&!menu)perspective.applyProjection(gl,loc,size.w,size.h);
- else view.applyProjection(gl,loc,menu,size.w,size.h);
+ else view.applyProjection(gl,loc,menu,size.w,size.h,menu&&animate?angle:0);
  function mesh(m,angle=0,progress=-1,spin=0,pivot=[0,0],tint=0,pose=null,motion=1,wallClear=-1){
   if(!m||!m.count)return;
   gl.uniform1f(loc.uWallClear,wallClear);
@@ -174,7 +173,7 @@ const ParkScene=(()=>{
   if(reflection)gl.uniform1f(loc.uReflections,reflection);
   if(ground)gl.uniform1f(loc.uGroundDetail,ground);
  }
- if(menu){groundLights.clear();if(hoverOutline)releaseMesh(hoverOutline);hoverOutline=hoverKey=null;growthMeshes.clear();upgradeVisuals.clear();crowd.clear();if(staticChunks.size)staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}mesh(staticMesh);mesh(spinMesh,angle);buffers.setProfiler?.(null);return triangles}
+ if(menu){groundLights.clear();if(hoverOutline)releaseMesh(hoverOutline);hoverOutline=hoverKey=null;growthMeshes.clear();upgradeVisuals.clear();crowd.clear();if(staticChunks.size)staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}titleMeshes.draw(mesh,animate?angle:0,!!window.matchMedia?.('(max-width:760px) and (orientation:portrait)').matches);buffers.setProfiler?.(null);return triangles}
  if(!perspective)updateModelProfile(graphics,diag?.worldLOD===true);
  const ownedKey=parcels.map(p=>p.x+':'+p.z).join(',');
  if(landKey!==ownedKey){

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.200
+# GPT Theme Park — v0.5.201
+
+MENU-01–04: `assets/models/environment/title-diorama.js` expands the original title scene with a cached coaster track and three-car train, carousel motion, six decorative walking guests (four on portrait mobile), fountain jets, two gently swaying trees and staggered car/coach passes on a small arrival road. `scene.js` draws the cached models using existing pose/rotation uniforms; `rendering/camera.js` adds small title-only camera drift. `app.js` advances the phase only on the animated menu, pauses for dialogs and hidden tabs, stops for reduced motion, and limits portrait-mobile menu redraws to roughly 30 Hz. No park simulation, save changes, new UI or per-frame geometry uploads.
 
 Ride animation and guest seating share the [ride-motion contract](docs/ride-motion.md). Each ride definition selects a motion ID.
 

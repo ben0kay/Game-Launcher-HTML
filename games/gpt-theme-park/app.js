@@ -1302,7 +1302,7 @@
  const pathCues=pathFX.takeCues(now);
  if(inPark&&!paused&&!loadDialog.open&&audio.ready()&&pathCues.length){const rect=canvas.getBoundingClientRect();for(const group of pathCues){const cue=ParkAudio.pathCue(group,S,rect);if(cue)audio.enqueueCue(cue,now,S,rect)}}
  updateParkAudio(now,run,paused||loadDialog.open);
- if(!inPark&&run&&settings.motion){angle=(angle+dt*.15)%(Math.PI*2);dirty=true}
+ if(!inPark&&run&&!loadDialog.open&&settings.motion&&!reduced){angle=(angle+dt*.15)%(Math.PI*2);dirty=true}
  const hadFX=!!fx;fx=inPark?pathFX.frame(now,settings.pathMotion):null;if(fx||hadFX)dirty=true;
  const hadGrowth=!!growthFrame;growthFrame=inPark?growthFX.frame(now,settings.pathMotion):null;if(growthFrame||hadGrowth)dirty=true;
  if(inPark&&(S.lodAnimating?.()||S.worldLODAnimating?.()))dirty=true;
@@ -1321,7 +1321,8 @@
  if(prof){const metrics=S.renderStats();prof.finish({drawn,people:visitors.guests.length+crew.workers.length,...metrics,...(prof.recording?{configuration:debug.configuration}:{})})}
  const wallMotion=inPark&&run&&S.hoardingAnimating?.();
  frameRunning=false;
- if(dirty||inPark&&(S.lodAnimating?.()||S.worldLODAnimating?.())||walkingPOV?.turning||debug?.profiler?.recording||S.focusing?.()||fx||growthFrame||wallMotion||ambientMotion&&!phone.matches||(!inPark&&run&&settings.motion)||inPark&&run&&(crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||buildingProjects.length)&&!phone.matches)raf=requestAnimationFrame(frame);
+ if(dirty||inPark&&(S.lodAnimating?.()||S.worldLODAnimating?.())||walkingPOV?.turning||debug?.profiler?.recording||S.focusing?.()||fx||growthFrame||wallMotion||ambientMotion&&!phone.matches||(!inPark&&run&&!loadDialog.open&&settings.motion&&!reduced&&!phone.matches)||inPark&&run&&(crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||buildingProjects.length)&&!phone.matches)raf=requestAnimationFrame(frame);
+ else if(!inPark&&run&&!loadDialog.open&&settings.motion&&!reduced&&phone.matches)wake=setTimeout(()=>{wake=0;ensureFrame()},33);
  else if(inPark)wake=setTimeout(()=>{wake=0;ensureFrame()},run&&(ambientMotion||crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||buildingProjects.length)?17:180);
  else last=0;
  }

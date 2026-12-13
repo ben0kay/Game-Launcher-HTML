@@ -52,9 +52,9 @@ const ParkCamera=(()=>{
   };
  }
  // Preserve the title diorama framing and actual drawing-buffer aspect ratio.
- function applyProjection(gl,loc,menu,width,height){
+ function applyProjection(gl,loc,menu,width,height,menuPhase=0){
   gl.uniform4f(loc.uClip,.0009,0,0,1);
-  const a=width/height,yaw=menu?.58:camera.yaw,el=menu?.67:elev,c=Math.cos(yaw),s=Math.sin(yaw),ce=Math.cos(el),se=Math.sin(el);
+  const a=width/height,yaw=menu?.58+.028*Math.sin(menuPhase):camera.yaw,el=menu?.67+.009*Math.sin(menuPhase*2):elev,c=Math.cos(yaw),s=Math.sin(yaw),ce=Math.cos(el),se=Math.sin(el);
  gl.uniform3f(loc.uRight,c,0,-s);gl.uniform3f(loc.uUp,-s*se,ce,-c*se);gl.uniform3f(loc.uForward,s*ce,se,c*ce);gl.uniform3f(loc.uCenter,menu?14:camera.x,menu?2:0,menu?14:camera.z);const span=menu?Math.max(a>1.15?21:19,23/a):camera.span;gl.uniform2f(loc.uScale,1/(span*a),1/span);gl.uniform2f(loc.uOffset,menu&&a>1.15?.35:0,menu&&a<=1.15?.43:0);
  }
  return {fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,project,hitStructure,sphereVisibility,applyProjection,get span(){return camera.span}};
