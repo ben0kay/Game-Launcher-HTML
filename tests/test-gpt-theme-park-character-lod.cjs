@@ -23,3 +23,22 @@ renderer.upload([g],true,true,null,true,null,gpu,lod);assert.equal(received,low.
 assert(P.freshFlags().characterLOD);assert.equal(P.summarize([{now:0,drawn:true,times:{},cpu:1,lodLowPeople:1,lodLowTriangles:22}],1000).lodLowTriangles,22);
 api.prune(new Set());assert.equal(api.cache.size,0);
 console.log('Character LOD tessellation, hysteresis, protected detail, CPU/GPU template routing and counters passed.');
+
+const many=Array.from({length:C.lodTransitionLimit*3+1},(_,i)=>({...g,id:100+i,stage:'wandering'}));
+let px=80;const movingLOD={projectedHeight:()=>px,selected:[]};
+const batch=C.create({createBuffer:()=>({}),bufferUpload(){}},0,G,T,B);
+batch.upload(many,false,false,prof,true,null,null,movingLOD);assert.equal(counts.lodHighPeople,many.length);
+px=4;batch.upload(many,false,false,prof,true,null,null,movingLOD);
+assert.equal(counts.lodTransitions,C.lodTransitionLimit);assert.equal(counts.lodPending,many.length-C.lodTransitionLimit);assert(batch.transitioning());
+const pending=counts.lodPending;
+batch.upload(many,false,false,prof,true,null,null,{...movingLOD,advance:false});
+assert.equal(counts.lodTransitions,0);assert.equal(counts.lodPending,pending);
+let frames=1;while(batch.transitioning()&&frames++<10){batch.upload(many,false,false,prof,true,null,null,movingLOD);assert(counts.lodTransitions<=C.lodTransitionLimit)}
+assert(!batch.transitioning());assert.equal(counts.lodLowPeople,many.length);
+px=80;batch.upload(many,false,false,prof,true,null,null,{...movingLOD,selected:[many.at(-1).id]});
+assert.equal(counts.lodHighPeople,C.lodTransitionLimit+1);
+px=4;batch.upload(many,false,false,prof,true,null,null,movingLOD);
+assert(counts.lodTransitions<=C.lodTransitionLimit);
+batch.upload(many,false,false,prof,true);assert.equal(counts.lodHighPeople,many.length);assert(!batch.transitioning());
+batch.clear();assert(!batch.transitioning());
+console.log('Bounded round-robin LOD transitions, immediate protected detail and fallback pass verified.');

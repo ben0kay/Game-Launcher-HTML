@@ -27,6 +27,7 @@ const ParkPerformance=(()=>{
    timingsMs:Object.fromEntries(Object.entries({...values,other}).map(([k,v])=>[k,round(v)])),
    people:latest?.people??0,eligiblePeople:latest?.eligiblePeople??0,culledPeople:latest?.culledPeople??0,visiblePeople:latest?.visiblePeople??0,characterTriangles:latest?.characterTriangles??0,
    lodHighPeople:latest?.lodHighPeople??0,lodMediumPeople:latest?.lodMediumPeople??0,lodLowPeople:latest?.lodLowPeople??0,
+   lodTransitions:sum(samples,s=>s.lodTransitions??0),lodMaxTransitionsPerFrame:samples.reduce((max,s)=>Math.max(max,s.lodTransitions??0),0),lodPending:latest?.lodPending??0,
    lodHighTriangles:latest?.lodHighTriangles??0,lodMediumTriangles:latest?.lodMediumTriangles??0,lodLowTriangles:latest?.lodLowTriangles??0,
    gpuInstances:latest?.gpuInstances??0,cpuInstances:latest?.cpuInstances??0,gpuBatches:latest?.gpuBatches??0,gpuAtlasMiB:round((latest?.gpuAtlasBytes??0)/1048576),gpuAtlasBudgetMiB:round((latest?.gpuAtlasBudgetBytes??0)/1048576),gpuEnhanced:!!latest?.gpuEnhanced,gpuUnavailable:!!latest?.gpuUnavailable,
    gpuInstanceUploadMiBPerSecond:round(sum(samples,s=>s.gpuInstanceUploadBytes??0)/1048576/sec),gpuTemplateUploadMiBPerSecond:round(sum(samples,s=>s.gpuTemplateUploadBytes??0)/1048576/sec),
@@ -74,7 +75,7 @@ const ParkPerformance=(()=>{
   const profiler=create({onUpdate:(s,r,progress)=>{
    summary.textContent=s.fps.toFixed(1)+' FPS · CPU '+s.cpuMs.toFixed(2)+' ms · p95 '+(s.p95FrameMs??'—')+' ms';
    for(const [k,node] of Object.entries(rows))node.textContent=(s.timingsMs[k]??0).toFixed(2)+' ms';
-   counters.textContent='People '+s.visiblePeople+' submitted / '+s.eligiblePeople+' eligible / '+s.people+' total · '+s.culledPeople+' culled · '+s.characterTriangles.toLocaleString()+' character tris / '+s.triangles.toLocaleString()+' total · '+s.drawCalls+' draws · '+s.bufferMiB+' MiB buffers · '+s.uploadMiBPerSecond+' MiB/s uploads · duplicate callbacks '+s.duplicateCallbacks+' · LOD H/M/L '+s.lodHighPeople+'/'+s.lodMediumPeople+'/'+s.lodLowPeople+' · GPU '+s.gpuInstances+' / CPU '+s.cpuInstances+' · '+s.gpuBatches+' GPU batches · '+s.gpuAtlasMiB+'/'+s.gpuAtlasBudgetMiB+' MiB atlas · '+s.gpuInstanceUploadMiBPerSecond+' MiB/s instance uploads'+(s.gpuUnavailable?' · GPU mode unavailable; CPU fallback':'');
+   counters.textContent='People '+s.visiblePeople+' submitted / '+s.eligiblePeople+' eligible / '+s.people+' total · '+s.culledPeople+' culled · '+s.characterTriangles.toLocaleString()+' character tris / '+s.triangles.toLocaleString()+' total · '+s.drawCalls+' draws · '+s.bufferMiB+' MiB buffers · '+s.uploadMiBPerSecond+' MiB/s uploads · duplicate callbacks '+s.duplicateCallbacks+' · LOD H/M/L '+s.lodHighPeople+'/'+s.lodMediumPeople+'/'+s.lodLowPeople+' · LOD changes '+s.lodTransitions+' / pending '+s.lodPending+' · GPU '+s.gpuInstances+' / CPU '+s.cpuInstances+' · '+s.gpuBatches+' GPU batches · '+s.gpuAtlasMiB+'/'+s.gpuAtlasBudgetMiB+' MiB atlas · '+s.gpuInstanceUploadMiBPerSecond+' MiB/s instance uploads'+(s.gpuUnavailable?' · GPU mode unavailable; CPU fallback':'');
    record.disabled=progress!==null;record.textContent=progress===null?'Record 10s':'Recording '+progress.toFixed(1)+'s';
    if(r)notice.textContent='10-second capture ready. Copy report.';
   }});

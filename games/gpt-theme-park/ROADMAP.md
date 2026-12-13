@@ -1180,3 +1180,6 @@ Follow-up (v0.5.181): GPU crowds default on, per owner request, with capability/
 
 
 PERF-06 (v0.5.187): shared high/medium/low character templates, projected-height hysteresis, protected selected/riding/accessibility characters, shared CPU/GPU inputs, full-detail diagnostic switch and per-tier counters. Device validation and controlled captures remain open for PERF-07.
+
+
+PERF-06 follow-up (v0.5.189): cap ordinary camera-driven character mesh transitions at 12 per rendered frame, preserve immediate protected detail, and continue pending transitions in paused parks. Profile total/peak changes and pending count. This does not change world-detail batch invalidation or first-visible template allocation; verify zoom hitches on device before further optimization.

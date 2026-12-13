@@ -324,7 +324,7 @@ const ParkScene=(()=>{
    gpuActive=true;
    for(const key of ['aPos','aColor','aDelay','aNormalShade'])if(loc[key]>=0)gl.disableVertexAttribArray(loc[key]);
    const stats=gpu.draw(perspective||view,size.w,size.h,lighting.ambient,walking,prof,program,{perspective:!!perspective,graphics,sun,directional,reflection});triangles+=stats.triangles;drawCalls+=stats.drawCalls;
-   if(stats.failed){prof?.count('gpuUnavailable',1);mesh(crowd.upload(renderedPeople,walking,directional||reflection>0,null,diag?.optimizedCrowd!==false,frustum,null,lod));}
+   if(stats.failed){prof?.count('gpuUnavailable',1);mesh(crowd.upload(renderedPeople,walking,directional||reflection>0,null,diag?.optimizedCrowd!==false,frustum,null,lod?{...lod,advance:false}:null));}
   }
   if(diag?.gpuCrowd!==false&&!gpu)prof?.count('gpuUnavailable',1);
  }else crowd.clear();
@@ -333,5 +333,5 @@ const ParkScene=(()=>{
 
  }
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(gpuActive){gpuCrowd.clear();gpuActive=false}fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
- return {draw,resize,fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,project,hitStructure,setPerspective,preview,daylight,sunShadow,sunlight,groundNoise,graphicsSupport,renderStats,hoardingPanels,hoardingAnimating,waterAnimating,upgradeAnimating:upgradeVisuals.animating,available:true};
+ return {draw,resize,fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,project,hitStructure,setPerspective,preview,daylight,sunShadow,sunlight,groundNoise,graphicsSupport,renderStats,hoardingPanels,hoardingAnimating,waterAnimating,upgradeAnimating:upgradeVisuals.animating,lodAnimating:crowd.transitioning,available:true};
 })();

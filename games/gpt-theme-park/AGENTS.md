@@ -114,3 +114,5 @@ RES-07 review: installed-ID validation deduplicates before checking compatibilit
 
 
 PERF-06: character-only tessellation profiles live in assets/models/characters/templates.js; rendering/crowd.js owns projected-size thresholds, per-object hysteresis and protected detail. CPU and GPU consume the same immutable cached templates. Preserve high-detail bytes, pose/appearance identity, selected people, ride passengers and mobility aids; keep LOD independent of gameplay, global graphics and culling. Debug Character LOD is the full-detail A/B switch. Measure before claiming speedup.
+
+PERF-06 follow-up: round-robin budget of 12 ordinary LOD changes per rendered frame in crowd.js; do not consume a second budget in GPU fallback. Keep protected detail and explicit full-detail mode immediate, continue pending work when paused, and clear history on park/menu reset. Profile transitions and pending count; never change gameplay or global model detail in this path.

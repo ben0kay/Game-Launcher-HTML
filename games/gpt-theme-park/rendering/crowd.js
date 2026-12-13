@@ -8,6 +8,8 @@ const ParkCrowdRenderer=(()=>{
  const inView=(g,test)=>!test||test(g.x,g.y??0,g.z,characterRadius(g));
  // Estimated CSS-pixel body height, independent of device pixel ratio.
  const lodThresholds=Object.freeze({high:32,medium:12,hysteresis:.15});
+ // Bound camera-driven changes, not first appearances or protected close-up poses.
+ const lodTransitionLimit=12;
  function chooseLOD(pixels,previous,thresholds=lodThresholds){
   if(!Number.isFinite(pixels)||pixels<0)return 'high';
   const {high,medium,hysteresis:h}=thresholds;
@@ -33,7 +35,9 @@ const ParkCrowdRenderer=(()=>{
  let crowdData=new Float32Array(0),crowdBytes=new Uint8Array(0);
  // Keep the same float layout, triangle order, colors and seated basis as the
  // reference path. Cache walking weights against the actual immutable CPU template.
- const weightCache=new WeakMap(),lodHistory=new WeakMap(),people=[],templates=[],active=new Set();
+ const weightCache=new WeakMap(),people=[],templates=[],active=new Set();
+ let lodHistory=new WeakMap(),lodCursor=0,lodPending=0;
+ function clear(){characterTemplates.clear();lodHistory=new WeakMap();lodCursor=lodPending=0;}
  function weights(t,scale){
   let cached=weightCache.get(t);if(cached?.scale===scale)return cached.data;
   const data=new Float64Array(t.length/vertexStride),limit=.48*scale;
@@ -127,16 +131,29 @@ const ParkCrowdRenderer=(()=>{
   // Retain off-screen and temporarily hidden guests; prune only departures.
   characterTemplates.prune(active);
   const lodCounts=[0,0,0],lodTriangles=[0,0,0];
-  for(const g of people){
+  const limit=lod?.advance===false?0:lodTransitionLimit;
+  let switched=0,pending=0,nextCursor=lodCursor;
+  const total=people.length,start=total?lodCursor%total:0;
+  // Circular traversal prevents the same early entries monopolizing the budget.
+  // Keep submission order stable by writing templates back at their original index.
+  for(let step=0;step<total;step++){
+   const index=(start+step)%total,g=people[index],previous=lodHistory.get(g);
    let detail='high';
    if(lod?.projectedHeight&&!protectedDetail(g,lod.selected)){
-    detail=chooseLOD(lod.projectedHeight(g),lodHistory.get(g),lod.thresholds);
-    lodHistory.set(g,detail);
+    const wanted=chooseLOD(lod.projectedHeight(g),previous,lod.thresholds);
+    detail=wanted;
+    if(previous&&previous!==wanted){
+     if(switched<limit){switched++;nextCursor=(index+1)%total}
+     else{detail=previous;pending++}
+    }
    }
+   lodHistory.set(g,detail);
    const t=guestTemplate(g,detail),triangles=t.length/vertexStride/3;
    const i=detail==='high'?0:detail==='medium'?1:2;
-   lodCounts[i]++;lodTriangles[i]+=triangles;templates.push(t);count+=t.length/vertexStride*gpuStride;
+   lodCounts[i]++;lodTriangles[i]+=triangles;templates[index]=t;count+=t.length/vertexStride*gpuStride;
   }
+  if(lod?.advance!==false){lodCursor=nextCursor;lodPending=pending;}
+  prof?.count('lodTransitions',switched);prof?.count('lodPending',pending);
   if(prof)for(const [i,detail] of ['High','Medium','Low'].entries()){
    prof.count('lod'+detail+'People',lodCounts[i]);prof.count('lod'+detail+'Triangles',lodTriangles[i]);
   }
@@ -159,8 +176,8 @@ const ParkCrowdRenderer=(()=>{
   mesh.count=count/gpuStride;
   return mesh;
  }
- return {upload,clear:characterTemplates.clear};
+ return {upload,clear,transitioning:()=>lodPending>0};
  }
- return {create,visibleGuest,characterRadius,inView,chooseLOD,protectedDetail,lodThresholds};
+ return {create,visibleGuest,characterRadius,inView,chooseLOD,protectedDetail,lodThresholds,lodTransitionLimit};
 })();
 if(typeof module!=='undefined')module.exports=ParkCrowdRenderer;

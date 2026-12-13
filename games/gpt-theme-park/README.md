@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.188
+# GPT Theme Park — v0.5.189
 
 POV-03 follows the selected guest through boarding, the ride and unloading. It uses the shared passenger pose and seat-local eye offset, follows ongoing seat yaw directly, eases heading at transitions and keeps the horizon level.
 
@@ -749,3 +749,6 @@ Character templates cache high/medium/low tessellation variants per guest and po
 ### PERF-07A · Construction & placement optimization (planned)
 
 Major Plan 9 now includes four independently copyable sub-phases in Arcade Ideas and [ROADMAP.md](ROADMAP.md#perf-07a--construction--placement-optimization): scoped invalidation and placement profiling, chunk-based static mesh caching, scenery/path animation completion, and custom track/preview caching. Schedule them before final PERF-07 scale validation. Source inspection identified broad revision-driven rebuilds and repeated static-mesh updates on staggered effect completion; device timings are not yet measured. Roadmap-only update: no runtime optimization or gameplay change in this commit.
+
+
+PERF-06 follow-up (v0.5.189): ordinary camera-driven LOD transitions use a circular per-render budget of 12 people, including cached variants. First appearances and protected details remain immediate; CPU fallback on the same draw does not consume a second budget. Pending work schedules presentation frames even when paused. Profiler reports total/peak transitions and remaining pending count. Existing world model detail switching and newly revealed uncached characters may still cause zoom hitches; device measurement outstanding.
