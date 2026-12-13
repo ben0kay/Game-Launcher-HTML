@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-12-deadgrid2d-3d-experiment","date":"2026-12-12","area":"Arcade","summary":"DeadGrid2D adds an experimental 3D/2D renderer toggle using the existing game simulation, maps and registries.","href":"games/deadgrid-offline.html"},
   {"id":"2026-12-12-deadgrid2d-agent-guide","date":"2026-12-12","area":"Arcade","summary":"DeadGrid2D gains game-specific contributor guidance for modular foundations, organized source folders and safe incremental changes.","href":"arcade.html"},
   {"id":"2026-12-12-visitor11-cache-test","date":"2026-12-12","area":"Arcade","summary":"Align Arcade catalogue script-version regression with the Phase 11 roadmap update.","href":"arcade.html"},
   {"id":"2026-12-12-theme-park-visitor11","date":"2026-12-12","area":"Arcade","summary":"GPT Theme Park adds local scenery enjoyment and simplifies Major Plan 2 Phase 11; decorative surroundings soften walking boredom penalties by age.","href":"games/gpt-theme-park/index.html"},

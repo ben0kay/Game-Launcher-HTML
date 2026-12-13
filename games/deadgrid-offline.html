@@ -20,7 +20,14 @@ async function boot(){
   const html=template.replace("__DEADGRID_AUDIO_MAP__",()=>JSON.stringify(music));
   const bytes=new TextEncoder().encode(html);if(bytes.length!==41101329)throw new Error("Incomplete original game");
   if(globalThis.crypto&&crypto.subtle){const digest=Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),v=>v.toString(16).padStart(2,"0")).join("");if(digest!==expectedHash)throw new Error("Original game integrity check failed");}
-  document.open();document.write(html);document.close();
+  // The archival HTML above has already passed its original integrity checks.
+  // Experimental rendering is injected only into the browser session.
+  let playable=html;
+  try {
+    const {install3DExperiment}=await import(new URL("deadgrid-v42/rendering/3d/install.js?v=1",baseURL));
+    playable=await install3DExperiment(html,request);
+  } catch(e) { console.warn("DeadGrid 3D experiment unavailable; loading verified 2D export:",e); }
+  document.open();document.write(playable);document.close();
   document.addEventListener("click",event=>{const button=event.target.closest&&event.target.closest("#dlBtn");if(!button)return;event.preventDefault();event.stopImmediatePropagation();downloadOriginal(html);},true);
  }catch(e){status.textContent="Could not load DeadGrid: "+e.message;retry.hidden=false;}
 }
