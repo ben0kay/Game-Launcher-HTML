@@ -71,3 +71,15 @@ assert.deepEqual(Pop.settingsFrom(report),B.normalizeTuning(raw));assert.throws(
 const storageFixture={value:null,getItem(){return this.value},setItem(key,value){this.value=value}};Pop.storePresets(storageFixture,[{...report,name:'test'}]);assert.equal(Pop.loadPresets(storageFixture)[0].name,'test');
 assert.equal(Lab.buildReport(play,raw,calm,2,'coaster',45,null,identical).population.sampled,100);
 console.log('VISITOR-04 paired sampling, cumulative queue policy, bounded inputs, presets and live-state isolation passed.');
+
+// Layout contract: width stays within the viewport; narrow columns cannot expand from min-content.
+{
+ const fs=require('node:fs'),path=require('node:path');
+ const css=fs.readFileSync(path.join(__dirname,'../games/gpt-theme-park/debug/visitor-lab.css'),'utf8');
+ assert.match(css,/width:min\(1280px,calc\(100vw - 24px\)\)/);
+ assert.match(css,/\.lab-grid\{[^}]*grid-template-columns:minmax\(0,1fr\) minmax\(0,1\.08fr\)/);
+ assert.match(css,/\.lab-column>\.debug-tabs\{[^}]*repeat\(6,minmax\(0,1fr\)\)/);
+ assert.match(css,/@media\(max-width:1200px\)[\s\S]*?repeat\(3,minmax\(0,1fr\)\)/);
+ assert.match(css,/\.lab-slider-head>output,[^{}]+\{flex:none;white-space:nowrap/);
+ assert.match(css,/\.lab-slider input\{[^}]*min-width:0;max-width:100%/);
+}
