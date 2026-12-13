@@ -744,3 +744,8 @@ The opt-in GPU crowd backend accepts valid seated and ride-basis poses, mobility
 ### PERF-06 · Character mesh LOD
 
 Character templates cache high/medium/low tessellation variants per guest and pose. High detail is unchanged; medium caps curved primitives at 6 segments/3 rings and low at 4/2, retaining colours, clothing, tools and proportions. The crowd renderer selects by estimated CSS-pixel body height (32/12 pixels, 15% hysteresis), with conservative perspective sizing. Selected people, ride passengers and mobility aids stay at full detail. CPU and GPU share the same templates and walking transforms. Debug Profiler > Character LOD defaults on; disable to compare full detail. Captures include per-tier people and triangle totals. No simulation, save or global quality changes. Browser, mobile and controlled performance validation outstanding.
+
+
+### PERF-07A · Construction & placement optimization (planned)
+
+Major Plan 9 now includes four independently copyable sub-phases in Arcade Ideas and [ROADMAP.md](ROADMAP.md#perf-07a--construction--placement-optimization): scoped invalidation and placement profiling, chunk-based static mesh caching, scenery/path animation completion, and custom track/preview caching. Schedule them before final PERF-07 scale validation. Source inspection identified broad revision-driven rebuilds and repeated static-mesh updates on staggered effect completion; device timings are not yet measured. Roadmap-only update: no runtime optimization or gameplay change in this commit.

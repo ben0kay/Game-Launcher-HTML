@@ -960,7 +960,7 @@ Clean code and folder organization are mandatory deliverables of every VIS phase
 
 ## Major Plan 9 — Large Crowds & Rendering Performance
 
-Eight measured PERF passes prioritizing character rendering, preserving close-up detail and visitor simulation. PERF-01, 01A and 02 implemented; corrected on-device A/B measurements pending. Target 1,000 visitors at 60 FPS first, then explore 2,000–5,000.
+Measured PERF passes for crowds, rendering and construction responsiveness. PERF-01–06 foundations implemented; device/visual validation remains open. Prioritize PERF-07A construction and placement hitch reduction before PERF-07 controlled scale validation. Target 1,000 visitors at 60 FPS first, then explore 2,000–5,000.
 
 Build upon the existing GPT Theme Park rather than recreating it. Preserve gameplay, saves, stable IDs, close-up character geometry, appearance variety, mobility aids, seating and ride poses. Follow the existing modular renderer, model and simulation contracts. Keep normal desktop/mobile behavior, offline caching and reduced-motion support. Do not introduce per-guest draw calls or a second gameplay engine. Measure each change in the existing desktop profiler with identical settings, camera, population and simulation conditions. Keep a reversible comparison path for experimental rendering, preserve WebGL fallback and report actual measurements and verification limitations. Do not reduce character triangles globally or optimize visitor AI speculatively. Keep documentation, cache versions and tests current.
 
@@ -1026,6 +1026,45 @@ Next action: reload v0.5.166 or later, spawn 500 guests, maintain a comparable p
 
 - Introduce high/medium/low character model detail profiles based on projected screen size with hysteresis. Preserve current close-up models, visible selected guests, ride passengers and accessibility cues; simplify distant silhouettes and animation only where indistinguishable at normal viewing distance.
 - Reuse shared character geometry and model cache; avoid changing simulation, appearance identity or global graphics quality. Verify smooth transitions, camera zoom, mobile, selection and performance, with separate per-LOD counts and triangle totals. Make thresholds configurable and benchmark against full detail.
+
+### PERF-07A — Construction & placement optimization
+
+**Planned** · `perf-07a`
+
+- Address placement hitches independently of crowd performance. Current source inspection shows one global park revision invalidates large static meshes, ride and water meshes, access markers, navigation and facility/staff synchronization; completing staggered placement effects can also rebuild the static batch. Treat these as measured hypotheses, not confirmed device timings.
+- Preserve immediate placement transactions, pricing, occupancy, undo, saves, visitor routing, queue connectivity, construction and cosmetic animations. Keep modules isolated and execute the four sub-phases in order before final PERF-07 scale validation. Compare identical small and populated parks; record single trees, staggered rows, plaza/garden/queue paths and Splash Ride extensions with motion on/off.
+
+#### PERF-07A.1 — Scoped invalidation & placement profiling
+
+**Planned** · `perf-07a-1`
+
+- Instrument placement transactions outside the frame loop and render-side rebuilds separately: model validation/commit, occupancy, graph and facilities/staff synchronization, queue/access updates, static mesh generation/packing/upload, moving ride and water mesh generation. Report per-event duration, rebuild counts, bytes uploaded and maximum/p95 frame intervals; avoid overhead when diagnostics are disabled.
+- Replace unnecessary global invalidation with explicit shared change domains and revisions. Scenery placement updates occupancy and local scenery influence without rebuilding unchanged public navigation or ride meshes; only resync dependent systems when their inputs change. Track/path changes still invalidate all truly dependent queues, facilities and routes. Preserve synchronous gameplay correctness, reset/load/relocate/demolish/construction completion and fallback behavior.
+- Add focused tests proving unrelated revisions do not advance, required dependencies do advance, and routing, access, staff, saves and animation behavior remain intact. Capture before/after single and row placements; report actual measured results.
+
+#### PERF-07A.2 — Chunk-based static mesh caching
+
+**Planned** · `perf-07a-2`
+
+- Introduce a reusable spatial static-mesh cache with bounded chunk size and dirty-chunk tracking; reuse the registered placed-model builders and existing buffer lifecycle. Rebuild and upload only chunks affected by placement, removal, relocation, completion or dependent neighboring geometry; handle multi-tile footprints, queue/access geometry, selection, shadows and detail-profile changes conservatively.
+- Keep moving meshes and temporary placement effects separate. Preserve world transforms, lighting, material attributes, render ordering and appearance; dispose invalid GPU resources on load, menu, context loss and quality changes. Avoid one draw call per asset and tune chunk size against draw-call, CPU, upload and memory measurements.
+- Verify geometry and shadow parity, boundary-spanning assets, path connectivity visuals and repeated edits. Benchmark the same single-tree and path edits in small and large parks, including zoom changes and mobile.
+
+#### PERF-07A.3 — Scenery & path animation completion
+
+**Planned** · `perf-07a-3`
+
+- Keep existing growth/drop/path animations, staggered timing, reduced-motion behavior and positional audio. Reuse cached temporary meshes and shader/pose updates; do not regenerate unchanged geometry each animation frame.
+- Transfer completed scenery and path effects into affected static chunks only, coalescing dirty updates within the same frame where safe. Prevent full-park rebuilds when individual staggered trees or path batches finish; ensure no missing/duplicate geometry, flashes, delayed gameplay occupancy or stale buffers.
+- Test single/row planting, long paths, queue paths, overlapping effects, paused parks, motion toggles and load/reset. Measure placement frame spikes and completion frame spikes independently.
+
+#### PERF-07A.4 — Custom track meshes & preview caching
+
+**Planned** · `perf-07a-4`
+
+- Cache Splash Ride channel, support/bank and water geometry by stable ride identity, route revision, model detail and relevant neighboring occupancy/path changes. Rebuild only affected custom rides; do not regenerate unrelated ride meshes or static chunks. Reuse shared track/model builders and preserve intersection handling, bridges, water flow, station/queue connections, undo and completion.
+- Cache identical track placement previews by ride/route revision, target tile and relevant occupancy/path state; reuse route validation and preview results while the cursor remains on the same tile. Invalidate whenever an input changes; keep preview and committed geometry consistent.
+- Benchmark short and long custom tracks with repeated cursor movement and segment additions, undo, intersections and path crossings. If intersection geometry remains expensive, profile it before introducing spatial acceleration. Validate correct meshes, water direction, ride behavior, desktop/mobile controls and save/load.
 
 ### PERF-07 — Measured follow-up & scale validation
 

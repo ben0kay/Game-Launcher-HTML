@@ -23,3 +23,11 @@ assert.equal(idea.subphases.map(x=>x.id).join(','),'pov-01,pov-02,pov-03,pov-04,
 assert(api.ideaPrompt(park,idea.subphases[0],p,[idea]).includes(park.ideasInstructionPrefix));
 assert(app.includes('el("details","ideas-subphases")')&&app.includes('renderIdeaPhaseCard(g,path,child'));
 console.log('Nested phase keys, progress, prompt context and POV catalogue verified.');
+
+const perf=park.ideas.find(x=>x.id==='gpt-park-performance'),placement=perf.phases.find(x=>x.id==='perf-07a');
+assert(placement);assert.equal(placement.subphases.map(x=>x.id).join(','),'perf-07a-1,perf-07a-2,perf-07a-3,perf-07a-4');
+assert(perf.phases.indexOf(placement)<perf.phases.findIndex(x=>x.id==='perf-07'));
+const perfRoadmap=read('games/gpt-theme-park/ROADMAP.md');
+for(const entry of [placement,...placement.subphases]){assert(perfRoadmap.includes(entry.title));for(const item of entry.items)assert(perfRoadmap.includes(item));}
+for(const child of placement.subphases)assert(api.ideaPrompt(park,child,perf,[placement]).includes('Parent phase: '+placement.title));
+console.log('PERF-07A placement subphases and mirrored roadmap verified.');
