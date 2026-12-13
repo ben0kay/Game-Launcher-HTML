@@ -1,6 +1,11 @@
 'use strict';
 const ParkCrowdRenderer=(()=>{
  const visibleGuest=g=>!(g.externalDelay>0)&&(g.stage!=='shopInside'||g.shopSeat!=null)&&g.stage!=='staffResting'&&!g.staffInterior&&!g.hidden;
+ // Conservative local sphere encloses current standing/seated bodies, walking
+ // offsets, wheelchairs and held tools. Orthonormal ride bases preserve it.
+ // Extend the envelope and regression tests for future larger character art.
+ const characterRadius=g=>Number.isFinite(g.scale)&&g.scale>0?2.5*Math.max(1,g.scale):Infinity;
+ const inView=(g,test)=>!test||test(g.x,g.y??0,g.z,characterRadius(g));
  function create(buffers,usage,Geometry,Templates,{vertexStride,gpuStride,writeNormal}){
  const {createBuffer,bufferUpload}=buffers;
  let mesh;
@@ -93,15 +98,19 @@ const ParkCrowdRenderer=(()=>{
    }
   }
  }
- function upload(guests,animate,directional,prof,optimized=true){
+ function upload(guests,animate,directional,prof,optimized=true,frustum=null){
   const mark=prof?.mark();
-  people.length=0;templates.length=0;active.clear();let count=0;
+  people.length=0;templates.length=0;active.clear();let count=0,eligible=0,culled=0;
   for(const g of guests){
    active.add(g.id);if(!visibleGuest(g))continue;
-   const t=guestTemplate(g);people.push(g);templates.push(t);count+=t.length/vertexStride*gpuStride;
+   eligible++;if(!inView(g,frustum)){culled++;continue}
+   people.push(g);
   }
-  // Keep templates while a guest is temporarily inside a building.
+  // Retain off-screen and temporarily hidden guests; prune only departures.
   characterTemplates.prune(active);
+  for(const g of people){const t=guestTemplate(g);templates.push(t);count+=t.length/vertexStride*gpuStride}
+  prof?.count('eligiblePeople',eligible);prof?.count('culledPeople',culled);
+  if(!count){if(mesh)mesh.count=0;prof?.end('crowd',mark);return mesh??null}
   guests=people;
   if(crowdData.length<count){crowdData=new Float32Array(Math.max(count,crowdData.length*2,1024));crowdBytes=new Uint8Array(crowdData.buffer)}
   if(optimized)packOptimized(guests,templates,animate,directional);else packOriginal(guests,templates,animate,directional);
@@ -113,6 +122,6 @@ const ParkCrowdRenderer=(()=>{
  }
  return {upload,clear:characterTemplates.clear};
  }
- return {create,visibleGuest};
+ return {create,visibleGuest,characterRadius,inView};
 })();
 if(typeof module!=='undefined')module.exports=ParkCrowdRenderer;

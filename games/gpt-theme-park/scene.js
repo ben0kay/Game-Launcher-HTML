@@ -302,7 +302,7 @@ const ParkScene=(()=>{
  if(showGrid)overlay(accessMesh);
  if(fx)mesh(fxMesh,0,fx.progress);
  if(ghost)overlay(ghostMesh);
- if(guests.length&&diag?.crowd!==false)mesh(crowd.upload(guests,animate&&diag?.walking!==false,directional,prof,diag?.optimizedCrowd!==false));else crowd.clear();
+ if(guests.length&&diag?.crowd!==false)mesh(crowd.upload(guests,animate&&diag?.walking!==false,directional,prof,diag?.optimizedCrowd!==false,diag?.offscreenCulling===false?null:view.sphereVisibility(size.w,size.h)));else crowd.clear();
  buffers.setProfiler?.(null);
  return Math.round(triangles);
 

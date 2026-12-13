@@ -9653,7 +9653,7 @@ const GAMES = [
       {
         "id": "gpt-park-performance",
         "title": "Major Plan 9 — Large Crowds & Rendering Performance",
-        "description": "Eight measured PERF passes prioritizing character rendering, preserving close-up detail and visitor simulation. PERF-01, 01A and 02 implemented; corrected on-device A/B measurements pending. Target 1,000 visitors at 60 FPS first, then explore 2,000–5,000.",
+        "description": "Eight measured PERF passes prioritizing character rendering, preserving close-up detail and visitor simulation. PERF-01, 01A, 02 and 03 implemented; corrected on-device A/B measurements pending. Target 1,000 visitors at 60 FPS first, then explore 2,000–5,000.",
         "preamble": "Build upon the existing GPT Theme Park rather than recreating it. Preserve gameplay, saves, stable IDs, close-up character geometry, appearance variety, mobility aids, seating and ride poses. Follow the existing modular renderer, model and simulation contracts. Keep normal desktop/mobile behavior, offline caching and reduced-motion support. Do not introduce per-guest draw calls or a second gameplay engine. Measure each change in the existing desktop profiler with identical settings, camera, population and simulation conditions. Keep a reversible comparison path for experimental rendering, preserve WebGL fallback and report actual measurements and verification limitations. Do not reduce character triangles globally or optimize visitor AI speculatively. Keep documentation, cache versions and tests current.",
         "phases": [
           {
@@ -9682,7 +9682,7 @@ const GAMES = [
           },
           {
             "id": "perf-03",
-            "title": "PERF-03 — Off-screen character culling",
+            "title": "PERF-03 — Off-screen character culling (implemented v0.5.171)",
             "items": [
               "Use the existing rendering/camera.js projection/frustum and conservative world-space bounds for visitors, staff, mobility aids and elevated/rotated ride passengers. Cull off-screen meshes before template packing or GPU submission; keep simulation, selection and route logic independent. Avoid per-vertex culling and visible popping at screen edges.",
               "Keep caches for off-screen guests and prune departed guests only. Report eligible, frustum-culled and submitted people and character triangles. Add reversible comparison toggle if useful. Validate all zooms, orientations, camera motion, portrait and future POV compatibility; measure overview and zoomed-in captures."

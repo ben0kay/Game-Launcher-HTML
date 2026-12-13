@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-12-gpt-theme-park-perf03","date":"2026-12-12","area":"Arcade","summary":"GPT Theme Park adds conservative off-screen character culling and profiler comparison counters in PERF-03.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-12-gpt-theme-park-perf-plan9","date":"2026-12-12","area":"Arcade","summary":"GPT Theme Park Ideas adds Major Plan 9 for large-crowd rendering performance, retaining the profiler evidence and eight ordered PERF phases.","href":"arcade.html"},
   {"id":"2026-12-12-arcade-idea-subphases","date":"2026-12-12","area":"Arcade","summary":"Expansion Ideas supports collapsible, independently copyable subphases with saved completion; GPT Theme Park Idea 03 adds five planned POV camera passes.","href":"arcade.html"},
   {"id":"2026-12-12-gpt-theme-park-vis08c1","date":"2026-12-12","area":"Arcade","summary":"GPT Theme Park separates GPU buffer lifecycle management and splits the VIS-08C roadmap into two focused passes.","href":"arcade.html"},

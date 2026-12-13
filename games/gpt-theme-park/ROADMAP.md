@@ -991,7 +991,7 @@ Next action: reload v0.5.166 or later, spawn 500 guests, maintain a comparable p
 
 ### PERF-03 — Off-screen character culling
 
-**Planned** · `perf-03`
+**Implemented v0.5.171; on-device A/B verification outstanding** · `perf-03`
 
 - Use the existing rendering/camera.js projection/frustum and conservative world-space bounds for visitors, staff, mobility aids and elevated/rotated ride passengers. Cull off-screen meshes before template packing or GPU submission; keep simulation, selection and route logic independent. Avoid per-vertex culling and visible popping at screen edges.
 - Keep caches for off-screen guests and prune departed guests only. Report eligible, frustum-culled and submitted people and character triangles. Add reversible comparison toggle if useful. Validate all zooms, orientations, camera motion, portrait and future POV compatibility; measure overview and zoomed-in captures.
@@ -1118,3 +1118,5 @@ Temporary desktop debug tools (v0.5.161): isolated debug.js panel, cash grant, s
 PERF-01 (v0.5.164): desktop-only live CPU profiler, capture/report and temporary diagnostic switches. Measure first; GPU execution timing not implemented. Further optimization pending measured captures.
 
 PERF-01A / PERF-02 (v0.5.166): single-owner RAF scheduling, unique frame interval statistics with duplicate counters, optimized CPU crowd packing and reference toggle. No triangle reduction; focused parity tests. PERF-03 off-screen culling, PERF-04 GPU instancing foundation, PERF-05 GPU animation/appearance, PERF-06 LOD, PERF-07 measured follow-up remain planned.
+
+PERF-03 (v0.5.171): conservative orthographic character culling before template lookup/packing/upload, off-screen cache retention, zero-survivor upload skip, profiler switch and counters. No simulation or shadow changes; PERF-04 remains planned. Focused projection and buffer regression passed; real device tests outstanding.
