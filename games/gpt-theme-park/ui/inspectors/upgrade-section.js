@@ -18,11 +18,11 @@ const ParkInspectorUpgrades=(()=>{
   return [{
    id:'building-upgrades',root:'upgrade-inspector',
    matches:({b})=>!!M.upgradeState&&M.upgrades.forAsset(b.id).length>0,
-   paint({b,state}){
+   paint({b,state,crew}){
     const rows=M.upgradeState.rows(state,b);
     for(const [i,row] of rows.entries()){
      const n=nodes[i]??(nodes[i]=make());
-     n.root.hidden=false;
+     n.root.hidden=false;n.button.hidden=false;
      n.root.dataset.state=row.state;
      if(row.state==='undiscovered'){
       set(n.heading,'🔒 Unknown upgrade');set(n.detail,'Discover designs through research.');
@@ -33,14 +33,15 @@ const ParkInspectorUpgrades=(()=>{
      const lines=[row.description,'Blueprint: '+(row.acquired?'Owned':money(row.blueprintFee))+
       ' · Installation: '+money(row.installationCost)+' · '+row.duration+' game min'];
      if(row.state==='blocked')lines.push(reasons[row.reason]??'Other requirements unmet');
-     if(row.state==='installing')lines.push(row.progress+'% complete · Paid '+money(row.paidCost));
+     if(row.state==='installing')lines.push((crew?.retrofitInfo?.(b)?.status??'Retrofit pending')+' · '+row.progress+'% complete · Paid '+money(row.paidCost));
      for(const stat of row.stats)lines.push((labels[stat.key]??stat.key)+': '+percent(stat.current)+(row.state==='installed'?'':stat.proposed===null?' · Preview unavailable':' → '+percent(stat.proposed)));
      if(row.addsCapability)lines.push('Functional upgrade');
      if(row.addsVisual)lines.push('Visual changes on supported models');
      set(n.detail,lines.join(' · '));
-     set(n.button,row.state==='available'?'Installation coming in RES-08':row.state==='discovered'?'Review blueprint':'View research');
-     n.button.disabled=row.state==='available';
-     n.button.onclick=row.state==='available'?null:()=>actions.openUpgradeResearch(row.blueprint);
+     set(n.button,row.state==='available'?'Install upgrade − '+money(row.installationCost):row.state==='discovered'?'Review blueprint':'View research');
+     n.button.disabled=row.state==='installing'||row.state==='installed';
+     n.button.hidden=n.button.disabled;
+     n.button.onclick=row.state==='available'?()=>actions.installUpgrade(b,row.id):()=>actions.openUpgradeResearch(row.blueprint);
     }
     // Remove stale names and handlers when switching from a discovered asset to a hidden one.
     for(let i=rows.length;i<nodes.length;i++){

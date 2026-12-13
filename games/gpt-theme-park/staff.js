@@ -6,6 +6,7 @@ const ParkStaff=(()=>{
  const R=typeof ParkRides!=='undefined'?ParkRides:require('./rides.js');
  const ResearchPosts=typeof ParkResearchPosts!=='undefined'?ParkResearchPosts:require('./simulation/staff/research-posts.js');
  const JobRegistry=typeof ParkStaffJobs!=='undefined'?ParkStaffJobs:require('./simulation/staff/job-registry.js');
+ const Retrofit=typeof ParkRetrofit!=='undefined'?ParkRetrofit:require('./simulation/progression/retrofit.js');
  const RideRepairs=typeof ParkRideRepairs!=='undefined'?ParkRideRepairs:require('./simulation/staff/ride-repairs.js');
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
 
@@ -47,11 +48,12 @@ const ParkStaff=(()=>{
   return false;
  }
 
- function create(state,random=Math.random,{jobProviders=[],repairPolicy}={}){
+ function create(state,random=Math.random,{jobProviders=[],repairPolicy,onRetrofitComplete=()=>{},retrofitSites=[]}={}){
   let net=V.graph([]),builds=[],lounges=new Map(),rideOperations,dispatchIn=0;
   const research=ResearchPosts.create(M,R);
   const repairs=repairPolicy?RideRepairs.create(M,repairPolicy):defaultRepairs;
-  const providers=JobRegistry.create(M.staffRoles,[repairs.provider,research.provider,...jobProviders]);
+  const retrofit=Retrofit.create(M,state,onRetrofitComplete,[Retrofit.rideSite,...retrofitSites]);
+  const providers=JobRegistry.create(M.staffRoles,[repairs.provider,research.provider,retrofit.provider,...jobProviders]);
   const jobs=new Set();
   const providerJobs=new Map(providers.map(provider=>[provider.id,new Map()]));
   const workers=[];
@@ -299,8 +301,9 @@ const ParkStaff=(()=>{
   function dispatch(){
    refreshJobs();
    const available=workers.filter(w=>!w.hidden&&!w.job&&!w.rest);
+   const exclusive=new Set([...jobs].filter(job=>job.worker&&job.provider.exclusiveBuilding).map(job=>job.target.build));
    for(const provider of providers)for(const job of providerJobs.get(provider.id).values()){
-    if(job.worker||!job.target.route)continue;
+    if(job.worker||!job.target.route||(provider.exclusiveBuilding&&exclusive.has(job.target.build)))continue;
     let winner=null,best=Infinity;
     for(const worker of available){
      if(worker.job||!provider.roleIds.includes(worker.roleId)||
@@ -310,6 +313,7 @@ const ParkStaff=(()=>{
      if(eta<best){winner=worker;best=eta;}
     }
     if(!winner)continue;
+    if(provider.exclusiveBuilding)exclusive.add(job.target.build);
     job.worker=winner;winner.job=job;job.phase='approach';job.index=0;
    }
   }
@@ -414,7 +418,20 @@ const ParkStaff=(()=>{
    return [...jobs.values()].filter(job=>job.provider.id===research.provider.id&&job.phase==='work'&&job.target.safe()).map(job=>job.worker);
   }
 
-  return {workers,sync,hire,setPatrol,tick,loungeInfo,eject,protects,protectsAccess,repairInfo,researchWorkers,researchTeam,researchInfo:build=>research.info(build,jobs)};
+  function dismiss(worker){
+   const index=workers.indexOf(worker),recordIndex=state.staff?.indexOf(worker?.record)??-1;
+   if(index<0||recordIndex<0)return false;
+   if(worker.job)releaseJob(worker.job);
+   workers.splice(index,1);state.staff.splice(recordIndex,1);dispatchIn=0;
+   return true;
+  }
+  function requestRetrofit(build,id){
+   const result=retrofit.request(build,id,rideOperations);
+   if(result.ok)dispatchIn=0;
+   return result;
+  }
+  const retrofitInfo=build=>retrofit.info(build,rideOperations,providerJobs.get(Retrofit.id).get(build));
+  return {workers,sync,hire,dismiss,setPatrol,tick,requestRetrofit,retrofitInfo,retrofitBuildings:()=>retrofit.pending.values(),loungeInfo,eject,protects,protectsAccess,repairInfo,researchWorkers,researchTeam,researchInfo:build=>research.info(build,jobs)};
  }
  return {create,walkingPace,activity,roster,location,repairMinutes:defaultRepairs.minutes};
 })();

@@ -1,7 +1,7 @@
 'use strict';
 
 const ParkInspectorRides=(()=>{
- const closedLabels={closed:'Closed',broken:'Broken down',hazard:'Hazard closure'};
+ const closedLabels={closed:'Closed',broken:'Broken down',hazard:'Hazard closure',retrofit:'Retrofit shutdown'};
  function create({$,text,M,C,doc,paint,actions,constructionETA}){
   function rideStatus({b,i,r,construction,stateName}){
    if(stateName==='closing')return r.phase==='running'?'Finishing current ride':'Clearing the queue';

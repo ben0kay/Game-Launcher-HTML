@@ -7,7 +7,7 @@ const ParkStructureInspector=(()=>{
  const Research=typeof ParkInspectorResearch!=='undefined'?ParkInspectorResearch:require('./research-section.js');
  const Upgrades=typeof ParkInspectorUpgrades!=='undefined'?ParkInspectorUpgrades:require('./upgrade-section.js');
  const Rides=typeof ParkInspectorRides!=='undefined'?ParkInspectorRides:require('./attraction-sections.js');
- const stateLabels={active:'Active',closed:'Closed',hazard:'Hazard closure',broken:'Broken down',
+ const stateLabels={active:'Active',closed:'Closed',hazard:'Hazard closure',broken:'Broken down',retrofit:'Retrofit',
   construction:'Under construction',setup:'Awaiting access'};
  function create({document:doc,model:M,carnival:C,getBuilding,getRuntime,preview,constructionETA,actions}){
   const $=id=>doc.getElementById(id),panel=$('structure-panel'),sections=new Map(),activeSections=new Set();

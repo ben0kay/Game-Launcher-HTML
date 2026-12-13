@@ -23,7 +23,7 @@ function verify(Registry,AssetRegistry,assets,research,milestones,live){
   milestone:{...base(),requirements:'milestone:peak_visitors_10'},
   specific:{...base(),compatibility:{assets:['coaster']}}};
  const reg=make(defs);
- check(Registry.create(items,{research:research.technologies,milestone:milestones},live).all.length===0,'Live catalogue stays empty');
+ check(Registry.create(items,{research:research.technologies,milestone:milestones},live).get('rapid_loading')?.effects.stats.boardingSpeedMultiplier===1.2,'First live loading upgrade is registered');
  check(reg.forAsset('coaster').length>=6,'Multiple compatible upgrades');
  check(reg.forAsset('splash').some(e=>e.id==='track'),'Track trait');
  check(!reg.forAsset('coaster').some(e=>e.id==='track'),'Preset track not custom track');

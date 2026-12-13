@@ -13,7 +13,7 @@ const ParkRideRepairs=(()=>{
   const severity=build=>1+policy.maxExtraSeverity*Math.max(0,Math.min(1,((M.items[build.id]?.cost??0)-policy.severityFrom)/policy.severityRange));
   const minutes=(build,worker)=>policy.minutes*severity(build)*(worker?skill(worker.stars):1);
   const provider={
-   id:'ride-repair',roleIds:['mechanic'],label:'Repairing',
+   id:'ride-repair',roleIds:['mechanic'],label:'Repairing',exclusiveBuilding:true,
    sites:(_builds,rides)=>rides?.values()??[],
    target(ride){
     const build=ride.build;

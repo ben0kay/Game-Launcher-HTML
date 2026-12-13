@@ -1,7 +1,7 @@
 'use strict';
 
 const ParkInspectorShared=(()=>{
- const closureLabels={manual:'Manual closure',breakdown:'Breakdown',hazard:'Hazard'};
+ const closureLabels={manual:'Manual closure',breakdown:'Breakdown',hazard:'Hazard',retrofit:'Retrofit shutdown'};
  function create({$,text,M,paint,actions}){
   function priceSection(capability,id){
    const root=id+'-control';

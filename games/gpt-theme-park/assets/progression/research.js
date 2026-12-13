@@ -22,6 +22,10 @@ const ParkResearchDefinitions=Object.freeze({
    title:'Ferris wheel design',field:'rides',description:'An observation wheel blueprint with colourful gondolas.',
    work:3600,weight:1,acquisitionFee:1200
   },
+  engineering_rapid_loading:{
+   title:'Rapid loading controls',field:'engineering',description:'A station controller that shortens the wait before dispatch.',
+   work:4200,weight:1,acquisitionFee:1400
+  },
   unlock_kraken:{title:'Kraken design',field:'rides',description:'A fearsome eight-tentacle sea-monster ride with synchronized lifting mechanisms.',work:5400,weight:1,acquisitionFee:2400,prerequisites:'blueprint:unlock_ferris_wheel'}
  })
 });

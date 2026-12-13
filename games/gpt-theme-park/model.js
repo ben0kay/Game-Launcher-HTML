@@ -492,8 +492,8 @@ const ParkModel=(function createForMap(definition){
  const maintenanceFactor=value=>1-(value-50)/100;
  const rideHappinessMultiplier=b=>conditionRating(b).happiness;
  const breakdownThreshold=b=>items[b.id]?.carnival?.maintenance.threshold??40;
- const isDown=b=>!!b&&(b.open===false||b.breakdown===true||b.hazard===true||!!(items[b.id]?.carnival&&condition(b)<breakdownThreshold(b)));
- function downReasons(b){return shutdownReasons.filter(reason=>reason==='manual'?b.open===false:reason==='breakdown'?b.breakdown===true||!!(items[b.id]?.carnival&&condition(b)<breakdownThreshold(b)):b.hazard===true)}
+ const isDown=b=>!!b&&(b.open===false||b.breakdown===true||b.hazard===true||!!b.upgradeWork||!!(items[b.id]?.carnival&&condition(b)<breakdownThreshold(b)));
+ function downReasons(b){const reasons=shutdownReasons.filter(reason=>reason==='manual'?b.open===false:reason==='breakdown'?b.breakdown===true||!!(items[b.id]?.carnival&&condition(b)<breakdownThreshold(b)):b.hazard===true);if(b.upgradeWork)reasons.push('retrofit');return reasons}
  function setDownReason(b,reason,active){
   if(!maintainable(b)||!shutdownReasons.includes(reason))return false;
   if(reason==='manual')b.open=!active;
@@ -552,6 +552,7 @@ const ParkModel=(function createForMap(definition){
   if(operation?.evacuating||(isDown(b)&&(operation?.queue?.length||operation?.riders?.length)))return 'closing';
   if(operation?.broken||downReasons(b).includes('breakdown'))return 'broken';
   if(b.hazard===true)return 'hazard';
+  if(b.upgradeWork)return 'retrofit';
   if(b.open===false)return 'closed';
   if(constructing(b))return 'construction';
   if(operation&&!operation.ready)return 'setup';
@@ -648,7 +649,7 @@ const ParkModel=(function createForMap(definition){
   return {ok:true,reason:publicNeighbors(s,map,tiles.at(-1)).length?'Connect to public path':'Extend queue',f,tiles,count:tiles.length,cost};
  }
  function placeQueue(s,a,b){const r=queuePlan(s,a,b);if(r.ok){s.builds.push(...r.tiles);s.cash-=r.cost}return r}
- function removalReason(s,b){if(b?.id==='queue'&&queueChain(s,b.owner).at(-1)!==b)return 'Remove queue from its free end';if(items[b?.id]?.ports&&queueChain(s,ownerKey(b)).length)return 'Remove the ride queue from its end first';return ''}
+ function removalReason(s,b){if(b?.upgradeWork)return 'Finish the paid retrofit before removing this building';if(b?.id==='queue'&&queueChain(s,b.owner).at(-1)!==b)return 'Remove queue from its free end';if(items[b?.id]?.ports&&queueChain(s,ownerKey(b)).length)return 'Remove the ride queue from its end first';return ''}
  function remove(s,x,z){if(!inside(x,z))return false;const n=removalIndex(s,x,z);if(n===undefined||removalReason(s,s.builds[n]))return false;s.builds.splice(n,1);return true}
  // Pure selection and dependency planning: no mutation until the UI confirms.
  // A rectangle includes both occupancy layers and entire intersected objects.
@@ -663,6 +664,7 @@ const ParkModel=(function createForMap(definition){
   const live=new Set(s.builds),chosen=new Set(objects);
   if(!chosen.size)return fail('Nothing to remove');
   for(const b of chosen)if(!live.has(b))return fail('Selection changed · Select again');
+  if([...chosen].some(b=>b.upgradeWork))return fail('Finish paid retrofits before demolishing their buildings');
   const owners=new Set([...chosen].filter(b=>items[b.id]?.ports).map(ownerKey));
   let attached=0;
   for(const b of s.builds)if(b.id==='queue'&&owners.has(b.owner)&&!chosen.has(b)){chosen.add(b);attached++}
@@ -676,6 +678,7 @@ const ParkModel=(function createForMap(definition){
  const moveEdits=new WeakMap();
  function prepareStructureEdit(s,b,{move=false}={}){
   if(!s.builds.includes(b))return {ok:false,reason:'Select a placed object'};
+  if(move&&b.upgradeWork)return {ok:false,reason:'Finish the paid retrofit before moving this building'};
   if(b.id==='queue'&&move&&removalReason(s,b))return {ok:false,reason:'Move queues from the free end'};
   const owner=b.id==='queue'?b.owner:items[b.id].ride?ownerKey(b):null;
   const firstOrder=b.id==='queue'?b.order:0;
@@ -686,6 +689,7 @@ const ParkModel=(function createForMap(definition){
  }
  function structureMovePlan(s,b,t,rot=b?.rot,edit=prepareStructureEdit(s,b,{move:true}),lockRotation=false){
   if(!s.builds.includes(b))return {ok:false,reason:'Select a placed object'};
+  if(b.upgradeWork)return {ok:false,reason:'Finish the paid retrofit before moving this building'};
   if(!edit?.ok)return edit||{ok:false,reason:'Select a placed object'};
   const prepared=moveEdits.get(edit);
   if(prepared?.park!==s||prepared.build!==b||prepared.source!==s.builds)return {ok:false,reason:'Select a placed object'};
