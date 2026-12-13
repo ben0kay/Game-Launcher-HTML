@@ -9387,6 +9387,64 @@ const GAMES = [
                 ]
               }
             ]
+          },
+          {
+            "id": "gpt-park-extra-25",
+            "title": "Idea 25 — Player-built roller coasters",
+            "items": [
+              "Build a new custom coaster using a station and player-placed pillars with adjustable height, pitch (grade), yaw (horizontal swivel) and bank (sideways tilt). Generate smooth rails and supports between pillars using the existing 3D Track Core. Keep Skyloop and Splash Ride unchanged.",
+              "Complete or reconcile CORE-12 and CORE-13C/D before live operation. Reuse the existing placement, ride motion, queue, construction, maintenance, access and save contracts; extend track profiles instead of introducing a parallel coaster engine. Coordinate caching with PERF-07A.4. Initial scope: one train, hills, drops, banked curves and clearance-validated elevated crossings; inversions and multiple trains are later options."
+            ],
+            "subphases": [
+              {
+                "id": "coaster-01",
+                "title": "COASTER-01 — Station & reusable track profiles",
+                "items": [
+                  "Audit ParkTrackCore, ParkTrack, track presets, custom-track model builders, placement/save transactions and shared ride motion. Register a distinct coaster station and a validated 3D track profile with stable IDs, station anchors, train slots, configurable bounds, costs and supported editor parameters. Route profile-specific planning, serialization, occupancy and mesh generation through shared adapters; preserve Splash's existing 2D route data and Skyloop's authored circuit exactly.",
+                  "Reuse asset definitions, catalogue/preview, construction stages, entrance/exit ports, research and maintenance contracts. Keep unfinished circuits unavailable; use shared CORE-13 readiness and CORE-12 access rather than a coaster-specific open/close system. Add baseline parity fixtures before extracting code."
+                ]
+              },
+              {
+                "id": "coaster-02",
+                "title": "COASTER-02 — Pillar editor & desktop/mobile controls",
+                "items": [
+                  "Extend the existing track tool and placement registry with pillar position, adjustable height, pitch, yaw and bank, optional auto-aligned heading/grade and reset controls. Place a pillar, preview the smooth next span, adjust selected draft pillars, undo and resume a saved draft. Show valid/invalid ghost geometry, proposed cost and clear rejection reasons. Keep compact portrait sliders/step controls and existing mouse/touch navigation; no separate editor camera or input system.",
+                  "Use bounded pillar counts and spacing, finite angles/heights and deterministic quantization. Cache the committed draft and reuse unchanged samples; coalesce cursor/slider updates to at most one dirty preview per rendered frame and skip unchanged inputs. Keep preview work local and bounded, never rebuild public navigation, provider records or the entire park mesh just because a cursor or slider moves."
+                ]
+              },
+              {
+                "id": "coaster-03",
+                "title": "COASTER-03 — Procedural rails, supports & cached geometry",
+                "items": [
+                  "Use Track Core pillarSegment/pillarPath for cubic spans and continuous tangent/bank interpolation. Generate rail pairs, ties, supports and cross-bracing from the same sampled centerline and orientation frames. Reuse shared geometry/material helpers, construction timeline and positional placement cues. Match track/train gauge, station loading pose and support footing geometry; no terrain edits or dynamic rigid-body simulation.",
+                  "Cache samples and static meshes by track identity/revision and geometry profile. Rebuild only changed/adjacent spans and affected mesh chunks where practical; merge/batch rails and supports rather than one draw call per pillar or tie. Bound samples by curvature and length, reuse typed arrays and GPU buffers, and release replaced buffers. Low-detail distant ties/supports and preview quality should reuse existing culling/LOD settings; preserve a consistent authoritative curve for gameplay across graphics settings."
+                ]
+              },
+              {
+                "id": "coaster-04",
+                "title": "COASTER-04 — Clearance, validation & construction economy",
+                "items": [
+                  "Validate complete sampled curves, not only pillar endpoints or chords: land ownership and bounds, minimum bend radius, grade/bank limits and smooth transitions, station alignment, track/support clearance, guest/vehicle envelope and separation at elevated crossings. Initially reject unsupported or ambiguous collisions; do not allow loops or inversions yet. Permit paths below sufficiently high track only where support bases, full envelope and existing access remain clear. Distinguish ground footprint/support occupancy from elevated rail clearance.",
+                  "Use revision-keyed tile/chunk spatial indexes with vertical interval/envelope candidates and bounded narrow-phase checks, not all-pairs span scans per frame. Update indexes only for committed edits and invalidate affected bounds on changes. Revalidate at commit and before circuit completion; calculate cost from declared length/height/support rules, charge once, support undo/refunds consistently, reject invalid/over-budget builds without mutation. Preserve path connectivity, construction protection, save compatibility and existing placement semantics."
+                ]
+              },
+              {
+                "id": "coaster-05",
+                "title": "COASTER-05 — Compiled train operation & shared ride lifecycle",
+                "items": [
+                  "Compile a valid closed 3D circuit once per committed route revision using Track Core arc-length/orientation/time tables and station alignment. Select a reusable custom-coaster motion adapter with the compiled circuit instead of Skyloop's hardwired preset or Splash's boat pose. Reuse car meshes, boarding slots, shared seat transforms, passenger POV, queue and exit access, dispatch, prices, condition, repair/retrofit and safe evacuation. Start with a single train and a bounded grade-dependent lift/descent/braking speed profile, not full physics.",
+                  "Use cached distance/time lookup and shared per-car pose sampling; avoid per-passenger spline compilation, independent camera paths or duplicate physics. Keep train, riders and camera synchronized across graphics quality, pause and accelerated time. Prevent admissions while incomplete/constructing/disconnected/closed; finish or evacuate occupied rides safely via CORE-13. No live editing of occupied circuits; preserve completed paid work and normal maintenance semantics."
+                ]
+              },
+              {
+                "id": "coaster-06",
+                "title": "COASTER-06 — Saves, editing, optimization & regression verification",
+                "items": [
+                  "Persist only validated compact pillar/control data, profile ID and durable construction/payment state; derive meshes, clearance index and compiled motion on load. Preserve legacy Splash and Skyloop saves unchanged. Safely resume incomplete circuits, close and drain before editing, validate demolition/relocation and access protection, and reject malformed or over-limit routes without silently losing paid progress.",
+                  "Profile short/long and multiple circuits during idle operation, cursor movement, slider drag, add/undo/edit, completion and load. Measure compile/validation time, navigation/provider rebuild counts, CPU/GPU mesh bytes, uploads, triangles, draw calls and frame/tick times on desktop and portrait mobile with representative crowds (1,000 then 2,000–5,000 as feasible). Compare against the same park without custom coasters; coordinate PERF-07A.4 rather than duplicate caches. Require zero routine track recompiles or mesh uploads while unchanged, no graph rebuild for elevated-only edits that do not change access/ground occupancy, and bounded local invalidation on actual changes. Test save/restore, invalid crossings, costs, staff repairs, closure and exact existing ride parity; report measured results and outstanding device tests before expanding scope."
+                ]
+              }
+            ]
           }
         ]
       },
