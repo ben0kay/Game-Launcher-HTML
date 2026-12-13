@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.216
+# GPT Theme Park — v0.5.217
 
 Major Plan 8 retirement: VIS-01–08 renderer modularisation is implemented; the completed VIS-08 plan is no longer an active Arcade Ideas path. Retain the historical summary and outstanding live browser/device verification in ROADMAP.md. Do not repeat the extraction; continue GFX and PERF in their existing plans and retain all renderer tests.
 
@@ -820,3 +820,6 @@ Shared gameplay limits: `simulation/limits.js` declares opt-in, immutable named 
 
 
 Queue preview counter: authoritative queue planning supplies current/proposed/maximum/over metadata, including rejected proposals. Existing cursor hint shows the total in red over the cap; placement status also shows the count for touch. No save or public path changes.
+
+
+Visitor Lab Queues tab: shared normalized queue tuning exposes tolerance multiplier, check interval and retry cooldown, plus the existing per-age patience setting. Read-only forecasts use real ride appeal and median starting patience, independent of gate connectivity. Display first abandonment-check threshold and conditional chance at test wait for all four ages. Applying changes affects new guest patience, new queue-entry tolerances, subsequent check intervals and exit cooldowns; existing stored thresholds stay intact. Defaults, saves, ride operation and other UI unchanged.

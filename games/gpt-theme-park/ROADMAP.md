@@ -1046,3 +1046,5 @@ VISITOR-03 review (v0.5.214): focused real-engine and browser regressions, debug
 Shared gameplay limits (v0.5.215): centralized opt-in registry, total 64-tile per-ride queue cap and unchanged public-path selection dimensions. Keep older over-limit saves valid, block extensions, derive messages and guide text from the rule. Add future limits only where a feature explicitly opts in.
 
 Shared limit UI (v0.5.216): optional queue total / maximum on the existing cursor hint and touch placement status, red overflow and authoritative commit rejection.
+
+VISITOR-03 queue tuning (v0.5.217): add Queues subtab with shared draft settings and read-only actual threshold/per-check forecasts for each age and selected ride. Session-only apply; existing queued thresholds preserved. No default balance change.

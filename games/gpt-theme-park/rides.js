@@ -25,7 +25,7 @@ const ParkRides=(()=>{
   return {pts,length};
  }
  function sample(l,s){const a=l.pts;s=Math.max(0,Math.min(l.length,s));let i=1;while(i<a.length-1&&a[i].s<s)i++;const p=a[i-1],q=a[i],t=(s-p.s)/Math.max(.00001,q.s-p.s);return {x:p.x+(q.x-p.x)*t,z:p.z+(q.z-p.z)*t,heading:Math.atan2(q.x-p.x,q.z-p.z)}}
- function create({random=Math.random}={}){
+ function create({random=Math.random,getQueueSettings=()=>Patience.balance}={}){
   let rides=new Map(),net=null,park=null;
   function sync(builds,network){
    net=network;park={builds};const map=M.occupancy(park),next=new Map();
@@ -121,7 +121,7 @@ const ParkRides=(()=>{
     return true;
    }
    if(r.queue.length>=r.queueCapacity||r.queue.at(-1)?.queueS<QUEUE_SPACING)return false;
-   g.stage='queue';g.rideId=r.id;g.node=null;g.target=null;g.queueS=0;g.quotedPrice=price(r);g.y=0;Patience.enter(g,r.def);Object.assign(g,sample(r.lane,0));r.queue.push(g);return true;
+   g.stage='queue';g.rideId=r.id;g.node=null;g.target=null;g.queueS=0;g.quotedPrice=price(r);g.y=0;Patience.enter(g,r.def,getQueueSettings());Object.assign(g,sample(r.lane,0));r.queue.push(g);return true;
   }
   function discharge(g,r){
    const p=center(M.tilePosition(r.exitKey));g.x=p.x;g.z=p.z;g.y=0;g.node=r.exitKey;g.target=null;g.previous=-1;g.stage='wandering';g.rideId=null;g.lastRide=r.id;g.ridesTaken=(g.ridesTaken||0)+1;Needs.applyEvent(g,{...Needs.events.rideEnjoyed,moodBonus:Needs.events.rideEnjoyed.moodBonus*M.rideHappinessMultiplier(r.build)});g.thought='enjoyed';g.cooldown=5;g.seat=-1;g.accessibleSeat=false;g.rideBasis=null;
@@ -147,7 +147,7 @@ const ParkRides=(()=>{
     g.thought='unhappy';
     if(g.queueS<=-distance){
      leaveWithoutRide(g,r.entryKey,'unhappy');
-     g.fullRide=r.id;g.fullRideCooldown=Patience.balance.retrySeconds;
+     g.fullRide=r.id;g.fullRideCooldown=getQueueSettings().retrySeconds;
      continue;
     }
     if(g.queueS<0){
@@ -193,10 +193,10 @@ const ParkRides=(()=>{
   }
   // Shared queue progression and boarding; indexed rides only restrict which seats are at the platform.
   function advanceQueue(r,dt){
-   let write=0;
+   const settings=getQueueSettings();let write=0;
    for(let i=0;i<r.queue.length;i++){
     const g=r.queue[i];
-    if(Patience.tick(g,dt,random)){abandonQueue(r,g);continue}
+    if(Patience.tick(g,dt,random,settings)){abandonQueue(r,g);continue}
     const limit=write===0?r.lane.length:Math.max(0,r.queue[write-1].queueS-QUEUE_SPACING);
     const before=g.queueS;g.queueS=Math.min(limit,g.queueS+Needs.walkingPace(g)*dt);g.walk+=(g.queueS-before)*5;Object.assign(g,sample(r.lane,g.queueS));g.thought='queue';
     r.queue[write++]=g;

@@ -11,10 +11,10 @@ const ParkQueuePatience=(()=>{
   for(const tag of def.appeal??[])if(Number.isFinite(profile[tag])){sum+=profile[tag];count++}
   return count?clamp(sum/count,0,1):0;
  }
- function tolerance(guest,def){
+ function tolerance(guest,def,settings=balance){
   // guest.patience already includes the age-adjusted personality multiplier.
-  const base=clamp(Number.isFinite(guest.patience)?guest.patience:balance.defaultPatience,balance.minPatience,balance.maxPatience);
-  return base*(.5+appeal(guest,def))*balance.toleranceMultiplier;
+  const base=clamp(Number.isFinite(guest.patience)?guest.patience:settings.defaultPatience,settings.minPatience,settings.maxPatience);
+  return base*(.5+appeal(guest,def))*settings.toleranceMultiplier;
  }
  const chances=Balance.queueChances;
  function probability(wait,limit){
@@ -26,20 +26,20 @@ const ParkQueuePatience=(()=>{
   }
   return .95;
  }
- function enter(guest,def){
+ function enter(guest,def,settings=balance){
   guest.rideQueueSeconds=0;
-  guest.rideQueueTolerance=tolerance(guest,def);
+  guest.rideQueueTolerance=tolerance(guest,def,settings);
   guest.rideQueueNextCheck=guest.rideQueueTolerance;
   guest.queueAbandoned=false;
  }
  function clear(guest){
   delete guest.rideQueueSeconds;delete guest.rideQueueTolerance;delete guest.rideQueueNextCheck;
  }
- function tick(guest,dt,random){
+ function tick(guest,dt,random,settings=balance){
   if(guest.stage!=='queue'||!Number.isFinite(guest.rideQueueSeconds)||!Number.isFinite(dt)||dt<=0)return false;
   guest.rideQueueSeconds+=dt;
   if(guest.rideQueueSeconds+1e-8<guest.rideQueueNextCheck)return false;
-  guest.rideQueueNextCheck+=balance.checkSeconds;
+  guest.rideQueueNextCheck+=settings.checkSeconds;
   return random()<probability(guest.rideQueueSeconds+1e-8,guest.rideQueueTolerance);
  }
  return {balance,appeal,tolerance,probability,enter,clear,tick};

@@ -25,3 +25,5 @@
 #park-debug .lab-table th,#park-debug .lab-table td{padding:4px;text-align:right;border-bottom:1px solid #31465a;white-space:nowrap}
 #park-debug .lab-table th:first-child{text-align:left}
 @media(max-width:900px){#park-debug .lab-grid{grid-template-columns:1fr}}
+
+#park-debug .visitor-lab [hidden]{display:none!important}

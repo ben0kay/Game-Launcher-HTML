@@ -25,6 +25,7 @@ jobs:
         run: |
           node tests/test-gpt-theme-park-visitor-balance.cjs
           node tests/test-gpt-theme-park-visitor-lab.cjs
+          node tests/test-gpt-theme-park-queue-patience.cjs
           node tests/test-gpt-theme-park-activity-providers.cjs
           node tests/test-gpt-theme-park-debug.cjs
           node tests/test-gpt-theme-park-limits.cjs

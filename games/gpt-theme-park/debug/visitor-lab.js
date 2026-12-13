@@ -3,12 +3,12 @@
 const ParkVisitorLab=(()=>{
  const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('../simulation/visitors/behaviour-settings.js');
  const ages=[10,16,35,72],channels={food:'Food',drink:'Drinks',toilet:'Toilets',service:'Other service',rest:'Rest',ride:'Rides',shopping:'Shopping',carnival:'Carnival games',explore:'Explore'};
- const clone=source=>({ageProfiles:source.ageProfiles.map(p=>({...p})),decisions:{...source.decisions}});
+ const clone=source=>({ageProfiles:source.ageProfiles.map(p=>({...p})),decisions:{...source.decisions},queue:{...source.queue}});
  const fresh=()=>({hunger:25,thirst:30,toilet:15,stamina:85,mood:85,money:40,mobility:'walking',gender:'female'});
  const scenarioFields={hunger:['Hunger',0,100,1],thirst:['Thirst',0,100,1],toilet:['Toilet need',0,100,1],stamina:['Stamina',0,100,1],mood:['Happiness',0,100,1],money:['Budget ($)',0,100,1]};
  function mount({document,host,getVisitors,enabled,invalidate}){
-  let mounted=false,visible=false,sim=null,draft=null,scenario=fresh(),age=2,section='scenario',dirty=false;
-  let controls,bars,compare,detail,status,ageSelect,applyButton,sectionTabs;
+  let mounted=false,visible=false,sim=null,draft=null,scenario=fresh(),age=2,section='scenario',dirty=false,queueRide='coaster',queueScenario={wait:45};
+  let controls,bars,compare,detail,status,ageSelect,applyButton,sectionTabs,activityView,queueView,queueResults;
   const make=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
   function button(label,fn){const n=make('button','',label);n.type='button';n.addEventListener('click',()=>{if(visible&&enabled())fn()});return n}
   function select(label,options,value,onChange){const wrap=make('label','lab-select'),input=make('select');wrap.append(make('span','',label));for(const [id,text] of options){const o=make('option','',text);o.value=id;input.append(o)}input.value=String(value);input.addEventListener('change',()=>{if(visible&&enabled())onChange(input.value)});wrap.append(input);return wrap}
@@ -24,6 +24,11 @@ const ParkVisitorLab=(()=>{
     for(const [key,rule] of Object.entries(scenarioFields))controls.append(slider(key,rule,scenario,false));
     controls.append(select('Mobility',[['walking','Walking'],['cane','Walking aid'],['wheelchair','Wheelchair']],scenario.mobility,v=>{scenario.mobility=v;paint()}),select('Gender',[['female','Female'],['male','Male']],scenario.gender,v=>{scenario.gender=v;paint()}));
     controls.append(button('Reset test visitor',()=>{scenario=fresh();renderControls();paint()}));
+   }else if(section==='queue'){
+    controls.append(make('p','lab-note','Queue tuning uses simulation seconds. Age patience affects new visitors; tolerance multiplier affects new queue entries. Check interval and retry cooldown affect subsequent checks and exits.'));
+    controls.append(slider('patience',Balance.ageFields.patience,draft.ageProfiles[age],true));
+    for(const [key,rule] of Object.entries(Balance.queueFields))controls.append(slider(key,rule,draft.queue,true));
+    controls.append(select('Test ride',sim.queueRideOptions().map(r=>[r.id,r.name]),queueRide,v=>{queueRide=v;paint()}),slider('wait',['Test wait (sim s)',0,240,1],queueScenario,false));
    }else{
     const isAge=section==='age',source=isAge?draft.ageProfiles[age]:draft.decisions,fields=isAge?Balance.ageFields:Balance.decisionFields;
     controls.append(make('p','lab-note',isAge?'Draft age-group averages. Apply affects newly arriving visitors.':'Draft channel weights. Apply affects future recreational decisions for all visitors.'));
@@ -31,8 +36,21 @@ const ParkVisitorLab=(()=>{
    }
   }
   const fmt=n=>(100*n).toFixed(1)+'%';
+  function paintQueue(){
+   queueResults.replaceChildren();
+   const results=ages.map(a=>sim.previewQueue(a,queueRide,queueScenario.wait,draft)),current=results[age];
+   if(!current){queueResults.append(make('p','lab-note','Choose a queued ride.'));return}
+   queueResults.append(make('h4','','First abandonment check: '+current.threshold.toFixed(1)+' sim s'),make('p','lab-note','At '+queueScenario.wait+' sim s, chance if checked: '+fmt(current.probability)+'. A threshold starts the checks; it is not a guaranteed exit time.'));
+   const table=make('table','lab-table'),head=make('thead'),tr=make('tr');
+   for(const label of ['Age','Ride appeal','Threshold (s)','Chance / check'])tr.append(make('th','',label));head.append(tr);table.append(head);
+   const body=make('tbody');for(const result of results){if(!result)continue;const row=make('tr');row.append(make('th','',result.ageGroup),make('td','',fmt(result.appeal)),make('td','',result.threshold.toFixed(1)),make('td','',fmt(result.probability)));body.append(row)}table.append(body);queueResults.append(table);
+   queueResults.append(make('p','lab-note','Median starting patience and age personality. Actual guests vary. Chance is conditional per check, not cumulative; boarding, closure and other departure reasons are excluded.'));
+  }
   function paint(){
    if(!visible||!enabled()||!sim)return;
+   status.textContent=dirty?'Unapplied draft · changes are not live':'Draft matches active session settings';applyButton.disabled=!dirty;
+   activityView.hidden=section==='queue';queueView.hidden=section!=='queue';
+   if(section==='queue'){paintQueue();return}
    const previews=ages.map(a=>sim.previewVisitor({...scenario,age:a},draft)),current=previews[age];
    bars.replaceChildren();compare.replaceChildren();detail.replaceChildren();
    status.textContent=dirty?'Unapplied draft · changes are not live':'Draft matches active session settings';
@@ -51,14 +69,14 @@ const ParkVisitorLab=(()=>{
    mounted=true;host.classList.add('visitor-lab');const top=make('div','lab-top');top.append(make('h3','','Visitor Behaviour Lab'),make('p','lab-note','A read-only test visitor at the first connected gate. Current access, capacity, prices and age restrictions are used. One fresh decision, not whole-visit statistics. Custom providers are excluded. Applied settings last until the park is reloaded or replaced.'));
    ageSelect=make('div','lab-age');const ageInput=select('Age group',Balance.ageProfiles.map((p,i)=>[String(i),p.label+' ('+ages[i]+')']),age,v=>{age=Number(v);renderControls();paint()});ageSelect.append(ageInput,button('Refresh park offers',paint));top.append(ageSelect);
    const grid=make('div','lab-grid'),left=make('section','lab-column'),right=make('section','lab-column'),tabRow=make('div','debug-tabs');controls=make('div','lab-controls');sectionTabs=new Map();
-   for(const [id,label] of [['scenario','Test visitor'],['age','Age profile'],['channels','Channels']]){const b=button(label,()=>{section=id;renderControls()});b.setAttribute('role','tab');sectionTabs.set(id,b);tabRow.append(b)}tabRow.setAttribute('role','tablist');left.append(tabRow,controls);
-   bars=make('div','lab-bars');compare=make('div','lab-compare');detail=make('div','lab-details');right.append(make('h4','','Next activity probability'),bars,make('h4','','Compare age groups'),compare,detail);
+   for(const [id,label] of [['scenario','Test visitor'],['age','Age profile'],['channels','Channels'],['queue','Queues']]){const b=button(label,()=>{section=id;renderControls();paint()});b.setAttribute('role','tab');sectionTabs.set(id,b);tabRow.append(b)}tabRow.setAttribute('role','tablist');left.append(tabRow,controls);
+   bars=make('div','lab-bars');compare=make('div','lab-compare');detail=make('div','lab-details');activityView=make('div','lab-bars');activityView.append(make('h4','','Next activity probability'),bars,make('h4','','Compare age groups'),compare,detail);queueView=make('div');queueView.hidden=true;queueResults=make('div','lab-details');queueView.append(make('h4','','Queue waiting forecast'),queueResults);right.append(activityView,queueView);
    grid.append(left,right);
    const footer=make('div','lab-footer');status=make('output');status.setAttribute('aria-live','polite');applyButton=button('Apply to current park',()=>{if(getVisitors()!==sim)return;draft=clone(sim.setTuning(draft));dirty=false;renderControls();paint();invalidate()});
    const revert=button('Revert draft',()=>{draft=clone(sim.tuning);dirty=false;renderControls();paint()}),defaults=button('Load defaults into draft',()=>{draft=clone(Balance.normalizeTuning());dirty=true;renderControls();paint()});
    footer.append(status,applyButton,revert,defaults);host.append(top,grid,footer);
   }
-  function show(){visible=true;if(!mounted)build();const next=getVisitors();if(next!==sim){sim=next;draft=clone(sim.tuning);scenario=fresh();dirty=false;section='scenario';age=2;const input=ageSelect.querySelector('select');input.value=String(age)}renderControls();paint()}
+  function show(){visible=true;if(!mounted)build();const next=getVisitors();if(next!==sim){sim=next;draft=clone(sim.tuning);scenario=fresh();queueRide='coaster';queueScenario={wait:45};dirty=false;section='scenario';age=2;const input=ageSelect.querySelector('select');input.value=String(age)}renderControls();paint()}
   function hide(){visible=false}
   function reset(){hide();sim=null;draft=null;dirty=false}
   return {show,hide,reset};
