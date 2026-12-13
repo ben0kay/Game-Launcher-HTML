@@ -183,7 +183,7 @@ const ParkCarnival=(()=>{
        game.build.condition=Math.max(0,condition(game)-.005);
        for(const p of game.players){
         Needs.relieve(p.person,'stamina',-def.staminaCost);
-        Needs.applyEvent(p.person,{moodBonus:def.enjoyment+(p===winner?def.winBonus:0),visitRelief:6});
+        Needs.applyEvent(p.person,{moodBonus:def.enjoyment+(p===winner?def.winBonus:0),visitRelief:6},{kind:p===winner?'carnivalWin':'carnival',subject:M.items[game.build.id]?.name});
         p.person.carnivalCooldown=24;p.person.thought=p===winner?'carnivalWin':'enjoyed';
         sendOut(game,p.person);
        }

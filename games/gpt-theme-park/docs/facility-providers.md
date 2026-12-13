@@ -15,4 +15,6 @@ Use `get(id, providerId?)` or `all()` for current descriptors. An unqualified lo
 
 For a new reportable need, call `ParkNeeds.registerServiceNeed({id,label,direction})`. `direction` defaults to `-1` for relief that lowers a meter. Providers name that need in their descriptor's `effects` and can record misses with `simulation.facilities.reportMiss(guest, needId, reasonIndex)`. The provider or activity owns the need's trigger, guest initialization and any ongoing rate. Reporting derives rows and capacities from those registrations, and retains hourly deduplication and the 24-hour reporting window.
 
+Accepted demand misses also record a negative visitor experience through the shared Needs API, using the same per-need 30-simulation-second deduplication. This is observational only and must not apply another mood penalty.
+
 Keep provider registration, routing and descriptor data out of the rendering loop. Store live bookings with the service engine. Keep durable settings on the existing building/save records.

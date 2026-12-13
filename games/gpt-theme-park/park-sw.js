@@ -1,11 +1,12 @@
 'use strict';
 
 const PREFIX = 'gpt-theme-park-offline-';
-const CACHE = PREFIX + 'v0.5.223';
+const CACHE = PREFIX + 'v0.5.224';
 const scope = self.registration.scope;
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
+  'ui/visitors/experience-list.css?v=1',
   'style.css?v=26',
   'debug/visitor-lab.css?v=3',
   'ui/pov/walking-view.css?v=3',
@@ -53,21 +54,22 @@ const assets = new Set([
   'simulation/visitors/behaviour-settings.js?v=3',
   'simulation/visitors/recreation-policy.js?v=1',
   'simulation/visitors/activity-planner.js?v=2',
-  'simulation/visitors/built-in-activities.js?v=8',
+  'simulation/visitors/built-in-activities.js?v=9',
   'simulation/visitors/route-preview.js?v=3',
   'simulation/visitors/walking-waypoints.js?v=1',
   'simulation/visitors/scenery-influence.js?v=1',
-  'simulation/visitors/needs.js?v=15',
+  'simulation/visitors/memories.js?v=1',
+  'simulation/visitors/needs.js?v=16',
   'simulation/visitors/route-choice.js?v=1',
   'simulation/visitors/queue-patience.js?v=4',
   'simulation/rides/motion.js?v=1',
-  'simulation/rides/rides.js?v=50',
+  'simulation/rides/rides.js?v=51',
   'simulation/transport/transport.js?v=17',
-  'simulation/facilities/shops.js?v=38',
-  'simulation/facilities/carnival.js?v=7',
+  'simulation/facilities/shops.js?v=39',
+  'simulation/facilities/carnival.js?v=8',
   'simulation/facilities/registry.js?v=1',
-  'simulation/facilities/demand.js?v=1',
-  'simulation/facilities/amenities.js?v=3',
+  'simulation/facilities/demand.js?v=2',
+  'simulation/facilities/amenities.js?v=4',
   'simulation/facilities/facilities.js?v=7',
   'simulation/visitors/visitors.js?v=60',
   'simulation/staff/research-posts.js?v=2',
@@ -150,7 +152,8 @@ const assets = new Set([
   'ui/pov/walking-view.js?v=5',
   'ui/placement/tool-registry.js?v=1',
   'ui/visitors/thought-bubbles.js?v=1',
-  'app.js?v=140',
+  'ui/visitors/experience-list.js?v=1',
+  'app.js?v=141',
   'park-install.js?v=1',
   'park.webmanifest',
   'icon-192.png',

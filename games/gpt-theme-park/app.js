@@ -685,6 +685,7 @@
   if(selectedStructure)closeStructure();
   selectedGuest=nearest.id;$('visitor-inspector').hidden=false;layoutGuestCard();paintGuestDetail();invalidate();
  }
+ const visitorExperiences=ParkVisitorExperienceList.create($('visitor-experience-list'),document);
  function paintGuestDetail(){
   const g=visitors.guests.find(x=>x.id===selectedGuest);if(!g){if(selectedGuest!==null)closeGuest();return}
   walkingPOV?.paint('guest',g);
@@ -693,6 +694,7 @@
   const thought=visitors.thoughtInfo(g.thought)??V.thoughts.curious;
   $('visitor-thought').textContent=thought.icon+'  '+thought.label;
   $('visitor-destination').textContent=visitors.destinationRoute(g).label;
+  visitorExperiences.paint(g);
   for(const [id,value] of [['hunger',g.hunger],['thirst',g.thirst],['toilet',g.toilet],['stamina',g.stamina],['mood',g.mood],['boredom',g.boredom]]){const n=Math.round(value);$('need-'+id).value=n;$('value-'+id).textContent=n+'%'}
  }
  function layoutGuestCard(){

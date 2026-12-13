@@ -88,7 +88,10 @@ const ParkAmenities=(()=>{
   function tick(dt){
    for(const [guest,claim] of reservations){
     const {site,slot}=claim;
-    if(!open(site)||guest.departureReason||guest.visitTime>=claim.until){release(guest);continue;}
+    if(!open(site)||guest.departureReason||guest.visitTime>=claim.until){
+     if(open(site)&&!guest.departureReason&&guest.stage==='resting'&&guest.visitTime>=claim.until)Needs.remember(guest,{kind:'rest',subject:M.items[site.build.id]?.name});
+     release(guest);continue;
+    }
     if(guest.stage!=='restApproach')continue;
     const pose=seatPose(site.build,site.def.slots[slot]),dx=pose.x-guest.x,dz=pose.z-guest.z;
     const distance=Math.hypot(dx,dz),step=Needs.walkingPace(guest)*dt;

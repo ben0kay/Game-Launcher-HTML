@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.223
+# GPT Theme Park — v0.5.224
+
+MEM-01–03: `simulation/visitors/memories.js` keeps an immutable five-entry newest-first visitor history, updated only at activity outcomes. `Needs.applyEvent` optionally records the actual clamped immediate happiness delta; `Needs.remember` records outcomes without an additional mood change. Completed rides, shops/toilets, carnival games, completed rests, full/abandoned queues and existing deduplicated facility-demand misses are connected. `ui/visitors/experience-list.js` renders only changed histories in the existing inspector; no additional world bubbles, per-tick memory scans, RNG, save changes or departure/mood changes. MEM-04 lingering influence remains deferred; free walking past scenery is not a discrete memory event.
 
 Major Plan 7 extends CORE-01–10 with eight planned CORE-11–18 consolidation passes, mirrored in Arcade Ideas and ROADMAP.md. Reuse existing navigation, access, operational state, maintenance, recreation, inspector, model and legacy compatibility foundations. Coordinate with ORG; no gameplay, visual, save or performance changes are implemented by this roadmap update.
 

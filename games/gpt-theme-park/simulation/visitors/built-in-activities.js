@@ -112,10 +112,11 @@ const ParkVisitorActivities=(()=>{
   }
   function seekShop(g) {
    const shop=shops.destination(g,random);
+   const previousMemory=g.experiences;
    shops.audit(g,shop);
    if(shop)return headToShop(g,shop);
    g.stage='wandering';g.shopId=null;g.shopCooldown=12;g.shopThought='shopBusy';
-   Needs.applyEvent(g,Needs.events.shopUnavailable);g.thought='shopBusy';
+   Needs.applyEvent(g,Needs.events.shopUnavailable,g.experiences===previousMemory?{kind:'serviceUnavailable'}:null);g.thought='shopBusy';
    return false;
   }
   function advanceShop(g){
@@ -150,7 +151,7 @@ const ParkVisitorActivities=(()=>{
      g.queueAbandoned=false;
      g.fullRide=r.id;
      g.fullRideCooldown=FULL_RIDE_COOLDOWN;
-     Needs.applyEvent(g,Needs.events.rideQueueFull);
+     Needs.applyEvent(g,Needs.events.rideQueueFull,{kind:'queueFull',subject:Model.items[r.build.id]?.name});
      g.thought='queueFull';
      g.stage='wandering';g.rideId=null;
     }else if(r.route[g.node]>=0){

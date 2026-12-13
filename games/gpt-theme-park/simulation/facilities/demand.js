@@ -18,6 +18,9 @@ const ParkFacilityDemand=(()=>{
    if(bucket.stamp!==stamp){bucket.stamp=stamp;bucket.counts.clear();}
    if(!bucket.counts.has(need))bucket.counts.set(need,new Uint32Array(reasons.length));
    bucket.counts.get(need)[reason]++;
+   // Reuse the existing per-need, 30-second deduplication. These reports
+   // are experiences, not additional one-off happiness penalties.
+   Needs.remember(guest,{kind:'needMiss',subject:Needs.serviceNeed(need).label,detail:reasons[reason]});
   }
   function summary(){
    const stamp=Math.floor(elapsed/hour);

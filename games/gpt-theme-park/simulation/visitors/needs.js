@@ -3,6 +3,7 @@
 // Needs and happiness use points per simulation second. One-off effects are
 // applied by the facility when the service or ride actually completes.
 const ParkNeeds=(()=>{
+ const Memories=typeof ParkVisitorMemories!=='undefined'?ParkVisitorMemories:require('./memories.js');
  const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('./behaviour-settings.js');
  const Builtins=typeof ParkVisitorActivities!=='undefined'?ParkVisitorActivities:require('./built-in-activities.js');
  const profiles=Balance.needProfiles;
@@ -31,12 +32,14 @@ const ParkNeeds=(()=>{
  }
  const above=(value,threshold)=>Math.max(0,value-threshold);
 
- function applyEvent(guest,{moodBonus=0,visitRelief=0,resetVisit=false}){
+ function applyEvent(guest,{moodBonus=0,visitRelief=0,resetVisit=false},experience=null){
+  const before=guest.mood;
   if(moodBonus)guest.mood=clamp(guest.mood+moodBonus);
   if(resetVisit||visitRelief){
    guest.elapsed=resetVisit?0:Math.max(0,guest.elapsed-visitRelief);
    guest.boredom=0;
   }
+  if(experience)Memories.record(guest,{...experience,delta:guest.mood-before});
  }
 
  function relieve(guest,need,amount){
@@ -72,6 +75,6 @@ const ParkNeeds=(()=>{
   guest.mood=clamp(guest.mood+moodRate*dt);
  }
 
- return {applyEvent,relieve,tick,walkingPace,events,registerServiceNeed,serviceNeed:id=>services.get(id),serviceNeeds:()=>[...services.values()]};
+ return {applyEvent,remember:Memories.record,relieve,tick,walkingPace,events,registerServiceNeed,serviceNeed:id=>services.get(id),serviceNeeds:()=>[...services.values()]};
 })();
 if(typeof module!=='undefined')module.exports=ParkNeeds;

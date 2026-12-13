@@ -1,0 +1,12 @@
+#visitor-inspector .visitor-experiences{border-top:1px solid #59758c66;margin-top:9px;padding-top:7px}
+#visitor-inspector .visitor-experiences h3{font-size:11px;margin:0 0 5px;font-weight:750}
+#visitor-experience-list{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+#visitor-experience-list li{display:flex;align-items:flex-start;gap:6px;padding:4px 5px;background:var(--control);border-radius:5px;font-size:11px;line-height:1.25}
+#visitor-experience-list .experience-face{font-size:15px;line-height:1;flex:none}
+#visitor-experience-list .experience-content{flex:1;min-width:0;overflow-wrap:anywhere}
+#visitor-experience-list small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+#visitor-experience-list .experience-delta{font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+#visitor-experience-list [data-emotion="positive"] .experience-face,#visitor-experience-list [data-emotion="positive"] .experience-delta{color:#a6e4af}
+#visitor-experience-list [data-emotion="negative"] .experience-face,#visitor-experience-list [data-emotion="negative"] .experience-delta{color:#ffb1a0}
+#visitor-experience-list .experience-empty{color:var(--muted)}
+@media(max-width:760px){#visitor-experience-list li{font-size:10px;padding:3px 5px;gap:5px}}
