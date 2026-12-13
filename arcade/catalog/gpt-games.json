@@ -2263,14 +2263,14 @@
     "title": "Blacksite GPT",
     "platform": "gpt",
     "category": "Action",
-    "description": "A gritty desktop first-person science-fiction shooter prototype in an industrial test chamber with a GPU-rendered pistol.",
+    "description": "A gritty desktop first-person science-fiction shooter with detailed industrial materials, baked contact shading and a GPU-rendered pistol.",
     "file": "games/blacksite-gpt/index.html",
     "sourcePath": "games/blacksite-gpt",
     "roadmapPath": "games/blacksite-gpt/ROADMAP.md",
     "guidePath": "games/blacksite-gpt/AGENTS.md",
     "theme": "blacksite-gpt",
-    "updatedAt": "2026-12-13T22:53:00Z",
-    "summary": "Explore a 12 × 16 metre concrete and steel facility room, aim with default inverted mouse look and test a pistol with recoil, flash and reload. Native WebGL, static meshes, fixed-step movement and collision. No enemies or damage yet; desktop keyboard and mouse.",
+    "updatedAt": "2026-12-13T23:02:00Z",
+    "summary": "Explore a 12 × 16 metre concrete and steel facility room, aim with default inverted mouse look and test a pistol with recoil, flash and reload. Native WebGL with mipmapped materials, static contact shading, detailed industrial fittings, fixed-step movement, collision and idle-aware rendering. No enemies or damage yet; desktop keyboard and mouse.",
     "infoStats": [
       {
         "value": "1",
@@ -2302,7 +2302,7 @@
       {
         "title": "Rendering and scope",
         "items": [
-          "WebGL — Static batched room and weapon geometry, procedural grime, three quality levels and live FPS counter.",
+          "WebGL — Static batched geometry, filtered material textures, ceiling lighting, baked contact shading, backface culling, three bounded quality levels and activity FPS counter.",
           "Prototype — One room, no enemies, campaign, damage or save system. Desktop only."
         ]
       }

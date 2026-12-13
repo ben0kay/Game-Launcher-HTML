@@ -1,6 +1,7 @@
 # Blacksite GPT roadmap
 Build upon the existing game rather than recreating it.
 - BS-01 — First room, player movement, WebGL renderer, collision, pistol and release tab (implemented in v0.1.0; browser verification pending).
+- BS-01A — Graphics and performance audit: mipmapped detail, static contact shading, normal-based lighting, bevels, backface culling, idle-aware frame scheduling and quality caps (implemented v0.2.0; browser/hardware verification pending).
 - BS-02 — Data-driven weapons, raycast impact targets, surface impact and sound.
 - BS-03 — Modular connected rooms, doors, switches and level definitions; static batching and visibility.
 - BS-04 — Enemy registry, simple AI, damage and health; bounded update budgets.

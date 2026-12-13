@@ -1,22 +1,29 @@
 'use strict';
 (function(B){
-const C=B.config,canvas=document.getElementById('world'),ui=B.ui.create(),p=B.player.create();let renderer=null,active=false,raf=0,last=0,acc=0,frames=0,elapsed=0;
-const controls=B.controls.connect(canvas,{active:()=>active,pause,look:(dx,dy)=>B.player.look(p,dx,dy,ui.invert()),fire:()=>B.player.shoot(p),reload:()=>B.player.reload(p),hint:ui.hint});
-function pause(){if(!active)return;active=false;cancelAnimationFrame(raf);raf=0;controls.release();ui.show(false);}
-function start(){
- if(active)return;
- if(!matchMedia('(any-pointer:fine)').matches){ui.error('This first prototype requires a keyboard and mouse.');return;}
- try{if(!renderer)renderer=B.renderer.create(canvas);ui.error('');}catch(e){ui.error(e.message);return;}
- active=true;last=0;acc=0;frames=0;elapsed=0;ui.show(true);ui.hint(false);canvas.focus();controls.lock();raf=requestAnimationFrame(frame);
+const C=B.config,canvas=document.getElementById('world'),ui=B.ui.create(),p=B.player.create();let renderer=null,active=false,raf=0,last=null,acc=0,frames=0,elapsed=0,dirty=true,resizeDirty=true,lost=false;
+const desktop=()=>matchMedia('(any-pointer:fine)').matches;
+const controls=B.controls.connect(canvas,{active:()=>active,pause,wake,look:(dx,dy)=>{if(!dx&&!dy)return;B.player.look(p,dx,dy,ui.invert());dirty=true;wake();},fire:()=>{if(B.player.shoot(p)){dirty=true;wake();}},reload:()=>{B.player.reload(p);if(p.reload>0){dirty=true;wake();}},hint:ui.hint});
+function wake(){if(active&&!raf)raf=requestAnimationFrame(frame);}
+function pause(){if(!active)return;active=false;cancelAnimationFrame(raf);raf=0;last=null;controls.release();ui.show(false);}
+function ensure(){if(lost)throw Error('Graphics context is being restored.');if(!renderer){renderer=B.renderer.create(canvas);resizeDirty=true;}}
+function preview(){if(!desktop()||document.hidden||lost)return;try{ensure();renderer.resize(ui.quality());renderer.frame(p);resizeDirty=false;ui.error('');}catch(e){ui.error(e.message);}}
+function start(){if(active)return;if(!desktop()){ui.error('This first prototype requires a keyboard and mouse.');return;}
+ try{ensure();ui.error('');}catch(e){ui.error(e.message);return;}
+ active=true;last=null;acc=0;frames=0;elapsed=0;dirty=true;resizeDirty=true;ui.show(true);ui.hint(false);ui.idle();canvas.focus();controls.lock();wake();
 }
-function frame(now){
- if(!active)return;
- const dt=last?Math.min(.1,(now-last)/1000):0;last=now;acc=Math.min(acc+dt,C.step*C.maxSteps);
- while(acc>=C.step){B.player.step(p,controls.keys,C.step);acc-=C.step;}
- renderer.frame(p,ui.quality());ui.update(p);frames++;elapsed+=dt;if(elapsed>=.5){ui.fps(frames/elapsed,renderer.triangles);elapsed=0;frames=0;}raf=requestAnimationFrame(frame);
+function frame(now){raf=0;if(!active||!renderer)return;
+ const dt=last===null?0:Math.min(.1,Math.max(0,(now-last)/1000));last=now;acc=Math.min(acc+dt,C.step*C.maxSteps);
+ while(acc>=C.step){dirty=B.player.step(p,controls.keys,C.step)||dirty;acc-=C.step;}
+ if(resizeDirty){dirty=renderer.resize(ui.quality())||dirty;resizeDirty=false;}
+ if(dirty){renderer.frame(p);ui.update(p);dirty=false;frames++;}
+ elapsed+=dt;
+ if(elapsed>=.5){ui.fps(frames/elapsed,renderer.triangles+(p.flash>0?renderer.flashTriangles:0));elapsed=0;frames=0;}
+ if(B.player.busy(p,controls.keys))wake();else{last=null;acc=0;elapsed=0;frames=0;ui.idle();}
 }
-ui.start.onclick=start;ui.pause.onclick=pause;
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();pause();renderer=null;ui.error('Graphics context lost. Resume after restoration.');});
-canvas.addEventListener('webglcontextrestored',()=>{renderer=null;ui.error('Graphics restored. Select Resume facility.');});
-if(matchMedia('(any-pointer:fine)').matches){try{renderer=B.renderer.create(canvas);renderer.frame(p,ui.quality());}catch(e){ui.error(e.message);}}
+function invalidateSize(){resizeDirty=true;if(active)wake();else preview();}
+ui.start.onclick=start;ui.pause.onclick=pause;ui.qualityControl.addEventListener('change',invalidateSize);
+window.addEventListener('resize',invalidateSize);
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;pause();renderer=null;ui.error('Graphics context lost. Resume after restoration.');});
+canvas.addEventListener('webglcontextrestored',()=>{lost=false;renderer=null;resizeDirty=true;ui.error('Graphics restored. Select Resume facility.');});
+preview();
 })(Blacksite);

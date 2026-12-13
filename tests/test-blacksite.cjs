@@ -10,6 +10,6 @@ assert(p.z>=B.room.bounds.minZ+C.radius-1e-8&&p.z<-7);
 assert(!B.player.clear(-4.25,-4.6));
 const q=B.player.create();B.player.look(q,0,100,true);assert(q.pitch>0);B.player.look(q,0,200,false);assert(q.pitch<0);
 assert(B.player.shoot(q));assert.equal(q.ammo,11);assert(!B.player.shoot(q));B.player.reload(q);for(let i=0;i<60;i++)B.player.step(q,new Set(),C.step);assert.equal(q.ammo,12);
-for(const mesh of [B.geometry.room(),B.geometry.weapon(),B.geometry.flash()]){assert.equal(mesh.length%21,0);assert(mesh.every(Number.isFinite));}
+for(const mesh of [B.geometry.room(),B.geometry.weapon(),B.geometry.flash()]){assert.equal(mesh.length%(B.geometry.stride*3),0);assert(mesh.every(Number.isFinite));}
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');for(const match of html.matchAll(/src="([^"?]+)\?v=[^"]+"/g)){new vm.Script(fs.readFileSync(path.join(root,match[1]),'utf8'),{filename:match[1]});}
 console.log('Blacksite player, collision, weapon timing, geometry and script syntax checks passed.');

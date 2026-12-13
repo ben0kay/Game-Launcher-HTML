@@ -6,9 +6,9 @@ function connect(canvas,cb){
  function reset(){keys.clear();drag=null;}
  function lock(){try{const request=canvas.requestPointerLock?.();request?.catch?.(()=>cb.hint(false));}catch{cb.hint(false);}}
  function release(){reset();if(locked())document.exitPointerLock?.();}
- document.addEventListener('keydown',e=>{if(!cb.active())return;if(e.code==='Escape'){e.preventDefault();cb.pause();}else if(e.code==='KeyR'&&!e.repeat){e.preventDefault();cb.reload();}else if(allowed.has(e.code)){e.preventDefault();keys.add(e.code);}});
- document.addEventListener('keyup',e=>keys.delete(e.code));
- document.addEventListener('pointerlockchange',()=>{const now=locked();const lost=wasLocked&&!now;wasLocked=now;drag=null;cb.hint(now);if(lost&&cb.active())cb.pause();});
+ document.addEventListener('keydown',e=>{if(!cb.active())return;if(e.code==='Escape'){e.preventDefault();cb.pause();}else if(e.code==='KeyR'&&!e.repeat){e.preventDefault();cb.reload();}else if(allowed.has(e.code)){e.preventDefault();if(!keys.has(e.code)){keys.add(e.code);cb.wake();}}});
+ document.addEventListener('keyup',e=>{if(keys.delete(e.code)&&cb.active())cb.wake();});
+ document.addEventListener('pointerlockchange',()=>{const now=locked();const lost=wasLocked&&!now;wasLocked=now;drag=null;if(now&&!cb.active()){document.exitPointerLock?.();return;}cb.hint(now);if(lost&&cb.active())cb.pause();});
  document.addEventListener('pointerlockerror',()=>cb.hint(false));
  document.addEventListener('mousemove',e=>{if(cb.active()&&locked())cb.look(e.movementX,e.movementY);});
  canvas.addEventListener('pointerdown',e=>{if(!cb.active()||e.button!==0||e.pointerType==='touch')return;if(locked()){cb.fire();return;}drag={id:e.pointerId,x:e.clientX,y:e.clientY,distance:0};try{canvas.setPointerCapture(e.pointerId);}catch{}});

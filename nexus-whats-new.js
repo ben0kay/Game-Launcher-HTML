@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-13-blacksite-graphics-performance","date":"2026-12-13","area":"Arcade","summary":"Blacksite GPT v0.2.0 improves industrial material detail, lighting, pipe and pistol geometry, GPU batching and idle-aware rendering.","href":"games/blacksite-gpt/index.html"},
   {"id":"2026-12-13-blacksite-foundation","date":"2026-12-13","area":"Arcade","summary":"Blacksite GPT v0.1.0 introduces a gritty first-person WebGL facility room, inverted mouse look, movement collision, pistol and in-game What's New tab.","href":"games/blacksite-gpt/index.html"},
   {"id":"2026-12-13-frostwild-skeletons-motion","date":"2026-12-13","area":"Arcade","summary":"Frostwild GPT v0.4.1 adds six skeleton encounters, improved sword animations, camera shake and walking head bob, and Right Shift sprint.","href":"games/frostwild-gpt/index.html"},
   {"id":"2026-12-13-metrogrid-traffic-plan-zoom","date":"2026-12-13","area":"Arcade","summary":"Metrogrid GPT v0.1.8 doubles maximum camera zoom and adds the planned intelligent traffic, safe lane merging and simulation performance expansion.","href":"arcade.html"},

@@ -1,27 +1,37 @@
 'use strict';
 (function(B){
 const C=B.config;
-const vert='attribute vec3 aPosition;attribute vec4 aColor;uniform vec3 uEye,uRight,uUp,uForward,uOffset;uniform float uAspect;varying vec4 vColor;varying vec3 vPos;varying float vDepth;void main(){vec3 pos=aPosition+uOffset;vec3 q=pos-uEye;float z=dot(q,uForward);float f=1.43;gl_Position=vec4(dot(q,uRight)*f/uAspect,dot(q,uUp)*f,1.002*z-.08008,z);vColor=aColor;vPos=aPosition;vDepth=z;}';
-const frag='precision mediump float;varying vec4 vColor;varying vec3 vPos;varying float vDepth;uniform float uWeapon;float hash(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}void main(){float n=hash(floor(vPos*34.));float stain=hash(floor(vPos*2.));float grime=.76+.25*n+.14*stain;float light=.54+.28*max(0.,1.-abs(vPos.x)*.13)+.09*cos(vPos.z*1.2566);float seam=step(.98,fract(vPos.x*.5))*step(.95,fract(vPos.z*.5));vec3 c=vColor.rgb*grime*mix(light,1.5,vColor.a);c*=1.-seam*.13*(1.-uWeapon);c=mix(c,vec3(.08,.09,.075),clamp(vDepth*.016,0.,.38)*(1.-uWeapon));gl_FragColor=vec4(c,1.);}';
+function resolution(w,h,dpr,quality){w=Math.max(1,w);h=Math.max(1,h);const cap=quality<1?921600:quality>1?C.maxPixels:1920000,scale=Math.min(quality*Math.min(dpr||1,1.5),Math.sqrt(cap/(w*h)));return {width:Math.max(1,Math.floor(w*scale)),height:Math.max(1,Math.floor(h*scale))};}
 function create(canvas){
- const gl=canvas.getContext('webgl',{alpha:false,antialias:false,depth:true,preserveDrawingBuffer:false});if(!gl)throw Error('WebGL is unavailable.');
- function shader(type,source){const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
- const vs=shader(gl.VERTEX_SHADER,vert),fs=shader(gl.FRAGMENT_SHADER,frag),program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));gl.useProgram(program);
- const pos=gl.getAttribLocation(program,'aPosition'),color=gl.getAttribLocation(program,'aColor');
- const names=['Eye','Right','Up','Forward','Offset','Aspect','Weapon'],u={};for(const name of names)u[name]=gl.getUniformLocation(program,'u'+name);
- function upload(data){const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);return {buffer,count:data.length/7};}
+ // Preserve the final image during idle periods; no readback or postprocessing.
+ const gl=canvas.getContext('webgl',{alpha:false,antialias:true,depth:true,preserveDrawingBuffer:true});if(!gl)throw Error('WebGL is unavailable.');
+ const buffers=[],textures=[],shaders=[],arrays=[];let program=null;const vao=gl.getExtension('OES_vertex_array_object');
+ function dispose(){if(vao)for(const a of arrays)vao.deleteVertexArrayOES(a);for(const b of buffers)gl.deleteBuffer(b);for(const t of textures)gl.deleteTexture(t);for(const s of shaders)gl.deleteShader(s);if(program)gl.deleteProgram(program);}
+ try{
+ function shader(type,source){const s=gl.createShader(type);shaders.push(s);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
+ const vs=shader(gl.VERTEX_SHADER,B.shaders.vertex),fs=shader(gl.FRAGMENT_SHADER,B.shaders.fragment);program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));for(const s of shaders)gl.deleteShader(s);shaders.length=0;gl.useProgram(program);
+ const attrib=[['aPosition',3,0],['aNormal',3,12],['aUV',2,24],['aTintMaterial',4,32],['aEmissive',1,48]].map(([name,size,offset])=>({loc:gl.getAttribLocation(program,name),size,offset}));
+ const names=['Eye','Right','Up','Forward','Offset','Aspect','Weapon','Detail','Contact','Bounds','Lamps[0]'],u={};for(const name of names)u[name]=gl.getUniformLocation(program,'u'+name);
+ const stride=B.geometry.stride*4;
+ function bind(m){gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);for(const a of attrib){gl.enableVertexAttribArray(a.loc);gl.vertexAttribPointer(a.loc,a.size,gl.FLOAT,false,stride,a.offset);}}
+ function upload(data){const buffer=gl.createBuffer();buffers.push(buffer);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);const m={buffer,count:data.length/B.geometry.stride,vao:null};if(vao){m.vao=vao.createVertexArrayOES();arrays.push(m.vao);vao.bindVertexArrayOES(m.vao);bind(m);vao.bindVertexArrayOES(null);}return m;}
+ function texture(unit,data,repeat){const t=gl.createTexture(),size=B.materials.SIZE;textures.push(t);gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,size,size,0,gl.RGBA,gl.UNSIGNED_BYTE,data);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,repeat?gl.REPEAT:gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.generateMipmap(gl.TEXTURE_2D);}
  const room=upload(B.geometry.room()),weapon=upload(B.geometry.weapon()),flash=upload(B.geometry.flash());
- gl.enable(gl.DEPTH_TEST);gl.enableVertexAttribArray(pos);gl.enableVertexAttribArray(color);
- function draw(m){gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);gl.vertexAttribPointer(pos,3,gl.FLOAT,false,28,0);gl.vertexAttribPointer(color,4,gl.FLOAT,false,28,12);gl.drawArrays(gl.TRIANGLES,0,m.count);}
- function resize(quality){const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight),scale=Math.min(quality*Math.min(window.devicePixelRatio||1,1.25),Math.sqrt(C.maxPixels/(w*h))),nw=Math.max(1,Math.floor(w*scale)),nh=Math.max(1,Math.floor(h*scale));if(canvas.width!==nw||canvas.height!==nh){canvas.width=nw;canvas.height=nh;}gl.viewport(0,0,nw,nh);gl.uniform1f(u.Aspect,nw/nh);}
- function frame(p,quality){
-  resize(quality);gl.clearColor(.08,.09,.075,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ texture(0,B.materials.detail(),true);texture(1,B.materials.contact(),false);
+ gl.uniform1i(u.Detail,0);gl.uniform1i(u.Contact,1);const b=B.room.bounds;gl.uniform4f(u.Bounds,b.minX,b.minZ,b.maxX-b.minX,b.maxZ-b.minZ);gl.uniform3fv(u['Lamps[0]'],new Float32Array(B.room.lamps.flatMap(o=>[o.x,o.y,o.z])));
+ gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.cullFace(gl.BACK);gl.frontFace(gl.CCW);gl.clearColor(.08,.09,.075,1);
+ let width=0,height=0;
+ function resize(quality){const r=resolution(canvas.clientWidth,canvas.clientHeight,window.devicePixelRatio,quality);if(width===r.width&&height===r.height)return false;width=r.width;height=r.height;canvas.width=width;canvas.height=height;gl.viewport(0,0,width,height);gl.uniform1f(u.Aspect,width/height);return true;}
+ function draw(m){if(vao)vao.bindVertexArrayOES(m.vao);else bind(m);gl.drawArrays(gl.TRIANGLES,0,m.count);}
+ function frame(p){gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   const s=Math.sin(p.yaw),c=Math.cos(p.yaw),sp=Math.sin(p.pitch),cp=Math.cos(p.pitch);
   gl.uniform3f(u.Eye,p.x,p.y+Math.sin(p.bob*2)*p.gait*.018,p.z);gl.uniform3f(u.Right,c,0,s);gl.uniform3f(u.Up,-s*sp,cp,c*sp);gl.uniform3f(u.Forward,s*cp,sp,-c*cp);gl.uniform3f(u.Offset,0,0,0);gl.uniform1f(u.Weapon,0);draw(room);
   gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniform3f(u.Eye,0,0,0);gl.uniform3f(u.Right,1,0,0);gl.uniform3f(u.Up,0,1,0);gl.uniform3f(u.Forward,0,0,-1);gl.uniform1f(u.Weapon,1);
-  gl.uniform3f(u.Offset,Math.sin(p.bob)*.016*p.gait,-p.reload*.15+Math.sin(p.bob*2)*.012*p.gait,p.recoil*.095);draw(weapon);if(p.flash>0)draw(flash);
+  const drop=p.reload>0?Math.sin(Math.PI*p.reload/C.reloadTime)*.19:0;
+  gl.uniform3f(u.Offset,Math.sin(p.bob)*.016*p.gait,-drop+Math.sin(p.bob*2)*.012*p.gait,p.recoil*.095);draw(weapon);if(p.flash>0)draw(flash);
  }
- return {frame,triangles:(room.count+weapon.count)/3};
+ return {frame,resize,triangles:(room.count+weapon.count)/3,flashTriangles:flash.count/3,dispose};
+ }catch(e){dispose();throw e;}
 }
-B.renderer={create};
+B.renderer={create,resolution};
 })(Blacksite);

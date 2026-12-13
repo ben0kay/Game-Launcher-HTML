@@ -1,0 +1,32 @@
+'use strict';
+(function(B){
+const vertex=`attribute vec3 aPosition,aNormal;attribute vec2 aUV;attribute vec4 aTintMaterial;attribute float aEmissive;
+uniform mediump vec3 uEye;uniform vec3 uRight,uUp,uForward,uOffset;uniform float uAspect;uniform mediump float uWeapon;
+varying mediump vec3 vPos,vNormal;varying mediump vec2 vUV;varying mediump vec4 vTintMaterial;varying mediump float vEmissive,vDepth;
+void main(){vec3 q=aPosition+uOffset-uEye;float z=dot(q,uForward);float aspect=mix(uAspect,max(1.15,uAspect),uWeapon);float f=1.43;
+gl_Position=vec4(dot(q,uRight)*f/aspect,dot(q,uUp)*f,1.002002*z-.08008008,z);
+vPos=aPosition;vNormal=aNormal;vUV=aUV;vTintMaterial=aTintMaterial;vEmissive=aEmissive;vDepth=z;}`;
+const fragment=`precision mediump float;
+uniform sampler2D uDetail,uContact;uniform mediump vec3 uEye;uniform vec3 uLamps[3];uniform vec4 uBounds;uniform mediump float uWeapon;
+varying mediump vec3 vPos,vNormal;varying mediump vec2 vUV;varying mediump vec4 vTintMaterial;varying mediump float vEmissive,vDepth;
+void main(){
+ vec3 n=normalize(vNormal);float mat=vTintMaterial.a;
+ vec3 d=texture2D(uDetail,vUV*.75).rgb;vec3 fine=texture2D(uDetail,vUV*3.5).rgb;
+ float grime=.74+.37*d.r+.17*fine.r;float gloss=.10;
+ if(mat<1.5){grime*=.83+.28*d.g;if(mat>.5)gloss=.22;}
+ else if(mat<3.5){grime*=.83+.28*d.g;gloss=mat<2.5?.55:.18;grime*=.89+.19*fine.b;}
+ else if(mat<4.5){grime*=.82+.32*d.b;gloss=.09;}
+ else if(mat>6.5){grime*=.85+.22*fine.r;gloss=.13;}
+ vec3 tint=vTintMaterial.rgb*grime;
+ vec3 light=vec3(.38,.40,.38);float spec=0.;
+ if(uWeapon<.5){
+  vec3 V=normalize(uEye-vPos);
+  for(int i=0;i<3;i++){vec3 delta=uLamps[i]-vPos;float dist2=dot(delta,delta);vec3 L=delta*inversesqrt(max(.01,dist2));float falloff=1./(1.+dist2*.19);float ndl=max(0.,dot(n,L));light+=vec3(1.,.91,.72)*falloff*(.22+ndl*.95);vec3 H=L+V;H*=inversesqrt(max(.001,dot(H,H)));float nh=max(0.,dot(n,H));float h2=nh*nh;float h4=h2*h2;spec+=falloff*h4*h4*h4*ndl;}
+  float ao=texture2D(uContact,(vPos.xz-uBounds.xy)/uBounds.zw).r;light*=mix(ao,1.,smoothstep(.05,1.25,vPos.y));
+ }else{vec3 L=normalize(vec3(-.45,.9,.6));float ndl=max(0.,dot(n,L));light=vec3(.48,.50,.48)+vec3(.90,.87,.78)*ndl*.72;vec3 H=normalize(L+normalize(-vPos));float h=max(0.,dot(n,H));float h2=h*h;float h4=h2*h2;spec=h4*h4*h4;}
+ vec3 color=tint*light+vec3(.81,.86,.82)*spec*gloss*.31;
+ color=mix(color,vTintMaterial.rgb*1.27,clamp(vEmissive,0.,1.));color=mix(color,vec3(.09,.10,.085),clamp(vDepth*.008,0.,.20)*(1.-uWeapon));
+ gl_FragColor=vec4(clamp(color,0.,1.),1.);
+}`;
+B.shaders={vertex,fragment};
+})(Blacksite);
