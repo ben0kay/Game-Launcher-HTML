@@ -10,7 +10,7 @@ const ParkVisitorBalance=(()=>{
  ];
  const visitBalance={
   checkSeconds:5,happyMood:65,happyCheckSeconds:10,veryHappyMood:85,veryHappyCheckSeconds:15,arrivalGrace:25,serviceGrace:24,criticalThreshold:96,criticalSeconds:15,
-  unhappyMood:40,urgentMood:15,plannedExtension:45,maxVisit:360,needPace:.65
+  unhappyMood:40,urgentMood:15,plannedExtension:60,maxVisit:360,needPace:.65
  };
  const walking={needRate:1,staminaRate:-.51,exploring:true};
  const waiting={needRate:.8,staminaRate:-.20,waiting:true};

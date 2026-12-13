@@ -19,7 +19,7 @@ console.log('Shared visitor balance, probability parity, age preferences and bou
 
 // VISIT-01: personal baselines and bounded extensions use simulation seconds.
 assert.deepEqual(B.ageProfiles.map(p=>p.outing),[180,240,240,180]);
-assert.equal(B.personality.variation.outing,60);assert.equal(B.visit.maxVisit,360);assert.equal(B.visit.plannedExtension,45);
+assert.equal(B.personality.variation.outing,60);assert.equal(B.visit.maxVisit,360);assert.equal(B.visit.plannedExtension,60);
 for(const [age,expected] of [[8,180],[16,240],[35,240],[72,180]]){
  const sample=r=>V.profileForAge(age,'walking',2,()=>r).visitLength;
  assert.equal(sample(0),expected-60);assert.equal(sample(.5),expected);assert(sample(.999999)<expected+60&&sample(.999999)>expected+59);
@@ -29,8 +29,9 @@ assert.equal(B.normalizeTuning({ageProfiles:[{outing:999}]}).ageProfiles[0].outi
 const visit=(time,mood=100,changes={})=>({visitLength:240,visitTime:time,mood,money:50,hunger:0,thirst:0,toilet:0,criticalFor:0,...changes});
 const leave=g=>V.departureDecision(g,null,true,()=>0);
 assert.equal(leave(visit(239,40)),null);assert.equal(leave(visit(240,40)),'visitComplete');
-assert.equal(leave(visit(284)),null);assert.equal(leave(visit(285)),'visitComplete');
-assert.equal(leave(visit(269,80)),null);assert.equal(leave(visit(270,80)),'visitComplete');
+assert.equal(leave(visit(299)),null);assert.equal(leave(visit(300)),'visitComplete');
+assert.equal(leave(visit(279,80)),null);assert.equal(leave(visit(280,80)),'visitComplete');
+assert.equal(leave(visit(359,100,{visitLength:300})),null);assert.equal(leave(visit(360,100,{visitLength:300})),'visitLimit');
 assert.equal(leave(visit(30,10)),'unhappy');assert.equal(leave(visit(30,100,{money:0})),'budget');assert.equal(leave(visit(30,100,{thirst:100,criticalFor:15})),'urgentNeed');
 assert.equal(leave(visit(360,100,{visitLength:999})),'visitLimit');
 console.log('VISIT-01 baselines, variation, legacy Lab ranges, happiness extension and early departures passed.');
