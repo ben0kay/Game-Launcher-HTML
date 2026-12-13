@@ -327,7 +327,7 @@ function makeDevelopment(g){
  if(g.platform==="gpt"){
   panel.append(el("span","tag","GPT development"));
   for(const [label,path,kind] of [["Source code on GitHub",g.sourcePath,"tree"],["Development roadmap",g.roadmapPath,"blob"],["Architecture / contributor guide",g.guidePath,"blob"]]){
-   if(!path)continue;const link=el("a","btn",label+" ↗");link.href="https://github.com/ben0kay/Game-Launcher-HTML/"+kind+"/main/"+path;link.target="_blank";link.rel="noopener noreferrer";panel.append(link);
+   if(!path)continue;const link=el("a","btn",label+" ↗");link.href=kind==="tree"?NexusURLs.repositoryTree(path):NexusURLs.repositoryFile(path);link.target="_blank";link.rel="noopener noreferrer";panel.append(link);
   }
   return panel;
  }

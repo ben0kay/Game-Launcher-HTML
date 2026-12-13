@@ -1,6 +1,6 @@
 'use strict';
 const MapData=(()=>{
- const BASE='https://raw.githubusercontent.com/ben0kay/Game-Launcher-HTML/news-data/';
+ const BASE=NexusURLs.data('news');
  const cache=new Map(),pending=new Map();
  async function load(name,force=false){
   const previous=cache.get(name);

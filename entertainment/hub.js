@@ -1,7 +1,7 @@
 'use strict';
 (function(){
  const M=window.EntertainmentData,O=window.EntertainmentOverview,C=window.EntertainmentCard,U=window.NexusUI;
- const $=id=>document.getElementById(id),KEY='nexus-entertainment-snapshot-v1',URL='https://raw.githubusercontent.com/ben0kay/Game-Launcher-HTML/entertainment-data/latest.json';
+ const $=id=>document.getElementById(id),KEY='nexus-entertainment-snapshot-v1',URL=NexusURLs.data('entertainment','latest.json');
  let snapshot=null,mode='all',genre='all',layout='posters',busy=false,failed=false,fromCache=false,renderKey='',now=new Date();
  const limits=new Map(),initial=6,step=12;
  const n=(tag,cls,text)=>U.element(tag,text,cls);

@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
-const DATA='https://raw.githubusercontent.com/ben0kay/Game-Launcher-HTML/news-data/latest.json';
+const DATA=NexusURLs.data('news','latest.json');
 const CACHE='news-station-snapshot-v1', PREF='news-station-prefs-v1';
 let config={categories:[],sources:[]}, snapshot=null, category='All', subcategory='all', visible=40, busy=false, failed=false, tickerIndex=0;
 function read(key,fallback){try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}

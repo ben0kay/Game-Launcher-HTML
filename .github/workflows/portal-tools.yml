@@ -18,6 +18,17 @@ on:
 permissions:
   contents: read
 jobs:
+  migration-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Independent migration regression checks
+        run: |
+          node core/sync-config.cjs --check
+          node tests/test-nexus-migration-audit.cjs
+          node tests/test-nexus-urls.cjs
+          node tests/test-nexus-migration-roadmap.cjs
+          node tests/test-nexus-url-consumers.cjs
   check:
     runs-on: ubuntu-latest
     steps:

@@ -6,6 +6,8 @@ on:
   push:
     branches: [main]
     paths:
+      - 'core/site-config.json'
+      - 'core/urls.js'
       - 'entertainment/**'
       - 'tests/test-entertainment-data.cjs'
       - '.github/workflows/entertainment.yml'
@@ -31,7 +33,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ref=refs/heads/entertainment-data
+          ref="refs/heads/$(node -p "require('./core/urls.js').validateConfig(require('./core/site-config.json')).dataBranches.entertainment")"
           parent=""
           remote="$(git ls-remote origin "$ref")"
           if [ -n "$remote" ]; then
