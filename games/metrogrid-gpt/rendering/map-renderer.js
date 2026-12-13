@@ -68,7 +68,7 @@ const MetroRenderer=(function rendererFactory(config,geometry,host){
    }
    if(tool.mode==='inspect'&&(tool.selected||tool.target)){const e=network.edges.get(tool.selected)||tool.target;if(e){const t=type(e.typeId);stroke([e],t,'rgba(82,223,242,.46)');direction(e,t);point(e.a,'#b1edff');point(e.b,'#b1edff');}}
    else if(tool.selected){const e=network.edges.get(tool.selected);if(e){stroke(plan?.parts||[e],type(e.typeId),plan?.ok?'rgba(82,223,242,.66)':'rgba(238,106,99,.66)');point(e.a,'#b1edff');point(e.b,'#b1edff');point(p,'#f8dc85',3.5);}}
-   else if(tool.typeId&&tool.anchor&&plan){const t=type(tool.typeId),parts=plan.parts||[{a:tool.anchor,b:plan.end||p}];stroke(parts,t,plan.ok?'rgba(82,223,242,.66)':'rgba(238,106,99,.66)');for(const e of parts)direction(e,t);point(tool.anchor,'#d8fbff');point(tool.control,'#f8dc85',3.5);point(plan.end||p,'#70e7f6');}
+   else if(tool.typeId&&tool.anchor&&plan){const t=type(tool.typeId),parts=plan.parts||[{a:tool.anchor,b:plan.end||p}];stroke(parts,t,plan.ok?'rgba(82,223,242,.66)':'rgba(238,106,99,.66)');for(const e of parts)direction(e,t);point(tool.anchor,'#d8fbff');point(tool.control,'#f8dc85',3.5);if(plan.ok)for(const node of plan.previewNodes||[])point(node,'#b1edff',2);point(plan.end||p,'#70e7f6');}
    else if(tool.typeId)point(p,'#70e7f6');
    c.restore();
   }

@@ -1649,7 +1649,7 @@
     "roadmapPath": "games/metrogrid-gpt/ROADMAP.md",
     "guidePath": "games/metrogrid-gpt/AGENTS.md",
     "ideasInstructionPrefix": "Read and follow the root AGENTS.md and games/metrogrid-gpt/AGENTS.md before making changes.",
-    "updatedAt": "2026-12-13T19:20:24.407Z",
+    "updatedAt": "2026-12-13T19:26:34.380Z",
     "description": "Build connected streets, highways and rural roads on a spacious isometric map in a lightweight traffic-focused city sandbox.",
     "summary": "Start or resume a flat 2.048 km square landscape with a marked 128 m outside road, pan and zoom, choose from six road profiles and place straight, bent and curved segments with live previews. Road connections form a reusable graph; traffic simulation, zoning and buildings are not implemented yet.",
     "infoStats": [
@@ -1674,7 +1674,8 @@
           "Road placement — Click a start and end point, preview the segment and continue from its endpoint. Grid crossings connect automatically.",
           "Outside connection — Extend the prebuilt two-lane road from the western boundary; future arrivals and departures will use its stable portal record.",
           "Road editor — Three placement modes, midpoint splitting, editable curve control points, demolition and 100-edit undo history; starter connection protected.",
-          "Road families — Build two-, three-, four- and six-lane roads, divided highways and dirt roads. Inspect individual sections to change speed or reverse asymmetric direction."
+          "Road families — Build two-, three-, four- and six-lane roads, divided highways and dirt roads. Inspect individual sections to change speed or reverse asymmetric direction.",
+          "Sparse topology — Straight road nodes are spaced up to 10 cells (160 m) apart, with automatic local splits at new T and four-way intersections."
         ]
       },
       {
@@ -1725,6 +1726,13 @@
                 "items": [
                   "Implemented initial road families: six buildable profiles with directional lane markings, median, shoulders, dirt surface, local road-width checks, per-section speed overrides and direction flip, plus undo. Browser verification pending.",
                   "Detailed junction clearance and transitions are later work; no live traffic yet."
+                ]
+              },
+              {
+                "id": "metro-02c1",
+                "title": "METRO-02C.1 — Sparse road nodes",
+                "items": [
+                  "Implemented configurable 10-cell sections, exact automatic straight-road junction splitting and atomic local undo. Protected entrance and curve crossing constraints remain. Browser verification pending."
                 ]
               },
               {

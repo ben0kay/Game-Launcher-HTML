@@ -1,5 +1,5 @@
 'use strict';
-const MetroNetwork=(function networkFactory(config,shape,clearance){
+const MetroNetwork=(function networkFactory(config,shape,clearance,straightPlanner){
  const pointKey=p=>p.x+","+p.z;
  const edgeKey=(a,b)=>a.x<b.x||a.x===b.x&&a.z<b.z?pointKey(a)+":"+pointKey(b):pointKey(b)+":"+pointKey(a);
  const n=config.map.cells,span=config.map.chunkCells;
@@ -12,24 +12,9 @@ const MetroNetwork=(function networkFactory(config,shape,clearance){
   constructor(){this.edges=new Map();this.nodes=new Map();this.chunks=new Map();this.shapeChunks=new Map();this.entrances=new Map();this.revision=0;this.nextShape=1;this.lengthCells=0;this.history=[];this.wideCount=0;this.rulesRevision=0;}
   scan(a,b,typeId,collect){
    if(!shape.valid(a)||!shape.valid(b)||!config.type(typeId)?.buildable)return bad("Outside map or unknown road");
-   if(!valid(a)||!valid(b))return this.planShapes([{a,b}],typeId);
-   b=snap(a,b);const dx=Math.sign(b.x-a.x),dz=Math.sign(b.z-a.z),length=Math.abs(b.x-a.x)+Math.abs(b.z-a.z),edges=[];let newCount=0;
-   for(let i=0;i<length;i++){
-    const x=a.x+i*dx,z=a.z+i*dz,qx=x+dx,qz=z+dz;
-    const id=dx<0||dz<0?qx+","+qz+":"+x+","+z:x+","+z+":"+qx+","+qz,existing=this.edges.get(id);
-    if(existing){if(existing.typeId!==typeId||(config.type(typeId).lanesForward!==config.type(typeId).lanesBackward&&(existing.a.x!==x||existing.a.z!==z)))return bad("Different road already occupies this segment",{end:b,checkedSegments:i+1});}
-    else {
-     const e={id,a:{x,z},b:{x:qx,z:qz},typeId};
-     if(this.shapeChunks.size){for(const f of this.visibleShapes(Math.min(x,qx),Math.min(z,qz),Math.max(x,qx),Math.max(z,qz)))if(shape.conflicts(e,f))return bad("Split the curved road at a junction first",{end:b,checkedSegments:i+1});}
-     newCount++;if(collect)edges.push(e);
-    }
-   }
-   if(newCount&&(this.wideCount||this.shapeChunks.size||clearance.wide({typeId}))){
-    const corridor={a,b,typeId};
-    const result=clearance.validate(this,corridor,new Set(),true);
-    if(!result.ok)return bad(result.reason,{end:b,checkedSegments:length});
-   }
-   return {ok:newCount>0,reason:!length?"Choose another grid point":!newCount?"Road already exists":"",edges,newCount,end:b,checkedSegments:length};
+   const end=valid(a)&&valid(b)?snap(a,b):b;
+   const plan=straightPlanner.plan(this,a,end,typeId);
+   return collect?plan:{...plan,edges:[],replacement:[],removed:[]};
   }
   plan(a,b,typeId){return this.scan(a,b,typeId,true);}
   preview(a,b,typeId){return this.scan(a,b,typeId,false);}
@@ -47,8 +32,9 @@ const MetroNetwork=(function networkFactory(config,shape,clearance){
   }
   build(a,b,typeId,{protectedRoad=false}={}){
    const plan=this.plan(a,b,typeId);if(!plan.ok)return {...plan,change:null};
-   const added=plan.edges.map(e=>e.custom?{...e,id:"shape-"+this.nextShape++,protectedRoad,speedLimitKph:null}:{...e,protectedRoad,speedLimitKph:null,lengthCells:1});
-   return this.commit(plan,added,[],!protectedRoad);
+   const added=plan.edges.map(e=>({...e,id:"shape-"+this.nextShape++,protectedRoad,speedLimitKph:null}));
+   const replacement=plan.replacement.map(e=>({...e,id:"shape-"+this.nextShape++}));
+   return this.commit(plan,[...added,...replacement],plan.removed,!protectedRoad);
   }
   buildShapes(parts,typeId){
    const plan=this.planShapes(parts,typeId);if(!plan.ok)return plan;
@@ -125,7 +111,7 @@ const MetroNetwork=(function networkFactory(config,shape,clearance){
   }
   degree(p){return this.nodes.get(pointKey(p))?.edges.size||0;}
   nodeKind(p){const node=this.nodes.get(pointKey(p));if(!node)return null;return node.edges.size>=3?"junction":node.edges.size===1?"endpoint":"continuation";}
-  edgeAt(a,b){return this.edges.get(edgeKey(a,b));}
+  edgeAt(a,b){const node=this.nodes.get(pointKey(a));if(!node)return undefined;for(const id of node.edges){const e=this.edges.get(id);if(shape.equal(e.a,a)&&shape.equal(e.b,b)||shape.equal(e.b,a)&&shape.equal(e.a,b))return e;}return undefined;}
   *indexed(index,minX,minZ,maxX,maxZ){
    if(minX>maxX||minZ>maxZ)return;
    const x0=Math.max(0,Math.floor((minX-1)/span)),z0=Math.max(0,Math.floor((minZ-1)/span));
@@ -160,4 +146,4 @@ const MetroNetwork=(function networkFactory(config,shape,clearance){
   }
  }
  return {Network,snap,valid,edgeKey};
-})(MetroConfig,MetroRoadShape,MetroRoadClearance);
+})(MetroConfig,MetroRoadShape,MetroRoadClearance,MetroStraightRoadPlanner);

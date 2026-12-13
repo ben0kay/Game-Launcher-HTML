@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-13-metrogrid-sparse-nodes","date":"2026-12-13","area":"Arcade","summary":"Metrogrid GPT v0.1.5 reduces straight-road topology density to 10-cell sections, automatically inserts intersection nodes and preserves local undo and road properties.","href":"arcade.html"},
   {"id":"2026-12-13-nexus-org03-review","date":"2026-12-13","area":"Nexus","summary":"Reviewed ORG-03, tightened portable path checks, completed nested shared header asset generation and corrected back-forward-cache test synchronization.","href":"nexus-roadmap.html#org-03"},
   {"id":"2026-12-13-metrogrid-road-families","date":"2026-12-13","area":"Arcade","summary":"Metrogrid GPT v0.1.4 enables six road profiles, directional lane markings, highway medians, dirt roads, local footprint checks and per-section speed/direction inspection with undo.","href":"arcade.html"},
   {"id":"2026-12-13-nexus-org03","date":"2026-12-13","area":"Nexus","summary":"Made shared navigation, recent pages and diagnostics directory-aware while preserving current URLs and Kitchen offline support.","href":"nexus-roadmap.html#org-03"},
