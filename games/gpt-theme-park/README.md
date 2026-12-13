@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.167
+# GPT Theme Park — v0.5.168
+
+RES-07C review: integrate upgrade animation into the existing ambient-motion wake path and include the new renderer in the model mesh regression harness. No new live content.
 
 RES-07C: `assets/models/upgrade-visuals.js` owns reusable visual definitions and validates optional `visualAttachments` and `upgradeMaterialGroups`. The effect resolver returns unique installed visual IDs; `rendering/upgrade-visuals.js` appends static art and material changes in the existing placed-model/preview pipeline and shares one moving mesh per effect. Footprint lights need no asset changes; machinery, roof beacon and trim require optional authored metadata. Unsupported visual extras are skipped for mixed gameplay upgrades; visual-only purchases require at least one applicable effect on each eligible asset. Future installation/removal must call the existing app rebuild/invalidate path to advance the scene revision. No live upgrades or saved fields added.
 

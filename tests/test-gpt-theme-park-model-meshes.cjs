@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const dir=path.join(__dirname,'../games/gpt-theme-park'),read=name=>fs.readFileSync(path.join(dir,name),'utf8'),M=require('../games/gpt-theme-park/model.js');
 const scene=read('scene.js');
-const modelScripts=[...read('index.html').matchAll(/<script src="(assets\/models\/[^"?]+\.js|rendering\/(?:shadows|placed-models)\.js)\?v=\d+"/g)].map(([,name])=>read(name));
+const modelScripts=[...read('index.html').matchAll(/<script src="(assets\/models\/[^"?]+\.js|rendering\/(?:shadows|upgrade-visuals|placed-models)\.js)\?v=\d+"/g)].map(([,name])=>read(name));
 const bindings=scene.slice(scene.indexOf(' let verts=[];'),scene.indexOf(' const object='));
 const object='const object=ParkPlacedModels.create(geo,ParkModel,visuals,pavingTile,()=>verts,vertexStride);';
 const dependencies=['rides','coaster','carnival','track'].map(name=>require(path.join(dir,name+'.js')));
