@@ -3,17 +3,19 @@
 const fs=require('node:fs'),path=require('node:path');
 const dir=path.resolve(__dirname,'..'),read=name=>fs.readFileSync(path.join(dir,name),'utf8');
 const STRIDE=10,EPSILON=1e-6;
-function createMeshProbe(model){
+function createCpuProbe(model,tail){
  // Reuse the actual CPU initialization boundary used by model-mesh regressions.
  const scripts=[...read('index.html').matchAll(/<script src="(assets\/models\/[^"?]+\.js|rendering\/(?:shadows|upgrade-visuals|placed-models)\.js)\?v=\d+"/g)].map(m=>read(m[1]));
  const scene=read('rendering/scene.js'),start=scene.indexOf(' let verts=[];'),end=scene.indexOf(' const object=ParkPlacedModels.create(');
  if(!scripts.length||start<0||end<=start)throw Error('CPU model setup changed; update the authoring probe');
  const object='const object=ParkPlacedModels.create(geo,ParkModel,visuals,pavingTile,()=>verts,vertexStride);';
- const body=scripts.join('\n')+'\nconst vertexStride='+STRIDE+';\n'+scene.slice(start,end)+object+
- ';return ({b,level,smooth,base,queueLink})=>{verts=[];geo.setModelProfile(ParkModelDetail.profile(level,smooth));if(queueLink){queueTile(b,(b.x+.5)*2,(b.z+.5)*2,queueLink)}else object(b,null,base,null);return verts};';
+ const body=scripts.join('\n')+'\nconst vertexStride='+STRIDE+';\n'+scene.slice(start,end)+object+tail;
  return new Function('ParkModel','ParkRides','ParkCoaster','ParkCarnival','ParkTrack',body)(
   model,require('../simulation/rides/rides.js'),require('../assets/tracks/coaster.js'),
   require('../simulation/facilities/carnival.js'),require('../simulation/tracks/track.js'));
+}
+function createMeshProbe(model){
+ return createCpuProbe(model,';return ({b,level,smooth,base,queueLink})=>{verts=[];geo.setModelProfile(ParkModelDetail.profile(level,smooth));if(queueLink){queueTile(b,(b.x+.5)*2,(b.z+.5)*2,queueLink)}else object(b,null,base,null);return verts};');
 }
 function meshBounds(verts){
  if(!verts.length||verts.length%(STRIDE*3)!==0)throw Error('Missing or incomplete triangle mesh');
@@ -91,5 +93,5 @@ function main(args=process.argv.slice(2)){
   console.log('Read-only static geometry audit; no definitions modified. See --json for contextual queue and scenery details.');
  }
 }
-module.exports={audit,createMeshProbe,meshBounds,main};
+module.exports={audit,createCpuProbe,createMeshProbe,meshBounds,main};
 if(require.main===module){try{main()}catch(err){console.error(err.message);process.exitCode=1}}
