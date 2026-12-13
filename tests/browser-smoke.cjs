@@ -25,6 +25,49 @@ const server=http.createServer((req,res)=>{try{const url=new URL(req.url,'http:/
   assert(grid.count>5,'oak must exercise multiple icon rows');assert.equal(grid.rows,Math.ceil(grid.count/5),'five icons per row');assert(grid.rows>=2&&grid.visible&&grid.scroll<=1,'all category icons must be visible without horizontal scrolling');
   const canopy=page.locator('#asset-settings-tabs [data-settings-tab="canopy"]');await canopy.click();assert.equal(await canopy.getAttribute('aria-pressed'),'true');assert(await page.locator('#asset-pane-canopy').isVisible());assert(await page.locator('#asset-reset').isVisible());
  }
+ // Title motion must work after explicit opt-in even when the OS requests reduced motion.
+ const parkContext=await browser.newContext({viewport:{width:1280,height:800},reducedMotion:'reduce',serviceWorkers:'block'});
+ await parkContext.route(url=>url.origin!==origin,route=>route.abort());
+ const parkPage=await parkContext.newPage(),parkErrors=[];
+ parkPage.on('pageerror',e=>parkErrors.push(e.message));
+ await parkPage.goto(origin+'/games/gpt-theme-park/index.html',{waitUntil:'load',timeout:60000});
+ await parkPage.waitForFunction(()=>typeof ParkScene!=='undefined'&&ParkScene.available);
+ await parkPage.evaluate(()=>{
+  window.titleFrames=[];
+  const draw=ParkScene.draw;
+  ParkScene.draw=function(...args){
+   const triangles=draw.apply(this,args);
+   if(args[0]){window.titleFrames.push({phase:args[1],enabled:args[8],triangles});if(window.titleFrames.length>120)window.titleFrames.shift()}
+   return triangles;
+  };
+ });
+ async function setMenuMotion(value){
+  await parkPage.locator('#title-settings').click();
+  await parkPage.locator('#settings-tab-motion').click();
+  await parkPage.locator('#menu-motion').setChecked(value);
+  await parkPage.locator('#done-settings').click();
+ }
+ await parkPage.locator('#title-settings').click();
+ await parkPage.locator('#settings-tab-motion').click();
+ assert.equal(await parkPage.locator('#menu-motion').isChecked(),false);
+ await parkPage.locator('#menu-motion').check();
+ await parkPage.locator('#done-settings').click();
+ const waitMotion=()=>parkPage.waitForFunction(()=>{const f=window.titleFrames.filter(x=>x.enabled&&x.triangles>0);return f.length>=4&&f.at(-1).phase!==f[0].phase},null,{timeout:20000});
+ await waitMotion();
+ const first=await parkPage.locator('#world').screenshot();
+ await parkPage.waitForTimeout(800);
+ const second=await parkPage.locator('#world').screenshot();
+ assert(!first.equals(second),'actual title canvas changes when animated');
+ await setMenuMotion(false);
+ await parkPage.waitForTimeout(200);
+ await parkPage.evaluate(()=>{window.titleFrames=[]});
+ await parkPage.waitForTimeout(350);
+ assert.equal(await parkPage.evaluate(()=>window.titleFrames.length),0,'disabled title stops redraws');
+ await parkPage.setViewportSize({width:390,height:844});
+ await setMenuMotion(true);
+ await waitMotion();
+ assert.deepEqual(parkErrors,[],'Theme Park menu uncaught page errors');
+ await parkContext.close();console.log('PASS Theme Park title animation opt-in, stop, resume and portrait redraw');
  await visit('index.html');assert.equal(await page.locator('.launch a').count(),7);await clean('Home dashboard');
  await visit('dev-options.html');await tab('#dev-tab-performance','#performance-panel');await tab('#dev-tab-backup','#settings-panel');await tab('#dev-tab-appearance','#appearance-panel');
  await page.evaluate(()=>{NexusSettings.save(window,'appearance',{...NexusSettings.defaults('appearance'),theme:'midnight'});localStorage.setItem('nexus-smoke-unrelated','keep')});

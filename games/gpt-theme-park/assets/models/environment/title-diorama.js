@@ -50,7 +50,7 @@ const ParkTitleDiorama=(()=>{
   const total=lengths.reduce((a,b)=>a+b,0);
   return {points,lengths,total};
  }
- const plazaLoop=loop([[14,12],[20.4,12],[20.4,21],[14,21]]);
+ const plazaLoop=loop([[8,12],[20.4,12],[20.4,21],[8,21]]);
  const entranceLoop=loop([[13,21],[13,25.4],[15,25.4],[15,21]]);
  function walkingPose(route,progress){
   let distance=wrap(progress)*route.total,i=0;
@@ -132,9 +132,8 @@ const ParkTitleDiorama=(()=>{
    mesh(base);mesh(wheel,angle);mesh(carouselMesh,0,-1,-angle*2,[7.8,7.1]);mesh(water,0,-1,angle*3,[14,16.7]);
    for(let i=0;i<3;i++)place(train,trackPose(phase*3*trackLength-i*.92));
    for(let i=0;i<(compact?4:visitors.length);i++){
-    const v=visitors[i],progress=phase*(v.route===plazaLoop?3:6)+v.offset,p=walkingPose(v.route,progress),step=Math.floor(wrap(progress)*v.route.total/.42)%2;
-    const scale=v.scale*1.35;
-    p.side=p.side.map(n=>n*scale);p.up=p.up.map(n=>n*scale);p.forward=p.forward.map(n=>n*scale);
+    const v=visitors[i],progress=phase*(v.route===plazaLoop?1:3)+v.offset,p=walkingPose(v.route,progress),step=Math.floor(wrap(progress)*v.route.total/.42)%2;
+    if(v.scale!==1){p.side=p.side.map(n=>n*v.scale);p.up=p.up.map(n=>n*v.scale);p.forward=p.forward.map(n=>n*v.scale)}
     place(people[v.color][step],p);
    }
    for(let i=0;i<trees.length;i++){

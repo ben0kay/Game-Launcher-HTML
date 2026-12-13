@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.204
+# GPT Theme Park — v0.5.205
+
+MENU-FIX-02: the title frame branch runs before park-specific updates and owns its own redraw cadence. An explicit menuMotion preference controls both phase advance and draw; system reduced motion determines the default, not a second veto. The settings Done button immediately invalidates the title. Restored original MENU-01–04 walker scale, route and speed; gameplay motion settings unchanged. Browser smoke exercises default reduced motion, explicit opt-in, opt-out, dialog close and portrait redraw.
 
 LAND-VIS-03: fix the Ground Detail shader's hardcoded green replacement masking unowned grass. Unowned meadow and exterior arrival grass use material ID 13, preserving authored dark albedo with the same meadow noise frequency and grain. Owned meadow stays material 9 with the historical colour override. Geometry, batching, purchased overlays, fallback rendering and saves remain compatible. Browser visual verification outstanding.
 
