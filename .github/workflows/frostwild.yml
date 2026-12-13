@@ -1,0 +1,29 @@
+name: Frostwild prototype checks
+on:
+  push:
+    paths:
+      - 'games/frostwild-gpt/**'
+      - 'tests/*frostwild.cjs'
+      - '.github/workflows/frostwild.yml'
+  workflow_dispatch:
+jobs:
+  frostwild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/test-frostwild.cjs
+      - run: npm install --prefix "$RUNNER_TEMP/frostwild-browser" --no-save --no-package-lock playwright@1.51.1
+      - run: "$RUNNER_TEMP/frostwild-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - run: node tests/browser-frostwild.cjs
+        env:
+          NODE_PATH: ${{ runner.temp }}/frostwild-browser/node_modules
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frostwild-browser-screens
+          path: frostwild-*.png
+          if-no-files-found: ignore

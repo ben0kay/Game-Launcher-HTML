@@ -58,3 +58,8 @@ For the standalone prototype under `games/deadgrid-gpt/`, read its [local AGENTS
 ### GPT Starfall
 
 For the standalone planetary-conquest prototype under `games/gpt-starfall/`, read its [local AGENTS.md](games/gpt-starfall/AGENTS.md). Preserve deterministic world data, stable territory IDs, modular campaign rules and the independent rendering/input/UI foundations. The original Perchance Starfall is a separate game.
+
+
+### Frostwild GPT
+
+For changes under `games/frostwild-gpt/`, read its [local AGENTS.md](games/frostwild-gpt/AGENTS.md). Keep first-person simulation, deterministic world data, chunked WebGL rendering and input/UI separate; preserve controls and measure actual performance before asserting FPS.

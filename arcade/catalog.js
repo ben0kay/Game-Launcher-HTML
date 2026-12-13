@@ -9994,7 +9994,7 @@ const GAMES = [
     "roadmapPath": "games/frostwild-gpt/ROADMAP.md",
     "guidePath": "games/frostwild-gpt/AGENTS.md",
     "theme": "frostwild-gpt",
-    "updatedAt": "2026-12-13T16:00:00Z",
+    "updatedAt": "2026-12-13T16:05:00Z",
     "summary": "A standalone first-person fantasy wilderness prototype inspired by Nordic landscapes. Explore a deterministic 320 × 320 metre forest with rolling hills, snowy patches, a winding trail and scattered rocks. No combat or quests yet.",
     "infoStats": [
       {
@@ -10011,13 +10011,13 @@ const GAMES = [
         "title": "Exploration",
         "items": [
           "First person — Arrow keys or WASD to walk, Shift to run, mouse to look. Inverted vertical look is enabled by default.",
-          "Terrain — Deterministic hills, winding woodland trail, snow patches and tree trunk collision."
+          "Terrain — Deterministic hills, winding woodland trail, snow patches and spatial tree/rock collision."
         ]
       },
       {
         "title": "Presentation",
         "items": [
-          "WebGL — Batched GPU geometry, shader wind, procedural surface shading, atmospheric fog and directional light.",
+          "WebGL — Chunk-culled static GPU geometry, shader wind, procedural surface shading, atmospheric fog, directional light and bounded quality settings.",
           "Menu — Start, resume, pause, render quality and version notes."
         ]
       },

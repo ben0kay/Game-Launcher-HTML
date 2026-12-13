@@ -1,16 +1,25 @@
 'use strict';
-(function(){const $=id=>document.getElementById(id),canvas=$('world'),menu=$('menu'),hud=$('hud'),keys=new Set(),touch=matchMedia('(pointer:coarse)').matches;let world,renderer,playing=false,started=false,raf=0,last=0,fpsAt=0,frames=0,drag=null,elapsed=0,quality=1;const p={...FrostWorld.SPAWN,y:0,yaw:0,pitch:0};p.y=FrostWorld.height(p.x,p.z)+1.72;
-function setHint(){ $('hint').hidden=touch||document.pointerLockElement===canvas; }
-function frame(t){raf=0;const dt=last?Math.min(.05,(t-last)/1000):0;last=t;elapsed+=dt;if(playing){const f=Number(keys.has('ArrowUp')||keys.has('KeyW'))-Number(keys.has('ArrowDown')||keys.has('KeyS')),s=Number(keys.has('ArrowRight')||keys.has('KeyD'))-Number(keys.has('ArrowLeft')||keys.has('KeyA')),l=Math.hypot(f,s)||1,speed=keys.has('ShiftLeft')||keys.has('ShiftRight')?6.5:3.8;FrostWorld.move(world,p,(Math.sin(p.yaw)*f+Math.cos(p.yaw)*s)*speed*dt/l,(-Math.cos(p.yaw)*f+Math.sin(p.yaw)*s)*speed*dt/l);const eye=FrostWorld.height(p.x,p.z)+1.72+(f||s?Math.sin(elapsed*9)*.035:0);p.y+=(eye-p.y)*Math.min(1,dt*15);frames++;if(t-fpsAt>750){$('fps').textContent=Math.round(frames*1000/(t-fpsAt))+' FPS';frames=0;fpsAt=t;}}
-renderer.draw(p,elapsed,quality);if(!document.hidden)raf=requestAnimationFrame(frame);}
-function wake(){if(renderer&&!raf&&!document.hidden){last=0;raf=requestAnimationFrame(frame);}}
-function look(dx,dy){p.yaw+=dx*.0024;p.pitch=Math.max(-1.48,Math.min(1.48,p.pitch+dy*.0024*($('invert').checked?1:-1)));}
-function lock(){if(touch||!canvas.requestPointerLock)return;try{const r=canvas.requestPointerLock();if(r&&r.catch)r.catch(setHint);}catch(e){setHint();}}
-function pause(){playing=false;keys.clear();drag=null;if(document.pointerLockElement===canvas)document.exitPointerLock();menu.hidden=false;hud.hidden=true;$('start').textContent='Resume exploration';$('start').focus();}
-$('start').onclick=()=>{if(!renderer)return;playing=true;started=true;menu.hidden=true;hud.hidden=false;$('touch').hidden=!touch;canvas.focus();setHint();fpsAt=performance.now();frames=0;lock();wake();};
-$('pause').onclick=pause;$('quality').onchange=()=>{quality=Number($('quality').value);};document.addEventListener('pointerlockchange',()=>{setHint();if(started&&playing&&!touch&&document.pointerLockElement!==canvas)pause();});
-document.addEventListener('keydown',e=>{if(!playing)return;if(e.code==='Escape'){pause();return;}if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD','ShiftLeft','ShiftRight'].includes(e.code)){e.preventDefault();keys.add(e.code);}});document.addEventListener('keyup',e=>keys.delete(e.code));window.addEventListener('blur',()=>{keys.clear();drag=null;});document.addEventListener('mousemove',e=>{if(playing&&document.pointerLockElement===canvas)look(e.movementX,e.movementY);});
-canvas.addEventListener('pointerdown',e=>{if(!playing)return;if(!touch&&document.pointerLockElement===canvas)return;if(!touch)lock();drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);});canvas.addEventListener('pointermove',e=>{if(playing&&drag&&drag.id===e.pointerId&&document.pointerLockElement!==canvas){look(e.clientX-drag.x,e.clientY-drag.y);drag.x=e.clientX;drag.y=e.clientY;}});for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{if(drag?.id===e.pointerId)drag=null;});
-document.querySelectorAll('[data-key]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(b.dataset.key);});for(const type of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(type,()=>keys.delete(b.dataset.key));});document.addEventListener('visibilitychange',()=>{keys.clear();if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;last=0;}else wake();});
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(raf)cancelAnimationFrame(raf);raf=0;pause();$('error').textContent='Graphics context lost. Reload to restart.';$('start').disabled=true;renderer=null;});
-try{world=FrostWorld.build();renderer=FrostRenderer.create(canvas,world);world.vertices=null;wake();}catch(e){$('error').textContent=e.message;$('start').disabled=true;console.error(e);}})();
+(function(F){
+ const ui=F.ui.create(),canvas=ui.canvas,player=F.player.create(),world=F.placements.generate(),collision=F.collision.create([...world.trees,...world.rocks]);
+ let renderer=null,playing=false,started=false,raf=0,last=0,time=0,quality=Number(ui.quality.value),dirty=true;
+ const controls=F.controls.connect(canvas,{active:()=>playing,pause,look:(x,y)=>F.player.look(player,x,y,ui.invert.checked),hint:locked=>ui.hint(locked,controls.touch)});
+ function wake(){if(renderer&&!raf&&!document.hidden&&(playing||dirty))raf=requestAnimationFrame(frame);}
+ function invalidate(){dirty=true;wake();}
+ function stop(){if(raf)cancelAnimationFrame(raf);raf=0;last=0;}
+ function frame(t){
+  raf=0;if(!renderer||document.hidden)return;
+  const dt=last?Math.min(.05,(t-last)/1000):0;last=playing?t:0;
+  if(playing){time+=dt;F.player.update(player,collision,controls.keys,dt);}
+  if(playing||dirty){const stats=renderer.draw(player,time,quality);dirty=false;if(playing)ui.frame(t,stats);}
+  wake();
+ }
+ function pause(focus=true){playing=false;controls.release();stop();ui.paused(started,focus);invalidate();}
+ ui.start.onclick=()=>{if(!renderer)return;playing=true;started=true;ui.running(controls.touch);ui.hint(controls.locked(),controls.touch);controls.lock();last=0;wake();};
+ ui.pause.onclick=()=>pause();ui.quality.onchange=()=>{quality=Number(ui.quality.value);invalidate();};
+ window.addEventListener('resize',invalidate);
+ document.addEventListener('visibilitychange',()=>{controls.reset();if(document.hidden){if(playing)pause(false);stop();}else invalidate();});
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();playing=false;controls.release();stop();renderer=null;ui.paused(started,false);ui.error('Graphics context lost. Waiting for browser recovery.');});
+ canvas.addEventListener('webglcontextrestored',initialize);
+ function initialize(){try{if(renderer)renderer.dispose();renderer=F.renderer.create(canvas,F.chunks.build(world));ui.error('');invalidate();}catch(e){renderer=null;ui.error(e.message);console.error(e);}}
+ initialize();
+})(globalThis.Frost);

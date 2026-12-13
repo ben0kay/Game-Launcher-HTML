@@ -1,0 +1,18 @@
+'use strict';
+const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
+const root=path.resolve(__dirname,'../games/frostwild-gpt'),mime={'.html':'text/html','.js':'text/javascript','.css':'text/css'};
+const server=http.createServer((req,res)=>{try{const file=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(!file.startsWith(root+path.sep)||!fs.statSync(file).isFile())throw Error();res.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');fs.createReadStream(file).pipe(res);}catch{res.writeHead(404);res.end();}});
+(async()=>{let browser;try{
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));browser=await chromium.launch({headless:true,args:['--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ for(const mobile of [false,true]){
+ const page=await browser.newPage({viewport:mobile?{width:390,height:844}:{width:960,height:600},hasTouch:mobile,isMobile:mobile});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.addInitScript(()=>{window.probe={frames:0,errors:[],colors:0};const original=WebGLRenderingContext.prototype.drawArrays;WebGLRenderingContext.prototype.drawArrays=function(mode,first,count){original.call(this,mode,first,count);if(mode===this.TRIANGLE_STRIP){const gl=this,p=new Uint8Array(4),colors=new Set();for(const y of [.15,.5,.85])for(const x of [.2,.5,.8]){gl.readPixels(Math.floor(gl.drawingBufferWidth*x),Math.floor(gl.drawingBufferHeight*y),1,1,gl.RGBA,gl.UNSIGNED_BYTE,p);colors.add(p.slice(0,3).join(','));}window.probe.frames++;window.probe.colors=colors.size;const e=gl.getError();if(e)window.probe.errors.push(e);}};});
+ await page.goto('http://127.0.0.1:'+server.address().port+'/index.html');await page.waitForFunction(()=>window.probe.frames>0,{},{timeout:60000});assert.equal(await page.locator('#start').isEnabled(),true);assert(await page.locator('#invert').isChecked());assert((await page.evaluate(()=>probe.colors))>2,'nonblank differentiated scene');
+ const initial=await page.evaluate(()=>probe.frames);await page.waitForTimeout(250);assert.equal(await page.evaluate(()=>probe.frames),initial,'menu should be idle');
+ await page.locator('#quality').selectOption('.7');await page.waitForFunction(n=>probe.frames>n,initial);
+ await page.locator('#start').click();await page.locator('#hud').waitFor();const started=await page.evaluate(()=>probe.frames);await page.waitForFunction(n=>probe.frames>n,started);
+ if(mobile){assert(await page.locator('#touch').isVisible());await page.locator('[data-key="ArrowUp"]').tap();}else{await page.keyboard.down('ArrowUp');await page.waitForTimeout(150);await page.keyboard.up('ArrowUp');}
+ await page.screenshot({path:'frostwild-'+(mobile?'mobile':'desktop')+'-world.png'});if(mobile)await page.locator('#pause').tap();else await page.keyboard.press('Escape');if(!(await page.locator('#menu').isVisible()))await page.evaluate(()=>document.getElementById('pause').click());await page.locator('#menu').waitFor();await page.waitForTimeout(200);const paused=await page.evaluate(()=>probe.frames);await page.waitForTimeout(250);assert.equal(await page.evaluate(()=>probe.frames),paused);
+ assert.deepEqual(await page.evaluate(()=>probe.errors),[]);assert.deepEqual(errors,[]);await page.screenshot({path:'frostwild-'+(mobile?'mobile':'desktop')+'-menu.png'});await page.close();console.log('PASS Frostwild '+(mobile?'touch':'desktop')+' WebGL/menu/pause');
+ }
+ }finally{if(browser)await browser.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
