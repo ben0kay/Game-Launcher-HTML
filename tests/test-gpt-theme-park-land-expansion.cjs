@@ -85,7 +85,7 @@ console.log('Land purchase, drag, perimeter, build limits, gate and ride navigat
  terrain.land([]);
  const initial=calls.slice(),background=initial.filter(a=>a[1]===.001),owned=initial.filter(a=>a[1]===.037);
  assert(background.length>0&&owned.length>0);
- assert.deepEqual([...new Set(background.map(a=>a[6].color))].sort(),['#778763','#7c8c68']);
+ assert.deepEqual([...new Set(background.map(a=>a[6].color))].sort(),['#50594b','#555e50']);
  assert(background.every(a=>a[6].material==='meadow'));
  assert(owned.every(a=>[palette.grass,palette.grass2].includes(a[6].color)));
  const park=M.defaults();assert(M.buyLand(park,{x:-1,z:6},{x:-1,z:6}).ok);

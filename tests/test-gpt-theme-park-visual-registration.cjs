@@ -6,7 +6,7 @@ const productionSource=sceneSource();
 // Historical draw/transfer signatures predate LAND-VIS-01. Use the original
 // two meadow colours only for this byte-exact architecture fixture; the actual
 // new terrain palette, geometry and purchased overlay are covered by land-expansion.
-const source=productionSource.replace("((z-L.minZ)/8)%2?'#778763':'#7c8c68'","((z-L.minZ)/8)%2?'#83b85b':'#89bd61'");
+const source=productionSource.replace("((z-L.minZ)/8)%2?'#50594b':'#555e50'","((z-L.minZ)/8)%2?'#83b85b':'#89bd61'");
 assert.notEqual(source,productionSource,'LAND-VIS-01 baseline palette substitution');
 const registry=require(path.join(dir,'assets/models/registry.js'));
 const valid={build(){}};

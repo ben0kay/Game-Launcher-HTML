@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.197
+# GPT Theme Park — v0.5.198
+
+LAND-VIS-02: darken and further desaturate unowned meadow stripes (#50594b / #555e50). Owned grass, meadow material, geometry and parcel refresh behavior remain unchanged. Browser appearance verification outstanding.
 
 LAND-VIS-01: mute the two unowned meadow stripe colours while preserving the original starter/purchased grass overlays, meadow material, terrain geometry and single batch. The existing parcel-key invalidation regenerates terrain after land purchases or loading. No gameplay or save changes. Browser appearance verification outstanding.
 
