@@ -13,7 +13,7 @@
   contactOcclusion:$('contact-occlusion'),contactStrength:$('contact-strength'),groundDetail:$('ground-detail')
  };
  const graphicsPreset=$('graphics-preset');
- const motion=$('motion'),pathMotion=$('path-motion'),dynamicShadows=$('dynamic-shadows'),thoughtDisplay=$('thought-display'),settingsDialog=$('settings'),menuDialog=$('menu-dialog'),guideDialog=$('guide-dialog'),leaveDialog=$('leave-dialog'),status=$('build-status');
+ const motion=$('motion'),menuMotion=$('menu-motion'),pathMotion=$('path-motion'),dynamicShadows=$('dynamic-shadows'),thoughtDisplay=$('thought-display'),settingsDialog=$('settings'),menuDialog=$('menu-dialog'),guideDialog=$('guide-dialog'),leaveDialog=$('leave-dialog'),status=$('build-status');
  const saveDialog=$('save-dialog'),loadDialog=$('load-dialog'),demolitionDialog=$('demolition-dialog');
  let pendingDemolition=null;
  let audioSettings=ParkAudio.prefs(M.read(store,ParkAudio.PREF));
@@ -1049,13 +1049,13 @@
  }
  function openSettings(){
   soundtrack.sync();audioEnabled.checked=audioSettings.enabled;audioVolume.value=String(Math.round(audioSettings.volume*100));
-  $('audio-volume-value').textContent=audioVolume.value+'%';motion.checked=settings.motion;
+  $('audio-volume-value').textContent=audioVolume.value+'%';motion.checked=settings.motion;menuMotion.checked=settings.menuMotion;
   pathMotion.checked=settings.pathMotion;thoughtDisplay.value=settings.thoughtDisplay;
   syncGraphicsControls();settingsDialog.showModal();invalidate();
  }
  function applySettings(overrides={}){
   const before=settings.thoughtDisplay;
-  settings=M.prefs({...settings,motion:motion.checked,pathMotion:pathMotion.checked,thoughtDisplay:thoughtDisplay.value,...overrides},reduced);
+  settings=M.prefs({...settings,motion:motion.checked,menuMotion:menuMotion.checked,pathMotion:pathMotion.checked,thoughtDisplay:thoughtDisplay.value,...overrides},reduced);
   if(before!==settings.thoughtDisplay)clearThoughts();
   if(!M.write(store,M.PREF,settings))toast('Settings applied for this session only');
   syncGraphicsControls();invalidate();
@@ -1133,11 +1133,11 @@
   field.addEventListener('input',()=>applySettings({[name]:field.type==='checkbox'?field.checked:+field.value}));
  }
  graphicsPreset.addEventListener('change',()=>applySettings(M.graphicsPreset(graphicsPreset.value,phone.matches)));
- for(const input of [motion,pathMotion,thoughtDisplay])input.addEventListener('change',()=>applySettings());
+ for(const input of [motion,menuMotion,pathMotion,thoughtDisplay])input.addEventListener('change',()=>applySettings());
  $('done-settings').addEventListener('click',()=>settingsDialog.close());
  $('reset-settings').addEventListener('click',()=>{
   audioEnabled.checked=true;audioVolume.value='55';applyAudioSettings();soundtrack.reset();
-  motion.checked=!reduced;pathMotion.checked=!reduced;thoughtDisplay.value='always';
+  motion.checked=!reduced;menuMotion.checked=!reduced;pathMotion.checked=!reduced;thoughtDisplay.value='always';
   applySettings(M.graphicsPreset('classic',phone.matches));
  });
  function openPauseMenu(){if(!menuDialog.open){menuDialog.showModal();invalidate()}}
@@ -1277,7 +1277,8 @@
  const pathCues=pathFX.takeCues(now);
  if(inPark&&!paused&&!loadDialog.open&&audio.ready()&&pathCues.length){const rect=canvas.getBoundingClientRect();for(const group of pathCues){const cue=ParkAudio.pathCue(group,S,rect);if(cue)audio.enqueueCue(cue,now,S,rect)}}
  updateParkAudio(now,run,paused||loadDialog.open);
- if(!inPark&&run&&!loadDialog.open&&settings.motion&&!reduced){angle=(angle+dt*.15)%(Math.PI*2);dirty=true}
+ const animateMenu=!inPark&&run&&!loadDialog.open&&settings.menuMotion&&!reduced;
+ if(animateMenu){angle=(angle+dt*.15)%(Math.PI*2);dirty=true}
  const hadFX=!!fx;fx=inPark?pathFX.frame(now,settings.pathMotion):null;if(fx||hadFX)dirty=true;
  const hadGrowth=!!growthFrame;growthFrame=inPark?growthFX.frame(now,settings.pathMotion):null;if(growthFrame||hadGrowth)dirty=true;
  if(inPark&&(S.lodAnimating?.()||S.worldLODAnimating?.()))dirty=true;
@@ -1286,7 +1287,7 @@
  if(walkingPOV?.active){if(walkingPOV.step(dt))dirty=true}
  else if(inPark&&S.stepFocus?.(dt)){assetHover.clear();dirty=true}
  assetHover.validate();cursorHint.refresh();
- if(dirty){const renderMark=prof?.mark();lastTriangles=S.draw(!inPark,angle,settings.quality,state.builds,ghost,editMode(),revision,fx,worldPeople(),settings.motion&&!reduced,visitors.rides.rides,selectedStructure,state.minutes,visitors.transport?.vehicles||[],state.parcels,isLand(),visitors.carnival.games,settings.pathMotion,settings.dynamicShadows,settings,growthFrame,assetHover.target,prof,diag,[selectedGuest,selectedStaff?.id],placementChanges.revisions)||0;prof?.end('scene',renderMark);drawn=true;renderCount++;if(!walkingPOV?.active){const overlayMark=prof?.mark();ParkAssetHover.paint(hoverLabel,assetHover.target,M,S,canvas.getBoundingClientRect());paintRideMarkers();paintStaffMarkers();if(selectedGuest!==null)paintGuestRoute(now,run);prof?.end('overlays',overlayMark);const thoughtsMark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',thoughtsMark)}dirty=false}
+ if(dirty){const renderMark=prof?.mark();lastTriangles=S.draw(!inPark,angle,settings.quality,state.builds,ghost,editMode(),revision,fx,worldPeople(),(inPark?settings.motion:settings.menuMotion)&&!reduced,visitors.rides.rides,selectedStructure,state.minutes,visitors.transport?.vehicles||[],state.parcels,isLand(),visitors.carnival.games,settings.pathMotion,settings.dynamicShadows,settings,growthFrame,assetHover.target,prof,diag,[selectedGuest,selectedStaff?.id],placementChanges.revisions)||0;prof?.end('scene',renderMark);drawn=true;renderCount++;if(!walkingPOV?.active){const overlayMark=prof?.mark();ParkAssetHover.paint(hoverLabel,assetHover.target,M,S,canvas.getBoundingClientRect());paintRideMarkers();paintStaffMarkers();if(selectedGuest!==null)paintGuestRoute(now,run);prof?.end('overlays',overlayMark);const thoughtsMark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',thoughtsMark)}dirty=false}
  // Paused parks still expire visible thought bubbles without redrawing WebGL.
  else if(inPark&&!walkingPOV?.active&&settings.thoughtDisplay==='change'&&thoughtBubbles.hasWork){const mark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',mark)}
  if(inPark){if(!perfStart)perfStart=now;if(now-perfStart>=800){$('perf-fps').textContent=Math.round(renderCount*1000/Math.max(1,now-perfStart))+' FPS';$('perf-tris').textContent=lastTriangles.toLocaleString('en-US')+' tris';
@@ -1296,8 +1297,8 @@
  if(prof){const metrics=S.renderStats();prof.finish({drawn,people:visitors.guests.length+crew.workers.length,...metrics,...(prof.recording?{configuration:debug.configuration}:{})})}
  const wallMotion=inPark&&run&&S.hoardingAnimating?.();
  frameRunning=false;
- if(dirty||inPark&&(S.lodAnimating?.()||S.worldLODAnimating?.())||walkingPOV?.turning||debug?.profiler?.recording||S.focusing?.()||fx||growthFrame||wallMotion||ambientMotion&&!phone.matches||(!inPark&&run&&!loadDialog.open&&settings.motion&&!reduced&&!phone.matches)||inPark&&run&&(crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||buildingProjects.length)&&!phone.matches)raf=requestAnimationFrame(frame);
- else if(!inPark&&run&&!loadDialog.open&&settings.motion&&!reduced&&phone.matches)wake=setTimeout(()=>{wake=0;ensureFrame()},33);
+ if(dirty||inPark&&(S.lodAnimating?.()||S.worldLODAnimating?.())||walkingPOV?.turning||debug?.profiler?.recording||S.focusing?.()||fx||growthFrame||wallMotion||ambientMotion&&!phone.matches||(animateMenu&&!phone.matches)||inPark&&run&&(crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||buildingProjects.length)&&!phone.matches)raf=requestAnimationFrame(frame);
+ else if(animateMenu&&phone.matches)wake=setTimeout(()=>{wake=0;ensureFrame()},33);
  else if(inPark)wake=setTimeout(()=>{wake=0;ensureFrame()},run&&(ambientMotion||crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||buildingProjects.length)?17:180);
  else last=0;
  }

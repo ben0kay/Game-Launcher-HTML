@@ -17,6 +17,14 @@ function frame(phase,compact=false){
  },phase,compact);return draws;
 }
 const atRest=frame(0),moving=frame(1.25);
+const M=require('../games/gpt-theme-park/model.js');
+assert.equal(M.prefs({motion:false}).menuMotion,true);
+assert.equal(M.prefs({menuMotion:false}).menuMotion,false);
+assert.equal(M.prefs(null,true).menuMotion,false);
+const walkers=draws=>draws.slice(7,13).map(([,args])=>args[5]);
+const start=walkers(frame(0)),after=walkers(frame(.15));
+assert.equal(start.length,6);
+for(let i=0;i<6;i++)assert(Math.hypot(after[i].x-start[i].x,after[i].z-start[i].z)>1,'each walker visibly moves in one second');
 assert.notDeepEqual(atRest,moving);assert.deepEqual(frame(0),atRest);
 assert.equal(frame(1.25,true).length,moving.length-2);
 for(let i=0;i<200;i++){const calls=frame(i*Math.PI/100);assert(calls.length<=17);assert(calls.length>=15)}
