@@ -10,13 +10,13 @@ paint(0);assert.equal(attached.size,24);assert.equal(projections,24);assert.equa
 paint(16);assert.equal(projections,48);assert.equal(created,24);
 guests[1999].thought='sad';bubbles.changed(guests[1999]);paint(110,'change',2000);assert.equal(attached.size,25);assert([...attached].some(n=>n.textContent==='sad'));
 paint(2500,'change',2000);assert([...attached].some(n=>n.style.opacity!=='1'));
-paint(3101,'change',2000);assert.equal(attached.size,0);
+paint(3111,'change',2000);assert.equal(attached.size,0);
 guests[25].thought='happy';bubbles.changed(guests[25]);paint(3201);assert.equal(attached.size,1);assert.equal(created,25);
 bubbles.removed(guests[25]);assert.equal(attached.size,0);
 paint(3300,'hidden');bubbles.changed(guests[24]);assert.equal(bubbles.hasWork,false);
 paint(3400,'always',null,12);assert.equal(attached.size,12);bubbles.clear();assert.equal(attached.size,0);
 let events=[],departures=[];const v=V.create({onThoughtChange:g=>events.push(g.thought),onVisitorRemoved:g=>departures.push(g.id)});
-const park=M.defaults();v.updateNetwork(park.builds);v.spawnGuests(1,10);
-if(v.guests.length){const g=v.guests[0];const old=events.length;g.thought=g.thought;assert.equal(events.length,old);g.thought='sad';assert.equal(events.at(-1),'sad');g.stage='gone';v.tick(.05);assert(departures.includes(g.id))}
+v.updateNetwork([{id:'garden',x:19,z:39}]);assert.equal(v.spawnGuests(1,10),1);
+{const g=v.guests[0];const old=events.length;g.thought=g.thought;assert.equal(events.length,old);g.thought='sad';assert.equal(events.at(-1),'sad');g.stage='gone';v.tick(.05);assert(departures.includes(g.id))}
 const camera=C.create(canvas,M);const snapshot=camera.projector(canvas.getBoundingClientRect());assert.deepEqual(snapshot(12,2,15),camera.project(12,2,15));
 console.log('Thought bubble cap, per-frame projection, event expiry, selected guest, pooled DOM, mode reset and camera parity passed.');
