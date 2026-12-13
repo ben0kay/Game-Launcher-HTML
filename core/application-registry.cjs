@@ -423,6 +423,29 @@ const apps=[
   "parent": "utility-toolbox",
   "roadmap": null,
   "recent": true
+},
+{
+  "id": "stock-market",
+  "href": "stock-market.html",
+  "name": "Stock Market",
+  "icon": "↗",
+  "category": "Finance",
+  "description": "Visual market research, charts and beginner investing education.",
+  "parent": "home",
+  "roadmap": "stock-market-roadmap.html",
+  "recent": true,
+  "roadmapOrder": 11
+},
+{
+  "id": "stock-market-roadmap",
+  "href": "stock-market-roadmap.html",
+  "name": "Stock Market Roadmap",
+  "icon": "↗",
+  "category": "Finance",
+  "description": "Stock Market development phases.",
+  "parent": "stock-market",
+  "roadmap": null,
+  "recent": true
 }
 ];
 const byId=new Map(apps.map(a=>[a.id,a]));
@@ -454,7 +477,12 @@ const menus={
       "gps",
       "GPS"
     ],
-    ["utility-toolbox"]
+    ["utility-toolbox"],
+    ["stock-market"]
+  ],
+  "markets": [
+    ["stock-market","Overview"],
+    ["stock-market-roadmap","Development roadmap"]
   ],
   "utilities": [
     ["utility-toolbox","Overview"],

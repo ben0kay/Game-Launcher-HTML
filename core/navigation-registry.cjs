@@ -4,6 +4,7 @@
 const {apps,links}=require('./application-registry.cjs');
 const groups={
  main:{className:'portal-nav',label:'Main navigation',links:links('main')},
+ markets:{className:'portal-subnav',label:'Stock Market sections',links:links('markets')},
  utilities:{className:'portal-subnav',label:'Utility Toolbox sections',links:links('utilities')},
  recipes:{className:'portal-subnav',label:'Recipes sections',links:links('recipes')},
  games:{className:'portal-subnav',label:'Games sections',links:links('games')},
@@ -21,7 +22,7 @@ function add(file,main,sections=[],mainCurrent='page'){
  if(routes[file])throw Error('Duplicate route: '+file);
  routes[file]=[{group:'main',active:main,current:mainCurrent},...sections.map(([group,active,current='page'])=>({group,active,current}))];
 }
-for(const [file] of groups.main.links)if(!['arcade.html','news.html','recipes.html','entertainment.html','utility-toolbox.html'].includes(file))add(file,file);
+for(const [file] of groups.main.links)if(!['arcade.html','news.html','recipes.html','entertainment.html','utility-toolbox.html','stock-market.html'].includes(file))add(file,file);
 add('nexus-roadmap.html','index.html',[],'true');
 add('dev-options.html','index.html',[],'true');
 add('recipes.html','recipes.html',[['recipes','recipes.html#recipes']]);
@@ -42,5 +43,7 @@ add('watchlist.html','entertainment.html',[['entertainment','watchlist.html']],'
 add('entertainment-roadmap.html','entertainment.html',[['entertainment',null],['entertainmentDevelopment','entertainment-roadmap.html']],'true');
 add('utility-toolbox.html','utility-toolbox.html',[['utilities','utility-toolbox.html']]);
 add('utility-toolbox-roadmap.html','utility-toolbox.html',[['utilities','utility-toolbox-roadmap.html']],'true');
+add('stock-market.html','stock-market.html',[['markets','stock-market.html']]);
+add('stock-market-roadmap.html','stock-market.html',[['markets','stock-market-roadmap.html']],'true');
 const brand={name:"BEN'S NEXUS",home:'index.html',icon:'nexus-icon.svg',width:34,height:34};
 module.exports={groups,routes,brand};

@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {app,menus}=require('../core/application-registry.cjs'),{routes}=require('../core/navigation-registry.cjs');
+const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
+assert(menus.main.some(([id])=>id==='stock-market'));
+assert.equal(app('stock-market').roadmap,'stock-market-roadmap.html');
+assert.equal(routes['stock-market-roadmap.html'][0].active,'stock-market.html');
+const page=read('stock-market.html'),road=read('stock-market-roadmap.html');
+assert(page.includes('fictional data only')&&page.includes('No market feed is connected yet')&&page.includes('role="img" aria-labelledby="demo-title demo-desc"'));
+assert(page.includes('stock-market-roadmap.html#market-02'));
+assert(road.includes('id="market-01"')&&road.includes('id="market-02"'));
+for(const m of page.matchAll(/href="stock-market-roadmap.html#([^"]+)"/g))assert(road.includes('id="'+m[1]+'"'));
+const values=[...page.matchAll(/<tr><th scope="row">\d+<\/th><td>\$(\d+\.\d{2})<\/td><\/tr>/g)].map(m=>Number(m[1]));
+assert(values.length>1);assert.equal(((values.at(-1)/values[0]-1)*100).toFixed(2),'12.00');
+assert(read('nexus-roadmap.html').includes('href="stock-market-roadmap.html"'));
+console.log('Stock Market registry, honest demo labelling, example return and roadmap links verified');

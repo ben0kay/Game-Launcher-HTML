@@ -20,6 +20,8 @@ GPT Theme Park’s Arcade Ideas and [development roadmap](games/gpt-theme-park/R
 
 **[Utility Toolbox](utility-toolbox.html)** — major Nexus category for practical browser utilities. [UTILITY-01–UTILITY-12 roadmap](utility-toolbox-roadmap.html) covers the shared workspace, calculators, conversions, time/date, text, colour, images, files, currency, presets and testing. The landing page and roadmap are implemented; individual tools are planned.
 
+**[Stock Market](stock-market.html)** — major Nexus category for visual stock and ETF research and beginner investing education, with Canadian and US coverage planned. [MARKET-01–MARKET-14 roadmap](stock-market-roadmap.html) covers market data, interactive charts, research, learning, watchlists, fundamentals, paper investing, Canadian reference and validation. The initial page has a fictional, explicitly labelled educational chart; no market data or trading is connected.
+
 ## Repository structure
 
 | File | Purpose |
@@ -34,6 +36,7 @@ GPT Theme Park’s Arcade Ideas and [development roadmap](games/gpt-theme-park/R
 | `science-lab.html`, `science/` | Interactive Science Lab under News → Space & Technology. |
 | `entertainment.html`, `entertainment/`, `entertainment-roadmap.html` | Entertainment Hub, shared roadmap and planned movie/TV discovery; existing `watchlist.html` remains the personal list. |
 | `utility-toolbox.html`, `utility/`, `utility-toolbox-roadmap.html` | Utility Toolbox landing page and roadmap. |
+| `stock-market.html`, `markets/`, `stock-market-roadmap.html` | Market hub preview and development roadmap. |
 | `news.html` | News Station personal RSS reader. |
 | `news/` | News UI assets, shared source catalogue and Python collector. |
 | `.github/workflows/news-station.yml` | Scheduled collector publishing JSON to the separate `news-data` branch. |
