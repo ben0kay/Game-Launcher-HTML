@@ -294,6 +294,7 @@ const ParkVisitors=(()=>{
    chooseNext(g);
   }
   function recordDeparture(g){
+   if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);
    g.stage='gone';departures++;departureMood+=g.mood;
    const reason=g.departureReason??'visitComplete';
    departureReasons[reason]=(departureReasons[reason]||0)+1;
@@ -347,11 +348,11 @@ const ParkVisitors=(()=>{
     const needsProfile=activity?activity.needsProfile?.(g)??null:g.stage==='wandering'?'walking':null;
     detail?.end('visitorTimers',detailMark);detailMark=detail?.mark();
     const scenery=needsProfile==='walking'&&g.inside&&g.sceneryAppreciation>0?sceneryInfluence.at(g.x,g.z):0;
-    if(routineHz&&g.stage==='wandering'&&g.inside&&needsProfile==='walking'){
+    if(routineHz&&needsProfile!==null){
      // Critical need timing remains per-step near the departure threshold.
      const threshold=balance.criticalThreshold-2;
      const urgent=!open||!!g.departureReason||g.hunger>=threshold||g.thirst>=threshold||g.toilet>=threshold;
-     Needs.accumulateRoutine(g,dt,routineHz,scenery,urgent,routineMetrics);
+     Needs.accumulateRoutine(g,dt,routineHz,scenery,urgent,routineMetrics,needsProfile);
     }else{
      if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);
      if(needsProfile!==null){Needs.tick(g,dt,needsProfile,scenery);if(prof)routineMetrics.calls++}
@@ -381,7 +382,7 @@ const ParkVisitors=(()=>{
    const cleanupMark=prof?.mark();
    // Providers can mark guests gone, including ones visited earlier in the loop.
    // Check the final population rather than relying solely on movement events.
-   if(guests.some(g=>g.stage==='gone'))guests=guests.filter(g=>{if(g.stage!=='gone')return true;onVisitorRemoved?.(g);return false});
+   if(guests.some(g=>g.stage==='gone'))guests=guests.filter(g=>{if(g.stage!=='gone')return true;if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);onVisitorRemoved?.(g);return false});
    prof?.end('visitorCleanup',cleanupMark);
    prof?.count?.('visitorSteps',1);prof?.count?.('visitorUpdates',processed);prof?.count?.('visitorSampledPeople',sampled);prof?.count?.('visitorNeedsCalls',routineMetrics.calls);prof?.count?.('visitorNeedsFlushes',routineMetrics.flushes);prof?.count?.('visitorNeedsDeferred',routineMetrics.deferred);
   }

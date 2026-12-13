@@ -77,24 +77,26 @@ const ParkNeeds=(()=>{
   guest.mood=clamp(guest.mood+moodRate*dt);
  }
 
- // Experiment only: accumulate ordinary wandering time, never facility activity.
+ // Experiment: accumulate elapsed time using the visitor's actual needs profile.
  // No saved state, RNG, delayed service events, or per-frame queue allocations.
  function flushRoutine(guest){
   const pending=guest.routineNeeds;
   if(!pending||pending.elapsed<=0)return false;
   const dt=pending.elapsed,scenery=pending.scenery/dt;
   pending.elapsed=0;pending.scenery=0;
-  tick(guest,dt,'walking',scenery);
+  tick(guest,dt,pending.profileId,scenery);
   pending.metrics.calls++;pending.metrics.flushes++;
   return true;
  }
- function accumulateRoutine(guest,dt,hz,scenery,force,metrics){
+ function accumulateRoutine(guest,dt,hz,scenery,force,metrics,profileId='walking'){
   let pending=guest.routineNeeds;
   if(!pending){
    // Stable, evenly distributed initial phases, independent of rendering and RNG.
    const phase=((guest.id%64+64)%64+1)/64;
-   pending=guest.routineNeeds={elapsed:0,scenery:0,remaining:phase/hz,metrics};
+   pending=guest.routineNeeds={elapsed:0,scenery:0,remaining:phase/hz,metrics,profileId};
   }
+  // Settle the old profile before accumulating time at the new rates.
+  if(pending.profileId!==profileId){flushRoutine(guest);pending.profileId=profileId;}
   pending.elapsed+=dt;pending.scenery+=scenery*dt;pending.remaining-=dt;
   const due=pending.remaining<=1e-9;
   if(due){const period=1/hz;pending.remaining+=period*Math.max(1,Math.floor(-pending.remaining/period)+1);}

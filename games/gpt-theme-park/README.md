@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.255
+# GPT Theme Park — v0.5.256
+
+FOUND-04D.1B: The same Original/20/10/5 Hz Debug selector now batches every existing visitor needs profile, including walking to destinations, queueing, riding, dining, resting and carnival play. Preserve null profiles (no new needs where the original engine did not integrate any), full-rate staff, movement, provider timers, critical needs and shared service effects. Retain the previous profile on accrued time and flush on profile changes, decision/event boundaries, removal and mode changes. Original remains default. Nonlinear mood and stamina-dependent pace may differ slightly in experimental modes; device performance and gameplay validation pending.
 
 Idea 25 (COASTER-01–06) plans player-built 3D roller coasters in Major Plan 5. Reuse Track Core pillar curves, Splash's placement tools and shared ride motion/lifecycle; keep existing ride profiles and saves intact. Finish/reconcile CORE-12 and CORE-13C/D before operation, coordinate PERF-07A.4, cache by committed route revision, use bounded spatial/vertical clearance queries, batch geometry, and avoid global rebuilds during preview or unchanged operation. First scope is one train without inversions; measure before claiming performance.
 

@@ -52,7 +52,7 @@ assert.deepEqual(capture(true,true,true),expected[1],'detailed profiling does no
 console.log('FOUND-04 seeded isolated visitor, transport membership and shared needs parity passed.');
 
  
-// FOUND-04D: the selectable experiment only defers routine walking needs.
+// FOUND-04D: the selectable experiment defers all existing visitor needs profiles.
 const {V,N,B}=modules();
 const fresh=id=>({id,stage:'wandering',hunger:20,thirst:25,toilet:15,stamina:85,mood:70,boredom:0,elapsed:0,patience:60,needPace:.65,personality:{appetite:1.1,staminaUse:1.2,recovery:.8},sceneryAppreciation:.35});
 const metrics=()=>({calls:0,flushes:0,deferred:0});
@@ -107,6 +107,25 @@ sim.registerActivity({id:'testRest',priority:1,tryStart:()=>false,managedStages:
 const expectedRest=fresh(g.id);N.tick(expectedRest,.02,'walking',.6);
 sim.tick(.02,null,false,false,5);assert(g.routineNeeds.elapsed>0);
 g.stage='testRest';N.tick(expectedRest,.02,'resting',0);
-sim.tick(.02,null,false,false,5);near(g.stamina,expectedRest.stamina);near(g.hunger,expectedRest.hunger);assert.equal(g.routineNeeds.elapsed,0);
+sim.tick(.02,null,false,false,5);assert.equal(g.routineNeeds.profileId,'resting');N.flushRoutine(g);near(g.stamina,expectedRest.stamina);near(g.hunger,expectedRest.hunger);assert.equal(g.routineNeeds.elapsed,0);
 g.stage='wandering';g.hunger=V.visitBalance.criticalThreshold;g.criticalFor=0;g.criticalNeed=null;sim.tick(.02,null,false,false,5);assert.equal(g.routineNeeds.elapsed,0);assert.equal(g.criticalNeed,'hunger');near(g.criticalFor,.02);
 console.log('FOUND-04D mode switching, activity boundaries, critical needs, service relief and staggered phases passed.');
+
+// D.1B: conserve linear needs across each supported activity profile and transitions.
+for(const profile of ['walking','waiting','riding','resting','dining','shopExit','carnivalPlay'])for(const hz of [20,10,5]){
+ const original=fresh(63),batched=fresh(63),m=metrics();
+ for(let i=0;i<120;i++){N.tick(original,1/60,profile,.4);N.accumulateRoutine(batched,1/60,hz,.4,false,m,profile);}
+ N.flushRoutine(batched);
+ for(const k of ['hunger','thirst','toilet','stamina','elapsed','boredom','needWait'])near(batched[k],original[k]);
+ assert(m.calls<120,profile+' should batch needs');
+}
+{
+ const original=fresh(63),batched=fresh(63),m=metrics();
+ for(const profile of ['waiting','riding','dining','resting','walking']){
+  N.tick(original,.02,profile,.4);N.accumulateRoutine(batched,.02,5,.4,false,m,profile);
+ }
+ N.relieve(original,'hunger',3);N.relieve(batched,'hunger',3);
+ for(const k of ['hunger','thirst','toilet','stamina','elapsed','boredom','needWait'])near(batched[k],original[k]);
+ assert.equal(batched.routineNeeds.elapsed,0);
+}
+console.log('FOUND-04D.1B all active needs profiles and profile transitions passed.');

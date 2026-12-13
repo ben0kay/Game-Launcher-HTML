@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.255';
+const CACHE = PREFIX + 'v0.5.256';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -71,7 +71,7 @@ const assets = new Set([
   'simulation/visitors/walking-waypoints.js?v=1',
   'simulation/visitors/scenery-influence.js?v=1',
   'simulation/visitors/memories.js?v=2',
-  'simulation/visitors/needs.js?v=18',
+  'simulation/visitors/needs.js?v=19',
   'simulation/movement.js?v=1',
   'simulation/visitors/route-choice.js?v=2',
   'simulation/visitors/queue-patience.js?v=4',
@@ -86,7 +86,7 @@ const assets = new Set([
   'simulation/facilities/audience.js?v=1',
   'simulation/facilities/facilities.js?v=9',
   'simulation/visitors/thought-definitions.js?v=1',
-  'simulation/visitors/visitors.js?v=66',
+  'simulation/visitors/visitors.js?v=67',
   'simulation/staff/research-posts.js?v=3',
   'simulation/staff/job-registry.js?v=1',
   'simulation/staff/ride-repairs.js?v=2',
@@ -163,7 +163,7 @@ const assets = new Set([
   'ui/progression/milestones.js?v=2',
   'ui/progression/research-panel.js?v=8',
   'ui/inspectors/asset-hover.js?v=1',
-   'debug/performance.js?v=21',
+   'debug/performance.js?v=22',
    'debug/visitor-population.js?v=2',
    'debug/visitor-lab.js?v=6',
    'debug/debug.js?v=5',

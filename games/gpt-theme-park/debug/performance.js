@@ -116,7 +116,7 @@ const ParkPerformance=(()=>{
   }
   const needsRow=el('label'),needsSelect=el('select');
   needsSelect.setAttribute('aria-label','Visitor routine needs frequency');
-  needsSelect.title='Experimental: ordinary wandering needs only; movement, services and facility activities retain their normal update rates. Original is the default.';
+  needsSelect.title='Experimental: all existing visitor needs profiles, including queues, rides, dining and rest. Movement, service events and activity timers stay immediate. Original is the default.';
   for(const hz of Balance.routineNeedsHzOptions){const option=el('option',hz===0?'Original (every step)':hz+' Hz');option.value=String(hz);needsSelect.append(option)}
   needsSelect.value=String(flags.visitorNeedsHz);
   needsSelect.addEventListener('change',()=>{if(!enabled())return;flags.visitorNeedsHz=Balance.routineNeedsHz(Number(needsSelect.value));needsSelect.value=String(flags.visitorNeedsHz);invalidate()});
