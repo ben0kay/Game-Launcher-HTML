@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.237
+# GPT Theme Park — v0.5.238
+
+LIGHT-VIS-01: extend the Tall park lamp pole to give 50% more actual mesh height (3.32 → 4.98 world units), and Garden lantern to give 25% more height (2.21 → 2.7625). Keep lamp heads, bases, horizontal extents, emissive materials and triangle counts unchanged. Correct declared heights to match the mesh, and scale existing groundLight radii from 3.7 to 5.55 and 2.35 to 2.9375 respectively; strength and warm colour unchanged. Shared ground-light batching, IDs, footprints, prices and saves are unchanged. Browser appearance verification outstanding.
 
 PERF atlas experiment: desktop Debug → Profiler → GPU atlas budget offers 64/96/128/192/256/512/1024 MiB, default 96 MiB including phones and non-debug rendering. The value is a ceiling, not a reservation; increasing retains pages, decreasing below current usage clears the atlas and lazily rebuilds within the cap. No park save or persistent settings change. Restore defaults and park reset restore 96 MiB; captures include requested diagnostic budget and measured atlas budget. Unsupported poses, singleton batches and GL failures may still fall back. Warm the atlas before recording. Added mock GL regression coverage; full Node suite and device performance are not yet verified.
 
