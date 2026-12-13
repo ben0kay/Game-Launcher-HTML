@@ -74,13 +74,27 @@ const DeadgridModels3D = (() => {
     m.tube(local(18,0,z),local(20,0,z),4.1,"#263940",8);
     m.tube(local(32,0,z),local(34,0,z),4.1,"#263940",8);
   }
+  // Short glowing droplets: a pointed tail, wide bright front and rounded nose.
+  function bolt(solid,glow,b,z){
+    const speed=Math.hypot(b.vx,b.vy);if(!speed)return;
+    const dx=b.vx/speed,dy=b.vy/speed,len=Math.max(2,Math.min(15,b.travelled+1));
+    const sections=[[0,0],[-.14,.78],[-.36,1],[-.65,.60],[-1,0]];
+    function shell(m,radius,colors,alpha){
+      const rings=sections.map(([f,r])=>Array.from({length:8},(_,i)=>{
+        const a=i*Math.PI/4,side=Math.cos(a)*r*radius;
+        return [b.x+dx*f*len-dy*side,b.y+dy*f*len+dx*side,z+Math.sin(a)*r*radius];
+      }));
+      for(let j=0;j<rings.length-1;j++)for(let i=0;i<8;i++){
+        const k=(i+1)%8;m.quad(rings[j][i],rings[j][k],rings[j+1][k],rings[j+1][i],colors[j],alpha[j],true);
+      }
+    }
+    shell(solid,1.55,["#ffffff","#fffbe0","#ffd679","#f7a54d"],[1,1,1,1]);
+    shell(glow,2.65,["#fff0b0","#ffd38d","#ffac50","#ff8a35"],[.37,.35,.22,.08]);
+    shell(glow,4.2,["#ffbc64","#ffb04e","#ff8f37","#ff7528"],[.10,.10,.06,.025]);
+  }
   function effects(solid,glow,world,weapon){
     const z=weapon.height;
-    for(const b of world.bullets){
-      const t=Math.min(30,b.travelled)/(Math.hypot(b.vx,b.vy)||1),a=[b.x-b.vx*t,b.y-b.vy*t,z],end=[b.x,b.y,z];
-      solid.tube(a,end,1.4,"#fff1b5",6,1,true);solid.sphere(...end,2,2,2,"#fff9dd",1,true);
-      glow.tube(a,end,4,"#ff9b39",6,.23,true);
-    }
+    for(const b of world.bullets)bolt(solid,glow,b,z);
     if(world.flash>0){
       const p=world.player,c=Math.cos(p.angle),s=Math.sin(p.angle),x=p.x+c*weapon.muzzle,y=p.y+s*weapon.muzzle,k=Math.min(1,world.flash/.025);
       solid.tube([x,y,z],[x+c*10,y+s*10,z],2.7,"#fff4c2",6,1,true);

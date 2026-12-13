@@ -9,11 +9,19 @@ const DeadgridCombat = (() => {
     const b=ox*dx+oy*dy,disc=b*b-a*c;if(disc<0)return Infinity;
     const t=(-b-Math.sqrt(disc))/a;return t>=0&&t<=1?t:Infinity;
   }
-  function create(world,collision,round=1,def=DeadgridEncounterData.cargoYard){
+  function create(world,collision,round=1,def=DeadgridEncounterData.cargoYard,feedback=null,random=Math.random){
     const type=DeadgridEncounterData.enemies[def.enemyId],nav=DeadgridPursuit.create(world.map,collision,type.radius);
     const state={round,phase:"combat",total:Math.min(def.maxWave,def.firstWave+(round-1)*def.waveIncrement),spawned:0,kills:0,health:def.playerHp,maxHealth:def.playerHp,
       elapsed:0,hurt:0,enemies:[],portals:[],exit:{...def.exit,radius:def.exitRadius,active:false}};
     world.combat=state;
+    function emit(kind,pos){if(feedback)try{feedback(kind,pos,world.player);}catch{}}
+    function shotAngle(angle,spin,gait){
+      const spread=def.weaponSpread;
+      emit("shot",world.player);
+      if(!spread)return angle;
+      const half=(spread.baseDegrees+spread.sustainedDegrees*Math.max(0,Math.min(1,spin))+spread.movingDegrees*Math.max(0,Math.min(1,gait)))*Math.PI/180;
+      return angle+(random()-random())*half;
+    }
     let delay=def.initialDelay,navTimer=0,nextId=1,spawnIndex=0;
     nav.rebuild(world.player.x,world.player.y);
     if(!nav.reachable(state.exit.x,state.exit.y)){
@@ -44,6 +52,9 @@ const DeadgridCombat = (() => {
       state.elapsed+=dt;state.hurt=Math.max(0,state.hurt-dt);
       const p=world.player;
       if(state.phase==="exit"){
+        // Let the last spawn rift finish collapsing after the exit unlocks.
+        for(const q of state.portals)q.age+=dt;
+        state.portals=state.portals.filter(q=>{if(q.age<q.warmup+q.collapse)return true;emit("riftCollapse",q);return false;});
         if(Math.hypot(p.x-state.exit.x,p.y-state.exit.y)<=state.exit.radius)state.phase="complete";
         return;
       }
@@ -52,16 +63,16 @@ const DeadgridCombat = (() => {
       const pending=state.portals.filter(q=>!q.emerged).length;
       if(delay<=0&&state.spawned+pending<state.total&&state.enemies.length+pending<def.maxAlive){
         const spot=chooseSpawn();
-        if(spot){state.portals.push({...spot,id:nextId++,age:0,warmup:def.warmup,collapse:def.collapse,emerged:false});delay=def.spawnInterval;}else delay=.25;
+        if(spot){state.portals.push({...spot,id:nextId++,age:0,warmup:def.warmup,collapse:def.collapse,emerged:false});delay=def.spawnInterval;emit("riftCharge",spot);}else delay=.25;
       }
       for(const q of state.portals){
         q.age+=dt;
         if(!q.emerged&&q.age>=q.warmup){
-          q.emerged=true;state.spawned++;
+          q.emerged=true;state.spawned++;emit("riftEmerge",q);
           state.enemies.push({id:q.id,type:type.id,x:q.x,y:q.y,hp:type.hp,maxHp:type.hp,radius:type.radius,speed:type.speed,angle:0,walk:0,hit:0,attack:0,emerge:.25});
         }
       }
-      state.portals=state.portals.filter(q=>q.age<q.warmup+q.collapse);
+      state.portals=state.portals.filter(q=>{if(q.age<q.warmup+q.collapse)return true;emit("riftCollapse",q);return false;});
       for(const e of state.enemies){
         e.hit=Math.max(0,e.hit-dt);e.attack=Math.max(0,e.attack-dt);e.emerge=Math.max(0,e.emerge-dt);
         const d=Math.hypot(p.x-e.x,p.y-e.y),reach=p.radius+e.radius+3;
@@ -77,17 +88,18 @@ const DeadgridCombat = (() => {
           const ax=e.x-other.x,ay=e.y-other.y,ad=Math.hypot(ax,ay);
           if(ad>0&&ad<e.radius+other.radius){const k=(1-ad/(e.radius+other.radius))*.25;dx+=ax/ad*k;dy+=ay/ad*k;}
         }
-        const len=Math.hypot(dx,dy)||1,step=Math.min(mag,e.speed*dt);
+        const limp=1+(type.stagger||0)*Math.sin(e.walk*.63+e.id*1.73);
+        const len=Math.hypot(dx,dy)||1,step=Math.min(mag,e.speed*limp*dt);
         const ox=e.x,oy=e.y,nx=ox+dx/len*step,ny=oy+dy/len*step;
         if(!collision.blocked(world.map,nx,oy,e.radius))e.x=nx;
         if(!collision.blocked(world.map,e.x,ny,e.radius))e.y=ny;
         const moved=Math.hypot(e.x-ox,e.y-oy);if(moved>.001){e.angle=Math.atan2(e.y-oy,e.x-ox);e.walk+=moved*.17;}
       }
       if(state.phase==="combat"&&state.spawned===state.total&&state.kills===state.total&&!state.portals.some(q=>!q.emerged)){
-        state.exit.active=true;state.phase="exit";
+        state.exit.active=true;state.phase="exit";emit("exitOpen",state.exit);
       }
     }
-    return {state,trace,tick};
+    return {state,trace,tick,shotAngle};
   }
   return {create,circleHit};
 })();

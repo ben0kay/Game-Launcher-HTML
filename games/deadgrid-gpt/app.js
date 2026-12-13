@@ -15,9 +15,19 @@ let lastTime = null;
 let accumulator = 0;
 const tick = 1 / 120;
 let encounter = null;
+const combatAudio = DeadgridAudio.create();
+const soundButton = document.querySelector("#sound");
+soundButton.addEventListener("click", () => {
+  combatAudio.setMuted(!combatAudio.muted);
+  soundButton.textContent = combatAudio.muted ? "Sound off" : "Sound on";
+  soundButton.setAttribute("aria-pressed", String(!combatAudio.muted));
+  canvas.focus({preventScroll:true});
+});
 const combatHud = DeadgridCombatHud.create(document.querySelector("#combat-hud"));
 const mode3D = DeadgridMode3D.create(canvas, document.querySelector("#view-mode"), (active, error) => {
   document.querySelector("#view-status").textContent = error ? "· 2D (3D unavailable)" : active ? "· 3D experimental" : "· 2D";
+  combatAudio.setEnabled(active);
+  soundButton.hidden = !active;
   resetScene(active, 1);
 });
 
@@ -48,11 +58,13 @@ window.addEventListener("keydown", event => {
   if (!moveKeys.has(event.code) || event.target.closest?.("a, button")) return;
   event.preventDefault();
   keys.add(event.code);
+  if (mode3D.active && event.code === "Space" && !event.repeat) combatAudio.unlock();
 });
 window.addEventListener("keyup", event => keys.delete(event.code));
 window.addEventListener("blur", clearInput);
 canvas.addEventListener("pointerdown", event => {
   if (event.button !== 0) return;
+  if (mode3D.active) combatAudio.unlock();
   const point = position(event);
   if (event.pointerType === "mouse") {
     cursor = point;
@@ -94,9 +106,10 @@ canvas.addEventListener("pointerleave", event => {
 });
 
 function resetScene(combat, round = 1) {
+  combatAudio.stopAll();
   world = Deadgrid.createWorld();
   camera = Deadgrid.createCamera(world.player);
-  encounter = combat ? DeadgridCombat.create(world, Deadgrid.collision, round) : null;
+  encounter = combat ? DeadgridCombat.create(world, Deadgrid.collision, round, DeadgridEncounterData.cargoYard, combatAudio.play) : null;
   combatHud.update(encounter?.state);
   clearInput();
   resize();
@@ -145,6 +158,7 @@ function frame(time) {
 }
 
 document.addEventListener("visibilitychange", () => {
+  combatAudio.setVisible(!document.hidden);
   if (document.hidden) {
     clearInput();
     cancelAnimationFrame(frameId);

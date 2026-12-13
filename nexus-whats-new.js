@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-12-deadgrid-gpt-combat-fx","date":"2026-12-12","area":"Arcade","summary":"Deadgrid GPT 3D combat gains procedural portal and minigun sounds, richer animated rifts, staggering husks, tapered glowing bolts and subtle weapon spread.","href":"games/deadgrid-gpt/index.html"},
   {"id":"2026-12-12-deadgrid-gpt-rift-combat","date":"2026-12-12","area":"Arcade","summary":"Deadgrid GPT 3D adds rift-spawned husks, health, wave objectives and an exit portal that advances the encounter; 2D stays a training sandbox.","href":"games/deadgrid-gpt/index.html"},
   {"id":"2026-12-12-deadgrid-gpt-3d-toggle","date":"2026-12-12","area":"Arcade","summary":"Deadgrid GPT gains a reversible experimental WebGL 3D mode for its existing cargo yard, character and minigun simulation.","href":"games/deadgrid-gpt/index.html"},
   {"id":"2026-12-12-deadgrid2d-3d-experiment","date":"2026-12-12","area":"Arcade","summary":"DeadGrid2D adds an experimental 3D/2D renderer toggle using the existing game simulation, maps and registries.","href":"games/deadgrid-offline.html"},

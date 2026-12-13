@@ -3,13 +3,16 @@
 const DeadgridCombatModels3D = (() => {
   function husk(m,e,type){
     const c=Math.cos(e.angle),s=Math.sin(e.angle),k=Math.max(.2,1-e.emerge/.25);
-    const local=(f,l,z)=>[e.x+c*f-s*l,e.y+s*f+c*l,z*k];
+    // Asymmetric limp: alternating side lean, shoulder drop and forward lurch.
+    const ph=e.walk+e.id*.71,sway=Math.sin(ph*.52)*3.1,drop=Math.sin(ph)*1.4;
+    const local=(f,l,z)=>{const w=Math.max(0,(z-5)/30);f+=Math.sin(ph*.65)*1.8*w;l+=sway*w;return [e.x+c*f-s*l,e.y+s*f+c*l,Math.max(.2,(z+drop*w+Math.sin(ph*.52)*l*.12)*k)];};
     const limb=(a,b,r,col)=>m.tube(a,b,r,col,5);
     const skin=e.hit>0?"#d4e3b0":type.skin,armor=type.armor;
     for(const side of [-1,1]){
-      const step=Math.sin(e.walk)*side*5;
-      limb(local(0,side*4,14),local(step,side*5,3),2.8,armor);
-      const a=local(2,side*7,24),b=local(8,side*10,16+step*.25),tip=local(13,side*9,13);
+      const step=Math.sin(ph)*side*(side===1?6.4:3.6),lift=Math.max(0,Math.cos(ph)*side)*(side===1?4:1.5);
+      const hip=local(0,side*4,14),knee=local(step*.5+2,side*5,8),foot=local(step,side*5,2+lift);
+      limb(hip,knee,2.8,armor);limb(knee,foot,2.3,skin);
+      const a=local(2,side*7,24),b=local(8+step*.35,side*10,16+step*.4),tip=local(13+step*.5,side*9,13+(side===1?3:0));
       limb(a,b,2.7,skin);limb(b,tip,2,armor);
       limb(local(-2,side*6,22),local(-5,side*12,15),1.5,armor);
     }
@@ -27,18 +30,40 @@ const DeadgridCombatModels3D = (() => {
     }
   }
   function rift(solid,glow,p,t,exit=false){
-    const k=exit?1:p.emerged?Math.max(0,1-(p.age-p.warmup)/p.collapse):Math.max(.18,Math.min(1,p.age/p.warmup));
-    const r=(exit?p.radius:21)*k,z=exit?32:24*k,col=exit?"#4dffab":"#bd65ff",dark=exit?"#164a3e":"#432260";
-    ring(solid,p.x,p.y,.4,r,3,col,1);ring(glow,p.x,p.y,.6,r+7,4,col,.3);
-    const at=(a,scale=1)=>[p.x+Math.cos(a)*r*.69*scale,p.y-Math.cos(a)*r*.69*scale,Math.max(.8,z+Math.sin(a)*z*.91*scale)];
-    const center=[p.x,p.y,z],n=24;
+    const charge=exit?1:Math.min(1,p.age/p.warmup),after=exit?0:Math.max(0,(p.age-p.warmup)/p.collapse);
+    const k=exit?1:Math.max(.03,p.emerged?(1-after):Math.pow(Math.max(.08,charge),.62));
+    const seed=(p.id||19)*1.618,clock=t*5+seed;
+    const r=(exit?p.radius:24)*k,z=(exit?34:30)*k;
+    const col=exit?"#43ffad":"#bb67ff",hot=exit?"#dcfff1":"#f3cfff",dark=exit?"#0d3b30":"#28133f";
+    const flash=exit?.15:Math.max(0,1-Math.abs(p.age-p.warmup)/.14);
+    // Layered ground spill and expanding ripples, not actual light sources.
+    for(let i=4;i>=1;i--)ring(glow,p.x,p.y,.4+i*.02,r+i*6,6,col,(.10+flash*.045)*k*(5-i)/4);
+    ring(solid,p.x,p.y,.6,r,1.8,col,1);
+    for(let i=0;i<2;i++){const v=(t*.9+i*.5+seed)%1;ring(glow,p.x,p.y,.8,r*(.8+v*1.5),1.8,col,(1-v)*.46*k);}
+    const at=(a,scale=1,jitter=0)=>{
+      const wob=1+jitter*(Math.sin(a*7+clock*2)+.5*Math.cos(a*13-clock));
+      const u=Math.cos(a)*r*.70*scale*wob;
+      return [p.x+u,p.y-u,Math.max(.4,z+Math.sin(a)*z*.88*scale*wob)];
+    };
+    const center=[p.x,p.y,z],n=32;
     for(let i=0;i<n;i++){
       const a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n;
-      glow.tri(center,at(a,.9),at(b,.9),dark,.45,true);
-      const v=(Math.sin(a*3+t*6)+1)/2;
-      glow.quad(at(a,.85),at(a,1.12),at(b,1.12),at(b,.85),col,.45+v*.4,true);
-      if(i%3===0){const q=at(a+t*.65,1.18);glow.sphere(...q,1.5,1.5,1.5,col,.65,true);}
+      const flicker=.55+.45*Math.sin(a*5+clock*2.3);
+      glow.tri(center,at(a,.94,.035),at(b,.94,.035),dark,.66*k,true);
+      glow.quad(at(a,.7),at(a,1.18,.065),at(b,1.18,.065),at(b,.7),col,.16*k,true);
+      glow.quad(at(a,.96,.055),at(a,1.065,.055),at(b,1.065,.055),at(b,.96,.055),hot,(.55+.4*flicker)*k,true);
+      if(i%2===0){
+        const rot=a+clock*.23,flow=(t*1.3+i*.173+seed)%1,scale=p.emerged?1+flow*.95:1.72-flow*.78;
+        const q=at(rot,scale,.08),tail=at(rot-.13,scale+(p.emerged?-.1:.1),.08);
+        glow.tube(tail,q,.45+flicker*.75,col,4,(1-flow*.6)*k,true);
+      }
+      if(i%4===0){
+        const a0=a+clock*.16,outer=at(a0,1.3,.12),inner=at(a0+.14,.82,.09),mid=at(a0+.045,1.12,.15);
+        glow.tube(outer,mid,.65,hot,4,.65*k,true);glow.tube(mid,inner,.42,col,4,.65*k,true);
+      }
     }
+    if(flash>.01){ring(glow,p.x,p.y,1,r*(1.2+after),3,hot,flash*.85);glow.sphere(...center,r*.36,r*.36,z*.50,hot,flash*.25,true);}
+    if(p.emerged&&!exit)ring(glow,p.x,p.y,.9,24*(1+after*1.9),2.5,col,Math.max(0,1-after)*.6);
   }
   function draw(solid,glow,world,camera){
     const state=world.combat;if(!state)return;

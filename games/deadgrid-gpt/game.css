@@ -29,3 +29,7 @@ footer { text-align: center; font-size: .82rem; color: #c0d1cd; border-top: 1px 
 .combat-stats span, [data-objective] { background:#111c23df; border:1px solid #48635b; border-radius:4px; padding:.3rem .45rem; }
 [data-health] { color:#a8e8b7; } [data-count] { color:#e6c5f5; }
 [data-objective] { display:table; margin-top:.35rem; color:#b7f2d5; }
+
+#sound { font-size:.72rem; padding:.4rem .45rem; color:#a8e9d6; cursor:pointer; white-space:nowrap; }
+#sound[hidden] { display:none; }
+@media (max-width:420px) { header { flex-wrap:wrap; } .header-actions { margin-left:auto; } }

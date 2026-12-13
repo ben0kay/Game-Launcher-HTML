@@ -109,8 +109,9 @@ const Deadgrid = (() => {
     world.cooldown = Math.max(0, world.cooldown - dt);
     world.flash = Math.max(0, world.flash - dt);
     if (input.fire && world.cooldown === 0) {
-      const vx = Math.cos(player.angle) * weapon.speed;
-      const vy = Math.sin(player.angle) * weapon.speed;
+      const angle = encounter ? encounter.shotAngle(player.angle, world.spin, player.gait) : player.angle;
+      const vx = Math.cos(angle) * weapon.speed;
+      const vy = Math.sin(angle) * weapon.speed;
       const mx = Math.cos(player.angle) * weapon.muzzle;
       const my = Math.sin(player.angle) * weapon.muzzle;
       // Check the entire muzzle offset so the longer weapon cannot fire through nearby cover.

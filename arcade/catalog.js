@@ -8577,12 +8577,12 @@ const GAMES = [
       },
       {
         "title": "3D combat",
-        "items": ["Rift portals — Husks emerge in timed waves and pursue the player around cover.", "Clear every enemy to activate the green exit portal; enter it to advance to a harder wave in the same cargo yard.", "Health, contact damage, wave counter and Reset to retry. Combat runs only in 3D."]
+        "items": ["Rift portals — Animated energy rifts charge, crackle and collapse with positional sound; staggering Husks pursue the player around cover.", "Clear every enemy to activate the green exit portal; enter it to advance to a harder wave in the same cargo yard.", "Health, contact damage, wave counter and Reset to retry. Combat runs only in 3D."]
       },
       {
         "title": "Weapon handling",
         "items": [
-          "Minigun — Hold fire for rapid glowing tracers, layered muzzle flash and visible impacts on solid cover.",
+          "Minigun — Hold fire for fast glowing bolts, layered muzzle flash and visible impacts on solid cover. 3D adds rotary weapon sounds and subtle configurable aim spread.",
           "Reset — Return to the spawn point and clear active shots."
         ]
       },
