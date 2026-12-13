@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.259
+# GPT Theme Park — v0.5.260
+
+DROP-01: Abyss Drop is an immediately available 8×8 thrill ride ($12,500, $12 admission, ages 12–64) with 32 outward-facing seats and a 30-unit tower. The reusable `vertical-drop` provider in `simulation/rides/motion.js` drives a 30-second shared carriage/passenger pose; `assets/models/rides/drop-tower.js` owns static geometry, cached carriage, preview and custom assembly. Both ports face front. Cyan lights use LIGHT-01. The recessed chamber is a raised-platform visual illusion, not terrain excavation. Reuses ordinary ride lifecycle and shared maintenance profile; no new save fields or track. Focused source tests only; browser/full CI outstanding.
 
 CORE-14: `simulation/maintenance/condition.js` resolves validated catalogue profiles and owns wear, condition-driven shutdown and paid repair. ParkModel remains the public entry point. Ride repair jobs retain their existing access and progress rules.
 

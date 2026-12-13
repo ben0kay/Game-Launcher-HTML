@@ -46,7 +46,35 @@ const ParkRideMotion=(()=>{
    z:p.z+slot.x*p.side[2]+slot.z*p.forward[2],heading,
    rideBasis:{right:p.side,up:p.up,forward:p.forward}};
  }
+ // Shared carriage height: eased ascent, summit hold, accelerating fall,
+ // velocity-matched braking, then settle at the original loading height.
+ function dropHeight(def,time){
+  const d=def.verticalDrop,t=Math.max(0,Math.min(def.duration,time));
+  const ease=u=>u*u*(3-2*u),bottom=d.load+d.brakeHeight,travel=d.peak-bottom;
+  if(t<=d.ascent)return d.load+(d.peak-d.load)*ease(t/d.ascent);
+  let elapsed=t-d.ascent-d.hold;
+  if(elapsed<=0)return d.peak;
+  const velocity=2*travel/(d.fall+d.brake);
+  if(elapsed<=d.fall)return d.peak-.5*velocity*elapsed*elapsed/d.fall;
+  elapsed-=d.fall;
+  if(elapsed<=d.brake)return bottom+.5*velocity*(d.brake-elapsed)**2/d.brake;
+  elapsed-=d.brake;
+  return d.load+d.brakeHeight*(1-ease(Math.min(1,elapsed/d.settle)));
+ }
+ function dropPose(b,r){
+  const f=M.footprint(b.id,b.x,b.z,b.rot),a=b.rot*Math.PI/2,c=Math.cos(a),s=Math.sin(a);
+  return {x:(f.x+f.w/2)*M.TILE,y:dropHeight(M.items[b.id].ride,runningTime(r)),z:(f.z+f.h/2)*M.TILE,side:[c,0,s],up:[0,1,0],forward:[-s,0,c]};
+ }
  const motions={
+  'vertical-drop':{
+   pose:dropPose,
+   seat(b,r,slot){
+    const p=this.pose(b,r),a=b.rot*Math.PI/2+slot.yaw,c=Math.cos(a),s=Math.sin(a);
+    const out=uprightSeat(p,slot,-a);
+    out.rideBasis={right:[c,0,s],up:[0,1,0],forward:[-s,0,c]};
+    return out;
+   }
+  },
   spinner:{
    pose:spinnerPose,
    seat(b,r,slot){
@@ -79,8 +107,16 @@ const ParkRideMotion=(()=>{
  }
  for(const item of Object.values(M.items)){
   if(item.ride&&!Object.hasOwn(motions,item.ride.motion))throw new Error('Unknown ride motion for '+item.id);
+  if(item.ride?.motion==='vertical-drop'){
+   const {verticalDrop:d,duration,slots}=item.ride;
+   if(!d||![d.load,d.peak,d.ascent,d.hold,d.fall,d.brake,d.settle,d.brakeHeight,duration].every(Number.isFinite)||
+      d.load<0||d.brakeHeight<=0||d.peak<=d.load+d.brakeHeight||d.ascent<=0||d.hold<0||d.fall<=0||d.brake<=0||d.settle<=0||
+      d.ascent+d.hold+d.fall+d.brake+d.settle>duration||
+      !Array.isArray(slots)||!slots.length||slots.some(s=>![s.x,s.y,s.z,s.yaw].every(Number.isFinite)))
+    throw new Error('Invalid vertical drop motion for '+item.id);
+  }
  }
- return {resolve,partPose,seat,trackPose,wheelPose,radialWavePose};
+ return {resolve,partPose,seat,trackPose,wheelPose,radialWavePose,dropHeight};
 })();
 
 if(typeof module!=='undefined')module.exports=ParkRideMotion;
