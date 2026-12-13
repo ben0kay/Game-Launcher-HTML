@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.262
+# GPT Theme Park — v0.5.263
 
 Roadmap planning only: CORE-16A–C adds shared asset configuration, generated inspector controls and safe per-building setting transactions. Major Plan 5 Idea 26 (FLEET-01–05) pilots independent Splash boats, passenger limits, spacing, crossing reservations and safe operation; COASTER-05 references the reusable foundation. Existing gameplay, settings and saves remain unchanged.
 
@@ -407,7 +407,7 @@ On Android, open the game in Chrome while online. Use **Install app** in the gam
 
 Portrait phones get a shorter top HUD and one row of build categories. Tap **View** to open camera and removal controls. Tap it again to reclaim the space. Build placement keeps the floating **Done** controls from v0.5.7.
 
-When shipping a game update, bump the worker cache version and keep its precache asset URLs in sync with the HTML. A downloaded update activates after the previous game windows close.
+When shipping a game update, bump the worker cache version and keep its precache asset URLs in sync with the HTML. A downloaded update normally activates after the previous game windows close. The main-menu **Update & Reload** button checks for a new worker, waits for its complete precache, and requests early activation only with no other park windows open. The requesting menu waits for the new controller and reloads; other windows and live parks never automatically reload. If offline or activation fails, keep the current release and retry. Existing saved parks/settings and PWA scope are unchanged. Users on releases before this control must close all old game tabs/app windows once to receive it.
 
 ## Planned visitor-life expansion
 
@@ -950,3 +950,5 @@ OPS-03C/D — v0.5.261: `simulation/staff/ride-attendant-posts.js` owns frozen b
 
 
 CORE-15A/B — `simulation/visitors/recreation-policy.js` owns immutable ordered recreation definitions, weights and labels; `urgency.js` derives probabilities from the supplied recreation distribution and exports service labels. `debug/visitor-population.js` combines these labels for both population forecasts and `debug/visitor-lab.js`. `ParkRecreationPolicy.create([...ParkRecreationPolicy.channels, definition])` creates an isolated setup-time policy; the live game still uses the built-in policy. CORE-15C must wire each simulation's policy into live offers, admission and preview (and expose it as `simulation.recreationPolicy` for Lab labels). No scheduler, facility, save or tuning changes. CORE-15D full seeded gameplay and device profiling remain outstanding.
+
+PWA-UPDATE-01 — v0.5.263: `park-install.js` owns update status and explicit reload; `park-sw.js` validates the requesting scoped window and refuses early activation while another game window is open. Installation still requires the entire shell and activation deletes only older same-scope caches. No save writes, update polling or game-loop changes. Focused lifecycle fixtures cover pending/downloaded releases, other-window refusal, first-install/other-tab controller events, offline failure and menu-only reload; installed browser/device verification remains pending.

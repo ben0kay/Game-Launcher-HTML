@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.262';
+const CACHE = PREFIX + 'v0.5.263';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -12,7 +12,7 @@ const assets = new Set([
   'ui/styles/style.css?v=27',
   'debug/visitor-lab.css?v=4',
   'ui/pov/walking-view.css?v=3',
-  'ui/styles/navy.css?v=56',
+  'ui/styles/navy.css?v=57',
   'ui/guide/guide.css?v=1',
   'ui/codex/codex.css?v=3',
   'ui/progression/research.css?v=7',
@@ -182,7 +182,7 @@ const assets = new Set([
   'ui/placement/demolition.js?v=1',
   'runtime/frame-loop.js?v=1',
   'app.js?v=149',
-  'park-install.js?v=1',
+  'park-install.js?v=2',
   'park.webmanifest',
   'icon-192.png',
   'icon-512.png'
@@ -193,6 +193,31 @@ self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache =>
     cache.addAll([...assets].map(url => new Request(url, {cache: 'reload'})))
   ));
+});
+
+// A waiting release may activate early only on an explicit menu request.
+// Other park windows (including standalone installed windows) must close first.
+self.addEventListener('message', event => {
+  const port = event.ports?.[0];
+  if (event.data?.type !== 'park-activate-update' || !port || !event.source?.id) return;
+  event.waitUntil((async () => {
+    try {
+      const windows = await self.clients.matchAll({type: 'window', includeUncontrolled: true});
+      const parkWindows = windows.filter(client => client.url.startsWith(scope));
+      if (!parkWindows.some(client => client.id === event.source.id)) {
+        port.postMessage({ok: false, reason: 'invalid-client'});
+        return;
+      }
+      if (parkWindows.some(client => client.id !== event.source.id)) {
+        port.postMessage({ok: false, reason: 'other-windows'});
+        return;
+      }
+      port.postMessage({ok: true});
+      await self.skipWaiting();
+    } catch {
+      port.postMessage({ok: false, reason: 'activation-failed'});
+    }
+  })());
 });
 
 self.addEventListener('activate', event => {

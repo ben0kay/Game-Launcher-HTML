@@ -442,3 +442,6 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
  #guide-dialog .park-dialog-tabs button{flex:1 0 22%}
  #guide-dialog .park-dialog-content{max-height:calc(92dvh - 216px)}
 }
+
+/* Compact menu-only update status; no change to in-park controls. */
+#park-update-status{max-width:340px;margin:8px 0 0;color:#a5d9f5;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
