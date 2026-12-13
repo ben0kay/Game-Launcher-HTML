@@ -1,11 +1,12 @@
 'use strict';
 (function(R){
+ const L=R.cabLayout;
  const definitions=Object.freeze([
-  Object.freeze({id:'engine',label:'Engine start / stop',type:'button',center:[.05,2.20,-.76],radius:.083}),
-  Object.freeze({id:'wiper',label:'Front window wipers',type:'button',center:[.29,2.20,-.76],radius:.060,plate:'WIPER'}),
-  Object.freeze({id:'cab-light',label:'Cab light',type:'button',center:[.52,2.20,-.76],radius:.060,plate:'CAB LIGHT'}),
-  Object.freeze({id:'throttle',label:'Throttle',type:'lever',x:-.66,y:2.16,z:-.76,radius:.108,min:0,max:8}),
-  Object.freeze({id:'brake',label:'Service brake',type:'lever',x:.94,y:2.16,z:-.76,radius:.108,min:0,max:1})
+  Object.freeze({id:'engine',label:'Engine start / stop',type:'button',center:[.05,L.switches.y,L.switches.z],radius:.083}),
+  Object.freeze({id:'wiper',label:'Front window wipers',type:'button',center:[.32,L.switches.y,L.switches.z],radius:.060,plate:'WIPER'}),
+  Object.freeze({id:'cab-light',label:'Cab light',type:'button',center:[.59,L.switches.y,L.switches.z],radius:.060,plate:'CAB LIGHT'}),
+  Object.freeze({id:'throttle',label:'Throttle',type:'lever',x:-.78,y:L.lever.pivotY,z:L.lever.z,radius:.108,min:0,max:8}),
+  Object.freeze({id:'brake',label:'Service brake',type:'lever',x:1.00,y:L.lever.pivotY,z:L.lever.z,radius:.108,min:0,max:1})
  ]);
  const byId=Object.fromEntries(definitions.map(d=>[d.id,d]));
  function pivot(d){return [d.x,d.y,d.z];}

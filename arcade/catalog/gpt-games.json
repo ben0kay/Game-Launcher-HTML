@@ -1906,7 +1906,7 @@
     "roadmapPath": "games/railfront-gpt/ROADMAP.md",
     "guidePath": "games/railfront-gpt/AGENTS.md",
     "theme": "railfront-gpt",
-    "updatedAt": "2026-12-13T20:45:00Z",
+    "updatedAt": "2026-12-13T21:07:32.330Z",
     "summary": "Start a diesel-electric locomotive, release its brake and drive a roughly 16.5 km curving, gently graded railway through streamed rolling countryside. The track follows a broad hillside and graded shoulders rather than a raised artificial ramp. Detailed locomotive interior, working front wipers, cab lighting, actual 3D controls and live gauges use fixed-step traction, power limits, gravity, resistance and braking. Single locomotive, forward only; no physical carriages yet. Desktop only, with a start menu and release history.",
     "infoStats": [
       {
@@ -1942,7 +1942,8 @@
         "items": [
           "Main menu — Start Game loads the map; return releases world resources; What's New displays version history.",
           "Cab interior — Inset window seals, glass, instrument cowl, radio face, panel fasteners, floor textures, seats, rear door, vents and small personal/work items.",
-          "Accessories — Mouse-operated front wipers with continuous sweep and automatic parking; overhead cab light switch. No simulated rain or dirt clearing yet."
+          "Accessories — Mouse-operated front wipers with continuous sweep and automatic parking; overhead cab light switch. No simulated rain or dirt clearing yet.",
+          "Console fit and finish — Flat desk, raised unobstructed gauge pod, individual lever housings, top-mounted control labels, detailed front vents, roof panels, overhead grilles, side grab rails and safety fittings."
         ]
       },
       {

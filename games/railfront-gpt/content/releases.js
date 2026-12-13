@@ -1,6 +1,12 @@
 'use strict';
 (function(R){
  R.releases=Object.freeze([
+  {version:'0.5.1',date:'2026-12-13',title:'Flat dashboard, clear instruments & detailed cab',notes:[
+   'Removed the broad sloping console that obscured lower instrument faces and intersected control housings.',
+   'Flat desk, raised vertical instrument pod, independent bolted throttle/brake housings, and readable top-mounted labels share one metric layout.',
+   'Expanded front demister vents, window-side grab bars and cabinets, ceiling headliner panels, roof ribs, conduit, speaker and overhead grilles; added secured extinguisher and document pocket.',
+   'Existing locomotive physics, mouse controls, wipers, cab lighting and scenery preserved. Geometry sightline regression checks added.'
+  ]},
   {version:'0.5.0',date:'2026-12-13',title:'Detailed locomotive interior & working wipers',notes:[
    'Working front windscreen wiper switch, continuous sweep, smooth reversal and automatic parking after switch-off.',
    'Switchable overhead cab light and visible button indicators; existing mouse interaction and train controls preserved.',

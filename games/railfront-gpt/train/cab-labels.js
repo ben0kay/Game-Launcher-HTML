@@ -16,5 +16,9 @@
    m.quad([a[0]+nx,a[1]+ny,z],[a[0]-nx,a[1]-ny,z],[b[0]-nx,b[1]-ny,z],[b[0]+nx,b[1]+ny,z],color,7);
   }
  }
- R.cabLabels={text};
+ // Lettering on horizontal desk plates; positive glyph Y points away from driver.
+ function top(m,label,x,y,z,h,color){
+  text({quad(a,b,c,d,col,kind){const p=v=>[v[0],y,z-v[1]];m.quad(p(a),p(b),p(c),p(d),col,kind);}},label,x,0,0,h,color);
+ }
+ R.cabLabels={text,top};
 })(globalThis.Rail);

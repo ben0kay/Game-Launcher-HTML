@@ -7,3 +7,5 @@
 - RAIL-06 — Scale and performance: measure hardware frame times, streaming while moving, LOD hysteresis, geometry/index batching and long-distance terrain visibility. Tune against reproducible runs before asserting 60 FPS.
 
 - RAIL-CAB-01 — v0.5.0 cab presentation and accessories: detailed interior, transparent glazing, reusable local materials, working wipers with parking and cab lighting. Future optional: weather-driven glass effects, horn/audio, headlights, instrument backlight and additional locomotive variants.
+
+- RAIL-CAB-02 — v0.5.1 console fit and finish: flat desk, raised instrument pod, dedicated lever housings, aligned control positions and top labels; expanded front, overhead and side fittings. Static geometry sightline tests added; browser visual confirmation pending.

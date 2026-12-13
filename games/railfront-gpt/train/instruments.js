@@ -1,8 +1,9 @@
 'use strict';
 (function(R){
+ const L=R.cabLayout,D=L.display;
  const gauges=Object.freeze([
-  {id:'speed',x:-.04,y:2.27,z:-1.169,r:.12,max:120,major:20,minor:5},
-  {id:'brake',x:.29,y:2.27,z:-1.169,r:.095,max:4,major:1,minor:.25}
+  {id:'speed',x:-.075,y:2.285,z:L.pod.front+.016,r:.132,max:120,major:20,minor:5},
+  {id:'brake',x:.265,y:2.285,z:L.pod.front+.016,r:.108,max:4,major:1,minor:.25}
  ]);
  const cream=[.83,.84,.76],metal=[.52,.55,.55],faceColor=[.045,.065,.066];
  const glyphs=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'];
@@ -29,9 +30,9 @@
    }
    R.cabLabels.text(m,g.id==='speed'?'KM/H':'BAR',x,y-r*.34,face+.001,r*.13,cream);
   }
-  m.bevelBox(.69,2.27,-1.165,.37,.20,.025,.012,[.055,.11,.105],8);
-  m.box(.69,2.27,-1.148,.31,.14,.008,[.025,.075,.062],7);
-  R.cabLabels.text(m,'KM/H',.69,2.20,-1.141,.018,cream);
+  m.bevelBox(D.x,D.y,D.z,D.w,D.h,.032,.009,[.055,.11,.105],8);
+  m.box(D.x,D.y+.012,D.z+.019,D.w-.045,D.h-.052,.008,[.025,.075,.062],7);
+  R.cabLabels.text(m,'KM/H',D.x,D.y-.067,D.z+.020,.019,cream);
  }
  function needle(m,g,value){
   const {x,y,z,r,max}=g,t=angle(value,max),face=z+.021,dx=Math.cos(t),dy=Math.sin(t),w=r*.045;
@@ -41,7 +42,7 @@
  function readout(t){return {speed:Math.round(t.speed*3.6),needleSpeed:Math.round(t.speed*7.2)/2,pressure:Math.round(t.brakeApplied*40)/10};}
  function dynamicMeshes(m,t){
   const v=readout(t);needle(m,gauges[0],v.needleSpeed);needle(m,gauges[1],v.pressure);
-  digits(m,String(v.speed).padStart(3,'0'),.69,2.27,-1.142,.065,[.47,.91,.68]);
+  digits(m,String(v.speed).padStart(3,'0'),D.x,D.y+.012,D.z+.025,.070,[.47,.91,.68]);
  }
  R.instruments={gauges,angle,staticMeshes,dynamicMeshes,readout};
 })(globalThis.Rail);

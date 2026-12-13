@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-13-railfront-console-fit","date":"2026-12-13","area":"Arcade","summary":"Railfront GPT v0.5.1 replaces the intersecting sloped console with a flat desk, raised instrument pod, dedicated lever mounts and readable labels, and expands roof and sidewall details.","href":"arcade.html"},
   {"id":"2026-12-13-frostwild-first-skeleton","date":"2026-12-13","area":"Arcade","summary":"Frostwild GPT v0.4.0 adds a sword-wielding skeleton, melee damage and health, enemy death, retry and optional combat camera shake.","href":"games/frostwild-gpt/index.html"},
   {"id":"2026-12-13-railfront-cab-detail","date":"2026-12-13","area":"Arcade","summary":"Railfront GPT v0.5.0 upgrades the locomotive interior with detailed fittings and local materials, transparent glazing, animated front wipers with automatic parking, and switchable cab lighting.","href":"arcade.html"},
   {"id":"2026-12-13-railfront-rolling-hills","date":"2026-12-13","area":"Arcade","summary":"Railfront GPT v0.4.0 adds rolling countryside, a gently curved and graded railway, natural track shoulders, route-aligned locomotive and controls, and gravity on slopes.","href":"arcade.html"},

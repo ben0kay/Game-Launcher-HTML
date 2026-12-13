@@ -16,16 +16,9 @@
    m.tube([x*.88,2.02,.31],[x*.88,2.02,.75],.018,.018,12,metal,2);
   }
   box(0,2.37,1.81,3,2.4,.16,wall);
-  bevel(0,1.98,-1.04,2.76,.19,.91,.055,desk);
-  bevel(0,1.76,-1.17,2.5,.40,.56,.055,[.34,.38,.35]);
-  // Angled control console: broad top slope towards the driver.
-  const a=[-1.20,2.07,-.72],b=[1.20,2.07,-.72],c=[1.20,2.28,-1.25],d=[-1.20,2.28,-1.25];
-  m.quad(a,d,c,b,[.32,.37,.35],6);m.tri(a,[-1.20,2.07,-1.25],d,trim,6);m.tri(b,c,[1.20,2.07,-1.25],trim,6);
-  bevel(.36,2.27,-1.31,1.27,.31,.25,.045,rubber,8);
+  R.cabLayout.append(m);
   R.instruments.staticMeshes(m);
   R.cabControls.staticMeshes(m);
-  // Small non-interactive switch bank to the left of the engine button.
-  for(let i=0;i<3;i++){const x=-.40+i*.12;bevel(x,2.125,-.86,.075,.035,.075,.013,rubber,8);m.tube([x,2.14,-.86],[x,2.16,-.86],.024,.024,12,[.32,.42,.37],6);}
   R.cabInterior.append(m);
   R.wipers.mounts(m);
   // Rounded exterior nose, low enough to retain the track sightline.

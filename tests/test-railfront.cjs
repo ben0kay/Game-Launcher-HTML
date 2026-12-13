@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),base='../games/railfront-gpt/';
-for(const p of ['core/config','world/route','world/terrain','train/vehicles','train/accessories','train/state','train/physics','train/controls','rendering/mesh','rendering/railway','rendering/scenery','rendering/chunks','rendering/materials','rendering/stream','content/releases','train/cab-labels','train/instruments','train/cab-interior','train/wipers','train/cab-controls','train/cab','rendering/camera'])require(base+p+'.js');
+for(const p of ['core/config','world/route','world/terrain','train/vehicles','train/accessories','train/state','train/physics','train/cab-layout','train/controls','rendering/mesh','rendering/railway','rendering/scenery','rendering/chunks','rendering/materials','rendering/stream','content/releases','train/cab-labels','train/instruments','train/cab-interior','train/wipers','train/cab-controls','train/cab','rendering/camera'])require(base+p+'.js');
 const R=globalThis.Rail,C=R.config;
 assert(R.route.definition.end-R.route.definition.start>16384&&R.route.definition.end-R.route.definition.start<16600);
 assert.equal(R.terrain.height(0,0),0);
@@ -148,3 +148,38 @@ for(const pivot of R.wipers.pivots)for(const angle of [-.68,0,.68]){
  assert(Math.abs(x)>.078&&Math.abs(x)<1.325);assert(y>1.99&&y<3.25);
 }
 console.log('Railfront cab accessories, automatic wiper parking, stationary sleep, independent mesh transforms and glass geometry pass.');
+
+const layout=R.cabLayout,staticCab=R.cab.build(),eye=[.46,2.81,.36];
+// Moller-Trumbore ray intersection, using the exact submitted opaque triangles.
+// Parameter 1 is the target. A hit substantially before it is an occluder.
+function firstCabHit(target){
+ const sub=(a,b)=>a.map((n,i)=>n-b[i]),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],dot=(a,b)=>a.reduce((s,n,i)=>s+n*b[i],0);
+ const direction=sub(target,eye);let best=Infinity;
+ for(let i=0;i<staticCab.length;i+=30){
+  const a=Array.from(staticCab.subarray(i,i+3)),b=Array.from(staticCab.subarray(i+10,i+13)),c=Array.from(staticCab.subarray(i+20,i+23)),e1=sub(b,a),e2=sub(c,a),h=cross(direction,e2),det=dot(e1,h);
+  if(Math.abs(det)<1e-9)continue;
+  const s=sub(eye,a),u=dot(s,h)/det;if(u<0||u>1)continue;
+  const q=cross(s,e1),v=dot(direction,q)/det;if(v<0||u+v>1)continue;
+  const d=dot(e2,q)/det;if(d>0&&d<best)best=d;
+ }
+ return best;
+}
+for(const g of R.instruments.gauges){
+ assert(g.y-g.r*1.12>layout.desk.top+.025);
+ for(const [x,y] of [[0,-.85],[0,0],[0,.85],[-.7,0],[.7,0]])assert(firstCabHit([g.x+x*g.r,g.y+y*g.r,g.z+.023])>=.995,'Gauge '+g.id+' obscured');
+}
+const display=layout.display;
+for(const y of [-.06,.04])assert(firstCabHit([display.x,display.y+y,display.z+.026])>=.995);
+const layoutTrain=R.train.create();
+for(const d of R.controls.definitions){
+ const label=layout.label(d);
+ assert(label.y>layout.desk.top);
+ assert(firstCabHit([label.x,label.y+.001,label.z])>=.995,d.id+' label obscured');
+ if(d.type==='button')assert(firstCabHit(R.controls.center(d,layoutTrain))>=.995,d.id+' button obscured');
+ else for(const value of [0,d.max/2,d.max]){
+  layoutTrain[d.id]=value;
+  assert(firstCabHit(R.controls.center(d,layoutTrain))>=.995,d.id+' handle obscured at '+value);
+ }
+}
+assert(staticCab.length/30<18000);
+console.log('Railfront flat desk, gauge and display visibility, labels and lever travel sightlines pass.');

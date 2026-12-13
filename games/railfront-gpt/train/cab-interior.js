@@ -13,15 +13,17 @@
    panel(x,3.31,-1.18,1.21,.055,.29,.014,dark,8);
    for(const a of [-.50,.50])bolt(x+a,3.315,-1.025,.010);
   }
-  // Instrument cowl, inset dashboard plates and exposed fasteners.
-  panel(.36,2.447,-1.29,1.37,.055,.36,.020,dark,8);
-  for(const x of [-.24,.96])for(const y of [2.17,2.40])bolt(x,y,-1.174);
-  panel(-.83,2.275,-1.268,.49,.245,.17,.026,dark,8);
-  panel(-.83,2.29,-1.171,.40,.068,.022,.005,[.072,.11,.105],8);
-  R.cabLabels.text(m,'RADIO',-.83,2.345,-1.164,.019);
-  for(const x of [-.96,-.88,-.80,-.72])m.tube([x,2.213,-1.174],[x,2.213,-1.146],.019,.019,16,[.29,.32,.32],12);
-  // Dashboard edge, recesses and equipment cabinet.
-  panel(0,1.985,-.582,2.70,.075,.085,.020,dark,8);
+  // Separate radio housing and front demister vents. Keep the central pod clear.
+  const base=R.cabLayout.desk.top;
+  panel(-.88,base+.116,-1.30,.49,.232,.245,.022,dark,8);
+  panel(-.88,base+.137,-1.168,.40,.065,.020,.005,[.072,.11,.105],8);
+  R.cabLabels.text(m,'RADIO',-.88,base+.192,-1.154,.020);
+  for(const x of [-1.00,-.92,-.84,-.76])m.tube([x,base+.054,-1.176],[x,base+.054,-1.148],.019,.019,16,[.29,.32,.32],12);
+  for(const x of [-1.16,1.12]){
+   panel(x,base+.012,-1.397,.27,.024,.09,.005,dark,8);
+   for(let i=0;i<9;i++)box(x-.105+i*.026,base+.026,-1.397,.010,.004,.056,steel,12);
+  }
+  // Lower access panels beneath the flat console.
   for(const x of [-.91,.92]){
    panel(x,1.63,-.872,.54,.40,.035,.012,paint,6);
    for(const dx of [-.22,.22])for(const dy of [-.16,.16])bolt(x+dx,1.63+dy,-.849);
@@ -43,6 +45,43 @@
    panel(sign*1.36,3.30,.18,.10,.14,2.88,.025,dark,8);
    for(let i=0;i<8;i++)box(sign*1.303,3.30,-.72+i*.14,.008,.035,.075,seam,8);
   }
+  // Visible forward sidewall details and window-side trim, outside the sightline.
+  for(const sign of [-1,1]){
+   const x=sign*1.365;
+   panel(x,1.84,-.67,.085,.53,.64,.020,paint,6);
+   for(const z of [-.88,-.45]){
+    m.tube([sign*1.315,1.67,z],[sign*1.301,1.67,z],.010,.010,8,steel,12);
+    m.tube([sign*1.315,2.01,z],[sign*1.301,2.01,z],.010,.010,8,steel,12);
+   }
+   for(let i=0;i<7;i++)box(sign*1.318,1.82+i*.028,-.66,.006,.012,.36,dark,8);
+   panel(sign*1.37,2.265,-.30,.13,.045,.84,.012,dark,8);
+   m.tube([sign*1.27,2.32,-.69],[sign*1.27,2.32,-.08],.016,.016,12,steel,12);
+   for(const z of [-.69,-.08])m.tube([sign*1.38,2.32,z],[sign*1.27,2.32,z],.015,.015,10,steel,12);
+   for(const z of [-1.33,.46])panel(sign*1.40,2.78,z,.07,.95,.045,.012,rubber,8);
+  }
+  // Forward roof headliner panels, structural ribs and overhead console.
+  for(const x of [-.93,0,.93]){
+   panel(x,3.456,-.77,.88,.075,1.00,.023,[.46,.49,.46],6);
+   panel(x,3.456,.68,.88,.075,.99,.023,[.46,.49,.46],6);
+  }
+  for(const z of [-1.32,-.34,.12,1.28])panel(0,3.405,z,2.70,.073,.066,.014,[.30,.35,.34],6);
+  for(const sign of [-1,1]){
+   m.tube([sign*1.14,3.35,-1.14],[sign*1.14,3.35,.91],.023,.023,12,dark,8);
+   for(const z of [-1.08,-.32,.42,.86])panel(sign*1.14,3.39,z,.071,.10,.045,.009,steel,12);
+   panel(sign*.91,3.355,-.94,.37,.095,.29,.019,dark,8);
+   for(let i=0;i<7;i++)box(sign*.91-.13+i*.043,3.305,-.94,.016,.009,.20,steel,12);
+  }
+  panel(0,3.35,-1.19,.56,.16,.23,.023,dark,8);
+  for(let i=0;i<9;i++)box(-.20+i*.05,3.355,-1.071,.019,.082,.006,[.33,.37,.37],8);
+  // Fire extinguisher secured to the lower right side, and left document pocket.
+  panel(1.29,1.56,1.14,.22,.63,.22,.023,dark,8);
+  m.tube([1.29,1.30,1.14],[1.29,1.78,1.14],.089,.089,20,[.56,.16,.12],6);
+  m.tube([1.29,1.78,1.14],[1.29,1.85,1.14],.070,.026,16,[.56,.16,.12],6);
+  m.tube([1.29,1.85,1.14],[1.29,1.91,1.14],.026,.025,12,steel,12);
+  panel(1.29,1.925,1.14,.12,.035,.055,.007,dark,8);
+  panel(-1.36,1.79,1.20,.14,.36,.36,.025,dark,8);
+  panel(-1.28,1.85,1.20,.024,.33,.29,.004,[.68,.68,.60],6);
+  panel(-1.255,1.74,1.20,.035,.22,.36,.009,paint,6);
   // Rear access door, hinges, grab rail and overhead ventilation.
   panel(.22,2.35,1.699,.90,2.04,.073,.025,dark,8);
   panel(.22,2.35,1.646,.82,1.95,.044,.020,paint,6);
