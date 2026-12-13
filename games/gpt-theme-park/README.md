@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.266
+# GPT Theme Park — v0.5.267
 
 VISIT-01: personal outing baselines are 180 simulation seconds for children and older adults (6 park hours), 240 for teens and adults (8 park hours), with ±60 simulation seconds (2 park hours) of individual variation. Existing current-mood extension remains 0–45 simulation seconds above 40% happiness; global limit is 360 simulation seconds (12 park hours). Existing early-departure rules, needs profiles, RNG draw count, scheduling and safe provider exits remain. The Lab allows baseline values through 255 simulation seconds; short legacy presets retain a positive duration by narrowing variation at generation. Guide displays park-hour ranges and the existing simulation-second graph. No save schema or new per-tick work. Full CI and live gameplay verification pending.
 
@@ -960,3 +960,6 @@ OPS-03A–D review — v0.5.264: stationary assignments revalidate safe entry an
 
 
 OPS-03E/F — v0.5.265: `simulation/staff/assignments.js` owns optional persistent provider/asset/owner assignment references, exclusive claims and validation. Permanent intent is independent of occupancy; breaks and closures retain the claim, dismissal/removal clear it, moves remap it. Old saves remain automatic. `crew.assign`, `clearAssignment`, `assignmentTargets` and `assignedAttendant` expose the UI-independent contract. All seven public operational rides and two legacy layouts declare authored exit-side posts; no new meshes. Walk-up rides accept attendants but have no queue tolerance effect. G/H remain planned; recruitment selection and nearest-job correction are not included. Visual clearance/device testing pending.
+
+
+OPS-03G/H — v0.5.267: `ui/staff/assignment-selection.js` owns the temporary paused selection session; the existing placement tool registry and footprint overlay highlight only reachable vacant posts. Hiring closes recruitment, selection or skip returns to the same recruitment tab without advancing the clock. Existing staff can assign/reassign via their inspector; ride inspector assigns a hired worker to a vacant post or pins its current automatic occupant, and clears permanent intent back to automatic. Occupied posts are not forcibly replaced. `simulation/staff/dispatch-choice.js` provides worker-first nearest reachable job matching for opted-in attendants only; existing provider ordering and finite repair priorities remain. Existing assignments and occupancy rules, queue snapshots, saves and shifts remain unchanged. Desktop/mobile visual and performance verification pending.

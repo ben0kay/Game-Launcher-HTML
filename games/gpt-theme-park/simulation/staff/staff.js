@@ -6,6 +6,7 @@ const ParkStaff=(()=>{
  const RouteChoice=typeof ParkRouteChoice!=='undefined'?ParkRouteChoice:require('../visitors/route-choice.js');
  const Movement=typeof ParkMovement!=='undefined'?ParkMovement:require('../movement.js');
  const ResearchPosts=typeof ParkResearchPosts!=='undefined'?ParkResearchPosts:require('./research-posts.js');
+ const DispatchChoice=typeof ParkStaffDispatchChoice!=='undefined'?ParkStaffDispatchChoice:require('./dispatch-choice.js');
  const Assignments=typeof ParkStaffAssignments!=='undefined'?ParkStaffAssignments:require('./assignments.js');
  const AttendantPosts=typeof ParkRideAttendantPosts!=='undefined'?ParkRideAttendantPosts:require('./ride-attendant-posts.js');
  const JobRegistry=typeof ParkStaffJobs!=='undefined'?ParkStaffJobs:require('./job-registry.js');
@@ -147,7 +148,7 @@ const ParkStaff=(()=>{
   // UI-independent API for recruitment selection and later inspector controls.
   function assignmentTargets(worker){
    if(!workers.includes(worker)||worker.pendingDismissal)return [];
-   return attendants.targets(worker).filter(target=>Number.isFinite(approachSeconds(worker,target))).map(target=>target.build);
+   return attendants.targets(worker).filter(target=>worker.job?.target.build===target.build||Number.isFinite(approachSeconds(worker,target))).map(target=>target.build);
   }
   function assign(worker,build){
    if(!workers.includes(worker)||worker.pendingDismissal)return {ok:false,reason:'Employee unavailable'};
@@ -271,18 +272,30 @@ const ParkStaff=(()=>{
    refreshJobs();
    const available=workers.filter(canTakeWork);
    const exclusive=new Set([...jobs].filter(job=>job.worker&&job.provider.exclusiveBuilding).map(job=>job.target.build));
-   for(const provider of providers)for(const job of providerJobs.get(provider.id).values()){
-    if(job.worker||!job.target.route||(provider.exclusiveBuilding&&exclusive.has(job.target.build)))continue;
-    let winner=null,best=Infinity;
-    for(const worker of available){
-     if(worker.job||!provider.roleIds.includes(worker.roleId)||
-        (provider.eligible&&!provider.eligible(worker,job.target)))continue;
-     const eta=approachSeconds(worker,job.target);
-     if(eta<best){winner=worker;best=eta;}
+   for(const provider of providers){
+    const entries=providerJobs.get(provider.id);
+    const free=job=>!job.worker&&!!job.target.route&&(!provider.exclusiveBuilding||!exclusive.has(job.target.build));
+    const eligible=(worker,job)=>free(job)&&!worker.job&&provider.roleIds.includes(worker.roleId)&&
+     (!provider.eligible||provider.eligible(worker,job.target));
+    const claim=(worker,job)=>{
+     if(provider.exclusiveBuilding)exclusive.add(job.target.build);
+     job.worker=worker;worker.job=job;job.index=0;setJobPhase(job,'approach');
+    };
+    if(provider.dispatchMode==='nearest-job'){
+     const candidates=[...entries.values()].filter(free);
+     if(candidates.length)DispatchChoice.nearestJobs(available.filter(w=>provider.roleIds.includes(w.roleId)),candidates,eligible,approachSeconds,claim);
+     continue;
     }
-    if(!winner)continue;
-    if(provider.exclusiveBuilding)exclusive.add(job.target.build);
-    job.worker=winner;winner.job=job;job.index=0;setJobPhase(job,'approach');
+    for(const job of entries.values()){
+     if(!free(job))continue;
+     let winner=null,best=Infinity;
+     for(const worker of available){
+      if(!eligible(worker,job))continue;
+      const eta=approachSeconds(worker,job.target);
+      if(eta<best){winner=worker;best=eta;}
+     }
+     if(winner)claim(winner,job);
+    }
    }
   }
   function walkPublic(worker,dt){

@@ -64,11 +64,11 @@ const worker={name:'Avery',stamina:42,mood:80};
 const resting=[worker];
 const crew={workers:[],loungeInfo:b=>b===lounge?{capacity:10,connected:true,occupants:resting}:null,
  eject(w){assert.equal(w,worker);resting.pop();return true;}};
-let building,previews=0,clockUpdates=0,staffPaints=0,rosterBuilding;
+let building,previews=0,clockUpdates=0,staffPaints=0,rosterBuilding,assignedCall,clearedCall;
 const inspector=Inspector.create({document:doc,model:M,carnival:C,getBuilding:()=>building,
  getRuntime:()=>({state,visitors,crew}),preview:()=>previews++,constructionETA:()=> '5s',
  actions:{invalidate(){},paintClock(){clockUpdates++;},paintStaff(){staffPaints++;},
-  openStaffRoster(b){rosterBuilding=b;},openRecruitment(){},beginTrack(){}}});
+  openStaffRoster(b){rosterBuilding=b;},openRecruitment(){},beginTrack(){},assignRideFromInspector(b,id){assignedCall=[b,id]},clearRideAssignment(b){clearedCall=b}}});
 function select(b){building=b;$('structure-panel').hidden=false;inspector.paint();}
 function hidden(id){return !!$(id).closest('[hidden]');}
 const firstShop=visitors.shops.shops.get(M.ownerKey(restroom));
@@ -171,7 +171,10 @@ try{
  rideItem.attendantPost={};const row={worker:{name:'Rose Kim'},stars:5,status:'on-post',queueToleranceMultiplier:1.2};
  rideRecord.attendantState={read:()=>row};select(ride);
  assert.equal(hidden('ride-attendant-fields'),false);assert.equal($('ride-attendant-name').textContent,'Rose Kim');assert.equal($('ride-attendant-stars').textContent,'★★★★★');assert.equal($('ride-attendant-bonus').textContent,'Queue patience +20%');
- row.worker=null;row.assignedWorker={name:'Rose Kim',stars:5};row.status='assigned';row.queueToleranceMultiplier=1;inspector.paint();assert.equal($('ride-attendant-name').textContent,'Rose Kim');assert.equal($('ride-attendant-status').textContent,'Assigned · awaiting post');
+ const attendant={name:'Rose Kim',roleId:'ride_attendant',stars:5,record:{id:'attendant_rose'}};
+ crew.workers.push(attendant);row.worker=null;row.status='unstaffed';inspector.paint();assert.equal($('ride-attendant-assign').disabled,false);
+ $('ride-attendant-choice').value=attendant.record.id;fire('ride-attendant-assign','click');assert.deepEqual(assignedCall,[ride,attendant.record.id]);
+ row.worker=null;row.assignedWorker=attendant;row.status='assigned';row.queueToleranceMultiplier=1;inspector.paint();assert.equal($('ride-attendant-name').textContent,'Rose Kim');assert.equal($('ride-attendant-status').textContent,'Assigned · awaiting post');assert.equal(hidden('ride-attendant-clear'),false);fire('ride-attendant-clear','click');assert.equal(clearedCall,ride);
  row.status='en-route';row.queueToleranceMultiplier=1;inspector.paint();assert.equal($('ride-attendant-status').textContent,'En route');assert.equal($('ride-attendant-bonus').textContent,'No active bonus');
  select(restroom);assert.equal(hidden('ride-attendant-fields'),true);
 }finally{if(oldPost===undefined)delete rideItem.attendantPost;else rideItem.attendantPost=oldPost;delete rideRecord.attendantState;}

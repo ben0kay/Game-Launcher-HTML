@@ -21,5 +21,5 @@ console.log('Merged research/operations roadmap: active phase parity, stable IDs
 assert.equal(ids[2],'gpt-park-staff-05');assert.equal(ids.at(-1),'gpt-park-staff-shifts');
 assert.equal(plan.phases.length,10);assert(plan.phases[2].items.some(x=>x.includes('no schedules')));assert(plan.phases[2].items.some(x=>x.includes('queue patience/tolerance only')));assert(plan.phases.at(-1).items.some(x=>x.includes('role-independent')));
 
-assert.equal(headings[2][2],'Partial','OPS-03A–F implemented; G/H planned');
+assert.equal(headings[2][2],'Implemented','OPS-03A–H implemented');
 assert.equal(plan.phases[2].items.length,8);

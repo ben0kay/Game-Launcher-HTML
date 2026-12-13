@@ -79,7 +79,7 @@ const ParkRideAttendantPosts=(()=>{
    for(const site of sites.values()){if(site.ride)site.ride.attendantState=site.coverage;site.coverage.read();}
   }
   const provider={id:'ride-attendant-post',roleIds:['ride_attendant'],label:'Attending',stationary:true,
-   workStage:'staffIdle',safeDismissal:true,usesQueue:false,sync,
+   workStage:'staffIdle',safeDismissal:true,usesQueue:false,dispatchMode:'nearest-job',sync,
    eligible:(worker,target)=>qualification(worker)>0&&(!assignments||assignments.allows(worker,'ride-attendant-post',target.build)),
    *sites(){for(const site of sites.values())if(available(site))yield site.target;},
    target:post=>post};

@@ -26,6 +26,7 @@ const ParkOverlays=(()=>{
   for(const X of [x-w/2,x+w/2])for(const Z of [z-d/2,z+d/2]){box(X,.20,Z,corner,hover?.23:.45,corner,col)}
  }
  function makeGhost(g){
+  if(g?.assignmentFootprints){for(const f of g.assignmentFootprints)makeGhost({f,ok:true});return}
   if(g?.demolition&&g.f){
    const f=g.f;
    box((f.x+f.w/2)*2,.25,(f.z+f.h/2)*2,f.w*2-.1,.045,f.h*2-.1,'#c66d65');
