@@ -27,6 +27,6 @@ const snap=(expanded)=>({version:1,region:'CA',generatedAt:stamp,feeds:Object.fr
  const next=await collect(s,{now:new Date('2026-12-14T14:00:00Z'),services:{tmdb:async()=>{throw new P.FeedError('rate-limited')},tvmaze:async()=>[]}});
  assert(M.valid(next));assert.equal(next.feeds['movie-popular'].status,'stale');assert.equal(next.feeds['movie-popular'].updatedAt,stamp);assert.deepEqual(next.feeds['movie-popular'].items,s.feeds['movie-popular'].items);
  const html=fs.readFileSync(path.join(__dirname,'../entertainment.html'),'utf8');for(const id of ['ent-movie-controls','ent-movie-categories','ent-movie-search','ent-movie-year','ent-movie-rating','ent-movie-sort','ent-movie-reset','ent-movie-external'])assert(html.includes('id="'+id+'"'));
- assert(html.indexOf('movie-discovery.js?v=2')<html.indexOf('movie-controls.js?v=2')&&html.indexOf('movie-controls.js?v=2')<html.indexOf('hub.js?v=ent06'));
+ assert(html.indexOf('movie-discovery.js?v=2')<html.indexOf('movie-controls.js?v=2')&&html.indexOf('movie-controls.js?v=2')<html.indexOf('hub.js?v=ent07'));
  console.log('Movie discovery registry, old snapshot compatibility, deduplication, search, filters, sorting, regional queries and per-feed fallback passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

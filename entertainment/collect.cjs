@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('node:fs');
 const Model=require('./data-model.js'),{adapters}=require('./providers.cjs');
-const {enrich}=require('./tv-details.cjs');
+const {enrich}=require('./tv-details.cjs'),MovieReleases=require('./movie-releases.cjs');
 const Charts=require('./chart-data.js'),Netflix=require('./netflix-charts.cjs');
 async function collect(previous,options={}){
  const now=options.now||new Date(),generatedAt=now.toISOString(),services=options.services||adapters(options.token||'',now),feeds={};
@@ -14,6 +14,7 @@ async function collect(previous,options={}){
  }}}
  await Promise.all(Array.from({length:3},worker));
  await enrich(feeds,services);
+ await MovieReleases.enrich(feeds,previous,services,now);
  const snapshot={version:1,region:'CA',generatedAt,feeds:Object.fromEntries(Model.allFeeds.map(f=>[f.id,feeds[f.id]])),chartHistory:Charts.history(previous,feeds)};
  if(!options.services||options.netflixLoader)snapshot.netflix=await Netflix.collect(previous?.netflix,now,options.netflixLoader);
  else if(Charts.validNetflix(previous?.netflix))snapshot.netflix=previous.netflix;if(!Model.valid(snapshot))throw Error('Snapshot validation failed');return snapshot;

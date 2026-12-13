@@ -14,7 +14,7 @@ function tsv(){
  a.push('US\t2026-12-13\tFilms\t1\tIgnore\t');return a.join('\n');
 }
 (async()=>{
- assert.equal(M.allFeeds.length,50);assert.equal(C.feedIds.length,8);assert.equal(C.feedId('tv','daily'),'tv-trending-day');
+ assert.equal(M.allFeeds.length-M.calendarFeeds.length,50);assert.equal(C.feedIds.length,8);assert.equal(C.feedId('tv','daily'),'tv-trending-day');
  const hist=C.history({feeds:{[id]:old}},{[id]:fresh});assert(C.validHistory(hist));assert.equal(hist[id].rows.length,2);
  assert.deepEqual(C.movement(item(2,1).id,1,hist[id].rows),{delta:1});assert.deepEqual(C.movement(item(3,2).id,2,hist[id].rows),{outside:true});assert.equal(C.movement('x',1,null),null);
  assert.deepEqual(C.history({feeds:{[id]:fresh},chartHistory:hist},{[id]:{...fresh,status:'stale'}}),hist);
@@ -31,6 +31,6 @@ function tsv(){
  const prev={version:1,region:'CA',generatedAt:oldTime,feeds:Object.fromEntries(M.feeds.map(f=>[f.id,f.id===id?old:{status:'ok',updatedAt:oldTime,error:null,items:[]}]))};assert(M.valid(prev));
  const out=await collect(prev,{now,services:{tmdb:async f=>f.id===id?fresh.items:[],tvmaze:async()=>[]},netflixLoader:loader});
  assert(M.valid(out));assert.deepEqual(out.chartHistory,hist);assert.equal(out.netflix.status,'ok');assert(!M.valid({...out,netflix:{...out.netflix,status:'made-up'}}));
- const html=fs.readFileSync(path.join(__dirname,'../entertainment.html'),'utf8');assert(html.includes('id="ent-charts"')&&html.includes('id="ent-chart-controls"'));assert(html.indexOf('chart-data.js?v=1')<html.indexOf('data-model.js?v=4'));assert(html.indexOf('chart-view.js?v=1')<html.indexOf('hub.js?v=ent06'));
+ const html=fs.readFileSync(path.join(__dirname,'../entertainment.html'),'utf8');assert(html.includes('id="ent-charts"')&&html.includes('id="ent-chart-controls"'));assert(html.indexOf('chart-data.js?v=1')<html.indexOf('data-model.js?v=5'));assert(html.indexOf('chart-view.js?v=1')<html.indexOf('hub.js?v=ent07'));
  console.log('Charts: source ranks, comparable movement, Canadian weekly parsing, throttling, stale fallback, schema compatibility and script order passed');
 })().catch(e=>{console.error(e);process.exitCode=1});
