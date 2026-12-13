@@ -2,13 +2,14 @@
 // Experimental WebGL1 instancing: exact local position/color templates in a
 // bounded float atlas, shared vertex-index streams, compact per-instance pose.
 const ParkGpuCrowd=(()=>{
- const PAGE_SIZE=32,STRIDE=16,BUDGET=96*1048576;
+ const Settings=typeof ParkSettings!=='undefined'?ParkSettings:require('../persistence/settings.js');
+ const PAGE_SIZE=32,STRIDE=16,BUDGET=Settings.DEFAULT_ATLAS_BUDGET_MIB*1048576;
  const PAGE_OPTIONS=Object.freeze([32,64,128,256]),DESKTOP_PAGE_SIZE=128,COMPACT_LIMIT=8;
  const PAGE_CAPACITIES=Object.freeze([1,2,4,8,16,32,64,128,256]);
  const pageSizeOption=value=>PAGE_OPTIONS.includes(value)?value:PAGE_SIZE;
  const INSTANCE_ATTRIBUTES=[['aPose',4,0],['aWalk',3,16],['aRight',3,28],['aUp',3,40],['aForward',3,52]];
- const BUDGET_OPTIONS_MIB=Object.freeze([64,96,128,192,256,512,1024]);
- function budgetFromMiB(value){return BUDGET_OPTIONS_MIB.includes(value)?value*1048576:BUDGET}
+ const BUDGET_OPTIONS_MIB=Settings.ATLAS_BUDGET_OPTIONS_MIB;
+ function budgetFromMiB(value){return Settings.atlasBudgetMiB(value)*1048576}
  const attributes=['aVertex','aPose','aWalk','aRight','aUp','aForward'];
  const atlasInputs=`attribute float aVertex; attribute vec4 aPose; attribute vec3 aWalk,aRight,aUp,aForward;
  uniform highp sampler2D uAtlas; uniform vec2 uAtlasSize; uniform float uAtlasRows;`;

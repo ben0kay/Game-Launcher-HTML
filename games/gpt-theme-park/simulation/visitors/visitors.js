@@ -307,27 +307,28 @@ const ParkVisitors=(()=>{
    const service=activity?.departureService?.(g)??null;
    g.departureReason=departureDecision(g,service,open,random,balance);
   }
-  function step(dt,prof){
+  function step(dt,prof,detailed=false){
    if(!Number.isFinite(dt)||dt<=0)return;dt=Math.min(dt,.25);
    const arrivalMark=prof?.mark();
    demand.advance(dt);
    const open=parkOpen();
    if(transport){
-    // A tick-local membership snapshot is built only if cars ask for it.
-    // Unloading may change membership, so invalidate immediately afterward.
-    let groups=null;
+    // A single parked-car query can short-circuit without a full scan or Set.
+    // Multiple queries share a tick-local snapshot; unload invalidates both.
+    let groups=null,queried=false;
     transport.tick(dt,{room:Math.max(0,activeCap-guests.length),gate:open&&!!net.roots.length,
-     unload:v=>{const n=unload(v);groups=null;return n},
-     groupPresent:id=>{if(!groups){groups=new Set();for(const g of guests)if(g.groupId!=null&&g.stage!=='gone')groups.add(g.groupId)}return groups.has(id)}});
+     unload:v=>{const n=unload(v);groups=null;queried=false;return n},
+     groupPresent:id=>{if(!queried){queried=true;return guests.some(g=>g.groupId===id&&g.stage!=='gone')}if(!groups){groups=new Set();for(const g of guests)if(g.groupId!=null&&g.stage!=='gone')groups.add(g.groupId)}return groups.has(id)}});
    }
    else {spawnClock+=dt;if(open&&net.roots.length&&guests.length<activeCap&&spawnClock>=2.6){spawnClock=0;guests.push(make(pick(net.roots)))}else if(!net.roots.length)spawnClock=Math.min(spawnClock,2.6);}
    prof?.end('visitorArrivals',arrivalMark);
    const activityMark=prof?.mark();activities.tick(dt);prof?.end('activities',activityMark);
-   const loopMark=prof?.mark(),sampleOffset=prof?profileCursor++&31:-1;
+   const loopMark=prof?.mark(),detailProf=detailed===true?prof:null,sampleOffset=detailProf?profileCursor++&31:-1;
    let processed=0,sampled=0;
    for(const g of guests){
     // Rotating 1-in-32 sample; never uses simulation RNG or changes order.
-    const detail=prof&&((processed++&31)===sampleOffset)?prof:null;
+    const detail=detailProf&&((processed&31)===sampleOffset)?detailProf:null;
+    if(prof)processed++;
     let detailMark=detail?.mark();if(detail)sampled++;
     if(g.cooldown!==0)g.cooldown=Math.max(0,g.cooldown-dt);
      if(g.rideDecisionCooldown>0)g.rideDecisionCooldown=Math.max(0,g.rideDecisionCooldown-dt);
@@ -368,7 +369,7 @@ const ParkVisitors=(()=>{
    prof?.end('visitorCleanup',cleanupMark);
    prof?.count?.('visitorSteps',1);prof?.count?.('visitorUpdates',processed);prof?.count?.('visitorSampledPeople',sampled);
   }
-  function tick(dt,prof,varyRoutes=true){randomRoutes=varyRoutes!==false;for(let left=Math.min(dt,1.5);left>1e-6;){const slice=Math.min(.1,left);step(slice,prof);left-=slice}}
+  function tick(dt,prof,varyRoutes=true,detailed=false){randomRoutes=varyRoutes!==false;for(let left=Math.min(dt,1.5);left>1e-6;){const slice=Math.min(.1,left);step(slice,prof,detailed);left-=slice}}
   function stats(){let inside=0,mood=0;for(const g of guests)if(g.inside){inside++;mood+=g.mood}return {inside,arrivals,departures,departureReasons:{...departureReasons},lastDeparture:lastDeparture&&{...lastDeparture},finalMood:departures?Math.round(departureMood/departures):null,mood:inside?Math.round(mood/inside):null}}
   return {get tuning(){return tuning},setTuning,previewVisitor,prepareVisitorPreview,queueRideOptions,previewQueue,registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,facilities,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route,(key)=>walking.point(g,key,net,spreadWalking(g)),(route,key)=>RouteChoice.choose(route,key,g.id,randomRoutes&&publicRoute(g)===route)),get guests(){return guests},get network(){return net}};
  }

@@ -7,7 +7,7 @@ const ParkSettingsDialog=(()=>{
    reflections:$('material-reflections'),reflectionStrength:$('reflection-strength'),
    contactOcclusion:$('contact-occlusion'),contactStrength:$('contact-strength'),groundDetail:$('ground-detail')
   };
-  const graphicsPreset=$('graphics-preset');
+  const graphicsPreset=$('graphics-preset'),atlasBudget=$('gpu-atlas-budget');
   const motion=$('motion'),menuMotion=$('menu-motion'),pathMotion=$('path-motion'),dynamicShadows=$('dynamic-shadows'),thoughtDisplay=$('thought-display'),settingsDialog=$('settings');
   let audioEnabled,audioVolume;
   function setGraphicsDependency(id,supported,enabled){
@@ -18,6 +18,7 @@ const ParkSettingsDialog=(()=>{
   }
   function syncGraphicsControls(){
    const settings=getSettings(),support=S.graphicsSupport;
+   atlasBudget.value=String(settings.gpuAtlasBudgetMiB);
    $('shadow-setting').hidden=!support.shadows;
    $('ground-detail-setting').hidden=!support.ground;
    $('reflections-setting').hidden=!support.reflections;
@@ -70,12 +71,13 @@ const ParkSettingsDialog=(()=>{
     field.addEventListener('input',()=>applySettings({[name]:field.type==='checkbox'?field.checked:+field.value}));
    }
    graphicsPreset.addEventListener('change',()=>applySettings(M.graphicsPreset(graphicsPreset.value,phone.matches)));
+   atlasBudget.addEventListener('change',()=>applySettings({gpuAtlasBudgetMiB:Number(atlasBudget.value)}));
    for(const input of [motion,menuMotion,pathMotion,thoughtDisplay])input.addEventListener('change',()=>applySettings());
    $('done-settings').addEventListener('click',()=>{settingsDialog.close();invalidate()});
    $('reset-settings').addEventListener('click',()=>{
     audioEnabled.checked=true;audioVolume.value='55';applyAudioSettings();soundtrack().reset();
     motion.checked=!reduced;menuMotion.checked=!reduced;pathMotion.checked=!reduced;thoughtDisplay.value=M.prefs(null,reduced).thoughtDisplay;
-    applySettings(M.graphicsPreset('classic',phone.matches));
+    applySettings({...M.graphicsPreset('classic',phone.matches),gpuAtlasBudgetMiB:M.prefs(null,reduced).gpuAtlasBudgetMiB});
    });
   }
   return {dialog:settingsDialog,openSettings,syncGraphicsControls,bind};

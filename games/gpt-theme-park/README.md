@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.252
+# GPT Theme Park — v0.5.253
+
+FOUND-04C.1: coarse visitor profiling remains active during captures, but rotating detailed visitor samples are opt-in through Debug → Profiler (off/reset off). `visitorSampledMs` is null when no visitor samples were taken; step/update counts and coarse timing remain. Transport checks short-circuit on a single membership query and share a tick-local set only on repeated queries; unload invalidates it. No simulation frequency, decisions or RNG changes. Graphics settings now own the device-local `gpuAtlasBudgetMiB` preference, default 256 MiB (all devices). Missing/invalid values normalize to 256; valid values 64/96/128/192/256/512/1024 persist independently of graphics presets, and Reset Settings restores 256. Debug reset no longer changes budget; page capacity remains a debug choice. This is a maximum allocation, not memory reservation; actual device limits and CPU fallback still apply. Retest phones with large populations; lower budget if memory constrained. Real-device performance verification pending.
 
 The performance banner displays the loaded release version after FPS and triangles. `ui/hud/display.js` reads the title-screen version once at initialization; no independent version string is maintained.
 

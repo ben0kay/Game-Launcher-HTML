@@ -134,3 +134,5 @@ members[0]=g(900,{x:9});memberMeshes[0]=t(9);membership.set(900,members[0]);
 lifeStats=measureAtlas(life,members,memberMeshes,membership);assert.equal(lifeStats.gpuAtlasUsedSlots,2);assert.equal(lifeStats.accepted,2);assert.equal(textureUploads.length,previousUploadCount+1);
 assert.equal(life.draw(view,100,100,[1,1,1],true,prof,restore).drawCalls,1);life.clear();
 console.log('FOUND-02 stable GPU membership, replaced identity, flat instance pairs and exact upload reuse passed.');
+
+assert.equal(G.BUDGET,256*1048576,'default atlas budget');

@@ -20,7 +20,7 @@ function modules(){
  for(const p of ['simulation/visitors/behaviour-settings.js','simulation/visitors/activity-planner.js','simulation/visitors/needs.js','simulation/visitors/visitors.js'])vm.runInContext(read(p),ctx);
  return vm.runInContext('({V:ParkVisitors,N:ParkNeeds,B:ParkVisitorBalance})',ctx);
 }
-function capture(vehicleArrivals,profile=false){
+function capture(vehicleArrivals,profile=false,detailed=false){
  const {V}=modules();let seed=98214,calls=0,removed=[],crossings=[],open=true,hash=2166136261;
  const random=()=>{calls++;return (seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296};
  const sim=V.create({random,cap:36,vehicleArrivals,parkOpen:()=>open,onVisitorRemoved:g=>removed.push(g.id),onGateCrossing:v=>crossings.push(v)});
@@ -30,10 +30,10 @@ function capture(vehicleArrivals,profile=false){
  for(let i=0;i<1800;i++){
   if(i===1100)open=false;if(i===1450)open=true;
   if(i===300)for(const g of sim.guests){g.hunger=96;g.thirst=96;g.stamina=4;g.mood=35}
-  sim.tick([.016,.033,.1,.2,.4][i%5],profiler,i%80<40);
+  sim.tick([.016,.033,.1,.2,.4][i%5],profiler,i%80<40,detailed);
   if(i%11===0)mix([sim.stats(),sim.guests.map(g=>[g.id,g.stage,g.node,g.target,g.x,g.z,g.heading,g.walk,g.hunger,g.thirst,g.toilet,g.stamina,g.mood,g.boredom,g.elapsed,g.money,g.thought,g.visitTime,g.criticalNeed,g.criticalFor,g.departureReason,g.groupId,g.cooldown,g.fullRideCooldown,g.shopCooldown,g.rideDecisionCooldown,g.recreationCooldown,g.carnivalCooldown]),sim.transport?.stats(),calls,seed]);
  }
- if(profile){assert(counters.visitorSteps>1800);assert(counters.visitorUpdates>0);assert(counters.visitorSampledPeople>0);assert(counters.visitorSampledPeople<counters.visitorUpdates)}
+ if(profile){assert(counters.visitorSteps>1800);assert(counters.visitorUpdates>0);assert(detailed?counters.visitorSampledPeople>0:counters.visitorSampledPeople===0);assert(counters.visitorSampledPeople<counters.visitorUpdates)}
  return {hash:hash>>>0,calls,removed:removed.length,crossings:crossings.length,arrivals:sim.stats().arrivals,departures:sim.stats().departures};
 }
 function needsCapture(){
@@ -47,5 +47,6 @@ function needsCapture(){
 // Fingerprints captured from pre-FOUND-04 code at 5eab29b.
 const expected=[{"hash":894671911,"calls":9640,"removed":73,"crossings":166,"arrivals":93,"departures":73},{"hash":3197898797,"calls":2106,"removed":18,"crossings":36,"arrivals":18,"departures":18},857669201];
 assert.deepEqual([capture(false),capture(true),needsCapture()],expected);
-assert.deepEqual(capture(true,true),expected[1],'profiling does not alter visitor behavior');
+assert.deepEqual(capture(true,true),expected[1],'coarse profiling does not alter visitor behavior');
+assert.deepEqual(capture(true,true,true),expected[1],'detailed profiling does not alter visitor behavior');
 console.log('FOUND-04 seeded isolated visitor, transport membership and shared needs parity passed.');

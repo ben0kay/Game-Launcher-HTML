@@ -1,5 +1,7 @@
 'use strict';
 const ParkSettings=(function(){
+ const ATLAS_BUDGET_OPTIONS_MIB=Object.freeze([64,96,128,192,256,512,1024]),DEFAULT_ATLAS_BUDGET_MIB=256;
+ const atlasBudgetMiB=value=>ATLAS_BUDGET_OPTIONS_MIB.includes(value)?value:DEFAULT_ATLAS_BUDGET_MIB;
  function create(){
   const graphicsDefaults={quality:1,dynamicShadows:false,directionalSunlight:false,softDiffuse:true,sunIntensity:.75,ambientFill:1,sunBearing:0,reflections:0,reflectionStrength:.65,contactOcclusion:0,contactStrength:.75,groundDetail:0,modelDetail:1,smoothModels:true};
   const graphicsPresets={
@@ -26,9 +28,9 @@ const ParkSettings=(function(){
     smoothModels:saved?.smoothModels!==false
    };
   }
-  function prefs(raw,reduced=false){return {...graphicsPrefs(raw),motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,menuMotion:typeof raw?.menuMotion==='boolean'?raw.menuMotion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced,thoughtDisplay:['always','change','hidden'].includes(raw?.thoughtDisplay)?raw.thoughtDisplay:'change'}}
+  function prefs(raw,reduced=false){return {...graphicsPrefs(raw),gpuAtlasBudgetMiB:atlasBudgetMiB(raw?.gpuAtlasBudgetMiB),motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,menuMotion:typeof raw?.menuMotion==='boolean'?raw.menuMotion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced,thoughtDisplay:['always','change','hidden'].includes(raw?.thoughtDisplay)?raw.thoughtDisplay:'change'}}
   return {graphicsPreset,prefs};
  }
- return {create};
+ return {create,ATLAS_BUDGET_OPTIONS_MIB,DEFAULT_ATLAS_BUDGET_MIB,atlasBudgetMiB};
 })();
 if(typeof module!=='undefined')module.exports=ParkSettings;

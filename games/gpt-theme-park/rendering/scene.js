@@ -352,7 +352,7 @@ const ParkScene=(()=>{
  if(showGrid)overlay(accessMesh);
  if(fx)mesh(fxMesh,0,fx.progress);
  if(ghost)overlay(ghostMesh);
- gpuCrowd?.setBudget(ParkGpuCrowd.budgetFromMiB(diag?.gpuAtlasBudgetMiB));
+ gpuCrowd?.setBudget(ParkGpuCrowd.budgetFromMiB(graphics?.gpuAtlasBudgetMiB));
  const gpu=diag?.gpuCrowd!==false&&guests.length&&diag?.crowd!==false?gpuCrowd:null;
  if(!gpu&&gpuActive){gpuCrowd.clear();gpuActive=false}
  if(gpu){

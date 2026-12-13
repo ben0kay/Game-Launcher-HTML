@@ -1,0 +1,21 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const dir=path.join(__dirname,'../games/gpt-theme-park'),read=p=>fs.readFileSync(path.join(dir,p),'utf8');
+const Settings=require('../games/gpt-theme-park/persistence/settings.js'),G=require('../games/gpt-theme-park/rendering/gpu-crowd.js'),P=require('../games/gpt-theme-park/debug/performance.js'),D=require('../games/gpt-theme-park/ui/settings/dialog.js');
+const M=Settings.create();assert.equal(M.prefs(null).gpuAtlasBudgetMiB,256);assert.equal(M.prefs({quality:.75}).gpuAtlasBudgetMiB,256);
+for(const value of Settings.ATLAS_BUDGET_OPTIONS_MIB){const prefs=M.prefs({gpuAtlasBudgetMiB:value});assert.equal(M.prefs(JSON.parse(JSON.stringify(prefs))).gpuAtlasBudgetMiB,value);assert.equal(G.budgetFromMiB(value),value*1048576);assert.equal(M.prefs({...prefs,...M.graphicsPreset('enhanced')}).gpuAtlasBudgetMiB,value);}
+for(const value of [undefined,null,0,999,NaN,Infinity,'256'])assert.equal(M.prefs({gpuAtlasBudgetMiB:value}).gpuAtlasBudgetMiB,256);
+assert.equal(G.BUDGET,256*1048576);assert.equal(G.budgetFromMiB(undefined),G.BUDGET);assert(!Object.hasOwn(P.freshFlags(),'gpuAtlasBudgetMiB'));assert.equal(P.freshFlags().gpuAtlasPageSize,128);assert.equal(P.freshFlags().detailedVisitorProfiling,false);
+const html=read('index.html'),select=html.match(/<select id="gpu-atlas-budget">([\s\S]*?)<\/select>/)[1];assert.deepEqual([...select.matchAll(/value="(\d+)"/g)].map(m=>+m[1]),[...Settings.ATLAS_BUDGET_OPTIONS_MIB]);assert(select.includes('value="256" selected'));assert.equal((html.match(/id="gpu-atlas-budget"/g)||[]).length,1);
+const scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);assert(scripts.findIndex(x=>x.startsWith('persistence/settings.js?'))<scripts.findIndex(x=>x.startsWith('rendering/gpu-crowd.js?')));for(const url of scripts.filter(x=>/^(persistence\/settings|rendering\/gpu-crowd|rendering\/scene|simulation\/visitors\/visitors|debug\/performance|ui\/settings\/dialog|app)\.js\?/.test(x)))assert(read('park-sw.js').includes("'"+url+"'"));
+assert(read('rendering/scene.js').includes('budgetFromMiB(graphics?.gpuAtlasBudgetMiB)'));assert(!read('rendering/scene.js').includes('diag?.gpuAtlasBudgetMiB'));assert(!read('debug/performance.js').includes('const budgetRow='));
+const elements=new Map(),checks=new Set(['motion','menu-motion','path-motion','dynamic-shadows','directional-sunlight','soft-diffuse','smooth-models']);
+function $(id){if(!elements.has(id)){const events={};elements.set(id,{type:checks.has(id)?'checkbox':'select',value:'',checked:false,options:[],classList:{toggle(){}},querySelectorAll:()=>[],addEventListener:(type,fn)=>events[type]=fn,fire:type=>events[type]?.(),showModal(){},close(){}})}return elements.get(id);}
+$('graphics-preset').options=['classic','performance','balanced','enhanced','custom'].map(value=>({value}));
+let state=M.prefs(null),saved;const dialog=D.create({$,M:{...M,PREF:'prefs',write(_store,_key,value){saved=JSON.parse(JSON.stringify(value));return true}},S:{graphicsSupport:{shadows:true,ground:true,reflections:true,contact:true,sunlight:true}},store:{},phone:{matches:false},reduced:false,getSettings:()=>state,setSettings:v=>state=v,getAudioSettings:()=>({enabled:true,volume:.55}),applyAudioSettings(){},soundtrack:()=>({sync(){},reset(){}}),clearThoughts(){},toast(){},invalidate(){}});
+dialog.bind($('audio-enabled'),$('audio-volume'));dialog.openSettings();assert.equal($('gpu-atlas-budget').value,'256');
+$('gpu-atlas-budget').value='512';$('gpu-atlas-budget').fire('change');assert.equal(state.gpuAtlasBudgetMiB,512);assert.equal(saved.gpuAtlasBudgetMiB,512);
+$('graphics-preset').value='performance';$('graphics-preset').fire('change');assert.equal(state.gpuAtlasBudgetMiB,512);assert.equal($('graphics-preset').value,'performance');
+$('gpu-atlas-budget').value='bad';$('gpu-atlas-budget').fire('change');assert.equal(state.gpuAtlasBudgetMiB,256);
+$('gpu-atlas-budget').value='96';$('gpu-atlas-budget').fire('change');$('reset-settings').fire('click');assert.equal(state.gpuAtlasBudgetMiB,256);assert.equal(saved.gpuAtlasBudgetMiB,256);
+console.log('Atlas preferences, options, preset independence, persistence, reset and renderer wiring passed.');
