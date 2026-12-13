@@ -12,6 +12,9 @@ const ids=[...plan.matchAll(/<details class="road-phase" id="(city-\d+)"/g)].map
 assert.deepEqual(ids,Array.from({length:12},(_,i)=>'city-'+String(i+1).padStart(2,'0')));
 for(const id of ids)assert(plan.includes('href="#'+id+'"'));
 assert(/id="city-01"[^>]*>[\s\S]*?<summary>[\s\S]*?class="road-status implemented"/.test(plan));assert(/id="city-02"[^>]*>[\s\S]*?<summary>[\s\S]*?class="road-status implemented"/.test(plan));
+const traffic=plan.match(/<details class="road-phase" id="city-08"[\s\S]*?<\/details>/)[0];
+for(const suffix of ['a','b','c','d','e'])assert(traffic.includes('id="city-08'+suffix+'"'));
+assert(traffic.includes('road-status planned'));assert(traffic.includes('OFF by default'));assert(traffic.includes('No vehicle simulation or vehicle draw work while off'));assert(traffic.includes('independently of the simulation'));
 const summaries=[...plan.matchAll(/<details class="road-phase"[^>]*><summary>([\s\S]*?)<\/summary>/g)];
 for(const status of ['planned','implemented','partial'])assert(plan.includes('data-road-stat="'+status+'">'+summaries.filter(m=>m[1].includes('road-status '+status)).length+'</strong>'));
 assert(read('nexus-roadmap.html').includes('href="'+road.href+'"'));
