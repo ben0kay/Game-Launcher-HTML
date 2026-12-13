@@ -643,7 +643,7 @@ Single building placement (v0.5.75): automatically return to park browsing after
 
 ## Major Plan 5 — Expanded Park Life & Attractions (POV planning)
 
-The full ideas list remains in the Arcade catalogue. Idea 03 — Selected person POV camera contains five ordered subphases. v0.5.175 delivers POV-01 and the walking guest portion of POV-02.
+The full ideas list remains in the Arcade catalogue. Idea 03 — Selected person POV camera contains five ordered subphases. POV-01 shipped in v0.5.175 and POV-02 was completed in v0.5.184.
 
 ### POV-01 — Perspective camera foundation
 
@@ -654,7 +654,7 @@ The full ideas list remains in the Arcade catalogue. Idea 03 — Selected person
 
 ### POV-02 — Shared person tracking
 
-**Partial in v0.5.175.** Walking guest and wheelchair-height views, safe exit on unsupported poses or guest removal, and temporary self-mesh exclusion are implemented. Staff, seated poses, and the interior activity overlay remain planned.
+**Implemented in v0.5.184.** Visitors and employees share one tracking session. Visible seated and wheelchair poses use the shared body geometry; hidden interiors hold the last visible view until the subject returns.
 
 - Track one visitor or staff member by stable ID using existing position, heading, scale and standing/seated/wheelchair pose; derive eye height from shared character geometry and smooth heading changes.
 - Exclude only the followed person's mesh, not their simulation. Handle hidden interiors with an activity overlay, departures, staff removal and park resets safely. No new save data.

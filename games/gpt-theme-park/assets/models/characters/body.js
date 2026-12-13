@@ -1,9 +1,12 @@
 'use strict';
 const ParkCharacterBody=(()=>{
  const headOffset=.74;
- function walkingEyeHeight(g){
-  const bodyY=g.mobility==='wheelchair'?.45:.48*g.scale;
-  return .10+bodyY+(headOffset+.07)*g.scale;
+ function seatedPose(g){
+  return (g.stage==='riding'||g.stage==='resting'||g.shopSeat!=null)&&!g.accessibleSeat&&g.mobility!=='wheelchair';
+ }
+ function torsoHeight(scale,seated,chair){return chair?.45:seated?.12*scale:.48*scale}
+ function eyeHeight(g){
+  return .10+torsoHeight(g.scale,seatedPose(g),g.mobility==='wheelchair')+(headOffset+.07)*g.scale;
  }
  function create(geo,clothing,hair,equipment,staff){
   const {box,sphere,rod}=geo;
@@ -36,6 +39,6 @@ const ParkCharacterBody=(()=>{
  }
   return {visitorBody,legacyBody};
  }
- return {create,walkingEyeHeight};
+ return {create,seatedPose,torsoHeight,eyeHeight};
 })();
 if(typeof module!=='undefined')module.exports=ParkCharacterBody;

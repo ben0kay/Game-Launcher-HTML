@@ -1,12 +1,12 @@
 'use strict';
 const assert=require('node:assert/strict');
 const Camera=require('../games/gpt-theme-park/rendering/pov/perspective-camera.js');
-const {walkingEyeHeight}=require('../games/gpt-theme-park/assets/models/characters/body.js');
+const {eyeHeight}=require('../games/gpt-theme-park/assets/models/characters/body.js');
 const land={minX:-500,maxX:500,minZ:-500,maxZ:500};
 const person={x:10,y:0,z:20,heading:0,scale:1};
-const eye=walkingEyeHeight(person);
-assert(walkingEyeHeight({...person,mobility:'wheelchair'})<eye);
-assert(walkingEyeHeight({...person,scale:.7})<eye);
+const eye=eyeHeight(person);
+assert(eyeHeight({...person,mobility:'wheelchair'})<eye);
+assert(eyeHeight({...person,scale:.7})<eye);
 for(const [width,height] of [[1280,720],[390,844]]){
  const rect={width,height,left:13,top:21};
  const camera=Camera.create({getBoundingClientRect:()=>rect},land);
@@ -34,3 +34,47 @@ for(const [width,height] of [[1280,720],[390,844]]){
  assert(camera.project(10,eye,10));
 }
 console.log('Walking POV eye height, projection, depth, frustum, movement and heading seam verified.');
+
+global.ParkPerspectiveCamera=Camera;
+global.ParkCharacterBody=require('../games/gpt-theme-park/assets/models/characters/body.js');
+global.ParkCrowdRenderer=require('../games/gpt-theme-park/rendering/crowd.js');
+const {connect}=require('../games/gpt-theme-park/ui/pov/walking-view.js');
+const widget=()=>({hidden:true,addEventListener(_,fn){this.click=fn},focus(){this.focused=true}});
+const guest={...person,id:1,name:'Guest',stage:'resting'},staff={...person,id:'staff:1',name:'Employee'};
+const source=(person,interiorLabel)=>({button:widget(),selected:()=>person,find:id=>id===person.id&&!person.removed?person:null,interiorLabel});
+const sources={guest:source(guest,()=> 'Guest is indoors'),staff:source(staff,()=> 'Resting in lounge')};
+const activity=widget(),hud=widget(),exitButton=widget(),focusFallback=widget();
+let activeCamera,excludedId,message;
+const scene={available:true,setPerspective(camera,id){activeCamera=camera;excludedId=id}};
+const pov=connect({sources,activity,hud,exitButton,focusFallback,name:widget(),scene,canvas:{},land,
+ screen:{classList:{add(){},remove(){}}},allowed:()=>true,invalidate(){},notify:text=>{message=text},onEnter(){}});
+pov.paint('guest',guest);
+assert(!sources.guest.button.hidden);
+assert(eyeHeight(guest)<eyeHeight(person));
+assert.equal(eyeHeight({...guest,mobility:'wheelchair'}),eyeHeight({...person,mobility:'wheelchair'}));
+sources.guest.button.click();
+assert.equal(excludedId,1);
+exitButton.click();
+assert.equal(activeCamera,null);
+assert(sources.guest.button.focused);
+sources.staff.button.click();
+assert.equal(excludedId,'staff:1');
+staff.stage='staffResting';
+staff.x+=8;
+assert(!pov.step(1/60,true));
+assert(!activity.hidden);
+assert.equal(activity.textContent,'Resting in lounge');
+staff.stage='staffWalking';
+assert(pov.step(1/60,true));
+assert(activity.hidden);
+staff.removed=true;
+assert(pov.step(1/60,true));
+assert(hud.hidden&&!pov.active&&focusFallback.focused);
+assert.equal(message,'That person has left the park.');
+guest.stage='resting';
+sources.guest.button.click();
+guest.stage='riding';
+assert(pov.step(1/60,true));
+assert.equal(activeCamera,null);
+assert.match(message,/boarded a ride/);
+console.log('POV visitor and employee selection, seated pose, indoor resume, removal and ride exit verified.');

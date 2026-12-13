@@ -1,13 +1,13 @@
 'use strict';
 
 const PREFIX = 'gpt-theme-park-offline-';
-const CACHE = PREFIX + 'v0.5.183';
+const CACHE = PREFIX + 'v0.5.184';
 const scope = self.registration.scope;
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
   'style.css?v=26',
-  'ui/pov/walking-view.css?v=1',
+  'ui/pov/walking-view.css?v=2',
   'navy.css?v=55',
   'ui/codex/codex.css?v=3',
   'ui/progression/research.css?v=7',
@@ -96,8 +96,8 @@ const assets = new Set([
   'assets/models/characters/clothing.js?v=1',
   'assets/models/characters/equipment.js?v=2',
   'assets/models/characters/staff.js?v=1',
-  'assets/models/characters/body.js?v=2',
-  'assets/models/characters/templates.js?v=1',
+  'assets/models/characters/body.js?v=3',
+  'assets/models/characters/templates.js?v=2',
   'rendering/camera.js?v=6',
   'rendering/pov/perspective-camera.js?v=1',
   'rendering/shaders.js?v=2',
@@ -134,9 +134,9 @@ const assets = new Set([
    'debug/performance.js?v=6',
    'debug.js?v=3',
    'ui/placement/cursor-hint.js?v=1',
-  'ui/pov/walking-view.js?v=1',
+  'ui/pov/walking-view.js?v=2',
   'ui/placement/tool-registry.js?v=1',
-  'app.js?v=127',
+  'app.js?v=128',
   'park-install.js?v=1',
   'park.webmanifest',
   'icon-192.png',

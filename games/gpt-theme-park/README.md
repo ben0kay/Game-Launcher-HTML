@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.183
+# GPT Theme Park — v0.5.184
+
+POV-02 completes shared visitor and employee tracking in `ui/pov/walking-view.js`. Eye height follows the rendered standing, seated or wheelchair pose. Hidden interiors hold the last visible view with an activity notice, then tracking resumes outside. Passenger camera motion is planned for POV-03.
 
 RES-07 review: installed-ID validation deduplicates before checking compatibility and rejects sparse/unknown IDs. The inspector omits proposed factors when a missing installed prerequisite or exclusive conflict prevents the upgrade from applying; it does not imply that a conflicting installation would remove existing effects. RES-08 still owns safe paid installation and staff work.
 

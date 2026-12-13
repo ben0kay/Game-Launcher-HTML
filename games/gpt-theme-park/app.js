@@ -685,7 +685,7 @@
  }
  function paintGuestDetail(){
   const g=visitors.guests.find(x=>x.id===selectedGuest);if(!g){if(selectedGuest!==null)closeGuest();return}
-  walkingPOV?.paint(g);
+  walkingPOV?.paint('guest',g);
   $('visitor-name').textContent=g.name+' · '+g.age+' years';
   $('visitor-profile').textContent=g.ageGroup+' · '+(g.gender==='male'?'Male':'Female')+' · '+g.accessibility;
   const thought=visitors.thoughtInfo(g.thought)??V.thoughts.curious;
@@ -712,6 +712,7 @@
  }
  function paintStaff(){
   const worker=selectedStaff;if(!worker)return;
+  walkingPOV?.paint('staff',worker);
   $('staff-name').textContent=worker.name+' · '+worker.age;
   $('staff-profile').textContent=worker.role+' · '+worker.stars+'/5 stars · '+ParkStaff.walkingPace(worker).toFixed(2)+' units/s';
   $('staff-needs').textContent='Hunger '+Math.round(worker.hunger)+'% · Happiness '+Math.round(worker.mood)+'% · Stamina '+Math.round(worker.stamina)+'%';
@@ -1116,10 +1117,14 @@
  $('recruitment-close').onclick=()=>recruitmentDialog.close();
  $('visitor-close').addEventListener('click',closeGuest);
  const walkingPOV=typeof ParkWalkingPOV==='undefined'?null:ParkWalkingPOV.connect({
-  button:$('visitor-pov'),exitButton:$('walking-pov-exit'),screen:$('park-screen'),
-  hud:$('walking-pov-hud'),name:$('walking-pov-name'),scene:S,canvas,land:M.LAND,
-  selected:()=>visitors.guests.find(g=>g.id===selectedGuest),
-  findGuest:id=>visitors.guests.find(g=>g.id===id),
+  sources:{
+   guest:{button:$('visitor-pov'),selected:()=>visitors.guests.find(g=>g.id===selectedGuest),
+    find:id=>visitors.guests.find(g=>g.id===id),interiorLabel:()=> 'Guest is indoors'},
+   staff:{button:$('staff-pov'),selected:()=>crew.workers.includes(selectedStaff)?selectedStaff:null,
+    find:id=>crew.workers.find(w=>w.id===id),interiorLabel:ParkStaff.activity}
+  },
+  exitButton:$('walking-pov-exit'),screen:$('park-screen'),focusFallback:$('return-menu'),
+  hud:$('walking-pov-hud'),name:$('walking-pov-name'),activity:$('walking-pov-activity'),scene:S,canvas,land:M.LAND,
   allowed:()=>active()&&!editMode()&&!patrolDraft&&!pointers.size&&!loadDialog.open,
   invalidate,notify:toast,onEnter:()=>{assetHover.clear();showInsight(null)}
  });

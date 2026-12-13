@@ -23,3 +23,4 @@ body:has(#park-screen.walking-pov) :is(#visitor-inspector,#staff-inspector,#gues
 .walking-pov-hud[hidden] {display:none}
 #walking-pov-exit {white-space:nowrap;min-height:40px}
 #park-screen.walking-pov .park-insights {visibility:hidden}
+#walking-pov-activity {display:block;margin-top:3px;color:#c4d6e8}

@@ -8,10 +8,10 @@ const ParkCharacterTemplates=(()=>{
   const {visitorBody,legacyBody}=ParkCharacterBody.create(geo,ParkCharacterClothing.create(geo),ParkCharacterHair.create(geo),equipment,ParkCharacterStaff.create(geo,equipment));
   const guestTemplates=new Map();
  function guestTemplate(g){
-  const seated=(g.stage==='riding'||g.stage==='resting'||g.shopSeat!=null)&&!g.accessibleSeat&&g.mobility!=='wheelchair',cacheKey=seated?'seated':'normal';
+  const seated=ParkCharacterBody.seatedPose(g),cacheKey=seated?'seated':'normal';
   let cached=guestTemplates.get(g.id);if(cached?.guest===g&&cached[cacheKey])return cached[cacheKey];
   if(cached?.guest!==g){cached={guest:g};guestTemplates.set(g.id,cached)}
-  verts=[];const s=g.scale,chair=g.mobility==='wheelchair',bodyY=chair?.45:seated?.12*s:.48*s;
+  verts=[];const s=g.scale,chair=g.mobility==='wheelchair',bodyY=ParkCharacterBody.torsoHeight(s,seated,chair);
   if(g.appearance&&!g.role)visitorBody(g,s,bodyY,seated,chair);
   else{
   legacyBody(g,s,bodyY,seated,chair);
