@@ -22,6 +22,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: MIG-01 read-only tracked-file inventory
+        continue-on-error: true
+        run: node core/audit-repository.cjs > "$RUNNER_TEMP/nexus-migration-inventory.json"
+      - name: Upload migration inventory
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-migration-inventory
+          path: ${{ runner.temp }}/nexus-migration-inventory.json
+          if-no-files-found: warn
       - name: Theme Park regression suite (independent of unrelated portal failures)
         run: |
           failures=0
