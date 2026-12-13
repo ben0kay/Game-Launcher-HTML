@@ -44,3 +44,7 @@ Register new asset families and type-specific parameter descriptors in `creation
 ### GPT Theme Park
 
 For changes under `games/gpt-theme-park/`, read its [local AGENTS.md](games/gpt-theme-park/AGENTS.md) and the linked [building creation standard](games/gpt-theme-park/docs/building-creation.md) before adding or modifying placeables. Reuse the game engine, construction, access, pricing, needs and inspection foundations; avoid duplicated mechanics and keep CPU/GPU work bounded.
+
+### DeadGrid2D
+
+For the original DeadGrid2D export under `games/deadgrid-v42/` or its launcher `games/deadgrid-offline.html`, read the [local AGENTS.md](games/deadgrid-v42/AGENTS.md). Keep gameplay foundations modular and source organized by responsibility; preserve the packaged export and soundtrack integrity.
