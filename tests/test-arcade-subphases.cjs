@@ -24,10 +24,13 @@ assert(api.ideaPrompt(park,idea.subphases[0],p,[idea]).includes(park.ideasInstru
 assert(app.includes('el("details","ideas-subphases")')&&app.includes('renderIdeaPhaseCard(g,path,child'));
 console.log('Nested phase keys, progress, prompt context and POV catalogue verified.');
 
-const perf=park.ideas.find(x=>x.id==='gpt-park-performance'),placement=perf.phases.find(x=>x.id==='perf-07a');
-assert(placement);assert.equal(placement.subphases.map(x=>x.id).join(','),'perf-07a-1,perf-07a-2,perf-07a-3,perf-07a-4');
-assert(perf.phases.indexOf(placement)<perf.phases.findIndex(x=>x.id==='perf-07'));
+const perf=park.ideas.find(x=>x.id==='gpt-park-foundational-performance');
+assert(perf);assert(!park.ideas.some(x=>x.id==='gpt-park-performance'));
+assert.equal(perf.phases.map(x=>x.id).join(','),'found-01,found-02,found-03,found-04,found-05');
 const perfRoadmap=read('games/gpt-theme-park/ROADMAP.md');
-for(const entry of [placement,...placement.subphases]){assert(perfRoadmap.includes(entry.title));for(const item of entry.items)assert(perfRoadmap.includes(item));}
-for(const child of placement.subphases)assert(api.ideaPrompt(park,child,perf,[placement]).includes('Parent phase: '+placement.title));
-console.log('PERF-07A placement subphases and mirrored roadmap verified.');
+const active=perfRoadmap.slice(perfRoadmap.indexOf('## '+perf.title),perfRoadmap.indexOf('## Former Major Plan 9'));
+for(const entry of perf.phases){assert(active.includes('### '+entry.title+'\n\n**Planned** · `'+entry.id+'`'));for(const item of entry.items)assert(active.includes('- '+item));assert(api.ideaPrompt(park,entry,perf).includes(park.ideasInstructionPrefix));assert(!api.phaseDone(park,perf,entry));}
+assert(perfRoadmap.includes('## Former Major Plan 9 — Large Crowds & Rendering Performance — retired from active Ideas'));
+for(const id of ['perf-07a-1','perf-07a-2','perf-07a-3','perf-07a-4'])assert(perfRoadmap.includes('`'+id+'`'));
+assert(perfRoadmap.includes('deferred, not marked complete'));
+console.log('Foundational performance plan, fresh phase IDs, prompt parity and historical PERF scope verified.');

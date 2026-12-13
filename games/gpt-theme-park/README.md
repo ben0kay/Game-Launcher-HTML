@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.241
+# GPT Theme Park — v0.5.242
+
+Roadmap refresh only: Major Plan 9 is now [Foundational Performance & Engine Simplification](ROADMAP.md#major-plan-9--foundational-performance--engine-simplification), with FOUND-01–05 and a fresh Arcade Ideas path. Former PERF scope and benchmark history are retained, including deferred work; no optimization code or gameplay changes.
 
 GUIDE-UI-01: the top-right park toolbar question-mark button opens the existing Park Guide dialog directly; the duplicate paused-menu shortcut is removed. Title-screen access, modal pause behavior and saved settings are unchanged.
 

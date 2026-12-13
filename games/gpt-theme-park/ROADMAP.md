@@ -804,9 +804,61 @@ Continuous queue placement (v0.5.108): retain the committed queue tail as the ne
 
 Desktop placement controls (v0.5.110): wheel always zooms, middle-button horizontal drag rotates the preview in 90° steps using the existing orientation capability, and MMB does not pan during placement. Left-drag pan, right-drag orbit, existing selection gestures and mobile controls remain intact.
 
-## Major Plan 9 — Large Crowds & Rendering Performance
+## Major Plan 9 — Foundational Performance & Engine Simplification
+
+Replace avoidable work at its source before adding optimization layers. Five ordered passes target atlas allocation, crowd preparation, contact shadows, visitor simulation and genuinely shared geometry. Aim toward 5,000 visitors at 60 FPS on desktop without sacrificing appearance, gameplay or mobile compatibility; measure rather than promise.
+
+Build upon the existing GPT Theme Park. Read the current implementation and previous PERF benchmark history first. Prefer removing redundant work, simplifying existing algorithms and reusing foundations over adding caches, schedulers, migration layers or parallel systems. Preserve gameplay, deterministic decisions, stable IDs, saves, character variety, poses, accessibility, lighting, close-up detail, desktop/mobile and offline behavior. Keep files organized by responsibility and preserve CPU fallback and appropriate device memory limits. Implement only the selected phase. Use existing diagnostics and controlled warmed A/B captures at matching population, park, camera, viewport, graphics and speed. Measure CPU costs, frame intervals, uploads, memory and draw calls; do not confuse CPU submission with GPU execution. Keep reversible experimental comparisons until validated; remove redundant paths only when evidence supports removal. Update relevant docs, tests and offline versions, report actual checks and unresolved verification.
+
+### FOUND-01 — Correct atlas allocation at the source
+
+**Planned** · `found-01`
+
+- Inspect rendering/gpu-crowd.js and the latest atlas counters. Replace small-page allocation driven only by newly missing templates with demand-aware progressive capacity per compatible geometry group (for example 8/16/32/64/128), bounded by the selected page capacity, actual texture dimensions and total memory budget. Avoid over-reserving rare groups; retain existing exact templates and single instance upload.
+- Prefer straightforward allocation and reuse rather than adding full-page migration or merging. Reassess existing sparse-page compaction and remove it if controlled arrival/departure/zoom tests show it is redundant; keep it only if evidence justifies the cost. Avoid a second atlas or per-visitor renderer.
+- Test gradual arrivals as well as batch arrivals, departures, LOD changes, fallback, allocation failures, reset/context loss and mobile limits. Compare warmed 5,000-visitor captures at 256 MiB with fixed camera; measure actual page capacity distribution, groups, occupancy, GPU/CPU instances, draw calls, upload calls, memory and frame times.
+
+### FOUND-02 — Simplify shared crowd preparation
+
+**Planned** · `found-02`
+
+- Inspect rendering/crowd.js, rendering/gpu-crowd.js and assets/models/characters/templates.js. Profile the existing shared crowd work separately from actual CPU fallback geometry; the 4.82 ms crowd metric includes visibility, active IDs, LOD, template lookup and fallback filtering, not just mesh packing.
+- Eliminate redundant population traversals, repeated template/entry lookups, needless allocations and unconditional statistics where safe. Reuse existing visibility/LOD and lifecycle data; tie pruning to actual population/object identity changes where reliable. Do not add a parallel cache or scheduler merely to hide duplicate work.
+- Preserve conservative culling, protected detail, hysteresis and transition budget, active/offscreen template lifetime, CPU/GPU parity, simulation independence, draw order and paused/reset behavior. Verify departures, ID reuse, seated/riding guests, staff, mobility aids and failed GPU draws. Measure individual stages with existing profiler and compare warmed captures.
+
+### FOUND-03 — Reuse visitor contact-shadow geometry
+
+**Planned** · `found-03`
+
+- Inspect rendering/shadows.js, scene.js and shared mesh-buffer/shader contracts. Separate guest contact-shadow work from static contact and sun shadows. Verify the repeated six-vertex patch generation, packing and upload cost before changing it.
+- Replace repeated guest patch geometry with a reusable quad and compact instance position/size/weight data using the existing instancing and buffer foundations where supported. Preserve exact patch coordinates, stencil/blend/depth ordering, contact strength, sun-pass exclusion and eligibility. Retain a compatible fallback; do not introduce a new shadow engine or change visual quality.
+- Test visible/hidden/riding/seated/elevated characters, staff, lighting, quality presets, camera edges, desktop/mobile and unsupported GL. Compare shadow CPU time, uploaded bytes, draw calls and screenshots; the existing 4.12 ms includes other shadow work and is not a guaranteed saving.
+
+### FOUND-04 — Reduce unnecessary visitor simulation work
+
+**Planned** · `found-04`
+
+- Inspect simulation/visitors/visitors.js, shared needs, activity/provider, routing and movement foundations. Measure real 5,000-guest work, including substeps, activity lookups, cooldown updates, departure checks, repeated array filtering/allocation and transport group checks; avoid optimizing speculative hotspots.
+- Simplify redundant operations in existing loops, reuse resolved activity data when valid and avoid unnecessary allocations/whole-population scans. Preserve tick semantics, RNG call order, decision timing, provider ownership, needs, pathing, queues, spending, departures and staff interactions. Do not add multithreading, new AI scheduling or caches without evidence.
+- Use seeded behavior and lifecycle regressions plus identical-population simulation-only and full-render captures at matching speed and conditions. Compare CPU per simulation step as well as per frame; distinguish simulation substep workload from rendering FPS. No balance or gameplay changes.
+
+### FOUND-05 — Evaluate genuinely shared character geometry
+
+**Planned** · `found-05`
+
+- Audit per-visitor baked mesh templates in assets/models/characters/templates.js and body, hair, clothing, staff and equipment builders. Quantify unique geometry families, duplicated geometry/colour data and potential savings after FOUND-01–04.
+- Prototype shared compatible geometry with per-instance appearance parameters for colours, scale and proportions where exact or acceptable verified parity is achievable. Reuse current builders, shader/material contract and buffer lifecycle; preserve individual hairstyles, clothing, body shapes, close-up detail, mobility aids, seated/ride poses and staff uniforms. Do not quantize appearances or pad geometry blindly.
+- Compare memory, template generation, batch count, GPU/CPU time and screenshots against the existing exact-template path. Proceed with replacement only if measured gains justify architectural complexity; otherwise retain the simpler existing renderer and document findings. Keep WebGL/mobile fallback and save compatibility.
+
+### Latest owner benchmark (v0.5.239 batching foundation)
+
+5,000 visitors, 4,997 visible, 1,879 objects, Enhanced, 256 MiB budget, 128-template cap: 37.39 FPS / 25.11 ms CPU, 4,987 GPU / 10 CPU characters, 642 GPU batches, 67 geometry groups, 649 pages, 5,256 slots, 95.8% occupied, 158.5 MiB atlas, one instance upload/frame (0.04 ms), 2.48 ms GPU draw submission, 4.82 ms shared crowd, 2.73 ms GPU prep, 4.12 ms shadows, 7.91 ms visitors. Prior 96 MiB/256 MiB captures used different camera/park conditions; no controlled speedup claim. Preserve old benchmark protocol below. Target 16.67 ms CPU and GPU frame budgets; GPU execution is unmeasured.
+
+## Former Major Plan 9 — Large Crowds & Rendering Performance — retired from active Ideas
 
 Measured PERF passes for crowds, rendering and construction responsiveness. PERF-01–06 foundations implemented; device/visual validation remains open. Prioritize PERF-07A construction and placement hitch reduction before PERF-07 controlled scale validation. Target 1,000 visitors at 60 FPS first, then explore 2,000–5,000.
+
+Retired by owner request on 2026-12-13; retained as historical scope and evidence, not an active implementation queue. Existing implemented foundations remain in place. Unfinished PERF-07A.3/07A.4 and remaining device/scale checks are deferred, not marked complete.
 
 Build upon the existing GPT Theme Park rather than recreating it. Preserve gameplay, saves, stable IDs, close-up character geometry, appearance variety, mobility aids, seating and ride poses. Follow the existing modular renderer, model and simulation contracts. Keep normal desktop/mobile behavior, offline caching and reduced-motion support. Do not introduce per-guest draw calls or a second gameplay engine. Measure each change in the existing desktop profiler with identical settings, camera, population and simulation conditions. Keep a reversible comparison path for experimental rendering, preserve WebGL fallback and report actual measurements and verification limitations. Do not reduce character triangles globally or optimize visitor AI speculatively. Keep documentation, cache versions and tests current.
 

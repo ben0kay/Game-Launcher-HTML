@@ -1079,120 +1079,54 @@
         ]
       },
       {
-        "id": "gpt-park-performance",
-        "title": "Major Plan 9 — Large Crowds & Rendering Performance",
-        "description": "Measured PERF passes for crowds, rendering and construction responsiveness. PERF-01–06 foundations implemented; device/visual validation remains open. Prioritize PERF-07A construction and placement hitch reduction before PERF-07 controlled scale validation. Target 1,000 visitors at 60 FPS first, then explore 2,000–5,000.",
-        "preamble": "Build upon the existing GPT Theme Park rather than recreating it. Preserve gameplay, saves, stable IDs, close-up character geometry, appearance variety, mobility aids, seating and ride poses. Follow the existing modular renderer, model and simulation contracts. Keep normal desktop/mobile behavior, offline caching and reduced-motion support. Do not introduce per-guest draw calls or a second gameplay engine. Measure each change in the existing desktop profiler with identical settings, camera, population and simulation conditions. Keep a reversible comparison path for experimental rendering, preserve WebGL fallback and report actual measurements and verification limitations. Do not reduce character triangles globally or optimize visitor AI speculatively. Keep documentation, cache versions and tests current.",
+        "id": "gpt-park-foundational-performance",
+        "title": "Major Plan 9 — Foundational Performance & Engine Simplification",
+        "description": "Replace avoidable work at its source before adding optimization layers. Five ordered passes target atlas allocation, crowd preparation, contact shadows, visitor simulation and genuinely shared geometry. Aim toward 5,000 visitors at 60 FPS on desktop without sacrificing appearance, gameplay or mobile compatibility; measure rather than promise.",
+        "preamble": "Build upon the existing GPT Theme Park. Read the current implementation and previous PERF benchmark history first. Prefer removing redundant work, simplifying existing algorithms and reusing foundations over adding caches, schedulers, migration layers or parallel systems. Preserve gameplay, deterministic decisions, stable IDs, saves, character variety, poses, accessibility, lighting, close-up detail, desktop/mobile and offline behavior. Keep files organized by responsibility and preserve CPU fallback and appropriate device memory limits. Implement only the selected phase. Use existing diagnostics and controlled warmed A/B captures at matching population, park, camera, viewport, graphics and speed. Measure CPU costs, frame intervals, uploads, memory and draw calls; do not confuse CPU submission with GPU execution. Keep reversible experimental comparisons until validated; remove redundant paths only when evidence supports removal. Update relevant docs, tests and offline versions, report actual checks and unresolved verification.",
         "phases": [
           {
-            "id": "perf-01",
-            "title": "PERF-01 — Desktop profiler (implemented v0.5.164)",
+            "id": "found-01",
+            "title": "FOUND-01 — Correct atlas allocation at the source",
             "items": [
-              "Already implemented: use debug/performance.js and the existing desktop Cheats/Profiler panel. Record ten-second CPU captures with frame intervals, subsystem timings, people, triangles, draw calls, GPU buffer memory and uploaded bytes. Keep the diagnostic switches and copy report action; do not rebuild the interface.",
-              "Capture with all systems enabled, walking disabled, and people rendering disabled. Separate CPU submission time from actual GPU execution; use asynchronous GPU timer queries only where supported, never gl.finish or blocking readbacks."
+              "Inspect rendering/gpu-crowd.js and the latest atlas counters. Replace small-page allocation driven only by newly missing templates with demand-aware progressive capacity per compatible geometry group (for example 8/16/32/64/128), bounded by the selected page capacity, actual texture dimensions and total memory budget. Avoid over-reserving rare groups; retain existing exact templates and single instance upload.",
+              "Prefer straightforward allocation and reuse rather than adding full-page migration or merging. Reassess existing sparse-page compaction and remove it if controlled arrival/departure/zoom tests show it is redundant; keep it only if evidence justifies the cost. Avoid a second atlas or per-visitor renderer.",
+              "Test gradual arrivals as well as batch arrivals, departures, LOD changes, fallback, allocation failures, reset/context loss and mobile limits. Compare warmed 5,000-visitor captures at 256 MiB with fixed camera; measure actual page capacity distribution, groups, occupancy, GPU/CPU instances, draw calls, upload calls, memory and frame times."
             ]
           },
           {
-            "id": "perf-01a",
-            "title": "PERF-01A — Frame scheduling & reliable statistics (implemented v0.5.166)",
+            "id": "found-02",
+            "title": "FOUND-02 — Simplify shared crowd preparation",
             "items": [
-              "Already implemented: prevent duplicate requestAnimationFrame scheduling when invalidate() runs inside a frame; keep one RAF/wake owner. Report v2 distinguishes unique timestamps, raw callbacks and render submissions, duplicates and consistent FPS/frame intervals.",
-              "Verify duplicate callbacks and duplicate submissions are zero in a running park. Compare FPS to the reciprocal of mean frame interval; check paused/idle behavior, tab visibility and mobile wake scheduling. Do not use pre-v2 FPS or percentile figures as the corrected baseline."
+              "Inspect rendering/crowd.js, rendering/gpu-crowd.js and assets/models/characters/templates.js. Profile the existing shared crowd work separately from actual CPU fallback geometry; the 4.82 ms crowd metric includes visibility, active IDs, LOD, template lookup and fallback filtering, not just mesh packing.",
+              "Eliminate redundant population traversals, repeated template/entry lookups, needless allocations and unconditional statistics where safe. Reuse existing visibility/LOD and lifecycle data; tie pruning to actual population/object identity changes where reliable. Do not add a parallel cache or scheduler merely to hide duplicate work.",
+              "Preserve conservative culling, protected detail, hysteresis and transition budget, active/offscreen template lifetime, CPU/GPU parity, simulation independence, draw order and paused/reset behavior. Verify departures, ID reuse, seated/riding guests, staff, mobility aids and failed GPU draws. Measure individual stages with existing profiler and compare warmed captures."
             ]
           },
           {
-            "id": "perf-02",
-            "title": "PERF-02 — CPU crowd pipeline (implemented v0.5.166)",
+            "id": "found-03",
+            "title": "FOUND-03 — Reuse visitor contact-shadow geometry",
             "items": [
-              "Already implemented: rendering/crowd.js caches per-template walking weights, hoists visitor animation/pose calculations, specializes unlit walking/still loops and reuses scratch arrays/sets; retains templates while guests are temporarily hidden. Optimized CPU crowd is enabled by default; uncheck it in Profiler to compare the original path.",
-              "Run warmed ten-second A/B captures at approximately 500 visitors with all other switches enabled, identical camera/preset, stable population and viewport. Compare CPU crowd ms, upload ms, total CPU time and FPS; verify identical packed geometry, appearance, lighting, mobility and seated poses. No global triangle reduction. Upload volume per rendered frame is still largely unchanged."
+              "Inspect rendering/shadows.js, scene.js and shared mesh-buffer/shader contracts. Separate guest contact-shadow work from static contact and sun shadows. Verify the repeated six-vertex patch generation, packing and upload cost before changing it.",
+              "Replace repeated guest patch geometry with a reusable quad and compact instance position/size/weight data using the existing instancing and buffer foundations where supported. Preserve exact patch coordinates, stencil/blend/depth ordering, contact strength, sun-pass exclusion and eligibility. Retain a compatible fallback; do not introduce a new shadow engine or change visual quality.",
+              "Test visible/hidden/riding/seated/elevated characters, staff, lighting, quality presets, camera edges, desktop/mobile and unsupported GL. Compare shadow CPU time, uploaded bytes, draw calls and screenshots; the existing 4.12 ms includes other shadow work and is not a guaranteed saving."
             ]
           },
           {
-            "id": "perf-03",
-            "title": "PERF-03 — Off-screen character culling (implemented v0.5.171)",
+            "id": "found-04",
+            "title": "FOUND-04 — Reduce unnecessary visitor simulation work",
             "items": [
-              "Use the existing rendering/camera.js projection/frustum and conservative world-space bounds for visitors, staff, mobility aids and elevated/rotated ride passengers. Cull off-screen meshes before template packing or GPU submission; keep simulation, selection and route logic independent. Avoid per-vertex culling and visible popping at screen edges.",
-              "Keep caches for off-screen guests and prune departed guests only. Report eligible, frustum-culled and submitted people and character triangles. Add reversible comparison toggle if useful. Validate all zooms, orientations, camera motion, portrait and future POV compatibility; measure overview and zoomed-in captures."
+              "Inspect simulation/visitors/visitors.js, shared needs, activity/provider, routing and movement foundations. Measure real 5,000-guest work, including substeps, activity lookups, cooldown updates, departure checks, repeated array filtering/allocation and transport group checks; avoid optimizing speculative hotspots.",
+              "Simplify redundant operations in existing loops, reuse resolved activity data when valid and avoid unnecessary allocations/whole-population scans. Preserve tick semantics, RNG call order, decision timing, provider ownership, needs, pathing, queues, spending, departures and staff interactions. Do not add multithreading, new AI scheduling or caches without evidence.",
+              "Use seeded behavior and lifecycle regressions plus identical-population simulation-only and full-render captures at matching speed and conditions. Compare CPU per simulation step as well as per frame; distinguish simulation substep workload from rendering FPS. No balance or gameplay changes."
             ]
           },
           {
-            "id": "perf-04",
-            "title": "PERF-04 — GPU instancing foundation (experimental v0.5.176)",
+            "id": "found-05",
+            "title": "FOUND-05 — Evaluate genuinely shared character geometry",
             "items": [
-              "Introduce an experimental GPU crowd backend using supported WebGL instancing (WebGL 1 ANGLE_instanced_arrays or an appropriate supported WebGL 2 path). Keep optimized CPU renderer as fallback and comparison. Reuse character templates, mesh-buffer ownership, lighting and camera transforms; cache geometry on GPU and upload compact per-instance pose data, rather than rebuilding the entire vertex buffer.",
-              "Start with a representative repeatable character batch, group compatible meshes and avoid per-person draw calls. Measure instance bytes, draw calls, static GPU memory and CPU time; verify buffer cleanup, context loss, shader/extension support, desktop/mobile and fallback. Do not silently replace distinct appearances with identical clones."
-            ]
-          },
-          {
-            "id": "perf-05",
-            "title": "PERF-05 — GPU animation & character appearance parity (experimental v0.5.178)",
-            "items": [
-              "Extend GPU backend to reproduce standing, walking bob/leg phase, seated and ride-basis transforms, directional normals, reduced motion, character body/scale, clothing, hair, colors, staff uniforms and accessibility equipment. Use compatible template groups and per-instance parameters where valid; preserve all existing variants or fall back to CPU for unsupported cases.",
-              "Keep shader/instance packing and cache lifecycle modular. Benchmark identical original/optimized CPU/GPU scenes with stable populations, verify no passenger drift, flicker or lighting regressions, and compare upload bandwidth. Enable by default only after measured parity and performance; retain fallback."
-            ]
-          },
-          {
-            "id": "perf-06",
-            "title": "PERF-06 — Distance-based character LOD (implemented v0.5.187)",
-            "items": [
-              "Introduce high/medium/low character model detail profiles based on projected screen size with hysteresis. Preserve current close-up models, visible selected guests, ride passengers and accessibility cues; simplify distant silhouettes and animation only where indistinguishable at normal viewing distance.",
-              "Reuse shared character geometry and model cache; avoid changing simulation, appearance identity or global graphics quality. Verify smooth transitions, camera zoom, mobile, selection and performance, with separate per-LOD counts and triangle totals. Make thresholds configurable and benchmark against full detail."
-            ]
-          },
-          {
-            "id": "perf-07a",
-            "title": "PERF-07A — Construction & placement optimization",
-            "items": [
-              "Address placement hitches independently of crowd performance. Current source inspection shows one global park revision invalidates large static meshes, ride and water meshes, access markers, navigation and facility/staff synchronization; completing staggered placement effects can also rebuild the static batch. Treat these as measured hypotheses, not confirmed device timings.",
-              "Preserve immediate placement transactions, pricing, occupancy, undo, saves, visitor routing, queue connectivity, construction and cosmetic animations. Keep modules isolated and execute the four sub-phases in order before final PERF-07 scale validation. Compare identical small and populated parks; record single trees, staggered rows, plaza/garden/queue paths and Splash Ride extensions with motion on/off."
-            ],
-            "subphases": [
-              {
-                "id": "perf-07a-1",
-                "title": "PERF-07A.1 — Scoped invalidation & placement profiling",
-                "items": [
-                  "Instrument placement transactions outside the frame loop and render-side rebuilds separately: model validation/commit, occupancy, graph and facilities/staff synchronization, queue/access updates, static mesh generation/packing/upload, moving ride and water mesh generation. Report per-event duration, rebuild counts, bytes uploaded and maximum/p95 frame intervals; avoid overhead when diagnostics are disabled.",
-                  "Replace unnecessary global invalidation with explicit shared change domains and revisions. Scenery placement updates occupancy and local scenery influence without rebuilding unchanged public navigation or ride meshes; only resync dependent systems when their inputs change. Track/path changes still invalidate all truly dependent queues, facilities and routes. Preserve synchronous gameplay correctness, reset/load/relocate/demolish/construction completion and fallback behavior.",
-                  "Add focused tests proving unrelated revisions do not advance, required dependencies do advance, and routing, access, staff, saves and animation behavior remain intact. Capture before/after single and row placements; report actual measured results."
-                ]
-              },
-              {
-                "id": "perf-07a-2",
-                "title": "PERF-07A.2 — Chunk-based static mesh caching",
-                "items": [
-                  "Introduce a reusable spatial static-mesh cache with bounded chunk size and dirty-chunk tracking; reuse the registered placed-model builders and existing buffer lifecycle. Rebuild and upload only chunks affected by placement, removal, relocation, completion or dependent neighboring geometry; handle multi-tile footprints, queue/access geometry, selection, shadows and detail-profile changes conservatively.",
-                  "Keep moving meshes and temporary placement effects separate. Preserve world transforms, lighting, material attributes, render ordering and appearance; dispose invalid GPU resources on load, menu, context loss and quality changes. Avoid one draw call per asset and tune chunk size against draw-call, CPU, upload and memory measurements.",
-                  "Verify geometry and shadow parity, boundary-spanning assets, path connectivity visuals and repeated edits. Benchmark the same single-tree and path edits in small and large parks, including zoom changes and mobile."
-                ]
-              },
-              {
-                "id": "perf-07a-3",
-                "title": "PERF-07A.3 — Scenery & path animation completion",
-                "items": [
-                  "Keep existing growth/drop/path animations, staggered timing, reduced-motion behavior and positional audio. Reuse cached temporary meshes and shader/pose updates; do not regenerate unchanged geometry each animation frame.",
-                  "Transfer completed scenery and path effects into affected static chunks only, coalescing dirty updates within the same frame where safe. Prevent full-park rebuilds when individual staggered trees or path batches finish; ensure no missing/duplicate geometry, flashes, delayed gameplay occupancy or stale buffers.",
-                  "Test single/row planting, long paths, queue paths, overlapping effects, paused parks, motion toggles and load/reset. Measure placement frame spikes and completion frame spikes independently."
-                ]
-              },
-              {
-                "id": "perf-07a-4",
-                "title": "PERF-07A.4 — Custom track meshes & preview caching",
-                "items": [
-                  "Cache Splash Ride channel, support/bank and water geometry by stable ride identity, route revision, model detail and relevant neighboring occupancy/path changes. Rebuild only affected custom rides; do not regenerate unrelated ride meshes or static chunks. Reuse shared track/model builders and preserve intersection handling, bridges, water flow, station/queue connections, undo and completion.",
-                  "Cache identical track placement previews by ride/route revision, target tile and relevant occupancy/path state; reuse route validation and preview results while the cursor remains on the same tile. Invalidate whenever an input changes; keep preview and committed geometry consistent.",
-                  "Benchmark short and long custom tracks with repeated cursor movement and segment additions, undo, intersections and path crossings. If intersection geometry remains expensive, profile it before introducing spatial acceleration. Validate correct meshes, water direction, ride behavior, desktop/mobile controls and save/load."
-                ]
-              }
-            ]
-          },
-          {
-            "id": "perf-07",
-            "title": "PERF-07 — Measured follow-up & scale validation",
-            "items": [
-              "Repeat controlled 500/1,000 visitor benchmarks; target 60 FPS on desktop at 1,000 with close-up quality intact, then explore 2,000–5,000 as stretch tests, not guaranteed results. Measure CPU, frame intervals, upload bandwidth, draw calls and GPU timing when available. Compare camera overview/close-up, populated rides, shadows, daytime/night, graphics presets and phone.",
-              "Optimize contact shadows, thought bubbles, buffer management or simulation only when corrected profiler captures justify them. Preserve current visitor logic: historical captures showed visitor + activity simulation below 0.5 ms, versus crowd geometry 13–18 ms. Keep test-only population controls separate from ordinary guest cap; expand stress harness deliberately.",
-              "Run focused regressions and node core/check.cjs; verify real browser desktop/mobile, context-loss recovery, offline startup, saves, and no material visual regression. Publish measured before/after results and unresolved bottlenecks; retire experimental/reference code only after validation."
+              "Audit per-visitor baked mesh templates in assets/models/characters/templates.js and body, hair, clothing, staff and equipment builders. Quantify unique geometry families, duplicated geometry/colour data and potential savings after FOUND-01–04.",
+              "Prototype shared compatible geometry with per-instance appearance parameters for colours, scale and proportions where exact or acceptable verified parity is achievable. Reuse current builders, shader/material contract and buffer lifecycle; preserve individual hairstyles, clothing, body shapes, close-up detail, mobility aids, seated/ride poses and staff uniforms. Do not quantize appearances or pad geometry blindly.",
+              "Compare memory, template generation, batch count, GPU/CPU time and screenshots against the existing exact-template path. Proceed with replacement only if measured gains justify architectural complexity; otherwise retain the simpler existing renderer and document findings. Keep WebGL/mobile fallback and save compatibility."
             ]
           }
         ]

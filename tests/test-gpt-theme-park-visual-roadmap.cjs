@@ -10,5 +10,5 @@ assert(roadmap.includes('Former Major Plan 8 â€” Final Renderer Modularisation â
 for(const id of ['VIS-08A','VIS-08B','VIS-08C1','VIS-08C2','VIS-08D','VIS-08E','VIS-08F'])assert(roadmap.includes(id),id+' history retained');
 assert(roadmap.includes('Live desktop/mobile, GPU/fallback and offline rendering verification remains outstanding'));
 assert(g.ideas.some(p=>p.title.startsWith('Major Plan 6')),'Graphics plan preserved');
-assert(g.ideas.some(p=>p.id==='gpt-park-performance'&&p.title.startsWith('Major Plan 9')),'Performance plan and numbering preserved');
+assert(g.ideas.some(p=>p.id==='gpt-park-foundational-performance'&&p.title.startsWith('Major Plan 9')),'Performance plan and numbering preserved');
 console.log('VIS-08 roadmap retirement, historical verification caveat and remaining plan IDs passed.');
