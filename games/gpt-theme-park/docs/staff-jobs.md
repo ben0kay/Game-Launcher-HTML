@@ -1,0 +1,12 @@
+# Staff jobs
+
+Declare role IDs, uniforms and recruits in `model.js`. Create a provider in `simulation/staff/` and pass it through the crew's `ParkStaff.create(park, random, {jobProviders})` configuration where the game creates the crew. Built-in repair and research use the same registry. Add scripts before `staff.js` in the page and offline precache.
+
+A provider declares a stable `id`, a roster `label`, and one or more existing `roleIds`. Higher numeric `priority` gets first choice of available workers, with ties in registration order. The dispatcher picks the nearest eligible worker by travel time. Supply `eligible(worker, target)` for job-specific qualifications and `sync(builds, network, rides)` to cache sites and routes on world changes.
+
+- `sites(builds, rides)` enumerates candidates. `target(site)` returns a target or null. A target carries its build, optional stable key within the provider, public entry, route map, and service waypoints.
+- `safe()` gates entry and active work. For finite jobs, `advance(worker, parkMinutes)` updates progress and returns true when finished. `complete(worker)` runs after the worker returns to public paving. Persist progress through the owning gameplay system when needed, as repair already does.
+- Set `stationary: true` for a continuously staffed post. The dispatcher handles rest breaks and departures from closed posts. Set `interiorWaypoint` if the worker should be hidden while inside.
+- Removing a target cancels its assignment. Workers already on the service approach or inside retrace it before releasing the job. Optional `cancel(worker)` releases provider-specific reservations. Use existing build and access protection for edits around active workers.
+
+`ride-repairs.js` owns the default 60 park-minute duration, skill multiplier and price-based severity. Per-crew `repairPolicy` can change `minutes`, `severityFrom`, `severityRange` or `maxExtraSeverity`. Save IDs and repair progress use the existing format.

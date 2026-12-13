@@ -811,7 +811,9 @@ Clean code and folder organization are mandatory deliverables of every CORE phas
 
 ### CORE-02 — Staff roles & reusable job providers
 
-**Partial foundation — JANITOR-01 shipped in v0.5.90; additional job-provider work remains** · `core-02`
+**Implemented in v0.5.193 — reusable job providers** · `core-02`
+
+Repair and research use the [staff job provider contract](docs/staff-jobs.md). A synthetic janitor job verifies extension without adding a live cleaning mechanic.
 
 - Extend and verify JANITOR-01’s existing staffRoles/staffCandidates, role IDs, uniforms, recruitment, shared navigation and saves. Do not recreate these foundations. Make job-provider registration extensible beyond the existing ride repair provider; declare role eligibility, priority, target/access, safe start, duration, progress, completion and cancellation. Make repair duration policies and severity configurable, preserving existing mechanic defaults.
 - Use the existing mechanic repair and janitor role as regression examples. Support future toilet work, security, research and tour jobs through the same dispatcher; do not implement new gameplay jobs in this technical pass. Preserve legacy candidate IDs, active jobs, staff needs, patrols, lounge use, roster and safe route/closure behavior. Coordinate with Major Plan 4 and JANITOR-02.

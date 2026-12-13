@@ -31,14 +31,14 @@ const ParkResearchPosts=(()=>{
     centres.set(build,site);
    }
   }
-  const provider={roleId:'scientist',label:'At a lab post in',stationary:true,
+  const provider={id:'research-post',roleIds:['scientist'],sync,label:'At a lab post in',stationary:true,workStage:'staffLab',
    *sites(){for(const site of centres.values())if(status(site)==='Operational')yield* site.posts;},
    target:post=>post};
   function info(build,jobs){
    const site=centres.get(build);
    if(!site)return null;
    const postJobs=new Map();
-   for(const job of jobs.values())if(job.provider===provider&&job.target.build===build)postJobs.set(job.target.post,job);
+   for(const job of jobs.values())if(job.provider.id===provider.id&&job.target.build===build)postJobs.set(job.target.post,job);
    return {capacity:site.capacity,status:status(site),posts:site.posts.map(post=>{
     const job=postJobs.get(post.post);
     return {post:post.post,worker:job?.worker,phase:job?.phase};

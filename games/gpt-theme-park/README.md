@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.192
+# GPT Theme Park — v0.5.193
+
+CORE-02 registers staff jobs by stable provider ID, role eligibility and priority. The dispatcher handles assignment and safe exit. See [the staff job guide](docs/staff-jobs.md) for adding a job or configuring the repair policy.
 
 POV look-around adds a session-only control for mouse, touch and keyboard. Horizontal look is limited to 90° per side relative to the followed heading. Turning the control off recenters the view.
 

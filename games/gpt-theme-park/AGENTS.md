@@ -28,7 +28,7 @@ Extend `appearancePools`, `outfits` and `appearanceFor` in visitors.js for cosme
 
 ## Staff roles
 
-Declare stable role metadata and applicants in `model.js` (`staffRoles`, `staffCandidates`); recruitment, saves and worker creation use the same catalogue. Use role IDs for job eligibility, display names only for UI. Declare shared uniform colours, hat style and optional held tool on the role; author reusable tool geometry in `assets/models/characters/equipment.js` and reuse cached crowd templates. Do not duplicate pathing, patrol, needs, lounge or roster logic for new roles. Preserve legacy candidate IDs and role-less mechanic records.
+Declare stable role metadata and applicants in `model.js` (`staffRoles`, `staffCandidates`); recruitment, saves and worker creation use the same catalogue. Use role IDs for job eligibility, display names only for UI. Declare shared uniform colours, hat style and optional held tool on the role; author reusable tool geometry in `assets/models/characters/equipment.js` and reuse cached crowd templates. Do not duplicate pathing, patrol, needs, lounge or roster logic for new roles. Preserve legacy candidate IDs and role-less mechanic records. Register new jobs through the [staff job provider contract](docs/staff-jobs.md).
 
 ## File and folder organization
 
