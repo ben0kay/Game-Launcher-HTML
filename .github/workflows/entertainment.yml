@@ -1,0 +1,54 @@
+name: Entertainment data collector
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'entertainment/**'
+      - 'tests/test-entertainment-data.cjs'
+      - '.github/workflows/entertainment.yml'
+permissions:
+  contents: write
+concurrency:
+  group: entertainment-collector
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate collector
+        run: node tests/test-entertainment-data.cjs
+      - name: Collect and publish
+        env:
+          TMDB_READ_TOKEN: ${{ secrets.TMDB_READ_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          ref=refs/heads/entertainment-data
+          parent=""
+          remote="$(git ls-remote origin "$ref")"
+          if [ -n "$remote" ]; then
+            git fetch --depth=1 origin "$ref"
+            parent="$(git rev-parse FETCH_HEAD)"
+            git show "$parent:latest.json" > "$RUNNER_TEMP/previous.json"
+          else
+            echo '{}' > "$RUNNER_TEMP/previous.json"
+          fi
+          node entertainment/collect.cjs "$RUNNER_TEMP/previous.json" "$RUNNER_TEMP/latest.json"
+          blob="$(git hash-object -w "$RUNNER_TEMP/latest.json")"
+          tree="$(printf '100644 blob %s\tlatest.json\n' "$blob" | git mktree)"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if [ -n "$parent" ]; then
+            commit="$(git commit-tree "$tree" -p "$parent" -m 'Refresh entertainment snapshot')"
+          else
+            commit="$(git commit-tree "$tree" -m 'Initialize entertainment snapshots')"
+          fi
+          git push origin "$commit:$ref"

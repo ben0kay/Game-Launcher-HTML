@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-13-entertainment-data","date":"2026-12-13","area":"Entertainment","summary":"ENT-02 adds scheduled TMDB/TVmaze snapshots, genre-filtered movie and TV poster shelves, source diagnostics and cached fallback. TMDB needs an Actions secret.","href":"entertainment.html"},
   {"id":"2026-12-12-deadgrid-gpt-vitals","date":"2026-12-12","area":"Arcade","summary":"Deadgrid GPT v0.1.2 adds animated enemy strikes, projectile knockback, sprint stamina, weapon magazines and a compact vitals HUD.","href":"games/deadgrid-gpt/index.html"},
   {"id":"2026-12-12-entertainment-foundation","date":"2026-12-12","area":"Entertainment","summary":"Entertainment replaces the main Watchlist tab, retains My Watchlist as a subpage and adds a dedicated 12-phase roadmap for movies, TV, charts and release discovery.","href":"entertainment.html"},
   {"id":"2026-12-12-deadgrid-gpt-loadout","date":"2026-12-12","area":"Arcade","summary":"Deadgrid GPT v0.1.1 adds Skitters, Bulwarks, shotgun and piercing railgun with scroll-wheel, keyboard and touch weapon switching.","href":"games/deadgrid-gpt/index.html"},

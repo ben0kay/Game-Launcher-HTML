@@ -8,7 +8,7 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 
 **News Station:** https://ben0kay.github.io/Game-Launcher-HTML/news.html
 
-**Entertainment:** https://ben0kay.github.io/Game-Launcher-HTML/entertainment.html · [Development roadmap](entertainment-roadmap.html) (ENT-01–ENT-12; live data collection planned). The existing Watchlist is a subpage and its data remains unchanged.
+**Entertainment:** https://ben0kay.github.io/Game-Launcher-HTML/entertainment.html · [Development roadmap](entertainment-roadmap.html) (ENT-01–ENT-12; data collection foundation added, TMDB credentials and live verification required). The existing Watchlist is a subpage and its data remains unchanged.
 
 [GPT Theme Park's development roadmap](games/gpt-theme-park/ROADMAP.md) includes Major Plan 3 for attraction discoveries, ride refits and park progression. The right-side HUD opens Facility Demand and Happiness, and restaurant inspectors show table occupancy and revenue. The game also offers optional time-of-day shadows and fixed park statistics buttons. Ride definitions support optional minimum ages.
 
@@ -474,3 +474,6 @@ Navigation tab: direct clipped reference, certified direct + per-unit four-neigh
 GPT Theme Park Ideas now includes **Major Plan 8 — Final Renderer Modularisation** (VIS-08A–F), mirrored in the [game roadmap](games/gpt-theme-park/ROADMAP.md). VIS-08A extracts camera math and projection; remaining phases cover shaders/lighting, buffers, crowd, construction/overlays/previews and verification.
 
 GPT Theme Park Major Plan 8 splits VIS-08C into buffer lifecycle (C1, implemented v0.5.122) and vertex packing (C2, planned). Existing Ideas completion keys remain intact.
+
+### Entertainment — ENT-02 data foundation
+The independent collector runs every six hours or via the Entertainment data collector workflow. Add a repository Actions secret named `TMDB_READ_TOKEN` containing the TMDB API Read Access Token; never place it in HTML or commit it. TVmaze Canadian network episodes require no key. The workflow publishes versioned `latest.json` to the separate `entertainment-data` branch; routine snapshot commits are exempt from What's New. Per-feed health and last successful collection survive provider failure. The client uses a validated browser cache and visible-tab refresh. Initial Movies/TV selector and genre-filtered compact poster shelves are a preview of ENT-03; filtering covers the collected top lists only. TMDB popularity is not viewership and Canada theatrical filtering is not a streaming availability check. TVmaze-derived schedule records are licensed CC BY-SA 4.0 (https://www.tvmaze.com/api); TMDB data remains subject to TMDB's terms. Run `node tests/test-entertainment-data.cjs` for synthetic fixture tests; provider/live and browser verification remain separate.
