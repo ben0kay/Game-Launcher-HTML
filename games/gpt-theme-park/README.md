@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.209
+# GPT Theme Park — v0.5.210
+
+CONSTRUCT-05: the shared construction renderer creates a cached, low grey-beige foundation from the authoritative rotated footprint for generic and custom assembly and preset-track profiles. Draw it immediately, before wall rise, and throughout finishing. Preserve authored site/station/track stages, reuse the pad slot for legacy assembly-only sites, release on completion/removal, and retain finished terrain and placement validation colours. Custom tracks receive the fixed station footprint only, not a bounding box over their route. No construction timing, occupancy or save changes. Browser appearance verification outstanding.
 
 Roadmap consolidation: Major Plan 3 now owns remaining research, upgrades, staffing and operations; former Major Plan 4 is retired. RES-01–08 and delivered staff foundations are historical baseline, not active tasks. Nine ordered remaining phases share the existing job dispatcher, research and retrofit systems. Keep Major Plans 5+ and all game/save IDs unchanged. The Arcade Ideas mirror keeps surviving phase IDs; the removed Plan 4's local checkbox keys are no longer displayed.
 

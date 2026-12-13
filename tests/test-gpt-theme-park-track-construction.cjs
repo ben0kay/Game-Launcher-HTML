@@ -35,7 +35,7 @@ assert.throws(()=>Registry.create([{...future,construction:{profile:'track'}}]),
 assert.throws(()=>Registry.create([{...future,track:{},construction:cfg}]),/track preset/);
 assert.throws(()=>Registry.create([{...future,construction:{profile:'assembly',trackPreset:'mini_train'}}]),/track preset/);
 for(let rot=0;rot<4;rot++){
- const b={id:future.id,x:4,z:7,rot,completesAt:20},f={w:rot%2?5:4,h:rot%2?4:5};
+ const b={id:future.id,x:4,z:7,rot,completesAt:20},f={x:4,z:7,w:rot%2?5:4,h:rot%2?4:5};
  const stage={wallRise:1,shell:1,finish:.5};
  const model={items:{...items,[b.id]:asset},TILE:2,constructing:b=>Number.isFinite(b.completesAt),footprint:()=>f,ownerKey:b=>b.id+':'+b.x+':'+b.z,
   shopPaving:()=>null,occupancy:()=>null,constructionStatus:()=>stage};
@@ -59,6 +59,6 @@ for(let rot=0;rot<4;rot++){
  assert.equal(draws.at(-1).progress,.7);
  assert.equal(draws.at(-1).motion,1);
  draws=[];renderer.drawBuilding((mesh,angle,progress,spin,pivot,tint,pose,motion)=>draws.push({mesh,progress,motion}),b,{},null,16,false);
- assert.equal(draws.at(-1).progress,.7);assert.equal(draws.at(-1).motion,0);assert.equal(uploads,3);
+ assert.equal(draws.at(-1).progress,.7);assert.equal(draws.at(-1).motion,0);assert.equal(uploads,4);
 }
 console.log('Shared track construction: Skyloop parity, second preset, per-vertex delays, four rotations, crossing and render timeline passed.');

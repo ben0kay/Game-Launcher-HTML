@@ -110,8 +110,9 @@ const ParkConstructionRenderer=(()=>{
   const height=Math.min(12,Math.max(1.8,ParkModel.items[b.id].height??Math.min(w,d)*.65));
   return {x,z,w,d,height};
  }
- function genericPad(s){
-  box(s.x,.025,s.z,s.w-.34,.10,s.d-.34,'#bcb19a');
+ function footprintPad(s){
+  // Above grass (.045), below authored site floors and most footing geometry.
+  box(s.x,.025,s.z,s.w-.18,.041,s.d-.18,'#bcb19a');
  }
  function genericScaffold(s){
   const x0=s.x-s.w/2+.38,x1=s.x+s.w/2-.38,z0=s.z-s.d/2+.38,z1=s.z+s.d/2-.38;
@@ -141,7 +142,6 @@ const ParkConstructionRenderer=(()=>{
  const smooth=t=>t*t*(3-2*t);
  function drawGeneric(mesh,parts,stage,selection,placementMotion,lift,scaffoldHeight){
   if(stage.wallRise<1&&placementMotion)return;
-  if(stage.shell<1)mesh(parts.site);
   if(stage.shell<1||placementMotion&&stage.finish<1){
    const sink=placementMotion?-scaffoldHeight*smooth(stage.finish):0;
    mesh(parts.scaffold,0,-1,0,[0,0],0,verticalPose(sink));
@@ -154,26 +154,30 @@ const ParkConstructionRenderer=(()=>{
   let parts=constructionMeshes.get(b);
   if(!parts){
    const paving=ParkModel.shopPaving(park,b,ParkModel.occupancy(park));
+   const site=genericSite(b);
+   // The foundation stays at ground level throughout construction, including
+   // wall-rise and finishing. It is never part of a sinking mesh.
    if(config?.geometry==='generic'){
-    const site=genericSite(b);
-    parts={station:upload(()=>object(b,paving)),site:upload(()=>genericPad(site)),scaffold:upload(()=>genericScaffold(site))};
+    parts={station:upload(()=>object(b,paving)),foundation:upload(()=>footprintPad(site)),scaffold:upload(()=>genericScaffold(site))};
     scaffoldHeights.set(parts.scaffold,site.height+.15);
    }else{
-    parts={station:upload(()=>object(b,paving,null,'station'))};
+    parts={station:upload(()=>object(b,paving,null,'station')),foundation:upload(()=>footprintPad(site))};
     if(config?.profile){
-     parts.site=upload(()=>object(b,null,null,'site'));
+     // Legacy assembly sites only emitted a pad; reuse the common foundation.
+     if(config.style!=='assembly')parts.site=upload(()=>object(b,null,null,'site'));
      parts.track=upload(()=>object(b,null,null,'track'));
     }
    }
    constructionMeshes.set(b,parts);
   }
   const stage=ParkModel.constructionStatus(b,minutes)||{wallRise:1,shell:1,finish:1};
+  mesh(parts.foundation);
   if(config?.geometry==='generic'){
    drawGeneric(mesh,parts,stage,b===selection,placementMotion,config.lift,scaffoldHeights.get(parts.scaffold));
    return;
   }
   const lift=stage.shell*stage.shell*(3-2*stage.shell);
-  if(stage.shell<1)mesh(parts.site);
+  if(stage.shell<1&&parts.site)mesh(parts.site);
   if(stage.wallRise>=1&&(placementMotion||stage.shell>=1))mesh(parts.station,0,-1,0,[0,0],b===selection?.20:0,
    {x:0,y:placementMotion?-(ParkModel.items[b.id]?.construction?.lift??5.4)*(1-lift):0,z:0,side:[1,0,0],up:[0,1,0],forward:[0,0,1]});
   if(stage.finish>0)mesh(parts.track,0,progress(stage.finish,config),0,[0,0],b===selection?.20:0,null,placementMotion?1:0);
