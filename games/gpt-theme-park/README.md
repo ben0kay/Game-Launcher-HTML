@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.267
+# GPT Theme Park — v0.5.268
+
+**Ride celebrations:** `rendering/construction.js` adds one cosmetic confetti reveal for a newly constructed ride when its perimeter walls first descend (including delayed readiness). Uses existing rotated panels, placement-motion setting and cached burst meshes; at most three simultaneous sites, eight small burst meshes per site. No save or simulation changes, no repeat on ordinary reopening. Browser/device verification pending.
 
 Roadmap planning only: RATING-00/00B precede rating implementation, removing fixed normal visitor caps and introducing one starter coach plus modest probabilistic demand. RATING-01–03 cover evidence-based rating, gradual reputation-driven arrivals, transport throughput and measured balancing without a replacement population cap. Idea 22 is aligned; VISIT-01 stays and debug safeguards remain. No runtime or save changes yet.
 
