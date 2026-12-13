@@ -10608,17 +10608,17 @@ const GAMES = [
     "title": "Railfront GPT",
     "platform": "gpt",
     "category": "Simulation",
-    "description": "Operate a diesel locomotive with mouse-controlled cab instruments and levers, on a vast GPU-rendered countryside railway.",
+    "description": "Operate a diesel locomotive with real mouse-controlled cab instruments along a gently curved railway through rolling, GPU-rendered countryside.",
     "file": "games/railfront-gpt/index.html",
     "sourcePath": "games/railfront-gpt",
     "roadmapPath": "games/railfront-gpt/ROADMAP.md",
     "guidePath": "games/railfront-gpt/AGENTS.md",
     "theme": "railfront-gpt",
-    "updatedAt": "2026-12-13T20:00:00Z",
-    "summary": "Start a diesel-electric locomotive, release its brake and drive along a straight 16.384 km railway through a streamed countryside. Actual 3D controls and live gauges use fixed-step traction, power limits, resistance and braking. The initial train is a single locomotive; no carriages or reverse gear yet. Desktop only, with a start menu and release history.",
+    "updatedAt": "2026-12-13T20:38:00Z",
+    "summary": "Start a diesel-electric locomotive, release its brake and drive a roughly 16.5 km curving, gently graded railway through streamed rolling countryside. The track follows a broad hillside and graded shoulders rather than a raised artificial ramp. Actual 3D controls and live gauges use fixed-step traction, power limits, gravity, resistance and braking. Single locomotive, forward only; no physical carriages yet. Desktop only, with a start menu and release history.",
     "infoStats": [
       {
-        "value": "16.384 km",
+        "value": "16.5 km",
         "label": "Route length"
       },
       {
@@ -10626,8 +10626,8 @@ const GAMES = [
         "label": "Locomotive mass"
       },
       {
-        "value": "8",
-        "label": "Throttle notches"
+        "value": "0.71%",
+        "label": "Max grade"
       },
       {
         "value": "3",
@@ -10657,13 +10657,14 @@ const GAMES = [
           "Countryside — Gently rolling green terrain, sparse deterministic trees, raised gravel, sleepers and steel rails.",
           "Streaming — Bounded chunk window, worker generation, distance detail, culling and GPU memory limit.",
           "Rendering review — Worker-driven updates, LOD hysteresis, track clearance and depth precision improvements.",
-          "Natural countryside — Smooth normals, grass and gravel mipmaps, irregular broadleaf/conifer LODs, grass tufts and cloud shading."
+          "Natural countryside — Smooth normals, grass and gravel mipmaps, irregular broadleaf/conifer LODs, grass tufts and cloud shading.",
+          "Organic railway — Broad rolling hills, gentle repeating horizontal curves, grades up to 0.71%, route-aligned ballast, smooth graded shoulders and route-relative tree clearance."
         ]
       },
       {
         "title": "Current scope",
         "items": [
-          "One powered locomotive — Flat forward-only track; future carriage mass/brake aggregation is implemented, but carriages, reversing and coupled train physics are not yet gameplay features."
+          "One powered locomotive — gently graded forward-only track; future carriage mass/brake aggregation is implemented, but carriages, reversing and coupled train physics are not yet gameplay features."
         ]
       }
     ],
@@ -10678,7 +10679,8 @@ const GAMES = [
             "id": "rail-02",
             "title": "RAIL-02 — Railway geometry",
             "items": [
-              "Introduce route segments, curves, grades, data-defined track profiles and terrain grading."
+              "RAIL-02A v0.4.0: metric arc-length curved/graded route, natural rolling hills, adaptive terrain grading, curved rail geometry, aligned cab/camera/controls and gravity in train physics.",
+              "RAIL-02B remaining: arbitrary authored segments, track profiles, junctions, cant and broader route validation."
             ]
           },
           {

@@ -23,10 +23,10 @@
   const dir=R.mesh.unit(camera.forward[0]+camera.right[0]*nx*camera.aspect/R.config.focal+camera.up[0]*ny/R.config.focal,
    camera.forward[1]+camera.right[1]*nx*camera.aspect/R.config.focal+camera.up[1]*ny/R.config.focal,
    camera.forward[2]+camera.right[2]*nx*camera.aspect/R.config.focal+camera.up[2]*ny/R.config.focal);
-  const pose=R.train.pose(train),origin=[camera.x-pose.x,camera.y-(pose.y-R.route.definition.railTop),camera.z-pose.z];
+  const frame=R.route.frame(R.train.pose(train)),origin=[camera.x,camera.y,camera.z];
   let hit=null,best=Infinity;
   for(const d of definitions){
-   const p=center(d,train),dx=p[0]-origin[0],dy=p[1]-origin[1],dz=p[2]-origin[2],along=dx*dir[0]+dy*dir[1]+dz*dir[2];
+   const p=R.route.point(frame,center(d,train)),dx=p[0]-origin[0],dy=p[1]-origin[1],dz=p[2]-origin[2],along=dx*dir[0]+dy*dir[1]+dz*dir[2];
    if(along<=0||along>3)continue;
    const perp=dx*dx+dy*dy+dz*dz-along*along;
    if(perp>d.radius*d.radius)continue;
@@ -35,7 +35,7 @@
   return hit;
  }
  function project(camera,train,d){
-  const p=center(d,train),pose=R.train.pose(train),dx=p[0]+pose.x-camera.x,dy=p[1]+pose.y-R.route.definition.railTop-camera.y,dz=p[2]+pose.z-camera.z;
+  const p=R.route.point(R.route.frame(R.train.pose(train)),center(d,train)),dx=p[0]-camera.x,dy=p[1]-camera.y,dz=p[2]-camera.z;
   const dot=a=>dx*a[0]+dy*a[1]+dz*a[2],z=dot(camera.forward);
   return z>R.config.near?{x:dot(camera.right)*R.config.focal/(z*camera.aspect),y:dot(camera.up)*R.config.focal/z}:null;
  }

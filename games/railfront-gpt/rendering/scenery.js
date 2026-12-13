@@ -42,10 +42,10 @@
  }
  // Small non-alpha grass silhouettes near the railway only, not whole-world blades.
  function grass(m,b,lod){
-  if(lod!==0||b.x0>0||b.x1<=0)return;
-  const cx=Math.floor(b.x0),cz=Math.floor(b.z0);
+  if(lod!==0||!T.nearRoute(b,28))return;
+  const cx=0,cz=Math.floor(b.z0);
   for(let i=0;i<300;i++){
-   const side=i%2?1:-1,x=side*(3.65+T.hash(cx,cz,i*3)*22),z=b.z0+T.hash(cx,cz,i*3+1)*(b.z1-b.z0);
+   const side=i%2?1:-1,z=b.z0+T.hash(cx,cz,i*3+1)*(b.z1-b.z0),x=R.route.xAt(-z)+side*(4.2+T.hash(cx,cz,i*3)*22);
    if(x<b.x0||x>=b.x1)continue;
    const y=T.surface(x,z),h=.12+.23*T.hash(cx,cz,i*3+2),angle=T.hash(cx,cz,i+991)*6.283,col=[.23,.38,.12],top=[.39,.49,.19];
    for(let j=0;j<4;j++){const a=angle+j*1.9,dx=Math.cos(a),dz=Math.sin(a),w=.023+j*.004; m.tri([x-dz*w,y,z+dx*w],[x+dz*w,y,z-dx*w],[x+dx*h*.35,y+h*(1-j*.10),z+dz*h*.35],col,5,null,[col,col,top]);}

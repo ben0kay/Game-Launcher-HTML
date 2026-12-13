@@ -5,7 +5,7 @@
   let worker=null,pending=null,ready=null,queue=[],targets=new Map(),origin='',lastX=Infinity,lastZ=Infinity,serial=0,bytes=0,dead=false;
   function fallback(){worker?.terminate();worker=null;if(pending&&!ready){queue.unshift(pending);pending=null;}wake();}
   if(!options.sync&&typeof Worker==='function')try{
-   worker=new Worker('rendering/chunk-worker.js?v=4');
+   worker=new Worker('rendering/chunk-worker.js?v=5');
    worker.onmessage=e=>{if(dead||e.data.token!==pending?.token)return;if(e.data.error){fallback();return;}ready=e.data.mesh;wake();};
    worker.onerror=e=>{e.preventDefault();if(!dead)fallback();};
   }catch{}
@@ -24,7 +24,8 @@
     const mesh=ready,key=mesh.x+':'+mesh.z;ready=null;pending=null;
     if(targets.get(key)?.lod===mesh.lod){
      const old=resident.get(key);
-     if(bytes+mesh.vertices.byteLength>R.config.maxBytes)throw Error('Chunk GPU memory budget reached');
+     if(bytes-(old?.bytes||0)+mesh.vertices.byteLength>R.config.maxBytes)throw Error('Chunk GPU memory budget reached');
+     if(old&&bytes+mesh.vertices.byteLength>R.config.maxBytes)evict(key);
      const record=upload(mesh);if(old)evict(key);resident.set(key,record);bytes+=record.bytes;
     }
    }

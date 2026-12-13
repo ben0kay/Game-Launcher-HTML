@@ -1,6 +1,12 @@
 'use strict';
 (function(R){
  R.releases=Object.freeze([
+  {version:'0.4.0',date:'2026-12-13',title:'Rolling hills & organic railway alignment',notes:[
+   'Broad rolling countryside with a natural valley-side profile, gentle horizontal curves and subtle rising/falling grades.',
+   'Metric centreline samples, distance-based sleepers, smooth ballast and rail strips, graded shoulders and route-aware vegetation.',
+   'Cab, mouse controls and camera share the route orientation; gravity contributes to acceleration and braking on grades.',
+   'Existing chunk budget, LOD profiles, locomotive controls and version history retained. Browser visual and hardware validation remain separate.'
+  ]},
   {version:'0.3.0',date:'2026-12-13',title:'Interactive diesel locomotive & train physics',notes:[
    'Mouse hover identifies actual 3D engine button, throttle and brake controls; left click or drag to operate, right drag to look.',
    '120 tonne diesel-electric locomotive, engine startup delay, eight throttle notches, traction and power limits, rolling/air resistance and gradual service braking.',

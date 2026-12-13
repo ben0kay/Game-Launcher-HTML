@@ -2,11 +2,11 @@
 const assert=require('node:assert/strict'),base='../games/railfront-gpt/';
 for(const p of ['core/config','world/route','world/terrain','train/vehicles','train/state','train/physics','train/controls','rendering/mesh','rendering/railway','rendering/scenery','rendering/chunks','rendering/materials','rendering/stream','content/releases','train/cab-labels','train/instruments','train/cab-controls','train/cab','rendering/camera'])require(base+p+'.js');
 const R=globalThis.Rail,C=R.config;
-assert.equal(R.route.definition.end-R.route.definition.start,16384);
-assert.equal(R.terrain.height(0,100),0);
+assert(R.route.definition.end-R.route.definition.start>16384&&R.route.definition.end-R.route.definition.start<16600);
+assert.equal(R.terrain.height(0,0),0);
 assert.equal(R.terrain.bounds(0,0).x1,R.terrain.bounds(1,0).x0);
 assert.deepEqual(R.terrain.trees(1,1),R.terrain.trees(1,1));
-assert(R.terrain.trees(0,0).every(t=>Math.abs(t.x)>=13));
+assert(R.terrain.trees(0,0).every(t=>Math.abs(R.terrain.offset(t.x,t.z))>=13));
 const close=R.chunks.build(0,0,0),far=R.chunks.build(0,0,2);
 assert(close.vertices.length>far.vertices.length);
 for(const mesh of [close,far,{vertices:R.cab.build()}]){assert.equal(mesh.vertices.length%30,0);assert(mesh.vertices.every(Number.isFinite));}
@@ -19,8 +19,8 @@ console.log('Railfront terrain, route, LOD, mesh budget and camera contracts pas
 
 assert.equal(R.releases[0].version,C.version);
 assert.equal(new Set(R.releases.map(r=>r.version)).size,R.releases.length);
-assert.deepEqual(R.terrain.samples(-64,64,true).filter(x=>Math.abs(x)<=5),[-5,-3.1,0,3.1,5]);
-for(const z of [-64,0,64])for(const x of [-3.1,0,3.1])assert(Math.abs(R.terrain.surface(x,z))<1e-9);
+assert(R.terrain.row(R.terrain.bounds(0,0),0).includes(-3.7));
+for(const q of [-64,0,64,300,600])for(const offset of [-3.1,0,3.1]){const p=R.route.crossSection(q,offset,.025);assert(p[1]>R.terrain.surface(p[0],p[2]));}
 assert.equal(R.chunks.lodAt(C.treeNear+10,0),0);
 assert.equal(R.chunks.lodAt(C.treeNear-10,1),1);
 assert.equal(R.chunks.lodAt(C.treeNear+30,0),1);
@@ -81,3 +81,42 @@ R.controls.change(ctrlTrain,'throttle',99);assert.equal(ctrlTrain.throttle,8);R.
 const key=R.cabControls.key(ctrlTrain);R.controls.activate(ctrlTrain,'engine');assert(key!==R.cabControls.key(ctrlTrain));assert(R.cabControls.build(ctrlTrain).every(Number.isFinite));
 const clock=R.physics.clock(),clockTrain=R.train.create();assert.equal(clock.advance(clockTrain,100),0);assert.equal(clock.advance(clockTrain,200),6);clock.reset();assert.equal(clock.advance(clockTrain,90000),0);
 console.log('Railfront fixed-step driving, engine interlock, coasting, braking, heavier consists, route protection, pick volumes and instruments pass.');
+
+const Q=R.route,T=R.terrain,routeLength=Q.definition.end-Q.definition.start;
+assert(Math.abs(Q.sample(0).x)<1e-8);
+assert(Q.sample(600).x>50&&Q.sample(600).y>4);
+assert(Q.sample(600).yaw>0&&Q.sample(600).pitch>0);
+assert(Q.sample(5000).grade<0);
+assert(Q.profile.gradeAmplitude/Q.profile.gradeScale<.008);
+assert(Math.abs(Q.sample(Q.definition.end).z+8192)<1e-6);
+assert(Math.abs(Q.sample(Q.definition.start).z-8192)<1e-6);
+for(let q=-8100;q<=8100;q+=113){
+ const d=Q.distanceAt(q),p=Q.sample(d);assert(Math.abs(p.q-q)<1e-6);
+ assert(Math.abs(p.grade)<=.008);
+ const next=Q.sample(d+1);assert(Math.abs(Math.hypot(next.x-p.x,next.y-p.y,next.z-p.z)-1)<.001);
+ for(const off of [-3.1,-1.65,0,1.65,3.1]){
+  const a=Q.crossSection(q,off,.025);assert(a[1]-T.surface(a[0],a[2])>.015);
+ }
+ const f=Q.frame(p),rail=Q.point(f,[0,Q.definition.railTop,0]);assert(Math.hypot(rail[0]-p.x,rail[1]-p.y,rail[2]-p.z)<1e-8);
+ const hit=Q.project(...[p.x,p.z]);assert(Math.abs(hit.distance-d)<1e-5);
+}
+const a=Q.crossSection(600,-Q.definition.gauge/2,Q.definition.railTop),b=Q.crossSection(600,Q.definition.gauge/2,Q.definition.railTop);
+assert(Math.abs(Math.hypot(a[0]-b[0],a[2]-b[2])-Q.definition.gauge)<1e-8);
+assert(T.height(100,0)-T.height(0,0)>5);
+for(const distance of [150,600,1200,5000]){
+ const t=R.train.create();t.distance=distance;const c=R.camera.create();R.camera.update(c,t,16/9);
+ for(const d of R.controls.definitions){const p=R.controls.project(c,t,d);assert.equal(R.controls.pick(c,t,p.x,p.y)?.id,d.id);}
+ const position=Q.sample(distance),desired=R.chunks.desired(position);
+ assert(desired.reduce((n,d)=>n+R.chunks.build(d.x,d.z,d.lod).vertices.byteLength,0)<C.maxBytes);
+}
+// On the same initial speed and released brakes, uphill loses more speed.
+const up=R.train.create(),down=R.train.create();
+for(const t of [up,down])Object.assign(t,{speed:10,brake:0,brakeApplied:0});
+down.distance=5000;sim(up,5);sim(down,5);assert(up.speed<10&&down.speed>up.speed);
+// Shared chunk-boundary rows expose identical unique terrain breakpoints.
+for(let z=-6;z<=6;z++){
+ const b0=T.bounds(0,z),b1=T.bounds(0,z+1),edge=b0.z1;
+ assert.equal(edge,b1.z0);
+ assert.deepEqual([...new Set(T.row(b0,edge,T.nearRoute(b0)))],[...new Set(T.row(b1,edge,T.nearRoute(b1)))]);
+}
+console.log('Railfront curved arc-length route, gauge, trackbed clearance, rolling hills, grade physics, aligned picking, seam rows and memory pass.');

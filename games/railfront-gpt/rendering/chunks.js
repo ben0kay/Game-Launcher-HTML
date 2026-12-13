@@ -4,11 +4,17 @@
  function build(x,z,lod){
   const b=T.bounds(x,z),m=R.mesh.builder();
   if(b.x1<=b.x0||b.z1<=b.z0)return {x,z,lod,vertices:m.finish()};
-  const xs=T.samples(b.x0,b.x1,true),zs=T.samples(b.z0,b.z1);
-  const points=xs.map(px=>zs.map(pz=>[px,T.height(px,pz),pz]));
-  const normals=xs.map(px=>zs.map(pz=>R.mesh.unit(T.height(px-.75,pz)-T.height(px+.75,pz),1.5,T.height(px,pz-.75)-T.height(px,pz+.75))));
-  for(let i=0;i<xs.length-1;i++)for(let j=0;j<zs.length-1;j++){
-   m.quad(points[i][j],points[i][j+1],points[i+1][j+1],points[i+1][j],[.34,.43,.21],3,[normals[i][j],normals[i][j+1],normals[i+1][j+1],normals[i+1][j]]);
+  const {zs,rows}=T.grid(b);
+  const points=rows.map((xs,j)=>xs.map(px=>[px,T.height(px,zs[j]),zs[j]]));
+  const normals=rows.map((xs,j)=>xs.map(px=>R.mesh.unit(T.height(px-.75,zs[j])-T.height(px+.75,zs[j]),1.5,T.height(px,zs[j]-.75)-T.height(px,zs[j]+.75))));
+  const colors=points.map(row=>row.map(p=>[T.verge(p[0],p[2]),0,0]));
+  function tri(a,b,c,na,nb,nc,ca,cb,cc){
+   if(Math.abs((b[0]-a[0])*(c[2]-a[2])-(c[0]-a[0])*(b[2]-a[2]))<1e-7)return;
+   m.tri(a,b,c,ca,3,[na,nb,nc],[ca,cb,cc]);
+  }
+  for(let j=0;j<zs.length-1;j++)for(let i=0;i<rows[j].length-1;i++){
+   const a=points[j][i],b=points[j+1][i],c=points[j+1][i+1],d=points[j][i+1],na=normals[j][i],nb=normals[j+1][i],nc=normals[j+1][i+1],nd=normals[j][i+1],ca=colors[j][i],cb=colors[j+1][i],cc=colors[j+1][i+1],cd=colors[j][i+1];
+   tri(a,b,c,na,nb,nc,ca,cb,cc);tri(a,c,d,na,nc,nd,ca,cc,cd);
   }
   R.railway.append(m,b,lod);
   R.scenery.append(m,T.trees(x,z),lod);

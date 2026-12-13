@@ -1,7 +1,7 @@
 'use strict';
 (function(R){
  const C=R.config;
- const v=`attribute vec3 aPosition,aNormal,aColor;attribute float aKind;uniform vec3 uEye,uRight,uUp,uForward,uOffset;uniform float uAspect;varying highp vec3 vWorld,vNormal,vColor;varying highp float vDepth,vKind;void main(){vec3 p=aPosition+uOffset,d=p-uEye;float z=dot(d,uForward);gl_Position=vec4(dot(d,uRight)*${C.focal}/uAspect,dot(d,uUp)*${C.focal},${(C.far+C.near)/(C.far-C.near)}*z-${2*C.far*C.near/(C.far-C.near)},z);vWorld=p;vNormal=aNormal;vColor=aColor;vDepth=z;vKind=aKind;}`;
+ const v=`attribute vec3 aPosition,aNormal,aColor;attribute float aKind;uniform vec3 uEye,uRight,uUp,uForward,uOffset;uniform float uAspect;uniform mat3 uModel;varying highp vec3 vWorld,vNormal,vColor;varying highp float vDepth,vKind;void main(){vec3 p=uModel*aPosition+uOffset,d=p-uEye;float z=dot(d,uForward);gl_Position=vec4(dot(d,uRight)*${C.focal}/uAspect,dot(d,uUp)*${C.focal},${(C.far+C.near)/(C.far-C.near)}*z-${2*C.far*C.near/(C.far-C.near)},z);vWorld=p;vNormal=uModel*aNormal;vColor=aColor;vDepth=z;vKind=aKind;}`;
  const noise=`float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float noise2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}`;
  const f=`precision highp float;
  varying highp vec3 vWorld,vNormal,vColor;varying highp float vDepth,vKind;
@@ -17,7 +17,7 @@
    vec3 tex=texture2D(uGrass,vWorld.xz*.52).rgb;
    c*=mix(vec3(1.),tex*1.21,1.-smoothstep(60.,310.,d));
    // A narrow dusty verge transitions naturally from grass to ballast.
-   float verge=(1.-smoothstep(3.0,5.0,abs(vWorld.x)))*.65;
+   float verge=clamp(vColor.r,0.,1.)*.65;
    c=mix(c,vec3(.43,.38,.28),verge);
   }else if(kind>.5&&kind<1.5){
    vec3 tex=texture2D(uGravel,vWorld.xz*.60).rgb;
