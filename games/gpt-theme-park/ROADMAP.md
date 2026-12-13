@@ -293,7 +293,7 @@ Play Area launched in v0.5.76 with the walk-up Mini Swing Roundabout. The catego
 
 **RES-UI-01 — Implemented; browser verification outstanding.** Icon field cards, model thumbnails, live progress while viewing and a large queued discovery toast with a link to Discoveries. RES-UI-02 — implemented; browser verification outstanding: blueprint silhouette-to-model reveal, finite celebration effects, UI sound, per-park unread badge and acquired-design history. RES-VIS-01 (lab visuals) and RES-UI-03 (branching visual tree) remain planned.
 
-**6 of 10 phases implemented** · `gpt-park-research`
+**7 of 10 phases implemented** · `gpt-park-research`
 
 A park-specific progression system for autonomous scientific discovery, one-time blueprint acquisition, milestones and individual building upgrades. Players fund a research category, never an individual technology. Qualified scientists discover designs through steady work and increasing breakthrough chances; the player then decides which blueprints to purchase. Ten ordered phases reuse existing staff, facilities, assets and progression foundations.
 
@@ -362,13 +362,13 @@ v0.5.148 delivers Ferris wheel acquisition, reusable purchase requirements, perm
 
 ### Phase 7 — Upgrade discoveries, blueprint registry & building inspector (RES-07)
 
-**Planned** · `gpt-park-research-upgrades`
+**Implemented** · `gpt-park-research-upgrades`
 
-Implementation subpasses (parent remains Planned until all are complete):
+Implementation subpasses (installation execution and first live content remain in RES-08):
 - **RES-07A — Implemented:** validated upgrade registry, compatibility, prerequisites, additive levels, exclusive groups and stat/capability/visual descriptors; no active content.
 - **RES-07B — Implemented:** effective-stat and functional capability handlers with deterministic stacking, handler-key/asset validation, and shared wear, breakdown, loading and service consumers.
 - **RES-07C — Implemented:** registered optional visual attachments, footprint lighting, material finishes, shared moving attachments, previews and revision-driven cache invalidation.
-- **RES-07D — Planned:** building inspector, per-building installed IDs and active installation persistence; preserve discovery secrecy.
+- **RES-07D — Implemented:** building inspector, redacted discovery status, shared research links and validated per-building installed IDs and active installation persistence.
 
 - Apply the same two-stage research lifecycle to upgrades: scientists discover a design in Engineering or another declared field, the player acquires its blueprint once per park, then pays to install it on each eligible building. No targeted upgrade research or duplicate research engine. Define stable upgrade IDs, compatible assets/capabilities, acquisition reference, milestone requirements, installation cost, duration, effects and mutually exclusive groups in assets/progression/upgrades.js. Reserve explicit park-wide scope for later.
 - Expose an Upgrades section in the existing building inspector with undiscovered, discovered/not acquired, acquired/other requirement unmet, available, installing and installed states. Show current/proposed stats and separate blueprint and installation prices; link to shared tree or discovery inbox. Save installed IDs and active work per building and preserve during relocation. Acquisition is reusable, installation affects only that building.

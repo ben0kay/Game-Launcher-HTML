@@ -5,6 +5,7 @@ const ParkStructureInspector=(()=>{
  const Services=typeof ParkInspectorServices!=='undefined'?ParkInspectorServices:require('./service-sections.js');
  const Staff=typeof ParkInspectorStaff!=='undefined'?ParkInspectorStaff:require('./staff-section.js');
  const Research=typeof ParkInspectorResearch!=='undefined'?ParkInspectorResearch:require('./research-section.js');
+ const Upgrades=typeof ParkInspectorUpgrades!=='undefined'?ParkInspectorUpgrades:require('./upgrade-section.js');
  const Rides=typeof ParkInspectorRides!=='undefined'?ParkInspectorRides:require('./attraction-sections.js');
  const stateLabels={active:'Active',closed:'Closed',hazard:'Hazard closure',broken:'Broken down',
   construction:'Under construction',setup:'Awaiting access'};
@@ -97,7 +98,7 @@ const ParkStructureInspector=(()=>{
     'Construction cost: $'+price;
   }
   const api={$,text,M,C,doc,paint,actions,focusClose,constructionETA};
-  for(const factory of [Shared,Services,Staff,Rides,Research]){
+  for(const factory of [Shared,Services,Staff,Rides,Research,Upgrades]){
    for(const section of factory.create(api))register(section);
   }
   return {paint,register,reset(){

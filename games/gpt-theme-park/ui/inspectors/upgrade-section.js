@@ -1,0 +1,55 @@
+'use strict';
+
+const ParkInspectorUpgrades=(()=>{
+ const labels={conditionDecayMultiplier:'Condition wear rate',breakdownRiskMultiplier:'Breakdown hazard rate',boardingSpeedMultiplier:'Loading speed',serviceSpeedMultiplier:'Service speed'};
+ const reasons={blueprint:'Acquire the blueprint first',requirements:'Park requirements unmet',prerequisites:'Earlier upgrades required',exclusive:'Conflicts with an installed upgrade',construction:'Finish construction first','active-work':'Another retrofit is in progress',cash:'Insufficient funds'};
+ const states={discovered:'Discovered · blueprint required',blocked:'Requirements unmet',available:'Available',installing:'Installing',installed:'Installed'};
+ const money=n=>Number.isFinite(n)?'$'+n.toLocaleString('en-US'):'—';
+ const percent=n=>Math.round(n*1000)/10+'%';
+ function create({$,doc,M,actions}){
+  const nodes=[];
+  function make(){
+   const root=doc.createElement('li'),heading=doc.createElement('strong'),detail=doc.createElement('small'),button=doc.createElement('button');
+   root.className='upgrade-inspector-row';button.type='button';button.className='research-link';
+   root.append(heading,detail,button);$('building-upgrade-list').append(root);
+   return {root,heading,detail,button};
+  }
+  function set(el,value){if(el.textContent!==value)el.textContent=value;}
+  return [{
+   id:'building-upgrades',root:'upgrade-inspector',
+   matches:({b})=>!!M.upgradeState&&M.upgrades.forAsset(b.id).length>0,
+   paint({b,state}){
+    const rows=M.upgradeState.rows(state,b);
+    for(const [i,row] of rows.entries()){
+     const n=nodes[i]??(nodes[i]=make());
+     n.root.hidden=false;
+     n.root.dataset.state=row.state;
+     if(row.state==='undiscovered'){
+      set(n.heading,'🔒 Unknown upgrade');set(n.detail,'Discover designs through research.');
+      set(n.button,'Open research');n.button.disabled=false;n.button.onclick=()=>actions.openResearch();
+      continue;
+     }
+     set(n.heading,row.name+' · '+states[row.state]);
+     const lines=[row.description,'Blueprint: '+(row.acquired?'Owned':money(row.blueprintFee))+
+      ' · Installation: '+money(row.installationCost)+' · '+row.duration+' game min'];
+     if(row.state==='blocked')lines.push(reasons[row.reason]??'Other requirements unmet');
+     if(row.state==='installing')lines.push(row.progress+'% complete · Paid '+money(row.paidCost));
+     for(const stat of row.stats)lines.push((labels[stat.key]??stat.key)+': '+percent(stat.current)+(row.state==='installed'?'':' → '+percent(stat.proposed)));
+     if(row.addsCapability)lines.push('Functional upgrade');
+     if(row.addsVisual)lines.push('Visual changes on supported models');
+     set(n.detail,lines.join(' · '));
+     set(n.button,row.state==='available'?'Installation coming in RES-08':row.state==='discovered'?'Review blueprint':'View research');
+     n.button.disabled=row.state==='available';
+     n.button.onclick=row.state==='available'?null:()=>actions.openUpgradeResearch(row.blueprint);
+    }
+    // Remove stale names and handlers when switching from a discovered asset to a hidden one.
+    for(let i=rows.length;i<nodes.length;i++){
+     const n=nodes[i];n.root.hidden=true;set(n.heading,'');set(n.detail,'');set(n.button,'');n.button.onclick=null;
+    }
+   },
+   deactivate(){for(const n of nodes){n.root.hidden=true;set(n.heading,'');set(n.detail,'');set(n.button,'');n.button.onclick=null;}}
+  }];
+ }
+ return {create};
+})();
+if(typeof module!=='undefined')module.exports=ParkInspectorUpgrades;

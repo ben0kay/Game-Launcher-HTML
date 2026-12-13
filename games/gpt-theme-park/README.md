@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.172
+# GPT Theme Park — v0.5.173
+
+RES-07D: `simulation/progression/upgrade-state.js` validates building-local `installedUpgrades` and `upgradeWork` records and provides redacted status/preview rows via `ParkModel.upgradeState`. Save normalization and relocation copy these optional fields, retaining paid cost and original duration; invalid or incompatible paid state rejects the load or move rather than losing upgrades. `ui/inspectors/upgrade-section.js` presents compatible designs with anonymous undiscovered rows, separate fees, current/proposed factors, progress and shared discovery links. Research rows derive upgrade classification from the registry. The live catalogue remains empty and install actions are disabled until RES-08 implements the paid mechanic transaction, safe shutdown and completion.
 
 KRAKEN-VIS-03: enlarge the Kraken mantle and facial details by 60% in all three axes, while leaving the mechanical mounting collar, tentacles, platforms, seating and shared radial-wave motion unchanged. Update registered model height for both layouts; no save or gameplay changes. Cached mesh triangle counts are unchanged. Live appearance verification outstanding.
 

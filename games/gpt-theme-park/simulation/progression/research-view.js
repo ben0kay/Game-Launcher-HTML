@@ -9,6 +9,12 @@ const ParkResearchView=(()=>{
   const nodes=new Map(Object.entries(definitions.research).map(([id,d])=>[id,{
    ...d,id,dependencies:refs(d.prerequisites,id),assets:[]
   }]));
+  for(const upgrade of model.upgrades?.all??[]){
+   const node=nodes.get(upgrade.blueprint);
+   if(!node)continue;
+   node.kind='upgrade';
+   (node.upgrades??=[]).push({id:upgrade.id,name:upgrade.name,installationCost:upgrade.installation.cost,duration:upgrade.installation.duration});
+  }
   function depth(node){
    if(node.depth!==undefined)return node.depth;
    node.depth=Math.max(0,...node.dependencies.filter(ref=>!ref.startsWith('milestone:'))

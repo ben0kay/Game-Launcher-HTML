@@ -869,7 +869,7 @@
  const structureInspector=ParkStructureInspector.create({
   document,model:M,carnival:ParkCarnival,getBuilding:()=>selectedStructure,
   getRuntime:()=>({state,visitors,crew}),preview:S.preview,constructionETA,
-  actions:{invalidate,openResearch,refreshOperatingStatistics,paintClock,paintStaff,openRecruitment,openStaffRoster,beginTrack}
+  actions:{invalidate,openResearch,openUpgradeResearch,refreshOperatingStatistics,paintClock,paintStaff,openRecruitment,openStaffRoster,beginTrack}
  });
  function paintStructure(force=false){structureInspector.paint(force);}
  $('structure-close').onclick=closeStructure;
@@ -970,6 +970,7 @@
   syncResearchProgress();markDiscoveriesViewed();
  }
  function openResearch(){refreshOperatingStatistics();researchPanel.open();invalidate()}
+ function openUpgradeResearch(id){refreshOperatingStatistics();researchPanel.openDiscovery(id);markDiscoveriesViewed();invalidate()}
  $('research-toggle').onclick=openResearch;
  $('research-done').onclick=()=>researchDialog.close();
  let guideBuilt=false,guideCodexProgress;
