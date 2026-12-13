@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-13-nexus-org03-structural-review","date":"2026-12-13","area":"Nexus","summary":"Refined ORG-03 before implementation: stable route identity, nested-safe generation, history and diagnostic compatibility, offline cache safeguards and independent tests.","href":"nexus-roadmap.html#org-03"},
   {"id":"2026-12-13-nexus-org02-review","date":"2026-12-13","area":"Nexus","summary":"Reviewed ORG-02, refreshed the target inventory, corrected folder ownership and strengthened migration validation without moving application files.","href":"nexus-roadmap.html#org-02"},
   {"id":"2026-12-13-nexus-org02-ownership","date":"2026-12-13","area":"Nexus","summary":"ORG-02 reviews the full inventory report and establishes validated category ownership, target paths and compatibility exceptions; no source files moved.","href":"nexus-roadmap.html#org-02"},
   {"id":"2026-12-13-nexus-org01-inventory","date":"2026-12-13","area":"Nexus","summary":"ORG-01 records the complete Git tree and provisional ownership map, extends the read-only dependency audit and adds an independent CI report; no application files moved.","href":"nexus-roadmap.html#org-01"},
