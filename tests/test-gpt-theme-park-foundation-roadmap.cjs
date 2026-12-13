@@ -56,3 +56,16 @@ for(const p of [gate,...gate.subphases]){assert(roadmap.includes(p.title));asser
 for(const k of ['Overview, Tickets, Rating, Reviews and Finances','GATE-02','OPS-08','rating-HUD','no demolition'])assert(JSON.stringify(gate).toLowerCase().includes(k.toLowerCase()),k);
 for(const k of ['MEM-01–03','independent seeded review RNG','CORE-16A–C','GATE-01','RATING-06','no external AI','fixed population limit'])assert(JSON.stringify(rating).toLowerCase().includes(k.toLowerCase()),k);
 console.log('Gate management and review, quality, budget and rating roadmap parity verified.');
+
+
+const coasterClearance=get('gpt-park-extras-v1','gpt-park-extra-25');
+assert.deepEqual(Array.from(coasterClearance.subphases,p=>p.id),['coaster-01','coaster-01b','coaster-02','coaster-03','coaster-04','coaster-05','coaster-06']);
+assert.equal(JSON.stringify(coasterClearance),JSON.stringify(source.ideas.find(x=>x.id==='gpt-park-extras-v1').phases.find(x=>x.id===coasterClearance.id)));
+for(const p of [coasterClearance,...coasterClearance.subphases]){
+ assert(roadmap.includes('**Planned** · '+String.fromCharCode(96)+p.id+String.fromCharCode(96)));
+ for(const item of p.items)assert(roadmap.includes('- '+item),p.id+' prompt parity');
+}
+assert(coasterClearance.subphases[0].items.some(x=>x.includes('Permanent operating-box verification')&&x.includes('full X/Z as well as Y containment')));
+assert(coasterClearance.subphases[1].items.some(x=>x.includes('Every intersected cell')&&x.includes('never fill the circuit interior')));
+assert(coasterClearance.subphases[1].items.some(x=>x.includes('regardless of elevation')&&x.includes('bridge behavior')));
+assert(coasterClearance.subphases[4].items.some(x=>x.includes('Y intervals')&&x.includes('safety margins')));
