@@ -42,6 +42,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: ORG-03 navigation and registry checks
+        run: |
+          node core/sync-navigation.cjs --check
+          node core/sync-ui.cjs --check
+          node core/sync-responsive.cjs --check
+          node tests/test-nexus-org-03.cjs
+          node tests/test-navigation.cjs
+          node tests/test-app-registry.cjs
+          node tests/test-performance.cjs
+          node tests/test-roadmaps.cjs
+          node tests/test-responsive.cjs
+          node tests/test-ui-components.cjs
       - name: Independent migration regression checks
         run: |
           node core/sync-config.cjs --check
@@ -95,7 +107,15 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/nexus-browser" --no-save --no-package-lock playwright@1.51.1
           "$RUNNER_TEMP/nexus-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Fetch the known Kitchen v15 baseline
+        run: git fetch --depth=1 origin e60f7fc53abe8abd99969f6ce3e4e345e6df71d7
+      - name: ORG-03 nested navigation and Kitchen upgrade
+        env:
+          NODE_PATH: ${{ runner.temp }}/nexus-browser/node_modules
+          NEXUS_REQUIRE_BFCACHE: "1"
+        run: node tests/browser-nexus-org-03.cjs
       - name: Dual-prefix browser and offline checks
+        if: always()
         env:
           NODE_PATH: ${{ runner.temp }}/nexus-browser/node_modules
         run: node tests/browser-migration.cjs

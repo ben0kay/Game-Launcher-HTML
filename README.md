@@ -536,4 +536,6 @@ The first real-data view uses free, provider-branded TradingView Symbol Overview
 
 ORG-02 second-pass review: refreshed the pinned target manifest, strengthened ownership and snapshot validation, corrected News test and shared terrain documentation ownership, and added malformed/tampered-plan regression fixtures. See [review findings](docs/nexus-org-02-ownership.md#second-pass-implementation-review-2026-12-13). No application relocation.
 
+ORG-03 adds path-safe navigation and registry foundations, stable history and diagnostics, and isolated nested-route checks. See the [implementation record](docs/nexus-repository-organization.md#org-03-implementation-record).
+
 ORG-03 pre-implementation structural review: expanded path/registry, runtime identity, generator/cache and isolated test requirements; no runtime edits or relocations. See [ORG-03 review](docs/nexus-repository-organization.md#org-03-structural-review).

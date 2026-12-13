@@ -1,4 +1,5 @@
 'use strict';
+const {filePath}=require('./portal-paths.cjs');
 const registry=require('./responsive-registry.json');
 // Static output: CSS media queries cannot reliably use custom properties.
 // Keep original conditions, selector specificity, rule order and JS semantics.
@@ -24,8 +25,9 @@ function render(binding){
  }
  throw Error('Unknown responsive binding: '+binding.kind);
 }
-function renderFile(path,source){
- const expected=registry.bindings.filter(b=>b.path===path),seen=new Set();
+function renderFile(path,source,bindings=registry.bindings){
+ filePath(path);
+ const expected=bindings.filter(b=>filePath(b.path)===path),seen=new Set();
  const result=source.replace(/\/\* nexus-responsive:([\w-]+):start \*\/([\s\S]*?)\/\* nexus-responsive:\1:end \*\//g,(whole,id)=>{
   const b=expected.find(b=>b.id===id);if(!b||seen.has(id))throw Error(path+': unknown or duplicate responsive slot '+id);
   seen.add(id);return '/* nexus-responsive:'+id+':start */'+render(b)+'/* nexus-responsive:'+id+':end */';

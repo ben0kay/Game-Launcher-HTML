@@ -1,14 +1,28 @@
 'use strict';
 // CORE-08: local-only diagnostics and visibility-aware nonessential tasks.
 (function(root,factory){
- const api=factory();
+ const script=root.document?.currentScript;
+ const api=factory(script);
  if(typeof module==='object'&&module.exports){module.exports=api;return}
  root.NexusPerformance=api;
  api.observe(root);
-})(typeof globalThis!=='undefined'?globalThis:this,function(){
+})(typeof globalThis!=='undefined'?globalThis:this,function(script){
  const KEY='nexus-performance-session-v1',MAX=24;
  const number=v=>Number.isFinite(v)&&v>=0?Math.round(v):null;
- const pageName=host=>{const p=host.location?.pathname?.split('/').pop()||'index.html';return /^[a-z][a-z0-9-]*\.html$/.test(p)?p:null};
+ const validPage=page=>typeof page==='string'&&/^(?:[a-z][a-z0-9-]*\/)*[a-z][a-z0-9-]*\.html$/.test(page);
+ function pageName(host){
+  if(script?.dataset?.nexusPage!==undefined){
+   const page=script.dataset.nexusPage;
+   return validPage(page)?page:null;
+  }
+  // Old cached shells have no metadata. Accept only root files under this script's deployment base.
+  try{
+   const base=new URL('../',script.src),url=new URL(host.location.href);
+   if(url.protocol!==base.protocol||url.host!==base.host||!url.pathname.startsWith(base.pathname))return null;
+   const page=url.pathname.slice(base.pathname.length)||'index.html';
+   return !page.includes('/')&&validPage(page)?page:null;
+  }catch{return null}
+ }
  // No interval or task is scheduled in hidden documents. At most one async
  // invocation is active. Resume only when due (or explicitly requested).
  function visibleTask(host,task,period,{immediate=true,resume=false}={}){
@@ -24,14 +38,14 @@
   if(!doc.hidden)schedule(immediate?0:period);
   return {stop(){stopped=true;clear();doc.removeEventListener('visibilitychange',visibility)}};
  }
- function read(host){try{const v=JSON.parse(host.sessionStorage.getItem(KEY));return Array.isArray(v)?v.filter(x=>x&&typeof x.page==='string'&&/^[a-z][a-z0-9-]*\.html$/.test(x.page)&&Number.isFinite(x.at)).slice(0,MAX):[]}catch{return []}}
+ function read(host){try{const v=JSON.parse(host.sessionStorage.getItem(KEY));return Array.isArray(v)?v.filter(x=>x&&validPage(x.page)&&Number.isFinite(x.at)).slice(0,MAX):[]}catch{return []}}
  function capture(host,extra={}){
   const perf=host.performance,page=pageName(host);if(!page||!perf?.getEntriesByType)return null;
   const nav=perf.getEntriesByType('navigation')[0];if(!nav||!(nav.loadEventEnd>0))return null;
   const resources=perf.getEntriesByType('resource'),sizes=[nav,...resources].map(x=>x.transferSize);
   return {page,at:Date.now(),load:number(nav.loadEventEnd),domReady:number(nav.domContentLoadedEventEnd),resources:resources.length,transfer:number(sizes.reduce((sum,v)=>sum+(Number.isFinite(v)&&v>0?v:0),0)),nodes:number(host.document.getElementsByTagName('*').length),longTasks:extra.supported?number(extra.count):null,longTaskMs:extra.supported?number(extra.duration):null};
  }
- function store(host,sample){if(!sample)return false;try{const list=read(host);host.sessionStorage.setItem(KEY,JSON.stringify([sample,...list.filter(x=>x.page!==sample.page)].slice(0,MAX)));return true}catch{return false}}
+ function store(host,sample){if(!validPage(sample?.page))return false;try{const list=read(host);host.sessionStorage.setItem(KEY,JSON.stringify([sample,...list.filter(x=>x.page!==sample.page)].slice(0,MAX)));return true}catch{return false}}
  function observe(host){if(!host.document)return;const stats={supported:false,count:0,duration:0};let observer=null;
   try{if(host.PerformanceObserver?.supportedEntryTypes?.includes('longtask')){observer=new host.PerformanceObserver(list=>{for(const e of list.getEntries()){stats.count++;stats.duration+=e.duration}});observer.observe({type:'longtask',buffered:true});stats.supported=true}}catch{}
   const sample=()=>{if(observer)for(const e of observer.takeRecords()){stats.count++;stats.duration+=e.duration}store(host,capture(host,stats))};

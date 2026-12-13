@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-13-nexus-org03","date":"2026-12-13","area":"Nexus","summary":"Made shared navigation, recent pages and diagnostics directory-aware while preserving current URLs and Kitchen offline support.","href":"nexus-roadmap.html#org-03"},
   {"id":"2026-12-13-metrogrid-road-editor","date":"2026-12-13","area":"Arcade","summary":"Metrogrid GPT v0.1.3 adds straight, bent and curved roads, midpoint splitting, curve-control editing, demolition and bounded undo with local road changes and starter protection.","href":"arcade.html"},
   {"id":"2026-12-13-nexus-org03-structural-review","date":"2026-12-13","area":"Nexus","summary":"Refined ORG-03 before implementation: stable route identity, nested-safe generation, history and diagnostic compatibility, offline cache safeguards and independent tests.","href":"nexus-roadmap.html#org-03"},
   {"id":"2026-12-13-nexus-org02-review","date":"2026-12-13","area":"Nexus","summary":"Reviewed ORG-02, refreshed the target inventory, corrected folder ownership and strengthened migration validation without moving application files.","href":"nexus-roadmap.html#org-02"},

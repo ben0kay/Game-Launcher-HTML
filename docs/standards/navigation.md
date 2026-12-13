@@ -25,3 +25,10 @@ The generated navigation path helper is loaded immediately after the shared perf
 2. Copy the closest existing shell or the inert starter template, fill placeholders, keep the shared bootstrap order, use feature-local CSS and scripts. Register all required files before generation. Set stable active parent routes.
 3. Run the generator; inspect both page markup and generated browser registry. Keep shared header and path assets managed by the renderer. Confirm active path, keyboard links, mobile layout and static no-JS links.
 4. Update docs and What's New, run `node core/check.cjs` (all static tests), and smoke-test browser when available. Never expose user records through public registry metadata.
+
+
+## Physical routes and shared links
+
+The app ID stays stable across changes to the public file path. A physical record uses its existing `href` as the default canonical file. An explicit `canonical` overrides that file for a fixture or an approved migration. `aliases` lists direct site-relative HTML files for the same identity. A fragment record inherits its parent file. `historyPath` defaults to the original public file and is the storage key inside each existing history or performance record. The generated browser registry resolves locations using the actual `core/applications.js` script URL. Directory URLs ending in a slash match registered `index.html` files.
+
+Use `core/portal-paths.cjs` for generated links. Pass decoded repo-relative files and append query/fragment syntax separately from the file path. Keep source asset references relative to the physical HTML when copying a template. Navigation generation validates the root and portal-owned directories, including `games/arcade`, `games/prompt-toolbox` and `games/creation-studio`. Standalone packages, documentation, test fixtures, and explicitly registered alias shells are outside portal-shell discovery. CSS component and responsive bindings retain their IDs and use the actual repo-relative file. Run `node tests/test-nexus-org-03.cjs` for nested generator and registry coverage.

@@ -1,6 +1,7 @@
 'use strict';
 // CORE-09: authoritative public application metadata; no user data.
-const apps=[
+const {filePath}=require('./portal-paths.cjs');
+const records=[
   {
     "id": "home",
     "href": "index.html",
@@ -448,8 +449,6 @@ const apps=[
   "recent": true
 }
 ];
-const byId=new Map(apps.map(a=>[a.id,a]));
-function app(id){const a=byId.get(id);if(!a)throw Error('Unknown application '+id);return a}
 // Group membership and intentional context-specific display labels.
 const menus={
   "main": [
@@ -602,7 +601,51 @@ const menus={
     ]
   ]
 };
-function links(group){return menus[group].map(([id,label,meta,icon])=>{const a=app(id);const entry=[a.href,label||((icon?a.icon+' ':'')+a.name)];if(meta)entry.push(meta);return entry})}
-const quick=()=>apps.filter(a=>Number.isInteger(a.quickOrder)).sort((a,b)=>a.quickOrder-b.quickOrder);
-const directory=()=>apps.filter(a=>a.roadmap&&Number.isInteger(a.roadmapOrder)).sort((a,b)=>a.roadmapOrder-b.roadmapOrder);
-module.exports={apps,app,links,quick,directory,menus};
+function createRegistry(input=records){
+ const oldPaths=new Map(input.map(a=>[a.href,a.id]));
+ if(oldPaths.size!==input.length)throw Error('Duplicate application href');
+ const byId=new Map(),paths=new Map(),historyPaths=new Set();
+ const apps=input.map(record=>{
+  const {id,href,canonical,aliases,historyPath}=record;
+  const [legacyFile,fragment,extra]=href.split('#');
+  filePath(legacyFile);
+  if(extra!==undefined||(fragment!==undefined&&!/^[a-z][a-z0-9-]*$/.test(fragment)))throw Error('Invalid fragment: '+id);
+  const fragmentPage=fragment&&input.find(a=>a.id===record.parent);
+  if(fragment&&(legacyFile!==fragmentPage?.href||canonical||aliases||historyPath||record.recent))throw Error('Invalid fragment: '+id);
+  const file=filePath(fragmentPage?.canonical||canonical||legacyFile);
+  if(!file.endsWith('.html')||!/^[a-z][a-z0-9-]*$/.test(id)||byId.has(id))throw Error('Invalid application: '+id);
+  const entry={...record,href:file+(fragment?'#'+fragment:''),file};
+  if(!fragment){
+   entry.historyPath=filePath(historyPath||legacyFile);
+   if(!/^(?:[a-z][a-z0-9-]*\/)*[a-z][a-z0-9-]*\.html$/.test(entry.historyPath)||historyPaths.has(entry.historyPath.toLowerCase()))throw Error('Invalid history path: '+id);
+   historyPaths.add(entry.historyPath.toLowerCase());
+   if(aliases!==undefined&&!Array.isArray(aliases))throw Error('Invalid aliases: '+id);
+   for(const route of [file,...(aliases||[])]){
+    if(!filePath(route).endsWith('.html')||paths.has(route.toLowerCase()))throw Error('Invalid or conflicting portal route: '+route);
+    paths.set(route.toLowerCase(),id);
+   }
+  }
+  byId.set(id,entry);
+  return entry;
+ });
+ function app(id){const entry=byId.get(id);if(!entry)throw Error('Unknown application '+id);return entry}
+ for(const entry of apps){
+  const ancestors=new Set([entry.id]);
+  for(let parent=entry.parent;parent;parent=app(parent).parent){
+   if(ancestors.has(parent))throw Error('Application parent cycle: '+entry.id);
+   ancestors.add(parent);
+  }
+  if(entry.roadmap){
+   const roadmap=app(oldPaths.get(entry.roadmap));
+   if(roadmap.parent!==entry.id||roadmap.file!==roadmap.href)throw Error('Invalid roadmap: '+entry.id);
+   entry.roadmapId=roadmap.id;
+   entry.roadmap=roadmap.file;
+  }
+  if(entry.historyPath&&paths.has(entry.historyPath.toLowerCase())&&paths.get(entry.historyPath.toLowerCase())!==entry.id)throw Error('Conflicting history path: '+entry.id);
+ }
+ function links(group){return menus[group].map(([id,label,meta,icon])=>{const a=app(id);const entry=[a.href,label||((icon?a.icon+' ':'')+a.name)];if(meta)entry.push(meta);return entry})}
+ const quick=()=>apps.filter(a=>Number.isInteger(a.quickOrder)).sort((a,b)=>a.quickOrder-b.quickOrder);
+ const directory=()=>apps.filter(a=>a.roadmap&&Number.isInteger(a.roadmapOrder)).sort((a,b)=>a.roadmapOrder-b.roadmapOrder);
+ return {apps,app,links,quick,directory,menus};
+}
+module.exports={...createRegistry(),createRegistry,records};

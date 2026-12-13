@@ -37,7 +37,7 @@ const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
  await assert.rejects(retry.load('retry','test'));assert.equal(await retry.load('retry','test'),mount);
  await assert.rejects(loader.browserRequest({},'https://example.com/tool.js'));
  for(const id of ['utility-launcher','utility-search','utility-category','utility-grid','utility-workspace','utility-close','utility-fallback','utility-count'])assert(page.includes('id="'+id+'"'));
- let previous=page.indexOf('core/performance.js?v=1');for(const f of ['core/ui.js','utility/catalogue.js','utility/preferences.js','utility/module-loader.js','utility/app.js']){const index=page.indexOf(f+'?v=1');assert(index>previous);previous=index;new vm.Script(read(f))}
+ let previous=page.indexOf('core/performance.js?v=2');for(const f of ['core/ui.js','utility/catalogue.js','utility/preferences.js','utility/module-loader.js','utility/app.js']){const index=page.indexOf(f+'?v=1');assert(index>previous);previous=index;new vm.Script(read(f))}
  assert(!page.includes('src="utility/tools/planned.js'));new vm.Script(read('utility/tools/planned.js'));
  console.log('Utility registry, search, filtering, local storage, lazy-load deduplication/retry, shell and roadmap verified');
 })().catch(error=>{console.error(error);process.exitCode=1});

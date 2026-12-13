@@ -12,7 +12,7 @@ for(const [file,specs] of Object.entries(routes)){
  assert.equal(pathGroups.length,specs.length-1,file+' branch groups');
  for(let i=1;i<specs.length;i++){assert.equal(pathGroups[i-1][1],specs[i].group);assert.equal(pathGroups[i-1][2],specs.slice(0,i).reverse().find(s=>s.active!==null).group);}
  assert.equal(html.includes('core/navigation-path.css?v=2'),specs.length>1);assert.equal(html.includes('core/navigation-path.js?v=2'),specs.length>1);
- if(specs.length>1){const scripts=[...html.matchAll(/<script src="([^"]+)" defer><\/script>/g)].map(m=>m[1]);assert.equal(scripts[0],'core/performance.js?v=1');assert.equal(scripts[1],'core/navigation-path.js?v=2');}
+ if(specs.length>1){const scripts=[...html.matchAll(/<script src="([^"]+)" (?:data-nexus-page="[^"]+" )?defer><\/script>/g)].map(m=>m[1]);assert.equal(scripts[0],'core/performance.js?v=2');assert.equal(scripts[1],'core/navigation-path.js?v=2');}
  for(const spec of specs){
   const g=groups[spec.group];assert(g.links.every(([href])=>fs.existsSync(path.join(root,href.split('#')[0]))),file);
   const markup=nav(spec);assert.equal([...markup.matchAll(/aria-current=/g)].length,spec.active===null?0:1,file);

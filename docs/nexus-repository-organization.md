@@ -202,6 +202,99 @@ Make existing shared foundations work at any directory depth, without changing c
 - Add a focused ORG-03 CI gate to the existing migration-check/browser workflow or reuse its existing independent jobs; do not let unrelated Theme Park/design-token failures mask this work. Mark ORG-03 implemented only after focused real Node and browser verification, generator drift checks and no new regressions. If verification is unavailable or a baseline issue blocks relevant evidence, mark partial and record the exact blocker. ORG-04 still owns actual relocation tooling/alias generation, owner approval and pre-move/rollback gates. No file moves or real public URL changes in ORG-03.
 
 
+#### ORG-03 implementation record
+
+The initial baseline was `e60f7fc53abe8abd99969f6ce3e4e345e6df71d7`. The working branch fast-forwarded to `c3723fa886752e96b2af1908e3afb16547b6a54f` to incorporate concurrent Theme Park updates. The ORG-03 requirements, source routes and repository contributor guide were identical across those revisions.
+
+| Subphase | Implementation |
+| --- | --- |
+| A | The live application registry yields canonical files and stable page identities. Navigation active paths derive their hrefs from app IDs. Shared rendering resolves links from the containing document, including local fragment links, Home Quick Launch and the roadmap directory. The 36 existing route objects and generated navigation slots match the baseline. |
+| B | The generated browser registry anchors URL lookup to its own script. History deduplicates on app ID and writes the existing records using stable paths. Diagnostic identity is generated on the existing performance bootstrap so Dev Options can show distinct nested pages without waiting for the application registry. |
+| C | Navigation discovers owned portal directories recursively and checks files and generated destinations. Config anchors follow Home and the Core roadmap identities. Existing UI and responsive bindings validate repo-relative paths. Kitchen v16 precaches the versioned shared scripts and supports v15 shared asset requests during an upgrade. |
+| D | Isolated Node and Chromium fixture suites are wired into the existing migration jobs. These use temporary shells and a pinned Kitchen v15 baseline. |
+
+Production routes, application files, storage keys, the Kitchen manifest and worker scope stay at their existing locations. Follow-up dependency gates include feature CSS `url()`, feature script imports and lazy loaders, workers and worker-relative assets, external providers, collectors, and installed PWA behavior for any later scope change. ORG-04 owns migration tooling and real alias generation.
+
+
+Local focused checks cover generator drift, path and route lookup, navigation, UI and responsive bindings, URL consumers, diagnostic samples, history, roadmaps, and offline scope. Chromium exercised all four HTTP prefixes, explicit and directory index URLs, file links, no-JS navigation, desktop and mobile layouts, keyboard focus, old data, mixed scripts, and an installed Kitchen v15 worker upgraded to v16 with an offline reload and matching header screenshot. The existing dual-prefix migration browser suite passed its registered routes, six URL consumers, representative games, and offline reloads with both Kitchen and Theme Park workers. The roadmap remains partial because local Chromium Headless Shell reports `BackForwardCacheDisabledForDelegate` and full Chromium is blocked during startup by the local socket sandbox. Back navigation passed and a Node fixture exercised the persisted `pageshow` handler. The CI job uses full Chromium and requires an actual cache restore.
+
+Baseline [Portal tools checks](https://github.com/ben0kay/Nexus/actions/runs/49150071173) already failed the design-token check on `creation/unit-sim.css` (`--nexus-font-size-11`), 41 independent Theme Park cases, and the browser-smoke normal HUD layout assertion. The local before-and-after Theme Park suites reproduced the same 41 failing test files out of 149. `test-modular-apps.cjs` also fails on the baseline Arcade catalogue script-order assertion when run independently. The independent What's New test also fails on existing nested game links because its href check accepts only a root HTML filename. The previously stale v13 cache expectation in `test-performance.cjs` now checks v16 and the required versioned asset.
+
+**Changed files** (69)
+
+```text
+.github/workflows/portal-tools.yml
+README.md
+arcade.html
+core/application-registry.cjs
+core/application-renderer.cjs
+core/applications.js
+core/navigation-registry.cjs
+core/navigation-renderer.cjs
+core/performance.js
+core/portal-paths.cjs
+core/responsive-renderer.cjs
+core/sync-config.cjs
+core/sync-navigation.cjs
+core/ui-renderer.cjs
+creation-assets-roadmap.html
+creation-assets.html
+creation-city-roadmap.html
+creation-city.html
+creation-dungeon-roadmap.html
+creation-dungeon.html
+creation-fantasy-roadmap.html
+creation-fantasy.html
+creation-planet-roadmap.html
+creation-planet.html
+creation-studio.html
+creation-terrain-roadmap.html
+creation-texture-roadmap.html
+creation-texture.html
+creation-units-roadmap.html
+creation-units.html
+dev-options.html
+docs/nexus-repository-organization.md
+docs/standards/navigation.md
+docs/standards/runtime.md
+docs/templates/portal-page.html
+docs/templates/studio-page.html
+entertainment-roadmap.html
+entertainment.html
+gps.html
+index.html
+kitchen-sw.js
+news-local.html
+news-roadmap.html
+news-space.html
+news.html
+nexus-dashboard.js
+nexus-history.js
+nexus-roadmap.html
+nexus-whats-new.js
+planner.html
+prompt-toolbox.html
+recipes.html
+science-lab.html
+stock-market-roadmap.html
+stock-market.html
+tests/browser-nexus-org-03.cjs
+tests/helpers/org-03-fixture.cjs
+tests/test-app-registry.cjs
+tests/test-design-tokens.cjs
+tests/test-modular-apps.cjs
+tests/test-navigation.cjs
+tests/test-nexus-org-03.cjs
+tests/test-nexus-url-consumers.cjs
+tests/test-performance.cjs
+tests/test-themes.cjs
+tests/test-utility-toolbox.cjs
+utility-toolbox-roadmap.html
+utility-toolbox.html
+watchlist.html
+```
+
+
 ### ORG-04 — Compatibility, baseline & migration tooling
 Establish safe relocation machinery before moving features.
 
