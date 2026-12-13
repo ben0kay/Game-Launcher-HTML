@@ -128,6 +128,7 @@
  }
  function placementActive(){return inPark&&!!(selected||trackEdit||moving||removing)}
  function syncPlacement(){
+  cursorHint.refresh();
   const active=placementActive(),hud=$('placement-hud'),footer=document.querySelector('.bottom'),camera=document.querySelector('.camera-tools'),legend=$('access-legend'),pan=$('pan-mode');
   $('build-randomize').hidden=!(active&&!moving&&!trackEdit&&!removing&&M.sceneryRandomizable(selected));
   $('build-randomize').setAttribute('aria-pressed',String(scenerySeed!==null&&!$('build-randomize').hidden));
@@ -1198,6 +1199,11 @@
   if(e.pointerType==='touch'){lastPointer=null;updateGhost();invalidate()}
  }
  canvas.addEventListener('pointerup',e=>finish(e));canvas.addEventListener('pointercancel',e=>finish(e,true));canvas.addEventListener('lostpointercapture',e=>finish(e,true));canvas.addEventListener('pointerleave',()=>{assetHover.clear();if(!pointers.size){lastPointer=null;updateGhost();invalidate()}});
+ const cursorHint=ParkPlacementCursorHint.connect({
+  canvas,label:$('placement-cursor-hint'),action:$('placement-cursor-hint').querySelector('[data-place-action]'),
+  allowed:()=>active()&&isPath()&&!moving&&!trackEdit&&!removing&&!patrolDraft&&!phone.matches&&!pointers.size&&!document.hidden&&!document.querySelector('dialog[open]'),
+  actionText:()=>pathAnchor?'Place':'Set start',window,document
+ });
  document.addEventListener('keydown',e=>{if(!inPark||settingsDialog.open||menuDialog.open||guideDialog.open||researchDialog.open||leaveDialog.open||saveDialog.open||recruitmentDialog.open||demolitionDialog.open||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='escape'){if(insight)showInsight(null,true);else if(patrolDraft){patrolDraft=null;paintStaff();invalidate()}else if(selectedStaff)closeStaff();else if(selectedStructure)closeStructure();else if(trackEdit||moving||selected||removing)clearTool();else if(selectedGuest!==null)closeGuest();else if(category)setCategory(null);else openPauseMenu();return}
  if(!S.available)return;const moves={arrowleft:[35,0],a:[35,0],arrowright:[-35,0],d:[-35,0],arrowup:[0,35],w:[0,35],arrowdown:[0,-35],s:[0,-35]};if(moves[k]){e.preventDefault();cameraChange(()=>S.pan(...moves[k]))}else if(k==='q'||k==='e'){e.preventDefault();cameraChange(()=>S.rotate(k==='q'?-.13:.13))}else if(k==='+'||k==='='){e.preventDefault();cameraChange(()=>S.zoom(.87))}else if(k==='-'){e.preventDefault();cameraChange(()=>S.zoom(1.15))}else if(k==='r')rotateBuild()});
  function frame(now){raf=0;if(document.hidden){stopParkAudio();last=0;return}const dt=last?Math.min((now-last)/1000,.35):0;last=now;const prof=inPark&&debug?.profiler?.begin(now)?debug.profiler:null,diag=debug?.diagnostics;let drawn=false;const paused=settingsDialog.open||menuDialog.open||guideDialog.open||leaveDialog.open||saveDialog.open||recruitmentDialog.open||demolitionDialog.open,run=!paused&&(!inPark||state.speed>0);
@@ -1214,7 +1220,7 @@
  const flowing=inPark&&run&&settings.motion&&!reduced&&S.waterAnimating?.();
  if(inPark&&run&&(S.hoardingAnimating?.()||flowing))dirty=true;
  if(inPark&&S.stepFocus?.(dt)){assetHover.clear();dirty=true}
- assetHover.validate();
+ assetHover.validate();cursorHint.refresh();
  if(dirty){const renderMark=prof?.mark();lastTriangles=S.draw(!inPark,angle,settings.quality,state.builds,ghost,editMode(),revision,fx,worldPeople(),settings.motion&&!reduced,visitors.rides.rides,selectedStructure,state.minutes,visitors.transport?.vehicles||[],state.parcels,isLand(),visitors.carnival.games,settings.pathMotion,settings.dynamicShadows,settings,growthFrame,assetHover.target,prof,diag)||0;prof?.end('scene',renderMark);drawn=true;renderCount++;const overlayMark=prof?.mark();ParkAssetHover.paint(hoverLabel,assetHover.target,M,S,canvas.getBoundingClientRect());paintRideMarkers();paintStaffMarkers();if(selectedGuest!==null)paintGuestRoute(now,run);prof?.end('overlays',overlayMark);const thoughtsMark=prof?.mark();if(diag?.thoughts===false){if(thoughtNodes.size||thoughtHistory.size)clearThoughts()}else paintThoughts(now);prof?.end('thoughts',thoughtsMark);dirty=false}
  // Paused parks still expire visible thought bubbles without redrawing WebGL.
  else if(inPark&&settings.thoughtDisplay==='change'&&thoughtNodes.size){const mark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now);prof?.end('thoughts',mark)}

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.164
+# GPT Theme Park — v0.5.165
+
+PATH-HINT-01: `ui/placement/cursor-hint.js` is a shared, pointer-only hint controller. Desktop public and queue paths show LMB Set start/Place and RMB Cancel beside the mouse; the label clamps inside the viewport and hides during gestures, modal dialogs, cancellation and touch input. No placement, simulation or save changes.
 
 PATH-CONTINUE-01: Public paving shares the queue placement anchor lifecycle. Select a start once, then click/tap successive endpoints to lay lines or rectangles. Successful placements retain the chosen public path endpoint (or nearest newly paved tile when blocked); failed placements retain the prior anchor. Done, stationary RMB, Escape or tool change exits. Existing prices, 64×64 limit, animations and camera gestures are unchanged.
 

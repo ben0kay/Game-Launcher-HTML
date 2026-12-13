@@ -1,0 +1,37 @@
+'use strict';
+// Pointer-only UI. No world projection, simulation or input interception.
+const ParkPlacementCursorHint=(()=>{
+ function position(x,y,width,height,viewportWidth,viewportHeight){
+  const gap=16,edge=6;
+  return {x:Math.max(edge,Math.min(viewportWidth-width-edge,x+gap+width<=viewportWidth-edge?x+gap:x-gap-width)),y:Math.max(edge,Math.min(viewportHeight-height-edge,y+gap+height<=viewportHeight-edge?y+gap:y-gap-height))};
+ }
+ function connect({canvas,label,action,allowed,actionText,window,document}){
+  let point=null;
+  function hide(){label.hidden=true;}
+  function clear(){point=null;hide();}
+  function refresh(){
+   if(!point||!allowed()){hide();return;}
+   const text=actionText();if(action.textContent!==text)action.textContent=text;
+   label.hidden=false;
+   const p=position(point.x,point.y,label.offsetWidth,label.offsetHeight,window.innerWidth,window.innerHeight);
+   label.style.transform='translate('+p.x+'px,'+p.y+'px)';
+  }
+  function move(e){
+   if(e.pointerType!=='mouse'||e.buttons||document.elementFromPoint(e.clientX,e.clientY)!==canvas||!allowed()){clear();return;}
+   point={x:e.clientX,y:e.clientY};refresh();
+  }
+  canvas.addEventListener('pointermove',move);
+  canvas.addEventListener('pointerup',move);
+  canvas.addEventListener('pointerdown',clear);
+  canvas.addEventListener('pointerleave',clear);
+  canvas.addEventListener('pointercancel',clear);
+  window.addEventListener('blur',clear);
+  window.addEventListener('resize',clear);
+  document.addEventListener('visibilitychange',clear);
+  // Opening a modal or clicking a toolbar must not leave a hint over other UI.
+  document.addEventListener('pointerdown',e=>{if(e.target!==canvas)clear();},{capture:true,passive:true});
+  return {refresh,clear};
+ }
+ return {position,connect};
+})();
+if(typeof module!=='undefined')module.exports=ParkPlacementCursorHint;

@@ -1,0 +1,5 @@
+/* A compact hint beside the pointer; never blocks picking or gestures. */
+#placement-cursor-hint{position:fixed;left:0;top:0;z-index:3;pointer-events:none;display:flex;align-items:center;gap:9px;padding:5px 7px;border:1px solid #668596;border-radius:6px;background:#152638f5;color:#eaf6ff;box-shadow:0 2px 7px #10253855;font-size:11px;font-weight:600;line-height:1.25;white-space:nowrap}
+#placement-cursor-hint[hidden]{display:none!important}
+#placement-cursor-hint>span{display:flex;align-items:center;gap:4px}
+#placement-cursor-hint kbd{font:inherit;font-size:10px;padding:2px 4px;border:1px solid #7d9aa9;border-radius:3px;color:#c9e8ec;background:#233a4d}

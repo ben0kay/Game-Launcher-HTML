@@ -1,0 +1,20 @@
+'use strict';
+const assert=require('node:assert/strict');
+const H=require('../games/gpt-theme-park/ui/placement/cursor-hint.js');
+assert.deepEqual(H.position(20,30,120,25,500,400),{x:36,y:46});
+assert.deepEqual(H.position(490,390,120,25,500,400),{x:354,y:349});
+function events(){return {handlers:{},addEventListener(k,fn){this.handlers[k]=fn}}}
+const canvas=events(),window=Object.assign(events(),{innerWidth:500,innerHeight:400}),document=events(),label={hidden:true,style:{},offsetWidth:120,offsetHeight:25},action={textContent:''};
+let allowed=true,anchor=false,over=canvas;document.elementFromPoint=()=>over;
+const hint=H.connect({canvas,window,document,label,action,allowed:()=>allowed,actionText:()=>anchor?'Place':'Set start'});
+const e={pointerType:'mouse',buttons:0,clientX:20,clientY:30};
+canvas.handlers.pointermove(e);assert(!label.hidden);assert.equal(action.textContent,'Set start');
+anchor=true;hint.refresh();assert.equal(action.textContent,'Place');
+canvas.handlers.pointerdown(e);assert(label.hidden);canvas.handlers.pointerup(e);assert(!label.hidden);
+allowed=false;hint.refresh();assert(label.hidden);allowed=true;
+canvas.handlers.pointermove({...e,pointerType:'touch'});assert(label.hidden);
+canvas.handlers.pointermove({...e,buttons:2});assert(label.hidden);
+over={};canvas.handlers.pointermove(e);assert(label.hidden);over=canvas;
+canvas.handlers.pointermove(e);canvas.handlers.pointerleave();assert(label.hidden);
+canvas.handlers.pointermove(e);window.handlers.blur();assert(label.hidden);
+console.log('Desktop path hint: position, clamping, phase labels, gestures, touch, cancel and blur verified.');
