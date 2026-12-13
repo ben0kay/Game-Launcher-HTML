@@ -6,9 +6,22 @@ function create(canvas,mini,world,camera){
  const layer=document.createElement('canvas'),selection=document.createElement('canvas'),overview=document.createElement('canvas');
  layer.width=selection.width=mesh.rw;layer.height=selection.height=mesh.rh;overview.width=W;overview.height=H;
  const lc=layer.getContext('2d'),sc=selection.getContext('2d'),oc=overview.getContext('2d'),cells=mesh.cells,rw=mesh.rw,rh=mesh.rh,g=world.grid,paletteCache=new Map();
+ const background='rgb('+root.StarfallConfig.themes[world.theme].deep.join(',')+')';
  let mode='political',selected=null,labels=true,dpr=1,pending=false,destroyed=false;
  const labelPoints=world.sectors.map((s,index)=>({s,index,p:mesh.project(s.x+.5,s.y+.5)}));
  function sectorAtPixel(i){const k=cells[i];return k>=0?g[k]:-1;}
+ // Bilinear albedo filtering in world coordinates (not screen-space blur).
+ // Do not mix different water classes or political owners across a border.
+ function sample(lookup,k,wx,wy,channel,political){
+  const x=wx-.5,y=wy-.5,x0=Math.floor(x),y0=Math.floor(y),u=x-x0,v=y-y0,water=world.water[k],s=g[k];
+  let value=0,weight=0;
+  for(let dy=0;dy<2;dy++)for(let dx=0;dx<2;dx++){
+   const a=x0+dx,b=y0+dy;if(a<0||b<0||a>=W||b>=H)continue;const j=b*W+a;
+   if(world.water[j]!==water||(political&&s>=0&&style.sectorOwners[g[j]]!==style.sectorOwners[s]))continue;
+   const w=(dx?u:1-u)*(dy?v:1-v);weight+=w;value+=lookup[j*3+channel]*w;
+  }
+  return weight>0?value/weight:lookup[k*3+channel];
+ }
  function bake(){
   const political=mode==='political',lookup=new Uint8ClampedArray(W*H*3);
   for(let i=0;i<W*H;i++)lookup.set(style.pixel(i,political),i*3);
@@ -18,8 +31,8 @@ function create(canvas,mini,world,camera){
    for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){
     const i=y*rw+x,k=cells[i];if(k<0)continue;const s=g[k],east=x<rw-1?sectorAtPixel(i+1):-1,south=y<rh-1?sectorAtPixel(i+rw):-1;
     const edge=s>=0&&((east>=0&&east!==s)||(south>=0&&south!==s)),major=edge&&((east>=0&&style.sectorOwners[east]!==style.sectorOwners[s])||(south>=0&&style.sectorOwners[south]!==style.sectorOwners[s]));
-    const c=edge?style.pixel(k,political,true,major):null,j=k*3;
-    a[i*4]=c?c[0]:lookup[j];a[i*4+1]=c?c[1]:lookup[j+1];a[i*4+2]=c?c[2]:lookup[j+2];a[i*4+3]=255;
+    const c=edge?style.pixel(k,political,true,major):null,wx=(x+.5)/mesh.quality,wy=mesh.surfaceY[i];
+    for(let ch=0;ch<3;ch++)a[i*4+ch]=c?c[ch]:sample(lookup,k,wx,wy,ch,political);a[i*4+3]=255;
    }paletteCache.set(mode,img);lc.putImageData(img,0,0);
   }
   const im=oc.createImageData(W,H),a=im.data;for(let i=0;i<W*H;i++){a[i*4]=lookup[i*3];a[i*4+1]=lookup[i*3+1];a[i*4+2]=lookup[i*3+2];a[i*4+3]=255;}oc.putImageData(im,0,0);
@@ -30,10 +43,10 @@ function create(canvas,mini,world,camera){
    a[i*4]=255;a[i*4+1]=232;a[i*4+2]=151;a[i*4+3]=edge?245:27;}sc.putImageData(im,0,0);
  }
  function draw(){pending=false;if(destroyed)return;const {w,h}=camera.viewport,o=camera.screen(0,0),z=camera.scale;
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#0b1728';ctx.fillRect(0,0,w,h);ctx.save();ctx.translate(o.x,o.y);ctx.scale(z,z);ctx.imageSmoothingEnabled=true;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle=background;ctx.fillRect(0,0,w,h);ctx.save();ctx.translate(o.x,o.y);ctx.scale(z,z);ctx.imageSmoothingEnabled=true;
   ctx.drawImage(layer,0,0,mesh.width,mesh.height);if(selected)ctx.drawImage(selection,0,0,mesh.width,mesh.height);ctx.restore();
   if(labels){ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='600 10px system-ui';ctx.lineJoin='round';ctx.lineWidth=3;ctx.strokeStyle='#0b1320';ctx.fillStyle='#e9edf2';const occupied=[];
-   for(const {s,index,p} of labelPoints){if(camera.ratio<1.2&&s!==selected&&s.area<Math.max(220,W*H/world.sectors.length*.55))continue;
+   for(const {s,index,p} of labelPoints){if(camera.ratio<1.35&&s!==selected&&s.area<Math.max(240,W*H/world.sectors.length*.72))continue;
     const k=mesh.pick(p.x,p.y);if(s!==selected&&(k<0||g[k]!==index))continue;const q=camera.screen(p.x,p.y);if(q.x<10||q.y<10||q.x>w-10||q.y>h-10)continue;
     const half=ctx.measureText(s.name).width/2+4;if(s!==selected&&occupied.some(o=>Math.abs(q.y-o.y)<14&&Math.abs(q.x-o.x)<half+o.half))continue;
     occupied.push({x:q.x,y:q.y,half});ctx.strokeText(s.name,q.x,q.y);ctx.fillText(s.name,q.x,q.y);

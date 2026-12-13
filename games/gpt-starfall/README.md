@@ -1,12 +1,12 @@
-# GPT Starfall v0.2.0
+# GPT Starfall v0.2.1
 
 Standalone browser-based planetary conquest foundation, inspired by the Perchance [Starfall — Alien Conquest](../imperium-offline.html) game. Play [here](index.html) through a static HTTP server or Ben's Arcade. No external runtime dependencies or build step.
 
 ## Current build
 
-Main menu with version notes, seed entry/random seed, Verdant or Xenon theme, and 60/100/160 territory presets. Fixed-seed Test World. Orthographic 42-degree 3D triangulated heightfield, snow-capped ranges, inland lakes, ravines and shaded dark green/purple Xenon terrain, irregular Voronoi territories, six original faction identities, political and terrain views, names, minimap and sector inspection (owner, terrain, area, coastal access, neighbours). Drag/wheel or touch pinch, keyboard pan/zoom, fit and territory dropdown. The CPU depth-rasterized mesh caches the terrain image and visible world-cell IDs; pan/zoom composites the cached image without remeshing. Xenon is the default.
+Main menu with version notes, seed entry/random seed, Verdant or Xenon theme, and 60/100/160 territory presets. Fixed-seed Test World. Orthographic 34.4-degree 3D triangulated heightfield, with a continental height scale of 24 rather than 88, snow-capped ranges, inland lakes, ravines and shaded teal moss, muted lavender and blue-gray rock, with brighter coastal waters, irregular Voronoi territories, six original faction identities, political and terrain views, names, minimap and sector inspection (owner, terrain, area, coastal access, neighbours). Drag/wheel or touch pinch, keyboard pan/zoom, fit and territory dropdown. The CPU depth-rasterized mesh caches the terrain image and visible world-cell IDs; pan/zoom composites the cached image without remeshing. STAR-02B follows the original Perchance 300:4800 height-to-world ratio, with wider relief, thinner political tint, world-space interpolated albedo and ocean edge blending. It does not port the original Three.js renderer. Xenon is the default.
 
-This is a map exploration prototype, not a finished conquest campaign. Terrain appearance remains subject to visual tuning. Fixed-angle projection is implemented; free orbit, GPU rendering, configurable rivers, world forge detail, local battles, turns, economy, diplomacy, AI, armies and persistent saves are not implemented. Generation version 2 changes geography for old seeds; no campaign saves exist yet. A seed recreates the map, not a saved campaign.
+This is a map exploration prototype, not a finished conquest campaign. Terrain appearance remains subject to visual tuning. Fixed-angle projection is implemented; free orbit, GPU rendering, configurable rivers, world forge detail, local battles, turns, economy, diplomacy, AI, armies and persistent saves are not implemented. Generation version 3 changes geography for old seeds; no campaign saves exist yet. A seed recreates the map, not a saved campaign.
 
 ## Source layout
 

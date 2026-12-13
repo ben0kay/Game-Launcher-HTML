@@ -18,7 +18,7 @@ assert.equal(R.hash('abc'),R.hash('abc'));
 console.log('GPT Starfall generation, adjacency, selection and camera checks passed.');
 
 const T=require('../games/gpt-starfall/world/terrain.js'), M=require('../games/gpt-starfall/rendering/terrain-mesh.js'), P=require('../games/gpt-starfall/rendering/terrain-style.js');
-const w=W.generate({seed:C.defaultSeed,count:100});assert.equal(w.theme,'xenon');assert.equal(w.generationVersion,2);
+const w=W.generate({seed:C.defaultSeed,count:100});assert.equal(w.theme,'xenon');assert.equal(w.generationVersion,3);
 assert.ok(w.water.some(x=>x===2),'inland lake');assert.ok(w.water.some(x=>x===1),'ocean');assert.ok(w.elevation.some(h=>h>C.snowline),'snow elevations');assert.ok(w.ravines.some(x=>x>.6),'ravines');
 for(let i=0;i<w.grid.length;i++)assert.equal(w.grid[i]<0,w.water[i]>0);
 const inland=T.classifyWater(new Float32Array([0,0,0,0,0,0,1,1,1,0,0,1,0,1,0,0,1,1,1,0,0,0,0,0,0]),5,5,.12);assert.equal(inland[12],2);assert.equal(inland[0],1);
@@ -27,3 +27,14 @@ let correct=0;for(const s of w.sectors){const q=mesh.project(s.x+.5,s.y+.5),i=me
 const flat={width:8,height:8,elevation:new Float32Array(64).fill(C.seaLevel)},f=M.create(flat,3);for(let y=0;y<8;y++)for(let x=0;x<8;x++){const q=f.project(x+.5,y+.5);assert.equal(f.pick(q.x,q.y),y*8+x);}
 const palette=P.create(w);assert.equal(palette.colors.length,w.width*w.height*3);assert.ok(palette.pixel(0).every(Number.isFinite));
 console.log('STAR-02 terrain, lake classification, mesh projection, picking and materials checks passed.');
+
+// Keep continental relief close to the original 300/4800 world ratio.
+assert.ok(C.relief.heightScale/Math.sqrt(C.width*C.height)<.085,'avoid towering mountains');
+assert.ok(C.relief.pitch>=30&&C.relief.pitch<=40);
+assert.ok(mesh.surfaceY.every(Number.isFinite));
+const snow=w.elevation.filter(h=>h>C.snowline).length,land=w.water.filter(x=>x===0).length;
+assert.ok(snow/land<.25,'snow should be restricted to high country');
+assert.ok(w.water[0]===1&&w.water[w.width-1]===1,'ocean corners');
+console.log('STAR-02B proportion and surface interpolation checks passed.');
+
+for(const seed of ['starfall-test','different','large','xenon-77','42']){const w=W.generate({seed,count:100});const snow=w.elevation.filter(h=>h>C.snowline).length,land=w.water.filter(v=>v===0).length;assert.ok(snow>0&&snow/land<.25,seed+' snow coverage');}

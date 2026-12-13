@@ -9700,9 +9700,9 @@ const GAMES = [
     "roadmapPath": "games/gpt-starfall/ROADMAP.md",
     "guidePath": "games/gpt-starfall/AGENTS.md",
     "ideasInstructionPrefix": "Read and follow the root AGENTS.md and games/gpt-starfall/AGENTS.md before modifying this game.",
-    "updatedAt": "2026-12-13T14:18:59.944Z",
-    "description": "Explore a raised alien world with snow-capped ranges, dark Xenon moss, purple terrain, lakes and faction territories.",
-    "summary": "GPT recreation of Starfall — Alien Conquest with an angled 3D heightfield, seeded terrain, inland lakes, ravines, six factions and strategic map inspection. Xenon is the default theme; campaign systems remain planned.",
+    "updatedAt": "2026-12-13T14:32:29.190Z",
+    "description": "Explore an angled alien world with broad snowy ranges, teal moss, lavender terrain, lakes and faction territories.",
+    "summary": "GPT recreation of Starfall — Alien Conquest with an angled 3D heightfield, original-inspired continental relief, teal and violet Xenon terrain, inland lakes, ravines and six factions. Campaign systems remain planned.",
     "infoStats": [
       {
         "value": "6",
@@ -9722,7 +9722,7 @@ const GAMES = [
         "title": "World generation",
         "items": [
           "Seeded maps — Enter a seed or generate a random one; choose 60, 100 or 160 territories.",
-          "Verdant and Xenon — Dark green and violet alien biomes in Xenon, mountain ranges, snow caps, inland lakes and ravines on deterministic terrain."
+          "Verdant and Xenon — Teal moss and lavender alien terrain in Xenon, broader mountain ranges, high-altitude snow, bright coastal water, inland lakes and ravines on deterministic terrain."
         ]
       },
       {
@@ -9730,7 +9730,7 @@ const GAMES = [
         "items": [
           "Six factions — Vanguard Compact, Mycel Collective, Meridian Exchange, Halcyon Array, Helion Dominion and Freeholds.",
           "Sector intelligence — Inspect faction, terrain, area, coastal access and adjacent sectors.",
-          "Camera — Angled 3D heightfield; drag, wheel, pinch, keyboard pan/zoom, fit and minimap; switch political and terrain views."
+          "Camera — Original-inspired 34.4° angled 3D heightfield; drag, wheel, pinch, keyboard pan/zoom, fit and minimap; switch political and terrain views."
         ]
       },
       {

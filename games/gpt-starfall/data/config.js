@@ -1,7 +1,7 @@
 'use strict';
 // Authoritative generation and art defaults.
 (function(root){const config={
-  "version": "0.2.0",
+  "version": "0.2.1",
   "defaultSeed": "424242",
   "width": 384,
   "height": 240,
@@ -89,44 +89,44 @@
     "xenon": {
       "name": "Xenon",
       "water": [
-        30,
-        62,
-        77
+        55,
+        145,
+        156
       ],
       "deep": [
-        11,
-        20,
-        41
+        12,
+        32,
+        53
       ],
       "low": [
-        42,
-        71,
-        59
+        49,
+        121,
+        100
       ],
       "alternate": [
-        73,
-        56,
-        89
+        111,
+        89,
+        139
       ],
       "high": [
-        77,
-        79,
-        87
+        112,
+        101,
+        128
       ],
       "peak": [
-        202,
-        222,
-        232
+        216,
+        236,
+        250
       ],
       "shore": [
-        82,
-        93,
-        91
+        176,
+        175,
+        190
       ],
       "rock": [
-        71,
-        66,
-        84
+        90,
+        104,
+        134
       ]
     }
   },
@@ -136,14 +136,14 @@
     "mountain": "Mountains",
     "coastal": "Coastal plains"
   },
-  "generationVersion": 2,
+  "generationVersion": 3,
   "defaultTheme": "xenon",
   "seaLevel": 0.12,
-  "snowline": 0.79,
+  "snowline": 0.82,
   "relief": {
-    "pitch": 42,
-    "heightScale": 88,
-    "rasterScale": 3,
-    "maxElevation": 1.28
+    "pitch": 34.4,
+    "heightScale": 24,
+    "rasterScale": 4,
+    "maxElevation": 1.02
   }
 };if(typeof module==='object'&&module.exports)module.exports=config;else root.StarfallConfig=config;})(globalThis);

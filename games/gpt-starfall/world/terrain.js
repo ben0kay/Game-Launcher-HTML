@@ -11,19 +11,22 @@
   for(let i=0;i<water.length;i++)if(!water[i]&&h[i]<=level)water[i]=2;return water;
  }
  function generate(seed){
-  const h=new Float32Array(W*H),moisture=new Float32Array(W*H),ravines=new Float32Array(W*H),key=seed+"/terrain",rng=R.random(seed+"/relief-v2"),lr=R.random(seed+"/lakes-v2"),land=[];
+  const h=new Float32Array(W*H),moisture=new Float32Array(W*H),ravines=new Float32Array(W*H),key=seed+"/terrain",rng=R.random(seed+"/relief-v3"),lr=R.random(seed+"/lakes-v3"),land=[];
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
    const i=y*W+x,u=(x/(W-1)-.5)*2,v=(y/(H-1)-.5)*2,coast=Math.hypot(u/.87,v/.84);
-   h[i]=.66-.59*coast+(R.noise(key,x/62,y/62)-.5)*.56+(R.noise(key,x/17,y/17)-.5)*.17+Math.max(0,R.noise(key+"/ridge",x/35,y/35)-.54)*.55;
+   const warp=(R.noise(key+'/coast',x/47,y/47)-.5)*.13;
+   h[i]=.59-.55*coast+(R.noise(key,x/75,y/75)-.5)*.52+(R.noise(key,x/24,y/24)-.5)*.14+Math.max(0,R.noise(key+'/ridge',x/46,y/46)-.50)*.30+warp;
+   // Keep the far world edges in deep water rather than slicing land at the map boundary.
+   h[i]-=(1-smooth(0,19,Math.min(x,y,W-1-x,H-1-y)))*.35;
    moisture[i]=.72*R.noise(key+"/biome",x/46,y/46)+.28*R.noise(key+"/biome-detail",x/13,y/13);if(h[i]>.28)land.push(i);
   }
   // Independent feature streams keep campaign random draws isolated.
   const peaks=[],lakes=[];
-  for(let j=0;j<12&&land.length;j++){
+  for(let j=0;j<16&&land.length;j++){
    let best=-1,score=-1;
-   for(let n=0;n<80;n++){const i=land[Math.floor(rng()*land.length)],x=i%W,y=(i/W)|0;if(h[i]<.32)continue;
+   for(let n=0;n<80;n++){const i=land[Math.floor(rng()*land.length)],x=i%W,y=(i/W)|0;if(h[i]<.29)continue;
     const d=peaks.length?Math.min(...peaks.map(p=>Math.hypot(x-p.x,y-p.y))):40,s=Math.min(d,55)*(.6+h[i]);if(s>score){score=s;best=i;}}
-   if(best<0||score<7)break;const angle=rng()*Math.PI;peaks.push({x:best%W,y:(best/W)|0,r:14+rng()*19,amplitude:.56+rng()*.31,cs:Math.cos(angle),sn:Math.sin(angle)});
+   if(best<0||score<7)break;const angle=rng()*Math.PI;peaks.push({x:best%W,y:(best/W)|0,r:18+rng()*23,amplitude:.15+rng()*.17,cs:Math.cos(angle),sn:Math.sin(angle)});
   }
   for(let j=0;j<3;j++){
    let best=null,score=-1;
@@ -38,10 +41,10 @@
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
    const i=y*W+x,base=h[i];if(base<=sea)continue;
    const mask=smooth(sea,sea+.18,base),fine=R.noise(key+"/crags",x/5,y/5),micro=R.noise(key+"/micro",x/2.2,y/2.2);let rise=0;
-   for(const p of peaks){const dx=x-p.x,dy=y-p.y,a=dx*p.cs+dy*p.sn,b=-dx*p.sn+dy*p.cs,d=Math.hypot(a/(p.r*1.3),b/(p.r*.65));if(d<2.1)rise+=p.amplitude*Math.exp(-d*d*2.8)*(.72+.28*fine);}
+   for(const p of peaks){const dx=x-p.x,dy=y-p.y,a=dx*p.cs+dy*p.sn,b=-dx*p.sn+dy*p.cs,d=Math.hypot(a/(p.r*1.55),b/(p.r*.93));if(d<2.1)rise+=p.amplitude*Math.exp(-d*d*1.65)*(.86+.14*fine);}
    const winding=R.noise(key+"/ravine",x/33,y/26)+.13*(R.noise(key+"/ravine-detail",x/12,y/12)-.5);
-   const cut=(1-smooth(.012,.07,Math.abs(winding-.5)))*smooth(.23,.55,base+rise)*mask;ravines[i]=cut;
-   let v=Math.max(sea+.002,base+mask*(rise+(fine-.5)*.065+(micro-.5)*.025)-cut*(.085+rise*.34));
+   const cut=(1-smooth(.018,.085,Math.abs(winding-.5)))*smooth(.22,.46,base+rise)*mask;ravines[i]=cut;
+   let v=Math.max(sea+.002,base+mask*(rise+(fine-.5)*.036+(micro-.5)*.013)-cut*(.035+rise*.10));
    for(const l of lakes){const dx=x-l.x,dy=y-l.y,a=dx*l.cs+dy*l.sn,b=-dx*l.sn+dy*l.cs,d=Math.hypot(a/(l.r*1.25),b/(l.r*.8))+.12*(fine-.5);
     if(d<1.7){const bowl=sea-.055+.13*d*d;v=Math.min(v,v+(bowl-v)*(1-smooth(.72,1.65,d)));}}
    h[i]=Math.min(C.relief.maxElevation,v);

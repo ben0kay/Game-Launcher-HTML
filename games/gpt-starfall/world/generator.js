@@ -43,7 +43,7 @@
     else if(!terrain.water[n]&&grid[n]!==a)neighbors[a].add(grid[n]);
    }
   }
-  sectors.forEach((s,i)=>{s.elevation/=s.area;s.terrain=s.elevation>.60?"mountain":s.elevation>.39?"highland":s.coastal?"coastal":"lowland";s.neighborIds=[...neighbors[i]].sort((a,b)=>a-b).map(j=>sectors[j].id);});
+  sectors.forEach((s,i)=>{s.elevation/=s.area;s.terrain=s.elevation>.50?"mountain":s.elevation>.32?"highland":s.coastal?"coastal":"lowland";s.neighborIds=[...neighbors[i]].sort((a,b)=>a-b).map(j=>sectors[j].id);});
   return {seed,theme,generationVersion:C.generationVersion,width:W,height:H,elevation:height,moisture:terrain.moisture,ravines:terrain.ravines,water:terrain.water,grid,sectors};
  }
  function sectorAt(world,x,y){const ix=Math.floor(x),iy=Math.floor(y);if(!Number.isFinite(ix)||!Number.isFinite(iy)||ix<0||iy<0||ix>=world.width||iy>=world.height)return null;return world.sectors[world.grid[iy*world.width+ix]]??null;}
