@@ -210,6 +210,7 @@ Play Area launched in v0.5.76 with the walk-up Mini Swing Roundabout. The catego
 
 - Add compact management tabs for age mix, average happiness, unmet needs, facility usage, departure reasons and activity demand. Show counts and percentages by age group and optionally access needs; provide readable map overlays for service shortages or comfort coverage.
 - Let players choose a family-focused, thrill-focused, relaxed or mixed park through building choices. Show practical feedback such as many tired guests or too few gentle activities, rather than mandatory age quotas. Link satisfaction to future demand and reputation carefully, with no runaway feedback loop.
+- Use Major Plan 5 Idea 24 RATING-01–03 as the single rating/reputation/demand implementation; consume the same metrics in the dashboard and existing arrivals rather than creating a second engine.
 
 ### Phase 14 — Balance, scale & regression testing
 
@@ -267,6 +268,7 @@ OPS-02: Staff Canteens serve up to 12 employees for hunger and thirst, and Staff
 
 - Enable waste generation and disposal through the shared Waste disposal tag, usable bins and facility occupancy. Add litter, bin capacity/overflow and toilet cleanliness as bounded, persistent or derived state; use existing visitor comfort and happiness effects when areas become dirty.
 - Give already-recruitable janitors shared job providers for litter collection, bin emptying and toilet cleaning. Reserve jobs once, use reachable routes and safe reassignment after breaks or access changes; add optional work zones only after the basic loop is reliable. Show neglected areas without introducing per-frame park scans. Test waste, full bins, multiple janitors, removed targets and save/load.
+- Deliver waste and bin mechanics through Major Plan 5 Idea 01 LITTER-01–06, including takeaway consumption, bounded reachable disposal, tile-aggregated litter, existing janitor jobs and normalized cleanliness. Retain toilet cleaning as an additional OPS-05 job on the same foundation; expose cleanliness to Idea 24 without duplicating rating or arrivals.
 
 ### Phase 6 — Staff happiness, training & retention (OPS-06)
 
@@ -456,9 +458,58 @@ Rising construction walls (v0.5.74): shared reversible staggered temporary wall 
 
 Single building placement (v0.5.75): automatically return to park browsing after a successful new building, retaining continuous path/scenery placement and map marker shortcuts for ride setup.
 
-## Major Plan 5 — Expanded Park Life & Attractions (POV planning)
+## Major Plan 5 — Expanded Park Life & Attractions
 
-The full ideas list remains in the Arcade catalogue. Idea 03 — Selected person POV camera contains five ordered subphases. POV-01 shipped in v0.5.175 and POV-02 was completed in v0.5.184.
+The full ideas list remains in the Arcade catalogue. Idea 01 details OPS-05 waste and janitor work; Idea 24 owns park rating and demand. Idea 03 — Selected person POV camera contains five ordered subphases. POV-01 shipped in v0.5.175 and POV-02 was completed in v0.5.184.
+
+### Idea 01 — Visitor litter & disposal bins
+
+**Planned** · `gpt-park-extra-01`
+
+- After consuming food or drinks, visitors look for a nearby reachable bin with free capacity; if none is available, they may drop litter. Give bins fill levels and visible trash, and connect litter/bin-emptying jobs to the existing janitor system and local guest cleanliness/happiness. Avoid litter spam and keep pathing inexpensive.
+- Implement the ordered LITTER-01–06 subphases as the detailed delivery of Major Plan 3 OPS-05; use one waste system. Park rating and attendance are owned by Idea 24.
+
+#### LITTER-01 — Takeaway consumption
+
+**Planned** · `litter-01`
+
+- Declare reusable takeaway consumption duration, waste quantity and need-relief behavior in food/drink service metadata. On successful paid service, guests carry and consume purchases while continuing their ordinary walking; no eating/drinking animation, extra mesh or stationary queue. Restaurants and other seated dining retain their existing service and create no visitor-carried waste.
+- Use elapsed simulation time and existing needs/service completion hooks; apply purchased relief exactly once, preserve urgent needs and safe departure, and create exactly one disposal obligation per finished item. Keep simultaneous food/drink and saved or interrupted consumption bounded.
+
+#### LITTER-02 — Nearby bins & disposal
+
+**Planned** · `litter-02`
+
+- Activate existing waste-disposal-tagged bins via shared asset, access and reservation contracts. At consumption completion (or next safe public-path opportunity), search only within a configurable short reachable walking distance; reserve capacity in the closest usable bin and resume the previous plan after disposal.
+- Use cached spatial candidates and existing routes; exclude full, disconnected or removed bins. Release invalid claims, allow at most one bounded retry, and drop waste if no suitable bin is reachable. Never stall an urgent departure or send visitors across the park for a bin.
+
+#### LITTER-03 — Ground litter & bin capacity
+
+**Planned** · `litter-03`
+
+- Record dropped waste on the current safe public path with one bounded aggregate per tile, capped visual intensity and stable job keys. Show simple paper/cup litter meshes using cached chunked or batched rendering, with no physics or separate draw call per item.
+- Track bin fill, available capacity and full state; show fullness in the existing inspector and visual indicator. A full bin is unavailable; no automatic litter generation from fullness alone. Persist counts and pending waste safely; handle demolished paths/bins and legacy saves.
+
+#### LITTER-04 — Janitor cleaning jobs
+
+**Planned** · `litter-04`
+
+- Register litter collection and bin emptying with the existing staff job dispatcher and already recruitable janitors. Use one exclusive claim per target, reachable access, bounded priority by severity/distance and qualification-based work durations.
+- Clean ground deposits and empty bins through authoritative state changes; preserve welfare breaks, payroll, job cancellation, dismissal and interrupted work. No second staff controller. Add toilet cleaning through the same job contract as a separate follow-up within OPS-05.
+
+#### LITTER-05 — Park cleanliness & visitor reaction
+
+**Planned** · `litter-05`
+
+- Calculate a 0–100 cleanliness metric from ground litter and full bins, normalized to usable public path area/traffic and bounded against dilution; expose local hotspots and counts. Keep toilet cleanliness extensible for the OPS-05 follow-up.
+- Apply modest localized happiness effects through existing visitor outcome/comfort hooks with cooldowns; avoid per-frame global scans and duplicate penalties. Maintain incremental counters and slow park-time score updates. Expose cleanliness to Idea 24 without embedding rating or arrival rules here.
+
+#### LITTER-06 — Inspection, balancing & scale tests
+
+**Planned** · `litter-06`
+
+- Add compact bin and cleanliness readouts, janitor job status, optional dirty-area overlay and actionable warnings via existing inspectors/dashboard. Make distances, timings, capacity, litter quantities and mood effects data-driven.
+- Test no bins, full bins, dense kiosks, seated dining, simultaneous purchases, unreachable targets, closing, multiple janitors, save/load and 1,000–5,000 visitor stress cases. Keep one-shot decisions, bounded tile records, revision-based visuals and no recurring per-guest bin scans.
 
 ### POV-01 — Perspective camera foundation
 
@@ -508,6 +559,34 @@ Idea 04 (improved ride cameras) should reuse this foundation.
 
 - Add small, coherent fantasy, spooky and space-themed collections of rides, shops and scenery using the existing asset, model, construction, service and motion registries. Start with visual variants and a few distinct attractions rather than duplicating simulation or creating a new theme engine.
 - Coordinate new content with Plan 2 attraction suitability, Plan 3 research/unlocks and existing Plan 5 aquarium, dinosaur, seasonal and show ideas. Reuse shared gameplay and material contracts, retain stable asset IDs and saved footprints, and validate build access, preview, animation, guest use and mobile rendering. No compulsory theme bonuses or duplicated content.
+
+### Idea 24 — Park rating, reputation & visitor demand
+
+**Planned** · `gpt-park-extra-24`
+
+- Introduce a shared park rating derived from cleanliness (Idea 01 / OPS-05), visitor satisfaction and future extensible quality factors. Reuse Major Plan 2 Phase 13 and Idea 22 arrival foundations; no parallel visitor spawning or reputation model.
+- Use a smoothed reputation to influence normal future attendance, preserving admission limits, parking/coach capacity, opening/closing and population limits. Implement in order after LITTER-05; use neutral defaults when a metric is unavailable.
+
+#### RATING-01 — Shared park rating foundation
+
+**Planned** · `rating-01`
+
+- Create an extensible 0–100 rating with data-driven weighted components; start with cleanliness and guest satisfaction, using neutral values for insufficient samples. Future ride reliability, attraction variety, service coverage and value may register components rather than add hardcoded branches.
+- Update at a slow park-time cadence, reuse existing metrics, clamp scores and avoid double-counting litter-related happiness or rewarding empty parks. Do not change arrivals yet.
+
+#### RATING-02 — Reputation & attendance demand
+
+**Planned** · `rating-02`
+
+- Smooth rating into a longer-term reputation; apply a bounded configurable multiplier to the existing normal arrival schedule only. Higher reputation increases future arrivals and lower reputation reduces them without eliminating baseline attendance.
+- Preserve transport seats, parking, park admission/population caps, age mix, debug injection and closing rules. Use neutral legacy defaults, bounded changes and hysteresis/smoothing to prevent oscillations, runaway feedback or sudden crowds.
+
+#### RATING-03 — Management feedback & balancing
+
+**Planned** · `rating-03`
+
+- Show current rating, cleanliness, satisfaction, reputation trend, demand modifier and main improvement opportunities in the shared management dashboard. Use incremental metrics and existing UI cadence.
+- Test clean versus dirty parks, janitor recovery, sparse/empty parks, full transport capacity, closure, saves and long simulated periods; verify stable demand and desktop/mobile performance. Add other rating factors only when supported by measured gameplay.
 
 ## Major Plan 6 — Graphics, Lighting & Visual Polish
 
