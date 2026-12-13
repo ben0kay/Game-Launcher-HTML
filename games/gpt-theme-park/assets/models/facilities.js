@@ -260,6 +260,74 @@ const ParkFacilityModels=(()=>{
    }
   }
  }
+
+ // Staff welfare shells: no visitor service, seating reservation or need relief
+ // until OPS-02 registers the staff welfare activity. Shared generic assembly.
+ const welfareGlyphs={
+  A:['010','101','111','101','101'],C:['111','100','100','100','111'],
+  E:['111','100','110','100','111'],F:['111','100','110','100','100'],
+  N:['101','111','111','111','101'],O:['111','101','101','101','111'],
+  S:['111','100','111','001','111'],T:['111','010','010','010','010'],
+  W:['101','101','111','111','101']
+ };
+ function welfareSign(x,y,z,label,pixel){
+  const width=(label.length*4-1)*pixel;
+  for(let i=0;i<label.length;i++){
+   const glyph=welfareGlyphs[label[i]];if(!glyph)continue;
+   for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(glyph[r][c]==='1'){
+    const X=x-width/2+(i*4+c)*pixel,Y=y+(4-r)*pixel;
+    quad([X,Y,z],[X+pixel*.9,Y,z],[X+pixel*.9,Y+pixel*.9,z],[X,Y+pixel*.9,z],'#f6edda');
+   }
+  }
+ }
+ function staffWelfareShell(x,z,{w,d,wallHeight,accent,label,windows}){
+  const dark='#354d55',cream='#dedbd0',glass=surface('#82aeb5','glass'),metal=surface('#a2b0ad','paintedMetal');
+  const front=d/2-.95,depth=d-.95;
+  box(x,.025,z,w-.22,.12,d-.22,'#b5b5a9');
+  box(x,.145,z-.40,w-.56,wallHeight,depth-.20,cream);
+  box(x,.145,z-.40,w-.48,.35,depth-.12,accent);
+  // Recessed-looking central door, framed and marked for employees.
+  box(x,.26,z+front,1.30,2.12,.13,dark);
+  box(x,.32,z+front+.08,1.10,1.98,.07,glass);
+  box(x,.32,z+front+.125,.055,1.98,.035,metal);
+  box(x+.39,1.17,z+front+.13,.055,.24,.045,'#d9bd80');
+  box(x+ .81,1.25,z+front+.08,.13,.23,.08,dark);
+  box(x+.81,1.39,z+front+.13,.07,.055,.025,'#a0d99a');
+  for(const side of [-1,1]){
+   if(windows){
+    for(const offset of [1.70,2.80]){
+     box(x+side*offset,.83,z+front,1.0,1.22,.12,dark);
+     box(x+side*offset,.91,z+front+.07,.85,1.06,.06,glass);
+     box(x+side*offset,1.41,z+front+.11,.87,.045,.035,metal);
+    }
+   }else{
+    box(x+side*1.25,1.72,z+front,.56,.42,.11,dark);
+    box(x+side*1.25,1.77,z+front+.065,.44,.32,.05,'#96b7b6');
+   }
+   box(x+side*.88,.145,z+front+.54,.10,2.16,.10,dark);
+  }
+  const roofY=.145+wallHeight;
+  box(x,roofY,z-.40,w-.28,.18,depth+.08,dark);
+  box(x,roofY+.18,z-.40,w-.48,.10,depth-.18,accent);
+  box(x,2.31,z+front+.40,2.08,.14,.91,dark);
+  box(x,2.45,z+front+.40,2.08,.06,.91,accent);
+  box(x,2.53,z+front+.09,w-.80,.42,.12,dark);
+  welfareSign(x,2.60,z+front+.16,label,label.length>8?.065:.070);
+ }
+ function staffCanteen(x,z){
+  staffWelfareShell(x,z,{w:8,d:6,wallHeight:2.85,accent:'#648d76',label:'STAFF CANTEEN',windows:true});
+  // Rooftop kitchen extractor and subdued staff colour scheme.
+  box(x-2.24,3.275,z-1.12,1.26,.35,.87,'#a2b0ad');
+  for(const u of [-.39,-.13,.13,.39])box(x-2.24+u,3.625,z-1.12,.09,.095,.62,'#354d55');
+  for(const side of [-1,1]){
+   box(x+side*2.78,.145,z+2.49,1.18,.25,.51,'#73867e');
+   box(x+side*2.78,.395,z+2.49,1.02,.18,.40,'#78965c');
+  }
+ }
+ function staffRestroom(x,z){
+  staffWelfareShell(x,z,{w:4,d:4,wallHeight:2.55,accent:'#528590',label:'STAFF WC',windows:false});
+  box(x+.85,2.975,z-.87,.65,.205,.61,'#9bafb0');
+ }
  function legacyStaffLounge(x,z,part,paving){
   if(part!=='track'){
   box(x,.03,z,3.76,.13,3.70,'#b9af9a');
@@ -290,6 +358,8 @@ const ParkFacilityModels=(()=>{
   for(const offset of [-.44,0,.44])box(x+offset,2.10,z+1.74,.23,.12,.06,'#f4cf75');
    }
   return {restroomSign,restroom,models:{
+   staff_canteen:{build:({x,z})=>staffCanteen(x,z)},
+   staff_restroom:{build:({x,z})=>staffRestroom(x,z)},
    staff_lounge:{build:({x,z,part})=>staffLounge(x,z,part)},
    staff_lounge_legacy:{build:({x,z,part,paving})=>legacyStaffLounge(x,z,part,paving)},
    recruitment:{build:({x,z,part})=>recruitmentOffice(x,z,part)},

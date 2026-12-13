@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.229
+# GPT Theme Park — v0.5.230
+
+OPS-02 asset foundation: Staff Canteen (`staff_canteen`, 4×3, $950) and Staff Restroom (`staff_restroom`, 2×2, $450) are buildable staff-only shells in Facilities → Staff, using shared frontage, generic construction, model previews and saves. Both have descriptive need tags but no visitor `service`, `amenity`, staff rest or welfare activity definitions. Existing public toilets remain guest services. OPS-02 still owns functional staff-only occupancy, relief, routing and safe breaks. Do not use menu category Facility as an audience filter: the existing `staff-only` tag identifies employee-only assets; future shared eligibility must enforce it before destination selection and admission.
 
 ORG-03 retains the `model.js` facade. Staff data lives in `assets/staff/catalogue.js`, land rules in `simulation/land/ownership.js`, construction timing in `simulation/construction/lifecycle.js`, prices in `simulation/finance/guest-pricing.js`, footprint checks in `simulation/placement/footprint-validation.js`, and graphics and motion preferences in `persistence/settings.js`. World restoration and transactions still enter through ParkModel.
 

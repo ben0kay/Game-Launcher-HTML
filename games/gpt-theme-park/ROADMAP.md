@@ -237,6 +237,8 @@ OPS-01: simulation/staff/payroll.js owns one park-time wage ledger. Role metadat
 
 **Planned** · `gpt-park-staff-04`
 
+OPS-02 asset foundation: Staff Canteen (`staff_canteen`, 4×3, $950) and Staff Restroom (`staff_restroom`, 2×2, $450) are buildable staff-only shells in Facilities → Staff, using shared frontage, generic construction, model previews and saves. Both have descriptive need tags but no visitor `service`, `amenity`, staff rest or welfare activity definitions. Existing public toilets remain guest services. OPS-02 still owns functional staff-only occupancy, relief, routing and safe breaks. Do not use menu category Facility as an audience filter: the existing `staff-only` tag identifies employee-only assets; future shared eligibility must enforce it before destination selection and admission.
+
 - Introduce staff-only toilet/handwashing and appropriate food/drink relief using the existing needs and facility-service contracts; reuse the working Staff Lounge for rest. Give staff a separate occupancy/reservation policy and reachable access, without mixing guest and staff queues or duplicating needs logic.
 - Workers seek relief between safe jobs, preserve interrupted assignments and return through the shared dispatcher. Handle full/disconnected facilities and display practical warnings. Test welfare, safe breaks, access loss, dismissal, saved needs and mobile inspection.
 
