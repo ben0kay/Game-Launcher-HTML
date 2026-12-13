@@ -364,6 +364,12 @@ v0.5.148 delivers Ferris wheel acquisition, reusable purchase requirements, perm
 
 **Planned** · `gpt-park-research-upgrades`
 
+Implementation subpasses (parent remains Planned until all are complete):
+- **RES-07A — Implemented:** validated upgrade registry, compatibility, prerequisites, additive levels, exclusive groups and stat/capability/visual descriptors; no active content.
+- **RES-07B — Planned:** effective-stat and functional capability handlers with deterministic stacking and handler-key validation.
+- **RES-07C — Planned:** registered visual attachments, material/lighting/motion variants and revision-driven cache invalidation.
+- **RES-07D — Planned:** building inspector, per-building installed IDs and active installation persistence; preserve discovery secrecy.
+
 - Apply the same two-stage research lifecycle to upgrades: scientists discover a design in Engineering or another declared field, the player acquires its blueprint once per park, then pays to install it on each eligible building. No targeted upgrade research or duplicate research engine. Define stable upgrade IDs, compatible assets/capabilities, acquisition reference, milestone requirements, installation cost, duration, effects and mutually exclusive groups in assets/progression/upgrades.js. Reserve explicit park-wide scope for later.
 - Expose an Upgrades section in the existing building inspector with undiscovered, discovered/not acquired, acquired/other requirement unmet, available, installing and installed states. Show current/proposed stats and separate blueprint and installation prices; link to shared tree or discovery inbox. Save installed IDs and active work per building and preserve during relocation. Acquisition is reusable, installation affects only that building.
 - Use a shared effective-stat calculation over existing ride/service/maintenance definitions. Validate effect keys and compatibility, keep baseline assets, prices and old buildings unchanged, and apply effects only when installation completes. Test eligibility, persistence, duplicate acquisition/installation, same-type building independence, incompatible choices and no premature stat effects.

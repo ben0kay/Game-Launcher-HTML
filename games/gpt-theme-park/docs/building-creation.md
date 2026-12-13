@@ -221,6 +221,31 @@ The ride still needs matching model and motion descriptor, appropriate seat acce
 Use the existing `staff_lounge`, `recruitment` and `research_centre` definitions for their distinct capabilities; a generic staff tag does not create a new job. If the user asks for a locked building, add the appropriate gate from 1D, not a separate lock implementation.
 
 
+### 1E. Building upgrade definitions (RES-07A)
+
+Author upgrade data separately in [assets/progression/upgrades.js](../assets/progression/upgrades.js). The shared registry is exposed as `ParkModel.upgrades`. Do not duplicate the building asset or research system. No live upgrades are registered until effect handlers and installation work are ready.
+
+Example (schema only; the blueprint and effect handlers must be authored in their own registries before activation):
+
+```js
+reinforced_machinery: {
+  name: 'Reinforced machinery',
+  description: 'Reduces wear and reinforces the machinery housing.',
+  blueprint: 'engineering_reinforced_machinery',
+  compatibility: {traits: {'capabilities.maintenance': 'condition'}},
+  installation: {cost: 1200, duration: 90},
+  effects: {stats: {conditionDecayMultiplier: 0.8}, visuals: ['reinforced_supports']}
+}
+```
+
+- Stable snake_case upgrade ID; nonblank name and description; blueprint must identify existing research with a nonnegative safe-integer acquisition fee.
+- Compatibility: `assets` is an optional list of existing asset IDs; `traits` is an optional object of own-property paths such as `ride: true`, `track: true`, or `'capabilities.maintenance': 'condition'`. All traits must match; explicit IDs are additional alternatives. True means present and not false/null; other scalar values compare exactly. Empty or unmatched selectors are rejected. Prefer traits for reusable upgrades.
+- `requirements` optionally uses the existing research/blueprint/milestone ALL/ANY contract. `requiresInstalled` is a list of upgrade IDs that must already be installed on this same building. Unknown IDs, cycles and incompatible prerequisite chains are rejected.
+- Optional `family` and positive integer `level` are additive tiers with unique family/level pairs; level 2+ must directly require the previous level. Optional `exclusiveGroup` prevents installing alternatives together. Levels do not replace earlier upgrades; RES-07B must define stacking for the selected effects.
+- `installation.cost` is a nonnegative safe integer; `installation.duration` is positive finite game minutes. Installation scheduling and mechanic work come later.
+- `effects.stats` maps named effect keys to finite numbers; `effects.capabilities` and `effects.visuals` are arrays of unique registered-style IDs. RES-07A validates descriptor shape only, not handler existence or application. RES-07B/C must reject unknown handler IDs before enabling real upgrades. New track pieces, actual gameplay handlers and visual attachments need their respective feature implementations.
+- `all`, `get(id)` and `forAsset(assetId)` expose immutable definition metadata for engine use. `status(assetId,id,progress,installedIds)` checks compatible asset, discovery, acquisition, park requirements, installed prerequisites and exclusivity. It is not a purchase or installation transaction and does not check cash or active work. The UI must conceal undiscovered designs; no raw registry data should be exposed directly to the player. Save schema is unchanged in RES-07A.
+
 ## 2. Model and art
 
 Add a descriptor to the relevant family in `assets/models/`. The registry resolves `capabilities.model` first and otherwise uses the stable asset ID. A family can return several builders, including save-only variants. New entries in an existing family require no scene changes. If a family needs a new script, load it before `scene.js`, include it in the offline precache, and pass its descriptors to the registry at startup.

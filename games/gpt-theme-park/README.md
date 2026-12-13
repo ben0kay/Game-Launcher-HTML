@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.159
+# GPT Theme Park — v0.5.160
+
+RES-07A: the empty live catalogue in `assets/progression/upgrades.js` and validated read-only registry in `simulation/progression/upgrade-registry.js` expose `ParkModel.upgrades`. Multiple compatible upgrades, stable IDs, purchased blueprint references, shared progression requirements, explicit installed prerequisites, additive family levels and exclusive groups are supported. Stat/capability/visual descriptors are metadata only until RES-07B/C implement validated effect handlers; no live research or save changes. RES-07D owns per-building installation state/UI and RES-08 owns the first live retrofit.
 
 SCENERY-RANDOM-01: the placement toolbar offers a session-local Randomize toggle for square-footprint Scenery-tagged objects. Each cell receives a stable cosmetic yaw offset in [0,360) degrees and a height multiplier in [0.9,1.1]. Single placement and drag rows use the same seeded per-cell variation. Normal grid rotation, costs and footprints remain unchanged; rectangular scenery is excluded. The shared placed-model renderer applies the transform once when building meshes, corrects normals, and composes with growth/drop effects. Functional bench seat poses and entry preference follow the variant. Optional `sceneryVariant` fields survive saves and moves; missing/invalid variants use normal geometry. Browser/device verification outstanding.
 
