@@ -31,7 +31,7 @@ assert(sw.includes('bens-kitchen-offline-v15')&&sw.includes('shell.slice(0,18)')
 for(const f of ['core/ui-components.json','core/responsive-registry.json'])for(const b of JSON.parse(read(f)).bindings){assert(!pages.some(([p])=>p===b.path),'Stale inline binding '+b.id);}
 const {app}=require('../core/application-registry.cjs');
 for(const [id,css] of [['utility-toolbox','utility/utility.css'],['stock-market','markets/markets.css']]){
- const a=app(id),h=read(a.href),version=id==='stock-market'?'3':'2',footer=h.match(/<footer class="portal-app-footer">[\s\S]*?<\/footer>/);
+ const a=app(id),h=read(a.href),version='3',footer=h.match(/<footer class="portal-app-footer">[\s\S]*?<\/footer>/);
  assert(footer&&footer[0].includes('class="portal-roadmap-button" href="'+a.roadmap+'"'),id+' standard roadmap footer');
  assert(footer[0].includes('Development Roadmap')&&footer[0].includes("Ben's Nexus · "+a.name),id+' footer label');
  assert(h.includes('href="'+css+'?v='+version+'"')&&h.includes('href="core/portal-footer.css?v=1"'),id+' modular CSS');

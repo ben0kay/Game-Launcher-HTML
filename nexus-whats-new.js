@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-13-utility-02-launcher","date":"2026-12-13","area":"Utility Toolbox","summary":"UTILITY-02 adds 27 searchable tool cards, category filters, local favourites and recent tools, keyboard navigation and a lazy-loaded workspace with planned-tool previews.","href":"utility-toolbox.html"},
   {"id":"2026-12-13-city-08-optional-traffic-roadmap","date":"2026-12-13","area":"Creation Studio","summary":"Expanded the City Generator roadmap with five planned CITY-08 transport and optional live traffic subphases, including cars, trucks, junction control, district trips and performance safeguards. No simulation implemented yet.","href":"creation-city-roadmap.html#city-08"},
   {"id":"2026-12-13-terrain-landscape-export-roadmap","date":"2026-12-13","area":"Creation Studio","summary":"Added eight planned landscape export phases to the Terrain Generator roadmap, covering heightmaps, 3D models, materials, scenery, tiles, application profiles and ZIP packages; no generator changes.","href":"creation-terrain-roadmap.html#phase-16"},
   {"id":"2026-12-13-frostwild-ci-runner","date":"2026-12-13","area":"Arcade","summary":"Pinned Frostwild's browser test to a supported Ubuntu runner; no gameplay changes.","href":"arcade.html"},
