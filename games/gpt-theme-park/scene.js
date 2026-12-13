@@ -17,7 +17,7 @@ const ParkScene=(()=>{
  let staticMesh,spinMesh,landMesh,gridMesh,plotMesh,buildMesh,ghostMesh,fxMesh;
  let hoverOutline=null,hoverKey=null;
  let accessMesh,selectedMesh,selectionOutline,carMeshes,coachMesh,carnivalMesh,waterMesh;
- let landKey='',plotKey='',buildKey='',ghostKey='',rideKey='',selectionKey='',carnivalKey='',waterKey=-1;
+ let landKey='',plotKey='',buildKey='',ghostKey='',rideKey='',selectionKey='',carnivalKey='',waterKey=-1,queueKey=null,accessKey=null;
  const {makeProgram,vertex:worldVertex,fragment:worldFragment}=ParkShaders.create(gl,ParkGeometry.materials);
  const lightingPass=ParkLighting.create(gl,loc,graphicsSupport);
  let verts=[];
@@ -133,7 +133,7 @@ const ParkScene=(()=>{
  });
  const growthMeshes=ParkSceneryGrowth.meshes({upload,release:releaseMesh,footprint:ParkModel.footprint,build:b=>object(b)});
  function waterAnimating(){return !!waterMesh?.count}
- function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map(),selection=null,minutes=720,vehicles=[],parcels=[],landTool=false,carnivals=null,placementMotion=animate,dynamicShadows=false,graphics=null,growth=null,hovered=null,prof=null,diag=null,selectedPeople=null){
+ function draw(menu,angle,quality,builds=[],ghost=null,showGrid=false,revision=0,fx=null,guests=[],animate=true,rides=new Map(),selection=null,minutes=720,vehicles=[],parcels=[],landTool=false,carnivals=null,placementMotion=animate,dynamicShadows=false,graphics=null,growth=null,hovered=null,prof=null,diag=null,selectedPeople=null,changes=null){
  triangles=0;drawCalls=0;resize(quality);
  if(gl.isContextLost())return;
  buffers.setProfiler?.(prof);
@@ -185,14 +185,17 @@ const ParkScene=(()=>{
   plotKey=availableKey;
   plotMesh=replace(plotMesh,()=>{if(landTool)for(const p of ParkModel.availableLand({parcels}))plotOutline(p,'#83cbb0')});
  }
- if(rideKey!==revision){
+ const rideRevision=changes?.rides??revision,waterRevision=changes?.water??revision,queueRevision=changes?.queues??revision,accessRevision=changes?.access??revision;
+ const rebuildEnd=(key,start)=>{if(prof){prof.count(key+'Rebuilds',1);prof.count(key+'RebuildMs',Math.max(0,prof.mark()-start))}};
+ if(rideKey!==rideRevision){
+  const mark=prof?.mark();
   for(const m of rideMeshes.values())releaseBuffer(m.buffer);
   rideMeshes.clear();
   for(const b of builds){
    const build=visuals[b.id]?.motion?.build;
    if(build&&ParkModel.items[b.id].ride?.operational!==false)rideMeshes.set(ParkModel.ownerKey(b),upload(()=>build(b)));
   }
-  rideKey=revision;
+  rideKey=rideRevision;rebuildEnd('ride',mark);
  }
  construction.prune(builds);
  upgradeVisuals.sync(builds,revision);
@@ -202,11 +205,16 @@ const ParkScene=(()=>{
  const growthKey=growth?growth.id:'static',growing=new Set(growth?.entries.map(e=>e.build)||[]);
  const selectedKey=selection?selection.id+':'+ParkModel.ownerKey(selection):'';
  const keyBuild=revision+':'+(fx?fx.id:'static')+':'+growthKey+':'+selectedKey;
- if(buildKey!==keyBuild){
-  prepareQueues(builds,rides);
-  accessMesh=replace(accessMesh,()=>{
+ if(queueKey!==queueRevision){
+  const mark=prof?.mark();prepareQueues(builds,rides);queueKey=queueRevision;rebuildEnd('queue',mark);
+ }
+ if(accessKey!==accessRevision){
+  const mark=prof?.mark();accessMesh=replace(accessMesh,()=>{
    for(const b of builds)for(const p of ParkModel.buildingPorts(b))accessArrow(p);
-  });
+  });accessKey=accessRevision;rebuildEnd('access',mark);
+ }
+ if(buildKey!==keyBuild){
+  const mark=prof?.mark();
   const pending=new Set(fx?fx.tiles:[]),map=ParkModel.occupancy(park);
   const paths=new Set(builds.filter(b=>ParkModel.publicPath(b.id)).map(ParkModel.tileKey));
   buildMesh=replace(buildMesh,()=>{
@@ -231,10 +239,10 @@ const ParkScene=(()=>{
   }else if(fxMesh){
    releaseMesh(fxMesh);fxMesh=null;
   }
-  buildKey=keyBuild;
+  buildKey=keyBuild;rebuildEnd('static',mark);
  }
- if(waterKey!==revision){
-  waterKey=revision;
+ if(waterKey!==waterRevision){
+  const mark=prof?.mark();waterKey=waterRevision;
   const paths=new Set(builds.filter(b=>ParkModel.publicPath(b.id)).map(ParkModel.tileKey));
   waterMesh=replace(waterMesh,()=>{
    const distances=[];
@@ -243,7 +251,7 @@ const ParkScene=(()=>{
     distances.push(...waterFlow(line));
    }
    return distances;
-  });
+  });rebuildEnd('water',mark);
  }
  const hover=hovered!==selection?hovered:null;
  const hk=hover?hover.id+':'+ParkModel.ownerKey(hover)+':'+hover.rot:null;

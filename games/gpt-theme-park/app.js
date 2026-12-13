@@ -47,8 +47,8 @@
  let pathAnchor=null;
  let queueTargetRevision=-1,queueTargets=[];
  function queueHandles(){
-  if(queueTargetRevision!==revision){
-   queueTargetRevision=revision;queueTargets=[];
+  if(queueTargetRevision!==placementChanges.revisions.queues){
+   queueTargetRevision=placementChanges.revisions.queues;queueTargets=[];
    for(const b of state.builds)if(M.items[b.id]?.ports){
     const q=M.queueInfo(state,M.ownerKey(b),occupied);
     if(q)queueTargets.push(q);
@@ -324,12 +324,18 @@
   lastOperatingSample=state.minutes;
   evaluateMilestones();
  }
- function rebuild(){
+ const placementChanges=ParkPlacementChanges.create();
+ function placementEvent(kind,fn){const prof=debug?.profiler;return prof?prof.measurePlacement(kind,fn):fn()}
+ function placementStage(kind,fn){const prof=debug?.profiler;return prof?prof.placementStage(kind,fn):fn()}
+ function rebuild(kind='full'){
   assetHover.clear();
-  buildingProjects=state.builds.filter(M.constructing);
-  visitors.updateNetwork(state.builds);refreshOperatingStatistics();
-  crew.sync(state.builds,visitors.network,visitors.rides.rides);paintGuests();
-  occupied=M.occupancy(state);revision++;paintClock();updateGhost();invalidate();
+  const scope=placementChanges.advance(kind);
+  if(scope.rides)buildingProjects=state.builds.filter(M.constructing);
+  visitors.updateNetwork(state.builds,scope,placementStage);
+  placementStage('statistics',refreshOperatingStatistics);
+  if(scope.facilities){placementStage('staff',()=>crew.sync(state.builds,visitors.network,visitors.rides.rides));paintGuests()}
+  occupied=placementStage('occupancy',()=>M.occupancy(state));revision++;
+  placementStage('ui',()=>{paintClock();updateGhost();invalidate()});
  }
  function showPark(s,name=null){
   const park=M.normalize(s);
@@ -447,8 +453,9 @@
   $('pan-mode').setAttribute('aria-pressed','false');
   canvas.classList.add('building');syncPlacement();updateGhost();invalidate();
  }
- function undoPoint(){
-  if(trackEdit&&M.undoTrack(trackEdit)){rebuild();return}
+ function undoPoint(){return placementEvent('trackUndo',()=>undoPointImpl())}
+ function undoPointImpl(){
+  if(trackEdit&&M.undoTrack(trackEdit)){rebuild('track');return}
   toast('The starter channel stays attached to the station');
  }
  function trackGhost(t){
@@ -460,11 +467,12 @@
   statusText((plan?.reason||'Build back to the gold return marker')+' · '+controls,!!plan&&!plan.ok);
   $('track-undo').disabled=!pts.length;
  }
- function commitTrack(p){
-  const b=trackEdit,plan=M.addTrack(state,b,tileAt(p));
+ function commitTrack(p){return placementEvent('track',()=>commitTrackImpl(p))}
+ function commitTrackImpl(p){
+  const b=trackEdit,plan=placementStage('commit',()=>M.addTrack(state,b,tileAt(p)));
   if(!plan.ok){toast(plan.reason);updateGhost();invalidate();return}
   if(b.route.complete){setCategory('paths');choose('queue');toast('Circuit complete · Connect the queue and exit')}
-  rebuild();
+  rebuild('track');
  }
  function target(p,t=tileAt(p)){if(!t)return null;if(!selected)return t;if(M.usesFrontage(selected))return M.shopPlacement(state,selected,t,rotation,occupied,manualRotation);const f=M.footprint(selected,0,0,rotation);return {x:t.x-Math.floor(f.w/2),z:t.z-Math.floor(f.h/2),rot:rotation}}
  function pathPlacementHint(queue,anchored,touch){
@@ -531,12 +539,13 @@
   if(scenerySeed!==null&&r.ok&&M.sceneryRandomizable(selected)){ghost.preview=variedScenery({id:selected,x:t.x,z:t.z,rot:t.rot});ghost.facing=null}
   statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+' · '+(r.ok&&paving?(i.walkIn?'Door faces the path':'Counter faces the path'):r.reason)+(i.ports?' · Blue IN / orange OUT':i.cat==='scenery'?' · Hold and drag a row':'')+(!phone.matches&&M.wheelRotates(selected)?' · Middle-drag rotates · Scroll zooms':''),!r.ok);
  }
- function commitSceneryLine(start,end){
-  const id=selected,r=ParkSceneryLine.place(M,state,id,start,end,rotation);
+ function commitSceneryLine(start,end){return placementEvent('sceneryRow',()=>commitSceneryLineImpl(start,end))}
+ function commitSceneryLineImpl(start,end){
+  const id=selected,r=placementStage('commit',()=>ParkSceneryLine.place(M,state,id,start,end,rotation));
   if(!r.ok){updateGhost();invalidate();toast(r.reason);return}
   const now=performance.now();
   r.builds.forEach((b,i)=>{variedScenery(b);growthFX.add(b,M.items[id],now,settings.pathMotion,i*ParkSceneryLine.STAGGER)});
-  rebuild();toast('Built '+r.count+' × '+M.items[id].name+' · $'+r.cost.toLocaleString('en-US'));
+  rebuild(ParkPlacementChanges.scenery(M.items[id]));toast('Built '+r.count+' × '+M.items[id].name+' · $'+r.cost.toLocaleString('en-US'));
  }
  function build(p,touch=false,tile=tileAt(p)){
   lastPointer=p;
@@ -548,16 +557,17 @@
  function commitDemolition(p,touch,tile){
   if(tile)requestDemolition([demolitionTarget(p)].filter(Boolean),false);
  }
- function commitBuilding(p,touch,tile){
+ function commitBuilding(p,touch,tile){return placementEvent('building',()=>commitBuildingImpl(p,touch,tile))}
+ function commitBuildingImpl(p,touch,tile){
   const t=target(p,tile);if(!t)return;
-  const item=M.items[selected],r=M.place(state,selected,t.x,t.z,t.rot);
+  const item=M.items[selected],r=placementStage('commit',()=>M.place(state,selected,t.x,t.z,t.rot));
   if(!r.ok){updateGhost();invalidate();toast(r.reason);return}
   // End single-building placement, but preserve the catalogue and its group.
   // clearTool restores the existing footer without rebuilding or closing its cards.
   if(item.cat!=='scenery')clearTool();
   else if(scenerySeed!==null)M.setSceneryVariation(r.build,M.sceneryVariation(selected,scenerySeed,r.build.x,r.build.z));
   growthFX.add(r.build,item,performance.now(),settings.pathMotion);
-  rebuild();
+  rebuild(ParkPlacementChanges.scenery(item));
   const message=item.name+(M.constructing(r.build)?' construction started':' built');
   const next=item.track?' · Tap the track marker to build the circuit':
    item.ports?.some(p=>p.role==='entrance')?' · Tap the entrance marker to build a queue':'';
@@ -595,7 +605,8 @@
  $('demolition-cancel').onclick=()=>demolitionDialog.close();
  $('demolition-confirm').onclick=()=>{if(!pendingDemolition)return;const plan=M.demolitionPlan(state,pendingDemolition.objects);if(applyDemolition(plan))demolitionDialog.close();else demolitionDialog.close()};
  demolitionDialog.addEventListener('close',()=>{pendingDemolition=null;lastPointer=null;updateGhost();invalidate()});
- function commitPath(start,end){if(!start||!end||!isPath())return;const queue=isQueue();if(queue){const preview=pathPlan(start,end);if(!preview.ok){toast(preview.reason);updateGhost();invalidate();return}}const r=queue?M.placeQueue(state,start,end):M.placePaths(state,selected,start,end);if(!r.ok){toast(r.reason);updateGhost();invalidate();return}pathFX.add(r.tiles,performance.now(),settings.pathMotion);rebuild();toast((queue?'Laid queue · ':'Laid ')+r.count+' tile'+(r.count===1?'':'s')+' · $'+r.cost.toLocaleString('en-US')+(queue&&r.reason==='Connect to public path'?' · Connected':''));return r}
+ function commitPath(start,end){return placementEvent(isQueue()?'queue':'path',()=>commitPathImpl(start,end))}
+ function commitPathImpl(start,end){if(!start||!end||!isPath())return;const queue=isQueue();if(queue){const preview=pathPlan(start,end);if(!preview.ok){toast(preview.reason);updateGhost();invalidate();return}}const r=placementStage('commit',()=>queue?M.placeQueue(state,start,end):M.placePaths(state,selected,start,end));if(!r.ok){toast(r.reason);updateGhost();invalidate();return}pathFX.add(r.tiles,performance.now(),settings.pathMotion);rebuild(queue?'queue':'path');toast((queue?'Laid queue · ':'Laid ')+r.count+' tile'+(r.count===1?'':'s')+' · $'+r.cost.toLocaleString('en-US')+(queue&&r.reason==='Connect to public path'?' · Connected':''));return r}
  function commitLand(start,end,drag){
   if(!end&&!drag?.plots)return;
   extendLandStroke(drag,end);
@@ -1300,7 +1311,7 @@
  if(walkingPOV?.active){if(walkingPOV.step(dt))dirty=true}
  else if(inPark&&S.stepFocus?.(dt)){assetHover.clear();dirty=true}
  assetHover.validate();cursorHint.refresh();
- if(dirty){const renderMark=prof?.mark();lastTriangles=S.draw(!inPark,angle,settings.quality,state.builds,ghost,editMode(),revision,fx,worldPeople(),settings.motion&&!reduced,visitors.rides.rides,selectedStructure,state.minutes,visitors.transport?.vehicles||[],state.parcels,isLand(),visitors.carnival.games,settings.pathMotion,settings.dynamicShadows,settings,growthFrame,assetHover.target,prof,diag,[selectedGuest,selectedStaff?.id])||0;prof?.end('scene',renderMark);drawn=true;renderCount++;if(!walkingPOV?.active){const overlayMark=prof?.mark();ParkAssetHover.paint(hoverLabel,assetHover.target,M,S,canvas.getBoundingClientRect());paintRideMarkers();paintStaffMarkers();if(selectedGuest!==null)paintGuestRoute(now,run);prof?.end('overlays',overlayMark);const thoughtsMark=prof?.mark();if(diag?.thoughts===false){if(thoughtNodes.size||thoughtHistory.size)clearThoughts()}else paintThoughts(now);prof?.end('thoughts',thoughtsMark)}dirty=false}
+ if(dirty){const renderMark=prof?.mark();lastTriangles=S.draw(!inPark,angle,settings.quality,state.builds,ghost,editMode(),revision,fx,worldPeople(),settings.motion&&!reduced,visitors.rides.rides,selectedStructure,state.minutes,visitors.transport?.vehicles||[],state.parcels,isLand(),visitors.carnival.games,settings.pathMotion,settings.dynamicShadows,settings,growthFrame,assetHover.target,prof,diag,[selectedGuest,selectedStaff?.id],placementChanges.revisions)||0;prof?.end('scene',renderMark);drawn=true;renderCount++;if(!walkingPOV?.active){const overlayMark=prof?.mark();ParkAssetHover.paint(hoverLabel,assetHover.target,M,S,canvas.getBoundingClientRect());paintRideMarkers();paintStaffMarkers();if(selectedGuest!==null)paintGuestRoute(now,run);prof?.end('overlays',overlayMark);const thoughtsMark=prof?.mark();if(diag?.thoughts===false){if(thoughtNodes.size||thoughtHistory.size)clearThoughts()}else paintThoughts(now);prof?.end('thoughts',thoughtsMark)}dirty=false}
  // Paused parks still expire visible thought bubbles without redrawing WebGL.
  else if(inPark&&!walkingPOV?.active&&settings.thoughtDisplay==='change'&&thoughtNodes.size){const mark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now);prof?.end('thoughts',mark)}
  if(inPark){if(!perfStart)perfStart=now;if(now-perfStart>=800){$('perf-fps').textContent=Math.round(renderCount*1000/Math.max(1,now-perfStart))+' FPS';$('perf-tris').textContent=lastTriangles.toLocaleString('en-US')+' tris';

@@ -20,10 +20,14 @@ const ParkPerformance=(()=>{
   values.scene=Math.max(0,values.scene-values.crowd-values.crowdUpload-values.gpuDraw-values.shadows);
   values.crowd=Math.max(0,values.crowd-values.gpuPrepare);values.gpuDraw=Math.max(0,values.gpuDraw-values.gpuInstanceUpload);
   const cpu=avg(samples,s=>s.cpu),other=Math.max(0,cpu-Object.values(values).reduce((a,b)=>a+b,0));
+  const placementEvents=samples.flatMap(s=>s.placementEvents??[]);
+  const rebuilds=Object.fromEntries(['ride','queue','access','static','water'].map(key=>[key,{count:sum(samples,s=>s[key+'Rebuilds']??0),totalMs:+sum(samples,s=>s[key+'RebuildMs']??0).toFixed(2),peakMs:+samples.reduce((max,s)=>Math.max(max,s[key+'RebuildMs']??0),0).toFixed(2)}]));
   const round=v=>+v.toFixed(2),latest=submissions.at(-1)??samples.at(-1),sec=Math.max(.001,elapsed/1000);
   return {reportVersion:2,seconds:round(elapsed/1000),callbacks:n,uniqueCallbackTimes:callbackTimes.size,duplicateCallbacks:n-callbackTimes.size,renderSubmissions:submissions.length,rendered:drawn.length,duplicateRenderSubmissions:submissions.length-drawn.length,fps:intervals.length?round(1000/avg(intervals,v=>v)):0,averageFrameMs:intervals.length?round(avg(intervals,v=>v)):null,
    minFps:intervals.length?round(1000/intervals.at(-1)):null,peakFps:intervals.length?round(1000/intervals[0]):null,
    p95FrameMs:intervals.length?round(intervals[Math.ceil(intervals.length*.95)-1]):null,cpuMs:round(cpu),
+   maxFrameMs:intervals.length?round(intervals.at(-1)):null,peakUploadMiB:round(samples.reduce((max,s)=>Math.max(max,s.uploadBytes??0),0)/1048576),
+   placementEvents:placementEvents.map(e=>({kind:e.kind,ms:round(e.ms),stages:Object.fromEntries(Object.entries(e.stages).map(([k,v])=>[k,round(v)]))})),placementRebuilds:rebuilds,
    timingsMs:Object.fromEntries(Object.entries({...values,other}).map(([k,v])=>[k,round(v)])),
    people:latest?.people??0,eligiblePeople:latest?.eligiblePeople??0,culledPeople:latest?.culledPeople??0,visiblePeople:latest?.visiblePeople??0,characterTriangles:latest?.characterTriangles??0,
    lodHighPeople:latest?.lodHighPeople??0,lodMediumPeople:latest?.lodMediumPeople??0,lodLowPeople:latest?.lodLowPeople??0,
@@ -35,13 +39,13 @@ const ParkPerformance=(()=>{
    uploadMiBPerSecond:round(sum(samples,s=>s.uploadBytes??0)/1048576/sec),gpuMs:null};
  }
  function create({clock=()=>performance.now(),onUpdate=()=>{}}={}){
-  let active=false,current=null,live=[],liveStart=null,lastUpdate=null,capture=null,report=null,latest=null;
-  function reset(){active=false;current=null;live=[];liveStart=null;lastUpdate=null;capture=null;report=null;latest=null}
-  function setActive(value){active=!!value;if(!active){live=[];liveStart=null;lastUpdate=null}}
+  let active=false,current=null,live=[],liveStart=null,lastUpdate=null,capture=null,report=null,latest=null,pendingPlacement=[],placement=null;
+  function reset(){active=false;current=null;live=[];liveStart=null;lastUpdate=null;capture=null;report=null;latest=null;pendingPlacement=[];placement=null}
+  function setActive(value){active=!!value;if(!active){live=[];liveStart=null;lastUpdate=null;if(!capture)pendingPlacement=[]}}
   function begin(now){
    if(!active&&!capture)return false;
-   current={now,start:clock(),times:empty(),uploadBytes:0,eligiblePeople:0,culledPeople:0,visiblePeople:0,characterTriangles:0,drawn:false};
-   return true;
+   current={now,start:clock(),placementEvents:pendingPlacement,times:empty(),uploadBytes:0,eligiblePeople:0,culledPeople:0,visiblePeople:0,characterTriangles:0,drawn:false};
+   pendingPlacement=[];return true;
   }
   function mark(){return clock()}
   function end(key,start){if(current&&Number.isFinite(start)&&Object.hasOwn(current.times,key))current.times[key]+=Math.max(0,clock()-start)}
@@ -57,9 +61,15 @@ const ParkPerformance=(()=>{
    if(lastUpdate===null)lastUpdate=s.now;
    if(s.now-lastUpdate>=500){latest=summarize(live,s.now-liveStart);live=[];liveStart=s.now;lastUpdate=s.now;onUpdate(latest,report,capture?Math.min(10,(s.now-capture.start)/1000):null)}
   }
-  function record(configuration){if(capture)return false;capture={start:null,samples:[],configuration};report=null;return true}
-  function cancel(){capture=null;current=null;live=[];liveStart=null;lastUpdate=null}
-  return {reset,setActive,begin,mark,end,count,finish,record,cancel,get recording(){return !!capture},get report(){return report},get latest(){return latest}};
+  function measurePlacement(kind,fn){
+   if((!active&&!capture)||placement)return fn();
+   const start=clock(),event={kind,ms:0,stages:{}};placement=event;
+   try{return fn()}finally{event.ms=Math.max(0,clock()-start);placement=null;const list=current?current.placementEvents:pendingPlacement;if(list.length<128)list.push(event)}
+  }
+  function placementStage(kind,fn){if(!placement)return fn();const event=placement,start=clock();try{return fn()}finally{event.stages[kind]=(event.stages[kind]??0)+Math.max(0,clock()-start)}}
+  function record(configuration){if(capture)return false;pendingPlacement=[];capture={start:null,samples:[],configuration};report=null;return true}
+  function cancel(){capture=null;current=null;live=[];liveStart=null;lastUpdate=null;pendingPlacement=[];placement=null}
+  return {reset,setActive,begin,mark,end,count,finish,record,cancel,measurePlacement,placementStage,get recording(){return !!capture},get report(){return report},get latest(){return latest}};
  }
  function mount({document,host,enabled,invalidate,configuration}){
   const flags=freshFlags();
@@ -84,7 +94,7 @@ const ParkPerformance=(()=>{
    if(!enabled())return;
    const data=profiler.report??(profiler.latest&&{...profiler.latest,configuration:getConfig()});
    if(!data){notice.textContent='No samples yet';return}
-   const text='GPT Theme Park PERF-06\n'+JSON.stringify(data,null,2);
+   const text='GPT Theme Park PERF-07A.1\n'+JSON.stringify(data,null,2);
    try{await navigator.clipboard.writeText(text);notice.textContent='Report copied'}catch{
     const area=el('textarea');area.value=text;area.readOnly=true;host.append(area);area.select();notice.textContent='Copy the selected report manually';
    }

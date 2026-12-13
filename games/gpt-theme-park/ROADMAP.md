@@ -1036,7 +1036,7 @@ Next action: reload v0.5.166 or later, spawn 500 guests, maintain a comparable p
 
 #### PERF-07A.1 — Scoped invalidation & placement profiling
 
-**Planned** · `perf-07a-1`
+**Foundation implemented v0.5.190 — device validation and remaining profiling coverage pending** · `perf-07a-1`
 
 - Instrument placement transactions outside the frame loop and render-side rebuilds separately: model validation/commit, occupancy, graph and facilities/staff synchronization, queue/access updates, static mesh generation/packing/upload, moving ride and water mesh generation. Report per-event duration, rebuild counts, bytes uploaded and maximum/p95 frame intervals; avoid overhead when diagnostics are disabled.
 - Replace unnecessary global invalidation with explicit shared change domains and revisions. Scenery placement updates occupancy and local scenery influence without rebuilding unchanged public navigation or ride meshes; only resync dependent systems when their inputs change. Track/path changes still invalidate all truly dependent queues, facilities and routes. Preserve synchronous gameplay correctness, reset/load/relocate/demolish/construction completion and fallback behavior.
@@ -1183,3 +1183,6 @@ PERF-06 (v0.5.187): shared high/medium/low character templates, projected-height
 
 
 PERF-06 follow-up (v0.5.189): cap ordinary camera-driven character mesh transitions at 12 per rendered frame, preserve immediate protected detail, and continue pending transitions in paused parks. Profile total/peak changes and pending count. This does not change world-detail batch invalidation or first-visible template allocation; verify zoom hitches on device before further optimization.
+
+
+PERF-07A.1 (v0.5.190): append-only passive scenery bypasses public graph and provider/staff resync; path/queue/track scoped invalidation separates moving rides, water, queue links and access markers from static revision. Out-of-frame placement stages and render rebuild timings included in profiler. Full/destructive operations remain conservative. Full static batch still rebuilds; placement/animation capture, device validation, chunk caching and custom track caching remain open.

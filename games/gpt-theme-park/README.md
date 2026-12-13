@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.189
+# GPT Theme Park — v0.5.190
 
 POV-03 follows the selected guest through boarding, the ride and unloading. It uses the shared passenger pose and seat-local eye offset, follows ongoing seat yaw directly, eases heading at transitions and keeps the horizon level.
 
@@ -752,3 +752,6 @@ Major Plan 9 now includes four independently copyable sub-phases in Arcade Ideas
 
 
 PERF-06 follow-up (v0.5.189): ordinary camera-driven LOD transitions use a circular per-render budget of 12 people, including cached variants. First appearances and protected details remain immediate; CPU fallback on the same draw does not consume a second budget. Pending work schedules presentation frames even when paused. Profiler reports total/peak transitions and remaining pending count. Existing world model detail switching and newly revealed uncached characters may still cause zoom hitches; device measurement outstanding.
+
+
+PERF-07A.1 foundation: `simulation/placement/change-scope.js` owns explicit committed-placement change domains. Append-only passive scenery updates occupancy and scenery influence without resyncing navigation, facilities or staff; seating/operational scenery still syncs facilities. Queue and track edits reuse public graph arrays but refresh facility routes. Scene caches moving rides, queue links, access arrows and water separately; full/destructive operations remain conservative. Debug capture includes event/stage timings, rebuild counts/total/peak times, max frame interval and peak frame upload. Full static chunking and placement animation handoff remain planned; device measurements outstanding.

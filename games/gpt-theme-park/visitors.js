@@ -172,7 +172,12 @@ const ParkVisitors=(()=>{
     if(family)g.returnWalk=v.walk.slice().reverse().map(p=>({...p}));guests.push(g);
    }return v.count;
   }
-  function updateNetwork(builds){net=graph(builds);sceneryInfluence.rebuild(builds);facilities.sync(builds,net);net.preciseWaypoints=walking.preciseNodes(net,facilities.all())}
+  function updateNetwork(builds,scope=null,measure=(_key,fn)=>fn()){
+   if(scope?.graph!==false)net=measure('graph',()=>graph(builds));
+   else if(scope?.facilities!==false)net={...net}; // refresh walking waypoint cache identity on facility changes
+   if(scope?.scenery!==false)measure('scenery',()=>sceneryInfluence.rebuild(builds));
+   if(scope?.facilities!==false)measure('facilities',()=>{facilities.sync(builds,net);net.preciseWaypoints=walking.preciseNodes(net,facilities.all())});
+  }
   function canRemove(builds,b){
    if(facilities.protects(b,null,{builds}))return false;if(!isPath(b)||!guests.length)return true;
    const n=graph(builds.filter(o=>o!==b));

@@ -11,3 +11,11 @@ assert.equal(duplicate.callbacks,2401);assert.equal(duplicate.renderSubmissions,
 const sparse=P.summarize([{now:0,drawn:true,times:{},cpu:1},{now:10,drawn:false,times:{},cpu:1},{now:40,drawn:true,times:{},cpu:1}],40);
 assert.equal(sparse.fps,25);assert.equal(sparse.averageFrameMs,40);assert.equal(sparse.rendered,2);
 console.log('Profiler timing, duplicate timestamp accounting, capture, nested categories, upload and reset passed.');
+
+const Q=require('../games/gpt-theme-park/simulation/placement/change-scope.js'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/visitors.js');
+const changes=Q.create();assert.equal(Q.scenery(M.items.tree),'decoration');assert.equal(Q.scenery(M.items.bench),'sceneryFacility');
+changes.advance('full');changes.advance('decoration');assert.deepEqual(changes.revisions,{rides:1,water:1,queues:1,access:1});changes.advance('queue');assert.deepEqual(changes.revisions,{rides:1,water:1,queues:2,access:1});changes.advance('track');assert.deepEqual(changes.revisions,{rides:1,water:2,queues:3,access:1});changes.advance('path');assert.deepEqual(changes.revisions,{rides:1,water:3,queues:4,access:1});
+const visitors=V.create(),park=M.defaults();visitors.updateNetwork(park.builds);const net=visitors.network,rideRecords=visitors.rides.rides;visitors.updateNetwork(park.builds,Q.resolve('decoration'));assert.equal(visitors.network,net);assert.equal(visitors.rides.rides,rideRecords);
+visitors.updateNetwork(park.builds,Q.resolve('queue'));assert.notEqual(visitors.network,net);assert.equal(visitors.network.distance,net.distance);visitors.updateNetwork(park.builds,Q.resolve('path'));assert.notEqual(visitors.network.distance,net.distance);
+let tick=0;const q=P.create({clock:()=>tick});q.setActive(true);q.record({});q.measurePlacement('tree',()=>{q.placementStage('commit',()=>tick+=4);q.placementStage('occupancy',()=>tick+=2)});q.begin(0);q.count('staticRebuilds',1);q.count('staticRebuildMs',7);q.finish({drawn:true});q.begin(10000);q.finish({drawn:true});assert.equal(q.report.placementEvents[0].ms,6);assert.deepEqual(q.report.placementEvents[0].stages,{commit:4,occupancy:2});assert.equal(q.report.placementRebuilds.static.peakMs,7);
+console.log('Scoped placement revisions, network preservation and out-of-frame placement profiling passed.');
