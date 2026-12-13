@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.274
+# GPT Theme Park — v0.5.275
+
+**RIDE-VIS-02 / POV-MOTION-01:** `rendering/construction.js` owns a bounded independent celebration map, with one cached mesh per site and twelve varied central arcs lasting up to 6.1 park minutes versus 3.2 for walls. Placement motion, closure, removal and menu cleanup are honored. `rendering/pov/perspective-camera.js` derives subtle eye-height bob from actual walking distance; `povHeadBob` is device-local in Motion & visitors, enabled by default except reduced motion. No simulation or save changes. Browser/device verification pending.
 
 **SHOP-VIS-01:** `assets/models/shops.js` builds Burger Stand as a layered sesame burger and Lemonade Stand as a tapered yellow cup with a striped bent straw, recessed service openings and illuminated counters. Both retain the existing 2×2 footprints, assembly stages, access, prices and service. Shared warm ground-light metadata supplies both pools; no new renderer or simulation hooks. Browser/device verification pending.
 

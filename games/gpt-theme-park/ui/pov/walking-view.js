@@ -8,7 +8,7 @@ const ParkWalkingPOV=(()=>{
    Number.isFinite(person.x)&&Number.isFinite(person.z)&&Number.isFinite(person.heading)&&Number.isFinite(person.scale);
  }
 
- function connect({sources,exitButton,lookButton,screen,hud,name,activity,scene,canvas,land,allowed,invalidate,notify,onEnter,focusFallback}){
+ function connect({sources,exitButton,lookButton,screen,hud,name,activity,scene,canvas,land,allowed,invalidate,notify,onEnter,focusFallback,headBob=()=>false}){
   if(!enabled||!scene.available)return null;
   let target=null,camera=null,indoors=false;
 
@@ -101,7 +101,7 @@ const ParkWalkingPOV=(()=>{
    }
    const resumed=indoors;
    if(resumed){activity.hidden=true;indoors=false}
-   return camera.follow(person,ParkCharacterBody.eyeHeight(person),dt)||resumed;
+   return camera.follow(person,ParkCharacterBody.eyeHeight(person),dt,headBob()&&!resumed)||resumed;
   }
 
   for(const source of Object.values(sources))source.button.addEventListener('click',()=>open(source));

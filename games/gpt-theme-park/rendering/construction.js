@@ -4,7 +4,8 @@ const ParkConstructionRenderer=(()=>{
  const {box,rod,vertexCount}=geo;
  const constructionMeshes=new Map(),hoardingMeshes=new Map(),scaffoldHeights=new WeakMap();
  const HOARD_HEIGHT=2.65,HOARD_CLEAR=3.2;
- const CELEBRATION_LIMIT=3,CONFETTI_LIFE=1.65;
+ const CELEBRATION_LIMIT=3,CONFETTI_DURATION=6.1;
+ const celebrations=new Map();
  const confettiColors=['#ffce45','#ff557e','#59e5ef','#a88cff','#70ef94','#fff5cc'];
  const isRide=b=>{const item=ParkModel.items[b.id];return item?.cat==='rides'||item?.catalogueCategory==='rides'};
  let barrierKey='',barrierRevision=-1,barrierCandidates=[],barrierMesh;
@@ -49,45 +50,48 @@ const ParkConstructionRenderer=(()=>{
   }
   return stagger?delays:undefined;
  }
- // A transient, cached local-space spray for the first construction reveal.
- // Two emitters per side (one on a single-tile side); reuse the rotated wall
- // panels and their timing. No simulation RNG, shader changes or per-frame uploads.
- function startCelebration(b){
-  let active=0;for(const site of hoardingMeshes.values())if(site.celebration)active++;
-  if(active>=CELEBRATION_LIMIT)return null;
-  const f=ParkModel.footprint(b.id,b.x,b.z,b.rot),panels=hoardingPanels(b),bursts=[];
-  let offset=0;
-  for(const length of [f.w,f.w,f.h,f.h]){
-   const count=Math.min(2,length);
-   for(let k=0;k<count;k++){
-    const index=offset+Math.floor((k+.5)*length/count),p=panels[index];
-    const mesh=upload(()=>{
-     for(let i=0;i<9;i++){
-      const angle=i*2.399963+index*.71,r=.35+(i%4)*.29;
-      const x=Math.cos(angle)*r,z=Math.sin(angle)*r,y=((i*7+index)%11)*.12-.35;
-      const w=.12+(i%3)*.065;
-      box(x,y,z,w,.08+(i%2)*.16,.11+(i%3)*.035,confettiColors[(i+index)%confettiColors.length]);
-     }
-    });
-    bursts.push({mesh,x:p.x,z:p.z,delay:p.delay*.61,spin:index%2?1:-1});
+ // Central fountain with an independent lifetime, cached mesh and isolated cosmetic RNG.
+ function startCelebration(b,minutes){
+  if(celebrations.size>=CELEBRATION_LIMIT||celebrations.has(b))return;
+  const f=ParkModel.footprint(b.id,b.x,b.z,b.rot),tile=ParkModel.TILE??2;
+  const x=(f.x+f.w/2)*tile,z=(f.z+f.h/2)*tile;
+  const height=ParkModel.items[b.id]?.height??Math.max(f.w,f.h)*tile*.48;
+  const origin=Math.max(2.6,Math.min(23,height*.72));
+  let seed=(Math.imul(b.x+1,73856093)^Math.imul(b.z+1,19349663)^Math.imul(Math.floor(minutes*100)+1,83492791))>>>0;
+  const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+  const bursts=[];
+  const spray=upload(()=>{
+   for(let i=0;i<11;i++){
+    const angle=rnd()*Math.PI*2,r=.16+rnd()*.8;
+    box(Math.cos(angle)*r,(rnd()-.5)*.82,Math.sin(angle)*r,.24+rnd()*.18,.11+rnd()*.18,.13+rnd()*.10,confettiColors[i%confettiColors.length]);
    }
-   offset+=length;
+  });
+  for(let i=0;i<12;i++){
+   const angle=(i+rnd())*Math.PI*2/12;
+   bursts.push({angle,delay:i===0?0:rnd()*1.45,life:3.6+rnd()*1.05,
+    reach:3.6+rnd()*6.4+Math.min(f.w,f.h)*.23,peak:7+rnd()*7,
+    spin:(rnd()-.5)*7,scale:.80+rnd()*.65,drift:(rnd()-.5)*2});
   }
-  return bursts;
+  celebrations.set(b,{mesh:spray,bursts,x,z,origin,start:minutes,age:0});
  }
- function clearCelebration(site){
-  if(!site.celebration)return;
-  for(const burst of site.celebration)releaseMesh(burst.mesh);
-  site.celebration=null;
+ function clearCelebration(b){
+  const site=celebrations.get(b);
+  if(site){releaseMesh(site.mesh);celebrations.delete(b)}
  }
+ function clearCelebrations(){for(const b of celebrations.keys())clearCelebration(b)}
+ function celebrationAnimating(){return celebrations.size>0}
  function drawCelebration(mesh,site){
-  for(const burst of site.celebration||[]){
-   const t=(site.wallTime-burst.delay)/CONFETTI_LIFE;
-   if(t<=0||t>=1)continue;
-   const scatter=.18+1.65*t,fade=Math.min(1,(1-t)*5);
-   const a=burst.spin*t*2.4,c=Math.cos(a)*scatter*fade,s=Math.sin(a)*scatter*fade;
-   const y=2.25+11*t*(1-t)-1.9*t;
-   mesh(burst.mesh,0,-1,0,[0,0],0,{x:burst.x,y,z:burst.z,side:[c,0,s],up:[0,scatter*fade,0],forward:[-s,0,c]});
+  for(const burst of site.bursts){
+   const t=(site.age-burst.delay)/burst.life;
+   if(t<0||t>=1)continue;
+   const spread=(1-Math.exp(-2.5*t))/(1-Math.exp(-2.5));
+   const dist=burst.reach*spread,a=burst.angle;
+   const x=site.x+Math.cos(a)*dist+Math.sin(a)*burst.drift*t*t;
+   const z=site.z+Math.sin(a)*dist-Math.cos(a)*burst.drift*t*t;
+   const y=site.origin+4*burst.peak*t*(1-t)-site.origin*t*.68;
+   const fade=Math.min(1,(1-t)*5),scale=burst.scale*(.48+1.35*spread)*fade;
+   const spin=burst.spin*t,c=Math.cos(spin)*scale,q=Math.sin(spin)*scale;
+   mesh(site.mesh,0,-1,0,[0,0],0,{x,y,z,side:[c,0,q],up:[0,scale,0],forward:[-q,0,c]});
   }
  }
  function hoardingAnimating(){for(const site of hoardingMeshes.values())if(site.wallTime!==site.target)return true;return false}
@@ -127,15 +131,19 @@ const ParkConstructionRenderer=(()=>{
  // The rise runs that timeline backwards, faster, and reversals never jump.
  const liveBuilds=new Set(barrierCandidates);
  const needsHoarding=b=>ParkModel.constructing(b)||(!!ParkModel.items[b.id]?.ride&&rides.get(ParkModel.ownerKey(b))?.ready===false);
+ for(const [b,site] of celebrations){
+  site.age=minutes-site.start;
+  if(!placementMotion||!liveBuilds.has(b)||closedSet.has(b)||needsHoarding(b)||site.age<0||site.age>=CONFETTI_DURATION)clearCelebration(b);
+ }
  for(const [b,site] of hoardingMeshes){
-  if(!liveBuilds.has(b)){clearCelebration(site);releaseMesh(site.mesh);hoardingMeshes.delete(b);continue}
+  if(!liveBuilds.has(b)){clearCelebration(b);releaseMesh(site.mesh);hoardingMeshes.delete(b);continue}
   const target=needsHoarding(b)||closedSet.has(b)?0:HOARD_CLEAR;
   if(ParkModel.constructing(b)&&isRide(b))site.pendingCelebration=true;
   if(target===HOARD_CLEAR&&site.target===0&&site.pendingCelebration){
    site.pendingCelebration=false;
-   if(placementMotion)site.celebration=startCelebration(b);
+   if(placementMotion)startCelebration(b,minutes);
   }
-  if(target===0||!placementMotion)clearCelebration(site);
+  if(target===0||!placementMotion)clearCelebration(b);
   const dt=site.target===target?Math.max(0,minutes-site.last):0;
   site.target=target;site.last=minutes;
   const stage=ParkModel.constructionStatus(b,minutes);
@@ -144,12 +152,12 @@ const ParkConstructionRenderer=(()=>{
   else if(target===0)site.wallTime=Math.max(0,site.wallTime-dt*HOARD_CLEAR/ParkModel.HOARD_RISE);
   else site.wallTime=Math.min(HOARD_CLEAR,site.wallTime+dt);
   if(Math.abs(site.wallTime-target)<1e-8)site.wallTime=target;
-  if(site.wallTime===HOARD_CLEAR&&target===HOARD_CLEAR){clearCelebration(site);releaseMesh(site.mesh);hoardingMeshes.delete(b)}
+  if(site.wallTime===HOARD_CLEAR&&target===HOARD_CLEAR){releaseMesh(site.mesh);hoardingMeshes.delete(b)}
  }
  for(const b of barrierCandidates)if((needsHoarding(b)||closedSet.has(b))&&!hoardingMeshes.has(b)){
   const stage=ParkModel.constructionStatus(b,minutes);
   const wallTime=!placementMotion?0:stage?HOARD_CLEAR*(1-stage.wallRise):HOARD_CLEAR;
-  hoardingMeshes.set(b,{mesh:upload(()=>hoarding(b,true)),wallTime,target:0,last:minutes,pendingCelebration:isRide(b)&&ParkModel.constructing(b),celebration:null});
+  hoardingMeshes.set(b,{mesh:upload(()=>hoarding(b,true)),wallTime,target:0,last:minutes,pendingCelebration:isRide(b)&&ParkModel.constructing(b)});
  }
  }
  // Generic site geometry is world-aligned to the rotated footprint; no model-specific
@@ -236,10 +244,10 @@ const ParkConstructionRenderer=(()=>{
   mesh(barrierMesh);
   for(const site of hoardingMeshes.values()){
    mesh(site.mesh,0,-1,0,[0,0],0,null,1,site.wallTime===0?-1:site.wallTime);
-   if(site.celebration)drawCelebration(mesh,site);
   }
+  for(const site of celebrations.values())drawCelebration(mesh,site);
  }
- return {hoardingPanels,hoardingAnimating,clearStages,prune,update,drawBuilding,drawBarriers};
+ return {hoardingPanels,hoardingAnimating,celebrationAnimating,clearCelebrations,clearStages,prune,update,drawBuilding,drawBarriers};
  }
  return {create};
 })();

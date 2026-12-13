@@ -15,6 +15,7 @@ const ParkPerspectiveCamera=(()=>{
   let x=0,y=0,z=0,heading=0,sin=0,cos=1,turning=false;
 
   let wasRiding=false,lastSeatHeading=0,lookYaw=0;
+  let previousX=null,previousZ=null,phase=0;
   function updateFacing(){
    sin=Math.sin(heading+lookYaw);cos=Math.cos(heading+lookYaw);
   }
@@ -27,12 +28,17 @@ const ParkPerspectiveCamera=(()=>{
   }
   const shortestTurn=angle=>Math.atan2(Math.sin(angle),Math.cos(angle));
 
-  function follow(person,eyeHeight,dt=null){
+  function follow(person,eyeHeight,dt=null,headBob=false){
    const riding=person.stage==='riding';
    const basis=riding?person.rideBasis:null;
    const up=basis?.up,forward=basis?.forward;
    const eyeX=person.x+(up?eyeHeight*up[0]:0);
-   const eyeY=(person.y||0)+eyeHeight*(up?up[1]:1);
+   let eyeY=(person.y||0)+eyeHeight*(up?up[1]:1);
+   const distance=previousX===null?0:Math.hypot(person.x-previousX,person.z-previousZ);
+   previousX=person.x;previousZ=person.z;
+   const walking=headBob&&dt!==null&&!riding&&!wasRiding&&person.stage!=='resting'&&person.stage!=='shopInside'&&person.stage!=='staffResting'&&person.shopSeat==null&&person.mobility!=='wheelchair'&&distance>1e-5&&distance<1.2;
+   if(walking){phase=(phase+distance*5.7)%(Math.PI*2);eyeY+=.035*Math.min(1,distance/Math.max(.001,dt)*1.5)*Math.sin(phase)}
+   else phase=0;
    const eyeZ=person.z+(up?eyeHeight*up[2]:0);
    const moved=x!==eyeX||y!==eyeY||z!==eyeZ;
    const target=forward&&Math.hypot(forward[0],forward[2])>turnEpsilon?

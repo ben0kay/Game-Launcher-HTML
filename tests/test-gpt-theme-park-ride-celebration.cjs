@@ -17,13 +17,14 @@ const update=(builds,minute,motion=true)=>{const key=builds.map(b=>b.id).join(',
 const paint=()=>{draws=[];renderer.drawBarriers((...args)=>draws.push(args));return draws.filter(a=>a[6]&&a[0]?.count)};
 update([ride,shop],0);const initial=uploads;
 ride.building=shop.building=false;update([ride,shop],1);assert.equal(uploads,initial,'waiting ride and finished shop do not celebrate');
-records.get('ride').ready=true;update([ride,shop],2);assert.equal(uploads,initial+8,'two cached emitters on each side');
+records.get('ride').ready=true;update([ride,shop],2);assert.equal(uploads,initial+1,'one shared cached spray mesh');
 update([ride,shop],3);const bursts=paint();assert(bursts.length>0);
-for(const a of bursts){const p=a[6];assert(p.x>=20&&p.x<=26&&p.z>=40&&p.z<=50);assert(p.y>0);assert(Number.isFinite(p.side[0]));}
+for(const a of bursts){const p=a[6];assert(Math.hypot(p.x-23,p.z-45)<10);assert(p.y>3);assert(Number.isFinite(p.side[0]));}
 const cached=uploads;update([ride,shop],3.4);paint();assert.equal(uploads,cached,'no upload during animation');
-update([ride,shop],5.3);assert.equal(paint().length,0);assert(!renderer.hoardingAnimating());assert(releases>=8);
-ride.closed=true;update([ride,shop],6);ride.closed=false;update([ride,shop],7);update([ride,shop],8);assert.equal(paint().length,0,'ordinary reopening does not celebrate');
+update([ride,shop],5.3);assert(paint().length>0,'confetti outlasts walls');assert(!renderer.hoardingAnimating());assert(renderer.celebrationAnimating());
+update([ride,shop],8.2);assert.equal(paint().length,0);assert(!renderer.celebrationAnimating());assert(releases>=1);
+ride.closed=true;update([ride,shop],9);ride.closed=false;update([ride,shop],10);update([ride,shop],11);assert.equal(paint().length,0,'ordinary reopening does not celebrate');
 const mini={id:'mini',x:1,z:1,rot:0,building:true};
-update([mini],9);mini.building=false;const before=uploads;update([mini],10,false);assert.equal(uploads,before,'reduced motion suppresses effects');
-update([mini],11,true);assert.equal(paint().length,0,'no replay when enabled');
+update([mini],12);mini.building=false;const before=uploads;update([mini],13,false);assert.equal(uploads,before,'reduced motion suppresses effects');
+update([mini],14,true);assert.equal(paint().length,0,'no replay when enabled');
 console.log('Ride celebration: delayed readiness, rotated perimeter, cached meshes, release, reopening, reduced motion passed.');

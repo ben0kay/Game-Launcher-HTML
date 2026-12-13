@@ -1115,6 +1115,7 @@
   exitButton:$('walking-pov-exit'),lookButton:$('walking-pov-look'),screen:$('park-screen'),focusFallback:$('return-menu'),
   hud:$('walking-pov-hud'),name:$('walking-pov-name'),activity:$('walking-pov-activity'),scene:S,canvas,land:M.LAND,
   allowed:()=>active()&&!editMode()&&!patrolDraft&&!pointers.size&&!loadDialog.open,
+  headBob:()=>settings.povHeadBob&&!reduced,
   invalidate,notify:toast,onEnter:()=>{assetHover.clear();showInsight(null)}
  });
  $('new-park').onclick=()=>showPark({...M.defaults(),speed:0,introCoachPending:true});
@@ -1200,7 +1201,7 @@
  const hadGrowth=!!growthFrame;growthFrame=inPark?growthFX.frame(now,settings.pathMotion):null;if(growthFrame||hadGrowth)frames.dirty=true;
  if(inPark&&(S.lodAnimating?.()||S.worldLODAnimating?.()))frames.dirty=true;
  const ambientMotion=inPark&&run&&settings.motion&&!reduced&&(S.waterAnimating?.()||S.upgradeAnimating?.());
- if(inPark&&run&&(S.hoardingAnimating?.()||ambientMotion))frames.dirty=true;
+ if(inPark&&run&&(S.hoardingAnimating?.()||S.celebrationAnimating?.()||ambientMotion))frames.dirty=true;
  if(walkingPOV?.active){if(walkingPOV.step(dt))frames.dirty=true}
  else if(inPark&&S.stepFocus?.(dt)){assetHover.clear();frames.dirty=true}
  assetHover.validate();cursorHint.refresh();
@@ -1212,7 +1213,7 @@
  $('park-performance').title=(frameMs===null?'Idle':frameMs.toFixed(1)+' ms / rendered frame')+' · '+metrics.drawCalls+' draw calls · '+(metrics.bufferBytes/1048576).toFixed(2)+' MiB vertex buffers';
  renderCount=0;perfStart=now}}
  if(prof){const metrics=S.renderStats();prof.finish({drawn,people:visitors.guests.length+crew.workers.length,...metrics,...(prof.recording?{configuration:debug.configuration}:{})})}
- const wallMotion=inPark&&run&&S.hoardingAnimating?.();
+ const wallMotion=inPark&&run&&(S.hoardingAnimating?.()||S.celebrationAnimating?.());
  frames.end();
  if(frames.dirty||inPark&&(S.lodAnimating?.()||S.worldLODAnimating?.())||walkingPOV?.turning||debug?.profiler?.recording||S.focusing?.()||fx||growthFrame||wallMotion||ambientMotion&&!phone.matches||inPark&&run&&(crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||buildingProjects.length)&&!phone.matches)frames.request();
  else if(inPark)frames.delay(run&&(ambientMotion||crew.workers.length||visitors.guests.length||visitors.transport?.vehicles.length||buildingProjects.length)?17:180);
