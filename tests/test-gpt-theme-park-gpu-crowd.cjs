@@ -47,3 +47,14 @@ assert.equal(projection.length,4);assert.equal(projection[2],100);assert.equal(p
 assert(enhanced.atlasBytes<3*G.PAGE_SIZE*3*16);
 enhanced.configure(false);assert.equal(enhanced.atlasBytes,0);enhanced.clear();
 console.log('GPU pose packing, shared enhanced shader, compact pages and POV projection passed.');
+
+// Live atlas ceiling changes: increasing preserves templates; reducing below usage releases them.
+const adjustable=G.create(fake,buffers,{vertexStride:10,budget:1});
+assert.equal(adjustable.prepare(people,templates,active,true,prof).size,0);
+adjustable.setBudget(G.BUDGET);assert.equal(adjustable.prepare(people,templates,active,true,prof).size,3);
+const allocated=adjustable.atlasBytes,uploaded=textureUploads.length;
+adjustable.setBudget(G.budgetFromMiB(512));assert.equal(adjustable.budget,512*1048576);assert.equal(adjustable.atlasBytes,allocated);
+assert.equal(adjustable.prepare(people,templates,active,true,prof).size,3);assert.equal(textureUploads.length,uploaded);
+adjustable.setBudget(1);assert.equal(adjustable.atlasBytes,0);assert.equal(adjustable.prepare(people,templates,active,true,prof).size,0);
+adjustable.setBudget();assert.equal(adjustable.budget,G.BUDGET);assert.equal(G.budgetFromMiB(999),G.BUDGET);assert.equal(G.budgetFromMiB(undefined),G.BUDGET);adjustable.clear();
+console.log('Live atlas budget changes, cached page reuse, safe shrink and default passed.');

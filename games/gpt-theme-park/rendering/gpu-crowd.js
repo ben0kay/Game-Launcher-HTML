@@ -3,6 +3,8 @@
 // bounded float atlas, shared vertex-index streams, compact per-instance pose.
 const ParkGpuCrowd=(()=>{
  const PAGE_SIZE=32,STRIDE=16,BUDGET=96*1048576;
+ const BUDGET_OPTIONS_MIB=Object.freeze([64,96,128,192,256,512,1024]);
+ function budgetFromMiB(value){return BUDGET_OPTIONS_MIB.includes(value)?value*1048576:BUDGET}
  const attributes=['aVertex','aPose','aWalk','aRight','aUp','aForward'];
  const atlasInputs=`attribute float aVertex; attribute vec4 aPose; attribute vec3 aWalk,aRight,aUp,aForward;
  uniform highp sampler2D uAtlas; uniform vec2 uAtlasSize; uniform float uAtlasRows;`;
@@ -209,8 +211,14 @@ const ParkGpuCrowd=(()=>{
    if(drawFailed)clear();return {triangles,drawCalls,failed:drawFailed};
   }
   function configure(value){value=!!value;if(value!==enhanced){clear();enhanced=value;rows=enhanced?3:2;failed=false}}
-  return {prepare,draw,clear,configure,get atlasBytes(){return atlasBytes}};
+  // Raising the ceiling retains cached pages; lowering releases them only when necessary.
+  function setBudget(value=BUDGET){
+   const next=Number.isSafeInteger(value)&&value>0&&value<=1024*1048576?value:BUDGET;
+   if(next===budget)return;
+   budget=next;if(atlasBytes>budget)clear();
+  }
+  return {prepare,draw,clear,configure,setBudget,get atlasBytes(){return atlasBytes},get budget(){return budget}};
  }
- return {create,supportedPose,writeInstance,enhancedSources,vertex,fragment,PAGE_SIZE,STRIDE,BUDGET};
+ return {create,supportedPose,writeInstance,enhancedSources,vertex,fragment,PAGE_SIZE,STRIDE,BUDGET,BUDGET_OPTIONS_MIB,budgetFromMiB};
 })();
 if(typeof module!=='undefined')module.exports=ParkGpuCrowd;

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.235
+# GPT Theme Park — v0.5.236
+
+PERF atlas experiment: desktop Debug → Profiler → GPU atlas budget offers 64/96/128/192/256/512/1024 MiB, default 96 MiB including phones and non-debug rendering. The value is a ceiling, not a reservation; increasing retains pages, decreasing below current usage clears the atlas and lazily rebuilds within the cap. No park save or persistent settings change. Restore defaults and park reset restore 96 MiB; captures include requested diagnostic budget and measured atlas budget. Unsupported poses, singleton batches and GL failures may still fall back. Warm the atlas before recording. Added mock GL regression coverage; full Node suite and device performance are not yet verified.
 
 ICON-01–03: `simulation/visitors/thought-definitions.js` declares stable thought metadata, artwork IDs, tone and overhead eligibility; `ui/visitors/visitor-icons.js` owns reusable vector shapes and rendering, including history-only outcomes. `visitor-icons.css` styles shared glyphs in the world, guide and inspector. Routine activity thoughts remain text-only. Service memories retain their served-thought ID so meals, drinks, burgers and shopping have distinct icons. Existing pooled bubbles, cap, projection throttling and 3-second On change duration remain. New/reset preferences default to On change; explicit saved modes persist. No new experience events, need thresholds, happiness or departure changes.
 

@@ -4,7 +4,9 @@ const ParkPerformance=(()=>{
  const keys=['visitors','activities','staff','research','hud','scene','crowd','crowdUpload','gpuPrepare','gpuDraw','gpuInstanceUpload','shadows','thoughts','overlays'];
  const labels={visitors:'Visitor logic',activities:'Activity / ride sim',staff:'Staff sim',research:'Research',hud:'HUD / inspectors',scene:'World rendering (CPU)',crowd:'Crowd CPU geometry',crowdUpload:'Crowd upload (CPU)',gpuPrepare:'GPU template/instance prep',gpuDraw:'GPU draw submission (CPU)',gpuInstanceUpload:'Instance upload (CPU)',shadows:'Shadows (CPU)',thoughts:'Thought bubbles',overlays:'Other overlays',other:'Other frame work'};
  const flagLabels={simulation:'Visitor + ride simulation',crowd:'People rendering',walking:'Walking animation',shadows:'People contact shadows',thoughts:'Thought bubbles',rides:'Moving ride meshes',optimizedCrowd:'Optimized CPU crowd (uncheck = original)',offscreenCulling:'Off-screen culling',gpuCrowd:'GPU crowd rendering',characterLOD:'Character LOD (uncheck = full detail)',worldLOD:'Automatic world LOD (buildings & scenery)',randomRoutes:'Randomized shortest routes'};
- const freshFlags=()=>Object.fromEntries(Object.keys(flagLabels).map(k=>[k,k!=='worldLOD']));
+ const gpuBudget=typeof module!=='undefined'?require('../rendering/gpu-crowd.js'):ParkGpuCrowd;
+ const defaultBudgetMiB=gpuBudget.BUDGET/1048576;
+ const freshFlags=()=>({...Object.fromEntries(Object.keys(flagLabels).map(k=>[k,k!=='worldLOD'])),gpuAtlasBudgetMiB:defaultBudgetMiB});
  const empty=()=>Object.fromEntries(keys.map(k=>[k,0]));
  function summarize(samples,elapsed){
   const n=samples.length,submissions=samples.filter(s=>s.drawn),drawn=[];
@@ -103,8 +105,15 @@ const ParkPerformance=(()=>{
    const row=el('label'),check=el('input');check.type='checkbox';check.checked=flags[key];checks[key]=check;
    check.addEventListener('change',()=>{if(!enabled())return;flags[key]=check.checked;invalidate()});row.append(check,el('span',label));toggles.append(row);
   }
+  const budgetRow=el('label'),budgetSelect=el('select');
+  budgetSelect.setAttribute('aria-label','GPU character atlas budget');
+  budgetSelect.title='Maximum atlas allocation, not reserved memory. Large budgets are for desktop testing; changes reset with the debug switches.';
+  for(const mib of gpuBudget.BUDGET_OPTIONS_MIB){const option=el('option',mib+' MiB'+(mib===defaultBudgetMiB?' (default)':''));option.value=String(mib);budgetSelect.append(option)}
+  budgetSelect.value=String(flags.gpuAtlasBudgetMiB);
+  budgetSelect.addEventListener('change',()=>{if(!enabled())return;flags.gpuAtlasBudgetMiB=gpuBudget.budgetFromMiB(Number(budgetSelect.value))/1048576;budgetSelect.value=String(flags.gpuAtlasBudgetMiB);invalidate()});
+  budgetRow.append(el('span','GPU atlas budget'),budgetSelect);toggles.append(budgetRow);
   const restore=el('button','Restore default switches');restore.type='button';
-  function restoreFlags(){Object.assign(flags,freshFlags());for(const [key,c] of Object.entries(checks))c.checked=flags[key]}
+  function restoreFlags(){Object.assign(flags,freshFlags());for(const [key,c] of Object.entries(checks))c.checked=flags[key];budgetSelect.value=String(flags.gpuAtlasBudgetMiB)}
   restore.addEventListener('click',()=>{restoreFlags();invalidate()});toggles.append(restore);
   host.append(summary,actions,table,counters,toggles,notice);
   function reset(){restoreFlags();profiler.reset();record.disabled=false;record.textContent='Record 10s';notice.textContent='CPU timings; GPU execution not measured.';summary.textContent='Waiting for frames…';counters.textContent='';for(const node of Object.values(rows))node.textContent='—'}
