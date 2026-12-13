@@ -1,5 +1,5 @@
 'use strict';
-const MetroNetwork=(function networkFactory(config,shape,clearance,straightPlanner){
+const MetroNetwork=(function networkFactory(config,shape,clearance,straightPlanner,junctionRules){
  const pointKey=p=>p.x+","+p.z;
  const edgeKey=(a,b)=>a.x<b.x||a.x===b.x&&a.z<b.z?pointKey(a)+":"+pointKey(b):pointKey(b)+":"+pointKey(a);
  const n=config.map.cells,span=config.map.chunkCells;
@@ -9,7 +9,7 @@ const MetroNetwork=(function networkFactory(config,shape,clearance,straightPlann
  const chunkOf=e=>chunkKey(Math.floor(Math.min(e.a.x,e.b.x)/span),Math.floor(Math.min(e.a.z,e.b.z)/span));
  const bad=(reason,extra={})=>({ok:false,reason,edges:[],newCount:0,checkedSegments:0,change:null,...extra});
  class Network{
-  constructor(){this.edges=new Map();this.nodes=new Map();this.chunks=new Map();this.shapeChunks=new Map();this.entrances=new Map();this.revision=0;this.nextShape=1;this.lengthCells=0;this.history=[];this.wideCount=0;this.rulesRevision=0;}
+  constructor(){this.edges=new Map();this.nodes=new Map();this.chunks=new Map();this.shapeChunks=new Map();this.entrances=new Map();this.revision=0;this.nextShape=1;this.lengthCells=0;this.history=[];this.wideCount=0;this.rulesRevision=0;this.junctionRevision=0;this.junctions=new Map();}
   scan(a,b,typeId,collect){
    if(!shape.valid(a)||!shape.valid(b)||!config.type(typeId)?.buildable)return bad("Outside map or unknown road");
    const end=valid(a)&&valid(b)?snap(a,b):b;
@@ -58,17 +58,39 @@ const MetroNetwork=(function networkFactory(config,shape,clearance,straightPlann
    const index=e.custom?this.shapeChunks:this.chunks;
    for(const key of e.custom?shape.chunkKeys(e.bounds):[chunkOf(e)]){const chunk=index.get(key);chunk.edges.delete(e.id);chunkIds.add(key);}
   }
-  commit(plan,added,removed,record){
+  commit(plan,added,removed,record,restoreModes=null){
    if(!added.length&&!removed.length)return bad("Nothing to change");
-   const nodeIds=new Set(),chunkIds=new Set();
+   const nodeIds=new Set(),chunkIds=new Set(),previousModes=new Map(),previousJunctions=new Set();
+   for(const e of [...added,...removed])for(const p of [e.a,e.b]){const k=pointKey(p);if(!previousModes.has(k))previousModes.set(k,this.junctions.get(k)?.mode??'auto');if(this.junctions.has(k))previousJunctions.add(k);}
    for(const e of removed)this.remove(e,nodeIds,chunkIds);
    for(const e of added)this.insert(e,nodeIds,chunkIds);
    for(const key of nodeIds)if(!this.nodes.get(key).edges.size)this.nodes.delete(key);
    for(const key of chunkIds)for(const index of [this.chunks,this.shapeChunks]){const chunk=index.get(key);if(chunk){chunk.revision++;if(!chunk.edges.size)index.delete(key);}}
    this.revision++;
-   if(record)this.record({added,removed});
+   for(const id of nodeIds)this.refreshJunction(id,restoreModes?.get(id)??previousModes.get(id));
+   if(record)this.record({added,removed,previousModes});
    const a=new Set(added.map(e=>e.id)),r=new Set(removed.map(e=>e.id));
-   return {...plan,ok:true,edges:added,change:{revision:this.revision,addedEdgeIds:[...a].filter(id=>!r.has(id)),removedEdgeIds:[...r].filter(id=>!a.has(id)),updatedEdgeIds:[...a].filter(id=>r.has(id)),affectedNodeIds:[...nodeIds],affectedChunkIds:[...chunkIds]}};
+   return {...plan,ok:true,edges:added,change:{revision:this.revision,addedEdgeIds:[...a].filter(id=>!r.has(id)),removedEdgeIds:[...r].filter(id=>!a.has(id)),updatedEdgeIds:[...a].filter(id=>r.has(id)),affectedNodeIds:[...nodeIds],affectedJunctionIds:[...nodeIds].filter(id=>previousJunctions.has(id)||this.junctions.has(id)),affectedChunkIds:[...chunkIds]}};
+  }
+  refreshJunction(id,mode){
+   const previous=this.junctions.get(id),next=junctionRules.derive(this,this.nodes.get(id),mode??previous?.mode??'auto');
+   if(next)this.junctions.set(id,next);else this.junctions.delete(id);
+   if(previous||next)this.junctionRevision++;
+  }
+  setJunctionMode(id,mode,record=true){
+   const old=this.junctions.get(id);
+   if(!old||!junctionRules.modes.some(m=>m.id===mode))return bad("Select a junction and valid control");
+   if(old.mode===mode)return bad("Junction control unchanged");
+   this.refreshJunction(id,mode);this.rulesRevision++;
+   if(record)this.record({junction:true,id,previous:old.mode});
+   return {ok:true,change:{revision:this.revision,rulesRevision:this.rulesRevision,rulesOnly:true,affectedNodeIds:[id],affectedJunctionIds:[id],affectedChunkIds:[],addedEdgeIds:[],removedEdgeIds:[],updatedEdgeIds:[]}};
+  }
+  nearestJunction(p,radius=1.1){
+   if(!shape.valid(p))return null;let best=null,d=radius;
+   const seen=new Set();for(const e of this.visible(p.x-radius,p.z-radius,p.x+radius,p.z+radius))for(const q of [e.a,e.b]){
+    const id=pointKey(q);if(seen.has(id))continue;seen.add(id);const j=this.junctions.get(id),distance=Math.hypot(q.x-p.x,q.z-p.z);
+    if(j&&distance<d){best=j;d=distance;}
+   }return best;
   }
   record(entry){this.history.push(entry);if(this.history.length>100)this.history.shift();}
   setSpeed(id,value,record=true){
@@ -107,7 +129,8 @@ const MetroNetwork=(function networkFactory(config,shape,clearance,straightPlann
   undo(){
    const t=this.history.pop();if(!t)return bad("Nothing to undo");
    if(t.speed)return this.setSpeed(t.id,t.previous,false);
-   return this.commit({},t.removed,t.added,false);
+   if(t.junction)return this.setJunctionMode(t.id,t.previous,false);
+   return this.commit({},t.removed,t.added,false,t.previousModes);
   }
   degree(p){return this.nodes.get(pointKey(p))?.edges.size||0;}
   nodeKind(p){const node=this.nodes.get(pointKey(p));if(!node)return null;return node.edges.size>=3?"junction":node.edges.size===1?"endpoint":"continuation";}
@@ -146,4 +169,4 @@ const MetroNetwork=(function networkFactory(config,shape,clearance,straightPlann
   }
  }
  return {Network,snap,valid,edgeKey};
-})(MetroConfig,MetroRoadShape,MetroRoadClearance,MetroStraightRoadPlanner);
+})(MetroConfig,MetroRoadShape,MetroRoadClearance,MetroStraightRoadPlanner,MetroJunctionRules);

@@ -1,4 +1,4 @@
-# Metrogrid GPT — v0.1.5
+# Metrogrid GPT — v0.1.6
 A lightweight browser city-road sandbox. Start/resume a flat 2.048 km square map with a marked 128 m outside connection at the west boundary, select Roads > Two-lane road, click a start and end grid point, then continue from the endpoint. Escape or right-click cancels the current start; cancel again to deselect. Arrow keys pan, mouse wheel zooms around the cursor, drag while in Pan mode or right/middle drag in road mode. Zoom buttons and tap placement are available. The session survives returning to the menu but not page reload.
 
 ## Foundation
@@ -31,3 +31,10 @@ Verification: scoped regressions exercise a 96-road stress network (960 sparse s
 - The 16 m construction grid stays unchanged. New straight roads divide into balanced sections of at most 10 cells (160 m), plus exact intersections and endpoints. Example: a 30-cell road has 3 edges and 4 nodes, rather than 30 edges and 31 nodes.
 - Crossing or ending a straight road on an existing straight section inserts a shared junction node by splitting only that section. Existing road type, direction and speed limit carry over to both child sections. Undo reverses the complete intersection edit. Protected entrance interior and arbitrary curved crossings still require their existing restrictions.
 - Preview shows planned continuation and junction nodes. The configurable spacing is a topology/editor setting, not a vehicle lane-change frequency.
+
+## Smart intersections (METRO-02C.2)
+- Right-hand traffic; actual incoming lanes determine turn arrows. For a 2+1 road with two lanes entering a T junction on a 2+2 road, inner lane turns left and outer turns right; the opposite orientation has one shared left/right incoming lane.
+- Default Auto stop gives the higher-ranked road (profile class, lane count and default speed) priority. Equal-class T junctions favor the through pair; equal-class four-way junctions default to all-way stops.
+- Choose Intersections in the road toolbar and click a junction. Modes: Auto stop, Give way, All-way stop, Traffic lights, Uncontrolled. Undo restores control changes and deleted junction modes.
+- Shared approach and movement records, stop/yield flags and admission checks are data for future traffic simulation. Signal phase descriptors conservatively serve one approach at a time; no signal clock, cars, vehicle conflict detection or active traffic simulation yet. The rendered signal symbol is static.
+- Road markings and medians trim back at junctions. Cached approach data produces arrows, lines and sign symbols. Only affected junctions are recomputed; mode changes do not rebuild road geometry or topology.

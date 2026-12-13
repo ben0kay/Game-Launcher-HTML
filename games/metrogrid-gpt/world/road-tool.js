@@ -2,9 +2,9 @@
 const MetroRoadTool=(function toolFactory(shape){
  class RoadTool{
   constructor(network){this.network=network;this.typeId=null;this.mode="straight";this.anchor=null;this.control=null;this.hover=null;this.target=null;this.selected=null;this.preview=null;this.previewRevision=-1;}
-  get active(){return !!this.typeId||["demolish","split","edit","inspect"].includes(this.mode);}
+  get active(){return !!this.typeId||["demolish","split","edit","inspect","junction"].includes(this.mode);}
   select(id){this.typeId=id;this.mode="straight";this.reset();}
-  setMode(mode){if(!["straight","bend","curve","demolish","split","edit","inspect"].includes(mode))return;this.mode=mode;this.reset();}
+  setMode(mode){if(!["straight","bend","curve","demolish","split","edit","inspect","junction"].includes(mode))return;this.mode=mode;this.reset();}
   reset(){this.anchor=null;this.control=null;this.hover=null;this.target=null;this.selected=null;this.preview=null;this.previewRevision=-1;}
   setHover(p){
    if(!this.active)return false;
@@ -19,9 +19,10 @@ const MetroRoadTool=(function toolFactory(shape){
   refresh(){
    this.preview=null;this.target=null;
    if(this.hover&&this.active){
-    if(this.mode==="inspect"&&this.selected)this.target=this.network.edges.get(this.selected)||null;
+    if(this.mode==="junction")this.target=this.network.junctions.get(this.selected)||this.network.nearestJunction(this.hover);
+    else if(this.mode==="inspect"&&this.selected)this.target=this.network.edges.get(this.selected)||null;
     else if(this.mode==="edit"&&this.selected){const e=this.network.edges.get(this.selected);if(e){this.preview=this.network.planShapes([{a:e.a,b:e.b,control:this.hover}],e.typeId,new Set([e.id]));}}
-    else if(["demolish","split","edit","inspect"].includes(this.mode))this.target=this.network.nearest(this.hover);
+    else if(["demolish","split","edit","inspect","junction"].includes(this.mode))this.target=this.network.nearest(this.hover);
     else if(this.anchor){
      if(this.mode==="straight")this.preview=this.network.preview(this.anchor,this.hover,this.typeId);
      else if(this.control)this.preview=this.network.planShapes(this.parts(this.hover),this.typeId);
@@ -38,7 +39,8 @@ const MetroRoadTool=(function toolFactory(shape){
   place(p){
    if(!p||!this.active)return null;this.hover=p;
    let result;
-   if(this.mode==="inspect"){const edge=this.network.nearest(p);this.selected=edge?.id??null;result=edge?{started:true}:{ok:false,reason:"Select a road"};}
+   if(this.mode==="junction"){const j=this.network.nearestJunction(p);this.selected=j?.id??null;result=j?{started:true}:{ok:false,reason:"Select an intersection"};}
+   else if(this.mode==="inspect"){const edge=this.network.nearest(p);this.selected=edge?.id??null;result=edge?{started:true}:{ok:false,reason:"Select a road"};}
    else if(this.mode==="demolish"||this.mode==="split"){const edge=this.network.nearest(p);result=edge?this.network[this.mode](edge.id):{ok:false,reason:"Select a road"};}
    else if(this.mode==="edit"){
     if(this.selected){result=this.network.moveControl(this.selected,p);if(result.ok)this.selected=null;}

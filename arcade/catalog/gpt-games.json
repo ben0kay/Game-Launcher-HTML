@@ -1656,7 +1656,7 @@
     "roadmapPath": "games/metrogrid-gpt/ROADMAP.md",
     "guidePath": "games/metrogrid-gpt/AGENTS.md",
     "ideasInstructionPrefix": "Read and follow the root AGENTS.md and games/metrogrid-gpt/AGENTS.md before making changes.",
-    "updatedAt": "2026-12-13T19:26:34.380Z",
+    "updatedAt": "2026-12-13T19:52:26.637Z",
     "description": "Build connected streets, highways and rural roads on a spacious isometric map in a lightweight traffic-focused city sandbox.",
     "summary": "Start or resume a flat 2.048 km square landscape with a marked 128 m outside road, pan and zoom, choose from six road profiles and place straight, bent and curved segments with live previews. Road connections form a reusable graph; traffic simulation, zoning and buildings are not implemented yet.",
     "infoStats": [
@@ -1682,7 +1682,8 @@
           "Outside connection — Extend the prebuilt two-lane road from the western boundary; future arrivals and departures will use its stable portal record.",
           "Road editor — Three placement modes, midpoint splitting, editable curve control points, demolition and 100-edit undo history; starter connection protected.",
           "Road families — Build two-, three-, four- and six-lane roads, divided highways and dirt roads. Inspect individual sections to change speed or reverse asymmetric direction.",
-          "Sparse topology — Straight road nodes are spaced up to 10 cells (160 m) apart, with automatic local splits at new T and four-way intersections."
+          "Sparse topology — Straight road nodes are spaced up to 10 cells (160 m) apart, with automatic local splits at new T and four-way intersections.",
+          "Smart intersections — Right-hand turn arrows, automatic priority and minor-road stop signs, configurable junction controls and shared movement/admission data for future vehicles."
         ]
       },
       {
@@ -1743,6 +1744,13 @@
                 ]
               },
               {
+                "id": "metro-02c2",
+                "title": "METRO-02C.2 — Smart intersections and controls",
+                "items": [
+                  "Implemented initial lane turn assignments, priority-based stop/yield, junction inspector, signal phase descriptors and shared admission rules. Browser verification pending. No live vehicles or signal timing."
+                ]
+              },
+              {
                 "id": "metro-02d",
                 "title": "METRO-02D — Road transitions and roundabout construction",
                 "items": [
@@ -1770,7 +1778,8 @@
                 "id": "metro-03b",
                 "title": "METRO-03B — Lane transitions and junction movements",
                 "items": [
-                  "Map compatible lanes across width/direction changes with explicit merge/diverge and turn connectors; support roundabout circulation and entry/exit movement."
+                  "Map compatible lanes across width/direction changes with explicit merge/diverge and turn connectors; support roundabout circulation and entry/exit movement.",
+                  "Consume the existing MetroJunctionRules approach and movement IDs; extend with connector geometry and conflict relationships."
                 ]
               },
               {
@@ -1808,14 +1817,16 @@
                 "id": "metro-05a",
                 "title": "METRO-05A — Signs and approach priority",
                 "items": [
-                  "Implement stop, give-way, uncontrolled and priority rules; include roundabout entry yield. Add placement/inspection UI and local rule invalidation."
+                  "Implement stop, give-way, uncontrolled and priority rules; include roundabout entry yield. Add placement/inspection UI and local rule invalidation.",
+                  "Reuse the existing junction inspector and admission policy; add actual stop/queue/priority and conflict reservations."
                 ]
               },
               {
                 "id": "metro-05b",
                 "title": "METRO-05B — Traffic signals and turn restrictions",
                 "items": [
-                  "Add movement groups, configurable phases, signals and turn restrictions, using shared junction conflict rules. Signal changes must not rebuild the road network."
+                  "Add movement groups, configurable phases, signals and turn restrictions, using shared junction conflict rules. Signal changes must not rebuild the road network.",
+                  "Extend existing signal phase descriptors with live timing, amber/all-red transitions and conflict-safe movement groups."
                 ]
               },
               {

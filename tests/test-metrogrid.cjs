@@ -1,9 +1,9 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.join(__dirname,'../games/metrogrid-gpt'),context=vm.createContext({Path2D:class {moveTo(){} lineTo(){}},window:{devicePixelRatio:1}});
-const scripts=['core/road-profiles.js','core/config.js','world/road-shape.js','world/road-clearance.js','world/straight-road-planner.js','world/road-network.js','world/starter-map.js','world/road-tool.js','rendering/camera.js','rendering/road-geometry.js','rendering/map-renderer.js','input/controls.js','content/releases.js','ui/hud.js','app.js'];
-for(const f of scripts){const script=new vm.Script(fs.readFileSync(path.join(root,f),'utf8'),{filename:f});if(scripts.indexOf(f)<11)script.runInContext(context);}
-const {MetroRoadProfiles:P,MetroConfig:C,MetroRoadShape:Q,MetroNetwork:N,MetroStarterMap:S,MetroRoadTool:T,MetroCamera:K,MetroRoadGeometry:G,MetroRenderer:R}=vm.runInContext('({MetroRoadProfiles,MetroConfig,MetroRoadShape,MetroNetwork,MetroStarterMap,MetroRoadTool,MetroCamera,MetroRoadGeometry,MetroRenderer})',context);
+const scripts=['core/road-profiles.js','core/config.js','world/road-shape.js','world/road-clearance.js','world/straight-road-planner.js','world/junction-rules.js','world/road-network.js','world/starter-map.js','world/road-tool.js','rendering/camera.js','rendering/road-geometry.js','rendering/junction-markings.js','rendering/map-renderer.js','input/controls.js','content/releases.js','ui/hud.js','app.js'];
+for(const f of scripts){const script=new vm.Script(fs.readFileSync(path.join(root,f),'utf8'),{filename:f});if(scripts.indexOf(f)<13)script.runInContext(context);}
+const {MetroRoadProfiles:P,MetroConfig:C,MetroRoadShape:Q,MetroNetwork:N,MetroStarterMap:S,MetroRoadTool:T,MetroCamera:K,MetroRoadGeometry:G,MetroRenderer:R,MetroJunctionRules:J,MetroJunctionMarkings:M}=vm.runInContext('({MetroRoadProfiles,MetroConfig,MetroRoadShape,MetroNetwork,MetroStarterMap,MetroRoadTool,MetroCamera,MetroRoadGeometry,MetroRenderer,MetroJunctionRules,MetroJunctionMarkings})',context);
 const a=(x,z)=>({x,z}),id='local-two-lane';
 const n=new N.Network();
 assert.equal(C.map.roadNodeCells,10);
@@ -36,3 +36,25 @@ const camera=new K.Camera(),render=new R.Renderer(layer(),layer(),camera),small=
 small.build(a(60,64),a(64,64),id);small.build(a(80,64),a(81,64),id);render.draw(small,road);const builds=render.cache.builds;assert(builds>=1);assert.equal(render.stats.worldDraws,1);road.select(id);road.place(a(60,65));road.setHover(a(64,65));const cached=road.preview;assert(!road.setHover(a(64,65)));assert.equal(road.preview,cached);render.draw(small,road);assert.equal(render.stats.worldDraws,1);assert.equal(render.cache.builds,builds);camera.pan(10,0);render.draw(small,road);assert.equal(render.cache.builds,builds);road.place(a(64,65));render.draw(small,road);assert.equal(render.cache.builds,builds+1);
 const speedEdge=small.edgeAt(a(60,64),a(64,64)),world=render.stats.worldDraws,geometry=render.cache.builds;assert(small.setSpeed(speedEdge.id,35).ok);render.draw(small,road);assert.equal(render.stats.worldDraws,world);assert.equal(render.cache.builds,geometry);
 console.log('Sparse road topology, automatic intersections, local transactions, six road families and rendering checks passed.');
+
+const smart=new N.Network(),four='arterial-four-lane',threeId='local-three-lane';
+assert(smart.build(a(50,64),a(78,64),four).ok);
+assert(smart.build(a(64,74),a(64,64),threeId).ok);
+let j=smart.junctions.get('64,64');assert(j);assert.equal(j.approaches.length,3);assert.equal(C.trafficSide,'right');
+let minor=j.approaches.find(x=>x.typeId===threeId);assert.equal(minor.control,'stop');assert(minor.stopRequired);assert(minor.yieldRequired);assert.equal(minor.incoming.length,2);assert.equal(minor.incoming[0].turns.join(','),'left');assert.equal(minor.incoming[1].turns.join(','),'right');assert(j.approaches.filter(x=>x.typeId===four).every(x=>x.control==='priority'));
+const midMovement=minor.incoming[0].movements[0],clear={stopped:true,priorityClear:true,conflictsClear:true,exitClear:true};
+assert.equal(J.admission(j,midMovement,{...clear,stopped:false}).reason,'full-stop-required');assert.equal(J.admission(j,midMovement,{...clear,priorityClear:false}).reason,'yield-to-priority');assert.equal(J.admission(j,midMovement,{...clear,exitClear:false}).allowed,false);assert(J.admission(j,midMovement,clear).allowed);assert(!J.admission(j,'bad',clear).allowed);
+const approachId=minor.edgeId,edge=smart.edges.get(approachId),topRev=smart.revision,ruleRev=smart.rulesRevision,oldJ=j;
+assert(smart.setJunctionMode(j.id,'yield').ok);j=smart.junctions.get(j.id);minor=j.approaches.find(x=>x.typeId===threeId);assert.equal(minor.control,'yield');assert(!minor.stopRequired);assert(J.admission(j,minor.incoming[0].movements[0],{...clear,stopped:false}).allowed);assert.equal(smart.revision,topRev);assert.equal(smart.rulesRevision,ruleRev+1);assert.equal(smart.edges.get(approachId),edge);assert(!smart.setJunctionMode(j.id,'yield').ok);
+assert(smart.setJunctionMode(j.id,'signals').ok);j=smart.junctions.get(j.id);assert.equal(j.signalPhases.length,3);assert(j.approaches.every(x=>x.control==='signal'));assert(j.signalPhases.every(p=>p.movementIds.every(id=>j.movements.find(m=>m.id===id).fromApproachId===p.approachId)));assert(!J.admission(j,midMovement,clear).allowed);assert(J.admission(j,midMovement,{...clear,greenMovementIds:[midMovement]}).allowed);
+assert(smart.undo().ok);assert.equal(smart.junctions.get(j.id).mode,'yield');assert(smart.undo().ok);assert.equal(smart.junctions.get(j.id).mode,'auto');
+assert(smart.setJunctionMode(j.id,'signals').ok);const del=smart.demolish(approachId);assert(del.ok);assert(del.change.affectedJunctionIds.includes(j.id));assert(!smart.junctions.has(j.id));assert(smart.undo().ok);assert.equal(smart.junctions.get(j.id).mode,'signals');
+assert(smart.flip(approachId).ok);j=smart.junctions.get(j.id);minor=j.approaches.find(x=>x.typeId===threeId);assert.equal(minor.incoming.length,1);assert.equal(minor.incoming[0].turns.join(','),'left,right');assert(smart.undo().ok);
+const jt=new T.RoadTool(smart);jt.setMode('junction');assert(jt.place(a(64,64)).started);assert.equal(jt.selected,'64,64');
+const jr=new R.Renderer(layer(),layer(),new K.Camera());jr.resize();jr.draw(smart,jt);const cb=jr.cache.builds,wd=jr.stats.worldDraws;assert(smart.setJunctionMode('64,64','all-stop').ok);jr.draw(smart,jt);assert.equal(jr.cache.builds,cb);assert.equal(jr.stats.worldDraws,wd+1);
+assert(smart.junctions.get('64,64').approaches.every(x=>x.control==='stop'));
+assert.equal(M.build(smart.junctions.get('64,64'),smart).length,3);
+const beforeRemote=smart.junctions.get('64,64');assert(smart.build(a(5,5),a(9,5),id).ok);assert.equal(smart.junctions.get('64,64'),beforeRemote);
+const equalT=new N.Network();assert(equalT.build(a(10,10),a(30,10),id).ok);assert(equalT.build(a(20,20),a(20,10),id).ok);assert.equal(equalT.junctions.get('20,10').approaches.filter(a=>a.control==='stop').length,1);
+assert(equalT.build(a(20,0),a(20,10),id).ok);assert(equalT.junctions.get('20,10').approaches.every(a=>a.control==='stop'));
+console.log('Smart junction priorities, lane turns, signals, admission rules, undo and cache isolation passed.');
