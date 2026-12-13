@@ -1,4 +1,24 @@
-# GPT Theme Park — v0.5.233
+# GPT Theme Park — v0.5.234
+
+## Current source inventory (ORG-05)
+
+Public launch and PWA identity stay at `games/gpt-theme-park/index.html`, `park.webmanifest` (id and scope `./`), `park-install.js`, `park-sw.js` and the two root icons. Classic scripts are loaded in dependency order by index.html and mirrored at identical query versions in the offline inventory. `app.js` is the browser composition root, not a second engine; `model.js` is the ParkModel browser/CommonJS facade for world state and transactions. The following are the existing ownership boundaries, not new layers:
+
+| Directory | Responsibility and entry points |
+| --- | --- |
+| assets/ | definitions.js, registry.js and layouts.js: stable catalogue, validated capabilities and legacy layouts; models/ owns authored meshes and shared primitives; tracks/, staff/ and progression/ own data. |
+| maps/ | sunshine-meadows.js and configuration.js: shipped map definition and compiled coordinates. |
+| simulation/ | visitors/visitors.js, rides/rides.js, staff/staff.js and facilities/facilities.js: live gameplay; feature folders own placement, construction, land, finance, navigation/movement, progression, climate, transport and tracks. |
+| rendering/ | scene.js (ParkScene) orchestrates shared camera, mesh buffers, shader, shadow, construction, path and crowd modules; no game state ownership. |
+| ui/ | input, settings, HUD, guide, codex, inspectors, placement, POV and progression: DOM presentation and input adapters. |
+| persistence/ | migrations.js, map-slots.js, settings.js and map-dialogs.js: save compatibility, slots, preferences and dialogs. |
+| runtime/ | frame-loop.js: RAF/idle wake and title scheduling; the park frame callback remains composed in app.js. |
+| audio/ | audio.js: effects and cues; soundtrack/ owns music configuration, registry and manager. |
+| debug/ | debug.js, performance.js and visitor lab/population tools: opt-in diagnostics. |
+| docs/ | authoritative feature contracts and compatibility notes; tests live under repository tests/. |
+
+**ORG-05 partial verification:** audited the current classic-script and offline file inventories against GitHub main, plus 60 relative documentation links at the preceding head. The existing frame-loop fixture passed 17 assertions in an isolated JavaScript execution with test doubles. The new `tests/test-gpt-theme-park-org-05.cjs` guard checks duplicate/orphan scripts, exact offline URL sets, key initialization order, stable PWA/storage identity, combined classic syntax, CSS and documentation paths. The shell portion was exercised against the retrieved repository tree; full filesystem/Node execution of the new guard and `node core/check.cjs` are outstanding (checkout blocked by DNS/network; connector retrieval limit prevents a complete checkout). Pre-ORG versus current seeded gameplay/render comparison is not established, especially with intentional gameplay updates between phases. Existing ORG-01, ORG-03, frame-loop, render, gameplay and offline fixtures remain unchanged. Desktop/mobile screenshots, live GPU/fallback, audio, cold/warm offline launch and comparable performance measurements remain unverified; no benchmark claim. No runtime JS, CSS, asset, save schema or settings changes in this commit; only documentation, test guard, release notes and offline cache generation. Keep ORG-05 partial until remaining verification is recorded.
+
 
 GUIDE-VIS-01: `ui/guide/park-guide.js` supports data-driven subcategories for any existing guide panel; optional mountId moves an existing content container without changing its external controller. The stable thoughts tab/panel IDs are retained under the Visitors label. `ui/guide/visitor-guide.js` owns seven visitor topics and chart data from ParkVisitorBalance, ParkVisitorUrgency, ParkQueuePatience and ParkVisitorMemories. `guide-charts.js` renders static accessible SVG line/grouped-bar charts and expandable exact values, styled by guide.css. Graphs show source defaults, not session-local Visitor Lab overrides or telemetry. Existing icons, asset codex, milestones and general operations remain accessible. No simulation or save changes.
 
