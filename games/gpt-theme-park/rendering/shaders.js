@@ -43,6 +43,8 @@ float materialId=floor(aNormalShade.w*255.0+0.5);
 vec3 assetColor=aColor;
 if(uGroundDetail>0.0 && materialId>=9.0 && normal.y>0.65 && uShadow.z<=0.0){
  vGround=vec3(p.xz,materialId);
+ // Only owned meadow uses the historical vibrant green override. Unowned
+ // meadow (13) keeps its authored albedo while sharing the ground texture.
  if(materialId==9.0)assetColor=vec3(0.52,0.73,0.34)*aNormalShade.z;
  surface=assetColor*uAmbient;
 }
@@ -82,7 +84,7 @@ uniform sampler2D uGroundNoise;
 vec3 groundTint(vec3 color){
  if(uGroundDetail<=0.0 || vGround.z<8.5)return color;
  vec2 position=vGround.xy;
- float meadow=1.0-step(9.5,vGround.z);
+ float meadow=max(1.0-step(9.5,vGround.z),step(12.5,vGround.z)*(1.0-step(13.5,vGround.z)));
  float coarse=texture2D(uGroundNoise,position*mix(0.082,0.007,meadow)).r-0.5;
  vec3 tint=mix(vec3(0.14,0.12,0.10),vec3(0.33,0.27,0.14),meadow)*coarse;
  if(uGroundDetail>1.5){
@@ -90,7 +92,7 @@ vec3 groundTint(vec3 color){
   if(near>0.0){
    float grain=texture2D(uGroundNoise,position*0.047+vec2(0.19,0.34)).a-0.5;
    float mottling=texture2D(uGroundNoise,position*0.21+vec2(0.37,0.57)).r-0.5;
-   float gain=vGround.z>11.5?0.06:0.10;
+   float gain=(vGround.z>11.5&&vGround.z<12.5)?0.06:0.10;
    tint+=vec3((grain*gain+mottling*0.08)*near);
   }
  }

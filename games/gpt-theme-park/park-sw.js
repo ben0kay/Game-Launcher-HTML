@@ -1,7 +1,7 @@
 'use strict';
 
 const PREFIX = 'gpt-theme-park-offline-';
-const CACHE = PREFIX + 'v0.5.203';
+const CACHE = PREFIX + 'v0.5.204';
 const scope = self.registration.scope;
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
@@ -72,7 +72,7 @@ const assets = new Set([
   'staff.js?v=13',
   'assets/models/model-detail.js?v=2',
   'assets/models/detail-primitives.js?v=1',
-  'assets/models/geometry.js?v=3',
+  'assets/models/geometry.js?v=4',
   'assets/models/scenery-tools.js?v=1',
   'assets/models/trees.js?v=3',
   'assets/models/flowers.js?v=2',
@@ -90,8 +90,8 @@ const assets = new Set([
   'assets/models/environment/entrance.js?v=2',
   'assets/models/environment/roads.js?v=2',
   'assets/models/environment/parking.js?v=2',
-  'assets/models/environment/waterfront.js?v=1',
-  'assets/models/environment/terrain.js?v=4',
+  'assets/models/environment/waterfront.js?v=2',
+  'assets/models/environment/terrain.js?v=5',
   'assets/models/environment/paths.js?v=4',
   'assets/models/environment/vehicles.js?v=1',
   'assets/models/environment/title-diorama.js?v=3',
@@ -104,7 +104,7 @@ const assets = new Set([
   'assets/models/characters/templates.js?v=3',
   'rendering/camera.js?v=8',
   'rendering/pov/perspective-camera.js?v=5',
-  'rendering/shaders.js?v=4',
+  'rendering/shaders.js?v=5',
   'rendering/lighting.js?v=2',
   'rendering/shadows.js?v=3',
   'rendering/mesh-buffers.js?v=3',

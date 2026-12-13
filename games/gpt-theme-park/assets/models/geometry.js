@@ -10,7 +10,8 @@ const ParkGeometry=(()=>{
   wood:{id:5,roughness:.86,reflection:.08},concrete:{id:6,roughness:.92,reflection:.045},
   foliage:{id:7,roughness:.93,reflection:.025},emissive:{id:8,roughness:.71,reflection:0},
   meadow:{id:9,roughness:1,reflection:0},gardenPath:{id:10,roughness:1,reflection:0},
-  plazaPath:{id:11,roughness:1,reflection:0},queuePath:{id:12,roughness:1,reflection:0}
+  plazaPath:{id:11,roughness:1,reflection:0},queuePath:{id:12,roughness:1,reflection:0},
+  unownedMeadow:{id:13,roughness:1,reflection:0}
  });
  const surface=(hex,kind)=>[hex,materials[kind].id];
  function create(getVertices,vertexStride=10){

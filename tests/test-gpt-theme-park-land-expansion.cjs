@@ -86,7 +86,7 @@ console.log('Land purchase, drag, perimeter, build limits, gate and ride navigat
  const initial=calls.slice(),background=initial.filter(a=>a[1]===.001),owned=initial.filter(a=>a[1]===.037);
  assert(background.length>0&&owned.length>0);
  assert.deepEqual([...new Set(background.map(a=>a[6].color))].sort(),['#50594b','#555e50']);
- assert(background.every(a=>a[6].material==='meadow'));
+ assert(background.every(a=>a[6].material==='unownedMeadow'));
  assert(owned.every(a=>[palette.grass,palette.grass2].includes(a[6].color)));
  const park=M.defaults();assert(M.buyLand(park,{x:-1,z:6},{x:-1,z:6}).ok);
  calls.length=0;terrain.land(park.parcels);
@@ -95,4 +95,31 @@ console.log('Land purchase, drag, perimeter, build limits, gate and ride navigat
  const plot=park.parcels[0],size=M.PLOT*M.TILE;
  assert.deepEqual(calls[initial.length],[plot.x*M.TILE+size/2,.037,plot.z*M.TILE+size/2,size,.008,size,{color:palette.grass2,material:'meadow'}]);
  console.log('Land ownership colours: muted background, unchanged starter grass, bright purchased overlay and unchanged terrain batching passed.');
+}
+
+// Regression: the actual mesh material survives the enhanced shader's meadow override.
+{
+ const G=require('../games/gpt-theme-park/assets/models/geometry.js'),S=require('../games/gpt-theme-park/rendering/shaders.js');
+ const T=require('../games/gpt-theme-park/assets/models/environment/terrain.js'),W=require('../games/gpt-theme-park/assets/models/environment/waterfront.js');
+ const B=require('../games/gpt-theme-park/rendering/mesh-buffers.js');
+ const verts=[],geo=G.create(()=>verts),noop=()=>{};
+ const terrain=T.create(geo,M,noop,noop,noop,noop);
+ terrain.land([{x:-3,z:6}]);
+ const packed=new Uint8Array(4),owned=new Set(),outside=new Set();
+ for(let i=0;i<verts.length;i+=10){
+  if(verts[i+7]<.99)continue;
+  B.writeNormal(packed,0,verts[i+6],verts[i+7],verts[i+8],verts[i+9]);
+  if(Math.abs(verts[i+1]-.036)<1e-7)outside.add(packed[3]);
+  if(Math.abs(verts[i+1]-.045)<1e-7)owned.add(packed[3]);
+ }
+ assert.deepEqual([...outside],[G.materials.unownedMeadow.id]);
+ assert.deepEqual([...owned],[G.materials.meadow.id]);
+ assert.equal(G.materials.unownedMeadow.id,13);
+ verts.length=0;W.create(geo,M).arrivalGround();
+ assert(verts.some((v,i)=>i%10===9&&Math.floor(v/2)===13),'arrival grass uses unowned material');
+ const shader=S.create(null,G.materials);
+ assert(shader.vertex.includes('if(materialId==9.0)assetColor=vec3(0.52,0.73,0.34)*aNormalShade.z;'));
+ assert(shader.vertex.includes('vec3 assetColor=aColor;'));
+ assert(shader.fragment.includes('step(12.5,vGround.z)*(1.0-step(13.5,vGround.z))'),'unowned uses meadow texture');
+ console.log('Ground detail ownership material and packed GPU IDs passed.');
 }

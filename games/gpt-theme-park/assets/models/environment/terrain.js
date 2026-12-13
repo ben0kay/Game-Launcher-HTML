@@ -6,7 +6,7 @@ const ParkTerrainModels=(()=>{
   const L=ParkModel.LAND,w=L.maxX-L.minX,end=ParkModel.ARRIVAL.startZ;
   box((L.minX+L.maxX)/2,-.85,(L.minZ+end)/2,w,.85,end-L.minZ,palette.ground);
   // Unowned meadow is muted; starter and purchased parcels retain the original bright overlay.
-  for(let z=L.minZ;z<end;z+=8){const d=Math.min(8,end-z);box((L.minX+L.maxX)/2,.001,z+d/2,w,.035,d,surface(((z-L.minZ)/8)%2?'#50594b':'#555e50','meadow'))}
+  for(let z=L.minZ;z<end;z+=8){const d=Math.min(8,end-z);box((L.minX+L.maxX)/2,.001,z+d/2,w,.035,d,surface(((z-L.minZ)/8)%2?'#50594b':'#555e50','unownedMeadow'))}
   arrivalGround();
   const S=ParkModel.STARTER;
   for(let z=0;z<S.h;z+=8){

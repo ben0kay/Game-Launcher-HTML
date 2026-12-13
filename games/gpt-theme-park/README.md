@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.203
+# GPT Theme Park — v0.5.204
+
+LAND-VIS-03: fix the Ground Detail shader's hardcoded green replacement masking unowned grass. Unowned meadow and exterior arrival grass use material ID 13, preserving authored dark albedo with the same meadow noise frequency and grain. Owned meadow stays material 9 with the historical colour override. Geometry, batching, purchased overlays, fallback rendering and saves remain compatible. Browser visual verification outstanding.
 
 MENU-FIX-01: menu motion uses a separate local `menuMotion` preference (default enabled unless reduced motion). Existing in-park motion preference is preserved. Walkers are 35% larger and cover visible plaza and entrance loops faster; the title clock, draw flag and scheduling share the same menu preference. No live simulation or new per-frame uploads.
 

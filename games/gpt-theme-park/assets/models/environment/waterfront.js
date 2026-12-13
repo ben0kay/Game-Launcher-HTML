@@ -18,7 +18,7 @@ const ParkWaterfrontModels=(()=>{
   for(let i=1;i<cuts.length;i++){
    const a=cuts[i-1],b=cuts[i],x0=shore(a),x1=shore(b);
    const x=(v,d)=>edge(v,d);
-   const grass=surface(Math.floor((a-L.minZ)/8)%2?'#83b85b':'#89bd61','meadow');
+   const grass=surface(Math.floor((a-L.minZ)/8)%2?'#50594b':'#555e50','unownedMeadow');
    strip(a,b,x0,L.maxX,x1,L.maxX,.036,.036,grass);
    strip(a,b,x(x0,4),x0,x(x1,4),x1,waterY,.036,'#d2c29a');
    strip(a,b,x(x0,10),x(x0,4),x(x1,10),x(x1,4),waterY,waterY,'#80bdbd');
