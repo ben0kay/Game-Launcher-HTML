@@ -48,68 +48,98 @@ const ParkSpinnerModels=(()=>{
    }
   };
  }
-  // Kraken: one static platform and three shared moving mesh templates.
- const purple='#7244a1',violet='#a66dd4',dark='#27354b',teal='#39bdb5',gold='#f1be64';
- function krakenBase(x,z){
-  box(x,.025,z,19.76,.14,19.76,'#a7b0a6');
-  cylinder(x,.16,z,8.85,8.85,.20,'#314f66',48);
-  cylinder(x,.36,z,8.50,8.50,.08,'#4f8588',48);
-  for(let i=0;i<24;i++){const a=i*Math.PI/12,X=x+8.65*Math.cos(a),Z=z+8.65*Math.sin(a);sphere(X,.40,Z,.12,.09,.12,gold,6,4)}
-  cylinder(x,.44,z,1.8,1.4,.58,dark,24);cylinder(x,1.02,z,1.42,1.42,.33,teal,24);
-  // Keep the front entrance and rear exit clear at local x=-1.
+  // Kraken: cached, faceted sea-monster meshes with size-aware platform and arm geometry.
+ const ink='#151e27',slate='#29383b',skin='#3d5149',ridge='#637365',belly='#766b59',rim='#ac906b',bronze='#987347',metal='#34454b',amber='#e6b05c';
+ function krakenBase(x,z,item){
+  const half=item.w,edge=half-.35,radius=half-1.15,opening=(item.ports[0].x+.5)*2-half;
+  box(x,.025,z,half*2-.24,.14,half*2-.24,'#7b8582');
+  cylinder(x,.16,z,radius,radius,.22,ink,48);
+  cylinder(x,.38,z,radius-.34,radius-.34,.08,'#304b50',48);
+  for(let i=0;i<24;i++){const a=i*Math.PI/12,X=x+(radius-.13)*Math.cos(a),Z=z+(radius-.13)*Math.sin(a);box(X,.39,Z,.22,.10,.22,i%3?bronze:amber)}
+  cylinder(x,.46,z,item.ride.radialWave.root+.45,item.ride.radialWave.root+.12,.55,metal,24);
+  cylinder(x,1.01,z,item.ride.radialWave.root-.03,item.ride.radialWave.root-.03,.32,ink,24);
   for(const sign of [-1,1]){
-   box(x-1,.16,z+sign*9.18,2.25,.13,1.3,'#d4c8a7');
-   for(const X of [-9.65,-2.15,.15,9.65])box(x+X,.17,z+sign*9.65,.13,1.06,.13,dark);
-   for(const [lo,hi] of [[-9.65,-2.15],[.15,9.65]])for(const h of [.58,1.12])box(x+(lo+hi)/2,h,z+sign*9.65,hi-lo,.08,.12,teal);
-   for(const X of [-9.65,9.65]){box(x+X,.17,z,.13,1.06,.13,dark);for(const h of [.58,1.12])box(x+X,h,z+sign*4.8,.12,.08,9.6,teal)}
-   for(const X of [-2.15,.15]){box(x+X,1.24,z+sign*9.65,.21,.38,.21,purple);sphere(x+X,1.70,z+sign*9.65,.13,.14,.13,gold,8,5)}
+   box(x+opening,.16,z+sign*(half-.82),2.25,.13,1.3,'#a99b82');
+   for(const X of [-edge,opening-1.15,opening+1.15,edge])box(x+X,.17,z+sign*edge,.15,1.10,.15,ink);
+   for(const [lo,hi] of [[-edge,opening-1.15],[opening+1.15,edge]])for(const y of [.58,1.12])box(x+(lo+hi)/2,y,z+sign*edge,hi-lo,.09,.13,metal);
+   for(const X of [-edge,edge]){box(x+X,.17,z,.15,1.10,.15,ink);for(const y of [.58,1.12])box(x+X,y,z+sign*edge/2,.13,.09,edge,metal)}
+   for(const X of [opening-1.15,opening+1.15]){
+    box(x+X,1.27,z+sign*edge,.26,.38,.26,bronze);cylinder(x+X,1.65,z+sign*edge,.14,.10,.13,amber,8);
+   }
   }
-  // Gate names are conveyed by the standard access arrows, not new UI.
  }
- function krakenSite(x,z){
-  box(x,.03,z,19.6,.10,19.6,'#bcb19a');
-  for(const X of [-2.7,2.7])for(const Z of [-2.7,2.7]){
-   rod([x+X,.13,z+Z],[x+X,4.6,z+Z],.09,gold,6);
+ function krakenSite(x,z,item){
+  box(x,.03,z,item.w*2-.4,.10,item.h*2-.4,'#9c9e90');
+  const half=item.w*.29;
+  for(const X of [-half,half])for(const Z of [-half,half]){
+   rod([x+X,.13,z+Z],[x+X,4.6,z+Z],.09,bronze,6);
    rod([x+X,.25,z+Z],[x-X,4.5,z+Z],.055,'#a88b61',5);
-   for(const h of [1.6,3.2,4.6])rod([x+X,h,z+Z],[x-X,h,z+Z],.065,gold,5);
+   for(const y of [1.6,3.2,4.6])rod([x+X,y,z+Z],[x-X,y,z+Z],.065,bronze,5);
   }
  }
- function krakenHead(){
-  cylinder(0,-.12,0,1.38,1.42,.45,dark,24);
-  sphere(0,1.65,0,1.72,2.05,1.66,purple,24,14);
-  sphere(0,2.75,-.2,1.33,1.02,1.37,violet,18,10);
-  for(const X of [-.69,.69]){
-   sphere(X,1.74,1.39,.53,.59,.37,'#f3edcf',14,9);
-   sphere(X,1.76,1.69,.24,.32,.13,teal,12,8);
-   sphere(X,1.76,1.78,.105,.20,.065,dark,10,6);
-   rod([X-.36,2.32,1.48],[X+.34,2.43,1.48],.09,dark,7);
+ // Swept, faceted mantle, broad skull, narrow jaw and angular brow.
+ function krakenHead(w){
+  const k=w.root/1.85,p=(x,y,z)=>[x*k,y*k,z*k];
+  const ring=(y,rx,rz,zc)=>Array.from({length:12},(_,i)=>{
+   const a=i*Math.PI/6;return p(rx*Math.cos(a)*(1+.055*Math.cos(3*a)),y,zc+rz*Math.sin(a));
+  });
+  const rings=[ring(.05,.82,.85,.05),ring(.66,1.48,1.3,.05),ring(1.65,2.02,1.67,-.12),ring(2.65,2.24,1.82,-.37),ring(3.56,1.73,1.51,-.77),ring(4.22,.88,.85,-1.08),ring(4.48,.12,.14,-1.27)];
+  for(let j=0;j<rings.length-1;j++)for(let i=0;i<12;i++){const n=(i+1)%12,a=rings[j],b=rings[j+1];quad(a[i],b[i],b[n],a[n],i%3===0?ridge:j<2?slate:skin)}
+  for(let i=0;i<12;i++){const n=(i+1)%12;tri(rings[6][i],p(0,4.52,-1.27),rings[6][n],ridge);tri(rings[0][n],p(0,.05,.05),rings[0][i],slate)}
+  cylinder(0,-.13*k,0,1.1*k,1.26*k,.45*k,ink,16);
+  for(const side of [-1,0,1])for(let j=0;j<3;j++){
+   const X=side*(1.18-.20*j),Y=2.55+.49*j,Z=-1.95+.10*j;
+   tri(p(X-.26,Y-.23,Z+.36),p(X,Y+.46,Z-.38),p(X+.26,Y+.04,Z+.24),ridge);
+   tri(p(X+.26,Y+.04,Z+.24),p(X,Y+.46,Z-.38),p(X-.26,Y-.23,Z+.36),slate);
   }
-  rod([-.35,.95,1.48],[.35,.95,1.48],.065,dark,8);
-  for(let i=0;i<8;i++){const a=i*Math.PI/4;sphere(1.25*Math.cos(a),.42,1.25*Math.sin(a),.26,.24,.26,gold,8,5)}
+  for(const side of [-1,1]){
+   const x=side*.91;
+   sphere(x*k,1.78*k,1.35*k,.68*k,.48*k,.34*k,ink,12,7);
+   sphere(x*k,1.76*k,1.61*k,.35*k,.22*k,.15*k,amber,12,6);
+   sphere(x*k,1.76*k,1.74*k,.074*k,.18*k,.042*k,'#17191a',8,5);
+   rod(p(side*.25,1.89,1.75),p(side*1.59,2.35,1.28),.23*k,slate,7);
+   tri(p(side*.29,2.04,1.83),p(side*1.71,2.58,1.25),p(side*1.53,2.08,1.67),ridge);
+   for(let j=0;j<3;j++){const y=1.25+j*.16;rod(p(side*1.29,y,1.42),p(side*1.73,y+.10,1.05),.045*k,belly,5)}
+  }
+  // Recessed maw and angular overlapping chitin beak, not a smiling mouth.
+  sphere(0,.75*k,1.29*k,.79*k,.60*k,.48*k,ink,12,8);
+  const tip=p(0,.42,2.04),top=p(0,1.32,1.58),left=p(-.55,.91,1.68),right=p(.55,.91,1.68),root=p(0,.80,1.34);
+  tri(left,top,tip,'#b79b6f');tri(top,right,tip,'#7e694d');tri(left,tip,root,slate);tri(tip,right,root,ink);
+  tri(p(-.43,.43,1.51),p(.43,.43,1.51),p(0,.72,1.88),bronze);
+  for(const side of [-1,1])for(let i=0;i<3;i++){const x=side*(.68+i*.23);rod(p(x,.52-i*.06,1.08),p(x+side*.22,.16,1.37-i*.08),.14*k,skin,7)}
  }
+ // A continuous tapered tube with two rows of sucker cups, no ball-jointed plush arms.
  function krakenArm(w){
-  const L=w.length,points=[[0,0,0],[0,.22,L*.28],[0,.46,L*.58],[0,.20,L*.82],[0,0,L]];
-  for(let i=0;i<points.length-1;i++)rod(points[i],points[i+1],.41-i*.045,purple,10);
-  for(let i=0;i<points.length;i++){const q=points[i],r=.43-i*.045;sphere(...q,r,r,r,violet,10,7)}
-  for(let i=1;i<=7;i++){const z=L*i/8; sphere(0,-.27,z,.22,.11,.22,teal,8,5)}
-  rod([0,.38,.2],[0,.64,L*.58],.055,gold,6);
+  const L=w.length,k=w.root/1.85,n=10,steps=12;
+  const point=t=>[.33*k*Math.sin(t*Math.PI*2)*Math.sin(t*Math.PI),.64*k*Math.sin(t*Math.PI)+.22*k*Math.sin(t*Math.PI*3),L*t],rad=t=>k*(.73-.51*t);
+  const rings=Array.from({length:steps+1},(_,i)=>{const t=i/steps,[x,y,z]=point(t),r=rad(t);return Array.from({length:n},(_,j)=>{const a=j*2*Math.PI/n;return [x+r*Math.cos(a),y+r*.80*Math.sin(a),z]})});
+  for(let i=0;i<steps;i++)for(let j=0;j<n;j++){const q=(j+1)%n,a=rings[i],b=rings[i+1];quad(a[j],a[q],b[q],b[j],j>=5?belly:j%3===0?ridge:skin)}
+  for(let i=0;i<n;i++){const j=(i+1)%n;tri(rings[0][j],rings[0][i],point(0),slate);tri(rings[steps][i],rings[steps][j],point(1),slate)}
+  for(let i=1;i<=10;i++){
+   const t=i/12,[x,y,z]=point(t),r=rad(t),cup=r*.43;
+   for(const side of [-1,1]){
+    const X=x+side*r*.45,Y=y-r*.76;
+    cylinder(X,Y-.13*k,z,cup,cup*.90,.14*k,rim,9);
+    cylinder(X,Y-.145*k,z,cup*.56,cup*.56,.025*k,ink,9);
+   }
+   if(i%2===0)tri([x-r*.32,y+r*.64,z-.23*k],[x,y+r*1.13,z+.1*k],[x+r*.32,y+r*.64,z+.28*k],ridge);
+  }
+  rod([0,0,L-.32],[0,0,L],.28*k,metal,9);
  }
  function krakenPod(){
-  box(0,-.23,0,1.97,.28,1.48,dark);
-  box(0,.05,0,1.84,.19,1.33,teal);
+  box(0,-.23,0,1.97,.28,1.48,ink);box(0,.05,0,1.84,.19,1.33,metal);
   for(const X of [-.43,.43]){
-   box(X,.24,.02,.74,.16,.70,violet);
-   box(X,.24,-.42,.75,.78,.17,purple);
-   for(const dx of [-.34,.34])rod([X+dx,.36,-.35],[X+dx,.68,.40],.055,gold,6);
-   rod([X-.34,.68,.40],[X+.34,.68,.40],.055,gold,6);
+   box(X,.24,.02,.74,.16,.70,'#454847');box(X,.24,-.42,.75,.78,.17,slate);
+   for(const dx of [-.34,.34])rod([X+dx,.36,-.35],[X+dx,.68,.40],.055,bronze,6);
+   rod([X-.34,.68,.40],[X+.34,.68,.40],.055,bronze,6);
   }
-  for(const X of [-.94,.94])sphere(X,.22,.26,.09,.11,.09,gold,8,5);
+  for(const X of [-.94,.94]){box(X,.12,0,.12,.32,1.04,bronze);box(X,.23,.27,.15,.12,.20,amber)}
  }
  function kraken(){
   const {appendPose,vertexCount}=geo;
-  let upload,parts;
+  let upload;const templates=new Map();
   function poses(b,def,time,emit){
-   emit('head',()=>krakenHead(),ParkRides.radialWavePose(b,def,time));
+   emit('head',()=>krakenHead(def.radialWave),ParkRides.radialWavePose(b,def,time));
    for(let arm=0;arm<def.radialWave.arms;arm++){
     emit('arm',()=>krakenArm(def.radialWave),ParkRides.radialWavePose(b,def,time,arm));
     emit('pod',krakenPod,ParkRides.radialWavePose(b,def,time,arm,true));
@@ -118,25 +148,24 @@ const ParkSpinnerModels=(()=>{
   function preview(b){const def=ParkModel.items[b.id].ride;poses(b,def,0,(_k,make,p)=>appendPose(make,p))}
   return {
    build({b,item,x,z,part}){
-    if(part==='site'){krakenSite(x,z);return}
-    if(part==='track'){
-     const start=vertexCount();preview({...b,rot:0});
-     return Array(vertexCount()-start).fill(.12);
-    }
-    krakenBase(x,z);
+    if(part==='site'){krakenSite(x,z,item);return}
+    if(part==='track'){const start=vertexCount();preview({...b,rot:0});return Array(vertexCount()-start).fill(.12)}
+    krakenBase(x,z,item);
    },
    preview,ghost:preview,
    motion:{
     prepare(make){upload=make},
     draw(mesh,b,r,tint){
-     const def=ParkModel.items[b.id].ride,time=r?.phase==='running'?r.time:0;
-     if(!parts)parts={head:upload(krakenHead),arm:upload(()=>krakenArm(def.radialWave)),pod:upload(krakenPod)};
-     poses(b,def,time,(key,_make,p)=>mesh(parts[key],0,-1,0,undefined,tint,p));
+     const def=ParkModel.items[b.id].ride,time=r?.phase==='running'?r.time:0,key=def.radialWave.root+':'+def.radialWave.length;
+     let parts=templates.get(key);
+     if(!parts){parts={head:upload(()=>krakenHead(def.radialWave)),arm:upload(()=>krakenArm(def.radialWave)),pod:upload(krakenPod)};templates.set(key,parts)}
+     poses(b,def,time,(part,_make,p)=>mesh(parts[part],0,-1,0,undefined,tint,p));
     }
    }
   };
  }
- return {carousel:spinner(carouselBase,carousel),mini_roundabout:spinner(roundaboutBase,roundaboutSwings),kraken:kraken()};
+ const krakenVisual=kraken();
+ return {carousel:spinner(carouselBase,carousel),mini_roundabout:spinner(roundaboutBase,roundaboutSwings),kraken:krakenVisual,kraken_legacy:krakenVisual};
 
  }
  return {create};

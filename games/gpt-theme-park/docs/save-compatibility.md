@@ -6,7 +6,7 @@ The park payload is currently version 3. The existing browser storage keys and n
 
 Record historical layouts in [assets/layouts.js](../assets/layouts.js). A missing layout marker means layout 1. When a footprint, port, or saved capability contract changes incompatibly, assign the new layout a higher integer. Preserve each previous layout under a stable, save-only asset ID in the asset registry and register its number against the current asset ID. Keep its matching geometry, access rules and service capabilities. Changes such as copy edits or cosmetic model improvements can keep the existing layout number.
 
-The current Recruitment Centre, Staff Lounge and Ferris wheel write layout 2. Historical layout 1 resolves to each asset's existing legacy ID at the original coordinates and rotation. Canonical legacy records keep their existing IDs without a version marker. Unknown or malformed layout numbers reject the park. Never expand a historical building in place. Any future opt-in conversion must validate the new footprint, access, routes and occupancy before changing the park.
+The current Recruitment Centre, Staff Lounge, Ferris wheel and Kraken write layout 2. Historical layout 1 resolves to each asset's existing legacy ID at the original coordinates and rotation. Kraken layout 1 resolves to `kraken_legacy` (10×10) with its original ports and pose envelope; both layouts use the updated size-aware visual model. Canonical legacy records keep their existing IDs without a version marker. Unknown or malformed layout numbers reject the park. Never expand a historical building in place. Any future opt-in conversion must validate the new footprint, access, routes and occupancy before changing the park.
 
 ## Migrate a park format
 

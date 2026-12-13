@@ -22,9 +22,10 @@ assert.equal(restored.builds[3].condition,83);
 assert.deepEqual(M.normalize(JSON.parse(JSON.stringify(restored))),restored);
 for(const id of Object.keys(layouts)){
  let current=M.defaults();
- if(id==='ferris_wheel'){
+ if(id==='ferris_wheel'||id==='kraken'){
   current.progression.completedResearch=['unlock_ferris_wheel'];
   current.progression.acquiredBlueprints=['unlock_ferris_wheel'];
+  if(id==='kraken'){current.progression.completedResearch.push('unlock_kraken');current.progression.acquiredBlueprints.push('unlock_kraken')}
   current=M.normalize(current);
  }
  const result=M.place(current,id,4,4,1);

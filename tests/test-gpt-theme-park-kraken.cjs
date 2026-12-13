@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),R=require('../games/gpt-theme-park/rides.js');
 const item=M.items.kraken,d=item.ride;
-assert.equal(item.w,10);assert.equal(item.h,10);assert.equal(d.radialWave.arms,8);assert.equal(d.slots.length,16);
+assert.equal(item.w,12);assert.equal(item.h,12);assert.equal(d.radialWave.arms,8);assert.equal(d.slots.length,16);
 assert.equal(item.catalogueGroup,'thrill');assert.equal(item.construction.geometry,'custom');
 const park=M.defaults();
 assert(!M.assetAvailability(park,'kraken').available);
@@ -24,7 +24,7 @@ for(let rot=0;rot<4;rot++){
   for(let i=0;i<=240;i++){
    const time=d.duration*i/240,a=R.radialWavePose(b,d,time,arm),pod=R.radialWavePose(b,d,time,arm,true);
    near(pod.x,a.x+a.forward[0]*d.radialWave.length);near(pod.y,a.y+a.forward[1]*d.radialWave.length);near(pod.z,a.z+a.forward[2]*d.radialWave.length);
-   assert(Math.hypot(pod.x-cx,pod.z-cz)+1.3<10);assert(pod.y>0);highest=Math.max(highest,pod.y);
+   assert(Math.hypot(pod.x-cx,pod.z-cz)+1.3<12);assert(pod.y>0);highest=Math.max(highest,pod.y);
    for(const v of [a.side,a.up,a.forward])near(Math.hypot(...v),1);
    near(a.side.reduce((s,v,k)=>s+v*a.forward[k],0),0);
    for(let j=0;j<2;j++){
@@ -33,7 +33,15 @@ for(let rot=0;rot<4;rot++){
     assert.deepEqual(seat.rideBasis.up,[0,1,0]);
    }
   }
-  assert(highest>4.9);
+  assert(highest>6.5);
  }
 }
 console.log('Kraken: blueprint acquisition, 16 aligned seats, full rotation envelope and exact loading return passed.');
+
+// An old compact ride and adjacent paving must not be expanded on load.
+const old={...park,builds:[{id:'kraken',x:10,z:10,rot:0,condition:82,price:13},{id:'plaza',x:20,z:10,rot:0}]};
+const restored=M.normalize(old);assert(restored);assert.equal(restored.builds[0].id,'kraken_legacy');assert.equal(M.items.kraken_legacy.w,10);assert.equal(restored.builds[0].condition,82);assert.equal(restored.builds[0].price,13);assert.equal(restored.builds[1].x,20);
+assert(!M.catalogue.rides.ids.includes('kraken_legacy'));assert.deepEqual(M.normalize(structuredClone(restored)),restored);
+const placed=M.place(park,'kraken',10,10);assert(placed.ok,placed.reason);assert.equal(placed.build.layout,2);assert.equal(M.buildingPorts(placed.build)[0].z,22);
+const legacyDef=M.items.kraken_legacy.ride;
+for(let i=0;i<8;i++)for(let j=0;j<=48;j++){const p=R.radialWavePose(restored.builds[0],legacyDef,j/48*legacyDef.duration,i,true);assert(Math.hypot(p.x-30,p.z-30)+1.3<10)}
