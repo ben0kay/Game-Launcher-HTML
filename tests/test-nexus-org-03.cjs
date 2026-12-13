@@ -8,7 +8,7 @@ const {renderStaticLink}=require('../core/sync-config.cjs');
 const config=require('../core/site-config.json');
 assert.equal(relativeLink('games/studio/index.html','home/My file.html?q=1&t=2#phase'),'../../home/My%20file.html?q=1&t=2#phase');
 assert.equal(escape(relativeLink('index.html','recipes.html?a=1&b=2#groceries')),'recipes.html?a=1&amp;b=2#groceries');
-for(const unsafe of ['../gps.html','/gps.html','https://a.test/path','foo/%2f.html','foo\\bar.html','foo//bar.html','foo/./bar.html']){
+for(const unsafe of ['x/CON.html','x/trailing./index.html','x/a<bad>.html','x/e\u0301.html','gps.html?x=\n1','../gps.html','/gps.html','https://a.test/path','foo/%2f.html','foo\\bar.html','foo//bar.html','foo/./bar.html']){
  assert.throws(()=>relativeLink('index.html',unsafe),/Invalid portal file/);
 }
 for(const aliases of [['Arcade.html'],['older.html','older.html'],['creation-dungeon.html'],['../legacy.html'],[{from:'a.html',to:'b.html'}]]){
@@ -20,6 +20,9 @@ try{
  const get=file=>fs.readFileSync(path.join(directory,file),'utf8');
  const studio=get(registry.app('dungeon').file);
  assert(studio.includes('href="../../../index.html"'));
+ assert(studio.includes('href="../../../portal-header.css?v=core05"'));
+ assert(studio.includes('href="../../../nexus-icon.svg" type="image/svg+xml"'));
+ assert.equal((studio.match(/href="[^"]*portal-header\.css[^"]*"/g)||[]).length,1);
  assert(studio.includes('href="index.html" aria-current="page"'));
  assert(studio.includes('data-nexus-path-parent="games"'));
  assert(get('recipes.html').includes('href="recipes.html#groceries" id="groceryTab"'));
@@ -29,6 +32,8 @@ try{
  const file=registry.app('dungeon').file;
  const duplicate=studio.match(/<script src="[^"]*core\/performance\.js[^>]*><\/script>/)[0];
  write(file,studio.replace(duplicate,duplicate+duplicate));
+ assert.throws(()=>syncNavigation(directory,{registry,check:true}),/duplicate managed asset/);
+ write(file,studio.replace(duplicate,duplicate+duplicate.replace(/src="([^"]+)"/,"src='$1'")));
  assert.throws(()=>syncNavigation(directory,{registry,check:true}),/duplicate managed asset/);
  write(file,studio);
  write('games/creation-studio/unregistered/deep/index.html','<header class="portal-header"></header>');

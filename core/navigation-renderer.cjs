@@ -36,12 +36,15 @@ function createRenderer(registry=applications){
    const tag=find(asset);
    if(tag)clean=clean.replace(tag,'');
   }
-  const renderAsset=(asset,tag)=>{
+  const renderAsset=(asset,tag,required=true)=>{
    const existing=find(asset);
-   if(!existing)throw Error(file+': missing shared asset '+asset);
+   if(!existing){if(required)throw Error(file+': missing shared asset '+asset);return}
    clean=clean.replace(existing,()=>tag(existing.replace(/((?:href|src)=")[^"?]+/, '$1'+escape(relativeLink(file,asset)))));
   };
   for(const asset of ['core/settings.js','core/appearance.js','core/design-tokens.css','core/themes.css'])renderAsset(asset,tag=>tag);
+  // Shared portal presentation must resolve from the physical page as well.
+  // Preserve existing optionality, attribute order and versions.
+  for(const asset of ['portal-header.css',brand.icon])renderAsset(asset,tag=>tag,false);
   const identity=registry.apps.find(entry=>entry.href===file).historyPath;
   renderAsset('core/performance.js',tag=>tag.replace(/\?v=[^"]+|(?=" defer)/,'?v=2').replace(/ data-nexus-page="[^"]*"/,'').replace(' defer',' data-nexus-page="'+escape(identity)+'" defer')+(specs.length>1?'<script src="'+relativeLink(file,'core/navigation-path.js')+'?v=2" defer></script>':''));
   if(specs.length>1)clean=clean.replace('</head>','<link rel="stylesheet" href="'+relativeLink(file,'core/navigation-path.css')+'?v=2"></head>');

@@ -295,6 +295,19 @@ watchlist.html
 ```
 
 
+#### ORG-03 independent implementation review — 2026-12-13
+
+Reviewed implementation commit `16f8d4a3730744d9bfb5bd17d87341a3faaa8414` against main `31237ee400023f0073f8a1536b00f768876ccdb2`. No production application path was relocated. The existing ID-based registry, relative renderer, generated history identity and early diagnostic metadata are appropriate shared foundations. [Implementation CI](https://github.com/ben0kay/Nexus/actions/runs/49151693631) passed the independent migration-check and organization-audit jobs. Its existing dual-prefix browser suite passed all registered routes, six URL consumers, representative game paths and both offline workers. The new ORG-03 browser step failed at `page.goBack` waiting for a fresh load event after navigating to the expected nested page; [main CI](https://github.com/ben0kay/Nexus/actions/runs/49152605364) reproduced that timeout. The test now waits for navigation commit plus a newly observed pageshow result. The strict persisted-restoration assertion remains required at both desktop and phone widths; this is a test synchronization correction, not a waiver of browser verification.
+
+Review corrections:
+- Resolve the shared portal-header stylesheet and favicon through the managed asset pipeline. The nested fixture uses actual source tags rather than manually pre-resolving the stylesheet. Existing root markup is preserved.
+- Reject Windows-reserved and nonportable paths, non-normalized Unicode and control characters in link targets; detect duplicate managed assets even with alternate quote styles and fail on unsupported markup rather than leaving stale tags.
+- Add focused fixtures and browser assertions for these cases. Four existing pages, nested rendering, idempotence and path checks passed in an isolated JS harness with path/URL shims; real Node and Chromium CI for the correction remain unverified.
+- Before ORG-04 generates real aliases, extend mixed-version coverage to relocated routes: old history clients use recentLabel on stored paths, so future canonical/alias changes must retain lookup compatibility with old history keys. Existing v2/v3 root-shell mixed tests remain relevant; this review does not change shipped registry bytes or cache versions before a real relocation.
+- ORG-04 still owns actual alias creation and occupied-path preflight, and must update ownership-aware URL/check discovery; the existing broad hardcode guard excludes games/ and must narrow that exclusion before Arcade/Studio move. Feature assets, workers, data links and PWA scope changes remain owner-batch gates.
+
+ORG-03 remains partial until corrected independent browser verification passes. No gameplay edits, application moves or storage changes were made in this review.
+
 ### ORG-04 — Compatibility, baseline & migration tooling
 Establish safe relocation machinery before moving features.
 

@@ -51,6 +51,8 @@ const server=http.createServer((req,res)=>{
     assert.equal(await page.locator('.portal-brand').evaluate(a=>a.href),origin+prefix+'index.html');
     assert.equal(await page.locator('.studio-tabs a[aria-current]').evaluate(a=>a.href),origin+prefix+dungeon+'index.html');
     assert.equal(await page.locator('script[data-nexus-page]').count(),1);
+    assert.equal(await page.locator('link[href*="portal-header.css"]').evaluate(link=>link.href),origin+prefix+'portal-header.css?v=core05');
+    assert.equal(await page.locator('link[rel="icon"]').evaluate(link=>link.href),origin+prefix+'nexus-icon.svg');
     assert(await page.locator('.portal-header a').evaluateAll((links,base)=>links.every(a=>a.href.startsWith(base)),origin+prefix));
    }
    const css=await staticContext.request.get(origin+prefix+'core/navigation-path.css');
@@ -85,10 +87,15 @@ const server=http.createServer((req,res)=>{
    await live.keyboard.press('Tab');
    assert(await home.evaluate(a=>document.activeElement===a));
    assert.equal(await live.locator('[data-nexus-path-group="studio"]').getAttribute('data-nexus-path-parent'),'games');
+   // Clear the old pageshow marker before leaving the document.
+   await live.evaluate(()=>{window.restored=undefined});
    await live.goto(base+'life-planner/');
    await live.waitForFunction(key=>JSON.parse(sessionStorage.getItem(key)||'[]').some(s=>s.page==='planner.html'),perf);
-   await live.goBack();
-   await live.waitForFunction(()=>window.restored!==undefined);
+   // A BFCache restoration need not dispatch a fresh load event.
+   await live.goBack({waitUntil:'commit'});
+   await live.waitForURL(base+dungeon+'index.html',{waitUntil:'commit'});
+   await live.waitForFunction(()=>typeof window.restored==='boolean');
+   if(requireCacheRestore)assert.equal(await live.evaluate(()=>window.restored),true,'Chromium back-forward cache restore at '+width+'px');
    assert.equal(await live.evaluate(()=>NexusApps.byLocation(location.href).id),'dungeon');
   }
   const restoration=await live.evaluate(()=>({

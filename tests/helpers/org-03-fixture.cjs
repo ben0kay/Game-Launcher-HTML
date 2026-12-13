@@ -31,11 +31,10 @@ function createFixture(){
    const source=records.find(record=>record.id===entry.id).href;
    const original=read(source);
    const nav=original.match(/<header class="portal-header"[\s\S]*?<\/header>|<nav class="(?:portal-subnav|studio-tabs|news-subnav(?: space-subnav)?)"[^>]*>[\s\S]*?<\/nav>/g).join('');
-   const tags=original.match(/<script src="(?:core\/(?:settings|appearance|performance)\.js|nexus-dashboard\.js)[^"]+"[^>]*><\/script>|<link rel="stylesheet" href="core\/(?:design-tokens|themes)\.css[^"]+">/g).join('');
+   const tags=original.match(/<script src="(?:core\/(?:settings|appearance|performance)\.js|nexus-dashboard\.js)[^"]+"[^>]*><\/script>|<link rel="stylesheet" href="(?:core\/(?:design-tokens|themes)\.css|portal-header\.css)[^"]*">|<link rel="icon" href="nexus-icon\.svg"[^>]*>/g).join('');
    const slot=entry.id==='home'?'<div class="launch"></div>':entry.id==='core-roadmap'?'<div class="road-directory"></div>':'';
-   const headerCss=path.posix.relative(path.posix.dirname(entry.file),'portal-header.css');
    const shell='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'+tags+
-    '<link rel="stylesheet" href="'+headerCss+'"></head><body>'+nav+slot+'<main id="details">Fixture</main></body></html>';
+    '</head><body>'+nav+slot+'<main id="details">Fixture</main></body></html>';
    write(entry.file,renderPage(entry.file,shell,source));
   }
   // A served alias tests identity only. ORG-04 owns redirect generation.

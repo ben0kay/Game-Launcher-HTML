@@ -51,7 +51,7 @@ function syncNavigation(root,{check=false,registry=applications}={}){
   if(fragment&&!registry.apps.some(entry=>entry.href===href))throw Error('Unregistered portal fragment: '+href);
  }
  for(const asset of ['core/settings.js','core/appearance.js','core/performance.js','core/design-tokens.css','core/themes.css',
-  'core/navigation-path.css','core/navigation-path.js','nexus-dashboard.js','nexus-history.js'])requireFile(asset);
+  'core/navigation-path.css','core/navigation-path.js','nexus-dashboard.js','nexus-history.js','portal-header.css'])requireFile(asset);
  for(const file of files){
   const html=read(file),next=renderPage(file,html);
   if(next!==html)pending.push({file,next});
