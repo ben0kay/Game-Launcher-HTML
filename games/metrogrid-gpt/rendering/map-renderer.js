@@ -15,10 +15,10 @@ const MetroRenderer=(function rendererFactory(config,geometry,host){
    for(const layer of [this.canvas,this.overlay]){if(layer.width!==w)layer.width=w;if(layer.height!==h)layer.height=h;}
    this.worldKey=null;return true;
   }
-  draw(network,tool){
+  draw(network,tool,traffic){
    const cam=this.camera,key=[cam.x,cam.z,cam.zoom,cam.width,cam.height,this.dpr,network.revision,network.junctionRevision].join('|');
    if(key!==this.worldKey){this.drawWorld(network);this.worldKey=key;this.stats.worldDraws++;}
-   this.drawPreview(tool,network);this.stats.overlayDraws++;
+   this.drawPreview(tool,network);if(traffic?.enabled){MetroTrafficCars.draw(this.previewCtx,cam,this.dpr,traffic);if(cam.zoom>.4)for(const j of this.visibleJunctions||[])if(j.mode==='signals')MetroJunctionMarkings.drawSigns(this.previewCtx,j,network,cam,this.dpr,traffic.phase(j));}this.stats.overlayDraws++;
   }
   drawWorld(network){
    const c=this.ctx,cam=this.camera,b=cam.bounds();c.setTransform(1,0,0,1,0,0);c.fillStyle='#263c36';c.fillRect(0,0,this.canvas.width,this.canvas.height);cam.transform(c,this.dpr);
@@ -45,6 +45,7 @@ const MetroRenderer=(function rendererFactory(config,geometry,host){
    }
    if(cam.zoom>.4)for(const j of junctions.values())MetroJunctionMarkings.draw(c,j,network);
    c.restore();c.strokeStyle='#a7bc83';c.lineWidth=1.5/cam.zoom;c.strokeRect(0,0,size,size);
+   this.visibleJunctions=[...junctions.values()];
    if(cam.zoom>.4)for(const j of junctions.values())MetroJunctionMarkings.drawSigns(c,j,network,cam,this.dpr);
    this.drawEntrances(network);
   }

@@ -48,7 +48,7 @@ const MetroJunctionMarkings=(function markingsFactory(config,shape){
    c.restore();
   }
  }
- function drawSigns(c,j,network,camera,dpr){
+ function drawSigns(c,j,network,camera,dpr,phase=null){
   let items=cache.get(j);if(!items){items=build(j,network);cache.set(j,items);}
   c.save();c.setTransform(dpr,0,0,dpr,0,0);
   for(const {approach:a,t,f,hi} of items){
@@ -58,7 +58,8 @@ const MetroJunctionMarkings=(function markingsFactory(config,shape){
    c.save();c.translate(p.x,p.y);c.lineWidth=1;c.strokeStyle="#fff4e7";
    if(a.control==="signal"){
     c.fillStyle="#172127";c.fillRect(-4,-8,8,16);c.strokeStyle="#83908c";c.strokeRect(-4,-8,8,16);
-    for(const [i,color] of ["#934545","#947b40","#427457"].entries()){c.fillStyle=color;c.beginPath();c.arc(0,-5+i*5,1.7,0,Math.PI*2);c.fill();}
+    const active=phase?(phase.approachId===a.id?phase.state:"red"):null;
+    for(const [i,color] of [active==="red"?"#ff5555":"#653c3c",active==="amber"?"#ffcd52":"#645935",active==="green"?"#60ed86":"#365e43"].entries()){c.fillStyle=color;c.beginPath();c.arc(0,-5+i*5,1.7,0,Math.PI*2);c.fill();}
    }else if(a.control==="stop"){
     c.fillStyle="#bd3e3b";c.beginPath();for(let i=0;i<8;i++){const angle=(i+.5)*Math.PI/4,x=Math.cos(angle)*6.5,y=Math.sin(angle)*6.5;i?c.lineTo(x,y):c.moveTo(x,y);}c.closePath();c.fill();c.stroke();
     c.fillStyle="#fff";c.font="bold 5px sans-serif";c.textAlign="center";c.textBaseline="middle";c.fillText("STOP",0,0);

@@ -6,3 +6,5 @@
 #road-inspector{display:grid;gap:5px;padding:6px 8px;border:1px solid #496475;border-radius:6px;background:#102331;font-size:12px}#road-speed{width:70px;background:#172e3e;border:1px solid #476273;border-radius:4px;color:inherit;font:inherit;padding:6px}#road-default{color:#abc4d0}
 
 #junction-inspector{display:grid;gap:5px;padding:6px 8px;border:1px solid #496475;border-radius:6px;background:#102331;font-size:12px}#junction-mode{background:#172e3e;color:inherit;border:1px solid #476273;border-radius:4px;padding:6px;font:inherit}#junction-details{color:#abc4d0}
+
+#traffic-count{font-size:11px;color:#b5d2da;white-space:nowrap}#traffic-count:empty{display:none}@media(max-width:550px){.game header{gap:6px;flex-wrap:wrap}.game header button{padding:4px 8px;min-height:32px}#traffic-count{font-size:10px}}

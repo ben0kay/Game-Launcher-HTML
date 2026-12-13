@@ -20,10 +20,12 @@ const MetroUI=(()=>{
   for(const m of MetroJunctionRules.modes){const o=document.createElement('option');o.value=m.id;o.textContent=m.label;junctionMode.append(o);}
   junctionMode.addEventListener('change',()=>actions.editJunction(junctionMode.value));
   function inspectJunction(j){junctionPanel.hidden=!j;if(!j)return;junctionMode.value=j.mode;$('junction-info').textContent=j.approaches.length+'-way intersection · right-hand traffic';$('junction-details').textContent=j.approaches.map(a=>MetroConfig.type(a.typeId).label+': '+a.control).join(' · ');}
+  $('traffic-toggle').addEventListener('click',actions.toggleTraffic);
+  function traffic(sim){$('traffic-toggle').setAttribute('aria-pressed',String(sim.enabled));$('traffic-toggle').textContent=sim.enabled?'Traffic on':'Traffic off';$('traffic-count').textContent=sim.enabled?sim.cars.length+' cars · '+sim.completed+' trips':'';}
   syncModes();$('undo').addEventListener('click',actions.undo);
   $('pan').addEventListener('click',()=>choose(null));$('menu-button').addEventListener('click',actions.menu);$('start').addEventListener('click',actions.start);$('zoom-in').addEventListener('click',()=>actions.zoom(1.25));$('zoom-out').addEventListener('click',()=>actions.zoom(.8));
   $('version').textContent=MetroReleases[0].version;$('release-note').textContent=MetroReleases[0].notes;
-  return {inspect,inspectJunction,screen(active){$('menu').hidden=active;$('game').hidden=!active;if(active){$('canvas').focus();}else{$('start').focus();}},reset(){choose(null);},status(text){if($('status').textContent!==text)$('status').textContent=text;},undoEnabled(value){$('undo').disabled=!value;},count(n){$('count').textContent=(n*MetroConfig.map.cellMetres/1000).toFixed(2)+' km of road';},error(message){$('error').textContent=message;}};
+  return {traffic,inspect,inspectJunction,screen(active){$('menu').hidden=active;$('game').hidden=!active;if(active){$('canvas').focus();}else{$('start').focus();}},reset(){choose(null);},status(text){if($('status').textContent!==text)$('status').textContent=text;},undoEnabled(value){$('undo').disabled=!value;},count(n){$('count').textContent=(n*MetroConfig.map.cellMetres/1000).toFixed(2)+' km of road';},error(message){$('error').textContent=message;}};
  }
  return {bind};
 })();

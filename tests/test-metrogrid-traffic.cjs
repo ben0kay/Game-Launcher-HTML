@@ -1,0 +1,21 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=path.join(__dirname,'../games/metrogrid-gpt'),context=vm.createContext({Path2D:class {moveTo(){} lineTo(){}},window:{devicePixelRatio:1}});
+const scripts=['core/road-profiles.js','core/config.js','world/road-shape.js','world/road-clearance.js','world/straight-road-planner.js','world/junction-rules.js','world/road-network.js','world/starter-map.js','world/road-tool.js','simulation/traffic-routing.js','simulation/traffic-paths.js','simulation/traffic.js','rendering/camera.js','rendering/road-geometry.js','rendering/junction-markings.js','rendering/traffic-cars.js','rendering/map-renderer.js','input/controls.js','content/releases.js','ui/hud.js','app.js'];
+for(const f of scripts){const script=new vm.Script(fs.readFileSync(path.join(root,f),'utf8'),{filename:f});if(scripts.indexOf(f)<17)script.runInContext(context);}
+const {MetroConfig:C,MetroStarterMap:S,MetroTraffic:F,MetroTrafficPaths:H,MetroTrafficRouting:U,MetroRoadTool:T,MetroCamera:K,MetroRenderer:R}=vm.runInContext('({MetroConfig,MetroStarterMap,MetroTraffic,MetroTrafficPaths,MetroTrafficRouting,MetroRoadTool,MetroCamera,MetroRenderer})',context);
+const a=(x,z)=>({x,z}),id='local-two-lane',n=S.createStarter();
+assert(n.build(a(8,64),a(28,64),'arterial-four-lane').ok);assert(n.build(a(18,74),a(18,64),'local-three-lane').ok);assert(n.build(a(60,60),a(70,60),id).ok);
+const sim=new F.Traffic(n,()=>.32);assert(!sim.advance(1));assert.equal(sim.cars.length,0);sim.toggle(true);
+let max=0,turns=0,stops=0,fast=0;for(let i=0;i<18000;i++){sim.advance(1/30);max=Math.max(max,sim.cars.length);for(const c of sim.cars){if(c.connector&&c.route[c.i].edgeId===c.route[c.i+1].edgeId)turns++;if(c.wait>.5)stops++;fast=Math.max(fast,c.speed);if(!Number.isFinite(c.distance)||!Number.isFinite(c.speed)||c.route.some(l=>l.fromId==='60,60'))throw Error('Invalid vehicle state or disconnected route');}}
+assert(sim.completed>0);assert(turns>0);assert(stops>0);assert(max<=C.traffic.maxCars);assert(fast>40/3.6);assert(sim.router.lastSearch<=C.traffic.searchLimit*5);
+const portal=n.entrances.values().next().value,route=sim.router.trip(portal);assert(route.length>2);assert.equal(route[0].fromId,portal.boundaryNodeId);assert.equal(route.at(-1).toId,portal.boundaryNodeId);assert(route.some((l,i)=>route[i+1]?.edgeId===l.edgeId));
+const edge=route[1].edge,rev=n.revision;assert(n.setSpeed(edge.id,10).ok);assert.equal(n.revision,rev);sim.applyChange({rulesOnly:true});for(let i=0;i<300;i++)sim.advance(1/30);assert(sim.cars.filter(c=>!c.connector&&c.route[c.i].edgeId===edge.id).every(c=>c.speed<=10/3.6+1e-6));
+const retained=sim.cars.map(c=>c.id);const local=n.build(a(90,90),a(94,90),id);assert(local.ok);sim.applyChange(local.change);assert.equal(sim.cars.map(c=>c.id).join(','),retained.join(','));
+const edit=n.demolish(edge.id);assert(edit.ok);sim.applyChange(edit.change);assert(sim.cars.every(c=>!c.route.slice(c.i).some(l=>l.edgeId===edge.id)));assert(n.undo().ok);
+const j=n.junctions.get('18,64');if(j){assert(n.setJunctionMode(j.id,'signals').ok);sim.time=0;assert.equal(sim.phase(n.junctions.get(j.id)).state,'green');sim.time=12.1;assert.equal(sim.phase(n.junctions.get(j.id)).state,'amber');sim.time=15.1;assert.equal(sim.phase(n.junctions.get(j.id)).state,'red');}
+sim.toggle(false);assert.equal(sim.cars.length,0);assert.equal(sim.reservations.size,0);const time=sim.time;assert(!sim.advance(1));assert.equal(sim.time,time);
+const starter=S.createStarter(),s2=new F.Traffic(starter,()=>.5);s2.toggle(true);for(let i=0;i<1800;i++)s2.advance(1/30);assert(s2.completed>0);
+const road=new T.RoadTool(starter),ctx=new Proxy({}, {get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>{o[k]=v;return true;}}),layer=()=>({width:0,height:0,getContext:()=>ctx,getBoundingClientRect:()=>({width:800,height:600})});
+const renderer=new R.Renderer(layer(),layer(),new K.Camera());renderer.resize();renderer.draw(starter,road,s2);const draws=renderer.stats.worldDraws,builds=renderer.cache.builds;s2.advance(.1);renderer.draw(starter,road,s2);assert.equal(renderer.stats.worldDraws,draws);assert.equal(renderer.cache.builds,builds);
+console.log('Traffic routes, speed limits, U-turns, stops, signals, edit invalidation and overlay isolation passed.');

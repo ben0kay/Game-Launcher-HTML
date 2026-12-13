@@ -1660,7 +1660,7 @@
     "roadmapPath": "games/metrogrid-gpt/ROADMAP.md",
     "guidePath": "games/metrogrid-gpt/AGENTS.md",
     "ideasInstructionPrefix": "Read and follow the root AGENTS.md and games/metrogrid-gpt/AGENTS.md before making changes.",
-    "updatedAt": "2026-12-13T19:52:26.637Z",
+    "updatedAt": "2026-12-13T20:40:47.825Z",
     "description": "Build connected streets, highways and rural roads on a spacious isometric map in a lightweight traffic-focused city sandbox.",
     "summary": "Start or resume a flat 2.048 km square landscape with a marked 128 m outside road, pan and zoom, choose from six road profiles and place straight, bent and curved segments with live previews. Road connections form a reusable graph; traffic simulation, zoning and buildings are not implemented yet.",
     "infoStats": [
@@ -1687,7 +1687,8 @@
           "Road editor — Three placement modes, midpoint splitting, editable curve control points, demolition and 100-edit undo history; starter connection protected.",
           "Road families — Build two-, three-, four- and six-lane roads, divided highways and dirt roads. Inspect individual sections to change speed or reverse asymmetric direction.",
           "Sparse topology — Straight road nodes are spaced up to 10 cells (160 m) apart, with automatic local splits at new T and four-way intersections.",
-          "Smart intersections — Right-hand turn arrows, automatic priority and minor-road stop signs, configurable junction controls and shared movement/admission data for future vehicles."
+          "Smart intersections — Right-hand turn arrows, automatic priority and minor-road stop signs, configurable junction controls and shared movement/admission data for future vehicles.",
+          "Basic traffic — Toggle cars that enter from the outside connection, follow lane and speed rules, U-turn at reachable dead ends and return to the entrance."
         ]
       },
       {
@@ -1700,7 +1701,7 @@
       {
         "title": "Current scope",
         "items": [
-          "Foundation — Six buildable road profiles, directional lane descriptors, local graph edits, occupied chunks and cached geometry. No live lane routing, vehicles, zoning, economy or saved cities yet."
+          "Foundation — Six buildable road profiles, directional lane descriptors, local graph edits, occupied chunks and cached geometry. Optional basic traffic is available; no zoning, economy or saved cities yet."
         ]
       }
     ],
@@ -1807,7 +1808,17 @@
             "title": "METRO-04 — Traffic sandbox",
             "items": [
               "Introduce optional vehicles through reachable outside portals, fixed-step updates, car following, queues, congestion and bounded route queries. Keep simulation independent of rendering.",
-              "Use lane distance and neighboring vehicles for motion, stagger expensive decisions and cap spawn rates. No live traffic when disabled."
+              "Use lane distance and neighboring vehicles for motion, stagger expensive decisions and cap spawn rates. No live traffic when disabled.",
+              "METRO-04A implemented early: optional 30 Hz cars, bounded lane routes, speed limits, U-turns, basic spacing and shared junction admission. Browser verification pending."
+            ],
+            "subphases": [
+              {
+                "id": "metro-04a",
+                "title": "METRO-04A — Basic traffic sandbox",
+                "items": [
+                  "Implemented initial outside-to-dead-end return trips, 64-car cap, profile speeds and per-section overrides, basic stop/yield/signal behavior, projected polygon cars and local edit invalidation. No advanced lane changing, demand or rerouting yet."
+                ]
+              }
             ]
           },
           {
