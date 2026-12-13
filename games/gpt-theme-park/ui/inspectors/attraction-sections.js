@@ -70,10 +70,10 @@ const ParkInspectorRides=(()=>{
      paint(true);
     });
    },
-   paint({game,state,construction},force){
+   paint({game,state,construction,operational},force){
     const playing=game.players.length,waiting=game.waiting.length,def=game.def,condition=C.condition(game),limit=C.limit(game);
     text('carnival-status',construction?'Under construction · '+constructionETA(construction):
-     M.isDown(game.build)?(game.evacuating?'Closing · finishing the session':'Closed'):
+     operational.down?(game.evacuating?'Closing · finishing the session':'Closed'):
      !game.ready?'Connect the front to gate-connected plaza paving':
      condition<def.maintenance.threshold?'Maintenance needed':playing?'Game in progress':waiting?'Waiting to start':'Ready for players');
     text('carnival-counts',playing+' / '+def.capacity+' playing · '+waiting+' / '+limit+' waiting or on their way');

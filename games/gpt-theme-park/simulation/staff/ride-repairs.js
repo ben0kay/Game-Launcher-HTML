@@ -17,9 +17,9 @@ const ParkRideRepairs=(()=>{
    sites:(_builds,rides)=>rides?.values()??[],
    target(ride){
     const build=ride.build;
-    if(M.constructing(build)||!M.downReasons(build).includes('breakdown'))return null;
+    if(M.constructing(build)||!M.hasBreakdown(build))return null;
     return {build,entry:ride.entryKey,route:ride.route,waypoints:ride.lane?.pts??[],
-     safe:()=>M.downReasons(build).includes('breakdown')&&!ride.evacuating&&!ride.queue.length&&!ride.riders.length,
+     safe:()=>M.hasBreakdown(build)&&!ride.evacuating&&!ride.queue.length&&!ride.riders.length,
      advance(worker,parkMinutes){
       const progress=Math.min(1,(build.repairWork??0)+parkMinutes/minutes(build,worker));
       const finished=progress>=1-1e-9;

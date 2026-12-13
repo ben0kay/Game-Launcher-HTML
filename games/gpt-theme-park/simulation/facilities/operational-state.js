@@ -19,6 +19,12 @@ const ParkOperationalState=(()=>{
   }
   const isDown=b=>mask(b)!==0;
   const downReasons=b=>reasonsFor(mask(b));
+  const hasBreakdown=b=>!!(mask(b)&BREAKDOWN);
+  // Some providers cache construction readiness with their network setup.
+  // Keep that refresh boundary for those callers.
+  function available(b,ready=true,constructionChecked=false){
+   return !!b&&!!ready&&mask(b)===0&&(constructionChecked||!constructing(b));
+  }
   const closing=(bits,operation)=>!!(operation?.closing||operation?.evacuating||
    (bits&&(operation?.queue?.length||operation?.riders?.length)));
   function label(b,bits,operation,underConstruction,isClosing){
@@ -67,7 +73,7 @@ const ParkOperationalState=(()=>{
     exitAllowed:typeof inputs.exitAllowed==='boolean'?inputs.exitAllowed:null
    };
   }
-  return {isDown,downReasons,buildingState,resolve};
+  return {isDown,downReasons,hasBreakdown,available,buildingState,resolve};
  }
  return {create,shutdownReasons};
 })();

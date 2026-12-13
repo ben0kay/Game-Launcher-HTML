@@ -35,8 +35,8 @@ const ParkInspectorShared=(()=>{
      if(M.repairBuilding(b,state)){actions.refreshOperatingStatistics?.();actions.paintClock();paint();actions.invalidate();}
     });
    },
-   paint({b,i,r,game,construction,crew,state}){
-    const reasons=M.downReasons(b),condition=M.condition(b),rating=M.conditionRating(b);
+   paint({b,i,r,game,construction,crew,state,operational}){
+    const reasons=operational.downReasons,condition=M.condition(b),rating=M.conditionRating(b);
     const conditionLabel=$('building-condition'),meter=$('condition-meter');
     text('building-condition',rating.label+' · '+(condition>0?Math.max(.1,Math.floor(condition*10)/10):0).toFixed(1)+'%');
     conditionLabel.dataset.rating=rating.id;

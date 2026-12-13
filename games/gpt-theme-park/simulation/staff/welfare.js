@@ -6,8 +6,8 @@ const ParkStaffWelfare=(()=>{
  const RouteChoice=typeof ParkRouteChoice!=='undefined'?ParkRouteChoice:require('../visitors/route-choice.js');
  const Movement=typeof ParkMovement!=='undefined'?ParkMovement:require('../movement.js');
  const checkSeconds=2,earlyReturnCooldown=12;
- const available=site=>!!site?.route&&site.open();
  function create(M,{frontagePath,walkTo,placeAtEntrance}){
+  const available=site=>!!site&&M.operationalAvailable(site.build,!!site.route);
   let sites=new Map(),paths;
   const definitions=new Map(Object.entries(M.items).filter(([,item])=>Audience.allows(item,'staff')&&item.staffWelfare)
    .map(([id,item])=>[id,{capacity:item.staffRest?.capacity,...item.staffWelfare}]));
@@ -32,8 +32,7 @@ const ParkStaffWelfare=(()=>{
     const front=M.shopFront(build),entry=frontagePath(front);
     const previous=sites.get(build);
     const site=previous?.entry===entry?previous:{build,entry,def,claims:new Set(),
-     door:{x:front.x+front.dx*(front.edge-.55),z:front.z+front.dz*(front.edge-.55)},
-     open:()=>!M.isDown(build)&&!M.constructing(build)};
+     door:{x:front.x+front.dx*(front.edge-.55),z:front.z+front.dz*(front.edge-.55)}};
     site.route=entry===null?null:RouteChoice.routeMap(net,entry);
     next.set(build,site);
    }

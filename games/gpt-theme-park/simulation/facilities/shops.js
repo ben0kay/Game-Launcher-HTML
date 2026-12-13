@@ -41,8 +41,9 @@ const ParkShops=(()=>{
  const capacity=shop=>shop.build.visitCapacity??shop.def.capacity;
  const serviceSpeed=shop=>M.upgradeEffects.factor(shop.build,'serviceSpeedMultiplier');
  const duration=shop=>(shop.build.visitSeconds??shop.def.seconds)/serviceSpeed(shop);
+ const available=shop=>!!shop&&M.operationalAvailable(shop.build,!!shop.access);
  function canEnter(g,shop,early=g.earlyService===true){
-  if(!shop?.access||M.isDown(shop.build)||M.constructing(shop.build)||g.money<price(shop)||!eligible(g,shop.def))return false;
+  if(!available(shop)||g.money<price(shop)||!eligible(g,shop.def))return false;
   if(shop.def.indoor){
    if(needDriven(shop.def)?!wantsEffect(g,shop.def,early):g.lastIndoorShop===shop.id)return false;
    return (!shop.line.length&&shop.indoorGuests.length<capacity(shop))||shop.line.length<queueCapacity(shop);
@@ -160,7 +161,7 @@ const ParkShops=(()=>{
      reason=Math.max(reason,1);
      if(!shop.access||(g.node!==shop.access.entry&&!(shop.route[g.node]>=0)))continue;
      reason=Math.max(reason,2);
-     if(M.isDown(shop.build)||M.constructing(shop.build))continue;
+     if(!available(shop))continue;
      reason=Math.max(reason,3);
      if(!eligible(g,shop.def))continue;
      reason=Math.max(reason,4);
@@ -228,7 +229,7 @@ const ParkShops=(()=>{
     }
     if(shop.def.indoor){
      // Cancel waiting guests safely; admitted guests finish their accepted service.
-     for(let i=shop.line.length-1;i>=0;i--){const g=shop.line[i];if(g.departureReason||!shop.access||M.isDown(shop.build)||M.constructing(shop.build))cancelWaiting(g,shop,g.departureReason?6:2)}
+     for(let i=shop.line.length-1;i>=0;i--){const g=shop.line[i];if(g.departureReason||!available(shop))cancelWaiting(g,shop,g.departureReason?6:2)}
      while(shop.line.length&&shop.indoorGuests.length<capacity(shop))enterIndoor(shop,shop.line.shift(),random);
      for(let i=0;i<shop.line.length;i++){const g=shop.line[i];walk(g,waitingPosition(shop,i),dt);g.heading=Math.atan2(-shop.front.dx,-shop.front.dz)}
      continue;
@@ -255,7 +256,7 @@ const ParkShops=(()=>{
    }
    return false;
   }
-  return {sync,wantsService,destination,serviceChoices,browseOffer,reserveBrowse,releaseBrowse,hasBrowse,audit,cancel,cancelWaiting,canEnter,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
+  return {sync,wantsService,destination,serviceChoices,browseOffer,reserveBrowse,releaseBrowse,hasBrowse,audit,cancel,cancelWaiting,available,canEnter,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
  }
  return {create};
 })();

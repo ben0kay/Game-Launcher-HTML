@@ -46,7 +46,7 @@ const ParkAmenities=(()=>{
    for(const [guest,claim] of reservations)if(next.get(claim.site.id)!==claim.site)release(guest);
    sites=next;
   }
-  const open=site=>site.ready&&!M.isDown(site.build)&&!M.constructing(site.build);
+  const open=site=>M.operationalAvailable(site.build,!!site.ready);
   function advance(guest){
    const claim=reservations.get(guest);
    if(!claim)return false;

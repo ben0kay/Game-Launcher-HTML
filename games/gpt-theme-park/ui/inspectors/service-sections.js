@@ -48,10 +48,10 @@ const ParkInspectorServices=(()=>{
      $('visitSeconds').value=duration(shop);
     }
    },
-   summary({b,shop,visitors,construction}){
+   summary({shop,visitors,construction,operational}){
     if(construction)return 'Under construction · '+constructionETA(construction);
     if(!shop.access)return 'Face the entrance toward a path connected to the park gate';
-    if(M.isDown(b))return 'Closed';
+    if(operational.down)return 'Closed';
     if(shop.indoorGuests.length>=visitors.shops.capacity(shop))
      return shop.line.length<visitors.shops.queueCapacity(shop)?'Full · Waiting area available':'Full · Visitors will choose another activity';
     return Object.keys(shop.def.effects||{}).length?'Open for service':'Open for browsing';

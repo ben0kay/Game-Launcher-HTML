@@ -8,6 +8,9 @@ const ParkRetrofit=(()=>{
   access:ride=>({ready:ride.ready,entry:ride.entryKey,route:ride.route,waypoints:ride.lane?.pts??[]}),
   safe:ride=>ride.ready&&!ride.evacuating&&!ride.queue.length&&!ride.riders.length&&!ride.exiting?.length&&ride.phase!=='running'
  };
+ // Mechanics need connected access during paid shutdown. Manual closure and
+ // the retrofit flag itself do not prevent work.
+ const connected=access=>!!(access?.ready&&access.route);
  const labels={approach:'Mechanic on the way',waiting:'Mechanic waiting for safe access',enter:'Mechanic entering',work:'Installing',exit:'Mechanic leaving'};
  const reasons={cash:'Insufficient funds',construction:'Finish construction first','active-work':'A retrofit is already in progress',blueprint:'Acquire the blueprint first'};
  function create(M,park,onComplete=()=>{},siteProviders=[rideSite]){
@@ -25,7 +28,7 @@ const ParkRetrofit=(()=>{
    const status=M.upgradeState.status(park,build,upgradeId);
    if(!status.available)return fail(reasons[status.reason]??'This upgrade is unavailable');
    const access=operation(build,rides)?.access;
-   if(!access?.ready||!access.route)return fail('Connect building access before installing');
+   if(!connected(access))return fail('Connect building access before installing');
    const {cost,duration}=M.upgrades.get(upgradeId).installation;
    build.upgradeWork={id:upgradeId,paidCost:cost,duration,elapsed:0};
    park.cash-=cost;
@@ -45,7 +48,7 @@ const ParkRetrofit=(()=>{
    },
    target(operation){
     const {build,access}=operation,work=build.upgradeWork;
-    if(!work||blocked(build)||!access.ready||!access.route)return null;
+    if(!work||blocked(build)||!connected(access))return null;
     const safe=()=>build.upgradeWork===work&&!blocked(build)&&operation.safe();
     return {build,entry:access.entry,route:access.route,waypoints:access.waypoints,safe,
      advance(_worker,minutes){
@@ -67,7 +70,7 @@ const ParkRetrofit=(()=>{
    if(!work)return null;
    const site=operation(build,rides);
    const status=build.breakdown?'Paused for repairs':build.hazard?'Paused for hazard clearance':
-    !site?.access.ready||!site.access.route?'Waiting for connected access':
+    !connected(site?.access)?'Waiting for connected access':
     !site.safe()?'Finishing operations and clearing guests':labels[job?.phase]??'Waiting for a mechanic';
    return {status,progress:Math.floor(100*work.elapsed/work.duration),entry:site?.access.entry};
   }

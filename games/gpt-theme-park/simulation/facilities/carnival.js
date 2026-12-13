@@ -17,7 +17,7 @@ const ParkCarnival=(()=>{
  function create(random=Math.random,staffCount=()=>0){
   let games=new Map(),net;
   const requests=new Map();
-  const available=g=>g.ready&&!M.isDown(g.build)&&staffCount(g.build)>=g.def.staffRequired;
+  const available=g=>M.operationalAvailable(g.build,!!g.ready,true)&&staffCount(g.build)>=g.def.staffRequired;
 
   function finishWalk(person,key){
    Object.assign(person,center(key),{node:key,target:null,previous:-1,stage:'wandering',carnivalId:null,turnWait:0});

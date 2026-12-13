@@ -61,7 +61,8 @@ const ParkRides=(()=>{
    (guest.mobility!=='wheelchair'||ride.def.slots.some(slot=>slot.accessible));
   };
   const hasGuests=r=>!!(r.queue?.length||r.riders?.length||r.exiting?.length);
-  const open=r=>!M.isDown(r.build)&&!r.evacuating;
+  const open=r=>M.operationalAvailable(r.build,!r.evacuating,true);
+  const available=r=>!!r?.ready&&open(r);
   function setOpen(r,value){
    M.setDownReason(r.build,'manual',!value);
    if(M.isDown(r.build)&&hasGuests(r)){
@@ -70,7 +71,7 @@ const ParkRides=(()=>{
    }
   }
   const hasWalkUpSpace=r=>r.phase==='loading'&&r.riders.length<r.def.slots.length;
-  const canApproach=(g,r)=>!!r?.ready&&open(r)&&canRide(g,r)&&(!r.def.walkUp||hasWalkUpSpace(r));
+  const canApproach=(g,r)=>available(r)&&canRide(g,r)&&(!r.def.walkUp||hasWalkUpSpace(r));
   const eligible=g=>[...rides.values()].filter(r=>canApproach(g,r)&&(g.lastRide!==r.id||g.personality)&&!(g.fullRideCooldown>0&&g.fullRide===r.id));
   // Prepare only reachable, suitable rides. Channel appeal is independent of catalogue size.
   function recreationOffer(g){
@@ -320,7 +321,7 @@ const ParkRides=(()=>{
     }
    }return false;
   }
-  return {sync,destination,recreationOffer,chooseRecreation,recreationWeight,join,tick,protects,protectsBatch,cancelApproach,price,open,canRide,canApproach,hasWalkUpSpace,setOpen,get rides(){return rides}};
+  return {sync,destination,recreationOffer,chooseRecreation,recreationWeight,join,tick,protects,protectsBatch,cancelApproach,price,open,available,canRide,canApproach,hasWalkUpSpace,setOpen,get rides(){return rides}};
  }
  return {create,lane,sample,seat,trackPose,routeMap,partPose,wheelPose,radialWavePose};
 })();

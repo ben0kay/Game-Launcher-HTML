@@ -25,7 +25,8 @@ function audit({read,exists,gameFiles,assert}){
  assert(sw.includes("encodeURIComponent(scope)"));
  for(const key of ['save','maps','settings','favorites'])assert(model.includes("'gpt-theme-park-"+key+"-v1'"),'stable storage key '+key);
  const version=html.match(/class="version">(v[\d.]+) · /)[1];
- assert(sw.includes("const CACHE = PREFIX + '"+version+"'"),'release/cache generation mismatch');
+ const cacheVersion=sw.match(/const CACHE = PREFIX \+ '(v[\d.]+)(?:-runtime\.\d+)?';/)?.[1];
+ assert.equal(cacheVersion,version,'release/cache generation mismatch');
  assert(read('README.md').startsWith('# GPT Theme Park — '+version),'README release mismatch');
  return {scripts:scripts.length,cache:cache.length};
 }

@@ -21,9 +21,15 @@ const ParkStructureInspector=(()=>{
    const construction=M.constructionStatus(b,state.minutes);
    const research=i.researchPosts?crew.researchInfo(b):null;
    const welfare=i.staffWelfare&&!i.staffRest?crew.welfareInfo(b):null;
-   const stateName=M.buildingState(b,r||game||(research?{ready:research.status==='Operational'}:i.service&&facility?{ready:facility.available}:welfare?{ready:welfare.connected}:null));
+   const attraction=r||game;
+   // The badge follows its existing setup rules. Provider availability can
+   // additionally depend on staffing or admissions and is shown separately.
+   const ready=attraction?!!attraction.ready:research?research.status==='Operational':
+    i.service&&facility?facility.available:welfare?welfare.connected:undefined;
+   const operational=research?.operational??M.operationalState(b,{ready,evacuating:attraction?.evacuating,broken:attraction?.broken,
+    queue:attraction?.queue,riders:attraction?.riders});
    const lounge=i.staffRest?crew.loungeInfo(b):null;
-   return {b,i,r,game,shop,facility,lounge,welfare,research,construction,stateName,state,visitors,crew};
+   return {b,i,r,game,shop,facility,lounge,welfare,research,construction,operational,stateName:operational.state,state,visitors,crew};
   }
   function text(id,value){
    const node=$(id),label=String(value);
@@ -46,7 +52,7 @@ const ParkStructureInspector=(()=>{
   function paint(force=false){
    const ctx=context();
    if(!ctx){previous=null;return;}
-   const {b,i,stateName}=ctx;
+   const {b,i,stateName,operational}=ctx;
    const focused=doc.activeElement,ownedFocus=!!focused&&panel.contains(focused);
    const visualKey=M.upgradeEffects?.resolve(b)?.visuals?.join(',')??'';
    force=force||previous!==b||previousVisuals!==visualKey;
@@ -59,7 +65,7 @@ const ParkStructureInspector=(()=>{
    }
    const indicator=$('building-state');
    indicator.dataset.state=stateName;
-   text('building-state',stateName==='closing'?(M.isDown(b)?'Closing':'Reopening'):stateLabels[stateName]);
+   text('building-state',stateName==='closing'?(operational.down?'Closing':'Reopening'):stateLabels[stateName]);
    text('structure-name',i.name);text('structure-size',i.w+' × '+i.h+' tiles');
    let summary,showSummary=true;
    const tags=force?M.buildingTags(b.id):null;
