@@ -1,7 +1,7 @@
 'use strict';
 
 const ParkVisitorActivities=(()=>{
- const FULL_QUEUE_WAIT=2,QUEUE_RETRY=.5,FULL_RIDE_COOLDOWN=20,RIDE_DECISION_RETRY=15;
+ const FULL_QUEUE_WAIT=3,QUEUE_RETRY=.5,FULL_RIDE_COOLDOWN=20,RIDE_DECISION_RETRY=15;
  const nameOf=(record,items,fallback)=>record?items[record.build.id].name:fallback;
  const views={
   rest:{

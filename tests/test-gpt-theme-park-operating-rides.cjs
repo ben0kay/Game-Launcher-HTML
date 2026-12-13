@@ -29,7 +29,7 @@ busyRide.queue=Array.from({length:busyRide.queueCapacity},(_,i)=>({queueS:(busyR
 assert.equal(waitSim.rides.destination(waitSim.guests[0],()=>0),busyRide);
 waitSim.tick(1);
 assert(waitSim.guests.every(g=>g.stage==='headingRide'&&g.node===busyRide.entryKey));
-for(let i=0;i<30;i++)waitSim.tick(.1);
+for(let i=0;i<50;i++)waitSim.tick(.1);
 const [disappointed,leaving]=waitSim.guests;
 assert.equal(disappointed.stage,'wandering');assert(disappointed.target!==null&&disappointed.mood<=70);
 assert.equal(disappointed.thought,'queueFull');assert.equal(waitSim.rides.destination(disappointed,()=>0),null);
