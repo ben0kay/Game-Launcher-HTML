@@ -107,8 +107,8 @@ console.log('Ground light daylight skip, culling, batching, reuse, removal and G
   const [varMesh]=draw([variant],++rev);pool(varMesh,0,8,7,4.95,0xab12ef+1,.30);
   assert.equal(draw([variant],++rev,()=>false).length,0);
   assert.equal(draw([{...variant,completesAt:5}],++rev).length,0);
-  for(let rot=0;rot<4;rot++){
-   const build={id:'lemonade',x:3,z:3,rot},a=rot*Math.PI/2;
+  for(const id of ['lemonade','burger'])for(let rot=0;rot<4;rot++){
+   const build={id,x:3,z:3,rot},a=rot*Math.PI/2;
    const [mesh]=draw([build],++rev);
    pool(mesh,0,8-2.1*Math.sin(a),8+2.1*Math.cos(a),3.1,0xffdf95+1,.28);
   }

@@ -128,27 +128,110 @@ const ParkShopModels=(()=>{
    }
   }
  }
+ // Curved shell with an actual front (+Z) service opening.
+ function servingShell(x,z,bottom,top,y,h,color){
+  const n=24,point=(r,Y,a)=>[x+r*Math.cos(a),Y,z+r*Math.sin(a)];
+  for(let i=0;i<n;i++){
+   if(i>=4&&i<8)continue;
+   const a=i*Math.PI*2/n,b=(i+1)*Math.PI*2/n;
+   quad(point(bottom,y,a),point(top,y+h,a),point(top,y+h,b),point(bottom,y,b),color);
+  }
+ }
+ function counter(x,z,y,width,trim){
+  box(x,y,z,width,.13,.42,surface(trim,'paintedMetal'));
+  box(x,y+.13,z+.02,width-.12,.045,.35,surface('#fff0d0','wood'));
+ }
+ function kioskLamp(x,z,y){
+  box(x,y,z,1.02,.15,.19,surface('#493c30','paintedMetal'));
+  box(x,y+.02,z+.105,.90,.10,.035,surface('#ffdf95','emissive'));
+ }
+ // Hemispherical bun, not a full ellipsoid that would obstruct the counter.
+ function bunDome(x,z,y,r,h,color){
+  const n=24,m=6,at=(i,j)=>{const a=i*2*Math.PI/n,b=j*Math.PI/(2*m);return [x+r*Math.cos(b)*Math.cos(a),y+h*Math.sin(b),z+r*Math.cos(b)*Math.sin(a)]};
+  for(let j=0;j<m;j++)for(let i=0;i<n;i++){
+   if(j===m-1)tri(at(i,j),[x,y+h,z],at(i+1,j),color);
+   else quad(at(i,j),at(i,j+1),at(i+1,j+1),at(i+1,j),color);
+  }
+ }
  function burger(x,z,part,paving){
-  if(part!=='track'&&!paving)disk(x+.25,z+.18,1.85,1.8,'#78b64e');
-  const stand=z-.38;
-  kiosk(x,stand,'#b9473e','#d15a35',false,part);
-  if(part!=='station'){
-  box(x,1.89,stand+1.42,1.6,.25,.10,'#eca84f');
-  cylinder(x,2.65,stand,.38,.42,.12,'#d98b3c');
-  cylinder(x,2.77,stand,.44,.44,.10,'#784631');
-  cylinder(x,2.87,stand,.46,.43,.045,'#85ad58');
-  cylinder(x,2.915,stand,.43,.24,.18,'#f3be68');
+  const bun='#dc9848',top='#efb761',patty='#70432e',lettuce='#72b944',cheese='#ffc343';
+  if(part!=='track'){
+   if(!paving)disk(x,z,1.92,1.92,'#78b64e');
+   geo.taperedCylinder(x,.05,z,1.46,1.78,.23,surface('#b67838','wood'),16);
+   geo.taperedCylinder(x,.28,z,1.78,1.74,.44,surface(bun,'wood'),16);
+   geo.taperedCylinder(x,.72,z,1.77,1.77,.22,patty,16);
+   servingShell(x,z,1.70,1.70,.94,1.12,surface(patty,'wood'));
+   box(x,.94,z-.67,1.52,1.09,.12,'#392b27');
+   for(const side of [-1,1])box(x+side*.85,.94,z+1.41,.13,1.12,.18,'#b76a36');
+   counter(x,z+1.58,.94,1.85,'#a9542d');
+   box(x,.98,z+.47,1.30,.32,.28,'#b99c77');
+   for(const side of [-1,1])box(x+side*.42,1.30,z+.47,.24,.22,.22,side<0?'#e2b857':'#b64b33');
   }
+  if(part!=='station'){
+   geo.taperedCylinder(x,2.06,z,1.83,1.78,.13,'#bb4c37',16);
+   geo.taperedCylinder(x,2.19,z,1.83,1.77,.14,lettuce,16);
+   for(let i=0;i<12;i++){
+    const a=i*Math.PI/6;
+    box(x+1.66*Math.cos(a),2.19,z+1.66*Math.sin(a),.28,.12,.28,lettuce);
    }
+   geo.taperedCylinder(x,2.33,z,1.79,1.79,.10,cheese,16);
+   for(let i=0;i<4;i++){
+    const a=Math.PI/4+i*Math.PI/2;
+    const p=[x+1.55*Math.cos(a-.16),2.33,z+1.55*Math.sin(a-.16)],q=[x+1.87*Math.cos(a),2.14,z+1.87*Math.sin(a)],r=[x+1.55*Math.cos(a+.16),2.33,z+1.55*Math.sin(a+.16)];
+    tri(p,q,r,cheese);tri(r,q,p,cheese);
+   }
+   bunDome(x,z,2.43,1.83,1.08,surface(top,'wood'));
+   for(let i=0;i<14;i++){
+    const a=i*2.399963,r=.44+(i%4)*.31,dx=r*Math.cos(a),dz=r*Math.sin(a);
+    const Y=2.43+1.08*Math.sqrt(1-r*r/(1.83*1.83));
+    box(x+dx,Y-.02,z+dz,.15,.045,.075,'#fff1bc');
+   }
+   kioskLamp(x,z+1.77,2.08);
+  }
+ }
  function lemonadeKiosk(x,z,part,paving){
-  if(part!=='track'&&!paving)disk(x+.25,z+.18,1.85,1.8,'#78b64e');
-  const stand=z-.38;
-  kiosk(x,stand,palette.teal,palette.red,true,part);
-  if(part!=='station'){
-  box(x,1.89,stand+1.42,1.6,.25,.10,surface(palette.gold,'emissive'));
-  sphere(x,2.93,stand,.28,.31,.28,surface('#ffd83f','plastic'));
-  }
+  const yellow=surface('#f6d24c','plastic'),cream=surface('#fff2c9','plastic'),teal=surface('#409c91','paintedMetal');
+  if(part!=='track'){
+   if(!paving)disk(x,z,1.92,1.92,'#78b64e');
+   geo.taperedCylinder(x,.05,z,1.19,1.26,.18,teal,16);
+   geo.taperedCylinder(x,.23,z,1.26,1.43,.76,yellow,20);
+   servingShell(x,z,1.43,1.65,.99,1.11,yellow);
+   box(x,.99,z-.55,1.35,1.10,.12,'#506d53');
+   for(const side of [-1,1])box(x+side*.78,.99,z+1.27,.12,1.10,.16,teal);
+   counter(x,z+1.45,.99,1.70,'#3b8e82');
+   const cx=x,cy=.62,cz=z+1.43,r=.31;
+   for(let i=0;i<12;i++){
+    const a=i*Math.PI/6,b=(i+1)*Math.PI/6;
+    tri([cx,cy,cz],[cx+r*Math.cos(a),cy+r*Math.sin(a),cz],[cx+r*Math.cos(b),cy+r*Math.sin(b),cz],'#fff4cb');
+    tri([cx,cy,cz+.012],[cx+.25*Math.cos(a+.035),cy+.25*Math.sin(a+.035),cz+.012],[cx+.25*Math.cos(b-.035),cy+.25*Math.sin(b-.035),cz+.012],'#e8af29');
    }
+   box(x,1.13,z+.45,.65,.37,.32,'#fff1c9');
+  }
+  if(part!=='station'){
+   geo.taperedCylinder(x,2.10,z,1.65,1.73,.37,yellow,20);
+   geo.taperedCylinder(x,2.47,z,1.80,1.84,.13,cream,20);
+   geo.taperedCylinder(x,2.60,z,1.84,1.57,.22,cream,20);
+   geo.taperedCylinder(x,2.82,z,1.57,1.34,.15,teal,20);
+   const sx=x+.50,sz=z-.35,colors=['#fff4d2','#e76956'];
+   for(let i=0;i<6;i++)geo.taperedCylinder(sx,2.94+i*.17,sz,.16,.16,.17,surface(colors[i%2],'plastic'),8);
+   const p=[sx,3.96,sz],q=[sx+.57,4.38,sz+.06];
+   for(let i=0;i<4;i++){
+    const at=t=>p.map((v,k)=>v+(q[k]-v)*t);
+    geo.smoothRod(at(i/4),at((i+1)/4),.16,surface(colors[i%2],'plastic'),8);
+   }
+   geo.ellipsoid(sx,3.96,sz,.16,.16,.16,surface('#fff4d2','plastic'),8,4);
+   const axis=q.map((v,i)=>v-p[i]),len=Math.hypot(...axis),u=axis.map(v=>v/len);
+   const tip=q.map((v,i)=>v+u[i]*.012),side=[-u[1],u[0],0],sn=Math.hypot(...side),s=side.map(v=>v/sn);
+   const f=[u[1]*s[2]-u[2]*s[1],u[2]*s[0]-u[0]*s[2],u[0]*s[1]-u[1]*s[0]];
+   for(let i=0;i<8;i++){
+    const at=(a,r)=>tip.map((v,k)=>v+r*(s[k]*Math.cos(a)+f[k]*Math.sin(a)));
+    const a=i*Math.PI/4,b=(i+1)*Math.PI/4;
+    quad(at(a,.16),at(b,.16),at(b,.11),at(a,.11),'#fff4d2');
+    tri(tip,at(a,.11),at(b,.11),'#573e38');
+   }
+   kioskLamp(x,z+1.72,2.08);
+  }
+ }
   return {kiosk,models:{
    restaurant:{build:({x,z,part})=>restaurant(x,z,part)},
    balloon_shop:{build:({x,z,part})=>balloonShop(x,z,part)},

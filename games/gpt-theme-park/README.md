@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.273
+# GPT Theme Park — v0.5.274
+
+**SHOP-VIS-01:** `assets/models/shops.js` builds Burger Stand as a layered sesame burger and Lemonade Stand as a tapered yellow cup with a striped bent straw, recessed service openings and illuminated counters. Both retain the existing 2×2 footprints, assembly stages, access, prices and service. Shared warm ground-light metadata supplies both pools; no new renderer or simulation hooks. Browser/device verification pending.
 
 Roadmap planning only: Idea 18 now includes GATE-01–03, making the existing entrance the selectable park management building with Overview, Tickets, Rating, Reviews and Finances tabs. RATING-04–09 add evidence-based departing-visitor reviews, qualification-based service outcomes, per-building operating budgets, value and integrated balancing. OPS-08 and LITTER-04 are aligned with shared transactions and evidence. Existing rating HUD and gameplay are unchanged.
 

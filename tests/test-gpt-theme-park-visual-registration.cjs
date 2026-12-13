@@ -6,7 +6,11 @@ const productionSource=sceneSource();
 // Historical draw/transfer signatures predate LAND-VIS-01. Use the original
 // original meadow colours/material only for this byte-exact architecture fixture; the actual
 // new terrain palette, geometry and purchased overlay are covered by land-expansion.
+// SHOP-VIS-01: preserve the pre-redesign kiosk mesh only in this historical renderer signature.
+// Production shape, stages and lights are independently tested in shop-theming and model-meshes.
+const legacyKiosks=" function burger(x,z,part,paving){\n  if(part!=='track'&&!paving)disk(x+.25,z+.18,1.85,1.8,'#78b64e');\n  const stand=z-.38;\n  kiosk(x,stand,'#b9473e','#d15a35',false,part);\n  if(part!=='station'){\n  box(x,1.89,stand+1.42,1.6,.25,.10,'#eca84f');\n  cylinder(x,2.65,stand,.38,.42,.12,'#d98b3c');\n  cylinder(x,2.77,stand,.44,.44,.10,'#784631');\n  cylinder(x,2.87,stand,.46,.43,.045,'#85ad58');\n  cylinder(x,2.915,stand,.43,.24,.18,'#f3be68');\n  }\n   }\n function lemonadeKiosk(x,z,part,paving){\n  if(part!=='track'&&!paving)disk(x+.25,z+.18,1.85,1.8,'#78b64e');\n  const stand=z-.38;\n  kiosk(x,stand,palette.teal,palette.red,true,part);\n  if(part!=='station'){\n  box(x,1.89,stand+1.42,1.6,.25,.10,surface(palette.gold,'emissive'));\n  sphere(x,2.93,stand,.28,.31,.28,surface('#ffd83f','plastic'));\n  }\n   }\n";
 const source=productionSource
+ .replace(/ \/\/ Curved shell with an actual front \(\+Z\) service opening\.[\s\S]*?(?=  return \{kiosk,models:)/,legacyKiosks)
  .replace("((z-L.minZ)/8)%2?'#50594b':'#555e50','unownedMeadow'","((z-L.minZ)/8)%2?'#83b85b':'#89bd61','meadow'")
  .replace("Math.floor((a-L.minZ)/8)%2?'#50594b':'#555e50','unownedMeadow'","Math.floor((a-L.minZ)/8)%2?'#83b85b':'#89bd61','meadow'")
  // Keep the pre-lighting Skyloop cap colours in this historical draw fixture.
