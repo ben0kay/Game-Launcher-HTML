@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.176
+# GPT Theme Park — v0.5.177
+
+CORE-09: `ui/placement/tool-registry.js` resolves active tools using stable IDs. The shared toolbar and pointer handlers in `app.js` dispatch to existing preview, validation and build transactions. See [the placement tool contract](docs/placement-tools.md).
 
 POV-01 / walking portion of POV-02: select a guest in public view and choose **POV** in their inspector. The perspective math lives in `rendering/pov/perspective-camera.js`. `ui/pov/walking-view.js` owns tracking, the session lifecycle and the `enabled` feature switch. Exit POV or Escape restores management framing. The session ends when the guest leaves public view or the park. POV state is session-only.
 

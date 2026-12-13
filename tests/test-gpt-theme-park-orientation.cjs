@@ -23,12 +23,15 @@ assert(moved.ok);assert.equal(moved.build.rot,2);
 const rotate=app.slice(app.indexOf(' function rotateBuild('),app.indexOf(" $('staff-close').onclick"));
 const wheel=app.slice(app.indexOf(' function placementWheel('),app.indexOf(" canvas.addEventListener('pointerdown'"));
 const handlers={},zooms=[],updates=[],pans=[],orbits=[],placements=[];
-const events=app.slice(app.indexOf(" canvas.addEventListener('pointerdown'"),app.indexOf(" document.addEventListener('keydown'"));
+const events=app.slice(app.indexOf(" canvas.addEventListener('pointerdown'"),app.indexOf(" const cursorHint="));
 const api=vm.runInNewContext(`(()=>{
  let selected="burger",moving=null,trackEdit=null,removing=false,patrolDraft=null,rotation=0,manualRotation=false,ghost={rot:2},lastPointer=null;
  let gesture=false,pinchDistance=0,touchLocked=false,pathDrag=null,mobileTile=null,mobilePan=false,touchSeen=false,pathAnchor=null;
  const pointers=new Map(),isPath=()=>["plaza","queue"].includes(selected),isQueue=()=>selected==="queue",isLand=()=>selected==="land";
  const placementActive=()=>!!(selected||moving||trackEdit||removing),mobilePreview=()=>false,tileAt=p=>p,active=()=>true;
+ const assetHover={clear(){},move(){}};
+ const currentTool=()=>placementActive()?{rotate:()=>!trackEdit&&!removing&&(moving?M.items[moving.build.id].cat!=='paths':!isPath()&&!isLand())}:null;
+ function activeRotationAsset(){const id=moving?.build.id??selected;return currentTool()?.rotate()&&M.wheelRotates(id)?id:null}
  function updateGhost(){if(manualRotation)ghost={rot:rotation};updates.push(lastPointer)}
  function resetPointerGesture(){gesture=false;pinchDistance=0;touchLocked=false}
  function cameraChange(fn){fn();updateGhost()}

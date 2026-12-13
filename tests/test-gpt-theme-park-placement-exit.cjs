@@ -9,6 +9,7 @@ const harness=new Function('M',`
  let scenerySeed=null,selected=null,category=null,trackEdit=null,moving=null,removing=false,patrolDraft=null,lastPointer=null,mobileTile=null,mobilePan=false,ghost=null,rotation=0,manualRotation=false,pathDrag=null,pathAnchor=null,pendingDemolition=null;
  let rebuilds=0,notices=[],inspections=0,hud=true,footer=false,sceneryGroup='flowers';
  const nodes={},$=id=>nodes[id]??(nodes[id]={hidden:false,setAttribute(){}});
+ const currentTool=()=>selected?{commit:isPath()?()=>{}:commitBuilding}:null;
  const growthFX={add(){}},settings={pathMotion:true};
  const document={querySelectorAll:()=>[]},canvas={classList:{remove(){}}};
  const state=M.defaults(),tileAt=p=>p,target=(p,t)=>t,isPath=()=>M.items[selected]?.cat==='paths',isLand=()=>selected==='land';

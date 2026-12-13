@@ -27,6 +27,9 @@ assert(M.place(s,'carousel',18,-6).ok);
 assert(M.placeQueue(s,p(18,-2),p(18,-1)).ok);
 assert(M.placePaths(s,'garden',p(19,-2),p(21,-2)).ok);
 for(const [a,b] of [[-1,13],[14,28],[29,39]])assert(M.placePaths(s,'garden',p(19,a),p(19,b)).ok);
+// Advance the construction clock before checking the completed ride's route.
+s.minutes=s.builds.find(b=>b.id==='carousel').completesAt;
+assert(M.finishConstruction(s.builds,s.minutes));
 const v=V.create();
 v.updateNetwork(s.builds);
 assert(v.network.distance[M.tileKey(p(21,-2))]>=0);

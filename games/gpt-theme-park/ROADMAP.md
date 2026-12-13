@@ -858,7 +858,9 @@ See the [map configuration guide](docs/map-configuration.md) for key compatibili
 
 ### CORE-09 — Extensible construction & placement tools
 
-**Partial foundation — shared bottom placement HUD exists** · `core-09`
+**Implemented — registered tools use the shared placement HUD** · `core-09`
+
+The existing building, scenery, public path, queue, custom track, relocation, land and bulldoze tools now dispatch through registered definitions. See the [placement tool contract](docs/placement-tools.md) for the extension example and gesture ownership.
 
 - Extend the existing placement HUD and build-tool foundation into registered tool definitions with stable IDs and callbacks for preview, validation, commit, cancel/undo, rotation, input mode, status help and optional controls. Reuse the bottom-centre toolbar, existing input/gesture handling and shared build transactions rather than creating separate interfaces.
 - Migrate existing single-building, scenery, two-click path/queue, custom track, relocation, land and bulldoze tools in safe increments. Preserve costs, construction, confirmation, access protection, favorites, catalogue restoration and desktop/mobile controls. Add a test-only tool to demonstrate extensibility; no new terrain/water gameplay in this pass.

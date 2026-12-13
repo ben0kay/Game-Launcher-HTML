@@ -33,7 +33,7 @@
  document.addEventListener('pointerdown',unlockAudio,{capture:true,passive:true});document.addEventListener('keydown',unlockAudio,{capture:true});
  let currentMap=null,saveAndLeave=false,loadEntries=[];
  const pointers=new Map();let gesture=false,pinchDistance=0,touchLocked=false,mobileTile=null,mobilePan=false,touchSeen=false,pathDrag=null,fx=null,wake=0,lastLayout='';const pathFX=ParkPathFX.create(),growthFX=ParkSceneryGrowth.create();let growthFrame=null,scenerySeed=null;let landMode='rectangle';
- function landModeUI(){$('land-mode').hidden=!isLand();$('land-mode').textContent=landMode==='rectangle'?'▧ Rectangle':'✎ Brush';$('land-mode').setAttribute('aria-pressed',String(landMode==='brush'))}
+ function landModeUI(){$('land-mode').textContent=landMode==='rectangle'?'▧ Rectangle':'✎ Brush';$('land-mode').setAttribute('aria-pressed',String(landMode==='brush'))}
  function extendLandStroke(d,t){if(!d?.plots)return;if(!t||!M.inside(t.x,t.z)){d.last=null;return}M.landStroke(d.plots,d.last||t,t);d.last=t}
  const baseStatus=()=>phone.matches?'Drag to pan · Pinch to zoom · Twist to orbit':'Middle-drag to pan · Right-drag to orbit · Scroll to zoom';
  function editMode(){return !!trackEdit||!!moving||!!selected||removing||['paths','rides','play','shops','attractions','scenery','facilities'].includes(category)}
@@ -126,21 +126,69 @@
   lastPointer=null;updateGhost();invalidate();
   return true;
  }
- function placementActive(){return inPark&&!!(selected||trackEdit||moving||removing)}
+ // Priority preserves temporary relocation and track sessions over the catalogue selection.
+ const placementTools=ParkPlacementTools.create([
+  {id:'relocation',matches:()=>!!moving,preview:paintMovePreview,commit:commitMove,
+   rotate:()=>M.items[moving.build.id].cat!=='paths',middleRotation:()=>moving.build.id,pinnedTouch:()=>true,
+   doneLabel:'× Cancel move',doneTitle:'Cancel move'},
+  {id:'custom-track',matches:()=>!!trackEdit,preview:()=>trackGhost(tileAt(lastPointer)),commit:commitTrack,undo:undoPoint,controls:['track-undo']},
+  {id:'bulldoze',matches:()=>removing,preview:previewDemolition,commit:commitDemolition,
+   dragStart:startTileDrag,dragCommit:finishDemolitionDrag},
+  {id:'land',matches:isLand,preview:previewLand,dragStart:startLandDrag,dragMove:extendLandStroke,
+   dragCommit:(p,touch,drag)=>commitLand(drag.start,pathEnd(p,drag),drag),controls:['land-mode']},
+  {id:'queue',matches:isQueue,preview:previewPath,commit:pathClick,cursorHint:true},
+  {id:'public-path',matches:isPath,preview:previewPath,commit:pathClick,cursorHint:true},
+  {id:'scenery',matches:()=>M.buildingTagIds?.(selected)?.includes('scenery'),preview:previewScenery,
+   commit:commitBuilding,rotate:()=>true,middleRotation:()=>selected,
+   dragStart:startTileDrag,dragCommit:finishSceneryDrag,randomize:()=>M.sceneryRandomizable(selected)}
+ ],{id:'building',matches:()=>!!selected,preview:previewBuilding,commit:commitBuilding,
+   rotate:()=>true,middleRotation:()=>selected,pinnedTouch:()=>!M.buildingTagIds?.(selected)?.includes('scenery')});
+ function currentTool(){return inPark?placementTools.current():null}
+ function placementActive(){return !!currentTool()}
+ function activeRotationAsset(){
+  if(patrolDraft)return null;
+  const id=currentTool()?.middleRotation?.();
+  return M.wheelRotates(id)?id:null;
+ }
+ function startTileDrag(p){const start=tileAt(p);return start?{start}:null}
+ function startLandDrag(p){
+  const drag=startTileDrag(p);
+  if(drag&&landMode==='brush'){drag.plots=new Map();extendLandStroke(drag,drag.start)}
+  return drag;
+ }
+ function finishSceneryDrag(p,touch,drag){
+  const end=tileAt(p);
+  if(!end){updateGhost();invalidate();return}
+  if(end.x!==drag.start.x||end.z!==drag.start.z)commitSceneryLine(drag.start,end);
+  else build(p,touch,end);
+ }
+ function finishDemolitionDrag(p,touch,drag,moved){
+  const end=pathEnd(p,drag);
+  if(end&&(moved||end.x!==drag.start.x||end.z!==drag.start.z)){
+   requestDemolition(M.demolitionSelection(state,drag.start,end).objects,true);
+  }else build(p,touch);
+ }
+ function cancelPlacement(tool,source){
+  if(tool?.cancel)tool.cancel(source);
+  else if(source==='right-click')setCategory(null);
+  else clearTool();
+ }
+ const placementControls=document.querySelectorAll('[data-placement-control]');
  function syncPlacement(){
   cursorHint.refresh();
-  const active=placementActive(),hud=$('placement-hud'),footer=document.querySelector('.bottom'),camera=document.querySelector('.camera-tools'),legend=$('access-legend'),pan=$('pan-mode');
-  $('build-randomize').hidden=!(active&&!moving&&!trackEdit&&!removing&&M.sceneryRandomizable(selected));
+  const tool=currentTool(),active=!!tool,hud=$('placement-hud'),footer=document.querySelector('.bottom'),camera=document.querySelector('.camera-tools'),legend=$('access-legend'),pan=$('pan-mode');
+  for(const button of placementControls)button.hidden=!tool?.controls?.includes(button.id);
+  $('build-randomize').hidden=!(tool?.randomize?.());
   $('build-randomize').setAttribute('aria-pressed',String(scenerySeed!==null&&!$('build-randomize').hidden));
-  $('build-rotate').hidden=active&&(moving?M.items[moving.build.id].cat==='paths':!selected||isPath()||isLand());
+  $('build-rotate').hidden=active&&!tool.rotate?.();
+  pan.textContent=tool?.doneLabel??(active?'✓ Done':'✋ Pan');
+  pan.title=tool?.doneTitle??(active?'Finish placement and restore build menu':'Pan instead of building');
+  pan.setAttribute('aria-label',pan.title);
   if(hud.hidden===!active)return;
   hud.hidden=!active;footer.hidden=active;
   // Move the actual controls, retaining handlers, IDs, pressed state and live validation.
   (active?hud:footer).append(camera,legend,status);
   document.body.classList.toggle('placement-active',active);
-  pan.textContent=moving?'× Cancel move':active?'✓ Done':'✋ Pan';
-  pan.title=moving?'Cancel move':active?'Finish placement and restore build menu':'Pan instead of building';
-  pan.setAttribute('aria-label',pan.title);
   if(active&&selectedGuest!==null)closeGuest();
   lastPointer=null;pathDrag=null;
   syncViewport();
@@ -326,7 +374,7 @@
   toast('Saved '+result.name);
  }
  function statusText(text,invalid=false){status.textContent=text;status.classList.toggle('invalid',invalid)}
- function clearTool(){scenerySeed=null;mobileTile=null;mobilePan=false;pendingDemolition=null;trackEdit=null;moving=null;$('track-undo').hidden=true;$('access-legend').hidden=true;selected=null;removing=false;rotation=0;manualRotation=false;ghost=null;pathDrag=null;pathAnchor=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','true');canvas.classList.remove('building');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed','false');syncPlacement();syncMobileControls();statusText(baseStatus());invalidate()}
+ function clearTool(){scenerySeed=null;mobileTile=null;mobilePan=false;pendingDemolition=null;trackEdit=null;moving=null;$('access-legend').hidden=true;selected=null;removing=false;rotation=0;manualRotation=false;ghost=null;pathDrag=null;pathAnchor=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','true');canvas.classList.remove('building');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed','false');syncPlacement();syncMobileControls();statusText(baseStatus());invalidate()}
  function choose(id){if(!M.assetAvailability(state,id).available){if(researchView.assetHidden(state,id))openResearch();else researchPanel.openAsset(id);invalidate();return}closeStaff();if(!S.available){toast('3D rendering is unavailable on this device');return}if(selected===id){clearTool();return}if(trackEdit)clearTool();selected=id;scenerySeed=null;mobileTile=null;mobilePan=false;removing=false;rotation=0;manualRotation=false;pathDrag=null;pathAnchor=null;landModeUI();$('pan-mode').setAttribute('aria-pressed','false');$('bulldoze').setAttribute('aria-pressed','false');for(const b of document.querySelectorAll('[data-build]'))b.setAttribute('aria-pressed',String(b.dataset.build===id));canvas.classList.add('building');syncPlacement();if(mobilePreview())seedMobileTile();updateGhost();invalidate()}
  const sceneryThumbs=ParkAssetThumbnails.create({model:M,preview:S.preview,document}),groupSelections=new Map();
  const lockedCards=ParkLockedCards.create(document);
@@ -396,7 +444,7 @@
  function resumeTrack(b){if(!inPark||!b||!state.builds.includes(b)||!T.resumeTile(b,M.items[b.id])||trackEdit||moving||removing||patrolDraft||(selected&&!isPath()))return false;setCategory(null);beginTrack(b);toast(M.items[b.id].name+' · Continue your track');return true}
  function beginTrack(b){
   clearTool();closeStructure();trackEdit=b;pathDrag=null;lastPointer=null;
-  $('track-undo').hidden=false;$('pan-mode').setAttribute('aria-pressed','false');
+  $('pan-mode').setAttribute('aria-pressed','false');
   canvas.classList.add('building');syncPlacement();updateGhost();invalidate();
  }
  function undoPoint(){
@@ -427,42 +475,61 @@
  }
  function currentPathHint(){return pathPlacementHint(isQueue(),!!pathAnchor,phone.matches||touchSeen||touchUI.matches)}
  function variedScenery(b){if(scenerySeed!==null)M.setSceneryVariation(b,M.sceneryVariation(b.id,scenerySeed,b.x,b.z));return b}
- function updateGhost(){syncMobileControls();$('access-legend').hidden=!inPark||!(isQueue()||M.items[selected]?.ports||category==='rides');ghost=null;if(moving){paintMovePreview();return}if(trackEdit){trackGhost(tileAt(lastPointer));return}if(!inPark||(!selected&&!removing)){statusText(baseStatus());return}
- if(isLand()){
+ function updateGhost(){
+  syncMobileControls();
+  $('access-legend').hidden=!inPark||!(isQueue()||M.items[selected]?.ports||category==='rides');
+  ghost=null;
+  const tool=currentTool();
+  if(tool)tool.preview();
+  else statusText(baseStatus());
+ }
+ function previewLand(){
   const t=tileAt(lastPointer);
   if(!t&&!pathDrag?.plots){statusText('Buy land · $'+M.items.land.cost+' per 3 × 3 plot · '+(landMode==='brush'?'Drag to paint a shape':'Drag a rectangle'));return}
   const plan=pathDrag?.plots?M.landSelection(state,pathDrag.plots.values()):M.landPlan(state,pathDrag?.start||t,t);
   ghost={land:true,ok:plan.ok,plots:plan.plots};
   statusText(plan.ok?plan.plots.length+' plot'+(plan.plots.length===1?'':'s')+' · $'+plan.cost.toLocaleString('en-US')+' · Release to buy':plan.reason+(plan.plots.length?' · '+plan.plots.length+' plots · $'+plan.cost.toLocaleString('en-US'):''),!plan.ok);
-  return;
+
  }
- if(pathDrag?.scenery){
-   const end=tileAt(lastPointer)||pathDrag.start,r=ParkSceneryLine.plan(M,state,selected,pathDrag.start,end,rotation,occupied);
-   ghost={sceneryLine:true,ok:r.ok,entries:r.entries.map(e=>({f:e.f,ok:r.ok&&e.ok})),rot:rotation};
-   if(scenerySeed!==null&&r.entries.length===1&&r.entries[0].ok){const e=r.entries[0];ghost={ok:r.ok,f:e.f,rot:rotation,preview:variedScenery({id:selected,x:e.x,z:e.z,rot:rotation})}}
-   statusText(r.count+' '+M.items[selected].name+' · $'+r.cost.toLocaleString('en-US')+' · '+r.reason+(r.capped?' · Max '+ParkSceneryLine.LIMIT+' per drag':'')+(scenerySeed!==null?' · Randomized':''),!r.ok);return;
-  }
- const t=target(lastPointer,mobilePreview()?mobileTile||tileAt(lastPointer):tileAt(lastPointer));
- if(removing){
-  if(pathDrag?.demolition&&t&&(pathDrag.start.x!==t.x||pathDrag.start.z!==t.z)){
+ function previewScenery(){
+  if(!pathDrag){previewBuilding();return}
+  const end=tileAt(lastPointer)||pathDrag.start,r=ParkSceneryLine.plan(M,state,selected,pathDrag.start,end,rotation,occupied);
+  ghost={sceneryLine:true,ok:r.ok,entries:r.entries.map(e=>({f:e.f,ok:r.ok&&e.ok})),rot:rotation};
+  if(scenerySeed!==null&&r.entries.length===1&&r.entries[0].ok){const e=r.entries[0];ghost={ok:r.ok,f:e.f,rot:rotation,preview:variedScenery({id:selected,x:e.x,z:e.z,rot:rotation})}}
+  statusText(r.count+' '+M.items[selected].name+' · $'+r.cost.toLocaleString('en-US')+' · '+r.reason+(r.capped?' · Max '+ParkSceneryLine.LIMIT+' per drag':'')+(scenerySeed!==null?' · Randomized':''),!r.ok);
+ }
+ function previewDemolition(){
+  const t=tileAt(lastPointer);
+  if(pathDrag&&t&&(pathDrag.start.x!==t.x||pathDrag.start.z!==t.z)){
    const selection=M.demolitionSelection(state,pathDrag.start,t),plan=M.demolitionPlan(state,selection.objects);
    ghost={demolition:true,f:selection.f,extras:selection.objects.filter(b=>M.items[b.id].cat!=='paths').map(b=>M.footprint(b.id,b.x,b.z,b.rot))};
    statusText(plan.ok?plan.paths+' path tiles · '+plan.objects+' objects · Release to review':plan.reason,!plan.ok);return;
   }
   const b=demolitionTarget(lastPointer);
   if(b){ghost={demolition:true,f:M.footprint(b.id,b.x,b.z,b.rot)};statusText('Remove '+M.items[b.id].name+' · '+(M.items[b.id].cat==='paths'?'Click to remove':'Click to review')+' · Drag for area');return}
-  statusText('Bulldozer · Click an object or drag a rectangle');return;
+  statusText('Bulldozer · Click an object or drag a rectangle');
  }
- const i=M.items[selected];if(!t&&!(isPath()&&pathAnchor)){statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+(isPath()?' / tile · '+currentPathHint():mobilePreview()?' · Drag anywhere to position · Place to build':i.ports?' · Blue IN / orange OUT':i.cat==='shops'?' · Move near paving to snap':i.cat==='scenery'?' · Hold and drag a row · Release to build':' · Tap grass to build')+(!phone.matches&&M.wheelRotates(selected)?' · Middle-drag rotates · Scroll zooms':''));return}
- if(isPath()){const a=pathAnchor?.start||t,end=pathAnchor?(pathEnd(lastPointer,pathAnchor)||a):t,r=pathPlan(a,end);
+ function previewPath(){
+  const t=tileAt(lastPointer);
+  if(!t&&!pathAnchor){
+   const item=M.items[selected];
+   statusText(item.name+' · $'+item.cost.toLocaleString('en-US')+' / tile · '+currentPathHint());
+   return;
+  }
+  const a=pathAnchor?.start||t,end=pathAnchor?(pathEnd(lastPointer,pathAnchor)||a):t,r=pathPlan(a,end);
   if(pathAnchor&&!lastPointer){ghost={ok:true,f:{x:a.x,z:a.z,w:1,h:1},path:!isQueue(),queue:isQueue(),tiles:[a]};statusText(currentPathHint());return}
   if(isQueue()&&!pathAnchor){const q=M.queueStart(state,t,occupied);const busy=queueBusy(q);ghost={ok:!!q&&!busy,f:{x:t.x,z:t.z,w:1,h:1},queue:true,tiles:[t]};statusText(q?(busy?'Close ride and let guests finish before extending queue':q.complete?'Connected · '+currentPathHint():currentPathHint()):currentPathHint(),!q||busy);return}
-  ghost=r.f?{ok:r.ok,f:r.f,path:!isQueue(),queue:isQueue(),tiles:r.tiles}:null;statusText(r.ok?r.count+' tile'+(r.count===1?'':'s')+' · $'+r.cost.toLocaleString('en-US')+' · '+currentPathHint():r.reason+' · '+currentPathHint(),!r.ok);return}
- const r=M.check(state,selected,t.x,t.z,t.rot,occupied);
- const paving=M.usesFrontage(selected)&&M.shopPaving(state,t,occupied);
- ghost={ok:r.ok,f:M.footprint(selected,t.x,t.z,t.rot),ports:i.ports?M.ports(selected,t.x,t.z,t.rot):undefined,shop:paving?M.shopFront(t):null,facing:M.placementFacing(selected,M.footprint(selected,t.x,t.z,t.rot),t.rot),rot:t.rot};
- if(scenerySeed!==null&&r.ok&&M.sceneryRandomizable(selected)){ghost.preview=variedScenery({id:selected,x:t.x,z:t.z,rot:t.rot});ghost.facing=null}
- statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+' · '+(r.ok&&paving?(i.walkIn?'Door faces the path':'Counter faces the path'):r.reason)+(i.ports?' · Blue IN / orange OUT':i.cat==='scenery'?' · Hold and drag a row':'')+(!phone.matches&&M.wheelRotates(selected)?' · Middle-drag rotates · Scroll zooms':''),!r.ok);
+  ghost=r.f?{ok:r.ok,f:r.f,path:!isQueue(),queue:isQueue(),tiles:r.tiles}:null;statusText(r.ok?r.count+' tile'+(r.count===1?'':'s')+' · $'+r.cost.toLocaleString('en-US')+' · '+currentPathHint():r.reason+' · '+currentPathHint(),!r.ok);
+ }
+ function previewBuilding(){
+  const t=target(lastPointer,mobilePreview()?mobileTile||tileAt(lastPointer):tileAt(lastPointer));
+  const i=M.items[selected];
+  if(!t){statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+(mobilePreview()?' · Drag anywhere to position · Place to build':i.ports?' · Blue IN / orange OUT':i.cat==='shops'?' · Move near paving to snap':i.cat==='scenery'?' · Hold and drag a row · Release to build':' · Tap grass to build')+(!phone.matches&&M.wheelRotates(selected)?' · Middle-drag rotates · Scroll zooms':''));return}
+  const r=M.check(state,selected,t.x,t.z,t.rot,occupied);
+  const paving=M.usesFrontage(selected)&&M.shopPaving(state,t,occupied);
+  ghost={ok:r.ok,f:M.footprint(selected,t.x,t.z,t.rot),ports:i.ports?M.ports(selected,t.x,t.z,t.rot):undefined,shop:paving?M.shopFront(t):null,facing:M.placementFacing(selected,M.footprint(selected,t.x,t.z,t.rot),t.rot),rot:t.rot};
+  if(scenerySeed!==null&&r.ok&&M.sceneryRandomizable(selected)){ghost.preview=variedScenery({id:selected,x:t.x,z:t.z,rot:t.rot});ghost.facing=null}
+  statusText(i.name+' · $'+i.cost.toLocaleString('en-US')+' · '+(r.ok&&paving?(i.walkIn?'Door faces the path':'Counter faces the path'):r.reason)+(i.ports?' · Blue IN / orange OUT':i.cat==='scenery'?' · Hold and drag a row':'')+(!phone.matches&&M.wheelRotates(selected)?' · Middle-drag rotates · Scroll zooms':''),!r.ok);
  }
  function commitSceneryLine(start,end){
   const id=selected,r=ParkSceneryLine.place(M,state,id,start,end,rotation);
@@ -474,12 +541,15 @@
  function build(p,touch=false,tile=tileAt(p)){
   lastPointer=p;
   if(patrolDraft){pickPatrolPoint(p);return}
-  if(moving){commitMove(p,touch,tile);return}
-  if(trackEdit){commitTrack(p);return}
+  const tool=currentTool();
+  if(tool)tool.commit?.(p,touch,tile);
+  else if(tile)inspectAt(p);
+ }
+ function commitDemolition(p,touch,tile){
+  if(tile)requestDemolition([demolitionTarget(p)].filter(Boolean),false);
+ }
+ function commitBuilding(p,touch,tile){
   const t=target(p,tile);if(!t)return;
-  if(removing){requestDemolition([demolitionTarget(p)].filter(Boolean),false);return}
-  if(!selected){inspectAt(p);return}
-  if(isPath()||isLand())return;
   const item=M.items[selected],r=M.place(state,selected,t.x,t.z,t.rot);
   if(!r.ok){updateGhost();invalidate();toast(r.reason);return}
   // End single-building placement, but preserve the catalogue and its group.
@@ -876,7 +946,7 @@
  $('structure-close').onclick=closeStructure;
  $('structure-move').onclick=beginMove;
  $('structure-trash').onclick=trashStructure;
- $('track-undo').onclick=undoPoint;
+ $('track-undo').onclick=()=>currentTool()?.undo?.();
  $('land-mode').onclick=()=>{if(!isLand())return;pathDrag=null;landMode=landMode==='rectangle'?'brush':'rectangle';landModeUI();lastPointer=null;updateGhost();invalidate()};
  function setGraphicsDependency(id,supported,enabled){
   const row=$(id);
@@ -1003,7 +1073,7 @@
   if(!M.write(store,M.PREF,settings))toast('Settings applied for this session only');
   syncGraphicsControls();invalidate();
  }
- function mobilePreview(){return (touchUI.matches||touchSeen)&&placementActive()&&!trackEdit&&!removing&&!patrolDraft&&(!!moving||!!selected&&!isPath()&&!isLand()&&!M.buildingTagIds?.(selected)?.includes('scenery'))}
+ function mobilePreview(){return (touchUI.matches||touchSeen)&&!patrolDraft&&!!currentTool()?.pinnedTouch?.()}
  function syncMobileControls(){
   const touch=(touchUI.matches||touchSeen)&&placementActive(),preview=mobilePreview();
   document.body.classList.toggle('touch-placement',touch);
@@ -1011,7 +1081,7 @@
   $('mobile-pan').hidden=!touch;$('mobile-pan').setAttribute('aria-pressed',String(mobilePan));
   $('mobile-pan').textContent=mobilePan?'Move camera ✓':'Move camera';
   if(touch)$('pan-mode').textContent=preview?'Cancel':'Done';
-  else if(placementActive())$('pan-mode').textContent=moving?'× Cancel move':'✓ Done';
+  else if(placementActive())$('pan-mode').textContent=currentTool().doneLabel??'✓ Done';
  }
  function seedMobileTile(){
   if(mobileTile)return;
@@ -1039,7 +1109,7 @@
  // Shortest signed twist across the ±π seam.
  function touchTwist(before,after){const a=Math.atan2(before[1].y-before[0].y,before[1].x-before[0].x),b=Math.atan2(after[1].y-after[0].y,after[1].x-after[0].x);return Math.atan2(Math.sin(b-a),Math.cos(b-a))}
  function cameraChange(fn){if(walkingPOV?.active||!inPark||!S.available)return;assetHover.clear();pathDrag=null;fn();updateGhost();invalidate()}
- function rotateBuild(step=1){if(trackEdit||removing||patrolDraft||(moving?M.items[moving.build.id].cat==='paths':!selected||isPath()||isLand()))return false;rotation=((ghost?.rot??rotation)+step%4+4)%4;manualRotation=true;updateGhost();invalidate();return true}
+ function rotateBuild(step=1){if(patrolDraft||!currentTool()?.rotate?.())return false;rotation=((ghost?.rot??rotation)+step%4+4)%4;manualRotation=true;updateGhost();invalidate();return true}
  $('staff-close').onclick=closeStaff;
  $('staff-patrol').onclick=()=>{if(selectedStaff){patrolDraft=patrolDraft?null:{first:null};paintStaff();invalidate();}};
  $('staff-clear-patrol').onclick=()=>{if(selectedStaff){delete selectedStaff.record.patrol;selectedStaff.routes=null;paintStaff();invalidate();}};
@@ -1099,8 +1169,8 @@
   button.setAttribute('aria-expanded',String(!expanded));
   syncViewport();
  };
- $('pan-mode').onclick=()=>{const wasPlacement=placementActive();clearTool();if(wasPlacement){const button=selectedStructure?$('structure-close'):category?document.querySelector('[data-cat="'+category+'"]'):$('pan-mode');button?.focus({preventScroll:true})}};$('cam-left').onclick=()=>cameraChange(()=>S.rotate(-Math.PI/8));$('cam-right').onclick=()=>cameraChange(()=>S.rotate(Math.PI/8));$('cam-in').onclick=()=>cameraChange(()=>S.zoom(.8));$('cam-out').onclick=()=>cameraChange(()=>S.zoom(1.25));$('cam-home').onclick=()=>cameraChange(()=>S.fit(state.parcels));$('cam-overview').onclick=()=>cameraChange(()=>S.overview());$('build-rotate').onclick=()=>rotateBuild();
- $('build-randomize').onclick=()=>{if(!active()||pointers.size||moving||trackEdit||removing||!M.sceneryRandomizable(selected))return;scenerySeed=scenerySeed===null?Math.floor(Math.random()*4294967296):null;syncPlacement();updateGhost();invalidate();toast(scenerySeed===null?'Scenery randomization off':'Scenery randomization on · 360° rotation · ±10% height')};
+ $('pan-mode').onclick=()=>{const tool=currentTool();cancelPlacement(tool,'done');if(tool){const button=selectedStructure?$('structure-close'):category?document.querySelector('[data-cat="'+category+'"]'):$('pan-mode');button?.focus({preventScroll:true})}};$('cam-left').onclick=()=>cameraChange(()=>S.rotate(-Math.PI/8));$('cam-right').onclick=()=>cameraChange(()=>S.rotate(Math.PI/8));$('cam-in').onclick=()=>cameraChange(()=>S.zoom(.8));$('cam-out').onclick=()=>cameraChange(()=>S.zoom(1.25));$('cam-home').onclick=()=>cameraChange(()=>S.fit(state.parcels));$('cam-overview').onclick=()=>cameraChange(()=>S.overview());$('build-rotate').onclick=()=>rotateBuild();
+ $('build-randomize').onclick=()=>{if(!active()||pointers.size||!currentTool()?.randomize?.())return;scenerySeed=scenerySeed===null?Math.floor(Math.random()*4294967296):null;syncPlacement();updateGhost();invalidate();toast(scenerySeed===null?'Scenery randomization off':'Scenery randomization on · 360° rotation · ±10% height')};
  $('mobile-pan').onclick=()=>{if(!active()||pointers.size)return;mobilePan=!mobilePan;pathDrag=null;lastPointer=null;updateGhost();invalidate()};
  $('mobile-place').onclick=()=>{if(!active()||pointers.size||!mobilePreview()||!mobileTile)return;build(null,false,mobileTile);updateGhost();invalidate()};
  $('bulldoze').onclick=()=>{if(!S.available)return;const next=!removing;closeStaff();setCategory(null);removing=next;$('pan-mode').setAttribute('aria-pressed',String(!next));$('bulldoze').setAttribute('aria-pressed',String(next));canvas.classList.toggle('building',next);syncPlacement();updateGhost();invalidate()};
@@ -1129,21 +1199,16 @@
    if(!touch&&e.button===1&&placementActive()){
     // Reserve middle-drag for rotation throughout placement, including non-rotatable tools.
     record.middlePlacement=true;record.turnX=p.x;
-    const id=moving?.build?.id??selected;
-    record.rotateAsset=!trackEdit&&!removing&&!patrolDraft&&M.wheelRotates(id)?id:null;
+    record.rotateAsset=activeRotationAsset();
     lastPointer=p;updateGhost();invalidate();return;
    }
    if(touch&&mobilePan&&placementActive()){gesture=true;lastPointer=null;updateGhost();invalidate();return}
    // Record the starting tile and ground contact; never jump the preview under a finger.
    if(touch&&mobilePreview()){startMobileDrag(record,p);lastPointer=null;updateGhost();invalidate();return}
-  else if(!gesture&&e.button===0&&!moving&&!trackEdit&&!patrolDraft&&!removing&&M.buildingTagIds?.(selected)?.includes('scenery')){
-   const start=tileAt(p);if(start)pathDrag={start,pointerId:e.pointerId,scenery:true};
-  }
-  else if(removing&&!gesture&&e.button===0){const start=tileAt(p);if(start)pathDrag={start,pointerId:e.pointerId,demolition:true}}
-  else if(isLand()&&!gesture&&e.button===0){
-   const start=tileAt(p);
-   if(start){pathDrag={start,pointerId:e.pointerId};if(isLand()&&landMode==='brush'){pathDrag.plots=new Map();extendLandStroke(pathDrag,start)}}
-  }
+   if(!gesture&&e.button===0&&!patrolDraft){
+    const tool=currentTool(),drag=tool?.dragStart?.(p);
+    if(drag)pathDrag={...drag,tool,pointerId:e.pointerId};
+   }
   lastPointer=gesture?null:p;updateGhost();invalidate()
  });
  canvas.addEventListener('pointermove',e=>{
@@ -1161,7 +1226,7 @@
     const quarterTurnPixels=144,steps=Math.trunc((p.x-old.turnX)/quarterTurnPixels);
     const record={...old,...p,moved:true,turnX:old.turnX+steps*quarterTurnPixels};
     pointers.set(e.pointerId,record);
-    if(steps&&old.rotateAsset&&placementActive()&&old.rotateAsset===(moving?.build?.id??selected)){
+    if(steps&&old.rotateAsset&&placementActive()&&old.rotateAsset===activeRotationAsset()){
      rotateBuild(steps);
     }
     return;
@@ -1180,7 +1245,7 @@
    canvas.classList.toggle('dragging',gesture);
    if((old.touch&&gesture)||old.button===1||old.button===2)lastPointer=null;
   }
-  if(pathDrag?.pointerId===e.pointerId&&pathDrag.plots&&!gesture)extendLandStroke(pathDrag,tileAt(p));
+  if(pathDrag?.pointerId===e.pointerId&&!gesture)pathDrag.tool.dragMove?.(pathDrag,tileAt(p));
   updateGhost();invalidate()
  });
  function finish(e,cancel=false){
@@ -1188,33 +1253,29 @@
    if(touchLocked){pathDrag=null;lastPointer=null;if(!pointers.size)resetPointerGesture();else if(pointers.size===2){const a=[...pointers.values()];pinchDistance=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}updateGhost();invalidate();return}
    if(old.middlePlacement){if(!pointers.size)resetPointerGesture();lastPointer=!cancel&&active()?point(e):null;updateGhost();invalidate();return}
    if(old.touch&&(mobilePan&&placementActive()||mobilePreview())){if(!cancel&&active()&&!mobilePan&&mobilePreview()&&(old.moved||Math.hypot(e.clientX-old.startX,e.clientY-old.startY)>8))positionMobile(point(e),old.previewDrag);if(!pointers.size)resetPointerGesture();lastPointer=null;updateGhost();invalidate();return}
-   if(!cancel&&old.button===2&&!old.moved&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=5&&(trackEdit||moving||selected||removing||patrolDraft)){gesture=true;pathDrag=null;lastPointer=null;if(trackEdit){undoPoint();updateGhost();invalidate()}else if(patrolDraft){patrolDraft=null;paintStaff();invalidate()}else setCategory(null)}
+   const tool=currentTool();
+   if(!cancel&&old.button===2&&!old.moved&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=5&&(tool||patrolDraft)){
+    gesture=true;pathDrag=null;lastPointer=null;
+    if(tool?.undo){tool.undo();updateGhost();invalidate()}
+    else if(patrolDraft){patrolDraft=null;paintStaff();invalidate()}
+    else cancelPlacement(tool,'right-click');
+   }
   else if(!cancel&&!gesture&&!pointers.size&&old.button===0&&!old.moved&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=(old.touch?8:5)&&(!isPath()||!pathAnchor)&&equipRideAccess(point(e),old.touch)){pathDrag=null;}
   else if(pathDrag?.pointerId===e.pointerId){
-   const drag=pathDrag,start=drag.start;pathDrag=null;
-   if(!cancel&&!gesture&&!pointers.size&&active()){
-    const end=drag.scenery?tileAt(point(e)):pathEnd(point(e),drag);
-    if(drag.scenery){
-     if(end&&(end.x!==start.x||end.z!==start.z))commitSceneryLine(start,end);
-     else if(end)build(point(e),old.touch,end);
-     else {updateGhost();invalidate()}
-    }
-    else if(drag.demolition){if(end&&(old.moved||end.x!==start.x||end.z!==start.z)){const selection=M.demolitionSelection(state,start,end);requestDemolition(selection.objects,true)}else build(point(e),old.touch);}
-    else {
-    commitLand(start,end,drag);
-    }
-   }else{updateGhost();invalidate()}
-  }else if(!cancel&&!gesture&&!pointers.size&&old.button===0&&!old.moved&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=(old.touch?8:5)){if(isPath())pathClick(point(e),old.touch);else build(point(e),old.touch);}
+   const drag=pathDrag;pathDrag=null;
+   if(!cancel&&!gesture&&!pointers.size&&active()&&drag.tool===tool)tool.dragCommit(point(e),old.touch,drag,old.moved);
+   else{updateGhost();invalidate()}
+  }else if(!cancel&&!gesture&&!pointers.size&&old.button===0&&!old.moved&&active()&&Math.hypot(e.clientX-old.startX,e.clientY-old.startY)<=(old.touch?8:5))build(point(e),old.touch);
   if(!pointers.size)resetPointerGesture()
   if(e.pointerType==='touch'){lastPointer=null;updateGhost();invalidate()}
  }
  canvas.addEventListener('pointerup',e=>finish(e));canvas.addEventListener('pointercancel',e=>finish(e,true));canvas.addEventListener('lostpointercapture',e=>finish(e,true));canvas.addEventListener('pointerleave',()=>{assetHover.clear();if(!pointers.size){lastPointer=null;updateGhost();invalidate()}});
  const cursorHint=ParkPlacementCursorHint.connect({
   canvas,label:$('placement-cursor-hint'),action:$('placement-cursor-hint').querySelector('[data-place-action]'),
-  allowed:()=>active()&&isPath()&&!moving&&!trackEdit&&!removing&&!patrolDraft&&!phone.matches&&!pointers.size&&!document.hidden&&!document.querySelector('dialog[open]'),
+  allowed:()=>active()&&currentTool()?.cursorHint&&!patrolDraft&&!phone.matches&&!pointers.size&&!document.hidden&&!document.querySelector('dialog[open]'),
   actionText:()=>pathAnchor?'Place':'Set start',window,document
  });
- document.addEventListener('keydown',e=>{if(!inPark||settingsDialog.open||menuDialog.open||guideDialog.open||researchDialog.open||leaveDialog.open||saveDialog.open||recruitmentDialog.open||demolitionDialog.open||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(walkingPOV?.active){if(k==='escape'){e.preventDefault();walkingPOV.stop()}return}if(k==='escape'){if(insight)showInsight(null,true);else if(patrolDraft){patrolDraft=null;paintStaff();invalidate()}else if(selectedStaff)closeStaff();else if(selectedStructure)closeStructure();else if(trackEdit||moving||selected||removing)clearTool();else if(selectedGuest!==null)closeGuest();else if(category)setCategory(null);else openPauseMenu();return}
+ document.addEventListener('keydown',e=>{if(!inPark||settingsDialog.open||menuDialog.open||guideDialog.open||researchDialog.open||leaveDialog.open||saveDialog.open||recruitmentDialog.open||demolitionDialog.open||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(walkingPOV?.active){if(k==='escape'){e.preventDefault();walkingPOV.stop()}return}if(k==='escape'){if(insight)showInsight(null,true);else if(patrolDraft){patrolDraft=null;paintStaff();invalidate()}else if(selectedStaff)closeStaff();else if(selectedStructure)closeStructure();else if(placementActive())cancelPlacement(currentTool(),'escape');else if(selectedGuest!==null)closeGuest();else if(category)setCategory(null);else openPauseMenu();return}
  if(!S.available)return;const moves={arrowleft:[35,0],a:[35,0],arrowright:[-35,0],d:[-35,0],arrowup:[0,35],w:[0,35],arrowdown:[0,-35],s:[0,-35]};if(moves[k]){e.preventDefault();cameraChange(()=>S.pan(...moves[k]))}else if(k==='q'||k==='e'){e.preventDefault();cameraChange(()=>S.rotate(k==='q'?-.13:.13))}else if(k==='+'||k==='='){e.preventDefault();cameraChange(()=>S.zoom(.87))}else if(k==='-'){e.preventDefault();cameraChange(()=>S.zoom(1.15))}else if(k==='r')rotateBuild()});
  let frameRunning=false;
  function frame(now){raf=0;if(document.hidden){stopParkAudio();last=0;return}frameRunning=true;const dt=last?Math.min((now-last)/1000,.35):0;last=now;const prof=inPark&&debug?.profiler?.begin(now)?debug.profiler:null,diag=debug?.diagnostics;let drawn=false;const paused=settingsDialog.open||menuDialog.open||guideDialog.open||leaveDialog.open||saveDialog.open||recruitmentDialog.open||demolitionDialog.open,run=!paused&&(!inPark||state.speed>0);

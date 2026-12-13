@@ -1,0 +1,18 @@
+# Placement tools
+
+`ui/placement/tool-registry.js` registers tools by stable ID. Definitions are wired in `app.js`, where the active selection and temporary editing sessions live. The registry checks tools in registration order and considers the ordinary building fallback last.
+
+For a new tool, register a definition with an ID, a `matches` function for its active session, and a `preview` function. The preview uses the existing model planner to set the ghost and status, including validation failures. Supply `commit(point, touch, tile)` for a click, tap or pinned placement. Call the model's transaction again at commit time so stale previews cannot authorize a purchase or bypass access checks.
+
+| Optional callback or field | Role |
+| --- | --- |
+| `dragStart(point)` and `dragCommit(point, touch, drag, moved)` | Return drag state or decline the drag. Apply the transaction on release. |
+| `dragMove(drag, tile)` | Update accumulated state during a held drag, as the land brush does. |
+| `cancel(source)` and `undo()` | Customize cancellation or handle right-click undo. The shared Done and Escape actions clear placement by default. |
+| `rotate()` and `middleRotation()` | Allow a quarter turn and supply the asset ID for middle-drag rotation. |
+| `pinnedTouch()` | Enable the existing movable preview and mobile Place button. |
+| `controls`, `cursorHint`, `randomize()`, `doneLabel`, `doneTitle` | List toolbar button IDs marked with `data-placement-control` and opt into the shared pointer controls. |
+
+The shared pointer layer owns capture, panning, orbit, pinch, cancellation, and ride-access shortcuts. Keep input listeners there. Preview and status callbacks should leave the park state untouched. Costs, save data, construction and safety checks remain in existing model transactions.
+
+The placement registry regression includes a test-only tool that registers against the same contract and is selected ahead of the building fallback.

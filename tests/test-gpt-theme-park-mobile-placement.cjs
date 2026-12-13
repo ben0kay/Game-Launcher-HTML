@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const src=fs.readFileSync(path.join(__dirname,'../games/gpt-theme-park/app.js'),'utf8');
 const start=src.indexOf(" canvas.addEventListener('pointerdown',e=>{");
-const end=src.indexOf(" document.addEventListener('keydown'",start);
+const end=src.indexOf(" const cursorHint=",start);
 const helpers=src.slice(src.indexOf(' function seedMobileTile('),src.indexOf(' function cameraChange('));
 const handlers=src.slice(start,end);
 const harness=new Function(`
@@ -11,6 +11,7 @@ const harness=new Function(`
  const M={TILE:1},pointers=new Map(),events={},canvas={getBoundingClientRect:()=>({left:0,top:0,width:100,height:100}),addEventListener(k,fn){events[k]=fn},setPointerCapture(){},classList:{add(){},remove(){},toggle(){}}};
  let yaw=0,scale=1;const S={pick(x,y){return {x:scale*(x*Math.cos(yaw)-y*Math.sin(yaw))/10,z:scale*(x*Math.sin(yaw)+y*Math.cos(yaw))/10}},pan(){pans++},zoom(){zooms++},rotate(){rotates++}};
  const active=()=>true,point=e=>({x:e.clientX,y:e.clientY}),tileAt=p=>{if(!p)return null;const w=S.pick(p.x,p.y);return {x:Math.floor(w.x),z:Math.floor(w.z)}},placementActive=()=>placing,mobilePreview=()=>preview;
+ const assetHover={clear(){},move(){}},currentTool=()=>null;
  const isPath=()=>false,isLand=()=>false,isQueue=()=>false,equipRideAccess=()=>false,updateGhost=()=>{},invalidate=()=>{},build=()=>{commits++};
  ${helpers}
  ${handlers}
