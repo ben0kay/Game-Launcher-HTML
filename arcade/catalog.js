@@ -8578,7 +8578,7 @@ const GAMES = [
       },
       {
         "title": "3D combat",
-        "items": ["Rift portals — Animated energy rifts charge, crackle and collapse with positional sound; staggering Husks pursue the player around cover.", "Clear every enemy to activate the green exit portal; enter it to advance to a harder wave in the same cargo yard.", "Health, contact damage, wave counter and Reset to retry. Enemy deaths leave blood splats on the ground. Combat runs only in 3D. Skitters weave at high speed; armored Bulwarks arrive from wave two."]
+        "items": ["Rift portals — Animated energy rifts charge, crackle and collapse with positional sound; staggering Husks pursue the player around cover.", "Clear every enemy to activate the green exit portal; enter it to advance to a harder wave in the same cargo yard.", "Health, animated melee wind-up and strikes, projectile knockback, wave counter and Reset to retry. Enemy deaths leave blood splats on the ground. Combat runs only in 3D. Right Shift sprints using stamina, R reloads, and the bottom HUD displays health, stamina and magazine ammunition. Skitters weave at high speed; armored Bulwarks arrive from wave two."]
       },
       {
         "title": "Weapon handling",

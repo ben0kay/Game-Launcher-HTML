@@ -1,12 +1,18 @@
 "use strict";
 // Only updates during a combat session; DOM text writes are change-driven.
 const DeadgridCombatHud = (() => {
-  function create(root){
-    const hp=root.querySelector("[data-health]"),count=root.querySelector("[data-count]"),round=root.querySelector("[data-round]"),status=root.querySelector("[data-objective]");
+  function create(root,vitalsRoot){
+    const meters=["health","stamina","ammo"].map(id=>({bar:vitalsRoot.querySelector("[data-meter="+id+"]"),text:vitalsRoot.querySelector("[data-value="+id+"]")}));
+    function meter(i,value,max,text){const m=meters[i];if(m.bar.max!==max)m.bar.max=max;if(m.bar.value!==value)m.bar.value=value;set(m.text,text);}
+    const count=root.querySelector("[data-count]"),round=root.querySelector("[data-round]"),status=root.querySelector("[data-objective]");
     function set(el,value){if(el.textContent!==value)el.textContent=value;}
     function update(s){
-      if(root.hidden===!!s)root.hidden=!s;if(!s)return;
-      set(hp,"HP "+s.health+"/"+s.maxHealth);set(count,"Remaining "+(s.total-s.kills)+"/"+s.total);set(round,"Wave "+s.round);
+      if(root.hidden===!!s)root.hidden=!s;if(vitalsRoot.hidden===!!s)vitalsRoot.hidden=!s;if(!s)return;
+      const stamina=Math.round(s.stamina??100),max=s.maxStamina??100,ammo=s.magazines?.[s.weaponId];
+      meter(0,s.health,s.maxHealth,s.health+"/"+s.maxHealth);meter(1,stamina,max,stamina+"/"+max);
+      if(ammo){const reloading=ammo.reload>0;meter(2,reloading?Math.round((1-ammo.reload/ammo.duration)*100):ammo.rounds,reloading?100:ammo.max,reloading?"R "+(Math.ceil(ammo.reload*10)/10).toFixed(1)+"s":ammo.rounds+"/"+ammo.max);}
+      else meter(2,1,1,"∞");
+      set(count,"Remaining "+(s.total-s.kills)+"/"+s.total);set(round,"Wave "+s.round);
       set(status,s.phase==="dead"?"You died — Reset to retry":s.phase==="exit"?"EXIT OPEN — enter green portal":s.phase==="complete"?"Sector cleared":"Destroy the horde");
     }
     function overlay(ctx,s,camera){

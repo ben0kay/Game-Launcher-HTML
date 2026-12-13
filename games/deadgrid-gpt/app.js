@@ -3,12 +3,17 @@
 const canvas = document.querySelector("#game-canvas");
 const ctx = canvas.getContext("2d");
 const keys = new Set();
-const moveKeys = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight", "Space"]);
+const moveKeys = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight", "Space", "ShiftRight"]);
 const sticks = { move: null, aim: null };
 let world = Deadgrid.createWorld();
 let camera = Deadgrid.createCamera(world.player);
 let cursor = null;
 let mouseDown = false;
+let touchSprint=false;
+const sprintButton=document.querySelector("#sprint"),reloadButton=document.querySelector("#reload");
+sprintButton.addEventListener("pointerdown",e=>{if(!playing||!encounter)return;e.preventDefault();touchSprint=true;sprintButton.setPointerCapture?.(e.pointerId);});
+for(const event of ["pointerup","pointercancel","lostpointercapture"])sprintButton.addEventListener(event,()=>{touchSprint=false;});
+reloadButton.addEventListener("click",()=>{if(playing&&encounter){encounter.reload();canvas.focus({preventScroll:true});}});
 let ratio = 1;
 let frameId = null;
 let playing = false;
@@ -24,7 +29,7 @@ soundButton.addEventListener("click", () => {
   soundButton.setAttribute("aria-pressed", String(!combatAudio.muted));
   canvas.focus({preventScroll:true});
 });
-const combatHud = DeadgridCombatHud.create(document.querySelector("#combat-hud"));
+const combatHud = DeadgridCombatHud.create(document.querySelector("#combat-hud"),document.querySelector("#vitals"));
 const loadoutHud=DeadgridLoadoutHud.create(document.querySelector("#loadout"),DeadgridWeapons,id=>{if(playing&&encounter){encounter.selectWeapon(id);loadoutHud.update(encounter.state.weaponId);canvas.focus({preventScroll:true});}});
 function cycleWeapon(delta){if(playing&&encounter){encounter.cycleWeapon(delta);loadoutHud.update(encounter.state.weaponId);}}
 const mode3D = DeadgridMode3D.create(canvas, document.querySelector("#view-mode"), (active, error) => {
@@ -68,6 +73,7 @@ function clearInput() {
   sticks.aim = null;
   cursor = null;
   mouseDown = false;
+  touchSprint=false;
 }
 
 function position(event) {
@@ -78,6 +84,7 @@ function position(event) {
 window.addEventListener("keydown", event => {
   if(playing&&event.code==="Escape"){event.preventDefault();showMenu();return;}
   if(playing&&encounter&&/^Digit[123]$/.test(event.code)){event.preventDefault();encounter.selectWeapon(DeadgridWeapons.list[Number(event.code.slice(-1))-1].id);loadoutHud.update(encounter.state.weaponId);return;}
+  if(playing&&encounter&&event.code==="KeyR"){event.preventDefault();if(!event.repeat)encounter.reload();return;}
   if (!playing || !moveKeys.has(event.code) || event.target.closest?.("a, button")) return;
   event.preventDefault();
   keys.add(event.code);
@@ -134,7 +141,8 @@ function resetScene(combat, round = 1) {
   combatAudio.stopAll();
   world = Deadgrid.createWorld();
   camera = Deadgrid.createCamera(world.player);
-  encounter = combat ? DeadgridCombat.create(world, Deadgrid.collision, round, DeadgridEncounterData.cargoYard, combatAudio.play, Math.random, DeadgridWeapons) : null;
+  encounter = combat ? DeadgridCombat.create(world, Deadgrid.collision, round, DeadgridEncounterData.cargoYard, combatAudio.play, Math.random, DeadgridWeapons, DeadgridVitals.create) : null;
+  sprintButton.hidden=!encounter;reloadButton.hidden=!encounter;
   if(retained&&encounter)encounter.selectWeapon(retained);
   loadoutHud.update(encounter?.state.weaponId);
   combatHud.update(encounter?.state);
@@ -149,10 +157,10 @@ function sampleInput() {
   const x = move?.dx ?? (Number(keys.has("KeyD") || keys.has("ArrowRight")) - Number(keys.has("KeyA") || keys.has("ArrowLeft")));
   const y = move?.dy ?? (Number(keys.has("KeyS") || keys.has("ArrowDown")) - Number(keys.has("KeyW") || keys.has("ArrowUp")));
   if (aim && Math.hypot(aim.dx, aim.dy) > .14) {
-    return { x, y, aimDirection: Deadgrid.unproject(aim.dx, aim.dy), fire: true };
+    return { x, y, sprint:keys.has("ShiftRight")||touchSprint, aimDirection: Deadgrid.unproject(aim.dx, aim.dy), fire: true };
   }
   return {
-    x, y,
+    x, y, sprint:keys.has("ShiftRight")||touchSprint,
     aim: cursor && camera.toWorld(cursor.x, cursor.y, (encounter?.weapon||Deadgrid.weapon).height),
     fire: mouseDown || keys.has("Space"),
   };

@@ -4,25 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadgrid GPT</title>
-<link rel="stylesheet" href="game.css?v=7">
-<script src="engine.js?v=5" defer></script>
+<link rel="stylesheet" href="game.css?v=8">
+<script src="engine.js?v=6" defer></script>
 <script src="render.js?v=3" defer></script>
 <script src="rendering/3d/mesh.js?v=1" defer></script>
 <script src="rendering/3d/models.js?v=3" defer></script>
-<script src="content/encounters.js?v=4" defer></script>
+<script src="content/encounters.js?v=5" defer></script>
 <script src="simulation/combat/pursuit.js?v=1" defer></script>
-<script src="simulation/combat/encounter.js?v=4" defer></script>
-<script src="rendering/3d/combat-models.js?v=3" defer></script>
+<script src="simulation/combat/vitals.js?v=1" defer></script>
+<script src="simulation/combat/encounter.js?v=5" defer></script>
+<script src="rendering/3d/combat-models.js?v=4" defer></script>
 <script src="rendering/3d/blood.js?v=1" defer></script>
 <script src="rendering/3d/renderer.js?v=3" defer></script>
-<script src="ui/combat-hud.js?v=1" defer></script>
+<script src="ui/combat-hud.js?v=2" defer></script>
 <script src="rendering/3d/mode.js?v=2" defer></script>
 <script src="audio/combat-audio.js?v=2" defer></script>
-<script src="content/releases.js?v=0.1.1" defer></script>
+<script src="content/releases.js?v=0.1.2" defer></script>
 <script src="ui/main-menu.js?v=1" defer></script>
-<script src="content/weapons.js?v=1" defer></script>
+<script src="content/weapons.js?v=2" defer></script>
 <script src="ui/loadout-hud.js?v=1" defer></script>
-<script src="app.js?v=7" defer></script>
+<script src="app.js?v=8" defer></script>
 </head>
 <body class="menu-open">
 <header>
@@ -37,12 +38,19 @@
 <main aria-label="Cargo yard training arena">
   <canvas id="game-canvas" tabindex="0" aria-label="Isometric cargo yard" aria-describedby="controls"></canvas>
   <div class="arena-name">Cargo yard <span id="view-status" aria-live="polite">· 2D</span></div>
-  <div id="combat-hud" hidden><div class="combat-stats"><span data-round></span><span data-health></span><span data-count></span></div><div data-objective></div></div>
+  <div id="combat-hud" hidden><div class="combat-stats"><span data-round></span><span data-count></span></div><div data-objective></div></div>
+  <div id="vitals" hidden aria-label="Player vitals">
+    <div class="vital health"><div><span>HEALTH</span><span data-value="health"></span></div><progress aria-label="Health" data-meter="health" value="100" max="100"></progress></div>
+    <div class="vital stamina"><div><span>STAMINA</span><span data-value="stamina"></span></div><progress aria-label="Stamina" data-meter="stamina" value="100" max="100"></progress></div>
+    <div class="vital ammo"><div><span>AMMO</span><span data-value="ammo"></span></div><progress aria-label="Magazine ammunition or reload progress" data-meter="ammo" value="40" max="40"></progress></div>
+  </div>
   <div id="loadout" hidden aria-label="Weapon selection"></div>
+  <button id="sprint" hidden type="button" aria-label="Hold to sprint">Sprint</button>
+  <button id="reload" hidden type="button" aria-label="Reload weapon">Reload</button>
 </main>
 <footer id="controls">
-  <span class="desktop">WASD / arrows to move · Mouse to aim · Hold click or Space to fire · Scroll / 1–3: weapons (3D)</span>
-  <span class="touch">Drag left side to move · Drag right side to aim and fire</span>
+  <span class="desktop">WASD / arrows to move · Mouse to aim · Hold click or Space to fire · Scroll / 1–3: weapons · Right Shift: sprint · R: reload (3D)</span>
+  <span class="touch">Drag left side to move · Drag right side to aim and fire · Hold Sprint (3D)</span>
 </footer>
 <section id="title-screen" aria-label="Deadgrid GPT main menu">
   <div class="title-shell">

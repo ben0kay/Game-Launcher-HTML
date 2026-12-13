@@ -4,15 +4,15 @@ const DeadgridCombatModels3D = (() => {
   function husk(m,e,type){
     const c=Math.cos(e.angle),s=Math.sin(e.angle),k=Math.max(.2,1-e.emerge/.25);
     // Asymmetric limp: alternating side lean, shoulder drop and forward lurch.
-    const ph=e.walk+e.id*.71,sway=Math.sin(ph*.52)*3.1,drop=Math.sin(ph)*1.4;
-    const local=(f,l,z)=>{const w=Math.max(0,(z-5)/30);f+=Math.sin(ph*.65)*1.8*w;l+=sway*w;return [e.x+c*f-s*l,e.y+s*f+c*l,Math.max(.2,(z+drop*w+Math.sin(ph*.52)*l*.12)*k)];};
+    const ph=e.walk+e.id*.71,sway=Math.sin(ph*.52)*3.1,drop=Math.sin(ph)*1.4,attack=e.attackPose||0;
+    const local=(f,l,z)=>{const w=Math.max(0,(z-5)/30);f+=(Math.sin(ph*.65)*1.8+attack*4)*w;l+=sway*w;return [e.x+c*f-s*l,e.y+s*f+c*l,Math.max(.2,(z+drop*w+Math.sin(ph*.52)*l*.12)*k)];};
     const limb=(a,b,r,col)=>m.tube(a,b,r,col,5);
     const skin=e.hit>0?"#d4e3b0":type.skin,armor=type.armor;
     for(const side of [-1,1]){
       const step=Math.sin(ph)*side*(side===1?6.4:3.6),lift=Math.max(0,Math.cos(ph)*side)*(side===1?4:1.5);
       const hip=local(0,side*4,14),knee=local(step*.5+2,side*5,8),foot=local(step,side*5,2+lift);
       limb(hip,knee,2.8,armor);limb(knee,foot,2.3,skin);
-      const a=local(2,side*7,24),b=local(8+step*.35,side*10,16+step*.4),tip=local(13+step*.5,side*9,13+(side===1?3:0));
+      const a=local(2,side*7,24),b=local(8+step*.35+attack*6,side*(10-attack*2),16+step*.4+Math.max(0,-attack)*8),tip=local(13+step*.5+attack*11,side*(9-attack*4),13+(side===1?3:0)+Math.max(0,-attack)*14+Math.max(0,attack)*5);
       limb(a,b,2.7,skin);limb(b,tip,2,armor);
       limb(local(-2,side*6,22),local(-5,side*12,15),1.5,armor);
     }
@@ -22,11 +22,11 @@ const DeadgridCombatModels3D = (() => {
     for(const side of [-1,1]){const eye=local(8,side*2.3,33);m.sphere(...eye,1.2,1.2,1.2,type.eyes,1,true);}
   }
   function stalker(m,e,type){
-    const c=Math.cos(e.angle),s=Math.sin(e.angle),k=Math.max(.2,1-e.emerge/.25),ph=e.walk*1.4;
-    const p=(f,l,z)=>[e.x+c*f-s*l,e.y+s*f+c*l,z*k],skin=e.hit>0?"#e7f0ab":type.skin;
+    const c=Math.cos(e.angle),s=Math.sin(e.angle),k=Math.max(.2,1-e.emerge/.25),ph=e.walk*1.4,attack=e.attackPose||0;
+    const p=(f,l,z)=>{f+=attack*5*Math.max(0,z/16);return [e.x+c*f-s*l,e.y+s*f+c*l,Math.max(.2,(z+Math.max(0,-attack)*3-Math.max(0,attack)*2)*k)];},skin=e.hit>0?"#e7f0ab":type.skin;
     for(const side of [-1,1])for(let i=0;i<3;i++){
       const f=8-i*9,step=Math.sin(ph+side*1.4+i*2.1)*5;
-      const hip=p(f,side*4,13),joint=p(f+step*.5,side*10,11),foot=p(f+step,side*15,2+Math.max(0,step)*.4);
+      const hip=p(f,side*4,13),joint=p(f+step*.5+(i===0?attack*6:0),side*10,11),foot=p(f+step+(i===0?attack*12:0),side*(15-(i===0?attack*4:0)),2+Math.max(0,step)*.4+(i===0?Math.max(0,-attack)*9:0));
       m.tube(hip,joint,2,skin,5);m.tube(joint,foot,1.5,type.armor,5);
     }
     m.sphere(...p(-3,0,14),9,5.8,6*k,type.armor);
@@ -35,15 +35,15 @@ const DeadgridCombatModels3D = (() => {
     for(let i=0;i<3;i++)m.tri(p(-10+i*6,-1,17),p(-6+i*6,1,17),p(-11+i*6,0,25),skin);
   }
   function bulwark(m,e,type){
-    const c=Math.cos(e.angle),s=Math.sin(e.angle),k=Math.max(.2,1-e.emerge/.25),ph=e.walk*.65;
-    const p=(f,l,z)=>[e.x+c*f-s*l,e.y+s*f+c*l,z*k],skin=e.hit>0?"#c8badf":type.skin;
+    const c=Math.cos(e.angle),s=Math.sin(e.angle),k=Math.max(.2,1-e.emerge/.25),ph=e.walk*.65,attack=e.attackPose||0;
+    const p=(f,l,z)=>{f+=attack*5*Math.max(0,z/40);return [e.x+c*f-s*l,e.y+s*f+c*l,z*k];},skin=e.hit>0?"#c8badf":type.skin;
     for(const side of [-1,1]){
       const step=Math.sin(ph)*side*5;
       m.tube(p(0,side*8,22),p(step,side*10,4),5.3,type.armor,6);
       m.box(...p(step+2,side*10,0),10,9,5*k,type.armor,e.angle);
-      const shoulder=p(0,side*14,36),hand=p(8+step*.6,side*18,13);
-      m.tube(shoulder,p(5,side*19,25),side===1?8:5.8,skin,6);
-      m.tube(p(5,side*19,25),hand,side===1?7:5,type.armor,6);
+      const shoulder=p(0,side*14,36),hand=p(8+step*.6+attack*17,side*(18-attack*7),13+Math.max(0,-attack)*30+Math.max(0,attack)*10);
+      m.tube(shoulder,p(5+attack*7,side*19,25+Math.max(0,-attack)*12),side===1?8:5.8,skin,6);
+      m.tube(p(5+attack*7,side*19,25+Math.max(0,-attack)*12),hand,side===1?7:5,type.armor,6);
       m.sphere(...shoulder,8,8,7*k,type.armor);
       m.tube(p(-1,side*12,41),p(-6,side*15,51),2.2,type.armor,5);
     }

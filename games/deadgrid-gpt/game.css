@@ -60,3 +60,17 @@ body.menu-open > header, body.menu-open > main, body.menu-open > footer { visibi
 
 #loadout{position:absolute;z-index:3;bottom:.65rem;left:50%;transform:translateX(-50%);display:flex;gap:.3rem;padding:.3rem;background:#101d24df;border:1px solid #48635b;border-radius:6px;max-width:95%;touch-action:manipulation;}
 #loadout[hidden]{display:none;}#loadout button{font-size:.77rem;white-space:nowrap;cursor:pointer;}#loadout button[aria-pressed="true"]{background:#335c52;border-color:#91e2c7;color:#d9fff1;}
+
+/* Three-channel tactical readout; no pointer interception over bars. */
+#vitals{position:absolute;z-index:3;bottom:.6rem;left:50%;transform:translateX(-50%);width:min(520px,calc(100% - 1.1rem));display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;padding:.45rem .65rem .5rem;background:#0b1821ed;border:1px solid #38545c;border-radius:5px;pointer-events:none;box-shadow:0 3px 15px #0005;}
+#vitals[hidden],#reload[hidden],#sprint[hidden]{display:none;}
+.vital{min-width:0;--channel:#e56878;}.vital.stamina{--channel:#59d9ba;}.vital.ammo{--channel:#e9b65e;}
+.vital>div{display:flex;align-items:center;justify-content:space-between;gap:.2rem;font:700 clamp(.56rem,1.7vw,.69rem) monospace;letter-spacing:.03em;color:#bcd0d5;white-space:nowrap;margin-bottom:.3rem;}
+.vital [data-value]{color:var(--channel);font-variant-numeric:tabular-nums;letter-spacing:0;}
+.vital progress{display:block;width:100%;height:5px;appearance:none;border:0;background:#263740;border-radius:1px;overflow:hidden;accent-color:var(--channel);}
+.vital progress::-webkit-progress-bar{background:#263740;}.vital progress::-webkit-progress-value{background:var(--channel);}.vital progress::-moz-progress-bar{background:var(--channel);}
+#loadout{bottom:3.65rem;}
+#sprint,#reload{position:absolute;z-index:3;bottom:6.55rem;right:.65rem;touch-action:none;cursor:pointer;font-size:.75rem;color:#b5f1dd;background:#142a31e8;}
+#reload{right:4.65rem;}#sprint:not([hidden]),#reload:not([hidden]){display:none;}
+@media(pointer:coarse){#sprint:not([hidden]),#reload:not([hidden]){display:block;}#sprint:active{background:#335c52;}}
+@media(max-width:360px){#vitals{gap:.35rem;padding-inline:.4rem;}.vital>div{font-size:.55rem;}}

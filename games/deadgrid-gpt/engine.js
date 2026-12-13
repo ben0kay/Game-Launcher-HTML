@@ -74,13 +74,16 @@ const Deadgrid = (() => {
     const oldX = player.x, oldY = player.y;
     const move = unproject(input.x, input.y);
     const magnitude = Math.min(1, Math.hypot(input.x, input.y));
-    const distance = player.speed * dt * magnitude / (Math.hypot(move.x, move.y) || 1);
+    const vitals=encounter?.vitals;
+    const multiplier=vitals?vitals.movement(input.sprint,magnitude>.001):1;
+    const distance = player.speed * multiplier * dt * magnitude / (Math.hypot(move.x, move.y) || 1);
     const x = player.x + move.x * distance;
     const y = player.y + move.y * distance;
     if (!blocked(map, x, player.y, player.radius)) player.x = x;
     if (!blocked(map, player.x, y, player.radius)) player.y = y;
 
     const moved = Math.hypot(player.x - oldX, player.y - oldY);
+    if(vitals){vitals.finishMovement(moved,dt);vitals.tick(dt);}
     player.gait += ((moved > .001 ? 1 : 0) - player.gait) * (1 - Math.exp(-18 * dt));
     if (moved > .001) {
       player.moveAngle = Math.atan2(player.y - oldY, player.x - oldX);
@@ -108,7 +111,7 @@ const Deadgrid = (() => {
     world.spin += ((input.fire ? 1 : 0) - world.spin) * (1 - Math.exp(-14 * dt));
     world.cooldown = Math.max(0, world.cooldown - dt);
     world.flash = Math.max(0, world.flash - dt);
-    if (input.fire && world.cooldown === 0) {
+    if (input.fire && world.cooldown === 0 && (!vitals||vitals.consume(encounter.weapon?.id))) {
       const equipped=encounter?.weapon||weapon;
       const mx=Math.cos(player.angle)*equipped.muzzle,my=Math.sin(player.angle)*equipped.muzzle;
       const wallHit=Math.min(...map.blocks.map(b=>contact(player.x,player.y,mx,my,b)));
@@ -116,7 +119,7 @@ const Deadgrid = (() => {
       for(let i=0;i<count;i++){
         const angle=encounter?encounter.shotAngle(player.angle,world.spin,player.gait,equipped,i===0):player.angle;
         const shot={x:player.x+mx,y:player.y+my,vx:Math.cos(angle)*equipped.speed,vy:Math.sin(angle)*equipped.speed,life:equipped.lifetime,travelled:0};
-        if(encounter){shot.damage=equipped.damage;shot.pierce=equipped.pierce||0;shot.hitIds=[];shot.style=equipped.id;}
+        if(encounter){shot.damage=equipped.damage;shot.pierce=equipped.pierce||0;shot.hitIds=[];shot.style=equipped.id;shot.knockback=equipped.knockback||0;}
         const hit=encounter?Math.min(wallHit,encounter.trace(player.x,player.y,mx,my,wallHit,shot)):wallHit;
         if(hit<=1)world.impacts.push({x:player.x+mx*hit,y:player.y+my*hit,life:.14});
         else if(shot.x>0&&shot.y>0&&shot.x<map.width&&shot.y<map.height)world.bullets.push(shot);

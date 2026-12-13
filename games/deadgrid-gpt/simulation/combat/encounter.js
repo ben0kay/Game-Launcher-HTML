@@ -9,7 +9,7 @@ const DeadgridCombat = (() => {
     const b=ox*dx+oy*dy,disc=b*b-a*c;if(disc<0)return Infinity;
     const t=(-b-Math.sqrt(disc))/a;return t>=0&&t<=1?t:Infinity;
   }
-  function create(world,collision,round=1,def=DeadgridEncounterData.cargoYard,feedback=null,random=Math.random,loadout=null){
+  function create(world,collision,round=1,def=DeadgridEncounterData.cargoYard,feedback=null,random=Math.random,loadout=null,createVitals=null){
     const base=DeadgridEncounterData.enemies[def.enemyId],fields=new Map();
     function field(radius){if(!fields.has(radius)){const f=DeadgridPursuit.create(world.map,collision,radius);f.rebuild(world.player.x,world.player.y);fields.set(radius,f);}return fields.get(radius);}
     const nav=field(base.radius);
@@ -21,6 +21,7 @@ const DeadgridCombat = (() => {
       elapsed:0,hurt:0,enemies:[],portals:[],blood:[],bloodRevision:0,exit:{...def.exit,radius:def.exitRadius,active:false}};
     world.combat=state;
     if(selected)state.weaponId=selected.id;
+    const vitals=createVitals?createVitals(state,loadout,def.sprint):null;
     function emit(kind,pos){if(feedback)try{feedback(kind,pos,world.player);}catch{}}
     function shotAngle(angle,spin,gait,weapon=selected,notify=true){
       const spread=weapon?.spread||def.weaponSpread;
@@ -58,6 +59,14 @@ const DeadgridCombat = (() => {
       hits.sort((a,b)=>a.t-b.t);
       for(const {e:victim,t} of hits){
         victim.hp-=projectile?.damage??def.bulletDamage;victim.hit=.13;
+        if(victim.hp>0&&projectile?.knockback){
+          const type=DeadgridEncounterData.enemies[victim.type]||base;
+          const vx=projectile.vx??dx,vy=projectile.vy??dy,len=Math.hypot(vx,vy)||1;
+          const force=projectile.knockback*(1-(type.knockResist||0));
+          victim.kx=(victim.kx||0)+vx/len*force;victim.ky=(victim.ky||0)+vy/len*force;
+          const cap=Math.max(1,Math.hypot(victim.kx,victim.ky)/150);victim.kx/=cap;victim.ky/=cap;
+          victim.recoil=Math.max(victim.recoil||0,Math.min(.12,force/1000));
+        }
         if(victim.hp<=0){
           state.enemies.splice(state.enemies.indexOf(victim),1);state.kills++;
           const angle=dx||dy?Math.atan2(dy,dx):victim.angle||0;
@@ -100,13 +109,33 @@ const DeadgridCombat = (() => {
       state.portals=state.portals.filter(q=>{if(q.age<q.warmup+q.collapse)return true;emit("riftCollapse",q);return false;});
       for(const e of state.enemies){
         const type=DeadgridEncounterData.enemies[e.type]||base,nav=field(type.radius);
-        e.hit=Math.max(0,e.hit-dt);e.attack=Math.max(0,e.attack-dt);e.emerge=Math.max(0,e.emerge-dt);
+        e.recoil=Math.max(0,(e.recoil||0)-dt);e.hit=Math.max(0,e.hit-dt);e.attack=Math.max(0,e.attack-dt);e.emerge=Math.max(0,e.emerge-dt);
+        // Apply damped impulses before pursuit and strike range tests.
+        if(Math.abs(e.kx||0)+Math.abs(e.ky||0)>.1){
+          const nx=e.x+(e.kx||0)*dt,ny=e.y+(e.ky||0)*dt;
+          if(!collision.blocked(world.map,nx,e.y,e.radius))e.x=nx;else e.kx=0;
+          if(!collision.blocked(world.map,e.x,ny,e.radius))e.y=ny;else e.ky=0;
+          const decay=Math.exp(-13*dt);e.kx=(e.kx||0)*decay;e.ky=(e.ky||0)*decay;
+        }
         const d=Math.hypot(p.x-e.x,p.y-e.y),reach=p.radius+e.radius+3;
-        if(d<=reach&&!world.map.blocks.some(b=>collision.contact(e.x,e.y,p.x-e.x,p.y-e.y,b)<=1)){
-          e.angle=Math.atan2(p.y-e.y,p.x-e.x);
-          if(e.attack<=0&&e.emerge<=0){e.attack=type.attackInterval;state.health=Math.max(0,state.health-type.damage);state.hurt=.2;if(!state.health){state.phase="dead";break;}}
+        const inReach=()=>d<=reach&&!world.map.blocks.some(b=>collision.contact(e.x,e.y,p.x-e.x,p.y-e.y,b)<=1);
+        // Wind up, strike once, recover. Dodge or cover can prevent damage.
+        if((e.wind||0)>0){
+          e.wind=Math.max(0,e.wind-dt);e.attackPose=-(1-e.wind/type.windup);
+          if(e.wind===0){
+            e.strike=type.strikeTime;e.attackPose=1;
+            if(inReach()){state.health=Math.max(0,state.health-type.damage);state.hurt=.2;if(!state.health){state.phase="dead";break;}}
+          }
           continue;
         }
+        if((e.strike||0)>0){e.strike=Math.max(0,e.strike-dt);e.attackPose=e.strike/type.strikeTime;continue;}
+        e.attackPose=0;
+        if(inReach()){
+          e.angle=Math.atan2(p.y-e.y,p.x-e.x);
+          if(e.attack<=0&&e.emerge<=0){e.attack=type.attackInterval;e.wind=type.windup;}
+          continue;
+        }
+        if(e.recoil>0)continue;
         const goal=nav.target(e.x,e.y,p.x,p.y);
         let dx=goal.x-e.x,dy=goal.y-e.y,mag=Math.hypot(dx,dy);if(mag<.001)continue;
         dx/=mag;dy/=mag;
@@ -126,7 +155,7 @@ const DeadgridCombat = (() => {
         state.exit.active=true;state.phase="exit";emit("exitOpen",state.exit);
       }
     }
-    return {state,trace,tick,shotAngle,selectWeapon,cycleWeapon,get weapon(){return selected;}};
+    return {state,trace,tick,shotAngle,selectWeapon,cycleWeapon,vitals,reload:()=>vitals?.reload(selected?.id),get weapon(){return selected;}};
   }
   return {create,circleHit};
 })();
