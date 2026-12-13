@@ -7,7 +7,7 @@ function build(cx,cz,lod){
  for(let iz=0;iz<n;iz++)for(let ix=0;ix<n;ix++){
   const x=x0+ix*C.step,z=z0+iz*C.step,y=height(x,z);
   const nx=height(x-1,z)-height(x+1,z),nz=height(x,z-1)-height(x,z+1),l=Math.hypot(nx,2,nz);
-  points[iz*n+ix]={p:[x,y,z],n:[nx/l,2/l,nz/l],c:surface(x,z)};
+  points[iz*n+ix]={p:[x,y,z],n:[nx/l,2/l,nz/l],c:surface(x,z,y,Math.hypot(nx,nz)/2)};
  }
  function emit(i){const v=points[i];b.vert(v.p,v.n,v.c,0,1);}
  for(let iz=0;iz<n-1;iz++)for(let ix=0;ix<n-1;ix++){

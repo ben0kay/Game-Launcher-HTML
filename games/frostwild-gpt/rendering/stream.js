@@ -6,7 +6,7 @@ function create(upload,remove,options={}){
  const notify=options.notify||(()=>{});
  function fallback(){if(worker)worker.terminate();worker=null;if(pending&&!ready){pending=null;origin='';}notify();}
  if(!options.sync&&typeof Worker==='function')try{
-  worker=new Worker('rendering/chunk-worker.js?v=0.2.0');
+  worker=new Worker('rendering/chunk-worker.js?v=0.3.0');
   worker.onmessage=e=>{if(dead||!pending||e.data.token!==pending.token)return;if(e.data.error){fallback();return;}ready=e.data.mesh;notify();};
   worker.onerror=e=>{e.preventDefault();fallback();};
  }catch{worker=null;}

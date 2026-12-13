@@ -10295,14 +10295,14 @@ const GAMES = [
     "title": "Frostwild GPT",
     "platform": "gpt",
     "category": "Adventure",
-    "description": "Desktop-only first-person exploration across a streamed Nordic wilderness, with a world map and distance-based scenery detail.",
+    "description": "Desktop first-person wilderness exploration with alpine terrain, an iron sword, hotbar and world map.",
     "file": "games/frostwild-gpt/index.html",
     "sourcePath": "games/frostwild-gpt",
     "roadmapPath": "games/frostwild-gpt/ROADMAP.md",
     "guidePath": "games/frostwild-gpt/AGENTS.md",
     "theme": "frostwild-gpt",
-    "updatedAt": "2026-12-13T16:20:00Z",
-    "summary": "Explore a deterministic 2.048 × 2.048 kilometre cold forest with rolling hills, trails and a world map. Nearby chunks stream in with three levels of tree and rock detail. Desktop only; no combat, quests or settlements yet.",
+    "updatedAt": "2026-12-13T19:23:00Z",
+    "summary": "Explore a deterministic 2.048 × 2.048 kilometre wilderness with rolling hills, rare mountains and trails. Practice two sword attacks using an eight-slot hotbar. Nearby chunks stream with three scenery LODs. Desktop only; no enemies, damage, quests or settlements yet.",
     "infoStats": [
       {
         "value": "4.19 km²",
@@ -10322,7 +10322,14 @@ const GAMES = [
         "title": "Exploration",
         "items": [
           "Desktop — Arrow keys/WASD, Shift to run, mouse look with inverted Y by default, M for world map, Escape to pause.",
-          "World — 2048 × 2048 metres of deterministic hills, trails, snowy forest and rocks."
+          "World — 2048 × 2048 metres of deterministic hills, trails, snowy forests and occasional rocky mountains."
+        ]
+      },
+      {
+        "title": "Equipment",
+        "items": [
+          "Iron sword — Left click slashes; middle click performs a slower overhead strike.",
+          "Hotbar — Eight slots selected with keys 1–8; select an empty slot to lower the sword."
         ]
       },
       {
@@ -10335,7 +10342,7 @@ const GAMES = [
       {
         "title": "Scope",
         "items": [
-          "Free exploration only — Future settlements, quests and inventory are not implemented. Mobile devices are blocked before GPU initialization."
+          "Practice and exploration — No enemies, damage, settlements, quests or full inventory yet. Mobile devices are blocked before GPU initialization."
         ]
       }
     ],

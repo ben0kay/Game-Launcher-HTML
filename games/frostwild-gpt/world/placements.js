@@ -10,6 +10,7 @@ function generate(cx,cz){
   const seed=hash(x,z);if(seed<.28)continue;
   const px=x+(hash(x+19,z)-.5)*5.4,pz=z+(hash(x,z-31)-.5)*5.4;
   if(!allowed(px,pz,3.1,5))continue;
+  const alpine=F.terrain.biome(px,pz);if(alpine.rock>.67||alpine.snow>.82||(alpine.snow>.35&&seed<.56))continue;
   const h=5+hash(x+7,z+11)*8;trees.push({id:'pine:'+x+':'+z,x:px,z:pz,h,seed,r:h*.026+.28});
  }
  for(let z=Math.floor((z0-3)/9)*9;z<z0+s+3;z+=9)for(let x=Math.floor((x0-3)/9)*9;x<x0+s+3;x+=9){

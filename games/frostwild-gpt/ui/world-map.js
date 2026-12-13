@@ -8,7 +8,7 @@ function create(){
  function build(){
   const g=base.getContext('2d'),image=g.createImageData(size,size);
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
-   const wx=(x+.5)/size*C.size-C.size/2,wz=(y+.5)/size*C.size-C.size/2,h=F.terrain.height(wx,wz),col=F.terrain.surface(wx,wz);
+   const wx=(x+.5)/size*C.size-C.size/2,wz=(y+.5)/size*C.size-C.size/2,h=F.terrain.height(wx,wz),col=F.terrain.surface(wx,wz,h);
    const shade=F.clamp(.88+(h-F.terrain.height(wx+6,wz+6))*.07,.60,1.28),i=(y*size+x)*4;
    image.data[i]=Math.min(255,col[0]*200*shade);image.data[i+1]=Math.min(255,col[1]*225*shade);image.data[i+2]=Math.min(255,col[2]*205*shade);image.data[i+3]=255;
   }

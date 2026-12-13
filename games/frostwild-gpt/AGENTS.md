@@ -20,7 +20,7 @@ Build upon the existing game rather than recreating it. Preserve the first-perso
 - Read latest main, preserve concurrent work, use non-force commits; verify pushed commit, CI and deployment separately. Report failures and incomplete checks honestly.
 
 ## Open-world contract
-- Generation version 2: 2048 × 2048 m, 32 m chunks. Stable object IDs derive from global coordinates, never streaming order or LOD. Do not change generation without compatibility review.
+- Generation version 3 (alpine terrain; no existing saves, surviving placement IDs unchanged): 2048 × 2048 m, 32 m chunks. Stable object IDs derive from global coordinates, never streaming order or LOD. Do not change generation without compatibility review.
 - world/grid.js, world/placements.js and world/locations.js own authoritative data. Location/settlement definitions and exclusion radii are independent of render residency. Never generate full-world geometry or collision arrays. Future settlement simulation and persistence need separate lifecycles.
 - rendering/stream.js owns the 121-chunk window, one in-flight request, one upload per tick, eviction and LOD hysteresis. Worker/fallback share the builder; keep old meshes until replacements upload, reject stale replies, release GPU buffers and respect 64 MiB mesh budget.
 - LOD is visual only. Preserve anchors, identity and collision across levels. Terrain uses shared 2 m triangle grid across seams.
