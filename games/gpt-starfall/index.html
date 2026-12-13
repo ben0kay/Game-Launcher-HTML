@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#0c1320"><title>GPT Starfall</title><link rel="stylesheet" href="ui/style.css?v=0.1.0"></head>
+<body>
+<main id="main-menu" class="menu">
+ <a class="back" href="../../arcade.html">← Arcade</a>
+ <section class="menu-card">
+  <p class="eyebrow">Planetary conquest • foundation</p><h1>GPT <span>STARFALL</span></h1><p class="subtitle">An alien world awaits.</p>
+  <form id="campaign">
+   <h2>New campaign</h2>
+   <label for="seed">World seed</label><div class="seed-row"><input id="seed" maxlength="80" placeholder="Random if empty" autocomplete="off"><button type="button" id="dice" aria-label="Random seed">Random</button></div>
+   <div class="options"><label>World theme<select id="theme"></select></label><label>World scale<select id="count"></select></label></div>
+   <button class="primary" type="submit">Make planetfall</button>
+  </form>
+  <button id="test" class="secondary">Test world <small>Fixed seed • 100 territories</small></button>
+  <p id="menu-error" role="alert"></p>
+  <details class="release"><summary>What's new <span id="version"></span></summary><p>First playable world-map foundation: seeded terrain, six factions, territory selection and camera controls.</p></details>
+ </section>
+</main>
+<main id="world-view" hidden>
+ <header class="top"><div><strong>STARFALL</strong><span id="world-title"></span></div><span id="seed-display"></span><button id="menu">☰ Menu</button></header>
+ <div class="world-layout">
+  <section class="map-panel" aria-label="World map"><canvas id="map" tabindex="0" aria-label="World map; drag to pan, scroll or pinch to zoom, click to inspect. Use arrows to pan and plus or minus to zoom."></canvas>
+   <div class="map-controls"><select id="map-mode" aria-label="Map display mode"><option value="political">Political</option><option value="terrain">Terrain</option></select><label><input id="labels" type="checkbox" checked> Names</label><button id="zoom-out" aria-label="Zoom out">−</button><button id="zoom-in" aria-label="Zoom in">+</button><button id="fit">Fit</button></div>
+   <span class="map-hint">Drag · zoom · select a territory</span><canvas id="minimap" width="160" height="100" aria-label="Overview map"></canvas>
+  </section>
+  <aside class="inspector">
+   <p class="eyebrow">Sector intelligence</p><h2 id="sector-name">Select a territory</h2><label class="sr-only" for="territory-select">Select territory</label><select id="territory-select"></select>
+   <section id="details" hidden><dl><div><dt>Faction</dt><dd id="owner"></dd></div><div><dt>Terrain</dt><dd id="terrain"></dd></div><div><dt>Area</dt><dd id="area"></dd></div><div><dt>Sea access</dt><dd id="coast"></dd></div><div><dt>Adjacent sectors</dt><dd id="adjacent-count"></dd></div></dl><h3>Neighbours</h3><div id="neighbors" class="neighbors"></div></section>
+   <h3>Faction holdings</h3><div id="legend" class="legend"></div><p class="scope">Exploration build · campaign combat and economy are not active.</p>
+  </aside>
+ </div>
+</main>
+<script defer src="data/config.js?v=0.1.0"></script><script defer src="core/random.js?v=0.1.0"></script><script defer src="world/generator.js?v=0.1.0"></script><script defer src="world/session.js?v=0.1.0"></script><script defer src="rendering/camera.js?v=0.1.0"></script><script defer src="rendering/map-renderer.js?v=0.1.0"></script><script defer src="input/map-input.js?v=0.1.0"></script><script defer src="ui/interface.js?v=0.1.0"></script><script defer src="app.js?v=0.1.0"></script>
+</body></html>

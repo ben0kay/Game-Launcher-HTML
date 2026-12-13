@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-13-gpt-starfall-01","date":"2026-12-13","area":"Arcade","summary":"GPT Starfall launches as a separate GPT game with a seeded territory map, six factions, map controls and a modular development foundation.","href":"games/gpt-starfall/index.html"},
   {"id":"2026-12-13-nexus-mig02-config","date":"2026-12-13","area":"Nexus","summary":"MIG-02 adds centralized repository configuration, shared URL resolution and generator checks, without changing existing website URLs.","href":"nexus-roadmap.html#mig-02"},
   {"id":"2026-12-13-nexus-mig01-audit","date":"2026-12-13","area":"Nexus","summary":"MIG-01 records repository URL and offline compatibility findings and adds a repeatable read-only tracked-file inventory. No runtime or URL changes.","href":"nexus-roadmap.html#mig-01"},
   {"id":"2026-12-13-nexus-migration-roadmap","date":"2026-12-13","area":"Nexus","summary":"Homepage footer now links clearly to the Development Roadmap, including six planned phases for the Nexus repository rename and centralized URL foundation.","href":"nexus-roadmap.html#mig-01"},

@@ -53,3 +53,7 @@ For the original DeadGrid2D export under `games/deadgrid-v42/` or its launcher `
 ### Deadgrid GPT
 
 For the standalone prototype under `games/deadgrid-gpt/`, read its [local AGENTS.md](games/deadgrid-gpt/AGENTS.md). Preserve its shared simulation and isolated renderer architecture.
+
+### GPT Starfall
+
+For the standalone planetary-conquest prototype under `games/gpt-starfall/`, read its [local AGENTS.md](games/gpt-starfall/AGENTS.md). Preserve deterministic world data, stable territory IDs, modular campaign rules and the independent rendering/input/UI foundations. The original Perchance Starfall is a separate game.

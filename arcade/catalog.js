@@ -9688,6 +9688,105 @@ const GAMES = [
     "guidePath": "games/gpt-theme-park/AGENTS.md"
   },
   {
+    "id": "gpt-starfall",
+    "title": "GPT Starfall",
+    "platform": "gpt",
+    "category": "Strategy",
+    "planned": false,
+    "file": "games/gpt-starfall/index.html",
+    "theme": "gpt-starfall",
+    "sourcePath": "games/gpt-starfall",
+    "roadmapPath": "games/gpt-starfall/ROADMAP.md",
+    "guidePath": "games/gpt-starfall/AGENTS.md",
+    "ideasInstructionPrefix": "Read and follow the root AGENTS.md and games/gpt-starfall/AGENTS.md before modifying this game.",
+    "updatedAt": "2026-12-13T13:43:00Z",
+    "description": "Explore a seeded alien world with faction territories, terrain relief and a strategic map. First playable conquest foundation.",
+    "summary": "A standalone GPT recreation of the Perchance Starfall — Alien Conquest strategy foundation. Generate a Verdant or Xenon world, inspect six factions and their sectors, and explore the map. Campaign systems remain planned.",
+    "infoStats": [
+      {
+        "value": "6",
+        "label": "Factions"
+      },
+      {
+        "value": "2",
+        "label": "World themes"
+      },
+      {
+        "value": "60–160",
+        "label": "Territories"
+      }
+    ],
+    "contents": [
+      {
+        "title": "World generation",
+        "items": [
+          "Seeded maps — Enter a seed or generate a random one; choose 60, 100 or 160 territories.",
+          "Verdant and Xenon — Different visual themes on deterministic heightfield terrain."
+        ]
+      },
+      {
+        "title": "Strategic map",
+        "items": [
+          "Six factions — Vanguard Compact, Mycel Collective, Meridian Exchange, Halcyon Array, Helion Dominion and Freeholds.",
+          "Sector intelligence — Inspect faction, terrain, area, coastal access and adjacent sectors.",
+          "Camera — Drag, wheel, pinch, keyboard pan/zoom, fit and minimap; switch political and terrain views."
+        ]
+      },
+      {
+        "title": "Current scope",
+        "items": [
+          "Main menu — New campaign world setup and fixed-seed test map.",
+          "Exploration foundation — 2D relief rendering; turns, combat, armies, economy and campaign saves are future work."
+        ]
+      }
+    ],
+    "ideas": [
+      {
+        "id": "world-foundation",
+        "title": "World map foundation",
+        "description": "Refine the strategic geography before expanding campaign mechanics.",
+        "phases": [
+          {
+            "id": "star-02",
+            "title": "STAR-02 — Terrain and map presentation",
+            "items": [
+              "Refine terrain appearance, coastline, elevation, rivers and lakes while preserving authoritative seeded map data.",
+              "Keep rendering and political ownership separate; evaluate a real 3D view and verify desktop/mobile performance."
+            ]
+          },
+          {
+            "id": "star-03",
+            "title": "STAR-03 — World forge",
+            "items": [
+              "Expand generation presets and validate territory topology and seed reproducibility."
+            ]
+          },
+          {
+            "id": "star-04",
+            "title": "STAR-04 — Campaign state",
+            "items": [
+              "Create versioned saves and shared turn/economy rules, without hardcoded faction mechanics."
+            ]
+          },
+          {
+            "id": "star-05",
+            "title": "STAR-05 — Strategic armies",
+            "items": [
+              "Implement reusable movement and faction orders on the adjacency graph."
+            ]
+          },
+          {
+            "id": "star-06",
+            "title": "STAR-06 — Linked tactical maps",
+            "items": [
+              "Derive a local tactical map from the selected world sector's elevation and terrain data."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
     "id": "wobble-park",
     "title": "Wobble Park",
     "category": "Simulation",
