@@ -20,3 +20,11 @@ assert(get('gpt-park-graphics-overhaul','music-04').items.some(x=>x.includes('so
 assert.equal((roadmap.match(/^### MUSIC-04 /gm)||[]).length,1);
 assert.equal(g.ideas.map(p=>p.title.match(/^Major Plan (\d+)/)?.[1]).join(','),'1,2,3,5,6,7,9');
 console.log('Original foundation roadmap retired; transferred tasks, prompt parity and remaining plan numbering verified.');
+
+const core=g.ideas.find(p=>p.id==='gpt-park-core-foundations');
+assert(core);
+assert.equal(core.phases.map(p=>p.id).join(','),Array.from({length:18},(_,i)=>'core-'+String(i+1).padStart(2,'0')).join(','));
+for(const p of core.phases.slice(10)){
+ assert(roadmap.includes('### '+p.title+'\n\n**Planned** · `'+p.id+'`'),p.id+' heading and planned status');
+ for(const item of p.items)assert(roadmap.includes('- '+item),p.id+' prompt parity');
+}

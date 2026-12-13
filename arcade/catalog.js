@@ -9390,7 +9390,7 @@ const GAMES = [
       {
         "id": "gpt-park-core-foundations",
         "title": "Major Plan 7 — Core Foundations & Modular Architecture",
-        "description": "Ten incremental technical passes to remove expansion bottlenecks and preserve existing gameplay, visuals, saves and mobile performance. Extend the current foundations rather than rebuilding; staff roles and visitor activity providers already have working first passes.",
+        "description": "Eighteen incremental technical passes to remove expansion bottlenecks and preserve existing gameplay, visuals, saves and mobile performance. CORE-01–10 establish and verify the foundations; CORE-11–18 consolidate remaining duplicated helpers and hardcoded branches. Extend existing systems rather than rebuilding; coordinate with ORG without repeating file relocation.",
         "preamble": "Build upon the existing GPT Theme Park rather than recreating it. Preserve the current UI, visual identity, working gameplay, content, stable IDs and saved progression. Reuse and extend existing modular systems; add new components only as needed for this phase. Avoid hardcoded asset-specific gameplay, duplicated systems and unnecessary dependencies. Preserve desktop/mobile compatibility and performance.\n\nClean code and folder organization are mandatory deliverables of every CORE phase, not optional cleanup. Keep files focused on a single responsibility. Do not keep appending unrelated logic to oversized files such as app.js, model.js or scene.js. When working in a growing or already oversized module, extract cohesive responsibilities into clearly named, appropriately grouped feature folders and files where safe. Separate asset/catalogue data and configuration, simulation/gameplay logic, rendering/model builders, UI, and persistence as appropriate; keep entry points and shared interfaces small and easy to understand. Prefer a logical folder structure (for example assets/, simulation/, rendering/, ui/ and persistence/, with feature-specific subfolders when justified), not a flat collection of huge scripts or hundreds of tiny fragments. Reuse existing organization where it works; avoid arbitrary line-count targets, unnecessary layers, circular dependencies, and unrelated mass rewrites. Preserve script loading order, browser and offline support, cache versions, tests and save compatibility whenever files move. Update the relevant contributor documentation and file inventory so future developers and coding AIs can easily find the right module. Test the affected systems before finishing, and report structural changes, remaining oversized files or intentional exceptions, and actual verification results.",
         "phases": [
           {
@@ -9471,6 +9471,78 @@ const GAMES = [
             "items": [
               "Audit CORE-01 through CORE-09 for duplicated registries, remaining asset-ID branches, hot-loop allocations and accidental behavior changes. Run node core/check.cjs and focused park regressions; use seeded simulations, old/new save fixtures, placement/closure/demolition tests and fixed small/large park benchmarks. Compare frame time, draw calls, route memory and simulation costs at equivalent camera/settings.",
               "Smoke-test desktop/mobile, keyboard/touch controls, inspectors, offline shell, cache upgrades and live deployment when available. Document extension recipes for a building, staff role/job, facility/activity and placement tool in local contributor docs. Record measured results, remaining intentional hardcoding and unverified cases; do not mark the phase fully verified until outstanding checks are resolved."
+            ]
+          },
+          {
+            "id": "core-11",
+            "title": "CORE-11 — Shared navigation & movement",
+            "items": [
+              "Move the generic single-root route-map adapter out of ParkRides into the existing route-choice/navigation foundation; migrate rides, shops, carnival, amenities, staff and other actual callers while keeping compatibility exports where necessary. Preserve route topology, tie-breaking, cache lifetimes and seeded route choices.",
+              "Consolidate duplicated local walking and tile-centre helpers into a focused shared movement module using ParkNeeds.walkingPace. Preserve each caller's epsilon, heading, animation increment, arrival snapping and staff/visitor pace semantics; keep public-path walking variation and specialist seat/track motion separate.",
+              "Test exact route arrays and seeded movement traces, including zero-distance, arrival, staff access and cancellation; do not add per-tick allocations or route searches. Coordinate file ownership with ORG rather than repeat relocation."
+            ]
+          },
+          {
+            "id": "core-12",
+            "title": "CORE-12 — Shared facility access profiles",
+            "items": [
+              "Extend existing ParkModel frontage/access capabilities and ParkFacilityRegistry providers with reusable connectivity and access-point resolution helpers. Migrate shop counters/indoor entries, plaza-only carnival frontage and amenity access; reuse CORE-11 navigation. Retain ride queue/exit and custom-track rules as specialized consumers.",
+              "Keep preferred port order, centre-access behavior, occupied outlet retention, paving requirements, scenery rotation, alternate-network protection and cache invalidation identical. No pathfinding redesign or new access requirements.",
+              "Use focused access fixtures and a synthetic facility profile to demonstrate reuse without adding asset-ID branches; verify placement, occupied facility removal and route parity."
+            ]
+          },
+          {
+            "id": "core-13",
+            "title": "CORE-13 — Shared operational state",
+            "items": [
+              "Extend ParkModel buildingState, isDown/downReasons and the existing facility provider contract with shared readiness/availability resolution for construction, manual closure, breakdown, hazard, retrofit and connectivity. Reuse CORE-12 access results; let providers declare specialist checks such as staffing, queue setup and evacuation.",
+              "Consolidate duplicate availability checks and descriptor logic without flattening distinct admission, closing, occupied-exit or construction semantics. Preserve all existing status labels, safe closure order, reservation cancellation, inspector behavior and rendering hoarding.",
+              "Test a matrix of operational states for every current provider and a synthetic facility; preserve exact guest decisions, safe evacuation, refunds and save data. Do not implement electricity, water, cleanliness or security gameplay in this phase."
+            ]
+          },
+          {
+            "id": "core-14",
+            "title": "CORE-14 — Data-driven maintenance profiles",
+            "items": [
+              "Extend the existing maintenance capability with validated profiles in asset definitions/registry and a shared maintenance module or the ORG-03 owner. Move current ride, carnival and ordinary maintainable wear rules, breakdown thresholds, cost policies and repair eligibility out of hardcoded family checks where safe.",
+              "Preserve original wear coefficients, random-call order, condition thresholds, idle/occupied ride rates, durability/resistance and upgrade multipliers, carnival cost and closure behavior, repair accounting and staff repair/retrofit job contracts. Use existing maintenance and job systems, not a second lifecycle.",
+              "Test seeded wear and repair traces, all current asset families, legacy saves and a synthetic mechanical facility profile. No rebalance, new repair jobs or live utility mechanics."
+            ]
+          },
+          {
+            "id": "core-15",
+            "title": "CORE-15 — Extensible recreation decisions",
+            "items": [
+              "Extend the existing visitor activity provider and recreation-policy contracts with registered recreation channels for offer generation, eligibility, appeal/weight, selection and admission. Migrate current ride, shopping, carnival and explore outcomes, reusing shared facility providers and existing visit logic.",
+              "Keep service/rest priority, cooldowns, existing channel IDs/order, exact probability formulas, RNG consumption, failure behavior and Visitor Lab preview parity. Derive preview labels/probabilities from the same policy; no separate debug decision engine, no per-guest registry rebuilds.",
+              "Test seeded decisions and distributions, empty/full/closed facilities, browse claims and a synthetic recreation provider with no central channel-specific edits. Do not add actual shows, sports or exhibitions."
+            ]
+          },
+          {
+            "id": "core-16",
+            "title": "CORE-16 — Extensible inspector data providers",
+            "items": [
+              "Extend the existing structure inspector section registration contract with focused runtime context contributions or lazy selectors. Replace the central hardcoded ride, carnival, shop, research and lounge lookups where practical using existing facility, staff and research interfaces.",
+              "Preserve current DOM IDs, sections, summary priority, focus, controls, live metrics, thumbnail and refresh cadence, hidden discovery metadata and desktop/mobile appearance. Do not introduce duplicate inspector layouts or per-frame DOM reconstruction.",
+              "Test selection changes, availability, pricing, staffing, upgrades and a synthetic capability section that does not require editing the central context builder; maintain compatible context adapters for existing sections as needed."
+            ]
+          },
+          {
+            "id": "core-17",
+            "title": "CORE-17 — Registry validation & legacy asset metadata",
+            "items": [
+              "Replace the fixed five-model alias whitelist in assets/registry.js with structural validation plus authoritative cross-reference validation by the existing visual registry when its builders are available. Preserve script initialization order and fail on unknown/missing builders; do not create a parallel model registry.",
+              "Replace the four explicit legacy relocation ID conversions in model.js with validated replacement metadata in the existing asset layout/migration foundation. Preserve all original IDs, footprints, relocation targets, prices, upgrade compatibility and saved records; never resize on load or silently discard paid work.",
+              "Test known/unknown and duplicate model registrations, legacy recruitment/lounge/Ferris/Kraken relocation, failed moves and saved-layout round trips; demonstrate a synthetic alias/replacement without adding new central branches."
+            ]
+          },
+          {
+            "id": "core-18",
+            "title": "CORE-18 — Foundation regression & extensibility verification",
+            "items": [
+              "Audit CORE-11–17 alongside CORE-10 and ORG-05; reuse their fixtures and avoid duplicate implementation. Check for remaining duplicated helpers, asset-ID branches, circular dependencies, hidden registry coupling and unnecessary hot-loop allocations; document deliberate specialist exceptions rather than abstracting every constant.",
+              "Verify seeded before/after movement, access, closure, maintenance, visitor decisions, inspectors and legacy moves; demonstrate synthetic assets, recreation providers and inspector sections through existing extension contracts. Preserve saves, exact behavior and visuals; measure equivalent route memory, simulation and rendering costs.",
+              "Run node core/check.cjs and relevant focused regressions, browser/mobile/offline checks and profiler comparisons where available. Update AGENTS.md/extension contracts and README with authoritative owners and extension examples; report actual checks, CI and outstanding validation. Do not mark unverified work complete."
             ]
           }
         ]

@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.221
+# GPT Theme Park — v0.5.222
+
+Major Plan 7 extends CORE-01–10 with eight planned CORE-11–18 consolidation passes, mirrored in Arcade Ideas and ROADMAP.md. Reuse existing navigation, access, operational state, maintenance, recreation, inspector, model and legacy compatibility foundations. Coordinate with ORG; no gameplay, visual, save or performance changes are implemented by this roadmap update.
 
 ORG-01: 11 former root simulation/track modules are now in simulation/visitors, staff, rides, facilities, transport, tracks and assets/tracks. All classic script URLs, CommonJS imports, scene test loaders, offline precache and current documentation use the relocated files. Park* interfaces and script order are retained. No simulation logic, assets, balance, visuals, save formats or settings changed. Static relocation and seeded browser/CommonJS parity regression added; CI and real browser/device results must be checked separately.
 
