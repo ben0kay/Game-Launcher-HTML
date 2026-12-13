@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.165
+# GPT Theme Park — v0.5.166
 
 PATH-HINT-01: `ui/placement/cursor-hint.js` is a shared, pointer-only hint controller. Desktop public and queue paths show LMB Set start/Place and RMB Cancel beside the mouse; the label clamps inside the viewport and hides during gestures, modal dialogs, cancellation and touch input. No placement, simulation or save changes.
 
@@ -679,3 +679,7 @@ A 10×10 octopus ride with eight lifting arms, two upright seats per arm, indepe
 ### PERF-01 · Desktop profiler
 
 The optional `debug/performance.js` module owns live statistics, a 10-second capture and copy report. `debug.js` hosts Cheats/Profiler tabs. CPU timings separate visitor/activities, staff, research, HUD, world submission, crowd CPU geometry, crowd upload, shadows and thought/overlay UI; nested timing values are subtracted in display. Average CPU timings are per callback, FPS is rendered frames per elapsed second, frame percentiles use rendered intervals. Visible people means actually submitted characters, not camera-frustum visibility. Reports include triangle counts, draw calls, buffer MiB, upload MiB/s and settings. GPU execution time is not measured; no synchronous GPU stalls are introduced. Diagnostic switches bypass visitor+ride simulation, people meshes, walking motion, people contact shadows, thought bubbles and moving ride meshes; switches reset on park changes and do not persist. No performance improvement claimed. Browser/device verification outstanding.
+
+### PERF-01A / PERF-02 · Frame scheduling and CPU crowd optimization
+
+One RAF owner: in-frame invalidation cannot enqueue another callback; the end of the frame schedules once, and wake timers use the same guard. Profiler reportVersion 2 distinguishes callbacks, render submissions, unique rendered timestamps and duplicates; FPS and frame intervals use the same unique timestamps. CPU timing remains per callback. The optimized crowd path specializes the ordinary unlit walking/still loops, hoists pose and trigonometric calculations, caches Float64 walking weights by immutable template and reuses scratch arrays/sets. Hidden guests retain cached templates until departure. Original per-vertex loop remains accessible via Profiler > Optimized CPU crowd (off = original). Both use identical vertex layout, mesh counts, animation equations, buffer submission and simulation. No LOD, culling or GPU instancing yet; upload volume remains essentially unchanged per submitted frame. Focused byte-parity and duplicate-frame accounting tests; browser performance must be measured on-device.

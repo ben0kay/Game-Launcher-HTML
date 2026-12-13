@@ -8,13 +8,18 @@ const ParkCrowdRenderer=(()=>{
  const characterTemplates=Templates.create(Geometry,vertexStride);
  const {guestTemplate}=characterTemplates;
  let crowdData=new Float32Array(0),crowdBytes=new Uint8Array(0);
- function upload(guests,animate,directional,prof){
-  const mark=prof?.mark();
-  guests=guests.filter(visibleGuest);const active=new Set(guests.map(g=>g.id));characterTemplates.prune(active);
-  const templates=guests.map(guestTemplate),count=templates.reduce((n,t)=>n+t.length/vertexStride*gpuStride,0);
-  if(crowdData.length<count){crowdData=new Float32Array(Math.max(count,crowdData.length*2,1024));crowdBytes=new Uint8Array(crowdData.buffer)}
+ // Keep the same float layout, triangle order, colors and seated basis as the
+ // reference path. Cache walking weights against the actual immutable CPU template.
+ const weightCache=new WeakMap(),people=[],templates=[],active=new Set();
+ function weights(t,scale){
+  let cached=weightCache.get(t);if(cached?.scale===scale)return cached.data;
+  const data=new Float64Array(t.length/vertexStride),limit=.48*scale;
+  for(let i=0,j=0;i<t.length;i+=vertexStride,j++)data[j]=t[i+1]<limit?1-t[i+1]/limit:0;
+  weightCache.set(t,{scale,data});return data;
+ }
+ function packOriginal(people,templates,animate,directional){
   let o=0;
-  for(let k=0;k<guests.length;k++){const g=guests[k],t=templates[k],a=g.heading,c=Math.cos(a),s=Math.sin(a),bob=animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.shopSeat==null&&g.mobility!=='wheelchair'?Math.abs(Math.sin(g.walk))*.055:0;
+  for(let k=0;k<people.length;k++){const g=people[k],t=templates[k],a=g.heading,c=Math.cos(a),s=Math.sin(a),bob=animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.shopSeat==null&&g.mobility!=='wheelchair'?Math.abs(Math.sin(g.walk))*.055:0;
    const basis=g.rideBasis;
    for(let i=0;i<t.length;i+=vertexStride){
     const x=t[i],y=t[i+1],nx=t[i+6],ny=t[i+7],nz=t[i+8];
@@ -40,6 +45,66 @@ const ParkCrowdRenderer=(()=>{
     o+=gpuStride;
    }
   }
+ }
+ function packOptimized(people,templates,animate,directional){
+  const dst=crowdData,bytes=crowdBytes,vs=vertexStride,gs=gpuStride;
+  let o=0;
+  for(let k=0;k<people.length;k++){
+   const g=people[k],t=templates[k],gx=g.x,gy=g.y,gz=g.z,basis=g.rideBasis;
+   const walking=animate&&g.stage!=='riding'&&g.stage!=='resting'&&g.shopSeat==null&&g.mobility!=='wheelchair';
+   const phase=walking?Math.sin(g.walk):0,positive=phase*.11,negative=walking?Math.sin(g.walk+Math.PI)*.11:0;
+   const bob=walking?Math.abs(phase)*.055:0,w=walking?weights(t,g.scale):null;
+   if(basis){
+    const {right:r,up:u,forward:f}=basis;
+    const r0=r[0],r1=r[1],r2=r[2],u0=u[0],u1=u[1],u2=u[2],f0=f[0],f1=f[1],f2=f[2];
+    for(let i=0,j=0;i<t.length;i+=vs,j++,o+=gs){
+     const x=t[i],y=t[i+1]+.10;let z=t[i+2];
+     if(w&&w[j])z+=(x<0?negative:positive)*w[j];
+     dst[o]=gx+x*r0+y*u0+z*f0;dst[o+1]=gy+x*r1+y*u1+z*f1;dst[o+2]=gz+x*r2+y*u2+z*f2;
+     if(directional){const nx=t[i+6],ny=t[i+7],nz=t[i+8];writeNormal(bytes,o*4+24,nx*r0+ny*u0+nz*f0,nx*r1+ny*u1+nz*f1,nx*r2+ny*u2+nz*f2,t[i+9])}
+     dst[o+3]=t[i+3];dst[o+4]=t[i+4];dst[o+5]=t[i+5];
+    }
+   }else{
+    const c=Math.cos(g.heading),s=Math.sin(g.heading),height=gy||0;
+    // Common performance-preset path: no normal packing or ride-basis branch.
+    if(!directional){
+     if(w){
+      for(let i=0,j=0;i<t.length;i+=vs,j++,o+=gs){
+       const x=t[i],y=t[i+1],z=t[i+2]+(x<0?negative:positive)*w[j];
+       dst[o]=gx+x*c+z*s;dst[o+1]=y+.10+height+bob;dst[o+2]=gz-x*s+z*c;
+       dst[o+3]=t[i+3];dst[o+4]=t[i+4];dst[o+5]=t[i+5];
+      }
+     }else{
+      for(let i=0;i<t.length;i+=vs,o+=gs){
+       const x=t[i],y=t[i+1],z=t[i+2];
+       dst[o]=gx+x*c+z*s;dst[o+1]=y+.10+height+bob;dst[o+2]=gz-x*s+z*c;
+       dst[o+3]=t[i+3];dst[o+4]=t[i+4];dst[o+5]=t[i+5];
+      }
+     }
+    }else{
+     for(let i=0,j=0;i<t.length;i+=vs,j++,o+=gs){
+      const x=t[i],y=t[i+1],nx=t[i+6],ny=t[i+7],nz=t[i+8];let z=t[i+2];
+      if(w&&w[j])z+=(x<0?negative:positive)*w[j];
+      dst[o]=gx+x*c+z*s;dst[o+1]=y+.10+height+bob;dst[o+2]=gz-x*s+z*c;
+      writeNormal(bytes,o*4+24,nx*c+nz*s,ny,-nx*s+nz*c,t[i+9]);
+      dst[o+3]=t[i+3];dst[o+4]=t[i+4];dst[o+5]=t[i+5];
+     }
+    }
+   }
+  }
+ }
+ function upload(guests,animate,directional,prof,optimized=true){
+  const mark=prof?.mark();
+  people.length=0;templates.length=0;active.clear();let count=0;
+  for(const g of guests){
+   active.add(g.id);if(!visibleGuest(g))continue;
+   const t=guestTemplate(g);people.push(g);templates.push(t);count+=t.length/vertexStride*gpuStride;
+  }
+  // Keep templates while a guest is temporarily inside a building.
+  characterTemplates.prune(active);
+  guests=people;
+  if(crowdData.length<count){crowdData=new Float32Array(Math.max(count,crowdData.length*2,1024));crowdBytes=new Uint8Array(crowdData.buffer)}
+  if(optimized)packOptimized(guests,templates,animate,directional);else packOriginal(guests,templates,animate,directional);
   if(!mesh)mesh={buffer:createBuffer(),count:0};
   prof?.end('crowd',mark);prof?.count('visiblePeople',guests.length);prof?.count('characterTriangles',count/gpuStride/3);
   const uploadMark=prof?.mark();bufferUpload(mesh.buffer,crowdBytes.subarray(0,count*4),usage);prof?.end('crowdUpload',uploadMark);

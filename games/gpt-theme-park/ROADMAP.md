@@ -1039,3 +1039,5 @@ Kraken (v0.5.159): 10×10 radial-wave thrill ride, eight moving arms, 16 seats, 
 Temporary desktop debug tools (v0.5.161): isolated debug.js panel, cash grant, staggered ordinary guest injection, all public asset grants; no mobile panel, normal traffic limit unchanged. Remove after testing.
 
 PERF-01 (v0.5.164): desktop-only live CPU profiler, capture/report and temporary diagnostic switches. Measure first; GPU execution timing not implemented. Further optimization pending measured captures.
+
+PERF-01A / PERF-02 (v0.5.166): single-owner RAF scheduling, unique frame interval statistics with duplicate counters, optimized CPU crowd packing and reference toggle. No triangle reduction; focused parity tests. PERF-03 off-screen culling, PERF-04 GPU instancing foundation, PERF-05 GPU animation/appearance, PERF-06 LOD, PERF-07 measured follow-up remain planned.

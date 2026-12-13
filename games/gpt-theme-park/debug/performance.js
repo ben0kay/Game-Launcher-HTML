@@ -3,19 +3,24 @@
 const ParkPerformance=(()=>{
  const keys=['visitors','activities','staff','research','hud','scene','crowd','crowdUpload','shadows','thoughts','overlays'];
  const labels={visitors:'Visitor logic',activities:'Activity / ride sim',staff:'Staff sim',research:'Research',hud:'HUD / inspectors',scene:'World rendering (CPU)',crowd:'Crowd CPU geometry',crowdUpload:'Crowd upload (CPU)',shadows:'Shadows (CPU)',thoughts:'Thought bubbles',overlays:'Other overlays',other:'Other frame work'};
- const flagLabels={simulation:'Visitor + ride simulation',crowd:'People rendering',walking:'Walking animation',shadows:'People contact shadows',thoughts:'Thought bubbles',rides:'Moving ride meshes'};
+ const flagLabels={simulation:'Visitor + ride simulation',crowd:'People rendering',walking:'Walking animation',shadows:'People contact shadows',thoughts:'Thought bubbles',rides:'Moving ride meshes',optimizedCrowd:'Optimized CPU crowd (uncheck = original)'};
  const freshFlags=()=>Object.fromEntries(Object.keys(flagLabels).map(k=>[k,true]));
  const empty=()=>Object.fromEntries(keys.map(k=>[k,0]));
  function summarize(samples,elapsed){
-  const n=samples.length,drawn=samples.filter(s=>s.drawn),intervals=drawn.slice(1).map((s,i)=>s.now-drawn[i].now).filter(v=>v>0).sort((a,b)=>a-b);
+  const n=samples.length,submissions=samples.filter(s=>s.drawn),drawn=[];
+  const callbackTimes=new Set(),renderTimes=new Set();
+  for(const s of samples)if(Number.isFinite(s.now))callbackTimes.add(s.now);
+  for(const s of submissions)if(Number.isFinite(s.now)&&!renderTimes.has(s.now)){renderTimes.add(s.now);drawn.push(s)}
+  drawn.sort((a,b)=>a.now-b.now);
+  const intervals=drawn.slice(1).map((s,i)=>s.now-drawn[i].now).sort((a,b)=>a-b);
   const sum=(list,fn)=>list.reduce((v,s)=>v+fn(s),0),avg=(list,fn)=>list.length?sum(list,fn)/list.length:0;
   const values=Object.fromEntries(keys.map(k=>[k,avg(samples,s=>s.times[k]??0)]));
   // Nested categories are exclusive in the display.
   values.visitors=Math.max(0,values.visitors-values.activities);
   values.scene=Math.max(0,values.scene-values.crowd-values.crowdUpload-values.shadows);
   const cpu=avg(samples,s=>s.cpu),other=Math.max(0,cpu-Object.values(values).reduce((a,b)=>a+b,0));
-  const round=v=>+v.toFixed(2),latest=drawn.at(-1)??samples.at(-1),sec=Math.max(.001,elapsed/1000);
-  return {seconds:round(elapsed/1000),callbacks:n,rendered:drawn.length,fps:round(drawn.length/sec),averageFrameMs:intervals.length?round(avg(intervals,v=>v)):null,
+  const round=v=>+v.toFixed(2),latest=submissions.at(-1)??samples.at(-1),sec=Math.max(.001,elapsed/1000);
+  return {reportVersion:2,seconds:round(elapsed/1000),callbacks:n,uniqueCallbackTimes:callbackTimes.size,duplicateCallbacks:n-callbackTimes.size,renderSubmissions:submissions.length,rendered:drawn.length,duplicateRenderSubmissions:submissions.length-drawn.length,fps:intervals.length?round(1000/avg(intervals,v=>v)):0,averageFrameMs:intervals.length?round(avg(intervals,v=>v)):null,
    minFps:intervals.length?round(1000/intervals.at(-1)):null,peakFps:intervals.length?round(1000/intervals[0]):null,
    p95FrameMs:intervals.length?round(intervals[Math.ceil(intervals.length*.95)-1]):null,cpuMs:round(cpu),
    timingsMs:Object.fromEntries(Object.entries({...values,other}).map(([k,v])=>[k,round(v)])),
@@ -37,11 +42,12 @@ const ParkPerformance=(()=>{
   function count(key,value){if(current&&Number.isFinite(value))current[key]=(current[key]??0)+value}
   function finish(data){
    if(!current)return;
-   const s={...current,...data,cpu:Math.max(0,clock()-current.start)};current=null;
+   const {configuration,...metrics}=data;
+   const s={...current,...metrics,cpu:Math.max(0,clock()-current.start)};current=null;
    if(liveStart===null)liveStart=s.now;
    live.push(s);
    if(capture){if(capture.start===null)capture.start=s.now;capture.samples.push(s);
-    if(s.now-capture.start>=10000){report={...summarize(capture.samples,s.now-capture.start),configuration:capture.configuration,endConfiguration:data.configuration};capture=null}}
+    if(s.now-capture.start>=10000){report={...summarize(capture.samples,s.now-capture.start),configuration:capture.configuration,endConfiguration:configuration};capture=null}}
    if(lastUpdate===null)lastUpdate=s.now;
    if(s.now-lastUpdate>=500){latest=summarize(live,s.now-liveStart);live=[];liveStart=s.now;lastUpdate=s.now;onUpdate(latest,report,capture?Math.min(10,(s.now-capture.start)/1000):null)}
   }
@@ -63,7 +69,7 @@ const ParkPerformance=(()=>{
   const profiler=create({onUpdate:(s,r,progress)=>{
    summary.textContent=s.fps.toFixed(1)+' FPS · CPU '+s.cpuMs.toFixed(2)+' ms · p95 '+(s.p95FrameMs??'—')+' ms';
    for(const [k,node] of Object.entries(rows))node.textContent=(s.timingsMs[k]??0).toFixed(2)+' ms';
-   counters.textContent='People '+s.visiblePeople+'/'+s.people+' · '+s.characterTriangles.toLocaleString()+' character tris / '+s.triangles.toLocaleString()+' total · '+s.drawCalls+' draws · '+s.bufferMiB+' MiB buffers · '+s.uploadMiBPerSecond+' MiB/s uploads';
+   counters.textContent='People '+s.visiblePeople+'/'+s.people+' · '+s.characterTriangles.toLocaleString()+' character tris / '+s.triangles.toLocaleString()+' total · '+s.drawCalls+' draws · '+s.bufferMiB+' MiB buffers · '+s.uploadMiBPerSecond+' MiB/s uploads · duplicate callbacks '+s.duplicateCallbacks;
    record.disabled=progress!==null;record.textContent=progress===null?'Record 10s':'Recording '+progress.toFixed(1)+'s';
    if(r)notice.textContent='10-second capture ready. Copy report.';
   }});
@@ -72,7 +78,7 @@ const ParkPerformance=(()=>{
    if(!enabled())return;
    const data=profiler.report??(profiler.latest&&{...profiler.latest,configuration:getConfig()});
    if(!data){notice.textContent='No samples yet';return}
-   const text='GPT Theme Park PERF-01\n'+JSON.stringify(data,null,2);
+   const text='GPT Theme Park PERF-01A / PERF-02\n'+JSON.stringify(data,null,2);
    try{await navigator.clipboard.writeText(text);notice.textContent='Report copied'}catch{
     const area=el('textarea');area.value=text;area.readOnly=true;host.append(area);area.select();notice.textContent='Copy the selected report manually';
    }
