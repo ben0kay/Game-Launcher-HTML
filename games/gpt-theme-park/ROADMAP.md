@@ -50,7 +50,7 @@ Build upon the existing game rather than recreating it. This is strictly a behav
 
 ### ORG-03 — Model decomposition
 
-**Planned** · `gpt-park-org-03`
+**Implemented in v0.5.229** · `gpt-park-org-03`
 
 - After relocations, audit model.js for independent ownership boundaries; preserve the ParkModel facade and CommonJS entry point. In small mechanical extractions, consider staff role/applicant data in assets/staff/, pure financial transactions in simulation/finance/, construction lifecycle in simulation/construction/, land ownership in simulation/land/, settings normalization in persistence/ and placement/world validation in simulation/placement/. Reuse existing owners where present; skip any extraction that would require redesign or create dependency cycles.
 - Keep all data, constants, validation order, mutation semantics, transaction atomicity, errors, save migration behavior, stable tile/asset IDs and return values unchanged. Preserve initialization order and RNG sequences; use explicit existing dependencies without adding per-tick allocations or new caches. Update all consumers, test loaders, precache and documentation.

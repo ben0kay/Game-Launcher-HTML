@@ -32,153 +32,15 @@ const ParkModel=(function createForMap(definition){
  const MAP=Maps.create(definition??defaultMap);
  const mapIdentity=MAP.id===defaultMap.id?{}:{mapId:MAP.id};
  const SAVE='gpt-theme-park-save-v1',MAPS='gpt-theme-park-maps-v1',PREF='gpt-theme-park-settings-v1';
- const {tile:TILE,starter:STARTER,starterTiles,bounds:BOUNDS,land:LAND,frontage:FRONTAGE,
+ const {tile:TILE,starter:STARTER,land:LAND,frontage:FRONTAGE,
   arrival:ARRIVAL,parkingSlots:PARKING_SLOTS,keyCount:KEY_COUNT,arrivalShoreX,
   inside,tileKey,tilePosition,validKey,adjacentKeys,gateKeys,reserved}=MAP;
- const SIZE=STARTER.w,GRID=SIZE/TILE,PLOT=items.land.w,PLOT_PRICE=items.land.cost;
- const starterOwns=(x,z)=>x>=starterTiles.minX&&x<starterTiles.maxX&&z>=starterTiles.minZ&&z<starterTiles.maxZ;
- function plotAt(x,z) {
-  if(!inside(x,z)||starterOwns(x,z))return null;
-  const sx=starterTiles.minX,sz=starterTiles.minZ;
-  const origin=z>=sz&&x>=starterTiles.maxX?starterTiles.maxX:sx;
-  const p={x:origin+Math.floor((x-origin)/PLOT)*PLOT,z:sz+Math.floor((z-sz)/PLOT)*PLOT};
-  return inside(p.x,p.z)&&inside(p.x+PLOT-1,p.z+PLOT-1)?p:null;
- }
- const plotKey=p=>p.x+':'+p.z,parcelCache=new WeakMap(),emptyPlots=new Set();
- function parcelSet(parcels) {
-  if(!parcels?.length)return emptyPlots;
-  let set=parcelCache.get(parcels);
-  if(!set){set=new Set(parcels.map(plotKey));parcelCache.set(parcels,set)}
-  return set;
- }
- function owns(x,z,plots) {
-  if(starterOwns(x,z))return true;
-  const p=plotAt(x,z);
-  return !!p&&plots.has(plotKey(p));
- }
- function owned(s,x,z){return inside(x,z)&&owns(x,z,parcelSet(s.parcels))}
- function touchesOwned(p,plots) {
-  for(let n=0;n<PLOT;n++){
-   if(owns(p.x+n,p.z-1,plots)||owns(p.x+n,p.z+PLOT,plots)||
-      owns(p.x-1,p.z+n,plots)||owns(p.x+PLOT,p.z+n,plots))return true;
-  }
-  return false;
- }
- // Both selection modes share ownership, connectivity and affordability checks.
- function landSelection(s,candidates) {
-  const plots=new Map(),existing=parcelSet(s.parcels);
-  const fail=(reason,plots=[])=>({ok:false,reason,plots,cost:plots.length*PLOT_PRICE});
-  const locked=placementLock(s,'land');if(locked)return {...fail(locked.reason),...locked};
-  for(const p of candidates){
-   if(!p)continue;
-   const q=plotAt(p.x,p.z);
-   if(q&&q.x===p.x&&q.z===p.z&&!existing.has(plotKey(q)))plots.set(plotKey(q),q);
-  }
-  if(!plots.size)return fail('No unowned expansion plots selected');
-  const chosen=new Set(existing),ordered=[];
-  let added;
-  do{
-   added=false;
-   for(const [k,p] of plots){
-    if(!touchesOwned(p,chosen))continue;
-    plots.delete(k);chosen.add(k);ordered.push(p);added=true;
-   }
-  }while(added&&plots.size);
-  if(!ordered.length)return fail('Plots must share an edge with owned land',[...plots.values()]);
-  const cost=ordered.length*PLOT_PRICE;
-  if(s.cash<cost)return fail('Not enough cash for these plots',ordered);
-  return {ok:true,reason:'Release to buy',plots:ordered,cost};
- }
- function landPlan(s,a,b=a) {
-  if(!a||!b||![a.x,a.z,b.x,b.z].every(Number.isInteger))return {ok:false,reason:'Choose expansion land beside the park',plots:[],cost:0};
-  // Clip large rectangles to the finite map. Owned and public land are skipped.
-  const plots=new Map();
-  for(let z=Math.max(BOUNDS.minZ,Math.min(a.z,b.z));z<=Math.min(BOUNDS.maxZ-1,Math.max(a.z,b.z));z++)for(let x=Math.max(BOUNDS.minX,Math.min(a.x,b.x));x<=Math.min(BOUNDS.maxX-1,Math.max(a.x,b.x));x++){
-   const p=plotAt(x,z);
-   if(p)plots.set(plotKey(p),p);
-  }
-  return landSelection(s,plots.values());
- }
- // Interpolate sparse pointer samples with cardinal steps, storing unique plots.
- function landStroke(plots,a,b=a) {
-  if(!a||!b||!inside(a.x,a.z)||!inside(b.x,b.z))return;
-  let x=a.x,z=a.z,ix=0,iz=0;
-  const nx=Math.abs(b.x-x),nz=Math.abs(b.z-z),dx=Math.sign(b.x-x),dz=Math.sign(b.z-z);
-  function add(){const p=plotAt(x,z);if(p)plots.set(plotKey(p),p)}
-  add();
-  while(ix<nx||iz<nz){
-   if(ix<nx&&(iz===nz||(1+2*ix)*nz<=(1+2*iz)*nx)){x+=dx;ix++}
-   else {z+=dz;iz++}
-   add();
-  }
- }
- function purchaseLand(s,plan) {
-  if(plan.ok){s.parcels=[...(s.parcels||[]),...plan.plots];s.cash-=plan.cost}
-  return plan;
- }
- function buyLand(s,a,b=a){return purchaseLand(s,landPlan(s,a,b))}
- function buyLandBrush(s,plots){return purchaseLand(s,landSelection(s,plots))}
- function boundary(s) {
-  const plots=parcelSet(s.parcels),runs=new Map();
-  function add(x,z,dx,dz){
-   if(owns(x+dx,z+dz,plots))return;
-   const alongX=dz!==0,line=alongX?z+(dz>0?1:0):x+(dx>0?1:0),side=dx||dz,start=alongX?x:z;
-   if(alongX&&side===1&&reserved(x,z))return;
-   const key=[alongX,line,side].join(':');
-   if(!runs.has(key))runs.set(key,{alongX,line,side,starts:[]});
-   runs.get(key).starts.push(start);
-  }
-  function trace(x,z,w,h){
-   for(let X=x;X<x+w;X++){add(X,z,0,-1);add(X,z+h-1,0,1)}
-   for(let Z=z;Z<z+h;Z++){add(x,Z,-1,0);add(x+w-1,Z,1,0)}
-  }
-  trace(starterTiles.minX,starterTiles.minZ,STARTER.w/TILE,STARTER.h/TILE);
-  for(const p of s.parcels||[])trace(p.x,p.z,PLOT,PLOT);
-  const segments=[];
-  for(const {alongX,line,side,starts} of runs.values()){
-   starts.sort((a,b)=>a-b);
-   let start=starts[0],end=start+1;
-   for(const n of starts.slice(1)){if(n===end){end++;continue}segments.push({alongX,line,side,start,end});start=n;end=n+1}
-   segments.push({alongX,line,side,start,end});
-  }
-  return segments;
- }
- function availableLand(s,segments=boundary(s)) {
-  const result=new Map();
-  for(const {alongX,line,side,start,end} of segments){
-   const outside=line+(side<0?-1:0);
-   for(let i=start;i<end;i++){
-    const p=alongX?plotAt(i,outside):plotAt(outside,i);
-    if(p&&!owned(s,p.x,p.z))result.set(plotKey(p),p);
-   }
-  }
-  return [...result.values()];
- }
- // Role metadata is the single source for recruitment, job eligibility and staff appearance.
- const staffRoles=Object.freeze({
-  mechanic:{id:'mechanic',name:'Mechanic',icon:'⚙',description:'Repair broken rides and install paid retrofits.',qualification:'All qualifications; higher skill reduces repair time.',wages:Object.freeze([30,40,50,65,80]),recruitable:true,uniform:{hair:'#392d2a',shirt:'#f5f2e9',bib:'#346da3',hat:'#f7d34e',hatStyle:'helmet',trousers:'#405474',portrait:'#397f89'}},
-  janitor:{id:'janitor',name:'Janitor',icon:'✦',description:'Patrol public paths; cleaning jobs arrive in OPS-05.',qualification:'All qualifications; cleaning duties are planned.',wages:Object.freeze([20,25,35,45,55]),recruitable:true,uniform:{shirt:'#f0e8cf',bib:'#34865b',hat:'#34865b',hatStyle:'cap',trousers:'#315b48',portrait:'#34865b',tool:'mop',pouch:'#bda875'}},
-  security:{id:'security',name:'Security',icon:'⬟',description:'Help maintain a safe and orderly park.'},
-  medic:{id:'medic',name:'Medic',icon:'✚',description:'Provide first aid and visitor care.'},
-  scientist:{id:'scientist',name:'Scientist',icon:'⚗',description:'Work in connected Research Centres to discover new attractions and improvements.',qualification:'All qualifications; higher skill produces more research.',wages:Object.freeze([40,50,65,85,110]),recruitable:true,uniform:{shirt:'#f5f6ef',trousers:'#34435b',portrait:'#d9e6e9',tool:'clipboard'}},
-  entertainer:{id:'entertainer',name:'Entertainer',icon:'★',description:'Bring energy and enjoyment to visitors.'}
- });
- const staffCandidates=Object.freeze({
-  maya:{roleId:'mechanic',name:'Maya Patel',age:29,stars:4,pace:2.2,hunger:18,cost:350,skin:'#b9815d',portrait:{hair:'#302337',light:'#d99e77',shirt:'#397f89',bg:'#345d72',style:'long'}},
-  lucas:{roleId:'mechanic',name:'Lucas Chen',age:42,stars:5,pace:1.95,hunger:24,cost:450,skin:'#d7a07b',portrait:{hair:'#252d39',light:'#edbb98',shirt:'#436d9d',bg:'#3c587c',style:'short',glasses:true}},
-  sam:{roleId:'mechanic',name:'Sam Brooks',age:24,stars:3,pace:2.45,hunger:15,cost:250,skin:'#a06b4c',portrait:{hair:'#3b2a25',light:'#c18c68',shirt:'#437f79',bg:'#315f60',style:'curl'}},
-  janitor_ella:{roleId:'janitor',name:'Ella Morgan',age:32,stars:4,pace:2.2,hunger:18,cost:300,skin:'#d5a17d',portrait:{hair:'#623b2e',light:'#eac19f',bg:'#365f51',style:'long'}},
-  janitor_noah:{roleId:'janitor',name:'Noah Rivera',age:46,stars:5,pace:1.95,hunger:22,cost:400,skin:'#ad7656',portrait:{hair:'#352b26',light:'#ca946f',bg:'#385e51',style:'short',glasses:true}},
-  janitor_amina:{roleId:'janitor',name:'Amina Okafor',age:25,stars:3,pace:2.45,hunger:15,cost:200,skin:'#875a43',portrait:{hair:'#2e2523',light:'#ab7858',bg:'#345b54',style:'curl'}},
-  scientist_alex:{roleId:'scientist',name:"Alex Murphy",age:23,stars:1,pace:2.35,hunger:16,cost:200,skin:'#e0aa82',portrait:{hair:'#704b32',light:'#f2c29f',bg:'#435b75',style:'short'}},
-  scientist_leila:{roleId:'scientist',name:"Leila Hassan",age:27,stars:2,pace:2.25,hunger:18,cost:300,skin:'#ae795a',portrait:{hair:'#302636',light:'#cc9575',bg:'#4a6275',style:'long',glasses:true}},
-  scientist_ines:{roleId:'scientist',name:"Ines Santos",age:34,stars:3,pace:2.15,hunger:19,cost:450,skin:'#c69170',portrait:{hair:'#402b27',light:'#e1ad87',bg:'#455f73',style:'curl'}},
-  scientist_adrian:{roleId:'scientist',name:"Adrian Park",age:40,stars:4,pace:2.05,hunger:21,cost:650,skin:'#d7a482',portrait:{hair:'#29323b',light:'#edbb98',bg:'#4d617c',style:'short',glasses:true}},
-  scientist_priya:{roleId:'scientist',name:"Priya Raman",age:47,stars:5,pace:1.95,hunger:22,cost:900,skin:'#996647',portrait:{hair:'#30242d',light:'#ba8764',bg:'#45596e',style:'long',glasses:true}}
- });
- const staffRoleFor=id=>staffRoles[staffCandidates[id]?.roleId]??null;
+ const SIZE=STARTER.w,GRID=SIZE/TILE,PLOT=items.land.w;
+ const {owned,plotAt,plotKey,touchesOwned,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand}=
+  (typeof ParkLandOwnership!=='undefined'?ParkLandOwnership:require('./simulation/land/ownership.js')).create(MAP,items.land,placementLock);
+ const {staffRoles,staffCandidates,staffRoleFor,staffApplicants}=
+  (typeof ParkStaffCatalogue!=='undefined'?ParkStaffCatalogue:require('./assets/staff/catalogue.js')).create();
  const staffDailyWage=(id,stars=staffCandidates[id]?.stars)=>Payroll.daily(staffRoleFor(id),stars);
- const staffApplicants=roleId=>Object.entries(staffCandidates).filter(([,candidate])=>candidate.roleId===roleId);
  const categoryTags={paths:'path',rides:'ride',play:'ride',shops:'shop',carnival:'carnival-game',attractions:'attraction',scenery:'scenery',staff:'facility',facilities:'facility',manage:'management'};
  // Device-local build shortcuts contain stable, currently catalogued asset IDs only.
  const FAVORITES='gpt-theme-park-favorites-v1',FAVORITE_LIMIT=10;
@@ -437,38 +299,12 @@ const ParkModel=(function createForMap(definition){
   bridgeCache.set(b.route,{key,line:raised});
   return raised;
  }
- function check(s,id,x,z,rot=0,map=occupancy(s)){
-  return placementLock(s,id)||validateFootprint(s,id,x,z,rot,map);
- }
- function validateFootprint(s,id,x,z,rot,map,restoring=false){
- const f=footprint(id,x,z,rot);if(!f||!Number.isInteger(x)||!Number.isInteger(z)||!Number.isInteger(rot)||rot<0||rot>3)return {ok:false,reason:'Invalid footprint'};
- const placement=items[id].capabilities?.placement;
- if(placement==='landPurchase')return {ok:false,reason:'Use the land purchase tool'};
- if(!inside(x,z)||!inside(x+f.w-1,z+f.h-1))return {ok:false,reason:'Outside owned park land'};
- for(let Z=z;Z<z+f.h;Z++)for(let X=x;X<x+f.w;X++){if(!owned(s,X,Z))return {ok:false,reason:'Outside owned park land'};if(reserved(X,Z)&&items[id].cat!=='paths')return {ok:false,reason:'Keep the entrance clear'};const k=tileKey({x:X,z:Z}),base=s.builds[map.get(k)];if(map.has(k)&&!(restoring&&placement==='scenery'&&publicPath(base?.id)&&!map.scenery?.has(k)))return {ok:false,reason:'Space already occupied'}}
- if(!restoring){
-  if(placement==='queuePath')return {ok:false,reason:'Start a queue from a ride entrance'};
-  const access=accessMap(s),channels=tracks(s.builds);
-  for(const k of cells(f))if(channels.has(k)&&!publicPath(id))return {ok:false,reason:'Keep the ride track clear'};
-  for(let Z=z;Z<z+f.h;Z++)for(let X=x;X<x+f.w;X++){const p=access.get(tileKey({x:X,z:Z}));if(p&&!(p.role==='exit'&&publicPath(id)))return {ok:false,reason:p.role==='entrance'?'Reserved ride queue entrance':'Keep ride exit clear'}}
-  for(const p of ports(id,x,z,rot)){
-   if(!owned(s,p.x,p.z)||reserved(p.x,p.z)||access.has(tileKey(p))||channels.has(tileKey(p)))return {ok:false,reason:'Entrance and exit need clear tiles'};
-   const b=at(s,map,p.x,p.z);if(map.scenery?.has(tileKey(p))||b&&!(p.role==='exit'&&publicPath(b.id)))return {ok:false,reason:'Entrance and exit need clear tiles'};
-  }
-  if(items[id].track){
-   const sockets=T.anchors({id,x,z,rot},items[id]);
-   for(const p of [sockets.launch,sockets.return])if(!owned(s,p.x,p.z)||reserved(p.x,p.z)||map.has(tileKey(p))||access.has(tileKey(p))||channels.has(tileKey(p)))return {ok:false,reason:'Leave space behind the station for both track sockets'};
-  }
-  if(publicPath(id)&&tracks(s.builds.filter(b=>b.route&&!b.route.complete)).has(tileKey({x,z})))return {ok:false,reason:'Complete the ride circuit before crossing it'};
- }
- if(!restoring&&s.cash<items[id].cost)return {ok:false,reason:'Not enough cash'};
- return {ok:true,reason:'Ready to build',f};
- }
- const HOARD_RISE=1.4; // park minutes, included in the existing shell phase
- function constructionTime(id){
-  const c=items[id]?.construction;
-  return c?c.shell+c.finish:0;
- }
+ const {check,validateFootprint}=
+  (typeof ParkFootprintValidation!=='undefined'?ParkFootprintValidation:require('./simulation/placement/footprint-validation.js')).create({
+   items,T,footprint,inside,owned,reserved,tileKey,publicPath,accessMap,tracks,cells,ports,at,placementLock,occupancy
+  });
+ const {HOARD_RISE,constructionTime,constructing,constructionStatus,finishConstruction}=
+  (typeof ParkConstructionLifecycle!=='undefined'?ParkConstructionLifecycle:require('./simulation/construction/lifecycle.js')).create(items);
  // Shared building lifecycle: legacy open=false is manual closure.
  const shutdownReasons=Object.freeze(['manual','breakdown','hazard']);
  const maintainable=b=>items[b?.id]?.capabilities?.maintenance==='condition';
@@ -560,23 +396,6 @@ const ParkModel=(function createForMap(definition){
   if(constructing(b))return 'construction';
   if(operation&&!operation.ready)return 'setup';
   return 'active';
- }
- function constructing(b){return Number.isFinite(b?.completesAt)&&constructionTime(b.id)>0}
- function constructionStatus(b,minutes){
-  if(!constructing(b)||b.completesAt<=minutes)return null;
-  const c=items[b.id].construction,remaining=b.completesAt-minutes;
-  const rawElapsed=c.shell+c.finish-remaining,rise=Math.min(HOARD_RISE,c.shell*.5),elapsed=Math.abs(rawElapsed-rise)<1e-8?rise:rawElapsed;
-  return {remaining,wallRise:Math.max(0,Math.min(1,elapsed/rise)),
-   shell:Math.max(0,Math.min(1,(elapsed-rise)/(c.shell-rise))),
-   finish:Math.max(0,1-remaining/c.finish)};
- }
- function finishConstruction(builds,minutes){
-  let changed=false;
-  for(const b of builds){
-   if(!constructing(b)||b.completesAt>minutes)continue;
-   delete b.completesAt;changed=true;
-  }
-  return changed;
  }
  function newBuild(s,id,x,z,rot){
   const build=stamp({id,x,z,rot}),duration=constructionTime(id);
@@ -737,11 +556,8 @@ const ParkModel=(function createForMap(definition){
    paving:shopPaving(work,build,map),sceneryBase:sceneryPaving(work,build,map)};
  }
  // Guest-facing prices belong to individual placed buildings, never the asset cost.
- const PRICE_MAX=100;
- function defaultGuestPrice(b){const item=items[b?.id],def=item?.ride||item?.service||item?.carnival;return Number.isFinite(def?.price)?def.price:null}
- function guestPrice(b){const base=defaultGuestPrice(b);return base===null?null:Number.isFinite(b.price)?Math.max(0,Math.min(PRICE_MAX,Math.round(b.price))):base}
- function setGuestPrice(b,value){if(defaultGuestPrice(b)===null||!Number.isFinite(value))return false;b.price=Math.max(0,Math.min(PRICE_MAX,Math.round(value)));return true}
- function resetGuestPrice(b){if(defaultGuestPrice(b)===null)return false;delete b.price;return true}
+ const {PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice}=
+  (typeof ParkGuestPricing!=='undefined'?ParkGuestPricing:require('./simulation/finance/guest-pricing.js')).create(items);
  function copyCarnivalSettings(build,source){
   for(const [key,min,max] of [['waitLimit',1,8],['condition',0,100],['carnivalSessions',0,Number.MAX_SAFE_INTEGER],['carnivalRevenue',0,Number.MAX_SAFE_INTEGER]]){
    if(Number.isFinite(source[key]))build[key]=Math.min(max,Math.max(min,key==='condition'?source[key]:Math.round(source[key])));
@@ -815,32 +631,8 @@ const ParkModel=(function createForMap(definition){
  return out}
  const {read,write}=MapSlots;
  const {savedMaps,saveMap}=MapSlots.create(normalize,weather.update,{legacyKey:SAVE,mapsKey:MAPS});
- const graphicsDefaults={quality:1,dynamicShadows:false,directionalSunlight:false,softDiffuse:true,sunIntensity:.75,ambientFill:1,sunBearing:0,reflections:0,reflectionStrength:.65,contactOcclusion:0,contactStrength:.75,groundDetail:0,modelDetail:1,smoothModels:true};
- const graphicsPresets={
-  classic:{},performance:{quality:.75,modelDetail:0},balanced:{directionalSunlight:true},
-  enhanced:{quality:1.5,dynamicShadows:true,directionalSunlight:true,reflections:1,contactOcclusion:2,groundDetail:2,modelDetail:2}
- };
- function graphicsPreset(name,phone=false){
-  const preset=Object.hasOwn(graphicsPresets,name)?name:'classic';
-  return {...graphicsDefaults,graphicsVersion:2,graphicsPresetId:preset,quality:preset==='classic'&&phone ? .75 : 1,...graphicsPresets[preset]};
- }
- function graphicsPrefs(raw){
-  const saved=[1,2].includes(raw?.graphicsVersion)?raw:null;
-  const bounded=(key,min,max)=>Number.isFinite(saved?.[key])?Math.max(min,Math.min(max,saved[key])):graphicsDefaults[key];
-  return {
-   graphicsVersion:2,graphicsPresetId:Object.hasOwn(graphicsPresets,saved?.graphicsPresetId)?saved.graphicsPresetId:'classic',
-   quality:[.75,1,1.5].includes(raw?.quality)?raw.quality:1,
-   dynamicShadows:raw?.dynamicShadows===true,directionalSunlight:saved?.directionalSunlight===true,
-   softDiffuse:saved?.softDiffuse!==false,sunIntensity:bounded('sunIntensity',0,1.25),
-   ambientFill:bounded('ambientFill',.55,1.25),sunBearing:bounded('sunBearing',-180,180),
-   reflections:[1,2].includes(saved?.reflections)?saved.reflections:0,reflectionStrength:bounded('reflectionStrength',0,1),
-   contactOcclusion:[1,2].includes(saved?.contactOcclusion)?saved.contactOcclusion:0,contactStrength:bounded('contactStrength',0,1),
-   groundDetail:[1,2].includes(saved?.groundDetail)?saved.groundDetail:0,
-   modelDetail:[0,1,2].includes(saved?.modelDetail)?saved.modelDetail:graphicsDefaults.modelDetail,
-   smoothModels:saved?.smoothModels!==false
-  };
- }
- function prefs(raw,reduced=false){return {...graphicsPrefs(raw),motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,menuMotion:typeof raw?.menuMotion==='boolean'?raw.menuMotion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced,thoughtDisplay:['always','change','hidden'].includes(raw?.thoughtDisplay)?raw.thoughtDisplay:'always'}}
+ const {graphicsPreset,prefs}=
+  (typeof ParkSettings!=='undefined'?ParkSettings:require('./persistence/settings.js')).create();
  return {MAP,limits:Limits,createForMap,sceneryRandomizable,sceneryAppearance,setSceneryVariation,sceneryVariation,SAVE,PREF,FAVORITES,FAVORITE_LIMIT,canFavorite,normalizeFavorites,toggleFavorite,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,ARRIVAL,arrivalShoreX,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,upgrades,upgradeEffects,upgradeState,assetAvailability,progressionPrerequisites,recordProgression:progression.record,selectResearchField:progression.selectField,blueprintAvailability:progression.blueprintAvailability,acquireBlueprint:progression.acquireBlueprint,staffRoles,staffCandidates,staffRoleFor,staffApplicants,staffDailyWage,buildingTagIds,buildingTags,buildingTagGuide,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,rideMaxAge,setRideMaxAge,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queueLimit,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,constructing,HOARD_RISE,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,weather,maintainable,condition,conditionRating,durability,resistance,rideHappinessMultiplier,isDown,downReasons,setDownReason,tickWear,repairCost,finishRepair,repairBuilding,graphicsPreset};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;

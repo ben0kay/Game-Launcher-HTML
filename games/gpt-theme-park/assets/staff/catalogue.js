@@ -1,0 +1,32 @@
+'use strict';
+const ParkStaffCatalogue=(function(){
+ function create(){
+  // Role metadata is the single source for recruitment, job eligibility and staff appearance.
+  const staffRoles=Object.freeze({
+   mechanic:{id:'mechanic',name:'Mechanic',icon:'⚙',description:'Repair broken rides and install paid retrofits.',qualification:'All qualifications; higher skill reduces repair time.',wages:Object.freeze([30,40,50,65,80]),recruitable:true,uniform:{hair:'#392d2a',shirt:'#f5f2e9',bib:'#346da3',hat:'#f7d34e',hatStyle:'helmet',trousers:'#405474',portrait:'#397f89'}},
+   janitor:{id:'janitor',name:'Janitor',icon:'✦',description:'Patrol public paths; cleaning jobs arrive in OPS-05.',qualification:'All qualifications; cleaning duties are planned.',wages:Object.freeze([20,25,35,45,55]),recruitable:true,uniform:{shirt:'#f0e8cf',bib:'#34865b',hat:'#34865b',hatStyle:'cap',trousers:'#315b48',portrait:'#34865b',tool:'mop',pouch:'#bda875'}},
+   security:{id:'security',name:'Security',icon:'⬟',description:'Help maintain a safe and orderly park.'},
+   medic:{id:'medic',name:'Medic',icon:'✚',description:'Provide first aid and visitor care.'},
+   scientist:{id:'scientist',name:'Scientist',icon:'⚗',description:'Work in connected Research Centres to discover new attractions and improvements.',qualification:'All qualifications; higher skill produces more research.',wages:Object.freeze([40,50,65,85,110]),recruitable:true,uniform:{shirt:'#f5f6ef',trousers:'#34435b',portrait:'#d9e6e9',tool:'clipboard'}},
+   entertainer:{id:'entertainer',name:'Entertainer',icon:'★',description:'Bring energy and enjoyment to visitors.'}
+  });
+  const staffCandidates=Object.freeze({
+   maya:{roleId:'mechanic',name:'Maya Patel',age:29,stars:4,pace:2.2,hunger:18,cost:350,skin:'#b9815d',portrait:{hair:'#302337',light:'#d99e77',shirt:'#397f89',bg:'#345d72',style:'long'}},
+   lucas:{roleId:'mechanic',name:'Lucas Chen',age:42,stars:5,pace:1.95,hunger:24,cost:450,skin:'#d7a07b',portrait:{hair:'#252d39',light:'#edbb98',shirt:'#436d9d',bg:'#3c587c',style:'short',glasses:true}},
+   sam:{roleId:'mechanic',name:'Sam Brooks',age:24,stars:3,pace:2.45,hunger:15,cost:250,skin:'#a06b4c',portrait:{hair:'#3b2a25',light:'#c18c68',shirt:'#437f79',bg:'#315f60',style:'curl'}},
+   janitor_ella:{roleId:'janitor',name:'Ella Morgan',age:32,stars:4,pace:2.2,hunger:18,cost:300,skin:'#d5a17d',portrait:{hair:'#623b2e',light:'#eac19f',bg:'#365f51',style:'long'}},
+   janitor_noah:{roleId:'janitor',name:'Noah Rivera',age:46,stars:5,pace:1.95,hunger:22,cost:400,skin:'#ad7656',portrait:{hair:'#352b26',light:'#ca946f',bg:'#385e51',style:'short',glasses:true}},
+   janitor_amina:{roleId:'janitor',name:'Amina Okafor',age:25,stars:3,pace:2.45,hunger:15,cost:200,skin:'#875a43',portrait:{hair:'#2e2523',light:'#ab7858',bg:'#345b54',style:'curl'}},
+   scientist_alex:{roleId:'scientist',name:"Alex Murphy",age:23,stars:1,pace:2.35,hunger:16,cost:200,skin:'#e0aa82',portrait:{hair:'#704b32',light:'#f2c29f',bg:'#435b75',style:'short'}},
+   scientist_leila:{roleId:'scientist',name:"Leila Hassan",age:27,stars:2,pace:2.25,hunger:18,cost:300,skin:'#ae795a',portrait:{hair:'#302636',light:'#cc9575',bg:'#4a6275',style:'long',glasses:true}},
+   scientist_ines:{roleId:'scientist',name:"Ines Santos",age:34,stars:3,pace:2.15,hunger:19,cost:450,skin:'#c69170',portrait:{hair:'#402b27',light:'#e1ad87',bg:'#455f73',style:'curl'}},
+   scientist_adrian:{roleId:'scientist',name:"Adrian Park",age:40,stars:4,pace:2.05,hunger:21,cost:650,skin:'#d7a482',portrait:{hair:'#29323b',light:'#edbb98',bg:'#4d617c',style:'short',glasses:true}},
+   scientist_priya:{roleId:'scientist',name:"Priya Raman",age:47,stars:5,pace:1.95,hunger:22,cost:900,skin:'#996647',portrait:{hair:'#30242d',light:'#ba8764',bg:'#45596e',style:'long',glasses:true}}
+  });
+  const staffRoleFor=id=>staffRoles[staffCandidates[id]?.roleId]??null;
+  const staffApplicants=roleId=>Object.entries(staffCandidates).filter(([,candidate])=>candidate.roleId===roleId);
+  return {staffRoles,staffCandidates,staffRoleFor,staffApplicants};
+ }
+ return {create};
+})();
+if(typeof module!=='undefined')module.exports=ParkStaffCatalogue;

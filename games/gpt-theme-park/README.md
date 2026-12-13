@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.228
+# GPT Theme Park — v0.5.229
+
+ORG-03 retains the `model.js` facade. Staff data lives in `assets/staff/catalogue.js`, land rules in `simulation/land/ownership.js`, construction timing in `simulation/construction/lifecycle.js`, prices in `simulation/finance/guest-pricing.js`, footprint checks in `simulation/placement/footprint-validation.js`, and graphics and motion preferences in `persistence/settings.js`. World restoration and transactions still enter through ParkModel.
 
 MENU-NEWS-01: the in-park pause dialog has a compact What’s new toggle. It copies the existing title-menu release-note articles on opening, with no second authored list or network requests. Desktop uses an adjacent scrollable panel, narrow screens stack it under the pause actions. Closing the pause dialog resets the panel; Escape closes the panel first. No gameplay, save or title-menu behavior changes. Browser layout verification outstanding.
 
