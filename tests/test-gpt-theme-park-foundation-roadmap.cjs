@@ -39,3 +39,12 @@ for(const [plan,p] of [['gpt-park-core-foundations',configs],['gpt-park-extras-v
 for(const k of ['CORE-16A–C','CORE-13','1–4 boats','1–4 passengers','conflict zones','four existing physical seats','no extra public navigation rebuild','portrait mobile'])assert(JSON.stringify(fleet).includes(k),k);
 assert(get('gpt-park-extras-v1','gpt-park-extra-25').subphases.find(p=>p.id==='coaster-05').items.some(x=>x.includes('FLEET-01')&&x.includes('one train')));
 console.log('Shared configuration and fleet roadmap parity, ordering and dependencies verified.');
+
+const rating=get('gpt-park-extras-v1','gpt-park-extra-24');
+assert(rating);assert.deepEqual(Array.from(rating.subphases,p=>p.id),['rating-00','rating-00b','rating-01','rating-02','rating-03']);
+const ratingSource=JSON.parse(read('arcade/catalog/gpt-games.json')).find(g=>g.id==='gpt-theme-park').ideas.find(p=>p.id==='gpt-park-extras-v1').phases.find(p=>p.id===rating.id);
+assert.equal(JSON.stringify(rating),JSON.stringify(ratingSource));
+for(const p of [rating,...rating.subphases]){assert(roadmap.includes(p.title));assert(roadmap.includes('**Planned** · `'+p.id+'`'));for(const item of p.items)assert(roadmap.includes('- '+item),p.id+' prompt parity');}
+for(const k of ['36 desktop / 20 portrait','one introductory coach','10–14','probabilities','VISIT-01','no predetermined population targets','debug injection','transport-limited demand'])assert(JSON.stringify(rating).includes(k),k);
+assert(get('gpt-park-extras-v1','gpt-park-extra-22').items.some(x=>x.includes('RATING-00 removes fixed normal guest caps')));
+console.log('Organic attendance and rating roadmap parity, order and transport dependencies verified.');

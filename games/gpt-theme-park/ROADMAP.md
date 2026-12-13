@@ -591,8 +591,8 @@ Idea 04 (improved ride cameras) should reuse this foundation.
 
 **Planned** · `gpt-park-extra-22`
 
-- Extend the existing car/coach arrivals, parking slots, public frontage, exterior routes and return-to-car behavior with simple traffic yielding and spacing at shared conflict points. Preserve map metadata and current vehicle/guest caps; use bounded reservations rather than a full road-traffic simulation.
-- Add coach pickup schedules and safe passenger regrouping/departure, reusing Plan 2 companion intent and Idea 18 park closing. Scale arrivals modestly with demand, reputation and available transport capacity; avoid stranded guests, deadlocks, double admissions or uncontrolled visitor growth. Show transport occupancy and waiting reasons; test disconnected access, closing, save/load and mobile performance.
+- Extend the existing car/coach arrivals, parking slots, public frontage, exterior routes and return-to-car behavior with simple traffic yielding and spacing at shared conflict points. Preserve map metadata and physical vehicle/parking capacity and safe admissions (RATING-00 removes fixed normal guest caps; do not reintroduce them); use bounded reservations rather than a full road-traffic simulation.
+- Add coach pickup schedules and safe passenger regrouping/departure, reusing Plan 2 companion intent and Idea 18 park closing. Scale arrivals modestly with demand, reputation and available transport capacity; avoid stranded guests, deadlocks, double admissions or uncontrolled visitor growth. Show transport occupancy and waiting reasons; test disconnected access, closing, save/load and mobile performance. Coordinate RATING-00/00B/02: use the shared demand scheduler and report throughput bottlenecks; progressively replace artificial vehicle-count or serialized movement restrictions with safe physical reservations where needed, not a second arrival scheduler or a fixed population target.
 
 ### Idea 23 — Fantasy, spooky & space-themed asset collections
 
@@ -605,29 +605,43 @@ Idea 04 (improved ride cameras) should reuse this foundation.
 
 **Planned** · `gpt-park-extra-24`
 
-- Introduce a shared park rating derived from cleanliness (Idea 01 / OPS-05), visitor satisfaction and future extensible quality factors. Reuse Major Plan 2 Phase 13 and Idea 22 arrival foundations; no parallel visitor spawning or reputation model.
-- Use a smoothed reputation to influence normal future attendance, preserving admission limits, parking/coach capacity, opening/closing and population limits. Implement in order after LITTER-05; use neutral defaults when a metric is unavailable.
+- Build organic attendance from visitor arrival demand and individual departures, not a fixed concurrent population target. First remove the hardcoded normal 36 desktop / 20 portrait mobile visitor caps (and any equivalent hidden population ceiling), while preserving independent debug injection safeguards and physical transport capacity. Do not replace them with another fixed or device-specific normal visitor cap.
+- Guarantee one introductory coach (10–14 visitors) per new park after connected entrance access, then use modest probabilistic arrivals and gradual reputation-driven growth. Preserve VISIT-01 individual stay baselines, needs, early departures and safe exits. Reuse existing ParkTransport, visitor creation, gate, parking, stats and save systems; no parallel spawning or rating model. RATING-00/00B can be implemented before LITTER-05; RATING-01–03 use available metrics with neutral/missing-sample handling and integrate cleanliness when ready. Coordinate Idea 22 transport and Idea 18 gate closing, CORE-13 and Major Plan 9 performance; retain physical capacity and bounded work, not a population cap.
+
+#### RATING-00 — Remove fixed population limits
+
+**Planned** · `rating-00`
+
+- Audit latest app.js, visitor creation/setCap/transport unload, pending passenger reservations, normal and debug spawns, save/load and device selection. Remove the 36/20 hardcoded normal guest limits and per-frame cap reset, plus population-room checks that stop ordinary transport admissions or truncate passenger groups solely due to total guest count. Do not introduce any replacement hard visitor cap, including device-specific limits. Preserve vehicle seat counts, physical parking/staging limits, gate connection and closing checks, age/group mix and atomic unload; keep debug injection limits independent and maintain debug test behavior.
+- Separate transport throughput and bounded per-update processing from total population. Keep current vehicle logistics as an interim constraint, audit the desktop/mobile 8/5 vehicle cap and serialized car lane for implicit attendance bottlenecks, and document which are physical versus artificial. Do not indiscriminately remove safe reservations or allocate unbounded work. Pair this phase with RATING-00B before releasing uncapped ordinary arrivals to avoid the current continuously eager spawn behavior; implement the two in order and test each independently with controlled arrivals. Verify >36 and >20 normal guests, no population-based rejection, gate/access failures, departure cleanup, saves and unchanged debug injection. No changes to individual visitor needs or visit duration.
+
+#### RATING-00B — Starter coach & probabilistic baseline arrivals
+
+**Planned** · `rating-00b`
+
+- Add a single new-park introductory coach intent through the existing ParkTransport scheduler, with 10–14 passengers and priority over ordinary requests once gate paving is reachable and admissions are allowed. Persist durable one-time status through the existing park save/migration contracts; handle pause, closure, blocked transport and save during pending dispatch without duplicate gifts or lost arrivals. Existing saves default to no fresh introductory coach unless reliably known to be brand-new. Do not spawn inside the park or bypass transport capacity. After the first coach, ordinary arrivals use low baseline demand even when the park is empty.
+- Use one shared simulation-time demand scheduler (not per frame or visitor): configurable car/coach request rates or probabilities, deterministic seeded tests, independent of render FPS and pause/acceleration. Illustrative tuning only: every 10 simulation seconds (20 park minutes at 1x), 20% chance of a car (2–5 guests) and 3% chance of a coach (10–14 guests), yielding about 6.4 requested passengers per simulation minute before transport constraints; measure and adjust rather than hardcode final balance. Respect existing safe dispatch, loading, parking and group reservations; do not accumulate unlimited missed requests or dump a backlog on reopening. Keep existing vehicle motion and individual VISIT-01 stay baselines (180/240 seconds by age, variation and mood extension) unchanged. Record requested, dispatched, deferred/dropped and actually admitted groups separately; test empty/new parks, first coach once, long idle, disconnected access, speed/pause, save/load and transport contention.
 
 #### RATING-01 — Shared park rating foundation
 
 **Planned** · `rating-01`
 
-- Create an extensible 0–100 rating with data-driven weighted components; start with cleanliness and guest satisfaction, using neutral values for insufficient samples. Future ride reliability, attraction variety, service coverage and value may register components rather than add hardcoded branches.
-- Update at a slow park-time cadence, reuse existing metrics, clamp scores and avoid double-counting litter-related happiness or rewarding empty parks. Do not change arrivals yet.
+- Create an extensible 0–100 park rating with data-driven weighted components; start with cleanliness and guest satisfaction from existing metrics, neutral/missing-sample treatment and minimum evidence. Support future reliability, attraction variety/readiness, service coverage, value and staff performance through registered components. Empty parks or a few happy arrivals must not automatically receive a high effective demand score; expose insufficient evidence/provisional rating and use low starter demand until credible samples. Integrate LITTER-05 cleanliness when available, without making RATING-00/00B depend on litter work.
+- Update on a slow park-time cadence using incremental metrics; clamp scores, avoid double-counting litter-related happiness, distinguish current quality from long-term reputation, and retain stable legacy defaults. Do not change arrival rates in this phase. Test missing data, empty and sparse parks, credible samples, poor satisfaction, clean/dirty parks, rating stability and performance.
 
 #### RATING-02 — Reputation & attendance demand
 
 **Planned** · `rating-02`
 
-- Smooth rating into a longer-term reputation; apply a bounded configurable multiplier to the existing normal arrival schedule only. Higher reputation increases future arrivals and lower reputation reduces them without eliminating baseline attendance.
-- Preserve transport seats, parking, park admission/population caps, age mix, debug injection and closing rules. Use neutral legacy defaults, bounded changes and hysteresis/smoothing to prevent oscillations, runaway feedback or sudden crowds.
+- Smooth current rating into slower-changing reputation, with a low provisional new-park reputation and gradual recovery/decline. Feed reputation into the RATING-00B scheduler as configurable demand-rate curves, not a concurrent visitor target or cap. Higher reputation increases the frequency of ordinary car/coach requests, lower reputation reduces it without eliminating baseline attendance. Use bounded rate changes, not population limits; avoid sudden crowds, positive feedback loops, arbitrary visitor creation and automatic forced departures.
+- Preserve physical vehicle seats, safe parking, station/road capacity and admission/gate rules, debug injection, age mix and existing visitor stay/departure behavior. Do not reintroduce a hard population ceiling. Coordinate Idea 22 to expand transport throughput with actual available parking, safe parallel traffic and coach capacity/pickups, progressively removing artificial vehicle bottlenecks without unlimited vehicle queues. Do not make advanced transport a dependency for the first rating pilot; expose transport-limited demand clearly. Leave weather, season, time of day and admission price demand modifiers as future opt-in factors, not required in this phase.
 
 #### RATING-03 — Management feedback & balancing
 
 **Planned** · `rating-03`
 
-- Show current rating, cleanliness, satisfaction, reputation trend, demand modifier and main improvement opportunities in the shared management dashboard. Use incremental metrics and existing UI cadence.
-- Test clean versus dirty parks, janitor recovery, sparse/empty parks, full transport capacity, closure, saves and long simulated periods; verify stable demand and desktop/mobile performance. Add other rating factors only when supported by measured gameplay.
+- Show current rating, component breakdown, evidence/provisional status, reputation trend, current request rates, actual arrivals/departures, current visitors and transport-limited demand in the shared management dashboard. Use incremental metrics and existing UI cadence; make it clear why visitor demand is growing or declining and where management is struggling.
+- Run reproducible multi-day or accelerated simulations and actual desktop/portrait mobile sessions with empty, small, developing, high-rating and declining parks. Measure distributions of individual stays, requested/actual arrivals, departures, peak/concurrent population, cash, queue/service/maintenance pressure, throughput, frame/tick cost and memory. Tune baseline and reputation curves from observed arrivals minus departures; no predetermined population targets or hard guest limit. Verify initial coach once, no uncontrolled backlog or oscillation, closure, saves, transport saturation, degradation/recovery and debug stress compatibility. Document measured results and outstanding device tests; adjust demand and optimize actual bottlenecks rather than silently capping visitors.
 
 ### Idea 25 — Player-built roller coasters
 
