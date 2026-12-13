@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.208
+# GPT Theme Park — v0.5.209
+
+Roadmap consolidation: Major Plan 3 now owns remaining research, upgrades, staffing and operations; former Major Plan 4 is retired. RES-01–08 and delivered staff foundations are historical baseline, not active tasks. Nine ordered remaining phases share the existing job dispatcher, research and retrofit systems. Keep Major Plans 5+ and all game/save IDs unchanged. The Arcade Ideas mirror keeps surviving phase IDs; the removed Plan 4's local checkbox keys are no longer displayed.
 
 RES-08: Engineering can discover Rapid loading controls. Acquire its $1,400 park blueprint, then install it on individual Skyloop rides for $950 and 75 park minutes of mechanic work. It applies a 1.2× loading-speed factor after installation and mechanic exit. The ride drains through its normal shutdown, and interrupted work survives saving or reassignment. Active work blocks moving and demolition.
 

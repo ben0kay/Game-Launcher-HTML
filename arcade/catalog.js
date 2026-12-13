@@ -9025,192 +9025,82 @@ const GAMES = [
       },
       {
         "id": "gpt-park-research",
-        "title": "Major Plan 3 — Research, Upgrades & Park Progression",
-        "description": "A park-specific progression system for autonomous scientific discovery, one-time blueprint acquisition, milestones and individual building upgrades. Players fund a research category, never an individual technology. Qualified scientists discover designs through steady work and increasing breakthrough chances; the player then decides which blueprints to purchase. Ten ordered phases reuse existing staff, facilities, assets and progression foundations.",
+        "title": "Major Plan 3 — Research, Staff & Park Operations",
+        "description": "Remaining research, staffing, facilities and park-management work in one ordered plan. Reuse the implemented discovery, blueprint, retrofit and staff-job systems; do not rebuild them.",
         "phases": [
-          {
-            "id": "gpt-park-research-foundation",
-            "title": "Phase 1 — Universal unlock requirements & progression foundation (RES-01)",
-            "items": [
-              "Create a data-driven progression foundation for every asset category, not just rides. Add optional `unlockRequirements` to the existing asset definition; omitted or empty requirements mean available from the start. A requirement may reference a completed research project or an achieved milestone by stable ID. Support explicit `all` and `any` groups, including combinations, with a single validated evaluator returning availability and unmet requirements. Do not store a hardcoded locked flag or duplicate the asset catalogue.",
-              "Example: Aquarium requires both `research:unlock_aquarium` and `milestone:peak_visitors_1000`; a decoration may require only a milestone, and a new ride may require only research. Allow several assets to share one requirement. Research project prerequisites use the same evaluator; validate unknown IDs, invalid groups and circular dependencies, and ensure the starter economy, Recruitment Centre and Research Centre are not gated behind their own research.",
-              "Store park-specific completed research, achieved milestone IDs and permanently granted asset IDs in normalized save data; never derive unlock status from device-local favorites or mutate shared definitions. Once legitimately earned, an asset remains available even if attendance, cash or rating later falls. Preserve every existing asset ID and existing starter availability; do not retroactively lock existing builds or prevent loading, moving or demolishing them. Enforce locks in the authoritative new-placement path, including favorites, bulk tools and direct placement calls; loading and relocating already-owned assets must use a distinct trusted path rather than a generic bypass.",
-              "Use focused modules under `assets/progression/` for definitions and `simulation/progression/` for shared requirement evaluation and save state. Keep the model facade small. Test research-only, milestone-only, combined all/any, invalid references, old saves, independent parks and placement bypass attempts. No live research or asset locks need to be enabled yet."
-            ]
-          },
-          {
-            "id": "gpt-park-research-05",
-            "title": "Phase 2 — Milestones & park statistics (RES-02)",
-            "items": [
-              "Add a reusable milestone registry and cached park-statistic providers. Distinguish concurrent visitors currently inside the park, peak concurrent visitors, lifetime admissions, completed operating assets, cumulative sales/profit and other future metrics. Define precisely what each metric counts; do not count people outside the gate, staff or total lifetime visitors toward a concurrent-visitor target.",
-              "Persist historical peaks, cumulative counters and achieved milestone IDs; update from existing simulation events or bounded aggregate updates, not per-asset or per-visitor polling each frame. Support target thresholds, prerequisite milestones and one-time rewards. Examples: reach 100 concurrent visitors, reach 1,000 concurrent visitors, operate one gentle and one thrill ride, or reach a future park-rating threshold. Display progress as current/best versus target, with explanatory labels and a completed state.",
-              "Keep milestone unlocks independent of the Research Centre and research funding. Reuse the requirements evaluator so milestones can unlock buildings directly, unlock research projects, or combine with research. Optional one-time funding rewards must be idempotent and saved; no double reward after reload.",
-              "The 1,000-concurrent-visitor example is a future stretch milestone, not an immediately attainable live goal: current visitor limits and the Plan 2 performance benchmark must be respected. Do not raise caps or gate starter content behind unreachable targets. Pilot reachable thresholds and validate milestone tracking across save/load, visitor departures, demolition, pauses and accelerated time."
-            ]
-          },
-          {
-            "id": "gpt-park-research-01",
-            "title": "Phase 3 — Research tree, category selection & discovery UI (RES-03)",
-            "items": [
-              "Add a compact flask/test-tube management button opening a shared Research Centre panel with Research Tree, Discoveries, Upgrades and Milestones views. Generate a large scrollable, category-filtered dependency tree from stable research definitions and prerequisites; do not duplicate the asset catalogue or hand-author a parallel tree. Reuse existing previews, focus and scrolling patterns, with readable mobile navigation and a list fallback.",
-              "Allow the player to choose a research field only, never a specific building, upgrade or technology. Initial configurable fields: Rides, Commercial, Scenery & Theming, Facilities, Engineering and Infrastructure. Show empty fields as unavailable with a reason. Nodes are inspectable, not selectable as research targets. Show funding, team capacity, effective output, progress, breakthrough chance and waiting reasons; wire actual work in RES-05, not fake progress.",
-              "Distinguish prerequisite-blocked, eligible undiscovered, researching, discovered but not acquired, acquired with unmet additional requirements, and available. Provide a discovery inbox with preview, prerequisites, blueprint acquisition fee and separate construction/installation cost. Blueprint acquisition is a player action enabled by RES-06, not automatic spending. Scientists can continue working while discoveries wait for purchase.",
-              "Keep implemented locked items in their correct build category, with real model previews, name, footprint, construction cost and unmet requirements. Clicking opens node or milestone details, not placement; favorites honor the same locks. Distinguish locked implemented assets from Coming later placeholders. Reuse the Assets Codex and all/any evaluator; main-menu Codex shows static requirements without invented park state. Refresh in place after discovery, acquisition or milestone updates; preserve existing starter availability."
-            ]
-          },
-          {
-            "id": "gpt-park-research-centre",
-            "title": "Phase 4 — Research Centre & scientist recruitment (RES-04)",
-            "items": [
-              "Reuse the existing placeable Research Centre (stable asset ID research_centre, 6×4 tiles, Facilities → Staff, always available). Its model, description, frontage, construction and maintenance are already implemented; do not recreate them or change its footprint. Add three scientist posts through existing facility, staffing and inspector contracts. The inspector shows assigned scientists, occupied posts, qualifications and operational status; it opens the same global Research panel as the flask button.",
-              "Reuse SCIENTIST-01 recruitment already enabled in v0.5.129: five stable applicants covering all qualification levels, hiring costs, distinctive uniforms, shared roster, needs, walking, lounge and persistence. Add qualification-linked recurring wages through the shared staff finance system when available; no separate payroll or duplicate recruitment. Scientists physically occupy valid lab posts before contributing in RES-05. Reuse existing job reservations and path graph; coordinate with Major Plan 4 Phase 6C.",
-              "Keep Recruitment Centre and Research Centre free of research or milestone gates. Support multiple centres with one shared active research field and one active discovery per park initially. Extra occupied posts contribute to the common effort, not duplicate research. Validate construction, frontage, safe move/deletion, recruitment, saves and desktop/mobile placement. This phase establishes building and recruitment only, not actual research work."
-            ]
-          },
-          {
-            "id": "gpt-park-research-work",
-            "title": "Phase 5 — Category research, funding & random breakthroughs (RES-05)",
-            "items": [
-              "Define discoverable technologies by stable ID, title, description, field, optional subcategory, difficulty/work requirement, selection weight, discovery prerequisites, acquisition fee and rewards. Automatically select an eligible undiscovered technology within the chosen field using weighted randomness; players cannot choose individual targets or reroll them. Persist the selected target and work. On discovery, automatically continue to another eligible technology even if earlier blueprints remain unpurchased. Pause with a clear reason when a field is exhausted or prerequisites are unmet; never rediscover the same ID.",
-              "Accumulate research points from elapsed park time and scientists physically working at completed, connected, operational centres. Sum eligible occupied-post contributions with illustrative five-level skill multipliers 0.70, 0.85, 1.00, 1.25, 1.50. More scientists and better qualifications advance progress and the breakthrough curve faster. En-route, absent or resting staff contribute nothing; reuse shared assignments, reservations and breaks and coordinate with Major Plan 4 Phase 6C.",
-              "Introduce adjustable recurring funding, separate from wages and later blueprint fees: Off/Low/Standard/High/Intensive, illustrative daily costs $0/$50/$150/$300/$600 and output multipliers 0/0.65/1/1.30/1.60. Costs and multipliers are tunable. Prorate funding over actual funded working park time with a saved accumulator and existing finance integration; do not charge idle or exhausted fields, double-charge on reload, overspend cash or silently research for free. Pause if unfunded or unaffordable. No mandatory upfront fee to start scientific discovery.",
-              "Combine steady research points with increasing probability of an early breakthrough, using a configurable bounded curve with zero or very low chance early and guaranteed discovery at full work. Roll only at persisted funded-work checkpoints, e.g. one cumulative funded working park day with positive work, not per frame or on load. Persist checkpoint index and deterministic per-park random state; switching fields, funding, speed or saving/loading cannot create extra rolls. No offline wall-clock research.",
-              "Allow field changes while retaining each field's selected technology, accumulated work and checkpoint state; resume when returning, never reroll. Keep one active field/discovery initially. Paused clock, no staff, loss of operational access, no funds or lab demolition stop work without loss. Store discovered IDs separately from acquired blueprint IDs; preserve existing completed research semantics or explicitly migrate legacy state without revoking legitimate permanent grants. Discovery alone cannot grant build rights for a paid blueprint.",
-              "Keep definitions in assets/progression/ and work, funding, selection and breakthroughs in focused simulation/progression/ modules. Use bounded event/elapsed-time updates and shared model facade; no per-frame research scans. Test weighted selection, exhaustion, multiple labs, qualification/funding rates, no staff/funds, field switching, seeded checkpoints, guaranteed completion, save/load and accelerated time."
-            ]
-          },
-          {
-            "id": "gpt-park-research-02",
-            "title": "Phase 6 — Blueprint acquisition & first discoverable assets (RES-06)",
-            "items": [
-              "Implement the second stage: the player may Acquire Blueprint after discovery, paying a one-time park-wide fee for engineering plans, manufacturing rights and supplier arrangements. Validate discovery, any declared purchase prerequisites and available cash; deduct exactly once and persist the acquired ID atomically. Explicit zero-cost blueprints are supported; default acquisition is manual, not automatic spending. Unpurchased discoveries can wait indefinitely while research continues.",
-              "Use the shared requirement evaluator’s explicit acquired-blueprint references, e.g. blueprint:unlock_ferris_wheel, distinct from research discovery. Preserve existing research reference semantics or migrate with compatibility tests. Discovery prerequisites may depend on earlier discoveries; build availability may require acquired blueprints, independent milestones or all/any combinations. Keep permanent grants, acquisition, operational status and construction affordability distinct.",
-              "Enable acquisition for the discoverable Ferris wheel ($1,200 blueprint, $4,200 construction). Verify milestone-only and blueprint-plus-milestone rules with test assets; leave additional live gated content for later catalogue expansion. Allow one blueprint to grant several assets. Preserve all existing starter assets; acquired designs allow repeat construction at the normal per-building price, not a free building. No shipping delay initially. Reuse real models, registry and shared capabilities.",
-              "Connect tree/inbox purchases, locked build cards and Codex to authoritative purchase and placement validation. Test purchase before discovery, insufficient cash, repeated clicks, saves, independent parks, shared blueprints, milestone-only and combined gates, direct/favorite/bulk placement bypasses and permanent availability after lab removal or falling attendance."
-            ]
-          },
-          {
-            "id": "gpt-park-research-upgrades",
-            "title": "Phase 7 — Upgrade discoveries, blueprint registry & building inspector (RES-07)",
-            "items": [
-              "Apply the same two-stage research lifecycle to upgrades: scientists discover a design in Engineering or another declared field, the player acquires its blueprint once per park, then pays to install it on each eligible building. No targeted upgrade research or duplicate research engine. Define stable upgrade IDs, compatible assets/capabilities, acquisition reference, milestone requirements, installation cost, duration, effects and mutually exclusive groups in assets/progression/upgrades.js. Reserve explicit park-wide scope for later.",
-              "Expose an Upgrades section in the existing building inspector with undiscovered, discovered/not acquired, acquired/other requirement unmet, available, installing and installed states. Show current/proposed stats and separate blueprint and installation prices; link to shared tree or discovery inbox. Save installed IDs and active work per building and preserve during relocation. Acquisition is reusable, installation affects only that building.",
-              "Use a shared effective-stat calculation over existing ride/service/maintenance definitions. Validate effect keys and compatibility, keep baseline assets, prices and old buildings unchanged, and apply effects only when installation completes. Test eligibility, persistence, duplicate acquisition/installation, same-type building independence, incompatible choices and no premature stat effects."
-            ]
-          },
-          {
-            "id": "gpt-park-research-03",
-            "title": "Phase 8 — First discovered retrofit & mechanic installation (RES-08)",
-            "items": [
-              "Pilot Skyloop quicker-loading technology through normal autonomous Engineering discovery, one-time blueprint acquisition, and optional paid retrofit of each compatible ride. Suggested effect: 20% faster boarding, subject to balance. Use shared research, acquisition, upgrade and effective-stat systems, not Skyloop-specific research logic.",
-              "Connect installation to Major Plan 4 Phase 6B mechanic work orders. Stop admissions, finish active rides and safely resolve queues; use an owned refit shutdown reason without clearing manual, breakdown or hazard closures. Mechanic travels to site, installs and leaves safely; show progress and entrance marker. Reopen only if prior state and access permit. Preserve paid cost and progress through interruptions, cancellation policy, demolition and saves. Timed alternative only in an explicit staffing-disabled mode.",
-              "Test distinct discovery, acquisition and installation costs, no double charges, no effects before completion, no stranded guests/staff, interrupted work, saved refits and multiple copies. Scientists may continue other discoveries during mechanic installation."
-            ]
-          },
-          {
-            "id": "gpt-park-research-04",
-            "title": "Phase 9 — Research branches, meaningful choices & advanced prerequisites (RES-09)",
-            "items": [
-              "Expand the tree with branching discovery prerequisites and alternatives such as reinforced machinery reducing wear versus faster boarding, plus optional food service or seating improvements. Players choose broad research fields, inspect branches and choose which discoveries to purchase or incompatible upgrades to install; they never target individual discoveries.",
-              "Use the shared all/any evaluator for staged discovery chains, acquired-blueprint and milestone gates; declare dependency type explicitly. Validate cycles and dead ends and distinguish prerequisites from operating conditions and affordability. Optional park-wide improvements require explicit global scope and shared modifier API, not accidental stacking.",
-              "Use visitor demand from Major Plan 2 to recommend broad fields and already-discovered blueprints, without auto-spending or changing the player's field. Reserve scientist specializations, laboratory equipment/capacity upgrades and multiple simultaneous research fields for future extensions. Test branching, exhaustion, meaningful choices and balanced effects."
-            ]
-          },
-          {
-            "id": "gpt-park-research-06",
-            "title": "Phase 10 — Signature discoveries, economy balancing & verification (RES-10)",
-            "items": [
-              "Add signature late-game technologies such as a lantern-lit garden railway through a category discovery chain, one-time blueprint acquisition and suitable milestone. Expand real content across rides, scenery, facilities, shops, attractions and infrastructure through the shared registries. Balance scientist wages, recurring funding, difficulty, breakthroughs, acquisition, construction/installation, operating costs and land expansion; all sample values are tunable.",
-              "Review attainable milestones against actual visitor limits before enabling stretch targets such as 1,000 concurrent guests. Ensure starter parks can earn money and hire scientists without unavailable assets. Compare low/high funding and small/large teams; avoid indefinite waits or runaway costs. Preserve discoveries, acquired blueprints and permanent availability through attendance drops, demolition, future catalogue changes and old saves.",
-              "Run seeded end-to-end checks for weighted discovery, qualification, funding and probability curves, guaranteed completion, checkpoint replay, category switching, discovery backlog, acquisition/construction/installation separation, duplicate charge/reward prevention, combined requirements, refit safety, breaks, pause/speed, independent parks, desktop/mobile and offline reload. Document recipes for fields, technologies, blueprints, milestones, asset requirements and upgrades. Report measured performance and browser verification; keep unimplemented phases planned."
-            ]
-          }
-        ]
-      },
-      {
-        "id": "gpt-park-staff",
-        "title": "Major Plan 4 — Staff, Facilities & Park Operations",
-        "description": "Hire janitors, mechanics and scientists, and give them the staff facilities they need. Reuse Major Plan 2’s needs, happiness, routing and service foundations.",
-        "phases": [
-          {
-            "id": "gpt-park-staff-01",
-            "title": "Phase 1 — Staff foundation and starter crew",
-            "items": [
-              "Start new parks paused and unstaffed. Build a Recruitment Centre, hire the first mechanics and let them roam public paths or patrol two connected tiles. Give workers stable IDs and use the existing path graph and park clock. Add ride attendants and work posts in a later pass.",
-              "Use Major Plan 2 Phase 1’s shared needs and happiness rules with staff-specific activity rates. Show hunger, happiness, walking pace and patrol status in a corner inspector. Add stamina, rest and work assignments in later passes."
-            ]
-          },
-          {
-            "id": "gpt-park-staff-02",
-            "title": "Phase 2 — Staff Lodge and rest breaks",
-            "items": [
-              "Build a small Staff Lodge with four staff-only seats. Tired workers finish their current task, walk to a free seat, recover energy, then return to their assignment. Show occupancy and who is on break.",
-              "Reuse Plan 2’s resting activity, shared facilities and seat reservations as they become available. Keep the Lodge’s seat data compatible with that interface. A full or disconnected Lodge should prompt a clear warning and a retry without stranding workers."
-            ]
-          },
           {
             "id": "gpt-park-staff-03",
-            "title": "Phase 3 — Recruitment Office and qualifications",
+            "title": "Phase 1 — Shared staff wages & recruitment completion (OPS-01)",
             "items": [
-              "Add a Recruitment Office with a short applicant list. Show role, trainee or qualified status, hiring cost and wages. Recruit ride attendants, janitors, mechanics and scientists. Explain which tasks each qualification unlocks.",
-              "Recruit into the same roster used by the starter crew. Save hires and budgets, prevent double charges, and keep onboarding playable from a new or existing park."
+              "Extend the existing Recruitment Centre, role registry, roster and qualification system with recurring qualification-linked wages for every hired role. Use one park-time payroll ledger, separate from one-time hiring fees and research funding. Save accrued payroll, prevent repeat charges after reload and define clear insufficient-funds behavior without negative cash or unpaid work exploits.",
+              "Complete the remaining recruitment UI information (wages, duties and qualification requirements); keep unimplemented roles as previews until they have genuine jobs. Preserve existing mechanics, janitors, scientists, portraits, candidate IDs, recruitment costs, saved hires and the shared staff inspector. Test hiring, dismissal, paused/accelerated time, wages and old saves."
             ]
           },
           {
             "id": "gpt-park-staff-04",
-            "title": "Phase 4 — Staff toilets and welfare",
+            "title": "Phase 2 — Staff welfare & facilities (OPS-02)",
             "items": [
-              "Add a Staff Facilities block with a staff-only toilet and handwashing area. Use the same need-relief service contract as Plan 2 guest amenities, with staff eligibility and separate occupancy.",
-              "Workers use a reachable facility between safe tasks, relieve toilet need and return to work. Show whether the issue is full facilities, disconnected access or too much walking."
+              "Introduce staff-only toilet/handwashing and appropriate food/drink relief using the existing needs and facility-service contracts; reuse the working Staff Lounge for rest. Give staff a separate occupancy/reservation policy and reachable access, without mixing guest and staff queues or duplicating needs logic.",
+              "Workers seek relief between safe jobs, preserve interrupted assignments and return through the shared dispatcher. Handle full/disconnected facilities and display practical warnings. Test welfare, safe breaks, access loss, dismissal, saved needs and mobile inspection."
             ]
           },
           {
             "id": "gpt-park-staff-05",
-            "title": "Phase 5 — Shifts, end-of-shift and coverage",
+            "title": "Phase 3 — Shifts, ride attendants & coverage (OPS-03)",
             "items": [
-              "Start with two simple shift presets. At shift end, workers finish safely, check out at the Staff Lodge and leave through the gate. Stagger breaks and show upcoming coverage gaps in the Staff roster.",
-              "An unattended ride finishes its current cycle and suspends admissions if staffing is enabled on that ride. Restore normal operation when qualified coverage returns. Handle route loss and save/load during handovers."
-            ]
-          },
-          {
-            "id": "gpt-park-staff-06",
-            "title": "Phase 6A — Janitors and park cleaning",
-            "items": [
-              "Give janitors litter collection, overflowing-bin emptying and public toilet cleaning jobs. Start with automatic assignment to reachable jobs. Add optional work zones once the basic loop works.",
-              "Use one shared job list with a reservation per task, route checks and reassignment after breaks or path changes. Surface neglected areas in the roster. Reuse Plan 2’s comfort and happiness effects for dirty guest areas."
+              "Add two simple shift presets, staggered breaks, safe handover, staff checkout at the lounge and departure through the gate. Persist schedules and use the existing clock, roster, routing and job reservations. Off-shift or absent staff cannot perform work; define payroll treatment consistently with OPS-01.",
+              "Enable ride attendants through the existing recruitment system and a stationary job provider. Pilot optional staffed operation using declared ride capabilities: finish current cycles and suspend admissions when qualified coverage is missing; restore operation only when other shutdown and access requirements permit. Do not force staffing onto existing automatic rides or erase manual, hazard, breakdown or retrofit closures. Test shift changes, access loss, breaks and saved assignments."
             ]
           },
           {
             "id": "gpt-park-staff-construction",
-            "title": "Phase 6B — Mechanics, construction and breakdowns",
+            "title": "Phase 4 — Mechanic construction & preventative maintenance (OPS-04)",
             "items": [
-              "Mechanics build placed buildings and rides. Pilot with Skyloop’s existing staged construction, then extend it through the same construction jobs. Show assigned crew, progress and why work is waiting. Keep the existing timed flow for parks with staffing disabled.",
-              "Mechanics also inspect, maintain and repair facilities and rides. Prioritize breakdowns over new work, finish or safely resolve any active ride cycle before repairs, and reopen only if the ride was previously open and has valid access. Preserve unfinished jobs on shift changes and save/load.",
-              "Use a Maintenance Depot for dispatch once the work loop is stable. Reuse the same jobs to install Major Plan 3 ride refits."
+              "Extend the existing shared mechanic job registry with mechanic-led staged construction (pilot Skyloop), preventative inspection/maintenance and facility repairs. Reuse existing construction stages, condition, ride repair and retrofit providers; do not recreate automatic breakdown repairs or paid retrofit installation.",
+              "Give urgent breakdowns priority over nonurgent work while preserving exclusive building reservations and safe guest/worker access. Show assigned crew, progress and waiting reasons; retain a deliberate timed construction option for parks with staffing disabled. Preserve work across shifts, reassignment and saves, protect active work from unsafe edits, and never remove unrelated shutdown reasons.",
+              "Introduce a Maintenance Depot only after the new jobs work; use it for dispatch through the existing routing and reservation system. Test multiple jobs and buildings, interruptions, mixed repair/retrofit/construction priorities, demolition policy and save/load."
             ]
           },
           {
-            "id": "gpt-park-staff-research",
-            "title": "Phase 6C — Scientists and the Research Lab",
+            "id": "gpt-park-staff-06",
+            "title": "Phase 5 — Janitors, litter & cleanliness (OPS-05)",
             "items": [
-              "SCIENTIST-01 recruitment foundation is implemented in v0.5.129. Coordinate with Major Plan 3 RES-04 and RES-05 for the remaining Research Centre and shared job provider, using existing scientists, routing, reservations and lounge/break systems. Integrate and verify the same implementation rather than creating a second lab, recruitment system, panel or research engine.",
-              "Only eligible scientists physically occupying posts at connected operational centres contribute to the single active category-based discovery effort. Use RES-05 qualification rates, funding, breakthrough checkpoints and saved targets rather than a second project engine. Preserve work across breaks, access loss, removal, field switching and saves. Default gameplay requires staffed research; an explicit staffing-disabled mode may offer a deliberate alternative. RES-06 owns blueprint acquisition; discovery alone does not grant build rights for paid blueprints."
+              "Enable waste generation and disposal through the shared Waste disposal tag, usable bins and facility occupancy. Add litter, bin capacity/overflow and toilet cleanliness as bounded, persistent or derived state; use existing visitor comfort and happiness effects when areas become dirty.",
+              "Give already-recruitable janitors shared job providers for litter collection, bin emptying and toilet cleaning. Reserve jobs once, use reachable routes and safe reassignment after breaks or access changes; add optional work zones only after the basic loop is reliable. Show neglected areas without introducing per-frame park scans. Test waste, full bins, multiple janitors, removed targets and save/load."
             ]
           },
           {
             "id": "gpt-park-staff-07",
-            "title": "Phase 7 — Staff happiness and development",
+            "title": "Phase 6 — Staff happiness, training & retention (OPS-06)",
             "items": [
-              "Build on Plan 2’s shared happiness effects. Rest, manageable workloads and good facilities help staff recover. Repeatedly missed breaks or heavy workloads lower happiness gradually. Show the main reason in the worker inspector.",
-              "Try one Training Centre course that promotes a trainee to qualified. Keep the first consequences to visible work and retention trends with a grace period before a worker resigns."
+              "Extend the existing shared needs, mood, rest and work state with visible effects from workload, missed breaks, welfare, pay and shifts. Show the main reason for changing morale without duplicating the needs engine.",
+              "Pilot a Training Centre course that improves qualification using shared recruitment/role data and the job system. Preserve stable worker IDs, route safety and saved training progress; reflect qualification changes in wages, research output and eligible jobs. Add clear retention warnings and a grace period before resignation, with safe assignment cleanup. Test interactions with shifts, payroll, staffing and active work."
+            ]
+          },
+          {
+            "id": "gpt-park-research-04",
+            "title": "Phase 7 — Research branches & meaningful upgrades (RES-09)",
+            "items": [
+              "Expand the existing autonomous field-based research tree with branching discovery, acquired-blueprint and milestone prerequisites and meaningful alternatives such as reinforced machinery versus faster loading. Add reusable service/seating improvements where corresponding consumers and retrofit site adapters exist. Use the completed RES-07/08 registry, stat, visual, purchase and mechanic systems; no new research engine or individual project targeting.",
+              "Implement the remaining RES-UI-03 branching visual tree and RES-VIS-01 lab visual polish using shared previews, anonymous undiscovered nodes, dependency links, and existing occupied-post state. Keep mobile navigation and list fallback; decorative lab motion must be bounded and optional.",
+              "Validate cycles, dead ends and incompatible upgrades; distinguish permanent unlocks, installation requirements, operating conditions and costs. Recommend broad fields or discovered designs from visitor demand without auto-spending. Any park-wide effect requires explicit global scope and a shared modifier API. Reserve multiple simultaneous fields and scientist specializations for later expansion; test branching, exhaustion, choices and saved work."
             ]
           },
           {
             "id": "gpt-park-staff-08",
-            "title": "Phase 8 — Staff dashboard and balance",
+            "title": "Phase 8 — Unified staff & operations dashboard (OPS-08)",
             "items": [
-              "Add compact views for staffing coverage, wages, happiness, queues for staff facilities and overdue jobs. Use a small set of practical alerts for the player to act on.",
-              "Test a small starter park and a larger mixed park. Exercise full facilities, disconnected paths, removal of a workplace, shift handovers, pause and speed changes, saved assignments and mobile/offline play. Stagger worker decisions and reuse route caches."
+              "Extend the existing staff roster and inspector rather than replacing them. Add compact coverage, wage totals, welfare occupancy, morale, training, construction/repair/retrofit/cleaning queues and overdue work views. Reuse registered job metadata and existing research/finance data; provide actionable alerts and location shortcuts.",
+              "Use bounded aggregate updates, not per-frame UI rebuilds or full world scans. Keep desktop and portrait mobile layouts usable. Test shift handovers, disconnected facilities, job reassignment, saved state, pause/speed changes and keyboard/focus behavior."
+            ]
+          },
+          {
+            "id": "gpt-park-research-06",
+            "title": "Phase 9 — Signature discoveries, economy & integrated verification (RES-10)",
+            "items": [
+              "Add signature late-game technologies (e.g. a lantern-lit garden railway) through the existing shared progression and asset registries. Expand real discoveries across rides, shops, scenery, facilities and infrastructure; keep starter assets available and permanent legitimate grants intact. Use reachable milestones; the 1,000-concurrent-visitor target remains a future stretch goal until measured capacity supports it.",
+              "Balance one unified economy: staffing wages, research funding, hiring, blueprint acquisition, construction, retrofit/maintenance, visitor income and land. Compare small and large teams, low/high funding and a starter versus mature park; avoid runaway costs and impossible prerequisites.",
+              "Run integrated seeded regression and desktop/mobile/offline checks for existing research/blueprint/retrofit systems plus new payroll, welfare, shifts, staffing, construction, cleaning, training and dashboard features. Cover interruption, access loss, duplicate charges, independent parks, saves, old saves, pause/speed, visitor safety and performance. Document actual verification and authoring recipes; keep outstanding features planned."
             ]
           }
         ]
@@ -9517,7 +9407,7 @@ const GAMES = [
             "title": "CORE-02 — Staff roles & reusable job providers",
             "items": [
               "Extend and verify JANITOR-01’s existing staffRoles/staffCandidates, role IDs, uniforms, recruitment, shared navigation and saves. Do not recreate these foundations. Make job-provider registration extensible beyond the existing ride repair provider; declare role eligibility, priority, target/access, safe start, duration, progress, completion and cancellation. Make repair duration policies and severity configurable, preserving existing mechanic defaults.",
-              "Use the existing mechanic repair and janitor role as regression examples. Support future toilet work, security, research and tour jobs through the same dispatcher; do not implement new gameplay jobs in this technical pass. Preserve legacy candidate IDs, active jobs, staff needs, patrols, lounge use, roster and safe route/closure behavior. Coordinate with Major Plan 4 and JANITOR-02."
+              "Use the existing mechanic repair and janitor role as regression examples. Support future toilet work, security, research and tour jobs through the same dispatcher; do not implement new gameplay jobs in this technical pass. Preserve legacy candidate IDs, active jobs, staff needs, patrols, lounge use, roster and safe route/closure behavior. Coordinate with Major Plan 3 OPS-05."
             ]
           },
           {

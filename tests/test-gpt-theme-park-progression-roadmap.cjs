@@ -3,18 +3,17 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=path.join(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
 const games=vm.runInNewContext(read('arcade/catalog.js')+'\nGAMES'),g=games.find(g=>g.id==='gpt-theme-park');
 const plan=g.ideas.find(p=>p.id==='gpt-park-research'),roadmap=read('games/gpt-theme-park/ROADMAP.md');
-assert(plan);assert(plan.title.startsWith('Major Plan 3'));assert(roadmap.includes(plan.title));
-assert(roadmap.includes('**7 of '+plan.phases.length+' phases implemented** · `gpt-park-research`'));
+assert(plan);assert(plan.title.startsWith('Major Plan 3'));assert(!g.ideas.some(p=>p.id==='gpt-park-staff'));
+assert(!roadmap.includes('## Major Plan 4 — Staff, Facilities & Park Operations'));
+const start=roadmap.indexOf('## '+plan.title),end=roadmap.indexOf('### Skyloop perimeter',start);
+assert(start>=0&&end>start);const section=roadmap.slice(start,end);
 const ids=Array.from(plan.phases,p=>p.id);assert.equal(new Set(ids).size,ids.length);
-for(let i=1;i<=6;i++)assert(ids.includes('gpt-park-research-0'+i));
-for(const [i,p] of plan.phases.entries()){assert(p.items.length>=2);assert(roadmap.includes('### '+p.title));assert(roadmap.includes('**'+(i<7?'Implemented':'Planned')+'** · `'+p.id+'`'));for(const item of p.items)assert(roadmap.includes('- '+item));}
-const staff=g.ideas.find(p=>p.id==='gpt-park-staff').phases.find(p=>p.id==='gpt-park-staff-research');
-for(const item of staff.items)assert(roadmap.includes('- '+item));
-assert(plan.phases[0].items.some(s=>s.includes('unlockRequirements')&&s.includes('all')&&s.includes('any')));
-assert(plan.phases.some(p=>p.items.some(s=>s.includes('1,000-concurrent-visitor example is a future stretch milestone'))));
-assert.equal(plan.phases.length,10);
-assert(plan.phases[2].items.some(s=>s.includes('never a specific building')));
-assert(plan.phases[4].items.some(s=>s.includes('guaranteed discovery')&&s.includes('random state')));
-assert(plan.phases[5].items.some(s=>s.includes('blueprint:unlock_ferris_wheel')));
-assert(plan.phases[6].items.some(s=>s.includes('once per park')&&s.includes('install')));
-console.log('Progression roadmap: stable phase IDs, mirrored prompts and shared staff dependencies passed.');
+const headings=[...section.matchAll(/^### (.+)\n\n\*\*(Planned|Implemented)\*\* · `([^`]+)`/gm)];
+assert.equal(headings.length,plan.phases.length);
+assert(section.includes('**'+headings.filter(m=>m[2]==='Implemented').length+' of '+plan.phases.length+' remaining phases implemented** · `gpt-park-research`'));
+for(const [i,p] of plan.phases.entries()){assert(p.items.length>=2);assert.equal(headings[i][1],p.title);assert.equal(headings[i][3],p.id);for(const item of p.items)assert(section.includes('- '+item));}
+for(const id of ['gpt-park-staff-03','gpt-park-staff-04','gpt-park-staff-05','gpt-park-staff-construction','gpt-park-staff-06','gpt-park-staff-07','gpt-park-research-04','gpt-park-staff-08','gpt-park-research-06'])assert(ids.includes(id),id);
+for(const id of ['gpt-park-staff-01','gpt-park-staff-02','gpt-park-staff-research','gpt-park-research-foundation','gpt-park-research-05','gpt-park-research-01','gpt-park-research-centre','gpt-park-research-work','gpt-park-research-02','gpt-park-research-upgrades','gpt-park-research-03'])assert(!ids.includes(id),'Retired phase '+id);
+assert(section.includes('RES-01–08'));assert(section.includes('shared job dispatch'));assert(section.includes('1,000-concurrent-visitor'));assert(section.includes('one staff dispatcher'));
+assert(g.ideas.some(p=>p.title.startsWith('Major Plan 5')),'Unrelated plan numbering preserved');
+console.log('Merged research/operations roadmap: active phase parity, stable IDs, retired tasks and existing plan numbering passed.');
