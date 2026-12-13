@@ -33,3 +33,20 @@ assert.equal(chunks.sync([entry(other,'new queue or paving dependency')],'high:1
 assert.equal(chunks.sync([entry(other,'new queue or paving dependency')],'low:1',build).rebuilt,1);
 const draws=[];chunks.draw(m=>draws.push(m));assert.equal(draws.length,1);chunks.clear();assert.equal(chunks.size,0);
 console.log('Static chunk cache local updates, dependency changes, whole-footprint ownership, removals, quality invalidation and disposal passed.');
+
+const zoomChunks=Chunks.create({upload(fn){const id=++serial;fn();return {id}},release(m){disposed.push(m.id)}});
+const zoomEntries=Array.from({length:56},(_,i)=>entry({id:'tree',x:(i%8)*8,z:Math.floor(i/8)*8}));
+const budget={layout:1,limit:Chunks.PROFILE_LIMIT};
+assert.equal(zoomChunks.sync(zoomEntries,'low',build,budget).rebuilt,56);
+let z=zoomChunks.sync(zoomEntries,'high',build,budget);assert.equal(z.rebuilt,1);assert.equal(z.profileRebuilt,1);assert.equal(z.pending,55);
+const stillVisible=[];zoomChunks.draw(m=>stillVisible.push(m));assert.equal(stillVisible.length,56);
+z=zoomChunks.step(build);assert.equal(z.pending,54);
+z=zoomChunks.sync(zoomEntries,'low',build,budget);assert.equal(z.rebuilt,1);assert.equal(z.pending,1);
+assert.equal(zoomChunks.step(build).pending,0);
+z=zoomChunks.sync(zoomEntries,'high',build,budget);assert.equal(z.pending,55);
+const edited=zoomEntries.slice();edited[10]=entry(edited[10].b,'changed');
+z=zoomChunks.sync(edited,'high',build,budget);assert.equal(z.rebuilt,1);assert.equal(z.profileRebuilt,0);assert.equal(z.pending,54);
+let steps=0;while(zoomChunks.pending){z=zoomChunks.step(build);assert(z.rebuilt<=Chunks.PROFILE_LIMIT);steps++}assert.equal(steps,54);
+assert.equal(zoomChunks.sync(edited,'high',build,{...budget,layout:2}).rebuilt,56);
+zoomChunks.clear();assert.equal(zoomChunks.pending,0);assert.equal(zoomChunks.size,0);
+console.log('Zoom profile transition budget, old-mesh visibility, reversal, immediate edits and reset passed.');

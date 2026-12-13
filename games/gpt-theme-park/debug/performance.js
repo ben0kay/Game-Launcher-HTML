@@ -27,7 +27,7 @@ const ParkPerformance=(()=>{
    minFps:intervals.length?round(1000/intervals.at(-1)):null,peakFps:intervals.length?round(1000/intervals[0]):null,
    p95FrameMs:intervals.length?round(intervals[Math.ceil(intervals.length*.95)-1]):null,cpuMs:round(cpu),
    maxFrameMs:intervals.length?round(intervals.at(-1)):null,peakUploadMiB:round(samples.reduce((max,s)=>Math.max(max,s.uploadBytes??0),0)/1048576),
-   placementEvents:placementEvents.map(e=>({kind:e.kind,ms:round(e.ms),stages:Object.fromEntries(Object.entries(e.stages).map(([k,v])=>[k,round(v)]))})),placementRebuilds:rebuilds,staticChunks:latest?.staticChunks??0,staticChunksRebuilt:sum(samples,s=>s.staticChunksRebuilt??0),staticChunksRemoved:sum(samples,s=>s.staticChunksRemoved??0),staticChunksPeakRebuilt:samples.reduce((max,s)=>Math.max(max,s.staticChunksRebuilt??0),0),
+   placementEvents:placementEvents.map(e=>({kind:e.kind,ms:round(e.ms),stages:Object.fromEntries(Object.entries(e.stages).map(([k,v])=>[k,round(v)]))})),placementRebuilds:rebuilds,staticChunks:latest?.staticChunks??0,staticChunksRebuilt:sum(samples,s=>s.staticChunksRebuilt??0),staticChunksRemoved:sum(samples,s=>s.staticChunksRemoved??0),staticChunksPeakRebuilt:samples.reduce((max,s)=>Math.max(max,s.staticChunksRebuilt??0),0),staticProfileChunksRebuilt:sum(samples,s=>s.staticProfileChunksRebuilt??0),staticProfileChunksPeakRebuilt:samples.reduce((max,s)=>Math.max(max,s.staticProfileChunksRebuilt??0),0),staticProfileChunksPending:latest?.staticProfileChunksPending??0,
    timingsMs:Object.fromEntries(Object.entries({...values,other}).map(([k,v])=>[k,round(v)])),
    people:latest?.people??0,eligiblePeople:latest?.eligiblePeople??0,culledPeople:latest?.culledPeople??0,visiblePeople:latest?.visiblePeople??0,characterTriangles:latest?.characterTriangles??0,
    lodHighPeople:latest?.lodHighPeople??0,lodMediumPeople:latest?.lodMediumPeople??0,lodLowPeople:latest?.lodLowPeople??0,
@@ -94,7 +94,7 @@ const ParkPerformance=(()=>{
    if(!enabled())return;
    const data=profiler.report??(profiler.latest&&{...profiler.latest,configuration:getConfig()});
    if(!data){notice.textContent='No samples yet';return}
-   const text='GPT Theme Park PERF-07A.2\n'+JSON.stringify(data,null,2);
+   const text='GPT Theme Park PERF-07A.2 zoom\n'+JSON.stringify(data,null,2);
    try{await navigator.clipboard.writeText(text);notice.textContent='Report copied'}catch{
     const area=el('textarea');area.value=text;area.readOnly=true;host.append(area);area.select();notice.textContent='Copy the selected report manually';
    }
