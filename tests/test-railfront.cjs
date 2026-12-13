@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),base='../games/railfront-gpt/';
-for(const p of ['core/config','world/route','world/terrain','train/state','rendering/mesh','rendering/railway','rendering/scenery','rendering/chunks','rendering/materials','rendering/stream','content/releases','train/cab','rendering/camera'])require(base+p+'.js');
+for(const p of ['core/config','world/route','world/terrain','train/vehicles','train/state','train/physics','train/controls','rendering/mesh','rendering/railway','rendering/scenery','rendering/chunks','rendering/materials','rendering/stream','content/releases','train/cab-labels','train/instruments','train/cab-controls','train/cab','rendering/camera'])require(base+p+'.js');
 const R=globalThis.Rail,C=R.config;
 assert.equal(R.route.definition.end-R.route.definition.start,16384);
 assert.equal(R.terrain.height(0,100),0);
@@ -53,3 +53,31 @@ for(const type of ['grass','gravel']){
 const m=R.mesh.builder();m.bevelBox(0,0,0,1,1,1,.1,[.4,.5,.6]);m.tube([0,0,0],[0,1,0],.2,.1,12,[.3,.4,.5]);assert(m.finish().every(Number.isFinite));
 const spawn=R.chunks.desired({x:.46,z:.36});const total=spawn.reduce((n,d)=>n+R.chunks.build(d.x,d.z,d.lod).vertices.byteLength,0);assert(total<C.maxBytes);
 console.log('Railfront organic vegetation, textures, beveled primitives and revised geometry budget pass.');
+
+const sim=(t,seconds)=>{for(let i=0;i<Math.round(seconds*60);i++)R.physics.step(t);};
+const drive=R.train.create();
+assert.equal(drive.consist.mass,120000);
+assert.equal(drive.engine,'off');assert.equal(drive.brake,1);
+R.physics.setThrottle(drive,8);sim(drive,2);assert.equal(drive.speed,0);
+R.physics.toggleEngine(drive);sim(drive,1);assert.equal(drive.engine,'starting');assert.equal(drive.speed,0);
+sim(drive,2);assert.equal(drive.engine,'running');assert.equal(drive.throttle,0);
+R.physics.setBrake(drive,0);sim(drive,2);assert.equal(drive.brakeApplied,0);
+R.physics.setThrottle(drive,8);sim(drive,1);assert(drive.speed>0&&drive.speed<2);
+sim(drive,9);const speed=drive.speed;assert(speed>5&&speed<20);assert(drive.distance>0);
+const hud=R.instruments.readout(drive);assert.equal(hud.speed,Math.round(speed*3.6));
+R.physics.toggleEngine(drive);sim(drive,.1);assert(drive.speed>0);assert.equal(drive.engine,'off');
+sim(drive,5);assert(drive.speed>0);
+R.physics.setBrake(drive,1);sim(drive,.1);assert(drive.speed>0);
+sim(drive,45);assert.equal(drive.speed,0);assert.equal(drive.brakeApplied,1);
+const solo=R.train.create(),heavy=R.train.create(['diesel-01','coach-01','coach-01']);
+for(const t of [solo,heavy]){R.physics.toggleEngine(t);sim(t,3);R.physics.setBrake(t,0);sim(t,2);R.physics.setThrottle(t,8);sim(t,10);}
+assert.equal(heavy.consist.mass,204000);assert(heavy.speed<solo.speed);
+const boundary=R.train.create();Object.assign(boundary,{distance:R.route.definition.end-800,speed:25,engine:'running',throttle:8,brake:0,brakeApplied:0});sim(boundary,120);
+assert(boundary.endProtection);assert.equal(boundary.speed,0);assert(boundary.distance<R.route.definition.end);
+const ctrlTrain=R.train.create(),ctrlCamera=R.camera.create();R.camera.update(ctrlCamera,ctrlTrain,16/9);
+for(const d of R.controls.definitions){const p=R.controls.project(ctrlCamera,ctrlTrain,d);assert.equal(R.controls.pick(ctrlCamera,ctrlTrain,p.x,p.y)?.id,d.id);}
+assert.equal(R.controls.pick(ctrlCamera,ctrlTrain,0,.9),null);
+R.controls.change(ctrlTrain,'throttle',99);assert.equal(ctrlTrain.throttle,8);R.controls.change(ctrlTrain,'brake',-.3);assert.equal(ctrlTrain.brake,0);
+const key=R.cabControls.key(ctrlTrain);R.controls.activate(ctrlTrain,'engine');assert(key!==R.cabControls.key(ctrlTrain));assert(R.cabControls.build(ctrlTrain).every(Number.isFinite));
+const clock=R.physics.clock(),clockTrain=R.train.create();assert.equal(clock.advance(clockTrain,100),0);assert.equal(clock.advance(clockTrain,200),6);clock.reset();assert.equal(clock.advance(clockTrain,90000),0);
+console.log('Railfront fixed-step driving, engine interlock, coasting, braking, heavier consists, route protection, pick volumes and instruments pass.');

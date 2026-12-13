@@ -1,6 +1,13 @@
 'use strict';
 (function(R){
  R.releases=Object.freeze([
+  {version:'0.3.0',date:'2026-12-13',title:'Interactive diesel locomotive & train physics',notes:[
+   'Mouse hover identifies actual 3D engine button, throttle and brake controls; left click or drag to operate, right drag to look.',
+   '120 tonne diesel-electric locomotive, engine startup delay, eight throttle notches, traction and power limits, rolling/air resistance and gradual service braking.',
+   'Consist-based vehicle mass and brake force, fixed-step route motion and automatic end-of-line braking protection.',
+   'Working analogue speed and brake gauges, live digital speed display, animated physical levers and engine indicator.',
+   'Static landscape buffers remain streamed; dynamic cockpit geometry updates only when visible readings change.'
+  ]},
   {version:'0.2.0',date:'2026-12-13',title:'Natural countryside & locomotive graphics',notes:[
    'Smoothed terrain geometry and lighting, layered natural grass coloration and mipmapped grass and gravel textures.',
    'Mixed broadleaf and conifer trees with irregular crowns, tapered trunks, distance detail and near-track grass tufts.',

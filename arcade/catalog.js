@@ -10597,22 +10597,26 @@ const GAMES = [
     "title": "Railfront GPT",
     "platform": "gpt",
     "category": "Simulation",
-    "description": "Look out of a detailed locomotive cab onto a vast streamed countryside with natural vegetation, textured terrain and railway.",
+    "description": "Operate a diesel locomotive with mouse-controlled cab instruments and levers, on a vast GPU-rendered countryside railway.",
     "file": "games/railfront-gpt/index.html",
     "sourcePath": "games/railfront-gpt",
     "roadmapPath": "games/railfront-gpt/ROADMAP.md",
     "guidePath": "games/railfront-gpt/AGENTS.md",
     "theme": "railfront-gpt",
-    "updatedAt": "2026-12-13T19:47:00Z",
-    "summary": "Look around a stationary 3D locomotive cab on a raised gravel railway. A deterministic 16.384 km square countryside with smoothly shaded terrain, textured grass and gravel, mixed trees and atmospheric skies streams nearby chunks with three scenery detail levels. Start Game loads the world with progress; the main menu includes version history. Desktop-only initial foundation; driving and interactive controls are future work.",
+    "updatedAt": "2026-12-13T20:00:00Z",
+    "summary": "Start a diesel-electric locomotive, release its brake and drive along a straight 16.384 km railway through a streamed countryside. Actual 3D controls and live gauges use fixed-step traction, power limits, resistance and braking. The initial train is a single locomotive; no carriages or reverse gear yet. Desktop only, with a start menu and release history.",
     "infoStats": [
       {
         "value": "16.384 km",
         "label": "Route length"
       },
       {
-        "value": "128 m",
-        "label": "Chunk width"
+        "value": "120 t",
+        "label": "Locomotive mass"
+      },
+      {
+        "value": "8",
+        "label": "Throttle notches"
       },
       {
         "value": "3",
@@ -10621,12 +10625,19 @@ const GAMES = [
     ],
     "contents": [
       {
+        "title": "Driving and cab",
+        "items": [
+          "Engine — Mouse hover and left click to start/stop; startup takes 2.5 seconds.",
+          "Throttle and service brake — Drag physical handles up/down; eight throttle notches and gradual brake application.",
+          "Instruments — Live analogue speed/brake gauges and digital speedometer; modeled control labels.",
+          "Camera — Right drag to look, R resets, L or middle click optionally locks mouse, Escape releases.",
+          "Physics — 120 t locomotive, force and power limits, rolling/air resistance, gradual acceleration and braking, fixed 60 Hz simulation and end-of-line protection."
+        ]
+      },
+      {
         "title": "Cab and controls",
         "items": [
-          "First-person view — Actual 3D windshield, side windows, console, levers and instruments.",
-          "Mouse — Inverted Y by default, pointer lock or drag, R resets view, Escape releases.",
-          "Main menu — Start Game loads the map; return releases world resources; What's New displays version history.",
-          "Cab presentation — Beveled metal panels, angled desk, circular gauges, stationary digital speed readout, rounded controls and wipers."
+          "Main menu — Start Game loads the map; return releases world resources; What's New displays version history."
         ]
       },
       {
@@ -10641,7 +10652,7 @@ const GAMES = [
       {
         "title": "Current scope",
         "items": [
-          "Stationary prototype — No train movement, interactive driving controls or other camera modes yet."
+          "One powered locomotive — Flat forward-only track; future carriage mass/brake aggregation is implemented, but carriages, reversing and coupled train physics are not yet gameplay features."
         ]
       }
     ],
@@ -10663,7 +10674,8 @@ const GAMES = [
             "id": "rail-03",
             "title": "RAIL-03 — Train motion",
             "items": [
-              "Introduce fixed-step traction and braking, route-distance motion, interactive controls and live instruments."
+              "Initial v0.3.0 implementation: fixed-step traction, resistance and gradual braking, engine start/stop, mouse-operated throttle/brake, working instruments and consist mass foundation on the straight line.",
+              "Remaining: reverse/reverser, grades and curves after RAIL-02, carriage rendering and coupler/brake propagation, engine audio and physics calibration."
             ]
           },
           {

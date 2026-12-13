@@ -22,30 +22,10 @@
   const a=[-1.20,2.07,-.72],b=[1.20,2.07,-.72],c=[1.20,2.28,-1.25],d=[-1.20,2.28,-1.25];
   m.quad(a,d,c,b,[.32,.37,.35],6);m.tri(a,[-1.20,2.07,-1.25],d,trim,6);m.tri(b,c,[1.20,2.07,-1.25],trim,6);
   bevel(.36,2.27,-1.31,1.27,.31,.25,.045,rubber,8);
-  function gauge(x,y,z,r,angle){
-   m.tube([x,y,z-.035],[x,y,z],r*1.12,r*1.12,32,metal,2);
-   m.tube([x,y,z],[x,y,z+.012],r,r,32,[.07,.09,.09],8);
-   const face=z+.014;
-   for(let i=0;i<=24;i++){
-    const t=(-225+i*270/24)*Math.PI/180,outer=r*.86,inner=r*(i%4===0?.62:.75),w=i%4===0?.004:.002;
-    const p=(rr,off)=>[x+Math.cos(t)*rr-Math.sin(t)*off,y+Math.sin(t)*rr+Math.cos(t)*off,face];
-    m.quad(p(inner,-w),p(outer,-w),p(outer,w),p(inner,w),cream,7);
-   }
-   const t=angle*Math.PI/180; m.tri([x-.009,y-.009,face+.002],[x+.009,y+.009,face+.002],[x+Math.cos(t)*r*.76,y+Math.sin(t)*r*.76,face+.002],[.90,.36,.18],7);
-   m.tube([x,y,face],[x,y,face+.004],r*.075,r*.075,12,metal,2);
-  }
-  gauge(-.04,2.27,-1.169,.12,-135);gauge(.29,2.27,-1.169,.095,45);
-  bevel(.69,2.27,-1.165,.37,.20,.025,.012,[.055,.11,.105],8);
-  m.box(.69,2.27,-1.148,.31,.14,.008,[.07,.16,.14],7);
-  // Seven-segment stationary speed readout, actual geometry.
-  const segs=[[0,.042,.032,.006],[0,-.042,.032,.006],[-.019,.021,.006,.032],[.019,.021,.006,.032],[-.019,-.021,.006,.032],[.019,-.021,.006,.032]];
-  for(const x of [.65,.71])for(const [dx,dy,w,h] of segs)m.box(x+dx,2.28+dy,-1.142,w,h,.003,[.48,.88,.64],7);
-  for(let i=0;i<5;i++){const x=-.42+i*.12;bevel(x,2.125,-.86,.075,.035,.075,.013,rubber,8);m.tube([x,2.14,-.86],[x,2.16,-.86],.024,.024,12,i===0?[.74,.17,.12]:[.32,.42,.37],6);}
-  for(const [x,col] of [[-.82,[.11,.12,.12]],[.94,[.48,.12,.09]]]){
-   bevel(x,2.13,-.91,.23,.08,.34,.025,rubber,8);
-   m.tube([x,2.17,-.92],[x+.025,2.38,-.84],.021,.018,12,metal,2);
-   m.tube([x-.065,2.38,-.84],[x+.095,2.38,-.84],.041,.041,16,col,8);
-  }
+  R.instruments.staticMeshes(m);
+  R.cabControls.staticMeshes(m);
+  // Small non-interactive switch bank to the left of the engine button.
+  for(let i=0;i<3;i++){const x=-.40+i*.12;bevel(x,2.125,-.86,.075,.035,.075,.013,rubber,8);m.tube([x,2.14,-.86],[x,2.16,-.86],.024,.024,12,[.32,.42,.37],6);}
   // Windshield wiper, mounting pivot and rubber blade.
   for(const x of [-.72,.72]){
    m.tube([x,2.09,-1.395],[x,2.11,-1.34],.035,.035,12,trim,8);

@@ -9,3 +9,5 @@ Read the root AGENTS.md and Arcade, runtime and delivery standards before changi
 - The menu must not initialize WebGL or chunks. Start Game owns loading, cancellation and disposal. Worker waits must not spin the animation loop.
 
 - Visual foundations: preserve smooth terrain normals across chunk seams, material IDs, deterministic organic vegetation profiles and texture mipmaps. Reuse metric beveled panels and tapered primitives for cab detail. Keep visual-only changes out of train simulation; check screenshots and measure frame times rather than assuming realism or FPS from geometry counts.
+
+- Train simulation: vehicle catalogue and consist aggregates own mass, power, traction and brake effort; fixed 60 Hz physics owns route distance and speed. Input commands use train/controls.js, not direct geometry changes. Keep pick volumes, static meshes and dynamic instrument state aligned. Dynamic cab geometry is a separate bounded GPU batch; never rebuild terrain or the static cockpit for a gauge change. Preserve startup/braking delays, hidden-page pause and forward-end protection until a replacement route policy is implemented.

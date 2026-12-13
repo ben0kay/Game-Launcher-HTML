@@ -9,6 +9,8 @@
    function buffer(vertices){const b=gl.createBuffer();if(!b)throw Error('GPU buffer allocation failed');gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,vertices,gl.STATIC_DRAW);if(gl.getError()!==gl.NO_ERROR){gl.deleteBuffer(b);throw Error('GPU upload failed');}return b;}
    function record(vertices){return {buffer:buffer(vertices),count:vertices.length/R.mesh.stride,bytes:vertices.byteLength};}
    const cab=record(R.cab.build());owned.push(['deleteBuffer',cab.buffer]);
+   const moving=gl.createBuffer();if(!moving)throw Error('Cab control buffer allocation failed');owned.push(['deleteBuffer',moving]);
+   let movingKey='',movingCount=0,movingCapacity=0;
    const quad=buffer(new Float32Array([-1,-1,1,-1,-1,1,1,1]));owned.push(['deleteBuffer',quad]);
    stream=R.stream.create(m=>({...record(m.vertices),x:m.x,z:m.z,lod:m.lod}),m=>gl.deleteBuffer(m.buffer),wake);
    const grass=R.materials.create(gl,'grass');owned.push(['deleteTexture',grass]);
@@ -33,6 +35,14 @@
     function mesh(m){gl.bindBuffer(gl.ARRAY_BUFFER,m.buffer);for(const a of attrs)gl.vertexAttribPointer(a.loc,a.size,gl.FLOAT,false,40,a.offset);gl.drawArrays(gl.TRIANGLES,0,m.count);stats.drawCalls++;stats.triangles+=m.count/3;}
     // Opaque cab first; avoid shading landscape behind solid walls.
     const p=R.train.pose(train);gl.uniform3f(u.uOffset,p.x,p.y-R.route.definition.railTop,p.z);mesh(cab);
+    // Small dynamic cockpit batch updates only when a displayed value changes.
+    const key=R.cabControls.key(train);
+    if(key!==movingKey){
+     const vertices=R.cabControls.build(train);gl.bindBuffer(gl.ARRAY_BUFFER,moving);
+     if(vertices.byteLength>movingCapacity){movingCapacity=2**Math.ceil(Math.log2(vertices.byteLength));gl.bufferData(gl.ARRAY_BUFFER,movingCapacity,gl.DYNAMIC_DRAW);}
+     gl.bufferSubData(gl.ARRAY_BUFFER,0,vertices);movingCount=vertices.length/R.mesh.stride;movingKey=key;
+    }
+    if(movingCount)mesh({buffer:moving,count:movingCount});
     gl.uniform3f(u.uOffset,0,0,0);
     for(const m of stream.resident.values()){stats.lods[m.lod]++;if(R.camera.visible(camera,m.x,m.z))mesh(m);}
     for(const a of attrs)gl.disableVertexAttribArray(a.loc);
