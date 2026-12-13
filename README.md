@@ -1,6 +1,6 @@
 # Ben's Nexus — Games & Browser Tools
 
-A personal browser-based hub for games, applications and future tools. Ben's Arcade is the dedicated game section, with a growing collection of browser games originally created with Perchance's AI game coder. Friends can browse and play without installing anything.
+A personal browser-based hub for games, applications and future tools. Ben's Arcade is the dedicated game section, with a growing collection of Perchance and GPT-developed browser games. Friends can browse and play without installing anything.
 
 **Homepage:** https://ben0kay.github.io/Game-Launcher-HTML/
 
@@ -104,6 +104,8 @@ Each playable game is a separate HTML file containing its own gameplay code, int
 Follow the complete [game-integration standard in AGENTS.md](AGENTS.md). Every new game should receive a catalogue entry, representative cover artwork, short description, category, detailed grouped Info profile, relevant quick statistics, supplied Perchance editor links, correct update timestamp, noscript link and README inventory entry. Inspect the export and verify the integration before committing to main. Preserve existing gameplay and saves.
 
 ## Arcade browsing and game information
+
+Arcade has All, GPT and Perchance collection tabs, independent of genre, search, favourites, development tags and sorting. Planned concepts remain Developer Mode only. GPT developer tools expose registered source, roadmap and contributor-guide links; Perchance entries retain their editor links. Catalogue source files live in `arcade/catalog/` by platform, with `order.json` preserving the stable default order and `perchance-development.json` storing the existing editor mapping. Edit the source files, then run `node arcade/sync-catalog.cjs` to regenerate the compatible `arcade/catalog.js` bundle; `node core/check.cjs` detects drift. Game URLs, IDs, saves and Ideas keys are unchanged.
 
 - Cinematic generated or owner-approved key art is the default cover standard (see AGENTS.md). Store optimized local WebP assets in `assets/covers/<game-id>.webp` and register the `cover` field. Seventeen earlier games have registered cinematic artwork with SVG fallbacks; DemonStar Rebuild also has a locally stored 480 × 270 cinematic WebP preview with its original SVG fallback retained. Neon Requiem and Snooker 3D use distinct inline SVG fallbacks until cinematic WebP files can be uploaded.
 

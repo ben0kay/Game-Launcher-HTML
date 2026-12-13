@@ -1,0 +1,510 @@
+[
+  {
+    "id": "deep-earth",
+    "title": "Deep Earth: Mining & Haulage",
+    "category": "Simulation",
+    "planned": true,
+    "file": null,
+    "theme": "deep-earth",
+    "description": "Planned physical underground mining and hauling simulator — excavate tunnels, load trucks, process ore and reach the Primordial Vein.",
+    "summary": "Planned concept, not yet playable. Begin with a small drill/hauler and abandoned claim; build a physical excavation, transport and processing operation across increasingly deep geological layers. Reach the Primordial Vein and complete the main discovery, then operate and expand indefinitely.",
+    "contents": [
+      {
+        "title": "Proposed mining & transport",
+        "items": [
+          "Physical excavation — Seeded layered deposits, survey tools and conserved loose-material piles.",
+          "Haulage — Manual or assigned drill, loader and truck jobs; finite payloads, tunnels, gradients, traffic and shafts.",
+          "Processing — Surface crushers, separators, smelters and linked stockpiles; real throughput and economics."
+        ]
+      },
+      {
+        "title": "Proposed progression",
+        "items": [
+          "Mine development — Fleet dispatch, infrastructure, rail, ventilation, deep-crust engineering and advanced metallurgy.",
+          "Final discovery — Reach and sample the Primordial Vein; certify the mine and continue sandbox operations."
+        ]
+      },
+      {
+        "title": "Development plans",
+        "items": [
+          "Campaign — 12 ordered phases.",
+          "Optional expansions — 22 independent content packs."
+        ]
+      }
+    ],
+    "ideas": [
+      {
+        "id": "deep-earth-campaign",
+        "title": "Main Game — From First Claim to the Primordial Vein",
+        "description": "12 ordered phases from first playable version to complete campaign and endless postgame.",
+        "preamble": "Deep Earth: Mining & Haulage is an original mobile-friendly standalone HTML mining/logistics simulator with physical excavation, finite vehicle payloads and real material movement. Phase 1 creates the game; later phases extend existing modules. Preserve visual identity, versioned saves, data-driven catalogues, cached topology-aware routing, bounded simulation and mass conservation. Keep manual and automated operation viable, avoid forced check-ins or irreversible offline losses, and implement only the requested phase. Verify the affected loop and standalone export.",
+        "phases": [
+          {
+            "id": "campaign-01",
+            "title": "Phase 1 — First mining claim and playable hauler",
+            "items": [
+              "Create Deep Earth: Mining & Haulage as a standalone HTML/CSS/JS game with a warm industrial illustrated 2D side-on cutaway, touch-first landscape or portrait responsive viewport, pinch/pan or buttons, large contextual controls and no external engine dependency. Start on a small abandoned claim with a combined drill/hauler, surface ore hopper, repair shed, $500 operating cash and a shallow copper/coal deposit.",
+              "Build a seeded finite tile/chunk world with material ID, hardness, mass, ore grade, excavation state and stable coordinates. Excavate selected reachable adjacent tiles, generate a real loose-material pile, load it into a finite-capacity hauler, drive through connected tunnels to a surface unload bay and sell weighed ore. Support tap destination and manual directional controls; show cargo tonnes, speed, battery/fuel, job and route. No teleporting mined materials into surface inventory.",
+              "Separate data, world simulation, vehicle tasks, routing, material ledger, UI and versioned save. Use a fixed/bounded simulation step with timestamp-based idle accounting only for safe assigned tasks; no full physics catch-up. Add unique localStorage key, autosave, export/import and seed persistence. Provide a guided first load/delivery and recovery tow if stuck or broke.",
+              "Deliver only the playable foundation: 3–4 materials, one vehicle, one shallow map and one first contract. Verify touch at 360px, desktop, path invalidation after excavation, mass conservation, capacity, unload once, save/reload and recovery."
+            ]
+          },
+          {
+            "id": "campaign-02",
+            "title": "Phase 2 — Geology and exploration",
+            "items": [
+              "Add a data-driven geology catalogue with overburden, coal seams, copper, iron, limestone and silver-bearing rock; generate believable layered strata, veins and pockets with bounded seed parameters. Keep initial ore reachable and never require guessing a hidden tile to progress.",
+              "Implement fog of war, sample drilling, surface geological map and affordable scanner with range and confidence. Survey results reveal ore estimates, not exact guaranteed values. Add drill core collection and a survey log; show depth, hardness, grade, approximate tonnage and access route.",
+              "Add mining permits tied to depth bands and authored milestones, not random-only drops. Balance ore yield per excavated tonne and travel time; keep valuable ores tied to real deposits rather than spawning in inventory.",
+              "Verify seeded determinism, map reload, boundaries, drill exhaustion, no unreachable mandatory vein and consistent ore mass."
+            ]
+          },
+          {
+            "id": "campaign-03",
+            "title": "Phase 3 — Specialized mining machinery",
+            "items": [
+              "Introduce separate excavators, loaders and haul trucks, beginning with compact diesel/electric models and a small tracked drill. Define reusable vehicle catalogue fields for dimensions, turn radius, grade limit, cargo capacity, bucket size, drilling rate, speed, fuel/charge and purchase cost.",
+              "Represent excavation, loose piles, loading, transport and dumping as distinct validated jobs. A loader transfers a limited bucket from a real pile into a selected hauler; do not duplicate reserved loads or allow overcapacity. Keep the original starter combined vehicle useful in narrow tunnels.",
+              "Implement tap-to-assign and optional manual control, visible loading animation, route preview and clear reasons for blocked work. Add garage with vehicle purchase, upgrade, resale and recovery. Introduce simple wear/servicing only during active work, no catastrophic loss while offline.",
+              "Test mixed fleet jobs, concurrent loading, reversing, obstruction, equipment footprint/grade restrictions, truck resale with cargo and stuck-vehicle recovery."
+            ]
+          },
+          {
+            "id": "campaign-04",
+            "title": "Phase 4 — Tunnel construction and road logistics",
+            "items": [
+              "Create route graph derived from actual passable excavated corridors; support ramps, junctions, passing bays, staging areas and surface roads. Avoid expensive per-vehicle full-world pathfinding; cache routes by vehicle class/topology revision and recalculate on meaningful changes.",
+              "Add reusable construction jobs for clearing, widening, road surfaces, tunnel lights and support beams. Use clear footprint and gradient previews. Keep stability a forgiving capacity/efficiency issue, with repairable closures rather than random permanent destruction.",
+              "Model traffic through reservations or lane/segment capacity with queue indicators, priority at junctions and recovery for deadlocks. Do not simulate every rock particle. Add heat map for congestion, delivery time and route length, and allow player to inspect blocked sections.",
+              "Milestone: construct a reliable two-way route to the first bedrock seam and transport a contract load. Test one-way loops, shared narrow segments, ramp limits, topology edits and no deadlock at unload bay."
+            ]
+          },
+          {
+            "id": "campaign-05",
+            "title": "Phase 5 — Surface processing and economics",
+            "items": [
+              "Build a compact physical surface yard with weighbridge, stockpiles, hopper, crusher, washer, separator and smelter. Stations have finite input/output buffers, capacities, recipes, power use and configurable queues; materials move through explicit delivery or conveyor links.",
+              "Define ore grade and recovery, tailings, concentrate and refined metal as separate items with conservation accounting; show throughput, bottleneck, cost per tonne and profit. Keep selling raw ore profitable early; refined goods reward investment without infinite buy/sell arbitrage.",
+              "Add contracts with delivery quantities, grade requirements and flexible due dates; mandatory campaign orders cannot expire permanently. Include repair, fuel, electricity and basic operating costs; prevent insolvency lockout via starter recovery contract.",
+              "Test processing chains, full buffers, disconnected links, partial deliveries, cancellation, duplicate payout and save/reload during jobs."
+            ]
+          },
+          {
+            "id": "campaign-06",
+            "title": "Phase 6 — Fleet dispatch and automation",
+            "items": [
+              "Implement central dispatch with recurring tasks: excavate marked area, load from pile, haul to stockpile, resupply, service and return to garage. Define job state machine, reservations, priority, compatible equipment and deterministic cancellation/retry.",
+              "Allow route templates, assigned vehicle groups, minimum/maximum stock targets and pause per vehicle. Show fleet utilization, tonnes/hour, queue lengths, fuel/charge and actionable warnings; support jump to vehicle on tap.",
+              "Advance offscreen production only through bounded aggregate processing that respects available material, route throughput, station capacity, resources and storage. For uncertain or interrupted routes pause rather than fabricate deliveries. No compulsory timers or login penalties.",
+              "Milestone: sustain a small automatic extraction-to-sale loop for several minutes. Stress-test 20 vehicles, contention, job invalidation, offline reconciliation, pause and mobile frame rate."
+            ]
+          },
+          {
+            "id": "campaign-07",
+            "title": "Phase 7 — Shafts, hoists and deep access",
+            "items": [
+              "Unlock shaft sinking, lift cages, loading pockets and underground transfer stations at defined depth milestones. Lift trips have payload, travel time, loading and unloading queues; distinguish equipment cages from bulk ore hoists.",
+              "Permit vertical access only through valid built shafts, ramps or designed transfer routes. Introduce electric locomotives or rail carts for long corridors; reuse the dispatch and route graph with mode-specific compatibility.",
+              "Add depth-dependent power, lighting and ventilation demand as understandable overlays with safety margins. Inadequate service slows or pauses affected work and offers recovery; never destroy a mine because the game was closed.",
+              "Test multi-stage truck-to-hoist-to-surface routes, queues, interrupted power, stranded vehicle return, capacity reconciliation and throughput comparison with ramps."
+            ]
+          },
+          {
+            "id": "campaign-08",
+            "title": "Phase 8 — Crystal caverns and rare deposits",
+            "items": [
+              "Open a distinct cavern depth band with natural voids, crystal clusters, quartz, cobalt, nickel and gemstone pockets. Preserve physically connected access; use reinforced bridges or alternate ramps over gaps. Introduce core samples and selective mining to protect high-grade deposits.",
+              "Add specialized cutters, electric loaders and compact articulated haulers with meaningful tradeoffs, not just linear stat upgrades. Add sorting and gemstone cutting stations using existing processing jobs and inventory.",
+              "Introduce authored discoveries from abandoned survey logs and progressively reveal the Primordial Vein hypothesis. Add collectible specimens and optional exploration detours. Ensure required discoveries are deterministic and reachable.",
+              "Test cavern geometry, route restrictions, rare material yields, selective excavation, equipment compatibility and progression without grinding random gems."
+            ]
+          },
+          {
+            "id": "campaign-09",
+            "title": "Phase 9 — Industrial mine complex",
+            "items": [
+              "Expand the surface yard and underground depots with modular power generation, substations, conveyors, rail transfer and maintenance workshops. Add power routing as network capacity, not per-electron simulation; provide clear deficit priorities and reserve policies.",
+              "Add advanced processing for steel, copper wire, alloy components and drill parts using a directed recipe graph. Enable player-produced infrastructure components while retaining market purchase fallback. Establish multi-tier contracts for industrial clients.",
+              "Add operator scheduling as optional capacity bonuses, workshop queues and planned maintenance; no management micromanagement required for every driver. Introduce financial statements and project cost previews.",
+              "Milestone: complete a high-tonnage automated contract with stable positive margin. Audit bottlenecks, recipe cycles, maintenance/fuel costs, inventory reservations and scalability."
+            ]
+          },
+          {
+            "id": "campaign-10",
+            "title": "Phase 10 — Deep crust engineering",
+            "items": [
+              "Unlock deep crust rock formations with high hardness, geothermal heat, water seepage and rare-earth-bearing deposits. Add coolant, drainage pumps, reinforced linings and advanced drilling heads through existing infrastructure definitions.",
+              "Represent hazards as forecastable operating constraints with visible zone overlays; equipment automatically stops safely if conditions exceed limits and can be recovered. Do not add combat or sudden catastrophic offline events.",
+              "Require a deep access project with staged survey, shaft/ramp construction, supply depot and cooling capacity. Provide multiple valid layouts and no mandatory premium vehicle. Expand geologist reports with expected extraction/haul economics.",
+              "Test heat/water recovery, interrupted infrastructure, deep evacuation, ore routing and full progression from lower-tier machinery."
+            ]
+          },
+          {
+            "id": "campaign-11",
+            "title": "Phase 11 — The Primordial Vein",
+            "items": [
+              "Create a deterministic final geological expedition unlocked by deep-access milestones and survey evidence, not pure wealth. Reveal a spectacular cavern with an ancient mineral formation, multiple extraction sites and engineered access challenge. Keep a practical industrial tone; the discovery is geological, not a combat boss.",
+              "Require an integrated operation: selective drilling, transport of several real sample loads, processing/analysis and delivery to a research consortium. Let the player solve routing with trucks, shafts or rail; provide milestone checklist and reserve required samples.",
+              "Finish with a commissioned mine certification, discovery plaque and visual surface celebration. Award unique blueprint/cosmetic and repeatable high-value contracts; do not reset the world or remove existing machinery.",
+              "Test the complete campaign, no inaccessible mandatory sample, exact-once completion and the ability to continue mining after the ending."
+            ]
+          },
+          {
+            "id": "campaign-12",
+            "title": "Phase 12 — Endless operations and release audit",
+            "items": [
+              "Unlock sandbox concessions and optional mastery goals for logistics efficiency, rare minerals, processing diversity and sustainable operations. Add new seeded claims through a reusable region schema, with shared company ledger and independent map state; no mandatory prestige.",
+              "Polish mobile controls, job filters, route inspector, undo for planning, bulk orders, accessibility, reduced motion, tutorial and glossary. Provide save slots and explicit reset confirmation.",
+              "Audit ore mass conservation, transport/processor throughput, price floors, fuel/wear, power and offline cap. Benchmark a large mine with chunked rendering and bounded active simulation; profile dispatch/routing rather than assuming performance.",
+              "Validate fresh-to-finale save progression, migrations, reload while hauling/processing, multiple-tab claims, no stuck critical jobs and offline export. Keep optional expansion ideas separate until the core is stable."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "deep-earth-expansions",
+        "title": "Optional Content & Expansion Updates",
+        "description": "22 modular optional updates; implement only after their relevant campaign foundations.",
+        "preamble": "Deep Earth: Mining & Haulage is an original mobile-friendly standalone HTML mining/logistics simulator with physical excavation, finite vehicle payloads and real material movement. Phase 1 creates the game; later phases extend existing modules. Preserve visual identity, versioned saves, data-driven catalogues, cached topology-aware routing, bounded simulation and mass conservation. Keep manual and automated operation viable, avoid forced check-ins or irreversible offline losses, and implement only the requested phase. Verify the affected loop and standalone export. This is an optional expansion, not a mandatory campaign gate. Reuse the relevant implemented foundations and preserve all existing progression.",
+        "phases": [
+          {
+            "id": "expansion-01",
+            "title": "Phase 1 — Expanded vehicle catalogue",
+            "items": [
+              "Add compact articulated trucks, rigid dumpers, battery haulers, tracked loaders and heavy drills with distinct size/grade/turn limits and operating costs; use the existing vehicle schema and upgrade slots, compare payload per route-hour and preserve the starter vehicle.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-02",
+            "title": "Phase 2 — Vehicle customization workshop",
+            "items": [
+              "Add tires/tracks, battery packs, engine/drill head, bucket and dump-bed modules, paint and decals; constrain compatibility by chassis, preview tradeoffs and disallow removing cargo capacity below current load.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-03",
+            "title": "Phase 3 — Underground rail networks",
+            "items": [
+              "Extend rail with switches, sidings, train consists and ore wagons; reserve track blocks, support scheduled loading/unloading and deadlock-safe recovery. Compare rail with truck costs.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-04",
+            "title": "Phase 4 — Conveyor and ore pass networks",
+            "items": [
+              "Add belt segments, splitters, mergers, vertical ore passes and surge bins with finite throughput, clear direction and material filters. Use explicit conserved transfer and backpressure.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-05",
+            "title": "Phase 5 — Water management and washing",
+            "items": [
+              "Add sumps, water tanks, recirculating washer, filter press and water consumption; model zone capacity and reusable water, avoid fluid simulation. Provide safe restart after shortages.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-06",
+            "title": "Phase 6 — Ventilation and electric fleet",
+            "items": [
+              "Add fan ducts, air quality zone budgets and charging depots; model electrification as lower ventilation demand with charge logistics. Keep warnings predictive and recovery safe.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-07",
+            "title": "Phase 7 — Rare gemstones and lapidary",
+            "items": [
+              "Add gem types, clarity/size grades and a cutting workshop; use deterministic veins, explicit grade/yield and specimen collection. Balance value against haul/processing time.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-08",
+            "title": "Phase 8 — Advanced metallurgy",
+            "items": [
+              "Add alloy chains, casting, rolling and specialty parts through existing recipes; show source/usage graph, batch jobs and market alternatives. Audit cycles and margins.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-09",
+            "title": "Phase 9 — Geothermal energy",
+            "items": [
+              "Introduce deep heat exchangers, coolant loops and surface generators as modular power infrastructure; tune heat availability and net power without simulating fluid particles.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-10",
+            "title": "Phase 10 — Mine surveying instruments",
+            "items": [
+              "Add seismic surveys, probe drills and geological cross-sections with confidence bands; make upgrades reduce uncertainty and reveal hidden veins without invalidating seed persistence.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-11",
+            "title": "Phase 11 — Multiple mining concessions",
+            "items": [
+              "Add new seeded regions with unique terrain, deposits and permit goals; company fleet transfer takes time and costs, preserve per-site saves and distinguish shared inventory from in-transit cargo.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-12",
+            "title": "Phase 12 — Quarry and open-pit operations",
+            "items": [
+              "Add a shallow open-pit region with benches, ramps, large trucks and crusher placement using existing topology and haul jobs. Provide slope and footprint validation.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-13",
+            "title": "Phase 13 — Remote mountain logistics",
+            "items": [
+              "Introduce a remote concession and surface road freight contracts, intermediate depots and weather-related travel variation; never strand essential supplies permanently.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-14",
+            "title": "Phase 14 — Mine rescue and recovery operations",
+            "items": [
+              "Add fictional optional repair, tow, blocked-shaft and equipment-recovery contracts using safe simulated task abstractions, with clear failure recovery and no injury spectacle.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-15",
+            "title": "Phase 15 — Reclamation and environmental restoration",
+            "items": [
+              "Add tailings storage, water recycling, revegetation and closure projects with visible scenery improvements and optional certification rewards. Preserve active mine routes and provide costs/benefits.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-16",
+            "title": "Phase 16 — Company contracts and commodity cycles",
+            "items": [
+              "Add rotating industrial buyers, bounded regional demand, long-term supply agreements and market trend charts. Protect campaign access and prevent arbitrage or unavoidable loss.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-17",
+            "title": "Phase 17 — Equipment leasing and finance",
+            "items": [
+              "Add transparent fixed-term leases, loans and repayment previews; optional rather than required, no compounding offline debt traps. Include buyout and return with cargo checks.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-18",
+            "title": "Phase 18 — Advanced dispatch dashboard",
+            "items": [
+              "Add throughput Sankey-style summaries, per-segment wait time, route comparison, stock reserve alerts and bulk assignments; optimize bounded metrics collection and keep mobile readable.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-19",
+            "title": "Phase 19 — Huge machinery and high-capacity shafts",
+            "items": [
+              "Add late-game continuous miners, giant loaders and multi-cage hoists with footprint and energy tradeoffs; require appropriate construction and retain smaller vehicles for tight corridors.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-20",
+            "title": "Phase 20 — Mine museum and discovery journal",
+            "items": [
+              "Add geological specimens, historical equipment records and optional exhibition projects. Track first discovery and unique IDs; award cosmetics rather than mandatory efficiency.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-21",
+            "title": "Phase 21 — Automation rule templates",
+            "items": [
+              "Add if-stock-below/above thresholds, alternate destinations, shift policies and priority presets over existing dispatch. Detect cyclic tasks, provide simulation preview and manual override.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          },
+          {
+            "id": "expansion-22",
+            "title": "Phase 22 — Endgame efficiency challenges",
+            "items": [
+              "Add optional seeded scenarios for maximizing delivered tonnes, reducing energy per tonne or mixed-ore contracts; separate challenge scoring from main save and never require prestige reset.",
+              "Specify costs, prerequisites, unlocks, meaningful tradeoffs and visible feedback using the existing modular data catalogues; do not create parallel inventories or duplicate simulation systems.",
+              "Implement touch-friendly controls and clear status/inspection UI, migrate existing saves without resetting, test the new loop under pause/reload and relevant capacity limits, and check that existing campaign progression still works."
+            ]
+          }
+        ]
+      }
+    ],
+    "platform": "unclassified"
+  },
+  {
+    "id": "kitchen-companion",
+    "title": "Kitchen Companion",
+    "category": "Application",
+    "planned": true,
+    "file": null,
+    "theme": "kitchen-companion",
+    "description": "Planned mobile-first recipe calculator, smart grocery list, meal planner and personal kitchen assistant.",
+    "summary": "Planned standalone Perchance application, not yet playable or registered. A compact Android-first personal kitchen companion with recipe management, sensible ingredient scaling, food checklists, a voice-dictation-friendly grocery list, and future pantry, freezer and weekly meal-prep tools. Separate from the existing Ben's Kitchen homepage recipe utility.",
+    "contents": [
+      {
+        "title": "Core application",
+        "items": [
+          "Mobile-first recipe catalog with adjustable servings, practical fractions and cooking checklists.",
+          "Smart local grocery parsing, category grid and manual review of unfamiliar items.",
+          "Personal recipes and preferences saved on-device; offline HTML and JSON backup/import."
+        ]
+      },
+      {
+        "title": "Future expansion",
+        "items": [
+          "Pantry and freezer inventories, meal suggestions, weekly planning and consolidated groceries.",
+          "Meal-prep scheduling, estimated nutrition, costs and hands-free-friendly cooking mode."
+        ]
+      }
+    ],
+    "ideas": [
+      {
+        "id": "kitchen-foundation",
+        "title": "01 — Mobile kitchen companion foundation",
+        "description": "Build the fully working starter application in one coherent initial phase.",
+        "preamble": "Build Kitchen Companion as a standalone mobile-first HTML/CSS/JavaScript utility, not a game. Prioritize Android portrait use, compact accessible layouts, real working controls, localStorage persistence with versioned data, and offline HTML export. Implement only this phase, preserve existing data and behavior, reuse modular systems, and test on phone-sized viewports and after reload. Never replace working features with mock buttons or invent unsupported nutrition or conversion data.",
+        "phases": [
+          {
+            "id": "foundation",
+            "title": "Phase 1 — Complete mobile-first recipe and grocery framework",
+            "items": [
+              "Create a polished Android-first portrait application with a sophisticated dark sage-green theme, compact two-column recipe cards, genuine food photographs or embedded image assets, small headings, safe-area-aware bottom navigation and responsive controls. Use Recipes, Groceries, Calculator, Planner and Settings. Avoid desktop-first layouts, excessive scrolling, large banners and placeholder interactions; clearly label features deferred to later phases.",
+              "Create a reusable recipe database with stable IDs, meal category, photo, ingredients with base units and rounding rules, serving count, prep/cook times, nutritional estimates, steps, storage and reheating. Implement search, filters, favorites, create/edit/duplicate/delete with validation and confirmation. Include six example recipes for healthy high-protein handheld meal prep, including sage beef and egg burritos with an omelette attached to the tortilla, chicken cheddar pockets, chicken quesadillas and oat bars.",
+              "Build an interactive recipe detail view: serving +/- and direct entry; scale whole eggs and wraps sensibly, produce to practical quarters, seasonings to measuring-spoon fractions, and weights to whole grams. Use ingredient and preparation-step checkboxes with reset and cooking timers. Include safe refrigeration/freezing and air fryer reheating guidance and estimated nutrition labels.",
+              "Implement a persistent grocery list with manual items, quantities, custom categories, edit/delete, purchase checkboxes, hide/clear purchased, and compact collapsible two-column category tiles. Add scaled recipe ingredients directly. Implement local dictionary longest-phrase parsing for comma-free phone dictation, simple quantities, aliases such as beats→beets, review queue for unfamiliar phrases and locally learned category mappings. Never silently drop unknown text.",
+              "Create standalone recipe scaling, common cooking units, Celsius/Fahrenheit, weight and volume conversion; require an ingredient density for weight-to-volume conversions and distinguish US/metric measures. Implement versioned localStorage, robust validation, JSON backup/import with preview and non-destructive recovery, and a genuinely working standalone HTML export. Add an initial Planner view for basic daily breakfast/lunch assignments, or explicitly label advanced planning as upcoming. Test touch inputs, small phones, refresh persistence, checklists, parsing and exports."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "kitchen-planning",
+        "title": "02 — Pantry, planning & meal-prep expansions",
+        "description": "Extend the working app with inventory, suggestions and an efficient weekly cooking workflow.",
+        "preamble": "Build Kitchen Companion as a standalone mobile-first HTML/CSS/JavaScript utility, not a game. Prioritize Android portrait use, compact accessible layouts, real working controls, localStorage persistence with versioned data, and offline HTML export. Implement only this phase, preserve existing data and behavior, reuse modular systems, and test on phone-sized viewports and after reload. Never replace working features with mock buttons or invent unsupported nutrition or conversion data.",
+        "phases": [
+          {
+            "id": "pantry",
+            "title": "Phase 2 — Fridge & pantry inventory",
+            "items": [
+              "Add a compact pantry/fridge registry with ingredient name, amount/unit, location, optional use-by date and notes. Support quick add, edit, consume, restock and move between locations. Match ingredients through stable normalized IDs and learned aliases; preserve ambiguous matches for review.",
+              "Add low-stock and optional expiry indicators, search and collapsible categories. Offer a deliberate grocery-to-pantry transfer when purchases are completed; never silently add inventory or subtract stock. Test partial quantities, duplicate items and persistence."
+            ]
+          },
+          {
+            "id": "suggestions",
+            "title": "Phase 3 — What can I cook?",
+            "items": [
+              "Compare recipe requirements at the selected serving count against the pantry registry. Show ready to cook, nearly ready, and missing ingredients with clear explanations; avoid treating incompatible units as equivalent or unknown stock as available.",
+              "Allow users to filter by meal, time, protein, and freezer/air fryer suitability. Add missing ingredients to groceries with a preview. Suggest substitutions only when they are explicitly defined and compatible; show allergen and nutrition changes where known."
+            ]
+          },
+          {
+            "id": "planner",
+            "title": "Phase 4 — Weekly meal planner",
+            "items": [
+              "Build a compact mobile week view with breakfast, lunch, dinner and optional snacks, date navigation, repeat meals and adjustable servings. Allow selecting saved recipes, leftovers or free-text meals. Distinguish cooking a batch from eating one portion so five burritos are not counted as five separate batches.",
+              "Store plans locally, support copying a week and editing single days, and show prep days and planned leftovers. Test date changes, replacing recipes and deleting a planned meal without deleting the original recipe."
+            ]
+          },
+          {
+            "id": "shopping",
+            "title": "Phase 5 — Combined shopping calculator",
+            "items": [
+              "Generate a grocery preview from selected meals or batch plans. Combine compatible ingredient IDs and units, apply rounding only after totaling when sensible, and offer optional subtraction of confirmed pantry stock. Show recipe contributions and distinguish optional ingredients.",
+              "Let users review quantities, resolve ambiguous units, choose categories and add to the existing grocery list. Avoid silent duplicate imports and preserve existing manually entered items and purchased flags."
+            ]
+          },
+          {
+            "id": "prep-assistant",
+            "title": "Phase 6 — Batch meal-prep assistant",
+            "items": [
+              "Create a cooking-session builder for several recipes with grouped preparation, shared chopping, equipment requirements and timers. Keep recipe-specific safety and sequencing intact; allow tasks to be reordered when compatible and checked individually.",
+              "Show a practical timeline with active versus passive cooking, configurable air fryer capacity and parallel work, not an invented precision schedule. Save session progress and allow reset or resume. Offer a final portioning and storage checklist."
+            ]
+          },
+          {
+            "id": "freezer",
+            "title": "Phase 7 — Freezer & prepared-meal inventory",
+            "items": [
+              "Track prepared meal batches by recipe, date, portions, location, storage notes and reheating instructions. Add fast Cooked batch, Eat one, Thaw and Discard actions with undo or confirmation for destructive changes.",
+              "Display remaining portions and older batches first; distinguish inventory from planned meals and link consumed portions to the planner without double counting. Support manual corrections, fridge transfers and storage guidance, and test six-burrito batch consumption across a week."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "kitchen-advanced",
+        "title": "03 — Nutrition, budgeting & cooking experience",
+        "description": "Add useful personal analytics and a focused cooking interface after core workflows are stable.",
+        "preamble": "Build Kitchen Companion as a standalone mobile-first HTML/CSS/JavaScript utility, not a game. Prioritize Android portrait use, compact accessible layouts, real working controls, localStorage persistence with versioned data, and offline HTML export. Implement only this phase, preserve existing data and behavior, reuse modular systems, and test on phone-sized viewports and after reload. Never replace working features with mock buttons or invent unsupported nutrition or conversion data.",
+        "phases": [
+          {
+            "id": "nutrition",
+            "title": "Phase 8 — Nutrition & daily meal tracking",
+            "items": [
+              "Add optional daily meal logging with calories, protein, carbs and fat per serving and day totals. Reuse recipe nutrition records and actual consumed portions; allow manual entry and clear estimates or missing values rather than assuming zero.",
+              "Build compact weekly summaries and editable personal goals without prescribing medical diets. Keep tracking optional, allow date corrections and export, and test fractional portions and repeated meals."
+            ]
+          },
+          {
+            "id": "budget",
+            "title": "Phase 9 — Grocery costs & recipe budgeting",
+            "items": [
+              "Allow users to enter grocery prices manually with package size, unit, store and date, defaulting to CAD with configurable currency. Normalize compatible units and calculate estimated batch and per-portion costs with missing-price warnings.",
+              "Show grocery trip estimates, recent price history and weekly meal budget summaries. Distinguish measured purchase totals from recipe cost estimates; do not invent live supermarket prices. Test package conversions, rounding, substitutions and manual price updates."
+            ]
+          },
+          {
+            "id": "cooking-mode",
+            "title": "Phase 10 — Focused cooking mode",
+            "items": [
+              "Create a distraction-free full-screen step viewer with readable ingredients/quantities, previous/next, step completion, independent timers and an easy exit preserving progress. Design for one-handed use and wet or messy hands; provide larger touch targets here while keeping the rest compact.",
+              "Add optional built-in browser speech synthesis for reading instructions and timer alerts, with mute and accessibility controls; degrade gracefully if speech, notifications or screen wake lock are unavailable. No external voice service required. Test background timer recovery using timestamps, reload/resume, cancellation and offline export."
+            ]
+          }
+        ]
+      }
+    ],
+    "platform": "unclassified"
+  }
+]

@@ -12,12 +12,14 @@ Read [AGENTS.md](../../AGENTS.md) first. This is the detailed workflow for new g
 
 ## 2. Standard game card — required for every new game
 
-Register one entry in the existing `GAMES` array in `arcade/catalog.js`. Use the current data schema and reuse the shared card, Info and embedded player components.
+Register one entry in the appropriate source JSON file under `arcade/catalog/`: `gpt-games.json`, `perchance-games.json`, or `unclassified-games.json`. Add its ID to `order.json` to preserve the default browsing order. Keep planned concepts in their assigned platform file, and use unclassified only when the development platform is genuinely undecided. Edit existing records and Ideas in their source file. Run `node arcade/sync-catalog.cjs` and commit the generated `arcade/catalog.js` in the same change; never hand-edit the generated bundle. The shared card, Info and embedded player components consume that bundle without a required deployment build step.
 
 | Field | Standard |
 | --- | --- |
 | `id` | Unique, stable lower-case kebab-case ID. Never change an existing ID casually. |
 | `title` | Actual game title, matching its interface. |
+| `platform` | Explicit development platform: `gpt`, `perchance`, or `unclassified`. Never infer it from the title or filename. |
+| `sourcePath`, `roadmapPath`, `guidePath` | Optional existing repository-relative paths for GPT developer links (source directory, roadmap document and contributor guide). |
 | `category` | Best-fitting primary genre. Reuse Action, Puzzle, Strategy, Survival, Simulation or Sports where appropriate; introduce a new category only when genuinely useful. |
 | `description` | One or two concise sentences describing the actual gameplay and its main distinguishing feature. |
 | `file` | Exact case-sensitive relative path under games/. |
@@ -89,7 +91,7 @@ Example (illustrative metadata only; never register this fictitious game):
 
 ## 4. Perchance developer links
 
-- For every owner-provided Perchance editor URL, match it to the correct game and register it under its stable ID in the existing `DEVELOPMENT` object.
+- For every owner-provided Perchance editor URL, match it to the correct game and register it under its stable ID in `arcade/catalog/perchance-development.json` and regenerate the bundle.
 - Preserve the exact project identifier and fragment, including `#edit` or `#edit:new`. The existing renderer prepends `https://perchance.org/`, so store the remaining path.
 - Use the existing array-of-pairs format, e.g. `"example-game": [["project-id#edit", null]]`. Multiple confirmed versions may be stored separately.
 - If no link is provided, leave it unregistered and report that it is missing. Never invent links or guess pairings silently.
@@ -99,7 +101,7 @@ Example (illustrative metadata only; never register this fictitious game):
 
 ## 4A. Developer Mode — expansion paths and ideas
 
-- Developer Mode provides an **Ideas** button for each game, independently of whether a Perchance link exists. Keep this feature out of normal public browsing; the toggle is presentation only, not access control.
+- Developer Mode provides an **Ideas** button for each game, independently of whether a Perchance link exists. GPT entries display registered GitHub source, roadmap and guide links where available, never Perchance editor controls. The All/GPT/Perchance collection selector is independent of genre, favourites, search and development tags; planned entries are counted only in Developer Mode. Keep this feature out of normal public browsing; the toggle is presentation only, not access control.
 - The Ideas dialog displays major expansion paths, then ordered phases. Any phase may declare optional `subphases: [{id, title, items, subphases?}]` in the same schema. The shared recursive renderer provides a collapsed disclosure and progress count for phases with children. Every phase/subphase has its own copy action and checkbox. Use stable sibling IDs; nested keys include ancestor IDs while top-level keys remain unchanged. Parent and child completion are independent; Mark entire plan and plan totals include all levels. Child prompts include parent titles. Never implement per-game navigation.
 - Store game-specific plans in the optional `ideas` array on its GAMES entry using `[{id: "main-expansion", title: "Main Expansion Plan", description: "Short scope", phases: [{id: "phase-1", title: "Phase 1 — Short title", items: ["Actionable requirement", "..."]}]}]`. Use stable path IDs unique within each game. Existing single-roadmap games belong inside one **Main Expansion Plan**; do not split, renumber or rewrite existing phases unless the owner requests it. New distinct directions become additional named expansion paths, not a flat list. The renderer accepts legacy flat phases as a compatibility fallback, but new edits must use the nested schema. Games without authored paths show an honest empty state.
 - Assign every phase a stable `id` unique within its expansion path (e.g. `phase-1`); keep the ID when renaming or reordering a phase. The shared Ideas interface tracks user-marked completion in localStorage under `bens-arcade-ideas-progress-v1`, keyed by game, path and phase IDs. Preserve these IDs and storage keys across updates. Show a quick clickable phase index, synchronized reversible checkboxes in the index and phase cards, plan-level completion, progress counts and return-to-index controls. Completion is manually tracked, not proof a feature works, and is local to the browser/device; do not automatically mark phases done or delete them.

@@ -1,6 +1,9 @@
 "use strict";
 const $=id=>document.getElementById(id);
-let category="All",active=null,lastFocus=null,developerMode=false;
+let category="All",active=null,lastFocus=null,developerMode=false,platformFilter="all";
+const ARCADE_PLATFORMS=[{id:"all",label:"All"},{id:"gpt",label:"GPT"},{id:"perchance",label:"Perchance"}];
+const platformLabel=g=>ARCADE_PLATFORMS.find(p=>p.id===g.platform)?.label||"Unclassified";
+function matchesPlatform(g,filter=platformFilter){return filter==="all"||g.platform===filter;}
 // Developer mode is deliberately page-local and always starts off on a fresh load.
 
 // Development status is shared repository data, never browser-local.
@@ -159,11 +162,20 @@ function renderInfoContents(g){
  }));
 }
 function openInfo(g){infoGame=g;infoPlayed=false;const art=$("info-art");art.className="cover "+(ART[g.theme]?g.theme:"generic");art.innerHTML=ART[g.theme]||"";if(g.cover){const img=el("img");img.alt="";img.decoding="async";img.addEventListener("error",()=>img.remove(),{once:true});img.src=g.cover;art.append(img);}
-$("info-category").textContent=g.category+(isPlayable(g)?"":" · Planned");$("info-title").textContent=g.title;$("info-summary").textContent=g.summary||g.description;$("info-meta").replaceChildren(gameMeta(g,true));
+$("info-category").textContent=g.category+" · "+platformLabel(g)+(isPlayable(g)?"":" · Planned");$("info-title").textContent=g.title;$("info-summary").textContent=g.summary||g.description;$("info-meta").replaceChildren(gameMeta(g,true));
 const infoTags=$("info-dev-tags");infoTags.replaceChildren();for(const stage of developmentStagesFor(g))infoTags.append(makeStageTag(stage));infoTags.hidden=!infoTags.childElementCount;
 renderInfoContents(g);
 const playable=isPlayable(g);$("info-play").hidden=!playable;if(playable)$("info-play").href=gameLaunchUrl(g);else $("info-play").removeAttribute("href");$("game-info").showModal();}
 function visibleCatalogue(){return developerMode?GAMES:GAMES.filter(g=>!g.planned);}
+function drawPlatformFilters(games){
+ const filters=$("platform-filters"),focused=document.activeElement?.dataset?.platformFilter;
+ filters.replaceChildren(...ARCADE_PLATFORMS.map(p=>{
+  const count=games.filter(g=>matchesPlatform(g,p.id)).length,b=el("button","chip",p.label+" · "+count);
+  b.type="button";b.dataset.platformFilter=p.id;b.setAttribute("aria-pressed",String(platformFilter===p.id));
+  b.setAttribute("aria-label",p.label+", "+count+" entries");b.addEventListener("click",()=>{platformFilter=p.id;render();});return b;
+ }));
+ if(focused)[...filters.children].find(b=>b.dataset.platformFilter===focused)?.focus({preventScroll:true});
+}
 function visibleCategories(games){return ["All",...new Set(games.map(g=>g.category)),"Favourites"];}
 function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
 function save(){try{localStorage.setItem(key,JSON.stringify([...favourites]));}catch{}}
@@ -311,7 +323,16 @@ $("game-ideas").addEventListener("cancel",rememberIdeasView);
 $("game-ideas").addEventListener("close",()=>{clearIdeaCopy();ideasGame=null;ideasLastPath=-1;ideasActivePath=null;ideasRefreshProgress=null;renderRecentIdeas();});
 window.addEventListener("storage",e=>{if(e.key!==ideasProgressKey&&e.key!==null)return;readIdeasProgress();if(ideasRefreshProgress)ideasRefreshProgress();else if(ideasGame&&$("game-ideas").open)renderIdeaPaths(ideasGame);});
 function makeDevelopment(g){
- const panel=el("div","dev-details");panel.append(el("span","tag","Developer tools"));const ideas=el("button","btn","Ideas");ideas.type="button";ideas.setAttribute("aria-label","Expansion ideas for "+g.title);ideas.addEventListener("click",()=>openIdeas(g));panel.append(ideas,el("span","tag","Perchance development"));
+ const panel=el("div","dev-details");panel.append(el("span","tag","Developer tools"));const ideas=el("button","btn","Ideas");ideas.type="button";ideas.setAttribute("aria-label","Expansion ideas for "+g.title);ideas.addEventListener("click",()=>openIdeas(g));panel.append(ideas);
+ if(g.platform==="gpt"){
+  panel.append(el("span","tag","GPT development"));
+  for(const [label,path,kind] of [["Source code on GitHub",g.sourcePath,"tree"],["Development roadmap",g.roadmapPath,"blob"],["Architecture / contributor guide",g.guidePath,"blob"]]){
+   if(!path)continue;const link=el("a","btn",label+" ↗");link.href="https://github.com/ben0kay/Game-Launcher-HTML/"+kind+"/main/"+path;link.target="_blank";link.rel="noopener noreferrer";panel.append(link);
+  }
+  return panel;
+ }
+ if(g.platform!=="perchance"){panel.append(el("span","small","Development platform not assigned"));return panel;}
+ panel.append(el("span","tag","Perchance development"));
  const entries=DEVELOPMENT[g.id]||[];
  if(!entries.length&&!isPlayable(g))panel.append(el("span","small","No editor link yet — planned game"));
  entries.forEach(([path,password],i)=>{
@@ -331,6 +352,7 @@ function makeDevelopment(g){
 }
 function makeCard(g){
  const card=el("article","card"), cover=el("div","cover "+(ART[g.theme]?g.theme:"generic"));
+ card.dataset.platform=g.platform;card.dataset.gameId=g.id;
  if(qolCards.art){if(ART[g.theme])cover.innerHTML=ART[g.theme];else cover.append(el("span","game-icon","✦"));
  if(g.cover){const img=el("img");img.alt="";img.loading="lazy";img.decoding="async";img.addEventListener("error",()=>img.remove(),{once:true});img.src=g.cover;cover.append(img);}}
  const fav=el("button","fav",favourites.has(g.id)?"★":"☆");fav.type="button";fav.setAttribute("aria-label","Favourite "+g.title);fav.setAttribute("aria-pressed",String(favourites.has(g.id)));fav.title="Toggle favourite";
@@ -340,9 +362,9 @@ function makeCard(g){
  const direct=el("button","btn","Embed");direct.type="button";direct.title="Play inside the launcher (optional)";direct.setAttribute("aria-label","Embed "+g.title);direct.addEventListener("click",()=>openGame(g,direct));
  const info=el("button","btn","Info");info.type="button";info.setAttribute("aria-label","Information about "+g.title);info.addEventListener("click",()=>openInfo(g));
  const meta=gameMeta(g),playedLabel=meta.querySelector(".last-played");if(playedLabel)playedLabel.dataset.playedId=g.id;
- if(isPlayable(g))actions.append(play,info,direct);else actions.append(el("span","btn play planned-label","Coming soon"),info);body.append(el("span","tag",g.category+(isPlayable(g)?"":" · Planned")),el("h3","",g.title));const stages=makeStageRow(g);if(!stages.hidden)body.append(stages);body.append(meta,el("p","",g.description),actions);if(developerMode){const dev=makeDevelopment(g);if((compact&&phoneLayout.matches)||qolMode()==="list"){const fold=el("details","dev-fold");fold.append(el("summary","","Developer tools"),dev);body.append(fold);}else body.append(dev);}qolDecorateCard(g,body,actions,fav);card.append(cover,body);return card;
+ if(isPlayable(g))actions.append(play,info,direct);else actions.append(el("span","btn play planned-label","Coming soon"),info);body.append(el("span","tag",g.category+" · "+platformLabel(g)+(isPlayable(g)?"":" · Planned")),el("h3","",g.title));const stages=makeStageRow(g);if(!stages.hidden)body.append(stages);body.append(meta,el("p","",g.description),actions);if(developerMode){const dev=makeDevelopment(g);if((compact&&phoneLayout.matches)||qolMode()==="list"){const fold=el("details","dev-fold");fold.append(el("summary","","Developer tools"),dev);body.append(fold);}else body.append(dev);}qolDecorateCard(g,body,actions,fav);card.append(cover,body);return card;
 }
-function render(){$("sort").value=sortMode;$("library").classList.toggle("mobile-compact",compact&&phoneLayout.matches);$("grid").classList.toggle("compact",compact);$("view-toggle").setAttribute("aria-pressed",String(compact));$("view-toggle").textContent=compact?(phoneLayout.matches?"View: Compact · 2 columns":"View: Compact"):"View: Large";$("developer-toggle").setAttribute("aria-pressed",String(developerMode));$("developer-toggle").textContent="Developer mode: "+(developerMode?"On":"Off");$("developer-note").hidden=!developerMode;const catalogue=visibleCatalogue();drawFilters(catalogue);drawDevelopmentFilters(catalogue);const q=$("search").value.trim().toLowerCase();const shown=catalogue.filter(g=>(category==="All"||category===g.category||(category==="Favourites"&&favourites.has(g.id)))&&matchesDevelopmentStage(g)&&[g.title,g.category,g.description,...developmentStagesFor(g).map(stage=>stage.label)].join(" ").toLowerCase().includes(q)).sort(compareGames);qolApplyLayout();$("grid").replaceChildren(...shown.map(makeCard));$("empty").hidden=shown.length>0;const playableCount=catalogue.filter(isPlayable).length,plannedCount=catalogue.filter(g=>g.planned).length;$("count").textContent=shown.length+" of "+catalogue.length+" entries";$("stats").textContent=playableCount+" games"+(plannedCount?" · "+plannedCount+" planned":"")+" · "+new Set(catalogue.map(g=>g.category)).size+" categories · No installation needed";renderRecentIdeas();}
+function render(){$("sort").value=sortMode;$("library").classList.toggle("mobile-compact",compact&&phoneLayout.matches);$("grid").classList.toggle("compact",compact);$("view-toggle").setAttribute("aria-pressed",String(compact));$("view-toggle").textContent=compact?(phoneLayout.matches?"View: Compact · 2 columns":"View: Compact"):"View: Large";$("developer-toggle").setAttribute("aria-pressed",String(developerMode));$("developer-toggle").textContent="Developer mode: "+(developerMode?"On":"Off");$("developer-note").hidden=!developerMode;const available=visibleCatalogue();drawPlatformFilters(available);const catalogue=available.filter(g=>matchesPlatform(g));drawFilters(catalogue);drawDevelopmentFilters(catalogue);const q=$("search").value.trim().toLowerCase();const shown=catalogue.filter(g=>(category==="All"||category===g.category||(category==="Favourites"&&favourites.has(g.id)))&&matchesDevelopmentStage(g)&&[g.title,g.category,g.description,platformLabel(g),...developmentStagesFor(g).map(stage=>stage.label)].join(" ").toLowerCase().includes(q)).sort(compareGames);qolApplyLayout();$("grid").replaceChildren(...shown.map(makeCard));$("empty").hidden=shown.length>0;const playableCount=catalogue.filter(isPlayable).length,plannedCount=catalogue.filter(g=>g.planned).length;$("count").textContent=shown.length+" of "+catalogue.length+" entries";$("stats").textContent=playableCount+" games"+(plannedCount?" · "+plannedCount+" planned":"")+" · "+new Set(catalogue.map(g=>g.category)).size+" categories · No installation needed";renderRecentIdeas();}
 function openGame(g,trigger){if(!isPlayable(g))return;recordPlay(g);refreshPlayed(g);active=g;lastFocus=trigger;$("playing").textContent=g.title;const url=gameLaunchUrl(g);$("direct").href=url;$("frame").title=g.title;$("library").hidden=true;$("player").hidden=false;$("frame").src=url;$("back").focus();}
 function closeGame(){if(!active)return;if(document.fullscreenElement=== $("player")&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});$("frame").removeAttribute("src");$("player").hidden=true;$("library").hidden=false;active=null;if(sortMode==="played"){const focusId=lastFocus?.getAttribute("aria-label");render();const replacement=[...$("grid").querySelectorAll("button")].find(b=>b.getAttribute("aria-label")===focusId);if(replacement)replacement.focus();}else if(lastFocus&&lastFocus.isConnected)lastFocus.focus();}
 $("sort").addEventListener("change",()=>{sortMode=$("sort").value;savePrefs();render();});
@@ -355,7 +377,7 @@ bindFreshLaunch($("info-play"),()=>infoGame,launchTracked);
 bindFreshLaunch($("direct"),()=>active,g=>{recordPlay(g);refreshPlayed(g);});
 window.addEventListener("storage",e=>{if(e.key===historyKey){readHistory();if(!$("game-info").open&&!$("game-ideas").open&&!active)render();else if(infoGame)refreshPlayed(infoGame);}});
 $("developer-toggle").addEventListener("click",()=>{developerMode=!developerMode;render();});
-$("search").addEventListener("input",render);$("reset").addEventListener("click",()=>{category="All";developmentFilter="all";$("search").value="";render();$("search").focus();});$("back").addEventListener("click",closeGame);
+$("search").addEventListener("input",render);$("reset").addEventListener("click",()=>{platformFilter="all";category="All";developmentFilter="all";$("search").value="";render();$("search").focus();});$("back").addEventListener("click",closeGame);
 
 /* Card customization — device-local appearance only. */
 const QOL_CARD_KEY="bens-arcade-card-customization-v1";

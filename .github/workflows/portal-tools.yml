@@ -8,6 +8,7 @@ on:
       - '**/*.js'
       - '**/*.cjs'
       - 'core/**'
+      - 'arcade/catalog/**'
       - 'tests/**'
       - 'docs/**'
       - 'AGENTS.md'
