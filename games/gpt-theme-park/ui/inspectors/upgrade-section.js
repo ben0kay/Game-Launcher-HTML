@@ -34,7 +34,7 @@ const ParkInspectorUpgrades=(()=>{
       ' · Installation: '+money(row.installationCost)+' · '+row.duration+' game min'];
      if(row.state==='blocked')lines.push(reasons[row.reason]??'Other requirements unmet');
      if(row.state==='installing')lines.push(row.progress+'% complete · Paid '+money(row.paidCost));
-     for(const stat of row.stats)lines.push((labels[stat.key]??stat.key)+': '+percent(stat.current)+(row.state==='installed'?'':' → '+percent(stat.proposed)));
+     for(const stat of row.stats)lines.push((labels[stat.key]??stat.key)+': '+percent(stat.current)+(row.state==='installed'?'':stat.proposed===null?' · Preview unavailable':' → '+percent(stat.proposed)));
      if(row.addsCapability)lines.push('Functional upgrade');
      if(row.addsVisual)lines.push('Visual changes on supported models');
      set(n.detail,lines.join(' · '));

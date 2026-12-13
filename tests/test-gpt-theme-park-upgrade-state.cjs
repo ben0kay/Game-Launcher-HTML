@@ -47,4 +47,11 @@ ok(state.validated('ride',{...pending,upgradeWork:{...pending.upgradeWork,paidCo
 ok(state.validated('ride',{...pending,upgradeWork:{...pending.upgradeWork,duration:0}},park.progression)===null,'Invalid duration rejected');
 ok(state.validated('ride',{installedUpgrades:['a','a']},park.progression).installedUpgrades.length===1,'Duplicate installed IDs normalize');
 ok(state.status(park,base,'a').state==='available','Other copy unaffected');
+const single=Registry.create(items,progression,{a:def('design')});
+const singleState=State.create(single,Effects.create(single),()=>({fee:120,acquired:true}),()=>false);
+ok(singleState.validated('ride',{installedUpgrades:['a','a']},park.progression).installedUpgrades.join()==='a','Dedup with single-definition catalogue');
+ok(singleState.validated('ride',{installedUpgrades:Array(1)},park.progression)===null,'Sparse ID array rejected');
+ok(state.rows(park,base).find(r=>r.id==='b').stats[0].proposed===null,'Missing prerequisite cannot show false preview');
+ok(state.rows(park,{id:'ride',installedUpgrades:['x']}).find(r=>r.id==='y').stats[0].proposed===null,'Exclusive conflict cannot show false preview');
+ok(state.rows(park,{id:'ride',installedUpgrades:['x']}).find(r=>r.id==='x').stats[0].proposed===.8,'Installed preview retains effective rate');
 console.log('RES-07D: '+count+' assertions passed.');

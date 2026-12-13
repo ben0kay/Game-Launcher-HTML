@@ -9,8 +9,13 @@ const ParkUpgradeState=(()=>{
   function validated(assetId,source,progress){
    const raw=source?.installedUpgrades,work=source?.upgradeWork;
    if(raw===undefined&&work===undefined)return {};
-   if(raw!==undefined&&(!Array.isArray(raw)||raw.length>registry.all.length||raw.some(id=>typeof id!=='string')))return null;
-   const ids=[...new Set(raw??[])].sort();
+   if(raw!==undefined&&!Array.isArray(raw))return null;
+   const unique=new Set();
+   for(const id of raw??[]){
+    if(typeof id!=='string'||!registry.get(id))return null;
+    unique.add(id);
+   }
+   const ids=[...unique].sort();
    const resolved=effects.resolve({id:assetId,installedUpgrades:ids}).installed;
    if(resolved.length!==ids.length||ids.some(id=>!owns(progress,registry.get(id)?.blueprint)))return null;
    const result=ids.length?{installedUpgrades:[...ids]}:{};
@@ -55,13 +60,15 @@ const ParkUpgradeState=(()=>{
     const s=status(park,b,d.id);
     if(s.state==='undiscovered'){hidden=true;continue;}
     const purchase=blueprintAvailability(park,d.blueprint);
-    const proposed=s.state==='installed'?current:effects.preview(b,d.id);
+    const preview=s.state==='installed'?current:effects.preview(b,d.id);
+    // A blocked dependency/exclusive choice cannot be previewed as installed.
+    const proposed=preview.installed.includes(d.id)?preview:null;
     result.push({...s,id:d.id,name:d.name,description:d.description,blueprint:d.blueprint,
      blueprintFee:purchase.fee,acquired:purchase.acquired,installationCost:d.installation.cost,
      duration:s.state==='installing'?b.upgradeWork.duration:d.installation.duration,
      paidCost:s.state==='installing'?b.upgradeWork.paidCost:null,
      progress:s.state==='installing'?Math.min(100,Math.floor(b.upgradeWork.elapsed/b.upgradeWork.duration*100)):null,
-     stats:Object.keys(d.effects.stats).map(key=>({key,current:current.stats[key],proposed:proposed.stats[key]})),
+     stats:Object.keys(d.effects.stats).map(key=>({key,current:current.stats[key],proposed:proposed?.stats[key]??null})),
      addsCapability:d.effects.capabilities.length>0,addsVisual:d.effects.visuals.length>0});
    }
    // One anonymous entry, never an ID, name, price, effect or hidden design count.

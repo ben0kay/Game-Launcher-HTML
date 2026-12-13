@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.182
+# GPT Theme Park — v0.5.183
+
+RES-07 review: installed-ID validation deduplicates before checking compatibility and rejects sparse/unknown IDs. The inspector omits proposed factors when a missing installed prerequisite or exclusive conflict prevents the upgrade from applying; it does not imply that a conflicting installation would remove existing effects. RES-08 still owns safe paid installation and staff work.
 
 QUEUE-01: `simulation/visitors/queue-patience.js` shares ride appeal with selection and calculates actual-wait tolerance from existing individual patience × (0.5 + appeal). At tolerance and every five simulation seconds afterward, abandonment probability rises from 5% to 95% with excess wait. Abandoning visitors leave the boarding FIFO immediately and follow a separate spaced reverse stream along the existing queue, lose 8 mood points once, display the existing unhappy face and avoid that ride for 30 simulation seconds after exiting. No fare is charged. Ride closure and demolition protection include the outbound stream. Full-queue approach behaviour, prices, saves and dispatch rules remain unchanged; estimated wait prediction is not implemented.
 
