@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.282
+# GPT Theme Park — v0.5.283
+
+**SHOW-02 visual polish:** Shallow curved timber apron, warm plank deck, brass fascia band, decorative footlights, richer curtains, paired side stairs and upholstered chairs. Retains 12×10 footprint, 5.8-unit height, 80 audience anchors, access, construction, duration and animation cache. Static geometry only; no added lighting passes or simulation logic. Registered geometry also feeds catalogue and viewer previews. Expanded geometry checks; live visual/performance checks pending.
 
 **CODEX-06A/B:** Known physical asset thumbnails in the Park Guide open a single full-screen rest-pose viewer. `rendering/preview.js` shares the existing geometry capture; `rendering/asset-orbit-renderer.js` uploads one model only and draws on input/resize; `ui/codex/asset-viewer.js` owns mouse/touch orbit, pinch/wheel zoom, keyboard/buttons, modal focus and resource disposal. No context or extra mesh while browsing, no continuous viewer RAF, no simulation/save changes. Preserves research concealment and static fallback. CODEX-04 remains browsing/filtering; optional animation CODEX-06C remains planned. Focused tests added; full browser/CI verification pending.
 

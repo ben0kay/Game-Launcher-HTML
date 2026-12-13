@@ -22,7 +22,7 @@ const ParkAssetDefinitions=(()=>{
  }));
  const carnivalMaintenance={wear:.8,threshold:25,cost:35};
  return [
-  {id:'open_air_stage',name:'Open-air Stage',description:'A covered outdoor performance stage with 80 audience positions, a central aisle and three automatic dancing performers.',cat:'attractions',catalogueGroup:'shows',catalogueOrder:0,w:12,h:10,cost:6500,height:5.8,
+  {id:'open_air_stage',name:'Open-air Stage',description:'A covered outdoor theatre with a rounded wooden stage, rich curtains, 80 audience positions, a central aisle and three automatic dancing performers.',cat:'attractions',catalogueGroup:'shows',catalogueOrder:0,w:12,h:10,cost:6500,height:5.8,
    capabilities:{catalogueArt:'art-open_air_stage',maintenance:'condition'},maintenanceProfile:{profile:'ordinary'},construction:{profile:'assembly',shell:8,finish:6,lift:2.4},
    lights:[{x:-7,z:-4.4,height:3.4,radius:5,strength:.23,color:'#e7c3ff'},{x:7,z:-4.4,height:3.4,radius:5,strength:.23,color:'#b6e9ff'},{x:0,z:6.5,height:1.2,radius:5,strength:.16,color:'#ffdfaa'}],
    ride:{motion:'stationary',appeal:['family','gentle'],price:4,duration:60,dispatchDelay:30,slots:stageSeats},

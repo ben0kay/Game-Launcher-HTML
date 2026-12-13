@@ -23,6 +23,19 @@ for(let i=0;i<verts.length;i+=10){
  maxY=Math.max(maxY,verts[i+1]);
 }
 assert(Math.abs(maxY-stage.height)<1e-6,'authored height must match static geometry');
+const at=(x,y,z)=>{for(let i=0;i<verts.length;i+=10)if(Math.abs(verts[i]-x)<1e-6&&Math.abs(verts[i+1]-y)<1e-6&&Math.abs(verts[i+2]-z)<1e-6&&verts[i+7]>.99)return true;return false;};
+assert(at(0,.85,-3.43),'curved apron center');
+assert(at(10.05,.85,-4.22)&&at(-10.05,.85,-4.22),'curved apron ends');
+for(const seat of stage.ride.slots.filter(s=>!s.accessible)){
+ assert(at(seat.x-.54,seat.y,seat.z-.36),'cushion surface aligned to guest anchor');
+}
+const Detail=require(path.join(root,'assets/models/model-detail.js'));
+for(const level of [0,1,2]){
+ verts=[];geo.setModelProfile(Detail.profile(level,true));visual.build({item:stage,x:0,z:0});
+ assert(verts.length/30<16000,'bounded static stage triangle budget');
+ for(let i=0;i<verts.length;i+=10)assert(Math.abs(verts[i])<=stage.w+1e-6&&Math.abs(verts[i+2])<=stage.h+1e-6&&verts[i+1]<=stage.height+1e-6);
+}
+geo.setModelProfile(Detail.profile());
 let uploads=0,draws=0;
 visual.motion.prepare(make=>{verts=[];make();assert(verts.length>0&&verts.every(Number.isFinite));uploads++;return {count:verts.length/10};});
 const b={id:stage.id},r={ready:true,phase:'loading',time:0,duration:60};
@@ -43,8 +56,8 @@ assert(Stage.frameFor({...r,time:59})>=Stage.LOOP_FRAMES);
 assert.equal(Stage.frameFor(r,false),-1);
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),sw=fs.readFileSync(path.join(root,'park-sw.js'),'utf8');
 assert(html.includes('art-open_air_stage'));
-assert(html.indexOf('assets/models/characters/clothing.js?v=1')<html.indexOf('assets/models/rides/stage.js?v=2'));
-assert(html.indexOf('assets/models/rides/stage.js?v=2')<html.indexOf('rendering/scene.js?v=111'));assert(html.includes('assets/models/rides/stage.js?v=2')&&sw.includes('assets/models/rides/stage.js?v=2'));
+assert(html.indexOf('assets/models/characters/clothing.js?v=1')<html.indexOf('assets/models/rides/stage.js?v=3'));
+assert(html.indexOf('assets/models/rides/stage.js?v=3')<html.indexOf('rendering/scene.js?v=111'));assert(html.includes('assets/models/rides/stage.js?v=3')&&sw.includes('assets/models/rides/stage.js?v=3'));
 console.log('Open-air Stage: 80 positions, bounds/height, automatic cached performers, reduced motion and visibility.');
 
 // Real-model integration: verify the asset is placeable and actually participates in shutdown.
