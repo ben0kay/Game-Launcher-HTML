@@ -249,7 +249,10 @@ OPS-02: Staff Canteens serve up to 12 employees for hunger and thirst, and Staff
 
 ### Phase 3 — Ride attendants & stationary job foundations (OPS-03)
 
-**Planned** · `gpt-park-staff-05`
+**Partial** · `gpt-park-staff-05`
+
+OPS-03A/B — v0.5.258: hire ride attendants through the existing Recruitment Centre; five qualifications use the existing payroll and welfare. Skyloop declares one optional visible exit-side station post using model-centred coordinates, standing height, facing and safe approach. `simulation/staff/ride-attendant-posts.js` registers stationary jobs with the shared dispatcher; route maps rebuild only on network sync. Workers occupy one post, leave safely when closed, unpaid, dismissed or taking a break, and are reassigned through existing logic. No queue modifier, required staffing, ride geometry, shift or save schema change. OPS-03C/D remain planned; browser/device verification pending.
+
 
 - OPS-03A — Recruit ride attendants through the existing staff catalogue, qualification, payroll, needs, welfare and roster systems. Add one stationary job provider using the shared dispatcher and existing reachable access/reservations. Staff work under the current always-available employment policy; no schedules, clock triggers, off-duty states or shift UI in this phase. Reserve the future availability boundary: the dispatcher decides whether a worker may take or continue work; job providers remain independent of time-of-day.
 - OPS-03B — Declare optional attendant post metadata in the ride asset registry: a stable local standing position, facing and safe approach/exit, transformed by the building orientation. Pilot one suitable existing ride (Skyloop suggested). A worker travels to the post, then stands still without patrol, boarding animations or control interactions; reuse existing staff appearance and crowd rendering. No booths or ride mesh redesigns yet. Future ride models can declare different post anchors and add booths without changing the job logic. Use reachable safe exits for welfare, dismissal, payroll suspension, access loss and closures.

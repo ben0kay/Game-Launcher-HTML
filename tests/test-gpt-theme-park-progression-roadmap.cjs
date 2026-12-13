@@ -8,7 +8,7 @@ assert(!roadmap.includes('## Major Plan 4 — Staff, Facilities & Park Operation
 const start=roadmap.indexOf('## '+plan.title),end=roadmap.indexOf('### Skyloop perimeter',start);
 assert(start>=0&&end>start);const section=roadmap.slice(start,end);
 const ids=Array.from(plan.phases,p=>p.id);assert.equal(new Set(ids).size,ids.length);
-const headings=[...section.matchAll(/^### (.+)\n\n\*\*(Planned|Implemented)(?: in v[\d.]+)?\*\* · `([^`]+)`/gm)];
+const headings=[...section.matchAll(/^### (.+)\n\n\*\*(Planned|Partial|Implemented)(?: in v[\d.]+)?\*\* · `([^`]+)`/gm)];
 assert.equal(headings.length,plan.phases.length);
 assert(section.includes('**'+headings.filter(m=>m[2]==='Implemented').length+' of '+plan.phases.length+' remaining phases implemented** · `gpt-park-research`'));
 for(const [i,p] of plan.phases.entries()){assert(p.items.length>=2);assert.equal(headings[i][1],p.title);assert.equal(headings[i][3],p.id);for(const item of p.items)assert(section.includes('- '+item));}
@@ -20,3 +20,5 @@ console.log('Merged research/operations roadmap: active phase parity, stable IDs
 
 assert.equal(ids[2],'gpt-park-staff-05');assert.equal(ids.at(-1),'gpt-park-staff-shifts');
 assert.equal(plan.phases.length,10);assert(plan.phases[2].items.some(x=>x.includes('no schedules')));assert(plan.phases[2].items.some(x=>x.includes('queue patience/tolerance only')));assert(plan.phases.at(-1).items.some(x=>x.includes('role-independent')));
+
+assert.equal(headings[2][2],'Partial','OPS-03A/B delivered, C/D still planned');

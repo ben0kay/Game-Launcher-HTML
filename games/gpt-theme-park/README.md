@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.257
+# GPT Theme Park — v0.5.258
 
 Roadmap planning only: COASTER-01 now audits and verifies every physical asset height and updates the building creation standard. COASTER-01B owns shared footprint/height clearance volumes and station profiles. Pillar editing and reverse placement validation are clarified; no gameplay, asset geometry or height changes yet.
 
@@ -935,3 +935,6 @@ Visitor Lab copy report: explicit Copy settings / report exports a versioned JSO
 VISITOR-04: debug/visitor-population.js owns seeded paired population forecasts, scenario presets, cumulative queue forecasts and validated portable settings. Debug Visitors → Population samples 100–10,000 hypothetical arrivals in cancellable batches of 25, compares active/draft expected shares and age groups; pause for stable offers. No whole visits, competing capacity, live RNG or spawning. Named browser-local presets (20 maximum), validated JSON import into draft, population report export and Info guide. Defaults and saved parks unchanged. Browser verification pending.
 
 Major Plan 3 revised: OPS-03 now owns optional stationary ride attendants and a shared ride-local qualification modifier, initially queue tolerance only. Keep present automatic rides operable without staff, use declared post anchors and existing safe access/welfare/payroll/dispatcher, cache active coverage, and defer booth/model changes. All jobs must work with the current always-available policy. Final OPS-09 alone owns schedules, time triggers, attendance, safe checkout/return and shift coverage; job providers must remain clock-independent and resumable through the shared dispatcher. Preserve patrol/post/job intent rather than holding live overnight reservations. OPS-04/06/08 and RES-10 do not require shifts.
+
+
+OPS-03A/B — v0.5.258: hire ride attendants through the existing Recruitment Centre; five qualifications use the existing payroll and welfare. Skyloop declares one optional visible exit-side station post using model-centred coordinates, standing height, facing and safe approach. `simulation/staff/ride-attendant-posts.js` registers stationary jobs with the shared dispatcher; route maps rebuild only on network sync. Workers occupy one post, leave safely when closed, unpaid, dismissed or taking a break, and are reassigned through existing logic. No queue modifier, required staffing, ride geometry, shift or save schema change. OPS-03C/D remain planned; browser/device verification pending.

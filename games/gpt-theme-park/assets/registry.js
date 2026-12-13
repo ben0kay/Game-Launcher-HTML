@@ -124,6 +124,26 @@ const ParkAssetRegistry=(()=>{
    return Object.freeze({x,z,strength,...(height===undefined?{}:{height}),...(radius===undefined?{spread}:{radius}),...(color===undefined?{}:{color:color.toLowerCase()})});
   }));
  }
+ // Optional stationary staff post in unrotated model-centred world units.
+ function resolveAttendantPost(item){
+  const post=item.attendantPost;
+  if(post===undefined)return undefined;
+  const invalid=()=>{throw new Error('Invalid attendant post for '+item.id)};
+  if(!item.ride||item.ride.operational===false||!post||typeof post!=='object'||Array.isArray(post)||
+     Object.keys(post).some(k=>!['access','x','y','z','facing','approach'].includes(k))||
+     post.access!=='exit'||!item.ports?.some(p=>p.role===post.access)||
+     !Number.isFinite(post.facing)||Math.abs(post.facing)>2*Math.PI||
+     !Array.isArray(post.approach)||!post.approach.length||post.approach.length>8)invalid();
+  const point=p=>{
+   if(!p||typeof p!=='object'||![p.x,p.y,p.z].every(Number.isFinite)||
+      Math.abs(p.x)>item.w||Math.abs(p.z)>item.h||p.y<0||(item.height!==undefined&&p.y>item.height))invalid();
+   return Object.freeze({x:p.x,y:p.y,z:p.z});
+  };
+  return Object.freeze({...point(post),access:post.access,facing:post.facing,approach:Object.freeze(post.approach.map(p=>{
+   if(!p||Object.keys(p).some(k=>!['x','y','z'].includes(k)))invalid();
+   return point(p);
+  }))});
+ }
  function create(definitions){
   const items=Object.create(null),members=new Map();
   for(const item of definitions){
@@ -147,8 +167,8 @@ const ParkAssetRegistry=(()=>{
    const placementEffect=resolvePlacementEffect(item);
    const construction=resolveConstruction(item);
    const resolved=placementEffect===undefined||placementEffect===item.placementEffect?item:{...item,placementEffect};
-   const visualMetadata=UpgradeVisuals.normalizeAsset(item),lights=resolveLights(item);
-   const registered=Object.keys(visualMetadata).length||lights!==undefined?{...resolved,...visualMetadata,...(lights===undefined?{}:{lights})}:resolved;
+   const visualMetadata=UpgradeVisuals.normalizeAsset(item),lights=resolveLights(item),attendantPost=resolveAttendantPost(item);
+   const registered=Object.keys(visualMetadata).length||lights!==undefined||attendantPost!==undefined?{...resolved,...visualMetadata,...(lights===undefined?{}:{lights}),...(attendantPost===undefined?{}:{attendantPost})}:resolved;
    items[id]=construction===undefined?registered:{...registered,construction};
    if(catalogueOrder===undefined&&catalogueGroup===undefined)continue; // Save-only asset.
    if(!Number.isSafeInteger(catalogueOrder)||catalogueOrder<0)throw new Error('Invalid catalogue order for '+id);

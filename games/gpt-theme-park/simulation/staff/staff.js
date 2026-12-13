@@ -6,6 +6,7 @@ const ParkStaff=(()=>{
  const RouteChoice=typeof ParkRouteChoice!=='undefined'?ParkRouteChoice:require('../visitors/route-choice.js');
  const Movement=typeof ParkMovement!=='undefined'?ParkMovement:require('../movement.js');
  const ResearchPosts=typeof ParkResearchPosts!=='undefined'?ParkResearchPosts:require('./research-posts.js');
+ const AttendantPosts=typeof ParkRideAttendantPosts!=='undefined'?ParkRideAttendantPosts:require('./ride-attendant-posts.js');
  const JobRegistry=typeof ParkStaffJobs!=='undefined'?ParkStaffJobs:require('./job-registry.js');
  const Retrofit=typeof ParkRetrofit!=='undefined'?ParkRetrofit:require('../progression/retrofit.js');
  const RideRepairs=typeof ParkRideRepairs!=='undefined'?ParkRideRepairs:require('./ride-repairs.js');
@@ -18,6 +19,7 @@ const ParkStaff=(()=>{
  const defaultRepairs=RideRepairs.create(M);
  // Shared descriptions for inspectors and the park-wide staff roster.
  function activity(w){
+  if(w.pendingDismissal)return 'Leaving job safely · dismissed';
   if(w.payrollPaused)return w.job?.phase==='exit'?'Leaving job safely · payroll paused':'Payroll paused · insufficient funds';
   if(w.hidden)return 'Waiting for a location';
   if(w.job){
@@ -53,15 +55,15 @@ const ParkStaff=(()=>{
  }
 
  function create(state,random=Math.random,{jobProviders=[],repairPolicy,onRetrofitComplete=()=>{},retrofitSites=[]}={}){
-  let net=V.graph([]),builds=[],rideOperations,dispatchIn=0;
-  const research=ResearchPosts.create(M);
+  let net=V.graph([]),builds=[],rideOperations,dispatchIn=0,pendingDismissals=0;
+  const research=ResearchPosts.create(M),attendants=AttendantPosts.create(M);
   const repairs=repairPolicy?RideRepairs.create(M,repairPolicy):defaultRepairs;
   const retrofit=Retrofit.create(M,state,onRetrofitComplete,[Retrofit.rideSite,...retrofitSites]);
-  const providers=JobRegistry.create(M.staffRoles,[repairs.provider,research.provider,retrofit.provider,...jobProviders]);
+  const providers=JobRegistry.create(M.staffRoles,[repairs.provider,research.provider,retrofit.provider,attendants.provider,...jobProviders]);
   const jobs=new Set();
   const providerJobs=new Map(providers.map(provider=>[provider.id,new Map()]));
   const workers=[],payroll=Payroll.create(state);
-  const refreshPayroll=()=>payroll.setDaily(workers.reduce((sum,w)=>sum+M.staffDailyWage(w.record.id,w.stars),0));
+  const refreshPayroll=()=>payroll.setDaily(workers.reduce((sum,w)=>sum+(w.pendingDismissal?0:M.staffDailyWage(w.record.id,w.stars)),0));
   function make(record){
    const candidate=M.staffCandidates[record.id];
    const role=M.staffRoleFor(record.id);
@@ -83,7 +85,7 @@ const ParkStaff=(()=>{
    const centre=preferred||builds.find(b=>M.items[b.id]?.recruitment&&M.ownerKey(b)===worker.record.home)||
     builds.find(b=>M.items[b.id]?.recruitment);
    const front=centre&&M.shopFront(centre);
-   worker.node=null;worker.target=null;worker.previous=null;
+   worker.node=null;worker.target=null;worker.previous=null;worker.y=0;
    if(front){
     worker.x=front.x+front.dx*(front.edge-.4);
     worker.z=front.z+front.dz*(front.edge-.4);
@@ -110,6 +112,8 @@ const ParkStaff=(()=>{
    builds=nextBuilds;net=nextNet;rideOperations=rides;dispatchIn=0;
    welfare.sync(builds,net,workers);
    for(const worker of workers){
+    // Visible posts retain their service path until egress, even if access changes.
+    if(worker.job?.provider.safeDismissal&&insideJob(worker.job)){worker.routes=patrolRoutes(worker);continue;}
     if(worker.node===null){
      if(worker.target===null||!net.paths.has(worker.target))placeAtEntrance(worker);
     }else if(!net.paths.has(worker.node))placeAtEntrance(worker);
@@ -234,9 +238,11 @@ const ParkStaff=(()=>{
    const p=Movement.center(start);
    return (steps*M.TILE+Math.hypot(p.x-worker.x,p.z-worker.z))/walkingPace(worker);
   }
+  // This is the shared assignment availability boundary; future schedules belong here, not in jobs.
+  const canTakeWork=w=>!w.hidden&&!w.job&&!w.rest&&!w.payrollPaused&&!w.pendingDismissal;
   function dispatch(){
    refreshJobs();
-   const available=workers.filter(w=>!w.hidden&&!w.job&&!w.rest);
+   const available=workers.filter(canTakeWork);
    const exclusive=new Set([...jobs].filter(job=>job.worker&&job.provider.exclusiveBuilding).map(job=>job.target.build));
    for(const provider of providers)for(const job of providerJobs.get(provider.id).values()){
     if(job.worker||!job.target.route||(provider.exclusiveBuilding&&exclusive.has(job.target.build)))continue;
@@ -262,7 +268,7 @@ const ParkStaff=(()=>{
    const {target}=job;
    const end=direction===1?target.waypoints.length:-2;
    while(job.index!==end){
-    const point=job.index>=0?target.waypoints[job.index]:Movement.center(target.entry);
+    const point=job.index>=0?target.waypoints[job.index]:(target.exitPoint??Movement.center(target.entry));
     const seconds=Math.hypot(point.x-worker.x,point.z-worker.z)/walkingPace(worker);
     if(!walkTo(worker,point,dt))return false;
     dt=Math.max(0,dt-seconds);
@@ -315,6 +321,7 @@ const ParkStaff=(()=>{
    worker.stage='staffWalking';
    if(!walkServicePath(worker,job,dt,-1))return;
    worker.node=target.entry;worker.previous=null;worker.target=null;
+   if(job.provider.safeDismissal&&!net.paths.has(worker.node))placeAtEntrance(worker);
    releaseJob(job,job.completed);
    worker.welfareCheck=0;dispatchIn=0;
   }
@@ -322,6 +329,10 @@ const ParkStaff=(()=>{
    const job=providerJobs.get(repairs.provider.id).get(b),worker=job?.worker;
    return {worker,phase:job?.phase,connected:!!job?.target.route,progress:b.repairWork??0,
     minutes:Math.ceil((1-(b.repairWork??0))*repairs.minutes(b,worker)),severity:repairs.severity(b)};
+  }
+  function finishDismissals(){
+   if(!pendingDismissals)return;
+   for(let i=workers.length-1;i>=0;i--){const worker=workers[i];if(worker.pendingDismissal&&!worker.job){workers.splice(i,1);pendingDismissals--;}}
   }
   const researchTeam=[0,0,0,0,0];
   function tick(dt){
@@ -340,10 +351,10 @@ const ParkStaff=(()=>{
      welfare.step(worker,dt,false);
      if(!worker.job&&!worker.rest)worker.stage='staffIdle';
     }
-    dispatchIn=0;return;
+    finishDismissals();dispatchIn=0;return;
    }
    for(const worker of workers){
-    if(worker.hidden)continue;
+    if(worker.hidden||worker.pendingDismissal)continue;
     if(worker.restCooldown>0)worker.restCooldown=Math.max(0,worker.restCooldown-dt);
     worker.welfareCheck=(worker.welfareCheck??0)-dt;
     const job=worker.job;
@@ -359,6 +370,7 @@ const ParkStaff=(()=>{
    dispatchIn-=dt;
    if(dispatchIn<=0){dispatch();dispatchIn=.5;}
    for(const worker of workers){
+    if(worker.pendingDismissal){if(worker.job)stepJob(worker,dt);continue;}
     if(worker.hidden)continue;
     if(worker.job){
      const job=worker.job,working=job.provider.id===research.provider.id&&job.phase==='work';
@@ -373,6 +385,7 @@ const ParkStaff=(()=>{
     const {hunger,thirst,toilet,stamina,mood}=worker;
     Object.assign(worker.record,{hunger,thirst,toilet,stamina,mood});
    }
+   finishDismissals();
   }
 
   function researchWorkers(){
@@ -382,6 +395,11 @@ const ParkStaff=(()=>{
   function dismiss(worker){
    const index=workers.indexOf(worker),recordIndex=state.staff?.indexOf(worker?.record)??-1;
    if(index<0||recordIndex<0)return false;
+   if(worker.job?.provider.safeDismissal&&insideJob(worker.job)){
+    // Remove the hire from persistent payroll now, but keep the visual worker until safe exit.
+    welfare.release(worker);worker.pendingDismissal=true;pendingDismissals++;beginExit(worker.job);
+    state.staff.splice(recordIndex,1);refreshPayroll();dispatchIn=0;return true;
+   }
    if(worker.job)releaseJob(worker.job);
    welfare.release(worker);
    workers.splice(index,1);state.staff.splice(recordIndex,1);refreshPayroll();dispatchIn=0;
