@@ -36,9 +36,9 @@ const ParkInspectorRides=(()=>{
     $('ride-attendant-fields').hidden=!supportsPost;
     $('ride-automatic').hidden=supportsPost;
     if(supportsPost){
-     const labels={'unstaffed':'Unstaffed','unavailable':'Post unavailable','en-route':'En route','on-post':'On post','on-break':'On break','leaving':'Leaving post','payroll-paused':'Payroll paused'};
-     text('ride-attendant-name',staffing?.worker?.name??'None');
-     const stars=staffing?.stars??0;
+     const labels={'unstaffed':'Unstaffed','unavailable':'Post unavailable','en-route':'En route','on-post':'On post',assigned:'Assigned · awaiting post','on-break':'On break','leaving':'Leaving post','payroll-paused':'Payroll paused'};
+     text('ride-attendant-name',staffing?.worker?.name??staffing?.assignedWorker?.name??'None');
+     const stars=staffing?.worker?staffing.stars:(staffing?.assignedWorker?.stars??0);
      text('ride-attendant-stars',stars?'★'.repeat(stars)+'☆'.repeat(5-stars):'—');
      text('ride-attendant-status',labels[staffing?.status]??'Post unavailable');
      const bonus=Math.round(((staffing?.queueToleranceMultiplier??1)-1)*100);

@@ -549,7 +549,8 @@
  const demolition=ParkDemolition.connect({$,M,demolitionDialog,getPark:()=>state,getCrew:()=>crew,getVisitors:()=>visitors,
   commit(plan){
    if(selectedStructure&&plan.removed.includes(selectedStructure))closeStructure();
-   state.builds=plan.builds;pathFX.clear();fx=null;growthFX.clear();growthFrame=null;lastPointer=null;rebuild();
+   M.moveStaffAssignments(state.staff,moving.build,b);
+  state.builds=plan.builds;pathFX.clear();fx=null;growthFX.clear();growthFrame=null;lastPointer=null;rebuild();
   },
   clearPointer:()=>{lastPointer=null},updateGhost,invalidate,toast
  });

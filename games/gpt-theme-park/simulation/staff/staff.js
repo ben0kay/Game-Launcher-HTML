@@ -6,6 +6,7 @@ const ParkStaff=(()=>{
  const RouteChoice=typeof ParkRouteChoice!=='undefined'?ParkRouteChoice:require('../visitors/route-choice.js');
  const Movement=typeof ParkMovement!=='undefined'?ParkMovement:require('../movement.js');
  const ResearchPosts=typeof ParkResearchPosts!=='undefined'?ParkResearchPosts:require('./research-posts.js');
+ const Assignments=typeof ParkStaffAssignments!=='undefined'?ParkStaffAssignments:require('./assignments.js');
  const AttendantPosts=typeof ParkRideAttendantPosts!=='undefined'?ParkRideAttendantPosts:require('./ride-attendant-posts.js');
  const JobRegistry=typeof ParkStaffJobs!=='undefined'?ParkStaffJobs:require('./job-registry.js');
  const Retrofit=typeof ParkRetrofit!=='undefined'?ParkRetrofit:require('../progression/retrofit.js');
@@ -56,13 +57,14 @@ const ParkStaff=(()=>{
 
  function create(state,random=Math.random,{jobProviders=[],repairPolicy,onRetrofitComplete=()=>{},retrofitSites=[]}={}){
   let net=V.graph([]),builds=[],rideOperations,dispatchIn=0,pendingDismissals=0;
-  const research=ResearchPosts.create(M),attendants=AttendantPosts.create(M);
+  const research=ResearchPosts.create(M);
   const repairs=repairPolicy?RideRepairs.create(M,repairPolicy):defaultRepairs;
   const retrofit=Retrofit.create(M,state,onRetrofitComplete,[Retrofit.rideSite,...retrofitSites]);
+  const workers=[],payroll=Payroll.create(state),assignments=Assignments.create(M.items,workers);
+  const attendants=AttendantPosts.create(M,assignments);
   const providers=JobRegistry.create(M.staffRoles,[repairs.provider,research.provider,retrofit.provider,attendants.provider,...jobProviders]);
   const jobs=new Set();
   const providerJobs=new Map(providers.map(provider=>[provider.id,new Map()]));
-  const workers=[],payroll=Payroll.create(state);
   const refreshPayroll=()=>payroll.setDaily(workers.reduce((sum,w)=>sum+(w.pendingDismissal?0:M.staffDailyWage(w.record.id,w.stars)),0));
   function make(record){
    const candidate=M.staffCandidates[record.id];
@@ -110,6 +112,7 @@ const ParkStaff=(()=>{
   const welfare=Welfare.create(M,{frontagePath,walkTo,placeAtEntrance});
   function sync(nextBuilds,nextNet,rides=rideOperations){
    builds=nextBuilds;net=nextNet;rideOperations=rides;dispatchIn=0;
+   assignments.sync(builds);
    welfare.sync(builds,net,workers);
    for(const worker of workers){
     // Visible posts retain their service path until egress, even if access changes.
@@ -141,6 +144,24 @@ const ParkStaff=(()=>{
    return {ok:true,worker};
   }
 
+  // UI-independent API for recruitment selection and later inspector controls.
+  function assignmentTargets(worker){
+   if(!workers.includes(worker)||worker.pendingDismissal)return [];
+   return attendants.targets(worker).filter(target=>Number.isFinite(approachSeconds(worker,target))).map(target=>target.build);
+  }
+  function assign(worker,build){
+   if(!workers.includes(worker)||worker.pendingDismissal)return {ok:false,reason:'Employee unavailable'};
+   if(!assignmentTargets(worker).includes(build))return {ok:false,reason:'Select a reachable vacant ride post'};
+   if(!assignments.set(worker,attendants.provider.id,build))return {ok:false,reason:'Post already assigned'};
+   if(worker.job&&worker.job.target.build!==build){
+    if(insideJob(worker.job))beginExit(worker.job);else releaseJob(worker.job);
+   }
+   dispatchIn=0;return {ok:true};
+  }
+  function clearAssignment(worker){
+   if(!workers.includes(worker)||worker.pendingDismissal)return false;
+   assignments.clear(worker);dispatchIn=0;return true;
+  }
   function setPatrol(worker,points){
    const [a,b]=points;
    if(a===b||!net.paths.has(a)||!net.paths.has(b))return false;
@@ -414,6 +435,7 @@ const ParkStaff=(()=>{
   function dismiss(worker){
    const index=workers.indexOf(worker),recordIndex=state.staff?.indexOf(worker?.record)??-1;
    if(index<0||recordIndex<0)return false;
+   assignments.clear(worker);
    if(worker.job?.provider.safeDismissal&&insideJob(worker.job)){
     // Remove the hire from persistent payroll now, but keep the visual worker until safe exit.
     welfare.release(worker);worker.pendingDismissal=true;pendingDismissals++;beginExit(worker.job);
@@ -430,7 +452,7 @@ const ParkStaff=(()=>{
    return result;
   }
   const retrofitInfo=build=>retrofit.info(build,rideOperations,providerJobs.get(Retrofit.id).get(build));
-  return {workers,sync,hire,dismiss,setPatrol,tick,payrollInfo:payroll.info,requestRetrofit,retrofitInfo,retrofitBuildings:()=>retrofit.pending.values(),loungeInfo:welfare.info,welfareInfo:welfare.info,eject:welfare.eject,protects,protectsQueue,protectsAccess,repairInfo,researchWorkers,researchTeam,researchInfo:build=>research.info(build,jobs)};
+  return {workers,sync,hire,dismiss,setPatrol,assign,clearAssignment,assignmentTargets,assignedAttendant:build=>assignments.assigned(attendants.provider.id,build),tick,payrollInfo:payroll.info,requestRetrofit,retrofitInfo,retrofitBuildings:()=>retrofit.pending.values(),loungeInfo:welfare.info,welfareInfo:welfare.info,eject:welfare.eject,protects,protectsQueue,protectsAccess,repairInfo,researchWorkers,researchTeam,researchInfo:build=>research.info(build,jobs)};
  }
  return {create,walkingPace,activity,roster,location,repairMinutes:defaultRepairs.minutes};
 })();

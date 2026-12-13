@@ -10,7 +10,7 @@ const ParkRideAttendantPosts=(()=>{
  const neutral=modifiers[0];
  const qualification=worker=>Number.isInteger(worker?.stars)&&worker.stars>=1&&worker.stars<=5?worker.stars:0;
  const modifierFor=stars=>modifiers[stars-1]??neutral;
- function create(M){
+ function create(M,assignments=null){
   let sites=new Map();
   const available=site=>sites.get(site.build)===site&&!!site.route&&!!site.ride?.ready&&!site.ride.evacuating&&
    M.operationalAvailable(site.build);
@@ -18,18 +18,19 @@ const ParkRideAttendantPosts=(()=>{
   // a constant-time read also validates live shutdown flags and qualification
   // (including changes between staff ticks). No roster scan or new allocation.
   function coverage(site){
-   const state={worker:null,stars:0,occupied:false,status:'unstaffed',modifiers:neutral,queueToleranceMultiplier:1};
+   const state={worker:null,assignedWorker:null,stars:0,occupied:false,status:'unstaffed',modifiers:neutral,queueToleranceMultiplier:1};
    function read(){
     const job=site.job,worker=job?.worker??null,stars=qualification(worker);
+    const assignedWorker=assignments?.assigned('ride-attendant-post',site.build)??null;
     const open=available(site);
     const occupied=!!(open&&worker&&stars&&worker.roleId==='ride_attendant'&&job.phase==='work'&&
-      !worker.rest&&!worker.payrollPaused&&!worker.pendingDismissal&&!worker.hidden);
-    const status=!worker?(open?'unstaffed':'unavailable'):worker.pendingDismissal?'leaving':
+      !worker.rest&&!worker.payrollPaused&&!worker.pendingDismissal&&!worker.hidden&&(!assignedWorker||assignedWorker===worker));
+    const status=!worker?(assignedWorker?(assignedWorker.payrollPaused?'payroll-paused':assignedWorker.rest?'on-break':open?'assigned':'unavailable'):(open?'unstaffed':'unavailable')):worker.pendingDismissal?'leaving':
       worker.payrollPaused?'payroll-paused':worker.rest?'on-break':job.phase==='exit'?'leaving':
       !open||!stars||worker.roleId!=='ride_attendant'||worker.hidden?'unavailable':occupied?'on-post':'en-route';
-    const effects=occupied?modifierFor(stars):neutral;
-    if(state.worker!==worker||state.stars!==stars||state.occupied!==occupied||state.status!==status||state.modifiers!==effects){
-     state.worker=worker;state.stars=stars;state.occupied=occupied;state.status=status;
+    const effects=occupied&&!site.ride?.def?.walkUp?modifierFor(stars):neutral;
+    if(state.worker!==worker||state.assignedWorker!==assignedWorker||state.stars!==stars||state.occupied!==occupied||state.status!==status||state.modifiers!==effects){
+     state.worker=worker;state.assignedWorker=assignedWorker;state.stars=stars;state.occupied=occupied;state.status=status;
      state.modifiers=effects;state.queueToleranceMultiplier=effects.queueToleranceMultiplier;
     }
     return state;
@@ -79,10 +80,15 @@ const ParkRideAttendantPosts=(()=>{
   }
   const provider={id:'ride-attendant-post',roleIds:['ride_attendant'],label:'Attending',stationary:true,
    workStage:'staffIdle',safeDismissal:true,usesQueue:false,sync,
-   eligible:worker=>qualification(worker)>0,
+   eligible:(worker,target)=>qualification(worker)>0&&(!assignments||assignments.allows(worker,'ride-attendant-post',target.build)),
    *sites(){for(const site of sites.values())if(available(site))yield site.target;},
    target:post=>post};
-  return {provider,worldPoint};
+  function targets(worker){
+   if(worker.roleId!=='ride_attendant'||!qualification(worker))return [];
+   return [...sites.values()].filter(site=>available(site)&&(!site.job?.worker||site.job.worker===worker)&&
+    (!assignments?.assigned('ride-attendant-post',site.build)||assignments.assigned('ride-attendant-post',site.build)===worker)).map(site=>site.target);
+  }
+  return {provider,worldPoint,targets};
  }
  return {create,modifierFor};
 })();
