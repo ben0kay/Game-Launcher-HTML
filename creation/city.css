@@ -36,3 +36,6 @@
 .city-workshop .city-generate .check{white-space:nowrap;font-size:12px}
 .city-workshop .city-details summary{cursor:pointer;color:var(--muted);font-size:11px;padding:2px 4px}
 .city-workshop .city-details[open]{max-height:108px;overflow:auto}
+
+.city-workshop .city-road-options summary{cursor:pointer;padding:5px 2px;color:var(--accent);font-size:12px}
+.city-workshop .city-road-options[open]{padding-bottom:4px}
