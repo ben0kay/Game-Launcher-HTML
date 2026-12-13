@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.212
+# GPT Theme Park — v0.5.213
 
 Major Plan 8 retirement: VIS-01–08 renderer modularisation is implemented; the completed VIS-08 plan is no longer an active Arcade Ideas path. Retain the historical summary and outstanding live browser/device verification in ROADMAP.md. Do not repeat the extraction; continue GFX and PERF in their existing plans and retain all renderer tests.
 
@@ -806,3 +806,6 @@ Mechanics accuracy review: cross-checked guide prose against needs, ride operati
 
 
 VISITOR-01/02: `simulation/visitors/behaviour-settings.js` centralizes age profiles, arrival needs, personality variation, departure, needs/happiness, pace, queue and recreation defaults. `recreation-policy.js` exports pure distribution/selection over available channel offers. Essential services/rest stay ordered; optional shopping, carnival, rides and exploration compete once per decision with a six-simulation-second retry interval. Age-specific shopping/carnival traits use continuous personality variation. Gift-shop claims account for visitors in transit, expire after 45 simulation seconds and release on admission, interruption or lost access. Existing service ownership, ride/carnival APIs and paths retained; no saved settings or lab UI yet. Initial weights are provisional for owner tuning. Device validation pending.
+
+
+VISITOR-03: desktop Debug → Visitors expands to 950px where space permits. Lazy `debug/visitor-lab.js` and scoped CSS provide test needs/budget/mobility, age profile and recreational channel sliders, exact conditional next-choice bars and four-age comparison. Uses `simulation.previewVisitor` on a fresh median-profile hypothetical visitor at the first connected gate, actual read-only service/rest/recreation offers and current capacity/price/access. Preview excludes custom providers, is event-driven, and never reserves, mutates or samples simulation RNG. Draft edits only take effect through Apply; age changes affect newly spawned visitors, channel decisions affect subsequent choices, session-local until reload/new park. Revert and load defaults into draft available; population sampling, presets and export/import remain VISITOR-04. No changes to saves or default balance.

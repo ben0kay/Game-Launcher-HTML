@@ -82,16 +82,18 @@ const ParkDebug=(()=>{
    status.textContent=n?n+' assets unlocked':'All assets already available';invalidate();
   });
   const tabs=document.createElement('div');tabs.className='debug-tabs';tabs.setAttribute('role','tablist');
-  const cheats=document.createElement('div'),perfPage=document.createElement('div');
+  const cheats=document.createElement('div'),perfPage=document.createElement('div'),visitorPage=document.createElement('div');
+  visitorPage.className='debug-page';visitorPage.hidden=true;
+  const lab=typeof ParkVisitorLab==='undefined'?null:ParkVisitorLab.mount({document,host:visitorPage,getVisitors,enabled,invalidate});
   cheats.className=perfPage.className='debug-page';cheats.append(cash,unlock,status,spawnTitle,spawnGrid,cancel,spawnStatus);
   const perf=typeof ParkPerformance==='undefined'?null:ParkPerformance.mount({document,host:perfPage,enabled,invalidate,configuration});
   let tab='cheats';
-  const cheatTab=button('Cheats',()=>selectTab('cheats')),profTab=button('Profiler',()=>selectTab('profiler'));
-  for(const b of [cheatTab,profTab])b.setAttribute('role','tab');profTab.disabled=!perf;
-  function selectTab(id){tab=id;cheats.hidden=id!=='cheats';perfPage.hidden=id!=='profiler';cheatTab.setAttribute('aria-selected',String(id==='cheats'));profTab.setAttribute('aria-selected',String(id==='profiler'));perf?.profiler.setActive(enabled()&&id==='profiler');invalidate()}
-  tabs.append(cheatTab,profTab);panel.append(title,tabs,cheats,perfPage);selectTab('cheats');
+  const cheatTab=button('Cheats',()=>selectTab('cheats')),profTab=button('Profiler',()=>selectTab('profiler')),visitorTab=button('Visitors',()=>selectTab('visitors'));
+  for(const b of [cheatTab,profTab,visitorTab])b.setAttribute('role','tab');profTab.disabled=!perf;visitorTab.disabled=!lab;
+  function selectTab(id){tab=id;panel.dataset.tab=id;cheats.hidden=id!=='cheats';perfPage.hidden=id!=='profiler';visitorPage.hidden=id!=='visitors';cheatTab.setAttribute('aria-selected',String(id==='cheats'));profTab.setAttribute('aria-selected',String(id==='profiler'));visitorTab.setAttribute('aria-selected',String(id==='visitors'));perf?.profiler.setActive(enabled()&&id==='profiler');if(id==='visitors')lab?.show();else lab?.hide();invalidate()}
+  tabs.append(cheatTab,profTab,visitorTab);panel.append(title,tabs,cheats,perfPage,visitorPage);selectTab('cheats');
   document.getElementById('park-screen').append(panel);
-  function reset(active=false){inPark=active;spawner.reset();setSpawnBusy(false);spawnStatus.textContent='Choose a staggered arrival batch';status.textContent='Ready';panel.hidden=!enabled();perf?.reset();selectTab('cheats')}
+  function reset(active=false){inPark=active;lab?.reset();spawner.reset();setSpawnBusy(false);spawnStatus.textContent='Choose a staggered arrival batch';status.textContent='Ready';panel.hidden=!enabled();perf?.reset();selectTab('cheats')}
   function tick(dt){
    const visible=enabled();if(panel.hidden===visible)panel.hidden=!visible;
    if(!visible){perf?.profiler.setActive(false);return}if(tab==='profiler')perf?.profiler.setActive(true);

@@ -134,25 +134,23 @@ const ParkShops=(()=>{
    activeServices=[...offered];
    indoorShops=[...next.values()].filter(shop=>shop.def.indoor&&!needDriven(shop.def));
   }
-  function destination(g,random,indoor=false) {
-   if(indoor&&!indoorShops.length)return null;
+  // The same candidate/weight computation drives live selection and lab previews.
+  function serviceChoices(g,indoor=false){
+   if(indoor&&!indoorShops.length)return [];
    const candidates=indoor?indoorShops:[...shops.values()].filter(shop=>!shop.def.indoor||needDriven(shop.def));
-   const choices=candidates.filter(shop=>canEnter(g,shop)&&
-    (g.node===shop.access.entry||shop.route[g.node]>=0));
-   const together=g.family&&choices.find(shop=>shop.def.tables?.length&&
-    (shop.indoorGuests.some(other=>sameFamily(g,other))||shop.line.some(other=>sameFamily(g,other))));
-   const roll=random();
-   if(together)return together;
+   const choices=candidates.filter(shop=>canEnter(g,shop)&&(g.node===shop.access.entry||shop.route[g.node]>=0));
+   const together=g.family&&choices.find(shop=>shop.def.tables?.length&&(shop.indoorGuests.some(other=>sameFamily(g,other))||shop.line.some(other=>sameFamily(g,other))));
+   if(together)return [{shop:together,weight:1}];
    const quickPreference=indoor?0:Math.max(0,(g.personality?.activity??1)-1);
-   if(quickPreference&&choices.some(shop=>shop.def.activity==='dining')){
-    const weights=choices.map(shop=>shop.def.indoor?1:1+2*quickPreference);
-    let remaining=roll*weights.reduce((sum,weight)=>sum+weight,0);
-    for(let i=0;i<choices.length;i++){
-     remaining-=weights[i];
-     if(remaining<0)return choices[i];
-    }
-   }
-   return choices[Math.floor(roll*choices.length)]||null;
+   const quick=quickPreference&&choices.some(shop=>shop.def.activity==='dining');
+   return choices.map(shop=>({shop,weight:quick&&!shop.def.indoor?1+2*quickPreference:1}));
+  }
+  function destination(g,random,indoor=false){
+   if(indoor&&!indoorShops.length)return null;
+   const choices=serviceChoices(g,indoor),roll=random();
+   let remaining=roll*choices.reduce((sum,c)=>sum+c.weight,0);
+   for(const c of choices)if((remaining-=c.weight)<0)return c.shop;
+   return null;
   }
   function audit(g,selected){
    if(!demand)return;
@@ -260,7 +258,7 @@ const ParkShops=(()=>{
    }
    return false;
   }
-  return {sync,wantsService,destination,browseOffer,reserveBrowse,releaseBrowse,hasBrowse,audit,cancel,cancelWaiting,canEnter,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
+  return {sync,wantsService,destination,serviceChoices,browseOffer,reserveBrowse,releaseBrowse,hasBrowse,audit,cancel,cancelWaiting,canEnter,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
  }
  return {create};
 })();

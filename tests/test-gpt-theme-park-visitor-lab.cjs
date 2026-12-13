@@ -1,0 +1,13 @@
+'use strict';
+const assert=require('node:assert/strict'),B=require('../games/gpt-theme-park/simulation/visitors/behaviour-settings.js'),V=require('../games/gpt-theme-park/visitors.js');
+const baseline=B.normalizeTuning(),draft=B.normalizeTuning({ageProfiles:[{shopping:2,pace:-10,before:99}],decisions:{ride:-1,explore:3,recreationRetry:0}});
+assert.equal(draft.ageProfiles[0].shopping,.99);assert.equal(draft.ageProfiles[0].pace,.4);assert.equal(draft.ageProfiles[0].before,13);assert.equal(draft.decisions.ride,0);assert.equal(draft.decisions.explore,3);assert.equal(draft.decisions.recreationRetry,1);assert(Object.isFrozen(draft.ageProfiles[0]));assert.equal(B.decisions.ride,baseline.decisions.ride);
+let calls=0;const sim=V.create({random:()=>{calls++;return .5},cap:1}),other=V.create();
+assert.equal(sim.previewVisitor({age:35}),null);
+sim.updateNetwork([{id:'plaza',x:19,z:39}]);assert(sim.network.roots.length);
+const count=calls,preview=sim.previewVisitor({age:35,hunger:20,thirst:20,toilet:20,stamina:90},baseline);
+assert.equal(preview.probabilities.explore,1);assert.equal(calls,count);assert.equal(sim.guests.length,0);
+sim.setTuning(draft);assert.equal(sim.tuning.decisions.explore,3);assert.equal(other.tuning.decisions.explore,B.decisions.explore);
+assert.equal(sim.previewVisitor({age:10}).guest.personality.shopping,.99);
+const p=V.profileForAge(10,'walking',2,()=>.5,baseline);assert(Math.abs(p.personality.shopping-.2)<1e-9);
+console.log('Visitor Lab: validated session tuning, no-gate handling, read-only preview and isolated simulation defaults passed.');

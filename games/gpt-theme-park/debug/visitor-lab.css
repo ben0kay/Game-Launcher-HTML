@@ -1,0 +1,27 @@
+/* Desktop debug lab only. No effect on game HUD or mobile. */
+#park-debug[data-tab="visitors"]{width:min(950px,calc(100vw - 24px));top:8vh;max-height:84vh}
+#park-debug .visitor-lab{gap:10px;font-size:12px}
+#park-debug .visitor-lab h3,#park-debug .visitor-lab h4,#park-debug .visitor-lab p{margin:0}
+#park-debug .lab-top,#park-debug .lab-column,#park-debug .lab-controls,#park-debug .lab-bars,#park-debug .lab-details{display:grid;gap:8px;align-content:start;min-width:0}
+#park-debug .lab-grid{display:grid;grid-template-columns:minmax(240px,.9fr) minmax(340px,1.3fr);gap:12px}
+#park-debug .lab-column{padding:10px;background:#142335;border:1px solid #405a72;border-radius:6px}
+#park-debug .lab-note{font-size:11px;line-height:1.45;color:#b8cfe4}
+#park-debug .lab-age,#park-debug .lab-footer{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#park-debug .lab-footer output{flex:1 1 100%}
+#park-debug .lab-select{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#park-debug .lab-select select{background:#253d53;color:#eef5ff;border:1px solid #526c82;padding:5px;max-width:100%}
+#park-debug .lab-slider{display:grid;gap:2px}
+#park-debug .lab-slider-head{display:flex;justify-content:space-between;gap:6px;align-items:center;font-variant-numeric:tabular-nums}
+#park-debug .lab-slider input{width:100%;margin:0;accent-color:#86b3d5}
+#park-debug .lab-prob{display:grid;gap:3px}
+#park-debug .lab-track{height:7px;background:#2b4056;border-radius:4px;overflow:hidden}
+#park-debug .lab-fill{height:100%;background:#83b5db;border-radius:4px}
+#park-debug .lab-fill[data-channel="ride"]{background:#e8a77b}
+#park-debug .lab-fill[data-channel="shopping"]{background:#b79ad7}
+#park-debug .lab-fill[data-channel="carnival"]{background:#e0c37a}
+#park-debug .lab-fill[data-channel="explore"]{background:#a1b2bd}
+#park-debug .lab-compare{overflow-x:auto}
+#park-debug .lab-table{width:100%;border-collapse:collapse;font-size:11px;font-variant-numeric:tabular-nums}
+#park-debug .lab-table th,#park-debug .lab-table td{padding:4px;text-align:right;border-bottom:1px solid #31465a;white-space:nowrap}
+#park-debug .lab-table th:first-child{text-align:left}
+@media(max-width:900px){#park-debug .lab-grid{grid-template-columns:1fr}}

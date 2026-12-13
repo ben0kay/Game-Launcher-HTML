@@ -78,7 +78,8 @@ const ParkRides=(()=>{
    for(const r of pool)appeal=Math.max(appeal,Patience.appeal(g,r.def));
    return appeal>0?{pool,appeal}:null;
   }
-  function chooseRecreation(g,offer,random){return Policy.weighted(offer.pool,r=>Patience.appeal(g,r.def)**Balance.decisions.appealPower*(g.lastRide===r.id?Balance.decisions.repeatRide:1),random)}
+  const recreationWeight=(g,r,settings=Balance.decisions)=>Patience.appeal(g,r.def)**settings.appealPower*(g.lastRide===r.id?settings.repeatRide:1);
+  function chooseRecreation(g,offer,random,settings=Balance.decisions){return Policy.weighted(offer.pool,r=>recreationWeight(g,r,settings),random)}
   // A real ride decision has two outcomes: opt in, then select among suitable interests,
   // or opt out and keep exploring. Use one random draw for both steps.
   function destination(g,random){
@@ -319,7 +320,7 @@ const ParkRides=(()=>{
     }
    }return false;
   }
-  return {sync,destination,recreationOffer,chooseRecreation,join,tick,protects,protectsBatch,cancelApproach,price,open,canRide,canApproach,hasWalkUpSpace,setOpen,get rides(){return rides}};
+  return {sync,destination,recreationOffer,chooseRecreation,recreationWeight,join,tick,protects,protectsBatch,cancelApproach,price,open,canRide,canApproach,hasWalkUpSpace,setOpen,get rides(){return rides}};
  }
  return {create,lane,sample,seat,trackPose,routeMap,partPose,wheelPose,radialWavePose};
 })();

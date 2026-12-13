@@ -89,7 +89,7 @@ const ParkVisitorActivities=(()=>{
   return typeof profile==='function'?profile(guest):profile;
  }
  function legacyRoute(guest,context,maps,items){return byStage.get(guest.stage)?.route(guest,context,maps,items);}
- function install({activities,rides,shops,carnival,rest,guests,chooseNext,onPayment,random,Needs,Model}){
+ function install({activities,rides,shops,carnival,rest,guests,chooseNext,onPayment,random,Needs,Model,getDecisions=()=>Balance.decisions}){
   // The engines replace their maps on network sync. Read their latest maps on demand.
   const facilities={get rides(){return rides.rides;},get shops(){return shops.shops;},
    get carnivals(){return carnival.games;},get amenities(){return rest.sites;}};
@@ -163,18 +163,42 @@ const ParkVisitorActivities=(()=>{
    }
    return false;
   }
-  function startRecreation(g){
-   if(g.recreationCooldown>0)return false;
-   const offers={
+  function recreationOffers(g){
+   return {
     ride:g.cooldown<=0&&!(g.rideDecisionCooldown>0)?rides.recreationOffer(g):null,
     shopping:g.shopCooldown<=0?shops.browseOffer(g):null,
     carnival:g.cooldown<=0?carnival.recreationOffer(g):null
    };
+  }
+  // Fresh hypothetical decision, no RNG, no claims, no guest or facility writes.
+  function previewDecision(g,settings=getDecisions()){
+   const result={food:0,drink:0,toilet:0,service:0,rest:0,ride:0,shopping:0,carnival:0,explore:0},details=[];
+   const label=record=>Model.items[record.build.id]?.name??record.build.id;
+   const services=g.shopCooldown<=0&&shops.wantsService(g)?shops.serviceChoices(g):[];
+   if(services.length){
+    const total=services.reduce((sum,c)=>sum+c.weight,0);
+    for(const {shop,weight} of services){
+     const effects=shop.def.effects??{},keys=Object.keys(effects).filter(k=>g[k]>=effects[k].threshold);
+     const channel=keys.includes('toilet')?'toilet':keys.includes('hunger')?'food':keys.includes('thirst')?'drink':'service';
+     const probability=weight/total;result[channel]+=probability;details.push({label:label(shop),probability});
+    }
+    return {probabilities:result,details,reason:'Essential service takes priority.'};
+   }
+   const seat=rest.restOffer(g)?.best;
+   if(seat){result.rest=1;details.push({label:label(seat),probability:1});return {probabilities:result,details,reason:'Rest takes priority.'}}
+   const offers=recreationOffers(g),odds=Policy.distribution(g,offers,settings);
+   Object.assign(result,odds);
+   if(offers.ride){const total=offers.ride.pool.reduce((sum,r)=>sum+rides.recreationWeight(g,r,settings),0);for(const ride of offers.ride.pool)if(total>0)details.push({label:label(ride),probability:odds.ride*rides.recreationWeight(g,ride,settings)/total})}
+   return {probabilities:result,details,reason:'Weighted recreation, using currently eligible offers at the gate.'};
+  }
+  function startRecreation(g){
+   if(g.recreationCooldown>0)return false;
+   const settings=getDecisions(),offers=recreationOffers(g);
    if(!offers.ride&&g.cooldown<=0&&!(g.rideDecisionCooldown>0))g.rideDecisionCooldown=RIDE_DECISION_RETRY;
-   const channel=Policy.choose(g,offers,random);
-   g.recreationCooldown=Balance.decisions.recreationRetry;
+   const channel=Policy.choose(g,offers,random,settings);
+   g.recreationCooldown=settings.recreationRetry;
    if(channel==='ride'){
-    const ride=rides.chooseRecreation(g,offers.ride,random);
+    const ride=rides.chooseRecreation(g,offers.ride,random,settings);
     if(!ride)return false;
     g.stage='headingRide';g.rideId=ride.id;g.queueWait=0;chooseNext(g);return true;
    }
@@ -222,7 +246,7 @@ const ParkVisitorActivities=(()=>{
     route:(g,context)=>view.route(g,context,facilities,Model.items),
     publicRoute:g=>view.route(g,{},facilities,Model.items).next});
   }
-  return {setRideOpen};
+  return {setRideOpen,previewDecision};
  }
  return {install,legacyRoute,profileFor};
 })();

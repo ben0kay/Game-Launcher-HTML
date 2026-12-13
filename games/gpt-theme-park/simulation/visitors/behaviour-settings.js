@@ -45,6 +45,20 @@ const ParkVisitorBalance=(()=>{
  const personality={preferenceSpread:.65,rareTailZ:3.719016485,variation:{activity:.29,staminaUse:.25,recovery:.25,appetite:.27,patience:.25,outing:25}};
  const arrival={age:[7,83],pace:[1.55,2.35],money:[18,65],hunger:[8,55],thirst:[10,58],toilet:[4,45],stamina:[62,100],mood:[68,94],patience:[19,36],think:[.5,2]};
  function deepFreeze(value){if(value&&typeof value==='object'){for(const child of Object.values(value))deepFreeze(child);Object.freeze(value)}return value}
- return deepFreeze({ageProfiles,visit:visitBalance,needProfiles:profiles,rates,needs,events,paceProfiles,queue,queueChances:chances,decisions,personality,arrival});
+ // Only these fields are exposed to the session-local debug tuning API.
+ const ageFields={
+  thrill:['Thrill preference',.01,.99,.01],gentle:['Gentle preference',.01,.99,.01],family:['Family preference',.01,.99,.01],shopping:['Shopping interest',.01,.99,.01],carnival:['Carnival interest',.01,.99,.01],
+  activity:['Activity level',.4,1.8,.01],pace:['Walking pace',.4,1.8,.01],staminaUse:['Stamina consumption',.4,1.8,.01],recovery:['Rest recovery',.4,1.8,.01],
+  appetite:['Appetite',.4,1.8,.01],patience:['Patience',.4,1.8,.01],outing:['Visit length (sim s)',30,180,1],sceneryAppreciation:['Scenery appreciation',0,.4,.01]
+ };
+ const decisionFields={ride:['Rides',0,5,.05],shopping:['Shopping',0,5,.05],carnival:['Carnival games',0,5,.05],explore:['Exploring',0,5,.05],
+  recreationRetry:['Decision interval (sim s)',1,30,1],appealPower:['Ride preference curve',1,5,.1],shoppingPower:['Shopping preference curve',1,5,.1],carnivalPower:['Carnival preference curve',1,5,.1],repeatRide:['Repeat ride weight',0,1,.05]};
+ function bounded(source,key,rule,fallback){const n=source?.[key];return Number.isFinite(n)?Math.max(rule[1],Math.min(rule[2],n)):fallback}
+ function normalizeTuning(raw){
+  const nextAge=ageProfiles.map((profile,i)=>{const out={...profile};for(const [key,rule] of Object.entries(ageFields))out[key]=bounded(raw?.ageProfiles?.[i],key,rule,profile[key]);return out});
+  const nextDecisions={...decisions};for(const [key,rule] of Object.entries(decisionFields))nextDecisions[key]=bounded(raw?.decisions,key,rule,decisions[key]);
+  return deepFreeze({ageProfiles:nextAge,decisions:nextDecisions});
+ }
+ return deepFreeze({ageProfiles,visit:visitBalance,needProfiles:profiles,rates,needs,events,paceProfiles,queue,queueChances:chances,decisions,personality,arrival,ageFields,decisionFields,normalizeTuning});
 })();
 if(typeof module!=='undefined')module.exports=ParkVisitorBalance;

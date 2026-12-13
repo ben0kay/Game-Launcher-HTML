@@ -48,8 +48,8 @@ const ParkVisitors=(()=>{
  function preference(value,random,spread=preferenceSpread){
   return 1/(1+Math.exp(-(logOdds(value)+spread*normalQuantile(random()))));
  }
- function profileForAge(age,mobility,paceRoll,random){
-  const profile=ageProfiles.find(group=>age<group.before);
+ function profileForAge(age,mobility,paceRoll,random,settings=Balance){
+  const profile=settings.ageProfiles.find(group=>age<group.before);
   const varied=(value,range)=>value+(random()*2-1)*range;
   const mobilityPace=mobility==='cane'?.73:mobility==='wheelchair'?.93:1;
   const personality={
@@ -132,6 +132,8 @@ const ParkVisitors=(()=>{
  }
  function create({random=Math.random,cap=36,onPayment=()=>{},onGateCrossing=()=>{},vehicleArrivals=false,carnivalStaffCount,parkOpen=()=>true,visitSettings={},onThoughtChange=null,onVisitorRemoved=null}={}){
   const balance={...visitBalance,...visitSettings},departureReasons={};
+  let tuning=Balance.normalizeTuning();
+  function setTuning(raw){tuning=Balance.normalizeTuning(raw);return tuning}
   let lastDeparture=null,departureMood=0;
   const demand=Facilities.createDemand();
   const rides=R.create({random}),shops=Shops.create(random,demand),carnival=Carnival.create(random,carnivalStaffCount);const transport=vehicleArrivals?(typeof ParkTransport!=='undefined'?ParkTransport:require('./transport.js')).create({random,limit:cap<=20?5:8}):null;
@@ -149,7 +151,7 @@ const ParkVisitors=(()=>{
    const guest={id:++serial,name:pick(names[gender]),gender,age,accessibility,mobility,shirt:pick(shirts),skin:pick(skins),hair:pick(['#4d392f','#6b4a32','#ad7a42','#2d3037','#ada4a0']),
     x:p.x,z:OUTSIDE,node:null,target:root,previous:-1,stage:'arriving',inside:false,heading:Math.PI,pace:rnd(...Balance.arrival.pace),walk:0,
     money:Math.floor(rnd(...Balance.arrival.money)),rideId:null,lastRide:null,ridesTaken:0,cooldown:0,rideDecisionCooldown:0,recreationCooldown:0,y:0,hunger:rnd(...Balance.arrival.hunger),thirst:rnd(...Balance.arrival.thirst),toilet:rnd(...Balance.arrival.toilet),stamina:rnd(...Balance.arrival.stamina),mood:rnd(...Balance.arrival.mood),boredom:0,patience:rnd(...Balance.arrival.patience),elapsed:0,thought:'excited',thinkIn:rnd(...Balance.arrival.think),turnWait:0,queueWait:0,fullRide:null,fullRideCooldown:0,shopId:null,shopCooldown:0,visitTime:0,needPace:balance.needPace,criticalFor:0,lastDepartureCheck:0};
-   Object.assign(guest,profileForAge(age,mobility,guest.pace,random));
+   Object.assign(guest,profileForAge(age,mobility,guest.pace,random,tuning));
    guest.patience*=guest.personality.patience;
    guest.appearance=appearanceFor(guest);
    // Observe the public thought field only for consumers that subscribe; providers may write it directly.
@@ -199,8 +201,14 @@ const ParkVisitors=(()=>{
    return n;
   }
   const activities=createActivityPlanner();
-  const {setRideOpen}=Builtins.install({activities,rides,shops,carnival,rest,guests:()=>guests,
-   chooseNext,onPayment,random,Needs,Model:M});
+  const {setRideOpen,previewDecision}=Builtins.install({activities,rides,shops,carnival,rest,guests:()=>guests,
+   chooseNext,onPayment,random,Needs,Model:M,getDecisions:()=>tuning.decisions});
+  function previewVisitor(scenario,raw=tuning){
+   const node=net.roots[0];if(node===undefined)return null;
+   const settings=Balance.normalizeTuning(raw),age=Number.isFinite(scenario.age)?scenario.age:35,mobility=scenario.mobility??'walking';
+   const g={...center(node),node,target:null,stage:'wandering',inside:true,visitTime:0,cooldown:0,shopCooldown:0,rideDecisionCooldown:0,recreationCooldown:0,carnivalCooldown:0,age,mobility,gender:scenario.gender??'female',money:scenario.money??40,hunger:scenario.hunger??25,thirst:scenario.thirst??30,toilet:scenario.toilet??15,stamina:scenario.stamina??85,mood:scenario.mood??85,...profileForAge(age,mobility,2,()=>.5,settings)};
+   return {guest:g,...previewDecision(g,settings.decisions)};
+  }
 
   function publicRoute(g){
    if(g.stage==='leaving')return net.next;
@@ -309,7 +317,7 @@ const ParkVisitors=(()=>{
   }
   function tick(dt,prof,varyRoutes=true){randomRoutes=varyRoutes!==false;for(let left=Math.min(dt,1.5);left>1e-6;){const slice=Math.min(.1,left);step(slice,prof);left-=slice}}
   function stats(){const inside=guests.filter(g=>g.inside);return {inside:inside.length,arrivals,departures,departureReasons:{...departureReasons},lastDeparture:lastDeparture&&{...lastDeparture},finalMood:departures?Math.round(departureMood/departures):null,mood:inside.length?Math.round(inside.reduce((sum,g)=>sum+g.mood,0)/inside.length):null}}
-  return {registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,facilities,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route,(key)=>walking.point(g,key,net,spreadWalking(g)),(route,key)=>RouteChoice.choose(route,key,g.id,randomRoutes&&publicRoute(g)===route)),get guests(){return guests},get network(){return net}};
+  return {get tuning(){return tuning},setTuning,previewVisitor,registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,facilities,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route,(key)=>walking.point(g,key,net,spreadWalking(g)),(route,key)=>RouteChoice.choose(route,key,g.id,randomRoutes&&publicRoute(g)===route)),get guests(){return guests},get network(){return net}};
  }
  return {create,createActivityPlanner,graph,center,profileForAge,appearanceFor,hairStyles,outfits,isPath,thoughts,destinationRoute,departureDecision,departureInterval,visitBalance};
 })();

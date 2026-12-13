@@ -56,23 +56,25 @@ const ParkAmenities=(()=>{
    }else guest.target=site.route[guest.node];
    return true;
   }
-  function seek(guest){
-   if(guest.stamina>58||!admits(guest)||guest.visitTime<(guest.restRetry??0))return false;
-   if(!sites.size){miss(guest,'stamina',0);return false;}
-   guest.restRetry=guest.visitTime+5;
-   let best=null,steps=Infinity,reason=1;
+  function restOffer(guest){
+   if(guest.stamina>58||!admits(guest)||guest.visitTime<(guest.restRetry??0))return null;
+   let best=null,steps=Infinity,reason=sites.size?1:0;
    for(const site of sites.values()){
     if(!site.ready||(guest.node!==site.entry&&!(site.route[guest.node]>=0)))continue;
     reason=Math.max(reason,2);
     if(!open(site))continue;
     reason=5;
     if(site.claims.size>=site.def.slots.length)continue;
-    // Route maps expose next hops, so compare nearby eligible seats geometrically.
     const p=center(site.entry),length=Math.abs(p.x-guest.x)+Math.abs(p.z-guest.z);
     if(length<steps){steps=length;best=site;}
    }
-   if(!best){miss(guest,'stamina',reason);return false;}
-   return reserve(guest,best);
+   return {best,reason};
+  }
+  function seek(guest){
+   const offer=restOffer(guest);if(!offer)return false;
+   if(sites.size)guest.restRetry=guest.visitTime+5;
+   if(!offer.best){miss(guest,'stamina',offer.reason);return false;}
+   return reserve(guest,offer.best);
   }
   function reserve(guest,best){
    if(reservations.has(guest)||!admits(guest)||guest.stamina>58||!open(best)||
@@ -106,7 +108,7 @@ const ParkAmenities=(()=>{
   function protects(_build,alternateNet){
    return !!alternateNet&&[...reservations.values()].some(({site,entered})=>entered&&alternateNet.distance[site.entry]<0);
   }
-  return {sync,seek,reserve,advance,tick,release,cancel,protects,open,get sites(){return sites}};
+  return {sync,seek,restOffer,reserve,advance,tick,release,cancel,protects,open,get sites(){return sites}};
  }
  return {create:createAmenities,seatPose,admits};
 })();
