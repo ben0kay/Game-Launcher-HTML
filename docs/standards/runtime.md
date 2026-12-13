@@ -42,3 +42,7 @@ Kitchen and Theme Park caches use a scope-qualified namespace (`nexus-pwa:<famil
 ## MIG-05 — Canonical repository cutover
 
 The owner renamed the existing repository to Nexus. Canonical URLs now derive from the updated config. Bump the config script query version on all six consumers when changing canonical identity; preserve relative navigation, existing storage and historical dual-prefix tests. Do not create an old-name repository or assume a Pages redirect. Confirm live deployment and fresh collectors in MIG-06.
+
+## MIG-06 — Deployment verification
+
+Use the existing migration static and dual-prefix Chromium tests for local compatibility. `node tests/live-nexus.cjs` checks public Pages and raw snapshot URLs using the shared configuration (requires network; independent Actions workflow, not part of offline static regression). Do not confuse deployment success or HTTP checks with full browser gameplay/device verification. Keep old-prefix fixtures and stable storage keys; retain rollback until verification is accepted.

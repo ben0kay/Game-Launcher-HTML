@@ -1,0 +1,23 @@
+name: Nexus live endpoint check
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'core/site-config.json'
+      - 'core/site-config.js'
+      - 'tests/live-nexus.cjs'
+      - '.github/workflows/nexus-live-check.yml'
+permissions:
+  contents: read
+jobs:
+  public-endpoints:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify published Nexus URLs and snapshot endpoints
+        run: node tests/live-nexus.cjs

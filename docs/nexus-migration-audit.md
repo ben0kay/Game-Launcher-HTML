@@ -53,3 +53,7 @@ See [readiness report](nexus-migration-readiness.md) for observed baseline CI, b
 ## MIG-05 cutover
 
 Owner confirmed the pre-cutover Pages and Actions settings and renamed the original repository to Nexus. Canonical configuration now identifies Nexus, and five branches were verified under the new name. See [readiness record](nexus-migration-readiness.md) for remaining limitations. References to the former repository name in the historical inventory and test fixtures are intentional.
+
+## Audit closure
+
+The full tracked-file inventory, confirmed administrative Pages/Actions settings and verified migration-specific checks support closing the audit implementation. Tag and secret-list access limits, dynamic-reference limitations and remaining direct public/device verification are recorded in [MIG-06](nexus-migration-verification.md).
