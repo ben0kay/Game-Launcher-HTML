@@ -1,2 +1,2 @@
 'use strict';
-const MetroReleases=Object.freeze([{version:'0.1.0',date:'2026-12-13',title:'Road foundations',notes:'Isometric map, pan and zoom, connected two-lane roads and a modular construction toolbar.'}]);
+const MetroReleases=Object.freeze([{version:'0.1.1',date:'2026-12-13',title:'Incremental roads and rendering audit',notes:'Local road changes, occupied chunk index, cached road geometry, separate preview canvas and camera/input fixes.'},{version:'0.1.0',date:'2026-12-13',title:'Road foundations',notes:'Isometric map, pan and zoom, connected two-lane roads and a modular construction toolbar.'}]);

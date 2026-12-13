@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-13-metrogrid-audit","date":"2026-12-13","area":"Arcade","summary":"Metrogrid GPT v0.1.1 optimizes local road edits, occupied chunk queries, cached geometry and separate placement previews, with camera/input fixes and regression coverage.","href":"arcade.html"},
   {"id":"2026-12-13-metrogrid-gpt-01","date":"2026-12-13","area":"Arcade","summary":"Added Metrogrid GPT v0.1.0, an isometric road-building sandbox with a reusable two-lane road catalogue, connected graph, camera controls and compact construction toolbar.","href":"arcade.html"},
   {"id":"2026-12-13-utility-02-launcher","date":"2026-12-13","area":"Utility Toolbox","summary":"UTILITY-02 adds 27 searchable tool cards, category filters, local favourites and recent tools, keyboard navigation and a lazy-loaded workspace with planned-tool previews.","href":"utility-toolbox.html"},
   {"id":"2026-12-13-city-08-optional-traffic-roadmap","date":"2026-12-13","area":"Creation Studio","summary":"Expanded the City Generator roadmap with five planned CITY-08 transport and optional live traffic subphases, including cars, trucks, junction control, district trips and performance safeguards. No simulation implemented yet.","href":"creation-city-roadmap.html#city-08"},

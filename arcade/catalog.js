@@ -10209,7 +10209,7 @@ const GAMES = [
     "roadmapPath": "games/metrogrid-gpt/ROADMAP.md",
     "guidePath": "games/metrogrid-gpt/AGENTS.md",
     "ideasInstructionPrefix": "Read and follow the root AGENTS.md and games/metrogrid-gpt/AGENTS.md before making changes.",
-    "updatedAt": "2026-12-13T17:35:00Z",
+    "updatedAt": "2026-12-13T17:45:00Z",
     "description": "Build connected two-lane roads on a spacious isometric map in a lightweight traffic-focused city sandbox.",
     "summary": "Start or resume a flat 2.048 km square landscape, pan and zoom, select a two-lane road and place straight snapped segments with live previews. Road connections form a reusable graph; traffic simulation, zoning and buildings are not implemented yet.",
     "infoStats": [
@@ -10244,7 +10244,7 @@ const GAMES = [
       {
         "title": "Current scope",
         "items": [
-          "Foundation — Data-driven road catalogue and independent topology with viewport-bound Canvas rendering. No vehicles, zoning, economy or saved cities yet."
+          "Foundation — Data-driven road catalogue, incremental topology edits, occupied road chunks, cached geometry and separate preview canvas. No vehicles, zoning, economy or saved cities yet."
         ]
       }
     ],
@@ -10265,7 +10265,8 @@ const GAMES = [
             "id": "metro-03",
             "title": "METRO-03 — Directed lane graph",
             "items": [
-              "Derive directional lanes, junction connectors and turn restrictions from road topology. Add reusable pathfinding and connectivity checks without live vehicles."
+              "Derive directional lanes, junction connectors and turn restrictions from road topology. Add reusable pathfinding and connectivity checks without live vehicles.",
+              "Consume local road change sets; rebuild only affected lane and junction records. No whole-map navigation rebuild or mass vehicle rerouting on ordinary road edits."
             ]
           },
           {

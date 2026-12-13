@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const root=path.join(__dirname,'../games/metrogrid-gpt'),context=vm.createContext({});
-for(const f of ['core/config.js','world/road-network.js','rendering/camera.js','rendering/map-renderer.js','input/controls.js','content/releases.js','ui/hud.js','app.js']){const script=new vm.Script(fs.readFileSync(path.join(root,f),'utf8'),{filename:f});if(['core/config.js','world/road-network.js','rendering/camera.js'].includes(f))script.runInContext(context);}
+const root=path.join(__dirname,'../games/metrogrid-gpt'),context=vm.createContext({Path2D:class {moveTo(){} lineTo(){}},window:{devicePixelRatio:1}});
+for(const f of ['core/config.js','world/road-network.js','world/road-tool.js','rendering/camera.js','rendering/road-geometry.js','rendering/map-renderer.js','input/controls.js','content/releases.js','ui/hud.js','app.js']){const script=new vm.Script(fs.readFileSync(path.join(root,f),'utf8'),{filename:f});if(['core/config.js','world/road-network.js','world/road-tool.js','rendering/camera.js','rendering/road-geometry.js','rendering/map-renderer.js'].includes(f))script.runInContext(context);}
 const {MetroConfig:C,MetroNetwork:N,MetroCamera:K}=vm.runInContext('({MetroConfig,MetroNetwork,MetroCamera})',context);
 const a=(x,z)=>({x,z}),id=C.roadTypes[0].id,n=new N.Network();
 assert.equal(C.type(id).lanesForward+C.type(id).lanesBackward,2);
@@ -10,3 +10,23 @@ assert(!n.build(a(6,2),a(2,2),id).ok);assert.equal(n.edges.size,8);assert(!n.bui
 assert.equal(n.plan(a(2,2),a(3,5),id).end.x,2);assert([...n.visible(3,1,5,3)].length>0);
 assert(n.build(a(6,2),a(8,2),id).ok);assert.equal(n.degree(a(6,2)),2);
 const cam=new K.Camera();cam.width=800;cam.height=600;const p=cam.project(1000,1050),q=cam.unproject(p.x,p.y);assert(Math.abs(q.x-1000)<1e-8&&Math.abs(q.z-1050)<1e-8);const b=cam.unproject(350,320);cam.zoomAt(1.5,350,320);const t=cam.unproject(350,320);assert(Math.abs(t.x-b.x)<1e-8&&Math.abs(t.z-b.z)<1e-8);cam.pan(100000,100000);assert(cam.x>=0&&cam.x<=2048&&cam.z>=0&&cam.z<=2048);console.log('Metrogrid topology, catalogue, camera and script syntax passed.');
+
+const {MetroRoadTool:T,MetroRoadGeometry:G,MetroRenderer:R}=vm.runInContext('({MetroRoadTool,MetroRoadGeometry,MetroRenderer})',context);
+const large=new N.Network();for(let z=0;z<96;z++)large.build(a(0,z),a(96,z),id);
+assert.equal(large.edges.size,9216);
+const remoteNode=large.nodes.get('1,1'),remoteEdge=large.edgeAt(a(1,1),a(2,1)),remoteChunk=large.chunks.get('0,0'),remoteRevision=remoteChunk.revision,oldRevision=large.revision;
+let lookups=0;const get=large.edges.get.bind(large.edges);large.edges.get=k=>{lookups++;return get(k);};
+large.edges.values=()=>{throw Error('Global scan during edit');};large.edges[Symbol.iterator]=()=>{throw Error('Global iteration during edit');};
+const edit=large.build(a(110,110),a(114,110),id);assert(edit.ok);assert.equal(lookups,4);assert.equal(edit.checkedSegments,4);assert.equal(edit.change.addedEdgeIds.length,4);assert.equal(edit.change.affectedNodeIds.length,5);assert.equal(edit.change.affectedChunkIds.length,2);
+assert.equal(large.nodes.get('1,1'),remoteNode);assert.equal(large.edgeAt(a(1,1),a(2,1)),remoteEdge);assert.equal(large.chunks.get('0,0'),remoteChunk);assert.equal(remoteChunk.revision,remoteRevision);assert.equal(large.revision,oldRevision+1);
+assert.equal(large.build(a(114,110),a(110,110),id).change,null);assert.equal(large.revision,oldRevision+1);assert.equal([...large.visible(112,110,112,110)].length,2);
+const tool=new T.RoadTool(large);tool.select(id);tool.place(a(115,110));tool.setHover(a(119,110));const cached=tool.preview;assert(cached.ok);assert.equal(cached.edges.length,0);assert(!tool.setHover(a(119,110)));assert.equal(tool.preview,cached);assert.equal(large.revision,oldRevision+1);
+const ctx=new Proxy({}, {get:(o,k)=>o[k]??(()=>{}),set:(o,k,v)=>{o[k]=v;return true;}});
+const layer=()=>({width:0,height:0,getContext:()=>ctx,getBoundingClientRect:()=>({width:800,height:600})});
+const camera=new K.Camera(),render=new R.Renderer(layer(),layer(),camera),small=new N.Network(),road=new T.RoadTool(small);
+assert(render.resize());assert(!render.resize());
+small.build(a(60,64),a(64,64),id);small.build(a(80,64),a(81,64),id);render.draw(small,road);const builds=render.cache.builds;assert(builds>=1);assert.equal(render.stats.worldDraws,1);
+road.select(id);road.place(a(60,65));road.setHover(a(64,65));render.draw(small,road);assert.equal(render.stats.worldDraws,1);assert.equal(render.cache.builds,builds);assert.equal(render.stats.overlayDraws,2);
+camera.pan(10,0);render.draw(small,road);assert.equal(render.stats.worldDraws,2);assert.equal(render.cache.builds,builds);
+road.place(a(64,65));render.draw(small,road);assert.equal(render.stats.worldDraws,3);assert.equal(render.cache.builds,builds+1);
+console.log('Incremental edit, occupied chunk, preview isolation and cached geometry regressions passed.');
