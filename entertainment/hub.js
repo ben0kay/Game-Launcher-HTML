@@ -4,6 +4,7 @@
  const $=id=>document.getElementById(id),KEY='nexus-entertainment-snapshot-v1',URL=NexusURLs.data('entertainment','latest.json');
  let snapshot=null,mode='all',genre='all',layout='posters',busy=false,failed=false,fromCache=false,renderKey='',now=new Date(),checkedAt=null,unchanged=false,requestSequence=0;
  const limits=new Map(),initial=6,step=12;
+ const charts=window.EntertainmentCharts.create(document,()=>render(true));
  const changed=resetGenre=>{if(resetGenre)genre='all';limits.clear();render(true)};
  const movies=window.EntertainmentDiscoveryControls.create(document,changed),tv=window.EntertainmentDiscoveryControls.create(document,changed,{kind:'tv',model:T});
  const active=()=>mode==='movie'?{model:D,controls:movies}:mode==='tv'?{model:T,controls:tv}:null;
@@ -19,6 +20,7 @@
   $('ent-refresh').disabled=busy;
  }
  function renderGenres(){
+  $('ent-genres').hidden=mode==='charts';if(mode==='charts')return;
   const a=active(),list=a?a.model.genres(snapshot,a.controls.state.category,now):O.genres(snapshot,mode);if(!list.some(g=>g.id===genre))genre='all';
   const holder=$('ent-genres'),focused=document.activeElement?.dataset?.genre,scroll=holder.scrollLeft;holder.replaceChildren();
   for(const g of list){const b=U.button(g.label,()=>{genre=g.id;limits.clear();render(true)},g.label+' · '+g.count+' collected entries');b.className='ent-button ent-chip';b.dataset.genre=g.id;b.setAttribute('aria-pressed',String(genre===g.id));if(g.id!=='all')b.append(n('span','ent-chip-count',String(g.count)));holder.append(b)}
@@ -27,7 +29,7 @@
  function renderSummary(){
   const s=O.summary(snapshot,mode,genre,now);
   const root=$('ent-summary');root.replaceChildren();const fields=[];
-  const d=section();if(d){fields.push([mode==='movie'?'Matching movies':tv.state.category==='tv-schedule'?'Matching episodes':'Matching series',d.items.length],['Collected in category',d.available]);if(mode==='tv'&&tv.state.category!=='tv-schedule')fields.push(['Upcoming episodes',s.episodes]);const ids=d.sourceIds;fields.push(['Fresh feeds',ids.filter(id=>O.health(snapshot,[id],now)==='ok').length+' / '+ids.length]);}else fields.push(['Movies',s.movies],['TV series',s.tv],['Upcoming episodes',s.episodes],['Fresh feeds',s.healthy+' / '+s.total]);
+  const d=section();if(mode==='charts'){const all=M.allFeeds.filter(f=>f.ranked);fields.push(['TMDB ranked feeds',all.filter(f=>O.health(snapshot,[f.id],now)==='ok').length+' / '+all.length],['Netflix Canada',snapshot?.netflix?.status||'waiting']);}else if(d){fields.push([mode==='movie'?'Matching movies':tv.state.category==='tv-schedule'?'Matching episodes':'Matching series',d.items.length],['Collected in category',d.available]);if(mode==='tv'&&tv.state.category!=='tv-schedule')fields.push(['Upcoming episodes',s.episodes]);const ids=d.sourceIds;fields.push(['Fresh feeds',ids.filter(id=>O.health(snapshot,[id],now)==='ok').length+' / '+ids.length]);}else fields.push(['Movies',s.movies],['TV series',s.tv],['Upcoming episodes',s.episodes],['Fresh feeds',s.healthy+' / '+s.total]);
   for(const [label,value] of fields){const b=n('div','ent-stat');b.append(n('span','ent-eyebrow',label),n('strong','',snapshot?String(value):'—'));root.append(b)}
   const diag=$('ent-diagnostics-list');diag.replaceChildren();
   for(const f of (active()?M.allFeeds.filter(f=>f.kind===mode):M.feeds)){const d=snapshot?.feeds?.[f.id],h=O.health(snapshot,[f.id],now),row=n('div','ent-diagnostic');row.append(n('strong','',f.label+' · '+(f.kind==='movie'?'Movies':'TV')),n('span','ent-meta',healthLabel[h]+(d?.updatedAt?' · '+stamp(d.updatedAt):'')+(d?.error?' · '+d.error:'')));diag.append(row)}
@@ -52,13 +54,13 @@
  }
  function render(force=false,focusShelf=null){
   renderStatus();
-  const key=[snapshot?.generatedAt,mode,genre,layout,now.toISOString().slice(0,13),JSON.stringify([...limits]),JSON.stringify(movies.state),JSON.stringify(tv.state)].join('|');
+  const key=[snapshot?.generatedAt,mode,genre,layout,now.toISOString().slice(0,13),JSON.stringify([...limits]),JSON.stringify(movies.state),JSON.stringify(tv.state),JSON.stringify(charts.state)].join('|');
   if(!force&&key===renderKey)return;
-  movies.sync(snapshot,mode,now);tv.sync(snapshot,mode,now);renderGenres();renderSummary();
-  U.setPressed([$ ('ent-all'),$('ent-movies'),$('ent-tv')],$(mode==='all'?'ent-all':mode==='movie'?'ent-movies':'ent-tv'));
+  movies.sync(snapshot,mode,now);tv.sync(snapshot,mode,now);charts.sync(mode);$('ent-layout').hidden=mode==='charts';renderGenres();renderSummary();
+  U.setPressed([$ ('ent-all'),$('ent-movies'),$('ent-tv'),$('ent-charts')],$(mode==='all'?'ent-all':mode==='movie'?'ent-movies':mode==='tv'?'ent-tv':'ent-charts'));
   U.setPressed([$ ('ent-poster-view'),$('ent-list-view')],$(layout==='posters'?'ent-poster-view':'ent-list-view'));
-  const root=$('ent-feeds');root.replaceChildren();for(const section of active()?[section()]:O.shelves(snapshot,mode,genre,now))root.append(renderShelf(section));
-  renderKey=[snapshot?.generatedAt,mode,genre,layout,now.toISOString().slice(0,13),JSON.stringify([...limits]),JSON.stringify(movies.state),JSON.stringify(tv.state)].join('|');
+  const root=$('ent-feeds');root.replaceChildren();if(mode==='charts')root.append(charts.render(snapshot,now));else for(const section of active()?[section()]:O.shelves(snapshot,mode,genre,now))root.append(renderShelf(section));
+  renderKey=[snapshot?.generatedAt,mode,genre,layout,now.toISOString().slice(0,13),JSON.stringify([...limits]),JSON.stringify(movies.state),JSON.stringify(tv.state),JSON.stringify(charts.state)].join('|');
   if(focusShelf){const section=$('shelf-'+focusShelf);const next=section?.querySelector('button');if(next)next.focus({preventScroll:true});else section?.querySelector('a')?.focus({preventScroll:true})}
  }
  async function refresh(){if(busy)return;busy=true;renderStatus();try{
@@ -71,7 +73,7 @@
  }catch{failed=true}finally{busy=false;now=new Date();render()}}
  function switchMode(next){if(mode===next)return;mode=next;genre='all';limits.clear();render(true)}
  function switchLayout(next){if(layout===next)return;layout=next;render(true)}
- $('ent-all').onclick=()=>switchMode('all');$('ent-movies').onclick=()=>switchMode('movie');$('ent-tv').onclick=()=>switchMode('tv');
+ $('ent-all').onclick=()=>switchMode('all');$('ent-movies').onclick=()=>switchMode('movie');$('ent-tv').onclick=()=>switchMode('tv');$('ent-charts').onclick=()=>switchMode('charts');
  $('ent-poster-view').onclick=()=>switchLayout('posters');$('ent-list-view').onclick=()=>switchLayout('list');$('ent-refresh').onclick=refresh;
  snapshot=read();fromCache=!!snapshot;render(true);window.NexusPerformance.visibleTask(window,refresh,15*60*1000);
 })();

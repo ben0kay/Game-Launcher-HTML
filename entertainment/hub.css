@@ -47,3 +47,12 @@ body{margin:0;min-height:100vh;background:var(--nexus-page-bg,var(--nexus-color-
 .ent-movie-fields{display:flex;flex-wrap:wrap;align-items:end;gap:6px;margin:4px 0 8px}.ent-movie-fields label{display:flex;flex:1 1 100px;min-width:0;flex-direction:column;gap:3px;font-size:11px;color:var(--nexus-color-muted)}.ent-movie-fields .ent-search-field{flex:2 1 180px}
 .ent-movie-fields input,.ent-movie-fields select{box-sizing:border-box;width:100%;min-width:0;min-height:34px;padding:5px 8px;color:var(--nexus-color-text);background:var(--nexus-color-bg);border:1px solid var(--nexus-color-border);border-radius:var(--nexus-radius-8);font:inherit;font-size:13px}
 .ent-movie-fields input:focus-visible,.ent-movie-fields select:focus-visible{outline:2px solid var(--nexus-color-accent);outline-offset:1px}
+
+/* ENT-06 charts: compact ranked rows, independent of poster/list toggle. */
+.ent-genres[hidden],.ent-layout[hidden]{display:none}
+#ent-chart-metrics{margin-top:6px}
+.ent-chart-list{list-style:none;padding:0;margin:8px 0;display:grid;gap:5px}
+.ent-chart-row{display:grid;grid-template-columns:40px minmax(0,1fr) minmax(68px,100px);gap:6px;align-items:center;padding:5px;border:1px solid var(--nexus-color-border);border-radius:var(--nexus-radius-8);background:var(--nexus-color-panel)}
+.ent-chart-rank{font-size:16px;text-align:center;font-variant-numeric:tabular-nums}.ent-chart-title{min-width:0;overflow-wrap:anywhere;display:flex;flex-direction:column}
+.ent-chart-row .ent-poster-card{display:grid;grid-template-columns:44px minmax(0,1fr);gap:6px;align-items:center;min-width:0}.ent-chart-row .ent-art{width:44px;aspect-ratio:2/3}.ent-chart-row .ent-card-copy{min-width:0}
+.ent-chart-move{font-size:11px;text-align:right;color:var(--nexus-color-muted)}.ent-chart-move[data-direction=up]{color:var(--nexus-color-accent)}

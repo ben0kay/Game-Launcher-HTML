@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-13-entertainment-ent06-charts","date":"2026-12-13","area":"Entertainment","summary":"ENT-06 adds daily and weekly movie/TV charts, rank movement and an independent Netflix Canada Top 10 collector.","href":"entertainment.html"},
   {"id":"2026-12-13-entertainment-ent05-tv-discovery","date":"2026-12-13","area":"Entertainment","summary":"ENT-05 adds dedicated TV discovery, shared movie/TV filtering, returning and on-air series, Canadian episodes and available season metadata.","href":"entertainment.html"},
   {"id":"2026-12-13-entertainment-ent04-movie-discovery","date":"2026-12-13","area":"Entertainment","summary":"ENT-04 expands movie discovery with popular, top-rated, genre and Canadian digital lists, title search, filters and sorting.","href":"entertainment.html"},
   {"id":"2026-12-13-entertainment-refresh01","date":"2026-12-13","area":"Entertainment","summary":"Entertainment refresh bypasses stale snapshot caches and distinguishes collection time from the latest successful check.","href":"entertainment.html"},

@@ -10,7 +10,7 @@ const oldEp={...ep,id:'tvmaze:episode:2',sourceId:2,date:'2026-12-12',url:'https
 const rows={'tv-trending':[item(a,'tv-trending')],'tv-popular':[item(a,'tv-popular'),item(b,'tv-popular',2)],'tv-top-rated':[item(b,'tv-top-rated')],'tv-returning':[item(b,'tv-returning')],'tv-new':[item(a,'tv-new'),item(c,'tv-new')],'tv-schedule':[oldEp,ep]};
 const snap=fs=>({version:1,region:'CA',generatedAt:stamp,feeds:Object.fromEntries(fs.map(f=>[f.id,{status:'ok',updatedAt:stamp,error:null,items:rows[f.id]||[]}]))});
 (async()=>{
- assert.equal(M.tvGenres.length,16);assert.equal(M.allFeeds.length,48);assert(M.valid(snap(M.feeds)));assert(M.valid(snap([...M.feeds,...M.movieDiscoveryFeeds])));
+ assert.equal(M.tvGenres.length,16);assert.equal(M.allFeeds.length-M.chartFeeds.length,48);assert(M.valid(snap(M.feeds)));assert(M.valid(snap([...M.feeds,...M.movieDiscoveryFeeds])));
  const s=snap(M.allFeeds),result=(filters={},genre='all')=>D.section(s,{...D.defaults(),...filters},genre,now);
  assert(M.valid(s));assert.deepEqual(result().items.map(x=>x.sourceId),[2,1,3]);assert(result().items.every(x=>x.provider==='tmdb'));
  assert.deepEqual(result({query:'echo'}).items.map(x=>x.sourceId),[1]);assert.deepEqual(result({year:'2015',rating:'8'},'Sci-Fi & Fantasy').items.map(x=>x.sourceId),[2]);
@@ -27,6 +27,6 @@ const snap=fs=>({version:1,region:'CA',generatedAt:stamp,feeds:Object.fromEntrie
  let total=0,inflight=0,peak=0;await enrich(many.feeds,{tvDetails:async()=>{total++;inflight++;peak=Math.max(peak,inflight);await Promise.resolve();inflight--;return info}});assert.equal(total,24);assert(peak<=3);
  const next=await collect(s,{now:new Date('2026-12-14T14:00:00Z'),services:{tmdb:async()=>{throw new P.FeedError('rate-limited')},tvmaze:async()=>[]}});assert(M.valid(next));assert.equal(next.feeds['tv-returning'].status,'stale');assert.deepEqual(next.feeds['tv-popular'].items,s.feeds['tv-popular'].items);
  const html=fs.readFileSync(path.join(__dirname,'../entertainment.html'),'utf8');for(const id of ['controls','categories','search','year','rating','sort','reset','external'])assert(html.includes('id="ent-tv-'+id+'"'));
- assert(html.indexOf('discovery-model.js?v=1')<html.indexOf('tv-discovery.js?v=1')&&html.indexOf('tv-discovery.js?v=1')<html.indexOf('movie-controls.js?v=2')&&html.indexOf('movie-controls.js?v=2')<html.indexOf('hub.js?v=ent05'));
+ assert(html.indexOf('discovery-model.js?v=1')<html.indexOf('tv-discovery.js?v=1')&&html.indexOf('tv-discovery.js?v=1')<html.indexOf('movie-controls.js?v=2')&&html.indexOf('movie-controls.js?v=2')<html.indexOf('hub.js?v=ent06'));
  console.log('TV discovery, stable series/episode IDs, optional season metadata, 24-detail cap, shared filters, query bounds, old snapshots and fallback passed');
 })().catch(e=>{console.error(e);process.exitCode=1});

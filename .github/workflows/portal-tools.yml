@@ -34,6 +34,7 @@ jobs:
           node tests/test-entertainment-data.cjs
           node tests/test-entertainment-movies.cjs
           node tests/test-entertainment-tv.cjs
+          node tests/test-entertainment-charts.cjs
           node tests/test-entertainment.cjs
           node tests/test-nexus-offline-scopes.cjs
           node tests/test-app-registry.cjs

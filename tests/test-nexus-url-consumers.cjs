@@ -6,7 +6,7 @@ const pairs={'index.html':['nexus-dashboard.js'],'news.html':['news/map-layers.j
 for(const [page,scripts] of Object.entries(pairs)){
  const html=read(page),a='<script src="core/site-config.js?v=2" defer></script>',b='<script src="core/urls.js?v=1" defer></script>';
  assert.equal(html.split(a).length,2,page);assert.equal(html.split(b).length,2,page);assert(html.indexOf(a)<html.indexOf(b),page);
- for(const file of scripts){assert(html.indexOf(b)<html.indexOf(file+'?v='+(file==='entertainment/hub.js'?'ent05':'mig03')),page);new vm.Script(read(file));}
+ for(const file of scripts){assert(html.indexOf(b)<html.indexOf(file+'?v='+(file==='entertainment/hub.js'?'ent06':'mig03')),page);new vm.Script(read(file));}
 }
 const urls=create(config),renamed={...config,repository:config.repository==='Nexus'?'Game-Launcher-HTML':'Nexus'};
 for(const [file,key] of Object.entries(staticLinks)){
