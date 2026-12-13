@@ -44,5 +44,5 @@ function inventory(base=root){
  }catch(e){report.skipped.push({path:file,reason:e.code||'read-error'})}}
  return report;
 }
-if(require.main===module){const report=inventory();process.stdout.write(JSON.stringify(report,null,2)+'\n');if(report.skipped.length)process.exitCode=1}
+if(require.main===module){if(process.argv.includes('--organization')){const report=require('./organization-scan.cjs').run(root,scanText);process.stdout.write(JSON.stringify(report,null,2)+'\n');if(report.mismatches.length||report.excluded.some(e=>e.reason==='read-error'))process.exitCode=1}else{const report=inventory();process.stdout.write(JSON.stringify(report,null,2)+'\n');if(report.skipped.length)process.exitCode=1}}
 module.exports={scanText,classify,inventory};

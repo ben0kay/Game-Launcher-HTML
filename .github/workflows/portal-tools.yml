@@ -18,6 +18,24 @@ on:
 permissions:
   contents: read
 jobs:
+  organization-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ORG-01 audit fixtures
+        run: node tests/test-nexus-organization-audit.cjs
+      - name: Read-only full tracked dependency audit
+        if: always()
+        run: |
+          node core/audit-repository.cjs --organization > "$RUNNER_TEMP/nexus-organization-inventory.json"
+          node -e 'const r=require(process.argv[1]); console.log(JSON.stringify({revision:r.revision,tracked:r.tracked,scanned:r.scanned,excluded:r.excluded.reduce((a,e)=>(a[e.reason]=(a[e.reason]||0)+1,a),{}),mismatches:r.mismatches,counts:r.references.counts,collisions:r.mapping.collisions,unassigned:r.mapping.unassigned},null,2))' "$RUNNER_TEMP/nexus-organization-inventory.json"
+      - name: Upload organization inventory
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-organization-inventory
+          path: ${{ runner.temp }}/nexus-organization-inventory.json
+          if-no-files-found: error
   migration-check:
     runs-on: ubuntu-latest
     steps:
