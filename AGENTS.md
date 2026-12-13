@@ -27,6 +27,10 @@ Read this file first, then only the relevant standards below and the current sou
 - **Document and verify.** Update README, roadmap status and a single What's New entry in the same intentional main commit. For GPT Theme Park-only changes, use the in-game release notes. Run `node core/check.cjs`; inspect browser behavior when possible. Report actual results and outstanding checks, not assumed success.
 - **Safe delivery.** Read latest main, preserve concurrent work, use non-force pushes, verify the commit and CI. Revert only the affected change if needed.
 
+## Repository organization — ORG transition
+
+Before proposing file moves, read [ORG-02 ownership contract](docs/nexus-org-02-ownership.md) and the pinned [target manifest](docs/organization-targets.json). The manifest is a planning contract, not current runtime paths or authorization to relocate. Preserve standalone game paths, old public routes, kitchen PWA entries and existing shared bootstrap/CLI contracts. Give new source files a category owner; avoid new root files without an explicit compatibility reason. Until the applicable ORG phase is approved and implemented, use current actual paths and generators. Reconcile concurrent additions with the latest main before each batch; no runtime move during ORG-01/02.
+
 ## New application in six steps
 
 1. Classify the route, local control, same-page fragment or standalone game. Read the relevant standard.

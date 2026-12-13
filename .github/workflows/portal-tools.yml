@@ -23,7 +23,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: ORG-01 audit fixtures
-        run: node tests/test-nexus-organization-audit.cjs
+        run: |
+          node tests/test-nexus-organization-audit.cjs
+          node tests/test-nexus-organization-plan.cjs
       - name: Read-only full tracked dependency audit
         if: always()
         run: |

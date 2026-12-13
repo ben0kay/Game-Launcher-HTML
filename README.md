@@ -530,3 +530,6 @@ The first real-data view uses free, provider-branded TradingView Symbol Overview
 
 ### ORG-01 — Repository inventory
 [Audit and risk register](docs/nexus-org-01-audit.md) · [Pinned machine-readable file/ownership manifest](docs/organization-inventory.json). Run `node core/audit-repository.cjs --organization` for the full read-only reference report. ORG-01 is partial pending review of the full scan and unresolved dependencies; no source files moved.
+
+### ORG-02 — Target hierarchy & ownership
+[Ownership contract](docs/nexus-org-02-ownership.md) · [Pinned target manifest](docs/organization-targets.json). Validated proposed paths, stable route IDs, compatibility and generated-source relationships. Read-only checks: `node tests/test-nexus-organization-plan.cjs`. No physical moves authorized; owner approval and outstanding dependency gates required.

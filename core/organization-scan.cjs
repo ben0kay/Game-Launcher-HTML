@@ -65,7 +65,7 @@ function run(base,legacyScan){
  const revision=git(['rev-parse','HEAD']).toString().trim();
  const entries=git(['ls-tree','-r','-l','-z','HEAD']).toString('utf8').split('\0').filter(Boolean).map(s=>{const m=s.match(/^(\d+) (\w+) ([0-9a-f]+)\s+(\d+|-)\t([\s\S]+)$/);if(!m)throw Error('Unexpected tree entry');return {mode:m[1],type:m[2],sha:m[3],size:m[4]==='-'?null:Number(m[4]),path:m[5]}});
  const sources=new Map(),excluded=[],mismatches=[];const MAX=12*1024*1024;
- for(const e of entries){if(e.type!=='blob'||!['100644','100755'].includes(e.mode)){excluded.push({path:e.path,reason:'non-regular'});continue}if(e.path==='docs/organization-inventory.json'){excluded.push({path:e.path,reason:'generated-audit-manifest'});continue}if(e.size>MAX){excluded.push({path:e.path,reason:'size-limit'});continue}
+ for(const e of entries){if(e.type!=='blob'||!['100644','100755'].includes(e.mode)){excluded.push({path:e.path,reason:'non-regular'});continue}if(['docs/organization-inventory.json','docs/organization-targets.json'].includes(e.path)){excluded.push({path:e.path,reason:'generated-audit-manifest'});continue}if(e.size>MAX){excluded.push({path:e.path,reason:'size-limit'});continue}
   // Read exact committed bytes, not mutable working tree or untracked files.
   let bytes;try{bytes=git(['cat-file','blob',e.sha])}catch{excluded.push({path:e.path,reason:'read-error'});continue}
   const sha=crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');if(sha!==e.sha){mismatches.push(e.path);continue}

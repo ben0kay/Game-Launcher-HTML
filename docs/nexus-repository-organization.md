@@ -1,6 +1,6 @@
 # Major Plan 3 — Nexus Repository Architecture & Folder Organization
 
-**Planning baseline:** `2af4328336f894ba95e3d3f8f137c00b9699b6c8` (main), 2026-12-13. This is a preliminary, read-only Git tree and targeted source audit, not the exhaustive ORG-01 dependency inventory. No source files have moved. ORG-01 has a partial inventory/scanner foundation; see [ORG-01 audit](nexus-org-01-audit.md) and [pinned inventory](organization-inventory.json). Remaining phases are planned. [Home development roadmap](../nexus-roadmap.html#org-01).
+**Planning baseline:** `2af4328336f894ba95e3d3f8f137c00b9699b6c8` (main), 2026-12-13. This is a preliminary, read-only Git tree and targeted source audit, not the exhaustive ORG-01 dependency inventory. No source files have moved. ORG-01 has a verified full-checkout scan and partial dependency review; ORG-02 has a validated target ownership contract pending owner approval. See [ORG-01 audit](nexus-org-01-audit.md), [ORG-02 ownership contract](nexus-org-02-ownership.md) and [target manifest](organization-targets.json). No relocations authorized. [Home development roadmap](../nexus-roadmap.html#org-01).
 
 ## Confirmed current structure
 
