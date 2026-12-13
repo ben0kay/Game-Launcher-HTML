@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-13-theme-park-regression-isolation","date":"2026-12-13","area":"Maintenance","summary":"Theme Park regression checks now run independently of unrelated portal test failures, including the new simulation file relocation test.","href":"games/gpt-theme-park.html"},
   {"id":"2026-12-13-deadgrid-gpt-atmosphere","date":"2026-12-13","area":"Arcade","summary":"deadgridGPT v0.1.4 adds industrial lamp lighting and soft flicker, cooldown-limited hit camera shake, animated weapon reloads and a compact overhead reload indicator.","href":"games/deadgrid-gpt/index.html"},
   {"id":"2026-12-13-entertainment-overview","date":"2026-12-13","area":"Entertainment","summary":"ENT-03 adds combined movie and TV discovery, genre chips, poster and compact list layouts, recent release shelves and collection diagnostics.","href":"entertainment.html"},
   {"id":"2026-12-13-deadgrid-gpt-3d-only","date":"2026-12-13","area":"Arcade","summary":"Deadgrid GPT v0.1.3 is now a dedicated 3D game; removed the 2D training renderer and mode switch while preserving combat, HUD and controls.","href":"games/deadgrid-gpt/index.html"},
