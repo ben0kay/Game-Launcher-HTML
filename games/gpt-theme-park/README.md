@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.198
+# GPT Theme Park — v0.5.199
+
+GFX-09B projects warm, soft-edged ground pools from garden lanterns and tall park lamps. Asset `groundLight` descriptors set radius (world units) and strength. `rendering/ground-lights.js` draws cached visible chunks at night, blending over grass and standard paving.
 
 LAND-VIS-02: darken and further desaturate unowned meadow stripes (#50594b / #555e50). Owned grass, meadow material, geometry and parcel refresh behavior remain unchanged. Browser appearance verification outstanding.
 
