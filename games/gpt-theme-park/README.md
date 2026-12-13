@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.173
+# GPT Theme Park — v0.5.174
+
+KRAKEN-VIS-04: an enlarged lobed mantle skirt and raised, thicker tentacle roots overlap the shared pivot without changing arm endpoints or passenger poses. The static platform uses open annular geometry, shaded recessed walls and a dark floor to suggest an abyss above the existing terrain mesh; no terrain excavation or pathing changes. Dark spear-tipped fences and lantern pillars retain the front/rear gate gaps on both footprint sizes. Static geometry is batched and moving templates remain cached. Browser appearance/FPS verification outstanding.
 
 RES-07D: `simulation/progression/upgrade-state.js` validates building-local `installedUpgrades` and `upgradeWork` records and provides redacted status/preview rows via `ParkModel.upgradeState`. Save normalization and relocation copy these optional fields, retaining paid cost and original duration; invalid or incompatible paid state rejects the load or move rather than losing upgrades. `ui/inspectors/upgrade-section.js` presents compatible designs with anonymous undiscovered rows, separate fees, current/proposed factors, progress and shared discovery links. Research rows derive upgrade classification from the registry. The live catalogue remains empty and install actions are disabled until RES-08 implements the paid mechanic transaction, safe shutdown and completion.
 

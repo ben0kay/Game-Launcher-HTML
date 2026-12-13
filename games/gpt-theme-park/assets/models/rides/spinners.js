@@ -50,23 +50,82 @@ const ParkSpinnerModels=(()=>{
  }
   // Kraken: cached, faceted sea-monster meshes with size-aware platform and arm geometry.
  const ink='#151e27',slate='#29383b',skin='#3d5149',ridge='#637365',belly='#766b59',rim='#ac906b',bronze='#987347',metal='#34454b',amber='#e6b05c';
- function krakenBase(x,z,item){
-  const half=item.w,edge=half-.35,radius=half-1.15,opening=(item.ports[0].x+.5)*2-half;
-  box(x,.025,z,half*2-.24,.14,half*2-.24,'#7b8582');
-  cylinder(x,.16,z,radius,radius,.22,ink,48);
-  cylinder(x,.38,z,radius-.34,radius-.34,.08,'#304b50',48);
-  for(let i=0;i<24;i++){const a=i*Math.PI/12,X=x+(radius-.13)*Math.cos(a),Z=z+(radius-.13)*Math.sin(a);box(X,.39,Z,.22,.10,.22,i%3?bronze:amber)}
-  cylinder(x,.46,z,item.ride.radialWave.root+.45,item.ride.radialWave.root+.12,.55,metal,24);
-  cylinder(x,1.01,z,item.ride.radialWave.root-.03,item.ride.radialWave.root-.03,.32,ink,24);
-  for(const sign of [-1,1]){
-   box(x+opening,.16,z+sign*(half-.82),2.25,.13,1.3,'#a99b82');
-   for(const X of [-edge,opening-1.15,opening+1.15,edge])box(x+X,.17,z+sign*edge,.15,1.10,.15,ink);
-   for(const [lo,hi] of [[-edge,opening-1.15],[opening+1.15,edge]])for(const y of [.58,1.12])box(x+(lo+hi)/2,y,z+sign*edge,hi-lo,.09,.13,metal);
-   for(const X of [-edge,edge]){box(x+X,.17,z,.15,1.10,.15,ink);for(const y of [.58,1.12])box(x+X,y,z+sign*edge/2,.13,.09,edge,metal)}
-   for(const X of [opening-1.15,opening+1.15]){
-    box(x+X,1.27,z+sign*edge,.26,.38,.26,bronze);cylinder(x+X,1.65,z+sign*edge,.14,.10,.13,amber,8);
+ // Open annuli rather than a solid cylinder cap. Dark nested slopes imply a
+ // deep abyss without excavating the shared terrain or changing navigation.
+ function krakenAbyss(x,z,radius,root){
+  const n=48,point=(r,y,i)=>[x+r*Math.cos(i*Math.PI*2/n),y,z+r*Math.sin(i*Math.PI*2/n)];
+  const band=(outer,y1,inner,y2,color)=>{
+   for(let i=0;i<n;i++)quad(point(outer,y1,i),point(inner,y2,i),point(inner,y2,i+1),point(outer,y1,i+1),typeof color==='function'?color(i):color);
+  };
+  const mouth=radius*.74;
+  band(radius,.16,radius,.43,ink);
+  band(radius,.43,mouth+.48,.43,i=>i%4===0?'#465453':'#3d4849');
+  band(mouth+.48,.43,mouth+.32,.57,bronze);
+  band(mouth+.32,.57,mouth-.12,.57,i=>i%2?'#4d5651':'#687067');
+  band(mouth-.12,.57,mouth-.60,.31,'#273537');
+  band(mouth-.60,.31,mouth-1.05,.15,'#142327');
+  band(mouth-1.05,.15,root+.16,.10,'#0a141b');
+  band(root+.16,.10,0,.10,'#070e15');
+  // Broken stone buttresses, rusted trim bolts, and dim blue-green rifts.
+  for(let i=0;i<16;i++){
+   const a=i*Math.PI/8,c=Math.cos(a),s=Math.sin(a);
+   const q=(rad,t,y)=>[x+rad*c-t*s,y,z+rad*s+t*c];
+   quad(q(mouth+.28,-.12,.585),q(mouth-.11,-.18,.585),q(mouth-.11,.18,.585),q(mouth+.28,.12,.585),'#343d3b');
+   if(i%2===0){
+    const rad=mouth-.83;
+    quad(q(rad+.12,-.045,.19),q(rad-.17,-.035,.175),q(rad-.17,.035,.175),q(rad+.12,.045,.19),'#275456');
    }
+   box(x+(radius-.22)*c,.43,z+(radius-.22)*s,.19,.075,.19,i%2?bronze:'#726c58');
   }
+  // Low, dark rotating mechanism is visually swallowed by the pit.
+  cylinder(x,.10,z,root+.28,root+.04,.80,'#172326',24);
+  cylinder(x,.90,z,root+.04,root-.04,.36,slate,24);
+ }
+ function krakenFence(x,z,half,opening){
+  const edge=half-.38,ground=.15;
+  const post=(X,Z,major=false)=>{
+   const w=major?.37:.14,top=major?1.97:1.48;
+   box(x+X,ground,z+Z,w+.12,.17,w+.12,slate);
+   box(x+X,ground+.17,z+Z,w,top-ground-.17,w,ink);
+   box(x+X,top-.13,z+Z,w+.08,.10,w+.08,bronze);
+   cylinder(x+X,top,z+Z,major?.24:.105,.008,major?.47:.30,ink,4);
+   if(major){
+    box(x+X,top-.55,z+Z,.39,.28,.39,'#4b4133');
+    box(x+X,top-.50,z+Z,.40,.16,.40,amber);
+    box(x+X,top-.32,z+Z,.43,.07,.43,ink);
+   }
+  };
+  const span=(ax,az,bx,bz)=>{
+   const dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz);
+   for(const y of [.48,1.24]){
+    rod([x+ax,y,z+az],[x+bx,y,z+bz],.052,metal,6);
+   }
+   const count=Math.ceil(len/1.15);
+   for(let i=1;i<count;i++)post(ax+dx*i/count,az+dz*i/count);
+   // Short iron diagonal braces between every other pair of pickets.
+   for(let i=0;i<count;i+=2){
+    const t=i/count,u=Math.min(i+1,count)/count;
+    rod([x+ax+dx*t,.48,z+az+dz*t],[x+ax+dx*u,1.24,z+az+dz*u],.035,metal,5);
+   }
+  };
+  for(const sign of [-1,1]){
+   const Z=sign*edge;
+   span(-edge,Z,opening-1.18,Z);span(opening+1.18,Z,edge,Z);
+   post(-edge,Z,true);post(edge,Z,true);
+   post(opening-1.18,Z,true);post(opening+1.18,Z,true);
+  }
+  for(const X of [-edge,edge])span(X,-edge,X,edge);
+ }
+ function krakenBase(x,z,item){
+  const half=item.w,radius=half-1.15,opening=(item.ports[0].x+.5)*2-half;
+  // A thin dark foundation prevents the ordinary grass mesh showing through the recess.
+  box(x,.025,z,half*2-.24,.04,half*2-.24,'#444e4c');
+  krakenAbyss(x,z,radius,item.ride.radialWave.root);
+  for(const sign of [-1,1]){
+   box(x+opening,.08,z+sign*(half-.80),2.25,.17,1.3,'#8c8271');
+   for(const side of [-1,1])box(x+opening+side*.97,.25,z+sign*(half-.80),.10,.07,1.24,bronze);
+  }
+  krakenFence(x,z,half,opening);
  }
  function krakenSite(x,z,item){
   box(x,.03,z,item.w*2-.4,.10,item.h*2-.4,'#9c9e90');
@@ -89,6 +148,14 @@ const ParkSpinnerModels=(()=>{
   for(let i=0;i<12;i++){const n=(i+1)%12;tri(rings[6][i],p(0,4.52,-1.27),rings[6][n],ridge);tri(rings[0][n],p(0,.05,.05),rings[0][i],slate)}
   const mount=w.root/1.85;
   cylinder(0,-.13*mount,0,1.1*mount,1.26*mount,.45*mount,ink,16);
+  // Radially symmetric fleshy skirt overlaps the independently rotating arm roots.
+  const skirt=(y,r)=>Array.from({length:32},(_,i)=>{
+   const a=i*Math.PI/16,rr=r*(1+.065*Math.cos(a*8));return [rr*Math.cos(a)*mount,y*mount,rr*Math.sin(a)*mount];
+  });
+  const collar=[skirt(-.24,1.46),skirt(.12,2.02),skirt(.52,2.30),skirt(1.05,2.38)];
+  for(let j=0;j<collar.length-1;j++)for(let i=0;i<32;i++){
+   const n=(i+1)%32;quad(collar[j][i],collar[j+1][i],collar[j+1][n],collar[j][n],j===0?slate:i%4===0?ridge:skin);
+  }
   for(const side of [-1,0,1])for(let j=0;j<3;j++){
    const X=side*(1.18-.20*j),Y=2.55+.49*j,Z=-1.95+.10*j;
    tri(p(X-.26,Y-.23,Z+.36),p(X,Y+.46,Z-.38),p(X+.26,Y+.04,Z+.24),ridge);
@@ -113,10 +180,13 @@ const ParkSpinnerModels=(()=>{
  // A continuous tapered tube with two rows of sucker cups, no ball-jointed plush arms.
  function krakenArm(w){
   const L=w.length,k=w.root/1.85,n=10,steps=12;
-  const point=t=>[.33*k*Math.sin(t*Math.PI*2)*Math.sin(t*Math.PI),.64*k*Math.sin(t*Math.PI)+.22*k*Math.sin(t*Math.PI*3),L*t],rad=t=>k*(.73-.51*t);
+  // Extend the visible root behind the mechanical pivot and lift it into the
+  // enlarged mantle. The original endpoint is exact, so seats never drift.
+  const point=t=>[.33*k*Math.sin(t*Math.PI*2)*Math.sin(t*Math.PI),k*(.64*Math.sin(t*Math.PI)+.22*Math.sin(t*Math.PI*3)+.54*Math.pow(1-t,3)),L*t-.48*k*Math.pow(1-t,4)];
+  const rad=t=>k*(.73-.51*t+.36*Math.pow(1-t,3));
   const rings=Array.from({length:steps+1},(_,i)=>{const t=i/steps,[x,y,z]=point(t),r=rad(t);return Array.from({length:n},(_,j)=>{const a=j*2*Math.PI/n;return [x+r*Math.cos(a),y+r*.80*Math.sin(a),z]})});
   for(let i=0;i<steps;i++)for(let j=0;j<n;j++){const q=(j+1)%n,a=rings[i],b=rings[i+1];quad(a[j],a[q],b[q],b[j],j>=5?belly:j%3===0?ridge:skin)}
-  for(let i=0;i<n;i++){const j=(i+1)%n;tri(rings[0][j],rings[0][i],point(0),slate);tri(rings[steps][i],rings[steps][j],point(1),slate)}
+  for(let i=0;i<n;i++){const j=(i+1)%n;tri(rings[0][j],rings[0][i],point(0),skin);tri(rings[steps][i],rings[steps][j],point(1),slate)}
   for(let i=1;i<=10;i++){
    const t=i/12,[x,y,z]=point(t),r=rad(t),cup=r*.43;
    for(const side of [-1,1]){

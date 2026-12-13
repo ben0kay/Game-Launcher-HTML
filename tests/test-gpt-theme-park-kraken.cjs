@@ -74,3 +74,22 @@ for(const id of ['kraken','kraken_legacy']){
  assert(top>(id==='kraken'?8.7:6.8));assert(headRadius<podRadius);
 }
 console.log('Colossal Kraken: both cached head meshes fit their footprints, registered heights and passenger clearance.');
+
+// The themed static enclosure fits both footprints and leaves the access gates clear.
+for(const id of ['kraken','kraken_legacy']){
+ const item=M.items[id],b={id,x:0,z:0,rot:0},footprint=M.footprint(id,0,0,0),half=item.w;
+ vertices=[];visuals[id].build({b,item,f:footprint,x:half,z:half});
+ assert(vertices.length>0);const opening=(item.ports[0].x+.5)*2;
+ let pitFloor=false,fenceTop=0;
+ for(let i=0;i<vertices.length;i+=10){
+  const [x,y,z]=vertices.slice(i,i+3);
+  assert(Number.isFinite(x+y+z));assert(x>=0&&z>=0&&x<=2*half&&z<=2*half);
+  if(Math.hypot(x-half,z-half)<half*.65&&y>=.09&&y<=.16)pitFloor=true;
+  if(z<.7||z>2*half-.7){
+   if(Math.abs(x-opening)<.85)assert(y<.45,'gate must remain open');
+   fenceTop=Math.max(fenceTop,y);
+  }
+ }
+ assert(pitFloor,'recess floor');assert(fenceTop>2.3,'spiked pillars');
+}
+console.log('Kraken abyss: static bounds, recessed floor and both gate openings passed.');
