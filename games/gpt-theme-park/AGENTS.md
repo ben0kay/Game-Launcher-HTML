@@ -222,3 +222,6 @@ RATING-01: `simulation/progression/park-rating.js` owns quality rating, stable n
 
 
 GATE-01/02: use permanent map entrance selection and shared bottom inspector adapter in `simulation/transport/gate.js` and `ui/inspectors/gate-inspector.js`. Never insert the entrance in builds, demolition, occupancy or path graph. Admission quotes captured once per transient guest; payment uses existing guestPayment with ticket category; turnaways are not admissions or completed reviews. Keep GATE-03 and rating demand separate.
+
+
+OPS-03H.2 — v0.5.278: assignment selection passes the existing rotated footprint plus declared asset height to rendering/overlays.js. Draw an open green cage in the existing cached ghost mesh; missing height falls back to the original ground outline. Do not alter eligibility, add per-frame staff scans or modify ordinary placement ghosts. Browser/device validation pending.

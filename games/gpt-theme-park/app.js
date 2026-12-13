@@ -6,7 +6,7 @@
  let settings=M.prefs(M.read(store,M.PREF)||(phone.matches?{quality:.75}:null),reduced),state=M.defaults(),inPark=false,category=null,selected=null,rotation=0,manualRotation=false,removing=false,ghost=null,lastPointer=null,revision=0,occupied=new Map(),toastTimer=0,lastMinute=-1;
  let crew=ParkStaff.create(state,Math.random,{onRetrofitComplete}),selectedStaff=null,patrolDraft=null;
  const recruitmentDialog=$('recruitment-dialog');
- const assignmentSelection=ParkAssignmentSelection.create(()=>crew,M.footprint);
+ const assignmentSelection=ParkAssignmentSelection.create(()=>crew,(id,x,z,rot)=>({...M.footprint(id,x,z,rot),height:M.items[id]?.height}));
  const assignmentPromptDialog=$('assignment-prompt-dialog');
  const assignmentPrompt=ParkAssignmentSelection.createPrompt({
   dialog:assignmentPromptDialog,name:$('assignment-prompt-name'),detail:$('assignment-prompt-detail'),
@@ -784,7 +784,7 @@
  function previewAssignment(){
   const draft=assignmentSelection.draft;if(!draft)return;
   ghost=draft.ghost;
-  statusText('Assign '+draft.worker.name+' · '+(draft.targets.size?'Select a green ride footprint ('+draft.targets.size+' available)':'No reachable vacant rides')+(draft.worker.record.assignment?' · Cancel to retain assignment':' · Skip for automatic assignment'));
+  statusText('Assign '+draft.worker.name+' · '+(draft.targets.size?'Select a green outlined ride ('+draft.targets.size+' available)':'No reachable vacant rides')+(draft.worker.record.assignment?' · Cancel to retain assignment':' · Skip for automatic assignment'));
  }
  function pickAssignment(p){
   const draft=assignmentSelection.draft,tile=tileAt(p);

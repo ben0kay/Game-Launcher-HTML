@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.277
+# GPT Theme Park — v0.5.278
+
+**OPS-03H.2:** Manual attendant selection uses the cached placement overlay batch to draw an open, bright green three-dimensional box around each eligible ride, sized by rotated footprint and declared height. Unknown heights retain the original footprint outline. No staff eligibility, dispatch, save or simulation changes. Focused geometry checks passed; browser/device validation pending.
 
 **COASTER-01A — inventory complete (documentation only):** [Physical asset height inventory](docs/coaster-height-inventory.md) records every public and legacy asset, missing values, measurement method and handover. COASTER-01 remains incomplete; no height or runtime behavior changed.
 

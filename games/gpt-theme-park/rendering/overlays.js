@@ -25,8 +25,26 @@ const ParkOverlays=(()=>{
   for(const side of [-1,1]){box(x,.22,z+side*(d/2+.05),w+extension,.065,thickness,col);box(x+side*(w/2+.05),.22,z,thickness,.065,d+extension,col)}
   for(const X of [x-w/2,x+w/2])for(const Z of [z-d/2,z+d/2]){box(X,.20,Z,corner,hover?.23:.45,corner,col)}
  }
+ // Full-height, open selection cage. Coordinates use the rotated footprint
+ // and catalogue height; ordinary placement ghosts retain their old style.
+ function assignmentOutline(f){
+  if(!Number.isFinite(f.height)||f.height<=0){makeGhost({f,ok:true});return}
+  const x=(f.x+f.w/2)*2,z=(f.z+f.h/2)*2,pad=.28;
+  const w=f.w*2+pad*2,d=f.h*2+pad*2,bottom=.18,top=f.height+.55;
+  const t=.22,col='#75ff9a',corner='#c6ffcd';
+  for(const y of [bottom,top]){
+   for(const s of [-1,1]){
+    box(x,y,z+s*d/2,w+t,t,t,col);
+    box(x+s*w/2,y,z,t,t,d+t,col);
+   }
+   for(const X of [x-w/2,x+w/2])for(const Z of [z-d/2,z+d/2])
+    box(X,y-.06,Z,.36,t+.12,.36,corner);
+  }
+  for(const X of [x-w/2,x+w/2])for(const Z of [z-d/2,z+d/2])
+   box(X,bottom,Z,t,top-bottom+t,t,col);
+ }
  function makeGhost(g){
-  if(g?.assignmentFootprints){for(const f of g.assignmentFootprints)makeGhost({f,ok:true});return}
+  if(g?.assignmentFootprints){for(const f of g.assignmentFootprints)assignmentOutline(f);return}
   if(g?.demolition&&g.f){
    const f=g.f;
    box((f.x+f.w/2)*2,.25,(f.z+f.h/2)*2,f.w*2-.1,.045,f.h*2-.1,'#c66d65');
