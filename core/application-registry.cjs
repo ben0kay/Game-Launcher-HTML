@@ -377,7 +377,30 @@ const apps=[
     "parent": "entertainment",
     "roadmap": null,
     "recent": true
-  }
+  },
+{
+  "id": "city",
+  "href": "creation-city.html",
+  "name": "City Generator",
+  "icon": "▥",
+  "category": "Creation Studio",
+  "description": "Plan and generate seeded game-ready urban environments.",
+  "parent": "terrain",
+  "roadmap": "creation-city-roadmap.html",
+  "recent": true,
+  "roadmapOrder": 9
+},
+{
+  "id": "city-roadmap",
+  "href": "creation-city-roadmap.html",
+  "name": "City Generator Roadmap",
+  "icon": "▥",
+  "category": "Creation Studio",
+  "description": "City Generator development phases.",
+  "parent": "city",
+  "roadmap": null,
+  "recent": true
+}
 ];
 const byId=new Map(apps.map(a=>[a.id,a]));
 function app(id){const a=byId.get(id);if(!a)throw Error('Unknown application '+id);return a}
@@ -484,7 +507,8 @@ const menus={
       null,
       true
     ],
-    ["fantasy-map",null,null,true]
+    ["fantasy-map",null,null,true],
+    ["city",null,null,true]
   ],
   "news": [
     [

@@ -16,6 +16,8 @@ A personal browser-based hub for games, applications and future tools. Ben's Arc
 
 GPT Theme Park’s Arcade Ideas and [development roadmap](games/gpt-theme-park/ROADMAP.md) also include Major Plan 6 — Graphics, Lighting & Visual Polish (GFX-01–GFX-10), covering optional lighting, materials, ambient occlusion, shadows, surfaces, smoother geometry, visual effects and performance presets. Documentation only; no game or save changes.
 
+**[City Generator](creation-city.html)** — planned Creation Studio tool for seeded game-ready urban layouts. [CITY-01–CITY-12 roadmap](creation-city-roadmap.html) covers roads, parcels, districts, procedural 3D buildings, architectural themes, terrain, infrastructure, scenery, transport metadata, editing, exports and large-city performance. The workspace is registered and accessible; the generation engine is not implemented yet.
+
 ## Repository structure
 
 | File | Purpose |
