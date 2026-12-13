@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.162
+# GPT Theme Park — v0.5.163
+
+PATH-CONTINUE-01: Public paving shares the queue placement anchor lifecycle. Select a start once, then click/tap successive endpoints to lay lines or rectangles. Successful placements retain the chosen public path endpoint (or nearest newly paved tile when blocked); failed placements retain the prior anchor. Done, stationary RMB, Escape or tool change exits. Existing prices, 64×64 limit, animations and camera gestures are unchanged.
 
 RES-07B: `simulation/progression/upgrade-effects.js` validates registered stat/capability keys and compatible consumers at catalogue creation. `ParkModel.upgradeEffects` resolves completed `installedUpgrades` only, multiplies factors in stable ID order with bounded totals, unions capabilities, suppresses conflicting choices and missing dependency chains, and caches per building. Maintenance wear and breakdown probability, ordinary ride dispatch and wheel dwell, and counter/indoor service times consume the effects. The optional early dispatch capability is restricted to queued non-wheel rides. No live discoveries, saved fields or installation transactions are added; RES-07C/D and RES-08 remain required.
 
@@ -48,7 +50,7 @@ CODEX-01 adds the shared Park Guide to the title menu and introduces a read-only
 
 Desktop placement: hold MMB and drag horizontally for 90° turns (144 CSS pixels per step; small movements and reversals do not trigger a turn), with the preview anchored while dragging. Scroll always zooms. MMB no longer pans during any placement mode; left-drag still pans except for existing land/demolition selection. Right-drag orbits, stationary RMB cancels, and R/touch rotation remains available.
 
-Queue placement now continues from the last actual queue tile after each valid segment, including segments ending next to public paving. Select a blue entrance, free queue end or access warning once, then click/tap successive straight endpoints; invalid segments retain the start. Done or stationary RMB exits, while drag/pan/orbit/pinch gestures remain available. Public paths still use independent two-click rectangles.
+Queue placement now continues from the last actual queue tile after each valid segment, including segments ending next to public paving. Select a blue entrance, free queue end or access warning once, then click/tap successive straight endpoints; invalid segments retain the start. Done or stationary RMB exits, while drag/pan/orbit/pinch gestures remain available. Public paths originally used independent two-click rectangles; PATH-CONTINUE-01 now extends them continuously.
 
 Scenery now has ten registry-defined groups: Trees, Flowers, Shrubs, Furniture, Lighting, Water, Fences & Walls, Structures, Decor and Theming. The 25 existing scenery assets are retained; lamps, fountains/pond and gazebo move to the appropriate groups, while Park bin remains under Facilities → Waste. Fifteen planned items use the shared disabled Coming later cards, without asset IDs or gameplay. The existing tab strip scrolls horizontally at narrow widths. Models, prices, footprints, placement, saves and favorites remain unchanged. Building tags and Guide reflect the new groups. Browser/device verification outstanding.
 

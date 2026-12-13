@@ -11,11 +11,22 @@ const tree=M.place(park,'tree',2,2).build;assert(!M.structureMovePlan(park,tree,
 park.builds.push({id:'tree',x:4,z:4,rot:0});assert.deepEqual(M.normalize(structuredClone(park)),park);
 const app=fs.readFileSync(path.join(__dirname,'../games/gpt-theme-park/app.js'),'utf8');
 const src=app.slice(app.indexOf(' function pathClick('),app.indexOf(' function equipRideAccess('));
-const laid=[];const ctx={M,state:park,occupied:M.occupancy(park),tileAt:p=>p,isQueue:()=>false,pathEnd:p=>p,updateGhost(){},invalidate(){},commitPath:(a,b)=>{const r=M.placePaths(park,'garden',a,b);if(r.ok)laid.push(r);return r.ok}};
-const api=vm.runInNewContext('(()=>{let pathAnchor=null,lastPointer=null;'+src+';return {click:pathClick,anchor:()=>pathAnchor}})()',ctx);
-api.click(p(8,8));assert.equal(laid.length,0);assert(api.anchor());api.click(p(9,9));assert.equal(laid[0].count,4);assert.equal(api.anchor(),null);
-api.click(p(10,10));api.click(p(10,10));assert.equal(laid[1].count,1);
-api.click(p(4,4));api.click(p(5,5));assert(api.anchor(),'invalid end retains start');
+const laid=[];const ctx={M,state:park,occupied:M.occupancy(park),tileAt:p=>p,isQueue:()=>false,pathEnd:p=>p,updateGhost(){},invalidate(){},commitPath:(a,b)=>{const r=M.placePaths(park,'garden',a,b);if(r.ok){laid.push(r);ctx.occupied=M.occupancy(park)}return r.ok?r:null}};
+const api=vm.runInNewContext('(()=>{let pathAnchor=null,lastPointer=null;'+src+';return {click:pathClick,anchor:()=>pathAnchor,reset:()=>{pathAnchor=null}}})()',ctx);
+const publicAnchor=()=>JSON.parse(JSON.stringify(api.anchor()?.start));
+const initialCash=park.cash;
+api.click(p(8,8));assert.equal(laid.length,0);assert(api.anchor());api.click(p(9,9));assert.equal(laid[0].count,4);assert.deepEqual(publicAnchor(),p(9,9));
+api.click(p(12,9));assert.equal(laid[1].count,3);assert.deepEqual(publicAnchor(),p(12,9));
+api.click(p(12,11),true);assert.equal(laid[2].count,2);assert.deepEqual(publicAnchor(),p(12,11));assert.equal(api.anchor().touchQueue,false);
+api.click(p(12,11));assert.equal(laid.length,3);assert.deepEqual(publicAnchor(),p(12,11),'invalid end retains start');
+assert.equal(initialCash-park.cash,9*M.items.garden.cost);
+api.reset();api.click(p(15,15));api.click(p(15,15));assert.equal(laid[3].count,1);assert.deepEqual(publicAnchor(),p(15,15));
+assert(M.place(park,'tree',18,15).ok);ctx.occupied=M.occupancy(park);
+api.click(p(18,15));assert.deepEqual(publicAnchor(),p(17,15),'blocked endpoint anchors on closest newly paved tile');
+assert(M.place(park,'plaza',19,15).ok);ctx.occupied=M.occupancy(park);
+api.click(p(20,15));assert.deepEqual(publicAnchor(),p(20,15));
+api.reset();api.click(p(20,16));api.click(p(19,15));assert.deepEqual(publicAnchor(),p(19,15),'existing public paving can be the endpoint');
+api.reset();api.click(p(4,4));api.click(p(5,5));assert.deepEqual(publicAnchor(),p(4,4),'invalid end retains start');
 console.log('64 tile selection, ground-only scenery, legacy overlays, two-click and invalid-end retry passed.');
 
 // Exercise the real commit and click functions with model validation and fresh occupancy.
@@ -42,9 +53,9 @@ console.log('Continuous queue segments, corners, invalid retries, actual public-
 
 const hintSource=app.slice(app.indexOf(' function pathPlacementHint('),app.indexOf(' function currentPathHint('));
 const hint=vm.runInNewContext(hintSource+'\npathPlacementHint;', {});
-assert.equal(hint(false,false,false),'Click the starting tile, then click the end tile to build');
-assert.equal(hint(false,true,false),'Move the mouse to preview, then click the end tile to build');
-assert.equal(hint(false,true,true),'Tap the end tile to build');
+assert.equal(hint(false,false,false),'Click the starting tile, then click the next end tile to build');
+assert.equal(hint(false,true,false),'Move the mouse to preview, then click the next end tile to extend the path · Done to finish');
+assert.equal(hint(false,true,true),'Tap the next end tile to extend the path · Done to finish');
 assert(hint(false,false,true).startsWith('Tap the starting tile'));
 assert(hint(true,false,false).includes('blue entrance or free queue end'));
 assert(hint(true,true,false).includes('Done to finish'));

@@ -90,9 +90,12 @@
   pathAnchor.touchQueue=touch&&isQueue();
   const start=pathAnchor.start,end=pathEnd(p,pathAnchor),result=commitPath(start,end);
   if(result){
-   // A public paving endpoint may not itself have been laid as queue.
-   const tail=isQueue()?result.tiles.at(-1):null;
-   pathAnchor=tail?{start:{x:tail.x,z:tail.z},touchQueue:touch}:null;
+   // Continue from the actual queue tail, or the selected public paving endpoint.
+   // If a public endpoint was blocked, use the nearest newly paved tile instead.
+   const queue=isQueue();
+   const endpoint=queue?null:state.builds[occupied.get(M.tileKey(end))];
+   const tail=!queue&&M.publicPath(endpoint?.id)?end:result.tiles.at(-1);
+   pathAnchor=tail?{start:{x:tail.x,z:tail.z},touchQueue:touch&&queue}:null;
    lastPointer=null;
   }
   updateGhost();invalidate();
@@ -113,7 +116,7 @@
   const tool=port.kind==='queue'||port.role==='entrance'?'queue':port.role==='exit'?'plaza':null;
   if(!tool)return false;
   // Queue shortcuts select the actual entrance/tail, not the raised warning's screen tile.
-  // Public paving retains its ordinary two-click placement behavior.
+  // Public paving still selects its initial anchor with the first click.
   if(selected===tool&&tool!=='queue')return markerHit;
   if(selected!==tool){setCategory('paths');choose(tool)}
   if(tool==='queue'){
@@ -417,9 +420,9 @@
  function target(p,t=tileAt(p)){if(!t)return null;if(!selected)return t;if(M.usesFrontage(selected))return M.shopPlacement(state,selected,t,rotation,occupied,manualRotation);const f=M.footprint(selected,0,0,rotation);return {x:t.x-Math.floor(f.w/2),z:t.z-Math.floor(f.h/2),rot:rotation}}
  function pathPlacementHint(queue,anchored,touch){
   const click=touch?'Tap':'Click';
-  if(!anchored)return queue?click+' the blue entrance or free queue end to start':click+' the starting tile, then '+click.toLowerCase()+' the end tile to build';
+  if(!anchored)return queue?click+' the blue entrance or free queue end to start':click+' the starting tile, then '+click.toLowerCase()+' the next end tile to build';
   if(queue)return (touch?'Tap the next end tile to extend the queue':'Move the mouse, then click the end tile to extend the queue')+' · Done to finish';
-  return touch?'Tap the end tile to build':'Move the mouse to preview, then click the end tile to build';
+  return (touch?'Tap the next end tile to extend the path':'Move the mouse to preview, then click the next end tile to extend the path')+' · Done to finish';
  }
  function currentPathHint(){return pathPlacementHint(isQueue(),!!pathAnchor,phone.matches||touchSeen||touchUI.matches)}
  function variedScenery(b){if(scenerySeed!==null)M.setSceneryVariation(b,M.sceneryVariation(b.id,scenerySeed,b.x,b.z));return b}
