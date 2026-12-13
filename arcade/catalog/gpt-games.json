@@ -1764,9 +1764,9 @@
     "roadmapPath": "games/metrogrid-gpt/ROADMAP.md",
     "guidePath": "games/metrogrid-gpt/AGENTS.md",
     "ideasInstructionPrefix": "Read and follow the root AGENTS.md and games/metrogrid-gpt/AGENTS.md before making changes.",
-    "updatedAt": "2026-12-13T20:40:47.825Z",
+    "updatedAt": "2026-12-13T21:03:00Z",
     "description": "Build connected streets, highways and rural roads on a spacious isometric map in a lightweight traffic-focused city sandbox.",
-    "summary": "Start or resume a flat 2.048 km square landscape with a marked 128 m outside road, pan and zoom, choose from six road profiles and place straight, bent and curved segments with live previews. Road connections form a reusable graph; traffic simulation, zoning and buildings are not implemented yet.",
+    "summary": "Start or resume a flat 2.048 km square landscape with a marked 128 m outside road, pan and zoom, choose from six road profiles and place straight, bent and curved segments with live previews. Road connections form a reusable graph; optional basic traffic is implemented; zoning and buildings are not implemented yet.",
     "infoStats": [
       {
         "value": "2.048 km",
@@ -1798,7 +1798,7 @@
       {
         "title": "Camera and interface",
         "items": [
-          "Isometric view — Arrow-key panning, drag navigation, mouse-wheel zoom and zoom buttons.",
+          "Isometric view — Arrow-key panning, drag navigation, cursor-centered mouse-wheel zoom and zoom buttons; maximum close zoom 6×.",
           "Compact UI — Start/resume menu, bottom road category and tool, road length indicator."
         ]
       },
@@ -1895,7 +1895,8 @@
                 "id": "metro-03c",
                 "title": "METRO-03C — Lane-change opportunities and routing",
                 "items": [
-                  "Generate safe lane-change windows at configurable spacing and junction approaches, independent of rendering samples. Use bounded route searches, local invalidation and no per-frame route recalculation."
+                  "Generate safe lane-change windows at configurable spacing and junction approaches, independent of rendering samples. Use bounded route searches, local invalidation and no per-frame route recalculation.",
+                  "Detailed implementation: Major Plan 2, METRO-03C.1–5; reuse the same lane system."
                 ]
               },
               {
@@ -1913,7 +1914,8 @@
             "items": [
               "Introduce optional vehicles through reachable outside portals, fixed-step updates, car following, queues, congestion and bounded route queries. Keep simulation independent of rendering.",
               "Use lane distance and neighboring vehicles for motion, stagger expensive decisions and cap spawn rates. No live traffic when disabled.",
-              "METRO-04A implemented early: optional 30 Hz cars, bounded lane routes, speed limits, U-turns, basic spacing and shared junction admission. Browser verification pending."
+              "METRO-04A implemented early: optional 30 Hz cars, bounded lane routes, speed limits, U-turns, basic spacing and shared junction admission. Browser verification pending.",
+              "Major Plan 2 expands METRO-04B–F; follow its occupancy, staggered decision, junction and Traffic Lab acceptance criteria rather than duplicating systems."
             ],
             "subphases": [
               {
@@ -1969,6 +1971,103 @@
             "title": "METRO-07 — Scale and optimization",
             "items": [
               "Profile large networks, introduce spatial partitions, pooling and independent visual LOD, and add reproducible stress tests."
+            ]
+          }
+        ]
+      },
+      {
+        "id": "major-plan-2-traffic-intelligence",
+        "title": "Major Plan 2 — Intelligent Traffic & Simulation Performance",
+        "description": "Make wide roads genuinely useful through legal, traffic-aware lane choices, distributed merging and scalable, measurable vehicle intelligence. Extends METRO-03/04/05/07 rather than adding a second traffic engine.",
+        "phases": [
+          {
+            "id": "metro-03c1",
+            "title": "METRO-03C.1 — Legal lane eligibility and continuity",
+            "items": [
+              "Complete METRO-03A/B lane adjacency and compatible transitions where needed. Reuse road profiles, stable lane IDs and MetroJunctionRules; distinguish geometry-only continuation nodes from actual junctions.",
+              "Permit straight travel in all suitable lanes when turning movements are absent or can share lanes; preserve legal dedicated-turn rules, right-hand traffic and renderer arrows from the same movement data. Avoid arbitrary lane jumps at continuation nodes; map mixed-width transitions explicitly (METRO-02D dependency).",
+              "Add deterministic tests for 1+1, 2+1 in both orientations, 2+2, 3+3, highways, T/cross junctions, dead ends and lane reductions."
+            ]
+          },
+          {
+            "id": "metro-04b",
+            "title": "METRO-04B — Optimized lane occupancy and following",
+            "items": [
+              "Before adding live lane intelligence, replace global vehicle scans and repeated occupancy sorting where profiling justifies it with reusable lane-local ordered occupancy, nearest leader/follower queries and indexed incoming reservations. Handle spawn, transfer, deletion and road edits consistently.",
+              "Keep fixed 30 Hz movement, bounded car-following and downstream clearance, cached metric paths/connectors, deterministic order and no simulation while disabled. Avoid all-pairs scans, per-tick route searches, allocations and rendering-derived logic.",
+              "Measure baseline and changed CPU time, occupancy work, memory and safe spacing in identical seeded workloads. Preserve existing trips and stop/signal behavior."
+            ]
+          },
+          {
+            "id": "metro-03c2",
+            "title": "METRO-03C.2 — Intelligent lane distribution",
+            "items": [
+              "Replace fixed-order lane preference with bounded legal candidate scoring: upcoming movement compatibility, occupancy/queue delay, usable speed, change cost and a small seeded individual preference. Do not choose lanes randomly without regard to legality or impose equal occupancy at all times.",
+              "Keep route intent separate from current lane; use shared cached lane connectivity and localized congestion summaries. Spawn and continuation choices should distribute across viable lanes without pinning all traffic to lane zero.",
+              "Test balanced through traffic on three same-direction lanes, asymmetric demand and unavailable lanes; track lane usage and throughput."
+            ]
+          },
+          {
+            "id": "metro-03c3",
+            "title": "METRO-03C.3 — Distributed lane-change opportunities",
+            "items": [
+              "Generate metric safe lane-change windows independent of road mesh samples and sparse editor nodes; allow changes along sufficiently long road sections. Exclude junction conflict areas, solid markings, inaccessible lanes and unsafe tapers.",
+              "Use bounded adjacent-lane candidates, smooth longitudinal/lateral movement and seeded per-driver timing. Spread merge opportunities across available road length rather than a single fixed point. Preserve stable lane identity and local edit invalidation.",
+              "Test short/long roads, curves and merge/diverge windows; no instantaneous teleport or crossing opposing lanes."
+            ]
+          },
+          {
+            "id": "metro-03c4",
+            "title": "METRO-03C.4 — Safe merging and driver behaviour",
+            "items": [
+              "Require front and rear gaps, relative-speed safety and temporary dual-lane occupancy/reservations throughout a lane change. Resolve competing requests deterministically, prevent collisions and avoid deadlocks.",
+              "Add configurable seeded driver patience, safe gap and lane preference variations, cooldowns and benefit hysteresis; avoid constant weaving. Implement cooperative merging or zipper behavior at genuine lane reductions without mandatory yielding on every lane change.",
+              "Test blocked merges, two competing changes, heavy queues and sustained lane reductions; expose failed/successful merges and safety violations."
+            ]
+          },
+          {
+            "id": "metro-03c5",
+            "title": "METRO-03C.5 — Upcoming turn anticipation",
+            "items": [
+              "Use distance/time-to-turn and number of required lane changes to establish a flexible preparation window; maintain lawful lanes and distribute early enough to reach turns without all drivers merging at the same coordinate.",
+              "Allow through traffic to use spare legal lanes; vehicles with a future left exit should not permanently monopolize the left lane far upstream. When a safe merge cannot be made, wait where lawful or use a bounded legal recovery route rather than force across lanes.",
+              "Test mixed through/left/right demand, consecutive exits, missed turns and high-volume highway exit scenarios. Real capacity limits may still produce legitimate queues."
+            ]
+          },
+          {
+            "id": "metro-04c",
+            "title": "METRO-04C — Staggered traffic intelligence",
+            "items": [
+              "Introduce deterministic cohorts and explicit budgets before scaling lane decision passes: movement 30 Hz, lane/merge intent evaluation initially 2–4 Hz, congestion summaries initially 1 Hz; tune from profiling. Urgent collision/admission safety remains at movement cadence.",
+              "Event-driven route repair and bounded route queues for meaningful congestion or topology changes; cache reusable route/graph work and use local change sets. Never globally reroute all cars, search per frame or change simulation outcomes based on camera/visual LOD.",
+              "Expose decision backlog, query/cache counts and worst-tick cost; preserve seeded repeatability and elapsed-time accounting."
+            ]
+          },
+          {
+            "id": "metro-04d",
+            "title": "METRO-04D — Concurrent conflict-safe junctions",
+            "items": [
+              "Extend METRO-03B/05A/B shared movements with cached conflict relationships and reservations per compatible movement rather than one reservation per entire node. Permit simultaneous nonconflicting movements only after geometric and downstream safety checks.",
+              "Keep stop/yield priority, signal phases, queue ordering and fairness in the shared admission policy; prevent blocking the box, starvation and incompatible crossings. Roundabout and taper cases depend on METRO-02D.",
+              "Test independent through movements, protected turns, conflicting movements, signals, gridlock and queue recovery."
+            ]
+          },
+          {
+            "id": "metro-04e",
+            "title": "METRO-04E — Traffic Simulation Lab and diagnostics",
+            "items": [
+              "Create an optional isolated seeded Traffic Lab using the real simulation, not a second engine. Provide 100/500/1,000/5,000 vehicle targets, configurable demand splits, warmup/run durations and repeatable scenarios: six-lane arterial, highway merge/exit, four-way junction, roundabout (once supported), 3-to-1 lane reduction and large network.",
+              "Add optional lane occupancy/queue heatmap, route and merge-window overlays; metrics: per-direction lane utilization, speed, trip duration, delay, throughput, queue lengths, successful/failed merges, safety violations, route queries/backlog, tick CPU percentiles and FPS. Show actual measured values, not fabricated samples.",
+              "Introduce minimal fixtures and baseline metrics early (before behavior changes); extend the full interactive lab here. Keep profiling/overlays optional and bounded; support headless deterministic regression and exportable reports. Coordinate METRO-03D/05C."
+            ]
+          },
+          {
+            "id": "metro-04f",
+            "title": "METRO-04F — Scale and performance acceptance",
+            "items": [
+              "Compare identical seeded layouts and demand before/after; test 100, 500, 1,000, 5,000 and 10,000 vehicles progressively, with 25,000+ as an aspirational long-term METRO-07 stress target. Raise the prototype 64-car cap only after safety and CPU budgets pass.",
+              "Target stable 60 FPS rendering and 30 Hz simulation on the owner’s desktop, with mobile checks and independent visual LOD. Record hardware, map size, active/visible vehicles, CPU tick p50/p95/p99, rendering time, memory and route backlog. No FPS guarantees without measurements.",
+              "Require legal paths, no collisions/teleports, bounded work and sustained throughput on deterministic tests; use measured demand-sensitive lane usage rather than arbitrary equal-fill acceptance. Do not introduce zoning or economy until these foundations are verified."
             ]
           }
         ]

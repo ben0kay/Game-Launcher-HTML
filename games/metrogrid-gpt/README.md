@@ -1,5 +1,5 @@
-# Metrogrid GPT — v0.1.7
-A lightweight browser city-road sandbox. Start/resume a flat 2.048 km square map with a marked 128 m outside connection at the west boundary, select Roads > Two-lane road, click a start and end grid point, then continue from the endpoint. Escape or right-click cancels the current start; cancel again to deselect. Arrow keys pan, mouse wheel zooms around the cursor, drag while in Pan mode or right/middle drag in road mode. Zoom buttons and tap placement are available. The session survives returning to the menu but not page reload.
+# Metrogrid GPT — v0.1.8
+A lightweight browser city-road sandbox. Start/resume a flat 2.048 km square map with a marked 128 m outside connection at the west boundary, select Roads > Two-lane road, click a start and end grid point, then continue from the endpoint. Escape or right-click cancels the current start; cancel again to deselect. Arrow keys pan, mouse wheel zooms around the cursor (0.22×–6×, previously capped at 3×), drag while in Pan mode or right/middle drag in road mode. Zoom buttons and tap placement are available. The session survives returning to the menu but not page reload.
 
 ## Foundation
 - 128 × 128 cells, 16 m spacing; straight orthogonal road placement, dominant-axis snapping. Straight segments now have sparse nodes, with automatic splitting at actual T and four-way intersections. Existing same-type segments are reused; completely duplicate roads are rejected. Optional prototype lane routing and traffic are available. No grade separation, buildings, economy or persistence yet.
@@ -45,3 +45,6 @@ Verification: scoped regressions exercise a 96-road stress network (960 sparse s
 - Simulation runs at 30 Hz, capped at 64 cars, with a spawn attempt every 2.5 seconds and bounded lane searches at spawn. Lane paths are cached, moving cars and signal lamps use the dynamic overlay, and static road geometry stays cached. Traffic off clears cars and reservations. Menu/hidden tabs pause stepping.
 - Traffic is an early sandbox: no free lane changes, no advanced conflict geometry, no trip demand or sophisticated traffic fairness. Edits discard affected trips rather than rerouting them. U-turn paths and vehicle polygon rendering need actual browser visual verification. The cars are projected simple polygons in the existing Canvas 2D renderer, not a new WebGL engine.
 - Run node tests/test-metrogrid-traffic.cjs for deterministic route and movement regressions in addition to the existing road test.
+
+## Major Plan 2 — Intelligent Traffic & Simulation Performance
+See [ROADMAP.md](ROADMAP.md#major-plan-2--intelligent-traffic--simulation-performance) for the planned lane distribution, safe distributed merges, turn anticipation, optimized occupancy, staggered decisions, junction concurrency and Traffic Lab. The current 64-car prototype is unchanged by this roadmap update.
