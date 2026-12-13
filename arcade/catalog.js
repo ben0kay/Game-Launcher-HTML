@@ -9649,6 +9649,79 @@ const GAMES = [
             ]
           }
         ]
+      },
+      {
+        "id": "gpt-park-performance",
+        "title": "Major Plan 9 — Large Crowds & Rendering Performance",
+        "description": "Eight measured PERF passes prioritizing character rendering, preserving close-up detail and visitor simulation. PERF-01, 01A and 02 implemented; corrected on-device A/B measurements pending. Target 1,000 visitors at 60 FPS first, then explore 2,000–5,000.",
+        "preamble": "Build upon the existing GPT Theme Park rather than recreating it. Preserve gameplay, saves, stable IDs, close-up character geometry, appearance variety, mobility aids, seating and ride poses. Follow the existing modular renderer, model and simulation contracts. Keep normal desktop/mobile behavior, offline caching and reduced-motion support. Do not introduce per-guest draw calls or a second gameplay engine. Measure each change in the existing desktop profiler with identical settings, camera, population and simulation conditions. Keep a reversible comparison path for experimental rendering, preserve WebGL fallback and report actual measurements and verification limitations. Do not reduce character triangles globally or optimize visitor AI speculatively. Keep documentation, cache versions and tests current.",
+        "phases": [
+          {
+            "id": "perf-01",
+            "title": "PERF-01 — Desktop profiler (implemented v0.5.164)",
+            "items": [
+              "Already implemented: use debug/performance.js and the existing desktop Cheats/Profiler panel. Record ten-second CPU captures with frame intervals, subsystem timings, people, triangles, draw calls, GPU buffer memory and uploaded bytes. Keep the diagnostic switches and copy report action; do not rebuild the interface.",
+              "Capture with all systems enabled, walking disabled, and people rendering disabled. Separate CPU submission time from actual GPU execution; use asynchronous GPU timer queries only where supported, never gl.finish or blocking readbacks."
+            ]
+          },
+          {
+            "id": "perf-01a",
+            "title": "PERF-01A — Frame scheduling & reliable statistics (implemented v0.5.166)",
+            "items": [
+              "Already implemented: prevent duplicate requestAnimationFrame scheduling when invalidate() runs inside a frame; keep one RAF/wake owner. Report v2 distinguishes unique timestamps, raw callbacks and render submissions, duplicates and consistent FPS/frame intervals.",
+              "Verify duplicate callbacks and duplicate submissions are zero in a running park. Compare FPS to the reciprocal of mean frame interval; check paused/idle behavior, tab visibility and mobile wake scheduling. Do not use pre-v2 FPS or percentile figures as the corrected baseline."
+            ]
+          },
+          {
+            "id": "perf-02",
+            "title": "PERF-02 — CPU crowd pipeline (implemented v0.5.166)",
+            "items": [
+              "Already implemented: rendering/crowd.js caches per-template walking weights, hoists visitor animation/pose calculations, specializes unlit walking/still loops and reuses scratch arrays/sets; retains templates while guests are temporarily hidden. Optimized CPU crowd is enabled by default; uncheck it in Profiler to compare the original path.",
+              "Run warmed ten-second A/B captures at approximately 500 visitors with all other switches enabled, identical camera/preset, stable population and viewport. Compare CPU crowd ms, upload ms, total CPU time and FPS; verify identical packed geometry, appearance, lighting, mobility and seated poses. No global triangle reduction. Upload volume per rendered frame is still largely unchanged."
+            ]
+          },
+          {
+            "id": "perf-03",
+            "title": "PERF-03 — Off-screen character culling",
+            "items": [
+              "Use the existing rendering/camera.js projection/frustum and conservative world-space bounds for visitors, staff, mobility aids and elevated/rotated ride passengers. Cull off-screen meshes before template packing or GPU submission; keep simulation, selection and route logic independent. Avoid per-vertex culling and visible popping at screen edges.",
+              "Keep caches for off-screen guests and prune departed guests only. Report eligible, frustum-culled and submitted people and character triangles. Add reversible comparison toggle if useful. Validate all zooms, orientations, camera motion, portrait and future POV compatibility; measure overview and zoomed-in captures."
+            ]
+          },
+          {
+            "id": "perf-04",
+            "title": "PERF-04 — GPU instancing foundation",
+            "items": [
+              "Introduce an experimental GPU crowd backend using supported WebGL instancing (WebGL 1 ANGLE_instanced_arrays or an appropriate supported WebGL 2 path). Keep optimized CPU renderer as fallback and comparison. Reuse character templates, mesh-buffer ownership, lighting and camera transforms; cache geometry on GPU and upload compact per-instance pose data, rather than rebuilding the entire vertex buffer.",
+              "Start with a representative repeatable character batch, group compatible meshes and avoid per-person draw calls. Measure instance bytes, draw calls, static GPU memory and CPU time; verify buffer cleanup, context loss, shader/extension support, desktop/mobile and fallback. Do not silently replace distinct appearances with identical clones."
+            ]
+          },
+          {
+            "id": "perf-05",
+            "title": "PERF-05 — GPU animation & character appearance parity",
+            "items": [
+              "Extend GPU backend to reproduce standing, walking bob/leg phase, seated and ride-basis transforms, directional normals, reduced motion, character body/scale, clothing, hair, colors, staff uniforms and accessibility equipment. Use compatible template groups and per-instance parameters where valid; preserve all existing variants or fall back to CPU for unsupported cases.",
+              "Keep shader/instance packing and cache lifecycle modular. Benchmark identical original/optimized CPU/GPU scenes with stable populations, verify no passenger drift, flicker or lighting regressions, and compare upload bandwidth. Enable by default only after measured parity and performance; retain fallback."
+            ]
+          },
+          {
+            "id": "perf-06",
+            "title": "PERF-06 — Distance-based character LOD",
+            "items": [
+              "Introduce high/medium/low character model detail profiles based on projected screen size with hysteresis. Preserve current close-up models, visible selected guests, ride passengers and accessibility cues; simplify distant silhouettes and animation only where indistinguishable at normal viewing distance.",
+              "Reuse shared character geometry and model cache; avoid changing simulation, appearance identity or global graphics quality. Verify smooth transitions, camera zoom, mobile, selection and performance, with separate per-LOD counts and triangle totals. Make thresholds configurable and benchmark against full detail."
+            ]
+          },
+          {
+            "id": "perf-07",
+            "title": "PERF-07 — Measured follow-up & scale validation",
+            "items": [
+              "Repeat controlled 500/1,000 visitor benchmarks; target 60 FPS on desktop at 1,000 with close-up quality intact, then explore 2,000–5,000 as stretch tests, not guaranteed results. Measure CPU, frame intervals, upload bandwidth, draw calls and GPU timing when available. Compare camera overview/close-up, populated rides, shadows, daytime/night, graphics presets and phone.",
+              "Optimize contact shadows, thought bubbles, buffer management or simulation only when corrected profiler captures justify them. Preserve current visitor logic: historical captures showed visitor + activity simulation below 0.5 ms, versus crowd geometry 13–18 ms. Keep test-only population controls separate from ordinary guest cap; expand stress harness deliberately.",
+              "Run focused regressions and node core/check.cjs; verify real browser desktop/mobile, context-loss recovery, offline startup, saves, and no material visual regression. Publish measured before/after results and unresolved bottlenecks; retire experimental/reference code only after validation."
+            ]
+          }
+        ]
       }
     ],
     "infoStats": [
