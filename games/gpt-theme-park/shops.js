@@ -41,7 +41,8 @@ const ParkShops=(()=>{
  const eligible=(g,def)=>!def.gender||g.gender===def.gender;
  const price=shop=>M.guestPrice(shop.build)??shop.def.price;
  const capacity=shop=>shop.build.visitCapacity??shop.def.capacity;
- const duration=shop=>shop.build.visitSeconds??shop.def.seconds;
+ const serviceSpeed=shop=>M.upgradeEffects.factor(shop.build,'serviceSpeedMultiplier');
+ const duration=shop=>(shop.build.visitSeconds??shop.def.seconds)/serviceSpeed(shop);
  function canEnter(g,shop){
   if(!shop?.access||M.isDown(shop.build)||M.constructing(shop.build)||g.money<price(shop)||!eligible(g,shop.def))return false;
   if(shop.def.indoor){
@@ -76,7 +77,7 @@ const ParkShops=(()=>{
  function enterIndoor(shop,g,random){
   g.stage='shopEntry';
   const range=shop.def.durationRange;
-  const baseline=range&&shop.build.visitSeconds===undefined?range[0]+random()*(range[1]-range[0]):duration(shop);
+  const baseline=range&&shop.build.visitSeconds===undefined?(range[0]+random()*(range[1]-range[0]))/serviceSpeed(shop):duration(shop);
   g.serviceTime=baseline*dwellMultiplier(g,shop.def);
   g.thought=shop.def.seekingThought||'browsing';
   g.shopApproach=!!shop.apron;shop.indoorGuests.push(g);
@@ -232,7 +233,7 @@ const ParkShops=(()=>{
      if(!walk(g,position(shop,side),dt)||i>0)continue;
      g.heading=Math.atan2(-shop.front.dx,-shop.front.dz);
      g.serviceTime+=dt;
-     if(g.serviceTime<shop.def.seconds)continue;
+     if(g.serviceTime<shop.def.seconds/serviceSpeed(shop))continue;
      completeService(shop,g,pay);
      leaveShop(shop,g,[position(shop,1.35)]);
      shop.line.shift();

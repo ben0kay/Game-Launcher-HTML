@@ -366,7 +366,7 @@ v0.5.148 delivers Ferris wheel acquisition, reusable purchase requirements, perm
 
 Implementation subpasses (parent remains Planned until all are complete):
 - **RES-07A — Implemented:** validated upgrade registry, compatibility, prerequisites, additive levels, exclusive groups and stat/capability/visual descriptors; no active content.
-- **RES-07B — Planned:** effective-stat and functional capability handlers with deterministic stacking and handler-key validation.
+- **RES-07B — Implemented:** effective-stat and functional capability handlers with deterministic stacking, handler-key/asset validation, and shared wear, breakdown, loading and service consumers.
 - **RES-07C — Planned:** registered visual attachments, material/lighting/motion variants and revision-driven cache invalidation.
 - **RES-07D — Planned:** building inspector, per-building installed IDs and active installation persistence; preserve discovery secrecy.
 

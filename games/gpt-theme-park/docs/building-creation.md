@@ -243,8 +243,21 @@ reinforced_machinery: {
 - `requirements` optionally uses the existing research/blueprint/milestone ALL/ANY contract. `requiresInstalled` is a list of upgrade IDs that must already be installed on this same building. Unknown IDs, cycles and incompatible prerequisite chains are rejected.
 - Optional `family` and positive integer `level` are additive tiers with unique family/level pairs; level 2+ must directly require the previous level. Optional `exclusiveGroup` prevents installing alternatives together. Levels do not replace earlier upgrades; RES-07B must define stacking for the selected effects.
 - `installation.cost` is a nonnegative safe integer; `installation.duration` is positive finite game minutes. Installation scheduling and mechanic work come later.
-- `effects.stats` maps named effect keys to finite numbers; `effects.capabilities` and `effects.visuals` are arrays of unique registered-style IDs. RES-07A validates descriptor shape only, not handler existence or application. RES-07B/C must reject unknown handler IDs before enabling real upgrades. New track pieces, actual gameplay handlers and visual attachments need their respective feature implementations.
+- `effects.stats` maps named effect keys to finite numbers; `effects.capabilities` and `effects.visuals` are arrays of unique registered-style IDs. RES-07B validates stat/capability handler existence, numeric ranges and all compatible assets. Visual IDs remain metadata until RES-07C validates and implements them. New track pieces, actual gameplay handlers and visual attachments need their respective feature implementations.
 - `all`, `get(id)` and `forAsset(assetId)` expose immutable definition metadata for engine use. `status(assetId,id,progress,installedIds)` checks compatible asset, discovery, acquisition, park requirements, installed prerequisites and exclusivity. It is not a purchase or installation transaction and does not check cash or active work. The UI must conceal undiscovered designs; no raw registry data should be exposed directly to the player. Save schema is unchanged in RES-07A.
+
+
+**RES-07B effect contract** — register new stat/capability consumers in [upgrade-effects.js](../simulation/progression/upgrade-effects.js) rather than writing asset-specific checks.
+
+| Key | Compatible assets | Meaning |
+| --- | --- | --- |
+| `conditionDecayMultiplier` | Condition-maintained buildings | Multiplies existing condition loss; 0.8 means 20% slower wear. |
+| `breakdownRiskMultiplier` | Maintained rides/carnival | Multiplies the hourly hazard rate, not forced failure at zero condition. |
+| `boardingSpeedMultiplier` | Operational rides | Divides the normal loading/dispatch wait or wheel dwell; 1.2 means 20% faster timing, not faster walking or ride motion. |
+| `serviceSpeedMultiplier` | Services with positive duration | Divides counter/indoor duration, including indoor manual time and random range. |
+| `ride.dispatch_when_queue_empty` | Queued non-wheel, non-walk-up rides | Allows early dispatch after boarding if nobody remains in the queue; existing closure/safety logic remains authoritative. |
+
+Factors multiply in sorted upgrade-ID order and are clamped once: 0.1–4 for wear/risk, 0.25–4 for loading/service. Capabilities are unique grants. Unknown keys or mismatched assets fail validation. New custom-track options need a real registered capability and track implementation. `ParkModel.upgradeEffects.resolve(build)` reads only completed `build.installedUpgrades`; unknown/duplicate IDs cannot multiply effects twice, conflicting alternatives are suppressed and missing dependencies disable dependants. `factor`, `hasCapability` and non-mutating `preview` share the resolver. Save normalization and installation arrive in RES-07D/08; live catalogue remains empty.
 
 ## 2. Model and art
 

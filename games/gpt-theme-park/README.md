@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.161
+# GPT Theme Park — v0.5.162
+
+RES-07B: `simulation/progression/upgrade-effects.js` validates registered stat/capability keys and compatible consumers at catalogue creation. `ParkModel.upgradeEffects` resolves completed `installedUpgrades` only, multiplies factors in stable ID order with bounded totals, unions capabilities, suppresses conflicting choices and missing dependency chains, and caches per building. Maintenance wear and breakdown probability, ordinary ride dispatch and wheel dwell, and counter/indoor service times consume the effects. The optional early dispatch capability is restricted to queued non-wheel rides. No live discoveries, saved fields or installation transactions are added; RES-07C/D and RES-08 remain required.
 
 RES-07A: the empty live catalogue in `assets/progression/upgrades.js` and validated read-only registry in `simulation/progression/upgrade-registry.js` expose `ParkModel.upgrades`. Multiple compatible upgrades, stable IDs, purchased blueprint references, shared progression requirements, explicit installed prerequisites, additive family levels and exclusive groups are supported. Stat/capability/visual descriptors are metadata only until RES-07B/C implement validated effect handlers; no live research or save changes. RES-07D owns per-building installation state/UI and RES-08 owns the first live retrofit.
 

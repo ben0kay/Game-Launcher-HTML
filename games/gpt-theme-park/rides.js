@@ -225,7 +225,7 @@ const ParkRides=(()=>{
    if(!r.riders.length&&!r.queue.length){r.wheelDwell=0;return}
    r.wheelDwell+=dt;
    // Empty gondolas keep moving if somebody is aboard, including during closure.
-   const wait=r.evacuating||(!r.queue.length&&!occupied)?.65:w.dwellSeconds;
+   const wait=r.evacuating||(!r.queue.length&&!occupied)?.65:w.dwellSeconds/M.upgradeEffects.factor(r.build,'boardingSpeedMultiplier');
    if(occupied===2||r.wheelDwell>=wait){r.phase='running';r.time=0;r.wheelDwell=0}
   }
   function tick(dt,onPayment){
@@ -261,8 +261,9 @@ const ParkRides=(()=>{
     // Each successful boarding resets the shared dispatch timer.
     if(!r.riders.length||r.riders.length>ridersBefore)r.sinceBoarding=0;
     else r.sinceBoarding+=dt;
-    const delay=r.def.dispatchDelay??DEFAULT_DISPATCH_DELAY;
-    if(r.riders.length&&(r.riders.length===r.def.slots.length||r.sinceBoarding>=delay-1e-6)){
+    const delay=(r.def.dispatchDelay??DEFAULT_DISPATCH_DELAY)/M.upgradeEffects.factor(r.build,'boardingSpeedMultiplier');
+    const early=!r.queue.length&&M.upgradeEffects.hasCapability(r.build,'ride.dispatch_when_queue_empty');
+    if(r.riders.length&&(r.riders.length===r.def.slots.length||early||r.sinceBoarding>=delay-1e-6)){
      r.phase='running';r.time=0;
     }
    }
