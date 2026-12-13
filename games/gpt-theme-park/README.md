@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.179
+# GPT Theme Park — v0.5.180
 
 VISITOR-11: optional sceneryInfluence metadata (radius 1–16 tiles, strength >0–1) drives a bounded tile field in simulation/visitors/scenery-influence.js. The field rebuilds with the existing visitor network on layout changes. Walking visitors reduce only the boredom component of happiness loss by local influence × age-profile appreciation (children 0%, teens 5%, adults 25%, older adults 40% maximum). Influence falls with distance from the rotated footprint and sums to at most 1. No new needs, UI, save fields, pathfinding or accessibility mechanics.
 
@@ -719,3 +719,7 @@ Desktop Cheats supports +500, +1,000, +2,000 and +5,000 extra visitors in batche
 ### PERF-05 · GPU pose and lighting parity (experimental)
 
 The opt-in GPU crowd backend accepts valid seated and ride-basis poses, mobility aids and staff using 64-byte instances with full basis vectors and existing exact character templates. Walking eligibility and local seat lift mirror CPU packing. Orthographic and POV camera projection share the camera APIs. Ambient graphics retain two float atlas rows; directional sunlight/reflections use a third normal/shade row and the existing world shader source with transformed eight-bit octahedral normals. Character materials bypass ground texture; CPU fallback packs normals for reflections too. Adaptive atlas pages reclaim departed slots and evict wholly cold off-screen pages under the same 96 MiB ceiling. More unique characters or enhanced lighting can still exhaust the ceiling. GPU experiment remains off by default pending browser/visual/scale tests. No geometry, saves or simulation changes.
+
+### Natural public-path walking
+
+`simulation/visitors/walking-waypoints.js` derives stable independent pseudo-random personal offsets plus subtle tile variation, bounded to ±0.65 world units on a 2-unit tile. Waypoints are cached per visitor/target/network; no random draws in the frame loop, new route searches or collision/density logic. Registered facility access tiles and gate roots remain centered; external arrivals, queues and service-owned movement remain unchanged. Built-in heading stages opt in, external providers retain precise centers unless explicitly opting in. Destination previews use the same waypoint calculation. Save format and navigation graph unchanged. Visual and performance verification on device outstanding.

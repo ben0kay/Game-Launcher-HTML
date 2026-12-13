@@ -193,7 +193,7 @@ const ParkVisitorActivities=(()=>{
     tickPriority:20,tick:dt=>rides.tick(dt,onPayment)}
   ]){
    const view=views[provider.id];
-   activities.register({...provider,headingStage:view.headingStage,managedStages:view.managedStages,needsProfile:profileFor,
+   activities.register({...provider,spreadPublicPath:true,headingStage:view.headingStage,managedStages:view.managedStages,needsProfile:profileFor,
     thoughtPriority:view.thoughtPriority,thought:view.thought(facilities),
     route:(g,context)=>view.route(g,context,facilities,Model.items)});
   }

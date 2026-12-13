@@ -4,6 +4,7 @@ const ParkVisitors=(()=>{
  const Planner=typeof ParkActivityPlanner!=='undefined'?ParkActivityPlanner:require('./simulation/visitors/activity-planner.js');
  const Builtins=typeof ParkVisitorActivities!=='undefined'?ParkVisitorActivities:require('./simulation/visitors/built-in-activities.js');
  const Route=typeof ParkVisitorRoute!=='undefined'?ParkVisitorRoute:require('./simulation/visitors/route-preview.js');
+ const Walking=typeof ParkWalkingWaypoints!=='undefined'?ParkWalkingWaypoints:require('./simulation/visitors/walking-waypoints.js');
  const SceneryInfluence=typeof ParkSceneryInfluence!=='undefined'?ParkSceneryInfluence:require('./simulation/visitors/scenery-influence.js');
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
  const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js');
@@ -127,8 +128,8 @@ const ParkVisitors=(()=>{
  }
  const departureLabels={parkClosed:'Park closed',visitLimit:'End of visit',urgentNeed:'Unmet needs',unhappy:'Unhappy',budget:'Budget spent',visitComplete:'Visit complete'};
  const createActivityPlanner=Planner.create;
- function routePreview(g,net,activityRoute){
-  return Route.read(g,net,{center,outside:OUTSIDE,departureLabels,activityRoute});
+ function routePreview(g,net,activityRoute,waypoint){
+  return Route.read(g,net,{center,outside:OUTSIDE,departureLabels,activityRoute,waypoint});
  }
  // Compatibility for callers that supply the facility maps directly.
  function destinationRoute(g,net,rides,shops,carnivals,amenities){
@@ -142,6 +143,7 @@ const ParkVisitors=(()=>{
   const facilities=Facilities.create(rides,shops,carnival,demand),rest=facilities.amenities;
   const sceneryInfluence=SceneryInfluence.create(M);
   let net=graph([]),guests=[],serial=0,spawnClock=0,arrivals=0,departures=0,activeCap=cap;
+  const walking=Walking.create(center,M.TILE);
   const rnd=(lo,hi)=>lo+(hi-lo)*random(),pick=a=>a[Math.min(a.length-1,Math.floor(random()*a.length))];
   function make(root,assignedAge){
    const gender=random()<.5?'male':'female',age=assignedAge??Math.floor(rnd(7,83));
@@ -169,7 +171,7 @@ const ParkVisitors=(()=>{
     if(family)g.returnWalk=v.walk.slice().reverse().map(p=>({...p}));guests.push(g);
    }return v.count;
   }
-  function updateNetwork(builds){net=graph(builds);sceneryInfluence.rebuild(builds);facilities.sync(builds,net)}
+  function updateNetwork(builds){net=graph(builds);sceneryInfluence.rebuild(builds);facilities.sync(builds,net);net.preciseWaypoints=walking.preciseNodes(net,facilities.all())}
   function canRemove(builds,b){
    if(facilities.protects(b,null,{builds}))return false;if(!isPath(b)||!guests.length)return true;
    const n=graph(builds.filter(o=>o!==b));
@@ -217,12 +219,14 @@ const ParkVisitors=(()=>{
    needs.sort((a,b)=>b[1]-a[1]);if(needs[0][1]>72)return needs[0][0];
    if(g.boredom>55)return 'bored';if(g.mood<35)return 'unhappy';return g.elapsed<6?'excited':'curious';
   }
+  // External activity providers retain exact centers unless they opt into public-path spread.
+  const spreadWalking=g=>g.stage==='wandering'||g.stage==='leaving'||activities.forStage(g.stage)?.spreadPublicPath===true;
   function move(g,dt){
    let destination;
    if(g.externalDelay>0){g.externalDelay-=dt;return}
    if(g.external&&g.externalIndex<g.external.length)destination=g.external[g.externalIndex];
    else if(g.stage==='outside')destination={x:g.x,z:OUTSIDE};
-   else if(g.target!==null&&g.target>=0)destination=center(g.target);
+   else if(g.target!==null&&g.target>=0)destination=walking.destination(g,net,spreadWalking(g));
    else return;
    const dx=destination.x-g.x,dz=destination.z-g.z,d=Math.hypot(dx,dz),step=Needs.walkingPace(g)*dt;
    if(d>.0001){g.heading=Math.atan2(dx,dz);g.walk+=Math.min(d,step)*5}
@@ -232,7 +236,7 @@ const ParkVisitors=(()=>{
    if(g.stage==='outside'){recordDeparture(g);return}
    if(g.stage==='arriving'){g.stage='wandering';g.inside=true;arrivals++;onGateCrossing(true);if(!parkOpen())g.departureReason='parkClosed'}
    if(g.departureReason&&g.stage==='wandering')g.stage='leaving';
-   g.previous=g.node;g.node=g.target;g.target=null;
+   walking.arrived(g);g.previous=g.node;g.node=g.target;g.target=null;
    chooseNext(g);
   }
   function recordDeparture(g){
@@ -288,7 +292,7 @@ const ParkVisitors=(()=>{
   }
   function tick(dt,prof){for(let left=Math.min(dt,1.5);left>1e-6;){const slice=Math.min(.1,left);step(slice,prof);left-=slice}}
   function stats(){const inside=guests.filter(g=>g.inside);return {inside:inside.length,arrivals,departures,departureReasons:{...departureReasons},lastDeparture:lastDeparture&&{...lastDeparture},finalMood:departures?Math.round(departureMood/departures):null,mood:inside.length?Math.round(inside.reduce((sum,g)=>sum+g.mood,0)/inside.length):null}}
-  return {registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,facilities,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route),get guests(){return guests},get network(){return net}};
+  return {registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,facilities,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route,(key)=>walking.point(g,key,net,spreadWalking(g))),get guests(){return guests},get network(){return net}};
  }
  return {create,createActivityPlanner,graph,center,profileForAge,appearanceFor,hairStyles,outfits,isPath,thoughts,destinationRoute,departureDecision,departureInterval,visitBalance};
 })();
