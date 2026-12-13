@@ -107,3 +107,7 @@ Codex and inspector display; selection and camera targeting; generic constructio
 4. Existing COASTER-01B (shared vertical clearance, station and track profiles) begins after the entire parent COASTER-01 is complete. Do not reuse its ID for static measurement.
 
 Inventory validation: all 52 source IDs unique and represented, 45 positive finite physical heights, six missing physical heights and one explicit nonphysical exemption. No geometry measurements or live browser testing performed.
+
+## COASTER-01A.2 — Development audit utility
+
+The read-only authoring tool is `node games/gpt-theme-park/tools/audit-asset-heights.cjs` (add `--asset tree` or `--json`). It uses the same CPU mesh initialization pattern as the model mesh regression, checks all six detail profiles and cardinal rotations, and compares actual maximum Y with declared height (tolerance 0.000001 wu). It reports missing, match, below-mesh, above-mesh, contextual-path, deferred-motion and exempt statuses. Scenery reports the raised paving/max saved scale separately. Queue topology reports rail and entrance arch geometry separately; its surface/headroom contract remains pending. Moving rides are deferred, and booth effects/installed upgrades/contextual geometry still require review. It never writes definitions or runs in gameplay. No height changes have been made. Isolated logic, catalogue coverage with synthetic meshes and browser isolation checks passed; the added full source-mesh regression must still run in Node/CI before recording verified measurements.

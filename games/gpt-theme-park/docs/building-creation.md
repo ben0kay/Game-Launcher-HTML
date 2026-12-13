@@ -4,6 +4,8 @@ Applies to all GPT Theme Park placeables: rides, attractions, shops, facilities,
 
 ## 1. Define the asset once
 
+For development-time geometry checks, run `node games/gpt-theme-park/tools/audit-asset-heights.cjs --asset ASSET_ID` from the repository root (omit the filter for all assets; add `--json` for detailed results). This read-only utility compares static mesh heights with authoritative definitions. Never load it during gameplay or treat static measurements as full moving-ride clearance; review discrepancies before editing metadata.
+
 Add one entry with a stable snake_case `id` to [assets/definitions.js](../assets/definitions.js). Declare name, a concise meaningful `description` (nonblank, at most 240 characters), category (`cat`), tile width/depth (`w`, `h`), build cost, height and any tags. Describe actual appearance and implemented functionality only. The Assets codex and selected-structure inspector display this same description automatically; no separate UI entry is needed. Height is optional, positive and finite in world units (two world units per tile); the codex omits it when not declared. Do not infer height from footprint. The registry validates supplied metadata; built-in asset regression coverage requires descriptions. Set `catalogueOrder` within the category or group (use a new order number), and set `catalogueGroup` for grouped categories. The registry builds the menu from these fields. Use `catalogueCategory` only when the menu group differs from the asset’s gameplay category, as with the Mini Swing Roundabout. Omit both catalogue fields for save-only legacy definitions. Preserve existing IDs and footprints.
 
 Reuse the appropriate capability fields for the asset:

@@ -1,0 +1,95 @@
+'use strict';
+// Authoring only. No browser, service worker, runtime imports or writes.
+const fs=require('node:fs'),path=require('node:path');
+const dir=path.resolve(__dirname,'..'),read=name=>fs.readFileSync(path.join(dir,name),'utf8');
+const STRIDE=10,EPSILON=1e-6;
+function createMeshProbe(model){
+ // Reuse the actual CPU initialization boundary used by model-mesh regressions.
+ const scripts=[...read('index.html').matchAll(/<script src="(assets\/models\/[^"?]+\.js|rendering\/(?:shadows|upgrade-visuals|placed-models)\.js)\?v=\d+"/g)].map(m=>read(m[1]));
+ const scene=read('rendering/scene.js'),start=scene.indexOf(' let verts=[];'),end=scene.indexOf(' const object=ParkPlacedModels.create(');
+ if(!scripts.length||start<0||end<=start)throw Error('CPU model setup changed; update the authoring probe');
+ const object='const object=ParkPlacedModels.create(geo,ParkModel,visuals,pavingTile,()=>verts,vertexStride);';
+ const body=scripts.join('\n')+'\nconst vertexStride='+STRIDE+';\n'+scene.slice(start,end)+object+
+ ';return ({b,level,smooth,base,queueLink})=>{verts=[];geo.setModelProfile(ParkModelDetail.profile(level,smooth));if(queueLink){queueTile(b,(b.x+.5)*2,(b.z+.5)*2,queueLink)}else object(b,null,base,null);return verts};';
+ return new Function('ParkModel','ParkRides','ParkCoaster','ParkCarnival','ParkTrack',body)(
+  model,require('../simulation/rides/rides.js'),require('../assets/tracks/coaster.js'),
+  require('../simulation/facilities/carnival.js'),require('../simulation/tracks/track.js'));
+}
+function meshBounds(verts){
+ if(!verts.length||verts.length%(STRIDE*3)!==0)throw Error('Missing or incomplete triangle mesh');
+ let minY=Infinity,maxY=-Infinity;
+ for(let i=0;i<verts.length;i+=STRIDE){
+  if(!Number.isFinite(verts[i])||!Number.isFinite(verts[i+1])||!Number.isFinite(verts[i+2]))throw Error('Nonfinite mesh position');
+  minY=Math.min(minY,verts[i+1]);maxY=Math.max(maxY,verts[i+1]);
+ }
+ if(maxY<=0)throw Error('No positive physical height');
+ return {minY,maxY};
+}
+const round=n=>Math.round(n*1e6)/1e6;
+const directions=[[0,-1],[1,0],[0,1],[-1,0]];
+const queueLinks=()=>directions.flatMap(a=>[
+ {a,b:null,entrance:false},
+ ...directions.filter(b=>b!==a).flatMap(b=>[{a,b,entrance:false},{a,b,entrance:true}])
+]);
+function audit(options={}){
+ const model=options.model??require('../model.js'),assetId=options.assetId??null;
+ if(assetId!==null&&!Object.hasOwn(model.items,assetId))throw Error('Unknown asset: '+assetId);
+ const probe=options.probe??createMeshProbe(model),rows=[];
+ for(const item of Object.values(model.items)){
+  if(assetId!==null&&item.id!==assetId)continue;
+  const declared=item.height??null,base={id:item.id,name:item.name,declared};
+  if(item.capabilities?.placement==='landPurchase'){rows.push({...base,status:'exempt',reason:'Nonphysical land purchase'});continue}
+  if(item.ride){rows.push({...base,status:'deferred-motion',reason:'Full operating envelope requires separate motion audit'});continue}
+  let highest=-Infinity,lowest=Infinity,placedHighest=-Infinity,archHighest=-Infinity,railHighest=-Infinity,cases=0;
+  function sample(b,level,smooth,options={}){
+   try{const bound=meshBounds(probe({b,level,smooth,...options}));cases++;return bound}
+   catch(error){throw Error(item.id+' profile '+level+':'+smooth+' rotation '+b.rot+': '+error.message)}
+  }
+  for(const level of [0,1,2])for(const smooth of [false,true]){
+   if(item.capabilities?.placement==='queuePath'){
+    // The ordinary placed-model builder needs live links; test the actual
+    // queue builder with all legal direction pairs, endpoints and arches.
+    for(const queueLink of queueLinks()){
+     const {maxY,minY}=sample({id:item.id,x:8,z:8,rot:0},level,smooth,{queueLink});
+     lowest=Math.min(lowest,minY);
+     if(queueLink.entrance)archHighest=Math.max(archHighest,maxY);
+     else railHighest=Math.max(railHighest,maxY);
+    }
+    continue;
+   }
+   for(const rot of [0,1,2,3]){
+    const b={id:item.id,x:8,z:8,rot};
+    const {minY,maxY}=sample(b,level,smooth);
+    lowest=Math.min(lowest,minY);highest=Math.max(highest,maxY);
+    if(item.capabilities?.placement==='scenery'){
+     const placed=model.sceneryRandomizable(item.id)?{...b,sceneryVariant:{yaw:0,height:1.1}}:b;
+     placedHighest=Math.max(placedHighest,sample(placed,level,smooth,{base:'garden'}).maxY);
+    }
+   }
+  }
+  if(item.capabilities?.placement==='queuePath'){
+   rows.push({...base,status:'contextual-path',measured:round(Math.max(railHighest,archHighest)),railHeight:round(railHighest),archHeight:round(archHighest),minY:round(lowest),cases,reason:'Queue rails and arch measured; surface/headroom contract pending'});continue;
+  }
+  const status=declared===null?'missing':Math.abs(declared-highest)<=EPSILON?'match':declared<highest?'below-mesh':'above-mesh';
+  rows.push({...base,status,measured:round(highest),minY:round(lowest),delta:declared===null?null:round(highest-declared),
+   ...(Number.isFinite(placedHighest)?{pavedMaxScaleHeight:round(placedHighest)}:{}),
+   ...(item.carnival?{note:'Static booth only; operating effects not certified'}:{}),cases});
+ }
+ return rows;
+}
+function main(args=process.argv.slice(2)){
+ let assetId=null,json=false;
+ for(let i=0;i<args.length;i++){
+  if(args[i]==='--json')json=true;
+  else if(args[i]==='--asset'&&args[i+1]&&!args[i+1].startsWith('--'))assetId=args[++i];
+  else throw Error('Usage: node games/gpt-theme-park/tools/audit-asset-heights.cjs [--asset ID] [--json]');
+ }
+ const rows=audit({assetId});
+ if(json)console.log(JSON.stringify(rows,null,2));
+ else{
+  console.table(rows.map(({id,declared,measured,delta,status,pavedMaxScaleHeight,cases})=>({id,declared,measured,delta,status,pavedMaxScaleHeight,cases})));
+  console.log('Read-only static geometry audit; no definitions modified. See --json for contextual queue and scenery details.');
+ }
+}
+module.exports={audit,createMeshProbe,meshBounds,main};
+if(require.main===module){try{main()}catch(err){console.error(err.message);process.exitCode=1}}
