@@ -56,10 +56,11 @@ const ParkGuide=(()=>{
  ['Building & inspection','Choose a category and asset, then place on valid tiles. Public paths: click or tap the start once, then select successive endpoints to extend straight lines or rectangular paving. Click or tap a blue entrance or free queue end, then place successive straight queue segments; each new segment starts at the last queue tile. Choose Done (or right-click on desktop) to finish; right-drag still orbits. Scenery: hold and drag a straight row, release to build, or tap for one item. Rotated footprints determine spacing; blocked spots are skipped. Toggle Randomize on square scenery for varied 360° angles and ±10% heights, including rows. Move camera or use two fingers on touch. Other buildings return to the build catalogue. Tap or click a visitor or structure to inspect it.'],
  ['Pause & saving','Open the menu to pause, change settings, read this guide or save. Resume returns to your previous simulation speed. Save & return keeps the map before leaving; Return without saving discards unsaved progress.']
  ];
+ const Icons=typeof ParkVisitorIcons!=='undefined'?ParkVisitorIcons:require('../visitors/visitor-icons.js');
  const Visitors=typeof ParkVisitorGuide!=='undefined'?ParkVisitorGuide:require('./visitor-guide.js');
  const Charts=typeof ParkGuideCharts!=='undefined'?ParkGuideCharts:require('./guide-charts.js');
  function content(M,V){
-  return {thoughts:Object.entries(V.thoughts).map(([id,t])=>({id,...t,description:thoughtDetails[id]||t.label})),
+  return {thoughts:[...Object.entries(V.thoughts).filter(([,t])=>Icons.overhead(t)).map(([id,t])=>({id,...t,description:thoughtDetails[id]||t.label})),...Object.entries(Icons.memoryOnly).map(([id,t])=>({id:'memory-'+id,...t,description:'Experience history only.'}))],
    buildings:Object.entries(M.catalogue).map(([id,c])=>({id,title:c.title,icon:c.icon,description:categories[id]||'See the building inspector for its available services and access requirements.',examples:[...new Set(c.ids||c.groups?.flatMap(g=>g.ids)||[])].map(id=>M.items[id]?.name).filter(Boolean)})),
    tags:M.buildingTagGuide().map(tag=>({...tag,title:tag.label})),mechanics:mechanics.map(([title,description])=>({title,description})),controls:controls.map(([title,description])=>({title,description})),subcategories:{thoughts:Visitors.sections(M)}};
  }
@@ -94,7 +95,7 @@ const ParkGuide=(()=>{
    list.replaceChildren();
    for(const entry of entries){
     const card=el('article','guide-card'),body=el('div','guide-card-body');
-    if(key==='thoughts'){const icon=el('span','guest-thought guide-thought-icon',entry.icon);icon.dataset.color=entry.color;icon.setAttribute('aria-hidden','true');card.append(icon);body.append(el('strong',null,entry.label),el('p',null,entry.description));}
+    if(key==='thoughts'){const icon=el('span','guest-thought guide-thought-icon');icon.dataset.color=entry.color??'';Icons.paint(icon,entry,doc);icon.setAttribute('aria-hidden','true');card.append(icon);body.append(el('strong',null,entry.label),el('p',null,entry.description));}
     else{
      if(entry.icon){const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg'),use=doc.createElementNS('http://www.w3.org/2000/svg','use');svg.setAttribute('class','icon guide-building-icon');svg.setAttribute('aria-hidden','true');use.setAttribute('href','#i-'+entry.icon);svg.append(use);card.append(svg)}
      body.append(el('strong',null,entry.title),el('p',null,entry.description));

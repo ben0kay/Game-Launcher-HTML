@@ -1,0 +1,19 @@
+/* One glyph geometry across world bubbles, visitor inspector, memories and guide. */
+.visitor-icon-svg{display:block;width:18px;height:18px;flex:none}
+.guest-thought[data-tone="positive"],.visitor-icon-inline[data-tone="positive"]{color:#217c49}
+.guest-thought[data-tone="need"],.visitor-icon-inline[data-tone="need"]{color:#94600a}
+.guest-thought[data-tone="negative"],.visitor-icon-inline[data-tone="negative"]{color:#b33b40}
+.guest-thought[data-tone="positive"]{background:#f0fff1;border-color:#9acba4}
+.guest-thought[data-tone="need"]{background:#fff7e3;border-color:#e3c58a}
+.guest-thought[data-tone="negative"]{background:#fff0ee;border-color:#e2a3a2}
+.guest-thought[data-tone="positive"]:after{background:inherit;border-color:inherit}
+.guest-thought[data-tone="need"]:after{background:inherit;border-color:inherit}
+.guest-thought[data-tone="negative"]:after{background:inherit;border-color:inherit}
+#visitor-thought{display:flex;align-items:center;gap:7px}
+.visitor-icon-inline{display:inline-grid;place-items:center;width:22px;height:22px;flex:none;border-radius:5px;background:#eaf5ee}
+.visitor-icon-inline[data-tone="need"]{background:#fff2d2}
+.visitor-icon-inline[data-tone="negative"]{background:#ffe5e3}
+#visitor-experience-list .experience-face{display:grid;place-items:center;width:19px;height:19px}
+#visitor-experience-list .experience-face .visitor-icon-svg{width:17px;height:17px}
+#guide-dialog .guide-thought-icon .visitor-icon-svg{width:20px;height:20px}
+@media(max-width:760px){#guest-thoughts .visitor-icon-svg{width:15px;height:15px}}

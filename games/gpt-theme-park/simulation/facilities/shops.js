@@ -58,7 +58,7 @@ const ParkShops=(()=>{
   delete g.shopQuote;
   g.money-=fee;
   for(const [need,effect] of Object.entries(effects))Needs.relieve(g,need,effect.relief);
-  Needs.applyEvent(g,shop.def,{kind:Object.hasOwn(effects,'toilet')?'toilet':'service',subject:M.items[shop.build.id]?.name});
+  Needs.applyEvent(g,shop.def,{kind:Object.hasOwn(effects,'toilet')?'toilet':'service',thoughtId:servedThought,subject:M.items[shop.build.id]?.name});
   g.shopCooldown=12;g.shopThought=servedThought;g.thought=servedThought;
   shop.served++;shop.revenue+=fee;
   if(fee)pay(fee);

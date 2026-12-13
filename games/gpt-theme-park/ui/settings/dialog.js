@@ -74,7 +74,7 @@ const ParkSettingsDialog=(()=>{
    $('done-settings').addEventListener('click',()=>{settingsDialog.close();invalidate()});
    $('reset-settings').addEventListener('click',()=>{
     audioEnabled.checked=true;audioVolume.value='55';applyAudioSettings();soundtrack().reset();
-    motion.checked=!reduced;menuMotion.checked=!reduced;pathMotion.checked=!reduced;thoughtDisplay.value='always';
+    motion.checked=!reduced;menuMotion.checked=!reduced;pathMotion.checked=!reduced;thoughtDisplay.value=M.prefs(null,reduced).thoughtDisplay;
     applySettings(M.graphicsPreset('classic',phone.matches));
    });
   }

@@ -33,7 +33,8 @@ assert(!tags.get('shop').examples.includes(M.items.restroom.name));
 assert.equal(tags.get('scenic').examples.length,0);
 assert(tags.get('drinks').examples.includes(M.items.lemonade.name));
 for(const id of ['sweet','clothing','photoshops','premium_luxury'])assert(tags.has(id));
-assert.equal(data.thoughts.length,Object.keys(V.thoughts).length);
+assert.equal(data.thoughts.filter(t=>!t.id.startsWith('memory-')).length,Object.values(V.thoughts).filter(t=>t.overhead).length);
+assert(data.thoughts.some(t=>t.id==='memory-rest'));assert(!data.thoughts.some(t=>t.id==='queue'));
 assert.equal(data.buildings.length,Object.keys(M.catalogue).length);
 for(const category of data.buildings){assert(category.examples.length);assert(category.description.length>20)}
 for(const [prefix,keys] of [['settings',['graphics','motion','audio']],['guide',['thoughts','buildings','tags','mechanics','controls','assets']]]){

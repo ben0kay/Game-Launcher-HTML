@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.234
+# GPT Theme Park — v0.5.235
+
+ICON-01–03: `simulation/visitors/thought-definitions.js` declares stable thought metadata, artwork IDs, tone and overhead eligibility; `ui/visitors/visitor-icons.js` owns reusable vector shapes and rendering, including history-only outcomes. `visitor-icons.css` styles shared glyphs in the world, guide and inspector. Routine activity thoughts remain text-only. Service memories retain their served-thought ID so meals, drinks, burgers and shopping have distinct icons. Existing pooled bubbles, cap, projection throttling and 3-second On change duration remain. New/reset preferences default to On change; explicit saved modes persist. No new experience events, need thresholds, happiness or departure changes.
 
 ## Current source inventory (ORG-05)
 

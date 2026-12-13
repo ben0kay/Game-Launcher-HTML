@@ -2,6 +2,7 @@
 // Presentation only: simulation emits thought/arrival/removal notifications.
 // Candidate discovery is throttled; displayed bubbles follow the camera every render.
 const ParkThoughtBubbles=(()=>{
+ const Icons=typeof ParkVisitorIcons!=='undefined'?ParkVisitorIcons:require('./visitor-icons.js');
  const HOLD=2400,LIFETIME=3000,SCAN_MS=100,POOL_LIMIT=25;
  function create({document,host,canvas,projector}){
   const active=new Map(),pending=new Map(),visible=new Map(),pool=[];
@@ -29,8 +30,8 @@ const ParkThoughtBubbles=(()=>{
   function paint({now,guests,display,selected=null,max=24,motion=true,thoughtInfo,prof}){
    if(display==='hidden'){if(mode!==null)clear();return}
    const changedOnly=display==='change';
-   if(mode!==display){clear();mode=display;if(changedOnly)for(const g of guests)active.set(g.id,{guest:g,until:now+LIFETIME})}
-   if(changedOnly&&pending.size){for(const [id,g] of pending)active.set(id,{guest:g,until:now+LIFETIME});pending.clear()}
+   if(mode!==display){clear();mode=display;if(changedOnly)for(const g of guests)if(Icons.overhead(thoughtInfo(g.thought)))active.set(g.id,{guest:g,until:now+LIFETIME})}
+   if(changedOnly&&pending.size){for(const [id,g] of pending){if(Icons.overhead(thoughtInfo(g.thought)))active.set(id,{guest:g,until:now+LIFETIME});else{active.delete(id);release(id)}}pending.clear()}
    if(!guests.length){for(const id of visible.keys())release(id);active.clear();return}
    const box=canvas.getBoundingClientRect(),project=projector(box);
    const scan=now-lastScan>=SCAN_MS||lastSelected!==selected;
@@ -47,20 +48,20 @@ const ParkThoughtBubbles=(()=>{
      if(g.id===selected)continue;
      if(ordinary>=max)break;
      candidates++;
-     if(!eligible(g)||!thoughtInfo(g.thought)||!locate(g))continue;
+     if(!eligible(g)||!Icons.overhead(thoughtInfo(g.thought))||!locate(g))continue;
      chosen.add(g.id);ordinary++;if(!visible.has(g.id))acquire(g);
     }
     // Selected guest remains eligible in addition to the ordinary cap.
     const g=selected==null?null:changedOnly?active.get(selected)?.guest:guests.find(v=>v.id===selected);
-    if(g&&eligible(g)&&thoughtInfo(g.thought)&&locate(g)){chosen.add(g.id);if(!visible.has(g.id))acquire(g)}
+    if(g&&eligible(g)&&Icons.overhead(thoughtInfo(g.thought))&&locate(g)){chosen.add(g.id);if(!visible.has(g.id))acquire(g)}
     for(const id of visible.keys())if(!chosen.has(id))release(id);
    }
    for(const [id,item] of visible){
     const g=item.guest,remaining=changedOnly?(active.get(id)?.until??0)-now:Infinity;
-    const info=thoughtInfo(g.thought),pos=remaining>0&&info?locate(g):null;
+    const info=thoughtInfo(g.thought),pos=remaining>0&&Icons.overhead(info)?locate(g):null;
     if(!pos){release(id);continue}
     const node=item.node;
-    if(node.dataset.thought!==g.thought){node.dataset.thought=g.thought;node.dataset.color=info.color;node.textContent=info.icon;node.title=info.label}
+    if(node.dataset.thought!==g.thought){node.dataset.thought=g.thought;node.dataset.color=info.color;Icons.paint(node,info,document);node.title=info.label}
     const transform='translate('+Math.round(pos.x)+'px,'+Math.round(pos.y)+'px) translate(-50%,-100%)';
     if(node.style.transform!==transform)node.style.transform=transform;
     const alpha=String(Math.round((motion&&changedOnly?Math.min(1,remaining/(LIFETIME-HOLD)):1)*100)/100);

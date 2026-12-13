@@ -629,7 +629,7 @@
   $('visitor-name').textContent=g.name+' · '+g.age+' years';
   $('visitor-profile').textContent=g.ageGroup+' · '+(g.gender==='male'?'Male':'Female')+' · '+g.accessibility;
   const thought=visitors.thoughtInfo(g.thought)??V.thoughts.curious;
-  $('visitor-thought').textContent=thought.icon+'  '+thought.label;
+  ParkVisitorIcons.thoughtLabel($('visitor-thought'),thought,document);
   $('visitor-destination').textContent=visitors.destinationRoute(g).label;
   visitorExperiences.paint(g);
   for(const [id,value] of [['hunger',g.hunger],['thirst',g.thirst],['toilet',g.toilet],['stamina',g.stamina],['mood',g.mood],['boredom',g.boredom]]){const n=Math.round(value);$('need-'+id).value=n;$('value-'+id).textContent=n+'%'}
