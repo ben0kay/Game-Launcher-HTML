@@ -752,7 +752,7 @@ Graphics settings include model detail and smooth shading for the trial assets. 
 
 ### GFX-09 — Emissive fixtures & optional atmosphere
 
-**Planned** · `gfx-09`
+**GFX-09A implemented in v0.5.194.** Clock-driven emissive fixtures use the existing world mesh and material IDs. GFX-09B ground light pools and optional atmosphere controls remain planned. · `gfx-09`
 
 - Add reusable emissive material response and bounded optional glow for ride bulbs, signs and lamps, driven by existing day/night values. Keep functional park lighting and coverage mechanics separate for future gameplay; no new lighting-based needs or hazards. Consider restrained optional bloom, exposure/colour tone and vignette only if they improve readability.
 - Expose separate glow/bloom and atmosphere controls. Use cheap emissive colour fallback without post-processing; if bloom is introduced, use reduced-resolution buffers, capability checks and no per-light full-scene passes. Keep daytime glow restrained and HUD crisp.

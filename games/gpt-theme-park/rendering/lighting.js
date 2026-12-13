@@ -1,6 +1,6 @@
 'use strict';
 const ParkLighting=(()=>{
- // Clock-driven ambient lighting. Night strength is also a future emissive/light-source input.
+ // The clock drives ambient tint and emissive fixture brightness.
  // Keyframes are cyclic, and smoothstep interpolation avoids abrupt lighting changes.
  const lightKeys=[
   [0,.56,.65,.84,1],[300,.56,.65,.84,1],[360,.73,.76,.88,.60],
@@ -77,6 +77,7 @@ const ParkLighting=(()=>{
  gl.uniform3f(loc.uAmbient,...lighting.ambient);
  if(lightingSupported){
   gl.uniform1f(loc.uSunEnabled,directional?1:0);
+  gl.uniform1f(loc.uFixtureGlow,lighting.night);
   gl.uniform1f(loc.uReflections,reflection);
   gl.uniform1f(loc.uGroundDetail,ground);
   gl.uniform1f(loc.uGroundPixels,height/(2*span));

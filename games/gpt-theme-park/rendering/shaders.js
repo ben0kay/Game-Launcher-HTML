@@ -5,7 +5,7 @@ const ParkShaders=(()=>{
  const vertex=`attribute vec3 aPos; attribute vec3 aColor; attribute float aDelay; uniform float uBuildProgress; uniform float uBuildMotion; uniform float uWallClear; uniform float uSelected; uniform mediump vec3 uShadow; varying mediump float vCasterHeight; uniform vec3 uAmbient; uniform float uTrain; uniform vec3 uTrainPosition,uTrainSide,uTrainUp,uTrainForward; varying vec3 vColor; varying mediump float vWaterDistance;
 #ifdef PARK_SUNLIGHT
 attribute vec4 aNormalShade;
-uniform float uSunEnabled,uSoftDiffuse,uSkyFill,uReflections;
+uniform float uSunEnabled,uSoftDiffuse,uSkyFill,uReflections,uFixtureGlow;
 uniform mediump float uGroundDetail;
 varying mediump vec3 vGround;
 vec2 materialResponse(float id){
@@ -66,6 +66,11 @@ if(uSunEnabled>0.5 && uShadow.z<=0.0){
   float amount=uReflections*material.y*(0.17+0.13*edge*edge);
   surface=mix(surface,tint*uAmbient,amount);
  }
+ ${materials.emissive?`// Emissive fixtures use their authored tint and existing packed material ID.
+ if(uFixtureGlow>0.0 && materialId==${materials.emissive.id.toFixed(1)} && uShadow.z<=0.0){
+  vec3 lit=clamp(aColor/max(0.60,aNormalShade.z)*1.2,0.0,1.0);
+  surface=mix(surface,lit,uFixtureGlow);
+ }`:''}
 #endif
 vColor=mix(mix(surface,vec3(1.0,0.97,0.78),flash),vec3(0.43,0.86,1.0),uSelected);}`;
  const fragment=`precision mediump float; varying vec3 vColor; varying mediump float vWaterDistance; uniform float uWaterFlow; uniform float uWaterTime; uniform mediump vec3 uShadow; varying mediump float vCasterHeight; uniform mediump float uContact;

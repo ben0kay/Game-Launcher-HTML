@@ -145,7 +145,7 @@ const ParkShopModels=(()=>{
   const stand=z-.38;
   kiosk(x,stand,palette.teal,palette.red,true,part);
   if(part!=='station'){
-  box(x,1.89,stand+1.42,1.6,.25,.10,palette.gold);
+  box(x,1.89,stand+1.42,1.6,.25,.10,surface(palette.gold,'emissive'));
   sphere(x,2.93,stand,.28,.31,.28,surface('#ffd83f','plastic'));
   }
    }

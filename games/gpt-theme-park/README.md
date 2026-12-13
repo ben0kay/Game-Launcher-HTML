@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.193
+# GPT Theme Park — v0.5.194
+
+GFX-09A uses the existing emissive material and clock-driven night strength for lamp bulbs, lanterns, tall lamps and the lemonade stand sign. It adds one world-shader uniform and uses existing geometry, buffers and draw calls. The basic shader retains the original fixture colours. Ground light pools remain planned.
 
 CORE-02 registers staff jobs by stable provider ID, role eligibility and priority. The dispatcher handles assignment and safe exit. See [the staff job guide](docs/staff-jobs.md) for adding a job or configuring the repair policy.
 
