@@ -1,8 +1,10 @@
 'use strict';
 (()=>{
  const canvas=document.getElementById('canvas'),overlay=document.getElementById('preview-canvas');
- const camera=new MetroCamera.Camera(),network=new MetroNetwork.Network(),tool=new MetroRoadTool.RoadTool(network);
+ const camera=new MetroCamera.Camera(),network=MetroStarterMap.createStarter(),tool=new MetroRoadTool.RoadTool(network);
  let active=false,renderer=null,frame=0,dirty=true,last=0,input,ui,pointer=null;
+ const entrance=network.entrances.values().next().value;
+ if(entrance){camera.x=(entrance.attachment.x+6)*MetroConfig.map.cellMetres;camera.z=entrance.attachment.z*MetroConfig.map.cellMetres;}
  function schedule(){if(active&&!document.hidden&&!frame)frame=requestAnimationFrame(render);}
  function invalidate(){dirty=true;schedule();}
  function render(now){
@@ -21,7 +23,7 @@
  function cameraChanged(){tool.setHover(grid(pointer));invalidate();}
  function zoom(f,p){if(camera.zoomAt(f,p?.x??camera.width/2,p?.y??camera.height/2))cameraChanged();}
  function pan(x,y){if(camera.pan(x,y))cameraChanged();}
- function start(){try{if(!renderer)renderer=new MetroRenderer.Renderer(canvas,overlay,camera);active=true;ui.screen(true);renderer.resize();ui.count(network.edges.size);status();invalidate();}catch(e){active=false;ui.screen(false);ui.error(e.message);}}
+ function start(){try{if(!renderer)renderer=new MetroRenderer.Renderer(canvas,overlay,camera);active=true;ui.screen(true);renderer.resize();ui.count(network.edges.size);status('Extend the marked outside connection to start your city');invalidate();}catch(e){active=false;ui.screen(false);ui.error(e.message);}}
  function menu(){active=false;input.clear();ui.reset();if(frame)cancelAnimationFrame(frame);frame=0;last=0;ui.screen(false);document.getElementById('start').textContent='Resume city';}
  ui=MetroUI.bind({start,menu,select,zoom});
  input=MetroInput.connect(canvas,{active:()=>active,building:()=>!!tool.typeId,pan,zoom,hover,place,cancel,invalidate,clearHover(){pointer=null;if(tool.setHover(null))invalidate();}});

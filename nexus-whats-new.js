@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-13-metrogrid-road-profiles","date":"2026-12-13","area":"Arcade","summary":"Metrogrid GPT v0.1.2 adds modular directional road profiles, lane descriptors and a prebuilt 128 m outside connection, plus a staged road geometry, lane routing and traffic-control roadmap.","href":"arcade.html"},
   {"id":"2026-12-13-nexus-org-roadmap-review","date":"2026-12-13","area":"Nexus","summary":"Two-pass ORG roadmap review strengthened nested routing, CI gates, legacy/offline upgrades, staged core moves and category-specific migration checks.","href":"nexus-roadmap.html#org-01"},
   {"id":"2026-12-13-nexus-org-major-plan","date":"2026-12-13","area":"Nexus","summary":"Added Major Plan 3, a 16-phase repository organization roadmap covering category folders, nested routing, compatibility, offline safety and staged validation.","href":"nexus-roadmap.html#org-01"},
   {"id":"2026-12-13-metrogrid-audit","date":"2026-12-13","area":"Arcade","summary":"Metrogrid GPT v0.1.1 optimizes local road edits, occupied chunk queries, cached geometry and separate placement previews, with camera/input fixes and regression coverage.","href":"arcade.html"},

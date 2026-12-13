@@ -2,9 +2,20 @@
 Build upon the existing game rather than recreating it.
 - **METRO-01 — Core road sandbox:** initial implementation and incremental audit; browser verification pending: menu, angled camera, keyboard pan, wheel zoom, grid network, catalogue-driven two-lane road and bottom construction toolbar.
 - **METRO-01A — Performance audit:** occupied 16-cell chunks, local transaction change sets, per-chunk geometry cache, overlay-only preview and camera/input scheduling fixes. No global navigation rebuild on construction.
-- **METRO-02 — Road editing:** demolition, undo, explicit junctions, curves and additional data-driven road types.
-- **METRO-03 — Directed lane graph:** lane connectors, turn restrictions, pathfinding and validation; consume local topology change sets and update affected junctions only, without global rebuilds. No live vehicles required.
-- **METRO-04 — Traffic sandbox:** optional vehicles, fixed-step updates, car-following, queues, congestion and bounded routing.
-- **METRO-05 — Traffic management:** stop/yield rules, traffic signals, priorities, lane policies and diagnostics.
-- **METRO-06 — City foundations:** zoning, buildings, destinations, trip demand and save/load with versioning.
-- **METRO-07 — Scale and optimization:** spatial partitions, LOD, pooling, simulation profiling and reproducible stress tests.
+- **METRO-02 — Road construction and geometry** — Extend the existing incremental graph and road catalogue, preserving stable IDs and cached geometry. METRO-02A adds data-defined road profiles and an outside connection.
+  - **METRO-02A — Road profiles and outside connection** — Implemented initial data: directional lane counts, widths, surface, speed, median and access metadata; stable lane descriptors and a marked prebuilt boundary connection. Only the two-lane road is enabled.
+  - **METRO-02B — Editable road nodes and curves** — Separate geometry control points, semantic junction nodes and lane-change opportunities. Add straight, bent and curved placement, local splitting, demolition and undo; protect the starter connection. Preserve topology IDs independently of curve sampling.
+  - **METRO-02C — Road family construction** — Enable 2+1, 2+2, 3+3, highway and dirt profiles through the same editor and renderer. Add road direction flip, appropriate widths, markings, median, shoulders, surface and placement clearance. Use per-road speed overrides and inspector; preserve defaults.
+  - **METRO-02D — Road transitions and roundabout construction** — Create local transition/taper geometry for mixed-width and asymmetric roads, including 2+2 to 2+1. Add directed circular roads with configurable entrances and exits. Leave lane routing to METRO-03.
+- **METRO-03 — Directed lane graph** — Derive directional lanes, junction connectors and turn restrictions from road topology. Add reusable pathfinding and connectivity checks without live vehicles. Consume local road change sets; rebuild only affected lane and junction records. No whole-map navigation rebuild or mass vehicle rerouting on ordinary road edits.
+  - **METRO-03A — Lane geometry and adjacency** — Use stable segment/direction/lane IDs, arc-length lane paths and compact adjacency. Coalesce geometry-only nodes for routing where safe.
+  - **METRO-03B — Lane transitions and junction movements** — Map compatible lanes across width/direction changes with explicit merge/diverge and turn connectors; support roundabout circulation and entry/exit movement.
+  - **METRO-03C — Lane-change opportunities and routing** — Generate safe lane-change windows at configurable spacing and junction approaches, independent of rendering samples. Use bounded route searches, local invalidation and no per-frame route recalculation.
+  - **METRO-03D — Outside reachability and route diagnostics** — Use entrance boundary/attachment IDs to resolve inbound/outbound lane access. Test disconnected roads, mixed profiles, one-way restrictions and local edit invalidation; add a lane/route overlay.
+- **METRO-04 — Traffic sandbox** — Introduce optional vehicles through reachable outside portals, fixed-step updates, car following, queues, congestion and bounded route queries. Keep simulation independent of rendering. Use lane distance and neighboring vehicles for motion, stagger expensive decisions and cap spawn rates. No live traffic when disabled.
+- **METRO-05 — Traffic management** — Use data-driven traffic controls attached to directed approaches/movements, not hardcoded road types.
+  - **METRO-05A — Signs and approach priority** — Implement stop, give-way, uncontrolled and priority rules; include roundabout entry yield. Add placement/inspection UI and local rule invalidation.
+  - **METRO-05B — Traffic signals and turn restrictions** — Add movement groups, configurable phases, signals and turn restrictions, using shared junction conflict rules. Signal changes must not rebuild the road network.
+  - **METRO-05C — Traffic diagnostics** — Expose queues, speeds, throughput, delay and congestion overlays; keep diagnostics bounded and optional.
+- **METRO-06 — City foundations** — Add zoning, buildings, destinations, trip demand and versioned save/load.
+- **METRO-07 — Scale and optimization** — Profile large networks, introduce spatial partitions, pooling and independent visual LOD, and add reproducible stress tests.

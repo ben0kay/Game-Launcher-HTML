@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.join(__dirname,'../games/metrogrid-gpt'),context=vm.createContext({Path2D:class {moveTo(){} lineTo(){}},window:{devicePixelRatio:1}});
-for(const f of ['core/config.js','world/road-network.js','world/road-tool.js','rendering/camera.js','rendering/road-geometry.js','rendering/map-renderer.js','input/controls.js','content/releases.js','ui/hud.js','app.js']){const script=new vm.Script(fs.readFileSync(path.join(root,f),'utf8'),{filename:f});if(['core/config.js','world/road-network.js','world/road-tool.js','rendering/camera.js','rendering/road-geometry.js','rendering/map-renderer.js'].includes(f))script.runInContext(context);}
+for(const f of ['core/road-profiles.js','core/config.js','world/road-network.js','world/starter-map.js','world/road-tool.js','rendering/camera.js','rendering/road-geometry.js','rendering/map-renderer.js','input/controls.js','content/releases.js','ui/hud.js','app.js']){const script=new vm.Script(fs.readFileSync(path.join(root,f),'utf8'),{filename:f});if(['core/road-profiles.js','core/config.js','world/road-network.js','world/starter-map.js','world/road-tool.js','rendering/camera.js','rendering/road-geometry.js','rendering/map-renderer.js'].includes(f))script.runInContext(context);}
 const {MetroConfig:C,MetroNetwork:N,MetroCamera:K}=vm.runInContext('({MetroConfig,MetroNetwork,MetroCamera})',context);
 const a=(x,z)=>({x,z}),id=C.roadTypes[0].id,n=new N.Network();
 assert.equal(C.type(id).lanesForward+C.type(id).lanesBackward,2);
@@ -30,3 +30,12 @@ road.select(id);road.place(a(60,65));road.setHover(a(64,65));render.draw(small,r
 camera.pan(10,0);render.draw(small,road);assert.equal(render.stats.worldDraws,2);assert.equal(render.cache.builds,builds);
 road.place(a(64,65));render.draw(small,road);assert.equal(render.stats.worldDraws,3);assert.equal(render.cache.builds,builds+1);
 console.log('Incremental edit, occupied chunk, preview isolation and cached geometry regressions passed.');
+
+const {MetroRoadProfiles:P,MetroStarterMap:S}=vm.runInContext('({MetroRoadProfiles,MetroStarterMap})',context);
+const three=P.type('local-three-lane');assert.equal(three.lanesForward,2);assert.equal(three.lanesBackward,1);assert.equal(P.laneOffset(three,'forward',0),0);assert.equal(P.laneOffset(three,'forward',1),3.25);assert.equal(P.laneOffset(three,'backward',0),-3.25);assert.equal(P.laneOffset(three,'backward',1),null);
+const sample={id:'1,0:2,0',a:a(1,0),b:a(2,0),typeId:three.id,speedLimitKph:25};const lanes=P.lanes(sample);assert.equal(lanes.length,3);assert.equal(new Set(lanes.map(x=>x.id)).size,3);assert.equal(lanes[2].from,sample.b);assert.equal(lanes[2].to,sample.a);assert(lanes.every(x=>x.speedKph===25));
+assert(P.width(P.type('highway-six-lane'))>P.width(P.type('arterial-six-lane')));assert.equal(P.roadTypes.filter(x=>x.buildable).length,1);
+const starter=S.createStarter(),entry=starter.entrances.get('west-connection');assert.equal(starter.edges.size,8);assert.equal(starter.degree(entry.boundary),1);assert.equal(starter.degree(entry.attachment),1);assert(entry.allowsArrival&&entry.allowsDeparture);assert(entry.edgeIds.every(id=>starter.edges.get(id).protectedRoad));
+const startRevision=starter.revision;assert(!starter.build(a(8,64),a(12,64),three.id).ok);assert.equal(starter.revision,startRevision);
+const extension=starter.build(entry.attachment,a(12,64),id);assert(extension.ok);assert.equal(extension.checkedSegments,4);assert.equal(starter.degree(entry.attachment),2);assert.equal(starter.edges.size,12);assert(extension.edges.every(e=>!e.protectedRoad));assert(entry.edgeIds.every(id=>starter.edges.get(id).protectedRoad));
+assert.equal(S.createStarter().edges.size,8);assert.equal(P.lanes(starter.edges.get(entry.edgeIds[0])).length,2);console.log('Road profile, directional lane descriptors and starter entrance regressions passed.');

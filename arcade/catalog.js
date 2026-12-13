@@ -10218,9 +10218,9 @@ const GAMES = [
     "roadmapPath": "games/metrogrid-gpt/ROADMAP.md",
     "guidePath": "games/metrogrid-gpt/AGENTS.md",
     "ideasInstructionPrefix": "Read and follow the root AGENTS.md and games/metrogrid-gpt/AGENTS.md before making changes.",
-    "updatedAt": "2026-12-13T17:45:00Z",
+    "updatedAt": "2026-12-13T18:19:12.410Z",
     "description": "Build connected two-lane roads on a spacious isometric map in a lightweight traffic-focused city sandbox.",
-    "summary": "Start or resume a flat 2.048 km square landscape, pan and zoom, select a two-lane road and place straight snapped segments with live previews. Road connections form a reusable graph; traffic simulation, zoning and buildings are not implemented yet.",
+    "summary": "Start or resume a flat 2.048 km square landscape with a marked 128 m outside road, pan and zoom, select a two-lane road and place straight snapped segments with live previews. Road connections form a reusable graph; traffic simulation, zoning and buildings are not implemented yet.",
     "infoStats": [
       {
         "value": "2.048 km",
@@ -10240,7 +10240,8 @@ const GAMES = [
         "title": "Construction",
         "items": [
           "Two-lane road — One lane in each direction, with sidewalks and center markings.",
-          "Road placement — Click a start and end point, preview the segment and continue from its endpoint. Grid crossings connect automatically."
+          "Road placement — Click a start and end point, preview the segment and continue from its endpoint. Grid crossings connect automatically.",
+          "Outside connection — Extend the prebuilt two-lane road from the western boundary; future arrivals and departures will use its stable portal record."
         ]
       },
       {
@@ -10253,7 +10254,7 @@ const GAMES = [
       {
         "title": "Current scope",
         "items": [
-          "Foundation — Data-driven road catalogue, incremental topology edits, occupied road chunks, cached geometry and separate preview canvas. No vehicles, zoning, economy or saved cities yet."
+          "Foundation — Six road profiles (one buildable), directional lane descriptors, local graph edits, occupied chunks and cached geometry. No live lane routing, vehicles, zoning, economy or saved cities yet."
         ]
       }
     ],
@@ -10265,9 +10266,39 @@ const GAMES = [
         "phases": [
           {
             "id": "metro-02",
-            "title": "METRO-02 — Road editing",
+            "title": "METRO-02 — Road construction and geometry",
             "items": [
-              "Extend the current road graph with demolition, undo, explicit junctions, curved roads and additional catalogue-defined road types. Preserve stable IDs and validation."
+              "Extend the existing incremental graph and road catalogue, preserving stable IDs and cached geometry. METRO-02A adds data-defined road profiles and an outside connection."
+            ],
+            "subphases": [
+              {
+                "id": "metro-02a",
+                "title": "METRO-02A — Road profiles and outside connection",
+                "items": [
+                  "Implemented initial data: directional lane counts, widths, surface, speed, median and access metadata; stable lane descriptors and a marked prebuilt boundary connection. Only the two-lane road is enabled."
+                ]
+              },
+              {
+                "id": "metro-02b",
+                "title": "METRO-02B — Editable road nodes and curves",
+                "items": [
+                  "Separate geometry control points, semantic junction nodes and lane-change opportunities. Add straight, bent and curved placement, local splitting, demolition and undo; protect the starter connection. Preserve topology IDs independently of curve sampling."
+                ]
+              },
+              {
+                "id": "metro-02c",
+                "title": "METRO-02C — Road family construction",
+                "items": [
+                  "Enable 2+1, 2+2, 3+3, highway and dirt profiles through the same editor and renderer. Add road direction flip, appropriate widths, markings, median, shoulders, surface and placement clearance. Use per-road speed overrides and inspector; preserve defaults."
+                ]
+              },
+              {
+                "id": "metro-02d",
+                "title": "METRO-02D — Road transitions and roundabout construction",
+                "items": [
+                  "Create local transition/taper geometry for mixed-width and asymmetric roads, including 2+2 to 2+1. Add directed circular roads with configurable entrances and exits. Leave lane routing to METRO-03."
+                ]
+              }
             ]
           },
           {
@@ -10276,20 +10307,74 @@ const GAMES = [
             "items": [
               "Derive directional lanes, junction connectors and turn restrictions from road topology. Add reusable pathfinding and connectivity checks without live vehicles.",
               "Consume local road change sets; rebuild only affected lane and junction records. No whole-map navigation rebuild or mass vehicle rerouting on ordinary road edits."
+            ],
+            "subphases": [
+              {
+                "id": "metro-03a",
+                "title": "METRO-03A — Lane geometry and adjacency",
+                "items": [
+                  "Use stable segment/direction/lane IDs, arc-length lane paths and compact adjacency. Coalesce geometry-only nodes for routing where safe."
+                ]
+              },
+              {
+                "id": "metro-03b",
+                "title": "METRO-03B — Lane transitions and junction movements",
+                "items": [
+                  "Map compatible lanes across width/direction changes with explicit merge/diverge and turn connectors; support roundabout circulation and entry/exit movement."
+                ]
+              },
+              {
+                "id": "metro-03c",
+                "title": "METRO-03C — Lane-change opportunities and routing",
+                "items": [
+                  "Generate safe lane-change windows at configurable spacing and junction approaches, independent of rendering samples. Use bounded route searches, local invalidation and no per-frame route recalculation."
+                ]
+              },
+              {
+                "id": "metro-03d",
+                "title": "METRO-03D — Outside reachability and route diagnostics",
+                "items": [
+                  "Use entrance boundary/attachment IDs to resolve inbound/outbound lane access. Test disconnected roads, mixed profiles, one-way restrictions and local edit invalidation; add a lane/route overlay."
+                ]
+              }
             ]
           },
           {
             "id": "metro-04",
             "title": "METRO-04 — Traffic sandbox",
             "items": [
-              "Introduce optional vehicles, fixed-step updates, car following, queues, congestion and bounded route queries. Keep simulation independent of rendering."
+              "Introduce optional vehicles through reachable outside portals, fixed-step updates, car following, queues, congestion and bounded route queries. Keep simulation independent of rendering.",
+              "Use lane distance and neighboring vehicles for motion, stagger expensive decisions and cap spawn rates. No live traffic when disabled."
             ]
           },
           {
             "id": "metro-05",
             "title": "METRO-05 — Traffic management",
             "items": [
-              "Add data-driven stop/yield rules, signals, priorities, lane policies and traffic diagnostics."
+              "Use data-driven traffic controls attached to directed approaches/movements, not hardcoded road types."
+            ],
+            "subphases": [
+              {
+                "id": "metro-05a",
+                "title": "METRO-05A — Signs and approach priority",
+                "items": [
+                  "Implement stop, give-way, uncontrolled and priority rules; include roundabout entry yield. Add placement/inspection UI and local rule invalidation."
+                ]
+              },
+              {
+                "id": "metro-05b",
+                "title": "METRO-05B — Traffic signals and turn restrictions",
+                "items": [
+                  "Add movement groups, configurable phases, signals and turn restrictions, using shared junction conflict rules. Signal changes must not rebuild the road network."
+                ]
+              },
+              {
+                "id": "metro-05c",
+                "title": "METRO-05C — Traffic diagnostics",
+                "items": [
+                  "Expose queues, speeds, throughput, delay and congestion overlays; keep diagnostics bounded and optional."
+                ]
+              }
             ]
           },
           {

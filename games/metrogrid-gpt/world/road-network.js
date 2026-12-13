@@ -8,26 +8,26 @@ const MetroNetwork=(function networkFactory(config){
  const chunkKey=(x,z)=>x+","+z;
  const chunkOf=e=>chunkKey(Math.floor(Math.min(e.a.x,e.b.x)/span),Math.floor(Math.min(e.a.z,e.b.z)/span));
  class Network{
-  constructor(){this.edges=new Map();this.nodes=new Map();this.chunks=new Map();this.revision=0;}
+  constructor(){this.edges=new Map();this.nodes=new Map();this.chunks=new Map();this.entrances=new Map();this.revision=0;}
   scan(a,b,typeId,collect){
-   if(!valid(a)||!valid(b)||!config.type(typeId))return {ok:false,reason:"Outside map or unknown road",edges:[],newCount:0,checkedSegments:0};
+   if(!valid(a)||!valid(b)||!config.type(typeId)?.buildable)return {ok:false,reason:"Outside map or unknown road",edges:[],newCount:0,checkedSegments:0};
    b=snap(a,b);const dx=Math.sign(b.x-a.x),dz=Math.sign(b.z-a.z),length=Math.abs(b.x-a.x)+Math.abs(b.z-a.z),edges=[];let newCount=0;
    for(let i=0;i<length;i++){
     const x=a.x+i*dx,z=a.z+i*dz,qx=x+dx,qz=z+dz;
     const id=dx<0||dz<0?qx+","+qz+":"+x+","+z:x+","+z+":"+qx+","+qz,existing=this.edges.get(id);
-    if(existing){if(existing.typeId!==typeId)return {ok:false,reason:"Different road already occupies this segment",edges:[],newCount:0,end:b,checkedSegments:i+1};}
+    if(existing){if(existing.typeId!==typeId||(config.type(typeId).lanesForward!==config.type(typeId).lanesBackward&&(existing.a.x!==x||existing.a.z!==z)))return {ok:false,reason:"Different road already occupies this segment",edges:[],newCount:0,end:b,checkedSegments:i+1};}
     else {newCount++;if(collect)edges.push({id,a:{x,z},b:{x:qx,z:qz},typeId});}
    }
    return {ok:newCount>0,reason:!length?"Choose another grid point":!newCount?"Road already exists":"",edges,newCount,end:b,checkedSegments:length};
   }
   plan(a,b,typeId){return this.scan(a,b,typeId,true);}
   preview(a,b,typeId){return this.scan(a,b,typeId,false);}
-  build(a,b,typeId){
+  build(a,b,typeId,{protectedRoad=false}={}){
    const plan=this.plan(a,b,typeId);
    if(!plan.ok)return {...plan,change:null};
    const nodeIds=new Set(),chunkIds=new Set();
    for(const e of plan.edges){
-    this.edges.set(e.id,e);
+    e.protectedRoad=protectedRoad;e.speedLimitKph=null;this.edges.set(e.id,e);
     for(const p of [e.a,e.b]){
      const key=pointKey(p);let node=this.nodes.get(key);
      if(!node){node={id:key,x:p.x,z:p.z,edges:new Set()};this.nodes.set(key,node);}

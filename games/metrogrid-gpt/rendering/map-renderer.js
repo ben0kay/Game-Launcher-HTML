@@ -32,6 +32,17 @@ const MetroRenderer=(function rendererFactory(config,geometry,host){
    for(const g of groups){c.strokeStyle=g.type.asphalt;c.lineWidth=width(g.type);c.stroke(g.surface);}
    if(cam.zoom>.4){c.lineCap='butt';c.lineWidth=.45;for(const g of groups){c.strokeStyle=g.type.marking;c.stroke(g.markings);}}
    c.restore();c.strokeStyle='#a7bc83';c.lineWidth=1.5/cam.zoom;c.strokeRect(0,0,size,size);
+   this.drawEntrances(network);
+  }
+  drawEntrances(network){
+   const c=this.ctx,cam=this.camera,d=this.dpr;
+   c.setTransform(d,0,0,d,0,0);
+   for(const entry of network.entrances.values()){
+    const p=cam.project(entry.attachment.x*s,entry.attachment.z*s);
+    if(p.x < -80||p.x > cam.width+80||p.y < -40||p.y > cam.height+40)continue;
+    c.beginPath();c.arc(p.x,p.y,6,0,Math.PI*2);c.fillStyle='#73e5da';c.fill();c.strokeStyle='#183d3a';c.lineWidth=2;c.stroke();
+    c.font='600 12px system-ui, sans-serif';c.textAlign='center';c.textBaseline='bottom';c.lineJoin='round';c.lineWidth=3;c.strokeStyle='#183d3a';c.strokeText(entry.label,p.x,p.y-11);c.fillStyle='#e1fff9';c.fillText(entry.label,p.x,p.y-11);
+   }
   }
   drawPreview(tool){
    const c=this.previewCtx,cam=this.camera;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,this.overlay.width,this.overlay.height);
