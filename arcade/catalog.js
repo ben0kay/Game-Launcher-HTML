@@ -9982,6 +9982,82 @@ const GAMES = [
       }
     ],
     "platform": "perchance"
+  },
+  {
+    "id": "frostwild-gpt",
+    "title": "Frostwild GPT",
+    "platform": "gpt",
+    "category": "Adventure",
+    "description": "Explore a cold, misty evergreen wilderness in first person, with GPU-rendered terrain and wind-swaying pines.",
+    "file": "games/frostwild-gpt/index.html",
+    "sourcePath": "games/frostwild-gpt",
+    "roadmapPath": "games/frostwild-gpt/ROADMAP.md",
+    "guidePath": "games/frostwild-gpt/AGENTS.md",
+    "theme": "frostwild-gpt",
+    "updatedAt": "2026-12-13T16:00:00Z",
+    "summary": "A standalone first-person fantasy wilderness prototype inspired by Nordic landscapes. Explore a deterministic 320 × 320 metre forest with rolling hills, snowy patches, a winding trail and scattered rocks. No combat or quests yet.",
+    "infoStats": [
+      {
+        "value": "320 × 320",
+        "label": "World metres"
+      },
+      {
+        "value": "3",
+        "label": "Render presets"
+      }
+    ],
+    "contents": [
+      {
+        "title": "Exploration",
+        "items": [
+          "First person — Arrow keys or WASD to walk, Shift to run, mouse to look. Inverted vertical look is enabled by default.",
+          "Terrain — Deterministic hills, winding woodland trail, snow patches and tree trunk collision."
+        ]
+      },
+      {
+        "title": "Presentation",
+        "items": [
+          "WebGL — Batched GPU geometry, shader wind, procedural surface shading, atmospheric fog and directional light.",
+          "Menu — Start, resume, pause, render quality and version notes."
+        ]
+      },
+      {
+        "title": "Prototype scope",
+        "items": [
+          "Free exploration only — No enemies, quests, inventory or survival systems yet. Touch direction buttons and drag look are included."
+        ]
+      }
+    ],
+    "ideas": [
+      {
+        "id": "main-expansion",
+        "title": "Main Expansion Plan",
+        "description": "Build an atmospheric first-person fantasy adventure incrementally.",
+        "phases": [
+          {
+            "id": "frost-02",
+            "title": "FROST-02 — Terrain and vegetation polish",
+            "items": [
+              "Refine foliage silhouettes and snow materials; measure GPU performance and introduce reusable vegetation profiles."
+            ]
+          },
+          {
+            "id": "frost-03",
+            "title": "FROST-03 — Landmarks",
+            "items": [
+              "Add reusable scenery placements and collisions, trails and abandoned ruins."
+            ]
+          },
+          {
+            "id": "frost-04",
+            "title": "FROST-04 — Interaction foundation",
+            "items": [
+              "Implement reusable inspect/pickup interactions and a small inventory."
+            ]
+          }
+        ]
+      }
+    ]
   }
 ];
 // Public owner-supplied Perchance credentials; never use personal account passwords here.

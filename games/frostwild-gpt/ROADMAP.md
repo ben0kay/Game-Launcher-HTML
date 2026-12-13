@@ -1,0 +1,6 @@
+# Frostwild GPT
+- FROST-01 — Exploration foundation: first-person camera, arrow/WASD movement, inverted vertical look, procedural winter forest, wind, atmospheric haze, menu and pause. Implemented; browser acceptance pending.
+- FROST-02 — Terrain and vegetation refinement: varied tree silhouettes, snow coverage, terrain detail and GPU performance measurements.
+- FROST-03 — Exploration landmarks: trails, ruins and reusable scenery placement/collision.
+- FROST-04 — Interaction foundation: inspect/pick up objects and a small inventory.
+- FROST-05 — Optional RPG systems: define the desired direction before implementing combat, quests or progression.
