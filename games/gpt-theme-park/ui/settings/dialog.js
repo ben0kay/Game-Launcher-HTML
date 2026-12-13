@@ -1,0 +1,85 @@
+'use strict';
+const ParkSettingsDialog=(()=>{
+ function create({$,M,S,store,phone,reduced,getSettings,setSettings,getAudioSettings,applyAudioSettings,soundtrack,clearThoughts,toast,invalidate}){
+  const graphicsFields={
+   quality:$('quality'),modelDetail:$('model-detail'),smoothModels:$('smooth-models'),dynamicShadows:$('dynamic-shadows'),directionalSunlight:$('directional-sunlight'),
+   softDiffuse:$('soft-diffuse'),sunIntensity:$('sun-intensity'),ambientFill:$('ambient-fill'),sunBearing:$('sun-bearing'),
+   reflections:$('material-reflections'),reflectionStrength:$('reflection-strength'),
+   contactOcclusion:$('contact-occlusion'),contactStrength:$('contact-strength'),groundDetail:$('ground-detail')
+  };
+  const graphicsPreset=$('graphics-preset');
+  const motion=$('motion'),menuMotion=$('menu-motion'),pathMotion=$('path-motion'),dynamicShadows=$('dynamic-shadows'),thoughtDisplay=$('thought-display'),settingsDialog=$('settings');
+  let audioEnabled,audioVolume;
+  function setGraphicsDependency(id,supported,enabled){
+   const row=$(id);
+   row.hidden=!supported;
+   row.classList.toggle('setting-inactive',!enabled);
+   for(const control of row.querySelectorAll('input,select,button'))control.disabled=!supported||!enabled;
+  }
+  function syncGraphicsControls(){
+   const settings=getSettings(),support=S.graphicsSupport;
+   $('shadow-setting').hidden=!support.shadows;
+   $('ground-detail-setting').hidden=!support.ground;
+   $('reflections-setting').hidden=!support.reflections;
+   setGraphicsDependency('reflection-strength-setting',support.reflections,!!settings.reflections);
+   $('contact-setting').hidden=!support.contact;
+   setGraphicsDependency('contact-strength-setting',support.contact,!!settings.contactOcclusion);
+   $('reflection-strength-value').textContent=Math.round(settings.reflectionStrength*100)+'%';
+   $('contact-strength-value').textContent=Math.round(settings.contactStrength*100)+'%';
+   $('sunlight-setting').hidden=!support.sunlight;
+   setGraphicsDependency('sunlight-controls',support.sunlight,settings.directionalSunlight);
+   setGraphicsDependency('sun-bearing-setting',support.sunlight||support.shadows,!!(support.sunlight&&settings.directionalSunlight||support.shadows&&settings.dynamicShadows));
+   for(const [name,field] of Object.entries(graphicsFields)){
+    if(field.type==='checkbox')field.checked=settings[name];
+    else field.value=String(settings[name]);
+   }
+   $('sun-intensity-value').textContent=Math.round(settings.sunIntensity*100)+'%';
+   $('ambient-fill-value').textContent=Math.round(settings.ambientFill*100)+'%';
+   $('sun-bearing-value').textContent=settings.sunBearing+'°';
+   const usable=name=>{
+    const preset=M.graphicsPreset(name,phone.matches);
+    return (!preset.directionalSunlight||support.sunlight)&&(!preset.dynamicShadows||support.shadows)&&
+     (!preset.reflections||support.reflections)&&(!preset.contactOcclusion||support.contact)&&(!preset.groundDetail||support.ground);
+   };
+   for(const option of graphicsPreset.options)if(option.value!=='custom')option.hidden=!usable(option.value);
+   graphicsPreset.value=[...new Set([settings.graphicsPresetId,'classic','performance','balanced','enhanced'])].find(name=>{
+    const preset=M.graphicsPreset(name,phone.matches);
+    return usable(name)&&Object.keys(graphicsFields).every(key=>settings[key]===preset[key]);
+   })??'custom';
+  }
+  function openSettings(){
+   const settings=getSettings();
+   soundtrack().sync();const audioSettings=getAudioSettings();audioEnabled.checked=audioSettings.enabled;audioVolume.value=String(Math.round(audioSettings.volume*100));
+   $('audio-volume-value').textContent=audioVolume.value+'%';motion.checked=settings.motion;menuMotion.checked=settings.menuMotion;
+   pathMotion.checked=settings.pathMotion;thoughtDisplay.value=settings.thoughtDisplay;
+   syncGraphicsControls();settingsDialog.showModal();invalidate();
+  }
+  function applySettings(overrides={}){
+   const settings=getSettings(),before=settings.thoughtDisplay;
+   const next=M.prefs({...settings,motion:motion.checked,menuMotion:menuMotion.checked,pathMotion:pathMotion.checked,thoughtDisplay:thoughtDisplay.value,...overrides},reduced);
+   setSettings(next);
+   if(before!==next.thoughtDisplay)clearThoughts();
+   if(!M.write(store,M.PREF,next))toast('Settings applied for this session only');
+   syncGraphicsControls();invalidate();
+  }
+  function bind(enabled,volume){
+   audioEnabled=enabled;audioVolume=volume;
+   for(const id of ['title-settings','park-settings'])$(id).addEventListener('click',openSettings);
+   audioEnabled.addEventListener('change',applyAudioSettings);audioVolume.addEventListener('input',applyAudioSettings);
+   for(const [name,field] of Object.entries(graphicsFields)){
+    field.addEventListener('input',()=>applySettings({[name]:field.type==='checkbox'?field.checked:+field.value}));
+   }
+   graphicsPreset.addEventListener('change',()=>applySettings(M.graphicsPreset(graphicsPreset.value,phone.matches)));
+   for(const input of [motion,menuMotion,pathMotion,thoughtDisplay])input.addEventListener('change',()=>applySettings());
+   $('done-settings').addEventListener('click',()=>{settingsDialog.close();invalidate()});
+   $('reset-settings').addEventListener('click',()=>{
+    audioEnabled.checked=true;audioVolume.value='55';applyAudioSettings();soundtrack().reset();
+    motion.checked=!reduced;menuMotion.checked=!reduced;pathMotion.checked=!reduced;thoughtDisplay.value='always';
+    applySettings(M.graphicsPreset('classic',phone.matches));
+   });
+  }
+  return {dialog:settingsDialog,openSettings,syncGraphicsControls,bind};
+ }
+ return {create};
+})();
+if(typeof module!=='undefined')module.exports=ParkSettingsDialog;

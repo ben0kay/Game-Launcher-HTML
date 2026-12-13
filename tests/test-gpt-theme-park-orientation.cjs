@@ -21,9 +21,8 @@ const b=M.place(park,'burger',16,35).build;
 const moved=M.structureMovePlan(park,b,point(21,35),2,undefined,true);
 assert(moved.ok);assert.equal(moved.build.rot,2);
 const rotate=app.slice(app.indexOf(' function rotateBuild('),app.indexOf(" $('staff-close').onclick"));
-const wheel=app.slice(app.indexOf(' function placementWheel('),app.indexOf(" canvas.addEventListener('pointerdown'"));
+const Input=require('../games/gpt-theme-park/ui/input/gestures.js');
 const handlers={},zooms=[],updates=[],pans=[],orbits=[],placements=[];
-const events=app.slice(app.indexOf(" canvas.addEventListener('pointerdown'"),app.indexOf(" const cursorHint="));
 const api=vm.runInNewContext(`(()=>{
  let selected="burger",moving=null,trackEdit=null,removing=false,patrolDraft=null,rotation=0,manualRotation=false,ghost={rot:2},lastPointer=null;
  let gesture=false,pinchDistance=0,touchLocked=false,pathDrag=null,mobileTile=null,mobilePan=false,touchSeen=false,pathAnchor=null;
@@ -36,8 +35,13 @@ const api=vm.runInNewContext(`(()=>{
  function resetPointerGesture(){gesture=false;pinchDistance=0;touchLocked=false}
  function cameraChange(fn){fn();updateGhost()}
  const equipRideAccess=()=>false,build=p=>placements.push(p),setCategory=()=>{selected=null;moving=null},extendLandStroke=()=>{};
- `+rotate+wheel+events+`;return {set:(id,rot=0)=>{selected=id;rotation=rot;ghost={rot};manualRotation=false;moving=null;trackEdit=null;removing=false;lastPointer=null},move:id=>moving={build:{id}},track:()=>trackEdit={},remove:()=>removing=true,read:()=>({rotation,manualRotation,lastPointer})}})()`,{
- M,canvas:{addEventListener:(k,v)=>handlers[k]=v,setPointerCapture(){},classList:{toggle(){},remove(){},add(){}}},S:{zoom:n=>zooms.push(n),pan:(...p)=>pans.push(p),rotate:n=>orbits.push(n)},point:e=>({x:e.clientX,y:e.clientY}),invalidate(){},updates,placements
+ `+rotate+`;
+ Input.connectPointer({canvas,S,pointers,active,assetHover,currentTool,mobilePreview,placementActive,
+  tileAt,updateGhost,invalidate,build,isPath,isQueue,equipRideAccess,activeRotationAsset,rotateBuild,cameraChange,
+  input:{get pathDrag(){return pathDrag},set pathDrag(v){pathDrag=v},get lastPointer(){return lastPointer},
+   set lastPointer(v){lastPointer=v},set mobileTile(v){mobileTile=v},get pathAnchor(){return pathAnchor}}});
+ return {set:(id,rot=0)=>{selected=id;rotation=rot;ghost={rot};manualRotation=false;moving=null;trackEdit=null;removing=false;lastPointer=null},move:id=>moving={build:{id}},track:()=>trackEdit={},remove:()=>removing=true,read:()=>({rotation,manualRotation,lastPointer})}})()`,{
+ M,Input,canvas:{addEventListener:(k,v)=>handlers[k]=v,setPointerCapture(){},classList:{toggle(){},remove(){},add(){}}},S:{zoom:n=>zooms.push(n),pan:(...p)=>pans.push(p),rotate:n=>orbits.push(n)},point:e=>({x:e.clientX,y:e.clientY}),invalidate(){},updates,placements
 });
 const scroll=(dy,shiftKey=false)=>handlers.wheel({deltaY:dy,shiftKey,clientX:100,clientY:100,preventDefault(){}});
 const mouse=(name,x,y=100,button=1)=>handlers[name]({pointerId:1,pointerType:'mouse',button,clientX:x,clientY:y,altKey:false,preventDefault(){}});

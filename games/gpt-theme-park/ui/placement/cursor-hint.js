@@ -33,6 +33,12 @@ const ParkPlacementCursorHint=(()=>{
   document.addEventListener('pointerdown',e=>{if(e.target!==canvas)clear();},{capture:true,passive:true});
   return {refresh,clear};
  }
- return {position,connect};
+ function pathPlacementHint(queue,anchored,touch){
+  const click=touch?'Tap':'Click';
+  if(!anchored)return queue?click+' the blue entrance or free queue end to start':click+' the starting tile, then '+click.toLowerCase()+' the next end tile to build';
+  if(queue)return (touch?'Tap the next end tile to extend the queue':'Move the mouse, then click the end tile to extend the queue')+' · Done to finish';
+  return (touch?'Tap the next end tile to extend the path':'Move the mouse to preview, then click the next end tile to extend the path')+' · Done to finish';
+ }
+ return {pathPlacementHint,position,connect};
 })();
 if(typeof module!=='undefined')module.exports=ParkPlacementCursorHint;

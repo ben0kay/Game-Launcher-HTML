@@ -10,7 +10,7 @@ const harness=new Function('M',`
  let rebuilds=0,notices=[],inspections=0,hud=true,footer=false,sceneryGroup='flowers';
  const nodes={},$=id=>nodes[id]??(nodes[id]={hidden:false,setAttribute(){}});
  const currentTool=()=>selected?{commit:isPath()?()=>{}:commitBuilding}:null;
- const growthFX={add(){}},settings={pathMotion:true};
+ const growthFX={add(){}},settings={pathMotion:true},demolition={reset(){}};
  const document={querySelectorAll:()=>[]},canvas={classList:{remove(){}}};
  const state=M.defaults(),tileAt=p=>p,target=(p,t)=>t,isPath=()=>M.items[selected]?.cat==='paths',isLand=()=>selected==='land';
  const landModeUI=()=>{},syncMobileControls=()=>{},statusText=()=>{},baseStatus=()=>'',invalidate=()=>{},closeStructure=()=>{},syncViewport=()=>{};

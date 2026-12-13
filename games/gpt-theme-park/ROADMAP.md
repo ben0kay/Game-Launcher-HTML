@@ -58,32 +58,32 @@ Build upon the existing game rather than recreating it. This is strictly a behav
 
 ### ORG-04 — Application decomposition
 
-**Planned** · `gpt-park-org-04`
+**Implemented in v0.5.230** · `gpt-park-org-04`
 
 - After ORG-03, keep app.js as a thin composition root and extract only cohesive existing responsibilities. Complete the subphases independently in order; preserve event registration order, closure/state ownership, public callbacks and all UI/game behavior. No new controls, settings, simulation or scheduler optimizations.
 - Before each extraction capture relevant baseline tests; after each update browser script order, CommonJS/test references, precache and documentation. Run focused regressions and node core/check.cjs. Stop if an extraction requires a behavioral change.
 
 #### ORG-04A — Input & gestures
 
-**Planned** · `gpt-park-org-04a`
+**Implemented in v0.5.230** · `gpt-park-org-04a`
 
 - Extract existing mouse, keyboard, touch and camera gesture wiring into ui/input/ where safe. Preserve pointer capture, ordering, default prevention, drag thresholds, focus, camera/placement gestures and desktop/mobile parity; reuse existing controllers. Test all input modes and cancellation.
 
 #### ORG-04B — Settings & HUD
 
-**Planned** · `gpt-park-org-04b`
+**Implemented in v0.5.230** · `gpt-park-org-04b`
 
 - Extract cohesive existing settings and HUD wiring into ui/settings/ and ui/hud/ or current feature owners. Preserve DOM IDs, exact presentation, preferences, storage keys, reduced-motion and audio behavior, update cadence, and event ordering. Test dialog lifecycle and saved settings.
 
 #### ORG-04C — Placement & persistence wiring
 
-**Planned** · `gpt-park-org-04c`
+**Implemented in v0.5.230** · `gpt-park-org-04c`
 
 - Extract existing placement coordination into ui/placement/ and save/load orchestration into persistence/ only where natural; reuse tool registry and map-slot modules. Preserve preview/commit parity, all purchase checks, refunds, cancellation, slot behavior, save compatibility and existing UI. Test build, move, demolish, track, queue, save and continue.
 
 #### ORG-04D — Runtime coordination
 
-**Planned** · `gpt-park-org-04d`
+**Implemented in v0.5.230** · `gpt-park-org-04d`
 
 - Extract cohesive frame scheduling and simulation coordination into runtime/ only if it can be moved mechanically. Preserve exact frame wake/idle rules, RAF scheduling, tick order, dt clamps, pause semantics, title rendering cadence, cache/revision ownership and profiler counters. Compare equivalent seeded state and profiler captures; avoid extra callbacks, allocations or background work.
 

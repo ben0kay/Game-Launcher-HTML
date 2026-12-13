@@ -51,8 +51,7 @@ assert.equal(cash-queuePark.cash,9*M.items.queue.cost);
 assert.equal(effects.length,4);
 console.log('Continuous queue segments, corners, invalid retries, actual public-path tail and costs passed.');
 
-const hintSource=app.slice(app.indexOf(' function pathPlacementHint('),app.indexOf(' function currentPathHint('));
-const hint=vm.runInNewContext(hintSource+'\npathPlacementHint;', {});
+const {pathPlacementHint:hint}=require('../games/gpt-theme-park/ui/placement/cursor-hint.js');
 assert.equal(hint(false,false,false),'Click the starting tile, then click the next end tile to build');
 assert.equal(hint(false,true,false),'Move the mouse to preview, then click the next end tile to extend the path · Done to finish');
 assert.equal(hint(false,true,true),'Tap the next end tile to extend the path · Done to finish');

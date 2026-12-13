@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.231
+# GPT Theme Park — v0.5.232
+
+ORG-04 keeps composition in `app.js`. `ui/input/gestures.js` owns pointer and keyboard event wiring, `ui/settings/dialog.js` owns the settings form, `ui/hud/display.js` paints the clock, cash and guest counters, `persistence/map-dialogs.js` owns the save and load dialog lifecycle, and `ui/placement/demolition.js` owns demolition confirmation and safety checks. `runtime/frame-loop.js` owns RAF, wake timers and title rendering. Park simulation and draw order stay together in the park frame callback.
 
 URG-01–03: `simulation/visitors/urgency.js` combines available need urgency with recreation weights. Curves interpolate percentage knots from severity 30–100 (fatigue is 100 − stamina); independent need probabilities combine as 1−product of remaining probabilities, capped at 99%, then split among available needs by urgency odds. Selected need trips may enter earlier through explicit early-service intent; legacy direct admissions retain original thresholds. Existing access, prices, capacity, gender/mobility restrictions, demand reporting and departure rules remain. Runtime and previews share the same pure plan, sampled at the existing recreation decision cadence. Visitor Lab Needs tab edits all four curves and exports/imports them with existing presets; legacy reports default to source curves. No save schema changes.
 
