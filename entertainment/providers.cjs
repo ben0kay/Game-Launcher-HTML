@@ -17,7 +17,7 @@ const rating=(n,votes)=>Number.isFinite(n)&&n>=0&&n<=10&&(votes===undefined||vot
 const poster=s=>typeof s==='string'&&/^\/[\w.-]+$/.test(s)?'https://image.tmdb.org/t/p/w342'+s:null;
 const genreNames=(ids,map)=>[...new Set((Array.isArray(ids)?ids:[]).map(id=>map.get(id)).filter(Boolean))];
 function tmdbItem(row,f,map,rank){if(!row||row.adult===true||!Number.isSafeInteger(row.id)||row.id<=0||!str(row.title||row.name))return null;
- return {id:'tmdb:'+f.kind+':'+row.id,provider:'tmdb',kind:f.kind,sourceId:row.id,title:str(row.title||row.name),genres:genreNames(row.genre_ids,map),poster:poster(row.poster_path),rating:rating(row.vote_average,row.vote_count),date:date(f.kind==='movie'?row.release_date:row.first_air_date),url:'https://www.themoviedb.org/'+f.kind+'/'+row.id,rank:f.ranked?rank:null};
+ return {id:'tmdb:'+f.kind+':'+row.id,provider:'tmdb',kind:f.kind,sourceId:row.id,title:str(row.title||row.name),genres:genreNames(row.genre_ids,map),poster:poster(row.poster_path),rating:rating(row.vote_average,row.vote_count),popularity:Number.isFinite(row.popularity)&&row.popularity>=0?row.popularity:null,date:date(f.kind==='movie'?row.release_date:row.first_air_date),url:'https://www.themoviedb.org/'+f.kind+'/'+row.id,rank:f.ranked?rank:null};
 }
 function episode(row){const s=row?.show;if(!s||!Number.isSafeInteger(row.id)||row.id<=0||!str(s.name)||!date(row.airdate))return null;
  const url=typeof row.url==='string'&&/^https:\/\/www\.tvmaze\.com\/episodes\/\d+(?:\/[^\s]*)?$/.test(row.url)?row.url:'https://www.tvmaze.com/episodes/'+row.id;
@@ -29,7 +29,7 @@ function adapters(token,now,request=json){
  const maps=new Map();
  async function genreMap(kind){if(!maps.has(kind))maps.set(kind,(async()=>{const d=await request(tmdbUrl('/genre/'+kind+'/list'),token);if(!Array.isArray(d?.genres))throw new FeedError('invalid-genre-response');return new Map(d.genres.filter(g=>Number.isSafeInteger(g.id)&&str(g.name)).map(g=>[g.id,str(g.name)]))})());return maps.get(kind)}
  return {
-  tmdb:async f=>{if(!token)throw new FeedError('missing-token');const map=await genreMap(f.kind);const all=[];for(let page=1;page<=3;page++){const d=await request(tmdbUrl(f.path,{page:String(page),...(f.region?{region:f.region}:{})}),token);if(!Array.isArray(d?.results))throw new FeedError('invalid-list-response');for(const row of d.results)all.push(tmdbItem(row,f,map,all.length+1));if(!d.results.length||page>=d.total_pages)break;}return dedupe(all)},
+  tmdb:async f=>{if(!token)throw new FeedError('missing-token');const map=await genreMap(f.kind);const all=[];for(let page=1;page<=(f.pages||3);page++){const d=await request(tmdbUrl(f.path,{...f.query,include_adult:'false',...(f.digital?{'release_date.gte':canadaDay(now,-30),'release_date.lte':canadaDay(now,60)}:{}),page:String(page),...(f.region?{region:f.region}:{})}),token);if(!Array.isArray(d?.results))throw new FeedError('invalid-list-response');for(const row of d.results)all.push(tmdbItem(row,f,map,all.length+1));if(!d.results.length||page>=d.total_pages)break;}return dedupe(all)},
   tvmaze:async()=>{const out=[];for(let offset=0;offset<3;offset++){const day=canadaDay(now,offset),data=await request('https://api.tvmaze.com/schedule?'+new URLSearchParams({country:'CA',date:day}));if(!Array.isArray(data))throw new FeedError('invalid-schedule-response');out.push(...data.map(episode));}return dedupe(out).sort((a,b)=>a.date.localeCompare(b.date)||a.title.localeCompare(b.title)).slice(0,300)}
  };
 }

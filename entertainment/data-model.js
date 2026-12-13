@@ -8,13 +8,22 @@
  {id:'tv-popular',kind:'tv',provider:'tmdb',label:'Popular TV shows',scope:'Global · TMDB popularity',path:'/tv/popular',ranked:true},
  {id:'tv-schedule',kind:'tv',provider:'tvmaze',label:'Upcoming TV episodes',scope:'Canada · TVmaze network schedule'}
  ].map(Object.freeze));
+ // Optional expansion feeds keep existing six-feed v1 snapshots readable.
+ const movieGenres=Object.freeze([{id:28,name:'Action'},{id:12,name:'Adventure'},{id:16,name:'Animation'},{id:35,name:'Comedy'},{id:80,name:'Crime'},{id:99,name:'Documentary'},{id:18,name:'Drama'},{id:10751,name:'Family'},{id:14,name:'Fantasy'},{id:36,name:'History'},{id:27,name:'Horror'},{id:10402,name:'Music'},{id:9648,name:'Mystery'},{id:10749,name:'Romance'},{id:878,name:'Science Fiction'},{id:10770,name:'TV Movie'},{id:53,name:'Thriller'},{id:10752,name:'War'},{id:37,name:'Western'}].map(Object.freeze));
+ const movieDiscoveryFeeds=Object.freeze([
+ {id:'movie-popular',label:'Popular movies',scope:'Global · TMDB popularity',path:'/movie/popular',ranked:true,pages:5},
+ {id:'movie-top-rated',label:'Top rated movies',scope:'Global · TMDB rating chart',path:'/movie/top_rated',ranked:true,pages:5},
+ {id:'movie-digital',label:'Canadian digital releases',scope:'Canada · digital release matches · last 30 / next 60 days',path:'/discover/movie',region:'CA',digital:true,pages:3,query:{with_release_type:'4',sort_by:'popularity.desc'}},
+ ...movieGenres.map(g=>({id:'movie-genre-'+g.id,label:g.name+' discovery',scope:'Global · TMDB genre discovery by popularity',path:'/discover/movie',genre:g.name,pages:2,query:{with_genres:String(g.id),sort_by:'popularity.desc'}}))
+ ].map(f=>Object.freeze({...f,kind:'movie',provider:'tmdb',optional:true,query:f.query?Object.freeze(f.query):undefined})));
+ const allFeeds=Object.freeze([...feeds,...movieDiscoveryFeeds]);
  const isDate=s=>typeof s==='string'&&Number.isFinite(Date.parse(s));
  const text=s=>typeof s==='string'&&s.length>0&&s.length<=500;
  const pos=n=>Number.isSafeInteger(n)&&n>0;
- function validItem(x,f){return x&&text(x.title)&&x.kind===f.kind&&x.provider===f.provider&&pos(x.sourceId)&&x.id===(f.provider==='tmdb'?'tmdb:'+f.kind+':':'tvmaze:episode:')+x.sourceId&&Array.isArray(x.genres)&&x.genres.every(text)&&typeof x.url==='string'&&(f.provider==='tmdb'?x.url==='https://www.themoviedb.org/'+f.kind+'/'+x.sourceId:/^https:\/\/www\.tvmaze\.com\/episodes\/\d+(?:\/[^\s]*)?$/.test(x.url))&&(x.poster===null||typeof x.poster==='string'&&(f.provider==='tmdb'?/^https:\/\/image\.tmdb\.org\/t\/p\/w342\/[\w.-]+$/.test(x.poster):/^https:\/\/static\.tvmaze\.com\/[\w/.-]+$/.test(x.poster)))&&(x.rating===null||typeof x.rating==='number'&&Number.isFinite(x.rating)&&x.rating>=0&&x.rating<=10)&&(x.date===null||isDate(x.date))&&(f.ranked?pos(x.rank):x.rank===null);}
+ function validItem(x,f){return x&&text(x.title)&&x.kind===f.kind&&x.provider===f.provider&&pos(x.sourceId)&&x.id===(f.provider==='tmdb'?'tmdb:'+f.kind+':':'tvmaze:episode:')+x.sourceId&&Array.isArray(x.genres)&&x.genres.every(text)&&typeof x.url==='string'&&(f.provider==='tmdb'?x.url==='https://www.themoviedb.org/'+f.kind+'/'+x.sourceId:/^https:\/\/www\.tvmaze\.com\/episodes\/\d+(?:\/[^\s]*)?$/.test(x.url))&&(x.poster===null||typeof x.poster==='string'&&(f.provider==='tmdb'?/^https:\/\/image\.tmdb\.org\/t\/p\/w342\/[\w.-]+$/.test(x.poster):/^https:\/\/static\.tvmaze\.com\/[\w/.-]+$/.test(x.poster)))&&(x.rating===null||typeof x.rating==='number'&&Number.isFinite(x.rating)&&x.rating>=0&&x.rating<=10)&&(x.popularity===undefined||x.popularity===null||typeof x.popularity==='number'&&Number.isFinite(x.popularity)&&x.popularity>=0)&&(x.date===null||isDate(x.date))&&(f.ranked?pos(x.rank):x.rank===null);}
  function validFeed(d,f){return d&&['ok','stale','unavailable','unconfigured'].includes(d.status)&& (d.updatedAt===null||isDate(d.updatedAt))&&Array.isArray(d.items)&&d.items.length<=300&&d.items.every(x=>validItem(x,f))&&new Set(d.items.map(x=>x.id)).size===d.items.length&&(!(d.status==='ok'||d.status==='stale')||isDate(d.updatedAt))&&(!d.items.length||isDate(d.updatedAt));}
- function valid(s){return !!(s&&s.version===1&&s.region==='CA'&&isDate(s.generatedAt)&&s.feeds&&feeds.every(f=>validFeed(s.feeds[f.id],f)));}
+ function valid(s){return !!(s&&s.version===1&&s.region==='CA'&&isDate(s.generatedAt)&&s.feeds&&allFeeds.every(f=>f.optional&&!Object.hasOwn(s.feeds,f.id)||validFeed(s.feeds[f.id],f)));}
  const genres=(s,kind)=>[...new Set(feeds.filter(f=>f.kind===kind).flatMap(f=>(s?.feeds?.[f.id]?.items||[]).flatMap(x=>x.genres)))].sort((a,b)=>a.localeCompare(b));
  const filter=(items,genre)=>genre==='all'?items:items.filter(x=>x.genres.includes(genre));
- return Object.freeze({feeds,valid,validFeed,validItem,genres,filter});
+ return Object.freeze({feeds,allFeeds,movieGenres,movieDiscoveryFeeds,valid,validFeed,validItem,genres,filter});
 });

@@ -1,9 +1,10 @@
 'use strict';
 (function(){
- const M=window.EntertainmentData,O=window.EntertainmentOverview,C=window.EntertainmentCard,U=window.NexusUI;
+ const M=window.EntertainmentData,O=window.EntertainmentOverview,C=window.EntertainmentCard,U=window.NexusUI,D=window.EntertainmentMovies;
  const $=id=>document.getElementById(id),KEY='nexus-entertainment-snapshot-v1',URL=NexusURLs.data('entertainment','latest.json');
  let snapshot=null,mode='all',genre='all',layout='posters',busy=false,failed=false,fromCache=false,renderKey='',now=new Date(),checkedAt=null,unchanged=false,requestSequence=0;
  const limits=new Map(),initial=6,step=12;
+ const movies=window.EntertainmentMovieControls.create(document,resetGenre=>{if(resetGenre)genre='all';limits.clear();render(true)});
  const n=(tag,cls,text)=>U.element(tag,text,cls);
  function read(){try{const s=JSON.parse(localStorage.getItem(KEY));return M.valid(s)?s:null}catch{return null}}
  function write(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}}
@@ -15,7 +16,7 @@
   $('ent-refresh').disabled=busy;
  }
  function renderGenres(){
-  const list=O.genres(snapshot,mode);if(!list.some(g=>g.id===genre))genre='all';
+  const list=mode==='movie'?D.genres(snapshot,movies.state.category,now):O.genres(snapshot,mode);if(!list.some(g=>g.id===genre))genre='all';
   const holder=$('ent-genres'),focused=document.activeElement?.dataset?.genre,scroll=holder.scrollLeft;holder.replaceChildren();
   for(const g of list){const b=U.button(g.label,()=>{genre=g.id;limits.clear();render(true)},g.label+' · '+g.count+' collected entries');b.className='ent-button ent-chip';b.dataset.genre=g.id;b.setAttribute('aria-pressed',String(genre===g.id));if(g.id!=='all')b.append(n('span','ent-chip-count',String(g.count)));holder.append(b)}
   holder.scrollLeft=scroll;if(focused){const button=[...holder.children].find(b=>b.dataset.genre===focused);button?.focus({preventScroll:true})}
@@ -23,39 +24,39 @@
  function renderSummary(){
   const s=O.summary(snapshot,mode,genre,now);
   const root=$('ent-summary');root.replaceChildren();const fields=[];
-  if(mode!=='tv')fields.push(['Movies',s.movies]);if(mode!=='movie')fields.push(['TV series',s.tv],['Upcoming episodes',s.episodes]);
-  fields.push(['Fresh feeds',s.healthy+' / '+s.total]);
+  if(mode==='movie'){const d=D.section(snapshot,movies.state,genre,now);fields.push(['Matching movies',d.items.length],['Collected in category',d.available]);}else if(mode!=='tv')fields.push(['Movies',s.movies]);if(mode!=='movie')fields.push(['TV series',s.tv],['Upcoming episodes',s.episodes]);
+  if(mode==='movie'){const ids=D.section(snapshot,movies.state,genre,now).sourceIds;fields.push(['Fresh feeds',ids.filter(id=>O.health(snapshot,[id],now)==='ok').length+' / '+ids.length]);}else fields.push(['Fresh feeds',s.healthy+' / '+s.total]);
   for(const [label,value] of fields){const b=n('div','ent-stat');b.append(n('span','ent-eyebrow',label),n('strong','',snapshot?String(value):'—'));root.append(b)}
   const diag=$('ent-diagnostics-list');diag.replaceChildren();
-  for(const f of M.feeds){const d=snapshot?.feeds?.[f.id],h=O.health(snapshot,[f.id],now),row=n('div','ent-diagnostic');row.append(n('strong','',f.label+' · '+(f.kind==='movie'?'Movies':'TV')),n('span','ent-meta',healthLabel[h]+(d?.updatedAt?' · '+stamp(d.updatedAt):'')+(d?.error?' · '+d.error:'')));diag.append(row)}
+  for(const f of (mode==='movie'?M.allFeeds.filter(f=>f.kind==='movie'):M.feeds)){const d=snapshot?.feeds?.[f.id],h=O.health(snapshot,[f.id],now),row=n('div','ent-diagnostic');row.append(n('strong','',f.label+' · '+(f.kind==='movie'?'Movies':'TV')),n('span','ent-meta',healthLabel[h]+(d?.updatedAt?' · '+stamp(d.updatedAt):'')+(d?.error?' · '+d.error:'')));diag.append(row)}
  }
- function emptyText(status,section){if(status==='unconfigured')return 'TMDB needs the repository API read token. TVmaze schedules work without it.';if(status==='waiting')return 'Awaiting the first published snapshot.';if(status==='unavailable')return 'This data source is currently unavailable.';if(status==='stale'&&!section.items.length)return 'No matching titles in the last available data.';return genre!=='all'?'No matching titles in this collected list.':'No titles in this collected list.'}
+ function emptyText(status,section){if(section.missing)return 'This new list will appear after the next collection.';if(section.id==='movie-discovery'&&section.available)return 'No movies match your filters. Try clearing filters or searching TMDB.';if(status==='unconfigured')return 'TMDB needs the repository API read token. TVmaze schedules work without it.';if(status==='waiting')return 'Awaiting the first published snapshot.';if(status==='unavailable')return 'This data source is currently unavailable.';if(status==='stale'&&!section.items.length)return 'No matching titles in the last available data.';return genre!=='all'?'No matching titles in this collected list.':'No titles in this collected list.'}
  function renderShelf(section){
   const box=n('section','ent-shelf');box.id='shelf-'+section.id;const head=n('div','ent-shelf-head'),title=n('div');
   title.append(n('h2','',section.label),n('p','ent-meta',section.scope));head.append(title);
   const status=O.health(snapshot,section.sourceIds,now),badge=n('span','ent-source',healthLabel[status]+' · '+section.items.length);badge.dataset.health=status;head.append(badge);box.append(head);
   if(!section.items.length){box.append(n('p','ent-empty',emptyText(status,section)));return box}
-  const limit=limits.get(section.id)||initial,grid=n('div','ent-posters'+(layout==='list'?' ent-list':''));
-  const ranked=M.feeds.find(f=>f.id===section.id)?.ranked===true;
-  const dates=!ranked||section.id.startsWith('recent-');
+  const first=section.id==='movie-discovery'?24:initial,limit=limits.get(section.id)||first,grid=n('div','ent-posters'+(layout==='list'?' ent-list':''));
+  const ranked=section.ranked??(M.feeds.find(f=>f.id===section.id)?.ranked===true);
+  const dates=section.dates??(!ranked||section.id.startsWith('recent-'));
   for(const item of section.items.slice(0,limit))grid.append(C.card(item,{ranked,dates}));box.append(grid);
-  if(section.items.length>initial){
+  if(section.items.length>first){
    const actions=n('div','ent-shelf-actions');
    if(section.items.length>limit){const b=U.button('Show more ('+(section.items.length-limit)+')',()=>{limits.set(section.id,limit+step);render(true,section.id)},'Show more '+section.label);b.className='ent-button';actions.append(b)}
-   if(limit>initial){const b=U.button('Show less',()=>{limits.delete(section.id);render(true,section.id)},'Show fewer '+section.label);b.className='ent-button';actions.append(b)}
+   if(limit>first){const b=U.button('Show less',()=>{limits.delete(section.id);render(true,section.id)},'Show fewer '+section.label);b.className='ent-button';actions.append(b)}
    box.append(actions);
   }
   return box
  }
  function render(force=false,focusShelf=null){
   renderStatus();
-  const key=[snapshot?.generatedAt,mode,genre,layout,now.toISOString().slice(0,13),JSON.stringify([...limits])].join('|');
+  const key=[snapshot?.generatedAt,mode,genre,layout,now.toISOString().slice(0,13),JSON.stringify([...limits]),JSON.stringify(movies.state)].join('|');
   if(!force&&key===renderKey)return;
-  renderGenres();renderSummary();
+  movies.sync(snapshot,mode,now);renderGenres();renderSummary();
   U.setPressed([$ ('ent-all'),$('ent-movies'),$('ent-tv')],$(mode==='all'?'ent-all':mode==='movie'?'ent-movies':'ent-tv'));
   U.setPressed([$ ('ent-poster-view'),$('ent-list-view')],$(layout==='posters'?'ent-poster-view':'ent-list-view'));
-  const root=$('ent-feeds');root.replaceChildren();for(const section of O.shelves(snapshot,mode,genre,now))root.append(renderShelf(section));
-  renderKey=[snapshot?.generatedAt,mode,genre,layout,now.toISOString().slice(0,13),JSON.stringify([...limits])].join('|');
+  const root=$('ent-feeds');root.replaceChildren();for(const section of mode==='movie'?[D.section(snapshot,movies.state,genre,now)]:O.shelves(snapshot,mode,genre,now))root.append(renderShelf(section));
+  renderKey=[snapshot?.generatedAt,mode,genre,layout,now.toISOString().slice(0,13),JSON.stringify([...limits]),JSON.stringify(movies.state)].join('|');
   if(focusShelf){const section=$('shelf-'+focusShelf);const next=section?.querySelector('button');if(next)next.focus({preventScroll:true});else section?.querySelector('a')?.focus({preventScroll:true})}
  }
  async function refresh(){if(busy)return;busy=true;renderStatus();try{

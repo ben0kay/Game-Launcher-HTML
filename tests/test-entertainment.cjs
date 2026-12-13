@@ -10,5 +10,5 @@ assert(read('watchlist.html').includes('src="nexus-data.js?v=1"')&&read('watchli
 const hub=read('entertainment.html'),road=read('entertainment-roadmap.html');
 assert(hub.includes('href="entertainment-roadmap.html"')&&hub.includes('href="watchlist.html"')&&hub.includes('id="ent-feeds"'));
 for(let i=1;i<=12;i++)assert(road.includes('id="ent-'+String(i).padStart(2,'0')+'"'));
-assert(road.includes('data-road-stat="implemented">2</strong>')&&road.includes('data-road-stat="partial">1</strong>')&&road.includes('data-road-stat="planned">9</strong>'));
+assert(road.includes('data-road-stat="implemented">4</strong>')&&road.includes('data-road-stat="partial">0</strong>')&&road.includes('data-road-stat="planned">8</strong>'));
 console.log('Entertainment routes, existing Watchlist compatibility and 12 roadmap phases verified');

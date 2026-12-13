@@ -3,7 +3,7 @@ const fs=require('node:fs');
 const Model=require('./data-model.js'),{adapters}=require('./providers.cjs');
 async function collect(previous,options={}){
  const now=options.now||new Date(),generatedAt=now.toISOString(),services=options.services||adapters(options.token||'',now),feeds={};
- for(const f of Model.feeds){try{const items=await services[f.provider](f);const d={status:'ok',updatedAt:generatedAt,error:null,items};if(!Model.validFeed(d,f))throw Object.assign(Error('invalid feed'),{code:'invalid-normalized-data'});feeds[f.id]=d}catch(err){
+ for(const f of Model.allFeeds){try{const items=await services[f.provider](f);const d={status:'ok',updatedAt:generatedAt,error:null,items};if(!Model.validFeed(d,f))throw Object.assign(Error('invalid feed'),{code:'invalid-normalized-data'});feeds[f.id]=d}catch(err){
   const old=previous?.version===1&&previous.region==='CA'?previous?.feeds?.[f.id]:null;
   const keep=Model.validFeed(old,f)&&old.updatedAt!==null;const missing=err.code==='missing-token';
   const code=typeof err.code==='string'&&/^[a-z0-9-]{1,64}$/.test(err.code)?err.code:'collection-failed';
@@ -12,7 +12,7 @@ async function collect(previous,options={}){
  const snapshot={version:1,region:'CA',generatedAt,feeds};if(!Model.valid(snapshot))throw Error('Snapshot validation failed');return snapshot;
 }
 async function main(){const [prior,out]=process.argv.slice(2);if(!prior||!out)throw Error('Usage: node entertainment/collect.cjs previous.json latest.json');let prev={};try{prev=JSON.parse(fs.readFileSync(prior,'utf8'))}catch(err){if(err.code!=='ENOENT'&&!(err instanceof SyntaxError))throw err}
- const snapshot=await collect(prev,{token:process.env.TMDB_READ_TOKEN||''});fs.writeFileSync(out,JSON.stringify(snapshot)+'\n');for(const f of Model.feeds){const d=snapshot.feeds[f.id];console.log(f.id+': '+d.status+' ('+d.items.length+')'+(d.error?' · '+d.error:''));}
+ const snapshot=await collect(prev,{token:process.env.TMDB_READ_TOKEN||''});fs.writeFileSync(out,JSON.stringify(snapshot)+'\n');for(const f of Model.allFeeds){const d=snapshot.feeds[f.id];console.log(f.id+': '+d.status+' ('+d.items.length+')'+(d.error?' · '+d.error:''));}
 }
 if(require.main===module)main().catch(()=>{console.error('Entertainment collection failed');process.exitCode=1});
 module.exports={collect};

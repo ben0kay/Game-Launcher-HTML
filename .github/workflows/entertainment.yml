@@ -26,7 +26,9 @@ jobs:
         with:
           node-version: '22'
       - name: Validate collector
-        run: node tests/test-entertainment-data.cjs
+        run: |
+          node tests/test-entertainment-data.cjs
+          node tests/test-entertainment-movies.cjs
       - name: Collect and publish
         env:
           TMDB_READ_TOKEN: ${{ secrets.TMDB_READ_TOKEN }}
