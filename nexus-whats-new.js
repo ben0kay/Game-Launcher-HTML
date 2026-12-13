@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-13-entertainment-ent05-tv-discovery","date":"2026-12-13","area":"Entertainment","summary":"ENT-05 adds dedicated TV discovery, shared movie/TV filtering, returning and on-air series, Canadian episodes and available season metadata.","href":"entertainment.html"},
   {"id":"2026-12-13-entertainment-ent04-movie-discovery","date":"2026-12-13","area":"Entertainment","summary":"ENT-04 expands movie discovery with popular, top-rated, genre and Canadian digital lists, title search, filters and sorting.","href":"entertainment.html"},
   {"id":"2026-12-13-entertainment-refresh01","date":"2026-12-13","area":"Entertainment","summary":"Entertainment refresh bypasses stale snapshot caches and distinguishes collection time from the latest successful check.","href":"entertainment.html"},
   {"id":"2026-12-13-gpt-starfall-02b","date":"2026-12-13","area":"Arcade","summary":"GPT Starfall STAR-02B corrects exaggerated terrain proportions, softens mountain ranges and adopts original-inspired Xenon colours, brighter coastlines and smoother terrain sampling.","href":"games/gpt-starfall/index.html"},

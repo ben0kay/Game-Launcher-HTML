@@ -9,7 +9,7 @@ const item=(r,id,rank=1)=>P.tmdbItem(r,f(id),map,rank);
 const rows={'movie-trending':[item(a,'movie-trending')],'movie-popular':[item(a,'movie-popular'),item(c,'movie-popular',2)],'movie-top-rated':[item(b,'movie-top-rated')],'movie-genre-18':[item(b,'movie-genre-18')],'movie-digital':[item(c,'movie-digital')]};
 const snap=(expanded)=>({version:1,region:'CA',generatedAt:stamp,feeds:Object.fromEntries((expanded?M.allFeeds:M.feeds).map(x=>[x.id,{status:'ok',updatedAt:stamp,error:null,items:rows[x.id]||[]}]))});
 (async()=>{
- assert.equal(M.movieGenres.length,19);assert.equal(M.allFeeds.length,28);assert(M.valid(snap(false)));assert(M.valid(snap(true)));
+ assert.equal(M.movieGenres.length,19);assert.equal(M.feeds.length+M.movieDiscoveryFeeds.length,28);assert(M.valid(snap(false)));assert(M.valid(snap(true)));
  const s=snap(true),result=(filters={},genre='all')=>D.section(s,{...D.defaults(),...filters},genre,now);
  assert.deepEqual(result().items.map(x=>x.sourceId),[3,1,2]);assert.equal(result().available,3);
  assert.deepEqual(result({query:'eclair'}).items.map(x=>x.sourceId),[1]);
@@ -27,6 +27,6 @@ const snap=(expanded)=>({version:1,region:'CA',generatedAt:stamp,feeds:Object.fr
  const next=await collect(s,{now:new Date('2026-12-14T14:00:00Z'),services:{tmdb:async()=>{throw new P.FeedError('rate-limited')},tvmaze:async()=>[]}});
  assert(M.valid(next));assert.equal(next.feeds['movie-popular'].status,'stale');assert.equal(next.feeds['movie-popular'].updatedAt,stamp);assert.deepEqual(next.feeds['movie-popular'].items,s.feeds['movie-popular'].items);
  const html=fs.readFileSync(path.join(__dirname,'../entertainment.html'),'utf8');for(const id of ['ent-movie-controls','ent-movie-categories','ent-movie-search','ent-movie-year','ent-movie-rating','ent-movie-sort','ent-movie-reset','ent-movie-external'])assert(html.includes('id="'+id+'"'));
- assert(html.indexOf('movie-discovery.js?v=1')<html.indexOf('movie-controls.js?v=1')&&html.indexOf('movie-controls.js?v=1')<html.indexOf('hub.js?v=ent04'));
+ assert(html.indexOf('movie-discovery.js?v=2')<html.indexOf('movie-controls.js?v=2')&&html.indexOf('movie-controls.js?v=2')<html.indexOf('hub.js?v=ent05'));
  console.log('Movie discovery registry, old snapshot compatibility, deduplication, search, filters, sorting, regional queries and per-feed fallback passed');
 })().catch(e=>{console.error(e);process.exitCode=1});
