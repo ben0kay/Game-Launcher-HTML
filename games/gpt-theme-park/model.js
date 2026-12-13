@@ -1,5 +1,6 @@
 'use strict';
 const ParkModel=(function createForMap(definition){
+ const Limits=typeof ParkLimits!=='undefined'?ParkLimits:require('./simulation/limits.js');
  const T=typeof ParkTrack!=='undefined'?ParkTrack:require('./track.js');
  const AssetRegistry=typeof ParkAssetRegistry!=='undefined'?ParkAssetRegistry:require('./assets/registry.js');
  const definitions=typeof ParkAssetDefinitions!=='undefined'?ParkAssetDefinitions:require('./assets/definitions.js');
@@ -586,14 +587,14 @@ const ParkModel=(function createForMap(definition){
   r.build=newBuild(s,id,x,z,rot);s.builds.push(r.build);s.cash-=items[id].cost;return r;
  }
  // Fill the available tiles in a bounded rectangle with one transaction.
- const PATH_LIMIT=64;
+ const PATH_LIMIT=Limits.maximum('pathSelectionSide'); // compatibility export
  function pathRect(s,id,a,b,map=occupancy(s)){
   if(!a||!b||![a.x,a.z,b.x,b.z].every(Number.isInteger)||!items[id]||!publicPath(id))return {ok:false,reason:'Invalid path selection',f:null,tiles:[],cost:0};
   const f={x:Math.min(a.x,b.x),z:Math.min(a.z,b.z),w:Math.abs(a.x-b.x)+1,h:Math.abs(a.z-b.z)+1};
   const fail=reason=>({ok:false,reason,f,tiles:[],count:0,cost:0});
   const locked=placementLock(s,id);if(locked)return {...fail(locked.reason),...locked};
   if(!inside(f.x,f.z)||!inside(f.x+f.w-1,f.z+f.h-1))return fail('Outside park boundary');
-  if(f.w>PATH_LIMIT||f.h>PATH_LIMIT)return fail('Maximum '+PATH_LIMIT+' × '+PATH_LIMIT+' tiles per selection');
+  if(!Limits.check('pathSelectionSide',Math.max(f.w,f.h)).ok)return fail('Maximum '+PATH_LIMIT+' × '+PATH_LIMIT+' tiles per selection');
   const tiles=[],access=accessMap(s),drafts=tracks(s.builds.filter(b=>b.route&&!b.route.complete));
   for(let z=f.z;z<f.z+f.h;z++)for(let x=f.x;x<f.x+f.w;x++){
    const k=tileKey({x,z});
@@ -634,7 +635,7 @@ const ParkModel=(function createForMap(definition){
   const q=queueStart(s,a,map);if(!q)return fail('Start at a ride entrance or queue endpoint');
   // An existing public connection is provisional: only the final chain tile connects.
   const dx=Math.sign(b.x-a.x),dz=Math.sign(b.z-a.z),len=Math.abs(b.x-a.x)+Math.abs(b.z-a.z);
-  if(len+(q.chain.length?0:1)>PATH_LIMIT)return fail('Maximum '+PATH_LIMIT+' tiles per segment');
+  // Count actual queue tiles below, excluding an existing public-path endpoint.
   const tiles=[],access=accessMap(s),channels=tracks(s.builds),start=q.chain.length?1:0,owner=ownerKey(q.ride);
   for(let n=start;n<=len;n++){
    const x=a.x+dx*n,z=a.z+dz*n,existing=at(s,map,x,z),p=access.get(tileKey({x,z}));
@@ -642,6 +643,8 @@ const ParkModel=(function createForMap(definition){
    if(channels.has(tileKey({x,z})))return fail('Queue cannot cross a ride track');
    if(!owned(s,x,z)||reserved(x,z)||p&&(p.role!=='entrance'||p.owner!==owner))return fail('Keep entrances and exits clear');
    
+   const limit=Limits.check('rideQueueTiles',q.chain.length,tiles.length+1);
+   if(!limit.ok)return fail(limit.reason+' · '+limit.remaining+' tiles remaining');
    tiles.push({id:'queue',x,z,rot:0,owner,order:q.chain.length+tiles.length});
   }
   if(!tiles.length)return fail('Choose an end beyond the queue endpoint');
@@ -830,6 +833,6 @@ const ParkModel=(function createForMap(definition){
   };
  }
  function prefs(raw,reduced=false){return {...graphicsPrefs(raw),motion:typeof raw?.motion==='boolean'?raw.motion:!reduced,menuMotion:typeof raw?.menuMotion==='boolean'?raw.menuMotion:!reduced,pathMotion:typeof raw?.pathMotion==='boolean'?raw.pathMotion:!reduced,thoughtDisplay:['always','change','hidden'].includes(raw?.thoughtDisplay)?raw.thoughtDisplay:'always'}}
- return {MAP,createForMap,sceneryRandomizable,sceneryAppearance,setSceneryVariation,sceneryVariation,SAVE,PREF,FAVORITES,FAVORITE_LIMIT,canFavorite,normalizeFavorites,toggleFavorite,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,ARRIVAL,arrivalShoreX,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,upgrades,upgradeEffects,upgradeState,assetAvailability,progressionPrerequisites,recordProgression:progression.record,selectResearchField:progression.selectField,blueprintAvailability:progression.blueprintAvailability,acquireBlueprint:progression.acquireBlueprint,staffRoles,staffCandidates,staffRoleFor,staffApplicants,buildingTagIds,buildingTags,buildingTagGuide,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,rideMaxAge,setRideMaxAge,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,constructing,HOARD_RISE,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,weather,maintainable,condition,conditionRating,durability,resistance,rideHappinessMultiplier,isDown,downReasons,setDownReason,tickWear,repairCost,finishRepair,repairBuilding,graphicsPreset};
+ return {MAP,limits:Limits,createForMap,sceneryRandomizable,sceneryAppearance,setSceneryVariation,sceneryVariation,SAVE,PREF,FAVORITES,FAVORITE_LIMIT,canFavorite,normalizeFavorites,toggleFavorite,savedMaps,saveMap,SIZE,TILE,GRID,LAND,STARTER,FRONTAGE,ARRIVAL,arrivalShoreX,PARKING_SLOTS,KEY_COUNT,PLOT,inside,owned,tilePosition,adjacentKeys,gateKeys,landPlan,buyLand,landSelection,landStroke,buyLandBrush,boundary,availableLand,items,catalogue,upgrades,upgradeEffects,upgradeState,assetAvailability,progressionPrerequisites,recordProgression:progression.record,selectResearchField:progression.selectField,blueprintAvailability:progression.blueprintAvailability,acquireBlueprint:progression.acquireBlueprint,staffRoles,staffCandidates,staffRoleFor,staffApplicants,buildingTagIds,buildingTags,buildingTagGuide,defaults,footprint,ports,buildingPorts,accessMap,ownerKey,publicPath,tileKey,visitLimits,setVisitSetting,rideMaxAge,setRideMaxAge,PRICE_MAX,defaultGuestPrice,guestPrice,setGuestPrice,resetGuestPrice,usesFrontage,hasFacing,wheelRotates,placementFacing,shopFront,frontageTiles,shopPaving,shopPlacement,tracks,trackPlan,addTrack,undoTrack,trackLine,queueChain,queueInfo,queueStart,queuePlan,placeQueue,removalReason,demolitionSelection,demolitionPlan,prepareStructureEdit,structureMovePlan,cells,occupancy,removalIndex,sceneryPaving,check,place,buildingState,constructing,HOARD_RISE,constructionStatus,finishConstruction,PATH_LIMIT,pathRect,placePaths,remove,normalize,read,write,prefs,clock,weather,maintainable,condition,conditionRating,durability,resistance,rideHappinessMultiplier,isDown,downReasons,setDownReason,tickWear,repairCost,finishRepair,repairBuilding,graphicsPreset};
 })();
 if(typeof module!=='undefined')module.exports=ParkModel;

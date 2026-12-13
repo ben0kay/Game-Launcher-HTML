@@ -1,7 +1,7 @@
 'use strict';
 
 const PREFIX = 'gpt-theme-park-offline-';
-const CACHE = PREFIX + 'v0.5.214';
+const CACHE = PREFIX + 'v0.5.215';
 const scope = self.registration.scope;
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
@@ -41,7 +41,8 @@ const assets = new Set([
   'maps/sunshine-meadows.js?v=1',
   'maps/configuration.js?v=1',
   'simulation/progression/upgrade-state.js?v=2',
-  'model.js?v=95',
+  'simulation/limits.js?v=1',
+  'model.js?v=96',
   'simulation/placement/scenery-line.js?v=1',
   'simulation/placement/change-scope.js?v=1',
   'path-fx.js?v=12',
@@ -127,7 +128,7 @@ const assets = new Set([
   'audio/soundtrack/registry.js?v=1',
   'audio/soundtrack/manager.js?v=1',
   'ui/soundtrack-settings.js?v=1',
-  'park-guide.js?v=15',
+  'park-guide.js?v=16',
   'ui/asset-thumbnails.js?v=1',
   'ui/progression/locked-cards.js?v=2',
   'ui/codex/asset-codex.js?v=5',

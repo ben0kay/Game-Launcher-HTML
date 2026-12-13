@@ -1,0 +1,25 @@
+'use strict';
+const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),L=require('../games/gpt-theme-park/simulation/limits.js'),G=require('../games/gpt-theme-park/park-guide.js'),V=require('../games/gpt-theme-park/visitors.js');
+const p=(x,z)=>({x,z}),s=M.defaults(),cap=L.maximum('rideQueueTiles');
+assert.equal(cap,64);assert.equal(M.PATH_LIMIT,64);assert.equal(M.limits,L);
+assert(L.check('rideQueueTiles',63,1).ok);assert(!L.check('rideQueueTiles',64,1).ok);assert.equal(L.remaining('rideQueueTiles',65),0);assert.throws(()=>L.maximum('unknown'),/Unknown/);
+const ride=M.place(s,'carousel',14,24).build;assert(ride);
+assert(M.placeQueue(s,p(14,28),p(14,36)).ok);
+assert(M.placeQueue(s,p(14,36),p(2,36)).ok);
+assert(M.placeQueue(s,p(2,36),p(2,5)).ok);
+const owner=M.ownerKey(ride);assert.equal(M.queueChain(s,owner).length,52);
+assert(M.placePaths(s,'plaza',p(15,5),p(15,5)).ok);
+const before=JSON.stringify(s),over=M.queuePlan(s,p(2,5),p(2,19)); // backtracking is invalid independently of cap
+assert(!over.ok);assert.equal(JSON.stringify(s),before);
+assert(M.queuePlan(s,p(2,5),p(15,5)).ok,'existing public endpoint does not count');
+assert(M.placeQueue(s,p(2,5),p(15,5)).ok);
+assert.equal(M.queueChain(s,owner).length,cap);assert(M.queueInfo(s,owner).complete);
+const full=JSON.stringify(s),preview=M.queuePlan(s,p(14,5),p(14,4)),commit=M.placeQueue(s,p(14,5),p(14,4));
+assert(!preview.ok&&!commit.ok);assert.match(commit.reason,/Maximum 64 tiles per ride queue/);assert.equal(JSON.stringify(s),full,'rejection is atomic');
+const second=M.place(s,'carousel',24,24).build;assert(second);assert(M.placeQueue(s,p(24,28),p(24,29)).ok);assert.equal(M.queueChain(s,M.ownerKey(second)).length,2);
+assert(M.remove(s,14,5));assert.equal(M.queueChain(s,owner).length,63);assert(M.placeQueue(s,p(13,5),p(14,5)).ok);
+s.builds.push({id:'queue',x:14,z:4,rot:0,owner,order:64});
+const legacy=M.normalize(JSON.parse(JSON.stringify(s)));assert(legacy,'long existing save remains valid');assert.equal(M.queueChain(legacy,owner).length,65);
+assert(!M.placeQueue(legacy,p(14,4),p(14,3)).ok);assert(M.remove(legacy,14,4));assert(M.remove(legacy,14,5));assert(M.placeQueue(legacy,p(13,5),p(14,5)).ok);
+assert.match(G.content(M,V).mechanics.find(x=>x.title==='Queues & patience').description,/64 queue tiles in total/);
+console.log('Shared limits: exact cap, multi-segment queues, public endpoint, independent rides, atomic rejection, shortening and legacy saves passed.');

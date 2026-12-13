@@ -65,7 +65,7 @@ const ParkGuide=(()=>{
  function content(M,V){
   return {thoughts:Object.entries(V.thoughts).map(([id,t])=>({id,...t,description:thoughtDetails[id]||t.label})),
    buildings:Object.entries(M.catalogue).map(([id,c])=>({id,title:c.title,icon:c.icon,description:categories[id]||'See the building inspector for its available services and access requirements.',examples:[...new Set(c.ids||c.groups?.flatMap(g=>g.ids)||[])].map(id=>M.items[id]?.name).filter(Boolean)})),
-   tags:M.buildingTagGuide().map(tag=>({...tag,title:tag.label})),mechanics:mechanics.map(([title,description])=>({title,description})),controls:controls.map(([title,description])=>({title,description}))};
+   tags:M.buildingTagGuide().map(tag=>({...tag,title:tag.label})),mechanics:mechanics.map(([title,description])=>({title,description:title==='Queues & patience'?'Each ride has a maximum of '+M.limits.maximum('rideQueueTiles')+' queue tiles in total, including its entrance tile. Existing longer queues can operate but cannot be extended beyond the cap. '+description:description})),controls:controls.map(([title,description])=>({title,description}))};
  }
  function render(root,M,V){
   const data=content(M,V),el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
