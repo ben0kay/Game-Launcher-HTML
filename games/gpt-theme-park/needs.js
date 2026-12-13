@@ -35,7 +35,8 @@ const ParkNeeds=(()=>{
  const events={
   rideEnjoyed:{moodBonus:28,resetVisit:true},
   shopUnavailable:{moodBonus:-6},
-  rideQueueFull:{moodBonus:-12}
+  rideQueueFull:{moodBonus:-12},
+  rideQueueAbandoned:{moodBonus:-8}
  };
  const clamp=value=>Math.max(0,Math.min(100,value));
  // Movement policy is separate from stamina consumption/recovery.

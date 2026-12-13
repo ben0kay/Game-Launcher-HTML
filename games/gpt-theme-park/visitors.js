@@ -139,7 +139,7 @@ const ParkVisitors=(()=>{
   const balance={...visitBalance,...visitSettings},departureReasons={};
   let lastDeparture=null,departureMood=0;
   const demand=Facilities.createDemand();
-  const rides=R.create(),shops=Shops.create(random,demand),carnival=Carnival.create(random,carnivalStaffCount);const transport=vehicleArrivals?(typeof ParkTransport!=='undefined'?ParkTransport:require('./transport.js')).create({random,limit:cap<=20?5:8}):null;
+  const rides=R.create({random}),shops=Shops.create(random,demand),carnival=Carnival.create(random,carnivalStaffCount);const transport=vehicleArrivals?(typeof ParkTransport!=='undefined'?ParkTransport:require('./transport.js')).create({random,limit:cap<=20?5:8}):null;
   const facilities=Facilities.create(rides,shops,carnival,demand),rest=facilities.amenities;
   const sceneryInfluence=SceneryInfluence.create(M);
   let net=graph([]),guests=[],serial=0,spawnClock=0,arrivals=0,departures=0,activeCap=cap;

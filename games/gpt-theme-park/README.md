@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.181
+# GPT Theme Park — v0.5.182
+
+QUEUE-01: `simulation/visitors/queue-patience.js` shares ride appeal with selection and calculates actual-wait tolerance from existing individual patience × (0.5 + appeal). At tolerance and every five simulation seconds afterward, abandonment probability rises from 5% to 95% with excess wait. Abandoning visitors leave the boarding FIFO immediately and follow a separate spaced reverse stream along the existing queue, lose 8 mood points once, display the existing unhappy face and avoid that ride for 30 simulation seconds after exiting. No fare is charged. Ride closure and demolition protection include the outbound stream. Full-queue approach behaviour, prices, saves and dispatch rules remain unchanged; estimated wait prediction is not implemented.
 
 VISITOR-11: optional sceneryInfluence metadata (radius 1–16 tiles, strength >0–1) drives a bounded tile field in simulation/visitors/scenery-influence.js. The field rebuilds with the existing visitor network on layout changes. Walking visitors reduce only the boredom component of happiness loss by local influence × age-profile appreciation (children 0%, teens 5%, adults 25%, older adults 40% maximum). Influence falls with distance from the rotated footprint and sums to at most 1. No new needs, UI, save fields, pathfinding or accessibility mechanics.
 

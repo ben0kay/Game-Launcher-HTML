@@ -56,7 +56,8 @@ const ParkVisitorActivities=(()=>{
    profiles:{headingRide:'walking',queue:'waiting',riding:'riding'},
    thoughtPriority:4,thought:()=>g=>{
     if(g.stage==='riding'||g.stage==='queue')return g.stage;
-    if(g.fullRideCooldown>FULL_RIDE_COOLDOWN-4)return 'queueFull';
+    if(g.queueAbandoned&&g.cooldown>1&&g.stage==='wandering')return 'unhappy';
+    if(!g.queueAbandoned&&g.fullRideCooldown>FULL_RIDE_COOLDOWN-4)return 'queueFull';
     if(g.stage==='headingRide')return 'destination';
     return g.cooldown>2&&g.ridesTaken>0?'enjoyed':null;
    },
@@ -144,6 +145,7 @@ const ParkVisitorActivities=(()=>{
       g.turnWait=QUEUE_RETRY;
       return true;
      }
+     g.queueAbandoned=false;
      g.fullRide=r.id;
      g.fullRideCooldown=FULL_RIDE_COOLDOWN;
      Needs.applyEvent(g,Needs.events.rideQueueFull);
