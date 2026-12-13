@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.185
+# GPT Theme Park — v0.5.186
+
+POV turning now eases along the shortest arc with a capped angular speed, independently of the cosmetic motion setting. Only an active POV turn can keep the frame scheduler awake.
 
 QUEUE-01 balance: actual queue tolerance increases by 50% via the shared toleranceMultiplier; the full-queue admission retry baseline increases from 2 to 3 simulation seconds. Existing age/personality and ride-appeal factors, five-second abandonment checks, happiness penalties, cooldowns and dispatch stay unchanged.
 

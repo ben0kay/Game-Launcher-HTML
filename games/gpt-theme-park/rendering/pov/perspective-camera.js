@@ -2,23 +2,36 @@
 const ParkPerspectiveCamera=(()=>{
  const near=.10;
  const verticalFov=58*Math.PI/180;
+ const maxTurnRate=100*Math.PI/180;
+ const turnResponse=6;
+ const turnEpsilon=.001;
 
  function create(canvas,land){
   const far=Math.hypot(land.maxX-land.minX,land.maxZ-land.minZ)+200;
   const depthScale=(far+near)/(far-near);
   const depthOffset=-2*far*near/(far-near);
   const halfHeight=Math.tan(verticalFov/2);
-  let x=0,y=0,z=0,heading=0,sin=0,cos=1;
+  let x=0,y=0,z=0,heading=0,sin=0,cos=1,turning=false;
 
   function follow(person,eyeHeight,dt=null){
    const eyeY=(person.y||0)+eyeHeight;
    const moved=x!==person.x||y!==eyeY||z!==person.z;
    const target=person.heading;
    const turn=Math.atan2(Math.sin(target-heading),Math.cos(target-heading));
-   heading=dt===null?target:heading+turn*(1-Math.exp(-12*dt));
+   const previous=heading;
+   if(dt===null||Math.abs(turn)<=turnEpsilon){
+    heading=target;
+    turning=false;
+   }else{
+    // Cap frame time as well as angular speed so a delayed frame cannot snap.
+    const seconds=Math.min(Math.max(0,dt),1/15);
+    const eased=Math.abs(turn)*-Math.expm1(-turnResponse*seconds);
+    heading+=Math.sign(turn)*Math.min(eased,maxTurnRate*seconds);
+    turning=true;
+   }
    sin=Math.sin(heading);cos=Math.cos(heading);
    x=person.x;y=eyeY;z=person.z;
-   return moved||Math.abs(turn)>.001;
+   return moved||heading!==previous;
   }
 
   function applyProjection(gl,loc,width,height){
@@ -52,7 +65,7 @@ const ParkPerspectiveCamera=(()=>{
    };
   }
 
-  return {follow,applyProjection,project,sphereVisibility};
+  return {follow,applyProjection,project,sphereVisibility,get turning(){return turning}};
  }
  return {create};
 })();

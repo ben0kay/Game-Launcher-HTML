@@ -51,7 +51,7 @@ const ParkWalkingPOV=(()=>{
    invalidate();
   }
 
-  function step(dt,smooth){
+  function step(dt){
    if(!target)return false;
    const person=target.source.find(target.id);
    if(!person||person.stage==='gone'||riding(person)){
@@ -66,13 +66,14 @@ const ParkWalkingPOV=(()=>{
    }
    const resumed=indoors;
    if(resumed){activity.hidden=true;indoors=false}
-   return camera.follow(person,ParkCharacterBody.eyeHeight(person),smooth&&!resumed?dt:null)||resumed;
+   return camera.follow(person,ParkCharacterBody.eyeHeight(person),dt)||resumed;
   }
 
   for(const source of Object.values(sources))source.button.addEventListener('click',()=>open(source));
   exitButton.addEventListener('click',()=>stop());
   return {
    get active(){return !!target},
+   get turning(){return !!target&&!indoors&&camera.turning},
    paint(kind,person){sources[kind].button.hidden=!publicPose(person)},
    stop,step
   };
