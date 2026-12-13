@@ -1,0 +1,26 @@
+/* Nested guide topics and read-only charts; use the existing navy guide surface. */
+#guide-dialog .guide-subtabs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 10px;background:var(--control);padding:4px}
+#guide-dialog .guide-subtabs button{flex:1 1 21%;min-height:34px;padding:5px 7px;font-size:11px}
+#guide-dialog .guide-subpanel[hidden]{display:none}
+#guide-dialog .guide-subpanel:focus-visible{outline:2px solid #91d9ed;outline-offset:2px}
+#guide-dialog .guide-topic-intro{font-size:12px;line-height:1.45;color:var(--muted);margin:0 0 10px}
+#guide-dialog .guide-subpanel>.guide-grid+.guide-grid{margin-top:8px}
+#guide-dialog .guide-chart-grid{display:grid;gap:10px;margin-bottom:10px}
+#guide-dialog .guide-chart{margin:0;min-width:0;padding:12px;background:var(--control);border:1px solid var(--border);border-radius:8px}
+#guide-dialog .guide-chart h3{font-size:13px;margin:0 0 5px;color:var(--ink)}
+#guide-dialog .guide-chart-description{font-size:11px;line-height:1.45;margin:0 0 7px;color:var(--muted)}
+#guide-dialog .guide-chart-legend{display:flex;flex-wrap:wrap;gap:6px 15px;margin:4px 0;font-size:11px}
+#guide-dialog .guide-chart-legend span{display:inline-flex;align-items:center;gap:5px}
+#guide-dialog .guide-chart-legend i{display:inline-block;width:9px;height:9px;border-radius:2px;flex:none}
+#guide-dialog .guide-chart-svg{display:block;width:100%;height:auto;max-width:690px;margin:0 auto;overflow:visible}
+#guide-dialog .guide-chart-gridline{stroke:#526c82;stroke-opacity:.45;stroke-width:1}
+#guide-dialog .guide-chart-axis{stroke:#8da8bb;stroke-width:1}
+#guide-dialog .guide-chart-tick{fill:#c2d5e6;font-size:12px;font-variant-numeric:tabular-nums}
+#guide-dialog .guide-chart-label{fill:#b6cde0;font-size:11px}
+#guide-dialog .guide-chart-data{font-size:11px;color:var(--muted);border-top:1px solid var(--border);padding-top:6px}
+#guide-dialog .guide-chart-data summary{cursor:pointer}
+#guide-dialog .guide-chart-table-wrap{overflow:auto}
+#guide-dialog .guide-chart-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:6px}
+#guide-dialog .guide-chart-table th,#guide-dialog .guide-chart-table td{text-align:right;padding:4px;border-bottom:1px solid var(--border);white-space:nowrap}
+#guide-dialog .guide-chart-table th:first-child{text-align:left}
+@media(max-width:600px){#guide-dialog .guide-subtabs button{flex-basis:30%;min-height:37px}#guide-dialog .guide-chart{padding:8px}#guide-dialog .guide-chart-legend{gap:5px 9px}#guide-dialog .guide-chart-svg{min-height:140px}}

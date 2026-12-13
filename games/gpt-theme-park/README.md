@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.232
+# GPT Theme Park — v0.5.233
+
+GUIDE-VIS-01: `ui/guide/park-guide.js` supports data-driven subcategories for any existing guide panel; optional mountId moves an existing content container without changing its external controller. The stable thoughts tab/panel IDs are retained under the Visitors label. `ui/guide/visitor-guide.js` owns seven visitor topics and chart data from ParkVisitorBalance, ParkVisitorUrgency, ParkQueuePatience and ParkVisitorMemories. `guide-charts.js` renders static accessible SVG line/grouped-bar charts and expandable exact values, styled by guide.css. Graphs show source defaults, not session-local Visitor Lab overrides or telemetry. Existing icons, asset codex, milestones and general operations remain accessible. No simulation or save changes.
 
 ORG-04 keeps composition in `app.js`. `ui/input/gestures.js` owns pointer and keyboard event wiring, `ui/settings/dialog.js` owns the settings form, `ui/hud/display.js` paints the clock, cash and guest counters, `persistence/map-dialogs.js` owns the save and load dialog lifecycle, and `ui/placement/demolition.js` owns demolition confirmation and safety checks. `runtime/frame-loop.js` owns RAF, wake timers and title rendering. Park simulation and draw order stay together in the park frame callback.
 

@@ -30,14 +30,9 @@ const ParkGuide=(()=>{
  };
  // Player-facing rules only; distinguish live features from future roadmap ideas.
  const mechanics=[
-  ["Guest happiness","Mood is a 0–100 measure; park happiness averages guests currently inside the park. Food, drinks, rest and enjoyable attractions help; unmet needs, boredom and long waits can reduce mood. The happiness window also reports departing guest ratings."],
-  ["Needs & preferences","High stamina and mood are good; high hunger, thirst, toilet need and boredom indicate greater need. Age and personality affect ride interest, patience and visit length. Walking slows below 50% stamina, up to 20% at zero."],
-  ["Arrivals & departures","Families arrive by car and groups by bus. Guests prioritize essential services and rest, then choose among eligible rides, recreational shopping, carnival games and exploration according to personality and availability. Gift shop spaces are reserved before travel. Visitors may leave after a satisfying visit, when funds run low or when persistent unmet needs and low happiness make staying unattractive."],
-  ["Walking & scenery","Visitors take varied equally short routes and spread naturally along public paths, without crowd collisions. Nearby scenery reduces the mood penalty from boredom while walking, especially for adults and older visitors; it does not reduce boredom itself or restore needs. Queues and service entrances keep precise positions."],
   ["Indoor services","Inspect supported indoor services to adjust visit capacity and visit duration within their allowed limits. Larger capacities help serve more guests; longer visits keep spaces occupied. Prices are adjustable where the inspector offers a price control."],
   ["Facility demand","Open Facility Demand to identify unmet needs and busy services. Provide gate-connected paths, enough service capacity, toilets, food, drinks and resting places. Benches provide rest; restaurants and indoor services have limited capacity."],
   ["Ride access & operation","Connect the blue entrance to a dedicated queue and the orange exit to a public path. Complete custom tracks before operating. Walk-up children’s rides use public access instead of a dedicated queue. Ride age limits and preferences affect eligibility; adjustable age limits appear in the ride inspector. Warning markers resume unfinished access or track work."],
-  ["Queues & patience","Guests count actual time spent in a ride queue in simulation seconds. Patience varies by age and personality; a favourite ride increases tolerance. After exceeding their tolerance, guests may abandon the queue with a sad face, lose happiness and temporarily avoid that ride. They do not pay for an abandoned wait. Full queues are retried separately. A long wait is not an automatic departure at a fixed time."],
   ["Ride loading & dispatch","Guests board in queue order when seats become available. Most rides dispatch when full or after a loading timer (normally 10 simulation seconds since the last boarding). Wheel cabins and other indexed rides board at their platforms. Ride-specific operation and installed upgrades can change loading behaviour."],
   ["Carnival games","The Water Blaster Race needs connected plaza frontage. It is self-service, with four player positions and a default four-person waiting limit. Guests pay when the session starts; winning gives a bonus to happiness. Use the game’s Service action when maintenance is needed."],
   ["Closing & reopening","Use a ride or building’s open/close controls to manage operation. Rides finish running cycles and clear their queues before closing. Reopening a manually closed ride cannot override a breakdown, hazard, unfinished setup or ongoing retrofit."],
@@ -53,7 +48,6 @@ const ParkGuide=(()=>{
   ["Calendar & lighting","New parks start May 1 at 09:00. The calendar cycles through the months and four seasons; Sunny is currently the only weather. Daylight changes through the day and night, with lamps, lanterns and supported signs illuminating after dusk."],
   ["Economy & prices","Construction, land, hiring, research funding, blueprint purchases, retrofits and paid repairs use cash. Guests pay at participating attractions and shops. Select a building to adjust supported guest prices. Research purchases and individual installation fees are separate."],
   ["Visitor & staff POV","Select a visible visitor or employee and choose POV to follow them at eye level. Guest POV follows them onto supported rides and back onto paths. Indoor visits hold the last outdoor view until the person returns. Enable Look around to drag the view left or right; Exit POV returns to management view."],
-  ["Thought bubbles","Always show displays eligible thoughts, On change briefly shows new thoughts for about three real-time seconds, and Hidden removes overhead bubbles. Only a limited number are shown at once. The visitor inspector still shows the current thought. Bubble settings are visual only and do not change guest behaviour."],
   ["Land & demolition","Buy neighbouring plots through Park management. Purchased land is brighter than unowned meadow. Bulldoze paths immediately when safe; demolishing structures or an area requires confirmation. Occupied structures and essential access are protected. Construction, park progression and placed buildings are retained in named saves."]
  ];
  const controls=[
@@ -62,20 +56,47 @@ const ParkGuide=(()=>{
  ['Building & inspection','Choose a category and asset, then place on valid tiles. Public paths: click or tap the start once, then select successive endpoints to extend straight lines or rectangular paving. Click or tap a blue entrance or free queue end, then place successive straight queue segments; each new segment starts at the last queue tile. Choose Done (or right-click on desktop) to finish; right-drag still orbits. Scenery: hold and drag a straight row, release to build, or tap for one item. Rotated footprints determine spacing; blocked spots are skipped. Toggle Randomize on square scenery for varied 360° angles and ±10% heights, including rows. Move camera or use two fingers on touch. Other buildings return to the build catalogue. Tap or click a visitor or structure to inspect it.'],
  ['Pause & saving','Open the menu to pause, change settings, read this guide or save. Resume returns to your previous simulation speed. Save & return keeps the map before leaving; Return without saving discards unsaved progress.']
  ];
+ const Visitors=typeof ParkVisitorGuide!=='undefined'?ParkVisitorGuide:require('./visitor-guide.js');
+ const Charts=typeof ParkGuideCharts!=='undefined'?ParkGuideCharts:require('./guide-charts.js');
  function content(M,V){
   return {thoughts:Object.entries(V.thoughts).map(([id,t])=>({id,...t,description:thoughtDetails[id]||t.label})),
    buildings:Object.entries(M.catalogue).map(([id,c])=>({id,title:c.title,icon:c.icon,description:categories[id]||'See the building inspector for its available services and access requirements.',examples:[...new Set(c.ids||c.groups?.flatMap(g=>g.ids)||[])].map(id=>M.items[id]?.name).filter(Boolean)})),
-   tags:M.buildingTagGuide().map(tag=>({...tag,title:tag.label})),mechanics:mechanics.map(([title,description])=>({title,description:title==='Queues & patience'?'Each ride has a maximum of '+M.limits.maximum('rideQueueTiles')+' queue tiles in total, including its entrance tile. Existing longer queues can operate but cannot be extended beyond the cap. '+description:description})),controls:controls.map(([title,description])=>({title,description}))};
+   tags:M.buildingTagGuide().map(tag=>({...tag,title:tag.label})),mechanics:mechanics.map(([title,description])=>({title,description})),controls:controls.map(([title,description])=>({title,description})),subcategories:{thoughts:Visitors.sections(M)}};
+ }
+ // Any top-level category can declare groups. Existing content mounts may be
+ // moved into a subpanel without changing their IDs or external controllers.
+ function mountSubcategories(panel,groups,renderCards,doc=panel.ownerDocument){
+  if(!groups.length)return null;
+  const prefix=panel.id,seen=new Set();
+  const el=(tag,cls,value)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n};
+  const mounts=groups.map(group=>{
+   if(!/^[a-z][a-z0-9-]*$/.test(group.id)||seen.has(group.id))throw Error('Invalid guide subcategory: '+group.id);
+   seen.add(group.id);
+   const node=group.mountId?panel.querySelector('#'+group.mountId):null;
+   if(group.mountId&&!node)throw Error('Missing guide mount '+group.mountId);
+   return node;
+  });
+  const bar=el('div','park-dialog-tabs guide-subtabs');bar.setAttribute('role','tablist');bar.setAttribute('aria-label','Guide topics');
+  const sections=groups.map((group,i)=>{
+   const id=prefix+'-topic-'+group.id,btn=el('button','',group.label);btn.type='button';btn.id=id+'-tab';btn.setAttribute('role','tab');btn.setAttribute('aria-controls',id);bar.append(btn);
+   const section=el('section','guide-subpanel');section.id=id;section.setAttribute('role','tabpanel');section.setAttribute('aria-labelledby',btn.id);section.tabIndex=0;
+   if(group.intro)section.append(el('p','guide-topic-intro',group.intro));
+   if(group.charts?.length){const visuals=el('div','guide-chart-grid');for(const chart of group.charts)visuals.append(Charts.render(doc,chart));section.append(visuals)}
+   if(group.entries?.length){const list=el('div','guide-grid');renderCards(list,group.entries,group.kind??'cards');section.append(list)}
+   if(mounts[i])section.append(mounts[i]);
+   return section;
+  });
+  panel.replaceChildren(bar,...sections);return tabs(panel);
  }
  function render(root,M,V){
-  const data=content(M,V),el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
-  for(const [key,entries] of Object.entries(data)){
-   const list=root.querySelector('#guide-'+key);list.replaceChildren();
+  const data=content(M,V),doc=root.ownerDocument??document,el=(tag,cls,text)=>{const n=doc.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+  function renderCards(list,entries,key){
+   list.replaceChildren();
    for(const entry of entries){
     const card=el('article','guide-card'),body=el('div','guide-card-body');
     if(key==='thoughts'){const icon=el('span','guest-thought guide-thought-icon',entry.icon);icon.dataset.color=entry.color;icon.setAttribute('aria-hidden','true');card.append(icon);body.append(el('strong',null,entry.label),el('p',null,entry.description));}
     else{
-     if(entry.icon){const svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),use=document.createElementNS('http://www.w3.org/2000/svg','use');svg.setAttribute('class','icon guide-building-icon');svg.setAttribute('aria-hidden','true');use.setAttribute('href','#i-'+entry.icon);svg.append(use);card.append(svg)}
+     if(entry.icon){const svg=doc.createElementNS('http://www.w3.org/2000/svg','svg'),use=doc.createElementNS('http://www.w3.org/2000/svg','use');svg.setAttribute('class','icon guide-building-icon');svg.setAttribute('aria-hidden','true');use.setAttribute('href','#i-'+entry.icon);svg.append(use);card.append(svg)}
      body.append(el('strong',null,entry.title),el('p',null,entry.description));
      if(entry.examples?.length)body.append(el('small',null,(key==='tags'?'Examples: ':'')+entry.examples.join(' · ')));
      else if(key==='tags')body.append(el('small',null,'No current catalogue examples'));
@@ -83,6 +104,7 @@ const ParkGuide=(()=>{
     card.append(body);list.append(card);
    }
   }
+  for(const [key,entries] of Object.entries(data)){if(Array.isArray(entries))renderCards(root.querySelector('#guide-'+key),entries,key)}
   // Keep the rating legend tied to the actual model API.
   const card=el('article','guide-card guide-ratings'),body=el('div','guide-card-body');
   body.append(el('strong',null,'Condition ratings & ride happiness'));
@@ -93,7 +115,8 @@ const ParkGuide=(()=>{
    line.append(label,el('span',null,range),el('span',null,rating.happiness===0?'Unavailable':Math.round((rating.happiness-1)*100)>0?'+'+Math.round((rating.happiness-1)*100)+'%':Math.round((rating.happiness-1)*100)+'%'));body.append(line);
   }
   body.append(el('small',null,'Modifiers apply to the happiness gained on ride completion, not total guest mood.'));card.append(body);root.querySelector('#guide-mechanics').append(card);
+  for(const [key,groups] of Object.entries(data.subcategories??{}))mountSubcategories(root.querySelector('#guide-panel-'+key),groups,renderCards,doc);
  }
- return {tabs,content,render};
+ return {tabs,content,render,mountSubcategories};
 })();
 if(typeof module!=='undefined')module.exports=ParkGuide;

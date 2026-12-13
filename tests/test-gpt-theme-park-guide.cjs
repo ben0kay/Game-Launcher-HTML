@@ -46,8 +46,8 @@ G.tabs(root);assert.equal(buttons[0].attrs['aria-selected'],'true');assert(panel
 buttons[1].events.click();assert(!panels[1].hidden&&panels[0].hidden);
 bar.events.keydown({target:buttons[1],key:'ArrowRight',preventDefault(){}});assert(!panels[2].hidden&&buttons[2].focused);
 bar.events.keydown({target:buttons[2],key:'Home',preventDefault(){}});assert(!panels[0].hidden&&buttons[0].focused);
-assert(app.includes(" $('pause-settings').onclick=openSettings"));assert(app.includes(" $('pause-guide').onclick=openGuide"));assert(/const paused=[^;]*guideDialog\.open[^;]*leaveDialog\.open/.test(app));assert(app.includes("if(saveAndLeave){menuDialog.close();showTitle()}"));
-const guideScript=html.match(/src="(park-guide\.js\?v=\d+)"/)?.[1];assert(guideScript&&sw.includes("'"+guideScript+"'"));
+assert(app.includes(" $('pause-settings').onclick=openSettings"));assert(app.includes(" $('pause-guide').onclick=openGuide"));assert(/const paused=[^;]*guideDialog\.open[^;]*leaveDialog\.open/.test(app));assert(read('persistence/map-dialogs.js').includes("if(saveAndLeave){menuDialog.close();showTitle()}"));
+const guideScript=html.match(/src="(ui\/guide\/park-guide\.js\?v=\d+)"/)?.[1];assert(guideScript&&sw.includes("'"+guideScript+"'"));
 console.log('Guide registry, tabs, keyboard and pause/save wiring passed.');
 
 assert(tags.get('attraction').examples.includes(M.items.carnival_water_blaster.name));
@@ -62,10 +62,12 @@ assert(tags.get('fences').examples.length===0&&tags.get('theming').examples.leng
 
 assert(app.includes(" $('title-guide').onclick=openGuide"));
 assert(html.includes('id="title-guide"'));
-assert(app.includes("ParkAssetCodex.render($('guide-assets'),M,document,sceneryThumbs)"));
+assert(app.includes("ParkAssetCodex.render($('guide-assets'),M,document,sceneryThumbs"));
 
-const mechanics=new Map(data.mechanics.map(card=>[card.title,card.description]));
-assert.equal(mechanics.size,data.mechanics.length,'unique mechanics headings');
+const visitorCards=data.subcategories.thoughts.flatMap(group=>group.entries??[]),allCards=[...data.mechanics,...visitorCards];
+const mechanics=new Map(allCards.map(card=>[card.title,card.description]));
+assert.equal(mechanics.size,allCards.length,'unique mechanics headings across guide topics');
+assert(!data.mechanics.some(c=>['Queues & patience','Walking & scenery','Arrivals & departures','Thought bubbles'].includes(c.title)));
 for(const title of ['Queues & patience','Ride loading & dispatch','Walking & scenery','Breakdowns & repairs','Staff recruitment & rest','Park research','Discoveries & blueprints','Ride upgrades & retrofits','Milestones & unlocks','Calendar & lighting','Visitor & staff POV','Thought bubbles']){
  assert(mechanics.has(title),title);assert(mechanics.get(title).length>50,title);
 }
@@ -94,3 +96,43 @@ assert.match(mechanics.get('Breakdowns & repairs'),/refunded/);
 assert(mechanics.has('Indoor services')&&mechanics.has('Closing & reopening')&&mechanics.has('Park clock & speed'));
 assert(!M.staffRoles.scientist.description.includes('future update'));
 console.log('Mechanics cross-check against live research, retrofit, staff and attraction definitions passed.');
+
+const VG=require('../games/gpt-theme-park/ui/guide/visitor-guide.js'),B=require('../games/gpt-theme-park/simulation/visitors/behaviour-settings.js'),U=require('../games/gpt-theme-park/simulation/visitors/urgency.js'),Q=require('../games/gpt-theme-park/simulation/visitors/queue-patience.js');
+const sections=data.subcategories.thoughts;
+assert.deepEqual(sections.map(s=>s.id),['behaviour','needs','age','queues','memories','visits','icons']);
+assert.equal(sections.at(-1).mountId,'guide-thoughts');
+assert(!data.mechanics.some(c=>c.description.includes('prioritize essential services and rest')));
+const graphs=VG.graphs();
+assert.equal(Object.keys(graphs).length,4);
+for(const chart of Object.values(graphs)){assert(chart.title&&chart.description&&chart.x.length>1);for(const series of chart.series){assert.equal(series.values.length,chart.x.length);assert(series.values.every(n=>Number.isFinite(n)&&n>=0&&n<=chart.yMax))}}
+assert.equal(graphs.urgency.series[0].values[graphs.urgency.x.indexOf(60)],U.chance({hunger:60},'hunger')*100);
+assert(Math.abs(graphs.preferences.series[0].values[2]-B.ageProfiles[2].thrill*100)<1e-9);
+assert.equal(graphs.queue.series[0].values.at(-1),Q.probability(3,1)*100);
+assert.equal(graphs.duration.series[2].values.at(-1),B.ageProfiles[2].outing+B.visit.plannedExtension);
+assert(html.includes('>Visitors</button>'));
+for(const name of ['ui/guide/guide-charts.js','ui/guide/visitor-guide.js','ui/guide/guide.css']){assert(html.includes(name+'?v=1'));assert(sw.includes("'"+name+"?v=1'"))}
+// Minimal DOM supports arbitrary groups and reuses externally owned content mounts.
+class Node{
+ constructor(tag,doc){this.tagName=tag;this.ownerDocument=doc;this.children=[];this.attrs={};this.events={};this.style={};this.id='';this.hidden=false}
+ setAttribute(k,v){this.attrs[k]=String(v)}
+ getAttribute(k){return this.attrs[k]}
+ append(...nodes){for(const node of nodes){if(node.parent){const i=node.parent.children.indexOf(node);if(i>=0)node.parent.children.splice(i,1)}node.parent=this;this.children.push(node)}}
+ replaceChildren(...nodes){for(const node of this.children)node.parent=null;this.children=[];this.append(...nodes)}
+ matches(s){return s.startsWith('#')?this.id===s.slice(1):s==='[role="tablist"]'?this.attrs.role==='tablist':s==='[role="tab"]'?this.attrs.role==='tab':this.tagName===s}
+ querySelectorAll(s){return this.children.flatMap(n=>[...(n.matches(s)?[n]:[]),...n.querySelectorAll(s)])}
+ querySelector(s){return this.querySelectorAll(s)[0]??null}
+ addEventListener(k,v){this.events[k]=v}
+ focus(){this.focused=true}
+}
+const doc={createElement:t=>new Node(t,doc),createElementNS:(_ns,t)=>new Node(t,doc)};
+const panel=doc.createElement('section');panel.id='guide-panel-future';const existing=doc.createElement('div');existing.id='guide-assets';panel.append(existing);
+const selected=G.mountSubcategories(panel,[{id:'one',label:'One',entries:[{title:'Test'}],charts:[graphs.urgency]},{id:'two',label:'Two',mountId:'guide-assets'}],(list,entries)=>{for(const e of entries){const item=doc.createElement('article');item.textContent=e.title;list.append(item)}},doc);
+const topicButtons=panel.querySelectorAll('[role="tab"]');
+assert.equal(topicButtons.length,2);assert.equal(topicButtons[0].getAttribute('aria-selected'),'true');
+assert.equal(panel.querySelector('svg').getAttribute('role'),'img');
+assert(panel.querySelector('table'));
+selected.select(1,true);assert.equal(topicButtons[1].getAttribute('aria-selected'),'true');assert(topicButtons[1].focused);
+assert.equal(panel.querySelector('#guide-assets'),existing);
+assert(panel.querySelector('#guide-panel-future-topic-one').hidden);
+assert(!panel.querySelector('#guide-panel-future-topic-two').hidden);
+console.log('Visitor guide topics, graph balance parity, accessible nested tabs, reusable existing mounts and precache passed.');
