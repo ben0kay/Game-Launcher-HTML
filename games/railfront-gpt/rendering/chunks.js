@@ -4,11 +4,12 @@
  function build(x,z,lod){
   const b=T.bounds(x,z),m=R.mesh.builder();
   if(b.x1<=b.x0||b.z1<=b.z0)return {x,z,lod,vertices:m.finish()};
-  for(let px=b.x0;px<b.x1;px+=C.terrainStep)for(let pz=b.z0;pz<b.z1;pz+=C.terrainStep){
-   const qx=Math.min(px+C.terrainStep,b.x1),qz=Math.min(pz+C.terrainStep,b.z1);
-   const p=(a,b)=>[a,T.height(a,b),b],n=T.hash(Math.floor(px),Math.floor(pz));
-   const col=[.23+n*.075,.40+n*.10,.16+n*.045];
-   m.quad(p(px,pz),p(px,qz),p(qx,qz),p(qx,pz),col,1);
+  const xs=T.samples(b.x0,b.x1,true),zs=T.samples(b.z0,b.z1);
+  const points=xs.map(px=>zs.map(pz=>[px,T.height(px,pz),pz]));
+  for(let i=0;i<xs.length-1;i++)for(let j=0;j<zs.length-1;j++){
+   const px=(xs[i]+xs[i+1])/2,pz=(zs[j]+zs[j+1])/2;
+   const n=.5+.23*Math.sin(px*.021+pz*.013)+.22*Math.cos(pz*.026-px*.008);
+   m.quad(points[i][j],points[i][j+1],points[i+1][j+1],points[i+1][j],[.23+n*.065,.40+n*.085,.16+n*.04],3);
   }
   R.railway.append(m,b,lod);
   for(const t of T.trees(x,z)){
@@ -20,15 +21,22 @@
   }
   return {x,z,lod,vertices:m.finish()};
  }
- function desired(p){
+ function lodAt(d,previous){
+  const h=C.lodHysteresis;
+  if(previous===0&&d<C.treeNear+h)return 0;
+  if(previous===1&&d>=C.treeNear-h&&d<C.treeMid+h)return 1;
+  if(previous===2&&d>=C.treeMid-h)return 2;
+  return d<C.treeNear?0:d<C.treeMid?1:2;
+ }
+ function desired(p,previous=new Map()){
   const cx=T.cell(p.x),cz=T.cell(p.z),out=[];
   for(let x=cx-C.radius;x<=cx+C.radius;x++)for(let z=cz-C.radius;z<=cz+C.radius;z++){
    const b=T.bounds(x,z);if(b.x1<=b.x0||b.z1<=b.z0)continue;
    const d=Math.hypot(x*C.chunk-p.x,z*C.chunk-p.z);
    if(d>C.far+C.chunk)continue;
-   out.push({x,z,key:x+':'+z,d,lod:d<C.treeNear?0:d<C.treeMid?1:2});
+   out.push({x,z,key:x+':'+z,d,lod:lodAt(d,previous.get(x+':'+z)?.lod)});
   }
   return out.sort((a,b)=>a.d-b.d);
  }
- R.chunks={build,desired};
+ R.chunks={build,desired,lodAt};
 })(globalThis.Rail);

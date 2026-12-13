@@ -1,0 +1,24 @@
+'use strict';
+const assert=require('node:assert/strict'),http=require('node:http'),fs=require('node:fs'),path=require('node:path'),{chromium}=require('playwright');
+const root=path.resolve(__dirname,'..'),mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'};
+const server=http.createServer((req,res)=>{const p=path.resolve(root,'.'+new URL(req.url,'http://localhost').pathname);if(!p.startsWith(root+path.sep)||!fs.existsSync(p)||!fs.statSync(p).isFile()){res.writeHead(404);return res.end();}res.setHeader('Content-Type',mime[path.extname(p)]||'application/octet-stream');fs.createReadStream(p).pipe(res);});
+(async()=>{let browser;try{
+ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+ browser=await chromium.launch({headless:true,args:['--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+ const page=await browser.newPage({viewport:{width:1280,height:720}});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+ await page.addInitScript(()=>{const get=HTMLCanvasElement.prototype.getContext;window.webglRequests=0;HTMLCanvasElement.prototype.getContext=function(type,...args){if(type==='webgl')window.webglRequests++;return get.call(this,type,...args);};});
+ await page.goto('http://127.0.0.1:'+server.address().port+'/games/railfront-gpt/index.html');
+ await page.locator('#start').waitFor({state:'visible'});assert.equal(await page.evaluate(()=>window.webglRequests),0);
+ await page.locator('#show-notes').click();assert.match(await page.locator('#release-notes').innerText(),/v0\.1\.1/);assert.match(await page.locator('#release-notes').innerText(),/v0\.1\.0/);
+ await page.screenshot({path:'railfront-menu.png'});
+ await page.locator('#start').click();await page.locator('#loading').waitFor({state:'visible'});
+ await page.locator('#hud').waitFor({state:'visible',timeout:90000});
+ assert.match(await page.locator('#stats').innerText(),/chunks.*tris.*v0\.1\.1/);
+ assert.equal(await page.evaluate(()=>window.webglRequests),1);
+ await page.screenshot({path:'railfront-cab.png'});
+ await page.locator('#return-menu').click();await page.locator('#start').waitFor({state:'visible'});assert.equal(await page.locator('#hud').isVisible(),false);
+ await page.locator('#start').click();await page.locator('#cancel-loading').click();await page.locator('#start').waitFor({state:'visible'});
+ assert.equal(errors.length,0,errors.join('\n'));
+ console.log('Railfront desktop menu, version history, WebGL startup, completed load, return and cancellation passed.');
+ }finally{await browser?.close();server.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

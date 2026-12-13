@@ -1,0 +1,30 @@
+name: Railfront prototype checks
+on:
+  push:
+    paths:
+      - 'games/railfront-gpt/**'
+      - 'tests/*railfront.cjs'
+      - '.github/workflows/railfront.yml'
+  workflow_dispatch:
+jobs:
+  railfront:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/test-railfront.cjs
+      - run: npm install --prefix "$RUNNER_TEMP/railfront-browser" --no-save --no-package-lock playwright@1.51.1
+      - run: |
+          "$RUNNER_TEMP/railfront-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - run: node tests/browser-railfront.cjs
+        env:
+          NODE_PATH: ${{ runner.temp }}/railfront-browser/node_modules
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: railfront-browser-screens
+          path: railfront-*.png
+          if-no-files-found: ignore

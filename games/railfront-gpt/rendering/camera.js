@@ -7,7 +7,7 @@
  function update(c,train,aspect){
   const p=modes[c.mode](R.train.pose(train),c),s=Math.sin(p.yaw),a=Math.cos(p.yaw),sp=Math.sin(p.pitch),cp=Math.cos(p.pitch);
   c.x=p.x;c.y=p.y;c.z=p.z;c.aspect=aspect;
-  c.right.set([a,0,s]);c.forward.set([s*cp,sp,-a*cp]);c.up.set([-s*sp,cp,a*sp]);return c;
+  c.right[0]=a;c.right[1]=0;c.right[2]=s;c.forward[0]=s*cp;c.forward[1]=sp;c.forward[2]=-a*cp;c.up[0]=-s*sp;c.up[1]=cp;c.up[2]=a*sp;return c;
  }
  function visible(c,x,z){
   const dx=x* C.chunk-c.x,dz=z*C.chunk-c.z,dy=4-c.y,r=C.chunk*.72+12,f=dx*c.forward[0]+dy*c.forward[1]+dz*c.forward[2],h=c.aspect/C.focal,v=1/C.focal;

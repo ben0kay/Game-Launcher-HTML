@@ -8,7 +8,8 @@
   el('invert').addEventListener('change',change);el('quality').addEventListener('change',change);
   el('fullscreen').addEventListener('click',()=>{try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p?.catch(()=>{});}catch{}});
   el('version').textContent='v'+R.config.version;
-  return {settings,status:s=>el('hint').textContent=s,error:s=>{el('error').hidden=false;el('error').textContent=s;},clear:()=>{el('error').hidden=true;},stats(s){el('stats').textContent=s.loaded+'/'+s.target+' chunks · '+s.triangles.toLocaleString()+' tris · '+s.drawCalls+' draws · '+(s.bytes/1048576).toFixed(1)+' MiB · LOD '+s.lods.join('/');}};
+  let previous='';
+  return {settings,status:s=>el('hint').textContent=s,error:s=>{el('error').hidden=false;el('error').textContent=s;},clear:()=>{el('error').hidden=true;},stats(s){const next=s.loaded+'/'+s.target+' chunks · '+s.triangles.toLocaleString()+' tris · '+s.drawCalls+' draws · '+(s.bytes/1048576).toFixed(1)+' MiB · LOD '+s.lods.join('/')+' · v'+R.config.version;if(next!==previous){previous=next;el('stats').textContent=next;}}};
  }
  R.ui={create};
 })(globalThis.Rail);

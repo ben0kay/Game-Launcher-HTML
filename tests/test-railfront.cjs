@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),base='../games/railfront-gpt/';
-for(const p of ['core/config','world/route','world/terrain','train/state','rendering/mesh','rendering/railway','rendering/chunks','train/cab','rendering/camera'])require(base+p+'.js');
+for(const p of ['core/config','world/route','world/terrain','train/state','rendering/mesh','rendering/railway','rendering/chunks','rendering/stream','content/releases','train/cab','rendering/camera'])require(base+p+'.js');
 const R=globalThis.Rail,C=R.config;
 assert.equal(R.route.definition.end-R.route.definition.start,16384);
 assert.equal(R.terrain.height(0,100),0);
@@ -16,3 +16,28 @@ assert(d.reduce((n,x)=>n+R.chunks.build(x.x,x.z,x.lod).vertices.byteLength,0)<C.
 const camera=R.camera.create(),train=R.train.create();R.camera.look(camera,0,20,true);assert(camera.pitch>-.045);R.camera.look(camera,0,20,false);assert(Math.abs(camera.pitch+.045)<1e-8);
 R.camera.update(camera,train,16/9);assert(camera.forward[2]<0);assert.equal(train.speed,0);
 console.log('Railfront terrain, route, LOD, mesh budget and camera contracts pass.');
+
+assert.equal(R.releases[0].version,C.version);
+assert.equal(new Set(R.releases.map(r=>r.version)).size,R.releases.length);
+assert.deepEqual(R.terrain.samples(-64,64,true).filter(x=>Math.abs(x)<=5),[-5,-3.1,0,3.1,5]);
+for(const z of [-64,0,64])for(const x of [-3.1,0,3.1])assert(Math.abs(R.terrain.surface(x,z))<1e-9);
+assert.equal(R.chunks.lodAt(C.treeNear+10,0),0);
+assert.equal(R.chunks.lodAt(C.treeNear-10,1),1);
+assert.equal(R.chunks.lodAt(C.treeNear+30,0),1);
+let uploads=0,releases=0;
+const stream=R.stream.create(m=>{uploads++;return {lod:m.lod,bytes:m.vertices.byteLength};},()=>releases++,()=>{},{sync:true});
+for(let i=0;i<226;i++){const before=uploads;stream.tick({x:0,z:0});assert(uploads-before<=1);}
+assert(!stream.busy);assert(!stream.needsFrame);assert.equal(uploads,stream.target);assert(stream.bytes<C.maxBytes);
+stream.dispose();assert.equal(releases,uploads);assert.equal(stream.bytes,0);assert(!stream.busy);
+// A pending worker request is not a reason to schedule another frame.
+const original=globalThis.Worker;let worker;
+globalThis.Worker=class {constructor(){worker=this;}postMessage(m){this.message=m;}terminate(){this.terminated=true;}};
+try{
+ let wake=0;
+ const asyncStream=R.stream.create(m=>({lod:m.lod,bytes:m.vertices.byteLength}),()=>{},()=>wake++);
+ asyncStream.tick({x:0,z:0});assert(asyncStream.busy);assert(!asyncStream.needsFrame);
+ const {x,z,lod,token}=worker.message;worker.onmessage({data:{token,mesh:R.chunks.build(x,z,lod)}});
+ assert.equal(wake,1);assert(asyncStream.needsFrame);asyncStream.tick({x:0,z:0});assert.equal(asyncStream.resident.size,1);assert(!asyncStream.needsFrame);
+ asyncStream.dispose();assert(worker.terminated);
+}finally{if(original===undefined)delete globalThis.Worker;else globalThis.Worker=original;}
+console.log('Railfront loading, track clearance, release metadata and streaming contracts pass.');

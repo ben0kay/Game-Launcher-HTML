@@ -14,8 +14,7 @@
    else m.quad([-1.275,.53,p-.11],[-1.275,.53,p+.11],[1.275,.53,p+.11],[1.275,.53,p-.11],[.32,.28,.22]);
   }
   for(const x of [-t.gauge/2,t.gauge/2]){
-   m.box(x,.58,(a+z)/2,.105,.14,z-a,[.30,.32,.33]);
-   strip(x-.039,t.railTop+.001,x+.039,t.railTop+.001,[.66,.70,.72],2);
+   m.box(x,(t.railTop+t.sleeperTop)/2,(a+z)/2,.105,t.railTop-t.sleeperTop,z-a,[.30,.32,.33],2,[.66,.70,.72]);
   }
  }
  R.railway={append};
