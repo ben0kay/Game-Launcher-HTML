@@ -22,7 +22,10 @@ let seed=1234;const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/42
 const play=V.create({random:rand,cap:1});play.updateNetwork(park.builds);
 const calm={age:35,hunger:10,thirst:10,toilet:10,stamina:95,money:40};
 let next=play.previewVisitor(calm);assert(next.probabilities.shopping>0&&next.probabilities.shopping<1);assert.equal(next.probabilities.ride,0);
-assert.equal(play.previewVisitor({...calm,hunger:95}).probabilities.food,1);
+assert(Math.abs(play.previewVisitor({...calm,hunger:95}).probabilities.food-.97)<1e-9);
+assert(Math.abs(play.previewVisitor({...calm,hunger:50}).probabilities.food-.1)<1e-9);
+assert(play.previewVisitor({...calm,hunger:95}).probabilities.shopping>0);
+assert.equal(play.previewVisitor({...calm,hunger:95,money:0}).probabilities.food,0);
 const noBrowse=B.normalizeTuning({decisions:{shopping:0}});
 assert.equal(play.previewVisitor(calm,noBrowse).probabilities.shopping,0);assert(play.previewVisitor(calm).probabilities.shopping>0);
 assert.equal(play.spawnGuests(80,80),80);
@@ -46,7 +49,7 @@ const raw={ageProfiles:[{shopping:.8}],decisions:{shopping:0},queue:{toleranceMu
 const stateBefore=JSON.stringify(play.tuning),seedBefore=seed,report=Lab.buildReport(play,raw,calm,2,'coaster',45,'v0.5.219');
 assert.equal(report.reportVersion,1);assert.equal(report.gameVersion,'v0.5.219');assert.equal(report.draftApplied,false);
 assert.equal(report.settings.ageProfiles.length,4);assert.equal(report.settings.ageProfiles[0].shopping,.8);assert(!('before' in report.settings.ageProfiles[3]));
-assert.equal(report.settings.decisions.shopping,0);assert.equal(report.settings.queue.toleranceMultiplier,2);
+assert.equal(report.settings.decisions.shopping,0);assert.equal(report.settings.queue.toleranceMultiplier,2);assert.deepEqual(report.settings.urgency,B.urgency);
 assert.equal(report.activeSettings.queue.toleranceMultiplier,1.5);assert.equal(report.activityForecasts.length,4);assert.equal(report.queueForecasts.length,4);
 assert.equal(report.testScenario.selectedAge,35);assert.equal(report.queueScenario.waitSimulationSeconds,45);
 assert.equal(JSON.stringify(play.tuning),stateBefore);assert.equal(seed,seedBefore);

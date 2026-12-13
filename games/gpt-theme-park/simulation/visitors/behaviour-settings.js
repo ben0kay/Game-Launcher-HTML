@@ -41,6 +41,15 @@ const ParkVisitorBalance=(()=>{
  const queue=Object.freeze({defaultPatience:28,minPatience:10,maxPatience:90,toleranceMultiplier:1.5,checkSeconds:5,retrySeconds:30});
  const chances=[[1,.05],[1.25,.15],[1.5,.30],[2,.60],[3,.95]];
 
+ // Need severity knots; fatigue = 100 - stamina. Percent chance when this is the only available need.
+ const urgencyKnots=[30,40,50,60,70,80,90,100];
+ const urgency={hunger:[0,3,10,25,55,80,95,99],thirst:[0,5,15,35,65,87,97,99],toilet:[0,2,8,30,70,94,98,99],stamina:[0,3,12,30,58,83,96,99]};
+ function normalizeUrgency(raw){
+  return Object.fromEntries(Object.entries(urgency).map(([need,defaults])=>{
+   let previous=0;
+   return [need,defaults.map((value,i)=>{const n=raw?.[need]?.[i];return previous=i===0?0:Math.max(previous,Math.min(99,Math.max(0,Number.isFinite(n)?n:value)))})];
+  }));
+ }
  const decisions={fullQueueWait:3,queueRetry:.5,fullRideCooldown:20,rideDecisionRetry:15,recreationRetry:6,browseClaimSeconds:45,ride:2.5,shopping:.7,carnival:.9,explore:.45,appealPower:3,shoppingPower:2,carnivalPower:2,repeatRide:.35};
  const personality={preferenceSpread:.65,rareTailZ:3.719016485,variation:{activity:.29,staminaUse:.25,recovery:.25,appetite:.27,patience:.25,outing:25}};
  const arrival={age:[7,83],pace:[1.55,2.35],money:[18,65],hunger:[8,55],thirst:[10,58],toilet:[4,45],stamina:[62,100],mood:[68,94],patience:[19,36],think:[.5,2]};
@@ -59,8 +68,8 @@ const ParkVisitorBalance=(()=>{
   const nextAge=ageProfiles.map((profile,i)=>{const out={...profile};for(const [key,rule] of Object.entries(ageFields))out[key]=bounded(raw?.ageProfiles?.[i],key,rule,profile[key]);return out});
   const nextDecisions={...decisions};for(const [key,rule] of Object.entries(decisionFields))nextDecisions[key]=bounded(raw?.decisions,key,rule,decisions[key]);
   const nextQueue={...queue};for(const [key,rule] of Object.entries(queueFields))nextQueue[key]=bounded(raw?.queue,key,rule,queue[key]);
-  return deepFreeze({ageProfiles:nextAge,decisions:nextDecisions,queue:nextQueue});
+  return deepFreeze({ageProfiles:nextAge,decisions:nextDecisions,queue:nextQueue,urgency:normalizeUrgency(raw?.urgency)});
  }
- return deepFreeze({ageProfiles,visit:visitBalance,needProfiles:profiles,rates,needs,events,paceProfiles,queue,queueChances:chances,decisions,personality,arrival,ageFields,decisionFields,queueFields,normalizeTuning});
+ return deepFreeze({ageProfiles,visit:visitBalance,needProfiles:profiles,rates,needs,events,paceProfiles,queue,queueChances:chances,urgency,urgencyKnots,normalizeUrgency,decisions,personality,arrival,ageFields,decisionFields,queueFields,normalizeTuning});
 })();
 if(typeof module!=='undefined')module.exports=ParkVisitorBalance;

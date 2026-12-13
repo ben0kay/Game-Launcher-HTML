@@ -30,7 +30,7 @@ assert.equal(d.toilet,90);assert.equal(d.money,10);assert.equal(d.stage,'wanderi
 const sim=V.create({random:()=>.4,cap:1});sim.updateNetwork(s.builds);
 for(let i=0;i<180;i++)sim.tick(.1);
 const g=sim.guests.find(g=>g.inside);assert(g);
-Object.assign(g,V.center(shop.access.entry),{node:shop.access.entry,target:null,stage:'wandering',toilet:95,hunger:10,thirst:10,mood:85,shopCooldown:0,turnWait:0,money:20,departureReason:null});
+Object.assign(g,V.center(shop.access.entry),{node:shop.access.entry,target:null,stage:'wandering',toilet:95,hunger:10,thirst:10,mood:85,shopCooldown:0,recreationCooldown:0,turnWait:0,money:20,departureReason:null});
 let inside=false;for(let i=0;i<150;i++){sim.tick(.1);if(g.stage==='shopInside')inside=true}
 assert(inside&&g.toilet<20,'real visitor AI seeks restroom and relieves toilet need');
 console.log('Universal toilet: construction, need-driven repeat visits, FIFO six-person queue, capacity, accessibility, quotes, closure, safe exit and visitor routing passed.');

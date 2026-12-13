@@ -204,7 +204,7 @@ const ParkVisitors=(()=>{
   }
   const activities=createActivityPlanner();
   const {setRideOpen,previewDecision}=Builtins.install({activities,rides,shops,carnival,rest,guests:()=>guests,
-   chooseNext,onPayment,random,Needs,Model:M,getDecisions:()=>tuning.decisions});
+   chooseNext,onPayment,random,Needs,Model:M,getDecisions:()=>tuning.decisions,getUrgency:()=>tuning.urgency});
   // Queue forecasts are hypothetical and independent of gate connectivity, availability and RNG.
   function queueRideOptions(){return Object.entries(M.items).filter(([id,item])=>item.ride&&item.ports&&item.ride.operational!==false&&!id.endsWith('_legacy')).map(([id,item])=>({id,name:item.name}))}
   function previewQueue(age,rideId,wait,raw=tuning){
@@ -222,7 +222,7 @@ const ParkVisitors=(()=>{
     const node=net.roots[0];if(node===undefined)return null;
     const age=Number.isFinite(scenario.age)?scenario.age:35,mobility=scenario.mobility??'walking';
     const g={...center(node),node,target:null,stage:'wandering',inside:true,visitTime:0,cooldown:0,shopCooldown:0,rideDecisionCooldown:0,recreationCooldown:0,carnivalCooldown:0,age,mobility,gender:scenario.gender??'female',money:scenario.money??40,hunger:scenario.hunger??25,thirst:scenario.thirst??30,toilet:scenario.toilet??15,stamina:scenario.stamina??85,mood:scenario.mood??85,...profileForAge(age,mobility,2,random,settings)};
-    const result={guest:g,...previewDecision(g,settings.decisions)};
+    const result={guest:g,...previewDecision(g,settings.decisions,settings.urgency)};
     if(rideId){const def=M.items[rideId]?.ride;if(def&&M.items[rideId].ports){const [lo,hi]=Balance.arrival.patience;g.patience=(lo+(hi-lo)*random())*g.personality.patience*(scenario.patienceMultiplier??1);const threshold=QueuePatience.tolerance(g,def,settings.queue);result.queue={threshold,probability:QueuePatience.probability(Math.max(0,wait),threshold)}}}
     return result;
    };

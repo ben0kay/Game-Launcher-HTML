@@ -3,6 +3,7 @@
 const ParkAmenities=(()=>{
  const M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js');
  const RouteChoice=typeof ParkRouteChoice!=='undefined'?ParkRouteChoice:require('../visitors/route-choice.js');
+ const Urgency=typeof ParkVisitorUrgency!=='undefined'?ParkVisitorUrgency:require('../visitors/urgency.js');
  const Movement=typeof ParkMovement!=='undefined'?ParkMovement:require('../movement.js');
  const {center}=Movement;
  const admits=g=>g.mobility!=='wheelchair';
@@ -56,8 +57,8 @@ const ParkAmenities=(()=>{
    }else guest.target=site.route[guest.node];
    return true;
   }
-  function restOffer(guest){
-   if(guest.stamina>58||!admits(guest)||guest.visitTime<(guest.restRetry??0))return null;
+  function restOffer(guest,early=false){
+   if((early?!Urgency.earlyEligible(guest,'stamina',42):guest.stamina>58)||!admits(guest)||guest.visitTime<(guest.restRetry??0))return null;
    let best=null,steps=Infinity,reason=sites.size?1:0;
    for(const site of sites.values()){
     if(!site.ready||(guest.node!==site.entry&&!(site.route[guest.node]>=0)))continue;
@@ -76,8 +77,8 @@ const ParkAmenities=(()=>{
    if(!offer.best){miss(guest,'stamina',offer.reason);return false;}
    return reserve(guest,offer.best);
   }
-  function reserve(guest,best){
-   if(reservations.has(guest)||!admits(guest)||guest.stamina>58||!open(best)||
+  function reserve(guest,best,early=false){
+   if(reservations.has(guest)||!admits(guest)||(early?!Urgency.earlyEligible(guest,'stamina',42):guest.stamina>58)||!open(best)||
     (guest.node!==best.entry&&!(best.route[guest.node]>=0))||best.claims.size>=best.def.slots.length)return false;
    const slot=best.def.slots.findIndex((_,i)=>!best.claims.has(i));
    best.claims.set(slot,guest);

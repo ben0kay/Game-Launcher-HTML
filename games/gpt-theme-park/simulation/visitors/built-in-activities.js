@@ -2,6 +2,7 @@
 
 const ParkVisitorActivities=(()=>{
  const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('./behaviour-settings.js');
+ const Urgency=typeof ParkVisitorUrgency!=='undefined'?ParkVisitorUrgency:require('./urgency.js');
  const Policy=typeof ParkRecreationPolicy!=='undefined'?ParkRecreationPolicy:require('./recreation-policy.js');
  const {fullQueueWait:FULL_QUEUE_WAIT,queueRetry:QUEUE_RETRY,fullRideCooldown:FULL_RIDE_COOLDOWN,rideDecisionRetry:RIDE_DECISION_RETRY}=Balance.decisions;
  const nameOf=(record,items,fallback)=>record?items[record.build.id].name:fallback;
@@ -89,7 +90,7 @@ const ParkVisitorActivities=(()=>{
   return typeof profile==='function'?profile(guest):profile;
  }
  function legacyRoute(guest,context,maps,items){return byStage.get(guest.stage)?.route(guest,context,maps,items);}
- function install({activities,rides,shops,carnival,rest,guests,chooseNext,onPayment,random,Needs,Model,getDecisions=()=>Balance.decisions}){
+ function install({activities,rides,shops,carnival,rest,guests,chooseNext,onPayment,random,Needs,Model,getDecisions=()=>Balance.decisions,getUrgency=()=>Balance.urgency}){
   // The engines replace their maps on network sync. Read their latest maps on demand.
   const facilities={get rides(){return rides.rides;},get shops(){return shops.shops;},
    get carnivals(){return carnival.games;},get amenities(){return rest.sites;}};
@@ -115,7 +116,7 @@ const ParkVisitorActivities=(()=>{
    const previousMemory=g.experiences;
    shops.audit(g,shop);
    if(shop)return headToShop(g,shop);
-   g.stage='wandering';g.shopId=null;g.shopCooldown=12;g.shopThought='shopBusy';
+   delete g.earlyService;g.stage='wandering';g.shopId=null;g.shopCooldown=12;g.shopThought='shopBusy';
    Needs.applyEvent(g,Needs.events.shopUnavailable,g.experiences===previousMemory?{kind:'serviceUnavailable'}:null);g.thought='shopBusy';
    return false;
   }
@@ -127,15 +128,9 @@ const ParkVisitorActivities=(()=>{
     const next=shop.route[g.node];
     if(g.node!==shop.access.entry&&next>=0){g.target=next;return true}
    }
-   if(!g.indoorTrip)return seekShop(g);
+   if(!g.indoorTrip||g.earlyService)return seekShop(g);
    shops.releaseBrowse(g);g.browseTrip=false;shops.audit(g);
    g.stage='wandering';g.shopId=null;g.indoorTrip=false;g.shopCooldown=6;g.thought='curious';
-   return false;
-  }
-  function startShop(g){
-   if(shops.wantsService(g)){
-    if(seekShop(g))return true;
-   }else shops.audit(g);
    return false;
   }
   function advanceRide(g){
@@ -171,34 +166,42 @@ const ParkVisitorActivities=(()=>{
     carnival:g.cooldown<=0?carnival.recreationOffer(g):null
    };
   }
-  // Fresh hypothetical decision, no RNG, no claims, no guest or facility writes.
-  function previewDecision(g,settings=getDecisions()){
-   const result={food:0,drink:0,toilet:0,service:0,rest:0,ride:0,shopping:0,carnival:0,explore:0},details=[];
+  // The same plan is sampled live and read by the Visitor Lab.
+  function decisionPlan(g,settings,curves){
+   const services=g.shopCooldown<=0?shops.serviceChoices(g,false,true):[];
+   const missing=g.shopCooldown<=0&&!services.length&&shops.wantsService(g);
+   const seat=rest.restOffer(g,true)?.best;
+   const offers=recreationOffers(g,missing),odds=Policy.distribution(g,offers,settings);
+   return {...Urgency.distribution(g,services,seat,odds,curves),offers,seat,missing};
+  }
+  function previewDecision(g,settings=getDecisions(),curves=getUrgency()){
+   const plan=decisionPlan(g,settings,curves),details=[],destinations=new Map();
    const label=record=>Model.items[record.build.id]?.name??record.build.id;
-   const serviceAttempt=g.shopCooldown<=0&&shops.wantsService(g),services=serviceAttempt?shops.serviceChoices(g):[];
-   if(services.length){
-    const total=services.reduce((sum,c)=>sum+c.weight,0);
-    for(const {shop,weight} of services){
-     const effects=shop.def.effects??{},keys=Object.keys(effects).filter(k=>g[k]>=effects[k].threshold);
-     const channel=keys.includes('toilet')?'toilet':keys.includes('hunger')?'food':keys.includes('thirst')?'drink':'service';
-     const probability=weight/total;result[channel]+=probability;details.push({label:label(shop),probability});
-    }
-    return {probabilities:result,details,reason:'Essential service takes priority.'};
-   }
-   const seat=rest.restOffer(g)?.best;
-   if(seat){result.rest=1;details.push({label:label(seat),probability:1});return {probabilities:result,details,reason:'Rest takes priority.'}}
-   // A failed essential-service attempt sets shopCooldown in seekShop.
-   const offers=recreationOffers(g,serviceAttempt),odds=Policy.distribution(g,offers,settings);
-   Object.assign(result,odds);
-   if(offers.ride){const total=offers.ride.pool.reduce((sum,r)=>sum+rides.recreationWeight(g,r,settings),0);for(const ride of offers.ride.pool)if(total>0)details.push({label:label(ride),probability:odds.ride*rides.recreationWeight(g,ride,settings)/total})}
-   return {probabilities:result,details,reason:serviceAttempt?'Essential service unavailable; browsing is temporarily blocked.':'Weighted recreation, using currently eligible offers at the gate.'};
+   for(const option of plan.options){const target=option.shop??option.seat;if(target)destinations.set(target,(destinations.get(target)??0)+option.probability)}
+   for(const [target,probability] of destinations)details.push({label:label(target),probability});
+   const ride=plan.offers.ride;
+   if(ride){const total=ride.pool.reduce((sum,r)=>sum+rides.recreationWeight(g,r,settings),0);for(const r of ride.pool)if(total>0)details.push({label:label(r),probability:plan.probabilities.ride*rides.recreationWeight(g,r,settings)/total})}
+   return {probabilities:plan.probabilities,details,reason:plan.missing?'Essential service unavailable; other available activities remain possible.':'Need urgency and recreation share the next activity decision.'};
   }
   function startRecreation(g){
    if(g.recreationCooldown>0)return false;
-   const settings=getDecisions(),offers=recreationOffers(g);
+   delete g.earlyService;
+   const settings=getDecisions(),plan=decisionPlan(g,settings,getUrgency()),offers=plan.offers;
+   if(plan.missing){if(seekShop(g))return true}
+   const chosen=Urgency.choose(plan,random);
+   shops.audit(g,chosen?.shop);
+   if(!plan.seat&&g.stamina<=58)rest.seek(g);
    if(!offers.ride&&g.cooldown<=0&&!(g.rideDecisionCooldown>0))g.rideDecisionCooldown=RIDE_DECISION_RETRY;
-   const channel=Policy.choose(g,offers,random,settings);
    g.recreationCooldown=settings.recreationRetry;
+   if(!chosen)return false;
+   if(chosen.shop){
+    g.earlyService=true;
+    if(headToShop(g,chosen.shop))return true;
+    delete g.earlyService;g.stage='wandering';g.shopId=null;g.indoorTrip=false;
+    return false;
+   }
+   if(chosen.seat)return rest.reserve(g,chosen.seat,true);
+   const channel=chosen.channel;
    if(channel==='ride'){
     const ride=rides.chooseRecreation(g,offers.ride,random,settings);
     if(!ride)return false;
@@ -219,7 +222,7 @@ const ParkVisitorActivities=(()=>{
   activities.register({id:'recreation',priority:priority.recreation,tryStart:startRecreation});
   for(const provider of [
    {id:'shops',priority:priority.services,retryAtNode:true,leavesWhileHeading:true,
-    eligible:g=>g.shopCooldown<=0,tryStart:startShop,advance:advanceShop,
+    tryStart:()=>false,advance:advanceShop,
     departureService:g=>{
      if(g.stage==='shopExit')return null;
      const shop=shops.shops.get(g.shopId);
@@ -228,11 +231,11 @@ const ParkVisitorActivities=(()=>{
     onDeparture:g=>{
      if(g.stage!=='headingShop')return;
      const shop=shops.shops.get(g.shopId);
-     shops.releaseBrowse(g);g.browseTrip=false;
+     shops.releaseBrowse(g);g.browseTrip=false;delete g.earlyService;
      if(shop)shops.cancel(g,shop,6);
     },tickPriority:10,tick:dt=>shops.tick(dt,onPayment)},
    {id:'rest',priority:priority.rest,
-    tryStart:rest.seek,advance:rest.advance,onDeparture:rest.release,tickPriority:40,tick:rest.tick},
+    tryStart:()=>false,advance:rest.advance,onDeparture:rest.release,tickPriority:40,tick:rest.tick},
    {id:'carnival',priority:priority.carnival,leavesWhileHeading:true,
     tryStart:()=>false,advance:carnival.advance,
     tickPriority:30,tick:dt=>carnival.tick(dt,onPayment)},

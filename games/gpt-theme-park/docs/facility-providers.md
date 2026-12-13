@@ -17,6 +17,8 @@ For a new reportable need, call `ParkNeeds.registerServiceNeed({id,label,directi
 
 Accepted demand misses also record a negative visitor experience through the shared Needs API, using the same per-need 30-simulation-second deduplication. This is observational only and must not apply another mood penalty.
 
+An explicit early-service intent on a selected visitor trip allows admission above the urgency onset instead of the legacy threshold. All access, price, capacity and eligibility checks still apply; clear intent at admission or cancellation. Legacy direct admission and demand thresholds remain intact.
+
 Keep provider registration, routing and descriptor data out of the rendering loop. Store live bookings with the service engine. Keep durable settings on the existing building/save records.
 
 OPS-02 asset foundation: Staff Canteen (`staff_canteen`, 4×3, $950) and Staff Restroom (`staff_restroom`, 2×2, $450) are buildable staff-only shells in Facilities → Staff, using shared frontage, generic construction, model previews and saves. Both have descriptive need tags but no visitor `service`, `amenity`, staff rest or welfare activity definitions. Existing public toilets remain guest services. OPS-02 still owns functional staff-only occupancy, relief, routing and safe breaks. Do not use menu category Facility as an audience filter: the existing `staff-only` tag identifies employee-only assets; future shared eligibility must enforce it before destination selection and admission.

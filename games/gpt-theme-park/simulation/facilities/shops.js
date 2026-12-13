@@ -2,6 +2,7 @@
 // Shared shops use public paving for access, with counter service or indoor visits.
 const ParkShops=(()=>{
  const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('../visitors/behaviour-settings.js');
+ const Urgency=typeof ParkVisitorUrgency!=='undefined'?ParkVisitorUrgency:require('../visitors/urgency.js');
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('../visitors/needs.js');
  const M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js');
  const RouteChoice=typeof ParkRouteChoice!=='undefined'?ParkRouteChoice:require('../visitors/route-choice.js');
@@ -13,9 +14,9 @@ const ParkShops=(()=>{
    needThresholds.set(need,Math.min(needThresholds.get(need)??Infinity,effect.threshold));
   }
  }
- function wantsEffect(guest,service){
+ function wantsEffect(guest,service,early=false){
   for(const need in service.effects){
-   if(guest[need]>=service.effects[need].threshold)return true;
+   if(early?Urgency.earlyEligible(guest,need,service.effects[need].threshold):guest[need]>=service.effects[need].threshold)return true;
   }
   return false;
  }
@@ -40,13 +41,13 @@ const ParkShops=(()=>{
  const capacity=shop=>shop.build.visitCapacity??shop.def.capacity;
  const serviceSpeed=shop=>M.upgradeEffects.factor(shop.build,'serviceSpeedMultiplier');
  const duration=shop=>(shop.build.visitSeconds??shop.def.seconds)/serviceSpeed(shop);
- function canEnter(g,shop){
+ function canEnter(g,shop,early=g.earlyService===true){
   if(!shop?.access||M.isDown(shop.build)||M.constructing(shop.build)||g.money<price(shop)||!eligible(g,shop.def))return false;
   if(shop.def.indoor){
-   if(needDriven(shop.def)?!wantsEffect(g,shop.def):g.lastIndoorShop===shop.id)return false;
+   if(needDriven(shop.def)?!wantsEffect(g,shop.def,early):g.lastIndoorShop===shop.id)return false;
    return (!shop.line.length&&shop.indoorGuests.length<capacity(shop))||shop.line.length<queueCapacity(shop);
   }
-  return shop.line.length<capacity(shop)&&wantsEffect(g,shop.def);
+  return shop.line.length<capacity(shop)&&wantsEffect(g,shop.def,early);
  }
  function leaveShop(shop,g,waypoints){
   g.stage='shopExit';g.shopStep=0;g.shopWalk=[...waypoints,center(g.shopExit)];
@@ -131,10 +132,10 @@ const ParkShops=(()=>{
    indoorShops=[...next.values()].filter(shop=>shop.def.indoor&&!needDriven(shop.def));
   }
   // The same candidate/weight computation drives live selection and lab previews.
-  function serviceChoices(g,indoor=false){
+  function serviceChoices(g,indoor=false,early=g.earlyService===true){
    if(indoor&&!indoorShops.length)return [];
    const candidates=indoor?indoorShops:[...shops.values()].filter(shop=>!shop.def.indoor||needDriven(shop.def));
-   const choices=candidates.filter(shop=>canEnter(g,shop)&&(g.node===shop.access.entry||shop.route[g.node]>=0));
+   const choices=candidates.filter(shop=>canEnter(g,shop,early)&&(g.node===shop.access.entry||shop.route[g.node]>=0));
    const together=g.family&&choices.find(shop=>shop.def.tables?.length&&(shop.indoorGuests.some(other=>sameFamily(g,other))||shop.line.some(other=>sameFamily(g,other))));
    if(together)return [{shop:together,weight:1}];
    const quickPreference=indoor?0:Math.max(0,(g.personality?.activity??1)-1);
@@ -177,7 +178,7 @@ const ParkShops=(()=>{
   }
   function join(g,shop) {
    if(g.shopQuote!==undefined||g.stage==='shopExit'||!canEnter(g,shop)||g.node!==shop.access.entry)return false;
-   releaseBrowse(g);g.shopQuote=price(shop);
+   releaseBrowse(g);delete g.earlyService;g.shopQuote=price(shop);
    if(shop.def.indoor){
     g.shopId=shop.id;g.target=null;g.shopExit=shop.access.entry;
     if(!shop.line.length&&shop.indoorGuests.length<capacity(shop))enterIndoor(shop,g,random);
