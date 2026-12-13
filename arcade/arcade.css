@@ -165,3 +165,13 @@
  .recent-ideas-popover h3{font-size:14px;color:var(--accent);margin:0 0 7px}
 }
 /* nexus-responsive:arcade-html-17:start */@media(max-width:700px)/* nexus-responsive:arcade-html-17:end */{#game-ideas .ideas-history,.recent-ideas-dock{display:none!important}}
+
+/* Shared optional nested Ideas phases. */
+.ideas-subphases{margin-top:12px;border:1px solid var(--line);border-radius:var(--nexus-radius-8,8px);min-width:0}
+.ideas-subphase-toggle{cursor:pointer;padding:10px 12px;color:var(--accent);font-size:13px;font-weight:650;overflow-wrap:anywhere}
+.ideas-subphase-toggle:focus-visible,.ideas-subphase h5:focus{outline:var(--nexus-focus-width,2px) solid var(--accent);outline-offset:2px}
+.ideas-subphase-count{margin-left:8px;color:var(--muted);font-size:12px;font-weight:400}
+.ideas-subphase-list{display:grid;gap:8px;padding:0 8px 8px;min-width:0}
+.ideas-subphase{min-width:0;border-left:2px solid var(--line);padding:10px}
+.ideas-subphase .ideas-phase-head h5{margin:0;flex:1;min-width:0;font-size:14px;overflow-wrap:anywhere}
+.ideas-no-subphases{display:block;margin-top:8px;font-size:11px;color:var(--muted)}

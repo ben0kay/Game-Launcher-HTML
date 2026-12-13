@@ -9232,6 +9232,48 @@ const GAMES = [
             "title": "Idea 03 — Selected person POV camera",
             "items": [
               "Allow first-person viewing from any selected visitor or staff member, following their walking direction at appropriate eye height. Continue following the same person when they board, ride and disembark from an attraction; preserve simulation behavior, provide an easy exit to the previous camera view and handle departure or despawn safely."
+            ],
+            "subphases": [
+              {
+                "id": "pov-01",
+                "title": "POV-01 — Perspective camera foundation",
+                "items": [
+                  "Extend ParkCamera and ParkScene with a perspective mode alongside the unchanged orthographic mode. Implement correct projection, clipping, depth, screen projection and camera-dependent lighting; preserve title and management rendering.",
+                  "Preserve and restore the exact management camera state; test projection, shadow passes and desktop/mobile aspect ratios."
+                ]
+              },
+              {
+                "id": "pov-02",
+                "title": "POV-02 — Shared person tracking",
+                "items": [
+                  "Track one visitor or staff member by stable ID using existing position, heading, scale and standing/seated/wheelchair pose; derive eye height from shared character geometry and smooth heading changes.",
+                  "Exclude only the followed person's mesh, not their simulation. Handle hidden interiors with an activity overlay, departures, staff removal and park resets safely. No new save data."
+                ]
+              },
+              {
+                "id": "pov-03",
+                "title": "POV-03 — Attraction passenger integration",
+                "items": [
+                  "Consume existing passenger position, heading and rideBasis for boarding, seated motion and unloading; transform eye offsets using the seat basis and handle discontinuous transitions safely.",
+                  "Validate merry-go-round, Ferris wheel, Skyloop, custom Splash Ride and radial-wave ride families. Future rides inherit support via the shared passenger pose contract; document it in the building creation standard. No ride-ID camera rules or duplicate simulation."
+                ]
+              },
+              {
+                "id": "pov-04",
+                "title": "POV-04 — Interface and desktop/mobile controls",
+                "items": [
+                  "Add a POV action to visitor and staff inspectors and compact HUD with name, activity, recenter and exit. Suspend conflicting construction controls and overlays, restoring the previous view on exit or Escape.",
+                  "Support mouse drag and one-finger look-around, optional return to forward and wheel/pinch field-of-view adjustment. Preserve autonomous behavior, pause and speed controls."
+                ]
+              },
+              {
+                "id": "pov-05",
+                "title": "POV-05 — Comfort, polish and performance",
+                "items": [
+                  "Offer optional subtle walking bob, adjustable field of view and horizon stabilization, respecting motion preferences. Use perspective-aware culling and detail selection without rebuilding unrelated static meshes.",
+                  "Measure frame time and triangles on desktop and portrait mobile with representative crowds and rides. Test boarding, unloading, hidden interiors, departures, resets, save/load and management-view restoration; no extra simulation or camera render."
+                ]
+              }
             ]
           },
           {

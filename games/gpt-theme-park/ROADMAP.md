@@ -639,6 +639,37 @@ Rising construction walls (v0.5.74): shared reversible staggered temporary wall 
 
 Single building placement (v0.5.75): automatically return to park browsing after a successful new building, retaining continuous path/scenery placement and map marker shortcuts for ride setup.
 
+## Major Plan 5 — Expanded Park Life & Attractions (POV planning)
+
+The full ideas list remains in the Arcade catalogue. Idea 03 — Selected person POV camera contains five ordered, unimplemented subphases.
+
+### POV-01 — Perspective camera foundation
+
+- Extend ParkCamera and ParkScene with a perspective mode alongside the unchanged orthographic mode. Implement correct projection, clipping, depth, screen projection and camera-dependent lighting; preserve title and management rendering.
+- Preserve and restore the exact management camera state; test projection, shadow passes and desktop/mobile aspect ratios.
+
+### POV-02 — Shared person tracking
+
+- Track one visitor or staff member by stable ID using existing position, heading, scale and standing/seated/wheelchair pose; derive eye height from shared character geometry and smooth heading changes.
+- Exclude only the followed person's mesh, not their simulation. Handle hidden interiors with an activity overlay, departures, staff removal and park resets safely. No new save data.
+
+### POV-03 — Attraction passenger integration
+
+- Consume existing passenger position, heading and rideBasis for boarding, seated motion and unloading; transform eye offsets using the seat basis and handle discontinuous transitions safely.
+- Validate merry-go-round, Ferris wheel, Skyloop, custom Splash Ride and radial-wave ride families. Future rides inherit support via the shared passenger pose contract; document it in the building creation standard. No ride-ID camera rules or duplicate simulation.
+
+### POV-04 — Interface and desktop/mobile controls
+
+- Add a POV action to visitor and staff inspectors and compact HUD with name, activity, recenter and exit. Suspend conflicting construction controls and overlays, restoring the previous view on exit or Escape.
+- Support mouse drag and one-finger look-around, optional return to forward and wheel/pinch field-of-view adjustment. Preserve autonomous behavior, pause and speed controls.
+
+### POV-05 — Comfort, polish and performance
+
+- Offer optional subtle walking bob, adjustable field of view and horizon stabilization, respecting motion preferences. Use perspective-aware culling and detail selection without rebuilding unrelated static meshes.
+- Measure frame time and triangles on desktop and portrait mobile with representative crowds and rides. Test boarding, unloading, hidden interiors, departures, resets, save/load and management-view restoration; no extra simulation or camera render.
+
+Idea 04 (improved ride cameras) should reuse this foundation.
+
 ## Major Plan 6 — Graphics, Lighting & Visual Polish
 
 **Planned — documentation only** · `gpt-park-graphics-overhaul`

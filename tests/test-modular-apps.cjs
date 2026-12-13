@@ -10,9 +10,9 @@ const pages=[
 ];
 for(const [page,css,files] of pages){
  const h=read(page);assert(!/<style\b[^>]*>/.test(h),page+' inline CSS');assert(!/<script\s*>/.test(h),page+' inline script');
- const cssLink=h.indexOf('href="'+css+'?v='+(page==='recipes.html'?'nav09':'core06')+'"');assert(cssLink>h.indexOf('href="core/themes.css?v=1"'),page+' CSS order');
+ const cssLink=h.indexOf('href="'+css+'?v='+(page==='arcade.html'?'ideas-subphases01':page==='recipes.html'?'nav09':'core06')+'"');assert(cssLink>h.indexOf('href="core/themes.css?v=1"'),page+' CSS order');
  assert(read(css).length>100);
- const deferred=page==='arcade.html';let previous=h.indexOf(deferred?'<head>':'<body');for(const file of files){const version=file==='arcade/app.js'?'core08':file==='gps/app.js'?'route7':file==='kitchen/app.js'?'nav09':'core06';const tag='<script src="'+file+'?v='+version+'"'+(deferred?' defer':'')+'></script>',next=h.indexOf(tag);assert(next>previous,page+' script order '+file);assert.equal(h.split(tag).length,2);previous=next;new vm.Script(read(file),{filename:file});}
+ const deferred=page==='arcade.html';let previous=h.indexOf(deferred?'<head>':'<body');for(const file of files){const version=file==='arcade/art.js'?'deadgrid-gpt01':file.startsWith('arcade/')?'ideas-subphases01':file==='gps/app.js'?'route7':file==='kitchen/app.js'?'nav09':'core06';const tag='<script src="'+file+'?v='+version+'"'+(deferred?' defer':'')+'></script>',next=h.indexOf(tag);assert(next>previous,page+' script order '+file);assert.equal(h.split(tag).length,2);previous=next;new vm.Script(read(file),{filename:file});}
  assert(previous<h.indexOf(deferred?'</head>':'</body>'),page+' script placement');
 }
 const ctx=vm.createContext({});for(const f of ['arcade/catalog.js','arcade/art.js'])new vm.Script(read(f)).runInContext(ctx);

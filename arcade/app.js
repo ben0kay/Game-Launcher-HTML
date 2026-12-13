@@ -169,6 +169,8 @@ function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=
 function save(){try{localStorage.setItem(key,JSON.stringify([...favourites]));}catch{}}
 function drawFilters(games){const categories=visibleCategories(games);if(!categories.includes(category))category="All"; $("filters").replaceChildren(...categories.map(c=>{const b=el("button","chip",c==="Favourites"?"★ Favourites":c);b.type="button";b.setAttribute("aria-pressed",String(c===category));b.addEventListener("click",()=>{category=c;render();});return b;}));}
 function validIdeaPhase(p){return p&&typeof p.title==="string"&&Array.isArray(p.items)&&p.items.length&&p.items.every(x=>typeof x==="string"&&x.trim());}
+function ideaChildren(phase){return Array.isArray(phase?.subphases)?phase.subphases.filter(validIdeaPhase):[];}
+function ideaPhaseEntries(phases,parents=[]){return phases.flatMap(phase=>[{phase,parents},...ideaPhaseEntries(ideaChildren(phase),[...parents,phase])]);}
 function ideaPaths(g){
  const raw=Array.isArray(g.ideas)?g.ideas:[], paths=[], legacy=raw.filter(validIdeaPhase);
  for(const p of raw){if(!p||typeof p.title!=="string"||!Array.isArray(p.phases))continue;const phases=p.phases.filter(validIdeaPhase);if(phases.length)paths.push({...p,phases});}
@@ -205,23 +207,24 @@ const ideasProgressKey="bens-arcade-ideas-progress-v1";
 let ideasDone=new Set();
 function readIdeasProgress(){try{const raw=JSON.parse(localStorage.getItem(ideasProgressKey)||"[]");if(Array.isArray(raw))ideasDone=new Set(raw.filter(x=>typeof x==="string"));}catch{}}
 readIdeasProgress();
-function ideaPhaseKey(g,path,phase){return JSON.stringify([g.id,path.id||path.title,phase.id||phase.title]);}
-function phaseDone(g,path,phase){return ideasDone.has(ideaPhaseKey(g,path,phase));}
-function setIdeasDone(g,path,phases,done){
- readIdeasProgress();for(const phase of phases){const k=ideaPhaseKey(g,path,phase);if(done)ideasDone.add(k);else ideasDone.delete(k);}
+function ideaPhaseKey(g,path,phase,parents=[]){return JSON.stringify([g.id,path.id||path.title,...parents.map(p=>p.id||p.title),phase.id||phase.title]);}
+function phaseDone(g,path,phase,parents=[]){return ideasDone.has(ideaPhaseKey(g,path,phase,parents));}
+function setIdeasDone(g,path,phases,done,parents=[],includeChildren=false){
+ const entries=includeChildren?ideaPhaseEntries(phases,parents):phases.map(phase=>({phase,parents}));
+ readIdeasProgress();for(const x of entries){const k=ideaPhaseKey(g,path,x.phase,x.parents);if(done)ideasDone.add(k);else ideasDone.delete(k);}
  try{localStorage.setItem(ideasProgressKey,JSON.stringify([...ideasDone]));}catch{$("ideas-status").textContent="Progress could not be saved; changes are available for this session only.";}
  if(ideasRefreshProgress)ideasRefreshProgress();
 }
-function ideaProgress(g,path){return path.phases.filter(p=>phaseDone(g,path,p)).length;}
+function ideaProgress(g,path){return ideaPhaseEntries(path.phases).filter(x=>phaseDone(g,path,x.phase,x.parents)).length;}
 function ideaPreamble(path,g){
  const standard=typeof path?.preamble==="string"&&path.preamble.trim()?path.preamble:IDEAS_PREAMBLE;
  const prefix=typeof g?.ideasInstructionPrefix==="string"?g.ideasInstructionPrefix.trim():"";
  return prefix?prefix+"\n\n"+standard:standard;
 }
-function ideaPrompt(g,phase,path){return ideaPreamble(path,g)+"\n\nGame: "+g.title+(path?"\nExpansion: "+path.title:"")+"\n\n"+phase.title+"\n\n"+phase.items.map(item=>"- "+item).join("\n");}
+function ideaPrompt(g,phase,path,parents=[]){return ideaPreamble(path,g)+"\n\nGame: "+g.title+(path?"\nExpansion: "+path.title:"")+(parents.length?"\nParent phase: "+parents.map(p=>p.title).join(" / "):"")+"\n\n"+phase.title+"\n\n"+phase.items.map(item=>"- "+item).join("\n");}
 function clearIdeaCopy(){ideasView++;$("ideas-status").textContent="";$("ideas-fallback").hidden=true;$("ideas-fallback").value="";}
-async function copyIdea(g,phase,button,path){
- const prompt=ideaPrompt(g,phase,path),fallback=$("ideas-fallback"),status=$("ideas-status"),view=ideasView;
+async function copyIdea(g,phase,button,path,parents=[]){
+ const prompt=ideaPrompt(g,phase,path,parents),fallback=$("ideas-fallback"),status=$("ideas-status"),view=ideasView;
  fallback.hidden=true;status.textContent="";
  try{if(!navigator.clipboard||!navigator.clipboard.writeText)throw new Error("Clipboard unavailable");await navigator.clipboard.writeText(prompt);if(view!==ideasView)return;button.textContent="Copied ✓";status.textContent=phase.title+" copied, including the standard instruction.";}
  catch{if(view!==ideasView)return;fallback.value=prompt;fallback.hidden=false;fallback.focus();fallback.select();status.textContent="Clipboard unavailable. Select and copy the complete prompt below.";}
@@ -231,7 +234,7 @@ function renderIdeaPaths(g,restoreFocus=false){
  $("ideas-description").textContent="Choose a major expansion path to see its proposed development phases and implementation progress.";
  const paths=ideaPaths(g);
  const buttons=paths.map((path,i)=>{
-  const count=ideaProgress(g,path),total=path.phases.length,complete=count===total;
+  const count=ideaProgress(g,path),total=ideaPhaseEntries(path.phases).length,complete=count===total;
   const btn=el("button","ideas-path"+(complete?" ideas-complete":""));btn.type="button";btn.setAttribute("aria-label",path.title+", "+count+" of "+total+" implemented");
   btn.append(el("strong","",path.title),el("span","ideas-path-count",complete?"✓ Implemented":count+"/"+total+" implemented →"));
   if(path.description)btn.append(el("span","small",path.description));
@@ -240,9 +243,26 @@ function renderIdeaPaths(g,restoreFocus=false){
  $("ideas-list").replaceChildren(...(buttons.length?buttons:[el("p","small","No expansion plans have been authored for this game yet.")]));
  $("game-ideas").scrollTop=0;if(restoreFocus&&buttons[ideasLastPath])buttons[ideasLastPath].focus();
 }
-function makeIdeaCheck(g,path,phase,where){
- const check=el("input","ideas-check");check.type="checkbox";check.checked=phaseDone(g,path,phase);check.setAttribute("aria-label","Mark "+phase.title+" implemented ("+where+")");
- check.addEventListener("change",()=>setIdeasDone(g,path,[phase],check.checked));return check;
+function makeIdeaCheck(g,path,phase,where,parents=[]){
+ const check=el("input","ideas-check");check.type="checkbox";check.checked=phaseDone(g,path,phase,parents);check.setAttribute("aria-label","Mark "+phase.title+" implemented ("+where+")");
+ check.addEventListener("change",()=>setIdeasDone(g,path,[phase],check.checked,parents));return check;
+}
+// Shared recursive phase cards, with native keyboard-accessible disclosure.
+function renderIdeaPhaseCard(g,path,phase,i,controls,parents=[],id="ideas-phase-"+i){
+ const section=el("section","info-group ideas-phase"+(parents.length?" ideas-subphase":"")),head=el("div","ideas-phase-head"),title=el(parents.length?"h5":"h4","",phase.title),copy=el("button","btn","Copy phase prompt");
+ section.id=id;title.tabIndex=-1;copy.type="button";copy.setAttribute("aria-label","Copy prompt for "+phase.title);copy.addEventListener("click",()=>copyIdea(g,phase,copy,path,parents));
+ const tools=el("div","ideas-phase-tools"),label=el("label","ideas-check-label"),check=makeIdeaCheck(g,path,phase,"phase",parents),doneLabel=el("span","ideas-done-label"),top=el("button","btn ideas-top","↑ Index");
+ top.type="button";top.addEventListener("click",()=>{$("ideas-index").scrollIntoView({block:"start",behavior:"instant"});$("ideas-index-list").children[i]?.querySelector("button")?.focus({preventScroll:true});});
+ label.append(check,el("span","","Implemented"));tools.append(label,doneLabel,copy,top);head.append(title,tools);
+ const ul=el("ul");ul.append(...phase.items.map(item=>el("li","",item)));section.append(head,ul);
+ const control={phase,parents,section,check,doneLabel,row:null,indexCheck:null,subCount:null};controls.push(control);
+ const children=ideaChildren(phase);
+ if(children.length){
+  const details=el("details","ideas-subphases"),summary=el("summary","ideas-subphase-toggle"),count=el("span","ideas-subphase-count"),body=el("div","ideas-subphase-list");
+  summary.append(el("span","","Subphases"),count);details.append(summary,body);section.append(details);control.subCount=count;
+  children.forEach((child,j)=>body.append(renderIdeaPhaseCard(g,path,child,i,controls,[...parents,phase],id+"-"+j).section));
+ }else if(!parents.length){const empty=el("span","ideas-no-subphases","No subphases");section.append(empty);}
+ return {section,title,control};
 }
 function renderIdeaPhases(g,path){
  clearIdeaCopy();ideasActivePath=path;$("ideas-navigation").hidden=false;$("ideas-intro").hidden=false;$("ideas-progress").hidden=false;$("ideas-index").hidden=false;$("ideas-path-title").textContent=path.title;
@@ -250,22 +270,20 @@ function renderIdeaPhases(g,path){
  $("ideas-preamble").textContent=ideaPreamble(path,g);
  const sections=[],rows=[],controls=[];
  path.phases.forEach((phase,i)=>{
-  const section=el("section","info-group ideas-phase"),head=el("div","ideas-phase-head"),title=el("h4","",phase.title),copy=el("button","btn","Copy phase prompt");
-  section.id="ideas-phase-"+i;title.tabIndex=-1;copy.type="button";copy.setAttribute("aria-label","Copy prompt for "+phase.title);copy.addEventListener("click",()=>copyIdea(g,phase,copy,path));
-  const tools=el("div","ideas-phase-tools"),label=el("label","ideas-check-label"),check=makeIdeaCheck(g,path,phase,"phase"),doneLabel=el("span","ideas-done-label"),top=el("button","btn ideas-top","↑ Index");
-  top.type="button";top.addEventListener("click",()=>{$("ideas-index").scrollIntoView({block:"start",behavior:"instant"});const link=$("ideas-index-list").children[i]?.querySelector("button");if(link)link.focus({preventScroll:true});});
-  label.append(check,el("span","","Implemented"));tools.append(label,doneLabel,copy,top);head.append(title,tools);
-  const ul=el("ul");ul.append(...phase.items.map(item=>el("li","",item)));section.append(head,ul);sections.push(section);
+  const {section,title,control}=renderIdeaPhaseCard(g,path,phase,i,controls);sections.push(section);
   const row=el("div","ideas-index-row"),indexCheck=makeIdeaCheck(g,path,phase,"index"),link=el("button","ideas-index-link",phase.title);
   link.type="button";link.setAttribute("aria-controls",section.id);link.addEventListener("click",()=>{title.focus({preventScroll:true});section.scrollIntoView({block:"start",behavior:"instant"});});row.append(indexCheck,link);rows.push(row);
-  controls.push({phase,section,row,check,indexCheck,doneLabel});
+  Object.assign(control,{row,indexCheck});
  });
  $("ideas-list").replaceChildren(...sections);$("ideas-index-list").replaceChildren(...rows);
  ideasRefreshProgress=()=>{
-  const count=ideaProgress(g,path),total=path.phases.length,pct=Math.round(count/total*100),all=$("ideas-complete-all");
+  const count=ideaProgress(g,path),total=ideaPhaseEntries(path.phases).length,pct=Math.round(count/total*100),all=$("ideas-complete-all");
   all.checked=count===total;all.indeterminate=count>0&&count<total;$("ideas-progress-label").textContent=count+" of "+total+" phases implemented"+(count===total?" — Plan complete ✓":"");
   $("ideas-progress-fill").style.width=pct+"%";$("ideas-progress-track").setAttribute("aria-valuenow",String(pct));
-  for(const x of controls){const done=phaseDone(g,path,x.phase);x.check.checked=done;x.indexCheck.checked=done;x.section.classList.toggle("ideas-complete",done);x.row.classList.toggle("ideas-complete",done);x.doneLabel.textContent=done?"✓ Done":"";}
+  for(const x of controls){
+    const done=phaseDone(g,path,x.phase,x.parents);x.check.checked=done;if(x.indexCheck)x.indexCheck.checked=done;x.section.classList.toggle("ideas-complete",done);x.row?.classList.toggle("ideas-complete",done);x.doneLabel.textContent=done?"✓ Done":"";
+    if(x.subCount){const nested=ideaPhaseEntries(ideaChildren(x.phase),[...x.parents,x.phase]);const n=nested.filter(y=>phaseDone(g,path,y.phase,y.parents)).length;x.subCount.textContent=n+"/"+nested.length+" implemented";}
+   }
  };
  ideasRefreshProgress();$("game-ideas").scrollTop=0;$("ideas-path-title").focus();
 }
@@ -286,7 +304,7 @@ function openIdeas(g,resume=false){
  requestAnimationFrame(()=>{if(dialog.open&&ideasGame?.id===g.id&&ideasView===view)dialog.scrollTop=restore;});
  renderRecentIdeas();
 }
-$("ideas-complete-all").addEventListener("change",()=>{if(ideasGame&&ideasActivePath)setIdeasDone(ideasGame,ideasActivePath,ideasActivePath.phases,$("ideas-complete-all").checked);});
+$("ideas-complete-all").addEventListener("change",()=>{if(ideasGame&&ideasActivePath)setIdeasDone(ideasGame,ideasActivePath,ideasActivePath.phases,$("ideas-complete-all").checked,[],true);});
 $("ideas-back").addEventListener("click",()=>{if(ideasGame)renderIdeaPaths(ideasGame,true);});
 $("ideas-close").addEventListener("click",()=>{rememberIdeasView();$("game-ideas").close();});
 $("game-ideas").addEventListener("cancel",rememberIdeasView);
