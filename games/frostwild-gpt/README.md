@@ -10,7 +10,7 @@ Desktop-only first-person WebGL open-world prototype. Arrow keys/WASD walk, Shif
 - world/locations.js is an empty authoritative registry with vegetation exclusion hook for future authored settlements.
 
 ## Equipment
-- Eight slots, iron sword in slot 1, empty hand in others. Timed slash and overhead poses cannot overlap; switching or pausing cancels attacks. Camera-space mesh is uploaded once and rendered separately in one draw; no enemies, hit detection or inventory persistence. Existing movement rules are unchanged, including uphill traversal.
+- Eight slots, iron sword in slot 1, empty hand in others. Timed slash and overhead poses cannot overlap; switching or pausing cancels attacks. The long double-edged blade has a central fuller, beveled edges and a right-side resting stance. Independent pitch, yaw and roll align the cutting edge with the horizontal and overhead attack arcs. Camera-space mesh is uploaded once and rendered separately in one draw; no enemies, hit detection or inventory persistence. Existing movement rules are unchanged, including uphill traversal.
 
 ## Ownership
 core/ config/platform; world/ terrain/grid/placements/collision/locations; simulation/ player; rendering/ chunks, LOD, worker, stream, shaders, WebGL; input/ desktop controls; ui/ menu/HUD/map/styles; content/ releases; app.js lifecycle.

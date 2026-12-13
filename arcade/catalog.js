@@ -10305,7 +10305,7 @@ const GAMES = [
     "roadmapPath": "games/frostwild-gpt/ROADMAP.md",
     "guidePath": "games/frostwild-gpt/AGENTS.md",
     "theme": "frostwild-gpt",
-    "updatedAt": "2026-12-13T19:23:00Z",
+    "updatedAt": "2026-12-13T20:35:00Z",
     "summary": "Explore a deterministic 2.048 × 2.048 kilometre wilderness with rolling hills, rare mountains and trails. Practice two sword attacks using an eight-slot hotbar. Nearby chunks stream with three scenery LODs. Desktop only; no enemies, damage, quests or settlements yet.",
     "infoStats": [
       {
@@ -10332,7 +10332,7 @@ const GAMES = [
       {
         "title": "Equipment",
         "items": [
-          "Iron sword — Left click slashes; middle click performs a slower overhead strike.",
+          "Iron sword — Long double-edged blade with a fuller, right-hand stance, broad left-click slash and edge-aligned middle-click overhead strike.",
           "Hotbar — Eight slots selected with keys 1–8; select an empty slot to lower the sword."
         ]
       },

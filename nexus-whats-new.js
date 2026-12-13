@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-13-frostwild-longsword-polish","date":"2026-12-13","area":"Arcade","summary":"Frostwild GPT v0.3.1 lengthens the sword, shifts its resting stance right and improves the sweeping and overhead attack animations.","href":"games/frostwild-gpt/index.html"},
   {"id":"2026-12-13-railfront-driving","date":"2026-12-13","area":"Arcade","summary":"Railfront GPT v0.3.0 adds interactive locomotive controls, fixed-step traction and gradual braking, a consist-mass foundation and working analogue/digital cab instruments.","href":"arcade.html"},
   {"id":"2026-12-13-metrogrid-smart-junctions","date":"2026-12-13","area":"Arcade","summary":"Metrogrid GPT v0.1.6 adds smart right-hand turn markings, automatic minor-road stop signs, configurable junction controls and shared movement/admission foundations.","href":"arcade.html"},
   {"id":"2026-12-13-railfront-naturalistic-visuals","date":"2026-12-13","area":"Arcade","summary":"Railfront GPT v0.2.0 replaces basic blocky visuals with smoother terrain, mipmapped grass and gravel, organic trees, atmospheric lighting and a more detailed locomotive cab.","href":"arcade.html"},

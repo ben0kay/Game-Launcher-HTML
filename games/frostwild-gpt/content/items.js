@@ -1,9 +1,12 @@
 'use strict';
 (function(F){
 // Stable item IDs and timed action profiles; future weapons can supply other actions.
+// Pose: time, horizontal screen fraction (NDC), grip Y, depth, pitch, yaw, blade roll.
+// Pitch turns the tip forward/down, yaw sweeps horizontally, roll aligns the cutting edge.
+const ready=Object.freeze([.69,-.55,1.05,.48,.12,.22]);
 const attacks=Object.freeze({
- slash:Object.freeze({duration:.54,poses:[[0,0,0,0,0],[.16,-.12,.08,-.38,-.78],[.23,-.62,.10,.15,1.58],[.38,-.38,-.12,.18,1.10],[.54,0,0,0,0]]}),
- overhead:Object.freeze({duration:.79,poses:[[0,0,0,0,0],[.30,-.12,.35,-1.22,.08],[.40,-.18,-.10,1.18,-.22],[.55,-.08,-.20,.65,-.12],[.79,0,0,0,0]]})
+ slash:Object.freeze({duration:.70,poses:[[0,...ready],[.18,.80,-.37,.95,1.18,1.12,.05],[.40,-.49,-.36,1.08,1.20,-1.22,.05],[.46,-.43,-.49,.99,1.27,-1.31,.13],[.70,...ready]]}),
+ overhead:Object.freeze({duration:.86,poses:[[0,...ready],[.30,.38,.31,1.10,-.24,.04,-Math.PI/2],[.51,.27,-.27,1.16,2.15,.04,-Math.PI/2],[.60,.29,-.38,1.04,2.26,.10,-1.35],[.86,...ready]]})
 });
-F.items=Object.freeze({records:Object.freeze({'iron-sword':Object.freeze({id:'iron-sword',name:'Iron sword',icon:'sword',model:'iron-sword',actions:Object.freeze({primary:'slash',secondary:'overhead'})})}),attacks,slots:8});
+F.items=Object.freeze({records:Object.freeze({'iron-sword':Object.freeze({id:'iron-sword',name:'Iron sword',icon:'sword',model:'iron-sword',actions:Object.freeze({primary:'slash',secondary:'overhead'})})}),attacks,ready,slots:8});
 })(globalThis.Frost);

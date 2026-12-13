@@ -3,6 +3,7 @@
 - FROST-01A — Prototype audit: organized subsystem files, frustum chunks, bounded geometry/resolution, terrain-aligned contact, spatial collision, shader precision, pause/context lifecycle and focused regression tests. Implemented; browser/device acceptance pending.
 - FROST-01B — Desktop open-world foundation: 2048 m terrain, bounded worker streaming, three scenery LODs, spatial collision, map and location registry. Implemented; hardware acceptance pending.
 - FROST-01C — Sword and equipment foundation: eight-slot hotbar, first-person iron sword, slash and overhead animation. Implemented; browser/device acceptance pending. No enemies or damage.
+- FROST-01C.1 — Sword presentation refinement: longer blade, right-side idle stance, broad horizontal slash and edge-aligned overhead strike. Implemented; visual/device acceptance pending.
 - FROST-02A — Alpine terrain: rare deterministic mountain regions, slope/elevation rock and snow blends, alpine vegetation thinning. Implemented; browser/device acceptance pending.
 - FROST-02 — Terrain and vegetation refinement: varied tree silhouettes, snow coverage, terrain detail and GPU performance measurements.
 - FROST-03 — Exploration landmarks: trails, ruins and reusable scenery placement/collision.
