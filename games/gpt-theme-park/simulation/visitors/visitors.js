@@ -145,7 +145,8 @@ const ParkVisitors=(()=>{
   const sceneryInfluence=SceneryInfluence.create(M);
   let net=graph([]),guests=[],serial=0,spawnClock=0,arrivals=0,departures=0,activeCap=cap;
   const walking=Walking.create(center,M.TILE);
-  let randomRoutes=true,profileCursor=0;
+  let randomRoutes=true,profileCursor=0,routineHz=0;
+  const routineMetrics={calls:0,flushes:0,deferred:0};
   const rnd=(lo,hi)=>lo+(hi-lo)*random(),pick=a=>a[Math.min(a.length-1,Math.floor(random()*a.length))];
   function make(root,assignedAge){
    const gender=random()<.5?'male':'female',age=assignedAge??Math.floor(rnd(...Balance.arrival.age));
@@ -236,6 +237,8 @@ const ParkVisitors=(()=>{
    return active?.headingStage===g.stage?active.publicRoute?.(g):null;
   }
   function chooseNext(g){
+   // Decisions use needs accrued through the current movement step.
+   if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);
    chooseNextBase(g);
    // Only replace a canonical next hop chosen by a public route. Never change
    // wandering, service-owned targets, or a segment already being traversed.
@@ -297,6 +300,7 @@ const ParkVisitors=(()=>{
    lastDeparture={id:g.id,reason,mood:Math.round(g.mood),visitSeconds:Math.round(g.visitTime)};
   }
   function checkDeparture(g,dt,open,activity){
+   if(routineHz&&g.routineNeeds?.elapsed>0&&(!open||g.departureReason||g.visitTime+dt-g.lastDepartureCheck+1e-6>=departureInterval(g,open,balance)))Needs.flushRoutine(g);
    g.visitTime+=dt;
    const need=criticalNeed(g,balance.criticalThreshold);
    g.criticalFor=need?(g.criticalNeed===need?g.criticalFor:0)+dt:0;
@@ -307,8 +311,11 @@ const ParkVisitors=(()=>{
    const service=activity?.departureService?.(g)??null;
    g.departureReason=departureDecision(g,service,open,random,balance);
   }
-  function step(dt,prof,detailed=false){
+  function step(dt,prof,detailed=false,requestedHz=0){
    if(!Number.isFinite(dt)||dt<=0)return;dt=Math.min(dt,.25);
+   routineMetrics.calls=0;routineMetrics.flushes=0;routineMetrics.deferred=0;
+   // Flush before providers run when the owner changes or restores a mode.
+   if(routineHz!==requestedHz){if(routineHz)for(const g of guests){Needs.flushRoutine(g);g.routineNeeds=null}routineHz=requestedHz;}
    const arrivalMark=prof?.mark();
    demand.advance(dt);
    const open=parkOpen();
@@ -339,7 +346,16 @@ const ParkVisitors=(()=>{
     let activity=activities.forStage(g.stage);
     const needsProfile=activity?activity.needsProfile?.(g)??null:g.stage==='wandering'?'walking':null;
     detail?.end('visitorTimers',detailMark);detailMark=detail?.mark();
-    if(needsProfile!==null)Needs.tick(g,dt,needsProfile,needsProfile==='walking'&&g.inside&&g.sceneryAppreciation>0?sceneryInfluence.at(g.x,g.z):0);
+    const scenery=needsProfile==='walking'&&g.inside&&g.sceneryAppreciation>0?sceneryInfluence.at(g.x,g.z):0;
+    if(routineHz&&g.stage==='wandering'&&g.inside&&needsProfile==='walking'){
+     // Critical need timing remains per-step near the departure threshold.
+     const threshold=balance.criticalThreshold-2;
+     const urgent=!open||!!g.departureReason||g.hunger>=threshold||g.thirst>=threshold||g.toilet>=threshold;
+     Needs.accumulateRoutine(g,dt,routineHz,scenery,urgent,routineMetrics);
+    }else{
+     if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);
+     if(needsProfile!==null){Needs.tick(g,dt,needsProfile,scenery);if(prof)routineMetrics.calls++}
+    }
     detail?.end('visitorNeeds',detailMark);detailMark=detail?.mark();
     if(g.inside)checkDeparture(g,dt,open,activity);
     if(g.departureReason){
@@ -358,7 +374,7 @@ const ParkVisitors=(()=>{
      g.turnWait-=dt;if(g.turnWait<=0)chooseNext(g);
     }
     move(g,dt);detail?.end('visitorMove',detailMark);detailMark=detail?.mark();
-    g.thinkIn-=dt;if(g.thinkIn<=0){g.thinkIn=rnd(.9,1.8);g.thought=thought(g)}
+    g.thinkIn-=dt;if(g.thinkIn<=0){if(routineHz&&g.routineNeeds?.elapsed>0)Needs.flushRoutine(g);g.thinkIn=rnd(.9,1.8);g.thought=thought(g)}
     detail?.end('visitorThought',detailMark);
    }
    prof?.end('visitorLoop',loopMark);
@@ -367,9 +383,9 @@ const ParkVisitors=(()=>{
    // Check the final population rather than relying solely on movement events.
    if(guests.some(g=>g.stage==='gone'))guests=guests.filter(g=>{if(g.stage!=='gone')return true;onVisitorRemoved?.(g);return false});
    prof?.end('visitorCleanup',cleanupMark);
-   prof?.count?.('visitorSteps',1);prof?.count?.('visitorUpdates',processed);prof?.count?.('visitorSampledPeople',sampled);
+   prof?.count?.('visitorSteps',1);prof?.count?.('visitorUpdates',processed);prof?.count?.('visitorSampledPeople',sampled);prof?.count?.('visitorNeedsCalls',routineMetrics.calls);prof?.count?.('visitorNeedsFlushes',routineMetrics.flushes);prof?.count?.('visitorNeedsDeferred',routineMetrics.deferred);
   }
-  function tick(dt,prof,varyRoutes=true,detailed=false){randomRoutes=varyRoutes!==false;for(let left=Math.min(dt,1.5);left>1e-6;){const slice=Math.min(.1,left);step(slice,prof,detailed);left-=slice}}
+  function tick(dt,prof,varyRoutes=true,detailed=false,needsHz=0){randomRoutes=varyRoutes!==false;const requestedHz=Balance.routineNeedsHz(needsHz);for(let left=Math.min(dt,1.5);left>1e-6;){const slice=Math.min(.1,left);step(slice,prof,detailed,requestedHz);left-=slice}}
   function stats(){let inside=0,mood=0;for(const g of guests)if(g.inside){inside++;mood+=g.mood}return {inside,arrivals,departures,departureReasons:{...departureReasons},lastDeparture:lastDeparture&&{...lastDeparture},finalMood:departures?Math.round(departureMood/departures):null,mood:inside?Math.round(mood/inside):null}}
   return {get tuning(){return tuning},setTuning,previewVisitor,prepareVisitorPreview,queueRideOptions,previewQueue,registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,facilities,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route,(key)=>walking.point(g,key,net,spreadWalking(g)),(route,key)=>RouteChoice.choose(route,key,g.id,randomRoutes&&publicRoute(g)===route)),get guests(){return guests},get network(){return net}};
  }

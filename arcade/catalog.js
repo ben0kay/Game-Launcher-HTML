@@ -9722,7 +9722,8 @@ const GAMES = [
                 "id": "found-04d",
                 "title": "FOUND-04D — Experimental staggered brain updates",
                 "items": [
-                  "Only after A–C measurements, prototype optional simulation-time staggered routine needs (10–20 Hz) and routine destination reconsideration (4–6 Hz maximum) in existing debug diagnostics. Keep movement, critical transitions, queue/admission/boarding/service events immediate; account for elapsed time, activity transitions and service effects. Preserve existing thought/departure timers. Default unchanged until controlled behavior and performance tests justify adoption."
+                  "D.1 — Owner-approved experimental Debug selector: Original (every simulation step, default), 20 Hz, 10 Hz and 5 Hz for ordinary wandering visitor needs. Stagger by stable visitor ID and simulation elapsed time. Preserve full-rate movement, staff, facility profiles, service/ride effects, thought and departure timers, and decision rules. Flush pending walking needs before decisions, thoughts, due departure checks, activity/profile changes, shared needs events and mode changes; use weighted scenery exposure. Keep urgent needs near the critical threshold and closed-park behavior responsive. Report actual needs calls, flushes and deferred updates.",
+                  "D.2 — Defer any routine destination reconsideration throttling until D.1 device captures and gameplay checks justify it; preserve immediate critical events, queue/admission/boarding/service transitions and existing provider ownership. No permanent frequency change until FOUND-04E validation."
                 ]
               },
               {

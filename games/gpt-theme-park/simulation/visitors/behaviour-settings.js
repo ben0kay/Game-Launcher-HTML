@@ -24,6 +24,9 @@ const ParkVisitorBalance=(()=>{
   staffResting:{needRate:.12,staminaRate:5,moodRecovery:.45}
  };
  const rates={hunger:.68,thirst:.95,toilet:.60};
+ // 0 preserves the original every-step needs integration.
+ const routineNeedsHzOptions=[0,20,10,5];
+ const routineNeedsHz=value=>routineNeedsHzOptions.includes(value)?value:0;
  const needs={
   comfortable:55,uncomfortable:65,recovery:.30,discomfort:.026,
   boredomThreshold:40,boredomRate:.010,waitGrace:8,waitRate:.050,maxWaitPenalty:.75
@@ -70,6 +73,6 @@ const ParkVisitorBalance=(()=>{
   const nextQueue={...queue};for(const [key,rule] of Object.entries(queueFields))nextQueue[key]=bounded(raw?.queue,key,rule,queue[key]);
   return deepFreeze({ageProfiles:nextAge,decisions:nextDecisions,queue:nextQueue,urgency:normalizeUrgency(raw?.urgency)});
  }
- return deepFreeze({ageProfiles,visit:visitBalance,needProfiles:profiles,rates,needs,events,paceProfiles,queue,queueChances:chances,urgency,urgencyKnots,normalizeUrgency,decisions,personality,arrival,ageFields,decisionFields,queueFields,normalizeTuning});
+ return deepFreeze({routineNeedsHzOptions,routineNeedsHz,ageProfiles,visit:visitBalance,needProfiles:profiles,rates,needs,events,paceProfiles,queue,queueChances:chances,urgency,urgencyKnots,normalizeUrgency,decisions,personality,arrival,ageFields,decisionFields,queueFields,normalizeTuning});
 })();
 if(typeof module!=='undefined')module.exports=ParkVisitorBalance;

@@ -33,6 +33,7 @@ const ParkNeeds=(()=>{
  const above=(value,threshold)=>Math.max(0,value-threshold);
 
  function applyEvent(guest,{moodBonus=0,visitRelief=0,resetVisit=false},experience=null){
+  if(guest.routineNeeds?.elapsed>0)flushRoutine(guest);
   const before=guest.mood;
   if(moodBonus)guest.mood=clamp(guest.mood+moodBonus);
   if(resetVisit||visitRelief){
@@ -43,6 +44,7 @@ const ParkNeeds=(()=>{
  }
 
  function relieve(guest,need,amount){
+  if(guest.routineNeeds?.elapsed>0)flushRoutine(guest);
   const service=services.get(need);
   if(service&&Number.isFinite(guest[need])&&Number.isFinite(amount))
    guest[need]=clamp(guest[need]+amount*service.direction);
@@ -75,6 +77,29 @@ const ParkNeeds=(()=>{
   guest.mood=clamp(guest.mood+moodRate*dt);
  }
 
- return {applyEvent,remember:Memories.record,relieve,tick,walkingPace,events,registerServiceNeed,serviceNeed:id=>services.get(id),serviceNeeds:()=>[...services.values()]};
+ // Experiment only: accumulate ordinary wandering time, never facility activity.
+ // No saved state, RNG, delayed service events, or per-frame queue allocations.
+ function flushRoutine(guest){
+  const pending=guest.routineNeeds;
+  if(!pending||pending.elapsed<=0)return false;
+  const dt=pending.elapsed,scenery=pending.scenery/dt;
+  pending.elapsed=0;pending.scenery=0;
+  tick(guest,dt,'walking',scenery);
+  pending.metrics.calls++;pending.metrics.flushes++;
+  return true;
+ }
+ function accumulateRoutine(guest,dt,hz,scenery,force,metrics){
+  let pending=guest.routineNeeds;
+  if(!pending){
+   // Stable, evenly distributed initial phases, independent of rendering and RNG.
+   const phase=((guest.id%64+64)%64+1)/64;
+   pending=guest.routineNeeds={elapsed:0,scenery:0,remaining:phase/hz,metrics};
+  }
+  pending.elapsed+=dt;pending.scenery+=scenery*dt;pending.remaining-=dt;
+  const due=pending.remaining<=1e-9;
+  if(due){const period=1/hz;pending.remaining+=period*Math.max(1,Math.floor(-pending.remaining/period)+1);}
+  if(force||due)flushRoutine(guest);else metrics.deferred++;
+ }
+ return {applyEvent,remember:Memories.record,relieve,tick,walkingPace,events,registerServiceNeed,serviceNeed:id=>services.get(id),serviceNeeds:()=>[...services.values()],flushRoutine,accumulateRoutine};
 })();
 if(typeof module!=='undefined')module.exports=ParkNeeds;

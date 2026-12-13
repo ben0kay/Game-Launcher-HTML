@@ -50,3 +50,63 @@ assert.deepEqual([capture(false),capture(true),needsCapture()],expected);
 assert.deepEqual(capture(true,true),expected[1],'coarse profiling does not alter visitor behavior');
 assert.deepEqual(capture(true,true,true),expected[1],'detailed profiling does not alter visitor behavior');
 console.log('FOUND-04 seeded isolated visitor, transport membership and shared needs parity passed.');
+
+ 
+// FOUND-04D: the selectable experiment only defers routine walking needs.
+const {V,N,B}=modules();
+const fresh=id=>({id,stage:'wandering',hunger:20,thirst:25,toilet:15,stamina:85,mood:70,boredom:0,elapsed:0,patience:60,needPace:.65,personality:{appetite:1.1,staminaUse:1.2,recovery:.8},sceneryAppreciation:.35});
+const metrics=()=>({calls:0,flushes:0,deferred:0});
+const near=(a,b,tolerance=1e-8)=>assert(Math.abs(a-b)<tolerance,`${a} vs ${b}`);
+assert.deepEqual(Array.from(B.routineNeedsHzOptions),[0,20,10,5]);
+for(const invalid of [undefined,null,-1,60,NaN,'10'])assert.equal(B.routineNeedsHz(invalid),0);
+for(const hz of [20,10,5]){
+ const original=fresh(63),batched=fresh(63),m=metrics(),crowd=Array.from({length:64},(_,i)=>fresh(i+1)),cm=metrics(),first=[];
+ for(let frame=0;frame<600;frame++){
+  N.tick(original,1/60,'walking',.6);N.accumulateRoutine(batched,1/60,hz,.6,false,m);
+  const before=cm.calls;
+  for(const g of crowd){N.accumulateRoutine(g,1/60,hz,.6,false,cm);assert((g.routineNeeds?.elapsed??0)<=1/hz+1/60+1e-8);}
+  if(frame<12)first.push(cm.calls-before);
+ }
+ N.flushRoutine(batched);for(const g of crowd)N.flushRoutine(g);
+ for(const key of ['hunger','thirst','toilet','stamina','elapsed','boredom','needWait'])near(batched[key],original[key]);
+ near(batched.mood,original.mood,.2);
+ assert(m.calls>=hz*10-1&&m.calls<=hz*10+2);
+ assert(cm.calls<64*600);assert(Math.max(...first)<64,'initial update phases must be distributed');
+ assert.equal(batched.routineNeeds.elapsed,0);assert(!N.flushRoutine(batched));
+ console.log('Routine '+hz+' Hz: '+m.calls+' vs 600 needs calls; walking rates conserved.');
+}
+// Flush elapsed walking before a relief or a mood/reset event, even between frames.
+const a=fresh(63),b=fresh(63),m=metrics();
+N.tick(a,.02,'walking',.5);N.accumulateRoutine(b,.02,5,.5,false,m);assert.equal(m.calls,0);
+N.relieve(a,'hunger',4);N.relieve(b,'hunger',4);near(a.hunger,b.hunger);near(a.stamina,b.stamina);
+N.tick(a,.02,'walking',.5);N.accumulateRoutine(b,.02,5,.5,false,m);
+N.applyEvent(a,{moodBonus:5,resetVisit:true});N.applyEvent(b,{moodBonus:5,resetVisit:true});near(a.mood,b.mood);assert.equal(b.elapsed,0);assert.equal(m.calls,2);
+// Actual simulation loop: default remains original, rates conserved on mode reset,
+// no stale walking time leaks into facility profiles or urgent departures.
+function makeRun(hz){
+ const sim=V.create({random:()=>.5,cap:64});
+ sim.updateNetwork([{x:0},{x:1},{x:2}]);sim.spawnGuests(64,64);
+ for(const g of sim.guests){Object.assign(g,fresh(g.id),{inside:true,node:0,target:2,x:0,z:0,previous:-1,visitTime:0,lastDepartureCheck:0,departureReason:null});}
+ const counts={},prof={mark:()=>0,end(){},count(k,v){counts[k]=(counts[k]??0)+v}};
+ for(let i=0;i<120;i++)sim.tick(1/60,prof,false,false,hz);
+ const calls=counts.visitorNeedsCalls;
+ sim.tick(1/60,prof,false,false,0);
+ for(const g of sim.guests)assert(!g.routineNeeds);
+ return {sim,calls};
+}
+const baseRun=makeRun(0);
+for(const hz of [20,10,5]){
+ const run=makeRun(hz);assert(run.calls<baseRun.calls,'batched loop must reduce needs calls');
+ assert.equal(run.sim.guests.length,baseRun.sim.guests.length);
+ for(let i=0;i<run.sim.guests.length;i++){const g=run.sim.guests[i],a=baseRun.sim.guests[i];for(const k of ['hunger','thirst','toilet','stamina','elapsed','boredom'])near(g[k],a[k]);assert.equal(g.stage,a.stage);}
+ console.log('Actual visitor loop '+hz+' Hz: '+run.calls+' vs '+baseRun.calls+' needs calls.');
+}
+const sim=V.create({random:()=>.5,cap:64});sim.updateNetwork([{x:0},{x:1},{x:2}]);sim.spawnGuests(64,64);
+const g=sim.guests[62];Object.assign(g,fresh(g.id),{inside:true,node:0,target:2,x:0,z:0,visitTime:0,lastDepartureCheck:0,departureReason:null});
+sim.registerActivity({id:'testRest',priority:1,tryStart:()=>false,managedStages:['testRest'],needsProfile:()=> 'resting'});
+const expectedRest=fresh(g.id);N.tick(expectedRest,.02,'walking',.6);
+sim.tick(.02,null,false,false,5);assert(g.routineNeeds.elapsed>0);
+g.stage='testRest';N.tick(expectedRest,.02,'resting',0);
+sim.tick(.02,null,false,false,5);near(g.stamina,expectedRest.stamina);near(g.hunger,expectedRest.hunger);assert.equal(g.routineNeeds.elapsed,0);
+g.stage='wandering';g.hunger=V.visitBalance.criticalThreshold;g.criticalFor=0;g.criticalNeed=null;sim.tick(.02,null,false,false,5);assert.equal(g.routineNeeds.elapsed,0);assert.equal(g.criticalNeed,'hunger');near(g.criticalFor,.02);
+console.log('FOUND-04D mode switching, activity boundaries, critical needs, service relief and staggered phases passed.');
