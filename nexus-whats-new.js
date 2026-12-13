@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-13-frostwild-ci-fix","date":"2026-12-13","area":"Arcade","summary":"Corrected Frostwild's independent browser-test workflow configuration; no gameplay changes.","href":"arcade.html"},
   {"id":"2026-12-13-market-02-display-foundation","date":"2026-12-13","area":"Stock Market","summary":"MARKET-02 adds a free provider-hosted market chart selector, stable listing catalogue and native quote validation foundation; licensed raw data access remains pending.","href":"stock-market.html"},
   {"id":"2026-12-13-frostwild-audit","date":"2026-12-13","area":"Arcade","summary":"Frostwild GPT v0.1.1 organizes game subsystems, culls off-screen chunks, bounds rendering memory and resolution, improves collision and pause behavior, and adds scoped checks.","href":"arcade.html"},
   {"id":"2026-12-13-city-01-qol","date":"2026-12-13","area":"Creation Studio","summary":"City Generator adds instant presets, quick city sizes, optional auto update, visible settings labels and clearer controls without changing the generation engine.","href":"creation-city.html"},
