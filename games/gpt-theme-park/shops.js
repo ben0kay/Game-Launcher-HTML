@@ -1,6 +1,7 @@
 'use strict';
 // Shared shops use public paving for access, with counter service or indoor visits.
 const ParkShops=(()=>{
+ const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('./simulation/visitors/behaviour-settings.js');
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
  const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js');
  const R=typeof ParkRides!=='undefined'?ParkRides:require('./rides.js');
@@ -102,6 +103,13 @@ const ParkShops=(()=>{
  }
  function create(random=Math.random,demand=null) {
   let shops=new Map(),activeServices=defaultServices,indoorShops=[];
+  const browseClaims=new Map();
+  function releaseBrowse(g){const claim=browseClaims.get(g);if(!claim)return;claim.shop.browseClaims.delete(g);browseClaims.delete(g)}
+  function browseRoom(shop){return capacity(shop)+queueCapacity(shop)-shop.indoorGuests.length-shop.line.length-(shop.browseClaims?.size??0)}
+  function browseOffer(g){const pool=indoorShops.filter(shop=>browseRoom(shop)>0&&canEnter(g,shop)&&(g.node===shop.access.entry||shop.route?.[g.node]>=0));return pool.length?{pool}:null}
+  function reserveBrowse(g,shop){if(browseClaims.has(g)||!shop||needDriven(shop.def)||browseRoom(shop)<=0||!canEnter(g,shop))return false;shop.browseClaims.add(g);browseClaims.set(g,{shop,until:g.visitTime+Balance.decisions.browseClaimSeconds});return true}
+  function hasBrowse(g,shop){return browseClaims.get(g)?.shop===shop}
+
   const wantsService=g=>activeServices.some(def=>wantsEffect(g,def));
   function sync(builds,net) {
    const next=new Map(),offered=new Set(defaultServices);
@@ -111,7 +119,7 @@ const ParkShops=(()=>{
     if(!def.indoor||needDriven(def))offered.add(def);
     const id=M.ownerKey(build),point=access(build,net);
     const previous=shops.get(id);
-    const shop=previous?.build===build?previous:{id,line:[],indoorGuests:[],departing:[],served:0,revenue:0};
+    const shop=previous?.build===build?previous:{id,line:[],indoorGuests:[],departing:[],served:0,revenue:0,browseClaims:new Set()};
     Object.assign(shop,{build,def,front:M.shopFront(build),access:point,route:point?R.routeMap(net,point.entry):null});
     if(def.indoor){
      const {x,z,dx,dz,edge}=shop.front;
@@ -121,6 +129,7 @@ const ParkShops=(()=>{
     }
     next.set(id,shop);
    }
+   for(const [g,claim] of browseClaims)if(next.get(claim.shop.id)!==claim.shop||!claim.shop.access)releaseBrowse(g);
    shops=next;
    activeServices=[...offered];
    indoorShops=[...next.values()].filter(shop=>shop.def.indoor&&!needDriven(shop.def));
@@ -174,7 +183,7 @@ const ParkShops=(()=>{
   }
   function join(g,shop) {
    if(g.shopQuote!==undefined||g.stage==='shopExit'||!canEnter(g,shop)||g.node!==shop.access.entry)return false;
-   g.shopQuote=price(shop);
+   releaseBrowse(g);g.shopQuote=price(shop);
    if(shop.def.indoor){
     g.shopId=shop.id;g.target=null;g.shopExit=shop.access.entry;
     if(!shop.line.length&&shop.indoorGuests.length<capacity(shop))enterIndoor(shop,g,random);
@@ -196,13 +205,14 @@ const ParkShops=(()=>{
    return true;
   }
   function tick(dt,pay) {
+   for(const [g,claim] of browseClaims)if(g.stage!=='headingShop'||g.shopId!==claim.shop.id||g.departureReason||g.visitTime>=claim.until||!claim.shop.access||M.isDown(claim.shop.build))releaseBrowse(g);
    for(const shop of shops.values()){
     for(let i=shop.departing.length-1;i>=0;i--){
      const g=shop.departing[i];
      if(!walk(g,g.shopWalk[g.shopStep],dt))continue;
      g.shopStep++;
      if(g.shopStep<g.shopWalk.length)continue;
-     g.stage='wandering';g.shopId=null;g.indoorTrip=false;g.node=g.shopExit;g.target=null;g.previous=-1;g.y=0;g.turnWait=0;
+     g.stage='wandering';g.shopId=null;g.indoorTrip=false;g.browseTrip=false;g.node=g.shopExit;g.target=null;g.previous=-1;g.y=0;g.turnWait=0;
      shop.departing.splice(i,1);
     }
     for(let i=0;i<shop.indoorGuests.length;i++){
@@ -250,7 +260,7 @@ const ParkShops=(()=>{
    }
    return false;
   }
-  return {sync,wantsService,destination,audit,cancel,cancelWaiting,canEnter,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
+  return {sync,wantsService,destination,browseOffer,reserveBrowse,releaseBrowse,hasBrowse,audit,cancel,cancelWaiting,canEnter,join,tick,protects,price,capacity,duration,queueCapacity,get shops(){return shops}};
  }
  return {create};
 })();

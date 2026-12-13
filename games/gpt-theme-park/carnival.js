@@ -3,6 +3,7 @@
 // Walk-up games use the public path graph. A waiting slot is claimed before
 // travel and retained until boarding, cancellation or a reservation timeout.
 const ParkCarnival=(()=>{
+ const Policy=typeof ParkRecreationPolicy!=='undefined'?ParkRecreationPolicy:require('./simulation/visitors/recreation-policy.js');
  const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js');
  const R=typeof ParkRides!=='undefined'?ParkRides:require('./rides.js');
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
@@ -64,9 +65,22 @@ const ParkCarnival=(()=>{
   function qualifies(person,g){
    return person.inside&&person.stage==='wandering'&&!(person.carnivalCooldown>0)&&person.money>=price(g)&&reachable(person,g);
   }
+  function candidatesFor(leader){
+   if(!games.size||!leader.inside||leader.stage!=='wandering'||leader.carnivalCooldown>0)return [];
+   return [...games.values()].filter(g=>available(g)&&g.waiting.length<limit(g)&&qualifies(leader,g));
+  }
+  const appealFor=(leader,g)=>g.def.appeal.reduce((sum,tag)=>sum+Math.min(1,Math.max(0,leader.personality?.[tag]??(tag==='competitive'?leader.personality?.activity??0:0))),0)/Math.max(1,g.def.appeal.length);
+  function recreationOffer(leader){
+   const pool=candidatesFor(leader);let appeal=0;
+   for(const game of pool)appeal=Math.max(appeal,appealFor(leader,game)*Math.min(1,leader.money/Math.max(1,price(game)*2)));
+   return appeal>0?{pool,appeal}:null;
+  }
+  function chooseRecreation(leader,offer,guests){
+   const game=Policy.weighted(offer.pool,g=>appealFor(leader,g),random);
+   return !!game&&reserveParty(leader,game,guests);
+  }
   function reserve(leader,guests,optional=false){
-   if(!games.size||!leader.inside||leader.stage!=='wandering'||leader.carnivalCooldown>0)return false;
-   const candidates=[...games.values()].filter(g=>available(g)&&g.waiting.length<limit(g)&&qualifies(leader,g));
+   const candidates=candidatesFor(leader);
    if(!candidates.length)return false;
    const personality=leader.personality;
    const appeal=g=>1+g.def.appeal.reduce((sum,tag)=>sum+(personality?.[tag]??(tag==='competitive'?personality?.activity??0:0)),0)/g.def.appeal.length;
@@ -74,15 +88,18 @@ const ParkCarnival=(()=>{
    const game=candidates.find(g=>(pick-=appeal(g))<0)||candidates.at(-1);
    const budget=Math.min(1,leader.money/Math.max(1,price(game)*2));
    if(optional&&random()>=(.19+.38*(appeal(game)-1))*budget)return false;
+   return reserveParty(leader,game,guests);
+  }
+  function reserveParty(leader,game,guests){
    const room=Math.min(game.def.capacity,limit(game)-game.waiting.length);
-   const party=[leader];
+   if(room<=0||!reserveAt(leader,game,leader.id))return false;
+   let count=1;
    if(leader.family&&leader.groupId!=null){
     for(const guest of guests){
-     if(party.length>=room)break;
-     if(guest!==leader&&guest.groupId===leader.groupId&&(guest.target??guest.node)===(leader.target??leader.node)&&qualifies(guest,game))party.push(guest);
+     if(count>=room)break;
+     if(guest!==leader&&guest.groupId===leader.groupId&&(guest.target??guest.node)===(leader.target??leader.node)&&qualifies(guest,game)&&reserveAt(guest,game,leader.id))count++;
     }
    }
-   for(const person of party)reserveAt(person,game,leader.id);
    return true;
   }
   function reserveAt(person,game,party=person.id){
@@ -208,7 +225,7 @@ const ParkCarnival=(()=>{
    if(game.players.length||condition(game)>=100||state.cash<cost)return false;
    return M.repairBuilding(game.build,state);
   }
-  return {sync,reserve,reserveAt,cancelWaiting,qualifies,advance,tick,protects,available,service,get games(){return games}};
+  return {sync,reserve,recreationOffer,chooseRecreation,reserveAt,cancelWaiting,qualifies,advance,tick,protects,available,service,get games(){return games}};
  }
  const stationX=(width,capacity,slot)=>(slot-(capacity-1)/2)*(width*1.65/capacity);
  return {create,stationX,local,price,limit,condition};

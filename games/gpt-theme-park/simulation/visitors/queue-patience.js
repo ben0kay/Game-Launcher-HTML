@@ -1,7 +1,8 @@
 'use strict';
 // Shared ride appeal and actual-wait abandonment policy. All times are simulation seconds.
 const ParkQueuePatience=(()=>{
- const balance=Object.freeze({defaultPatience:28,minPatience:10,maxPatience:90,toleranceMultiplier:1.5,checkSeconds:5,retrySeconds:30});
+ const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('./behaviour-settings.js');
+ const balance=Balance.queue;
  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
  function appeal(guest,def){
   const profile=guest.personality;
@@ -15,7 +16,7 @@ const ParkQueuePatience=(()=>{
   const base=clamp(Number.isFinite(guest.patience)?guest.patience:balance.defaultPatience,balance.minPatience,balance.maxPatience);
   return base*(.5+appeal(guest,def))*balance.toleranceMultiplier;
  }
- const chances=[[1,.05],[1.25,.15],[1.5,.30],[2,.60],[3,.95]];
+ const chances=Balance.queueChances;
  function probability(wait,limit){
   const ratio=wait/limit;
   if(ratio<1)return 0;

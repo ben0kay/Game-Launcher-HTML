@@ -1,0 +1,50 @@
+'use strict';
+// Single balance source for gameplay and future debug lab. Units are simulation
+// seconds unless indicated. Facility-specific thresholds/prices stay in assets.
+const ParkVisitorBalance=(()=>{
+ const ageProfiles=[
+  {before:13,label:'Child',shopping:0.2,carnival:0.65,sceneryAppreciation:0,scale:.72,pace:1.02,activity:1.22,staminaUse:1.16,recovery:1.18,thrill:.52,gentle:.76,family:.88,appetite:1.20,patience:.87,outing:82},
+  {before:19,label:'Teen',shopping:0.25,carnival:0.5,sceneryAppreciation:0.05,scale:.88,pace:1.13,activity:1.19,staminaUse:1.08,recovery:1.10,thrill:.94,gentle:.40,family:.56,appetite:1.13,patience:.93,outing:88},
+  {before:65,label:'Adult',shopping:0.45,carnival:0.4,sceneryAppreciation:0.25,scale:1,pace:1,activity:1,staminaUse:1,recovery:1,thrill:.65,gentle:.67,family:.73,appetite:1,patience:1,outing:92},
+  {before:Infinity,label:'Older adult',shopping:0.5,carnival:0.25,sceneryAppreciation:0.4,scale:1,pace:.87,activity:.81,staminaUse:.89,recovery:.83,thrill:.35,gentle:.98,family:.66,appetite:.90,patience:1.18,outing:100}
+ ];
+ const visitBalance={
+  checkSeconds:5,happyMood:65,happyCheckSeconds:10,veryHappyMood:85,veryHappyCheckSeconds:15,arrivalGrace:25,serviceGrace:24,criticalThreshold:96,criticalSeconds:15,
+  unhappyMood:40,urgentMood:15,plannedExtension:45,maxVisit:210,needPace:.65
+ };
+ const walking={needRate:1,staminaRate:-.51,exploring:true};
+ const waiting={needRate:.8,staminaRate:-.20,waiting:true};
+ const riding={needRate:.65,staminaRate:-.12};
+ const resting={needRate:.55,staminaRate:1.2};
+ const dining={needRate:.45,staminaRate:.65};
+ const profiles={
+  walking,waiting,riding,resting,dining,shopExit:{...walking,exploring:false},carnivalPlay:{needRate:.6,staminaRate:0},
+  staffWalking:{needRate:.32,staminaRate:-.95},staffIdle:{needRate:.20,staminaRate:0},
+  staffLab:{needRate:.20,staminaRate:-.35},
+  staffResting:{needRate:.12,staminaRate:5,moodRecovery:.45}
+ };
+ const rates={hunger:.68,thirst:.95,toilet:.60};
+ const needs={
+  comfortable:55,uncomfortable:65,recovery:.30,discomfort:.026,
+  boredomThreshold:40,boredomRate:.010,waitGrace:8,waitRate:.050,maxWaitPenalty:.75
+ };
+ const events={
+  rideEnjoyed:{moodBonus:28,resetVisit:true},
+  shopUnavailable:{moodBonus:-6},
+  rideQueueFull:{moodBonus:-12},
+  rideQueueAbandoned:{moodBonus:-8}
+ };
+ const paceProfiles=Object.freeze({
+  visitor:Object.freeze({fullSpeedAt:50,maxPenalty:.20}),
+  staff:Object.freeze({fullSpeedAt:100,maxPenalty:.45})
+ });
+ const queue=Object.freeze({defaultPatience:28,minPatience:10,maxPatience:90,toleranceMultiplier:1.5,checkSeconds:5,retrySeconds:30});
+ const chances=[[1,.05],[1.25,.15],[1.5,.30],[2,.60],[3,.95]];
+
+ const decisions={fullQueueWait:3,queueRetry:.5,fullRideCooldown:20,rideDecisionRetry:15,recreationRetry:6,browseClaimSeconds:45,ride:2.5,shopping:.7,carnival:.9,explore:.45,appealPower:3,shoppingPower:2,carnivalPower:2,repeatRide:.35};
+ const personality={preferenceSpread:.65,rareTailZ:3.719016485,variation:{activity:.29,staminaUse:.25,recovery:.25,appetite:.27,patience:.25,outing:25}};
+ const arrival={age:[7,83],pace:[1.55,2.35],money:[18,65],hunger:[8,55],thirst:[10,58],toilet:[4,45],stamina:[62,100],mood:[68,94],patience:[19,36],think:[.5,2]};
+ function deepFreeze(value){if(value&&typeof value==='object'){for(const child of Object.values(value))deepFreeze(child);Object.freeze(value)}return value}
+ return deepFreeze({ageProfiles,visit:visitBalance,needProfiles:profiles,rates,needs,events,paceProfiles,queue,queueChances:chances,decisions,personality,arrival});
+})();
+if(typeof module!=='undefined')module.exports=ParkVisitorBalance;

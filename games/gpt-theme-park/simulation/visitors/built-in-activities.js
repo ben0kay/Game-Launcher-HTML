@@ -1,7 +1,9 @@
 'use strict';
 
 const ParkVisitorActivities=(()=>{
- const FULL_QUEUE_WAIT=3,QUEUE_RETRY=.5,FULL_RIDE_COOLDOWN=20,RIDE_DECISION_RETRY=15;
+ const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('./behaviour-settings.js');
+ const Policy=typeof ParkRecreationPolicy!=='undefined'?ParkRecreationPolicy:require('./recreation-policy.js');
+ const {fullQueueWait:FULL_QUEUE_WAIT,queueRetry:QUEUE_RETRY,fullRideCooldown:FULL_RIDE_COOLDOWN,rideDecisionRetry:RIDE_DECISION_RETRY}=Balance.decisions;
  const nameOf=(record,items,fallback)=>record?items[record.build.id].name:fallback;
  const views={
   rest:{
@@ -101,6 +103,7 @@ const ParkVisitorActivities=(()=>{
    }
   }
   function headToShop(g,shop){
+   if(!shops.hasBrowse(g,shop))g.browseTrip=false;
    if(g.shopId!==shop.id)g.serviceTripStart=g.visitTime;
    g.stage='headingShop';g.shopId=shop.id;g.indoorTrip=!!shop.def.indoor;
    if(g.node===shop.access.entry)return shops.join(g,shop);
@@ -117,13 +120,14 @@ const ParkVisitorActivities=(()=>{
   }
   function advanceShop(g){
    const shop=shops.shops.get(g.shopId);
-   if(shop?.access&&(!g.indoorTrip||shops.canEnter(g,shop))){
+   const browsing=!!g.browseTrip;
+   if(shop?.access&&(!browsing||shops.hasBrowse(g,shop))&&(!g.indoorTrip||shops.canEnter(g,shop))){
     if(shops.join(g,shop))return true;
     const next=shop.route[g.node];
     if(g.node!==shop.access.entry&&next>=0){g.target=next;return true}
    }
    if(!g.indoorTrip)return seekShop(g);
-   shops.audit(g);
+   shops.releaseBrowse(g);g.browseTrip=false;shops.audit(g);
    g.stage='wandering';g.shopId=null;g.indoorTrip=false;g.shopCooldown=6;g.thought='curious';
    return false;
   }
@@ -131,9 +135,7 @@ const ParkVisitorActivities=(()=>{
    if(shops.wantsService(g)){
     if(seekShop(g))return true;
    }else shops.audit(g);
-   if(g.stage!=='wandering'||g.shopCooldown>0)return false;
-   const indoor=shops.destination(g,random,true);
-   return !!indoor&&headToShop(g,indoor);
+   return false;
   }
   function advanceRide(g){
    const r=rides.rides.get(g.rideId);
@@ -161,15 +163,34 @@ const ParkVisitorActivities=(()=>{
    }
    return false;
   }
-  function startRide(g){
-   const ride=rides.destination(g,random);
-   if(!ride){g.rideDecisionCooldown=RIDE_DECISION_RETRY;return false}
-   g.stage='headingRide';g.rideId=ride.id;g.queueWait=0;
-   chooseNext(g);
-   return true;
+  function startRecreation(g){
+   if(g.recreationCooldown>0)return false;
+   const offers={
+    ride:g.cooldown<=0&&!(g.rideDecisionCooldown>0)?rides.recreationOffer(g):null,
+    shopping:g.shopCooldown<=0?shops.browseOffer(g):null,
+    carnival:g.cooldown<=0?carnival.recreationOffer(g):null
+   };
+   if(!offers.ride&&g.cooldown<=0&&!(g.rideDecisionCooldown>0))g.rideDecisionCooldown=RIDE_DECISION_RETRY;
+   const channel=Policy.choose(g,offers,random);
+   g.recreationCooldown=Balance.decisions.recreationRetry;
+   if(channel==='ride'){
+    const ride=rides.chooseRecreation(g,offers.ride,random);
+    if(!ride)return false;
+    g.stage='headingRide';g.rideId=ride.id;g.queueWait=0;chooseNext(g);return true;
+   }
+   if(channel==='carnival')return carnival.chooseRecreation(g,offers.carnival,guests());
+   if(channel==='shopping'){
+    const pool=offers.shopping.pool,shop=pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];
+    if(!shops.reserveBrowse(g,shop))return false;
+    g.browseTrip=true;
+    if(headToShop(g,shop))return true;
+    shops.releaseBrowse(g);g.browseTrip=false;g.stage='wandering';g.shopId=null;g.indoorTrip=false;
+   }
+   return false;
   }
 
-  const priority={services:10,rest:20,carnival:30,rides:40};
+  const priority={services:10,rest:20,recreation:30,carnival:40,rides:50};
+  activities.register({id:'recreation',priority:priority.recreation,tryStart:startRecreation});
   for(const provider of [
    {id:'shops',priority:priority.services,retryAtNode:true,leavesWhileHeading:true,
     eligible:g=>g.shopCooldown<=0,tryStart:startShop,advance:advanceShop,
@@ -181,17 +202,18 @@ const ParkVisitorActivities=(()=>{
     onDeparture:g=>{
      if(g.stage!=='headingShop')return;
      const shop=shops.shops.get(g.shopId);
+     shops.releaseBrowse(g);g.browseTrip=false;
      if(shop)shops.cancel(g,shop,6);
     },tickPriority:10,tick:dt=>shops.tick(dt,onPayment)},
    {id:'rest',priority:priority.rest,
     tryStart:rest.seek,advance:rest.advance,onDeparture:rest.release,tickPriority:40,tick:rest.tick},
    {id:'carnival',priority:priority.carnival,leavesWhileHeading:true,
-    eligible:g=>g.cooldown<=0,tryStart:g=>carnival.reserve(g,guests(),true),advance:carnival.advance,
+    tryStart:()=>false,advance:carnival.advance,
     tickPriority:30,tick:dt=>carnival.tick(dt,onPayment)},
    {id:'rides',priority:priority.rides,retryAtNode:true,leavesWhileHeading:true,
     // An abandoned ride previously resumed at the rest/carnival tier.
     skipPrioritiesThrough:priority.services,
-    eligible:g=>g.cooldown<=0&&!(g.rideDecisionCooldown>0),tryStart:startRide,advance:advanceRide,
+    tryStart:()=>false,advance:advanceRide,
     tickPriority:20,tick:dt=>rides.tick(dt,onPayment)}
   ]){
    const view=views[provider.id];

@@ -1,6 +1,8 @@
 'use strict';
 // Generic ride lifecycle. Queue progress is a scalar distance along a shared curved lane.
 const ParkRides=(()=>{
+ const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('./simulation/visitors/behaviour-settings.js');
+ const Policy=typeof ParkRecreationPolicy!=='undefined'?ParkRecreationPolicy:require('./simulation/visitors/recreation-policy.js');
  const Patience=typeof ParkQueuePatience!=='undefined'?ParkQueuePatience:require('./simulation/visitors/queue-patience.js');
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
  const RouteChoice=typeof ParkRouteChoice!=='undefined'?ParkRouteChoice:require('./simulation/visitors/route-choice.js');
@@ -70,6 +72,13 @@ const ParkRides=(()=>{
   const hasWalkUpSpace=r=>r.phase==='loading'&&r.riders.length<r.def.slots.length;
   const canApproach=(g,r)=>!!r?.ready&&open(r)&&canRide(g,r)&&(!r.def.walkUp||hasWalkUpSpace(r));
   const eligible=g=>[...rides.values()].filter(r=>canApproach(g,r)&&(g.lastRide!==r.id||g.personality)&&!(g.fullRideCooldown>0&&g.fullRide===r.id));
+  // Prepare only reachable, suitable rides. Channel appeal is independent of catalogue size.
+  function recreationOffer(g){
+   const pool=eligible(g).filter(r=>g.node===r.entryKey||r.route?.[g.node]>=0);let appeal=0;
+   for(const r of pool)appeal=Math.max(appeal,Patience.appeal(g,r.def));
+   return appeal>0?{pool,appeal}:null;
+  }
+  function chooseRecreation(g,offer,random){return Policy.weighted(offer.pool,r=>Patience.appeal(g,r.def)**Balance.decisions.appealPower*(g.lastRide===r.id?Balance.decisions.repeatRide:1),random)}
   // A real ride decision has two outcomes: opt in, then select among suitable interests,
   // or opt out and keep exploring. Use one random draw for both steps.
   function destination(g,random){
@@ -310,7 +319,7 @@ const ParkRides=(()=>{
     }
    }return false;
   }
-  return {sync,destination,join,tick,protects,protectsBatch,cancelApproach,price,open,canRide,canApproach,hasWalkUpSpace,setOpen,get rides(){return rides}};
+  return {sync,destination,recreationOffer,chooseRecreation,join,tick,protects,protectsBatch,cancelApproach,price,open,canRide,canApproach,hasWalkUpSpace,setOpen,get rides(){return rides}};
  }
  return {create,lane,sample,seat,trackPose,routeMap,partPose,wheelPose,radialWavePose};
 })();

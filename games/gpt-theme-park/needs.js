@@ -3,20 +3,11 @@
 // Needs and happiness use points per simulation second. One-off effects are
 // applied by the facility when the service or ride actually completes.
 const ParkNeeds=(()=>{
- const walking={needRate:1,staminaRate:-.51,exploring:true};
- const waiting={needRate:.8,staminaRate:-.20,waiting:true};
- const riding={needRate:.65,staminaRate:-.12};
- const resting={needRate:.55,staminaRate:1.2};
- const dining={needRate:.45,staminaRate:.65};
+ const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('./simulation/visitors/behaviour-settings.js');
  const Builtins=typeof ParkVisitorActivities!=='undefined'?ParkVisitorActivities:require('./simulation/visitors/built-in-activities.js');
- const profiles={
-  walking,waiting,riding,resting,dining,shopExit:{...walking,exploring:false},carnivalPlay:{needRate:.6,staminaRate:0},
-  staffWalking:{needRate:.32,staminaRate:-.95},staffIdle:{needRate:.20,staminaRate:0},
-  staffLab:{needRate:.20,staminaRate:-.35},
-  staffResting:{needRate:.12,staminaRate:5,moodRecovery:.45}
- };
+ const profiles=Balance.needProfiles;
  const sharedProfiles={wandering:'walking',staffWalking:'staffWalking',staffIdle:'staffIdle',staffLab:'staffLab',staffResting:'staffResting'};
- const rates={hunger:.68,thirst:.95,toilet:.60};
+ const rates=Balance.rates;
  const services=new Map();
  function registerServiceNeed({id,label,direction=-1}={}){
   if(typeof id!=='string'||!/^[a-z][a-z0-9_-]*$/.test(id)||(typeof label!=='string'||!label.trim())||![-1,1].includes(direction))
@@ -28,22 +19,11 @@ const ParkNeeds=(()=>{
  registerServiceNeed({id:'thirst',label:'Drinks'});
  registerServiceNeed({id:'toilet',label:'Toilets'});
  registerServiceNeed({id:'stamina',label:'Rest',direction:1});
- const balance={
-  comfortable:55,uncomfortable:65,recovery:.30,discomfort:.026,
-  boredomThreshold:40,boredomRate:.010,waitGrace:8,waitRate:.050,maxWaitPenalty:.75
- };
- const events={
-  rideEnjoyed:{moodBonus:28,resetVisit:true},
-  shopUnavailable:{moodBonus:-6},
-  rideQueueFull:{moodBonus:-12},
-  rideQueueAbandoned:{moodBonus:-8}
- };
+ const balance=Balance.needs;
+ const events=Balance.events;
  const clamp=value=>Math.max(0,Math.min(100,value));
  // Movement policy is separate from stamina consumption/recovery.
- const paceProfiles=Object.freeze({
-  visitor:Object.freeze({fullSpeedAt:50,maxPenalty:.20}),
-  staff:Object.freeze({fullSpeedAt:100,maxPenalty:.45})
- });
+ const paceProfiles=Balance.paceProfiles;
  function walkingPace(person,profile='visitor'){
   const {fullSpeedAt,maxPenalty}=paceProfiles[profile]??paceProfiles.visitor;
   const fraction=Math.min(1,clamp(person.stamina??100)/fullSpeedAt);

@@ -1032,3 +1032,11 @@ Guide maintenance (v0.5.207): refreshed existing Park Guide Mechanics cards agai
 
 
 Guide accuracy pass (v0.5.208): verified live mechanics against gameplay sources and inspector controls, refined scenery mood penalties, carnival plaza access and capacity, queue/dispatch/closure behaviour, repair and retrofit timing, funding and research checkpoints; added service, closure and time cards. Corrected stale scientist recruitment copy. No gameplay changes.
+
+
+### Visitor Behaviour Lab
+
+- VISITOR-01 — implemented v0.5.212: shared age, personality, arrival, needs, departure, queue and decision balance settings; preserve existing numeric defaults apart from new recreational choices.
+- VISITOR-02 — implemented v0.5.212: essential services and rest first, weighted available ride/browse/carnival/explore offers, bounded browse claims and decision interval. Initial weights need owner testing.
+- VISITOR-03 — planned: expanded desktop Debug Visitors tab, editable age/needs/channel settings and actual shared decision distributions. No sampling when closed.
+- VISITOR-04 — planned: batch population simulations, scenario presets, reset and export/import, explicit apply controls.

@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.211
+# GPT Theme Park — v0.5.212
 
 Major Plan 8 retirement: VIS-01–08 renderer modularisation is implemented; the completed VIS-08 plan is no longer an active Arcade Ideas path. Retain the historical summary and outstanding live browser/device verification in ROADMAP.md. Do not repeat the extraction; continue GFX and PERF in their existing plans and retain all renderer tests.
 
@@ -803,3 +803,6 @@ Mechanics guide refresh: park-guide.js documents current guest needs, queue pati
 
 
 Mechanics accuracy review: cross-checked guide prose against needs, ride operation, repair/job, research, retrofit and service implementations; distinguish boredom from its mood penalty, plaza from generic frontage, simulation seconds from park minutes and real-time UI, and closure refunds from completed rides. Added indoor capacity/duration and closure/clock cards. Corrected stale scientist role description. Guide regression checks live definition prices, duration, multiplier and lab/carnival metadata. Documentation only; no rules changed.
+
+
+VISITOR-01/02: `simulation/visitors/behaviour-settings.js` centralizes age profiles, arrival needs, personality variation, departure, needs/happiness, pace, queue and recreation defaults. `recreation-policy.js` exports pure distribution/selection over available channel offers. Essential services/rest stay ordered; optional shopping, carnival, rides and exploration compete once per decision with a six-simulation-second retry interval. Age-specific shopping/carnival traits use continuous personality variation. Gift-shop claims account for visitors in transit, expire after 45 simulation seconds and release on admission, interruption or lost access. Existing service ownership, ride/carnival APIs and paths retained; no saved settings or lab UI yet. Initial weights are provisional for owner tuning. Device validation pending.
