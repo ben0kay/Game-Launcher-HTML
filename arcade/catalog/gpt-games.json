@@ -1293,43 +1293,47 @@
     "title": "Frostwild GPT",
     "platform": "gpt",
     "category": "Adventure",
-    "description": "Explore a cold, misty evergreen wilderness in first person, with GPU-rendered terrain and wind-swaying pines.",
+    "description": "Desktop-only first-person exploration across a streamed Nordic wilderness, with a world map and distance-based scenery detail.",
     "file": "games/frostwild-gpt/index.html",
     "sourcePath": "games/frostwild-gpt",
     "roadmapPath": "games/frostwild-gpt/ROADMAP.md",
     "guidePath": "games/frostwild-gpt/AGENTS.md",
     "theme": "frostwild-gpt",
-    "updatedAt": "2026-12-13T16:05:00Z",
-    "summary": "A standalone first-person fantasy wilderness prototype inspired by Nordic landscapes. Explore a deterministic 320 × 320 metre forest with rolling hills, snowy patches, a winding trail and scattered rocks. No combat or quests yet.",
+    "updatedAt": "2026-12-13T16:20:00Z",
+    "summary": "Explore a deterministic 2.048 × 2.048 kilometre cold forest with rolling hills, trails and a world map. Nearby chunks stream in with three levels of tree and rock detail. Desktop only; no combat, quests or settlements yet.",
     "infoStats": [
       {
-        "value": "320 × 320",
-        "label": "World metres"
+        "value": "4.19 km²",
+        "label": "World area"
+      },
+      {
+        "value": "4,096",
+        "label": "World chunks"
       },
       {
         "value": "3",
-        "label": "Render presets"
+        "label": "Scenery LODs"
       }
     ],
     "contents": [
       {
         "title": "Exploration",
         "items": [
-          "First person — Arrow keys or WASD to walk, Shift to run, mouse to look. Inverted vertical look is enabled by default.",
-          "Terrain — Deterministic hills, winding woodland trail, snow patches and spatial tree/rock collision."
+          "Desktop — Arrow keys/WASD, Shift to run, mouse look with inverted Y by default, M for world map, Escape to pause.",
+          "World — 2048 × 2048 metres of deterministic hills, trails, snowy forest and rocks."
         ]
       },
       {
-        "title": "Presentation",
+        "title": "Rendering",
         "items": [
-          "WebGL — Chunk-culled static GPU geometry, shader wind, procedural surface shading, atmospheric fog, directional light and bounded quality settings.",
-          "Menu — Start, resume, pause, render quality and version notes."
+          "Streaming — At most 121 nearby chunks, one worker request and upload at a time, frustum culling and three distance-based tree/rock detail profiles.",
+          "Map — Cached terrain overview with player position and facing."
         ]
       },
       {
-        "title": "Prototype scope",
+        "title": "Scope",
         "items": [
-          "Free exploration only — No enemies, quests, inventory or survival systems yet. Touch direction buttons and drag look are included."
+          "Free exploration only — Future settlements, quests and inventory are not implemented. Mobile devices are blocked before GPU initialization."
         ]
       }
     ],

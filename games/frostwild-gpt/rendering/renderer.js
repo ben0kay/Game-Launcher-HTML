@@ -1,23 +1,28 @@
 'use strict';
 (function(F){
 const C=F.config;
-function create(canvas,mesh){
+function create(canvas,notify){
  const gl=canvas.getContext('webgl',{antialias:true,alpha:false,powerPreference:'high-performance'});
  if(!gl)throw Error('WebGL is unavailable. Enable hardware acceleration or try another browser.');
  const resources=[],buffer=()=>{const b=gl.createBuffer();if(!b)throw Error('GPU buffer allocation failed');resources.push(['deleteBuffer',b]);return b;};
  function dispose(){for(const [fn,value] of resources)gl[fn](value);resources.length=0;}
  try{
   const sources=F.shaders.sources(gl),prog=src=>{const p=F.webgl.program(gl,...src);resources.push(['deleteProgram',p]);return p;};
-  const scene=prog(sources.scene),sky=prog(sources.sky),geometry=buffer(),quad=buffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER,geometry);gl.bufferData(gl.ARRAY_BUFFER,mesh.count*C.stride*4,gl.STATIC_DRAW);
-  for(const c of mesh.chunks){gl.bufferSubData(gl.ARRAY_BUFFER,c.first*C.stride*4,c.vertices);c.vertices=null;}
+  const scene=prog(sources.scene),sky=prog(sources.sky),quad=buffer();
   gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
   if(gl.getError()!==gl.NO_ERROR)throw Error('GPU geometry upload failed. Try a different browser or graphics device.');
   const common=['uRight','uUp','uForward','uAspect'],su=F.webgl.uniforms(gl,scene,[...common,'uEye','uTime']),ku=F.webgl.uniforms(gl,sky,common);
   const attrs=['aPosition','aNormal','aColor','aWind','aKind'].map((n,i)=>({loc:gl.getAttribLocation(scene,n),size:i<3?3:1,offset:[0,12,24,36,40][i]})),quadLoc=gl.getAttribLocation(sky,'aPosition');
-  const camera=F.camera.create(),stats={triangles:0,totalTriangles:mesh.count/3,drawCalls:0,bytes:mesh.count*C.stride*4,width:0,height:0};
+  const camera=F.camera.create(),stats={triangles:0,totalTriangles:0,drawCalls:0,bytes:0,width:0,height:0,loaded:0,target:0,lods:[0,0,0]};
+  const stream=F.stream.create(mesh=>{
+   const b=gl.createBuffer();if(!b)throw Error('Chunk GPU allocation failed');
+   gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,mesh.vertices,gl.STATIC_DRAW);
+   if(gl.getError()!==gl.NO_ERROR){gl.deleteBuffer(b);throw Error('Chunk GPU upload failed');}
+   const {vertices,...record}=mesh;return {...record,buffer:b};
+  },record=>gl.deleteBuffer(record.buffer),{notify});
   let lastW=0,lastH=0,lastQ=0,lastD=0;
   function draw(p,time,quality){
+   stream.tick(p);
    const cw=canvas.clientWidth,ch=canvas.clientHeight,dpr=window.devicePixelRatio||1;
    if(cw!==lastW||ch!==lastH||quality!==lastQ||dpr!==lastD){
     const [w,h]=F.camera.resolution(cw,ch,dpr,quality);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
@@ -25,19 +30,24 @@ function create(canvas,mesh){
    }
    F.camera.update(camera,p,canvas.width/canvas.height);
    function view(u){gl.uniform3fv(u.uRight,camera.right);gl.uniform3fv(u.uUp,camera.up);gl.uniform3fv(u.uForward,camera.forward);gl.uniform1f(u.uAspect,camera.aspect);}
-   stats.triangles=0;stats.drawCalls=0;
+   stats.triangles=0;stats.drawCalls=0;stats.totalTriangles=0;stats.lods.fill(0);stats.loaded=stream.loaded;stats.target=stream.target;stats.bytes=stream.bytes;
    gl.depthMask(true);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);gl.clear(gl.DEPTH_BUFFER_BIT);
    gl.useProgram(scene);view(su);gl.uniform3f(su.uEye,p.x,p.y,p.z);gl.uniform1f(su.uTime,time%1000);
-   gl.bindBuffer(gl.ARRAY_BUFFER,geometry);
-   for(const a of attrs){gl.enableVertexAttribArray(a.loc);gl.vertexAttribPointer(a.loc,a.size,gl.FLOAT,false,C.stride*4,a.offset);}
-   for(const c of mesh.chunks){if(!F.camera.visible(camera,c))continue;gl.drawArrays(gl.TRIANGLES,c.first,c.count);stats.triangles+=c.count/3;stats.drawCalls++;}
+   for(const a of attrs)gl.enableVertexAttribArray(a.loc);
+   for(const c of stream.resident.values()){
+    stats.totalTriangles+=c.count/3;stats.lods[c.lod]++;
+    if(!F.camera.visible(camera,c))continue;
+    gl.bindBuffer(gl.ARRAY_BUFFER,c.buffer);
+    for(const a of attrs)gl.vertexAttribPointer(a.loc,a.size,gl.FLOAT,false,C.stride*4,a.offset);
+    gl.drawArrays(gl.TRIANGLES,0,c.count);stats.triangles+=c.count/3;stats.drawCalls++;
+   }
    for(const a of attrs)gl.disableVertexAttribArray(a.loc);
    // Sky at far depth: draw only where geometry has not already filled a pixel.
    gl.depthMask(false);gl.depthFunc(gl.LEQUAL);gl.useProgram(sky);view(ku);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.enableVertexAttribArray(quadLoc);
    gl.vertexAttribPointer(quadLoc,2,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.disableVertexAttribArray(quadLoc);gl.depthMask(true);stats.drawCalls++;
    return stats;
   }
-  return {draw,dispose,stats};
+  return {draw,stats,stream,dispose(){stream.dispose();dispose();}};
  }catch(e){dispose();throw e;}
 }
 F.renderer={create};

@@ -1,20 +1,15 @@
 # Frostwild GPT
-Standalone first-person WebGL exploration prototype. No dependencies, bundler, backend, combat or save system. Open index.html through Nexus Arcade or a local static server. Arrow keys/WASD walk, Shift runs, mouse looks (inverted Y default), Escape pauses; touch uses direction buttons and drag look.
+Desktop-only first-person WebGL open-world prototype. Arrow keys/WASD walk, Shift runs, mouse looks (inverted Y default), M opens map, Escape pauses. No external dependencies, settlements, combat or save system yet.
+
+## World and performance
+- 2048 × 2048 m (4.194 km²), 4096 addressable 32 m chunks. At most 121 nearby chunks resident; nearest first, distant eviction and frustum culling.
+- Deterministic global anchors; shared 2 m terrain triangles. Independent collision caches at most 16 placement chunks.
+- Three tree/rock LOD profiles at nominal 48/96 m chunk-centre thresholds, 10 m hysteresis. Worker builds one chunk at a time; synchronous fallback bounded to one build per tick. One upload per tick and 64 MiB mesh budget.
+- Map samples terrain at 384 × 384 once, caches base, shows position/facing, trail and future location markers. No map-driven 3D loading.
+- world/locations.js is an empty authoritative registry with vegetation exclusion hook for future authored settlements.
 
 ## Ownership
-| Folder | Responsibility |
-|---|---|
-| core/ | Shared configuration and limits |
-| world/ | Terrain, deterministic placements, spatial collision |
-| simulation/ | Player movement and camera pose |
-| rendering/ | Geometry, scenery, chunks, shaders, projection and GPU lifecycle |
-| input/ | Keyboard, pointer lock and touch |
-| ui/ | Menu, HUD and styles |
-| content/ | Versioned release history |
-| app.js | Composition and frame scheduling |
-
-## Rendering
-100 terrain/scenery chunks share a single static GPU buffer. Each chunk has conservative wind-expanded bounds; only intersecting frustum chunks are submitted. Terrain contact samples the actual mesh triangles. CPU geometry is released after upload. Resolution is capped at 2.304 million pixels; quality changes do not rebuild geometry. The menu draws only when invalidated, and hidden pages stop drawing. Context restoration rebuilds GPU resources. Actual hardware FPS remains unmeasured.
+core/ config/platform; world/ terrain/grid/placements/collision/locations; simulation/ player; rendering/ chunks, LOD, worker, stream, shaders, WebGL; input/ desktop controls; ui/ menu/HUD/map/styles; content/ releases; app.js lifecycle.
 
 ## Checks
-Run node tests/test-frostwild.cjs and node core/check.cjs from the Nexus root. The dedicated Frostwild browser workflow checks shader compilation, menu, rendering, controls and pause lifecycle with Chromium software WebGL. It is not a replacement for visual or real hardware testing.
+Run node tests/test-frostwild.cjs and node core/check.cjs. Dedicated browser workflow checks desktop and mobile rejection. Hardware FPS requires device testing.

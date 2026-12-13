@@ -1,15 +1,19 @@
 'use strict';
 (function(F){
-const {config:C,clamp}=F;
-function create(objects){
- const n=Math.ceil(C.size/C.collisionCell),half=C.size/2, cells=Array.from({length:n*n},()=>[]);
- const index=v=>clamp(Math.floor((v+half)/C.collisionCell),0,n-1);
- for(const o of objects)for(let z=index(o.z-o.r);z<=index(o.z+o.r);z++)for(let x=index(o.x-o.r);x<=index(o.x+o.r);x++)cells[z*n+x].push(o);
+const C=F.config;
+function create(source=F.placements.generate){
+ const cache=new Map(),max=16;
+ function objects(cx,cz){
+  if(!F.grid.valid(cx,cz))return [];
+  const key=F.grid.key(cx,cz);
+  if(cache.has(key)){const value=cache.get(key);cache.delete(key);cache.set(key,value);return value;}
+  const data=source(cx,cz),value=[...data.trees,...data.rocks];cache.set(key,value);
+  if(cache.size>max)cache.delete(cache.keys().next().value);return value;
+ }
  function clear(x,z,fromX=x,fromZ=z){
-  const list=cells[index(z)*n+index(x)];
-  for(const o of list){
+  const a=F.grid.at(x-2,z-2),b=F.grid.at(x+2,z+2);
+  for(let cz=a.z;cz<=b.z;cz++)for(let cx=a.x;cx<=b.x;cx++)for(const o of objects(cx,cz)){
    const d=(x-o.x)**2+(z-o.z)**2;
-   // Permit escape if the player starts overlapped, never move deeper inside.
    if(d<o.r*o.r&&d<=(fromX-o.x)**2+(fromZ-o.z)**2)return false;
   }
   return true;
@@ -17,13 +21,12 @@ function create(objects){
  function move(p,dx,dz){
   const steps=Math.max(1,Math.ceil(Math.hypot(dx,dz)/.22)),sx=dx/steps,sz=dz/steps;
   for(let i=0;i<steps;i++){
-   const x=clamp(p.x+sx,-C.limit,C.limit),z=clamp(p.z+sz,-C.limit,C.limit);
-   if(clear(x,p.z,p.x,p.z))p.x=x;
-   if(clear(p.x,z,p.x,p.z))p.z=z;
+   const x=F.clamp(p.x+sx,-C.limit,C.limit),z=F.clamp(p.z+sz,-C.limit,C.limit);
+   if(clear(x,p.z,p.x,p.z))p.x=x;if(clear(p.x,z,p.x,p.z))p.z=z;
   }
   return p;
  }
- return {clear,move};
+ return {clear,move,get cachedChunks(){return cache.size;}};
 }
 F.collision={create};
 })(globalThis.Frost);

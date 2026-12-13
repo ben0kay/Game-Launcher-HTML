@@ -1,29 +1,25 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const root=path.join(__dirname,'../games/frostwild-gpt'),html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-const ctx=vm.createContext({console});
-const scripts=[...html.matchAll(/<script defer src="([^"?]+)\?[^"]+"><\/script>/g)].map(m=>m[1]);
-assert(scripts.length>=12);
-for(const file of scripts){const code=fs.readFileSync(path.join(root,file),'utf8');new vm.Script(code,{filename:file});if(!['app.js','input/controls.js','ui/interface.js'].includes(file))vm.runInContext(code,ctx);}
-const F=ctx.Frost,world=F.placements.generate(),again=F.placements.generate();
-assert.equal(JSON.stringify(world),JSON.stringify(again));assert(world.trees.length>500);
-const mesh=F.chunks.build(world);assert.equal(mesh.chunks.length,100);let count=0;
-for(const c of mesh.chunks){
- assert.equal(c.first,count);assert(c.count>0&&c.count%3===0);assert.equal(c.vertices.length,c.count*11);assert(c.vertices.every(Number.isFinite));
- for(let i=0;i<c.vertices.length;i+=11){const v=c.vertices;assert(Math.hypot(v[i]-c.x,v[i+1]-c.y,v[i+2]-c.z)<=c.r);assert(Math.abs(Math.hypot(v[i+3],v[i+4],v[i+5])-1)<.001);}
- count+=c.count;
+const root=path.join(__dirname,'../games/frostwild-gpt'),html=fs.readFileSync(path.join(root,'index.html'),'utf8'),ctx=vm.createContext({console});
+for(const [,file] of html.matchAll(/<script defer src="([^"?]+)\?[^"]+"><\/script>/g)){const code=fs.readFileSync(path.join(root,file),'utf8');new vm.Script(code,{filename:file});if(file!=='app.js')vm.runInContext(code,ctx);}
+const F=ctx.Frost,C=F.config;
+assert.equal(F.grid.total,4096);assert.equal(F.grid.windowAt(C.spawn).length,121);assert(F.grid.windowAt({x:C.limit,z:C.limit}).length<121);
+const ids=new Set();for(let z=-2;z<=2;z++)for(let x=-2;x<=2;x++){
+ const a=F.placements.generate(x,z),b=F.placements.generate(x,z);assert.equal(JSON.stringify(a),JSON.stringify(b));
+ for(const o of [...a.trees,...a.rocks]){assert(!ids.has(o.id));ids.add(o.id);assert.equal(F.grid.at(o.x,o.z).x,x);assert.equal(F.grid.at(o.x,o.z).z,z);}
 }
-assert.equal(count,mesh.count);assert(count*44<64*1024*1024);
-const c=F.camera.update(F.camera.create(),{x:0,y:2,z:8,yaw:0,pitch:0},16/9);
-assert(F.camera.visible(c,{x:0,y:2,z:-20,r:1}));assert(!F.camera.visible(c,{x:0,y:2,z:40,r:1}));
-const visible=mesh.chunks.filter(o=>F.camera.visible(c,o));assert(visible.length>0&&visible.length<100);
-assert(F.camera.visible(c,{x:12,y:2,z:-2,r:8}),'sphere crossing frustum must remain visible');
-const res=F.camera.resolution(3840,2160,2,1.5);assert(res[0]*res[1]<=F.config.maxPixels);
-const terrain=F.terrain;assert.equal(terrain.ground(0,8),terrain.height(0,8));
-const a=terrain.height(0,0),b=terrain.height(2,0),d=terrain.height(0,2);assert(Math.abs(terrain.ground(.5,.5)-(a+(b-a)*.25+(d-a)*.25))<1e-9);
-const collision=F.collision.create([{x:0,z:0,r:1}]),p={x:-2,z:0};collision.move(p,4,0);assert(p.x<=-1);collision.move(p,-2,0);assert(p.x<-2);
-const edge={x:145,z:145};collision.move(edge,20,20);assert(edge.x<=145&&edge.z<=145);
+const meshes=[0,1,2].map(l=>F.chunks.build(0,0,l));assert(meshes[0].count>meshes[1].count&&meshes[1].count>meshes[2].count);
+for(const m of meshes){assert(m.vertices.every(Number.isFinite));assert.equal(m.count*11,m.vertices.length);assert.equal(m.terrainVertices,1536);for(let i=0;i<m.vertices.length;i+=11){const v=m.vertices;assert(Math.hypot(v[i]-m.x,v[i+1]-m.y,v[i+2]-m.z)<=m.r);assert(Math.abs(Math.hypot(v[i+3],v[i+4],v[i+5])-1)<.001);}}
+assert.equal(F.lod.select(53,0),0);assert.equal(F.lod.select(60,0),1);assert.equal(F.lod.select(100,1),1);assert.equal(F.lod.select(108,1),2);
+const next=F.chunks.build(1,0,2),edge=m=>{const a=new Set();for(let i=0;i<m.terrainVertices*11;i+=11)if(m.vertices[i]===32)a.add([m.vertices[i+1],m.vertices[i+2]].join(':'));return [...a].sort().join('|');};assert.equal(edge(meshes[0]),edge(next));
+const collision=F.collision.create((x,z)=>({trees:x===0&&z===0?[{x:.3,z:1,r:1}]:[],rocks:[]})),p={x:-2,z:1};collision.move(p,4,0);assert(p.x<=-.7);for(let i=0;i<50;i++)collision.clear(i*18-450,0);assert(collision.cachedChunks<=16);
+const c=F.camera.update(F.camera.create(),{x:0,y:2,z:8,yaw:0,pitch:0},16/9);assert(F.camera.visible(c,{x:0,y:2,z:-20,r:1}));assert(!F.camera.visible(c,{x:0,y:2,z:40,r:1}));
+const resolution=F.camera.resolution(3840,2160,2,1.5);assert(resolution[0]*resolution[1]<=C.maxPixels);
+assert(!F.platform.supported({userAgent:'iPhone'},()=>({matches:true})));assert(F.platform.supported({userAgent:'Desktop'},()=>({matches:true})));
 const player=F.player.create();F.player.look(player,10,10,true);assert(player.yaw>0&&player.pitch>0);F.player.look(player,0,20,false);assert(player.pitch<0);
-const empty=F.collision.create([]),one=F.player.create(),diag=F.player.create();F.player.update(one,empty,new Set(['ArrowUp']),.05);F.player.update(diag,empty,new Set(['ArrowUp','ArrowRight']),.05);assert(Math.abs(Math.hypot(one.x,one.z-8)-Math.hypot(diag.x,diag.z-8))<1e-9);
-const fake={FRAGMENT_SHADER:1,HIGH_FLOAT:2,getShaderPrecisionFormat:()=>({precision:23})};const sh=F.shaders.sources(fake);assert(sh.scene.every(s=>s.includes('highp')));assert(sh.sky.every(s=>s.includes('highp')));
-console.log('Frostwild checks passed: '+mesh.count/3+' triangles; '+visible.length+'/100 visible chunks at test camera; '+Math.round(mesh.count*44/1048576)+' MiB static GPU buffer.');
+const empty=F.collision.create(()=>({trees:[],rocks:[]})),one=F.player.create(),diag=F.player.create();F.player.update(one,empty,new Set(['ArrowUp']),.05);F.player.update(diag,empty,new Set(['ArrowUp','ArrowRight']),.05);assert(Math.abs(Math.hypot(one.x,one.z-8)-Math.hypot(diag.x,diag.z-8))<1e-9);
+const sh=F.shaders.sources({FRAGMENT_SHADER:1,HIGH_FLOAT:2,getShaderPrecisionFormat:()=>({precision:23})});assert(sh.scene.every(s=>s.includes('highp')));
+let uploads=0,evictions=0;const stream=F.stream.create(m=>{uploads++;return {key:m.key,lod:m.lod,count:m.count};},()=>evictions++,{sync:true});
+function settle(pos){for(let i=0;i<500;i++){const before=uploads;stream.tick(pos);assert(uploads-before<=1);assert(stream.loaded<=121);assert(stream.bytes<=C.maxResidentBytes);if(stream.complete)return;}throw Error('Stream did not settle');}
+settle(C.spawn);assert.equal(stream.loaded,121);const firstBytes=stream.bytes;settle({x:400,z:400});assert.equal(stream.loaded,121);assert(evictions>=121);assert(!stream.resident.has('0:0'));stream.dispose();assert.equal(stream.bytes,0);assert.equal(stream.loaded,0);
+console.log('Frostwild world/LOD/seams/collision/stream checks passed: '+ids.size+' local objects; LOD triangles '+meshes.map(m=>m.count/3).join('/')+'; spawn resident MiB '+(firstBytes/1048576).toFixed(1));

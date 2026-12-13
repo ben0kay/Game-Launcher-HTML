@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-13-frostwild-open-world","date":"2026-12-13","area":"Arcade","summary":"Frostwild GPT v0.2.0 expands to a desktop-only 2.048 km open world with streamed chunks, three scenery LODs, a world map and future settlement registry.","href":"arcade.html"},
   {"id":"2026-12-13-city-02-road-network","date":"2026-12-13","area":"Creation Studio","summary":"CITY-02 adds grid, organic, radial and hybrid road networks with configurable density, curvature, hierarchy, road widths, connected graph metadata and color-coded road previews.","href":"creation-city.html"},
   {"id":"2026-12-13-frostwild-ci-fix","date":"2026-12-13","area":"Arcade","summary":"Corrected Frostwild's independent browser-test workflow configuration; no gameplay changes.","href":"arcade.html"},
   {"id":"2026-12-13-market-02-display-foundation","date":"2026-12-13","area":"Stock Market","summary":"MARKET-02 adds a free provider-hosted market chart selector, stable listing catalogue and native quote validation foundation; licensed raw data access remains pending.","href":"stock-market.html"},

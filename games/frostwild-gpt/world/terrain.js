@@ -15,8 +15,9 @@
  function trail(z){return 4*Math.sin(z*.043)+2*Math.sin(z*.085);}
  function height(x,z){
   const n=(noise(x*.025,z*.025)-.5)*9+(noise(x*.095,z*.095)-.5)*2.1+(noise(x*.23,z*.23)-.5)*.45;
-  const edge=clamp((Math.max(Math.abs(x),Math.abs(z))-105)/55,0,1);
-  return n+edge*edge*(9+noise(x*.04+20,z*.04)*16);
+  const edge=clamp((Math.max(Math.abs(x),Math.abs(z))-config.size*.40)/(config.size*.10),0,1);
+  const regional=clamp((Math.hypot(x,z)-110)/180,0,1)*(noise(x*.004+8,z*.004)-.5)*30;
+  return n+regional+edge*edge*(9+noise(x*.04+20,z*.04)*16);
  }
  function surface(x,z){
   const p=Math.abs(x-trail(z)),snow=clamp((noise(x*.13+3,z*.13)-.34)*2.4,0,1)*(1-.86*Math.exp(-p*p/7));
