@@ -58,7 +58,7 @@ const ParkScene=(()=>{
    garden:{build:({b,x,z})=>pavingTile(b.id,x,z)},
    plaza:{build:({b,x,z})=>pavingTile(b.id,x,z)}
   },
-  ParkSpinnerModels.create(geo,ParkModel),
+  ParkSpinnerModels.create(geo,ParkModel,ParkRides),
   ferrisModels.models,
   ParkCoasterModels.create(geo,ParkModel,ParkCoaster),
   ParkSplashModels.create(geo,ParkRides),

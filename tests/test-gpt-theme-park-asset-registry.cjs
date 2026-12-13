@@ -8,7 +8,7 @@ const M=require('../games/gpt-theme-park/model.js');
 const {items,catalogue}=create(definitions);
 assert.equal(Object.keys(items).length,definitions.length);
 assert.deepEqual(catalogue,M.catalogue);
-assert.deepEqual(catalogue.rides.ids,['coaster','splash','carousel','ferris_wheel','mini_roundabout']);
+assert.deepEqual(catalogue.rides.ids,['coaster','splash','kraken','carousel','ferris_wheel','mini_roundabout']);
 assert.deepEqual(catalogue.shops.ids,['burger','restaurant','lemonade','balloon_shop']);
 assert.deepEqual(catalogue.facilities.groups[0].ids,['recruitment','staff_lounge','research_centre']);
 assert.deepEqual(catalogue.scenery.groups.map(group=>group.key),['trees','flowers','shrubs','furniture','lighting','water','fences','structures','decor','theming']);

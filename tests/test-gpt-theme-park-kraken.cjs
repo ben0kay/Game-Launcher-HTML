@@ -1,0 +1,39 @@
+'use strict';
+const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),R=require('../games/gpt-theme-park/rides.js');
+const item=M.items.kraken,d=item.ride;
+assert.equal(item.w,10);assert.equal(item.h,10);assert.equal(d.radialWave.arms,8);assert.equal(d.slots.length,16);
+assert.equal(item.catalogueGroup,'thrill');assert.equal(item.construction.geometry,'custom');
+const park=M.defaults();
+assert(!M.assetAvailability(park,'kraken').available);
+assert(!M.recordProgression(park,'research','unlock_kraken'));
+assert(M.recordProgression(park,'research','unlock_ferris_wheel'));
+assert(M.acquireBlueprint(park,'unlock_ferris_wheel').ok);
+assert(M.recordProgression(park,'research','unlock_kraken'));
+assert(!M.assetAvailability(park,'kraken').available);
+const cash=park.cash;assert(M.acquireBlueprint(park,'unlock_kraken').ok);assert.equal(park.cash,cash-2400);
+assert(!M.acquireBlueprint(park,'unlock_kraken').ok);
+assert(M.assetAvailability(M.normalize(park),'kraken').available);
+const near=(a,b)=>assert(Math.abs(a-b)<1e-7,a+' != '+b);
+for(let rot=0;rot<4;rot++){
+ const b={id:'kraken',x:10,z:10,rot},f=M.footprint(b.id,b.x,b.z,b.rot),cx=(f.x+f.w/2)*M.TILE,cz=(f.z+f.h/2)*M.TILE;
+ const ports=M.buildingPorts(b);assert.equal(ports.length,2);assert.equal(ports[0].dx,-ports[1].dx);assert.equal(ports[0].dz,-ports[1].dz);
+ for(let arm=0;arm<8;arm++){
+  const start=R.radialWavePose(b,d,0,arm,true),end=R.radialWavePose(b,d,d.duration,arm,true);
+  for(const k of ['x','y','z'])near(start[k],end[k]);
+  let highest=0;
+  for(let i=0;i<=240;i++){
+   const time=d.duration*i/240,a=R.radialWavePose(b,d,time,arm),pod=R.radialWavePose(b,d,time,arm,true);
+   near(pod.x,a.x+a.forward[0]*d.radialWave.length);near(pod.y,a.y+a.forward[1]*d.radialWave.length);near(pod.z,a.z+a.forward[2]*d.radialWave.length);
+   assert(Math.hypot(pod.x-cx,pod.z-cz)+1.3<10);assert(pod.y>0);highest=Math.max(highest,pod.y);
+   for(const v of [a.side,a.up,a.forward])near(Math.hypot(...v),1);
+   near(a.side.reduce((s,v,k)=>s+v*a.forward[k],0),0);
+   for(let j=0;j<2;j++){
+    const slot=d.slots[arm*2+j],seat=R.seat({build:b,def:d,phase:'running',time},arm*2+j);
+    near(seat.x,pod.x+slot.x*pod.side[0]);near(seat.z,pod.z+slot.x*pod.side[2]);near(seat.y,pod.y+slot.y);
+    assert.deepEqual(seat.rideBasis.up,[0,1,0]);
+   }
+  }
+  assert(highest>4.9);
+ }
+}
+console.log('Kraken: blueprint acquisition, 16 aligned seats, full rotation envelope and exact loading return passed.');

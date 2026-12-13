@@ -21,7 +21,8 @@ const ParkResearchDefinitions=Object.freeze({
   unlock_ferris_wheel:{
    title:'Ferris wheel design',field:'rides',description:'An observation wheel blueprint with colourful gondolas.',
    work:3600,weight:1,acquisitionFee:1200
-  }
+  },
+  unlock_kraken:{title:'Kraken design',field:'rides',description:'A high-energy eight-arm octopus ride with synchronized lifting mechanisms.',work:5400,weight:1,acquisitionFee:2400,prerequisites:'blueprint:unlock_ferris_wheel'}
  })
 });
 

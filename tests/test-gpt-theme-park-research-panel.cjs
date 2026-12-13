@@ -54,7 +54,7 @@ assert.equal(row('wheel',{acquiredBlueprints:['wheel']}).status,'available');
 const live=View.create(real,M).snapshot(M.defaults());
 assert.equal(live.fields.length,6);
 assert.deepEqual(live.fields.filter(field=>field.available).map(field=>field.id),['rides']);
-assert.deepEqual(live.rows.map(row=>row.id),['unlock_ferris_wheel']);
+assert.deepEqual(live.rows.map(row=>row.id),['unlock_ferris_wheel','unlock_kraken']);
 assert(M.selectResearchField(M.defaults(),'rides'));
 
 function element(){

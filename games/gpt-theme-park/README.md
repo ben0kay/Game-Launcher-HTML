@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.158
+# GPT Theme Park — v0.5.159
 
 SCENERY-RANDOM-01: the placement toolbar offers a session-local Randomize toggle for square-footprint Scenery-tagged objects. Each cell receives a stable cosmetic yaw offset in [0,360) degrees and a height multiplier in [0.9,1.1]. Single placement and drag rows use the same seeded per-cell variation. Normal grid rotation, costs and footprints remain unchanged; rectangular scenery is excluded. The shared placed-model renderer applies the transform once when building meshes, corrects normals, and composes with growth/drop effects. Functional bench seat poses and entry preference follow the variant. Optional `sceneryVariant` fields survive saves and moves; missing/invalid variants use normal geometry. Browser/device verification outstanding.
 
@@ -659,3 +659,7 @@ Fund Rides and staff a connected Research Centre to discover the Ferris wheel de
 ### CONSTRUCT-04 · Scenery placement profiles
 
 `assets/registry.js` resolves explicit `placementEffect` (grow/drop/none) before Nature tag and scenery category defaults. Non-Nature scenery defaults to a 650 ms drop from 1.35 world units above its finished position with a subtle settle; Nature retains the existing 1.4 s growth. `rendering/scenery-growth.js` retains the existing API, real-time scheduler, 24-object limit, cached mesh and first-frame timing; both effects share row stagger and Placement animations. Temporary geometry now respects the same paved-scenery elevation as the static batch. No new audio, save fields, construction timers or gameplay changes. Desktop/mobile appearance still requires live verification.
+
+### Kraken · Radial-wave thrill ride
+
+A 10×10 octopus ride with eight lifting arms, two upright seats per arm, independent counter-rotating head, 24-second ride cycle and smooth return to rest. `rides.js` provides the common radial-wave pose shared by moving meshes and passengers; `assets/models/rides/spinners.js` supplies the themed platform, construction site, preview and three lazy cached moving templates. Normal queue/front entry and rear exit, maintenance and closure. Kraken costs $9,500 to build, $10 admission and $2,400 for the blueprint, with 5,400 research work after Ferris blueprint acquisition. Ages 12–64. No save schema changes; live visual and balance verification outstanding.

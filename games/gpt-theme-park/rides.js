@@ -27,7 +27,29 @@ const ParkRides=(()=>{
   const side=car===null?[c*Math.cos(angle),Math.sin(angle),s*Math.cos(angle)]:[c,0,s],up=car===null?[-c*Math.sin(angle),Math.cos(angle),-s*Math.sin(angle)]:[0,1,0];
   return {x:(f.x+f.w/2)*2+u*c,y:w.hub+v,z:(f.z+f.h/2)*2+u*s,side,up,forward:[-s,0,c]};
  }
+ // Radial-wave pose: same transform for cached meshes, riders and previews.
+ // Full turns and a smooth start/end envelope return every arm to its loading pose.
+ function radialWavePose(b,def,time=0,arm=null,pod=false){
+  const w=def.radialWave,f=M.footprint(b.id,b.x,b.z,b.rot),t=Math.max(0,Math.min(1,time/def.duration));
+  const eased=t===1?0:t*t*(3-2*t),yaw=b.rot*Math.PI/2;
+  const centerX=(f.x+f.w/2)*M.TILE,centerZ=(f.z+f.h/2)*M.TILE;
+  if(arm===null){
+   const a=yaw+2*Math.PI*w.headTurns*eased,c=Math.cos(a),s=Math.sin(a);
+   return {x:centerX,y:w.hub,z:centerZ,side:[c,0,s],up:[0,1,0],forward:[-s,0,c]};
+  }
+  const phase=arm*2*Math.PI/w.arms,a=yaw+2*Math.PI*w.turns*eased+phase,c=Math.cos(a),s=Math.sin(a);
+  const ramp=Math.min(1,t*8,(1-t)*8),envelope=ramp*ramp*(3-2*ramp);
+  const pitch=w.maxPitch*envelope*(.5+.5*Math.sin(2*Math.PI*w.waves*t+phase));
+  const cp=Math.cos(pitch),sp=Math.sin(pitch),radius=w.root+(pod?w.length*cp:0);
+  return {x:centerX-s*radius,y:w.hub+(pod?w.length*sp:0),z:centerZ+c*radius,
+   side:[c,0,s],up:pod?[0,1,0]:[s*sp,cp,-c*sp],forward:pod?[-s,0,c]:[-s*cp,sp,c*cp]};
+ }
  function seat(r,i){const slot=r.def.slots[i];
+  if(r.def.radialWave){
+   const p=radialWavePose(r.build,r.def,r.phase==='running'?r.time:0,slot.arm,true);
+   return {x:p.x+slot.x*p.side[0]+slot.z*p.forward[0],y:p.y+slot.y,z:p.z+slot.x*p.side[2]+slot.z*p.forward[2],
+    heading:Math.atan2(p.forward[0],p.forward[2]),rideBasis:{right:p.side,up:p.up,forward:p.forward}};
+  }
   if(r.def.wheel){const p=wheelPose(r.build,r.angle,slot.car);return {x:p.x+slot.x*p.side[0]+slot.z*p.forward[0],y:p.y+slot.y,z:p.z+slot.x*p.side[2]+slot.z*p.forward[2],heading:-r.build.rot*Math.PI/2,rideBasis:{right:p.side,up:p.up,forward:p.forward}}}
   if(r.track){
    const p=trackPose(r);
@@ -278,6 +300,6 @@ const ParkRides=(()=>{
   }
   return {sync,destination,join,tick,protects,protectsBatch,cancelApproach,price,open,canRide,canApproach,hasWalkUpSpace,setOpen,get rides(){return rides}};
  }
- return {create,lane,sample,seat,trackPose,routeMap,wheelPose};
+ return {create,lane,sample,seat,trackPose,routeMap,wheelPose,radialWavePose};
 })();
 if(typeof module!=='undefined')module.exports=ParkRides;
