@@ -15,9 +15,20 @@ const DeadgridCombatHud = (() => {
       set(count,"Remaining "+(s.total-s.kills)+"/"+s.total);set(round,"Wave "+s.round);
       set(status,s.phase==="dead"?"You died — Reset to retry":s.phase==="exit"?"EXIT OPEN — enter green portal":s.phase==="complete"?"Sector cleared":"Destroy the horde");
     }
-    function overlay(ctx,s,camera){
+    function overlay(ctx,s,camera,player){
       if(!s)return;
       if(s.hurt>0){ctx.save();ctx.fillStyle="rgba(220,40,40,"+(s.hurt*.5)+")";ctx.fillRect(0,0,camera.width,camera.height);ctx.restore();}
+      const mag=s.magazines?.[s.weaponId];
+      if(player&&mag?.reload>0&&s.phase!=="dead"){
+        const p=camera.toScreen(player.x,player.y,53),r=9,progress=1-mag.reload/mag.duration;
+        ctx.save();ctx.translate(p.x,p.y);
+        ctx.beginPath();ctx.arc(0,0,r+3,0,Math.PI*2);ctx.fillStyle="rgba(12,19,25,.86)";ctx.fill();
+        ctx.lineWidth=1.7;ctx.strokeStyle="#54636a";ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.stroke();
+        ctx.strokeStyle="#ffd28a";ctx.beginPath();ctx.arc(0,0,r,-Math.PI/2,-Math.PI/2+Math.PI*2*progress);ctx.stroke();
+        ctx.beginPath();ctx.arc(0,0,4,-.5,Math.PI*1.48);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(4,-4);ctx.lineTo(4,0);ctx.lineTo(0,0);ctx.stroke();
+        ctx.restore();
+      }
       if(s.phase!=="exit")return;
       const p=camera.toScreen(s.exit.x,s.exit.y,48),x=Math.max(38,Math.min(camera.width-38,p.x)),y=Math.max(75,Math.min(camera.height-24,p.y));
       ctx.save();ctx.font="bold 12px system-ui";ctx.textAlign="center";ctx.fillStyle="#a1ffcf";ctx.shadowColor="#000";ctx.shadowBlur=5;

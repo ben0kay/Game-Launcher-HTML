@@ -24,7 +24,8 @@ function runChecks(files){
   const document={createElement(){return surface;}};
   const button={textContent:"3D",setAttribute(){},addEventListener(k,f){this[k]=f;}};
   const canvas={width:800,height:600,parentNode:{insertBefore(){creates++;}}};
-  const DeadgridRenderer3D=exec(files["rendering/3d/renderer.js"],"DeadgridRenderer3D",{DeadgridMesh3D,DeadgridModels3D,document});
+  const DeadgridLighting3D=exec(files["rendering/3d/lighting.js"],"DeadgridLighting3D");
+  const DeadgridRenderer3D=exec(files["rendering/3d/renderer.js"],"DeadgridRenderer3D",{DeadgridMesh3D,DeadgridModels3D,DeadgridLighting3D,document});
   assert(creates===0,"No GPU before deployment");
   let renderer=DeadgridRenderer3D.create(canvas,()=>{changes++;renderer.destroy();});
   renderer.draw(world,camera,Deadgrid.weapon);assert(staticUploads===1&&draws>=2,"3D render failed");
@@ -40,5 +41,5 @@ function runChecks(files){
   return {vertices,uploads,draws,staticUploads,deployCycles:2};
 }
 const root=path.join(__dirname,'..','games','deadgrid-gpt');
-const files=Object.fromEntries(["engine.js","ui/controls-overlay.js","app.js","index.html","rendering/3d/mesh.js","rendering/3d/models.js","rendering/3d/renderer.js"].map(f=>[f,fs.readFileSync(path.join(root,f),'utf8')]));
+const files=Object.fromEntries(["engine.js","ui/controls-overlay.js","app.js","index.html","rendering/3d/mesh.js","rendering/3d/models.js","rendering/3d/lighting.js","rendering/3d/renderer.js"].map(f=>[f,fs.readFileSync(path.join(root,f),'utf8')]));
 console.log('Deadgrid GPT 3D:',runChecks(files));

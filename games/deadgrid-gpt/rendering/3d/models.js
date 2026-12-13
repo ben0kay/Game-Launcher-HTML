@@ -39,7 +39,13 @@ const DeadgridModels3D = (() => {
   }
   function player(m,world,weapon){
     const p=world.player,c=Math.cos(p.angle),s=Math.sin(p.angle),bob=Math.cos(p.walk*2)*p.gait*.9;
-    const local=(f,l,z)=>[p.x+c*f-s*l,p.y+s*f+c*l,z];
+    const bodyLocal=(f,l,z)=>[p.x+c*f-s*l,p.y+s*f+c*l,z];
+    let local=bodyLocal;
+    const mag=world.combat?.magazines?.[weapon.id];
+    const progress=mag?.reload>0?Math.max(0,Math.min(1,1-mag.reload/mag.duration)):0;
+    const dip=Math.sin(Math.PI*progress),pitch=-.46*dip,cp=Math.cos(pitch),sp=Math.sin(pitch);
+    const gunLocal=(f,l,z)=>{const u=f-5,v=z-weapon.height;return bodyLocal(5+u*cp-v*sp-3*dip,l,u*sp+v*cp+weapon.height-2*dip);};
+    const support=Math.sin(Math.PI*Math.max(0,Math.min(1,(progress-.12)/.74)));
     const box=(f,l,z,w,d,h,color,top=color)=>{const a=local(f,l,z);m.box(...a,w,d,h,color,p.angle,top);};
     const limb=(a,b,r,color,n=6)=>m.tube(a,b,r,color,n);
     m.floor(p.x-9,p.y-9,18,18,.16,"#17252b",1);
@@ -59,10 +65,12 @@ const DeadgridModels3D = (() => {
     const head=local(1,0,35+bob);m.sphere(...head,5.4,5.4,6,"#82988f");
     box(5,0,33+bob,2.4,7,2.5,"#aee9db");
     for(const side of [-1,1]){
-      const shoulder=local(0,side*7,27+bob),elbow=local(6,side*8,weapon.height-3),hand=local(side<0?10:18,side*2.7,weapon.height);
+      const shoulder=local(0,side*7,27+bob),elbow=local(6-3*dip,side*8,weapon.height-3-2*dip);
+      const hand=side<0?gunLocal(10-5*support,side*2.7-4*support,weapon.height-6*support):gunLocal(18,side*2.7,weapon.height);
       limb(shoulder,elbow,2.9,"#728981");limb(elbow,hand,2.3,"#40575c");
       m.sphere(...hand,2.5,2.5,2.5,"#23383d");
     }
+    local=gunLocal;
     const z=weapon.height;
     if(weapon.model==="scatter"){
       box(9,0,z-3,16,6,6,"#3f5058");box(0,0,z-3,9,5,5,"#806446");
@@ -76,7 +84,7 @@ const DeadgridModels3D = (() => {
     }
     m.tube(local(4,0,z),local(18,0,z),5,"#435861",8);
     box(11,0,z-5,8,7,4,"#293b44");
-    const roll=p.walk*.07+world.spin*Math.PI/2+(world.flash/.045)*2;
+    const roll=p.walk*.07+world.spin*(1-dip)*Math.PI/2+(world.flash/.045)*2;
     for(let i=0;i<5;i++){
       const a=i*Math.PI*2/5+roll,l=Math.cos(a)*2.7,dz=Math.sin(a)*2.7;
       m.tube(local(17,l,z+dz),local(weapon.muzzle,l,z+dz),1.25,"#82949a",6);

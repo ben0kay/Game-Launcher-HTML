@@ -20,6 +20,7 @@ let playing = false;
 let lastTime = null;
 let accumulator = 0;
 const tick = 1 / 120;
+const reducedMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)");
 let encounter = null;
 const combatAudio = DeadgridAudio.create();
 const soundButton = document.querySelector("#sound");
@@ -147,6 +148,7 @@ function resetScene(round = 1) {
   world = Deadgrid.createWorld();
   camera = Deadgrid.createCamera(world.player);
   encounter = DeadgridCombat.create(world, Deadgrid.collision, round, DeadgridEncounterData.cargoYard, combatAudio.play, Math.random, DeadgridWeapons, DeadgridVitals.create);
+  camera.impact(0,encounter.state.health);
   sprintButton.hidden=!encounter;reloadButton.hidden=!encounter;
   if(retained&&encounter)encounter.selectWeapon(retained);
   loadoutHud.update(encounter?.state.weaponId);
@@ -183,6 +185,7 @@ function frame(time) {
       if (encounter.state.phase === "complete") resetScene(encounter.state.round + 1);
       camera.follow(world.player, tick);
     }
+    camera.impact(tick,encounter.state.health,!reducedMotion?.matches);
     accumulator -= tick;
   }
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -191,7 +194,7 @@ function frame(time) {
   ctx.clearRect(0, 0, camera.width, camera.height);
   drawDeadgridControls(ctx, Object.values(sticks), cursor);
   combatHud.update(encounter.state);
-  combatHud.overlay(ctx, encounter.state, camera);
+  combatHud.overlay(ctx, encounter.state, camera, world.player);
   startFrames();
 }
 

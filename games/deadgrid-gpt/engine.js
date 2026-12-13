@@ -4,6 +4,19 @@ const Deadgrid = (() => {
   const arena = {
     width: 1536, height: 1280, tile: 64,
     spawn: { x: 384, y: 352 },
+    // Industrial fixtures mounted on existing container roofs, no new collision obstacles.
+    lamps: [
+      {x: 276,y: 148,z: 68,radius: 245,phase: 0, flicker: false, cool: false},
+      {x: 555,y: 135,z: 68,radius: 255,phase: 1.7, flicker: true, cool: false},
+      {x: 148,y: 397,z: 62,radius: 225,phase: 4.1, flicker: false, cool: true},
+      {x: 642,y: 429,z: 68,radius: 260,phase: 3.3, flicker: false, cool: false},
+      {x: 823,y: 651,z: 68,radius: 280,phase: 6.7, flicker: true, cool: false},
+      {x: 1135,y: 175,z: 72,radius: 265,phase: 2.2, flicker: false, cool: true},
+      {x: 1230,y: 772,z: 68,radius: 270,phase: 5.1, flicker: true, cool: true},
+      {x: 444,y: 833,z: 68,radius: 280,phase: 0.4, flicker: false, cool: false},
+      {x: 572,y: 1043,z: 68,radius: 270,phase: 3.8, flicker: true, cool: false},
+      {x: 1140,y: 1093,z: 68,radius: 285,phase: 0.8, flicker: false, cool: true},
+    ],
     blocks: [
       { x: 96, y: 96, w: 192, h: 64, z: 44, kind: "container" },
       { x: 544, y: 80, w: 128, h: 64, z: 44, kind: "container" },
@@ -150,7 +163,21 @@ const Deadgrid = (() => {
   }
 
   function createCamera(player) {
-    const camera = { ...project(player.x, player.y), width: 0, height: 0, zoom: 1 };
+    const camera = { ...project(player.x, player.y), width: 0, height: 0, zoom: 1, shakeX: 0, shakeY: 0 };
+    let lastHealth=null, remaining=0, cooldown=0;
+    const duration=.18, interval=.65, amplitude=3.5;
+    camera.impact = (dt,health,enabled=true) => {
+      cooldown=Math.max(0,cooldown-dt);
+      remaining=Math.max(0,remaining-dt);
+      if(enabled && lastHealth!==null && health<lastHealth && cooldown===0){
+        remaining=duration;cooldown=interval;
+      }
+      lastHealth=health;
+      if(!enabled)remaining=0;
+      const age=duration-remaining, strength=amplitude*(remaining/duration)**2;
+      camera.shakeX=Math.sin(age*92)*strength/camera.zoom;
+      camera.shakeY=Math.sin(age*113+1.1)*strength*.65/camera.zoom;
+    };
     camera.follow = (target, dt) => {
       const point = project(target.x, target.y);
       const blend = 1 - Math.exp(-13 * dt);
@@ -160,13 +187,13 @@ const Deadgrid = (() => {
     camera.toScreen = (x, y, z = 0) => {
       const point = project(x, y, z);
       return {
-        x: (point.x - camera.x) * camera.zoom + camera.width / 2,
-        y: (point.y - camera.y) * camera.zoom + camera.height / 2,
+        x: (point.x - camera.x - camera.shakeX) * camera.zoom + camera.width / 2,
+        y: (point.y - camera.y - camera.shakeY) * camera.zoom + camera.height / 2,
       };
     };
     camera.toWorld = (x, y, z = 0) => unproject(
-      (x - camera.width / 2) / camera.zoom + camera.x,
-      (y - camera.height / 2) / camera.zoom + camera.y + z,
+      (x - camera.width / 2) / camera.zoom + camera.x + camera.shakeX,
+      (y - camera.height / 2) / camera.zoom + camera.y + camera.shakeY + z,
     );
     return camera;
   }

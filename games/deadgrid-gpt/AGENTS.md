@@ -1,4 +1,4 @@
-# AGENTS.md — Deadgrid GPT
+# AGENTS.md — deadgridGPT
 
 Scope: this standalone game under `games/deadgrid-gpt/`, not the original DeadGrid2D export or the separate DeadGrid 3D concept. Read the [repository AGENTS.md](../../AGENTS.md) first.
 

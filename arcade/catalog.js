@@ -8546,7 +8546,7 @@ const GAMES = [
   },
   {
     "id": "deadgrid-gpt",
-    "title": "Deadgrid GPT",
+    "title": "deadgridGPT",
     "category": "Action",
     "ideasInstructionPrefix": "Read and follow the repository-root AGENTS.md and games/deadgrid-gpt/AGENTS.md before modifying this game.",
     "file": "games/deadgrid-gpt/index.html",
