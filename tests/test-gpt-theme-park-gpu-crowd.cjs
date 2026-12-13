@@ -82,3 +82,43 @@ const survivors=[...sample.slice(0,2),...sample.slice(8,12)],survivorMeshes=[...
 for(let i=0;i<28;i++)packed.prepare(survivors,survivorMeshes,survivorIds,true,prof);
 assert.equal(packed.draw(view,100,100,[1,1,1],true,prof,restore).drawCalls,1);assert.equal(packed.prepare(survivors,survivorMeshes,survivorIds,true,prof).size,6);packed.clear();
 console.log('Consolidated bytes/offsets, larger pages, device cap and bounded compaction passed.');
+
+// FOUND-01: gradual arrivals grow compatible pages instead of allocating eight slots repeatedly.
+const stream=Array.from({length:200},(_,i)=>g(1000+i)),streamMeshes=stream.map((_,i)=>t(i));
+function measureAtlas(renderer,people,templates,active){
+ const metrics={},p={mark:()=>0,end(){},count(k,v){metrics[k]=(metrics[k]??0)+v}};
+ const accepted=renderer.prepare(people,templates,active,true,p);
+ return {accepted:accepted.size,...metrics};
+}
+const progressive=G.create(fake,buffers,B);progressive.setBatchOptions({singleUpload:true,pack:true,pageCapacity:128});
+let atlas;
+for(let count=2;count<=stream.length;count++){
+ const visible=stream.slice(0,count);
+ atlas=measureAtlas(progressive,visible,streamMeshes.slice(0,count),new Set(visible.map(v=>v.id)));
+ assert(progressive.atlasBytes<=progressive.budget);
+}
+assert.equal(atlas.accepted,200);assert.equal(atlas.gpuAtlasPages,5);
+assert.deepEqual([8,16,32,64,128].map(n=>atlas['gpuAtlasPages'+n]),[1,1,1,1,1]);
+assert.equal(atlas.gpuAtlasSlots,248);assert.equal(atlas.gpuAtlasUsedSlots,200);
+assert.equal(atlas.gpuBatches,5);assert.equal(progressive.draw(view,100,100,[1,1,1],true,prof,restore).drawCalls,5);
+// A rare family remains small and offscreen templates survive camera changes.
+const beforeZoom=progressive.atlasBytes,uploadsBeforeZoom=textureUploads.length,allIds=new Set(stream.map(v=>v.id));
+measureAtlas(progressive,stream.slice(0,2),streamMeshes.slice(0,2),allIds);
+atlas=measureAtlas(progressive,stream,streamMeshes,allIds);
+assert.equal(progressive.atlasBytes,beforeZoom);assert.equal(textureUploads.length,uploadsBeforeZoom);assert.equal(atlas.accepted,200);
+progressive.clear();assert.equal(progressive.atlasBytes,0);
+const rare=G.create(fake,buffers,B);rare.setBatchOptions({pack:true,pageCapacity:128});
+atlas=measureAtlas(rare,stream.slice(0,2),streamMeshes.slice(0,2),new Set(stream.slice(0,2).map(v=>v.id)));
+assert.equal(atlas.gpuAtlasSlots,8);rare.clear();
+// Budget pressure falls back rather than exceeding the hard ceiling.
+const limited=G.create(fake,buffers,{...B,budget:96*12});limited.setBatchOptions({pack:true,pageCapacity:128});
+atlas=measureAtlas(limited,stream,streamMeshes,allIds);assert(limited.atlasBytes<=96*12);assert(atlas.accepted<200);assert(atlas.accepted>0);limited.clear();
+// Texture allocation failure must not admit unsupported instances or leak a page.
+const failedGl=new Proxy({...gl,createTexture:()=>null},{get:(o,k)=>o[k]??(()=>{})});
+const failedAtlas=G.create(failedGl,buffers,B);failedAtlas.setBatchOptions({pack:true,pageCapacity:128});
+atlas=measureAtlas(failedAtlas,stream.slice(0,2),streamMeshes.slice(0,2),new Set(stream.slice(0,2).map(v=>v.id)));
+assert.equal(atlas.accepted,0);assert.equal(failedAtlas.atlasBytes,0);failedAtlas.clear();
+// The actual texture cap is a power of two in slots, including enhanced 3-row templates.
+const capped=G.create(smallGl,buffers,{...B,worldVertex:world.vertex,worldFragment:world.fragment});capped.configure(true);capped.setBatchOptions({pack:true,pageCapacity:256});
+atlas=measureAtlas(capped,stream,streamMeshes,allIds);assert.equal(atlas.gpuAtlasPageCapacity,32);assert.equal(atlas.accepted,200);assert(atlas.gpuAtlasPages32>0);capped.clear();
+console.log('FOUND-01 progressive allocation, capacity histogram, zoom reuse, memory and texture bounds, allocation fallback and reset passed.');

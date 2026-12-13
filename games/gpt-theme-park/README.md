@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.242
+# GPT Theme Park — v0.5.243
+
+FOUND-01 foundation: existing `rendering/gpu-crowd.js` allocator grows pages progressively per compatible group, starting small and doubling the largest existing capacity when another page is needed, capped by configured page capacity, actual GL dimensions and atlas byte budget. Original diagnostic mode and non-debug/mobile allocation remain unchanged. Retain bounded sparse-page compaction for departures (fixture confirms useful); skip full source pages, no merging or additional cache. Profiler reports actual capacity histogram. Controlled mock-GL gradual arrival of 200 compatible characters: 25 → 5 pages/batches, 200 → 248 reserved slots, 19,200 → 23,808 atlas bytes; all 200 GPU accepted. This is a synthetic allocation comparison, not a real FPS result. Warm a fixed-camera 5,000-visitor park at 256 MiB before recording; device/CI verification pending.
 
 Roadmap refresh only: Major Plan 9 is now [Foundational Performance & Engine Simplification](ROADMAP.md#major-plan-9--foundational-performance--engine-simplification), with FOUND-01–05 and a fresh Arcade Ideas path. Former PERF scope and benchmark history are retained, including deferred work; no optimization code or gameplay changes.
 

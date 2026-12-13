@@ -812,7 +812,9 @@ Build upon the existing GPT Theme Park. Read the current implementation and prev
 
 ### FOUND-01 — Correct atlas allocation at the source
 
-**Planned** · `found-01`
+**Implemented foundation v0.5.243 — controlled device validation pending** · `found-01`
+
+Existing allocator grows compatible pages progressively (8/16/32/64/128, or selected cap), using existing page sizes rather than new-arrival count alone. No additional cache, full-page merging or migration engine. Existing sparse-page compaction remains useful for departures in the fixture; full source pages are skipped. New page-size histogram reports actual distribution and effective power-of-two capacity. Original mode and non-debug/mobile allocation remain unchanged. Mock-GL gradual-arrival A/B against previous optimized allocator: 200 compatible characters, 25 → 5 pages/batches, 200 → 248 slots, 19,200 → 23,808 bytes, all GPU accepted. Focused tests passed for batch arrivals, departures, zoom retention, byte and texture limits, allocation failure and reset; actual GPU/browser, context-loss event and fixed-camera 5,000-visitor captures remain outstanding.
 
 - Inspect rendering/gpu-crowd.js and the latest atlas counters. Replace small-page allocation driven only by newly missing templates with demand-aware progressive capacity per compatible geometry group (for example 8/16/32/64/128), bounded by the selected page capacity, actual texture dimensions and total memory budget. Avoid over-reserving rare groups; retain existing exact templates and single instance upload.
 - Prefer straightforward allocation and reuse rather than adding full-page migration or merging. Reassess existing sparse-page compaction and remove it if controlled arrival/departure/zoom tests show it is redundant; keep it only if evidence justifies the cost. Avoid a second atlas or per-visitor renderer.

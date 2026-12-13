@@ -38,7 +38,7 @@ const ParkPerformance=(()=>{
    gpuInstances:latest?.gpuInstances??0,cpuInstances:latest?.cpuInstances??0,gpuBatches:latest?.gpuBatches??0,gpuAtlasMiB:round((latest?.gpuAtlasBytes??0)/1048576),gpuAtlasBudgetMiB:round((latest?.gpuAtlasBudgetBytes??0)/1048576),gpuEnhanced:!!latest?.gpuEnhanced,gpuUnavailable:!!latest?.gpuUnavailable,
    gpuGeometryGroups:latest?.gpuGeometryGroups??0,gpuAtlasPages:latest?.gpuAtlasPages??0,gpuAtlasSlots:latest?.gpuAtlasSlots??0,gpuAtlasUsedSlots:latest?.gpuAtlasUsedSlots??0,
    gpuAtlasOccupancyPercent:round(latest?.gpuAtlasSlots?100*(latest.gpuAtlasUsedSlots??0)/latest.gpuAtlasSlots:0),gpuAtlasPartialPages:latest?.gpuAtlasPartialPages??0,gpuAtlasVisiblePages:latest?.gpuAtlasVisiblePages??0,gpuSingletonPages:latest?.gpuSingletonPages??0,
-   gpuAtlasPageCapacity:latest?.gpuAtlasPageCapacity??0,gpuAtlasCompactionMoves:sum(samples,s=>s.gpuAtlasCompactionMoves??0),gpuInstanceUploadsPerFrame:round(avg(drawn,s=>s.gpuInstanceUploadCalls??0)),
+   gpuAtlasPageCapacity:latest?.gpuAtlasPageCapacity??0,gpuAtlasPageDistribution:Object.fromEntries(gpuBudget.PAGE_CAPACITIES.map(size=>[size,latest?.['gpuAtlasPages'+size]??0])),gpuAtlasCompactionMoves:sum(samples,s=>s.gpuAtlasCompactionMoves??0),gpuInstanceUploadsPerFrame:round(avg(drawn,s=>s.gpuInstanceUploadCalls??0)),
    gpuVisitorsPerBatch:round(latest?.gpuBatches?(latest.gpuInstances??0)/latest.gpuBatches:0),
    gpuInstanceUploadMiBPerSecond:round(sum(samples,s=>s.gpuInstanceUploadBytes??0)/1048576/sec),gpuTemplateUploadMiBPerSecond:round(sum(samples,s=>s.gpuTemplateUploadBytes??0)/1048576/sec),
    triangles:latest?.triangles??0,drawCalls:latest?.drawCalls??0,bufferMiB:round((latest?.bufferBytes??0)/1048576),

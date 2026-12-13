@@ -53,3 +53,6 @@ console.log('Zoom profile transition budget, old-mesh visibility, reversal, imme
 
 const batching=P.summarize([{now:0,drawn:true,times:{},cpu:1,gpuBatches:2,gpuInstances:8,gpuAtlasSlots:16,gpuAtlasUsedSlots:8,gpuInstanceUploadCalls:1,gpuAtlasCompactionMoves:2},{now:20,drawn:true,times:{},cpu:1,gpuBatches:2,gpuInstances:8,gpuAtlasSlots:16,gpuAtlasUsedSlots:8,gpuInstanceUploadCalls:1}],20);
 assert.equal(batching.gpuVisitorsPerBatch,4);assert.equal(batching.gpuAtlasOccupancyPercent,50);assert.equal(batching.gpuInstanceUploadsPerFrame,1);assert.equal(batching.gpuAtlasCompactionMoves,2);
+
+const distribution=P.summarize([{now:0,drawn:true,times:{},cpu:1,gpuAtlasPages8:2,gpuAtlasPages128:3}],10);
+assert.equal(distribution.gpuAtlasPageDistribution[8],2);assert.equal(distribution.gpuAtlasPageDistribution[128],3);assert.equal(distribution.gpuAtlasPageDistribution[64],0);

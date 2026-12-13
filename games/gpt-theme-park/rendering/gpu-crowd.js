@@ -4,6 +4,7 @@
 const ParkGpuCrowd=(()=>{
  const PAGE_SIZE=32,STRIDE=16,BUDGET=96*1048576;
  const PAGE_OPTIONS=Object.freeze([32,64,128,256]),DESKTOP_PAGE_SIZE=128,COMPACT_LIMIT=8;
+ const PAGE_CAPACITIES=Object.freeze([1,2,4,8,16,32,64,128,256]);
  const pageSizeOption=value=>PAGE_OPTIONS.includes(value)?value:PAGE_SIZE;
  const INSTANCE_ATTRIBUTES=[['aPose',4,0],['aWalk',3,16],['aRight',3,28],['aUp',3,40],['aForward',3,52]];
  const BUDGET_OPTIONS_MIB=Object.freeze([64,96,128,192,256,512,1024]);
@@ -125,9 +126,15 @@ const ParkGpuCrowd=(()=>{
     }
    }
   }
+  function capacityLimit(){return Math.min(pageSize,2**Math.floor(Math.log2(Math.max(1,Math.floor(maxSize/rows)))))}
   function newPage(group,remaining){
-   const cap=Math.min(pageSize,2**Math.floor(Math.log2(Math.max(1,Math.floor(maxSize/rows)))));
-   let slots=Math.min(cap,Math.max(packing?8:4,2**Math.ceil(Math.log2(Math.max(1,remaining))))),bytes=group.n*rows*slots*16;
+   // Grow only when a group has exhausted its existing pages. An infrequent
+   // geometry family starts small; gradual arrivals no longer produce endless
+   // eight-slot pages. No extra atlas, migration or high-water state is needed.
+   const cap=capacityLimit();
+   let preferred=Math.max(packing?8:4,2**Math.ceil(Math.log2(Math.max(1,remaining))));
+   if(packing)for(const page of group.pages)preferred=Math.max(preferred,2*page.height/rows);
+   let slots=Math.min(cap,preferred),bytes=group.n*rows*slots*16;
    evictCold(bytes);
    while(slots>1&&atlasBytes+bytes>budget){slots/=2;bytes=group.n*rows*slots*16}
    if(atlasBytes+bytes>budget)return null;
@@ -168,7 +175,7 @@ const ParkGpuCrowd=(()=>{
   function compact(group,prof,limit){
    if(!limit||group.pages.length<2)return 0;
    let source=null,target=null;
-   for(const p of group.pages){if(!p.used||p.used>limit)continue;
+   for(const p of group.pages){if(!p.used||p.used>limit||!p.free.length)continue;
     for(const q of group.pages)if(q!==p&&q.used>=p.used&&q.free.length>=p.used&&(!target||q.used>target.used)){source=p;target=q}}
    if(!source)return 0;
    let moved=0;
@@ -207,9 +214,15 @@ const ParkGpuCrowd=(()=>{
    prof?.count('gpuAtlasBytes',atlasBytes);prof?.count('gpuAtlasBudgetBytes',budget);prof?.count('gpuEnhanced',enhanced?1:0);prof?.count('gpuInstances',accepted.size);prof?.count('gpuBatches',batches.length);
    if(prof){
     let pages=0,slots=0,used=0,partial=0,singletons=0,visiblePages=0;
-    for(const group of groups.values())for(const page of group.pages){pages++;slots+=page.used+page.free.length;used+=page.used;if(page.free.length)partial++;if(page.people.length===1)singletons++;if(page.people.length)visiblePages++}
+    const sizes=Object.create(null);
+    for(const group of groups.values())for(const page of group.pages){
+     const capacity=page.height/rows;
+     pages++;slots+=capacity;used+=page.used;if(page.free.length)partial++;if(page.people.length===1)singletons++;if(page.people.length)visiblePages++;
+     sizes[capacity]=(sizes[capacity]??0)+1;
+    }
+    for(const size of PAGE_CAPACITIES)prof.count('gpuAtlasPages'+size,sizes[size]??0);
     prof.count('gpuGeometryGroups',groups.size);prof.count('gpuAtlasPages',pages);prof.count('gpuAtlasSlots',slots);prof.count('gpuAtlasUsedSlots',used);
-    prof.count('gpuAtlasPartialPages',partial);prof.count('gpuAtlasVisiblePages',visiblePages);prof.count('gpuSingletonPages',singletons);prof.count('gpuAtlasCompactionMoves',compactionMoves);prof.count('gpuAtlasPageCapacity',Math.min(pageSize,Math.floor(maxSize/rows)));
+    prof.count('gpuAtlasPartialPages',partial);prof.count('gpuAtlasVisiblePages',visiblePages);prof.count('gpuSingletonPages',singletons);prof.count('gpuAtlasCompactionMoves',compactionMoves);prof.count('gpuAtlasPageCapacity',capacityLimit());
    }
    return accepted;
   }
@@ -276,6 +289,6 @@ const ParkGpuCrowd=(()=>{
   }
   return {prepare,draw,clear,configure,setBudget,setBatchOptions,get atlasBytes(){return atlasBytes},get budget(){return budget}};
  }
- return {create,supportedPose,writeInstance,enhancedSources,vertex,fragment,PAGE_SIZE,STRIDE,BUDGET,BUDGET_OPTIONS_MIB,budgetFromMiB,PAGE_OPTIONS,DESKTOP_PAGE_SIZE,pageSizeOption};
+ return {create,supportedPose,writeInstance,enhancedSources,vertex,fragment,PAGE_SIZE,STRIDE,BUDGET,BUDGET_OPTIONS_MIB,budgetFromMiB,PAGE_OPTIONS,DESKTOP_PAGE_SIZE,pageSizeOption,PAGE_CAPACITIES};
 })();
 if(typeof module!=='undefined')module.exports=ParkGpuCrowd;
