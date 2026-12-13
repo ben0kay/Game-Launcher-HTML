@@ -90,15 +90,19 @@ const ParkCoasterModels=(()=>{
   for(let i=0;i<13;i++)sphere(x+(i-6)*.76,3.91,signZ+.31,.06,.06,.035,'#ffe3a0',6,4);
   }
   if(part!=='station'){
-  // Low navy safety railing with amber post caps. Use the same delay buffer as
+  // Low navy safety railing with amber and illuminated cyan post caps. Use the same delay buffer as
   // track segments; static objects, thumbnails and rotated rides share the geometry.
-  const fence=ParkCoaster.fencePanels(ParkModel.items.coaster.ports),posts=new Set();
+  const item=ParkModel.items.coaster;
+  const fence=ParkCoaster.fencePanels(item.ports),posts=new Set();
+  const lightKey=(X,Z)=>X.toFixed(4)+':'+Z.toFixed(4);
+  // The catalogue is also the source of the visible fixture positions and colours.
+  const lamps=new Map((item.lights??[]).map(light=>[lightKey(light.x,light.z),light.color]));
   for(const [i,panel] of fence.entries()){
    const start=vertexCount(),[ax,az]=panel.a,[bx,bz]=panel.b,dx=bx-ax,dz=bz-az,len=Math.hypot(dx,dz);
    const A=[x+ax,z+az],B=[x+bx,z+bz],metal='#31556b',cap='#e1ab52';
    for(const P of [A,B]){
     const key=P.map(v=>v.toFixed(4)).join(':');if(posts.has(key))continue;posts.add(key);
-    box(P[0],.04,P[1],.15,.16,.15,'#a59e88');geo.roundedPost(P[0],.20,P[1],.06,.93,metal);geo.bevelTrim(P[0],1.13,P[1],.16,.09,.16,cap);
+    box(P[0],.04,P[1],.15,.16,.15,'#a59e88');geo.roundedPost(P[0],.20,P[1],.06,.93,metal);const color=lamps.get(lightKey(P[0]-x,P[1]-z));geo.bevelTrim(P[0],1.13,P[1],.16,.09,.16,color?geo.surface(color,'emissive'):cap);
    }
    for(const h of [.39,1.02])box((A[0]+B[0])/2,h,(A[1]+B[1])/2,Math.abs(dx)||.075,.08,Math.abs(dz)||.075,metal);
    const bars=Math.ceil(len/.54);

@@ -6,6 +6,13 @@ const ParkAssetDefinitions=(()=>{
  // Local dining layout shared by geometry and the indoor seat allocator.
  const restaurantTables=Object.freeze([-6.45,-2.25,2.25,6.45].map(x=>Object.freeze({x,z:3.25})));
  const restaurantSeats=Object.freeze(restaurantTables.flatMap((t,table)=>[[0,-1.10],[1.10,0],[0,1.10],[-1.10,0]].map(([dx,dz])=>Object.freeze({x:t.x+dx,z:t.z+dz,y:.43,heading:Math.atan2(-dx,-dz),table}))));
+ // Skyloop's authored fence-post positions; local units, no lights in access openings.
+ // Keep in sync with the actual fence panels (covered by the perimeter-light test).
+ const skyloopLights=[
+  ...[-11.9,-7.14,-2.38,2.38,7.14,11.9].map(x=>[x,-11.9]),
+  ...[-11.9,11.9].flatMap(x=>[-7.14,-2.38,2.38,7.14,11.9].map(z=>[x,z])),
+  ...[-5.82,-1.164,3.492,5.82].map(x=>[x,11.9])
+ ].map(([x,z])=>({x,z,height:1.22,radius:2.4,strength:.24,color:'#8beaff'}));
  return [
   {id:'carnival_water_blaster',description:"A competitive water-target game where visitors try their luck and can win a ribbon.",catalogueOrder:0,catalogueCategory:'attractions',catalogueGroup:'carnival',capabilities:{access:'plazaFrontage',maintenance:'condition'},name:'Water Blaster Race',cat:'carnival',w:4,h:3,cost:1200,construction:{geometry:'custom',shell:5,finish:5,style:'assembly',lift:3.6},height:4.7,
   carnival:{price:3,capacity:4,waitLimit:4,seconds:8,appeal:['family','gentle','competitive'],
@@ -22,7 +29,7 @@ const ParkAssetDefinitions=(()=>{
   {id:'garden',description:"A garden-style public path that connects guests and staff to park destinations.",catalogueOrder:0,capabilities:{placement:'publicPath',catalogueArt:'art-garden'},name:'Garden path',cat:'paths',w:1,h:1,cost:30,tags:['public-path', 'garden-path']},
   {id:'plaza',description:"Paved public walkway suitable for broad plazas and attractions requiring plaza frontage.",catalogueOrder:1,capabilities:{placement:'publicPath',paving:'plaza',catalogueArt:'art-plaza'},name:'Plaza paving',cat:'paths',w:1,h:1,cost:50,tags:['public-path', 'plaza-paving']},
   {id:'queue',description:"A dedicated waiting lane connecting public paths to a ride entrance.",catalogueOrder:2,capabilities:{placement:'queuePath',catalogueArt:'art-queue'},name:'Queue path',cat:'paths',w:1,h:1,cost:40,tags:['queue-path']},
-  {id:'coaster',description:"A thrilling roller coaster with a fixed winding track and a multi-car train.",catalogueOrder:0,catalogueGroup:'thrill',capabilities:{maintenance:'condition',catalogueArt:'art-coaster'},name:'Skyloop',cat:'rides',maintenanceStats:{durability:45,resistance:45},w:12,h:12,cost:8500,height:15,construction:{geometry:'custom',profile:'track',trackPreset:'skyloop',shell:6,finish:10},ride:{motion:'coaster',kind:'coaster',appeal:['thrill'],price:9,duration:22,slots:Array.from({length:12},(_,i)=>({car:Math.floor(i/4),forward:i%4<2?.43:-.43,lateral:i%2?.32:-.32,y:.63,accessible:false}))},ports:[{role:'entrance',x:2,z:12,dx:0,dz:1,apron:3},{role:'exit',x:9,z:12,dx:0,dz:1,apron:3}]},
+  {id:'coaster',description:"A thrilling roller coaster with a fixed winding track and a multi-car train.",catalogueOrder:0,catalogueGroup:'thrill',capabilities:{maintenance:'condition',catalogueArt:'art-coaster'},name:'Skyloop',cat:'rides',maintenanceStats:{durability:45,resistance:45},w:12,h:12,cost:8500,height:15,lights:skyloopLights,construction:{geometry:'custom',profile:'track',trackPreset:'skyloop',shell:6,finish:10},ride:{motion:'coaster',kind:'coaster',appeal:['thrill'],price:9,duration:22,slots:Array.from({length:12},(_,i)=>({car:Math.floor(i/4),forward:i%4<2?.43:-.43,lateral:i%2?.32:-.32,y:.63,accessible:false}))},ports:[{role:'entrance',x:2,z:12,dx:0,dz:1,apron:3},{role:'exit',x:9,z:12,dx:0,dz:1,apron:3}]},
   {id:'kraken',name:'Kraken',description:"A colossal sea monster with an armored mantle, glaring amber eyes and eight lashing tentacles carrying sixteen riders.",cat:'rides',catalogueGroup:'thrill',catalogueOrder:2,w:12,h:12,height:9,cost:9500,
    unlockRequirements:'blueprint:unlock_kraken',capabilities:{maintenance:'condition'},maintenanceStats:{durability:45,resistance:55},
    construction:{profile:'assembly',geometry:'custom',shell:8,finish:10,lift:2.4},

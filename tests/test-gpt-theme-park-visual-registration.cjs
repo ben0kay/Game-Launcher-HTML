@@ -8,7 +8,10 @@ const productionSource=sceneSource();
 // new terrain palette, geometry and purchased overlay are covered by land-expansion.
 const source=productionSource
  .replace("((z-L.minZ)/8)%2?'#50594b':'#555e50','unownedMeadow'","((z-L.minZ)/8)%2?'#83b85b':'#89bd61','meadow'")
- .replace("Math.floor((a-L.minZ)/8)%2?'#50594b':'#555e50','unownedMeadow'","Math.floor((a-L.minZ)/8)%2?'#83b85b':'#89bd61','meadow'");
+ .replace("Math.floor((a-L.minZ)/8)%2?'#50594b':'#555e50','unownedMeadow'","Math.floor((a-L.minZ)/8)%2?'#83b85b':'#89bd61','meadow'")
+ // Keep the pre-lighting Skyloop cap colours in this historical draw fixture.
+ // Production cyan cap geometry and light positions are tested by skyloop-lights.
+ .replace("color?geo.surface(color,'emissive'):cap","cap");
 assert.notEqual(source,productionSource,'LAND-VIS-01 baseline palette substitution');
 const registry=require(path.join(dir,'assets/models/registry.js'));
 const valid={build(){}};
