@@ -98,7 +98,7 @@ const ParkCrowdRenderer=(()=>{
    }
   }
  }
- function upload(guests,animate,directional,prof,optimized=true,frustum=null){
+ function upload(guests,animate,directional,prof,optimized=true,frustum=null,gpu=null){
   const mark=prof?.mark();
   people.length=0;templates.length=0;active.clear();let count=0,eligible=0,culled=0;
   for(const g of guests){
@@ -110,12 +110,20 @@ const ParkCrowdRenderer=(()=>{
   characterTemplates.prune(active);
   for(const g of people){const t=guestTemplate(g);templates.push(t);count+=t.length/vertexStride*gpuStride}
   prof?.count('eligiblePeople',eligible);prof?.count('culledPeople',culled);
+  prof?.count('visiblePeople',people.length);prof?.count('characterTriangles',count/gpuStride/3);
+  if(gpu){
+   const gpuMark=prof?.mark(),accepted=gpu.prepare(people,templates,active,animate,prof);prof?.end('gpuPrepare',gpuMark);
+   let kept=0;count=0;
+   for(let i=0;i<people.length;i++)if(!accepted.has(people[i])){people[kept]=people[i];templates[kept]=templates[i];count+=templates[i].length/vertexStride*gpuStride;kept++}
+   people.length=templates.length=kept;
+  }
+  prof?.count('cpuInstances',people.length);
   if(!count){if(mesh)mesh.count=0;prof?.end('crowd',mark);return mesh??null}
   guests=people;
   if(crowdData.length<count){crowdData=new Float32Array(Math.max(count,crowdData.length*2,1024));crowdBytes=new Uint8Array(crowdData.buffer)}
   if(optimized)packOptimized(guests,templates,animate,directional);else packOriginal(guests,templates,animate,directional);
   if(!mesh)mesh={buffer:createBuffer(),count:0};
-  prof?.end('crowd',mark);prof?.count('visiblePeople',guests.length);prof?.count('characterTriangles',count/gpuStride/3);
+  prof?.end('crowd',mark);
   const uploadMark=prof?.mark();bufferUpload(mesh.buffer,crowdBytes.subarray(0,count*4),usage);prof?.end('crowdUpload',uploadMark);
   mesh.count=count/gpuStride;
   return mesh;

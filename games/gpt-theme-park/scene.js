@@ -81,8 +81,8 @@ const ParkScene=(()=>{
   return mesh;
  }
 
+ let program;
  try{
-  let program;
   try{program=makeProgram(true);lightingSupported=true}
   catch(error){console.warn('Park sunlight unavailable:',error);program=makeProgram(false)}
   graphicsSupport.sunlight=graphicsSupport.reflections=graphicsSupport.ground=lightingSupported;
@@ -119,6 +119,8 @@ const ParkScene=(()=>{
  function setPerspective(camera,personId=null){perspective=camera;hiddenPersonId=personId}
  function project(x,y,z){return (perspective||view).project(x,y,z)};
  const crowd=ParkCrowdRenderer.create(buffers,gl.DYNAMIC_DRAW,ParkGeometry,ParkCharacterTemplates,ParkMeshBuffers);
+ const gpuCrowd=typeof ParkGpuCrowd==='undefined'?null:ParkGpuCrowd.create(gl,buffers,ParkMeshBuffers);
+ let gpuActive=false;
  const preview=ParkModelPreview.create(geo,ParkModelDetail,visuals,object,captureVertices,vertexStride);
  function replace(mesh,make){return buffers.replace(mesh,make,upload)}
  const construction=ParkConstructionRenderer.create(geo,ParkModel,{object,upload,replace,releaseMesh,progress:(finish,config)=>ParkTrackPresets.progress(config,finish)});
@@ -170,7 +172,7 @@ const ParkScene=(()=>{
   if(reflection)gl.uniform1f(loc.uReflections,reflection);
   if(ground)gl.uniform1f(loc.uGroundDetail,ground);
  }
- if(menu){if(hoverOutline)releaseMesh(hoverOutline);hoverOutline=hoverKey=null;growthMeshes.clear();upgradeVisuals.clear();crowd.clear();mesh(staticMesh);mesh(spinMesh,angle);buffers.setProfiler?.(null);return triangles}
+ if(menu){if(hoverOutline)releaseMesh(hoverOutline);hoverOutline=hoverKey=null;growthMeshes.clear();upgradeVisuals.clear();crowd.clear();if(gpuActive){gpuCrowd.clear();gpuActive=false}mesh(staticMesh);mesh(spinMesh,angle);buffers.setProfiler?.(null);return triangles}
  if(!perspective)updateModelProfile(graphics);
  const ownedKey=parcels.map(p=>p.x+':'+p.z).join(',');
  if(landKey!==ownedKey){
@@ -307,15 +309,24 @@ const ParkScene=(()=>{
  if(showGrid)overlay(accessMesh);
  if(fx)mesh(fxMesh,0,fx.progress);
  if(ghost)overlay(ghostMesh);
+ const gpu=diag?.gpuCrowd===true&&!perspective&&!directional&&!reflection&&!ground&&guests.length&&diag?.crowd!==false?gpuCrowd:null;
+ if(!gpu&&gpuActive){gpuCrowd.clear();gpuActive=false}
  if(guests.length&&diag?.crowd!==false){
   const renderedPeople=perspective?guests.filter(person=>person.id!==hiddenPersonId):guests;
-  const frustum=diag?.offscreenCulling===false?null:(perspective||view).sphereVisibility(size.w,size.h);
-  mesh(crowd.upload(renderedPeople,animate&&diag?.walking!==false,directional,prof,diag?.optimizedCrowd!==false,frustum));
+  const frustum=diag?.offscreenCulling===false?null:(perspective||view).sphereVisibility(size.w,size.h),walking=animate&&diag?.walking!==false;
+  mesh(crowd.upload(renderedPeople,walking,directional,prof,diag?.optimizedCrowd!==false,frustum,gpu));
+  if(gpu){
+   gpuActive=true;
+   for(const key of ['aPos','aColor','aDelay','aNormalShade'])if(loc[key]>=0)gl.disableVertexAttribArray(loc[key]);
+   const stats=gpu.draw(view,size.w,size.h,lighting.ambient,walking,prof,program);triangles+=stats.triangles;drawCalls+=stats.drawCalls;
+   if(stats.failed){prof?.count('gpuUnavailable',1);mesh(crowd.upload(renderedPeople,walking,directional,null,diag?.optimizedCrowd!==false,frustum));}
+  }
+  if(diag?.gpuCrowd===true&&!gpu)prof?.count('gpuUnavailable',1);
  }else crowd.clear();
  buffers.setProfiler?.(null);
  return Math.round(triangles);
 
  }
- canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();if(gpuActive){gpuCrowd.clear();gpuActive=false}fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
  return {draw,resize,fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,project,hitStructure,setPerspective,preview,daylight,sunShadow,sunlight,groundNoise,graphicsSupport,renderStats,hoardingPanels,hoardingAnimating,waterAnimating,upgradeAnimating:upgradeVisuals.animating,available:true};
 })();

@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.175
+# GPT Theme Park — v0.5.176
 
 POV-01 / walking portion of POV-02: select a guest in public view and choose **POV** in their inspector. The perspective math lives in `rendering/pov/perspective-camera.js`. `ui/pov/walking-view.js` owns tracking, the session lifecycle and the `enabled` feature switch. Exit POV or Escape restores management framing. The session ends when the guest leaves public view or the park. POV state is session-only.
 
@@ -707,3 +707,7 @@ Major Plan 9 — Large Crowds & Rendering Performance: see [the phased roadmap](
 ### Debug crowd stress batches
 
 Desktop Cheats supports +500, +1,000, +2,000 and +5,000 extra visitors in batches of 5/10/20/50 every 250 ms (~25 seconds at normal frame cadence). One pending request at a time; no multi-batch catch-up. The debug-only active visitor ceiling is 5,036 (ordinary desktop traffic still 36); a request is reduced to available headroom at start, and progress shows the actual requested total, spawned count and current active count. Ordinary arrivals/departures, gate connectivity, simulation pause and park reset retain their behavior. Cancel stops remaining arrivals without deleting existing guests. No new save fields, renderer changes or normal population cap changes. Browser-scale performance not yet measured.
+
+### PERF-04 · Experimental GPU crowd foundation
+
+`rendering/gpu-crowd.js` lazily detects ANGLE_instanced_arrays, OES_texture_float and vertex texture support. In ambient-only graphics (Performance preset), groups exact local character templates by vertex count and stores original position/color rows in 32-slot float atlas pages. Shared vertex-index streams and 32-byte instances carry position, heading and walking phase; GPU reconstructs original world vertices. No cosmetic quantization or shared clone geometry. Only pages with two or more visible compatible instances are submitted; unsupported poses, singleton groups, allocation failures, 96 MiB atlas budget overflow and perspective POV or directional/reflection/ground graphics remain on CPU. Off-screen cache retained, departed slots reclaimed, empty pages released, resources cleared on menu/toggle/context loss. Profiler experiment defaults OFF; reports CPU/GPU counts, atlas memory, batch counts and instance/template upload bandwidth. GPU execution time still unmeasured. Mock GL validation only; real shader compilation, browser visual parity and throughput pending. PERF-05 owns complex seated/ride poses and enhanced lighting parity.

@@ -9653,7 +9653,7 @@ const GAMES = [
       {
         "id": "gpt-park-performance",
         "title": "Major Plan 9 — Large Crowds & Rendering Performance",
-        "description": "Eight measured PERF passes prioritizing character rendering, preserving close-up detail and visitor simulation. PERF-01, 01A, 02 and 03 implemented; corrected on-device A/B measurements pending. Target 1,000 visitors at 60 FPS first, then explore 2,000–5,000.",
+        "description": "Eight measured PERF passes prioritizing character rendering, preserving close-up detail and visitor simulation. PERF-01, 01A, 02 and 03 implemented; PERF-04 experimental foundation implemented; on-device A/B measurements pending. Target 1,000 visitors at 60 FPS first, then explore 2,000–5,000.",
         "preamble": "Build upon the existing GPT Theme Park rather than recreating it. Preserve gameplay, saves, stable IDs, close-up character geometry, appearance variety, mobility aids, seating and ride poses. Follow the existing modular renderer, model and simulation contracts. Keep normal desktop/mobile behavior, offline caching and reduced-motion support. Do not introduce per-guest draw calls or a second gameplay engine. Measure each change in the existing desktop profiler with identical settings, camera, population and simulation conditions. Keep a reversible comparison path for experimental rendering, preserve WebGL fallback and report actual measurements and verification limitations. Do not reduce character triangles globally or optimize visitor AI speculatively. Keep documentation, cache versions and tests current.",
         "phases": [
           {
@@ -9690,7 +9690,7 @@ const GAMES = [
           },
           {
             "id": "perf-04",
-            "title": "PERF-04 — GPU instancing foundation",
+            "title": "PERF-04 — GPU instancing foundation (experimental v0.5.176)",
             "items": [
               "Introduce an experimental GPU crowd backend using supported WebGL instancing (WebGL 1 ANGLE_instanced_arrays or an appropriate supported WebGL 2 path). Keep optimized CPU renderer as fallback and comparison. Reuse character templates, mesh-buffer ownership, lighting and camera transforms; cache geometry on GPU and upload compact per-instance pose data, rather than rebuilding the entire vertex buffer.",
               "Start with a representative repeatable character batch, group compatible meshes and avoid per-person draw calls. Measure instance bytes, draw calls, static GPU memory and CPU time; verify buffer cleanup, context loss, shader/extension support, desktop/mobile and fallback. Do not silently replace distinct appearances with identical clones."

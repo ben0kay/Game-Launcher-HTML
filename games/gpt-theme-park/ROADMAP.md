@@ -1002,7 +1002,7 @@ Next action: reload v0.5.166 or later, spawn 500 guests, maintain a comparable p
 
 ### PERF-04 — GPU instancing foundation
 
-**Planned** · `perf-04`
+**Implemented experimental foundation v0.5.176; real GPU/browser verification outstanding** · `perf-04`
 
 - Introduce an experimental GPU crowd backend using supported WebGL instancing (WebGL 1 ANGLE_instanced_arrays or an appropriate supported WebGL 2 path). Keep optimized CPU renderer as fallback and comparison. Reuse character templates, mesh-buffer ownership, lighting and camera transforms; cache geometry on GPU and upload compact per-instance pose data, rather than rebuilding the entire vertex buffer.
 - Start with a representative repeatable character batch, group compatible meshes and avoid per-person draw calls. Measure instance bytes, draw calls, static GPU memory and CPU time; verify buffer cleanup, context loss, shader/extension support, desktop/mobile and fallback. Do not silently replace distinct appearances with identical clones.
@@ -1126,3 +1126,5 @@ PERF-01A / PERF-02 (v0.5.166): single-owner RAF scheduling, unique frame interva
 PERF-03 (v0.5.171): conservative orthographic character culling before template lookup/packing/upload, off-screen cache retention, zero-survivor upload skip, profiler switch and counters. No simulation or shadow changes; PERF-04 remains planned. Focused projection and buffer regression passed; real device tests outstanding.
 
 PERF stress harness (v0.5.172): desktop Cheats expands staggered arrivals to 500/1,000/2,000/5,000, bounded to 5,036 active guests, progress and cancel; normal arrival cap and simulation unchanged. Use for PERF-04–07 benchmarks. Large crowd throughput and memory remain unverified on device.
+
+PERF-04 (v0.5.176): optional WebGL1 instanced crowd atlas, exact per-template position/color, compact 32-byte instance records, bounded 96 MiB atlas, ambient-only standing/walking support, CPU fallback, profiler counters. No default renderer change. Real browser validation and PERF-05 pose/lighting expansion pending.

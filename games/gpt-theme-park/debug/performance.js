@@ -1,10 +1,10 @@
 'use strict';
 // Optional CPU instrumentation. No GPU synchronization or saved settings.
 const ParkPerformance=(()=>{
- const keys=['visitors','activities','staff','research','hud','scene','crowd','crowdUpload','shadows','thoughts','overlays'];
- const labels={visitors:'Visitor logic',activities:'Activity / ride sim',staff:'Staff sim',research:'Research',hud:'HUD / inspectors',scene:'World rendering (CPU)',crowd:'Crowd CPU geometry',crowdUpload:'Crowd upload (CPU)',shadows:'Shadows (CPU)',thoughts:'Thought bubbles',overlays:'Other overlays',other:'Other frame work'};
- const flagLabels={simulation:'Visitor + ride simulation',crowd:'People rendering',walking:'Walking animation',shadows:'People contact shadows',thoughts:'Thought bubbles',rides:'Moving ride meshes',optimizedCrowd:'Optimized CPU crowd (uncheck = original)',offscreenCulling:'Off-screen culling'};
- const freshFlags=()=>Object.fromEntries(Object.keys(flagLabels).map(k=>[k,true]));
+ const keys=['visitors','activities','staff','research','hud','scene','crowd','crowdUpload','gpuPrepare','gpuDraw','gpuInstanceUpload','shadows','thoughts','overlays'];
+ const labels={visitors:'Visitor logic',activities:'Activity / ride sim',staff:'Staff sim',research:'Research',hud:'HUD / inspectors',scene:'World rendering (CPU)',crowd:'Crowd CPU geometry',crowdUpload:'Crowd upload (CPU)',gpuPrepare:'GPU template/instance prep',gpuDraw:'GPU draw submission (CPU)',gpuInstanceUpload:'Instance upload (CPU)',shadows:'Shadows (CPU)',thoughts:'Thought bubbles',overlays:'Other overlays',other:'Other frame work'};
+ const flagLabels={simulation:'Visitor + ride simulation',crowd:'People rendering',walking:'Walking animation',shadows:'People contact shadows',thoughts:'Thought bubbles',rides:'Moving ride meshes',optimizedCrowd:'Optimized CPU crowd (uncheck = original)',offscreenCulling:'Off-screen culling',gpuCrowd:'Experimental GPU crowd (Performance preset)'};
+ const freshFlags=()=>Object.fromEntries(Object.keys(flagLabels).map(k=>[k,k!=='gpuCrowd']));
  const empty=()=>Object.fromEntries(keys.map(k=>[k,0]));
  function summarize(samples,elapsed){
   const n=samples.length,submissions=samples.filter(s=>s.drawn),drawn=[];
@@ -17,7 +17,8 @@ const ParkPerformance=(()=>{
   const values=Object.fromEntries(keys.map(k=>[k,avg(samples,s=>s.times[k]??0)]));
   // Nested categories are exclusive in the display.
   values.visitors=Math.max(0,values.visitors-values.activities);
-  values.scene=Math.max(0,values.scene-values.crowd-values.crowdUpload-values.shadows);
+  values.scene=Math.max(0,values.scene-values.crowd-values.crowdUpload-values.gpuDraw-values.shadows);
+  values.crowd=Math.max(0,values.crowd-values.gpuPrepare);values.gpuDraw=Math.max(0,values.gpuDraw-values.gpuInstanceUpload);
   const cpu=avg(samples,s=>s.cpu),other=Math.max(0,cpu-Object.values(values).reduce((a,b)=>a+b,0));
   const round=v=>+v.toFixed(2),latest=submissions.at(-1)??samples.at(-1),sec=Math.max(.001,elapsed/1000);
   return {reportVersion:2,seconds:round(elapsed/1000),callbacks:n,uniqueCallbackTimes:callbackTimes.size,duplicateCallbacks:n-callbackTimes.size,renderSubmissions:submissions.length,rendered:drawn.length,duplicateRenderSubmissions:submissions.length-drawn.length,fps:intervals.length?round(1000/avg(intervals,v=>v)):0,averageFrameMs:intervals.length?round(avg(intervals,v=>v)):null,
@@ -25,6 +26,8 @@ const ParkPerformance=(()=>{
    p95FrameMs:intervals.length?round(intervals[Math.ceil(intervals.length*.95)-1]):null,cpuMs:round(cpu),
    timingsMs:Object.fromEntries(Object.entries({...values,other}).map(([k,v])=>[k,round(v)])),
    people:latest?.people??0,eligiblePeople:latest?.eligiblePeople??0,culledPeople:latest?.culledPeople??0,visiblePeople:latest?.visiblePeople??0,characterTriangles:latest?.characterTriangles??0,
+   gpuInstances:latest?.gpuInstances??0,cpuInstances:latest?.cpuInstances??0,gpuBatches:latest?.gpuBatches??0,gpuAtlasMiB:round((latest?.gpuAtlasBytes??0)/1048576),gpuUnavailable:!!latest?.gpuUnavailable,
+   gpuInstanceUploadMiBPerSecond:round(sum(samples,s=>s.gpuInstanceUploadBytes??0)/1048576/sec),gpuTemplateUploadMiBPerSecond:round(sum(samples,s=>s.gpuTemplateUploadBytes??0)/1048576/sec),
    triangles:latest?.triangles??0,drawCalls:latest?.drawCalls??0,bufferMiB:round((latest?.bufferBytes??0)/1048576),
    uploadMiBPerSecond:round(sum(samples,s=>s.uploadBytes??0)/1048576/sec),gpuMs:null};
  }
@@ -69,7 +72,7 @@ const ParkPerformance=(()=>{
   const profiler=create({onUpdate:(s,r,progress)=>{
    summary.textContent=s.fps.toFixed(1)+' FPS · CPU '+s.cpuMs.toFixed(2)+' ms · p95 '+(s.p95FrameMs??'—')+' ms';
    for(const [k,node] of Object.entries(rows))node.textContent=(s.timingsMs[k]??0).toFixed(2)+' ms';
-   counters.textContent='People '+s.visiblePeople+' submitted / '+s.eligiblePeople+' eligible / '+s.people+' total · '+s.culledPeople+' culled · '+s.characterTriangles.toLocaleString()+' character tris / '+s.triangles.toLocaleString()+' total · '+s.drawCalls+' draws · '+s.bufferMiB+' MiB buffers · '+s.uploadMiBPerSecond+' MiB/s uploads · duplicate callbacks '+s.duplicateCallbacks;
+   counters.textContent='People '+s.visiblePeople+' submitted / '+s.eligiblePeople+' eligible / '+s.people+' total · '+s.culledPeople+' culled · '+s.characterTriangles.toLocaleString()+' character tris / '+s.triangles.toLocaleString()+' total · '+s.drawCalls+' draws · '+s.bufferMiB+' MiB buffers · '+s.uploadMiBPerSecond+' MiB/s uploads · duplicate callbacks '+s.duplicateCallbacks+' · GPU '+s.gpuInstances+' / CPU '+s.cpuInstances+' · '+s.gpuBatches+' GPU batches · '+s.gpuAtlasMiB+' MiB atlas · '+s.gpuInstanceUploadMiBPerSecond+' MiB/s instance uploads'+(s.gpuUnavailable?' · GPU mode unavailable; CPU fallback':'');
    record.disabled=progress!==null;record.textContent=progress===null?'Record 10s':'Recording '+progress.toFixed(1)+'s';
    if(r)notice.textContent='10-second capture ready. Copy report.';
   }});
@@ -78,17 +81,17 @@ const ParkPerformance=(()=>{
    if(!enabled())return;
    const data=profiler.report??(profiler.latest&&{...profiler.latest,configuration:getConfig()});
    if(!data){notice.textContent='No samples yet';return}
-   const text='GPT Theme Park PERF-03\n'+JSON.stringify(data,null,2);
+   const text='GPT Theme Park PERF-04\n'+JSON.stringify(data,null,2);
    try{await navigator.clipboard.writeText(text);notice.textContent='Report copied'}catch{
     const area=el('textarea');area.value=text;area.readOnly=true;host.append(area);area.select();notice.textContent='Copy the selected report manually';
    }
   });
   for(const [key,label] of Object.entries(flagLabels)){
-   const row=el('label'),check=el('input');check.type='checkbox';check.checked=true;checks[key]=check;
+   const row=el('label'),check=el('input');check.type='checkbox';check.checked=flags[key];checks[key]=check;
    check.addEventListener('change',()=>{if(!enabled())return;flags[key]=check.checked;invalidate()});row.append(check,el('span',label));toggles.append(row);
   }
   const restore=el('button','Restore all switches');restore.type='button';
-  function restoreFlags(){Object.assign(flags,freshFlags());for(const c of Object.values(checks))c.checked=true}
+  function restoreFlags(){Object.assign(flags,freshFlags());for(const [key,c] of Object.entries(checks))c.checked=flags[key]}
   restore.addEventListener('click',()=>{restoreFlags();invalidate()});toggles.append(restore);
   host.append(summary,actions,table,counters,toggles,notice);
   function reset(){restoreFlags();profiler.reset();record.disabled=false;record.textContent='Record 10s';notice.textContent='CPU timings; GPU execution not measured.';summary.textContent='Waiting for frames…';counters.textContent='';for(const node of Object.values(rows))node.textContent='—'}
