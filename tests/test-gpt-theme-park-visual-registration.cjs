@@ -2,7 +2,12 @@
 const path=require('node:path'),vm=require('node:vm'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const dir=path.resolve(__dirname,'../games/gpt-theme-park');
 const sceneSource=require('./helpers/gpt-theme-park-scene.cjs');
-const source=sceneSource();
+const productionSource=sceneSource();
+// Historical draw/transfer signatures predate LAND-VIS-01. Use the original
+// two meadow colours only for this byte-exact architecture fixture; the actual
+// new terrain palette, geometry and purchased overlay are covered by land-expansion.
+const source=productionSource.replace("((z-L.minZ)/8)%2?'#778763':'#7c8c68'","((z-L.minZ)/8)%2?'#83b85b':'#89bd61'");
+assert.notEqual(source,productionSource,'LAND-VIS-01 baseline palette substitution');
 const registry=require(path.join(dir,'assets/models/registry.js'));
 const valid={build(){}};
 assert.throws(()=>registry.create({van:{id:'van',capabilities:{model:'missing'}}}),/Missing park visual "missing" for van/);

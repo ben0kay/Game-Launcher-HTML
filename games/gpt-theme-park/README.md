@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.196
+# GPT Theme Park — v0.5.197
+
+LAND-VIS-01: mute the two unowned meadow stripe colours while preserving the original starter/purchased grass overlays, meadow material, terrain geometry and single batch. The existing parcel-key invalidation regenerates terrain after land purchases or loading. No gameplay or save changes. Browser appearance verification outstanding.
 
 GFX-09A uses the existing emissive material and clock-driven night strength for lamp bulbs, lanterns, tall lamps and the lemonade stand sign. It adds one world-shader uniform and uses existing geometry, buffers and draw calls. The basic shader retains the original fixture colours. Ground light pools remain planned.
 

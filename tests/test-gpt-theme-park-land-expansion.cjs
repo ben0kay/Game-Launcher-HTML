@@ -75,3 +75,24 @@ assert(M.landSelection(M.defaults(),diagonal.values()).ok,'fast diagonal stroke 
 assert.equal(M.landSelection(M.defaults(),[p(-30,9)]).ok,false);
 assert(!M.landPlan(M.defaults(),p(0,40),p(39,50)).ok);
 console.log('Land purchase, drag, perimeter, build limits, gate and ride navigation, and saves passed.');
+
+// LAND-VIS-01: real terrain builder with recorded box calls; no per-tile work added.
+{
+ const Terrain=require('../games/gpt-theme-park/assets/models/environment/terrain.js');
+ const palette={ground:'#53884a',grass:'#8dcd58',grass2:'#95d363'};
+ const calls=[],noop=()=>{};
+ const terrain=Terrain.create({palette,box:(...args)=>calls.push(args),surface:(color,material)=>({color,material})},M,noop,noop,noop,noop);
+ terrain.land([]);
+ const initial=calls.slice(),background=initial.filter(a=>a[1]===.001),owned=initial.filter(a=>a[1]===.037);
+ assert(background.length>0&&owned.length>0);
+ assert.deepEqual([...new Set(background.map(a=>a[6].color))].sort(),['#778763','#7c8c68']);
+ assert(background.every(a=>a[6].material==='meadow'));
+ assert(owned.every(a=>[palette.grass,palette.grass2].includes(a[6].color)));
+ const park=M.defaults();assert(M.buyLand(park,{x:-1,z:6},{x:-1,z:6}).ok);
+ calls.length=0;terrain.land(park.parcels);
+ assert.deepEqual(calls.slice(0,initial.length),initial);
+ assert.equal(calls.length,initial.length+park.parcels.length);
+ const plot=park.parcels[0],size=M.PLOT*M.TILE;
+ assert.deepEqual(calls[initial.length],[plot.x*M.TILE+size/2,.037,plot.z*M.TILE+size/2,size,.008,size,{color:palette.grass2,material:'meadow'}]);
+ console.log('Land ownership colours: muted background, unchanged starter grass, bright purchased overlay and unchanged terrain batching passed.');
+}
