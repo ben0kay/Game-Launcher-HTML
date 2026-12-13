@@ -119,3 +119,22 @@ The 52-definition table is a historical baseline, not the current asset count; r
 ## COASTER-01A.3 — Operating box audit utility (verification in progress)
 
 Run `node games/gpt-theme-park/tools/audit-ride-boxes.cjs` (`--asset kraken`, `--json`, `--strict`, `--steps 128`). Reuses the A.2 CPU scene initialization; captures registered static meshes and motion.draw CPU templates without GPU or runtime simulation. Checks six detail profiles, all static cardinal rotations and deterministic motion/seat samples in local axes. Continuous bounds use unrestricted yaw/radial extrema, analytic pitch interval extrema, wheel radius, drop endpoints, the stage's finite frame bank and a conservative orthonormal sphere around the preset coaster centerline. Passenger cuboids conservatively cover current character dimensions, max age scale, canes, wheelchairs and the crowd +0.10 origin; bounds may overestimate actual geometry. Splash station is measured independently; its boat/passenger sphere and center offset are route-profile evidence, not a complete route clearance certificate. Channel/bridge and exact section occupancy are COASTER-01B work. Installed upgrade art is not certified by a base-asset audit. `mesh-escape` means sampled actual mesh leaves the box; `envelope-review` means a conservative bound escapes (not necessarily a real collision); `contained` means checked base envelope fits. `--strict` rejects unresolved fixed envelopes. No height, footprint or motion edits. Full source-mesh run and review of reported exceptions remain required; initial isolated analytical checks passed.
+
+### COASTER-01A.3 — Initial source measurements and exception register
+
+Audit commit `795cf17043e6b88d72e73559cba3ef9234d271d6`; production ride model builders, shared motion poses and actual CPU vertices were exercised with a focused model/footprint adapter, six geometry profiles, four static cardinal orientations and 16 moving-time subdivisions plus extrema/finite stage frames. The continuous bound uses analytic extrema or a conservative enclosing sphere, not a claim that all possible sampled transforms were observed. Separate production-model Node regression (`tests/test-gpt-theme-park-ride-boxes.cjs`, 32 subdivisions) and existing static height regression both passed on GitHub Actions run 49175807220. The overall CI was red; the parent commit already had failing Theme Park, portal and browser checks. Installed upgrade variants and all route-section/bridge configurations are not certified by this baseline audit.
+
+| Asset | Declared box half X × Y × half Z (wu) | Static/moving/combined envelope Y max | Result |
+|---|---|---|---|
+| Kraken | 12 × 9 × 12 | 8.832000 | Contained; max horizontal extent 11.88 (static); moving mesh sampled to 10.24 |
+| Legacy Kraken | 10 × 7.2 × 10 | 7.018324 | Contained |
+| Abyss Drop | 8 × 30 × 8 | 30.000000 | Contained; carriage sampled max 27.4 |
+| Ferris wheel | 8 × 14.9 × 4 | 14.592504 | Contained |
+| Legacy Ferris wheel | 6 × 11.3 × 4 | 11.092504 | Contained |
+| Mini Swing Roundabout | 3 × 3.2 × 3 | 2.760000 | Contained |
+| Open-air Stage | 12 × 5.8 × 10 | 5.800000 | Contained; finite actor frame bank sampled, actor max 2.712401 |
+| Merry-go-round | 4 × 5.5 × 4 | 5.550000 | Actual base +X 4.15 (0.15 outside), actual top +Y 0.05 above declared height |
+| Skyloop | 12 × 15 × 12 | 15.430084 (conservative) | Actual static +Z 12.101 (0.101 outside); static max Y 13.188956, sampled car mesh max Y 14.135633. Sphere envelope additionally flags X min/max, Y min/max. Refine basis/segment bounds and passenger evidence before declaring a real moving escape or changing height. |
+| Splash Ride station | 6 × 5.8 × 4 | 5.727500 | Station contained; boat + conservative passenger radius 1.999856 about pose origin, pose offset +0.34 above sampled track. Section/bridge clearance remains separate. |
+
+**Next review:** adjust Carousel base geometry within unchanged footprint and review verified height correction; move Skyloop overhanging station detail within its existing footprint, refine continuous train/passenger envelope rather than blindly increasing height. Do not silently enlarge footprints, change saved tracks or clip animation. Audit currently passes execution/coverage, not strict all-box containment; COASTER-01A.4 and COASTER-01B remain blocked by unresolved evidence. No runtime changes were made.
