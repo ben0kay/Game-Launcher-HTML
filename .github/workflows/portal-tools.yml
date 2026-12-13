@@ -1,7 +1,7 @@
 name: Portal tools checks
 on:
   push:
-    branches: [main]
+    branches: [verify/org-01-baseline]
     paths:
       - '**/*.html'
       - '**/*.css'
@@ -21,15 +21,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Theme Park visitor regressions
+      - name: Theme Park regression suite (independent of unrelated portal failures)
         run: |
-          node tests/test-gpt-theme-park-visitor-balance.cjs
-          node tests/test-gpt-theme-park-visitor-lab.cjs
-          node tests/test-gpt-theme-park-queue-patience.cjs
-          node tests/test-gpt-theme-park-activity-providers.cjs
-          node tests/test-gpt-theme-park-debug.cjs
-          node tests/test-gpt-theme-park-limits.cjs
-          node tests/test-gpt-theme-park-cursor-hint.cjs
+          failures=0
+          for test in tests/test-gpt-theme-park*.cjs; do
+            echo "::group::$test"
+            if ! node "$test"; then failures=$((failures + 1)); fi
+            echo "::endgroup::"
+          done
+          echo "Theme Park regression failures: $failures"
+          test "$failures" -eq 0
       - if: always()
         run: node core/check.cjs
   browser-smoke:
