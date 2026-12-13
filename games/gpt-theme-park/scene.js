@@ -309,7 +309,7 @@ const ParkScene=(()=>{
  if(showGrid)overlay(accessMesh);
  if(fx)mesh(fxMesh,0,fx.progress);
  if(ghost)overlay(ghostMesh);
- const gpu=diag?.gpuCrowd===true&&guests.length&&diag?.crowd!==false?gpuCrowd:null;
+ const gpu=diag?.gpuCrowd!==false&&guests.length&&diag?.crowd!==false?gpuCrowd:null;
  if(!gpu&&gpuActive){gpuCrowd.clear();gpuActive=false}
  if(gpu)gpu.configure(directional||reflection>0);
  if(guests.length&&diag?.crowd!==false){
@@ -322,7 +322,7 @@ const ParkScene=(()=>{
    const stats=gpu.draw(perspective||view,size.w,size.h,lighting.ambient,walking,prof,program,{perspective:!!perspective,graphics,sun,directional,reflection});triangles+=stats.triangles;drawCalls+=stats.drawCalls;
    if(stats.failed){prof?.count('gpuUnavailable',1);mesh(crowd.upload(renderedPeople,walking,directional||reflection>0,null,diag?.optimizedCrowd!==false,frustum));}
   }
-  if(diag?.gpuCrowd===true&&!gpu)prof?.count('gpuUnavailable',1);
+  if(diag?.gpuCrowd!==false&&!gpu)prof?.count('gpuUnavailable',1);
  }else crowd.clear();
  buffers.setProfiler?.(null);
  return Math.round(triangles);

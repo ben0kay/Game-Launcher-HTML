@@ -2,7 +2,7 @@
 
 const ParkVisitorRoute=(()=>{
  // Read the current movement plan without choosing targets or searching the graph.
- function read(g,net,{center,outside,departureLabels,activityRoute,waypoint=center}){
+ function read(g,net,{center,outside,departureLabels,activityRoute,waypoint=center,chooseHop=(route,key)=>route[key]}){
   if(!g||g.stage==='gone')return {label:'',points:[]};
   const points=[{x:g.x,z:g.z}],append=q=>{if(!q||!Number.isFinite(q.x)||!Number.isFinite(q.z))return;const last=points.at(-1);if(Math.hypot(q.x-last.x,q.z-last.z)>.001)points.push({x:q.x,z:q.z})};
   const valid=k=>Number.isInteger(k)&&k>=0&&net.paths.has(k);
@@ -22,7 +22,7 @@ const ParkVisitorRoute=(()=>{
   if(next&&valid(k)){
    const seen=new Set([k]);
    while(seen.size<=net.paths.size){
-    const n=next[k];
+    const n=chooseHop(next,k);
     if(!valid(n)||seen.has(n)||!net.neighbors(k).includes(n))break;
     append(waypoint(n));seen.add(n);k=n;
    }

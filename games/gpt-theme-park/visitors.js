@@ -4,6 +4,7 @@ const ParkVisitors=(()=>{
  const Planner=typeof ParkActivityPlanner!=='undefined'?ParkActivityPlanner:require('./simulation/visitors/activity-planner.js');
  const Builtins=typeof ParkVisitorActivities!=='undefined'?ParkVisitorActivities:require('./simulation/visitors/built-in-activities.js');
  const Route=typeof ParkVisitorRoute!=='undefined'?ParkVisitorRoute:require('./simulation/visitors/route-preview.js');
+ const RouteChoice=typeof ParkRouteChoice!=='undefined'?ParkRouteChoice:require('./simulation/visitors/route-choice.js');
  const Walking=typeof ParkWalkingWaypoints!=='undefined'?ParkWalkingWaypoints:require('./simulation/visitors/walking-waypoints.js');
  const SceneryInfluence=typeof ParkSceneryInfluence!=='undefined'?ParkSceneryInfluence:require('./simulation/visitors/scenery-influence.js');
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
@@ -16,11 +17,10 @@ const ParkVisitors=(()=>{
  const Carnival=typeof ParkCarnival!=='undefined'?ParkCarnival:require('./carnival.js');
  const Shops=typeof ParkShops!=='undefined'?ParkShops:require('./shops.js');
  function graph(builds,model=M){
-  const paths=new Set(builds.filter(b=>model.publicPath(b.id)).map(model.tileKey)),distance=new Int32Array(model.KEY_COUNT).fill(-1),next=new Int32Array(model.KEY_COUNT).fill(-1),roots=[],queue=[];
+  const paths=new Set(builds.filter(b=>model.publicPath(b.id)).map(model.tileKey)),roots=[];
   function neighbors(k){return model.adjacentKeys(k).filter(n=>paths.has(n))}
-  for(const k of model.gateKeys)if(paths.has(k)){roots.push(k);distance[k]=0;queue.push(k)}
-  for(let i=0;i<queue.length;i++){const k=queue[i];for(const n of neighbors(k)){if(distance[n]>=0)continue;distance[n]=distance[k]+1;next[n]=k;queue.push(n)}}
-  return {paths,roots,distance,next,reachable:queue,neighbors};
+  for(const k of model.gateKeys)if(paths.has(k))roots.push(k);
+  return {paths,roots,...RouteChoice.build(model.KEY_COUNT,neighbors,roots),neighbors};
  }
  const names={male:['Oliver','Noah','Leo','Ben','James','Amir','Lucas','Ethan','Kai','Oscar'],female:['Amelia','Sofia','Maya','Ava','Isla','Zoe','Nina','Grace','Lily','Chloe']};
  const shirts=['#e86b5d','#3a9cc2','#edb33f','#846cbd','#35ac83','#e78da9','#6177b5','#f0a166'],skins=['#f0c29c','#b77e56','#8b5437','#e0a77d','#f7d6b3','#63412f'];
@@ -128,8 +128,8 @@ const ParkVisitors=(()=>{
  }
  const departureLabels={parkClosed:'Park closed',visitLimit:'End of visit',urgentNeed:'Unmet needs',unhappy:'Unhappy',budget:'Budget spent',visitComplete:'Visit complete'};
  const createActivityPlanner=Planner.create;
- function routePreview(g,net,activityRoute,waypoint){
-  return Route.read(g,net,{center,outside:OUTSIDE,departureLabels,activityRoute,waypoint});
+ function routePreview(g,net,activityRoute,waypoint,chooseHop){
+  return Route.read(g,net,{center,outside:OUTSIDE,departureLabels,activityRoute,waypoint,chooseHop});
  }
  // Compatibility for callers that supply the facility maps directly.
  function destinationRoute(g,net,rides,shops,carnivals,amenities){
@@ -144,6 +144,7 @@ const ParkVisitors=(()=>{
   const sceneryInfluence=SceneryInfluence.create(M);
   let net=graph([]),guests=[],serial=0,spawnClock=0,arrivals=0,departures=0,activeCap=cap;
   const walking=Walking.create(center,M.TILE);
+  let randomRoutes=true;
   const rnd=(lo,hi)=>lo+(hi-lo)*random(),pick=a=>a[Math.min(a.length-1,Math.floor(random()*a.length))];
   function make(root,assignedAge){
    const gender=random()<.5?'male':'female',age=assignedAge??Math.floor(rnd(7,83));
@@ -199,7 +200,20 @@ const ParkVisitors=(()=>{
   const {setRideOpen}=Builtins.install({activities,rides,shops,carnival,rest,guests:()=>guests,
    chooseNext,onPayment,random,Needs,Model:M});
 
+  function publicRoute(g){
+   if(g.stage==='leaving')return net.next;
+   const active=activities.forStage(g.stage);
+   return active?.headingStage===g.stage?active.publicRoute?.(g):null;
+  }
   function chooseNext(g){
+   chooseNextBase(g);
+   // Only replace a canonical next hop chosen by a public route. Never change
+   // wandering, service-owned targets, or a segment already being traversed.
+   if(!randomRoutes||!(g.target>=0)||g.target===null)return;
+   const route=publicRoute(g);
+   if(route&&route[g.node]===g.target)g.target=RouteChoice.choose(route,g.node,g.id);
+  }
+  function chooseNextBase(g){
    const active=activities.forStage(g.stage);
    if(active?.headingStage===g.stage&&active.advance?.(g))return;
    if(g.stage==='leaving'){if(net.distance[g.node]===0){g.stage='outside';if(g.inside){g.inside=false;onGateCrossing(false)}g.target=null;if(g.returnWalk){g.external=g.returnWalk;g.externalIndex=0}return}g.target=net.next[g.node];return}
@@ -290,9 +304,9 @@ const ParkVisitors=(()=>{
    }
    guests=guests.filter(g=>g.stage!=='gone');
   }
-  function tick(dt,prof){for(let left=Math.min(dt,1.5);left>1e-6;){const slice=Math.min(.1,left);step(slice,prof);left-=slice}}
+  function tick(dt,prof,varyRoutes=true){randomRoutes=varyRoutes!==false;for(let left=Math.min(dt,1.5);left>1e-6;){const slice=Math.min(.1,left);step(slice,prof);left-=slice}}
   function stats(){const inside=guests.filter(g=>g.inside);return {inside:inside.length,arrivals,departures,departureReasons:{...departureReasons},lastDeparture:lastDeparture&&{...lastDeparture},finalMood:departures?Math.round(departureMood/departures):null,mood:inside.length?Math.round(inside.reduce((sum,g)=>sum+g.mood,0)/inside.length):null}}
-  return {registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,facilities,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route,(key)=>walking.point(g,key,net,spreadWalking(g))),get guests(){return guests},get network(){return net}};
+  return {registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,facilities,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route,(key)=>walking.point(g,key,net,spreadWalking(g)),(route,key)=>RouteChoice.choose(route,key,g.id,randomRoutes&&publicRoute(g)===route)),get guests(){return guests},get network(){return net}};
  }
  return {create,createActivityPlanner,graph,center,profileForAge,appearanceFor,hairStyles,outfits,isPath,thoughts,destinationRoute,departureDecision,departureInterval,visitBalance};
 })();

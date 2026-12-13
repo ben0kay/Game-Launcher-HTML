@@ -2,6 +2,7 @@
 // Generic ride lifecycle. Queue progress is a scalar distance along a shared curved lane.
 const ParkRides=(()=>{
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
+ const RouteChoice=typeof ParkRouteChoice!=='undefined'?ParkRouteChoice:require('./simulation/visitors/route-choice.js');
  const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js');
  // Shared ride queue spacing, in world units (half the former 1.55).
  const QUEUE_SPACING=.775;
@@ -9,7 +10,7 @@ const ParkRides=(()=>{
  const T=typeof ParkTrack!=='undefined'?ParkTrack:require('./track.js');
  const C=typeof ParkCoaster!=='undefined'?ParkCoaster:(typeof require==='function'?require('./coaster.js'):null);
  const center=p=>({x:p.x*2+1,z:p.z*2+1}),key=M.tileKey;
- function routeMap(net,root){const next=new Int32Array(net.distance.length).fill(-1),seen=new Uint8Array(next.length),q=[root];seen[root]=1;for(let i=0;i<q.length;i++){for(const n of net.neighbors(q[i]))if(!seen[n]){seen[n]=1;next[n]=q[i];q.push(n)}}return next}
+ function routeMap(net,root){return RouteChoice.build(net.distance.length,net.neighbors,[root]).next}
  function lane(q){
   const pts=[];let length=0;
   const push=(x,z)=>{const p=pts.at(-1);if(p)length+=Math.hypot(x-p.x,z-p.z);pts.push({x,z,s:length})};

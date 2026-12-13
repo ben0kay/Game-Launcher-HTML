@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.180
+# GPT Theme Park — v0.5.181
 
 VISITOR-11: optional sceneryInfluence metadata (radius 1–16 tiles, strength >0–1) drives a bounded tile field in simulation/visitors/scenery-influence.js. The field rebuilds with the existing visitor network on layout changes. Walking visitors reduce only the boredom component of happiness loss by local influence × age-profile appreciation (children 0%, teens 5%, adults 25%, older adults 40% maximum). Influence falls with distance from the rotated footprint and sums to at most 1. No new needs, UI, save fields, pathfinding or accessibility mechanics.
 
@@ -723,3 +723,7 @@ The opt-in GPU crowd backend accepts valid seated and ride-basis poses, mobility
 ### Natural public-path walking
 
 `simulation/visitors/walking-waypoints.js` derives stable independent pseudo-random personal offsets plus subtle tile variation, bounded to ±0.65 world units on a 2-unit tile. Waypoints are cached per visitor/target/network; no random draws in the frame loop, new route searches or collision/density logic. Registered facility access tiles and gate roots remain centered; external arrivals, queues and service-owned movement remain unchanged. Built-in heading stages opt in, external providers retain precise centers unless explicitly opting in. Destination previews use the same waypoint calculation. Save format and navigation graph unchanged. Visual and performance verification on device outstanding.
+
+### Varied shortest public routes and GPU default
+
+`simulation/visitors/route-choice.js` extends the shared breadth-first gate/facility routing maps with sparse equally-short alternate hops while preserving the canonical arrays. A stable visitor-ID/node hash chooses among cached hops at waypoint decisions. No extra searches, detours, collisions or crowd awareness; service-owned motion remains unchanged. Built-in heading activities declare `publicRoute`, and other activity providers can opt in. Route previews use the same hash. Desktop Debug > Profiler > Randomized shortest routes defaults on; off restores canonical hops on subsequent decisions, preserving current segments. GPU crowd rendering now defaults on for supported devices including outside Debug, with existing fallback and an off switch in the desktop profiler. GPU performance validated on the owner's desktop, mobile and full visual parity still outstanding.

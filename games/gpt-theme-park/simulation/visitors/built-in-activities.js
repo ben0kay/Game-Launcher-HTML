@@ -195,7 +195,8 @@ const ParkVisitorActivities=(()=>{
    const view=views[provider.id];
    activities.register({...provider,spreadPublicPath:true,headingStage:view.headingStage,managedStages:view.managedStages,needsProfile:profileFor,
     thoughtPriority:view.thoughtPriority,thought:view.thought(facilities),
-    route:(g,context)=>view.route(g,context,facilities,Model.items)});
+    route:(g,context)=>view.route(g,context,facilities,Model.items),
+    publicRoute:g=>view.route(g,{},facilities,Model.items).next});
   }
   return {setRideOpen};
  }

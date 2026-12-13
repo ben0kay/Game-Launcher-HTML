@@ -2,7 +2,7 @@
 
 const ParkActivityPlanner=(()=>{
  const parkStages=new Set(['arriving','wandering','leaving','outside','gone']);
- const optionalHooks=['eligible','advance','tick','onDeparture','departureService','route','thought','needsProfile'];
+ const optionalHooks=['eligible','advance','tick','onDeparture','departureService','route','publicRoute','thought','needsProfile'];
  function create(){
   const providers=new Map(),stages=new Map(),thoughts=new Map();
   let decisions=[],updates=[],thoughtOrder=[];
