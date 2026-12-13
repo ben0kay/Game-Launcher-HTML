@@ -1,7 +1,7 @@
 'use strict';
-// Authoritative world-generation defaults and faction metadata.
+// Authoritative generation and art defaults.
 (function(root){const config={
-  "version": "0.1.0",
+  "version": "0.2.0",
   "defaultSeed": "424242",
   "width": 384,
   "height": 240,
@@ -69,34 +69,64 @@
         200,
         207,
         207
+      ],
+      "alternate": [
+        102,
+        112,
+        70
+      ],
+      "shore": [
+        114,
+        111,
+        84
+      ],
+      "rock": [
+        102,
+        101,
+        100
       ]
     },
     "xenon": {
       "name": "Xenon",
       "water": [
-        31,
-        32,
-        65
+        30,
+        62,
+        77
       ],
       "deep": [
-        12,
-        15,
-        35
+        11,
+        20,
+        41
       ],
       "low": [
-        95,
-        75,
-        112
+        42,
+        71,
+        59
+      ],
+      "alternate": [
+        73,
+        56,
+        89
       ],
       "high": [
-        145,
-        104,
-        106
+        77,
+        79,
+        87
       ],
       "peak": [
-        205,
-        184,
-        176
+        202,
+        222,
+        232
+      ],
+      "shore": [
+        82,
+        93,
+        91
+      ],
+      "rock": [
+        71,
+        66,
+        84
       ]
     }
   },
@@ -105,5 +135,15 @@
     "highland": "Highlands",
     "mountain": "Mountains",
     "coastal": "Coastal plains"
+  },
+  "generationVersion": 2,
+  "defaultTheme": "xenon",
+  "seaLevel": 0.12,
+  "snowline": 0.79,
+  "relief": {
+    "pitch": 42,
+    "heightScale": 88,
+    "rasterScale": 3,
+    "maxElevation": 1.28
   }
 };if(typeof module==='object'&&module.exports)module.exports=config;else root.StarfallConfig=config;})(globalThis);

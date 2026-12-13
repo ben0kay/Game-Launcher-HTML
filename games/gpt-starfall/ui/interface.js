@@ -6,9 +6,9 @@
   $('version').textContent='v'+C.version;
   for(const [id,theme] of Object.entries(C.themes))$('theme').add(new Option(theme.name,id));
   for(const count of C.sectorCounts)$('count').add(new Option(count+' territories',count));
-  $('count').value='100';
+  $('theme').value=C.defaultTheme;$('count').value='100';
   $('campaign').addEventListener('submit',e=>{e.preventDefault();const seed=$('seed').value.trim()||String(crypto.getRandomValues(new Uint32Array(1))[0]);$('seed').value=seed;onStart({seed,theme:$('theme').value,count:Number($('count').value)});});
-  $('test').addEventListener('click',()=>onStart({seed:C.defaultSeed,theme:'verdant',count:100}));
+  $('test').addEventListener('click',()=>onStart({seed:C.defaultSeed,theme:$('theme').value,count:100}));
   $('menu').addEventListener('click',onMenu);
   $('dice').addEventListener('click',()=>{$('seed').value=String(crypto.getRandomValues(new Uint32Array(1))[0]);});
  }

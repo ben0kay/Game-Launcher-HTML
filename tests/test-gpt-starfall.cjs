@@ -16,3 +16,14 @@ for(const world of [a,c,W.generate({seed:'large',count:160})]){
 const camera=K.create(384,240);camera.resize(900,600);const p=camera.world(450,300);camera.zoom(2,450,300);assert.deepEqual(camera.world(450,300),p);const screen=camera.screen(100,70),q=camera.world(screen.x,screen.y);assert.ok(Math.abs(q.x-100)<1e-9&&Math.abs(q.y-70)<1e-9);
 assert.equal(R.hash('abc'),R.hash('abc'));
 console.log('GPT Starfall generation, adjacency, selection and camera checks passed.');
+
+const T=require('../games/gpt-starfall/world/terrain.js'), M=require('../games/gpt-starfall/rendering/terrain-mesh.js'), P=require('../games/gpt-starfall/rendering/terrain-style.js');
+const w=W.generate({seed:C.defaultSeed,count:100});assert.equal(w.theme,'xenon');assert.equal(w.generationVersion,2);
+assert.ok(w.water.some(x=>x===2),'inland lake');assert.ok(w.water.some(x=>x===1),'ocean');assert.ok(w.elevation.some(h=>h>C.snowline),'snow elevations');assert.ok(w.ravines.some(x=>x>.6),'ravines');
+for(let i=0;i<w.grid.length;i++)assert.equal(w.grid[i]<0,w.water[i]>0);
+const inland=T.classifyWater(new Float32Array([0,0,0,0,0,0,1,1,1,0,0,1,0,1,0,0,1,1,1,0,0,0,0,0,0]),5,5,.12);assert.equal(inland[12],2);assert.equal(inland[0],1);
+const mesh=M.create(w,2),bounds=M.bounds(w);assert.equal(mesh.width,bounds.width);assert.equal(mesh.height,bounds.height);assert.ok(mesh.cells.some(i=>i>=0));assert.ok(mesh.cells.every(i=>i>=-1&&i<w.grid.length));assert.equal(mesh.pick(-1,0),-1);assert.equal(mesh.pick(NaN,0),-1);
+let correct=0;for(const s of w.sectors){const q=mesh.project(s.x+.5,s.y+.5),i=mesh.pick(q.x,q.y);if(i>=0&&w.grid[i]===w.sectors.indexOf(s))correct++;}assert.ok(correct>60,'visible elevated site hit testing');
+const flat={width:8,height:8,elevation:new Float32Array(64).fill(C.seaLevel)},f=M.create(flat,3);for(let y=0;y<8;y++)for(let x=0;x<8;x++){const q=f.project(x+.5,y+.5);assert.equal(f.pick(q.x,q.y),y*8+x);}
+const palette=P.create(w);assert.equal(palette.colors.length,w.width*w.height*3);assert.ok(palette.pixel(0).every(Number.isFinite));
+console.log('STAR-02 terrain, lake classification, mesh projection, picking and materials checks passed.');

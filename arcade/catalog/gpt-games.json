@@ -1230,9 +1230,9 @@
     "roadmapPath": "games/gpt-starfall/ROADMAP.md",
     "guidePath": "games/gpt-starfall/AGENTS.md",
     "ideasInstructionPrefix": "Read and follow the root AGENTS.md and games/gpt-starfall/AGENTS.md before modifying this game.",
-    "updatedAt": "2026-12-13T13:43:00Z",
-    "description": "Explore a seeded alien world with faction territories, terrain relief and a strategic map. First playable conquest foundation.",
-    "summary": "A standalone GPT recreation of the Perchance Starfall — Alien Conquest strategy foundation. Generate a Verdant or Xenon world, inspect six factions and their sectors, and explore the map. Campaign systems remain planned.",
+    "updatedAt": "2026-12-13T14:18:59.944Z",
+    "description": "Explore a raised alien world with snow-capped ranges, dark Xenon moss, purple terrain, lakes and faction territories.",
+    "summary": "GPT recreation of Starfall — Alien Conquest with an angled 3D heightfield, seeded terrain, inland lakes, ravines, six factions and strategic map inspection. Xenon is the default theme; campaign systems remain planned.",
     "infoStats": [
       {
         "value": "6",
@@ -1252,7 +1252,7 @@
         "title": "World generation",
         "items": [
           "Seeded maps — Enter a seed or generate a random one; choose 60, 100 or 160 territories.",
-          "Verdant and Xenon — Different visual themes on deterministic heightfield terrain."
+          "Verdant and Xenon — Dark green and violet alien biomes in Xenon, mountain ranges, snow caps, inland lakes and ravines on deterministic terrain."
         ]
       },
       {
@@ -1260,14 +1260,14 @@
         "items": [
           "Six factions — Vanguard Compact, Mycel Collective, Meridian Exchange, Halcyon Array, Helion Dominion and Freeholds.",
           "Sector intelligence — Inspect faction, terrain, area, coastal access and adjacent sectors.",
-          "Camera — Drag, wheel, pinch, keyboard pan/zoom, fit and minimap; switch political and terrain views."
+          "Camera — Angled 3D heightfield; drag, wheel, pinch, keyboard pan/zoom, fit and minimap; switch political and terrain views."
         ]
       },
       {
         "title": "Current scope",
         "items": [
           "Main menu — New campaign world setup and fixed-seed test map.",
-          "Exploration foundation — 2D relief rendering; turns, combat, armies, economy and campaign saves are future work."
+          "Exploration foundation — Fixed-angle, depth-tested 3D terrain raster; turns, combat, armies, economy and campaign saves remain future work."
         ]
       }
     ],

@@ -5,7 +5,7 @@ Build on the existing game; follow [AGENTS.md](AGENTS.md). Keep phase IDs stable
 | Phase | Scope | Status |
 | --- | --- | --- |
 | STAR-01 | Standalone main menu, seeded world generation, faction territory data, selection and map camera | Implemented in v0.1.0; browser validation pending |
-| STAR-02 | Refine coastline, elevation, terrain materials, rivers/lakes and territory border visuals; evaluate real 3D renderer against the shared heightfield | Proposed |
+| STAR-02 | Angled 3D heightfield, snow-capped ranges, Xenon palette, inland lakes, ravines, depth-tested picking and faction borders | Implemented foundation in v0.2.0; browser/visual validation and configurable rivers pending |
 | STAR-03 | Expand world forge presets, generation diagnostics and topology validation | Proposed |
 | STAR-04 | Versioned campaign state, save/load and turn/economy foundation | Proposed |
 | STAR-05 | Armies, movement and faction orders on the strategic adjacency graph | Proposed |
