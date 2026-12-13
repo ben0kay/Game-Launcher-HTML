@@ -118,6 +118,7 @@ const ParkScene=(()=>{
  let perspective=null,hiddenPersonId=null;
  function setPerspective(camera,personId=null){perspective=camera;hiddenPersonId=personId}
  function project(x,y,z){return (perspective||view).project(x,y,z)};
+ function projector(rect){return perspective?(x,y,z)=>perspective.project(x,y,z):view.projector(rect)}
  const crowd=ParkCrowdRenderer.create(buffers,gl.DYNAMIC_DRAW,ParkGeometry,ParkCharacterTemplates,ParkMeshBuffers);
  const gpuCrowd=typeof ParkGpuCrowd==='undefined'?null:ParkGpuCrowd.create(gl,buffers,{...ParkMeshBuffers,worldVertex,worldFragment});
  let gpuActive=false;
@@ -375,5 +376,5 @@ const ParkScene=(()=>{
 
  }
  canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();groundLights.clear();staticChunks.clear();if(detailsMesh){releaseMesh(detailsMesh);detailsMesh=null}if(fxMesh){releaseMesh(fxMesh);fxMesh=null}buildKey=detailsKey=fxKey=null;detailsRevision=null;detailsPending=false;if(gpuActive){gpuCrowd.clear();gpuActive=false}fallback.hidden=false});canvas.addEventListener('webglcontextrestored',()=>{location.reload()});
- return {draw,resize,fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,project,hitStructure,setPerspective,preview,daylight,sunShadow,sunlight,groundNoise,graphicsSupport,renderStats,hoardingPanels,hoardingAnimating,waterAnimating,upgradeAnimating:upgradeVisuals.animating,lodAnimating:crowd.transitioning,worldLODAnimating:()=>staticChunks.pending>0||detailsPending,available:true};
+ return {draw,resize,fit,overview,entrance,pan,rotate,zoom,focusAt,stepFocus,focusing,cancelFocus,pick,project,projector,hitStructure,setPerspective,preview,daylight,sunShadow,sunlight,groundNoise,graphicsSupport,renderStats,hoardingPanels,hoardingAnimating,waterAnimating,upgradeAnimating:upgradeVisuals.animating,lodAnimating:crowd.transitioning,worldLODAnimating:()=>staticChunks.pending>0||detailsPending,available:true};
 })();

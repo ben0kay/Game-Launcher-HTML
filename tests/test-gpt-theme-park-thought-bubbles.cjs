@@ -1,0 +1,22 @@
+'use strict';
+const assert=require('node:assert/strict'),B=require('../games/gpt-theme-park/ui/visitors/thought-bubbles.js'),V=require('../games/gpt-theme-park/visitors.js'),M=require('../games/gpt-theme-park/model.js'),C=require('../games/gpt-theme-park/rendering/camera.js');
+let created=0,rects=0,projectors=0,projections=0;const attached=new Set();
+const document={createElement(){created++;return {dataset:{},style:{},remove(){attached.delete(this)}}}};
+const host={append(n){attached.add(n)}},canvas={getBoundingClientRect(){rects++;return {left:0,top:0,right:500,bottom:500,width:500,height:500}}};
+const bubbles=B.create({document,host,canvas,projector(){projectors++;return (x,y,z)=>{projections++;return {x,z,y:100,span:50}}}});
+const guests=Array.from({length:2000},(_,i)=>({id:i+1,x:100,z:100,scale:1,thought:'excited',stage:'wandering'}));
+const info=id=>({icon:id,color:'happy',label:id}),paint=(now,display='change',selected=null,max=24)=>bubbles.paint({now,guests,display,selected,max,thoughtInfo:info});
+paint(0);assert.equal(attached.size,24);assert.equal(projections,24);assert.equal(rects,1);assert.equal(projectors,1);
+paint(16);assert.equal(projections,48);assert.equal(created,24);
+guests[1999].thought='sad';bubbles.changed(guests[1999]);paint(110,'change',2000);assert.equal(attached.size,25);assert([...attached].some(n=>n.textContent==='sad'));
+paint(2500,'change',2000);assert([...attached].some(n=>n.style.opacity!=='1'));
+paint(3101,'change',2000);assert.equal(attached.size,0);
+guests[25].thought='happy';bubbles.changed(guests[25]);paint(3201);assert.equal(attached.size,1);assert.equal(created,25);
+bubbles.removed(guests[25]);assert.equal(attached.size,0);
+paint(3300,'hidden');bubbles.changed(guests[24]);assert.equal(bubbles.hasWork,false);
+paint(3400,'always',null,12);assert.equal(attached.size,12);bubbles.clear();assert.equal(attached.size,0);
+let events=[],departures=[];const v=V.create({onThoughtChange:g=>events.push(g.thought),onVisitorRemoved:g=>departures.push(g.id)});
+const park=M.defaults();v.updateNetwork(park.builds);v.spawnGuests(1,10);
+if(v.guests.length){const g=v.guests[0];const old=events.length;g.thought=g.thought;assert.equal(events.length,old);g.thought='sad';assert.equal(events.at(-1),'sad');g.stage='gone';v.tick(.05);assert(departures.includes(g.id))}
+const camera=C.create(canvas,M);const snapshot=camera.projector(canvas.getBoundingClientRect());assert.deepEqual(snapshot(12,2,15),camera.project(12,2,15));
+console.log('Thought bubble cap, per-frame projection, event expiry, selected guest, pooled DOM, mode reset and camera parity passed.');

@@ -135,7 +135,7 @@ const ParkVisitors=(()=>{
  function destinationRoute(g,net,rides,shops,carnivals,amenities){
   return routePreview(g,net,(guest,context)=>Builtins.legacyRoute(guest,context,{rides,shops,carnivals,amenities},M.items));
  }
- function create({random=Math.random,cap=36,onPayment=()=>{},onGateCrossing=()=>{},vehicleArrivals=false,carnivalStaffCount,parkOpen=()=>true,visitSettings={}}={}){
+ function create({random=Math.random,cap=36,onPayment=()=>{},onGateCrossing=()=>{},vehicleArrivals=false,carnivalStaffCount,parkOpen=()=>true,visitSettings={},onThoughtChange=null,onVisitorRemoved=null}={}){
   const balance={...visitBalance,...visitSettings},departureReasons={};
   let lastDeparture=null,departureMood=0;
   const demand=Facilities.createDemand();
@@ -157,6 +157,8 @@ const ParkVisitors=(()=>{
    Object.assign(guest,profileForAge(age,mobility,guest.pace,random));
    guest.patience*=guest.personality.patience;
    guest.appearance=appearanceFor(guest);
+   // Observe the public thought field only for consumers that subscribe; providers may write it directly.
+   if(onThoughtChange){let value=guest.thought;Object.defineProperty(guest,'thought',{enumerable:true,configurable:true,get(){return value},set(next){if(value!==next){value=next;onThoughtChange(guest)}}});onThoughtChange(guest)}
    return guest;
   }
    // Group arrivals become ordinary visitors at the gate; exterior waypoints never enter the park path graph.
@@ -307,7 +309,7 @@ const ParkVisitors=(()=>{
     }
     move(g,dt);g.thinkIn-=dt;if(g.thinkIn<=0){g.thinkIn=rnd(.9,1.8);g.thought=thought(g)}
    }
-   guests=guests.filter(g=>g.stage!=='gone');
+   guests=guests.filter(g=>{if(g.stage!=='gone')return true;onVisitorRemoved?.(g);return false});
   }
   function tick(dt,prof,varyRoutes=true){randomRoutes=varyRoutes!==false;for(let left=Math.min(dt,1.5);left>1e-6;){const slice=Math.min(.1,left);step(slice,prof);left-=slice}}
   function stats(){const inside=guests.filter(g=>g.inside);return {inside:inside.length,arrivals,departures,departureReasons:{...departureReasons},lastDeparture:lastDeparture&&{...lastDeparture},finalMood:departures?Math.round(departureMood/departures):null,mood:inside.length?Math.round(inside.reduce((sum,g)=>sum+g.mood,0)/inside.length):null}}

@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.201
+# GPT Theme Park — v0.5.202
 
 MENU-01–04: `assets/models/environment/title-diorama.js` expands the original title scene with a cached coaster track and three-car train, carousel motion, six decorative walking guests (four on portrait mobile), fountain jets, two gently swaying trees and staggered car/coach passes on a small arrival road. `scene.js` draws the cached models using existing pose/rotation uniforms; `rendering/camera.js` adds small title-only camera drift. `app.js` advances the phase only on the animated menu, pauses for dialogs and hidden tabs, stops for reduced motion, and limits portrait-mobile menu redraws to roughly 30 Hz. No park simulation, save changes, new UI or per-frame geometry uploads.
 
@@ -780,3 +780,6 @@ PERF-07A.2 zoom follow-up: owner Enhanced placement capture (904→940 objects, 
 
 
 PERF-07A.2 optional world LOD: automatic static detail switching defaults off, including when debug is unavailable. Debug → Profiler → Automatic world LOD (buildings & scenery) enables the existing staggered transition and hysteresis. Fixed mode retains selected Low/Balanced/High and smooth shading at every zoom; toggling from distant mode restores the selected profile once. Character LOD is independent and defaults on. Restore default switches/park reset restores world LOD off. No extra meshes retained; device A/B validation pending.
+
+
+Thought bubble optimization: `ui/visitors/thought-bubbles.js` owns active change events, three-second real-time expiry (2.4s hold, .6s fade), 100ms candidate scans, 24 desktop/12 portrait ordinary cap plus selected visitor, and a bounded DOM pool. Visitor observation is opt-in and catches provider writes to the existing enumerable thought field without changing decisions. Hidden/disabled/reset clears state. Camera snapshot shares canvas rect and trig per paint; visible bubbles still move each presentation frame. Profiler reports candidate/projection counts and active/visible gauges. Owner baseline at 4×, ~2000 visitors: thoughts 2.26ms/frame; device comparison pending.

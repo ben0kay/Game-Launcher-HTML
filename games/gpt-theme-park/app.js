@@ -1,7 +1,7 @@
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id),M=ParkModel,S=ParkScene,canvas=$('world'),store={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)};
- const V=ParkVisitors,T=ParkTrack;let trackEdit=null,moving=null,buildingProjects=[];const rideMarkers=new Map();let visitors=V.create(),selectedGuest=null,thoughtNodes=new Map(),lastGuestPaint=0,selectedStructure=null,renderCount=0,perfStart=0,lastTriangles=0;
+ const V=ParkVisitors,T=ParkTrack;let trackEdit=null,moving=null,buildingProjects=[];const rideMarkers=new Map();let visitors=V.create(),selectedGuest=null,lastGuestPaint=0,selectedStructure=null,renderCount=0,perfStart=0,lastTriangles=0;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,phone=matchMedia('(max-width:760px) and (orientation:portrait)');
  let settings=M.prefs(M.read(store,M.PREF)||(phone.matches?{quality:.75}:null),reduced),state=M.defaults(),inPark=false,category=null,selected=null,rotation=0,manualRotation=false,removing=false,ghost=null,lastPointer=null,revision=0,occupied=new Map(),angle=0,toastTimer=0,last=0,raf=0,dirty=true,lastMinute=-1;
  let crew=ParkStaff.create(state),selectedStaff=null,patrolDraft=null;
@@ -348,6 +348,7 @@
   visitors=V.create({
    cap:phone.matches?20:36,
    vehicleArrivals:true,
+   onThoughtChange:thoughtBubbles.changed,onVisitorRemoved:thoughtBubbles.removed,
    onPayment(fee){state.cash+=fee;parkStatistics.guestPayment(fee);evaluateMilestones();paintClock();},
    onGateCrossing(entered){parkStatistics.gateCrossed(entered);if(entered)evaluateMilestones();}
   });
@@ -653,37 +654,11 @@
  }
  // Thought history is independent of visible DOM nodes: panning away or
  // exceeding the bubble cap never retriggers an unchanged thought.
- const thoughtHistory=new Map(),THOUGHT_HOLD=2400,THOUGHT_LIFETIME=3000;
- function clearThoughts(){for(const e of thoughtNodes.values())e.remove();thoughtNodes.clear();thoughtHistory.clear()}
- function paintThoughts(now){
-  const mode=settings.thoughtDisplay;
-  if(!inPark||!S.available||mode==='hidden'){if(thoughtNodes.size||thoughtHistory.size)clearThoughts();return}
-  const changedOnly=mode==='change';
-  const box=canvas.getBoundingClientRect(),live=new Set(),seen=changedOnly?new Set():null,max=phone.matches?12:24;
-  let shown=0;
-  for(const g of visitors.guests){
-   let opacity=1;
-   if(changedOnly){
-    seen.add(g.id);let previous=thoughtHistory.get(g.id);
-    if(!previous||previous.thought!==g.thought){previous={thought:g.thought,until:now+THOUGHT_LIFETIME};thoughtHistory.set(g.id,previous)}
-    const remaining=previous.until-now;
-    if(remaining<=0)continue;
-    if(settings.motion&&!reduced)opacity=Math.min(1,remaining/(THOUGHT_LIFETIME-THOUGHT_HOLD));
-   }
-   if(g.externalDelay>0||(g.stage==='shopInside'&&g.shopSeat==null))continue;
-   const t=visitors.thoughtInfo(g.thought);if(!t)continue;
-   const head=g.rideBasis?g.rideBasis.up:[0,1,0],h=g.stage==='riding'&&!g.accessibleSeat?1.30*g.scale:g.mobility==='wheelchair'?1.65:1.70*g.scale+.25;
-   const p=S.project(g.x+head[0]*h,(g.y||0)+head[1]*h,g.z+head[2]*h);
-   if(!p||p.x<box.left+12||p.x>box.right-12||p.y<box.top+15||p.y>box.bottom-15)continue;
-   if(p.span>70&&g.id%3!==0&&g.id!==selectedGuest)continue;if(shown>=max&&g.id!==selectedGuest)continue;shown++;live.add(g.id);
-   let e=thoughtNodes.get(g.id);if(!e){e=document.createElement('div');e.className='guest-thought';$('guest-thoughts').append(e);thoughtNodes.set(g.id,e)}
-   if(e.dataset.thought!==g.thought){e.dataset.thought=g.thought;e.dataset.color=t.color;e.textContent=t.icon;e.title=t.label}
-   const transform='translate('+Math.round(p.x)+'px,'+Math.round(p.y)+'px) translate(-50%,-100%)';
-   if(e.style.transform!==transform)e.style.transform=transform;
-   const alpha=String(Math.round(opacity*100)/100);if(e.style.opacity!==alpha)e.style.opacity=alpha;
-  }
-  for(const [id,e] of thoughtNodes)if(!live.has(id)){e.remove();thoughtNodes.delete(id)}
-  if(seen)for(const id of thoughtHistory.keys())if(!seen.has(id))thoughtHistory.delete(id);
+ const thoughtBubbles=ParkThoughtBubbles.create({document,host:$('guest-thoughts'),canvas,projector:rect=>S.projector(rect)});
+ function clearThoughts(){thoughtBubbles.clear()}
+ function paintThoughts(now,prof){
+  if(!inPark||!S.available){clearThoughts();return}
+  thoughtBubbles.paint({now,guests:visitors.guests,display:settings.thoughtDisplay,selected:selectedGuest,max:phone.matches?12:24,motion:settings.motion&&!reduced,thoughtInfo:visitors.thoughtInfo,prof});
  }
  function inspectAt(p){
   let nearest=null,best=24;
@@ -1311,9 +1286,9 @@
  if(walkingPOV?.active){if(walkingPOV.step(dt))dirty=true}
  else if(inPark&&S.stepFocus?.(dt)){assetHover.clear();dirty=true}
  assetHover.validate();cursorHint.refresh();
- if(dirty){const renderMark=prof?.mark();lastTriangles=S.draw(!inPark,angle,settings.quality,state.builds,ghost,editMode(),revision,fx,worldPeople(),settings.motion&&!reduced,visitors.rides.rides,selectedStructure,state.minutes,visitors.transport?.vehicles||[],state.parcels,isLand(),visitors.carnival.games,settings.pathMotion,settings.dynamicShadows,settings,growthFrame,assetHover.target,prof,diag,[selectedGuest,selectedStaff?.id],placementChanges.revisions)||0;prof?.end('scene',renderMark);drawn=true;renderCount++;if(!walkingPOV?.active){const overlayMark=prof?.mark();ParkAssetHover.paint(hoverLabel,assetHover.target,M,S,canvas.getBoundingClientRect());paintRideMarkers();paintStaffMarkers();if(selectedGuest!==null)paintGuestRoute(now,run);prof?.end('overlays',overlayMark);const thoughtsMark=prof?.mark();if(diag?.thoughts===false){if(thoughtNodes.size||thoughtHistory.size)clearThoughts()}else paintThoughts(now);prof?.end('thoughts',thoughtsMark)}dirty=false}
+ if(dirty){const renderMark=prof?.mark();lastTriangles=S.draw(!inPark,angle,settings.quality,state.builds,ghost,editMode(),revision,fx,worldPeople(),settings.motion&&!reduced,visitors.rides.rides,selectedStructure,state.minutes,visitors.transport?.vehicles||[],state.parcels,isLand(),visitors.carnival.games,settings.pathMotion,settings.dynamicShadows,settings,growthFrame,assetHover.target,prof,diag,[selectedGuest,selectedStaff?.id],placementChanges.revisions)||0;prof?.end('scene',renderMark);drawn=true;renderCount++;if(!walkingPOV?.active){const overlayMark=prof?.mark();ParkAssetHover.paint(hoverLabel,assetHover.target,M,S,canvas.getBoundingClientRect());paintRideMarkers();paintStaffMarkers();if(selectedGuest!==null)paintGuestRoute(now,run);prof?.end('overlays',overlayMark);const thoughtsMark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',thoughtsMark)}dirty=false}
  // Paused parks still expire visible thought bubbles without redrawing WebGL.
- else if(inPark&&!walkingPOV?.active&&settings.thoughtDisplay==='change'&&thoughtNodes.size){const mark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now);prof?.end('thoughts',mark)}
+ else if(inPark&&!walkingPOV?.active&&settings.thoughtDisplay==='change'&&thoughtBubbles.hasWork){const mark=prof?.mark();if(diag?.thoughts===false)clearThoughts();else paintThoughts(now,prof);prof?.end('thoughts',mark)}
  if(inPark){if(!perfStart)perfStart=now;if(now-perfStart>=800){$('perf-fps').textContent=Math.round(renderCount*1000/Math.max(1,now-perfStart))+' FPS';$('perf-tris').textContent=lastTriangles.toLocaleString('en-US')+' tris';
  const metrics=S.renderStats(),frameMs=renderCount?(now-perfStart)/renderCount:null;
  $('park-performance').title=(frameMs===null?'Idle':frameMs.toFixed(1)+' ms / rendered frame')+' · '+metrics.drawCalls+' draw calls · '+(metrics.bufferBytes/1048576).toFixed(2)+' MiB vertex buffers';

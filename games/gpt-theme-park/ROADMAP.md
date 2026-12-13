@@ -1203,3 +1203,6 @@ PERF-07A.2 follow-up (v0.5.195): placement capture validated 59.98 FPS (904→94
 
 
 PERF-07A.2 optional world LOD (v0.5.196): owner zoom capture with 904 objects and 2000 visitors showed 54.79 FPS, 83.3 ms maximum interval, 72.1 ms peak static rebuild, 111 profile replacements at maximum one per frame. Automatic static geometry LOD is now an opt-in Debug/Profiler switch, off by default; fixed graphics profile avoids zoom-triggered mesh regeneration. Preserve chunk cache, character LOD and staggered opt-in behavior. Compare fixed and dynamic world detail with identical camera movement and populated park before further optimization.
+
+
+PERF-07 scale follow-up (v0.5.202): optimize thought bubble presentation independently of gameplay. Use optional visitor change/removal notifications, active registry, 100ms candidate discovery, pooled elements and shared camera projection. Preserve existing timing, selected guest, desktop/portrait caps and hidden/always/change modes. Report candidate and projection workload; compare 4× ~2000-visitor capture against prior 2.26ms thoughts baseline. Device verification pending.
