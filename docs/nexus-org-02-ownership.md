@@ -1,6 +1,6 @@
 # ORG-02 — Target hierarchy and ownership contract
 
-Reviewed baseline `efef9b5d84820cac6072e8a88b35959858828b66`, reconciled to `ee8186636ae85f06d0871dfdc437197271606a3c` (tree `f9c64acd55c36cf1d86a58ce5c7a8bbdaee6fcc9`), 2026-12-13. The full ORG-01 artifact for the reviewed baseline is available in [workflow run 49146435649](https://github.com/ben0kay/Nexus/actions/runs/49146435649/artifacts/16689269117). [Machine-readable target manifest](organization-targets.json) covers all 838 tracked files and 38 existing app records. This is a reviewed planning contract, **pending owner approval before physical migration**. It authorizes no moves, redirects or runtime edits. The ORG-01 pinned inventory is preserved as historical evidence. Refresh/reconcile the plan against latest main before each implementation batch.
+Reviewed baseline `efef9b5d84820cac6072e8a88b35959858828b66`, reconciled to `ee8186636ae85f06d0871dfdc437197271606a3c` (tree `f9c64acd55c36cf1d86a58ce5c7a8bbdaee6fcc9`), 2026-12-13. The full ORG-01 artifact for the reviewed baseline is available in [workflow run 49146435649](https://github.com/ben0kay/Nexus/actions/runs/49146435649/artifacts/16689269117). [Machine-readable target manifest](organization-targets.json) covers all 843 tracked files and 38 existing app records. This is a reviewed planning contract, **pending owner approval before physical migration**. It authorizes no moves, redirects or runtime edits. The ORG-01 pinned inventory is preserved as historical evidence. Refresh/reconcile the plan against latest main before each implementation batch.
 
 ## Final proposed category boundaries
 
@@ -30,7 +30,7 @@ Use existing modules and filenames first. Do not create directories merely becau
 | automation | 5 | 0 |
 | core | 1 | 28 |
 | creation-studio | 0 | 67 |
-| docs | 16 | 0 |
+| docs | 18 | 0 |
 | entertainment | 0 | 23 |
 | games | 1 | 35 |
 | gps | 3 | 1 |
@@ -42,12 +42,12 @@ Use existing modules and filenames first. Do not create directories merely becau
 | shared-public-data | 1 | 0 |
 | standalone-games | 346 | 0 |
 | stock-market | 0 | 7 |
-| tests | 217 | 0 |
-| tooling | 0 | 9 |
+| tests | 219 | 0 |
+| tooling | 0 | 10 |
 | utility-toolbox | 0 | 9 |
-| Total | 597 | 241 |
+| Total | 601 | 242 |
 
-Each file record has a stable identity derived from its original source path, exact pinned blob hash, mode, size, one owner, proposed physical target, batch, reference kind, compatibility policy and status. Registry records retain existing IDs, parent IDs, old hrefs and proposed canonical hrefs including fragments. The four generated outputs have explicit generators and inputs; generated HTML/CSS/JS slots remain governed by the existing registry/generators (not new parallel source files). The map is valid for the pinned revision, not a live authoritative route registry. New files introduced by this planning commit are outside its baseline and belong to docs/tooling/tests; reconcile them in ORG-03/04.
+Each file record has a stable identity derived from its original source path, exact pinned blob hash, mode, size, one owner, proposed physical target, batch, reference kind, compatibility policy and status. Registry records retain existing IDs, parent IDs, old hrefs and proposed canonical hrefs including fragments. The four generated outputs have explicit generators and inputs; generated HTML/CSS/JS slots remain governed by the existing registry/generators (not new parallel source files). The map is valid for the pinned revision, not a live authoritative route registry. The second-pass manifest includes the four files introduced by the original ORG-02 commit. Its own subsequent changes remain outside the pinned baseline; reconcile them in ORG-03/04.
 
 ## Compatibility and exceptions
 
@@ -77,6 +77,18 @@ The ORG-01 artifact was downloaded and reviewed by owner, file, kind and resolut
 
 The scan also logged 186 computed-path, 139 path-base, 311 storage, 43 offline and 43 workflow line markers. These are review markers, not distinct keys or defects. Preserve existing local storage/IndexedDB schemas; audit keys and runtime dependencies by owning feature before moving. ORG-01 remains partial until remaining dynamic references and external/Pages constraints are dispositioned. ORG-02 provides the validated ownership contract, not permission to bypass those gates.
 
+## Second-pass implementation review (2026-12-13)
+
+Latest reviewed revision: `8d552cd2642fcf28bfc3474b386e3e441fff1708`, tree `41a2dd3a0b790fc02726f16ce2754efbce93d8b4`. [CI run 49147228983](https://github.com/ben0kay/Nexus/actions/runs/49147228983): organization-audit, migration-check and migration-browser all passed; broader check and browser-smoke remain failed. The independent scan verified 842 tracked files, 794 scanned, 46 binary and two generated-report exclusions, zero mismatches, 4,098 resolved, 1,441 unresolved, three ambiguous and 513 external/ignored candidates. These counts supersede the earlier scan for inventory totals but not its detailed semantic review. The remaining dependency gates stay open.
+
+Corrections made:
+- Refresh the frozen target manifest to the current Git tree and validate exact blob hashes, modes, sizes and route records against authoritative inputs. The validator now checks all ownership fields against the source classification, not merely the destination prefix. Malformed rows, incorrect status counts, tampered generator inputs and route parent cycles fail. No runtime registry is changed.
+- Treat already-organized Arcade, Prompt Toolbox, Studio and other category files as portal-owned; do not accidentally exempt the new Games subcategories as standalone packages. Keep the historical ORG-01 classifier and inventory unchanged. The target mapper is a pre-move planner; stable identities across actual relocations must be reconciled from the existing plan in ORG-04 rather than rebuilt from renamed paths.
+- Co-locate the portable terrain format documentation and loader in Studio/shared; move News regression fixtures into news/tests, with import/test runner changes deferred to ORG-10. Kitchen source modules join images under the explicit offline-URL compatibility rule.
+- Preserve pinned snapshot checks independently of future additions to the live application registry; use validateSnapshot for comparison to the exact matching revision. It is not a substitute for working-tree preflight, external consumer review or owner approval.
+
+All 843 source paths and 38 route records validated against the Git tree in this review, with 242 proposed relocations and 601 retained paths. No source relocations, runtime edits or automatic redirects. ORG-02 remains pending owner approval; ORG-01's unresolved semantic checks still block relevant moves.
+
 ## Preflight and rollback
 
 The read-only validator rejects unsafe/traversal/Windows-reserved paths, case-folded source/target collisions, file-vs-directory collisions, occupied destinations, move cycles, unassigned owners, missing generator inputs, missing legacy route contracts and protected path changes. Run `node tests/test-nexus-organization-plan.cjs`. ORG-04 will add actual working-tree preflight and migration tooling; this validator does not change files. For each batch: pin fresh main and reconcile the file mapping, resolve dependency candidates, obtain owner approval of the target map before the first move, preserve compatibility paths, run independent focused/static/browser tests, review non-force diff, verify Pages, record exact rollback commit. Stop for a new failure or if a pre-existing failure blocks evidence for a touched dependency. Revert only the affected batch; never erase storage or force-push.
@@ -84,3 +96,5 @@ The read-only validator rejects unsafe/traversal/Windows-reserved paths, case-fo
 **Status:** planning/validation foundation delivered; no runtime changes. Owner approval and remaining ORG-01 gates are required before any file relocation.
 
 Concurrent Theme Park work changed 15 existing paths during review. Their exact current blob hashes are reconciled in the target manifest; ownership and route counts are unchanged. Dependency scan findings remain pinned to the earlier revision; recheck affected paths before migration.
+
+At delivery, concurrent Theme Park work advanced main to `09dac0e84080376627dcad11b5aed657b58ec50d` (tree `07ef716cc95aa7aa4fee706327af334fbe061709`), including one new test. The target manifest was rebuilt and validated against that exact tree; all concurrent work remains intact. Earlier CI figures refer to the earlier revision.

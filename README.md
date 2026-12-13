@@ -533,3 +533,5 @@ The first real-data view uses free, provider-branded TradingView Symbol Overview
 
 ### ORG-02 — Target hierarchy & ownership
 [Ownership contract](docs/nexus-org-02-ownership.md) · [Pinned target manifest](docs/organization-targets.json). Validated proposed paths, stable route IDs, compatibility and generated-source relationships. Read-only checks: `node tests/test-nexus-organization-plan.cjs`. No physical moves authorized; owner approval and outstanding dependency gates required.
+
+ORG-02 second-pass review: refreshed the pinned target manifest, strengthened ownership and snapshot validation, corrected News test and shared terrain documentation ownership, and added malformed/tampered-plan regression fixtures. See [review findings](docs/nexus-org-02-ownership.md#second-pass-implementation-review-2026-12-13). No application relocation.
