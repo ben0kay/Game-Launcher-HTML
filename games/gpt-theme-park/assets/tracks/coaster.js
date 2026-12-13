@@ -1,7 +1,7 @@
 'use strict';
 // Skyloop preset: authored geometry and perimeter. Shared movement lives in track-core.js.
 const ParkCoaster=(()=>{
- const T=typeof ParkTrackCore!=='undefined'?ParkTrackCore:require('./track-core.js');
+ const T=typeof ParkTrackCore!=='undefined'?ParkTrackCore:require('../../simulation/tracks/track-core.js');
  const start=[-7,1.25,8.5],points=[];
  const add=(p,loop=false)=>points.push({x:p[0],y:p[1],z:p[2],loop,...(loop?{sideHint:[0,0,-1]}:{})});
  function bez(a,b,c,d,n=16){const curve=T.cubic(a,b,c,d,n);for(let i=points.length?1:0;i<curve.length;i++)add(curve[i])}

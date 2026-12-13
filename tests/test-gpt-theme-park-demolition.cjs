@@ -12,7 +12,7 @@ assert.equal(M.demolitionPlan(s,[{...p}]).ok,false);
 console.log('Demolition planner: intersecting objects, overlapping layers, queue dependencies and non-mutating plans passed.');
 
 // Two redundant paths may each be removable individually but not together.
-const V=require('../games/gpt-theme-park/visitors.js');
+const V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
 const links=[[18,39],[18,38],[19,38],[19,39],[18,37],[19,37]].map(([x,z])=>({id:'plaza',x,z,rot:0}));
 const sim=V.create();sim.updateNetwork(links);sim.guests.push({stage:'wandering',node:M.tileKey(links[4]),target:null});
 assert(sim.canRemoveBatch(links,[links[1]]));assert(sim.canRemoveBatch(links,[links[2]]));assert(!sim.canRemoveBatch(links,[links[1],links[2]]));assert.equal(links.length,6);

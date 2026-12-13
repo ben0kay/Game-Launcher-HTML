@@ -1,6 +1,6 @@
 # Facility providers
 
-`facilities.js` adapts the existing ride, shop, carnival and amenity engines to the common registry. Register a provider before the next network synchronization with `simulation.facilities.register(provider)`. The registry rejects duplicate or invalid provider IDs and checks its required hooks.
+`simulation/facilities/facilities.js` adapts the existing ride, shop, carnival and amenity engines to the common registry. Register a provider before the next network synchronization with `simulation.facilities.register(provider)`. The registry rejects duplicate or invalid provider IDs and checks its required hooks.
 
 | Hook | Responsibility |
 | --- | --- |

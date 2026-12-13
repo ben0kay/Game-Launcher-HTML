@@ -128,7 +128,7 @@ console.log('POV right-angle easing, delayed-frame limit and idle settling verif
 
 
 const Model=require('../games/gpt-theme-park/model.js');
-const Rides=require('../games/gpt-theme-park/rides.js');
+const Rides=require('../games/gpt-theme-park/simulation/rides/rides.js');
 const splashTrack={length:10,points:[{x:40,y:0,z:40,s:0,grade:.4},{x:40,y:4,z:50,s:10,grade:.4}]};
 for(const id of ['carousel','ferris_wheel','coaster','splash','kraken']){
  const def=Model.items[id].ride;

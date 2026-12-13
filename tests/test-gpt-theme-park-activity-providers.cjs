@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const V=require('../games/gpt-theme-park/visitors.js');
+const V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
 
 const planner=V.createActivityPlanner(),trace=[];
 planner.register({id:'ride',priority:40,tryStart:()=>{trace.push('ride');return true},tick:()=>trace.push('ride tick'),tickPriority:20});
@@ -40,7 +40,7 @@ assert.throws(()=>planner.register({id:'bad',priority:1,tryStart:()=>false,manag
 assert.throws(()=>planner.register({id:'bad',priority:1,tryStart:()=>false,route:true}),/Invalid activity hook: route/);
 
 const M=require('../games/gpt-theme-park/model.js');
-const R=require('../games/gpt-theme-park/rides.js');
+const R=require('../games/gpt-theme-park/simulation/rides/rides.js');
 const parkPath=[39,38,37].map(z=>({id:'plaza',x:19,z,rot:0}));
 const target=M.tileKey(parkPath.at(-1));
 let open=true,claim=null,releases=0,routeReads=0,tourRoute;

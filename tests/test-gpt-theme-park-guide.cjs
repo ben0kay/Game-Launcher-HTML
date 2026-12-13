@@ -4,7 +4,7 @@ const G=require('../games/gpt-theme-park/park-guide.js');
 const dir=path.join(__dirname,'../games/gpt-theme-park'),read=n=>fs.readFileSync(path.join(dir,n),'utf8');
 const html=read('index.html'),app=read('app.js'),sw=read('park-sw.js');
 const M=require('../games/gpt-theme-park/model.js');
-const V=require('../games/gpt-theme-park/visitors.js');
+const V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
 const data=G.content(M,V);
 assert.deepEqual(M.buildingTags('restroom'),['Facility','Hygiene','Toilet']);
 assert.deepEqual(M.buildingTags('bin'),['Facility','Waste','Waste disposal']);

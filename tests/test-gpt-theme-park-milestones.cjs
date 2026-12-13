@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const M=require('../games/gpt-theme-park/model.js');
-const V=require('../games/gpt-theme-park/visitors.js');
+const V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
 const Statistics=require('../games/gpt-theme-park/simulation/progression/statistics.js');
 const Milestones=require('../games/gpt-theme-park/simulation/progression/milestones.js');
 const definitions=require('../games/gpt-theme-park/assets/progression/milestones.js');

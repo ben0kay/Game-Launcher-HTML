@@ -3,8 +3,8 @@
 // World transforms shared by animation, seated guests and the guest camera.
 const ParkRideMotion=(()=>{
  const M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js');
- const T=typeof ParkTrack!=='undefined'?ParkTrack:require('../../track.js');
- const C=typeof ParkCoaster!=='undefined'?ParkCoaster:require('../../coaster.js');
+ const T=typeof ParkTrack!=='undefined'?ParkTrack:require('../tracks/track.js');
+ const C=typeof ParkCoaster!=='undefined'?ParkCoaster:require('../../assets/tracks/coaster.js');
  const runningTime=ride=>ride?.phase==='running'?ride.time:0;
  const runningProgress=(ride,duration)=>ride?.phase==='running'?ride.time/duration:0;
  function trackPose(r){return T.pose(r.track,runningProgress(r,r.duration))}

@@ -3,7 +3,7 @@ const ParkCoasterModels=(()=>{
  function create(geo,ParkModel,ParkCoaster,ParkRides){
  const {box,rod,sphere,cylinder,quad,tri,roof,disk,vertexCount,appendPose}=geo;
  // Static coaster assembly: twin rails, ties, lift, columns, station and parked train.
- // Skyloop visuals only: the authored track and all operational transforms stay in coaster.js.
+ // Skyloop visuals only: the authored track and all operational transforms stay in assets/tracks/coaster.js.
  function coasterSite(x,z){
   const steel='#cc8e38',deck='#ead194';
   box(x,.05,z+10,22,.12,3.8,'#a59b84');

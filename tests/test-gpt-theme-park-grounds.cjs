@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/visitors.js');
+const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 assert.equal(M.SIZE,80);assert.equal(M.GRID,40);
 assert.equal(M.LAND.maxX-M.LAND.minX,612);assert.equal(M.LAND.maxZ-M.LAND.minZ,498);

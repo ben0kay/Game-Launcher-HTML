@@ -1,8 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict');
 const M=require('../games/gpt-theme-park/model.js');
-const V=require('../games/gpt-theme-park/visitors.js');
-const F=require('../games/gpt-theme-park/facilities.js');
+const V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
+const F=require('../games/gpt-theme-park/simulation/facilities/facilities.js');
 
 const path=[39,38,37,36].map(z=>({id:'plaza',x:19,z,rot:0}));
 const bench={id:'bench',x:18,z:36,rot:3};

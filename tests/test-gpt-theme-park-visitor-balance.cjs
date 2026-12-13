@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),B=require('../games/gpt-theme-park/simulation/visitors/behaviour-settings.js'),P=require('../games/gpt-theme-park/simulation/visitors/recreation-policy.js'),V=require('../games/gpt-theme-park/visitors.js'),M=require('../games/gpt-theme-park/model.js'),S=require('../games/gpt-theme-park/shops.js');
+const assert=require('node:assert/strict'),B=require('../games/gpt-theme-park/simulation/visitors/behaviour-settings.js'),P=require('../games/gpt-theme-park/simulation/visitors/recreation-policy.js'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js'),M=require('../games/gpt-theme-park/model.js'),S=require('../games/gpt-theme-park/simulation/facilities/shops.js');
 assert.equal(B.ageProfiles.length,4);assert.equal(B.queue.toleranceMultiplier,1.5);assert.equal(B.visit.needPace,.65);
 const guest={personality:{activity:1,shopping:.45,carnival:.4}},offers={ride:{appeal:.7},shopping:{},carnival:{appeal:.65}};
 const odds=P.distribution(guest,offers);assert(Math.abs(Object.values(odds).reduce((a,b)=>a+b,0)-1)<1e-9);

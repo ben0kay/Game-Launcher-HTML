@@ -24,7 +24,7 @@ Keep stable IDs, save compatibility, construction/closure safety and independent
 
 ## Visitor appearance
 
-Extend `appearancePools`, `outfits` and `appearanceFor` in visitors.js for cosmetic variants; author shared hair/garment geometry in `assets/models/characters/`. Use a separate cosmetic random stream, assign once at spawn, preserve scale/seat transforms and accessibility equipment. Cache templates per guest/pose and keep the single crowd batch. Do not add cosmetic decisions to per-tick simulation.
+Extend `appearancePools`, `outfits` and `appearanceFor` in simulation/visitors/visitors.js for cosmetic variants; author shared hair/garment geometry in `assets/models/characters/`. Use a separate cosmetic random stream, assign once at spawn, preserve scale/seat transforms and accessibility equipment. Cache templates per guest/pose and keep the single crowd batch. Do not add cosmetic decisions to per-tick simulation.
 
 ## Staff roles
 

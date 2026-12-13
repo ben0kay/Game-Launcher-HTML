@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),V=require('../games/gpt-theme-park/visitors.js'),M=require('../games/gpt-theme-park/model.js');
+const assert=require('node:assert/strict'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js'),M=require('../games/gpt-theme-park/model.js');
 let seed=123;const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 const sim=V.create({random,cap:20}),s=M.defaults();
 sim.updateNetwork([{id:'garden',x:4,z:4}]);for(let i=0;i<200;i++)sim.tick(.1);assert.equal(sim.guests.length,0);
@@ -28,7 +28,7 @@ assert.equal(V.destinationRoute({...g,stage:'headingShop',shopId:'s'},turn,rides
 assert.equal(V.destinationRoute({...g,stage:'gone'},turn,rides,shops).points.length,0);
 console.log('Visitor foundation: connected graph, path-only motion, needs, age and mobility, exits, cap and demolition protection passed.');
 
-const Needs=require('../games/gpt-theme-park/needs.js');
+const Needs=require('../games/gpt-theme-park/simulation/visitors/needs.js');
 const fresh=(stage,changes={})=>({
  stage,hunger:20,thirst:20,toilet:20,stamina:80,mood:60,boredom:0,elapsed:0,patience:60,...changes
 });
@@ -106,7 +106,7 @@ for(const age of [9,16,35,70]){
  assert(Math.abs(Needs.walkingPace({...person,stamina:0})-person.pace*.8)<1e-10);
 }
 
-const R=require('../games/gpt-theme-park/rides.js'),destinations=R.create();
+const R=require('../games/gpt-theme-park/simulation/rides/rides.js'),destinations=R.create();
 for(const id of ['carousel','coaster']){
  destinations.rides.set(id,{id,def:M.items[id].ride,build:{id},ready:true});
 }

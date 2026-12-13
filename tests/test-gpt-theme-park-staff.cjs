@@ -1,8 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict');
 const M=require('../games/gpt-theme-park/model.js');
-const V=require('../games/gpt-theme-park/visitors.js');
-const Staff=require('../games/gpt-theme-park/staff.js');
+const V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
+const Staff=require('../games/gpt-theme-park/simulation/staff/staff.js');
 const point=(x,z)=>({x,z});
 const key=(x,z)=>M.tileKey(point(x,z));
 const park={...M.defaults(),speed:0};

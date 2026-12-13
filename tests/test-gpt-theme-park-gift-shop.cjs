@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/visitors.js'),C=require('../games/gpt-theme-park/coaster.js'),Shops=require('../games/gpt-theme-park/shops.js');
+const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js'),C=require('../games/gpt-theme-park/assets/tracks/coaster.js'),Shops=require('../games/gpt-theme-park/simulation/facilities/shops.js');
 const s=M.defaults(),p=(x,z)=>({x,z}),id='balloon_shop';
 assert(M.catalogue.shops.ids.includes(id));assert.deepEqual(M.buildingTags(id),['Shop','Gifts','Souvenirs']);assert(M.items[id].service.indoor);
 assert(M.placePaths(s,'plaza',p(16,37),p(22,37)).ok);

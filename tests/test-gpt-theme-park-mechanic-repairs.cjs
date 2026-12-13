@@ -1,8 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict');
 const M=require('../games/gpt-theme-park/model.js');
-const V=require('../games/gpt-theme-park/visitors.js');
-const Staff=require('../games/gpt-theme-park/staff.js');
+const V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
+const Staff=require('../games/gpt-theme-park/simulation/staff/staff.js');
 
 const park=M.defaults(),point=(x,z)=>({x,z});
 const b=M.place(park,'carousel',14,24).build;

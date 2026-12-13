@@ -1,11 +1,11 @@
 'use strict';
 
 const ParkFacilities=(()=>{
- const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js');
+ const M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js');
  const Carnival=typeof ParkCarnival!=='undefined'?ParkCarnival:require('./carnival.js');
- const Amenities=typeof ParkAmenities!=='undefined'?ParkAmenities:require('./simulation/facilities/amenities.js');
- const Demand=typeof ParkFacilityDemand!=='undefined'?ParkFacilityDemand:require('./simulation/facilities/demand.js');
- const Registry=typeof ParkFacilityRegistry!=='undefined'?ParkFacilityRegistry:require('./simulation/facilities/registry.js');
+ const Amenities=typeof ParkAmenities!=='undefined'?ParkAmenities:require('./amenities.js');
+ const Demand=typeof ParkFacilityDemand!=='undefined'?ParkFacilityDemand:require('./demand.js');
+ const Registry=typeof ParkFacilityRegistry!=='undefined'?ParkFacilityRegistry:require('./registry.js');
  function create(rides,shops,carnival,demand=Demand.create()){
   const amenities=Amenities.create(demand.miss);
   function describe(build,fields){return {id:M.ownerKey(build),assetId:build.id,build,...fields};}

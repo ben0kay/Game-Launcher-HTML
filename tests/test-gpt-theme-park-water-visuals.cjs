@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),M=require('../games/gpt-theme-park/model.js'),T=require('../games/gpt-theme-park/track.js');
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),M=require('../games/gpt-theme-park/model.js'),T=require('../games/gpt-theme-park/simulation/tracks/track.js');
 const source=fs.readFileSync(path.join(__dirname,'../games/gpt-theme-park/scene.js'),'utf8');
 const ParkGeometry=require('../games/gpt-theme-park/assets/models/geometry.js'),ParkFacilityModels=require('../games/gpt-theme-park/assets/models/facilities.js');
 const funcs='let verts=[];const geo=ParkGeometry.create(()=>verts,vertexStride);const {rgb,palette,tri,quad,box,cylinder,sphere,rod,roof,disk,surface}=geo;';

@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
-const M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/visitors.js');
-const Staff=require('../games/gpt-theme-park/staff.js');
+const M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
+const Staff=require('../games/gpt-theme-park/simulation/staff/staff.js');
 
 const park=M.defaults();
 const build=(id,x,z)=>{const placed=M.place(park,id,x,z);assert(placed.ok,placed.reason);return placed.build;};

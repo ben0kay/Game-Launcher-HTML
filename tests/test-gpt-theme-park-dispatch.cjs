@@ -2,8 +2,8 @@
 
 const assert=require('node:assert/strict');
 const M=require('../games/gpt-theme-park/model.js');
-const R=require('../games/gpt-theme-park/rides.js');
-const T=require('../games/gpt-theme-park/track.js');
+const R=require('../games/gpt-theme-park/simulation/rides/rides.js');
+const T=require('../games/gpt-theme-park/simulation/tracks/track.js');
 
 function station(id){
  const sim=R.create(),def=M.items[id].ride,build={id,x:10,z:10,rot:0};

@@ -1,8 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict');
 const M=require('../games/gpt-theme-park/model.js');
-const V=require('../games/gpt-theme-park/visitors.js');
-const Staff=require('../games/gpt-theme-park/staff.js');
+const V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
+const Staff=require('../games/gpt-theme-park/simulation/staff/staff.js');
 const Research=require('../games/gpt-theme-park/simulation/progression/research-work.js');
 const p=(x,z)=>({x,z}),park=M.defaults(),id='rapid_loading',blueprint=M.upgrades.get(id).blueprint;
 park.cash=50000;

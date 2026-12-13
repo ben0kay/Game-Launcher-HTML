@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/visitors.js'),Staff=require('../games/gpt-theme-park/staff.js');
+const M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js'),Staff=require('../games/gpt-theme-park/simulation/staff/staff.js');
 const point=(x,z)=>({x,z}),key=(x,z)=>M.tileKey(point(x,z));
 assert.equal(M.staffApplicants('mechanic').length,3);
 assert.equal(M.staffApplicants('janitor').length,3);

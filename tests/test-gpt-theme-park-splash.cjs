@@ -1,9 +1,9 @@
 'use strict';
 const assert=require('node:assert/strict');
 const M=require('../games/gpt-theme-park/model');
-const T=require('../games/gpt-theme-park/track');
-const V=require('../games/gpt-theme-park/visitors');
-const R=require('../games/gpt-theme-park/rides');
+const T=require('../games/gpt-theme-park/simulation/tracks/track.js');
+const V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
+const R=require('../games/gpt-theme-park/simulation/rides/rides.js');
 
 const water={start:20,end:24,corners:[{x:1,z:-1},{x:3,z:-1},{x:3,z:1},{x:1,z:1}],minX:1,maxX:3,minZ:-1,maxZ:1};
 assert.deepEqual(T.bankSpans({x:0,z:0},{x:4,z:0},{start:0,end:4},[water]),[[0,.25],[.75,1]]);

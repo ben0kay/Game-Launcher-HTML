@@ -5,7 +5,7 @@ const scene=read('scene.js');
 const modelScripts=[...read('index.html').matchAll(/<script src="(assets\/models\/[^"?]+\.js|rendering\/(?:shadows|upgrade-visuals|placed-models)\.js)\?v=\d+"/g)].map(([,name])=>read(name));
 const bindings=scene.slice(scene.indexOf(' let verts=[];'),scene.indexOf(' const object='));
 const object='const object=ParkPlacedModels.create(geo,ParkModel,visuals,pavingTile,()=>verts,vertexStride);';
-const dependencies=['rides','coaster','carnival','track'].map(name=>require(path.join(dir,name+'.js')));
+const dependencies=['simulation/rides/rides.js','assets/tracks/coaster.js','simulation/facilities/carnival.js','simulation/tracks/track.js'].map(name=>require(path.join(dir,name)));
 const render=new Function('ParkModel','ParkRides','ParkCoaster','ParkCarnival','ParkTrack',modelScripts.join('\n')+'\nconst vertexStride=10;\n'+bindings+object+';return (b,paving,base,part)=>{verts=[];const delays=object(b,paving,base,part);return {verts,delays}}')(M,...dependencies);
 function hash(value){let h=2166136261;for(const n of value){const q=Math.round(n*1e6);h=Math.imul(h^(q|0),16777619)}return h>>>0}
 // Pre-refactor baseline, with only GFX-07 tree and kiosk fixtures updated.

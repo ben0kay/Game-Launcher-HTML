@@ -1,22 +1,22 @@
 'use strict';
 // Visitor foundation: one shared multi-source gate graph, no per-frame route searches.
 const ParkVisitors=(()=>{
- const Planner=typeof ParkActivityPlanner!=='undefined'?ParkActivityPlanner:require('./simulation/visitors/activity-planner.js');
- const Builtins=typeof ParkVisitorActivities!=='undefined'?ParkVisitorActivities:require('./simulation/visitors/built-in-activities.js');
- const Route=typeof ParkVisitorRoute!=='undefined'?ParkVisitorRoute:require('./simulation/visitors/route-preview.js');
- const RouteChoice=typeof ParkRouteChoice!=='undefined'?ParkRouteChoice:require('./simulation/visitors/route-choice.js');
- const Walking=typeof ParkWalkingWaypoints!=='undefined'?ParkWalkingWaypoints:require('./simulation/visitors/walking-waypoints.js');
- const SceneryInfluence=typeof ParkSceneryInfluence!=='undefined'?ParkSceneryInfluence:require('./simulation/visitors/scenery-influence.js');
- const QueuePatience=typeof ParkQueuePatience!=='undefined'?ParkQueuePatience:require('./simulation/visitors/queue-patience.js');
+ const Planner=typeof ParkActivityPlanner!=='undefined'?ParkActivityPlanner:require('./activity-planner.js');
+ const Builtins=typeof ParkVisitorActivities!=='undefined'?ParkVisitorActivities:require('./built-in-activities.js');
+ const Route=typeof ParkVisitorRoute!=='undefined'?ParkVisitorRoute:require('./route-preview.js');
+ const RouteChoice=typeof ParkRouteChoice!=='undefined'?ParkRouteChoice:require('./route-choice.js');
+ const Walking=typeof ParkWalkingWaypoints!=='undefined'?ParkWalkingWaypoints:require('./walking-waypoints.js');
+ const SceneryInfluence=typeof ParkSceneryInfluence!=='undefined'?ParkSceneryInfluence:require('./scenery-influence.js');
+ const QueuePatience=typeof ParkQueuePatience!=='undefined'?ParkQueuePatience:require('./queue-patience.js');
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
- const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js');
+ const M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js');
  function center(k){const p=M.tilePosition(k);return {x:(p.x+.5)*M.TILE,z:(p.z+.5)*M.TILE}}
  const OUTSIDE=M.FRONTAGE.roadZ-2.5;
  const isPath=b=>M.publicPath(b.id);
- const R=typeof ParkRides!=='undefined'?ParkRides:(typeof require==='function'?require('./rides.js'):null);
- const Facilities=typeof ParkFacilities!=='undefined'?ParkFacilities:require('./facilities.js');
- const Carnival=typeof ParkCarnival!=='undefined'?ParkCarnival:require('./carnival.js');
- const Shops=typeof ParkShops!=='undefined'?ParkShops:require('./shops.js');
+ const R=typeof ParkRides!=='undefined'?ParkRides:(typeof require==='function'?require('../rides/rides.js'):null);
+ const Facilities=typeof ParkFacilities!=='undefined'?ParkFacilities:require('../facilities/facilities.js');
+ const Carnival=typeof ParkCarnival!=='undefined'?ParkCarnival:require('../facilities/carnival.js');
+ const Shops=typeof ParkShops!=='undefined'?ParkShops:require('../facilities/shops.js');
  function graph(builds,model=M){
   const paths=new Set(builds.filter(b=>model.publicPath(b.id)).map(model.tileKey)),roots=[];
   function neighbors(k){return model.adjacentKeys(k).filter(n=>paths.has(n))}
@@ -26,7 +26,7 @@ const ParkVisitors=(()=>{
  const names={male:['Oliver','Noah','Leo','Ben','James','Amir','Lucas','Ethan','Kai','Oscar'],female:['Amelia','Sofia','Maya','Ava','Isla','Zoe','Nina','Grace','Lily','Chloe']};
  const shirts=['#e86b5d','#3a9cc2','#edb33f','#846cbd','#35ac83','#e78da9','#6177b5','#f0a166'],skins=['#f0c29c','#b77e56','#8b5437','#e0a77d','#f7d6b3','#63412f'];
  const thoughts={dining:{icon:'🍽',label:'Having a meal',color:'green'},mealEnjoyed:{icon:'♥',label:'Enjoyed a meal',color:'green'},toiletWait:{icon:'WC',label:'Waiting for the toilet',color:'blue'},toiletRelieved:{icon:'✓',label:'Used the toilet',color:'green'},resting:{icon:'Zz',label:'Taking a break',color:'green'},carnivalWait:{icon:'✦',label:'Waiting for a carnival game',color:'gold'},carnivalPlay:{icon:'◎',label:'Playing a carnival game',color:'blue'},carnivalWin:{icon:'★',label:'Won a carnival game',color:'gold'},excited:{icon:'★',label:'Excited to explore',color:'gold'},curious:{icon:'?',label:'Looking around',color:'blue'},bored:{icon:'…',label:'Nothing to do',color:'gray'},hungry:{icon:'🍔',label:'Hungry',color:'orange'},thirsty:{icon:'💧',label:'Thirsty',color:'blue'},toilet:{icon:'WC',label:'Needs the toilet',color:'blue'},tired:{icon:'Zz',label:'Tired',color:'gray'},leaving:{icon:'↗',label:'Leaving the park',color:'gray'},unhappy:{icon:'☹',label:'Unhappy',color:'orange'},queue:{icon:'⌛',label:'Waiting for the ride',color:'blue'},riding:{icon:'★',label:'Enjoying the ride',color:'gold'},enjoyed:{icon:'♥',label:'Enjoyed the ride',color:'gold'},shopping:{icon:'💧',label:'Getting a drink',color:'blue'},browsing:{icon:'✦',label:'Browsing the shop',color:'blue'},browsed:{icon:'✦',label:'Visited a shop',color:'blue'},shopBusy:{icon:'☹',label:'Couldn’t get a drink',color:'orange'},fed:{icon:'🍔',label:'Had a burger',color:'green'},refreshed:{icon:'♥',label:'Enjoyed a drink',color:'gold'},rideClosed:{icon:'↩',label:'Ride closed',color:'gray'},queueFull:{icon:'☹',label:'The queue was full',color:'orange'},destination:{icon:'🎠',label:'Heading to an attraction',color:'blue'}};
- const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('./simulation/visitors/behaviour-settings.js');
+ const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('./behaviour-settings.js');
  const ageProfiles=Balance.ageProfiles;
  // Continuous logit-normal preferences: a Gaussian deviation in log-odds,
  // mapped smoothly into (0,1), with no clipping spikes or special rare-event roll.
@@ -137,7 +137,7 @@ const ParkVisitors=(()=>{
   function setTuning(raw){tuning=Balance.normalizeTuning(raw);return tuning}
   let lastDeparture=null,departureMood=0;
   const demand=Facilities.createDemand();
-  const rides=R.create({random,getQueueSettings:()=>tuning.queue}),shops=Shops.create(random,demand),carnival=Carnival.create(random,carnivalStaffCount);const transport=vehicleArrivals?(typeof ParkTransport!=='undefined'?ParkTransport:require('./transport.js')).create({random,limit:cap<=20?5:8}):null;
+  const rides=R.create({random,getQueueSettings:()=>tuning.queue}),shops=Shops.create(random,demand),carnival=Carnival.create(random,carnivalStaffCount);const transport=vehicleArrivals?(typeof ParkTransport!=='undefined'?ParkTransport:require('../transport/transport.js')).create({random,limit:cap<=20?5:8}):null;
   const facilities=Facilities.create(rides,shops,carnival,demand),rest=facilities.amenities;
   const sceneryInfluence=SceneryInfluence.create(M);
   let net=graph([]),guests=[],serial=0,spawnClock=0,arrivals=0,departures=0,activeCap=cap;

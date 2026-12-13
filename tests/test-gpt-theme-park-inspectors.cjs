@@ -5,8 +5,8 @@ const fs=require('node:fs');
 const path=require('node:path');
 const root='../games/gpt-theme-park/';
 const M=require(root+'model.js');
-const V=require(root+'visitors.js');
-const C=require(root+'carnival.js');
+const V=require(root+'simulation/visitors/visitors.js');
+const C=require(root+'simulation/facilities/carnival.js');
 const Inspector=require(root+'ui/inspectors/structure-inspector.js');
 
 // Use the real inspector markup so visibility checks follow the production ancestry.

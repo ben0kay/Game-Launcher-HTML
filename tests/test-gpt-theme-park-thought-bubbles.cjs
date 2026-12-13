@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),B=require('../games/gpt-theme-park/ui/visitors/thought-bubbles.js'),V=require('../games/gpt-theme-park/visitors.js'),M=require('../games/gpt-theme-park/model.js'),C=require('../games/gpt-theme-park/rendering/camera.js');
+const assert=require('node:assert/strict'),B=require('../games/gpt-theme-park/ui/visitors/thought-bubbles.js'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js'),M=require('../games/gpt-theme-park/model.js'),C=require('../games/gpt-theme-park/rendering/camera.js');
 let created=0,rects=0,projectors=0,projections=0;const attached=new Set();
 const document={createElement(){created++;return {dataset:{},style:{},remove(){attached.delete(this)}}}};
 const host={append(n){attached.add(n)}},canvas={getBoundingClientRect(){rects++;return {left:0,top:0,right:500,bottom:500,width:500,height:500}}};

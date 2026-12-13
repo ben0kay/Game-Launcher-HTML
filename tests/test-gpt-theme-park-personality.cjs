@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),V=require('../games/gpt-theme-park/visitors.js');
+const assert=require('node:assert/strict'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
 const thrill=(age,p)=>V.profileForAge(age,'walking',2,()=>p).personality.thrill;
 for(const [age,base] of [[9,.52],[16,.94],[35,.65],[79,.35]]){
  assert(Math.abs(thrill(age,.5)-base)<1e-10);

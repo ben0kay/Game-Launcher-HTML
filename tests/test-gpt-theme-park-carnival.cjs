@@ -4,9 +4,9 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const M=require('../games/gpt-theme-park/model.js');
-const V=require('../games/gpt-theme-park/visitors.js');
-const C=require('../games/gpt-theme-park/carnival.js');
-const Coaster=require('../games/gpt-theme-park/coaster.js');
+const V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
+const C=require('../games/gpt-theme-park/simulation/facilities/carnival.js');
+const Coaster=require('../games/gpt-theme-park/assets/tracks/coaster.js');
 
 const id='carnival_water_blaster',point=(x,z)=>({x,z});
 const park=M.defaults();

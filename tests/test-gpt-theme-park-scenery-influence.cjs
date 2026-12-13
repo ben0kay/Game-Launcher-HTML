@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/visitors.js'),Needs=require('../games/gpt-theme-park/needs.js'),S=require('../games/gpt-theme-park/simulation/visitors/scenery-influence.js'),Registry=require('../games/gpt-theme-park/assets/registry.js');
+const M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js'),Needs=require('../games/gpt-theme-park/simulation/visitors/needs.js'),S=require('../games/gpt-theme-park/simulation/visitors/scenery-influence.js'),Registry=require('../games/gpt-theme-park/assets/registry.js');
 const field=S.create(M),at=(x,z)=>field.at((x+.5)*M.TILE,(z+.5)*M.TILE),near=(a,b)=>assert(Math.abs(a-b)<1e-6,a+' != '+b);
 const tree={id:'tree',x:10,z:10,rot:0};
 near(at(10,10),0);field.rebuild([tree]);near(at(10,10),.35);near(at(11,10),.28);near(at(14,10),.07);near(at(15,10),0);

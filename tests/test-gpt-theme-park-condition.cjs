@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),R=require('../games/gpt-theme-park/rides.js');
+const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),R=require('../games/gpt-theme-park/simulation/rides/rides.js');
 const state=M.defaults(),b=M.place(state,'carousel',10,10).build,s=M.place(state,'burger',20,20).build;assert(b&&s);
 M.tickWear([b,s],1440,()=>.5);assert.equal(M.condition(b),100);
 state.minutes+=100;M.finishConstruction(state.builds,state.minutes);

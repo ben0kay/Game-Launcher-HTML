@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),path=require('node:path');
 const dir=path.join(__dirname,'../games/gpt-theme-park'),get=name=>require(path.join(dir,name));
-const ParkGeometry=get('assets/models/geometry.js'),ParkModel=get('model.js'),ParkTrack=get('track.js'),M=ParkModel;
+const ParkGeometry=get('assets/models/geometry.js'),ParkModel=get('model.js'),ParkTrack=get('simulation/tracks/track.js'),M=ParkModel;
 const ParkEntranceModels=get("assets/models/environment/entrance.js"),
  ParkRoadModels=get("assets/models/environment/roads.js"),
  ParkParkingModels=get("assets/models/environment/parking.js"),

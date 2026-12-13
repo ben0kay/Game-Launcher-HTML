@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),B=require('../games/gpt-theme-park/simulation/visitors/behaviour-settings.js'),V=require('../games/gpt-theme-park/visitors.js');
+const assert=require('node:assert/strict'),B=require('../games/gpt-theme-park/simulation/visitors/behaviour-settings.js'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
 const baseline=B.normalizeTuning(),draft=B.normalizeTuning({ageProfiles:[{shopping:2,pace:-10,before:99}],decisions:{ride:-1,explore:3,recreationRetry:0}});
 assert.equal(draft.ageProfiles[0].shopping,.99);assert.equal(draft.ageProfiles[0].pace,.4);assert.equal(draft.ageProfiles[0].before,13);assert.equal(draft.decisions.ride,0);assert.equal(draft.decisions.explore,3);assert.equal(draft.decisions.recreationRetry,1);assert(Object.isFrozen(draft.ageProfiles[0]));assert.equal(B.decisions.ride,baseline.decisions.ride);
 let calls=0;const sim=V.create({random:()=>{calls++;return .5},cap:1}),other=V.create();

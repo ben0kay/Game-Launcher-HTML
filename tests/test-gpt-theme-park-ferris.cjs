@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),R=require('../games/gpt-theme-park/rides.js'),V=require('../games/gpt-theme-park/visitors.js'),C=require('../games/gpt-theme-park/coaster.js');
+const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),R=require('../games/gpt-theme-park/simulation/rides/rides.js'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js'),C=require('../games/gpt-theme-park/assets/tracks/coaster.js');
 const p=(x,z)=>({x,z}),s=withBlueprint(),b=M.place(s,'ferris_wheel',14,24).build;
 function withBlueprint(){
  const park=M.defaults(),id='unlock_ferris_wheel';

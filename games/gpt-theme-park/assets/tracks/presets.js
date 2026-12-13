@@ -2,8 +2,8 @@
 // Preset circuit and construction timeline catalogue. The model, renderer and
 // positional audio share a single compiled timeline per authored track.
 const ParkTrackPresets=(()=>{
- const T=typeof ParkTrackCore!=='undefined'?ParkTrackCore:require('../../track-core.js');
- const C=typeof ParkCoaster!=='undefined'?ParkCoaster:require('../../coaster.js');
+ const T=typeof ParkTrackCore!=='undefined'?ParkTrackCore:require('../../simulation/tracks/track-core.js');
+ const C=typeof ParkCoaster!=='undefined'?ParkCoaster:require('./coaster.js');
  function create(entries){
   const presets=Object.create(null);
   for(const [key,circuit] of Object.entries(entries)){

@@ -2,8 +2,8 @@
 
 const ParkAmenities=(()=>{
  const M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js');
- const R=typeof ParkRides!=='undefined'?ParkRides:require('../../rides.js');
- const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('../../needs.js');
+ const R=typeof ParkRides!=='undefined'?ParkRides:require('../rides/rides.js');
+ const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('../visitors/needs.js');
  const center=key=>{const p=M.tilePosition(key);return {x:p.x*2+1,z:p.z*2+1}};
  const admits=g=>g.mobility!=='wheelchair';
  const rotation=[[0,1],[-1,0],[0,-1],[1,0]];

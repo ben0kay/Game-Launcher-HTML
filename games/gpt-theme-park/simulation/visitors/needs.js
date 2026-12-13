@@ -3,8 +3,8 @@
 // Needs and happiness use points per simulation second. One-off effects are
 // applied by the facility when the service or ride actually completes.
 const ParkNeeds=(()=>{
- const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('./simulation/visitors/behaviour-settings.js');
- const Builtins=typeof ParkVisitorActivities!=='undefined'?ParkVisitorActivities:require('./simulation/visitors/built-in-activities.js');
+ const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('./behaviour-settings.js');
+ const Builtins=typeof ParkVisitorActivities!=='undefined'?ParkVisitorActivities:require('./built-in-activities.js');
  const profiles=Balance.needProfiles;
  const sharedProfiles={wandering:'walking',staffWalking:'staffWalking',staffIdle:'staffIdle',staffLab:'staffLab',staffResting:'staffResting'};
  const rates=Balance.rates;

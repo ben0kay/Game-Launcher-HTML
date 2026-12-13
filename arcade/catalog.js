@@ -8833,7 +8833,7 @@ const GAMES = [
             "id": "gpt-park-visitor-01",
             "title": "Phase 1 — Shared needs & happiness",
             "items": [
-              "Extract reusable, tunable visitor need and mood rules from visitors.js and existing ride/shop effects. Keep hunger, thirst, toilet need, energy, boredom and happiness on 0–100 scales; comfortably satisfied needs gradually improve happiness, while unmet needs and prolonged discomfort reduce it. Apply time-based rates appropriately while walking, waiting, riding and resting; avoid double-counting service bonuses.",
+              "Extract reusable, tunable visitor need and mood rules from simulation/visitors/visitors.js and existing ride/shop effects. Keep hunger, thirst, toilet need, energy, boredom and happiness on 0–100 scales; comfortably satisfied needs gradually improve happiness, while unmet needs and prolonged discomfort reduce it. Apply time-based rates appropriately while walking, waiting, riding and resting; avoid double-counting service bonuses.",
               "Keep lemonade's existing thirst relief and ride enjoyment working. Add a shared need-relief and happiness-event API so future facilities use stable service definitions rather than hardcoded visitor rules. Test healthy vs neglected guests and different simulation speeds."
             ]
           },

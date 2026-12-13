@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/visitors.js'),Staff=require('../games/gpt-theme-park/staff.js');
+const M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js'),Staff=require('../games/gpt-theme-park/simulation/staff/staff.js');
 const Equipment=require('../games/gpt-theme-park/assets/models/characters/equipment.js');
 const applicants=M.staffApplicants('scientist');
 assert.equal(M.staffRoles.scientist.recruitable,true);

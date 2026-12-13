@@ -4,7 +4,7 @@ const fs=require('node:fs'),path=require('node:path');
 const dir=path.resolve(__dirname,'../../games/gpt-theme-park');
 function sceneSource(){
  const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');
- return [...html.matchAll(/<script src="(track-core\.js|assets\/tracks\/presets\.js|assets\/models\/[^"?]+\.js|rendering\/[^"?]+\.js|scene\.js)\?v=\d+"/g)]
+ return [...html.matchAll(/<script src="(simulation\/tracks\/track-core\.js|assets\/tracks\/presets\.js|assets\/models\/[^"?]+\.js|rendering\/[^"?]+\.js|scene\.js)\?v=\d+"/g)]
   .map(m=>fs.readFileSync(path.join(dir,m[1]),'utf8')).join('\n');
 }
 module.exports=sceneSource;
@@ -12,5 +12,5 @@ module.exports=sceneSource;
 
 // Supply the production simulation dependencies to tests that initialize WebGL.
 sceneSource.globals=Object.fromEntries(['model','rides','coaster','carnival','track','transport'].map(name=>[
- 'Park'+name[0].toUpperCase()+name.slice(1),require(path.join(dir,name+'.js'))
+ 'Park'+name[0].toUpperCase()+name.slice(1),require(path.join(dir,({model:'model.js',rides:'simulation/rides/rides.js',coaster:'assets/tracks/coaster.js',carnival:'simulation/facilities/carnival.js',track:'simulation/tracks/track.js',transport:'simulation/transport/transport.js'})[name]))
 ]));

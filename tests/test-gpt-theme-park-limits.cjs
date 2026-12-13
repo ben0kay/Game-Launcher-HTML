@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),L=require('../games/gpt-theme-park/simulation/limits.js'),G=require('../games/gpt-theme-park/park-guide.js'),V=require('../games/gpt-theme-park/visitors.js');
+const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),L=require('../games/gpt-theme-park/simulation/limits.js'),G=require('../games/gpt-theme-park/park-guide.js'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
 const p=(x,z)=>({x,z}),s=M.defaults(),cap=L.maximum('rideQueueTiles');
 assert.equal(cap,64);assert.equal(M.PATH_LIMIT,64);assert.equal(M.limits,L);
 assert(L.check('rideQueueTiles',63,1).ok);assert(!L.check('rideQueueTiles',64,1).ok);assert.equal(L.remaining('rideQueueTiles',65),0);assert.throws(()=>L.maximum('unknown'),/Unknown/);

@@ -33,7 +33,7 @@ mixer.update(360,events);mixer.configure({enabled:false,volume:.55});assert.equa
 mixer.update(480,events);assert.equal(mixer.stats().voices,0);
 console.log('Park audio: procedural buffer, spatial culling, voice budget, lazy unlock, reuse and mute passed.');
 
-const T=require('../games/gpt-theme-park/track-core.js'),C=require('../games/gpt-theme-park/coaster.js');
+const T=require('../games/gpt-theme-park/simulation/tracks/track-core.js'),C=require('../games/gpt-theme-park/assets/tracks/coaster.js');
 const Presets=require('../games/gpt-theme-park/assets/tracks/presets.js');
 const timeline=C.placement;assert.equal(timeline.cues.length,24);assert.equal(timeline.delay(0),0);assert.equal(timeline.progress(1),3.32);
 assert.equal(A.crossedCues(timeline.cues,0,3.32).length,24);assert.equal(A.crossedCues(timeline.cues,1,1).length,0);

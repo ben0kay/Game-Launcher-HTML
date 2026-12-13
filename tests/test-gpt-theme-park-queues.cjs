@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/visitors.js');
+const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
 const s=M.defaults(),p=(x,z)=>({x,z});
 const expected=[[10,14,13,14],[9,10,9,13],[13,9,10,9],[14,13,14,10]];
 for(let rot=0;rot<4;rot++){const [a,b]=M.ports('carousel',10,10,rot);assert.deepEqual([a.x,a.z,b.x,b.z],expected[rot]);assert.equal(a.role,'entrance');assert.equal(b.role,'exit')}

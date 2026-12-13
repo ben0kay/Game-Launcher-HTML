@@ -3,10 +3,10 @@
 // Walk-up games use the public path graph. A waiting slot is claimed before
 // travel and retained until boarding, cancellation or a reservation timeout.
 const ParkCarnival=(()=>{
- const Policy=typeof ParkRecreationPolicy!=='undefined'?ParkRecreationPolicy:require('./simulation/visitors/recreation-policy.js');
- const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js');
- const R=typeof ParkRides!=='undefined'?ParkRides:require('./rides.js');
- const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
+ const Policy=typeof ParkRecreationPolicy!=='undefined'?ParkRecreationPolicy:require('../visitors/recreation-policy.js');
+ const M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js');
+ const R=typeof ParkRides!=='undefined'?ParkRides:require('../rides/rides.js');
+ const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('../visitors/needs.js');
  const center=k=>{const p=M.tilePosition(k);return {x:p.x*2+1,z:p.z*2+1}};
  const local=(f,x,z)=>({x:f.x+f.dz*x+f.dx*z,z:f.z-f.dx*x+f.dz*z});
  const price=g=>M.guestPrice(g.build)??g.def.price;

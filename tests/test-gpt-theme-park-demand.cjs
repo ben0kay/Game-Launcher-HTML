@@ -1,11 +1,11 @@
 'use strict';
 const assert=require('node:assert/strict');
 const M=require('../games/gpt-theme-park/model');
-const V=require('../games/gpt-theme-park/visitors');
-const F=require('../games/gpt-theme-park/facilities');
-const Shops=require('../games/gpt-theme-park/shops');
-const R=require('../games/gpt-theme-park/rides');
-const Carnival=require('../games/gpt-theme-park/carnival');
+const V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
+const F=require('../games/gpt-theme-park/simulation/facilities/facilities.js');
+const Shops=require('../games/gpt-theme-park/simulation/facilities/shops.js');
+const R=require('../games/gpt-theme-park/simulation/rides/rides.js');
+const Carnival=require('../games/gpt-theme-park/simulation/facilities/carnival.js');
 
 const path=[39,38,37].map(z=>({id:'plaza',x:19,z,rot:0}));
 const lemonade={id:'lemonade',x:19,z:35,rot:0};

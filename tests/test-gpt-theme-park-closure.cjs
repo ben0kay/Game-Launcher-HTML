@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const M=require('../games/gpt-theme-park/model.js');
-const V=require('../games/gpt-theme-park/visitors.js');
+const V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
 
 const p=(x,z)=>({x,z});
 const park=M.defaults();
@@ -76,7 +76,7 @@ assert(rides.open(r));
 console.log('Ride closure: cancel inbound trips, walk the queue backward, finish live cycles, refund unstarted rides and reopen safely.');
 
 const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
-const C=require('../games/gpt-theme-park/coaster.js');
+const C=require('../games/gpt-theme-park/assets/tracks/coaster.js');
 const gl=new Proxy({
  getShaderParameter:()=>true,getProgramParameter:()=>true,isContextLost:()=>false,
  createBuffer:()=>({}),bufferData:(_target,data)=>assert(data.every(Number.isFinite))

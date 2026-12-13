@@ -1,6 +1,6 @@
 'use strict';
 // Lightweight frontage logistics. No road pathfinding: shared, authored lanes and parking stalls.
-const ParkTransport=(function createForMap(M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js')){
+const ParkTransport=(function createForMap(M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js')){
  const F=M.FRONTAGE;
  const point=(x,z)=>({x,z}),dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
  const colors=['#d9685c','#518bb7','#e7bc65','#69988b','#d4dce5','#a18bc4'];

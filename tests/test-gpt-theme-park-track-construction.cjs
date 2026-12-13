@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
-const T=require('../games/gpt-theme-park/track-core.js');
-const C=require('../games/gpt-theme-park/coaster.js');
+const T=require('../games/gpt-theme-park/simulation/tracks/track-core.js');
+const C=require('../games/gpt-theme-park/assets/tracks/coaster.js');
 const Presets=require('../games/gpt-theme-park/assets/tracks/presets.js');
 const Registry=require('../games/gpt-theme-park/assets/registry.js');
 const definitions=require('../games/gpt-theme-park/assets/definitions.js');

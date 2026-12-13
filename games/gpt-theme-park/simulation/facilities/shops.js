@@ -1,10 +1,10 @@
 'use strict';
 // Shared shops use public paving for access, with counter service or indoor visits.
 const ParkShops=(()=>{
- const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('./simulation/visitors/behaviour-settings.js');
- const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
- const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js');
- const R=typeof ParkRides!=='undefined'?ParkRides:require('./rides.js');
+ const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('../visitors/behaviour-settings.js');
+ const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('../visitors/needs.js');
+ const M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js');
+ const R=typeof ParkRides!=='undefined'?ParkRides:require('../rides/rides.js');
  const defaultServices=Object.values(M.items).flatMap(item=>item.service?.seekWithoutShop?[item.service]:[]);
  const needThresholds=new Map();
  for(const item of Object.values(M.items)){

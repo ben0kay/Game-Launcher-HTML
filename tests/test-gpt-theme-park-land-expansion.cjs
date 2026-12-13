@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict');
 const M=require('../games/gpt-theme-park/model');
-const V=require('../games/gpt-theme-park/visitors');
+const V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
 const p=(x,z)=>({x,z});
 const s=M.defaults();
 assert(M.catalogue.manage.ids.includes('land'));

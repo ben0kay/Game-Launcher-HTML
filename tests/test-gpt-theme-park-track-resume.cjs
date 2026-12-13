@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),T=require('../games/gpt-theme-park/track.js');
+const assert=require('node:assert/strict'),T=require('../games/gpt-theme-park/simulation/tracks/track.js');
 const generic={w:6,h:4,track:{launch:1,return:4,dock:1,speed:2}};
 for(let rot=0;rot<4;rot++){
  const b={id:'future_custom_ride',x:10,z:12,rot,route:{points:[],complete:false}};

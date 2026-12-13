@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/visitors.js'),T=require('../games/gpt-theme-park/transport.js');
+const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js'),T=require('../games/gpt-theme-park/simulation/transport/transport.js');
 const p=(x,z)=>({x,z}),s=M.defaults();assert(M.placePaths(s,'plaza',p(19,28),p(20,39)).ok);
 assert.equal(M.PARKING_SLOTS.length,new Set(M.PARKING_SLOTS.map(s=>s.x+':'+s.z)).size);
 for(const s of M.PARKING_SLOTS){assert(Math.abs(s.x-40)>6);assert(M.FRONTAGE.driveways.every(x=>Math.abs(s.x-x)>5));assert.equal(T.carIn(s).at(-1).x,s.x);assert.equal(T.carIn(s).at(-1).z,s.z);assert.equal(T.walkCar(s).at(-1).z,81)}

@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/visitors.js'),R=require('../games/gpt-theme-park/rides.js');
+const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js'),R=require('../games/gpt-theme-park/simulation/rides/rides.js');
 const key=(x,z)=>M.tileKey({x,z});
 assert.equal(M.GRID,40);assert.equal(M.SIZE,80);
 const keys=new Set();for(let z=-168;z<40;z++)for(let x=-132;x<172;x++){const k=key(x,z);assert(!keys.has(k));keys.add(k);assert.deepEqual(M.tilePosition(k),{x,z});if(x>=-39&&x<79&&z>=-39)assert.equal(k,(z+39)*118+x+39);}

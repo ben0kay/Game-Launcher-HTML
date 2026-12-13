@@ -1,10 +1,10 @@
 'use strict';
-const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/visitors.js'),R=require('../games/gpt-theme-park/rides.js'),C=require('../games/gpt-theme-park/coaster.js'),Shops=require('../games/gpt-theme-park/shops.js'),Games=require('../games/gpt-theme-park/carnival.js');
+const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js'),R=require('../games/gpt-theme-park/simulation/rides/rides.js'),C=require('../games/gpt-theme-park/assets/tracks/coaster.js'),Shops=require('../games/gpt-theme-park/simulation/facilities/shops.js'),Games=require('../games/gpt-theme-park/simulation/facilities/carnival.js');
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),dir=path.join(__dirname,'../games/gpt-theme-park');
 let uploads=0,wall=-1,progress=-1,draws=[];
 const gl=new Proxy({getShaderParameter:()=>true,getProgramParameter:()=>true,getAttribLocation:()=>0,getUniformLocation:(_p,k)=>k,createBuffer:()=>({}),bufferData:(_t,a)=>{uploads++;assert(a.every(Number.isFinite))},uniform1f:(k,v)=>{if(k==='uWallClear')wall=v;if(k==='uBuildProgress')progress=v},drawArrays:(_m,_s,n)=>draws.push({wall,progress,n}),isContextLost:()=>false},{get:(o,k)=>o[k]??(()=>{})});
 const cv={clientWidth:1280,clientHeight:720,getContext:()=>gl,getBoundingClientRect:()=>({left:0,top:0,width:1280,height:720}),addEventListener(){}};
-const S=vm.runInNewContext(require('./helpers/gpt-theme-park-scene.cjs')()+'\nParkScene;', {document:{getElementById:i=>i==='world'?cv:{hidden:true}},window:{devicePixelRatio:1},ParkModel:M,ParkCoaster:C,ParkRides:R,ParkTrack:require('../games/gpt-theme-park/track.js'),ParkCarnival:Games,console});
+const S=vm.runInNewContext(require('./helpers/gpt-theme-park-scene.cjs')()+'\nParkScene;', {document:{getElementById:i=>i==='world'?cv:{hidden:true}},window:{devicePixelRatio:1},ParkModel:M,ParkCoaster:C,ParkRides:R,ParkTrack:require('../games/gpt-theme-park/simulation/tracks/track.js'),ParkCarnival:Games,console});
 assert(S.available);
 const ids=['lemonade','burger','staff_lounge','carousel','ferris_wheel','splash','carnival_water_blaster'];
 let revision=100;

@@ -1,6 +1,6 @@
 # Staff jobs
 
-Declare role IDs, uniforms and recruits in `model.js`. Create a provider in `simulation/staff/` and pass it through the crew's `ParkStaff.create(park, random, {jobProviders})` configuration where the game creates the crew. Built-in repair and research use the same registry. Add scripts before `staff.js` in the page and offline precache.
+Declare role IDs, uniforms and recruits in `model.js`. Create a provider in `simulation/staff/` and pass it through the crew's `ParkStaff.create(park, random, {jobProviders})` configuration where the game creates the crew. Built-in repair and research use the same registry. Add scripts before `simulation/staff/staff.js` in the page and offline precache.
 
 A provider declares a stable `id`, a roster `label`, and one or more existing `roleIds`. Higher numeric `priority` gets first choice of available workers, with ties in registration order. The dispatcher picks the nearest eligible worker by travel time. Supply `eligible(worker, target)` for job-specific qualifications and `sync(builds, network, rides)` to cache sites and routes on world changes.
 

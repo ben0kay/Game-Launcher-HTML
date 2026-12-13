@@ -3,12 +3,12 @@
 const assert=require('node:assert/strict');
 const root='../games/gpt-theme-park/';
 const M=require(root+'model.js');
-const V=require(root+'visitors.js');
-const F=require(root+'facilities.js');
-const Needs=require(root+'needs.js');
-const R=require(root+'rides.js');
-const Shops=require(root+'shops.js');
-const Carnival=require(root+'carnival.js');
+const V=require(root+'simulation/visitors/visitors.js');
+const F=require(root+'simulation/facilities/facilities.js');
+const Needs=require(root+'simulation/visitors/needs.js');
+const R=require(root+'simulation/rides/rides.js');
+const Shops=require(root+'simulation/facilities/shops.js');
+const Carnival=require(root+'simulation/facilities/carnival.js');
 
 const demand=F.createDemand(),shops=Shops.create(()=>0,demand);
 const registry=F.create(R.create(),shops,Carnival.create(),demand);

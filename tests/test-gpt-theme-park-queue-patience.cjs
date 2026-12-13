@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict');
-const Q=require('../games/gpt-theme-park/simulation/visitors/queue-patience.js'),R=require('../games/gpt-theme-park/rides.js'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/visitors.js');
+const Q=require('../games/gpt-theme-park/simulation/visitors/queue-patience.js'),R=require('../games/gpt-theme-park/simulation/rides/rides.js'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
 const def={appeal:['thrill']};
 const near=(a,b)=>assert(Math.abs(a-b)<1e-7,a+' != '+b);
 near(Q.tolerance({patience:30,personality:{thrill:1}},def),67.5);

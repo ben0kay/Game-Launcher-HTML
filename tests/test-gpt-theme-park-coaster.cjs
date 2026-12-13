@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/visitors.js'),C=require('../games/gpt-theme-park/coaster.js');
+const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js'),C=require('../games/gpt-theme-park/assets/tracks/coaster.js');
 const s=M.defaults(),p=(x,z)=>({x,z});assert(M.place(s,'coaster',6,12).ok);const b=s.builds[0];assert.equal(M.footprint(b.id,b.x,b.z,b.rot).w,12);assert(!M.place(s,'tree',8,13).ok);assert(M.placeQueue(s,p(8,24),p(8,26)).ok);assert(M.placePaths(s,'plaza',p(15,24),p(15,27)).ok);assert.deepEqual(M.normalize(JSON.parse(JSON.stringify(s))),s);
 for(let rot=0;rot<4;rot++){const f=M.footprint('coaster',10,10,rot);for(const port of M.ports('coaster',10,10,rot))assert(port.x===f.x-1||port.x===f.x+f.w||port.z===f.z-1||port.z===f.z+f.h)}
 assert.equal(C.loopCount,1);assert.equal(C.samples.filter(p=>p.loop).length,64);

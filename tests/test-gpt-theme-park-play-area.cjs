@@ -1,8 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict');
 const M=require('../games/gpt-theme-park/model.js');
-const V=require('../games/gpt-theme-park/visitors.js');
-const R=require('../games/gpt-theme-park/rides.js');
+const V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
+const R=require('../games/gpt-theme-park/simulation/rides/rides.js');
 
 const park=M.defaults();
 const b=M.place(park,'mini_roundabout',18,31).build;

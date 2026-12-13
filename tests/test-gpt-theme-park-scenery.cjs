@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/visitors.js');
+const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
 const p=(x,z)=>({x,z}),s=M.defaults();
 assert(M.placePaths(s,'plaza',p(19,25),p(19,39)).ok);
 assert(M.placePaths(s,'garden',p(20,25),p(20,38)).ok);

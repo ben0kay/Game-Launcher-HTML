@@ -1,8 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict');
 const M=require('../games/gpt-theme-park/model');
-const R=require('../games/gpt-theme-park/rides');
-const C=require('../games/gpt-theme-park/coaster');
+const R=require('../games/gpt-theme-park/simulation/rides/rides.js');
+const C=require('../games/gpt-theme-park/assets/tracks/coaster.js');
 const near=(actual,expected)=>assert(Math.abs(actual-expected)<1e-10,`${actual} != ${expected}`);
 
 for(const rot of [0,1,2,3]){

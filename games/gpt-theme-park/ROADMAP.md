@@ -20,7 +20,7 @@ The original Living Theme Park development plan is retired. The title/menu, navy
 
 ## Major Plan 1 — Code Organization & Structure
 
-**Planned — 5 phases (ORG-04 has 4 subphases)** · `gpt-park-code-organization`
+**In progress — 5 phases (ORG-04 has 4 subphases)** · `gpt-park-code-organization`
 
 Five behavior-preserving technical passes to organize legacy root files, gradually simplify the model and app facades, and verify identical gameplay, visuals, saves, performance and offline behavior. No new features, tuning or engine rewrite. Builds on completed CORE/VIS foundations.
 
@@ -32,7 +32,7 @@ Build upon the existing game rather than recreating it. This is strictly a behav
 
 ### ORG-01 — Simulation & track file relocation
 
-**Planned** · `gpt-park-org-01`
+**Implemented relocation in v0.5.221 — CI/browser verification outstanding** · `gpt-park-org-01`
 
 - Inventory all current root files and their browser, CommonJS, test, documentation, asset and offline references before moving anything. Move existing modules unchanged except required paths: visitors.js and needs.js to simulation/visitors/; staff.js to simulation/staff/; rides.js to simulation/rides/; shops.js, facilities.js and carnival.js to simulation/facilities/; transport.js to simulation/transport/; track.js and track-core.js to simulation/tracks/; coaster.js to assets/tracks/. Reuse existing destinations and adjust only if the latest code establishes a better existing owner.
 - Preserve Park* globals, exports, signatures, dependency order, RNG call order, navigation/queue logic, authored track geometry, save fields and timings. Update every inbound and outbound relative import, test harness, index.html script URL, park-sw.js precache, versioned references and documentation. Do not leave duplicate executable implementations or add new runtime layers.
@@ -107,7 +107,7 @@ The original visitor foundation is already implemented. Existing visitors, lemon
 
 Shared rules now drive bounded needs, comfort recovery, boredom and wait discomfort. Rides and completed shop service apply one-off effects through the same module. A resting rate is available for Phase 6 seating.
 
-- Extract reusable, tunable visitor need and mood rules from visitors.js and existing ride/shop effects. Keep hunger, thirst, toilet need, stamina, boredom and happiness on 0–100 scales; comfortably satisfied needs gradually improve happiness, while unmet needs and prolonged discomfort reduce it. Apply time-based rates appropriately while walking, waiting, riding and resting; avoid double-counting service bonuses.
+- Extract reusable, tunable visitor need and mood rules from simulation/visitors/visitors.js and existing ride/shop effects. Keep hunger, thirst, toilet need, stamina, boredom and happiness on 0–100 scales; comfortably satisfied needs gradually improve happiness, while unmet needs and prolonged discomfort reduce it. Apply time-based rates appropriately while walking, waiting, riding and resting; avoid double-counting service bonuses.
 - Keep lemonade's existing thirst relief and ride enjoyment working. Add a shared need-relief and happiness-event API so future facilities use stable service definitions rather than hardcoded visitor rules. Test healthy vs neglected guests and different simulation speeds.
 
 ### Phase 2 — Age profiles & individual personalities

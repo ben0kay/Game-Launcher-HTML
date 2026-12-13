@@ -1,17 +1,17 @@
 'use strict';
 // Generic ride lifecycle. Queue progress is a scalar distance along a shared curved lane.
 const ParkRides=(()=>{
- const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('./simulation/visitors/behaviour-settings.js');
- const Policy=typeof ParkRecreationPolicy!=='undefined'?ParkRecreationPolicy:require('./simulation/visitors/recreation-policy.js');
- const Patience=typeof ParkQueuePatience!=='undefined'?ParkQueuePatience:require('./simulation/visitors/queue-patience.js');
- const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
- const RouteChoice=typeof ParkRouteChoice!=='undefined'?ParkRouteChoice:require('./simulation/visitors/route-choice.js');
- const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js');
+ const Balance=typeof ParkVisitorBalance!=='undefined'?ParkVisitorBalance:require('../visitors/behaviour-settings.js');
+ const Policy=typeof ParkRecreationPolicy!=='undefined'?ParkRecreationPolicy:require('../visitors/recreation-policy.js');
+ const Patience=typeof ParkQueuePatience!=='undefined'?ParkQueuePatience:require('../visitors/queue-patience.js');
+ const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('../visitors/needs.js');
+ const RouteChoice=typeof ParkRouteChoice!=='undefined'?ParkRouteChoice:require('../visitors/route-choice.js');
+ const M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js');
  // Shared ride queue spacing, in world units (half the former 1.55).
  const QUEUE_SPACING=.775;
  const DEFAULT_DISPATCH_DELAY=10;
- const T=typeof ParkTrack!=='undefined'?ParkTrack:require('./track.js');
- const Motion=typeof ParkRideMotion!=='undefined'?ParkRideMotion:require('./simulation/rides/motion.js');
+ const T=typeof ParkTrack!=='undefined'?ParkTrack:require('../tracks/track.js');
+ const Motion=typeof ParkRideMotion!=='undefined'?ParkRideMotion:require('./motion.js');
  const {seat,partPose,trackPose,wheelPose,radialWavePose}=Motion;
  const center=p=>({x:p.x*2+1,z:p.z*2+1}),key=M.tileKey;
  function routeMap(net,root){return RouteChoice.build(net.distance.length,net.neighbors,[root]).next}

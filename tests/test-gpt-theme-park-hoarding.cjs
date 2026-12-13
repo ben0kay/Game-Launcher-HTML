@@ -51,7 +51,7 @@ console.log('Placement animations independent of decorative motion: shell, track
 
  // Real network integration: the ride stays screened long after construction
  // until BOTH public access connections reach the main gate.
-const V=require('../games/gpt-theme-park/visitors.js'),R=require('../games/gpt-theme-park/rides.js');
+const V=require('../games/gpt-theme-park/simulation/visitors/visitors.js'),R=require('../games/gpt-theme-park/simulation/rides/rides.js');
 const connected=M.defaults(),point=(x,z)=>({x,z}),wheel=M.place(connected,'carousel',14,24).build;
 connected.minutes=wheel.completesAt;M.finishConstruction(connected.builds,connected.minutes);
 const ops=R.create();let rev=8;

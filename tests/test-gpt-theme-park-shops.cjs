@@ -1,8 +1,8 @@
 'use strict';
 const assert=require('node:assert/strict');
 const M=require('../games/gpt-theme-park/model');
-const V=require('../games/gpt-theme-park/visitors');
-const Shops=require('../games/gpt-theme-park/shops');
+const V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
+const Shops=require('../games/gpt-theme-park/simulation/facilities/shops.js');
 const p=(x,z)=>({x,z});
 const s=M.defaults();
 

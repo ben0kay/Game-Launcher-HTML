@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),R=require('../games/gpt-theme-park/rides.js');
+const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),R=require('../games/gpt-theme-park/simulation/rides/rides.js');
 const item=M.items.kraken,d=item.ride;
 assert.equal(item.w,12);assert.equal(item.h,12);assert.equal(d.radialWave.arms,8);assert.equal(d.slots.length,16);
 assert.equal(item.catalogueGroup,'thrill');assert.equal(item.construction.geometry,'custom');

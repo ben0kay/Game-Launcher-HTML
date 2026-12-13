@@ -1,5 +1,5 @@
 'use strict';
-const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/visitors.js'),S=require('../games/gpt-theme-park/shops.js'),N=require('../games/gpt-theme-park/needs.js');
+const assert=require('node:assert/strict'),M=require('../games/gpt-theme-park/model.js'),V=require('../games/gpt-theme-park/simulation/visitors/visitors.js'),S=require('../games/gpt-theme-park/simulation/facilities/shops.js'),N=require('../games/gpt-theme-park/simulation/visitors/needs.js');
 const def=M.items.restaurant.service;
 assert.equal(M.items.restaurant.w,9);assert.equal(M.items.restaurant.h,6);
 assert.equal(def.tables.length,4);assert.equal(def.slots.length,16);assert.equal(def.capacity,50);

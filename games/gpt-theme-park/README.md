@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.220
+# GPT Theme Park — v0.5.221
+
+ORG-01: 11 former root simulation/track modules are now in simulation/visitors, staff, rides, facilities, transport, tracks and assets/tracks. All classic script URLs, CommonJS imports, scene test loaders, offline precache and current documentation use the relocated files. Park* interfaces and script order are retained. No simulation logic, assets, balance, visuals, save formats or settings changed. Static relocation and seeded browser/CommonJS parity regression added; CI and real browser/device results must be checked separately.
 
 Major Plan 1 — Code Organization & Structure: ORG-01–05 are planned in ROADMAP.md and Arcade Ideas under a new stable path. The original plan remains retired. File relocation precedes small model/app extractions, with per-phase behavioral parity and dependency/offline checks. No game code or mechanics changed by adding this plan.
 
@@ -171,9 +173,9 @@ Independent WebGL browser game. The arcade continues to launch `../gpt-theme-par
 - `index.html` — menu and HUD.
 - `style.css` — responsive interface.
 - `navy.css` — compact dark game skin.
-- `track.js` — existing Splash Ride planning, curved routing and vehicle transforms.
-- `track-core.js` — independent 3D cubic sampling, pillar curves, closed-circuit arc length, speed profile, frames and vehicle/seat transforms.
-- `coaster.js` — authored Skyloop track and perimeter definition; delegates motion to Track Core.
+- `simulation/tracks/track.js` — existing Splash Ride planning, curved routing and vehicle transforms.
+- `simulation/tracks/track-core.js` — independent 3D cubic sampling, pillar curves, closed-circuit arc length, speed profile, frames and vehicle/seat transforms.
+- `assets/tracks/coaster.js` — authored Skyloop track and perimeter definition; delegates motion to Track Core.
 - `assets/definitions.js` — build and save-only asset definitions.
 - `assets/registry.js` — validation and derived build catalogue.
 - `assets/layouts.js` — current layout numbers and legacy asset IDs.
@@ -182,13 +184,17 @@ Independent WebGL browser game. The arcade continues to launch `../gpt-theme-par
 - `model.js` — grid, construction, finances and world validation for restored parks.
 - `maps/sunshine-meadows.js` — shipped starter land, entrances, frontage and arrival districts.
 - `maps/configuration.js` — validation, stable tile keys, gate spans, parking stalls and shoreline interpolation.
-- `transport.js` — vehicle and walking routes derived from frontage, parking reservations and group arrivals.
-- `shops.js` — walk-up shop access, short counter queues, sales and need relief.
-- `visitors.js` — shared path graph, guest profiles, arrivals, walking and departure.
+- `simulation/transport/transport.js` — vehicle and walking routes derived from frontage, parking reservations and group arrivals.
+- `simulation/facilities/shops.js` — walk-up shop access, short counter queues, sales and need relief.
+- `simulation/visitors/visitors.js` — shared path graph, guest profiles, arrivals, walking and departure.
 - `simulation/visitors/activity-planner.js` — validated registration, decision priorities and stage ownership.
 - `simulation/visitors/built-in-activities.js` — existing ride, shop, rest and carnival activity policies.
 - `simulation/visitors/route-preview.js` — route preview traversal and shared park labels.
-- `needs.js` — shared rates, stamina, need relief and happiness effects.
+- `simulation/visitors/needs.js` — shared rates, stamina, need relief and happiness effects.
+- `simulation/rides/rides.js` — ride and queue lifecycle.
+- `simulation/staff/staff.js` — crew simulation and shared job dispatch.
+- `simulation/facilities/facilities.js` — shared facility adapters.
+- `simulation/facilities/carnival.js` — walk-up games and service reservations.
 - `assets/models/geometry.js` and `assets/models/scenery-tools.js` — shared mesh primitives, materials and scenery helpers.
 - `assets/models/registry.js` — validated placeable visual registration.
 - `assets/models/{trees,flowers,shrubs,furniture,decor,shops,facilities}.js` — static model families and saved variants.
@@ -217,7 +223,7 @@ Select the merry-go-round in Rides; R or the Rotate button rotates the footprint
 
 ## Phase 4 — Operating rides and shared path effects
 
-`rides.js` owns reusable seat slots, destination route maps, curved queue lanes and the loading/running lifecycle. Eight carousel slots include one accessible platform. A ride needs a public entrance connection and exit path, both reachable from the gate. Visitors randomly choose an affordable reachable open ride, maintain 1.55 world units along its FIFO queue and pay their quoted fare when boarding. Capacity follows the usable lane length. Guests who reach a full queue wait briefly for space, then lose some happiness and try another activity or head for the gate if unhappy enough. A cycle starts with at least two passengers after 3 seconds or one after 10 seconds, then runs for 12 simulation seconds. Close stops new admissions and finishes existing guests. Guests exit onto public paving; ride revenue is added to cash. Price and open/closed state save with the building. Live guest and ride cycle statistics regenerate on load. Condition decreases slightly per cycle; actual repairs, breakdowns and staff scheduling are deferred.
+`simulation/rides/rides.js` owns reusable seat slots, destination route maps, curved queue lanes and the loading/running lifecycle. Eight carousel slots include one accessible platform. A ride needs a public entrance connection and exit path, both reachable from the gate. Visitors randomly choose an affordable reachable open ride, maintain 1.55 world units along its FIFO queue and pay their quoted fare when boarding. Capacity follows the usable lane length. Guests who reach a full queue wait briefly for space, then lose some happiness and try another activity or head for the gate if unhappy enough. A cycle starts with at least two passengers after 3 seconds or one after 10 seconds, then runs for 12 simulation seconds. Close stops new admissions and finishes existing guests. Guests exit onto public paving; ride revenue is added to cash. Price and open/closed state save with the building. Live guest and ride cycle statistics regenerate on load. Condition decreases slightly per cycle; actual repairs, breakdowns and staff scheduling are deferred.
 
 In Pan mode click a structure to replace the bottom construction toolbar with its inspector. Ride pricing and open/close are interactive; capacity, queue, condition, cycles, revenue and automatic staffing status are displayed. The top-right render readout measures rendered frames per second and submitted triangles, not GPU-visible triangle counts. Phone rendering remains capped more conservatively.
 
@@ -231,11 +237,11 @@ The standalone navy skin uses compact horizontal PC controls and a wide inspecto
 
 ## Phase 4.2 — Coaster and construction polish
 
-The preset looping coaster occupies 12 × 12 tiles (24 × 24 world units) and costs $8,500. `coaster.js` defines a closed sampled track with one vertical inversion, independent of mesh generation for later train movement. It has a lift, drop, twin rails, cross ties, supports, covered station platform and parked train. Uses shared footprint, rotations, reserved entrances and exits, and automatically equips queue construction. It is explicitly excluded from the operating ride simulation until a later pass. In Pan mode selected structures have a cyan tint and footprint outline; elevated structure picking uses a projected bounding volume. Click the close button or empty ground to deselect. Right-click cancels active placement/demolition; right-drag retains rotation. Matching entrance/exit aprons extend into the existing ride footprint when connected, without adding build tiles or changing path connectivity. Run `node tests/test-gpt-theme-park-coaster.cjs` for the geometry and selection checks. Actual browser appearance remains unverified.
+The preset looping coaster occupies 12 × 12 tiles (24 × 24 world units) and costs $8,500. `assets/tracks/coaster.js` defines a closed sampled track with one vertical inversion, independent of mesh generation for later train movement. It has a lift, drop, twin rails, cross ties, supports, covered station platform and parked train. Uses shared footprint, rotations, reserved entrances and exits, and automatically equips queue construction. It is explicitly excluded from the operating ride simulation until a later pass. In Pan mode selected structures have a cyan tint and footprint outline; elevated structure picking uses a projected bounding volume. Click the close button or empty ground to deselect. Right-click cancels active placement/demolition; right-drag retains rotation. Matching entrance/exit aprons extend into the existing ride footprint when connected, without adding build tiles or changing path connectivity. Run `node tests/test-gpt-theme-park-coaster.cjs` for the geometry and selection checks. Actual browser appearance remains unverified.
 
 ## Phase 4.3 — Skyloop opens
 
-The former looping coaster prototype is now Skyloop, an operating ride with a themed station, large 3D billboard, three cars and twelve seat slots. `coaster.js` provides an arc-length track lookup, precomputed lift/drop/braking speed profile and fully oriented car/passenger transforms. The train runs one circuit per 24 simulation seconds, returns to the station, and discharges riders to the existing exit. Default ticket $9; preferred minimum three passengers, 14-second maximum loading wait. Wheelchair users cannot board this coaster because it has no accessible slot; the existing carousel retains its accessible platform. Price/open state persists; live passengers and cycle statistics regenerate on load. The inspector shows a cached model-derived preview, live capacity, queue and condition bars, status, price and revenue. Queue construction no longer stops at the first neighboring public path: extend the free end, and the current endpoint determines connection. For safety, close an occupied attraction and let guests finish before extending. No real coaster physics, safety simulation or manual track editing is included. Tests: `node tests/test-gpt-theme-park-skyloop.cjs`. Browser and phone verification remains outstanding.
+The former looping coaster prototype is now Skyloop, an operating ride with a themed station, large 3D billboard, three cars and twelve seat slots. `assets/tracks/coaster.js` provides an arc-length track lookup, precomputed lift/drop/braking speed profile and fully oriented car/passenger transforms. The train runs one circuit per 24 simulation seconds, returns to the station, and discharges riders to the existing exit. Default ticket $9; preferred minimum three passengers, 14-second maximum loading wait. Wheelchair users cannot board this coaster because it has no accessible slot; the existing carousel retains its accessible platform. Price/open state persists; live passengers and cycle statistics regenerate on load. The inspector shows a cached model-derived preview, live capacity, queue and condition bars, status, price and revenue. Queue construction no longer stops at the first neighboring public path: extend the free end, and the current endpoint determines connection. For safety, close an occupied attraction and let guests finish before extending. No real coaster physics, safety simulation or manual track editing is included. Tests: `node tests/test-gpt-theme-park-skyloop.cjs`. Browser and phone verification remains outstanding.
 
 ## Phase 4.4 — Player-built Splash Ride
 
@@ -315,7 +321,7 @@ Build a 2 × 2 Burger stand from Food & shops for $600. Face its counter toward 
 
 ## v0.5.10 — Shared visitor needs and happiness
 
-`needs.js` centralizes bounded visitor needs, activity-specific rates and one-off happiness effects. Comfortable visitors gradually regain happiness. High unmet needs, boredom and time in a queue reduce happiness. A ride still gives a one-time enjoyment boost, lemonade retains its immediate relief and mood boost, and burgers improve happiness indirectly by reducing hunger. Rates use simulation time and a rest profile is ready for future benches and restaurants.
+`simulation/visitors/needs.js` centralizes bounded visitor needs, activity-specific rates and one-off happiness effects. Comfortable visitors gradually regain happiness. High unmet needs, boredom and time in a queue reduce happiness. A ride still gives a one-time enjoyment boost, lemonade retains its immediate relief and mood boost, and burgers improve happiness indirectly by reducing hunger. Rates use simulation time and a rest profile is ready for future benches and restaurants.
 
 ## v0.5.11 — Skyloop footprint polish
 
@@ -440,7 +446,7 @@ Skyloop keeps its 12 × 12 tile footprint, station, three cars, twelve seats, $8
 
 ### Guest facilities and bench seating
 
-`facilities.js` adapts rides, shops, carnival games and amenities to the registry in `simulation/facilities/registry.js`. Demand reporting lives in `simulation/facilities/demand.js`; bench routing, reservations and local seat poses live in `simulation/facilities/amenities.js`. Facility-specific engines continue to handle service delivery and payments. Park and ornate benches are free amenities with two local seat poses. Tired guests reserve a seat, approach from a connected path, recover stamina through the shared needs system and return to public paving. The inspector shows current occupancy and guests on their way.
+`simulation/facilities/facilities.js` adapts rides, shops, carnival games and amenities to the registry in `simulation/facilities/registry.js`. Demand reporting lives in `simulation/facilities/demand.js`; bench routing, reservations and local seat poses live in `simulation/facilities/amenities.js`. Facility-specific engines continue to handle service delivery and payments. Park and ornate benches are free amenities with two local seat poses. Tired guests reserve a seat, approach from a connected path, recover stamina through the shared needs system and return to public paving. The inspector shows current occupancy and guests on their way.
 
 ## v0.5.41 — Visitor thought display
 
@@ -617,7 +623,7 @@ The mocked-WebGL regression compares packed buffers, uniforms, draw counts, reup
 
 ## v0.5.109 — VIS-07 character model extraction
 
-`assets/models/characters/` contains `body.js` (visitor and legacy/staff body assembly), `hair.js`, `clothing.js` (garments, sleeves and lower body), `staff.js` (uniforms), `equipment.js` (mobility aids and held tools), and `templates.js` (CPU mesh scratch and per-guest normal/seated cache). The scene retains the existing visibility filter, transforms, walking animation, normal packing and single GPU crowd batch. Appearance data and selection remain in visitors.js; uniform metadata and simulation are unchanged. Shared wheelchair/cane builders preserve original mesh order. Direct before/after comparisons matched 3876 pose/cache cases across 969 deterministic synthetic fixtures; actual demographic and staff regressions remain in the existing suite. Browser verification outstanding.
+`assets/models/characters/` contains `body.js` (visitor and legacy/staff body assembly), `hair.js`, `clothing.js` (garments, sleeves and lower body), `staff.js` (uniforms), `equipment.js` (mobility aids and held tools), and `templates.js` (CPU mesh scratch and per-guest normal/seated cache). The scene retains the existing visibility filter, transforms, walking animation, normal packing and single GPU crowd batch. Appearance data and selection remain in simulation/visitors/visitors.js; uniform metadata and simulation are unchanged. Shared wheelchair/cane builders preserve original mesh order. Direct before/after comparisons matched 3876 pose/cache cases across 969 deterministic synthetic fixtures; actual demographic and staff regressions remain in the existing suite. Browser verification outstanding.
 
 ## v0.5.111 — VIS-08A camera and projection
 

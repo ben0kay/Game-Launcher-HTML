@@ -3,9 +3,9 @@ const assert=require('node:assert/strict');
 const M=require('../games/gpt-theme-park/model.js');
 const Maps=require('../games/gpt-theme-park/maps/configuration.js');
 const sunshine=require('../games/gpt-theme-park/maps/sunshine-meadows.js');
-const Visitors=require('../games/gpt-theme-park/visitors.js');
-const Rides=require('../games/gpt-theme-park/rides.js');
-const Transport=require('../games/gpt-theme-park/transport.js');
+const Visitors=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
+const Rides=require('../games/gpt-theme-park/simulation/rides/rides.js');
+const Transport=require('../games/gpt-theme-park/simulation/transport/transport.js');
 const Roads=require('../games/gpt-theme-park/assets/models/environment/roads.js');
 
 assert.deepEqual(M.gateKeys,[9261,9262,9263,9264]);

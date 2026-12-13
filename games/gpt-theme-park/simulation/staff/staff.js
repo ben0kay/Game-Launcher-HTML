@@ -1,14 +1,14 @@
 'use strict';
 
 const ParkStaff=(()=>{
- const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js');
- const V=typeof ParkVisitors!=='undefined'?ParkVisitors:require('./visitors.js');
- const R=typeof ParkRides!=='undefined'?ParkRides:require('./rides.js');
- const ResearchPosts=typeof ParkResearchPosts!=='undefined'?ParkResearchPosts:require('./simulation/staff/research-posts.js');
- const JobRegistry=typeof ParkStaffJobs!=='undefined'?ParkStaffJobs:require('./simulation/staff/job-registry.js');
- const Retrofit=typeof ParkRetrofit!=='undefined'?ParkRetrofit:require('./simulation/progression/retrofit.js');
- const RideRepairs=typeof ParkRideRepairs!=='undefined'?ParkRideRepairs:require('./simulation/staff/ride-repairs.js');
- const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
+ const M=typeof ParkModel!=='undefined'?ParkModel:require('../../model.js');
+ const V=typeof ParkVisitors!=='undefined'?ParkVisitors:require('../visitors/visitors.js');
+ const R=typeof ParkRides!=='undefined'?ParkRides:require('../rides/rides.js');
+ const ResearchPosts=typeof ParkResearchPosts!=='undefined'?ParkResearchPosts:require('./research-posts.js');
+ const JobRegistry=typeof ParkStaffJobs!=='undefined'?ParkStaffJobs:require('./job-registry.js');
+ const Retrofit=typeof ParkRetrofit!=='undefined'?ParkRetrofit:require('../progression/retrofit.js');
+ const RideRepairs=typeof ParkRideRepairs!=='undefined'?ParkRideRepairs:require('./ride-repairs.js');
+ const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('../visitors/needs.js');
 
  const TIRED=35,EARLY_RETURN_COOLDOWN=12;
  const walkingPace=worker=>Needs.walkingPace(worker,'staff');

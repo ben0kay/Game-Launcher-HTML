@@ -1,9 +1,9 @@
 'use strict';
 const assert=require('node:assert/strict');
 const M=require('../games/gpt-theme-park/model');
-const V=require('../games/gpt-theme-park/visitors');
-const R=require('../games/gpt-theme-park/rides');
-const Staff=require('../games/gpt-theme-park/staff');
+const V=require('../games/gpt-theme-park/simulation/visitors/visitors.js');
+const R=require('../games/gpt-theme-park/simulation/rides/rides.js');
+const Staff=require('../games/gpt-theme-park/simulation/staff/staff.js');
 
 const park=M.defaults();
 park.staff=[{id:'janitor_ella'},{id:'maya'}];

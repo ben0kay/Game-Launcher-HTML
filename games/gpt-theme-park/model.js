@@ -1,7 +1,7 @@
 'use strict';
 const ParkModel=(function createForMap(definition){
  const Limits=typeof ParkLimits!=='undefined'?ParkLimits:require('./simulation/limits.js');
- const T=typeof ParkTrack!=='undefined'?ParkTrack:require('./track.js');
+ const T=typeof ParkTrack!=='undefined'?ParkTrack:require('./simulation/tracks/track.js');
  const AssetRegistry=typeof ParkAssetRegistry!=='undefined'?ParkAssetRegistry:require('./assets/registry.js');
  const definitions=typeof ParkAssetDefinitions!=='undefined'?ParkAssetDefinitions:require('./assets/definitions.js');
  const {items,catalogue}=AssetRegistry.create(definitions);
