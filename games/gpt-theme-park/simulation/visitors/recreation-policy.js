@@ -21,9 +21,11 @@ const ParkRecreationPolicy=(()=>{
   const channels=Object.freeze(definitions.map(channel=>{
    const {id,label,weight}=channel??{};
    if(typeof id!=='string'||!/^[a-z][a-zA-Z0-9_-]*$/.test(id)||Object.hasOwn(Object.prototype,id)||Object.hasOwn(Urgency.serviceLabels,id)||Object.hasOwn(byId,id)||typeof label!=='string'||!label.trim()||typeof weight!=='function')throw Error('Invalid recreation channel: '+id);
-   for(const hook of hooks)if(channel[hook]!==undefined&&typeof channel[hook]!=='function')throw Error('Invalid recreation hook: '+id+'.'+hook);
+   for(const hook of hooks)if(hook in channel&&(!Object.prototype.propertyIsEnumerable.call(channel,hook)||channel[hook]!==undefined&&typeof channel[hook]!=='function'))
+    throw Error('Invalid recreation hook: '+id+'.'+hook);
+   if((channel.eligible||channel.select||channel.preview)&&!channel.offer)throw Error('Recreation hook requires an offer: '+id);
    if(channel.select&&!channel.admit)throw Error('Recreation selection requires admission: '+id);
-   return byId[id]=Object.freeze({...channel});
+   return byId[id]=Object.freeze({...channel,id,label,weight});
   }));
   if(!byId.explore)throw Error('Recreation requires an explore fallback');
   const labels=Object.freeze(Object.fromEntries(channels.map(c=>[c.id,c.label])));
@@ -45,9 +47,10 @@ const ParkRecreationPolicy=(()=>{
   function start(id,guest,offers,settings){
    const channel=byId[id];
    if(!channel?.admit)return false;
-   const offer=offers[id];
+   const offer=offers?.[id];
+   if(channel.offer&&!offer)return false;
    const target=channel.select?channel.select(guest,offer,settings):offer;
-   return (!channel.select||target!=null)&&channel.admit(guest,target,settings);
+   return (!channel.select||target!=null&&target!==false)&&channel.admit(guest,target,settings);
   }
   function distribution(guest,offers,settings=Balance.decisions){
    const personality=guest.personality??{},activity=Math.max(.25,Math.min(2,personality.activity??1));

@@ -41,6 +41,9 @@ const ParkRecreationChannels=(()=>{
    },
    explore:{admit:()=>false} // The activity planner continues normal wandering.
   };
+  if(!Array.isArray(recreationChannels))throw new TypeError('Recreation channels must be an array');
+  for(const channel of recreationChannels)if(typeof channel?.offer!=='function'||typeof channel.admit!=='function')
+   throw Error('Live recreation requires offer and admission hooks: '+channel?.id);
   return Policy.create([...Policy.channels.map(channel=>({...channel,...handlers[channel.id]})),...recreationChannels]);
  }
  return {create};
