@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.244
+# GPT Theme Park — v0.5.245
+
+LIGHT-01 hotfix: rename reserved GLSL ES identifier `packed` to `tintCode` in the shared vertex shader. Basic/enhanced world and derived crowd source use the corrected identifier. RGB decoding math, lighting, gameplay and saves unchanged. Updated shader-source/mock-compile fingerprints and reserved-token regression; real browser compile verification outstanding because local WebGL initialization is unavailable.
 
 LIGHT-01: validated asset `lights` arrays (legacy `groundLight` remains supported) declare model-centred x/z offsets, optional source height, explicit radius or height × spread, strength and optional RGB hex colour. Ground lights follow cardinal rotation and saved scenery yaw, and height-derived radii follow scenery height variation. The existing ground-light chunk cache batches mixed colours with two triangles per source and an optional existing float auxiliary buffer; no per-light uniforms, extra pass, or simulation work. Default amber and both existing lamp radii/strengths are retained; Lemonade has one warm counter-front pool. These remain flat ground decals, not true 3D lights or shadow casters. See the building creation standard. Browser and full CI verification outstanding.
 

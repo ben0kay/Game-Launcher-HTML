@@ -27,5 +27,13 @@ const hash=value=>{let n=2166136261;const str=JSON.stringify(value);for(let i=0;
 const src=S.create(null,G.materials);
 const actual={vertex:hash(src.vertex),fragment:hash(src.fragment),noise:hash(Array.from(L.groundNoise())),lighting:hash(Array.from({length:1440},(_,t)=>[L.daylight(t),L.sunlight(t,35)])),classic:hash(lightTrace(L.create,false,false)),enhanced:hash(lightTrace(L.create,true,false)),textureFailure:hash(lightTrace(L.create,true,true)),stencil:hash(passTrace(nextMaker,true)),noStencil:hash(passTrace(nextMaker,false)),compile:hash(shaderTrace(gl=>S.create(gl,G.materials),false)),fallback:hash(shaderTrace(gl=>S.create(gl,G.materials),true))};
 // Original non-shader parity fingerprints from v0.5.111. Shader source/compile fingerprints updated for the intentional emissive and LIGHT-01 colour paths; non-shader fingerprints unchanged.
-assert.deepEqual(actual,{"vertex":3273520272,"fragment":2705437998,"noise":2446333089,"lighting":3705795542,"classic":665722594,"enhanced":538257800,"textureFailure":536896199,"stencil":4148643443,"noStencil":1947613349,"compile":1850208410,"fallback":3765995510});
+assert.deepEqual(actual,{"vertex":2314781688,"fragment":2705437998,"noise":2446333089,"lighting":3705795542,"classic":665722594,"enhanced":538257800,"textureFailure":536896199,"stencil":4148643443,"noStencil":1947613349,"compile":2964640386,"fallback":1393348270});
 console.log('Lighting, shader compilation/fallback, texture and stencil pass parity passed.');
+
+// GLSL ES reserves the standalone identifier "packed", even in a branch that is not executed.
+// Check both the shared world shader and the derived enhanced GPU crowd source.
+const GPU=require('../games/gpt-theme-park/rendering/gpu-crowd.js');
+const crowdSource=GPU.enhancedSources(src.vertex,src.fragment);assert(crowdSource);
+for(const source of [src.vertex,src.fragment,crowdSource.vertex,crowdSource.fragment])assert(!/\bpacked\b/.test(source.replace(/\/\/[^\n]*/g,'')),'reserved GLSL identifier');
+assert(src.vertex.includes('float tintCode=aDelay-1.0'));
+console.log('Shared and derived shader reserved-identifier regression passed.');
