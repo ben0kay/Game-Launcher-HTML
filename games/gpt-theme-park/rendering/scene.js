@@ -325,7 +325,7 @@ const ParkScene=(()=>{
  growthMeshes.draw(growth,mesh,selection);
  const shadowMark=prof?.mark();
  const sunPass=shadowPass.drawSunShadows(ownedKey,dynamicShadows,sun,parcels,drawStatic,selectedMesh,mesh,()=>growthMeshes.draw(growth,mesh));
- shadowPass.drawContact(ownedKey,sunPass,graphics,contact,lighting,revision,builds,parcels,diag?.shadows===false?[]:guests,mesh);prof?.end('shadows',shadowMark);
+ shadowPass.drawContact(ownedKey,sunPass,graphics,contact,lighting,revision,builds,parcels,diag?.shadows===true?guests:[],mesh);prof?.end('shadows',shadowMark);
  if(lighting.night>0)groundLights.draw(builds,revision,lighting.night,(perspective||view).sphereVisibility(size.w,size.h),mesh);
  if(animate&&waterMesh?.count){
   gl.uniform1f(loc.uWaterFlow,1);
