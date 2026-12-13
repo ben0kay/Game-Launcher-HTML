@@ -12,7 +12,7 @@ const DeadgridCombat = (() => {
   function create(world,collision,round=1,def=DeadgridEncounterData.cargoYard,feedback=null,random=Math.random){
     const type=DeadgridEncounterData.enemies[def.enemyId],nav=DeadgridPursuit.create(world.map,collision,type.radius);
     const state={round,phase:"combat",total:Math.min(def.maxWave,def.firstWave+(round-1)*def.waveIncrement),spawned:0,kills:0,health:def.playerHp,maxHealth:def.playerHp,
-      elapsed:0,hurt:0,enemies:[],portals:[],exit:{...def.exit,radius:def.exitRadius,active:false}};
+      elapsed:0,hurt:0,enemies:[],portals:[],blood:[],bloodRevision:0,exit:{...def.exit,radius:def.exitRadius,active:false}};
     world.combat=state;
     function emit(kind,pos){if(feedback)try{feedback(kind,pos,world.player);}catch{}}
     function shotAngle(angle,spin,gait){
@@ -44,7 +44,13 @@ const DeadgridCombat = (() => {
       for(const e of state.enemies){const t=circleHit(x,y,dx,dy,e);if(t<first){first=t;victim=e;}}
       if(!victim)return Infinity;
       victim.hp-=def.bulletDamage;victim.hit=.13;
-      if(victim.hp<=0){state.enemies.splice(state.enemies.indexOf(victim),1);state.kills++;}
+      if(victim.hp<=0){
+        state.enemies.splice(state.enemies.indexOf(victim),1);state.kills++;
+        const angle=dx||dy?Math.atan2(dy,dx):victim.angle||0;
+        state.blood.push({x:victim.x,y:victim.y,angle,seed:((victim.id||0)*2654435761+round)>>>0,time:state.elapsed});
+        if(state.blood.length>(def.maxBloodSplats||64))state.blood.shift();
+        state.bloodRevision++;
+      }
       return first;
     }
     function tick(dt){

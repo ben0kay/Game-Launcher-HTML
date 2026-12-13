@@ -33,3 +33,27 @@ footer { text-align: center; font-size: .82rem; color: #c0d1cd; border-top: 1px 
 #sound { font-size:.72rem; padding:.4rem .45rem; color:#a8e9d6; cursor:pointer; white-space:nowrap; }
 #sound[hidden] { display:none; }
 @media (max-width:420px) { header { flex-wrap:wrap; } .header-actions { margin-left:auto; } }
+
+/* Main menu is a static scene; gameplay and audio are stopped while open. */
+body.menu-open > header, body.menu-open > main, body.menu-open > footer { visibility:hidden; }
+#title-screen { position:fixed; inset:0; z-index:10; overflow:auto; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1.5rem; padding:2rem; background:radial-gradient(ellipse at 64% 42%,#284139 0,transparent 47%), repeating-linear-gradient(125deg,#111c21 0 1px,transparent 1px 36px),linear-gradient(135deg,#0a1015,#172a30 62%,#0a1318); }
+#title-screen[hidden] { display:none; }
+.title-shell { width:min(100%,430px); padding:2rem 0; }
+.title-kicker { color:#91e2c7; font:700 .68rem monospace; letter-spacing:.18em; }
+.title-brand { font-size:clamp(2.3rem,8vw,4rem); letter-spacing:.035em; line-height:1.1; margin:.6rem 0; text-shadow:0 4px 24px #0009; }
+.title-tagline { color:#bacdc7; margin:0 0 1.8rem; }
+.title-actions { display:grid; gap:.6rem; max-width:310px; }
+.title-actions button { display:flex; align-items:center; justify-content:space-between; padding:.9rem 1rem; cursor:pointer; font-weight:700; background:#18292e; border-color:#48635b; }
+.title-actions button:first-child { color:#dcfff2; background:#25483f; border-color:#91e2c7; }
+.title-actions button span { font-size:.75rem; color:#afc9c0; font-weight:400; }
+.title-actions a { padding:.5rem 0; font-size:.85rem; }
+.title-version { display:block; margin-top:1.2rem; color:#9ab0ab; font: .72rem monospace; }
+.release-panel { position:absolute; right:1.25rem; bottom:1.25rem; width:min(320px,calc(100% - 2.5rem)); background:#101d24ed; border:1px solid #48635b; border-radius:7px; box-shadow:0 8px 25px #0006; }
+.release-panel summary { cursor:pointer; padding:.8rem 1rem; color:#b5f1dd; }
+.release-panel summary small { display:block; color:#aabfba; font-size:.72rem; margin:.3rem 0 0 1rem; }
+.release-history { overflow:auto; max-height:min(45vh,320px); padding:0 1rem .7rem; }
+.release-history article { border-top:1px solid #354744; padding:.7rem 0; }
+.release-history article strong { display:block; font-size:.82rem; color:#d8eee5; }
+.release-history time { font-size:.68rem; color:#9ab0ab; }
+.release-history p { margin:.35rem 0 0; color:#b9cbc6; font-size:.77rem; line-height:1.45; }
+@media (max-width:760px),(max-height:580px) { #title-screen { justify-content:flex-start; padding:1.4rem; gap:.5rem; } .title-shell { padding:1rem 0; } .release-panel { position:relative; right:auto; bottom:auto; width:min(100%,430px); } }

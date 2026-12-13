@@ -24,7 +24,7 @@ const DeadgridRenderer3D = (() => {
     canvas.className="webgl-surface";canvas.setAttribute("aria-hidden","true");
     const gl=canvas.getContext("webgl",{alpha:false,depth:true,antialias:true});
     if(!gl)throw Error("WebGL is unavailable");
-    let program,stat,dyn,fx,disposed=false;
+    let program,stat,dyn,fx,bloodBuffer=null,disposed=false;
     const lose=()=>{if(!gl.isContextLost())gl.getExtension("WEBGL_lose_context")?.loseContext();};
     try{
       program=makeProgram(gl);stat=gl.createBuffer();dyn=gl.createBuffer();fx=gl.createBuffer();
@@ -33,7 +33,8 @@ const DeadgridRenderer3D = (() => {
     const pos=gl.getAttribLocation(program,"position"),col=gl.getAttribLocation(program,"color");
     const viewport=gl.getUniformLocation(program,"viewport"),cam=gl.getUniformLocation(program,"camera"),depth=gl.getUniformLocation(program,"depthScale");
     const staticMesh=new DeadgridMesh3D.Mesh(),moving=new DeadgridMesh3D.Mesh(),glow=new DeadgridMesh3D.Mesh();
-    let map=null,count=0;
+    let map=null,count=0,bloodState=null,bloodRevision=-1,bloodCount=0;
+    const bloodMesh=new DeadgridMesh3D.Mesh();
     const lost=e=>{e.preventDefault();if(!disposed)onLost("WebGL context lost");};
     canvas.addEventListener("webglcontextlost",lost);
     inputCanvas.parentNode.insertBefore(canvas,inputCanvas);
@@ -49,14 +50,22 @@ const DeadgridRenderer3D = (() => {
         gl.uniform2f(viewport,camera.width,camera.height);gl.uniform3f(cam,camera.x,camera.y,camera.zoom);gl.uniform1f(depth,Math.max(4096,(world.map.width+world.map.height)*2));
         if(map!==world.map){DeadgridModels3D.arena(staticMesh,world.map);count=upload(stat,staticMesh,gl.STATIC_DRAW);staticMesh.clear();map=world.map;}
         bind(stat);gl.drawArrays(gl.TRIANGLES,0,count);
+        const combat=world.combat;
+        if(combat?.blood?.length){
+          if(!bloodBuffer)bloodBuffer=gl.createBuffer();
+          if(bloodBuffer){
+            if(bloodState!==combat||bloodRevision!==combat.bloodRevision){DeadgridBlood3D.ground(bloodMesh,world);bloodCount=upload(bloodBuffer,bloodMesh,gl.STATIC_DRAW);bloodMesh.clear();bloodState=combat;bloodRevision=combat.bloodRevision;}
+            bind(bloodBuffer);if(bloodCount)gl.drawArrays(gl.TRIANGLES,0,bloodCount);
+          }
+        }
         moving.clear();glow.clear();DeadgridModels3D.player(moving,world,weapon);DeadgridModels3D.effects(moving,glow,world,weapon);
-        if(world.combat)DeadgridCombatModels3D.draw(moving,glow,world,camera);
+        if(world.combat){DeadgridCombatModels3D.draw(moving,glow,world,camera);if(world.combat.blood?.length)DeadgridBlood3D.burst(glow,world,camera);}
         const n=upload(dyn,moving,gl.DYNAMIC_DRAW);if(n)gl.drawArrays(gl.TRIANGLES,0,n);
         if(glow.data.length){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);const n=upload(fx,glow,gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,n);gl.depthMask(true);gl.disable(gl.BLEND);}
       },
       destroy(){
         if(disposed)return;disposed=true;canvas.removeEventListener("webglcontextlost",lost);
-        for(const b of [stat,dyn,fx])gl.deleteBuffer(b);gl.deleteProgram(program);canvas.remove();lose();
+        for(const b of [stat,dyn,fx,bloodBuffer])if(b)gl.deleteBuffer(b);gl.deleteProgram(program);canvas.remove();lose();
       }
     };
   }

@@ -10,7 +10,8 @@ let camera = Deadgrid.createCamera(world.player);
 let cursor = null;
 let mouseDown = false;
 let ratio = 1;
-let frameId = 0;
+let frameId = null;
+let playing = false;
 let lastTime = null;
 let accumulator = 0;
 const tick = 1 / 120;
@@ -26,10 +27,28 @@ soundButton.addEventListener("click", () => {
 const combatHud = DeadgridCombatHud.create(document.querySelector("#combat-hud"));
 const mode3D = DeadgridMode3D.create(canvas, document.querySelector("#view-mode"), (active, error) => {
   document.querySelector("#view-status").textContent = error ? "· 2D (3D unavailable)" : active ? "· 3D experimental" : "· 2D";
-  combatAudio.setEnabled(active);
+  combatAudio.setEnabled(active && playing);
   soundButton.hidden = !active;
   resetScene(active, 1);
 });
+const menu = DeadgridMainMenu.create(document.querySelector("#title-screen"), DeadgridReleases, startGame);
+function stopFrames(){
+  if(frameId!==null)cancelAnimationFrame(frameId);
+  frameId=null;lastTime=null;accumulator=0;clearInput();
+}
+function startFrames(){if(playing&&!document.hidden&&frameId===null)frameId=requestAnimationFrame(frame);}
+function startGame(combat){
+  playing=true;menu.setOpen(false);
+  if(mode3D.active!==combat)mode3D.setActive(combat);else resetScene(combat,1);
+  startFrames();
+}
+function showMenu(){
+  playing=false;stopFrames();
+  combatAudio.setEnabled(false);
+  if(mode3D.active)mode3D.setActive(false);else resetScene(false,1);
+  menu.setOpen(true);
+}
+document.querySelector("#open-menu").addEventListener("click",showMenu);
 
 function resize() {
   const rect = canvas.getBoundingClientRect();
@@ -55,7 +74,8 @@ function position(event) {
 }
 
 window.addEventListener("keydown", event => {
-  if (!moveKeys.has(event.code) || event.target.closest?.("a, button")) return;
+  if(playing&&event.code==="Escape"){event.preventDefault();showMenu();return;}
+  if (!playing || !moveKeys.has(event.code) || event.target.closest?.("a, button")) return;
   event.preventDefault();
   keys.add(event.code);
   if (mode3D.active && event.code === "Space" && !event.repeat) combatAudio.unlock();
@@ -63,7 +83,7 @@ window.addEventListener("keydown", event => {
 window.addEventListener("keyup", event => keys.delete(event.code));
 window.addEventListener("blur", clearInput);
 canvas.addEventListener("pointerdown", event => {
-  if (event.button !== 0) return;
+  if (!playing || event.button !== 0) return;
   if (mode3D.active) combatAudio.unlock();
   const point = position(event);
   if (event.pointerType === "mouse") {
@@ -113,7 +133,7 @@ function resetScene(combat, round = 1) {
   combatHud.update(encounter?.state);
   clearInput();
   resize();
-  canvas.focus({ preventScroll: true });
+  if(playing)canvas.focus({ preventScroll: true });
 }
 document.querySelector("#reset").addEventListener("click", () => resetScene(mode3D.active, encounter?.state.round || 1));
 
@@ -132,6 +152,8 @@ function sampleInput() {
 }
 
 function frame(time) {
+  frameId=null;
+  if(!playing||document.hidden)return;
   accumulator += lastTime === null ? 0 : Math.min((time - lastTime) / 1000, .05);
   lastTime = time;
   while (accumulator >= tick) {
@@ -154,20 +176,13 @@ function frame(time) {
   } else {
     drawDeadgrid(ctx, world, camera, Object.values(sticks), cursor);
   }
-  frameId = requestAnimationFrame(frame);
+  startFrames();
 }
 
 document.addEventListener("visibilitychange", () => {
   combatAudio.setVisible(!document.hidden);
-  if (document.hidden) {
-    clearInput();
-    cancelAnimationFrame(frameId);
-    lastTime = null;
-    accumulator = 0;
-  } else {
-    frameId = requestAnimationFrame(frame);
-  }
+  if(document.hidden)stopFrames();else startFrames();
 });
 new ResizeObserver(resize).observe(canvas);
 resize();
-if (!document.hidden) frameId = requestAnimationFrame(frame);
+menu.setOpen(true);

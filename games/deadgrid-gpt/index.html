@@ -4,24 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deadgrid GPT</title>
-<link rel="stylesheet" href="game.css?v=5">
+<link rel="stylesheet" href="game.css?v=6">
 <script src="engine.js?v=4" defer></script>
 <script src="render.js?v=3" defer></script>
 <script src="rendering/3d/mesh.js?v=1" defer></script>
 <script src="rendering/3d/models.js?v=2" defer></script>
-<script src="content/encounters.js?v=2" defer></script>
+<script src="content/encounters.js?v=3" defer></script>
 <script src="simulation/combat/pursuit.js?v=1" defer></script>
-<script src="simulation/combat/encounter.js?v=2" defer></script>
+<script src="simulation/combat/encounter.js?v=3" defer></script>
 <script src="rendering/3d/combat-models.js?v=2" defer></script>
-<script src="rendering/3d/renderer.js?v=2" defer></script>
+<script src="rendering/3d/blood.js?v=1" defer></script>
+<script src="rendering/3d/renderer.js?v=3" defer></script>
 <script src="ui/combat-hud.js?v=1" defer></script>
-<script src="rendering/3d/mode.js?v=1" defer></script>
+<script src="rendering/3d/mode.js?v=2" defer></script>
 <script src="audio/combat-audio.js?v=1" defer></script>
-<script src="app.js?v=5" defer></script>
+<script src="content/releases.js?v=0.1.0" defer></script>
+<script src="ui/main-menu.js?v=1" defer></script>
+<script src="app.js?v=6" defer></script>
 </head>
-<body>
+<body class="menu-open">
 <header>
-  <a href="../../arcade.html" target="_top">‹ Arcade</a>
+  <button id="open-menu" type="button">‹ Menu</button>
   <h1>Deadgrid <span>GPT</span></h1>
   <div class="header-actions">
     <button id="sound" type="button" hidden aria-pressed="true" title="Toggle combat sound">Sound on</button>
@@ -38,5 +41,22 @@
   <span class="desktop">WASD / arrows to move · Mouse to aim · Hold click or Space to fire</span>
   <span class="touch">Drag left side to move · Drag right side to aim and fire</span>
 </footer>
+<section id="title-screen" aria-label="Deadgrid GPT main menu">
+  <div class="title-shell">
+    <div class="title-kicker">MERIDIAN RESPONSE DIVISION</div>
+    <h1 class="title-brand">DEADGRID <span>GPT</span></h1>
+    <p class="title-tagline">Contain the breach. Survive the horde.</p>
+    <div class="title-actions">
+      <button id="start-combat" type="button">Deploy <span>3D combat</span></button>
+      <button id="start-training" type="button">Training <span>2D sandbox</span></button>
+      <a href="../../arcade.html" target="_top">Back to Arcade</a>
+    </div>
+    <small class="title-version" data-release-version></small>
+  </div>
+  <details class="release-panel">
+    <summary><strong>What’s new</strong><small data-release-latest></small></summary>
+    <div class="release-history" data-release-history></div>
+  </details>
+</section>
 </body>
 </html>

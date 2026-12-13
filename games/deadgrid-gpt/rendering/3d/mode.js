@@ -9,14 +9,17 @@ const DeadgridMode3D = (() => {
       button.title=error?"3D unavailable: "+error:"Switch to 3D";
       button.setAttribute("aria-label",button.title);onChange(false,error);
     }
-    button.addEventListener("click",()=>{
-      if(renderer){disable();return;}
+    function setActive(active){
+      if(active===!!renderer)return;
+      if(!active){disable();return;}
       try{
         renderer=DeadgridRenderer3D.create(canvas,disable);
         button.textContent="2D";button.title="Return to 2D";button.setAttribute("aria-label",button.title);button.setAttribute("aria-pressed","true");onChange(true);
       }catch(e){disable(e.message);}
-    });
+    }
+    button.addEventListener("click",()=>setActive(!renderer));
     return {
+      setActive,
       get active(){return renderer!==null;},
       draw(world,camera,weapon){
         if(!renderer)return false;

@@ -8572,12 +8572,13 @@ const GAMES = [
           "Arena — Navigate a 1536 × 1280 steel-deck yard with solid containers, crates and marked boundaries.",
           "Camera — A smooth follow camera tracks your character in a 2:1 isometric view.",
           "3D experiment — Switch between the original Canvas 2D training sandbox and a WebGL 3D combat run; switching starts a fresh scene.",
-          "Character — Articulated walking legs, tactical armor and subtle movement dust."
+          "Character — Articulated walking legs, tactical armor and subtle movement dust.",
+          "Main menu — Deploy into 3D combat or 2D training and inspect the versioned What’s New history."
         ]
       },
       {
         "title": "3D combat",
-        "items": ["Rift portals — Animated energy rifts charge, crackle and collapse with positional sound; staggering Husks pursue the player around cover.", "Clear every enemy to activate the green exit portal; enter it to advance to a harder wave in the same cargo yard.", "Health, contact damage, wave counter and Reset to retry. Combat runs only in 3D."]
+        "items": ["Rift portals — Animated energy rifts charge, crackle and collapse with positional sound; staggering Husks pursue the player around cover.", "Clear every enemy to activate the green exit portal; enter it to advance to a harder wave in the same cargo yard.", "Health, contact damage, wave counter and Reset to retry. Enemy deaths leave blood splats on the ground. Combat runs only in 3D."]
       },
       {
         "title": "Weapon handling",
