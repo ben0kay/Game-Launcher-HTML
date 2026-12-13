@@ -2,15 +2,15 @@
 
 A personal browser-based hub for games, applications and future tools. Ben's Arcade is the dedicated game section, with a growing collection of Perchance and GPT-developed browser games. Friends can browse and play without installing anything.
 
-**Homepage:** https://ben0kay.github.io/Game-Launcher-HTML/
+**Homepage:** https://ben0kay.github.io/Nexus/
 
-**[Nexus Development Roadmap](nexus-roadmap.html):** existing CORE framework phases and planned [MIG-01–MIG-06 repository migration](nexus-roadmap.html#mig-01) to `ben0kay/Nexus`, including centralized URL configuration. The repository and live address remain unchanged until the planned cutover. [MIG-01 audit inventory and cutover checklist](docs/nexus-migration-audit.md) records confirmed references, offline/storage risks and outstanding full-checkout verification.
+**[Nexus Development Roadmap](nexus-roadmap.html):** existing CORE framework phases and planned [MIG-01–MIG-06 repository migration](nexus-roadmap.html#mig-01) to `ben0kay/Nexus`, including centralized URL configuration. The owner renamed the existing repository on 2026-12-13. [MIG-01 audit inventory and cutover checklist](docs/nexus-migration-audit.md) records confirmed references, offline/storage risks and outstanding full-checkout verification.
 
-**Games:** https://ben0kay.github.io/Game-Launcher-HTML/arcade.html
+**Games:** https://ben0kay.github.io/Nexus/arcade.html
 
-**News Station:** https://ben0kay.github.io/Game-Launcher-HTML/news.html
+**News Station:** https://ben0kay.github.io/Nexus/news.html
 
-**Entertainment:** https://ben0kay.github.io/Game-Launcher-HTML/entertainment.html · [Development roadmap](entertainment-roadmap.html) (ENT-01–ENT-12; overview dashboard implemented, TMDB credentials and live verification required). The existing Watchlist is a subpage and its data remains unchanged.
+**Entertainment:** https://ben0kay.github.io/Nexus/entertainment.html · [Development roadmap](entertainment-roadmap.html) (ENT-01–ENT-12; overview dashboard implemented, TMDB credentials and live verification required). The existing Watchlist is a subpage and its data remains unchanged.
 
 [GPT Theme Park's development roadmap](games/gpt-theme-park/ROADMAP.md) includes Major Plan 3 for attraction discoveries, ride refits and park progression. The right-side HUD opens Facility Demand and Happiness, and restaurant inspectors show table occupancy and revenue. The game also offers optional time-of-day shadows and fixed park statistics buttons. Ride definitions support optional minimum ages.
 
@@ -242,7 +242,7 @@ News map uses all enabled main-feed outlets independently of main channel/search
 
 ### News Station — development roadmap
 
-The unobtrusive News Station footer links to `news-roadmap.html`, a separate, mobile-friendly, expandable 15-phase roadmap. Phase IDs are stable; implementation status is maintained in the repository rather than device-local storage so it remains consistent across devices. Partial phases 6–8 distinguish existing country feeds, data collection and natural-event layers from future expansions. Phase 4 remains planned/deferred. Update roadmap status only when corresponding work is implemented; browser verification remains distinct. Roadmap: https://ben0kay.github.io/Game-Launcher-HTML/news-roadmap.html
+The unobtrusive News Station footer links to `news-roadmap.html`, a separate, mobile-friendly, expandable 15-phase roadmap. Phase IDs are stable; implementation status is maintained in the repository rather than device-local storage so it remains consistent across devices. Partial phases 6–8 distinguish existing country feeds, data collection and natural-event layers from future expansions. Phase 4 remains planned/deferred. Update roadmap status only when corresponding work is implemented; browser verification remains distinct. Roadmap: https://ben0kay.github.io/Nexus/news-roadmap.html
 
 ### News Station — country intelligence and GTA Local
 
@@ -487,8 +487,10 @@ The independent collector runs every six hours or via the Entertainment data col
 Combined Overview, Movies and TV Shows share the ENT-02 snapshot; horizontal dynamic genre chips, poster grid or compact list, independent expandable shelves, title counts and per-source freshness. Recently released movies and new series are derived from the last 30 days of original dates in collected TMDB lists (not comprehensive regional release calendars). Upcoming TV episodes use Toronto-local calendar dates; region-filtered movie lists retain provider order and original release dates. Source ranks are preserved, not recalculated by genre. The reusable overview model and card renderer are independent of collection; the existing Watchlist and snapshot cache remain unchanged. Run `node tests/test-entertainment-overview.cjs`; real browser and credential-dependent verification remain separate.
 
 ### Nexus repository URL foundation (MIG-02)
-`core/site-config.json` is the authoritative public repository configuration; `node core/sync-config.cjs` generates the browser config. `core/urls.js` resolves canonical GitHub/raw data/Pages URLs and script-relative deployment roots. See [runtime standard](docs/standards/runtime.md#mig-02--centralized-repository-url-foundation) and [migration roadmap](nexus-roadmap.html#mig-02). Consumer adoption is MIG-03; no existing application or offline cache has been modified.
+`core/site-config.json` is the authoritative public repository configuration; `node core/sync-config.cjs` generates the browser config. `core/urls.js` resolves canonical GitHub/raw data/Pages URLs and script-relative deployment roots. See [runtime standard](docs/standards/runtime.md#mig-02--centralized-repository-url-foundation) and [migration roadmap](nexus-roadmap.html#mig-02). Consumer adoption was completed in MIG-03; offline scope isolation was added in MIG-04.
 
-MIG-03: the homepage, News Station, local/space news, Entertainment and Arcade now consume the shared URL foundation. Static canonical anchors are generated by `node core/sync-config.cjs`; relative navigation and game/storage data remain unchanged. The existing repository is still active. See [MIG-04](nexus-roadmap.html#mig-04) for cutover readiness and offline checks.
+MIG-03: the homepage, News Station, local/space news, Entertainment and Arcade now consume the shared URL foundation. Static canonical anchors are generated by `node core/sync-config.cjs`; relative navigation and game/storage data remain unchanged. The same repository remains active under its new name Nexus. See [MIG-04](nexus-roadmap.html#mig-04) for cutover readiness and offline checks.
 
-MIG-04: [readiness report and rollback procedure](docs/nexus-migration-readiness.md). Verified backup branch and fresh data snapshots, added scope-isolated offline caches and dual-prefix browser tests. Rename remains gated on verification; current site address unchanged.
+MIG-04: [readiness report and rollback procedure](docs/nexus-migration-readiness.md). Verified backup branch and fresh data snapshots, added scope-isolated offline caches and dual-prefix browser tests. Pre-cutover migration tests passed; broader regression and live verification remain outstanding.
+
+MIG-05: the existing GitHub repository is now `ben0kay/Nexus`. Canonical Pages address: https://ben0kay.github.io/Nexus/. Configuration, generated browser data and static links have been updated; all five branches were found under the renamed repository. See [MIG-06](nexus-roadmap.html#mig-06) for live verification. Update an existing clone with `git remote set-url origin https://github.com/ben0kay/Nexus.git`, then fetch; preserve local changes and do not delete the old checkout until verified.

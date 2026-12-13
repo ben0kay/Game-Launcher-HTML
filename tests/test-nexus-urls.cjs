@@ -22,6 +22,8 @@ for(const base of ['https://ben0kay.github.io/Game-Launcher-HTML/','https://ben0
  assert.equal(context.NexusURLs.runtimeBase(),base);assert.equal(context.NexusURLs.data('news','latest.json'),urls.data('news','latest.json'));
  context.document.currentScript=null;assert.equal(context.NexusURLs.runtime('index.html'),base+'index.html');
 }
+const previous=create({...config,repository:'Game-Launcher-HTML'});
+assert.equal(previous.data('news','latest.json'),'https://raw.githubusercontent.com/'+config.owner+'/Game-Launcher-HTML/'+config.dataBranches.news+'/latest.json');
 const renamed=create({...config,repository:'Nexus'});
 assert.equal(renamed.repository(),'https://github.com/'+config.owner+'/Nexus');assert.equal(renamed.data('news','latest.json'),'https://raw.githubusercontent.com/'+config.owner+'/Nexus/'+config.dataBranches.news+'/latest.json');
 assert.equal(renamed.runtimeBase('https://ben0kay.github.io/Game-Launcher-HTML/core/urls.js'),'https://ben0kay.github.io/Game-Launcher-HTML/');

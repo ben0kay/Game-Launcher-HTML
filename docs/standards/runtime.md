@@ -23,9 +23,9 @@ Load `core/performance.js?v=1` with defer on registered portal pages, before fea
 
 ## MIG-02 — Centralized repository URL foundation
 
-`core/site-config.json` owns the public site name, GitHub owner, active repository, default branch and named data branches. No credentials. Until MIG-05 the active repository remains Game-Launcher-HTML. Edit the JSON, run `node core/sync-config.cjs`, commit generated `core/site-config.js` and run `node core/check.cjs`; --check rejects drift.
+`core/site-config.json` owns the public site name, GitHub owner, active repository, default branch and named data branches. No credentials. The active repository is Nexus after MIG-05; Game-Launcher-HTML is the historical prefix retained in compatibility tests. Edit the JSON, run `node core/sync-config.cjs`, commit generated `core/site-config.js` and run `node core/check.cjs`; --check rejects drift.
 
-Browser consumers load core/site-config.js?v=1 then core/urls.js?v=1 as ordered deferred classic scripts before their own scripts (MIG-03). Use `NexusURLs.data('news','latest.json')`, `NexusURLs.data('entertainment','latest.json')` or `NexusURLs.data('news')` for a branch base with trailing slash. Helpers: repository(), repositoryFile(path,ref), repositoryTree(path,ref), commits(ref), raw(ref,path), pages(path). Default ref is config.defaultBranch where applicable. Node callers use `require('./urls.js').create(require('./site-config.json'))` from core or equivalent relative imports. Keep ordinary internal navigation relative and registry-managed; never embed active repository names in new feature URLs.
+Browser consumers load core/site-config.js?v=2 then core/urls.js?v=1 as ordered deferred classic scripts before their own scripts (MIG-03). Use `NexusURLs.data('news','latest.json')`, `NexusURLs.data('entertainment','latest.json')` or `NexusURLs.data('news')` for a branch base with trailing slash. Helpers: repository(), repositoryFile(path,ref), repositoryTree(path,ref), commits(ref), raw(ref,path), pages(path). Default ref is config.defaultBranch where applicable. Node callers use `require('./urls.js').create(require('./site-config.json'))` from core or equivalent relative imports. Keep ordinary internal navigation relative and registry-managed; never embed active repository names in new feature URLs.
 
 `runtimeBase()` and `runtime(path)` derive the local deployment prefix from the actual loaded core/urls.js script URL captured at evaluation. This supports nested pages, old/new project paths, arbitrary local HTTP prefixes and file URLs without guessing from location.pathname. Node/tests pass the absolute resolver script URL explicitly. Runtime and canonical Pages bases are separate. Missing/invalid anchors fail explicitly.
 
@@ -38,3 +38,7 @@ The six portal shells that consume repository URLs load site-config.js and urls.
 ## MIG-04 — Offline coexistence
 
 Kitchen and Theme Park caches use a scope-qualified namespace (`nexus-pwa:<family>:<encoded scope>:`) outside legacy cleanup prefixes. Clean only obsolete versions of the same scope. Preserve legacy caches, localStorage, IndexedDB, manifest identity and installed paths; old shortcuts may need reinstall after cutover. Verify dual-prefix browser and offline behavior in tests/browser-migration.cjs and tests/test-nexus-offline-scopes.cjs; do not claim a device or live test from a fixture alone.
+
+## MIG-05 — Canonical repository cutover
+
+The owner renamed the existing repository to Nexus. Canonical URLs now derive from the updated config. Bump the config script query version on all six consumers when changing canonical identity; preserve relative navigation, existing storage and historical dual-prefix tests. Do not create an old-name repository or assume a Pages redirect. Confirm live deployment and fresh collectors in MIG-06.

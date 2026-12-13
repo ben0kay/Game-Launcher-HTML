@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-13-nexus-mig05-rename","date":"2026-12-13","area":"Nexus","summary":"The original repository is now Nexus. Shared repository URLs and canonical links updated; live migration verification follows.","href":"nexus-roadmap.html#mig-05"},
   {"id":"2026-12-13-gpt-starfall-02","date":"2026-12-13","area":"Arcade","summary":"GPT Starfall STAR-02 introduces angled 3D terrain, snowy mountain ranges, dark green and purple Xenon biomes, lakes and ravines.","href":"games/gpt-starfall/index.html"},
   {"id":"2026-12-13-nexus-mig04-readiness","date":"2026-12-13","area":"Nexus","summary":"MIG-04 creates a verified rollback branch, isolates offline caches by site path and adds dual-prefix migration checks; rename remains gated.","href":"nexus-roadmap.html#mig-04"},
   {"id":"2026-12-13-nexus-mig03-consumers","date":"2026-12-13","area":"Nexus","summary":"MIG-03 connects News, Entertainment, Arcade and homepage repository links to the centralized URL foundation, preserving the existing address and saved data.","href":"nexus-roadmap.html#mig-03"},

@@ -4,11 +4,11 @@ const config=require('../core/site-config.json'),{create}=require('../core/urls.
 const root=path.join(__dirname,'..'),read=f=>fs.readFileSync(path.join(root,f),'utf8');
 const pairs={'index.html':['nexus-dashboard.js'],'news.html':['news/map-layers.js','news/station.js'],'news-local.html':['news/map-layers.js'],'news-space.html':['news/map-layers.js'],'entertainment.html':['entertainment/hub.js'],'arcade.html':['arcade/app.js']};
 for(const [page,scripts] of Object.entries(pairs)){
- const html=read(page),a='<script src="core/site-config.js?v=1" defer></script>',b='<script src="core/urls.js?v=1" defer></script>';
+ const html=read(page),a='<script src="core/site-config.js?v=2" defer></script>',b='<script src="core/urls.js?v=1" defer></script>';
  assert.equal(html.split(a).length,2,page);assert.equal(html.split(b).length,2,page);assert(html.indexOf(a)<html.indexOf(b),page);
  for(const file of scripts){assert(html.indexOf(b)<html.indexOf(file+'?v=mig03'),page);new vm.Script(read(file));}
 }
-const urls=create(config),renamed={...config,repository:'Nexus'};
+const urls=create(config),renamed={...config,repository:config.repository==='Nexus'?'Game-Launcher-HTML':'Nexus'};
 for(const [file,key] of Object.entries(staticLinks)){
  const html=read(file);assert.equal(renderStaticLink(file,html,config),html);
  const changed=renderStaticLink(file,html,renamed),next=create(renamed);

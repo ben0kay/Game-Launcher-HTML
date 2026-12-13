@@ -1,7 +1,7 @@
 {
   "siteName": "Ben's Nexus",
   "owner": "ben0kay",
-  "repository": "Game-Launcher-HTML",
+  "repository": "Nexus",
   "defaultBranch": "main",
   "dataBranches": {
     "news": "news-data",

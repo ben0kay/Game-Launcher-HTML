@@ -1,6 +1,6 @@
 # AGENTS.md — Ben's Nexus contributor guide
 
-Repository: `ben0kay/Game-Launcher-HTML` · default branch: `main` · scope: entire repository.
+Repository: `ben0kay/Nexus` · default branch: `main` · scope: entire repository.
 
 Read this file first, then only the relevant standards below and the current source. README.md is the inventory, not a second workflow. The goal is one consistent, compact portal with independent application engines.
 
@@ -21,6 +21,7 @@ Read this file first, then only the relevant standards below and the current sou
 - **Reuse before creating.** Use registered app metadata, generated navigation, shared design tokens, UI components, responsive profiles and the nearest existing template. Do not duplicate portal menus or hand-edit generated slots. Keep standalone games independent.
 - **Compact UI by default.** Use horizontal categories/tabs and grouped controls, not long vertical settings lists. Studio tools follow Terrain Generator / Dungeon Generator / Asset Tools: large preview, compact right settings panel with icon tabs (hover title and accessible name), independently scrolling settings and visible primary action. Keep the mobile layout usable; preserve intentional differences only where the tool needs them.
 - **Arcade catalogue.** Edit platform records under `arcade/catalog/`, update the stable order for new IDs, and run `node arcade/sync-catalog.cjs`; never hand-edit the generated `arcade/catalog.js`.
+- **Repository URLs.** Use `core/site-config.json` and `core/urls.js` for repository-specific URLs; regenerate checked-in config and static anchors with `node core/sync-config.cjs`. Keep internal routes relative and retain historical migration fixtures.
 - **Stable data and compatibility.** Preserve URLs, IDs, local storage, IndexedDB, game saves, local history, existing features, offline kitchen, and user-approved appearance. Device preferences remain local. Public repository files never contain new private records or secrets.
 - **Independent feature modules.** Thin HTML shells; feature-local CSS, data, engine and UI scripts; shared foundation loaded in the established order. No mandatory bundler or backend. Do not change unrelated pages or introduce a fresh framework.
 - **Document and verify.** Update README, roadmap status and a single What's New entry in the same intentional main commit. For GPT Theme Park-only changes, use the in-game release notes. Run `node core/check.cjs`; inspect browser behavior when possible. Report actual results and outstanding checks, not assumed success.

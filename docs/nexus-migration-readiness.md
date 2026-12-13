@@ -54,3 +54,7 @@ Stop changes if the new site or data endpoints fail. Capture errors, current com
 ## Commands for repeatable checks
 
 `node core/check.cjs` (full static suite); `node tests/test-nexus-offline-scopes.cjs`; `node tests/test-gpt-theme-park-offline.cjs`; `node tests/browser-migration.cjs` with the existing CI Playwright/Chromium test tooling. No runtime dependencies added.
+
+## MIG-05 cutover record — 2026-12-13
+
+The owner confirmed Pages Deploy from a branch, main / (root), no custom domain, enforced HTTPS, Actions enabled, and Nexus name availability via settings screenshots. The owner explicitly waived personal saved-game backups and performed the GitHub rename. The repository was read successfully as `ben0kay/Nexus` at pre-config-cutover commit `d85b5151ec7bf2fa5ac92e399a98f1464e7e8084`; all five branches were present, including the recovery branch at `bed3a304a9d690a9a2d0a0f695ecea41b55d5aee` and both data branches. Prior migration-specific static and dual-prefix Chromium jobs passed (run 49120207686); broader Theme Park and Creation Studio checks failed and are not claimed resolved. No new repository, storage clearing, or force push. Administrative secret listing and immutable tag remain unverified/unavailable. Canonical config, generated anchors and browser script versions were updated after rename. Post-cutover deployment and collector execution must be checked in MIG-06. The owner must update local remote, bookmarks and any installed shortcuts. Historical references above document the pre-cutover state.

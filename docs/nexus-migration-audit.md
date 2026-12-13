@@ -49,3 +49,7 @@ MIG-03 migrated the five JS consumers and six page shells, generated the two can
 
 ## MIG-04 readiness
 See [readiness report](nexus-migration-readiness.md) for observed baseline CI, backup branch, live snapshot reads, cache scope isolation, dual-prefix tests and remaining cutover gates. No rename performed.
+
+## MIG-05 cutover
+
+Owner confirmed the pre-cutover Pages and Actions settings and renamed the original repository to Nexus. Canonical configuration now identifies Nexus, and five branches were verified under the new name. See [readiness record](nexus-migration-readiness.md) for remaining limitations. References to the former repository name in the historical inventory and test fixtures are intentional.
