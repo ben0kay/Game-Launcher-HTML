@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-12-theme-park-visitor11","date":"2026-12-12","area":"Arcade","summary":"GPT Theme Park adds local scenery enjoyment and simplifies Major Plan 2 Phase 11; decorative surroundings soften walking boredom penalties by age.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-12-gpt-theme-park-perf05","date":"2026-12-12","area":"Arcade","summary":"GPT Theme Park expands experimental GPU crowd rendering to ride poses, POV and shared lighting with adaptive atlas pages.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-12-gpt-theme-park-perf04","date":"2026-12-12","area":"Arcade","summary":"GPT Theme Park adds opt-in experimental GPU-instanced crowd rendering with exact character templates and CPU fallback.","href":"games/gpt-theme-park/index.html"},
   {"id":"2026-12-12-gpt-theme-park-perf03","date":"2026-12-12","area":"Arcade","summary":"GPT Theme Park adds conservative off-screen character culling and profiler comparison counters in PERF-03.","href":"games/gpt-theme-park/index.html"},

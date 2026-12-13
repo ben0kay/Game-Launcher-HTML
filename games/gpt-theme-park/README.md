@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.178
+# GPT Theme Park — v0.5.179
+
+VISITOR-11: optional sceneryInfluence metadata (radius 1–16 tiles, strength >0–1) drives a bounded tile field in simulation/visitors/scenery-influence.js. The field rebuilds with the existing visitor network on layout changes. Walking visitors reduce only the boredom component of happiness loss by local influence × age-profile appreciation (children 0%, teens 5%, adults 25%, older adults 40% maximum). Influence falls with distance from the rotated footprint and sums to at most 1. No new needs, UI, save fields, pathfinding or accessibility mechanics.
 
 CORE-09: `ui/placement/tool-registry.js` resolves active tools using stable IDs. The shared toolbar and pointer handlers in `app.js` dispatch to existing preview, validation and build transactions. See [the placement tool contract](docs/placement-tools.md).
 

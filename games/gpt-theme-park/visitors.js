@@ -4,6 +4,7 @@ const ParkVisitors=(()=>{
  const Planner=typeof ParkActivityPlanner!=='undefined'?ParkActivityPlanner:require('./simulation/visitors/activity-planner.js');
  const Builtins=typeof ParkVisitorActivities!=='undefined'?ParkVisitorActivities:require('./simulation/visitors/built-in-activities.js');
  const Route=typeof ParkVisitorRoute!=='undefined'?ParkVisitorRoute:require('./simulation/visitors/route-preview.js');
+ const SceneryInfluence=typeof ParkSceneryInfluence!=='undefined'?ParkSceneryInfluence:require('./simulation/visitors/scenery-influence.js');
  const Needs=typeof ParkNeeds!=='undefined'?ParkNeeds:require('./needs.js');
  const M=typeof ParkModel!=='undefined'?ParkModel:require('./model.js');
  function center(k){const p=M.tilePosition(k);return {x:(p.x+.5)*M.TILE,z:(p.z+.5)*M.TILE}}
@@ -24,10 +25,10 @@ const ParkVisitors=(()=>{
  const shirts=['#e86b5d','#3a9cc2','#edb33f','#846cbd','#35ac83','#e78da9','#6177b5','#f0a166'],skins=['#f0c29c','#b77e56','#8b5437','#e0a77d','#f7d6b3','#63412f'];
  const thoughts={dining:{icon:'🍽',label:'Having a meal',color:'green'},mealEnjoyed:{icon:'♥',label:'Enjoyed a meal',color:'green'},toiletWait:{icon:'WC',label:'Waiting for the toilet',color:'blue'},toiletRelieved:{icon:'✓',label:'Used the toilet',color:'green'},resting:{icon:'Zz',label:'Taking a break',color:'green'},carnivalWait:{icon:'✦',label:'Waiting for a carnival game',color:'gold'},carnivalPlay:{icon:'◎',label:'Playing a carnival game',color:'blue'},carnivalWin:{icon:'★',label:'Won a carnival game',color:'gold'},excited:{icon:'★',label:'Excited to explore',color:'gold'},curious:{icon:'?',label:'Looking around',color:'blue'},bored:{icon:'…',label:'Nothing to do',color:'gray'},hungry:{icon:'🍔',label:'Hungry',color:'orange'},thirsty:{icon:'💧',label:'Thirsty',color:'blue'},toilet:{icon:'WC',label:'Needs the toilet',color:'blue'},tired:{icon:'Zz',label:'Tired',color:'gray'},leaving:{icon:'↗',label:'Leaving the park',color:'gray'},unhappy:{icon:'☹',label:'Unhappy',color:'orange'},queue:{icon:'⌛',label:'Waiting for the ride',color:'blue'},riding:{icon:'★',label:'Enjoying the ride',color:'gold'},enjoyed:{icon:'♥',label:'Enjoyed the ride',color:'gold'},shopping:{icon:'💧',label:'Getting a drink',color:'blue'},browsing:{icon:'✦',label:'Browsing the shop',color:'blue'},browsed:{icon:'✦',label:'Visited a shop',color:'blue'},shopBusy:{icon:'☹',label:'Couldn’t get a drink',color:'orange'},fed:{icon:'🍔',label:'Had a burger',color:'green'},refreshed:{icon:'♥',label:'Enjoyed a drink',color:'gold'},rideClosed:{icon:'↩',label:'Ride closed',color:'gray'},queueFull:{icon:'☹',label:'The queue was full',color:'orange'},destination:{icon:'🎠',label:'Heading to an attraction',color:'blue'}};
  const ageProfiles=[
-  {before:13,label:'Child',scale:.72,pace:1.02,activity:1.22,staminaUse:1.16,recovery:1.18,thrill:.52,gentle:.76,family:.88,appetite:1.20,patience:.87,outing:82},
-  {before:19,label:'Teen',scale:.88,pace:1.13,activity:1.19,staminaUse:1.08,recovery:1.10,thrill:.94,gentle:.40,family:.56,appetite:1.13,patience:.93,outing:88},
-  {before:65,label:'Adult',scale:1,pace:1,activity:1,staminaUse:1,recovery:1,thrill:.65,gentle:.67,family:.73,appetite:1,patience:1,outing:92},
-  {before:Infinity,label:'Older adult',scale:1,pace:.87,activity:.81,staminaUse:.89,recovery:.83,thrill:.35,gentle:.98,family:.66,appetite:.90,patience:1.18,outing:100}
+  {before:13,label:'Child',sceneryAppreciation:0,scale:.72,pace:1.02,activity:1.22,staminaUse:1.16,recovery:1.18,thrill:.52,gentle:.76,family:.88,appetite:1.20,patience:.87,outing:82},
+  {before:19,label:'Teen',sceneryAppreciation:0.05,scale:.88,pace:1.13,activity:1.19,staminaUse:1.08,recovery:1.10,thrill:.94,gentle:.40,family:.56,appetite:1.13,patience:.93,outing:88},
+  {before:65,label:'Adult',sceneryAppreciation:0.25,scale:1,pace:1,activity:1,staminaUse:1,recovery:1,thrill:.65,gentle:.67,family:.73,appetite:1,patience:1,outing:92},
+  {before:Infinity,label:'Older adult',sceneryAppreciation:0.4,scale:1,pace:.87,activity:.81,staminaUse:.89,recovery:.83,thrill:.35,gentle:.98,family:.66,appetite:.90,patience:1.18,outing:100}
  ];
  // Continuous logit-normal preferences: a Gaussian deviation in log-odds,
  // mapped smoothly into (0,1), with no clipping spikes or special rare-event roll.
@@ -62,7 +63,7 @@ const ParkVisitors=(()=>{
    appetite:varied(profile.appetite,.27),patience:varied(profile.patience,.25)
   };
   return {ageGroup:profile.label,scale:profile.scale,pace:paceRoll*profile.pace*mobilityPace,
-   personality,visitLength:varied(profile.outing,25)};
+   personality,sceneryAppreciation:profile.sceneryAppreciation,visitLength:varied(profile.outing,25)};
  }
  // Cosmetic choices use a private deterministic stream, not simulation RNG.
  const hairStyles=['crop','side_part','messy','bob','ponytail','bun','shoulder','pigtails'];
@@ -139,6 +140,7 @@ const ParkVisitors=(()=>{
   const demand=Facilities.createDemand();
   const rides=R.create(),shops=Shops.create(random,demand),carnival=Carnival.create(random,carnivalStaffCount);const transport=vehicleArrivals?(typeof ParkTransport!=='undefined'?ParkTransport:require('./transport.js')).create({random,limit:cap<=20?5:8}):null;
   const facilities=Facilities.create(rides,shops,carnival,demand),rest=facilities.amenities;
+  const sceneryInfluence=SceneryInfluence.create(M);
   let net=graph([]),guests=[],serial=0,spawnClock=0,arrivals=0,departures=0,activeCap=cap;
   const rnd=(lo,hi)=>lo+(hi-lo)*random(),pick=a=>a[Math.min(a.length-1,Math.floor(random()*a.length))];
   function make(root,assignedAge){
@@ -167,7 +169,7 @@ const ParkVisitors=(()=>{
     if(family)g.returnWalk=v.walk.slice().reverse().map(p=>({...p}));guests.push(g);
    }return v.count;
   }
-  function updateNetwork(builds){net=graph(builds);facilities.sync(builds,net)}
+  function updateNetwork(builds){net=graph(builds);sceneryInfluence.rebuild(builds);facilities.sync(builds,net)}
   function canRemove(builds,b){
    if(facilities.protects(b,null,{builds}))return false;if(!isPath(b)||!guests.length)return true;
    const n=graph(builds.filter(o=>o!==b));
@@ -264,7 +266,8 @@ const ParkVisitors=(()=>{
     g.shopCooldown=Math.max(0,g.shopCooldown-dt);
     if(g.carnivalCooldown>0)g.carnivalCooldown=Math.max(0,g.carnivalCooldown-dt);
     let activity=activities.forStage(g.stage);
-    Needs.tick(g,dt,activity?activity.needsProfile?.(g)??null:g.stage==='wandering'?'walking':null);
+    const needsProfile=activity?activity.needsProfile?.(g)??null:g.stage==='wandering'?'walking':null;
+    Needs.tick(g,dt,needsProfile,needsProfile==='walking'&&g.inside&&g.sceneryAppreciation>0?sceneryInfluence.at(g.x,g.z):0);
     if(g.inside)checkDeparture(g,dt,open,activity);
     if(g.departureReason){
      activity?.onDeparture?.(g);

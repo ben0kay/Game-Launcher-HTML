@@ -12,6 +12,7 @@ Reuse the appropriate capability fields for the asset:
 | --- | --- |
 | `capabilities.placement` | Defaults to ordinary structure placement. `publicPath`, `queuePath`, `landPurchase` and `scenery` use the existing placement rules for those asset families. |
 | `facing`, `ports`, `capabilities.access` | Directional props opt into facing. Ride ports supply entry and exit tiles. Frontage assets use `publicFrontage` or `plazaFrontage`; plaza paving declares `capabilities.paving:'plaza'`. |
+| `sceneryInfluence` | Optional scenery-only `{radius, strength}`: radius 1–16 tiles, strength greater than 0 and at most 1. Shared local falloff and overlap cap reduce walking boredom-related happiness loss according to the visitor age profile. Omit for objects that should not contribute. |
 | `construction`, `track` | Existing assembly timing and custom track configuration. |
 | `service`, `ride`, `carnival`, `amenity`, `staffRest`, `recruitment` | Existing activity definitions supply prices, capacity, effects and related behavior. |
 | `capabilities.maintenance:'condition'`, `maintenanceStats` | Shared wear and shutdown lifecycle, with optional durability and resistance. |

@@ -8984,10 +8984,10 @@ const GAMES = [
           },
           {
             "id": "gpt-park-visitor-11",
-            "title": "Phase 11 — Comfort, scenery & accessible park design",
+            "title": "Phase 11 — Local scenery enjoyment",
             "items": [
-              "Give locally experienced scenery, shaded seating, gardens, fountains and peaceful areas modest comfort/enjoyment benefits, with distance limits and caps rather than a park-wide stacking bonus. Busy, long walks or extended standing can increase fatigue; pleasant routes and rest stops help.",
-              "Make accessible paths, seating and suitable attractions matter for visitors with access needs of all ages. Reuse existing scenery placement and route connectivity; keep decorative choices useful without requiring the player to optimize every tile."
+              "Add optional scenery influence radius and strength to asset definitions. Cache local tile influence from rotated scenery footprints on park layout changes; fall off with distance and cap overlap.",
+              "Use existing age profiles and needs engine to reduce only walking-related boredom happiness penalties: children 0%, teens 5%, adults 25%, older adults 40% maximum. Preserve individual needs, fatigue, queue penalties, decisions and saves. No new UI or accessibility system."
             ]
           },
           {

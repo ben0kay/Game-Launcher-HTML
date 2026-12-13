@@ -64,7 +64,7 @@ const ParkNeeds=(()=>{
    guest[need]=clamp(guest[need]+amount*service.direction);
  }
 
- function tick(guest,dt,profileId=Builtins.profileFor(guest)??sharedProfiles[guest.stage]){
+ function tick(guest,dt,profileId=Builtins.profileFor(guest)??sharedProfiles[guest.stage],sceneryInfluence=0){
   const activity=typeof profileId==='string'&&Object.hasOwn(profiles,profileId)?profiles[profileId]:null;
   if(!activity||dt<=0)return;
   const needRate=activity.needRate*(guest.needPace??1);
@@ -82,8 +82,12 @@ const ParkNeeds=(()=>{
   const discomfort=Math.max(guest.hunger,guest.thirst,guest.toilet,100-guest.stamina);
   const recovery=discomfort<=balance.comfortable?balance.recovery:0;
   const waitPenalty=Math.min(balance.maxWaitPenalty,above(guest.needWait,balance.waitGrace)*balance.waitRate);
+  // Scenery can only soften the existing boredom penalty while exploring.
+  // It never changes needs, fatigue, boredom accumulation or queue penalties.
+  const sceneryRelief=activity.exploring&&Number.isFinite(sceneryInfluence)&&Number.isFinite(guest.sceneryAppreciation)
+   ?Math.max(0,Math.min(1,sceneryInfluence))*Math.max(0,Math.min(.4,guest.sceneryAppreciation)):0;
   const moodRate=recovery+(activity.moodRecovery||0)-above(discomfort,balance.uncomfortable)*balance.discomfort
-   -above(guest.boredom,balance.boredomThreshold)*balance.boredomRate-waitPenalty;
+   -above(guest.boredom,balance.boredomThreshold)*balance.boredomRate*(1-sceneryRelief)-waitPenalty;
   guest.mood=clamp(guest.mood+moodRate*dt);
  }
 

@@ -119,6 +119,11 @@ const ParkAssetRegistry=(()=>{
     if(!capabilityValidators[name](value))throw new Error('Invalid capability for '+id+': '+name);
    }
    if(item.researchPosts!==undefined&&(!Number.isInteger(item.researchPosts)||item.researchPosts<1||item.researchPosts>8||capabilities.access!=='publicFrontage'))throw new Error('Invalid research posts for '+id);
+   if(item.sceneryInfluence!==undefined){
+    const s=item.sceneryInfluence;
+    if(cat!=='scenery'||!s||typeof s!=='object'||Array.isArray(s)||!Number.isInteger(s.radius)||s.radius<1||s.radius>16||!Number.isFinite(s.strength)||s.strength<=0||s.strength>1)
+     throw new Error('Invalid scenery influence for '+id);
+   }
    const placementEffect=resolvePlacementEffect(item);
    const construction=resolveConstruction(item);
    const resolved=placementEffect===undefined||placementEffect===item.placementEffect?item:{...item,placementEffect};
