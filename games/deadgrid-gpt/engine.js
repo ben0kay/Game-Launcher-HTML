@@ -69,7 +69,7 @@ const Deadgrid = (() => {
     return first;
   }
 
-  function step(world, input, dt) {
+  function step(world, input, dt, encounter = null) {
     const { map, player } = world;
     const oldX = player.x, oldY = player.y;
     const move = unproject(input.x, input.y);
@@ -114,7 +114,8 @@ const Deadgrid = (() => {
       const mx = Math.cos(player.angle) * weapon.muzzle;
       const my = Math.sin(player.angle) * weapon.muzzle;
       // Check the entire muzzle offset so the longer weapon cannot fire through nearby cover.
-      const hit = Math.min(...map.blocks.map(b => contact(player.x, player.y, mx, my, b)));
+      const wallHit = Math.min(...map.blocks.map(b => contact(player.x, player.y, mx, my, b)));
+      const hit = encounter ? Math.min(wallHit, encounter.trace(player.x, player.y, mx, my, wallHit)) : wallHit;
       if (hit <= 1) {
         world.impacts.push({ x: player.x + mx * hit, y: player.y + my * hit, life: .14 });
       } else {
@@ -131,7 +132,8 @@ const Deadgrid = (() => {
       const travel = Math.min(dt, bullet.life);
       const dx = bullet.vx * travel;
       const dy = bullet.vy * travel;
-      const hit = Math.min(...map.blocks.map(b => contact(bullet.x, bullet.y, dx, dy, b)));
+      const wallHit = Math.min(...map.blocks.map(b => contact(bullet.x, bullet.y, dx, dy, b)));
+      const hit = encounter ? Math.min(wallHit, encounter.trace(bullet.x, bullet.y, dx, dy, wallHit)) : wallHit;
       const nextX = bullet.x + dx;
       const nextY = bullet.y + dy;
       if (hit <= 1) {
@@ -168,5 +170,5 @@ const Deadgrid = (() => {
     return camera;
   }
 
-  return { createWorld, createCamera, step, unproject, weapon };
+  return { createWorld, createCamera, step, unproject, weapon, collision: {blocked,contact} };
 })();

@@ -50,6 +50,7 @@ const DeadgridRenderer3D = (() => {
         if(map!==world.map){DeadgridModels3D.arena(staticMesh,world.map);count=upload(stat,staticMesh,gl.STATIC_DRAW);staticMesh.clear();map=world.map;}
         bind(stat);gl.drawArrays(gl.TRIANGLES,0,count);
         moving.clear();glow.clear();DeadgridModels3D.player(moving,world,weapon);DeadgridModels3D.effects(moving,glow,world,weapon);
+        if(world.combat)DeadgridCombatModels3D.draw(moving,glow,world,camera);
         const n=upload(dyn,moving,gl.DYNAMIC_DRAW);if(n)gl.drawArrays(gl.TRIANGLES,0,n);
         if(glow.data.length){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);const n=upload(fx,glow,gl.DYNAMIC_DRAW);gl.drawArrays(gl.TRIANGLES,0,n);gl.depthMask(true);gl.disable(gl.BLEND);}
       },

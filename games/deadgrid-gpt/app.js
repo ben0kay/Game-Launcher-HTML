@@ -14,10 +14,11 @@ let frameId = 0;
 let lastTime = null;
 let accumulator = 0;
 const tick = 1 / 120;
+let encounter = null;
+const combatHud = DeadgridCombatHud.create(document.querySelector("#combat-hud"));
 const mode3D = DeadgridMode3D.create(canvas, document.querySelector("#view-mode"), (active, error) => {
   document.querySelector("#view-status").textContent = error ? "· 2D (3D unavailable)" : active ? "· 3D experimental" : "· 2D";
-  clearInput();
-  canvas.focus({ preventScroll: true });
+  resetScene(active, 1);
 });
 
 function resize() {
@@ -92,13 +93,16 @@ canvas.addEventListener("pointerleave", event => {
   if (event.pointerType === "mouse") cursor = null;
 });
 
-document.querySelector("#reset").addEventListener("click", () => {
+function resetScene(combat, round = 1) {
   world = Deadgrid.createWorld();
   camera = Deadgrid.createCamera(world.player);
+  encounter = combat ? DeadgridCombat.create(world, Deadgrid.collision, round) : null;
+  combatHud.update(encounter?.state);
   clearInput();
   resize();
   canvas.focus({ preventScroll: true });
-});
+}
+document.querySelector("#reset").addEventListener("click", () => resetScene(mode3D.active, encounter?.state.round || 1));
 
 function sampleInput() {
   const { move, aim } = sticks;
@@ -118,14 +122,22 @@ function frame(time) {
   accumulator += lastTime === null ? 0 : Math.min((time - lastTime) / 1000, .05);
   lastTime = time;
   while (accumulator >= tick) {
-    Deadgrid.step(world, sampleInput(), tick);
-    camera.follow(world.player, tick);
+    if (!encounter || encounter.state.phase !== "dead") {
+      Deadgrid.step(world, sampleInput(), tick, encounter);
+      if (encounter) {
+        encounter.tick(tick);
+        if (encounter.state.phase === "complete") resetScene(true, encounter.state.round + 1);
+      }
+      camera.follow(world.player, tick);
+    }
     accumulator -= tick;
   }
   ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   if (mode3D.active && mode3D.draw(world, camera, Deadgrid.weapon)) {
     ctx.clearRect(0, 0, camera.width, camera.height);
     drawDeadgridControls(ctx, Object.values(sticks), cursor);
+    combatHud.update(encounter?.state);
+    combatHud.overlay(ctx, encounter?.state, camera);
   } else {
     drawDeadgrid(ctx, world, camera, Object.values(sticks), cursor);
   }

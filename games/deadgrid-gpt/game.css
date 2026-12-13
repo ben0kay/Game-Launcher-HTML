@@ -22,3 +22,10 @@ footer { text-align: center; font-size: .82rem; color: #c0d1cd; border-top: 1px 
 .webgl-surface { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
 .arena-name { z-index: 2; }
 @media (max-width: 360px) { header { gap: .3rem; padding-inline: .4rem; } h1 { letter-spacing: .04em; } button { padding-inline: .4rem; } #view-mode { min-width: 2.3rem; } }
+
+#combat-hud { position:absolute; z-index:2; top:2.3rem; left:1rem; max-width:calc(100% - 2rem); pointer-events:none; font:700 .75rem system-ui; color:#d8eee5; }
+#combat-hud[hidden] { display:none; }
+.combat-stats { display:flex; flex-wrap:wrap; gap:.35rem; }
+.combat-stats span, [data-objective] { background:#111c23df; border:1px solid #48635b; border-radius:4px; padding:.3rem .45rem; }
+[data-health] { color:#a8e8b7; } [data-count] { color:#e6c5f5; }
+[data-objective] { display:table; margin-top:.35rem; color:#b7f2d5; }

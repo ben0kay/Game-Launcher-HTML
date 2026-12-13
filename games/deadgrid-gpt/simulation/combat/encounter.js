@@ -1,0 +1,93 @@
+"use strict";
+// Renderer-independent optional combat session. The engine retains movement,
+// collision and projectile ownership. No encounter is created or ticked in 2D.
+const DeadgridCombat = (() => {
+  function circleHit(x,y,dx,dy,e){
+    const ox=x-e.x,oy=y-e.y,c=ox*ox+oy*oy-e.radius*e.radius;
+    if(c<=0)return 0;
+    const a=dx*dx+dy*dy;if(!a)return Infinity;
+    const b=ox*dx+oy*dy,disc=b*b-a*c;if(disc<0)return Infinity;
+    const t=(-b-Math.sqrt(disc))/a;return t>=0&&t<=1?t:Infinity;
+  }
+  function create(world,collision,round=1,def=DeadgridEncounterData.cargoYard){
+    const type=DeadgridEncounterData.enemies[def.enemyId],nav=DeadgridPursuit.create(world.map,collision,type.radius);
+    const state={round,phase:"combat",total:Math.min(def.maxWave,def.firstWave+(round-1)*def.waveIncrement),spawned:0,kills:0,health:def.playerHp,maxHealth:def.playerHp,
+      elapsed:0,hurt:0,enemies:[],portals:[],exit:{...def.exit,radius:def.exitRadius,active:false}};
+    world.combat=state;
+    let delay=def.initialDelay,navTimer=0,nextId=1,spawnIndex=0;
+    nav.rebuild(world.player.x,world.player.y);
+    if(!nav.reachable(state.exit.x,state.exit.y)){
+      const spot=nav.fallback(world.player.x,world.player.y,0);
+      if(!spot)throw Error("Encounter arena has no reachable exit");
+      Object.assign(state.exit,spot);
+    }
+    function chooseSpawn(){
+      const p=world.player;
+      const available=spot=>!state.portals.some(q=>Math.hypot(q.x-spot.x,q.y-spot.y)<45)&&!state.enemies.some(e=>Math.hypot(e.x-spot.x,e.y-spot.y)<30);
+      for(let i=0;i<def.spawnPoints.length;i++){
+        const spot=def.spawnPoints[spawnIndex++%def.spawnPoints.length];
+        if(Math.hypot(spot.x-p.x,spot.y-p.y)>=def.minSpawnDistance&&nav.reachable(spot.x,spot.y)&&available(spot))return spot;
+      }
+      return nav.fallback(p.x,p.y,def.minSpawnDistance,available);
+    }
+    function trace(x,y,dx,dy,wallHit){
+      if(state.phase!=="combat")return Infinity;
+      let victim=null,first=Math.min(wallHit,1+Number.EPSILON);
+      for(const e of state.enemies){const t=circleHit(x,y,dx,dy,e);if(t<first){first=t;victim=e;}}
+      if(!victim)return Infinity;
+      victim.hp-=def.bulletDamage;victim.hit=.13;
+      if(victim.hp<=0){state.enemies.splice(state.enemies.indexOf(victim),1);state.kills++;}
+      return first;
+    }
+    function tick(dt){
+      if(state.phase==="dead"||state.phase==="complete")return;
+      state.elapsed+=dt;state.hurt=Math.max(0,state.hurt-dt);
+      const p=world.player;
+      if(state.phase==="exit"){
+        if(Math.hypot(p.x-state.exit.x,p.y-state.exit.y)<=state.exit.radius)state.phase="complete";
+        return;
+      }
+      navTimer-=dt;if(navTimer<=0){nav.rebuild(p.x,p.y);navTimer=.25;}
+      delay-=dt;
+      const pending=state.portals.filter(q=>!q.emerged).length;
+      if(delay<=0&&state.spawned+pending<state.total&&state.enemies.length+pending<def.maxAlive){
+        const spot=chooseSpawn();
+        if(spot){state.portals.push({...spot,id:nextId++,age:0,warmup:def.warmup,collapse:def.collapse,emerged:false});delay=def.spawnInterval;}else delay=.25;
+      }
+      for(const q of state.portals){
+        q.age+=dt;
+        if(!q.emerged&&q.age>=q.warmup){
+          q.emerged=true;state.spawned++;
+          state.enemies.push({id:q.id,type:type.id,x:q.x,y:q.y,hp:type.hp,maxHp:type.hp,radius:type.radius,speed:type.speed,angle:0,walk:0,hit:0,attack:0,emerge:.25});
+        }
+      }
+      state.portals=state.portals.filter(q=>q.age<q.warmup+q.collapse);
+      for(const e of state.enemies){
+        e.hit=Math.max(0,e.hit-dt);e.attack=Math.max(0,e.attack-dt);e.emerge=Math.max(0,e.emerge-dt);
+        const d=Math.hypot(p.x-e.x,p.y-e.y),reach=p.radius+e.radius+3;
+        if(d<=reach&&nav.clear(e.x,e.y,p.x,p.y)){
+          e.angle=Math.atan2(p.y-e.y,p.x-e.x);
+          if(e.attack<=0&&e.emerge<=0){e.attack=type.attackInterval;state.health=Math.max(0,state.health-type.damage);state.hurt=.2;if(!state.health){state.phase="dead";break;}}
+          continue;
+        }
+        const goal=nav.target(e.x,e.y,p.x,p.y);
+        let dx=goal.x-e.x,dy=goal.y-e.y,mag=Math.hypot(dx,dy);if(mag<.001)continue;
+        dx/=mag;dy/=mag;
+        for(const other of state.enemies)if(other!==e){
+          const ax=e.x-other.x,ay=e.y-other.y,ad=Math.hypot(ax,ay);
+          if(ad>0&&ad<e.radius+other.radius){const k=(1-ad/(e.radius+other.radius))*.25;dx+=ax/ad*k;dy+=ay/ad*k;}
+        }
+        const len=Math.hypot(dx,dy)||1,step=Math.min(mag,e.speed*dt);
+        const ox=e.x,oy=e.y,nx=ox+dx/len*step,ny=oy+dy/len*step;
+        if(!collision.blocked(world.map,nx,oy,e.radius))e.x=nx;
+        if(!collision.blocked(world.map,e.x,ny,e.radius))e.y=ny;
+        const moved=Math.hypot(e.x-ox,e.y-oy);if(moved>.001){e.angle=Math.atan2(e.y-oy,e.x-ox);e.walk+=moved*.17;}
+      }
+      if(state.phase==="combat"&&state.spawned===state.total&&state.kills===state.total&&!state.portals.some(q=>!q.emerged)){
+        state.exit.active=true;state.phase="exit";
+      }
+    }
+    return {state,trace,tick};
+  }
+  return {create,circleHit};
+})();
