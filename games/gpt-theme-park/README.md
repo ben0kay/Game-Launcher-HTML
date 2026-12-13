@@ -1,4 +1,4 @@
-# GPT Theme Park — v0.5.222
+# GPT Theme Park — v0.5.223
 
 Major Plan 7 extends CORE-01–10 with eight planned CORE-11–18 consolidation passes, mirrored in Arcade Ideas and ROADMAP.md. Reuse existing navigation, access, operational state, maintenance, recreation, inspector, model and legacy compatibility foundations. Coordinate with ORG; no gameplay, visual, save or performance changes are implemented by this roadmap update.
 
@@ -838,3 +838,6 @@ Visitor Lab Queues tab: shared normalized queue tuning exposes tolerance multipl
 
 
 Visitor Lab copy report: explicit Copy settings / report exports a versioned JSON snapshot of all editable draft age/channel/queue fields, active balance, test scenario and read-only age-group activity and queue forecasts. Draft values may be exported without applying them. Clipboard fallback is a selectable text area. No visitor records, save data, gameplay modifications or background sampling.
+
+
+VISITOR-04: debug/visitor-population.js owns seeded paired population forecasts, scenario presets, cumulative queue forecasts and validated portable settings. Debug Visitors → Population samples 100–10,000 hypothetical arrivals in cancellable batches of 25, compares active/draft expected shares and age groups; pause for stable offers. No whole visits, competing capacity, live RNG or spawning. Named browser-local presets (20 maximum), validated JSON import into draft, population report export and Info guide. Defaults and saved parks unchanged. Browser verification pending.

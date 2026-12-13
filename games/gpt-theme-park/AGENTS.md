@@ -146,3 +146,6 @@ Queue lab tuning: use normalized per-simulation queue settings from behaviour-se
 Original expansion retirement: the initial Living Theme Park plan is no longer an active Ideas path. Its implemented foundations are summarized in ROADMAP.md. OPS-08 now owns entrance fees and finances; Plan 5 Ideas 22 and 23 own transport and themed collections; Plan 6 MUSIC-04 owns soundtrack content and ambient audio. Preserve existing registry and payment systems, surviving phase IDs, saves, tests and Plan 2/3/5/6/7/9 numbering. No duplicate implementation prompts.
 
 Visitor Lab reports: copy only normalized editable fields and hypothetical forecast outputs; identify active versus draft balance and simulation units. Copying never applies tuning, writes saves or modifies source defaults. Keep clipboard fallback available and calculate only on explicit request.
+
+
+Visitor population lab: debug/visitor-population.js owns explicit, seeded paired forecasts. Reuse prepareVisitorPreview and shared queue policy, never tick or reserve or consume live RNG. Label expected next decisions and continuous-wait queue assumptions, not full visits. Local named presets contain editable settings and lab inputs only; import into draft. Cancel on hide, replacement or edits. No frame-loop work.

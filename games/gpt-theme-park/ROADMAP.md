@@ -1044,7 +1044,7 @@ Guide accuracy pass (v0.5.208): verified live mechanics against gameplay sources
 - VISITOR-01 — implemented v0.5.212: shared age, personality, arrival, needs, departure, queue and decision balance settings; preserve existing numeric defaults apart from new recreational choices.
 - VISITOR-02 — implemented v0.5.212: essential services and rest first, weighted available ride/browse/carnival/explore offers, bounded browse claims and decision interval. Initial weights need owner testing.
 - VISITOR-03 — implemented v0.5.213: expanded desktop Debug Visitors lab with hypothetical needs/budget/mobility, age profile and recreational channel tuning, read-only actual available-offer next-choice distributions and four-age comparison; explicit session-only Apply, revert and defaults draft. No background sampling; device verification pending.
-- VISITOR-04 — planned: batch population simulations, scenario presets, reset and export/import, explicit apply controls.
+- VISITOR-04 — implemented v0.5.223: bounded seeded population forecasts, scenario presets, active/draft comparison, cumulative queue estimates, named browser-local presets, validated JSON import/export, reset, explicit apply and Info. Full competing-guest visits remain outside scope. Browser/device verification pending.
 
 VISITOR-03 review (v0.5.214): focused real-engine and browser regressions, debug scroll reset on switching tabs, preserve normal HUD and mobile visibility. No new gameplay or balance changes. CI verification pending at commit time.
 

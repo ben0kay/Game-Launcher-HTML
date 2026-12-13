@@ -213,11 +213,18 @@ const ParkVisitors=(()=>{
    const threshold=QueuePatience.tolerance(guest,def,settings.queue);
    return {ageGroup:profile.ageGroup,appeal:QueuePatience.appeal(guest,def),threshold,probability:QueuePatience.probability(Math.max(0,wait),threshold)};
   }
-  function previewVisitor(scenario,raw=tuning){
-   const node=net.roots[0];if(node===undefined)return null;
-   const settings=Balance.normalizeTuning(raw),age=Number.isFinite(scenario.age)?scenario.age:35,mobility=scenario.mobility??'walking';
-   const g={...center(node),node,target:null,stage:'wandering',inside:true,visitTime:0,cooldown:0,shopCooldown:0,rideDecisionCooldown:0,recreationCooldown:0,carnivalCooldown:0,age,mobility,gender:scenario.gender??'female',money:scenario.money??40,hunger:scenario.hunger??25,thirst:scenario.thirst??30,toilet:scenario.toilet??15,stamina:scenario.stamina??85,mood:scenario.mood??85,...profileForAge(age,mobility,2,()=>.5,settings)};
-   return {guest:g,...previewDecision(g,settings.decisions)};
+  function previewVisitor(scenario,raw=tuning){return prepareVisitorPreview(raw)(scenario)}
+  // Prepared read-only preview: only the caller-owned RNG is used.
+  function prepareVisitorPreview(raw=tuning){
+   const settings=Balance.normalizeTuning(raw);
+   return (scenario,random=()=>.5,rideId=null,wait=0)=>{
+    const node=net.roots[0];if(node===undefined)return null;
+    const age=Number.isFinite(scenario.age)?scenario.age:35,mobility=scenario.mobility??'walking';
+    const g={...center(node),node,target:null,stage:'wandering',inside:true,visitTime:0,cooldown:0,shopCooldown:0,rideDecisionCooldown:0,recreationCooldown:0,carnivalCooldown:0,age,mobility,gender:scenario.gender??'female',money:scenario.money??40,hunger:scenario.hunger??25,thirst:scenario.thirst??30,toilet:scenario.toilet??15,stamina:scenario.stamina??85,mood:scenario.mood??85,...profileForAge(age,mobility,2,random,settings)};
+    const result={guest:g,...previewDecision(g,settings.decisions)};
+    if(rideId){const def=M.items[rideId]?.ride;if(def&&M.items[rideId].ports){const [lo,hi]=Balance.arrival.patience;g.patience=(lo+(hi-lo)*random())*g.personality.patience*(scenario.patienceMultiplier??1);const threshold=QueuePatience.tolerance(g,def,settings.queue);result.queue={threshold,probability:QueuePatience.probability(Math.max(0,wait),threshold)}}}
+    return result;
+   };
   }
 
   function publicRoute(g){
@@ -327,7 +334,7 @@ const ParkVisitors=(()=>{
   }
   function tick(dt,prof,varyRoutes=true){randomRoutes=varyRoutes!==false;for(let left=Math.min(dt,1.5);left>1e-6;){const slice=Math.min(.1,left);step(slice,prof);left-=slice}}
   function stats(){const inside=guests.filter(g=>g.inside);return {inside:inside.length,arrivals,departures,departureReasons:{...departureReasons},lastDeparture:lastDeparture&&{...lastDeparture},finalMood:departures?Math.round(departureMood/departures):null,mood:inside.length?Math.round(inside.reduce((sum,g)=>sum+g.mood,0)/inside.length):null}}
-  return {get tuning(){return tuning},setTuning,previewVisitor,queueRideOptions,previewQueue,registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,facilities,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route,(key)=>walking.point(g,key,net,spreadWalking(g)),(route,key)=>RouteChoice.choose(route,key,g.id,randomRoutes&&publicRoute(g)===route)),get guests(){return guests},get network(){return net}};
+  return {get tuning(){return tuning},setTuning,previewVisitor,prepareVisitorPreview,queueRideOptions,previewQueue,registerActivity:activities.register,updateNetwork,canRemove,canRemoveBatch,setRideOpen,setCap,spawnGuests,tick,stats,rides,shops,carnival,transport,facilities,thoughtInfo:id=>activities.thoughtInfo(id)??thoughts[id],destinationRoute:g=>routePreview(g,net,activities.forStage(g?.stage)?.route,(key)=>walking.point(g,key,net,spreadWalking(g)),(route,key)=>RouteChoice.choose(route,key,g.id,randomRoutes&&publicRoute(g)===route)),get guests(){return guests},get network(){return net}};
  }
  return {create,createActivityPlanner,graph,center,profileForAge,appearanceFor,hairStyles,outfits,isPath,thoughts,destinationRoute,departureDecision,departureInterval,visitBalance};
 })();

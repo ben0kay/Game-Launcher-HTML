@@ -27,3 +27,7 @@
 @media(max-width:900px){#park-debug .lab-grid{grid-template-columns:1fr}}
 
 #park-debug .visitor-lab [hidden]{display:none!important}
+
+#park-debug .lab-help{display:grid;gap:7px;padding:9px;border:1px solid #526c82;border-radius:6px;background:#142335}
+#park-debug .lab-controls input:not([type=range]),#park-debug .lab-controls textarea,#park-debug .lab-controls select{min-width:0;max-width:100%;background:#253d53;color:#eef5ff;border:1px solid #526c82;padding:5px}
+#park-debug .lab-controls textarea{resize:vertical;width:100%;box-sizing:border-box}

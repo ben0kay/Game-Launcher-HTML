@@ -54,3 +54,17 @@ assert.equal(Lab.buildReport(play,play.tuning,calm,2,'coaster',45).draftApplied,
 assert.equal(Lab.buildReport(V.create(),raw,calm,2,'coaster',45).activityForecasts[0].preview,null);
 assert.deepEqual(JSON.parse(JSON.stringify(report)),report);
 console.log('Visitor Lab export: draft/active distinction, complete editable fields, forecasts, JSON round trip, no RNG or tuning mutation passed.');
+
+const Pop=require('../games/gpt-theme-park/debug/visitor-population.js');
+const cfg={preset:'normal',count:100,seed:42,rideId:'coaster',wait:120};
+const prior=JSON.stringify(play.stats()),priorSeed=seed,priorTuning=JSON.stringify(play.tuning);
+function runPopulation(settings=play.tuning){const job=Pop.create(play,settings,cfg,calm);while(!job.step(25)){}return job.result()}
+const identical=runPopulation();assert.equal(identical.sampled,100);assert.deepEqual(identical.active,identical.draft);assert.deepEqual(identical,runPopulation());assert.equal(identical.ageGroups.reduce((n,g)=>n+g.active.count,0),100);
+assert(Math.abs(Object.values(identical.active.choices).reduce((a,b)=>a+b,0)-1)<1e-9);
+const longer=runPopulation(B.normalizeTuning({...play.tuning,queue:{...play.tuning.queue,toleranceMultiplier:4}}));assert(longer.draft.meanQueueThreshold>longer.active.meanQueueThreshold);assert(longer.draft.queueAbandonment<=longer.active.queueAbandonment);
+assert.equal(Pop.cumulative(9,10,5),0);assert(Math.abs(Pop.cumulative(10,10,5)-.05)<1e-9);assert(Pop.cumulative(30,10,5)>Pop.cumulative(10,10,5));
+assert.equal(Pop.normalize({count:999999,wait:999}).count,1000);assert.equal(Pop.normalize({wait:999}).wait,240);assert.equal(JSON.stringify(play.stats()),prior);assert.equal(seed,priorSeed);assert.equal(JSON.stringify(play.tuning),priorTuning);
+assert.deepEqual(Pop.settingsFrom(report),B.normalizeTuning(raw));assert.throws(()=>Pop.settingsFrom({reportVersion:1,kind:'visitor-lab-balance',settings:{}}));assert.throws(()=>Pop.settingsFrom({...report,reportVersion:99}));
+const storageFixture={value:null,getItem(){return this.value},setItem(key,value){this.value=value}};Pop.storePresets(storageFixture,[{...report,name:'test'}]);assert.equal(Pop.loadPresets(storageFixture)[0].name,'test');
+assert.equal(Lab.buildReport(play,raw,calm,2,'coaster',45,null,identical).population.sampled,100);
+console.log('VISITOR-04 paired sampling, cumulative queue policy, bounded inputs, presets and live-state isolation passed.');
