@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-13-entertainment-refresh01","date":"2026-12-13","area":"Entertainment","summary":"Entertainment refresh bypasses stale snapshot caches and distinguishes collection time from the latest successful check.","href":"entertainment.html"},
   {"id":"2026-12-13-gpt-starfall-02b","date":"2026-12-13","area":"Arcade","summary":"GPT Starfall STAR-02B corrects exaggerated terrain proportions, softens mountain ranges and adopts original-inspired Xenon colours, brighter coastlines and smoother terrain sampling.","href":"games/gpt-starfall/index.html"},
   {"id":"2026-12-13-nexus-mig06-verification","date":"2026-12-13","area":"Nexus","summary":"Post-rename Pages deployment, migration tests and data collection verified; added a separate public endpoint check and documented remaining verification limits.","href":"nexus-roadmap.html#mig-06"},
   {"id":"2026-12-13-nexus-mig05-rename","date":"2026-12-13","area":"Nexus","summary":"The original repository is now Nexus. Shared repository URLs and canonical links updated; live migration verification follows.","href":"nexus-roadmap.html#mig-05"},

@@ -2,7 +2,7 @@
 (function(){
  const M=window.EntertainmentData,O=window.EntertainmentOverview,C=window.EntertainmentCard,U=window.NexusUI;
  const $=id=>document.getElementById(id),KEY='nexus-entertainment-snapshot-v1',URL=NexusURLs.data('entertainment','latest.json');
- let snapshot=null,mode='all',genre='all',layout='posters',busy=false,failed=false,fromCache=false,renderKey='',now=new Date();
+ let snapshot=null,mode='all',genre='all',layout='posters',busy=false,failed=false,fromCache=false,renderKey='',now=new Date(),checkedAt=null,unchanged=false,requestSequence=0;
  const limits=new Map(),initial=6,step=12;
  const n=(tag,cls,text)=>U.element(tag,text,cls);
  function read(){try{const s=JSON.parse(localStorage.getItem(KEY));return M.valid(s)?s:null}catch{return null}}
@@ -10,7 +10,8 @@
  const stamp=s=>s?new Date(s).toLocaleString(undefined,{dateStyle:'medium',timeStyle:'short'}):'never';
  const healthLabel={ok:'Updated',partial:'Partial data',stale:'Stale data',unconfigured:'Setup required',unavailable:'Unavailable',waiting:'Awaiting collection'};
  function renderStatus(){
-  $('ent-status').textContent=busy?'Refreshing…':failed?'Refresh unavailable · '+(snapshot?'showing last available snapshot':'awaiting first snapshot'):snapshot?(fromCache?'Cached snapshot · ':'Last collection · ')+stamp(snapshot.generatedAt):'Awaiting first scheduled collection.';
+  const collection=snapshot?(fromCache?'Cached snapshot · ':'Last collection · ')+stamp(snapshot.generatedAt):'Awaiting first scheduled collection.';
+  $('ent-status').textContent=collection+(busy?' · Refreshing…':failed?' · Refresh unavailable — retaining last available data':checkedAt?' · Checked '+stamp(checkedAt)+(unchanged?' (no newer collection)':''):'');
   $('ent-refresh').disabled=busy;
  }
  function renderGenres(){
@@ -58,8 +59,12 @@
   if(focusShelf){const section=$('shelf-'+focusShelf);const next=section?.querySelector('button');if(next)next.focus({preventScroll:true});else section?.querySelector('a')?.focus({preventScroll:true})}
  }
  async function refresh(){if(busy)return;busy=true;renderStatus();try{
-  const r=await fetch(URL,{cache:'no-cache',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('unavailable');const s=await r.json();if(!M.valid(s))throw Error('invalid');if(snapshot&&Date.parse(s.generatedAt)<Date.parse(snapshot.generatedAt))throw Error('older snapshot');
-  if(!snapshot||s.generatedAt!==snapshot.generatedAt){write(s);snapshot=s}failed=false;fromCache=false
+  // A unique URL bypasses upstream raw-GitHub CDN caching as well as the
+  // browser cache. Refresh reads a published snapshot, never calls TMDB.
+  const request=URL+'?refresh='+Date.now()+'-'+(++requestSequence);
+  const r=await fetch(request,{cache:'no-store',signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('unavailable');const s=await r.json();if(!M.valid(s))throw Error('invalid');if(snapshot&&Date.parse(s.generatedAt)<Date.parse(snapshot.generatedAt))throw Error('older snapshot');
+  unchanged=!!snapshot&&s.generatedAt===snapshot.generatedAt;
+  if(!unchanged){write(s);snapshot=s}checkedAt=new Date();failed=false;fromCache=false
  }catch{failed=true}finally{busy=false;now=new Date();render()}}
  function switchMode(next){if(mode===next)return;mode=next;genre='all';limits.clear();render(true)}
  function switchLayout(next){if(layout===next)return;layout=next;render(true)}

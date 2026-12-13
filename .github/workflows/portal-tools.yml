@@ -29,6 +29,9 @@ jobs:
           node tests/test-nexus-urls.cjs
           node tests/test-nexus-migration-roadmap.cjs
           node tests/test-nexus-url-consumers.cjs
+          node tests/test-entertainment-refresh.cjs
+          node tests/test-entertainment-overview.cjs
+          node tests/test-entertainment-data.cjs
           node tests/test-nexus-offline-scopes.cjs
           node tests/test-app-registry.cjs
           node tests/test-gpt-theme-park-offline.cjs

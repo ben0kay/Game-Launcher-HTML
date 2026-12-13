@@ -1,0 +1,34 @@
+'use strict';
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const M=require('../entertainment/data-model.js'),O=require('../entertainment/overview-model.js');
+const {create}=require('../core/urls.js'),urls=create(require('../core/site-config.json'));
+const source=fs.readFileSync(path.join(__dirname,'../entertainment/hub.js'),'utf8');
+const oldTime='2026-12-13T14:19:00Z',newTime='2026-12-13T14:33:00Z';
+const movie={id:'tmdb:movie:1',sourceId:1,provider:'tmdb',kind:'movie',date:'2026-12-13',genres:['Action'],title:'Fixture',rank:1,poster:null,rating:null,url:'https://www.themoviedb.org/movie/1'};
+const snapshot=(time,ready)=>({version:1,region:'CA',generatedAt:time,feeds:Object.fromEntries(M.feeds.map(f=>[f.id,{status:ready||f.provider==='tvmaze'?'ok':'unconfigured',updatedAt:ready||f.provider==='tvmaze'?time:null,error:null,items:ready&&f.id==='movie-trending'?[movie]:[]}]))});
+const old=snapshot(oldTime,false),fresh=snapshot(newTime,true);
+assert(M.valid(old)&&M.valid(fresh));
+function element(){return {children:[],dataset:{},textContent:'',scrollLeft:0,append(...nodes){this.children.push(...nodes)},replaceChildren(){this.children=[]},setAttribute(){},focus(){},querySelector(){return null}}}
+const elements=new Map(),get=id=>{if(!elements.has(id))elements.set(id,element());return elements.get(id)};
+const store=new Map([['nexus-entertainment-snapshot-v1',JSON.stringify(old)]]),calls=[];let next=fresh,fail=false,scheduled,writes=0;
+const context={Date,AbortSignal,NexusURLs:urls,document:{getElementById:get,activeElement:null},localStorage:{getItem:k=>store.get(k),setItem(k,v){writes++;store.set(k,v)}},fetch:async(url,opts)=>{calls.push({url,opts});if(fail)throw Error('offline');return {ok:true,json:async()=>url.includes('?refresh=')?next:old}},window:{EntertainmentData:M,EntertainmentOverview:O,EntertainmentCard:{card:()=>element()},NexusUI:{element:(tag,text,cls)=>Object.assign(element(),{textContent:text||'',className:cls||''}),button:(text,cb)=>Object.assign(element(),{textContent:text,onclick:cb}),setPressed(){}},NexusPerformance:{visibleTask(host,task){scheduled=task}}}};
+(async()=>{
+ vm.runInNewContext(source,context);
+ assert(get('ent-status').textContent.includes('Cached snapshot'));
+ assert.equal(get('ent-summary').children[0].children[1].textContent,'0');
+ await scheduled();
+ assert.equal(JSON.parse(store.get('nexus-entertainment-snapshot-v1')).generatedAt,newTime);
+ assert.equal(get('ent-summary').children[0].children[1].textContent,'1');
+ assert(get('ent-status').textContent.includes('Last collection'));
+ assert(get('ent-status').textContent.includes('Checked'));
+ assert.equal(writes,1);
+ await get('ent-refresh').onclick();
+ assert.equal(writes,1);assert(get('ent-status').textContent.includes('no newer collection'));
+ assert(calls.every(c=>c.url.startsWith(urls.data('entertainment','latest.json')+'?refresh=')&&c.opts.cache==='no-store'));
+ assert.notEqual(calls[0].url,calls[1].url);
+ next=old;await get('ent-refresh').onclick();assert(get('ent-status').textContent.includes('Refresh unavailable'));assert.equal(writes,1);
+ next={version:0};await get('ent-refresh').onclick();assert.equal(writes,1);
+ fail=true;await get('ent-refresh').onclick();assert.equal(writes,1);assert.equal(get('ent-summary').children[0].children[1].textContent,'1');
+ assert(!get('ent-refresh').disabled);
+ console.log('Entertainment refresh bypasses stale URL cache, renders newer data and preserves valid snapshot on unchanged, older, invalid and failed responses');
+})().catch(e=>{console.error(e);process.exitCode=1});
