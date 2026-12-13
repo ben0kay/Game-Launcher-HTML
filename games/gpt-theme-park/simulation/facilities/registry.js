@@ -2,7 +2,8 @@
 
 const ParkFacilityRegistry=(()=>{
  const required=['find','records','describe','sync','admit','cancel','protects'];
- function create({eligible=()=>true}={}){
+ function create({eligible=()=>true,resolveOperational}={}){
+  if(resolveOperational!==undefined&&typeof resolveOperational!=='function')throw new TypeError('Invalid operational resolver');
   const providers=new Map();
   function register(provider){
    const id=provider?.id;
@@ -13,6 +14,8 @@ const ParkFacilityRegistry=(()=>{
    }
    if(provider.protectsBatch!==undefined&&typeof provider.protectsBatch!=='function')
     throw new TypeError('Facility provider '+id+' has invalid protectsBatch');
+   if(provider.operational!==undefined&&(typeof provider.operational!=='function'||!resolveOperational))
+    throw new TypeError('Facility provider '+id+' has invalid operational hook or missing resolver');
    providers.set(id,provider);
   }
   function lookup(id,providerId){
@@ -29,8 +32,15 @@ const ParkFacilityRegistry=(()=>{
   function descriptor(provider,record){
    const facility=provider.describe(record);
    const allowed=eligible(facility);
-   return {...facility,available:allowed&&facility.available,...(!allowed?{eligible:()=>false}:{}),
-    providerId:provider.id,state:!allowed||!facility.available?'unavailable':facility.busy?'busy':'available'};
+   const available=allowed&&facility.available;
+   // A/B: expose the shared observation without overriding the legacy provider
+   // availability or invoking admission, capacity, movement or cancellation.
+   const operational=provider.operational?resolveOperational(facility.build??record.build,{
+    ...provider.operational(record,facility),admissionAllowed:!!available
+   }):undefined;
+   return {...facility,available,...(!allowed?{eligible:()=>false}:{}),
+    ...(operational?{operational}:{}),providerId:provider.id,
+    state:!available?'unavailable':facility.busy?'busy':'available'};
   }
   function get(id,providerId){
    const match=lookup(id,providerId);

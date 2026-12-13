@@ -738,7 +738,9 @@ The existing building, scenery, public path, queue, custom track, relocation, la
 
 ### CORE-13 — Shared operational state
 
-**Planned** · `core-13`
+**Implemented foundation — A/B only; C/D planned** · `core-13`
+
+CORE-13A/B — implemented foundation: `simulation/facilities/operational-state.js` owns shared shutdown flags and status precedence. `ParkModel.operationalState(build, inputs)` resolves construction, down reasons, cached connectivity, readiness, closing, boolean specialist checks and admission blockers. Unknown connectivity, ongoing work and exit permissions remain null; closure never implies unsafe exit. Facility providers may opt into `operational(record, descriptor)`; the registry adds a fresh `operational` observation for the four existing provider families without changing legacy `available`, busy, eligible, state, admit, cancel or protection behavior. CORE-12 is not yet delivered at this baseline: consume its cached access facts later, never add another path search. CORE-13C remains migration of live consumers and specialist admission/evacuation checks, including staff welfare/research/repair/retrofit; CORE-13D remains inspector consolidation and full decision/closure/refund/device parity. Do not replace provider-owned admissions or exits with one boolean, change saved fields, or mark CORE-13 complete on A/B alone.
 
 - Extend ParkModel buildingState, isDown/downReasons and the existing facility provider contract with shared readiness/availability resolution for construction, manual closure, breakdown, hazard, retrofit and connectivity. Reuse CORE-12 access results; let providers declare specialist checks such as staffing, queue setup and evacuation.
 - Consolidate duplicate availability checks and descriptor logic without flattening distinct admission, closing, occupied-exit or construction semantics. Preserve all existing status labels, safe closure order, reservation cancellation, inspector behavior and rendering hoarding.
