@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.246
+# GPT Theme Park — v0.5.247
+
+FOUND-02 foundation: `rendering/crowd.js` compares stable person identity during its existing visibility traversal and prunes CPU/GPU template caches only when population membership changes, including same-ID replacement. POV hides the subject without removing its cache membership. Avoid unchanged LOD history writes, unprofiled tier counters and all-GPU fallback scans. `gpu-crowd.js` resolves cached packed entries once and stores frame instance pairs in existing page arrays rather than allocating per-person objects. Preserve exact templates, page order, CPU packing modes, fallback, LOD and atlas limits. Profiler report adds `crowdBreakdownMs` (nested, not additional frame time), `crowdPopulationChanges` and `gpuPrunePasses`; warmed stable frames should report zero prune passes. No new cache or scheduling layer. Controlled actual 5,000-person before/after measurement and real browser/device verification pending.
 
 Park Guide shortcut: title-screen and in-park buttons reference the same open-book SVG symbol.
 

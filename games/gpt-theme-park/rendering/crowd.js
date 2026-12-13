@@ -35,9 +35,9 @@ const ParkCrowdRenderer=(()=>{
  let crowdData=new Float32Array(0),crowdBytes=new Uint8Array(0);
  // Keep the same float layout, triangle order, colors and seated basis as the
  // reference path. Cache walking weights against the actual immutable CPU template.
- const weightCache=new WeakMap(),people=[],templates=[],active=new Set();
+ const weightCache=new WeakMap(),people=[],templates=[],active=new Map();
  let lodHistory=new WeakMap(),lodCursor=0,lodPending=0;
- function clear(){characterTemplates.clear();lodHistory=new WeakMap();lodCursor=lodPending=0;}
+ function clear(){characterTemplates.clear();active.clear();people.length=templates.length=0;lodHistory=new WeakMap();lodCursor=lodPending=0;}
  function weights(t,scale){
   let cached=weightCache.get(t);if(cached?.scale===scale)return cached.data;
   const data=new Float64Array(t.length/vertexStride),limit=.48*scale;
@@ -120,17 +120,22 @@ const ParkCrowdRenderer=(()=>{
    }
   }
  }
- function upload(guests,animate,directional,prof,optimized=true,frustum=null,gpu=null,lod=null){
-  const mark=prof?.mark();
-  people.length=0;templates.length=0;active.clear();let count=0,eligible=0,culled=0;
+ function upload(guests,animate,directional,prof,optimized=true,frustum=null,gpu=null,lod=null,hiddenId=null){
+  const mark=prof?.mark(),visibilityMark=prof?.mark();
+  people.length=0;templates.length=0;let count=0,eligible=0,culled=0;
+  let changed=active.size!==guests.length;
   for(const g of guests){
-   active.add(g.id);if(!visibleGuest(g))continue;
+   if(!changed&&active.get(g.id)!==g)changed=true;
+   if(g.id===hiddenId||!visibleGuest(g))continue;
    eligible++;if(!inView(g,frustum)){culled++;continue}
    people.push(g);
   }
   // Retain off-screen and temporarily hidden guests; prune only departures.
-  characterTemplates.prune(active);
-  const lodCounts=[0,0,0],lodTriangles=[0,0,0];
+  // Compare the existing membership map while collecting visible people.
+  // Cache pruning is lifecycle work, not camera or animation work.
+  if(changed){active.clear();for(const g of guests)active.set(g.id,g);characterTemplates.prune(active);prof?.count('crowdPopulationChanges',1)}
+  prof?.end('crowdVisibility',visibilityMark);
+  const templateMark=prof?.mark(),lodCounts=prof?[0,0,0]:null,lodTriangles=prof?[0,0,0]:null;
   const limit=lod?.advance===false?0:lodTransitionLimit;
   let switched=0,pending=0,nextCursor=lodCursor;
   const total=people.length,start=total?lodCursor%total:0;
@@ -147,10 +152,10 @@ const ParkCrowdRenderer=(()=>{
      else{detail=previous;pending++}
     }
    }
-   lodHistory.set(g,detail);
-   const t=guestTemplate(g,detail),triangles=t.length/vertexStride/3;
-   const i=detail==='high'?0:detail==='medium'?1:2;
-   lodCounts[i]++;lodTriangles[i]+=triangles;templates[index]=t;count+=t.length/vertexStride*gpuStride;
+   if(previous!==detail)lodHistory.set(g,detail);
+   const t=guestTemplate(g,detail);
+   if(prof){const i=detail==='high'?0:detail==='medium'?1:2;lodCounts[i]++;lodTriangles[i]+=t.length/vertexStride/3}
+   templates[index]=t;count+=t.length/vertexStride*gpuStride;
   }
   if(lod?.advance!==false){lodCursor=nextCursor;lodPending=pending;}
   prof?.count('lodTransitions',switched);prof?.count('lodPending',pending);
@@ -159,19 +164,21 @@ const ParkCrowdRenderer=(()=>{
   }
   prof?.count('eligiblePeople',eligible);prof?.count('culledPeople',culled);
   prof?.count('visiblePeople',people.length);prof?.count('characterTriangles',count/gpuStride/3);
+  prof?.end('crowdTemplates',templateMark);
   if(gpu){
-   const gpuMark=prof?.mark(),accepted=gpu.prepare(people,templates,active,animate,prof);prof?.end('gpuPrepare',gpuMark);
+   const gpuMark=prof?.mark(),accepted=gpu.prepare(people,templates,active,animate,prof,changed);prof?.end('gpuPrepare',gpuMark);
+   const fallbackMark=prof?.mark();
    let kept=0;count=0;
-   for(let i=0;i<people.length;i++)if(!accepted.has(people[i])){people[kept]=people[i];templates[kept]=templates[i];count+=templates[i].length/vertexStride*gpuStride;kept++}
-   people.length=templates.length=kept;
+   if(accepted.size!==people.length)for(let i=0;i<people.length;i++)if(!accepted.has(people[i])){people[kept]=people[i];templates[kept]=templates[i];count+=templates[i].length/vertexStride*gpuStride;kept++}
+   people.length=templates.length=kept;prof?.end('crowdFallback',fallbackMark);
   }
   prof?.count('cpuInstances',people.length);
   if(!count){if(mesh)mesh.count=0;prof?.end('crowd',mark);return mesh??null}
-  guests=people;
+  const packMark=prof?.mark();guests=people;
   if(crowdData.length<count){crowdData=new Float32Array(Math.max(count,crowdData.length*2,1024));crowdBytes=new Uint8Array(crowdData.buffer)}
   if(optimized)packOptimized(guests,templates,animate,directional);else packOriginal(guests,templates,animate,directional);
   if(!mesh)mesh={buffer:createBuffer(),count:0};
-  prof?.end('crowd',mark);
+  prof?.end('crowdPack',packMark);prof?.end('crowd',mark);
   const uploadMark=prof?.mark();bufferUpload(mesh.buffer,crowdBytes.subarray(0,count*4),usage);prof?.end('crowdUpload',uploadMark);
   mesh.count=count/gpuStride;
   return mesh;

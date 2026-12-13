@@ -2,12 +2,13 @@
 // Optional CPU instrumentation. No GPU synchronization or saved settings.
 const ParkPerformance=(()=>{
  const keys=['visitors','activities','staff','research','hud','scene','crowd','crowdUpload','gpuPrepare','gpuDraw','gpuInstanceUpload','shadows','thoughts','overlays'];
- const labels={visitors:'Visitor logic',activities:'Activity / ride sim',staff:'Staff sim',research:'Research',hud:'HUD / inspectors',scene:'World rendering (CPU)',crowd:'Crowd CPU geometry',crowdUpload:'Crowd upload (CPU)',gpuPrepare:'GPU template/instance prep',gpuDraw:'GPU draw submission (CPU)',gpuInstanceUpload:'Instance upload (CPU)',shadows:'Shadows (CPU)',thoughts:'Thought bubbles',overlays:'Other overlays',other:'Other frame work'};
+ const breakdownKeys=['crowdVisibility','crowdTemplates','crowdFallback','crowdPack','gpuPrune','gpuGroup','gpuAssign'];
+ const labels={visitors:'Visitor logic',activities:'Activity / ride sim',staff:'Staff sim',research:'Research',hud:'HUD / inspectors',scene:'World rendering (CPU)',crowd:'Crowd shared prep / CPU geometry',crowdUpload:'Crowd upload (CPU)',gpuPrepare:'GPU template/instance prep',gpuDraw:'GPU draw submission (CPU)',gpuInstanceUpload:'Instance upload (CPU)',shadows:'Shadows (CPU)',thoughts:'Thought bubbles',overlays:'Other overlays',other:'Other frame work'};
  const flagLabels={simulation:'Visitor + ride simulation',crowd:'People rendering',walking:'Walking animation',shadows:'People contact shadows',thoughts:'Thought bubbles',rides:'Moving ride meshes',optimizedCrowd:'Optimized CPU crowd (uncheck = original)',offscreenCulling:'Off-screen culling',gpuCrowd:'GPU crowd rendering',optimizedGpuBatching:'Optimized GPU batching (uncheck = original)',characterLOD:'Character LOD (uncheck = full detail)',worldLOD:'Automatic world LOD (buildings & scenery)',randomRoutes:'Randomized shortest routes'};
  const gpuBudget=typeof module!=='undefined'?require('../rendering/gpu-crowd.js'):ParkGpuCrowd;
  const defaultBudgetMiB=gpuBudget.BUDGET/1048576;
  const freshFlags=()=>({...Object.fromEntries(Object.keys(flagLabels).map(k=>[k,k!=='worldLOD'])),gpuAtlasBudgetMiB:defaultBudgetMiB,gpuAtlasPageSize:gpuBudget.DESKTOP_PAGE_SIZE});
- const empty=()=>Object.fromEntries(keys.map(k=>[k,0]));
+ const empty=()=>Object.fromEntries([...keys,...breakdownKeys].map(k=>[k,0]));
  function summarize(samples,elapsed){
   const n=samples.length,submissions=samples.filter(s=>s.drawn),drawn=[];
   const callbackTimes=new Set(),renderTimes=new Set();
@@ -31,6 +32,7 @@ const ParkPerformance=(()=>{
    maxFrameMs:intervals.length?round(intervals.at(-1)):null,peakUploadMiB:round(samples.reduce((max,s)=>Math.max(max,s.uploadBytes??0),0)/1048576),
    placementEvents:placementEvents.map(e=>({kind:e.kind,ms:round(e.ms),stages:Object.fromEntries(Object.entries(e.stages).map(([k,v])=>[k,round(v)]))})),placementRebuilds:rebuilds,thoughtCandidatesPerFrame:round(avg(samples,s=>s.thoughtCandidates??0)),thoughtProjectionsPerFrame:round(avg(samples,s=>s.thoughtProjections??0)),thoughtVisible:latest?.thoughtVisible??0,thoughtActive:latest?.thoughtActive??0,staticChunks:latest?.staticChunks??0,staticChunksRebuilt:sum(samples,s=>s.staticChunksRebuilt??0),staticChunksRemoved:sum(samples,s=>s.staticChunksRemoved??0),staticChunksPeakRebuilt:samples.reduce((max,s)=>Math.max(max,s.staticChunksRebuilt??0),0),staticProfileChunksRebuilt:sum(samples,s=>s.staticProfileChunksRebuilt??0),staticProfileChunksPeakRebuilt:samples.reduce((max,s)=>Math.max(max,s.staticProfileChunksRebuilt??0),0),staticProfileChunksPending:latest?.staticProfileChunksPending??0,
    timingsMs:Object.fromEntries(Object.entries({...values,other}).map(([k,v])=>[k,round(v)])),
+   crowdBreakdownMs:Object.fromEntries(breakdownKeys.map(k=>[k,round(avg(samples,s=>s.times[k]??0))])),crowdPopulationChanges:sum(samples,s=>s.crowdPopulationChanges??0),gpuPrunePasses:sum(samples,s=>s.gpuPrunePasses??0),
    people:latest?.people??0,eligiblePeople:latest?.eligiblePeople??0,culledPeople:latest?.culledPeople??0,visiblePeople:latest?.visiblePeople??0,characterTriangles:latest?.characterTriangles??0,
    lodHighPeople:latest?.lodHighPeople??0,lodMediumPeople:latest?.lodMediumPeople??0,lodLowPeople:latest?.lodLowPeople??0,
    lodTransitions:sum(samples,s=>s.lodTransitions??0),lodMaxTransitionsPerFrame:samples.reduce((max,s)=>Math.max(max,s.lodTransitions??0),0),lodPending:latest?.lodPending??0,

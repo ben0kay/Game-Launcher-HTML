@@ -67,7 +67,7 @@ const ParkGpuCrowd=(()=>{
  }
  function create(gl,buffers,{vertexStride=10,budget=BUDGET,worldVertex,worldFragment}={}){
   let ext=null,maxSize=0,program=null,loc=null,instanceBuffer=null,atlasBytes=0,failed=false,validated=false,enhanced=false,rows=2,frame=0;
-  const groups=new Map(),accepted=new Set(),candidates=new Map(),batches=[],visibleTemplates=new Set();
+  const groups=new Map(),accepted=new Set(),candidates=new Map(),batches=[],visibleTemplates=new Set(),resolved=[];
   let instances=new Float32Array(0),scratch=new Float32Array(0);
   let consolidated=false,packing=false,pageSize=PAGE_SIZE,compactionMoves=0;
   function initialize(){
@@ -94,14 +94,14 @@ const ParkGpuCrowd=(()=>{
   function releasePage(page){gl.deleteTexture(page.texture);atlasBytes-=page.bytes}
   function clear(){
    for(const group of groups.values()){for(const page of group.pages)releasePage(page);buffers.releaseBuffer(group.index)}
-   groups.clear();candidates.clear();accepted.clear();visibleTemplates.clear();batches.length=0;atlasBytes=0;
+   groups.clear();candidates.clear();accepted.clear();visibleTemplates.clear();resolved.length=0;batches.length=0;atlasBytes=0;
    if(instanceBuffer){buffers.releaseBuffer(instanceBuffer);instanceBuffer=null}
    if(program){gl.deleteProgram(program);program=null}validated=false;
    instances=new Float32Array(0);scratch=new Float32Array(0);
   }
   function prune(active){
    for(const [n,g] of groups){
-    for(const [template,e] of g.entries)if(!active.has(e.id)){e.page.free.push(e.slot);e.page.used--;g.entries.delete(template)}
+    for(const [template,e] of g.entries)if(!active.has(e.id)||(typeof active.get==='function'&&active.get(e.id)!==e.guest)){e.page.free.push(e.slot);e.page.used--;g.entries.delete(template)}
     for(let i=g.pages.length-1;i>=0;i--)if(!g.pages[i].used){releasePage(g.pages[i]);g.pages.splice(i,1)}
     if(!g.pages.length){buffers.releaseBuffer(g.index);groups.delete(n)}
    }
@@ -169,7 +169,7 @@ const ParkGpuCrowd=(()=>{
    else page=group.pages.find(p=>p.free.length);
    page=page||newPage(group,remaining);if(!page)return null;
    const slot=uploadTemplate(group,page,t,prof);if(slot===null)return null;
-   e={page,slot,id:g.id};group.entries.set(t,e);if(packing)page.visible++;return e;
+   e={page,slot,id:g.id,guest:g};group.entries.set(t,e);if(packing)page.visible++;return e;
   }
   // Bounded maintenance: copy exact templates to existing pages, retaining old slots on failure.
   function compact(group,prof,limit){
@@ -186,38 +186,49 @@ const ParkGpuCrowd=(()=>{
    if(!source.used){releasePage(source);group.pages.splice(group.pages.indexOf(source),1)}
    return moved;
   }
-  function prepare(people,templates,active,animate,prof){
+  function prepare(people,templates,active,animate,prof,populationChanged=true){
    accepted.clear();batches.length=0;candidates.clear();visibleTemplates.clear();frame++;compactionMoves=0;
    if(!initialize()){prof?.count('gpuUnavailable',1);return accepted}
-   prune(active);
+   const pruneMark=prof?.mark();
+   if(populationChanged){prune(active);prof?.count('gpuPrunePasses',1)}
+   prof?.end('gpuPrune',pruneMark);
+   const groupMark=prof?.mark();
    for(const group of groups.values())for(const page of group.pages){page.people.length=0;page.visible=0}
    for(let i=0;i<people.length;i++){
     const g=people[i],t=templates[i],n=t.length/vertexStride;
     if(!supportedPose(g)||!Number.isInteger(n)||n<3||n>maxSize)continue;
     if(!candidates.has(n))candidates.set(n,[]);candidates.get(n).push(i);visibleTemplates.add(t);
    }
+   prof?.end('gpuGroup',groupMark);
+   const assignMark=prof?.mark();
    try{
     for(const [n,ids] of candidates){
      if(ids.length<2)continue;
      const group=groupFor(n);if(!group)continue;
      if(packing&&frame%30===0&&compactionMoves<COMPACT_LIMIT)compactionMoves+=compact(group,prof,COMPACT_LIMIT-compactionMoves);
      let missing=ids.length;
-     if(packing)for(const i of ids){const e=group.entries.get(templates[i]);if(e){e.page.visible++;missing--}}
+     // Resolve existing entries once. Only new templates need allocation.
+     if(packing)for(const i of ids){const e=group.entries.get(templates[i]);resolved[i]=e;if(e){e.page.visible++;missing--}}
      for(let j=0;j<ids.length;j++){
-      const i=ids[j],g=people[i],t=templates[i],cached=group.entries.has(t),e=entry(group,t,g,prof,packing?missing:ids.length-j);
-      if(packing&&!cached)missing--;if(e)e.page.people.push({g,slot:e.slot})
+      const i=ids[j],g=people[i],t=templates[i];
+      let e=packing?resolved[i]:undefined;
+      if(e)e.page.lastSeen=frame;
+      else{e=entry(group,t,g,prof,packing?missing:ids.length-j);if(packing)missing--}
+      if(e)e.page.people.push(g,e.slot);
      }
-     for(const page of group.pages)if(page.people.length>=2){batches.push({group,page});for(const {g} of page.people)accepted.add(g)}
+     // Flat person/slot pairs reuse the page's existing array, avoiding one
+     // temporary object per instance. Preserve the same batch/instance order.
+     for(const page of group.pages)if(page.people.length>=4){batches.push({group,page});for(let i=0;i<page.people.length;i+=2)accepted.add(page.people[i])}
     }
    }catch(error){clear();failed=true;prof?.count('gpuUnavailable',1)}
-   finally{gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0)}
+   finally{resolved.length=0;gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,null);gl.activeTexture(gl.TEXTURE0);prof?.end('gpuAssign',assignMark)}
    prof?.count('gpuAtlasBytes',atlasBytes);prof?.count('gpuAtlasBudgetBytes',budget);prof?.count('gpuEnhanced',enhanced?1:0);prof?.count('gpuInstances',accepted.size);prof?.count('gpuBatches',batches.length);
    if(prof){
     let pages=0,slots=0,used=0,partial=0,singletons=0,visiblePages=0;
     const sizes=Object.create(null);
     for(const group of groups.values())for(const page of group.pages){
      const capacity=page.height/rows;
-     pages++;slots+=capacity;used+=page.used;if(page.free.length)partial++;if(page.people.length===1)singletons++;if(page.people.length)visiblePages++;
+     pages++;slots+=capacity;used+=page.used;if(page.free.length)partial++;if(page.people.length===2)singletons++;if(page.people.length)visiblePages++;
      sizes[capacity]=(sizes[capacity]??0)+1;
     }
     for(const size of PAGE_CAPACITIES)prof.count('gpuAtlasPages'+size,sizes[size]??0);
@@ -249,15 +260,15 @@ const ParkGpuCrowd=(()=>{
     gl.activeTexture(gl.TEXTURE1);
     let base=0;
     if(consolidated){
-     let needed=0;for(const {page} of batches)needed+=page.people.length*STRIDE;
+     let needed=0;for(const {page} of batches)needed+=page.people.length/2*STRIDE;
      ensureInstances(needed);let o=0;
-     for(const {page} of batches)for(const {g,slot} of page.people)o=writeInstance(instances,o,g,slot,animate);
+     for(const {page} of batches)for(let i=0;i<page.people.length;i+=2)o=writeInstance(instances,o,page.people[i],page.people[i+1],animate);
      uploadInstances(needed,prof);
     }
     let boundGroup=null;
     for(const {group,page} of batches){
-     const count=page.people.length,needed=count*STRIDE;
-     if(!consolidated){ensureInstances(needed);let o=0;for(const {g,slot} of page.people)o=writeInstance(instances,o,g,slot,animate);uploadInstances(needed,prof)}
+     const count=page.people.length/2,needed=count*STRIDE;
+     if(!consolidated){ensureInstances(needed);let o=0;for(let i=0;i<page.people.length;i+=2)o=writeInstance(instances,o,page.people[i],page.people[i+1],animate);uploadInstances(needed,prof)}
      gl.bindTexture(gl.TEXTURE_2D,page.texture);gl.uniform2f(loc.uAtlasSize,group.n,page.height);
      if(!consolidated||boundGroup!==group){
       gl.bindBuffer(gl.ARRAY_BUFFER,group.index);gl.enableVertexAttribArray(loc.aVertex);gl.vertexAttribPointer(loc.aVertex,1,gl.FLOAT,false,4,0);ext.vertexAttribDivisorANGLE(loc.aVertex,0);boundGroup=group;

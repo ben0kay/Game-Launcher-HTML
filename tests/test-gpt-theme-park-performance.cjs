@@ -56,3 +56,6 @@ assert.equal(batching.gpuVisitorsPerBatch,4);assert.equal(batching.gpuAtlasOccup
 
 const distribution=P.summarize([{now:0,drawn:true,times:{},cpu:1,gpuAtlasPages8:2,gpuAtlasPages128:3}],10);
 assert.equal(distribution.gpuAtlasPageDistribution[8],2);assert.equal(distribution.gpuAtlasPageDistribution[128],3);assert.equal(distribution.gpuAtlasPageDistribution[64],0);
+
+const substage=P.summarize([{now:0,drawn:true,times:{crowd:5,gpuPrepare:2,crowdVisibility:1,crowdTemplates:1.5,crowdFallback:.5,gpuPrune:.1,gpuGroup:.4,gpuAssign:1.5},cpu:5,crowdPopulationChanges:1,gpuPrunePasses:1}],10);
+assert.equal(substage.timingsMs.crowd,3);assert.equal(substage.timingsMs.other,0);assert.equal(substage.crowdBreakdownMs.crowdTemplates,1.5);assert.equal(substage.crowdBreakdownMs.gpuAssign,1.5);assert.equal(substage.gpuPrunePasses,1);

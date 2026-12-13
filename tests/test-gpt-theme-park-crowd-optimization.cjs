@@ -22,3 +22,17 @@ people[0].hidden=false;a.r.upload(people,true,false,null,true);assert.equal(buil
 people.splice(0,1);a.r.upload(people,true,false,null,true);
 a.r.clear();a.r.upload(people,true,false,null,true);assert.equal(builds,oldBuilds+people.length);
 console.log('Optimized crowd packed-byte parity, seat bases, lighting, walking and cache lifecycle passed.');
+
+// Stable population skips full template-cache pruning, but ID reuse and hidden POV remain safe.
+let prunePasses=0;const lifecycleTemplates={create(){const cache=new Map();return {guestTemplate(g){if(!cache.has(g.id))cache.set(g.id,new Float32Array(30).fill(g.x));return cache.get(g.id)},prune(active){prunePasses++;for(const [id] of cache)if(!active.has(id))cache.delete(id)},clear(){cache.clear()}}}};
+const lifecycle=C.create({createBuffer:()=>({}),bufferUpload(){}},0,{},lifecycleTemplates,B);
+const population=people.slice(0,3),changes=[];let seen=[];
+const fakeGpu={prepare(people,templates,active,animate,prof,changed){changes.push(changed);seen=[...active.values()];return new Set(people)}};
+lifecycle.upload(population,false,false,null,true,null,fakeGpu);assert.equal(prunePasses,1);
+for(let i=0;i<10;i++)lifecycle.upload(population.slice(),false,false,null,true,null,fakeGpu);
+assert.equal(prunePasses,1);assert.equal(changes.filter(Boolean).length,1);
+lifecycle.upload(population,false,false,null,true,null,fakeGpu,null,population[0].id);assert.equal(seen.length,3);assert.equal(prunePasses,1);
+population[0]={...population[0]};lifecycle.upload(population,false,false,null,true,null,fakeGpu);assert.equal(prunePasses,2);assert.equal(seen[0],population[0]);
+population.pop();lifecycle.upload(population,false,false,null,true,null,fakeGpu);assert.equal(prunePasses,3);
+lifecycle.clear();lifecycle.upload(population,false,false,null,true,null,fakeGpu);assert.equal(prunePasses,4);
+console.log('FOUND-02 membership changes, stable frames, POV exclusion and reset passed.');

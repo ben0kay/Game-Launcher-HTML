@@ -30,7 +30,7 @@ const ParkCharacterTemplates=(()=>{
   }
   const data=new Float32Array(verts);verts=[];cached[cacheKey]=data;return data;
  }
- function prune(active){for(const id of guestTemplates.keys())if(!active.has(id))guestTemplates.delete(id)}
+ function prune(active){for(const [id,cached] of guestTemplates)if(!active.has(id)||(typeof active.get==='function'&&active.get(id)!==cached.guest))guestTemplates.delete(id)}
  function clear(){guestTemplates.clear()}
   return {guestTemplate,cache:guestTemplates,prune,clear};
  }

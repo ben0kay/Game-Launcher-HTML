@@ -42,3 +42,10 @@ assert(counts.lodTransitions<=C.lodTransitionLimit);
 batch.upload(many,false,false,prof,true);assert.equal(counts.lodHighPeople,many.length);assert(!batch.transitioning());
 batch.clear();assert(!batch.transitioning());
 console.log('Bounded round-robin LOD transitions, immediate protected detail and fallback pass verified.');
+
+// Object identity is authoritative for template lifetime, even with reused numeric IDs.
+const identity=T.create(G),prior=identity.guestTemplate(g),replacement={...g};
+identity.prune(new Map([[g.id,replacement]]));assert.equal(identity.cache.size,0);
+assert.notEqual(identity.guestTemplate(replacement),prior);
+identity.prune(new Map([[g.id,replacement]]));assert.equal(identity.cache.size,1);
+console.log('FOUND-02 template identity pruning passed.');

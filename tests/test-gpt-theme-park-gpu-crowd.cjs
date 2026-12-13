@@ -122,3 +122,15 @@ assert.equal(atlas.accepted,0);assert.equal(failedAtlas.atlasBytes,0);failedAtla
 const capped=G.create(smallGl,buffers,{...B,worldVertex:world.vertex,worldFragment:world.fragment});capped.configure(true);capped.setBatchOptions({pack:true,pageCapacity:256});
 atlas=measureAtlas(capped,stream,streamMeshes,allIds);assert.equal(atlas.gpuAtlasPageCapacity,32);assert.equal(atlas.accepted,200);assert(atlas.gpuAtlasPages32>0);capped.clear();
 console.log('FOUND-01 progressive allocation, capacity histogram, zoom reuse, memory and texture bounds, allocation fallback and reset passed.');
+
+// Identity-based removal of replaced visitors even if the numeric ID is reused.
+const life=G.create(fake,buffers,B);life.setBatchOptions({singleUpload:true,pack:true,pageCapacity:128});
+const members=[g(900),g(901)],memberMeshes=[t(0),t(1)],membership=new Map(members.map(g=>[g.id,g]));
+let lifeStats=measureAtlas(life,members,memberMeshes,membership);assert.equal(lifeStats.gpuAtlasUsedSlots,2);
+const previousUploadCount=textureUploads.length,pruneCounts={},lprof={mark:()=>0,end(){},count(k,v){pruneCounts[k]=(pruneCounts[k]??0)+v}};
+for(let i=0;i<10;i++)assert.equal(life.prepare(members,memberMeshes,membership,true,lprof,false).size,2);
+assert.equal(textureUploads.length,previousUploadCount);assert.equal(pruneCounts.gpuPrunePasses??0,0);
+members[0]=g(900,{x:9});memberMeshes[0]=t(9);membership.set(900,members[0]);
+lifeStats=measureAtlas(life,members,memberMeshes,membership);assert.equal(lifeStats.gpuAtlasUsedSlots,2);assert.equal(lifeStats.accepted,2);assert.equal(textureUploads.length,previousUploadCount+1);
+assert.equal(life.draw(view,100,100,[1,1,1],true,prof,restore).drawCalls,1);life.clear();
+console.log('FOUND-02 stable GPU membership, replaced identity, flat instance pairs and exact upload reuse passed.');
