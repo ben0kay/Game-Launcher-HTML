@@ -46,7 +46,7 @@ vm.runInNewContext(read('park-sw.js'), {
   },
   caches: {
     async open() { return cache; },
-    async keys() { return ['gpt-theme-park-offline-old', 'ben-kitchen-old']; },
+    async keys() { return ['gpt-theme-park-offline-old', 'ben-kitchen-old', 'nexus-pwa:theme-park:'+encodeURIComponent(scope)+':old', 'nexus-pwa:theme-park:'+encodeURIComponent(scope.replace('/Game-Launcher-HTML/','/Nexus/'))+':old']; },
     async delete(name) { deleted.push(name); }
   },
   fetch() { throw Error('Network is offline'); }
@@ -64,7 +64,7 @@ async function run() {
     assert(stored.has(new URL(asset, scope).href), 'Missing offline asset ' + asset);
   }
   await lifecycle('activate');
-  assert.deepEqual(deleted, ['gpt-theme-park-offline-old']);
+  assert.deepEqual(deleted, ['nexus-pwa:theme-park:'+encodeURIComponent(scope)+':old']);
   assert(claimed);
   const request = (url, mode) => {
     let response;
