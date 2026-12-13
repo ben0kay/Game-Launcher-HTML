@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.219
+# GPT Theme Park — v0.5.220
+
+Major Plan 1 — Code Organization & Structure: ORG-01–05 are planned in ROADMAP.md and Arcade Ideas under a new stable path. The original plan remains retired. File relocation precedes small model/app extractions, with per-phase behavioral parity and dependency/offline checks. No game code or mechanics changed by adding this plan.
 
 Original expansion retirement: the initial Living Theme Park plan is no longer an active Ideas path. Its implemented foundations are summarized in ROADMAP.md. OPS-08 now owns entrance fees and finances; Plan 5 Ideas 22 and 23 own transport and themed collections; Plan 6 MUSIC-04 owns soundtrack content and ambient audio. Preserve existing registry and payment systems, surviving phase IDs, saves, tests and Plan 2/3/5/6/7/9 numbering. No duplicate implementation prompts.
 

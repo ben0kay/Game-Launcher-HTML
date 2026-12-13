@@ -18,6 +18,81 @@ References: https://www.gamespot.com/articles/theme-park-world-ready-to-amuse/11
 
 The original Living Theme Park development plan is retired. The title/menu, navy UI, responsive camera, path/queue/building placement, Skyloop and Splash Ride, visitor and road-arrival foundations, land expansion, scenery collections, public-paving compatibility, scenery randomization/rows, clock-driven lighting, saves and installable portrait/offline shell are established. Preserve their stable asset IDs, placement, saves and working behavior; do not reimplement them. Detailed visitor work belongs to Plan 2, research/staff/economy to Plan 3, attraction/transport/POV content to Plan 5, visuals/audio to Plan 6, architecture/save verification to Plan 7 and performance to Plan 9. Device and browser verification remains part of those active plans. The original detailed phase history remains in Git.
 
+## Major Plan 1 — Code Organization & Structure
+
+**Planned — 5 phases (ORG-04 has 4 subphases)** · `gpt-park-code-organization`
+
+Five behavior-preserving technical passes to organize legacy root files, gradually simplify the model and app facades, and verify identical gameplay, visuals, saves, performance and offline behavior. No new features, tuning or engine rewrite. Builds on completed CORE/VIS foundations.
+
+The original Living Theme Park plan remains retired. This is a new path with new stable IDs; it does not reuse old completion keys. CORE (Plan 7), completed VIS and active PERF/GFX retain their existing ownership. Execute ORG phases in order; each phase must preserve behavior independently.
+
+### Shared instructions for every ORG phase
+
+Build upon the existing game rather than recreating it. This is strictly a behavior-preserving code organization pass, not a gameplay, visual, balance, feature or performance redesign. Preserve all existing functionality, public interfaces, asset IDs, save formats, settings, controls, deterministic/random sequences, timing, cache invalidation, draw order and desktop/mobile/offline behavior. Reuse existing folders and modules; do not introduce a bundler, framework, parallel engine, arbitrary file-size targets or speculative abstractions. Implement only the selected phase; inspect latest main and dependencies first, use small reviewable changes, and record actual tests and unresolved verification.
+
+### ORG-01 — Simulation & track file relocation
+
+**Planned** · `gpt-park-org-01`
+
+- Inventory all current root files and their browser, CommonJS, test, documentation, asset and offline references before moving anything. Move existing modules unchanged except required paths: visitors.js and needs.js to simulation/visitors/; staff.js to simulation/staff/; rides.js to simulation/rides/; shops.js, facilities.js and carnival.js to simulation/facilities/; transport.js to simulation/transport/; track.js and track-core.js to simulation/tracks/; coaster.js to assets/tracks/. Reuse existing destinations and adjust only if the latest code establishes a better existing owner.
+- Preserve Park* globals, exports, signatures, dependency order, RNG call order, navigation/queue logic, authored track geometry, save fields and timings. Update every inbound and outbound relative import, test harness, index.html script URL, park-sw.js precache, versioned references and documentation. Do not leave duplicate executable implementations or add new runtime layers.
+- Run the existing simulation, track, facility, staff, save and offline dependency regressions and node core/check.cjs; compare seeded pre/post simulation results and verify startup. Record any unavailable browser checks; no new mechanics or tuning.
+
+### ORG-02 — Rendering, audio, debug & UI file relocation
+
+**Planned** · `gpt-park-org-02`
+
+- After ORG-01, move path-fx.js and scene.js into rendering/; audio.js into audio/; debug.js into debug/; park-guide.js into ui/guide/; style.css and navy.css into ui/styles/. Preserve their existing code and interfaces except path adjustments. Keep app.js and model.js as stable root facades for now, and retain index.html, park-sw.js, park-install.js, manifest and required public resources at their stable paths.
+- Audit HTML, CSS url() and @import references, CommonJS/test paths, asset and sound loading, docs and service-worker precache. Preserve stylesheet order/specificity, script order, globals, audio URLs, WebGL resource ownership, shaders, render passes, caches, UI layout, input behavior and debug switches. Do not reformat CSS or revise appearance.
+- Compare identical before/after screenshots, mesh/vertex/draw metrics, audio and offline cold/warm startup where available; run node core/check.cjs and focused UI/render/audio tests. Confirm installation scope and existing saves remain unchanged.
+
+### ORG-03 — Model decomposition
+
+**Planned** · `gpt-park-org-03`
+
+- After relocations, audit model.js for independent ownership boundaries; preserve the ParkModel facade and CommonJS entry point. In small mechanical extractions, consider staff role/applicant data in assets/staff/, pure financial transactions in simulation/finance/, construction lifecycle in simulation/construction/, land ownership in simulation/land/, settings normalization in persistence/ and placement/world validation in simulation/placement/. Reuse existing owners where present; skip any extraction that would require redesign or create dependency cycles.
+- Keep all data, constants, validation order, mutation semantics, transaction atomicity, errors, save migration behavior, stable tile/asset IDs and return values unchanged. Preserve initialization order and RNG sequences; use explicit existing dependencies without adding per-tick allocations or new caches. Update all consumers, test loaders, precache and documentation.
+- Establish baseline fixtures and compare exact outputs before/after for construction, movement, demolition, finances, land, saves, settings and map restoration. Run focused regression tests and node core/check.cjs. Do not duplicate completed CORE registry work or implement missing gameplay.
+
+### ORG-04 — Application decomposition
+
+**Planned** · `gpt-park-org-04`
+
+- After ORG-03, keep app.js as a thin composition root and extract only cohesive existing responsibilities. Complete the subphases independently in order; preserve event registration order, closure/state ownership, public callbacks and all UI/game behavior. No new controls, settings, simulation or scheduler optimizations.
+- Before each extraction capture relevant baseline tests; after each update browser script order, CommonJS/test references, precache and documentation. Run focused regressions and node core/check.cjs. Stop if an extraction requires a behavioral change.
+
+#### ORG-04A — Input & gestures
+
+**Planned** · `gpt-park-org-04a`
+
+- Extract existing mouse, keyboard, touch and camera gesture wiring into ui/input/ where safe. Preserve pointer capture, ordering, default prevention, drag thresholds, focus, camera/placement gestures and desktop/mobile parity; reuse existing controllers. Test all input modes and cancellation.
+
+#### ORG-04B — Settings & HUD
+
+**Planned** · `gpt-park-org-04b`
+
+- Extract cohesive existing settings and HUD wiring into ui/settings/ and ui/hud/ or current feature owners. Preserve DOM IDs, exact presentation, preferences, storage keys, reduced-motion and audio behavior, update cadence, and event ordering. Test dialog lifecycle and saved settings.
+
+#### ORG-04C — Placement & persistence wiring
+
+**Planned** · `gpt-park-org-04c`
+
+- Extract existing placement coordination into ui/placement/ and save/load orchestration into persistence/ only where natural; reuse tool registry and map-slot modules. Preserve preview/commit parity, all purchase checks, refunds, cancellation, slot behavior, save compatibility and existing UI. Test build, move, demolish, track, queue, save and continue.
+
+#### ORG-04D — Runtime coordination
+
+**Planned** · `gpt-park-org-04d`
+
+- Extract cohesive frame scheduling and simulation coordination into runtime/ only if it can be moved mechanically. Preserve exact frame wake/idle rules, RAF scheduling, tick order, dt clamps, pause semantics, title rendering cadence, cache/revision ownership and profiler counters. Compare equivalent seeded state and profiler captures; avoid extra callbacks, allocations or background work.
+
+### ORG-05 — Dependency audit & behavior parity
+
+**Planned** · `gpt-park-org-05`
+
+- Verify the final folder inventory and document the public entry points and responsibility boundaries in README.md and relevant scoped AGENTS.md. Audit all relative paths, classic script dependency order, CommonJS exports, HTML/CSS URLs, tests, docs, service worker scope and precache/version alignment; add lightweight static regression checks where useful to prevent missing references or duplicate runtime modules. Keep public launch URLs, save keys and installed PWA scope intact.
+- Compare baseline and final seeded simulation, save round-trips, queue/ride/service/staff/research flows, construction, land, controls, screenshots and render metrics under equivalent settings. Verify desktop and portrait mobile, GPU/fallback, menu, debug, audio and offline cold/warm startup as tools permit. Run node core/check.cjs and relevant browser tests; report actual outcomes, benchmark variance and gaps, not inferred success.
+- Do not repeat completed CORE/VIS work or optimize as part of this plan; any discovered gameplay, visual or performance issue belongs in its owning plan unless it is a regression caused by ORG. Mark only verified phases implemented, retain stable IDs and keep each change independently reviewable/revertible.
+
 ## Major Plan 2 — Visitor Life, Families & All-Ages Park
 
 **In progress — 14 phases** · `gpt-park-visitor-life`
