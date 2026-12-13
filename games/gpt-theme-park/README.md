@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.199
+# GPT Theme Park — v0.5.200
+
+Ride animation and guest seating share the [ride-motion contract](docs/ride-motion.md). Each ride definition selects a motion ID.
 
 GFX-09B projects warm, soft-edged ground pools from garden lanterns and tall park lamps. Asset `groundLight` descriptors set radius (world units) and strength. `rendering/ground-lights.js` draws cached visible chunks at night, blending over grass and standard paving.
 

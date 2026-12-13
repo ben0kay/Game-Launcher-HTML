@@ -115,8 +115,8 @@ const ParkFerrisModels=(()=>{
   const makeRim=wheel=>ferrisRim(wheel,grand);
   function preview(b){
    const wheel=ParkModel.items[b.id].ride.wheel;
-   appendPose(()=>makeRim(wheel),ParkRides.wheelPose(b));
-   for(let i=0;i<wheel.cars;i++)appendPose(()=>ferrisCabin(wheelColors[i%4]),ParkRides.wheelPose(b,0,i));
+   appendPose(()=>makeRim(wheel),ParkRides.partPose(b,null,'rim'));
+   for(let i=0;i<wheel.cars;i++)appendPose(()=>ferrisCabin(wheelColors[i%4]),ParkRides.partPose(b,null,'cabin',i));
   }
   return {
    build({b,item,f,x,z,part}){
@@ -132,10 +132,10 @@ const ParkFerrisModels=(()=>{
     draw(mesh,b,r,tint){
      const key=getModelProfile().key;
      if(!cabins.has(key))cabins.set(key,wheelColors.map(color=>uploadCabin(()=>ferrisCabin(color))));
-     const models=cabins.get(key),angle=r?.angle||0;
-     mesh(rim,0,-1,0,undefined,tint,ParkRides.wheelPose(b,angle));
+     const models=cabins.get(key);
+     mesh(rim,0,-1,0,undefined,tint,ParkRides.partPose(b,r,'rim'));
      for(let i=0;i<ParkModel.items[b.id].ride.wheel.cars;i++){
-      mesh(models[i%4],0,-1,0,undefined,tint,ParkRides.wheelPose(b,angle,i));
+      mesh(models[i%4],0,-1,0,undefined,tint,ParkRides.partPose(b,r,'cabin',i));
      }
     }
    }

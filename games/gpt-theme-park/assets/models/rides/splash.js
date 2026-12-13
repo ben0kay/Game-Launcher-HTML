@@ -70,7 +70,7 @@ const ParkSplashModels=(()=>{
   motion:{
    prepare(upload){boat=upload(splashBoat)},
    draw(mesh,b,r,tint){
-    if(b.route&&r?.track)mesh(boat,0,-1,0,undefined,tint,ParkRides.trackPose(r));
+    if(b.route&&r?.track)mesh(boat,0,-1,0,undefined,tint,ParkRides.partPose(b,r,'boat'));
    }
   }
  }};

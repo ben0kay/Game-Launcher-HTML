@@ -873,6 +873,10 @@ The existing building, scenery, public path, queue, custom track, relocation, la
 - Extend the existing placement HUD and build-tool foundation into registered tool definitions with stable IDs and callbacks for preview, validation, commit, cancel/undo, rotation, input mode, status help and optional controls. Reuse the bottom-centre toolbar, existing input/gesture handling and shared build transactions rather than creating separate interfaces.
 - Migrate existing single-building, scenery, two-click path/queue, custom track, relocation, land and bulldoze tools in safe increments. Preserve costs, construction, confirmation, access protection, favorites, catalogue restoration and desktop/mobile controls. Add a test-only tool to demonstrate extensibility; no new terrain/water gameplay in this pass.
 
+### Shared ride motion
+
+**Implemented in v0.5.200.** Ride definitions select a motion ID. Existing spinners, observation wheels, radial-wave rides, coaster cars and custom-track boats share part and seat poses with rendering and guest POV. See the [ride-motion contract](docs/ride-motion.md).
+
 ### CORE-10 — Performance, compatibility & regression verification
 
 **Planned** · `core-10`

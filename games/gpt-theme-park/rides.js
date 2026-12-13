@@ -9,7 +9,8 @@ const ParkRides=(()=>{
  const QUEUE_SPACING=.775;
  const DEFAULT_DISPATCH_DELAY=10;
  const T=typeof ParkTrack!=='undefined'?ParkTrack:require('./track.js');
- const C=typeof ParkCoaster!=='undefined'?ParkCoaster:(typeof require==='function'?require('./coaster.js'):null);
+ const Motion=typeof ParkRideMotion!=='undefined'?ParkRideMotion:require('./simulation/rides/motion.js');
+ const {seat,partPose,trackPose,wheelPose,radialWavePose}=Motion;
  const center=p=>({x:p.x*2+1,z:p.z*2+1}),key=M.tileKey;
  function routeMap(net,root){return RouteChoice.build(net.distance.length,net.neighbors,[root]).next}
  function lane(q){
@@ -22,43 +23,6 @@ const ParkRides=(()=>{
   return {pts,length};
  }
  function sample(l,s){const a=l.pts;s=Math.max(0,Math.min(l.length,s));let i=1;while(i<a.length-1&&a[i].s<s)i++;const p=a[i-1],q=a[i],t=(s-p.s)/Math.max(.00001,q.s-p.s);return {x:p.x+(q.x-p.x)*t,z:p.z+(q.z-p.z)*t,heading:Math.atan2(q.x-p.x,q.z-p.z)}}
- function trackPose(r){return T.pose(r.track,r.phase==='running'?r.time/r.duration:0)}
- // Indexed wheels use the same local pose for renderer and riders. Gondolas stay upright.
- function wheelPose(b,angle=0,car=null){
-  const w=M.items[b.id].ride.wheel,f=M.footprint(b.id,b.x,b.z,b.rot),yaw=b.rot*Math.PI/2,c=Math.cos(yaw),s=Math.sin(yaw),a=angle+(car===null?0:car*2*Math.PI/w.cars),u=car===null?0:w.radius*Math.sin(a),v=car===null?0:-w.radius*Math.cos(a);
-  const side=car===null?[c*Math.cos(angle),Math.sin(angle),s*Math.cos(angle)]:[c,0,s],up=car===null?[-c*Math.sin(angle),Math.cos(angle),-s*Math.sin(angle)]:[0,1,0];
-  return {x:(f.x+f.w/2)*2+u*c,y:w.hub+v,z:(f.z+f.h/2)*2+u*s,side,up,forward:[-s,0,c]};
- }
- // Radial-wave pose: same transform for cached meshes, riders and previews.
- // Full turns and a smooth start/end envelope return every arm to its loading pose.
- function radialWavePose(b,def,time=0,arm=null,pod=false){
-  const w=def.radialWave,f=M.footprint(b.id,b.x,b.z,b.rot),t=Math.max(0,Math.min(1,time/def.duration));
-  const eased=t===1?0:t*t*(3-2*t),yaw=b.rot*Math.PI/2;
-  const centerX=(f.x+f.w/2)*M.TILE,centerZ=(f.z+f.h/2)*M.TILE;
-  if(arm===null){
-   const a=yaw+2*Math.PI*w.headTurns*eased,c=Math.cos(a),s=Math.sin(a);
-   return {x:centerX,y:w.hub,z:centerZ,side:[c,0,s],up:[0,1,0],forward:[-s,0,c]};
-  }
-  const phase=arm*2*Math.PI/w.arms,a=yaw+2*Math.PI*w.turns*eased+phase,c=Math.cos(a),s=Math.sin(a);
-  const ramp=Math.min(1,t*8,(1-t)*8),envelope=ramp*ramp*(3-2*ramp);
-  const pitch=w.maxPitch*envelope*(.5+.5*Math.sin(2*Math.PI*w.waves*t+phase));
-  const cp=Math.cos(pitch),sp=Math.sin(pitch),radius=w.root+(pod?w.length*cp:0);
-  return {x:centerX-s*radius,y:w.hub+(pod?w.length*sp:0),z:centerZ+c*radius,
-   side:[c,0,s],up:pod?[0,1,0]:[s*sp,cp,-c*sp],forward:pod?[-s,0,c]:[-s*cp,sp,c*cp]};
- }
- function seat(r,i){const slot=r.def.slots[i];
-  if(r.def.radialWave){
-   const p=radialWavePose(r.build,r.def,r.phase==='running'?r.time:0,slot.arm,true);
-   return {x:p.x+slot.x*p.side[0]+slot.z*p.forward[0],y:p.y+slot.y,z:p.z+slot.x*p.side[2]+slot.z*p.forward[2],
-    heading:Math.atan2(p.forward[0],p.forward[2]),rideBasis:{right:p.side,up:p.up,forward:p.forward}};
-  }
-  if(r.def.wheel){const p=wheelPose(r.build,r.angle,slot.car);return {x:p.x+slot.x*p.side[0]+slot.z*p.forward[0],y:p.y+slot.y,z:p.z+slot.x*p.side[2]+slot.z*p.forward[2],heading:-r.build.rot*Math.PI/2,rideBasis:{right:p.side,up:p.up,forward:p.forward}}}
-  if(r.track){
-   const p=trackPose(r);
-   const [x,y,z]=[p.x,p.y,p.z].map((v,i)=>v+p.forward[i]*slot.forward+p.side[i]*slot.lateral+p.up[i]*slot.y);
-   return {x,y,z,heading:Math.atan2(p.forward[0],p.forward[2]),rideBasis:{right:p.side,up:p.up,forward:p.forward}};
-  }
- if(r.def.kind==='coaster')return C.passenger(r.build,slot,r.phase==='running'?r.time/r.def.duration:0);const f=M.footprint(r.build.id,r.build.x,r.build.z,r.build.rot),a=r.build.rot*Math.PI/2+r.angle,c=Math.cos(a),s=Math.sin(a);return {x:(f.x+f.w/2)*2+slot.x*c-slot.z*s,z:(f.z+f.h/2)*2+slot.x*s+slot.z*c,y:slot.y,heading:(slot.heading??0)-a}}
  function create({random=Math.random}={}){
   let rides=new Map(),net=null,park=null;
   function sync(builds,network){
@@ -82,7 +46,7 @@ const ParkRides=(()=>{
     const r=previous?.build===b?previous:{id,phase:'loading',angle:0,time:0,sinceBoarding:0,queue:[],exiting:[],riders:[],cycles:0,get condition(){return M.condition(this.build)},revenue:0};
     const queueLane=q?.complete?lane(q):null;
     const queueCapacity=queueLane?Math.floor(queueLane.length/QUEUE_SPACING)+1:0;
-    Object.assign(r,{build:b,def,ready,track,duration,entryKey,exitKey,warnings,lane:queueLane,route:ready?routeMap(net,entryKey):null,queueCapacity});
+    Object.assign(r,{build:b,def,motion:Motion.resolve(b),ready,track,duration,entryKey,exitKey,warnings,lane:queueLane,route:ready?routeMap(net,entryKey):null,queueCapacity});
     if(r.track)for(const g of r.riders)Object.assign(g,seat(r,g.seat));
     next.set(id,r);
    }rides=next;
@@ -348,6 +312,6 @@ const ParkRides=(()=>{
   }
   return {sync,destination,join,tick,protects,protectsBatch,cancelApproach,price,open,canRide,canApproach,hasWalkUpSpace,setOpen,get rides(){return rides}};
  }
- return {create,lane,sample,seat,trackPose,routeMap,wheelPose,radialWavePose};
+ return {create,lane,sample,seat,trackPose,routeMap,partPose,wheelPose,radialWavePose};
 })();
 if(typeof module!=='undefined')module.exports=ParkRides;

@@ -1,6 +1,6 @@
 'use strict';
 const ParkCoasterModels=(()=>{
- function create(geo,ParkModel,ParkCoaster){
+ function create(geo,ParkModel,ParkCoaster,ParkRides){
  const {box,rod,sphere,cylinder,quad,tri,roof,disk,vertexCount,appendPose}=geo;
  // Static coaster assembly: twin rails, ties, lift, columns, station and parked train.
  // Skyloop visuals only: the authored track and all operational transforms stay in coaster.js.
@@ -127,13 +127,12 @@ const ParkCoasterModels=(()=>{
  return {coaster:{
   build:({x,z,part})=>coaster(x,z,part),
   preview(b){
-   for(let i=0;i<ParkCoaster.cars;i++)appendPose(coasterCar,ParkCoaster.pose(b,i,0),false);
+   for(let i=0;i<ParkCoaster.cars;i++)appendPose(coasterCar,ParkRides.partPose(b,null,'car',i),false);
   },
   motion:{
    prepare(upload){train=upload(coasterCar)},
    draw(mesh,b,r,tint){
-    const phase=r?.phase==='running'?r.time/r.def.duration:0;
-    for(let i=0;i<ParkCoaster.cars;i++)mesh(train,0,-1,0,undefined,tint,ParkCoaster.pose(b,i,phase));
+    for(let i=0;i<ParkCoaster.cars;i++)mesh(train,0,-1,0,undefined,tint,ParkRides.partPose(b,r,'car',i));
    }
   }
  }};

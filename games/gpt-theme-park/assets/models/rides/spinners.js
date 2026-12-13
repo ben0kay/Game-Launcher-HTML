@@ -42,8 +42,8 @@ const ParkSpinnerModels=(()=>{
    motion:{
     build:preview,
     draw(mesh,b,r,tint,instance){
-     const f=ParkModel.footprint(b.id,b.x,b.z,b.rot);
-     mesh(instance,0,-1,b.rot*Math.PI/2+(r?.angle||0),pivot(f),tint);
+     const pose=ParkRides.partPose(b,r,'platform');
+     mesh(instance,0,-1,pose.yaw,[pose.x,pose.z],tint);
     }
    }
   };
@@ -210,14 +210,14 @@ const ParkSpinnerModels=(()=>{
  function kraken(){
   const {appendPose,vertexCount}=geo;
   let upload;const templates=new Map();
-  function poses(b,def,time,emit){
-   emit('head',()=>krakenHead(def.radialWave),ParkRides.radialWavePose(b,def,time));
+  function poses(b,def,r,emit){
+   emit('head',()=>krakenHead(def.radialWave),ParkRides.partPose(b,r,'head'));
    for(let arm=0;arm<def.radialWave.arms;arm++){
-    emit('arm',()=>krakenArm(def.radialWave),ParkRides.radialWavePose(b,def,time,arm));
-    emit('pod',krakenPod,ParkRides.radialWavePose(b,def,time,arm,true));
+    emit('arm',()=>krakenArm(def.radialWave),ParkRides.partPose(b,r,'arm',arm));
+    emit('pod',krakenPod,ParkRides.partPose(b,r,'pod',arm));
    }
   }
-  function preview(b){const def=ParkModel.items[b.id].ride;poses(b,def,0,(_k,make,p)=>appendPose(make,p))}
+  function preview(b){const def=ParkModel.items[b.id].ride;poses(b,def,null,(_k,make,p)=>appendPose(make,p))}
   return {
    build({b,item,x,z,part}){
     if(part==='site'){krakenSite(x,z,item);return}
@@ -228,10 +228,10 @@ const ParkSpinnerModels=(()=>{
    motion:{
     prepare(make){upload=make},
     draw(mesh,b,r,tint){
-     const def=ParkModel.items[b.id].ride,time=r?.phase==='running'?r.time:0,key=def.radialWave.root+':'+def.radialWave.length;
+     const def=ParkModel.items[b.id].ride,key=def.radialWave.root+':'+def.radialWave.length;
      let parts=templates.get(key);
      if(!parts){parts={head:upload(()=>krakenHead(def.radialWave)),arm:upload(()=>krakenArm(def.radialWave)),pod:upload(krakenPod)};templates.set(key,parts)}
-     poses(b,def,time,(part,_make,p)=>mesh(parts[part],0,-1,0,undefined,tint,p));
+     poses(b,def,r,(part,_make,p)=>mesh(parts[part],0,-1,0,undefined,tint,p));
     }
    }
   };
