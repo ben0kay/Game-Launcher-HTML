@@ -445,3 +445,10 @@ body:has(#bulldoze[aria-pressed="true"]) #world.building:not(.dragging){cursor:u
 
 /* Compact menu-only update status; no change to in-park controls. */
 #park-update-status{max-width:340px;margin:8px 0 0;color:#a5d9f5;font-size:12px;line-height:1.4;overflow-wrap:anywhere}
+
+/* Compact native recruitment confirmation; keep both actions reachable on phones. */
+#assignment-prompt-dialog{box-sizing:border-box;width:min(420px,calc(100vw - 24px));max-height:90dvh;overflow:auto;padding:20px}
+#assignment-prompt-name{font-weight:800;color:#a7e5c8;margin:10px 0}
+#assignment-prompt-dialog .dialog-actions{flex-wrap:wrap;justify-content:stretch}
+#assignment-prompt-dialog .dialog-actions button{flex:1 1 145px;min-height:44px;white-space:normal}
+#assignment-prompt-yes:disabled{opacity:.45}

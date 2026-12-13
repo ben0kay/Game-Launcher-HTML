@@ -1,0 +1,17 @@
+'use strict';
+const assert=require('node:assert/strict');
+const B=require('../games/gpt-theme-park/simulation/visitors/behaviour-settings.js'),N=require('../games/gpt-theme-park/simulation/visitors/needs.js');
+const make=stage=>({id:1,stage,stamina:100,mood:80,hunger:0,thirst:0,toilet:0,elapsed:0,boredom:0,patience:100,personality:{staminaUse:1,recovery:1}});
+const near=(a,b)=>assert(Math.abs(a-b)<1e-8,`${a} != ${b}`);
+const visitor=make('wandering'),worker=make('staffWalking');
+N.tick(visitor,60,'walking');N.tick(worker,60);
+near(visitor.stamina,92.2);near(worker.stamina,85.6);
+const shop=make('wandering');N.tick(shop,60,'shopExit');near(shop.stamina,92.2);
+const idle=make('staffIdle');N.tick(idle,60);near(idle.stamina,100);
+const queue=make('wandering');N.tick(queue,60,'waiting');near(queue.stamina,88);
+const ride=make('wandering');N.tick(ride,60,'riding');near(ride.stamina,92.8);
+assert.equal(B.needProfiles.staffLab.staminaRate,-.35);assert.equal(B.needProfiles.staffResting.staminaRate,5);assert.equal(B.needProfiles.resting.staminaRate,1.2);
+const staggered=make('wandering'),metrics={calls:0,flushes:0,deferred:0};
+for(let i=0;i<600;i++)N.accumulateRoutine(staggered,.1,5,0,false,metrics,'walking');
+N.flushRoutine(staggered);near(staggered.stamina,visitor.stamina);
+console.log('Walking balance: both roles, shop exit, unchanged queue/ride/rest/work and staggered elapsed time passed.');

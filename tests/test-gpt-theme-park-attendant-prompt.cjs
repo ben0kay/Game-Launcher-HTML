@@ -1,0 +1,20 @@
+'use strict';
+const assert=require('node:assert/strict');
+const root='../games/gpt-theme-park/';
+const {createPrompt}=require(root+'ui/staff/assignment-selection.js');
+function element(){return {events:{},textContent:'',disabled:false,open:false,focus(){this.focused=true},addEventListener(id,fn){this.events[id]=fn},showModal(){this.open=true},close(){this.open=false}}}
+const dialog=element(),name=element(),detail=element(),yes=element(),no=element();
+let targets=[{}],chosen=[],skipped=[];
+const prompt=createPrompt({dialog,name,detail,yes,no,getTargets:()=>targets,onSelect:(...args)=>chosen.push(args),onSkip:(...args)=>skipped.push(args)});
+const worker={name:'Rose',stars:5,record:{}},context={recruitment:{}};
+prompt.open(worker,context);assert(dialog.open&&prompt.active&&yes.focused);assert.match(name.textContent,/Rose/);assert.match(detail.textContent,/1 reachable/);
+yes.events.click();assert(!dialog.open&&!prompt.active);assert.deepEqual(chosen,[[worker,context]]);
+prompt.open(worker,context);no.events.click();assert.deepEqual(skipped,[[worker,context]]);
+worker.record.assignment={owner:'1:2'};prompt.open(worker,context);assert.match(no.textContent,/Keep assignment/);
+let prevented=false;dialog.events.cancel({preventDefault(){prevented=true}});assert(prevented&&!dialog.open);assert(worker.record.assignment);
+targets=[];prompt.open(worker,context);assert(yes.disabled&&no.focused);assert.match(detail.textContent,/No reachable vacant rides/);yes.events.click();assert(prompt.active);prompt.reset();assert(!dialog.open&&!prompt.active);
+const fs=require('node:fs'),path=require('node:path'),app=fs.readFileSync(path.join(__dirname,root,'app.js'),'utf8');
+assert(app.includes('assignmentPrompt.open(result.worker,{recruitment:centre})'));
+assert(app.includes('assignmentPromptDialog.open||demolitionDialog.open,run='));
+assert(app.includes("existing.record.assignment?'Reassign ride':'Assign ride'"));
+console.log('Attendant hire confirmation: Yes/No, Escape, existing hire, no available ride, paused wiring and reset passed.');
