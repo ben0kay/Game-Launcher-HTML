@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.276
+# GPT Theme Park — v0.5.277
+
+**UI-ART-01:** Bottom build toolbar uses dedicated coloured `build-*` SVG symbols in the existing inline sprite. Button sizes, responsive CSS and actions remain unchanged. Public ride catalogue entries all declare unique artwork, including Abyss Drop, Kraken and Mini Swing Roundabout; food kiosk fallback art matches SHOP-VIS-01. Existing research secrecy and cached model previews remain intact. Browser/device verification pending.
 
 GATE-01/02 — v0.5.276: `simulation/transport/gate.js` owns the map-derived permanent entrance selection envelope and saved whole-dollar admission quote (0–1000, default free). `ui/inspectors/gate-inspector.js` integrates with existing bottom inspector selection, camera hit testing and outline, with Overview/Tickets/Rating/Reviews/Finances and rating HUD shortcut. Fees are quoted at guest creation, charged once at entry through existing payment callback and categorized in ParkStatistics; unaffordable guests return outside without admission or completed-visit feedback. Existing ticket-free saves, physical gate, land, transport and attraction prices remain. Reviews, full finances, reputation and GATE-03 are not implemented. Focused isolated checks; full CI and browser/device validation pending.
 
