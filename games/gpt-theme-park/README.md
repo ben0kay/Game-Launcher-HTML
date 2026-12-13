@@ -1,4 +1,6 @@
-# GPT Theme Park — v0.5.265
+# GPT Theme Park — v0.5.266
+
+VISIT-01: personal outing baselines are 180 simulation seconds for children and older adults (6 park hours), 240 for teens and adults (8 park hours), with ±60 simulation seconds (2 park hours) of individual variation. Existing current-mood extension remains 0–45 simulation seconds above 40% happiness; global limit is 360 simulation seconds (12 park hours). Existing early-departure rules, needs profiles, RNG draw count, scheduling and safe provider exits remain. The Lab allows baseline values through 255 simulation seconds; short legacy presets retain a positive duration by narrowing variation at generation. Guide displays park-hour ranges and the existing simulation-second graph. No save schema or new per-tick work. Full CI and live gameplay verification pending.
 
 Roadmap planning only: CORE-16A–C adds shared asset configuration, generated inspector controls and safe per-building setting transactions. Major Plan 5 Idea 26 (FLEET-01–05) pilots independent Splash boats, passenger limits, spacing, crossing reservations and safe operation; COASTER-05 references the reusable foundation. Existing gameplay, settings and saves remain unchanged.
 

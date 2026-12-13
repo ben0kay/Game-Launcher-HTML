@@ -201,3 +201,6 @@ OPS-03A–D review — v0.5.264: stationary assignments revalidate safe entry an
 
 
 OPS-03E/F — v0.5.265: `simulation/staff/assignments.js` owns optional persistent provider/asset/owner assignment references, exclusive claims and validation. Permanent intent is independent of occupancy; breaks and closures retain the claim, dismissal/removal clear it, moves remap it. Old saves remain automatic. `crew.assign`, `clearAssignment`, `assignmentTargets` and `assignedAttendant` expose the UI-independent contract. All seven public operational rides and two legacy layouts declare authored exit-side posts; no new meshes. Walk-up rides accept attendants but have no queue tolerance effect. G/H remain planned; recruitment selection and nearest-job correction are not included. Visual clearance/device testing pending.
+
+
+VISIT-01: keep personal outing baselines and shared variation in behaviour-settings.js, assigned once by profileForAge. Default ages use 6/8/8/6 park hours ±2 hours; 90-minute current-happiness extension and 12-hour global cap use the existing departure policy. Lab retains simulation-second units and legacy short presets; narrow variation for those to keep generated durations positive. Keep Park Guide defaults data-driven and do not add per-frame retention work or change needs scheduling.

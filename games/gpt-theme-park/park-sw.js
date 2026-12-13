@@ -3,7 +3,7 @@
 const scope = self.registration.scope;
 // Keep legacy and other deployment scopes outside this cleanup namespace.
 const PREFIX = 'nexus-pwa:theme-park:' + encodeURIComponent(scope) + ':';
-const CACHE = PREFIX + 'v0.5.265-runtime.1';
+const CACHE = PREFIX + 'v0.5.266-runtime.1';
 const shell = new URL('index.html', scope).href;
 const assets = new Set([
   'index.html',
@@ -64,7 +64,7 @@ const assets = new Set([
   'simulation/tracks/track-core.js?v=3',
   'assets/tracks/coaster.js?v=13',
   'assets/tracks/presets.js?v=1',
-  'simulation/visitors/behaviour-settings.js?v=5',
+  'simulation/visitors/behaviour-settings.js?v=6',
   'simulation/visitors/urgency.js?v=3',
   'simulation/visitors/recreation-policy.js?v=3',
   'simulation/visitors/activity-planner.js?v=2',
@@ -89,7 +89,7 @@ const assets = new Set([
   'simulation/facilities/audience.js?v=1',
   'simulation/facilities/facilities.js?v=10',
   'simulation/visitors/thought-definitions.js?v=1',
-  'simulation/visitors/visitors.js?v=68',
+  'simulation/visitors/visitors.js?v=69',
   'simulation/staff/research-posts.js?v=4',
   'simulation/staff/ride-attendant-posts.js?v=4',
   'simulation/staff/job-registry.js?v=1',
@@ -152,7 +152,7 @@ const assets = new Set([
   'audio/soundtrack/manager.js?v=1',
   'ui/soundtrack-settings.js?v=1',
   'ui/guide/guide-charts.js?v=1',
-  'ui/guide/visitor-guide.js?v=2',
+  'ui/guide/visitor-guide.js?v=3',
   'ui/visitors/visitor-icons.js?v=1',
   'ui/guide/park-guide.js?v=22',
   'ui/asset-thumbnails.js?v=1',

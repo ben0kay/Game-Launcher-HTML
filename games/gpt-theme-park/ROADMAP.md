@@ -105,6 +105,8 @@ Build upon the existing game rather than recreating it. This is strictly a behav
 
 A deeper, semi-realistic visitor simulation in 14 small passes, from shared happiness and age profiles to seating, restaurants, family outings and park-wide demand. Make a successful park welcoming to different ages and personalities without forcing the player to micromanage individual guests. Builds on the current visitor, ride, shop, transport and navigation foundations.
 
+VISIT-01 — implemented in v0.5.266: VISIT-01: personal outing baselines are 180 simulation seconds for children and older adults (6 park hours), 240 for teens and adults (8 park hours), with ±60 simulation seconds (2 park hours) of individual variation. Existing current-mood extension remains 0–45 simulation seconds above 40% happiness; global limit is 360 simulation seconds (12 park hours). Existing early-departure rules, needs profiles, RNG draw count, scheduling and safe provider exits remain. The Lab allows baseline values through 255 simulation seconds; short legacy presets retain a positive duration by narrowing variation at generation. Guide displays park-hour ranges and the existing simulation-second graph. No save schema or new per-tick work. Full CI and browser/device verification pending.
+
 The original visitor foundation is already implemented. Existing visitors, lemonade, working rides, car/coach arrivals, route visualization and saved parks form the starting point. Plan 2 owns visitor needs, services, companion behavior and demand; other plans consume those shared systems. Each phase builds on current gameplay.
 
 ### Phase 1 — Shared needs & happiness

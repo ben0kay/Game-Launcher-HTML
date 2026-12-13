@@ -82,7 +82,8 @@ assert(teen.pace>older.pace);
 assert(teen.personality.thrill>adult.personality.thrill);
 assert(older.personality.gentle>teen.personality.gentle);
 assert(older.personality.patience>child.personality.patience);
-assert(older.visitLength>child.visitLength);
+assert.equal(older.visitLength,child.visitLength);
+assert.equal(adult.visitLength,240);assert.equal(teen.visitLength,240);assert.equal(child.visitLength,180);
 assert(profile(72,'walking',()=>.99).personality.thrill>profile(16,'walking',()=>.01).personality.thrill);
 assert(Math.abs(profile(35,'cane').pace/adult.pace-.73)<1e-9);
 
@@ -131,7 +132,7 @@ assert.equal(decide({...thirsty,visitTime:60},{effects:{thirst:40}}),'urgentNeed
 assert.equal(decide(intention({money:0})),'budget');
 assert.equal(decide(intention({visitTime:78,mood:55})),'visitComplete');
 assert.equal(decide(intention({visitTime:78,mood:95})),null);
-assert.equal(decide(intention({visitTime:210,mood:100})),'visitLimit');
+assert.equal(decide(intention({visitTime:360,mood:100})),'visitLimit');
 assert.equal(decide(intention(),null,false),'parkClosed');
 
 let open=true;
@@ -151,4 +152,4 @@ assert.deepEqual([30,60,65,85,100].map(mood=>V.departureInterval(intention({mood
 assert.equal(V.departureInterval(intention({mood:95,criticalNeed:'thirst'}),true),5);
 assert.equal(V.departureInterval(intention({mood:95}),false),5);
 assert.equal(V.departureInterval(intention({mood:95,money:0}),true),5);
-assert.equal(V.departureInterval(intention({mood:95,visitTime:210}),true),5);
+assert.equal(V.departureInterval(intention({mood:95,visitTime:360}),true),5);

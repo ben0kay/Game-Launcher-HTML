@@ -61,7 +61,8 @@ const ParkVisitors=(()=>{
    thrill:preference(profile.thrill,random,thrillSpreads[profile.label]??preferenceSpread),gentle:preference(profile.gentle,random),family:preference(profile.family,random),
    appetite:varied(profile.appetite,variation.appetite),patience:varied(profile.patience,variation.patience)
   };
-  const visitLength=varied(profile.outing,variation.outing);
+  // Preserve legacy short Lab presets without generating nonpositive durations.
+  const visitLength=varied(profile.outing,Math.min(variation.outing,profile.outing-1));
   personality.shopping=preference(profile.shopping,random);personality.carnival=preference(profile.carnival,random);
   return {ageGroup:profile.label,scale:profile.scale,pace:paceRoll*profile.pace*mobilityPace,
    personality,sceneryAppreciation:profile.sceneryAppreciation,visitLength};
