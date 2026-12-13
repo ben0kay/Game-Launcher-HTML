@@ -18,5 +18,5 @@ assert(get('gpt-park-extras-v1','gpt-park-extra-22').items.some(x=>x.includes('c
 assert(get('gpt-park-extras-v1','gpt-park-extra-23').items.some(x=>x.includes('fantasy, spooky and space-themed')));
 assert(get('gpt-park-graphics-overhaul','music-04').items.some(x=>x.includes('soundtrack registry')));
 assert.equal((roadmap.match(/^### MUSIC-04 /gm)||[]).length,1);
-assert.equal(g.ideas.map(p=>p.title.match(/^Major Plan (\d+)/)?.[1]).join(','),'2,3,5,6,7,9');
+assert.equal(g.ideas.map(p=>p.title.match(/^Major Plan (\d+)/)?.[1]).join(','),'1,2,3,5,6,7,9');
 console.log('Original foundation roadmap retired; transferred tasks, prompt parity and remaining plan numbering verified.');

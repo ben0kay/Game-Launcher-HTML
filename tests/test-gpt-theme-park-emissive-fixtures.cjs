@@ -20,7 +20,7 @@ lighting.apply(false,1260,{},false,800,45);
 assert(!values.has('fixtureGlow'));
 
 const context=vm.createContext({ParkSceneryTools:requirePark('assets/models/scenery-tools.js')});
-for(const file of ['decor.js','simulation/facilities/shops.js']){
+for(const file of ['decor.js','shops.js']){
  vm.runInContext(fs.readFileSync(path.join(root,'assets/models',file),'utf8'),context);
 }
 let vertices=[];

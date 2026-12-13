@@ -2,6 +2,7 @@
 // Public, curated changelog. Prepend an entry for every intentional main-branch commit.
 // Keep dates in America/Toronto (YYYY-MM-DD); use concise, non-sensitive wording.
 const NexusUpdates = [
+  {"id":"2026-12-13-theme-park-org-reference-tests","date":"2026-12-13","area":"Maintenance","summary":"Corrected the ORG-01 test reference to the unchanged shop visual model and aligned roadmap assertions with the new Major Plan 1.","href":"games/gpt-theme-park.html"},
   {"id":"2026-12-13-theme-park-regression-isolation","date":"2026-12-13","area":"Maintenance","summary":"Theme Park regression checks now run independently of unrelated portal test failures, including the new simulation file relocation test.","href":"games/gpt-theme-park.html"},
   {"id":"2026-12-13-deadgrid-gpt-atmosphere","date":"2026-12-13","area":"Arcade","summary":"deadgridGPT v0.1.4 adds industrial lamp lighting and soft flicker, cooldown-limited hit camera shake, animated weapon reloads and a compact overhead reload indicator.","href":"games/deadgrid-gpt/index.html"},
   {"id":"2026-12-13-entertainment-overview","date":"2026-12-13","area":"Entertainment","summary":"ENT-03 adds combined movie and TV discovery, genre chips, poster and compact list layouts, recent release shelves and collection diagnostics.","href":"entertainment.html"},
